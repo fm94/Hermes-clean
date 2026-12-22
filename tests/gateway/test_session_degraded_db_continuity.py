@@ -38,12 +38,12 @@ SESSION_KEY = "agent:orion:telegram:group:-1001234567890:8148316720"
 
 def _make_gateway_agent(session_db):
     """Build an AIAgent carrying gateway routing identity (multiplex profile route)."""
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             session_db=session_db,
@@ -119,12 +119,12 @@ class TestEnsureDbSessionPersistsRoutingIdentity:
         with tempfile.TemporaryDirectory() as tmpdir:
             db = open_persistence(profile_scope(home=Path(tmpdir)))
             try:
-                with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+                with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
                     from run_agent import AIAgent
 
                     agent = AIAgent(
                         api_key="test-key",
-                        base_url="https://openrouter.ai/api/v1",
+                        base_url="https://vendorc.ai/api/v1",
                         model="test/model",
                         quiet_mode=True,
                         session_db=db,

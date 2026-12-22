@@ -25,7 +25,7 @@ class TestClearStaleOpenaiBaseUrl:
         """OPENAI_BASE_URL is cleared when config provider is a named provider."""
         from hermes_cli.main_provider_setup import _clear_stale_openai_base_url
 
-        _write_provider("openrouter")
+        _write_provider("vendorc")
         save_env_value("OPENAI_BASE_URL", "http://localhost:11434/v1")
 
         _clear_stale_openai_base_url()

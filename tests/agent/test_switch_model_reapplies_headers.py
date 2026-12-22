@@ -2,8 +2,8 @@
 default headers when it rebuilds _client_kwargs from scratch.
 
 Without _apply_client_headers_for_base_url() in the rebuild path, a /model
-switch drops OpenRouter attribution headers (HTTP-Referer / X-Title → logs
-show "Unknown") and, worse, functional headers like Kimi's User-Agent
+switch drops Vendorc attribution headers (HTTP-Referer / X-Title → logs
+show "Unknown") and, worse, functional headers like Vendoraf's User-Agent
 sentinel (403 without it).
 """
 
@@ -17,7 +17,7 @@ def _make_agent(provider="copilot", base_url="https://api.githubcopilot.com") ->
     """Minimal AIAgent with a context_compressor, skipping __init__."""
     agent = AIAgent.__new__(AIAgent)
 
-    agent.model = "claude-opus-4.8"
+    agent.model = "vendorb-opus-4.8"
     agent.provider = provider
     agent.base_url = base_url
     agent.api_key = "sk-primary"
@@ -43,17 +43,17 @@ def _make_agent(provider="copilot", base_url="https://api.githubcopilot.com") ->
 
 
 @patch("agent.model_metadata.get_model_context_length", return_value=131_072)
-def test_switch_to_openrouter_reapplies_attribution_headers(mock_ctx_len):
-    """Switching to an openrouter.ai base_url must attach the OpenRouter
+def test_switch_to_vendorc_reapplies_attribution_headers(mock_ctx_len):
+    """Switching to an vendorc.ai base_url must attach the Vendorc
     attribution headers (HTTP-Referer / X-Title) to the rebuilt client
     kwargs — not ship a bare api_key+base_url client (#61099)."""
     agent = _make_agent(provider="copilot", base_url="https://api.githubcopilot.com")
 
     agent.switch_model(
-        "deepseek/deepseek-chat",
-        "openrouter",
+        "vendorad/vendorad-chat",
+        "vendorc",
         api_key="sk-or-new",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
     )
 
     headers = agent._client_kwargs.get("default_headers") or {}
@@ -67,17 +67,17 @@ def test_switch_to_openrouter_reapplies_attribution_headers(mock_ctx_len):
 def test_switch_away_from_headered_provider_clears_stale_headers(mock_ctx_len):
     """Switching FROM a headered provider TO one with no URL-specific headers
     must not carry the old provider's headers along."""
-    agent = _make_agent(provider="openrouter", base_url="https://openrouter.ai/api/v1")
+    agent = _make_agent(provider="vendorc", base_url="https://vendorc.ai/api/v1")
     agent._client_kwargs["default_headers"] = {
         "HTTP-Referer": "https://hermes-agent.nousresearch.com",
         "X-Title": "Hermes Agent",
     }
 
     agent.switch_model(
-        "MiniMax-M3",
-        "custom:minimax",
-        api_key="sk-minimax",
-        base_url="https://api.minimax.io/v1",
+        "Vendorak-M3",
+        "custom:vendorak",
+        api_key="sk-vendorak",
+        base_url="https://api.vendorak.io/v1",
     )
 
     headers = agent._client_kwargs.get("default_headers") or {}

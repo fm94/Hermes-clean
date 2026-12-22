@@ -22,19 +22,19 @@ class TestFallbackReasoningOverride:
         """
         from hermes_constants import resolve_per_model_reasoning_effort
 
-        # Simulate: primary was gemini-flash (medium), fallback to claude-opus-4.5 (xhigh)
+        # Simulate: primary was vendord-flash (medium), fallback to vendorb-opus-4.5 (xhigh)
         overrides = {
-            "claude-opus-4.5": "xhigh",
-            "gemini-flash": "medium",
+            "vendorb-opus-4.5": "xhigh",
+            "vendord-flash": "medium",
         }
 
         # Fallback model lookup
-        fb_result = resolve_per_model_reasoning_effort("claude-opus-4.5", overrides)
+        fb_result = resolve_per_model_reasoning_effort("vendorb-opus-4.5", overrides)
         assert fb_result is not None
         assert fb_result["effort"] == "xhigh"
 
         # Primary model lookup (for comparison)
-        primary_result = resolve_per_model_reasoning_effort("gemini-flash", overrides)
+        primary_result = resolve_per_model_reasoning_effort("vendord-flash", overrides)
         assert primary_result is not None
         assert primary_result["effort"] == "medium"
 
@@ -45,7 +45,7 @@ class TestFallbackReasoningOverride:
         """Fallback to a model with no override should resolve to None (→ global)."""
         from hermes_constants import resolve_per_model_reasoning_effort
 
-        overrides = {"claude-opus-4.5": "xhigh"}
+        overrides = {"vendorb-opus-4.5": "xhigh"}
 
         # Fallback to gpt-5 which has no override
         result = resolve_per_model_reasoning_effort("gpt-5", overrides)
@@ -57,7 +57,7 @@ class TestFallbackReasoningOverride:
 
         This tests the integration of Task 6 (_primary_runtime snapshot) with
         Task 6b (fallback re-resolution). The full cycle:
-        1. Primary model = gemini-flash, reasoning = medium
+        1. Primary model = vendord-flash, reasoning = medium
         2. /model switch → _primary_runtime captures reasoning_config
         3. Fallback activates → reasoning re-resolved for fallback model
         4. restore_primary_runtime → reasoning_config restored from snapshot
@@ -67,7 +67,7 @@ class TestFallbackReasoningOverride:
         agent = MagicMock()
         # Simulate: _primary_runtime was captured during /model switch
         agent._primary_runtime = {
-            "model": "gemini-flash",
+            "model": "vendord-flash",
             "provider": "google",
             "base_url": "",
             "api_mode": "openai",
@@ -77,7 +77,7 @@ class TestFallbackReasoningOverride:
             "use_native_cache_layout": False,
             "runtime_capabilities": {"native_compaction": True},
             "reasoning_config": {"enabled": True, "effort": "medium"},
-            "compressor_model": "gemini-flash",
+            "compressor_model": "vendord-flash",
             "compressor_base_url": "",
             "compressor_api_key": "",
             "compressor_provider": "",
@@ -93,15 +93,15 @@ class TestFallbackReasoningOverride:
         agent._config_context_length = None
         agent._rate_limited_until = 0
         # During fallback, reasoning was changed to xhigh (fallback model's override)
-        agent.model = "claude-opus-4.5"
-        agent.provider = "anthropic"
+        agent.model = "vendorb-opus-4.5"
+        agent.provider = "vendora"
         agent.reasoning_config = {"enabled": True, "effort": "xhigh"}
         agent.runtime_capabilities = {"native_compaction": False}
         agent.context_compressor = MagicMock()
         agent.base_url = ""
-        agent._anthropic_prompt_cache_policy = MagicMock(return_value=(False, False))
+        agent._vendora_prompt_cache_policy = MagicMock(return_value=(False, False))
         agent._create_openai_client = MagicMock(return_value=MagicMock())
-        agent._ensure_lmstudio_runtime_loaded = MagicMock()
+        agent._ensure_vendory_runtime_loaded = MagicMock()
 
         result = restore_primary_runtime(agent)
         assert result is True

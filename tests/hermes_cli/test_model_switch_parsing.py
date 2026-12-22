@@ -15,9 +15,9 @@ from hermes_cli.model_switch import (
 
 
 def test_provider_flag_and_scopes():
-    req = parse_model_switch_args("sonnet --provider anthropic --global")
+    req = parse_model_switch_args("sonnet --provider vendora --global")
     assert req.target == "sonnet"
-    assert req.explicit_provider == "anthropic"
+    assert req.explicit_provider == "vendora"
     assert req.is_global is True
     assert req.scope == "global"
     assert req.errors == ()

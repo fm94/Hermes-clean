@@ -16,12 +16,12 @@ Accelerate supports Megatron-LM for massive model training with tensor paralleli
 
 ```bash
 # Clone Megatron-LM repository
-git clone https://github.com/NVIDIA/Megatron-LM.git
+git clone https://github.com/VENDORQ/Megatron-LM.git
 cd Megatron-LM
 pip install -e .
 
-# Install Apex (NVIDIA optimizations)
-git clone https://github.com/NVIDIA/apex
+# Install Apex (VENDORQ optimizations)
+git clone https://github.com/VENDORQ/apex
 cd apex
 pip install -v --disable-pip-version-check --no-cache-dir --no-build-isolation \
   --config-settings "--build-option=--cpp_ext" --config-settings "--build-option=--cuda_ext" ./
@@ -69,7 +69,7 @@ Where to perform activation partitioning? ['SEQUENTIAL', 'UNIFORM']
 > SEQUENTIAL
 ```
 
-**Generated config** (`~/.cache/huggingface/accelerate/default_config.yaml`):
+**Generated config** (`~/.cache/vendorm/accelerate/default_config.yaml`):
 ```yaml
 compute_environment: LOCAL_MACHINE
 distributed_type: MEGATRON_LM
@@ -381,7 +381,7 @@ megatron_plugin = MegatronLMPlugin(
 **NVLink required for TP**:
 ```bash
 # Check NVLink topology
-nvidia-smi topo -m
+vendorq-smi topo -m
 
 # Good topology (NVLink between all GPUs)
 # GPU0 - GPU1: NV12 (fast)
@@ -475,7 +475,7 @@ num_micro_batches=8  # Increase
 
 ```bash
 # Verify NVLink
-nvidia-smi nvlink -s
+vendorq-smi nvlink -s
 
 # If no NVLink, avoid TP > 1
 # Use PP or DP instead
@@ -483,7 +483,7 @@ nvidia-smi nvlink -s
 
 ## Resources
 
-- Megatron-LM: https://github.com/NVIDIA/Megatron-LM
-- Accelerate Megatron docs: https://huggingface.co/docs/accelerate/usage_guides/megatron_lm
+- Megatron-LM: https://github.com/VENDORQ/Megatron-LM
+- Accelerate Megatron docs: https://vendorm.co/docs/accelerate/usage_guides/megatron_lm
 - Paper: "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism"
-- NVIDIA Apex: https://github.com/NVIDIA/apex
+- VENDORQ Apex: https://github.com/VENDORQ/apex

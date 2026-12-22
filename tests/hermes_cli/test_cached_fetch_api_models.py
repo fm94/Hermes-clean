@@ -261,25 +261,25 @@ class TestCachedFetchApiModelsDiskRoundTrip:
         assert len(calls) == 1, "second open must be served from disk, not a fresh live fetch"
 
     def test_custom_key_does_not_collide_with_provider_slug_cache(self, monkeypatch):
-        """A custom endpoint literally named e.g. 'openrouter' in its
+        """A custom endpoint literally named e.g. 'vendorc' in its
         base_url must not read/write the same cache slot as the first-class
-        'openrouter' provider slug used by cached_provider_model_ids()."""
+        'vendorc' provider slug used by cached_provider_model_ids()."""
         import hermes_cli.models as mod
 
         monkeypatch.setattr(
             mod, "fetch_api_models", lambda *a, **k: ["custom-endpoint-model"]
         )
         monkeypatch.setattr(
-            mod, "provider_model_ids", lambda *a, **k: ["openrouter-curated-model"]
+            mod, "provider_model_ids", lambda *a, **k: ["vendorc-curated-model"]
         )
 
-        mod.cached_fetch_api_models("sk-key", "https://openrouter.ai/v1")
-        mod.cached_provider_model_ids("openrouter")
+        mod.cached_fetch_api_models("sk-key", "https://vendorc.ai/v1")
+        mod.cached_provider_model_ids("vendorc")
 
         cache = mod._load_provider_models_cache()
-        custom_rows = [v for k, v in cache.items() if k.startswith("custom:https://openrouter.ai/v1#")]
+        custom_rows = [v for k, v in cache.items() if k.startswith("custom:https://vendorc.ai/v1#")]
         assert [row["models"] for row in custom_rows] == [["custom-endpoint-model"]]
-        assert cache["openrouter"]["models"] == ["openrouter-curated-model"]
+        assert cache["vendorc"]["models"] == ["vendorc-curated-model"]
 
     def test_same_url_distinct_credentials_keep_separate_rows(self, tmp_path, monkeypatch):
         """N custom_providers rows sharing one proxy URL with different keys (#106184): a probe

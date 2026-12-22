@@ -234,11 +234,11 @@ def test_inline_stream_cross_thread_interrupt_aborts_promptly(stalling_wire, mon
 
 def test_should_use_direct_api_call_gate_is_unchanged():
     """The routing predicate itself is untouched — only what it routes to."""
-    def mk(platform, api_mode="chat_completions", provider="openrouter"):
+    def mk(platform, api_mode="chat_completions", provider="vendorc"):
         return SimpleNamespace(platform=platform, api_mode=api_mode, provider=provider)
 
     assert should_use_direct_api_call(mk("cron")) is True
     assert should_use_direct_api_call(mk("subagent")) is True
     assert should_use_direct_api_call(mk("cli")) is False
-    assert should_use_direct_api_call(mk("cron", api_mode="anthropic_messages")) is False
+    assert should_use_direct_api_call(mk("cron", api_mode="vendora_messages")) is False
     assert should_use_direct_api_call(mk("cron", provider="moa")) is False

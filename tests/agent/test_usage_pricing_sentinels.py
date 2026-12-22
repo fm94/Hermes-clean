@@ -12,12 +12,12 @@ _USAGE = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000)
 
 
 def _cost(monkeypatch, pricing):
-    monkeypatch.setattr(usage_pricing, "fetch_model_metadata", lambda *a, **k: {"openrouter/auto": {"pricing": pricing}})
-    return estimate_usage_cost("openrouter/auto", _USAGE, provider="openrouter", base_url="https://openrouter.ai/api/v1")
+    monkeypatch.setattr(usage_pricing, "fetch_model_metadata", lambda *a, **k: {"vendorc/auto": {"pricing": pricing}})
+    return estimate_usage_cost("vendorc/auto", _USAGE, provider="vendorc", base_url="https://vendorc.ai/api/v1")
 
 
 def test_variable_price_sentinel_is_unknown_not_negative(monkeypatch):
-    # OpenRouter's live catalog entry for its auto router.
+    # Vendorc's live catalog entry for its auto router.
     result = _cost(monkeypatch, {"prompt": "-1", "completion": "-1"})
     assert result.amount_usd is None or result.amount_usd >= 0
     assert result.status == "unknown"
@@ -62,7 +62,7 @@ def test_overflowing_price_books_the_codex_app_server_call_at_unknown_cost(monke
     counters = dict.fromkeys(("api_calls", "prompt_tokens", "completion_tokens", "total_tokens", "input_tokens",
                               "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens"), 0)
     agent = SimpleNamespace(**{f"session_{k}": v for k, v in counters.items()}, session_estimated_cost_usd=0,
-                            model="vendor/new", provider="openrouter", base_url="https://openrouter.ai/api/v1",
+                            model="vendor/new", provider="vendorc", base_url="https://vendorc.ai/api/v1",
                             context_compressor=None, _session_db=MagicMock(), _session_db_created=True,
                             session_id="s1", persistence=None)
     result = _record_codex_app_server_usage(agent, SimpleNamespace(

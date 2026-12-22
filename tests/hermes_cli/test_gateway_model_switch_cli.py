@@ -35,8 +35,8 @@ def _mutations(client):
 
 
 def _cli(**fields):
-    base = dict(agent=None, _gateway_session_open=True, session_id=SID, model="old-model", provider="openrouter",
-                requested_provider="openrouter", api_key="k", base_url="", api_mode="", _explicit_api_key=None,
+    base = dict(agent=None, _gateway_session_open=True, session_id=SID, model="old-model", provider="vendorc",
+                requested_provider="vendorc", api_key="k", base_url="", api_mode="", _explicit_api_key=None,
                 _explicit_base_url=None, reasoning_config=None)
     return SimpleNamespace(**{**base, **fields})
 
@@ -70,18 +70,18 @@ def test_new_after_a_model_switch_leaves_the_ended_session_alone(gateway):
             return await rpc(method, **params)
         client.calls.append((method, params))
         return {"stored_session_id": "local-new", "revision": 1, "execution_generation": 1,
-                "info": {"model": "config-default-model", "provider": "openrouter"}}
+                "info": {"model": "config-default-model", "provider": "vendorc"}}
     client.rpc = create_on_the_default
-    agent = GatewayAgent(connection=conn, session_id=SID, model="config-default-model", provider="openrouter")
-    agent.switch_model(new_model="gpt-x", new_provider="openrouter")  # /model gpt-x
+    agent = GatewayAgent(connection=conn, session_id=SID, model="config-default-model", provider="vendorc")
+    agent.switch_model(new_model="gpt-x", new_provider="vendorc")  # /model gpt-x
     client.calls.clear()
     cli = _cli(agent=agent, model="gpt-x", _session_db=GatewaySessionStore(connection=conn), conversation_history=[],
                _pending_title=None, _resumed=False, _notify_session_boundary=MagicMock(),
                _discard_session_if_empty=MagicMock(), service_tier=None, enabled_toolsets=None, _explicit_toolsets=False)
     cli._new_session_id = lambda now: CLIInitMixin._new_session_id(cli, now)
-    default = ModelSwitchResult(success=True, new_model="config-default-model", target_provider="openrouter",
+    default = ModelSwitchResult(success=True, new_model="config-default-model", target_provider="vendorc",
                                 api_key="k", base_url="", api_mode="chat_completions")
-    with patch.dict(CLI_CONFIG, {"model": {"default": "config-default-model", "provider": "openrouter"}}), \
+    with patch.dict(CLI_CONFIG, {"model": {"default": "config-default-model", "provider": "vendorc"}}), \
             patch("hermes_cli.model_switch.switch_model", return_value=default):
         HermesCLI.new_session(cli, silent=True)
     assert _mutations(client) == []
@@ -96,7 +96,7 @@ def test_model_before_the_first_turn_commits_on_the_session_that_turn_runs(gatew
     now commits on the gateway session."""
     from cli import HermesCLI
     conn, client = gateway
-    conn.state(SID).info.update(model="old-model", provider="openrouter")
+    conn.state(SID).info.update(model="old-model", provider="vendorc")
     cli = _cli()
 
     def init_agent(**_kwargs):  # main's _init_agent: the stand-in on this CLI's gateway session
@@ -104,12 +104,12 @@ def test_model_before_the_first_turn_commits_on_the_session_that_turn_runs(gatew
         return True
     cli._init_agent = init_agent
     monkeypatch.setattr("cli._cprint", lambda *_a, **_k: None)
-    picked = ModelSwitchResult(success=True, new_model="new-model", target_provider="openrouter", api_key="k",
+    picked = ModelSwitchResult(success=True, new_model="new-model", target_provider="vendorc", api_key="k",
                                base_url="", api_mode="chat_completions")
     assert HermesCLI._stage_and_swap_model(cli, picked, "old-model") is True
     [mutation] = _mutations(client)
     assert (mutation["session_id"], mutation["payload"]["model"]) == (SID, "new-model")
-    first_turn = GatewayAgent(connection=conn, session_id=SID, model="old-model", provider="openrouter")
+    first_turn = GatewayAgent(connection=conn, session_id=SID, model="old-model", provider="vendorc")
     assert first_turn.model == "new-model"
 
 
@@ -126,14 +126,14 @@ def test_first_turn_init_runs_on_the_switched_route(gateway, monkeypatch):
         return False
     cli._init_agent = init_agent
     monkeypatch.setattr("cli._cprint", lambda *_a, **_k: None)
-    picked = ModelSwitchResult(success=True, new_model="deepseek-flash", target_provider="deepseek",
-                               api_key="dk", base_url="https://api.deepseek.com/v1",
+    picked = ModelSwitchResult(success=True, new_model="vendorad-flash", target_provider="vendorad",
+                               api_key="dk", base_url="https://api.vendorad.com/v1",
                                api_mode="chat_completions")
     assert HermesCLI._stage_and_swap_model(cli, picked, "gpt-6.1-sol") is False
-    assert seen == {"model": "deepseek-flash", "provider": "deepseek",
-                    "requested": "deepseek", "base_url": "https://api.deepseek.com/v1"}
+    assert seen == {"model": "vendorad-flash", "provider": "vendorad",
+                    "requested": "vendorad", "base_url": "https://api.vendorad.com/v1"}
     assert (cli.model, cli.provider, cli.requested_provider, cli.base_url) == (
-        "old-model", "openrouter", "openrouter", "")
+        "old-model", "vendorc", "vendorc", "")
 
 
 def test_the_owners_refusal_is_asked_in_the_clis_model_guard_prompt():
@@ -153,14 +153,14 @@ def test_a_declined_owner_warning_switches_nothing(gateway, monkeypatch):
     monkeypatch.setattr("cli._cprint", lambda text, *_a, **_k: printed.append(str(text)))
     cli = _cli()
     shown = _answering(cli, "cancel")
-    cli.agent = GatewayAgent(connection=conn, session_id=SID, model="old-model", provider="openrouter",
+    cli.agent = GatewayAgent(connection=conn, session_id=SID, model="old-model", provider="vendorc",
                              model_confirm_callback=cli._confirm_owner_model_switch)
     client.mutate_replies = [REFUSAL]
-    picked = ModelSwitchResult(success=True, new_model="big-model", target_provider="openrouter", api_key="k",
+    picked = ModelSwitchResult(success=True, new_model="big-model", target_provider="vendorc", api_key="k",
                                base_url="", api_mode="chat_completions")
     assert HermesCLI._stage_and_swap_model(cli, picked, "old-model") is False
     assert [title for title, _detail, _choices in shown] == ["!!! Large Context Switch Warning !!!"]
-    assert [m["payload"] for m in _mutations(client)] == [{"model": "big-model", "provider": "openrouter"}]
+    assert [m["payload"] for m in _mutations(client)] == [{"model": "big-model", "provider": "vendorc"}]
     assert (cli.model, cli.agent.model) == ("old-model", "old-model")
     assert any("Model switch cancelled." in line for line in printed)
 
@@ -171,14 +171,14 @@ def test_one_turn_restore_does_not_rewrite_the_session(gateway, monkeypatch):
     from cli import HermesCLI
     conn, client = gateway
     monkeypatch.setattr("cli._cprint", lambda *_a, **_k: None)
-    conn.state(SID).info.update(model="small-model", provider="openrouter")
-    cli = _cli(model="big-model", provider="openrouter")
-    cli.agent = GatewayAgent(connection=conn, session_id=SID, model="small-model", provider="openrouter")
-    assert cli.agent.switch_model(new_model="big-model", new_provider="openrouter", once=True) is True
+    conn.state(SID).info.update(model="small-model", provider="vendorc")
+    cli = _cli(model="big-model", provider="vendorc")
+    cli.agent = GatewayAgent(connection=conn, session_id=SID, model="small-model", provider="vendorc")
+    assert cli.agent.switch_model(new_model="big-model", new_provider="vendorc", once=True) is True
     client.calls.clear()
     client.mutate_replies = [REFUSAL]
     HermesCLI._restore_model_runtime_snapshot(cli, {
-        "model": "small-model", "provider": "openrouter", "api_key": "k", "base_url": "", "api_mode": ""})
+        "model": "small-model", "provider": "vendorc", "api_key": "k", "base_url": "", "api_mode": ""})
     assert _mutations(client) == []
     assert (cli.model, cli.agent.model) == ("small-model", "small-model")
     assert cli.agent._turn_route is None

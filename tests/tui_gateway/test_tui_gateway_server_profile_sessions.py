@@ -1366,7 +1366,7 @@ def test_model_options_does_not_overwrite_curated_models(monkeypatch):
         {
             "slug": "nous",
             "name": "Nous",
-            "models": ["moonshotai/kimi-k2.5", "anthropic/claude-opus-4.7"],
+            "models": ["vendoraeai/vendoraf-k2.5", "vendora/vendorb-opus-4.7"],
             "total_models": 30,
             "source": "built-in",
             "is_current": False,
@@ -1395,8 +1395,8 @@ def test_model_options_does_not_overwrite_curated_models(monkeypatch):
     nous = next((p for p in providers if p.get("slug") == "nous"), None)
     assert nous is not None
     assert nous["models"] == [
-        "moonshotai/kimi-k2.5",
-        "anthropic/claude-opus-4.7",
+        "vendoraeai/vendoraf-k2.5",
+        "vendora/vendorb-opus-4.7",
     ]
     assert nous["total_models"] == 30
     # Handler must not consult the live catalog — curated is the truth.
@@ -1426,7 +1426,7 @@ def test_model_options_preserves_canonical_custom_row_after_agent_init(monkeypat
 
     class _Agent:
         provider = "custom"
-        model = "qwen3.6:35b-65k"
+        model = "vendorag3.6:35b-65k"
         base_url = "http://127.0.0.1:11434/v1"
 
     server._sessions["custom-session"] = _session(agent=_Agent())
@@ -1434,14 +1434,14 @@ def test_model_options_preserves_canonical_custom_row_after_agent_init(monkeypat
     monkeypatch.setattr(
         "hermes_cli.inventory.load_picker_context",
         lambda: ConfigContext(
-            current_provider="custom:local-ollama",
-            current_model="qwen3.6:35b-65k",
+            current_provider="custom:local-vendorx",
+            current_model="vendorag3.6:35b-65k",
             current_base_url="http://127.0.0.1:11434/v1",
             user_providers={},
             custom_providers=[],
         ),
     )
-    canonical = Mock(return_value="custom:local-ollama")
+    canonical = Mock(return_value="custom:local-vendorx")
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.canonical_custom_identity",
         canonical,
@@ -1450,19 +1450,19 @@ def test_model_options_preserves_canonical_custom_row_after_agent_init(monkeypat
         "hermes_cli.model_switch.list_authenticated_providers",
         lambda **_kwargs: [
             {
-                "slug": "custom:local-ollama",
-                "name": "Local Ollama",
+                "slug": "custom:local-vendorx",
+                "name": "Local Vendorx",
                 "is_current": True,
                 "is_user_defined": True,
-                "models": ["qwen3.6:35b-65k"],
+                "models": ["vendorag3.6:35b-65k"],
                 "total_models": 1,
             },
             {
-                "slug": "anthropic",
-                "name": "Anthropic",
+                "slug": "vendora",
+                "name": "Vendora",
                 "is_current": False,
                 "is_user_defined": False,
-                "models": ["claude-sonnet-4.6"],
+                "models": ["vendorb-sonnet-4.6"],
                 "total_models": 1,
             },
         ],
@@ -1471,8 +1471,8 @@ def test_model_options_preserves_canonical_custom_row_after_agent_init(monkeypat
         "hermes_cli.auth.is_provider_explicitly_configured",
         lambda _slug: False,
     )
-    # A host signed in to Claude Code / Anthropic OAuth would otherwise keep the anthropic row.
-    monkeypatch.setattr("hermes_cli.inventory._anthropic_oauth_credentials_present", lambda: False)
+    # A host signed in to Vendorb Code / Vendora OAuth would otherwise keep the vendora row.
+    monkeypatch.setattr("hermes_cli.inventory._vendora_oauth_credentials_present", lambda: False)
     monkeypatch.setattr("hermes_cli.inventory._apply_pricing", lambda *_args, **_kwargs: None)
     monkeypatch.setattr("hermes_cli.inventory._apply_capabilities", lambda *_args, **_kwargs: None)
 
@@ -1482,9 +1482,9 @@ def test_model_options_preserves_canonical_custom_row_after_agent_init(monkeypat
     )
 
     assert "result" in resp, resp
-    assert resp["result"]["provider"] == "custom:local-ollama"
+    assert resp["result"]["provider"] == "custom:local-vendorx"
     assert [row["slug"] for row in resp["result"]["providers"]] == [
-        "custom:local-ollama"
+        "custom:local-vendorx"
     ]
 
 

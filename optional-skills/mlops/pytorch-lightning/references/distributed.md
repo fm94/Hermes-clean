@@ -444,7 +444,7 @@ python train.py
 **Solution 2**: Check network
 ```bash
 # Test inter-node communication
-nvidia-smi nvlink -s
+vendorq-smi nvlink -s
 
 # Verify all nodes can ping each other
 ping <node-2-ip>

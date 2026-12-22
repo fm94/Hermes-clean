@@ -78,14 +78,14 @@ const BASE_HARDWARE: LocalHardware = {
   ram_total_bytes: 256 * 2 ** 30,
   ram_available_bytes: 200 * 2 ** 30,
   vram_label: '32.0 GB',
-  gpu_name: 'NVIDIA GeForce RTX 5090',
+  gpu_name: 'VENDORQ GeForce RTX 5090',
   gpu_util_percent: 12,
   vram_used_bytes: 6 * 2 ** 30
 }
 
 const FITTING_MODEL: LocalCatalogModel = {
-  id: 'Qwen3.6-27B-UD-Q4_K_XL',
-  display_name: 'Qwen3.6 27B',
+  id: 'Vendorag3.6-27B-UD-Q4_K_XL',
+  display_name: 'Vendorag3.6 27B',
   description: 'Best all-round agent model; long context stays fast',
   size_bytes: 17.6 * 2 ** 30,
   size_label: '17.6 GB',
@@ -248,7 +248,7 @@ describe('LocalModelsSettings', () => {
       queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), jobs)
       setInstallStarting(phase === 'starting')
       renderPane()
-      await screen.findByText('Qwen3.6 27B')
+      await screen.findByText('Vendorag3.6 27B')
       const setup = screen.queryByRole('button', { name: /set up for me/i })
 
       const detail =
@@ -270,7 +270,7 @@ describe('LocalModelsSettings', () => {
       tag,
       runtime_installed: true,
       update_available: true,
-      models: [{ id: 'Qwen3.6-27B-UD-Q4_K_XL', size_bytes: 17 * 2 ** 30, size_label: '17.6 GB' }]
+      models: [{ id: 'Vendorag3.6-27B-UD-Q4_K_XL', size_bytes: 17 * 2 ** 30, size_label: '17.6 GB' }]
     })
     renderPane()
 
@@ -333,15 +333,15 @@ describe('LocalModelsSettings', () => {
     // Scrambled input — the pane, not the backend, owns display order.
     mocked.getLocalCatalog.mockResolvedValue({ models: [REFUSED_MODEL, SPILLED_MODEL, FITTING_MODEL] })
     await renderFullPane()
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
 
     // The matched element is the row-title span; the recommended row's
     // includes its nested pill copy — strip it before comparing order.
     const names = screen
-      .getAllByText(/^(Qwen3\.6 27B|Spilled Model|Huge Model)$/)
+      .getAllByText(/^(Vendorag3\.6 27B|Spilled Model|Huge Model)$/)
       .map(el => el.textContent?.replace('Recommended', ''))
 
-    expect(names).toEqual(['Qwen3.6 27B', 'Spilled Model', 'Huge Model'])
+    expect(names).toEqual(['Vendorag3.6 27B', 'Spilled Model', 'Huge Model'])
   })
 
   it('explains the Recommended pick on hover', async () => {
@@ -353,7 +353,7 @@ describe('LocalModelsSettings', () => {
       models: [{ ...FITTING_MODEL, recommended_reason: 'speed-gated-quality' }]
     })
     await renderFullPane()
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
 
     fireEvent.pointerMove(screen.getByText('Recommended'))
     fireEvent.pointerEnter(screen.getByText('Recommended'))
@@ -371,7 +371,7 @@ describe('LocalModelsSettings', () => {
     })
     await renderFullPane()
 
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
     const [fittingButton] = screen.getAllByRole('button', { name: /download · 17\.6 GB/i })
     expect((fittingButton as HTMLButtonElement).disabled).toBe(false)
   })
@@ -387,11 +387,11 @@ describe('LocalModelsSettings', () => {
     const running: LocalRuntimeJob = {
       job_id: 'j1',
       kind: 'model-download',
-      target: 'Qwen3.6 27B',
+      target: 'Vendorag3.6 27B',
       model_id: FITTING_MODEL.id,
       status: 'running',
       phase: 'downloading',
-      detail: 'Qwen3.6 27B — 17.6 GB',
+      detail: 'Vendorag3.6 27B — 17.6 GB',
       total_bytes: 100,
       done_bytes: 40,
       percent: 40,
@@ -403,7 +403,7 @@ describe('LocalModelsSettings', () => {
       .mockResolvedValue({ jobs: [{ ...running, status: 'done', phase: 'done', done_bytes: 100, percent: 100 }] })
 
     await renderFullPane()
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
 
     const [download] = screen.getAllByRole('button', { name: /download · 17\.6 GB/i })
     download.click()
@@ -428,7 +428,7 @@ describe('LocalModelsSettings', () => {
       {
         job_id: 'j9',
         kind: 'model-download',
-        target: 'Qwen3.6 27B',
+        target: 'Vendorag3.6 27B',
         model_id: FITTING_MODEL.id,
         status: 'running',
         phase: 'downloading',
@@ -441,7 +441,7 @@ describe('LocalModelsSettings', () => {
     ])
 
     await renderFullPane()
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
 
     // The fitting row shows byte progress; the remaining download
     // buttons belong to the other rows (spilled + refused).
@@ -461,7 +461,7 @@ describe('LocalModelsSettings', () => {
       {
         job_id: 'j2',
         kind: 'model-download',
-        target: 'Qwen3.6 27B',
+        target: 'Vendorag3.6 27B',
         model_id: FITTING_MODEL.id,
         status: 'error',
         phase: 'verifying',
@@ -473,7 +473,7 @@ describe('LocalModelsSettings', () => {
     ])
 
     await renderFullPane()
-    await screen.findByText('Qwen3.6 27B')
+    await screen.findByText('Vendorag3.6 27B')
 
     expect(await screen.findByText(/integrity check/)).toBeTruthy()
   })
@@ -482,10 +482,10 @@ describe('LocalModelsSettings', () => {
 describe('quickstart', () => {
   it('leads with one button on a fresh machine and fires the quickstart job', async () => {
     mocked.quickstartLocalModels.mockResolvedValue({
-      display_name: 'Qwen3.6 27B',
+      display_name: 'Vendorag3.6 27B',
       download_bytes: FITTING_MODEL.size_bytes,
       job_id: 'q1',
-      model_id: 'qwen3.6-27b',
+      model_id: 'vendorag3.6-27b',
       needs_download: true,
       needs_runtime: true
     })
@@ -507,11 +507,11 @@ describe('quickstart', () => {
       {
         job_id: 'q1',
         kind: 'quickstart',
-        target: 'Qwen3.6 27B',
-        model_id: 'qwen3.6-27b',
+        target: 'Vendorag3.6 27B',
+        model_id: 'vendorag3.6-27b',
         status: 'running',
         phase: 'downloading',
-        detail: 'Qwen3.6 27B — 17.6 GB',
+        detail: 'Vendorag3.6 27B — 17.6 GB',
         total_bytes: 100,
         done_bytes: 30,
         percent: 30,
@@ -523,7 +523,7 @@ describe('quickstart', () => {
     // The hero names the model and shows the composed status line
     // (state · bytes · speed · ETA) while the job runs; the raw backend
     // detail is only the lead when there are no bytes to report yet.
-    expect(await screen.findByText('Qwen3.6 27B')).toBeTruthy()
+    expect(await screen.findByText('Vendorag3.6 27B')).toBeTruthy()
     expect(await screen.findByText(/^Downloading · /)).toBeTruthy()
     // One job, one view: no setup or model-choice buttons while it runs.
     expect(screen.queryByRole('button', { name: /set up for me/i })).toBeNull()
@@ -556,12 +556,12 @@ describe('quickstart', () => {
       ...BASE_STATUS,
       runtime_installed: true,
       runtime_backend: 'cuda',
-      models: [{ id: 'Qwen3.6-27B-UD-Q4_K_XL', size_bytes: 17 * 2 ** 30, size_label: '17.6 GB' }]
+      models: [{ id: 'Vendorag3.6-27B-UD-Q4_K_XL', size_bytes: 17 * 2 ** 30, size_label: '17.6 GB' }]
     })
     renderPane()
 
     // Straight to the full pane — no quickstart hero for a working setup.
-    expect(await screen.findByText('Qwen3.6 27B')).toBeTruthy()
+    expect(await screen.findByText('Vendorag3.6 27B')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /set up for me/i })).toBeNull()
   })
 })
@@ -620,12 +620,12 @@ describe('BrowseSection', () => {
 
     try {
       vi.mocked(hermes.searchHFModels).mockResolvedValue({
-        hits: [{ downloads: 872724, gated: false, likes: 47, repo: 'unsloth/Qwen3.8-27B-GGUF', updated: '2026-08-18' }]
+        hits: [{ downloads: 872724, gated: false, likes: 47, repo: 'unsloth/Vendorag3.8-27B-GGUF', updated: '2026-08-18' }]
       })
       vi.mocked(hermes.listHFRepoFiles).mockResolvedValue({
         files: [
-          { fit: 'fits-gpu', label: 'Q4_K_M', paths: ['Qwen3.8-27B-Q4_K_M.gguf'], total_bytes: 17 * 2 ** 30 },
-          { fit: 'too-big', label: 'F16', paths: ['Qwen3.8-27B-F16.gguf'], total_bytes: 56 * 2 ** 30 }
+          { fit: 'fits-gpu', label: 'Q4_K_M', paths: ['Vendorag3.8-27B-Q4_K_M.gguf'], total_bytes: 17 * 2 ** 30 },
+          { fit: 'too-big', label: 'F16', paths: ['Vendorag3.8-27B-F16.gguf'], total_bytes: 56 * 2 ** 30 }
         ]
       })
 
@@ -645,14 +645,14 @@ describe('BrowseSection', () => {
       fireEvent.click(screen.getByRole('button', { name: /let me choose/i }))
 
       const box = screen.getByPlaceholderText(/search models/i)
-      fireEvent.change(box, { target: { value: 'qwen' } })
+      fireEvent.change(box, { target: { value: 'vendorag' } })
       // Debounce: no call until the pause elapses.
       expect(hermes.searchHFModels).not.toHaveBeenCalled()
       await act(async () => {
         await vi.advanceTimersByTimeAsync(400)
       })
-      expect(hermes.searchHFModels).toHaveBeenCalledWith('qwen', 20, { connectionId: null, profile: 'default' })
-      expect(screen.getByText('unsloth/Qwen3.8-27B-GGUF')).toBeTruthy()
+      expect(hermes.searchHFModels).toHaveBeenCalledWith('vendorag', 20, { connectionId: null, profile: 'default' })
+      expect(screen.getByText('unsloth/Vendorag3.8-27B-GGUF')).toBeTruthy()
 
       fireEvent.click(screen.getByRole('button', { name: /show files/i }))
       await act(async () => {
@@ -666,14 +666,14 @@ describe('BrowseSection', () => {
       expect((f16Btn as HTMLButtonElement).disabled).toBe(true)
       expect((q4Btn as HTMLButtonElement).disabled).toBe(false)
 
-      vi.mocked(hermes.downloadBrowsedModel).mockResolvedValue({ job_id: 'j1', model_id: 'Qwen3.8-27B-Q4_K_M' })
+      vi.mocked(hermes.downloadBrowsedModel).mockResolvedValue({ job_id: 'j1', model_id: 'Vendorag3.8-27B-Q4_K_M' })
       fireEvent.click(q4Btn)
       await act(async () => {
         await vi.runOnlyPendingTimersAsync()
       })
       expect(hermes.downloadBrowsedModel).toHaveBeenCalledWith(
-        'unsloth/Qwen3.8-27B-GGUF',
-        ['Qwen3.8-27B-Q4_K_M.gguf'],
+        'unsloth/Vendorag3.8-27B-GGUF',
+        ['Vendorag3.8-27B-Q4_K_M.gguf'],
         { connectionId: null, profile: 'default' }
       )
     } finally {
@@ -729,10 +729,10 @@ describe('quickstart completion navigation', () => {
       error: null,
       job_id: 'stale-done',
       kind: 'quickstart',
-      model_id: 'qwen3.8-27b',
+      model_id: 'vendorag3.8-27b',
       phase: 'done',
       status: 'done',
-      target: 'Qwen3.8 27B',
+      target: 'Vendorag3.8 27B',
       total_bytes: null
     }
 
@@ -777,8 +777,8 @@ describe('quickstart finalization', (): void => {
       {
         job_id: 'q1',
         kind: 'quickstart',
-        target: 'Qwen3.6 27B',
-        model_id: 'qwen3.6-27b',
+        target: 'Vendorag3.6 27B',
+        model_id: 'vendorag3.6-27b',
         status: 'running',
         phase: 'installing-runtime',
         detail: 'Unpacking runtime',

@@ -44,10 +44,10 @@ class TestResolveRuntimeWithFallback:
         """On AuthError from primary, walk fallback_providers chain."""
         from hermes_cli.auth import AuthError
 
-        fallback_runtime = {"provider": "deepseek", "api_key": "fb-tok"}
+        fallback_runtime = {"provider": "vendorad", "api_key": "fb-tok"}
 
         def fake_resolve(**kwargs):
-            if kwargs.get("requested") == "openai-codex":
+            if kwargs.get("requested") == "vendorac":
                 raise AuthError("No Codex credentials stored")
             return fallback_runtime
 
@@ -58,13 +58,13 @@ class TestResolveRuntimeWithFallback:
         monkeypatch.setattr(
             server,
             "_load_fallback_model",
-            lambda: [{"provider": "deepseek", "model": "deepseek-v4-pro"}],
+            lambda: [{"provider": "vendorad", "model": "vendorad-v4-pro"}],
         )
         resolution = server._resolve_runtime_with_fallback(
-            {"requested": "openai-codex"},
+            {"requested": "vendorac"},
         )
         assert resolution.runtime == fallback_runtime
-        assert resolution.selected_model == "deepseek-v4-pro"
+        assert resolution.selected_model == "vendorad-v4-pro"
         assert resolution.used_fallback is True
 
 
@@ -73,11 +73,11 @@ class TestResolveRuntimeWithFallback:
         from hermes_cli.auth import AuthError
 
         requested = []
-        fallback_runtime = {"provider": "openrouter", "api_key": "fb-tok"}
+        fallback_runtime = {"provider": "vendorc", "api_key": "fb-tok"}
 
         def fake_resolve(**kwargs):
             requested.append(kwargs.get("requested"))
-            if kwargs.get("requested") == "openai-codex":
+            if kwargs.get("requested") == "vendorac":
                 raise AuthError("No Codex credentials stored")
             return fallback_runtime
 
@@ -89,18 +89,18 @@ class TestResolveRuntimeWithFallback:
             server,
             "_load_fallback_model",
             lambda: [
-                {"provider": "anthropic"},
-                {"provider": "openrouter", "model": "z-ai/glm-5.2"},
+                {"provider": "vendora"},
+                {"provider": "vendorc", "model": "z-ai/vendoraj-5.2"},
             ],
         )
 
         resolution = server._resolve_runtime_with_fallback(
-            {"requested": "openai-codex"}
+            {"requested": "vendorac"}
         )
 
-        assert requested == ["openai-codex", "openrouter"]
+        assert requested == ["vendorac", "vendorc"]
         assert resolution.runtime == fallback_runtime
-        assert resolution.selected_model == "z-ai/glm-5.2"
+        assert resolution.selected_model == "z-ai/vendoraj-5.2"
         assert resolution.used_fallback is True
 
     def test_fallback_entry_key_env_resolves_api_key(self, monkeypatch):
@@ -110,10 +110,10 @@ class TestResolveRuntimeWithFallback:
 
         monkeypatch.setenv("FB_TEST_KEY", "env-resolved-key")
         captured = {}
-        fallback_runtime = {"provider": "openrouter", "api_key": "x"}
+        fallback_runtime = {"provider": "vendorc", "api_key": "x"}
 
         def fake_resolve(**kwargs):
-            if kwargs.get("requested") == "openai-codex":
+            if kwargs.get("requested") == "vendorac":
                 raise AuthError("No Codex credentials stored")
             captured.update(kwargs)
             return fallback_runtime
@@ -127,14 +127,14 @@ class TestResolveRuntimeWithFallback:
             "_load_fallback_model",
             lambda: [
                 {
-                    "provider": "openrouter",
-                    "model": "z-ai/glm-5.2",
+                    "provider": "vendorc",
+                    "model": "z-ai/vendoraj-5.2",
                     "key_env": "FB_TEST_KEY",
                 }
             ],
         )
         resolution = server._resolve_runtime_with_fallback(
-            {"requested": "openai-codex"}
+            {"requested": "vendorac"}
         )
         assert resolution.used_fallback is True
         assert captured.get("explicit_api_key") == "env-resolved-key"
@@ -153,23 +153,23 @@ class TestResolveRuntimeWithFallback:
         monkeypatch.setattr(
             server,
             "_load_fallback_model",
-            lambda: [{"provider": "deepseek", "model": "deepseek-v4-pro"}],
+            lambda: [{"provider": "vendorad", "model": "vendorad-v4-pro"}],
         )
         import pytest
 
-        with pytest.raises(AuthError, match="No credentials for openai-codex"):
+        with pytest.raises(AuthError, match="No credentials for vendorac"):
             server._resolve_runtime_with_fallback(
-                {"requested": "openai-codex"},
+                {"requested": "vendorac"},
             )
 
     def test_auth_error_skips_non_dict_entries(self, monkeypatch):
         """Fallback chain entries that are not dicts are skipped."""
         from hermes_cli.auth import AuthError
 
-        fallback_runtime = {"provider": "anthropic", "api_key": "ant-tok"}
+        fallback_runtime = {"provider": "vendora", "api_key": "ant-tok"}
 
         def fake_resolve(**kwargs):
-            if kwargs.get("requested") == "openai-codex":
+            if kwargs.get("requested") == "vendorac":
                 raise AuthError("No Codex credentials stored")
             return fallback_runtime
 
@@ -182,14 +182,14 @@ class TestResolveRuntimeWithFallback:
             "_load_fallback_model",
             lambda: [
                 "invalid-string-entry",
-                {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+                {"provider": "vendora", "model": "vendorb-sonnet-4-6"},
             ],
         )
         resolution = server._resolve_runtime_with_fallback(
-            {"requested": "openai-codex"},
+            {"requested": "vendorac"},
         )
         assert resolution.runtime == fallback_runtime
-        assert resolution.selected_model == "claude-sonnet-4-6"
+        assert resolution.selected_model == "vendorb-sonnet-4-6"
         assert resolution.used_fallback is True
 
     def test_make_agent_uses_fallback_on_auth_error(self, monkeypatch):
@@ -201,13 +201,13 @@ class TestResolveRuntimeWithFallback:
 
         captured = {}
         fallback_runtime = {
-            "provider": "deepseek",
+            "provider": "vendorad",
             "api_key": "fb-tok",
             "base_url": "https://fallback.invalid/v1",
         }
 
         def fake_resolve(**kwargs):
-            if kwargs.get("requested") in (None, "openai-codex"):
+            if kwargs.get("requested") in (None, "vendorac"):
                 raise AuthError("No Codex credentials stored")
             return fallback_runtime
 
@@ -222,9 +222,9 @@ class TestResolveRuntimeWithFallback:
             server,
             "_load_cfg",
             lambda: {
-                "model": {"default": "gpt-5.5", "provider": "openai-codex"},
+                "model": {"default": "gpt-5.5", "provider": "vendorac"},
                 "fallback_providers": [
-                    {"provider": "deepseek", "model": "deepseek-v4-pro"},
+                    {"provider": "vendorad", "model": "vendorad-v4-pro"},
                 ],
             },
         )
@@ -241,14 +241,14 @@ class TestResolveRuntimeWithFallback:
             "session-key",
             model_override={
                 "model": "gpt-5.5",
-                "provider": "openai-codex",
+                "provider": "vendorac",
                 "base_url": "https://chatgpt.com/backend-api/codex",
                 "api_key": "stale-codex-token",
             },
         )
 
-        assert agent.model == "deepseek-v4-pro"
-        assert captured["provider"] == "deepseek"
+        assert agent.model == "vendorad-v4-pro"
+        assert captured["provider"] == "vendorad"
         assert captured["base_url"] == "https://fallback.invalid/v1"
         assert captured["api_key"] == "fb-tok"
 
@@ -1036,7 +1036,7 @@ def test_save_cfg_preserves_user_comments(tmp_path, monkeypatch):
         "# top of file note\n"
         "model:\n"
         "  # provider rationale\n"
-        "  default: claude-opus-4-7\n"
+        "  default: vendorb-opus-4-7\n"
         "display:\n"
         "  skin: default  # trailing skin note\n",
         encoding="utf-8",
@@ -1045,7 +1045,7 @@ def test_save_cfg_preserves_user_comments(tmp_path, monkeypatch):
 
     server._save_cfg(
         {
-            "model": {"default": "claude-opus-4-7"},
+            "model": {"default": "vendorb-opus-4-7"},
             "display": {"skin": "mono"},
         }
     )
@@ -1067,7 +1067,7 @@ def test_save_cfg_preserves_top_level_key_order(tmp_path, monkeypatch):
     cfg_path = tmp_path / "config.yaml"
     cfg_path.write_text(
         "model:\n"
-        "  default: claude-opus-4-7\n"
+        "  default: vendorb-opus-4-7\n"
         "toolsets:\n"
         "  - hermes-cli\n"
         "agent:\n"
@@ -1084,7 +1084,7 @@ def test_save_cfg_preserves_top_level_key_order(tmp_path, monkeypatch):
         {
             "agent": {"max_turns": 90},
             "display": {"skin": "mono"},
-            "model": {"default": "claude-opus-4-7"},
+            "model": {"default": "vendorb-opus-4-7"},
             "toolsets": ["hermes-cli"],
         }
     )

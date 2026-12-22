@@ -1,7 +1,7 @@
 """A per-capability web backend key must not reroute the other capability.
 
 Regression for #113017: ``web.extract_backend: keenable`` (with no
-``web.backend``) made ``_get_search_backend()`` resolve to ``firecrawl``
+``web.backend``) made ``_get_search_backend()`` resolve to ``vendoraa``
 through the shared ``_get_backend()`` fallback, because
 ``selection_exists("web")`` counts per-capability keys as a stored selection.
 """
@@ -19,9 +19,9 @@ def _ladder_env(monkeypatch, raw_web):
     )
     # No keyed backends, no gateway: the ladder can only reach ddgs.
     for var in (
-        "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "EXA_API_KEY",
+        "VENDORAB_API_KEY", "VENDORJ_API_KEY", "EXA_API_KEY",
         "PARALLEL_API_KEY", "KEENABLE_API_KEY",
-        "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL",
+        "VENDORAA_API_KEY", "VENDORAA_API_URL",
         "BRAVE_SEARCH_API_KEY", "SEARXNG_URL",
     ):
         monkeypatch.delenv(var, raising=False)
@@ -33,33 +33,33 @@ def test_extract_only_config_does_not_reroute_search(monkeypatch):
     from tools import web_tools
 
     _ladder_env(monkeypatch, {"extract_backend": "keenable"})
-    # Broken before the fix: search resolved to "firecrawl" through the shared fallback.
+    # Broken before the fix: search resolved to "vendoraa" through the shared fallback.
     assert web_tools._get_search_backend() == "ddgs"
     assert web_tools._get_extract_backend() == "keenable"
 
 
-def test_managed_use_gateway_still_resolves_firecrawl(monkeypatch):
+def test_managed_use_gateway_still_resolves_vendoraa(monkeypatch):
     from tools import web_tools
 
     _ladder_env(monkeypatch, {"use_gateway": True})
     # Ladder would find ddgs if it ran — the managed selection must not reach it.
-    assert web_tools._get_backend() == "firecrawl"
+    assert web_tools._get_backend() == "vendoraa"
 
 
-def test_ladder_derived_firecrawl_takes_managed_path_on_gateway_ready_install(monkeypatch):
-    """A lone per-capability key naming ANOTHER vendor must not force the direct-only firecrawl
-    branch: when the other capability's ladder lands on firecrawl via the managed slot, the client
+def test_ladder_derived_vendoraa_takes_managed_path_on_gateway_ready_install(monkeypatch):
+    """A lone per-capability key naming ANOTHER vendor must not force the direct-only vendoraa
+    branch: when the other capability's ladder lands on vendoraa via the managed slot, the client
     resolves through the Tool Gateway exactly like a never-configured install."""
     from types import SimpleNamespace
 
-    import plugins.web.firecrawl.provider as prov
+    import plugins.web.vendoraa.provider as prov
 
     _ladder_env(monkeypatch, {"extract_backend": "keenable"})
     gw = SimpleNamespace(nous_user_token="tok", gateway_origin="https://gw.example")
     monkeypatch.setattr(prov._gateway, "resolve_managed_tool_gateway", lambda *a, **k: gw)
     monkeypatch.setattr(prov, "_wt", lambda: SimpleNamespace())
-    monkeypatch.setattr(prov, "Firecrawl", lambda **kwargs: SimpleNamespace(kwargs=kwargs), raising=False)
+    monkeypatch.setattr(prov, "Vendoraa", lambda **kwargs: SimpleNamespace(kwargs=kwargs), raising=False)
 
-    assert prov.check_firecrawl_api_key() is True
-    # Broken before the fix: ValueError "web is configured to use firecrawl (set via hermes tools)".
-    prov._get_firecrawl_client()
+    assert prov.check_vendoraa_api_key() is True
+    # Broken before the fix: ValueError "web is configured to use vendoraa (set via hermes tools)".
+    prov._get_vendoraa_client()

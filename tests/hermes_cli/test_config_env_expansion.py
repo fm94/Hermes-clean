@@ -62,7 +62,7 @@ class TestLoadConfigCacheEnvStaleness:
 
 
     def test_unchanged_env_still_serves_cache(self, tmp_path, monkeypatch):
-        config_yaml = "providers:\n  mistral:\n    api_key: ${STABLE_KEY_58514}\n"
+        config_yaml = "providers:\n  vendorg:\n    api_key: ${STABLE_KEY_58514}\n"
         config_file = tmp_path / "config.yaml"
         config_file.write_text(config_yaml)
 
@@ -78,7 +78,7 @@ class TestLoadConfigCacheEnvStaleness:
         second = readonly()
 
         assert first is second
-        assert first["providers"]["mistral"]["api_key"] == "key-stable"
+        assert first["providers"]["vendorg"]["api_key"] == "key-stable"
 
 
 class TestLoadCliConfigExpansion:

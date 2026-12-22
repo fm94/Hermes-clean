@@ -78,35 +78,35 @@ def test_op_env_autoloads_bootstrap_token_in_cron_context(tmp_path, monkeypatch)
 # ---------------------------------------------------------------------------
 
 
-def _seed_openrouter_token(monkeypatch, dotenv_value, environ_value):
-    """Drive _seed_from_env('openrouter') and return the seeded access_token.
+def _seed_vendorc_token(monkeypatch, dotenv_value, environ_value):
+    """Drive _seed_from_env('vendorc') and return the seeded access_token.
 
     _get_env_prefer_dotenv is a closure inside _seed_from_env, so we exercise
-    it through the openrouter seeding path, which calls
-    _get_env_prefer_dotenv('OPENROUTER_API_KEY') and stores the result as the
+    it through the vendorc seeding path, which calls
+    _get_env_prefer_dotenv('VENDORC_API_KEY') and stores the result as the
     pooled credential's access_token.
     """
     from hermes_constants import get_hermes_home
 
-    (get_hermes_home() / ".env").write_text(f"OPENROUTER_API_KEY={dotenv_value}\n")
+    (get_hermes_home() / ".env").write_text(f"VENDORC_API_KEY={dotenv_value}\n")
     if environ_value is None:
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     else:
-        monkeypatch.setenv("OPENROUTER_API_KEY", environ_value)
+        monkeypatch.setenv("VENDORC_API_KEY", environ_value)
     # Never treat the synthetic source as suppressed.
     monkeypatch.setattr(
         "hermes_cli.auth.is_source_suppressed", lambda _p, _s: False
     )
 
     entries: list = []
-    changed, _sources = credential_pool._seed_from_env("openrouter", entries)
-    assert changed and entries, "expected a seeded openrouter credential"
+    changed, _sources = credential_pool._seed_from_env("vendorc", entries)
+    assert changed and entries, "expected a seeded vendorc credential"
     return entries[0].access_token
 
 
 def test_credential_pool_prefers_resolved_env_over_raw_op_ref(monkeypatch):
     """A raw op:// reference in .env must lose to the resolved os.environ value."""
-    token = _seed_openrouter_token(
+    token = _seed_vendorc_token(
         monkeypatch,
         dotenv_value="op://Vault/Item/field",
         environ_value="resolved-value",
@@ -116,7 +116,7 @@ def test_credential_pool_prefers_resolved_env_over_raw_op_ref(monkeypatch):
 
 def test_credential_pool_still_prefers_dotenv_for_non_op_values(monkeypatch):
     """Regression guard: .env still beats os.environ for ordinary values."""
-    token = _seed_openrouter_token(
+    token = _seed_vendorc_token(
         monkeypatch,
         dotenv_value="dotenv-value",
         environ_value="shell-value",
@@ -131,7 +131,7 @@ def test_credential_pool_falls_back_to_env_when_dotenv_is_only_op_ref(monkeypatc
     to return, so behaviour is unchanged (the raw reference is surfaced rather
     than silently dropping the credential).
     """
-    token = _seed_openrouter_token(
+    token = _seed_vendorc_token(
         monkeypatch,
         dotenv_value="op://Vault/Item/field",
         environ_value=None,

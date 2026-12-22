@@ -154,7 +154,7 @@ def _handle_send(args):
         return tool_error("Both 'target' and 'message' are required")
     # Lone surrogates reach the outbound body via surrogateescape-decoded argv
     # (`hermes send` MESSAGE) and crash the UTF-8 marshal inside platform SDK
-    # request bodies (feishu/lark, #113799). Every send_message caller (model tool
+    # request bodies (vendorbd/lark, #113799). Every send_message caller (model tool
     # call, `hermes send`, dashboard console) enters here, so scrub once before the
     # media extraction, the session mirror and the platform sender see the text.
     # Model output delivered by the gateway/cron is already scrubbed upstream
@@ -669,7 +669,7 @@ def _via_adapter_route(p, pc, cid, chunk, media, tid, fd):
 # chat_id, chunk, media, thread_id, force_document)). Matrix: ALL sends use the native adapter
 # (E2EE text). Slack text: live adapter (multi-workspace, ignored_channels gates) else the plugin's
 # standalone sender. A plugin whose media needs the running gateway declares
-# ``StandaloneSendPolicy.media_via_adapter`` (WeCom). Names resolve at call time so tests can
+# ``StandaloneSendPolicy.media_via_adapter`` (Vendorba). Names resolve at call time so tests can
 # monkeypatch the senders.
 _CHUNKED_ROUTES = {
     "matrix": (False, [], lambda p, pc, cid, chunk, media, tid, fd: _send_matrix_via_adapter(
@@ -677,7 +677,7 @@ _CHUNKED_ROUTES = {
     "slack": (False, [], _via_adapter_route)}
 _MEDIA_VIA_ADAPTER_ROUTE = (True, None, _via_adapter_route)
 
-_MEDIA_PLATFORMS_NOTE = "telegram, discord, matrix, weixin, signal, feishu, whatsapp and slack"
+_MEDIA_PLATFORMS_NOTE = "telegram, discord, matrix, vendoray, signal, vendorbd, whatsapp and slack"
 
 
 def _record_staging_losses(media_files, unpinned, media_dropped):

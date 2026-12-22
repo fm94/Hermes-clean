@@ -87,12 +87,12 @@ def test_prompt_snapshots_are_deduplicated_and_hydrated_for_readers(store, db):
 
 
 def test_route_changes_keep_the_prompt_and_replacement_collects_orphans(db):
-    shared_prompt = "Model: x-ai/grok-4.5\nProvider: nous"
+    shared_prompt = "Model: x-ai/vendore-4.5\nProvider: nous"
     create_session(
         db,
         "s1",
         "hermes_browser",
-        model="x-ai/grok-4.5",
+        model="x-ai/vendore-4.5",
         model_config={"_branched_from": "parent"},
         system_prompt=shared_prompt,
     )
@@ -103,8 +103,8 @@ def test_route_changes_keep_the_prompt_and_replacement_collects_orphans(db):
     update_session_runtime_lock(
         db,
         "s1",
-        model="anthropic/claude-opus-4.8",
-        provider="anthropic",
+        model="vendora/vendorb-opus-4.8",
+        provider="vendora",
         confirmed=True,
     )
     s1 = get_session(db, "s1")
@@ -116,7 +116,7 @@ def test_route_changes_keep_the_prompt_and_replacement_collects_orphans(db):
     update_session_billing_route(
         db,
         "s2",
-        provider="openrouter",
+        provider="vendorc",
         base_url="https://example.test/v1",
     )
     assert get_session(db, "s2")["system_prompt"] == shared_prompt

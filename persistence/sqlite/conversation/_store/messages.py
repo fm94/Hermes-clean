@@ -202,7 +202,7 @@ def _message_row_params(holder: StoreHolder, session_id: str, role: str, msg: di
     message_timestamp: float, *, keep_reasoning: bool) -> tuple:
     """Bind values for ``_INSERT_MESSAGE_SQL`` from one message dict (*tool_calls* already parsed;
     *keep_reasoning* False NULLs every reasoning column). ``platform_message_id`` falls back to
-    ``message_id`` (yuanbao's message-dict convention)."""
+    ``message_id`` (vendorbe's message-dict convention)."""
     _str_or_none = lambda v: _scrub_surrogates(v) if isinstance(v, str) else None
     _reasoning = lambda key: msg.get(key) if keep_reasoning else None
     encoded_content = _encode_content(msg.get("content"))

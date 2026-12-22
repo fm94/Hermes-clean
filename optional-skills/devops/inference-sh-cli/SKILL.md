@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux, macos, windows]
 metadata:
   hermes:
-    tags: [AI, image-generation, video, LLM, search, inference, FLUX, Veo, Claude]
+    tags: [AI, image-generation, video, LLM, search, inference, FLUX, Veo, Vendorb]
     related_skills: []
 ---
 
@@ -19,11 +19,11 @@ All commands use the **terminal tool** to run `infsh` commands.
 
 ## When to Use
 
-- User asks to generate images (FLUX, Reve, Seedream, Grok, Gemini image)
+- User asks to generate images (FLUX, Reve, Seedream, Vendore, Vendord image)
 - User asks to generate video (Veo, Wan, Seedance, OmniHuman)
 - User asks about inference.sh or infsh
 - User wants to run AI apps without managing individual provider APIs
-- User asks for AI-powered search (Tavily, Exa)
+- User asks for AI-powered search (Vendorab, Exa)
 - User needs avatar/lipsync generation
 
 ## Prerequisites
@@ -78,14 +78,14 @@ infsh app list --search image
 # FLUX Dev with LoRA
 infsh app run falai/flux-dev-lora --input '{"prompt": "sunset over mountains", "num_images": 1}' --json
 
-# Gemini image generation
-infsh app run google/gemini-2-5-flash-image --input '{"prompt": "futuristic city", "num_images": 1}' --json
+# Vendord image generation
+infsh app run google/vendord-2-5-flash-image --input '{"prompt": "futuristic city", "num_images": 1}' --json
 
-# Seedream (ByteDance)
-infsh app run bytedance/seedream-5-lite --input '{"prompt": "nature scene"}' --json
+# Seedream (Vendorar)
+infsh app run vendorar/seedream-5-lite --input '{"prompt": "nature scene"}' --json
 
-# Grok Imagine (xAI)
-infsh app run xai/grok-imagine-image --input '{"prompt": "abstract art"}' --json
+# Vendore Imagine (vendorf)
+infsh app run vendorf/vendore-imagine-image --input '{"prompt": "abstract art"}' --json
 ```
 
 ### Video Generation
@@ -97,8 +97,8 @@ infsh app list --search video
 # Veo 3.1 (Google)
 infsh app run google/veo-3-1-fast --input '{"prompt": "drone shot of coastline"}' --json
 
-# Seedance (ByteDance)
-infsh app run bytedance/seedance-1-5-pro --input '{"prompt": "dancing figure", "resolution": "1080p"}' --json
+# Seedance (Vendorar)
+infsh app run vendorar/seedance-1-5-pro --input '{"prompt": "dancing figure", "resolution": "1080p"}' --json
 
 # Wan 2.5
 infsh app run falai/wan-2-5 --input '{"prompt": "person walking through city"}' --json
@@ -116,14 +116,14 @@ infsh app run falai/topaz-image-upscaler --input '{"image": "/path/to/photo.jpg"
 infsh app run falai/wan-2-5-i2v --input '{"image": "/path/to/image.png", "prompt": "make it move"}' --json
 
 # Avatar with audio
-infsh app run bytedance/omnihuman-1-5 --input '{"audio": "/path/to/audio.mp3", "image": "/path/to/face.jpg"}' --json
+infsh app run vendorar/omnihuman-1-5 --input '{"audio": "/path/to/audio.mp3", "image": "/path/to/face.jpg"}' --json
 ```
 
 ### Search & Research
 
 ```bash
 infsh app list --search search
-infsh app run tavily/tavily-search --input '{"query": "latest AI news"}' --json
+infsh app run vendorab/vendorab-search --input '{"query": "latest AI news"}' --json
 infsh app run exa/exa-search --input '{"query": "machine learning papers"}' --json
 ```
 

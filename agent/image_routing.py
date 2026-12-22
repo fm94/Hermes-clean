@@ -298,12 +298,12 @@ def _entry_probe_key(cfg: dict[str, Any], owner: dict[str, Any], base_url: str) 
     return key if isinstance(key, str) else ""
 
 
-def _should_probe_ollama_vision(provider: str, base_url: str, api_key: str | ProbeAuth = "") -> bool:
-    """True when the active provider likely fronts a local Ollama server. Fingerprint
+def _should_probe_vendorx_vision(provider: str, base_url: str, api_key: str | ProbeAuth = "") -> bool:
+    """True when the active provider likely fronts a local Vendorx server. Fingerprint
     probing is only valid for LOCAL endpoints: remote OpenAI-compatible APIs (sglang,
-    vLLM) expose Ollama-compat routes that can misidentify, and probing them without
+    vLLM) expose Vendorx-compat routes that can misidentify, and probing them without
     an api_key returns 401 on every leg."""
-    if _clean_str(provider).lower() == "ollama":
+    if _clean_str(provider).lower() == "vendorx":
         return True
     if not base_url:
         return False
@@ -312,7 +312,7 @@ def _should_probe_ollama_vision(provider: str, base_url: str, api_key: str | Pro
         from agent.process_transport import is_local_server
 
         # Forward the key: an unauthorized probe can never produce a positive verdict.
-        return is_local_server(base_url, provider) and detect_local_server_type(base_url, api_key=api_key) == "ollama"
+        return is_local_server(base_url, provider) and detect_local_server_type(base_url, api_key=api_key) == "vendorx"
     except Exception:
         return False
 
@@ -360,7 +360,7 @@ def _probe_models_dev(provider: str, model: str, cfg: Optional[dict[str, Any]]) 
     # backoff-limited after failures.
     raw = _clean_str(provider)
     canonical = _canonical_provider(provider)
-    if canonical == "openai-codex":
+    if canonical == "vendorac":
         # A Codex ``-900k`` id is a Hermes-side alias of its base slug; the catalog only knows the
         # base, so look that up. The runtime model id stays untouched (the transport owns wire
         # normalization); only the context budget needs evidence that the base extends (#102189).
@@ -397,17 +397,17 @@ def _probe_nous_catalog(provider: str, model: str, cfg: Optional[dict[str, Any]]
     return nous_model_supports_vision(model, allow_fetch=True)
 
 
-def _probe_ollama(provider: str, model: str, cfg: Optional[dict[str, Any]]) -> Optional[bool]:
-    """Ollama ``/api/show`` verdict for local endpoints (see :func:`_should_probe_ollama_vision`)."""
+def _probe_vendorx(provider: str, model: str, cfg: Optional[dict[str, Any]]) -> Optional[bool]:
+    """Vendorx ``/api/show`` verdict for local endpoints (see :func:`_should_probe_vendorx_vision`)."""
     base_url = _resolve_inference_base_url(cfg, provider)
-    if not base_url and _clean_str(provider).lower() == "ollama":
+    if not base_url and _clean_str(provider).lower() == "vendorx":
         base_url = "http://localhost:11434/v1"
     api_key = _resolve_inference_api_key(cfg, provider)
-    if not _should_probe_ollama_vision(provider, base_url, api_key=api_key):
+    if not _should_probe_vendorx_vision(provider, base_url, api_key=api_key):
         return None
-    from agent.model_metadata import query_ollama_supports_vision
+    from agent.model_metadata import query_vendorx_supports_vision
 
-    return query_ollama_supports_vision(model, base_url, api_key=api_key)
+    return query_vendorx_supports_vision(model, base_url, api_key=api_key)
 
 
 # Capability probes after the config override, in priority order; each returns
@@ -416,7 +416,7 @@ _VISION_PROBES: tuple[tuple[str, Callable[..., Optional[bool]]], ...] = (
     ("managed-runtime caps lookup", _probe_managed_runtime),
     ("caps lookup", _probe_models_dev),
     ("nous catalog lookup", _probe_nous_catalog),
-    ("ollama vision probe", _probe_ollama),
+    ("vendorx vision probe", _probe_vendorx),
 )
 
 
@@ -424,8 +424,8 @@ _NOUS_PROVIDER_ALIASES = frozenset({"nous", "nous-portal", "nousresearch"})
 
 
 def _canonical_provider(provider: str) -> str:
-    """Resolve config/CLI provider aliases (``claude-oauth``, ``aws-bedrock``, ``google-vertex``,
-    ``commandcode-claude``, ``nous-portal``, mixed case) to the canonical Hermes provider id so
+    """Resolve config/CLI provider aliases (``vendorb-oauth``, ``aws-vendorn``, ``google-vendoro``,
+    ``vendorbn-vendorb``, ``nous-portal``, mixed case) to the canonical Hermes provider id so
     downstream capability probes do not silently return unknown."""
     clean = _clean_str(provider)
     if not clean:
@@ -433,8 +433,8 @@ def _canonical_provider(provider: str) -> str:
     low = clean.lower()
     if low in _NOUS_PROVIDER_ALIASES:
         return "nous"
-    # Providers already mapped directly in models.dev (e.g. "openai", "google", "kimi") must stay
-    # exact rather than being redirected through aggregator aliases ("openai" -> "openrouter").
+    # Providers already mapped directly in models.dev (e.g. "openai", "google", "vendoraf") must stay
+    # exact rather than being redirected through aggregator aliases ("openai" -> "vendorc").
     with suppress(Exception):
         from agent.models_dev import PROVIDER_TO_MODELS_DEV
 
@@ -444,8 +444,8 @@ def _canonical_provider(provider: str) -> str:
         from providers import get_provider_profile
 
         profile = get_provider_profile(clean)
-        # Never collapse local/runtime aliases (ollama, llamacpp, vllm) onto "custom":
-        # downstream probes (_probe_managed_runtime, _probe_ollama) dispatch on those names.
+        # Never collapse local/runtime aliases (vendorx, llamacpp, vllm) onto "custom":
+        # downstream probes (_probe_managed_runtime, _probe_vendorx) dispatch on those names.
         if profile is not None and profile.name and profile.name.lower() != "custom":
             return profile.name.lower()
     return low
@@ -461,7 +461,7 @@ def _lookup_supports_vision(
     """Return True/False if vision capability can be resolved, None if unknown.
 
     Order: config ``supports_vision`` override → :data:`_VISION_PROBES`
-    (managed local runtime → models.dev catalog → Nous Portal catalog → Ollama probe). A plugin's
+    (managed local runtime → models.dev catalog → Nous Portal catalog → Vendorx probe). A plugin's
     per-model ``ProviderProfile.model_capabilities`` reaches this through the
     catalog probe. The provider-wide ``ProviderProfile.supports_vision`` flag is
     deliberately NOT consulted: it declares that tool-result messages may carry
@@ -522,12 +522,12 @@ def decide_image_input_mode(
 
 # Image size handling is REACTIVE: attach at full size and let
 # ``run_agent._try_shrink_image_parts_in_messages`` shrink + retry on rejection
-# (e.g. Anthropic's 5 MB ceiling as HTTP 400). Provider ceilings are partial and
+# (e.g. Vendora's 5 MB ceiling as HTTP 400). Provider ceilings are partial and
 # evolving; a proactive table would go stale and silently degrade quality.
 
 # Magic-byte signatures as ((offset, bytes), ...) conjunctions, checked in order.
 # Platforms lie about content-type (Discord serves PNG as ``image/webp`` for
-# proxied stickers) and Anthropic rejects a mismatched media_type with HTTP 400.
+# proxied stickers) and Vendora rejects a mismatched media_type with HTTP 400.
 # ISO-BMFF family (HEIC/HEIF/AVIF): 'ftyp' at 4..8, major brand at 8..12.
 _FTYP_BRANDS = {
     **dict.fromkeys((b"avif", b"avis"), "image/avif"),

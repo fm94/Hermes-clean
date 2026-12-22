@@ -74,7 +74,7 @@ def test_remote_providers_unaffected(managed_state):
 def test_explicit_max_tokens_forwarded_to_managed_local(managed_state, monkeypatch):
     monkeypatch.setattr(aux, "_current_custom_base_url", lambda: MANAGED_URL)
     kwargs = aux._build_call_kwargs(
-        "custom", "Qwen-Local", [{"role": "user", "content": "hi"}],
+        "custom", "Vendorag-Local", [{"role": "user", "content": "hi"}],
         max_tokens=64, timeout=30.0, task="title_generation")
     assert kwargs.get("max_tokens") == 64 or kwargs.get("max_completion_tokens") == 64, (
         "explicit caller cap dropped on the managed local endpoint — an "
@@ -83,7 +83,7 @@ def test_explicit_max_tokens_forwarded_to_managed_local(managed_state, monkeypat
 
 def test_no_default_cap_policy_unchanged_for_remote(monkeypatch):
     # A generic remote provider still drops the cap (the forwarding gate
-    # is an allow-list). openrouter no longer qualifies as the example
+    # is an allow-list). vendorc no longer qualifies as the example
     # here: main forwards its caps deliberately (#41035, 402 affordability).
     monkeypatch.setattr(managed_local, "_managed_local_cache", (0.0, ""))
     kwargs = aux._build_call_kwargs(

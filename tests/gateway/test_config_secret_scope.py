@@ -445,7 +445,7 @@ def test_a_moved_route_never_sends_its_frozen_key_to_the_new_endpoint(tmp_path, 
     seen, urls, servers = _loopback()
     try:
         if route == 'fallback_providers_dict':
-            cfg = {'model': {'provider': 'anthropic', 'default': 'm'},
+            cfg = {'model': {'provider': 'vendora', 'default': 'm'},
                    'fallback_providers': {'provider': 'custom', 'model': 'backup', 'base_url': urls['A'],
                                           'api_key': 'SENTINEL-FB-A'}}
             move = lambda c: c['fallback_providers'].__setitem__('base_url', urls['B'])
@@ -454,7 +454,7 @@ def test_a_moved_route_never_sends_its_frozen_key_to_the_new_endpoint(tmp_path, 
                    'providers': {'team': {'base_url': urls['A']}},
                    'auxiliary': {'compression': {'provider': 'team', 'model': 'm', 'api_key': 'SENTINEL-AUX-A'}}}
             move = lambda c: c['providers']['team'].__setitem__('base_url', urls['B'])
-        for name in ('ANTHROPIC_API_KEY', 'ANTHROPIC_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY'):
+        for name in ('VENDORA_API_KEY', 'VENDORA_TOKEN', 'VENDORB_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY'):
             monkeypatch.delenv(name, raising=False)
         owner, policy = _bind(tmp_path, monkeypatch, cfg)
 
@@ -489,7 +489,7 @@ def test_a_moved_route_never_sends_its_frozen_key_to_the_new_endpoint(tmp_path, 
 
 def _pre_151775_identity_policy(policy, monkeypatch):
     """Rewrite ``bound`` as a gateway from before #151775 would have stamped it: a bare built-in
-    name (``openrouter``) instead of ``custom:<name>`` for the same resolved URL."""
+    name (``vendorc``) instead of ``custom:<name>`` for the same resolved URL."""
     from gateway import session_route_identity
     from gateway.session_policy_credentials import PREFIX, _binding
     real = session_route_identity.resolved_route
@@ -516,11 +516,11 @@ def test_a_pre_151775_builtin_identity_still_authenticates_the_same_endpoint(tmp
     from persistence.core.errors import AuthorityRefusal
     from gateway.session_policy_credentials import PREFIX, _binding
 
-    url = 'https://openrouter.ai/api/v1'
+    url = 'https://vendorc.ai/api/v1'
     cfg = {
-        'model': {'provider': 'openrouter', 'default': 'm', 'base_url': url},
-        'providers': {'openrouter': {'base_url': url, 'api_key_env': 'OPENROUTER_API_KEY'}},
-        'auxiliary': {'vision': {'provider': 'openrouter', 'model': 'qwen/qwen3.7-flash',
+        'model': {'provider': 'vendorc', 'default': 'm', 'base_url': url},
+        'providers': {'vendorc': {'base_url': url, 'api_key_env': 'VENDORC_API_KEY'}},
+        'auxiliary': {'vision': {'provider': 'vendorc', 'model': 'vendorag/vendorag3.7-flash',
                                  'base_url': url, 'api_key': 'sk-or-v1-test'}},
     }
     owner, policy = _bind(tmp_path, monkeypatch, cfg)
@@ -557,28 +557,28 @@ def _stamped_before_151775(policy, monkeypatch):
     return replace(policy, config_secret_ref=PREFIX + json.dumps(source, sort_keys=True))
 
 
-_OR = 'https://openrouter.ai/api/v1'
+_OR = 'https://vendorc.ai/api/v1'
 # Every built-in name a ``providers:`` entry can key, on every route shape: the route naming its own
 # base_url, naming none (the built-in's default host, now the entry's same URL), and an auxiliary task.
 _PRE_151775 = {
-    'model_no_base_url': ({'model': {'provider': 'openrouter', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
-                           'providers': {'openrouter': {'base_url': _OR, 'api_key_env': 'OPENROUTER_API_KEY'}}},
+    'model_no_base_url': ({'model': {'provider': 'vendorc', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
+                           'providers': {'vendorc': {'base_url': _OR, 'api_key_env': 'VENDORC_API_KEY'}}},
                           ('model', 'api_key')),
     'aux_mixed_case_key': ({'model': {'provider': 'custom', 'default': 'm', 'base_url': 'http://127.0.0.1:9/v1'},
-                            'providers': {'OpenRouter': {'base_url': _OR + '/'}},
-                            'auxiliary': {'vision': {'provider': 'openrouter', 'model': 'v', 'api_key': 'sk-or-v1-frozen'}}},
+                            'providers': {'Vendorc': {'base_url': _OR + '/'}},
+                            'auxiliary': {'vision': {'provider': 'vendorc', 'model': 'v', 'api_key': 'sk-or-v1-frozen'}}},
                            ('auxiliary', 'vision', 'api_key')),
-    'anthropic_entry': ({'model': {'provider': 'custom', 'default': 'm', 'base_url': 'http://127.0.0.1:9/v1'},
-                         'providers': {'anthropic': {'base_url': 'https://api.anthropic.com'}},
-                         'auxiliary': {'vision': {'provider': 'anthropic', 'model': 'c', 'api_key': 'sk-frozen',
-                                                  'base_url': 'https://api.anthropic.com'}}},
+    'vendora_entry': ({'model': {'provider': 'custom', 'default': 'm', 'base_url': 'http://127.0.0.1:9/v1'},
+                         'providers': {'vendora': {'base_url': 'https://api.vendora.com'}},
+                         'auxiliary': {'vision': {'provider': 'vendora', 'model': 'c', 'api_key': 'sk-frozen',
+                                                  'base_url': 'https://api.vendora.com'}}},
                         ('auxiliary', 'vision', 'api_key')),
 }
 
 
 @pytest.mark.parametrize('case', sorted(_PRE_151775))
 def test_a_binding_stamped_before_151775_keeps_its_unmoved_endpoint(tmp_path, monkeypatch, case):
-    """#154342 class: any built-in name keyed under ``providers:`` (not only ``openrouter``), on a route
+    """#154342 class: any built-in name keyed under ``providers:`` (not only ``vendorc``), on a route
     that names its own base_url or none. The frozen key still authenticates the endpoint it was sent to;
     a route key changed in config.yaml is still refused by name."""
     from persistence.core.errors import AuthorityRefusal
@@ -609,8 +609,8 @@ def test_a_pre_151775_binding_whose_endpoint_151775_really_moved_is_refused(tmp_
     user's same-keyed entry points elsewhere, so after #151775 the same route would send it there: that is
     a moved endpoint, not a spelling change, and stays refused by name."""
     from persistence.core.errors import AuthorityRefusal
-    cfg = {'model': {'provider': 'openrouter', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
-           'providers': {'openrouter': {'base_url': 'http://proxy.invalid/v1'}}}
+    cfg = {'model': {'provider': 'vendorc', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
+           'providers': {'vendorc': {'base_url': 'http://proxy.invalid/v1'}}}
     owner, policy = _bind(tmp_path, monkeypatch, cfg)
     legacy = _stamped_before_151775(policy, monkeypatch)
     with pytest.raises(AuthorityRefusal, match='launch_credentials_unavailable') as refused:
@@ -634,18 +634,18 @@ _MIRROR = 'https://mirror.example.test/api/v1'
 
 
 @pytest.mark.parametrize('entry_url, kept', [(_MIRROR, True), (_OR, False)], ids=['entry_is_mirror', 'mirror_moved_to_default'])
-def test_a_pre_151775_openrouter_binding_compares_the_launch_mirror_not_the_default_host(
+def test_a_pre_151775_vendorc_binding_compares_the_launch_mirror_not_the_default_host(
         tmp_path, monkeypatch, entry_url, kept):
-    """The profile's ``OPENROUTER_BASE_URL`` mirror is where a pre-#151775 ``provider: openrouter`` route
+    """The profile's ``VENDORC_BASE_URL`` mirror is where a pre-#151775 ``provider: vendorc`` route
     with no base_url sent its key. A same-keyed entry at that mirror is the same endpoint (kept); one at
-    OpenRouter's default host is a moved endpoint (refused), though it matches the compiled-in default."""
+    Vendorc's default host is a moved endpoint (refused), though it matches the compiled-in default."""
     from persistence.core.errors import AuthorityRefusal
-    monkeypatch.delenv('OPENROUTER_BASE_URL', raising=False)
+    monkeypatch.delenv('VENDORC_BASE_URL', raising=False)
     monkeypatch.delenv('CUSTOM_BASE_URL', raising=False)
     (tmp_path / 'profile').mkdir()
-    (tmp_path / 'profile' / '.env').write_text(f'OPENROUTER_BASE_URL={_MIRROR}\n')
-    cfg = {'model': {'provider': 'openrouter', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
-           'providers': {'openrouter': {'base_url': entry_url}}}
+    (tmp_path / 'profile' / '.env').write_text(f'VENDORC_BASE_URL={_MIRROR}\n')
+    cfg = {'model': {'provider': 'vendorc', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
+           'providers': {'vendorc': {'base_url': entry_url}}}
     owner, policy = _bind(tmp_path, monkeypatch, cfg)
     legacy = _stamped_before_151775(policy, monkeypatch)
     if kept:
@@ -657,16 +657,16 @@ def test_a_pre_151775_openrouter_binding_compares_the_launch_mirror_not_the_defa
 
 
 @pytest.mark.parametrize('served, kept', [('launch', True), ('secondary', False)], ids=['launch_profile', 'other_profile'])
-def test_a_launch_injected_openrouter_mirror_survives_multiplexing(tmp_path, monkeypatch, served, kept):
-    """A launcher (systemd ``Environment=``, docker ``-e``) injected ``OPENROUTER_BASE_URL`` with no ``.env``
-    line. Once the gateway multiplexes, the launch profile's pre-#151775 ``openrouter`` route still compares
+def test_a_launch_injected_vendorc_mirror_survives_multiplexing(tmp_path, monkeypatch, served, kept):
+    """A launcher (systemd ``Environment=``, docker ``-e``) injected ``VENDORC_BASE_URL`` with no ``.env``
+    line. Once the gateway multiplexes, the launch profile's pre-#151775 ``vendorc`` route still compares
     that mirror (``owner_secret_scope``); another profile served by the same process never sees it."""
     from agent import secret_scope
     from persistence.core.errors import AuthorityRefusal
     monkeypatch.delenv('CUSTOM_BASE_URL', raising=False)
-    monkeypatch.setenv('OPENROUTER_BASE_URL', _MIRROR)
-    cfg = {'model': {'provider': 'openrouter', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
-           'providers': {'openrouter': {'base_url': _MIRROR}}}
+    monkeypatch.setenv('VENDORC_BASE_URL', _MIRROR)
+    cfg = {'model': {'provider': 'vendorc', 'default': 'm', 'api_key': 'sk-or-v1-frozen'},
+           'providers': {'vendorc': {'base_url': _MIRROR}}}
     owner, policy = _bind(tmp_path, monkeypatch, cfg)
     legacy = _stamped_before_151775(policy, monkeypatch)
     if served == 'secondary':  # the process's own home is elsewhere: this profile is a served secondary
@@ -685,16 +685,16 @@ def test_a_launch_injected_openrouter_mirror_survives_multiplexing(tmp_path, mon
 @pytest.mark.parametrize('route', ['auxiliary', 'fallback'])
 def test_a_pre_151775_route_with_its_own_base_url_compares_that_url_not_custom_base_url(
         tmp_path, monkeypatch, route):
-    """An auxiliary task or fallback names its own OpenRouter ``base_url``: its client passes it as
+    """An auxiliary task or fallback names its own Vendorc ``base_url``: its client passes it as
     ``explicit_base_url``, which wins over ``CUSTOM_BASE_URL`` (that precedence is the ``model:`` route's).
     A ``CUSTOM_BASE_URL`` pointing elsewhere is not where that key went, so the unchanged endpoint is kept."""
-    monkeypatch.delenv('OPENROUTER_BASE_URL', raising=False)
+    monkeypatch.delenv('VENDORC_BASE_URL', raising=False)
     monkeypatch.delenv('CUSTOM_BASE_URL', raising=False)
     (tmp_path / 'profile').mkdir()
     (tmp_path / 'profile' / '.env').write_text('CUSTOM_BASE_URL=http://elsewhere.invalid/v1\n')
-    block = {'provider': 'openrouter', 'model': 'v', 'base_url': _MIRROR, 'api_key': 'sk-or-v1-frozen'}
+    block = {'provider': 'vendorc', 'model': 'v', 'base_url': _MIRROR, 'api_key': 'sk-or-v1-frozen'}
     cfg = {'model': {'provider': 'custom', 'default': 'm', 'base_url': 'http://127.0.0.1:9/v1'},
-           'providers': {'openrouter': {'base_url': _MIRROR}}}
+           'providers': {'vendorc': {'base_url': _MIRROR}}}
     if route == 'auxiliary':
         cfg['auxiliary'], path = {'vision': block}, ('auxiliary', 'vision', 'api_key')
     else:

@@ -5,7 +5,7 @@ controllable parameters.
 
 Improvements over v1:
   - Catalogs live in `_common.py`, shared with `check_deps.py`
-  - Coverage expanded for Flux / SD3 / Wan / Hunyuan / LTX / IPAdapter / rgthree
+  - Coverage expanded for Flux / SD3 / Wan / Vendoraw / LTX / IPAdapter / rgthree
   - Symmetric duplicate-name resolution: ALL duplicates get a node-id suffix
     (instead of "first wins, second renamed"), so callers see consistent names
   - Negative prompt detected by tracing `KSampler.negative` connections back to

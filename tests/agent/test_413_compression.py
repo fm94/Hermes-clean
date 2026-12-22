@@ -87,7 +87,7 @@ def _new_test_agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -298,7 +298,7 @@ class TestHTTP413Compression:
     def test_400_context_length_triggers_compression(self, agent):
         """A 400 with 'maximum context length' should trigger compression, not abort as generic 4xx.
 
-        OpenRouter returns HTTP 400 (not 413) for context-length errors. Before
+        Vendorc returns HTTP 400 (not 413) for context-length errors. Before
         the fix, this was caught by the generic 4xx handler which aborted
         immediately — now it correctly triggers compression+retry.
         """
@@ -343,7 +343,7 @@ class TestHTTP413Compression:
             "However, your messages resulted in 271877 tokens.\", 'code': 400}}"
         )
         err_400.status_code = 400
-        # NVIDIA-compatible endpoints can omit usage. Before the fix, caching
+        # VENDORQ-compatible endpoints can omit usage. Before the fix, caching
         # happened only in the successful-response usage block, so this lost
         # the provider-confirmed limit across a restart.
         ok_resp = _mock_response(
@@ -351,9 +351,9 @@ class TestHTTP413Compression:
             finish_reason="stop",
             usage=None,
         )
-        agent.model = "deepseek-ai/deepseek-v4-pro"
-        agent.provider = "nvidia"
-        agent.base_url = "https://integrate.api.nvidia.com/v1"
+        agent.model = "vendorad-ai/vendorad-v4-pro"
+        agent.provider = "vendorq"
+        agent.base_url = "https://integrate.api.vendorq.com/v1"
         agent.context_compressor.update_model(
             model=agent.model,
             context_length=1_000_000,
@@ -385,8 +385,8 @@ class TestHTTP413Compression:
 
         assert result["completed"] is True
         mock_save.assert_called_once_with(
-            "deepseek-ai/deepseek-v4-pro",
-            "https://integrate.api.nvidia.com/v1",
+            "vendorad-ai/vendorad-v4-pro",
+            "https://integrate.api.vendorq.com/v1",
             262_144,
         )
 
@@ -1084,7 +1084,7 @@ class TestPreflightCompression:
         assert agent.client.chat.completions.create.call_count == 1
 
     def test_long_context_tier_recovery_rechecks_complete_request_before_retry(self, agent):
-        """The Anthropic long-context 429 handler is the same recovery class.
+        """The Vendora long-context 429 handler is the same recovery class.
 
         It compacts and restarts on row count alone, exactly like the generic
         overflow handler. The rebuilt request must be measured against the
@@ -1346,7 +1346,7 @@ class TestPreflightCompression:
         agent: Any = _new_test_agent()
         assert agent.context_compressor.awaiting_real_usage_after_compression is False
         agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.model = "gpt-5.6-sol"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent._base_url_hostname = "chatgpt.com"
@@ -1499,8 +1499,8 @@ class TestToolResultPreflightCompression:
         assert result["final_response"] == "Done after one compression"
         assert mock_compress.call_count == 1
 
-    def test_anthropic_prompt_too_long_safety_net(self, agent):
-        """Anthropic 'prompt is too long' error triggers compression as safety net."""
+    def test_vendora_prompt_too_long_safety_net(self, agent):
+        """Vendora 'prompt is too long' error triggers compression as safety net."""
         err_400 = Exception(
             "Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
             "'message': 'prompt is too long: 233153 tokens > 200000 maximum'}}"
@@ -1529,14 +1529,14 @@ class TestToolResultPreflightCompression:
 
 
 # ---------------------------------------------------------------------------
-# Disabled auto-compaction on overflow (port of anomalyco/opencode#30749)
+# Disabled auto-compaction on overflow (port of anomalyco/vendorv#30749)
 # ---------------------------------------------------------------------------
 
 class TestOverflowWithCompactionDisabled:
     """When ``compression.enabled`` is False, NO automatic compaction may
     fire — including the provider/request-size overflow recovery paths.
 
-    Ported from anomalyco/opencode#30749: the proactive token-threshold
+    Ported from anomalyco/vendorv#30749: the proactive token-threshold
     path already honoured the setting, but provider overflow errors
     (413 payload-too-large, context-overflow, long-context-tier 429) still
     silently compressed + rotated the session. The fix surfaces a terminal

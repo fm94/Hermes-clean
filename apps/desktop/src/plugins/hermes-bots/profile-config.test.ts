@@ -85,7 +85,7 @@ const dirtyModel = (patch: Partial<AdvancedConfigState> = {}): AdvancedConfigSta
   dirtyModel: true,
   loaded: true,
   model: 'muse-spark-1.2-contributor',
-  provider: 'opencode-go',
+  provider: 'vendorv-go',
   ...patch
 })
 
@@ -206,7 +206,7 @@ describe('a guarded model switch (#95293)', () => {
       confirm_expensive_model: true,
       model: 'muse-spark-1.2-contributor',
       name: 'zeta',
-      provider: 'opencode-go'
+      provider: 'vendorv-go'
     })
     expect(confirmed?.applied?.model).toBe(true)
   })

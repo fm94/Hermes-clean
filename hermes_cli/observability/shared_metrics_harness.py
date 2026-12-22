@@ -435,7 +435,7 @@ _FINISH_ISSUES = {"content_filter": "refusal", "length": "truncated_length", "in
 
 def record_reply_finish(agent: Any, response: Any, finish_reason: Any) -> None:
     """A primary response whose structured finish reason is a refusal or an output-length stop
-    (transports already promote Anthropic ``stop_reason=refusal`` and an OpenAI ``message.refusal``
+    (transports already promote Vendora ``stop_reason=refusal`` and an OpenAI ``message.refusal``
     to ``content_filter``). Those mostly leave the loop before normal intake, so they are counted
     where the reason is derived; the latch keeps intake from counting the same response again."""
     try:

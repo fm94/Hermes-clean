@@ -34,25 +34,25 @@ def test_same_endpoint_same_credential_entries_fold_to_one_row(monkeypatch):
     """Two providers: entries differing only by model id collapse into one
     picker row carrying both models (the Palantir Foundry case)."""
     rows = _user_rows(_providers(monkeypatch, {
-        "palantir-claude46": {
-            "name": "Palantir Claude 4.6 Opus",
-            "base_url": "https://foundry.example.com/anthropic",
+        "palantir-vendorb46": {
+            "name": "Palantir Vendorb 4.6 Opus",
+            "base_url": "https://foundry.example.com/vendora",
             "key_env": "PALANTIR_TOKEN",
-            "api_mode": "anthropic_messages",
-            "model": "ri.language-model-service..language-model.anthropic-claude-4-6-opus",
+            "api_mode": "vendora_messages",
+            "model": "ri.language-model-service..language-model.vendora-vendorb-4-6-opus",
         },
-        "palantir-claude47": {
-            "name": "Palantir Claude 4.7 Opus",
-            "base_url": "https://foundry.example.com/anthropic",
+        "palantir-vendorb47": {
+            "name": "Palantir Vendorb 4.7 Opus",
+            "base_url": "https://foundry.example.com/vendora",
             "key_env": "PALANTIR_TOKEN",
-            "api_mode": "anthropic_messages",
-            "model": "ri.language-model-service..language-model.anthropic-claude-4-7-opus",
+            "api_mode": "vendora_messages",
+            "model": "ri.language-model-service..language-model.vendora-vendorb-4-7-opus",
         },
     }))
     assert len(rows) == 1
     row = rows[0]
-    assert row["slug"] == "palantir-claude46"  # first member's slug wins
-    assert row["name"] == "Palantir Claude"    # version suffix stripped
+    assert row["slug"] == "palantir-vendorb46"  # first member's slug wins
+    assert row["name"] == "Palantir Vendorb"    # version suffix stripped
     assert len(row["models"]) == 2
 
 
@@ -82,7 +82,7 @@ def test_different_extra_headers_keep_distinct_rows(monkeypatch):
 
 class TestFormatModelForDisplay:
     def test_palantir_rid_stripped_to_trailing_slug(self):
-        rid = "ri.language-model-service..language-model.anthropic-claude-4-7-opus"
-        assert format_model_for_display(rid) == "anthropic-claude-4-7-opus"
+        rid = "ri.language-model-service..language-model.vendora-vendorb-4-7-opus"
+        assert format_model_for_display(rid) == "vendora-vendorb-4-7-opus"
 
 

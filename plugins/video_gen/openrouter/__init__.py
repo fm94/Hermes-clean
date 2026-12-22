@@ -1,6 +1,6 @@
-"""OpenRouter video generation backend.
+"""Vendorc video generation backend.
 
-OpenRouter fronts every major video model (Veo, Sora, Kling, Seedance, Wan, Hailuo, Grok
+Vendorc fronts every major video model (Veo, Sora, Kling, Seedance, Wan, Hailuo, Vendore
 Imagine, FLUX Video, …) behind one asynchronous API: ``POST /api/v1/videos`` → poll
 ``GET /api/v1/videos/{id}`` → download ``GET /api/v1/videos/{id}/content`` with the
 bearer key. The catalog and each model's limits come live from ``GET /api/v1/videos/models``
@@ -8,7 +8,7 @@ bearer key. The catalog and each model's limits come live from ``GET /api/v1/vid
 out on its own. ``capabilities()`` reflects the *selected* model so the dynamic
 ``video_generate`` schema advertises only what that model honours.
 
-Docs: https://openrouter.ai/docs/guides/overview/multimodal/video-generation
+Docs: https://vendorc.ai/docs/guides/overview/multimodal/video-generation
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from agent.video_gen_provider import VideoGenProvider, error_response, save_url_
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "minimax/hailuo-3-max"
-DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "vendorak/hailuo-3-max"
+DEFAULT_BASE_URL = "https://vendorc.ai/api/v1"
 _CATALOG_TTL_S = 300.0
 _CATALOG_TIMEOUT_S = 10.0
 _TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled", "canceled", "expired"})
@@ -34,7 +34,7 @@ _MAX_REFERENCE_IMAGES = 3  # image references are accepted by every provider per
 
 # Offline snapshot so the picker/default work before the first successful catalog fetch.
 _FALLBACK_CATALOG: list[dict[str, Any]] = [
-    {"id": DEFAULT_MODEL, "name": "MiniMax: Hailuo 3 Max", "supported_durations": list(range(5, 16)),
+    {"id": DEFAULT_MODEL, "name": "Vendorak: Hailuo 3 Max", "supported_durations": list(range(5, 16)),
      "supported_resolutions": ["768p", "480p"], "supported_aspect_ratios": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
      "supported_frame_images": ["first_frame", "last_frame"], "generate_audio": False, "seed": False,
      "pricing_skus": {"duration_seconds_480p": "0.05", "duration_seconds_768p": "0.08"}},
@@ -118,7 +118,7 @@ def _image_part(url: str) -> dict[str, Any]:
 
 
 def _acceptable_image_ref(value: str) -> bool:
-    """OpenRouter fetches the frame itself, so it needs a public HTTPS URL or an inline ``data:image/`` URL
+    """Vendorc fetches the frame itself, so it needs a public HTTPS URL or an inline ``data:image/`` URL
     (what the sandbox confinement chokepoint hands us for local files)."""
     lowered = value.lower()
     return lowered.startswith("https://") or lowered.startswith("data:image/")
@@ -128,7 +128,7 @@ def _build_payload(
     entry: dict[str, Any], *, model: str, prompt: str, image_url: Optional[str], reference_image_urls: Optional[list[str]],
     duration: Optional[int], aspect_ratio: str, resolution: str, audio: Optional[bool], seed: Optional[int],
 ) -> dict[str, Any]:
-    """Unified inputs → OpenRouter body, clamped to the model's live limits; unsupported toggles are dropped
+    """Unified inputs → Vendorc body, clamped to the model's live limits; unsupported toggles are dropped
     rather than sent (the API 400s on ``seed``/``generate_audio`` for models that lack them)."""
     payload: dict[str, Any] = {"model": model, "prompt": prompt}
     if aspect_ratio:
@@ -148,11 +148,11 @@ def _build_payload(
     return payload
 
 
-class OpenRouterVideoGenProvider(VideoGenProvider):
-    """Every generative model on OpenRouter's video API, catalog and limits discovered live."""
+class VendorcVideoGenProvider(VideoGenProvider):
+    """Every generative model on Vendorc's video API, catalog and limits discovered live."""
 
-    name = "openrouter"
-    display_name = "OpenRouter"
+    name = "vendorc"
+    display_name = "Vendorc"
     _poll_interval_s = 10.0
     _poll_deadline_s = 900.0
     _request_timeout_s = 60.0
@@ -166,7 +166,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
         and a multiplexed profile never spends the launch profile's ``os.environ`` key; raises on failure."""
         from hermes_cli.runtime_provider import resolve_runtime_provider
 
-        runtime = resolve_runtime_provider(requested="openrouter")
+        runtime = resolve_runtime_provider(requested="vendorc")
         return (str(runtime.get("api_key") or "").strip(),
                 (str(runtime.get("base_url") or "").strip() or DEFAULT_BASE_URL).rstrip("/"))
 
@@ -182,7 +182,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
         try:
             return bool(self._credentials()[0])
         except Exception as exc:
-            logger.debug("OpenRouter video credential resolution failed: %s", exc)
+            logger.debug("Vendorc video credential resolution failed: %s", exc)
             return False
 
     # ---- catalog -------------------------------------------------------------------------------
@@ -198,7 +198,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
             data = response.json().get("data")
             entries = [e for e in (data if isinstance(data, list) else []) if isinstance(e, dict) and e.get("id")]
         except Exception as exc:
-            logger.debug("OpenRouter video catalog unavailable: %s", exc)
+            logger.debug("Vendorc video catalog unavailable: %s", exc)
         if not entries:
             return _FALLBACK_CATALOG
         self._catalog_cache = (entries, time.monotonic())
@@ -237,7 +237,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
 
     def capabilities(self) -> dict[str, Any]:
         """The selected model's live surface; the API-wide union when the id is unknown or the catalog is down.
-        ``supports_seed``/``supports_audio`` are per-model (Veo/Wan/Seedance: yes; Hailuo/Grok: no)."""
+        ``supports_seed``/``supports_audio`` are per-model (Veo/Wan/Seedance: yes; Hailuo/Vendore: no)."""
         entry = self._entry(self._configured_model())
         if entry:
             return _entry_capabilities(entry)
@@ -247,10 +247,10 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
                 "supports_upscale": False, "max_reference_images": _MAX_REFERENCE_IMAGES}
 
     def get_setup_schema(self) -> dict[str, Any]:
-        return {"name": "OpenRouter", "badge": "paid",
-                "tag": "Veo 3.1, Sora 2 Pro, Kling 3, Seedance 2, Wan 3, Hailuo 3, Grok Imagine & more — live catalog; "
-                       "text-to-video, image-to-video & reference-to-video; uses OPENROUTER_API_KEY",
-                "env_vars": [{"key": "OPENROUTER_API_KEY", "prompt": "OpenRouter API key", "url": "https://openrouter.ai/settings/keys"}]}
+        return {"name": "Vendorc", "badge": "paid",
+                "tag": "Veo 3.1, Sora 2 Pro, Kling 3, Seedance 2, Wan 3, Hailuo 3, Vendore Imagine & more — live catalog; "
+                       "text-to-video, image-to-video & reference-to-video; uses VENDORC_API_KEY",
+                "env_vars": [{"key": "VENDORC_API_KEY", "prompt": "Vendorc API key", "url": "https://vendorc.ai/settings/keys"}]}
 
     # ---- generation ----------------------------------------------------------------------------
     def _poll(self, session: Any, job_id: str, base_url: str, headers: dict[str, str]) -> dict[str, Any]:
@@ -273,7 +273,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
         # The content endpoint is derived from our configured origin, never from ``unsigned_urls``: the
         # bearer key must only ever be sent to the host the operator selected. That origin is operator
         # chosen (a LAN relay is legitimate), so the first hop is trusted for the private-address check.
-        return str(save_url_video(f"{base_url}/videos/{job_id}/content", prefix="openrouter",
+        return str(save_url_video(f"{base_url}/videos/{job_id}/content", prefix="vendorc",
                                   headers=headers, require_video_content_type=True,
                                   trusted_origin=True))
 
@@ -296,9 +296,9 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
         try:
             api_key, base_url = self._credentials()
         except Exception as exc:
-            return fail(f"Could not resolve OpenRouter credentials: {exc}", "missing_credentials")
+            return fail(f"Could not resolve Vendorc credentials: {exc}", "missing_credentials")
         if not api_key:
-            return fail("No OpenRouter credential: set OPENROUTER_API_KEY or run `hermes auth add openrouter`",
+            return fail("No Vendorc credential: set VENDORC_API_KEY or run `hermes auth add vendorc`",
                         "missing_credentials")
         # Resolved once: a rotating pool must not submit under one key and poll or download under another.
         headers = self._headers(api_key)
@@ -306,7 +306,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
         refs = [r.strip() for r in (reference_image_urls or []) if isinstance(r, str) and r.strip()]
         for ref in ([image_url] if image_url else []) + refs:
             if not _acceptable_image_ref(ref):
-                return fail("image inputs must be public HTTPS URLs or data:image/ URLs (OpenRouter fetches them itself)",
+                return fail("image inputs must be public HTTPS URLs or data:image/ URLs (Vendorc fetches them itself)",
                             "invalid_request")
 
         entry = self._entry(model_id)
@@ -322,19 +322,19 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
                     detail = str((submitted.json().get("error") or {}).get("message") or "")
                 except Exception:
                     detail = ""
-                return fail(f"OpenRouter rejected the request (HTTP {submitted.status_code}): {detail or submitted.text[:300]}",
+                return fail(f"Vendorc rejected the request (HTTP {submitted.status_code}): {detail or submitted.text[:300]}",
                             "api_error")
             job_id = str(submitted.json().get("id") or "").strip()
             if not job_id:
-                return fail("OpenRouter submit response did not contain a job id", "api_error")
+                return fail("Vendorc submit response did not contain a job id", "api_error")
             job = self._poll(session, job_id, base_url, headers)
             status = str(job.get("status") or "").lower()
             if status != "completed":
                 return fail(str(job.get("error") or f"video job ended with status={status!r}"), "job_failed")
             video_path = self._save_completed_video(job_id, base_url, headers)
         except Exception as exc:
-            logger.debug("OpenRouter video generation failed", exc_info=True)
-            return fail(f"OpenRouter video generation failed: {exc}", "api_error")
+            logger.debug("Vendorc video generation failed", exc_info=True)
+            return fail(f"Vendorc video generation failed: {exc}", "api_error")
         finally:
             close = getattr(session, "close", None)
             if callable(close):
@@ -350,5 +350,5 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
 
 
 def register(ctx) -> None:
-    """Plugin entry point — wire ``OpenRouterVideoGenProvider`` into the registry."""
-    ctx.register_video_gen_provider(OpenRouterVideoGenProvider())
+    """Plugin entry point — wire ``VendorcVideoGenProvider`` into the registry."""
+    ctx.register_video_gen_provider(VendorcVideoGenProvider())

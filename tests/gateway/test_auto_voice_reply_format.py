@@ -23,8 +23,8 @@ class TestAutoVoiceReplyFormat:
     async def test_opus_platform_auto_voice_reply_requests_ogg(self, platform):
         """Every OPUS_VOICE_PLATFORMS member gets an explicit .ogg output path.
 
-        Regression for #14841 (Matrix) / #45557 (Feishu): _send_voice_reply
-        hardcoded .ogg for Telegram only, so Matrix/Feishu voice replies were
+        Regression for #14841 (Matrix) / #45557 (Vendorbd): _send_voice_reply
+        hardcoded .ogg for Telegram only, so Matrix/Vendorbd voice replies were
         synthesized as MP3 and delivered as plain attachments instead of
         native voice bubbles.
         """
@@ -41,7 +41,7 @@ class TestAutoVoiceReplyFormat:
             return json.dumps({
                 "success": True,
                 "file_path": output_path,
-                "provider": "gemini",
+                "provider": "vendord",
                 "voice_compatible": True,
             })
 

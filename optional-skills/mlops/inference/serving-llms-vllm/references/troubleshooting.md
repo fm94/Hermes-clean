@@ -80,7 +80,7 @@ vllm serve MODEL --quantization awq --dtype float16
 
 1. **Check GPU utilization**:
 ```bash
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 # GPU utilization should be >80%
 ```
 
@@ -157,14 +157,14 @@ vllm serve MODEL --quantization fp8
 
 1. **Model name typo**:
 ```bash
-# Check exact model name on HuggingFace
+# Check exact model name on Vendorm
 vllm serve meta-llama/Llama-3-8B-Instruct  # Correct capitalization
 ```
 
 2. **Private/gated model**:
 ```bash
-# Login to HuggingFace first
-huggingface-cli login
+# Login to Vendorm first
+vendorm-cli login
 # Then run vLLM
 vllm serve meta-llama/Llama-3-70B-Instruct
 ```
@@ -271,7 +271,7 @@ vllm serve MODEL --quantization gptq  # For GPTQ models
 **Diagnostic**:
 
 1. **Verify model is correctly quantized**:
-`read_file` `~/.cache/huggingface/hub/models--MODEL/config.json` and check `quantization_config`.
+`read_file` `~/.cache/vendorm/hub/models--MODEL/config.json` and check `quantization_config`.
 
 2. **Try different quantization method**:
 ```bash
@@ -344,10 +344,10 @@ vllm serve MODEL
 
 ```bash
 # Real-time GPU monitoring
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 
 # Memory breakdown
-nvidia-smi --query-gpu=memory.used,memory.free --format=csv -l 1
+vendorq-smi --query-gpu=memory.used,memory.free --format=csv -l 1
 ```
 
 ### Profile performance
@@ -424,7 +424,7 @@ export NCCL_IB_DISABLE=0  # Enable InfiniBand
 
 ```bash
 # System info
-nvidia-smi
+vendorq-smi
 python --version
 pip show vllm
 
@@ -438,7 +438,7 @@ vllm serve MODEL 2>&1 | tee vllm_debug.log
 
 # Include in bug report:
 # - vllm_debug.log
-# - nvidia-smi output
+# - vendorq-smi output
 # - Full command used
 # - Expected vs actual behavior
 ```

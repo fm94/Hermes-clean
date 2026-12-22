@@ -206,10 +206,10 @@ class TestAuxiliaryScopedKeyEnv:
     def test_scoped_value_wins(self, monkeypatch):
         from agent.auxiliary_client import _scoped_key_env
 
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-env")
+        monkeypatch.setenv("VENDORC_API_KEY", "sk-env")
         ss.set_multiplex_active(True)
-        with _Scope({"OPENROUTER_API_KEY": "sk-scoped"}):
-            assert _scoped_key_env("OPENROUTER_API_KEY") == "sk-scoped"
+        with _Scope({"VENDORC_API_KEY": "sk-scoped"}):
+            assert _scoped_key_env("VENDORC_API_KEY") == "sk-scoped"
 
     def test_scoped_miss_no_borrow(self, monkeypatch):
         from agent.auxiliary_client import _scoped_key_env
@@ -272,4 +272,4 @@ class TestScopedEnvironGet:
         monkeypatch.setenv("SOME_PROFILE_KEY", "own-env")
         assert _scoped_environ_get("SOME_PROFILE_KEY") == "own-env"
 
-# ── Cluster E: azure identity presence reads ────────────────────────────────
+# ── Cluster E: vendorp identity presence reads ────────────────────────────────

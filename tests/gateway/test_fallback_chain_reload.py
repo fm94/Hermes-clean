@@ -6,7 +6,7 @@ edited) after ``hermes gateway`` was already running never reached messaging
 sessions — even though cron in the same process fell back correctly.
 
 These tests pin the reload + cached-agent apply helpers without driving the
-full Feishu session path.
+full Vendorbd session path.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ def test_refresh_fallback_model_rereads_config(tmp_path, monkeypatch):
     cfg = tmp_path / "config.yaml"
     cfg.write_text(
         "fallback_providers:\n"
-        "  - provider: deepseek\n"
-        "    model: deepseek-v4-flash\n"
+        "  - provider: vendorad\n"
+        "    model: vendorad-v4-flash\n"
     )
 
     runner = SimpleNamespace(
@@ -34,17 +34,17 @@ def test_refresh_fallback_model_rereads_config(tmp_path, monkeypatch):
     bound = GatewayRunner._refresh_fallback_model.__get__(runner)
     chain = bound()
 
-    assert chain == [{"provider": "deepseek", "model": "deepseek-v4-flash"}]
+    assert chain == [{"provider": "vendorad", "model": "vendorad-v4-flash"}]
     assert runner._fallback_model == chain
 
     cfg.write_text(
         "fallback_providers:\n"
-        "  - provider: openrouter\n"
-        "    model: anthropic/claude-sonnet-4.6\n"
+        "  - provider: vendorc\n"
+        "    model: vendora/vendorb-sonnet-4.6\n"
     )
     updated = bound()
     assert updated == [
-        {"provider": "openrouter", "model": "anthropic/claude-sonnet-4.6"}
+        {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.6"}
     ]
     assert runner._fallback_model == updated
 
@@ -53,7 +53,7 @@ def test_apply_fallback_chain_skips_while_cooldown_holds_fallback():
     """Do not clobber a live fallback activation during its cooldown window."""
     from gateway.run import GatewayRunner
 
-    live = [{"provider": "deepseek", "model": "deepseek-v4-flash"}]
+    live = [{"provider": "vendorad", "model": "vendorad-v4-flash"}]
     agent = SimpleNamespace(
         _fallback_chain=live,
         _fallback_model=live[0],
@@ -63,7 +63,7 @@ def test_apply_fallback_chain_skips_while_cooldown_holds_fallback():
     )
     GatewayRunner._apply_fallback_chain_to_agent(
         agent,
-        [{"provider": "openrouter", "model": "anthropic/claude-sonnet-4.6"}],
+        [{"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.6"}],
     )
 
     assert agent._fallback_chain == live
@@ -80,8 +80,8 @@ def test_load_fallback_model_static_unchanged_contract(tmp_path, monkeypatch):
     monkeypatch.setattr("gateway.run._hermes_home", tmp_path)
     (tmp_path / "config.yaml").write_text(
         "fallback_providers:\n"
-        "  - provider: deepseek\n"
-        "    model: deepseek-v4-flash\n"
+        "  - provider: vendorad\n"
+        "    model: vendorad-v4-flash\n"
         "fallback_model:\n"
         "  provider: nous\n"
         "  model: Hermes-4\n"
@@ -89,6 +89,6 @@ def test_load_fallback_model_static_unchanged_contract(tmp_path, monkeypatch):
 
     chain = GatewayRunner._load_fallback_model()
     assert chain == [
-        {"provider": "deepseek", "model": "deepseek-v4-flash"},
+        {"provider": "vendorad", "model": "vendorad-v4-flash"},
         {"provider": "nous", "model": "Hermes-4"},
     ]

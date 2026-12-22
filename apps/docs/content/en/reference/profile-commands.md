@@ -84,7 +84,7 @@ Creates a new agent.
 | `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `hermes backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
 | `--clone-from <profile>` | Clone config/skills/SOUL from a specific agent instead of the current one. Implies `--clone` unless paired with `--clone-all`. |
 | `--clone-channels` | Also copy the source agent's messaging channels (bot tokens, allowlists, platform sections). Two agents holding one bot token collide, so this is refused while a running multiplexed gateway serves the source. See [Messaging channels are never cloned](../user-guide/profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in). |
-| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`hermes import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`hermes -p <name> import-agent --sync`). Config is never synced from the source agent. |
+| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`hermes import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Vendorb Code / Codex trees (`hermes -p <name> import-agent --sync`). Config is never synced from the source agent. |
 | `--isolated-auth` | Copy the logins (`auth.json`) once instead of sharing the default agent's. Single-use OAuth logins are left out of the copy and read from the default agent, unless the copy kept another credential for that provider (an API key, or for Nous an agent key). Cloning from a named agent always copies its logins this way. |
 | `--no-credentials` | Copy no API keys, logins or model from the launch agent; run `<name> setup` afterwards. Not combinable with `--clone*`, which copies the source's keys. The default agent's logins stay readable for any provider the new agent has not signed in to. |
 | `--no-alias` | Skip wrapper script creation. |
@@ -192,7 +192,7 @@ This shows the agent's Hermes home directory, not the terminal working directory
 $ hermes profile show work
 Profile: work
 Path:    ~/.hermes/profiles/work
-Model:   anthropic/claude-sonnet-4 (anthropic)
+Model:   vendora/vendorb-sonnet-4 (vendora)
 Gateway: stopped
 Skills:  12
 .env:    exists

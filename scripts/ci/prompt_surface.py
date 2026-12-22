@@ -44,24 +44,24 @@ MANIFEST = "surfaces.json"
 CHARS_PER_TOKEN = 4
 
 MODELS = {
-    "claude": "anthropic/claude-sonnet-4.5",
+    "vendorb": "vendora/vendorb-sonnet-4.5",
     "gpt": "openai/gpt-5",
-    "gemini": "google/gemini-2.5-pro",
+    "vendord": "google/vendord-2.5-pro",
     "hermes": "nousresearch/hermes-4-405b",
 }
 # (surface, platform, model family, cwd is a code workspace). Model names gate guidance blocks
 # and the patch dialect, so the matrix runs on cli; one row per other surface catches its hint
 # and toolset; ``cli-code`` adds the coding posture every repo session gets.
 SURFACES = (
-    ("cli.claude", "cli", "claude", False),
+    ("cli.vendorb", "cli", "vendorb", False),
     ("cli.gpt", "cli", "gpt", False),
-    ("cli.gemini", "cli", "gemini", False),
+    ("cli.vendord", "cli", "vendord", False),
     ("cli.hermes", "cli", "hermes", False),
-    ("cli-code.claude", "cli", "claude", True),
-    ("desktop.claude", "desktop", "claude", False),
-    ("telegram.claude", "telegram", "claude", False),
-    ("discord.claude", "discord", "claude", False),
-    ("cron.claude", "cron", "claude", False),
+    ("cli-code.vendorb", "cli", "vendorb", True),
+    ("desktop.vendorb", "desktop", "vendorb", False),
+    ("telegram.vendorb", "telegram", "vendorb", False),
+    ("discord.vendorb", "discord", "vendorb", False),
+    ("cron.vendorb", "cron", "vendorb", False),
 )
 # Desktop resolves toolsets in tui_gateway (client-surface toolsets folded in); the gateway, cron
 # and classic CLI read the platform toolsets directly.
@@ -163,7 +163,7 @@ def _render_surface(home: Path, platform: str, model: str, code: bool) -> tuple[
     cwd = home / ("code" if code else "plain")
     os.chdir(cwd)
     agent = AIAgent(
-        model=model, api_key="inspect-only", base_url="https://openrouter.ai/api/v1",
+        model=model, api_key="inspect-only", base_url="https://vendorc.ai/api/v1",
         quiet_mode=True, save_trajectories=False, platform=platform, skip_context_files=True,
         session_id=SESSION_ID, enabled_toolsets=_enabled_toolsets(platform),
     )

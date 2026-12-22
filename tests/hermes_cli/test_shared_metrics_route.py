@@ -52,12 +52,12 @@ def test_welcome_named_welcome_rows_follow_the_endpoint_not_the_model(tmp_path):
 
 @pytest.mark.usefixtures("direct_runtime")
 def test_fallback_scores_each_attempt_on_its_own_route(tmp_path):
-    """3 OpenRouter 429s then an Anthropic success = one logical success, four attempt rows."""
+    """3 Vendorc 429s then an Vendora success = one logical success, four attempt rows."""
     lifecycle.invoke_hook("pre_llm_call", session_id="s1", task_id="t1", platform="cli")
     for _ in range(3):
-        _call("s1", "t1", "r1", provider="openrouter", model="anthropic/claude-sonnet-4",
-              base_url="https://openrouter.ai/api/v1", error="rate_limit")
-    _call("s1", "t1", "r1", provider="anthropic", model="claude-sonnet-4", base_url="https://api.anthropic.com")
+        _call("s1", "t1", "r1", provider="vendorc", model="vendora/vendorb-sonnet-4",
+              base_url="https://vendorc.ai/api/v1", error="rate_limit")
+    _call("s1", "t1", "r1", provider="vendora", model="vendorb-sonnet-4", base_url="https://api.vendora.com")
     relay_shared_metrics.finish_task_run(session_id="s1", task_id="t1", platform="cli", result={"completed": True})
     _flush()
     home = tmp_path / "hermes-home"
@@ -70,11 +70,11 @@ def test_fallback_scores_each_attempt_on_its_own_route(tmp_path):
             d = c["dimensions"]
             store_rows[(d["provider"], d["outcome"], d["error_class"])] = c["value"]
     assert store_rows == {
-        ("openrouter", "failed", "rate_limit"): 3,
-        ("anthropic", "success", "none"): 1,
+        ("vendorc", "failed", "rate_limit"): 3,
+        ("vendora", "success", "none"): 1,
     }
     [logical] = _rows(home, "hermes.model_route.count")
-    assert (logical["provider"], logical["outcome"]) == ("anthropic", "success")
+    assert (logical["provider"], logical["outcome"]) == ("vendora", "success")
 
 
 def test_alias_and_owner_named_model_ids_collapse():
@@ -93,7 +93,7 @@ def test_private_attempt_never_exports_request_or_response_names(tmp_path):
     base = dict(session_id="s1", task_id="t1", provider="openai-api", model="private-canary",
                 base_url="http://127.0.0.1:9000/v1")
     _call(**base, request_id="r1", error="rate_limit")
-    _call("s1", "t1", "r1", provider="anthropic", model="claude-sonnet-4", base_url="https://api.anthropic.com")
+    _call("s1", "t1", "r1", provider="vendora", model="vendorb-sonnet-4", base_url="https://api.vendora.com")
     lifecycle.invoke_hook("pre_api_request", **base, api_request_id="r2")
     lifecycle.invoke_hook("post_api_request", **base, api_request_id="r2", response_model="private-response",
                           usage={"prompt_tokens": 10, "output_tokens": 2})
@@ -101,7 +101,7 @@ def test_private_attempt_never_exports_request_or_response_names(tmp_path):
     _flush()
     home = tmp_path / "hermes-home"
     assert "private-" not in str(list(_all_rows(home)))
-    assert {d["model"] for d in _rows(home, "hermes.model_attempt.count")} == {"custom", "claude-sonnet-4"}
+    assert {d["model"] for d in _rows(home, "hermes.model_attempt.count")} == {"custom", "vendorb-sonnet-4"}
 
 
 def test_auxiliary_attempt_outcome_uses_the_aux_classifier_once_per_attempt(monkeypatch):
@@ -122,7 +122,7 @@ def test_auxiliary_attempt_outcome_uses_the_aux_classifier_once_per_attempt(monk
         with pytest.raises(type(exc)):
             auxiliary_hooks.run_with_aux_hooks(
                 call, aux_task="compression", metadata={}, client=client, kwargs={"messages": []},
-                provider="openrouter", model="m", api_mode="chat_completions")
+                provider="vendorc", model="m", api_mode="chat_completions")
     posts = [(kw["outcome"], kw["error_class"]) for name, kw in fired if name == "post_auxiliary_call"]
     assert posts == [("failed", "rate_limit"), ("cancelled", "none")]
 

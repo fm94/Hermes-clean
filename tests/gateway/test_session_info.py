@@ -42,8 +42,8 @@ class TestFormatSessionInfo:
     def test_local_endpoint_shown(self, runner, tmp_path):
         p1, p2, p3 = _patch_info(
             tmp_path,
-            "model:\n  default: qwen3:8b\n  provider: custom\n  base_url: http://localhost:11434/v1\n  context_length: 8192\n",
-            "qwen3:8b",
+            "model:\n  default: vendorag3:8b\n  provider: custom\n  base_url: http://localhost:11434/v1\n  context_length: 8192\n",
+            "vendorag3:8b",
             {"provider": "custom", "base_url": "http://localhost:11434/v1", "api_key": ""})
         with p1, p2, p3:
             info = runner._format_session_info()
@@ -56,11 +56,11 @@ class TestFormatSessionInfo:
                                   "review", {"provider": "moa", "base_url": "", "api_key": ""})
         moa_cfg = {"moa": {"presets": {"review": {
             "reference_models": [{"provider": "openai", "model": "gpt-5.5"}],
-            "aggregator": {"provider": "nous", "model": "claude-opus-4.8"},
+            "aggregator": {"provider": "nous", "model": "vendorb-opus-4.8"},
         }}}}
         with p1, p2, p3, patch("hermes_cli.config.load_config", return_value=moa_cfg):
             info = runner._format_session_info()
-        assert "nous:claude-opus-4.8" in info
+        assert "nous:vendorb-opus-4.8" in info
 
     def test_named_custom_provider_keeps_context_pin_without_model_base_url(
         self, runner, tmp_path
@@ -69,9 +69,9 @@ class TestFormatSessionInfo:
 
         Repro: /status shows 262144 from config while the reset banner said
         ``131K tokens (detected)`` because empty model.base_url + runtime URL
-        falsely cleared the pin and fell through to the Qwen family default.
+        falsely cleared the pin and fell through to the Vendorag family default.
         """
-        model = "custom-local-agentw/Qwen-AgentWorld-35B-A3B-Q5_K_XL"
+        model = "custom-local-agentw/Vendorag-AgentWorld-35B-A3B-Q5_K_XL"
         config_yaml = (
             "model:\n"
             f"  default: {model}\n"
@@ -120,12 +120,12 @@ class TestChannelOverrideSessionInfo:
     model/provider (and that provider's runtime endpoint), not the global default."""
 
     _GLOBAL_RUNTIME = {
-        "provider": "openrouter",
-        "base_url": "https://openrouter.ai/api/v1",
+        "provider": "vendorc",
+        "base_url": "https://vendorc.ai/api/v1",
         "api_key": "global-key",
     }
     _OVERRIDE_RUNTIME = {
-        "provider": "anthropic",
+        "provider": "vendora",
         "base_url": "http://127.0.0.1:4000/v1",
         "api_key": "override-key",
     }
@@ -149,9 +149,9 @@ class TestChannelOverrideSessionInfo:
         )
 
     def test_override_model_and_provider_shown(self, runner, tmp_path):
-        self._runner_with_override(runner, model="override-model", provider="anthropic")
+        self._runner_with_override(runner, model="override-model", provider="vendora")
         p1, p2, p3 = _patch_info(
-            tmp_path, "model:\n  default: base-model\n  provider: openrouter\n",
+            tmp_path, "model:\n  default: base-model\n  provider: vendorc\n",
             "base-model", self._GLOBAL_RUNTIME)
         with p1, p2, p3, patch(
             "gateway.run._resolve_runtime_agent_kwargs_for_provider",
@@ -159,7 +159,7 @@ class TestChannelOverrideSessionInfo:
         ):
             info = runner._format_session_info(self._source())
         assert "override-model" in info
-        assert "anthropic" in info
+        assert "vendora" in info
         assert "base-model" not in info
 
     def test_no_source_uses_base_model(self, runner, tmp_path):
@@ -183,7 +183,7 @@ class TestChannelOverrideSessionInfo:
         assert "override-model" not in info
 
     def test_override_provider_survives_runtime_failure(self, runner, tmp_path):
-        self._runner_with_override(runner, model="override-model", provider="anthropic")
+        self._runner_with_override(runner, model="override-model", provider="vendora")
         p1, p2, p3 = _patch_info(
             tmp_path, "model:\n  default: base-model\n  context_length: 4096\n",
             "base-model", self._GLOBAL_RUNTIME)
@@ -193,15 +193,15 @@ class TestChannelOverrideSessionInfo:
         ):
             info = runner._format_session_info(self._source())
         assert "override-model" in info
-        assert "anthropic" in info
+        assert "vendora" in info
 
     def test_reset_notice_helper_uses_channel_override(self, runner, tmp_path):
         """Production path: _reset_notice_session_info(source) must pass source through."""
-        self._runner_with_override(runner, model="override-model", provider="anthropic")
+        self._runner_with_override(runner, model="override-model", provider="vendora")
         # Keep profile scoping a no-op so this asserts the override path, not multiplex homes.
         runner.config.multiplex_profiles = False
         p1, p2, p3 = _patch_info(
-            tmp_path, "model:\n  default: base-model\n  provider: openrouter\n",
+            tmp_path, "model:\n  default: base-model\n  provider: vendorc\n",
             "base-model", self._GLOBAL_RUNTIME)
         with p1, p2, p3, patch(
             "gateway.run._resolve_runtime_agent_kwargs_for_provider",
@@ -209,15 +209,15 @@ class TestChannelOverrideSessionInfo:
         ), patch.object(GatewayRunner, "_standalone_launch_scope", return_value=nullcontext()):
             info = runner._reset_notice_session_info(self._source())
         assert "override-model" in info
-        assert "anthropic" in info
+        assert "vendora" in info
         assert "base-model" not in info
 
     def test_override_runtime_endpoint_not_global(self, runner, tmp_path):
         """Context probe / endpoint must come from the override provider, not the global route."""
-        self._runner_with_override(runner, model="override-model", provider="anthropic")
+        self._runner_with_override(runner, model="override-model", provider="vendora")
         p1, p2, p3 = _patch_info(
             tmp_path,
-            "model:\n  default: base-model\n  provider: openrouter\n  context_length: 8192\n",
+            "model:\n  default: base-model\n  provider: vendorc\n  context_length: 8192\n",
             "base-model",
             self._GLOBAL_RUNTIME,
         )
@@ -227,10 +227,10 @@ class TestChannelOverrideSessionInfo:
         ) as for_provider:
             info = runner._format_session_info(self._source())
         for_provider.assert_called_once()
-        assert for_provider.call_args.args[0] == "anthropic"
+        assert for_provider.call_args.args[0] == "vendora"
         assert "127.0.0.1:4000" in info
-        assert "openrouter.ai" not in info
-        assert "anthropic" in info
+        assert "vendorc.ai" not in info
+        assert "vendora" in info
 
 
 class TestResetNoticeSessionInfo:
@@ -255,7 +255,7 @@ class TestResetNoticeSessionInfo:
         base.joinpath("config.yaml").write_text(
             "model:\n  default: base-model\n  provider: custom\n  context_length: 1000\n")
         profile.joinpath("config.yaml").write_text(
-            "model:\n  default: profile-model\n  provider: anthropic\n  context_length: 2000\n")
+            "model:\n  default: profile-model\n  provider: vendora\n  context_length: 2000\n")
         return base, profile
 
     def test_multiplex_uses_profile_config(self, runner, tmp_path):
@@ -267,6 +267,6 @@ class TestResetNoticeSessionInfo:
              patch("gateway.run._resolve_runtime_agent_kwargs", return_value=self._RUNTIME):
             info = runner._reset_notice_session_info(self._source())
         assert "profile-model" in info
-        assert "anthropic" in info
+        assert "vendora" in info
         assert "base-model" not in info
 

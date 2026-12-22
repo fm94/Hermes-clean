@@ -1,4 +1,4 @@
-"""Uppercase wire finish reasons (STOP / MAX_TOKENS from Gemini-fronting
+"""Uppercase wire finish reasons (STOP / MAX_TOKENS from Vendord-fronting
 OpenAI-compatible gateways) must fold to the lowercase OpenAI contract at both
 wire-intake choke points — the chat_completions transport and the streaming
 chunk loop — so stop handling and length recovery see the values they compare
@@ -41,7 +41,7 @@ def test_normalize_finish_reason_passes_falsy_and_non_string_unchanged(raw):
 def _fake_response(finish_reason):
     msg = SimpleNamespace(content="hello", tool_calls=None, refusal=None)
     choice = SimpleNamespace(finish_reason=finish_reason, message=msg)
-    return SimpleNamespace(choices=[choice], usage=None, model="gemini-3-pro")
+    return SimpleNamespace(choices=[choice], usage=None, model="vendord-3-pro")
 
 
 @pytest.mark.parametrize("raw,expected", [("STOP", "stop"), ("MAX_TOKENS", "length"), (24, "24"), (None, "stop")])

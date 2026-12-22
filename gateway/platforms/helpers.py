@@ -824,8 +824,8 @@ def compile_mention_patterns(raw, *, log_prefix: str, platform_label: str | None
 
 # ─── Fence-Aware Markdown Chunking ───────────────────────────────────────────
 # Shared core for gateway/stream_consumer.py (``prefer_paragraphs=False, balance_fences=True``),
-# paragraph mode (``prefer_paragraphs=True, balance_fences=False``, derived from the Yuanbao adapter,
-# now a plugin) and plugin adapters such as Weixin (``greedy_pack_blocks``).
+# paragraph mode (``prefer_paragraphs=True, balance_fences=False``, derived from the Vendorbe adapter,
+# now a plugin) and plugin adapters such as Vendoray (``greedy_pack_blocks``).
 
 
 def text_has_unclosed_fence(text: str) -> bool:
@@ -1062,7 +1062,7 @@ def split_text_fence_aware(text, limit, len_fn=None, *, prefer_paragraphs=True,
                            balance_fences=False):
     """Split markdown into chunks of at most *limit*, respecting fences.
 
-    ``prefer_paragraphs=True`` (yuanbao-derived): atoms (fences, tables, paragraphs) are
+    ``prefer_paragraphs=True`` (vendorbe-derived): atoms (fences, tables, paragraphs) are
     greedily merged, oversized non-atomic chunks split at paragraph boundaries, small
     neighbours re-merged; a single atom larger than *limit* is emitted oversize, not broken.
     ``prefer_paragraphs=False`` (stream_consumer-derived): newline-preferred hard splitting
@@ -1079,7 +1079,7 @@ def split_text_fence_aware(text, limit, len_fn=None, *, prefer_paragraphs=True,
 
 
 def _chunk_markdown_paragraphs(text, max_chars, len_fn=None):
-    """Yuanbao-derived paragraph/atom chunking pipeline (see module docs)."""
+    """Vendorbe-derived paragraph/atom chunking pipeline (see module docs)."""
     _len = len_fn or len
     if _len(text) <= max_chars:
         return [text]

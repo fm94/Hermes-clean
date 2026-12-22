@@ -1623,7 +1623,7 @@ def _pool_first_oauth_status(
     provider_id: str, *, is_expiring: Callable[[str, int], bool], auth_mode: str,
     resolve: Callable[[], dict[str, Any]],
     on_pool_miss: Optional[Callable[[], Optional[dict[str, Any]]]] = None) -> dict[str, Any]:
-    """Status snapshot for a store-backed OAuth provider (Codex, xAI).
+    """Status snapshot for a store-backed OAuth provider (Codex, vendorf).
 
     Pool first (where `hermes auth` / `hermes model` store device_code tokens), then
     *on_pool_miss* for a pool-derived degraded status, then the legacy state via *resolve*.

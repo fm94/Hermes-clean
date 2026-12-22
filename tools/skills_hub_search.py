@@ -223,7 +223,7 @@ def _search_one_source(
 def _select_active_sources(sources: list[SkillSource], source_filter: str) -> list[SkillSource]:
     """Sources to query for ``source_filter``.
 
-    A provider filter (nvidia/openai/...) is not a source id — the data lives
+    A provider filter (vendorq/openai/...) is not a source id — the data lives
     in the index/github source under ``extra.provider`` — so it selects like
     "all". Mixed-provider sources narrow before their top-N cut; the walker
     cuts every source's results. "official" is always queried alongside an
@@ -254,7 +254,7 @@ def _index_miss_fallback_sources(
     happened), when it returned matches, or when it did not answer at all
     (timed out: no budget is left and the registries would only be blamed as
     late without being asked). Also empty under a provider filter
-    (``--source nvidia``): the fallback registries carry no ``extra.provider``,
+    (``--source vendorq``): the fallback registries carry no ``extra.provider``,
     so their results would all be cut and the calls would only burn budget.
     """
     if not query.strip() or provider_filter or not any(src.source_id() == "hermes-index" for src in active):

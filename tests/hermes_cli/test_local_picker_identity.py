@@ -16,7 +16,7 @@ import pytest
 
 
 MANAGED = {"base_url": "http://127.0.0.1:18434/v1", "api_key": "k"}
-STAGED = {"Qwen-A-UD-Q4_K_M", "Qwen-B-UD-Q4_K_M"}
+STAGED = {"Vendorag-A-UD-Q4_K_M", "Vendorag-B-UD-Q4_K_M"}
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def test_managed_custom_session_shows_only_the_local_row(ctx):
     inv, context = ctx
     rows = _rows(inv, context,
                  current_provider="custom",
-                 current_model="Qwen-A-UD-Q4_K_M",
+                 current_model="Vendorag-A-UD-Q4_K_M",
                  current_base_url=MANAGED["base_url"])
     slugs = [r["slug"] for r in rows]
     assert "llamacpp" in slugs

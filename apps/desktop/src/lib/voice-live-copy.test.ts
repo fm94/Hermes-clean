@@ -40,6 +40,6 @@ describe('a call Auto moved to another credential', () => {
   })
 
   it('has no notice on an engine without a sign-in', () => {
-    expect(authFallbackNotice(en, parseAuthFallback({ to: 'nous' })!, 'gemini-live')).toBeNull()
+    expect(authFallbackNotice(en, parseAuthFallback({ to: 'nous' })!, 'vendord-live')).toBeNull()
   })
 })

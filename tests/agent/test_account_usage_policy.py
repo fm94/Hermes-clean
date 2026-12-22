@@ -73,8 +73,8 @@ def _snapshot(used, *, shares=((("model-a", 75.0), ("model-b", 25.0))), reset_da
 def test_base_profile_declares_no_policy_and_defaults_apply():
     assert ProviderProfile(name="plain").account_usage_policy() is None
     assert normalize_account_usage_policy(None) == DEFAULTS
-    assert account_usage_policy("openai-codex") == DEFAULTS
-    assert declared_account_usage_policy("openai-codex") is None
+    assert account_usage_policy("vendorac") == DEFAULTS
+    assert declared_account_usage_policy("vendorac") is None
 
 
 def test_persistent_defaults_follow_display_mode():
@@ -142,11 +142,11 @@ def test_persistent_render_unavailable(monkeypatch, snapshot):
 def test_undeclared_providers_render_byte_for_byte(monkeypatch):
     reset = datetime.now(UTC) + timedelta(hours=3)
     snap = AccountUsageSnapshot(
-        provider="openai-codex", source="test", fetched_at=datetime.now(UTC), plan="Pro",
+        provider="vendorac", source="test", fetched_at=datetime.now(UTC), plan="Pro",
         windows=(AccountUsageWindow("Session", 15.0, reset), AccountUsageWindow("Weekly", None)),
         details=("Credits balance: $12.50",), model_shares=(("ignored", 100.0),))
     lines = render_account_usage_lines(snap, markdown=True)
-    assert lines[:2] == ["📈 **Account limits**", "Provider: openai-codex (Pro)"]
+    assert lines[:2] == ["📈 **Account limits**", "Provider: vendorac (Pro)"]
     assert lines[2].startswith("Session: 85% remaining (15% used) • resets in ")
     assert lines[3:] == ["Weekly: unavailable", "Credits balance: $12.50"]
     # A low_only policy keeps the built-in layout too.
@@ -180,10 +180,10 @@ def test_catalog_never_fetches_on_demand_rows_but_codex_path_is_unchanged(monkey
     refreshed = []
     monkeypatch.setattr(account_usage_cache, "refresh_account_usage_async", refreshed.extend)
     monkeypatch.setattr(account_usage_cache, "cached_account_usage", lambda slug: _snapshot(50.0, provider=slug))
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openai-codex", lambda *_: None)
-    rows = [{"slug": SLUG, "authenticated": True}, {"slug": "openai-codex", "authenticated": True}]
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorac", lambda *_: None)
+    rows = [{"slug": SLUG, "authenticated": True}, {"slug": "vendorac", "authenticated": True}]
     inventory._apply_usage(rows)
-    assert signed_in.calls == 0 and refreshed == ["openai-codex"]
+    assert signed_in.calls == 0 and refreshed == ["vendorac"]
     assert rows[0]["usage"] == {
         "on_demand": True, "display_mode": "persistent", "precision": 1, "warn_used_percent": 70.0,
         "danger_used_percent": 90.0, "show_unavailable": True, "summary_label": "Acme pooled allowance"}
@@ -248,7 +248,7 @@ def test_status_section_only_when_policy_opts_in(signed_in):
     assert lines[0] == "" and lines[1].startswith("Acme pooled allowance: 99.9% used (0.1% remaining)")
     signed_in._policy = {**POLICY, "show_in_status": False}
     assert account_usage_status_lines(SLUG) == []
-    assert account_usage_status_lines("openai-codex") == []
+    assert account_usage_status_lines("vendorac") == []
 
 
 # ── fix-pass regressions ─────────────────────────────────────────────────
@@ -314,8 +314,8 @@ def test_persistent_background_row_projects_display_and_shares_codex_unchanged(m
     signed_in._policy = {"display_mode": "persistent", "precision": 1, "summary_label": "Allowance"}
     monkeypatch.setattr(account_usage_cache, "refresh_account_usage_async", lambda slugs: None)
     monkeypatch.setattr(account_usage_cache, "cached_account_usage", lambda slug: _snapshot(99.9, provider=slug))
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openai-codex", lambda *_: None)
-    rows = [{"slug": SLUG, "authenticated": True}, {"slug": "openai-codex", "authenticated": True}]
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorac", lambda *_: None)
+    rows = [{"slug": SLUG, "authenticated": True}, {"slug": "vendorac", "authenticated": True}]
     inventory._apply_usage(rows)
     usage = rows[0]["usage"]
     assert (usage["display_mode"], usage["precision"], usage["summary_label"], usage["show_unavailable"],
@@ -400,14 +400,14 @@ def test_failed_background_refresh_reports_unavailable_through_the_real_cache(mo
             raise codex["result"]
         return codex["result"]
 
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openai-codex", codex_fetch)
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorac", codex_fetch)
 
     def read(*, snapshot=None, error=None):
         signed_in._snapshot, signed_in._error = snapshot, error
         account_usage_cache._last_try.clear()  # a new refresh round; _apply_usage's own is then throttled
-        for thread in account_usage_cache.refresh_account_usage_async([SLUG, "openai-codex"]):
+        for thread in account_usage_cache.refresh_account_usage_async([SLUG, "vendorac"]):
             thread.join(5)
-        rows = [{"slug": SLUG, "authenticated": True}, {"slug": "openai-codex", "authenticated": True}]
+        rows = [{"slug": SLUG, "authenticated": True}, {"slug": "vendorac", "authenticated": True}]
         inventory._apply_usage(rows)
         return rows[0].get("usage"), rows[1].get("usage")
 
@@ -417,7 +417,7 @@ def test_failed_background_refresh_reports_unavailable_through_the_real_cache(mo
     assert read(error=RuntimeError("transport")) == (unavailable, None)  # (a) fetch raises
     down = AccountUsageSnapshot(SLUG, "t", datetime.now(UTC), unavailable_reason="down")
     assert read(snapshot=down) == (unavailable, None)  # (b) windowless snapshot
-    codex["result"] = AccountUsageSnapshot("openai-codex", "t", datetime.now(UTC),
+    codex["result"] = AccountUsageSnapshot("vendorac", "t", datetime.now(UTC),
                                            windows=(AccountUsageWindow("Session", 15.0),))
     usage, codex_usage = read(snapshot=_snapshot(40.0))
     assert usage["windows"][0]["used_percent"] == 40.0 and "unavailable" not in usage
@@ -430,7 +430,7 @@ def test_failed_background_refresh_reports_unavailable_through_the_real_cache(mo
     assert codex_usage["windows"] == [] and "unavailable" not in codex_usage
     assert codex_usage["last_known"]["windows"][0]["used_percent"] == 15.0
     assert codex_usage["last_known"]["reason"] == "failed"
-    assert account_usage_cache.cached_account_usage("openai-codex").windows[0].used_percent == 15.0
+    assert account_usage_cache.cached_account_usage("vendorac").windows[0].used_percent == 15.0
     signed_in._policy = {"display_mode": "persistent", "show_unavailable": False}
     assert read(error=RuntimeError("transport"))[0] is None  # opt-out cannot resurrect a live 55%
 

@@ -20,7 +20,7 @@ from agent.reasoning_effort import CODEX_GPT56_EFFORTS, codex_supported_efforts
 from hermes_cli.codex_models import _finalize_codex_models
 from hermes_cli.model_switch import _model_sort_key
 
-GPT6_TIERS = ("gpt-6-sol", "gpt-6-luna")  # terra: never published by OpenAI, not on OpenRouter/Codex (2026-09-22)
+GPT6_TIERS = ("gpt-6-sol", "gpt-6-luna")  # terra: never published by OpenAI, not on Vendorc/Codex (2026-09-22)
 
 def test_model_gpt_resolves_flagship_across_gpt6_tiers():
     models = ["gpt-6-luna", "gpt-5.6-sol", "gpt-6-sol", "gpt-6-astra"]
@@ -36,9 +36,9 @@ def test_gpt6_tiers_share_the_codex_900k_contract_with_56():
         assert is_codex_900k_base(f"{base}-2026-09-22"), base  # dated snapshots inherit eligibility
         assert strip_codex_context_variant_suffix(f"openai/{base}-900k") == f"openai/{base}"
         assert _verified_codex_ctx_for_slug(f"{base}-900k") == _verified_codex_ctx_for_slug("gpt-5.6-sol-900k")
-        assert _compression_threshold_for_model(base, provider="openai-codex") == \
-            _compression_threshold_for_model("gpt-5.6-sol", provider="openai-codex")
-        assert _compression_threshold_for_model(f"{base}-900k", provider="openai-codex") is None
+        assert _compression_threshold_for_model(base, provider="vendorac") == \
+            _compression_threshold_for_model("gpt-5.6-sol", provider="vendorac")
+        assert _compression_threshold_for_model(f"{base}-900k", provider="vendorac") is None
         assert codex_supported_efforts(f"openai/{base}") == CODEX_GPT56_EFFORTS
 
 
@@ -52,15 +52,15 @@ def test_gpt61_sol_takes_astra_ladder_without_astra_gating():
     assert "none" in codex_supported_efforts("gpt-6-sol")
 
 
-def test_openrouter_omits_disable_the_openai_ladder_rejects(monkeypatch):
-    """OpenRouter's catalog advertises ``none`` for both Sol generations; only 6.1 must omit the disable."""
+def test_vendorc_omits_disable_the_openai_ladder_rejects(monkeypatch):
+    """Vendorc's catalog advertises ``none`` for both Sol generations; only 6.1 must omit the disable."""
     import hermes_cli.models_reasoning_caps as caps_mod
     from providers import get_provider_profile
 
-    monkeypatch.setattr(caps_mod, "openrouter_model_reasoning_capabilities", lambda model: {
+    monkeypatch.setattr(caps_mod, "vendorc_model_reasoning_capabilities", lambda model: {
         "supports_reasoning": True, "mandatory": False,
         "supported_efforts": ["max", "xhigh", "high", "medium", "low", "none"]})
-    p = get_provider_profile("openrouter")
+    p = get_provider_profile("vendorc")
     off = {"enabled": False}
     body, _ = p.build_api_kwargs_extras(reasoning_config=off, supports_reasoning=True, model="openai/gpt-6.1-sol")
     assert "reasoning" not in body
@@ -82,7 +82,7 @@ def test_gpt61_sol_900k_is_opt_in_exact_and_billed_as_the_base():
     assert _verified_codex_ctx_for_slug("gpt-6.1-sol") is None
     assert 272_000 < _verified_codex_ctx_for_slug("gpt-6.1-sol-900k") < 922_000  # 1.05M context - 128K max output
     assert _OFFICIAL_DOCS_PRICING[("openai", "gpt-6.1-sol-900k")] is _OFFICIAL_DOCS_PRICING[("openai", "gpt-6.1-sol")]
-    assert _compression_threshold_for_model("gpt-6.1-sol-900k", provider="openai-codex") is None
+    assert _compression_threshold_for_model("gpt-6.1-sol-900k", provider="vendorac") is None
 
 
 def test_gpt61_tier_mates_share_the_codex_offline_default():

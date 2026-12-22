@@ -89,19 +89,19 @@ def _build_relay_agent(monkeypatch, *, model="gpt-5.4"):
     return agent
 
 
-AZURE_FOUNDRY_BASE_URL = (
-    "https://placeholder.services.ai.azure.com/api/projects/placeholder/openai/v1"
+VENDORP_FOUNDRY_BASE_URL = (
+    "https://placeholder.services.ai.vendorp.com/api/projects/placeholder/openai/v1"
 )
 
 
-def _build_azure_foundry_agent(monkeypatch, *, model="gpt-5.4"):
+def _build_vendorp_foundry_agent(monkeypatch, *, model="gpt-5.4"):
     _patch_agent_bootstrap(monkeypatch)
 
     agent = run_agent.AIAgent(
         model=model,
-        provider="azure-foundry",
+        provider="vendorp-foundry",
         api_mode="codex_responses",
-        base_url=AZURE_FOUNDRY_BASE_URL,
+        base_url=VENDORP_FOUNDRY_BASE_URL,
         api_key="foundry-token",
         quiet_mode=True,
         max_iterations=4,
@@ -256,8 +256,8 @@ def test_api_mode_uses_explicit_provider_when_codex(monkeypatch):
     _patch_agent_bootstrap(monkeypatch)
     agent = run_agent.AIAgent(
         model="gpt-5-codex",
-        base_url="https://openrouter.ai/api/v1",
-        provider="openai-codex",
+        base_url="https://vendorc.ai/api/v1",
+        provider="vendorac",
         api_key="codex-token",
         quiet_mode=True,
         max_iterations=1,
@@ -265,7 +265,7 @@ def test_api_mode_uses_explicit_provider_when_codex(monkeypatch):
         skip_memory=True,
     )
     assert agent.api_mode == "codex_responses"
-    assert agent.provider == "openai-codex"
+    assert agent.provider == "vendorac"
     assert agent._is_codex_backend() is False
 
 
@@ -306,7 +306,7 @@ def test_build_api_kwargs_mantle_sets_extended_prompt_cache_retention(monkeypatc
         model="openai.gpt-5.5",
         provider="custom",
         api_mode="codex_responses",
-        base_url="https://bedrock-mantle.us-west-2.api.aws/v1",
+        base_url="https://vendorn-mantle.us-west-2.api.aws/v1",
         api_key="test-token",
         quiet_mode=True,
         max_iterations=1,
@@ -319,18 +319,18 @@ def test_build_api_kwargs_mantle_sets_extended_prompt_cache_retention(monkeypatc
     assert kwargs["prompt_cache_retention"] == "24h"
 
 
-def _azure_reasoning_item():
+def _vendorp_reasoning_item():
     return {"type": "reasoning", "encrypted_content": "sealed", "summary": []}
 
 
-def _azure_post_tool_messages():
+def _vendorp_post_tool_messages():
     return [
         {"role": "system", "content": "You are Hermes."},
         {"role": "user", "content": "Create a marker"},
         {
             "role": "assistant",
             "content": "",
-            "codex_reasoning_items": [_azure_reasoning_item()],
+            "codex_reasoning_items": [_vendorp_reasoning_item()],
             "tool_calls": [
                 {
                     "id": "call_marker",
@@ -343,8 +343,8 @@ def _azure_post_tool_messages():
     ]
 
 
-def test_build_api_kwargs_azure_foundry_post_tool_suppresses_reasoning(monkeypatch):
-    """Live agent path reaches Azure Foundry detection and scopes suppression.
+def test_build_api_kwargs_vendorp_foundry_post_tool_suppresses_reasoning(monkeypatch):
+    """Live agent path reaches Vendorp Foundry detection and scopes suppression.
 
     Exercises ``chat_completion_helpers.build_api_kwargs`` end-to-end rather
     than the transport in isolation: the agent must forward ``provider`` and
@@ -352,10 +352,10 @@ def test_build_api_kwargs_azure_foundry_post_tool_suppresses_reasoning(monkeypat
     all. On the post-tool follow-up shape the encrypted reasoning item is
     dropped while function_call / function_call_output continuity is kept.
     """
-    agent = _build_azure_foundry_agent(monkeypatch)
+    agent = _build_vendorp_foundry_agent(monkeypatch)
     assert agent._codex_reasoning_replay_enabled is True
 
-    kwargs = agent._build_api_kwargs(_azure_post_tool_messages())
+    kwargs = agent._build_api_kwargs(_vendorp_post_tool_messages())
 
     item_types = [item.get("type") for item in kwargs["input"] if isinstance(item, dict)]
     assert "reasoning" not in item_types
@@ -364,14 +364,14 @@ def test_build_api_kwargs_azure_foundry_post_tool_suppresses_reasoning(monkeypat
     assert kwargs.get("include") == []
 
 
-def test_build_api_kwargs_azure_foundry_non_tool_preserves_reasoning(monkeypatch):
-    """Ordinary (non-tool) Azure Foundry continuity is unchanged via the live path.
+def test_build_api_kwargs_vendorp_foundry_non_tool_preserves_reasoning(monkeypatch):
+    """Ordinary (non-tool) Vendorp Foundry continuity is unchanged via the live path.
 
     Without the post-tool follow-up shape there is no evidence Foundry rejects
     the payload, so the encrypted reasoning item must still be replayed even
     though the agent forwards the Foundry identity fields.
     """
-    agent = _build_azure_foundry_agent(monkeypatch)
+    agent = _build_vendorp_foundry_agent(monkeypatch)
 
     messages = [
         {"role": "system", "content": "You are Hermes."},
@@ -379,7 +379,7 @@ def test_build_api_kwargs_azure_foundry_non_tool_preserves_reasoning(monkeypatch
         {
             "role": "assistant",
             "content": "Recursion is when a function calls itself.",
-            "codex_reasoning_items": [_azure_reasoning_item()],
+            "codex_reasoning_items": [_vendorp_reasoning_item()],
         },
         {"role": "user", "content": "Give an example"},
     ]
@@ -393,7 +393,7 @@ def test_build_api_kwargs_azure_foundry_non_tool_preserves_reasoning(monkeypatch
     assert kwargs.get("include") == ["reasoning.encrypted_content"]
 
 
-def test_build_api_kwargs_azure_foundry_user_turn_after_tool_call_keeps_reasoning(
+def test_build_api_kwargs_vendorp_foundry_user_turn_after_tool_call_keeps_reasoning(
     monkeypatch,
 ):
     """Suppression does not stick once the tool call is answered.
@@ -403,13 +403,13 @@ def test_build_api_kwargs_azure_foundry_user_turn_after_tool_call_keeps_reasonin
     accepts, so reasoning replay must come back on rather than stay off for
     the remainder of the conversation.
     """
-    agent = _build_azure_foundry_agent(monkeypatch)
+    agent = _build_vendorp_foundry_agent(monkeypatch)
 
-    messages = _azure_post_tool_messages() + [
+    messages = _vendorp_post_tool_messages() + [
         {
             "role": "assistant",
             "content": "Marker created.",
-            "codex_reasoning_items": [_azure_reasoning_item()],
+            "codex_reasoning_items": [_vendorp_reasoning_item()],
         },
         {"role": "user", "content": "Now explain recursion"},
     ]
@@ -567,7 +567,7 @@ def test_consumer_codex_wire_guard_preserves_nested_retention_on_compatible_endp
         ("https://chatgpt.com/backend-api/codex", "gpt-5-codex", True),
         # Hosts that support 24h retention must keep it (#70083, #88601).
         ("https://api.meta.ai/v1", "gpt-5.6-sol", False),
-        ("https://bedrock-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", False),
+        ("https://vendorn-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", False),
         # Non-Codex OpenAI and a same-host/different-path backend are both
         # outside the consumer-Codex contract the guard enforces.
         ("https://api.openai.com/v1", "gpt-5.6-sol", False),
@@ -1381,14 +1381,14 @@ def test_run_conversation_codex_empty_output_with_output_text(monkeypatch):
     assert result["final_response"] == "Hello from Codex"
 
 
-def _build_xai_oauth_agent(monkeypatch):
+def _build_vendorf_oauth_agent(monkeypatch):
     _patch_agent_bootstrap(monkeypatch)
     agent = run_agent.AIAgent(
-        model="grok-4.3",
-        provider="xai-oauth",
+        model="vendore-4.3",
+        provider="vendorf-oauth",
         api_mode="codex_responses",
         base_url="https://api.x.ai/v1",
-        api_key="xai-oauth-token",
+        api_key="vendorf-oauth-token",
         quiet_mode=True,
         max_iterations=4,
         skip_context_files=True,
@@ -1400,9 +1400,9 @@ def _build_xai_oauth_agent(monkeypatch):
     return agent
 
 
-def test_build_api_kwargs_xai_oauth_sends_cache_key_via_extra_body(monkeypatch):
-    """xai-oauth + codex_responses must route prompt caching via the
-    ``prompt_cache_key`` body field on /v1/responses (xAI's documented
+def test_build_api_kwargs_vendorf_oauth_sends_cache_key_via_extra_body(monkeypatch):
+    """vendorf-oauth + codex_responses must route prompt caching via the
+    ``prompt_cache_key`` body field on /v1/responses (vendorf's documented
     Responses-API cache key — see docs.x.ai prompt-caching/maximizing-
     cache-hits).
 
@@ -1411,9 +1411,9 @@ def test_build_api_kwargs_xai_oauth_sends_cache_key_via_extra_body(monkeypatch):
     installed openai SDK build still accepts ``prompt_cache_key`` on
     ``Responses.stream()``. Older or trimmed SDK builds drop it from the
     signature and would otherwise raise ``TypeError`` before the request
-    reaches api.x.ai. The ``x-grok-conv-id`` header is retained as a
+    reaches api.x.ai. The ``x-vendore-conv-id`` header is retained as a
     belt-and-braces fallback for clients/proxies that route on headers."""
-    agent = _build_xai_oauth_agent(monkeypatch)
+    agent = _build_vendorf_oauth_agent(monkeypatch)
     kwargs = agent._build_api_kwargs(
         [
             {"role": "system", "content": "You are Hermes."},
@@ -1421,29 +1421,29 @@ def test_build_api_kwargs_xai_oauth_sends_cache_key_via_extra_body(monkeypatch):
         ]
     )
 
-    assert kwargs.get("model") == "grok-4.3"
+    assert kwargs.get("model") == "vendore-4.3"
     # Top-level kwarg must NOT be set — that's the openai SDK
     # incompatibility this whole indirection exists to dodge.
     assert "prompt_cache_key" not in kwargs
     extra_body = kwargs.get("extra_body") or {}
     assert extra_body.get("prompt_cache_key"), (
-        "xAI prompt-cache routing must travel via extra_body.prompt_cache_key "
+        "vendorf prompt-cache routing must travel via extra_body.prompt_cache_key "
         "for /v1/responses — body field is the documented surface."
     )
     headers = kwargs.get("extra_headers") or {}
-    assert "x-grok-conv-id" in headers, (
-        "x-grok-conv-id header kept as belt-and-braces fallback for clients "
+    assert "x-vendore-conv-id" in headers, (
+        "x-vendore-conv-id header kept as belt-and-braces fallback for clients "
         "that route on headers."
     )
 
 
-def test_try_refresh_codex_client_credentials_handles_xai_oauth(monkeypatch):
+def test_try_refresh_codex_client_credentials_handles_vendorf_oauth(monkeypatch):
     """``_try_refresh_codex_client_credentials`` must rebuild the OpenAI
-    client with freshly resolved xAI OAuth credentials when the active
-    provider is xai-oauth.  The function name is shared between codex and
-    xai-oauth (both speak codex_responses) — covering both cases prevents
+    client with freshly resolved vendorf OAuth credentials when the active
+    provider is vendorf-oauth.  The function name is shared between codex and
+    vendorf-oauth (both speak codex_responses) — covering both cases prevents
     silent regressions where the function gets gated to a single provider."""
-    agent = _build_xai_oauth_agent(monkeypatch)
+    agent = _build_vendorf_oauth_agent(monkeypatch)
     closed = {"value": False}
     rebuilt = {"kwargs": None}
 
@@ -1463,12 +1463,12 @@ def test_try_refresh_codex_client_credentials_handles_xai_oauth(monkeypatch):
         # to verify that the agent's active key still matches; the actual
         # refresh later passes force_refresh=True.  Both calls must succeed.
         return {
-            "api_key": "fresh-xai-token" if force_refresh else agent.api_key,
+            "api_key": "fresh-vendorf-token" if force_refresh else agent.api_key,
             "base_url": "https://api.x.ai/v1",
         }
 
     monkeypatch.setattr(
-        "hermes_cli.auth.resolve_xai_oauth_runtime_credentials",
+        "hermes_cli.auth.resolve_vendorf_oauth_runtime_credentials",
         _fake_resolve,
     )
     monkeypatch.setattr("agent.process_bootstrap.OpenAI", _fake_openai)
@@ -1489,14 +1489,14 @@ def test_try_refresh_codex_client_credentials_handles_xai_oauth(monkeypatch):
     # vector) — it is retired (sockets shutdown, FD release via GC).
     assert closed["value"] is False
     assert retired["client"] is existing
-    assert rebuilt["kwargs"]["api_key"] == "fresh-xai-token"
+    assert rebuilt["kwargs"]["api_key"] == "fresh-vendorf-token"
     assert rebuilt["kwargs"]["base_url"] == "https://api.x.ai/v1"
     assert isinstance(agent.client, _RebuiltClient)
-    assert agent.api_key == "fresh-xai-token"
+    assert agent.api_key == "fresh-vendorf-token"
 
 
-def test_try_refresh_codex_client_credentials_skips_xai_oauth_when_singleton_differs(monkeypatch):
-    """An xai-oauth agent constructed with a non-singleton credential
+def test_try_refresh_codex_client_credentials_skips_vendorf_oauth_when_singleton_differs(monkeypatch):
+    """An vendorf-oauth agent constructed with a non-singleton credential
     (e.g. a manual pool entry whose tokens belong to a different account
     than the device_code singleton, or an explicit ``api_key=`` arg)
     MUST NOT silently adopt the singleton's tokens on a 401 reactive
@@ -1506,8 +1506,8 @@ def test_try_refresh_codex_client_credentials_skips_xai_oauth_when_singleton_dif
     The credential pool's reactive recovery is the right channel for
     pool-managed credentials; this fallback path is for the singleton-
     only case and must short-circuit when the active key differs."""
-    agent = _build_xai_oauth_agent(monkeypatch)
-    # Agent is using "xai-oauth-token" (per the builder); singleton holds
+    agent = _build_vendorf_oauth_agent(monkeypatch)
+    # Agent is using "vendorf-oauth-token" (per the builder); singleton holds
     # a *different* account's token.  No force_refresh should fire.
     refresh_calls = {"count": 0}
 
@@ -1526,7 +1526,7 @@ def test_try_refresh_codex_client_credentials_skips_xai_oauth_when_singleton_dif
         }
 
     monkeypatch.setattr(
-        "hermes_cli.auth.resolve_xai_oauth_runtime_credentials",
+        "hermes_cli.auth.resolve_vendorf_oauth_runtime_credentials",
         _fake_resolve,
     )
 
@@ -2073,22 +2073,22 @@ def test_codex_commentary_emits_before_tool_and_withholds_final_answer(monkeypat
     assert all(text != "Done." for kind, text in events if kind == "interim")
 
 
-def test_dump_api_request_debug_reads_the_anthropic_client_and_messages_url(monkeypatch, tmp_path):
-    """anthropic_messages keeps its SDK client on ``_anthropic_client`` (``client`` is None):
+def test_dump_api_request_debug_reads_the_vendora_client_and_messages_url(monkeypatch, tmp_path):
+    """vendora_messages keeps its SDK client on ``_vendora_client`` (``client`` is None):
     the dump must show the masked key and /messages, not 'Bearer None' + /chat/completions (#24293)."""
     import json
     from types import SimpleNamespace
     agent = _build_agent(monkeypatch)
-    agent.api_mode = "anthropic_messages"
-    agent.base_url = "https://relay.example.com/anthropic"
+    agent.api_mode = "vendora_messages"
+    agent.base_url = "https://relay.example.com/vendora"
     agent.client = None
-    agent._anthropic_client = SimpleNamespace(api_key="sk-ant-api03-abcdefghijklmnopqrstuvwxyz")
+    agent._vendora_client = SimpleNamespace(api_key="sk-ant-api03-abcdefghijklmnopqrstuvwxyz")
     agent.logs_dir = tmp_path
 
-    dump_file = agent._dump_api_request_debug({"model": "claude", "messages": []}, reason="preflight")
+    dump_file = agent._dump_api_request_debug({"model": "vendorb", "messages": []}, reason="preflight")
 
     payload = json.loads(dump_file.read_text(encoding="utf-8"))
-    assert payload["request"]["url"] == "https://relay.example.com/anthropic/messages"
+    assert payload["request"]["url"] == "https://relay.example.com/vendora/messages"
     assert "None" not in payload["request"]["headers"]["Authorization"]
     assert "abcdefghijklmnopqrstuvwxyz" not in payload["request"]["headers"]["Authorization"]
 

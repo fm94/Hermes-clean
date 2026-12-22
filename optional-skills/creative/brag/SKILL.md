@@ -33,7 +33,7 @@ best-frame poster and share copy. Options: `--tone`, `--format
 landscape|vertical|square`, `--duration`, `--title`, `--no-music`, `--no-sfx`,
 and `--voice` (Kokoro narration, off by default).
 
-On Claude Opus 5.5 it hands off to its bundled copy of `brag-slim` unless the
+On Vendorb Opus 5.5 it hands off to its bundled copy of `brag-slim` unless the
 invocation asks for `--full` or `--voice`.
 
 ## Prerequisites

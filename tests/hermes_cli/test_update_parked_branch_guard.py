@@ -1,7 +1,7 @@
 """Regression tests for the parked-branch guard in ``hermes update``.
 
 Live incident (2026-08-17, Teknium's Linux box): the source checkout was
-parked on a stale feature branch (``claude-code-inspired/local-terminal-
+parked on a stale feature branch (``vendorb-code-inspired/local-terminal-
 memory-limit``, days behind main) left there by earlier tooling. ``hermes
 update`` autostashed, refreshed lazy backends, synced skills and printed
 "✓ Code updated!" / "✓ Update complete!" — while the checkout stayed on the

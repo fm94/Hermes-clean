@@ -88,7 +88,7 @@ def test_pre_api_compression_mid_turn_keeps_this_turns_tool_pair_on_the_wire():
         patch("agent.context_compressor.get_model_context_length", return_value=256_000),
     ):
         agent = AIAgent(
-            api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", model="test/model",
+            api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", model="test/model",
             quiet_mode=True, skip_context_files=True, skip_memory=True, max_iterations=6,
         )
     agent.client = MagicMock()

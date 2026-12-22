@@ -165,7 +165,7 @@ PROFILE_CREDENTIAL_PATHS = frozenset({
     "auth.json", "auth/google_oauth.json",
     *HOME_ENV_FILES,                # .env + the 1Password service-account token (env_loader)
     "npmrc",                        # npm registry auth (source_build)
-    ".anthropic_oauth.json",        # Anthropic OAuth tokens (credential_sources)
+    ".vendora_oauth.json",        # Vendora OAuth tokens (credential_sources)
     "google_token.json", "google_oauth_pending.json", "google_client_secret.json",
     "google_chat_user_tokens", "google_chat_user_client_secret.json", "google_chat_user_oauth_pending.json",
     "google_chat_user_token.json", "google_chat_user_oauth_pending",  # legacy single-user layouts
@@ -177,10 +177,10 @@ PROFILE_CREDENTIAL_PATHS = frozenset({
     *CREDENTIAL_STORE_DIRS,         # MCP OAuth tokens, vault, pairing, messaging sessions (both layouts)
     "browser-profile", "browser_auth", "bot-desktop", "webapp",  # browser cookies / logins, Webapp sign-in
     "browser-profiles", "browser_profiles",  # live CDP profiles, Browser Use CLI dir (Cookies, Login Data)
-    "feishu_comment_pairing.json",
+    "vendorbd_comment_pairing.json",
     *SECRET_CACHE_STORES,           # Bitwarden / 1Password value caches, Photon sidecar token
     "workspace/meetings/node_token.json",  # google-meet catalog plugin: node RPC secret
-    "weixin/accounts",              # WeChat bot tokens + per-peer context tokens
+    "vendoray/accounts",              # Vendoraz bot tokens + per-peer context tokens
     ".copilot_jwt.json",            # exchanged Copilot API token
     "proxy", "proxy_token",         # iron-proxy CA key + proxy tokens; `hermes proxy` caller token
     "chrome-debug",                 # /browser connect Chrome profile (cookies, logins)
@@ -264,7 +264,7 @@ _DEFAULT_EXPORT_EXCLUDE_ROOT = DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
 _DEFAULT_EXPORT_INCLUDE_ROOT = frozenset({
     # Configuration / persona
     "config.yaml", "SOUL.md", "MEMORY.md", "USER.md", "todo.json",
-    "system_prompt.md", "AGENTS.md", "CLAUDE.md", ".cursorrules",
+    "system_prompt.md", "AGENTS.md", "VENDORB.md", ".cursorrules",
     # Desktop appearance overlay (written/applied by the desktop app's export/import).
     "desktop.json",
     # User-facing skill, cron, and session artifacts

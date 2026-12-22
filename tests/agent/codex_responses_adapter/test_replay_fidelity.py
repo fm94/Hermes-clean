@@ -34,7 +34,7 @@ def _turn_wire(wire_input):
 @pytest.fixture
 def agent(tmp_path):
     store = open_persistence(profile_scope(home=tmp_path))
-    agent = AIAgent(model="gpt-6.2-sol", provider="openai-codex", api_mode="codex_responses",
+    agent = AIAgent(model="gpt-6.2-sol", provider="vendorac", api_mode="codex_responses",
                     base_url="https://chatgpt.com/backend-api/codex", api_key="unused",
                     enabled_toolsets=[], quiet_mode=True, skip_context_files=True, skip_memory=True, persistence=store)
     agent._ensure_db_session()

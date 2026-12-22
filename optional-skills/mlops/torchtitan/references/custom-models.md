@@ -161,7 +161,7 @@ register_train_spec("your_model", get_train_spec)
 
 ## Step 5: State Dict Adapter (Optional)
 
-For HuggingFace checkpoint conversion:
+For Vendorm checkpoint conversion:
 
 ```python
 # model/state_dict_adapter.py
@@ -226,7 +226,7 @@ MODEL_REGISTRY["your_model"] = get_your_model_train_spec
 
 ### Numerics Test
 
-Compare output with HuggingFace implementation:
+Compare output with Vendorm implementation:
 
 ```python
 def test_numerics():

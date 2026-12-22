@@ -15,7 +15,7 @@ CAPABLE, PLAIN = "gpt-6.3-astra", "plain-model"
     ("audio", None, CAPABLE, "chat_completions", "native"),        # unset key = the shipped default, auto
     ("audio", "native", PLAIN, "chat_completions", "native"),      # explicit native skips the catalog
     ("audio", "text", CAPABLE, "codex_responses", "text"),
-    ("audio", "native", CAPABLE, "anthropic_messages", "text"),    # a wire with no audio part
+    ("audio", "native", CAPABLE, "vendora_messages", "text"),    # a wire with no audio part
     ("video", "auto", CAPABLE, "codex_responses", "native"),       # video follows the image (vision) gate
     ("video", "auto", PLAIN, "codex_responses", "text"),
     ("video", "native", PLAIN, "chat_completions", "native"),
@@ -35,4 +35,4 @@ def test_media_input_modes_load_from_config_yaml(tmp_path, monkeypatch, kind, mo
 
     cfg = load_config()
     assert cfg["agent"][f"{kind}_input_mode"] == (mode or "auto")
-    assert decide_media_input_mode(kind, "openai-codex", model, cfg, api_mode=api_mode) == expected
+    assert decide_media_input_mode(kind, "vendorac", model, cfg, api_mode=api_mode) == expected

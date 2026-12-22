@@ -12,8 +12,8 @@ Hermes Agent 可连接外部系统，用于 AI 推理、工具服务器、IDE �
 
 Hermes 开箱即支持多个 AI 推理提供商。使用 `hermes model` 进行交互式配置，或在 `config.yaml` 中直接设置。
 
-- **[AI 提供商](../user-guide/features/provider-routing.md)** — OpenRouter、Anthropic、OpenAI、Google 以及任何兼容 OpenAI 的端点。Hermes 会自动检测每个提供商的能力，包括视觉、流式传输和工具调用。
-- **[提供商路由](../user-guide/features/provider-routing.md)** — 精细控制哪些底层提供商处理你的 OpenRouter 请求。通过排序、白名单、黑名单和显式优先级排序，在成本、速度或质量之间优化。
+- **[AI 提供商](../user-guide/features/provider-routing.md)** — Vendorc、Vendora、OpenAI、Google 以及任何兼容 OpenAI 的端点。Hermes 会自动检测每个提供商的能力，包括视觉、流式传输和工具调用。
+- **[提供商路由](../user-guide/features/provider-routing.md)** — 精细控制哪些底层提供商处理你的 Vendorc 请求。通过排序、白名单、黑名单和显式优先级排序，在成本、速度或质量之间优化。
 - **[备用提供商](../user-guide/features/fallback-providers.md)** — 当主模型遇到错误时，自动故障转移到备用 LLM 提供商。包括主模型回退，以及用于视觉、压缩和标题生成等辅助任务的独立回退。
 
 ## 工具服务器（MCP）
@@ -26,19 +26,19 @@ Hermes 开箱即支持多个 AI 推理提供商。使用 `hermes model` 进行�
 
 | 后端 | 环境变量 | 搜索 | 提取 | 爬取 |
 |---------|---------|--------|---------|-------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ | ✔ |
+| **Vendoraa**（默认） | `VENDORAA_API_KEY` | ✔ | ✔ | ✔ |
 | **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ | — |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ | ✔ |
+| **Vendorab** | `VENDORAB_API_KEY` | ✔ | ✔ | ✔ |
 | **Exa** | `EXA_API_KEY` | ✔ | ✔ | — |
 
 快速配置示例：
 
 ```yaml
 web:
-  backend: firecrawl    # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
+  backend: vendoraa    # vendoraa | searxng | brave-free | ddgs | vendorab | exa | parallel | vendorf
 ```
 
-若未设置 `web.backend`，后端将根据可用的 API key 自动检测。也支持通过 `FIRECRAWL_API_URL` 使用自托管的 Firecrawl。
+若未设置 `web.backend`，后端将根据可用的 API key 自动检测。也支持通过 `VENDORAA_API_URL` 使用自托管的 Vendoraa。
 
 ## 浏览器自动化
 
@@ -60,12 +60,12 @@ Camofox 反检测浏览器以目录插件形式提供：`hermes plugins install 
 | 提供商 | 质量 | 费用 | API Key |
 |----------|---------|------|---------|
 | **Edge TTS**（默认） | 良好 | 免费 | 无需 |
-| **ElevenLabs** | 优秀 | 付费 | `ELEVENLABS_API_KEY` |
+| **Vendorz** | 优秀 | 付费 | `VENDORZ_API_KEY` |
 | **OpenAI TTS** | 良好 | 付费 | `VOICE_TOOLS_OPENAI_KEY` |
-| **MiniMax** | 良好 | 付费 | `MINIMAX_API_KEY` |
+| **Vendorak** | 良好 | 付费 | `VENDORAK_API_KEY` |
 | **NeuTTS** | 良好 | 免费 | 无需 |
 
-语音转文字支持六个提供商：本地 faster-whisper（免费，设备端运行）、本地命令封装器、Groq、OpenAI Whisper API、Mistral 和 xAI。语音消息转录支持 Telegram、Discord、WhatsApp 及其他消息平台。详见[语音与 TTS](../user-guide/features/tts.md) 和[语音模式](../user-guide/features/voice-mode.md)。
+语音转文字支持六个提供商：本地 faster-whisper（免费，设备端运行）、本地命令封装器、Vendorh、OpenAI Whisper API、Vendorg 和 vendorf。语音消息转录支持 Telegram、Discord、WhatsApp 及其他消息平台。详见[语音与 TTS](../user-guide/features/tts.md) 和[语音模式](../user-guide/features/voice-mode.md)。
 
 ## IDE 与编辑器集成
 
@@ -84,7 +84,7 @@ Camofox 反检测浏览器以目录插件形式提供：`hermes plugins install 
 
 Hermes 可作为 gateway（网关）机器人运行于 19+ 个消息平台，均通过同一 `gateway` 子系统配置：
 
-- **[Telegram](../user-guide/messaging/telegram.md)**、**[Discord](../user-guide/messaging/discord.md)**、**[Slack](../user-guide/messaging/slack.md)**、**[WhatsApp](../user-guide/messaging/whatsapp.md)**、**[Signal](../user-guide/messaging/signal.md)**、**[Matrix](../user-guide/messaging/matrix.md)**、**[Mattermost](../user-guide/messaging/mattermost.md)**、**[Email](../user-guide/messaging/email.md)**、**[SMS](../user-guide/messaging/sms.md)**、**[DingTalk](../user-guide/messaging/dingtalk.md)**、**[Feishu/Lark](../user-guide/messaging/feishu.md)**、**[WeCom](../user-guide/messaging/wecom.md)**、**[WeCom Callback](../user-guide/messaging/wecom-callback.md)**、**[Weixin](../user-guide/messaging/weixin.md)**、**[BlueBubbles](../user-guide/messaging/bluebubbles.md)**、**[QQ Bot](../user-guide/messaging/qqbot.md)**、**[Yuanbao](../user-guide/messaging/yuanbao.md)**、**[Home Assistant](../user-guide/messaging/homeassistant.md)**（插件）、**[Microsoft Teams](../user-guide/messaging/teams.md)**、**[Webhooks](../user-guide/messaging/webhooks.mdx)**
+- **[Telegram](../user-guide/messaging/telegram.md)**、**[Discord](../user-guide/messaging/discord.md)**、**[Slack](../user-guide/messaging/slack.md)**、**[WhatsApp](../user-guide/messaging/whatsapp.md)**、**[Signal](../user-guide/messaging/signal.md)**、**[Matrix](../user-guide/messaging/matrix.md)**、**[Mattermost](../user-guide/messaging/mattermost.md)**、**[Email](../user-guide/messaging/email.md)**、**[SMS](../user-guide/messaging/sms.md)**、**[Vendorbc](../user-guide/messaging/vendorbc.md)**、**[Vendorbd/Lark](../user-guide/messaging/vendorbd.md)**、**[Vendorba](../user-guide/messaging/vendorba.md)**、**[Vendorba Callback](../user-guide/messaging/vendorba-callback.md)**、**[Vendoray](../user-guide/messaging/vendoray.md)**、**[BlueBubbles](../user-guide/messaging/bluebubbles.md)**、**[QQ Bot](../user-guide/messaging/vendorbb.md)**、**[Vendorbe](../user-guide/messaging/vendorbe.md)**、**[Home Assistant](../user-guide/messaging/homeassistant.md)**（插件）、**[Microsoft Teams](../user-guide/messaging/teams.md)**、**[Webhooks](../user-guide/messaging/webhooks.mdx)**
 
 平台对比表和配置指南详见[消息 Gateway 概览](../user-guide/messaging/index.md)。
 

@@ -29,7 +29,7 @@ Webhook payloads contain attacker-controlled data — PR titles, commit messages
 
 - Hermes Agent installed and running (`hermes gateway`)
 - [`gh` CLI](https://cli.github.com/) installed and authenticated on the gateway host (`gh auth login`)
-- A publicly reachable URL for your Hermes instance (see [Local testing with ngrok](#local-testing-with-ngrok) if running locally)
+- A publicly reachable URL for your Hermes instance (see [Local testing with nvendore](#local-testing-with-nvendore) if running locally)
 - Admin access to the GitHub repository (required to manage webhooks)
 
 ---
@@ -141,15 +141,15 @@ tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 
 ---
 
-## Local testing with ngrok
+## Local testing with nvendore
 
-If Hermes is running on your laptop, use [ngrok](https://ngrok.com/) to expose it:
+If Hermes is running on your laptop, use [nvendore](https://nvendore.com/) to expose it:
 
 ```bash
-ngrok http 8644
+nvendore http 8644
 ```
 
-Copy the `https://...ngrok-free.app` URL and use it as your GitHub Payload URL. On the free ngrok tier the URL changes each time ngrok restarts — update your GitHub webhook each session. Paid ngrok accounts get a static domain.
+Copy the `https://...nvendore-free.app` URL and use it as your GitHub Payload URL. On the free nvendore tier the URL changes each time nvendore restarts — update your GitHub webhook each session. Paid nvendore accounts get a static domain.
 
 You can smoke-test a static route directly with `curl` — no GitHub account or real PR needed.
 

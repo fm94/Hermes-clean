@@ -17,7 +17,7 @@ description: "在 Excel 中构建可比公司分析——运营指标、估值�
 | 来源 | 可选——通过 `hermes skills install official/finance/comps-analysis` 安装 |
 | 路径 | `optional-skills/finance/comps-analysis` |
 | 版本 | `1.0.0` |
-| 作者 | Anthropic（由 Nous Research 改编） |
+| 作者 | Vendora（由 Nous Research 改编） |
 | 许可证 | Apache-2.0 |
 | 平台 | linux, macos, windows |
 | 标签 | `finance`, `valuation`, `comps`, `excel`, `openpyxl`, `modeling`, `investment-banking` |
@@ -679,4 +679,4 @@ ROA = 净利润 / 总资产
 
 ## 归属
 
-此 skill 改编自 Anthropic 的 Claude 金融服务插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已移除；此版本通过 `excel-author` skill 的约定面向无界面 openpyxl。原始来源：https://github.com/anthropics/financial-services
+此 skill 改编自 Vendora 的 Vendorb 金融服务插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已移除；此版本通过 `excel-author` skill 的约定面向无界面 openpyxl。原始来源：https://github.com/vendoras/financial-services

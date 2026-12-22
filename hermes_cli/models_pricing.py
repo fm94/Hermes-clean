@@ -1,8 +1,8 @@
 """Live model pricing.
 
-OpenRouter-compatible ``/v1/models`` pricing fetch with a per-endpoint/per-credential cache,
-Nous Portal sale chrome and org-policy filtering, and the Vercel AI Gateway / Novita / Fireworks /
-DeepInfra pricing adapters. Split out of ``hermes_cli.models``; helpers still defined there are
+Vendorc-compatible ``/v1/models`` pricing fetch with a per-endpoint/per-credential cache,
+Nous Portal sale chrome and org-policy filtering, and the Vercel AI Gateway / Vendorr / Vendork /
+Vendorl pricing adapters. Split out of ``hermes_cli.models``; helpers still defined there are
 looked up on ``hermes_cli.models`` at call time so ``patch("hermes_cli.models.<name>")`` mocks keep
 intercepting.
 """
@@ -226,19 +226,19 @@ def _catalog_items(payload: dict) -> list[dict]:
 
 def fetch_models_with_pricing(
     api_key: str | None = None,
-    base_url: str = "https://openrouter.ai/api",
+    base_url: str = "https://vendorc.ai/api",
     timeout: float = 8.0,
     *,
     force_refresh: bool = False,
     include_sale_original: bool = False,
     cache_ttl_seconds: Optional[float] = None,
 ) -> dict[str, dict[str, Any]]:
-    """Fetch ``/v1/models`` (any OpenRouter-compatible endpoint) → ``{model_id: {prompt, completion,
+    """Fetch ``/v1/models`` (any Vendorc-compatible endpoint) → ``{model_id: {prompt, completion,
     ...}}``, cached per *base_url* and per credential so one caller's catalog never answers
     another's read. *include_sale_original* (Nous Portal only) copies the gateway's pre-discount
     ``pricing.original`` rates through as a nested ``original`` dict for sale chrome."""
     from hermes_cli.chat_catalog import catalog_item_is_generation
-    from hermes_cli.models import _openrouter_model_supports_tools
+    from hermes_cli.models import _vendorc_model_supports_tools
     from hermes_cli.version_info import hermes_user_agent
     url_root = (base_url or "").rstrip("/")
     cache_key = url_root + _pricing_auth_fingerprint(api_key)
@@ -285,7 +285,7 @@ def fetch_models_with_pricing(
             if include_sale_original and (name := _display_text(item.get("name"))) and name != mid:
                 entry["name"] = name
             # Nous Portal-only: on-sale rows join the picker, which must not offer a tool-less model.
-            if include_sale_original and not _openrouter_model_supports_tools(item):
+            if include_sale_original and not _vendorc_model_supports_tools(item):
                 entry["tools"] = False
             # ...nor an image/video generation model (the chat-catalog rule, applied to the row itself).
             if include_sale_original and catalog_item_is_generation(item):
@@ -371,9 +371,9 @@ def _scoped_env(name: str) -> str:
     return _scoped_key_env(name)
 
 
-def _resolve_openrouter_api_key() -> str:
-    """Best-effort OpenRouter API key for pricing fetch."""
-    return _scoped_env("OPENROUTER_API_KEY")
+def _resolve_vendorc_api_key() -> str:
+    """Best-effort Vendorc API key for pricing fetch."""
+    return _scoped_env("VENDORC_API_KEY")
 
 
 _DEFAULT_NOUS_INFERENCE_BASE = "https://inference-api.nousresearch.com"
@@ -473,15 +473,15 @@ def _remember_provider_cache_key(provider: str, cache_key: str) -> None:
     _pricing_provider_cache_keys[(_pricing_profile_key(), provider)] = cache_key
 
 
-def _openrouter_pricing_cache_key(api_key: str) -> str:
-    """The key ``fetch_models_with_pricing`` writes OpenRouter's catalog under for *api_key*."""
-    return _OPENROUTER_PRICING_BASE + _pricing_auth_fingerprint(api_key)
+def _vendorc_pricing_cache_key(api_key: str) -> str:
+    """The key ``fetch_models_with_pricing`` writes Vendorc's catalog under for *api_key*."""
+    return _VENDORC_PRICING_BASE + _pricing_auth_fingerprint(api_key)
 
 
-def _fetch_openrouter_pricing(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
+def _fetch_vendorc_pricing(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
     return fetch_models_with_pricing(
-        api_key=_resolve_openrouter_api_key(),
-        base_url=_OPENROUTER_PRICING_BASE,
+        api_key=_resolve_vendorc_api_key(),
+        base_url=_VENDORC_PRICING_BASE,
         force_refresh=force_refresh,
     )
 
@@ -491,27 +491,27 @@ def _fetch_ai_gateway_pricing_for_provider(*, force_refresh: bool = False) -> di
     return fetch_ai_gateway_pricing(force_refresh=force_refresh)
 
 
-def _fetch_novita_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
-    _remember_provider_cache_key("novita", _novita_pricing_scope())
-    return _fetch_novita_pricing(force_refresh=force_refresh)
+def _fetch_vendorr_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
+    _remember_provider_cache_key("vendorr", _vendorr_pricing_scope())
+    return _fetch_vendorr_pricing(force_refresh=force_refresh)
 
 
 def _kilo_pricing_scope() -> str:
-    """The kilocode provider profile's gateway base (``KILOCODE_BASE_URL`` overrides it) —
+    """The vendoru provider profile's gateway base (``VENDORU_BASE_URL`` overrides it) —
     the endpoint the doctor connectivity probe and chat requests already use, so pricing reads
     the same server the user is actually wired to."""
     from providers import get_provider_profile
 
     base_url = (
-        _scoped_env("KILOCODE_BASE_URL")
-        or getattr(get_provider_profile("kilocode"), "base_url", "")
+        _scoped_env("VENDORU_BASE_URL")
+        or getattr(get_provider_profile("vendoru"), "base_url", "")
         or ""
     )
     return base_url.rstrip("/").removesuffix("/v1")
 
 
-def _fetch_kilocode_pricing(timeout: float = 8.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
-    """Kilo Gateway ``{base}/models`` pricing (public OpenRouter-shaped catalog — per-token
+def _fetch_vendoru_pricing(timeout: float = 8.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
+    """Kilo Gateway ``{base}/models`` pricing (public Vendorc-shaped catalog — per-token
     ``prompt``/``completion``/``input_cache_read`` strings, no key required, attached best-effort
     so an authenticated read also carries the key), cached on the catalog URL.
 
@@ -531,7 +531,7 @@ def _fetch_kilocode_pricing(timeout: float = 8.0, *, force_refresh: bool = False
             return cached
 
     headers = {"Accept": "application/json", "User-Agent": hermes_user_agent()}
-    api_key = _scoped_env("KILOCODE_API_KEY")
+    api_key = _scoped_env("VENDORU_API_KEY")
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     payload = _get_json(cache_key + "/models", headers, timeout)
@@ -558,14 +558,14 @@ def _fetch_kilocode_pricing(timeout: float = 8.0, *, force_refresh: bool = False
     return _cache_catalog(cache_key, result)
 
 
-def _fetch_fireworks_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
-    _remember_provider_cache_key("fireworks", _FIREWORKS_PRICING_KEY)
-    return _fireworks_pricing_from_models_dev(force_refresh=force_refresh)
+def _fetch_vendork_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
+    _remember_provider_cache_key("vendork", _VENDORK_PRICING_KEY)
+    return _vendork_pricing_from_models_dev(force_refresh=force_refresh)
 
 
-def _fetch_kilocode_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
-    _remember_provider_cache_key("kilocode", _kilo_pricing_scope())
-    return _fetch_kilocode_pricing(force_refresh=force_refresh)
+def _fetch_vendoru_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
+    _remember_provider_cache_key("vendoru", _kilo_pricing_scope())
+    return _fetch_vendoru_pricing(force_refresh=force_refresh)
 
 
 def _fetch_nous_pricing_for_provider(*, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
@@ -583,8 +583,8 @@ def _fetch_nous_pricing_for_provider(*, force_refresh: bool = False) -> dict[str
     return _fetch_nous_pricing(api_key, base_url, force_refresh=force_refresh)
 
 
-_OPENROUTER_PRICING_BASE = "https://openrouter.ai/api"
-_FIREWORKS_PRICING_KEY = "models.dev/fireworks"
+_VENDORC_PRICING_BASE = "https://vendorc.ai/api"
+_VENDORK_PRICING_KEY = "models.dev/vendork"
 
 
 def _ai_gateway_pricing_scope() -> str:
@@ -592,8 +592,8 @@ def _ai_gateway_pricing_scope() -> str:
     return AI_GATEWAY_BASE_URL.rstrip("/")
 
 
-def _novita_pricing_scope() -> str:
-    return (_scoped_env("NOVITA_BASE_URL") or "https://api.novita.ai/openai/v1").rstrip("/")
+def _vendorr_pricing_scope() -> str:
+    return (_scoped_env("VENDORR_BASE_URL") or "https://api.vendorr.ai/openai/v1").rstrip("/")
 
 
 def get_cached_nous_inference_base_url() -> str:
@@ -610,13 +610,13 @@ def get_cached_nous_inference_base_url() -> str:
         return ""
 
 
-# Static endpoint identity per provider; dynamic ones (deepinfra, nous) are resolved in pricing_cache_scope.
+# Static endpoint identity per provider; dynamic ones (vendorl, nous) are resolved in pricing_cache_scope.
 _STATIC_PRICING_SCOPES = {
-    "openrouter": lambda: _OPENROUTER_PRICING_BASE,
+    "vendorc": lambda: _VENDORC_PRICING_BASE,
     "ai-gateway": _ai_gateway_pricing_scope,
-    "novita": _novita_pricing_scope,
-    "kilocode": _kilo_pricing_scope,
-    "fireworks": lambda: _FIREWORKS_PRICING_KEY,
+    "vendorr": _vendorr_pricing_scope,
+    "vendoru": _kilo_pricing_scope,
+    "vendork": lambda: _VENDORK_PRICING_KEY,
 }
 
 
@@ -660,13 +660,13 @@ def pricing_cache_scope(
     """The current endpoint identity a provider's pricing cache is keyed on. Resolves local configuration
     only, never fetches: picker prewarm single-flight uses it so an endpoint rotation can start a new
     worker while the previous endpoint is still slow or unreachable."""
-    from hermes_cli.models import _deepinfra_catalog_url, _pricing_profile_key, normalize_provider
+    from hermes_cli.models import _vendorl_catalog_url, _pricing_profile_key, normalize_provider
     normalized = resolve_pricing_provider(provider, base_url=base_url)
     static = _STATIC_PRICING_SCOPES.get(normalized)
     if static:
         return static()
-    if normalized == "deepinfra":
-        return _deepinfra_catalog_url()[0]
+    if normalized == "vendorl":
+        return _vendorl_catalog_url()[0]
     if normalized == "nous":
         try:
             from hermes_cli.auth import _nous_inference_env_override
@@ -687,16 +687,16 @@ def pricing_cache_scope(
 
 def _cached_only_pricing(normalized: str) -> dict[str, dict[str, str]]:
     """Process-resident pricing for *normalized* without any provider I/O."""
-    from hermes_cli.models import _deepinfra_catalog_cache, _deepinfra_catalog_url, _pricing_profile_key
-    if normalized == "deepinfra":
-        cache_key, _url = _deepinfra_catalog_url()
-        return _fetch_deepinfra_pricing() if cache_key in _deepinfra_catalog_cache else {}
-    if normalized == "openrouter":
+    from hermes_cli.models import _vendorl_catalog_cache, _vendorl_catalog_url, _pricing_profile_key
+    if normalized == "vendorl":
+        cache_key, _url = _vendorl_catalog_url()
+        return _fetch_vendorl_pricing() if cache_key in _vendorl_catalog_cache else {}
+    if normalized == "vendorc":
         # The entry the fetch writes for this profile's CURRENT key: never the bare endpoint an
         # anonymous fetch filled, nor a rotated-away key's catalog.
-        return _cached_catalog(_openrouter_pricing_cache_key(_resolve_openrouter_api_key())) or {}
+        return _cached_catalog(_vendorc_pricing_cache_key(_resolve_vendorc_api_key())) or {}
     cache_key = _pricing_provider_cache_keys.get((_pricing_profile_key(), normalized))
-    if cache_key is None and normalized in ("ai-gateway", "fireworks"):
+    if cache_key is None and normalized in ("ai-gateway", "vendork"):
         cache_key = _STATIC_PRICING_SCOPES[normalized]()
     return (_cached_catalog(cache_key) or {}) if cache_key else {}
 
@@ -704,8 +704,8 @@ def _cached_only_pricing(normalized: str) -> dict[str, dict[str, str]]:
 def get_pricing_for_provider(
     provider: str, *, base_url: str = "", force_refresh: bool = False, cached_only: bool = False
 ) -> dict[str, dict[str, str]]:
-    """Return live pricing for providers that support it (openrouter, nous, ai-gateway, novita,
-    deepinfra, fireworks, kilocode); ``{}`` for everything else. ``cached_only`` never starts
+    """Return live pricing for providers that support it (vendorc, nous, ai-gateway, vendorr,
+    vendorl, vendork, vendoru); ``{}`` for everything else. ``cached_only`` never starts
     provider I/O: normal picker opens use it so cold endpoints cannot hold the response path,
     while a background prewarm fills the same caches for later opens."""
     normalized = resolve_pricing_provider(provider, base_url=base_url)
@@ -715,10 +715,10 @@ def get_pricing_for_provider(
     return fetcher(force_refresh=force_refresh) if fetcher else {}
 
 
-def _fireworks_pricing_from_models_dev(*, force_refresh: bool = False) -> dict[str, dict[str, str]]:
-    """Fireworks picker pricing from the models.dev registry cache (``fetch_models_dev()`` keeps a
+def _vendork_pricing_from_models_dev(*, force_refresh: bool = False) -> dict[str, dict[str, str]]:
+    """Vendork picker pricing from the models.dev registry cache (``fetch_models_dev()`` keeps a
     shared in-memory + disk cache, 1h TTL) — a pure dict transform, no per-render network call."""
-    cache_key = "models.dev/fireworks"
+    cache_key = "models.dev/vendork"
     if not force_refresh:
         cached = _cached_catalog(cache_key)
         if cached is not None:
@@ -728,7 +728,7 @@ def _fireworks_pricing_from_models_dev(*, force_refresh: bool = False) -> dict[s
     try:
         from agent.models_dev import _get_provider_models
 
-        for mid, entry in (_get_provider_models("fireworks") or {}).items():
+        for mid, entry in (_get_provider_models("vendork") or {}).items():
             cost = entry.get("cost") if isinstance(entry, dict) else None
             if not isinstance(cost, dict):
                 continue
@@ -745,15 +745,15 @@ def _fireworks_pricing_from_models_dev(*, force_refresh: bool = False) -> dict[s
     return _cache_catalog(cache_key, result)
 
 
-def _fetch_novita_pricing(timeout: float = 8.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
-    """NovitaAI /v1/models pricing (per-million prices in units of 0.0001 USD → per-token strings),
+def _fetch_vendorr_pricing(timeout: float = 8.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
+    """VendorrAI /v1/models pricing (per-million prices in units of 0.0001 USD → per-token strings),
     cached on the resolved base URL so menu renders don't re-hit the network."""
     from hermes_cli.version_info import hermes_user_agent
-    api_key = _scoped_env("NOVITA_API_KEY")
+    api_key = _scoped_env("VENDORR_API_KEY")
     if not api_key:
         return {}
 
-    cache_key = (_scoped_env("NOVITA_BASE_URL") or "https://api.novita.ai/openai/v1").rstrip("/")
+    cache_key = (_scoped_env("VENDORR_BASE_URL") or "https://api.vendorr.ai/openai/v1").rstrip("/")
     if not force_refresh:
         cached = _cached_catalog(cache_key)
         if cached is not None:
@@ -778,12 +778,12 @@ def _fetch_novita_pricing(timeout: float = 8.0, *, force_refresh: bool = False) 
     return _cache_catalog(cache_key, result)
 
 
-def _fetch_deepinfra_pricing(timeout: float = 5.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
-    """DeepInfra chat-model pricing: ``input_tokens`` / ``output_tokens`` / ``cache_read_tokens`` in
+def _fetch_vendorl_pricing(timeout: float = 5.0, *, force_refresh: bool = False) -> dict[str, dict[str, str]]:
+    """Vendorl chat-model pricing: ``input_tokens`` / ``output_tokens`` / ``cache_read_tokens`` in
     $/MTok → per-token ``prompt`` / ``completion`` / ``input_cache_read`` (cached by the by-tag
     helper)."""
-    from hermes_cli.models import _fetch_deepinfra_models_by_tag
-    items = _fetch_deepinfra_models_by_tag("chat", timeout=timeout, force_refresh=force_refresh)
+    from hermes_cli.models import _fetch_vendorl_models_by_tag
+    items = _fetch_vendorl_models_by_tag("chat", timeout=timeout, force_refresh=force_refresh)
     result: dict[str, dict[str, str]] = {}
     for item in items or []:
         metadata = item.get("metadata") or {}
@@ -801,11 +801,11 @@ def _fetch_deepinfra_pricing(timeout: float = 5.0, *, force_refresh: bool = Fals
 
 
 _PRICING_FETCHERS = {
-    "openrouter": _fetch_openrouter_pricing,
+    "vendorc": _fetch_vendorc_pricing,
     "ai-gateway": _fetch_ai_gateway_pricing_for_provider,
-    "novita": _fetch_novita_pricing_for_provider,
-    "deepinfra": _fetch_deepinfra_pricing,
-    "fireworks": _fetch_fireworks_pricing_for_provider,
-    "kilocode": _fetch_kilocode_pricing_for_provider,
+    "vendorr": _fetch_vendorr_pricing_for_provider,
+    "vendorl": _fetch_vendorl_pricing,
+    "vendork": _fetch_vendork_pricing_for_provider,
+    "vendoru": _fetch_vendoru_pricing_for_provider,
     "nous": _fetch_nous_pricing_for_provider,
 }

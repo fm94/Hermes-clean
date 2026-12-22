@@ -1,4 +1,4 @@
-"""OpenAI-compatible TTS backends for ``tools.tts_tool``: OpenAI and DeepInfra.
+"""OpenAI-compatible TTS backends for ``tools.tts_tool``: OpenAI and Vendorl.
 
 Also owns the managed-gateway (Nous portal ``openai-audio`` proxy) route selection that
 decides where the OpenAI client points. Seams defined on the origin module (``_load_tts_config``,
@@ -33,8 +33,8 @@ DEFAULT_OPENAI_VOICE = "marin"
 # The voice every OpenAI voice set has: tts-1, tts-1-hd and OpenAI-compatible servers.
 PORTABLE_OPENAI_VOICE = "alloy"
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
-# DeepInfra base URL is resolved via hermes_cli.models.deepinfra_base_url (shared).
-DEFAULT_DEEPINFRA_TTS_VOICE = "default"
+# Vendorl base URL is resolved via hermes_cli.models.vendorl_base_url (shared).
+DEFAULT_VENDORL_TTS_VOICE = "default"
 
 
 def _managed_openai_audio_route() -> Optional[tuple]:
@@ -170,14 +170,14 @@ def _generate_openai_tts(
     speed: Optional[float] = None, instructions: Optional[str] = None) -> str:
     """Generate audio via the OpenAI ``audio.speech.create`` SDK shape.
 
-    Explicit kwargs let OpenAI-compatible backends (DeepInfra) supply credentials/model/voice
+    Explicit kwargs let OpenAI-compatible backends (Vendorl) supply credentials/model/voice
     and skip the managed-gateway resolution; otherwise the OpenAI auth chain and ``tts.openai``
     (speed falling back to ``tts.speed``) apply. ``instructions`` is forwarded only when truthy
     so ``tts-1`` and strict OpenAI-compatible servers that reject unknown kwargs are unaffected."""
     fallback_base: Optional[str] = None
     is_managed = False
     explicit_base_url = base_url is not None
-    # tts.openai.instructions belongs to tts.openai's own model, not to a caller-chosen one (DeepInfra).
+    # tts.openai.instructions belongs to tts.openai's own model, not to a caller-chosen one (Vendorl).
     configured_model = model is None
     if api_key is None:
         api_key, fallback_base, is_managed = _resolve_openai_audio_client_config()
@@ -223,24 +223,24 @@ def _generate_openai_tts(
             close()
 
 
-def _generate_deepinfra_tts(text: str, output_path: str, tts_config: dict[str, Any]) -> str:
-    """Resolve DeepInfra credentials/model (live ``hermes_cli.models`` catalog, no hardcoded ids), then
+def _generate_vendorl_tts(text: str, output_path: str, tts_config: dict[str, Any]) -> str:
+    """Resolve Vendorl credentials/model (live ``hermes_cli.models`` catalog, no hardcoded ids), then
     delegate to the OpenAI-compatible handler."""
-    api_key = _origin()._resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")
+    api_key = _origin()._resolve_provider_key("VENDORL_API_KEY", "vendorl")
     if not api_key:
-        raise ValueError("DEEPINFRA_API_KEY not set. Run `hermes setup` to configure, or set the env var directly.")
-    di_config = _section(tts_config, "deepinfra")
-    from hermes_cli.models import deepinfra_base_url, deepinfra_model_ids
+        raise ValueError("VENDORL_API_KEY not set. Run `hermes setup` to configure, or set the env var directly.")
+    di_config = _section(tts_config, "vendorl")
+    from hermes_cli.models import vendorl_base_url, vendorl_model_ids
     model = di_config.get("model")
     if not isinstance(model, str) or not model.strip():
-        candidates = deepinfra_model_ids("tts")
+        candidates = vendorl_model_ids("tts")
         if not candidates:
             raise ValueError(
-                "No DeepInfra TTS model available. Pin one in config.yaml "
-                "under tts.deepinfra.model, or check connectivity to "
-                "api.deepinfra.com so the live catalog can be fetched.")
+                "No Vendorl TTS model available. Pin one in config.yaml "
+                "under tts.vendorl.model, or check connectivity to "
+                "api.vendorl.com so the live catalog can be fetched.")
         model = candidates[0]
     return _origin()._generate_openai_tts(
-        text, output_path, tts_config, api_key=api_key, base_url=deepinfra_base_url(di_config),
-        model=model, voice=di_config.get("voice", DEFAULT_DEEPINFRA_TTS_VOICE),
+        text, output_path, tts_config, api_key=api_key, base_url=vendorl_base_url(di_config),
+        model=model, voice=di_config.get("voice", DEFAULT_VENDORL_TTS_VOICE),
         speed=float(di_config.get("speed", tts_config.get("speed", 1.0))))

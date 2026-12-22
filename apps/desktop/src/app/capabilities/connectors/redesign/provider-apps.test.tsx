@@ -18,7 +18,7 @@ import type { ConnectorCardModel } from '../types'
 import { ConnectionsView } from './connections-view'
 
 const { DISCONNECT } = vi.hoisted(() => ({
-  DISCONNECT: vi.fn(async (..._args: unknown[]) => ({ ok: true, provider: 'openai-codex' }))
+  DISCONNECT: vi.fn(async (..._args: unknown[]) => ({ ok: true, provider: 'vendorac' }))
 }))
 
 vi.mock('@/hermes', async importOriginal => ({
@@ -26,17 +26,17 @@ vi.mock('@/hermes', async importOriginal => ({
   disconnectOAuthProvider: (...args: unknown[]) => DISCONNECT(...args)
 }))
 
-const CHATGPT = { name: 'ChatGPT', provider: 'openai-codex', slug: 'chatgpt' }
+const CHATGPT = { name: 'ChatGPT', provider: 'vendorac', slug: 'chatgpt' }
 const OWNER = { connectionId: 'machine-a', profile: 'work' }
 
 function codexRow(loggedIn: boolean): OAuthProvider {
   return {
-    cli_command: 'hermes auth add openai-codex',
+    cli_command: 'hermes auth add vendorac',
     docs_url: 'https://platform.openai.com/docs',
     flow: 'device_code',
-    id: 'openai-codex',
+    id: 'vendorac',
     name: 'ChatGPT or Codex Subscription',
-    status: { last_refresh: loggedIn ? '2026-12-08T10:00:00Z' : null, logged_in: loggedIn, source: 'openai_codex' }
+    status: { last_refresh: loggedIn ? '2026-12-08T10:00:00Z' : null, logged_in: loggedIn, source: 'vendorac' }
   }
 }
 
@@ -126,7 +126,7 @@ describe('a model provider listed as an app', () => {
 
     fireEvent.click(within(section).getByRole('button', { name: 'Connect' }))
 
-    expect(onVerb).toHaveBeenCalledWith(expect.objectContaining({ provider: 'openai-codex', verb: 'connect' }))
+    expect(onVerb).toHaveBeenCalledWith(expect.objectContaining({ provider: 'vendorac', verb: 'connect' }))
   })
 
   it('opens the app drawer on Manage, with models instead of tools, linked to this agent', async () => {
@@ -160,7 +160,7 @@ describe('a model provider listed as an app', () => {
     expect(within(screen.getByRole('alertdialog')).getByText(/every ChatGPT account saved for this agent/)).toBeTruthy()
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Disconnect' }))
 
-    await waitFor(() => expect(DISCONNECT).toHaveBeenCalledWith('openai-codex', OWNER))
+    await waitFor(() => expect(DISCONNECT).toHaveBeenCalledWith('vendorac', OWNER))
   })
 
   it('offers no sign-out while the page is still resolving its agent', async () => {

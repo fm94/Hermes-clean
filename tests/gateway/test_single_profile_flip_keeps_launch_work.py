@@ -30,7 +30,7 @@ def standalone_host(tmp_path, monkeypatch):
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda _home: None)
     monkeypatch.setattr(gm, "_host_supports_migration", lambda: None)
     # Provider key injected by the service manager (docker -e / systemd Environment=), no .env line.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "launch-env-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "launch-env-key")
     runner = GatewayRunner(GatewayConfig(multiplex_profiles=False))
     runner._running = True
     runner.session_runtime_descriptor = {"state": "ready", "served_profiles": [], "capabilities": []}
@@ -48,14 +48,14 @@ def _mkprofile(home, name):
     d = home / "profiles" / name
     d.mkdir()
     (d / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
-    (d / ".env").write_text("OPENROUTER_API_KEY=bot-key\n", encoding="utf-8")
+    (d / ".env").write_text("VENDORC_API_KEY=bot-key\n", encoding="utf-8")
     return d
 
 
 def _read():
     from agent.secret_scope import UnscopedSecretError, get_secret
     try:
-        return get_secret("OPENROUTER_API_KEY")
+        return get_secret("VENDORC_API_KEY")
     except UnscopedSecretError:
         return "UnscopedSecretError"
 
@@ -239,7 +239,7 @@ async def _native_turn_across_activation(tmp_path, profile_home):
 @pytest.mark.asyncio
 async def test_native_launch_turn_in_flight_across_activation_keeps_its_credentials(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "launch-env-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "launch-env-key")
     seen = await _native_turn_across_activation(tmp_path, tmp_path)
     assert seen == ["launch-env-key", "launch-env-key"], seen
 
@@ -247,7 +247,7 @@ async def test_native_launch_turn_in_flight_across_activation_keeps_its_credenti
 @pytest.mark.asyncio
 async def test_native_named_profile_turn_never_reads_the_launch_env(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "launch-env-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "launch-env-key")
     bot = tmp_path / "profiles" / "bot"
     bot.mkdir(parents=True)
     seen = await _native_turn_across_activation(tmp_path, bot)

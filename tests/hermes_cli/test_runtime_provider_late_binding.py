@@ -9,8 +9,8 @@ for the life of the process: after the patch exited, every later caller
 (e.g. MoA aggregator context-length resolution reading ``providers:``)
 silently got the long-dead test's config. Live pair that exposed it:
 
-  tests/hermes_cli/test_models.py::TestLocalOllamaModelDiscovery::
-      test_switch_model_on_current_ollama_custom_endpoint_keeps_base_url
+  tests/hermes_cli/test_models.py::TestLocalVendorxModelDiscovery::
+      test_switch_model_on_current_vendorx_custom_endpoint_keeps_base_url
   tests/agent/test_model_metadata.py::TestMoAContextLength::
       test_moa_custom_context_configures_compressor_threshold
 

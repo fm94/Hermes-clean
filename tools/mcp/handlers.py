@@ -568,7 +568,7 @@ def _error_result_text(result) -> str:
 def _render_content_blocks(result, server_name: str) -> tuple[str, int, list[str]]:
     """Text passes through; image/audio blocks are cached (MEDIA: tags); resource blocks are
     materialized rather than silently dropped; unsupported blocks become an inline drop notice
-    (kimi-code#3227). Returns ``(text, usable_parts, image_paths)``: ``usable_parts`` counts REAL
+    (vendoraf-code#3227). Returns ``(text, usable_parts, image_paths)``: ``usable_parts`` counts REAL
     rendered blocks (whitespace-only text and drop notices excluded) for the structuredContent
     arbitration; ``image_paths`` are the files THIS call's image blocks were cached to — never
     parsed back out of the text, where a server-written ``MEDIA:`` line could name any local file."""
@@ -671,7 +671,7 @@ def _render_call_tool_result(result, server_name: str, image_paths: Optional[lis
     call's image blocks were cached to). ``content`` and ``structuredContent`` are both
     forwarded, except that a ``structuredContent`` whose JSON also sits verbatim in a text block
     (the spec's backwards-compat dual-emit; compared as parsed JSON) is dropped, because that copy
-    would reach the model twice (kimi-code#3234). Any other usable text — a status line, a prose
+    would reach the model twice (vendoraf-code#3234). Any other usable text — a status line, a prose
     summary, a reorganised rendering — keeps ``structuredContent`` alongside it (#115430): the
     earlier "content wins whenever it rendered anything" rule irreversibly lost servers whose
     data lived only in ``structuredContent``, while the residual duplicate for a faithful

@@ -303,10 +303,10 @@ export const arBoot = {
     recommended: 'موصى به',
     connected: 'متصل',
     featuredPitch: 'اشتراك واحد، أكثر من 300 نموذج متقدم — الطريقة الموصى بها لتشغيل Hermes',
-    fireworksPitch: 'نماذج مفتوحة سريعة مع استضافة Fireworks.',
-    openRouterPitch: 'مفتاح واحد لمئات النماذج — خيار افتراضي جيد',
+    vendorkPitch: 'نماذج مفتوحة سريعة مع استضافة Vendork.',
+    vendorcPitch: 'مفتاح واحد لمئات النماذج — خيار افتراضي جيد',
     apiKeyOptions: {
-      openrouter: {
+      vendorc: {
         short: 'مفتاح واحد، نماذج كثيرة',
         description: 'يستضيف مئات النماذج خلف مفتاح واحد. خيار افتراضي جيد للتثبيتات الجديدة.'
       },
@@ -314,18 +314,18 @@ export const arBoot = {
         short: 'نماذج من فئة GPT',
         description: 'وصول مباشر إلى نماذج OpenAI.'
       },
-      gemini: {
-        short: 'نماذج Gemini',
-        description: 'وصول مباشر إلى نماذج Google Gemini.'
+      vendord: {
+        short: 'نماذج Vendord',
+        description: 'وصول مباشر إلى نماذج Google Vendord.'
       },
-      xai: {
-        short: 'نماذج Grok',
-        description: 'وصول مباشر إلى نماذج xAI Grok.'
+      vendorf: {
+        short: 'نماذج Vendore',
+        description: 'وصول مباشر إلى نماذج vendorf Vendore.'
       },
       local: {
         short: 'مستضاف ذاتيا',
         description:
-          'وجّه Hermes إلى نقطة نهاية محلية أو مستضافة ذاتيا متوافقة مع OpenAI (vLLM، llama.cpp، Ollama، إلخ).'
+          'وجّه Hermes إلى نقطة نهاية محلية أو مستضافة ذاتيا متوافقة مع OpenAI (vLLM، llama.cpp، Vendorx، إلخ).'
       }
     },
     backToSignIn: 'العودة إلى تسجيل الدخول',
@@ -358,8 +358,8 @@ export const arBoot = {
     waitingAuthorize: 'بانتظار التفويض...',
     externalPending: provider =>
       `${provider} يسجل الدخول عبر أداة سطر الأوامر الخاصة به. شغّل هذا الأمر في الطرفية، ثم عد واختر "سجلت الدخول":`,
-    qwenOAuthDiscontinued:
-      'تم إيقاف تسجيل الدخول إلى Qwen عبر OAuth. شغّل هذا الأمر في الطرفية، واختر موفّر Qwen يستخدم مفتاح API، ثم عد واختر "سجلت الدخول":',
+    vendoragOAuthDiscontinued:
+      'تم إيقاف تسجيل الدخول إلى Vendorag عبر OAuth. شغّل هذا الأمر في الطرفية، واختر موفّر Vendorag يستخدم مفتاح API، ثم عد واختر "سجلت الدخول":',
     signedIn: 'سجلت الدخول',
     deviceCodeOpened: provider => `فتحنا ${provider} في المتصفح. أدخل هذا الرمز هناك:`,
     reopenVerification: 'إعادة فتح صفحة التحقق',

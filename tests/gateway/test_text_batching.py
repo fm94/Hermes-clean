@@ -5,7 +5,7 @@ platform's character limit.  Each adapter should buffer rapid successive
 text messages from the same session and aggregate them before dispatching.
 
 Covers: Discord, Matrix, and the adaptive delay logic for
-Telegram and Feishu.
+Telegram and Vendorbd.
 """
 
 import asyncio

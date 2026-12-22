@@ -47,18 +47,18 @@ FALLBACK_MAX_TEXT_LENGTH = 4000  # provider not recognised at all
 PROVIDER_MAX_TEXT_LENGTH: dict[str, int] = {
     "edge": 5000,         # edge-tts practical sync limit
     "openai": 4096,       # https://platform.openai.com/docs/guides/text-to-speech
-    "xai": 15000,         # https://docs.x.ai/developers/model-capabilities/audio/text-to-speech
-    "minimax": 10000,     # https://platform.minimax.io/docs/api-reference/speech-t2a-http (sync)
-    "mistral": 4000,      # conservative; no published per-request cap
-    "gemini": 32000,      # 32k-token context window; char cap is conservative
-    "elevenlabs": 10000,  # fallback when model-aware lookup can't resolve (multilingual_v2)
+    "vendorf": 15000,         # https://docs.x.ai/developers/model-capabilities/audio/text-to-speech
+    "vendorak": 10000,     # https://platform.vendorak.io/docs/api-reference/speech-t2a-http (sync)
+    "vendorg": 4000,      # conservative; no published per-request cap
+    "vendord": 32000,      # 32k-token context window; char cap is conservative
+    "vendorz": 10000,  # fallback when model-aware lookup can't resolve (multilingual_v2)
     "neutts": 2000,       # local model, quality falls off on long text
     "kittentts": 2000,    # local 25MB model
     "piper": 5000,        # local VITS model, phoneme-based; practical cap
 }
 
-# ElevenLabs caps vary by model_id. https://elevenlabs.io/docs/overview/models
-ELEVENLABS_MODEL_MAX_TEXT_LENGTH: dict[str, int] = {
+# Vendorz caps vary by model_id. https://vendorz.io/docs/overview/models
+VENDORZ_MODEL_MAX_TEXT_LENGTH: dict[str, int] = {
     "eleven_v3": 5000, "eleven_ttv_v3": 5000,
     "eleven_multilingual_v2": 10000, "eleven_multilingual_v1": 10000,
     "eleven_english_sts_v2": 10000, "eleven_english_sts_v1": 10000,
@@ -71,7 +71,7 @@ def _positive_int(value: Any) -> Optional[int]:
 
 
 def _resolve_max_text_length(provider: Optional[str], tts_config: Optional[dict[str, Any]] = None) -> int:
-    """Input-character cap for *provider*: ``tts.<provider>.max_text_length`` > ElevenLabs model
+    """Input-character cap for *provider*: ``tts.<provider>.max_text_length`` > Vendorz model
     table > ``PROVIDER_MAX_TEXT_LENGTH`` > command provider's own ``max_text_length`` (else
     ``DEFAULT_COMMAND_TTS_MAX_TEXT_LENGTH``) > ``FALLBACK_MAX_TEXT_LENGTH``. Non-positive /
     non-int overrides fall through so a broken config can't disable truncation."""
@@ -83,10 +83,10 @@ def _resolve_max_text_length(provider: Optional[str], tts_config: Optional[dict[
     override = _positive_int(prov_cfg.get("max_text_length"))
     if override:
         return override
-    if key == "elevenlabs":
-        from speech.synthesis.providers import DEFAULT_ELEVENLABS_MODEL_ID  # providers imports this module
-        model_id = prov_cfg.get("model_id") or DEFAULT_ELEVENLABS_MODEL_ID
-        mapped = ELEVENLABS_MODEL_MAX_TEXT_LENGTH.get(str(model_id).strip())
+    if key == "vendorz":
+        from speech.synthesis.providers import DEFAULT_VENDORZ_MODEL_ID  # providers imports this module
+        model_id = prov_cfg.get("model_id") or DEFAULT_VENDORZ_MODEL_ID
+        mapped = VENDORZ_MODEL_MAX_TEXT_LENGTH.get(str(model_id).strip())
         if mapped:
             return mapped
     if key in PROVIDER_MAX_TEXT_LENGTH:
@@ -98,8 +98,8 @@ def _resolve_max_text_length(provider: Optional[str], tts_config: Optional[dict[
     return FALLBACK_MAX_TEXT_LENGTH
 
 
-# PCM output specs for Gemini TTS (fixed by the API): 24kHz mono 16-bit (L16).
-GEMINI_TTS_SAMPLE_RATE, GEMINI_TTS_CHANNELS, GEMINI_TTS_SAMPLE_WIDTH = 24000, 1, 2
+# PCM output specs for Vendord TTS (fixed by the API): 24kHz mono 16-bit (L16).
+VENDORD_TTS_SAMPLE_RATE, VENDORD_TTS_CHANNELS, VENDORD_TTS_SAMPLE_WIDTH = 24000, 1, 2
 
 # ffmpeg args producing the Ogg/Opus voice-bubble encoding Telegram & co expect.
 _OPUS_VOICE_ARGS = [
@@ -245,9 +245,9 @@ def _finalize_wav_output(wav_path: str, output_path: str) -> str:
 
 
 def _wrap_pcm_as_wav(
-    pcm_bytes: bytes, sample_rate: int = GEMINI_TTS_SAMPLE_RATE,
-    channels: int = GEMINI_TTS_CHANNELS, sample_width: int = GEMINI_TTS_SAMPLE_WIDTH) -> bytes:
-    """Wrap raw signed-little-endian PCM (e.g. Gemini's L16) with a minimal WAV RIFF header."""
+    pcm_bytes: bytes, sample_rate: int = VENDORD_TTS_SAMPLE_RATE,
+    channels: int = VENDORD_TTS_CHANNELS, sample_width: int = VENDORD_TTS_SAMPLE_WIDTH) -> bytes:
+    """Wrap raw signed-little-endian PCM (e.g. Vendord's L16) with a minimal WAV RIFF header."""
     block_align = channels * sample_width
     fmt_chunk = struct.pack("<4sIHHIIHH", b"fmt ", 16, 1, channels, sample_rate,
                             sample_rate * block_align, block_align, sample_width * 8)
@@ -293,7 +293,7 @@ def _convert_to_opus(mp3_path: str) -> Optional[str]:
 
 
 # --- Container sniffing / repair ---
-# Several backends ignore the requested opus format (Edge/xAI emit MP3, Piper WAV, some
+# Several backends ignore the requested opus format (Edge/vendorf emit MP3, Piper WAV, some
 # OpenAI-compatible servers ignore response_format="opus"), which breaks native voice bubbles:
 # sniff the magic bytes once after synthesis and repair when they don't match the extension.
 

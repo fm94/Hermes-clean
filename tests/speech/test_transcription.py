@@ -40,7 +40,7 @@ class TestGetProvider:
     def test_explicit_local_no_cloud_fallback(self, monkeypatch):
         """Explicit local provider must not silently fall back to cloud."""
         monkeypatch.setenv("VOICE_TOOLS_OPENAI_KEY", "sk-test")
-        monkeypatch.delenv("GROQ_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORH_API_KEY", raising=False)
         with patch("speech.transcription.transcriber._HAS_FASTER_WHISPER", False), \
              patch("speech.transcription.transcriber._HAS_OPENAI", True), \
              patch("speech.transcription.transcriber._has_local_command", return_value=False), \

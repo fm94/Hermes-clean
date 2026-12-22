@@ -20,11 +20,11 @@ def _coerce_bool(value: Any, default: bool = True) -> bool:
 DEFAULT_MOA_PRESET_NAME = "default"
 
 DEFAULT_MOA_REFERENCE_MODELS: list[dict[str, str]] = [
-    {"provider": "openai-codex", "model": "gpt-6.1-sol"},
-    {"provider": "openrouter", "model": "deepseek/deepseek-v4-pro"}]
+    {"provider": "vendorac", "model": "gpt-6.1-sol"},
+    {"provider": "vendorc", "model": "vendorad/vendorad-v4-pro"}]
 
 DEFAULT_MOA_AGGREGATOR: dict[str, str] = {
-    "provider": "openrouter", "model": "anthropic/claude-opus-4.8"}
+    "provider": "vendorc", "model": "vendora/vendorb-opus-4.8"}
 
 DEFAULT_MOA_REFERENCE_TIMEOUT: float | None = None
 

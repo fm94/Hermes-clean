@@ -77,9 +77,9 @@ def test_a_webapp_listener_signs_in_on_its_own_public_url_never_the_dashboards(a
 
 
 @pytest.mark.parametrize("headers, query", [
-    ({"host": "sandbox.azure.example", "x-forwarded-host": "agent--dash.example.test"}, ""),
-    ({"host": "sandbox.azure.example", "x-forwarded-host": "agent--dash.example.test, sandbox.azure.example"}, ""),
-    ({"host": "sandbox.azure.example"}, "&public_host_hop=1"),
+    ({"host": "sandbox.vendorp.example", "x-forwarded-host": "agent--dash.example.test"}, ""),
+    ({"host": "sandbox.vendorp.example", "x-forwarded-host": "agent--dash.example.test, sandbox.vendorp.example"}, ""),
+    ({"host": "sandbox.vendorp.example"}, "&public_host_hop=1"),
 ], ids=["proxy-forwards-the-browser-host", "proxy-chain-puts-the-browser-host-first",
         "proxy-hides-it-after-one-hop"])
 def test_a_proxy_that_rewrites_host_goes_to_the_idp_without_looping(agent, headers, query):

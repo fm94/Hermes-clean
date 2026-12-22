@@ -141,8 +141,8 @@ class TestHandleReasoningCommand(unittest.TestCase):
             service_tier="priority",
             _pending_one_turn_model_restore={"model": "stale"},
             model="session-switched-model",
-            provider="openrouter",
-            requested_provider="openrouter",
+            provider="vendorc",
+            requested_provider="vendorc",
             api_key="k",
             base_url="",
             api_mode="",
@@ -151,9 +151,9 @@ class TestHandleReasoningCommand(unittest.TestCase):
         fake_result = SimpleNamespace(
             success=True,
             new_model="config-default-model",
-            target_provider="openrouter",
+            target_provider="vendorc",
             api_key="k2",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             api_mode="chat_completions",
         )
         with patch.dict(
@@ -161,7 +161,7 @@ class TestHandleReasoningCommand(unittest.TestCase):
             {"reasoning_effort": "medium", "service_tier": "normal"},
         ), patch.dict(
             CLI_CONFIG,
-            {"model": {"default": "config-default-model", "provider": "openrouter"}},
+            {"model": {"default": "config-default-model", "provider": "vendorc"}},
         ), patch(
             "hermes_cli.model_switch.switch_model", return_value=fake_result
         ):
@@ -289,7 +289,7 @@ class TestExtractReasoningFormats(unittest.TestCase):
         from run_agent import AIAgent
         return AIAgent._extract_reasoning
 
-    def test_openrouter_reasoning_details(self):
+    def test_vendorc_reasoning_details(self):
         extract = self._get_extractor()
         msg = SimpleNamespace(
             reasoning=None,
@@ -301,7 +301,7 @@ class TestExtractReasoningFormats(unittest.TestCase):
         result = extract(None, msg)
         self.assertIn("Python lists", result)
 
-    def test_deepseek_reasoning_field(self):
+    def test_vendorad_reasoning_field(self):
         extract = self._get_extractor()
         msg = SimpleNamespace(
             reasoning="Solving step by step.\nx + y = 8.",
@@ -310,7 +310,7 @@ class TestExtractReasoningFormats(unittest.TestCase):
         result = extract(None, msg)
         self.assertIn("x + y = 8", result)
 
-    def test_moonshot_reasoning_content(self):
+    def test_vendorae_reasoning_content(self):
         extract = self._get_extractor()
         msg = SimpleNamespace(
             reasoning_content="Explaining async/await.",

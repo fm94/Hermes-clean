@@ -203,8 +203,8 @@ class TestRunConversationRecovery:
         assert result["completed"] is True
 
 
-    def test_glm_prompt_exceeds_max_length_triggers_compression(self, agent):
-        """GLM/Z.AI uses 'Prompt exceeds max length' for context overflow."""
+    def test_vendoraj_prompt_exceeds_max_length_triggers_compression(self, agent):
+        """VENDORAJ/Z.AI uses 'Prompt exceeds max length' for context overflow."""
         self._setup_agent(agent)
         agent.compression_enabled = True  # this test verifies overflow→compression fires
         err_400 = Exception(
@@ -288,12 +288,12 @@ class TestRunConversationRecovery:
         assert result["final_response"] == "Part 1 Part 2"
         assert requested_caps == [65536, 131072]
 
-    def test_ollama_glm_stop_after_tools_without_terminal_boundary_requests_continuation(self, agent):
-        """Local Ollama-hosted GLM (no :cloud suffix) misreports truncated output as stop."""
+    def test_vendorx_vendoraj_stop_after_tools_without_terminal_boundary_requests_continuation(self, agent):
+        """Local Vendorx-hosted VENDORAJ (no :cloud suffix) misreports truncated output as stop."""
         self._setup_agent(agent)
         agent.base_url = "http://localhost:11434/v1"
         agent._base_url_lower = agent.base_url.lower()
-        agent.model = "glm-4-9b"  # local GLM — no :cloud suffix
+        agent.model = "vendoraj-4-9b"  # local VENDORAJ — no :cloud suffix
 
         tool_turn = _mock_response(
             content="",
@@ -333,11 +333,11 @@ class TestRunConversationRecovery:
         assert third_call_messages[-1]["role"] == "user"
 
     @pytest.mark.parametrize("base_url, model", [
-        ("https://ollama.com/v1", "glm-5.3-flash"),      # Ollama Cloud host (#72316)
-        ("http://localhost:11434/v1", "glm-5.1:cloud"),  # :cloud via local proxy (#98406)
+        ("https://vendorx.com/v1", "vendoraj-5.3-flash"),      # Vendorx Cloud host (#72316)
+        ("http://localhost:11434/v1", "vendoraj-5.1:cloud"),  # :cloud via local proxy (#98406)
     ])
-    def test_ollama_cloud_glm_stop_is_never_rewritten(self, agent, base_url, model):
-        """Ollama Cloud reports finish_reason faithfully — an unpunctuated stop stays stop."""
+    def test_vendorx_cloud_vendoraj_stop_is_never_rewritten(self, agent, base_url, model):
+        """Vendorx Cloud reports finish_reason faithfully — an unpunctuated stop stays stop."""
         self._setup_agent(agent)
         agent.base_url = base_url
         agent._base_url_lower = base_url.lower()
@@ -729,7 +729,7 @@ class TestRunConversationRecovery:
         """
         self._setup_agent(agent)
         agent.api_mode = "chat_completions"
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent.model = "some/model"
         agent.max_tokens = 65_536
         agent.compression_enabled = True
@@ -772,9 +772,9 @@ class TestRunConversationRecovery:
         """
         self._setup_agent(agent)
         agent.api_mode = "chat_completions"
-        agent.provider = "deepseek"
-        agent.base_url = "https://api.deepseek.com/v1"
-        agent.model = "deepseek-v4-flash"
+        agent.provider = "vendorad"
+        agent.base_url = "https://api.vendorad.com/v1"
+        agent.model = "vendorad-v4-flash"
         agent.max_tokens = 98_304
         agent.compression_enabled = True
         agent.context_compressor.context_length = 200_000
@@ -782,7 +782,7 @@ class TestRunConversationRecovery:
 
         error_msg = (
             "[400]: max_tokens (98304) exceeds model's maximum output tokens "
-            "(65536) for model deepseek-v4-flash "
+            "(65536) for model vendorad-v4-flash "
             "(ref: 7735422e-9cb4-4075-a779-dfecb3204a0e)"
         )
         exc = Exception(error_msg)
@@ -820,7 +820,7 @@ class TestRunConversationRecovery:
         """
         self._run_wrapped_429_output_cap(
             agent,
-            fallback_chain=[{"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}],
+            fallback_chain=[{"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}],
         )
 
     def _run_wrapped_429_output_cap(self, agent, *, fallback_chain):
@@ -828,7 +828,7 @@ class TestRunConversationRecovery:
         agent.api_mode = "chat_completions"
         agent.provider = "custom"
         agent.base_url = "http://192.168.1.254:20128/v1"
-        agent.model = "deepseekv4flash"
+        agent.model = "vendoradv4flash"
         agent.max_tokens = 98_304
         agent.compression_enabled = True
         agent._fallback_chain = fallback_chain
@@ -839,7 +839,7 @@ class TestRunConversationRecovery:
         error_msg = (
             "Error code: 429 - {'error': {'message': \"[400]: max_tokens "
             "(98304) exceeds model's maximum output tokens (65536) for model "
-            "deepseek-v4-flash (ref: 37bde60f-44e7-44e2-b995-4af17fba6d6b)\", "
+            "vendorad-v4-flash (ref: 37bde60f-44e7-44e2-b995-4af17fba6d6b)\", "
             "'type': 'rate_limit_error', 'code': 'rate_limit_exceeded'}}"
         )
         exc = Exception(error_msg)
@@ -870,7 +870,7 @@ class TestRunConversationRecovery:
         # The clamp, not provider failover, must have recovered: no fallback
         # slot consumed and the model unchanged.
         assert agent._fallback_index == 0
-        assert agent.model == "deepseekv4flash"
+        assert agent.model == "vendoradv4flash"
 
     def test_output_cap_retry_with_large_api_only_content(self, agent):
         """When a large system prompt makes api_messages huge while persisted
@@ -879,7 +879,7 @@ class TestRunConversationRecovery:
         """
         self._setup_agent(agent)
         agent.api_mode = "chat_completions"
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent.model = "some/model"
         agent.max_tokens = 65_536
         agent.compression_enabled = True
@@ -934,7 +934,7 @@ class TestRunConversationRecovery:
         """
         self._setup_agent(agent)
         agent.api_mode = "chat_completions"
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent.model = "some/model"
         agent.max_tokens = 65_536
         agent.compression_enabled = True
@@ -1000,7 +1000,7 @@ class TestRunConversationRecovery:
         """
         self._setup_agent(agent)
         agent.api_mode = "chat_completions"
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent.model = "some/model"
         agent.max_tokens = 65_536
         agent.compression_enabled = True
@@ -1046,10 +1046,10 @@ class TestHookPayloadSanitizesSimpleNamespace:
     importing it, so sanitizing any hook payload that contained one raised
     ``NameError: name 'SimpleNamespace' is not defined``.
 
-    The non-OpenAI providers (Bedrock, Codex responses, the auxiliary client,
+    The non-OpenAI providers (Vendorn, Codex responses, the auxiliary client,
     and the chat-completion stream stub) build their response / message /
     tool_call objects as ``types.SimpleNamespace`` — see
-    ``agent/bedrock_adapter.py``, ``agent/codex_responses_adapter.py``, and
+    ``agent/vendorn_adapter.py``, ``agent/codex_responses_adapter.py``, and
     ``agent/auxiliary_client.py``. Those raw objects are handed straight to
     ``_api_response_payload_for_hook`` for the ``post_api_request`` hook, so the
     crash silently killed observability hooks for every one of those providers
@@ -1062,7 +1062,7 @@ class TestHookPayloadSanitizesSimpleNamespace:
         assert result == {"id": "call_1", "value": 42, "nested": {"name": "x"}}
 
     def test_api_response_payload_for_hook_normalizes_simplenamespace_tool_calls(self, agent):
-        # Shape mirrors agent/bedrock_adapter.py::normalize_converse_response and
+        # Shape mirrors agent/vendorn_adapter.py::normalize_converse_response and
         # agent/codex_responses_adapter.py — raw SDK objects are SimpleNamespace.
         tool_call = SimpleNamespace(
             id="call_1",
@@ -1074,13 +1074,13 @@ class TestHookPayloadSanitizesSimpleNamespace:
             content="",
             tool_calls=[tool_call],
         )
-        response = SimpleNamespace(model="anthropic.claude-3", usage=None)
+        response = SimpleNamespace(model="vendora.vendorb-3", usage=None)
 
         payload = agent._api_response_payload_for_hook(
             response, assistant_message, finish_reason="tool_calls"
         )
 
-        assert payload["model"] == "anthropic.claude-3"
+        assert payload["model"] == "vendora.vendorb-3"
         assert payload["finish_reason"] == "tool_calls"
         normalized_call = payload["assistant_message"]["tool_calls"][0]
         assert normalized_call["id"] == "call_1"
@@ -1196,8 +1196,8 @@ class TestRetryExhaustion:
         the empty-response retry loop and reported as "rate limited" / "no
         content after retries".
 
-        Regression: running a Claude refusal through an OpenAI-compatible
-        portal (Nous Portal fronting Anthropic) returns ``message.refusal``
+        Regression: running a Vendorb refusal through an OpenAI-compatible
+        portal (Nous Portal fronting Vendora) returns ``message.refusal``
         with empty content. The transport now promotes that to a
         ``content_filter`` finish reason and the loop surfaces it as a terminal
         ``content_policy_blocked`` result instead of retrying a deterministic
@@ -1362,30 +1362,30 @@ class TestNousCredentialRefresh:
         assert "default_headers" not in rebuilt["kwargs"]
         assert isinstance(agent.client, _RebuiltClient)
 
-    def test_try_refresh_nous_client_credentials_rebuilds_anthropic_client(
+    def test_try_refresh_nous_client_credentials_rebuilds_vendora_client(
         self, agent, monkeypatch
     ):
-        """Portal anthropic/* sessions hold an Anthropic client, not OpenAI.
+        """Portal vendora/* sessions hold an Vendora client, not OpenAI.
 
         A 401 on the Messages wire must refresh the invoke JWT into
-        ``_anthropic_api_key`` / ``_anthropic_base_url`` and rebuild that
+        ``_vendora_api_key`` / ``_vendora_base_url`` and rebuild that
         client — swapping only ``agent.client`` would leave the turn stuck
         on the expired Bearer token.
         """
         agent.provider = "nous"
-        agent.api_mode = "anthropic_messages"
-        agent.model = "anthropic/claude-opus-4.8"
+        agent.api_mode = "vendora_messages"
+        agent.model = "vendora/vendorb-opus-4.8"
         agent.api_key = "stale-nous-key"
         agent.base_url = "https://inference-api.nousresearch.com/v1"
-        agent._anthropic_api_key = "stale-nous-key"
-        agent._anthropic_base_url = "https://inference-api.nousresearch.com/v1"
+        agent._vendora_api_key = "stale-nous-key"
+        agent._vendora_base_url = "https://inference-api.nousresearch.com/v1"
         agent._client_kwargs = {}
         agent.client = None
 
         captured = {}
         rebuild_calls = {"count": 0}
 
-        class _RebuiltAnthropic:
+        class _RebuiltVendora:
             pass
 
         def _fake_resolve(**kwargs):
@@ -1397,12 +1397,12 @@ class TestNousCredentialRefresh:
 
         def _fake_rebuild():
             rebuild_calls["count"] += 1
-            agent._anthropic_client = _RebuiltAnthropic()
+            agent._vendora_client = _RebuiltVendora()
 
         monkeypatch.setattr(
             "hermes_cli.auth.resolve_nous_runtime_credentials", _fake_resolve
         )
-        monkeypatch.setattr(agent, "_rebuild_anthropic_client", _fake_rebuild)
+        monkeypatch.setattr(agent, "_rebuild_vendora_client", _fake_rebuild)
         monkeypatch.setattr(
             agent,
             "_replace_primary_openai_client",
@@ -1415,12 +1415,12 @@ class TestNousCredentialRefresh:
         assert captured["force_refresh"] is True
         assert agent.api_key == "fresh-portal-jwt"
         assert agent.base_url == "https://inference-api.nousresearch.com/v1"
-        assert agent._anthropic_api_key == "fresh-portal-jwt"
-        assert agent._anthropic_base_url == (
+        assert agent._vendora_api_key == "fresh-portal-jwt"
+        assert agent._vendora_base_url == (
             "https://inference-api.nousresearch.com/v1"
         )
         assert rebuild_calls["count"] == 1
-        assert isinstance(agent._anthropic_client, _RebuiltAnthropic)
+        assert isinstance(agent._vendora_client, _RebuiltVendora)
         assert agent.client is None
         agent._replace_primary_openai_client.assert_not_called()
 

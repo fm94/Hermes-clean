@@ -39,8 +39,8 @@ const tileView = (reasoningEffort: string, reasoningEffortWire = ''): SessionVie
   $lastVisibleIsUser: atom(false),
   $messages: atom([]),
   $messagesEmpty: atom(true),
-  $model: atom('tile/claude-sonnet'),
-  $provider: atom('anthropic'),
+  $model: atom('tile/vendorb-sonnet'),
+  $provider: atom('vendora'),
   $reasoningEffort: atom(reasoningEffort),
   $reasoningEffortPending: atom(false),
   $reasoningEffortWire: atom(reasoningEffortWire),
@@ -276,10 +276,10 @@ describe('ReasoningPill', () => {
         return {
           providers: [
             {
-              capabilities: { 'claude-sonnet-4-6': { can_disable_reasoning: true, reasoning: true } },
-              models: ['claude-sonnet-4-6'],
-              name: 'Anthropic',
-              slug: 'anthropic'
+              capabilities: { 'vendorb-sonnet-4-6': { can_disable_reasoning: true, reasoning: true } },
+              models: ['vendorb-sonnet-4-6'],
+              name: 'Vendora',
+              slug: 'vendora'
             }
           ]
         }
@@ -289,7 +289,7 @@ describe('ReasoningPill', () => {
     })
     const requestGateway = <T,>(method: string, params?: Record<string, unknown>) =>
       requestSpy(method, params) as Promise<T>
-    const view: SessionView = { ...tileView('medium'), $model: atom('anthropic/claude-sonnet-4-6') }
+    const view: SessionView = { ...tileView('medium'), $model: atom('vendora/vendorb-sonnet-4-6') }
 
     const { unmount } = render(
       <QueryClientProvider client={queryClient}>

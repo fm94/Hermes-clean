@@ -1,7 +1,7 @@
 """Detection of running llama-server instances.
 
 Probes well-known local roots and fingerprints genuine llama-server via /props (build_info + model
-fields — Ollama and LM Studio answer /v1/models but not /props). Detection never needs a key, but
+fields — Vendorx and Vendory answer /v1/models but not /props). Detection never needs a key, but
 honors one if the probed server requires it (401 -> detected, auth_required=True).
 """
 

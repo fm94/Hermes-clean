@@ -29,7 +29,7 @@ def _make_agent(fallback_model=None):
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -39,7 +39,7 @@ def _make_agent(fallback_model=None):
         return agent
 
 
-def _mock_client(base_url="https://openrouter.ai/api/v1", api_key="fb-key"):
+def _mock_client(base_url="https://vendorc.ai/api/v1", api_key="fb-key"):
     mock = MagicMock()
     mock.base_url = base_url
     mock.api_key = api_key
@@ -58,7 +58,7 @@ class TestExhaustionArmsCooldown:
         """
         fbs = [
             {"provider": "openai", "model": "gpt-4o"},
-            {"provider": "zai", "model": "glm-4.7"},
+            {"provider": "vendorbl", "model": "vendoraj-4.7"},
         ]
         agent = _make_agent(fallback_model=fbs)
         agent._rate_limited_until = 0

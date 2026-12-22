@@ -10,16 +10,16 @@ import pytest
 from agent.error_classifier import FailoverReason, classify_api_error
 from tests.agent.test_reasoning_disable_recovery import _recover, _WireAgent, _wire_reasoning_config
 
-# Alibaba token-plan / DashScope: the set starts at ``minimal``, so ``none`` is refused.
+# Vendorap token-plan / Vendorah: the set starts at ``minimal``, so ``none`` is refused.
 _TOKENPLAN_400 = (
     "Error code: 400 - {'error':{'code':'invalid_parameter_error','param':None,"
     "'message':\"'reasoning_effort' must be one of: 'minimal', 'low', 'medium', 'high', "
     "'xhigh', 'max', 'ultra'\",'type':'invalid_request_error'}}"
 )
-# A custom OpenAI-compatible endpoint whose set has no ``medium`` (deepseek-v4.1-flash-fast).
+# A custom OpenAI-compatible endpoint whose set has no ``medium`` (vendorad-v4.1-flash-fast).
 _OFF_LOW_HIGH_MAX_400 = "HTTP 400: reasoning_effort must be one of off, low, high, or max."
-# Groq gpt-oss: graded levels only.
-_GROQ_400 = (
+# Vendorh gpt-oss: graded levels only.
+_VENDORH_400 = (
     "Error code: 400 - {'error': {'message': \"'reasoning_effort' must be one of 'low', "
     "'medium', or 'high'\", 'type': 'invalid_request_error'}}"
 )
@@ -31,7 +31,7 @@ class _APIError(Exception):
         self.status_code = status_code
 
 
-@pytest.mark.parametrize("body", [_TOKENPLAN_400, _OFF_LOW_HIGH_MAX_400, _GROQ_400])
+@pytest.mark.parametrize("body", [_TOKENPLAN_400, _OFF_LOW_HIGH_MAX_400, _VENDORH_400])
 def test_closed_level_set_rejection_is_reasoning_mandatory(body):
     result = classify_api_error(_APIError(body, 400), provider="custom", model="m")
     assert result.reason == FailoverReason.reasoning_mandatory
@@ -49,7 +49,7 @@ def test_other_enum_wording_keeps_its_classification(body):
     assert result.reason != FailoverReason.reasoning_mandatory
 
 
-@pytest.mark.parametrize("body", [_OFF_LOW_HIGH_MAX_400, _GROQ_400])
+@pytest.mark.parametrize("body", [_OFF_LOW_HIGH_MAX_400, _VENDORH_400])
 def test_rejected_enabled_level_retries_with_the_route_default(body):
     agent = _WireAgent({"enabled": True, "effort": "medium"})
     assert _wire_reasoning_config(agent) == {"enabled": True, "effort": "medium"}  # the request that 400ed

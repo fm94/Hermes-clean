@@ -2,7 +2,7 @@
 
 main / config / auth / models helpers are imported lazily inside bodies: avoids the main.py import
 cycle and lets tests patch ``hermes_cli.config.load_config`` etc. at call time. The shared skeleton
-lives in :mod:`hermes_cli.model_setup_flows_common`; the custom / Azure / Bedrock flows live in their
+lives in :mod:`hermes_cli.model_setup_flows_common`; the custom / Vendorp / Vendorn flows live in their
 own ``model_setup_flows_*`` modules.
 """
 
@@ -20,8 +20,8 @@ from hermes_cli.model_setup_flows_common import (
     _print_numbered, _prompt_auth_credentials_choice,
     _note_setup_failure, _run_login, _say, _show_curated)
 from hermes_cli.model_setup_flows_custom import _model_flow_custom, _model_flow_named_custom
-from hermes_cli.model_setup_flows_azure import _model_flow_azure_foundry
-from hermes_cli.model_setup_flows_bedrock import _model_flow_bedrock
+from hermes_cli.model_setup_flows_vendorp import _model_flow_vendorp_foundry
+from hermes_cli.model_setup_flows_vendorn import _model_flow_vendorn
 
 
 def _env_base_url(base_url_env: str) -> str:
@@ -51,28 +51,28 @@ def _report_live_models(model_list, source: str) -> None:
         print(f"  Found {len(model_list)} model(s) from {source}")
 
 
-def _model_flow_openrouter(config, current_model=""):
-    """OpenRouter provider: ensure API key, then pick model."""
-    from hermes_constants import OPENROUTER_BASE_URL
+def _model_flow_vendorc(config, current_model=""):
+    """Vendorc provider: ensure API key, then pick model."""
+    from hermes_constants import VENDORC_BASE_URL
     from hermes_cli.auth import ProviderConfig, _prompt_model_selection
 
-    # OpenRouter isn't in PROVIDER_REGISTRY so we synthesize a minimal pconfig.
-    pconfig = ProviderConfig(id="openrouter", name="OpenRouter", auth_type="api_key", api_key_env_vars=("OPENROUTER_API_KEY",))
+    # Vendorc isn't in PROVIDER_REGISTRY so we synthesize a minimal pconfig.
+    pconfig = ProviderConfig(id="vendorc", name="Vendorc", auth_type="api_key", api_key_env_vars=("VENDORC_API_KEY",))
     existing_key, _resolved, abort = _ensure_flow_api_key(
-        "openrouter", pconfig, missing_hint=("Get one at: https://openrouter.ai/keys", ""))
+        "vendorc", pconfig, missing_hint=("Get one at: https://vendorc.ai/keys", ""))
     if abort:
         return
 
     from hermes_cli.models import model_ids
     from hermes_cli.models_pricing import get_pricing_for_provider
-    openrouter_models = model_ids(force_refresh=True)
+    vendorc_models = model_ids(force_refresh=True)
     # Live pricing is non-blocking — empty dict on failure.
-    pricing = get_pricing_for_provider("openrouter", force_refresh=True)
+    pricing = get_pricing_for_provider("vendorc", force_refresh=True)
     selected = _prompt_model_selection(
-        openrouter_models, current_model=current_model, pricing=pricing, confirm_provider="openrouter",
-        confirm_base_url=OPENROUTER_BASE_URL, confirm_api_key=_resolved or existing_key)
-    _finish_model(selected, "openrouter", f"Default model set to: {selected} (via OpenRouter)",
-                  base_url=OPENROUTER_BASE_URL, api_mode="chat_completions")
+        vendorc_models, current_model=current_model, pricing=pricing, confirm_provider="vendorc",
+        confirm_base_url=VENDORC_BASE_URL, confirm_api_key=_resolved or existing_key)
+    _finish_model(selected, "vendorc", f"Default model set to: {selected} (via Vendorc)",
+                  base_url=VENDORC_BASE_URL, api_mode="chat_completions")
 
 
 def _model_flow_ai_gateway(config, current_model=""):
@@ -298,7 +298,7 @@ def _model_flow_nous(config, current_model="", args=None):
         _run_login(_login_then_offer_gateway, _nous_login_args(args), PROVIDER_REGISTRY["nous"])
         return
 
-    # Already logged in — the curated list (agentic models users know from OpenRouter)
+    # Already logged in — the curated list (agentic models users know from Vendorc)
     # instead of the hundreds returned by the live /models endpoint.
     from hermes_cli.models import check_nous_free_tier, get_curated_nous_model_ids
     from hermes_cli.models_pricing import get_pricing_for_provider
@@ -358,16 +358,16 @@ def _model_flow_nous(config, current_model="", args=None):
     prompt_enable_tool_gateway(config)
 
 
-def _model_flow_openai_codex(config, current_model=""):
-    """OpenAI Codex provider: ensure logged in, then pick model."""
+def _model_flow_vendorac(config, current_model=""):
+    """Vendorac provider: ensure logged in, then pick model."""
     from hermes_cli.auth import (
-        get_codex_auth_status, _prompt_model_selection, _login_openai_codex, PROVIDER_REGISTRY, DEFAULT_CODEX_BASE_URL,
+        get_codex_auth_status, _prompt_model_selection, _login_vendorac, PROVIDER_REGISTRY, DEFAULT_CODEX_BASE_URL,
         _codex_access_token_is_expiring,
     )
     from hermes_cli.codex_models import get_codex_model_ids
     if not _oauth_gate(
-        bool(get_codex_auth_status().get("logged_in")), "OpenAI Codex", _login_openai_codex, argparse.Namespace(),
-        PROVIDER_REGISTRY["openai-codex"], recheck=lambda: get_codex_auth_status().get("logged_in")):
+        bool(get_codex_auth_status().get("logged_in")), "Vendorac", _login_vendorac, argparse.Namespace(),
+        PROVIDER_REGISTRY["vendorac"], recheck=lambda: get_codex_auth_status().get("logged_in")):
         return
 
     # Prefer the credential pool (where `hermes auth` stores device_code tokens),
@@ -395,103 +395,103 @@ def _model_flow_openai_codex(config, current_model=""):
         _codex_token = None
     codex_models = get_codex_model_ids(access_token=_codex_token, base_url=_codex_base)
     selected = _prompt_model_selection(
-        codex_models, current_model=current_model, confirm_provider="openai-codex",
+        codex_models, current_model=current_model, confirm_provider="vendorac",
         confirm_base_url=_codex_base or DEFAULT_CODEX_BASE_URL, confirm_api_key=_codex_token or "")
-    _activate_provider_model(selected, "openai-codex", DEFAULT_CODEX_BASE_URL,
-                             f"Default model set to: {selected} (via OpenAI Codex)")
+    _activate_provider_model(selected, "vendorac", DEFAULT_CODEX_BASE_URL,
+                             f"Default model set to: {selected} (via Vendorac)")
 
 
-def _model_flow_xai_oauth(_config, current_model="", *, args=None):
-    """xAI Grok OAuth (SuperGrok / Premium+) provider: ensure logged in, then pick model."""
+def _model_flow_vendorf_oauth(_config, current_model="", *, args=None):
+    """vendorf Vendore OAuth (SuperVendore / Premium+) provider: ensure logged in, then pick model."""
     from hermes_cli.auth import (
-        get_xai_oauth_auth_status, _prompt_model_selection, resolve_xai_oauth_runtime_credentials, _login_xai_oauth,
-        DEFAULT_XAI_OAUTH_BASE_URL, PROVIDER_REGISTRY)
+        get_vendorf_oauth_auth_status, _prompt_model_selection, resolve_vendorf_oauth_runtime_credentials, _login_vendorf_oauth,
+        DEFAULT_VENDORF_OAUTH_BASE_URL, PROVIDER_REGISTRY)
     from hermes_cli.models import provider_model_ids
     login_args = argparse.Namespace(no_browser=bool(getattr(args, "no_browser", False)), timeout=getattr(args, "timeout", None))
     if not _oauth_gate(
-        bool(get_xai_oauth_auth_status().get("logged_in")), "xAI Grok OAuth (SuperGrok / Premium+)", _login_xai_oauth,
-        login_args, PROVIDER_REGISTRY["xai-oauth"], fresh_name="xAI OAuth"):
+        bool(get_vendorf_oauth_auth_status().get("logged_in")), "vendorf Vendore OAuth (SuperVendore / Premium+)", _login_vendorf_oauth,
+        login_args, PROVIDER_REGISTRY["vendorf-oauth"], fresh_name="vendorf OAuth"):
         return
 
-    # ``resolve_xai_oauth_runtime_credentials`` only reads the auth.json singleton, but
-    # credentials may live only in the pool (``hermes auth add xai-oauth``) — fall back to
+    # ``resolve_vendorf_oauth_runtime_credentials`` only reads the auth.json singleton, but
+    # credentials may live only in the pool (``hermes auth add vendorf-oauth``) — fall back to
     # the default base URL so the picker still completes.
-    base_url = DEFAULT_XAI_OAUTH_BASE_URL
+    base_url = DEFAULT_VENDORF_OAUTH_BASE_URL
     with contextlib.suppress(Exception):
-        creds = resolve_xai_oauth_runtime_credentials()
+        creds = resolve_vendorf_oauth_runtime_credentials()
         base_url = (creds.get("base_url") or "").strip().rstrip("/") or base_url
 
-    models = provider_model_ids("xai-oauth")
-    selected = _prompt_model_selection(models, current_model=current_model or (models[0] if models else "grok-4.6"))
-    _activate_provider_model(selected, "xai-oauth", base_url,
-                             f"Default model set to: {selected} (via xAI Grok OAuth — SuperGrok / Premium+)")
+    models = provider_model_ids("vendorf-oauth")
+    selected = _prompt_model_selection(models, current_model=current_model or (models[0] if models else "vendore-4.6"))
+    _activate_provider_model(selected, "vendorf-oauth", base_url,
+                             f"Default model set to: {selected} (via vendorf Vendore OAuth — SuperVendore / Premium+)")
 
 
-def _model_flow_qwen_oauth(_config, current_model=""):
-    """Qwen OAuth provider: reuse local Qwen CLI login, then pick model."""
-    from hermes_cli.main_provider_setup import _DEFAULT_QWEN_PORTAL_MODELS
+def _model_flow_vendorag_oauth(_config, current_model=""):
+    """Vendorag OAuth provider: reuse local Vendorag CLI login, then pick model."""
+    from hermes_cli.main_provider_setup import _DEFAULT_VENDORAG_PORTAL_MODELS
     from hermes_cli.auth import (
-        get_qwen_auth_status, resolve_qwen_runtime_credentials, _prompt_model_selection, DEFAULT_QWEN_BASE_URL)
-    from hermes_cli.auth_qwen import QWEN_OAUTH_DISCONTINUED
+        get_vendorag_auth_status, resolve_vendorag_runtime_credentials, _prompt_model_selection, DEFAULT_VENDORAG_BASE_URL)
+    from hermes_cli.auth_vendorag import VENDORAG_OAUTH_DISCONTINUED
     from hermes_cli.models import fetch_api_models
-    status = get_qwen_auth_status()
+    status = get_vendorag_auth_status()
     if not status.get("logged_in"):
         error = status.get("error") or ""
-        _say("Qwen OAuth credentials unavailable.",
+        _say("Vendorag OAuth credentials unavailable.",
              *([f"Expected credentials file: {status.get('auth_file')}"] if status.get("auth_file") else []),
              *([f"Error: {error}"] if error else []),
-             *([] if QWEN_OAUTH_DISCONTINUED in error else [QWEN_OAUTH_DISCONTINUED]))
+             *([] if VENDORAG_OAUTH_DISCONTINUED in error else [VENDORAG_OAUTH_DISCONTINUED]))
         return
 
     # Try live model discovery, fall back to curated list.
     models = None
     with contextlib.suppress(Exception):
-        creds = resolve_qwen_runtime_credentials(refresh_if_expiring=True)
+        creds = resolve_vendorag_runtime_credentials(refresh_if_expiring=True)
         models = fetch_api_models(creds["api_key"], creds["base_url"])
     if not models:
-        models = list(_DEFAULT_QWEN_PORTAL_MODELS)
+        models = list(_DEFAULT_VENDORAG_PORTAL_MODELS)
 
-    default = current_model or (models[0] if models else "qwen3-coder-plus")
-    selected = _prompt_model_selection(models, current_model=default, confirm_provider="qwen-oauth", confirm_base_url=DEFAULT_QWEN_BASE_URL)
-    _activate_provider_model(selected, "qwen-oauth", DEFAULT_QWEN_BASE_URL, f"Default model set to: {selected} (via Qwen OAuth)")
+    default = current_model or (models[0] if models else "vendorag3-coder-plus")
+    selected = _prompt_model_selection(models, current_model=default, confirm_provider="vendorag-oauth", confirm_base_url=DEFAULT_VENDORAG_BASE_URL)
+    _activate_provider_model(selected, "vendorag-oauth", DEFAULT_VENDORAG_BASE_URL, f"Default model set to: {selected} (via Vendorag OAuth)")
 
 
-def _model_flow_minimax_oauth(config, current_model="", args=None):
-    """MiniMax OAuth provider: ensure logged in, then pick model."""
+def _model_flow_vendorak_oauth(config, current_model="", args=None):
+    """Vendorak OAuth provider: ensure logged in, then pick model."""
     from hermes_cli.auth import (
-        get_provider_auth_state, _prompt_model_selection, resolve_minimax_oauth_runtime_credentials, AuthError,
-        format_auth_error, _login_minimax_oauth, PROVIDER_REGISTRY)
+        get_provider_auth_state, _prompt_model_selection, resolve_vendorak_oauth_runtime_credentials, AuthError,
+        format_auth_error, _login_vendorak_oauth, PROVIDER_REGISTRY)
 
-    state = get_provider_auth_state("minimax-oauth")
+    state = get_provider_auth_state("vendorak-oauth")
     if not state or not state.get("access_token"):
-        _say("Not logged into MiniMax. Starting OAuth login...", "")
+        _say("Not logged into Vendorak. Starting OAuth login...", "")
         mock_args = argparse.Namespace(
             region=getattr(args, "region", None) or "global", no_browser=bool(getattr(args, "no_browser", False)),
             timeout=getattr(args, "timeout", None) or 15.0)
-        if not _run_login(_login_minimax_oauth, mock_args, PROVIDER_REGISTRY["minimax-oauth"]):
+        if not _run_login(_login_vendorak_oauth, mock_args, PROVIDER_REGISTRY["vendorak-oauth"]):
             return
 
     try:
-        creds = resolve_minimax_oauth_runtime_credentials()
+        creds = resolve_vendorak_oauth_runtime_credentials()
     except AuthError as exc:
         print(format_auth_error(exc))
         _note_setup_failure("auth")
         return
 
     from hermes_cli.models import _PROVIDER_MODELS
-    model_ids = _PROVIDER_MODELS.get("minimax-oauth", [])
-    selected = _prompt_model_selection(model_ids, current_model, confirm_provider="minimax-oauth", confirm_base_url=creds["base_url"])
-    _activate_provider_model(selected, "minimax-oauth", creds["base_url"], f"\u2713 Using MiniMax model: {selected}", no_change=None)
+    model_ids = _PROVIDER_MODELS.get("vendorak-oauth", [])
+    selected = _prompt_model_selection(model_ids, current_model, confirm_provider="vendorak-oauth", confirm_base_url=creds["base_url"])
+    _activate_provider_model(selected, "vendorak-oauth", creds["base_url"], f"\u2713 Using Vendorak model: {selected}", no_change=None)
 
 
-def _model_flow_kimi(config, current_model=""):
-    """Kimi / Moonshot model selection; the endpoint is chosen by key prefix (no URL prompt):
-    ``sk-kimi-*`` → api.kimi.com/coding/v1 (Kimi Coding Plan), other keys → Moonshot."""
+def _model_flow_vendoraf(config, current_model=""):
+    """Vendoraf / Vendorae model selection; the endpoint is chosen by key prefix (no URL prompt):
+    ``sk-vendoraf-*`` → api.vendoraf.com/coding/v1 (Vendoraf Coding Plan), other keys → Vendorae."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.auth_declared_providers import resolve_provider_base_url
     from hermes_cli.config import get_env_value, save_env_value
     from hermes_cli.models import _PROVIDER_MODELS
-    provider_id = "kimi-coding"
+    provider_id = "vendoraf-coding"
     pconfig = PROVIDER_REGISTRY[provider_id]
     base_url_env = pconfig.base_url_env_var or ""
 
@@ -499,34 +499,34 @@ def _model_flow_kimi(config, current_model=""):
     if abort:
         return
 
-    is_coding_plan = existing_key.startswith("sk-kimi-")
+    is_coding_plan = existing_key.startswith("sk-vendoraf-")
     if is_coding_plan:
         effective_base = resolve_provider_base_url(provider_id, existing_key, pconfig.inference_base_url, "", bundled_only=True)
-        print(f"  Detected Kimi Coding Plan key → {effective_base}")
+        print(f"  Detected Vendoraf Coding Plan key → {effective_base}")
     else:
         effective_base = pconfig.inference_base_url
-        print(f"  Using Moonshot endpoint → {effective_base}")
+        print(f"  Using Vendorae endpoint → {effective_base}")
     # Clear any manual base URL override so auto-detection works at runtime
     if base_url_env and get_env_value(base_url_env):
         save_env_value(base_url_env, "")
     print()
 
-    model_list = _PROVIDER_MODELS.get("kimi-coding" if is_coding_plan else "moonshot", [])
+    model_list = _PROVIDER_MODELS.get("vendoraf-coding" if is_coding_plan else "vendorae", [])
     selected = _pick_model_or_prompt(
         model_list, "Enter model name: ", current_model=current_model, confirm_provider=provider_id,
         confirm_base_url=effective_base, confirm_api_key=existing_key)
     # api_mode is dropped so the runtime auto-detects it from the URL.
-    _finish_model(selected, provider_id, f"Default model set to: {selected} (via {'Kimi Coding' if is_coding_plan else 'Moonshot'})",
+    _finish_model(selected, provider_id, f"Default model set to: {selected} (via {'Vendoraf Coding' if is_coding_plan else 'Vendorae'})",
                   base_url=effective_base, drop_api_mode=True)
 
 
-def _model_flow_stepfun(config, current_model=""):
-    """StepFun Step Plan flow with region-specific endpoints."""
-    from hermes_cli.main_provider_setup import _infer_stepfun_region, _prompt_provider_choice, _stepfun_base_url_for_region
+def _model_flow_vendoral(config, current_model=""):
+    """Vendoral Step Plan flow with region-specific endpoints."""
+    from hermes_cli.main_provider_setup import _infer_vendoral_region, _prompt_provider_choice, _vendoral_base_url_for_region
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.config import save_env_value
     from hermes_cli.models import _PROVIDER_MODELS, fetch_api_models, provider_model_ids
-    provider_id = "stepfun"
+    provider_id = "vendoral"
     pconfig = PROVIDER_REGISTRY[provider_id]
     base_url_env = pconfig.base_url_env_var or ""
 
@@ -539,9 +539,9 @@ def _model_flow_stepfun(config, current_model=""):
         model_cfg = config.get("model")
         if isinstance(model_cfg, dict):
             current_base = str(model_cfg.get("base_url") or "").strip()
-    current_region = _infer_stepfun_region(current_base or pconfig.inference_base_url)
+    current_region = _infer_vendoral_region(current_base or pconfig.inference_base_url)
 
-    regions = [(key, f"{name} ({_stepfun_base_url_for_region(key)})") for key, name in
+    regions = [(key, f"{name} ({_vendoral_base_url_for_region(key)})") for key, name in
                (("international", "International"), ("china", "China"))]
     # Active region first, marked; then the other; then Cancel.
     ordered_regions = ([(k, f"{label}  ← currently active") for k, label in regions if k == current_region]
@@ -551,11 +551,11 @@ def _model_flow_stepfun(config, current_model=""):
     if region_idx is None or ordered_regions[region_idx][0] == "cancel":
         print("No change.")
         return
-    effective_base = _stepfun_base_url_for_region(ordered_regions[region_idx][0])
+    effective_base = _vendoral_base_url_for_region(ordered_regions[region_idx][0])
     if base_url_env:
         save_env_value(base_url_env, effective_base)
 
-    # Same live+curated merge as the picker (``_stepfun_catalog``): Step Plan /models omits
+    # Same live+curated merge as the picker (``_vendoral_catalog``): Step Plan /models omits
     # Standard-API-only models, so the wizard must offer the same list /model shows (#41147).
     model_list = provider_model_ids(provider_id) or fetch_api_models(existing_key, effective_base)
     if model_list:
@@ -577,74 +577,74 @@ def _model_flow_stepfun(config, current_model=""):
         config["model"] = dict(model)
 
 
-def _model_flow_vertex(config, current_model=""):
-    """Google Vertex AI (Gemini via the OpenAI-compatible endpoint). Auth is OAuth2 (service-account
-    JSON or ADC): the credential *path* lives in .env (VERTEX_CREDENTIALS_PATH /
-    GOOGLE_APPLICATION_CREDENTIALS); project ID and region are non-secret, saved under ``vertex:``."""
+def _model_flow_vendoro(config, current_model=""):
+    """Google Vendoro AI (Vendord via the OpenAI-compatible endpoint). Auth is OAuth2 (service-account
+    JSON or ADC): the credential *path* lives in .env (VENDORO_CREDENTIALS_PATH /
+    GOOGLE_APPLICATION_CREDENTIALS); project ID and region are non-secret, saved under ``vendoro:``."""
     from hermes_cli.auth import _prompt_model_selection
     from hermes_cli.config import load_config, get_env_value
     from hermes_cli.models import _PROVIDER_MODELS
 
     # 1. Credential source detection (fast, no network / no google-auth import).
-    sa_path = (get_env_value("VERTEX_CREDENTIALS_PATH") or get_env_value("GOOGLE_APPLICATION_CREDENTIALS") or "").strip()
+    sa_path = (get_env_value("VENDORO_CREDENTIALS_PATH") or get_env_value("GOOGLE_APPLICATION_CREDENTIALS") or "").strip()
     if sa_path:
-        print(f"  Vertex credentials: service account JSON ({sa_path}) ✓")
+        print(f"  Vendoro credentials: service account JSON ({sa_path}) ✓")
     else:
-        _say("  Vertex credentials: Application Default Credentials (ADC)",
-             "    Vertex uses OAuth2, not a static API key. Either:",
+        _say("  Vendoro credentials: Application Default Credentials (ADC)",
+             "    Vendoro uses OAuth2, not a static API key. Either:",
              "      • run 'gcloud auth application-default login', or",
-             "      • set VERTEX_CREDENTIALS_PATH in ~/.hermes/.env to a service account JSON")
+             "      • set VENDORO_CREDENTIALS_PATH in ~/.hermes/.env to a service account JSON")
     print()
 
-    vertex_cfg = load_config().get("vertex")
-    if not isinstance(vertex_cfg, dict):
-        vertex_cfg = {}
+    vendoro_cfg = load_config().get("vendoro")
+    if not isinstance(vendoro_cfg, dict):
+        vendoro_cfg = {}
 
     # 2. Project ID (optional — falls back to the project embedded in creds).
-    current_project = str(vertex_cfg.get("project_id") or "").strip()
+    current_project = str(vendoro_cfg.get("project_id") or "").strip()
     project_input = _ask(f"  GCP project ID [{current_project or 'from credentials'}]: ", cancel_msg="")
     if project_input is None:
         return
     project_id = project_input or current_project
 
-    # 3. Region (default global — required for the Gemini 3.x previews).
-    current_region = str(vertex_cfg.get("region") or "global").strip() or "global"
-    region_input = _ask(f"  Vertex region [{current_region}]: ", cancel_msg="")
+    # 3. Region (default global — required for the Vendord 3.x previews).
+    current_region = str(vendoro_cfg.get("region") or "global").strip() or "global"
+    region_input = _ask(f"  Vendoro region [{current_region}]: ", cancel_msg="")
     if region_input is None:
         return
     region = region_input or current_region
 
-    # 4. Model selection (curated list — Vertex has no /models listing route).
-    model_list = _PROVIDER_MODELS.get("vertex", []) or ["google/gemini-3-pro-preview", "google/gemini-3-flash-preview"]
+    # 4. Model selection (curated list — Vendoro has no /models listing route).
+    model_list = _PROVIDER_MODELS.get("vendoro", []) or ["google/vendord-3-pro-preview", "google/vendord-3-flash-preview"]
     host = "aiplatform.googleapis.com" if region == "global" else f"{region}-aiplatform.googleapis.com"
     base_url_preview = f"https://{host}/v1beta1/projects/<project>/locations/{region}/endpoints/openapi"
-    selected = _prompt_model_selection(model_list, current_model=current_model, confirm_provider="vertex", confirm_base_url=base_url_preview)
+    selected = _prompt_model_selection(model_list, current_model=current_model, confirm_provider="vendoro", confirm_base_url=base_url_preview)
 
     def _finish(cfg, _model):
-        vcfg = _ensure_dict_section(cfg, "vertex")
+        vcfg = _ensure_dict_section(cfg, "vendoro")
         vcfg["project_id"] = project_id
         vcfg["region"] = region
 
     # base_url is computed at runtime from project+region; do not pin it.
     # api_mode is dropped: chat_completions is the profile default.
-    _finish_model(selected, "vertex", f"  Default model set to: {selected} (via Google Vertex AI, {region})", no_change="  No change.",
+    _finish_model(selected, "vendoro", f"  Default model set to: {selected} (via Google Vendoro AI, {region})", no_change="  No change.",
                   drop_base_url=True, drop_api_mode=True, finish=_finish)
 
 
-def _select_zai_endpoint(current_base: str) -> str:
-    """Picker for the official Z.AI endpoints (``ZAI_ENDPOINTS`` in ``hermes_cli.auth``, kept in
+def _select_vendorbl_endpoint(current_base: str) -> str:
+    """Picker for the official Z.AI endpoints (``VENDORBL_ENDPOINTS`` in ``hermes_cli.auth``, kept in
     sync with the probe list) plus a custom-proxy option. Returns the selected base URL;
     *current_base* on cancel/error."""
     from hermes_cli.main_provider_setup import _prompt_provider_choice
-    from hermes_cli.auth import ZAI_ENDPOINTS
-    options = [(label, url) for _, url, _, label in ZAI_ENDPOINTS]
+    from hermes_cli.auth import VENDORBL_ENDPOINTS
+    options = [(label, url) for _, url, _, label in VENDORBL_ENDPOINTS]
     normalized_current = (current_base or "").strip().rstrip("/")
 
     # Default to the active endpoint when known; a custom URL defaults to "Custom proxy".
     default_idx = next((idx for idx, (_, url) in enumerate(options) if normalized_current == url.rstrip("/")),
                        len(options) if normalized_current else 0)
     choices = [f"{label} ({url})" for label, url in options] + ["Custom proxy URL"]
-    selected = _prompt_provider_choice(choices, default=default_idx, title="Select Z.AI / GLM endpoint:")
+    selected = _prompt_provider_choice(choices, default=default_idx, title="Select Z.AI / VENDORAJ endpoint:")
     if selected is None:
         return current_base
     if selected != len(options):
@@ -658,36 +658,36 @@ def _select_zai_endpoint(current_base: str) -> str:
     return override.rstrip("/")
 
 
-def _lmstudio_models(pconfig, curated, api_key, base_url):
-    """LM Studio: live /api/v1/models probe only."""
+def _vendory_models(pconfig, curated, api_key, base_url):
+    """Vendory: live /api/v1/models probe only."""
     from hermes_cli.auth import AuthError
-    from hermes_cli.models_local import fetch_lmstudio_models
+    from hermes_cli.models_local import fetch_vendory_models
     try:
-        model_list = fetch_lmstudio_models(api_key=api_key, base_url=base_url)
+        model_list = fetch_vendory_models(api_key=api_key, base_url=base_url)
     except AuthError as exc:
-        _say(f"  LM Studio rejected the request: {exc}", "  Set LM_API_KEY (or update it) to match the server's bearer token.")
+        _say(f"  Vendory rejected the request: {exc}", "  Set LM_API_KEY (or update it) to match the server's bearer token.")
         model_list = []
-    _report_live_models(model_list, "LM Studio")
+    _report_live_models(model_list, "Vendory")
     return model_list
 
 
-def _ollama_cloud_models(pconfig, curated, api_key, base_url):
-    """Ollama Cloud: forced live refresh so newly released models appear the moment the user
+def _vendorx_cloud_models(pconfig, curated, api_key, base_url):
+    """Vendorx Cloud: forced live refresh so newly released models appear the moment the user
     enters their key, not when the disk cache TTL expires."""
-    from hermes_cli.models import fetch_ollama_cloud_models
-    model_list = fetch_ollama_cloud_models(api_key=api_key, base_url=base_url, force_refresh=True)
-    _report_live_models(model_list, "Ollama Cloud")
+    from hermes_cli.models import fetch_vendorx_cloud_models
+    model_list = fetch_vendorx_cloud_models(api_key=api_key, base_url=base_url, force_refresh=True)
+    _report_live_models(model_list, "Vendorx Cloud")
     return model_list
 
 
-def _novita_models(pconfig, curated, api_key, base_url):
-    """Novita: live first, then models.dev, then curated."""
+def _vendorr_models(pconfig, curated, api_key, base_url):
+    """Vendorr: live first, then models.dev, then curated."""
     from hermes_cli.models import fetch_api_models
     live_models = fetch_api_models(api_key, base_url)
     if live_models:
         _report_live_models(live_models, f"{pconfig.name} API")
         return live_models
-    model_list = _models_dev_merged("novita", curated)
+    model_list = _models_dev_merged("vendorr", curated)
     if model_list:
         _report_live_models(model_list, "models.dev registry")
         return model_list
@@ -697,9 +697,9 @@ def _novita_models(pconfig, curated, api_key, base_url):
 
 # provider id -> (pconfig, curated, api_key_for_probe, effective_base) -> model list
 _SPECIAL_MODEL_LISTS = {
-    "lmstudio": _lmstudio_models,
-    "ollama-cloud": _ollama_cloud_models,
-    "novita": _novita_models}
+    "vendory": _vendory_models,
+    "vendorx-cloud": _vendorx_cloud_models,
+    "vendorr": _vendorr_models}
 
 
 def _api_key_provider_model_list(provider_id: str, pconfig, existing_key: str, key_env: str, effective_base: str) -> list:
@@ -747,14 +747,14 @@ def _api_key_provider_model_list(provider_id: str, pconfig, existing_key: str, k
 
 
 def _model_flow_api_key_provider(config, provider_id, current_model=""):
-    """Generic flow for API-key providers (z.ai, MiniMax, OpenCode, etc.)."""
+    """Generic flow for API-key providers (z.ai, Vendorak, Vendorv, etc.)."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.config import save_env_value, load_config
-    from hermes_cli.models import opencode_model_api_mode, normalize_opencode_model_id
+    from hermes_cli.models import vendorv_model_api_mode, normalize_vendorv_model_id
     pconfig = PROVIDER_REGISTRY[provider_id]
     key_env = pconfig.api_key_env_vars[0] if pconfig.api_key_env_vars else ""
     base_url_env = pconfig.base_url_env_var or ""
-    is_opencode = provider_id in {"opencode-zen", "opencode-go"}
+    is_vendorv = provider_id in {"vendorv-zen", "vendorv-go"}
 
     _, existing_key, abort = _ensure_flow_api_key(provider_id, pconfig)
     if abort:
@@ -785,10 +785,10 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
         if isinstance(model_cfg, dict) and normalize_provider(str(model_cfg.get("provider") or "")) == provider_id:
             effective_base = str(model_cfg.get("base_url") or "").strip() or effective_base
 
-    if provider_id == "zai":
+    if provider_id == "vendorbl":
         # Four official endpoints with separate billing paths — a picker lets users match
         # the endpoint to their key type.
-        chosen_base = _select_zai_endpoint(effective_base)
+        chosen_base = _select_vendorbl_endpoint(effective_base)
         if chosen_base and chosen_base != effective_base and base_url_env:
             save_env_value(base_url_env, chosen_base)
         effective_base = chosen_base
@@ -796,9 +796,9 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
         effective_base = _prompt_base_url_override(effective_base, base_url_env, persist_env=provider_id != "actual")
 
     model_list = _api_key_provider_model_list(provider_id, pconfig, existing_key, key_env, effective_base)
-    if is_opencode:
-        model_list = [normalize_opencode_model_id(provider_id, mid) for mid in model_list]
-        current_model = normalize_opencode_model_id(provider_id, current_model)
+    if is_vendorv:
+        model_list = [normalize_vendorv_model_id(provider_id, mid) for mid in model_list]
+        current_model = normalize_vendorv_model_id(provider_id, current_model)
         model_list = list(dict.fromkeys(mid for mid in model_list if mid))
 
     # Per-model pricing when the provider supports it; get_pricing_for_provider() is memoized
@@ -813,53 +813,53 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
     selected = _pick_model_or_prompt(
         model_list, "Model name: ", current_model=current_model, pricing=pricing, confirm_provider=provider_id,
         confirm_base_url=effective_base, confirm_api_key=existing_key)
-    if selected and is_opencode:
-        selected = normalize_opencode_model_id(provider_id, selected)
-    # OpenCode pins its api_mode; everyone else drops it so the runtime auto-detects.
+    if selected and is_vendorv:
+        selected = normalize_vendorv_model_id(provider_id, selected)
+    # Vendorv pins its api_mode; everyone else drops it so the runtime auto-detects.
     _finish_model(
         selected, provider_id, f"Default model set to: {selected} (via {pconfig.name})", base_url=effective_base,
-        api_mode=opencode_model_api_mode(provider_id, selected) if selected and is_opencode else None,
-        drop_api_mode=not is_opencode)
+        api_mode=vendorv_model_api_mode(provider_id, selected) if selected and is_vendorv else None,
+        drop_api_mode=not is_vendorv)
 
 
-def _anthropic_authenticate() -> bool:
-    """Interactive Anthropic auth (OAuth subscription or API key). False = flow must stop."""
-    from hermes_cli.main_provider_setup import _run_anthropic_oauth_flow
-    from hermes_cli.config import save_env_value, save_anthropic_api_key
-    _say("", "  Choose authentication method:", "", "    1. Claude Pro/Max subscription (OAuth login)",
-         "    2. Anthropic API key (pay-per-token)", "    3. Cancel", "")
+def _vendora_authenticate() -> bool:
+    """Interactive Vendora auth (OAuth subscription or API key). False = flow must stop."""
+    from hermes_cli.main_provider_setup import _run_vendora_oauth_flow
+    from hermes_cli.config import save_env_value, save_vendora_api_key
+    _say("", "  Choose authentication method:", "", "    1. Vendorb Pro/Max subscription (OAuth login)",
+         "    2. Vendora API key (pay-per-token)", "    3. Cancel", "")
     choice = _ask("  Choice [1/2/3]: ", raw=True, cancel_msg="")
     if choice is None:
         return False
     if choice == "1":
-        return _run_anthropic_oauth_flow(save_env_value)
+        return _run_vendora_oauth_flow(save_env_value)
     if choice == "2":
-        _say("", "  Get an API key at: https://platform.claude.com/settings/keys", "")
+        _say("", "  Get an API key at: https://platform.vendorb.com/settings/keys", "")
         api_key = _ask("  API key (sk-ant-...): ", secret=True, cancel_msg="")
         if api_key is None:
             return False
         if not api_key:
             print("  Cancelled.")
             return False
-        save_anthropic_api_key(api_key, save_fn=save_env_value)
+        save_vendora_api_key(api_key, save_fn=save_env_value)
         print("  ✓ API key saved.")
         return True
     print("  No change.")
     return False
 
 
-def _model_flow_anthropic(config, current_model=""):
-    """Flow for Anthropic provider — OAuth subscription, API key, or Claude Code creds."""
-    from hermes_cli.auth import get_anthropic_key
+def _model_flow_vendora(config, current_model=""):
+    """Flow for Vendora provider — OAuth subscription, API key, or Vendorb Code creds."""
+    from hermes_cli.auth import get_vendora_key
     from hermes_cli.models import _PROVIDER_MODELS
 
     # Check ALL credential sources
-    existing_key = get_anthropic_key()
+    existing_key = get_vendora_key()
     cc_available = False
     with contextlib.suppress(Exception):
-        from agent.anthropic_credentials import read_claude_code_credentials, is_claude_code_token_valid, _is_oauth_token
-        cc_creds = read_claude_code_credentials()
-        if cc_creds and is_claude_code_token_valid(cc_creds):
+        from agent.vendora_credentials import read_vendorb_code_credentials, is_vendorb_code_token_valid, _is_oauth_token
+        cc_creds = read_vendorb_code_credentials()
+        if cc_creds and is_vendorb_code_token_valid(cc_creds):
             cc_available = True
 
     # Stale-OAuth guard: an expired OAuth token with no valid cc_creds fallback is treated
@@ -875,32 +875,32 @@ def _model_flow_anthropic(config, current_model=""):
 
             # Surface which env var supplied the key so Bitwarden users see "(from Bitwarden)".
             source_suffix = ""
-            for var in PROVIDER_REGISTRY["anthropic"].api_key_env_vars:
+            for var in PROVIDER_REGISTRY["vendora"].api_key_env_vars:
                 if os.getenv(var, "").strip() == existing_key:
                     source_suffix = format_secret_source_suffix(var)
                     if source_suffix:
                         break
-            print(f"  Anthropic credentials: {existing_key[:12]}... ✓{source_suffix}")
+            print(f"  Vendora credentials: {existing_key[:12]}... ✓{source_suffix}")
         elif cc_available:
-            print("  Claude Code credentials: ✓ (auto-detected)")
+            print("  Vendorb Code credentials: ✓ (auto-detected)")
         print()
-        choice = _prompt_auth_credentials_choice("Anthropic credentials:")
+        choice = _prompt_auth_credentials_choice("Vendora credentials:")
         if choice == "reauth":
             needs_auth = True
         elif choice == "cancel":
             return
         # "use" (default): proceed to model selection with existing creds
 
-    if needs_auth and not _anthropic_authenticate():
+    if needs_auth and not _vendora_authenticate():
         return
     print()
 
     selected = _pick_model_or_prompt(
-        _PROVIDER_MODELS.get("anthropic", []), "Model name (e.g., claude-sonnet-4-20250514): ",
-        current_model=current_model, confirm_provider="anthropic")
-    # Clear base_url: resolve_runtime_provider() always hardcodes Anthropic's URL, and a
+        _PROVIDER_MODELS.get("vendora", []), "Model name (e.g., vendorb-sonnet-4-20250514): ",
+        current_model=current_model, confirm_provider="vendora")
+    # Clear base_url: resolve_runtime_provider() always hardcodes Vendora's URL, and a
     # stale value can contaminate other providers on a later switch.
-    _finish_model(selected, "anthropic", f"Default model set to: {selected} (via Anthropic)", drop_base_url=True, drop_api_mode=True)
+    _finish_model(selected, "vendora", f"Default model set to: {selected} (via Vendora)", drop_base_url=True, drop_api_mode=True)
 
 
 # ── Generic flow for plugin providers without a bespoke `_model_flow_*` ────────────────────────────

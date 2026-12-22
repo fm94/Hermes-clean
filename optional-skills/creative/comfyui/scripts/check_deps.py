@@ -115,8 +115,8 @@ NODE_TO_PACKAGE: dict[str, str] = {
 # Nodes whose package isn't on the comfy registry — need git-URL install via
 # ComfyUI-Manager. We surface a helpful hint instead of an unrunnable command.
 NODE_TO_GIT_URL: dict[str, str] = {
-    "HunyuanVideoSampler": "https://github.com/kijai/ComfyUI-HunyuanVideoWrapper",
-    "HunyuanVideoModelLoader": "https://github.com/kijai/ComfyUI-HunyuanVideoWrapper",
+    "VendorawVideoSampler": "https://github.com/kijai/ComfyUI-VendorawVideoWrapper",
+    "VendorawVideoModelLoader": "https://github.com/kijai/ComfyUI-VendorawVideoWrapper",
 }
 
 

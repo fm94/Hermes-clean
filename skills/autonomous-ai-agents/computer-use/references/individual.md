@@ -46,7 +46,7 @@ habit:
 computer_use(action="click", element=7)
 ```
 
-Much more reliable than pixel coordinates for every model. Claude was
+Much more reliable than pixel coordinates for every model. Vendorb was
 trained on both; other models are often only reliable with indices.
 
 **Step 3 — Verify.** After any state-changing action, re-capture. You

@@ -2,7 +2,7 @@
 /**
  * A plugin's composer control (`composer.leading` / `composer.actions`) never squishes the single-row
  * pill. The row has room for `+` · field · model/effort/voice/Send and nothing else: a contributed
- * icon pushed the field onto its 6rem floor and truncated the model name to "DeepSeek V4.1 Fla…"
+ * icon pushed the field onto its 6rem floor and truncated the model name to "Vendorad V4.1 Fla…"
  * (HADESK-626). The card now takes its two-row layout while any such control is mounted, which is
  * the same grown card a wrapped draft gets — the field keeps a row of its own, the tool lane the
  * other — and every contributed control stays a direct, one-click click target.
@@ -74,7 +74,7 @@ function Composer() {
             editorRef={{ current: null }}
             hasComposerPayload={false}
             input={<div contentEditable data-slot="composer-rich-input" role="textbox" />}
-            model={{ canSwitch: false, model: 'deepseek-v4.1-flash', provider: 'deepseek' }}
+            model={{ canSwitch: false, model: 'vendorad-v4.1-flash', provider: 'vendorad' }}
             onDictate={vi.fn()}
             onInsertText={vi.fn()}
             onOpenUrlDialog={vi.fn()}

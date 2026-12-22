@@ -52,8 +52,8 @@ def test_plain_manual_compress_splices_the_prepared_summary(tmp_path, monkeypatc
     try:
         seed_session(db, "sid", "cli", model="test/model")
         seed_messages(db, "sid", *_transcript()[1:])
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
-            agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model",
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
+            agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model",
                             quiet_mode=True, session_db=db, persistence=db, session_id="sid", skip_context_files=True,
                             skip_memory=True)
         agent._compression_feasibility_checked = True

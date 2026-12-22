@@ -30,7 +30,7 @@ def _progress_chunk(processed, total=1000, cache=0):
 
 def _text_chunk(content, finish_reason=None):
     choice = SimpleNamespace(index=0, delta=_delta(content=content), finish_reason=finish_reason)
-    return SimpleNamespace(choices=[choice], model="qwen", usage=None, id="c1", model_extra={})
+    return SimpleNamespace(choices=[choice], model="vendorag", usage=None, id="c1", model_extra={})
 
 
 class TestPromptProgressHelpers:
@@ -70,7 +70,7 @@ class TestPromptProgressHelpers:
 def _local_agent(provider="llamacpp", base_url="http://127.0.0.1:18434/v1"):
     from run_agent import AIAgent
 
-    agent = AIAgent(api_key="k", base_url=base_url, provider=provider, model="qwen",
+    agent = AIAgent(api_key="k", base_url=base_url, provider=provider, model="vendorag",
                     quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.api_mode = "chat_completions"
     agent._interrupt_requested = False
@@ -90,7 +90,7 @@ class TestMainStreamProgress:
         deltas = []
         agent.stream_delta_callback = deltas.append
 
-        response = agent._interruptible_streaming_api_call({"model": "qwen", "messages": [{"role": "user", "content": "hi"}]})
+        response = agent._interruptible_streaming_api_call({"model": "vendorag", "messages": [{"role": "user", "content": "hi"}]})
 
         sent = client.chat.completions.create.call_args.kwargs
         assert sent["extra_body"]["return_progress"] is True
@@ -103,9 +103,9 @@ class TestMainStreamProgress:
         client = MagicMock()
         client.chat.completions.create.return_value = iter([_text_chunk("ok", finish_reason="stop")])
         mock_create.return_value = client
-        agent = _local_agent(provider="openrouter", base_url="https://openrouter.ai/api/v1")
+        agent = _local_agent(provider="vendorc", base_url="https://vendorc.ai/api/v1")
 
-        agent._interruptible_streaming_api_call({"model": "qwen", "messages": [{"role": "user", "content": "hi"}]})
+        agent._interruptible_streaming_api_call({"model": "vendorag", "messages": [{"role": "user", "content": "hi"}]})
 
         sent = client.chat.completions.create.call_args.kwargs
         assert "return_progress" not in (sent.get("extra_body") or {})
@@ -115,7 +115,7 @@ class TestNoNonStreamingFallbackForLlamacpp:
     def _call(self, agent):
         from agent.chat_completion_helpers import _StreamingCall
 
-        return SimpleNamespace(agent=agent, deltas_were_sent={"yes": False}, api_kwargs={"model": "qwen"},
+        return SimpleNamespace(agent=agent, deltas_were_sent={"yes": False}, api_kwargs={"model": "vendorag"},
                                _stream_stale_timeout=900.0, result={"error": None, "response": None})
 
     def test_server_error_probe_skipped(self):
@@ -145,16 +145,16 @@ class TestAuxProgress:
 
         client = SimpleNamespace(base_url="http://127.0.0.1:18434/v1")
         with patch.object(ac, "_is_managed_local_endpoint", return_value=True):
-            stream_kwargs, _model, _ceiling = ac._stream_request_plan({"model": "qwen", "messages": []}, client)
+            stream_kwargs, _model, _ceiling = ac._stream_request_plan({"model": "vendorag", "messages": []}, client)
         assert stream_kwargs["extra_body"]["return_progress"] is True
         with patch.object(ac, "_is_managed_local_endpoint", return_value=False):
-            stream_kwargs, _model, _ceiling = ac._stream_request_plan({"model": "qwen", "messages": []}, client)
+            stream_kwargs, _model, _ceiling = ac._stream_request_plan({"model": "vendorag", "messages": []}, client)
         assert "extra_body" not in stream_kwargs
 
     def test_progress_chunk_counts_as_forward_progress(self):
         from agent import auxiliary_client as ac
 
-        acc = ac._ChatStreamAccumulator(model="qwen")
+        acc = ac._ChatStreamAccumulator(model="vendorag")
         with patch.object(ac, "_notify_aux_progress") as tick:
             # Keeps the compression fence alive without starting the watchdog's inter-token window.
             assert acc.feed(_progress_chunk(100)) is False

@@ -1,6 +1,6 @@
 """Tests for hybrid browser-backend routing (LAN/localhost auto-local).
 
-When a cloud browser provider (Browserbase / Browser-Use / Firecrawl) is
+When a cloud browser provider (Browserbase / Browser-Use / Vendoraa) is
 configured globally, ``browser.auto_local_for_private_urls`` (default True)
 routes a ``browser_exec`` call whose code carries a URL whose host resolves to a
 private/loopback/LAN address to a local Chromium sidecar (the ``::local`` session

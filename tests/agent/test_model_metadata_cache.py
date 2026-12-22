@@ -61,8 +61,8 @@ def test_invalidation_evicts_in_process_probe_caches_when_the_lock_is_unavailabl
 
     base_url = "https://a.example/v1"
     mm._LOCAL_CTX_PROBE_CACHE[("model-a", base_url)] = (200_000, 0.0)
-    mm._LOCAL_CTX_PROBE_CACHE[("ollama_show", "model-a", base_url)] = (200_000, 0.0)
-    mm._BEDROCK_PROBE_FAILURE_CACHE[(hermes_home_key(), base_url, "model-a", "us-east-1")] = 0.0
+    mm._LOCAL_CTX_PROBE_CACHE[("vendorx_show", "model-a", base_url)] = (200_000, 0.0)
+    mm._VENDORN_PROBE_FAILURE_CACHE[(hermes_home_key(), base_url, "model-a", "us-east-1")] = 0.0
 
     @contextlib.contextmanager
     def wedged_lock(*_args, **_kwargs):
@@ -74,5 +74,5 @@ def test_invalidation_evicts_in_process_probe_caches_when_the_lock_is_unavailabl
     mm._invalidate_cached_context_length("model-a", base_url)
 
     assert ("model-a", base_url) not in mm._LOCAL_CTX_PROBE_CACHE
-    assert ("ollama_show", "model-a", base_url) not in mm._LOCAL_CTX_PROBE_CACHE
-    assert not [k for k in mm._BEDROCK_PROBE_FAILURE_CACHE if k[1:3] == (base_url, "model-a")]
+    assert ("vendorx_show", "model-a", base_url) not in mm._LOCAL_CTX_PROBE_CACHE
+    assert not [k for k in mm._VENDORN_PROBE_FAILURE_CACHE if k[1:3] == (base_url, "model-a")]

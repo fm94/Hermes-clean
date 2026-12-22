@@ -29,9 +29,9 @@ def test_bare_custom_row_survives_switching_away_from_it(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.cached_fetch_api_models", lambda *_a, **_kw: None)
 
     providers = list_authenticated_providers(
-        current_provider="xai",
+        current_provider="vendorf",
         current_base_url="",
-        current_model="grok-4",
+        current_model="vendore-4",
         user_providers={},
         custom_providers=[],
         probe_custom_providers=False,
@@ -59,9 +59,9 @@ def test_bare_custom_row_config_fallback_defers_to_matching_named_entry(monkeypa
     )
 
     providers = list_authenticated_providers(
-        current_provider="xai",
+        current_provider="vendorf",
         current_base_url="",
-        current_model="grok-4",
+        current_model="vendore-4",
         user_providers={},
         custom_providers=[{"name": "my-endpoint", "base_url": "https://www.ccsub.net/v1", "model": "gpt-4o"}],
         probe_custom_providers=False,
@@ -79,9 +79,9 @@ def test_bare_custom_row_config_fallback_tolerates_legacy_scalar_model(monkeypat
     monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": "gpt-4o"})
 
     providers = list_authenticated_providers(
-        current_provider="xai",
+        current_provider="vendorf",
         current_base_url="",
-        current_model="grok-4",
+        current_model="vendore-4",
         user_providers={},
         custom_providers=[],
         probe_custom_providers=False,

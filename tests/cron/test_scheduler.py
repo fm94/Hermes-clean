@@ -558,7 +558,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "test-key",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -620,7 +620,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "test-key",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -668,7 +668,7 @@ class TestRunJobSessionPersistence:
                 return_value={
                     "api_key": "test-key",
                     "base_url": "https://example.invalid/v1",
-                    "provider": "openrouter",
+                    "provider": "vendorc",
                     "api_mode": "chat_completions",
                 },
             ),
@@ -790,7 +790,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "***",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -850,7 +850,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "***",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -934,7 +934,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "***",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -995,7 +995,7 @@ class TestRunJobSessionPersistence:
                  return_value={
                      "api_key": "***",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -1030,7 +1030,7 @@ class TestRunJobConfigEnvVarExpansion:
     _RUNTIME = {
         "api_key": "test-key",
         "base_url": "https://example.invalid/v1",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "api_mode": "chat_completions",
     }
 
@@ -1069,10 +1069,10 @@ class TestRunJobConfigEnvVarExpansion:
     def test_transient_dns_fallback_switches_provider_and_model_together(self, tmp_path):
         """DNS blip during primary OAuth resolve must still walk fallback_providers.
 
-        Regression for Daily Focus Kickoff 2026-08-11: xai-oauth token refresh
+        Regression for Daily Focus Kickoff 2026-08-11: vendorf-oauth token refresh
         raised httpx.ConnectError ([Errno 8] nodename nor servname provided)
         and the scheduler only tried fallbacks on AuthError, so the job died
-        before XAI_API_KEY / Anthropic could rescue it. The job follows the
+        before VENDORF_API_KEY / Vendora could rescue it. The job follows the
         main model (unpinned): a pinned job never walks the global chain
         (#100437, tests/cron/test_cron_pinned_job_fallback.py).
         """
@@ -1080,13 +1080,13 @@ class TestRunJobConfigEnvVarExpansion:
 
         (tmp_path / "config.yaml").write_text(
             "model:\n"
-            "  default: grok-4.5\n"
-            "  provider: xai-oauth\n"
+            "  default: vendore-4.5\n"
+            "  provider: vendorf-oauth\n"
             "fallback_providers:\n"
-            "  - provider: xai\n"
-            "    model: grok-4.5\n"
-            "  - provider: anthropic\n"
-            "    model: claude-opus-5\n",
+            "  - provider: vendorf\n"
+            "    model: vendore-4.5\n"
+            "  - provider: vendora\n"
+            "    model: vendorb-opus-5\n",
             encoding="utf-8",
         )
         job = {
@@ -1099,14 +1099,14 @@ class TestRunJobConfigEnvVarExpansion:
 
         def resolve_runtime(**kwargs):
             requested.append(kwargs.get("requested"))
-            if kwargs.get("requested") in (None, "xai-oauth"):
+            if kwargs.get("requested") in (None, "vendorf-oauth"):
                 raise httpx.ConnectError(
                     "[Errno 8] nodename nor servname provided, or not known"
                 )
-            # First fallback rung (xai API key) succeeds.
-            assert kwargs["requested"] == "xai"
-            assert kwargs["target_model"] == "grok-4.5"
-            return {**self._RUNTIME, "provider": "xai", "api_mode": "chat_completions"}
+            # First fallback rung (vendorf API key) succeeds.
+            assert kwargs["requested"] == "vendorf"
+            assert kwargs["target_model"] == "vendore-4.5"
+            return {**self._RUNTIME, "provider": "vendorf", "api_mode": "chat_completions"}
 
         with patch("cron.scheduler._hermes_home", tmp_path), \
              patch("cron.scheduler_delivery._resolve_origin", return_value=None), \
@@ -1124,24 +1124,24 @@ class TestRunJobConfigEnvVarExpansion:
 
         assert success is True, error
         assert error is None
-        assert requested == [None, "xai"]
+        assert requested == [None, "vendorf"]
         kwargs = mock_agent_cls.call_args.kwargs
-        assert kwargs["provider"] == "xai"
-        assert kwargs["model"] == "grok-4.5"
+        assert kwargs["provider"] == "vendorf"
+        assert kwargs["model"] == "vendore-4.5"
 
     def test_auth_fallback_switches_provider_and_model_together(self, tmp_path):
-        """Codex auth failure must produce OpenRouter+GLM, never OpenRouter+GPT (unpinned job:
+        """Codex auth failure must produce Vendorc+VENDORAJ, never Vendorc+GPT (unpinned job:
         a pinned one does not walk the global chain, #100437)."""
         from hermes_cli.auth import AuthError
 
         (tmp_path / "config.yaml").write_text(
             "model:\n"
             "  default: gpt-5.6-sol\n"
-            "  provider: openai-codex\n"
+            "  provider: vendorac\n"
             "fallback_providers:\n"
-            "  - provider: anthropic\n"
-            "  - provider: openrouter\n"
-            "    model: z-ai/glm-5.2\n",
+            "  - provider: vendora\n"
+            "  - provider: vendorc\n"
+            "    model: z-ai/vendoraj-5.2\n",
             encoding="utf-8",
         )
         job = {
@@ -1154,11 +1154,11 @@ class TestRunJobConfigEnvVarExpansion:
 
         def resolve_runtime(**kwargs):
             requested.append(kwargs.get("requested"))
-            if kwargs.get("requested") in (None, "openai-codex"):
+            if kwargs.get("requested") in (None, "vendorac"):
                 raise AuthError("No Codex credentials stored")
-            assert kwargs["requested"] == "openrouter"
-            assert kwargs["target_model"] == "z-ai/glm-5.2"
-            return {**self._RUNTIME, "provider": "openrouter"}
+            assert kwargs["requested"] == "vendorc"
+            assert kwargs["target_model"] == "z-ai/vendoraj-5.2"
+            return {**self._RUNTIME, "provider": "vendorc"}
 
         with patch("cron.scheduler._hermes_home", tmp_path), \
              patch("cron.scheduler_delivery._resolve_origin", return_value=None), \
@@ -1176,10 +1176,10 @@ class TestRunJobConfigEnvVarExpansion:
 
         assert success is True
         assert error is None
-        assert requested == [None, "openrouter"]
+        assert requested == [None, "vendorc"]
         kwargs = mock_agent_cls.call_args.kwargs
-        assert kwargs["provider"] == "openrouter"
-        assert kwargs["model"] == "z-ai/glm-5.2"
+        assert kwargs["provider"] == "vendorc"
+        assert kwargs["model"] == "z-ai/vendoraj-5.2"
 
 class TestRunJobModelResolution:
     """Verify defensive model resolution for jobs stored with ``model: null``.
@@ -1195,7 +1195,7 @@ class TestRunJobModelResolution:
     _RUNTIME = {
         "api_key": "test-key",
         "base_url": "https://example.invalid/v1",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "api_mode": "chat_completions",
     }
 
@@ -1339,7 +1339,7 @@ class TestRunJobSkillBacked:
                  return_value={
                      "api_key": "***",
                      "base_url": "https://example.invalid/v1",
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_mode": "chat_completions",
                  },
              ), \
@@ -1540,9 +1540,9 @@ class TestRunJobWakeGate:
         patched AIAgent is ever reached.
         """
         fake_runtime = {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_mode": "chat_completions",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "test-key",
             "source": "stub",
             "requested_provider": None,
@@ -2101,7 +2101,7 @@ class TestCronDeliveryMirror:
         """Regression for #2221 / #2313: the cron brief must mirror as a USER
         turn (with a [Cron delivery: ...] label), NOT assistant — an
         assistant-role mirror lands as assistant->assistant after the agent's
-        last turn and breaks strict alternation on non-Anthropic providers."""
+        last turn and breaks strict alternation on non-Vendora providers."""
         from cron.scheduler_delivery import _maybe_mirror_cron_delivery
 
         with patch("gateway.mirror.mirror_to_session", return_value=True) as m:

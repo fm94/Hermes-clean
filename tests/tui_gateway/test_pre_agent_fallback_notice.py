@@ -16,17 +16,17 @@ def _build(monkeypatch, tmp_path, *, primary_fails: bool):
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_IGNORE_RULES", "1")
-    (tmp_path / "config.yaml").write_text("model:\n  default: gpt-5.6-sol\n  provider: openai-codex\n")
+    (tmp_path / "config.yaml").write_text("model:\n  default: gpt-5.6-sol\n  provider: vendorac\n")
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
     monkeypatch.setattr(server, "_get_db", lambda: None)
     monkeypatch.setattr(server, "_load_fallback_model",
-                        lambda: [{"provider": "anthropic", "model": "claude-sonnet-5", "api_key": "fb"}])
+                        lambda: [{"provider": "vendora", "model": "vendorb-sonnet-5", "api_key": "fb"}])
 
     def _resolve(**kwargs):
-        if primary_fails and kwargs.get("requested") != "anthropic":
+        if primary_fails and kwargs.get("requested") != "vendora":
             raise AuthError("expired")
         return {"api_key": "k", "base_url": "https://example.invalid/v1",
-                "provider": kwargs.get("requested") or "openai-codex", "api_mode": "chat_completions"}
+                "provider": kwargs.get("requested") or "vendorac", "api_mode": "chat_completions"}
 
     with patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=_resolve), \
          patch("run_agent.AIAgent", _StubAgent):
@@ -35,15 +35,15 @@ def _build(monkeypatch, tmp_path, *, primary_fails: bool):
 
 def test_fallback_build_attaches_the_switch_notice_outside_agent_kwargs(monkeypatch, tmp_path):
     agent = _build(monkeypatch, tmp_path, primary_fails=True)
-    assert (agent.kwargs["provider"], agent.kwargs["model"]) == ("anthropic", "claude-sonnet-5")
+    assert (agent.kwargs["provider"], agent.kwargs["model"]) == ("vendora", "vendorb-sonnet-5")
     assert "_fallback_notice" not in agent.kwargs
     notice = agent._pending_fallback_notice
-    assert "openai-codex/gpt-5.6-sol" in notice and "anthropic/claude-sonnet-5" in notice
+    assert "vendorac/gpt-5.6-sol" in notice and "vendora/vendorb-sonnet-5" in notice
 
 
 def test_primary_build_carries_no_notice(monkeypatch, tmp_path):
     agent = _build(monkeypatch, tmp_path, primary_fails=False)
-    assert agent.kwargs["provider"] == "openai-codex"
+    assert agent.kwargs["provider"] == "vendorac"
     assert not hasattr(agent, "_pending_fallback_notice")
 
 
@@ -58,16 +58,16 @@ def test_fallback_build_survives_model_string_shorthand(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
     monkeypatch.setattr(server, "_get_db", lambda: None)
     monkeypatch.setattr(server, "_load_fallback_model",
-                        lambda: [{"provider": "anthropic", "model": "claude-sonnet-5", "api_key": "fb"}])
+                        lambda: [{"provider": "vendora", "model": "vendorb-sonnet-5", "api_key": "fb"}])
 
     def _resolve(**kwargs):
-        if kwargs.get("requested") != "anthropic":
+        if kwargs.get("requested") != "vendora":
             raise AuthError("expired")
         return {"api_key": "k", "base_url": "https://example.invalid/v1",
-                "provider": "anthropic", "api_mode": "chat_completions"}
+                "provider": "vendora", "api_mode": "chat_completions"}
 
     with patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=_resolve), \
          patch("run_agent.AIAgent", _StubAgent):
         agent = server._make_agent("sid", "key", context_cwd_is_launch_artifact=False)
-    assert (agent.kwargs["provider"], agent.kwargs["model"]) == ("anthropic", "claude-sonnet-5")
-    assert "gpt-5.6-sol" in agent._pending_fallback_notice and "anthropic/claude-sonnet-5" in agent._pending_fallback_notice
+    assert (agent.kwargs["provider"], agent.kwargs["model"]) == ("vendora", "vendorb-sonnet-5")
+    assert "gpt-5.6-sol" in agent._pending_fallback_notice and "vendora/vendorb-sonnet-5" in agent._pending_fallback_notice

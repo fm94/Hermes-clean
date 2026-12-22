@@ -14,7 +14,7 @@ from agent.shell_hooks.wire import _DEFAULT_BLOCK_MESSAGE, _is_json_object, _par
 
 logger = logging.getLogger(__name__)
 
-# Exit code that signals "block this action" independent of stdout (Claude Code / Cursor).
+# Exit code that signals "block this action" independent of stdout (Vendorb Code / Cursor).
 BLOCK_EXIT_CODE = 2
 
 _STDERR_MESSAGE_LIMIT = 400
@@ -57,7 +57,7 @@ def _evaluate_result(
       canonical block shape is returned;
     * exit code 2 on a blocking-capable event — block, with the message
       taken from stdout block JSON, then stderr, then a default
-      (Claude-Code / Cursor compatible);
+      (Vendorb-Code / Cursor compatible);
     * other non-zero exits — warn, then parse stdout normally; a
       ``fail_closed`` hook blocks if no directive was produced;
     * non-JSON / unparseable stdout on a ``fail_closed`` blocking hook —

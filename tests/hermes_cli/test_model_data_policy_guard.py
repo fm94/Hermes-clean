@@ -19,8 +19,8 @@ def test_silent_on_non_contributor_muse():
 
 
 def test_silent_on_unrelated_models():
-    for m in ("anthropic/claude-opus-4.8", "gpt-5.6-sol", "deepseek-v4-pro", ""):
-        assert data_training_warning(m, provider="anthropic") is None
+    for m in ("vendora/vendorb-opus-4.8", "gpt-5.6-sol", "vendorad-v4-pro", ""):
+        assert data_training_warning(m, provider="vendora") is None
 
 
 def test_fires_regardless_of_provider_string():

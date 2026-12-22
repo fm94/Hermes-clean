@@ -1,7 +1,7 @@
 """profiles.describe / profiles.configure resolve credentials from the described profile's scope.
 
 ``_hermes_home_scope`` used to bind only the HERMES_HOME override. Under multi-profile hosting the
-toolset snapshot's ``XAI_API_KEY`` read then raised ``UnscopedSecretError``, which the best-effort
+toolset snapshot's ``VENDORF_API_KEY`` read then raised ``UnscopedSecretError``, which the best-effort
 ``_try`` turned into an empty enabled set: every unpinned profile described as "all toolsets off"
 (#120726), and a Desktop editor save from that snapshot pinned whatever subset the user re-checked.
 """
@@ -20,7 +20,7 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 
 @pytest.fixture
 def hosted(tmp_path, monkeypatch):
-    """Launch home with no xAI key + named profile ``bot`` whose own ``.env`` carries one; multi-profile
+    """Launch home with no vendorf key + named profile ``bot`` whose own ``.env`` carries one; multi-profile
     hosting active the way ``hermes serve`` activates it at boot."""
     import tui_gateway.launch_profile_policy as policy
     from agent.secret_scope import set_multiplex_active
@@ -28,10 +28,10 @@ def hosted(tmp_path, monkeypatch):
     launch = tmp_path / ".hermes"
     bot = launch / "profiles" / "bot"
     bot.mkdir(parents=True)
-    (bot / ".env").write_text("XAI_API_KEY=xai-bot-only\n", encoding="utf-8")
+    (bot / ".env").write_text("VENDORF_API_KEY=vendorf-bot-only\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(launch))
-    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORF_API_KEY", raising=False)
     monkeypatch.setattr(server, "_hermes_home", launch)
     monkeypatch.setattr(policy, "_snapshot", None)
     policy.activate_multi_profile_hosting()
@@ -71,7 +71,7 @@ def test_describe_reports_each_profiles_own_enabled_toolsets_under_multiplex(hos
         assert expected, "the platform default must enable something for the comparison to mean anything"
         assert {ts for ts, on in described.items() if on} == expected & set(described)
 
-    # The secondary's own key resolves (x_search auto-enables on xAI creds); the launch profile's does not.
+    # The secondary's own key resolves (x_search auto-enables on vendorf creds); the launch profile's does not.
     assert _described("bot").get("x_search") is True
     assert _described("default").get("x_search") is not True
     assert dict(os.environ) == environ_before

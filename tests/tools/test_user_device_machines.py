@@ -354,8 +354,8 @@ def test_tool_preview_and_approval_label_named_machine():
     from agent.display import build_tool_preview
     from tools.user_device.binding import bind_process_owner, current_machine_id
 
-    assert build_tool_preview("terminal", {"command": "nvidia-smi", "device": "rtx"}) == "[rtx] nvidia-smi"
-    assert build_tool_preview("terminal", {"command": "nvidia-smi", "device": "agent"}) == "nvidia-smi"
+    assert build_tool_preview("terminal", {"command": "vendorq-smi", "device": "rtx"}) == "[rtx] vendorq-smi"
+    assert build_tool_preview("terminal", {"command": "vendorq-smi", "device": "agent"}) == "vendorq-smi"
     assert build_tool_preview("read_file", {"path": "/etc/hostname", "device": "rtx"}) == "[rtx] hostname"
     assert current_machine_id() is None
     with bind_process_owner("chat-1", machine_id="rtx"):
@@ -403,7 +403,7 @@ def test_desktop_terminal_approval_batch_does_not_prepare_named_machine_calls(mo
     )
     calls = [
         make_call("c1", {"command": "hostname", "device": "rtx"}),
-        make_call("c2", {"command": "nvidia-smi", "device": "rtx"}),
+        make_call("c2", {"command": "vendorq-smi", "device": "rtx"}),
     ]
     runs = list(terminal_approval_runs(agent, calls))
     assert len(runs) == 1 and len(runs[0]) == 2  # grouped as non-batchable run

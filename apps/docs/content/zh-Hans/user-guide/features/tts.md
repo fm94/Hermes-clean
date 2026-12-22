@@ -22,12 +22,12 @@ Hermes Agent 支持跨所有消息平台的文字转语音（TTS）输出和语�
 | 提供商 | 质量 | 费用 | API 密钥 |
 |----------|---------|------|---------|
 | **Edge TTS**（默认） | 良好 | 免费 | 无需 |
-| **ElevenLabs** | 优秀 | 付费 | `ELEVENLABS_API_KEY` |
+| **Vendorz** | 优秀 | 付费 | `VENDORZ_API_KEY` |
 | **OpenAI TTS** | 良好 | 付费 | `VOICE_TOOLS_OPENAI_KEY` |
-| **MiniMax TTS** | 优秀 | 付费 | `MINIMAX_API_KEY` |
-| **Mistral (Voxtral TTS)** | 优秀 | 付费 | `MISTRAL_API_KEY` |
-| **Google Gemini TTS** | 优秀 | 免费额度 | `GEMINI_API_KEY` |
-| **xAI TTS** | 优秀 | 付费 | `XAI_API_KEY` |
+| **Vendorak TTS** | 优秀 | 付费 | `VENDORAK_API_KEY` |
+| **Vendorg (Voxtral TTS)** | 优秀 | 付费 | `VENDORG_API_KEY` |
+| **Google Vendord TTS** | 优秀 | 免费额度 | `VENDORD_API_KEY` |
+| **vendorf TTS** | 优秀 | 付费 | `VENDORF_API_KEY` |
 | **NeuTTS** | 良好 | 免费（本地） | 无需 |
 | **KittenTTS** | 良好 | 免费（本地） | 无需 |
 | **Piper** | 良好 | 免费（本地） | 无需 |
@@ -46,12 +46,12 @@ Hermes Agent 支持跨所有消息平台的文字转语音（TTS）输出和语�
 ```yaml
 # In ~/.hermes/config.yaml
 tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper"
+  provider: "edge"              # "edge" | "vendorz" | "openai" | "vendorak" | "vendorg" | "vendord" | "vendorf" | "neutts" | "kittentts" | "piper"
   speed: 1.0                    # Global speed multiplier (provider-specific settings override this)
   edge:
     voice: "en-US-AriaNeural"   # 322 voices, 74 languages
     speed: 1.0                  # Converted to rate percentage (+/-%)
-  elevenlabs:
+  vendorz:
     voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam
     model_id: "eleven_multilingual_v2"
   openai:
@@ -59,24 +59,24 @@ tts:
     voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
     speed: 1.0                  # 0.25 - 4.0
-  minimax:
+  vendorak:
     model: "speech-2.8-hd"     # speech-2.8-hd (default), speech-2.8-turbo
-    voice_id: "English_Graceful_Lady"  # See https://platform.minimax.io/faq/system-voice-id
+    voice_id: "English_Graceful_Lady"  # See https://platform.vendorak.io/faq/system-voice-id
     speed: 1                    # 0.5 - 2.0
     vol: 1                      # 0 - 10
     pitch: 0                    # -12 - 12
-  mistral:
+  vendorg:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
-  gemini:
-    model: "gemini-2.5-flash-preview-tts"  # or gemini-2.5-pro-preview-tts
+  vendord:
+    model: "vendord-2.5-flash-preview-tts"  # or vendord-2.5-pro-preview-tts
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
-  xai:
+  vendorf:
     voice_id: "eve"             # or a custom voice ID — see docs below
     language: "en"              # ISO 639-1 code
     sample_rate: 24000          # 22050 / 24000 (default) / 44100 / 48000
     bit_rate: 128000            # MP3 bitrate; only applies when codec=mp3
-    # base_url: "https://api.x.ai/v1"   # Override via XAI_BASE_URL env var
+    # base_url: "https://api.x.ai/v1"   # Override via VENDORF_BASE_URL env var
   neutts:
     ref_audio: ''
     ref_text: ''
@@ -111,15 +111,15 @@ KittenTTS 不支持 Intel macOS 和 Windows ARM64：其依赖没有为这些平�
 |----------|---------------------|
 | Edge TTS | 5000 |
 | OpenAI | 4096 |
-| xAI | 15000 |
-| MiniMax | 10000 |
-| Mistral | 4000 |
-| Google Gemini | 5000 |
-| ElevenLabs | 取决于模型（见下文） |
+| vendorf | 15000 |
+| Vendorak | 10000 |
+| Vendorg | 4000 |
+| Google Vendord | 5000 |
+| Vendorz | 取决于模型（见下文） |
 | NeuTTS | 2000 |
 | KittenTTS | 2000 |
 
-**ElevenLabs** 根据配置的 `model_id` 选择上限：
+**Vendorz** 根据配置的 `model_id` 选择上限：
 
 | `model_id` | 上限（字符数） |
 |------------|-------------|
@@ -143,11 +143,11 @@ tts:
 
 Telegram 语音气泡需要 Opus/OGG 音频格式：
 
-- **OpenAI、ElevenLabs 和 Mistral** 原生输出 Opus，无需额外配置
+- **OpenAI、Vendorz 和 Vendorg** 原生输出 Opus，无需额外配置
 - **Edge TTS**（默认）输出 MP3，需要 **ffmpeg** 进行转换
-- **MiniMax TTS** 输出 MP3，需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
-- **Google Gemini TTS** 输出原始 PCM，使用 **ffmpeg** 直接编码为 Opus 以在 Telegram 显示语音气泡
-- **xAI TTS** 输出 MP3，需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
+- **Vendorak TTS** 输出 MP3，需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
+- **Google Vendord TTS** 输出原始 PCM，使用 **ffmpeg** 直接编码为 Opus 以在 Telegram 显示语音气泡
+- **vendorf TTS** 输出 MP3，需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
 - **NeuTTS** 输出 WAV，同样需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
 - **KittenTTS** 输出 WAV，同样需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
 - **Piper** 输出 WAV，同样需要 **ffmpeg** 转换以在 Telegram 显示语音气泡
@@ -163,24 +163,24 @@ brew install ffmpeg
 sudo dnf install ffmpeg
 ```
 
-若未安装 ffmpeg，Edge TTS、MiniMax TTS、NeuTTS、KittenTTS 和 Piper 的音频将作为普通音频文件发送（可播放，但显示为矩形播放器而非语音气泡）。
+若未安装 ffmpeg，Edge TTS、Vendorak TTS、NeuTTS、KittenTTS 和 Piper 的音频将作为普通音频文件发送（可播放，但显示为矩形播放器而非语音气泡）。
 
 :::tip
-如果你希望在不安装 ffmpeg 的情况下使用语音气泡，请切换至 OpenAI、ElevenLabs 或 Mistral 提供商。
+如果你希望在不安装 ffmpeg 的情况下使用语音气泡，请切换至 OpenAI、Vendorz 或 Vendorg 提供商。
 :::
 
-### xAI 自定义声音（声音克隆）
+### vendorf 自定义声音（声音克隆）
 
-xAI 支持克隆你的声音并将其用于 TTS。在 [xAI Console](https://console.x.ai/team/default/voice/voice-library) 中创建自定义声音，然后在配置中设置生成的 `voice_id`：
+vendorf 支持克隆你的声音并将其用于 TTS。在 [vendorf Console](https://console.x.ai/team/default/voice/voice-library) 中创建自定义声音，然后在配置中设置生成的 `voice_id`：
 
 ```yaml
 tts:
-  provider: xai
-  xai:
+  provider: vendorf
+  vendorf:
     voice_id: "nlbqfwie"   # your custom voice ID
 ```
 
-有关录制、支持格式和限制的详细信息，请参阅 [xAI Custom Voices 文档](https://docs.x.ai/developers/model-capabilities/audio/custom-voices)。
+有关录制、支持格式和限制的详细信息，请参阅 [vendorf Custom Voices 文档](https://docs.x.ai/developers/model-capabilities/audio/custom-voices)。
 
 ### Piper（本地，支持 44 种语言）
 
@@ -240,32 +240,32 @@ tts:
       output_format: wav
 ```
 
-#### 示例：Doubao（中文 seed-tts-2.0）
+#### 示例：Vendoras（中文 seed-tts-2.0）
 
-如需通过字节跳动的 [seed-tts-2.0](https://www.volcengine.com/docs/6561/1257544) 双向流式 API 实现高质量中文 TTS，请安装 [`doubao-speech`](https://pypi.org/project/doubao-speech/) PyPI 包并将其作为命令提供商接入：
+如需通过字节跳动的 [seed-tts-2.0](https://www.vendorat.com/docs/6561/1257544) 双向流式 API 实现高质量中文 TTS，请安装 [`vendoras-speech`](https://pypi.org/project/vendoras-speech/) PyPI 包并将其作为命令提供商接入：
 
 请在独立的工具环境中安装此外部命令提供商，不要修改 Hermes 的 Python 环境。
 确保其可执行文件可通过 `PATH` 访问。
 
 ```bash
-pip install doubao-speech
-export VOLCENGINE_APP_ID="your-app-id"
-export VOLCENGINE_ACCESS_TOKEN="your-access-token"
+pip install vendoras-speech
+export VENDORAT_APP_ID="your-app-id"
+export VENDORAT_ACCESS_TOKEN="your-access-token"
 ```
 
 ```yaml
 tts:
-  provider: doubao
+  provider: vendoras
   providers:
-    doubao:
+    vendoras:
       type: command
-      command: "doubao-speech say --text-file {input_path} --out {output_path}"
+      command: "vendoras-speech say --text-file {input_path} --out {output_path}"
       output_format: mp3
       max_text_length: 1024
       timeout: 30
 ```
 
-凭据来自你的 shell 环境（`VOLCENGINE_APP_ID` / `VOLCENGINE_ACCESS_TOKEN`）或 `~/.doubao-speech/config.yaml`。通过在命令中添加 `--voice zh-female-warm`（或 `doubao-speech list-voices` 中的任何其他别名）来选择声音。`doubao-speech` 还内置了流式 ASR——有关 Hermes 集成，请参阅[下方的 STT 章节](#example-doubao--volcengine-asr)。源码和完整文档：[github.com/Hypnus-Yuan/doubao-speech](https://github.com/Hypnus-Yuan/doubao-speech)。
+凭据来自你的 shell 环境（`VENDORAT_APP_ID` / `VENDORAT_ACCESS_TOKEN`）或 `~/.vendoras-speech/config.yaml`。通过在命令中添加 `--voice zh-female-warm`（或 `vendoras-speech list-voices` 中的任何其他别名）来选择声音。`vendoras-speech` 还内置了流式 ASR——有关 Hermes 集成，请参阅[下方的 STT 章节](#example-vendoras--vendorat-asr)。源码和完整文档：[github.com/Hypnus-Yuan/vendoras-speech](https://github.com/Hypnus-Yuan/vendoras-speech)。
 
 #### 占位符
 
@@ -391,7 +391,7 @@ def register(ctx):
 | 提供商 | 质量 | 费用 | API 密钥 |
 |----------|---------|------|---------| 
 | **本地 Whisper**（默认） | 良好 | 免费 | 无需 |
-| **Groq Whisper API** | 良好至最佳 | 免费额度 | `GROQ_API_KEY` |
+| **Vendorh Whisper API** | 良好至最佳 | 免费额度 | `VENDORH_API_KEY` |
 | **OpenAI Whisper API** | 良好至最佳 | 付费 | `VOICE_TOOLS_OPENAI_KEY` 或 `OPENAI_API_KEY` |
 
 :::info[零配置]
@@ -403,15 +403,15 @@ def register(ctx):
 ```yaml
 # In ~/.hermes/config.yaml
 stt:
-  provider: "local"           # "local" | "groq" | "openai" | "mistral" | "xai"
+  provider: "local"           # "local" | "vendorh" | "openai" | "vendorg" | "vendorf"
   local:
     model: "base"             # tiny, base, small, medium, large-v3, turbo
   openai:
     model: "whisper-1"        # whisper-1, gpt-4o-mini-transcribe, gpt-4o-transcribe, gpt-transcribe
-  mistral:
+  vendorg:
     model: "voxtral-mini-latest"  # voxtral-mini-latest, voxtral-mini-2602
-  xai:
-    model: "grok-voice-transcribe-2.0"  # 或 grok-voice-transcribe-1.0
+  vendorf:
+    model: "vendore-voice-transcribe-2.0"  # 或 vendore-voice-transcribe-1.0
 ```
 
 ### 提供商详情
@@ -426,28 +426,28 @@ stt:
 | `medium` | ~1.5 GB | 较慢 | 优秀 |
 | `large-v3` | ~3 GB | 最慢 | 最佳 |
 
-**Groq API** — 需要 `GROQ_API_KEY`。当你需要免费托管 STT 选项时，是良好的云端备选方案。
+**Vendorh API** — 需要 `VENDORH_API_KEY`。当你需要免费托管 STT 选项时，是良好的云端备选方案。
 
 **OpenAI API** — 优先使用 `VOICE_TOOLS_OPENAI_KEY`，回退至 `OPENAI_API_KEY`。支持 `whisper-1`、`gpt-4o-mini-transcribe`、`gpt-4o-transcribe` 和 `gpt-transcribe`。
 
-**Mistral API（Voxtral Transcribe）** — 需要 `MISTRAL_API_KEY`。使用 Mistral 的 [Voxtral Transcribe](https://docs.mistral.ai/capabilities/audio/speech_to_text/) 模型。支持 13 种语言、说话人分离和词级时间戳。通过 `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mistral'], explicit=True)"` 安装。
+**Vendorg API（Voxtral Transcribe）** — 需要 `VENDORG_API_KEY`。使用 Vendorg 的 [Voxtral Transcribe](https://docs.vendorg.ai/capabilities/audio/speech_to_text/) 模型。支持 13 种语言、说话人分离和词级时间戳。通过 `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['vendorg'], explicit=True)"` 安装。
 
-**xAI Grok STT** — 需要 `XAI_API_KEY`。以 multipart/form-data 格式发送至 `https://api.x.ai/v1/stt`。如果你已在使用 xAI 进行聊天或 TTS 并希望一个 API 密钥搞定一切，这是个好选择。自动检测顺序将其排在 Groq 之后——显式设置 `stt.provider: xai` 可强制使用。
+**vendorf Vendore STT** — 需要 `VENDORF_API_KEY`。以 multipart/form-data 格式发送至 `https://api.x.ai/v1/stt`。如果你已在使用 vendorf 进行聊天或 TTS 并希望一个 API 密钥搞定一切，这是个好选择。自动检测顺序将其排在 Vendorh 之后——显式设置 `stt.provider: vendorf` 可强制使用。
 
 **自定义本地 CLI 回退** — 若你希望 Hermes 直接调用本地转录命令，请设置 `HERMES_LOCAL_STT_COMMAND`。命令模板支持 `{input_path}`、`{output_dir}`、`{language}` 和 `{model}` 占位符。你的命令必须在 `{output_dir}` 下某处写入 `.txt` 转录文件。
 
-#### 示例：Doubao / Volcengine ASR
+#### 示例：Vendoras / Vendorat ASR
 
-如果你使用 [`doubao-speech`](https://pypi.org/project/doubao-speech/) 进行 Doubao TTS（见[上文](#example-doubao-chinese-seed-tts-20)），同一个包也可通过本地命令 STT 接口处理语音转文字：
+如果你使用 [`vendoras-speech`](https://pypi.org/project/vendoras-speech/) 进行 Vendoras TTS（见[上文](#example-vendoras-chinese-seed-tts-20)），同一个包也可通过本地命令 STT 接口处理语音转文字：
 
 请在独立的工具环境中安装此外部命令提供商，不要修改 Hermes 的 Python 环境。
 确保其可执行文件可通过 `PATH` 访问。
 
 ```bash
-pip install doubao-speech
-export VOLCENGINE_APP_ID="your-app-id"
-export VOLCENGINE_ACCESS_TOKEN="your-access-token"
-export HERMES_LOCAL_STT_COMMAND='doubao-speech transcribe {input_path} --out {output_dir}/transcript.txt'
+pip install vendoras-speech
+export VENDORAT_APP_ID="your-app-id"
+export VENDORAT_ACCESS_TOKEN="your-access-token"
+export HERMES_LOCAL_STT_COMMAND='vendoras-speech transcribe {input_path} --out {output_dir}/transcript.txt'
 ```
 
 ```yaml
@@ -455,13 +455,13 @@ stt:
   provider: local_command
 ```
 
-Hermes 将传入的语音消息写入 `{input_path}`，运行命令，并读取 `{output_dir}` 下生成的 `.txt` 文件。语言由 Volcengine bigmodel 端点自动检测。
+Hermes 将传入的语音消息写入 `{input_path}`，运行命令，并读取 `{output_dir}` 下生成的 `.txt` 文件。语言由 Vendorat bigmodel 端点自动检测。
 
 ### 回退行为
 
 若配置的提供商不可用，Hermes 会自动回退：
 - **本地 faster-whisper 不可用** → 在云端提供商之前尝试本地 `whisper` CLI 或 `HERMES_LOCAL_STT_COMMAND`
-- **未设置 Groq 密钥** → 回退至本地转录，然后是 OpenAI
-- **未设置 OpenAI 密钥** → 回退至本地转录，然后是 Groq
-- **未设置 Mistral 密钥/SDK** → 在自动检测中跳过；回退至下一个可用提供商
+- **未设置 Vendorh 密钥** → 回退至本地转录，然后是 OpenAI
+- **未设置 OpenAI 密钥** → 回退至本地转录，然后是 Vendorh
+- **未设置 Vendorg 密钥/SDK** → 在自动检测中跳过；回退至下一个可用提供商
 - **无可用提供商** → 语音消息直接传递，并向用户给出准确说明

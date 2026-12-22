@@ -2,7 +2,7 @@
 
 Covers:
 
-- All three bundled plugins (browserbase, browser-use, firecrawl)
+- All three bundled plugins (browserbase, browser-use, vendoraa)
   instantiate and self-report the expected ABC defaults.
 - Each plugin's ``is_available()`` correctly reflects env-var presence.
 - The browser_registry resolves an active provider in the documented
@@ -11,7 +11,7 @@ Covers:
       a typed credentials error)
     * legacy preference walk: browser-use → browserbase (filtered by
       availability)
-    * firecrawl is NOT in the legacy walk — explicit-only
+    * vendoraa is NOT in the legacy walk — explicit-only
     * unknown name falls through to auto-detect
     * ``local`` short-circuits to None
 
@@ -39,9 +39,9 @@ def _clear_browser_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "BROWSERBASE_BASE_URL",
         "BROWSER_USE_API_KEY",
         "BROWSER_USE_GATEWAY_URL",
-        "FIRECRAWL_API_KEY",
-        "FIRECRAWL_API_URL",
-        "FIRECRAWL_BROWSER_TTL",
+        "VENDORAA_API_KEY",
+        "VENDORAA_API_URL",
+        "VENDORAA_BROWSER_TTL",
         "TOOL_GATEWAY_DOMAIN",
         "TOOL_GATEWAY_USER_TOKEN",
     ):
@@ -113,14 +113,14 @@ class TestIsAvailable:
         monkeypatch.setenv("BROWSER_USE_API_KEY", "key")
         assert p.is_available() is True
 
-    def test_firecrawl_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_vendoraa_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
         _ensure_plugins_loaded()
         from agent.browser_registry import get_provider
 
-        p = get_provider("firecrawl")
+        p = get_provider("vendoraa")
         assert p is not None
         assert p.is_available() is False
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "key")
+        monkeypatch.setenv("VENDORAA_API_KEY", "key")
         assert p.is_available() is True
 
 

@@ -76,15 +76,15 @@ TRACEBACK = "Traceback (most recent call last)"
 # against pyproject.toml, so it cannot be used to hide a missing core dependency.
 _OPTIONAL_IMPORTS = {
     "acp": "agent-client-protocol", "aiohttp_socks": "aiohttp-socks",
-    "aiosqlite": "aiosqlite", "anthropic": "anthropic",
-    "asyncpg": "asyncpg", "azure": "azure-identity", "boto3": "boto3", "botocore": "boto3",
+    "aiosqlite": "aiosqlite", "vendora": "vendora",
+    "asyncpg": "asyncpg", "vendorp": "vendorp-identity", "boto3": "boto3", "botocore": "boto3",
     "brotlicffi": "brotlicffi", "daytona": "daytona",
     "discord": "discord.py", "edge_tts": "edge-tts",
-    "elevenlabs": "elevenlabs", "exa_py": "exa-py", "fal_client": "fal-client",
-    "faster_whisper": "faster-whisper", "firecrawl": "firecrawl-py", "google": "google-auth",
+    "vendorz": "vendorz", "exa_py": "exa-py", "fal_client": "fal-client",
+    "faster_whisper": "faster-whisper", "vendoraa": "vendoraa-py", "google": "google-auth",
     "google_auth_oauthlib": "google-auth-oauthlib", "googleapiclient": "google-api-python-client",
     "httplib2": "httplib2", "lark_oapi": "lark-oapi", "mautrix": "mautrix",
-    "mcp": "mcp", "microsoft_teams": "microsoft-teams-apps", "mistralai": "mistralai",
+    "mcp": "mcp", "microsoft_teams": "microsoft-teams-apps", "vendorg": "vendorg",
     "modal": "modal", "numpy": "numpy", "pyopen_wakeword": "pyopen-wakeword",
     "opentelemetry": "opentelemetry-sdk", "parallel": "parallel-web", "pvporcupine": "pvporcupine",
     "pyasn1": "pyasn1", "sentencepiece": "sentencepiece", "sherpa_onnx": "sherpa-onnx",
@@ -105,7 +105,7 @@ _PLATFORM_ALLOWLIST: dict[str, str] = {}
 # cost across ~1.8k children. Never first-party (the runner refuses to fork if any is loaded).
 _PRELOAD = (
     "openai", "httpx", "pydantic", "rich", "prompt_toolkit", "yaml", "ruamel.yaml", "requests", "jinja2",
-    "fastapi", "starlette", "uvicorn", "anthropic", "cryptography", "psutil", "websockets", "dotenv",
+    "fastapi", "starlette", "uvicorn", "vendora", "cryptography", "psutil", "websockets", "dotenv",
     "fire", "croniter", "markdown", "jwt", "packaging", "PIL",
 )
 

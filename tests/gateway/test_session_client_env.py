@@ -111,10 +111,10 @@ async def test_each_session_resolves_its_own_clients_provider_request(tmp_path, 
     monkeypatch.setenv('HERMES_INFERENCE_PROVIDER', 'nous')
     owner, connection = await _owner(home, monkeypatch)
     try:
-        _, mine = _create(owner, connection.actor, home, 'r1', client_env={'HERMES_INFERENCE_PROVIDER': 'openrouter'})
+        _, mine = _create(owner, connection.actor, home, 'r1', client_env={'HERMES_INFERENCE_PROVIDER': 'vendorc'})
         _, bare = _create(owner, connection.actor, home, 'r2', client_env={})
         with policy_scope(mine, authority=owner):
-            assert resolve_requested_provider() == 'openrouter'
+            assert resolve_requested_provider() == 'vendorc'
         with policy_scope(bare, authority=owner):
             assert resolve_requested_provider() == 'auto'
         assert resolve_requested_provider() == 'nous'  # the gateway's own (messaging/cron)
@@ -366,7 +366,7 @@ async def test_host_values_apply_only_over_a_gateway_proven_local_attach(tmp_pat
         owner.persistence.bindings.receipt(source.chat_id).policy))
     sent = {'PATH': '/client/bin:/usr/bin', 'NVM_DIR': '/client/nvm', 'HERMES_ENABLE_PROJECT_PLUGINS': '1',
             'HERMES_PREFILL_MESSAGES_FILE': str(home / 'client.json'),
-            'HERMES_EPHEMERAL_SYSTEM_PROMPT': 'P', 'HERMES_INFERENCE_PROVIDER': 'openrouter'}
+            'HERMES_EPHEMERAL_SYSTEM_PROMPT': 'P', 'HERMES_INFERENCE_PROVIDER': 'vendorc'}
 
     async def create(connection, request_id):
         snapshot = await connection.create(None, {'request_id': request_id, 'source': 'cli', 'cwd': str(repo),
@@ -381,12 +381,12 @@ async def test_host_values_apply_only_over_a_gateway_proven_local_attach(tmp_pat
     try:
         policy, seen, prefill, info = await create(local, 'here')
         assert policy.client_env() == sent
-        assert seen == ('/client/bin', '/client/nvm', 'P', 'openrouter')
+        assert seen == ('/client/bin', '/client/nvm', 'P', 'vendorc')
         assert prefill == [{'role': 'user', 'content': 'client'}]
         assert 'project plugins' in info['config_warning']
         policy, seen, prefill, info = await create(remote, 'there')
-        assert policy.client_env() == {'HERMES_EPHEMERAL_SYSTEM_PROMPT': 'P', 'HERMES_INFERENCE_PROVIDER': 'openrouter'}
-        assert seen == ('/daemon/bin', None, 'P', 'openrouter')
+        assert policy.client_env() == {'HERMES_EPHEMERAL_SYSTEM_PROMPT': 'P', 'HERMES_INFERENCE_PROVIDER': 'vendorc'}
+        assert seen == ('/daemon/bin', None, 'P', 'vendorc')
         assert prefill == [{'role': 'user', 'content': 'gateway'}]
         assert 'not attached to this gateway locally' in info['config_warning']
         assert 'project plugins' not in info['config_warning']

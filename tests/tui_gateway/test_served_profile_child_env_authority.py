@@ -29,11 +29,11 @@ def homes(tmp_path, monkeypatch):
     a = tmp_path / ".hermes"
     b = a / "profiles" / "b"
     b.mkdir(parents=True)
-    (a / ".env").write_text("A_MARKER=a\nHERMES_MODEL=a-model\nFIRECRAWL_API_KEY=a-fc\nBROWSER_USE_API_KEY=a-bu\n",
+    (a / ".env").write_text("A_MARKER=a\nHERMES_MODEL=a-model\nVENDORAA_API_KEY=a-fc\nBROWSER_USE_API_KEY=a-bu\n",
                             encoding="utf-8")
     (b / ".env").write_text("B_MARKER=b\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(a))
-    for key, val in (("A_MARKER", "a"), ("HERMES_MODEL", "a-model"), ("FIRECRAWL_API_KEY", "a-fc"),
+    for key, val in (("A_MARKER", "a"), ("HERMES_MODEL", "a-model"), ("VENDORAA_API_KEY", "a-fc"),
                      ("BROWSER_USE_API_KEY", "a-bu"), ("OPENAI_API_KEY", "sk-ambient-launch-only")):
         monkeypatch.setenv(key, val)
     monkeypatch.delenv("B_MARKER", raising=False)
@@ -51,7 +51,7 @@ def test_ambient_only_launch_credential_never_reaches_a_routed_child(homes):
     set_multiplex_active(True)
     env = served_profile_child_env(target_home=b, inherit_credentials=True)
     assert env["HERMES_HOME"] == str(b) and env["B_MARKER"] == "b"
-    assert "OPENAI_API_KEY" not in env and "A_MARKER" not in env and "FIRECRAWL_API_KEY" not in env
+    assert "OPENAI_API_KEY" not in env and "A_MARKER" not in env and "VENDORAA_API_KEY" not in env
     # The raw-environ base used by the relay delivery child is scrubbed the same way.
     env = served_profile_child_env(base=os.environ, target_home=b, inherit_credentials=True)
     assert "OPENAI_API_KEY" not in env and env["B_MARKER"] == "b"
@@ -75,13 +75,13 @@ def test_routed_home_with_multiplex_flag_off_gets_no_launch_residue(homes, monke
         assert env["HERMES_HOME"] == str(b) and env["B_MARKER"] == "b"
         assert "A_MARKER" not in env and "HERMES_MODEL" not in env and "OPENAI_API_KEY" not in env
         browser_env = build_browser_env()
-        assert "FIRECRAWL_API_KEY" not in browser_env and browser_env["HERMES_HOME"] == str(b)
+        assert "VENDORAA_API_KEY" not in browser_env and browser_env["HERMES_HOME"] == str(b)
         assert _harness_credentials() == {}
     finally:
         reset_hermes_home_override(token)
     # Control: the launch profile's browser env is credential-free too, its harness keeps its own key, and
     # its other children keep their settings.
-    assert "FIRECRAWL_API_KEY" not in build_browser_env()
+    assert "VENDORAA_API_KEY" not in build_browser_env()
     assert _harness_credentials() == {"BROWSER_USE_API_KEY": "a-bu"}
     assert served_profile_child_env(inherit_credentials=True)["HERMES_MODEL"] == "a-model"
 

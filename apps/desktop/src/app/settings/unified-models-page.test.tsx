@@ -19,12 +19,12 @@ beforeAll(() => {
 
 const configRecord: HermesConfigRecord = {
   agent: { reasoning_effort: 'medium' },
-  delegation: { model: 'claude-haiku-4-5', provider: 'anthropic' },
+  delegation: { model: 'vendorb-haiku-4-5', provider: 'vendora' },
   fallback_providers: [
-    { model: 'claude-sonnet-4-6', provider: 'anthropic' },
+    { model: 'vendorb-sonnet-4-6', provider: 'vendora' },
     { model: 'gpt-5.4', provider: 'openai' }
   ],
-  model: { default: 'google/gemini-4-neon', provider: 'nous' },
+  model: { default: 'google/vendord-4-neon', provider: 'nous' },
   model_context_length: 0
 }
 
@@ -39,18 +39,18 @@ const schemaFields: Record<string, ConfigFieldSchema> = {
 vi.mock('@/hermes', async importOriginal => ({
   ...(await importOriginal<typeof Hermes>()),
   getAuxiliaryModels: vi.fn(async () => ({
-    main: { model: 'google/gemini-4-neon', provider: 'nous' },
+    main: { model: 'google/vendord-4-neon', provider: 'nous' },
     tasks: [
       { key: 'vision', model: '', provider: 'auto', task: 'vision' },
       { key: 'compression', model: '', provider: 'auto', task: 'compression' }
     ]
   })),
-  getElevenLabsVoices: vi.fn(async () => ({ available: false })),
-  getGlobalModelInfo: vi.fn(async () => ({ model: 'google/gemini-4-neon', provider: 'nous' })),
+  getVendorzVoices: vi.fn(async () => ({ available: false })),
+  getGlobalModelInfo: vi.fn(async () => ({ model: 'google/vendord-4-neon', provider: 'nous' })),
   getGlobalModelOptions: vi.fn(async () => ({
     providers: [
-      { authenticated: true, models: ['google/gemini-4-neon'], name: 'Nous Portal', slug: 'nous' },
-      { authenticated: true, models: ['claude-sonnet-4-6'], name: 'Anthropic', slug: 'anthropic' },
+      { authenticated: true, models: ['google/vendord-4-neon'], name: 'Nous Portal', slug: 'nous' },
+      { authenticated: true, models: ['vendorb-sonnet-4-6'], name: 'Vendora', slug: 'vendora' },
       { authenticated: true, models: ['gpt-5.4'], name: 'OpenAI', slug: 'openai' }
     ]
   })),
@@ -111,7 +111,7 @@ describe('Unified Settings › Models page (HADESK-623)', () => {
     const moaBtn = screen.getByRole('button', { name: /Mixture of Agents/ })
 
     expect(auxBtn.textContent).toContain('Auto')
-    expect(delegationBtn.textContent).toContain('claude-haiku-4-5')
+    expect(delegationBtn.textContent).toContain('vendorb-haiku-4-5')
     expect(moaBtn.textContent).toContain('Off')
 
     fireEvent.click(delegationBtn)

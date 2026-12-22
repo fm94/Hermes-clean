@@ -458,7 +458,7 @@ class CLIChatTurnMixin:
         # macOS — sounddevice is deliberately never imported for output on Darwin, see
         # tts_tool_speaker._device_usable), so probing it here disabled streaming TTS on
         # macOS via the bare except below (#84046).
-        # Supervisor brain owns the speaker: grok-voice speaks its own replies and the
+        # Supervisor brain owns the speaker: vendore-voice speaks its own replies and the
         # consult summaries, so classic TTS stays silent.
         if self._voice_tts and not self._voice_realtime_supervisor_active():  # ty: ignore[missing-attribute]
             try:
@@ -817,7 +817,7 @@ class CLIChatTurnMixin:
                     ),
                     platform="cli", user_config=getattr(self.agent, "_notification_config", None))
 
-        # Batch TTS unless streaming TTS already spoke the response or Grok Voice owns the speaker.
+        # Batch TTS unless streaming TTS already spoke the response or Vendore Voice owns the speaker.
         # No controller (no live call, or a host without the realtime mixin): nothing to take.
         _voice_owns_reply = (getattr(self, "_voice_rt_ctrl", None) is not None
                              and self._voice_realtime_take_reply(turn, response))  # ty: ignore[missing-attribute]

@@ -13,14 +13,14 @@ describe('voiceProviderKeys', () => {
     for (const provider of [
       'edge',
       'openai',
-      'xai',
-      'elevenlabs',
-      'mistral',
-      'gemini',
+      'vendorf',
+      'vendorz',
+      'vendorg',
+      'vendord',
       'kittentts',
       'piper',
-      'deepinfra',
-      'minimax'
+      'vendorl',
+      'vendorak'
     ]) {
       expect(voiceProviderKeys('tts', provider).length, provider).toBeGreaterThan(0)
     }

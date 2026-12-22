@@ -61,11 +61,11 @@ it('shows the same failure again after automatic recovery but honors manual dism
   const stale = {
     checked_at: 1,
     cli_command: '',
-    provider: 'anthropic',
-    provider_label: 'Anthropic',
+    provider: 'vendora',
+    provider_label: 'Vendora',
     status: 'stale'
   }
-  const id = 'provider-auth:primary:default:anthropic'
+  const id = 'provider-auth:primary:default:vendora'
   const visible = () => $notifications.get().some(item => item.id === id)
 
   try {
@@ -80,20 +80,20 @@ it('shows the same failure again after automatic recovery but honors manual dism
     expect(visible()).toBe(false)
 
     // Connection-scoped absent event must withdraw the connection-scoped toast.
-    const scopedId = 'provider-auth:gw-1:default:anthropic'
+    const scopedId = 'provider-auth:gw-1:default:vendora'
     handleProviderAuthChanged({ ...stale, checked_at: 10 }, 'gw-1')
     expect($notifications.get().some(item => item.id === scopedId)).toBe(true)
     handleProviderAuthChanged({ ...stale, checked_at: 11, status: 'absent' }, 'gw-1')
     expect($notifications.get().some(item => item.id === scopedId)).toBe(false)
 
     // Primary backend switch reset must withdraw primary stale toasts while keeping surviving secondary gateways.
-    handleProviderAuthChanged({ ...stale, checked_at: 12, provider: 'openai-codex', provider_label: 'OpenAI Codex' })
+    handleProviderAuthChanged({ ...stale, checked_at: 12, provider: 'vendorac', provider_label: 'Vendorac' })
     handleProviderAuthChanged({ ...stale, checked_at: 12 }, 'gw-secondary')
-    expect($notifications.get().some(item => item.id === 'provider-auth:primary:default:openai-codex')).toBe(true)
-    expect($notifications.get().some(item => item.id === 'provider-auth:gw-secondary:default:anthropic')).toBe(true)
+    expect($notifications.get().some(item => item.id === 'provider-auth:primary:default:vendorac')).toBe(true)
+    expect($notifications.get().some(item => item.id === 'provider-auth:gw-secondary:default:vendora')).toBe(true)
     resetProviderAuthHealthForGatewaySwitch()
-    expect($notifications.get().some(item => item.id === 'provider-auth:primary:default:openai-codex')).toBe(false)
-    expect($notifications.get().some(item => item.id === 'provider-auth:gw-secondary:default:anthropic')).toBe(true)
+    expect($notifications.get().some(item => item.id === 'provider-auth:primary:default:vendorac')).toBe(false)
+    expect($notifications.get().some(item => item.id === 'provider-auth:gw-secondary:default:vendora')).toBe(true)
   } finally {
     resetProviderAuthHealthForTests()
   }

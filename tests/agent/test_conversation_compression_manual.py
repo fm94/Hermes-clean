@@ -139,9 +139,9 @@ def _stored_agent(db, history, *, create=True):
         seed_session(db, "sid", "telegram", model="test/model")
     for message in history:
         seed_messages(db, "sid", {"role": message["role"], "content": message["content"]})
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, persistence=db, session_id="sid", skip_context_files=True, skip_memory=True)
     agent._compression_feasibility_checked = True
     return agent, conversation(db, "sid")

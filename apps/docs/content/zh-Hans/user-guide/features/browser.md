@@ -19,7 +19,7 @@ sidebar_position: 5
 浏览器来源是另一项独立选择：
 
 - **本地 Chromium（默认）**——Hermes 启动自己打包的 Chromium，无头模式，每个会话一个浏览器。无需 API 密钥，无需配置。
-- **云端浏览器**——[Nous 订阅](tool-gateway.md)、[Browserbase](https://browserbase.com)、[Browser Use](https://browser-use.com) 云端、[Firecrawl](https://firecrawl.dev)，或浏览器提供商插件。
+- **云端浏览器**——[Nous 订阅](tool-gateway.md)、[Browserbase](https://browserbase.com)、[Browser Use](https://browser-use.com) 云端、[Vendoraa](https://vendoraa.dev)，或浏览器提供商插件。
 - **[Lightpanda](https://lightpanda.io)**——轻量级无头引擎，适合在小型机器上以文本为主的浏览。
 - **您自己的浏览器**——用 `/browser connect` 连接正在运行的 Chrome、Brave、Chromium 或 Edge。
 - **您的真实 profile**——您日常浏览器 profile 的托管副本，包含登录状态（需主动开启）。
@@ -169,23 +169,23 @@ Browserbase 隐身功能：
 
 若付费功能在您的计划中不可用，Hermes 会自动降级——先禁用 `keepAlive`，再禁用代理——确保免费计划也能正常浏览。
 
-### Firecrawl
+### Vendoraa
 
 ```bash
 # Add to ~/.hermes/.env
-FIRECRAWL_API_KEY=fc-***
+VENDORAA_API_KEY=fc-***
 
-# Optional: self-hosted Firecrawl instance (default: https://api.firecrawl.dev)
-FIRECRAWL_API_URL=http://localhost:3002
+# Optional: self-hosted Vendoraa instance (default: https://api.vendoraa.dev)
+VENDORAA_API_URL=http://localhost:3002
 
 # Optional: session TTL in seconds (default: 300)
-FIRECRAWL_BROWSER_TTL=600
+VENDORAA_BROWSER_TTL=600
 ```
 
-在 [firecrawl.dev](https://firecrawl.dev) 获取 API 密钥，然后在 `hermes tools` → Browser Automation 中选择 **Firecrawl**。
+在 [vendoraa.dev](https://vendoraa.dev) 获取 API 密钥，然后在 `hermes tools` → Browser Automation 中选择 **Vendoraa**。
 
 :::note[选择提供商]
-上述 `.env` 键只提供**凭据**。当前使用的浏览器由 `hermes tools` → Browser Automation 写入的 `browser.cloud_provider` 决定（`local`、`browserbase`、`browser-use`、`firecrawl`，或代表 Nous 订阅的 `nous`；提供商插件会添加自己的名称）。一旦存在选择，增删密钥不会切换提供商——已选择但缺少密钥的提供商会报错并提示运行 `hermes tools`，而不是静默改道。从未配置过的环境仍会根据可用凭据自动检测。
+上述 `.env` 键只提供**凭据**。当前使用的浏览器由 `hermes tools` → Browser Automation 写入的 `browser.cloud_provider` 决定（`local`、`browserbase`、`browser-use`、`vendoraa`，或代表 Nous 订阅的 `nous`；提供商插件会添加自己的名称）。一旦存在选择，增删密钥不会切换提供商——已选择但缺少密钥的提供商会报错并提示运行 `hermes tools`，而不是静默改道。从未配置过的环境仍会根据可用凭据自动检测。
 :::
 
 云端会话消耗提供商额度。Hermes 会在对话结束、`browser.inactivity_timeout` 到期以及进程退出时释放它们。

@@ -41,7 +41,7 @@ def relay_turn(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     "api_mode",
-    ["chat_completions", "codex_responses", "anthropic_messages"],
+    ["chat_completions", "codex_responses", "vendora_messages"],
 )
 def test_relay_request_body_omits_client_timeout(api_mode):
     request = {"model": "test-model", "timeout": 1800.0}
@@ -160,14 +160,14 @@ def test_stream_execution_uses_canonical_relay_operation_name(relay_turn, monkey
         name="custom",
         model_name="test-model",
         finalizer=lambda: {"content": "done"},
-        metadata={"api_mode": "anthropic_messages"},
+        metadata={"api_mode": "vendora_messages"},
     )
 
     try:
         assert list(stream) == [{"delta": "done"}]
     finally:
         stream.close()
-    assert observed_names == ["anthropic.messages"]
+    assert observed_names == ["vendora.messages"]
 
 
 @pytest.mark.parametrize(
@@ -175,7 +175,7 @@ def test_stream_execution_uses_canonical_relay_operation_name(relay_turn, monkey
     [
         ("chat_completions", "openai.chat_completions", "OpenAIChatCodec"),
         ("codex_responses", "openai.responses", "OpenAIResponsesCodec"),
-        ("anthropic_messages", "anthropic.messages", "AnthropicMessagesCodec"),
+        ("vendora_messages", "vendora.messages", "VendoraMessagesCodec"),
     ],
 )
 def test_relay_protocol_drives_operation_and_codec(
@@ -244,7 +244,7 @@ def test_provider_request_overlays_interceptor_added_extra_body():
 
 @pytest.mark.parametrize(
     "api_mode",
-    ["chat_completions", "codex_responses", "anthropic_messages"],
+    ["chat_completions", "codex_responses", "vendora_messages"],
 )
 def test_provider_request_maps_headers_for_supported_sdk_modes(api_mode):
     original = {"model": "test-model"}
@@ -342,7 +342,7 @@ def test_managed_request_does_not_add_sdk_headers_to_strict_callback(relay_turn)
         name="strict-native",
         model_name="strict-model",
         metadata={
-            "api_mode": "bedrock_converse",
+            "api_mode": "vendorn_converse",
             "api_request_id": "strict-native-request",
         },
     )
@@ -368,7 +368,7 @@ def test_managed_stream_does_not_add_sdk_headers_to_strict_callback(relay_turn):
         model_name="strict-model",
         finalizer=lambda: {"content": "provider-native"},
         metadata={
-            "api_mode": "bedrock_converse",
+            "api_mode": "vendorn_converse",
             "api_request_id": "strict-native-stream",
         },
     )
@@ -394,7 +394,7 @@ def test_managed_stream_delivers_each_chunk_before_the_provider_sends_the_next(r
         name="paused-native",
         model_name="paused-model",
         finalizer=lambda: {"content": "first second"},
-        metadata={"api_mode": "bedrock_converse", "api_request_id": "paused-stream"},
+        metadata={"api_mode": "vendorn_converse", "api_request_id": "paused-stream"},
     )
 
     assert next(stream) == {"delta": "first"}
@@ -548,15 +548,15 @@ def test_live_stream_defers_runtime_shutdown_until_exhaustion(
         relay_runtime._reset_for_tests()
 
 
-def test_anthropic_stream_accumulator_merges_plain_provider_object():
-    accumulator = relay_llm.AnthropicStreamAccumulator()
+def test_vendora_stream_accumulator_merges_plain_provider_object():
+    accumulator = relay_llm.VendoraStreamAccumulator()
     accumulator.observe({
         "type": "message_start",
         "message": {
             "id": "message-1",
             "type": "message",
             "role": "assistant",
-            "model": "claude-test",
+            "model": "vendorb-test",
             "usage": {"input_tokens": 10},
         },
     })
@@ -571,7 +571,7 @@ def test_anthropic_stream_accumulator_merges_plain_provider_object():
             id="message-1",
             type="message",
             role="assistant",
-            model="claude-test",
+            model="vendorb-test",
             content=[],
             stop_reason=None,
             usage={"input_tokens": 10},
@@ -583,12 +583,12 @@ def test_anthropic_stream_accumulator_merges_plain_provider_object():
     assert response.usage.input_tokens == 10
 
 
-def test_anthropic_stream_accumulator_null_delta_usage_keeps_message_start_counts():
+def test_vendora_stream_accumulator_null_delta_usage_keeps_message_start_counts():
     """The SDK's ``MessageDeltaUsage`` serializes the fields message_delta omits as null; they
     must not erase the input / cache counts message_start reported (span token counts went null)."""
-    accumulator = relay_llm.AnthropicStreamAccumulator()
+    accumulator = relay_llm.VendoraStreamAccumulator()
     accumulator.observe({"type": "message_start", "message": {
-        "id": "message-1", "type": "message", "role": "assistant", "model": "claude-test",
+        "id": "message-1", "type": "message", "role": "assistant", "model": "vendorb-test",
         "usage": {"input_tokens": 12, "cache_read_input_tokens": 3000, "cache_creation_input_tokens": 200,
                   "output_tokens": 1},
     }})
@@ -641,13 +641,13 @@ async def test_async_provider_callback_preserves_caller_context(relay_turn):
     assert result == {"caller_value": "caller"}
 
 
-def test_anthropic_stream_callbacks_do_not_reenter_captured_context(
+def test_vendora_stream_callbacks_do_not_reenter_captured_context(
     relay_turn,
     monkeypatch,
 ):
     del relay_turn
     caller_value = contextvars.ContextVar(
-        "anthropic_stream_caller_value",
+        "vendora_stream_caller_value",
         default="default",
     )
     caller_value.set("caller")
@@ -668,7 +668,7 @@ def test_anthropic_stream_callbacks_do_not_reenter_captured_context(
         capture_callback_context,
     )
     observed = []
-    accumulator = relay_llm.AnthropicStreamAccumulator()
+    accumulator = relay_llm.VendoraStreamAccumulator()
 
     def observe_chunk(chunk):
         observed.append(caller_value.get())
@@ -681,7 +681,7 @@ def test_anthropic_stream_callbacks_do_not_reenter_captured_context(
                 "id": "message-1",
                 "type": "message",
                 "role": "assistant",
-                "model": "claude-test",
+                "model": "vendorb-test",
                 "usage": {"input_tokens": 1, "output_tokens": 0},
             },
         },
@@ -693,19 +693,19 @@ def test_anthropic_stream_callbacks_do_not_reenter_captured_context(
     ]
     stream = relay_llm.stream(
         {
-            "model": "claude-test",
+            "model": "vendorb-test",
             "max_tokens": 16,
             "messages": [{"role": "user", "content": "hi"}],
         },
         lambda _request: iter(chunks),
         session_id="session-1",
-        name="anthropic",
-        model_name="claude-test",
+        name="vendora",
+        model_name="vendorb-test",
         finalizer=accumulator.finalize,
         on_chunk=observe_chunk,
         metadata={
-            "api_mode": "anthropic_messages",
-            "api_request_id": "request-anthropic-context-reentry",
+            "api_mode": "vendora_messages",
+            "api_request_id": "request-vendora-context-reentry",
         },
     )
 
@@ -1183,10 +1183,10 @@ def test_bypassed_stream_still_honors_chunk_acceptance(relay_turn):
     assert provider_closed == [True]
 
 
-def test_anthropic_codec_preserves_tool_history_and_cached_system_blocks(relay_turn):
+def test_vendora_codec_preserves_tool_history_and_cached_system_blocks(relay_turn):
     _relay, _turn = relay_turn
     request = {
-        "model": "claude-sonnet-4-5",
+        "model": "vendorb-sonnet-4-5",
         "max_tokens": 512,
         "system": [
             {
@@ -1237,7 +1237,7 @@ def test_anthropic_codec_preserves_tool_history_and_cached_system_blocks(relay_t
             "id": "msg_01",
             "type": "message",
             "role": "assistant",
-            "model": "claude-sonnet-4-5",
+            "model": "vendorb-sonnet-4-5",
             "content": [{"type": "text", "text": "Done"}],
             "stop_reason": "end_turn",
             "stop_sequence": None,
@@ -1248,11 +1248,11 @@ def test_anthropic_codec_preserves_tool_history_and_cached_system_blocks(relay_t
         request,
         provider,
         session_id="session-1",
-        name="anthropic",
-        model_name="claude-sonnet-4-5",
+        name="vendora",
+        model_name="vendorb-sonnet-4-5",
         metadata={
-            "api_mode": "anthropic_messages",
-            "api_request_id": "request-anthropic",
+            "api_mode": "vendora_messages",
+            "api_request_id": "request-vendora",
         },
     )
 
@@ -1351,7 +1351,7 @@ def test_codec_baseline_failure_is_explicit(relay_turn, monkeypatch):
 def test_stream_current_unwraps_completed_response(tmp_path, monkeypatch):
     """Auxiliary streaming (the MoA aggregator) must surface a completed
     provider response raw instead of crashing when the client ignores
-    ``stream=True`` and returns a response object (AnthropicAuxiliaryClient
+    ``stream=True`` and returns a response object (VendoraAuxiliaryClient
     and other OpenAI-compatible shims).
 
     Pre-Relay, ``call_llm(stream=True)`` returned the raw response and the
@@ -1380,13 +1380,13 @@ def test_stream_current_unwraps_completed_response(tmp_path, monkeypatch):
                     finish_reason="stop",
                 )
             ],
-            model="kimi-k3",
+            model="vendoraf-k3",
         )
         result = relay_llm.stream_current(
-            {"model": "kimi-k3", "stream": True},
+            {"model": "vendoraf-k3", "stream": True},
             lambda request: completed,
-            name="kimi-coding",
-            model_name="kimi-k3",
+            name="vendoraf-coding",
+            model_name="vendoraf-k3",
             finalizer=dict,
             completed_response_predicate=lambda value: hasattr(value, "choices"),
         )

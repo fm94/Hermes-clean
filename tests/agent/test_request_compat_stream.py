@@ -12,7 +12,7 @@ pytestmark = pytest.mark.usefixtures("offline")
 
 @pytest.mark.parametrize("provider,model,url,attrs,expected", [
     ("custom", "my-model", "https://llm.example.com/v1", {}, True),
-    ("gemini", "gemini-3-pro", "https://generativelanguage.googleapis.com/v1beta", {}, False),
+    ("vendord", "vendord-3-pro", "https://generativelanguage.googleapis.com/v1beta", {}, False),
     ("custom", "my-model", "https://llm.example.com/v1", {"_stream_options_unsupported": True}, False),
 ])
 def test_stream_open_usage(provider, model, url, attrs, expected):

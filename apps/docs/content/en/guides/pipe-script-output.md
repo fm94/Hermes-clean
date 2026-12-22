@@ -84,7 +84,7 @@ hermes send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
 
 Any platform Hermes ships adapters for works as a target:
 `telegram`, `discord`, `slack`, `signal`, `sms`, `whatsapp`, `matrix`,
-`mattermost`, `feishu`, `dingtalk`, `wecom`, `weixin`, `email`, and
+`mattermost`, `vendorbd`, `vendorbc`, `vendorba`, `vendoray`, `email`, and
 others.
 
 ### Exit Codes

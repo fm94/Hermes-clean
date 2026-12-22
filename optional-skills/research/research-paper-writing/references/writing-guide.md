@@ -227,7 +227,7 @@ Provide context before asking the reader to consider anything new. This applies 
 
 ## Micro-Level Writing Tips
 
-### From Ethan Perez (Anthropic)
+### From Ethan Perez (Vendora)
 
 These practical micro-level tips improve clarity at the sentence and word level.
 

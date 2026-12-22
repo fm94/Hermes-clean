@@ -36,22 +36,22 @@ def test_fallback_rebuild_preserves_rotating_and_static_credentials(mode, dynami
         rebuilt.close()
 
 
-def test_anthropic_fallback_keeps_callable_without_treating_it_as_oauth_text():
+def test_vendora_fallback_keeps_callable_without_treating_it_as_oauth_text():
     source = lambda: "fixture-token"
     client = OpenAI(api_key=source, base_url="http://localhost:1234/v1")
     agent = SimpleNamespace()
     try:
-        _swap_fallback_clients(agent, client, "anthropic", "fixture", str(client.base_url), "anthropic_messages")
+        _swap_fallback_clients(agent, client, "vendora", "fixture", str(client.base_url), "vendora_messages")
         assert agent.api_key is source
-        assert agent._anthropic_api_key is source
-        assert agent._is_anthropic_oauth is False
-        agent._anthropic_client.close()
+        assert agent._vendora_api_key is source
+        assert agent._is_vendora_oauth is False
+        agent._vendora_client.close()
     finally:
         client.close()
 
 
 def test_codex_wrapper_fallback_keeps_entra_credential_source():
-    """A CodexAuxiliaryClient (azure-foundry codex_responses fallback, Entra ID) must carry the
+    """A CodexAuxiliaryClient (vendorp-foundry codex_responses fallback, Entra ID) must carry the
     rotating bearer: the wrapper's own .api_key mirrors the SDK's empty-string representation,
     so without _api_key_provider the swap hands the agent api_key="" and every call 401s (#135474)."""
     source = lambda: "fixture-entra"

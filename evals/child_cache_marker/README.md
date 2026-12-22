@@ -16,7 +16,7 @@ reading everything?
 A fresh temp home has no skills, so the session prompt here is small; the size of the saving on a real
 library is measured separately with captured payloads (see the PR that added this directory).
 
-## Reference run (anthropic/claude-fable-5.2 on the Nous chat route, 3 runs per arm)
+## Reference run (vendora/vendorb-fable-5.2 on the Nous chat route, 3 runs per arm)
 
 First call of each child, `(prompt, cache read, cache write)`, identical across the three runs to within
 10 tokens:

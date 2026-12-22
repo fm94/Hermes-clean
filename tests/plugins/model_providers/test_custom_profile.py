@@ -1,19 +1,19 @@
 """Unit tests for the custom provider profile's reasoning wiring.
 
 ``provider=custom`` covers any OpenAI-compatible endpoint the user points
-Hermes at — local Ollama, vLLM, llama.cpp, and hosted reasoning APIs like
-GLM-5.2 on Volcengine ARK. Before #57601's salvage, ``CustomProfile`` emitted
+Hermes at — local Vendorx, vLLM, llama.cpp, and hosted reasoning APIs like
+VENDORAJ-5.2 on Vendorat ARK. Before #57601's salvage, ``CustomProfile`` emitted
 nothing when reasoning was *enabled*, so a configured ``reasoning_effort``
 was silently dropped for every custom endpoint.
 
 These tests pin the wire-shape contract:
-    - disabled on Ollama  → extra_body.think = False + reasoning_effort=none
+    - disabled on Vendorx  → extra_body.think = False + reasoning_effort=none
     - disabled elsewhere  → reasoning_effort=none, no think (strict APIs 422)
     - enabled + effort    → top-level reasoning_effort (native OpenAI-compat
-                          format GLM/ARK expect), passed through verbatim
+                          format VENDORAJ/ARK expect), passed through verbatim
                           including ``max``/``xhigh``
     - enabled + no effort → nothing emitted (endpoint's server default applies)
-    - ollama_num_ctx      → extra_body.options.num_ctx, orthogonal to reasoning
+    - vendorx_num_ctx      → extra_body.options.num_ctx, orthogonal to reasoning
 """
 
 from __future__ import annotations
@@ -44,51 +44,51 @@ class TestCustomReasoningWireShape:
     def test_no_reasoning_config_emits_nothing(self, custom_profile):
         """Unset reasoning → omit everything so the endpoint's default applies."""
         eb, tl = custom_profile.build_api_kwargs_extras(
-            reasoning_config=None, model="glm-5.2"
+            reasoning_config=None, model="vendoraj-5.2"
         )
         assert eb == {}
         assert tl == {}
 
     def test_disabled_sends_think_false(self, custom_profile):
-        """enabled=False on an Ollama URL → reasoning_effort='none' + think=False.
+        """enabled=False on an Vendorx URL → reasoning_effort='none' + think=False.
 
-        Both fields are required on Ollama: /v1/chat/completions silently
-        ignores extra_body.think (only /api/chat honours it — ollama#14820)
+        Both fields are required on Vendorx: /v1/chat/completions silently
+        ignores extra_body.think (only /api/chat honours it — vendorx#14820)
         but respects top-level reasoning_effort (#25758). think=False stays
         for proxies and the native /api/chat path.
         """
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
-            model="qwen3",
+            model="vendorag3",
             base_url="http://127.0.0.1:11434/v1",
         )
         assert eb == {"think": False}
         assert tl == {"reasoning_effort": "none"}
 
     def test_effort_none_sends_think_false(self, custom_profile):
-        """effort='none' is the disable alias → same dual emission on Ollama."""
+        """effort='none' is the disable alias → same dual emission on Vendorx."""
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": True, "effort": "none"},
-            model="qwen3",
+            model="vendorag3",
             base_url="http://localhost:11434/v1",
         )
         assert eb == {"think": False}
         assert tl == {"reasoning_effort": "none"}
 
-    def test_disabled_omits_think_on_mistral(self, custom_profile):
+    def test_disabled_omits_think_on_vendorg(self, custom_profile):
         """Strict OpenAI-compat hosts forbid extra ``think`` (HTTP 422)."""
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": True, "effort": "none"},
-            model="mistral-small-latest",
-            base_url="https://api.mistral.ai/v1",
+            model="vendorg-small-latest",
+            base_url="https://api.vendorg.ai/v1",
         )
         assert "think" not in eb
         assert tl == {"reasoning_effort": "none"}
 
     def test_disabled_omits_think_without_base_url(self, custom_profile):
-        """Unknown custom endpoint — do not send the Ollama-only flag."""
+        """Unknown custom endpoint — do not send the Vendorx-only flag."""
         eb, tl = custom_profile.build_api_kwargs_extras(
-            reasoning_config={"enabled": False}, model="glm-5.2"
+            reasoning_config={"enabled": False}, model="vendoraj-5.2"
         )
         assert "think" not in eb
         assert tl == {"reasoning_effort": "none"}
@@ -98,10 +98,10 @@ class TestCustomReasoningWireShape:
         [
             "http://127.0.0.1:8080/v1",
             "http://localhost:1234/v1",
-            "https://api.groq.com/openai/v1",
+            "https://api.vendorh.com/openai/v1",
         ],
     )
-    def test_disabled_omits_think_on_non_ollama_relays(self, custom_profile, base_url):
+    def test_disabled_omits_think_on_non_vendorx_relays(self, custom_profile, base_url):
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"effort": "none"},
             model="llama3",
@@ -110,11 +110,11 @@ class TestCustomReasoningWireShape:
         assert "think" not in eb
         assert tl == {"reasoning_effort": "none"}
 
-    def test_disabled_sends_think_false_on_ollama_cloud_host(self, custom_profile):
+    def test_disabled_sends_think_false_on_vendorx_cloud_host(self, custom_profile):
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
-            model="qwen3",
-            base_url="https://ollama.com/v1",
+            model="vendorag3",
+            base_url="https://vendorx.com/v1",
         )
         assert eb == {"think": False}
         assert tl == {"reasoning_effort": "none"}
@@ -132,12 +132,12 @@ class TestCustomReasoningWireShape:
 
         The OpenAI client accepts ``http://myhost:99999/v1`` at construction
         (only httpx fails later), so these URLs reach ``build_api_kwargs_extras``
-        in production. The heuristic must treat them as non-Ollama rather than
+        in production. The heuristic must treat them as non-Vendorx rather than
         killing the kwargs build.
         """
         eb, tl = custom_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
-            model="qwen3",
+            model="vendorag3",
             base_url=base_url,
         )
         assert "think" not in eb
@@ -149,12 +149,12 @@ class TestCustomReasoningWireShape:
     def test_enabled_effort_goes_top_level(self, custom_profile, effort):
         """enabled + effort → TOP-LEVEL reasoning_effort, passed through verbatim.
 
-        GLM-5.2/ARK and OpenAI-compatible reasoning APIs read reasoning_effort
-        as a top-level string, not nested in extra_body. ``max`` is GLM's
+        VENDORAJ-5.2/ARK and OpenAI-compatible reasoning APIs read reasoning_effort
+        as a top-level string, not nested in extra_body. ``max`` is VENDORAJ's
         native deep-reasoning level and must survive.
         """
         eb, tl = custom_profile.build_api_kwargs_extras(
-            reasoning_config={"enabled": True, "effort": effort}, model="glm-5.2"
+            reasoning_config={"enabled": True, "effort": effort}, model="vendoraj-5.2"
         )
         assert tl == {"reasoning_effort": effort}
         assert "reasoning_effort" not in eb
@@ -162,10 +162,10 @@ class TestCustomReasoningWireShape:
 
 
     def test_does_not_force_think_true_on_enable(self, custom_profile):
-        """We must never send think=True on enable — it's Ollama-only and
-        would 400 on GLM/vLLM endpoints that don't recognize it."""
+        """We must never send think=True on enable — it's Vendorx-only and
+        would 400 on VENDORAJ/vLLM endpoints that don't recognize it."""
         eb, _ = custom_profile.build_api_kwargs_extras(
-            reasoning_config={"enabled": True, "effort": "high"}, model="glm-5.2"
+            reasoning_config={"enabled": True, "effort": "high"}, model="vendoraj-5.2"
         )
         assert eb.get("think") is not True
 
@@ -173,28 +173,28 @@ class TestCustomReasoningWireShape:
         "reasoning_config, expected",
         [({"enabled": True, "effort": "high"}, "default"), ({"enabled": False, "effort": "medium"}, "none")],
     )
-    def test_groq_host_clamps_effort_to_groq_vocabulary(self, custom_profile, reasoning_config, expected):
-        """api.groq.com accepts top-level reasoning_effort only as 'none' / 'default' (#75089).
+    def test_vendorh_host_clamps_effort_to_vendorh_vocabulary(self, custom_profile, reasoning_config, expected):
+        """api.vendorh.com accepts top-level reasoning_effort only as 'none' / 'default' (#75089).
 
         Drives the main transport so the clamp is proven where production reads it.
         """
         from agent.transports.chat_completions import ChatCompletionsTransport
 
         kwargs = ChatCompletionsTransport().build_kwargs(
-            model="qwen/qwen3.6-27b", messages=[{"role": "user", "content": "ping"}], tools=None,
+            model="vendorag/vendorag3.6-27b", messages=[{"role": "user", "content": "ping"}], tools=None,
             provider_profile=custom_profile, reasoning_config=reasoning_config,
-            base_url="https://api.groq.com/openai/v1", provider_name="custom",
+            base_url="https://api.vendorh.com/openai/v1", provider_name="custom",
         )
         assert kwargs["reasoning_effort"] == expected
         assert "think" not in kwargs.get("extra_body", {}) and "reasoning" not in kwargs.get("extra_body", {})
 
 
 class TestCustomReasoningWithNumCtx:
-    """Ollama num_ctx and reasoning are independent and compose."""
+    """Vendorx num_ctx and reasoning are independent and compose."""
 
     def test_num_ctx_alone(self, custom_profile):
         eb, tl = custom_profile.build_api_kwargs_extras(
-            reasoning_config=None, ollama_num_ctx=8192, model="qwen3"
+            reasoning_config=None, vendorx_num_ctx=8192, model="vendorag3"
         )
         assert eb == {"options": {"num_ctx": 8192}}
         assert tl == {}
@@ -216,7 +216,7 @@ class TestCustomResponsesEffortVocabulary:
             reasoning_config=reasoning, base_url="https://relay.example/v1"
         )
         effort, enabled = _resolve_reasoning(
-            "deepseek-flash",
+            "vendorad-flash",
             {"provider": "custom:relay", "base_url": "https://relay.example/v1", "reasoning_config": reasoning},
         )
         assert (effort, enabled) == (top_level["reasoning_effort"], True) == ("max", True)

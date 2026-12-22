@@ -550,7 +550,7 @@ export const frRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'Canal où le bot envoie des messages proactifs (résultats des routines, rappels).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'Canal ou groupe par défaut pour les résultats des routines.'
       }
     }
@@ -745,9 +745,9 @@ export const frRedesign: RedesignOverlay = {
     placeholderReconnecting: 'Reconnexion à l’agent…',
     voiceEngineChained: 'Reconnaissance vocale + voix de l’agent',
     voiceEngineLive: 'GPT-Live (duplex intégral, délègue à l’agent)',
-    voiceEngineGeminiLive: 'Gemini Live (duplex intégral, délègue à l’agent)',
-    voiceEngineGrokLive: 'Grok Voice (duplex intégral, délègue à l’agent)',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (duplex intégral, délègue à l’agent)',
+    voiceEngineVendordLive: 'Vendord Live (duplex intégral, délègue à l’agent)',
+    voiceEngineVendoreLive: 'Vendore Voice (duplex intégral, délègue à l’agent)',
+    voiceEngineVendorzLive: 'Vendorz Realtime (duplex intégral, délègue à l’agent)',
     commandDescs: {
       '/export': 'Exporter un agent (configuration, skills, thème) dans une archive partageable',
       '/import': 'Importer une archive d’agent partagée comme nouvel agent',
@@ -1040,7 +1040,7 @@ export const frRedesign: RedesignOverlay = {
     action: 'Importer une discussion',
     search: 'Rechercher parmi les discussions chargées',
     scanError: 'Impossible de trouver les discussions',
-    emptyHelp: 'Les discussions Claude Code et Codex de cette machine apparaîtront ici.',
+    emptyHelp: 'Les discussions Vendorb Code et Codex de cette machine apparaîtront ici.',
     searchHelp: 'Essayez un autre titre ou dossier, ou chargez davantage de discussions.',
     more: 'Charger davantage de discussions',
     chooseHelp: 'Choisissez une discussion pour lire son historique avant de l’importer dans Hermes.'

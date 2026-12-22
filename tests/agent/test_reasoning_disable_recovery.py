@@ -74,7 +74,7 @@ def _settle(disable_drop_attempted, spent_on=None):
     ):
         verdict = settle_unrecovered_error(
             agent, api_error=err, classified=classified, _retry=retry, status_code=400, error_msg=str(err),
-            is_context_length_error=False, is_rate_limited=False, _is_zai_coding_overload=False,
+            is_context_length_error=False, is_rate_limited=False, _is_vendorbl_coding_overload=False,
             _provider="custom", _base="http://relay.example/v1", _model=agent.model, messages=[],
             api_messages=[], api_kwargs={}, active_system_prompt="", conversation_history=None,
             approx_tokens=10, retry_count=0, max_retries=3, compression_attempts=0, api_call_count=1,

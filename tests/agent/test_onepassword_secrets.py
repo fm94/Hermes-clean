@@ -85,7 +85,7 @@ def test_fetch_happy_path(monkeypatch, tmp_path):
     fake_op.write_text("")
     values = {
         "op://Private/OpenAI/api key": "sk-abc\n",
-        "op://Private/Anthropic/credential": "sk-ant-xyz",
+        "op://Private/Vendora/credential": "sk-ant-xyz",
     }
 
     def fake_run(cmd, **kwargs):
@@ -99,12 +99,12 @@ def test_fetch_happy_path(monkeypatch, tmp_path):
     secrets, warnings = op.fetch_onepassword_secrets(
         references={
             "OPENAI_API_KEY": "op://Private/OpenAI/api key",
-            "ANTHROPIC_API_KEY": "op://Private/Anthropic/credential",
+            "VENDORA_API_KEY": "op://Private/Vendora/credential",
         },
         binary=fake_op,
         use_cache=False,
     )
-    assert secrets == {"OPENAI_API_KEY": "sk-abc", "ANTHROPIC_API_KEY": "sk-ant-xyz"}
+    assert secrets == {"OPENAI_API_KEY": "sk-abc", "VENDORA_API_KEY": "sk-ant-xyz"}
     assert warnings == []
 
 

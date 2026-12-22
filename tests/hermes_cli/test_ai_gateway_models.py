@@ -34,7 +34,7 @@ def test_ai_gateway_pricing_translates_input_output_to_prompt_completion():
     payload = {
         "data": [
             {
-                "id": "moonshotai/kimi-k2.5",
+                "id": "vendoraeai/vendoraf-k2.5",
                 "type": "language",
                 "pricing": {
                     "input": "0.0000006",
@@ -48,7 +48,7 @@ def test_ai_gateway_pricing_translates_input_output_to_prompt_completion():
     with patch("urllib.request.urlopen", return_value=_mock_urlopen(payload)):
         result = fetch_ai_gateway_pricing(force_refresh=True)
 
-    entry = result["moonshotai/kimi-k2.5"]
+    entry = result["vendoraeai/vendoraf-k2.5"]
     assert entry["prompt"] == "0.0000006"
     assert entry["completion"] == "0.0000025"
     assert entry["input_cache_read"] == "0.00000015"
@@ -119,30 +119,30 @@ def test_fetch_ai_gateway_models_tags_free_models():
     assert by_id[second_id] == "free"
 
 
-def test_free_moonshot_model_auto_promoted_to_top_even_if_not_curated():
+def test_free_vendorae_model_auto_promoted_to_top_even_if_not_curated():
     _reset_caches()
     first_curated = VERCEL_AI_GATEWAY_MODELS[0][0]
-    unlisted_free_moonshot = "moonshotai/kimi-coder-free-preview"
+    unlisted_free_vendorae = "vendoraeai/vendoraf-coder-free-preview"
     payload = {
         "data": [
             {"id": first_curated, "pricing": {"input": "0.001", "output": "0.002"}},
-            {"id": unlisted_free_moonshot, "pricing": {"input": "0", "output": "0"}},
+            {"id": unlisted_free_vendorae, "pricing": {"input": "0", "output": "0"}},
         ]
     }
     with patch("hermes_cli.models._urlopen_model_catalog_request", return_value=_mock_urlopen(payload)):
         result = fetch_ai_gateway_models(force_refresh=True)
 
-    assert result[0] == (unlisted_free_moonshot, "recommended")
+    assert result[0] == (unlisted_free_vendorae, "recommended")
     assert any(mid == first_curated for mid, _ in result)
 
 
-def test_paid_moonshot_does_not_get_auto_promoted():
+def test_paid_vendorae_does_not_get_auto_promoted():
     _reset_caches()
     first_curated = VERCEL_AI_GATEWAY_MODELS[0][0]
     payload = {
         "data": [
             {"id": first_curated, "pricing": {"input": "0.001", "output": "0.002"}},
-            {"id": "moonshotai/some-paid-variant", "pricing": {"input": "0.001", "output": "0.002"}},
+            {"id": "vendoraeai/some-paid-variant", "pricing": {"input": "0.001", "output": "0.002"}},
         ]
     }
     with patch("hermes_cli.models._urlopen_model_catalog_request", return_value=_mock_urlopen(payload)):

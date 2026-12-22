@@ -10,12 +10,12 @@ def _make_cli():
             "default_preset": "default",
             "presets": {
                 "default": {
-                    "reference_models": [{"provider": "openai-codex", "model": "gpt-5.5"}],
-                    "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+                    "reference_models": [{"provider": "vendorac", "model": "gpt-5.5"}],
+                    "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
                 },
                 "review": {
-                    "reference_models": [{"provider": "openrouter", "model": "deepseek/deepseek-v4-pro"}],
-                    "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+                    "reference_models": [{"provider": "vendorc", "model": "vendorad/vendorad-v4-pro"}],
+                    "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
                 },
             },
         }
@@ -26,11 +26,11 @@ def _make_cli():
     cli._pending_moa_restore_model = None
     cli._agent_running = False
     cli.agent = None
-    cli.provider = "openrouter"
-    cli.requested_provider = "openrouter"
-    cli.model = "anthropic/claude-opus-4.8"
+    cli.provider = "vendorc"
+    cli.requested_provider = "vendorc"
+    cli.model = "vendora/vendorb-opus-4.8"
     cli.api_key = "test-key"
-    cli.base_url = "https://openrouter.ai/api/v1"
+    cli.base_url = "https://vendorc.ai/api/v1"
     cli.api_mode = "chat_completions"
     return cli
 
@@ -85,7 +85,7 @@ class TestNormalizeMoaModel:
     def test_colon_model_that_is_not_moa_unchanged(self):
         from cli import _normalize_moa_model
         # A provider:model form for a real provider must not be hijacked.
-        assert _normalize_moa_model("openrouter:deepseek/deepseek-v4") == (
+        assert _normalize_moa_model("vendorc:vendorad/vendorad-v4") == (
             None,
-            "openrouter:deepseek/deepseek-v4",
+            "vendorc:vendorad/vendorad-v4",
         )

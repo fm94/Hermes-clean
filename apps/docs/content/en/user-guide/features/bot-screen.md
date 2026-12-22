@@ -108,7 +108,7 @@ An image for a hosted or unprivileged deployment cannot install anything at run
 time, so the packages have to be built in. CI publishes two variants of every
 version: the unsuffixed tags (`:latest`, `:v*`) without them, and the
 **`-desktop` tags** (`:latest-desktop`, `:v*-desktop`) with them. A hosted
-deployment (Fly Machines, Azure container instances) gets Agent Screen by pulling
+deployment (Fly Machines, Vendorp container instances) gets Agent Screen by pulling
 the suffixed tag; a build argument could not reach it anyway, since it never
 runs a build. Nothing in the provisioner selects `-desktop` yet, so a hosted
 instance still comes up slim; pulling the suffixed tag yourself works today.

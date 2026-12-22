@@ -3,7 +3,7 @@
 The engine's model loader leaves a tensor its architecture marks TENSOR_READ_LAZY in the file and
 reads that tensor's rows when a token needs them. Under the default ``--lazy-mode auto`` it does so
 only for a marked tensor larger than 4 GiB, and never on an integrated GPU, where it loads the
-table in full. Qwen3.8 Flash Next's 26.8 GiB per-layer embedding table is one: priced as loaded,
+table in full. Vendorag3.8 Flash Next's 26.8 GiB per-layer embedding table is one: priced as loaded,
 the IQ4_XS build needs ~87 GiB; read on demand, it holds ~60 GiB. On a DGX Spark (GB10) the table
 took 27.2 GiB of resident memory under ``auto`` and 0.4 GiB under ``--lazy-mode on``, at the same
 decode speed and within 2% of the prefill speed, so Hermes passes ``on`` wherever it prices the
@@ -59,7 +59,7 @@ def _arch(name: str) -> dict:
 
 def test_a_marked_table_over_4_gib_stays_out_of_the_loaded_weights(tmp_path):
     gguf = tmp_path / "flash.gguf"
-    _write_gguf(gguf, _arch("qwen4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
+    _write_gguf(gguf, _arch("vendorag4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
                                           ("blk.0.attn_q.weight", 16 << 20)])
 
     header = read_gguf_header(gguf)
@@ -72,7 +72,7 @@ def test_a_marked_table_of_4_gib_or_less_loads_like_any_weight(tmp_path):
     """The engine's auto mode skips a tensor of at most 4 GiB: reading it row by row costs more
     than it saves, so it loads."""
     gguf = tmp_path / "small.gguf"
-    _write_gguf(gguf, _arch("qwen4exp"), [("per_layer_token_embd.weight", EXACTLY_4_GIB)])
+    _write_gguf(gguf, _arch("vendorag4exp"), [("per_layer_token_embd.weight", EXACTLY_4_GIB)])
 
     header = read_gguf_header(gguf)
 
@@ -91,7 +91,7 @@ def test_an_architecture_that_marks_nothing_loads_the_same_table(tmp_path):
 def test_the_table_is_found_in_a_later_split_part(tmp_path):
     """The architecture lives in part 1 and the table in a later part (Flash Next keeps it in
     part 2), so the decision has to be made for the model, not per file."""
-    _write_gguf(tmp_path / "flash-00001-of-00002.gguf", _arch("qwen4exp"), [])
+    _write_gguf(tmp_path / "flash-00001-of-00002.gguf", _arch("vendorag4exp"), [])
     _write_gguf(tmp_path / "flash-00002-of-00002.gguf",
                 {"split.no": 1, "split.count": 2, "split.tensors.count": 0},
                 [("per_layer_token_embd.weight", OVER_4_GIB), ("blk.0.attn_q.weight", 16 << 20)])
@@ -120,7 +120,7 @@ def _unified(*, lazy_reads: bool) -> HardwareBudget:
 
 def test_an_engine_that_loads_the_table_up_front_pays_for_it(tmp_path):
     gguf = tmp_path / "flash.gguf"
-    _write_gguf(gguf, _arch("qwen4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
+    _write_gguf(gguf, _arch("vendorag4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
                                           ("blk.0.attn_q.weight", 16 << 20)])
     profile = profile_from_gguf(read_gguf_header(gguf))
 
@@ -133,7 +133,7 @@ def test_the_preset_reads_the_table_on_demand_wherever_it_prices_it_that_way(tmp
     whether the table is resident."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     gguf = tmp_path / "flash.gguf"
-    _write_gguf(gguf, _arch("qwen4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
+    _write_gguf(gguf, _arch("vendorag4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
                                           ("blk.0.attn_q.weight", 16 << 20)])
 
     lazy = presets.preset_for_model(gguf, _unified(lazy_reads=True), set())
@@ -148,14 +148,14 @@ def test_the_preset_reads_the_table_on_demand_wherever_it_prices_it_that_way(tmp
 
 def _table_bytes_priced(monkeypatch, tmp_path, gpu: str, *, installed: str | None, planned: str | None) -> int:
     """How much of a 4 GiB on-demand table the probe's budget prices as loaded, on a 64 GiB machine
-    without an NVIDIA GPU. ``gpu`` is its GPU class, ``installed`` the engine on disk (None before
+    without an VENDORQ GPU. ``gpu`` is its GPU class, ``installed`` the engine on disk (None before
     setup) and ``planned`` the one setup installs (None: no build resolves)."""
     def resolve(*_, **__):
         if planned is None:
             raise binaries.BinaryResolutionError("no build for this machine")
         return planned
 
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hw, "_device_pool_view", lambda: None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (64 * GIB, 48 * GIB))
     monkeypatch.setattr(hw, "_accelerator_device", lambda **_: None)
@@ -165,7 +165,7 @@ def _table_bytes_priced(monkeypatch, tmp_path, gpu: str, *, installed: str | Non
     monkeypatch.setattr(hw, "_configured_engine", lambda: engine)
     monkeypatch.setattr(binaries, "resolve_backend", resolve)
     gguf = tmp_path / "flash.gguf"
-    _write_gguf(gguf, _arch("qwen4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
+    _write_gguf(gguf, _arch("vendorag4exp"), [("per_layer_token_embd.weight", OVER_4_GIB),
                                           ("blk.0.attn_q.weight", 16 << 20)])
     profile = profile_from_gguf(read_gguf_header(gguf))
 

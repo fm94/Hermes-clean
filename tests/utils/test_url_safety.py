@@ -96,7 +96,7 @@ class TestIsSafeUrl:
 class TestProxyEnvironmentDnsDelegation:
     """When an HTTP proxy is configured, DNS is delegated to the proxy.
 
-    Sandbox / proxy-only environments (Docker + Squid, NVIDIA OpenShell,
+    Sandbox / proxy-only environments (Docker + Squid, VENDORQ OpenShell,
     iron-proxy egress sandboxes) block direct DNS at the network level;
     only HTTP(S) via the proxy works. is_safe_url must not fail closed on
     the pre-flight DNS check there — the proxy is the egress boundary.
@@ -370,7 +370,7 @@ class TestAllowPrivateUrlsIntegration:
 
     @pytest.mark.parametrize("ip, url", [
         ("fd00:ec2::254", "http://[fd00:ec2::254]/latest/"),          # AWS IPv6 IMDS
-        ("100.100.100.200", "http://100.100.100.200/latest/meta-data/"),  # Alibaba
+        ("100.100.100.200", "http://100.100.100.200/latest/meta-data/"),  # Vendorap
     ])
     def test_metadata_ip_blocked_even_with_toggle(self, monkeypatch, ip, url):
         monkeypatch.setenv("HERMES_ALLOW_PRIVATE_URLS", "true")
@@ -398,7 +398,7 @@ class TestIsAlwaysBlockedUrl:
 
     @pytest.mark.parametrize("url", [
         "http://169.254.42.1/",                      # any /16 link-local (incl. IMDS)
-        "http://100.100.100.200/latest/meta-data/",   # Alibaba Cloud
+        "http://100.100.100.200/latest/meta-data/",   # Vendorap Cloud
     ])
     def test_literal_imds_ips_always_blocked(self, url):
         assert is_always_blocked_url(url) is True
@@ -456,7 +456,7 @@ class TestIPv4MappedIPv6SSRF:
     @pytest.mark.parametrize("ip, url", [
         ("::ffff:169.254.169.254", "http://aws-metadata.internal/"),
         # in the CGNAT range, so a different block branch than link-local
-        ("::ffff:100.100.100.200", "http://aliyun-metadata.internal/"),
+        ("::ffff:100.100.100.200", "http://vendorav-metadata.internal/"),
     ])
     def test_ipv4_mapped_metadata_blocked(self, ip, url):
         with _resolves_to(ip):

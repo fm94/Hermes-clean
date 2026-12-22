@@ -14,7 +14,7 @@ def _write_auth_store(tmp_path, payload: dict) -> None:
 def test_key_rotation_clears_exhausted_status(tmp_path, monkeypatch):
     """Replacing an exhausted API key via _upsert_entry resets last_status.
 
-    Regression: `hermes setup` saves a new OPENROUTER_API_KEY to .env, which
+    Regression: `hermes setup` saves a new VENDORC_API_KEY to .env, which
     triggers _seed_from_env → _upsert_entry.  If the existing pool entry was
     marked exhausted (e.g. from a rate-limit on the old key), the stale status
     was preserved on the new key — making the pool appear unusable even though
@@ -26,13 +26,13 @@ def test_key_rotation_clears_exhausted_status(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "openrouter": [
+                "vendorc": [
                     {
                         "id": "cred-1",
-                        "label": "OPENROUTER_API_KEY",
+                        "label": "VENDORC_API_KEY",
                         "auth_type": "api_key",
                         "priority": 0,
-                        "source": "env:OPENROUTER_API_KEY",
+                        "source": "env:VENDORC_API_KEY",
                         "access_token": "old-key",
                         "last_status": "exhausted",
                         "last_status_at": 1000.0,
@@ -47,11 +47,11 @@ def test_key_rotation_clears_exhausted_status(tmp_path, monkeypatch):
     )
 
     # Simulate the user rotating their key (new value in env)
-    monkeypatch.setenv("OPENROUTER_API_KEY", "new-rotated-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "new-rotated-key")
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None, "Pool should have a usable entry after key rotation"
@@ -72,13 +72,13 @@ def test_same_key_preserves_exhausted_status(tmp_path, monkeypatch):
     from agent.credential_pool.seeding import _upsert_entry
 
     existing = PooledCredential.from_dict(
-        "openrouter",
+        "vendorc",
         {
             "id": "cred-1",
-            "label": "OPENROUTER_API_KEY",
+            "label": "VENDORC_API_KEY",
             "auth_type": "api_key",
             "priority": 0,
-            "source": "env:OPENROUTER_API_KEY",
+            "source": "env:VENDORC_API_KEY",
             "access_token": "same-key",
             "last_status": "exhausted",
             "last_status_at": 1000.0,
@@ -93,10 +93,10 @@ def test_same_key_preserves_exhausted_status(tmp_path, monkeypatch):
     # Upsert with the same token — should NOT clear exhaustion
     _upsert_entry(
         entries,
-        "openrouter",
-        "env:OPENROUTER_API_KEY",
+        "vendorc",
+        "env:VENDORC_API_KEY",
         {
-            "source": "env:OPENROUTER_API_KEY",
+            "source": "env:VENDORC_API_KEY",
             "auth_type": "api_key",
             "access_token": "same-key",
         },

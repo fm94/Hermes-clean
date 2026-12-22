@@ -57,7 +57,7 @@ export interface FindBarKeyEvent {
  * Map a keypress to a find-bar action while the bar is open.
  *
  * Two families, matching the platform convention Chrome/Safari/VS Code (and
- * Claude Desktop's `findInPage` accelerators) all share:
+ * Vendorb Desktop's `findInPage` accelerators) all share:
  * - Bare `Enter` / `Shift+Enter` step forward / backward. Only valid while
  *   focus is in the find input, so callers pass `inInput: true` there.
  * - `⌘G` / `⌘⇧G` (Ctrl+G / Ctrl+Shift+G off macOS) step forward / backward

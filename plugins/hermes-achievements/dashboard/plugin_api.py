@@ -112,14 +112,14 @@ ACHIEVEMENTS: list[dict[str, Any]] = [
 
     # Model Lore
     _ach("model_hopper", "Model Hopper", "Switch or inspect providers/models enough to count as a habit.", "Model Lore", "swap", metric="model_events", tiers=[10000, 30000, 80000, 200000, 500000]),
-    _ach("openrouter_enjoyer", "OpenRouter Enjoyer", "Route model work through OpenRouter repeatedly.", "Model Lore", "router", metric="openrouter_events", tiers=[250, 750, 2000, 6000, 15000]),
+    _ach("vendorc_enjoyer", "Vendorc Enjoyer", "Route model work through Vendorc repeatedly.", "Model Lore", "router", metric="vendorc_events", tiers=[250, 750, 2000, 6000, 15000]),
     _ach("codex_conjurer", "Codex Conjurer", "Summon Codex-flavored assistance often enough for a ritual.", "Model Lore", "codex", metric="codex_events", tiers=[500, 1500, 4000, 10000, 25000]),
     _ach("multi_model_mage", "Multi-Model Mage", "Use a real spread of distinct model names across Hermes history.", "Model Lore", "prism", metric="distinct_model_count", tiers=[10, 20, 40, 80, 160]),
     _ach("five_model_flight", "Five-Model Flight", "Try at least five distinct LLMs instead of marrying the first model that answers.", "Model Lore", "prism", metric="distinct_model_count", tiers=[5, 10, 20, 40, 80]),
     _ach("provider_polyglot", "Provider Polyglot", "Use models from multiple providers across Hermes history.", "Model Lore", "swap", metric="distinct_provider_count", tiers=[2, 3, 5, 8, 12]),
     _ach("model_sommelier", "Model Sommelier", "Taste enough model/provider conversations to develop preferences.", "Model Lore", "wine", metric="model_events", tiers=[250, 750, 2000, 6000, 15000]),
-    _ach("claude_confidant", "Claude Confidant", "Bring Claude-flavored reasoning into the workflow repeatedly.", "Model Lore", "quote", metric="claude_events", tiers=[50, 150, 500, 1500, 4000]),
-    _ach("gemini_cartographer", "Gemini Cartographer", "Map enough Gemini-related workflows to know the terrain.", "Model Lore", "compass", metric="gemini_events", tiers=[50, 150, 500, 1500, 4000]),
+    _ach("vendorb_confidant", "Vendorb Confidant", "Bring Vendorb-flavored reasoning into the workflow repeatedly.", "Model Lore", "quote", metric="vendorb_events", tiers=[50, 150, 500, 1500, 4000]),
+    _ach("vendord_cartographer", "Vendord Cartographer", "Map enough Vendord-related workflows to know the terrain.", "Model Lore", "compass", metric="vendord_events", tiers=[50, 150, 500, 1500, 4000]),
     _ach("open_weights_pilgrim", "Open Weights Pilgrim", "Actually chat with local/open-weight models through Hermes session metadata.", "Model Lore", "terminal", metric="local_model_chat_sessions", tiers=[1, 3, 10, 30, 100]),
 
     # Workflow Intelligence
@@ -267,8 +267,8 @@ def _count_tool(tool_names: list[str], *needles: str) -> int:
     return sum(1 for name in lowered if any(needle in name for needle in needles))
 
 
-_PROVIDER_MARKERS = ["openai", "anthropic", "google", "gemini", "mistral", "meta", "qwen", "deepseek", "xai", "nous", "ollama", "groq", "openrouter", "codex"]
-_LOCAL_MARKERS = ["ollama", "llama.cpp", "localhost", "127.0.0.1", "local/", "local:", "gguf", "vllm-local"]
+_PROVIDER_MARKERS = ["openai", "vendora", "google", "vendord", "vendorg", "meta", "vendorag", "vendorad", "vendorf", "nous", "vendorx", "vendorh", "vendorc", "codex"]
+_LOCAL_MARKERS = ["vendorx", "llama.cpp", "localhost", "127.0.0.1", "local/", "local:", "gguf", "vllm-local"]
 
 
 def model_provider(model_name: str) -> Optional[str]:
@@ -279,7 +279,7 @@ def model_provider(model_name: str) -> Optional[str]:
         return name.split("/", 1)[0]
     for provider in _PROVIDER_MARKERS:
         if provider in name:
-            return "google" if provider == "gemini" else provider
+            return "google" if provider == "vendord" else provider
     return name.split(":", 1)[0].split("-", 1)[0]
 
 
@@ -370,12 +370,12 @@ def analyze_messages(session_id: str, title: str, messages: list[dict[str, Any]]
         "plugin_events": hits(r"plugin|dashboard-plugins|__HERMES_PLUGIN|manifest\.json"),
         "rollback_events": hits(r"rollback|checkpoint"),
         "docs_activity_events": hits(r"docs|documentation|docusaurus|README"),
-        "model_events": hits(r"model|provider|openrouter|codex|gemini|claude|anthropic|openai|mistral|qwen|deepseek|llama|ollama|vllm|gguf"),
-        "openrouter_events": hits(r"openrouter"),
+        "model_events": hits(r"model|provider|vendorc|codex|vendord|vendorb|vendora|openai|vendorg|vendorag|vendorad|llama|vendorx|vllm|gguf"),
+        "vendorc_events": hits(r"vendorc"),
         "codex_events": hits(r"codex"),
-        "claude_events": hits(r"claude|anthropic"),
-        "gemini_events": hits(r"gemini|google ai|google model"),
-        "local_model_events": hits(r"ollama|llama\.cpp|gguf|vllm|local model|open[- ]weight|open weights"),
+        "vendorb_events": hits(r"vendorb|vendora"),
+        "vendord_events": hits(r"vendord|google ai|google model"),
+        "local_model_events": hits(r"vendorx|llama\.cpp|gguf|vllm|local model|open[- ]weight|open weights"),
         "toolset_events": hits(r"toolset|enabled_toolsets|browser tool|terminal tool|file tool|web tool"),
         "config_events": hits(r"config\.ya?ml|\b[a-z0-9_-]+config\.(?:js|ts|json|ya?ml)|\.env(?:\b|\.)|manifest\.json|settings\.json|pyproject\.toml|package\.json"),
         "git_history_events": hits(r"\bgit\s+(rebase|merge|fetch|pull|push|tag|checkout)|merge conflict|conflict\s*\(|rebase --continue"),
@@ -478,7 +478,7 @@ METRIC_LABELS = {
     "rollback_events": "rollback/checkpoint recovery mentions",
     "docs_activity_events": "documentation/README/docs activity",
     "model_events": "model/provider-related activity",
-    "openrouter_events": "OpenRouter mentions",
+    "vendorc_events": "Vendorc mentions",
     "codex_events": "Codex mentions",
     "cache_events": "prompt-cache/cache-hit mentions",
     "total_web_calls": "lifetime web_search/web_extract calls",
@@ -492,8 +492,8 @@ METRIC_LABELS = {
     "tts_calls": "text-to-speech or voice tool calls",
     "distinct_model_count": "distinct model names seen in session metadata",
     "distinct_provider_count": "distinct model providers inferred from session metadata",
-    "claude_events": "Claude/Anthropic model mentions",
-    "gemini_events": "Gemini/Google model mentions",
+    "vendorb_events": "Vendorb/Vendora model mentions",
+    "vendord_events": "Vendord/Google model mentions",
     "local_model_events": "local/open-weight model mentions",
     "local_model_chat_sessions": "Hermes sessions whose model metadata is local/open-weight",
     "toolset_events": "toolset or tool-family mentions",
@@ -657,7 +657,7 @@ _SESSION_SUM_METRICS = {
     "tts_calls": "tts_calls"}
 # ``*_events`` counters summed under their own name.
 _SESSION_EVENT_KEYS = [
-    "traceback_events", "log_read_events", "port_conflict_events", "permission_denied_events", "install_error_events", "install_success_events", "restart_after_error_events", "env_var_error_events", "yaml_error_events", "docker_conflict_events", "frontend_activity_events", "css_activity_events", "git_events", "tiny_patch_after_errors_events", "skill_events", "skill_manage_events", "memory_events", "memory_write_events", "context_events", "gateway_events", "plugin_events", "rollback_events", "docs_activity_events", "model_events", "openrouter_events", "codex_events", "claude_events", "gemini_events", "local_model_events", "toolset_events", "config_events", "git_history_events", "test_events", "screenshot_events", "release_events", "cache_events",
+    "traceback_events", "log_read_events", "port_conflict_events", "permission_denied_events", "install_error_events", "install_success_events", "restart_after_error_events", "env_var_error_events", "yaml_error_events", "docker_conflict_events", "frontend_activity_events", "css_activity_events", "git_events", "tiny_patch_after_errors_events", "skill_events", "skill_manage_events", "memory_events", "memory_write_events", "context_events", "gateway_events", "plugin_events", "rollback_events", "docs_activity_events", "model_events", "vendorc_events", "codex_events", "vendorb_events", "vendord_events", "local_model_events", "toolset_events", "config_events", "git_history_events", "test_events", "screenshot_events", "release_events", "cache_events",
 ]
 
 

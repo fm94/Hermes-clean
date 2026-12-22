@@ -143,7 +143,7 @@ hermes kanban create "Wire the webhook" --project payments
 - `references/cli-reference.md` — `hermes project` in the CLI command map.
 - `references/background-systems.md` — kanban overview.
 - `references/project-context-files.md` — a different feature: `AGENTS.md` / `.hermes.md` /
-  `CLAUDE.md` instruction files that load into a session.
+  `VENDORB.md` instruction files that load into a session.
 - https://hermesagent.com/docs/user-guide/features/kanban#managing-boards-from-the-dashboard
   (board ↔ project binding) and
   https://hermesagent.com/docs/reference/cli-commands#hermes-project

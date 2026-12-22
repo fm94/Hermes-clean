@@ -227,7 +227,7 @@ const ZBUFFER = String.raw`(() => {
   const fs = "precision highp float;uniform vec3 uId;void main(){gl_FragColor=vec4(uId,1.);}";
   const compile = (type, source) => { const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
   const program = gl.createProgram();
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(program, compile(gl.VENDORO_SHADER, vs));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(program);
   gl.useProgram(program);
@@ -266,8 +266,8 @@ const ZBUFFER = String.raw`(() => {
       gl.uniform3f(where.T, t[0], t[1], t[2]);
       gl.uniform3fv(where.id, colour(id));
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.b);
-      gl.enableVertexAttribArray(where.p);
-      gl.vertexAttribPointer(where.p, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVendoroAttribArray(where.p);
+      gl.vendoroAttribPointer(where.p, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
     const eye = [1, 0, 0, 0, 1, 0, 0, 0, 1];

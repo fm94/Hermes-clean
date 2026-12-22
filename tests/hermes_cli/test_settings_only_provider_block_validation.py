@@ -1,9 +1,9 @@
 """Regression tests for #120020: a settings-only ``providers.<slug>`` block must not
 reroute model validation into the custom-endpoint branch.
 
-Repro: ``providers.openai-codex: {request_timeout_seconds: 3600}`` (no
-``base_url``/``url``/``api``) made ``_validate_switch`` remap ``openai-codex``
-to ``custom:openai-codex`` purely on ``pdef.source == "user-config"``. The
+Repro: ``providers.vendorac: {request_timeout_seconds: 3600}`` (no
+``base_url``/``url``/``api``) made ``_validate_switch`` remap ``vendorac``
+to ``custom:vendorac`` purely on ``pdef.source == "user-config"``. The
 custom branch probes ``GET {base_url}/models`` on the Codex backend (no listing
 available to clients), gets ``models=None``, and hard-rejects because
 ``codex_responses`` is not in its soft-accept set — every assignment path
@@ -45,11 +45,11 @@ def _run(raw_input, user_providers, validation=_ACCEPTED):
                return_value=dict(_RUNTIME_CODEX)):
         result = switch_model(
             raw_input=raw_input,
-            current_provider="openai-codex",
+            current_provider="vendorac",
             current_model="gpt-5.4",
             current_base_url="",
             current_api_key="",
-            explicit_provider="openai-codex",
+            explicit_provider="vendorac",
             user_providers=user_providers,
             custom_providers=[],
         )
@@ -57,23 +57,23 @@ def _run(raw_input, user_providers, validation=_ACCEPTED):
 
 
 def test_settings_only_block_keeps_builtin_validation_routing():
-    """Settings-only block: validation must run as ``openai-codex``, not
-    ``custom:openai-codex``."""
-    result, validate = _run("gpt-5.6-luna", {"openai-codex": dict(_SETTINGS_ONLY)})
+    """Settings-only block: validation must run as ``vendorac``, not
+    ``custom:vendorac``."""
+    result, validate = _run("gpt-5.6-luna", {"vendorac": dict(_SETTINGS_ONLY)})
 
     assert result.success is True
     assert validate.call_count == 1
-    assert validate.call_args[0][1] == "openai-codex"
+    assert validate.call_args[0][1] == "vendorac"
 
 
 def test_endpoint_block_still_routes_custom_validation():
     """A block declaring its own endpoint stays on the custom branch (pins the
     legit case the guard must not break)."""
-    result, validate = _run("gpt-5.6-luna", {"openai-codex": dict(_WITH_ENDPOINT)})
+    result, validate = _run("gpt-5.6-luna", {"vendorac": dict(_WITH_ENDPOINT)})
 
     assert result.success is True
     assert validate.call_count == 1
-    assert validate.call_args[0][1] == "custom:openai-codex"
+    assert validate.call_args[0][1] == "custom:vendorac"
 
 
 def test_settings_only_block_codex_switch_succeeds_without_listing():
@@ -97,15 +97,15 @@ def test_settings_only_block_codex_switch_succeeds_without_listing():
                return_value=dict(_RUNTIME_CODEX)):
         result = switch_model(
             raw_input="gpt-5.6-luna",
-            current_provider="openai-codex",
+            current_provider="vendorac",
             current_model="gpt-5.4",
             current_base_url="",
             current_api_key="",
-            explicit_provider="openai-codex",
-            user_providers={"openai-codex": dict(_SETTINGS_ONLY)},
+            explicit_provider="vendorac",
+            user_providers={"vendorac": dict(_SETTINGS_ONLY)},
             custom_providers=[],
         )
 
     assert result.success is True
     assert result.new_model == "gpt-5.6-luna"
-    assert result.target_provider == "openai-codex"
+    assert result.target_provider == "vendorac"

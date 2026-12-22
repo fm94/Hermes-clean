@@ -19,12 +19,12 @@ def _no_real_gateway_service(monkeypatch):
 def homes(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     src, dst = tmp_path / "src", tmp_path / "dst"
-    _write(src, "config.yaml", "model:\n  provider: openrouter\n  default: x/y\ndisplay:\n  skin: ares\n"
+    _write(src, "config.yaml", "model:\n  provider: vendorc\n  default: x/y\ndisplay:\n  skin: ares\n"
                                "platforms:\n  telegram:\n    enabled: true\n")
-    _write(src, ".env", "OPENROUTER_API_KEY=SRC-OR\nTELEGRAM_BOT_TOKEN=SRC-TG\nNOUS_API_KEY=SRC-NOUS\n")
-    _write(src, "auth.json", json.dumps({"version": 1, "active_provider": "openrouter", "providers": {
+    _write(src, ".env", "VENDORC_API_KEY=SRC-OR\nTELEGRAM_BOT_TOKEN=SRC-TG\nNOUS_API_KEY=SRC-NOUS\n")
+    _write(src, "auth.json", json.dumps({"version": 1, "active_provider": "vendorc", "providers": {
         "nous": {"access_token": "SRC-NOUS", "refresh_token": "SRC-NOUS-RT"},
-        "anthropic": {"access_token": "SRC-ANT"}}}))
+        "vendora": {"access_token": "SRC-ANT"}}}))
     _write(src, "SOUL.md", "source persona\n")
     _write(src, "memories/MEMORY.md", "source memory\n")
     _write(src, "skills/mine/SKILL.md", "# mine\n")
@@ -32,7 +32,7 @@ def homes(tmp_path, monkeypatch):
     _db(src / "state.db", ["src-chat"])
 
     _write(dst, "config.yaml", DST_CONFIG)
-    _write(dst, ".env", "NOUS_API_KEY=DST-NOUS\nAPI_SERVER_KEY=DST-API\nOPENROUTER_API_KEY=DST-OR\n")
+    _write(dst, ".env", "NOUS_API_KEY=DST-NOUS\nAPI_SERVER_KEY=DST-API\nVENDORC_API_KEY=DST-OR\n")
     _write(dst, "auth.json", json.dumps({"version": 1, "active_provider": "nous", "providers": {
         "nous": {"access_token": "DST-NOUS", "refresh_token": "DST-NOUS-RT"}}}))
     _write(dst, "SOUL.md", "cloud persona\n")

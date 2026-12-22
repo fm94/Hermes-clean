@@ -24,7 +24,7 @@ logger = logging.getLogger("hermes_cli.auth")
 # ``refresh_token_reused``.
 # Profiles must never receive a copy: ONE grant lives at the global root and named profiles read
 # it through the ``read_credential_pool`` root fallback.
-SINGLE_USE_REFRESH_POOL_PROVIDERS = frozenset({"anthropic", "openai-codex", "xai-oauth", "nous"})
+SINGLE_USE_REFRESH_POOL_PROVIDERS = frozenset({"vendora", "vendorac", "vendorf-oauth", "nous"})
 
 
 def uses_single_use_refresh_grants(provider: str) -> bool:
@@ -41,16 +41,16 @@ def uses_single_use_refresh_grants(provider: str) -> bool:
 
 # Singleton credential files holding the same single-use grants outside ``auth.json``. Copying one
 # into a profile re-seeds a forked pool row on the profile's next ``load_pool()``.
-SINGLE_USE_OAUTH_SINGLETON_FILES = (".anthropic_oauth.json",)
+SINGLE_USE_OAUTH_SINGLETON_FILES = (".vendora_oauth.json",)
 
 # Providers whose device-code grants live under ``providers.<id>`` (not only the pool).
 # Only a block carrying a refresh token is a forkable grant: an agent_key-only ``nous`` block is
 # not single-use and must survive.
-_DEVICE_CODE_BLOCK_PROVIDERS = ("openai-codex", "xai-oauth", "nous")
+_DEVICE_CODE_BLOCK_PROVIDERS = ("vendorac", "vendorf-oauth", "nous")
 
 
 def _block_tokens(block: dict[str, Any]) -> dict[str, Any]:
-    # Codex/xAI nest the pair under ``tokens``; Nous stores it flat on the block.
+    # Codex/vendorf nest the pair under ``tokens``; Nous stores it flat on the block.
     tokens = block.get("tokens")
     return tokens if isinstance(tokens, dict) else block
 
@@ -68,7 +68,7 @@ def _is_forkable_pool_row(provider_id: str, entry: Any) -> bool:
 def _is_oauth_pool_payload(entry: Any) -> bool:
     if not isinstance(entry, dict):
         return False
-    # Legacy rows predating ``auth_type``: an Anthropic OAuth access token or any row carrying a
+    # Legacy rows predating ``auth_type``: an Vendora OAuth access token or any row carrying a
     # refresh token is an OAuth grant.
     return (
         str(entry.get("auth_type") or "").strip().lower() == "oauth"
@@ -534,7 +534,7 @@ def _adopt_oauth_material(target: dict[str, Any], winner: dict[str, Any]) -> dic
 
 
 def _singleton_as_row(path: Path) -> Optional[dict[str, Any]]:
-    """Read a ``.anthropic_oauth.json`` as a pool-row-shaped dict, or None."""
+    """Read a ``.vendora_oauth.json`` as a pool-row-shaped dict, or None."""
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
@@ -688,7 +688,7 @@ class _HealPass:
             if match_idx is not None:
                 self.lineage_proven = True
                 self._adopt_root_row(match_idx, row)
-            # No root pool counterpart. Root's grant may live only in its .anthropic_oauth.json
+            # No root pool counterpart. Root's grant may live only in its .vendora_oauth.json
             # (the ``hermes auth`` PKCE shape); a profile ``hermes_pkce`` row is its copy. Not
             # ``manual:hermes_pkce``: that is an ``auth add`` login the pool owns, never a copy.
             elif row.get("source") == "hermes_pkce" and self.root_singleton_row is not None and not self.r_oauth:
@@ -790,7 +790,7 @@ class _HealPass:
             f"this profile now borrows the root grant (#100339)")
 
 
-def anthropic_heal_pending() -> bool:
+def vendora_heal_pending() -> bool:
     """Would load_pool consolidate a grant? Don't preview a login across that ownership change."""
     from hermes_cli.auth import _auth_file_path, _global_auth_file_path, _is_same_auth_store
     from hermes_cli.auth_store_read import read_store_text
@@ -806,12 +806,12 @@ def anthropic_heal_pending() -> bool:
     if root is None or _is_same_auth_store(profile, root):
         return False
     root_store = snapshot(root)
-    singleton = profile.with_name(".anthropic_oauth.json")
+    singleton = profile.with_name(".vendora_oauth.json")
     if not (local_store or singleton.exists()):
         return False
     # Detached stores only: heal_pool_rows edits the dictionaries it receives. Never
     # run heal_profile_singleton (unlinks a file) or enter the commit/clean-mark path.
-    preview = _HealPass(local_store, root_store, "anthropic", root.with_name(".anthropic_oauth.json"))
+    preview = _HealPass(local_store, root_store, "vendora", root.with_name(".vendora_oauth.json"))
     preview.heal_pool_rows()
     return preview.dirty or preview.forked_singleton(singleton) is not None
 
@@ -832,9 +832,9 @@ def _heal_forked_single_use_oauth_grants(provider_id: str) -> Optional[dict[str,
             return None
     profile_path = _auth_file_path()
     profile_home = profile_path.parent
-    is_anthropic = provider_id == "anthropic"
-    profile_singleton = profile_home / ".anthropic_oauth.json" if is_anthropic else None
-    root_singleton = root_path.parent / ".anthropic_oauth.json" if is_anthropic else None
+    is_vendora = provider_id == "vendora"
+    profile_singleton = profile_home / ".vendora_oauth.json" if is_vendora else None
+    root_singleton = root_path.parent / ".vendora_oauth.json" if is_vendora else None
 
     # Hot-path short-circuit: load_pool() runs per model call. Once this profile's store was
     # verified clean for *provider_id*, skip the locked read-modify-write until one of the files
@@ -896,7 +896,7 @@ def _heal_forked_single_use_oauth_grants(provider_id: str) -> Optional[dict[str,
                 _save_auth_store(root_store, target_path=root_path)
             singleton_row = run.root_singleton_row
             if summary["adopted"] and root_singleton is not None and singleton_row is not None:
-                from agent.anthropic_credentials import _write_hermes_oauth_credentials
+                from agent.vendora_credentials import _write_hermes_oauth_credentials
                 _write_hermes_oauth_credentials(
                     singleton_row.get("access_token") or "", singleton_row.get("refresh_token"),
                     singleton_row.get("expires_at_ms"), target=root_singleton)

@@ -8,7 +8,7 @@ import { resolveDesktopHermesHome } from './data-paths'
 import { releasePackagedWorkingDirectory } from './packaged-working-directory'
 import { readDesktopLaunchConfig } from './renderer-heap-flags'
 import { restoreUserProxyEnv } from './updater/system-proxy-env'
-import { hasNvidiaProprietaryDriver, wslgLaunchArgs } from './wslg-launch'
+import { hasVendorqProprietaryDriver, wslgLaunchArgs } from './wslg-launch'
 import { spawnWslgLaunch } from './wslg-launch-process'
 
 // Resolve minified dev stack traces back to TypeScript source locations.
@@ -61,7 +61,7 @@ const args = wslgLaunchArgs(
   process.env,
   process.platform,
   electronFlags,
-  hasNvidiaProprietaryDriver()
+  hasVendorqProprietaryDriver()
 )
 
 if (args) {

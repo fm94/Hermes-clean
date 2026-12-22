@@ -1,10 +1,10 @@
 """Tool history as assistant text, for requests that declare no tools.
 
-Anthropic Messages ("Requests which include `tool_use` or `tool_result` blocks must define tools")
-and Bedrock Converse ("The toolConfig field must be defined when using toolUse and toolResult
+Vendora Messages ("Requests which include `tool_use` or `tool_result` blocks must define tools")
+and Vendorn Converse ("The toolConfig field must be defined when using toolUse and toolResult
 content blocks") reject tool blocks in a request without tool definitions, so a tools-free request
 (the compaction summarizer's role-typed input, ``tool_choice="none"``) sends its tool history as
-text: ``build_anthropic_kwargs`` and the aux-only ``call_converse`` apply this. Results go in the ASSISTANT role, never user: text a tool printed must not read
+text: ``build_vendora_kwargs`` and the aux-only ``call_converse`` apply this. Results go in the ASSISTANT role, never user: text a tool printed must not read
 as a user turn (#146750).
 """
 

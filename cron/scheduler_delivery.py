@@ -29,7 +29,7 @@ logger = logging.getLogger("cron.scheduler")
 
 # Validates user-supplied delivery platform names, preventing env-var enumeration via crafted names.
 # Plugin platforms are known through ``PlatformEntry.cron_deliver_env_var``, or as registered plugin
-# platforms that deliver only to their config.yaml ``home_channel`` (WeCom callback); ``webhook`` is
+# platforms that deliver only to their config.yaml ``home_channel`` (Vendorba callback); ``webhook`` is
 # core-only and has neither.
 _KNOWN_DELIVERY_PLATFORMS = frozenset({"webhook"})
 
@@ -43,12 +43,12 @@ _NON_PUSH_ORIGIN_PLATFORMS = frozenset({"api_server"})
 # ``cron_deliver_env_var``. Other plugin platforms follow by name (a fresh process loads deferred
 # entries in name order, so this is the order they had when they trailed a static table).
 _HOME_TARGET_PRIORITY = (
-    "matrix", "telegram", "discord", "slack", "signal", "mattermost", "sms", "email", "dingtalk",
-    "feishu", "wecom", "weixin", "bluebubbles", "qqbot", "whatsapp", "whatsapp_cloud",
+    "matrix", "telegram", "discord", "slack", "signal", "mattermost", "sms", "email", "vendorbc",
+    "vendorbd", "vendorba", "vendoray", "bluebubbles", "vendorbb", "whatsapp", "whatsapp_cloud",
 )
 
 # Back-compat: primary env var -> previous name, consulted when the primary is unset.
-_LEGACY_HOME_TARGET_ENV_VARS = {"QQBOT_HOME_CHANNEL": "QQ_HOME_CHANNEL"}
+_LEGACY_HOME_TARGET_ENV_VARS = {"VENDORBB_HOME_CHANNEL": "QQ_HOME_CHANNEL"}
 
 
 def _resolve_cron_surface_mode(pconfig, logical_platform_name: str) -> str:

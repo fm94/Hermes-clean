@@ -20,7 +20,7 @@ def _result(**overrides):
         "total_tokens": 1250,
         "api_calls": 3,
         "model": "openai/gpt-5.5",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "session_id": "abc123",
         "completed": True,
         "failed": False,

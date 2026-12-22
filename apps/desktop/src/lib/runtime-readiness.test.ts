@@ -122,7 +122,7 @@ describe('runtimeReadinessDisplay', () => {
       runtimeReadinessDisplay({
         checksDisagree: true,
         ready: false,
-        reason: 'Anthropic cannot serve the selected model.',
+        reason: 'Vendora cannot serve the selected model.',
         source: 'runtime_check'
       })
     ).toBe('unavailable')

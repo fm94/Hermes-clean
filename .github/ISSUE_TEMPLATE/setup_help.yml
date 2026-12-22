@@ -34,7 +34,7 @@ body:
       placeholder: |
         1. Ran the install script: `curl -fsSL ... | bash`
         2. Ran `hermes setup` and chose "Quick setup"
-        3. Selected OpenRouter, entered API key
+        3. Selected Vendorc, entered API key
         4. Ran `hermes chat` and got error...
     validations:
       required: true
@@ -109,4 +109,4 @@ body:
       placeholder: |
         - Ran `hermes update`
         - Tried reinstalling with `pip install -e ".[all]"`
-        - Checked that OPENROUTER_API_KEY is set in ~/.hermes/.env
+        - Checked that VENDORC_API_KEY is set in ~/.hermes/.env

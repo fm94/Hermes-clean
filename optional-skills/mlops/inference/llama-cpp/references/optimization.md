@@ -41,7 +41,7 @@ make LLAMA_OPENBLAS=1
 ### Memory usage
 ```bash
 # Check VRAM usage
-nvidia-smi dmon
+vendorq-smi dmon
 
 # Reduce context if needed
 ./llama-cli -m model.gguf -c 2048  # 2K context instead of 4K

@@ -120,7 +120,7 @@ def repair_turn_tool_ids(agent, assistant_message, messages, *, initial=False) -
     """Keep native replay in step with call/result IDs, including post-filter repairs."""
     tool_calls = assistant_message.tool_calls
     data = getattr(assistant_message, "provider_data", None)
-    native = isinstance(data, dict) and (data.get("anthropic_content_blocks") or data.get("bedrock_content_blocks"))
+    native = isinstance(data, dict) and (data.get("vendora_content_blocks") or data.get("vendorn_content_blocks"))
     original = [coalesce_tool_call_id(tc) for tc in tool_calls] if native else []
     _fill_missing_call_ids(tool_calls)
     # Uniquify duplicate tool-call ids BEFORE any downstream consumer: the

@@ -34,8 +34,8 @@ _TIER1_SAMPLE = {
 
 _PROVIDER_SAMPLE = {
     "OPENAI_API_KEY": "sk-fake",
-    "ANTHROPIC_API_KEY": "ant-fake",
-    "OPENROUTER_API_KEY": "or-fake",
+    "VENDORA_API_KEY": "ant-fake",
+    "VENDORC_API_KEY": "or-fake",
 }
 
 _SAFE_SAMPLE = {
@@ -138,7 +138,7 @@ class TestTierInvariants:
         assert {"MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET", "DAYTONA_API_KEY"} <= _ALWAYS_STRIP_KEYS
 
     def test_tier1_covers_dashboard_auth(self):
-        # Credentialed CLIs (claude/codex) must not be able to mint dashboard sessions.
+        # Credentialed CLIs (vendorb/codex) must not be able to mint dashboard sessions.
         assert {"HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
                 "HERMES_DASHBOARD_OIDC_CLIENT_SECRET", "HERMES_DASHBOARD_DRAIN_SECRET",
                 "HERMES_POOL_CLAIM_SECRET"} <= _ALWAYS_STRIP_KEYS
@@ -197,7 +197,7 @@ class TestBrowserPassthroughPattern:
         leaked = {
             "BROWSER_USE_API_KEY": "bu-key",
             "BROWSERBASE_API_KEY": "bb-key",
-            "ANTHROPIC_API_KEY": "ant-should-go",
+            "VENDORA_API_KEY": "ant-should-go",
             "TELEGRAM_BOT_TOKEN": "bot-should-go",
         }
         with patch.dict(os.environ, {**_SAFE_SAMPLE, **leaked}, clear=True):
@@ -210,7 +210,7 @@ class TestBrowserPassthroughPattern:
         # Cloud-provider keys stay in-process (sessions are created over HTTP), never in the child.
         assert "BROWSERBASE_API_KEY" not in env
         # Provider + gateway secrets must NOT come back.
-        assert "ANTHROPIC_API_KEY" not in env
+        assert "VENDORA_API_KEY" not in env
         assert "TELEGRAM_BOT_TOKEN" not in env
 
 

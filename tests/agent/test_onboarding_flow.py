@@ -20,12 +20,12 @@ NOTES = [{"id": "notes", "label": "Notes to wiki"}]
 
 MACHINES = {
     "mac": Facts(os="macos", arch="arm64", machine_kind="Mac", plugins=("blender",)),
-    "windows_rtx": Facts(os="windows", arch="arm64", machine_kind="Spark", nvidia_platform="rtx_spark",
-                         plugins=("nvidia-app", "nvidia-broadcast", "blender")),
-    "spark": Facts(os="linux", arch="arm64", machine_kind="Spark", nvidia_platform="dgx_spark", plugins=("blender",)),
+    "windows_rtx": Facts(os="windows", arch="arm64", machine_kind="Spark", vendorq_platform="rtx_spark",
+                         plugins=("vendorq-app", "vendorq-broadcast", "blender")),
+    "spark": Facts(os="linux", arch="arm64", machine_kind="Spark", vendorq_platform="dgx_spark", plugins=("blender",)),
     "linux": Facts(os="linux", arch="amd64", machine_kind="computer", plugins=()),
-    "windows_laptop": Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="discrete",
-                            plugins=("nvidia-app", "nvidia-broadcast", "blender")),
+    "windows_laptop": Facts(os="windows", arch="amd64", machine_kind="PC", vendorq_platform="discrete",
+                            plugins=("vendorq-app", "vendorq-broadcast", "blender")),
     "remote": Facts(os="linux", arch="amd64", machine_kind="computer", facts_source="remote", tours=False),
 }
 
@@ -395,7 +395,7 @@ def test_a_card_answer_outside_the_cards_options_is_refused_and_the_beat_stays_o
     assert "error" in step.result and step.record["beats"]["build"] == SHOWN
     assert step.record["picks"]["build"] is None and step.record["waiting"] is None
     for beat, answer in [("name", {"name": "  "}), ("layout", {"layout": "x"}), ("theme", {"accent": 3}),
-                         ("plugins", {"installed": ["nvidia-app"]}), ("connectors", {"installed": ["blender"]})]:
+                         ("plugins", {"installed": ["vendorq-app"]}), ("connectors", {"installed": ["blender"]})]:
         assert "error" in apply(new_record(facts), Answered(beat, answer), facts, now=1.0).result
 
 

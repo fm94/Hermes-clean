@@ -45,7 +45,7 @@ def test_profile_hook_reclassifies_only_its_own_provider(plugin_profiles):
     # Declining (None) and a profile without the hook both keep the built-in verdict.
     assert classify_api_error(_error(403, "other"), provider="example-oauth", model="m").reason == FailoverReason.auth
     assert classify_api_error(exc, provider="example-nohook", model="m").reason == FailoverReason.auth
-    assert classify_api_error(exc, provider="anthropic", model="m").reason == FailoverReason.auth
+    assert classify_api_error(exc, provider="vendora", model="m").reason == FailoverReason.auth
 
 
 def test_plugin_refresh_returning_none_benches_instead_of_phantom_success(plugin_profiles, monkeypatch):

@@ -78,15 +78,15 @@ def _derive_finish_reason(agent: Any, response: Any, messages: Any) -> str:
             return "length"
         return finish_reason
     transport = agent._get_transport()
-    if agent.api_mode == "anthropic_messages":
+    if agent.api_mode == "vendora_messages":
         return transport.response_finish_reason(response)
-    normalized = transport.normalize_response(response)  # Bedrock already normalized at dispatch
+    normalized = transport.normalize_response(response)  # Vendorn already normalized at dispatch
     finish_reason = normalized.finish_reason
-    if agent.api_mode != "bedrock_converse" and agent._should_treat_stop_as_truncated(
+    if agent.api_mode != "vendorn_converse" and agent._should_treat_stop_as_truncated(
         finish_reason, normalized, messages
     ):
         agent._vprint(
-            f"{agent.log_prefix}⚠️  Treating suspicious Ollama/GLM stop response as truncated",
+            f"{agent.log_prefix}⚠️  Treating suspicious Vendorx/VENDORAJ stop response as truncated",
             force=True, diagnostic=True,
         )
         return "length"
@@ -350,7 +350,7 @@ def retry_invalid_response(
         agent._emit_diagnostic_status(f"❌ Max retries ({max_retries}) exceeded for invalid responses. Giving up.")
         logger.error("%sInvalid API response after %d retries.", agent.log_prefix, max_retries)
         agent._persist_session(messages, conversation_history)
-        # "model=<id>" is describe_invalid_response's OpenRouter fallback, not a provider name.
+        # "model=<id>" is describe_invalid_response's Vendorc fallback, not a provider name.
         _label = (
             provider_label_for(agent.provider)
             if provider_name in ("Unknown", "") or provider_name.startswith("model=")

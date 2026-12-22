@@ -15,9 +15,9 @@ def _agent_with_one_fallback():
         patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(
-            api_key="test-key", provider="openrouter", base_url="https://openrouter.ai/api/v1",
+            api_key="test-key", provider="vendorc", base_url="https://vendorc.ai/api/v1",
             model="primary/model", quiet_mode=True, skip_context_files=True, skip_memory=True,
-            fallback_model=[{"provider": "openai-codex", "model": "gpt-5.5"}],
+            fallback_model=[{"provider": "vendorac", "model": "gpt-5.5"}],
         )
     agent.client = None
     return agent

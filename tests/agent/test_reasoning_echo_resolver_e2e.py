@@ -35,7 +35,7 @@ def _write_home(tmp_path, monkeypatch, reasoning_echo: bool):
     home.mkdir()
     lines = [
         "model:",
-        "  default: kimi-k3",
+        "  default: vendoraf-k3",
         "  provider: llamacpp-k3",
     ]
     if reasoning_echo:
@@ -67,7 +67,7 @@ def _agent_with_init_flag() -> AIAgent:
     )
     agent.provider = "custom"          # what the resolver returns for a named custom provider
     agent.base_url = "http://127.0.0.1:8098/v1"
-    agent.model = "kimi-k3"
+    agent.model = "vendoraf-k3"
     agent.verbose_logging = False
     return agent
 

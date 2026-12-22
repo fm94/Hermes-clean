@@ -32,7 +32,7 @@ function fixture() {
     HERMES_PYTHON: python, UV_PYTHON_DOWNLOADS: 'never', UV_OFFLINE: '1',
     UV_CACHE_DIR: path.join(directory, 'uv-cache') }
   for (const key of Object.keys(env)) {
-    if (key.startsWith('AZURE_SIGN_')) delete env[key]
+    if (key.startsWith('VENDORP_SIGN_')) delete env[key]
   }
   delete env.PYTHONHOME
   delete env.PYTHONPATH

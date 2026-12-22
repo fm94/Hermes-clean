@@ -28,7 +28,7 @@ const snapshot = {
       { connected: true, name: 'nous-support', status: 'connected', tools: 6, transport: 'http' },
       { connected: false, disabled: true, name: 'linear', status: 'disabled', tools: 0, transport: 'stdio' }
     ],
-    model: 'anthropic/claude-opus-5.5',
+    model: 'vendora/vendorb-opus-5.5',
     profile_id: '/home/u/.hermes',
     profile_name: 'default',
     provider: 'nous',
@@ -89,7 +89,7 @@ describe('banner from a canonical session snapshot', () => {
     const frame = await render(info)
 
     expect(frame).toContain('v0.18.0 (2026.9.24)')
-    expect(frame).toContain('claude-opus-5.5')
+    expect(frame).toContain('vendorb-opus-5.5')
     expect(frame).toContain('/work/repo')
     expect(frame).toMatch(/file: patch, read_file, search_files, write_file/)
     expect(frame).toMatch(/terminal: process, terminal/)
@@ -106,7 +106,7 @@ describe('banner from a canonical session snapshot', () => {
     // draws its card (headings, version line slot, loading rows) rather than a one-line notice.
     const { info } = canonicalResult('session.resume', {
       ...snapshot,
-      info: { desktop_protocol: 'hermes-gateway-v1', lazy: true, model: 'anthropic/claude-opus-5.5', version: '0.18.0' }
+      info: { desktop_protocol: 'hermes-gateway-v1', lazy: true, model: 'vendora/vendorb-opus-5.5', version: '0.18.0' }
     })
 
     const frame = await render(info)

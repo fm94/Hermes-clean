@@ -287,12 +287,12 @@ class TestTransportWiring:
             "prompt_cache_key"
         ]
 
-    def test_xai_conv_id_uses_logical_scope(self):
+    def test_vendorf_conv_id_uses_logical_scope(self):
         from agent.transports.codex import ResponsesApiTransport
 
         transport = ResponsesApiTransport()
         kwargs = transport.build_kwargs(
-            model="grok-4",
+            model="vendore-4",
             messages=[
                 {"role": "system", "content": "sys"},
                 {"role": "user", "content": "hi"},
@@ -300,9 +300,9 @@ class TestTransportWiring:
             tools=[],
             session_id="rotated-1",
             cache_scope_id="root-sess",
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
-        assert kwargs["extra_headers"]["x-grok-conv-id"] == "root-sess"
+        assert kwargs["extra_headers"]["x-vendore-conv-id"] == "root-sess"
 
     def test_chat_completions_prefers_cache_scope_id(self):
         from agent.transports.chat_completions import _add_prompt_cache_key
@@ -483,14 +483,14 @@ class TestPerResponseRunNonceIsolation:
             ]
         )
 
-        xai = dict(model="grok-4", messages=self.SYS, tools=[], is_xai_responses=True)
+        vendorf = dict(model="vendore-4", messages=self.SYS, tools=[], is_vendorf_responses=True)
         assert (
-            transport.build_kwargs(**xai, session_id=self.RESPONSE_1)["extra_headers"][
-                "x-grok-conv-id"
+            transport.build_kwargs(**vendorf, session_id=self.RESPONSE_1)["extra_headers"][
+                "x-vendore-conv-id"
             ]
-            != transport.build_kwargs(**xai, session_id=self.RESPONSE_2)[
+            != transport.build_kwargs(**vendorf, session_id=self.RESPONSE_2)[
                 "extra_headers"
-            ]["x-grok-conv-id"]
+            ]["x-vendore-conv-id"]
         )
 
         def chat_key(session_id):
@@ -506,9 +506,9 @@ class TestPerResponseRunNonceIsolation:
 
         assert chat_key(self.RESPONSE_1) != chat_key(self.RESPONSE_2)
 
-    @pytest.mark.parametrize("profile_name", ["openrouter", "nous"])
+    @pytest.mark.parametrize("profile_name", ["vendorc", "nous"])
     def test_distinct_ids_keep_distinct_provider_sticky_keys(self, profile_name):
-        """OpenRouter/Nous route by this key, and it isolates distinct ids.
+        """Vendorc/Nous route by this key, and it isolates distinct ids.
 
         Same invariant as above on the sticky-routing surface: two ids of one
         Studio conversation re-key it on every reply, and a declared logical

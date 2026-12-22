@@ -552,21 +552,21 @@ import threading
 from datetime import datetime
 
 from hermes_cli.model_setup_flows import (
-    _model_flow_openrouter,
+    _model_flow_vendorc,
     _model_flow_nous,
-    _model_flow_openai_codex,
-    _model_flow_xai_oauth,
-    _model_flow_qwen_oauth,
-    _model_flow_minimax_oauth,
+    _model_flow_vendorac,
+    _model_flow_vendorf_oauth,
+    _model_flow_vendorag_oauth,
+    _model_flow_vendorak_oauth,
     _model_flow_custom,
-    _model_flow_azure_foundry,
+    _model_flow_vendorp_foundry,
     _model_flow_named_custom,
-    _model_flow_kimi,
-    _model_flow_stepfun,
-    _model_flow_bedrock,
-    _model_flow_vertex,
+    _model_flow_vendoraf,
+    _model_flow_vendoral,
+    _model_flow_vendorn,
+    _model_flow_vendoro,
     _model_flow_api_key_provider,
-    _model_flow_anthropic,
+    _model_flow_vendora,
     _model_flow_moa,
     _model_flow_ai_gateway,
     _model_flow_plugin_provider,
@@ -868,7 +868,7 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
     trial counts (``anon_auth.free_inference_active``) even when nothing selects ``nous`` yet.
 
     ``strict_profile_scope``: the caller has bound a NAMED profile's home and secret scope and wants
-    an answer for that profile only — launch-process env and host-wide fallbacks (gh auth, Claude
+    an answer for that profile only — launch-process env and host-wide fallbacks (gh auth, Vendorb
     Code credentials) must not make it appear ready. Unscoped callers keep the legacy behavior.
     """
     from hermes_cli.config import DEFAULT_CONFIG, get_env_path, get_hermes_home, load_config
@@ -884,16 +884,16 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
             _model_name, _ = split_model_config_default(_model_name)
     _model_name = str(_model_name).strip()
     # "Explicitly configured" = model differs from the hardcoded default; gates
-    # Claude Code credentials so they don't skip setup on a fresh install.
+    # Vendorb Code credentials so they don't skip setup on a fresh install.
     _has_hermes_config = _model_name and _model_name != DEFAULT_CONFIG.get("model", "")
 
     # Env vars (.env or shell). OPENAI_BASE_URL alone counts — local models
     # (vLLM, llama.cpp) often need no API key.
     provider_env_vars = {
-        "OPENROUTER_API_KEY",
+        "VENDORC_API_KEY",
         "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_TOKEN",
+        "VENDORA_API_KEY",
+        "VENDORA_TOKEN",
         "OPENAI_BASE_URL",
     }
     for pconfig in PROVIDER_REGISTRY.values():
@@ -938,15 +938,15 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
         except Exception:
             pass
 
-    # Claude Code OAuth credentials count only once Hermes is explicitly
-    # configured — having Claude Code installed isn't consent to use its tokens.
+    # Vendorb Code OAuth credentials count only once Hermes is explicitly
+    # configured — having Vendorb Code installed isn't consent to use its tokens.
     if _has_hermes_config and not strict_profile_scope:
         try:
-            from agent.anthropic_credentials import read_claude_code_credentials, is_claude_code_token_valid
+            from agent.vendora_credentials import read_vendorb_code_credentials, is_vendorb_code_token_valid
 
-            creds = read_claude_code_credentials()
+            creds = read_vendorb_code_credentials()
             if creds and (
-                is_claude_code_token_valid(creds) or creds.get("refreshToken")
+                is_vendorb_code_token_valid(creds) or creds.get("refreshToken")
             ):
                 return True
         except Exception:
@@ -1247,7 +1247,7 @@ def _resolve_chat_session_args(args, use_tui: bool) -> None:
     Order matters: ``--in DIR`` chdirs first so workspace-scoped "latest"/-c
     lookups key off DIR (and pins the session there, skipping cwd restore);
     then ``--resume latest`` → MRU id, ``--continue`` → ``--resume``,
-    ``--resume @claude/@codex`` → imported session id, title → id; finally
+    ``--resume @vendorb/@codex`` → imported session id, title → id; finally
     cd back into a resumed session's recorded cwd (best-effort, opt-out via
     --no-restore-cwd, skipped under --worktree).
     """
@@ -1295,8 +1295,8 @@ def _resolve_chat_session_args(args, use_tui: bool) -> None:
                 print(f"↪ restored workspace dir: {_saved_cwd}")
 
 
-def _warn_retired_xai_models() -> None:
-    """One-shot retired-model warnings (xAI, retired Codex primary) on stderr; never fails startup."""
+def _warn_retired_vendorf_models() -> None:
+    """One-shot retired-model warnings (vendorf, retired Codex primary) on stderr; never fails startup."""
     try:
         from hermes_cli.config import load_config
         from hermes_cli.model_retirement import warn_retired_models_at_startup
@@ -1411,7 +1411,7 @@ def cmd_chat(args):
 
     _resolve_chat_session_args(args, use_tui)
 
-    _warn_retired_xai_models()
+    _warn_retired_vendorf_models()
 
     # The TUI owns its first-run state: it renders "Setup Required" with in-place /setup.
     # The classic prompt only fronts the classic CLI.
@@ -1587,22 +1587,22 @@ def cmd_model(args):
 # ``custom:*``, remove-custom and the generic API-key set are the fallthrough
 # branches in select_provider_and_model.
 _PROVIDER_MODEL_FLOWS = {
-    "openrouter": lambda c, m, a: _model_flow_openrouter(c, m),
+    "vendorc": lambda c, m, a: _model_flow_vendorc(c, m),
     "moa": lambda c, m, a: _model_flow_moa(c, m),
     "ai-gateway": lambda c, m, a: _model_flow_ai_gateway(c, m),
     "nous": lambda c, m, a: _model_flow_nous(c, m, args=a),
-    "openai-codex": lambda c, m, a: _model_flow_openai_codex(c, m),
-    "xai-oauth": lambda c, m, a: _model_flow_xai_oauth(c, m, args=a),
-    "qwen-oauth": lambda c, m, a: _model_flow_qwen_oauth(c, m),
-    "minimax-oauth": lambda c, m, a: _model_flow_minimax_oauth(c, m, args=a),
+    "vendorac": lambda c, m, a: _model_flow_vendorac(c, m),
+    "vendorf-oauth": lambda c, m, a: _model_flow_vendorf_oauth(c, m, args=a),
+    "vendorag-oauth": lambda c, m, a: _model_flow_vendorag_oauth(c, m),
+    "vendorak-oauth": lambda c, m, a: _model_flow_vendorak_oauth(c, m, args=a),
     "custom": lambda c, m, a: _model_flow_custom(c),
     "llamacpp": lambda c, m, a: _model_flow_local(c, m),
-    "anthropic": lambda c, m, a: _model_flow_anthropic(c, m),
-    "kimi-coding": lambda c, m, a: _model_flow_kimi(c, m),
-    "stepfun": lambda c, m, a: _model_flow_stepfun(c, m),
-    "bedrock": lambda c, m, a: _model_flow_bedrock(c, m),
-    "vertex": lambda c, m, a: _model_flow_vertex(c, m),
-    "azure-foundry": lambda c, m, a: _model_flow_azure_foundry(c, m),
+    "vendora": lambda c, m, a: _model_flow_vendora(c, m),
+    "vendoraf-coding": lambda c, m, a: _model_flow_vendoraf(c, m),
+    "vendoral": lambda c, m, a: _model_flow_vendoral(c, m),
+    "vendorn": lambda c, m, a: _model_flow_vendorn(c, m),
+    "vendoro": lambda c, m, a: _model_flow_vendoro(c, m),
+    "vendorp-foundry": lambda c, m, a: _model_flow_vendorp_foundry(c, m),
 }
 
 
@@ -1664,7 +1664,7 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
             active = None  # no provider yet; default to first in list
 
     # Detect custom endpoint
-    if active == "openrouter" and get_env_value("OPENAI_BASE_URL"):
+    if active == "vendorc" and get_env_value("OPENAI_BASE_URL"):
         active = "custom"
     return active
 
@@ -2882,7 +2882,7 @@ def _try_termux_fast_tui_launch() -> bool:
 def _advertise_agent_env() -> None:
     """Advertise the agent harness to child processes.
 
-    ``AI_AGENT`` is the cross-agent standard (huggingface_hub's agent detection reads it; pi and other
+    ``AI_AGENT`` is the cross-agent standard (vendorm_hub's agent detection reads it; pi and other
     agents set it — earendil-works/pi#7493) so generic tooling can attribute subprocesses to the harness
     that spawned them; the value must be our id in the public agent-harness registry (``hermes-agent``) —
     matching is exact. ``HERMES_AGENT`` is the Hermes-specific marker. setdefault: never clobber an outer

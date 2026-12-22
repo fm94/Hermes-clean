@@ -1,6 +1,6 @@
 """Automatic bounded re-runs for scheduled fires that provably ran no tools.
 
-Inspired by Claude Cowork (desktop changelog v1.46388.1, 2026-09-04): "automatic re-runs
+Inspired by Vendorb Cowork (desktop changelog v1.46388.1, 2026-09-04): "automatic re-runs
 (after 5, 15, and 30 minutes) for a scheduled task that could not reach the model at all,
 for example right after the computer wakes behind a VPN."
 

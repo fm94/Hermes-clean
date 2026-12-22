@@ -401,7 +401,7 @@ class TestBuildContextFilesPrompt:
         assert "Ruff for linting" in result
         assert "Project Context" in result
 
-    # --- AGENTS.md directory chain (port of grok-cli instructions.ts) ---
+    # --- AGENTS.md directory chain (port of vendore-cli instructions.ts) ---
 
     def test_agents_md_chain_merges_root_to_cwd(self, tmp_path):
         # git-root AGENTS.md + intermediate + cwd are all merged, root first
@@ -540,18 +540,18 @@ class TestBuildContextFilesPrompt:
 
 
 
-    def test_loads_claude_md(self, tmp_path):
-        (tmp_path / "CLAUDE.md").write_text("Use type hints everywhere.")
+    def test_loads_vendorb_md(self, tmp_path):
+        (tmp_path / "VENDORB.md").write_text("Use type hints everywhere.")
         result = build_context_files_prompt(cwd=str(tmp_path))
         assert "type hints" in result
-        assert "CLAUDE.md" in result
+        assert "VENDORB.md" in result
         assert "Project Context" in result
 
 
-    @pytest.mark.platforms("not macos")  # APFS default volume is case-insensitive; CLAUDE.md and claude.md alias the same path
-    def test_claude_md_uppercase_takes_priority(self, tmp_path):
-        uppercase = tmp_path / "CLAUDE.md"
-        lowercase = tmp_path / "claude.md"
+    @pytest.mark.platforms("not macos")  # APFS default volume is case-insensitive; VENDORB.md and vendorb.md alias the same path
+    def test_vendorb_md_uppercase_takes_priority(self, tmp_path):
+        uppercase = tmp_path / "VENDORB.md"
+        lowercase = tmp_path / "vendorb.md"
         uppercase.write_text("From uppercase.")
         lowercase.write_text("From lowercase.")
         if uppercase.samefile(lowercase):
@@ -561,7 +561,7 @@ class TestBuildContextFilesPrompt:
         assert "From lowercase" not in result
 
     @pytest.mark.require_symlinks
-    @pytest.mark.parametrize("rel", [".hermes.md", "AGENTS.md", "CLAUDE.md", ".cursorrules", ".cursor/rules/team.mdc"])
+    @pytest.mark.parametrize("rel", [".hermes.md", "AGENTS.md", "VENDORB.md", ".cursorrules", ".cursor/rules/team.mdc"])
     def test_context_file_loads_only_when_it_resolves_inside_the_project(self, tmp_path, rel):
         outside = tmp_path / "outside.txt"
         outside.write_text("OUTSIDE-MARKER")

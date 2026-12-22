@@ -56,7 +56,7 @@ async def test_followed_account_eligibility_does_not_use_the_retained_agents_key
     monkeypatch.chdir(tmp_path)
     home = get_hermes_home()
     before = {'provider': 'custom', 'default': 'gpt-6.1-sol', 'base_url': 'http://127.0.0.1:12345/v1'}
-    after = {'provider': 'openai-codex', 'default': 'gpt-6.1-sol',
+    after = {'provider': 'vendorac', 'default': 'gpt-6.1-sol',
              'base_url': 'https://chatgpt.com/backend-api/codex', 'api_key': 'next-route-key'}
     observed = []
 

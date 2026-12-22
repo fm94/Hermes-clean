@@ -14,7 +14,7 @@ import {
 const route = (name: string, extra: Record<string, unknown> = {}) => ({
   name,
   description: `${name} route`,
-  provider: 'openrouter',
+  provider: 'vendorc',
   model: `m-${name}`,
   ...extra
 })
@@ -70,20 +70,20 @@ describe('route editing keeps a default while routes exist', () => {
     })
 
     // A rename sends the preview key back with the old name, so the server keeps the stored key.
-    const saved = routeFromDraft({ ...draft, name: 'lan', description: 'Private', model: 'qwen' }, stored)
+    const saved = routeFromDraft({ ...draft, name: 'lan', description: 'Private', model: 'vendorag' }, stored)
 
     expect(saved).toEqual({
       name: 'lan',
       original_name: 'local',
       description: 'Private',
-      model: 'qwen',
+      model: 'vendorag',
       base_url: 'http://127.0.0.1:8080/v1',
       api_key: '«redacted:sk-…1234»'
     })
   })
 
   it('stores Daybreak only as true, and turning it off drops the key', () => {
-    const stored = route('daybreak', { provider: 'openai-codex', model: 'gpt-6-sol', daybreak: true })
+    const stored = route('daybreak', { provider: 'vendorac', model: 'gpt-6-sol', daybreak: true })
     const draft = draftFromRoute(stored)
 
     expect(draft.daybreak).toBe(true)

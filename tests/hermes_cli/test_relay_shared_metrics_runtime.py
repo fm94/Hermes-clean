@@ -325,9 +325,9 @@ def test_direct_runtime_records_without_enabling_a_plugin(direct_runtime, tmp_pa
         "pre_api_request",
         **{
             **base,
-            "provider": "anthropic",
-            "model": "claude-sonnet",
-            "base_url": "https://api.anthropic.com",
+            "provider": "vendora",
+            "model": "vendorb-sonnet",
+            "base_url": "https://api.vendora.com",
         },
         request={"body": {"messages": ["sensitive-prompt"]}},
     )
@@ -335,9 +335,9 @@ def test_direct_runtime_records_without_enabling_a_plugin(direct_runtime, tmp_pa
         "post_api_request",
         **{
             **base,
-            "provider": "anthropic",
-            "model": "claude-sonnet",
-            "base_url": "https://api.anthropic.com",
+            "provider": "vendora",
+            "model": "vendorb-sonnet",
+            "base_url": "https://api.vendora.com",
         },
         response={"content": "sensitive-response"},
     )
@@ -402,9 +402,9 @@ def test_direct_runtime_records_without_enabling_a_plugin(direct_runtime, tmp_pa
         "call_role": "primary",
         # The call recovered from an unclassified provider error before succeeding.
         "error_class": "unknown",
-        "model": "claude-sonnet",
+        "model": "vendorb-sonnet",
         "outcome": "success",
-        "provider": "anthropic",
+        "provider": "vendora",
         "route_class": "other",
         "ttft_bucket": "unknown",
     }
@@ -1714,8 +1714,8 @@ def test_terminal_model_error_retains_the_failed_route(direct_runtime):
         "session_id": "s1",
         "task_id": "t1",
         "api_request_id": "r1",
-        "provider": "anthropic",
-        "model": "claude-sonnet",
+        "provider": "vendora",
+        "model": "vendorb-sonnet",
     }
 
     lifecycle.invoke_hook("pre_api_request", **base)
@@ -1732,8 +1732,8 @@ def test_terminal_model_error_retains_the_failed_route(direct_runtime):
     assert session is not None
     [model_call] = session.model_calls.values()
     assert model_call.fields == {
-        "model": "claude-sonnet",
-        "provider": "anthropic",
+        "model": "vendorb-sonnet",
+        "provider": "vendora",
     }
     lifecycle.finalize_session(session_id="s1")
 
@@ -1741,9 +1741,9 @@ def test_terminal_model_error_retains_the_failed_route(direct_runtime):
     assert end[2] == {
         "call_role": "primary",
         "error_class": "auth",
-        "model": "claude-sonnet",
+        "model": "vendorb-sonnet",
         "outcome": "failed",
-        "provider": "anthropic",
+        "provider": "vendora",
         "route_class": "unknown",
         "ttft_bucket": "unknown",
     }
@@ -1756,8 +1756,8 @@ def test_nonretryable_provider_error_can_recover_within_one_logical_call(
         "session_id": "s1",
         "task_id": "t1",
         "api_request_id": "r1",
-        "provider": "anthropic",
-        "model": "claude-sonnet",
+        "provider": "vendora",
+        "model": "vendorb-sonnet",
     }
 
     lifecycle.invoke_hook("pre_api_request", **base, retry_count=0)
@@ -1801,8 +1801,8 @@ def test_same_request_id_is_isolated_between_tasks(direct_runtime):
         "session_id": "s1",
         "api_request_id": "shared-request",
         "platform": "cli",
-        "provider": "anthropic",
-        "model": "claude-sonnet",
+        "provider": "vendora",
+        "model": "vendorb-sonnet",
     }
     for task_id in ("t1", "t2"):
         lifecycle.invoke_hook("pre_llm_call", **common, task_id=task_id)
@@ -2268,8 +2268,8 @@ def test_late_model_start_does_not_create_an_orphan_after_task_completion(
         "pre_api_request",
         **base,
         api_request_id="late-request",
-        provider="nvidia",
-        model="nvidia/nemotron-3-super-120b-a12b",
+        provider="vendorq",
+        model="vendorq/nemotron-3-super-120b-a12b",
     )
     lifecycle.finalize_session(session_id="s1")
 
@@ -2399,8 +2399,8 @@ def test_task_retry_count_survives_provider_fallback_ordinal_reset(direct_runtim
         "task_id": "t1",
         "api_request_id": "r1",
         "platform": "cli",
-        "provider": "nvidia",
-        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "provider": "vendorq",
+        "model": "vendorq/nemotron-3-super-120b-a12b",
     }
 
     lifecycle.invoke_hook("pre_llm_call", **base)
@@ -2800,7 +2800,7 @@ def test_v3_failure_dimensions_never_export_third_party_identifiers(direct_runti
     to closed classes, while Hermes's own vocabularies pass through."""
     base = {
         "session_id": "s1", "task_id": "t1", "api_request_id": "r1", "platform": "telegram",
-        "provider": "anthropic", "model": "claude-sonnet",
+        "provider": "vendora", "model": "vendorb-sonnet",
     }
     lifecycle.invoke_hook("pre_llm_call", **base)
     lifecycle.invoke_hook("pre_api_request", **base)
@@ -2904,11 +2904,11 @@ def test_user_named_providers_and_models_never_reach_counters(direct_runtime, tm
     from hermes_cli.observability.shared_metrics import SharedMetricsStore
 
     events.record_setup_completed(surface="cli", provider="custom:acme-secret-llm")
-    events.record_model_switch(from_provider="custom:acme-secret-llm", to_provider="lmstudio", surface="cli")
-    events.record_fallback(from_provider="acme-unknown", to_provider="openrouter", reason="rate_limit")
+    events.record_model_switch(from_provider="custom:acme-secret-llm", to_provider="vendory", surface="cli")
+    events.record_fallback(from_provider="acme-unknown", to_provider="vendorc", reason="rate_limit")
     runtime = relay_shared_metrics._get_runtime(retry_failed=True)
-    for provider, model in (("custom:acme-secret-llm", "acme-internal"), ("lmstudio", "bob-finetune"),
-                            ("openrouter", "c:/users/bob/model.gguf"), ("openrouter", "anthropic/claude-sonnet")):
+    for provider, model in (("custom:acme-secret-llm", "acme-internal"), ("vendory", "bob-finetune"),
+                            ("vendorc", "c:/users/bob/model.gguf"), ("vendorc", "vendora/vendorb-sonnet")):
         runtime.record_auxiliary_tokens({
             "usage": {"input_tokens": 5}, "aux_task": "compression", "provider": provider, "model": model,
         })
@@ -2918,8 +2918,8 @@ def test_user_named_providers_and_models_never_reach_counters(direct_runtime, tm
     stored = json.dumps(SharedMetricsStore(root / "metrics.sqlite3", root / "outbox").counter_snapshot())
     assert not any(leak in stored for leak in ("acme", "bob", "users"))
     tokens = {(d["provider"], d["model"]) for d, _ in _stored_values(tmp_path, "hermes.model_tokens.sum")}
-    assert tokens == {("custom", "custom"), ("lmstudio", "custom"), ("openrouter", "custom"),
-                      ("openrouter", "anthropic/claude-sonnet")}
+    assert tokens == {("custom", "custom"), ("vendory", "custom"), ("vendorc", "custom"),
+                      ("vendorc", "vendora/vendorb-sonnet")}
 
 
 def test_milestone_install_age_is_the_subscriber_profile_not_the_relay_thread(tmp_path, monkeypatch):
@@ -2951,7 +2951,7 @@ def test_milestone_install_age_is_the_subscriber_profile_not_the_relay_thread(tm
 
 
 def test_token_usage_is_summed_per_model_and_auxiliary_task(direct_runtime, tmp_path):
-    base = {"session_id": "s1", "task_id": "t1", "provider": "anthropic", "model": "claude-sonnet"}
+    base = {"session_id": "s1", "task_id": "t1", "provider": "vendora", "model": "vendorb-sonnet"}
     for request_id in ("r1", "r2"):
         lifecycle.invoke_hook("pre_api_request", **base, api_request_id=request_id)
         lifecycle.invoke_hook(
@@ -2960,7 +2960,7 @@ def test_token_usage_is_summed_per_model_and_auxiliary_task(direct_runtime, tmp_
         )
     for aux_task in ("compression", "acme-private-task"):
         lifecycle.invoke_hook(
-            "post_auxiliary_call", aux_task=aux_task, provider="openrouter", model="small/model",
+            "post_auxiliary_call", aux_task=aux_task, provider="vendorc", model="small/model",
             usage={"input_tokens": 7, "output_tokens": 3},
         )
     relay_shared_metrics.finish_task_run(

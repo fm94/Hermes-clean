@@ -18,11 +18,11 @@ class TestCustomProvidersValidation:
                 "name": "Generativelanguage.googleapis.com",
                 "base_url": "https://generativelanguage.googleapis.com/v1beta",
                 "api_key": "xxx",
-                "model": "models/gemini-2.5-flash",
+                "model": "models/vendord-2.5-flash",
                 "rate_limit_delay": 2.0,
                 "fallback_model": {
-                    "provider": "openrouter",
-                    "model": "qwen/qwen3.6-plus:free",
+                    "provider": "vendorc",
+                    "model": "vendorag/vendorag3.6-plus:free",
                 },
             },
             "fallback_providers": [],
@@ -34,7 +34,7 @@ class TestCustomProvidersValidation:
 
     def test_scalar_is_an_error_naming_key_and_type(self):
         """A non-list scalar (a bad `config set`) makes every endpoint vanish — name the key and the type."""
-        issues = validate_config_structure({"custom_providers": "oops", "model": {"provider": "openrouter"}})
+        issues = validate_config_structure({"custom_providers": "oops", "model": {"provider": "vendorc"}})
         errors = [i.message for i in issues if i.severity == "error"]
         assert any(m.startswith("custom_providers is a str") and "list" in m for m in errors), errors
         assert not [i for i in validate_config_structure(

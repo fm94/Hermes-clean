@@ -13,7 +13,7 @@ import agent.credential_pool as cp
 from agent.agent_runtime_helpers import recover_with_credential_pool, restore_primary_runtime
 from agent.credential_pool import EXHAUSTED_TTL_429_SECONDS, CredentialPool, PooledCredential
 
-_BASE = "https://api.anthropic.com"
+_BASE = "https://api.vendora.com"
 
 
 def _entry(entry_id, label, *, priority, auth_type, token):
@@ -24,7 +24,7 @@ def _entry(entry_id, label, *, priority, auth_type, token):
     if auth_type == "oauth":
         raw["refresh_token"] = f"rt-{entry_id}"
         raw["expires_at_ms"] = int((time.time() + 30 * 86400) * 1000)
-    return PooledCredential.from_dict("anthropic", raw)
+    return PooledCredential.from_dict("vendora", raw)
 
 
 class _LiveAgent:
@@ -32,9 +32,9 @@ class _LiveAgent:
 
     _fallback_activated = False
     _fallback_index = 0
-    _primary_runtime = {"provider": "anthropic", "model": "claude-opus-5", "base_url": _BASE}
-    provider = "anthropic"
-    model = "claude-opus-5"
+    _primary_runtime = {"provider": "vendora", "model": "vendorb-opus-5", "base_url": _BASE}
+    provider = "vendora"
+    model = "vendorb-opus-5"
     base_url = _BASE
 
     def __init__(self, pool):
@@ -59,7 +59,7 @@ def _expire_cooldowns(monkeypatch, real=None, windows=1):
 
 def test_live_session_reverts_to_quota_benched_credential_once_cooldown_lifts(monkeypatch):
     real_time = time.time
-    pool = CredentialPool(provider="anthropic", entries=[
+    pool = CredentialPool(provider="vendora", entries=[
         _entry("pref0000", "subscription-oauth", priority=0, auth_type="oauth", token="sk-ant-oat01-PREF"),
         _entry("fall0000", "paid-api-key", priority=1, auth_type="api_key", token="sk-ant-api03-FALL"),
     ])
@@ -79,7 +79,7 @@ def test_live_session_reverts_to_quota_benched_credential_once_cooldown_lifts(mo
     assert restore_primary_runtime(agent) is False  # credential-only: no primary-runtime restore ran
     assert agent.api_key == "sk-ant-oat01-PREF"
     assert agent._credential_pool_entry_id == "pref0000"
-    assert agent._fallback_activated is False and agent.model == "claude-opus-5"
+    assert agent._fallback_activated is False and agent.model == "vendorb-opus-5"
     assert agent._credential_pool_revert_id is None
     # The pool agrees the preferred entry is healthy again (cooldown cleared, not merely elapsed).
     assert next(e for e in pool.entries() if e.id == "pref0000").last_status != cp.STATUS_EXHAUSTED
@@ -87,7 +87,7 @@ def test_live_session_reverts_to_quota_benched_credential_once_cooldown_lifts(mo
     # Control (two-session interleaving): a session that started on the FALLBACK because another
     # session benched the preferred entry, then rotates UP to the preferred entry once its window
     # reopened, must not be pulled back DOWN when the fallback's own cooldown lifts.
-    pool2 = CredentialPool(provider="anthropic", entries=[
+    pool2 = CredentialPool(provider="vendora", entries=[
         _entry("pref0000", "subscription-oauth", priority=0, auth_type="oauth", token="sk-ant-oat01-PREF"),
         _entry("fall0000", "paid-api-key", priority=1, auth_type="api_key", token="sk-ant-api03-FALL"),
     ])
@@ -109,7 +109,7 @@ def test_live_session_reverts_to_quota_benched_credential_once_cooldown_lifts(mo
 
 def test_auth_bench_does_not_arm_a_revert(monkeypatch):
     """A 401 bench is not a quota window: the session keeps the credential it rotated to."""
-    pool = CredentialPool(provider="anthropic", entries=[
+    pool = CredentialPool(provider="vendora", entries=[
         _entry("pref0000", "primary-key", priority=0, auth_type="api_key", token="sk-ant-api03-PREF"),
         _entry("fall0000", "backup-key", priority=1, auth_type="api_key", token="sk-ant-api03-FALL"),
     ])
@@ -136,15 +136,15 @@ def test_revert_never_swaps_back_onto_a_login_another_process_removed(monkeypatc
                 "access_token": token, "base_url": _BASE, "source": "manual"}
 
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
-        "anthropic": [_row("pref0000", "primary-key", 0, "sk-ant-api03-PREF"),
+        "vendora": [_row("pref0000", "primary-key", 0, "sk-ant-api03-PREF"),
                       _row("fall0000", "backup-key", 1, "sk-ant-api03-FALL")]}}))
-    agent = _LiveAgent(cp.load_pool("anthropic"))
+    agent = _LiveAgent(cp.load_pool("vendora"))
     recover_with_credential_pool(agent, status_code=429, has_retried_429=False, error_context={"message": "Error"})
     recovered, _ = recover_with_credential_pool(agent, status_code=429, has_retried_429=True, error_context={"message": "Error"})
     assert recovered and agent.api_key == "sk-ant-api03-FALL"
     assert agent._credential_pool_revert_id == "pref0000"
 
-    elsewhere = cp.load_pool("anthropic")  # the `hermes auth remove anthropic 1` process
+    elsewhere = cp.load_pool("vendora")  # the `hermes auth remove vendora 1` process
     assert elsewhere.remove_index(1).id == "pref0000"
 
     _expire_cooldowns(monkeypatch)

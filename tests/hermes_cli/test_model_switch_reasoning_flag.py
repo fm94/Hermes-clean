@@ -15,9 +15,9 @@ from hermes_cli.model_switch import (
 
 
 def test_reasoning_flag_rides_with_the_pick_and_validates():
-    req = parse_model_switch_args("sonnet --provider anthropic --reasoning high --session")
+    req = parse_model_switch_args("sonnet --provider vendora --reasoning high --session")
     assert req.target == "sonnet"
-    assert req.explicit_provider == "anthropic"
+    assert req.explicit_provider == "vendora"
     assert req.reasoning_effort == "high"
     assert req.scope == "session"
     assert req.errors == ()

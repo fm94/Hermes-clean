@@ -35,14 +35,14 @@ def matrix_env(tmp_path, monkeypatch):
     """Set up HERMES_HOME, stub fal_client + httpx, force plugin discovery."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("FAL_KEY", "test-key")
-    monkeypatch.setenv("XAI_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORF_API_KEY", "test-key")
 
     # This matrix supplies its own SDK fake; lazy installation is neither
     # required nor permitted by the hermetic test runner.
     monkeypatch.setattr("tools.lazy_deps.ensure", lambda *args, **kwargs: None)
 
     fal_calls: list[dict[str, Any]] = []
-    xai_calls: list[dict[str, Any]] = []
+    vendorf_calls: list[dict[str, Any]] = []
 
     # fal_client stub
     fake_fal = types.ModuleType("fal_client")
@@ -66,7 +66,7 @@ def matrix_env(tmp_path, monkeypatch):
 
     monkeypatch.setitem(__import__("sys").modules, "fal_client", fake_fal)
 
-    # httpx stub for xAI
+    # httpx stub for vendorf
     import httpx
     class _Resp:
         def __init__(self, p, s=200):
@@ -82,27 +82,27 @@ def matrix_env(tmp_path, monkeypatch):
         async def __aenter__(self): return self
         async def __aexit__(self, *a): return None
         async def post(self, url, headers=None, json=None, timeout=None):
-            xai_calls.append({"url": url, "json": json})
+            vendorf_calls.append({"url": url, "json": json})
             return _Resp({"request_id": "req-1"})
         async def get(self, url, headers=None, timeout=None):
-            payload = xai_calls[-1]["json"]
+            payload = vendorf_calls[-1]["json"]
             storage_options = payload.get("storage_options") or {}
             return _Resp({
                 "status": "done",
                 "video": {
-                    "url": "https://xai-cdn/out.mp4",
+                    "url": "https://vendorf-cdn/out.mp4",
                     "duration": 8,
                     "file_output": {
                         "file_id": "file-123",
                         "filename": storage_options.get("filename", "out.mp4"),
-                        "public_url": "https://xai-files.example/out.mp4",
+                        "public_url": "https://vendorf-files.example/out.mp4",
                         "public_url_expires_at": 1234567890,
                     },
                 },
-                "model": payload.get("model", "grok-imagine-video"),
+                "model": payload.get("model", "vendore-imagine-video"),
             })
-    import plugins.video_gen.xai as xai_plugin
-    monkeypatch.setattr(xai_plugin.httpx, "AsyncClient", lambda: _Client())
+    import plugins.video_gen.vendorf as vendorf_plugin
+    monkeypatch.setattr(vendorf_plugin.httpx, "AsyncClient", lambda: _Client())
     async def _no_sleep(*a, **k): return None
     monkeypatch.setattr(asyncio, "sleep", _no_sleep)
 
@@ -114,7 +114,7 @@ def matrix_env(tmp_path, monkeypatch):
     from hermes_cli.plugins import _ensure_plugins_discovered
     _ensure_plugins_discovered(force=True)
 
-    return tmp_path, fal_calls, xai_calls
+    return tmp_path, fal_calls, vendorf_calls
 
 
 def _invoke_tool(home, cfg: dict, args: dict, tool_name: str = "video_generate") -> dict:
@@ -138,9 +138,9 @@ def _invoke_tool(home, cfg: dict, args: dict, tool_name: str = "video_generate")
 @pytest.mark.parametrize("source", ["model", "fal", "env", "model+env"])
 @pytest.mark.parametrize("selected,expected", [
     ("not-a-real-family", None),
-    ("bytedance/seedance-2.0/mni/text-to-video", None),
-    ("bytedance/seedance-2.0/mini/text-to-video", "seedance-2.0-mini"),
-    ("bytedance/seedance-2.0/mini/text-to-video/", "seedance-2.0-mini"),
+    ("vendorar/seedance-2.0/mni/text-to-video", None),
+    ("vendorar/seedance-2.0/mini/text-to-video", "seedance-2.0-mini"),
+    ("vendorar/seedance-2.0/mini/text-to-video/", "seedance-2.0-mini"),
     ("  ", "pixverse-v6"),
 ])
 def test_fal_tool_preserves_configured_model_identity(matrix_env, monkeypatch, source, selected, expected):
@@ -250,32 +250,32 @@ def test_fal_image_to_video_routes_to_image_endpoint(matrix_env, family_id):
 
 
 # ─────────────────────────────────────────────────────────────────────────
-# xAI: text-only / text+image both go to /videos/generations
-# (xAI uses one endpoint with an optional 'image' field, not separate URLs)
+# vendorf: text-only / text+image both go to /videos/generations
+# (vendorf uses one endpoint with an optional 'image' field, not separate URLs)
 # ─────────────────────────────────────────────────────────────────────────
 
-def test_xai_text_only_via_tool_surface(matrix_env):
-    home, _, xai_calls = matrix_env
+def test_vendorf_text_only_via_tool_surface(matrix_env):
+    home, _, vendorf_calls = matrix_env
 
     result = _invoke_tool(
         home,
-        {"video_gen": {"provider": "xai"}},
+        {"video_gen": {"provider": "vendorf"}},
         {"prompt": "a dog running"},
     )
     assert result["success"] is True
     assert result["modality"] == "text"
-    assert result["provider"] == "xai"
+    assert result["provider"] == "vendorf"
 
-    assert len(xai_calls) == 1
-    assert xai_calls[0]["url"].endswith("/videos/generations")
-    payload = xai_calls[0]["json"] or {}
+    assert len(vendorf_calls) == 1
+    assert vendorf_calls[0]["url"].endswith("/videos/generations")
+    payload = vendorf_calls[0]["json"] or {}
     assert "image" not in payload
     assert "reference_images" not in payload
     assert payload["storage_options"]["public_url"] is True
     assert "expires_after" not in payload["storage_options"]
-    assert result["video"] == "https://xai-files.example/out.mp4"
-    assert result["public_url"] == "https://xai-files.example/out.mp4"
-    assert result.get("temporary_url") == "https://xai-cdn/out.mp4"
+    assert result["video"] == "https://vendorf-files.example/out.mp4"
+    assert result["public_url"] == "https://vendorf-files.example/out.mp4"
+    assert result.get("temporary_url") == "https://vendorf-cdn/out.mp4"
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -286,7 +286,7 @@ def test_model_is_never_an_agent_choice(matrix_env):
     """No generation tool advertises a ``model`` parameter, and a ``model`` smuggled into the call
     is ignored: the configured ``video_gen.model`` is what reaches the provider request."""
     import tools.video_generation_tool as vt
-    import plugins.video_gen.xai as xt
+    import plugins.video_gen.vendorf as xt
     home, fal_calls, _ = matrix_env
 
     result = _invoke_tool(
@@ -298,5 +298,5 @@ def test_model_is_never_an_agent_choice(matrix_env):
     assert result["model"] == "pixverse-v6"
     assert fal_calls[0]["endpoint"] == "fal-ai/pixverse/v6/text-to-video"
 
-    schemas = [vt._build_dynamic_video_schema(), xt.XAI_VIDEO_EDIT_SCHEMA, xt.XAI_VIDEO_EXTEND_SCHEMA]
+    schemas = [vt._build_dynamic_video_schema(), xt.VENDORF_VIDEO_EDIT_SCHEMA, xt.VENDORF_VIDEO_EXTEND_SCHEMA]
     assert all("model" not in schema["parameters"]["properties"] for schema in schemas)

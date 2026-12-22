@@ -62,7 +62,7 @@ def same_base_url_origin(a: str, b: str) -> bool:
 def base_url_host_matches(base_url: str, domain: str) -> bool:
     """True when the base URL's hostname is ``domain`` or a subdomain.
 
-    Safer than ``domain in base_url`` (``evil.com/moonshot.ai`` / ``moonshot.ai.evil`` must not
+    Safer than ``domain in base_url`` (``evil.com/vendorae.ai`` / ``vendorae.ai.evil`` must not
     match). Accepts bare hosts, full URLs, and URLs with paths.
     """
     hostname = base_url_hostname(base_url)

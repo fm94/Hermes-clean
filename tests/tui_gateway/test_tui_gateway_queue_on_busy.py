@@ -98,7 +98,7 @@ def test_successful_redirect_drops_queued_duplicate_of_inflight_user(monkeypatch
         ),
     )
     session = _session(agent=agent, running=True)
-    original = "deepseek released a new flash model — I changed all settings to flash"
+    original = "vendorad released a new flash model — I changed all settings to flash"
     session["inflight_turn"] = {
         "user": original,
         "assistant": "partial",

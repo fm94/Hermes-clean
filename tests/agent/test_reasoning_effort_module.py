@@ -18,14 +18,14 @@ import pytest
 from agent.reasoning_effort import (
     CODEX_GPT56_EFFORTS,
     EFFORT_LADDER,
-    GLM52_EFFORTS,
-    GLM52_OVERRIDES,
-    KIMI_K2_EFFORTS,
-    KIMI_K3_EFFORTS,
-    KIMI_K3_OVERRIDES,
+    VENDORAJ52_EFFORTS,
+    VENDORAJ52_OVERRIDES,
+    VENDORAF_K2_EFFORTS,
+    VENDORAF_K3_EFFORTS,
+    VENDORAF_K3_OVERRIDES,
     OPENAI_COMPAT_WIRE_EFFORTS,
     clamp_effort,
-    kimi_supported_efforts,
+    vendoraf_supported_efforts,
     requested_effort,
 )
 from hermes_constants import VALID_REASONING_EFFORTS
@@ -84,8 +84,8 @@ class TestClampEffort:
         assert clamp_effort("", ("low",)) == ""
 
     def test_overrides_win(self):
-        assert clamp_effort("medium", KIMI_K3_EFFORTS, KIMI_K3_OVERRIDES) == "high"
-        assert clamp_effort("xhigh", KIMI_K3_EFFORTS, KIMI_K3_OVERRIDES) == "max"
+        assert clamp_effort("medium", VENDORAF_K3_EFFORTS, VENDORAF_K3_OVERRIDES) == "high"
+        assert clamp_effort("xhigh", VENDORAF_K3_EFFORTS, VENDORAF_K3_OVERRIDES) == "max"
 
     def test_override_ignored_when_target_unsupported(self):
         # An override pointing outside the supported set falls back to the
@@ -110,29 +110,29 @@ class TestClampEffort:
                 prev_rank = rank
 
 
-class TestKimiVocabulary:
+class TestVendorafVocabulary:
     @pytest.mark.parametrize(
         "model",
-        ["k3", "kimi-k3", "kimi-k3-cot", "moonshotai/kimi-k3", "k3-256k"],
+        ["k3", "vendoraf-k3", "vendoraf-k3-cot", "vendoraeai/vendoraf-k3", "k3-256k"],
     )
     def test_k3_slugs(self, model):
-        assert kimi_supported_efforts(model) is KIMI_K3_EFFORTS
+        assert vendoraf_supported_efforts(model) is VENDORAF_K3_EFFORTS
 
     @pytest.mark.parametrize(
         "model",
-        ["kimi-k2.6", "moonshotai/kimi-k2-0905", "kimi-latest", "mk3000", None],
+        ["vendoraf-k2.6", "vendoraeai/vendoraf-k2-0905", "vendoraf-latest", "mk3000", None],
     )
     def test_k2_era_slugs(self, model):
-        assert kimi_supported_efforts(model) is KIMI_K2_EFFORTS
+        assert vendoraf_supported_efforts(model) is VENDORAF_K2_EFFORTS
 
 
-class TestGlm52Vocabulary:
+class TestVendoraj52Vocabulary:
     def test_two_level_set(self):
-        assert clamp_effort("ultra", GLM52_EFFORTS, GLM52_OVERRIDES) == "max"
-        assert clamp_effort("xhigh", GLM52_EFFORTS, GLM52_OVERRIDES) == "max"
-        # GLM's floor is high — weaker asks land there.
-        assert clamp_effort("low", GLM52_EFFORTS, GLM52_OVERRIDES) == "high"
-        assert clamp_effort("medium", GLM52_EFFORTS, GLM52_OVERRIDES) == "high"
+        assert clamp_effort("ultra", VENDORAJ52_EFFORTS, VENDORAJ52_OVERRIDES) == "max"
+        assert clamp_effort("xhigh", VENDORAJ52_EFFORTS, VENDORAJ52_OVERRIDES) == "max"
+        # VENDORAJ's floor is high — weaker asks land there.
+        assert clamp_effort("low", VENDORAJ52_EFFORTS, VENDORAJ52_OVERRIDES) == "high"
+        assert clamp_effort("medium", VENDORAJ52_EFFORTS, VENDORAJ52_OVERRIDES) == "high"
 
 
 class TestCodexVocabulary:

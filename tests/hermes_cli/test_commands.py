@@ -389,7 +389,7 @@ def _stacked_completer(**extra_skills):
 
 class TestStackedSkillCompletion:
     """Second+ leading skill tokens keep getting completions (stacked
-    slash-skill invocations, Claude Code v2.1.199 port follow-up)."""
+    slash-skill invocations, Vendorb Code v2.1.199 port follow-up)."""
 
 
     def test_no_completions_for_instruction_text(self):

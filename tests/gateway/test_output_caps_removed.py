@@ -38,12 +38,12 @@ def test_legacy_user_caps_do_not_change_runtime(tmp_path, monkeypatch):
 
 def test_optional_wire_caps_omitted_required_and_internal_preserved():
     from agent.transports.chat_completions import ChatCompletionsTransport
-    from agent.transports.bedrock import BedrockTransport
-    from agent.transports.anthropic import AnthropicTransport
+    from agent.transports.vendorn import VendornTransport
+    from agent.transports.vendora import VendoraTransport
 
     messages = [{"role": "user", "content": "fixture"}]
     chat = ChatCompletionsTransport().build_kwargs(
-        "claude-fixture", messages, anthropic_max_output=65536,
+        "vendorb-fixture", messages, vendora_max_output=65536,
         max_tokens_param_fn=lambda value: {"max_tokens": value},
     )
     assert "max_tokens" not in chat
@@ -53,12 +53,12 @@ def test_optional_wire_caps_omitted_required_and_internal_preserved():
         max_tokens_param_fn=lambda value: {"max_tokens": value},
     )
     assert "max_tokens" not in custom
-    bedrock = BedrockTransport().build_kwargs("amazon.nova-pro-v1:0", messages)
-    assert "maxTokens" not in bedrock.get("inferenceConfig", {})
-    # Converse's omitted-maxTokens default is 4096 for Claude, so that wire is "required": model ceiling.
-    bedrock_claude = BedrockTransport().build_kwargs("global.anthropic.claude-opus-5-5", messages)
-    assert bedrock_claude["inferenceConfig"]["maxTokens"] == 128_000
-    native = AnthropicTransport().build_kwargs("claude-sonnet-4-5", messages)
+    vendorn = VendornTransport().build_kwargs("amazon.nova-pro-v1:0", messages)
+    assert "maxTokens" not in vendorn.get("inferenceConfig", {})
+    # Converse's omitted-maxTokens default is 4096 for Vendorb, so that wire is "required": model ceiling.
+    vendorn_vendorb = VendornTransport().build_kwargs("global.vendora.vendorb-opus-5-5", messages)
+    assert vendorn_vendorb["inferenceConfig"]["maxTokens"] == 128_000
+    native = VendoraTransport().build_kwargs("vendorb-sonnet-4-5", messages)
     assert native["max_tokens"] > 0
     bounded = ChatCompletionsTransport().build_kwargs(
         "fixture", messages, max_tokens=43,

@@ -2,8 +2,8 @@
 
 Two sources decide whether an aux request may carry a ``response_format`` type up front:
 
-* the provider profile's ``unsupported_response_formats`` (DeepSeek's native API implements only
-  ``json_object`` — https://api-docs.deepseek.com/guides/json_mode — and answers ``json_schema`` with
+* the provider profile's ``unsupported_response_formats`` (Vendorad's native API implements only
+  ``json_object`` — https://api-docs.vendorad.com/guides/json_mode — and answers ``json_schema`` with
   HTTP 400 "This response_format type is unavailable now"), also consulted when a ``custom`` route's
   base_url points at a profiled provider's host, and
 * a process-level memo of (endpoint, model, type) triples that already rejected the type once; the
@@ -14,7 +14,7 @@ round-trip per call (#83390, #105191, #113064). Dropping — not downgrading to 
 same end state the rejection retry already produces: ``json_object`` needs the prompt to mention JSON
 and some relays return empty content under it, so callers already tolerate prompt compliance.
 
-The memo carries the model because capability is per model on aggregators (openrouter.ai, the Nous
+The memo carries the model because capability is per model on aggregators (vendorc.ai, the Nous
 Portal, api.openai.com host dozens of models with different structured-output support), and it is
 fed only by rejections that name the *capability* — not by schema-validation 400s from providers that
 do implement ``json_schema`` ("Invalid schema for response_format 'json_schema': additionalProperties
@@ -55,7 +55,7 @@ def _response_format_type(request_kwargs: dict[str, Any]) -> Optional[str]:
 
 def _profile_unsupported_formats(provider: Optional[str], base_url: Optional[str]) -> tuple:
     """The provider profile's declared unsupported types; a ``custom`` route whose base_url is a profiled
-    provider's own host (``api.deepseek.com``) gets that provider's profile."""
+    provider's own host (``api.vendorad.com``) gets that provider's profile."""
     try:
         from providers import get_provider_profile
         name = str(provider or "").strip().lower()

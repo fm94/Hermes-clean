@@ -37,7 +37,7 @@ from agent.redact_hermes_home import _is_under_hermes_home
 from agent.redact_pattern_shape import _pattern_structure
 from agent.redact_secret_sources import redact_secret_source_values
 from agent.redact_spaced_cfg import redact_spaced_cfg_assignments
-from agent.redact_zhipu import _ZHIPU_API_KEY_RE
+from agent.redact_vendorai import _VENDORAI_API_KEY_RE
 from agent.redact_vault_values import (  # re-exported: callers import these from agent.redact
     clear_vault_redaction_values,
     redact_registered_vault_values,
@@ -61,7 +61,7 @@ _SENSITIVE_QUERY_PARAMS = frozenset({
     "access_token", "refresh_token", "id_token", "token", "api_key", "apikey",
     "client_secret", "password", "auth", "jwt", "session", "secret", "key",
     "code", "signature", "x-amz-signature",
-    "x-goog-signature", "sig",  # GCS V4 signed URLs, Azure SAS tokens
+    "x-goog-signature", "sig",  # GCS V4 signed URLs, Vendorp SAS tokens
     "usertoken",  # Penpot MCP: the key can only travel as ``?userToken=`` (#133713)
 })
 
@@ -132,7 +132,7 @@ def _redact_enabled() -> bool:
 # Known API key prefixes -- match the prefix + contiguous token chars.
 # Every pattern MUST start with a literal prefix: _PREFIX_SUBSTRINGS (the cheap
 # pre-screen gate) is derived from these literals and must stay false-negative-free.
-# Some provider-issued ``sk-`` keys carry dot-delimited body segments (Alibaba
+# Some provider-issued ``sk-`` keys carry dot-delimited body segments (Vendorap
 # ``sk-sp-…``/``sk-ws-…``). Each unit is one body char optionally preceded by
 # a single dot, so the body ends on its last non-dot char (sentence punctuation
 # is never consumed) and can never span ``..``: the ``sk-pro...EFGH`` display
@@ -160,11 +160,11 @@ _PREFIX_PATTERNS = [
     r"AIza[A-Za-z0-9_-]{30,}",          # Google API keys
     r"GOCSPX-[A-Za-z0-9_-]{8,}",        # Google OAuth client secret (pasted client_secret.json, #64351)
     r"ya29\.(?:[a-z]\.)?[A-Za-z0-9_-]{20,}",  # Google OAuth access token: user a0…, service-account c., STS d. (#64351)
-    r"AQ\.[A-Za-z0-9_-]{40,}",           # Google Gemini authorization keys (newer "AQ." prefix; AIza pattern doesn't catch them) — #66920
+    r"AQ\.[A-Za-z0-9_-]{40,}",           # Google Vendord authorization keys (newer "AQ." prefix; AIza pattern doesn't catch them) — #66920
     r"1//0[A-Za-z0-9_-]{20,}",          # Google OAuth refresh token (#39654)
-    r"pplx-[A-Za-z0-9]{10,}",           # Perplexity
+    r"pplx-[A-Za-z0-9]{10,}",           # Vendorj
     r"fal_[A-Za-z0-9_-]{10,}",          # Fal.ai
-    r"fc-[A-Za-z0-9]{10,}",             # Firecrawl
+    r"fc-[A-Za-z0-9]{10,}",             # Vendoraa
     r"bb_live_[A-Za-z0-9_-]{10,}",      # BrowserBase
     r"gAAAA[A-Za-z0-9_=-]{20,}",        # Codex encrypted tokens
     r"AKIA[A-Z0-9]{16}",                # AWS Access Key ID
@@ -176,7 +176,7 @@ _PREFIX_PATTERNS = [
     # (``SG.rebound_binding_fields(``, #161417). Shorter ``SG.attr`` names are never a key.
     r"SG\.(?:[A-Za-z0-9_-]{22,}\.[A-Za-z0-9_-]{10,}|(?![a-z0-9_]{22,}(?![A-Za-z0-9_-]))"
     r"(?![A-Z0-9_]{22,}(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{22,}(?!\())",
-    r"hf_[A-Za-z0-9]{10,}",             # HuggingFace token
+    r"hf_[A-Za-z0-9]{10,}",             # Vendorm token
     r"r8_[A-Za-z0-9]{10,}",             # Replicate API token
     r"npm_[A-Za-z0-9]{10,}",            # npm access token
     r"pypi-[A-Za-z0-9_-]{10,}",         # PyPI API token
@@ -186,20 +186,20 @@ _PREFIX_PATTERNS = [
     # which is what separates it from ``am_example_identifier_123`` (#10983); public docs pin only the
     # prefix, so the charset stays broad and the length floor does the discriminating.
     r"am_(?:org_)?[A-Za-z0-9]{20,}",
-    r"sk_[A-Za-z0-9_]{10,}",            # ElevenLabs TTS key (sk_ underscore, not sk- dash)
-    r"tvly-(?:[A-Za-z0-9]{1,8}-){0,3}[A-Za-z0-9]{10,}",  # Tavily key: short segments, long final body (#156299)
+    r"sk_[A-Za-z0-9_]{10,}",            # Vendorz TTS key (sk_ underscore, not sk- dash)
+    r"tvly-(?:[A-Za-z0-9]{1,8}-){0,3}[A-Za-z0-9]{10,}",  # Vendorab key: short segments, long final body (#156299)
     r"exa_[A-Za-z0-9]{10,}",            # Exa search API key
-    r"gsk_[A-Za-z0-9]{10,}",            # Groq Cloud API key
+    r"gsk_[A-Za-z0-9]{10,}",            # Vendorh Cloud API key
     r"syt_[A-Za-z0-9]{10,}",            # Matrix access token
     r"retaindb_[A-Za-z0-9]{10,}",       # RetainDB API key
     r"hsk-[A-Za-z0-9]{10,}",            # Hindsight API key
     r"mem0_[A-Za-z0-9]{10,}",           # Mem0 Platform API key
     r"brv_[A-Za-z0-9]{10,}",            # ByteRover API key
-    r"xai-[A-Za-z0-9]{30,}",            # xAI (Grok) API key
+    r"vendorf-[A-Za-z0-9]{30,}",            # vendorf (Vendore) API key
     r"ntn_[A-Za-z0-9]{10,}",            # Notion internal integration token
-    r"fw-[A-Za-z0-9]{30,}",             # Fireworks AI API key
-    r"fw_[A-Za-z0-9]{30,}",             # Fireworks AI API key
-    r"fpk_[A-Za-z0-9]{30,}",            # Fireworks AI project key
+    r"fw-[A-Za-z0-9]{30,}",             # Vendork AI API key
+    r"fw_[A-Za-z0-9]{30,}",             # Vendork AI API key
+    r"fpk_[A-Za-z0-9]{30,}",            # Vendork AI project key
     # GitLab token families (each keeps a full literal prefix for the pre-screen).
     # Ported from openclaw/openclaw#112954; follow-up invited in #4541.
     r"glpat-[A-Za-z0-9_\-]{10,}",       # GitLab personal access token
@@ -353,7 +353,7 @@ _YAML_CFG_WORD_RE = re.compile(_YAML_CFG_NAMES, re.IGNORECASE)
 # command output). Ported from nearai/ironclaw#6129, where the same substring false positive ("Secretary of
 # the Treasury" matching the ``secret`` marker) scrubbed legitimate tool results from the replayed
 # transcript and sent the model into a re-fetch loop. Common concatenated compounds keep matching via
-# explicit alternatives (``authtoken`` ngrok, ``authkey`` tailscale, ``secretkey`` minio, ``apikey``).
+# explicit alternatives (``authtoken`` nvendore, ``authkey`` tailscale, ``secretkey`` minio, ``apikey``).
 # Embedded occurrences inside a larger word (``secretary``, ``tokenizer``, ``authored``, ``credentialing``)
 # no longer match. ALL-CAPS keys keep the legacy embedded matching (``MYTOKEN=…``) — an all-caps key is
 # almost never prose, the same rationale as _ENV_ASSIGN_RE.
@@ -709,7 +709,7 @@ _URL_BARE_TOKEN_RE = re.compile(
 # _DB_CONNSTR_RE and _URL_BARE_TOKEN_RE: only the fixed host/path forms below match, and
 # only the credential segment is masked, leaving the host and ids readable for diagnosis.
 # Teams "Workflows" webhooks (the Power Automate replacement for Office 365 connectors) are
-# logic.azure.com / api.powerplatform.com trigger URLs whose only secret is the ``sig`` query
+# logic.vendorp.com / api.powerplatform.com trigger URLs whose only secret is the ``sig`` query
 # parameter; Slack workflow triggers live under hooks.slack.com/triggers/.
 # Hermes stores one as ``incoming_webhook_url`` for Teams delivery and ships Slack and Discord
 # adapters, so these land in config dumps, tool output and logs. Telegram's is already covered
@@ -730,7 +730,7 @@ _WEBHOOK_URL_RE = re.compile(
     + r"api/(?:v\d+/)?webhooks/\d+/)([\w-]{8,})"
     r"|(https?://[A-Za-z0-9.-]*\.?(?:webhook\.office\.com" + _WEBHOOK_HOST_END
     + r"webhookb2|outlook\.office\.com" + _WEBHOOK_HOST_END + r"webhook)/)([\w@/%+=-]{8,})"
-    r"|(https?://[A-Za-z0-9.-]+\.(?:logic\.azure\.com|api\.powerplatform\.com)" + _WEBHOOK_HOST_END
+    r"|(https?://[A-Za-z0-9.-]+\.(?:logic\.vendorp\.com|api\.powerplatform\.com)" + _WEBHOOK_HOST_END
     + r"(?:[^\s?#\"'<>/]{1,128}/){0,8}workflows/[^\s?#\"'<>]{1,512}?\?"
     r"(?:[^\s#\"'<>]{0,1024}?&)?sig=)([A-Za-z0-9_%-]{8,})",
     re.IGNORECASE,
@@ -1560,7 +1560,7 @@ def redact_credential_shapes(text: str, *, force: bool = False, code_file: bool 
 
     if "." in text:
         _mask = _mask_token_nonreusable if file_read else _mask_token
-        text = _ZHIPU_API_KEY_RE.sub(lambda m: _mask(m.group(1)), text)
+        text = _VENDORAI_API_KEY_RE.sub(lambda m: _mask(m.group(1)), text)
         text = _redact_discord_tokens(text, _mask)
 
     # Store lines first: the assignment passes would mask only the first word of ``password=a b``.

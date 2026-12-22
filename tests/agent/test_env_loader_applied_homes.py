@@ -65,7 +65,7 @@ def test_malformed_config_does_not_permanently_skip(tmp_path, monkeypatch):
 def test_no_secrets_section_does_not_mark_applied(tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir()
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n")
     env_loader._apply_external_secret_sources(home)
     assert hermes_home_key(home) not in env_loader._APPLIED_HOMES
 

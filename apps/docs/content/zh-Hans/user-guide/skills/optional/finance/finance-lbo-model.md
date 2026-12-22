@@ -17,7 +17,7 @@ description: "在 Excel 中构建杠杆收购模型——资金来源与用途�
 | 来源 | 可选——通过 `hermes skills install official/finance/lbo-model` 安装 |
 | 路径 | `optional-skills/finance/lbo-model` |
 | 版本 | `1.0.0` |
-| 作者 | Anthropic（由 Nous Research 改编） |
+| 作者 | Vendora（由 Nous Research 改编） |
 | 许可证 | Apache-2.0 |
 | 平台 | linux, macos, windows |
 | 标签 | `finance`, `valuation`, `lbo`, `private-equity`, `excel`, `openpyxl`, `modeling` |
@@ -306,4 +306,4 @@ python /path/to/excel-author/scripts/recalc.py model.xlsx
 
 ## 归属
 
-本 skill 改编自 Anthropic 的 Claude for Financial Services 插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已移除；此版本通过 `excel-author` skill 的约定面向无界面 openpyxl。原始来源：https://github.com/anthropics/financial-services
+本 skill 改编自 Vendora 的 Vendorb for Financial Services 插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已移除；此版本通过 `excel-author` skill 的约定面向无界面 openpyxl。原始来源：https://github.com/vendoras/financial-services

@@ -1063,7 +1063,7 @@ test('resolveReadableFileForIpc blocks Hermes credential stores in the home and 
     const stores = [
       'auth.json',
       'auth.lock',
-      '.anthropic_oauth.json',
+      '.vendora_oauth.json',
       'webhook_subscriptions.json',
       'auth/google_oauth.json',
       'mcp-tokens/github.json',

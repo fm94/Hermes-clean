@@ -61,7 +61,7 @@ def _make_home(tmp_path: Path, monkeypatch, env_text: str, *, preserve: str = ""
     (home / "config.yaml").write_text(secrets, encoding="utf-8")
     (home / ".env").write_text(env_text, encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("GLM_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAJ_API_KEY", raising=False)
     return home
 
 
@@ -69,22 +69,22 @@ def test_source_secret_survives_second_load_hermes_dotenv(tmp_path, monkeypatch)
     """#74265: a source that overrides .env (Bitwarden's default) resolves the ``__BITWARDEN_MANAGED__``
     placeholder on load 1; load 2 (gateway import / per-turn reload / cron fire) must keep the
     resolved value instead of writing the placeholder back."""
-    home = _make_home(tmp_path, monkeypatch, "GLM_API_KEY=__BITWARDEN_MANAGED__\n")
+    home = _make_home(tmp_path, monkeypatch, "VENDORAJ_API_KEY=__BITWARDEN_MANAGED__\n")
     # override_existing=True: the source is authoritative over .env, which is what makes the restore legal.
-    _register_fake_source({"GLM_API_KEY": "vault-value"}, override_existing=True)
+    _register_fake_source({"VENDORAJ_API_KEY": "vault-value"}, override_existing=True)
 
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert os.environ["GLM_API_KEY"] == "vault-value"
+    assert os.environ["VENDORAJ_API_KEY"] == "vault-value"
 
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert os.environ["GLM_API_KEY"] == "vault-value", (
+    assert os.environ["VENDORAJ_API_KEY"] == "vault-value", (
         "second load_hermes_dotenv() wrote the .env placeholder back over the source-resolved value"
     )
 
 
 @pytest.mark.parametrize(
     ("override_existing", "preserve"),
-    [(False, ""), (True, "GLM_API_KEY")],
+    [(False, ""), (True, "VENDORAJ_API_KEY")],
     ids=["gap-fill-source", "preserve_existing-name"],
 )
 def test_reload_restore_keeps_dotenv_precedence(tmp_path, monkeypatch, override_existing, preserve):
@@ -93,13 +93,13 @@ def test_reload_restore_keeps_dotenv_precedence(tmp_path, monkeypatch, override_
     overriding source. Both land in the per-home snapshot on load 1 (no .env value yet), so restoring
     the whole snapshot froze them at the source value; a cold start would have yielded ``local``."""
     home = _make_home(tmp_path, monkeypatch, "", preserve=preserve)
-    _register_fake_source({"GLM_API_KEY": "vault-value"}, override_existing=override_existing)
+    _register_fake_source({"VENDORAJ_API_KEY": "vault-value"}, override_existing=override_existing)
 
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert os.environ["GLM_API_KEY"] == "vault-value"
+    assert os.environ["VENDORAJ_API_KEY"] == "vault-value"
 
-    (home / ".env").write_text("GLM_API_KEY=local\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORAJ_API_KEY=local\n", encoding="utf-8")
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert os.environ["GLM_API_KEY"] == "local", (
+    assert os.environ["VENDORAJ_API_KEY"] == "local", (
         "reload restore re-asserted a source value over the user's .env edit"
     )

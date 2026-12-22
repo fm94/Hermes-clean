@@ -497,14 +497,14 @@ class TestResolveSkillCommandKey:
 
     def test_hyphenated_form_matches_directly(self, tmp_path):
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
-            _make_skill(tmp_path, "claude-code")
+            _make_skill(tmp_path, "vendorb-code")
             scan_skill_commands()
-            assert resolve_skill_command_key("claude-code") == "/claude-code"
+            assert resolve_skill_command_key("vendorb-code") == "/vendorb-code"
 
 
     def test_unknown_command_returns_none(self, tmp_path):
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
-            _make_skill(tmp_path, "claude-code")
+            _make_skill(tmp_path, "vendorb-code")
             scan_skill_commands()
             assert resolve_skill_command_key("does_not_exist") is None
             assert resolve_skill_command_key("does-not-exist") is None
@@ -806,7 +806,7 @@ class TestInlineShellExpansion:
 
 
 class TestStackedSkillCommands:
-    """Stacked slash-skill invocations — inspired by Claude Code v2.1.199."""
+    """Stacked slash-skill invocations — inspired by Vendorb Code v2.1.199."""
 
     def _setup_three_skills(self, tmp_path):
         _make_skill(tmp_path, "skill-a", body="Body A.")

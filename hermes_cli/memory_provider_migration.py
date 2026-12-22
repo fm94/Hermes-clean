@@ -244,7 +244,7 @@ def _profile_command(command: str, home: Path) -> str:
 def kept_off_sentence(name: str, home: Path) -> str:
     """Why an automatic install left *name* off in *home* (its ``plugins.disabled`` named it when the
     enable ran, :func:`_install_into`), and the command that turns it on. Names the spelling the list holds:
-    the enable vetoes every alias, a core-era key (``platforms/weixin``) included, which the enable purges."""
+    the enable vetoes every alias, a core-era key (``platforms/vendoray``) included, which the enable purges."""
     from hermes_cli.plugins_cmd import _plugin_aliases
     from pm.plugins_state import read_home_selection
     disabled = ((read_home_selection(home) or {}).get("plugins") or {}).get("disabled") or ()

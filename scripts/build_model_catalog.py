@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-hermes-env" python3 "$0" "$@"'
 """Build the Hermes Model Catalog — a centralized JSON manifest of curated models.
 
-This script reads the in-repo hardcoded curated lists (``OPENROUTER_MODELS``,
+This script reads the in-repo hardcoded curated lists (``VENDORC_MODELS``,
 ``_PROVIDER_MODELS["nous"]``) and writes them to a JSON manifest that the
 Hermes CLI fetches at runtime. Publishing the catalog through the docs site
 lets maintainers update model lists without shipping a Hermes release.
@@ -38,7 +38,7 @@ sys.path.insert(0, REPO_ROOT)
 os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
 
 from hermes_cli.models import (
-    OPENROUTER_MODELS,
+    VENDORC_MODELS,
     PREFERRED_SILENT_DEFAULT_MODEL,
     _PROVIDER_MODELS,
 )
@@ -55,7 +55,7 @@ OUTPUT_PATHS = (
 CATALOG_VERSION = 1
 
 
-def _openrouter_entry(mid: str, desc: str) -> dict:
+def _vendorc_entry(mid: str, desc: str) -> dict:
     entry: dict = {"id": mid, "description": desc}
     if mid == PREFERRED_SILENT_DEFAULT_MODEL:
         entry["description"] = desc or "default"
@@ -79,9 +79,9 @@ def build_catalog() -> dict:
             "docs": "https://hermes-agent.nousresearch.com/docs/reference/model-catalog",
         },
         "providers": {
-            "openrouter": {
+            "vendorc": {
                 "metadata": {
-                    "display_name": "OpenRouter",
+                    "display_name": "Vendorc",
                     "note": (
                         "Descriptions drive picker badges. Live /api/v1/models "
                         "filters curated ids by tool-calling support and free pricing. "
@@ -90,8 +90,8 @@ def build_catalog() -> dict:
                     ),
                 },
                 "models": [
-                    _openrouter_entry(mid, desc)
-                    for mid, desc in OPENROUTER_MODELS
+                    _vendorc_entry(mid, desc)
+                    for mid, desc in VENDORC_MODELS
                 ],
             },
             "nous": {

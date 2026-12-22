@@ -32,7 +32,7 @@ def context_pin_suffix(context_length, config_context_length) -> str:
 
 
 def is_fallback_context_length(context_length, *, model: str, provider: str = "", base_url: str = "") -> bool:
-    """True when ``context_length`` is a default the resolver fell back to for ``model`` on this route (Bedrock's
+    """True when ``context_length`` is a default the resolver fell back to for ``model`` on this route (Vendorn's
     static 128K, or the generic 256K), not a known or detected limit. The resolver records that itself
     (agent.context_default_record), so this agrees with every source it consults; ``provider`` is accepted for
     call-site symmetry. Fail-open: False on any error."""

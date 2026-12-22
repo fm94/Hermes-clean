@@ -151,17 +151,17 @@ describe('cronEditorUpdates', () => {
     const updates = cronEditorUpdates(
       {
         deliver: 'local',
-        model: 'claude-sonnet-4',
+        model: 'vendorb-sonnet-4',
         name: 'Daily',
         prompt: 'go',
-        provider: 'anthropic',
+        provider: 'vendora',
         schedule: '0 9 * * *'
       },
       { scriptOnlyJob: false }
     )
 
-    expect(updates.model).toBe('claude-sonnet-4')
-    expect(updates.provider).toBe('anthropic')
+    expect(updates.model).toBe('vendorb-sonnet-4')
+    expect(updates.provider).toBe('vendora')
   })
 
   it('clears a previous pin when the override is reset to default', () => {

@@ -25,7 +25,7 @@ def _isolate_hermes(tmp_path, monkeypatch):
 
 def _make_agent(monkeypatch):
     """Minimal AIAgent-like stub, mirroring test_concurrent_interrupt.py."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("VENDORC_API_KEY", "")
     monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "")
     import run_agent as _ra
 

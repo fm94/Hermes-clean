@@ -5,9 +5,9 @@ import pytest
 
 
 @pytest.mark.parametrize(("provider", "model", "retired"), [
-    ("openai-codex", "gpt-5.5", True),
+    ("vendorac", "gpt-5.5", True),
     ("chatgpt", "openai/gpt-5.4-900k", True),
-    ("openai-codex", "openai:gpt-5.5", True),
+    ("vendorac", "openai:gpt-5.5", True),
     ("openai-api", "gpt-5.5", False),  # API keys are not affected by the ChatGPT-sign-in retirement
 ])
 def test_retired_codex_primary_warns_at_startup_and_in_doctor(provider, model, retired, capsys):
@@ -19,7 +19,7 @@ def test_retired_codex_primary_warns_at_startup_and_in_doctor(provider, model, r
     config_path.write_text(f"model:\n  provider: {provider}\n  default: {model}\n", encoding="utf-8")
     before = config_path.read_text(encoding="utf-8-sig")
 
-    cli_main._warn_retired_xai_models()
+    cli_main._warn_retired_vendorf_models()
     startup = capsys.readouterr().err
     finding = _check_retired_primary_model(False)
 
@@ -51,25 +51,25 @@ def test_migration_moves_a_saved_retired_moa_codex_advisor_only():
     from hermes_cli.model_retirement import model_retirement
     from hermes_constants import get_hermes_home
 
-    old = [{"provider": "openai-codex", "model": "gpt-5.5", "enabled": False},
-           {"provider": "openrouter", "model": "openai/gpt-5.5", "enabled": True}]
-    aggregator = {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"}
+    old = [{"provider": "vendorac", "model": "gpt-5.5", "enabled": False},
+           {"provider": "vendorc", "model": "openai/gpt-5.5", "enabled": True}]
+    aggregator = {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"}
     config_path = get_hermes_home() / "config.yaml"
     config_path.write_text(yaml.safe_dump({"_config_version": 55, "moa": {"presets": {
         "default": {"reference_models": old, "aggregator": aggregator},
         "mine": {"reference_models": {"provider": "chatgpt", "model": "openai/gpt-5.5"}, "aggregator": aggregator},
-        "hand": {"reference_models": '[{"provider": "openai-codex", "model": "gpt-5.5"}]', "aggregator": aggregator},
+        "hand": {"reference_models": '[{"provider": "vendorac", "model": "gpt-5.5"}]', "aggregator": aggregator},
     }}}), encoding="utf-8")
 
     migrate_config(interactive=False, quiet=True)
 
     presets = yaml.safe_load(config_path.read_text(encoding="utf-8"))["moa"]["presets"]
     assert presets["default"]["reference_models"] == [
-        {"provider": "openai-codex", "model": "gpt-6.1-sol", "enabled": False}, old[1]]
+        {"provider": "vendorac", "model": "gpt-6.1-sol", "enabled": False}, old[1]]
     # The loader also accepts a single mapping and a JSON string; both are rewritten too.
     assert presets["mine"]["reference_models"] == [{"provider": "chatgpt", "model": "gpt-6.1-sol"}]
-    assert presets["hand"]["reference_models"] == [{"provider": "openai-codex", "model": "gpt-6.1-sol"}]
-    assert model_retirement("openai-codex", "gpt-6.1-sol") is None
+    assert presets["hand"]["reference_models"] == [{"provider": "vendorac", "model": "gpt-6.1-sol"}]
+    assert model_retirement("vendorac", "gpt-6.1-sol") is None
 
 
 def test_migration_moves_the_flat_moa_advisor_the_runtime_resolves():
@@ -83,12 +83,12 @@ def test_migration_moves_the_flat_moa_advisor_the_runtime_resolves():
     config_path = get_hermes_home() / "config.yaml"
     config_path.write_text(yaml.safe_dump({"_config_version": 55, "moa": {
         "presets": {},
-        "reference_models": [{"provider": "openai-codex", "model": "gpt-5.5"},
-                             {"provider": "openrouter", "model": "openai/gpt-5.5"}],
-        "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"}}}), encoding="utf-8")
+        "reference_models": [{"provider": "vendorac", "model": "gpt-5.5"},
+                             {"provider": "vendorc", "model": "openai/gpt-5.5"}],
+        "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"}}}), encoding="utf-8")
 
     migrate_config(interactive=False, quiet=True)
 
     resolved = resolve_moa_preset(load_config()["moa"])["reference_models"]
     assert [(s["provider"], s["model"]) for s in resolved] == [
-        ("openai-codex", "gpt-6.1-sol"), ("openrouter", "openai/gpt-5.5")]
+        ("vendorac", "gpt-6.1-sol"), ("vendorc", "openai/gpt-5.5")]

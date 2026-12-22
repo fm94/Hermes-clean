@@ -36,11 +36,11 @@ class TestFlushAfterCompression:
     the compressed messages list."""
 
     def _make_agent(self, session_db):
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
             from run_agent import AIAgent
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 persistence=session_db,
@@ -342,7 +342,7 @@ class TestFlushAfterCompression:
 class TestStoredPromptCwdDrift:
     """Verify that stored system prompts are rejected when cwd changed."""
 
-    def _make_agent(self, model="test/model", provider="openrouter"):
+    def _make_agent(self, model="test/model", provider="vendorc"):
         class _Agent:
             pass
 
@@ -376,7 +376,7 @@ class TestStoredPromptCwdDrift:
         stored_prompt = (
             self._host_block("/project/old")
             + "Model: test/model\n"
-            "Provider: openrouter\n"
+            "Provider: vendorc\n"
         )
 
         with patch("os.getcwd", return_value="/project/new"):
@@ -394,7 +394,7 @@ class TestStoredPromptCwdDrift:
         stored_prompt = (
             self._host_block(current_cwd)
             + "Model: test/model\n"
-            "Provider: openrouter\n"
+            "Provider: vendorc\n"
         )
 
         with patch("os.getcwd", return_value=current_cwd):
@@ -405,7 +405,7 @@ class TestStoredPromptCwdDrift:
     def test_project_context_cannot_force_a_rebuild(self):
         """🔴 CACHE INVARIANT: user project text must never invalidate the prompt.
 
-        The prompt embeds AGENTS.md / CLAUDE.md / .cursorrules in the context
+        The prompt embeds AGENTS.md / VENDORB.md / .cursorrules in the context
         tier, which sits AFTER the host-info block. A whole-prompt scan for
         ``Current working directory:`` therefore matched the user's own file
         and compared runtime state against project prose. That mismatch never
@@ -426,7 +426,7 @@ class TestStoredPromptCwdDrift:
             "Current working directory: /srv/decoy\n\n"
             "Always run make before pushing.\n\n"
             "Model: test/model\n"
-            "Provider: openrouter\n"
+            "Provider: vendorc\n"
         )
 
         with patch("os.getcwd", return_value=current_cwd):
@@ -452,7 +452,7 @@ class TestStoredPromptCwdDrift:
             + "\n# AGENTS.md\n\n"
             "Current working directory: /project/new\n\n"
             "Model: test/model\n"
-            "Provider: openrouter\n"
+            "Provider: vendorc\n"
         )
 
         with patch("os.getcwd", return_value="/project/new"):
@@ -476,12 +476,12 @@ class TestStoredPromptCwdDrift:
 
         with tempfile.TemporaryDirectory() as tmpdir:
             db = open_persistence(profile_scope(home=Path(tmpdir)))
-            with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+            with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
                 agent = AIAgent(
                     api_key="test-key",
-                    base_url="https://openrouter.ai/api/v1",
+                    base_url="https://vendorc.ai/api/v1",
                     model="test/model",
-                    provider="openrouter",
+                    provider="vendorc",
                     quiet_mode=True,
                     persistence=db,
                     session_id="platform-test",

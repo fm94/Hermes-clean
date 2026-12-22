@@ -9,11 +9,11 @@
 // that start on a word boundary (after `-`, `_`, `/`, `.`, space, or a
 // lower→upper case transition), contiguous runs, and earlier matches. This is
 // intentionally simple — no external dependency — but good enough to make
-// `son4` rank `claude-sonnet-4` above an incidental scattered hit.
+// `son4` rank `vendorb-sonnet-4` above an incidental scattered hit.
 //
 // Separators (`-`, `_`, `.`) fold to a space on BOTH sides before matching, so
-// `gpt.4o`, `claude_3` and `qwen3-8` hit `gpt-4o`, `claude-3-opus` and
-// `qwen3.8-flash` the way a user typing from memory expects. The fold is one
+// `gpt.4o`, `vendorb_3` and `vendorag3-8` hit `gpt-4o`, `vendorb-3-opus` and
+// `vendorag3.8-flash` the way a user typing from memory expects. The fold is one
 // char in, one char out, so returned positions still index the original
 // target and a highlighter can apply the same fold without drift.
 //

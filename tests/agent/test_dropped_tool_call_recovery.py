@@ -1,6 +1,6 @@
 """Regression tests for dropped tool-call recovery.
 
-Some providers (observed: claude-opus-4.8 / claude-sonnet-4.5 on GitHub
+Some providers (observed: vendorb-opus-4.8 / vendorb-sonnet-4.5 on GitHub
 Copilot, ~2026-07) return ``finish_reason="tool_calls"`` while the parsed
 ``tool_calls`` array is empty — the model signalled it wanted to act but the
 payload shipped no call. Before the fix, the conversation loop took the
@@ -36,7 +36,7 @@ def loop_agent():
     ):
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,

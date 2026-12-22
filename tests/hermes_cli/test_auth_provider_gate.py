@@ -18,9 +18,9 @@ def _write_auth_store(tmp_path, payload: dict) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _clean_anthropic_env(monkeypatch):
-    """Strip Anthropic env vars so CI secrets don't leak into tests."""
-    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
+def _clean_vendora_env(monkeypatch):
+    """Strip Vendora env vars so CI secrets don't leak into tests."""
+    for key in ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(key, raising=False)
 
 
@@ -52,38 +52,38 @@ def test_ambient_pool_source_does_not_count_as_explicit(tmp_path, monkeypatch):
     assert is_provider_explicitly_configured("copilot") is False
 
 
-def test_vertex_adc_counts_as_explicit_when_config_present(tmp_path, monkeypatch):
-    """A keyless Vertex provider is explicitly configured when the user pointed
-    Hermes at it (VERTEX_PROJECT_ID / vertex.project_id / VERTEX_CREDENTIALS_PATH),
+def test_vendoro_adc_counts_as_explicit_when_config_present(tmp_path, monkeypatch):
+    """A keyless Vendoro provider is explicitly configured when the user pointed
+    Hermes at it (VENDORO_PROJECT_ID / vendoro.project_id / VENDORO_CREDENTIALS_PATH),
     even when it is NOT the current provider — otherwise it silently vanishes
     from explicit-only pickers (desktop chat model menu) unless already selected."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    for var in ("VERTEX_PROJECT_ID", "VERTEX_CREDENTIALS_PATH", "GOOGLE_APPLICATION_CREDENTIALS"):
+    for var in ("VENDORO_PROJECT_ID", "VENDORO_CREDENTIALS_PATH", "GOOGLE_APPLICATION_CREDENTIALS"):
         monkeypatch.delenv(var, raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": None})
 
     from hermes_cli.auth import is_provider_explicitly_configured
 
-    # vertex.project_id in config.yaml is a deliberate, Hermes-scoped signal.
+    # vendoro.project_id in config.yaml is a deliberate, Hermes-scoped signal.
     _write_config(tmp_path, {
-        "model": {"provider": "anthropic", "default": "claude-opus-4-8"},
-        "vertex": {"project_id": "my-gcp-project"},
+        "model": {"provider": "vendora", "default": "vendorb-opus-4-8"},
+        "vendoro": {"project_id": "my-gcp-project"},
     })
-    assert is_provider_explicitly_configured("vertex") is True
+    assert is_provider_explicitly_configured("vendoro") is True
 
-    # No Hermes-scoped Vertex config at all → stays hidden.
-    _write_config(tmp_path, {"model": {"provider": "anthropic", "default": "claude-opus-4-8"}})
-    assert is_provider_explicitly_configured("vertex") is False
+    # No Hermes-scoped Vendoro config at all → stays hidden.
+    _write_config(tmp_path, {"model": {"provider": "vendora", "default": "vendorb-opus-4-8"}})
+    assert is_provider_explicitly_configured("vendoro") is False
 
 
-def test_vertex_ambient_google_creds_env_does_not_count_as_explicit(tmp_path, monkeypatch):
+def test_vendoro_ambient_google_creds_env_does_not_count_as_explicit(tmp_path, monkeypatch):
     """An ambient GOOGLE_APPLICATION_CREDENTIALS path (commonly set globally for
-    unrelated GCP work) must NOT mark Vertex explicit — only Hermes-scoped
+    unrelated GCP work) must NOT mark Vendoro explicit — only Hermes-scoped
     signals do. Regression guard for the picker gate (PR review feedback)."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("VERTEX_PROJECT_ID", raising=False)
-    monkeypatch.delenv("VERTEX_CREDENTIALS_PATH", raising=False)
-    _write_config(tmp_path, {"model": {"provider": "anthropic", "default": "claude-opus-4-8"}})
+    monkeypatch.delenv("VENDORO_PROJECT_ID", raising=False)
+    monkeypatch.delenv("VENDORO_CREDENTIALS_PATH", raising=False)
+    _write_config(tmp_path, {"model": {"provider": "vendora", "default": "vendorb-opus-4-8"}})
     _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": None})
 
     # A real, existing SA file pointed to ONLY by the ambient Google var.
@@ -92,79 +92,79 @@ def test_vertex_ambient_google_creds_env_does_not_count_as_explicit(tmp_path, mo
     monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", str(sa))
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("vertex") is False
+    assert is_provider_explicitly_configured("vendoro") is False
 
 
-def test_vertex_credentials_path_must_be_readable_file(tmp_path, monkeypatch):
-    """VERTEX_CREDENTIALS_PATH must point to an actual readable file, not a directory
+def test_vendoro_credentials_path_must_be_readable_file(tmp_path, monkeypatch):
+    """VENDORO_CREDENTIALS_PATH must point to an actual readable file, not a directory
     or non-existent path."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("VERTEX_PROJECT_ID", raising=False)
+    monkeypatch.delenv("VENDORO_PROJECT_ID", raising=False)
     monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
-    _write_config(tmp_path, {"model": {"provider": "anthropic", "default": "claude-opus-4-8"}})
+    _write_config(tmp_path, {"model": {"provider": "vendora", "default": "vendorb-opus-4-8"}})
     _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": None})
 
     from hermes_cli.auth import is_provider_explicitly_configured
 
     # Valid readable file -> True
-    sa_file = tmp_path / "vertex_sa.json"
+    sa_file = tmp_path / "vendoro_sa.json"
     sa_file.write_text("{}")
-    monkeypatch.setenv("VERTEX_CREDENTIALS_PATH", str(sa_file))
-    assert is_provider_explicitly_configured("vertex") is True
+    monkeypatch.setenv("VENDORO_CREDENTIALS_PATH", str(sa_file))
+    assert is_provider_explicitly_configured("vendoro") is True
 
     # Directory -> False
-    sa_dir = tmp_path / "vertex_dir"
+    sa_dir = tmp_path / "vendoro_dir"
     sa_dir.mkdir()
-    monkeypatch.setenv("VERTEX_CREDENTIALS_PATH", str(sa_dir))
-    assert is_provider_explicitly_configured("vertex") is False
+    monkeypatch.setenv("VENDORO_CREDENTIALS_PATH", str(sa_dir))
+    assert is_provider_explicitly_configured("vendoro") is False
 
     # Non-existent file -> False
-    monkeypatch.setenv("VERTEX_CREDENTIALS_PATH", str(tmp_path / "nonexistent.json"))
-    assert is_provider_explicitly_configured("vertex") is False
+    monkeypatch.setenv("VENDORO_CREDENTIALS_PATH", str(tmp_path / "nonexistent.json"))
+    assert is_provider_explicitly_configured("vendoro") is False
 
 
-def test_bedrock_region_counts_as_explicit(tmp_path, monkeypatch):
-    """Bedrock (AWS SDK auth, no API key) is explicitly configured once the
-    user pins a region in config.yaml, mirroring the Vertex keyless case."""
+def test_vendorn_region_counts_as_explicit(tmp_path, monkeypatch):
+    """Vendorn (AWS SDK auth, no API key) is explicitly configured once the
+    user pins a region in config.yaml, mirroring the Vendoro keyless case."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": None})
 
     from hermes_cli.auth import is_provider_explicitly_configured
 
     _write_config(tmp_path, {
-        "model": {"provider": "anthropic", "default": "claude-opus-4-8"},
-        "bedrock": {"region": "us-east-1"},
+        "model": {"provider": "vendora", "default": "vendorb-opus-4-8"},
+        "vendorn": {"region": "us-east-1"},
     })
-    assert is_provider_explicitly_configured("bedrock") is True
+    assert is_provider_explicitly_configured("vendorn") is True
 
     _write_config(tmp_path, {
-        "model": {"provider": "anthropic", "default": "claude-opus-4-8"},
-        "bedrock": {"region": ""},
+        "model": {"provider": "vendora", "default": "vendorb-opus-4-8"},
+        "vendorn": {"region": ""},
     })
-    assert is_provider_explicitly_configured("bedrock") is False
+    assert is_provider_explicitly_configured("vendorn") is False
 
 
 def test_returns_true_when_moa_reference_slot_uses_provider(tmp_path, monkeypatch):
     """MoA advisor slots are explicit provider selections for auth gating."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_config(tmp_path, {
-        "model": {"provider": "openai-codex", "default": "gpt-5.5"},
+        "model": {"provider": "vendorac", "default": "gpt-5.5"},
         "moa": {
             "presets": {
                 "default": {
                     "reference_models": [
-                        {"provider": "anthropic", "model": "claude-opus-4-8"},
-                        {"provider": "opencode-go", "model": "glm-5.2"},
+                        {"provider": "vendora", "model": "vendorb-opus-4-8"},
+                        {"provider": "vendorv-go", "model": "vendoraj-5.2"},
                     ],
-                    "aggregator": {"provider": "openai-codex", "model": "gpt-5.5"},
+                    "aggregator": {"provider": "vendorac", "model": "gpt-5.5"},
                 }
             }
         },
     })
-    _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": "openai-codex"})
+    _write_auth_store(tmp_path, {"version": 1, "providers": {}, "active_provider": "vendorac"})
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("anthropic") is True
+    assert is_provider_explicitly_configured("vendora") is True
 
 
 def test_stale_env_pool_entry_does_not_count_when_var_unset(tmp_path, monkeypatch):
@@ -172,27 +172,27 @@ def test_stale_env_pool_entry_does_not_count_when_var_unset(tmp_path, monkeypatc
     must not mark the provider configured (#55790): the picker showed removed
     providers forever because the record existed even though no secret resolves."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAD_API_KEY", raising=False)
     _write_auth_store(tmp_path, {
         "version": 1,
         "providers": {},
         "active_provider": None,
         "credential_pool": {
-            "deepseek": [{
+            "vendorad": [{
                 "id": "aaa111",
-                "source": "env:DEEPSEEK_API_KEY",
+                "source": "env:VENDORAD_API_KEY",
                 "auth_type": "api_key",
             }],
         },
     })
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("deepseek") is False
+    assert is_provider_explicitly_configured("vendorad") is False
 
 
 def test_profile_dotenv_key_counts_as_explicit_when_process_env_lacks_it(tmp_path, monkeypatch):
-    """A DeepSeek key in a named profile's .env must count under that profile's
-    secret scope even when os.environ (the launch profile) has no DeepSeek var.
+    """A Vendorad key in a named profile's .env must count under that profile's
+    secret scope even when os.environ (the launch profile) has no Vendorad var.
 
     Desktop Settings → Model uses explicit_only, which filters through
     is_provider_explicitly_configured. os.getenv hid the keyed provider until
@@ -203,9 +203,9 @@ def test_profile_dotenv_key_counts_as_explicit_when_process_env_lacks_it(tmp_pat
     studio.mkdir(parents=True)
     (root / "config.yaml").write_text("model: {}\n")
     (studio / "config.yaml").write_text("model: {}\n")
-    (studio / ".env").write_text("DEEPSEEK_API_KEY=sk-studio-deepseek-key\n")
+    (studio / ".env").write_text("VENDORAD_API_KEY=sk-studio-vendorad-key\n")
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAD_API_KEY", raising=False)
 
     from agent import secret_scope
     from tui_gateway import launch_profile_policy as lpp
@@ -215,36 +215,36 @@ def test_profile_dotenv_key_counts_as_explicit_when_process_env_lacks_it(tmp_pat
     from hermes_cli.auth import is_provider_explicitly_configured
     from hermes_cli.web_server_profiles import _config_profile_scope
 
-    assert is_provider_explicitly_configured("deepseek") is False
+    assert is_provider_explicitly_configured("vendorad") is False
     with _config_profile_scope("content-studio"):
-        assert is_provider_explicitly_configured("deepseek") is True
+        assert is_provider_explicitly_configured("vendorad") is True
     with _config_profile_scope(None):
-        assert is_provider_explicitly_configured("deepseek") is False
+        assert is_provider_explicitly_configured("vendorad") is False
 
 
 def test_dotenv_key_counts_when_shell_exports_the_var_empty(tmp_path, monkeypatch):
     """The gate resolves through the same reader as the credential resolver
     (get_env_value_prefer_dotenv), so it agrees with the key that authenticates:
-    an empty ``DEEPSEEK_API_KEY=`` inherited from the parent shell must not hide
+    an empty ``VENDORAD_API_KEY=`` inherited from the parent shell must not hide
     a real key in .env (#77007) — the resolver would use that key, so the picker
     must list the provider."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("VENDORAD_API_KEY", "")
     _write_config(tmp_path, {"model": {}})
-    (tmp_path / "hermes" / ".env").write_text("DEEPSEEK_API_KEY=sk-dotenv-only-secret\n")
+    (tmp_path / "hermes" / ".env").write_text("VENDORAD_API_KEY=sk-dotenv-only-secret\n")
 
     from hermes_cli.auth import is_provider_explicitly_configured, resolve_api_key_provider_credentials
-    assert resolve_api_key_provider_credentials("deepseek").get("api_key") == "sk-dotenv-only-secret"
-    assert is_provider_explicitly_configured("deepseek") is True
+    assert resolve_api_key_provider_credentials("vendorad").get("api_key") == "sk-dotenv-only-secret"
+    assert is_provider_explicitly_configured("vendorad") is True
 
 
-# ─── aws_sdk providers (Bedrock) ─────────────────────────────────────────
+# ─── aws_sdk providers (Vendorn) ─────────────────────────────────────────
 #
-# Bedrock is registered with auth_type="aws_sdk" and an empty
+# Vendorn is registered with auth_type="aws_sdk" and an empty
 # api_key_env_vars tuple, so the api_key env-var loop never sees it.
-# Setting AWS_BEARER_TOKEN_BEDROCK (or an access-key pair) in .env is
-# exactly as explicit as pasting ANTHROPIC_API_KEY, and must count —
-# otherwise the desktop picker's explicit_only filter hides Bedrock even
+# Setting AWS_BEARER_TOKEN_VENDORN (or an access-key pair) in .env is
+# exactly as explicit as pasting VENDORA_API_KEY, and must count —
+# otherwise the desktop picker's explicit_only filter hides Vendorn even
 # though list_authenticated_providers builds a full row for it.
 #
 # Ambient AWS credential sources (SSO profiles, EC2 IMDS, container
@@ -256,7 +256,7 @@ def test_dotenv_key_counts_when_shell_exports_the_var_empty(tmp_path, monkeypatc
 def _clean_aws_env(monkeypatch):
     """Strip AWS env vars so developer/CI AWS credentials don't leak in."""
     for key in (
-        "AWS_BEARER_TOKEN_BEDROCK",
+        "AWS_BEARER_TOKEN_VENDORN",
         "AWS_ACCESS_KEY_ID",
         "AWS_SECRET_ACCESS_KEY",
         "AWS_SESSION_TOKEN",
@@ -267,46 +267,46 @@ def _clean_aws_env(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
-def test_bedrock_not_explicit_without_aws_env(tmp_path, monkeypatch, _clean_aws_env):
+def test_vendorn_not_explicit_without_aws_env(tmp_path, monkeypatch, _clean_aws_env):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("bedrock") is False
+    assert is_provider_explicitly_configured("vendorn") is False
 
 
-def test_bedrock_bearer_token_counts_as_explicit(tmp_path, monkeypatch, _clean_aws_env):
-    """AWS_BEARER_TOKEN_BEDROCK is Bedrock-specific — the user set it for
+def test_vendorn_bearer_token_counts_as_explicit(tmp_path, monkeypatch, _clean_aws_env):
+    """AWS_BEARER_TOKEN_VENDORN is Vendorn-specific — the user set it for
     exactly this provider, so it gates like a provider API key."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "ABSKexample-bearer-token-value")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_VENDORN", "ABSKexample-bearer-token-value")
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("bedrock") is True
+    assert is_provider_explicitly_configured("vendorn") is True
 
 
-def test_bedrock_access_key_pair_counts_as_explicit(tmp_path, monkeypatch, _clean_aws_env):
+def test_vendorn_access_key_pair_counts_as_explicit(tmp_path, monkeypatch, _clean_aws_env):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "AKIAEXAMPLE1234567890")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "examplesecretexamplesecretexample0000000")
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("bedrock") is True
+    assert is_provider_explicitly_configured("vendorn") is True
 
 
-def test_bedrock_access_key_without_secret_is_not_explicit(tmp_path, monkeypatch, _clean_aws_env):
+def test_vendorn_access_key_without_secret_is_not_explicit(tmp_path, monkeypatch, _clean_aws_env):
     """A lone AWS_ACCESS_KEY_ID can't authenticate anything — require the pair."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "AKIAEXAMPLE1234567890")
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("bedrock") is False
+    assert is_provider_explicitly_configured("vendorn") is False
 
 
-def test_bedrock_ambient_aws_profile_is_not_explicit(tmp_path, monkeypatch, _clean_aws_env):
+def test_vendorn_ambient_aws_profile_is_not_explicit(tmp_path, monkeypatch, _clean_aws_env):
     """AWS_PROFILE is ambient machine state (SSO / shared credentials file),
     not an explicit Hermes provider choice — same principle as gh_cli-seeded
     Copilot pool entries (#56974)."""
@@ -315,7 +315,7 @@ def test_bedrock_ambient_aws_profile_is_not_explicit(tmp_path, monkeypatch, _cle
     monkeypatch.setenv("AWS_PROFILE", "default")
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("bedrock") is False
+    assert is_provider_explicitly_configured("vendorn") is False
 
 
 def test_aws_env_does_not_leak_into_other_providers(tmp_path, monkeypatch, _clean_aws_env):
@@ -323,7 +323,7 @@ def test_aws_env_does_not_leak_into_other_providers(tmp_path, monkeypatch, _clea
     for every provider whenever AWS credentials happen to be present."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "ABSKexample-bearer-token-value")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_VENDORN", "ABSKexample-bearer-token-value")
 
     from hermes_cli.auth import is_provider_explicitly_configured
-    assert is_provider_explicitly_configured("anthropic") is False
+    assert is_provider_explicitly_configured("vendora") is False

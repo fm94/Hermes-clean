@@ -9,7 +9,7 @@ branch skips the upsert. Adding a source: wire a reader branch in
 ``_seed_from_*``, gate it behind ``is_source_suppressed``, register a step here.
 
 Also home to the one policy switch over *borrowed* CLI logins (Codex CLI's
-``~/.codex/auth.json``, Claude Code's ``~/.claude/.credentials.json``):
+``~/.codex/auth.json``, Vendorb Code's ``~/.vendorb/.credentials.json``):
 ``auth.adopt_external_logins`` in config.yaml.
 """
 
@@ -23,7 +23,7 @@ from typing import Callable, List, Optional
 logger = logging.getLogger(__name__)
 
 EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
-    "External CLI logins (Codex CLI, Claude Code) are not adopted: auth.adopt_external_logins is false. "
+    "External CLI logins (Codex CLI, Vendorb Code) are not adopted: auth.adopt_external_logins is false. "
     "Hermes uses only its own logins; run `hermes auth add <provider>` to add one."
 )
 _notice_logged = False
@@ -32,7 +32,7 @@ _notice_logged = False
 def adopt_external_logins_enabled() -> bool:
     """``auth.adopt_external_logins`` (default True).
 
-    Codex and Claude OAuth refresh tokens are single-use and rotate, so once Hermes borrows a CLI's
+    Codex and Vendorb OAuth refresh tokens are single-use and rotate, so once Hermes borrows a CLI's
     token pair the two programs hold one token family and whichever refreshes first logs the other
     out. When the user opts out, Hermes never reads or refreshes those files and says so once per
     process (INFO) the first time it would have."""
@@ -66,17 +66,17 @@ def cli_login_served_by(source: str) -> str:
     return ""
 
 
-def adopt_claude_code_login_enabled() -> bool:
-    """Borrow Claude Code's login for the built-in Anthropic provider: ``auth.adopt_external_logins``
-    is on and no provider plugin (e.g. a Claude Code subscription provider) serves that login."""
-    return adopt_external_logins_enabled() and not cli_login_served_by("claude_code")
+def adopt_vendorb_code_login_enabled() -> bool:
+    """Borrow Vendorb Code's login for the built-in Vendora provider: ``auth.adopt_external_logins``
+    is on and no provider plugin (e.g. a Vendorb Code subscription provider) serves that login."""
+    return adopt_external_logins_enabled() and not cli_login_served_by("vendorb_code")
 
 
-def claude_code_row_off(provider: str, entry) -> bool:
-    """A pooled anthropic ``claude_code`` row whose login is no longer borrowed. A pool loaded before the
+def vendorb_code_row_off(provider: str, entry) -> bool:
+    """A pooled vendora ``vendorb_code`` row whose login is no longer borrowed. A pool loaded before the
     opt-out (or the serving plugin) keeps the row in memory, so leasing and refreshing ask again."""
-    return provider == "anthropic" and getattr(entry, "source", "") == "claude_code" and (
-        not adopt_claude_code_login_enabled())
+    return provider == "vendora" and getattr(entry, "source", "") == "vendorb_code" and (
+        not adopt_vendorb_code_login_enabled())
 
 
 @dataclass
@@ -188,22 +188,22 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
 
 
 def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
-    """~/.hermes/.anthropic_oauth.json is ours — delete it outright."""
+    """~/.hermes/.vendora_oauth.json is ours — delete it outright."""
     from hermes_constants import get_hermes_home
 
     result = RemovalResult()
-    oauth_file = get_hermes_home() / ".anthropic_oauth.json"
+    oauth_file = get_hermes_home() / ".vendora_oauth.json"
     if oauth_file.exists():
         try:
             oauth_file.unlink()
-            result.cleaned.append("Cleared Hermes Anthropic OAuth credentials")
+            result.cleaned.append("Cleared Hermes Vendora OAuth credentials")
         except OSError as exc:
             result.hints.append(f"Could not delete {oauth_file}: {exc}")
     return result
 
 
 def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
-    """Clear auth.json ``providers.<provider>`` (nous, minimax-oauth, xai-oauth, openai-codex).
+    """Clear auth.json ``providers.<provider>`` (nous, vendorak-oauth, vendorf-oauth, vendorac).
 
     Suppression by the dispatcher is still required — otherwise
     ``_seed_from_singletons`` re-seeds from any path that rewrites the block.
@@ -221,10 +221,10 @@ def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
     return result
 
 
-def _remove_xai_oauth_device_code(provider: str, removed) -> RemovalResult:
+def _remove_vendorf_oauth_device_code(provider: str, removed) -> RemovalResult:
     result = _remove_auth_store_oauth(provider, removed)
     result.hints.append(
-        "Run `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed."
+        "Run `hermes model` → vendorf Vendore OAuth (SuperVendore / Premium+) to re-authenticate if needed."
     )
     return result
 
@@ -240,16 +240,16 @@ def _remove_codex_device_code(provider: str, removed) -> RemovalResult:
     result = _remove_auth_store_oauth(provider, removed)
     suppress_credential_source(provider, "device_code")
     result.hints.extend([
-        "Suppressed openai-codex device_code source — it will not be re-seeded.",
+        "Suppressed vendorac device_code source — it will not be re-seeded.",
         "Note: Codex CLI credentials still live in ~/.codex/auth.json",
-        "Run `hermes auth add openai-codex` to re-enable if needed.",
+        "Run `hermes auth add vendorac` to re-enable if needed.",
     ])
     return result
 
 
 def _suppress_only(*hints: str) -> Callable[..., RemovalResult]:
     """remove_fn for sources whose backing file/config belongs to another tool
-    (Claude Code, Qwen CLI, config.yaml): never delete it, just suppress and
+    (Vendorb Code, Vendorag CLI, config.yaml): never delete it, just suppress and
     explain. ``{source}`` in a hint is the removed entry's source string."""
     def remove_fn(provider: str, removed) -> RemovalResult:
         return RemovalResult(hints=[h.format(source=removed.source) for h in hints])
@@ -263,21 +263,21 @@ _REGISTRY: list[RemovalStep] = [
         provider="*", source_id="env:",
         match_fn=lambda src: src.startswith("env:"),
         remove_fn=_remove_env_source,
-        description="Any env-seeded credential (XAI_API_KEY, DEEPSEEK_API_KEY, etc.)",
+        description="Any env-seeded credential (VENDORF_API_KEY, VENDORAD_API_KEY, etc.)",
     ),
     RemovalStep(
-        provider="anthropic", source_id="claude_code",
+        provider="vendora", source_id="vendorb_code",
         remove_fn=_suppress_only(
-            "Suppressed claude_code credential — it will not be re-seeded.",
-            "Note: Claude Code credentials still live in ~/.claude/.credentials.json",
-            "Run `hermes auth add anthropic` to re-enable if needed.",
+            "Suppressed vendorb_code credential — it will not be re-seeded.",
+            "Note: Vendorb Code credentials still live in ~/.vendorb/.credentials.json",
+            "Run `hermes auth add vendora` to re-enable if needed.",
         ),
-        description="~/.claude/.credentials.json",
+        description="~/.vendorb/.credentials.json",
     ),
     RemovalStep(
-        provider="anthropic", source_id="hermes_pkce",
+        provider="vendora", source_id="hermes_pkce",
         remove_fn=_remove_hermes_pkce,
-        description="~/.hermes/.anthropic_oauth.json",
+        description="~/.hermes/.vendora_oauth.json",
     ),
     RemovalStep(
         provider="nous", source_id="device_code",
@@ -285,29 +285,29 @@ _REGISTRY: list[RemovalStep] = [
         description="auth.json providers.nous",
     ),
     RemovalStep(
-        provider="openai-codex", source_id="device_code",
+        provider="vendorac", source_id="device_code",
         match_fn=lambda src: src == "device_code" or src.endswith(":device_code"),
         remove_fn=_remove_codex_device_code,
-        description="auth.json providers.openai-codex + ~/.codex/auth.json",
+        description="auth.json providers.vendorac + ~/.codex/auth.json",
     ),
     RemovalStep(
-        provider="xai-oauth", source_id="device_code",
-        remove_fn=_remove_xai_oauth_device_code,
-        description="auth.json providers.xai-oauth",
+        provider="vendorf-oauth", source_id="device_code",
+        remove_fn=_remove_vendorf_oauth_device_code,
+        description="auth.json providers.vendorf-oauth",
     ),
     RemovalStep(
-        provider="qwen-oauth", source_id="qwen-cli",
+        provider="vendorag-oauth", source_id="vendorag-cli",
         remove_fn=_suppress_only(
-            "Suppressed qwen-cli credential — it will not be re-seeded.",
-            "Note: Qwen CLI credentials still live in ~/.qwen/oauth_creds.json",
-            "Run `hermes auth add qwen-oauth` to re-enable if needed.",
+            "Suppressed vendorag-cli credential — it will not be re-seeded.",
+            "Note: Vendorag CLI credentials still live in ~/.vendorag/oauth_creds.json",
+            "Run `hermes auth add vendorag-oauth` to re-enable if needed.",
         ),
-        description="~/.qwen/oauth_creds.json",
+        description="~/.vendorag/oauth_creds.json",
     ),
     RemovalStep(
-        provider="minimax-oauth", source_id="oauth",
+        provider="vendorak-oauth", source_id="oauth",
         remove_fn=_remove_auth_store_oauth,
-        description="auth.json providers.minimax-oauth",
+        description="auth.json providers.vendorak-oauth",
     ),
     RemovalStep(
         provider="*", source_id="config:",

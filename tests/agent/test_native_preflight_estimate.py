@@ -12,7 +12,7 @@ from agent.turn_context import _preflight_request_tokens
 def _codex_agent(**over):
     agent = SimpleNamespace(
         api_mode="codex_responses",
-        provider="openai-codex",
+        provider="vendorac",
         model="gpt-5.6",
         base_url="https://chatgpt.com/backend-api/codex",
         _base_url_hostname="chatgpt.com",

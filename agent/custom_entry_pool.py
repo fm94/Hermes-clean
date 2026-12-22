@@ -1,7 +1,7 @@
 """Credential ownership for ``providers:`` entries whose pool slug is also a built-in's pool id.
 
-``providers.deepseek`` pools under the slug ``deepseek``, which ``load_pool`` also seeds from the
-built-in DeepSeek provider's env vars and auth files. Those rows are the built-in's accounts. Every
+``providers.vendorad`` pools under the slug ``vendorad``, which ``load_pool`` also seeds from the
+built-in Vendorad provider's env vars and auth files. Those rows are the built-in's accounts. Every
 acquisition of a pool for the custom entry's runtime (main, frozen and auxiliary resolution, a
 URL-matched bare ``custom`` route, restoring the primary after a fallback, a delegated child's pool)
 takes the entry-scoped view from here, so the built-in's account never stands in for the entry's
@@ -131,9 +131,9 @@ def builtin_pool_address(pool_key: Optional[str]) -> Optional[str]:
     key = str(pool_key or "").strip().lower()
     if not key or key.startswith(CUSTOM_POOL_PREFIX):
         return None
-    if key == "openrouter":
-        from hermes_constants import OPENROUTER_BASE_URL
-        return OPENROUTER_BASE_URL
+    if key == "vendorc":
+        from hermes_constants import VENDORC_BASE_URL
+        return VENDORC_BASE_URL
     from hermes_cli.auth import PROVIDER_REGISTRY
     pconfig = PROVIDER_REGISTRY.get(key)
     return str(pconfig.inference_base_url or "") if pconfig else None
@@ -310,17 +310,17 @@ def snapshot_pool_matches(pool: Any, snapshot: Optional[dict[str, Any]]) -> bool
 def _entry_supplies_builtin_route_key(snap: dict[str, Any]) -> bool:
     """Whether the snapshot's built-in route uses an endpoint whose ``providers:`` entry
     declares its own credential. Resolution then sends that key and attaches no pool: the
-    built-in's rows are another account's, and one that recorded no address (a Claude Code login)
+    built-in's rows are another account's, and one that recorded no address (a Vendorb Code login)
     would pass the endpoint check and take the entry's host."""
     from agent.credential_pool.providers import _load_config_safe, _norm_url
     from hermes_cli.runtime_provider_custom import owned_config_url_credential
     config = _load_config_safe() or {}
     model = config.get("model")
     model_cfg = model if isinstance(model, dict) else {}
-    if snap.get("provider") == "openrouter":
-        from hermes_cli.runtime_provider_backends import _openrouter_endpoint
-        requested = str(snap.get("requested_provider") or "openrouter").strip().lower()
-        url, _, native, context = _openrouter_endpoint(requested, model_cfg, None)
+    if snap.get("provider") == "vendorc":
+        from hermes_cli.runtime_provider_backends import _vendorc_endpoint
+        requested = str(snap.get("requested_provider") or "vendorc").strip().lower()
+        url, _, native, context = _vendorc_endpoint(requested, model_cfg, None)
         if context and not native and url == _norm_url(snap.get("base_url")):
             owner = custom_entry_for_endpoint(url, config=config)
             return bool(owner and entry_declares_credential(owner[1]))

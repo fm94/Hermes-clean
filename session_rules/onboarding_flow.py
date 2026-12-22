@@ -32,7 +32,7 @@ class Facts:
     os: str  # macos | windows | linux
     arch: str = ""
     machine_kind: str = "computer"  # Mac | PC | Spark | computer
-    nvidia_platform: str | None = None  # rtx_spark | dgx_spark | discrete
+    vendorq_platform: str | None = None  # rtx_spark | dgx_spark | discrete
     facts_source: str = "local"  # local | remote: whose computer these facts describe
     locale: str | None = None
     plugins: tuple[str, ...] = ()  # onboarding catalog plugins this OS runs

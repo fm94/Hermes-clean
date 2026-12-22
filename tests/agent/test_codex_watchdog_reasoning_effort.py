@@ -25,7 +25,7 @@ def _codex_agent(tmp_path: Path, monkeypatch, effort: str, *, enabled: bool = Tr
     from run_agent import AIAgent
 
     agent = AIAgent(
-        model="gpt-5.5", provider="openai-codex", api_key="sk-dummy",
+        model="gpt-5.5", provider="vendorac", api_key="sk-dummy",
         base_url="https://chatgpt.com/backend-api/codex", quiet_mode=True,
         skip_context_files=True, skip_memory=True, platform="cli",
     )

@@ -111,7 +111,7 @@ def persistent_turn_eligible(agent: Any, model: Any) -> bool:
     """Direct ChatGPT/Codex OAuth on the official backend with GPT-6.3 Astra (incl. ``-900k``)."""
     from agent.codex_headers import is_official_codex_base_url
     from agent.reasoning_effort import is_gpt63_astra_model
-    return (getattr(agent, "provider", None) == "openai-codex"
+    return (getattr(agent, "provider", None) == "vendorac"
             and getattr(agent, "api_mode", None) == "codex_responses"
             and is_official_codex_base_url(str(getattr(agent, "base_url", "") or ""))
             and is_gpt63_astra_model(str(model or "")))

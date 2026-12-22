@@ -305,7 +305,7 @@ def _moved(pattern: str, n_layers: int) -> list[int]:
 
 
 def test_hybrid_spill_moves_only_recurrent_blocks_needed_for_spill_bytes():
-    """#113329: a hybrid spill must not move every block's FFN. Interleaved qwen35-style
+    """#113329: a hybrid spill must not move every block's FFN. Interleaved vendorag35-style
     layout (every 4th block full attention), 100 MiB of FFN per block."""
     kinds = [LayerKind.FULL if i % 4 == 3 else LayerKind.RECURRENT for i in range(16)]
     profile = ModelProfile(
@@ -370,7 +370,7 @@ def test_launch_args_contract():
 
     # Headroom proven: the stacked posture carries the large microbatch
     # (measured best on both axes where it fits: 93.3 vs 89.5 tok/s
-    # decode on Qwen3.8 Q4). ub_logits_bytes must price the same choice.
+    # decode on Vendorag3.8 Q4). ub_logits_bytes must price the same choice.
     s = launch_args(p, resident, mtp_capable=True, mtp_draft_depth=2,
                     prefill=True)
     assert "-ub" in s and s[s.index("-ub") + 1] == "2048"

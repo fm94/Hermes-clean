@@ -299,17 +299,17 @@ Located in `scripts/models/`:
 ```bash
 # List available models
 ls scripts/models/
-# glm4-9B.sh, qwen3-4B.sh, qwen3-30B-A3B.sh, deepseek-v3.sh, llama3-8B.sh
+# vendoraj4-9B.sh, vendorag3-4B.sh, vendorag3-30B-A3B.sh, vendorad-v3.sh, llama3-8B.sh
 
 # Source model configuration
-source scripts/models/qwen3-4B.sh
+source scripts/models/vendorag3-4B.sh
 # This sets MODEL_ARGS and CKPT_ARGS arrays
 ```
 
 ### Example Model Script
 
 ```bash
-# scripts/models/qwen3-4B.sh
+# scripts/models/vendorag3-4B.sh
 export MODEL_ARGS=(
     --num-layers 36
     --hidden-size 2560
@@ -323,12 +323,12 @@ export MODEL_ARGS=(
     --untie-embeddings-and-output-weights
     --no-position-embedding
     --normalization RMSNorm
-    --tokenizer-type HuggingFaceTokenizer
+    --tokenizer-type VendormTokenizer
     --bf16
 )
 
 export CKPT_ARGS=(
-    --hf-checkpoint /path/to/qwen3-4b-hf
+    --hf-checkpoint /path/to/vendorag3-4b-hf
     --initial-megatron-checkpoint /path/to/megatron/ckpt
 )
 ```
@@ -378,11 +378,11 @@ python train_async.py \
 
 | Model Family | Configurations |
 |--------------|----------------|
-| GLM | GLM-4.5, GLM-4.6, GLM-4.7, GLM-Z1-9B |
-| Qwen | Qwen3 (4B, 8B, 30B-A3B), Qwen3-MoE, Qwen2.5 |
-| DeepSeek | V3, V3.1, R1 |
+| VENDORAJ | VENDORAJ-4.5, VENDORAJ-4.6, VENDORAJ-4.7, VENDORAJ-Z1-9B |
+| Vendorag | Vendorag3 (4B, 8B, 30B-A3B), Vendorag3-MoE, Vendorag2.5 |
+| Vendorad | V3, V3.1, R1 |
 | Llama | Llama 3 (8B, 70B) |
-| Others | Kimi K2, Moonlight-16B |
+| Others | Vendoraf K2, Moonlight-16B |
 
 ## Resources
 

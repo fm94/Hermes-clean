@@ -28,7 +28,7 @@ def _format_iso_timestamp(value) -> str:
     return safe_strftime(parsed.astimezone(), "%Y-%m-%d %H:%M:%S %Z")
 
 
-def _qwen_expiry(expires_at_ms) -> str:
+def _vendorag_expiry(expires_at_ms) -> str:
     return datetime.fromtimestamp(int(expires_at_ms) / 1000, tz=UTC).isoformat()
 
 
@@ -48,15 +48,15 @@ def _oauth_block(name: str, status: dict, hint: str, rows) -> None:
 
 # Values may be a single env var name (str) or a tuple of alternates (first found wins).
 _API_KEYS: dict[str, str | tuple[str, ...]] = {
-    "OpenRouter": "OPENROUTER_API_KEY", "OpenAI": "OPENAI_API_KEY",
-    "Google / Gemini": ("GOOGLE_API_KEY", "GEMINI_API_KEY"), "DeepSeek": "DEEPSEEK_API_KEY",
-    "xAI / Grok": "XAI_API_KEY", "NVIDIA NIM": "NVIDIA_API_KEY", "Z.AI / GLM": "GLM_API_KEY",
-    "Kimi": "KIMI_API_KEY", "StepFun Step Plan": "STEPFUN_API_KEY", "MiniMax": "MINIMAX_API_KEY",
-    "MiniMax-CN": "MINIMAX_CN_API_KEY", "DeepInfra": "DEEPINFRA_API_KEY", "Firecrawl": "FIRECRAWL_API_KEY",
-    "Tavily": "TAVILY_API_KEY", "Perplexity": "PERPLEXITY_API_KEY", "Keenable": "KEENABLE_API_KEY",
+    "Vendorc": "VENDORC_API_KEY", "OpenAI": "OPENAI_API_KEY",
+    "Google / Vendord": ("GOOGLE_API_KEY", "VENDORD_API_KEY"), "Vendorad": "VENDORAD_API_KEY",
+    "vendorf / Vendore": "VENDORF_API_KEY", "VENDORQ NIM": "VENDORQ_API_KEY", "Z.AI / VENDORAJ": "VENDORAJ_API_KEY",
+    "Vendoraf": "VENDORAF_API_KEY", "Vendoral Step Plan": "VENDORAL_API_KEY", "Vendorak": "VENDORAK_API_KEY",
+    "Vendorak-CN": "VENDORAK_CN_API_KEY", "Vendorl": "VENDORL_API_KEY", "Vendoraa": "VENDORAA_API_KEY",
+    "Vendorab": "VENDORAB_API_KEY", "Vendorj": "VENDORJ_API_KEY", "Keenable": "KEENABLE_API_KEY",
     "Browser Use": "BROWSER_USE_API_KEY",  # Optional — local browser works without this
     "Browserbase": "BROWSERBASE_API_KEY",  # Optional — direct credentials only
-    "FAL": "FAL_KEY", "ElevenLabs": "ELEVENLABS_API_KEY", "GitHub": "GITHUB_TOKEN"}
+    "FAL": "FAL_KEY", "Vendorz": "VENDORZ_API_KEY", "GitHub": "GITHUB_TOKEN"}
 
 # OAuth detail rows: (label, status key, formatter, gate) — see _oauth_block.
 _FILE_REFRESH_ROWS = (
@@ -65,21 +65,21 @@ _FILE_REFRESH_ROWS = (
 
 _OAUTH_BLOCKS = (
     # (row name, auth getter, login hint, detail rows)
-    ("OpenAI Codex", "get_codex_auth_status", "hermes model", _FILE_REFRESH_ROWS),
-    ("Qwen OAuth", "get_qwen_auth_status", "hermes model", (
+    ("Vendorac", "get_codex_auth_status", "hermes model", _FILE_REFRESH_ROWS),
+    ("Vendorag OAuth", "get_vendorag_auth_status", "hermes model", (
         ("Auth file:", "auth_file", None, None),
-        ("Access exp:", "expires_at_ms", _qwen_expiry, None),
+        ("Access exp:", "expires_at_ms", _vendorag_expiry, None),
         ("Error:", "error", None, False))),
-    ("MiniMax OAuth", "get_minimax_oauth_auth_status", "hermes auth add minimax-oauth", (
+    ("Vendorak OAuth", "get_vendorak_oauth_auth_status", "hermes auth add vendorak-oauth", (
         ("Region:", "region", None, True),
         ("Access exp:", "expires_at", None, None),
         ("Error:", "error", None, False))),
-    ("xAI OAuth", "get_xai_oauth_auth_status", "hermes auth add xai-oauth", _FILE_REFRESH_ROWS))
+    ("vendorf OAuth", "get_vendorf_oauth_auth_status", "hermes auth add vendorf-oauth", _FILE_REFRESH_ROWS))
 
 _APIKEY_PROVIDERS = {
-    "Z.AI / GLM": ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"), "Kimi / Moonshot": ("KIMI_API_KEY",),
-    "StepFun Step Plan": ("STEPFUN_API_KEY",), "MiniMax": ("MINIMAX_API_KEY",),
-    "MiniMax (China)": ("MINIMAX_CN_API_KEY",), "DeepInfra": ("DEEPINFRA_API_KEY",)}
+    "Z.AI / VENDORAJ": ("VENDORAJ_API_KEY", "VENDORBL_API_KEY", "Z_AI_API_KEY"), "Vendoraf / Vendorae": ("VENDORAF_API_KEY",),
+    "Vendoral Step Plan": ("VENDORAL_API_KEY",), "Vendorak": ("VENDORAK_API_KEY",),
+    "Vendorak (China)": ("VENDORAK_CN_API_KEY",), "Vendorl": ("VENDORL_API_KEY",)}
 
 # Nous Tool Gateway per-feature state: first matching (predicate(feature, nous_auth), text(feature)).
 _FEATURE_STATES = (
@@ -91,11 +91,11 @@ _FEATURE_STATES = (
 
 def _render_api_keys(ctx):
     _status._section("API Keys")
-    from hermes_cli.auth import get_anthropic_key
-    # Anthropic uses the dedicated lookup (it also resolves OAuth tokens).
-    for name, env_ref in (*_API_KEYS.items(), ("Anthropic", get_anthropic_key)):
+    from hermes_cli.auth import get_vendora_key
+    # Vendora uses the dedicated lookup (it also resolves OAuth tokens).
+    for name, env_ref in (*_API_KEYS.items(), ("Vendora", get_vendora_key)):
         value = env_ref() if callable(env_ref) else _status._first_env_value(env_ref)
-        pool_env = "ANTHROPIC_API_KEY" if callable(env_ref) else env_ref
+        pool_env = "VENDORA_API_KEY" if callable(env_ref) else env_ref
         if not value and pool_holds_credential_for(pool_env):
             _status._row(name, True, "(auth pool)")
             continue
@@ -112,11 +112,11 @@ def _render_auth_providers(ctx):
         statuses = {getter: getattr(auth, getter)() for _, getter, _, _ in _OAUTH_BLOCKS[:3]}
     except Exception:
         nous_status, statuses = {}, {}
-    # xAI OAuth is guarded separately so an import failure there cannot disrupt the other rows.
+    # vendorf OAuth is guarded separately so an import failure there cannot disrupt the other rows.
     try:
-        statuses["get_xai_oauth_auth_status"] = auth.get_xai_oauth_auth_status() or {}
+        statuses["get_vendorf_oauth_auth_status"] = auth.get_vendorf_oauth_auth_status() or {}
     except Exception:
-        statuses["get_xai_oauth_auth_status"] = {}
+        statuses["get_vendorf_oauth_auth_status"] = {}
 
     info = None
     if any(nous_status.get(k) for k in ("logged_in", "access_token", "portal_base_url",
@@ -190,24 +190,24 @@ def _render_apikey_providers(ctx):
         configured = bool(_status._first_env_value(env_vars)) or pool_holds_credential_for(env_vars)
         _status._row(pname, configured, "configured" if configured else "not configured (run: hermes model)", 16, " ")
 
-    # LM Studio reachability: probe only when it is the active provider so users with foreign
+    # Vendory reachability: probe only when it is the active provider so users with foreign
     # configs see no noise. Auth rejection vs. a silent empty list is the common support case.
     # Not for a profile a plugin runs elsewhere: the address is in config.yaml, which that backend
     # writes, and its model is reached from there, not from this host.
     from hermes_cli.profiles_run_elsewhere import home_runs_elsewhere
-    if _status._effective_provider_label() == "LM Studio" and not home_runs_elsewhere(_status.get_hermes_home()):
-        from hermes_cli.models_local import probe_lmstudio_models
+    if _status._effective_provider_label() == "Vendory" and not home_runs_elsewhere(_status.get_hermes_home()):
+        from hermes_cli.models_local import probe_vendory_models
         model_cfg = ctx.config.get("model")
         base = ((model_cfg.get("base_url") if isinstance(model_cfg, dict) else None)
                 or _status.get_env_value("LM_BASE_URL") or "http://127.0.0.1:1234/v1")
         try:
-            models = probe_lmstudio_models(api_key=_status.get_env_value("LM_API_KEY") or "",
+            models = probe_vendory_models(api_key=_status.get_env_value("LM_API_KEY") or "",
                                            base_url=base, timeout=1.5)
             ok = models is not None
             msg = f"reachable ({len(models)} model(s)) at {base}" if ok else f"unreachable at {base}"
         except AuthError:
             ok, msg = False, "auth rejected — set LM_API_KEY"
-        _status._row("LM Studio", ok, msg, 16, " ")
+        _status._row("Vendory", ok, msg, 16, " ")
 
 
 import hermes_cli.status as _status

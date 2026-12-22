@@ -22,24 +22,24 @@ def _max_tokens_fn(n):
     return {"max_completion_tokens": n}
 
 
-class TestNvidiaProfileParity:
+class TestVendorqProfileParity:
     def test_max_tokens_match(self, transport):
-        """The NVIDIA profile default max_tokens reaches the wire when the user sets none."""
+        """The VENDORQ profile default max_tokens reaches the wire when the user sets none."""
         profile = transport.build_kwargs(
-            model="nvidia/nemotron", messages=_msgs(), tools=None,
-            provider_profile=get_provider_profile("nvidia"),
+            model="vendorq/nemotron", messages=_msgs(), tools=None,
+            provider_profile=get_provider_profile("vendorq"),
             max_tokens_param_fn=_max_tokens_fn,
         )
-        assert profile["max_completion_tokens"] == get_provider_profile("nvidia").default_max_tokens
+        assert profile["max_completion_tokens"] == get_provider_profile("vendorq").default_max_tokens
 
 
-class TestKimiProfileParity:
+class TestVendorafProfileParity:
     def test_temperature_omitted(self, transport):
-        """The kimi-coding profile (``kimi`` is an alias of it) leaves temperature to the server."""
-        assert get_provider_profile("kimi") is get_provider_profile("kimi-coding")
+        """The vendoraf-coding profile (``vendoraf`` is an alias of it) leaves temperature to the server."""
+        assert get_provider_profile("vendoraf") is get_provider_profile("vendoraf-coding")
         kwargs = transport.build_kwargs(
-            model="kimi-k2", messages=_msgs(), tools=None, temperature=0.7,
-            provider_profile=get_provider_profile("kimi-coding"),
+            model="vendoraf-k2", messages=_msgs(), tools=None, temperature=0.7,
+            provider_profile=get_provider_profile("vendoraf-coding"),
         )
         assert "temperature" not in kwargs
 
@@ -71,7 +71,7 @@ class TestDeveloperRoleParity:
         msgs = [{"role": "system", "content": "Be helpful"}, {"role": "user", "content": "hi"}]
         kw = transport.build_kwargs(
             model="gpt-5.4", messages=msgs, tools=None,
-            provider_profile=get_provider_profile("openrouter"),
+            provider_profile=get_provider_profile("vendorc"),
         )
         assert kw["messages"][0]["role"] == "developer"
 
@@ -83,7 +83,7 @@ class TestRequestOverridesParity:
     def test_extra_body_override_legacy(self, transport):
         kw = transport.build_kwargs(
             model="gpt-5.4", messages=_msgs(), tools=None,
-            provider_profile=get_provider_profile("openrouter"),
+            provider_profile=get_provider_profile("vendorc"),
             request_overrides={"extra_body": {"custom_key": "custom_val"}},
         )
         assert kw["extra_body"]["custom_key"] == "custom_val"
@@ -93,7 +93,7 @@ class TestRequestOverridesParity:
     def test_top_level_override(self, transport):
         kw = transport.build_kwargs(
             model="gpt-5.4", messages=_msgs(), tools=None,
-            provider_profile=get_provider_profile("openrouter"),
+            provider_profile=get_provider_profile("vendorc"),
             request_overrides={"top_p": 0.9},
         )
         assert kw["top_p"] == 0.9

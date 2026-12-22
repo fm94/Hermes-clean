@@ -85,12 +85,12 @@ def test_kling_45_preview_payload_matches_live_schema():
     assert _build_payload(fam, image_url=None, **{**kw, "duration": None})["duration"] == 10
 
 
-def test_minimax_h3_int_duration_and_resolution_alias():
-    """MiniMax H3 requires duration as a JSON integer and uses the
+def test_vendorak_h3_int_duration_and_resolution_alias():
+    """Vendorak H3 requires duration as a JSON integer and uses the
     768P/2K/4K resolution enum — the tool's 720p/1080p values must map."""
     from plugins.video_gen.fal import FAL_FAMILIES, _build_payload
 
-    meta = FAL_FAMILIES["minimax-h3"]
+    meta = FAL_FAMILIES["vendorak-h3"]
     payload = _build_payload(
         meta,
         prompt="x",
@@ -120,7 +120,7 @@ def test_h3_max_turbo_static_key_and_1080p_alias():
     1080P tier (unlike Max, which caps at 768P), and its i2v drops aspect_ratio."""
     from plugins.video_gen.fal import FAL_FAMILIES, _build_payload
 
-    meta = FAL_FAMILIES["minimax-h3-max-turbo"]
+    meta = FAL_FAMILIES["vendorak-h3-max-turbo"]
     t2v = _build_payload(
         meta, prompt="x", image_url=None, duration=7, aspect_ratio="16:9",
         resolution="1080p", negative_prompt=None, audio=None, seed=11,
@@ -140,11 +140,11 @@ def test_h3_max_turbo_static_key_and_1080p_alias():
 
 
 def test_image_drop_keys_strips_aspect_ratio_on_i2v():
-    """Seedance 2.5 / MiniMax H3 / Grok 1.5 i2v endpoints derive the
+    """Seedance 2.5 / Vendorak H3 / Vendore 1.5 i2v endpoints derive the
     aspect ratio from the input image; sending the key is rejected."""
     from plugins.video_gen.fal import FAL_FAMILIES, _build_payload
 
-    for fid in ("seedance-2.5", "minimax-h3", "grok-imagine-1.5"):
+    for fid in ("seedance-2.5", "vendorak-h3", "vendore-imagine-1.5"):
         meta = FAL_FAMILIES[fid]
         i2v = _build_payload(
             meta, prompt="x", image_url="https://example.com/i.png",
@@ -174,7 +174,7 @@ def test_wan_30_audio_toggle_uses_family_key_and_start_image_url():
 
 
 def test_happy_wan_payload_matches_live_schema():
-    """HappyWan (alibaba/happy-wan/*, + prime): `start_image_url` on i2v, `audio` toggle, integer duration
+    """HappyWan (vendorap/happy-wan/*, + prime): `start_image_url` on i2v, `audio` toggle, integer duration
     clamped to 2..45, and no `seed`/`negative_prompt` (neither endpoint declares them)."""
     from plugins.video_gen.fal import FAL_FAMILIES, _build_payload, _normalize_family_key
 
@@ -184,8 +184,8 @@ def test_happy_wan_payload_matches_live_schema():
         assert t2v == {"prompt": "x", "aspect_ratio": "21:9", "resolution": "480p", "duration": 45, "audio": False}, fid
         i2v = _build_payload(FAL_FAMILIES[fid], image_url="https://i.png", **kw)
         assert i2v["start_image_url"] == "https://i.png" and "image_url" not in i2v, fid
-    assert _normalize_family_key("alibaba/happy-wan/prime/image-to-video") == "happy-wan-prime"
-    assert _normalize_family_key("alibaba/happy-wan") == "happy-wan"
+    assert _normalize_family_key("vendorap/happy-wan/prime/image-to-video") == "happy-wan-prime"
+    assert _normalize_family_key("vendorap/happy-wan") == "happy-wan"
 
 
 def test_wan_27_payload_matches_live_schema():
@@ -308,12 +308,12 @@ class TestFamilyRouting:
     @pytest.mark.parametrize("source", ["explicit", "video_gen", "env", "fal"])
     @pytest.mark.parametrize("selected,expected", [
         ("not-a-real-family", None),
-        ("alibaba/not-a-real-model/text-to-video", None),
+        ("vendorap/not-a-real-model/text-to-video", None),
         ("happywan", None),
-        ("bytedance/seedance-2.0/mni/text-to-video", None),  # a family name inside a typo'd path is not a match
-        ("bytedance/seedance-2.0/mini/text-to-video", "seedance-2.0-mini"),
-        ("bytedance/seedance-2.0/mini/text-to-video/", "seedance-2.0-mini"),
-        ("bytedance/seedance-2.0/mini/", "seedance-2.0-mini"),
+        ("vendorar/seedance-2.0/mni/text-to-video", None),  # a family name inside a typo'd path is not a match
+        ("vendorar/seedance-2.0/mini/text-to-video", "seedance-2.0-mini"),
+        ("vendorar/seedance-2.0/mini/text-to-video/", "seedance-2.0-mini"),
+        ("vendorar/seedance-2.0/mini/", "seedance-2.0-mini"),
         ("  ", "fallback"),
     ])
     def test_selected_family_never_silently_substitutes(
@@ -390,7 +390,7 @@ class TestFamilyKeyNormalization:
         from plugins.video_gen.fal import _normalize_family_key
 
         assert _normalize_family_key("seedance-2.5") == "seedance-2.5"
-        assert _normalize_family_key("bytedance/seedance-2.5") == "seedance-2.5"
+        assert _normalize_family_key("vendorar/seedance-2.5") == "seedance-2.5"
         assert _normalize_family_key("  pixverse-v6  ") == "pixverse-v6"
         assert _normalize_family_key("nonsense/thing") is None
 
@@ -398,11 +398,11 @@ class TestFamilyKeyNormalization:
         """Config often stores the FAL app path without the modality leaf."""
         from plugins.video_gen.fal import _normalize_family_key
 
-        assert _normalize_family_key("bytedance/seedance-2.0/mini") == "seedance-2.0-mini"
-        assert _normalize_family_key("bytedance/seedance-2.0") == "seedance-2.0"
-        assert _normalize_family_key("minimax/h3") == "minimax-h3"
-        assert _normalize_family_key("xai/grok-imagine-video/v1.5") == "grok-imagine-1.5"
-        assert _normalize_family_key("google/gemini-omni-flash") == "gemini-omni-flash"
+        assert _normalize_family_key("vendorar/seedance-2.0/mini") == "seedance-2.0-mini"
+        assert _normalize_family_key("vendorar/seedance-2.0") == "seedance-2.0"
+        assert _normalize_family_key("vendorak/h3") == "vendorak-h3"
+        assert _normalize_family_key("vendorf/vendore-imagine-video/v1.5") == "vendore-imagine-1.5"
+        assert _normalize_family_key("google/vendord-omni-flash") == "vendord-omni-flash"
         assert _normalize_family_key("blackforestlabs/flux-3") == "flux-3"
 
     def test_capabilities_span_longest_family_duration(self):
@@ -471,8 +471,8 @@ class TestPayloadBuilder:
             "seedance-2.0-mini",
             "seedance-2.5",
             "flux-3",
-            "grok-imagine-1.5",
-            "gemini-omni-flash",
+            "vendore-imagine-1.5",
+            "vendord-omni-flash",
             "kling-v3-4k",
         ],
     )
@@ -496,10 +496,10 @@ class TestPayloadBuilder:
 
 
     def test_audio_only_sent_for_families_that_declare_it(self):
-        """minimax-h3 and gemini-omni-flash declare no audio toggle or negative_prompt."""
+        """vendorak-h3 and vendord-omni-flash declare no audio toggle or negative_prompt."""
         from plugins.video_gen.fal import FAL_FAMILIES, _build_payload
 
-        for family_id in ("minimax-h3", "gemini-omni-flash"):
+        for family_id in ("vendorak-h3", "vendord-omni-flash"):
             p = _build_payload(
                 FAL_FAMILIES[family_id],
                 prompt="x", image_url="https://i.png", duration=None,
@@ -512,10 +512,10 @@ class TestPayloadBuilder:
     @pytest.mark.parametrize(
         "family_id,expected",
         [
-            ("minimax-h3", 7),          # FAL types duration as an integer
+            ("vendorak-h3", 7),          # FAL types duration as an integer
             ("flux-3", 7),              # mixed ["auto", 5, 6, ...] literal enum
-            ("grok-imagine-1.5", 7),
-            ("gemini-omni-flash", 7),
+            ("vendore-imagine-1.5", 7),
+            ("vendord-omni-flash", 7),
             ("seedance-2.5", "7"),      # FAL enum is strings: "auto","4",...
             ("seedance-2.0-mini", "7"),
             ("pixverse-v6", 7),         # v6 schema: integer 1-15
@@ -553,7 +553,7 @@ class TestPayloadBuilder:
         assert build("hailuo-2.3-pro") == {"prompt": "x"}
         assert build("ltx-2.3-fast", duration=20, resolution="4k")["duration"] == 10
         assert _normalize_family_key("fal-ai/kling-video/v3/turbo/pro/image-to-video") == "kling-v3-turbo-pro"
-        assert _normalize_family_key("xai/grok-imagine-video/text-to-video") == "grok-imagine"
+        assert _normalize_family_key("vendorf/vendore-imagine-video/text-to-video") == "vendore-imagine"
         # Fixed-length / frame-count families advertise no duration window instead of a fictitious 1-1s one.
         from unittest.mock import patch as _patch
 
@@ -845,7 +845,7 @@ def test_end_frame_without_a_start_frame_is_refused(monkeypatch):
 @pytest.mark.parametrize(("family_id", "image_url", "endpoint", "field"), [
     ("ltx-2.5", None, "lightricks/ltx-2.5/text-to-video/fast", "camera_motion"),
     ("ltx-2.5", "https://s.png", "lightricks/ltx-2.5/image-to-video/fast", "camera_motion"),
-    ("minimax-h3-max-camera", "https://s.png", "minimax/h3-max/camera-controls", "free_camera_preset"),
+    ("vendorak-h3-max-camera", "https://s.png", "vendorak/h3-max/camera-controls", "free_camera_preset"),
 ])
 def test_every_advertised_camera_motion_reaches_the_endpoint(monkeypatch, family_id, image_url, endpoint, field):
     from plugins.video_gen.fal import FALVideoGenProvider
@@ -866,7 +866,7 @@ def test_every_advertised_camera_motion_reaches_the_endpoint(monkeypatch, family
 @pytest.mark.parametrize(("family_id", "motion", "error_type"), [
     ("ltx-2.5", "orbit_left", "invalid_camera_motion"),
     ("ltx-2.5", "s_curve_forward", "invalid_camera_motion"),  # the H3 preset is not an LTX move
-    ("minimax-h3-max-camera", "jib_up", "invalid_camera_motion"),
+    ("vendorak-h3-max-camera", "jib_up", "invalid_camera_motion"),
     ("veo3.1", "dolly_in", "camera_motion_unsupported"),
 ])
 def test_camera_move_outside_the_endpoints_enum_is_refused(monkeypatch, family_id, motion, error_type):
@@ -891,7 +891,7 @@ def test_wan_audio_toggle_is_generate_audio_on_managed_and_audio_on_direct(famil
 def test_camera_controls_leaves_the_gateway_filled_field_to_the_gateway():
     from plugins.video_gen.fal import FAL_FAMILIES, _build_payload
 
-    meta = FAL_FAMILIES["minimax-h3-max-camera"]
+    meta = FAL_FAMILIES["vendorak-h3-max-camera"]
     assert "prompt_expansion_mode" not in _build_payload(meta, image_url="https://s.png", managed=True, **_KW)
     assert _build_payload(meta, image_url="https://s.png", managed=False, **_KW)["prompt_expansion_mode"] == "balanced"
 
@@ -958,7 +958,7 @@ def test_managed_job_uploads_local_start_and_end_frames_and_sends_their_file_url
 
     assert result["success"] is True, result
     (endpoint, payload), = jobs
-    assert endpoint == "alibaba/wan-3.0/image-to-video"
+    assert endpoint == "vendorap/wan-3.0/image-to-video"
     assert payload["start_image_url"] == "https://v3b.fal.media/files/1-image.png"  # neutral public names, in order
     assert payload["end_image_url"] == "https://v3b.fal.media/files/2-image.png"
     assert payload["generate_audio"] is True and "audio" not in payload
@@ -1020,7 +1020,7 @@ def test_direct_job_inlines_a_local_start_frame(monkeypatch, tmp_path):
 
 
 class TestMediaInputs:
-    """Source-video edit (grok edit-video) and speech-driven avatar (infinitalk): validated first, strict payloads per route."""
+    """Source-video edit (vendore edit-video) and speech-driven avatar (infinitalk): validated first, strict payloads per route."""
 
     @pytest.fixture
     def submitted(self, monkeypatch):
@@ -1052,19 +1052,19 @@ class TestMediaInputs:
         return fal_plugin, calls, uploads, refused
 
     @pytest.mark.parametrize("managed", [False, True])
-    def test_grok_edit_sends_only_declared_keys_and_provenance_on_managed(self, submitted, monkeypatch, managed):
+    def test_vendore_edit_sends_only_declared_keys_and_provenance_on_managed(self, submitted, monkeypatch, managed):
         fal_plugin, calls, uploads, _sizes = submitted
         monkeypatch.setattr(fal_plugin, "_resolve_managed_fal_video_gateway", lambda: object() if managed else None)
         result = fal_plugin.FALVideoGenProvider().generate(
-            "make it snow", model="grok-imagine-1.5", video_url="https://v3.fal.media/prev.mp4", source_request_id="prev-req",
+            "make it snow", model="vendore-imagine-1.5", video_url="https://v3.fal.media/prev.mp4", source_request_id="prev-req",
             resolution="auto")
         assert result["success"] is True and result["request_id"] == "req-1" and result["operation"] == "edit"
         assert result["duration"] == 0 and "duration_seconds" not in result  # follows the source; FAL reports no length
         expected = {"prompt": "make it snow", "video_url": "https://v3.fal.media/prev.mp4", "resolution": "auto"}
         if managed:  # the gateway's ownership check; FAL itself has no such field
             expected["source_request_id"] = "prev-req"
-        assert calls == [("xai/grok-imagine-video/edit-video", expected)]
-        fal_plugin.FALVideoGenProvider().generate("x", model="grok-imagine-1.5", video_url="/home/u/clip.mp4")
+        assert calls == [("vendorf/vendore-imagine-video/edit-video", expected)]
+        fal_plugin.FALVideoGenProvider().generate("x", model="vendore-imagine-1.5", video_url="/home/u/clip.mp4")
         assert uploads == [("/home/u/clip.mp4", "video", managed)]
         assert calls[-1][1]["video_url"] == "https://v3.fal.media/up/video"
 
@@ -1089,18 +1089,18 @@ class TestMediaInputs:
         assert uploads == [] and calls == []
 
     @pytest.mark.parametrize(("model", "kwargs"), [
-        ("grok-imagine-1.5", {"video_url": ""}), ("grok-imagine-1.5", {"video_url": "   "}), ("grok-imagine-1.5", {"video_url": 5}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "duration": 5}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "seed": 1}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "upscale": True}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "aspect_ratio": "9:16"}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "resolution": "1080p"}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "end_image_url": "https://e/e.png"}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "camera_motion": "dolly_in"}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_image_urls": ["https://e/r.png"]}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_video_urls": ["https://e/r.mp4"]}),
-        ("grok-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_audio_urls": ["https://e/r.mp3"]}),
-        ("grok-imagine-1.5", {"source_request_id": "r1"}),
+        ("vendore-imagine-1.5", {"video_url": ""}), ("vendore-imagine-1.5", {"video_url": "   "}), ("vendore-imagine-1.5", {"video_url": 5}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "duration": 5}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "seed": 1}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "upscale": True}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "aspect_ratio": "9:16"}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "resolution": "1080p"}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "end_image_url": "https://e/e.png"}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "camera_motion": "dolly_in"}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_image_urls": ["https://e/r.png"]}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_video_urls": ["https://e/r.mp4"]}),
+        ("vendore-imagine-1.5", {"video_url": "https://e/c.mp4", "reference_audio_urls": ["https://e/r.mp3"]}),
+        ("vendore-imagine-1.5", {"source_request_id": "r1"}),
         ("infinitalk", {"audio_url": "/v.mp3", "image_url": "/f.png", "duration": 99}),
         ("infinitalk", {"audio_url": "/v.mp3", "image_url": "/f.png", "seed": -1}),
         ("infinitalk", {"audio_url": "/v.mp3", "image_url": "/f.png", "resolution": "  "}),
@@ -1177,10 +1177,10 @@ _VENDOR_SCHEMA_ROWS = {
     ("kling-v3-4k", "text"): {"prompt", "aspect_ratio", "duration", "generate_audio", "negative_prompt"},
     ("kling-v3-4k", "image"): {"prompt", "start_image_url", "duration", "generate_audio", "negative_prompt", "end_image_url"},
     ("kling-v2.5-turbo-pro", "image"): {"prompt", "image_url", "duration", "negative_prompt", "tail_image_url"},
-    ("grok-imagine-1.5", "text"): {"prompt", "aspect_ratio", "resolution", "duration", "generate_audio"},
-    ("grok-imagine-1.5", "image"): {"prompt", "image_url", "resolution", "duration", "generate_audio", "end_image_url"},
-    ("minimax-h3", "text"): {"prompt", "aspect_ratio", "resolution", "duration", "seed"},
-    ("minimax-h3", "image"): {"prompt", "image_url", "resolution", "duration", "seed", "end_image_url"},
+    ("vendore-imagine-1.5", "text"): {"prompt", "aspect_ratio", "resolution", "duration", "generate_audio"},
+    ("vendore-imagine-1.5", "image"): {"prompt", "image_url", "resolution", "duration", "generate_audio", "end_image_url"},
+    ("vendorak-h3", "text"): {"prompt", "aspect_ratio", "resolution", "duration", "seed"},
+    ("vendorak-h3", "image"): {"prompt", "image_url", "resolution", "duration", "seed", "end_image_url"},
     ("hailuo-02", "text"): {"prompt", "duration"},
     ("hailuo-02", "image"): {"prompt", "image_url", "resolution", "duration", "end_image_url"},
 }
@@ -1209,8 +1209,8 @@ def test_catalog_correction_wire_values_match_vendor_enums():
     assert build("pixverse-v6", aspect_ratio="21:9")["aspect_ratio"] == "21:9"
     assert build("pixverse-v6")["generate_audio_switch"] is False
     assert build("pixverse-v6", managed=True)["generate_audio"] is False  # Portal renames to generate_audio_switch
-    assert build("grok-imagine-1.5", aspect_ratio="5:2")["aspect_ratio"] == "5:2"
-    assert build("grok-imagine-1.5")["generate_audio"] is False
-    assert build("minimax-h3", resolution="480p")["resolution"] == "480P"
-    assert build("minimax-h3-max", resolution="1080p")["resolution"] == "1080P"
+    assert build("vendore-imagine-1.5", aspect_ratio="5:2")["aspect_ratio"] == "5:2"
+    assert build("vendore-imagine-1.5")["generate_audio"] is False
+    assert build("vendorak-h3", resolution="480p")["resolution"] == "480P"
+    assert build("vendorak-h3-max", resolution="1080p")["resolution"] == "1080P"
     assert build("happy-wan-prime", resolution="4k")["resolution"] == "4k"

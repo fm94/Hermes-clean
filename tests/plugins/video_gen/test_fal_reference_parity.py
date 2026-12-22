@@ -103,7 +103,7 @@ def test_every_reference_body_the_route_builds_is_one_fal_accepts(family_id, man
 def test_seedance_25_object_swap_runs_managed_with_seed_every_resolution_and_mixed_audio():
     """Image + source video + audio on the managed route: native Seedance fields, seed and 1080p/4k survive the gateway,
     and the endpoint's own per-kind caps (30 / 10 / 10) are enforced before anything is uploaded."""
-    family_id, endpoint = "seedance-2.5", "bytedance/seedance-2.5/reference-to-video"
+    family_id, endpoint = "seedance-2.5", "vendorar/seedance-2.5/reference-to-video"
     family = references.reference_family(family_id, fal_plugin.FAL_FAMILIES[family_id])
     caps = references.capability_fields(family_id, managed=True)
     assert (caps["max_reference_images"], caps["max_reference_videos"], caps["max_reference_audios"]) == (30, 10, 10)

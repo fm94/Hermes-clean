@@ -15,7 +15,7 @@ from gateway.run import GatewayRunner
 
 
 class _PortBinder:
-    """Stands in for a plugin callback adapter (WeCom callback): binds a port when standalone."""
+    """Stands in for a plugin callback adapter (Vendorba callback): binds a port when standalone."""
 
     def __init__(self):
         self.platform = Platform("line")

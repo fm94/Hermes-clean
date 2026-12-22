@@ -47,9 +47,9 @@ describe('local-setup offer eligibility', () => {
   })
 
   it('offers the model the catalog recommends', async () => {
-    const result = await eligibilityFor([row('qwen3.8-27b', false), row('qwen3.6-35b-a3b', true)])
+    const result = await eligibilityFor([row('vendorag3.8-27b', false), row('vendorag3.6-35b-a3b', true)])
 
-    expect(result.fit?.model.id).toBe('qwen3.6-35b-a3b')
+    expect(result.fit?.model.id).toBe('vendorag3.6-35b-a3b')
   })
 
   it('does not offer a different model when only the runtime is missing', async () => {
@@ -63,7 +63,7 @@ describe('local-setup offer eligibility', () => {
   it('stays quiet on a machine with no recommendation', async () => {
     // A GTX 1080 with 16 GB of RAM: the 27B runs only with weights spilled to system memory, so the
     // catalog recommends nothing and the offer must not name it.
-    const result = await eligibilityFor([row('qwen3.8-27b', false)])
+    const result = await eligibilityFor([row('vendorag3.8-27b', false)])
 
     expect(result.fit).toBeNull()
   })
@@ -71,7 +71,7 @@ describe('local-setup offer eligibility', () => {
   it("answers nothing from a read a connection change overtook, never the old machine's fit", async () => {
     let finish = (_status: LocalModelsStatus) => {}
     backend.status.mockReturnValue(new Promise<LocalModelsStatus>(resolve => (finish = resolve)))
-    backend.catalog.mockResolvedValue({ models: [row('qwen3.6-35b-a3b', true)] })
+    backend.catalog.mockResolvedValue({ models: [row('vendorag3.6-35b-a3b', true)] })
     const { $connection, refreshLocalSetupEligibility } = await connectLocal()
 
     const read = refreshLocalSetupEligibility()

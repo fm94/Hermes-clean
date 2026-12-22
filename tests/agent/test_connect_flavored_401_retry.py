@@ -86,7 +86,7 @@ def _settle(agent, err, *, retry_count=0):
         verdict = settle_unrecovered_error(
             agent, api_error=err, classified=classified, _retry=retry, status_code=401,
             error_msg=str(err), is_context_length_error=False, is_rate_limited=False,
-            _is_zai_coding_overload=False, _provider=PROVIDER, _base=LITELLM, _model="main_model",
+            _is_vendorbl_coding_overload=False, _provider=PROVIDER, _base=LITELLM, _model="main_model",
             messages=[], api_messages=[], api_kwargs={}, active_system_prompt="",
             conversation_history=None, approx_tokens=10, retry_count=retry_count, max_retries=3,
             compression_attempts=0, api_call_count=1,
@@ -95,10 +95,10 @@ def _settle(agent, err, *, retry_count=0):
 
 
 def _credential_refreshes(err):
-    """Credential refreshes ``recover_after_classification`` attempts for ``err`` on an Anthropic route."""
+    """Credential refreshes ``recover_after_classification`` attempts for ``err`` on an Vendora route."""
     agent = _Agent()
-    agent.api_mode, agent._anthropic_api_key, refreshes = "anthropic_messages", "sk-ant-placeholder", []
-    agent._try_refresh_anthropic_client_credentials = lambda: refreshes.append("anthropic") or False
+    agent.api_mode, agent._vendora_api_key, refreshes = "vendora_messages", "sk-ant-placeholder", []
+    agent._try_refresh_vendora_client_credentials = lambda: refreshes.append("vendora") or False
     agent._extract_api_error_context = lambda error: {}
     agent._recover_with_credential_pool = lambda **kw: (False, kw["has_retried_429"])
     classified = classify_api_error(err, provider=PROVIDER, model="main_model", base_url=LITELLM)
@@ -136,7 +136,7 @@ def test_true_credential_401_still_settles_as_a_client_error_on_attempt_1(body):
     assert classified.retryable is False
     assert verdict.action == "break"                # fallback activated, turn restarts there
     assert len(agent.activated) == 1
-    assert _credential_refreshes(_ProxyError(body)) == ["anthropic"]
+    assert _credential_refreshes(_ProxyError(body)) == ["vendora"]
 
 
 if __name__ == "__main__":

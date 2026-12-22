@@ -74,9 +74,9 @@ class _Stub:
 @pytest.fixture
 def stubs(monkeypatch):
     allowed, other = _Stub(), _Stub()
-    origins, resolve = ppr._PROVIDERS["openai-codex"]
+    origins, resolve = ppr._PROVIDERS["vendorac"]
     # Test-only: the loopback stub joins the real allowlist; ``other`` stays outside it.
-    monkeypatch.setitem(ppr._PROVIDERS, "openai-codex",
+    monkeypatch.setitem(ppr._PROVIDERS, "vendorac",
                         (lambda: origins() | {("http", "127.0.0.1", allowed.server.server_address[1])}, resolve))
     yield allowed, other
     allowed.close()
@@ -88,11 +88,11 @@ def _home() -> Path:
 
 
 def _sign_in():
-    (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {"openai-codex": {
+    (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {"vendorac": {
         "auth_mode": "chatgpt", "tokens": {"access_token": TOKEN, "refresh_token": "fake-rt"}}}}))
 
 
-def _plugin(declares: bool, provider: str = "openai-codex"):
+def _plugin(declares: bool, provider: str = "vendorac"):
     """A dashboard-style plugin module (``dashboard/plugin_api.py``) loaded the way the dashboard does."""
     root = _home() / "plugins" / (f"voice-{provider}" if declares else f"undeclared-{provider}")
     (root / "dashboard").mkdir(parents=True)
@@ -128,8 +128,8 @@ def test_disallowed_origin_and_redirect_never_carry_the_token(stubs, monkeypatch
     assert other.seen == []
 
     redirecting = _Stub(status=302, location=other.url + "/steal")
-    origins, resolve = ppr._PROVIDERS["openai-codex"]
-    monkeypatch.setitem(ppr._PROVIDERS, "openai-codex",
+    origins, resolve = ppr._PROVIDERS["vendorac"]
+    monkeypatch.setitem(ppr._PROVIDERS, "vendorac",
                         (lambda: origins() | {("http", "127.0.0.1", redirecting.server.server_address[1])}, resolve))
     try:
         result = plugin.mint(redirecting.url + "/v1/realtime/client_secrets")
@@ -144,13 +144,13 @@ def test_undeclared_plugin_and_non_plugin_callers_are_refused(stubs):
     with pytest.raises(PermissionError, match="requires_auth"):
         _plugin(declares=False).mint(allowed.url)
     with pytest.raises(PermissionError, match="installed plugin"):
-        ppr.credentialed_provider_request("openai-codex", "GET", allowed.url)
+        ppr.credentialed_provider_request("vendorac", "GET", allowed.url)
     assert allowed.seen == []
 
 
 def test_not_signed_in_names_the_sign_in_command(stubs):
     allowed, _ = stubs
-    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes auth add openai-codex"):
+    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes auth add vendorac"):
         _plugin(declares=True).mint(allowed.url)
     assert allowed.seen == []
 

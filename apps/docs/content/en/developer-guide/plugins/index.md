@@ -640,7 +640,7 @@ Declare the sign-in in `plugin.yaml`:
 ```yaml
 name: live-voice
 requires_auth:
-  - openai-codex
+  - vendorac
 ```
 
 Then call the public helper. It is a plain function, so dashboard plugins
@@ -653,7 +653,7 @@ from hermes_cli.plugin_provider_requests import ProviderNotSignedIn, credentiale
 def mint_client_secret(session: dict) -> dict:
     try:
         resp = credentialed_provider_request(
-            "openai-codex", "POST", "https://api.openai.com/v1/realtime/client_secrets",
+            "vendorac", "POST", "https://api.openai.com/v1/realtime/client_secrets",
             json={"session": session}, timeout=15)
     except ProviderNotSignedIn as exc:
         return {"ok": False, "error": str(exc)}  # tells the user how to sign in
@@ -676,7 +676,7 @@ The rules:
   and code outside any installed plugin, gets `PermissionError`. Call the helper
   from your own function. Handing the bare helper to `run_in_executor` leaves no
   plugin frame on the stack, so the call is refused.
-- **Provider origins only.** For `openai-codex` the token is sent only to
+- **Provider origins only.** For `vendorac` the token is sent only to
   `https://chatgpt.com` and `https://api.openai.com`; for `nous`, only to the
   Portal the sign-in belongs to (see below). Any other URL raises
   `PermissionError` before a request is made, as does a plaintext `http://` URL
@@ -692,7 +692,7 @@ The rules:
 - **No redirects.** A 3xx response comes back as-is and is never followed, so
   the header cannot reach a third host.
 - **Agent-scoped.** The credential is the active agent's Codex sign-in, the
-  same one chat uses (`hermes auth add openai-codex`, or the Codex sign-in in the
+  same one chat uses (`hermes auth add vendorac`, or the Codex sign-in in the
   desktop app). When there is none you get `ProviderNotSignedIn`, whose message
   names the sign-in command.
 - Your own `headers` are sent too, except any that would replace the
@@ -715,11 +715,11 @@ this is consent and visibility. It is **not a sandbox**: in-process plugin code
 can still read any file the user can, and reviewers reject plugins that do.
 
 **Usage panels:** don't call the usage endpoints yourself. Use
-`agent.account_usage.fetch_account_usage("openai-codex", read_only=True)`. It
+`agent.account_usage.fetch_account_usage("vendorac", read_only=True)`. It
 returns an `AccountUsageSnapshot` (plan, session/weekly windows with
 `used_percent` and `reset_at`) and never refreshes or rotates a credential.
 **Sign-out** belongs to Hermes, not to a plugin: point users at
-`hermes auth logout openai-codex` instead of deleting credential files.
+`hermes auth logout vendorac` instead of deleting credential files.
 
 ### Use your own OAuth client (Google and other APIs)
 
@@ -729,10 +729,10 @@ consent flow, store the refresh token or refresh it. Declare the client and
 Hermes owns the grant:
 
 ```yaml
-name: gemini-voice
+name: vendord-voice
 requires_env:
-  - name: GEMINI_VOICE_CLIENT_ID
-  - name: GEMINI_VOICE_CLIENT_SECRET
+  - name: VENDORD_VOICE_CLIENT_ID
+  - name: VENDORD_VOICE_CLIENT_SECRET
     secret: true
 oauth:
   - id: google
@@ -741,8 +741,8 @@ oauth:
     scopes:
       - https://www.googleapis.com/auth/calendar.events.owned
       - https://www.googleapis.com/auth/documents
-    client_id_env: GEMINI_VOICE_CLIENT_ID
-    client_secret_env: GEMINI_VOICE_CLIENT_SECRET  # optional: a public PKCE client has none
+    client_id_env: VENDORD_VOICE_CLIENT_ID
+    client_secret_env: VENDORD_VOICE_CLIENT_SECRET  # optional: a public PKCE client has none
     hosts: [www.googleapis.com, docs.googleapis.com]
     authorize_params: {access_type: offline, prompt: consent}  # Google issues a refresh token only with these
 ```
@@ -762,12 +762,12 @@ Two optional fields cover authorization servers that are stricter than Google:
   IdP whose authorize endpoint wants `scope=read,write` (Linear). Granted scopes
   are read back whichever separator the IdP answers with.
 
-The user signs in once from a terminal with `hermes auth add gemini-voice:google`
+The user signs in once from a terminal with `hermes auth add vendord-voice:google`
 (the plugin's key, a colon, the entry's `id`). That is the same PKCE login the
 model-provider helper runs: a loopback redirect on `127.0.0.1`, with an SSH
 tunnel hint when Hermes runs on a remote host. If the IdP grants fewer scopes
 than declared, nothing is saved. `hermes auth status|refresh|logout
-gemini-voice:google` show, refresh and remove the grant. It lives in the active
+vendord-voice:google` show, refresh and remove the grant. It lives in the active
 agent's `auth.json`; Hermes refreshes it on use once less than two minutes
 remain and never starts a sign-in under the gateway or cron.
 
@@ -783,7 +783,7 @@ def create_document(title: str) -> dict:
         resp = credentialed_provider_request(
             "google", "POST", "https://docs.googleapis.com/v1/documents", json={"title": title}, timeout=20)
     except ProviderNotSignedIn as exc:
-        return {"ok": False, "error": str(exc)}  # names `hermes auth add gemini-voice:google`
+        return {"ok": False, "error": str(exc)}  # names `hermes auth add vendord-voice:google`
     except AuthError as exc:
         return {"ok": False, "error": f"{exc.code}: {exc}"}
     return {"ok": resp.status < 300, "status": resp.status, "body": resp.json()}
@@ -849,7 +849,7 @@ this Hermes understands still loads with a warning.
 | `homepage` | str | Project URL. |
 | `tags` | list of str | Free-form discovery tags (e.g. `[gateway, telegram]`). |
 | `provides_locales` | list | Language pack declaration: ids (`- pl`) or `{id, endonym, rtl}` mappings whose `locales/<id>[.tui\|.desktop].yaml` the loader registers automatically — see [Ship a language pack](#ship-a-language-pack). |
-| `requires_auth` | list of str | Providers whose sign-in the plugin uses through Hermes (`openai-codex`, `nous`). Required by `credentialed_provider_request`; shown at install and in `hermes plugins show`. See [Use the user's Codex sign-in](#use-the-users-codex-sign-in-core-made-requests). |
+| `requires_auth` | list of str | Providers whose sign-in the plugin uses through Hermes (`vendorac`, `nous`). Required by `credentialed_provider_request`; shown at install and in `hermes plugins show`. See [Use the user's Codex sign-in](#use-the-users-codex-sign-in-core-made-requests). |
 | `oauth` | list of mappings | OAuth clients the plugin uses through Hermes: `id`, `authorize_url`, `token_url`, `scopes`, `client_id_env`, optional `client_secret_env`, `hosts`, optional `authorize_params`, `scope_separator`, `redirect_port`, `redirect_path`, `redirect_host`. Signed in with `hermes auth add <plugin>:<id>`, used through `credentialed_provider_request`. See [Use your own OAuth client](#use-your-own-oauth-client-google-and-other-apis). |
 
 ```yaml
@@ -1159,7 +1159,7 @@ def register(ctx):
 
 **What `register()` does:**
 - Called exactly once at startup
-- `ctx.register_tool()` puts your tool in the registry — the model sees it immediately. A plugin toolset is on for every platform until the user saves a choice in `hermes tools`; pass `default_platforms=("feishu",)` for a tool that only works on some platforms, so its toolset defaults on there and off elsewhere (a user who enables it elsewhere keeps it). The default is per toolset: it is scoped only when every tool in it sets `default_platforms` (to their union); one tool without it keeps the toolset on everywhere
+- `ctx.register_tool()` puts your tool in the registry — the model sees it immediately. A plugin toolset is on for every platform until the user saves a choice in `hermes tools`; pass `default_platforms=("vendorbd",)` for a tool that only works on some platforms, so its toolset defaults on there and off elsewhere (a user who enables it elsewhere keeps it). The default is per toolset: it is scoped only when every tool in it sets `default_platforms` (to their union); one tool without it keeps the toolset on everywhere
 - `ctx.register_hook()` subscribes to lifecycle events
 - `ctx.register_cli_command()` registers a CLI subcommand (e.g. `hermes my-plugin <subcommand>`)
 - `ctx.register_command()` registers an in-session slash command (e.g. `/myplugin <args>` inside CLI / gateway chat) — see [Register slash commands](#register-slash-commands) below
@@ -1685,25 +1685,25 @@ def request_headers(api_key):
     return {"Authorization": f"Bearer {api_key}", "User-Agent": hermes_user_agent("Hermes-Agent")}
 ```
 
-### Call xAI with the credentials Hermes resolves
+### Call vendorf with the credentials Hermes resolves
 
-`hermes_cli.auth_xai.resolve_xai_http_credentials()` returns `{"provider", "api_key", "base_url"}` for
-a direct xAI HTTP call: the signed-in xAI OAuth account first, then `XAI_API_KEY`, read through the
-agent's secret scope. `base_url` honours `HERMES_XAI_BASE_URL` / `XAI_BASE_URL` when set; send the
+`hermes_cli.auth_vendorf.resolve_vendorf_http_credentials()` returns `{"provider", "api_key", "base_url"}` for
+a direct vendorf HTTP call: the signed-in vendorf OAuth account first, then `VENDORF_API_KEY`, read through the
+agent's secret scope. `base_url` honours `HERMES_VENDORF_BASE_URL` / `VENDORF_BASE_URL` when set; send the
 bearer only to that URL. Pass `prefer_api_key=True` for an
 endpoint billed by API key, and `force_refresh=True, api_key_hint=<rejected bearer>` after a 401 so
 the account that issued the bearer is refreshed. It can lock the auth store and refresh a token over
-the network, so `is_available()` uses `has_xai_credentials()` instead: a check of the key and the
+the network, so `is_available()` uses `has_vendorf_credentials()` instead: a check of the key and the
 stored tokens that does no I/O beyond reading `auth.json`.
 
 ```python
-from hermes_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
+from hermes_cli.auth_vendorf import has_vendorf_credentials, resolve_vendorf_http_credentials
 
 def is_available():
-    return has_xai_credentials()
+    return has_vendorf_credentials()
 
 def bearer():
-    return resolve_xai_http_credentials().get("api_key", "")
+    return resolve_vendorf_http_credentials().get("api_key", "")
 ```
 
 ### Ship a language pack
@@ -1795,14 +1795,14 @@ For an SDK covered by a Hermes project extra, use `pm.ensure_import` at the
 operation that needs it. Use `pm.available` for a read-only availability check.
 Do not install dependencies from a frequently polled `check_fn`.
 
-This example requests the existing `bedrock` extra:
+This example requests the existing `vendorn` extra:
 
 ```python
 from pm import InstallError, ensure_import
 
 def my_tool_handler(args, **kwargs):
     try:
-        ensure_import("bedrock")
+        ensure_import("vendorn")
     except InstallError as exc:
         return {"error": str(exc)}
 
@@ -2018,7 +2018,7 @@ The kanban lifecycle hooks fire **after** the board DB change commits, so a call
 
 The **API request hooks** are observers for the raw provider request, one level below the per-turn `pre_llm_call` / `post_llm_call` pair: a single turn that calls tools makes several API requests, and these hooks fire around each one. They exist for observability plugins (tracing, cost accounting, latency dashboards). The `request` and `response` kwargs are sanitized, size-capped JSON views of the provider payload (sensitive keys redacted, long strings truncated, SDK objects normalized), and `usage` is a plain token-summary dict. Every payload carries the correlation fields `turn_id`, `api_request_id`, `task_id`, `session_id`, and `api_call_count`, so a plugin can stitch requests, tool calls, and turns together. `api_request_error` fires when a provider call raises and adds `status_code`, `retry_count` / `max_retries`, `retryable`, `reason`, and an `error` dict with `type` and `message`.
 
-`llm_http_response` is an in-process Python observer for primary OpenAI-compatible and Anthropic
+`llm_http_response` is an in-process Python observer for primary OpenAI-compatible and Vendora
 clients and HTTPX-backed auxiliary clients. Register it with `ctx.register_hook`; shell hooks and
 `plugins.isolation: host` are not supported. It runs in the active model-call context, including
 error responses and each HTTP retry, before streaming starts. Call `get_header(name)` only during
@@ -2130,7 +2130,7 @@ hooks:
 
 Injected context is appended to the **user message**, not the system prompt. This is a deliberate design choice:
 
-- **Prompt cache preservation** — the system prompt stays identical across turns. Anthropic and OpenRouter cache the system prompt prefix, so keeping it stable saves 75%+ on input tokens in multi-turn conversations. If plugins modified the system prompt, every turn would be a cache miss.
+- **Prompt cache preservation** — the system prompt stays identical across turns. Vendora and Vendorc cache the system prompt prefix, so keeping it stable saves 75%+ on input tokens in multi-turn conversations. If plugins modified the system prompt, every turn would be a cache miss.
 - **Ephemeral** — the injection happens at API call time only. The original user message in the conversation history is never mutated, and nothing is persisted to the session database.
 - **The system prompt is Hermes's territory** — it contains model-specific guidance, tool enforcement rules, personality instructions, and cached skill content. Plugins contribute context alongside the user's input, not by altering the agent's core instructions.
 
@@ -2849,9 +2849,9 @@ def register(ctx):
 | `slack` | `slack_bolt.AsyncApp` | `app.event()` / `app.action()` / `app.command()` |
 | `matrix` | Matrix client | event callbacks |
 | `teams` | Teams `App` | `on_message` / `on_card_action` decorators |
-| `feishu` | lark_oapi client | API calls; event routing |
+| `vendorbd` | lark_oapi client | API calls; event routing |
 | `line`, `api_server`, `msgraph_webhook` | aiohttp `web.Application` | `router.add_get/post` — custom routes (wired before the router freezes) |
-| everything else (whatsapp, signal, irc, email, sms, ntfy, wecom, weixin, bluebubbles, yuanbao, ...) | `None` | connect-time hook; work through the `adapter` handle |
+| everything else (whatsapp, signal, irc, email, sms, ntfy, vendorba, vendoray, bluebubbles, vendorbe, ...) | `None` | connect-time hook; work through the `adapter` handle |
 
 **Runtime behavior:**
 
@@ -3203,7 +3203,7 @@ description: Custom image generation backend
 
 **Full guide:** [Image Generation Provider Plugins](../image-gen-provider-plugin.md) — full `ImageGenProvider` ABC, `list_models()` / `get_setup_schema()` metadata, `success_response()`/`error_response()` helpers, base64 vs URL output, user overrides, pip distribution.
 
-**Reference examples:** `plugins/image_gen/openai/` (DALL-E / GPT-Image via OpenAI SDK), `plugins/image_gen/openai-codex/`, `plugins/image_gen/xai/` (Grok image gen).
+**Reference examples:** `plugins/image_gen/openai/` (DALL-E / GPT-Image via OpenAI SDK), `plugins/image_gen/vendorac/`, `plugins/image_gen/vendorf/` (Vendore image gen).
 
 ### Computer-use backend plugins
 

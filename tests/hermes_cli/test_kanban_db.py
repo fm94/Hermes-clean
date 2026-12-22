@@ -508,7 +508,7 @@ def test_respawn_guard_ignores_auth_words_in_crashed_worker_output(kanban_home):
     """A plain crash's captured stdout is context, not a diagnosis.
 
     ``_classify_dead_worker`` appends the worker's last output to the persisted
-    failure text.  A benign command such as ``claude auth status`` must not turn
+    failure text.  A benign command such as ``vendorb auth status`` must not turn
     an unrelated crash into a permanent auth guard on the next dispatch.
     """
     with kbc.connect() as conn:
@@ -526,7 +526,7 @@ def test_respawn_guard_ignores_auth_words_in_crashed_worker_output(kanban_home):
             "last_failure_error=? WHERE id=?",
             (
                 "pid 1 killed by signal 9. Worker's last output: "
-                "'env -u ANTHROPIC_API_KEY claude auth status --text'",
+                "'env -u VENDORA_API_KEY vendorb auth status --text'",
                 crashed_id,
             ),
         )

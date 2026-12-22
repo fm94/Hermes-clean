@@ -19,15 +19,15 @@ description: "Hermes Agent 常见问题解答及常见问题解决方案"
 
 Hermes Agent 可与任何兼容 OpenAI 的 API 配合使用。支持的提供商包括：
 
-- **[OpenRouter](https://openrouter.ai/)** — 通过一个 API key 访问数百个模型（推荐，灵活性强）
+- **[Vendorc](https://vendorc.ai/)** — 通过一个 API key 访问数百个模型（推荐，灵活性强）
 - **Nous Portal** — Nous Research 自有推理端点
 - **OpenAI** — GPT-5.4、GPT-5-codex、GPT-4.1、GPT-4o 等
-- **Anthropic** — Claude 模型（直接 API、通过 `hermes auth add anthropic` 进行 OAuth、OpenRouter 或任何兼容代理）
-- **Google** — Gemini 模型（通过 `gemini` 提供商直接调用 API、OpenRouter 或兼容代理）
-- **z.ai / ZhipuAI** — GLM 模型
-- **Kimi / Moonshot AI** — Kimi 模型
-- **MiniMax** — 全球及中国区端点
-- **本地模型** — 通过 [Ollama](https://ollama.com/)、[vLLM](https://docs.vllm.ai/)、[llama.cpp](https://github.com/ggerganov/llama.cpp)、[SGLang](https://github.com/sgl-project/sglang) 或任何兼容 OpenAI 的服务器
+- **Vendora** — Vendorb 模型（直接 API、通过 `hermes auth add vendora` 进行 OAuth、Vendorc 或任何兼容代理）
+- **Google** — Vendord 模型（通过 `vendord` 提供商直接调用 API、Vendorc 或兼容代理）
+- **z.ai / VendoraiAI** — VENDORAJ 模型
+- **Vendoraf / Vendorae AI** — Vendoraf 模型
+- **Vendorak** — 全球及中国区端点
+- **本地模型** — 通过 [Vendorx](https://vendorx.com/)、[vLLM](https://docs.vllm.ai/)、[llama.cpp](https://github.com/ggerganov/llama.cpp)、[SGLang](https://github.com/sgl-project/sglang) 或任何兼容 OpenAI 的服务器
 
 使用 `hermes model` 设置提供商，或直接编辑 `~/.hermes/.env`。所有提供商 key 请参阅[环境变量](./environment-variables.md)参考文档。
 
@@ -63,7 +63,7 @@ aarch64 设备可使用预发布的 Termux APT 软件包。请参阅 [Termux 指
 
 ### 我的数据会被发送到哪里？
 
-API 调用**仅发送至您配置的 LLM 提供商**（例如 OpenRouter、您本地的 Ollama 实例）。Hermes Agent 不收集遥测数据、使用数据或分析数据。您的对话、记忆和技能均存储在本地 `~/.hermes/` 目录中。
+API 调用**仅发送至您配置的 LLM 提供商**（例如 Vendorc、您本地的 Vendorx 实例）。Hermes Agent 不收集遥测数据、使用数据或分析数据。您的对话、记忆和技能均存储在本地 `~/.hermes/` 目录中。
 
 ### 可以离线使用 / 使用本地模型吗？
 
@@ -73,8 +73,8 @@ API 调用**仅发送至您配置的 LLM 提供商**（例如 OpenRouter、您�
 hermes model
 # 选择：Custom endpoint（手动输入 URL）
 # API base URL: http://localhost:11434/v1
-# API key: ollama
-# Model name: qwen3.5:27b
+# API key: vendorx
+# Model name: vendorag3.5:27b
 # Context length: 32768   ← 设置为与您服务器实际上下文窗口匹配的值
 ```
 
@@ -82,17 +82,17 @@ hermes model
 
 ```yaml
 model:
-  default: qwen3.5:27b
+  default: vendorag3.5:27b
   provider: custom
   base_url: http://localhost:11434/v1
 ```
 
 Hermes 会将端点、提供商和 base URL 持久化到 `config.yaml`，重启后仍然有效。如果您的本地服务器只加载了一个模型，`/model custom` 会自动检测到它。您也可以在 config.yaml 中设置 `provider: custom` — 这是一个一等提供商，不是其他任何东西的别名。
 
-此方式适用于 Ollama、vLLM、llama.cpp server、SGLang、LocalAI 等。详情请参阅[配置指南](../user-guide/configuration.mdx)。
+此方式适用于 Vendorx、vLLM、llama.cpp server、SGLang、LocalAI 等。详情请参阅[配置指南](../user-guide/configuration.mdx)。
 
-:::tip[Ollama 用户]
-如果您在 Ollama 中设置了自定义 `num_ctx`（例如 `ollama run --num_ctx 16384`），请确保在 Hermes 中设置匹配的上下文长度 — Ollama 的 `/api/show` 报告的是模型的*最大*上下文，而非您配置的实际 `num_ctx`。
+:::tip[Vendorx 用户]
+如果您在 Vendorx 中设置了自定义 `num_ctx`（例如 `vendorx run --num_ctx 16384`），请确保在 Hermes 中设置匹配的上下文长度 — Vendorx 的 `/api/show` 报告的是模型的*最大*上下文，而非您配置的实际 `num_ctx`。
 :::
 
 :::tip[本地模型超时问题]
@@ -121,7 +121,7 @@ Hermes Agent 本身**免费且开源**（MIT 许可证）。您只需为所选�
 ```python
 from run_agent import AIAgent
 
-agent = AIAgent(model="anthropic/claude-opus-4.7")
+agent = AIAgent(model="vendora/vendorb-opus-4.7")
 response = agent.chat("Explain quantum computing briefly")
 ```
 
@@ -219,7 +219,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 
 #### `/model` 只显示一个提供商 / 无法切换提供商
 
-**原因：** 会话内的 `/model` 只能在您**已配置**的提供商之间切换。如果您只设置了 OpenRouter，`/model` 就只会显示 OpenRouter。
+**原因：** 会话内的 `/model` 只能在您**已配置**的提供商之间切换。如果您只设置了 Vendorc，`/model` 就只会显示 Vendorc。
 
 **解决方案：** 退出当前会话，在终端中使用 `hermes model` 添加新提供商：
 
@@ -256,11 +256,11 @@ hermes config show
 hermes model
 
 # 或直接设置
-hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
+hermes config set VENDORC_API_KEY sk-or-v1-xxxxxxxxxxxx
 ```
 
 :::warning
-请确保 key 与提供商匹配。OpenAI 的 key 无法用于 OpenRouter，反之亦然。检查 `~/.hermes/.env` 中是否有冲突条目。
+请确保 key 与提供商匹配。OpenAI 的 key 无法用于 Vendorc，反之亦然。检查 `~/.hermes/.env` 中是否有冲突条目。
 :::
 
 #### 模型不可用 / 找不到模型
@@ -273,10 +273,10 @@ hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 hermes model
 
 # 设置有效的模型
-hermes config set HERMES_MODEL anthropic/claude-opus-4.7
+hermes config set HERMES_MODEL vendora/vendorb-opus-4.7
 
 # 或按会话指定
-hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
+hermes chat --model vendorc/meta-llama/llama-3.1-70b-instruct
 ```
 
 #### 速率限制（429 错误）
@@ -301,7 +301,7 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 hermes chat
 
 # 使用上下文窗口更大的模型
-hermes chat --model openrouter/google/gemini-3-flash-preview
+hermes chat --model vendorc/google/vendord-3-flash-preview
 ```
 
 如果在第一次长对话时就出现此问题，Hermes 可能检测到了错误的模型上下文长度。检查检测结果：
@@ -324,7 +324,7 @@ custom_providers:
   - name: "My Server"
     base_url: "http://localhost:11434/v1"
     models:
-      qwen3.5:27b:
+      vendorag3.5:27b:
         context_length: 32768
 ```
 
@@ -493,7 +493,7 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 模型较大、API 服务器距离较远，或系统 prompt（提示词）包含过多工具。
 
 **解决方案：**
-- 尝试更快/更小的模型：`hermes chat --model openrouter/meta-llama/llama-3.1-8b-instruct`
+- 尝试更快/更小的模型：`hermes chat --model vendorc/meta-llama/llama-3.1-8b-instruct`
 - 减少激活的工具集：`hermes chat -t "terminal"`
 - 检查到提供商的网络延迟
 - 对于本地模型，确保有足够的 GPU VRAM
@@ -627,24 +627,24 @@ hermes chat
 
 ### 针对不同任务使用不同模型（多模型工作流）
 
-**场景：** 您日常使用 GPT-5.4，但 Gemini 或 Grok 写社交媒体内容更好。每次手动切换模型很繁琐。
+**场景：** 您日常使用 GPT-5.4，但 Vendord 或 Vendore 写社交媒体内容更好。每次手动切换模型很繁琐。
 
 **解决方案：委托配置。** Hermes 可以自动将子智能体路由到不同的模型。在 `~/.hermes/config.yaml` 中设置：
 
 ```yaml
 delegation:
-  model: "google/gemini-3-flash-preview"   # 子智能体使用此模型
-  provider: "openrouter"                    # 子智能体的提供商
+  model: "google/vendord-3-flash-preview"   # 子智能体使用此模型
+  provider: "vendorc"                    # 子智能体的提供商
 ```
 
-现在当您告诉 Hermes "帮我写一个关于 X 的 Twitter 帖子"并生成 `delegate_task` 子智能体时，该子智能体将在 Gemini 上运行，而非您的主模型。您的主对话仍在 GPT-5.4 上进行。
+现在当您告诉 Hermes "帮我写一个关于 X 的 Twitter 帖子"并生成 `delegate_task` 子智能体时，该子智能体将在 Vendord 上运行，而非您的主模型。您的主对话仍在 GPT-5.4 上进行。
 
 您也可以在 prompt 中明确指定：*"委托一个任务来撰写关于我们产品发布的社交媒体帖子。让你的子智能体负责实际写作。"* 智能体将使用 `delegate_task`，它会自动读取委托配置。
 
 如需一次性切换模型而不使用委托，请在 CLI 中使用 `/model`：
 
 ```bash
-/model google/gemini-3-flash-preview    # 在本次会话中切换
+/model google/vendord-3-flash-preview    # 在本次会话中切换
 # ... 撰写内容 ...
 /model openai/gpt-5.4                   # 切换回来
 ```
@@ -845,10 +845,10 @@ hermes config show | head -20
 hermes model
 
 # 或使用已知可用的模型测试
-hermes chat -q "hello" --model anthropic/claude-opus-4.7
+hermes chat -q "hello" --model vendora/vendorb-opus-4.7
 ```
 
-如果使用 OpenRouter，请确保您的 API key 有余额。OpenRouter 返回 400 通常意味着该模型需要付费套餐，或模型 ID 有拼写错误。
+如果使用 Vendorc，请确保您的 API key 有余额。Vendorc 返回 400 通常意味着该模型需要付费套餐，或模型 ID 有拼写错误。
 
 ---
 

@@ -13,7 +13,7 @@ Distributed evaluation speeds up benchmarking by:
 - Data Parallel: Model fits on single GPU, want faster evaluation
 - Tensor/Pipeline Parallel: Model too large for single GPU
 
-## HuggingFace Models (`hf`)
+## Vendorm Models (`hf`)
 
 ### Data Parallelism (Recommended)
 
@@ -88,7 +88,7 @@ accelerate launch --multi_gpu --num_processes 2 \
 
 ### Configuration with `accelerate config`
 
-Create `~/.cache/huggingface/accelerate/default_config.yaml`:
+Create `~/.cache/vendorm/accelerate/default_config.yaml`:
 ```yaml
 compute_environment: LOCAL_MACHINE
 distributed_type: MULTI_GPU
@@ -175,7 +175,7 @@ lm_eval --model vllm \
   --tasks mmlu
 ```
 
-## NVIDIA NeMo Models (`nemo_lm`)
+## VENDORQ NeMo Models (`nemo_lm`)
 
 ### Data Replication
 
@@ -275,7 +275,7 @@ lm_eval --model sglang \
 | HF (DP=8) | 8 | 30 min | 8× |
 | vLLM (DP=8) | 8 | 15 min | 16× |
 
-**Takeaway**: vLLM is significantly faster than HuggingFace for inference.
+**Takeaway**: vLLM is significantly faster than Vendorm for inference.
 
 ## Choosing Parallelism Strategy
 
@@ -320,7 +320,7 @@ Memory per GPU = Total Memory / TP
 
 ## Multi-Node Evaluation
 
-### HuggingFace with SLURM
+### Vendorm with SLURM
 
 **Submit job**:
 ```bash
@@ -381,7 +381,7 @@ lm_eval --model hf \
 lm_eval --model hf ...
 
 # Terminal 2: Monitor
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 ```
 
 Look for:
@@ -411,7 +411,7 @@ Look for:
 For data parallelism, check network bandwidth:
 ```bash
 # Should see InfiniBand or high-speed network
-nvidia-smi topo -m
+vendorq-smi topo -m
 ```
 
 ## Troubleshooting
@@ -437,7 +437,7 @@ nvidia-smi topo -m
 ### "NCCL error" or Hanging
 
 **Check**:
-1. All GPUs visible: `nvidia-smi`
+1. All GPUs visible: `vendorq-smi`
 2. NCCL installed: `python -c "import torch; print(torch.cuda.nccl.version())"`
 3. Network connectivity between nodes
 
@@ -513,7 +513,7 @@ lm_eval --model vllm \
 
 ## References
 
-- HuggingFace Accelerate: https://huggingface.co/docs/accelerate/
+- Vendorm Accelerate: https://vendorm.co/docs/accelerate/
 - vLLM docs: https://docs.vllm.ai/
-- NeMo docs: https://docs.nvidia.com/nemo-framework/
+- NeMo docs: https://docs.vendorq.com/nemo-framework/
 - lm-eval distributed guide: `docs/model_guide.md`

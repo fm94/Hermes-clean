@@ -134,7 +134,7 @@ class TestRunBackgroundTask:
 
         def build_agent(**kwargs):
             from types import SimpleNamespace
-            cache_agent = SimpleNamespace(_anthropic_prompt_cache_policy=lambda: (True, True), **kwargs)
+            cache_agent = SimpleNamespace(_vendora_prompt_cache_policy=lambda: (True, True), **kwargs)
             sc.set_current_session_id(kwargs["session_id"])
             _init_prompt_cache_config(cache_agent)
             cache_ttls.append(cache_agent._cache_ttl)

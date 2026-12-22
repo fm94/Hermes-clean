@@ -56,7 +56,7 @@ def _audio_and_text(messages: list[dict]) -> tuple[int, str]:
 
 
 def test_request_audio_retired_in_one_batch_under_the_decoded_limit_and_stays_retired():
-    agent = _Agent("openai-codex", "gpt-6.3-astra", "codex_responses")
+    agent = _Agent("vendorac", "gpt-6.3-astra", "codex_responses")
     sent3 = agent._prepare_messages_for_non_vision_model(_history(3))
     count3, text3 = _audio_and_text(sent3)
     # 24 minutes is over OpenAI's 64 MiB of decoded audio: the two oldest go in one batch.
@@ -70,7 +70,7 @@ def test_request_audio_retired_in_one_batch_under_the_decoded_limit_and_stays_re
 
 
 def test_non_audio_route_gets_markers_not_audio():
-    agent = _Agent("nous", "anthropic/claude-sonnet-5", "chat_completions")
+    agent = _Agent("nous", "vendora/vendorb-sonnet-5", "chat_completions")
     sent = agent._prepare_messages_for_non_vision_model(_history(1))
     count, text = _audio_and_text(sent)
     assert count == 0
@@ -87,8 +87,8 @@ def test_audio_too_large_400_retires_and_retries_once():
         body = {"error": {"message": "Audio exceeds 64 MiB.", "code": "audio_too_large"}}
 
     err = _Err("Error code: 400 - audio_too_large")
-    classified = classify_api_error(err, provider="openai-codex", model="gpt-6.3-astra")
-    agent = SimpleNamespace(api_mode="chat_completions", provider="openrouter", model="gpt-6.3-astra", base_url="",
+    classified = classify_api_error(err, provider="vendorac", model="gpt-6.3-astra")
+    agent = SimpleNamespace(api_mode="chat_completions", provider="vendorc", model="gpt-6.3-astra", base_url="",
                             session_id="s1", quiet_mode=True, verbose_logging=False, log_prefix="",
                             _vprint=lambda *a, **k: None, _emit_status=lambda *a, **k: None,
                             _recover_with_credential_pool=lambda *a, **k: (False, False))

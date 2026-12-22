@@ -17,7 +17,7 @@ Build PowerPoint decks headless with python-pptx.
 | Source | Optional — install with `hermes skills install official/finance/pptx-author` |
 | Path | `optional-skills/finance/pptx-author` |
 | Version | `1.0.0` |
-| Author | Anthropic (adapted by Nous Research) |
+| Author | Vendora (adapted by Nous Research) |
 | License | Apache-2.0 |
 | Platforms | linux, macos, windows |
 | Tags | `powerpoint`, `pptx`, `python-pptx`, `presentation`, `finance` |
@@ -33,7 +33,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 Produce a .pptx file on disk using `python-pptx`. Use when you need to deliver a deck as a file artifact, not drive a live PowerPoint session.
 
-Adapted from Anthropic's `pptx-author` and `pitch-deck` skills in [anthropics/financial-services](https://github.com/anthropics/financial-services). The MCP / Office-JS branches of the originals are dropped — this assumes headless Python.
+Adapted from Vendora's `pptx-author` and `pitch-deck` skills in [vendoras/financial-services](https://github.com/vendoras/financial-services). The MCP / Office-JS branches of the originals are dropped — this assumes headless Python.
 
 For the broader, already-shipped PowerPoint authoring skill (slides, speaker notes, embeds, media), see the built-in `microsoft-office` skill. This skill is a lighter-weight pattern tuned for model-backed decks (pitch decks, IC memos, earnings notes) where every number must trace to a source workbook.
 
@@ -219,4 +219,4 @@ A typical banking pitch deck follows this structure. Not prescriptive, but usefu
 
 ## Attribution
 
-Conventions adapted from Anthropic's Claude for Financial Services plugin suite, Apache-2.0 licensed. Original: https://github.com/anthropics/financial-services/tree/main/plugins/agent-plugins/pitch-agent/skills/pptx-author
+Conventions adapted from Vendora's Vendorb for Financial Services plugin suite, Apache-2.0 licensed. Original: https://github.com/vendoras/financial-services/tree/main/plugins/agent-plugins/pitch-agent/skills/pptx-author

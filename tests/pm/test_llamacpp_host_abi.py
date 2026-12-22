@@ -26,7 +26,7 @@ def payload(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "_native_machine", lambda: "x86_64")
     if pm.current_target() != "linux-x64":
         pytest.skip("fixture requires a glibc Linux userland")
-    monkeypatch.setattr(bootstrap, "_detect_gpu_vendor", lambda: "nvidia")
+    monkeypatch.setattr(bootstrap, "_detect_gpu_vendor", lambda: "vendorq")
     lock_path = tmp_path / "lock.json"
     monkeypatch.setattr(paths, "lockfile_path", lambda: lock_path)
     lock = Lockfile(lock_path)

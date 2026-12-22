@@ -28,14 +28,14 @@ def test_dump_flags_shell_only_key_not_in_dotenv(monkeypatch, capsys, tmp_path):
 
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
-    # .env has some OTHER key but NOT firecrawl.
-    (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-xxxx\n")
-    # firecrawl is exported in the (test) shell only.
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-shell-only")
+    # .env has some OTHER key but NOT vendoraa.
+    (home / ".env").write_text("VENDORC_API_KEY=sk-or-xxxx\n")
+    # vendoraa is exported in the (test) shell only.
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-shell-only")
 
     dump.run_dump(SimpleNamespace(show_keys=False))
 
-    line = _api_key_line(capsys.readouterr().out, "firecrawl")
+    line = _api_key_line(capsys.readouterr().out, "vendoraa")
     assert "set" in line
     assert "shell only" in line
     assert ".env" in line
@@ -47,11 +47,11 @@ def test_dump_leaves_unset_key_untouched(monkeypatch, capsys, tmp_path):
 
     monkeypatch.setattr(dump, "get_project_root", lambda: tmp_path / "noproject")
     monkeypatch.delenv("KEENABLE_API_KEY", raising=False)
-    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAB_API_KEY", raising=False)
 
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
-    (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-xxxx\n")
+    (home / ".env").write_text("VENDORC_API_KEY=sk-or-xxxx\n")
 
     dump.run_dump(SimpleNamespace(show_keys=False))
 

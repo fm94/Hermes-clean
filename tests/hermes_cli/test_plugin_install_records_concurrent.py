@@ -41,16 +41,16 @@ def test_second_install_keeps_the_first_install_record(tmp_path):
     home = tmp_path / "home"
     (home / "plugins").mkdir(parents=True)
     metadata = home / "plugins" / ".install-metadata.json"
-    first = {"source": "https://example.test/nvidia-app.git", "revision": "a" * 40, "pinned": False}
-    second = {"source": "https://example.test/nvidia-broadcast.git", "revision": "b" * 40, "pinned": False}
+    first = {"source": "https://example.test/vendorq-app.git", "revision": "a" * 40, "pinned": False}
+    second = {"source": "https://example.test/vendorq-broadcast.git", "revision": "b" * 40, "pinned": False}
 
     # Both installs read the sidecar before either published: it was empty for both.
-    done = _publish(tmp_path, home, "nvidia-app", {}, {"nvidia-app": first})
+    done = _publish(tmp_path, home, "vendorq-app", {}, {"vendorq-app": first})
     assert done.returncode == 0, done.stderr
-    done = _publish(tmp_path, home, "nvidia-broadcast", {}, {"nvidia-broadcast": second})
+    done = _publish(tmp_path, home, "vendorq-broadcast", {}, {"vendorq-broadcast": second})
     assert done.returncode == 0, done.stderr
 
-    assert json.loads(metadata.read_text(encoding="utf-8")) == {"nvidia-app": first, "nvidia-broadcast": second}
+    assert json.loads(metadata.read_text(encoding="utf-8")) == {"vendorq-app": first, "vendorq-broadcast": second}
 
 
 def test_a_concurrent_change_to_the_same_plugin_record_is_still_refused(tmp_path):

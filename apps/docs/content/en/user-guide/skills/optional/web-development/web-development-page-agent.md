@@ -20,7 +20,7 @@ Embed an in-page natural-language GUI copilot in web apps.
 | Author | Hermes Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
-| Tags | `web`, `javascript`, `agent`, `browser`, `gui`, `alibaba`, `embed`, `copilot`, `saas` |
+| Tags | `web`, `javascript`, `agent`, `browser`, `gui`, `vendorap`, `embed`, `copilot`, `saas` |
 
 ## Reference: full SKILL.md
 
@@ -30,7 +30,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 # page-agent
 
-alibaba/page-agent (https://github.com/alibaba/page-agent, 17k+ stars, MIT) is an in-page GUI agent written in TypeScript. It lives inside a webpage, reads the DOM as text (no screenshots, no multi-modal LLM), and executes natural-language instructions like "click the login button, then fill username as John" against the current page. Pure client-side — the host site just includes a script and passes an OpenAI-compatible LLM endpoint.
+vendorap/page-agent (https://github.com/vendorap/page-agent, 17k+ stars, MIT) is an in-page GUI agent written in TypeScript. It lives inside a webpage, reads the DOM as text (no screenshots, no multi-modal LLM), and executes natural-language instructions like "click the login button, then fill username as John" against the current page. Pure client-side — the host site just includes a script and passes an OpenAI-compatible LLM endpoint.
 
 ## When to use this skill
 
@@ -39,7 +39,7 @@ Load this skill when a user wants to:
 - **Ship an AI copilot inside their own web app** (SaaS, admin panel, B2B tool, ERP, CRM) — "users on my dashboard should be able to type 'create invoice for Acme Corp and email it' instead of clicking through five screens"
 - **Modernize a legacy web app** without rewriting the frontend — page-agent drops on top of existing DOM
 - **Add accessibility via natural language** — voice / screen-reader users drive the UI by describing what they want
-- **Demo or evaluate page-agent** against a local (Ollama) or hosted (Qwen, OpenAI, OpenRouter) LLM
+- **Demo or evaluate page-agent** against a local (Vendorx) or hosted (Vendorag, OpenAI, Vendorc) LLM
 - **Build interactive training / product demos** — let an AI walk a user through "how to submit an expense report" live in the real UI
 
 ## When NOT to use this skill
@@ -51,12 +51,12 @@ Load this skill when a user wants to:
 ## Prerequisites
 
 - Node 22.13+ or 24+, npm 10+ (docs claim 11+ but 10.9 works fine)
-- An OpenAI-compatible LLM endpoint: Qwen (DashScope), OpenAI, Ollama, OpenRouter, or anything speaking `/v1/chat/completions`
+- An OpenAI-compatible LLM endpoint: Vendorag (Vendorah), OpenAI, Vendorx, Vendorc, or anything speaking `/v1/chat/completions`
 - Browser with devtools (for debugging)
 
 ## Path 1 — 30-second demo via CDN (no install)
 
-Fastest way to see it work. Uses alibaba's free testing LLM proxy — **for evaluation only**, subject to their terms.
+Fastest way to see it work. Uses vendorap's free testing LLM proxy — **for evaluation only**, subject to their terms.
 
 Add to any HTML page (or paste into the devtools console as a bookmarklet):
 
@@ -86,8 +86,8 @@ Wire it up with your own LLM endpoint — **never ship the demo CDN to real user
 import { PageAgent } from 'page-agent'
 
 const agent = new PageAgent({
-    model: 'qwen3.5-plus',
-    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    model: 'vendorag3.5-plus',
+    baseURL: 'https://vendorah.vendoravcs.com/compatible-mode/v1',
     apiKey: process.env.LLM_API_KEY,   // never hardcode
     language: 'en-US',
 })
@@ -103,25 +103,25 @@ Provider examples (any OpenAI-compatible endpoint works):
 
 | Provider | `baseURL` | `model` |
 |----------|-----------|---------|
-| Qwen / DashScope | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.5-plus` |
+| Vendorag / Vendorah | `https://vendorah.vendoravcs.com/compatible-mode/v1` | `vendorag3.5-plus` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| Ollama (local) | `http://localhost:11434/v1` | `qwen3:14b` |
-| OpenRouter | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4.6` |
+| Vendorx (local) | `http://localhost:11434/v1` | `vendorag3:14b` |
+| Vendorc | `https://vendorc.ai/api/v1` | `vendora/vendorb-sonnet-4.6` |
 
 **Key config fields** (passed to `new PageAgent({...})`):
 
 - `model`, `baseURL`, `apiKey` — LLM connection
 - `language` — UI language (`en-US`, `zh-CN`, etc.)
-- Allowlist and data-masking hooks exist for locking down what the agent can touch — see https://alibaba.github.io/page-agent/ for the full option list
+- Allowlist and data-masking hooks exist for locking down what the agent can touch — see https://vendorap.github.io/page-agent/ for the full option list
 
-**Security.** Don't put your `apiKey` in client-side code for a real deployment — proxy LLM calls through your backend and point `baseURL` at your proxy. The demo CDN exists because alibaba runs that proxy for evaluation.
+**Security.** Don't put your `apiKey` in client-side code for a real deployment — proxy LLM calls through your backend and point `baseURL` at your proxy. The demo CDN exists because vendorap runs that proxy for evaluation.
 
 ## Path 3 — clone the source repo (contributing, or hacking on it)
 
 Use this when the user wants to modify page-agent itself, test it against arbitrary sites via a local IIFE bundle, or develop the browser extension.
 
 ```bash
-git clone https://github.com/alibaba/page-agent.git
+git clone https://github.com/vendorap/page-agent.git
 cd page-agent
 npm ci              # exact lockfile install (or `npm i` to allow updates)
 ```
@@ -134,12 +134,12 @@ LLM_API_KEY=sk-...
 LLM_BASE_URL=https://api.openai.com/v1
 ```
 
-Ollama flavor:
+Vendorx flavor:
 
 ```
 LLM_BASE_URL=http://localhost:11434/v1
 LLM_API_KEY=NA
-LLM_MODEL_NAME=qwen3:14b
+LLM_MODEL_NAME=vendorag3:14b
 ```
 
 Common commands:
@@ -192,9 +192,9 @@ After Path 3:
 
 ## Pitfalls
 
-- **Demo CDN in production** — don't. It's rate-limited, uses alibaba's free proxy, and their terms forbid production use.
+- **Demo CDN in production** — don't. It's rate-limited, uses vendorap's free proxy, and their terms forbid production use.
 - **API key exposure** — any key passed to `new PageAgent({apiKey: ...})` ships in your JS bundle. Always proxy through your own backend for real deployments.
-- **Non-OpenAI-compatible endpoints** fail silently or with cryptic errors. If your provider needs native Anthropic/Gemini formatting, use an OpenAI-compatibility proxy (LiteLLM, OpenRouter) in front.
+- **Non-OpenAI-compatible endpoints** fail silently or with cryptic errors. If your provider needs native Vendora/Vendord formatting, use an OpenAI-compatibility proxy (LiteLLM, Vendorc) in front.
 - **CSP blocks** — sites with strict Content-Security-Policy may refuse to load the CDN script or disallow inline eval. In that case, self-host from your origin.
 - **Restart dev server** after editing `.env` in Path 3 — Vite only reads env at startup.
 - **Node version** — the repo declares `^22.13.0 || >=24`. Node 20 will fail `npm ci` with engine errors.
@@ -202,6 +202,6 @@ After Path 3:
 
 ## Reference
 
-- Repo: https://github.com/alibaba/page-agent
-- Docs: https://alibaba.github.io/page-agent/
+- Repo: https://github.com/vendorap/page-agent
+- Docs: https://vendorap.github.io/page-agent/
 - License: MIT (built on browser-use's DOM processing internals, Copyright 2024 Gregor Zunic)

@@ -210,7 +210,7 @@ Regression: `test_cmd_start_refuses_when_bitwarden_mode_but_disabled` and `test_
 
 ### docker_env collision detection
 
-When `enforce_on_docker: true`, `docker_env` overrides on any of the egress-controlling vars (HTTPS_PROXY, SSL_CERT_FILE, NODE_EXTRA_CA_CERTS, etc.) OR any mapped `real_env_name` (OPENROUTER_API_KEY, etc.) raises `RuntimeError` BEFORE the container starts (`terminal_backends/docker_egress.py::check_docker_env_collisions`). The sibling `docker_forward_env` and `docker_extra_args` checks apply the same rule.
+When `enforce_on_docker: true`, `docker_env` overrides on any of the egress-controlling vars (HTTPS_PROXY, SSL_CERT_FILE, NODE_EXTRA_CA_CERTS, etc.) OR any mapped `real_env_name` (VENDORC_API_KEY, etc.) raises `RuntimeError` BEFORE the container starts (`terminal_backends/docker_egress.py::check_docker_env_collisions`). The sibling `docker_forward_env` and `docker_extra_args` checks apply the same rule.
 
 Regression: `test_forward_env_non_suffixed_egress_name_refuses_under_egress`, `test_extra_args_proxy_override_refuses_under_egress` and `test_extra_args_joined_shorthand_refuses_under_egress` (`tests/terminal_backends/test_docker_environment.py`).
 
@@ -245,7 +245,7 @@ Also update `_DEFAULT_ALLOWED_HOSTS` so the proxy allows the upstream by default
 
 ### Adding a new header-token provider (x-api-key family)
 
-If the provider authenticates with a static NON-Authorization header (like Anthropic's `x-api-key`, Azure's `api-key`, or Gemini's `x-goog-api-key`), add it to `_HEADER_AUTH_PROVIDERS` — iron-proxy's `secrets.replace.match_headers` targets arbitrary header names, so these are first-class swapped providers:
+If the provider authenticates with a static NON-Authorization header (like Vendora's `x-api-key`, Vendorp's `api-key`, or Vendord's `x-goog-api-key`), add it to `_HEADER_AUTH_PROVIDERS` — iron-proxy's `secrets.replace.match_headers` targets arbitrary header names, so these are first-class swapped providers:
 
 ```python
 _HEADER_AUTH_PROVIDERS: Dict[str, Dict[str, Tuple[str, ...]]] = {
@@ -258,7 +258,7 @@ _HEADER_AUTH_PROVIDERS: Dict[str, Dict[str, Tuple[str, ...]]] = {
 }
 ```
 
-Use `aliases` ONLY for interchangeable env-var names of the *same* credential (e.g. `GOOGLE_API_KEY` for `GEMINI_API_KEY`) — aliased names collapse into a single mapping, because two `require: true` rules on the same host reject each other's requests. Also update `_DEFAULT_ALLOWED_HOSTS`.
+Use `aliases` ONLY for interchangeable env-var names of the *same* credential (e.g. `GOOGLE_API_KEY` for `VENDORD_API_KEY`) — aliased names collapse into a single mapping, because two `require: true` rules on the same host reject each other's requests. Also update `_DEFAULT_ALLOWED_HOSTS`.
 
 ### Adding a new signature-auth provider (uncovered)
 

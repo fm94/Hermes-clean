@@ -1,12 +1,12 @@
 [
   {
-    "path": "agent/anthropic_adapter.py",
+    "path": "agent/vendora_adapter.py",
     "symbol": "<module>",
     "kind": "known_path_table"
   },
   {
-    "path": "agent/anthropic_adapter.py",
-    "symbol": "_claude_code_candidates",
+    "path": "agent/vendora_adapter.py",
+    "symbol": "_vendorb_code_candidates",
     "kind": "bare_which"
   },
   {
@@ -229,7 +229,7 @@
   },
   {
     "path": "hermes_cli/local_runtime/hardware.py",
-    "symbol": "_nvidia_smi_path",
+    "symbol": "_vendorq_smi_path",
     "kind": "bare_which"
   },
   {
@@ -580,7 +580,7 @@
     "kind": "bare_which"
   },
   {
-    "path": "agent/anthropic_adapter.py",
+    "path": "agent/vendora_adapter.py",
     "symbol": "<module>",
     "kind": "known_path_table"
   },

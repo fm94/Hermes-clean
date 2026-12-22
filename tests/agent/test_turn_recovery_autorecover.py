@@ -94,7 +94,7 @@ def _settle(agent, err, retry=None, *, retry_count=3):
         return settle_unrecovered_error(
             agent, api_error=err, classified=classified, _retry=retry, status_code=getattr(err, "status_code", None),
             error_msg=str(err).lower(), is_context_length_error=False, is_rate_limited=False,
-            _is_zai_coding_overload=False, _provider=agent.provider, _base="http://x", _model="m",
+            _is_vendorbl_coding_overload=False, _provider=agent.provider, _base="http://x", _model="m",
             messages=[], api_messages=[], api_kwargs=None, active_system_prompt=None,
             conversation_history=None, approx_tokens=0, retry_count=retry_count, max_retries=3,
             compression_attempts=0, api_call_count=1,

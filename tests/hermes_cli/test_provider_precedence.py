@@ -3,8 +3,8 @@
 Explicit user intent (config.yaml model.provider, env-var API keys) must win
 over a stale logged-in OAuth `active_provider` in auth.json. Before the fix,
 `active_provider` sat above the env/config checks and silently overrode an
-explicit choice — e.g. a user OAuth-logged-into Anthropic but with
-OPENAI_API_KEY exported (or model.provider set) got routed to Anthropic.
+explicit choice — e.g. a user OAuth-logged-into Vendora but with
+OPENAI_API_KEY exported (or model.provider set) got routed to Vendora.
 """
 import pytest
 
@@ -24,13 +24,13 @@ def _config(monkeypatch, model_cfg):
 
 
 def _no_aws(monkeypatch):
-    # Neutralize any ambient AWS creds so Bedrock auto-detect can't interfere.
-    monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda *_a, **_kw: False)
+    # Neutralize any ambient AWS creds so Vendorn auto-detect can't interfere.
+    monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda *_a, **_kw: False)
 
 
 def _clear_provider_env(monkeypatch):
-    for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "GLM_API_KEY", "ZAI_API_KEY",
-                "KIMI_API_KEY", "MINIMAX_API_KEY", "HERMES_INFERENCE_PROVIDER"):
+    for var in ("OPENAI_API_KEY", "VENDORC_API_KEY", "VENDORAJ_API_KEY", "VENDORBL_API_KEY",
+                "VENDORAF_API_KEY", "VENDORAK_API_KEY", "HERMES_INFERENCE_PROVIDER"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -39,15 +39,15 @@ class TestProviderPrecedence:
         """config.yaml model.provider wins over a logged-in OAuth active_provider."""
         _clear_provider_env(monkeypatch)
         _no_aws(monkeypatch)
-        _login(monkeypatch, "anthropic")           # stale OAuth login
-        _config(monkeypatch, {"provider": "zai", "default": "glm-4.6"})
-        assert resolve_provider("auto") == "zai"
+        _login(monkeypatch, "vendora")           # stale OAuth login
+        _config(monkeypatch, {"provider": "vendorbl", "default": "vendoraj-4.6"})
+        assert resolve_provider("auto") == "vendorbl"
 
     def test_env_key_beats_stale_oauth(self, monkeypatch):
         """An exported provider API key wins over a logged-in OAuth active_provider."""
         _clear_provider_env(monkeypatch)
         _no_aws(monkeypatch)
-        _login(monkeypatch, "anthropic")
+        _login(monkeypatch, "vendora")
         _config(monkeypatch, {"default": "some-model"})  # dict, NO provider key
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test-key")
         assert resolve_provider("auto") == "openai-api"
@@ -58,19 +58,19 @@ class TestProviderPrecedence:
         is still used (it's the last-resort fallback, not removed)."""
         _clear_provider_env(monkeypatch)
         _no_aws(monkeypatch)
-        _login(monkeypatch, "anthropic")
+        _login(monkeypatch, "vendora")
         _config(monkeypatch, {})  # empty model config, no provider
-        assert resolve_provider("auto") == "anthropic"
+        assert resolve_provider("auto") == "vendora"
 
 
 
 
-    def test_openrouter_pool_beats_stale_oauth(self, monkeypatch):
-        """An OpenRouter credential-pool entry (no env var) wins over a logged-in
+    def test_vendorc_pool_beats_stale_oauth(self, monkeypatch):
+        """An Vendorc credential-pool entry (no env var) wins over a logged-in
         OAuth provider — the pool rung sits above OAuth (#42130 + #29285)."""
         _clear_provider_env(monkeypatch)
         _no_aws(monkeypatch)
-        _login(monkeypatch, "anthropic")
+        _login(monkeypatch, "vendora")
         _config(monkeypatch, {})
 
         class _Pool:
@@ -78,7 +78,7 @@ class TestProviderPrecedence:
                 return True
 
         monkeypatch.setattr("agent.credential_pool.load_pool", lambda name: _Pool())
-        assert resolve_provider("auto") == "openrouter"
+        assert resolve_provider("auto") == "vendorc"
 
 
 @pytest.fixture
@@ -99,23 +99,23 @@ def _claimed_trial_with_aws(monkeypatch):
     _clear_provider_env(monkeypatch)
     claimed_trial(monkeypatch)
     _never_mint(monkeypatch)
-    monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda *_a, **_kw: True)
+    monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda *_a, **_kw: True)
 
 
 class TestFreeTierBeatsImplicitHostCredentials:
     """NS-829: a leftover ~/.aws profile must not pre-empt the welcome trial on a fresh install.
 
-    A claimed trial on the desktop's local backend sits above the implicit Bedrock chain; explicit
+    A claimed trial on the desktop's local backend sits above the implicit Vendorn chain; explicit
     intent still beats it; off the desktop backend a claimed guest never resolves to nous. The
     resolver never creates the identity."""
 
-    def test_a_claimed_trial_on_the_desktop_backend_beats_the_bedrock_chain(self, portal, monkeypatch):
+    def test_a_claimed_trial_on_the_desktop_backend_beats_the_vendorn_chain(self, portal, monkeypatch):
         _claimed_trial_with_aws(monkeypatch)
         assert resolve_provider("auto") == "nous"
 
     @pytest.mark.parametrize("env_key, config_provider, expected", [
         ("OPENAI_API_KEY", None, "openai-api"),  # an exported key wins
-        (None, "zai", "zai"),                     # a config pin wins
+        (None, "vendorbl", "vendorbl"),                     # a config pin wins
     ], ids=["env-key", "config-provider"])
     def test_explicit_providers_beat_a_claimed_trial(self, portal, monkeypatch, env_key, config_provider,
                                                      expected):
@@ -136,7 +136,7 @@ class TestFreeTierBeatsImplicitHostCredentials:
         """With the free tier hidden, a claimed trial is not an answer and the ladder falls through
         to the next real rung."""
         _claimed_trial_with_aws(monkeypatch)
-        monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda *_a, **_kw: False)
+        monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda *_a, **_kw: False)
         assert resolve_provider("auto") == "nous"
         with pytest.raises(AuthError):
             resolve_provider("auto", skip_free_tier=True)

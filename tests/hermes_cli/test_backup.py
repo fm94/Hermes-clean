@@ -60,8 +60,8 @@ def _advance_backup_clock(seconds: float = 1.1) -> None:
 
 def _make_hermes_tree(root: Path) -> None:
     """Create a realistic ~/.hermes directory structure for testing."""
-    (root / "config.yaml").write_text("model:\n  provider: openrouter\n")
-    (root / ".env").write_text("OPENROUTER_API_KEY=sk-test-123\n")
+    (root / "config.yaml").write_text("model:\n  provider: vendorc\n")
+    (root / ".env").write_text("VENDORC_API_KEY=sk-test-123\n")
     for db_name in ("memory_store.db", "hermes_state.db"):
         with sqlite3.connect(root / db_name) as conn:
             conn.execute("CREATE TABLE sample (value TEXT)")
@@ -91,8 +91,8 @@ def _make_hermes_tree(root: Path) -> None:
     # Profiles
     (root / "profiles").mkdir(exist_ok=True)
     (root / "profiles" / "coder").mkdir()
-    (root / "profiles" / "coder" / "config.yaml").write_text("model:\n  provider: anthropic\n")
-    (root / "profiles" / "coder" / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-123\n")
+    (root / "profiles" / "coder" / "config.yaml").write_text("model:\n  provider: vendora\n")
+    (root / "profiles" / "coder" / ".env").write_text("VENDORA_API_KEY=sk-ant-123\n")
 
     # hermes-agent repo (should be EXCLUDED)
     (root / "hermes-agent").mkdir(exist_ok=True)
@@ -165,7 +165,7 @@ class TestShouldExclude:
         re-downloadable GGUF weights and runtime binaries that reach
         hundreds of GB — zipping them is the 20-minute-hang symptom."""
         from hermes_cli.backup import _should_exclude
-        assert _should_exclude(Path("models/Qwen3.6-27B-Q4_K_M.gguf"))
+        assert _should_exclude(Path("models/Vendorag3.6-27B-Q4_K_M.gguf"))
         assert _should_exclude(Path("models/assets/mmproj.gguf"))
         assert _should_exclude(Path("runtimes/llamacpp/b10362/cuda/ggml-cuda.dll"))
         assert _should_exclude(Path("node/node.exe"))
@@ -752,7 +752,7 @@ class TestImport:
         zip_path = tmp_path / "backup.zip"
         self._make_backup_zip(zip_path, {
             "config.yaml": "model: test\n",
-            "profiles/coder/config.yaml": "model: anthropic\n",
+            "profiles/coder/config.yaml": "model: vendora\n",
             "profiles/coder/gateway_state.json": '{"gateway_state": "stopped"}',
         })
 
@@ -762,7 +762,7 @@ class TestImport:
         run_import(args)
 
         # Profile config is restored, but its live gateway state is preserved.
-        assert (hermes_home / "profiles" / "coder" / "config.yaml").read_text() == "model: anthropic\n"
+        assert (hermes_home / "profiles" / "coder" / "config.yaml").read_text() == "model: vendora\n"
         assert (
             hermes_home / "profiles" / "coder" / "gateway_state.json"
         ).read_text() == live_state
@@ -816,11 +816,11 @@ class TestImport:
 
         zip_path = tmp_path / "backup.zip"
         self._make_backup_zip(zip_path, {
-            "config.yaml": "model: openrouter\n",
-            ".env": "OPENROUTER_API_KEY=sk-secret\n",
+            "config.yaml": "model: vendorc\n",
+            ".env": "VENDORC_API_KEY=sk-secret\n",
             "auth.json": '{"providers": {"nous": "token"}}',
             "state.db": b"SQLite format 3\x00",
-            "profiles/coder/.env": "ANTHROPIC_API_KEY=sk-ant-secret\n",
+            "profiles/coder/.env": "VENDORA_API_KEY=sk-ant-secret\n",
         })
 
         args = Namespace(zipfile=str(zip_path), force=True)
@@ -864,8 +864,8 @@ class TestRoundTrip:
         run_import(Namespace(zipfile=str(out_zip), force=True))
 
         # Verify key files
-        assert (dst_home / "config.yaml").read_text() == "model:\n  provider: openrouter\n"
-        assert (dst_home / ".env").read_text() == "OPENROUTER_API_KEY=sk-test-123\n"
+        assert (dst_home / "config.yaml").read_text() == "model:\n  provider: vendorc\n"
+        assert (dst_home / ".env").read_text() == "VENDORC_API_KEY=sk-test-123\n"
         assert (dst_home / "skills" / "my-skill" / "SKILL.md").exists()
         assert (dst_home / "profiles" / "coder" / "config.yaml").exists()
         assert (dst_home / "sessions" / "abc123.json").exists()
@@ -1512,8 +1512,8 @@ class TestQuickSnapshot:
         """Create a fake HERMES_HOME with critical state files."""
         home = tmp_path / ".hermes"
         home.mkdir()
-        (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
-        (home / ".env").write_text("OPENROUTER_API_KEY=test-key-123\n")
+        (home / "config.yaml").write_text("model:\n  provider: vendorc\n")
+        (home / ".env").write_text("VENDORC_API_KEY=test-key-123\n")
         (home / "auth.json").write_text('{"providers": {}}\n')
         (home / "channel_aliases.json").write_text(
             '{"whatsapp": {"120363408391911677@g.us": "general"}}\n'
@@ -1626,8 +1626,8 @@ class TestQuickSnapshot:
         (hermes_home / "pairing" / "matrix-approved.json").write_text(
             '{"@charlie:server": {"user_name": "charlie"}}'
         )
-        # Feishu's separate JSON
-        (hermes_home / "feishu_comment_pairing.json").write_text(
+        # Vendorbd's separate JSON
+        (hermes_home / "vendorbd_comment_pairing.json").write_text(
             '{"doc_abc": {"allow_from": ["user_xyz"]}}'
         )
 
@@ -1638,7 +1638,7 @@ class TestQuickSnapshot:
         assert (snap_dir / "platforms" / "pairing" / "telegram-approved.json").exists()
         assert (snap_dir / "platforms" / "pairing" / "discord-approved.json").exists()
         assert (snap_dir / "pairing" / "matrix-approved.json").exists()
-        assert (snap_dir / "feishu_comment_pairing.json").exists()
+        assert (snap_dir / "vendorbd_comment_pairing.json").exists()
 
         with open(snap_dir / "manifest.json") as f:
             meta = json.load(f)
@@ -1646,7 +1646,7 @@ class TestQuickSnapshot:
         assert "platforms/pairing/telegram-approved.json" in files
         assert "platforms/pairing/discord-approved.json" in files
         assert "pairing/matrix-approved.json" in files
-        assert "feishu_comment_pairing.json" in files
+        assert "vendorbd_comment_pairing.json" in files
 
 
 
@@ -1723,7 +1723,7 @@ class TestQuickSnapshotProjectsKanban:
         home = tmp_path / ".hermes"
         home.mkdir()
         # Minimal critical file so the snapshot is non-empty.
-        (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
+        (home / "config.yaml").write_text("model:\n  provider: vendorc\n")
 
         for name, table, row in (
             ("projects.db", "projects", ("p1", "demo")),
@@ -2355,9 +2355,9 @@ class TestRestoreConfigModelSettingsIfRewritten:
         assert snap_id
 
         # The update flow rewrites config.yaml with defaults: provider flips
-        # to deepseek, MoA section is gone (the #64160 field report).
+        # to vendorad, MoA section is gone (the #64160 field report).
         cfg.write_text(
-            "_config_version: 39\nmodel:\n  provider: deepseek\n  default: deepseek-chat\n",
+            "_config_version: 39\nmodel:\n  provider: vendorad\n  default: vendorad-chat\n",
             encoding="utf-8",
         )
 
@@ -2407,7 +2407,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         cfg.write_text(
             "_config_version: 40\n"      # legitimate migration bump
             "new_section:\n  added: true\n"  # legitimate new default
-            "model:\n  provider: deepseek\n",  # illegitimate rewrite
+            "model:\n  provider: vendorad\n",  # illegitimate rewrite
             encoding="utf-8",
         )
 
@@ -2432,7 +2432,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         snap_id = self._make_snapshot(hermes_home)
 
         cfg.write_text(
-            "_config_version: 39\nmodel:\n  provider: deepseek\n", encoding="utf-8"
+            "_config_version: 39\nmodel:\n  provider: vendorad\n", encoding="utf-8"
         )
         result = restore_config_model_settings_if_rewritten(
             snap_id, hermes_home=hermes_home
@@ -2482,8 +2482,8 @@ class TestImportHonorsHermesHomeOverride:
 
         src_root = tmp_path / "src-home"
         src_root.mkdir()
-        (src_root / "config.yaml").write_text("model:\n  provider: anthropic\n")
-        (src_root / ".env").write_text("ANTHROPIC_API_KEY=sk-test\n")
+        (src_root / "config.yaml").write_text("model:\n  provider: vendora\n")
+        (src_root / ".env").write_text("VENDORA_API_KEY=sk-test\n")
         zip_path = tmp_path / "backup.zip"
         with zipfile.ZipFile(zip_path, "w") as zf:
             zf.write(src_root / "config.yaml", "config.yaml")
@@ -2513,7 +2513,7 @@ class TestImportHonorsHermesHomeOverride:
         backup_mod.run_import(Namespace(zipfile=str(zip_path), force=True))
 
         assert (profile / "config.yaml").read_text() == (
-            "model:\n  provider: anthropic\n"
+            "model:\n  provider: vendora\n"
         )
         assert (root / "config.yaml").read_text() == "model:\n  provider: openai\n"
 

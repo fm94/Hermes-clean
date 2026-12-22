@@ -257,7 +257,7 @@ FROM runtime_base AS python_deps
 # a native bundle builds (scripts/bundles/native.py). The image used to bake a
 # hand-picked --extra list and fell behind the bundles whenever an extra was
 # missing from it: google-chat, fal and documents were added one at a time, and
-# firecrawl never was, so web_extract on hosted agents depended on installing
+# vendoraa never was, so web_extract on hosted agents depended on installing
 # it at first use, which is refused wherever lazy installs are off.
 #
 # Some extras need system packages from runtime_base: [matrix-e2ee]'s python-olm

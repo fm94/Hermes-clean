@@ -125,7 +125,7 @@ def _bridge_query_text(call: dict[str, Any]) -> str:
 
 
 def run_one(scenario, mode, rep, out_dir: Path):
-    model = os.environ.get("TS_UE_MODEL", "anthropic/claude-opus-4.8")
+    model = os.environ.get("TS_UE_MODEL", "vendora/vendorb-opus-4.8")
     lmax = int(os.environ.get("TS_UE_LISTING_MAX", "30000"))
     hermes_home = base.setup_isolated_home(
         True, listing=("auto" if mode == "listing" else "off"),
@@ -151,7 +151,7 @@ def run_one(scenario, mode, rep, out_dir: Path):
     _orig_norm = None
     try:
         from run_agent import AIAgent
-        agent = AIAgent(provider="openrouter", model=model, quiet_mode=True,
+        agent = AIAgent(provider="vendorc", model=model, quiet_mode=True,
                         save_trajectories=False, skip_context_files=True,
                         skip_memory=True, platform="cli", max_iterations=15)
         import agent.turn_usage as _cl

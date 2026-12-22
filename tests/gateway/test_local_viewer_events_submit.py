@@ -32,7 +32,7 @@ async def test_cli_turn_fields_are_admitted_and_bound_to_their_own_turn(tmp_path
         await connection.dispatch({'id': 1, 'method': 'session.resume', 'params': {'session_id': 's'}})
         for rid, extra in (
                 ('full', {'turn_author': author, 'api_text': '[voice] hi', 'clarify_batch': True,
-                          'model_override': {'model': ' gpt-x ', 'provider': 'openrouter'}}),
+                          'model_override': {'model': ' gpt-x ', 'provider': 'vendorc'}}),
                 ('plain', {})):
             reply = await connection.dispatch({'id': 2, 'method': 'prompt.submit', 'params': {
                 'session_id': 's', 'submission_id': rid, 'text': rid, **extra}})
@@ -52,7 +52,7 @@ async def test_cli_turn_fields_are_admitted_and_bound_to_their_own_turn(tmp_path
     rows = {row.request_id: row for row in authority.persistence.admissions.list(session_id='s', pending_only=False)}
     assert rows['full'].payload['cli_turn_v1'] == {
         'turn_author': author, 'api_text': '[voice] hi', 'clarify_batch': True,
-        'model_override': {'model': 'gpt-x', 'provider': 'openrouter'}}
+        'model_override': {'model': 'gpt-x', 'provider': 'vendorc'}}
     assert 'cli_turn_v1' not in rows['plain'].payload
     assert not {'no-model', 'extra-key', 'bad-text', 'bad-author', 'bad-batch'} & set(rows)
     assert seen[0] == ('full', rows['full'].payload['cli_turn_v1'], {}, author)
@@ -121,11 +121,11 @@ def test_the_turn_sends_api_text_persists_the_clean_text_and_runs_the_one_turn_m
     from gateway.session_cli_turn import cli_turn_scope
     from hermes_cli.model_switch import ModelSwitchResult
 
-    switched = ModelSwitchResult(success=True, new_model="gpt-x", target_provider="openrouter",
+    switched = ModelSwitchResult(success=True, new_model="gpt-x", target_provider="vendorc",
                                  api_key="k2", base_url="http://or", api_mode="chat_completions")
     _RecordingAgent.built = []
     runner = _gateway_runner()
-    committed = {"api_text": "[voice] clean text", "model_override": {"model": "gpt-x", "provider": "openrouter"}}
+    committed = {"api_text": "[voice] clean text", "model_override": {"model": "gpt-x", "provider": "vendorc"}}
     with patch("hermes_cli.model_switch.switch_model", return_value=switched) as switch, \
             cli_turn_scope("adm-1", committed):
         result, agent = _run_turn(runner)
@@ -133,11 +133,11 @@ def test_the_turn_sends_api_text_persists_the_clean_text_and_runs_the_one_turn_m
     [(message, kwargs)] = agent.calls
     assert message == "[voice] clean text" and kwargs["persist_user_message"] == "clean text"
     assert switch.call_args.kwargs["raw_input"] == "gpt-x"
-    assert switch.call_args.kwargs["explicit_provider"] == "openrouter"
+    assert switch.call_args.kwargs["explicit_provider"] == "vendorc"
     assert switch.call_args.kwargs["current_model"] == "session-model"
     built = _RecordingAgent.built[-1]
     assert (built["model"], built["provider"], built["api_key"], built["base_url"]) == (
-        "gpt-x", "openrouter", "k2", "http://or")
+        "gpt-x", "vendorc", "k2", "http://or")
 
     # The next turn (and any turn whose event is not that admission) runs the session's own route.
     with patch("hermes_cli.model_switch.switch_model") as switch, cli_turn_scope("adm-1", committed):
@@ -167,7 +167,7 @@ class _SteeredAgent(_RecordingAgent):
         return {"final_response": "", "messages": [], "failed": True, "error": "HTTP 402",
                 "failure_reason": "billing", "pending_steer": "also check the logs",
                 "pre_transform_response": "raw draft", "response_transformed": True,
-                "billing_block": {"provider": "openrouter", "url": "https://openrouter.ai/credits"},
+                "billing_block": {"provider": "vendorc", "url": "https://vendorc.ai/credits"},
                 "last_reasoning": "thought", "turn_exit_reason": "billing"}
 
 
@@ -196,7 +196,7 @@ def test_a_classic_cli_receipt_carries_the_run_conversation_keys(classic):
         assert stored["final_response"] == ""
         assert stored["pending_steer"] == "also check the logs"
         assert stored["pre_transform_response"] == "raw draft" and stored["response_transformed"] is True
-        assert stored["billing_block"]["provider"] == "openrouter"
+        assert stored["billing_block"]["provider"] == "vendorc"
         assert (stored["last_reasoning"], stored["turn_exit_reason"]) == ("thought", "billing")
         assert "pending_steer" not in ctx.result_holder[0]
     else:

@@ -7,7 +7,7 @@ envelope's ``automation`` block) or a webhook delivery (``webhook_delivery``) or
 attempt (``kanban_card_v1``, set by the dispatcher). Pausing on it stalls every message queued
 behind it until an operator notices (a Bot Chat sat ten hours behind one).
 
-A person's own chat message (a native messaging envelope: Telegram, Discord, Slack, WeChat, ...)
+A person's own chat message (a native messaging envelope: Telegram, Discord, Slack, Vendoraz, ...)
 settles the same way, and that chat is told in place that the turn was stopped and not re-run. A
 paused FIFO there only looked dead: the one way out (``/discard``) was a command most chat users
 never learn, while every later message was saved and never answered (#164405, #166028). The person

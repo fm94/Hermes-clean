@@ -6,7 +6,7 @@ The main loop threads ``agent._cache_ttl`` and the stable system prefix into
 the destination system prompt was marked as one whole breakpoint. These
 tests pin the threaded parameters (TTL + static prefix) on
 ``plan_cache_sections_for_destination`` and the MoA decoration helper, the
-per-destination Qwen clamp (1h -> 5m), and the failover re-preflight
+per-destination Vendorag clamp (1h -> 5m), and the failover re-preflight
 contract (every fallback activation must restart the outer iteration so the
 pre-API preflight re-runs against the fallback's context window).
 """
@@ -38,10 +38,10 @@ class TestPlanCacheSectionsThreadsTtlAndPrefix:
         out_msgs, _ = plan_cache_sections_for_destination(
             messages,
             None,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            api_mode="anthropic_messages",
-            model="claude-opus-4.8",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            api_mode="vendora_messages",
+            model="vendorb-opus-4.8",
             cache_disabled=False,
             cache_ttl="1h",
         )
@@ -61,10 +61,10 @@ class TestPlanCacheSectionsThreadsTtlAndPrefix:
         out_msgs, _ = plan_cache_sections_for_destination(
             messages,
             None,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            api_mode="anthropic_messages",
-            model="claude-opus-4.8",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            api_mode="vendora_messages",
+            model="vendorb-opus-4.8",
             cache_disabled=False,
             cache_ttl="5m",
             static_system_prefix="stable prefix",
@@ -77,7 +77,7 @@ class TestPlanCacheSectionsThreadsTtlAndPrefix:
         assert system_content[0]["text"] == "stable prefix"
         assert system_content[1]["text"] == "\nvolatile suffix"
 
-    def test_qwen_1h_clamped_to_5m(self):
+    def test_vendorag_1h_clamped_to_5m(self):
         from agent.agent_runtime_helpers import plan_cache_sections_for_destination
 
         messages = [
@@ -87,17 +87,17 @@ class TestPlanCacheSectionsThreadsTtlAndPrefix:
         out_msgs, _ = plan_cache_sections_for_destination(
             messages,
             None,
-            provider="opencode",
-            base_url="https://api.opencode.ai",
+            provider="vendorv",
+            base_url="https://api.vendorv.ai",
             api_mode="chat_completions",
-            model="qwen3.6-plus",
+            model="vendorag3.6-plus",
             cache_disabled=False,
             cache_ttl="1h",
         )
         markers = _collect_cache_controls(out_msgs)
-        assert markers, "opencode+qwen is a cache-honoring route"
+        assert markers, "vendorv+vendorag is a cache-honoring route"
         assert all("ttl" not in m for m in markers), (
-            "Qwen's 5-minute-only context cache must clamp a configured 1h"
+            "Vendorag's 5-minute-only context cache must clamp a configured 1h"
         )
 
 
@@ -112,10 +112,10 @@ class TestMoACacheControlThreadsTtl:
             {"role": "user", "content": "q2"},
         ]
         runtime = {
-            "provider": "anthropic",
-            "model": "claude-opus-4.8",
+            "provider": "vendora",
+            "model": "vendorb-opus-4.8",
             "base_url": "",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         }
         out = _maybe_apply_moa_cache_control(
             messages, runtime, cache_disabled=False, cache_ttl="1h"
@@ -128,7 +128,7 @@ class TestMoACacheControlThreadsTtl:
         # Caller messages must stay undecorated.
         assert not _collect_cache_controls(messages)
 
-    def test_moa_qwen_1h_clamped_to_5m(self):
+    def test_moa_vendorag_1h_clamped_to_5m(self):
         from agent.moa_loop import _maybe_apply_moa_cache_control
 
         messages = [
@@ -136,8 +136,8 @@ class TestMoACacheControlThreadsTtl:
             {"role": "user", "content": "q1"},
         ]
         runtime = {
-            "provider": "opencode",
-            "model": "qwen3.6-plus",
+            "provider": "vendorv",
+            "model": "vendorag3.6-plus",
             "base_url": "",
             "api_mode": "chat_completions",
         }
@@ -145,9 +145,9 @@ class TestMoACacheControlThreadsTtl:
             messages, runtime, cache_disabled=False, cache_ttl="1h"
         )
         markers = _collect_cache_controls(out)
-        assert markers, "opencode+qwen is a cache-honoring MoA route"
+        assert markers, "vendorv+vendorag is a cache-honoring MoA route"
         assert all("ttl" not in m for m in markers), (
-            "MoA decoration must clamp 1h to 5m on Qwen destinations"
+            "MoA decoration must clamp 1h to 5m on Vendorag destinations"
         )
 
     def test_moa_decoration_defaults_to_5m_without_ttl(self):
@@ -158,10 +158,10 @@ class TestMoACacheControlThreadsTtl:
             {"role": "user", "content": "q1"},
         ]
         runtime = {
-            "provider": "anthropic",
-            "model": "claude-opus-4.8",
+            "provider": "vendora",
+            "model": "vendorb-opus-4.8",
             "base_url": "",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         }
         out = _maybe_apply_moa_cache_control(
             messages, runtime, cache_disabled=False
@@ -208,10 +208,10 @@ class TestAuxFallbackReplanThreadsTtl:
             lambda: {"prompt_caching": {"cache_ttl": "1h"}},
         )
         destination = auxiliary_client._FallbackDestination(
-            "anthropic",
-            "https://api.anthropic.com",
-            "anthropic_messages",
-            "claude-opus-4.8",
+            "vendora",
+            "https://api.vendora.com",
+            "vendora_messages",
+            "vendorb-opus-4.8",
         )
         # Multi-turn: a later call can read this prefix back, so it stays cacheable.
         messages = [
@@ -244,9 +244,9 @@ class TestAuxFallbackReplanThreadsTtl:
         ]
         for destination in (
             auxiliary_client._FallbackDestination(
-                "anthropic", "https://api.anthropic.com", "anthropic_messages", "claude-opus-4.8"),
+                "vendora", "https://api.vendora.com", "vendora_messages", "vendorb-opus-4.8"),
             auxiliary_client._FallbackDestination(
-                "openrouter", "https://openrouter.ai/api/v1", "chat_completions", "anthropic/claude-opus-4.8"),
+                "vendorc", "https://vendorc.ai/api/v1", "chat_completions", "vendora/vendorb-opus-4.8"),
         ):
             out_msgs, _ = auxiliary_client._replan_synchronous_cache_sections(
                 messages, None, destination=destination
@@ -254,9 +254,9 @@ class TestAuxFallbackReplanThreadsTtl:
             assert _collect_cache_controls(out_msgs) == [], destination.provider
         # A caller that decorated its own request (MoA advisor, iteration 1 of a
         # per-iteration fan-out) will replay that prefix: its markers survive the replan.
-        from agent.prompt_caching import apply_anthropic_cache_control
-        advisor = apply_anthropic_cache_control(messages, cache_ttl="1h", native_anthropic=True)
+        from agent.prompt_caching import apply_vendora_cache_control
+        advisor = apply_vendora_cache_control(messages, cache_ttl="1h", native_vendora=True)
         out_msgs, _ = auxiliary_client._replan_synchronous_cache_sections(
             advisor, None, destination=auxiliary_client._FallbackDestination(
-                "anthropic", "https://api.anthropic.com", "anthropic_messages", "claude-opus-4.8"))
+                "vendora", "https://api.vendora.com", "vendora_messages", "vendorb-opus-4.8"))
         assert _collect_cache_controls(out_msgs), "a pre-decorated advisor request must keep caching"

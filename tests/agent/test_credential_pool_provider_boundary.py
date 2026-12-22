@@ -11,9 +11,9 @@ from hermes_cli import runtime_provider as rp
 
 
 def test_provider_match_requires_exact_non_custom_identity():
-    assert credential_pool_matches_provider("deepseek", "deepseek")
-    assert not credential_pool_matches_provider("openai-codex", "deepseek")
-    assert not credential_pool_matches_provider("", "deepseek")
+    assert credential_pool_matches_provider("vendorad", "vendorad")
+    assert not credential_pool_matches_provider("vendorac", "vendorad")
+    assert not credential_pool_matches_provider("", "vendorad")
 
 
 def test_custom_pool_match_is_scoped_by_endpoint():
@@ -32,37 +32,37 @@ def test_custom_pool_match_is_scoped_by_endpoint():
 def test_named_custom_pool_match_requires_configured_identity_and_endpoint():
     configured = [
         (
-            "gemini-display",
+            "vendord-display",
             {
-                "name": "Gemini Display",
-                "provider_key": "gemini-no-filter",
+                "name": "Vendord Display",
+                "provider_key": "vendord-no-filter",
                 "base_url": "https://generativelanguage.googleapis.com/v1beta/",
             },
         )
     ]
     with patch("agent.credential_pool.providers._iter_custom_providers", return_value=configured):
         assert credential_pool_matches_provider(
-            "custom:gemini-display",
-            "gemini-no-filter",
+            "custom:vendord-display",
+            "vendord-no-filter",
             base_url="https://generativelanguage.googleapis.com/v1beta",
         )
         assert credential_pool_matches_provider(
-            "custom:gemini-display",
-            "custom:gemini-no-filter",
+            "custom:vendord-display",
+            "custom:vendord-no-filter",
             base_url="https://generativelanguage.googleapis.com/v1beta",
         )
         assert not credential_pool_matches_provider(
-            "custom:gemini-display",
-            "gemini-no-filter",
+            "custom:vendord-display",
+            "vendord-no-filter",
             base_url="https://fallback.example/v1",
         )
         assert not credential_pool_matches_provider(
-            "custom:gemini-display",
-            "custom:gemini-no-filter",
+            "custom:vendord-display",
+            "custom:vendord-no-filter",
             base_url="https://fallback.example/v1",
         )
         assert not credential_pool_matches_provider(
-            "custom:gemini-display",
+            "custom:vendord-display",
             "other-provider",
             base_url="https://generativelanguage.googleapis.com/v1beta",
         )
@@ -80,10 +80,10 @@ def test_runtime_pool_key_resolves_all_custom_runtime_identities():
             },
         ),
         (
-            "gemini-display",
+            "vendord-display",
             {
-                "name": "Gemini Display",
-                "provider_key": "gemini-no-filter",
+                "name": "Vendord Display",
+                "provider_key": "vendord-no-filter",
                 "base_url": endpoint,
             },
         )
@@ -91,19 +91,19 @@ def test_runtime_pool_key_resolves_all_custom_runtime_identities():
     with patch("agent.credential_pool.providers._iter_custom_providers", return_value=configured):
         assert resolve_runtime_pool_key("custom", endpoint) == "sibling-provider"
         assert (
-            resolve_runtime_pool_key("gemini-no-filter", endpoint)
-            == "gemini-no-filter"
+            resolve_runtime_pool_key("vendord-no-filter", endpoint)
+            == "vendord-no-filter"
         )
         assert (
-            resolve_runtime_pool_key("custom:gemini-no-filter", endpoint)
-            == "gemini-no-filter"
+            resolve_runtime_pool_key("custom:vendord-no-filter", endpoint)
+            == "vendord-no-filter"
         )
         assert (
             resolve_runtime_pool_key(
-                "gemini-no-filter",
+                "vendord-no-filter",
                 "https://fallback.example/v1",
             )
-            == "gemini-no-filter"
+            == "vendord-no-filter"
         )
 
 
@@ -117,8 +117,8 @@ def test_runtime_pool_key_resolves_modern_provider_in_mixed_config():
             }
         ],
         "providers": {
-            "gemini-no-filter": {
-                "name": "Gemini Display",
+            "vendord-no-filter": {
+                "name": "Vendord Display",
                 "api": endpoint,
             }
         },
@@ -126,19 +126,19 @@ def test_runtime_pool_key_resolves_modern_provider_in_mixed_config():
 
     with patch("agent.credential_pool.providers._load_config_safe", return_value=config):
         assert (
-            resolve_runtime_pool_key("gemini-no-filter", endpoint)
-            == "gemini-no-filter"
+            resolve_runtime_pool_key("vendord-no-filter", endpoint)
+            == "vendord-no-filter"
         )
         assert (
-            resolve_runtime_pool_key("custom:gemini-no-filter", endpoint)
-            == "gemini-no-filter"
+            resolve_runtime_pool_key("custom:vendord-no-filter", endpoint)
+            == "vendord-no-filter"
         )
         assert (
             resolve_runtime_pool_key(
-                "custom:gemini-no-filter",
+                "custom:vendord-no-filter",
                 "https://fallback.example/v1",
             )
-            == "custom:gemini-no-filter"
+            == "custom:vendord-no-filter"
         )
 
 
@@ -167,7 +167,7 @@ def test_keyed_provider_pool_matches_runtime_aliases():
             "b-ai", "custom", base_url="https://other.example/v1"
         )
         assert not credential_pool_matches_provider(
-            "b-ai", "deepseek", base_url="https://api.b.ai/v1"
+            "b-ai", "vendorad", base_url="https://api.b.ai/v1"
         )
 
 
@@ -192,44 +192,44 @@ def test_runtime_pool_key_prefers_durable_provider_slug():
 def test_runtime_pool_key_preserves_non_custom_identity():
     with patch("agent.credential_pool.providers._iter_custom_providers", return_value=[]):
         assert (
-            resolve_runtime_pool_key("openai-codex", "https://chatgpt.com/backend-api")
-            == "openai-codex"
+            resolve_runtime_pool_key("vendorac", "https://chatgpt.com/backend-api")
+            == "vendorac"
         )
 
 
 def test_runtime_ignores_pool_loaded_for_different_provider(monkeypatch):
     entry = SimpleNamespace(
-        provider="openai-codex",
+        provider="vendorac",
         access_token="wrong-token",
         runtime_api_key="wrong-token",
         runtime_base_url="https://chatgpt.com/backend-api/codex",
         base_url="https://chatgpt.com/backend-api/codex",
     )
     pool = SimpleNamespace(
-        provider="openai-codex",
+        provider="vendorac",
         has_credentials=lambda: True,
         select=lambda **_kwargs: entry,
     )
     monkeypatch.setattr(rp, "load_pool", lambda _provider: pool)
-    monkeypatch.setattr(rp, "resolve_provider", lambda *_a, **_kw: "deepseek")
+    monkeypatch.setattr(rp, "resolve_provider", lambda *_a, **_kw: "vendorad")
     monkeypatch.setattr(
         rp,
         "_get_model_config",
-        lambda: {"provider": "deepseek", "default": "deepseek-chat"},
+        lambda: {"provider": "vendorad", "default": "vendorad-chat"},
     )
     monkeypatch.setattr(
         rp,
         "resolve_api_key_provider_credentials",
         lambda _provider: {
-            "provider": "deepseek",
-            "api_key": "deepseek-key",
-            "base_url": "https://api.deepseek.com/v1",
+            "provider": "vendorad",
+            "api_key": "vendorad-key",
+            "base_url": "https://api.vendorad.com/v1",
             "source": "env",
         },
     )
 
-    resolved = rp.resolve_runtime_provider(requested="deepseek")
+    resolved = rp.resolve_runtime_provider(requested="vendorad")
 
-    assert resolved["provider"] == "deepseek"
-    assert resolved["api_key"] == "deepseek-key"
-    assert resolved["base_url"] == "https://api.deepseek.com/v1"
+    assert resolved["provider"] == "vendorad"
+    assert resolved["api_key"] == "vendorad-key"
+    assert resolved["base_url"] == "https://api.vendorad.com/v1"

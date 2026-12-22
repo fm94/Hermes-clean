@@ -19,7 +19,7 @@ this series): __init__'s original
 ordering let a raw env read override even an explicitly configured
 config.yaml extra.
 
-Mirrors the LINE/DingTalk/IRC/Mattermost fix for #98738.
+Mirrors the LINE/Vendorbc/IRC/Mattermost fix for #98738.
 """
 from __future__ import annotations
 

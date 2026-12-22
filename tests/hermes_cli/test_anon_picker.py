@@ -34,17 +34,17 @@ def guest_home(monkeypatch, tmp_path):
     Nous state, and keep every row builder offline."""
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-store"))
     as_local_desktop_backend(monkeypatch)
-    for var in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "NOUS_API_KEY", "LM_API_KEY", "LM_BASE_URL"):
+    for var in ("VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY", "NOUS_API_KEY", "LM_API_KEY", "LM_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     _save_auth_store({"active_provider": "nous", "providers": {"nous": dict(GUEST_STATE)}})
 
-    # No network from any lap: models.dev, the Portal catalog, and Ollama Cloud all stubbed.
+    # No network from any lap: models.dev, the Portal catalog, and Vendorx Cloud all stubbed.
     from agent import models_dev
     from hermes_cli import models as models_mod
     from hermes_cli import model_switch_providers as msp
     monkeypatch.setattr(models_dev, "fetch_models_dev", lambda *a, **k: {})
-    monkeypatch.setattr(models_mod, "get_curated_nous_model_ids", lambda *a, **k: ["anthropic/claude-x", "openai/gpt-y"])
-    monkeypatch.setattr(models_mod, "fetch_ollama_cloud_models", lambda *a, **k: [])
+    monkeypatch.setattr(models_mod, "get_curated_nous_model_ids", lambda *a, **k: ["vendora/vendorb-x", "openai/gpt-y"])
+    monkeypatch.setattr(models_mod, "fetch_vendorx_cloud_models", lambda *a, **k: [])
     monkeypatch.setattr(msp, "_nous_picker_model_ids", lambda *a, **k: pytest.fail("guest must not fetch the Portal catalog"))
     return Path(os.environ["HERMES_HOME"])
 

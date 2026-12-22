@@ -37,14 +37,14 @@ def test_explicit_provider_without_model_survives_launch_policy(store):
         _session_db=GatewaySessionStore(db.connection),
         model="cfg-model",
         _explicit_model_override=False,
-        _explicit_provider="custom:opencode-go",
-        _typed_provider="custom:opencode-go",
-        requested_provider="custom:opencode-go"
+        _explicit_provider="custom:vendorv-go",
+        _typed_provider="custom:vendorv-go",
+        requested_provider="custom:vendorv-go"
     )
     CLIInitMixin._ensure_gateway_session(host)
 
     created = [p for m, p in client.calls if m == "session.create"][-1]
-    assert created["provider"] == "custom:opencode-go", created
+    assert created["provider"] == "custom:vendorv-go", created
     assert "model" not in created, created
 
 
@@ -72,8 +72,8 @@ def test_url_bearing_default_alias_sends_its_model_with_its_endpoint(store, monk
     from hermes_cli.cli_init_mixin import CLIInitMixin
     from hermes_constants import get_hermes_home
 
-    cfg = {"model": {"provider": "custom", "default": "localqwen", "base_url": "http://profile.invalid/v1",
-                     "aliases": {"localqwen": {"model": "qwen3.5:4b", "provider": "custom",
+    cfg = {"model": {"provider": "custom", "default": "localvendorag", "base_url": "http://profile.invalid/v1",
+                     "aliases": {"localvendorag": {"model": "vendorag3.5:4b", "provider": "custom",
                                                "base_url": "http://alias.invalid/v1", "api_key": "sk-alias"}}}}
     (get_hermes_home() / "config.yaml").write_text(json.dumps(cfg), encoding="utf-8")  # JSON is YAML
     monkeypatch.setattr(cli, "CLI_CONFIG", cfg)
@@ -85,7 +85,7 @@ def test_url_bearing_default_alias_sends_its_model_with_its_endpoint(store, monk
     CLIInitMixin._ensure_gateway_session(host)
     created = [p for m, p in client.calls if m == "session.create"][-1]
     assert (created.get("model"), created.get("base_url"), created.get("api_key")) == (
-        "qwen3.5:4b", "http://alias.invalid/v1", "sk-alias"), created
+        "vendorag3.5:4b", "http://alias.invalid/v1", "sk-alias"), created
 
 
 def test_provider_only_resume_keeps_the_frozen_route(store):
@@ -94,10 +94,10 @@ def test_provider_only_resume_keeps_the_frozen_route(store):
     from hermes_cli.cli_init_mixin import CLIInitMixin
 
     db, client = store
-    _frozen_launch(client, {"model": "other-b", "provider": "custom:opencode-go"})
+    _frozen_launch(client, {"model": "other-b", "provider": "custom:vendorv-go"})
     host = types.SimpleNamespace(session_id="local-old", _resumed=True, enabled_toolsets=["file"],
                                  _session_db=GatewaySessionStore(db.connection), model="cfg-model",
-                                 _explicit_model_override=False, _explicit_provider="custom:opencode-go",
-                                 _typed_provider="custom:opencode-go", requested_provider="custom:opencode-go")
+                                 _explicit_model_override=False, _explicit_provider="custom:vendorv-go",
+                                 _typed_provider="custom:vendorv-go", requested_provider="custom:vendorv-go")
     CLIInitMixin._ensure_gateway_session(host)
     assert host.session_id == "local-old" and "session.create" not in [m for m, _ in client.calls]

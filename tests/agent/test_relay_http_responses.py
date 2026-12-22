@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
-import anthropic
+import vendora
 import httpx
 import openai
 import pytest
@@ -18,7 +18,7 @@ nemo_relay = pytest.importorskip("nemo_relay")
 
 from agent import relay_llm, relay_runtime
 from agent.agent_runtime_helpers import create_openai_client
-from agent.anthropic_adapter import _new_sdk_client
+from agent.vendora_adapter import _new_sdk_client
 from agent.served_model import install_llm_response_hook
 from hermes_cli import plugins
 
@@ -72,19 +72,19 @@ def model_events(response_plugin):
 def _client(provider, handler):
     http = httpx.Client(transport=httpx.MockTransport(handler))
     kwargs = {"api_key": "test-key", "base_url": "https://api.example.com/v1", "http_client": http}
-    if provider == "anthropic":
-        return _new_sdk_client(anthropic, {**kwargs, "max_retries": 0}, {})
+    if provider == "vendora":
+        return _new_sdk_client(vendora, {**kwargs, "max_retries": 0}, {})
     agent = SimpleNamespace(provider="response-test", model="test-model", _client_log_context=lambda: "test")
     return create_openai_client(agent, kwargs, reason="test", shared=False)
 
 
 def _request(provider="openai"):
     request = {"model": "test-model", "messages": [{"role": "user", "content": "hello"}]}
-    return {**request, "max_tokens": 16} if provider == "anthropic" else request
+    return {**request, "max_tokens": 16} if provider == "vendora" else request
 
 
 def _body(provider="openai"):
-    if provider == "anthropic":
+    if provider == "vendora":
         return {"id": "msg_test", "type": "message", "role": "assistant", "model": "test-model",
                 "content": [{"type": "text", "text": "hello"}], "stop_reason": "end_turn",
                 "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}
@@ -94,11 +94,11 @@ def _body(provider="openai"):
 
 
 def _execute(client, provider="openai"):
-    create = client.messages.create if provider == "anthropic" else client.chat.completions.create
+    create = client.messages.create if provider == "vendora" else client.chat.completions.create
     return relay_llm.execute(
         _request(provider), lambda request: create(**request), name=provider, model_name="test-model",
         session_id="response-session",
-        metadata={"api_mode": "anthropic_messages" if provider == "anthropic" else "chat_completions"},
+        metadata={"api_mode": "vendora_messages" if provider == "vendora" else "chat_completions"},
     )
 
 
@@ -123,7 +123,7 @@ def _assert_response_parents(events, forwarded, *, attempts=1):
         assert response.data == {"response_id": response.data["response_id"], "status": status}
 
 
-@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+@pytest.mark.parametrize("provider", ["openai", "vendora"])
 @pytest.mark.parametrize("status", [200, 403])
 def test_response_observers_cover_success_and_sdk_errors(provider, status, model_events):
     forwarded = {}
@@ -134,12 +134,12 @@ def test_response_observers_cover_success_and_sdk_errors(provider, status, model
 
     with _client(provider, respond) as client:
         if status == 403:
-            error = anthropic.PermissionDeniedError if provider == "anthropic" else openai.PermissionDeniedError
+            error = vendora.PermissionDeniedError if provider == "vendora" else openai.PermissionDeniedError
             with pytest.raises(error):
                 _execute(client, provider)
         else:
             result = _execute(client, provider)
-            assert (result.content[0].text if provider == "anthropic" else result.choices[0].message.content) == "hello"
+            assert (result.content[0].text if provider == "vendora" else result.choices[0].message.content) == "hello"
     _assert_response_parents(model_events, forwarded)
 
 

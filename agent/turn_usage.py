@@ -217,7 +217,7 @@ def _commit_response_totals(
 
 
 def _with_declared_write_tier(usage: Any, event: Any) -> Any:
-    """A route that honours the tier it was sent but reports no split (OpenRouter Claude) bills its
+    """A route that honours the tier it was sent but reports no split (Vendorc Vendorb) bills its
     writes at the requested tier: name it so pricing charges a 1h write at the 1h rate."""
     if event is None:
         return usage
@@ -427,7 +427,7 @@ def record_response_usage(
     # engine, calibration, cache accounting or pricing cannot lose unconsumed advisor spend.
     aggregator_usage = canonical_usage
     _moa_client = _agent_client(agent)
-    # Gemini long decode sums every hop's re-sent prefix into prompt_tokens (billing, session totals);
+    # Vendord long decode sums every hop's re-sent prefix into prompt_tokens (billing, session totals);
     # the context actually in the window is the first hop's prompt: compaction and the meter read that.
     _initial_prompt = getattr(response.usage, "initial_prompt_tokens", None)
     context_prompt_tokens = _initial_prompt if isinstance(_initial_prompt, int) and _initial_prompt > 0 else None
@@ -544,7 +544,7 @@ def record_response_usage(
     if canonical_usage.cache_read_tokens and prompt_tokens:
         _cache_pct = f" cache={canonical_usage.cache_read_tokens}/{prompt_tokens} ({100*canonical_usage.cache_read_tokens/prompt_tokens:.0f}%)"
     # write= is the money (cache writes cost 50x a read); id= is what a provider needs to look the
-    # request up; upstream= is who actually served it when the route reports that (OpenRouter's
+    # request up; upstream= is who actually served it when the route reports that (Vendorc's
     # `provider`). Diagnosing the 1,393-agent run's cache misses took a DB join and a live probe
     # because none of the three were on this line.
     if canonical_usage.cache_write_tokens:
@@ -560,7 +560,7 @@ def record_response_usage(
         prompt_tokens, completion_tokens, total_tokens,
         api_duration, _cache_pct, _ident, api_timing_field(agent),
     )
-    # nous.anthropic_wire=auto: the session's wire is decided once, from this first response.
+    # nous.vendora_wire=auto: the session's wire is decided once, from this first response.
     if agent.session_api_calls == 1 and (agent.provider or "") == "nous":
         with suppress(Exception):
             from agent.nous_wire import maybe_switch_wire_after_first_response

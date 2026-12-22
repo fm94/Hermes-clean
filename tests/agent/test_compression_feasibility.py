@@ -35,8 +35,8 @@ def _make_agent(
     """Build a minimal AIAgent with a compressor, skipping __init__."""
     agent = AIAgent.__new__(AIAgent)
     agent.model = "test-main-model"
-    agent.provider = "openrouter"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.api_key = "sk-test"
     agent.api_mode = "chat_completions"
     agent.quiet_mode = True
@@ -409,9 +409,9 @@ def test_auto_corrects_threshold_when_aux_context_below_threshold(mock_get_clien
     agent = _make_agent(main_context=200_000, threshold_percent=0.50)
     # threshold = 100,000 — aux has 80,000 (above 64K floor, below threshold)
     mock_client = MagicMock()
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     mock_client.api_key = "sk-aux"
-    mock_get_client.return_value = (mock_client, "google/gemini-3-flash-preview")
+    mock_get_client.return_value = (mock_client, "google/vendord-3-flash-preview")
 
     messages = []
     agent._emit_warning = lambda msg: messages.append(msg)
@@ -451,7 +451,7 @@ def test_rejects_aux_below_minimum_context(mock_get_client, mock_ctx_len):
     refuses to start (ValueError), mirroring the main-model rejection."""
     agent = _make_agent(main_context=200_000, threshold_percent=0.50)
     mock_client = MagicMock()
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     mock_client.api_key = "sk-aux"
     mock_get_client.return_value = (mock_client, "tiny-aux-model")
 
@@ -469,7 +469,7 @@ def test_feasibility_check_passes_live_main_runtime():
     """Compression feasibility should probe using the live session runtime."""
     agent = _make_agent(main_context=200_000, threshold_percent=0.50)
     agent.model = "gpt-5.4"
-    agent.provider = "openai-codex"
+    agent.provider = "vendorac"
     agent.base_url = "https://chatgpt.com/backend-api/codex"
     agent.api_key = "codex-token"
     agent.api_mode = "codex_responses"
@@ -487,7 +487,7 @@ def test_feasibility_check_passes_live_main_runtime():
         "compression",
         main_runtime={
             "model": "gpt-5.4",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_key": "codex-token",
             "api_mode": "codex_responses",
@@ -519,7 +519,7 @@ def test_feasibility_check_passes_config_context_length(mock_get_client, mock_ct
         base_url="http://custom-endpoint:8080/v1",
         api_key="sk-custom",
         config_context_length=1_000_000,
-        provider="openrouter",
+        provider="vendorc",
         custom_providers=[],
     )
 
@@ -577,13 +577,13 @@ def test_no_unavailable_warning_when_configured_fallback_chain_resolves():
 
     with patch(
         "agent.auxiliary_client._resolve_task_provider_model",
-        return_value=("ollama-cloud", "deepseek-v4-flash:cloud", None, None, None),
+        return_value=("vendorx-cloud", "vendorad-v4-flash:cloud", None, None, None),
     ), patch(
         "agent.auxiliary_client.get_text_auxiliary_client",
         return_value=(None, None),
     ), patch(
         "agent.auxiliary_client._try_configured_fallback_for_unavailable_client",
-        return_value=(fallback_client, "gpt-5.4-mini", "fallback_chain[0](openai-codex)"),
+        return_value=(fallback_client, "gpt-5.4-mini", "fallback_chain[0](vendorac)"),
     ) as mock_fallback, patch(
         "agent.model_metadata.get_model_context_length",
         return_value=200_000,
@@ -592,10 +592,10 @@ def test_no_unavailable_warning_when_configured_fallback_chain_resolves():
 
     assert messages == []
     assert agent._compression_warning is None
-    mock_fallback.assert_called_once_with("compression", "ollama-cloud")
+    mock_fallback.assert_called_once_with("compression", "vendorx-cloud")
     mock_ctx_len.assert_called_once()
     assert mock_ctx_len.call_args.args == ("gpt-5.4-mini",)
-    assert mock_ctx_len.call_args.kwargs["provider"] == "openai-codex"
+    assert mock_ctx_len.call_args.kwargs["provider"] == "vendorac"
 
 
 
@@ -615,9 +615,9 @@ def test_warning_stored_for_gateway_replay(mock_get_client, mock_ctx_len):
     """__init__ stores the warning; _replay sends it through status_callback."""
     agent = _make_agent(main_context=200_000, threshold_percent=0.50)
     mock_client = MagicMock()
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     mock_client.api_key = "sk-aux"
-    mock_get_client.return_value = (mock_client, "google/gemini-3-flash-preview")
+    mock_get_client.return_value = (mock_client, "google/vendord-3-flash-preview")
 
     # Phase 1: __init__ — _emit_warning prints (CLI) but callback is None
     vprint_messages = []
@@ -644,7 +644,7 @@ def test_no_replay_when_no_warning(mock_get_client, mock_ctx_len):
     """_replay_compression_warning is a no-op when there's no stored warning."""
     agent = _make_agent(main_context=200_000, threshold_percent=0.50)
     mock_client = MagicMock()
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     mock_client.api_key = "sk-aux"
     mock_get_client.return_value = (mock_client, "big-model")
 
@@ -677,9 +677,9 @@ def test_threshold_suggestion_kept_for_large_context_main(mock_get_client, mock_
     agent = _make_agent(main_context=1_000_000, threshold_percent=0.50)
     # threshold = 500,000 — aux has 300,000
     mock_client = MagicMock()
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     mock_client.api_key = "sk-aux"
-    mock_get_client.return_value = (mock_client, "google/gemini-3-flash-preview")
+    mock_get_client.return_value = (mock_client, "google/vendord-3-flash-preview")
 
     messages = []
     agent._emit_warning = lambda msg: messages.append(msg)

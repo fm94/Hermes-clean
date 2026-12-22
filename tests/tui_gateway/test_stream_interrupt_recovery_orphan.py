@@ -31,7 +31,7 @@ def test_creator_repairs_the_accounting_placeholder_source(tmp_path):
     db = open_persistence(profile_scope(home=tmp_path))
     # First writer wins the INSERT because the row creation lost the race with the SQLite lock.
     db.usage.queue_usage(ORPHAN_SID, UsageDelta(tokens=TokenCounts(input_tokens=1200, output_tokens=90),
-                                                route=BillingRoute(model="grok-4.6")))
+                                                route=BillingRoute(model="vendore-4.6")))
     db.usage.flush_usage()
     assert session_row(db, ORPHAN_SID)["source"] == "unknown"
 
@@ -39,7 +39,7 @@ def test_creator_repairs_the_accounting_placeholder_source(tmp_path):
 
     row = session_row(db, ORPHAN_SID)
     assert row["source"] == "desktop"
-    assert row["model"] == "grok-4.6"  # nothing else the first writer set is clobbered
+    assert row["model"] == "vendore-4.6"  # nothing else the first writer set is clobbered
     assert db.sessions.list_sessions(SessionQuery(sources=("unknown",)), SessionWindow(limit=50)) == ()
     # Control: a later writer with a different real surface never overwrites the creator's.
     seed_session(db, ORPHAN_SID, "tui")
@@ -50,7 +50,7 @@ def test_startup_sweep_collects_a_legacy_unknown_phantom(tmp_path):
     """A phantom an older build already left on disk is collected, not left open forever."""
     db = open_persistence(profile_scope(home=tmp_path))
     db.usage.queue_usage(ORPHAN_SID, UsageDelta(tokens=TokenCounts(input_tokens=10, output_tokens=5),
-                                                route=BillingRoute(model="claude-sonnet-5")))
+                                                route=BillingRoute(model="vendorb-sonnet-5")))
     db.usage.flush_usage()
     seed_messages(db, ORPHAN_SID, {"role": "assistant", "content": "review table, cut mid-stream"})
     stale = time.time() - 8 * 3600

@@ -33,7 +33,7 @@ def test_fetch_models_with_pricing_copies_nested_original(monkeypatch):
     payload = {
         "data": [
             {
-                "id": "anthropic/claude-sonnet-5",
+                "id": "vendora/vendorb-sonnet-5",
                 "pricing": {
                     "prompt": "0.0000016",
                     "completion": "0.000008",
@@ -70,7 +70,7 @@ def test_fetch_models_with_pricing_copies_nested_original(monkeypatch):
         force_refresh=True,
         include_sale_original=True,
     )
-    paid = result["anthropic/claude-sonnet-5"]
+    paid = result["vendora/vendorb-sonnet-5"]
     assert paid["prompt"] == "0.0000016"
     assert paid["completion"] == "0.000008"
     assert paid["original"] == {

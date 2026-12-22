@@ -1,6 +1,6 @@
 """Project verification subsystem.
 
-Scoped port of superagent-ai/grok-cli's verify subsystem (``src/verify/recipes.ts``,
+Scoped port of superagent-ai/vendore-cli's verify subsystem (``src/verify/recipes.ts``,
 ``src/verify/environment.ts``): static run-recipe detection, a persisted
 environment manifest, and a smoke-test runner used by ``hermes verify``.
 """

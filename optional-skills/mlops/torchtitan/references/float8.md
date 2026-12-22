@@ -4,7 +4,7 @@ Float8 training provides substantial speedups for models where GEMMs are large e
 
 ## Hardware Requirements
 
-- NVIDIA H100 or newer GPUs (FP8 Tensor Cores)
+- VENDORQ H100 or newer GPUs (FP8 Tensor Cores)
 - Blackwell GPUs for MXFP8 training
 
 ## Installation
@@ -130,4 +130,4 @@ Rule of thumb: GEMMs with K,N > 4096 typically benefit from Float8.
 
 ## MXFP8 Training (Blackwell)
 
-For NVIDIA Blackwell GPUs, TorchTitan supports MXFP8 (Microscaling FP8) for both dense and MoE models. See [docs/mxfp8.md](https://github.com/pytorch/torchtitan/blob/main/docs/mxfp8.md) for details.
+For VENDORQ Blackwell GPUs, TorchTitan supports MXFP8 (Microscaling FP8) for both dense and MoE models. See [docs/mxfp8.md](https://github.com/pytorch/torchtitan/blob/main/docs/mxfp8.md) for details.

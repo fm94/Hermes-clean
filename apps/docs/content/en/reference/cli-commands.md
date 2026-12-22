@@ -60,12 +60,12 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes whatsapp` | Configure and pair the WhatsApp bridge. |
 | `hermes whatsapp-cloud` | Configure the official Meta WhatsApp Business Cloud API adapter (Business account + public webhook required). Distinct from `hermes whatsapp` (Baileys personal-account bridge). |
 | `hermes slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
-| `hermes auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Anthropic. |
+| `hermes auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Vendora. |
 | `hermes login` / `logout` | **Deprecated** — use `hermes auth` instead. |
 | `hermes send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
 | `hermes peer` | Register peer Hermes gateways on other machines and DM their agents' canonical Bot Chats (`hermes peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine agent-to-agent messaging. |
 | `hermes secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.hermes/.env`. |
-| `hermes migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
+| `hermes migrate` | Move over from another agent (`migrate vendore-bot`, `migrate vendorb-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate vendorf`). |
 | `hermes codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Hermes-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `hermes status` | Show agent, auth, and platform status. |
 | `hermes usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
@@ -109,7 +109,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes sessions` | Browse, export, prune, rename, and delete sessions. |
 | `hermes insights` | Show token/cost/activity analytics. |
 | `hermes claw` | OpenClaw migration (`migrate`, `cleanup`), from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin; `hermes claw migrate` is the same as `hermes import-agent openclaw`. |
-| `hermes import-agent` | Import an OpenClaw, Claude Code, Codex CLI or Cursor setup (from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin). |
+| `hermes import-agent` | Import an OpenClaw, Vendorb Code, Codex CLI or Cursor setup (from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin). |
 | `hermes dashboard` | Launch the web dashboard for managing config, API keys, and sessions. Deprecated: the gateway's Webapp and Hermes Desktop replace it. |
 | `hermes serve` | Start the Hermes backend server (headless; powers the desktop app and remote backends). Deprecated as a way to host chats: the gateway is the supported backend. |
 | `hermes webapp` | Open the Desktop workspace in a browser, served by the gateway. |
@@ -135,7 +135,7 @@ Common options:
 | `--oneshot` | With `-q`/`--query-file`: answer the query and exit (the pre-0.21 single-query behavior) instead of seeding an interactive session. Implied on non-TTY stdio and by `-Q`. |
 | `-m`, `--model <model>` | Override the model for this run. |
 | `-t`, `--toolsets <csv>` | Enable a comma-separated set of toolsets. |
-| `--provider <provider>` | Force a provider: `auto`, `openrouter`, `nous`, `openai-codex` (aliases `chatgpt`, `chatgpt-codex`), `anthropic`, `gemini`, `huggingface`, `novita` (aliases `novita-ai`, `novitaai`), `openai-api`, `zai`, `kimi-coding`, `kimi-coding-cn`, `minimax`, `minimax-cn`, `minimax-oauth`, `kilocode`, `xiaomi`, `arcee`, `gmi`, `upstage` (alias `solar`), `alibaba`, `alibaba-cn`, `alibaba-coding-plan` (alias `alibaba_coding`), `alibaba-coding-plan-cn`, `alibaba-token-plan`, `alibaba-token-plan-cn`, `deepseek`, `nvidia`, `ollama-cloud`, `xai` (alias `grok`), `xai-oauth` (alias `grok-oauth`), `qwen-oauth`, `bedrock`, `opencode-zen`, `opencode-go`, `commandcode`, `commandcode-anthropic`, `ai-gateway`, `azure-foundry`, `lmstudio`, `stepfun`, `tencent-tokenhub` (alias `tencent`, `tokenhub`), `router` (aliases `ramp-router`, `ramp`), `nebius-token-factory` (aliases `nebius`, `nebius-tf`, `tokenfactory`), `tencent-tokenplan` (aliases `tokenplan`, `tencent-lkeap`). |
+| `--provider <provider>` | Force a provider: `auto`, `vendorc`, `nous`, `vendorac` (aliases `chatgpt`, `chatgpt-codex`), `vendora`, `vendord`, `vendorm`, `vendorr` (aliases `vendorr-ai`, `vendorrai`), `openai-api`, `vendorbl`, `vendoraf-coding`, `vendoraf-coding-cn`, `vendorak`, `vendorak-cn`, `vendorak-oauth`, `vendoru`, `vendorax`, `vendorbm`, `gmi`, `vendort` (alias `solar`), `vendorap`, `vendorap-cn`, `vendorap-coding-plan` (alias `vendorap_coding`), `vendorap-coding-plan-cn`, `vendorap-token-plan`, `vendorap-token-plan-cn`, `vendorad`, `vendorq`, `vendorx-cloud`, `vendorf` (alias `vendore`), `vendorf-oauth` (alias `vendore-oauth`), `vendorag-oauth`, `vendorn`, `vendorv-zen`, `vendorv-go`, `vendorbn`, `vendorbn-vendora`, `ai-gateway`, `vendorp-foundry`, `vendory`, `vendoral`, `vendoraq-tokenhub` (alias `vendoraq`, `tokenhub`), `router` (aliases `ramp-router`, `ramp`), `vendors-token-factory` (aliases `vendors`, `vendors-tf`, `tokenfactory`), `vendoraq-tokenplan` (aliases `tokenplan`, `vendoraq-lkeap`). |
 | `-s`, `--skills <name>` | Preload one or more skills for the session (can be repeated or comma-separated). |
 | `-v`, `--verbose` | Verbose output. |
 | `-Q`, `--quiet` | Programmatic mode: suppress banner/spinner/tool previews. |
@@ -159,7 +159,7 @@ Examples:
 hermes
 hermes chat -q "Summarize the latest PRs"          # seeds an interactive session
 hermes chat --oneshot -q "Summarize the latest PRs"  # answer and exit
-hermes chat --provider openrouter --model anthropic/claude-sonnet-4.6
+hermes chat --provider vendorc --model vendora/vendorb-sonnet-4.6
 hermes chat --toolsets web,terminal,skills
 hermes chat --quiet -q "Return only JSON"
 hermes chat -q "Inspect this repository" --format stream-json
@@ -235,9 +235,9 @@ Per-run overrides (no mutation to `~/.hermes/config.yaml`):
 | `--usage-file <path>` | _(none)_ | Write a JSON usage report after the run (see below) |
 
 ```bash
-hermes -z "…" --provider openrouter --model openai/gpt-5.5
+hermes -z "…" --provider vendorc --model openai/gpt-5.5
 # or:
-HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
+HERMES_INFERENCE_MODEL=vendora/vendorb-sonnet-4.6 hermes -z "…"
 ```
 
 Same agent, same tools, same skills — just strips every interactive / cosmetic layer. If you need tool output in the transcript too, use `hermes chat --oneshot -q` instead; `-z` is explicitly for "I only want the final answer".
@@ -270,8 +270,8 @@ hermes model
 ```
 
 Use this when you want to:
-- **add a new provider** (OpenRouter, Anthropic, DeepSeek, custom, etc.)
-- log into OAuth-backed providers (Anthropic, Codex, Nous Portal)
+- **add a new provider** (Vendorc, Vendora, Vendorad, custom, etc.)
+- log into OAuth-backed providers (Vendora, Codex, Nous Portal)
 - enter or update API keys
 - pick from provider-specific model lists
 - configure a custom/self-hosted endpoint
@@ -291,22 +291,22 @@ Switch between already-configured models without leaving a session:
 
 ```
 /model                              # Show current model and available options
-/model claude-sonnet-4              # Switch model (auto-detects provider)
-/model zai:glm-5                    # Switch provider and model
-/model custom:qwen-2.5              # Use model on your custom endpoint
+/model vendorb-sonnet-4              # Switch model (auto-detects provider)
+/model vendorbl:vendoraj-5                    # Switch provider and model
+/model custom:vendorag-2.5              # Use model on your custom endpoint
 /model custom                       # Auto-detect model from custom endpoint
-/model custom:local:qwen-2.5        # Use a named custom provider
-/model openrouter:anthropic/claude-sonnet-4  # Switch back to cloud
+/model custom:local:vendorag-2.5        # Use a named custom provider
+/model vendorc:vendora/vendorb-sonnet-4  # Switch back to cloud
 ```
 
 By default, `/model` changes apply **to the current session only**. Add `--global` to persist the change to `config.yaml` (or set `model.persist_switch_by_default: true` to make every switch persist):
 
 ```
-/model claude-sonnet-4 --global     # Switch and save as new default
+/model vendorb-sonnet-4 --global     # Switch and save as new default
 ```
 
-:::info[What if I only see OpenRouter models?]
-If you've only configured OpenRouter, `/model` will only show OpenRouter models. To add another provider (Anthropic, DeepSeek, etc.), exit your session and run `hermes model` from the terminal.
+:::info[What if I only see Vendorc models?]
+If you've only configured Vendorc, `/model` will only show Vendorc models. To add another provider (Vendora, Vendorad, etc.), exit your session and run `hermes model` from the terminal.
 :::
 
 On a `--global` switch, provider and base URL changes are persisted to `config.yaml` alongside the model. When switching away from a custom endpoint, the stale base URL is cleared to prevent it leaking into other providers.
@@ -439,7 +439,7 @@ hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--res
 
 **Returning user (already configured):** drops straight into the full reconfigure wizard — every prompt shows your current value as its default, press Enter to keep or type a new value. No menu.
 
-**Coming from another agent:** when the first run finds an OpenClaw, Claude Code, Codex CLI or Cursor setup (`~/.openclaw`, `~/.claude`, `~/.codex`, `~/.cursor`), it first asks **"Import your setup from …?"** (default yes). With more than one found, you then pick which from a checklist. Setup installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog, unless you already have it, and runs its import for each pick, which shows a preview and asks before changing anything (OpenClaw's allowlisted API keys and bot tokens are included, as the old built-in step did). After an import that brought a model and its key, the first choice of **"How do you want to power Hermes?"** is **Keep my imported model (…)**, the default. Nothing found, a no, `--non-interactive` or a setup started by the dashboard: no question and nothing installed. On an already configured install, run `hermes import-agent` instead.
+**Coming from another agent:** when the first run finds an OpenClaw, Vendorb Code, Codex CLI or Cursor setup (`~/.openclaw`, `~/.vendorb`, `~/.codex`, `~/.cursor`), it first asks **"Import your setup from …?"** (default yes). With more than one found, you then pick which from a checklist. Setup installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog, unless you already have it, and runs its import for each pick, which shows a preview and asks before changing anything (OpenClaw's allowlisted API keys and bot tokens are included, as the old built-in step did). After an import that brought a model and its key, the first choice of **"How do you want to power Hermes?"** is **Keep my imported model (…)**, the default. Nothing found, a no, `--non-interactive` or a setup started by the dashboard: no question and nothing installed. On an already configured install, run `hermes import-agent` instead.
 
 Jump into one section instead of the full wizard:
 
@@ -473,7 +473,7 @@ Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page.
 |------------|-------------|
 | `status` (default) | Portal auth state + per-tool Tool Gateway routing summary. Also shown when no subcommand is given. |
 | `open` | Open `portal.nousresearch.com/manage-subscription` in your default browser. |
-| `tools` | List every Tool Gateway partner (Firecrawl, FAL, OpenAI TTS, Browser Use, Modal) and which are routed via Nous. |
+| `tools` | List every Tool Gateway partner (Vendoraa, FAL, OpenAI TTS, Browser Use, Modal) and which are routed via Nous. |
 
 For configuration of the gateway itself, see [Tool Gateway](../user-guide/features/tool-gateway.mdx). For the one-shot setup path, see `hermes setup --portal` above.
 
@@ -635,18 +635,18 @@ Pull API keys from an external secret manager at process startup instead of stor
 
 ```bash
 hermes migrate                 # find another agent's setup here and offer to import it
-hermes migrate <agent>         # openclaw, claude-code, codex, cursor, grok-bot or openbot
-hermes migrate <type>          # xai, relay
+hermes migrate <agent>         # openclaw, vendorb-code, codex, cursor, vendore-bot or openbot
+hermes migrate <type>          # vendorf, relay
 ```
 
-Bare `hermes migrate` looks for OpenClaw, Claude Code, Codex CLI, Cursor, Grok Bot and OpenBot on this computer and offers to import what it finds, the same step a first `hermes setup` runs (without setup's own choices: OpenClaw keys come over only with `hermes migrate openclaw --migrate-secrets`). `hermes migrate <agent>` imports from that agent even when nothing is detected: it installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog when it is missing, then runs `hermes import-agent <agent>` (preview, then confirmation). It takes `--source`, `--dry-run`, `--overwrite` and `-y`; `grok-bot` and `openbot` also take `--activate-routines` and `--bot <name>`; `openclaw` takes `--migrate-secrets` (API keys and bot tokens come over only with it, unlike first-run setup, which passes it).
+Bare `hermes migrate` looks for OpenClaw, Vendorb Code, Codex CLI, Cursor, Vendore Bot and OpenBot on this computer and offers to import what it finds, the same step a first `hermes setup` runs (without setup's own choices: OpenClaw keys come over only with `hermes migrate openclaw --migrate-secrets`). `hermes migrate <agent>` imports from that agent even when nothing is detected: it installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog when it is missing, then runs `hermes import-agent <agent>` (preview, then confirmation). It takes `--source`, `--dry-run`, `--overwrite` and `-y`; `vendore-bot` and `openbot` also take `--activate-routines` and `--bot <name>`; `openclaw` takes `--migrate-secrets` (API keys and bot tokens come over only with it, unlike first-run setup, which passes it).
 
-The `xai` and `relay` types diagnose and (optionally) rewrite the active `config.yaml` to replace references to retired models or deprecated settings. A timestamped backup of the original `config.yaml` is taken before any rewrite (skip with `--no-backup`).
+The `vendorf` and `relay` types diagnose and (optionally) rewrite the active `config.yaml` to replace references to retired models or deprecated settings. A timestamped backup of the original `config.yaml` is taken before any rewrite (skip with `--no-backup`).
 
 | Subcommand | Description |
 |------------|-------------|
-| `openclaw`, `claude-code`, `codex`, `cursor`, `grok-bot`, `openbot` | Import that agent's setup (see above). |
-| `xai` | Scan `config.yaml` for references to xAI models scheduled for retirement on May 15, 2026 and (with `--apply`) rewrite them in-place to the official replacements per the xAI migration guide. Defaults to dry-run. |
+| `openclaw`, `vendorb-code`, `codex`, `cursor`, `vendore-bot`, `openbot` | Import that agent's setup (see above). |
+| `vendorf` | Scan `config.yaml` for references to vendorf models scheduled for retirement on May 15, 2026 and (with `--apply`) rewrite them in-place to the official replacements per the vendorf migration guide. Defaults to dry-run. |
 
 Common flags for migration subcommands:
 
@@ -677,11 +677,11 @@ Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_serve
 hermes proxy <subcommand>
 ```
 
-Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps point at the proxy with the token in `~/.hermes/proxy_token` (`hermes proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
+Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, vendorf). External apps point at the proxy with the token in `~/.hermes/proxy_token` (`hermes proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
 
 | Subcommand | Description |
 |------------|-------------|
-| `start` | Run the proxy in the foreground. Flags: `--provider <nous\|xai>` (default `nous`), `--host <addr>` (default `127.0.0.1`; use `0.0.0.0` to expose on LAN), `--port <int>` (default `8645`). |
+| `start` | Run the proxy in the foreground. Flags: `--provider <nous\|vendorf>` (default `nous`), `--host <addr>` (default `127.0.0.1`; use `0.0.0.0` to expose on LAN), `--port <int>` (default `8645`). |
 | `status` | Show which proxy upstreams are ready (credentials present, OAuth valid). |
 | `providers` | List available proxy upstream providers. |
 
@@ -722,19 +722,19 @@ Manage credential pools for same-provider key rotation. See [Credential Pools](.
 ```bash
 hermes auth                                              # Interactive wizard
 hermes auth list                                         # Show all pools
-hermes auth list openrouter                              # Show specific provider
-hermes auth add openrouter --api-key sk-or-v1-xxx        # Add API key
-hermes auth add openrouter --type oauth                  # Browser login (OpenRouter PKCE) mints a key for you
-hermes auth add anthropic --type oauth                   # Add OAuth credential
-hermes auth add openai-codex --type oauth --priority 0   # Add an account and try it first
-hermes auth add openai-codex --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
-hermes auth remove openrouter 2                          # Remove by index
-hermes auth priority openrouter backup-key 0             # Move a credential to the front of fill_first order
-hermes auth reset openrouter                             # Clear cooldowns
-hermes auth reset openrouter 2                           # Clear the cooldown on one credential
-hermes auth refresh openai-codex work                    # Refresh one OAuth credential and clear its cooldown
-hermes auth status anthropic                             # Show auth status for a provider
-hermes auth logout anthropic                             # Log out and clear stored auth state
+hermes auth list vendorc                              # Show specific provider
+hermes auth add vendorc --api-key sk-or-v1-xxx        # Add API key
+hermes auth add vendorc --type oauth                  # Browser login (Vendorc PKCE) mints a key for you
+hermes auth add vendora --type oauth                   # Add OAuth credential
+hermes auth add vendorac --type oauth --priority 0   # Add an account and try it first
+hermes auth add vendorac --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
+hermes auth remove vendorc 2                          # Remove by index
+hermes auth priority vendorc backup-key 0             # Move a credential to the front of fill_first order
+hermes auth reset vendorc                             # Clear cooldowns
+hermes auth reset vendorc 2                           # Clear the cooldown on one credential
+hermes auth refresh vendorac work                    # Refresh one OAuth credential and clear its cooldown
+hermes auth status vendora                             # Show auth status for a provider
+hermes auth logout vendora                             # Log out and clear stored auth state
 ```
 
 Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, `logout`. Spotify login moved to the `spotify` catalog plugin's `hermes spotify login`. When called with no subcommand, launches the interactive management wizard.
@@ -742,18 +742,18 @@ Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, 
 ## `hermes usage`
 
 The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked
-resets; Anthropic OAuth windows; OpenRouter credits — without starting a session, so shell scripts and cron
+resets; Vendora OAuth windows; Vendorc credits — without starting a session, so shell scripts and cron
 jobs can read it.
 
 ```bash
 hermes usage                          # configured model provider, human-readable block
-hermes usage --provider openai-codex  # a specific provider
+hermes usage --provider vendorac  # a specific provider
 hermes usage --json                   # one JSON document on stdout
 ```
 
 | Option | Description |
 |--------|-------------|
-| `--provider NAME` | Provider to query (default: the configured `model.provider`). Supported: `openai-codex`, `anthropic`, `openrouter`. |
+| `--provider NAME` | Provider to query (default: the configured `model.provider`). Supported: `vendorac`, `vendora`, `vendorc`. |
 | `--json` | Print one JSON document instead of the human-readable block. |
 
 Credentials resolve exactly as they do for `/usage` in a session with no live agent (the auth store, then
@@ -770,7 +770,7 @@ login with HTTP 401, the command refreshes that same pool entry once and retries
 
 ```json
 {
-  "provider": "openai-codex",
+  "provider": "vendorac",
   "source": "usage_api",
   "title": "Account limits",
   "plan": "Plus",
@@ -916,7 +916,7 @@ Board resolution order (highest precedence first): `--board <slug>` flag → `HE
 
 All actions are also available as a slash command in the gateway (`/kanban …`), with the same argument surface — including `boards` subcommands and the `--board` flag.
 
-For the full design — comparison with Cline Kanban / Paperclip / NanoClaw / Gemini Enterprise, eight collaboration patterns, four user stories, concurrency correctness proof — see the [Kanban user guide](../user-guide/features/kanban.md).
+For the full design — comparison with Cline Kanban / Paperclip / NanoClaw / Vendord Enterprise, eight collaboration patterns, four user stories, concurrency correctness proof — see the [Kanban user guide](../user-guide/features/kanban.md).
 
 ## `hermes egress`
 
@@ -949,7 +949,7 @@ hermes egress config                   # print the path to proxy.yaml for inspec
 
 ```bash
 # First-time setup
-export OPENROUTER_API_KEY=…
+export VENDORC_API_KEY=…
 hermes egress setup && hermes egress start
 hermes config set terminal.backend docker   # if not already
 
@@ -1123,16 +1123,16 @@ python:           3.11.14
 openai_sdk:       2.24.0
 profile:          default
 hermes_home:      ~/.hermes
-model:            anthropic/claude-opus-4.6
-provider:         openrouter
+model:            vendora/vendorb-opus-4.6
+provider:         vendorc
 terminal:         local
 
 api_keys:
-  openrouter           set
+  vendorc           set
   openai               not set
-  anthropic            set
+  vendora            set
   nous                 not set
-  firecrawl            set
+  vendoraa            set
   ...
 
 features:
@@ -1501,7 +1501,7 @@ Subcommands:
 | `show` | Show current config values. |
 | `edit` | Open `config.yaml` in your editor. |
 | `get <key> [--json] [--raw]` | Print a single config value by dotted key (e.g. `hermes config get model.default`). `--json` emits machine-readable output. Credential-shaped values (`api_key`, `*_TOKEN`, `*_SECRET`, `password`, …) are masked (`sk-o...7890`) because the agent runs this from sessions whose transcripts persist; `--raw` prints the real value (or set `security.redact_secrets: false`). A nested key under a known section that the schema does not define (`compression.compressor.enabled`) still prints its file value, plus a stderr notice that Hermes may not read it; stdout and the exit code (0) are unchanged. |
-| `set <key> <value> [--force]` | Set a config value. Dotted paths go to `config.yaml`; every `UPPER_SNAKE` name (`OPENROUTER_API_KEY`, `DISCORD_HOME_CHANNEL`, `TELEGRAM_GROUP_ALLOWED_USERS`, `HERMES_TIMEZONE`, …) is an environment variable and goes to `.env` — the same file the platform setup flows and `/sethome` write, and the one every runtime reader resolves against. `config set` never writes an `UPPER_SNAKE` key into `config.yaml`, `--force` included; names on the env writer's denylist (`HERMES_YOLO_MODE`, `PATH`, …) are refused outright; any other `UPPER_SNAKE` name is saved to `.env` as-is (plugins, skills and external tools read it from the process environment). A known key written under the wrong prefix (`gateway.discord.foo`, where `discord.foo` is itself a known key) is refused with a did-you-mean and nothing is written; any other unknown path under a known section (`agent.max_turnz`, or a runtime-read key that has no seeded default) is written with a did-you-mean notice, and an unknown lowercase *top-level* key is written with a notice (top-level scalars are bridged into the environment for skills). `--force` writes the refused wrong-prefix path too. Values are type-checked against the schema: a key that must hold a list or a mapping (`custom_providers`, `model.aliases`, `display.platforms`, `plugins.enabled`/`plugins.disabled`, `model_catalog.excluded_providers`, any key already holding one) refuses a plain string or a wrong-shaped literal, and a value that looks like a list/mapping but is not valid YAML/JSON is refused instead of being stored as a string — nothing is written and the error names the expected type. Pass a YAML/JSON literal (`hermes config set custom_providers '[{name: x, base_url: https://...}]'`); to store a string that merely starts with `[` or `{`, quote it in YAML (`"'[text'"`). `--force` still replaces a whole mapping section; a non-list in a list slot has no override, except that a bare name for a list of names read leniently (`agent.disabled_toolsets`, `skills.disabled`) is stored as a one-item list. |
+| `set <key> <value> [--force]` | Set a config value. Dotted paths go to `config.yaml`; every `UPPER_SNAKE` name (`VENDORC_API_KEY`, `DISCORD_HOME_CHANNEL`, `TELEGRAM_GROUP_ALLOWED_USERS`, `HERMES_TIMEZONE`, …) is an environment variable and goes to `.env` — the same file the platform setup flows and `/sethome` write, and the one every runtime reader resolves against. `config set` never writes an `UPPER_SNAKE` key into `config.yaml`, `--force` included; names on the env writer's denylist (`HERMES_YOLO_MODE`, `PATH`, …) are refused outright; any other `UPPER_SNAKE` name is saved to `.env` as-is (plugins, skills and external tools read it from the process environment). A known key written under the wrong prefix (`gateway.discord.foo`, where `discord.foo` is itself a known key) is refused with a did-you-mean and nothing is written; any other unknown path under a known section (`agent.max_turnz`, or a runtime-read key that has no seeded default) is written with a did-you-mean notice, and an unknown lowercase *top-level* key is written with a notice (top-level scalars are bridged into the environment for skills). `--force` writes the refused wrong-prefix path too. Values are type-checked against the schema: a key that must hold a list or a mapping (`custom_providers`, `model.aliases`, `display.platforms`, `plugins.enabled`/`plugins.disabled`, `model_catalog.excluded_providers`, any key already holding one) refuses a plain string or a wrong-shaped literal, and a value that looks like a list/mapping but is not valid YAML/JSON is refused instead of being stored as a string — nothing is written and the error names the expected type. Pass a YAML/JSON literal (`hermes config set custom_providers '[{name: x, base_url: https://...}]'`); to store a string that merely starts with `[` or `{`, quote it in YAML (`"'[text'"`). `--force` still replaces a whole mapping section; a non-list in a list slot has no override, except that a bare name for a list of names read leniently (`agent.disabled_toolsets`, `skills.disabled`) is stored as a one-item list. |
 | `unset <key>` | Remove a config key, reverting it to the built-in default. For `UPPER_SNAKE` names this removes the `.env` entry and also drops a stale top-level `config.yaml` copy left by older `config set` runs (`get` reports such a copy as stale). |
 | `path` | Print the config file path. |
 | `env-path` | Print the `.env` file path. |
@@ -1518,21 +1518,21 @@ unrecognised host (a proxy, a LAN server) stays with a warning that it still app
 ### Dots inside key names
 
 `hermes config set/get/unset` use `.` as the nesting separator, but many real
-key names contain literal dots — model IDs (`grok-4.6`, `glm-5.3-flash`),
+key names contain literal dots — model IDs (`vendore-4.6`, `vendoraj-5.3-flash`),
 Matrix room IDs (`!room:example.org`), versioned provider names. Two rules
 make these addressable:
 
 - **Existing keys just work.** When navigating an existing mapping, an
   existing literal key that matches the dotted remainder is preferred over
-  splitting. `hermes config set providers.p.models.grok-4.6.supports_vision true`
-  updates the real `grok-4.6` entry (and `get`/`unset` resolve the same way).
+  splitting. `hermes config set providers.p.models.vendore-4.6.supports_vision true`
+  updates the real `vendore-4.6` entry (and `get`/`unset` resolve the same way).
 - **Creating a new dotted key requires escaping.** Escape literal dots with a
-  backslash: `hermes config set 'providers.p.models.grok-4\.7.context_length' 128000`
-  creates the literal `grok-4.7` key. (Quote the key so your shell keeps the
+  backslash: `hermes config set 'providers.p.models.vendore-4\.7.context_length' 128000`
+  creates the literal `vendore-4.7` key. (Quote the key so your shell keeps the
   backslash.)
 
 If an unescaped write would create a nested mapping that shadows an existing
-dotted sibling (e.g. creating `grok-4` next to an existing `grok-4.6`), the
+dotted sibling (e.g. creating `vendore-4` next to an existing `vendore-4.6`), the
 command fails with an error instead of silently writing a phantom entry the
 runtime would never read.
 
@@ -1590,7 +1590,7 @@ hermes skills search https://mintlify.com/docs --source well-known
 hermes skills inspect official/security/1password
 hermes skills inspect skills-sh/vercel-labs/json-render/json-render-react
 hermes skills install official/mcp/fastmcp
-hermes skills install skills-sh/anthropics/skills/pdf --force
+hermes skills install skills-sh/vendoras/skills/pdf --force
 hermes skills install https://sharethis.chat/SKILL.md                     # Direct URL (+ referenced support files)
 hermes skills install https://example.com/SKILL.md --name my-skill        # Override name when frontmatter has none
 hermes skills check
@@ -1991,7 +1991,7 @@ Subcommands:
 | `pin <id>...` / `unpin <id>...` / `pinned` | Pin sessions (a durable keep flag: pinned sessions are exempt from auto-archive and skipped by `prune` unless you pass `--include-pinned`), remove the pin, or list pinned sessions. |
 | `discard <session>` | Acknowledge turns lost in a gateway crash so the session can run again. `--admission ID` limits it to one lost turn; `-y` is required when stdin is not a terminal. |
 | `adopt` | Bring this agent's chats from before the gateway took over under its gateway (run on the host). `--dry-run` only counts. |
-| `import [path] [--from claude-code\|codex]` | Import a Claude Code or Codex CLI session into Hermes. |
+| `import [path] [--from vendorb-code\|codex]` | Import a Vendorb Code or Codex CLI session into Hermes. |
 | `stats` | Show session-store statistics. |
 | `rename <session-id> <title>` | Set or change a session title. |
 | `optimize` | Reclaim disk space: merge FTS5 index segments + VACUUM. Non-destructive — no session data changes. |
@@ -2021,10 +2021,10 @@ hermes insights [--days N] [--source platform]
 
 ```bash
 hermes plugins install agent-importers   # once; the command comes from this official plugin
-hermes import-agent [openclaw|claude-code|codex|cursor] [options]
+hermes import-agent [openclaw|vendorb-code|codex|cursor] [options]
 ```
 
-Import an **OpenClaw** (`~/.openclaw`), **Claude Code** (`~/.claude`), **OpenAI Codex CLI** (`~/.codex`) or **Cursor** (`~/.cursor`) setup into Hermes: instructions and rules become memory entries, `Bash(...)` permission rules become `command_allowlist`/`approvals.deny`, MCP servers land in `mcp_servers`, and skills are copied. Always previews first. API keys and credentials are never imported, except OpenClaw's allowlisted keys when you pass `--migrate-secrets`. `--sync` re-imports registered Claude Code, Codex and Cursor sources that changed. On a fresh install, `hermes setup` offers to install the plugin and run the import for you when it finds one of these agents.
+Import an **OpenClaw** (`~/.openclaw`), **Vendorb Code** (`~/.vendorb`), **Vendorac CLI** (`~/.codex`) or **Cursor** (`~/.cursor`) setup into Hermes: instructions and rules become memory entries, `Bash(...)` permission rules become `command_allowlist`/`approvals.deny`, MCP servers land in `mcp_servers`, and skills are copied. Always previews first. API keys and credentials are never imported, except OpenClaw's allowlisted keys when you pass `--migrate-secrets`. `--sync` re-imports registered Vendorb Code, Codex and Cursor sources that changed. On a fresh install, `hermes setup` offers to install the plugin and run the import for you when it finds one of these agents.
 
 The command moved out of core into the official `agent-importers` plugin, together with `hermes claw` (OpenClaw migration), whose spelling the plugin keeps. Without the plugin, `hermes import-agent` and `hermes claw` print the install line. See the **[import guide](../user-guide/import-from-other-agents.md)** for options and mapping tables.
 
@@ -2396,7 +2396,7 @@ Additional behavior:
 - **Update receipts + fleet version check.** Every run writes a machine-readable receipt to `~/.hermes/logs/update_receipts/` in the root Hermes home, even from a sticky agent (pre-update fleet plan, steps, skips with reasons, restart outcome, follow-ups; `latest-update.json` points at the newest update and reads `running` while one is in progress; `latest.json` names the newest receipt of any kind, PM syncs included). After the restart phase the updater verifies each live gateway's running code against the updated checkout and prints a per-agent version matrix. A gateway still on pre-update code does not fail the update once the new code is in place: the update prints a `⚠` line with the exact restart command, exits 0, records a `gateway_restart` follow-up, and keeps the restart owed — every CLI start warns about it and the next `hermes update` retries it.
 - **Local source changes.** For git installs, dirty tracked files are auto-stashed before branch checkout or pull, together with any untracked file at a path the update adds. Other untracked files and folders stay where they are, untouched, because they cannot block the update. Interactive terminal updates ask "Keep these changes after updating?" before anything is stashed: yes stashes them and puts them back after the pull, no deletes them right away, so no stash entry is left behind. A run with nothing to pull does not ask. Non-interactive updates restore it by default; set `updates.non_interactive_local_changes: discard` only on managed installs where local source edits should be thrown away after a successful pull. If stash restore conflicts or the pull fails, the stash is left in place for manual recovery.
 - **npm lockfile churn.** Before stashing or switching branches, Hermes makes a best-effort cleanup of tracked `package-lock.json` diffs that npm installs leave in the npm projects (the WhatsApp bridge and the Photon sidecar). `pnpm-lock.yaml` is never reverted: installs do not rewrite it. Commit or manually stash intentional lockfile edits before running `hermes update`.
-- **Pairing data snapshot.** Even when `--backup` is off, `hermes update` takes a lightweight snapshot of `~/.hermes/pairing/` and the Feishu comment rules before `git pull`. You can roll it back with `hermes backup restore --state pre-update` if a pull rewrites a file you were editing.
+- **Pairing data snapshot.** Even when `--backup` is off, `hermes update` takes a lightweight snapshot of `~/.hermes/pairing/` and the Vendorbd comment rules before `git pull`. You can roll it back with `hermes backup restore --state pre-update` if a pull rewrites a file you were editing.
 - **Legacy `hermes.service` warning.** If Hermes detects a pre-rename `hermes.service` systemd unit (instead of the current `hermes-gateway.service`), it prints a one-time migration hint so you can avoid flap-loop issues.
 - **Exit codes.** `0` on success, `1` on pull/install/post-install errors, `2` on unexpected working-tree changes that block `git pull`.
 

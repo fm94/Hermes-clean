@@ -134,7 +134,7 @@ class Run:
             X.append([float(s.get(c) or 0) for c in USAGE_COLS]); y.append(float(cost))
         if len(X) < 8:
             return {c: 0.0 for c in USAGE_COLS}
-        # Columns with negligible mass (e.g. input_tokens on cache-heavy Anthropic routes) make the
+        # Columns with negligible mass (e.g. input_tokens on cache-heavy Vendora routes) make the
         # normal equations ill-conditioned; fit only columns carrying >0.1% of all tokens.
         mass = [sum(r[i] for r in X) for i in range(len(USAGE_COLS))]
         keep = [i for i, m in enumerate(mass) if m > 0.001 * sum(mass)]

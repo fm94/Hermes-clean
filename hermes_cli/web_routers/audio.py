@@ -1,4 +1,4 @@
-"""Audio dashboard routes: transcription upload + live transcribe-stream, voice config, ElevenLabs voices, TTS speak/lease and the speak-stream WebSocket.
+"""Audio dashboard routes: transcription upload + live transcribe-stream, voice config, Vendorz voices, TTS speak/lease and the speak-stream WebSocket.
 
 Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are late-bound (cycle-safe).
@@ -197,10 +197,10 @@ async def create_voice_live_session(payload: VoiceLiveSessionRequest, profile: O
     """Open a session on one live voice engine with the profile's credentials.
 
     Vendor keys stay on this host. GPT-Live exchanges the renderer's WebRTC SDP offer for the
-    answer (client delegation fixed at creation). Gemini Live mints a single-use token with the
-    persona and hand-off tools locked into it server-side. Grok Voice mints a short-lived client
+    answer (client delegation fixed at creation). Vendord Live mints a single-use token with the
+    persona and hand-off tools locked into it server-side. Vendore Voice mints a short-lived client
     secret and returns the server-built ``session_update`` (persona + tools), which the renderer
-    sends verbatim on connect; the secret itself does not lock it. ElevenLabs Realtime mints its
+    sends verbatim on connect; the secret itself does not lock it. Vendorz Realtime mints its
     secret with the whole session (persona + tools) and returns the same ``session_update``. Every
     answer carries ``greeting`` (``voice.greeting``).
     """
@@ -241,24 +241,24 @@ async def release_voice_live_session(payload: VoiceLiveReleaseRequest, profile: 
     return {"ok": True, **result}
 
 
-@router.get("/api/audio/voice-live/gemini/models")
-async def get_gemini_live_models(include_all: bool = False, profile: Optional[str] = None):
-    """Return conversational Gemini Live (``bidiGenerateContent``) models for the active profile.
+@router.get("/api/audio/voice-live/vendord/models")
+async def get_vendord_live_models(include_all: bool = False, profile: Optional[str] = None):
+    """Return conversational Vendord Live (``bidiGenerateContent``) models for the active profile.
 
-    Only non-secret model metadata is returned; the Gemini API key stays server-side.
+    Only non-secret model metadata is returned; the Vendord API key stays server-side.
     """
-    from speech.voice.gemini_live import (
-        DEFAULT_GEMINI_LIVE_MODEL,
-        list_gemini_live_models,
-        resolve_gemini_live_api_key,
+    from speech.voice.vendord_live import (
+        DEFAULT_VENDORD_LIVE_MODEL,
+        list_vendord_live_models,
+        resolve_vendord_live_api_key,
     )
 
     def _resolve():
-        api_key, _source = resolve_gemini_live_api_key()
+        api_key, _source = resolve_vendord_live_api_key()
         if not api_key:
-            return {"ok": True, "available": False, "models": [], "default": DEFAULT_GEMINI_LIVE_MODEL}
-        models = list_gemini_live_models(api_key, include_all=include_all)
-        return {"ok": True, "available": True, "models": models, "default": DEFAULT_GEMINI_LIVE_MODEL}
+            return {"ok": True, "available": False, "models": [], "default": DEFAULT_VENDORD_LIVE_MODEL}
+        models = list_vendord_live_models(api_key, include_all=include_all)
+        return {"ok": True, "available": True, "models": models, "default": DEFAULT_VENDORD_LIVE_MODEL}
 
     try:
         return await _run_config_scoped(profile, _resolve)
@@ -268,24 +268,24 @@ async def get_gemini_live_models(include_all: bool = False, profile: Optional[st
         raise HTTPException(status_code=502, detail=client_error(exc))
 
 
-def _elevenlabs_voice_label(voice: dict[str, Any]) -> str:
+def _vendorz_voice_label(voice: dict[str, Any]) -> str:
     name = str(voice.get("name") or voice.get("voice_id") or "Voice").strip()
     category = str(voice.get("category") or "").strip()
 
     return f"{name} ({category})" if category else name
 
 
-@router.get("/api/audio/elevenlabs/voices")
-async def get_elevenlabs_voices(profile: Optional[str] = None):
-    """Return ElevenLabs voices when an API key is configured.
+@router.get("/api/audio/vendorz/voices")
+async def get_vendorz_voices(profile: Optional[str] = None):
+    """Return Vendorz voices when an API key is configured.
 
-    The desktop UI uses this for the ``tts.elevenlabs.voice_id`` dropdown.
+    The desktop UI uses this for the ``tts.vendorz.voice_id`` dropdown.
     Only non-secret voice metadata is returned; the API key stays server-side.
     """
     # Config-only scope (await-safe): the key lookup reads the requested
     # profile's .env, matching the profile the settings UI writes to.
     with _config_profile_scope(profile):
-        api_key = (load_env().get("ELEVENLABS_API_KEY") or "").strip()
+        api_key = (load_env().get("VENDORZ_API_KEY") or "").strip()
     if not api_key:
         # Fallback for env-only deployments — scope-aware: under multiplex
         # os.environ may hold another profile's key, so honor the installed
@@ -295,16 +295,16 @@ async def get_elevenlabs_voices(profile: Optional[str] = None):
             from agent.secret_scope import UnscopedSecretError, get_secret
 
             try:
-                api_key = (get_secret("ELEVENLABS_API_KEY") or "").strip()
+                api_key = (get_secret("VENDORZ_API_KEY") or "").strip()
             except UnscopedSecretError:
-                api_key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
+                api_key = (os.environ.get("VENDORZ_API_KEY") or "").strip()
         except Exception:
             pass
     if not api_key:
         return {"available": False, "voices": []}
 
     request = urllib.request.Request(
-        "https://api.elevenlabs.io/v1/voices",
+        "https://api.vendorz.io/v1/voices",
         headers={"Accept": "application/json", "xi-api-key": api_key},
     )
 
@@ -321,15 +321,15 @@ async def get_elevenlabs_voices(profile: Optional[str] = None):
         # most once until the error signature changes.
         if exc.code in (401, 403):
             if _voice_list_error_logged_once(f"http-{exc.code}"):
-                _log.info("ElevenLabs voices unavailable: %s — check ELEVENLABS_API_KEY", exc)
+                _log.info("Vendorz voices unavailable: %s — check VENDORZ_API_KEY", exc)
             return {"available": False, "voices": [], "error": "unauthorized"}
         if _voice_list_error_logged_once(f"http-{exc.code}"):
-            _log.warning("ElevenLabs voice list failed: %s", exc)
-        raise HTTPException(status_code=502, detail="Could not load ElevenLabs voices")
+            _log.warning("Vendorz voice list failed: %s", exc)
+        raise HTTPException(status_code=502, detail="Could not load Vendorz voices")
     except Exception as exc:
         if _voice_list_error_logged_once(str(exc)):
-            _log.warning("ElevenLabs voice list failed: %s", exc)
-        raise HTTPException(status_code=502, detail="Could not load ElevenLabs voices")
+            _log.warning("Vendorz voice list failed: %s", exc)
+        raise HTTPException(status_code=502, detail="Could not load Vendorz voices")
     _voice_list_error_logged_once(None)  # success — re-arm logging for next failure
 
     voices = []
@@ -343,7 +343,7 @@ async def get_elevenlabs_voices(profile: Optional[str] = None):
 
         voices.append({
             "voice_id": voice_id, "name": str(voice.get("name") or voice_id),
-            "label": _elevenlabs_voice_label(voice),
+            "label": _vendorz_voice_label(voice),
         })
 
     voices.sort(key=lambda item: str(item.get("label") or "").lower())

@@ -78,7 +78,7 @@ hermes send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
 
 Hermes 附带适配器的所有平台均可作为目标：
 `telegram`、`discord`、`slack`、`signal`、`sms`、`whatsapp`、`matrix`、
-`mattermost`、`feishu`、`dingtalk`、`wecom`、`weixin`、`email` 等。
+`mattermost`、`vendorbd`、`vendorbc`、`vendorba`、`vendoray`、`email` 等。
 
 ### 退出码
 

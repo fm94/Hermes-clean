@@ -26,7 +26,7 @@ def _home(tmp_path, monkeypatch, entry: dict, *more: dict):
     home = tmp_path / "hermes"
     home.mkdir()
     (home / "auth.json").write_text(
-        json.dumps({"version": 1, "credential_pool": {"openai-codex": [entry, *more]}}), encoding="utf-8")
+        json.dumps({"version": 1, "credential_pool": {"vendorac": [entry, *more]}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     seen: list = []
@@ -49,7 +49,7 @@ def test_exhausted_pool_row_still_lists_live(tmp_path, monkeypatch):
         token, last_status="exhausted", last_error_code=429, last_error_reason="usage_limit_reached",
         last_error_reset_at=time.time() + 3 * 86400))
 
-    models = _codex_catalog("openai-codex", True)
+    models = _codex_catalog("vendorac", True)
 
     assert seen == [token]
     assert "live-only-slug" in models
@@ -63,7 +63,7 @@ def test_expired_token_in_cooldown_does_not_list_live(tmp_path, monkeypatch):
         _jwt(-60), last_status="exhausted", last_error_code=429, last_error_reason="usage_limit_reached",
         last_error_reset_at=time.time() + 3 * 86400))
 
-    models = _codex_catalog("openai-codex", True)
+    models = _codex_catalog("vendorac", True)
 
     assert seen == []
     assert models and "live-only-slug" not in models
@@ -79,7 +79,7 @@ def test_setup_skips_expired_quota_row_when_runtime_cannot_recover(tmp_path, mon
     confirm = {}
     monkeypatch.setattr(auth, "_prompt_model_selection", lambda *a, **kw: confirm.update(kw))
 
-    model_setup_flows._model_flow_openai_codex({})
+    model_setup_flows._model_flow_vendorac({})
 
     assert not seen
     assert confirm["confirm_api_key"] == ""
@@ -96,7 +96,7 @@ def test_expired_first_cooling_row_falls_through_to_a_live_one(tmp_path, monkeyp
     seen = _home(tmp_path, monkeypatch, _entry(_jwt(-60), **cooling),
                  {**_entry(live, **cooling), "id": "e1", "base_url": "https://gw.example/v1"})
 
-    models = _codex_catalog("openai-codex", True)
+    models = _codex_catalog("vendorac", True)
 
     assert seen == [live]
     assert "live-only-slug" in models
@@ -107,12 +107,12 @@ def _write_auth(home, *, providers=None, pool=None) -> None:
     (home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": providers or {},
-        "credential_pool": {"openai-codex": pool or []},
+        "credential_pool": {"vendorac": pool or []},
     }), encoding="utf-8")
 
 
 def _singleton(token: str) -> dict:
-    return {"openai-codex": {
+    return {"vendorac": {
         "tokens": {"access_token": token, "refresh_token": "r"}, "auth_mode": "chatgpt"}}
 
 
@@ -145,7 +145,7 @@ def test_expired_refreshable_singleton_does_not_borrow_another_accounts_catalog(
 
     assert token == expired
     assert codex_catalog_credential_identity().startswith("expired\n")
-    assert "gpt-6.2-sol" not in _codex_catalog("openai-codex", True)
+    assert "gpt-6.2-sol" not in _codex_catalog("vendorac", True)
 
 
 def test_expired_unrefreshable_singleton_falls_through_to_live_pool_row(tmp_path, monkeypatch):
@@ -156,7 +156,7 @@ def test_expired_unrefreshable_singleton_falls_through_to_live_pool_row(tmp_path
 
     home = _catalog_home(tmp_path, monkeypatch)
     expired, live = _jwt(-60), _jwt(86400)
-    _write_auth(home, providers={"openai-codex": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
+    _write_auth(home, providers={"vendorac": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
         {**_entry(live), "id": "e1", "base_url": "https://gw.example/v1"},
     ])
 
@@ -185,7 +185,7 @@ def test_expired_refreshable_pool_row_does_not_borrow_active_siblings_catalog(tm
     token, _route = resolve_codex_catalog_credentials()
 
     assert token == expired
-    assert "gpt-6.2-sol" not in _codex_catalog("openai-codex", True)
+    assert "gpt-6.2-sol" not in _codex_catalog("vendorac", True)
 
 
 def test_expired_unrefreshable_pool_row_falls_through_to_live_non_cooling_sibling(tmp_path, monkeypatch):
@@ -236,7 +236,7 @@ def test_auth_failed_exhausted_row_never_precedes_quota_cooled_live_row(tmp_path
     cooling = {"last_status": "exhausted", "last_error_code": 429,
                "last_error_reason": "usage_limit_reached",
                "last_error_reset_at": time.time() + 3 * 86400}
-    _write_auth(home, providers={"openai-codex": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
+    _write_auth(home, providers={"vendorac": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
         {**_entry(auth_bad, **auth_failed), "id": "e_auth"},
         {**_entry(quota_live, **cooling), "id": "e_quota", "base_url": "https://gw.example/v1"},
     ])
@@ -271,7 +271,7 @@ def test_quota_exhausted_row_with_unknown_reset_sorts_behind_healthy_row(tmp_pat
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
-        _write_auth(home, providers={"openai-codex": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
+        _write_auth(home, providers={"vendorac": {"tokens": {"access_token": expired}, "auth_mode": "chatgpt"}}, pool=[
             {**_entry(limited, last_status="exhausted", last_error_code=429,
                       last_error_reason="usage_limit_reached", **reset_extra),
              "id": "e_lim", "base_url": "https://limited.example/v1"},
@@ -293,7 +293,7 @@ def test_terminally_rejected_singleton_with_mirrored_pool_row_falls_through(tmp_
     _TERMINALLY_REJECTED_CODEX_GRANTS.add(grant_fp)
     try:
         _write_auth(home, providers={
-            "openai-codex": {"tokens": {"access_token": expired, "refresh_token": rejected_rt}, "auth_mode": "chatgpt"}
+            "vendorac": {"tokens": {"access_token": expired, "refresh_token": rejected_rt}, "auth_mode": "chatgpt"}
         }, pool=[
             _entry(expired, refresh_token=rejected_rt),
             {**_entry(live), "id": "e1", "base_url": "https://healthy.example/v1"},

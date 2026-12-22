@@ -28,8 +28,8 @@ def _clear_endpoint_caches():
 
 def _router_models(state: str, ctx_args: list[str], trained: int = 262144):
     return httpx.Response(200, json={"data": [{
-        "id": "qwen", "owned_by": "llamacpp", "context_length": trained,
-        "status": {"value": state, "args": ["llama-server", "--alias", "qwen", *ctx_args]},
+        "id": "vendorag", "owned_by": "llamacpp", "context_length": trained,
+        "status": {"value": state, "args": ["llama-server", "--alias", "vendorag", *ctx_args]},
     }]})
 
 
@@ -48,7 +48,7 @@ def test_resolver_plans_an_unloaded_router_model_at_its_launch_window(request, c
         _router_models("unloaded", ctx_args),  # native /models
     ])
 
-    assert get_model_context_length("qwen", base_url="http://localhost:8000/v1", provider="custom") == planned
+    assert get_model_context_length("vendorag", base_url="http://localhost:8000/v1", provider="custom") == planned
     assert not [r for r in requests if r.url.params.get("model")]  # never probes (or autoloads) the child
 
 
@@ -65,13 +65,13 @@ def test_loaded_router_child_reports_its_allocated_window(request, bare_props):
         httpx.Response(404, text="not found"),  # /v1/props
         bare_props,  # /props
         _router_models("loaded", ["--ctx-size", "131072"]),  # native /models
-        httpx.Response(404, text="not found"),  # /v1/props?model=qwen
-        httpx.Response(200, json={"default_generation_settings": {"n_ctx": 65536}, "model_alias": "qwen"}),
+        httpx.Response(404, text="not found"),  # /v1/props?model=vendorag
+        httpx.Response(200, json={"default_generation_settings": {"n_ctx": 65536}, "model_alias": "vendorag"}),
     ])
     result = mm.fetch_endpoint_model_metadata("http://localhost:8000/v1", force_refresh=True)
 
-    assert result["qwen"]["context_length"] == 65536  # the slot the child allocated, not its launch args
-    child_reads = [r for r in requests if r.url.params.get("model") == "qwen"]
+    assert result["vendorag"]["context_length"] == 65536  # the slot the child allocated, not its launch args
+    child_reads = [r for r in requests if r.url.params.get("model") == "vendorag"]
     assert child_reads and all(r.url.params.get("autoload") == "false" for r in child_reads)
 
 
@@ -79,7 +79,7 @@ def test_loaded_router_child_reports_its_allocated_window(request, bare_props):
 def test_local_probe_caps_launch_args_only_by_a_real_trained_window(trained, planned):
     from agent.model_metadata_llamacpp import llamacpp_context
 
-    entry = {"id": "qwen", "status": {"value": "unloaded", "args": ["llama-server", "--ctx-size", "65536"]}}
+    entry = {"id": "vendorag", "status": {"value": "unloaded", "args": ["llama-server", "--ctx-size", "65536"]}}
     if trained is not None:
         entry["context_length"] = trained
 
@@ -88,7 +88,7 @@ def test_local_probe_caps_launch_args_only_by_a_real_trained_window(trained, pla
             return SimpleNamespace(status_code=200, json=lambda: {"data": [entry]})
         return SimpleNamespace(status_code=400, json=lambda: {"error": {"message": "model is not loaded"}})
 
-    assert llamacpp_context(SimpleNamespace(get=get), "http://127.0.0.1:1", "qwen") == planned
+    assert llamacpp_context(SimpleNamespace(get=get), "http://127.0.0.1:1", "vendorag") == planned
 
 
 @pytest.mark.parametrize("n_ctx, planned", [(4096, 4096), (True, 8192), (-1, 8192), ("4096", 8192)])

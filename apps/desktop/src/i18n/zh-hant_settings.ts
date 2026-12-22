@@ -500,8 +500,8 @@ export const zhHantSettings = {
       'voice.clientDirect': '直接呼叫語音服務商',
       'stt.streaming': '即時轉寫',
       'stt.openai.streamingModel': 'OpenAI 即時轉寫模型',
-      'stt.xai.model': 'xAI STT 模型',
-      'stt.deepinfra.model': 'DeepInfra STT 模型',
+      'stt.vendorf.model': 'vendorf STT 模型',
+      'stt.vendorl.model': 'Vendorl STT 模型',
       model: '預設模型',
       modelContextLength:
         '僅覆寫主聊天模型偵測到的上下文視窗（以 token 計）。保留 0 會使用所選模型偵測到的值。不影響輔助模型/MoA 模型。',
@@ -575,22 +575,22 @@ export const zhHantSettings = {
           instructions: 'GPT-Live 人設'
         },
         greeting: '連線時問候',
-        grokLive: {
-          model: 'Grok Voice 模型',
-          voice: 'Grok Voice 音色',
-          instructions: 'Grok Voice 角色設定'
+        vendoreLive: {
+          model: 'Vendore Voice 模型',
+          voice: 'Vendore Voice 音色',
+          instructions: 'Vendore Voice 角色設定'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime 模型',
-          voice: 'ElevenLabs Realtime 語音',
-          instructions: 'ElevenLabs Realtime 人設'
+        vendorzLive: {
+          model: 'Vendorz Realtime 模型',
+          voice: 'Vendorz Realtime 語音',
+          instructions: 'Vendorz Realtime 人設'
         },
-        geminiLive: {
-          model: 'Gemini Live 模型',
-          voice: 'Gemini Live 音色',
-          instructions: 'Gemini Live 人設',
-          googleSearch: 'Gemini Live Google 搜尋',
-          turnDetection: 'Gemini Live 回合偵測'
+        vendordLive: {
+          model: 'Vendord Live 模型',
+          voice: 'Vendord Live 音色',
+          instructions: 'Vendord Live 人設',
+          googleSearch: 'Vendord Live Google 搜尋',
+          turnDetection: 'Vendord Live 回合偵測'
         }
       },
       stt: {
@@ -605,15 +605,15 @@ export const zhHantSettings = {
         openai: {
           model: 'OpenAI STT 模型'
         },
-        groq: {
-          model: 'Groq STT 模型'
+        vendorh: {
+          model: 'Vendorh STT 模型'
         },
-        mistral: {
-          model: 'Mistral STT 模型'
+        vendorg: {
+          model: 'Vendorg STT 模型'
         },
-        elevenlabs: {
-          modelId: 'ElevenLabs STT 模型',
-          languageCode: 'ElevenLabs 語言',
+        vendorz: {
+          modelId: 'Vendorz STT 模型',
+          languageCode: 'Vendorz 語言',
           tagAudioEvents: '標記音訊事件',
           diarize: '說話者分離'
         }
@@ -627,34 +627,34 @@ export const zhHantSettings = {
           model: 'OpenAI TTS 模型',
           voice: 'OpenAI 語音'
         },
-        elevenlabs: {
-          voiceId: 'ElevenLabs 語音',
-          modelId: 'ElevenLabs 模型'
+        vendorz: {
+          voiceId: 'Vendorz 語音',
+          modelId: 'Vendorz 模型'
         },
-        deepinfra: {
-          model: 'DeepInfra TTS 模型',
-          voice: 'DeepInfra 語音'
+        vendorl: {
+          model: 'Vendorl TTS 模型',
+          voice: 'Vendorl 語音'
         },
-        xai: {
-          voiceId: 'xAI (Grok) 語音',
-          language: 'xAI 語言',
+        vendorf: {
+          voiceId: 'vendorf (Vendore) 語音',
+          language: 'vendorf 語言',
           speed: '播放速度',
           autoSpeechTags: '自動語音標籤',
           optimizeStreamingLatency: '串流延遲最佳化',
           sampleRate: '取樣率',
           bitRate: '位元率'
         },
-        minimax: {
-          model: 'MiniMax TTS 模型',
-          voiceId: 'MiniMax 語音'
+        vendorak: {
+          model: 'Vendorak TTS 模型',
+          voiceId: 'Vendorak 語音'
         },
-        mistral: {
-          model: 'Mistral TTS 模型',
-          voiceId: 'Mistral 語音'
+        vendorg: {
+          model: 'Vendorg TTS 模型',
+          voiceId: 'Vendorg 語音'
         },
-        gemini: {
-          model: 'Gemini TTS 模型',
-          voice: 'Gemini 語音'
+        vendord: {
+          model: 'Vendord TTS 模型',
+          voice: 'Vendord 語音'
         },
         neutts: {
           model: 'NeuTTS 模型',
@@ -705,7 +705,7 @@ export const zhHantSettings = {
     fieldDescriptions: defineFieldCopy({
       'voice.clientDirect':
         '本應用程式連線到遠端機器時，會使用該機器的設定與金鑰直接呼叫語音轉文字和文字轉語音服務商，而不是透過該機器轉送音訊。關閉後，所有音訊都經由該機器轉送。',
-      'stt.streaming': '說話時即時顯示文字（OpenAI、xAI、ElevenLabs）。發生任何錯誤時改用錄音。',
+      'stt.streaming': '說話時即時顯示文字（OpenAI、vendorf、Vendorz）。發生任何錯誤時改用錄音。',
       model: '除非你在輸入框選擇其他模型，否則新聊天會使用此模型。',
       modelContextLength: '保留 0 會使用所選模型偵測到的上下文視窗。',
       fallbackProviders: '預設模型失敗時要嘗試的備用 provider:model 項目。',
@@ -779,35 +779,35 @@ export const zhHantSettings = {
           instructions: '附加至即時語音人設的句子（語氣、語速、語言）。Hermes 會保留自己的系統提示詞。'
         },
         greeting: '通話一接通，即時語音就會簡短問候（「嗨，需要我做什麼？」）。',
-        grokLive: {
-          model: '用於全雙工語音聊天的 xAI 即時語音模型。',
-          voice: 'Grok Voice 模式使用的音色。',
-          instructions: 'Grok Voice 角色設定的附加說明（語氣、語速、語言）。Hermes 保留自己的系統提示詞。'
+        vendoreLive: {
+          model: '用於全雙工語音聊天的 vendorf 即時語音模型。',
+          voice: 'Vendore Voice 模式使用的音色。',
+          instructions: 'Vendore Voice 角色設定的附加說明（語氣、語速、語言）。Hermes 保留自己的系統提示詞。'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime 模型：Mini 最快最便宜，Max 會先推理再回答。',
-          voice: 'ElevenLabs Realtime 模式的語音（ElevenLabs Realtime 語音名稱）。',
-          instructions: '為 ElevenLabs 語音人設追加的句子（語氣、語速、語言）。Hermes 保留自己的系統提示詞。'
+        vendorzLive: {
+          model: 'Vendorz Realtime 模型：Mini 最快最便宜，Max 會先推理再回答。',
+          voice: 'Vendorz Realtime 模式的語音（Vendorz Realtime 語音名稱）。',
+          instructions: '為 Vendorz 語音人設追加的句子（語氣、語速、語言）。Hermes 保留自己的系統提示詞。'
         },
-        geminiLive: {
-          model: '用於全雙工語音聊天的 Gemini Live 原生音訊模型。',
-          voice: 'Gemini Live 模式使用的音色。',
-          instructions: '附加至 Gemini Live 語音人設的句子（語氣、語速、語言）。Hermes 會保留自己的系統提示詞。',
-          googleSearch: '允許 Gemini Live 使用 Google 搜尋輔助快速語音回覆。',
-          turnDetection: 'Gemini Live 語音活動與回合偵測靈敏度。'
+        vendordLive: {
+          model: '用於全雙工語音聊天的 Vendord Live 原生音訊模型。',
+          voice: 'Vendord Live 模式使用的音色。',
+          instructions: '附加至 Vendord Live 語音人設的句子（語氣、語速、語言）。Hermes 會保留自己的系統提示詞。',
+          googleSearch: '允許 Vendord Live 使用 Google 搜尋輔助快速語音回覆。',
+          turnDetection: 'Vendord Live 語音活動與回合偵測靈敏度。'
         }
       },
       stt: {
         language: '你說話所用的語言，會作為提示傳送給每個轉錄供應商（en、es……）。留空則由供應商自動偵測。',
         enabled: '啟用本機或提供方支援的語音轉寫。',
         echoTranscripts: '將語音訊息的原始 🎙️ 轉寫文字傳回聊天。',
-        elevenlabs: {
-          languageCode: '可選的 ISO-639-3 語言代碼。留空讓 ElevenLabs 自動偵測。'
+        vendorz: {
+          languageCode: '可選的 ISO-639-3 語言代碼。留空讓 Vendorz 自動偵測。'
         }
       },
       tts: {
-        xai: {
-          voiceId: 'xAI 音色 ID（例如 eve）或自訂音色 ID。',
+        vendorf: {
+          voiceId: 'vendorf 音色 ID（例如 eve）或自訂音色 ID。',
           language: '口語語言代碼（例如 en、pt-BR），或填入 "auto" 自動偵測。',
           speed: '播放速度。0.7 = 較慢，1.0 = 正常，1.5 = 較快。',
           autoSpeechTags: '合成前讓 LLM 在文稿中插入富有表現力的音訊標籤（例如 [laughing]、[sighs]）。',
@@ -1426,15 +1426,15 @@ export const zhHantSettings = {
       pillUsesRam: '使用系統記憶體',
       pillTooBig: '超出本機記憶體',
       browseTitle: '發現更多模型',
-      browseHint: '搜尋整個 Hugging Face。在這裡下載的模型會自動適配你的機器，但未經我們測試。',
+      browseHint: '搜尋整個 Vendorm。在這裡下載的模型會自動適配你的機器，但未經我們測試。',
       browsePlaceholder: '按名稱或作者搜尋模型…',
-      browseSearching: '正在搜尋 Hugging Face',
+      browseSearching: '正在搜尋 Vendorm',
       browseListing: '正在讀取模型檔案',
       browseShowFiles: '查看檔案',
       browseRefresh: '重新整理',
       browseDownloads: '次下載',
       browseLikes: '個讚',
-      browseGated: '需要登入 Hugging Face',
+      browseGated: '需要登入 Vendorm',
       browseNoGguf: '未找到相容的模型檔案。',
       browseFitUnknown: '適配情況未知',
       browseAlreadyDownloaded: '已下載。',
@@ -1728,7 +1728,7 @@ export const zhHantSettings = {
       noKeysMatch: '沒有符合的提供方。',
       localEndpoint: {
         title: '本地 / 自訂端點',
-        description: '將 Hermes 指向任意 OpenAI 相容端點（Zyphra、vLLM、llama.cpp、Ollama 等）。'
+        description: '將 Hermes 指向任意 OpenAI 相容端點（Zyphra、vLLM、llama.cpp、Vendorx 等）。'
       },
       loading: '正在載入提供方...'
     },

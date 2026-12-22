@@ -1,4 +1,4 @@
-"""Keyless web search/extract via public free-tier endpoints (Exa, Parallel, Firecrawl, Keenable).
+"""Keyless web search/extract via public free-tier endpoints (Exa, Parallel, Vendoraa, Keenable).
 Resolved strictly LAST — after every keyed backend, the managed gateway, ddgs and custom plugin
 providers — so it never pre-empts a deliberate setup. Privacy: no user identifiers are sent;
 Parallel gets a random per-process ``session_id`` (rate limiting only) and its optional
@@ -41,7 +41,7 @@ _RATE_LIMIT_MARKERS = ("rate limit", "rate-limit", "ratelimit", "too many reques
 # vendor -> (display label, env key, signup URL) for the standard failure hint.
 _VENDOR_HINTS = {
     "exa": ("Exa", "EXA_API_KEY", "https://exa.ai"), "parallel": ("Parallel", "PARALLEL_API_KEY", "https://parallel.ai"),
-    "firecrawl": ("Firecrawl", "FIRECRAWL_API_KEY", "https://firecrawl.dev"), "keenable": ("Keenable", "KEENABLE_API_KEY", "https://keenable.ai"),
+    "vendoraa": ("Vendoraa", "VENDORAA_API_KEY", "https://vendoraa.dev"), "keenable": ("Keenable", "KEENABLE_API_KEY", "https://keenable.ai"),
 }
 
 
@@ -294,18 +294,18 @@ def exa_extract_keyless(urls: list[str]) -> list[dict[str, Any]]:
     return _per_url(urls, _fetch, "exa", catch=KeylessMCPError, hint=True)
 
 
-# --- Firecrawl keyless (public cloud API, no auth header) ---------------------
-def firecrawl_search_keyless(query: str, limit: int = 5) -> dict[str, Any]:
-    from plugins.web.firecrawl.provider import _KeylessFirecrawlClient, _extract_web_search_results
-    rows = lambda: _extract_web_search_results(_KeylessFirecrawlClient().search(query=query, limit=limit))
-    return _search("firecrawl", rows, Exception, lambda exc: _fail_msg("firecrawl", "search", exc))
+# --- Vendoraa keyless (public cloud API, no auth header) ---------------------
+def vendoraa_search_keyless(query: str, limit: int = 5) -> dict[str, Any]:
+    from plugins.web.vendoraa.provider import _KeylessVendoraaClient, _extract_web_search_results
+    rows = lambda: _extract_web_search_results(_KeylessVendoraaClient().search(query=query, limit=limit))
+    return _search("vendoraa", rows, Exception, lambda exc: _fail_msg("vendoraa", "search", exc))
 
 
-def firecrawl_extract_keyless(urls: list[str]) -> list[dict[str, Any]]:
-    from plugins.web.firecrawl.provider import (
-        _KeylessFirecrawlClient, _extract_scrape_payload, _final_url, _with_scrape_status,
+def vendoraa_extract_keyless(urls: list[str]) -> list[dict[str, Any]]:
+    from plugins.web.vendoraa.provider import (
+        _KeylessVendoraaClient, _extract_scrape_payload, _final_url, _with_scrape_status,
     )
-    client = _KeylessFirecrawlClient()
+    client = _KeylessVendoraaClient()
 
     def _fetch(url: str) -> dict[str, Any]:
         payload = _extract_scrape_payload(client.scrape(url=url, formats=["markdown"])) or {}
@@ -316,7 +316,7 @@ def firecrawl_extract_keyless(urls: list[str]) -> list[dict[str, Any]]:
         page = _page(_final_url(metadata, url), metadata.get("title") or "", content, source_url=url)
         return _with_scrape_status(page, metadata)
 
-    return _per_url(urls, _fetch, "firecrawl")
+    return _per_url(urls, _fetch, "vendoraa")
 
 
 # --- Keenable keyless (api.keenable.ai public endpoints) ----------------------
@@ -358,7 +358,7 @@ def keenable_extract_keyless(urls: list[str]) -> list[dict[str, Any]]:
 
 
 # --- Round-robin ring + next-in-line failover (rate-limited free tiers) -------
-_KEYLESS_RING = ("exa", "parallel", "firecrawl", "keenable")
+_KEYLESS_RING = ("exa", "parallel", "vendoraa", "keenable")
 
 # Late-bound lookups (not bare references) so ``patch.object(keyless_mcp, "<vendor>_search_keyless")``
 # is honored at call time. Tests also ``setitem`` these dicts directly.

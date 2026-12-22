@@ -25,7 +25,7 @@ vi.mock('@/hermes', async () => ({
   getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
   getHermesConfigSchema: () => getHermesConfigSchema(),
   saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
-  getElevenLabsVoices: () => Promise.resolve({ available: false }),
+  getVendorzVoices: () => Promise.resolve({ available: false }),
   getTerminalBackends: () => Promise.resolve({ backends: [] }),
   getStatus: () => Promise.resolve({ config_unset: [] }),
   getToolsetConfig: (name: string, scope?: unknown) => getToolsetConfig(name, scope),
@@ -122,7 +122,7 @@ describe('ConfigSettings voice providers', () => {
       has_category: true,
       providers: [
         row('Local Whisper', 'local', 'ready'),
-        row('Groq', 'groq', 'needs_keys', [{ key: 'GROQ_API_KEY', prompt: 'Groq API key', is_set: false }]),
+        row('Vendorh', 'vendorh', 'needs_keys', [{ key: 'VENDORH_API_KEY', prompt: 'Vendorh API key', is_set: false }]),
         row('Probe ASR (plugin)', 'probe-asr', 'ready')
       ]
     })
@@ -136,21 +136,21 @@ describe('ConfigSettings voice providers', () => {
     fireEvent.pointerDown(picker, { button: 0, ctrlKey: false, pointerType: 'mouse' })
 
     expect(await screen.findByRole('option', { name: 'Probe ASR (plugin)' })).toBeTruthy()
-    const groq = screen.getByRole('option', { name: /Groq/ })
-    expect(groq.textContent).toContain('Needs keys')
+    const vendorh = screen.getByRole('option', { name: /Vendorh/ })
+    expect(vendorh.textContent).toContain('Needs keys')
 
-    fireEvent.click(groq)
+    fireEvent.click(vendorh)
 
-    await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('stt', 'Groq', undefined, 'default'))
+    await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('stt', 'Vendorh', undefined, 'default'))
     // The pick still needs its key: the field to add it opens right below the picker.
-    expect(await screen.findByText('GROQ_API_KEY')).toBeTruthy()
+    expect(await screen.findByText('VENDORH_API_KEY')).toBeTruthy()
     // The backend wrote stt.provider; the page never re-saves it as a draft edit.
     expect(saveHermesConfig).not.toHaveBeenCalled()
   })
   it('keeps the schema-driven select against a backend whose rows carry no stt_provider', async () => {
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'groq' } })
+    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'vendorh' } })
     getHermesConfigSchema.mockResolvedValue({
-      fields: { 'stt.provider': { type: 'select', options: ['local', 'groq', 'openai'] } }
+      fields: { 'stt.provider': { type: 'select', options: ['local', 'vendorh', 'openai'] } }
     })
     // An older backend: the managed row still carries managed_nous_feature, nothing names stt_provider.
     getToolsetConfig.mockResolvedValue({
@@ -158,7 +158,7 @@ describe('ConfigSettings voice providers', () => {
       has_category: true,
       providers: [
         { name: 'Nous Subscription', managed_nous_feature: 'openai_audio', env_vars: [], status: 'needs_auth' },
-        { name: 'Groq', env_vars: [], status: 'ready' }
+        { name: 'Vendorh', env_vars: [], status: 'ready' }
       ]
     })
 
@@ -187,16 +187,16 @@ describe('ConfigSettings voice providers', () => {
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
-      stt_auto_provider: 'groq',
+      stt_auto_provider: 'vendorh',
       providers: [
         sttRow('Local Whisper', 'local', 'needs_setup', { post_setup: 'faster_whisper' }),
-        sttRow('Groq', 'groq', 'ready')
+        sttRow('Vendorh', 'vendorh', 'ready')
       ]
     })
 
     const { unmount } = renderVoiceSettings()
     const picker = await fieldCombobox('stt.provider')
-    await waitFor(() => expect(picker.textContent).toBe('Automatic: Groq'))
+    await waitFor(() => expect(picker.textContent).toBe('Automatic: Vendorh'))
     expect(screen.queryByText(/isn’t ready|can run for this agent/)).toBeNull()
     unmount()
 
@@ -244,9 +244,9 @@ describe('ConfigSettings voice providers', () => {
     view.unmount()
 
     // A signed-in user whose plan lacks it: the dropdown tag says so, not "Needs sign-in".
-    ;({ picker } = await show({ enabled: true, provider: 'groq' }, '', [
+    ;({ picker } = await show({ enabled: true, provider: 'vendorh' }, '', [
       sttRow('Nous Subscription', 'openai', 'needs_auth', { managed_nous_feature: 'stt', auth_detail: 'not_entitled' }),
-      sttRow('Groq', 'groq', 'ready')
+      sttRow('Vendorh', 'vendorh', 'ready')
     ]))
     fireEvent.pointerDown(picker, { button: 0, ctrlKey: false, pointerType: 'mouse' })
     const option = await screen.findByRole('option', { name: /Nous Subscription/ })
@@ -254,7 +254,7 @@ describe('ConfigSettings voice providers', () => {
     expect(option.textContent).not.toContain('sign-in')
   })
 
-  it('offers plans, not sign-in, to a signed-in Nous user whose plan lacks it; xAI also takes a key', async () => {
+  it('offers plans, not sign-in, to a signed-in Nous user whose plan lacks it; vendorf also takes a key', async () => {
     getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'nous' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
@@ -273,20 +273,20 @@ describe('ConfigSettings voice providers', () => {
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
     unmount()
 
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'xai' } })
+    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'vendorf' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
       stt_auto_provider: null,
       providers: [
-        sttRow('xAI', 'xai', 'needs_auth', {
-          post_setup: 'xai_grok',
-          alt_env_vars: [{ key: 'XAI_API_KEY', prompt: 'xAI API key', is_set: false }]
+        sttRow('vendorf', 'vendorf', 'needs_auth', {
+          post_setup: 'vendorf_vendore',
+          alt_env_vars: [{ key: 'VENDORF_API_KEY', prompt: 'vendorf API key', is_set: false }]
         })
       ]
     })
     renderVoiceSettings()
-    expect(await screen.findByText('XAI_API_KEY')).toBeTruthy()
+    expect(await screen.findByText('VENDORF_API_KEY')).toBeTruthy()
   })
 })
 

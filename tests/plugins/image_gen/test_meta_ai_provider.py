@@ -269,7 +269,7 @@ class TestGenerate:
         assert result["revised_prompt"] == "A photo of a cat"
 
     def test_url_response_is_cached_locally(self, provider):
-        """A URL response is materialized locally (symmetric to the openai/xai
+        """A URL response is materialized locally (symmetric to the openai/vendorf
         providers) so ephemeral signed URLs can't expire mid-flight."""
         fake_client = MagicMock()
         fake_client.images.generate.return_value = _fake_response(

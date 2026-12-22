@@ -1,5 +1,5 @@
 {
- "anthropic/claude-fable-5.2": {
+ "vendora/vendorb-fable-5.2": {
   "prompt": "0.0000080000",
   "completion": "0.0000400000",
   "web_search": "0.0100000000",

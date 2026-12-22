@@ -86,7 +86,7 @@ def test_prompt_submit_wires_live_title_rename_callback(monkeypatch):
 
     class _Agent:
         model = "gpt-5.6-sol"
-        provider = "openai-codex"
+        provider = "vendorac"
         base_url = "https://chatgpt.example.test/backend-api/codex"
         api_key = object()
         api_mode = "codex_responses"
@@ -149,7 +149,7 @@ def test_prompt_submit_surfaces_backend_error_as_visible_text(monkeypatch):
                 "api_calls": 0,
                 "completed": False,
                 "failed": True,
-                "error": "HTTP 400: invalid model id 'kimi-k2.6'",
+                "error": "HTTP 400: invalid model id 'vendoraf-k2.6'",
             }
 
     server._sessions["sid"] = _session(agent=_Agent())
@@ -178,8 +178,8 @@ def test_prompt_submit_surfaces_backend_error_as_visible_text(monkeypatch):
     payload = complete_events[-1][2]
     assert payload.get("status") == "error"
     text = payload.get("text", "")
-    assert "invalid model id 'kimi-k2.6'" in text
-    assert payload.get("error") == "HTTP 400: invalid model id 'kimi-k2.6'"
+    assert "invalid model id 'vendoraf-k2.6'" in text
+    assert payload.get("error") == "HTTP 400: invalid model id 'vendoraf-k2.6'"
 
 
 def test_prompt_submit_preserves_empty_response_without_error(monkeypatch):
@@ -813,14 +813,14 @@ def test_make_agent_uses_session_runtime_overrides(monkeypatch):
             "sid1",
             "key1",
             model_override="gpt-5.4",
-            provider_override="openai-codex",
+            provider_override="vendorac",
             reasoning_config_override={"enabled": True, "effort": "high"},
             service_tier_override="priority",
         )
 
-    assert resolved == {"requested": "openai-codex", "target_model": "gpt-5.4"}
+    assert resolved == {"requested": "vendorac", "target_model": "gpt-5.4"}
     assert mock_agent.call_args.kwargs["model"] == "gpt-5.4"
-    assert mock_agent.call_args.kwargs["provider"] == "openai-codex"
+    assert mock_agent.call_args.kwargs["provider"] == "vendorac"
     assert mock_agent.call_args.kwargs["reasoning_config"] == {"enabled": True, "effort": "high"}
     assert mock_agent.call_args.kwargs["service_tier"] == "priority"
 

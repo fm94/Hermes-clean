@@ -106,16 +106,16 @@ class TestProviderGating:
         trimmed = _write_wav(trimmed_dir / "a-trimmed.wav", [("tone", 1)])
         seen = {}
 
-        def fake_groq(file_path, model_name, *, language=None, prompt=None):
+        def fake_vendorh(file_path, model_name, *, language=None, prompt=None):
             seen["path"] = file_path
-            return {"success": True, "transcript": "hi", "provider": "groq"}
+            return {"success": True, "transcript": "hi", "provider": "vendorh"}
 
         with patch("speech.transcription.transcriber._load_stt_config",
-                   return_value={"provider": "groq", "enabled": True}), \
-             patch("speech.transcription.transcriber._get_provider", return_value="groq"), \
+                   return_value={"provider": "vendorh", "enabled": True}), \
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorh"), \
              patch("speech.transcription.transcriber._trim_silence_for_cloud_stt",
                    return_value=trimmed), \
-             patch("speech.transcription.transcriber._transcribe_groq", side_effect=fake_groq):
+             patch("speech.transcription.transcriber._transcribe_vendorh", side_effect=fake_vendorh):
             from speech.transcription.transcriber import _transcribe_prepared_audio
             result = _transcribe_prepared_audio(wav)
 
@@ -128,16 +128,16 @@ class TestProviderGating:
         wav = _write_wav(tmp_path / "a.wav", [("tone", 1)])
         seen = {}
 
-        def fake_groq(file_path, model_name, *, language=None, prompt=None):
+        def fake_vendorh(file_path, model_name, *, language=None, prompt=None):
             seen["path"] = file_path
-            return {"success": True, "transcript": "hi", "provider": "groq"}
+            return {"success": True, "transcript": "hi", "provider": "vendorh"}
 
         with patch("speech.transcription.transcriber._load_stt_config",
-                   return_value={"provider": "groq", "enabled": True}), \
-             patch("speech.transcription.transcriber._get_provider", return_value="groq"), \
+                   return_value={"provider": "vendorh", "enabled": True}), \
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorh"), \
              patch("speech.transcription.transcriber._trim_silence_for_cloud_stt",
                    return_value=None), \
-             patch("speech.transcription.transcriber._transcribe_groq", side_effect=fake_groq):
+             patch("speech.transcription.transcriber._transcribe_vendorh", side_effect=fake_vendorh):
             from speech.transcription.transcriber import _transcribe_prepared_audio
             result = _transcribe_prepared_audio(wav)
 

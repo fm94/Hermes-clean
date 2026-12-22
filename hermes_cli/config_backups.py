@@ -22,7 +22,7 @@ DEFAULT_KEEP = 5
 _LARGE_BACKUP_MIN_BYTES = 1024
 _SHRINK_ANCHOR_KEYS = frozenset({"model", "plugins", "delegation"})
 
-# Names earlier code wrote next to config.yaml (setup wizard, corrupt snapshot, xai migration).
+# Names earlier code wrote next to config.yaml (setup wizard, corrupt snapshot, vendorf migration).
 # Moved into the backups dir on first use so they stop accumulating in the home root; hand-named
 # copies (``config.yaml.bak-my-note``) are the user's and are never touched.
 _LEGACY_SIBLING_GLOBS = ("config.yaml.bak.[0-9]*", "config.yaml.corrupt.*.bak", "config.yaml.bak-pre-migrate-*")

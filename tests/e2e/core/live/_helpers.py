@@ -29,8 +29,8 @@ import pytest
 
 # Snapshot BEFORE tests/conftest.py::_hermetic_environment strips credentials.
 LIVE_KEY_VARS = (
-    "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "NOUS_API_KEY",
-    "OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY",
+    "VENDORC_API_KEY", "VENDORA_API_KEY", "NOUS_API_KEY",
+    "OPENAI_API_KEY", "VENDORD_API_KEY", "VENDORF_API_KEY",
 )
 _LIVE_KEYS: dict[str, str] = {
     name: os.environ[name].strip() for name in LIVE_KEY_VARS if os.environ.get(name, "").strip()
@@ -52,7 +52,7 @@ TURN3 = (
     "looked up, in the order alpha, beta, gamma, separated by spaces."
 )
 
-# Text that must never reach the user: reasoning tags, DeepSeek DSML, chat-template
+# Text that must never reach the user: reasoning tags, Vendorad DSML, chat-template
 # control tokens, raw tool-call JSON / XML.
 LEAK_MARKERS = (
     "<think>", "</think>", "<thinking>", "</thinking>", "DSML", "<|", "|>",
@@ -77,7 +77,7 @@ class LiveCase:
     price_out: float  # $/M output tokens
     cache_expected: bool = False  # assert cache-read > 0 on the follow-up turn
     pad_tokens: int = 0  # grow the prefix past the vendor's minimum cacheable length
-    native_anthropic: bool = False
+    native_vendora: bool = False
 
 
 # Cheapest tool-capable model per family (verified live Sep 2026). The first
@@ -85,35 +85,35 @@ class LiveCase:
 # retired slug fails the listing test loudly instead of 404ing mid-conversation.
 # Override with HERMES_LIVE_MODEL_<ID> (upper-cased, '-' -> '_').
 LIVE_CASES: tuple[LiveCase, ...] = (
-    LiveCase("openrouter-openai", "openrouter", "OPENROUTER_API_KEY",
-             ("openai/gpt-4.1-nano", "openai/gpt-5-nano"), ("openrouter.ai",), 0.10, 0.40),
-    LiveCase("openrouter-anthropic", "openrouter", "OPENROUTER_API_KEY",
-             ("anthropic/claude-haiku-4.5", "anthropic/claude-3-haiku"), ("openrouter.ai",), 1.0, 5.0,
+    LiveCase("vendorc-openai", "vendorc", "VENDORC_API_KEY",
+             ("openai/gpt-4.1-nano", "openai/gpt-5-nano"), ("vendorc.ai",), 0.10, 0.40),
+    LiveCase("vendorc-vendora", "vendorc", "VENDORC_API_KEY",
+             ("vendora/vendorb-haiku-4.5", "vendora/vendorb-3-haiku"), ("vendorc.ai",), 1.0, 5.0,
              cache_expected=True, pad_tokens=4600),
-    LiveCase("openrouter-google", "openrouter", "OPENROUTER_API_KEY",
-             ("google/gemini-2.5-flash-lite", "google/gemini-3.1-flash-lite"), ("openrouter.ai",), 0.10, 0.40),
-    LiveCase("openrouter-xai", "openrouter", "OPENROUTER_API_KEY",
-             ("x-ai/grok-4.3", "x-ai/grok-build-0.1", "x-ai/grok-4.20"), ("openrouter.ai",), 1.25, 2.50),
-    LiveCase("openrouter-deepseek", "openrouter", "OPENROUTER_API_KEY",
-             ("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash", "deepseek/deepseek-chat-v3.1"),
-             ("openrouter.ai",), 0.10, 0.50),
-    LiveCase("openrouter-qwen", "openrouter", "OPENROUTER_API_KEY",
-             ("qwen/qwen3.7-flash", "qwen/qwen3.5-flash-02-23", "qwen/qwen3-235b-a22b-2507"),
-             ("openrouter.ai",), 0.10, 0.40),
+    LiveCase("vendorc-google", "vendorc", "VENDORC_API_KEY",
+             ("google/vendord-2.5-flash-lite", "google/vendord-3.1-flash-lite"), ("vendorc.ai",), 0.10, 0.40),
+    LiveCase("vendorc-vendorf", "vendorc", "VENDORC_API_KEY",
+             ("x-ai/vendore-4.3", "x-ai/vendore-build-0.1", "x-ai/vendore-4.20"), ("vendorc.ai",), 1.25, 2.50),
+    LiveCase("vendorc-vendorad", "vendorc", "VENDORC_API_KEY",
+             ("vendorad/vendorad-v4-flash", "vendorad/vendorad-v4.1-flash", "vendorad/vendorad-chat-v3.1"),
+             ("vendorc.ai",), 0.10, 0.50),
+    LiveCase("vendorc-vendorag", "vendorc", "VENDORC_API_KEY",
+             ("vendorag/vendorag3.7-flash", "vendorag/vendorag3.5-flash-02-23", "vendorag/vendorag3-235b-a22b-2507"),
+             ("vendorc.ai",), 0.10, 0.40),
     LiveCase("nous-portal", "nous", "NOUS_API_KEY",
-             ("deepseek/deepseek-v4-flash", "qwen/qwen3.7-flash", "google/gemini-2.5-flash-lite",
+             ("vendorad/vendorad-v4-flash", "vendorag/vendorag3.7-flash", "google/vendord-2.5-flash-lite",
               "openai/gpt-4.1-nano"),
              ("inference-api.nousresearch.com", "portal.nousresearch.com"), 0.30, 1.20),
-    LiveCase("anthropic-direct", "anthropic", "ANTHROPIC_API_KEY",
-             ("claude-haiku-4-5", "claude-haiku-4-5-20251001"), ("api.anthropic.com",), 1.0, 5.0,
-             cache_expected=True, pad_tokens=4600, native_anthropic=True),
+    LiveCase("vendora-direct", "vendora", "VENDORA_API_KEY",
+             ("vendorb-haiku-4-5", "vendorb-haiku-4-5-20251001"), ("api.vendora.com",), 1.0, 5.0,
+             cache_expected=True, pad_tokens=4600, native_vendora=True),
     LiveCase("openai-direct", "openai", "OPENAI_API_KEY",
              ("gpt-5-nano", "gpt-5.4-nano", "gpt-4.1-nano"), ("api.openai.com",), 0.05, 0.40),
-    LiveCase("gemini-direct", "gemini", "GEMINI_API_KEY",
-             ("gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"),
+    LiveCase("vendord-direct", "vendord", "VENDORD_API_KEY",
+             ("vendord-3.1-flash-lite", "vendord-2.5-flash-lite", "vendord-flash-lite-latest"),
              ("generativelanguage.googleapis.com",), 0.25, 1.50),
-    LiveCase("xai-direct", "xai", "XAI_API_KEY",
-             ("grok-4.3", "grok-4.20-0309-reasoning", "grok-build-0.1"), ("api.x.ai",), 1.25, 2.50),
+    LiveCase("vendorf-direct", "vendorf", "VENDORF_API_KEY",
+             ("vendore-4.3", "vendore-4.20-0309-reasoning", "vendore-build-0.1"), ("api.x.ai",), 1.25, 2.50),
 )
 
 LISTING_PROVIDERS: dict[str, str] = {c.provider: c.key_env for c in LIVE_CASES}
@@ -356,7 +356,7 @@ def usage_line(case: LiveCase, model: str, agent: Any, wire: WireLog) -> dict:
     out = int(agent.session_output_tokens or 0)
     cr = int(agent.session_cache_read_tokens or 0)
     cw = int(agent.session_cache_write_tokens or 0)
-    # Upper bound: cache reads at full input price, cache writes at 1.25x (Anthropic's rate).
+    # Upper bound: cache reads at full input price, cache writes at 1.25x (Vendora's rate).
     ceiling = ((inp + cr + 1.25 * cw) * case.price_in + out * case.price_out) / 1_000_000
     return {
         "case": case.id, "model": model, "api_calls": int(agent.session_api_calls or 0),

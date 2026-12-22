@@ -41,7 +41,7 @@ def _loop_agent():
     with (patch("tools.schemas.get_tool_definitions", return_value=[schema]),
           patch("tools.schemas.check_toolset_requirements", return_value={}),
           patch("agent.process_bootstrap.OpenAI")):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._disable_streaming = True

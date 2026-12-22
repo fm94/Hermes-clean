@@ -35,18 +35,18 @@ const en = resolveTranslations('en')
 const SESSION_ID = 'session-1'
 const SHA = '5023f3a4ea5023f3a4ea5023f3a4ea5023f3a4ea'
 
-const NVIDIA_APP: ConnectionOperationTarget = {
+const VENDORQ_APP: ConnectionOperationTarget = {
   action: 'install',
   description: 'Read driver and overlay state, optimise games, capture the overlay.',
-  display: 'NVIDIA App',
+  display: 'VENDORQ App',
   has_desktop_half: false,
   kind: 'plugin',
-  name: 'nvidia-app',
+  name: 'vendorq-app',
   platforms: ['windows'],
-  repo: 'https://github.com/NousResearch/hermes-nvidia',
+  repo: 'https://github.com/NousResearch/hermes-vendorq',
   sha: SHA,
   state: 'pending',
-  subdir: 'nvidia-app',
+  subdir: 'vendorq-app',
   target_profile: 'default',
   tier: 'official'
 }
@@ -66,7 +66,7 @@ const PAYLOAD: ConnectionRequestPayload = {
   deadline_at: 1_800_000_000,
   op_id: 'operation-1',
   seq: 1,
-  targets: [NVIDIA_APP, OBSIDIAN],
+  targets: [VENDORQ_APP, OBSIDIAN],
   timeout_seconds: 600,
   tool_call_id: 'catalog-call-1'
 }
@@ -74,7 +74,7 @@ const PAYLOAD: ConnectionRequestPayload = {
 const ARGS = {
   action: 'install',
   items: [
-    { id: 'nvidia-app', kind: 'plugin' },
+    { id: 'vendorq-app', kind: 'plugin' },
     { id: 'obsidian-notes', kind: 'skill' }
   ]
 }
@@ -200,9 +200,9 @@ describe('the catalog install card', () => {
     openCard()
 
     expect(screen.getByTestId('catalog').querySelectorAll('[data-connector-row]')).toHaveLength(2)
-    expect(row('nvidia-app').getByText('Plugin')).toBeTruthy()
-    expect(row('nvidia-app').getByText(NVIDIA_APP.description!)).toBeTruthy()
-    expect(row('nvidia-app').getByText('Windows')).toBeTruthy()
+    expect(row('vendorq-app').getByText('Plugin')).toBeTruthy()
+    expect(row('vendorq-app').getByText(VENDORQ_APP.description!)).toBeTruthy()
+    expect(row('vendorq-app').getByText('Windows')).toBeTruthy()
     expect(row('obsidian-notes').getByText('Skill')).toBeTruthy()
     expect(row('obsidian-notes').getByText(OBSIDIAN.description!)).toBeTruthy()
     expect(row('obsidian-notes').queryByText('Windows')).toBeNull()
@@ -217,7 +217,7 @@ describe('the catalog install card', () => {
     expect(card.querySelector('[data-catalog-card]')).toBeNull()
     expect(card.querySelectorAll('.connector-card')).toHaveLength(1)
 
-    const plugin = row('nvidia-app').getByText('Plugin')
+    const plugin = row('vendorq-app').getByText('Plugin')
     const skill = row('obsidian-notes').getByText('Skill')
 
     for (const badge of [plugin, skill]) {
@@ -225,17 +225,17 @@ describe('the catalog install card', () => {
       expect(badge.getAttribute('class')).toContain('text-xs')
       expect(badge.getAttribute('class')).not.toContain('border')
     }
-    expect(row('nvidia-app').queryByText('Installed')).toBeNull()
+    expect(row('vendorq-app').queryByText('Installed')).toBeNull()
     expect(row('obsidian-notes').queryByText('Installed')).toBeNull()
   })
 
   it('puts the 16px Pixelarticons check before Installed only after the backend confirms', () => {
     openCard()
-    expect(row('nvidia-app').queryByText('Installed')).toBeNull()
+    expect(row('vendorq-app').queryByText('Installed')).toBeNull()
 
-    pushFrame([{ ...NVIDIA_APP, resolved: true, state: 'connected' }], 2)
+    pushFrame([{ ...VENDORQ_APP, resolved: true, state: 'connected' }], 2)
 
-    const status = row('nvidia-app').getByRole('status')
+    const status = row('vendorq-app').getByRole('status')
     const check = status.querySelector('[data-pixel-icon="check"]')
 
     expect(check).toBeTruthy()
@@ -250,7 +250,7 @@ describe('the catalog install card', () => {
 
     pushFrame(
       [
-        { ...NVIDIA_APP, resolved: true, state: 'connected' },
+        { ...VENDORQ_APP, resolved: true, state: 'connected' },
         { ...OBSIDIAN, resolved: false, state: 'pending' }
       ],
       2
@@ -265,7 +265,7 @@ describe('the catalog install card', () => {
       owner: { session_id: SESSION_ID, type: 'session' },
       result: { targets: [{ name: 'obsidian-notes', status: 'skipped' }] }
     })
-    expect(row('nvidia-app').getByText(/Installed/)).toBeTruthy()
+    expect(row('vendorq-app').getByText(/Installed/)).toBeTruthy()
   })
 
   it('sends defaults from the row, the modal values from Advanced, and nothing on Cancel', async () => {
@@ -275,12 +275,12 @@ describe('the catalog install card', () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     expect(rpc).toHaveBeenLastCalledWith(...respondedWith([{ env: null, name: 'obsidian-notes', status: 'approved' }]))
 
-    fireEvent.click(row('nvidia-app').getByRole('button', { name: 'Advanced' }))
+    fireEvent.click(row('vendorq-app').getByRole('button', { name: 'Advanced' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(rpc).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(row('nvidia-app').getByRole('button', { name: 'Advanced' }))
+    fireEvent.click(row('vendorq-app').getByRole('button', { name: 'Advanced' }))
     const dialog = within(screen.getByRole('dialog'))
     fireEvent.click(dialog.getByRole('combobox', { name: en.settings.plugins.installModal.profileLabel }))
     fireEvent.click(await screen.findByRole('option', { name: 'work' }))
@@ -292,7 +292,7 @@ describe('the catalog install card', () => {
       ...respondedWith([
         {
           env: { agent_half: '1', enable: '1', force: '1', ref: SHA, target_profile: 'work' },
-          name: 'nvidia-app',
+          name: 'vendorq-app',
           status: 'approved'
         }
       ])
@@ -304,16 +304,16 @@ describe('the catalog install card', () => {
 
     openCard({
       ...PAYLOAD,
-      targets: [NVIDIA_APP, { ...NVIDIA_APP, display: 'NVIDIA Broadcast', name: 'nvidia-broadcast' }, OBSIDIAN]
+      targets: [VENDORQ_APP, { ...VENDORQ_APP, display: 'VENDORQ Broadcast', name: 'vendorq-broadcast' }, OBSIDIAN]
     })
     pushFrame(
       [
-        { ...NVIDIA_APP, state: 'connected', tools },
+        { ...VENDORQ_APP, state: 'connected', tools },
         {
-          ...NVIDIA_APP,
-          detail: 'NVIDIA Broadcast is not running',
-          display: 'NVIDIA Broadcast',
-          name: 'nvidia-broadcast',
+          ...VENDORQ_APP,
+          detail: 'VENDORQ Broadcast is not running',
+          display: 'VENDORQ Broadcast',
+          name: 'vendorq-broadcast',
           state: 'failed'
         },
         { ...OBSIDIAN, state: 'skipped' }
@@ -321,26 +321,26 @@ describe('the catalog install card', () => {
       2
     )
 
-    expect(row('nvidia-app').getByText(/Installed · 12 tools/)).toBeTruthy()
-    expect(row('nvidia-app').queryByText('nvapp_client_tool_0')).toBeNull()
-    fireEvent.click(row('nvidia-app').getByRole('button', { name: 'show names' }))
-    expect(row('nvidia-app').getByText('nvapp_client_tool_0')).toBeTruthy()
-    expect(row('nvidia-broadcast').getByText(/NVIDIA Broadcast is not running/)).toBeTruthy()
+    expect(row('vendorq-app').getByText(/Installed · 12 tools/)).toBeTruthy()
+    expect(row('vendorq-app').queryByText('nvapp_client_tool_0')).toBeNull()
+    fireEvent.click(row('vendorq-app').getByRole('button', { name: 'show names' }))
+    expect(row('vendorq-app').getByText('nvapp_client_tool_0')).toBeTruthy()
+    expect(row('vendorq-broadcast').getByText(/VENDORQ Broadcast is not running/)).toBeTruthy()
     expect(row('obsidian-notes').getByText('Skipped')).toBeTruthy()
     expect(row('obsidian-notes').queryByRole('button')).toBeNull()
 
-    fireEvent.click(row('nvidia-broadcast').getByRole('button', { name: 'Try again' }))
+    fireEvent.click(row('vendorq-broadcast').getByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     expect(rpc).toHaveBeenLastCalledWith(
-      ...respondedWith([{ env: null, name: 'nvidia-broadcast', status: 'approved' }])
+      ...respondedWith([{ env: null, name: 'vendorq-broadcast', status: 'approved' }])
     )
   })
 
   it('hides the redundant per-row Skip button on a single-item card while keeping footer Not now', () => {
-    openCard({ ...PAYLOAD, targets: [NVIDIA_APP] })
+    openCard({ ...PAYLOAD, targets: [VENDORQ_APP] })
 
-    expect(row('nvidia-app').getByRole('button', { name: 'Install' })).toBeTruthy()
-    expect(row('nvidia-app').queryByRole('button', { name: 'Skip' })).toBeNull()
+    expect(row('vendorq-app').getByRole('button', { name: 'Install' })).toBeTruthy()
+    expect(row('vendorq-app').queryByRole('button', { name: 'Skip' })).toBeNull()
     expect(screen.getByRole('button', { name: en.connectors.skip })).toBeTruthy()
   })
 })
@@ -358,14 +358,14 @@ describe('the catalog install card’s plugin counters', () => {
 
   it('reports Install pressed on a plugin row', async () => {
     openCard()
-    fireEvent.click(row('nvidia-app').getByRole('button', { name: 'Install' }))
+    fireEvent.click(row('vendorq-app').getByRole('button', { name: 'Install' }))
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     expect(noteChatPluginCardInstallClicked).toHaveBeenCalledWith(SESSION_ID)
   })
 
   it('reports Install pressed from Advanced on a plugin row', async () => {
     openCard()
-    fireEvent.click(row('nvidia-app').getByRole('button', { name: 'Advanced' }))
+    fireEvent.click(row('vendorq-app').getByRole('button', { name: 'Advanced' }))
     const dialog = within(await screen.findByRole('dialog'))
     fireEvent.click(dialog.getByRole('button', { name: 'Install' }))
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))

@@ -23,9 +23,9 @@ class _Agent:
     log_prefix = ""
     verbose = False
     verbose_logging = False
-    provider = "openrouter"
+    provider = "vendorc"
     model = "gpt-5-turbo"
-    base_url = "https://openrouter.ai/api/v1"
+    base_url = "https://vendorc.ai/api/v1"
     max_iterations = 30
     suppress_status_output = True
     _fallback_chain = ()
@@ -53,13 +53,13 @@ class _Http(Exception):
         self.status_code = status_code
 
 
-def _nonretryable(status, message, provider="openrouter", model="gpt-5-turbo", agent=None):
+def _nonretryable(status, message, provider="vendorc", model="gpt-5-turbo", agent=None):
     error = _Http(status, message)
     classified = classify_api_error(error, provider=provider, model=model)
     return nonretryable_client_error_result(
         agent or _Agent(), error, classified, status_code=status, api_kwargs=None, api_messages=[], messages=[],
         conversation_history=None, api_call_count=1, approx_tokens=10, provider=provider,
-        base_url="https://openrouter.ai/api/v1", model=model,
+        base_url="https://vendorc.ai/api/v1", model=model,
     )
 
 
@@ -69,7 +69,7 @@ def test_model_not_found_chat_text_points_at_model_picker_not_http():
     assert "/model" in text and "gpt-5-turbo" in text
     assert not text.startswith("HTTP")
     assert result["failure_reason"] == "model_not_found"
-    assert build_error_surface_from_result(result, provider="openrouter")["retryable"] is False
+    assert build_error_surface_from_result(result, provider="vendorc")["retryable"] is False
 
 
 
@@ -89,25 +89,25 @@ def test_oauth_rejection_chat_text_names_the_provider_slug_and_the_failing_profi
 
     result = _nonretryable(
         401, "HTTP 401: Encountered invalidated oauth token for user, failing request (code: token_revoked)",
-        provider="openai-codex", model="gpt-5.6-sol", agent=_Recorder(),
+        provider="vendorac", model="gpt-5.6-sol", agent=_Recorder(),
     )
     text = result["final_response"]
-    assert "`hermes -p codex auth add openai-codex --type oauth`" in text
+    assert "`hermes -p codex auth add vendorac --type oauth`" in text
     assert "<provider>" not in text
     assert "token_revoked" in text  # the raw error survives for the judge to quote
     # The CLI 💡 hint names the same command; it no longer sends the user to a bare `hermes auth`.
     cli_hint = "\n".join(hints)
-    assert "`hermes -p codex auth add openai-codex --type oauth`" in cli_hint, cli_hint
+    assert "`hermes -p codex auth add vendorac --type oauth`" in cli_hint, cli_hint
     assert "`hermes auth`" not in cli_hint, cli_hint
 
 
 def test_max_retries_exhausted_chat_text_has_next_step_and_no_mechanism_lead():
     error = _Http(503, "HTTP 503: upstream unavailable")
-    classified = classify_api_error(error, provider="openrouter", model="m")
+    classified = classify_api_error(error, provider="vendorc", model="m")
     result = max_retries_exhausted_result(
         _Agent(), error, classified, attempts=3, is_rate_limited=False, error_msg=str(error).lower(),
         api_kwargs=None, api_messages=[], messages=[], conversation_history=None, api_call_count=1,
-        approx_tokens=10, provider="openrouter", base_url="https://openrouter.ai/api/v1", model="m",
+        approx_tokens=10, provider="vendorc", base_url="https://vendorc.ai/api/v1", model="m",
     )
     text = result["final_response"]
     assert "/retry" in text and "/model" in text
@@ -126,13 +126,13 @@ def test_exhausted_plan_quota_429_names_the_reset_window_not_wait_a_minute():
                       "resets_in_seconds": 30995, "plan_type": "pro"}}
     response = httpx.Response(429, json=body, request=httpx.Request("POST", "https://chatgpt.com/backend-api/codex/responses"))
     error = openai.RateLimitError(f"Error code: 429 - {body}", response=response, body=body)
-    classified = classify_api_error(error, provider="openai-codex", model="gpt-5.3-codex")
+    classified = classify_api_error(error, provider="vendorac", model="gpt-5.3-codex")
     agent = _Agent()
     agent._summarize_api_error = ApiErrorSummaryMixin._summarize_api_error
     result = max_retries_exhausted_result(
         agent, error, classified, attempts=3, is_rate_limited=True, error_msg=str(error).lower(),
         api_kwargs=None, api_messages=[], messages=[], conversation_history=None, api_call_count=3,
-        approx_tokens=10, provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex", model="gpt-5.3-codex",
+        approx_tokens=10, provider="vendorac", base_url="https://chatgpt.com/backend-api/codex", model="gpt-5.3-codex",
     )
     text = result["final_response"]
     assert result["error"] == "HTTP 429: The usage limit has been reached"
@@ -141,10 +141,10 @@ def test_exhausted_plan_quota_429_names_the_reset_window_not_wait_a_minute():
     # A throttle with no reset window keeps the short-wait copy.
     short = _Http(429, "HTTP 429: Rate limit exceeded")
     plain = max_retries_exhausted_result(
-        _Agent(), short, classify_api_error(short, provider="openrouter", model="m"), attempts=3,
+        _Agent(), short, classify_api_error(short, provider="vendorc", model="m"), attempts=3,
         is_rate_limited=True, error_msg=str(short).lower(), api_kwargs=None, api_messages=[], messages=[],
-        conversation_history=None, api_call_count=3, approx_tokens=10, provider="openrouter",
-        base_url="https://openrouter.ai/api/v1", model="m",
+        conversation_history=None, api_call_count=3, approx_tokens=10, provider="vendorc",
+        base_url="https://vendorc.ai/api/v1", model="m",
     )
     assert "Wait a minute" in plain["final_response"] and "resets in" not in plain["final_response"]
 
@@ -225,53 +225,53 @@ def test_model_caused_codes_stay_on_the_provider_layer_and_runtime_codes_on_gate
     assert layers["session_busy"] == layers["loop_error"] == LAYER_GATEWAY
 
 
-def _anthropic_agent(token):
-    """An agent on Anthropic whose OAuth verdict comes from the adapter's own route predicate."""
-    from agent.anthropic_credentials import anthropic_route_is_oauth
+def _vendora_agent(token):
+    """An agent on Vendora whose OAuth verdict comes from the adapter's own route predicate."""
+    from agent.vendora_credentials import vendora_route_is_oauth
 
-    class _AnthropicAgent(_Agent):
-        provider = "anthropic"
-        model = "claude-sonnet-4-6"
-        base_url = "https://api.anthropic.com"
+    class _VendoraAgent(_Agent):
+        provider = "vendora"
+        model = "vendorb-sonnet-4-6"
+        base_url = "https://api.vendora.com"
         _credential_pool = None
-        _is_anthropic_oauth = anthropic_route_is_oauth("https://api.anthropic.com", token, provider="anthropic")
+        _is_vendora_oauth = vendora_route_is_oauth("https://api.vendora.com", token, provider="vendora")
 
-    return _AnthropicAgent()
+    return _VendoraAgent()
 
 
 @pytest.mark.parametrize("token, signed_in", [
-    ("sk-ant-oat01-" + "x" * 40, True),   # Claude Code / Hermes login, or an ANTHROPIC_TOKEN setup-token
+    ("sk-ant-oat01-" + "x" * 40, True),   # Vendorb Code / Hermes login, or an VENDORA_TOKEN setup-token
     ("sk-ant-api03-" + "k" * 40, False),  # a Console API key keeps the key copy
 ])
-def test_anthropic_401_on_a_sign_in_gets_relogin_copy_not_api_key_copy(token, signed_in, monkeypatch, tmp_path):
-    """Anthropic sits on the API-keys tab, but a rejected OAuth grant is fixed by signing in
+def test_vendora_401_on_a_sign_in_gets_relogin_copy_not_api_key_copy(token, signed_in, monkeypatch, tmp_path):
+    """Vendora sits on the API-keys tab, but a rejected OAuth grant is fixed by signing in
     again, not by `hermes setup` or a key field (#158828)."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     result = _nonretryable(
         401, "HTTP 401: {'type': 'error', 'error': {'type': 'authentication_error', "
              "'message': 'OAuth access token is invalid'}}",
-        provider="anthropic", model="claude-sonnet-4-6", agent=_anthropic_agent(token),
+        provider="vendora", model="vendorb-sonnet-4-6", agent=_vendora_agent(token),
     )
     text = result["final_response"]
-    surface = build_error_surface_from_result(result, provider="anthropic")
+    surface = build_error_surface_from_result(result, provider="vendora")
     if signed_in:
-        assert "rejected your sign-in" in text and "`hermes auth add anthropic --type oauth`" in text
+        assert "rejected your sign-in" in text and "`hermes auth add vendora --type oauth`" in text
         assert "hermes setup" not in text and "API key" not in text
         assert surface["auth_kind"] == "oauth" and "api_key_env" not in surface
     else:
         assert "rejected your API key" in text
-        assert surface["auth_kind"] == "api_key" and surface["api_key_env"] == "ANTHROPIC_API_KEY"
+        assert surface["auth_kind"] == "api_key" and surface["api_key_env"] == "VENDORA_API_KEY"
 
 
 def test_relogin_hint_follows_the_turn_agents_credential_only_for_its_own_provider(monkeypatch, tmp_path):
-    """The gateway 401 status hint names the sign-in for an OAuth Anthropic turn; a pooled OAuth
+    """The gateway 401 status hint names the sign-in for an OAuth Vendora turn; a pooled OAuth
     row on a fallback provider never re-labels the provider that failed."""
     from agent.turn_failure_copy import relogin_command_hint
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    signed_in = _anthropic_agent("sk-ant-oat01-" + "x" * 40)
-    assert relogin_command_hint("anthropic", signed_in) == "hermes auth add anthropic --type oauth"
-    assert relogin_command_hint("anthropic") == "hermes auth add anthropic"
-    fallback = SimpleNamespace(provider="openrouter", _is_anthropic_oauth=True,
+    signed_in = _vendora_agent("sk-ant-oat01-" + "x" * 40)
+    assert relogin_command_hint("vendora", signed_in) == "hermes auth add vendora --type oauth"
+    assert relogin_command_hint("vendora") == "hermes auth add vendora"
+    fallback = SimpleNamespace(provider="vendorc", _is_vendora_oauth=True,
                                _credential_pool=SimpleNamespace(current=lambda: SimpleNamespace(auth_type="oauth")))
-    assert relogin_command_hint("anthropic", fallback) == "hermes auth add anthropic"
+    assert relogin_command_hint("vendora", fallback) == "hermes auth add vendora"

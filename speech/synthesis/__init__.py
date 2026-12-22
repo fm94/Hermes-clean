@@ -1,8 +1,8 @@
 """Text-to-speech engines behind the ``text_to_speech`` tool and the voice surfaces.
 
 - ``delivery``: output post-processing, container repair and delivery files.
-- ``providers``: cloud backends (Edge, ElevenLabs, xAI, MiniMax, Mistral, Gemini).
-- ``openai_compatible``: OpenAI and DeepInfra backends and the managed-gateway route.
+- ``providers``: cloud backends (Edge, Vendorz, vendorf, Vendorak, Vendorg, Vendord).
+- ``openai_compatible``: OpenAI and Vendorl backends and the managed-gateway route.
 - ``local``: local backends (Piper, KittenTTS, NeuTTS).
 - ``neutts_synth``: the NeuTTS child script, run by file path from ``local``.
 - ``plugins``: dispatch to plugin TTS providers.

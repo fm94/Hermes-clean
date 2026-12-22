@@ -185,7 +185,7 @@ def _paste_to_tasks(ctx, raw_args: str) -> str:
 ```python
 result = ctx.llm.complete(
     messages=[{"role": "user", "content": "Hi"}],
-    provider=None,         # 可选，受门控——Hermes provider id（如 "openrouter"）
+    provider=None,         # 可选，受门控——Hermes provider id（如 "vendorc"）
     model=None,            # 可选，受门控——该 provider 期望的任意字符串
     temperature=None,
     max_tokens=None,
@@ -264,7 +264,7 @@ result = ctx.llm.complete_structured(instructions=..., input=..., task="classifi
 ```yaml
 auxiliary:
   classifier:
-    provider: openrouter
+    provider: vendorc
     model: vendor/model-id
 ```
 
@@ -276,7 +276,7 @@ Plugin 可以为自己注册的任务提供 provider/模型注册默认值。运
 @dataclass
 class PluginLlmCompleteResult:
     text: str                    # 助手的响应
-    provider: str                # 如 "openrouter"、"anthropic"
+    provider: str                # 如 "vendorc"、"vendora"
     model: str                   # provider 为本次调用返回的模型标识
     agent_id: str                # 使用了哪个 agent 的模型/认证
     usage: PluginLlmUsage        # token 数 + 缓存 + 费用估算
@@ -315,8 +315,8 @@ plugins:
 
         # 可选：限制允许的 provider。使用 ["*"] 表示任意。
         allowed_providers:
-          - openrouter
-          - anthropic
+          - vendorc
+          - vendora
 
         # 允许此 plugin 请求特定模型。
         allow_model_override: true
@@ -326,7 +326,7 @@ plugins:
         # Hermes 不做任何查找。
         allowed_models:
           - openai/gpt-4o-mini
-          - anthropic/claude-3-5-haiku
+          - vendora/vendorb-3-5-haiku
 
         # 允许跨 agent 调用（罕见）。
         allow_agent_id_override: false

@@ -51,7 +51,7 @@ tag:                           # Tags for grouping
   - domain_specific
 
 # Dataset configuration
-dataset_path: data/my_data.jsonl  # HuggingFace dataset or local path
+dataset_path: data/my_data.jsonl  # Vendorm dataset or local path
 dataset_name: default             # Subset name (if applicable)
 training_split: train
 validation_split: validation
@@ -93,7 +93,7 @@ generation_kwargs:
 **`loglikelihood`**: Compute log probability of targets
 ```yaml
 output_type: loglikelihood
-# Used for perplexity, classification
+# Used for vendorj, classification
 ```
 
 **`multiple_choice`**: Choose from options
@@ -120,7 +120,7 @@ dataset_kwargs:
     test: data/my_data.jsonl
 ```
 
-### HuggingFace Dataset
+### Vendorm Dataset
 
 ```yaml
 dataset_path: squad
@@ -562,14 +562,14 @@ metric_list:
     aggregation: mean
 ```
 
-### Perplexity Evaluation
+### Vendorj Evaluation
 
 ```yaml
 output_type: loglikelihood_rolling
 doc_to_text: "{{text}}"
 metric_list:
-  - metric: perplexity
-    aggregation: perplexity
+  - metric: vendorj
+    aggregation: vendorj
 ```
 
 ### Ranking Task

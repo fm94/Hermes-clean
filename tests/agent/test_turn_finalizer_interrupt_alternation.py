@@ -4,7 +4,7 @@ When a turn is interrupted via ``/stop`` right after a tool completes — but
 before the assistant streams any final text — the transcript tail is a raw
 ``tool`` message. Persisting that tail unmodified means the next user message
 lands as ``... tool → user``, a role-alternation violation that strict
-providers (Gemini, Claude) react to by hallucinating a continuation of the
+providers (Vendord, Vendorb) react to by hallucinating a continuation of the
 user's message before transitioning into the assistant persona.
 
 ``finalize_turn`` closes the tool-call sequence on interrupt by appending a

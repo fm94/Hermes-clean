@@ -37,11 +37,11 @@ def _make_agent(tmp_path, tag):
     db = storage_handle(Path(tmp_path) / f"home-{tag}")
     session_id = f"STALL_DETERMINISTIC_{tag}"
     seed_session(db, session_id, "cli")
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=db, session_id=session_id, skip_context_files=True, skip_memory=True,
         )
     agent._compression_feasibility_checked = True

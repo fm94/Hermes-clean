@@ -397,11 +397,11 @@ export const arCommandCenter = {
       QQ_ALLOW_ALL_USERS: {
         label: 'السماح لكل مستخدمي QQ'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         label: 'قناة QQ الرئيسية',
         help: 'القناة أو المجموعة الافتراضية لتسليم cron.'
       },
-      QQBOT_HOME_CHANNEL_NAME: {
+      VENDORBB_HOME_CHANNEL_NAME: {
         label: 'اسم قناة QQ الرئيسية'
       },
       SLACK_BOT_TOKEN: {

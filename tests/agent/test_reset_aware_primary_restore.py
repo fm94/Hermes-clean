@@ -3,7 +3,7 @@ rate-limit window actually resets.
 
 ``restore_primary_runtime`` retries the primary at the top of every turn
 once the 60s ``_rate_limited_until`` cooldown clears.  For transient 429s
-that is correct, but subscription-window limits (Claude Pro/Max 5-hour
+that is correct, but subscription-window limits (Vendorb Pro/Max 5-hour
 windows, ChatGPT weekly caps) report reset times hours or days away.  The
 credential pool already knows that timestamp (``last_error_reset_at``),
 and until it elapses every restore attempt is a guaranteed failure that
@@ -34,7 +34,7 @@ from agent.credential_pool import (
 # =============================================================================
 
 def _entry(
-    provider="openrouter",
+    provider="vendorc",
     id="cred-1",
     status=STATUS_OK,
     reset_at=None,
@@ -118,7 +118,7 @@ def _make_agent(fallback_model=None):
 def _activate_fallback(agent):
     mock_client = MagicMock()
     mock_client.api_key = "fallback-key-1234"
-    mock_client.base_url = "https://openrouter.ai/api/v1"
+    mock_client.base_url = "https://vendorc.ai/api/v1"
     with patch(
         "agent.auxiliary_client.resolve_provider_client",
         return_value=(mock_client, None),
@@ -135,7 +135,7 @@ class TestNextAvailableAt:
     def test_all_exhausted_returns_earliest_reset(self):
         now = time.time()
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [
                 _entry(id="a", status=STATUS_EXHAUSTED, reset_at=now + 7200, error_code=429),
                 _entry(id="b", status=STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429),
@@ -146,7 +146,7 @@ class TestNextAvailableAt:
     def test_available_entry_returns_none(self):
         now = time.time()
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [
                 _entry(id="a", status=STATUS_OK),
                 _entry(id="b", status=STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429),
@@ -159,7 +159,7 @@ class TestNextAvailableAt:
         so the pool reports available (None) even without clear_expired."""
         now = time.time()
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [_entry(id="a", status=STATUS_EXHAUSTED, reset_at=now - 10, error_code=429)],
         )
         assert pool.next_available_at() is None
@@ -167,7 +167,7 @@ class TestNextAvailableAt:
     def test_exhausted_without_timestamps_returns_none(self):
         """No reset info at all -> None (fail open), not a guess."""
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [_entry(id="a", status=STATUS_EXHAUSTED, reset_at=None, status_at=None)],
         )
         assert pool.next_available_at() is None
@@ -176,7 +176,7 @@ class TestNextAvailableAt:
         """Without an explicit reset_at, last_status_at + TTL is the estimate."""
         now = time.time()
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [_entry(id="a", status=STATUS_EXHAUSTED, status_at=now, error_code=429)],
         )
         result = pool.next_available_at()
@@ -186,23 +186,23 @@ class TestNextAvailableAt:
     def test_dead_only_returns_none(self):
         """DEAD entries never re-enter via TTL; report no wait info."""
         pool = CredentialPool(
-            "openrouter",
+            "vendorc",
             [_entry(id="a", status=STATUS_DEAD, status_at=time.time())],
         )
         assert pool.next_available_at() is None
 
     def test_empty_pool_returns_none(self):
-        pool = CredentialPool("openrouter", [])
+        pool = CredentialPool("vendorc", [])
         assert pool.next_available_at() is None
 
     def test_endpoint_url_counts_only_the_entries_serving_it(self):
         """Another endpoint's entries neither make the pool available nor bring its reset forward."""
         now = time.time()
         here, there = "https://api.example.com/v1", "https://other.example.com/v1"
-        pool = CredentialPool("deepseek", [
-            replace(_entry("deepseek", "a", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=here),
-            replace(_entry("deepseek", "b", STATUS_OK), base_url=there),
-            replace(_entry("deepseek", "c", STATUS_EXHAUSTED, reset_at=now + 60, error_code=429), base_url=there),
+        pool = CredentialPool("vendorad", [
+            replace(_entry("vendorad", "a", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=here),
+            replace(_entry("vendorad", "b", STATUS_OK), base_url=there),
+            replace(_entry("vendorad", "c", STATUS_EXHAUSTED, reset_at=now + 60, error_code=429), base_url=there),
         ])
         assert pool.next_available_at() is None
         assert pool.next_available_at(endpoint_url=here) == now + 3600
@@ -213,10 +213,10 @@ class TestNextAvailableAt:
         another endpoint's cooling entry keeps its single-use grant."""
         now = time.time()
         here, there = "https://api.example.com/v1", "https://other.example.com/v1"
-        pool = CredentialPool("deepseek", [
-            replace(_entry("deepseek", "a", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=here),
-            replace(_entry("deepseek", "b", STATUS_OK), base_url=there),
-            replace(_entry("deepseek", "c", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=there),
+        pool = CredentialPool("vendorad", [
+            replace(_entry("vendorad", "a", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=here),
+            replace(_entry("vendorad", "b", STATUS_OK), base_url=there),
+            replace(_entry("vendorad", "c", STATUS_EXHAUSTED, reset_at=now + 3600, error_code=429), base_url=there),
         ])
         renewed = []
         with patch.object(pool, "_codex_probe_needs_grant", lambda entry: entry.id in ("a", "c")), \
@@ -228,7 +228,7 @@ class TestNextAvailableAt:
         """next_available_at must hold self._lock like every other
         _available_entries caller — a concurrent select()/rotation can
         otherwise tear self._entries mid-iteration (see has_available)."""
-        pool = CredentialPool("openrouter", [])
+        pool = CredentialPool("vendorc", [])
         held = {}
 
         original = pool._available_entries
@@ -263,7 +263,7 @@ class TestNextAvailableAt:
 # =============================================================================
 
 class TestResetAwareRestoreGate:
-    FB = {"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}
+    FB = {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}
 
     def test_stays_on_fallback_until_reset(self):
         agent = _make_agent(fallback_model=self.FB)
@@ -276,8 +276,8 @@ class TestResetAwareRestoreGate:
 
         assert agent._restore_primary_runtime() is False
         assert agent._fallback_activated is True
-        assert agent.provider == "openrouter"
-        assert agent.model == "anthropic/claude-sonnet-4"
+        assert agent.provider == "vendorc"
+        assert agent.model == "vendora/vendorb-sonnet-4"
 
     def test_restores_once_reset_elapsed(self):
         agent = _make_agent(fallback_model=self.FB)
@@ -324,7 +324,7 @@ class TestResetAwareRestoreGate:
         agent._rate_limited_until = 0
 
         # Attached pool is the fallback provider's (mismatch with "custom").
-        agent._credential_pool = _FakePool("openrouter", next_at=None)
+        agent._credential_pool = _FakePool("vendorc", next_at=None)
         primary_pool = _FakePool("custom", next_at=time.time() + 3600)
 
         with patch("agent.credential_pool.load_pool", return_value=primary_pool) as lp:

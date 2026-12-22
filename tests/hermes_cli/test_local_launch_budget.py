@@ -1,6 +1,6 @@
 """Launch windows are sized beside what other programs hold on the card, not from capacity alone.
 
-On a 32 GiB card, the capacity plan booted Qwen3.8 27B at 216K. That fit only while other
+On a 32 GiB card, the capacity plan booted Vendorag3.8 27B at 216K. That fit only while other
 programs held about 3.4 GiB or less. With 4.5-6.3 GiB held, Windows paged part of the model to
 host memory without an error, and decode fell from ~90 to ~24 tok/s. The window must shrink to
 what fits now, and the weights must stay on the GPU.
@@ -21,7 +21,7 @@ CARD_TOTAL = int(31.84 * GIB)
 CARD_CAPACITY = HardwareBudget(
     usable_vram_bytes=CARD_TOTAL - max(hardware._MARGIN_FLOOR, int(CARD_TOTAL * hardware._MARGIN_FRACTION)),
     total_device_bytes=CARD_TOTAL, ram_available_bytes=256 * GIB, uma=False)
-MODEL_ID = "Qwen3.8-27B-UD-Q4_K_M"
+MODEL_ID = "Vendorag3.8-27B-UD-Q4_K_M"
 
 
 @pytest.fixture
@@ -31,8 +31,8 @@ def hermes_home(tmp_path, monkeypatch):
 
 
 def _card(monkeypatch, others_gib: float, *, total: int = CARD_TOTAL):
-    monkeypatch.setattr(hardware, "_nvidia_vram",
-                        lambda: (total, total - int(others_gib * GIB), "NVIDIA GeForce RTX 5090", None))
+    monkeypatch.setattr(hardware, "_vendorq_vram",
+                        lambda: (total, total - int(others_gib * GIB), "VENDORQ GeForce RTX 5090", None))
 
 
 @pytest.fixture
@@ -63,12 +63,12 @@ def test_launch_budget_subtracts_other_programs_plus_headroom(monkeypatch):
 
 
 def test_launch_budget_reads_free_memory_on_a_vulkan_card(monkeypatch, tmp_path):
-    """Behind Vulkan/HIP (no nvidia-smi) the engine's own device probe reports free memory, and each
+    """Behind Vulkan/HIP (no vendorq-smi) the engine's own device probe reports free memory, and each
     launch asks again: the cached capacity probe predates programs that started since."""
     from hermes_cli.local_runtime import devices
 
     held_gib = [0.0]
-    monkeypatch.setattr(hardware, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hardware, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hardware, "_configured_engine",
                         lambda: SimpleNamespace(backend="vulkan", binary=tmp_path / "llama-server"))
     monkeypatch.setattr(hardware, "_accelerator_cache", {})
@@ -98,10 +98,10 @@ def test_launch_budget_counts_own_server_as_free(monkeypatch):
 
 def test_launch_budget_skips_unified_memory_and_failed_probes(monkeypatch):
     uma = replace(CARD_CAPACITY, uma=True)
-    monkeypatch.setattr(hardware, "_nvidia_vram", lambda: pytest.fail("UMA must not probe"))
+    monkeypatch.setattr(hardware, "_vendorq_vram", lambda: pytest.fail("UMA must not probe"))
     monkeypatch.setattr(hardware, "_windows_memory_status", lambda: None)  # Windows narrows by commit
     assert hardware.launch_budget(uma) is None
-    monkeypatch.setattr(hardware, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hardware, "_vendorq_vram", lambda: None)
     assert hardware.launch_budget(CARD_CAPACITY) is None
 
 
@@ -112,7 +112,7 @@ def _stage_27b(hermes_home, monkeypatch):
     """The real catalog entry (mmproj staged), priced from its catalog profile."""
     from hermes_cli.local_runtime import bootstrap, catalog, presets
 
-    entry = catalog.catalog_by_id()["qwen3.8-27b"]
+    entry = catalog.catalog_by_id()["vendorag3.8-27b"]
     variant = next(v for v in entry.variants if v.model_id == MODEL_ID)
     mdir = hermes_home / "models"
     mdir.mkdir(parents=True, exist_ok=True)
@@ -150,7 +150,7 @@ def test_27b_window_follows_other_programs(hermes_home, monkeypatch, others_gib,
     assert entry.window == window_k * 1024
     assert entry.spilled is False and "override-tensor" not in entry.keys
     assert entry.keys["ctx-size"] == str(window_k * 1024)
-    assert entry.keys["mmproj"].endswith("mmproj-Qwen3.8-27B-BF16.gguf")
+    assert entry.keys["mmproj"].endswith("mmproj-Vendorag3.8-27B-BF16.gguf")
 
 
 def test_busy_card_holds_the_floor_and_keeps_weights_on_the_gpu(hermes_home, monkeypatch):
@@ -184,7 +184,7 @@ def test_recommendations_still_price_against_capacity(hermes_home, monkeypatch):
     from hermes_cli.local_runtime import catalog
 
     _card(monkeypatch, 8.5)
-    entry = catalog.catalog_by_id()["qwen3.8-27b"]
+    entry = catalog.catalog_by_id()["vendorag3.8-27b"]
     variant = next(v for v in entry.variants if v.model_id == MODEL_ID)
     assert entry.launch_plan(variant, CARD_CAPACITY).decision.window == 216 * 1024
 
@@ -209,9 +209,9 @@ def test_boot_keeps_capacity_when_the_probe_fails(hermes_home, monkeypatch, capa
     mdir, _gguf = _stage_27b(hermes_home, monkeypatch)
 
     def boom():
-        raise OSError("nvidia-smi vanished")
+        raise OSError("vendorq-smi vanished")
 
-    monkeypatch.setattr(hardware, "_nvidia_vram", boom)
+    monkeypatch.setattr(hardware, "_vendorq_vram", boom)
     path = hermes_home / "presets.ini"
     assert bootstrap._generate_presets(mdir, path) == path
     assert presets.read_preset_decisions(path)[MODEL_ID].window == 216 * 1024
@@ -295,7 +295,7 @@ def test_a_replan_keeps_the_draft_the_serving_engine_loads(hermes_home, monkeypa
     from hermes_cli.local_runtime import bootstrap, catalog
 
     mdir, _gguf = _stage_27b(hermes_home, monkeypatch)
-    draft = catalog.catalog_by_id()["qwen3.8-27b"].draft
+    draft = catalog.catalog_by_id()["vendorag3.8-27b"].draft
     (bootstrap.assets_dir() / draft.local_name).touch()
     engine = SimpleNamespace(tag="b11671")
     monkeypatch.setattr(bootstrap, "_SERVING_ENGINE", engine)

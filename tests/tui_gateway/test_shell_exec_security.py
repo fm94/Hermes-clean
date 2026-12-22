@@ -26,7 +26,7 @@ def test_shell_exec_scrubs_child_env_and_force_redacts_rpc_output(monkeypatch):
             stderr=f"diagnostic {secret}",
         )
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", secret)
+    monkeypatch.setenv("VENDORC_API_KEY", secret)
     monkeypatch.setattr(redact, "_REDACT_ENABLED", False)
     monkeypatch.setattr(server.subprocess, "run", fake_run)
 
@@ -34,7 +34,7 @@ def test_shell_exec_scrubs_child_env_and_force_redacts_rpc_output(monkeypatch):
         {"id": "security", "method": "shell.exec", "params": {"command": "echo safe"}}
     )
 
-    assert "OPENROUTER_API_KEY" not in captured["env"]
+    assert "VENDORC_API_KEY" not in captured["env"]
     assert secret not in response["result"]["stdout"]
     assert secret not in response["result"]["stderr"]
     assert "visible" in response["result"]["stdout"]

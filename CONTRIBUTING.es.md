@@ -139,7 +139,7 @@ hermes-agent/
 │   ├── config.py                 # Gestión de configuración, migración, definiciones de variables de entorno
 │   ├── setup.py                  # Asistente de configuración interactivo
 │   ├── auth.py                   # Resolución de proveedor, OAuth, Nous Portal
-│   ├── models.py                 # Listas de selección de modelos de OpenRouter
+│   ├── models.py                 # Listas de selección de modelos de Vendorc
 │   ├── banner.py                 # Banner de bienvenida, arte ASCII
 │   ├── commands.py               # Registro central de comandos de barra (CommandDef), autocompletado, ayudantes del gateway
 │   ├── callbacks.py              # Callbacks interactivos (aclarar, sudo, aprobación)
@@ -152,7 +152,7 @@ hermes-agent/
 │   ├── approval.py               # Detección de comandos peligrosos + aprobación por sesión
 │   ├── terminal_tool.py          # Orquestación del terminal (sudo, ciclo de vida del entorno, backends)
 │   ├── file_operations.py        # read_file, write_file, búsqueda, patch, etc.
-│   ├── web_tools.py              # web_search, web_extract (Paralelo/Firecrawl + resumición Gemini)
+│   ├── web_tools.py              # web_search, web_extract (Paralelo/Vendoraa + resumición Vendord)
 │   ├── vision_tools.py           # Análisis de imágenes a través de modelos multimodales
 │   ├── delegate_task_tool.py     # La herramienta delegate_task (los subagentes se crean y ejecutan en agent/subagents/)
 │   ├── code_execution_tool.py    # Python sandboxado con acceso a herramientas vía RPC
@@ -226,7 +226,7 @@ Mensaje del usuario → AIAgent._run_agent_loop()
 - **Persistencia de sesión**: Todas las conversaciones se almacenan en SQLite a través de la interfaz de almacenamiento (`persistence/`, abierta con `persistence_assembly.open_persistence`) con búsqueda de texto completo y títulos de sesión únicos.
 - **Inyección efímera**: Los prompts del sistema y los mensajes de relleno se inyectan en el momento de la llamada API, nunca se persisten en la base de datos ni en los logs.
 - **Abstracción de proveedor**: El agente funciona con cualquier API compatible con OpenAI. La resolución del proveedor ocurre en el momento de la inicialización.
-- **Enrutamiento de proveedor**: Al usar OpenRouter, `provider_routing` en config.yaml controla la selección del proveedor.
+- **Enrutamiento de proveedor**: Al usar Vendorc, `provider_routing` en config.yaml controla la selección del proveedor.
 
 ---
 

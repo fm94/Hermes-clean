@@ -26,7 +26,7 @@ vi.mock('@/hermes', async () => ({
   getHermesConfigSchema: () => Promise.resolve({ fields: {} }),
   saveHermesConfig: (config: unknown, profile?: string, options?: unknown) =>
     saveHermesConfig(config, profile, options),
-  getElevenLabsVoices: () => Promise.resolve({ available: false }),
+  getVendorzVoices: () => Promise.resolve({ available: false }),
   getTerminalBackends: () => Promise.resolve({ backends: [] }),
   getStatus: () => Promise.resolve({ config_unset: [] }),
   getToolsetConfig: (name: string, scope?: unknown) => getToolsetConfig(name, scope),
@@ -76,7 +76,7 @@ beforeAll(async () => {
   }
 }, 60_000)
 
-const ROWS = { 'Local Whisper': 'local', Groq: 'groq', OpenAI: 'openai', 'Mistral Voxtral': 'mistral' } as const
+const ROWS = { 'Local Whisper': 'local', Vendorh: 'vendorh', OpenAI: 'openai', 'Vendorg Voxtral': 'vendorg' } as const
 type RowName = keyof typeof ROWS
 const LABELS: Record<string, string> = Object.fromEntries(Object.entries(ROWS).map(([name, value]) => [value, name]))
 
@@ -142,7 +142,7 @@ beforeEach(() => {
     has_category: true,
     selection_keys: ['stt.provider'],
     // As the backend: an unset provider is autodetect, and it is off with speech-to-text off.
-    stt_auto_provider: disk.stt.provider ? null : disk.stt.enabled === false ? 'disabled' : 'groq',
+    stt_auto_provider: disk.stt.provider ? null : disk.stt.enabled === false ? 'disabled' : 'vendorh',
     providers: Object.entries(ROWS).map(([name, value]) => ({
       name,
       stt_provider: value,
@@ -246,7 +246,7 @@ async function expectPageShowsDisk() {
   const provider = disk.stt.provider
 
   await waitFor(async () =>
-    expect((await providerBox()).textContent).toContain(provider ? LABELS[String(provider)] : 'Automatic: Groq')
+    expect((await providerBox()).textContent).toContain(provider ? LABELS[String(provider)] : 'Automatic: Vendorh')
   )
 }
 
@@ -378,7 +378,7 @@ describe('the STT provider is written only by the backend', () => {
   it('S5: a refused pick with an edit queued behind it never reaches disk', async () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await typeLanguage('en')
     await pause(800)
@@ -390,13 +390,13 @@ describe('the STT provider is written only by the backend', () => {
     await expectPageShowsDisk()
   })
 
-  it('S2b: Groq ok, then OpenAI and Mistral refused, with an edit queued, ends on Groq', async () => {
+  it('S2b: Vendorh ok, then OpenAI and Vendorg refused, with an edit queued, ends on Vendorh', async () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await pick(/OpenAI/)
-    await pick(/Mistral/)
+    await pick(/Vendorg/)
     await typeLanguage('fr')
     await pause(800)
     await settleNext(true)
@@ -404,7 +404,7 @@ describe('the STT provider is written only by the backend', () => {
     await settleNext(false)
     await quiesce()
 
-    expect(disk.stt).toMatchObject({ provider: 'groq', language: 'fr' })
+    expect(disk.stt).toMatchObject({ provider: 'vendorh', language: 'fr' })
     expect(sentProvider()).toBe(false)
     await expectPageShowsDisk()
   })
@@ -412,7 +412,7 @@ describe('the STT provider is written only by the backend', () => {
   it('of two accepted picks with an edit between them, the later one stays', async () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await pick(/OpenAI/)
     await settleNext(true)
@@ -429,7 +429,7 @@ describe('the STT provider is written only by the backend', () => {
   it('a config.yaml command provider chosen while a pick is in flight is written after it', async () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await pick(/mycmd/i)
     await settleNext(true)
@@ -442,14 +442,14 @@ describe('the STT provider is written only by the backend', () => {
   it('settings imported while a pick is in flight write their provider after it', async () => {
     const { container } = renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await pick(/OpenAI/)
     await settleNext(true)
     await waitFor(() => expect(picks).toHaveLength(2))
 
     const file = new File(
-      [JSON.stringify({ stt: { enabled: true, provider: 'groq', language: 'de' } })],
+      [JSON.stringify({ stt: { enabled: true, provider: 'vendorh', language: 'de' } })],
       'settings.json',
       {
         type: 'application/json'
@@ -460,7 +460,7 @@ describe('the STT provider is written only by the backend', () => {
     await settleNext(true)
     await quiesce()
 
-    expect(disk.stt).toMatchObject({ provider: 'groq', language: 'de' })
+    expect(disk.stt).toMatchObject({ provider: 'vendorh', language: 'de' })
     await expectPageShowsDisk()
   })
 
@@ -498,7 +498,7 @@ describe('the STT provider is written only by the backend', () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
     const input = await languageInput()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
     await settleNext(true)
 
@@ -510,7 +510,7 @@ describe('the STT provider is written only by the backend', () => {
     fireEvent.change(input, { target: { value: 'en' } })
     await quiesce()
 
-    expect(disk.stt).toMatchObject({ provider: 'groq', language: 'en' })
+    expect(disk.stt).toMatchObject({ provider: 'vendorh', language: 'en' })
     expect(sentProvider()).toBe(false)
     await expectPageShowsDisk()
   })
@@ -523,26 +523,26 @@ describe('the STT provider is written only by the backend', () => {
     await expectPageShowsDisk()
     await importFile(container, { stt: { language: 'de' }, toolsets: [] })
     await waitFor(() => expect(confirm).toHaveBeenCalled())
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await settleNext(true)
     await pause(100)
     answer(true)
     await quiesce()
 
-    expect(disk.stt).toMatchObject({ provider: 'groq', language: 'de' })
+    expect(disk.stt).toMatchObject({ provider: 'vendorh', language: 'de' })
     await expectPageShowsDisk()
   })
 
   it('F: an import naming the in-flight pick still lands when that pick is refused', async () => {
     const { container } = renderVoiceSettings()
     await expectPageShowsDisk()
-    await pick(/Groq/)
+    await pick(/Vendorh/)
     await waitFor(() => expect(picks).toHaveLength(1))
-    await importFile(container, { stt: { enabled: true, provider: 'groq', language: 'de' } })
+    await importFile(container, { stt: { enabled: true, provider: 'vendorh', language: 'de' } })
     await settleNext(false)
     await quiesce()
 
-    expect(disk.stt).toMatchObject({ provider: 'groq', language: 'de' })
+    expect(disk.stt).toMatchObject({ provider: 'vendorh', language: 'de' })
     await expectPageShowsDisk()
   })
 
@@ -586,7 +586,7 @@ describe('the STT provider is written only by the backend', () => {
 
     // Clearing Enabled Toolsets asks first; cancelling must stop the provider write too.
     const file = new File(
-      [JSON.stringify({ stt: { enabled: true, provider: 'groq' }, toolsets: [] })],
+      [JSON.stringify({ stt: { enabled: true, provider: 'vendorh' }, toolsets: [] })],
       'settings.json',
       {
         type: 'application/json'

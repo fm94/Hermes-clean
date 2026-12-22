@@ -89,15 +89,15 @@ Shows full app info including input/output schema.
 - `falai/flux-dev-lora` - FLUX.2 Dev (high quality)
 - `falai/flux-2-klein-lora` - FLUX.2 Klein (fastest)
 - `infsh/sdxl` - Stable Diffusion XL
-- `google/gemini-3-pro-image-preview` - Gemini 3 Pro
-- `xai/grok-imagine-image` - Grok image generation
+- `google/vendord-3-pro-image-preview` - Vendord 3 Pro
+- `vendorf/vendore-imagine-image` - Vendore image generation
 
 ### Video Generation
 - `google/veo-3-1-fast` - Veo 3.1 Fast
 - `google/veo-3` - Veo 3
-- `bytedance/seedance-1-5-pro` - Seedance 1.5 Pro
+- `vendorar/seedance-1-5-pro` - Seedance 1.5 Pro
 - `infsh/ltx-video-2` - LTX Video 2 (with audio)
-- `bytedance/omnihuman-1-5` - OmniHuman avatar
+- `vendorar/omnihuman-1-5` - OmniHuman avatar
 
 ### Audio
 - `infsh/dia-tts` - Conversational TTS

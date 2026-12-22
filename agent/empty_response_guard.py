@@ -1,8 +1,8 @@
 """Deterministic-empty detection and cost-aware retry budgets.
 
 On an empty completion the loop retries up to 3 times, then walks the fallback chain —
-each attempt re-bills the full input. Signaled refusals (``content_filter``, Anthropic
-``refusal``, Bedrock guardrails) are already terminal; this handles *unsignaled* empties
+each attempt re-bills the full input. Signaled refusals (``content_filter``, Vendora
+``refusal``, Vendorn guardrails) are already terminal; this handles *unsignaled* empties
 (success, zero output tokens, generic finish reason — typical of portal-proxied refusals).
 
 Two independent guards, both failing OPEN to legacy behaviour:

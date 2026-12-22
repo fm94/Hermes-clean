@@ -1,6 +1,6 @@
 """Provider API error summarising for ``AIAgent``.
 
-Entitlement-failure detection, xAI subscription decoration, structured-detail coercion, and log-safe
+Entitlement-failure detection, vendorf subscription decoration, structured-detail coercion, and log-safe
 redaction of provider error payloads.
 Extracted from ``run_agent.py``; every method resolves through ``AIAgent``'s MRO unchanged.
 """
@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional
 
 from agent.redact import redact_sensitive_text
 
-# Substrings of the plain ``ValueError`` jiter (the openai/anthropic SDKs' SSE JSON parser)
+# Substrings of the plain ``ValueError`` jiter (the openai/vendora SDKs' SSE JSON parser)
 # raises for a truncated/corrupted event-stream frame — wire trouble, not local validation
 # (#65147). Serde-style vocabulary anchored on the "at line" suffix; classify through
 # ``is_provider_stream_parse_error`` rather than scanning this tuple directly.
@@ -49,23 +49,23 @@ _NETWORK_RESOLUTION_MARKERS = (
     "no address associated with hostname",
     "network is unreachable",
 )
-_XAI_ENTITLEMENT_HINT = (
-    " — xAI rejected this OAuth account. NOTE: X Premium+ does NOT "
-    "include xAI API access — only standalone SuperGrok subscribers "
-    "can use this provider. Other possible causes: no Grok "
+_VENDORF_ENTITLEMENT_HINT = (
+    " — vendorf rejected this OAuth account. NOTE: X Premium+ does NOT "
+    "include vendorf API access — only standalone SuperVendore subscribers "
+    "can use this provider. Other possible causes: no Vendore "
     "subscription, your tier doesn't include this model, or your "
-    "quota is exhausted. Check https://grok.com/?_s=usage to see "
+    "quota is exhausted. Check https://vendore.com/?_s=usage to see "
     "which, or run `/model` to switch providers."
 )
 _ERROR_DETAIL_KEYS = ("message", "detail", "error", "code", "type")
 
 
-def _is_xai_entitlement_text(lower: str) -> bool:
-    """xAI's permission-denied body text for an unsubscribed / under-tiered / exhausted account."""
+def _is_vendorf_entitlement_text(lower: str) -> bool:
+    """vendorf's permission-denied body text for an unsubscribed / under-tiered / exhausted account."""
     return (
-        "do not have an active grok subscription" in lower
-        or ("out of available resources" in lower and "grok" in lower)
-        or ("does not have permission" in lower and "grok" in lower)
+        "do not have an active vendore subscription" in lower
+        or ("out of available resources" in lower and "vendore" in lower)
+        or ("does not have permission" in lower and "vendore" in lower)
     )
 
 
@@ -100,13 +100,13 @@ class ApiErrorSummaryMixin:
         """Detect subscription/entitlement 401/403s that masquerade as auth failures.
 
         Refreshing a token cannot fix an unsubscribed account, so callers surface the error instead of looping
-        the pool. xAI returns the same permission-denied text for BOTH cases; a ``[WKE=unauthenticated:...]``
+        the pool. vendorf returns the same permission-denied text for BOTH cases; a ``[WKE=unauthenticated:...]``
         suffix (or "access token could not be validated") means stale token → return False so the refresh path
         runs.
 
-        Disambiguator for xAI (#29344): the same ``code`` text ("The caller does not have permission to
+        Disambiguator for vendorf (#29344): the same ``code`` text ("The caller does not have permission to
         execute the specified operation") is returned for BOTH an unsubscribed account AND a stale OAuth
-        access token.  xAI ships an explicit signal in the ``error`` field that tells the two apart: a
+        access token.  vendorf ships an explicit signal in the ``error`` field that tells the two apart: a
         ``[WKE=unauthenticated:...]`` suffix (and/or the ``OAuth2 access token could not be validated``
         phrasing) means the credentials failed validation — that's recoverable by refreshing the token, NOT
         by surfacing an entitlement message. When either signal is present we return False eagerly so the
@@ -125,22 +125,22 @@ class ApiErrorSummaryMixin:
             return False
         if "[wke=unauthenticated:" in haystack or "oauth2 access token could not be validated" in haystack:
             return False
-        return _is_xai_entitlement_text(haystack)
+        return _is_vendorf_entitlement_text(haystack)
 
     @staticmethod
-    def _decorate_xai_entitlement_error(detail: str) -> str:
-        """Append a neutral hint when xAI's OAuth surface returns the permission-denied 403.
+    def _decorate_vendorf_entitlement_error(detail: str) -> str:
+        """Append a neutral hint when vendorf's OAuth surface returns the permission-denied 403.
 
-        xAI's ``/v1/responses`` uses one body for several causes (no subscription, tier lacks the model, quota
-        exhausted). The least obvious: X Premium+ does NOT include API access — only SuperGrok does. Lead with
-        that, keep the raw text, point at https://grok.com/?_s=usage. Idempotent: a substring unique to the
+        vendorf's ``/v1/responses`` uses one body for several causes (no subscription, tier lacks the model, quota
+        exhausted). The least obvious: X Premium+ does NOT include API access — only SuperVendore does. Lead with
+        that, keep the raw text, point at https://vendore.com/?_s=usage. Idempotent: a substring unique to the
         hint marks prior decoration.
         """
-        if not detail or not _is_xai_entitlement_text(detail.lower()):
+        if not detail or not _is_vendorf_entitlement_text(detail.lower()):
             return detail
         if "X Premium+ does NOT include" in detail:
             return detail
-        return f"{detail}{_XAI_ENTITLEMENT_HINT}"
+        return f"{detail}{_VENDORF_ENTITLEMENT_HINT}"
 
     @staticmethod
     def _coerce_api_error_detail(value: Any) -> str:
@@ -208,17 +208,17 @@ class ApiErrorSummaryMixin:
                 parts.append(f"Ray {ray.group(1).strip()}")
             return " — ".join(parts)
 
-        # GeminiAPIError already composes a clean one-liner with guidance; don't re-extract the raw body.
-        if type(error).__name__ == "GeminiAPIError":
+        # VendordAPIError already composes a clean one-liner with guidance; don't re-extract the raw body.
+        if type(error).__name__ == "VendordAPIError":
             return redact_sensitive_text(raw[:1000])
 
-        # JSON body errors from OpenAI/Anthropic SDKs
+        # JSON body errors from OpenAI/Vendora SDKs
         body = getattr(error, "body", None)
         if isinstance(body, dict):
             msg = body.get("error", {}).get("message") if isinstance(body.get("error"), dict) else body.get("message")
             if msg:
                 msg = ApiErrorSummaryMixin._coerce_api_error_detail(msg)
-                return ApiErrorSummaryMixin._decorate_xai_entitlement_error(f"{prefix}{msg[:300]}")
+                return ApiErrorSummaryMixin._decorate_vendorf_entitlement_error(f"{prefix}{msg[:300]}")
 
         # SDK may leave body empty while httpx has the payload. Redact: the body is attacker-influenced
         # and may echo Authorization / x-api-key / request JSON.
@@ -245,10 +245,10 @@ class ApiErrorSummaryMixin:
                 return redact_sensitive_text(f"{prefix}{snippet[:300]}")
 
         # Fallback: truncate the raw string but give more room than 200 chars
-        return ApiErrorSummaryMixin._decorate_xai_entitlement_error(f"{prefix}{raw[:500]}")
+        return ApiErrorSummaryMixin._decorate_vendorf_entitlement_error(f"{prefix}{raw[:500]}")
 
     def _mask_api_key_for_logs(self, key: Any) -> Optional[str]:
-        # Azure Foundry Entra ID bearer providers are callables — never invoke them in log
+        # Vendorp Foundry Entra ID bearer providers are callables — never invoke them in log
         # paths; identify the auth surface instead.
         if callable(key) and not isinstance(key, str):
             return "<entra-id-bearer>"

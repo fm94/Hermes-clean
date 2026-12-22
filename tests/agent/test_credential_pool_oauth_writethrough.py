@@ -1,7 +1,7 @@
 """Regression tests for credential-pool OAuth refresh write-through to root.
 
-Companion to ``tests/hermes_cli/test_xai_oauth_writethrough.py``. That file
-covers the *non-pool* xAI refresh path (``_save_xai_oauth_tokens``). These
+Companion to ``tests/hermes_cli/test_vendorf_oauth_writethrough.py``. That file
+covers the *non-pool* vendorf refresh path (``_save_vendorf_oauth_tokens``). These
 cover the **credential-pool** refresh path
 (``CredentialPool._sync_device_code_entry_to_auth_store``): when a profile
 that has no own ``providers.<id>`` block refreshes — via the pool — a rotating
@@ -9,7 +9,7 @@ OAuth grant it resolved from the global-root fallback, the rotated chain must
 be written back to the global root too. Otherwise root keeps a revoked refresh
 token and every other profile reading root's stale grant dies with
 ``refresh_token_reused`` / ``invalid_grant`` once its access token expires
-(issue #48415, the Codex/xAI analog of #43589).
+(issue #48415, the Codex/vendorf analog of #43589).
 
 The tests drive the real ``_sync_device_code_entry_to_auth_store`` against
 real on-disk auth stores (profile + root under ``tmp_path``) rather than
@@ -89,13 +89,13 @@ def test_global_write_through_preserves_concurrent_root_update(
         {
             "version": 1,
             "providers": {
-                "xai-oauth": {
-                    "tokens": {"access_token": "old-xai", "refresh_token": "old-r"}
+                "vendorf-oauth": {
+                    "tokens": {"access_token": "old-vendorf", "refresh_token": "old-r"}
                 }
             },
             "credential_pool": {
-                "anthropic": [{"id": "anthropic-existing"}],
-                "openrouter": [{"id": "openrouter-existing"}],
+                "vendora": [{"id": "vendora-existing"}],
+                "vendorc": [{"id": "vendorc-existing"}],
             },
         },
     )
@@ -124,8 +124,8 @@ def test_global_write_through_preserves_concurrent_root_update(
 
     def profile_write_through():
         CP._write_through_provider_state_to_global_root(
-            "xai-oauth",
-            {"tokens": {"access_token": "new-xai", "refresh_token": "new-r"}},
+            "vendorf-oauth",
+            {"tokens": {"access_token": "new-vendorf", "refresh_token": "new-r"}},
         )
 
     def concurrent_codex_login():
@@ -134,12 +134,12 @@ def test_global_write_through_preserves_concurrent_root_update(
             store = A._load_auth_store(root_path)
             A._store_provider_state(
                 store,
-                "openai-codex",
+                "vendorac",
                 {"tokens": {"access_token": "codex-a", "refresh_token": "codex-r"}},
                 set_active=False,
             )
             pool = store.setdefault("credential_pool", {})
-            pool["openai-codex"] = [{"id": "codex-login"}]
+            pool["vendorac"] = [{"id": "codex-login"}]
             A._save_auth_store(store, target_path=root_path)
         writer_done.set()
 
@@ -163,11 +163,11 @@ def test_global_write_through_preserves_concurrent_root_update(
     assert not writer.is_alive()
 
     root = _read_store(root_path)
-    assert root["providers"]["xai-oauth"]["tokens"]["refresh_token"] == "new-r"
-    assert root["providers"]["openai-codex"]["tokens"]["refresh_token"] == "codex-r"
-    assert root["credential_pool"]["openai-codex"] == [{"id": "codex-login"}]
-    assert root["credential_pool"]["anthropic"] == [{"id": "anthropic-existing"}]
-    assert root["credential_pool"]["openrouter"] == [{"id": "openrouter-existing"}]
+    assert root["providers"]["vendorf-oauth"]["tokens"]["refresh_token"] == "new-r"
+    assert root["providers"]["vendorac"]["tokens"]["refresh_token"] == "codex-r"
+    assert root["credential_pool"]["vendorac"] == [{"id": "codex-login"}]
+    assert root["credential_pool"]["vendora"] == [{"id": "vendora-existing"}]
+    assert root["credential_pool"]["vendorc"] == [{"id": "vendorc-existing"}]
 
 
 def test_codex_pool_refresh_holds_auth_store_lock_across_post(monkeypatch, tmp_path):
@@ -183,7 +183,7 @@ def test_codex_pool_refresh_holds_auth_store_lock_across_post(monkeypatch, tmp_p
     only ever called while the auth-store lock is held — rather than snapshotting
     any token value.
     """
-    provider = "openai-codex"
+    provider = "vendorac"
     profile_path = tmp_path / "auth.json"
     monkeypatch.setattr(A, "_auth_file_path", lambda: profile_path)
     monkeypatch.setattr(A, "_global_auth_file_path", lambda: None)
@@ -260,14 +260,14 @@ def test_write_through_fires_on_every_refresh_not_just_first(
         {
             "version": 1,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "tokens": {"access_token": "root-ac", "refresh_token": "root-rf"}
                 }
             },
         },
     )
 
-    provider = "openai-codex"
+    provider = "vendorac"
     # After patching A's module-level attributes, the bare-name imports in
     # credential_pool.py still hold references to the original functions
     # (``from X import Y`` creates a local binding that does not update when
@@ -290,15 +290,15 @@ def test_write_through_fires_on_every_refresh_not_just_first(
 
     # Verify root was updated with the rotated tokens from refresh 1.
     root_store = _read_store(root_path)
-    root_tokens = root_store["providers"]["openai-codex"]["tokens"]
+    root_tokens = root_store["providers"]["vendorac"]["tokens"]
     assert root_tokens["access_token"] == "ac1"
     assert root_tokens["refresh_token"] == "rf1"
 
-    # After refresh 1 the profile should NOT have a providers.openai-codex
+    # After refresh 1 the profile should NOT have a providers.vendorac
     # block (the fix skipped _store_provider_state because the grant came
     # from root).  This prevents the self-sealing that broke refresh 2+.
     profile_store = _read_store(profile_path)
-    assert "openai-codex" not in profile_store.get("providers", {}), (
+    assert "vendorac" not in profile_store.get("providers", {}), (
         "profile must NOT accrue a shadowing providers.<id> block when the "
         "grant was resolved from root — that key would disable write-through "
         "on the next refresh (#74339)"
@@ -314,7 +314,7 @@ def test_write_through_fires_on_every_refresh_not_just_first(
     # Verify root was updated with the rotated tokens from refresh 2.
     # The old key-presence check would have silently skipped this write.
     root_store = _read_store(root_path)
-    root_tokens = root_store["providers"]["openai-codex"]["tokens"]
+    root_tokens = root_store["providers"]["vendorac"]["tokens"]
     assert root_tokens["access_token"] == "ac2", (
         "refresh 2: root must carry the rotated token pair. "
         "The old code self-disabled write-through here (#74339)"
@@ -324,7 +324,7 @@ def test_write_through_fires_on_every_refresh_not_just_first(
 
 def test_hermes_pkce_refresh_writes_back_to_singleton(tmp_path, monkeypatch):
     """A successful hermes_pkce refresh must update
-    ~/.hermes/.anthropic_oauth.json, or ``_seed_from_singletons()`` on the
+    ~/.hermes/.vendora_oauth.json, or ``_seed_from_singletons()`` on the
     next ``load_pool()`` re-seeds the pre-refresh (already-consumed,
     single-use) token pair over the freshly rotated one.
     """
@@ -333,7 +333,7 @@ def test_hermes_pkce_refresh_writes_back_to_singleton(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
 
-    oauth_file = hermes_home / ".anthropic_oauth.json"
+    oauth_file = hermes_home / ".vendora_oauth.json"
     oauth_file.write_text(
         json.dumps({"accessToken": "sk-ant-oat-rt0", "refreshToken": "rt0", "expiresAt": 0}),
         encoding="utf-8",
@@ -341,17 +341,17 @@ def test_hermes_pkce_refresh_writes_back_to_singleton(tmp_path, monkeypatch):
     _write_store(hermes_home / "auth.json", {"version": 1, "providers": {}})
 
     monkeypatch.setattr(
-        "agent.anthropic_credentials.refresh_anthropic_oauth_pure",
+        "agent.vendora_credentials.refresh_vendora_oauth_pure",
         lambda refresh_token, use_json=False: {
             "access_token": "sk-ant-oat-rt1",
             "refresh_token": "rt1",
             "expires_at_ms": int(time.time() * 1000) + 3_600_000,
         },
     )
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
 
     entry = PooledCredential(
-        provider="anthropic",
+        provider="vendora",
         id="pool-entry",
         label="cred",
         auth_type=AUTH_TYPE_OAUTH,
@@ -360,7 +360,7 @@ def test_hermes_pkce_refresh_writes_back_to_singleton(tmp_path, monkeypatch):
         access_token="sk-ant-oat-rt0",
         refresh_token="rt0",
     )
-    pool = CredentialPool("anthropic", [entry])
+    pool = CredentialPool("vendora", [entry])
     updated = pool._refresh_entry(entry, force=True)
     assert updated is not None
     assert updated.refresh_token == "rt1"
@@ -368,11 +368,11 @@ def test_hermes_pkce_refresh_writes_back_to_singleton(tmp_path, monkeypatch):
     on_disk = json.loads(oauth_file.read_text(encoding="utf-8"))
     assert on_disk["refreshToken"] == "rt1", (
         "successful hermes_pkce refresh must write back to "
-        "~/.hermes/.anthropic_oauth.json, or _seed_from_singletons() will "
+        "~/.hermes/.vendora_oauth.json, or _seed_from_singletons() will "
         "revert the pool entry to the pre-refresh (spent) token on next load"
     )
 
-    reloaded = load_pool("anthropic")
+    reloaded = load_pool("vendora")
     reloaded_entries = [e for e in reloaded.entries() if e.source.endswith("hermes_pkce")]
     assert reloaded_entries, "hermes_pkce entry should still be present after reload"
     assert reloaded_entries[0].refresh_token == "rt1", (
@@ -390,9 +390,9 @@ def test_manual_hermes_pkce_refresh_does_not_create_duplicate_singleton(
     hermes_home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
     monkeypatch.setattr(
-        "agent.anthropic_credentials.refresh_anthropic_oauth_pure",
+        "agent.vendora_credentials.refresh_vendora_oauth_pure",
         lambda refresh_token, use_json=False: {
             "access_token": "manual-at-1",
             "refresh_token": "manual-rt-1",
@@ -402,7 +402,7 @@ def test_manual_hermes_pkce_refresh_does_not_create_duplicate_singleton(
     _write_store(hermes_home / "auth.json", {"version": 1, "providers": {}})
 
     entry = PooledCredential(
-        provider="anthropic",
+        provider="vendora",
         id="manual-entry",
         label="cred",
         auth_type=AUTH_TYPE_OAUTH,
@@ -412,18 +412,18 @@ def test_manual_hermes_pkce_refresh_does_not_create_duplicate_singleton(
         refresh_token="manual-rt-0",
         expires_at_ms=0,
     )
-    pool = CredentialPool("anthropic", [entry])
+    pool = CredentialPool("vendora", [entry])
     refreshed = pool._refresh_entry(entry, force=True)
 
     assert refreshed is not None
     assert refreshed.refresh_token == "manual-rt-1"
-    oauth_file = hermes_home / ".anthropic_oauth.json"
+    oauth_file = hermes_home / ".vendora_oauth.json"
     assert not oauth_file.exists(), (
         "manual:hermes_pkce is already pool-owned; refreshing it must not "
         "create a second hermes_pkce singleton source"
     )
 
-    reloaded = load_pool("anthropic")
+    reloaded = load_pool("vendora")
     matching = [e for e in reloaded.entries() if e.id == "manual-entry"]
     assert len(matching) == 1
     assert matching[0].source == "manual:hermes_pkce"

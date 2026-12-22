@@ -163,8 +163,8 @@ plugins/platforms/                  # 插件打包的适配器（每个一个目
 ├── irc/adapter.py          # IRC（作用域锁的标准示例）
 ├── bluebubbles/adapter.py  # Apple iMessage（通过 BlueBubbles macOS 服务端）
 └── …                       # google_chat、ntfy、photon、raft、simplex、a2a 等
-                            # （feishu、weixin、qqbot、homeassistant、dingtalk、
-                            #  wecom、yuanbao 以目录插件形式提供）
+                            # （vendorbd、vendoray、vendorbb、homeassistant、vendorbc、
+                            #  vendorba、vendorbe 以目录插件形式提供）
 
 gateway/platforms/                  # 核心 base 与 HTTP 入站适配器
 ├── base.py              # BasePlatformAdapter — 所有平台的共享逻辑

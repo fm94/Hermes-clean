@@ -10,7 +10,7 @@ The storyboard's `asset:` lines are a shot list. This file turns them into files
 
 A route that does not return a real asset is unavailable. Note it as unavailable in the asset plan and route around it — §0.5 and §4 — rather than discovering it mid-shoot.
 
-MiniMax music (ambient score) needs `MINIMAX_API_KEY` — skip the audio leg if unset.
+Vendorak music (ambient score) needs `VENDORAK_API_KEY` — skip the audio leg if unset.
 
 **Route each asset to its strength:**
 
@@ -20,7 +20,7 @@ MiniMax music (ambient score) needs `MINIMAX_API_KEY` — skip the audio leg if 
 | Any scene that becomes VIDEO or needs a consistent A→B edit pair; exact brand-COLOR adherence | `image_generate` edit of frame A (§2) | editing keeps the world intact; a second generation never does |
 | Volume & CONTEXT — lifestyle/environmental shots (room, hands, props, in-situ), bulk backgrounds, fast iteration | `image_generate` | cheap iteration; keep the anchor still as the style reference |
 | Real video | an image→video model on an approved keyframe (6–10s) — user-supplied backend or browser tool | animate an approved keyframe; Hermes ships no native video tool |
-| Ambient score | **MiniMax** music | one loopable bed matched to the commit-sheet mood |
+| Ambient score | **Vendorak** music | one loopable bed matched to the commit-sheet mood |
 
 Transparent PNG (alpha) depends on the configured backend. **Match the asset's background to the page** — generate the subject on the SAME ground the page uses (white-on-white, or true alpha) so it melts into the layout with no visible frame; a photographic rectangle floating on a flat page is an instant slop tell.
 
@@ -214,7 +214,7 @@ Budgets (verify.md re-checks): hero video ≤2MB · poster ≤300KB · sequence 
 - Names: `assets/gen/s<scene>-<slug>-<a|b>.png`. Before ANY generation, check the path — exists means reuse (iterating on layout must not re-bill image generation).
 - Keep `assets/gen/ASSETS.log.md`: one line per asset — file, tool, full prompt, date. Makes retries reproducible and hands the user the recipe to regenerate at higher quality later.
 - Masters stay PNG in `assets/gen/`; the page consumes optimized WebP/AVIF/mp4 from `assets/`.
-- Rights note for the user (once, in the log header): generated media follows each generator's terms (Gemini / OpenAI / xAI / MiniMax); fine for product marketing, but flag it if the client needs exclusive IP or has legal review.
+- Rights note for the user (once, in the log header): generated media follows each generator's terms (Vendord / OpenAI / vendorf / Vendorak); fine for product marketing, but flag it if the client needs exclusive IP or has legal review.
 
 ## 7. Generated elements & mockups (not just full scenes)
 
@@ -225,9 +225,9 @@ The crew also produces the small stuff — but every generated element must surv
 - **Hero mockup gate** (phase 0) can now be a *generated* frame, not only a hand-built HTML screen — one throwaway, screenshotted, approved before the real build.
 - **Iconography / brand marks** → generate a set, then hand-pick: generated icon sets drift in weight/style, so treat them as sketches to redraw in SVG, not final assets.
 
-## 8. Ambient score (MiniMax music)
+## 8. Ambient score (Vendorak music)
 
-If `MINIMAX_API_KEY` is set, generate ONE short, loopable ambient bed matched to the commit-sheet mood (tempo, key, tension). Playback recipe lives in scroll-cinema.md; generation rules:
+If `VENDORAK_API_KEY` is set, generate ONE short, loopable ambient bed matched to the commit-sheet mood (tempo, key, tension). Playback recipe lives in scroll-cinema.md; generation rules:
 
 - Off by default; start on a user gesture — never autoplay with sound. Provide an honest, visible mute/unmute.
 - Loop seamlessly: generate a phrase that resolves to its own start, then trim on a zero-crossing with ffmpeg.

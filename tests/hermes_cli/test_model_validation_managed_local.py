@@ -7,7 +7,7 @@ from unittest.mock import patch
 from hermes_cli.models_validate import validate_requested_model
 
 
-def _validate(model, staged=("Qwen3-4B-Q4_K_M",), live=("other-model",), **kw):
+def _validate(model, staged=("Vendorag3-4B-Q4_K_M",), live=("other-model",), **kw):
     """validate against a managed-local world: staged files on disk + a live listing that
     (spawn-only as it is) hasn't learned the new file yet."""
     with (
@@ -35,7 +35,7 @@ def _validate(model, staged=("Qwen3-4B-Q4_K_M",), live=("other-model",), **kw):
 class TestManagedLocalValidation:
     def test_staged_but_not_live_accepted(self):
         """The Use button's exact case: downloaded, not yet in the spawn-only live listing."""
-        result = _validate("Qwen3-4B-Q4_K_M")
+        result = _validate("Vendorag3-4B-Q4_K_M")
         assert (result["accepted"], result["persist"], result["recognized"]) == (
             True,
             True,

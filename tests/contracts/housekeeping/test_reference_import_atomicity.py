@@ -53,7 +53,7 @@ def test_foreign_import_failure_publishes_no_rows_or_counters(monkeypatch, fail_
     store = backend.open(profile_scope("foreign-atomic"))
     store.maintenance.import_sessions([_payload("existing", "control")])
     before = store.maintenance.export_session(SessionId("existing"))
-    origin = ForeignOrigin(tool="claude", path="/history", foreign_session_id="")
+    origin = ForeignOrigin(tool="vendorb", path="/history", foreign_session_id="")
     turns = (ForeignTurn("user", "first"), ForeignTurn("assistant", "second"))
     original = maintenance._imported_message
     calls = 0

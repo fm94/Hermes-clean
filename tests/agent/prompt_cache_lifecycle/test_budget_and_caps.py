@@ -6,7 +6,7 @@ bounded on the client that sends it.
   ended budget is carried to the prompt the turn ends on and to the owner's release.
 - A keep-alive on the wire when the next tool round replaces its run is still booked against that user
   turn: never more than three paid keep-alives per user message.
-- A client that would raise the replay's output cap (native Gemini with thinking, a long-decode budget)
+- A client that would raise the replay's output cap (native Vendord with thinking, a long-decode budget)
   is never warmed.
 
 Timers never start: the tests fire the armed callback inline, and the mid-flight replacement is held
@@ -32,7 +32,7 @@ class _Usage:
 
 
 class _Client:
-    """Anthropic-shaped double that sends the cap it is given; ``hold`` blocks a reply until released."""
+    """Vendora-shaped double that sends the cap it is given; ``hold`` blocks a reply until released."""
 
     def __init__(self):
         self.calls, self.hold, self.entered, self.release = [], False, threading.Event(), threading.Event()
@@ -78,9 +78,9 @@ def _setup(monkeypatch):
 
 def _chat(client=None, tokens=150_000, **over):
     agent = SimpleNamespace(
-        api_mode="anthropic_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
-        _interrupt_requested=False, _anthropic_client=client or _Client(), model="claude-opus-4-7",
-        provider="anthropic", base_url="https://api.anthropic.com", api_key="", session_api_calls=7,
+        api_mode="vendora_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
+        _interrupt_requested=False, _vendora_client=client or _Client(), model="vendorb-opus-4-7",
+        provider="vendora", base_url="https://api.vendora.com", api_key="", session_api_calls=7,
         session_prompt_tokens=0, session_completion_tokens=0, session_total_tokens=0, session_input_tokens=0,
         session_output_tokens=0, session_cache_read_tokens=0, session_cache_write_tokens=0, session_reasoning_tokens=0,
         session_estimated_cost_usd=0.0, _session_db=None, session_id="s", log_prefix="", platform="cli",
@@ -96,7 +96,7 @@ def _chat(client=None, tokens=150_000, **over):
 
 
 _MARK = {"type": "ephemeral", "ttl": "1h"}
-_REQUEST = {"model": "claude-opus-4-7", "max_tokens": 8192, "stream": True,
+_REQUEST = {"model": "vendorb-opus-4-7", "max_tokens": 8192, "stream": True,
             "system": [{"type": "text", "text": "sys", "cache_control": _MARK}],
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": _MARK}]}]}
 _WRITE_1H = SimpleNamespace(usage=SimpleNamespace(
@@ -135,7 +135,7 @@ def test_a_tool_run_that_spent_its_keep_alives_still_compacts_at_the_end_of_the_
     for _ in range(pcl.WARM_BUDGET):  # three idle keep-alives (no tool executing), then the budget ends
         if warmer._run is not None:
             _fire(warmer)
-    assert len(agent._anthropic_client.calls) == pcl.WARM_BUDGET
+    assert len(agent._vendora_client.calls) == pcl.WARM_BUDGET
     monkeypatch.setattr(pcl.warmer.time, "time", lambda: 2000.0)
     assert _respond(agent) == "warm budget spent this turn"  # the tool's result went out; the model answered
     assert warmer._spent is not None and warmer._spent.due_at == 5000.0
@@ -145,7 +145,7 @@ def test_a_tool_run_that_spent_its_keep_alives_still_compacts_at_the_end_of_the_
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(now=due_at).compact == "due"
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(releasing=True, now=due_at).compact == "due"
     assert pcl.get_prompt_cache_warmer(agent).claim_edge(now=due_at) == "compact"
-    assert len(agent._anthropic_client.calls) == pcl.WARM_BUDGET  # nothing more was sent
+    assert len(agent._vendora_client.calls) == pcl.WARM_BUDGET  # nothing more was sent
 
     small = _chat(tokens=50_000)  # the same run on a small chat ends in step 3 instead
     w2 = pcl.get_prompt_cache_warmer(small)
@@ -221,9 +221,9 @@ def test_a_miss_that_lands_after_its_run_was_replaced_still_ends_the_budget_and_
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(now=warmer._spent.due_at).compact == "due"
 
 
-def _gemini_client(sent):
-    """A native-shaped client stub honoring ``effective_output_cap`` via ``effective_gemini_max_output_tokens``."""
-    from agent.gemini_model_family import effective_gemini_max_output_tokens
+def _vendord_client(sent):
+    """A native-shaped client stub honoring ``effective_output_cap`` via ``effective_vendord_max_output_tokens``."""
+    from agent.vendord_model_family import effective_vendord_max_output_tokens
 
     class _NativeCapClient:
         @staticmethod
@@ -232,7 +232,7 @@ def _gemini_client(sent):
             budget = extra.get("max_output_tokens")
             if isinstance(budget, int) and budget > int(max_tokens or 0):
                 max_tokens = budget
-            return effective_gemini_max_output_tokens(
+            return effective_vendord_max_output_tokens(
                 max_tokens, extra.get("thinking_config") or extra.get("thinkingConfig"),
             )
 
@@ -254,16 +254,16 @@ def _gemini_client(sent):
     {"thinking_config": {"thinkingLevel": "high", "includeThoughts": True}},
     {"thinking_config": {"thinkingBudget": 8192}},
 ])
-def test_a_native_gemini_thinking_request_is_bounded_or_not_warmed(extra_body):
-    """Native Gemini lifts any cap to 65,535 output tokens when thinking is on, so a ``max_tokens=1``
+def test_a_native_vendord_thinking_request_is_bounded_or_not_warmed(extra_body):
+    """Native Vendord lifts any cap to 65,535 output tokens when thinking is on, so a ``max_tokens=1``
     replay would generate a full reasoning answer: such a chat is not warmed. With thinking off the
     same client sends the cap it is given, and the keep-alive goes out with ``maxOutputTokens=1``."""
     sent = []
-    client = _gemini_client(sent)
-    agent = _chat(api_mode="chat_completions", provider="gemini", model="gemini-3.7-pro",
-                  base_url="https://generativelanguage.googleapis.com/v1beta", _anthropic_client=None)
+    client = _vendord_client(sent)
+    agent = _chat(api_mode="chat_completions", provider="vendord", model="vendord-3.7-pro",
+                  base_url="https://generativelanguage.googleapis.com/v1beta", _vendora_client=None)
     agent.client = client
-    request = {"model": "gemini-3.7-pro", "max_tokens": 8192, "stream": True, "extra_body": extra_body,
+    request = {"model": "vendord-3.7-pro", "max_tokens": 8192, "stream": True, "extra_body": extra_body,
                "messages": [{"role": "system", "content": "sys " * 9000}, {"role": "user", "content": "hi"}]}
     usage = SimpleNamespace(prompt_tokens=40_000, completion_tokens=20,
                             prompt_tokens_details=SimpleNamespace(cached_tokens=39_000))
@@ -279,16 +279,16 @@ def test_a_native_gemini_thinking_request_is_bounded_or_not_warmed(extra_body):
 
 
 def test_a_long_decode_budget_is_dropped_from_the_replay_and_unknown_clients_are_never_warmed():
-    """Gemini 4's ``extra_body.max_output_tokens`` (up to 1,048,576) would override the replay's cap:
+    """Vendord 4's ``extra_body.max_output_tokens`` (up to 1,048,576) would override the replay's cap:
     the bounded replay drops it, so with thinking off the native client's real cap stays 1. A client
     that cannot report its cap (an ACP subprocess, an unknown plugin client) is not warmed."""
-    client = _gemini_client([])
-    request = {"model": "gemini-4-pro", "max_tokens": 8192, "messages": [],
+    client = _vendord_client([])
+    request = {"model": "vendord-4-pro", "max_tokens": 8192, "messages": [],
                "extra_body": {"thinking_config": {"thinkingBudget": 0}, "max_output_tokens": 1_048_576}}
-    replay = pcl.bounded_chat_replay(request, "gemini-4-pro")
+    replay = pcl.bounded_chat_replay(request, "vendord-4-pro")
     assert replay["max_tokens"] == 1 and "max_output_tokens" not in replay["extra_body"]
     assert client.effective_output_cap(**replay) == 1
-    assert pcl.replay_cap_honoured(SimpleNamespace(chat=None), request, "gemini-4-pro", "chat_completions") is False
+    assert pcl.replay_cap_honoured(SimpleNamespace(chat=None), request, "vendord-4-pro", "chat_completions") is False
 
 
 @pytest.mark.parametrize("tail, expected_calls", [(470, 0), (0, 2)])
@@ -345,7 +345,7 @@ def test_keep_alive_admission_respects_disabled_cache_and_reset_epoch(change):
         agent._session_reset_epoch = 1  # the request counter and session id alone can be reused
         assert warmer.status["state"] == "inactive"
         _fire(warmer)
-    assert warmer._run is None and agent._anthropic_client.calls == []
+    assert warmer._run is None and agent._vendora_client.calls == []
 
 
 # Greptile on d42bea43: session-owned state follows the session; the money limit ends a budget like its
@@ -371,7 +371,7 @@ def test_an_idle_budget_out_of_money_still_reaches_the_compaction_decision(monke
     pcl.end_turn_prompt_cache_warming(agent)
     warmer._budget.spent_usd = 10.0  # the keep-alives so far cost about one rewrite
     _fire(warmer)
-    assert warmer._run is None and agent._anthropic_client.calls == []
+    assert warmer._run is None and agent._vendora_client.calls == []
     assert warmer._spent is not None
     assert warmer.edge_decision(now=warmer._spent.due_at).compact != "budget_not_spent"
 

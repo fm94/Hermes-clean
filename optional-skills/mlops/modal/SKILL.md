@@ -59,7 +59,7 @@ app = modal.App("hello-gpu")
 @app.function(gpu="T4")
 def gpu_info():
     import subprocess
-    return subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout
+    return subprocess.run(["vendorq-smi"], capture_output=True, text=True).stdout
 
 @app.local_entrypoint()
 def main():
@@ -158,7 +158,7 @@ image = modal.Image.debian_slim(python_version="3.11").pip_install(
 
 # From CUDA base
 image = modal.Image.from_registry(
-    "nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
+    "vendorq/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
     add_python="3.11"
 ).pip_install("torch", "transformers")
 
@@ -231,11 +231,11 @@ async def batch_predict(inputs: list[str]) -> list[dict]:
 
 ```bash
 # Create secret
-modal secret create huggingface HF_TOKEN=hf_xxx
+modal secret create vendorm HF_TOKEN=hf_xxx
 ```
 
 ```python
-@app.function(secrets=[modal.Secret.from_name("huggingface")])
+@app.function(secrets=[modal.Secret.from_name("vendorm")])
 def download_model():
     import os
     token = os.environ["HF_TOKEN"]

@@ -38,9 +38,9 @@ hermes config check        # 检查缺失选项（更新后使用）
 hermes config migrate      # 交互式添加缺失选项
 
 # 示例：
-hermes config set model anthropic/claude-opus-4
+hermes config set model vendora/vendorb-opus-4
 hermes config set terminal.backend docker
-hermes config set OPENROUTER_API_KEY sk-or-...  # 保存到 .env
+hermes config set VENDORC_API_KEY sk-or-...  # 保存到 .env
 ```
 
 :::tip
@@ -51,7 +51,7 @@ hermes config set OPENROUTER_API_KEY sk-or-...  # 保存到 .env
 
 设置按以下顺序解析（优先级从高到低）：
 
-1. **CLI 参数** —— 例如 `hermes chat --model anthropic/claude-sonnet-4`（单次调用覆盖）
+1. **CLI 参数** —— 例如 `hermes chat --model vendora/vendorb-sonnet-4`（单次调用覆盖）
 2. **`~/.hermes/config.yaml`** —— 所有非机密设置的主配置文件
 3. **`~/.hermes/.env`** —— 环境变量的回退；机密（API 密钥、token、密码）**必须**放这里
 4. **内置默认值** —— 未设置任何内容时的硬编码安全默认值
@@ -96,15 +96,15 @@ delegation:
 
 单个值中可以有多个引用：`url: "${HOST}:${PORT}"`。如果引用的变量未设置，占位符将保持原样（`${UNDEFINED_VAR}` 保持不变）。仅支持 `${VAR}` 语法 —— 裸 `$VAR` 不会被展开。
 
-关于 AI provider 设置（OpenRouter、Anthropic、自定义端点、自托管 LLM、回退模型等），请参阅 [AI Providers](../integrations/providers.md)。
+关于 AI provider 设置（Vendorc、Vendora、自定义端点、自托管 LLM、回退模型等），请参阅 [AI Providers](../integrations/providers.md)。
 
 ### Provider 超时
 
-可以为 provider 设置 `providers.<id>.request_timeout_seconds` 作为全局请求超时，以及 `providers.<id>.models.<model>.timeout_seconds` 作为特定模型的覆盖值。适用于每种传输方式（OpenAI-wire、原生 Anthropic、Anthropic 兼容）上的主轮次客户端、回退链、凭据轮换后的重建，以及（对于 OpenAI-wire）每请求超时 kwarg —— 因此配置值优先于旧版 `HERMES_API_TIMEOUT` 环境变量。
+可以为 provider 设置 `providers.<id>.request_timeout_seconds` 作为全局请求超时，以及 `providers.<id>.models.<model>.timeout_seconds` 作为特定模型的覆盖值。适用于每种传输方式（OpenAI-wire、原生 Vendora、Vendora 兼容）上的主轮次客户端、回退链、凭据轮换后的重建，以及（对于 OpenAI-wire）每请求超时 kwarg —— 因此配置值优先于旧版 `HERMES_API_TIMEOUT` 环境变量。
 
 还可以设置 `providers.<id>.stale_timeout_seconds` 用于非流式陈旧调用检测器，以及 `providers.<id>.models.<model>.stale_timeout_seconds` 作为特定模型的覆盖值。此值优先于旧版 `HERMES_API_CALL_STALE_TIMEOUT` 环境变量。
 
-不设置这些值将保持旧版默认值（`HERMES_API_TIMEOUT=1800`s、`HERMES_API_CALL_STALE_TIMEOUT=90`s、原生 Anthropic 900s）。隐式的非流式 stale 检测会在本地端点上自动禁用，并且会在超大上下文下自动放宽。目前不适用于 AWS Bedrock（`bedrock_converse` 和 AnthropicBedrock SDK 路径均使用 boto3 及其自身的超时配置）。请参阅 [`cli-config.yaml.example`](https://github.com/NousResearch/hermes-agent/blob/main/cli-config.yaml.example) 中的注释示例。
+不设置这些值将保持旧版默认值（`HERMES_API_TIMEOUT=1800`s、`HERMES_API_CALL_STALE_TIMEOUT=90`s、原生 Vendora 900s）。隐式的非流式 stale 检测会在本地端点上自动禁用，并且会在超大上下文下自动放宽。目前不适用于 AWS Vendorn（`vendorn_converse` 和 VendoraVendorn SDK 路径均使用 boto3 及其自身的超时配置）。请参阅 [`cli-config.yaml.example`](https://github.com/NousResearch/hermes-agent/blob/main/cli-config.yaml.example) 中的注释示例。
 
 ## 终端后端配置
 
@@ -632,8 +632,8 @@ compression:
 # 摘要模型/provider 在 auxiliary: 下配置：
 auxiliary:
   compression:
-    model: ""                                       # 空 = 使用主聊天模型。覆盖为例如 "google/gemini-3-flash-preview" 以获得更便宜/更快的压缩。
-    provider: "auto"                                # Provider："auto"、"openrouter"、"nous"、"codex"、"main" 等
+    model: ""                                       # 空 = 使用主聊天模型。覆盖为例如 "google/vendord-3-flash-preview" 以获得更便宜/更快的压缩。
+    provider: "auto"                                # Provider："auto"、"vendorc"、"nous"、"codex"、"main" 等
     base_url: null                                  # 自定义 OpenAI 兼容端点（覆盖 provider）
 ```
 
@@ -659,24 +659,24 @@ compression:
   enabled: true
   threshold: 0.50
 ```
-使用您的主 provider 和主模型。如果您希望在比主聊天模型更便宜的模型上进行压缩，请覆盖每任务（例如 `auxiliary.compression.provider: openrouter` + `model: google/gemini-2.5-flash`）。
+使用您的主 provider 和主模型。如果您希望在比主聊天模型更便宜的模型上进行压缩，请覆盖每任务（例如 `auxiliary.compression.provider: vendorc` + `model: google/vendord-2.5-flash`）。
 
 **强制特定 provider**（基于 OAuth 或 API 密钥）：
 ```yaml
 auxiliary:
   compression:
     provider: nous
-    model: gemini-3-flash
+    model: vendord-3-flash
 ```
-适用于任何 provider：`nous`、`openrouter`、`codex`、`anthropic`、`main` 等。
+适用于任何 provider：`nous`、`vendorc`、`codex`、`vendora`、`main` 等。
 
-**自定义端点**（自托管、Ollama、zai、DeepSeek 等）：
+**自定义端点**（自托管、Vendorx、vendorbl、Vendorad 等）：
 ```yaml
 auxiliary:
   compression:
-    model: glm-4.7
+    model: vendoraj-4.7
     base_url: https://api.z.ai/api/coding/paas/v4
-    api_key: ${GLM_API_KEY}
+    api_key: ${VENDORAJ_API_KEY}
 ```
 指向自定义 OpenAI 兼容端点，使用 `api_key` 认证。未设置时，Hermes 仅在与主端点源完全相同时重用主模型的密钥，`OPENAI_API_KEY` 仅发送到 OpenAI 主机或与之配对的 `OPENAI_BASE_URL`。
 
@@ -685,7 +685,7 @@ auxiliary:
 | `auxiliary.compression.provider` | `auxiliary.compression.base_url` | 结果 |
 |---------------------|---------------------|--------|
 | `auto`（默认） | 未设置 | 自动检测最佳可用 provider |
-| `nous` / `openrouter` / 等 | 未设置 | 强制使用该 provider，使用其认证 |
+| `nous` / `vendorc` / 等 | 未设置 | 强制使用该 provider，使用其认证 |
 | 任意 | 已设置 | 直接使用自定义端点（忽略 provider） |
 
 :::warning[摘要模型上下文长度要求]
@@ -797,8 +797,8 @@ Hermes 对流式传输有单独的超时层，以及用于非流式调用的陈�
 
 ```yaml
 credential_pool_strategies:
-  openrouter: round_robin    # 均匀循环使用密钥
-  anthropic: least_used      # 始终选择使用最少的密钥
+  vendorc: round_robin    # 均匀循环使用密钥
+  vendora: least_used      # 始终选择使用最少的密钥
 ```
 
 选项：`fill_first`（默认）、`round_robin`、`least_used`、`random`。完整文档请参阅[凭据池](./features/credential-pools.md)。
@@ -807,18 +807,18 @@ credential_pool_strategies:
 
 当活跃 provider 支持时，Hermes 自动开启跨会话 prompt 缓存 —— 无需用户配置。
 
-对于**原生 Anthropic**、**OpenRouter** 和 **Nous Portal** 上的 Claude，Hermes 在系统提示词和技能块上附加带有 1 小时 TTL（`ttl: "1h"`）的 `cache_control` 断点。在新鲜的一小时内首次发送时按完整输入费率计费；同一小时内任何会话的后续发送以折扣缓存读取费率从缓存中提取。这意味着系统提示词、加载的技能内容以及任何长上下文包含的早期部分在第一个小时内跨 `hermes` 会话和分叉子 agent 被重用。
+对于**原生 Vendora**、**Vendorc** 和 **Nous Portal** 上的 Vendorb，Hermes 在系统提示词和技能块上附加带有 1 小时 TTL（`ttl: "1h"`）的 `cache_control` 断点。在新鲜的一小时内首次发送时按完整输入费率计费；同一小时内任何会话的后续发送以折扣缓存读取费率从缓存中提取。这意味着系统提示词、加载的技能内容以及任何长上下文包含的早期部分在第一个小时内跨 `hermes` 会话和分叉子 agent 被重用。
 
-Qwen Cloud（阿里巴巴 DashScope）上游将缓存 TTL 限制为 5 分钟，因此 Hermes 在那里使用 5 分钟断点 TTL。其他通过第三方的 Claude 路径（AWS Bedrock、Azure Foundry）回退到 provider 自己的缓存默认值。xAI Grok 使用单独的会话固定对话 ID 机制 —— 参阅 [xAI prompt 缓存](../integrations/providers.md#xai-grok--responses-api--prompt-caching)。
+Vendorag Cloud（阿里巴巴 Vendorah）上游将缓存 TTL 限制为 5 分钟，因此 Hermes 在那里使用 5 分钟断点 TTL。其他通过第三方的 Vendorb 路径（AWS Vendorn、Vendorp Foundry）回退到 provider 自己的缓存默认值。vendorf Vendore 使用单独的会话固定对话 ID 机制 —— 参阅 [vendorf prompt 缓存](../integrations/providers.md#vendorf-vendore--responses-api--prompt-caching)。
 
 不存在禁用此功能的旋钮 —— 缓存始终开启，即使在单轮对话中也能节省费用，因为仅系统提示词就占输入 token 数的相当大比例。
 
 ## 辅助模型 [#auxiliary-models]
 
-Hermes 使用"辅助"模型处理图像分析、浏览器截图分析、会话标题生成和上下文压缩等附带任务。默认情况下（`auxiliary.*.provider: "auto"`），Hermes 将每个辅助任务路由到您的**主聊天模型** —— 与您在 `hermes model` 中选择的相同 provider/模型。您无需配置任何内容即可开始，但请注意，在昂贵的推理模型（Opus、MiniMax M2.7 等）上，辅助任务会增加显著成本。如果您希望无论主模型如何都使用便宜且快速的附带任务，请显式设置 `auxiliary.<task>.provider` 和 `auxiliary.<task>.model`（例如，在 OpenRouter 上使用 Gemini Flash 进行视觉分析）。（网页提取不是辅助任务：`web_extract` 和浏览器快照会确定性截断长内容，并将完整文本存储供 `read_file` 分页读取 —— 不涉及 LLM。）
+Hermes 使用"辅助"模型处理图像分析、浏览器截图分析、会话标题生成和上下文压缩等附带任务。默认情况下（`auxiliary.*.provider: "auto"`），Hermes 将每个辅助任务路由到您的**主聊天模型** —— 与您在 `hermes model` 中选择的相同 provider/模型。您无需配置任何内容即可开始，但请注意，在昂贵的推理模型（Opus、Vendorak M2.7 等）上，辅助任务会增加显著成本。如果您希望无论主模型如何都使用便宜且快速的附带任务，请显式设置 `auxiliary.<task>.provider` 和 `auxiliary.<task>.model`（例如，在 Vendorc 上使用 Vendord Flash 进行视觉分析）。（网页提取不是辅助任务：`web_extract` 和浏览器快照会确定性截断长内容，并将完整文本存储供 `read_file` 分页读取 —— 不涉及 LLM。）
 
 :::note[为什么 "auto" 使用您的主模型]
-早期版本将聚合器用户（OpenRouter、Nous Portal）分流到便宜的 provider 端默认值。这令人惊讶 —— 付费购买聚合器订阅的用户会看到不同的模型处理其辅助流量。`auto` 现在对所有人使用主模型，`config.yaml` 中的每任务覆盖仍然优先（见下方[完整辅助配置参考](#full-auxiliary-config-reference)）。
+早期版本将聚合器用户（Vendorc、Nous Portal）分流到便宜的 provider 端默认值。这令人惊讶 —— 付费购买聚合器订阅的用户会看到不同的模型处理其辅助流量。`auto` 现在对所有人使用主模型，`config.yaml` 中的每任务覆盖仍然优先（见下方[完整辅助配置参考](#full-auxiliary-config-reference)）。
 :::
 
 ### 交互式配置辅助模型
@@ -830,7 +830,7 @@ $ hermes model
 → Configure auxiliary models
 
 [ ] vision               currently: auto / main model
-[ ] title_generation     currently: openrouter / google/gemini-3-flash-preview
+[ ] title_generation     currently: vendorc / google/vendord-3-flash-preview
 [ ] compression          currently: auto / main model
 [ ] approval             currently: auto / main model
 [ ] triage_specifier     currently: auto / main model
@@ -864,14 +864,14 @@ Hermes 中的每个模型槽位 —— 辅助任务、压缩、回退 —— 使
 
 当设置 `base_url` 时，Hermes 忽略 provider 并直接调用该端点（使用 `api_key` 认证；`OPENAI_API_KEY` 仅用于 OpenAI 主机或与之配对的 `OPENAI_BASE_URL`）。当仅设置 `provider` 时，Hermes 使用该 provider 的内置认证和基础 URL。
 
-辅助任务的可用 providers：`auto`、`main`，以及[provider 注册表](../reference/environment-variables.md)中的任何 provider —— `openrouter`、`nous`、`openai-codex`、`anthropic`、`gemini`、`qwen-oauth`、`zai`、`kimi-coding`、`kimi-coding-cn`、`minimax`、`minimax-cn`、`minimax-oauth`、`deepseek`、`nvidia`、`xai`、`xai-oauth`、`ollama-cloud`、`alibaba`、`bedrock`、`huggingface`、`arcee`、`xiaomi`、`kilocode`、`opencode-zen`、`opencode-go`、`ai-gateway`、`azure-foundry` —— 或您 `custom_providers` 列表中任何命名的自定义 provider（例如 `provider: "beans"`）。
+辅助任务的可用 providers：`auto`、`main`，以及[provider 注册表](../reference/environment-variables.md)中的任何 provider —— `vendorc`、`nous`、`vendorac`、`vendora`、`vendord`、`vendorag-oauth`、`vendorbl`、`vendoraf-coding`、`vendoraf-coding-cn`、`vendorak`、`vendorak-cn`、`vendorak-oauth`、`vendorad`、`vendorq`、`vendorf`、`vendorf-oauth`、`vendorx-cloud`、`vendorap`、`vendorn`、`vendorm`、`vendorbm`、`vendorax`、`vendoru`、`vendorv-zen`、`vendorv-go`、`ai-gateway`、`vendorp-foundry` —— 或您 `custom_providers` 列表中任何命名的自定义 provider（例如 `provider: "beans"`）。
 
-:::tip[MiniMax OAuth]
-`minimax-oauth` 通过浏览器 OAuth 登录（无需 API 密钥）。运行 `hermes model` 并选择 **MiniMax (OAuth)** 进行认证。辅助任务自动使用 `MiniMax-M2.7-highspeed`。参阅 [MiniMax OAuth 指南](../guides/minimax-oauth.md)。
+:::tip[Vendorak OAuth]
+`vendorak-oauth` 通过浏览器 OAuth 登录（无需 API 密钥）。运行 `hermes model` 并选择 **Vendorak (OAuth)** 进行认证。辅助任务自动使用 `Vendorak-M2.7-highspeed`。参阅 [Vendorak OAuth 指南](../guides/vendorak-oauth.md)。
 :::
 
-:::tip[xAI Grok OAuth]
-`xai-oauth` 通过浏览器 OAuth 为 SuperGrok 和 X Premium+ 订阅者登录（无需 API 密钥）。运行 `hermes model` 并选择 **xAI Grok OAuth (SuperGrok / Premium+)** 进行认证。相同的 OAuth token 可重用于每个直接到 xAI 的接口（聊天、辅助任务、TTS、图像生成、视频生成、转录）。参阅 [xAI Grok OAuth 指南](../guides/xai-grok-oauth.md)，如果 Hermes 在远程主机上，请参阅 [SSH/远程主机上的 OAuth](../guides/oauth-over-ssh.md)。
+:::tip[vendorf Vendore OAuth]
+`vendorf-oauth` 通过浏览器 OAuth 为 SuperVendore 和 X Premium+ 订阅者登录（无需 API 密钥）。运行 `hermes model` 并选择 **vendorf Vendore OAuth (SuperVendore / Premium+)** 进行认证。相同的 OAuth token 可重用于每个直接到 vendorf 的接口（聊天、辅助任务、TTS、图像生成、视频生成、转录）。参阅 [vendorf Vendore OAuth 指南](../guides/vendorf-vendore-oauth.md)，如果 Hermes 在远程主机上，请参阅 [SSH/远程主机上的 OAuth](../guides/oauth-over-ssh.md)。
 :::
 
 :::warning[`"main"` 仅用于辅助任务]
@@ -888,8 +888,8 @@ Hermes 中的每个模型槽位 —— 辅助任务、压缩、回退 —— 使
 auxiliary:
   # 图像分析（vision_analyze 工具 + 浏览器截图）
   vision:
-    provider: "auto"           # "auto"、"openrouter"、"nous"、"codex"、"main" 等
-    model: ""                  # 例如 "openai/gpt-4o"、"google/gemini-2.5-flash"
+    provider: "auto"           # "auto"、"vendorc"、"nous"、"codex"、"main" 等
+    model: ""                  # 例如 "openai/gpt-4o"、"google/vendord-2.5-flash"
     base_url: ""               # 自定义 OpenAI 兼容端点（覆盖 provider）
     api_key: ""                # base_url 的 API 密钥（OPENAI_API_KEY 回退：仅限 OpenAI 主机）
     timeout: 120               # 秒 —— LLM API 调用超时；视觉负载需要宽裕的超时
@@ -908,9 +908,9 @@ auxiliary:
     timeout: 120               # 秒 —— 压缩摘要长对话，需要更多时间
     # fallback_chain:           # 可选 —— 发生速率限制/连接故障时尝试的 provider
     #   - provider: nous
-    #     model: deepseek/deepseek-chat
-    #   - provider: openrouter
-    #     model: google/gemini-2.5-flash
+    #     model: vendorad/vendorad-chat
+    #   - provider: vendorc
+    #     model: google/vendord-2.5-flash
     #     base_url: ""
     #     api_key: ""
 
@@ -950,52 +950,52 @@ auxiliary:
 ```yaml
 auxiliary:
   compression:
-    provider: openrouter
+    provider: vendorc
     model: openai/gpt-4o-mini
     fallback_chain:
       - provider: nous
-        model: deepseek/deepseek-chat
-      - provider: openrouter
-        model: google/gemini-2.5-flash
+        model: vendorad/vendorad-chat
+      - provider: vendorc
+        model: google/vendord-2.5-flash
 ```
 
-当主要辅助 provider（`openrouter` / `openai/gpt-4o-mini`）返回速率限制、连接超时或需要付费错误时，Hermes 将依次遍历 `fallback_chain`。它会跳过 provider 与已失败 provider 相同的条目，并尝试每个剩余条目，直到有一个成功或该链耗尽。如果所有回退都失败，Hermes 会回退到主 agent 模型作为最终的安全网。
+当主要辅助 provider（`vendorc` / `openai/gpt-4o-mini`）返回速率限制、连接超时或需要付费错误时，Hermes 将依次遍历 `fallback_chain`。它会跳过 provider 与已失败 provider 相同的条目，并尝试每个剩余条目，直到有一个成功或该链耗尽。如果所有回退都失败，Hermes 会回退到主 agent 模型作为最终的安全网。
 
 每个条目支持与任何辅助任务配置相同的三个旋钮：
 
 | 键 | 描述 |
 |-----|-------------|
-| `provider` | Provider 名称（`nous`、`openrouter`、`anthropic`、`gemini`、`main` 等） |
+| `provider` | Provider 名称（`nous`、`vendorc`、`vendora`、`vendord`、`main` 等） |
 | `model` | 该 provider 的模型名称 |
 | `base_url` | （可选）自定义 OpenAI 兼容端点 |
 
 `fallback_chain` 适用于任何辅助任务 —— `compression`、`vision`、`approval`、`mcp` 等。
 
-### OpenRouter 路由和辅助任务的 Pareto Code
+### Vendorc 路由和辅助任务的 Pareto Code
 
-当辅助任务解析到 OpenRouter（显式或通过 `provider: "main"` 而您的主 agent 在 OpenRouter 上）时，主 agent 的 `provider_routing` 和 `openrouter.min_coding_score` 设置**不会传播** —— 按设计，每个辅助任务是独立的。要为特定辅助任务设置 OpenRouter provider 偏好或使用 [Pareto Code 路由器](../integrations/providers.md#openrouter-pareto-code-router)，请通过 `extra_body` 按任务设置：
+当辅助任务解析到 Vendorc（显式或通过 `provider: "main"` 而您的主 agent 在 Vendorc 上）时，主 agent 的 `provider_routing` 和 `vendorc.min_coding_score` 设置**不会传播** —— 按设计，每个辅助任务是独立的。要为特定辅助任务设置 Vendorc provider 偏好或使用 [Pareto Code 路由器](../integrations/providers.md#vendorc-pareto-code-router)，请通过 `extra_body` 按任务设置：
 
 ```yaml
 auxiliary:
   compression:
-    provider: openrouter
-    model: openrouter/pareto-code         # 为此任务使用 Pareto Code 路由器
+    provider: vendorc
+    model: vendorc/pareto-code         # 为此任务使用 Pareto Code 路由器
     extra_body:
-      provider:                            # OpenRouter provider 路由偏好
-        order: [anthropic, google]         # 按此顺序尝试这些 providers
+      provider:                            # Vendorc provider 路由偏好
+        order: [vendora, google]         # 按此顺序尝试这些 providers
         sort: throughput                   # 或 "price" | "latency"
-        # only: [anthropic]                # 限制到特定 provider
-        # ignore: [deepinfra]              # 排除特定 providers
-      plugins:                             # OpenRouter Pareto Code 路由器旋钮
+        # only: [vendora]                # 限制到特定 provider
+        # ignore: [vendorl]              # 排除特定 providers
+      plugins:                             # Vendorc Pareto Code 路由器旋钮
         - id: pareto-router
           min_coding_score: 0.5            # 0.0–1.0；越高 = 更强的编码能力
 ```
 
-形状与 OpenRouter 在聊天补全请求体中接受的内容一致。Hermes 原样转发整个 `extra_body`，因此 [openrouter.ai/docs](https://openrouter.ai/docs) 中记录的任何其他 OpenRouter 请求体字段都以相同方式工作。
+形状与 Vendorc 在聊天补全请求体中接受的内容一致。Hermes 原样转发整个 `extra_body`，因此 [vendorc.ai/docs](https://vendorc.ai/docs) 中记录的任何其他 Vendorc 请求体字段都以相同方式工作。
 
 ### 更改视觉模型
 
-使用 GPT-4o 而非 Gemini Flash 进行图像分析：
+使用 GPT-4o 而非 Vendord Flash 进行图像分析：
 
 ```yaml
 auxiliary:
@@ -1015,12 +1015,12 @@ AUXILIARY_VISION_MODEL=openai/gpt-4o
 
 | Provider | 描述 | 要求 |
 |----------|-------------|-------------|
-| `"auto"` | 最佳可用（默认）。Vision 尝试 OpenRouter → Nous → Codex。 | — |
-| `"openrouter"` | 强制 OpenRouter —— 路由到任何模型（Gemini、GPT-4o、Claude 等） | `OPENROUTER_API_KEY` |
+| `"auto"` | 最佳可用（默认）。Vision 尝试 Vendorc → Nous → Codex。 | — |
+| `"vendorc"` | 强制 Vendorc —— 路由到任何模型（Vendord、GPT-4o、Vendorb 等） | `VENDORC_API_KEY` |
 | `"nous"` | 强制 Nous Portal | `hermes auth` |
 | `"codex"` | 强制 Codex OAuth（ChatGPT 账户）。请显式设置 `model`（例如 `gpt-6-sol`）。 | `hermes model` → ChatGPT or Codex Subscription |
-| `"minimax-oauth"` | 强制 MiniMax OAuth（浏览器登录，无需 API 密钥）。辅助任务使用 MiniMax-M2.7-highspeed。 | `hermes model` → MiniMax (OAuth) |
-| `"xai-oauth"` | 强制 xAI Grok OAuth（SuperGrok 或 X Premium+ 订阅者的浏览器登录，无需 API 密钥）。相同的 OAuth token 涵盖聊天、TTS、图像、视频和转录。 | `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) |
+| `"vendorak-oauth"` | 强制 Vendorak OAuth（浏览器登录，无需 API 密钥）。辅助任务使用 Vendorak-M2.7-highspeed。 | `hermes model` → Vendorak (OAuth) |
+| `"vendorf-oauth"` | 强制 vendorf Vendore OAuth（SuperVendore 或 X Premium+ 订阅者的浏览器登录，无需 API 密钥）。相同的 OAuth token 涵盖聊天、TTS、图像、视频和转录。 | `hermes model` → vendorf Vendore OAuth (SuperVendore / Premium+) |
 | `"main"` | 使用您的活跃自定义/主端点。可以来自 `OPENAI_BASE_URL` + `OPENAI_API_KEY` 或通过 `hermes model` / `config.yaml` 保存的自定义端点。适用于 OpenAI、本地模型或任何 OpenAI 兼容 API。**仅限辅助任务 —— 对 `model.provider` 无效。** | 自定义端点凭据 + 基础 URL |
 
 当您希望附带任务绕过默认路由器时，主 provider 目录中的直接 API 密钥 providers 也在这里工作。配置 `GMI_API_KEY` 后，`gmi` 有效：
@@ -1029,7 +1029,7 @@ AUXILIARY_VISION_MODEL=openai/gpt-4o
 auxiliary:
   compression:
     provider: "gmi"
-    model: "anthropic/claude-opus-4.6"
+    model: "vendora/vendorb-opus-4.6"
 ```
 
 对于 GMI 辅助路由，使用 GMI 的 `/v1/models` 端点返回的确切模型 ID。
@@ -1042,10 +1042,10 @@ auxiliary:
   vision:
     base_url: "http://localhost:1234/v1"
     api_key: "local-key"
-    model: "qwen2.5-vl"
+    model: "vendorag2.5-vl"
 ```
 
-`base_url` 优先于 `provider`，因此这是将辅助任务路由到特定端点的最明确方式。对于直接端点覆盖，Hermes 使用配置的 `api_key`；它不会为该自定义端点重用 `OPENROUTER_API_KEY`。未设置时，只有当 `base_url` 与主端点的源（scheme、主机和端口）完全相同时，才会重用主模型的密钥。主端点是会话当前运行的端点（`/model` 切换后即为切换后的端点），并且只与它自己的密钥配对，绝不会使用另一个端点的密钥。`OPENAI_API_KEY` 是最后的回退，仅发送到 OpenAI 主机（`*.openai.com`、`*.openai.azure.com`）或与之配对的 `OPENAI_BASE_URL`；其他端点需要自己的 `api_key`。
+`base_url` 优先于 `provider`，因此这是将辅助任务路由到特定端点的最明确方式。对于直接端点覆盖，Hermes 使用配置的 `api_key`；它不会为该自定义端点重用 `VENDORC_API_KEY`。未设置时，只有当 `base_url` 与主端点的源（scheme、主机和端口）完全相同时，才会重用主模型的密钥。主端点是会话当前运行的端点（`/model` 切换后即为切换后的端点），并且只与它自己的密钥配对，绝不会使用另一个端点的密钥。`OPENAI_API_KEY` 是最后的回退，仅发送到 OpenAI 主机（`*.openai.com`、`*.openai.vendorp.com`）或与之配对的 `OPENAI_BASE_URL`；其他端点需要自己的 `api_key`。
 
 **使用 OpenAI API 密钥进行视觉：**
 ```yaml
@@ -1059,12 +1059,12 @@ auxiliary:
     model: "gpt-4o"       # 或 "gpt-4o-mini" 更便宜
 ```
 
-**使用 OpenRouter 进行视觉**（路由到任何模型）：
+**使用 Vendorc 进行视觉**（路由到任何模型）：
 ```yaml
 auxiliary:
   vision:
-    provider: "openrouter"
-    model: "openai/gpt-4o"      # 或 "google/gemini-2.5-flash" 等
+    provider: "vendorc"
+    model: "openai/gpt-4o"      # 或 "google/vendord-2.5-flash" 等
 ```
 
 **使用 Codex OAuth**（ChatGPT Pro/Plus 账户 —— 无需 API 密钥）：
@@ -1075,14 +1075,14 @@ auxiliary:
     model: "gpt-6-sol"    # Codex 路径没有隐式默认模型
 ```
 
-**使用 MiniMax OAuth**（浏览器登录，无需 API 密钥）：
+**使用 Vendorak OAuth**（浏览器登录，无需 API 密钥）：
 ```yaml
 model:
-  default: MiniMax-M2.7
-  provider: minimax-oauth
-  base_url: https://api.minimax.io/anthropic
+  default: Vendorak-M2.7
+  provider: vendorak-oauth
+  base_url: https://api.vendorak.io/vendora
 ```
-运行 `hermes model` 并选择 **MiniMax (OAuth)** 自动登录并设置此项。对于中国区域，基础 URL 将是 `https://api.minimaxi.com/anthropic`。完整演练请参阅 [MiniMax OAuth 指南](../guides/minimax-oauth.md)。
+运行 `hermes model` 并选择 **Vendorak (OAuth)** 自动登录并设置此项。对于中国区域，基础 URL 将是 `https://api.vendoraki.com/vendora`。完整演练请参阅 [Vendorak OAuth 指南](../guides/vendorak-oauth.md)。
 
 **使用本地/自托管模型：**
 ```yaml
@@ -1092,7 +1092,7 @@ auxiliary:
     model: "my-local-model"
 ```
 
-`provider: "main"` 使用 Hermes 用于普通聊天的任何 provider —— 无论是命名的自定义 provider（例如 `beans`）、内置 provider（如 `openrouter`）还是旧版 `OPENAI_BASE_URL` 端点。
+`provider: "main"` 使用 Hermes 用于普通聊天的任何 provider —— 无论是命名的自定义 provider（例如 `beans`）、内置 provider（如 `vendorc`）还是旧版 `OPENAI_BASE_URL` 端点。
 
 :::tip
 如果您使用 Codex OAuth 作为主模型 provider，视觉会自动工作 —— 无需额外配置。Codex 包含在视觉的自动检测链中。
@@ -1155,10 +1155,10 @@ agent:
 
 | 值 | 行为 |
 |-------|----------|
-| `"auto"`（默认） | 对匹配以下模型启用：`gpt`、`codex`、`gemini`、`gemma`、`grok`。对所有其他模型禁用（Claude、DeepSeek、Qwen 等）。 |
+| `"auto"`（默认） | 对匹配以下模型启用：`gpt`、`codex`、`vendord`、`gemma`、`vendore`。对所有其他模型禁用（Vendorb、Vendorad、Vendorag 等）。 |
 | `true` | 始终启用，无论模型如何。如果您注意到当前模型描述操作而不是执行操作，请使用此选项。 |
 | `false` | 始终禁用，无论模型如何。 |
-| `["gpt", "codex", "qwen", "llama"]` | 仅当模型名称包含列出的子字符串之一时启用（不区分大小写）。 |
+| `["gpt", "codex", "vendorag", "llama"]` | 仅当模型名称包含列出的子字符串之一时启用（不区分大小写）。 |
 
 ### 注入的内容
 
@@ -1168,9 +1168,9 @@ agent:
 
 2. **OpenAI 执行纪律**（仅限 GPT 和 Codex 模型）—— 针对 GPT 特定失败模式的额外指导：在部分结果上放弃工作、跳过先决条件查找、幻觉而不是使用工具、在未验证的情况下宣布"完成"。
 
-3. **Google 操作指导**（仅限 Gemini 和 Gemma 模型）—— 简洁性、绝对路径、并行工具调用和编辑前验证模式。
+3. **Google 操作指导**（仅限 Vendord 和 Gemma 模型）—— 简洁性、绝对路径、并行工具调用和编辑前验证模式。
 
-这些对用户透明，仅影响系统提示词。已经可靠使用工具的模型（如 Claude）不需要此指导，这就是为什么 `"auto"` 排除它们。
+这些对用户透明，仅影响系统提示词。已经可靠使用工具的模型（如 Vendorb）不需要此指导，这就是为什么 `"auto"` 排除它们。
 
 ### 何时开启
 
@@ -1178,19 +1178,19 @@ agent:
 
 ```yaml
 agent:
-  tool_use_enforcement: ["gpt", "codex", "gemini", "grok", "my-custom-model"]
+  tool_use_enforcement: ["gpt", "codex", "vendord", "vendore", "my-custom-model"]
 ```
 
 ## TTS 配置
 
 ```yaml
 tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts"
+  provider: "edge"              # "edge" | "vendorz" | "openai" | "vendorak" | "vendorg" | "vendord" | "vendorf" | "neutts"
   speed: 1.0                    # 全局速度倍数（所有 provider 的回退）
   edge:
     voice: "en-US-AriaNeural"   # 322 种声音，74 种语言
     speed: 1.0                  # 速度倍数（转换为速率百分比，例如 1.5 → +50%）
-  elevenlabs:
+  vendorz:
     voice_id: "pNInz6obpgDQGcFmaJgB"
     model_id: "eleven_multilingual_v2"
   openai:
@@ -1198,17 +1198,17 @@ tts:
     voice: "alloy"              # alloy、echo、fable、onyx、nova、shimmer
     speed: 1.0                  # 速度倍数（API 限制为 0.25–4.0）
     base_url: "https://api.openai.com/v1"  # 覆盖 OpenAI 兼容 TTS 端点
-  minimax:
+  vendorak:
     speed: 1.0                  # 语音速度倍数
     # base_url: ""              # 可选：覆盖 OpenAI 兼容 TTS 端点
-  mistral:
+  vendorg:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral（默认）
-  gemini:
-    model: "gemini-2.5-flash-preview-tts"   # 或 gemini-2.5-pro-preview-tts
+  vendord:
+    model: "vendord-2.5-flash-preview-tts"   # 或 vendord-2.5-pro-preview-tts
     voice: "Kore"               # 30 种预置声音：Zephyr、Puck、Kore、Enceladus 等
-  xai:
-    voice_id: "eve"             # xAI TTS 声音
+  vendorf:
+    voice_id: "eve"             # vendorf TTS 声音
     language: "en"              # ISO 639-1
     sample_rate: 24000
     bit_rate: 128000            # MP3 比特率
@@ -1302,7 +1302,7 @@ display:
 附加到 Telegram/Discord/Slack 回复的示例页脚：
 
 ```
-— claude-opus-4.7 · 12 tool calls · 2m 14s · $0.042
+— vendorb-opus-4.7 · 12 tool calls · 2m 14s · $0.042
 ```
 
 只有轮次的**最终**消息获得页脚；中间更新保持干净。
@@ -1323,7 +1323,7 @@ display:
       tool_progress: 'off'    # 在共享 Slack 工作区中保持安静
 ```
 
-没有覆盖的平台回退到全局 `tool_progress` 值。有效平台键：`telegram`、`discord`、`slack`、`signal`、`whatsapp`、`matrix`、`mattermost`、`email`、`sms`、`dingtalk`、`feishu`、`wecom`、`weixin`、`bluebubbles`、`qqbot`，以及任意插件平台的名称（例如 Home Assistant 插件的 `homeassistant`）。旧版 `display.tool_progress_overrides` 键仍可加载以向后兼容，但已弃用，并在首次加载时迁移到 `display.platforms`。
+没有覆盖的平台回退到全局 `tool_progress` 值。有效平台键：`telegram`、`discord`、`slack`、`signal`、`whatsapp`、`matrix`、`mattermost`、`email`、`sms`、`vendorbc`、`vendorbd`、`vendorba`、`vendoray`、`bluebubbles`、`vendorbb`，以及任意插件平台的名称（例如 Home Assistant 插件的 `homeassistant`）。旧版 `display.tool_progress_overrides` 键仍可加载以向后兼容，但已弃用，并在首次加载时迁移到 `display.platforms`。
 
 `interim_assistant_messages` 仅限 gateway。启用后，Hermes 将已完成的轮次中 assistant 更新作为单独的聊天消息发送。这与 `tool_progress` 无关，不需要 gateway 流式传输。
 
@@ -1352,7 +1352,7 @@ privacy:
 
 ```yaml
 stt:
-  provider: "local"            # "local" | "groq" | "openai" | "mistral"
+  provider: "local"            # "local" | "vendorh" | "openai" | "vendorg"
   local:
     model: "base"              # tiny、base、small、medium、large-v3
   openai:
@@ -1363,17 +1363,17 @@ stt:
 Provider 行为：
 
 - `local` 使用在您机器上运行的 `faster-whisper`。使用 `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"` 单独安装。静音幻觉防护默认开启:Silero VAD 过滤器让静音/噪声不会进入 Whisper,跨窗口条件预测被禁用,并且模型自己标记为"很可能不是语音"且低置信度的片段会被丢弃。设置 `stt.local.vad: false` 可用原始行为转录非语音音频(音乐、环境声)。
-- `groq` 使用 Groq 的 Whisper 兼容端点，读取 `GROQ_API_KEY`。
+- `vendorh` 使用 Vendorh 的 Whisper 兼容端点，读取 `VENDORH_API_KEY`。
 - `openai` 使用 OpenAI 语音 API，读取 `VOICE_TOOLS_OPENAI_KEY`。
 
-从未选择 provider 时：本配置已登录包含语音转文字的 Nous Portal 套餐则使用 Nous Subscription，否则使用本地 Whisper（首次使用时自动安装）。仅设置云端 API 密钥（Groq、OpenAI 等）不会自动选用该付费 provider，需设置 `stt.provider`。
+从未选择 provider 时：本配置已登录包含语音转文字的 Nous Portal 套餐则使用 Nous Subscription，否则使用本地 Whisper（首次使用时自动安装）。仅设置云端 API 密钥（Vendorh、OpenAI 等）不会自动选用该付费 provider，需设置 `stt.provider`。
 
-Groq 和 OpenAI 模型覆盖由环境变量驱动：
+Vendorh 和 OpenAI 模型覆盖由环境变量驱动：
 
 ```bash
-STT_GROQ_MODEL=whisper-large-v3-turbo
+STT_VENDORH_MODEL=whisper-large-v3-turbo
 STT_OPENAI_MODEL=whisper-1
-GROQ_BASE_URL=https://api.groq.com/openai/v1
+VENDORH_BASE_URL=https://api.vendorh.com/openai/v1
 STT_OPENAI_BASE_URL=https://api.openai.com/v1
 ```
 
@@ -1478,7 +1478,7 @@ quick_commands:
     command: hermes update
   gpu:
     type: exec
-    command: nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader
+    command: vendorq-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader
   restart:
     type: alias
     target: /gateway restart
@@ -1529,26 +1529,26 @@ code_execution:
 
 ```yaml
 web:
-  backend: firecrawl    # firecrawl | searxng | parallel | tavily | exa
+  backend: vendoraa    # vendoraa | searxng | parallel | vendorab | exa
 
   # 或使用每功能键混合 provider（例如免费搜索 + 付费提取）：
   search_backend: "searxng"
-  extract_backend: "firecrawl"
+  extract_backend: "vendoraa"
 ```
 
 | 后端 | 环境变量 | 搜索 | 提取 |
 |---------|---------|--------|---------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ |
+| **Vendoraa**（默认） | `VENDORAA_API_KEY` | ✔ | ✔ |
 | **SearXNG** | `SEARXNG_URL` | ✔ | — |
 | **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ |
+| **Vendorab** | `VENDORAB_API_KEY` | ✔ | ✔ |
 | **Exa** | `EXA_API_KEY` | ✔ | ✔ |
 
-**后端选择：** 如果未设置 `web.backend`，后端从可用的 API 密钥自动检测。如果仅设置了 `SEARXNG_URL`，使用 SearXNG。如果仅设置了 `EXA_API_KEY`，使用 Exa。如果仅设置了 `TAVILY_API_KEY`，使用 Tavily。如果仅设置了 `PARALLEL_API_KEY`，使用 Parallel。否则 Firecrawl 是默认值。
+**后端选择：** 如果未设置 `web.backend`，后端从可用的 API 密钥自动检测。如果仅设置了 `SEARXNG_URL`，使用 SearXNG。如果仅设置了 `EXA_API_KEY`，使用 Exa。如果仅设置了 `VENDORAB_API_KEY`，使用 Vendorab。如果仅设置了 `PARALLEL_API_KEY`，使用 Parallel。否则 Vendoraa 是默认值。
 
 **SearXNG** 是一个免费、自托管、尊重隐私的元搜索引擎，查询 70+ 个搜索引擎。无需 API 密钥 —— 只需将 `SEARXNG_URL` 设置为您的实例（例如 `http://localhost:8080`）。SearXNG 仅限搜索；`web_extract` 需要单独的提取 provider（设置 `web.extract_backend`）。Docker 设置说明请参阅 [Web 搜索设置指南](./features/web-search.md)。
 
-**自托管 Firecrawl：** 设置 `FIRECRAWL_API_URL` 指向您自己的实例。设置自定义 URL 后，API 密钥变为可选（在服务器上设置 `USE_DB_AUTHENTICATION=***` 以禁用认证）。
+**自托管 Vendoraa：** 设置 `VENDORAA_API_URL` 指向您自己的实例。设置自定义 URL 后，API 密钥变为可选（在服务器上设置 `USE_DB_AUTHENTICATION=***` 以禁用认证）。
 
 **Parallel 搜索模式：** 设置 `PARALLEL_SEARCH_MODE` 控制搜索行为 —— `fast`、`one-shot` 或 `agentic`（默认：`agentic`）。
 
@@ -1569,7 +1569,7 @@ browser:
   user_data_dir: ""              # 所有会话共享的持久 profile；"" = 每个会话使用全新 profile
   chromium_args: []              # 额外的 Chromium 命令行参数，例如 ["--lang=de-DE"]
   # 云端浏览器选择（由 `hermes tools` → Browser Automation 写入）
-  cloud_provider: local          # local | browserbase | browser-use | firecrawl | nous | <提供商插件>；未设置 = 根据凭据自动检测
+  cloud_provider: local          # local | browserbase | browser-use | vendoraa | nous | <提供商插件>；未设置 = 根据凭据自动检测
   auto_local_for_private_urls: true  # 使用云端提供商时，在本地 Chromium 中打开 LAN/localhost URL
   allow_private_urls: false      # 允许私有/内部地址（localhost、192.168.x.x 等）
   # 可选 CDP 覆盖 —— 设置后，浏览器工具附加到您自己的
@@ -1704,11 +1704,11 @@ checkpoints:
 
 ```yaml
 delegation:
-  # model: "google/gemini-3-flash-preview"  # 覆盖模型（空 = 继承父级）
-  # provider: "openrouter"                  # 覆盖 provider（空 = 继承父级）
+  # model: "google/vendord-3-flash-preview"  # 覆盖模型（空 = 继承父级）
+  # provider: "vendorc"                  # 覆盖 provider（空 = 继承父级）
   # base_url: "http://localhost:1234/v1"    # 直接 OpenAI 兼容端点（优先于 provider）
   # api_key: "local-key"                    # base_url 的 API 密钥（回退到 OPENAI_API_KEY）
-  # api_mode: ""                            # base_url 的线路协议："chat_completions"、"codex_responses" 或 "anthropic_messages"。空 = 从 URL 自动检测（例如 /anthropic 后缀 → anthropic_messages）。对启发式无法检测的非标准端点显式设置。
+  # api_mode: ""                            # base_url 的线路协议："chat_completions"、"codex_responses" 或 "vendora_messages"。空 = 从 URL 自动检测（例如 /vendora 后缀 → vendora_messages）。对启发式无法检测的非标准端点显式设置。
   max_concurrent_children: 10               # 每批并行子 agent 数（下限 1，无上限）。
   max_spawn_depth: 1                        # 委派树深度上限（最小值为 1，没有固定上限）。1 = 扁平（默认）：父级生成无法委托的叶子。2 = 编排器子级可以生成叶子孙级。3 = 三级。
   orchestrator_enabled: true                # 全局终止开关。为 false 时，所有子智能体均无法继续委派。
@@ -1718,11 +1718,11 @@ delegation:
 
 **直接端点覆盖：** 如果您想要明显的自定义端点路径，请设置 `delegation.base_url`、`delegation.api_key` 和 `delegation.model`。这将子 agent 直接发送到该 OpenAI 兼容端点，并优先于 `delegation.provider`。如果省略 `delegation.api_key`，Hermes 仅回退到 `OPENAI_API_KEY`。
 
-**线路协议（`api_mode`）：** Hermes 从 `delegation.base_url` 自动检测线路协议（例如以 `/anthropic` 结尾的路径 → `anthropic_messages`；Codex/原生 Anthropic/Kimi-coding 主机名保留其现有检测）。对于启发式无法分类的端点 —— 例如 Azure AI Foundry、MiniMax、Zhipu GLM 或前置 Anthropic 形状后端的 LiteLLM 代理 —— 请将 `delegation.api_mode` 显式设置为 `chat_completions`、`codex_responses` 或 `anthropic_messages` 之一。留空（默认）以保持自动检测。
+**线路协议（`api_mode`）：** Hermes 从 `delegation.base_url` 自动检测线路协议（例如以 `/vendora` 结尾的路径 → `vendora_messages`；Codex/原生 Vendora/Vendoraf-coding 主机名保留其现有检测）。对于启发式无法分类的端点 —— 例如 Vendorp AI Foundry、Vendorak、Vendorai VENDORAJ 或前置 Vendora 形状后端的 LiteLLM 代理 —— 请将 `delegation.api_mode` 显式设置为 `chat_completions`、`codex_responses` 或 `vendora_messages` 之一。留空（默认）以保持自动检测。
 
-委托 provider 使用与 CLI/gateway 启动相同的凭据解析。所有配置的 provider 均受支持：`openrouter`、`nous`、`zai`、`kimi-coding`、`minimax`、`minimax-cn`。设置 provider 时，系统自动解析正确的基础 URL、API 密钥和 API 模式 —— 无需手动凭据连接。
+委托 provider 使用与 CLI/gateway 启动相同的凭据解析。所有配置的 provider 均受支持：`vendorc`、`nous`、`vendorbl`、`vendoraf-coding`、`vendorak`、`vendorak-cn`。设置 provider 时，系统自动解析正确的基础 URL、API 密钥和 API 模式 —— 无需手动凭据连接。
 
-**优先级：** 配置中的 `delegation.base_url` → 配置中的 `delegation.provider` → 父 provider（继承）。配置中的 `delegation.model` → 父模型（继承）。仅设置 `model` 而不设置 `provider` 仅更改模型名称，同时保留父级凭据（适用于在同一 provider（如 OpenRouter）内切换模型）。
+**优先级：** 配置中的 `delegation.base_url` → 配置中的 `delegation.provider` → 父 provider（继承）。配置中的 `delegation.model` → 父模型（继承）。仅设置 `model` 而不设置 `provider` 仅更改模型名称，同时保留父级凭据（适用于在同一 provider（如 Vendorc）内切换模型）。
 
 **宽度和深度：** `max_concurrent_children` 限制每批并行运行的子 agent 数量（默认 `10`，下限 1，无上限）。当模型提交的 `tasks` 数组超过上限时，`delegate_task` 返回工具错误解释限制，而不是静默截断。`max_spawn_depth` 控制委派树深度，最小值和默认值均为 1，没有固定上限。默认情况下子智能体不能再次委派；设为 2 时，第一层子智能体可以继续委派，第二层则不能。运行时根据深度决定权限，忽略旧的 `role` 参数。设为 `orchestrator_enabled: false` 可禁止所有子智能体继续委派。成本呈乘法增长 —— 在 `max_spawn_depth: 3` 和 `max_concurrent_children: 3` 时，树可以达到 3×3×3 = 27 个并发叶子 agent。使用模式请参阅[子 Agent 委托 → 深度限制和嵌套编排](features/delegation.md#depth-limit-and-nested-orchestration)。
 
@@ -1744,13 +1744,13 @@ Hermes 使用两种不同的上下文范围：
 | `SOUL.md` | **主要 agent 身份** —— 定义 agent 是谁（系统提示词第 #1 槽位） | `~/.hermes/SOUL.md` 或 `$HERMES_HOME/SOUL.md` |
 | `.hermes.md` / `HERMES.md` | 项目特定指令（最高优先级） | 向上走到 git 根目录 |
 | `AGENTS.md` | 项目特定指令、编码规范 | 递归目录遍历 |
-| `CLAUDE.md` | Claude Code 上下文文件（也会检测） | 仅工作目录 |
+| `VENDORB.md` | Vendorb Code 上下文文件（也会检测） | 仅工作目录 |
 | `.cursorrules` | Cursor IDE 规则（也会检测） | 仅工作目录 |
 | `.cursor/rules/*.mdc` | Cursor 规则文件（也会检测） | 仅工作目录 |
 
 - **SOUL.md** 是 agent 的主要身份。它占据系统提示词的第 #1 槽位，完全替换内置的默认身份。编辑它以完全自定义 agent 是谁。
 - 如果 SOUL.md 缺失、为空或无法加载，Hermes 回退到内置默认身份。
-- **项目上下文文件使用优先级系统** —— 仅加载一种类型（第一个匹配优先）：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。SOUL.md 始终独立加载。
+- **项目上下文文件使用优先级系统** —— 仅加载一种类型（第一个匹配优先）：`.hermes.md` → `AGENTS.md` → `VENDORB.md` → `.cursorrules`。SOUL.md 始终独立加载。
 - **AGENTS.md** 是分层的：如果子目录也有 AGENTS.md，所有都会合并。
 - 如果 `SOUL.md` 不存在，Hermes 会自动生成默认的 `SOUL.md`。
 - 所有加载的上下文文件上限为 20,000 字符，并进行智能截断。

@@ -135,11 +135,11 @@ describe('a blank install on the shared gateway', () => {
 })
 
 // A keyless `providers:` endpoint saves no `model:` block, so `setup.status` calls the profile
-// unconfigured while `hermes --tui --provider local -m qwen`, and sessions stored on that route, work.
+// unconfigured while `hermes --tui --provider local -m vendorag`, and sessions stored on that route, work.
 describe('an unconfigured profile with a working route', () => {
   it.each([
-    ['the launch', 'qwen', null],
-    ['the profile', undefined, 'qwen']
+    ['the launch', 'vendorag', null],
+    ['the profile', undefined, 'vendorag']
   ])('creates on the launch provider with a model from %s', async (_from, launchModel, profileModel) => {
     vi.stubEnv('HERMES_TUI_PROVIDER', 'local')
     vi.stubEnv('HERMES_MODEL', launchModel)
@@ -159,8 +159,8 @@ describe('an unconfigured profile with a working route', () => {
 
   it.each([
     ['resolves with no model anywhere', 'local', undefined, { model: null, ok: true }],
-    ['does not resolve', 'local', 'qwen', { model: null, ok: false }],
-    ['is not named', undefined, 'qwen', { model: 'qwen', ok: true }]
+    ['does not resolve', 'local', 'vendorag', { model: null, ok: false }],
+    ['is not named', undefined, 'vendorag', { model: 'vendorag', ok: true }]
   ])('opens Setup Required when the launch provider %s', async (_case, provider, model, runtimeCheck) => {
     vi.stubEnv('HERMES_TUI_PROVIDER', provider)
     vi.stubEnv('HERMES_MODEL', model)

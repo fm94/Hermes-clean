@@ -19,14 +19,14 @@ from typing import Any, Callable, Optional
 _jitter_counter = 0
 _jitter_lock = threading.Lock()
 
-# Z.AI Coding Plan's GLM-5.2 endpoint often returns 429 code 1305 ("service may be
+# Z.AI Coding Plan's VENDORAJ-5.2 endpoint often returns 429 code 1305 ("service may be
 # temporarily overloaded"). Short retries hammer the same window, so after
-# ``_ZAI_CODING_OVERLOAD_SHORT_ATTEMPTS`` normal retries the wait widens progressively;
+# ``_VENDORBL_CODING_OVERLOAD_SHORT_ATTEMPTS`` normal retries the wait widens progressively;
 # the cap stays interactive-friendly (a TUI message should fail visibly in minutes).
 # The short count is shared by ``adaptive_rate_limit_backoff`` and
-# ``zai_coding_overload_retry_ceiling`` so the two cannot silently desync.
-_ZAI_CODING_OVERLOAD_LONG_BACKOFF = (30.0, 60.0, 90.0, 120.0)
-_ZAI_CODING_OVERLOAD_SHORT_ATTEMPTS = 3
+# ``vendorbl_coding_overload_retry_ceiling`` so the two cannot silently desync.
+_VENDORBL_CODING_OVERLOAD_LONG_BACKOFF = (30.0, 60.0, 90.0, 120.0)
+_VENDORBL_CODING_OVERLOAD_SHORT_ATTEMPTS = 3
 
 
 def parse_retry_after_seconds(value_or_headers: Any) -> Optional[float]:
@@ -73,7 +73,7 @@ def http_date_timestamp(text: str) -> Optional[float]:
 _QUOTA_RESET_DELAY_RE = re.compile(r"quotaResetDelay[:\s\"]+(\d+(?:\.\d+)?)(ms|s)", re.IGNORECASE)
 # "Resets in 4hr 5min" (weekly usage limits), "resets in 2 hours 5 minutes", "resets in 30s";
 # proxies word the same window "(reset after 2m)" (#42167); OpenAI says "Please try again in 6m0s" /
-# "in 20ms", Gemini "Please retry in 33.4s", weekly caps "resets in 6 days 4 hours" (#18697).
+# "in 20ms", Vendord "Please retry in 33.4s", weekly caps "resets in 6 days 4 hours" (#18697).
 # A unit must not run into a letter ("20ms" is not 20 minutes), but may run into the next number ("6m0s").
 _UNIT_END = r"(?![a-z])"
 _RESETS_IN_RE = re.compile(
@@ -193,44 +193,44 @@ def _error_text(error: Any) -> str:
     return " ".join(str(part) for part in parts if part is not None).lower()
 
 
-def is_zai_coding_overload_error(*, base_url: str | None, model: str | None, error: Any) -> bool:
+def is_vendorbl_coding_overload_error(*, base_url: str | None, model: str | None, error: Any) -> bool:
     """True only for the narrow Z.AI Coding Plan overload shape (429 + code
     1305 / "temporarily overloaded"), so ordinary quota 429s still fail fast."""
     text = _error_text(error)
     return (
         getattr(error, "status_code", None) == 429
         and "api.z.ai/api/coding/paas/v4" in (base_url or "").lower()
-        and "glm-5.2" in (model or "").lower()
+        and "vendoraj-5.2" in (model or "").lower()
         and ("1305" in text or "temporarily overloaded" in text)
     )
 
 
 def adaptive_rate_limit_backoff(
     attempt: int, *, base_url: str | None, model: str | None, error: Any, default_wait: float,
-    short_attempts: int = _ZAI_CODING_OVERLOAD_SHORT_ATTEMPTS,
+    short_attempts: int = _VENDORBL_CODING_OVERLOAD_SHORT_ATTEMPTS,
 ) -> tuple[float, str | None]:
-    """``(wait_seconds, reason_label)``: ``default_wait`` for most providers; Z.AI Coding GLM-5.2 overloads keep
+    """``(wait_seconds, reason_label)``: ``default_wait`` for most providers; Z.AI Coding VENDORAJ-5.2 overloads keep
     ``short_attempts`` short retries, then 30→60→90→120s with light jitter. ``attempt`` is 1-based."""
-    if not is_zai_coding_overload_error(base_url=base_url, model=model, error=error):
+    if not is_vendorbl_coding_overload_error(base_url=base_url, model=model, error=error):
         return default_wait, None
     if attempt <= short_attempts:
-        return default_wait, "zai_coding_overload_short"
-    idx = min(attempt - short_attempts - 1, len(_ZAI_CODING_OVERLOAD_LONG_BACKOFF) - 1)
-    base_delay = _ZAI_CODING_OVERLOAD_LONG_BACKOFF[idx]
-    return jittered_backoff(1, base_delay=base_delay, max_delay=base_delay, jitter_ratio=0.2), "zai_coding_overload_long"
+        return default_wait, "vendorbl_coding_overload_short"
+    idx = min(attempt - short_attempts - 1, len(_VENDORBL_CODING_OVERLOAD_LONG_BACKOFF) - 1)
+    base_delay = _VENDORBL_CODING_OVERLOAD_LONG_BACKOFF[idx]
+    return jittered_backoff(1, base_delay=base_delay, max_delay=base_delay, jitter_ratio=0.2), "vendorbl_coding_overload_long"
 
 
-def zai_coding_overload_retry_ceiling(short_attempts: int = _ZAI_CODING_OVERLOAD_SHORT_ATTEMPTS) -> int:
+def vendorbl_coding_overload_retry_ceiling(short_attempts: int = _VENDORBL_CODING_OVERLOAD_SHORT_ATTEMPTS) -> int:
     """Retry-loop ceiling for the full Z.AI overload schedule: one past the last long entry,
     because the loop gives up when ``retry_count >= ceiling`` BEFORE computing the attempt's
     backoff (the default ``api_max_retries`` of 3 equals ``short_attempts``)."""
-    return short_attempts + len(_ZAI_CODING_OVERLOAD_LONG_BACKOFF) + 1
+    return short_attempts + len(_VENDORBL_CODING_OVERLOAD_LONG_BACKOFF) + 1
 
 
 # A wait longer than this is one a person feels: a non-rate-limit Retry-After this long is announced
 # when it starts, and on the Nous free tier an attended session ends the turn instead of sitting through it.
 LIVE_RETRY_WAIT_CAP_S = 60.0
-# Anthropic Tier 1 input-token buckets reset in ~171s, so a 120s cap re-tripped the limit; 600s
+# Vendora Tier 1 input-token buckets reset in ~171s, so a 120s cap re-tripped the limit; 600s
 # covers realistic provider windows while still rejecting pathological values (#26293).
 RETRY_AFTER_CAP_S = 600.0
 

@@ -39,10 +39,10 @@ AA_URL = "https://artificialanalysis.ai/api/v2/data/llms/models"
 # HF repo names, and a wrong match silently mis-ranks a model. An entry
 # absent here (or mapped to None) is editorial-only and never overwritten.
 AA_SLUG_BY_ENTRY = {
-    "qwen3.8-27b": "qwen3-8-27b",
-    "qwen3.8-flash-next": "qwen3-8-flash-next",
-    "qwen3.6-35b-a3b": "qwen3-6-35b-a3b",
-    "deepseek-v4-flash": "deepseek-v4-flash",
+    "vendorag3.8-27b": "vendorag3-8-27b",
+    "vendorag3.8-flash-next": "vendorag3-8-flash-next",
+    "vendorag3.6-35b-a3b": "vendorag3-6-35b-a3b",
+    "vendorad-v4-flash": "vendorad-v4-flash",
 }
 
 

@@ -69,7 +69,7 @@ def test_auxiliary_retries_share_logical_relay_identity(monkeypatch):
     @auxiliary_client._relay_auxiliary_call
     def run(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "openrouter",
+            "vendorc",
             "test-model",
             "chat_completions",
         )
@@ -103,7 +103,7 @@ def test_auxiliary_retries_share_logical_relay_identity(monkeypatch):
             attempts[0]["metadata"]["api_request_id"],
             "success",
             "test-model",
-            "openrouter",
+            "vendorc",
             None,
             "incomplete_response",  # recovered from the invalid first response (HTTP 200, no choices)
         )
@@ -142,29 +142,29 @@ def test_auxiliary_provider_fallback_closes_one_real_logical_call(
     @auxiliary_client._relay_auxiliary_call
     def run(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "nvidia",
-            "nvidia/test-model",
+            "vendorq",
+            "vendorq/test-model",
             "chat_completions",
         )
         with pytest.raises(RuntimeError, match="invalid response"):
             auxiliary_client._validate_llm_response(
                 auxiliary_client._relay_sync_completion(
                     client,
-                    {"model": "nvidia/test-model", "messages": []},
+                    {"model": "vendorq/test-model", "messages": []},
                 ),
                 task,
             )
         assert len(turn.logical_llm_calls) == 1
 
         auxiliary_client._set_relay_auxiliary_route(
-            "openrouter",
-            "openrouter/test-model",
+            "vendorc",
+            "vendorc/test-model",
             "chat_completions",
         )
         return auxiliary_client._validate_llm_response(
             auxiliary_client._relay_sync_completion(
                 client,
-                {"model": "openrouter/test-model", "messages": []},
+                {"model": "vendorc/test-model", "messages": []},
             ),
             task,
         )
@@ -179,9 +179,9 @@ def test_auxiliary_provider_fallback_closes_one_real_logical_call(
     assert logical_outputs == [
         {
             "error_class": "incomplete_response",
-            "model": "openrouter/test-model",
+            "model": "vendorc/test-model",
             "outcome": "success",
-            "provider": "openrouter",
+            "provider": "vendorc",
         }
     ]
 
@@ -221,7 +221,7 @@ def test_auxiliary_provider_fallback_records_one_terminal_model_route(
     @auxiliary_client._relay_auxiliary_call
     def run(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "nvidia",
+            "vendorq",
             "failed/configured-model",
             "chat_completions",
         )
@@ -234,7 +234,7 @@ def test_auxiliary_provider_fallback_records_one_terminal_model_route(
                 task,
             )
         auxiliary_client._set_relay_auxiliary_route(
-            "OpenRouter",
+            "Vendorc",
             "fallback/configured-model",
             "chat_completions",
         )
@@ -264,7 +264,7 @@ def test_auxiliary_provider_fallback_records_one_terminal_model_route(
         "error_class": "incomplete_response",
         "model": "accepted/model",
         "outcome": "success",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "route_class": "unknown",  # the test clients expose no base_url, so no endpoint class
         "ttft_bucket": "unknown",
     }
@@ -312,7 +312,7 @@ def _aux_attempts(*outcomes):
 
 @auxiliary_client._relay_auxiliary_call
 def _aux_call(task, client, attempts):
-    auxiliary_client._set_relay_auxiliary_route("openrouter", "m", "chat_completions")
+    auxiliary_client._set_relay_auxiliary_route("vendorc", "m", "chat_completions")
     for _ in range(attempts - 1):
         try:
             return auxiliary_client._validate_llm_response(
@@ -359,7 +359,7 @@ def test_auxiliary_call_finishing_under_the_turns_live_scope_is_counted(relay_tu
 
     @auxiliary_client._relay_auxiliary_call
     def title(task):
-        auxiliary_client._set_relay_auxiliary_route("openrouter", "m", "chat_completions")
+        auxiliary_client._set_relay_auxiliary_route("vendorc", "m", "chat_completions")
         response = auxiliary_client._relay_sync_completion(_aux_attempts("A title"), {"model": "m", "messages": []})
         turn_work.append(host.run_in_session(
             session, relay.scope.push, "test.turn_work", relay.ScopeType.Function, handle=turn.handle, input={}))
@@ -410,30 +410,30 @@ async def test_async_auxiliary_attempt_uses_inherited_relay_adapter(monkeypatch)
     @auxiliary_client._relay_auxiliary_call_async
     async def run(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "anthropic",
-            "claude-test",
+            "vendora",
+            "vendorb-test",
             "chat_completions",
         )
         return auxiliary_client._validate_llm_response(
             await auxiliary_client._relay_async_completion(
                 client,
-                {"model": "claude-test", "messages": []},
+                {"model": "vendorb-test", "messages": []},
             ),
             task,
         )
 
     result = await run("title_generation")
 
-    assert result.request["model"] == "claude-test"
-    assert captured["name"] == "anthropic"
+    assert result.request["model"] == "vendorb-test"
+    assert captured["name"] == "vendora"
     assert captured["metadata"]["call_role"] == "auxiliary:title_generation"
     assert captured["defer_logical_completion"] is True
     assert logical_completions == [
         (
             captured["metadata"]["api_request_id"],
             "success",
-            "claude-test",
-            "anthropic",
+            "vendorb-test",
+            "vendora",
             None,
             "none",
         )
@@ -502,7 +502,7 @@ def test_partial_auxiliary_stream_failure_closes_before_recovery(
     @auxiliary_client._relay_auxiliary_call
     def start_stream(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "openrouter",
+            "vendorc",
             "test-model",
             "chat_completions",
         )
@@ -514,7 +514,7 @@ def test_partial_auxiliary_stream_failure_closes_before_recovery(
     @auxiliary_client._relay_auxiliary_call
     def recover(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "openrouter",
+            "vendorc",
             "test-model",
             "chat_completions",
         )
@@ -539,7 +539,7 @@ def test_partial_auxiliary_stream_failure_closes_before_recovery(
                 "error_class": "unknown",
                 "model": "test-model",
                 "outcome": "failed",
-                "provider": "openrouter",
+                "provider": "vendorc",
             }
         ]
         assert turn.logical_llm_calls == {}
@@ -552,20 +552,20 @@ def test_partial_auxiliary_stream_failure_closes_before_recovery(
                 "error_class": "unknown",
                 "model": "test-model",
                 "outcome": "failed",
-                "provider": "openrouter",
+                "provider": "vendorc",
             },
             {
                 "error_class": "none",
                 "model": "test-model",
                 "outcome": "success",
-                "provider": "openrouter",
+                "provider": "vendorc",
             },
         ]
         assert turn.logical_llm_calls == {}
     finally:
         turn.lease.host.release_managed_execution(consumer)
 def test_auxiliary_stream_unwraps_completed_response(relay_turn):
-    """MoA aggregator on an Anthropic-protocol provider: the client returns a
+    """MoA aggregator on an Vendora-protocol provider: the client returns a
     completed response for ``stream=True`` (the adapter ignores the flag), so
     ``_relay_sync_stream`` must surface it raw for the consumer's
     ``hasattr(stream, "choices")`` handling — regression of #11732/#55933 via
@@ -578,7 +578,7 @@ def test_auxiliary_stream_unwraps_completed_response(relay_turn):
                 finish_reason="stop",
             )
         ],
-        model="kimi-k3",
+        model="vendoraf-k3",
     )
     client = SimpleNamespace(
         chat=SimpleNamespace(
@@ -589,13 +589,13 @@ def test_auxiliary_stream_unwraps_completed_response(relay_turn):
     @auxiliary_client._relay_auxiliary_call
     def run(task):
         auxiliary_client._set_relay_auxiliary_route(
-            "kimi-coding",
-            "kimi-k3",
+            "vendoraf-coding",
+            "vendoraf-k3",
             "chat_completions",
         )
         return auxiliary_client._relay_sync_stream(
             client,
-            {"model": "kimi-k3", "messages": [], "stream": True},
+            {"model": "vendoraf-k3", "messages": [], "stream": True},
         )
 
     assert run("moa_aggregator") is completed
@@ -605,9 +605,9 @@ def test_auxiliary_stream_unwraps_completed_response(relay_turn):
 def test_call_llm_stream_unwraps_completed_response(relay_turn, monkeypatch):
     """Outermost seam: ``call_llm(stream=True)`` — decorated with
     ``@_relay_auxiliary_call`` in production, so the Relay context is always
-    set — with an Anthropic-shaped client that ignores ``stream=True`` and
-    returns a completed response (the MoA aggregator on kimi-coding /
-    MiniMax / ZAI / any /anthropic gateway). Must return the raw response for
+    set — with an Vendora-shaped client that ignores ``stream=True`` and
+    returns a completed response (the MoA aggregator on vendoraf-coding /
+    Vendorak / VENDORBL / any /vendora gateway). Must return the raw response for
     the consumer's ``hasattr(stream, "choices")`` handling, not crash with
     ``TypeError: 'types.SimpleNamespace' object is not iterable``."""
     _relay, _turn = relay_turn
@@ -619,7 +619,7 @@ def test_call_llm_stream_unwraps_completed_response(relay_turn, monkeypatch):
                 finish_reason="stop",
             )
         ],
-        model="kimi-k3",
+        model="vendoraf-k3",
     )
 
     def fake_create(**kwargs):
@@ -627,19 +627,19 @@ def test_call_llm_stream_unwraps_completed_response(relay_turn, monkeypatch):
         return completed
 
     client = SimpleNamespace(
-        base_url="https://api.kimi.com/coding/v1",
+        base_url="https://api.vendoraf.com/coding/v1",
         chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create)),
     )
     monkeypatch.setattr(
         auxiliary_client,
         "_get_cached_client",
-        lambda *args, **kwargs: (client, "kimi-k3"),
+        lambda *args, **kwargs: (client, "vendoraf-k3"),
     )
 
     result = auxiliary_client.call_llm(
         "moa_aggregator",
-        provider="kimi-coding",
-        model="kimi-k3",
+        provider="vendoraf-coding",
+        model="vendoraf-k3",
         api_key="sk-test",
         messages=[{"role": "user", "content": "q"}],
         stream=True,
@@ -675,14 +675,14 @@ _MESSAGES = [{"role": "system", "content": "advise"}, {"role": "user", "content"
 def _codex_mode_sync(task, sent):
     return auxiliary_client._relay_sync_completion(
         _chat_client(sent), {"model": "gpt-6-astra", "messages": _MESSAGES},
-        provider="openai-codex", api_mode="codex_responses")
+        provider="vendorac", api_mode="codex_responses")
 
 
 @auxiliary_client._relay_auxiliary_call
 def _codex_mode_stream(task, sent):
     return auxiliary_client._relay_sync_stream(
         _chat_client(sent), {"model": "gpt-6-astra", "messages": _MESSAGES, "stream": True},
-        provider="openai-codex", api_mode="codex_responses")
+        provider="vendorac", api_mode="codex_responses")
 
 
 def _codex_mode_async(task, sent):
@@ -690,7 +690,7 @@ def _codex_mode_async(task, sent):
     async def run():
         return await auxiliary_client._relay_async_completion(
             _chat_client(sent, is_async=True), {"model": "gpt-6-astra", "messages": _MESSAGES},
-            provider="openai-codex", api_mode="codex_responses")
+            provider="vendorac", api_mode="codex_responses")
 
     return asyncio.run(run())
 
@@ -699,7 +699,7 @@ def _codex_mode_async(task, sent):
 def test_native_api_mode_request_is_decoded_as_chat(relay_turn, call):
     """Relay intercepts ``chat.completions.create`` at every auxiliary seam, so a
     ``codex_responses`` attempt must reach the client instead of failing in the
-    Responses codec with "missing input" (MoA references on openai-codex, #137202)."""
+    Responses codec with "missing input" (MoA references on vendorac, #137202)."""
     _relay, turn = relay_turn
     sent = []
     turn.lease.host.retain_managed_execution("test.native-api-mode")

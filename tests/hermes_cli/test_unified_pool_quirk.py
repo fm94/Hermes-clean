@@ -1,6 +1,6 @@
 """The unified-pool vendor quirk must never misclassify a discrete card.
 
-On unified-memory NVIDIA devices under Windows, nvidia-smi answers from
+On unified-memory VENDORQ devices under Windows, vendorq-smi answers from
 a WDDM carve-out while the CUDA allocator addresses the whole pool at
 full bandwidth. Budgeting from smi there produces false "larger than
 your GPU memory" rows and -ot CPU pinning that measures far slower than
@@ -39,7 +39,7 @@ def _cuda_engine(monkeypatch):
 
 def _no_cache(monkeypatch):
     monkeypatch.setattr(hw, "_pool_probe_cache", None)
-    # One shared cached nvidia-smi query (see _cached_nvidia_gpu_query): a stale
+    # One shared cached vendorq-smi query (see _cached_vendorq_gpu_query): a stale
     # TTL entry from a previous test would suppress this test's own spawn.
     monkeypatch.setattr(hw, "_gpu_query_cache", None)
 
@@ -104,7 +104,7 @@ def test_no_probe_available_stays_discrete(monkeypatch):
 
 def _uma_machine(monkeypatch, *, view):
     _no_cache(monkeypatch)
-    monkeypatch.setattr(hw, "_nvidia_vram",
+    monkeypatch.setattr(hw, "_vendorq_vram",
                         lambda: (UMA_SMI_TOTAL, 14848 << 20, "", None))
     monkeypatch.setattr(hw, "_ram_bytes",
                         lambda: (UMA_RAM, 32 * GIB))
@@ -140,11 +140,11 @@ def test_budget_unified_pool_live_counts_dedicated_free_plus_os_available(monkey
 
 
 def test_budget_unified_no_smi_still_classifies(monkeypatch):
-    """nvidia-smi off PATH must not change the verdict: the driver API
+    """vendorq-smi off PATH must not change the verdict: the driver API
     (system loader, PATH-independent) still classifies unified, planning
     still budgets the full pool, and live falls back to OS-available."""
     _no_cache(monkeypatch)
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (UMA_RAM, 32 * GIB))
     monkeypatch.setattr(hw, "_device_pool_view", lambda: (UMA_POOL, True))
     planning = hw.probe_budget(planning=True)
@@ -180,7 +180,7 @@ def test_engine_fallback_without_smi_stays_conservative(monkeypatch):
     off and budgeting falls to the conservative RAM-as-UMA path — an
     attribute-less pool claim alone must never flip the verdict."""
     _no_cache(monkeypatch)
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (UMA_RAM, 32 * GIB))
     monkeypatch.setattr(hw, "_device_pool_view", lambda: (UMA_POOL, None))
     monkeypatch.setattr(gpu_adapters, "windows_gpu_adapters", tuple)
@@ -211,7 +211,7 @@ def test_vulkan_device_type_decides_discrete_vs_unified(monkeypatch, tmp_path, d
     monkeypatch.setattr(devices, "probe_devices", lambda directory, backend: [{
         "description": "AMD Radeon RX 9060 XT", "type": device_type, "free": total, "total": total}])
     monkeypatch.setattr(hw, "_accelerator_cache", {})
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hw, "gpu_class", lambda: "amd")  # the modelled machine's, whatever the host has
     monkeypatch.setattr(hw, "_device_pool_view", lambda: None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (32 * GIB, 20 * GIB))
@@ -232,14 +232,14 @@ def test_vulkan_device_type_decides_discrete_vs_unified(monkeypatch, tmp_path, d
 
 @pytest.mark.platforms("linux")
 def test_smi_resolver_uses_wsl_driver_path_when_path_is_empty(monkeypatch):
-    """WSL exposes nvidia-smi through the Windows driver directory even
+    """WSL exposes vendorq-smi through the Windows driver directory even
     when a service PATH cannot resolve it."""
-    wsl_smi = Path("/usr/lib/wsl/lib/nvidia-smi")
+    wsl_smi = Path("/usr/lib/wsl/lib/vendorq-smi")
     monkeypatch.setattr(hw, "_smi_path_cache", None)
     monkeypatch.setattr(hw.shutil, "which", lambda name: None)
     monkeypatch.setattr(hw.Path, "exists", lambda candidate: candidate == wsl_smi)
 
-    assert hw._nvidia_smi_path() == str(wsl_smi)
+    assert hw._vendorq_smi_path() == str(wsl_smi)
 
 
 def test_memory_probe_carries_identity_without_another_process(monkeypatch):
@@ -247,16 +247,16 @@ def test_memory_probe_carries_identity_without_another_process(monkeypatch):
     import sys
 
     calls = []
-    name = "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)"
-    monkeypatch.setattr(hw, "_nvidia_smi_path", lambda: "nvidia-smi")
+    name = "VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)"
+    monkeypatch.setattr(hw, "_vendorq_smi_path", lambda: "vendorq-smi")
     monkeypatch.setattr(hw, "_gpu_query_cache", None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (64 * GIB, 22 * GIB))
     monkeypatch.setattr(hw, "_device_pool_view", lambda: (UMA_POOL, True))
 
     def run(argv, **kwargs):
         calls.append(argv)
-        assert argv[0] == "nvidia-smi"
-        # Column order matches _cached_nvidia_gpu_query: total, free, name, pci, used, util.
+        assert argv[0] == "vendorq-smi"
+        # Column order matches _cached_vendorq_gpu_query: total, free, name, pci, used, util.
         output = f"32704, 31423, {name}, 0x2E0310DE, 2048, 7\n"
         return SimpleNamespace(returncode=0, stdout=output)
 
@@ -299,7 +299,7 @@ def test_pool_probe_miss_retries_after_ttl(monkeypatch):
 def test_device_line_regex_handles_parenthesized_names():
     """Device names may contain their own parentheses — the LAST
     parenthesized group must win."""
-    line = ("  CUDA0: NVIDIA Example Device (1234-core Example GPU) "
+    line = ("  CUDA0: VENDORQ Example Device (1234-core Example GPU) "
             "(46464 MiB, 46284 MiB free)")
     m = hw._DEVICE_LINE_RE.search(line)
     assert m and int(m.group(1)) == 46464

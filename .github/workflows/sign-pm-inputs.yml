@@ -57,12 +57,12 @@ jobs:
       CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-      AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-      AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-      AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-      AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+      VENDORP_CLIENT_ID: ${{ vars.VENDORP_CLIENT_ID }}
+      VENDORP_TENANT_ID: ${{ vars.VENDORP_TENANT_ID }}
+      VENDORP_SIGN_ENDPOINT: ${{ vars.VENDORP_SIGN_ENDPOINT }}
+      VENDORP_SIGN_ACCOUNT: ${{ vars.VENDORP_SIGN_ACCOUNT }}
+      VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
+      VENDORP_SIGN_PUBLISHER: ${{ vars.VENDORP_SIGN_PUBLISHER }}
     steps:
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
@@ -79,12 +79,12 @@ jobs:
             CLOUDFLARE_R2_ACCESS_KEY_ID
             CLOUDFLARE_R2_SECRET_ACCESS_KEY
             CLOUDFLARE_R2_BUCKET
-            AZURE_CLIENT_ID
-            AZURE_TENANT_ID
-            AZURE_SIGN_ENDPOINT
-            AZURE_SIGN_ACCOUNT
-            AZURE_SIGN_PROFILE
-            AZURE_SIGN_PUBLISHER
+            VENDORP_CLIENT_ID
+            VENDORP_TENANT_ID
+            VENDORP_SIGN_ENDPOINT
+            VENDORP_SIGN_ACCOUNT
+            VENDORP_SIGN_PROFILE
+            VENDORP_SIGN_PUBLISHER
           )
           missing=()
           for key in "${required[@]}"; do
@@ -93,7 +93,7 @@ jobs:
             fi
           done
           if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::notice::Missing R2 or Azure Trusted Signing configuration (${missing[*]}); skipping Windows PM signing."
+            echo "::notice::Missing R2 or Vendorp Trusted Signing configuration (${missing[*]}); skipping Windows PM signing."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -126,34 +126,34 @@ jobs:
         with:
           command: pnpm install --frozen-lockfile --filter "{./apps/desktop}..." --ignore-scripts
 
-      - name: Azure login (OIDC)
+      - name: Vendorp login (OIDC)
         if: steps.env-check.outputs.ready == 'true'
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca  # v3.0.1
+        uses: vendorp/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca  # v3.0.1
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          client-id: ${{ vars.VENDORP_CLIENT_ID }}
+          tenant-id: ${{ vars.VENDORP_TENANT_ID }}
           allow-no-subscriptions: true
 
       - name: Mint federated token for the signing dlib
         if: steps.env-check.outputs.ready == 'true'
         shell: bash
         run: |
-          file="$RUNNER_TEMP/azure-federated-token"
+          file="$RUNNER_TEMP/vendorp-federated-token"
           mint() {
             curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://VendorpADTokenExchange" \
               | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
           }
           mint
           ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+          echo "VENDORP_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
 
       - name: Sign and upload Windows PM archives
         id: sign
         if: steps.env-check.outputs.ready == 'true'
         shell: bash
         env:
-          AZURE_TOKEN_CREDENTIALS: prod
+          VENDORP_TOKEN_CREDENTIALS: prod
           FORCE_SIGN: ${{ inputs.force == true && 'true' || 'false' }}
         run: |
           set -euo pipefail
@@ -235,4 +235,4 @@ jobs:
           git push --force origin HEAD:"$BOT_BRANCH"
           gh pr create --head "$BOT_BRANCH" --base main \
             --title "chore(pm): update signed Windows llama.cpp artifact hashes" \
-            --body "Updates \`pm/signed-artifacts.json\` after Azure Trusted Signing verified and uploaded the pinned Windows \`llama.cpp\` ZIP archives under \`signed/sha256/\` on the artifact mirror. Every mapped object passed a public HEAD check."
+            --body "Updates \`pm/signed-artifacts.json\` after Vendorp Trusted Signing verified and uploaded the pinned Windows \`llama.cpp\` ZIP archives under \`signed/sha256/\` on the artifact mirror. Every mapped object passed a public HEAD check."

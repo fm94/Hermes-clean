@@ -523,14 +523,14 @@ requires_env:
 对于 Hermes 已声明的项目 extra，在实际需要 SDK 的操作中使用 `pm.ensure_import`。
 可用性检查使用只读的 `pm.available`。不要从频繁调用的 `check_fn` 安装依赖。
 
-以下示例请求现有的 `bedrock` extra：
+以下示例请求现有的 `vendorn` extra：
 
 ```python
 from pm import InstallError, ensure_import
 
 def my_tool_handler(args, **kwargs):
     try:
-        ensure_import("bedrock")
+        ensure_import("vendorn")
     except InstallError as exc:
         return {"error": str(exc)}
 
@@ -636,7 +636,7 @@ return None
 
 注入的上下文追加到**用户消息**，而非系统提示词（system prompt）。这是有意为之的设计：
 
-- **保留提示词缓存**——系统提示词在各轮次之间保持不变。Anthropic 和 OpenRouter 会缓存系统提示词前缀，保持其稳定可在多轮对话中节省 75% 以上的输入 token。如果插件修改系统提示词，每轮都会缓存未命中。
+- **保留提示词缓存**——系统提示词在各轮次之间保持不变。Vendora 和 Vendorc 会缓存系统提示词前缀，保持其稳定可在多轮对话中节省 75% 以上的输入 token。如果插件修改系统提示词，每轮都会缓存未命中。
 - **临时性**——注入仅在 API 调用时发生。会话历史中的原始用户消息不会被修改，也不会持久化到会话数据库。
 - **系统提示词是 Hermes 的领地**——它包含模型特定的指导、工具执行规则、个性指令和缓存的技能内容。插件在用户输入旁边贡献上下文，而非修改代理的核心指令。
 
@@ -1097,7 +1097,7 @@ description: Custom image generation backend
 
 **完整指南：** [图像生成提供商插件](../image-gen-provider-plugin.md)——完整的 `ImageGenProvider` ABC、`list_models()` / `get_setup_schema()` 元数据、`success_response()`/`error_response()` 辅助函数、base64 与 URL 输出、用户覆盖、pip 分发。
 
-**参考示例：** `plugins/image_gen/openai/`（DALL-E / GPT-Image via OpenAI SDK）、`plugins/image_gen/openai-codex/`、`plugins/image_gen/xai/`（Grok 图像生成）。
+**参考示例：** `plugins/image_gen/openai/`（DALL-E / GPT-Image via OpenAI SDK）、`plugins/image_gen/vendorac/`、`plugins/image_gen/vendorf/`（Vendore 图像生成）。
 
 ## 非 Python 扩展接口
 

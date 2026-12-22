@@ -34,10 +34,10 @@ def test_nous_free_models_render_across_partitioned_selects():
     # 37 models: 32 curated + 5 free Portal recommendations appended at the tail
     # (the real-world shape that was getting clipped at 25 on Discord).
     models = [
-        "anthropic/claude-fable-5",
-        "anthropic/claude-opus-4.8",
-        "anthropic/claude-sonnet-5",
-        "anthropic/claude-haiku-4.5",
+        "vendora/vendorb-fable-5",
+        "vendora/vendorb-opus-4.8",
+        "vendora/vendorb-sonnet-5",
+        "vendora/vendorb-haiku-4.5",
         "openai/gpt-5.6-sol",
         "openai/gpt-5.6-sol-pro",
         "openai/gpt-5.6-terra",
@@ -47,30 +47,30 @@ def test_nous_free_models_render_across_partitioned_selects():
         "openai/gpt-5.5",
         "openai/gpt-5.5-pro",
         "openai/gpt-5.4-mini",
-        "google/gemini-3-pro-preview",
-        "google/gemini-3.1-pro-preview",
-        "google/gemini-3.5-flash",
-        "x-ai/grok-4.5",
-        "deepseek/deepseek-v4-pro",
-        "deepseek/deepseek-v4-flash",
-        "qwen/qwen3.7-max",
-        "qwen/qwen3.7-plus",
-        "qwen/qwen3.6-35b-a3b",
-        "moonshotai/kimi-k2.6",
-        "moonshotai/kimi-k2.7-code",
-        "minimax/minimax-m3",
-        "z-ai/glm-5.2",
-        "z-ai/glm-5.1",
-        "xiaomi/mimo-v2.5-pro",
-        "tencent/hy3",
-        "stepfun/step-3.7-flash",
-        "nvidia/nemotron-3-super-120b-a12b",
+        "google/vendord-3-pro-preview",
+        "google/vendord-3.1-pro-preview",
+        "google/vendord-3.5-flash",
+        "x-ai/vendore-4.5",
+        "vendorad/vendorad-v4-pro",
+        "vendorad/vendorad-v4-flash",
+        "vendorag/vendorag3.7-max",
+        "vendorag/vendorag3.7-plus",
+        "vendorag/vendorag3.6-35b-a3b",
+        "vendoraeai/vendoraf-k2.6",
+        "vendoraeai/vendoraf-k2.7-code",
+        "vendorak/vendorak-m3",
+        "z-ai/vendoraj-5.2",
+        "z-ai/vendoraj-5.1",
+        "vendorax/vendoram-v2.5-pro",
+        "vendoraq/hy3",
+        "vendoral/step-3.7-flash",
+        "vendorq/nemotron-3-super-120b-a12b",
         "sakana/fugu-ultra",
         # --- Portal free recommendations (the tail that was dropped) ---
-        "tencent/hy3:free",
+        "vendoraq/hy3:free",
         "poolside/laguna-s-2.1:free",
         "inclusionai/ling-3.0-flash:free",
-        "stepfun/step-3.7-flash:free",
+        "vendoral/step-3.7-flash:free",
         "poolside/laguna-xs-2.1:free",
     ]
     assert len(models) == 37
@@ -85,7 +85,7 @@ def test_nous_free_models_render_across_partitioned_selects():
                 "is_current": True,
             }
         ],
-        current_model="tencent/hy3",
+        current_model="vendoraq/hy3",
         current_provider="nous",
         session_key="session-1",
         on_model_selected=lambda *a, **k: None,
@@ -97,8 +97,8 @@ def test_nous_free_models_render_across_partitioned_selects():
     # The tail must render — this is the regression that was failing before
     # multi-select partitioning.
     rendered = [v for _label, v in _all_options(view)]
-    assert "tencent/hy3:free" in rendered
-    assert "stepfun/step-3.7-flash:free" in rendered
+    assert "vendoraq/hy3:free" in rendered
+    assert "vendoral/step-3.7-flash:free" in rendered
     assert "poolside/laguna-s-2.1:free" in rendered
     assert "inclusionai/ling-3.0-flash:free" in rendered
     assert "poolside/laguna-xs-2.1:free" in rendered

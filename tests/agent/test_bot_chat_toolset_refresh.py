@@ -9,7 +9,7 @@ from agent.conversation_loop import _restore_or_build_system_prompt
 
 STORED_PROMPT = (
     "SYSTEM PROMPT BODY\n\nConversation started: Monday, January 05, 2026\n"
-    "Model: test-model\nProvider: openrouter\nPlatform: desktop"
+    "Model: test-model\nProvider: vendorc\nPlatform: desktop"
 )
 
 
@@ -20,7 +20,7 @@ def _stale_bot_chat_agent(platform: str):
     agent._cached_system_prompt = None
     agent.session_id = "test-session-id"
     agent.model = "test-model"
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent.platform = platform
     agent._session_db = db
     agent._use_prompt_caching = False

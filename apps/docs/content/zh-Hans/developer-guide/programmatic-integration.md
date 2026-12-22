@@ -112,8 +112,8 @@ GET  /health, /health/detailed
 
 会话中途切换模型在所有接入方式上均可用——底层均为 `/model` slash 命令。
 
-- **CLI / TUI：** `/model claude-sonnet-4` 或 `/model openrouter:anthropic/claude-sonnet-4.6`
-- **TUI gateway RPC：** 使用 `{"command": "/model claude-sonnet-4"}` 调用 `command.dispatch`
+- **CLI / TUI：** `/model vendorb-sonnet-4` 或 `/model vendorc:vendora/vendorb-sonnet-4.6`
+- **TUI gateway RPC：** 使用 `{"command": "/model vendorb-sonnet-4"}` 调用 `command.dispatch`
 - **ACP：** IDE 将 slash 命令作为 prompt 发送，agent 负责分发
 - **API server：** 在请求体中包含 `model` 字段，或设置 `X-Hermes-Model`
 

@@ -1,6 +1,6 @@
 """Text-batch debounce defaults must not exceed Telegram's cadence (#44883, #25056).
 
-WhatsApp (5s/10s) and Weixin (3s/5s, now a plugin) used to hold every reply for seconds
+WhatsApp (5s/10s) and Vendoray (3s/5s, now a plugin) used to hold every reply for seconds
 before dispatching; Telegram waits 0.3s (1.0s near a split chunk).
 """
 

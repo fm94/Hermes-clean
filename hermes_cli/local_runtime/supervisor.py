@@ -39,7 +39,7 @@ _RESIDENT = ("loaded", "ready")
 # Chosen once and reused across restarts: sessions persist the resolved base_url as a snapshot, and
 # every resume path re-resolves llamacpp-alias sessions to the live endpoint (a stale port is
 # recoverable, but a stable one keeps external tooling pointed at the right place). Deliberately NOT
-# 8080 so we never collide with a user's own llama-server/Ollama-adjacent stack.
+# 8080 so we never collide with a user's own llama-server/Vendorx-adjacent stack.
 _DEFAULT_PORT = 18434
 
 

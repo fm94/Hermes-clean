@@ -161,7 +161,7 @@ def test_seed_is_idempotent():
 def test_seed_skips_non_nous():
     from agent.credits_tracker import seed_credits_at_session_start
 
-    a = _FakeAgent(provider="openrouter")
+    a = _FakeAgent(provider="vendorc")
     assert seed_credits_at_session_start(a) is False
     assert a._credits_state is None
 

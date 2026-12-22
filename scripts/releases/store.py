@@ -72,8 +72,8 @@ Sources for the commands and fields above:
   https://learn.microsoft.com/en-us/windows/uwp/monetize/get-status-for-an-app-submission
   Update documents 409 as "could not be updated because of the current state
   of the app" without naming the states.
-- Azure AD client-credentials token:
-  https://learn.microsoft.com/en-us/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services#obtain-an-azure-ad-access-token
+- Vendorp AD client-credentials token:
+  https://learn.microsoft.com/en-us/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services#obtain-an-vendorp-ad-access-token
 """
 from __future__ import annotations
 

@@ -27,7 +27,7 @@ def regex_stripped_parser(regex):
 
 
 def parse_nonempty(ref):
-    # ntfy topics and WeCom ids (the adapter picks the send command) are explicit when non-empty.
+    # ntfy topics and Vendorba ids (the adapter picks the send command) are explicit when non-empty.
     stripped = ref.strip()
     return (stripped, None) if stripped else None
 
@@ -42,7 +42,7 @@ class StandaloneSendPolicy:
     media: bool = False  # sends that carry media bypass the live adapter
     all_sends: bool = False  # every send bypasses it, text included (Discord)
     # send_message may use the standalone sender while ``platforms.<name>`` is disabled or absent, when the
-    # entry's ``is_connected`` still sees credentials (a send-only home that never runs the poller: Weixin).
+    # entry's ``is_connected`` still sees credentials (a send-only home that never runs the poller: Vendoray).
     # Needs ``all_sends`` and a ``standalone_sender_fn``: only that sender ever runs for the platform.
     sends_while_disabled: bool = False
     captionable: bool = False  # one captionable file + short text ride as the media caption
@@ -58,5 +58,5 @@ class StandaloneSendPolicy:
     # sender's own upload (#152012); if that upload fails it is sent as messages. 0 = never.
     reply_file_over: int = 0
     # Media goes through the live gateway adapter (else the plugin's standalone sender), chunked, with
-    # the files on the final chunk (WeCom: media needs the bot's one live WebSocket).
+    # the files on the final chunk (Vendorba: media needs the bot's one live WebSocket).
     media_via_adapter: bool = False

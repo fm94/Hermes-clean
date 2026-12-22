@@ -11,11 +11,11 @@ class TestTUIPerModelReasoningConfig:
     def test_per_model_override_takes_precedence(self, monkeypatch):
         """Per-model override wins over global reasoning_effort."""
         fake_cfg = {
-            "model": {"default": "anthropic/claude-opus-4.5"},
+            "model": {"default": "vendora/vendorb-opus-4.5"},
             "agent": {
                 "reasoning_effort": "medium",
                 "reasoning_overrides": {
-                    "anthropic/claude-opus-4.5": "xhigh",
+                    "vendora/vendorb-opus-4.5": "xhigh",
                 },
             },
         }
@@ -33,7 +33,7 @@ class TestTUIPerModelReasoningConfig:
             "agent": {
                 "reasoning_effort": "high",
                 "reasoning_overrides": {
-                    "anthropic/claude-opus-4.5": "xhigh",
+                    "vendora/vendorb-opus-4.5": "xhigh",
                 },
             },
         }
@@ -46,11 +46,11 @@ class TestTUIPerModelReasoningConfig:
     def test_spelling_tolerant_match(self, monkeypatch):
         """Override matches even with different spelling (provider prefix)."""
         fake_cfg = {
-            "model": {"default": "claude-opus-4.5"},
+            "model": {"default": "vendorb-opus-4.5"},
             "agent": {
                 "reasoning_effort": "medium",
                 "reasoning_overrides": {
-                    "anthropic/claude-opus-4.5": "high",  # key has prefix, model doesn't
+                    "vendora/vendorb-opus-4.5": "high",  # key has prefix, model doesn't
                 },
             },
         }
@@ -65,11 +65,11 @@ class TestTUIPerModelReasoningConfig:
         import gateway.run as gateway_run
 
         fake_cfg = {
-            "model": {"default": "openrouter/anthropic/claude-sonnet-4.6"},
+            "model": {"default": "vendorc/vendora/vendorb-sonnet-4.6"},
             "agent": {
                 "reasoning_effort": "low",
                 "reasoning_overrides": {
-                    "claude-sonnet-4.6": "high",
+                    "vendorb-sonnet-4.6": "high",
                 },
             },
         }

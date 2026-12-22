@@ -1,6 +1,6 @@
 # Egress credential-injection proxy (iron-proxy)
 
-When Hermes runs your agent inside a Docker terminal sandbox, that sandbox normally holds your real upstream API keys (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, etc.). A prompt-injected agent in that sandbox can `cat ~/.config/openrouter/auth.json` or `printenv | grep -i key` and exfiltrate them.
+When Hermes runs your agent inside a Docker terminal sandbox, that sandbox normally holds your real upstream API keys (`VENDORC_API_KEY`, `OPENAI_API_KEY`, etc.). A prompt-injected agent in that sandbox can `cat ~/.config/vendorc/auth.json` or `printenv | grep -i key` and exfiltrate them.
 
 The egress proxy fixes this: the sandbox holds opaque **proxy tokens**, never the real keys. All outbound traffic from the sandbox routes through a local [iron-proxy](https://github.com/ironsh/iron-proxy) daemon (Apache-2.0, Go) on the host, which terminates TLS and swaps the proxy token for the real credential before forwarding the request upstream. Compromise the sandbox and the attacker walks away with tokens that only work behind the **configured trusted proxy boundary** — the CA private key and the proxy endpoint integrity are part of that boundary. If traffic can be redirected to attacker-controlled proxy infrastructure (e.g. a stolen CA private key or a hijacked proxy endpoint), the token guarantee no longer holds.
 
@@ -13,7 +13,7 @@ This release wires the egress proxy into the Docker backend only. Modal, Daytona
 - A `proxy.yaml` config at `~/.hermes/proxy/proxy.yaml` listing the upstream hosts you allow and the secrets-transform mapping
 - A `mappings.json` recording which proxy token corresponds to which real env var
 
-The sandbox gets `HTTPS_PROXY=http://host.docker.internal:9090`, `HTTP_PROXY=http://host.docker.internal:9091`, and standard provider env vars such as `OPENROUTER_API_KEY` set to opaque proxy tokens. Matching `HERMES_PROXY_TOKEN_<ENV_NAME>` aliases are also exported for diagnostics. Existing provider SDKs read the usual env names, send the proxy token in `Authorization`, and iron-proxy's `secrets` transform substitutes the real value sourced from the host-side daemon environment.
+The sandbox gets `HTTPS_PROXY=http://host.docker.internal:9090`, `HTTP_PROXY=http://host.docker.internal:9091`, and standard provider env vars such as `VENDORC_API_KEY` set to opaque proxy tokens. Matching `HERMES_PROXY_TOKEN_<ENV_NAME>` aliases are also exported for diagnostics. Existing provider SDKs read the usual env names, send the proxy token in `Authorization`, and iron-proxy's `secrets` transform substitutes the real value sourced from the host-side daemon environment.
 
 ## What it is not
 
@@ -48,7 +48,7 @@ Once running, the Docker terminal backend automatically:
 - Sets `HTTPS_PROXY`, `HTTP_PROXY`, `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, `CURL_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS` to make every common HTTP runtime route through the proxy and trust the CA
 - Sets `NODE_OPTIONS=--use-openssl-ca` (appended to whatever you already have in `docker_env.NODE_OPTIONS`) so Node.js routes through the OpenSSL store the other CA-bundle vars control — see [Node.js asymmetric CA caveat](#nodejs-asymmetric-ca-caveat) below for the residual gap
 - Adds `--add-host=host.docker.internal:host-gateway` so the sandbox can reach the host-side proxy on Linux (Docker Desktop handles this automatically on macOS/Windows)
-- Exports the proxy token under the standard provider env name (for example `OPENROUTER_API_KEY`) plus one `HERMES_PROXY_TOKEN_<ENV_NAME>` diagnostic alias per minted mapping
+- Exports the proxy token under the standard provider env name (for example `VENDORC_API_KEY`) plus one `HERMES_PROXY_TOKEN_<ENV_NAME>` diagnostic alias per minted mapping
 
 ## Configuration
 
@@ -97,8 +97,8 @@ proxy:
   upstream_deny_cidrs: null
 
   # Extra allowed upstream hosts beyond the bundled defaults.
-  # Wildcards (`*.foo.com`) are supported. The defaults cover OpenRouter,
-  # OpenAI, Anthropic, Google, xAI, Mistral, Groq, Together, DeepSeek,
+  # Wildcards (`*.foo.com`) are supported. The defaults cover Vendorc,
+  # OpenAI, Vendora, Google, vendorf, Vendorg, Vendorh, Together, Vendorad,
   # and Nous Research.
   extra_allowed_hosts: []
 ```
@@ -106,12 +106,12 @@ proxy:
 ### Default allowed upstream hosts
 
 ```
-openrouter.ai           *.openrouter.ai
-api.openai.com          api.anthropic.com
+vendorc.ai           *.vendorc.ai
+api.openai.com          api.vendora.com
 generativelanguage.googleapis.com
-api.x.ai                api.mistral.ai
-api.groq.com            api.together.xyz
-api.deepseek.com        inference.nousresearch.com
+api.x.ai                api.vendorg.ai
+api.vendorh.com            api.together.xyz
+api.vendorad.com        inference.nousresearch.com
 ```
 
 If your agent needs an upstream that isn't on the list — a self-hosted inference endpoint, an extra cloud LLM, an MCP server — add it to `proxy.extra_allowed_hosts`. Wildcards are matched against the full hostname (`*.example.com` matches `api.example.com` and `staging.example.com` but not `example.com` itself).
@@ -123,7 +123,7 @@ Applied regardless of allowlist. These ranges are refused by iron-proxy at the n
 | CIDR | Purpose |
 |---|---|
 | `127.0.0.0/8`, `::1/128` | Loopback (v4 + v6) |
-| `169.254.0.0/16`, `fe80::/10` | Link-local — **incl. AWS / GCP / Azure IMDS at `169.254.169.254`** |
+| `169.254.0.0/16`, `fe80::/10` | Link-local — **incl. AWS / GCP / Vendorp IMDS at `169.254.169.254`** |
 | `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | RFC1918 |
 | `fc00::/7` | IPv6 ULA |
 | `::ffff:0:0/96` | IPv4-mapped IPv6 — closes the dual-stack IMDS bypass |
@@ -151,12 +151,12 @@ The `secrets` transform swaps the proxy token wherever it appears in a matched l
 
 | Provider | Env var | Swapped in |
 |---|---|---|
-| OpenRouter, OpenAI, Groq, Together, DeepSeek, Mistral, xAI, Nous | `*_API_KEY` | `Authorization` header |
-| Anthropic native | `ANTHROPIC_API_KEY` | `x-api-key` + `Authorization` |
-| Azure OpenAI | `AZURE_OPENAI_API_KEY` | `api-key` + `Authorization` (`*.openai.azure.com`, `*.cognitiveservices.azure.com`, `*.services.ai.azure.com`) |
-| Google AI Studio (Gemini) | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `x-goog-api-key` header or `?key=` query param |
+| Vendorc, OpenAI, Vendorh, Together, Vendorad, Vendorg, vendorf, Nous | `*_API_KEY` | `Authorization` header |
+| Vendora native | `VENDORA_API_KEY` | `x-api-key` + `Authorization` |
+| Vendorp OpenAI | `VENDORP_OPENAI_API_KEY` | `api-key` + `Authorization` (`*.openai.vendorp.com`, `*.cognitiveservices.vendorp.com`, `*.services.ai.vendorp.com`) |
+| Google AI Studio (Vendord) | `VENDORD_API_KEY` / `GOOGLE_API_KEY` | `x-goog-api-key` header or `?key=` query param |
 
-`GEMINI_API_KEY` and `GOOGLE_API_KEY` are treated as one credential: a single proxy token is minted and injected into the sandbox under **both** names, and either name in your host env satisfies discovery.
+`VENDORD_API_KEY` and `GOOGLE_API_KEY` are treated as one credential: a single proxy token is minted and injected into the sandbox under **both** names, and either name in your host env satisfies discovery.
 
 ## Uncovered providers
 
@@ -164,8 +164,8 @@ Auth schemes that involve request signing or SDK-minted OAuth cannot be swapped 
 
 | Env var | Provider | Reason |
 |---|---|---|
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS Bedrock / SageMaker | SigV4-signed requests |
-| `GOOGLE_APPLICATION_CREDENTIALS` | GCP Vertex AI | OAuth minted from a service-account file |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS Vendorn / SageMaker | SigV4-signed requests |
+| `GOOGLE_APPLICATION_CREDENTIALS` | GCP Vendoro AI | OAuth minted from a service-account file |
 
 These env vars are present on most developer laptops for unrelated tooling (terraform, gcloud, aws CLI, ECR push). They surface as warnings in the wizard and `hermes egress status` but never block the proxy from starting. If you don't use those providers from sandboxes, `unset` the vars to clear the warning.
 
@@ -321,9 +321,9 @@ Both files are appended to across restarts. Rotate them with logrotate if you ca
 
 ```
 ┌──────────────┐                ┌──────────────┐                ┌─────────────┐
-│ Docker       │ CONNECT /     │ iron-proxy    │ HTTPS w/       │ OpenRouter  │
+│ Docker       │ CONNECT /     │ iron-proxy    │ HTTPS w/       │ Vendorc  │
 │ sandbox      ├──────────────▶│ (host:9090)   ├───────────────▶│ / OpenAI /  │
-│              │ HTTP forward  │               │ real API key   │ Anthropic …  │
+│              │ HTTP forward  │               │ real API key   │ Vendora …  │
 │ has:         │ w/ proxy tok  │ mints leaf    │                │             │
 │ - proxy tok  │ in Auth hdr   │ cert from CA  │                │             │
 │ - CA cert    │               │ matches token │                │             │
@@ -336,12 +336,12 @@ Both files are appended to across restarts. Rotate them with logrotate if you ca
                               (~/.hermes/proxy/audit.log reserved for v0.40+ split stream)
 ```
 
-1. Sandbox makes an HTTPS request, e.g. `POST https://openrouter.ai/v1/chat/completions` with `Authorization: Bearer hermes-proxy-openrouter-…` (the proxy token, not the real key).
+1. Sandbox makes an HTTPS request, e.g. `POST https://vendorc.ai/v1/chat/completions` with `Authorization: Bearer hermes-proxy-vendorc-…` (the proxy token, not the real key).
 2. Because `HTTPS_PROXY` is set, the request goes to iron-proxy as a CONNECT tunnel.
-3. iron-proxy checks the allowlist. `openrouter.ai` is allowed.
-4. iron-proxy mints a leaf cert signed by our CA for `openrouter.ai`, terminates the TLS connection, inspects the request.
-5. The `secrets` transform matches the proxy-token string in the `Authorization` header and substitutes the real `OPENROUTER_API_KEY` value, sourced from iron-proxy's own environment.
-6. Request is re-encrypted and forwarded to OpenRouter.
+3. iron-proxy checks the allowlist. `vendorc.ai` is allowed.
+4. iron-proxy mints a leaf cert signed by our CA for `vendorc.ai`, terminates the TLS connection, inspects the request.
+5. The `secrets` transform matches the proxy-token string in the `Authorization` header and substitutes the real `VENDORC_API_KEY` value, sourced from iron-proxy's own environment.
+6. Request is re-encrypted and forwarded to Vendorc.
 7. The request is logged to `~/.hermes/proxy/iron-proxy.log` on v0.39. When the pinned binary version supports the split stream (v0.40+), per-request records will flow to `~/.hermes/proxy/audit.log` and daemon-level diagnostics will stay in `iron-proxy.log`. See [Logging on iron-proxy v0.39](#logging-on-iron-proxy-v039).
 
 A request to a non-allowlisted host (e.g. `https://attacker.example.com/leak?key=...`) is rejected with HTTP 403 before any bytes leave the host. The denial is recorded in `iron-proxy.log` with the upstream host and the source sandbox.
@@ -362,7 +362,7 @@ When the Docker backend starts a container with `proxy.enabled: true` and the da
 | `-e NODE_EXTRA_CA_CERTS=…ca.crt` | Node.js — **adds** to the system store |
 | `-e NODE_OPTIONS="<your value> --use-openssl-ca"` | Node.js — route through OpenSSL store (appended; your `--max-old-space-size` etc. are preserved) |
 | `-e HERMES_EGRESS_PROXY=1` | Sentinel the agent can read to know it's proxy-aware |
-| `-e OPENROUTER_API_KEY=<proxy-token>` | Standard provider env names receive proxy tokens so existing SDKs keep working |
+| `-e VENDORC_API_KEY=<proxy-token>` | Standard provider env names receive proxy tokens so existing SDKs keep working |
 | `-e HERMES_PROXY_TOKEN_<NAME>=…` | Diagnostic alias for each mapping; same value as the standard provider env var |
 | `--add-host=host.docker.internal:host-gateway` | Linux-only; Docker Desktop maps it automatically |
 
@@ -379,13 +379,13 @@ This is a known v1 limitation. Track [github.com/ironsh/iron-proxy/issues](https
 If you set proxy-controlling env vars in your `docker_env:` config block (rare but possible), Hermes refuses to start the sandbox when `enforce_on_docker: true` is set. This includes both:
 
 - Egress-control vars: `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, `CURL_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`
-- Real provider env vars: every name in `mappings.json` (e.g. `OPENROUTER_API_KEY`, `OPENAI_API_KEY`)
+- Real provider env vars: every name in `mappings.json` (e.g. `VENDORC_API_KEY`, `OPENAI_API_KEY`)
 
 Example error:
 
 ```
 docker_env in config.yaml overrides egress-proxy variables
-['HTTPS_PROXY', 'OPENROUTER_API_KEY']; enforce_on_docker is enabled.
+['HTTPS_PROXY', 'VENDORC_API_KEY']; enforce_on_docker is enabled.
 Remove these keys from docker_env or disable enforce_on_docker to
 opt out of egress isolation.
 ```
@@ -426,7 +426,7 @@ If the nonce check fails, the code falls back to matching `argv[0]` basename aga
 - Sandbox processes that bypass `HTTPS_PROXY` by using a raw socket. The proxy can't intercept what doesn't route to it. Node.js is partially mitigated via `NODE_OPTIONS=--use-openssl-ca` (see caveat above).
 - Credential files explicitly mounted into Docker (`terminal.credential_files` or skill-registered mounts). Egress protects provider env vars; it does not inspect arbitrary mounted files. Do not mount real provider credentials into an enforced egress sandbox.
 - Allowlisted-host data exfiltration. If `api.openai.com` is allowed, an agent could embed exfil data in a request body to that host. The daemon log captures the request happened but doesn't prevent it.
-- Uncovered providers (AWS Bedrock SigV4, GCP Vertex service-account OAuth). Their env vars stay in the sandbox; if you enable them, those credentials bypass the proxy entirely. See [Uncovered providers](#uncovered-providers).
+- Uncovered providers (AWS Vendorn SigV4, GCP Vendoro service-account OAuth). Their env vars stay in the sandbox; if you enable them, those credentials bypass the proxy entirely. See [Uncovered providers](#uncovered-providers).
 - iron-proxy in-memory secret zeroisation. The Go binary holds swapped-in real credentials in process memory; a core-dump or `/proc/<pid>/mem` read from a same-uid attacker would expose them. Out of scope for this layer.
 
 ## Failure modes
@@ -523,7 +523,7 @@ If the cert isn't there, check that `proxy.enabled: true` AND `hermes egress sta
 Two common causes:
 
 1. **Token-clobber on re-setup.** You ran `hermes egress setup --rotate-tokens` (or rotated tokens some other way) and the running sandboxes still hold the old tokens. Restart the sandboxes.
-2. **Bitwarden refresh failed silently.** Should not happen with the new fail-loud behavior, but if you have `proxy.allow_env_fallback: true` set, the daemon may have started with stale env values. Check the daemon's environment (`/proc/<iron-proxy-pid>/environ`) for the expected `OPENROUTER_API_KEY` etc.
+2. **Bitwarden refresh failed silently.** Should not happen with the new fail-loud behavior, but if you have `proxy.allow_env_fallback: true` set, the daemon may have started with stale env values. Check the daemon's environment (`/proc/<iron-proxy-pid>/environ`) for the expected `VENDORC_API_KEY` etc.
 
 ### "Address in use" after the parent process died
 
@@ -547,7 +547,7 @@ hermes egress start
 On the pinned binary version (**v0.39**) both daemon-level events and per-request records land in `~/.hermes/proxy/iron-proxy.log`. The format is line-delimited JSON. Grep for a specific upstream:
 
 ```bash
-grep '"upstream":"openrouter.ai"' ~/.hermes/proxy/iron-proxy.log | tail -20
+grep '"upstream":"vendorc.ai"' ~/.hermes/proxy/iron-proxy.log | tail -20
 ```
 
 Or watch in real-time:

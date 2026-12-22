@@ -104,7 +104,7 @@ def recorded(monkeypatch):
 
 
 def _parent(session_id="root"):
-    return types.SimpleNamespace(session_id=session_id, model="parent-model", provider="openrouter",
+    return types.SimpleNamespace(session_id=session_id, model="parent-model", provider="vendorc",
                                  tool_progress_callback=None, _delegate_spinner=None, request_overrides={},
                                  _safe_print=lambda line: None)
 
@@ -192,7 +192,7 @@ def test_a_backend_route_without_its_own_chain_inherits_delegation_fallback_prov
     from agent.subagents.config import _resolve_child_fallback_chain
     from agent.subagents.routes import resolve_task_routes
 
-    chain = [{"provider": "openrouter", "model": "backup-model"}]
+    chain = [{"provider": "vendorc", "model": "backup-model"}]
     options = [{**OPTIONS[0]}, {**OPTIONS[1], "fallback_providers": []}]
     _, manager = _home(tmp_path, monkeypatch, {"backend": "probe-options", "fallback_providers": chain,
                                                "backends": {"probe-options": {"options": options}}})
@@ -204,7 +204,7 @@ def test_a_backend_route_without_its_own_chain_inherits_delegation_fallback_prov
                                           _load_config(), _parent())
         assert err is None
         inherited, disabled = (_resolve_child_fallback_chain(_parent(), r.routing_cfg, pinned=True) for r in routes)
-        assert [(e["provider"], e["model"]) for e in inherited] == [("openrouter", "backup-model")]
+        assert [(e["provider"], e["model"]) for e in inherited] == [("vendorc", "backup-model")]
         assert disabled is None
     finally:
         manager.unload()

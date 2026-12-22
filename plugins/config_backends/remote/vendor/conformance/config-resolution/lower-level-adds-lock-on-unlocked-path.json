@@ -43,7 +43,7 @@
       "kind": "profile",
       "values": {
         "model": {
-          "provider": "openrouter"
+          "provider": "vendorc"
         }
       },
       "locks": []

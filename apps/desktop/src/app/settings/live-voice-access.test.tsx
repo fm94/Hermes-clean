@@ -21,11 +21,11 @@ const engine = (credentials: { apiKey: boolean; subscription: boolean }) => ({
 const status: VoiceLiveStatus = {
   available: true,
   engines: {
-    'elevenlabs-live': {
+    'vendorz-live': {
       ...engine({ apiKey: false, subscription: false }),
       auth: 'api_key'
     },
-    'gemini-live': {
+    'vendord-live': {
       ...engine({ apiKey: true, subscription: false }),
       auth: 'api_key'
     },
@@ -33,7 +33,7 @@ const status: VoiceLiveStatus = {
       ...engine({ apiKey: true, subscription: true }),
       auth: 'auto'
     },
-    'grok-live': {
+    'vendore-live': {
       ...engine({ apiKey: true, subscription: false }),
       auth: 'auto'
     }
@@ -98,31 +98,31 @@ describe('LiveVoiceAccess', () => {
   it('names the credential each preference leaves the next call on', async () => {
     renderPanel({
       'voice.gpt_live.auth': 'api_key',
-      'voice.grok_live.auth': 'subscription'
+      'voice.vendore_live.auth': 'subscription'
     })
 
     expect((await row('gpt-live')).getByText('Next call: your OpenAI API key (billed per minute)')).toBeTruthy()
-    // Grok pinned to a subscription nobody signed in to: nothing to start on, and a sign-in to fix it.
-    const grok = await row('grok-live')
+    // Vendore pinned to a subscription nobody signed in to: nothing to start on, and a sign-in to fix it.
+    const vendore = await row('vendore-live')
     expect(
-      grok.getByText('Next call: not available with this choice. Sign in, or pick another option above.')
+      vendore.getByText('Next call: not available with this choice. Sign in, or pick another option above.')
     ).toBeTruthy()
-    fireEvent.click(grok.getByRole('button', { name: 'Sign in with xAI' }))
-    expect(peekPendingProviderOAuth()).toBe('xai-oauth')
+    fireEvent.click(vendore.getByRole('button', { name: 'Sign in with vendorf' }))
+    expect(peekPendingProviderOAuth()).toBe('vendorf-oauth')
   })
 
   it('offers each key-only engine no subscription choice, naming that engine and its own key', async () => {
     renderPanel({})
-    // Each row names its own engine and key: the ElevenLabs row once read the Gemini sentence.
-    const elevenlabs = await row('elevenlabs-live')
-    expect(elevenlabs.queryByText(/Gemini/)).toBeNull()
-    expect(elevenlabs.getByText('ElevenLabs has no sign-in option: it runs on your ElevenLabs API key.')).toBeTruthy()
-    expect(elevenlabs.getByText('ElevenLabs API key: not added')).toBeTruthy()
+    // Each row names its own engine and key: the Vendorz row once read the Vendord sentence.
+    const vendorz = await row('vendorz-live')
+    expect(vendorz.queryByText(/Vendord/)).toBeNull()
+    expect(vendorz.getByText('Vendorz has no sign-in option: it runs on your Vendorz API key.')).toBeTruthy()
+    expect(vendorz.getByText('Vendorz API key: not added')).toBeTruthy()
 
-    const gemini = await row('gemini-live')
-    expect(gemini.getByText('Gemini Live has no sign-in option: it runs on your Gemini API key.')).toBeTruthy()
-    expect(gemini.queryByRole('combobox')).toBeNull()
-    expect(gemini.getByText('Next call: your Gemini API key (billed per minute)')).toBeTruthy()
+    const vendord = await row('vendord-live')
+    expect(vendord.getByText('Vendord Live has no sign-in option: it runs on your Vendord API key.')).toBeTruthy()
+    expect(vendord.queryByRole('combobox')).toBeNull()
+    expect(vendord.getByText('Next call: your Vendord API key (billed per minute)')).toBeTruthy()
   })
 })
 
@@ -152,8 +152,8 @@ describe('LiveVoiceAccess against other backends and slow replies', () => {
       ...status,
       engines: {
         ...status.engines,
-        'grok-live': {
-          ...status.engines['grok-live']!,
+        'vendore-live': {
+          ...status.engines['vendore-live']!,
           credentials: { apiKey: true, subscription: false }
         }
       }
@@ -162,8 +162,8 @@ describe('LiveVoiceAccess against other backends and slow replies', () => {
       ...status,
       engines: {
         ...status.engines,
-        'grok-live': {
-          ...status.engines['grok-live']!,
+        'vendore-live': {
+          ...status.engines['vendore-live']!,
           credentials: { apiKey: true, subscription: true }
         }
       }
@@ -173,9 +173,9 @@ describe('LiveVoiceAccess against other backends and slow replies', () => {
       .mockResolvedValueOnce(signedIn)
     renderPanel({})
     await act(async () => window.dispatchEvent(new Event('focus')))
-    expect((await row('grok-live')).getByText('xAI sign-in: connected')).toBeTruthy()
+    expect((await row('vendore-live')).getByText('vendorf sign-in: connected')).toBeTruthy()
     await act(async () => finishOld(signedOut))
-    expect((await row('grok-live')).getByText('xAI sign-in: connected')).toBeTruthy()
+    expect((await row('vendore-live')).getByText('vendorf sign-in: connected')).toBeTruthy()
   })
 })
 
@@ -183,11 +183,11 @@ const nousOnly: VoiceLiveStatus = {
   ...status,
   available: false,
   engines: {
-    'elevenlabs-live': {
+    'vendorz-live': {
       ...engine({ apiKey: false, subscription: false }),
       auth: 'api_key'
     },
-    'gemini-live': {
+    'vendord-live': {
       ...engine({ apiKey: false, subscription: false }),
       auth: 'api_key'
     },
@@ -195,7 +195,7 @@ const nousOnly: VoiceLiveStatus = {
       ...engine({ apiKey: false, subscription: false }),
       auth: 'auto'
     },
-    'grok-live': {
+    'vendore-live': {
       ...engine({ apiKey: false, subscription: false }),
       auth: 'auto'
     }
@@ -214,7 +214,7 @@ describe('LiveVoiceAccess: live voice vs Voice Chat', () => {
     expect(screen.getByText(/No live voice is set up yet/)).toBeTruthy()
     expect((await row('gpt-live')).getByText('Not set up')).toBeTruthy()
     expect((await row('gpt-live')).getByText('Needs: ChatGPT sign-in or OpenAI API key')).toBeTruthy()
-    expect((await row('gemini-live')).getByText('Needs: Gemini API key')).toBeTruthy()
+    expect((await row('vendord-live')).getByText('Needs: Vendord API key')).toBeTruthy()
   })
 
   it('names the live engine the call button starts once one is ready, and marks it ready', async () => {
@@ -226,19 +226,19 @@ describe('LiveVoiceAccess: live voice vs Voice Chat', () => {
     expect(screen.queryByText(/No live voice is set up yet/)).toBeNull()
     expect((await row('gpt-live')).getByText('Ready')).toBeTruthy()
     expect((await row('gpt-live')).queryByTestId('voice-engine-needs')).toBeNull()
-    expect((await row('elevenlabs-live')).getByText('Needs: ElevenLabs API key')).toBeTruthy()
+    expect((await row('vendorz-live')).getByText('Needs: Vendorz API key')).toBeTruthy()
   })
 
   it('says a pinned engine that is not ready leaves calls on Voice Chat', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValueOnce({
       ...nousOnly,
-      mode: 'grok-live',
-      selected: 'grok-live'
+      mode: 'vendore-live',
+      selected: 'vendore-live'
     })
     renderPanel({})
 
     expect((await screen.findByTestId('voice-call-summary')).textContent).toBe(
-      'The call button is set to Grok Voice, which is not ready yet, so calls use Voice Chat.'
+      'The call button is set to Vendore Voice, which is not ready yet, so calls use Voice Chat.'
     )
   })
 })
@@ -376,10 +376,10 @@ describe('LiveVoiceAccess: GPT-Live on Nous credits', () => {
   it('offers Nous credits only to the engine the Nous gateway serves', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue(nousOnly)
     renderPanel({})
-    const grok = await row('grok-live')
+    const vendore = await row('vendore-live')
 
-    expect(grok.queryByText(/Nous credits/)).toBeNull()
-    fireEvent.click(grok.getByRole('combobox', { name: 'Grok Voice runs on' }))
+    expect(vendore.queryByText(/Nous credits/)).toBeNull()
+    fireEvent.click(vendore.getByRole('combobox', { name: 'Vendore Voice runs on' }))
     expect(screen.queryByRole('option', { name: 'Nous credits only' })).toBeNull()
   })
 })

@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: "消息网关"
-description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Yuanbao、Microsoft Teams、LINE、Webhooks 或任何兼容 OpenAI 的前端与 Hermes 对话 — 架构与配置概览"
+description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、Vendorbc、Vendorbe、Microsoft Teams、LINE、Webhooks 或任何兼容 OpenAI 的前端与 Hermes 对话 — 架构与配置概览"
 ---
 
 # 消息网关
 
-通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Feishu/Lark、WeCom、Weixin、BlueBubbles（iMessage）、QQ、Yuanbao、Microsoft Teams、LINE、ntfy 或浏览器与 Hermes 对话。网关是一个单一后台进程，连接所有已配置的平台，管理会话，运行 cron 任务，并传递语音消息。
+通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、Vendorbc、Vendorbd/Lark、Vendorba、Vendoray、BlueBubbles（iMessage）、QQ、Vendorbe、Microsoft Teams、LINE、ntfy 或浏览器与 Hermes 对话。网关是一个单一后台进程，连接所有已配置的平台，管理会话，运行 cron 任务，并传递语音消息。
 
 完整的语音功能集——包括 CLI 麦克风模式、消息中的语音回复以及 Discord 语音频道对话——请参阅 [Voice Mode](../features/voice-mode.md) 和 [Use Voice Mode with Hermes](../../guides/use-voice-mode-with-hermes.md)。
 
@@ -25,14 +25,14 @@ description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Emai
 | Home Assistant（插件） | — | — | — | — | — | — | — |
 | Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DingTalk（Labs 插件） | — | ✅ | ✅ | — | ✅ | — | ✅ |
-| Feishu/Lark（插件） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| WeCom（Labs 插件） | ✅ | ✅ | ✅ | — | — | — | — |
-| WeCom Callback（Labs 插件） | — | — | — | — | — | — | — |
-| Weixin（插件） | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| Vendorbc（Labs 插件） | — | ✅ | ✅ | — | ✅ | — | ✅ |
+| Vendorbd/Lark（插件） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vendorba（Labs 插件） | ✅ | ✅ | ✅ | — | — | — | — |
+| Vendorba Callback（Labs 插件） | — | — | — | — | — | — | — |
+| Vendoray（插件） | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
 | QQ（插件） | ✅ | ✅ | ✅ | — | — | ✅ | — |
-| Yuanbao（Labs 插件） | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
+| Vendorbe（Labs 插件） | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
 | Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
 | ntfy | — | — | — | — | — | — | — |
@@ -56,14 +56,14 @@ flowchart TB
             ha[Home Assistant]
             mm[Mattermost]
             mx[Matrix]
-            dt["DingTalk (plugin)"]
-    fs["Feishu/Lark（插件）"]
-    wc[WeCom]
-    wcb[WeCom Callback]
-    wx["Weixin (plugin)"]
+            dt["Vendorbc (plugin)"]
+    fs["Vendorbd/Lark（插件）"]
+    wc[Vendorba]
+    wcb[Vendorba Callback]
+    wx["Vendoray (plugin)"]
     bb[BlueBubbles]
     qq["QQ (plugin)"]
-    yb["Yuanbao (plugin)"]
+    yb["Vendorbe (plugin)"]
     ms[Microsoft Teams]
     api["API Server<br/>(OpenAI-compatible)"]
     wh[Webhooks]
@@ -198,10 +198,10 @@ SMS_ALLOWED_USERS=+155****4567,+155****6543
 EMAIL_ALLOWED_USERS=trusted@example.com,colleague@work.com
 MATTERMOST_ALLOWED_USERS=3uo8dkh1p7g1mfk49ear5fzs5c
 MATRIX_ALLOWED_USERS=@alice:matrix.org
-DINGTALK_ALLOWED_USERS=user-id-1
-FEISHU_ALLOWED_USERS=ou_xxxxxxxx,ou_yyyyyyyy
-WECOM_ALLOWED_USERS=user-id-1,user-id-2
-WECOM_CALLBACK_ALLOWED_USERS=user-id-1,user-id-2
+VENDORBC_ALLOWED_USERS=user-id-1
+VENDORBD_ALLOWED_USERS=ou_xxxxxxxx,ou_yyyyyyyy
+VENDORBA_ALLOWED_USERS=user-id-1,user-id-2
+VENDORBA_CALLBACK_ALLOWED_USERS=user-id-1,user-id-2
 TEAMS_ALLOWED_USERS=aad-object-id-1,aad-object-id-2
 
 # 或允许
@@ -437,14 +437,14 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 | Home Assistant（插件） | `hermes-homeassistant` | 完整工具 + HA 设备控制（ha_list_entities、ha_get_state、ha_call_service、ha_list_services），由插件目录中的 `homeassistant` 插件提供 |
 | Mattermost | `hermes-mattermost` | 完整工具，包括终端 |
 | Matrix | `hermes-matrix` | 完整工具，包括终端 |
-| DingTalk（Labs 插件） | `hermes-dingtalk` | 完整工具，包括终端，由 `dingtalk` Hermes Labs 插件提供 |
-| Feishu/Lark（插件） | `hermes-feishu` | 完整工具 + 官方 `feishu` 插件提供的 `feishu_doc` / `feishu_drive` 文档评论工具 |
-| WeCom（Labs 插件） | `hermes-wecom` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| WeCom Callback（Labs 插件） | `hermes-wecom-callback` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| Weixin（插件） | `hermes-weixin` | 完整工具，包括终端，由官方 `weixin` 插件提供（默认安装） |
+| Vendorbc（Labs 插件） | `hermes-vendorbc` | 完整工具，包括终端，由 `vendorbc` Hermes Labs 插件提供 |
+| Vendorbd/Lark（插件） | `hermes-vendorbd` | 完整工具 + 官方 `vendorbd` 插件提供的 `vendorbd_doc` / `vendorbd_drive` 文档评论工具 |
+| Vendorba（Labs 插件） | `hermes-vendorba` | 完整工具，包括终端，由 `vendorba` 插件提供 |
+| Vendorba Callback（Labs 插件） | `hermes-vendorba-callback` | 完整工具，包括终端，由 `vendorba` 插件提供 |
+| Vendoray（插件） | `hermes-vendoray` | 完整工具，包括终端，由官方 `vendoray` 插件提供（默认安装） |
 | BlueBubbles | `hermes-bluebubbles` | 完整工具，包括终端 |
-| QQBot（插件） | `hermes-qqbot` | 完整工具，包括终端，由默认安装的官方 `qqbot` 插件提供 |
-| Yuanbao（Labs 插件） | `hermes-yuanbao` | 完整工具，外加 `yuanbao` Hermes Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具 |
+| Vendorbb（插件） | `hermes-vendorbb` | 完整工具，包括终端，由默认安装的官方 `vendorbb` 插件提供 |
+| Vendorbe（Labs 插件） | `hermes-vendorbe` | 完整工具，外加 `vendorbe` Hermes Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具 |
 | Microsoft Teams | `hermes-teams` | 完整工具，包括终端 |
 | API Server | `hermes-api-server` | 完整工具（去除 `clarify`、`send_message`、`text_to_speech`——程序化访问没有交互用户） |
 | Webhooks | `hermes-webhook` | 完整工具，包括终端 |
@@ -561,14 +561,14 @@ display:
 - [Home Assistant 集成](homeassistant.md)（插件目录）
 - [Mattermost 配置](mattermost.md)
 - [Matrix 配置](matrix.md)
-- [DingTalk](dingtalk.md)（Hermes Labs 插件）
-- [Feishu/Lark](feishu.md)（官方插件）
-- [WeCom](wecom.md)（Labs 插件）
-- [WeCom Callback](wecom-callback.md)（Labs 插件）
-- [Weixin（微信）](weixin.md)（官方插件，默认安装）
+- [Vendorbc](vendorbc.md)（Hermes Labs 插件）
+- [Vendorbd/Lark](vendorbd.md)（官方插件）
+- [Vendorba](vendorba.md)（Labs 插件）
+- [Vendorba Callback](vendorba-callback.md)（Labs 插件）
+- [Vendoray（微信）](vendoray.md)（官方插件，默认安装）
 - [BlueBubbles 配置（iMessage）](bluebubbles.md)
-- [QQ Bot](qqbot.md)（官方插件，默认安装）
-- [Yuanbao](yuanbao.md)（Hermes Labs 插件）
+- [QQ Bot](vendorbb.md)（官方插件，默认安装）
+- [Vendorbe](vendorbe.md)（Hermes Labs 插件）
 - [Microsoft Teams 配置](teams.md)
 - [Teams 会议流水线](teams-meetings.md)
 - [Open WebUI + API Server](open-webui.md)

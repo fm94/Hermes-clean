@@ -2,7 +2,7 @@
 
 Covers:
 
-* ``_prepare_anthropic_messages_for_api`` — passes image parts through
+* ``_prepare_vendora_messages_for_api`` — passes image parts through
   unchanged when the active model reports ``supports_vision=True`` (the
   adapter handles them natively), and falls back to text-description
   replacement when the model lacks vision.
@@ -25,9 +25,9 @@ def _make_agent() -> AIAgent:
     Avoids the heavy provider/credential setup for these pure-method tests.
     """
     agent = object.__new__(AIAgent)
-    agent.provider = "anthropic"
-    agent.model = "claude-sonnet-4"
-    agent._anthropic_image_fallback_cache = {}
+    agent.provider = "vendora"
+    agent.model = "vendorb-sonnet-4"
+    agent._vendora_image_fallback_cache = {}
     return agent
 
 
@@ -42,21 +42,21 @@ IMG_PARTS_USER_MSG = {
 PLAIN_USER_MSG = {"role": "user", "content": "hello, no images here"}
 
 
-# ─── _prepare_anthropic_messages_for_api ─────────────────────────────────────
+# ─── _prepare_vendora_messages_for_api ─────────────────────────────────────
 
 
-class TestPrepareAnthropicMessages:
+class TestPrepareVendoraMessages:
     def test_no_images_passes_through(self):
         agent = _make_agent()
         msgs = [PLAIN_USER_MSG]
-        out = agent._prepare_anthropic_messages_for_api(msgs)
+        out = agent._prepare_vendora_messages_for_api(msgs)
         assert out is msgs  # unchanged reference
 
     def test_vision_capable_passes_images_through(self):
-        """The Anthropic adapter handles image_url/input_image natively."""
+        """The Vendora adapter handles image_url/input_image natively."""
         agent = _make_agent()
         with patch.object(agent, "_model_supports_vision", return_value=True):
-            out = agent._prepare_anthropic_messages_for_api([IMG_PARTS_USER_MSG])
+            out = agent._prepare_vendora_messages_for_api([IMG_PARTS_USER_MSG])
         # Passes through unchanged — image_url parts still present.
         assert out[0]["content"][1]["type"] == "image_url"
 
@@ -65,10 +65,10 @@ class TestPrepareAnthropicMessages:
         with patch.object(agent, "_model_supports_vision", return_value=False), \
              patch.object(
                  agent,
-                 "_describe_image_for_anthropic_fallback",
+                 "_describe_image_for_vendora_fallback",
                  return_value="[Image description: a cat]",
              ):
-            out = agent._prepare_anthropic_messages_for_api([IMG_PARTS_USER_MSG])
+            out = agent._prepare_vendora_messages_for_api([IMG_PARTS_USER_MSG])
         # Content collapsed to a string containing the description + user text.
         content = out[0]["content"]
         assert isinstance(content, str)
@@ -91,20 +91,20 @@ class TestPrepareMessagesForNonVision:
     def test_vision_capable_passes_through(self):
         """For vision-capable models on chat.completions path, provider handles pixels."""
         agent = _make_agent()
-        agent.provider = "openrouter"
-        agent.model = "anthropic/claude-sonnet-4"
+        agent.provider = "vendorc"
+        agent.model = "vendora/vendorb-sonnet-4"
         with patch.object(agent, "_model_supports_vision", return_value=True):
             out = agent._prepare_messages_for_non_vision_model([IMG_PARTS_USER_MSG])
         assert out[0]["content"][1]["type"] == "image_url"
 
     def test_non_vision_strips_images(self):
         agent = _make_agent()
-        agent.provider = "openrouter"
-        agent.model = "qwen/qwen3-235b-a22b"
+        agent.provider = "vendorc"
+        agent.model = "vendorag/vendorag3-235b-a22b"
         with patch.object(agent, "_model_supports_vision", return_value=False), \
              patch.object(
                  agent,
-                 "_describe_image_for_anthropic_fallback",
+                 "_describe_image_for_vendora_fallback",
                  return_value="[Image description: a dog]",
              ):
             out = agent._prepare_messages_for_non_vision_model([IMG_PARTS_USER_MSG])
@@ -115,7 +115,7 @@ class TestPrepareMessagesForNonVision:
 
     def test_multiple_messages_with_mixed_content(self):
         agent = _make_agent()
-        agent.model = "qwen/qwen3-235b"
+        agent.model = "vendorag/vendorag3-235b"
         msgs = [
             {"role": "user", "content": "first turn"},
             {"role": "assistant", "content": "ack"},
@@ -124,7 +124,7 @@ class TestPrepareMessagesForNonVision:
         with patch.object(agent, "_model_supports_vision", return_value=False), \
              patch.object(
                  agent,
-                 "_describe_image_for_anthropic_fallback",
+                 "_describe_image_for_vendora_fallback",
                  return_value="[Image: thing]",
              ):
             out = agent._prepare_messages_for_non_vision_model(msgs)
@@ -142,9 +142,9 @@ class TestModelSupportsVision:
     def test_missing_provider_or_model_returns_false(self):
         agent = _make_agent()
         agent.provider = ""
-        agent.model = "claude-sonnet-4"
+        agent.model = "vendorb-sonnet-4"
         assert agent._model_supports_vision() is False
-        agent.provider = "anthropic"
+        agent.provider = "vendora"
         agent.model = ""
         assert agent._model_supports_vision() is False
 
@@ -203,7 +203,7 @@ class TestModelSupportsVision:
         agent.requested_provider = "my-vllm"
         agent.model = "my-llava"
         cfg = {
-            "model": {"provider": "openrouter", "default": "something-else"},
+            "model": {"provider": "vendorc", "default": "something-else"},
             "providers": {"my-vllm": {"models": {"my-llava": {"supports_vision": True}}}},
         }
         with patch("hermes_cli.config.load_config", return_value=cfg), \

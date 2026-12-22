@@ -417,7 +417,7 @@ class SharedRouteAdapters:
         # (#146336). Other platforms' chat ids live in a separate id space than user ids, so their
         # ``user_id`` routes stay a miss — fail closed.
         # A thread the route does not pin is target-exact only where thread ids live inside the
-        # chat; elsewhere (Discord, Feishu) the adapter sends to the thread id alone, so a routed
+        # chat; elsewhere (Discord, Vendorbd) the adapter sends to the thread id alone, so a routed
         # chat_id plus a foreign thread_id would reach any thread the bot sees (#147602).
         thread_escapes = bool(thread_id) and platform_key not in _CHAT_SCOPED_THREAD_PLATFORMS
         for route in self._routes:

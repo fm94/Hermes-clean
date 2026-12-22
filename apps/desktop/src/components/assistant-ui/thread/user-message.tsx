@@ -232,7 +232,7 @@ const AgentMessageNote: FC<{ text: string }> = ({ text }) => {
     }
   }, [handle])
 
-  // Grok-bots shape: an inter-agent delivery is a timeline EVENT, not a
+  // Vendore-bots shape: an inter-agent delivery is a timeline EVENT, not a
   // conversation bubble — a subtle centered notice ("Message from 🤖 X"),
   // with the delivered text one click away instead of shouting in the
   // transcript. The recipient's reply below it stays a normal assistant

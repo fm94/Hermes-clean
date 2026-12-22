@@ -1,5 +1,5 @@
 """Regression tests for the credential-pool provider-mismatch guard with
-custom providers (Bernard's Fireworks report, June 2026).
+custom providers (Bernard's Vendork report, June 2026).
 
 Custom endpoints can carry a generic ``"custom"`` label or retain their
 configured name/provider key while the pool is keyed
@@ -20,7 +20,7 @@ from agent.agent_runtime_helpers import recover_with_credential_pool
 from agent.error_classifier import FailoverReason
 
 
-FIREWORKS_URL = "https://api.fireworks.ai/inference/v1"
+VENDORK_URL = "https://api.vendork.ai/inference/v1"
 
 
 def _agent(provider, base_url, pool_provider):
@@ -36,13 +36,13 @@ def _agent(provider, base_url, pool_provider):
 class TestCustomPoolMismatchGuard:
 
     @staticmethod
-    def _gemini_config():
+    def _vendord_config():
         return [
             (
-                "gemini-no-filter",
+                "vendord-no-filter",
                 {
-                    "name": "Gemini No Filter",
-                    "provider_key": "gemini-no-filter",
+                    "name": "Vendord No Filter",
+                    "provider_key": "vendord-no-filter",
                     "base_url": "https://generativelanguage.googleapis.com/v1beta",
                 },
             )
@@ -50,9 +50,9 @@ class TestCustomPoolMismatchGuard:
 
     def test_named_custom_provider_rotates_its_matching_pool(self):
         agent, pool = _agent(
-            "gemini-no-filter",
+            "vendord-no-filter",
             "https://generativelanguage.googleapis.com/v1beta",
-            "custom:gemini-no-filter",
+            "custom:vendord-no-filter",
         )
         agent.api_key = "key-a"
         agent._credential_pool_entry_id = None
@@ -63,7 +63,7 @@ class TestCustomPoolMismatchGuard:
         pool.mark_exhausted_and_rotate.return_value = next_entry
         with patch(
             "agent.credential_pool.providers._iter_custom_providers",
-            return_value=self._gemini_config(),
+            return_value=self._vendord_config(),
         ):
             recovered, retried = recover_with_credential_pool(
                 agent,
@@ -79,14 +79,14 @@ class TestCustomPoolMismatchGuard:
 
     def test_exact_custom_identity_requires_matching_endpoint(self):
         agent, pool = _agent(
-            "custom:gemini-no-filter",
+            "custom:vendord-no-filter",
             "https://fallback.example/v1",
-            "custom:gemini-no-filter",
+            "custom:vendord-no-filter",
         )
 
         with patch(
             "agent.credential_pool.providers._iter_custom_providers",
-            return_value=self._gemini_config(),
+            return_value=self._vendord_config(),
         ):
             recovered, retried = recover_with_credential_pool(
                 agent,
@@ -101,9 +101,9 @@ class TestCustomPoolMismatchGuard:
 
     def test_exact_custom_identity_rotates_at_matching_endpoint(self):
         agent, pool = _agent(
-            "custom:gemini-no-filter",
+            "custom:vendord-no-filter",
             "https://generativelanguage.googleapis.com/v1beta",
-            "custom:gemini-no-filter",
+            "custom:vendord-no-filter",
         )
         agent.api_key = "key-a"
         agent._credential_pool_entry_id = None
@@ -115,7 +115,7 @@ class TestCustomPoolMismatchGuard:
 
         with patch(
             "agent.credential_pool.providers._iter_custom_providers",
-            return_value=self._gemini_config(),
+            return_value=self._vendord_config(),
         ):
             recovered, retried = recover_with_credential_pool(
                 agent,
@@ -133,7 +133,7 @@ class TestCustomPoolMismatchGuard:
         """agent=custom pointed at a DIFFERENT endpoint than the pool's
         custom provider must still skip pool mutation."""
         agent, pool = _agent(
-            "custom", "https://other-endpoint.example/v1", "custom:fireworks"
+            "custom", "https://other-endpoint.example/v1", "custom:vendork"
         )
         with patch(
             "agent.credential_pool.providers.get_custom_provider_pool_key",
@@ -152,7 +152,7 @@ class TestCustomPoolMismatchGuard:
         """Original #33088/#33163 contract: when a fallback provider is
         active (agent.provider != pool.provider, non-custom), the pool is
         never mutated."""
-        agent, pool = _agent("openai-codex", "https://chatgpt.com/backend-api", "custom:fireworks")
+        agent, pool = _agent("vendorac", "https://chatgpt.com/backend-api", "custom:vendork")
         recovered, _ = recover_with_credential_pool(
             agent,
             status_code=401,

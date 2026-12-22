@@ -321,7 +321,7 @@ export const KEYBIND_ACTIONS: readonly KeybindActionMeta[] = [
   // so typing in the composer and pressing ⌘F focuses find, not 'f').
   { id: 'view.findInPage', category: 'view', defaults: ['mod+f'] },
   // ⌘G / ⌘⇧G step matches — the platform-standard find-next/find-previous
-  // pair (Chrome, Safari, VS Code, and Claude Desktop all ship it). No
+  // pair (Chrome, Safari, VS Code, and Vendorb Desktop all ship it). No
   // `defaults` here on purpose: ⌘G already belongs to `view.toggleReview`,
   // and shipping a duplicate default would flag a permanent conflict in the
   // keybinds panel. While the find bar is OPEN, its capture-phase listener

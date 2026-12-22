@@ -1,7 +1,7 @@
 """web_extract re-gates every page a provider reports under a URL it was not asked for.
 
 The website policy and SSRF checks run on the REQUESTED url; a vendor that follows a redirect reports
-the target instead (Keenable: ``url`` = target, ``metadata.sourceURL`` = requested; Exa/Parallel/Tavily:
+the target instead (Keenable: ``url`` = target, ``metadata.sourceURL`` = requested; Exa/Parallel/Vendorab:
 the vendor's URL in both). That target is checked once, in the shared dispatch, for every provider.
 """
 
@@ -92,7 +92,7 @@ def test_keenable_redirect_to_a_private_address_is_refused(monkeypatch):
 
 
 class _VendorUrlProvider:
-    """Exa/Parallel/Tavily shape: the vendor's final URL in ``url`` and ``sourceURL`` alike."""
+    """Exa/Parallel/Vendorab shape: the vendor's final URL in ``url`` and ``sourceURL`` alike."""
 
     name = "exa"
 

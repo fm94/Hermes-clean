@@ -6,7 +6,7 @@ checkouts and grades task outcomes programmatically — accuracy, api turns,
 tokens, wall, bridge-call counts — across any set of models.
 
 Original verdict + full numbers: `results/SUMMARY.md` and the PR #97979 body
-(288 runs; gpt-5.6-terra / glm-5.3-flash / qwen3.8-27b).
+(288 runs; gpt-5.6-terra / vendoraj-5.3-flash / vendorag3.8-27b).
 
 ## Layout
 
@@ -17,7 +17,7 @@ Original verdict + full numbers: `results/SUMMARY.md` and the PR #97979 body
   a programmatic grader (0–1 partial credit), and scripted user replies.
 - `worker.py` — one (arm, model, task, rep) cell in an isolated
   subprocess: temp HERMES_HOME + workspace, hermetic env (only
-  OPENROUTER_API_KEY survives), seeded session DB (targets + decoys),
+  VENDORC_API_KEY survives), seeded session DB (targets + decoys),
   deterministic desktop-surface stubs (desktop_ui emitter + agent
   callbacks), computer_use/image_generate stubbed at the registry
   handler. Terminal/files/cron/process/session-DB are REAL, but host
@@ -39,15 +39,15 @@ git worktree add "$TMPDIR/abdefer-pr"   <pr-sha>
 
 export ABDEFER_BASE_TREE="$TMPDIR/abdefer-base"
 export ABDEFER_PR_TREE="$TMPDIR/abdefer-pr"
-export OPENROUTER_API_KEY=...   # the only key the worker keeps
+export VENDORC_API_KEY=...   # the only key the worker keeps
 
 # 2. Smoke one cheap cell first
 python3 worker.py base openai/gpt-5.6-terra config_grep_distractor 1 "$TMPDIR/smoke.json"
 
 # 3. Battery (per model; start with the STRONGEST model to validate variance)
 python3 orchestrator.py openai/gpt-5.6-terra 3 --parallel=5
-python3 orchestrator.py z-ai/glm-5.3-flash 3 --parallel=5
-python3 orchestrator.py qwen/qwen3.8-27b   3 --parallel=5
+python3 orchestrator.py z-ai/vendoraj-5.3-flash 3 --parallel=5
+python3 orchestrator.py vendorag/vendorag3.8-27b   3 --parallel=5
 
 # 4. Readout
 python3 report.py
@@ -58,7 +58,7 @@ orchestrator's own); `ABDEFER_RESULTS` overrides the results root.
 
 ## Discipline (from the readtool/session_search harness lineage)
 
-- Verify model slugs against the live OpenRouter list before launching.
+- Verify model slugs against the live Vendorc list before launching.
 - Interactive fairness: if the agent ends its turn with a plain-text
   question, the worker sends the scripted reply (max 2, counted as
   `user_roundtrips`) — without this, every clarify-shaped task scores 0

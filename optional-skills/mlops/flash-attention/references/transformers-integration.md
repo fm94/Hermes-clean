@@ -1,4 +1,4 @@
-# HuggingFace Transformers Integration
+# Vendorm Transformers Integration
 
 ## Contents
 - Enabling Flash Attention in Transformers
@@ -9,7 +9,7 @@
 
 ## Enabling Flash Attention in Transformers
 
-HuggingFace Transformers (v4.36+) supports Flash Attention 2 natively.
+Vendorm Transformers (v4.36+) supports Flash Attention 2 natively.
 
 **Simple enable for any supported model**:
 ```python
@@ -35,11 +35,11 @@ As of Transformers 4.40:
 
 **Fully supported**:
 - Llama / Llama 2 / Llama 3
-- Mistral / Mixtral
+- Vendorg / Mixtral
 - Falcon
 - GPT-NeoX
 - Phi / Phi-2 / Phi-3
-- Qwen / Qwen2
+- Vendorag / Vendorag2
 - Gemma
 - Starcoder2
 - GPT-J
@@ -85,14 +85,14 @@ outputs = model.generate(**inputs, max_length=100)
 print(tokenizer.decode(outputs[0]))
 ```
 
-### Mistral with Flash Attention for long context
+### Vendorg with Flash Attention for long context
 
 ```python
 from transformers import AutoModelForCausalLM
 import torch
 
 model = AutoModelForCausalLM.from_pretrained(
-    "mistralai/Mistral-7B-v0.1",
+    "vendorg/Vendorg-7B-v0.1",
     attn_implementation="flash_attention_2",
     torch_dtype=torch.bfloat16,  # Better for long context
     device_map="auto",

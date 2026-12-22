@@ -92,7 +92,7 @@ _PROVIDER_FAILURE_ACTION["reasoning_configuration"] = (
 )
 _PROVIDER_FAILURE_ACTION["guardrail_blocked"] = (
     "The provider's prompt-injection guardrail blocked the request (not your key; tool output is "
-    "scanned too): set it to Redact or Flag in the provider's settings (OpenRouter: Workspaces → "
+    "scanned too): set it to Redact or Flag in the provider's settings (Vendorc: Workspaces → "
     "Guardrails), or pin another provider with `hermes cron edit {job_id} --provider <name>`."
 )
 _DISCONTINUED_LOGIN_ACTION = (

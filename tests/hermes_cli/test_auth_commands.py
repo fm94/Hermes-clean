@@ -19,8 +19,8 @@ def _write_auth_store(tmp_path, payload: dict) -> None:
     (hermes_home / "auth.json").write_text(json.dumps(payload, indent=2))
 
 
-def _write_groq_provider_config(
-    tmp_path, *, provider_key="groq", name="Groq", base_url=None
+def _write_vendorh_provider_config(
+    tmp_path, *, provider_key="vendorh", name="Vendorh", base_url=None
 ) -> None:
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -30,8 +30,8 @@ def _write_groq_provider_config(
                 "providers": {
                     provider_key: {
                         "name": name,
-                        "base_url": base_url or "https://api.groq.com/openai/v1",
-                        "key_env": "GROQ_API_KEY",
+                        "base_url": base_url or "https://api.vendorh.com/openai/v1",
+                        "key_env": "VENDORH_API_KEY",
                         "discover_models": True,
                     }
                 }
@@ -74,34 +74,34 @@ def _codex_pool_only_store(*, exhausted: bool = False) -> dict:
         )
     return {
         "version": 1,
-        "active_provider": "openai-codex",
+        "active_provider": "vendorac",
         "providers": {},
-        "credential_pool": {"openai-codex": [entry]},
+        "credential_pool": {"vendorac": [entry]},
     }
 
 
 @pytest.fixture(autouse=True)
 def _clear_provider_env(monkeypatch):
     for key in (
-        "OPENROUTER_API_KEY",
+        "VENDORC_API_KEY",
         "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_TOKEN",
-        "CLAUDE_CODE_OAUTH_TOKEN",
+        "VENDORA_API_KEY",
+        "VENDORA_TOKEN",
+        "VENDORB_CODE_OAUTH_TOKEN",
     ):
         monkeypatch.delenv(key, raising=False)
 
 
 def test_auth_add_api_key_persists_manual_entry(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from hermes_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "openrouter"
+        provider = "vendorc"
         auth_type = "api-key"
         api_key = "sk-or-manual"
         label = "personal"
@@ -109,7 +109,7 @@ def test_auth_add_api_key_persists_manual_entry(tmp_path, monkeypatch):
     auth_add_command(_Args())
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    entries = payload["credential_pool"]["openrouter"]
+    entries = payload["credential_pool"]["vendorc"]
     entry = next(item for item in entries if item["source"] == "manual")
     assert entry["label"] == "personal"
     assert entry["auth_type"] == "api_key"
@@ -133,10 +133,10 @@ def test_auth_add_with_a_closed_stdin_exits_cleanly_and_saves_nothing(tmp_path, 
     from hermes_cli.auth_commands import auth_add_command
 
     with pytest.raises(SystemExit, match="No API key provided"):
-        auth_add_command(SimpleNamespace(provider="openrouter", auth_type="api-key", api_key=None, label=None))
+        auth_add_command(SimpleNamespace(provider="vendorc", auth_type="api-key", api_key=None, label=None))
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text(encoding="utf-8-sig"))
-    assert not payload.get("credential_pool", {}).get("openrouter")
+    assert not payload.get("credential_pool", {}).get("vendorc")
 
 
 def test_auth_add_migrates_legacy_prefixed_key_for_configured_provider(
@@ -144,14 +144,14 @@ def test_auth_add_migrates_legacy_prefixed_key_for_configured_provider(
 ):
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORH_API_KEY", raising=False)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "providers": {},
             "credential_pool": {
-                "custom:groq": [
+                "custom:vendorh": [
                     {
                         "id": "legacy-key",
                         "label": "legacy",
@@ -164,12 +164,12 @@ def test_auth_add_migrates_legacy_prefixed_key_for_configured_provider(
             },
         },
     )
-    _write_groq_provider_config(tmp_path)
+    _write_vendorh_provider_config(tmp_path)
 
     from hermes_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "groq"
+        provider = "vendorh"
         auth_type = "api-key"
         api_key = "gsk-new"
         label = "new"
@@ -177,9 +177,9 @@ def test_auth_add_migrates_legacy_prefixed_key_for_configured_provider(
     auth_add_command(_Args())
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    assert "custom:groq" not in payload["credential_pool"]
+    assert "custom:vendorh" not in payload["credential_pool"]
     assert {
-        entry["access_token"] for entry in payload["credential_pool"]["groq"]
+        entry["access_token"] for entry in payload["credential_pool"]["vendorh"]
     } == {"gsk-legacy", "gsk-new"}
 
 
@@ -188,14 +188,14 @@ def test_auth_add_migrates_display_name_derived_legacy_pool_key(
 ):
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORH_API_KEY", raising=False)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "providers": {},
             "credential_pool": {
-                "custom:groq": [
+                "custom:vendorh": [
                     {
                         "id": "legacy-key",
                         "label": "legacy",
@@ -208,12 +208,12 @@ def test_auth_add_migrates_display_name_derived_legacy_pool_key(
             },
         },
     )
-    _write_groq_provider_config(tmp_path, provider_key="groq-cloud", name="Groq")
+    _write_vendorh_provider_config(tmp_path, provider_key="vendorh-cloud", name="Vendorh")
 
     from hermes_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "groq-cloud"
+        provider = "vendorh-cloud"
         auth_type = "api-key"
         api_key = "gsk-new"
         label = "new"
@@ -222,10 +222,10 @@ def test_auth_add_migrates_display_name_derived_legacy_pool_key(
         auth_add_command(_Args())
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    assert "custom:groq" not in payload["credential_pool"]
+    assert "custom:vendorh" not in payload["credential_pool"]
     assert {
         entry["access_token"]
-        for entry in payload["credential_pool"]["groq-cloud"]
+        for entry in payload["credential_pool"]["vendorh-cloud"]
     } == {"gsk-legacy", "gsk-new"}
 
 
@@ -235,9 +235,9 @@ def test_auth_add_non_registry_configured_provider_preserves_endpoint(
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    _write_groq_provider_config(
+    _write_vendorh_provider_config(
         tmp_path,
-        provider_key="private-groq",
+        provider_key="private-vendorh",
         base_url="https://private.example/v1",
     )
 
@@ -248,7 +248,7 @@ def test_auth_add_non_registry_configured_provider_preserves_endpoint(
             "Args",
             (),
             {
-                "provider": "private-groq",
+                "provider": "private-vendorh",
                 "auth_type": "api-key",
                 "api_key": "private-key",
                 "label": "private",
@@ -257,7 +257,7 @@ def test_auth_add_non_registry_configured_provider_preserves_endpoint(
     )
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    entry = payload["credential_pool"]["private-groq"][0]
+    entry = payload["credential_pool"]["private-vendorh"][0]
     assert entry["base_url"] == "https://private.example/v1"
 
 
@@ -265,14 +265,14 @@ def test_auth_list_includes_non_registry_configured_provider(
     tmp_path, monkeypatch, capsys
 ):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    _write_groq_provider_config(tmp_path, provider_key="private-groq")
+    _write_vendorh_provider_config(tmp_path, provider_key="private-vendorh")
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "providers": {},
             "credential_pool": {
-                "private-groq": [
+                "private-vendorh": [
                     {
                         "id": "private-key",
                         "label": "private",
@@ -290,7 +290,7 @@ def test_auth_list_includes_non_registry_configured_provider(
 
     auth_list_command(type("Args", (), {"provider": None})())
 
-    assert "private-groq" in capsys.readouterr().out
+    assert "private-vendorh" in capsys.readouterr().out
 
 
 def _codex_pool_with_model_cooldowns(tmp_path, monkeypatch, cooldowns: dict) -> None:
@@ -302,7 +302,7 @@ def _codex_pool_with_model_cooldowns(tmp_path, monkeypatch, cooldowns: dict) -> 
             "version": 1,
             "providers": {},
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "acct1",
                         "label": "work",
@@ -331,7 +331,7 @@ def test_auth_list_shows_the_model_cooldowns_that_refuse_a_credential(tmp_path, 
     from agent.credential_pool import load_pool
     from hermes_cli.auth_commands import auth_list_command
 
-    auth_list_command(type("Args", (), {"provider": "openai-codex"})())
+    auth_list_command(type("Args", (), {"provider": "vendorac"})())
     out = capsys.readouterr().out
 
     shown = [line.split("cooling down for ", 1)[1].split(" (", 1)[0]
@@ -340,9 +340,9 @@ def test_auth_list_shows_the_model_cooldowns_that_refuse_a_credential(tmp_path, 
     # Days-scale, not a fixed figure: the time shown is whatever the pool holds after loading, and
     # pending work bounds entitlement cooldowns (#119652 brings this one down to 2d on a sole credential).
     assert re.search(r"cooling down for gpt-5\.6-sol \(\d+d \d+h left\)", out), out
-    assert "`hermes auth reset openai-codex` clears them now" in out
+    assert "`hermes auth reset vendorac` clears them now" in out
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     assert [pool.select(model=model) for model in shown] == [None, None]
     assert pool.select(model="gpt-5.4") is not None
 
@@ -354,7 +354,7 @@ def test_auth_list_is_unchanged_without_an_active_model_cooldown(tmp_path, monke
 
     from hermes_cli.auth_commands import auth_list_command
 
-    auth_list_command(type("Args", (), {"provider": "openai-codex"})())
+    auth_list_command(type("Args", (), {"provider": "vendorac"})())
     out = capsys.readouterr().out
 
     assert "cooling down" not in out
@@ -368,21 +368,21 @@ def test_interactive_auth_add_normalizes_display_name_to_provider_key(
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    _write_groq_provider_config(
-        tmp_path, provider_key="groq-cloud", name="Groq Enterprise"
+    _write_vendorh_provider_config(
+        tmp_path, provider_key="vendorh-cloud", name="Vendorh Enterprise"
     )
 
     from hermes_cli import auth_commands
 
-    answers = iter(["Groq Enterprise", "primary"])
+    answers = iter(["Vendorh Enterprise", "primary"])
     monkeypatch.setattr(auth_commands, "line_input", lambda _prompt: next(answers))
     monkeypatch.setattr(auth_commands, "masked_secret_prompt", lambda _prompt: "gsk-test")
 
     auth_commands._interactive_add()
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    assert "custom:groq-enterprise" not in payload["credential_pool"]
-    assert payload["credential_pool"]["groq-cloud"][0]["access_token"] == "gsk-test"
+    assert "custom:vendorh-enterprise" not in payload["credential_pool"]
+    assert payload["credential_pool"]["vendorh-cloud"][0]["access_token"] == "gsk-test"
 
 
 def test_auth_add_explicit_custom_provider_keeps_prefixed_pool_key(
@@ -391,16 +391,16 @@ def test_auth_add_explicit_custom_provider_keeps_prefixed_pool_key(
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    _write_groq_provider_config(
+    _write_vendorh_provider_config(
         tmp_path,
-        name="Groq Proxy",
+        name="Vendorh Proxy",
         base_url="https://proxy.example/v1",
     )
 
     from hermes_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "custom:groq"
+        provider = "custom:vendorh"
         auth_type = "api-key"
         api_key = "proxy-key"
         label = "proxy"
@@ -408,8 +408,8 @@ def test_auth_add_explicit_custom_provider_keeps_prefixed_pool_key(
     auth_add_command(_Args())
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    assert "custom:groq" in payload["credential_pool"]
-    assert "groq" not in payload["credential_pool"]
+    assert "custom:vendorh" in payload["credential_pool"]
+    assert "vendorh" not in payload["credential_pool"]
 
 
 @pytest.mark.parametrize("ending, first_line", [
@@ -579,7 +579,7 @@ def test_auth_add_nous_oauth_honors_custom_label(tmp_path, monkeypatch):
 
 
 def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
-    """Two ``hermes auth add openai-codex`` runs for different ChatGPT
+    """Two ``hermes auth add vendorac`` runs for different ChatGPT
     accounts must produce two independent pool entries with distinct tokens.
 
     Regression for #39236: the add path used to route through the singleton
@@ -618,7 +618,7 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
     from agent.credential_pool import load_pool
 
     class _Args:
-        provider = "openai-codex"
+        provider = "vendorac"
         auth_type = "oauth"
         api_key = None
         label = None
@@ -626,7 +626,7 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
     auth_add_command(_Args())
     auth_add_command(_Args())
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     entries = pool.entries()
 
     assert [entry.source for entry in entries] == [
@@ -645,9 +645,9 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
     # No singleton block — the add path is now pool-only.
-    assert "openai-codex" not in payload.get("providers", {})
+    assert "vendorac" not in payload.get("providers", {})
     # First add activated the provider; second add left it as-is.
-    assert payload["active_provider"] == "openai-codex"
+    assert payload["active_provider"] == "vendorac"
 
 
 def _codex_jwt(email: str, account_id: str, subject: str) -> str:
@@ -669,7 +669,7 @@ def _add_codex_twice(tmp_path, monkeypatch, capsys, second_token: str) -> str:
     from hermes_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "openai-codex"
+        provider = "vendorac"
         auth_type = "oauth"
         api_key = None
         label = None
@@ -681,7 +681,7 @@ def _add_codex_twice(tmp_path, monkeypatch, capsys, second_token: str) -> str:
 
 
 def test_auth_add_codex_warns_when_login_is_same_account_as_pooled_entry(tmp_path, monkeypatch, capsys):
-    """A second ``hermes auth add openai-codex`` for the SAME OpenAI account must tell the user
+    """A second ``hermes auth add vendorac`` for the SAME OpenAI account must tell the user
     which existing credential it duplicates (#47096): the two logins share one token family and
     the provider revokes the older one, so the extra entry buys no quota. Different accounts
     get no warning — they rotate independently.
@@ -691,7 +691,7 @@ def test_auth_add_codex_warns_when_login_is_same_account_as_pooled_entry(tmp_pat
     err = _add_codex_twice(tmp_path, monkeypatch, capsys, _codex_jwt("me@example.com", "acct-A", "user-1"))
     assert "me@example.com" in err
     # The warning informs; it never blocks the add.
-    assert len(load_pool("openai-codex").entries()) == 2
+    assert len(load_pool("vendorac").entries()) == 2
 
 
 def test_codex_auth_status_reports_pool_only_credential(tmp_path, monkeypatch):
@@ -719,24 +719,24 @@ def test_codex_runtime_pool_only_rate_limit_is_not_missing_auth(tmp_path, monkey
     assert exc_info.value.relogin_required is False
 
 
-def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
-    """Two ``hermes auth add xai-oauth`` runs must produce independent pool entries.
+def test_auth_add_vendorf_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
+    """Two ``hermes auth add vendorf-oauth`` runs must produce independent pool entries.
 
     Regression for the same collapse class as #39236 / #42316 for Codex: the
-    add path used to route through the singleton ``_save_xai_oauth_tokens``
+    add path used to route through the singleton ``_save_vendorf_oauth_tokens``
     save, so the second login overwrote the first account's singleton-mirrored
     ``device_code`` entry instead of adding a second independent one.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    first_token = "xai-access-token-account-a"
-    second_token = "xai-access-token-account-b"
+    first_token = "vendorf-access-token-account-a"
+    second_token = "vendorf-access-token-account-b"
     logins = iter(
         [
             {
                 "tokens": {
                     "access_token": first_token,
-                    "refresh_token": "first-xai-refresh",
+                    "refresh_token": "first-vendorf-refresh",
                     "id_token": "",
                     "token_type": "Bearer",
                 },
@@ -749,7 +749,7 @@ def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
             {
                 "tokens": {
                     "access_token": second_token,
-                    "refresh_token": "second-xai-refresh",
+                    "refresh_token": "second-vendorf-refresh",
                     "id_token": "",
                     "token_type": "Bearer",
                 },
@@ -762,7 +762,7 @@ def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
         ]
     )
     monkeypatch.setattr(
-        "hermes_cli.auth._xai_oauth_device_code_login",
+        "hermes_cli.auth._vendorf_oauth_device_code_login",
         lambda **kwargs: next(logins),
     )
 
@@ -770,7 +770,7 @@ def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
     from agent.credential_pool import load_pool
 
     class _Args:
-        provider = "xai-oauth"
+        provider = "vendorf-oauth"
         auth_type = "oauth"
         api_key = None
         label = None
@@ -779,41 +779,41 @@ def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
 
     # Distinct labels so order is unambiguous even without JWT email claims.
     class _ArgsA(_Args):
-        label = "xai-heavy"
+        label = "vendorf-heavy"
 
     class _ArgsB(_Args):
-        label = "xai-premium"
+        label = "vendorf-premium"
 
     auth_add_command(_ArgsA())
     auth_add_command(_ArgsB())
 
-    pool = load_pool("xai-oauth")
+    pool = load_pool("vendorf-oauth")
     entries = pool.entries()
 
     assert [entry.source for entry in entries] == [
         "manual:device_code",
         "manual:device_code",
     ]
-    assert [entry.label for entry in entries] == ["xai-heavy", "xai-premium"]
+    assert [entry.label for entry in entries] == ["vendorf-heavy", "vendorf-premium"]
     assert [entry.access_token for entry in entries] == [first_token, second_token]
     assert [entry.refresh_token for entry in entries] == [
-        "first-xai-refresh",
-        "second-xai-refresh",
+        "first-vendorf-refresh",
+        "second-vendorf-refresh",
     ]
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
     # No singleton block — the add path is now pool-only.
-    assert "xai-oauth" not in payload.get("providers", {})
+    assert "vendorf-oauth" not in payload.get("providers", {})
     # First add activated the provider; second add left it as-is.
-    assert payload["active_provider"] == "xai-oauth"
+    assert payload["active_provider"] == "vendorf-oauth"
 
 
 def test_auth_remove_reindexes_priorities(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     # Prevent pool auto-seeding from host env vars and file-backed sources
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
     monkeypatch.setattr(
         "agent.credential_pool.seeding._seed_from_singletons",
         lambda provider, entries: (False, set()),
@@ -823,7 +823,7 @@ def test_auth_remove_reindexes_priorities(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-1",
                         "label": "primary",
@@ -848,13 +848,13 @@ def test_auth_remove_reindexes_priorities(tmp_path, monkeypatch):
     from hermes_cli.auth_commands import auth_remove_command
 
     class _Args:
-        provider = "anthropic"
+        provider = "vendora"
         target = "1"
 
     auth_remove_command(_Args())
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    entries = payload["credential_pool"]["anthropic"]
+    entries = payload["credential_pool"]["vendora"]
     assert len(entries) == 1
     assert entries[0]["label"] == "secondary"
     assert entries[0]["priority"] == 0
@@ -871,9 +871,9 @@ def test_auth_remove_digit_target_is_an_index_not_a_label(tmp_path, monkeypatch)
     numeric label on a different entry survives.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
     # Prevent pool auto-seeding from host env vars and file-backed sources
     monkeypatch.setattr(
         "agent.credential_pool.seeding._seed_from_singletons",
@@ -884,7 +884,7 @@ def test_auth_remove_digit_target_is_an_index_not_a_label(tmp_path, monkeypatch)
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-1",
                         "label": "2",
@@ -924,7 +924,7 @@ def test_auth_remove_digit_target_is_an_index_not_a_label(tmp_path, monkeypatch)
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     assert len(pool.entries()) == 4
     # "2" is a duplicated label AND a valid index: the index wins (old code
     # dead-ended on the ambiguous-label error whose index advice was
@@ -949,12 +949,12 @@ def test_auth_remove_digit_target_is_an_index_not_a_label(tmp_path, monkeypatch)
     from hermes_cli.auth_commands import auth_remove_command
 
     class _Args:
-        provider = "anthropic"
+        provider = "vendora"
         target = "2"
 
     auth_remove_command(_Args())
 
-    entries = json.loads((tmp_path / "hermes" / "auth.json").read_text())["credential_pool"]["anthropic"]
+    entries = json.loads((tmp_path / "hermes" / "auth.json").read_text())["credential_pool"]["vendora"]
     assert [e["label"] for e in entries] == ["2", "2", "99"]
     assert "cred-2" not in {e["id"] for e in entries}
 
@@ -1033,7 +1033,7 @@ def test_auth_refresh_alias_oauth_pool_names_the_provider_that_renews_it(tmp_pat
     row = lambda rid: {"id": rid, "label": rid, "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
                        "access_token": "at-" + rid, "refresh_token": "rt-" + rid}
     _write_auth_store(tmp_path, {"version": 1, "providers": {},
-                                 "credential_pool": {"openai-codex": [row("c1")], "codex": [row("a1")]}})
+                                 "credential_pool": {"vendorac": [row("c1")], "codex": [row("a1")]}})
     from agent.credential_pool import CredentialPool
     from hermes_cli.auth_commands import auth_refresh_command
 
@@ -1042,63 +1042,63 @@ def test_auth_refresh_alias_oauth_pool_names_the_provider_that_renews_it(tmp_pat
     with pytest.raises(SystemExit) as refused:
         auth_refresh_command(type("Args", (), {"provider": "codex", "target": "1"})())
     message = str(refused.value)
-    assert "(a1)" in message and "hermes auth add openai-codex --type oauth" in message
+    assert "(a1)" in message and "hermes auth add vendorac --type oauth" in message
     assert "not a refreshable" not in message
 
 
 def test_auth_remove_builtin_pool_beside_same_named_custom_provider(tmp_path, monkeypatch, capsys):
-    """`auth remove fireworks 1` with a custom provider named "Fireworks" is a canonical removal: the
-    built-in row and its .env key go, the explicit `custom:fireworks` pool stays."""
+    """`auth remove vendork 1` with a custom provider named "Vendork" is a canonical removal: the
+    built-in row and its .env key go, the explicit `custom:vendork` pool stays."""
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.delenv("FIREWORKS_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORK_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}, "credential_pool": {
-        "fireworks": [{"id": "fw1", "label": "fw-env", "auth_type": "api_key", "priority": 0,
-                       "source": "env:FIREWORKS_API_KEY", "access_token": "fw-env-secret"}],
-        "custom:fireworks": [{"id": "c1", "label": "proxy-key", "auth_type": "api_key", "priority": 0,
+        "vendork": [{"id": "fw1", "label": "fw-env", "auth_type": "api_key", "priority": 0,
+                       "source": "env:VENDORK_API_KEY", "access_token": "fw-env-secret"}],
+        "custom:vendork": [{"id": "c1", "label": "proxy-key", "auth_type": "api_key", "priority": 0,
                               "source": "manual", "access_token": "proxy-secret"}]}})
-    (hermes_home / ".env").write_text("FIREWORKS_API_KEY=fw-env-secret\n", encoding="utf-8")
+    (hermes_home / ".env").write_text("VENDORK_API_KEY=fw-env-secret\n", encoding="utf-8")
     (hermes_home / "config.yaml").write_text(
-        "custom_providers:\n  - name: Fireworks\n    base_url: http://127.0.0.1:9/v1\n")
+        "custom_providers:\n  - name: Vendork\n    base_url: http://127.0.0.1:9/v1\n")
 
     from hermes_cli.main import main
 
-    monkeypatch.setattr(sys, "argv", ["hermes", "auth", "remove", "fireworks", "1"])
+    monkeypatch.setattr(sys, "argv", ["hermes", "auth", "remove", "vendork", "1"])
     main()
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
-    assert not payload["credential_pool"].get("fireworks")
-    assert payload["credential_pool"]["custom:fireworks"][0]["id"] == "c1"
-    assert "FIREWORKS_API_KEY" not in (hermes_home / ".env").read_text(encoding="utf-8-sig")
+    assert not payload["credential_pool"].get("vendork")
+    assert payload["credential_pool"]["custom:vendork"][0]["id"] == "c1"
+    assert "VENDORK_API_KEY" not in (hermes_home / ".env").read_text(encoding="utf-8-sig")
     output = capsys.readouterr()
     assert "still reads it" not in output.out
-    # The built-in wins silently otherwise: a proxy key typed as `Fireworks` would go to fireworks.ai.
-    assert "use custom:fireworks for the custom provider" in output.err
+    # The built-in wins silently otherwise: a proxy key typed as `Vendork` would go to vendork.ai.
+    assert "use custom:vendork for the custom provider" in output.err
 
 
 @pytest.mark.parametrize(("custom_config", "reach"), [
-    ("custom_providers:\n  - name: OpenRouter\n    base_url: http://127.0.0.1:9/v1\n", "use custom:openrouter for"),
+    ("custom_providers:\n  - name: Vendorc\n    base_url: http://127.0.0.1:9/v1\n", "use custom:vendorc for"),
     # A `providers:` key that is itself a built-in alias can't be typed; its legacy `custom:<name>` pool
     # is what the runtime still reads, so that is the spelling to recommend (never "rename").
-    ("providers:\n  or:\n    name: OpenRouter\n    base_url: http://127.0.0.1:9/v1\n", "use custom:openrouter for")])
+    ("providers:\n  or:\n    name: Vendorc\n    base_url: http://127.0.0.1:9/v1\n", "use custom:vendorc for")])
 def test_auth_add_builtin_name_shared_with_a_custom_provider_names_the_custom_spelling(
         tmp_path, monkeypatch, capsys, custom_config, reach):
-    """`auth add OpenRouter` keeps the built-in, but says how to reach the same-named custom provider,
-    so a proxy key isn't silently sent to openrouter.ai."""
+    """`auth add Vendorc` keeps the built-in, but says how to reach the same-named custom provider,
+    so a proxy key isn't silently sent to vendorc.ai."""
     hermes_home = tmp_path / "hermes"
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     (hermes_home / "config.yaml").write_text(custom_config)
 
     from hermes_cli.main import main
 
-    monkeypatch.setattr(sys, "argv", ["hermes", "auth", "add", "OpenRouter", "--api-key", "sk-proxy", "--label", "p"])
+    monkeypatch.setattr(sys, "argv", ["hermes", "auth", "add", "Vendorc", "--api-key", "sk-proxy", "--label", "p"])
     main()
 
     pools = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))["credential_pool"]
-    assert [row["label"] for row in pools["openrouter"]] == ["p"]
-    assert f'"OpenRouter" is the built-in openrouter provider; {reach}' in capsys.readouterr().err
+    assert [row["label"] for row in pools["vendorc"]] == ["p"]
+    assert f'"Vendorc" is the built-in vendorc provider; {reach}' in capsys.readouterr().err
 
 
 def test_interactive_remove_prefers_exact_stored_alias_pool(tmp_path, monkeypatch):
@@ -1134,22 +1134,22 @@ def test_auth_remove_codex_migrates_legacy_dict_suppression(tmp_path, monkeypatc
     """Removing a Codex credential must tolerate legacy dict suppression data."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     store = _codex_pool_only_store()
-    primary = store["credential_pool"]["openai-codex"][0]
+    primary = store["credential_pool"]["vendorac"][0]
     primary.update({"id": "codex-qb", "label": "qb"})
-    store["suppressed_sources"] = {"openai-codex": {"legacy": True}}
+    store["suppressed_sources"] = {"vendorac": {"legacy": True}}
     _write_auth_store(tmp_path, store)
 
     from hermes_cli.auth_commands import auth_remove_command
 
     class _Args:
-        provider = "openai-codex"
+        provider = "vendorac"
         target = "qb"
 
     auth_remove_command(_Args())
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text(encoding="utf-8"))
-    assert payload.get("credential_pool", {}).get("openai-codex", []) == []
-    assert payload["suppressed_sources"]["openai-codex"] == [
+    assert payload.get("credential_pool", {}).get("vendorac", []) == []
+    assert payload["suppressed_sources"]["vendorac"] == [
         "legacy",
         "device_code",
         "manual:device_code",
@@ -1157,7 +1157,7 @@ def test_auth_remove_codex_migrates_legacy_dict_suppression(tmp_path, monkeypatc
 
     from agent.credential_pool import load_pool
 
-    assert load_pool("openai-codex").peek() is None
+    assert load_pool("vendorac").peek() is None
 
 
 def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch):
@@ -1166,12 +1166,12 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
         tmp_path,
         {
             "version": 1,
-            "active_provider": "anthropic",
+            "active_provider": "vendora",
             "providers": {
-                "anthropic": {"access_token": "legacy-token"},
+                "vendora": {"access_token": "legacy-token"},
             },
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-1",
                         "label": "primary",
@@ -1181,7 +1181,7 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
                         "access_token": "pool-token",
                     }
                 ],
-                "openrouter": [
+                "vendorc": [
                     {
                         "id": "cred-2",
                         "label": "other-provider",
@@ -1197,20 +1197,20 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
 
     from hermes_cli.auth import clear_provider_auth
 
-    assert clear_provider_auth("anthropic") is True
+    assert clear_provider_auth("vendora") is True
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
     assert payload["active_provider"] is None
-    assert "anthropic" not in payload.get("providers", {})
-    assert "anthropic" not in payload.get("credential_pool", {})
-    assert "openrouter" in payload.get("credential_pool", {})
+    assert "vendora" not in payload.get("providers", {})
+    assert "vendora" not in payload.get("credential_pool", {})
+    assert "vendorc" in payload.get("credential_pool", {})
 
 
 def test_logout_resets_codex_config_when_auth_state_already_cleared(tmp_path, monkeypatch, capsys):
-    """`hermes logout --provider openai-codex` must still clear model.provider.
+    """`hermes logout --provider vendorac` must still clear model.provider.
 
     Users can end up with auth.json already cleared but config.yaml still set to
-    openai-codex.  Previously logout reported no auth state and left the agent
+    vendorac.  Previously logout reported no auth state and left the agent
     pinned to the Codex provider.
     """
     hermes_home = tmp_path / "hermes"
@@ -1219,24 +1219,24 @@ def test_logout_resets_codex_config_when_auth_state_already_cleared(tmp_path, mo
     (hermes_home / "config.yaml").write_text(
         "model:\n"
         "  default: gpt-5.3-codex\n"
-        "  provider: openai-codex\n"
+        "  provider: vendorac\n"
         "  base_url: https://chatgpt.com/backend-api/codex\n"
     )
 
     from types import SimpleNamespace
     from hermes_cli.auth import logout_command
 
-    logout_command(SimpleNamespace(provider="openai-codex"))
+    logout_command(SimpleNamespace(provider="vendorac"))
 
     config_text = (hermes_home / "config.yaml").read_text()
     assert "provider: auto" in config_text
-    assert "base_url: https://openrouter.ai/api/v1" in config_text
+    assert "base_url: https://vendorc.ai/api/v1" in config_text
 
 
 @pytest.mark.parametrize(("typed", "provider", "custom_name"), [
-    ("OpenAI-Codex", "openai-codex", None), ("grok-oauth", "xai-oauth", None),
+    ("Vendorac", "vendorac", None), ("vendore-oauth", "vendorf-oauth", None),
     # A custom provider named like a built-in must not retarget the logout onto `custom:<name>`.
-    ("anthropic", "anthropic", "Anthropic"), ("openai-codex", "openai-codex", "OpenAI Codex")])
+    ("vendora", "vendora", "Vendora"), ("vendorac", "vendorac", "Vendorac")])
 def test_auth_logout_clears_the_provider_auth_add_accepts_under_that_name(
         tmp_path, monkeypatch, capsys, typed, provider, custom_name):
     """`hermes auth logout` takes the same spellings as `auth add`/`status` and clears the login it names."""
@@ -1268,12 +1268,12 @@ def test_unsuppress_credential_source_clears_marker(tmp_path, monkeypatch):
 
     from hermes_cli.auth import suppress_credential_source, unsuppress_credential_source, is_source_suppressed
 
-    suppress_credential_source("openai-codex", "device_code")
-    assert is_source_suppressed("openai-codex", "device_code") is True
+    suppress_credential_source("vendorac", "device_code")
+    assert is_source_suppressed("vendorac", "device_code") is True
 
-    cleared = unsuppress_credential_source("openai-codex", "device_code")
+    cleared = unsuppress_credential_source("vendorac", "device_code")
     assert cleared is True
-    assert is_source_suppressed("openai-codex", "device_code") is False
+    assert is_source_suppressed("vendorac", "device_code") is False
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
     # Empty suppressed_sources dict should be cleaned up entirely
@@ -1291,11 +1291,11 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
         is_source_suppressed,
     )
 
-    suppress_credential_source("openai-codex", "device_code")
-    suppress_credential_source("anthropic", "claude_code")
+    suppress_credential_source("vendorac", "device_code")
+    suppress_credential_source("vendora", "vendorb_code")
 
-    assert unsuppress_credential_source("openai-codex", "device_code") is True
-    assert is_source_suppressed("anthropic", "claude_code") is True
+    assert unsuppress_credential_source("vendorac", "device_code") is True
+    assert is_source_suppressed("vendora", "vendorb_code") is True
 
 
 # =============================================================================
@@ -1307,30 +1307,30 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
 
 
 def test_seed_from_singletons_respects_hermes_pkce_suppression(tmp_path, monkeypatch):
-    """anthropic hermes_pkce must not re-seed from ~/.hermes/.anthropic_oauth.json when suppressed."""
+    """vendora hermes_pkce must not re-seed from ~/.hermes/.vendora_oauth.json when suppressed."""
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
     import hermes_yaml as yaml
-    (hermes_home / "config.yaml").write_text(yaml.safe_dump({"model": {"provider": "anthropic", "model": "claude"}}))
+    (hermes_home / "config.yaml").write_text(yaml.safe_dump({"model": {"provider": "vendora", "model": "vendorb"}}))
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {},
-        "suppressed_sources": {"anthropic": ["hermes_pkce"]},
+        "suppressed_sources": {"vendora": ["hermes_pkce"]},
     }))
 
-    # Stub the readers so only hermes_pkce is "available"; claude_code returns None
-    import agent.anthropic_credentials as aa
+    # Stub the readers so only hermes_pkce is "available"; vendorb_code returns None
+    import agent.vendora_credentials as aa
     monkeypatch.setattr(aa, "read_hermes_oauth_credentials", lambda: {
         "accessToken": "tok", "refreshToken": "r", "expiresAt": 9999999999000,
     })
-    monkeypatch.setattr(aa, "read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr(aa, "read_vendorb_code_credentials", lambda: None)
 
     from agent.credential_pool.seeding import _seed_from_singletons
     entries = []
-    _changed, active = _seed_from_singletons("anthropic", entries)
-    # hermes_pkce suppressed, claude_code returns None → nothing should be seeded
+    _changed, active = _seed_from_singletons("vendora", entries)
+    # hermes_pkce suppressed, vendorb_code returns None → nothing should be seeded
     assert entries == []
     assert "hermes_pkce" not in active
 
@@ -1345,24 +1345,24 @@ def test_auth_remove_env_seeded_dotenv_with_bom_no_shell_hint(tmp_path, monkeypa
     hermes_home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAD_API_KEY", raising=False)
     # BOM prefix (utf-8-sig) + the target var as the FIRST line.
     (hermes_home / ".env").write_bytes(
-        b"\xef\xbb\xbfDEEPSEEK_API_KEY=sk-ds-only\n"
+        b"\xef\xbb\xbfVENDORAD_API_KEY=sk-ds-only\n"
     )
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-ds-only")
+    monkeypatch.setenv("VENDORAD_API_KEY", "sk-ds-only")
 
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "deepseek": [{
+                "vendorad": [{
                     "id": "env-1",
-                    "label": "DEEPSEEK_API_KEY",
+                    "label": "VENDORAD_API_KEY",
                     "auth_type": "api_key",
                     "priority": 0,
-                    "source": "env:DEEPSEEK_API_KEY",
+                    "source": "env:VENDORAD_API_KEY",
                     "access_token": "sk-ds-only",
                 }]
             },
@@ -1371,28 +1371,28 @@ def test_auth_remove_env_seeded_dotenv_with_bom_no_shell_hint(tmp_path, monkeypa
 
     from types import SimpleNamespace
     from hermes_cli.auth_commands import auth_remove_command
-    auth_remove_command(SimpleNamespace(provider="deepseek", target="1"))
+    auth_remove_command(SimpleNamespace(provider="vendorad", target="1"))
 
     out = capsys.readouterr().out
-    assert "DEEPSEEK_API_KEY" not in (hermes_home / ".env").read_text(encoding="utf-8-sig")
+    assert "VENDORAD_API_KEY" not in (hermes_home / ".env").read_text(encoding="utf-8-sig")
     assert "still set in your shell environment" not in out
 
 
-def test_auth_add_openrouter_oauth_persists_pkce_key_without_touching_api_key_default(tmp_path, monkeypatch):
-    """`hermes auth add openrouter --type oauth` stores the PKCE-minted key as an ``api_key`` pool row
-    (OpenRouter returns a plain key, no refresh pair) that ``resolve_provider("auto")`` picks up with no
+def test_auth_add_vendorc_oauth_persists_pkce_key_without_touching_api_key_default(tmp_path, monkeypatch):
+    """`hermes auth add vendorc --type oauth` stores the PKCE-minted key as an ``api_key`` pool row
+    (Vendorc returns a plain key, no refresh pair) that ``resolve_provider("auto")`` picks up with no
     env var — same as a pasted key; the bare `--api-key` path keeps its API-key default."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    monkeypatch.setattr("hermes_cli.auth._openrouter_pkce_login", lambda **kw: {"api_key": "sk-or-v1-from-pkce"})
+    monkeypatch.setattr("hermes_cli.auth._vendorc_pkce_login", lambda **kw: {"api_key": "sk-or-v1-from-pkce"})
 
     from hermes_cli.auth import resolve_provider
     from hermes_cli.auth_commands import auth_add_command
 
     class _Oauth:
-        provider = "openrouter"
+        provider = "vendorc"
         auth_type = "oauth"
         api_key = None
         label = "browser-login"
@@ -1400,33 +1400,33 @@ def test_auth_add_openrouter_oauth_persists_pkce_key_without_touching_api_key_de
         no_browser = True
 
     class _Plain:
-        provider = "openrouter"
+        provider = "vendorc"
         auth_type = None  # no --type: must NOT fall into the OAuth flow
         api_key = "sk-or-v1-pasted"
         label = "pasted"
 
     auth_add_command(_Oauth())
-    # No env var, no config.yaml provider: the pooled PKCE key alone must make openrouter resolvable.
-    assert resolve_provider("auto") == "openrouter"
+    # No env var, no config.yaml provider: the pooled PKCE key alone must make vendorc resolvable.
+    assert resolve_provider("auto") == "vendorc"
     auth_add_command(_Plain())
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    by_source = {e["source"]: e for e in payload["credential_pool"]["openrouter"]}
-    assert by_source["manual:openrouter_pkce"]["auth_type"] == "api_key"
-    assert by_source["manual:openrouter_pkce"]["access_token"] == "sk-or-v1-from-pkce"
-    assert by_source["manual:openrouter_pkce"]["base_url"] == "https://openrouter.ai/api/v1"
+    by_source = {e["source"]: e for e in payload["credential_pool"]["vendorc"]}
+    assert by_source["manual:vendorc_pkce"]["auth_type"] == "api_key"
+    assert by_source["manual:vendorc_pkce"]["access_token"] == "sk-or-v1-from-pkce"
+    assert by_source["manual:vendorc_pkce"]["base_url"] == "https://vendorc.ai/api/v1"
     assert by_source["manual"]["access_token"] == "sk-or-v1-pasted"
 
 
-def test_openrouter_loopback_callback_binds_nonce_path_and_rejects_forged_redirect(monkeypatch):
-    """The CSRF nonce lives in the callback PATH (OpenRouter echoes no ``state``): a redirect that
+def test_vendorc_loopback_callback_binds_nonce_path_and_rejects_forged_redirect(monkeypatch):
+    """The CSRF nonce lives in the callback PATH (Vendorc echoes no ``state``): a redirect that
     knows the port but not the nonce is a 404 and never yields a code; the genuine path does."""
     import threading
     import urllib.error
     import urllib.parse
     import urllib.request
 
-    import hermes_cli.auth_openrouter as orm
+    import hermes_cli.auth_vendorc as orm
 
     seen: dict = {}
 
@@ -1449,7 +1449,7 @@ def test_openrouter_loopback_callback_binds_nonce_path_and_rejects_forged_redire
     monkeypatch.setattr(orm, "_can_open_graphical_browser", lambda: True)
     monkeypatch.setattr(orm.webbrowser, "open", _browser)
 
-    code = orm._openrouter_loopback_code(
+    code = orm._vendorc_loopback_code(
         {"code_challenge": "c", "code_challenge_method": "S256"}, open_browser=True, timeout_seconds=10)
 
     parsed = urllib.parse.urlparse(seen["callback"])
@@ -1463,14 +1463,14 @@ def test_auth_list_shows_a_signed_out_login_as_out_of_rotation(tmp_path, monkeyp
     """A dead row (revoked grant, signed-out CLI login) is skipped by every request; the list must say so."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     row = {"label": "work", "auth_type": "oauth", "source": "manual", "access_token": "tok", "last_status_at": 1.0}
-    _write_auth_store(tmp_path, {"version": 1, "providers": {}, "credential_pool": {"openrouter": [
+    _write_auth_store(tmp_path, {"version": 1, "providers": {}, "credential_pool": {"vendorc": [
         {**row, "id": "dead01", "priority": 0, "last_status": "dead", "last_error_code": 401,
          "last_error_reason": "invalid_token"},
         {**row, "id": "live01", "label": "home", "priority": 1, "access_token": "tok2"}]}})
 
     from hermes_cli.auth_commands import auth_list_command
 
-    auth_list_command(type("Args", (), {"provider": "openrouter"})())
+    auth_list_command(type("Args", (), {"provider": "vendorc"})())
 
     lines = {line.split()[1]: line for line in capsys.readouterr().out.splitlines() if line.strip().startswith("#")}
     assert "signed out" in lines["work"] and "left rotation" in lines["work"]

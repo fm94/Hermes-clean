@@ -260,17 +260,17 @@ collection = client.create_collection(
 )
 ```
 
-### HuggingFace
+### Vendorm
 
 ```python
-huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
+vendorm_ef = embedding_functions.VendormEmbeddingFunction(
     api_key="your-key",
     model_name="sentence-transformers/all-mpnet-base-v2"
 )
 
 collection = client.create_collection(
     name="hf_docs",
-    embedding_function=huggingface_ef
+    embedding_function=vendorm_ef
 )
 ```
 

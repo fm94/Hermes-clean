@@ -153,7 +153,7 @@ describe("management profile scope", () => {
   // Every family whose routes write into a named profile's home must carry the
   // scope; an unprofiled request 400s on a host that merely HAS a second profile.
   it.each([
-    "/api/credentials/pool/anthropic/0",
+    "/api/credentials/pool/vendora/0",
     "/api/dashboard/plugin-providers",
     "/api/model/recommended-default",
     "/api/local-models",
@@ -188,10 +188,10 @@ describe("management profile scope", () => {
 
     expect(getManagementProfile()).toBe("served");
 
-    await fetchJSON("/api/credentials/pool/anthropic/0", { method: "DELETE" });
+    await fetchJSON("/api/credentials/pool/vendora/0", { method: "DELETE" });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
-      "/api/credentials/pool/anthropic/0?profile=served",
+      "/api/credentials/pool/vendora/0?profile=served",
     );
   });
 
@@ -203,10 +203,10 @@ describe("management profile scope", () => {
 
     expect(getManagementProfile()).toBe("worker");
 
-    await fetchJSON("/api/credentials/pool/anthropic/0", { method: "DELETE" });
+    await fetchJSON("/api/credentials/pool/vendora/0", { method: "DELETE" });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
-      "/api/credentials/pool/anthropic/0?profile=worker",
+      "/api/credentials/pool/vendora/0?profile=worker",
     );
   });
 
@@ -218,9 +218,9 @@ describe("management profile scope", () => {
 
     expect(getManagementProfile()).toBe("");
 
-    await fetchJSON("/api/credentials/pool/anthropic/0", { method: "DELETE" });
+    await fetchJSON("/api/credentials/pool/vendora/0", { method: "DELETE" });
 
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/credentials/pool/anthropic/0");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/credentials/pool/vendora/0");
   });
 
   it.each([
@@ -291,10 +291,10 @@ describe("api OAuth helpers", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await api.startOAuthLogin("openai-codex");
+    await api.startOAuthLogin("vendorac");
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/providers/oauth/openai-codex/start",
+      "/api/providers/oauth/vendorac/start",
       expect.objectContaining({
         body: "{}",
         credentials: "include",
@@ -314,7 +314,7 @@ describe("api OAuth helpers", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await api.startOAuthLogin("openai-codex");
+    await api.startOAuthLogin("vendorac");
 
     const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
     expect(headers.get(SESSION_HEADER)).toBe("loopback-token");
@@ -325,8 +325,8 @@ describe("api OAuth helpers", () => {
     const fetchMock = jsonFetchMock({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
-    await api.disconnectOAuthProvider("anthropic");
-    await api.submitOAuthCode("anthropic", "oauth-session", "code-123");
+    await api.disconnectOAuthProvider("vendora");
+    await api.submitOAuthCode("vendora", "oauth-session", "code-123");
     await api.cancelOAuthSession("oauth-session");
     await api.revealEnvVar("OPENAI_API_KEY");
 
@@ -347,18 +347,18 @@ describe("api OAuth helpers", () => {
     setManagementProfile("worker");
 
     await api.getOAuthProviders();
-    await api.disconnectOAuthProvider("anthropic");
-    await api.startOAuthLogin("openai-codex");
-    await api.submitOAuthCode("anthropic", "oauth-session", "code-123");
-    await api.pollOAuthSession("anthropic", "oauth-session");
+    await api.disconnectOAuthProvider("vendora");
+    await api.startOAuthLogin("vendorac");
+    await api.submitOAuthCode("vendora", "oauth-session", "code-123");
+    await api.pollOAuthSession("vendora", "oauth-session");
     await api.cancelOAuthSession("oauth-session");
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       "/api/providers/oauth?profile=worker",
-      "/api/providers/oauth/anthropic?profile=worker",
-      "/api/providers/oauth/openai-codex/start?profile=worker",
-      "/api/providers/oauth/anthropic/submit?profile=worker",
-      "/api/providers/oauth/anthropic/poll/oauth-session?profile=worker",
+      "/api/providers/oauth/vendora?profile=worker",
+      "/api/providers/oauth/vendorac/start?profile=worker",
+      "/api/providers/oauth/vendora/submit?profile=worker",
+      "/api/providers/oauth/vendora/poll/oauth-session?profile=worker",
       "/api/providers/oauth/sessions/oauth-session?profile=worker",
     ]);
   });

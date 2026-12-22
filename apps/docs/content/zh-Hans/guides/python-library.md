@@ -23,7 +23,7 @@ source ./activate
 在该检出目录中使用 `python your_app.py` 运行应用。Hermes 不发布用于 `requirements.txt` 安装的受支持 wheel 或源代码发行版。
 
 :::tip
-将 Hermes 作为库使用时，CLI 所需的环境变量同样必须设置。至少需要设置 `OPENROUTER_API_KEY`（若直接访问提供商，则设置 `OPENAI_API_KEY` 或 `ANTHROPIC_API_KEY`）。
+将 Hermes 作为库使用时，CLI 所需的环境变量同样必须设置。至少需要设置 `VENDORC_API_KEY`（若直接访问提供商，则设置 `OPENAI_API_KEY` 或 `VENDORA_API_KEY`）。
 :::
 
 ---
@@ -36,7 +36,7 @@ source ./activate
 from run_agent import AIAgent
 
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     quiet_mode=True,
 )
 response = agent.chat("What is the capital of France?")
@@ -57,7 +57,7 @@ print(response)
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     quiet_mode=True,
 )
 
@@ -94,14 +94,14 @@ result = agent.run_conversation(
 ```python
 # 仅启用 Web 工具（浏览、搜索）
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     enabled_toolsets=["web"],
     quiet_mode=True,
 )
 
 # 启用除终端访问外的所有功能
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     disabled_toolsets=["terminal"],
     quiet_mode=True,
 )
@@ -119,7 +119,7 @@ agent = AIAgent(
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     quiet_mode=True,
 )
 
@@ -145,7 +145,7 @@ print(result2["final_response"])  # "Your name is Alice."
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     save_trajectories=True,
     quiet_mode=True,
 )
@@ -164,7 +164,7 @@ agent.chat("Write a Python function to sort a list")
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     ephemeral_system_prompt="You are a SQL expert. Only answer database questions.",
     quiet_mode=True,
 )
@@ -200,7 +200,7 @@ prompts = [
 def process_prompt(prompt):
     # 每个任务创建一个新的 agent 实例以保证线程安全
     agent = AIAgent(
-        model="anthropic/claude-sonnet-4",
+        model="vendora/vendorb-sonnet-4",
         quiet_mode=True,
         skip_memory=True,
     )
@@ -232,7 +232,7 @@ app = FastAPI()
 
 class ChatRequest(BaseModel):
     message: str
-    model: str = "anthropic/claude-sonnet-4"
+    model: str = "vendora/vendorb-sonnet-4"
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
@@ -261,7 +261,7 @@ async def on_message(message):
     if message.content.startswith("!hermes "):
         query = message.content[8:]
         agent = AIAgent(
-            model="anthropic/claude-sonnet-4",
+            model="vendora/vendorb-sonnet-4",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -284,7 +284,7 @@ from run_agent import AIAgent
 diff = subprocess.check_output(["git", "diff", "main...HEAD"]).decode()
 
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     quiet_mode=True,
     skip_context_files=True,
     skip_memory=True,
@@ -303,7 +303,7 @@ print(review)
 
 | 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
-| `model` | `str` | `"anthropic/claude-opus-4.6"` | OpenRouter 格式的模型名称 |
+| `model` | `str` | `"vendora/vendorb-opus-4.6"` | Vendorc 格式的模型名称 |
 | `quiet_mode` | `bool` | `False` | 抑制 CLI 输出 |
 | `enabled_toolsets` | `List[str]` | `None` | 白名单指定工具集 |
 | `disabled_toolsets` | `List[str]` | `None` | 黑名单指定工具集 |

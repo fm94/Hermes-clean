@@ -28,19 +28,19 @@ vi.mock('@/hermes', () => ({
 // REST config.
 const MOA_PROVIDER = { models: ['default', 'BeastMode'], name: 'Mixture of Agents', slug: 'moa' }
 
-const DEEPSEEK_PROVIDER = {
-  models: ['deepseek-v4-pro', 'deepseek-chat', 'deepseek-reasoner'],
-  name: 'DeepSeek',
-  slug: 'deepseek'
+const VENDORAD_PROVIDER = {
+  models: ['vendorad-v4-pro', 'vendorad-chat', 'vendorad-reasoner'],
+  name: 'Vendorad',
+  slug: 'vendorad'
 }
 
 const GOOGLE_PROVIDER = {
-  models: ['gemini-3.1-pro', 'gemini-2.5-flash', 'gemini-2.5-pro'],
+  models: ['vendord-3.1-pro', 'vendord-2.5-flash', 'vendord-2.5-pro'],
   name: 'Google',
   slug: 'google'
 }
 
-const MOCK_PROVIDERS = [DEEPSEEK_PROVIDER, GOOGLE_PROVIDER, MOA_PROVIDER]
+const MOCK_PROVIDERS = [VENDORAD_PROVIDER, GOOGLE_PROVIDER, MOA_PROVIDER]
 
 beforeEach(() => {
   $activeSessionId.set('runtime-1')
@@ -100,7 +100,7 @@ describe('ModelMenuPanel MoA presets', () => {
     const text = content.baseElement.textContent ?? ''
 
     expect(text).not.toContain('MoA presets')
-    const order = ['DeepSeek', 'Google', 'Mixture of Agents'].map(name => text.indexOf(name))
+    const order = ['Vendorad', 'Google', 'Mixture of Agents'].map(name => text.indexOf(name))
     expect([...order].sort((x, y) => x - y)).toEqual(order)
   })
 
@@ -134,17 +134,17 @@ describe('ModelMenuPanel MoA presets', () => {
 describe('ModelMenuPanel current selection', () => {
   it('keeps the checkmark on the live SessionView model when a stale options response disagrees', async () => {
     $currentProvider.set('google')
-    $currentModel.set('gemini-3.1-pro')
+    $currentModel.set('vendord-3.1-pro')
     getGlobalModelOptions.mockResolvedValue({
-      model: 'deepseek-chat',
-      provider: 'deepseek',
+      model: 'vendorad-chat',
+      provider: 'vendorad',
       providers: MOCK_PROVIDERS
     })
 
     const { content } = renderPanel()
 
-    const currentRow = (await content.findByText(/Gemini 3\.1 Pro/i)).closest('[role="menuitem"]')
-    const staleRow = content.getByText('DeepSeek Chat').closest('[role="menuitem"]')
+    const currentRow = (await content.findByText(/Vendord 3\.1 Pro/i)).closest('[role="menuitem"]')
+    const staleRow = content.getByText('Vendorad Chat').closest('[role="menuitem"]')
 
     expect(currentRow?.querySelector('.codicon-check')).not.toBeNull()
     expect(staleRow?.querySelector('.codicon-check')).toBeNull()
@@ -154,7 +154,7 @@ describe('ModelMenuPanel current selection', () => {
 describe('ModelMenuPanel search', () => {
   // The pinned current model must NOT ride along on a query it doesn't match:
   // it reads like the top result, so Enter/click picks the wrong model (the
-  // "type grok, get fable" bug). Every surveyed picker (VS Code, Zed, Open
+  // "type vendore, get fable" bug). Every surveyed picker (VS Code, Zed, Open
   // WebUI, Cherry Studio) drops the pin while filtering.
   // Highlighted labels are split across <mark> nodes, so single-text-node
   // queries miss them — match on the row span's composed textContent. Badge
@@ -167,31 +167,31 @@ describe('ModelMenuPanel search', () => {
     )
 
   it('hides the non-matching current model while a query is active', async () => {
-    $currentProvider.set('deepseek')
-    $currentModel.set('deepseek-v4-pro')
+    $currentProvider.set('vendorad')
+    $currentModel.set('vendorad-v4-pro')
     const { content } = renderPanel()
 
-    await content.findByText(/DeepSeek V4 Pro/i)
+    await content.findByText(/Vendorad V4 Pro/i)
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
 
     await vi.waitFor(() => {
-      expect(rowWithText(content, /Gemini 3\.1 Pro/i)).not.toBeNull()
+      expect(rowWithText(content, /Vendord 3\.1 Pro/i)).not.toBeNull()
     })
-    expect(rowWithText(content, /DeepSeek V4 Pro/i)).toBeNull()
+    expect(rowWithText(content, /Vendorad V4 Pro/i)).toBeNull()
   })
 
   it('Enter in the search field commits the first match', async () => {
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
 
     await vi.waitFor(() => {
-      expect(rowWithText(content, /Gemini 3\.1 Pro/i)).not.toBeNull()
+      expect(rowWithText(content, /Vendord 3\.1 Pro/i)).not.toBeNull()
     })
 
     fireEvent.keyDown(input, { key: 'Enter' })
@@ -199,7 +199,7 @@ describe('ModelMenuPanel search', () => {
     // First matching family of the first (alphabetical) matching provider.
     await vi.waitFor(() => {
       expect(onSelectModel).toHaveBeenCalledWith({
-        model: 'gemini-3.1-pro',
+        model: 'vendord-3.1-pro',
         provider: 'google',
         sessionId: 'runtime-1'
       })
@@ -208,16 +208,16 @@ describe('ModelMenuPanel search', () => {
 
   it('lists Nous Portal first, then the rest alphabetically, whatever provider is current', async () => {
     $currentProvider.set('google')
-    $currentModel.set('gemini-3.1-pro')
+    $currentModel.set('vendord-3.1-pro')
     // The backend floats the current provider first; Nous is named to sort last alphabetically.
     getGlobalModelOptions.mockResolvedValue({
-      providers: [GOOGLE_PROVIDER, DEEPSEEK_PROVIDER, { models: ['hermes-5'], name: 'Zz Nous Portal', slug: 'nous' }]
+      providers: [GOOGLE_PROVIDER, VENDORAD_PROVIDER, { models: ['hermes-5'], name: 'Zz Nous Portal', slug: 'nous' }]
     })
     const { content } = renderPanel()
 
     await content.findByText('Zz Nous Portal')
     const text = content.baseElement.textContent ?? ''
-    const order = ['Zz Nous Portal', 'DeepSeek', 'Google'].map(name => text.indexOf(name))
+    const order = ['Zz Nous Portal', 'Vendorad', 'Google'].map(name => text.indexOf(name))
 
     expect(order.every(index => index >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
@@ -226,7 +226,7 @@ describe('ModelMenuPanel search', () => {
   it('Enter on an id nothing lists selects it as a custom model', async () => {
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
     fireEvent.change(input, { target: { value: 'zzz-no-such-model' } })
@@ -242,7 +242,7 @@ describe('ModelMenuPanel search', () => {
     await vi.waitFor(() => {
       expect(onSelectModel).toHaveBeenCalledWith({
         model: 'zzz-no-such-model',
-        provider: 'deepseek',
+        provider: 'vendorad',
         sessionId: 'runtime-1'
       })
     })
@@ -251,27 +251,27 @@ describe('ModelMenuPanel search', () => {
   it('a query that still matches catalog rows offers no custom model', async () => {
     const { content } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
 
     await vi.waitFor(() => {
-      expect(rowWithText(content, /Gemini 3\.1 Pro/i)).not.toBeNull()
+      expect(rowWithText(content, /Vendord 3\.1 Pro/i)).not.toBeNull()
     })
-    expect(rowWithText(content, /^gemini$/)).toBeNull()
+    expect(rowWithText(content, /^vendord$/)).toBeNull()
   })
 
   it('arrows move the selection without leaving the input; Enter commits the stepped row', async () => {
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
 
     await vi.waitFor(() => {
-      expect(rowWithText(content, /Gemini 3\.1 Pro/i)).not.toBeNull()
+      expect(rowWithText(content, /Vendord 3\.1 Pro/i)).not.toBeNull()
     })
 
     // First match auto-selected; ↓ steps to the second match.
@@ -280,7 +280,7 @@ describe('ModelMenuPanel search', () => {
 
     await vi.waitFor(() => {
       expect(onSelectModel).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
+        model: 'vendord-2.5-flash',
         provider: 'google',
         sessionId: 'runtime-1'
       })
@@ -290,9 +290,9 @@ describe('ModelMenuPanel search', () => {
   it('keeps model rows hit-testable before any pointer movement (#123040)', async () => {
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
-    const row = rowWithText(content, /Gemini 3\.1 Pro/i)!.closest('[role="menuitem"]')!
+    const row = rowWithText(content, /Vendord 3\.1 Pro/i)!.closest('[role="menuitem"]')!
 
     // CSS hit-testing is the regression boundary: the previous catalog put a
     // pointer-events-none ancestor around every row until mousemove/wheel.
@@ -302,7 +302,7 @@ describe('ModelMenuPanel search', () => {
 
     await vi.waitFor(() => {
       expect(onSelectModel).toHaveBeenCalledWith({
-        model: 'gemini-3.1-pro',
+        model: 'vendord-3.1-pro',
         provider: 'google',
         sessionId: 'runtime-1'
       })
@@ -312,19 +312,19 @@ describe('ModelMenuPanel search', () => {
   it('hovering a model row leaves focus in the search field and arrows still drive the list (#53980)', async () => {
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
     input.focus()
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
 
     await vi.waitFor(() => {
-      expect(rowWithText(content, /Gemini 2\.5 Pro/i)).not.toBeNull()
+      expect(rowWithText(content, /Vendord 2\.5 Pro/i)).not.toBeNull()
     })
 
     // No wake event is needed: DropdownMenu's search-safe hover suppresses
     // Radix focus theft directly while leaving deliberate clicks enabled.
-    fireEvent.pointerMove(rowWithText(content, /Gemini 2\.5 Pro/i)!, { pointerType: 'mouse' })
+    fireEvent.pointerMove(rowWithText(content, /Vendord 2\.5 Pro/i)!, { pointerType: 'mouse' })
 
     expect(input.ownerDocument.activeElement).toBe(input)
 
@@ -333,7 +333,7 @@ describe('ModelMenuPanel search', () => {
 
     await vi.waitFor(() => {
       expect(onSelectModel).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
+        model: 'vendord-2.5-flash',
         provider: 'google',
         sessionId: 'runtime-1'
       })
@@ -342,10 +342,10 @@ describe('ModelMenuPanel search', () => {
 
   it('with no query the selection sits on the current model, so Enter closes without switching', async () => {
     $currentProvider.set('google')
-    $currentModel.set('gemini-3.1-pro')
+    $currentModel.set('vendord-3.1-pro')
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText('DeepSeek')
+    await content.findByText('Vendorad')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
     fireEvent.keyDown(input, { key: 'Enter' })
@@ -380,43 +380,43 @@ describe('ModelMenuPanel provider collapse', () => {
   it('expands provider models when header is clicked again', async () => {
     const { content } = renderPanel()
 
-    const header = await content.findByText('DeepSeek')
+    const header = await content.findByText('Vendorad')
     // Collapse
     fireEvent.click(header)
-    expect(content.queryByText('DeepSeek V4 Pro')).toBeNull()
+    expect(content.queryByText('Vendorad V4 Pro')).toBeNull()
     // Expand
     fireEvent.click(header)
     await vi.waitFor(() => {
-      expect(content.queryByText('DeepSeek V4 Pro')).not.toBeNull()
+      expect(content.queryByText('Vendorad V4 Pro')).not.toBeNull()
     })
   })
 
   it('collapses the active provider too (no forced auto-expand)', async () => {
-    $currentProvider.set('deepseek')
-    $currentModel.set('deepseek-v4-pro')
+    $currentProvider.set('vendorad')
+    $currentModel.set('vendorad-v4-pro')
     const { content } = renderPanel()
 
-    const header = await content.findByText('DeepSeek')
+    const header = await content.findByText('Vendorad')
     fireEvent.click(header)
 
     // The current provider is collapsible like any other — clicking its header
     // hides its models rather than forcing them to stay open.
     await vi.waitFor(() => {
-      expect(content.queryByText('DeepSeek V4 Pro')).toBeNull()
+      expect(content.queryByText('Vendorad V4 Pro')).toBeNull()
     })
   })
 
   it('bypasses collapse when search is active', async () => {
     const { content } = renderPanel()
 
-    const header = await content.findByText('DeepSeek')
+    const header = await content.findByText('Vendorad')
     fireEvent.click(header)
-    expect(content.queryByText('DeepSeek V4 Pro')).toBeNull()
+    expect(content.queryByText('Vendorad V4 Pro')).toBeNull()
 
     // Type in the search bar (auto-focused by DropdownMenuSearch)
     const input = screen.getByRole('textbox', { name: 'Search models' })
     expect(input).not.toBeNull()
-    fireEvent.change(input, { target: { value: 'deepseek' } })
+    fireEvent.change(input, { target: { value: 'vendorad' } })
 
     // Should show models — search bypasses collapse. The matched letters render
     // inside a <mark>, splitting the label across nodes, so match on the row
@@ -429,7 +429,7 @@ describe('ModelMenuPanel provider collapse', () => {
           (_, element) =>
             element?.tagName === 'SPAN' &&
             !element.querySelector('span') &&
-            (element.textContent ?? '').startsWith('DeepSeek V4 Pro')
+            (element.textContent ?? '').startsWith('Vendorad V4 Pro')
         )
       ).not.toBeNull()
     })
@@ -438,11 +438,11 @@ describe('ModelMenuPanel provider collapse', () => {
   it('toggles collapse via keyboard Enter on header', async () => {
     const { content } = renderPanel()
 
-    const header = await content.findByText('DeepSeek')
+    const header = await content.findByText('Vendorad')
     // Radix DropdownMenuItem fires onSelect on Enter from the onKeyDown handler
     fireEvent.keyDown(header.closest('[role="menuitem"]') ?? header, { key: 'Enter' })
 
-    expect(content.queryByText('DeepSeek V4 Pro')).toBeNull()
+    expect(content.queryByText('Vendorad V4 Pro')).toBeNull()
   })
 
   // The collapsed-providers set is a global presentation preference
@@ -454,68 +454,68 @@ describe('ModelMenuPanel provider collapse', () => {
   // flagged. The set must survive catalog changes; if the same provider shows
   // up again later, the previous collapse is preserved.
   it('preserves the collapsed set across a profile switch whose catalog lacks the slug', async () => {
-    toggleCollapsedProvider('deepseek')
+    toggleCollapsedProvider('vendorad')
     toggleCollapsedProvider('google')
-    expect($collapsedProviders.get()).toEqual(['deepseek', 'google'])
+    expect($collapsedProviders.get()).toEqual(['vendorad', 'google'])
 
     // Profile A: both providers present, render + unmount.
     getGlobalModelOptions.mockResolvedValueOnce({ providers: MOCK_PROVIDERS })
     const a = renderPanel()
-    await a.content.findByText('DeepSeek')
+    await a.content.findByText('Vendorad')
     a.content.unmount()
 
     // Profile B: google is not in the catalog (simulates a profile whose
     // configured providers differ). The previously-collapsed 'google' slug
     // must survive — pruning it would lose state across a profile switch.
-    getGlobalModelOptions.mockResolvedValueOnce({ providers: [DEEPSEEK_PROVIDER, MOA_PROVIDER] })
+    getGlobalModelOptions.mockResolvedValueOnce({ providers: [VENDORAD_PROVIDER, MOA_PROVIDER] })
     const b = renderPanel()
-    await b.content.findByText('DeepSeek')
+    await b.content.findByText('Vendorad')
 
-    expect($collapsedProviders.get()).toEqual(['deepseek', 'google'])
+    expect($collapsedProviders.get()).toEqual(['vendorad', 'google'])
   })
 
   it('preserves the collapsed set when Refresh Models drops a provider', async () => {
-    toggleCollapsedProvider('deepseek')
+    toggleCollapsedProvider('vendorad')
     toggleCollapsedProvider('google')
 
     // First load: both providers present.
     getGlobalModelOptions.mockResolvedValueOnce({ providers: MOCK_PROVIDERS })
     const a = renderPanel()
-    await a.content.findByText('DeepSeek')
+    await a.content.findByText('Vendorad')
     a.content.unmount()
 
     // Refresh Models returns a catalog that drops google (revoked key,
     // plugin disabled, backend policy change). 'google' must survive — the
     // user explicitly collapsed it, and the global set is not tied to any
     // single refresh.
-    getGlobalModelOptions.mockResolvedValueOnce({ providers: [DEEPSEEK_PROVIDER, MOA_PROVIDER] })
+    getGlobalModelOptions.mockResolvedValueOnce({ providers: [VENDORAD_PROVIDER, MOA_PROVIDER] })
     const b = renderPanel()
-    await b.content.findByText('DeepSeek')
+    await b.content.findByText('Vendorad')
 
     expect($collapsedProviders.get()).toContain('google')
-    expect($collapsedProviders.get()).toContain('deepseek')
+    expect($collapsedProviders.get()).toContain('vendorad')
   })
 
   it('keeps the current pick when Refresh Models no longer lists it', async () => {
     // Rows are hints (discovered / curated / capped); a custom slug the row
     // lacks is still what the user selected. Only the gateway may reject it.
-    $currentProvider.set('zhipu')
-    $currentModel.set('glm-4.5-air')
+    $currentProvider.set('vendorai')
+    $currentModel.set('vendoraj-4.5-air')
     getGlobalModelOptions
       .mockResolvedValueOnce({
-        model: 'glm-4.5-air',
-        provider: 'zhipu',
-        providers: [{ models: ['glm-4.5-air', 'glm-5-turbo'], name: '智谱2', slug: 'zhipu' }, MOA_PROVIDER]
+        model: 'vendoraj-4.5-air',
+        provider: 'vendorai',
+        providers: [{ models: ['vendoraj-4.5-air', 'vendoraj-5-turbo'], name: '智谱2', slug: 'vendorai' }, MOA_PROVIDER]
       })
       .mockResolvedValueOnce({
-        model: 'glm-4.5-air',
-        provider: 'zhipu',
-        providers: [DEEPSEEK_PROVIDER, MOA_PROVIDER]
+        model: 'vendoraj-4.5-air',
+        provider: 'vendorai',
+        providers: [VENDORAD_PROVIDER, MOA_PROVIDER]
       })
 
     const { content, onSelectModel } = renderPanel()
 
-    await content.findByText(/GLM 4.5 Air/i)
+    await content.findByText(/VENDORAJ 4.5 Air/i)
 
     fireEvent.click(await content.findByText('Refresh models'))
 
@@ -523,20 +523,20 @@ describe('ModelMenuPanel provider collapse', () => {
       expect(getGlobalModelOptions).toHaveBeenCalledTimes(2)
     })
     expect(onSelectModel).not.toHaveBeenCalled()
-    expect($currentModel.get()).toBe('glm-4.5-air')
-    expect($currentProvider.get()).toBe('zhipu')
+    expect($currentModel.get()).toBe('vendoraj-4.5-air')
+    expect($currentProvider.get()).toBe('vendorai')
   })
 
   it('does not rewrite the provider when Refresh Models lists the same model id elsewhere', async () => {
-    $currentProvider.set('zhipu')
-    $currentModel.set('glm-4.5-air')
+    $currentProvider.set('vendorai')
+    $currentModel.set('vendoraj-4.5-air')
 
     const catalog = {
-      model: 'glm-4.5-air',
-      provider: 'zhipu',
+      model: 'vendoraj-4.5-air',
+      provider: 'vendorai',
       providers: [
-        { models: ['glm-4.5-air', 'gpt-5.5'], name: 'OpenRouter', slug: 'openrouter' },
-        { models: ['glm-4.5-air', 'glm-5-turbo'], name: '智谱2', slug: 'zhipu' },
+        { models: ['vendoraj-4.5-air', 'gpt-5.5'], name: 'Vendorc', slug: 'vendorc' },
+        { models: ['vendoraj-4.5-air', 'vendoraj-5-turbo'], name: '智谱2', slug: 'vendorai' },
         MOA_PROVIDER
       ]
     }
@@ -545,7 +545,7 @@ describe('ModelMenuPanel provider collapse', () => {
 
     const { content, onSelectModel } = renderPanel()
 
-    await content.findAllByText(/GLM 4.5 Air/i)
+    await content.findAllByText(/VENDORAJ 4.5 Air/i)
     fireEvent.click(await content.findByText('Refresh models'))
 
     await vi.waitFor(() => {
@@ -555,21 +555,21 @@ describe('ModelMenuPanel provider collapse', () => {
   })
 
   it('marks only the matching provider row current when two providers share a model id', async () => {
-    $currentProvider.set('zhipu')
-    $currentModel.set('glm-4.5-air')
+    $currentProvider.set('vendorai')
+    $currentModel.set('vendoraj-4.5-air')
     getGlobalModelOptions.mockResolvedValue({
-      model: 'glm-4.5-air',
-      provider: 'zhipu',
+      model: 'vendoraj-4.5-air',
+      provider: 'vendorai',
       providers: [
-        { models: ['glm-4.5-air', 'gpt-5.5'], name: 'OpenRouter', slug: 'openrouter' },
-        { models: ['glm-4.5-air', 'glm-5-turbo'], name: '智谱2', slug: 'zhipu' },
+        { models: ['vendoraj-4.5-air', 'gpt-5.5'], name: 'Vendorc', slug: 'vendorc' },
+        { models: ['vendoraj-4.5-air', 'vendoraj-5-turbo'], name: '智谱2', slug: 'vendorai' },
         MOA_PROVIDER
       ]
     })
 
     const { content, onSelectModel } = renderPanel()
 
-    const rows = await content.findAllByText(/GLM 4.5 Air/i)
+    const rows = await content.findAllByText(/VENDORAJ 4.5 Air/i)
     const items = [...new Set(rows.map(row => row.closest('[role="menuitem"]')))]
 
     expect(items).toHaveLength(2)
@@ -579,7 +579,7 @@ describe('ModelMenuPanel provider collapse', () => {
     expect(checked[0]?.closest('[role="group"]')?.textContent).toContain('智谱2')
     expect(
       items.find(item => !item?.querySelector('.codicon-check'))?.closest('[role="group"]')?.textContent
-    ).toContain('OpenRouter')
+    ).toContain('Vendorc')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
     fireEvent.keyDown(input, { key: 'Enter' })

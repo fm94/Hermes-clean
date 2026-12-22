@@ -18,7 +18,7 @@ import pytest
     ("gpt-live-1.1", "gpt-live-1.2", "gpt-live-1.1"),
     ("gpt-live-1", "gpt-live-1.2", "gpt-live-1.1"),
     ("gpt-live-1.2", "gpt-live-1.2", "gpt-live-1.2"),
-    ("my-azure-live-deployment", "my-azure-live-deployment", "my-azure-live-deployment"),
+    ("my-vendorp-live-deployment", "my-vendorp-live-deployment", "my-vendorp-live-deployment"),
 ])
 def test_a_saved_default_follows_the_credential_and_a_pick_applies_everywhere(tmp_path, start, saved, nous, key):
     from speech.voice import live, live_auth

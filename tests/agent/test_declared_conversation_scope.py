@@ -2,8 +2,8 @@
 
 A host that mints one physical ``session_id`` per RESPONSE re-keys every
 conversation-affinity hint Hermes sends — ``prompt_cache_key`` on both
-OpenAI-wire transports, the OpenRouter/Nous sticky ``session_id``, and xAI's
-``x-grok-conv-id`` — so the conversation never lands back on the routing
+OpenAI-wire transports, the Vendorc/Nous sticky ``session_id``, and vendorf's
+``x-vendore-conv-id`` — so the conversation never lands back on the routing
 bucket it warmed. Hermes cannot infer the logical conversation from the id's
 syntax (#79017's failure class), but it does not have to: the host declares
 it through ``gateway_session_key`` (the ``X-Hermes-Session-Key`` /
@@ -71,16 +71,16 @@ def _agent(session_id, session_db=None, key=None):
 def _sticky_key(session_id):
     from providers import get_provider_profile
 
-    return get_provider_profile("openrouter").build_extra_body(session_id=session_id)[
+    return get_provider_profile("vendorc").build_extra_body(session_id=session_id)[
         "session_id"
     ]
 
 
-def _grok_headers(session_id):
+def _vendore_headers(session_id):
     from providers import get_provider_profile
 
-    _extra_body, top_level = get_provider_profile("openrouter").build_api_kwargs_extras(
-        model="x-ai/grok-4",
+    _extra_body, top_level = get_provider_profile("vendorc").build_api_kwargs_extras(
+        model="x-ai/vendore-4",
         session_id=session_id,
     )
     return top_level["extra_headers"]
@@ -107,7 +107,7 @@ class TestDeclaredConversationScope:
         ) != resolve_prompt_cache_scope(other)
 
     def test_scope_never_carries_the_raw_key(self, db):
-        """The scope leaves the process verbatim (sticky id, x-grok-conv-id).
+        """The scope leaves the process verbatim (sticky id, x-vendore-conv-id).
 
         A session id is a Hermes-internal token; a session KEY embeds the
         platform, chat and user identifiers, so it is hashed first.
@@ -387,7 +387,7 @@ class TestPromptCacheKeyStability:
 
 
 class TestProviderStickyKeys:
-    """OpenRouter / Nous sticky ids and x-grok-conv-id read the same scope."""
+    """Vendorc / Nous sticky ids and x-vendore-conv-id read the same scope."""
 
     @pytest.fixture(autouse=True)
     def _clean_context(self):
@@ -419,16 +419,16 @@ class TestProviderStickyKeys:
         finally:
             reset_conversation_context(conversation)
 
-    def test_grok_conv_id_follows_the_declared_scope(self):
+    def test_vendore_conv_id_follows_the_declared_scope(self):
         scope = declared_conversation_scope(_agent(RUN_1, None, CHAT_KEY))
         token = set_affinity_scope(scope)
         try:
-            headers = _grok_headers(RUN_1)
-            headers_next = _grok_headers(RUN_2)
+            headers = _vendore_headers(RUN_1)
+            headers_next = _vendore_headers(RUN_2)
         finally:
             reset_affinity_scope(token)
 
-        assert headers["x-grok-conv-id"] == headers_next["x-grok-conv-id"] == scope
+        assert headers["x-vendore-conv-id"] == headers_next["x-vendore-conv-id"] == scope
 
     def test_nous_sticky_key_follows_the_declared_scope(self):
         from providers import get_provider_profile

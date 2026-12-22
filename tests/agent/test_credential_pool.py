@@ -51,7 +51,7 @@ def test_explicit_reset_timestamp_overrides_default_429_ttl(tmp_path, monkeypatc
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-1",
                         "label": "weekly-reset",
@@ -72,7 +72,7 @@ def test_explicit_reset_timestamp_overrides_default_429_ttl(tmp_path, monkeypatc
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     assert pool.has_available() is False
     assert pool.select() is None
 
@@ -95,7 +95,7 @@ def test_billing_rotation_marks_all_entries_sharing_failed_key(tmp_path, monkeyp
     propagates immediately.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    shared_key = "sk-deepseek-shared"
+    shared_key = "sk-vendorad-shared"
     _write_auth_store(
         tmp_path,
         {
@@ -109,7 +109,7 @@ def test_billing_rotation_marks_all_entries_sharing_failed_key(tmp_path, monkeyp
                         "priority": 0,
                         "source": "manual",
                         "access_token": shared_key,
-                        "base_url": "https://api.deepseek.com",
+                        "base_url": "https://api.vendorad.com",
                     },
                     {
                         "id": "cred-model-config",
@@ -118,7 +118,7 @@ def test_billing_rotation_marks_all_entries_sharing_failed_key(tmp_path, monkeyp
                         "priority": 1,
                         "source": "manual",
                         "access_token": shared_key,
-                        "base_url": "https://api.deepseek.com",
+                        "base_url": "https://api.vendorad.com",
                     },
                 ]
             },
@@ -152,13 +152,13 @@ def test_stale_credential_id_prefers_api_key_hint(tmp_path, monkeypatch):
     healthy key must not inherit the primary's 429.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-primary",
                         "label": "primary",
@@ -182,7 +182,7 @@ def test_stale_credential_id_prefers_api_key_hint(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool, STATUS_EXHAUSTED
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     next_entry = pool.mark_exhausted_and_rotate(
         status_code=429,
         api_key_hint="sk-ant-api-primary",
@@ -208,16 +208,16 @@ def test_unmatched_api_key_hint_rotates_without_benching_innocent_key(tmp_path, 
     innocent credential.  Now it rotates without marking anything.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    # Keep the dev machine's live ~/.claude credentials from seeding a
-    # claude_code singleton entry into this pool (same isolation as the
-    # other anthropic pool tests in this file).
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    # Keep the dev machine's live ~/.vendorb credentials from seeding a
+    # vendorb_code singleton entry into this pool (same isolation as the
+    # other vendora pool tests in this file).
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-1",
                         "label": "primary",
@@ -242,7 +242,7 @@ def test_unmatched_api_key_hint_rotates_without_benching_innocent_key(tmp_path, 
     from agent.credential_pool import load_pool, STATUS_DEAD, STATUS_EXHAUSTED
 
     # Freshly loaded pool: current() is None, exactly the shape of the bug.
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
 
     next_entry = pool.mark_exhausted_and_rotate(
         status_code=429,
@@ -258,13 +258,13 @@ def test_unmatched_api_key_hint_rotates_without_benching_innocent_key(tmp_path, 
         for entry in pool.entries()
     )
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    for persisted in auth_payload["credential_pool"]["anthropic"]:
+    for persisted in auth_payload["credential_pool"]["vendora"]:
         assert persisted.get("last_status") not in (STATUS_EXHAUSTED, STATUS_DEAD)
         assert persisted.get("last_error_code") is None
 
 
 def test_token_invalidated_marks_credential_dead(tmp_path, monkeypatch):
-    """OpenAI Codex token_invalidated must mark the credential DEAD, not exhausted.
+    """Vendorac token_invalidated must mark the credential DEAD, not exhausted.
 
     Regression for #32849: when an OAuth credential is revoked upstream, the
     1-hour exhausted TTL means it re-enters rotation every hour and fails
@@ -278,7 +278,7 @@ def test_token_invalidated_marks_credential_dead(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-dead",
                         "label": "revoked",
@@ -304,10 +304,10 @@ def test_token_invalidated_marks_credential_dead(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool, STATUS_DEAD
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     assert pool.select().id == "cred-dead"
 
-    # Simulate the exact OpenAI Codex 401 token_invalidated response shape.
+    # Simulate the exact Vendorac 401 token_invalidated response shape.
     next_entry = pool.mark_exhausted_and_rotate(
         status_code=401,
         error_context={
@@ -322,7 +322,7 @@ def test_token_invalidated_marks_credential_dead(tmp_path, monkeypatch):
 
     # The revoked credential is now permanently marked DEAD.
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    persisted = auth_payload["credential_pool"]["openai-codex"][0]
+    persisted = auth_payload["credential_pool"]["vendorac"][0]
     assert persisted["last_status"] == STATUS_DEAD
     assert persisted["last_error_code"] == 401
     assert persisted["last_error_reason"] == "token_invalidated"
@@ -346,7 +346,7 @@ def test_dead_credential_never_re_enters_rotation_after_ttl(tmp_path, monkeypatc
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-dead",
                         "label": "revoked",
@@ -376,7 +376,7 @@ def test_dead_credential_never_re_enters_rotation_after_ttl(tmp_path, monkeypatc
 
     from agent.credential_pool import load_pool, STATUS_DEAD
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     selected = pool.select()
     # Should skip the dead entry and pick the healthy one — even though
     # the dead entry has priority 0 (would normally be picked first) and
@@ -386,7 +386,7 @@ def test_dead_credential_never_re_enters_rotation_after_ttl(tmp_path, monkeypatc
 
     # The DEAD entry is still marked dead on disk — not cleared by TTL.
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    dead_entry = next(e for e in auth_payload["credential_pool"]["openai-codex"]
+    dead_entry = next(e for e in auth_payload["credential_pool"]["vendorac"]
                        if e["id"] == "cred-dead")
     assert dead_entry["last_status"] == STATUS_DEAD
 
@@ -403,7 +403,7 @@ def test_429_rate_limit_still_uses_exhausted_not_dead(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-1",
                         "label": "primary",
@@ -429,7 +429,7 @@ def test_429_rate_limit_still_uses_exhausted_not_dead(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool, STATUS_EXHAUSTED
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     assert pool.select().id == "cred-1"
 
     next_entry = pool.mark_exhausted_and_rotate(
@@ -440,7 +440,7 @@ def test_429_rate_limit_still_uses_exhausted_not_dead(tmp_path, monkeypatch):
     assert next_entry.id == "cred-2"
 
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    persisted = auth_payload["credential_pool"]["openai-codex"][0]
+    persisted = auth_payload["credential_pool"]["vendorac"][0]
     # 429 stays exhausted (transient) — NOT dead.
     assert persisted["last_status"] == STATUS_EXHAUSTED
     assert persisted["last_error_code"] == 429
@@ -459,7 +459,7 @@ def test_generic_401_without_terminal_reason_still_uses_exhausted(tmp_path, monk
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-1",
                         "label": "primary",
@@ -485,7 +485,7 @@ def test_generic_401_without_terminal_reason_still_uses_exhausted(tmp_path, monk
 
     from agent.credential_pool import load_pool, STATUS_EXHAUSTED
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     pool.select()
 
     # 401 with no specific reason — stays exhausted, NOT dead.
@@ -495,7 +495,7 @@ def test_generic_401_without_terminal_reason_still_uses_exhausted(tmp_path, monk
     )
 
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    persisted = auth_payload["credential_pool"]["openai-codex"][0]
+    persisted = auth_payload["credential_pool"]["vendorac"][0]
     assert persisted["last_status"] == STATUS_EXHAUSTED
     assert persisted["last_error_code"] == 401
 
@@ -516,7 +516,7 @@ def test_dead_manual_entry_pruned_after_24h(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "openai-codex": [
+                "vendorac": [
                     {
                         "id": "cred-old-dead",
                         "label": "ancient-dead",
@@ -546,7 +546,7 @@ def test_dead_manual_entry_pruned_after_24h(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     # Trigger _available_entries via select; that runs the prune.
     selected = pool.select()
     assert selected is not None
@@ -554,7 +554,7 @@ def test_dead_manual_entry_pruned_after_24h(tmp_path, monkeypatch):
 
     # On-disk pool should have the dead entry removed.
     auth_payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    persisted = auth_payload["credential_pool"]["openai-codex"]
+    persisted = auth_payload["credential_pool"]["vendorac"]
     assert len(persisted) == 1
     assert persisted[0]["id"] == "cred-ok"
 
@@ -565,41 +565,41 @@ def test_dead_manual_entry_pruned_after_24h(tmp_path, monkeypatch):
 
 def test_load_pool_seeds_env_api_key(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-seeded")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-seeded")
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
-    assert entry.source == "env:OPENROUTER_API_KEY"
+    assert entry.source == "env:VENDORC_API_KEY"
     assert entry.access_token == "sk-or-seeded"
 
 
 
 def test_load_pool_does_not_persist_env_seeded_secret_value(tmp_path, monkeypatch):
     """Runtime env keys may be used in memory but must not land in auth.json."""
-    sentinel = "S3NTINEL_DO_NOT_PERSIST_OPENROUTER"
+    sentinel = "S3NTINEL_DO_NOT_PERSIST_VENDORC"
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("OPENROUTER_API_KEY", sentinel)
+    monkeypatch.setenv("VENDORC_API_KEY", sentinel)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
-    assert entry.source == "env:OPENROUTER_API_KEY"
+    assert entry.source == "env:VENDORC_API_KEY"
     assert entry.access_token == sentinel
 
     auth_text = (tmp_path / "hermes" / "auth.json").read_text()
     assert sentinel not in auth_text
-    persisted = json.loads(auth_text)["credential_pool"]["openrouter"][0]
-    assert persisted["source"] == "env:OPENROUTER_API_KEY"
-    assert persisted["label"] == "OPENROUTER_API_KEY"
+    persisted = json.loads(auth_text)["credential_pool"]["vendorc"][0]
+    assert persisted["source"] == "env:VENDORC_API_KEY"
+    assert persisted["label"] == "VENDORC_API_KEY"
     assert persisted["auth_type"] == "api_key"
     assert persisted["priority"] == 0
     assert "access_token" not in persisted
@@ -610,26 +610,26 @@ def test_load_pool_collapses_duplicate_env_rows_to_active_key(tmp_path, monkeypa
     """One env source is one credential, even if auth.json contains stale duplicates."""
     key = "sk-or-active-main-key"
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("OPENROUTER_API_KEY", key)
+    monkeypatch.setenv("VENDORC_API_KEY", key)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "openrouter": [
+                "vendorc": [
                     {
                         "id": "current-row",
-                        "label": "OPENROUTER_API_KEY",
+                        "label": "VENDORC_API_KEY",
                         "auth_type": "api_key",
                         "priority": 0,
-                        "source": "env:OPENROUTER_API_KEY",
+                        "source": "env:VENDORC_API_KEY",
                     },
                     {
                         "id": "stale-duplicate",
-                        "label": "OPENROUTER_API_KEY",
+                        "label": "VENDORC_API_KEY",
                         "auth_type": "api_key",
                         "priority": 1,
-                        "source": "env:OPENROUTER_API_KEY",
+                        "source": "env:VENDORC_API_KEY",
                     },
                 ]
             },
@@ -638,13 +638,13 @@ def test_load_pool_collapses_duplicate_env_rows_to_active_key(tmp_path, monkeypa
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
 
     assert [(entry.id, entry.runtime_api_key) for entry in pool.entries()] == [
         ("current-row", key)
     ]
     persisted = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    assert [entry["id"] for entry in persisted["credential_pool"]["openrouter"]] == [
+    assert [entry["id"] for entry in persisted["credential_pool"]["vendorc"]] == [
         "current-row"
     ]
 
@@ -653,15 +653,15 @@ def test_credential_pool_never_selects_empty_borrowed_entry():
     from agent.credential_pool import CredentialPool, PooledCredential
 
     pool = CredentialPool(
-        "openrouter",
+        "vendorc",
         [
             PooledCredential(
-                provider="openrouter",
+                provider="vendorc",
                 id="metadata-only",
-                label="OPENROUTER_API_KEY",
+                label="VENDORC_API_KEY",
                 auth_type="api_key",
                 priority=0,
-                source="env:OPENROUTER_API_KEY",
+                source="env:VENDORC_API_KEY",
                 access_token="",
             )
         ],
@@ -675,26 +675,26 @@ def test_load_pool_persists_bitwarden_origin_metadata_without_secret(tmp_path, m
     """Bitwarden-injected env vars retain source metadata but not raw values."""
     sentinel = "S3NTINEL_DO_NOT_PERSIST_BITWARDEN"
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("OPENROUTER_API_KEY", sentinel)
+    monkeypatch.setenv("VENDORC_API_KEY", sentinel)
     monkeypatch.setattr(
         "hermes_cli.env_loader.get_secret_source",
-        lambda env_var: "bitwarden" if env_var == "OPENROUTER_API_KEY" else None,
+        lambda env_var: "bitwarden" if env_var == "VENDORC_API_KEY" else None,
     )
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
     assert entry.access_token == sentinel
-    assert entry.source == "env:OPENROUTER_API_KEY"
+    assert entry.source == "env:VENDORC_API_KEY"
 
     auth_text = (tmp_path / "hermes" / "auth.json").read_text()
     assert sentinel not in auth_text
-    persisted = json.loads(auth_text)["credential_pool"]["openrouter"][0]
-    assert persisted["source"] == "env:OPENROUTER_API_KEY"
+    persisted = json.loads(auth_text)["credential_pool"]["vendorc"][0]
+    assert persisted["source"] == "env:VENDORC_API_KEY"
     assert persisted["secret_source"] == "bitwarden"
     assert "access_token" not in persisted
 
@@ -704,21 +704,21 @@ def test_load_pool_sanitizes_legacy_raw_borrowed_entry_when_value_unchanged(tmp_
     """Existing raw env-seeded pool entries are rewritten even if the env value matches."""
     sentinel = "S3NTINEL_DO_NOT_PERSIST_LEGACY_RAW"
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("OPENROUTER_API_KEY", sentinel)
+    monkeypatch.setenv("VENDORC_API_KEY", sentinel)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "openrouter": [
+                "vendorc": [
                     {
                         "id": "legacy-env",
-                        "label": "OPENROUTER_API_KEY",
+                        "label": "VENDORC_API_KEY",
                         "auth_type": "api_key",
                         "priority": 0,
-                        "source": "env:OPENROUTER_API_KEY",
+                        "source": "env:VENDORC_API_KEY",
                         "access_token": sentinel,
-                        "base_url": "https://openrouter.ai/api/v1",
+                        "base_url": "https://vendorc.ai/api/v1",
                     }
                 ]
             },
@@ -727,14 +727,14 @@ def test_load_pool_sanitizes_legacy_raw_borrowed_entry_when_value_unchanged(tmp_
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
     assert entry.access_token == sentinel
     auth_text = (tmp_path / "hermes" / "auth.json").read_text()
     assert sentinel not in auth_text
-    persisted = json.loads(auth_text)["credential_pool"]["openrouter"][0]
+    persisted = json.loads(auth_text)["credential_pool"]["vendorc"][0]
     assert persisted["id"] == "legacy-env"
     assert "access_token" not in persisted
     assert persisted["secret_fingerprint"].startswith("sha256:")
@@ -746,12 +746,12 @@ def test_pooled_credential_to_dict_strips_borrowed_secret_fields():
 
     sentinel = "S3NTINEL_DO_NOT_PERSIST_TO_DICT"
     credential = PooledCredential(
-        provider="openrouter",
+        provider="vendorc",
         id="borrowed-1",
         label="vault-ref",
         auth_type="api_key",
         priority=3,
-        source="vault:openrouter/api-key",
+        source="vault:vendorc/api-key",
         access_token=sentinel,
         refresh_token=f"refresh-{sentinel}",
         agent_key=f"agent-{sentinel}",
@@ -784,7 +784,7 @@ def test_pooled_credential_to_dict_strips_borrowed_secret_fields():
     assert "refreshToken" not in payload
     assert "authorization" not in payload
     assert "tokens" not in payload
-    assert payload["source"] == "vault:openrouter/api-key"
+    assert payload["source"] == "vault:vendorc/api-key"
     assert payload["label"] == "vault-ref"
     assert payload["request_count"] == 7
     assert payload["token_type"] == "Bearer"
@@ -794,20 +794,20 @@ def test_pooled_credential_to_dict_strips_borrowed_secret_fields():
 
 
 @pytest.mark.parametrize("source", [
-    "age://openrouter/api-key",
+    "age://vendorc/api-key",
     "systemd",
     "keyring",
     "1password",
     "pass",
     "sops",
-    "future_secret_store:openrouter",
+    "future_secret_store:vendorc",
 ])
 def test_borrowed_source_variants_strip_secret_fields(source):
     from agent.credential_pool import PooledCredential
 
     sentinel = f"S3NTINEL_DO_NOT_PERSIST_{source.replace(':', '_').replace('/', '_')}"
     credential = PooledCredential(
-        provider="openrouter",
+        provider="vendorc",
         id="borrowed-variant",
         label="borrowed",
         auth_type="api_key",
@@ -839,13 +839,13 @@ def test_write_credential_pool_sanitizes_borrowed_payload_at_disk_boundary(tmp_p
 
     from hermes_cli.auth import write_credential_pool
 
-    write_credential_pool("openrouter", [
+    write_credential_pool("vendorc", [
         {
             "id": "borrowed-1",
             "label": "systemd-ref",
             "auth_type": "api_key",
             "priority": 0,
-            "source": "systemd://hermes/openrouter",
+            "source": "systemd://hermes/vendorc",
             "access_token": sentinel,
             "refresh_token": f"refresh-{sentinel}",
             "agent_key": f"agent-{sentinel}",
@@ -864,9 +864,9 @@ def test_write_credential_pool_sanitizes_borrowed_payload_at_disk_boundary(tmp_p
     auth_text = (tmp_path / "hermes" / "auth.json").read_text()
     assert sentinel not in auth_text
     assert manual_secret in auth_text
-    entries = json.loads(auth_text)["credential_pool"]["openrouter"]
+    entries = json.loads(auth_text)["credential_pool"]["vendorc"]
     borrowed, manual = entries
-    assert borrowed["source"] == "systemd://hermes/openrouter"
+    assert borrowed["source"] == "systemd://hermes/vendorc"
     assert "access_token" not in borrowed
     assert "refresh_token" not in borrowed
     assert "agent_key" not in borrowed
@@ -882,7 +882,7 @@ def test_write_credential_pool_treats_unowned_oauth_source_as_borrowed(tmp_path,
 
     from hermes_cli.auth import write_credential_pool
 
-    write_credential_pool("openrouter", [
+    write_credential_pool("vendorc", [
         {
             "id": "unowned-oauth",
             "label": "unowned-oauth",
@@ -896,7 +896,7 @@ def test_write_credential_pool_treats_unowned_oauth_source_as_borrowed(tmp_path,
 
     auth_text = (tmp_path / "hermes" / "auth.json").read_text()
     assert sentinel not in auth_text
-    persisted = json.loads(auth_text)["credential_pool"]["openrouter"][0]
+    persisted = json.loads(auth_text)["credential_pool"]["vendorc"][0]
     assert persisted["source"] == "oauth"
     assert "access_token" not in persisted
     assert "refresh_token" not in persisted
@@ -931,7 +931,7 @@ def test_write_credential_pool_preserves_known_provider_owned_oauth_state(tmp_pa
 
 
 def test_load_pool_prefers_dotenv_over_stale_os_environ(tmp_path, monkeypatch):
-    """Regression for #18254: stale OPENROUTER_API_KEY in os.environ (inherited
+    """Regression for #18254: stale VENDORC_API_KEY in os.environ (inherited
     from a parent shell) must NOT shadow the fresh key in ~/.hermes/.env when
     seeding the credential pool. Before the fix, `get_env_value()` preferred
     os.environ and silently wrote the stale value into auth.json, causing
@@ -942,21 +942,21 @@ def test_load_pool_prefers_dotenv_over_stale_os_environ(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
     # Simulate the bug: parent shell exported a stale test key
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-STALE-from-shell")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-STALE-from-shell")
 
     # User edited ~/.hermes/.env with the fresh key
     (hermes_home / ".env").write_text(
-        "OPENROUTER_API_KEY=sk-or-FRESH-from-dotenv\n"
+        "VENDORC_API_KEY=sk-or-FRESH-from-dotenv\n"
     )
 
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from agent.credential_pool import load_pool
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
-    assert entry.source == "env:OPENROUTER_API_KEY"
+    assert entry.source == "env:VENDORC_API_KEY"
     # The fresh key from .env must win over the stale shell export
     assert entry.access_token == "sk-or-FRESH-from-dotenv", (
         f"Expected .env to win, got {entry.access_token!r}"
@@ -964,7 +964,7 @@ def test_load_pool_prefers_dotenv_over_stale_os_environ(tmp_path, monkeypatch):
 
 
 def test_load_pool_falls_back_to_os_environ_when_dotenv_empty(tmp_path, monkeypatch):
-    """When ~/.hermes/.env does not define OPENROUTER_API_KEY (typical Docker /
+    """When ~/.hermes/.env does not define VENDORC_API_KEY (typical Docker /
     K8s / systemd deployment), seeding must still pick up the key from
     os.environ. Guards against regressions that would break production
     deployments relying on runtime-injected env vars.
@@ -972,15 +972,15 @@ def test_load_pool_falls_back_to_os_environ_when_dotenv_empty(tmp_path, monkeypa
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-from-runtime-env")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-from-runtime-env")
 
-    # .env exists but does not define OPENROUTER_API_KEY
+    # .env exists but does not define VENDORC_API_KEY
     (hermes_home / ".env").write_text("SOME_OTHER_VAR=unrelated\n")
 
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from agent.credential_pool import load_pool
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
 
     assert entry is not None
@@ -1077,20 +1077,20 @@ def test_nous_runtime_api_key_rejects_opaque_agent_key():
 def test_load_pool_api_key_path_skips_oauth_autodiscovery(tmp_path, monkeypatch):
     """API-key auth path: autodiscovered OAuth creds must NOT be seeded.
 
-    When the user picks "Anthropic API key" at `hermes setup`,
-    `save_anthropic_api_key()` writes ANTHROPIC_API_KEY and zeros
-    ANTHROPIC_TOKEN.  That env-var pattern is the explicit signal that the
+    When the user picks "Vendora API key" at `hermes setup`,
+    `save_vendora_api_key()` writes VENDORA_API_KEY and zeros
+    VENDORA_TOKEN.  That env-var pattern is the explicit signal that the
     user opted into the API-key path and explicitly OUT of the OAuth
-    masquerade (Claude Code identity injection + `mcp_` tool-name rewrite
-    + claude-cli user-agent).  Autodiscovered Claude Code / Hermes PKCE
+    masquerade (Vendorb Code identity injection + `mcp_` tool-name rewrite
+    + vendorb-cli user-agent).  Autodiscovered Vendorb Code / Hermes PKCE
     tokens from other tools' credential files must NOT be silently mixed
-    into the anthropic pool — otherwise rotation on a 401/429 could flip
+    into the vendora pool — otherwise rotation on a 401/429 could flip
     the session onto OAuth credentials mid-conversation.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-explicit-user-key")
-    monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-api03-explicit-user-key")
+    monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
 
@@ -1108,21 +1108,21 @@ def test_load_pool_api_key_path_skips_oauth_autodiscovery(tmp_path, monkeypatch)
     def _fake_cc():
         cc_called["n"] += 1
         return {
-            "accessToken": "sk-ant-oat01-claude-code-token",
+            "accessToken": "sk-ant-oat01-vendorb-code-token",
             "refreshToken": "cc-refresh",
             "expiresAt": int(time.time() * 1000) + 3_600_000,
         }
 
-    monkeypatch.setattr("agent.anthropic_credentials.read_hermes_oauth_credentials", _fake_pkce)
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", _fake_cc)
+    monkeypatch.setattr("agent.vendora_credentials.read_hermes_oauth_credentials", _fake_pkce)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", _fake_cc)
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     sources = {entry.source for entry in pool.entries()}
 
     # Only the explicit API-key entry should be in the pool.
-    assert sources == {"env:ANTHROPIC_API_KEY"}, f"got {sources}"
+    assert sources == {"env:VENDORA_API_KEY"}, f"got {sources}"
     # And we should not have even called the autodiscovery readers.
     assert pkce_called["n"] == 0
     assert cc_called["n"] == 0
@@ -1131,18 +1131,18 @@ def test_load_pool_api_key_path_skips_oauth_autodiscovery(tmp_path, monkeypatch)
 def test_load_pool_api_key_path_prunes_stale_oauth_entries(tmp_path, monkeypatch):
     """Switching OAuth -> API key must prune stale OAuth entries from auth.json.
 
-    Without this, a user who logs into OAuth (seeding `claude_code` or
+    Without this, a user who logs into OAuth (seeding `vendorb_code` or
     `hermes_pkce` into auth.json) and later switches to the API key at
     `hermes setup` would still have those OAuth entries dormant on disk.
     Pool rotation on a transient 401 could revive them and flip the
     session onto the OAuth masquerade.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-explicit-user-key")
-    monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-api03-explicit-user-key")
+    monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
 
-    # Plant a stale claude_code entry in the on-disk pool (as if a previous
+    # Plant a stale vendorb_code entry in the on-disk pool (as if a previous
     # OAuth session seeded it).
     _write_auth_store(
         tmp_path,
@@ -1150,16 +1150,16 @@ def test_load_pool_api_key_path_prunes_stale_oauth_entries(tmp_path, monkeypatch
             "version": 1,
             "providers": {},
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "stale1",
-                        "source": "claude_code",
+                        "source": "vendorb_code",
                         "auth_type": "oauth",
-                        "access_token": "sk-ant-oat01-stale-claude-code",
+                        "access_token": "sk-ant-oat01-stale-vendorb-code",
                         "refresh_token": "stale-refresh",
                         "expires_at_ms": int(time.time() * 1000) + 3_600_000,
                         "priority": 0,
-                        "label": "stale-claude-code",
+                        "label": "stale-vendorb-code",
                         "request_count": 0,
                     },
                 ],
@@ -1167,40 +1167,40 @@ def test_load_pool_api_key_path_prunes_stale_oauth_entries(tmp_path, monkeypatch
         },
     )
     monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
-    monkeypatch.setattr("agent.anthropic_credentials.read_hermes_oauth_credentials", lambda: None)
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_hermes_oauth_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     sources = {entry.source for entry in pool.entries()}
 
-    # Stale claude_code entry must be gone, API key must be present.
-    assert "claude_code" not in sources
-    assert "env:ANTHROPIC_API_KEY" in sources
+    # Stale vendorb_code entry must be gone, API key must be present.
+    assert "vendorb_code" not in sources
+    assert "env:VENDORA_API_KEY" in sources
 
 
 def test_load_pool_oauth_path_still_autodiscovers(tmp_path, monkeypatch):
-    """OAuth path: ANTHROPIC_TOKEN set, autodiscovery still fires.
+    """OAuth path: VENDORA_TOKEN set, autodiscovery still fires.
 
     Regression guard: the API-key gate must not affect users who chose the
-    OAuth path at `hermes setup`.  When ANTHROPIC_TOKEN is set (and
-    ANTHROPIC_API_KEY is empty), autodiscovered Claude Code creds should
+    OAuth path at `hermes setup`.  When VENDORA_TOKEN is set (and
+    VENDORA_API_KEY is empty), autodiscovered Vendorb Code creds should
     still be seeded into the pool as before.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setenv("ANTHROPIC_TOKEN", "sk-ant-oat01-explicit-oauth-token")
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
+    monkeypatch.setenv("VENDORA_TOKEN", "sk-ant-oat01-explicit-oauth-token")
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
 
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_hermes_oauth_credentials",
+        "agent.vendora_credentials.read_hermes_oauth_credentials",
         lambda: None,
     )
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_claude_code_credentials",
+        "agent.vendora_credentials.read_vendorb_code_credentials",
         lambda: {
             "accessToken": "sk-ant-oat01-autodiscovered-cc",
             "refreshToken": "cc-refresh",
@@ -1210,12 +1210,12 @@ def test_load_pool_oauth_path_still_autodiscovers(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     sources = {entry.source for entry in pool.entries()}
 
-    # Both env OAuth token and autodiscovered Claude Code creds should be there.
-    assert "env:ANTHROPIC_TOKEN" in sources
-    assert "claude_code" in sources
+    # Both env OAuth token and autodiscovered Vendorb Code creds should be there.
+    assert "env:VENDORA_TOKEN" in sources
+    assert "vendorb_code" in sources
 
 
 def test_least_used_strategy_selects_lowest_count(tmp_path, monkeypatch):
@@ -1238,7 +1238,7 @@ def test_least_used_strategy_selects_lowest_count(tmp_path, monkeypatch):
         {
             "version": 1,
             "credential_pool": {
-                "openrouter": [
+                "vendorc": [
                     {
                         "id": "key-a",
                         "label": "heavy",
@@ -1273,7 +1273,7 @@ def test_least_used_strategy_selects_lowest_count(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openrouter")
+    pool = load_pool("vendorc")
     entry = pool.select()
     assert entry is not None
     assert entry.id == "key-b"
@@ -1359,76 +1359,76 @@ def test_custom_endpoint_pool_seeds_from_model_config(tmp_path, monkeypatch):
 
 
 
-def test_load_pool_does_not_seed_claude_code_when_anthropic_not_configured(tmp_path, monkeypatch):
-    """Claude Code credentials must not be auto-seeded when the user never selected anthropic."""
+def test_load_pool_does_not_seed_vendorb_code_when_vendora_not_configured(tmp_path, monkeypatch):
+    """Vendorb Code credentials must not be auto-seeded when the user never selected vendora."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "credential_pool": {}})
 
-    # Claude Code credentials exist on disk
+    # Vendorb Code credentials exist on disk
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_claude_code_credentials",
+        "agent.vendora_credentials.read_vendorb_code_credentials",
         lambda: {"accessToken": "sk-ant...oken", "refreshToken": "rt", "expiresAt": 9999999999999},
     )
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_hermes_oauth_credentials",
+        "agent.vendora_credentials.read_hermes_oauth_credentials",
         lambda: None,
     )
-    # User configured kimi-coding, NOT anthropic
+    # User configured vendoraf-coding, NOT vendora
     monkeypatch.setattr(
         "hermes_cli.auth.is_provider_explicitly_configured",
-        lambda pid: pid == "kimi-coding",
+        lambda pid: pid == "vendoraf-coding",
     )
 
     from agent.credential_pool import load_pool
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
 
-    # Should NOT have seeded the claude_code entry
+    # Should NOT have seeded the vendorb_code entry
     assert pool.entries() == []
 
 
-def test_load_pool_seeds_qwen_oauth_via_cli_tokens(tmp_path, monkeypatch):
-    """Qwen OAuth credentials from ~/.qwen/oauth_creds.json should be seeded into the pool."""
+def test_load_pool_seeds_vendorag_oauth_via_cli_tokens(tmp_path, monkeypatch):
+    """Vendorag OAuth credentials from ~/.vendorag/oauth_creds.json should be seeded into the pool."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "credential_pool": {}})
 
     monkeypatch.setattr(
-        "hermes_cli.auth.resolve_qwen_runtime_credentials",
+        "hermes_cli.auth.resolve_vendorag_runtime_credentials",
         lambda **kw: {
-            "provider": "qwen-oauth",
-            "base_url": "https://portal.qwen.ai/v1",
-            "api_key": "qwen_fake_token_xyz",
-            "source": "qwen-cli",
+            "provider": "vendorag-oauth",
+            "base_url": "https://portal.vendorag.ai/v1",
+            "api_key": "vendorag_fake_token_xyz",
+            "source": "vendorag-cli",
             "expires_at_ms": 1900000000000,
-            "auth_file": str(tmp_path / ".qwen" / "oauth_creds.json"),
+            "auth_file": str(tmp_path / ".vendorag" / "oauth_creds.json"),
         },
     )
 
     from agent.credential_pool import load_pool
-    pool = load_pool("qwen-oauth")
+    pool = load_pool("vendorag-oauth")
 
     assert pool.has_credentials()
     entries = pool.entries()
     assert len(entries) == 1
-    assert entries[0].source == "qwen-cli"
-    assert entries[0].access_token == "qwen_fake_token_xyz"
+    assert entries[0].source == "vendorag-cli"
+    assert entries[0].access_token == "vendorag_fake_token_xyz"
 
 
-def test_load_pool_does_not_seed_qwen_oauth_when_no_token(tmp_path, monkeypatch):
-    """Qwen OAuth pool should be empty when no CLI credentials exist."""
+def test_load_pool_does_not_seed_vendorag_oauth_when_no_token(tmp_path, monkeypatch):
+    """Vendorag OAuth pool should be empty when no CLI credentials exist."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "credential_pool": {}})
 
     from hermes_cli.auth import AuthError
 
     monkeypatch.setattr(
-        "hermes_cli.auth.resolve_qwen_runtime_credentials",
+        "hermes_cli.auth.resolve_vendorag_runtime_credentials",
         lambda **kw: (_ for _ in ()).throw(
-            AuthError("Qwen CLI credentials not found.", provider="qwen-oauth", code="qwen_auth_missing")
+            AuthError("Vendorag CLI credentials not found.", provider="vendorag-oauth", code="vendorag_auth_missing")
         ),
     )
 
     from agent.credential_pool import load_pool
-    pool = load_pool("qwen-oauth")
+    pool = load_pool("vendorag-oauth")
 
     assert not pool.has_credentials()
     assert pool.entries() == []
@@ -1510,7 +1510,7 @@ def test_nous_seed_from_singletons_preserves_obtained_at_timestamps(tmp_path, mo
 
 
 
-# ── OpenAI Codex OAuth cross-process sync tests ────────────────────────────
+# ── Vendorac OAuth cross-process sync tests ────────────────────────────
 
 
 
@@ -1522,7 +1522,7 @@ def test_nous_seed_from_singletons_preserves_obtained_at_timestamps(tmp_path, mo
 
 
 # ---------------------------------------------------------------------------
-# xAI OAuth terminal error quarantine
+# vendorf OAuth terminal error quarantine
 # ---------------------------------------------------------------------------
 
 
@@ -1552,17 +1552,17 @@ def test_nous_seed_from_singletons_preserves_obtained_at_timestamps(tmp_path, mo
 def test_persist_preserves_concurrent_disk_only_entry(tmp_path, monkeypatch):
     """Regression for #19566: stale rotation writes keep concurrent entries."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    # Block external-credential autodiscovery: a real ~/.claude/.credentials.json
-    # on a dev machine would seed an extra claude_code entry and break the
+    # Block external-credential autodiscovery: a real ~/.vendorb/.credentials.json
+    # on a dev machine would seed an extra vendorb_code entry and break the
     # exact-id assertions below (passes on CI where no such file exists).
-    monkeypatch.setattr("agent.anthropic_credentials.read_hermes_oauth_credentials", lambda: None)
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_hermes_oauth_credentials", lambda: None)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-A",
                         "label": "primary",
@@ -1587,10 +1587,10 @@ def test_persist_preserves_concurrent_disk_only_entry(tmp_path, monkeypatch):
     from agent.credential_pool import load_pool
     from hermes_cli.auth import read_credential_pool, write_credential_pool
 
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     assert {entry.id for entry in pool.entries()} == {"cred-A", "cred-B"}
 
-    disk_snapshot = read_credential_pool("anthropic")
+    disk_snapshot = read_credential_pool("vendora")
     disk_snapshot.append(
         {
             "id": "cred-C",
@@ -1601,16 +1601,16 @@ def test_persist_preserves_concurrent_disk_only_entry(tmp_path, monkeypatch):
             "access_token": "sk-C",
         }
     )
-    write_credential_pool("anthropic", disk_snapshot)
+    write_credential_pool("vendora", disk_snapshot)
 
     pool.mark_exhausted_and_rotate(status_code=429)
 
     final = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    final_ids = [entry["id"] for entry in final["credential_pool"]["anthropic"]]
+    final_ids = [entry["id"] for entry in final["credential_pool"]["vendora"]]
     assert set(final_ids) == {"cred-A", "cred-B", "cred-C"}
     persisted_a = next(
         entry
-        for entry in final["credential_pool"]["anthropic"]
+        for entry in final["credential_pool"]["vendora"]
         if entry["id"] == "cred-A"
     )
     assert persisted_a["last_status"] == "exhausted"
@@ -1619,30 +1619,30 @@ def test_persist_preserves_concurrent_disk_only_entry(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# _sync_anthropic_entry_from_credentials_file — parity fix tests
+# _sync_vendora_entry_from_credentials_file — parity fix tests
 # ---------------------------------------------------------------------------
 
-def _make_anthropic_claude_code_pool(tmp_path, monkeypatch, *, access_token, refresh_token, expires_at_ms=9_999_999_999_000):
-    """Helper: load an Anthropic pool seeded with a single claude_code entry."""
+def _make_vendora_vendorb_code_pool(tmp_path, monkeypatch, *, access_token, refresh_token, expires_at_ms=9_999_999_999_000):
+    """Helper: load an Vendora pool seeded with a single vendorb_code entry."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+    monkeypatch.delenv("VENDORB_CODE_OAUTH_TOKEN", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "credential_pool": {}})
-    monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: pid == "anthropic")
+    monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: pid == "vendora")
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_hermes_oauth_credentials",
+        "agent.vendora_credentials.read_hermes_oauth_credentials",
         lambda: None,
     )
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_claude_code_credentials",
+        "agent.vendora_credentials.read_vendorb_code_credentials",
         lambda: {"accessToken": access_token, "refreshToken": refresh_token, "expiresAt": expires_at_ms},
     )
     from agent.credential_pool import load_pool
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     entry = pool.select()
     assert entry is not None
-    assert entry.source == "claude_code"
+    assert entry.source == "vendorb_code"
     return pool, entry
 
 
@@ -1652,7 +1652,7 @@ def _make_anthropic_claude_code_pool(tmp_path, monkeypatch, *, access_token, ref
 
 
 
-def test_sync_anthropic_entry_clears_all_error_fields(tmp_path, monkeypatch):
+def test_sync_vendora_entry_clears_all_error_fields(tmp_path, monkeypatch):
     """Syncing fresh tokens must clear all six error/status fields on the entry.
 
     Before the fix, last_error_reason / last_error_message / last_error_reset_at
@@ -1662,7 +1662,7 @@ def test_sync_anthropic_entry_clears_all_error_fields(tmp_path, monkeypatch):
     from dataclasses import replace as dc_replace
     from agent.credential_pool import STATUS_EXHAUSTED
 
-    pool, entry = _make_anthropic_claude_code_pool(
+    pool, entry = _make_vendora_vendorb_code_pool(
         tmp_path, monkeypatch,
         access_token="stale-access",
         refresh_token="stale-refresh",
@@ -1681,11 +1681,11 @@ def test_sync_anthropic_entry_clears_all_error_fields(tmp_path, monkeypatch):
     pool._replace_entry(entry, exhausted)
 
     monkeypatch.setattr(
-        "agent.anthropic_credentials.read_claude_code_credentials",
+        "agent.vendora_credentials.read_vendorb_code_credentials",
         lambda: {"accessToken": "fresh-access", "refreshToken": "fresh-refresh", "expiresAt": 9_999_999_999_000},
     )
 
-    synced = pool._sync_anthropic_entry_from_credentials_file(exhausted)
+    synced = pool._sync_vendora_entry_from_credentials_file(exhausted)
 
     assert synced is not exhausted
     assert synced.access_token == "fresh-access"
@@ -1698,14 +1698,14 @@ def test_sync_anthropic_entry_clears_all_error_fields(tmp_path, monkeypatch):
 
 
 def _load_two_ok_pool(tmp_path, monkeypatch):
-    """A pool with two OK anthropic entries, current = cred-1."""
+    """A pool with two OK vendora entries, current = cred-1."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "anthropic": [
+                "vendora": [
                     {
                         "id": "cred-1", "label": "primary", "auth_type": "api_key",
                         "priority": 0, "source": "manual", "access_token": "***",
@@ -1722,7 +1722,7 @@ def _load_two_ok_pool(tmp_path, monkeypatch):
     )
     from agent.credential_pool import load_pool
 
-    return load_pool("anthropic")
+    return load_pool("vendora")
 
 
 
@@ -1763,13 +1763,13 @@ class TestCredentialPoolQueryLocking:
 
 
 def _exhausted_billing_store(tmp_path, *, age_seconds: float):
-    """An auth store with one deepseek entry benched for a billing failure."""
+    """An auth store with one vendorad entry benched for a billing failure."""
     _write_auth_store(
         tmp_path,
         {
             "version": 1,
             "credential_pool": {
-                "deepseek": [
+                "vendorad": [
                     {
                         "id": "cred-1",
                         "label": "api-key-1",
@@ -1791,9 +1791,9 @@ def _exhausted_billing_store(tmp_path, *, age_seconds: float):
 
 
 def _disk_entry(tmp_path) -> dict:
-    """The deepseek entry as it actually reached disk."""
+    """The vendorad entry as it actually reached disk."""
     store = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    entries = store["credential_pool"]["deepseek"]
+    entries = store["credential_pool"]["vendorad"]
     assert len(entries) == 1, entries
     return entries[0]
 
@@ -1820,7 +1820,7 @@ def test_reset_statuses_clears_a_cooldown_that_is_still_binding(tmp_path, monkey
 
     from agent.credential_pool import load_pool
 
-    assert load_pool("deepseek").reset_statuses() == 1
+    assert load_pool("vendorad").reset_statuses() == 1
 
     entry = _disk_entry(tmp_path)
     assert entry["last_status"] is None
@@ -1830,7 +1830,7 @@ def test_reset_statuses_clears_a_cooldown_that_is_still_binding(tmp_path, monkey
     # operational symptom of the bug was the CLI refusing the provider outright
     # with "No usable credentials found", so availability is the property that
     # matters here, not any single field.
-    assert load_pool("deepseek").has_available() is True
+    assert load_pool("vendorad").has_available() is True
 
 
 def test_reset_statuses_clears_the_classified_failure_reason(tmp_path, monkeypatch):
@@ -1846,7 +1846,7 @@ def test_reset_statuses_clears_the_classified_failure_reason(tmp_path, monkeypat
 
     from agent.credential_pool import load_pool
 
-    assert load_pool("deepseek").reset_statuses() == 1
+    assert load_pool("vendorad").reset_statuses() == 1
 
     entry = _disk_entry(tmp_path)
     assert entry.get("failure_reason") is None
@@ -1871,7 +1871,7 @@ def test_a_persist_without_declared_intent_still_cannot_erase_a_cooldown(
 
     # A stale snapshot: same id, status cleared, intent NOT declared.
     write_credential_pool(
-        "deepseek",
+        "vendorad",
         [
             {
                 "id": "cred-1",
@@ -1908,9 +1908,9 @@ def test_live_pool_flush_does_not_resurrect_a_cooldown_reset_by_another_process(
 
     from agent.credential_pool import load_pool
 
-    live = load_pool("deepseek")                      # process A: session already running
+    live = load_pool("vendorad")                      # process A: session already running
     assert live.has_available() is False
-    assert load_pool("deepseek").reset_statuses() == 1  # process B: `hermes auth reset deepseek`
+    assert load_pool("vendorad").reset_statuses() == 1  # process B: `hermes auth reset vendorad`
 
     live._persist()                                   # A's next ordinary flush
     assert _disk_entry(tmp_path)["last_status"] is None
@@ -1930,8 +1930,8 @@ def test_an_exhaustion_newer_than_the_reset_still_binds(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool
 
-    assert load_pool("deepseek").reset_statuses() == 1
-    live = load_pool("deepseek")
+    assert load_pool("vendorad").reset_statuses() == 1
+    live = load_pool("vendorad")
     assert live.select() is not None
     live.mark_exhausted_and_rotate(status_code=402, api_key_hint="sk-test",
                                    error_context={"message": "Insufficient Balance"})
@@ -1949,7 +1949,7 @@ def test_an_exhaustion_newer_than_the_reset_still_binds(tmp_path, monkeypatch):
 def test_normalize_error_context_redacts_api_keys():
     """Error messages containing API keys must be redacted before persisting.
 
-    Upstream providers (Anthropic, OpenAI, xAI) sometimes echo back the key
+    Upstream providers (Vendora, OpenAI, vendorf) sometimes echo back the key
     in error responses.  _normalize_error_context must scrub these so
     _mark_exhausted / to_dict never writes raw keys to auth.json.
     """
@@ -1958,7 +1958,7 @@ def test_normalize_error_context_redacts_api_keys():
     cases = [
         ("Invalid API key: sk-ant-abc123def456ghi789", "sk-ant-abc123def456ghi789"),
         ("Authentication failed: sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef", "sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"),
-        ("Bad xai-key xai-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234", "xai-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234"),
+        ("Bad vendorf-key vendorf-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234", "vendorf-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234"),
     ]
     for raw_msg, full_secret in cases:
         ctx = _normalize_error_context({"message": raw_msg})

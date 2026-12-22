@@ -233,7 +233,7 @@ upsertSubagent(
   SESSION,
   {
     goal: 'Audit deployment artifacts across staging regions and compare manifest hashes',
-    model: 'claude-sonnet-4-6',
+    model: 'vendorb-sonnet-4-6',
     status: 'running',
     subagent_id: 'delegate-tool:del-fixture:0',
     task_index: 0,

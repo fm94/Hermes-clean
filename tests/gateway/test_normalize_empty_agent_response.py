@@ -151,7 +151,7 @@ class TestNonempty400EnvelopeOverflowReply:
     the session-too-large rewrite (chat sanitizers would otherwise turn the envelope into a generic
     'provider failed' reply); every other failure with text keeps that text."""
 
-    _ENVELOPE = 'HTTP 400: {"object":"error","model":"deepseek-v4-flash"}'
+    _ENVELOPE = 'HTTP 400: {"object":"error","model":"vendorad-v4-flash"}'
 
     def _failed(self, text):
         return {"final_response": text, "failed": True, "error": text, "api_calls": 1}

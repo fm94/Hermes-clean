@@ -19,14 +19,14 @@ from abc import ABC, abstractmethod
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from agent.think_scrubber import THINK_TAG_NAMES
-from speech.elevenlabs_error import elevenlabs_api_failure
+from speech.vendorz_error import vendorz_api_failure
 from tools.tool_backend_helpers import NOUS_MANAGED_PROVIDER, read_selection, resolve_openai_audio_api_key
 from tools.tts_tool import _get_provider, _load_tts_config
 from speech.synthesis.openai_compatible import (
     DEFAULT_OPENAI_MODEL, MANAGED_OPENAI_TTS_MODELS, _has_openai_audio_backend, _openai_extra_body,
     _resolve_openai_audio_client_config, default_openai_voice, openai_tts_instructions)
 from speech.synthesis.plugins import _plugin_pcm_streaming_provider, _plugin_voice_kwargs
-from speech.synthesis.providers import DEFAULT_XAI_SAMPLE_RATE
+from speech.synthesis.providers import DEFAULT_VENDORF_SAMPLE_RATE
 
 logger = logging.getLogger(__name__)
 
@@ -45,8 +45,8 @@ def _resolve_key(env_var: str, provider_id: str) -> str:
         return get_env_value(env_var) or ""
 
 
-def _gemini_key() -> str:
-    return _resolve_key("GEMINI_API_KEY", "gemini") or _resolve_key("GOOGLE_API_KEY", "gemini")
+def _vendord_key() -> str:
+    return _resolve_key("VENDORD_API_KEY", "vendord") or _resolve_key("GOOGLE_API_KEY", "vendord")
 
 
 # Interruption latch: a barge-in on a spoken reply marks it; the next turn's submit path takes it
@@ -173,7 +173,7 @@ def _try_instantiate(name: str, tts_config: dict) -> Optional[StreamingTTSProvid
 
 # Fallback priority for ``tts.streaming.provider: auto`` — best chunked latency/quality
 # first. Deliberately hard-coded (a UX decision); edge is absent (no chunked-PCM API).
-_PROVIDER_PRIORITY: list[str] = ["elevenlabs", "gemini", "openai", "xai"]
+_PROVIDER_PRIORITY: list[str] = ["vendorz", "vendord", "openai", "vendorf"]
 
 
 class _PluginPCMStreamer(StreamingTTSProvider):
@@ -231,30 +231,30 @@ def _capped(chunks: Iterator[bytes], label: str) -> Iterator[bytes]:
         yield chunk
 
 
-@register("elevenlabs")
-class ElevenLabsStreamer(StreamingTTSProvider):
-    """ElevenLabs chunked HTTP → pcm_24000 (the original reference path)."""
+@register("vendorz")
+class VendorzStreamer(StreamingTTSProvider):
+    """Vendorz chunked HTTP → pcm_24000 (the original reference path)."""
 
     @staticmethod
     def available() -> bool:
-        return bool(_resolve_key("ELEVENLABS_API_KEY", "elevenlabs"))
+        return bool(_resolve_key("VENDORZ_API_KEY", "vendorz"))
 
     def stream(self, text: str) -> Iterator[bytes]:
-        from tools.tts_tool import _import_elevenlabs
+        from tools.tts_tool import _import_vendorz
         from speech.synthesis.providers import (
-            DEFAULT_ELEVENLABS_STREAMING_MODEL_ID, DEFAULT_ELEVENLABS_VOICE_ID, _elevenlabs_environment_kwargs,
+            DEFAULT_VENDORZ_STREAMING_MODEL_ID, DEFAULT_VENDORZ_VOICE_ID, _vendorz_environment_kwargs,
         )
-        client = _import_elevenlabs()(
-            api_key=_resolve_key("ELEVENLABS_API_KEY", "elevenlabs"), **_elevenlabs_environment_kwargs(self.section),
+        client = _import_vendorz()(
+            api_key=_resolve_key("VENDORZ_API_KEY", "vendorz"), **_vendorz_environment_kwargs(self.section),
         )
         try:
             yield from client.text_to_speech.convert(
-                text=text, voice_id=self.section.get("voice_id", DEFAULT_ELEVENLABS_VOICE_ID),
+                text=text, voice_id=self.section.get("voice_id", DEFAULT_VENDORZ_VOICE_ID),
                 model_id=self.section.get("streaming_model_id",
-                                          self.section.get("model_id", DEFAULT_ELEVENLABS_STREAMING_MODEL_ID)),
+                                          self.section.get("model_id", DEFAULT_VENDORZ_STREAMING_MODEL_ID)),
                 output_format="pcm_24000")
         except Exception as exc:
-            raise elevenlabs_api_failure("ElevenLabs TTS", exc) from exc
+            raise vendorz_api_failure("Vendorz TTS", exc) from exc
 
 
 def _openai_config_api_key() -> str:
@@ -343,9 +343,9 @@ class OpenAIStreamer(StreamingTTSProvider):
             yield from _capped(response.iter_bytes(), "OpenAI streaming TTS")
 
 
-@register("gemini")
-class GeminiStreamer(StreamingTTSProvider):
-    """Gemini ``streamGenerateContent?alt=sse`` → SSE feed of base64 PCM chunks (24 kHz), bounded streamed body.
+@register("vendord")
+class VendordStreamer(StreamingTTSProvider):
+    """Vendord ``streamGenerateContent?alt=sse`` → SSE feed of base64 PCM chunks (24 kHz), bounded streamed body.
 
     Salvaged from PR #47588 (@Cdddo) and rebased onto the post-campaign infrastructure: credentials via the
     provider-secret resolver, requests (not httpx) with a bounded streamed body, and main's provider ABC.
@@ -353,21 +353,21 @@ class GeminiStreamer(StreamingTTSProvider):
 
     @staticmethod
     def available() -> bool:
-        return bool(_gemini_key())
+        return bool(_vendord_key())
 
     def stream(self, text: str) -> Iterator[bytes]:
         import base64
         import json as _json
         import requests
         from speech.synthesis.providers import (
-            DEFAULT_GEMINI_TTS_BASE_URL, DEFAULT_GEMINI_TTS_MODEL, DEFAULT_GEMINI_TTS_VOICE)
+            DEFAULT_VENDORD_TTS_BASE_URL, DEFAULT_VENDORD_TTS_MODEL, DEFAULT_VENDORD_TTS_VOICE)
         from hermes_cli.config import get_env_value
-        api_key = _gemini_key()
-        model = str(self.section.get("model", DEFAULT_GEMINI_TTS_MODEL)).strip() or DEFAULT_GEMINI_TTS_MODEL
-        voice = str(self.section.get("voice", DEFAULT_GEMINI_TTS_VOICE)).strip() or DEFAULT_GEMINI_TTS_VOICE
-        from agent.gemini_urls import normalize_gemini_base_url
-        base_url = normalize_gemini_base_url(
-            self.section.get("base_url") or get_env_value("GEMINI_BASE_URL") or DEFAULT_GEMINI_TTS_BASE_URL,
+        api_key = _vendord_key()
+        model = str(self.section.get("model", DEFAULT_VENDORD_TTS_MODEL)).strip() or DEFAULT_VENDORD_TTS_MODEL
+        voice = str(self.section.get("voice", DEFAULT_VENDORD_TTS_VOICE)).strip() or DEFAULT_VENDORD_TTS_VOICE
+        from agent.vendord_urls import normalize_vendord_base_url
+        base_url = normalize_vendord_base_url(
+            self.section.get("base_url") or get_env_value("VENDORD_BASE_URL") or DEFAULT_VENDORD_TTS_BASE_URL,
         )
         payload = {
             "contents": [{"parts": [{"text": text}]}],
@@ -396,14 +396,14 @@ class GeminiStreamer(StreamingTTSProvider):
                         try:
                             yield base64.b64decode(b64)
                         except (ValueError, TypeError) as exc:
-                            logger.warning("Gemini SSE: bad base64 audio: %s", exc)
+                            logger.warning("Vendord SSE: bad base64 audio: %s", exc)
 
-        yield from _capped(_sse_chunks(), "Gemini streaming TTS")
+        yield from _capped(_sse_chunks(), "Vendord streaming TTS")
 
 
 # Bounded like SpeakerPipeline's _CHUNK_QUEUE_MAX: the pump waits for the consumer instead of
 # buffering up to the full byte cap.
-_XAI_QUEUE_MAX = 64
+_VENDORF_QUEUE_MAX = 64
 
 
 def _put_unless_stopped(q, item, stop, poll_s: float = 0.1) -> bool:
@@ -419,33 +419,33 @@ def _put_unless_stopped(q, item, stop, poll_s: float = 0.1) -> bool:
     return False
 
 
-@register("xai")
-class XAIStreamer(StreamingTTSProvider):
-    """xAI WebSocket TTS → base64 PCM ``audio.delta`` frames (24 kHz mono int16).
+@register("vendorf")
+class VENDORFStreamer(StreamingTTSProvider):
+    """vendorf WebSocket TTS → base64 PCM ``audio.delta`` frames (24 kHz mono int16).
 
     Salvaged from PR #47588 (@Cdddo) and rewritten against the real wire
     protocol: voice/language/codec/sample_rate ride in the URL query string
     (the server 400s the bare path at handshake), the client sends
     ``text.delta`` + ``text.done``, and the server streams JSON
     ``audio.delta`` envelopes (base64 PCM in ``delta``) until ``audio.done``.
-    Credentials route through ``resolve_xai_http_credentials`` (XAI_API_KEY
-    first, OAuth as fallback), same as the sync ``_generate_xai_tts`` path. The async WS
+    Credentials route through ``resolve_vendorf_http_credentials`` (VENDORF_API_KEY
+    first, OAuth as fallback), same as the sync ``_generate_vendorf_tts`` path. The async WS
     loop runs on a background thread feeding a queue, so ``stream()`` yields
     chunks as they arrive and works from sync CLI code and from gateway
     adapters that already run an event loop.
     """
 
-    sample_rate = DEFAULT_XAI_SAMPLE_RATE
+    sample_rate = DEFAULT_VENDORF_SAMPLE_RATE
 
     _RECV_TIMEOUT_S = 60  # a sentence of TTS should never gap this long
 
     @staticmethod
     def available() -> bool:
         try:
-            from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
+            from hermes_cli.auth_vendorf import resolve_vendorf_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as vendorf unavailable
             # Same ordering as the sync path: the subscription OAuth bearer
             # authorizes but 403s on metered TTS, so an explicit key wins (#87045).
-            return bool(str(resolve_xai_http_credentials(prefer_api_key=True).get("api_key") or "").strip())
+            return bool(str(resolve_vendorf_http_credentials(prefer_api_key=True).get("api_key") or "").strip())
         except Exception:
             return False
 
@@ -473,7 +473,7 @@ class XAIStreamer(StreamingTTSProvider):
         import threading
         from contextvars import copy_context
 
-        q: queue.Queue[object] = queue.Queue(maxsize=_XAI_QUEUE_MAX)
+        q: queue.Queue[object] = queue.Queue(maxsize=_VENDORF_QUEUE_MAX)
         done = object()
         stop = threading.Event()
 
@@ -486,7 +486,7 @@ class XAIStreamer(StreamingTTSProvider):
                 _put_unless_stopped(q, done, stop)
 
         threading.Thread(
-            target=copy_context().run, args=(_pump_thread,), name="xai-tts-pump", daemon=True
+            target=copy_context().run, args=(_pump_thread,), name="vendorf-tts-pump", daemon=True
         ).start()
         try:
             while True:
@@ -509,13 +509,13 @@ class XAIStreamer(StreamingTTSProvider):
 
         import websockets
 
-        from speech.synthesis.providers import DEFAULT_XAI_LANGUAGE, DEFAULT_XAI_VOICE_ID
-        from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
-        api_key = str(resolve_xai_http_credentials(prefer_api_key=True).get("api_key") or "").strip()
+        from speech.synthesis.providers import DEFAULT_VENDORF_LANGUAGE, DEFAULT_VENDORF_VOICE_ID
+        from hermes_cli.auth_vendorf import resolve_vendorf_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+        api_key = str(resolve_vendorf_http_credentials(prefer_api_key=True).get("api_key") or "").strip()
         if not api_key:
-            raise RuntimeError("No xAI credentials for streaming TTS")
-        voice = str(self.section.get("voice_id", DEFAULT_XAI_VOICE_ID)).strip() or DEFAULT_XAI_VOICE_ID
-        language = str(self.section.get("language", DEFAULT_XAI_LANGUAGE)).strip() or DEFAULT_XAI_LANGUAGE
+            raise RuntimeError("No vendorf credentials for streaming TTS")
+        voice = str(self.section.get("voice_id", DEFAULT_VENDORF_VOICE_ID)).strip() or DEFAULT_VENDORF_VOICE_ID
+        language = str(self.section.get("language", DEFAULT_VENDORF_LANGUAGE)).strip() or DEFAULT_VENDORF_LANGUAGE
         base = str(
             self.section.get("streaming_url") or "wss://api.x.ai/v1/tts"
         ).strip()
@@ -540,11 +540,11 @@ class XAIStreamer(StreamingTTSProvider):
                         ws.recv(), timeout=self._RECV_TIMEOUT_S
                     )
                 except TimeoutError:
-                    raise RuntimeError(f"xAI streaming TTS: no audio for {self._RECV_TIMEOUT_S}s")
+                    raise RuntimeError(f"vendorf streaming TTS: no audio for {self._RECV_TIMEOUT_S}s")
                 except websockets.exceptions.ConnectionClosedOK:
                     return  # clean close, with or without audio.done
                 except websockets.exceptions.ConnectionClosedError as exc:
-                    raise RuntimeError(f"xAI WS closed mid-stream: {exc}") from exc
+                    raise RuntimeError(f"vendorf WS closed mid-stream: {exc}") from exc
                 if isinstance(message, (bytes, bytearray, memoryview)):
                     continue  # the server speaks JSON; binary is not expected
                 try:
@@ -564,7 +564,7 @@ class XAIStreamer(StreamingTTSProvider):
                             # Returning exits the context manager, which
                             # closes the socket — we stop reading upstream.
                             logger.warning(
-                                "xAI streaming TTS exceeded %d bytes for one "
+                                "vendorf streaming TTS exceeded %d bytes for one "
                                 "sentence; closing upstream",
                                 _STREAM_SENTENCE_BYTE_CAP,
                             )
@@ -580,4 +580,4 @@ class XAIStreamer(StreamingTTSProvider):
                     detail = (
                         envelope.get("message") or envelope.get("error") or envelope
                     )
-                    raise RuntimeError(f"xAI streaming TTS error: {detail}")
+                    raise RuntimeError(f"vendorf streaming TTS error: {detail}")

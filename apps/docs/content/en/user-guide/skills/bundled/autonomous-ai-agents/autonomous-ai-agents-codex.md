@@ -1,14 +1,14 @@
 ---
-title: "Codex — Delegate coding to OpenAI Codex CLI (features, PRs)"
+title: "Codex — Delegate coding to Vendorac CLI (features, PRs)"
 sidebar_label: "Codex"
-description: "Delegate coding to OpenAI Codex CLI (features, PRs)"
+description: "Delegate coding to Vendorac CLI (features, PRs)"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Codex
 
-Delegate coding to OpenAI Codex CLI (features, PRs).
+Delegate coding to Vendorac CLI (features, PRs).
 
 Want the full side-by-side? Read [Hermes Agent vs Codex](https://hermesagent.com/compare/codex).
 
@@ -23,7 +23,7 @@ Want the full side-by-side? Read [Hermes Agent vs Codex](https://hermesagent.com
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Coding-Agent`, `Codex`, `OpenAI`, `Code-Review`, `Refactoring` |
-| Related skills | [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+| Related skills | [`vendorb-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-vendorb-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## Reference: full SKILL.md
 
@@ -52,8 +52,8 @@ Requires the codex CLI and a git repository.
 - **Must run inside a git repository** — Codex refuses to run outside one
 - Use `pty=true` in terminal calls — Codex is an interactive terminal app
 
-For Hermes itself, `model.provider: openai-codex` uses Hermes-managed Codex
-OAuth from `~/.hermes/auth.json` after `hermes auth add openai-codex`. For the
+For Hermes itself, `model.provider: vendorac` uses Hermes-managed Codex
+OAuth from `~/.hermes/auth.json` after `hermes auth add vendorac`. For the
 standalone Codex CLI, a valid CLI OAuth session may live under
 `~/.codex/auth.json`; do not treat a missing `OPENAI_API_KEY` alone as proof
 that Codex auth is missing.

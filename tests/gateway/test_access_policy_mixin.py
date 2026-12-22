@@ -1,6 +1,6 @@
 """Every own-policy adapter must reach the same allow/deny verdict for the same policy inputs.
 
-The predicates used to be hand-copied per-adapter bodies (weixin, qqbot, whatsapp, ...) that
+The predicates used to be hand-copied per-adapter bodies (vendoray, vendorbb, whatsapp, ...) that
 drifted on blank principals and scoped env reads; ``OwnAccessPolicyMixin`` is the single rule.
 """
 

@@ -271,13 +271,13 @@ class TestEditFormatSteering:
     def test_family_detection(self):
         assert cc._model_family("openai/gpt-5.4") == "patch"
         assert cc._model_family("openai/codex-mini") == "patch"
-        assert cc._model_family("anthropic/claude-opus-4.8") == "replace"
-        assert cc._model_family("anthropic/claude-sonnet-4") == "replace"
-        # Gemini + open-weight coding models (RL'd on str_replace-style
+        assert cc._model_family("vendora/vendorb-opus-4.8") == "replace"
+        assert cc._model_family("vendora/vendorb-sonnet-4") == "replace"
+        # Vendord + open-weight coding models (RL'd on str_replace-style
         # editors) steer to replace, not neutral.
         for m in (
-            "google/gemini-3-pro", "deepseek-v3.2", "qwen3-coder",
-            "moonshot/kimi-k2", "zai/glm-4.6", "nousresearch/hermes-4-405b",
+            "google/vendord-3-pro", "vendorad-v3.2", "vendorag3-coder",
+            "vendorae/vendoraf-k2", "vendorbl/vendoraj-4.6", "nousresearch/hermes-4-405b",
         ):
             assert cc._model_family(m) == "replace"
         # Unknown family and no model both fall through to neutral wording.

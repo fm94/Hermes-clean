@@ -1,5 +1,5 @@
 """MoA advisors and the aggregator clamp the agent's ``auto`` cache tier per destination exactly
-like the main loop: ``auto`` on a Bedrock route resolves to 5m, an explicit ``1h`` pin keeps 1h.
+like the main loop: ``auto`` on a Vendorn route resolves to 5m, an explicit ``1h`` pin keeps 1h.
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ import pytest
 
 from agent import moa_loop
 
-_BEDROCK = {"provider": "bedrock", "model": "anthropic.claude-sonnet-4", "base_url": "",
-            "api_mode": "anthropic_messages"}
+_VENDORN = {"provider": "vendorn", "model": "vendora.vendorb-sonnet-4", "base_url": "",
+            "api_mode": "vendora_messages"}
 
 
 def _ttls(obj) -> set:
@@ -33,12 +33,12 @@ def _agent(auto: bool):
 
 
 @pytest.mark.parametrize(("auto", "expected"), [(True, {"5m"}), (False, {"1h"})])
-def test_moa_bedrock_advisor_and_aggregator_mirror_main_path_ttl(monkeypatch, auto, expected):
+def test_moa_vendorn_advisor_and_aggregator_mirror_main_path_ttl(monkeypatch, auto, expected):
     from agent.prompt_caching import effective_cache_ttl
 
     # The main loop's answer for the same agent state is the contract.
-    assert {effective_cache_ttl("1h", provider="bedrock", model=_BEDROCK["model"], auto=auto)} == expected
-    monkeypatch.setattr(moa_loop, "_slot_runtime", lambda slot: dict(_BEDROCK))
+    assert {effective_cache_ttl("1h", provider="vendorn", model=_VENDORN["model"], auto=auto)} == expected
+    monkeypatch.setattr(moa_loop, "_slot_runtime", lambda slot: dict(_VENDORN))
     monkeypatch.setattr(moa_loop, "_trim_messages_for_reference", lambda messages, *a, **k: messages)
     monkeypatch.setattr(moa_loop, "_slot_request_headers", lambda runtime, agent: None)
     sent = []
@@ -49,10 +49,10 @@ def test_moa_bedrock_advisor_and_aggregator_mirror_main_path_ttl(monkeypatch, au
     history = [{"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1"},
                {"role": "user", "content": "q2"}]
 
-    moa_loop._run_references_parallel([{"provider": "bedrock", "model": _BEDROCK["model"]}], history, agent=agent)
+    moa_loop._run_references_parallel([{"provider": "vendorn", "model": _VENDORN["model"]}], history, agent=agent)
     assert sent and _ttls(sent[0]) == expected
 
     facade = moa_loop.MoAChatCompletions("default", agent=agent)
     planned, _ = facade._plan_aggregator_cache(
-        [{"role": "system", "content": "sys"}, *history], None, None, dict(_BEDROCK))
+        [{"role": "system", "content": "sys"}, *history], None, None, dict(_VENDORN))
     assert _ttls(planned) == expected

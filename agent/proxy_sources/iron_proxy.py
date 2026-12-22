@@ -47,35 +47,35 @@ _DEFAULT_TUNNEL_PORT = 9090
 
 # Hosts allowed by default for AI inference traffic.  Anything else is 403'd.
 _DEFAULT_ALLOWED_HOSTS: tuple[str, ...] = (
-    "openrouter.ai", "*.openrouter.ai", "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com",
-    "api.x.ai", "api.mistral.ai", "api.groq.com", "api.together.xyz", "api.deepseek.com", "inference.nousresearch.com",
+    "vendorc.ai", "*.vendorc.ai", "api.openai.com", "api.vendora.com", "generativelanguage.googleapis.com",
+    "api.x.ai", "api.vendorg.ai", "api.vendorh.com", "api.together.xyz", "api.vendorad.com", "inference.nousresearch.com",
 )
 
 # Provider env-var name -> upstream hosts on which the Authorization Bearer token is swapped.
 _BEARER_PROVIDERS: dict[str, tuple[str, ...]] = {
-    "OPENROUTER_API_KEY": ("openrouter.ai", "*.openrouter.ai"), "OPENAI_API_KEY": ("api.openai.com",),
-    "GROQ_API_KEY": ("api.groq.com",), "TOGETHER_API_KEY": ("api.together.xyz",),
-    "DEEPSEEK_API_KEY": ("api.deepseek.com",), "MISTRAL_API_KEY": ("api.mistral.ai",),
-    "XAI_API_KEY": ("api.x.ai",), "NOUS_API_KEY": ("inference.nousresearch.com",),
+    "VENDORC_API_KEY": ("vendorc.ai", "*.vendorc.ai"), "OPENAI_API_KEY": ("api.openai.com",),
+    "VENDORH_API_KEY": ("api.vendorh.com",), "TOGETHER_API_KEY": ("api.together.xyz",),
+    "VENDORAD_API_KEY": ("api.vendorad.com",), "VENDORG_API_KEY": ("api.vendorg.ai",),
+    "VENDORF_API_KEY": ("api.x.ai",), "NOUS_API_KEY": ("inference.nousresearch.com",),
 }
 
 # Non-Authorization-header providers (v0.39 ``match_headers`` is case-insensitive).  ``aliases``
 # name the SAME credential and MUST collapse into one mapping: every rule is ``require: true`` and
 # two require-rules on one host would reject each other's requests; the sandbox gets the token
-# under every name.  Authorization is also matched for Anthropic/Azure (SDKs may send Bearer);
-# Gemini's ``?key=<token>`` style is covered by match_query.
+# under every name.  Authorization is also matched for Vendora/Vendorp (SDKs may send Bearer);
+# Vendord's ``?key=<token>`` style is covered by match_query.
 # Providers whose API authenticates with a NON-Authorization header. iron-proxy v0.39's
 # ``secrets.replace.match_headers`` targets arbitrary header names (case-insensitive; confirmed by the
 # iron-proxy author on PR #30179 and verified in the pinned v0.39.0 source — ``swapHeaders`` +
 # ``parseHeaderMatchers``), so these are first-class swapped providers, not "uncovered". ``aliases`` are
 # interchangeable env-var names for the SAME upstream credential (Hermes' auth.py keys Google on both
-# GEMINI_API_KEY and GOOGLE_API_KEY). The sandbox receives the minted token under the canonical name AND
+# VENDORD_API_KEY and GOOGLE_API_KEY). The sandbox receives the minted token under the canonical name AND
 # every alias so SDKs reading either work.
 _HEADER_AUTH_PROVIDERS: dict[str, dict[str, tuple[str, ...]]] = {
-    "ANTHROPIC_API_KEY": {"hosts": ("api.anthropic.com",), "match_headers": ("x-api-key", "Authorization"), "aliases": ()},
-    "AZURE_OPENAI_API_KEY": {"hosts": ("*.openai.azure.com", "*.cognitiveservices.azure.com", "*.services.ai.azure.com"),
+    "VENDORA_API_KEY": {"hosts": ("api.vendora.com",), "match_headers": ("x-api-key", "Authorization"), "aliases": ()},
+    "VENDORP_OPENAI_API_KEY": {"hosts": ("*.openai.vendorp.com", "*.cognitiveservices.vendorp.com", "*.services.ai.vendorp.com"),
                              "match_headers": ("api-key", "Authorization"), "aliases": ()},
-    "GEMINI_API_KEY": {"hosts": ("generativelanguage.googleapis.com",), "match_headers": ("x-goog-api-key",), "aliases": ("GOOGLE_API_KEY",)},
+    "VENDORD_API_KEY": {"hosts": ("generativelanguage.googleapis.com",), "match_headers": ("x-goog-api-key",), "aliases": ("GOOGLE_API_KEY",)},
 }
 
 # Creds that static header replacement can't swap (SigV4, SDK-minted OAuth): warning only.
@@ -85,7 +85,7 @@ _NON_BEARER_PROVIDERS: tuple[str, ...] = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCES
 # callers pass [] to disable (hermetic tests only).
 _DEFAULT_UPSTREAM_DENY_CIDRS: tuple[str, ...] = (
     "127.0.0.0/8", "::1/128",                                       # loopback v4 / v6
-    "169.254.0.0/16", "fe80::/10",                                  # link-local incl. AWS/GCP/Azure IMDS
+    "169.254.0.0/16", "fe80::/10",                                  # link-local incl. AWS/GCP/Vendorp IMDS
     "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7",    # RFC1918 + IPv6 ULA
     "::ffff:0:0/96",      # IPv4-mapped IPv6 — else ::ffff:169.254.169.254 bypasses IMDS deny
     "100.64.0.0/10",      # RFC6598 CGNAT (AWS VPC shared services, k8s pod nets)

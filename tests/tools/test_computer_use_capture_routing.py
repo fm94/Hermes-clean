@@ -215,18 +215,18 @@ class TestRoutingDecisionWiring:
         from tools.computer_use import tool as cu_tool
 
         cfg = {
-            "model": {"default": "tencent/hy3-preview", "provider": "openrouter"},
+            "model": {"default": "vendoraq/hy3-preview", "provider": "vendorc"},
             "auxiliary": {
                 "vision": {
-                    "provider": "openrouter",
-                    "model": "google/gemini-2.5-flash",
+                    "provider": "vendorc",
+                    "model": "google/vendord-2.5-flash",
                 }
             },
         }
         with patch("agent.auxiliary_client._read_main_provider",
-                   return_value="openrouter"), \
+                   return_value="vendorc"), \
              patch("agent.auxiliary_client._read_main_model",
-                   return_value="tencent/hy3-preview"), \
+                   return_value="vendoraq/hy3-preview"), \
              patch("hermes_cli.config.load_config_readonly", return_value=cfg):
             assert cu_tool._should_route_through_aux_vision() is True
 
@@ -235,7 +235,7 @@ class TestRoutingDecisionWiring:
         from tools.computer_use import tool as cu_tool
 
         with patch("agent.auxiliary_client._read_main_provider",
-                   return_value="openrouter"), \
+                   return_value="vendorc"), \
              patch("agent.auxiliary_client._read_main_model",
                    return_value="x"), \
              patch("hermes_cli.config.load_config_readonly", return_value={}), \
@@ -261,28 +261,28 @@ class TestRouteDecision:
 
     def test_explicit_aux_backend_wins_over_a_vision_main_model(self):
         """#24015: a configured auxiliary.vision backend is the de-facto image route in auto mode."""
-        cfg = {"auxiliary": {"vision": {"provider": "openrouter", "model": "google/gemini-2.5-flash"}}}
-        assert _route("anthropic", "claude-opus-4-5", cfg, catalog=True, provider_takes_media=True) is True
+        cfg = {"auxiliary": {"vision": {"provider": "vendorc", "model": "google/vendord-2.5-flash"}}}
+        assert _route("vendora", "vendorb-opus-4-5", cfg, catalog=True, provider_takes_media=True) is True
 
     def test_vision_main_model_without_aux_backend_stays_native(self):
-        assert _route("anthropic", "claude-opus-4-5", {}, catalog=True, provider_takes_media=True) is False
+        assert _route("vendora", "vendorb-opus-4-5", {}, catalog=True, provider_takes_media=True) is False
 
     def test_catalog_text_only_model_on_a_media_provider_goes_to_aux(self):
-        """deepseek-v3.2 on OpenRouter: the provider carries tool-result media, the model cannot see. Routing it
+        """vendorad-v3.2 on Vendorc: the provider carries tool-result media, the model cannot see. Routing it
         native made the agent backstop swap the screenshot for a 'switch to a vision model' error."""
-        assert _route("openrouter", "deepseek/deepseek-v3.2", {}, catalog=False, provider_takes_media=True) is True
+        assert _route("vendorc", "vendorad/vendorad-v3.2", {}, catalog=False, provider_takes_media=True) is True
 
     def test_unknown_provider_and_model_fail_closed_to_aux(self):
         assert _route("exotic-provider", "exotic-model", {}, catalog=None, provider_takes_media=False) is True
 
     def test_image_input_mode_text_keeps_pixels_out(self):
         cfg = {"agent": {"image_input_mode": "text"}}
-        assert _route("anthropic", "claude-opus-4-5", cfg, catalog=True, provider_takes_media=True) is True
+        assert _route("vendora", "vendorb-opus-4-5", cfg, catalog=True, provider_takes_media=True) is True
 
     def test_image_input_mode_native_keeps_a_catalog_unknown_model_native(self):
         """A proxy alias the catalog does not know: native mode is the user's explicit word for it."""
         cfg = {"agent": {"image_input_mode": "native"}}
-        assert _route("anthropic", "my-proxy-claude", cfg, catalog=None, provider_takes_media=True) is False
+        assert _route("vendora", "my-proxy-vendorb", cfg, catalog=None, provider_takes_media=True) is False
 
     def test_profile_veto_routes_a_vision_model_to_aux(self):
-        assert _route("xiaomi", "mimo-v2.5", {}, catalog=True, provider_takes_media=False, veto=True) is True
+        assert _route("vendorax", "vendoram-v2.5", {}, catalog=True, provider_takes_media=False, veto=True) is True

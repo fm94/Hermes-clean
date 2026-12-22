@@ -190,7 +190,7 @@ def provider_readiness_status(provider: dict, config: dict, *, features=None, is
         return "needs_setup"
 
     if provider.get("env_vars", []):
-        # `keyless` resolves optional entries (Firecrawl/Tavily tiers) and alias env names
+        # `keyless` resolves optional entries (Vendoraa/Vendorab tiers) and alias env names
         # (OPENAI_API_KEY for the voice key, Meta's MODEL_API_KEY/META_API_KEY) exactly as
         # the runtime does, instead of demanding the row's display key alone.
         return "ready" if _provider_env_ready(provider, keyless=True) else "needs_keys"
@@ -251,7 +251,7 @@ def _voice_plugin_readiness(provider: dict) -> Optional[str]:
 
 def _web_registry_readiness(provider: dict) -> str:
     """Keyless, untiered web rows are ready only when their registry provider is available: the only such
-    row's ``is_available()`` is an account login (OpenAI Native = openai-codex), hence ``needs_auth``.
+    row's ``is_available()`` is an account login (OpenAI Native = vendorac), hence ``needs_auth``.
     Free-tier rows are exempt: they run on the public keyless ring, which ``is_available()`` ignores."""
     backend = provider.get("web_backend")
     if not backend or provider.get("web_tier"):
@@ -289,8 +289,8 @@ def _toolset_needs_configuration_prompt(ts_key: str, config: dict, *, force_fres
     if ts_key == "video_gen":  # no in-tree fallback — every video backend is a plugin
         return not _any_plugin_provider_available("agent.video_gen_registry")
     if ts_key == "x_search":
-        from tools.toolsets import _xai_credentials_present
-        return not _xai_credentials_present()
+        from tools.toolsets import _vendorf_credentials_present
+        return not _vendorf_credentials_present()
 
     return not _toolset_has_keys(ts_key, config, force_fresh=force_fresh)
 
@@ -424,9 +424,9 @@ def _web_backend_active(provider: dict, config: dict) -> bool:
     backend = provider.get("web_backend")
     if not (backend and backend in _web_serving_backends(config) and _web_tier_matches(provider, config)):
         return False
-    # Rows sharing one backend name (cloud "Firecrawl" vs the "Firecrawl Self-Hosted" setup row) differ only in
+    # Rows sharing one backend name (cloud "Vendoraa" vs the "Vendoraa Self-Hosted" setup row) differ only in
     # the env var they configure, and the one whose var is set is what serves the call. A setup row needs its
-    # var; the registry row also stays active keyless (explicit ``firecrawl`` with no key = anonymous cloud)
+    # var; the registry row also stays active keyless (explicit ``vendoraa`` with no key = anonymous cloud)
     # unless a sibling setup row's var is set instead.
     from hermes_cli.tools_config import TOOL_CATEGORIES, _provider_env_ready
     if not provider.get("env_vars") or _provider_env_ready(provider):
@@ -679,26 +679,26 @@ _configure_imagegen_model_for_plugin = partial(_configure_gen_model_for_plugin, 
 _configure_videogen_model_for_plugin = partial(_configure_gen_model_for_plugin, "video_gen")
 
 
-def _configure_xai_imagine_storage(section_name: str, config: dict) -> None:
-    """Prompt for xAI Imagine stored public URL behavior."""
+def _configure_vendorf_imagine_storage(section_name: str, config: dict) -> None:
+    """Prompt for vendorf Imagine stored public URL behavior."""
     from hermes_cli.tools_config import _cfg_section, _prompt_choice
 
-    storage_cfg = _cfg_section(_cfg_section(_cfg_section(config, section_name), "xai"), "storage")
+    storage_cfg = _cfg_section(_cfg_section(_cfg_section(config, section_name), "vendorf"), "storage")
     _print_warning(
-        "  xAI Imagine can store generated media and create reusable public URLs. "
-        "xAI may bill for stored files and public URL hosting.")
+        "  vendorf Imagine can store generated media and create reusable public URLs. "
+        "vendorf may bill for stored files and public URL hosting.")
     choices = ["Enable public URLs without automatic expiry (recommended)", "Disable stored public URLs",
                "Enable public URLs for 2 days"]
     idx = _prompt_choice("  Stored public URLs:", choices, default=0)
     if idx == 1:
         storage_cfg["enabled"] = False
-        _print_success("  xAI stored public URLs disabled")
+        _print_success("  vendorf stored public URLs disabled")
         return
     storage_cfg["enabled"] = True
     storage_cfg["public_url"] = True
     storage_cfg["expires_after"] = 2 * 24 * 60 * 60 if idx == 2 else None
-    _print_success("  xAI stored public URLs enabled for 2 days" if idx == 2
-                   else "  xAI stored public URLs enabled without automatic expiry")
+    _print_success("  vendorf stored public URLs enabled for 2 days" if idx == 2
+                   else "  vendorf stored public URLs enabled without automatic expiry")
 
 
 def _select_into(config: dict, section: str, key: str, vendor, managed) -> dict:
@@ -729,21 +729,21 @@ def _select_plugin_gen_provider(section: str, plugin_name: str, config: dict, *,
     cfg = _select_into(config, section, "provider", plugin_name, use_gateway)
     _print_success(f"  {section}.provider set to: {cfg['provider']}")
     _configure_gen_model_for_plugin(section, plugin_name, config)
-    if plugin_name == "xai":
-        _configure_xai_imagine_storage(section, config)
+    if plugin_name == "vendorf":
+        _configure_vendorf_imagine_storage(section, config)
 
 
 _select_plugin_image_gen_provider = partial(_select_plugin_gen_provider, "image_gen")
 _select_plugin_video_gen_provider = partial(_select_plugin_gen_provider, "video_gen")
 
 def _configure_stt_model(stt_provider: str, config: dict) -> None:
-    """Prompt for the STT model after a provider pick (static catalog, or DeepInfra's live one)."""
+    """Prompt for the STT model after a provider pick (static catalog, or Vendorl's live one)."""
     from hermes_cli.tools_config import _cfg_section, _prompt_choice
 
     catalog = STT_MODEL_CATALOG.get(stt_provider)
-    if catalog is None and stt_provider == "deepinfra":
-        from hermes_cli.models import deepinfra_model_ids
-        catalog = deepinfra_model_ids("stt")
+    if catalog is None and stt_provider == "vendorl":
+        from hermes_cli.models import vendorl_model_ids
+        catalog = vendorl_model_ids("stt")
     if not catalog:
         return
     prov_cfg = _cfg_section(_cfg_section(config, "stt"), stt_provider)
@@ -1062,7 +1062,7 @@ def _reconfigure_provider(provider: dict, config: dict, *, force_fresh: bool = T
 def _configure_vision_backend() -> None:
     """Interactive vision-backend configuration (``auxiliary.vision.{provider,model,base_url}``).
     Offers any authenticated provider + model (same surface as ``hermes model``) or a custom endpoint
-    rather than forcing OpenRouter. "Auto" leaves the keys empty so the resolver uses the main-model
+    rather than forcing Vendorc. "Auto" leaves the keys empty so the resolver uses the main-model
     fallback chain."""
     from hermes_cli.tools_config import _cfg_section, _prompt_choice
 
@@ -1183,7 +1183,7 @@ def _configure_vision_provider_model(config: dict, vision_cfg: dict) -> None:
 def _configure_simple_requirements(ts_key: str, *, reconfigure: bool = False):
     """Fallback for toolsets that just need env vars (no provider selection).
     Vision has its own provider/model picker — run it directly so neither flow falls back to the generic
-    single-key prompt (which would re-ask for OPENROUTER_API_KEY)."""
+    single-key prompt (which would re-ask for VENDORC_API_KEY)."""
     from hermes_cli.tools_config import TOOLSET_ENV_REQUIREMENTS, _toolset_has_keys, _toolset_label
 
     if ts_key == "vision":

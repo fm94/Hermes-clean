@@ -86,7 +86,7 @@ def bundled_dashboard_names() -> frozenset:
 
 def agent_overrides(root: Path) -> list[tuple[str, Path]]:
     """``(key, copy dir as discovered)`` for each agent-plugin winner under *root* that discovery accepts over a
-    bundled plugin with the same key (``resolve_manifest_winners``; category keys such as web/firecrawl too)."""
+    bundled plugin with the same key (``resolve_manifest_winners``; category keys such as web/vendoraa too)."""
     from hermes_cli.plugins_discovery import collect_directory_manifests, shadowed_bundled_manifests
 
     return sorted((key, Path(override.path))

@@ -17,8 +17,8 @@ def _make_cli(env_overrides=None, config_overrides=None, **kwargs):
 
     _clean_config = {
         "model": {
-            "default": "anthropic/claude-opus-4.6",
-            "base_url": "https://openrouter.ai/api/v1",
+            "default": "vendora/vendorb-opus-4.6",
+            "base_url": "https://vendorc.ai/api/v1",
             "provider": "auto",
         },
         "display": {"compact": False, "tool_progress": "all"},
@@ -108,12 +108,12 @@ class TestFallbackChainInit:
     def test_merges_new_and_legacy_fallback_config(self):
         cli = _make_cli(config_overrides={
             "fallback_providers": [
-                {"provider": "openrouter", "model": "anthropic/claude-sonnet-4.6"},
+                {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.6"},
             ],
             "fallback_model": {"provider": "nous", "model": "Hermes-4"},
         })
         assert cli._fallback_model == [
-            {"provider": "openrouter", "model": "anthropic/claude-sonnet-4.6"},
+            {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.6"},
             {"provider": "nous", "model": "Hermes-4"},
         ]
 
@@ -517,11 +517,11 @@ class TestNestedDictModelDefaultPairing:
                     "provider": "auto",
                 },
             },
-            provider="anthropic",
+            provider="vendora",
         )
         assert cli.model == "nested-default-model"
-        assert cli.requested_provider == "anthropic"
-        assert cli.provider == "anthropic"
+        assert cli.requested_provider == "vendora"
+        assert cli.provider == "vendora"
 
     def test_whoami_command_is_dispatched_and_prints_cli_access(self, capsys):
         """/whoami is advertised in classic CLI help and must not fall through.
@@ -542,8 +542,8 @@ class TestNestedDictModelDefaultPairing:
         cli = _make_cli(
             config_overrides={
                 "model": {
-                    "default": "anthropic/claude-opus-4.6",
-                    "provider": "anthropic",
+                    "default": "vendora/vendorb-opus-4.6",
+                    "provider": "vendora",
                 },
                 "providers": {
                     "nous": {
@@ -551,10 +551,10 @@ class TestNestedDictModelDefaultPairing:
                     },
                 },
             },
-            model="nous/deepseek-v4-pro",
+            model="nous/vendorad-v4-pro",
         )
 
-        assert cli.model == "deepseek-v4-pro"
+        assert cli.model == "vendorad-v4-pro"
         assert cli.requested_provider == "nous"
 
 
@@ -571,10 +571,10 @@ class TestRootLevelProviderOverride:
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
-            "provider": "opencode-go",  # stale root-level key
+            "provider": "vendorv-go",  # stale root-level key
             "model": {
-                "default": "google/gemini-3-flash-preview",
-                "provider": "openrouter",  # correct canonical key
+                "default": "google/vendord-3-flash-preview",
+                "provider": "vendorc",  # correct canonical key
             },
         }))
 
@@ -582,7 +582,7 @@ class TestRootLevelProviderOverride:
         monkeypatch.setattr(cli, "_hermes_home", hermes_home)
         cfg = cli.load_cli_config()
 
-        assert cfg["model"]["provider"] == "openrouter"
+        assert cfg["model"]["provider"] == "vendorc"
 
     def test_root_provider_used_as_fallback_when_model_provider_missing(self, tmp_path, monkeypatch):
         """Legacy root-level provider still populates model.provider in the CLI loader."""
@@ -594,9 +594,9 @@ class TestRootLevelProviderOverride:
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
-            "provider": "opencode-go",  # stale root key
+            "provider": "vendorv-go",  # stale root key
             "model": {
-                "default": "google/gemini-3-flash-preview",
+                "default": "google/vendord-3-flash-preview",
                 # no explicit model.provider — defaults provide "auto"
             },
         }))
@@ -605,7 +605,7 @@ class TestRootLevelProviderOverride:
         monkeypatch.setattr(cli, "_hermes_home", hermes_home)
         cfg = cli.load_cli_config()
 
-        assert cfg["model"]["provider"] == "opencode-go"
+        assert cfg["model"]["provider"] == "vendorv-go"
 
     def test_root_base_url_used_as_fallback_when_model_base_url_missing(self, tmp_path, monkeypatch):
         """Legacy root-level base_url still populates model.base_url in the CLI loader."""
@@ -619,7 +619,7 @@ class TestRootLevelProviderOverride:
         config_path.write_text(yaml.safe_dump({
             "base_url": "https://example.com/v1",
             "model": {
-                "default": "google/gemini-3-flash-preview",
+                "default": "google/vendord-3-flash-preview",
             },
         }))
 
@@ -658,7 +658,7 @@ class TestRootLevelProviderOverride:
         from hermes_cli.config import _normalize_root_model_keys
 
         config = {
-            "provider": "opencode-go",
+            "provider": "vendorv-go",
             "base_url": "https://example.com/v1",
             "model": {
                 "default": "some-model",
@@ -669,7 +669,7 @@ class TestRootLevelProviderOverride:
         assert "provider" not in result
         assert "base_url" not in result
         # Migrated into model section
-        assert result["model"]["provider"] == "opencode-go"
+        assert result["model"]["provider"] == "vendorv-go"
         assert result["model"]["base_url"] == "https://example.com/v1"
 
     def test_normalize_root_model_keys_does_not_override_existing(self):
@@ -756,11 +756,11 @@ class TestRootLevelProviderOverride:
         result = _normalize_root_model_keys({
             "model": {
                 "default": {"provider": "nous", "model": "nested-default-model"},
-                "provider": "anthropic",
+                "provider": "vendora",
             },
         })
         assert result["model"]["default"] == "nested-default-model"
-        assert result["model"]["provider"] == "anthropic"
+        assert result["model"]["provider"] == "vendora"
 
     def test_nested_dict_model_alias_flattens_to_default(self):
         """dict model.model alias also flattens (default > model > name)."""
@@ -789,14 +789,14 @@ class TestRootLevelProviderOverride:
 
         monkeypatch.setattr(config_providers, "_PROVIDER_NORMALIZE_WARNED", set())
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({"model": {
-            model_key: {"model": "x/y", "provider": "openrouter", "newer_field": "keepme",
+            model_key: {"model": "x/y", "provider": "vendorc", "newer_field": "keepme",
                         "name": "discarded-name-value", "base_url": "https://nested.example/v1"},
             "base_url": "https://outer.example/v1",
         }}), encoding="utf-8")
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
             save_config(load_config())
         model = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))["model"]
-        assert model["default"] == "x/y" and model["provider"] == "openrouter"
+        assert model["default"] == "x/y" and model["provider"] == "vendorc"
         assert "newer_field" not in model
         assert caplog.text.count(f"unsupported model.{model_key}.newer_field") == 1
         assert caplog.text.count(f"unsupported model.{model_key}.base_url") == 1
@@ -857,14 +857,14 @@ class TestPluginToolsetStartupValidation:
 @pytest.mark.parametrize(
     "env, expected",
     [
-        ({"OPENROUTER_API_KEY": "", "OPENAI_API_KEY": "fake-openai-project-key"}, ""),
-        ({"OPENROUTER_API_KEY": "", "OPENAI_API_KEY": "sk-or-v1-fake-in-openai-var"}, "sk-or-v1-fake-in-openai-var"),
-        ({"OPENROUTER_API_KEY": "sk-or-v1-fake-router", "OPENAI_API_KEY": "fake-openai-project-key"}, "sk-or-v1-fake-router"),
+        ({"VENDORC_API_KEY": "", "OPENAI_API_KEY": "fake-openai-project-key"}, ""),
+        ({"VENDORC_API_KEY": "", "OPENAI_API_KEY": "sk-or-v1-fake-in-openai-var"}, "sk-or-v1-fake-in-openai-var"),
+        ({"VENDORC_API_KEY": "sk-or-v1-fake-router", "OPENAI_API_KEY": "fake-openai-project-key"}, "sk-or-v1-fake-router"),
     ],
-    ids=["real-openai-key-not-seeded", "sk-or-in-openai-var", "openrouter-key-wins"],
+    ids=["real-openai-key-not-seeded", "sk-or-in-openai-var", "vendorc-key-wins"],
 )
-def test_openrouter_startup_key_never_holds_a_real_openai_key(env, expected):
+def test_vendorc_startup_key_never_holds_a_real_openai_key(env, expected):
     # The startup key can reach /model before the first turn resolves runtime,
-    # so it must already follow the sk-or- gate for openrouter.ai.
+    # so it must already follow the sk-or- gate for vendorc.ai.
     cli = _make_cli(env_overrides=env)
     assert (cli.api_key or "") == expected

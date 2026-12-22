@@ -1,4 +1,4 @@
-"""``async_rewake`` shell hooks (Claude Code ``asyncRewake``): the hook runs in the background, the
+"""``async_rewake`` shell hooks (Vendorb Code ``asyncRewake``): the hook runs in the background, the
 event never waits for it, and exit 2 wakes the session that fired it.
 
 Real hook processes, no mocked spawn: background lifetime, process-group kills and the routed
@@ -526,7 +526,7 @@ def test_never_started_where_the_wake_could_not_be_routed(tmp_path):
 
 @pytest.mark.parametrize("event, entry, rewake_on, timeout", [
     ("post_llm_call", {"async_rewake": True}, True, spec.DEFAULT_REWAKE_TIMEOUT_SECONDS),
-    ("post_llm_call", {"asyncRewake": True, "timeout": 7200}, True, 7200),  # Claude Code spelling; past the sync cap
+    ("post_llm_call", {"asyncRewake": True, "timeout": 7200}, True, 7200),  # Vendorb Code spelling; past the sync cap
     ("post_llm_call", {"async_rewake": True, "timeout": 10**6}, True, spec.MAX_REWAKE_TIMEOUT_SECONDS),
     ("post_tool_call", {"async_rewake": True, "fail_closed": True}, True, spec.DEFAULT_REWAKE_TIMEOUT_SECONDS),
     ("post_llm_call", {"async_rewake": "yes"}, False, spec.DEFAULT_TIMEOUT_SECONDS),  # not a boolean: synchronous

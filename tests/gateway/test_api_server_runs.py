@@ -366,7 +366,7 @@ class TestStartRun:
                     "model_routes": {
                         "alias": {
                             "model": "route/model",
-                            "provider": "openrouter",
+                            "provider": "vendorc",
                         }
                     }
                 },
@@ -380,7 +380,7 @@ class TestStartRun:
                     json={
                         "input": "hello",
                         "model": "alias",
-                        "provider": "minimax",
+                        "provider": "vendorak",
                     },
                 )
                 data = await resp.json()
@@ -459,8 +459,8 @@ class TestStartRun:
                     "/v1/runs",
                     json={
                         "input": "hello",
-                        "model": "MiniMax-M3",
-                        "provider": "minimax",
+                        "model": "Vendorak-M3",
+                        "provider": "vendorak",
                         "model_options": model_options,
                     },
                 )
@@ -471,8 +471,8 @@ class TestStartRun:
                     await asyncio.sleep(0.05)
 
         kwargs = mock_create.call_args.kwargs
-        assert kwargs["requested_model"] == "MiniMax-M3"
-        assert kwargs["requested_provider"] == "minimax"
+        assert kwargs["requested_model"] == "Vendorak-M3"
+        assert kwargs["requested_provider"] == "vendorak"
         assert kwargs["model_options"] == model_options
 
 
@@ -563,7 +563,7 @@ class TestRunStatus:
             with patch.object(adapter, "_create_agent") as mock_create:
                 mock_agent = MagicMock()
                 mock_agent.run_conversation.return_value = {"final_response": "done"}
-                mock_agent.provider = "openai-codex"
+                mock_agent.provider = "vendorac"
                 mock_agent.model = "gpt-5.6-luna"
                 mock_agent.session_prompt_tokens = 100
                 mock_agent.session_completion_tokens = 5
@@ -572,7 +572,7 @@ class TestRunStatus:
                 mock_agent.session_cache_write_tokens = 11
                 mock_create.return_value = mock_agent
 
-                resp = await cli.post("/v1/runs", json={"input": "hello", "model": "deepseek-v4-pro"})
+                resp = await cli.post("/v1/runs", json={"input": "hello", "model": "vendorad-v4-pro"})
                 run_id = (await resp.json())["run_id"]
 
                 for _ in range(40):
@@ -583,11 +583,11 @@ class TestRunStatus:
 
                 assert status["status"] == "completed"
                 # Top-level model still echoes the request; the served pair is disclosed alongside.
-                assert status["model"] == "deepseek-v4-pro"
+                assert status["model"] == "vendorad-v4-pro"
                 # Canonical api_server runtime shape (same as /v1/chat/completions), not a thinner twin.
                 assert status["runtime"] == {
-                    "provider": "openai-codex", "model": "gpt-5.6-luna", "route_source": "raw_request",
-                    "requested": {"provider": "", "model": "deepseek-v4-pro"},
+                    "provider": "vendorac", "model": "gpt-5.6-luna", "route_source": "raw_request",
+                    "requested": {"provider": "", "model": "vendorad-v4-pro"},
                 }
                 assert status["usage"] == {
                     "input_tokens": 100, "output_tokens": 5, "total_tokens": 105,
@@ -741,7 +741,7 @@ class TestRunEvents:
             with patch.object(adapter, "_create_agent") as mock_create:
                 mock_agent = MagicMock()
                 mock_agent.run_conversation.return_value = {"final_response": "served"}
-                mock_agent.provider = "openai-codex"
+                mock_agent.provider = "vendorac"
                 mock_agent.model = "gpt-5.6-luna"
                 mock_agent.session_prompt_tokens = 774050
                 mock_agent.session_completion_tokens = 6286
@@ -750,7 +750,7 @@ class TestRunEvents:
                 mock_agent.session_cache_write_tokens = 42
                 mock_create.return_value = mock_agent
 
-                resp = await cli.post("/v1/runs", json={"input": "hello", "model": "deepseek-v4-pro"})
+                resp = await cli.post("/v1/runs", json={"input": "hello", "model": "vendorad-v4-pro"})
                 run_id = (await resp.json())["run_id"]
 
                 events_resp = await cli.get(f"/v1/runs/{run_id}/events")
@@ -768,9 +768,9 @@ class TestRunEvents:
                             completed = payload
                             break
                 assert completed is not None, "run.completed event missing from stream"
-                assert completed["runtime"]["provider"] == "openai-codex"
+                assert completed["runtime"]["provider"] == "vendorac"
                 assert completed["runtime"]["model"] == "gpt-5.6-luna"
-                assert completed["runtime"]["requested"]["model"] == "deepseek-v4-pro"
+                assert completed["runtime"]["requested"]["model"] == "vendorad-v4-pro"
                 assert completed["usage"]["cache_read_tokens"] == 650000
                 assert completed["usage"]["cache_write_tokens"] == 42
 

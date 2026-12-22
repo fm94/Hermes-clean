@@ -41,9 +41,9 @@ class _FeatureSpec:
 
 _FEATURES: dict[str, _FeatureSpec] = {
     "web": _FeatureSpec(
-        "Web tools", True, "firecrawl", "firecrawl", ("web", "backend"),
-        "Web search & extract", "Firecrawl/Exa/Parallel/Tavily/Perplexity/Keenable key or SearXNG",
-        ("PARALLEL_API_KEY", "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL"),
+        "Web tools", True, "vendoraa", "vendoraa", ("web", "backend"),
+        "Web search & extract", "Vendoraa/Exa/Parallel/Vendorab/Vendorj/Keenable key or SearXNG",
+        ("PARALLEL_API_KEY", "VENDORAB_API_KEY", "VENDORJ_API_KEY", "VENDORAA_API_KEY", "VENDORAA_API_URL"),
     ),
     "image_gen": _FeatureSpec(
         "Image generation", True, "fal", "fal-queue", ("image_gen", "provider"), "Image generation", "FAL key",
@@ -53,11 +53,11 @@ _FEATURES: dict[str, _FeatureSpec] = {
     ),
     "tts": _FeatureSpec(
         "OpenAI TTS", True, "openai-audio", "openai-audio", ("tts", "provider"),
-        "Text-to-speech (OpenAI TTS)", "OpenAI/ElevenLabs key", ("ELEVENLABS_API_KEY",),
+        "Text-to-speech (OpenAI TTS)", "OpenAI/Vendorz key", ("VENDORZ_API_KEY",),
     ),
     "stt": _FeatureSpec(
         "Speech-to-text", True, "openai-audio", "openai-audio", ("stt", "provider"),
-        "Speech-to-text (OpenAI Whisper)", "OpenAI/Groq/Mistral key", ("GROQ_API_KEY", "MISTRAL_API_KEY"),
+        "Speech-to-text (OpenAI Whisper)", "OpenAI/Vendorh/Vendorg key", ("VENDORH_API_KEY", "VENDORG_API_KEY"),
     ),
     "browser": _FeatureSpec(
         "Browser automation", True, "browser-use", "browser-use", ("browser", "cloud_provider"),
@@ -207,15 +207,15 @@ def _local_browser_runnable(browser_cfg: dict[str, object]) -> bool:
 # kind -> (default provider, provider -> display label)
 _PROVIDER_LABELS = {
     "browser": ("local", {
-        "browserbase": "Browserbase", "browser-use": "Browser Use", "firecrawl": "Firecrawl",
+        "browserbase": "Browserbase", "browser-use": "Browser Use", "vendoraa": "Vendoraa",
         "local": "Local browser",
     }),
     "tts": ("edge", {
-        "openai": "OpenAI TTS", "elevenlabs": "ElevenLabs", "edge": "Edge TTS", "xai": "xAI TTS",
-        "mistral": "Mistral Voxtral TTS", "neutts": "NeuTTS",
+        "openai": "OpenAI TTS", "vendorz": "Vendorz", "edge": "Edge TTS", "vendorf": "vendorf TTS",
+        "vendorg": "Vendorg Voxtral TTS", "neutts": "NeuTTS",
     }),
     "stt": ("local", {
-        "openai": "OpenAI Whisper", "groq": "Groq Whisper", "mistral": "Mistral Voxtral Transcribe",
+        "openai": "OpenAI Whisper", "vendorh": "Vendorh Whisper", "vendorg": "Vendorg Voxtral Transcribe",
         "local": "Local faster-whisper",
     }),
 }
@@ -257,25 +257,25 @@ def _state(key: str, **fields) -> NousFeatureState:
     return NousFeatureState(key, spec.label, spec.included_by_default, **fields)
 
 
-def _web_feature(web_cfg: dict[str, object], tool_enabled: bool, managed: bool, web_gw: bool, direct_firecrawl: bool) -> NousFeatureState:
+def _web_feature(web_cfg: dict[str, object], tool_enabled: bool, managed: bool, web_gw: bool, direct_vendoraa: bool) -> NousFeatureState:
     # Per-capability overrides decide the active search/extract backend independently of web.backend.
     backend, search_backend, extract_backend = (_norm(web_cfg.get(k)) for k in ("backend", "search_backend", "extract_backend"))
-    # The "nous" selection is serviced by Firecrawl — normalize so downstream vendor checks hold.
+    # The "nous" selection is serviced by Vendoraa — normalize so downstream vendor checks hold.
     if backend == "nous" or web_gw:
-        backend = "firecrawl"
+        backend = "vendoraa"
     # Direct readiness per vendor; a stored managed selection suppresses direct credentials.
-    # Keyless Tavily is opt-in: selecting it writes web.backend (or a per-capability override).
+    # Keyless Vendorab is opt-in: selecting it writes web.backend (or a per-capability override).
     direct = {
         "exa": _any_env("EXA_API_KEY") and not web_gw,
-        "firecrawl": direct_firecrawl,
+        "vendoraa": direct_vendoraa,
         "parallel": _any_env("PARALLEL_API_KEY") and not web_gw,
-        "tavily": (_any_env("TAVILY_API_KEY") or "tavily" in {backend, search_backend, extract_backend}) and not web_gw,
-        "perplexity": _any_env("PERPLEXITY_API_KEY") and not web_gw,
+        "vendorab": (_any_env("VENDORAB_API_KEY") or "vendorab" in {backend, search_backend, extract_backend}) and not web_gw,
+        "vendorj": _any_env("VENDORJ_API_KEY") and not web_gw,
         "searxng": _any_env("SEARXNG_URL"),
     }
     web_managed = managed and (
-        (backend == "firecrawl" and not direct_firecrawl) or "nous" in {search_backend, extract_backend})
-    active = web_managed or direct.get(backend) or direct.get(search_backend) or (extract_backend in ("tavily", "perplexity") and direct[extract_backend])
+        (backend == "vendoraa" and not direct_vendoraa) or "nous" in {search_backend, extract_backend})
+    active = web_managed or direct.get(backend) or direct.get(search_backend) or (extract_backend in ("vendorab", "vendorj") and direct[extract_backend])
     return _state(
         "web", available=bool(managed or any(direct.values())), active=bool(tool_enabled and active),
         managed_by_nous=web_managed, toolset_enabled=tool_enabled,
@@ -329,7 +329,7 @@ def _audio_features(
     direct_openai_tts, direct_openai_stt = audio_key and not tts_gw, audio_key and not stt_gw
     tts_available = bool({
         "edge": True, "neutts": True, "openai": managed["tts"] or direct_openai_tts,
-        "elevenlabs": _any_env("ELEVENLABS_API_KEY") and not tts_gw, "mistral": _any_env("MISTRAL_API_KEY"),
+        "vendorz": _any_env("VENDORZ_API_KEY") and not tts_gw, "vendorg": _any_env("VENDORG_API_KEY"),
     }.get(tts_current, False))
     tts = _state(
         "tts", available=tts_available, active=bool(tts_tool_enabled and tts_available),
@@ -343,7 +343,7 @@ def _audio_features(
     # status never flags it "tool disabled".
     stt_available = bool({
         "local": _local_stt_backend_available() and not stt_gw, "openai": managed["stt"] or direct_openai_stt,
-        "groq": _any_env("GROQ_API_KEY") and not stt_gw, "mistral": _any_env("MISTRAL_API_KEY") and not stt_gw,
+        "vendorh": _any_env("VENDORH_API_KEY") and not stt_gw, "vendorg": _any_env("VENDORG_API_KEY") and not stt_gw,
     }.get(stt_current, False))
     stt = _state(
         "stt", available=stt_available, active=stt_available, toolset_enabled=True,
@@ -355,7 +355,7 @@ def _audio_features(
 
 
 def _browser_feature(
-    browser_cfg: dict[str, object], tool_enabled: bool, managed: bool, browser_gw: bool, direct_firecrawl: bool,
+    browser_cfg: dict[str, object], tool_enabled: bool, managed: bool, browser_gw: bool, direct_vendoraa: bool,
 ) -> NousFeatureState:
     """Resolve browser availability using the same precedence as runtime."""
     explicit = "cloud_provider" in browser_cfg
@@ -371,7 +371,7 @@ def _browser_feature(
     if explicit:
         cloud_available = {
             "browserbase": local_available and direct_browserbase,
-            "browser-use": local_available and (managed or direct_browser_use), "firecrawl": local_available and direct_firecrawl,
+            "browser-use": local_available and (managed or direct_browser_use), "vendoraa": local_available and direct_vendoraa,
         }
         current = provider if provider in cloud_available else "local"
         available = bool(cloud_available.get(current, local_runnable))
@@ -440,7 +440,7 @@ def get_nous_subscription_features(config: Optional[dict[str, object]] = None, *
         )
         for key, spec in _FEATURES.items()
     }
-    direct_firecrawl = _any_env("FIRECRAWL_API_KEY", "FIRECRAWL_API_URL") and not use_gateway["web"]
+    direct_vendoraa = _any_env("VENDORAA_API_KEY", "VENDORAA_API_URL") and not use_gateway["web"]
     fal_configured = fal_key_is_configured()
     tts, stt = _audio_features(_section(config, "tts"), _section(config, "stt"), enabled["tts"], managed, selected, use_gateway)
 
@@ -448,13 +448,13 @@ def get_nous_subscription_features(config: Optional[dict[str, object]] = None, *
         return _fal_feature(key, enabled[key], fal_configured and not use_gateway[key], managed[key], selected[key])
 
     features = {  # insertion order == _FEATURE_ORDER
-        "web": _web_feature(_section(config, "web"), enabled["web"], managed["web"], use_gateway["web"], direct_firecrawl),
+        "web": _web_feature(_section(config, "web"), enabled["web"], managed["web"], use_gateway["web"], direct_vendoraa),
         "image_gen": _fal("image_gen"),
         "video_gen": _fal("video_gen"),
         "tts": tts,
         "stt": stt,
         "browser": _browser_feature(
-            _section(config, "browser"), enabled["browser"], managed["browser"], use_gateway["browser"], direct_firecrawl,
+            _section(config, "browser"), enabled["browser"], managed["browser"], use_gateway["browser"], direct_vendoraa,
         ),
         "modal": _modal_feature(_section(config, "terminal"), enabled["terminal"], managed["modal"], managed_tools_flag),
     }
@@ -521,14 +521,14 @@ def _get_gateway_direct_credentials() -> dict[str, bool]:
     fal_direct = fal_key_is_configured()
     audio_direct = bool(resolve_openai_audio_api_key())
     return {
-        "web": _any_env("FIRECRAWL_API_KEY", "FIRECRAWL_API_URL", "PARALLEL_API_KEY", "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "EXA_API_KEY", "SEARXNG_URL"),
+        "web": _any_env("VENDORAA_API_KEY", "VENDORAA_API_URL", "PARALLEL_API_KEY", "VENDORAB_API_KEY", "VENDORJ_API_KEY", "EXA_API_KEY", "SEARXNG_URL"),
         # Env-configured keyless local backend: a reachable self-hosted SearXNG is a working web setup even
         # with no stored selection (the autodetect cascade in tools/web_tools.py picks it up), so it must
         # not be classified "unconfigured" and pre-checked (#92647).
         "image_gen": fal_direct,
         "video_gen": fal_direct,
-        "tts": audio_direct or _any_env("ELEVENLABS_API_KEY"),
-        "stt": audio_direct or _any_env("GROQ_API_KEY", "MISTRAL_API_KEY"),
+        "tts": audio_direct or _any_env("VENDORZ_API_KEY"),
+        "stt": audio_direct or _any_env("VENDORH_API_KEY", "VENDORG_API_KEY"),
         "browser": (
             _any_env("BROWSER_USE_API_KEY", "CAMOFOX_URL")
             or bool(get_env_value("BROWSERBASE_API_KEY") and get_env_value("BROWSERBASE_PROJECT_ID"))

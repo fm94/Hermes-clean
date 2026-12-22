@@ -8,7 +8,7 @@ the provider had just cached and the prompt cache collapsed to the system prompt
 from types import SimpleNamespace
 
 from agent import moa_loop
-from agent.anthropic_message_convert import convert_messages_to_anthropic
+from agent.vendora_message_convert import convert_messages_to_vendora
 
 
 def test_attach_reference_guidance_never_mutates_the_trailing_user_turn():
@@ -50,8 +50,8 @@ def test_prepared_aggregator_requests_share_a_byte_identical_prefix_across_itera
     assert second[-1] == first[-1] == {"role": "user", "content": guidance}
 
 
-def test_anthropic_wire_keeps_the_task_block_byte_stable_with_guidance_as_its_own_block():
-    """Anthropic Messages merges adjacent user turns; the merge must keep ``user(task)`` as an
+def test_vendora_wire_keeps_the_task_block_byte_stable_with_guidance_as_its_own_block():
+    """Vendora Messages merges adjacent user turns; the merge must keep ``user(task)`` as an
     unchanged text block and add the guidance AFTER it, never fold both into one string
     (``"task\\n<guidance>"``) — otherwise the prefix diverges at the task on iteration 1 of every turn."""
     guidance = "[Mixture of Agents reference context]\nadvice"
@@ -66,8 +66,8 @@ def test_anthropic_wire_keeps_the_task_block_byte_stable_with_guidance_as_its_ow
     ]
     moa_loop._attach_reference_guidance(iteration_2, guidance)
 
-    _, first = convert_messages_to_anthropic(iteration_1)
-    _, second = convert_messages_to_anthropic(iteration_2)
+    _, first = convert_messages_to_vendora(iteration_1)
+    _, second = convert_messages_to_vendora(iteration_2)
 
     assert first[0]["content"] == [{"type": "text", "text": "task"}, {"type": "text", "text": guidance}]
     assert second[0]["content"] == "task"

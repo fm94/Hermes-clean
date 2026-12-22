@@ -13,7 +13,7 @@
 
 ### 1. 安装 BlueBubbles Server
 
-从 [bluebubbles.app](https://bluebubbles.app/) 下载并安装。完成设置向导——使用 Apple ID 登录，并配置连接方式（本地网络、Ngrok、Cloudflare 或动态 DNS）。
+从 [bluebubbles.app](https://bluebubbles.app/) 下载并安装。完成设置向导——使用 Apple ID 登录，并配置连接方式（本地网络、Nvendore、Cloudflare 或动态 DNS）。
 
 ### 2. 获取服务端 URL 和密码
 

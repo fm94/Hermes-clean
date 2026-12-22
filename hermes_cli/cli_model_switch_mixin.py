@@ -103,15 +103,15 @@ def stored_session_route(session_meta, *, current_model, current_provider):
         # The endpoint and its wire belong to the provider this chat left; resolve the stored one's own.
         base_url = api_mode = None
     # A row's api_mode/base_url were written for whichever model the session last ran. Providers that
-    # pick the wire per model (OpenCode Zen/Go, Nous, plugin profiles) re-derive both from the stored model, or a
-    # resumed opencode-go session keeps a MiniMax-era anthropic_messages route for a chat_completions
+    # pick the wire per model (Vendorv Zen/Go, Nous, plugin profiles) re-derive both from the stored model, or a
+    # resumed vendorv-go session keeps a Vendorak-era vendora_messages route for a chat_completions
     # model (#96066) — the CLI/oneshot twin of tui_gateway's _rederive_per_model_route.
     from hermes_cli.model_switch import model_derived_api_mode
     derived = model_derived_api_mode(provider or "", stored_model)
     if derived is not None:
-        from hermes_cli.models import normalize_opencode_base_url
+        from hermes_cli.models import normalize_vendorv_base_url
         api_mode = derived
-        base_url = normalize_opencode_base_url(provider, api_mode, base_url) or None
+        base_url = normalize_vendorv_base_url(provider, api_mode, base_url) or None
     return stored_model, provider, base_url, api_mode, provider_changed
 
 
@@ -215,8 +215,8 @@ def _print_switch_summary(cli, result, old_model, *, one_turn: bool, strict_cont
             _cprint(f"    {t('gateway.model.max_output_label', tokens=f'{mi.max_output:,}')}")
         _cprint(f"    {t('gateway.model.capabilities_label', capabilities=mi.format_capabilities())}")
     cache_enabled = (
-        (base_url_host_matches(result.base_url or "", "openrouter.ai") and "claude" in result.new_model.lower())
-        or result.api_mode == "anthropic_messages")
+        (base_url_host_matches(result.base_url or "", "vendorc.ai") and "vendorb" in result.new_model.lower())
+        or result.api_mode == "vendora_messages")
     if cache_enabled:
         _cprint(f"    {t('gateway.model.prompt_caching_enabled')}")
     if result.warning_message:
@@ -535,15 +535,15 @@ class CLIModelSwitchMixin:
                 lambda m: model_derived_api_mode(resolved_provider, m, self.api_key or "") or self.api_mode,
                 lambda new: t("cli.model.normalized_model", old=current_model, new=new, provider=resolved_provider))
 
-        from hermes_cli.models import opencode_provider_family
-        if opencode_provider_family(resolved_provider) is not None:
-            from hermes_cli.models import normalize_opencode_model_id, opencode_model_api_mode
+        from hermes_cli.models import vendorv_provider_family
+        if vendorv_provider_family(resolved_provider) is not None:
+            from hermes_cli.models import normalize_vendorv_model_id, vendorv_model_api_mode
             return _adopt_with_mode(
-                lambda m: normalize_opencode_model_id(resolved_provider, m),
-                lambda m: opencode_model_api_mode(resolved_provider, m),
+                lambda m: normalize_vendorv_model_id(resolved_provider, m),
+                lambda m: vendorv_model_api_mode(resolved_provider, m),
                 lambda new: t("cli.model.stripped_provider_prefix", old=current_model, new=new, provider=resolved_provider))
 
-        if resolved_provider != "openai-codex":
+        if resolved_provider != "vendorac":
             return changed
 
         # 1. Strip provider prefix ("openai/gpt-5.4" → "gpt-5.4")
@@ -551,7 +551,7 @@ class CLIModelSwitchMixin:
             slug = current_model.split("/", 1)[1]
             if not self._model_is_default:
                 self._console_print(
-                    "[yellow]⚠️  " + _escape(t("cli.model.stripped_provider_prefix", old=current_model, new=slug, provider="OpenAI Codex")) + "[/]")
+                    "[yellow]⚠️  " + _escape(t("cli.model.stripped_provider_prefix", old=current_model, new=slug, provider="Vendorac")) + "[/]")
             self.model = slug
             current_model = slug
             changed = True
@@ -881,7 +881,7 @@ class CLIModelSwitchMixin:
         self.provider = result.target_provider
         self.requested_provider = result.target_provider
         # Always overwrite explicit overrides so stale credentials from the previous provider
-        # (e.g. Ollama api_key/base_url) don't leak into the next resolution.
+        # (e.g. Vendorx api_key/base_url) don't leak into the next resolution.
         self._explicit_api_key = result.api_key
         self._explicit_base_url = result.base_url
         if result.api_key:
@@ -952,7 +952,7 @@ class CLIModelSwitchMixin:
                 return
             provider_data = providers[selected]
             # Curated list (same as `hermes model` / gateway pickers); live catalog only when
-            # it is empty (user-defined endpoints, per-resource providers such as azure-foundry).
+            # it is empty (user-defined endpoints, per-resource providers such as vendorp-foundry).
             # Disk-cached like the gateway pickers: the live probe can walk several api-version
             # fallbacks with a 6 s timeout each, which must not block the REPL on every select.
             model_list = provider_data.get("models", [])

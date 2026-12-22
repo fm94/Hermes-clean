@@ -252,31 +252,31 @@ def test_real_responses_cross_turn_collisions_are_uniquified_at_both_mint_sites(
                 if "Could not uniquify duplicate tool call id" in record.getMessage()]
 
 
-@pytest.mark.parametrize("provider", ["anthropic", "bedrock"])
-# Dotted ids are sanitized in captured Anthropic blocks but not in tool calls.
+@pytest.mark.parametrize("provider", ["vendora", "vendorn"])
+# Dotted ids are sanitized in captured Vendora blocks but not in tool calls.
 @pytest.mark.parametrize("ids", [("call_0", "call_0"), ("chatcmpl-tool-aa", "chatcmpl-tool-bb"),
                                  ("chatcmpl-tool-a.0", "chatcmpl-tool-b.1")])
 def test_native_replay_uses_final_ids_after_history_and_batch_collisions(provider, ids):
-    from agent.anthropic_message_convert import convert_messages_to_anthropic
-    from agent.bedrock_adapter import convert_messages_to_converse
-    from agent.transports.anthropic import AnthropicTransport
-    from agent.transports.bedrock import BedrockTransport
+    from agent.vendora_message_convert import convert_messages_to_vendora
+    from agent.vendorn_adapter import convert_messages_to_converse
+    from agent.transports.vendora import VendoraTransport
+    from agent.transports.vendorn import VendornTransport
     from agent.turn_tool_validation import validate_tool_calls
 
     agent = _agent()
     prior = _mint([_tool_call(i, n) for n, i in enumerate(ids)])
     history = [{"role": "assistant", "tool_calls": prior}]
     before = copy.deepcopy(history)
-    if provider == "anthropic":
+    if provider == "vendora":
         blocks = [SimpleNamespace(type="thinking", thinking="plan", signature="signed")]
         blocks.extend(SimpleNamespace(type="tool_use", id=i, name="read_file", input={"path": str(n)})
                       for n, i in enumerate(ids))
-        msg = AnthropicTransport().normalize_response(SimpleNamespace(content=blocks, stop_reason="tool_use", usage=None))
+        msg = VendoraTransport().normalize_response(SimpleNamespace(content=blocks, stop_reason="tool_use", usage=None))
     else:
         blocks = [{"reasoningContent": {"reasoningText": {"text": "plan", "signature": "signed"}}}]
         blocks.extend({"toolUse": {"toolUseId": i, "name": "read_file", "input": {"path": str(n)}}}
                       for n, i in enumerate(ids))
-        msg = BedrockTransport().normalize_response({
+        msg = VendornTransport().normalize_response({
             "output": {"message": {"role": "assistant", "content": blocks}}, "stopReason": "tool_use", "usage": {},
         })
     verdict = validate_tool_calls(agent, msg, "tool_calls", messages=history, conversation_history=[],
@@ -291,10 +291,10 @@ def test_native_replay_uses_final_ids_after_history_and_batch_collisions(provide
         {"role": "assistant", "content": "", "tool_calls": calls, **msg.provider_data},
     ]
     rows.extend({"role": "tool", "tool_call_id": i, "content": "ok"} for i in expected)
-    convert = convert_messages_to_anthropic if provider == "anthropic" else convert_messages_to_converse
+    convert = convert_messages_to_vendora if provider == "vendora" else convert_messages_to_converse
     _, wire = convert(rows)
     sent = [b for row in wire for b in row["content"] if isinstance(b, dict) and "text" not in b]
-    if provider == "anthropic":
+    if provider == "vendora":
         assert sent[0]["signature"] == "signed"
         assert [b["id"] for b in sent if b.get("type") == "tool_use"] == expected
         assert [b["tool_use_id"] for b in sent if b.get("type") == "tool_result"] == expected

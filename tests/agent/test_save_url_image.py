@@ -6,7 +6,7 @@ unit test won't: content-type parsing, partial-write cleanup, the
 oversize cap, the empty-body refusal, and the cache directory it
 actually writes to.
 
-Pre-fix the helper didn't exist; xAI URL responses were returned bare
+Pre-fix the helper didn't exist; vendorf URL responses were returned bare
 and the gateway 404'd at ``send_photo`` time.
 """
 
@@ -103,7 +103,7 @@ class TestSaveUrlImage:
         base, _ = http_server
         from agent.image_gen_provider import save_url_image
 
-        path = save_url_image(f"{base}/image.png", prefix="xai_test")
+        path = save_url_image(f"{base}/image.png", prefix="vendorf_test")
 
         assert path.exists()
         assert path.read_bytes() == PNG_1PX

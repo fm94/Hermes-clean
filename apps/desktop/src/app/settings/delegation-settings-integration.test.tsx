@@ -17,7 +17,7 @@ vi.mock('@/hermes', async () => ({
   ...(await vi.importActual('@/api/client')),
   ...(await vi.importActual('@/api/config')),
   ...(await vi.importActual('@/api/models')),
-  getElevenLabsVoices: async () => ({ available: false }),
+  getVendorzVoices: async () => ({ available: false }),
   getProfiles: async () => ({ profiles: [] })
 }))
 vi.mock('@/store/connections', () => ({ $activeConnectionId: atom<string | null>('connection-A') }))
@@ -96,7 +96,7 @@ beforeEach(() => {
         return {
           providers: [
             { name: 'OpenAI', slug: 'openai', models: ['gpt-5.1'] },
-            { name: 'Anthropic', slug: 'anthropic', models: ['claude-sonnet-4-6'] },
+            { name: 'Vendora', slug: 'vendora', models: ['vendorb-sonnet-4-6'] },
             { name: owner, slug: owner, models: ['fixture-model'] }
           ]
         }
@@ -160,10 +160,10 @@ async function debounce() {
 describe('real settings route and autosave integration', () => {
   it('active A/settings B reads and saves B, never autosaves an unfinished route', async () => {
     mount()
-    await pick('Subagent Provider', 'Anthropic')
+    await pick('Subagent Provider', 'Vendora')
     await debounce()
     expect(saves).toEqual([])
-    await pick('Subagent Model', 'claude-sonnet-4-6')
+    await pick('Subagent Model', 'vendorb-sonnet-4-6')
     await debounce()
     expect(saves).toEqual([])
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
@@ -171,11 +171,11 @@ describe('real settings route and autosave integration', () => {
     expect(saves[0]).toMatchObject({
       profile: 'B',
       connectionId: 'connection-A',
-      body: { config: { delegation: { model: 'claude-sonnet-4-6', provider: 'anthropic' } } }
+      body: { config: { delegation: { model: 'vendorb-sonnet-4-6', provider: 'vendora' } } }
     })
     expect(catalogOwners()).toEqual(['connection-A/B'])
   })
-  it.each(['Inherit from main agent', 'Custom model (use parent credentials)', 'Anthropic'])(
+  it.each(['Inherit from main agent', 'Custom model (use parent credentials)', 'Vendora'])(
     'switches away from a direct endpoint via %s and preserves request settings',
     async choice => {
       config = {
@@ -193,8 +193,8 @@ describe('real settings route and autosave integration', () => {
       expect((await screen.findByLabelText('Subagent Provider')).textContent).toBe('Direct endpoint override')
       await pick('Subagent Provider', choice)
 
-      if (choice === 'Anthropic') {
-        await pick('Subagent Model', 'claude-sonnet-4-6')
+      if (choice === 'Vendora') {
+        await pick('Subagent Model', 'vendorb-sonnet-4-6')
       }
 
       fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
@@ -205,7 +205,7 @@ describe('real settings route and autosave integration', () => {
       expect(route.api_mode).toBe('')
       expect(route).not.toHaveProperty('request_overrides')
       expect(route.model ?? 'old-model').toBe(
-        choice === 'Inherit from main agent' ? '' : choice === 'Anthropic' ? 'claude-sonnet-4-6' : 'old-model'
+        choice === 'Inherit from main agent' ? '' : choice === 'Vendora' ? 'vendorb-sonnet-4-6' : 'old-model'
       )
     }
   )
@@ -273,7 +273,7 @@ describe('real settings route and autosave integration', () => {
   })
   it('cancels a draft on unmount without sending it to autosave', async () => {
     mount()
-    await pick('Subagent Provider', 'Anthropic')
+    await pick('Subagent Provider', 'Vendora')
     cleanup()
     await debounce()
     expect(saves).toEqual([])

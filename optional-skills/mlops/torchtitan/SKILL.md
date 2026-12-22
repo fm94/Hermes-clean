@@ -31,7 +31,7 @@ pip install -r requirements.txt
 
 **Download tokenizer**:
 ```bash
-# Get HF token from https://huggingface.co/settings/tokens
+# Get HF token from https://vendorm.co/settings/tokens
 python scripts/download_hf_assets.py --repo_id meta-llama/Llama-3.1-8B --assets tokenizer --hf_token=...
 ```
 
@@ -288,10 +288,10 @@ srun torchrun --nnodes=64 --nproc_per_node=8 \
 - Need PyTorch-native solution without third-party dependencies
 - Require composable 4D parallelism (FSDP2, TP, PP, CP)
 - Training on H100s with Float8 support
-- Want interoperable checkpoints with torchtune/HuggingFace
+- Want interoperable checkpoints with torchtune/Vendorm
 
 **Use alternatives instead:**
-- **Megatron-LM**: Maximum performance for NVIDIA-only deployments
+- **Megatron-LM**: Maximum performance for VENDORQ-only deployments
 - **DeepSpeed**: Broader ZeRO optimization ecosystem, inference support
 - **Axolotl/TRL**: Fine-tuning rather than pretraining
 - **LitGPT**: Educational, smaller-scale training
@@ -355,9 +355,9 @@ Create seed checkpoint first (see Workflow 4, Step 1).
 |-------|-------|--------|
 | Llama 3.1 | 8B, 70B, 405B | Production |
 | Llama 4 | Various | Experimental |
-| DeepSeek V3 | 16B, 236B, 671B (MoE) | Experimental |
+| Vendorad V3 | 16B, 236B, 671B (MoE) | Experimental |
 | GPT-OSS | 20B, 120B (MoE) | Experimental |
-| Qwen 3 | Various | Experimental |
+| Vendorag 3 | Various | Experimental |
 | Flux | Diffusion | Experimental |
 
 ## Performance benchmarks (H100)
@@ -375,7 +375,7 @@ Create seed checkpoint first (see Workflow 4, Step 1).
 
 **Float8 training**: See [references/float8.md](references/float8.md) for tensorwise vs rowwise scaling recipes.
 
-**Checkpointing**: See [references/checkpoint.md](references/checkpoint.md) for HuggingFace conversion and async checkpointing.
+**Checkpointing**: See [references/checkpoint.md](references/checkpoint.md) for Vendorm conversion and async checkpointing.
 
 **Adding custom models**: See [references/custom-models.md](references/custom-models.md) for TrainSpec protocol.
 

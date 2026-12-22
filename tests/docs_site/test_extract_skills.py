@@ -80,7 +80,7 @@ def test_unified_skills_keep_source_identifiers_and_match_cli_install_targets(mo
     entries = [
         {"source": "clawhub", "identifier": "apple-design", "name": "Display name"},
         {"source": "skills-sh", "identifier": "skills-sh/owner/repo/a skill?mode=one&two#readme"},
-        {"source": "github", "identifier": "anthropics/skills/skills/pdf"},
+        {"source": "github", "identifier": "vendoras/skills/skills/pdf"},
         {"source": "well-known", "identifier": "https://example.com/skills/example"},
     ]
     index = tmp_path / "skills-index.json"
@@ -119,8 +119,8 @@ def test_source_url_prefers_browse_sh_source_url(mod):
 
 
 def test_source_url_synthesizes_github_tree_url(mod):
-    url = mod._source_url("github", "anthropics/skills/skills/algorithmic-art", {})
-    assert url == "https://github.com/anthropics/skills/tree/main/skills/algorithmic-art"
+    url = mod._source_url("github", "vendoras/skills/skills/algorithmic-art", {})
+    assert url == "https://github.com/vendoras/skills/tree/main/skills/algorithmic-art"
 
 
 def test_source_url_synthesizes_github_root_when_no_subpath(mod):

@@ -43,22 +43,22 @@ def _run(profile, capsys):
 
 
 def test_logged_out_without_tty_stops_with_login_instruction(capsys):
-    status = {"available": True, "logged_in": False, "plan": "", "login_command": ["claude", "auth", "login"],
-              "detail": "Claude Code is installed but not logged in. Run `claude auth login`, then select this provider again."}
+    status = {"available": True, "logged_in": False, "plan": "", "login_command": ["vendorb", "auth", "login"],
+              "detail": "Vendorb Code is installed but not logged in. Run `vendorb auth login`, then select this provider again."}
     with patch("sys.stdin.isatty", return_value=False):
         picked, out = _run(_Profile(status, None), capsys)
-    assert not picked and "not logged in" in out and "claude auth login" in out
+    assert not picked and "not logged in" in out and "vendorb auth login" in out
 
 
 def test_logged_in_lists_live_picker_with_notes(capsys):
-    status = {"available": True, "logged_in": True, "plan": "Claude Pro", "login_command": ["claude", "auth", "login"], "detail": ""}
-    live = [{"id": "claude-sonnet-5[1m]", "label": "Sonnet 5", "note": ""},
-            {"id": "claude-fable-5-1[1m]", "label": "Fable 5.1", "note": "usage credits"}]
+    status = {"available": True, "logged_in": True, "plan": "Vendorb Pro", "login_command": ["vendorb", "auth", "login"], "detail": ""}
+    live = [{"id": "vendorb-sonnet-5[1m]", "label": "Sonnet 5", "note": ""},
+            {"id": "vendorb-fable-5-1[1m]", "label": "Fable 5.1", "note": "usage credits"}]
     picked, out = _run(_Profile(status, live), capsys)
-    assert "Claude Pro" in out
+    assert "Vendorb Pro" in out
     # Live rows are offered together with the pinned catalog so no declared id disappears.
-    assert set(picked["models"]) >= {"claude-sonnet-5[1m]", "claude-fable-5-1[1m]", "pinned-a", "pinned-b"}
-    assert picked["notes"] == {"claude-fable-5-1[1m]": "usage credits"}
+    assert set(picked["models"]) >= {"vendorb-sonnet-5[1m]", "vendorb-fable-5-1[1m]", "pinned-a", "pinned-b"}
+    assert picked["notes"] == {"vendorb-fable-5-1[1m]": "usage credits"}
     assert picked["finished"] == picked["models"][0]
 
 
@@ -66,7 +66,7 @@ def test_logged_in_lists_live_picker_with_notes(capsys):
 def test_missing_cli_stops_before_any_pick(capsys, via_status):
     """Missing binary: the generic credential step refuses (core check) and, when the profile also
     reports it, its own ``detail`` is what the user reads. Either way nothing is picked or saved."""
-    detail = "Claude Code is not installed (no `claude` on PATH). Install it with `npm install -g @anthropic-ai/claude-code`."
+    detail = "Vendorb Code is not installed (no `vendorb` on PATH). Install it with `npm install -g @vendora-ai/vendorb-code`."
     status = {"available": False, "logged_in": False, "plan": "", "login_command": None, "detail": detail}
     profile = _Profile(status if via_status else None, None)
     if not via_status:

@@ -97,7 +97,7 @@ Hermes Agent admite esto de dos maneras:
 - **La propia imagen Docker de Hermes Agent y la configuración de Compose.** Más
   liviana; el agente se ejecuta en un contenedor estándar con montajes y
   política de red configurados por el operador.
-- **[NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)**.
+- **[VENDORQ OpenShell](https://github.com/VENDORQ/OpenShell)**.
   OpenShell proporciona sandboxes por sesión con política declarativa
   a través de capas de sistema de archivos, red (egreso L7), proceso/syscall e
   enrutamiento de inferencia. Las políticas de red e inferencia son

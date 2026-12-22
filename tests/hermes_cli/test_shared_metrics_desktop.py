@@ -460,7 +460,7 @@ def test_chat_plugin_card_codes_stay_closed(marks):
             {"action": "ia.chat_plugin_card.offered", "via": "state", "count": 1},
             {"action": "ia.chat_plugin_card.install_clicked", "via": "click", "count": 1},
             {"action": "ia.chat_plugin_card.declined", "via": "click", "count": 1},
-            {"action": "ia.chat_plugin_card.offered_nvidia-app", "via": "state", "count": 1},
+            {"action": "ia.chat_plugin_card.offered_vendorq-app", "via": "state", "count": 1},
             {"action": "ia.chat_plugin_card.session-secret-42", "via": "click", "count": 1},
         ],
     }
@@ -470,7 +470,7 @@ def test_chat_plugin_card_codes_stay_closed(marks):
         "ia.chat_plugin_card.offered", "ia.chat_plugin_card.install_clicked",
         "ia.chat_plugin_card.declined", "other",
     }
-    assert "nvidia-app" not in json.dumps(rows) and "secret" not in json.dumps(rows)
+    assert "vendorq-app" not in json.dumps(rows) and "secret" not in json.dumps(rows)
     _assert_valid(marks.rows)
 
 

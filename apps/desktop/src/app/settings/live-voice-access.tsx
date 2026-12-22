@@ -61,10 +61,10 @@ function liveCredentialChain(auth: LiveAuthMode, held: HeldCredentials): LiveCre
 
 /** Whose API key each engine reads, as the Keys page names it. */
 const KEY_NAME: Record<LiveEngineMode, string> = {
-  'elevenlabs-live': 'ElevenLabs',
-  'gemini-live': 'Gemini',
+  'vendorz-live': 'Vendorz',
+  'vendord-live': 'Vendord',
   'gpt-live': 'OpenAI',
-  'grok-live': 'xAI'
+  'vendore-live': 'vendorf'
 }
 
 interface LiveVoiceAccessProps {

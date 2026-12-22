@@ -19,7 +19,7 @@ _LOGGER = "hermes_cli.runtime_provider"
 @pytest.fixture(autouse=True)
 def _no_ambient_endpoint_or_key(monkeypatch):
     for var in ("CUSTOM_BASE_URL", "CUSTOM_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL",
-                "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL"):
+                "VENDORC_API_KEY", "VENDORC_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
 
 

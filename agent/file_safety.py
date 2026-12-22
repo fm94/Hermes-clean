@@ -297,7 +297,7 @@ def build_write_denied_paths(home: str) -> set[str]:
     )
     # Secret material under HERMES_HOME, on the active profile, every sibling profile
     # and the global root: overwriting the root .env leaks credentials across every profile that
-    # inherits it, and the root Anthropic PKCE store is still read by default /
+    # inherits it, and the root Vendora PKCE store is still read by default /
     # non-profile sessions when a profile is active. google_oauth.json is an OAuth
     # token store; SECRET_CACHE_STORES hold secret values and the Photon sidecar token.
     #
@@ -306,7 +306,7 @@ def build_write_denied_paths(home: str) -> set[str]:
     # ("true containment belongs in Docker/remote backends and OS permissions,
     # not an expanding hardcoded denylist"). They stay read-denied, not write-denied.
     hermes_files = (
-        *HOME_ENV_FILES, ".anthropic_oauth.json",
+        *HOME_ENV_FILES, ".vendora_oauth.json",
         os.path.join("auth", "google_oauth.json"), *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
         *SECRET_CACHE_STORES, PROXY_TOKEN_FILE,
     )
@@ -324,7 +324,7 @@ HOME_CREDENTIAL_FILES = (".netrc", "_netrc", ".pgpass", ".npmrc", ".pypirc", ".g
 
 # Home-relative credential directories (POSIX paths). Also dropped from profile exports (hermes_cli.profiles)
 # and hidden by the dashboard Files API.
-HOME_CREDENTIAL_DIRS = (".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", ".codex", ".config/gh", ".config/gcloud")
+HOME_CREDENTIAL_DIRS = (".ssh", ".aws", ".gnupg", ".kube", ".docker", ".vendorp", ".codex", ".config/gh", ".config/gcloud")
 
 
 # Basename globs (matched case-folded) that name credential material wherever it sits. Outbound uploads
@@ -527,7 +527,7 @@ _DID_SUFFIX = (
 # Exact-file credential stores under HERMES_HOME / <root>. The agent never
 # needs these directly — provider tools consume them through internal channels.
 _CREDENTIAL_FILE_NAMES = (
-    "auth.json", "auth.json.corrupt", "auth.lock", ".anthropic_oauth.json", *HOME_ENV_FILES,
+    "auth.json", "auth.json.corrupt", "auth.lock", ".vendora_oauth.json", *HOME_ENV_FILES,
     "webhook_subscriptions.json",
     os.path.join("auth", "google_oauth.json"), *SECRET_CACHE_STORES, PROXY_TOKEN_FILE,
     *GOOGLE_WORKSPACE_CREDENTIAL_FILES,

@@ -65,7 +65,7 @@ def test_a_signed_out_login_leaves_rotation_until_it_is_reinstated(
     assert {login.label: login.state for login in logins.logins()}["home"] != "signed_out"
 
     with pytest.raises(ValueError, match="not a registered external-process provider"):
-        ExternalLogins("openrouter")
+        ExternalLogins("vendorc")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other"))
     with pytest.raises(RuntimeError, match="profile"):
         logins.logins()
@@ -85,6 +85,6 @@ def test_registered_transports_use_the_native_client_and_environment_resolver(cl
     client = process.create_client()
     assert isinstance(client, ACPClient)
     client.close()
-    api = providers.get_provider_profile("arcee-ai")
-    assert api and api.name == "arcee" and api.env_vars == ("ARCEEAI_API_KEY",)
-    assert api.base_url == "https://api.arcee.ai/api/v1" and api.create_client() is None
+    api = providers.get_provider_profile("vendorbm-ai")
+    assert api and api.name == "vendorbm" and api.env_vars == ("VENDORBMAI_API_KEY",)
+    assert api.base_url == "https://api.vendorbm.ai/api/v1" and api.create_client() is None

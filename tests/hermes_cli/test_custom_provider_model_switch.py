@@ -128,12 +128,12 @@ class TestCustomProviderModelSwitch:
         config_path.write_text(
             "model:\n"
             "  default: old-model\n"
-            "  provider: openrouter\n"
+            "  provider: vendorc\n"
             "custom_providers:\n"
             "- name: Example Provider\n"
             "  base_url: https://api.example-provider.test/v1\n"
             "  api_key: ${EXAMPLE_PROVIDER_API_KEY}\n"
-            "  model: qwen3.6-35b-fast\n"
+            "  model: vendorag3.6-35b-fast\n"
         )
         monkeypatch.setenv("EXAMPLE_PROVIDER_API_KEY", "sk-live-example-provider")
 
@@ -142,10 +142,10 @@ class TestCustomProviderModelSwitch:
             "base_url": "https://api.example-provider.test/v1",
             "api_key": "sk-live-example-provider",
             "api_key_ref": "${EXAMPLE_PROVIDER_API_KEY}",
-            "model": "qwen3.6-35b-fast",
+            "model": "vendorag3.6-35b-fast",
         }
 
-        with patch("hermes_cli.models.fetch_api_models", return_value=["qwen3.6-35b-fast"]) as mock_fetch, \
+        with patch("hermes_cli.models.fetch_api_models", return_value=["vendorag3.6-35b-fast"]) as mock_fetch, \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
              patch("builtins.print"):
@@ -170,7 +170,7 @@ class TestCustomProviderModelSwitch:
             "- name: Example Provider\n"
             "  base_url: https://api.example-provider.test/v1\n"
             "  key_env: EXAMPLE_PROVIDER_API_KEY\n"
-            "  model: qwen3.6-35b-fast\n"
+            "  model: vendorag3.6-35b-fast\n"
         )
         monkeypatch.setenv("EXAMPLE_PROVIDER_API_KEY", "sk-live-example-provider")
 
@@ -179,10 +179,10 @@ class TestCustomProviderModelSwitch:
             "base_url": "https://api.example-provider.test/v1",
             "api_key": "",
             "key_env": "EXAMPLE_PROVIDER_API_KEY",
-            "model": "qwen3.6-35b-fast",
+            "model": "vendorag3.6-35b-fast",
         }
 
-        with patch("hermes_cli.models.fetch_api_models", return_value=["qwen3.6-35b-fast"]), \
+        with patch("hermes_cli.models.fetch_api_models", return_value=["vendorag3.6-35b-fast"]), \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
              patch("builtins.print"):
@@ -213,12 +213,12 @@ class TestCustomProviderModelSwitch:
         config_path.write_text(
             "model:\n"
             "  default: old-model\n"
-            "  provider: openrouter\n"
+            "  provider: vendorc\n"
             "custom_providers:\n"
             "- name: NeuralWatt\n"
             "  base_url: ${NEURALWATT_API_BASE}\n"
             "  api_key: ${NEURALWATT_API_KEY}\n"
-            "  model: qwen3.6-35b-fast\n"
+            "  model: vendorag3.6-35b-fast\n"
             "  models: []\n"
         )
         monkeypatch.setenv("NEURALWATT_API_BASE", "https://api.neuralwatt.com/v1")
@@ -240,7 +240,7 @@ class TestCustomProviderModelSwitch:
         with patch("hermes_cli.main._prompt_provider_choice",
                    side_effect=_pick_neuralwatt), \
              patch("hermes_cli.models.fetch_api_models",
-                   return_value=["qwen3.6-35b-fast"]) as mock_fetch, \
+                   return_value=["vendorag3.6-35b-fast"]) as mock_fetch, \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
              patch("builtins.print"):
@@ -284,9 +284,9 @@ class TestCustomProviderModelSwitch:
             "    name: CRS Henkee\n"
             "    base_url: http://127.0.0.1:3000/api/v1\n"
             "    key_env: HERMES_CRS_HENKEE_KEY\n"
-            "    transport: anthropic_messages\n"
-            "    model: claude-opus-4-7\n"
-            "    default_model: claude-opus-4-7\n"
+            "    transport: vendora_messages\n"
+            "    model: vendorb-opus-4-7\n"
+            "    default_model: vendorb-opus-4-7\n"
             "custom_providers: []\n"
         )
         monkeypatch.setenv("HERMES_CRS_HENKEE_KEY", "cr_live_secret_xyz")
@@ -298,15 +298,15 @@ class TestCustomProviderModelSwitch:
             "base_url": "http://127.0.0.1:3000/api/v1",
             "api_key": "",
             "key_env": "HERMES_CRS_HENKEE_KEY",
-            "model": "claude-opus-4-7",
-            "api_mode": "anthropic_messages",
+            "model": "vendorb-opus-4-7",
+            "api_mode": "vendora_messages",
             "provider_key": "crs-henkee",
             "api_key_ref": "",
         }
 
         with patch(
             "hermes_cli.models.fetch_api_models",
-            return_value=["claude-opus-4-7"],
+            return_value=["vendorb-opus-4-7"],
         ) as mock_fetch, \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
@@ -328,7 +328,7 @@ class TestCustomProviderModelSwitch:
             f"providers.crs-henkee gained an api_key field: {entry.get('api_key')!r}"
         )
         assert entry["key_env"] == "HERMES_CRS_HENKEE_KEY"
-        assert entry["default_model"] == "claude-opus-4-7"
+        assert entry["default_model"] == "vendorb-opus-4-7"
 
         # And the plaintext secret must never appear anywhere on disk.
         assert "cr_live_secret_xyz" not in saved_text
@@ -339,7 +339,7 @@ class TestCustomProviderModelSwitch:
         "stored_provider",
         [
             "local-127.0.0.1:11434",
-            "custom:local-ollama",
+            "custom:local-vendorx",
             "custom:local-127.0.0.1:11434",
         ],
     )
@@ -353,14 +353,14 @@ class TestCustomProviderModelSwitch:
         config_path.write_text(
             "model:\n"
             f"  provider: {stored_provider}\n"
-            "  default: qwen3.5:9b\n"
+            "  default: vendorag3.5:9b\n"
             "providers:\n"
             "  local-127.0.0.1:11434:\n"
-            "    name: Local Ollama\n"
+            "    name: Local Vendorx\n"
             "    base_url: http://127.0.0.1:11434/v1\n"
-            "    default_model: qwen3.5:9b\n"
+            "    default_model: vendorag3.5:9b\n"
             "    models:\n"
-            "      qwen3.5:9b: {}\n"
+            "      vendorag3.5:9b: {}\n"
             "custom_providers: []\n",
             encoding="utf-8",
         )
@@ -379,7 +379,7 @@ class TestCustomProviderModelSwitch:
             select_provider_and_model()
 
         active_label = captured["labels"][captured["default"]]
-        assert "Local Ollama" in active_label
+        assert "Local Vendorx" in active_label
         assert "currently active" in active_label
 
     def test_key_env_providers_dict_preserves_existing_api_key(
@@ -399,9 +399,9 @@ class TestCustomProviderModelSwitch:
             "    base_url: http://127.0.0.1:3000/api/v1\n"
             "    api_key: ${HERMES_CRS_HENKEE_KEY}\n"
             "    key_env: HERMES_CRS_HENKEE_KEY\n"
-            "    transport: anthropic_messages\n"
-            "    model: claude-opus-4-7\n"
-            "    default_model: claude-opus-4-7\n"
+            "    transport: vendora_messages\n"
+            "    model: vendorb-opus-4-7\n"
+            "    default_model: vendorb-opus-4-7\n"
             "custom_providers: []\n"
         )
         monkeypatch.setenv("HERMES_CRS_HENKEE_KEY", "cr_live_secret_xyz")
@@ -411,15 +411,15 @@ class TestCustomProviderModelSwitch:
             "base_url": "http://127.0.0.1:3000/api/v1",
             "api_key": "cr_live_secret_xyz",  # expanded by load_config
             "key_env": "HERMES_CRS_HENKEE_KEY",
-            "model": "claude-opus-4-7",
-            "api_mode": "anthropic_messages",
+            "model": "vendorb-opus-4-7",
+            "api_mode": "vendora_messages",
             "provider_key": "crs-henkee",
             "api_key_ref": "${HERMES_CRS_HENKEE_KEY}",  # raw template preserved
         }
 
         with patch(
             "hermes_cli.models.fetch_api_models",
-            return_value=["claude-opus-4-7"],
+            return_value=["vendorb-opus-4-7"],
         ), \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
@@ -446,22 +446,22 @@ class TestCustomProviderDiscoverModels:
         from hermes_cli.model_setup_flows import _model_flow_named_custom
 
         provider_info = {
-            "name": "Headered Ollama",
+            "name": "Headered Vendorx",
             "base_url": "http://127.0.0.1:11434",
             "api_key": "no-key-required",
             "discover_models": False,
-            "model": "qwen3:8b",
+            "model": "vendorag3:8b",
         }
 
         with patch("hermes_cli.models.fetch_api_models") as mock_fetch, \
-             patch("hermes_cli.models_local.fetch_ollama_local_models") as mock_ollama, \
+             patch("hermes_cli.models_local.fetch_vendorx_local_models") as mock_vendorx, \
              patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
              patch("builtins.input", return_value="1"), \
              patch("builtins.print"):
             _model_flow_named_custom({}, provider_info)
 
         mock_fetch.assert_not_called()
-        mock_ollama.assert_not_called()
+        mock_vendorx.assert_not_called()
 
     def test_discover_false_saves_choice_from_configured_list(self, config_home):
         """User picks the 2nd configured model; it persists, list-driven."""
@@ -469,12 +469,12 @@ class TestCustomProviderDiscoverModels:
         from hermes_cli.model_setup_flows import _model_flow_named_custom
 
         provider_info = {
-            "name": "Baidu Coding",
-            "base_url": "https://qianfan.baidubce.com/v2/coding",
+            "name": "Vendoran Coding",
+            "base_url": "https://qianfan.vendoranbce.com/v2/coding",
             "api_key": "sk-test",
             "discover_models": False,
-            "models": {"kimi-k2.5": {}, "glm-5": {}},
-            "model": "kimi-k2.5",
+            "models": {"vendoraf-k2.5": {}, "vendoraj-5": {}},
+            "model": "vendoraf-k2.5",
         }
 
         with patch("hermes_cli.models.fetch_api_models") as mock_fetch, \
@@ -487,7 +487,7 @@ class TestCustomProviderDiscoverModels:
         config = yaml.safe_load((config_home / "config.yaml").read_text()) or {}
         model = config.get("model")
         assert isinstance(model, dict)
-        assert model["default"] == "glm-5"
+        assert model["default"] == "vendoraj-5"
 
 
     def test_probe_empty_falls_back_to_configured_list(self, config_home):
@@ -520,12 +520,12 @@ class TestCustomProviderDiscoverModels:
         from hermes_cli.model_setup_flows import _model_flow_named_custom
 
         provider_info = {
-            "name": "Baidu Coding",
-            "base_url": "https://qianfan.baidubce.com/v2/coding",
+            "name": "Vendoran Coding",
+            "base_url": "https://qianfan.vendoranbce.com/v2/coding",
             "api_key": "sk-test",
             "discover_models": "false",
-            "models": {"kimi-k2.5": {}, "glm-5": {}},
-            "model": "kimi-k2.5",
+            "models": {"vendoraf-k2.5": {}, "vendoraj-5": {}},
+            "model": "vendoraf-k2.5",
         }
 
         with patch("hermes_cli.models.fetch_api_models") as mock_fetch, \

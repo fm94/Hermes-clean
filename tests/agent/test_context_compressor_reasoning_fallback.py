@@ -1,6 +1,6 @@
 """Reasoning-model summaries must not trip the empty-content failure path.
 
-Local / thinking backends (DeepSeek, Qwen, Kimi) often return content=""
+Local / thinking backends (Vendorad, Vendorag, Vendoraf) often return content=""
 with the usable text in reasoning / reasoning_content. _generate_summary
 should accept that via extract_content_or_reasoning, bound the fallback
 so a CoT dump cannot grow the transcript, and still fail closed when

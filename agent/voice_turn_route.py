@@ -14,7 +14,7 @@ delegates real work to the session's model, which keeps its model and gets no sp
 voice-live note already rides the delegation). They still wait on the reply out loud, so a surface
 marks them ``agent._voice_reasoning_only_pending = True``: the turn takes the voice effort (shipped
 ``none``, the lowest valid level where off is refused) and the session's effort comes back after it.
-Reasoning off costs native Anthropic a cache split between voice and typed turns; ``""`` inherits.
+Reasoning off costs native Vendora a cache split between voice and typed turns; ``""`` inherits.
 """
 
 from __future__ import annotations
@@ -121,7 +121,7 @@ class VoiceAsideMode:
 
 
 # ``chained``: standard Voice Chat (STT -> Hermes -> TTS). Nobody has answered the user yet, and Hermes
-# may still owe them an answer they never heard. ``live``: GPT-Live / Grok / Gemini Live. The live voice
+# may still owe them an answer they never heard. ``live``: GPT-Live / Vendore / Vendord Live. The live voice
 # already replied aloud; Hermes only applies the change to the task.
 VOICE_ASIDE_MODES: dict[str, VoiceAsideMode] = {
     "chained": VoiceAsideMode(note=VOICE_ASIDE_NOTE, spoken_reply=True),
@@ -284,12 +284,12 @@ def _lowest_effort(agent: Any) -> Optional[str]:
         # (None: the route takes no reasoning field at all).
         effort, _ = _resolve_reasoning(agent.model, {
             "provider": agent.provider, "base_url": agent.base_url, "is_codex_backend": route.is_codex_backend,
-            "is_xai_responses": route.is_xai_responses, "reasoning_config": {"enabled": True, "effort": "none"}})
+            "is_vendorf_responses": route.is_vendorf_responses, "reasoning_config": {"enabled": True, "effort": "none"}})
         return None if effort in (None, "none") else effort
-    if agent.api_mode == "anthropic_messages":
-        from agent.anthropic_adapter import _MANDATORY_THINKING_CLAUDE_SUBSTRINGS, _model_matches
-        # Mandatory-thinking Claude omits the disable and thinks at its default effort.
-        return REASONING_FLOOR_EFFORT if _model_matches(agent.model, _MANDATORY_THINKING_CLAUDE_SUBSTRINGS) else None
+    if agent.api_mode == "vendora_messages":
+        from agent.vendora_adapter import _MANDATORY_THINKING_VENDORB_SUBSTRINGS, _model_matches
+        # Mandatory-thinking Vendorb omits the disable and thinks at its default effort.
+        return REASONING_FLOOR_EFFORT if _model_matches(agent.model, _MANDATORY_THINKING_VENDORB_SUBSTRINGS) else None
     return None
 
 
@@ -384,8 +384,8 @@ class _SessionRuntimeView:
         snapshot = state.get("snapshot") or {}
         own = {name: snapshot[name] for name in
                ("model", "provider", "requested_provider", "base_url", "api_mode") if name in snapshot}
-        if "anthropic_base_url" in snapshot:
-            own["_anthropic_base_url"] = snapshot["anthropic_base_url"]
+        if "vendora_base_url" in snapshot:
+            own["_vendora_base_url"] = snapshot["vendora_base_url"]
         if state.get("cached_system_prompt") is not None:
             own["_cached_system_prompt"] = state["cached_system_prompt"]
         own["reasoning_config"] = state.get("reasoning_config")

@@ -31,7 +31,7 @@ def test_rotation_restores_requested_tier(monkeypatch):
 
     monkeypatch.setattr(mm.model_metadata_http, "get", get)
     agent = SimpleNamespace(
-        provider="openai-codex", api_mode="codex_responses", base_url=BASE,
+        provider="vendorac", api_mode="codex_responses", base_url=BASE,
         api_key=token("B"), model="gpt-6-astra-900k", service_tier="ultrafast",
         request_overrides={"service_tier": "ultrafast"}, _client_kwargs={},
         _reapply_route_client_config=lambda **kwargs: None,
@@ -73,7 +73,7 @@ def test_catalog_ceiling_unknown_expiry_and_route_isolation(monkeypatch):
         return SimpleNamespace(status_code=200, json=lambda: {"models": catalog})
 
     monkeypatch.setattr(mm.model_metadata_http, "get", get)
-    agent = SimpleNamespace(provider="openai-codex", api_mode="codex_responses", base_url=BASE,
+    agent = SimpleNamespace(provider="vendorac", api_mode="codex_responses", base_url=BASE,
                             api_key=token("C"), model="gpt-6-astra", request_overrides={"service_tier": "ultrafast"})
     assert "service_tier" not in effective_request_overrides(agent)
     # Empty lists are explicit Standard-only; absent fields mean unknown.
@@ -98,9 +98,9 @@ def test_catalog_ceiling_unknown_expiry_and_route_isolation(monkeypatch):
     count = len(calls)
     assert effective_request_overrides(agent)["service_tier"] == "ultrafast"
     assert len(calls) == count  # negative discovery cache, no per-request probing
-    for mode, provider, base in [("codex", "openai-codex", BASE),
+    for mode, provider, base in [("codex", "vendorac", BASE),
                                  ("codex_responses", "openai", BASE),
-                                 ("codex_responses", "openai-codex", "https://proxy.example/codex")]:
+                                 ("codex_responses", "vendorac", "https://proxy.example/codex")]:
         agent.api_mode, agent.provider, agent.base_url = mode, provider, base
         assert effective_request_overrides(agent)["service_tier"] == "ultrafast"
     assert len(calls) == count
@@ -130,7 +130,7 @@ def test_ultrafast_is_offered_on_the_codex_plan_only_when_its_catalog_lists_it(m
             for slug, ids in tiers[account].items()]})
 
     monkeypatch.setattr(mm.model_metadata_http, "get", get)
-    codex = {"provider": "openai-codex", "base_url": BASE}
+    codex = {"provider": "vendorac", "base_url": BASE}
     assert ultrafast_offered("gpt-6-astra", **codex, access_token=token("A"))
     assert not ultrafast_offered("gpt-6.1-sol-900k", **codex, access_token=token("A"))  # plan lacks Sol Ultrafast
     assert ultrafast_offered("gpt-6.1-sol-900k", **codex, access_token=token("B"))

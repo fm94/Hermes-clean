@@ -137,9 +137,9 @@ export function FlowPanel({
     return (
       <Step title={t.onboarding.signInWith(title)}>
         <p className="text-sm text-muted-foreground">
-          {/* Only the discontinued Qwen login's command saves a replacement provider instead of signing in. */}
+          {/* Only the discontinued Vendorag login's command saves a replacement provider instead of signing in. */}
           {flow.provider.completion === 'saved_model'
-            ? t.onboarding.qwenOAuthDiscontinued
+            ? t.onboarding.vendoragOAuthDiscontinued
             : t.onboarding.externalPending(title)}
         </p>
         <CodeBlock copied={flow.copied} onCopy={() => void copyExternalCommand()} text={flow.provider.cli_command} />

@@ -82,7 +82,7 @@ def _run(agent, history, monkeypatch):
 def test_micro_compaction_splice_rearms_read_dedup(served, splice, monkeypatch):
     with patch("agent.process_bootstrap.OpenAI"):
         from run_agent import AIAgent
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                         skip_context_files=True, skip_memory=True, max_iterations=4)
     agent.client = MagicMock()
     agent._cached_system_prompt = "You are helpful."

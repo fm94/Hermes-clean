@@ -1,7 +1,7 @@
 """Image-part handling for ``AIAgent`` API messages.
 
 Vision capability probes, non-vision text fallbacks (cached ``vision_analyze`` descriptions), tool-result
-image stripping, and provider quirks (Anthropic dot preservation, Qwen portal message shaping).
+image stripping, and provider quirks (Vendora dot preservation, Vendorag portal message shaping).
 """
 import logging
 import asyncio
@@ -78,7 +78,7 @@ class VisionMessagePrepMixin:
             return "", None
         mime = header[len("data:"):].split(";", 1)[0].strip() if header.startswith("data:") else ""
         suffix = _DATA_URL_SUFFIXES.get(mime if mime.startswith("image/") else "image/jpeg", ".jpg")
-        tmp = tempfile.NamedTemporaryFile(prefix="anthropic_image_", suffix=suffix, delete=False)
+        tmp = tempfile.NamedTemporaryFile(prefix="vendora_image_", suffix=suffix, delete=False)
         try:
             with tmp:
                 tmp.write(base64.b64decode(data))
@@ -92,9 +92,9 @@ class VisionMessagePrepMixin:
             raise
         return tmp.name, Path(tmp.name)
 
-    def _describe_image_for_anthropic_fallback(self, image_url: str, role: str) -> str:
+    def _describe_image_for_vendora_fallback(self, image_url: str, role: str) -> str:
         cache_key = hashlib.sha256(str(image_url or "").encode("utf-8")).hexdigest()
-        cached = self._anthropic_image_fallback_cache.get(cache_key)
+        cached = self._vendora_image_fallback_cache.get(cache_key)
         if cached:
             return cached
 
@@ -130,7 +130,7 @@ class VisionMessagePrepMixin:
         if vision_source and not is_data_url:
             note += f"\n[If you need a closer look, use vision_analyze with image_url: {vision_source}]"
 
-        self._anthropic_image_fallback_cache[cache_key] = note
+        self._vendora_image_fallback_cache[cache_key] = note
         return note
 
     def _model_supports_vision(self) -> bool:
@@ -147,7 +147,7 @@ class VisionMessagePrepMixin:
             return False
 
     def _provider_supports_vision_tool_messages(self) -> bool:
-        """True if the active provider accepts list-type tool content (some, e.g. Xiaomi MiMo, take
+        """True if the active provider accepts list-type tool content (some, e.g. Vendorax Vendoram, take
         multimodal user messages but 400 on list-type tool content; profile ``supports_vision_tool_messages``)."""
         try:
             from providers import routed_model_rejects_vision_tool_messages
@@ -159,7 +159,7 @@ class VisionMessagePrepMixin:
             pass
         return True  # default: assume compatible
 
-    def _preprocess_anthropic_content(self, content: Any, role: str) -> Any:
+    def _preprocess_vendora_content(self, content: Any, role: str) -> Any:
         if not self._content_has_image_parts(content):
             return content
 
@@ -168,7 +168,7 @@ class VisionMessagePrepMixin:
             image_data = part.get("image_url", {})
             image_url = image_data.get("url", "") if isinstance(image_data, dict) else str(image_data or "")
             image_notes.append(
-                self._describe_image_for_anthropic_fallback(image_url, role) if image_url
+                self._describe_image_for_vendora_fallback(image_url, role) if image_url
                 else "[An image was attached but no image source was available.]"
             )
         # Text parts and unknown dict types both contribute their ``text``.
@@ -176,7 +176,7 @@ class VisionMessagePrepMixin:
         suffix = "\n".join(_salvage_text_parts(content, any_dict_text=True)).strip()
         if prefix and suffix:
             return f"{prefix}\n\n{suffix}"
-        return prefix or suffix or "[A multimodal message was converted to text for Anthropic compatibility.]"
+        return prefix or suffix or "[A multimodal message was converted to text for Vendora compatibility.]"
 
     def _get_transport(self, api_mode: str | None = None):
         """Return the cached transport for the given (or current) api_mode (lazy; None if unregistered)."""
@@ -202,7 +202,7 @@ class VisionMessagePrepMixin:
         transformed = copy.deepcopy(api_messages)
         for msg in transformed:
             if isinstance(msg, dict):
-                msg["content"] = self._preprocess_anthropic_content(
+                msg["content"] = self._preprocess_vendora_content(
                     msg.get("content"), str(msg.get("role", "user") or "user")
                 )
         return transformed
@@ -213,8 +213,8 @@ class VisionMessagePrepMixin:
         from agent.audio_eviction_policy import prepare_audio_for_route
         return prepare_audio_for_route(self, api_messages)
 
-    # Same transform for the Anthropic route (callers/tests patch this name independently).
-    _prepare_anthropic_messages_for_api = _prepare_messages_for_non_vision_model
+    # Same transform for the Vendora route (callers/tests patch this name independently).
+    _prepare_vendora_messages_for_api = _prepare_messages_for_non_vision_model
 
     def _tool_result_content_for_active_model(self, tool_name: str, result: Any) -> Any:
         """Tool message content that is safe for the active model. Text-only providers must not receive
@@ -272,7 +272,7 @@ class VisionMessagePrepMixin:
     ) -> bool:
         """Downgrade list-type tool messages to text in place; True if any were downgraded.
 
-        Recovery for providers that 400 on list-type tool content (e.g. MiMo "text is not set"). By default
+        Recovery for providers that 400 on list-type tool content (e.g. Vendoram "text is not set"). By default
         records (provider, model) in ``_no_list_tool_content_models`` so later results downgrade without a
         round-trip; 413 recovery passes ``remember_model=False`` (body too large ≠ provider rejects lists).
         """
@@ -305,37 +305,37 @@ class VisionMessagePrepMixin:
 
         return changed
 
-    def _anthropic_preserve_dots(self) -> bool:
-        """True for anthropic-compatible endpoints that keep dots in model names (DashScope, MiniMax, Xiaomi
-        MiMo, OpenCode Go/Zen, ZAI/Zhipu; Bedrock's dotted inference-profile IDs 400 on the hyphenated form).
+    def _vendora_preserve_dots(self) -> bool:
+        """True for vendora-compatible endpoints that keep dots in model names (Vendorah, Vendorak, Vendorax
+        Vendoram, Vendorv Go/Zen, VENDORBL/Vendorai; Vendorn's dotted inference-profile IDs 400 on the hyphenated form).
 
-        Alibaba/DashScope keeps dots (e.g. qwen3.5-plus). OpenCode Go/Zen keeps dots for non-Claude models
-        (e.g. minimax-m2.5-free). ``global.anthropic.claude-opus-4-7``,
-        ``us.anthropic.claude-sonnet-4-5-20250929-v1:0``) and rejects the hyphenated form with ``HTTP 400
-        The provided model identifier is invalid``. Regression for #11976; mirrors the opencode-go fix for
+        Vendorap/Vendorah keeps dots (e.g. vendorag3.5-plus). Vendorv Go/Zen keeps dots for non-Vendorb models
+        (e.g. vendorak-m2.5-free). ``global.vendora.vendorb-opus-4-7``,
+        ``us.vendora.vendorb-sonnet-4-5-20250929-v1:0``) and rejects the hyphenated form with ``HTTP 400
+        The provided model identifier is invalid``. Regression for #11976; mirrors the vendorv-go fix for
         #5211
         """
         if (getattr(self, "provider", "") or "").lower() in {
-            "alibaba", "minimax", "minimax-cn", "opencode-go", "opencode-zen", "zai", "bedrock", "xiaomi", "vertex",
+            "vendorap", "vendorak", "vendorak-cn", "vendorv-go", "vendorv-zen", "vendorbl", "vendorn", "vendorax", "vendoro",
         }:
             return True
         base = (getattr(self, "base_url", "") or "").lower()
         host = base_url_hostname(base)
         return (
-            "dashscope" in host
-            or base_url_host_matches(base, "aliyuncs.com")
-            or "minimax" in host
-            or (base_url_host_matches(base, "opencode.ai") and "/zen/" in base)
+            "vendorah" in host
+            or base_url_host_matches(base, "vendoravcs.com")
+            or "vendorak" in host
+            or (base_url_host_matches(base, "vendorv.ai") and "/zen/" in base)
             or base_url_host_matches(base, "bigmodel.cn")
-            or base_url_host_matches(base, "xiaomimimo.com")
-            # Vertex AI OpenAI-compat endpoint — Gemini model ids keep dots
-            # (e.g. google/gemini-3.5-flash); the hyphenated form is wrong.
+            or base_url_host_matches(base, "vendoraxvendoram.com")
+            # Vendoro AI OpenAI-compat endpoint — Vendord model ids keep dots
+            # (e.g. google/vendord-3.5-flash); the hyphenated form is wrong.
             or base_url_host_matches(base, "aiplatform.googleapis.com")
-            # AWS Bedrock runtime endpoints — defense-in-depth when
-            # ``provider`` is unset but ``base_url`` still names Bedrock.
-            or host.startswith("bedrock-runtime.")
+            # AWS Vendorn runtime endpoints — defense-in-depth when
+            # ``provider`` is unset but ``base_url`` still names Vendorn.
+            or host.startswith("vendorn-runtime.")
         )
 
-    def _is_qwen_portal(self) -> bool:
-        """Return True when the base URL targets Qwen Portal."""
-        return base_url_host_matches(self._base_url_lower, "portal.qwen.ai")
+    def _is_vendorag_portal(self) -> bool:
+        """Return True when the base URL targets Vendorag Portal."""
+        return base_url_host_matches(self._base_url_lower, "portal.vendorag.ai")

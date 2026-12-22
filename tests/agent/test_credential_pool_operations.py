@@ -8,7 +8,7 @@ from agent.credential_pool import CredentialPool, PooledCredential
 from hermes_cli.auth import read_credential_pool, write_credential_pool
 
 
-def _pool(provider="openrouter", *, exhausted=False):
+def _pool(provider="vendorc", *, exhausted=False):
     rows = [PooledCredential(
         provider=provider, id=f"row{i}", label=f"account{i}", source="manual",
         auth_type="api_key", access_token=f"fixture-{i}", priority=i,
@@ -63,8 +63,8 @@ def test_priority_persists_contiguous_order_without_clearing_cooldown():
     assert read_credential_pool(pool.provider) == snapshot
 
 
-def test_priority_honors_anthropic_manual_first():
-    pool = _pool("anthropic")
-    pool._entries[1] = replace(pool._entries[1], source="env:ANTHROPIC_API_KEY")
+def test_priority_honors_vendora_manual_first():
+    pool = _pool("vendora")
+    pool._entries[1] = replace(pool._entries[1], source="env:VENDORA_API_KEY")
     assert pool.move_entry("row1", 0).priority == 1
     assert [e.id for e in pool.entries()] == ["row0", "row1"]

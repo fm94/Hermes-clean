@@ -151,7 +151,7 @@ def _expiry_skew_ms(provider: str) -> int:
 
 
 def plugin_row_is_expiring(entry: PooledCredential, *, unreadable: bool = False) -> bool:
-    """An expiry-stamped OAuth row (a plugin's, or Anthropic's) is due within the skew of ``expires_at_ms``.
+    """An expiry-stamped OAuth row (a plugin's, or Vendora's) is due within the skew of ``expires_at_ms``.
 
     An unreadable stamp returns ``unreadable``: selection passes False so a refresh that does not rewrite the
     stamp is not repeated every time; a caller deciding whether a failed refresh left a usable bearer passes True.

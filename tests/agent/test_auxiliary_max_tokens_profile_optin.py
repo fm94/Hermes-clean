@@ -40,15 +40,15 @@ def _build(provider: str, base: str) -> dict:
 def test_opted_in_process_profile_forwards_the_cap(registry):
     register_provider(
         ProviderProfile(
-            name="claude-subscription-directsdk-experimental",
+            name="vendorb-subscription-directsdk-experimental",
             auth_type="external_process",
-            base_url="process://claude-subscription-directsdk-experimental",
+            base_url="process://vendorb-subscription-directsdk-experimental",
             forwards_max_tokens=True,
         )
     )
     kwargs = _build(
-        "claude-subscription-directsdk-experimental",
-        "process://claude-subscription-directsdk-experimental",
+        "vendorb-subscription-directsdk-experimental",
+        "process://vendorb-subscription-directsdk-experimental",
     )
     assert _cap(kwargs) == {"max_tokens": 800}
 

@@ -71,7 +71,7 @@ const mp3Tts: DirectTtsConfig = {
   min_len: 20,
   mode: 'direct',
   model: 'kokoro',
-  provider: 'deepinfra',
+  provider: 'vendorl',
   speed: null,
   voice: 'af_bella',
   wire: 'openai-speech'
@@ -186,7 +186,7 @@ describe('client-direct speech pipelining', () => {
     session.append('This reply will never be heard aloud. ')
     session.finish()
     await flush()
-    const rejection = new TtsProviderError('deepinfra', 401, 'invalid api key')
+    const rejection = new TtsProviderError('vendorl', 401, 'invalid api key')
     synth.mp3[0].reject(rejection)
 
     await expect(session.done).resolves.toBe('fallback')

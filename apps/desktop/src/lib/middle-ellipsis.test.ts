@@ -11,7 +11,7 @@ describe('middleEllipsis', () => {
   })
 
   it('cuts the middle, keeps both ends and fills the width exactly', () => {
-    const shown = middleEllipsis('~/.cache/omp-tmp/claude-1000/apps/desktop/portal', 24, measure)
+    const shown = middleEllipsis('~/.cache/omp-tmp/vendorb-1000/apps/desktop/portal', 24, measure)
 
     expect(shown).toHaveLength(24)
     expect(shown.startsWith('~/.cache')).toBe(true)

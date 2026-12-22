@@ -195,7 +195,7 @@ class TestAdapterInit:
         monkeypatch.setattr(
             "gateway.run._resolve_runtime_agent_kwargs",
             lambda: {
-                "provider": "openai-codex",
+                "provider": "vendorac",
                 "base_url": "https://example.test/v1",
                 "api_mode": "codex_responses",
             },
@@ -437,8 +437,8 @@ class TestAgentExecution:
                 user_message="hello",
                 conversation_history=[],
                 session_id="session-123",
-                requested_model="MiniMax-M3",
-                requested_provider="minimax",
+                requested_model="Vendorak-M3",
+                requested_provider="vendorak",
                 model_options=model_options,
             )
 
@@ -450,8 +450,8 @@ class TestAgentExecution:
         assert result["final_response"] == "ok"
         assert usage == {"input_tokens": 1, "output_tokens": 2, "total_tokens": 3}
         create_kwargs = mock_create_agent.call_args.kwargs
-        assert create_kwargs["requested_model"] == "MiniMax-M3"
-        assert create_kwargs["requested_provider"] == "minimax"
+        assert create_kwargs["requested_model"] == "Vendorak-M3"
+        assert create_kwargs["requested_provider"] == "vendorak"
         assert create_kwargs["model_options"] == model_options
         mock_agent.run_conversation.assert_called_once_with(
             user_message="hello",
@@ -483,8 +483,8 @@ class TestAgentExecution:
                 user_message="hello",
                 conversation_history=[],
                 session_id="session-456",
-                requested_model="MiniMax-M3",
-                requested_provider="minimax",
+                requested_model="Vendorak-M3",
+                requested_provider="vendorak",
                 model_options={"reasoning": {"enabled": False}, "fast": False},
             )
 
@@ -1049,8 +1049,8 @@ class TestChatCompletionsEndpoint:
                 resp = await cli.post(
                     "/v1/chat/completions",
                     json={
-                        "model": "MiniMax-M3",
-                        "provider": "minimax",
+                        "model": "Vendorak-M3",
+                        "provider": "vendorak",
                         "model_options": model_options,
                         "messages": [{"role": "user", "content": "hi"}],
                         "stream": True,
@@ -1061,8 +1061,8 @@ class TestChatCompletionsEndpoint:
 
         assert "data: " in body
         kwargs = mock_run.call_args.kwargs
-        assert kwargs["requested_model"] == "MiniMax-M3"
-        assert kwargs["requested_provider"] == "minimax"
+        assert kwargs["requested_model"] == "Vendorak-M3"
+        assert kwargs["requested_provider"] == "vendorak"
         assert kwargs["model_options"] == model_options
 
 
@@ -1084,8 +1084,8 @@ class TestChatCompletionsEndpoint:
                     "/api/sessions/s1/chat/stream",
                     json={
                         "message": "hi",
-                        "model": "MiniMax-M3",
-                        "provider": "minimax",
+                        "model": "Vendorak-M3",
+                        "provider": "vendorak",
                         "model_options": model_options,
                     },
                 )
@@ -1094,8 +1094,8 @@ class TestChatCompletionsEndpoint:
 
         assert "event: run.completed" in body
         kwargs = mock_run.call_args.kwargs
-        assert kwargs["requested_model"] == "MiniMax-M3"
-        assert kwargs["requested_provider"] == "minimax"
+        assert kwargs["requested_model"] == "Vendorak-M3"
+        assert kwargs["requested_provider"] == "vendorak"
         assert kwargs["model_options"] == model_options
 
 
@@ -2523,9 +2523,9 @@ def _patch_create_agent_runtime(monkeypatch, captured: dict, fake_agent_cls):
     monkeypatch.setattr(
         "gateway.run._resolve_runtime_agent_kwargs",
         lambda: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "sk-global",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
         },
     )
@@ -2545,7 +2545,7 @@ class TestModelRoutesParsing:
 
 
     def test_route_without_model_is_dropped(self):
-        adapter = _make_routing_adapter({"bad": {"provider": "openrouter"}})
+        adapter = _make_routing_adapter({"bad": {"provider": "vendorc"}})
         assert adapter._model_routes == {}
 
 
@@ -2569,7 +2569,7 @@ class TestModelRoutesModelsEndpoint:
 class TestModelRoutesHandlers:
     @pytest.mark.asyncio
     async def test_chat_completions_passes_route_to_run_agent(self):
-        routes = {"minimax-m2": {"model": "minimax/minimax-m1", "provider": "openrouter"}}
+        routes = {"vendorak-m2": {"model": "vendorak/vendorak-m1", "provider": "vendorc"}}
         adapter = _make_routing_adapter(routes)
         app = _create_app(adapter)
         async with TestClient(TestServer(app)) as cli:
@@ -2579,13 +2579,13 @@ class TestModelRoutesHandlers:
                     {"input_tokens": 5, "output_tokens": 5, "total_tokens": 10},
                 )
                 resp = await cli.post("/v1/chat/completions", json={
-                    "model": "minimax-m2",
+                    "model": "vendorak-m2",
                     "messages": [{"role": "user", "content": "hello"}],
                 })
                 assert resp.status == 200
                 kwargs = mock_run.call_args.kwargs
                 assert kwargs.get("route") == {
-                    "model": "minimax/minimax-m1", "provider": "openrouter",
+                    "model": "vendorak/vendorak-m1", "provider": "vendorc",
                 }
 
 
@@ -2665,7 +2665,7 @@ class TestStoredSessionModelFilter:
 
     def test_real_model_passes_through(self):
         adapter = _make_routing_adapter({})
-        assert adapter._stored_session_model({"model": "google/gemini-3.7-flash"}) == "google/gemini-3.7-flash"
+        assert adapter._stored_session_model({"model": "google/vendord-3.7-flash"}) == "google/vendord-3.7-flash"
 
     def test_missing_or_bad_shapes(self):
         adapter = _make_routing_adapter({})
@@ -2717,7 +2717,7 @@ class TestSessionDbOffEventLoop:
         model fell back to the virtual alias and that string got stored on
         the session row. _handle_session_chat later reads it back as a raw
         session_model override (since it's not a model_routes alias) and
-        sends it to the provider literally — Bedrock/OpenAI then reject
+        sends it to the provider literally — Vendorn/OpenAI then reject
         "hermes-agent" as an invalid model identifier on every turn.
         """
         app = _create_app(auth_adapter)
@@ -2777,7 +2777,7 @@ class TestSessionDbOffEventLoop:
         Regression: _handle_create_session used to re-derive its own `model`
         straight from the raw request body, bypassing the provider-prefix
         split that _session_runtime_request_from_body performs — so
-        "openrouter::hermes-agent" never matched self._model_name and leaked
+        "vendorc::hermes-agent" never matched self._model_name and leaked
         through as a literal session override.
         """
         app = _create_app(auth_adapter)
@@ -2786,7 +2786,7 @@ class TestSessionDbOffEventLoop:
         async with TestClient(TestServer(app)) as cli:
             resp = await cli.post(
                 "/api/sessions",
-                json={"model": f"openrouter::{auth_adapter._model_name}"},
+                json={"model": f"vendorc::{auth_adapter._model_name}"},
                 headers={"Authorization": "Bearer sk-secret"},
             )
             assert resp.status == 201
@@ -2963,7 +2963,7 @@ class TestCreateAgentModelRecovery:
     def test_create_agent_defaults_to_provider_catalog_model_when_empty(self, monkeypatch):
         """api_server.py had no equivalent of run.py's provider-catalog
         default when model resolves empty but a provider did resolve (e.g.
-        `hermes auth add openai-codex` without `hermes model`) —
+        `hermes auth add vendorac` without `hermes model`) —
         AIAgent(model="") 400s every call."""
         captured = {}
 
@@ -2974,13 +2974,13 @@ class TestCreateAgentModelRecovery:
         _patch_create_agent_runtime(monkeypatch, captured, FakeAgent)
         monkeypatch.setattr(
             "gateway.run._resolve_runtime_agent_kwargs",
-            lambda: {"provider": "openai-codex", "base_url": "https://example.test/v1",
+            lambda: {"provider": "vendorac", "base_url": "https://example.test/v1",
                      "api_mode": "codex_responses"},
         )
         monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "")
         monkeypatch.setattr(
             "hermes_cli.models.get_default_model_for_provider",
-            lambda provider: "gpt-5.5-codex" if provider == "openai-codex" else None,
+            lambda provider: "gpt-5.5-codex" if provider == "vendorac" else None,
         )
 
         adapter = APIServerAdapter(PlatformConfig(enabled=True))
@@ -3010,10 +3010,10 @@ class TestCreateAgentModelRecovery:
 
         # Turn 1: model resolves fine — populates the last-known-good cache
         # (keyed on gateway_session_key).
-        monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "minimax/minimax-m3")
+        monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "vendorak/vendorak-m3")
         adapter._create_agent(session_id="api-session", gateway_session_key="stable-chan-1")
-        assert captured[0]["model"] == "minimax/minimax-m3"
-        assert adapter._last_resolved_model["stable-chan-1"] == "minimax/minimax-m3"
+        assert captured[0]["model"] == "vendorak/vendorak-m3"
+        assert adapter._last_resolved_model["stable-chan-1"] == "vendorak/vendorak-m3"
 
         # Turn 2: transient empty resolution, no provider catalog default —
         # must recover the model from turn 1, not build model="".
@@ -3023,7 +3023,7 @@ class TestCreateAgentModelRecovery:
             lambda: {"provider": None, "base_url": None, "api_mode": None},
         )
         adapter._create_agent(session_id="another-session", gateway_session_key="stable-chan-1")
-        assert captured[1]["model"] == "minimax/minimax-m3"
+        assert captured[1]["model"] == "vendorak/vendorak-m3"
 
     # ── Recovery-net alias guards (PR for #79101) ──────────────────────
 
@@ -3105,11 +3105,11 @@ class TestCreateAgentModelRecovery:
         # Turn 1: legitimate model — must enter the cache.
         monkeypatch.setattr(
             "gateway.run._resolve_gateway_model",
-            lambda: "anthropic/claude-opus-4.6",
+            lambda: "vendora/vendorb-opus-4.6",
         )
         adapter._create_agent(session_id="s1", gateway_session_key="ch")
-        assert captured[0]["model"] == "anthropic/claude-opus-4.6"
-        assert adapter._last_resolved_model["ch"] == "anthropic/claude-opus-4.6"
+        assert captured[0]["model"] == "vendora/vendorb-opus-4.6"
+        assert adapter._last_resolved_model["ch"] == "vendora/vendorb-opus-4.6"
 
         # Turn 2: empty resolution — must recover the legitimate model.
         monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "")
@@ -3118,4 +3118,4 @@ class TestCreateAgentModelRecovery:
             lambda: {"provider": None, "base_url": None, "api_mode": None},
         )
         adapter._create_agent(session_id="s2", gateway_session_key="ch")
-        assert captured[1]["model"] == "anthropic/claude-opus-4.6"
+        assert captured[1]["model"] == "vendora/vendorb-opus-4.6"

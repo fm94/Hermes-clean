@@ -85,7 +85,7 @@ def direct_fal_client(fal_client: Any) -> Any:
 
     Never the module-level ``fal_client.submit``: it is one process-wide ``SyncClient()`` that reads
     ``os.environ`` on first use and keeps that key, so a routed profile's request went out signed
-    with the launch profile's key. One client per profile home, keyed like the routed Bedrock and
+    with the launch profile's key. One client per profile home, keyed like the routed Vendorn and
     Entra clients and rebuilt when that profile's key (or the ``fal_client`` module, which tests
     replace) changes, so its ``httpx.Client`` is not leaked per call. A replaced client is not
     closed: a result wait that started before a key rotation still polls through it."""

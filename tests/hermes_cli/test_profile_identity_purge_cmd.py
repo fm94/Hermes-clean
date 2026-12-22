@@ -64,8 +64,8 @@ def test_purge_identity_refuses_a_same_name_profile_created_after_the_delete(pro
     scope = str(profile_env / ".hermes" / "sessions")
     with open_persistence(profile_scope(home=profile_env / ".hermes")) as store:
         store.routing.upsert_routing_entry(
-            "agent:gone:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:gone:feishu:dm:chatA"}), routing_scope=scope)
+            "agent:gone:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:gone:vendorbd:dm:chatA"}), routing_scope=scope)
 
     with pytest.raises(SystemExit) as exc:
         profile_cmd.cmd_profile(Namespace(profile_action="purge-identity", profile_name="gone"))
@@ -74,4 +74,4 @@ def test_purge_identity_refuses_a_same_name_profile_created_after_the_delete(pro
     with open_persistence(profile_scope(home=profile_env / ".hermes")) as check:
         # The recreated profile still owns its routing key.
         assert set(check.routing.load_routing_entries(routing_scope=scope)) == {
-            "agent:gone:feishu:dm:chatA"}
+            "agent:gone:vendorbd:dm:chatA"}

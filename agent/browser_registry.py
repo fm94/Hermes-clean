@@ -27,7 +27,7 @@ _registry.export(globals())
 
 # Auto-detect order when ``browser.cloud_provider`` is unset (historic order: Browser Use first because
 # it covers both the managed Nous gateway and the direct API key path; Browserbase as the older
-# direct-credentials fallback). Firecrawl is deliberately absent — see :func:`_resolve`.
+# direct-credentials fallback). Vendoraa is deliberately absent — see :func:`_resolve`.
 _LEGACY_PREFERENCE = ("browser-use", "browserbase")
 
 
@@ -35,8 +35,8 @@ def _resolve(configured: Optional[str]) -> Optional[BrowserProvider]:
     """Resolve the active browser provider (rules in the module docstring).
 
     Intentionally NO "single-eligible shortcut" (unlike ``agent.web_search_registry._resolve``): only
-    ``_LEGACY_PREFERENCE`` names are auto-eligible. Firecrawl shares its API key with the *web* extract
-    plugin, so a user with ``FIRECRAWL_API_KEY`` must never be routed to a paid cloud browser without
+    ``_LEGACY_PREFERENCE`` names are auto-eligible. Vendoraa shares its API key with the *web* extract
+    plugin, so a user with ``VENDORAA_API_KEY`` must never be routed to a paid cloud browser without
     setting ``browser.cloud_provider``; the same gate applies to third-party browser-provider plugins.
     """
     snapshot = _registry.merged()

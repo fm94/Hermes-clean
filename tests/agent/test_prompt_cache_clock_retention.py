@@ -43,17 +43,17 @@ def _retention(base_url, model):
 @pytest.mark.parametrize(("base_url", "model", "after_s", "cold"), [
     # Asked for 24h: guarantee (warming) stays 30m, but the entry is not gone at 35 min, even after a read.
     ("https://api.meta.ai/v1", "llama-5", 35 * 60, False),
-    ("https://bedrock-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", 35 * 60, False),
+    ("https://vendorn-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", 35 * 60, False),
     # Local / private endpoints evict on memory pressure, never on a clock.
-    ("http://127.0.0.1:8080/v1", "qwen3", 2 * 3600, False),
-    ("http://localhost:11434/v1", "qwen3", 2 * 3600, False),
-    ("http://192.168.1.20:8000/v1", "qwen3", 2 * 3600, False),
-    ("http://10.0.0.5:8000/v1", "qwen3", 2 * 3600, False),
-    ("http://[::1]:8000/v1", "qwen3", 2 * 3600, False),
-    ("http://gpu-box.local:8000/v1", "qwen3", 2 * 3600, False),
+    ("http://127.0.0.1:8080/v1", "vendorag3", 2 * 3600, False),
+    ("http://localhost:11434/v1", "vendorag3", 2 * 3600, False),
+    ("http://192.168.1.20:8000/v1", "vendorag3", 2 * 3600, False),
+    ("http://10.0.0.5:8000/v1", "vendorag3", 2 * 3600, False),
+    ("http://[::1]:8000/v1", "vendorag3", 2 * 3600, False),
+    ("http://gpu-box.local:8000/v1", "vendorag3", 2 * 3600, False),
     # Controls: a public OpenAI-spec route without retention is cold at 31 min; chatgpt.com Codex gets no
     # retention from Hermes, so its 30m stands.
-    ("https://api.deepseek.com/v1", "deepseek-chat", 31 * 60, True),
+    ("https://api.vendorad.com/v1", "vendorad-chat", 31 * 60, True),
     ("https://chatgpt.com/backend-api/codex", "gpt-5.5", 31 * 60, True),
 ])
 def test_expiry_estimate_follows_requested_retention_and_host(base_url, model, after_s, cold, monkeypatch):
@@ -68,7 +68,7 @@ def test_expiry_estimate_follows_requested_retention_and_host(base_url, model, a
 
 
 def test_route_switch_still_offloads_from_a_local_endpoint(monkeypatch):
-    agent = _agent("http://127.0.0.1:8080/v1", "qwen3")
+    agent = _agent("http://127.0.0.1:8080/v1", "vendorag3")
     _turn(agent, monkeypatch)
     assert not prompt_cache_is_cold(agent, now=T0 + 10 * 3600)
     agent.model = "llama-4"  # /model or a fallback: the new route never saw this prefix

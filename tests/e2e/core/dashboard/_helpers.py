@@ -39,8 +39,8 @@ TOKEN_HEADER = "X-Hermes-Session-Token"
 PROVIDER_KEY_ENV = "DASH_PROVIDER_KEY"  # same NAME in every profile's .env, distinct VALUE
 
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_BASE_URL", "_SECRET", "_ACCESS_KEY", "_KEY_ID", "_KEY")
-_STRIP_PREFIXES = ("HERMES_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_", "GEMINI",
-                   "PYTEST_", "NOUS_", "XAI_", "LLM_", "CUSTOM_", "TERMINAL_", "DASH_")
+_STRIP_PREFIXES = ("HERMES_", "OPENAI", "VENDORA", "VENDORC", "AWS_", "VENDORP_", "GOOGLE_", "VENDORD",
+                   "PYTEST_", "NOUS_", "VENDORF_", "LLM_", "CUSTOM_", "TERMINAL_", "DASH_")
 _LAUNCH_RE = re.compile(r"http://\S+/webapp/launch#ticket=[A-Za-z0-9_-]{43}\S*")
 _READY_RE = re.compile(r"HERMES_DASHBOARD_READY port=(\d+)")
 

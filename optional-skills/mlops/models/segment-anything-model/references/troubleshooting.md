@@ -369,7 +369,7 @@ for input in session.get_inputs():
     print(f"{input.name}: {input.shape}")
 ```
 
-## HuggingFace Integration Issues
+## Vendorm Integration Issues
 
 ### Processor errors
 
@@ -470,7 +470,7 @@ for point in points:
 ## Getting Help
 
 1. **GitHub Issues**: https://github.com/facebookresearch/segment-anything/issues
-2. **HuggingFace Forums**: https://discuss.huggingface.co
+2. **Vendorm Forums**: https://discuss.vendorm.co
 3. **Paper**: https://arxiv.org/abs/2304.02643
 
 ### Reporting Issues

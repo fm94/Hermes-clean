@@ -215,7 +215,7 @@ base_model = AutoModelForCausalLM.from_pretrained(config.base_model_name_or_path
 
 ### Safetensors vs PyTorch Format
 
-**Error**: `ValueError: We couldn't connect to 'https://huggingface.co'`
+**Error**: `ValueError: We couldn't connect to 'https://vendorm.co'`
 
 **Fix**:
 ```python
@@ -454,9 +454,9 @@ benchmark_generation(merged_model, tokenizer, "Hello")
 
 ## Getting Help
 
-1. **Check PEFT GitHub Issues**: https://github.com/huggingface/peft/issues
-2. **HuggingFace Forums**: https://discuss.huggingface.co/
-3. **PEFT Documentation**: https://huggingface.co/docs/peft
+1. **Check PEFT GitHub Issues**: https://github.com/vendorm/peft/issues
+2. **Vendorm Forums**: https://discuss.vendorm.co/
+3. **PEFT Documentation**: https://vendorm.co/docs/peft
 
 ### Debugging Template
 

@@ -20,8 +20,8 @@ def _make_cli(tool_progress="all", verbose=_UNSET):
     global _cli_mod
     _clean_config = {
         "model": {
-            "default": "anthropic/claude-opus-4.6",
-            "base_url": "https://openrouter.ai/api/v1",
+            "default": "vendora/vendorb-opus-4.6",
+            "base_url": "https://vendorc.ai/api/v1",
             "provider": "auto",
         },
         "display": {"compact": False, "tool_progress": tool_progress},
@@ -187,7 +187,7 @@ class TestMoAReferenceBlocks:
         with patch.object(_cli_mod, "_cprint") as mock_print:
             cli._on_tool_progress(
                 "moa.reference",
-                "openrouter:openai/gpt-5.5",
+                "vendorc:openai/gpt-5.5",
                 "Paris is the capital.",
                 None,
                 moa_index=1,
@@ -195,7 +195,7 @@ class TestMoAReferenceBlocks:
             )
         printed = " ".join(str(c.args[0]) for c in mock_print.call_args_list)
         # Header names the source model + index/count; body carries the text.
-        assert "openrouter:openai/gpt-5.5" in printed
+        assert "vendorc:openai/gpt-5.5" in printed
         assert "Reference 1/2" in printed
         assert "Paris is the capital." in printed
 
@@ -205,7 +205,7 @@ class TestMoAReferenceBlocks:
         cli = _make_cli(tool_progress="off")
         with patch.object(_cli_mod, "_cprint") as mock_print:
             cli._on_tool_progress(
-                "moa.reference", "openrouter:anthropic/claude-opus-4.8", "Four.", None,
+                "moa.reference", "vendorc:vendora/vendorb-opus-4.8", "Four.", None,
                 moa_index=2, moa_count=2,
             )
         assert mock_print.called
@@ -213,7 +213,7 @@ class TestMoAReferenceBlocks:
     def test_aggregating_event_updates_spinner_only(self):
         cli = _make_cli(tool_progress="all")
         with patch.object(_cli_mod, "_cprint") as mock_print:
-            cli._on_tool_progress("moa.aggregating", "openrouter:anthropic/claude-opus-4.8", None, None)
+            cli._on_tool_progress("moa.aggregating", "vendorc:vendora/vendorb-opus-4.8", None, None)
         assert "aggregating" in cli._spinner_text
         # aggregating is a spinner-only transition; no committed scrollback line.
         mock_print.assert_not_called()

@@ -164,22 +164,22 @@ def test_catalog_fetches_stay_in_the_owning_profile_scope(settings_env, monkeypa
     adapter, _, source, home = settings_env
     secondary = home / "secondary"
     secondary.mkdir()
-    keys = ["ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY", "XAI_API_KEY", "MISTRAL_API_KEY", "GEMINI_API_KEY"]
+    keys = ["VENDORA_API_KEY", "VENDORAD_API_KEY", "VENDORF_API_KEY", "VENDORG_API_KEY", "VENDORD_API_KEY"]
     (secondary / ".env").write_text("".join(f"{k}=secondary-{k.lower()}\n" for k in keys))
-    (secondary / "config.yaml").write_text("model:\n  default: some-model\n  provider: deepseek\n")
+    (secondary / "config.yaml").write_text("model:\n  default: some-model\n  provider: vendorad\n")
     source._identity = RoutingIdentity(
         transport_profile="default", runtime_profile="secondary", authorization_home=home, runtime_home=secondary,
     )
     seen = []
 
     def fetch(slug, *args, **kwargs):
-        seen.append((get_hermes_home(), get_secret("DEEPSEEK_API_KEY")))
+        seen.append((get_hermes_home(), get_secret("VENDORAD_API_KEY")))
         return []
 
     monkeypatch.setattr(models, "cached_provider_model_ids", fetch)
     adapter.list_session_model_picker_providers(source, include_moa=False)
     assert seen
-    assert set(seen) == {(secondary, "secondary-deepseek_api_key")}
+    assert set(seen) == {(secondary, "secondary-vendorad_api_key")}
 
 
 def test_persisted_pick_reaches_catalog_without_rehydration(settings_env, catalog):

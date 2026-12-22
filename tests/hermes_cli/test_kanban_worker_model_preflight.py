@@ -57,7 +57,7 @@ def test_unresolved_model_refused_before_spawn_with_task_log(dispatch_profile):
 
 
 @pytest.mark.parametrize("config_yaml, task", [
-    ("model:\n  provider: openrouter\n", {}),
+    ("model:\n  provider: vendorc\n", {}),
     ("model:\n  provider: custom\n  base_url: https://llm.example.test/v1\n", {"model_override": "task-model"}),
 ], ids=["catalog-default", "task-override"])
 def test_resolvable_model_still_spawns(dispatch_profile, config_yaml, task):
@@ -70,8 +70,8 @@ def test_resolvable_model_still_spawns(dispatch_profile, config_yaml, task):
 @pytest.mark.parametrize("provider, env_var, yaml_url", [
     ("custom", "CUSTOM_BASE_URL", ""),
     ("custom", "CUSTOM_BASE_URL", "  base_url: https://stale.example.test/v1\n"),
-    ("openrouter", "OPENROUTER_BASE_URL", ""),
-], ids=["custom-dotenv", "custom-overrides-yaml", "openrouter-dotenv"])
+    ("vendorc", "VENDORC_BASE_URL", ""),
+], ids=["custom-dotenv", "custom-overrides-yaml", "vendorc-dotenv"])
 def test_assignee_dotenv_local_endpoint_defers_in_dispatch_and_owner(
         dispatch_profile, provider, env_var, yaml_url):
     from agent.runtime_scope import bind_profile_scope
@@ -81,7 +81,7 @@ def test_assignee_dotenv_local_endpoint_defers_in_dispatch_and_owner(
 
     profile, spawned = dispatch_profile
     endpoint = "http://127.0.0.1:9/v1"
-    (profile / ".env").write_text(f"{env_var}={endpoint}\nOPENROUTER_API_KEY=fixture-key\n", encoding="utf-8")
+    (profile / ".env").write_text(f"{env_var}={endpoint}\nVENDORC_API_KEY=fixture-key\n", encoding="utf-8")
     _, result, task, _, _ = _dispatch(profile, f"model:\n  provider: {provider}\n{yaml_url}")
     with bind_profile_scope(profile, hydrate_secrets=False):
         config = load_user_config_effective()
@@ -104,7 +104,7 @@ def test_a_cards_provider_always_comes_with_its_model(dispatch_profile):
     from hermes_cli.kanban_db_connect import connect_closing
     from hermes_cli.kanban_worker_preflight import task_model
 
-    config = {"model": {"provider": "openrouter", "default": "profile-model"}, "custom_providers": _LAB_ENTRY}
+    config = {"model": {"provider": "vendorc", "default": "profile-model"}, "custom_providers": _LAB_ENTRY}
     with connect_closing(board="work") as conn:
         with pytest.raises(ValueError, match="provider_override requires a model_override"):
             kb.create_task(conn, title="provider only", assignee="worker", board="work", provider_override="custom:lab")
@@ -116,22 +116,22 @@ def test_a_cards_provider_always_comes_with_its_model(dispatch_profile):
 
 @pytest.mark.parametrize("profile_model, expected", [
     ("profile-model", "profile-model"),
-    ({"provider": "openrouter", "default": "profile-model"}, "profile-model"),
+    ({"provider": "vendorc", "default": "profile-model"}, "profile-model"),
     ({"provider": "custom:lab"}, "entry-model"),
-    ({"provider": "anthropic"}, "claude-opus-4-6"),
+    ({"provider": "vendora"}, "vendorb-opus-4-6"),
 ], ids=["string-profile", "profile-default", "held-named-entry", "catalog-default"])
 def test_a_card_without_a_model_takes_the_profiles(profile_model, expected, monkeypatch):
     from hermes_cli import models
     from hermes_cli.kanban_worker_preflight import task_model
 
-    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"anthropic": "claude-opus-4-6"}.get(provider, ""))
+    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"vendora": "vendorb-opus-4-6"}.get(provider, ""))
     assert task_model(_card(), {"model": profile_model, "custom_providers": _LAB_ENTRY}) == (expected, False)
 
 
 @pytest.mark.parametrize("config", [
     {"model": {"provider": "custom", "base_url": "http://127.0.0.1:9/v1"}},
-    {"model": {"provider": "openrouter", "base_url": "http://127.0.0.1:8000/v1"}},
-    {"model": {"provider": "lmstudio"}},
+    {"model": {"provider": "vendorc", "base_url": "http://127.0.0.1:8000/v1"}},
+    {"model": {"provider": "vendory"}},
     {"model": {"provider": "llamacpp"}},
     {"model": {"provider": "llamacpp", "base_url": "https://stale.example.test/v1"}},
     {"model": {"provider": "custom", "base_url": "http://localhost.:8000/v1"}},
@@ -139,13 +139,13 @@ def test_a_card_without_a_model_takes_the_profiles(profile_model, expected, monk
     {"model": {"provider": "custom", "base_url": "https://box.tail1234.ts.net/v1"}},
     {"model": {"provider": "custom", "base_url": "http://llm.home.arpa:8000/v1"}},
     {"model": {"provider": "custom", "base_url": "http://gpu.internal:8000/v1"}},
-    {"model": {"provider": "custom", "base_url": "http://ollama.lan:11434/v1"}},
-    {"model": {"provider": "custom", "base_url": "http://ollama.localhost:11434/v1"}},
+    {"model": {"provider": "custom", "base_url": "http://vendorx.lan:11434/v1"}},
+    {"model": {"provider": "custom", "base_url": "http://vendorx.localhost:11434/v1"}},
     {"model": {"provider": "custom", "base_url": "http://gpu.home:8000/v1"}},
     {"model": {"provider": "custom", "base_url": "http://llm.localdomain:8000/v1"}},
     {"model": {"provider": "custom", "base_url": "http://100.101.102.103:8000/v1"}},
     {"model": {"provider": "custom", "base_url": "https://llm.example.test/v1"},
-     "fallback_providers": [{"provider": "openrouter", "model": "fallback-model"}]},
+     "fallback_providers": [{"provider": "vendorc", "model": "fallback-model"}]},
     {"model": {"provider": "custom:lan", "base_url": "https://stale.example.test/v1"},
      "custom_providers": [{"name": "lan", "base_url": "http://192.168.1.50:8000/v1"}]},
     {"model": {"base_url": "http://192.168.1.50:8000/v1"}},
@@ -184,16 +184,16 @@ def test_deferred_routes_are_left_to_the_turn_without_a_network_call(config, tmp
 @pytest.mark.parametrize("model, env_var, url, expected", [
     ({"provider": "openai"}, "OPENAI_BASE_URL", "http://127.0.0.1:9/v1", ("", False)),
     ({"provider": "openai-api"}, "OPENAI_BASE_URL", "http://192.168.1.50:8000/v1", ("", False)),
-    ({"provider": "deepseek"}, "DEEPSEEK_BASE_URL", "http://127.0.0.1:9/v1", ("", False)),
+    ({"provider": "vendorad"}, "VENDORAD_BASE_URL", "http://127.0.0.1:9/v1", ("", False)),
     ({"provider": "openai-api"}, "OPENAI_BASE_URL", "https://proxy.example.test/v1", ("cloud-model", False)),
-    ({"provider": "deepseek", "base_url": "https://api.deepseek.com/v1"}, "DEEPSEEK_BASE_URL", "http://127.0.0.1:9/v1",
+    ({"provider": "vendorad", "base_url": "https://api.vendorad.com/v1"}, "VENDORAD_BASE_URL", "http://127.0.0.1:9/v1",
      ("", False)),
     ({"provider": "openai", "base_url": "https://api.openai.com/v1"}, "OPENAI_BASE_URL", "http://127.0.0.1:9/v1", ("", False)),
-    ({"provider": "deepseek", "base_url": "http://127.0.0.1:8000/v1"}, "DEEPSEEK_BASE_URL", "", ("", False)),
-    ({"provider": "deepseek", "base_url": "https://box.tail1234.ts.net/v1"}, "DEEPSEEK_BASE_URL", "", ("", False)),
-    ({"provider": "deepseek", "base_url": "https://api.notts.net/v1"}, "DEEPSEEK_BASE_URL", "", ("cloud-model", False)),
-    ({"provider": "deepseek", "base_url": "https://llm.milan/v1"}, "DEEPSEEK_BASE_URL", "", ("cloud-model", False)),
-], ids=["openai-alias-local", "openai-api-lan", "deepseek-local", "openai-api-public", "env-over-model-base-url",
+    ({"provider": "vendorad", "base_url": "http://127.0.0.1:8000/v1"}, "VENDORAD_BASE_URL", "", ("", False)),
+    ({"provider": "vendorad", "base_url": "https://box.tail1234.ts.net/v1"}, "VENDORAD_BASE_URL", "", ("", False)),
+    ({"provider": "vendorad", "base_url": "https://api.notts.net/v1"}, "VENDORAD_BASE_URL", "", ("cloud-model", False)),
+    ({"provider": "vendorad", "base_url": "https://llm.milan/v1"}, "VENDORAD_BASE_URL", "", ("cloud-model", False)),
+], ids=["openai-alias-local", "openai-api-lan", "vendorad-local", "openai-api-public", "env-over-model-base-url",
         "openai-env-over-model-base-url", "model-base-url-without-env", "tailnet-model-base-url", "tailnet-lookalike-host",
         "lan-lookalike-tld"])
 def test_a_builtin_providers_own_base_url_variable_decides_locality(model, env_var, url, expected, monkeypatch):
@@ -207,15 +207,15 @@ def test_a_builtin_providers_own_base_url_variable_decides_locality(model, env_v
 
 @pytest.mark.parametrize("profile_model, expected", [
     ({"provider": "custom:cloud"}, ("", True)),
-    ({"provider": "anthropic"}, ("claude-opus-4-6", False)),
+    ({"provider": "vendora"}, ("vendorb-opus-4-6", False)),
 ], ids=["named-entry", "builtin-provider"])
 def test_a_local_dotenv_url_does_not_move_a_route_that_ignores_it(profile_model, expected, monkeypatch):
     from hermes_cli import models
     from hermes_cli.kanban_worker_preflight import task_model
 
     monkeypatch.setenv("CUSTOM_BASE_URL", "http://127.0.0.1:9/v1")
-    monkeypatch.setenv("OPENROUTER_BASE_URL", "http://127.0.0.1:9/v1")
-    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"anthropic": "claude-opus-4-6"}.get(provider, ""))
+    monkeypatch.setenv("VENDORC_BASE_URL", "http://127.0.0.1:9/v1")
+    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"vendora": "vendorb-opus-4-6"}.get(provider, ""))
     config = {"model": profile_model, "custom_providers": [{"name": "cloud", "base_url": "https://cloud.example.test/v1"}]}
     assert task_model(_card(), config) == expected
 
@@ -233,7 +233,7 @@ def test_owner_policy_takes_the_card_model_or_refuses_before_a_receipt(tmp_path,
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     monkeypatch.setattr("hermes_cli.profiles.resolve_profile_env", lambda name: str(tmp_path))
-    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"anthropic": "claude-opus-4-6"}.get(provider, ""))
+    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"vendora": "vendorb-opus-4-6"}.get(provider, ""))
     kb.create_board("owned")
     with closing(connect(board="owned")) as conn:
         task_id = kb.create_task(conn, title="needs a model", assignee="default", workspace_kind="dir", workspace_path=str(tmp_path))
@@ -242,7 +242,7 @@ def test_owner_policy_takes_the_card_model_or_refuses_before_a_receipt(tmp_path,
     actor = SessionActor("owner", str(tmp_path), frozenset({"session:create"}), "transport")
     connection = SimpleNamespace(authority=SimpleNamespace(profile_id=str(tmp_path)), actor=actor, native_owner=True)
     params = dict(board="owned", task_id=task.id, run_id=task.current_run_id, claim_lock=task.claim_lock)
-    assert build_kanban_policy(connection, params, {"model": {"provider": "anthropic"}})[0].model == "claude-opus-4-6"
+    assert build_kanban_policy(connection, params, {"model": {"provider": "vendora"}})[0].model == "vendorb-opus-4-6"
     with pytest.raises(AuthorityRefusal) as refused:
         build_kanban_policy(connection, params, {"model": {"provider": "custom", "base_url": "https://llm.example.test/v1"}})
     assert (refused.value.reason, refused.value.field) == ("invalid_params", "model")
@@ -294,14 +294,14 @@ def test_unavailable_config_backend_is_an_infrastructure_spawn_failure(dispatch_
         return real(config_path, **kwargs)
 
     monkeypatch.setattr(config_effective, "load_user_config_effective", unavailable)
-    _, result, task, _, runs = _dispatch(profile, "model:\n  provider: openrouter\n")
+    _, result, task, _, runs = _dispatch(profile, "model:\n  provider: vendorc\n")
     assert not spawned and not result.spawned
     assert task.status == "ready" and task.worker_pid is None and task.consecutive_failures == 0
     assert "config plane unreachable" in task.last_failure_error
     assert len(runs) == 1 and runs[0].outcome == "spawn_failed" and runs[0].metadata.get("infrastructure") is True
 
 
-@pytest.mark.parametrize("provider, env_var", [("deepseek", "DEEPSEEK_BASE_URL"), ("openai-api", "OPENAI_BASE_URL")])
+@pytest.mark.parametrize("provider, env_var", [("vendorad", "VENDORAD_BASE_URL"), ("openai-api", "OPENAI_BASE_URL")])
 def test_an_env_url_that_is_the_registry_default_yields_to_a_local_model_base_url(provider, env_var, tmp_path,
                                                                                   monkeypatch):
     """The pool row keeps model.base_url over an env URL equal to the provider's registry default, so the turn
@@ -324,16 +324,16 @@ def test_an_env_url_that_is_the_registry_default_yields_to_a_local_model_base_ur
 
 @pytest.mark.parametrize("model, env, expected", [
     ({"provider": "lm-studio", "base_url": "https://stale.example.test/v1"}, {}, ("", False)),
-    ({"provider": "azure-foundry", "base_url": "http://127.0.0.1:9/v1"},
-     {"AZURE_FOUNDRY_BASE_URL": "https://foundry.example.test/v1"}, ("", False)),
-    ({"provider": "anthropic", "base_url": "http://127.0.0.1:4000/anthropic"},
-     {"ANTHROPIC_BASE_URL": "https://relay.example.test"}, ("", False)),
-    ({"provider": "deepseek", "base_url": "https://proxy.example.test/v1"},
-     {"DEEPSEEK_BASE_URL": "https://api.deepseek.com/v1"}, ("cloud-model", False)),
-], ids=["alias-with-stale-url", "config-first-provider", "anthropic-local-relay", "all-public"])
+    ({"provider": "vendorp-foundry", "base_url": "http://127.0.0.1:9/v1"},
+     {"VENDORP_FOUNDRY_BASE_URL": "https://foundry.example.test/v1"}, ("", False)),
+    ({"provider": "vendora", "base_url": "http://127.0.0.1:4000/vendora"},
+     {"VENDORA_BASE_URL": "https://relay.example.test"}, ("", False)),
+    ({"provider": "vendorad", "base_url": "https://proxy.example.test/v1"},
+     {"VENDORAD_BASE_URL": "https://api.vendorad.com/v1"}, ("cloud-model", False)),
+], ids=["alias-with-stale-url", "config-first-provider", "vendora-local-relay", "all-public"])
 def test_a_self_hosted_url_the_runtime_may_pick_defers(model, env, expected, monkeypatch):
     """The runtime orders the scoped env URL, model.base_url and the registry default differently per branch (alias
-    match, Foundry config-first, Anthropic's /anthropic relay), so any self-hosted candidate defers the card."""
+    match, Foundry config-first, Vendora's /vendora relay), so any self-hosted candidate defers the card."""
     from hermes_cli import models
     from hermes_cli.kanban_worker_preflight import task_model
 
@@ -355,9 +355,9 @@ def test_an_ip_literal_is_judged_by_its_scope(url, expected, monkeypatch):
     from hermes_cli import models
     from hermes_cli.kanban_worker_preflight import task_model
 
-    monkeypatch.delenv("DEEPSEEK_BASE_URL", raising=False)
+    monkeypatch.delenv("VENDORAD_BASE_URL", raising=False)
     monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: "cloud-model")
-    assert task_model(_card(), {"model": {"provider": "deepseek", "base_url": url}}) == expected
+    assert task_model(_card(), {"model": {"provider": "vendorad", "base_url": url}}) == expected
 
 
 def test_a_pinned_card_spawns_without_reading_its_profiles_config(dispatch_profile, monkeypatch):
@@ -374,7 +374,7 @@ def test_a_pinned_card_spawns_without_reading_its_profiles_config(dispatch_profi
         return real(config_path, **kwargs)
 
     monkeypatch.setattr(config_effective, "load_user_config_effective", unavailable)
-    task_id, result, row, _, _ = _dispatch(profile, "model:\n  provider: openrouter\n", model_override="task-model")
+    task_id, result, row, _, _ = _dispatch(profile, "model:\n  provider: vendorc\n", model_override="task-model")
     assert len(spawned) == 1 and result.spawned[0][0] == task_id and row.status == "running"
 
 
@@ -404,7 +404,7 @@ def test_a_card_defers_when_its_config_plane_is_down(pin, dispatch_profile, monk
     infrastructure failure instead of letting ConfigBackendUnavailable (a SystemExit) escape the tick."""
     profile, spawned = dispatch_profile
     _plane_down(monkeypatch, profile)
-    _, result, task, _, runs = _dispatch(profile, "model:\n  provider: openrouter\n", **pin)
+    _, result, task, _, runs = _dispatch(profile, "model:\n  provider: vendorc\n", **pin)
     assert not spawned and not result.spawned
     assert task.status == "ready" and task.consecutive_failures == 0
     assert runs[-1].outcome == "spawn_failed" and runs[-1].metadata.get("infrastructure") is True
@@ -418,7 +418,7 @@ def test_a_card_deferred_by_a_config_plane_403_spawns_once_the_plane_is_back(dis
     profile, spawned = dispatch_profile
     monkeypatch.setenv("HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS", "0")
     backend = _plane_down(monkeypatch, profile, "Remote Config: HTTP 403 forbidden: instance token rejected")
-    task_id, *_ = _dispatch(profile, "model:\n  provider: openrouter\n")
+    task_id, *_ = _dispatch(profile, "model:\n  provider: vendorc\n")
     assert not spawned
     monkeypatch.setattr(config_backend, "get_config_backend", lambda: backend)
     with connect_closing(board="work") as conn:
@@ -434,7 +434,7 @@ def test_a_403_deferral_tied_with_a_reclaim_still_spawns_once_the_plane_is_back(
 
     profile, spawned = dispatch_profile
     monkeypatch.setenv("HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS", "0")
-    (profile / "config.yaml").write_text("model:\n  provider: openrouter\n", encoding="utf-8")
+    (profile / "config.yaml").write_text("model:\n  provider: vendorc\n", encoding="utf-8")
     backend = _plane_down(monkeypatch, profile, "Remote Config: HTTP 403 forbidden: instance token rejected")
     with connect_closing(board="work") as conn:
         task_id = kb.create_task(conn, title="needs a model", assignee="worker", board="work")
@@ -474,19 +474,19 @@ def test_a_refusal_names_the_unblock_that_re_runs_a_blocked_card(dispatch_profil
 
 
 def test_a_provider_alias_takes_the_catalog_of_the_provider_the_turn_runs(monkeypatch):
-    """``qwen`` is Alibaba in the catalog's aliases but Qwen OAuth for the turn: freezing Alibaba's default would send
-    ``qwen3.8-max`` to the Qwen portal. The card is judged as ``qwen-oauth`` is, whose catalog is empty."""
+    """``vendorag`` is Vendorap in the catalog's aliases but Vendorag OAuth for the turn: freezing Vendorap's default would send
+    ``vendorag3.8-max`` to the Vendorag portal. The card is judged as ``vendorag-oauth`` is, whose catalog is empty."""
     from hermes_cli import models
     from hermes_cli.kanban_worker_preflight import task_model
 
-    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"alibaba": "qwen3.8-max"}.get(provider, ""))
-    assert task_model(_card(), {"model": {"provider": "qwen"}}) == task_model(_card(), {"model": {"provider": "qwen-oauth"}})
-    assert task_model(_card(), {"model": {"provider": "qwen"}}) == ("", True)
-    assert task_model(_card(), {"model": {"provider": "dashscope"}}) == ("qwen3.8-max", False)  # Alibaba for both
+    monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"vendorap": "vendorag3.8-max"}.get(provider, ""))
+    assert task_model(_card(), {"model": {"provider": "vendorag"}}) == task_model(_card(), {"model": {"provider": "vendorag-oauth"}})
+    assert task_model(_card(), {"model": {"provider": "vendorag"}}) == ("", True)
+    assert task_model(_card(), {"model": {"provider": "vendorah"}}) == ("vendorag3.8-max", False)  # Vendorap for both
 
 
 @pytest.mark.parametrize("provider, env_var", [
-    ("openai-codex", "HERMES_CODEX_BASE_URL"), ("nous", "NOUS_INFERENCE_BASE_URL"), ("qwen-oauth", "HERMES_QWEN_BASE_URL"),
+    ("vendorac", "HERMES_CODEX_BASE_URL"), ("nous", "NOUS_INFERENCE_BASE_URL"), ("vendorag-oauth", "HERMES_VENDORAG_BASE_URL"),
 ])
 @pytest.mark.parametrize("url, expected", [
     ("http://127.0.0.1:8080/v1", ("", False)), ("https://proxy.example.test/v1", ("cloud-model", False)),

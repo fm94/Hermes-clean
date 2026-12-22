@@ -77,7 +77,7 @@ def _run_turns(monkeypatch, scripts, *, skip_background_review=False):
         patch("agent.process_bootstrap.OpenAI", return_value=client),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        agent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
         agent._cached_system_prompt = "You are helpful."
         agent._memory_store = object()  # the built-in store the memory nudge needs

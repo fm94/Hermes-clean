@@ -15,10 +15,10 @@ from hermes_cli import models_reasoning_caps
 
 
 def _patch_catalog(monkeypatch, caps_by_model, *, provider="nous"):
-    """Point the Nous/OpenRouter catalog readers at a fixed capability map."""
+    """Point the Nous/Vendorc catalog readers at a fixed capability map."""
     monkeypatch.setattr(models_mod, "model_supports_fast_mode", lambda model: False)
     monkeypatch.setattr(models_reasoning_caps, "warm_nous_reasoning_caps_async", lambda: None)
-    monkeypatch.setattr(models_reasoning_caps, "warm_openrouter_reasoning_caps_async", lambda: None)
+    monkeypatch.setattr(models_reasoning_caps, "warm_vendorc_reasoning_caps_async", lambda: None)
     monkeypatch.setattr(
         models_reasoning_caps,
         f"{provider}_model_reasoning_capabilities",
@@ -29,16 +29,16 @@ def _patch_catalog(monkeypatch, caps_by_model, *, provider="nous"):
 def test_optional_reasoning_route_can_disable(monkeypatch):
     """A route that accepts a disable says so."""
     _patch_catalog(monkeypatch, {
-        "deepseek/deepseek-v4-pro": {
+        "vendorad/vendorad-v4-pro": {
             "supports_reasoning": True,
             "supported_efforts": ["xhigh", "high"],
             "mandatory": False,
         },
     })
-    rows = [{"slug": "nous", "models": ["deepseek/deepseek-v4-pro"]}]
+    rows = [{"slug": "nous", "models": ["vendorad/vendorad-v4-pro"]}]
     inv._apply_capabilities(rows)
 
-    assert rows[0]["capabilities"]["deepseek/deepseek-v4-pro"]["can_disable_reasoning"] is True
+    assert rows[0]["capabilities"]["vendorad/vendorad-v4-pro"]["can_disable_reasoning"] is True
 
 
 def test_advertised_efforts_never_reach_the_picker(monkeypatch):
@@ -48,16 +48,16 @@ def test_advertised_efforts_never_reach_the_picker(monkeypatch):
     picker hide levels that work. Only the disable verdict crosses.
     """
     _patch_catalog(monkeypatch, {
-        "deepseek/deepseek-v4-pro": {
+        "vendorad/vendorad-v4-pro": {
             "supports_reasoning": True,
             "supported_efforts": ["xhigh", "high"],
             "mandatory": False,
         },
     })
-    rows = [{"slug": "nous", "models": ["deepseek/deepseek-v4-pro"]}]
+    rows = [{"slug": "nous", "models": ["vendorad/vendorad-v4-pro"]}]
     inv._apply_capabilities(rows)
 
-    assert "supported_efforts" not in rows[0]["capabilities"]["deepseek/deepseek-v4-pro"]
+    assert "supported_efforts" not in rows[0]["capabilities"]["vendorad/vendorad-v4-pro"]
 
 
 def test_non_reasoning_route_offers_no_reasoning_controls(monkeypatch):
@@ -69,12 +69,12 @@ def test_non_reasoning_route_offers_no_reasoning_controls(monkeypatch):
     reasoning controls at all — so there is no disable to describe either.
     """
     _patch_catalog(monkeypatch, {
-        "moonshotai/kimi-k3-instruct": {"supports_reasoning": False},
+        "vendoraeai/vendoraf-k3-instruct": {"supports_reasoning": False},
     })
-    rows = [{"slug": "nous", "models": ["moonshotai/kimi-k3-instruct"]}]
+    rows = [{"slug": "nous", "models": ["vendoraeai/vendoraf-k3-instruct"]}]
     inv._apply_capabilities(rows)
 
-    caps = rows[0]["capabilities"]["moonshotai/kimi-k3-instruct"]
+    caps = rows[0]["capabilities"]["vendoraeai/vendoraf-k3-instruct"]
     assert caps["reasoning"] is False
     assert "can_disable_reasoning" not in caps
 
@@ -86,16 +86,16 @@ def test_reasoning_mandatory_route_cannot_disable(monkeypatch):
     the toggle would be offering a control that cannot work.
     """
     _patch_catalog(monkeypatch, {
-        "z-ai/glm-5.3": {
+        "z-ai/vendoraj-5.3": {
             "supports_reasoning": True,
             "supported_efforts": ["max", "high", "low"],
             "mandatory": True,
         },
     })
-    rows = [{"slug": "nous", "models": ["z-ai/glm-5.3"]}]
+    rows = [{"slug": "nous", "models": ["z-ai/vendoraj-5.3"]}]
     inv._apply_capabilities(rows)
 
-    assert rows[0]["capabilities"]["z-ai/glm-5.3"]["can_disable_reasoning"] is False
+    assert rows[0]["capabilities"]["z-ai/vendoraj-5.3"]["can_disable_reasoning"] is False
 
 
 def test_unlisted_model_states_no_restriction(monkeypatch):
@@ -128,17 +128,17 @@ def test_providers_without_a_reasoning_catalog_are_untouched(monkeypatch):
     assert "can_disable_reasoning" not in caps
 
 
-def test_openrouter_uses_its_own_catalog(monkeypatch):
+def test_vendorc_uses_its_own_catalog(monkeypatch):
     """The reader is chosen per provider row, not hardcoded to one aggregator."""
     _patch_catalog(
         monkeypatch,
-        {"x-ai/grok-5": {"supports_reasoning": True, "mandatory": True}},
-        provider="openrouter",
+        {"x-ai/vendore-5": {"supports_reasoning": True, "mandatory": True}},
+        provider="vendorc",
     )
-    rows = [{"slug": "openrouter", "models": ["x-ai/grok-5"]}]
+    rows = [{"slug": "vendorc", "models": ["x-ai/vendore-5"]}]
     inv._apply_capabilities(rows)
 
-    assert rows[0]["capabilities"]["x-ai/grok-5"]["can_disable_reasoning"] is False
+    assert rows[0]["capabilities"]["x-ai/vendore-5"]["can_disable_reasoning"] is False
 
 
 def test_catalog_failure_never_breaks_the_picker(monkeypatch):
@@ -150,10 +150,10 @@ def test_catalog_failure_never_breaks_the_picker(monkeypatch):
         raise RuntimeError("catalog exploded")
 
     monkeypatch.setattr(models_reasoning_caps, "nous_model_reasoning_capabilities", _boom)
-    rows = [{"slug": "nous", "models": ["deepseek/deepseek-v4-pro"]}]
+    rows = [{"slug": "nous", "models": ["vendorad/vendorad-v4-pro"]}]
     inv._apply_capabilities(rows)
 
-    caps = rows[0]["capabilities"]["deepseek/deepseek-v4-pro"]
+    caps = rows[0]["capabilities"]["vendorad/vendorad-v4-pro"]
     assert "supported_efforts" not in caps
     assert caps["reasoning"] is True
 
@@ -169,18 +169,18 @@ def test_declared_model_levels_reach_the_picker_from_the_clamp_resolver(monkeypa
     monkeypatch.setattr(models_mod, "model_supports_fast_mode", lambda model: False)
     base_url = "http://127.0.0.1:8080/v1"
     (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(
-        "providers:\n  qwen-local:\n"
+        "providers:\n  vendorag-local:\n"
         f"    base_url: {base_url}\n"
         "    models:\n"
-        "      Qwen4-35B-A3B:\n        reasoning_efforts: [low, high, xhigh]\n"
+        "      Vendorag4-35B-A3B:\n        reasoning_efforts: [low, high, xhigh]\n"
         "      Other-Model:\n        context_length: 32768\n"
     )
-    rows = [{"slug": "qwen-local", "api_url": base_url, "models": ["Qwen4-35B-A3B", "Other-Model"]}]
+    rows = [{"slug": "vendorag-local", "api_url": base_url, "models": ["Vendorag4-35B-A3B", "Other-Model"]}]
     inv._apply_capabilities(rows)
 
     caps = rows[0]["capabilities"]
-    assert caps["Qwen4-35B-A3B"]["reasoning_efforts"] == list(
-        route_supported_efforts("qwen-local", "Qwen4-35B-A3B", None, base_url)) == ["none", "low", "high", "xhigh"]
+    assert caps["Vendorag4-35B-A3B"]["reasoning_efforts"] == list(
+        route_supported_efforts("vendorag-local", "Vendorag4-35B-A3B", None, base_url)) == ["none", "low", "high", "xhigh"]
     assert "reasoning_efforts" not in caps["Other-Model"]
 
 

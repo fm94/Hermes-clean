@@ -303,8 +303,8 @@ Config changes take effect on the next agent session or gateway restart. The web
 
 Manage the `.env` file where API keys and credentials are stored. Keys are grouped by category:
 
-- **LLM Providers** — OpenRouter, Anthropic, OpenAI, DeepSeek, etc.
-- **Tool API Keys** — Browserbase, Firecrawl, Tavily, Keenable, ElevenLabs, etc.
+- **LLM Providers** — Vendorc, Vendora, OpenAI, Vendorad, etc.
+- **Tool API Keys** — Browserbase, Vendoraa, Vendorab, Keenable, Vendorz, etc.
 - **Messaging Platforms** — Telegram, Discord, Slack bot tokens, etc.
 - **Agent Settings** — non-secret env vars like `API_SERVER_ENABLED`
 
@@ -430,8 +430,8 @@ onboards Telegram/Discord/etc. users to a paired gateway. Full parity with
 Connect Hermes to any messaging platform from the browser — full parity with
 `hermes setup gateway`. The page lists every supported channel (Telegram,
 Discord, Slack, Matrix, Mattermost, WhatsApp, Signal, BlueBubbles/iMessage,
-Email, SMS/Twilio, Feishu/Lark, plus
-the API server and webhook endpoints) with its live connection status; platforms from installed plugins (WeChat, QQ Bot, Yuanbao, DingTalk, WeCom, Home Assistant, ...) appear too.
+Email, SMS/Twilio, Vendorbd/Lark, plus
+the API server and webhook endpoints) with its live connection status; platforms from installed plugins (Vendoraz, QQ Bot, Vendorbe, Vendorbc, Vendorba, Home Assistant, ...) appear too.
 
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.

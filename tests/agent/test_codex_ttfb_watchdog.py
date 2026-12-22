@@ -10,7 +10,7 @@ emitting SSE events.
 
 Parsed-event activity is recorded on the request-local watchdog state;
 substantive model progress is recorded separately. For the implicit official
-OpenAI Codex policy on large contexts, lifecycle frames prove transport liveness
+Vendorac policy on large contexts, lifecycle frames prove transport liveness
 but do not restart the attempt-local first-progress budget; substantive progress
 moves the attempt into the normal event-idle phase. Small requests, explicit
 overrides, and compatible backends retain their first-parsed-event semantics.
@@ -33,7 +33,7 @@ def _make_codex_agent(
     tmp_path,
     monkeypatch,
     *,
-    provider="openai-codex",
+    provider="vendorac",
     base_url="https://chatgpt.com/backend-api/codex",
 ):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -113,7 +113,7 @@ def test_local_endpoint_ttfb_default_uses_local_stale_ceiling(tmp_path, monkeypa
     monkeypatch.setenv("HERMES_LOCAL_STREAM_STALE_TIMEOUT", "600")
     local = _make_codex_agent(tmp_path, monkeypatch, provider="custom", base_url="http://127.0.0.1:11434/v1")
     hosted = _make_codex_agent(tmp_path, monkeypatch, provider="custom", base_url="https://api.example.com/v1")
-    kwargs = {"model": "qwen3-27b", "input": "hi"}
+    kwargs = {"model": "vendorag3-27b", "input": "hi"}
 
     assert h._resolve_nonstream_watchdogs(local, kwargs).ttfb_timeout == 600.0
     assert h._resolve_nonstream_watchdogs(hosted, kwargs).ttfb_timeout == 120.0
@@ -127,7 +127,7 @@ def test_local_endpoint_ttfb_explicit_env_still_wins(tmp_path, monkeypatch):
     local = _make_codex_agent(tmp_path, monkeypatch, provider="custom", base_url="http://127.0.0.1:11434/v1")
     monkeypatch.setenv("HERMES_CODEX_TTFB_TIMEOUT_SECONDS", "45")
 
-    assert h._resolve_nonstream_watchdogs(local, {"model": "qwen3-27b", "input": "hi"}).ttfb_timeout == 45.0
+    assert h._resolve_nonstream_watchdogs(local, {"model": "vendorag3-27b", "input": "hi"}).ttfb_timeout == 45.0
 
 
 def test_ttfb_includes_silent_hang_hint_for_gpt_5_5(tmp_path, monkeypatch):
@@ -287,13 +287,13 @@ def test_ttfb_does_not_kill_when_events_flow(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     ("provider", "base_url", "input_chars", "idle_env", "idle_enabled", "requires_progress"),
     [
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_004, None, True, True),
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_004, "2", True, False),
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_000, None, True, False),
-        ("xai-oauth", "https://api.x.ai/v1", 40_004, None, True, False),
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_004, "", True, True),
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_004, "invalid", True, True),
-        ("openai-codex", "https://chatgpt.com/backend-api/codex", 40_004, "0", False, False),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_004, None, True, True),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_004, "2", True, False),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_000, None, True, False),
+        ("vendorf-oauth", "https://api.x.ai/v1", 40_004, None, True, False),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_004, "", True, True),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_004, "invalid", True, True),
+        ("vendorac", "https://chatgpt.com/backend-api/codex", 40_004, "0", False, False),
     ],
 )
 def test_idle_phase_policy_is_narrow_and_preserves_operator_overrides(
@@ -522,11 +522,11 @@ def test_moa_heartbeat_survives_infinite_stale_timeout(monkeypatch):
         lambda *_args, **_kwargs: response,
     )
 
-    result = h.interruptible_api_call(agent, {"model": "openai-xai-wide"})
+    result = h.interruptible_api_call(agent, {"model": "openai-vendorf-wide"})
 
     assert result is response
     assert len(notices) == 1
-    assert "waiting on openai-xai-wide" in notices[0]
+    assert "waiting on openai-vendorf-wide" in notices[0]
     assert "auto-reconnect" not in notices[0]
 
 
@@ -581,7 +581,7 @@ def test_wait_notice_formatting_error_does_not_abort_request(monkeypatch):
         lambda **_kwargs: (_ for _ in ()).throw(ValueError("bad display state")),
     )
 
-    result = h.interruptible_api_call(agent, {"model": "openai-xai-wide"})
+    result = h.interruptible_api_call(agent, {"model": "openai-vendorf-wide"})
 
     assert result is response
 
@@ -651,7 +651,7 @@ def test_large_codex_request_hard_ceiling_reclaims_silent_stall(tmp_path, monkey
 
 
 def test_large_request_keeps_scaled_ttfb_instead_of_recapping(tmp_path, monkeypatch):
-    """#91621 regression: with no TTFB env overrides, a >100k-token openai-codex
+    """#91621 regression: with no TTFB env overrides, a >100k-token vendorac
     request scales the no-byte cutoff up to the 180s idle default — the cap must
     not immediately claw it back to 120s and kill a healthy prefill."""
     from agent import chat_completion_helpers as h

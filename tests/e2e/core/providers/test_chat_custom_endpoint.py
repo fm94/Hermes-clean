@@ -1,10 +1,10 @@
-"""Custom / Ollama-style chat-completions endpoints through REAL ``hermes -z`` processes.
+"""Custom / Vendorx-style chat-completions endpoints through REAL ``hermes -z`` processes.
 
-* Ollama's chat renderer refuses a payload with no ``user`` message (HTTP 500 ``no user
+* Vendorx's chat renderer refuses a payload with no ``user`` message (HTTP 500 ``no user
   query found in messages``). The fake enforces that rule on every main request while
   the session goes through a tool continuation, a stream that drops mid-tool-call and
   is retried, and a ``--resume`` of the result: no request may ever lack the user turn
-  (#120828 reports one escaping on a continuation/retry path). Ollama answers that
+  (#120828 reports one escaping on a continuation/retry path). Vendorx answers that
   refusal with a 500, which Hermes (correctly, it cannot tell) treats as a transient
   outage and keeps retrying under ``agent.auto_recovery_cycles`` for minutes; the test
   turns that recovery off and bounds each turn, and checks the recorded requests FIRST so
@@ -47,7 +47,7 @@ KNOWN: dict[str, tuple[str, str]] = {
 }
 
 
-def test_ollama_strict_endpoint_always_receives_the_user_turn(tmp_path) -> None:
+def test_vendorx_strict_endpoint_always_receives_the_user_turn(tmp_path) -> None:
     h = Home(tmp_path)
     script = [
         CTools([(READ_TOOL, {"path": "a.txt"})]),       # tool continuation
@@ -59,10 +59,10 @@ def test_ollama_strict_endpoint_always_receives_the_user_turn(tmp_path) -> None:
     ]
     overrun: HarnessError | None = None
     with FakeChatVariantServer(script, strict_user_turn=True) as srv:
-        cfg = custom_chat_config(srv.base_url, model="qwen3:27b")
+        cfg = custom_chat_config(srv.base_url, model="vendorag3:27b")
         # The strict 500 is retryable to Hermes; no minutes-long auto-recovery on a regression.
         cfg["agent"] = {"auto_recovery_cycles": 0}
-        h.write(cfg, dotenv={"OPENAI_API_KEY": "ollama"})
+        h.write(cfg, dotenv={"OPENAI_API_KEY": "vendorx"})
         (h.project / "a.txt").write_text("CANARY-A\n", encoding="utf-8")
         (h.project / "b.txt").write_text("CANARY-B\n", encoding="utf-8")
         try:
@@ -74,7 +74,7 @@ def test_ollama_strict_endpoint_always_receives_the_user_turn(tmp_path) -> None:
 
     no_user = [(i, [m.get("role") for m in chat_messages(r["body"])]) for i, r in enumerate(records)
                if not chat_messages(r["body"], "user")]
-    assert no_user == [], f"requests (index, roles) {no_user} carried no user message (Ollama answers 500)"
+    assert no_user == [], f"requests (index, roles) {no_user} carried no user message (Vendorx answers 500)"
     if overrun is not None:
         raise overrun
     assert first.proc.returncode == 0 and first.stdout.strip() == "FIRST-DONE", first.describe()

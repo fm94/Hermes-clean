@@ -51,14 +51,14 @@ function installApiMock(api: (request: { path: string }) => Promise<unknown>) {
   })
 }
 
-function emptyOpenRouterGateway(): OnboardingContext['requestGateway'] {
+function emptyVendorcGateway(): OnboardingContext['requestGateway'] {
   return async method => {
     if (method === 'setup.status') {
       return { provider_configured: true } as never
     }
 
     if (method === 'setup.runtime_check') {
-      return { error: 'No usable credentials found for openrouter.', ok: false, provider: 'openrouter' } as never
+      return { error: 'No usable credentials found for vendorc.', ok: false, provider: 'vendorc' } as never
     }
 
     throw new Error(`unexpected gateway method: ${method}`)
@@ -151,7 +151,7 @@ describe('refreshOnboarding', () => {
 
     try {
       startManualOnboarding(null, 'beta')
-      const pending = saveOnboardingApiKey('FIREWORKS_API_KEY', 'fake-key', 'Fireworks', ctx)
+      const pending = saveOnboardingApiKey('VENDORK_API_KEY', 'fake-key', 'Vendork', ctx)
       await vi.waitFor(() => expect(release).toBeTypeOf('function'))
       closeManualOnboarding()
       profile = 'alpha'
@@ -204,12 +204,12 @@ describe('refreshOnboarding', () => {
     $desktopOnboarding.set(baseState({ providers: [makeOAuthProvider('cached')] }))
     requestDesktopOnboarding('Need provider setup')
 
-    const ready = await refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+    const ready = await refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
     expect(ready).toBe(false)
     expect(api).toHaveBeenCalledTimes(1)
     expect($desktopOnboarding.get().providers?.map(p => p.id)).toEqual(['fresh'])
-    expect($desktopOnboarding.get().reason).toContain('No usable credentials found for openrouter.')
+    expect($desktopOnboarding.get().reason).toContain('No usable credentials found for vendorc.')
     expect($desktopOnboarding.get().reason).toContain('setup.status reports configured credentials')
   })
 
@@ -272,7 +272,7 @@ describe('refreshOnboarding', () => {
     installApiMock(api)
     $desktopOnboarding.set(baseState({ providers: [makeOAuthProvider('cached')] }))
 
-    const ready = await refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+    const ready = await refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
     expect(ready).toBe(false)
     expect(api).not.toHaveBeenCalled()
@@ -369,7 +369,7 @@ describe('refreshOnboarding', () => {
 
     notifySetupReady()
 
-    const ready = await refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+    const ready = await refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(true)
@@ -389,7 +389,7 @@ describe('refreshOnboarding', () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000)
 
     try {
-      const ready = await refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+      const ready = await refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
       expect(ready).toBe(false)
       expect($desktopOnboarding.get().configured).toBe(false)
@@ -419,7 +419,7 @@ describe('refreshOnboarding', () => {
     expect($desktopOnboarding.get().firstRunSkipped).toBe(false)
   })
 
-  it('enters setup when the selected OpenRouter credential is genuinely empty', async () => {
+  it('enters setup when the selected Vendorc credential is genuinely empty', async () => {
     // Outside the boot window: no setup.ready bump precedes the round, so an
     // answered ok:false is a real verdict, not a hydration race.
     installApiMock(vi.fn())
@@ -433,11 +433,11 @@ describe('refreshOnboarding', () => {
       })
     )
 
-    const ready = await refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+    const ready = await refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(false)
-    expect($desktopOnboarding.get().reason).toContain('No usable credentials found for openrouter.')
+    expect($desktopOnboarding.get().reason).toContain('No usable credentials found for vendorc.')
     expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBeNull()
   })
 
@@ -525,8 +525,8 @@ describe('refreshOnboarding', () => {
     installApiMock(api)
     $desktopOnboarding.set(baseState({ requested: true }))
 
-    const first = refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
-    const second = refreshOnboarding(onboardingContext(emptyOpenRouterGateway()))
+    const first = refreshOnboarding(onboardingContext(emptyVendorcGateway()))
+    const second = refreshOnboarding(onboardingContext(emptyVendorcGateway()))
 
     await vi.waitFor(() => expect(api).toHaveBeenCalledTimes(1))
 
@@ -587,7 +587,7 @@ describe('OAuth onboarding', () => {
   })
 
   it('clears stale readiness errors after OAuth succeeds and model confirmation is shown', async () => {
-    const model = 'anthropic/claude-opus-4.8'
+    const model = 'vendora/vendorb-opus-4.8'
     const calls: { body?: unknown; path: string }[] = []
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
@@ -750,11 +750,11 @@ describe('OAuth onboarding', () => {
       if (path.startsWith('/api/model/options')) {
         // `hermes model` already saved a named endpoint; its catalog row spells the slug differently.
         return {
-          model: 'qwen3-coder-plus',
-          provider: 'custom:qwen-proxy',
+          model: 'vendorag3-coder-plus',
+          provider: 'custom:vendorag-proxy',
           providers: [
-            { models: ['coder-model'], name: 'Qwen OAuth (Portal)', slug: 'qwen-oauth' },
-            { is_current: true, models: ['qwen3-coder-plus'], name: 'Qwen Proxy', slug: 'qwen-proxy' }
+            { models: ['coder-model'], name: 'Vendorag OAuth (Portal)', slug: 'vendorag-oauth' },
+            { is_current: true, models: ['vendorag3-coder-plus'], name: 'Vendorag Proxy', slug: 'vendorag-proxy' }
           ]
         }
       }
@@ -775,24 +775,24 @@ describe('OAuth onboarding', () => {
       return (method === 'setup.status' ? { provider_configured: true } : { ok: true }) as never
     }
 
-    const qwen: OAuthProvider = {
-      ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
+    const vendorag: OAuthProvider = {
+      ...makeOAuthProvider('vendorag-oauth', 'Vendorag (legacy Vendorag CLI login, discontinued)'),
       cli_command: 'hermes model',
       completion: 'saved_model',
       flow: 'external'
     }
 
-    $desktopOnboarding.set(baseState({ flow: { copied: false, provider: qwen, status: 'external_pending' } }))
+    $desktopOnboarding.set(baseState({ flow: { copied: false, provider: vendorag, status: 'external_pending' } }))
 
     await recheckExternalSignin(onboardingContext(requestGateway))
 
     expect(assigned).toEqual([])
-    expect(JSON.stringify(checked)).not.toContain('qwen-oauth')
+    expect(JSON.stringify(checked)).not.toContain('vendorag-oauth')
     expect($desktopOnboarding.get().flow).toMatchObject({
-      currentModel: 'qwen3-coder-plus',
+      currentModel: 'vendorag3-coder-plus',
       // The title names the provider `hermes model` saved, not the discontinued login's card.
-      label: 'Qwen Proxy',
-      providerSlug: 'custom:qwen-proxy',
+      label: 'Vendorag Proxy',
+      providerSlug: 'custom:vendorag-proxy',
       status: 'confirming_model'
     })
   })
@@ -812,10 +812,10 @@ describe('a CLI provider whose CLI is not installed', () => {
 
       return { ok: true } as never
     }
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
-    const claude: OAuthProvider = {
-      ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
-      cli_command: 'claude auth login',
+    const sentence = "Vendorb Code (subscription) needs the `vendorb` command, and Hermes can't find it. Install it."
+    const vendorb: OAuthProvider = {
+      ...makeOAuthProvider('vendorb-cli', 'Vendorb Code (subscription)'),
+      cli_command: 'vendorb auth login',
       cli_login: { accounts: true },
       cli_missing: sentence,
       flow: 'external'
@@ -824,10 +824,10 @@ describe('a CLI provider whose CLI is not installed', () => {
     for (const manual of [false, true]) {
       sent.length = 0
       $desktopOnboarding.set(baseState({ manual, configured: manual }))
-      await startProviderOAuth(claude, onboardingContext(requestGateway))
+      await startProviderOAuth(vendorb, onboardingContext(requestGateway))
       expect($desktopOnboarding.get().flow).toMatchObject({ message: sentence, status: 'error' })
       // "Run it yourself, then I've signed in" refuses the same way.
-      $desktopOnboarding.set(baseState({ manual, configured: manual, flow: { copied: false, provider: claude, status: 'external_pending' } }))
+      $desktopOnboarding.set(baseState({ manual, configured: manual, flow: { copied: false, provider: vendorb, status: 'external_pending' } }))
       await recheckExternalSignin(onboardingContext(requestGateway))
       expect($desktopOnboarding.get().flow).toMatchObject({ message: sentence, status: 'error' })
       expect(sent).toEqual([])
@@ -836,10 +836,10 @@ describe('a CLI provider whose CLI is not installed', () => {
 
   it('Try again after "not installed" reads the card again, so an install the user just did is seen', async () => {
     const { retryFailedSignIn } = await import('./onboarding')
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const sentence = "Vendorb Code (subscription) needs the `vendorb` command, and Hermes can't find it. Install it."
     const base: OAuthProvider = {
-      ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
-      cli_command: 'claude auth login',
+      ...makeOAuthProvider('vendorb-cli', 'Vendorb Code (subscription)'),
+      cli_command: 'vendorb auth login',
       flow: 'external'
     }
     const stale: OAuthProvider = { ...base, cli_missing: sentence }
@@ -910,7 +910,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     }
 
     // The user already has a working, different default configured — the
-    // exact scenario from the bug report (anthropic default, connecting Nous
+    // exact scenario from the bug report (vendora default, connecting Nous
     // Portal as an *additional* provider from Settings).
     $desktopOnboarding.set(
       baseState({
@@ -989,9 +989,9 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
       if (path.startsWith('/api/model/options')) {
         return {
-          model: 'qwen3.7-plus',
-          provider: 'alibaba',
-          providers: [{ is_current: true, models: ['qwen3.7-plus'], name: 'Qwen Cloud', slug: 'alibaba' }]
+          model: 'vendorag3.7-plus',
+          provider: 'vendorap',
+          providers: [{ is_current: true, models: ['vendorag3.7-plus'], name: 'Vendorag Cloud', slug: 'vendorap' }]
         }
       }
 
@@ -1002,8 +1002,8 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
       return { ok: true }
     })
 
-    const qwen: OAuthProvider = {
-      ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
+    const vendorag: OAuthProvider = {
+      ...makeOAuthProvider('vendorag-oauth', 'Vendorag (legacy Vendorag CLI login, discontinued)'),
       cli_command: 'hermes -p work model',
       completion: 'saved_model',
       flow: 'external'
@@ -1016,11 +1016,11 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     }
 
     $desktopOnboarding.set(
-      baseState({ manual: true, configured: true, flow: { copied: false, provider: qwen, status: 'external_pending' } })
+      baseState({ manual: true, configured: true, flow: { copied: false, provider: vendorag, status: 'external_pending' } })
     )
 
     await recheckExternalSignin(ctx)
-    expect($desktopOnboarding.get().flow).toMatchObject({ providerSlug: 'alibaba', status: 'confirming_model' })
+    expect($desktopOnboarding.get().flow).toMatchObject({ providerSlug: 'vendorap', status: 'confirming_model' })
     await confirmOnboardingModel(ctx)
 
     expect(assigned).toEqual([])
@@ -1099,7 +1099,7 @@ describe('saveOnboardingLocalEndpoint', () => {
           ok: true,
           provider: 'custom',
           model: 'command-a-plus-05-2026',
-          base_url: 'https://api.cohere.ai/compatibility/v1'
+          base_url: 'https://api.vendorw.ai/compatibility/v1'
         }
       }
 
@@ -1107,7 +1107,7 @@ describe('saveOnboardingLocalEndpoint', () => {
     })
 
     const result = await saveOnboardingLocalEndpoint(
-      'https://api.cohere.ai/compatibility/v1',
+      'https://api.vendorw.ai/compatibility/v1',
       'sk-secret',
       { requestGateway: readyGateway() },
       'command-a-plus-05-2026'
@@ -1122,7 +1122,7 @@ describe('saveOnboardingLocalEndpoint', () => {
       scope: 'main',
       provider: 'custom',
       model: 'command-a-plus-05-2026',
-      base_url: 'https://api.cohere.ai/compatibility/v1',
+      base_url: 'https://api.vendorw.ai/compatibility/v1',
       api_key: 'sk-secret'
     })
   })
@@ -1168,7 +1168,7 @@ describe('saveOnboardingLocalEndpoint', () => {
       calls.push({ body, path })
 
       if (path === '/api/providers/validate') {
-        return { ok: true, reachable: true, message: '', models: ['llama-3.1-8b', 'qwen2.5-7b'] }
+        return { ok: true, reachable: true, message: '', models: ['llama-3.1-8b', 'vendorag2.5-7b'] }
       }
 
       if (path === '/api/model/set') {
@@ -1371,7 +1371,7 @@ describe('device-code poll expiry', () => {
     })
 
     const { startProviderOAuth } = await import('./onboarding')
-    await startProviderOAuth(deviceCodeProvider(), onboardingContext(emptyOpenRouterGateway()))
+    await startProviderOAuth(deviceCodeProvider(), onboardingContext(emptyVendorcGateway()))
 
     expect($desktopOnboarding.get().flow.status).toBe('polling')
 
@@ -1398,7 +1398,7 @@ describe('device-code poll expiry', () => {
     })
 
     const { startProviderOAuth, cancelOnboardingFlow } = await import('./onboarding')
-    await startProviderOAuth(deviceCodeProvider(), onboardingContext(emptyOpenRouterGateway()))
+    await startProviderOAuth(deviceCodeProvider(), onboardingContext(emptyVendorcGateway()))
 
     await act(async () => {
       vi.advanceTimersByTime(10_000)
@@ -1452,7 +1452,7 @@ describe('setOnboardingModel', () => {
     })
     $desktopOnboarding.set(confirmingModelState())
 
-    await setOnboardingModel('deepseek/deepseek-v4-flash-0731', 'nous', 'Nous Portal')
+    await setOnboardingModel('vendorad/vendorad-v4-flash-0731', 'nous', 'Nous Portal')
 
     const flow = $desktopOnboarding.get().flow
     expect(flow.status).toBe('confirming_model')

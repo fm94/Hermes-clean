@@ -32,7 +32,7 @@ Options:
   --title <text>          Viewer title
   --description <text>    Viewer description
   --ttl <seconds>         Expiry (authenticated only)
-  --client <name>         Agent name for attribution (e.g. cursor, claude-code)
+  --client <name>         Agent name for attribution (e.g. cursor, vendorb-code)
   --forkable              Allow others to fork this site
   --spa                   Enable SPA routing
   --from-drive <drv_...>  Publish a Drive snapshot instead of local files

@@ -84,16 +84,16 @@ def _attach_auth_runner(adapter, auth_fn=None):
 
 _PROVIDERS = [
     {
-        "slug": "openrouter",
-        "name": "OpenRouter",
-        "models": ["anthropic/claude-sonnet-4", "openai/gpt-5"],
+        "slug": "vendorc",
+        "name": "Vendorc",
+        "models": ["vendora/vendorb-sonnet-4", "openai/gpt-5"],
         "total_models": 2,
         "is_current": True,
     },
     {
-        "slug": "anthropic",
-        "name": "Anthropic",
-        "models": ["claude-sonnet-4-20250514"],
+        "slug": "vendora",
+        "name": "Vendora",
+        "models": ["vendorb-sonnet-4-20250514"],
         "total_models": 1,
         "is_current": False,
     },
@@ -128,8 +128,8 @@ class TestSlackModelPickerSend:
         result = await adapter.send_model_picker(
             chat_id="C1",
             providers=_PROVIDERS,
-            current_model="anthropic/claude-sonnet-4",
-            current_provider="openrouter",
+            current_model="vendora/vendorb-sonnet-4",
+            current_provider="vendorc",
             session_key="test-session",
             on_model_selected=on_selected,
         )
@@ -142,7 +142,7 @@ class TestSlackModelPickerSend:
         blocks = kwargs["blocks"]
         assert len(blocks) == 2
         assert blocks[0]["type"] == "section"
-        assert "anthropic/claude-sonnet-4" in blocks[0]["text"]["text"]
+        assert "vendora/vendorb-sonnet-4" in blocks[0]["text"]["text"]
         assert blocks[1]["type"] == "actions"
 
         elements = blocks[1]["elements"]
@@ -153,7 +153,7 @@ class TestSlackModelPickerSend:
         # Option values are list indices, never raw slugs (75-char value cap)
         assert elements[0]["options"][0]["value"] == "0"
         assert elements[0]["options"][1]["value"] == "1"
-        assert "OpenRouter" in elements[0]["options"][0]["text"]["text"]
+        assert "Vendorc" in elements[0]["options"][0]["text"]["text"]
         assert elements[1]["type"] == "button"
         assert elements[1]["action_id"] == "hermes_model_cancel"
 
@@ -176,7 +176,7 @@ class TestSlackModelPickerSend:
             chat_id="C1",
             providers=_PROVIDERS,
             current_model="m",
-            current_provider="openrouter",
+            current_provider="vendorc",
             session_key="s",
             on_model_selected=on_selected,
             metadata={"thread_id": "9999.0000"},
@@ -220,7 +220,7 @@ class TestSlackModelPickerSend:
 
         result = await adapter.send_model_picker(
             chat_id="C1", providers=providers, current_model="m",
-            current_provider="openrouter", session_key="s",
+            current_provider="vendorc", session_key="s",
             on_model_selected=AsyncMock(),
         )
 
@@ -274,7 +274,7 @@ class TestSlackModelPickerAction:
             "chat_id": "C1",
             "team_id": "" if bare_ts else "T1",
             "current_model": "old",
-            "current_provider": "openrouter",
+            "current_provider": "vendorc",
             "on_model_selected": on_selected or AsyncMock(return_value="ok"),
             "stage": stage,
             "selected_provider_slug": selected_provider,
@@ -291,7 +291,7 @@ class TestSlackModelPickerAction:
         ack = AsyncMock()
         action = {
             "action_id": "hermes_model_provider",
-            "selected_option": {"value": "0"},  # index 0 = openrouter
+            "selected_option": {"value": "0"},  # index 0 = vendorc
         }
 
         await adapter._handle_model_picker_action(ack, _interaction_body(), action)
@@ -301,7 +301,7 @@ class TestSlackModelPickerAction:
         update_kwargs = mock_client.chat_update.call_args[1]
         elements = update_kwargs["blocks"][1]["elements"]
         assert elements[0]["action_id"] == "hermes_model_model"
-        # Two models for openrouter, values are indices
+        # Two models for vendorc, values are indices
         assert [o["value"] for o in elements[0]["options"]] == ["0", "1"]
         # Back + Cancel buttons present
         assert elements[1]["action_id"] == "hermes_model_back"
@@ -309,7 +309,7 @@ class TestSlackModelPickerAction:
 
         state = adapter._model_picker_state[("T1", "1234.5678")]
         assert state["stage"] == "model"
-        assert state["selected_provider_slug"] == "openrouter"
+        assert state["selected_provider_slug"] == "vendorc"
 
     @pytest.mark.asyncio
     async def test_bare_ts_state_resolves_on_team_scoped_click(self):
@@ -328,7 +328,7 @@ class TestSlackModelPickerAction:
         ack = AsyncMock()
         action = {
             "action_id": "hermes_model_provider",
-            "selected_option": {"value": "0"},  # index 0 = openrouter
+            "selected_option": {"value": "0"},  # index 0 = vendorc
         }
 
         await adapter._handle_model_picker_action(ack, _interaction_body(), action)
@@ -337,7 +337,7 @@ class TestSlackModelPickerAction:
         mock_client.chat_update.assert_called_once()
         state = adapter._model_picker_state["1234.5678"]
         assert state["stage"] == "model"
-        assert state["selected_provider_slug"] == "openrouter"
+        assert state["selected_provider_slug"] == "vendorc"
 
     @pytest.mark.asyncio
     async def test_provider_select_with_no_models_dismisses_picker(self):
@@ -377,22 +377,22 @@ class TestSlackModelPickerAction:
 
         async def on_selected(chat_id, model_id, provider_slug):
             events.append((chat_id, model_id, provider_slug))
-            return "✅ Switched to claude-sonnet-4"
+            return "✅ Switched to vendorb-sonnet-4"
 
         self._seed_state(
-            adapter, stage="model", selected_provider="openrouter", on_selected=on_selected
+            adapter, stage="model", selected_provider="vendorc", on_selected=on_selected
         )
 
         ack = AsyncMock()
         action = {
             "action_id": "hermes_model_model",
-            "selected_option": {"value": "0"},  # index 0 = anthropic/claude-sonnet-4
+            "selected_option": {"value": "0"},  # index 0 = vendora/vendorb-sonnet-4
         }
 
         await adapter._handle_model_picker_action(ack, _interaction_body(), action)
 
         ack.assert_called_once()
-        assert events == [("C1", "anthropic/claude-sonnet-4", "openrouter")]
+        assert events == [("C1", "vendora/vendorb-sonnet-4", "vendorc")]
 
         # State cleaned up
         assert ("T1", "1234.5678") not in adapter._model_picker_state
@@ -401,7 +401,7 @@ class TestSlackModelPickerAction:
         assert mock_client.chat_update.call_count == 2
         last_update = mock_client.chat_update.call_args_list[-1][1]
         assert "⚙ Model Switched" in last_update["text"]
-        assert "Switched to claude-sonnet-4" in last_update["text"]
+        assert "Switched to vendorb-sonnet-4" in last_update["text"]
 
     @pytest.mark.asyncio
     async def test_model_select_callback_error_is_reported(self):
@@ -414,7 +414,7 @@ class TestSlackModelPickerAction:
             raise RuntimeError("boom")
 
         self._seed_state(
-            adapter, stage="model", selected_provider="openrouter", on_selected=on_selected
+            adapter, stage="model", selected_provider="vendorc", on_selected=on_selected
         )
 
         ack = AsyncMock()
@@ -439,7 +439,7 @@ class TestSlackModelPickerAction:
             return f"Error: Model switch to {model_id} failed (boom); staying on old."
 
         self._seed_state(
-            adapter, stage="model", selected_provider="openrouter", on_selected=on_selected
+            adapter, stage="model", selected_provider="vendorc", on_selected=on_selected
         )
 
         ack = AsyncMock()
@@ -464,7 +464,7 @@ class TestSlackModelPickerAction:
         mock_client.chat_update = AsyncMock()
         on_selected = AsyncMock()
         self._seed_state(
-            adapter, stage="model", selected_provider="openrouter", on_selected=on_selected
+            adapter, stage="model", selected_provider="vendorc", on_selected=on_selected
         )
 
         ack = AsyncMock()
@@ -490,7 +490,7 @@ class TestSlackModelPickerAction:
         mock_client.chat_update = AsyncMock()
         on_selected = AsyncMock()
         self._seed_state(
-            adapter, stage="model", selected_provider="openrouter", on_selected=on_selected
+            adapter, stage="model", selected_provider="vendorc", on_selected=on_selected
         )
 
         for token in ("2", "-1"):
@@ -502,7 +502,7 @@ class TestSlackModelPickerAction:
             # Re-seed: the first miss pops the entry.
             if ("T1", "1234.5678") not in adapter._model_picker_state:
                 self._seed_state(
-                    adapter, stage="model", selected_provider="openrouter",
+                    adapter, stage="model", selected_provider="vendorc",
                     on_selected=on_selected,
                 )
 
@@ -556,10 +556,10 @@ class TestSlackModelPickerAction:
         _attach_auth_runner(adapter)
         mock_client = adapter._team_clients["T1"]
         mock_client.chat_update = AsyncMock()
-        self._seed_state(adapter, stage="model", selected_provider="openrouter")
+        self._seed_state(adapter, stage="model", selected_provider="vendorc")
 
         ack = AsyncMock()
-        action = {"action_id": "hermes_model_back", "value": "openrouter"}
+        action = {"action_id": "hermes_model_back", "value": "vendorc"}
 
         await adapter._handle_model_picker_action(ack, _interaction_body(), action)
 
@@ -602,7 +602,7 @@ class TestSlackModelPickerAction:
         self._seed_state(adapter)
 
         ack = AsyncMock()
-        action = {"action_id": "hermes_model_provider", "selected_option": {"value": "openrouter"}}
+        action = {"action_id": "hermes_model_provider", "selected_option": {"value": "vendorc"}}
 
         await adapter._handle_model_picker_action(
             ack, _interaction_body(user="intruder", uid="U_BAD"), action
@@ -652,7 +652,7 @@ class TestSlackModelPickerGatewayIntegration:
         cfg_path = hermes_home / "config.yaml"
         cfg_path.write_text(
             yaml.safe_dump({
-                "model": {"default": "old-model", "provider": "openrouter"},
+                "model": {"default": "old-model", "provider": "vendorc"},
                 "providers": {},
             }),
             encoding="utf-8",
@@ -663,7 +663,7 @@ class TestSlackModelPickerGatewayIntegration:
         monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
         monkeypatch.setattr(
             "hermes_cli.model_switch_providers.list_picker_providers",
-            lambda **kw: [{"slug": "openrouter", "name": "OR", "models": ["m1"], "total_models": 1}],
+            lambda **kw: [{"slug": "vendorc", "name": "OR", "models": ["m1"], "total_models": 1}],
         )
 
         event = MessageEvent(
@@ -703,7 +703,7 @@ class TestSlackModelPickerGatewayIntegration:
         cfg_path = hermes_home / "config.yaml"
         cfg_path.write_text(
             yaml.safe_dump({
-                "model": {"default": "old-model", "provider": "openrouter"},
+                "model": {"default": "old-model", "provider": "vendorc"},
                 "providers": {},
             }),
             encoding="utf-8",

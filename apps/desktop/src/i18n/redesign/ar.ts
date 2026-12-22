@@ -382,7 +382,7 @@ export const arRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'القناة التي يرسل فيها البوت الرسائل الاستباقية (نتائج المهام الروتينية، التذكيرات).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'القناة أو المجموعة الافتراضية لتسليم نتائج المهام الروتينية.'
       }
     }
@@ -741,7 +741,7 @@ export const arRedesign: RedesignOverlay = {
     action: 'استيراد محادثة',
     search: 'البحث في المحادثات المحمّلة',
     scanError: 'تعذر العثور على المحادثات',
-    emptyHelp: 'ستظهر هنا محادثات Claude Code وCodex الموجودة على هذا الجهاز.',
+    emptyHelp: 'ستظهر هنا محادثات Vendorb Code وCodex الموجودة على هذا الجهاز.',
     searchHelp: 'جرّب عنوانًا أو مجلدًا آخر، أو حمّل المزيد من المحادثات.',
     more: 'تحميل المزيد من المحادثات',
     chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Hermes.'

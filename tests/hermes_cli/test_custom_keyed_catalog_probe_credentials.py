@@ -63,7 +63,7 @@ def issue_config(tmp_path, monkeypatch, catalog_server):
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HERMES_LITELLM_KEY", ROUTE_KEY)
     monkeypatch.setenv("OPENAI_API_KEY", OPENAI_KEY)
-    for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "OPENROUTER_API_KEY"):
+    for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "VENDORC_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     models_pricing._pricing_cache.clear()
     models_pricing._pricing_cache_retry_after.clear()
@@ -90,7 +90,7 @@ def test_titling_fast_model_reads_the_declared_entrys_catalog(issue_config):
 
 @pytest.mark.parametrize(("name", "provider", "expected", "probes"), [
     ("litellm", "custom:litellm", "proxy-small-mini", [f"Bearer {ROUTE_KEY}"]),  # prefixed spelling of the entry
-    ("deepseek", "deepseek", "my-combo", []),  # entry named like a built-in: never the built-in's catalog
+    ("vendorad", "vendorad", "my-combo", []),  # entry named like a built-in: never the built-in's catalog
 ])
 def test_titling_reads_the_owning_entry_by_its_own_name(
         tmp_path, monkeypatch, catalog_server, name, provider, expected, probes):
@@ -107,7 +107,7 @@ def test_titling_reads_the_owning_entry_by_its_own_name(
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HERMES_ROUTE_KEY", ROUTE_KEY)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "deepseek-registry-key")
+    monkeypatch.setenv("VENDORAD_API_KEY", "vendorad-registry-key")
     runtime = resolve_runtime_provider()
     assert runtime["provider"] == "custom"
 
@@ -182,7 +182,7 @@ def test_custom_probe_with_no_declared_entry_gates_the_openai_key_on_its_host(
         "model": {"default": "m", "provider": "custom", "base_url": base_url}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("OPENAI_API_KEY", OPENAI_KEY)
-    for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "OPENROUTER_API_KEY"):
+    for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "VENDORC_API_KEY"):
         monkeypatch.delenv(var, raising=False)
 
     assert custom_catalog_probe_api_key({"provider": "custom", "base_url": base_url}, base_url) == expected

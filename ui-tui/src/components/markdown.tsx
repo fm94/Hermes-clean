@@ -95,7 +95,7 @@ export const AUDIO_DIRECTIVE_RE = /^\s*\[\[audio_as_voice\]\]\s*$/
 // own capture groups; MdInline dispatches on which group matched.
 //
 // Subscript (`~x~`) is restricted to short alphanumeric runs so prose like
-// `thing ~! more ~?` from Kimi / Qwen / GLM (kaomoji-style decorators)
+// `thing ~! more ~?` from Vendoraf / Vendorag / VENDORAJ (kaomoji-style decorators)
 // doesn't pair up the first `~` with the next one on the line and swallow
 // the text between them as a dim `_`-prefixed span.
 //

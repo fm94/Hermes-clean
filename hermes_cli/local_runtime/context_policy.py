@@ -2,7 +2,7 @@
 
 One contract: any model runs at any window up to its native max; hardware and session depth only
 change tokens/s. Constants, not knobs — nothing in this module reads config. The policy encodes
-behavior measured on real hardware (llama.cpp, discrete NVIDIA on Windows/WDDM, unified-memory).
+behavior measured on real hardware (llama.cpp, discrete VENDORQ on Windows/WDDM, unified-memory).
 """
 
 from __future__ import annotations
@@ -338,7 +338,7 @@ def launch_args(profile: ModelProfile, decision: WindowDecision, *, flash_attent
 
 def ub_logits_bytes(n_vocab: int, *, mtp_capable: bool, prefill: bool = False) -> int:
     """GPU logits/compute-buffer cost of the microbatch posture chosen by launch_args, priced from
-    the model's own vocab and calibrated against measured server RSS (Qwen3.8 Q4, both postures,
+    the model's own vocab and calibrated against measured server RSS (Vendorag3.8 Q4, both postures,
     three windows). Without MTP it is microbatch x vocab x 4 bytes."""
     v = max(0, int(n_vocab))
     if not mtp_capable:

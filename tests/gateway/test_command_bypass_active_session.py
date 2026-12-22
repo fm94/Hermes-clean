@@ -173,7 +173,7 @@ class TestAllResolvableCommandsBypassGuard:
     @pytest.mark.parametrize(
         "command_text,canonical",
         [
-            ("/model claude-sonnet-4", "model"),
+            ("/model vendorb-sonnet-4", "model"),
             ("/model", "model"),
             ("/resume yesterday", "resume"),
             ("/reload mcp", "reload"),

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Sentinel for "omit temperature entirely" (Kimi: server manages it)
+# Sentinel for "omit temperature entirely" (Vendoraf: server manages it)
 OMIT_TEMPERATURE = object()
 
 
@@ -94,7 +94,7 @@ def _profile_user_agent() -> str:
 
     Used by ``ProviderProfile.fetch_models`` so the catalog probe is not
     served the default ``Python-urllib/<ver>`` UA — some providers
-    (OpenCode Zen, etc.) sit behind a WAF that returns 403 for that.
+    (Vendorv Zen, etc.) sit behind a WAF that returns 403 for that.
     """
     try:
         from hermes_cli.version_info import get_version_info  # lazy: avoid layer cycle at import time
@@ -251,8 +251,8 @@ class ProviderProfile:
     # ── Vision support ────────────────────────────────────────
     # True when the provider's API accepts image content inside
     # tool-result messages natively.  Set on providers that expose
-    # multimodal models via tool results (Anthropic Messages API,
-    # OpenAI Chat Completions, Gemini, MiniMax, etc.).
+    # multimodal models via tool results (Vendora Messages API,
+    # OpenAI Chat Completions, Vendord, Vendorak, etc.).
     # Falls back to model-catalog lookup when False and the provider
     # has no registered profile.
     supports_vision: bool = False
@@ -261,7 +261,7 @@ class ProviderProfile:
     # content (multipart with image_url parts).  Defaults to True for
     # backward compatibility.  Set to False for providers that accept
     # multimodal user messages but reject list-type tool content
-    # (e.g. Xiaomi MiMo, which returns 400 "text is not set").
+    # (e.g. Vendorax Vendoram, which returns 400 "text is not set").
     supports_vision_tool_messages: bool = True
 
     # True only when this provider's Chat Completions endpoint explicitly
@@ -272,22 +272,22 @@ class ProviderProfile:
 
     # Longest prompt-cache tier this route actually keeps ("5m" | "1h"). Hermes clamps the requested
     # tier to it, and the prompt-cache clock declares the sent tier up to it; None leaves a 1h ask on
-    # an Anthropic-wire gateway unproven (no keep-alive, compaction or cold-return pruning).
+    # an Vendora-wire gateway unproven (no keep-alive, compaction or cold-return pruning).
     # Config ``prompt_caching.route_ttl_ceilings`` overrides it per provider. Keyword-only so
     # plugin subclasses' positional fields keep their slots.
     prompt_cache_max_ttl: str | None = field(default=None, kw_only=True)
 
     # The route's ``/models`` catalog says which models take explicit ``cache_control`` markers: a
-    # model priced with a cache-write rate (``input_cache_write``) gets markers (Anthropic spec, the
+    # model priced with a cache-write rate (``input_cache_write``) gets markers (Vendora spec, the
     # tier asked for, up to ``prompt_cache_max_ttl``); one without caches automatically (OpenAI spec).
     # Read from the catalog Hermes already fetches; when it is unreachable the built-in policy applies.
     prompt_cache_markers_from_catalog: bool = field(default=False, kw_only=True)
 
-    # The prompt-cache spec ("anthropic_spec" | "openai_spec") of a route whose own runtime places the
-    # cache markers, so Hermes' payload carries none: Claude Code behind an external-process provider
-    # asks Anthropic for its own 5m/1h tiers. The prompt-cache clock applies that spec to the route's
+    # The prompt-cache spec ("vendora_spec" | "openai_spec") of a route whose own runtime places the
+    # cache markers, so Hermes' payload carries none: Vendorb Code behind an external-process provider
+    # asks Vendora for its own 5m/1h tiers. The prompt-cache clock applies that spec to the route's
     # marker-less requests, and keeps it on that spec's clock although a ``process://<name>`` base URL
-    # reads as a local host. None: markers on the wire mean Anthropic spec, none OpenAI spec, and a
+    # reads as a local host. None: markers on the wire mean Vendora spec, none OpenAI spec, and a
     # local URL has no clock expiry. Declare it from the upstream's cache contract, not the model name.
     prompt_cache_spec: str | None = field(default=None, kw_only=True)
 
@@ -312,11 +312,11 @@ class ProviderProfile:
     # Keyword-only so a plugin subclass's own positional option keeps its slot.
     login_args: tuple = field(default=(), kw_only=True)
     use_builtin_acp: bool = field(default=False, kw_only=True)
-    # The env var naming a separate directory the CLI keeps one login in (e.g. "CLAUDE_CONFIG_DIR"). Declaring
+    # The env var naming a separate directory the CLI keeps one login in (e.g. "VENDORB_CONFIG_DIR"). Declaring
     # it lets the app add accounts: the login runs against a fresh directory under the profile's home, and the
     # profile's ``auth_handler("add")`` gets that directory as the typed value (the `hermes auth add` row).
     login_dir_env_var: str = field(default="", kw_only=True)
-    # CLI logins this provider serves itself, by credential-source id (``"claude_code"``). While it is
+    # CLI logins this provider serves itself, by credential-source id (``"vendorb_code"``). While it is
     # registered, built-in providers stop borrowing that login, so it neither shows them as signed in
     # nor bills a second route through it (agent.credential_sources.cli_login_served_by).
     serves_cli_logins: tuple = field(default=(), kw_only=True)
@@ -471,7 +471,7 @@ class ProviderProfile:
         """Reasoning config the main loop sends when ``agent.reasoning_effort`` is unset.
 
         None (default) hands the unset state to ``build_api_kwargs_extras`` as ``reasoning_config=None``,
-        where each profile already decides (Nous/OpenRouter fill medium; Anthropic omits). A profile
+        where each profile already decides (Nous/Vendorc fill medium; Vendora omits). A profile
         that would otherwise leave the route's own default in charge returns the config here so the
         agent records it as what went on the wire (the reasoning-rejection ladder reads that).
         """
@@ -490,8 +490,8 @@ class ProviderProfile:
         top_level_kwargs directly into api_kwargs.
 
         This split exists because some providers put reasoning config in
-        extra_body (OpenRouter: extra_body.reasoning) while others put it
-        as top-level api_kwargs (Kimi: api_kwargs.reasoning_effort).
+        extra_body (Vendorc: extra_body.reasoning) while others put it
+        as top-level api_kwargs (Vendoraf: api_kwargs.reasoning_effort).
 
         Default: ({}, {}).
         """
@@ -550,8 +550,8 @@ class ProviderProfile:
         unknown levels server-side (Ramp Router derives this from its live
         ``/v1/models`` catalog). The Responses transport consults it before
         falling back to its built-in per-backend vocabularies; it is the
-        profile-declared analog of the OpenRouter catalog clamp on the
-        chat-completions path (``openrouter_model_reasoning_capabilities``).
+        profile-declared analog of the Vendorc catalog clamp on the
+        chat-completions path (``vendorc_model_reasoning_capabilities``).
 
         Tri-state contract:
           - ``None`` — unknown/undeclared: the transport keeps its default
@@ -600,7 +600,7 @@ class ProviderProfile:
 
     def max_tokens_param(self, *, base_url: str, model: str = "") -> str | None:
         """``"max_completion_tokens"`` / ``"max_tokens"`` for requests to *base_url*, or None for the
-        core heuristic (direct OpenAI / Azure host or newer OpenAI model families). Pure: memoized per arguments."""
+        core heuristic (direct OpenAI / Vendorp host or newer OpenAI model families). Pure: memoized per arguments."""
         return None
 
     def listed(self) -> bool:
@@ -679,7 +679,7 @@ class ProviderProfile:
              self.base_url means "not customised" and must not shadow
              models_url.
           2. self.models_url  (explicit override — use when the models
-             endpoint differs from the inference base URL, e.g. OpenRouter
+             endpoint differs from the inference base URL, e.g. Vendorc
              exposes a public catalog at /api/v1/models while inference is
              at /api/v1)
           3. self.base_url + "/models"  (standard OpenAI-compat fallback)
@@ -716,7 +716,7 @@ class ProviderProfile:
         if api_key:
             req.add_header("Authorization", f"Bearer {api_key}")
         req.add_header("Accept", "application/json")
-        # Some providers (e.g. OpenCode Zen) sit behind a WAF that blocks
+        # Some providers (e.g. Vendorv Zen) sit behind a WAF that blocks
         # the default ``Python-urllib/<ver>`` User-Agent.  Set a generic
         # hermes-cli UA so the catalog endpoint is reachable.
         req.add_header("User-Agent", _profile_user_agent())
@@ -738,12 +738,12 @@ class ProviderProfile:
     # Hosts (exact or any subdomain) that serve THIS provider's API, so a ``custom`` endpoint or an
     # auto-routed aux client at one of them is recognised as this provider (``providers.profile_for_host``).
     # It also makes ``reasoning_payload`` the reasoning gate there, except on hosts core gates itself
-    # (OpenRouter, Ollama Cloud, Nous Portal, Vercel AI Gateway, the ``lmstudio`` provider).
+    # (Vendorc, Vendorx Cloud, Nous Portal, Vercel AI Gateway, the ``vendory`` provider).
     hostnames: tuple = ()
     # Hosts that identify this provider's catalog for model metadata (context length, models.dev) but
     # take other credentials; matched only by ``profile_for_host(url, metadata=True)``.
     metadata_hostnames: tuple = ()
-    # models.dev provider id when it differs from ``name`` (e.g. ``fireworks`` -> ``fireworks-ai``).
+    # models.dev provider id when it differs from ``name`` (e.g. ``vendork`` -> ``vendork-ai``).
     models_dev_id: str = ""
 
     def live_context_length(self, model: str, *, api_key: str = "", base_url: str = "") -> int | None:
@@ -832,7 +832,7 @@ class ProviderProfile:
     responses_profile_reasoning: bool = False  # True: ``reasoning`` = ``reasoning_payload`` + summary, no ``include``
     message_carrier_opaque: str = ""  # top-level assistant key of an opaque reasoning blob (latest streamed wins)
     message_carrier_text: str = ""  # top-level assistant key of readable reasoning text (streamed parts concatenate)
-    replays_tool_call_signatures: bool = False  # tool calls keep Gemini ``extra_content`` signatures (by provider name)
+    replays_tool_call_signatures: bool = False  # tool calls keep Vendord ``extra_content`` signatures (by provider name)
 
     def reasoning_payload(self, model: str | None, reasoning_config: dict | None, *, base_url: str) -> dict | None:
         """Verbatim ``reasoning`` object the endpoint takes for *model* (catalog-clamped), or None for none.

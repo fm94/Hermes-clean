@@ -17,7 +17,7 @@ def _models_response(items):
 
 def test_live_catalog_drops_capability_typed_and_name_shaped_generation_models():
     profile = ProviderProfile(
-        name="alibaba-token-plan",
+        name="vendorap-token-plan",
         base_url="https://token-plan.example.test/v1",
     )
     items = [
@@ -26,8 +26,8 @@ def test_live_catalog_drops_capability_typed_and_name_shaped_generation_models()
         {"id": "gen-1", "capabilities": {"type": "image"}},
         {"id": "clip-gen", "capabilities": {"type": "video-generation"}},
         {"id": "router/flux-pro", "architecture": {"output_modalities": ["image"]}},
-        {"id": "qwen3.7-plus", "capabilities": {"type": "chat"}},
-        {"id": "qwen-vl-max"},
+        {"id": "vendorag3.7-plus", "capabilities": {"type": "chat"}},
+        {"id": "vendorag-vl-max"},
         {"id": "missing-capabilities"},
         {"id": "malformed-capabilities", "capabilities": "image"},
         {"id": "unknown-kind", "capabilities": {"type": "future-kind"}},
@@ -35,8 +35,8 @@ def test_live_catalog_drops_capability_typed_and_name_shaped_generation_models()
 
     with patch("hermes_cli.urllib_security.open_credentialed_url", return_value=_models_response(items)):
         assert profile.fetch_models(api_key="test-key") == [
-            "qwen3.7-plus",
-            "qwen-vl-max",
+            "vendorag3.7-plus",
+            "vendorag-vl-max",
             "missing-capabilities",
             "malformed-capabilities",
             "unknown-kind",
@@ -50,14 +50,14 @@ def test_shared_chat_catalog_drops_cached_generation_ids():
     entry = {
         "fp": "fp",
         "at": 10**10,
-        "models": ["qwen3.7-plus", "wan2.7-image-pro", "acme/text-to-video", "qwen-vl-max"],
+        "models": ["vendorag3.7-plus", "wan2.7-image-pro", "acme/text-to-video", "vendorag-vl-max"],
     }
     with (
         patch("hermes_cli.models._credential_fingerprint", return_value="fp"),
-        patch("hermes_cli.models._load_provider_models_cache", return_value={"alibaba-token-plan": entry}),
+        patch("hermes_cli.models._load_provider_models_cache", return_value={"vendorap-token-plan": entry}),
         patch("hermes_cli.models._spawn_swr_refresh"),
     ):
-        assert cached_provider_model_ids("alibaba-token-plan") == ["qwen3.7-plus", "qwen-vl-max"]
+        assert cached_provider_model_ids("vendorap-token-plan") == ["vendorag3.7-plus", "vendorag-vl-max"]
 
 
 def test_direct_switch_rejects_a_generation_model_and_keeps_a_vision_chat_model():
@@ -68,8 +68,8 @@ def test_direct_switch_rejects_a_generation_model_and_keeps_a_vision_chat_model(
     def _state(model_id):
         return _Switch(
             raw_input=model_id,
-            current_provider="alibaba-token-plan",
-            current_model="qwen3.7-plus",
+            current_provider="vendorap-token-plan",
+            current_model="vendorag3.7-plus",
             current_base_url="https://token-plan.example.test/v1",
             current_api_key="",
             is_global=False,
@@ -77,13 +77,13 @@ def test_direct_switch_rejects_a_generation_model_and_keeps_a_vision_chat_model(
             user_providers=None,
             custom_providers=None,
             new_model=model_id,
-            target_provider="alibaba-token-plan",
-            provider_label="Alibaba Cloud (Token Plan)",
+            target_provider="vendorap-token-plan",
+            provider_label="Vendorap Cloud (Token Plan)",
         )
 
     with patch("hermes_cli.models_validate.validate_requested_model", return_value=accepted):
         rejected = _validate_switch(_state("vendor/image-pro"))
-        kept = _validate_switch(_state("qwen-vl-max"))
+        kept = _validate_switch(_state("vendorag-vl-max"))
 
     assert rejected is not None and rejected.success is False
     assert "chat" in (rejected.error_message or "").lower()
@@ -104,7 +104,7 @@ def test_capability_typed_id_is_rejected_once_the_catalog_has_seen_it():
     state = _Switch(
         raw_input="gen-1",
         current_provider="example",
-        current_model="qwen3.7-plus",
+        current_model="vendorag3.7-plus",
         current_base_url="https://catalog.example.test/v1",
         current_api_key="",
         is_global=False,

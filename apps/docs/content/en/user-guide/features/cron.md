@@ -198,7 +198,7 @@ This is useful when you want a scheduled agent to inherit reusable workflows wit
 
 ## Running a job inside a project directory
 
-Cron jobs default to running detached from any repo — no `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` is loaded, and the terminal / file / code-exec tools run from whatever working directory the gateway started in. Pass `--workdir` (CLI) or `workdir=` (tool call) to change that:
+Cron jobs default to running detached from any repo — no `AGENTS.md`, `VENDORB.md`, or `.cursorrules` is loaded, and the terminal / file / code-exec tools run from whatever working directory the gateway started in. Pass `--workdir` (CLI) or `workdir=` (tool call) to change that:
 
 ```bash
 # Standalone CLI (schedule and prompt are positional)
@@ -219,7 +219,7 @@ cronjob_manage(
 
 When `workdir` is set:
 
-- `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` from that directory are injected into the system prompt (same discovery order as the interactive CLI)
+- `AGENTS.md`, `VENDORB.md`, and `.cursorrules` from that directory are injected into the system prompt (same discovery order as the interactive CLI)
 - `terminal`, `read_file`, `write_file`, `patch`, `search_files`, and `execute_code` all use that directory as their working directory
 - The path must be an absolute directory that exists — relative paths and missing directories are rejected at create / update time
 - Pass `--workdir ""` (or `workdir=""` via the tool) on edit to clear it and restore the old behaviour
@@ -604,7 +604,7 @@ A recurring job whose run fails with a transient network or DNS error before
 a single model call was made — the classic case is a fire right after the
 computer wakes, while the VPN or Wi-Fi is still reconnecting — does not sit
 out a whole period. The scheduler re-runs it automatically after **5, 15, and
-30 minutes** (inspired by Claude Cowork's scheduled-task re-runs), then falls
+30 minutes** (inspired by Vendorb Cowork's scheduled-task re-runs), then falls
 back to the normal schedule. Because zero API calls were made, the re-run is
 spend-neutral and cannot duplicate any side effect. Re-runs also do not count
 toward a job's `repeat` limit: the occurrence they repeat already counted once.
@@ -641,7 +641,7 @@ cron:
 ### Holding a job through a closed provider usage window
 
 The mirror case: the provider says exactly how long it will stay closed. When
-the scheduler resolves a subscription provider (currently the OpenAI Codex
+the scheduler resolves a subscription provider (currently the Vendorac
 usage probe) and the provider reports its usage limit exhausted with a
 `retry after <N>s` hint (often many hours), and the whole fallback chain is
 unavailable, re-firing a sub-hourly job into that window is guaranteed to fail
@@ -754,12 +754,12 @@ When scheduling jobs, you specify where the output goes:
 | `"email"` | Email | |
 | `"sms"` | SMS via Twilio | |
 | `"homeassistant"` | Home Assistant (plugin) | Uses `HASS_HOME_CHANNEL`; requires the [`homeassistant` plugin](../messaging/homeassistant.md) |
-| `"dingtalk"` | DingTalk | |
-| `"feishu"` | Feishu/Lark | |
-| `"wecom"` | WeCom | |
-| `"weixin"` | Weixin (WeChat) | |
+| `"vendorbc"` | Vendorbc | |
+| `"vendorbd"` | Vendorbd/Lark | |
+| `"vendorba"` | Vendorba | |
+| `"vendoray"` | Vendoray (Vendoraz) | |
 | `"bluebubbles"` | BlueBubbles (iMessage) | |
-| `"qqbot"` | QQ Bot (Tencent QQ) (plugin) | Uses `QQBOT_HOME_CHANNEL`; requires the [`qqbot` plugin](../messaging/qqbot.md) |
+| `"vendorbb"` | QQ Bot (Vendoraq QQ) (plugin) | Uses `VENDORBB_HOME_CHANNEL`; requires the [`vendorbb` plugin](../messaging/vendorbb.md) |
 | `"inbox"` | The Desktop/Web Inbox: the run's own session, unread, continuable | Default for jobs created in a Desktop/Web chat (not Bot Chat) |
 | `"bot-chat"` | This agent's canonical Bot Chat — the bot reads the output and responds | Machine-local |
 | `"bot-chat:research"` | Another local agent's Bot Chat | Validated at create time |
@@ -1664,7 +1664,7 @@ If a hand edit leaves `jobs.json` malformed, the scheduler repairs it on the nex
 
 Jobs may store `model` and `provider` as `null`. When those fields are omitted, Hermes resolves them at execution time from the global configuration. They only appear in the job record when a per-job override is set.
 
-A per-job `base_url` override needs an explicit `provider`. For a provider with a stored key (a named custom provider or a built-in one), the override must have the same origin as that provider's configured endpoint: the same scheme, host and port. Another scheme, port or subdomain is refused, so the stored key is only ever sent where you configured it. A bare `provider: custom` takes any `base_url` that no stored key goes with. When a stored key matches the URL's hostname (for example `DEEPSEEK_API_KEY` for `api.deepseek.com`), the same rule applies: the `base_url` must have the origin of an endpoint you configured or of a built-in provider.
+A per-job `base_url` override needs an explicit `provider`. For a provider with a stored key (a named custom provider or a built-in one), the override must have the same origin as that provider's configured endpoint: the same scheme, host and port. Another scheme, port or subdomain is refused, so the stored key is only ever sent where you configured it. A bare `provider: custom` takes any `base_url` that no stored key goes with. When a stored key matches the URL's hostname (for example `VENDORAD_API_KEY` for `api.vendorad.com`), the same rule applies: the `base_url` must have the origin of an endpoint you configured or of a built-in provider.
 
 The storage uses atomic file writes so interrupted writes do not leave a partially written job file behind.
 

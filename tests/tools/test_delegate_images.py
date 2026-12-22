@@ -15,7 +15,7 @@ _PNG = base64.b64decode(
 
 
 class _FakeChild:
-    provider = "openrouter"
+    provider = "vendorc"
     model = "some/vision-model"
 
 

@@ -47,7 +47,7 @@ def _snapshot():
 
 def _parent():
     parent = MagicMock()
-    parent.base_url, parent.api_key, parent.provider = "https://openrouter.ai/api/v1", "parent-key", "openrouter"
+    parent.base_url, parent.api_key, parent.provider = "https://vendorc.ai/api/v1", "parent-key", "vendorc"
     parent.api_mode, parent.model, parent.platform = "chat_completions", "parent-model", "cli"
     parent.providers_allowed = parent.providers_ignored = parent.providers_order = parent.provider_sort = None
     parent._session_db, parent._delegate_depth, parent._active_children = None, 0, []
@@ -161,10 +161,10 @@ def test_profile_whose_default_is_an_alias_takes_the_alias_route(two_profiles):
     from agent.subagents.routes import _route_to_task_route
 
     _, coder = two_profiles
-    _set_config(coder, model={"default": "localqwen"},
-                model_aliases={"localqwen": {"model": "qwen3-27b", "base_url": "http://127.0.0.1:8099/v1"}})
+    _set_config(coder, model={"default": "localvendorag"},
+                model_aliases={"localvendorag": {"model": "vendorag3-27b", "base_url": "http://127.0.0.1:8099/v1"}})
     route = _route_to_task_route({"profile": "coder"}, _parent(), {})
-    assert (route.creds["model"], route.creds["base_url"]) == ("qwen3-27b", "http://127.0.0.1:8099/v1")
+    assert (route.creds["model"], route.creds["base_url"]) == ("vendorag3-27b", "http://127.0.0.1:8099/v1")
 
 
 def test_named_custom_profile_child_leases_its_own_account_on_a_shared_url(two_profiles):
@@ -173,13 +173,13 @@ def test_named_custom_profile_child_leases_its_own_account_on_a_shared_url(two_p
     _, coder = two_profiles
     url = "https://gateway.invalid/v1"
     _set_config(coder, model={"provider": "open-ai", "default": "coder-model"},
-                providers={"claude-ai": {"api": url, "api_key": "key-a"}, "open-ai": {"api": url, "api_key": "key-b"}})
+                providers={"vendorb-ai": {"api": url, "api_key": "key-a"}, "open-ai": {"api": url, "api_key": "key-b"}})
 
     def entry(cid, key):
         return {"id": cid, "label": cid, "auth_type": "api_key", "priority": 0, "source": "manual",
                 "access_token": key, "base_url": url}
     (coder / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
-        "claude-ai": [entry("a", "pool-key-a")], "open-ai": [entry("b", "pool-key-b")]}}), encoding="utf-8")
+        "vendorb-ai": [entry("a", "pool-key-a")], "open-ai": [entry("b", "pool-key-b")]}}), encoding="utf-8")
 
     parent = _parent()
     child, _ = _build(_route_to_task_route({"profile": "coder"}, parent, {}), parent)

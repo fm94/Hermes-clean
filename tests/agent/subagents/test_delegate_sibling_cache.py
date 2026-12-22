@@ -77,14 +77,14 @@ def test_schema_correction_turn_carries_the_contract_even_after_a_compaction():
 
 def test_a_shared_brief_is_one_cacheable_prefix_for_every_sibling():
     """Siblings given one context send it as the same leading bytes, as their own marked part on a marker route."""
-    from agent.prompt_caching import apply_anthropic_cache_control
+    from agent.prompt_caching import apply_vendora_cache_control
     from agent.subagents.progress import child_task_message
 
     brief = "Repo layout and rules: " + "x" * 2000
     one, two = (child_task_message(goal, brief) for goal in ("find the bug", "write the test"))
 
     def first_user_parts(content):
-        planned = apply_anthropic_cache_control([{"role": "system", "content": "sys"}, {"role": "user", "content": content}])
+        planned = apply_vendora_cache_control([{"role": "system", "content": "sys"}, {"role": "user", "content": content}])
         return planned[1]["content"]
 
     parts_one, parts_two = first_user_parts(one), first_user_parts(two)
@@ -144,7 +144,7 @@ def test_codex_siblings_share_the_session_header_the_backend_caches_under():
     from run_agent import AIAgent
     from agent.subagents.spawn import _build_child_agent
 
-    route = {"provider": "openai-codex", "base_url": "https://chatgpt.com/backend-api/codex", "api_key": "fake",
+    route = {"provider": "vendorac", "base_url": "https://chatgpt.com/backend-api/codex", "api_key": "fake",
              "api_mode": "codex_responses", "model": "gpt-5.4"}
     parent = AIAgent(**route, session_id="parent", quiet_mode=True, platform="cli", skip_memory=True)
 
@@ -158,9 +158,9 @@ def test_codex_siblings_share_the_session_header_the_backend_caches_under():
     ]
     one, two = (request(child) for child in children)
     own = request(parent)
-    # A child that lands on a slot-keyed route (xAI) after it was built goes back to its own scope.
+    # A child that lands on a slot-keyed route (vendorf) after it was built goes back to its own scope.
     from agent.prompt_cache_scope import resolve_prompt_cache_scope
-    children[0].provider, children[0].base_url = "xai", "https://api.x.ai/v1"
+    children[0].provider, children[0].base_url = "vendorf", "https://api.x.ai/v1"
     isolated = resolve_prompt_cache_scope(children[0])
     for agent in (*children, parent):
         agent.close()
@@ -206,7 +206,7 @@ def test_native_checkpoint_keeps_child_contract_and_goal_after_newer_steer(issue
             {"role": "assistant", "content": "Checking", "codex_reasoning_items": [cp]},
         ]
         codex = issuer == "codex_backend"
-        agent = AIAgent(provider="openai-codex" if codex else "openai", model="gpt-5.4",
+        agent = AIAgent(provider="vendorac" if codex else "openai", model="gpt-5.4",
                         base_url="https://chatgpt.com/backend-api/codex" if codex else "https://api.openai.com/v1",
                         api_key="fake", api_mode="codex_responses", quiet_mode=True, skip_memory=True,
                         prefill_messages=prefill)

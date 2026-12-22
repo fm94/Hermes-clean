@@ -168,8 +168,8 @@ def test_a_saved_moved_platform_home_is_reported_once(feature, deliver):
     assert error and error.count(f"hermes plugins install {feature.plugin}") == 1, error
 
 
-def _feishu_style_parser(ref):
-    """A plugin's native ref parser in the Feishu shape: ``oc_<chat>[:omt_<topic>]``; anything else is not its syntax."""
+def _vendorbd_style_parser(ref):
+    """A plugin's native ref parser in the Vendorbd shape: ``oc_<chat>[:omt_<topic>]``; anything else is not its syntax."""
     chat, _, thread = ref.partition(":")
     if not chat.startswith("oc_") or (thread and not thread.startswith("omt_")):
         return None
@@ -241,7 +241,7 @@ def _run_case(root, feature, shape, origin, routes, loaded, primary_parser, own_
     def entry():
         return PlatformEntry(name=feature.platform, label=feature.label, adapter_factory=lambda cfg: None,
                              check_fn=lambda: True, cron_deliver_env_var=f"{feature.platform.upper()}_HOME_CHANNEL",
-                             parse_target_ref_fn=(primary_parser if callable(primary_parser) else _feishu_style_parser)
+                             parse_target_ref_fn=(primary_parser if callable(primary_parser) else _vendorbd_style_parser)
                              if primary_parser else None, validate_target_ref_fn=primary_validator)
     # The primary loads the plugin in its own scope; the satellite loads it only when ``loaded``.
     scopes = [hermes_home_key(root)] + ([hermes_home_key(home)] if loaded else [])

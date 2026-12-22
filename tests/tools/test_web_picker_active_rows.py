@@ -17,7 +17,7 @@ from hermes_cli.tools_config_providers import _is_provider_active
 @pytest.fixture(autouse=True)
 def _no_web_env(monkeypatch):
     """Keep tier auto-detection out of the picture: no web credentials present."""
-    for var in ("EXA_API_KEY", "PARALLEL_API_KEY", "TAVILY_API_KEY", "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL"):
+    for var in ("EXA_API_KEY", "PARALLEL_API_KEY", "VENDORAB_API_KEY", "VENDORAA_API_KEY", "VENDORAA_API_URL"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr("agent.web_search_provider.get_provider_env", lambda name: "", raising=True)
 
@@ -27,14 +27,14 @@ def _row(backend: str, **extra) -> dict:
 
 
 @pytest.mark.parametrize("web,active,inactive", [
-    # The reported config: search on firecrawl, extract on tavily — both rows serve something.
-    ({"search_backend": "firecrawl", "extract_backend": "tavily", "backend": "firecrawl"}, ["firecrawl", "tavily"], ["ddgs"]),
+    # The reported config: search on vendoraa, extract on vendorab — both rows serve something.
+    ({"search_backend": "vendoraa", "extract_backend": "vendorab", "backend": "vendoraa"}, ["vendoraa", "vendorab"], ["ddgs"]),
     # An override shadows the shared key for its own capability only: shadowed twice, it serves nothing.
-    ({"search_backend": "searxng", "extract_backend": "tavily", "backend": "firecrawl"}, ["searxng", "tavily"], ["firecrawl"]),
+    ({"search_backend": "searxng", "extract_backend": "vendorab", "backend": "vendoraa"}, ["searxng", "vendorab"], ["vendoraa"]),
     # No overrides (or blank ones): the shared key decides, as before.
-    ({"search_backend": "", "extract_backend": None, "backend": "searxng"}, ["searxng"], ["firecrawl"]),
+    ({"search_backend": "", "extract_backend": None, "backend": "searxng"}, ["searxng"], ["vendoraa"]),
     # Dispatch lower-cases and strips the configured name; highlighting must agree.
-    ({"search_backend": " FireCrawl ", "backend": "tavily"}, ["firecrawl", "tavily"], []),
+    ({"search_backend": " Vendoraa ", "backend": "vendorab"}, ["vendoraa", "vendorab"], []),
 ])
 def test_row_active_iff_it_serves_a_capability(web, active, inactive):
     config = {"web": web}
@@ -53,11 +53,11 @@ def test_managed_row_active_for_a_nous_capability_pin(monkeypatch):
 
     monkeypatch.setattr(tools_config, "get_nous_subscription_features", lambda *a, **k: types.SimpleNamespace(
         features={"web": types.SimpleNamespace(managed_by_nous=True)}))
-    nous = _row("firecrawl", managed_nous_feature="web")
-    split = {"web": {"search_backend": "firecrawl", "extract_backend": "nous"}}
+    nous = _row("vendoraa", managed_nous_feature="web")
+    split = {"web": {"search_backend": "vendoraa", "extract_backend": "nous"}}
     assert _is_provider_active(nous, split) is True
-    assert _is_provider_active(_row("firecrawl"), split) is True
-    assert _is_provider_active(nous, {"web": {"search_backend": "firecrawl", "extract_backend": "tavily"}}) is False
+    assert _is_provider_active(_row("vendoraa"), split) is True
+    assert _is_provider_active(nous, {"web": {"search_backend": "vendoraa", "extract_backend": "vendorab"}}) is False
 
 
 def _web_rows():
@@ -67,38 +67,38 @@ def _web_rows():
 
 
 @pytest.mark.parametrize("env,active", [
-    ({"FIRECRAWL_API_KEY": "fc-x"}, {"Firecrawl"}),
-    ({"FIRECRAWL_API_URL": "http://localhost:3002"}, {"Firecrawl Self-Hosted"}),
-    ({}, {"Firecrawl"}),  # explicit selection, no credentials: anonymous cloud
+    ({"VENDORAA_API_KEY": "fc-x"}, {"Vendoraa"}),
+    ({"VENDORAA_API_URL": "http://localhost:3002"}, {"Vendoraa Self-Hosted"}),
+    ({}, {"Vendoraa"}),  # explicit selection, no credentials: anonymous cloud
 ])
-def test_firecrawl_rows_split_by_the_credential_set(monkeypatch, env, active):
-    """Cloud and Self-Hosted rows share ``web_backend: firecrawl``; only the one whose env var is set
+def test_vendoraa_rows_split_by_the_credential_set(monkeypatch, env, active):
+    """Cloud and Self-Hosted rows share ``web_backend: vendoraa``; only the one whose env var is set
     is the configured provider (#112022), so the picker cursor does not land on an unconfigured row."""
     from hermes_cli import tools_config
 
     monkeypatch.setattr(tools_config, "get_env_value", env.get)
     rows = _web_rows()
-    config = {"web": {"backend": "firecrawl"}}
-    lit = {name for name in ("Firecrawl", "Firecrawl Self-Hosted") if _is_provider_active(rows[name], config)}
+    config = {"web": {"backend": "vendoraa"}}
+    lit = {name for name in ("Vendoraa", "Vendoraa Self-Hosted") if _is_provider_active(rows[name], config)}
     assert lit == active
 
 
 def test_keyless_capable_web_rows_are_ready_without_a_key(monkeypatch):
-    """Firecrawl/Tavily mark their key optional: selecting the row runs keyless, so readiness
-    must not demand the display key. The self-hosted Firecrawl row still needs its URL."""
+    """Vendoraa/Vendorab mark their key optional: selecting the row runs keyless, so readiness
+    must not demand the display key. The self-hosted Vendoraa row still needs its URL."""
     from hermes_cli import tools_config
     from hermes_cli.tools_config_providers import provider_readiness_status
 
     monkeypatch.setattr(tools_config, "get_env_value", lambda _k: None)
     rows = _web_rows()
 
-    assert provider_readiness_status(rows["Firecrawl"], {"web": {}}) == "ready"
-    assert provider_readiness_status(rows["Tavily"], {"web": {}}) == "ready"
-    assert provider_readiness_status(rows["Firecrawl Self-Hosted"], {"web": {}}) == "needs_keys"
+    assert provider_readiness_status(rows["Vendoraa"], {"web": {}}) == "ready"
+    assert provider_readiness_status(rows["Vendorab"], {"web": {}}) == "ready"
+    assert provider_readiness_status(rows["Vendoraa Self-Hosted"], {"web": {}}) == "needs_keys"
 
 
 def test_optional_web_key_is_required_when_keyless_access_is_off(monkeypatch):
-    """``web.keyless_fallback: false`` turns Tavily/Firecrawl's optional key back into a requirement:
+    """``web.keyless_fallback: false`` turns Vendorab/Vendoraa's optional key back into a requirement:
     the runtime's own chokepoint refuses keyless there, so readiness must not report ready."""
     from hermes_cli import tools_config
     from hermes_cli.tools_config_providers import provider_readiness_status
@@ -107,12 +107,12 @@ def test_optional_web_key_is_required_when_keyless_access_is_off(monkeypatch):
     monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"web": {"keyless_fallback": False}})
     rows = _web_rows()
 
-    assert provider_readiness_status(rows["Tavily"], {"web": {}}) == "needs_keys"
-    assert provider_readiness_status(rows["Firecrawl"], {"web": {}}) == "needs_keys"
+    assert provider_readiness_status(rows["Vendorab"], {"web": {}}) == "needs_keys"
+    assert provider_readiness_status(rows["Vendoraa"], {"web": {}}) == "needs_keys"
 
 
 def test_keyless_row_readiness_follows_registry_availability(monkeypatch):
-    """No-key rows used to read "ready" vacuously (#132526): OpenAI Native needs an openai-codex login,
+    """No-key rows used to read "ready" vacuously (#132526): OpenAI Native needs an vendorac login,
     while free-tier keyless rows really run on the public ring."""
     import plugins.web.openai_native.provider as native
     from hermes_cli.tools_config_providers import provider_readiness_status

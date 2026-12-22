@@ -825,24 +825,24 @@ it('lists only set-up channels in the redesign and offers the rest under Add cha
 })
 
 describe('MessagingView catalog platforms', () => {
-  const qqbot = {
+  const vendorbb = {
     badge: 'official' as const,
     blocked: '',
     blocked_reason: '',
     disclosure: 'Messages travel between QQ servers and your gateway.',
-    install_command: 'hermes plugins install qqbot',
-    name: 'qqbot',
+    install_command: 'hermes plugins install vendorbb',
+    name: 'vendorbb',
     summary: 'QQ Bot messaging platform.',
-    title: 'qqbot'
+    title: 'vendorbb'
   }
 
   it('installs a catalog platform on Install, then opens the card it registered', async () => {
     $settingsScopeOverride.set(null)
-    getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
-    installMessagingCatalogPlatform.mockResolvedValue({ ok: true, platforms: ['qqbot'], plugin_name: 'qqbot' })
+    getMessagingPlatforms.mockResolvedValue({ available: [vendorbb], platforms: [platform()] })
+    installMessagingCatalogPlatform.mockResolvedValue({ ok: true, platforms: ['vendorbb'], plugin_name: 'vendorbb' })
 
     await renderMessaging()
-    fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /vendorbb.*Official/i }))
 
     // What the backend lists once the plugin is installed: its own card, labelled and masked.
     getMessagingPlatforms.mockResolvedValue({
@@ -850,7 +850,7 @@ describe('MessagingView catalog platforms', () => {
       platforms: [
         platform(),
         platform({
-          id: 'qqbot',
+          id: 'vendorbb',
           name: 'QQ Bot',
           env_vars: [
             {
@@ -869,23 +869,23 @@ describe('MessagingView catalog platforms', () => {
       ]
     })
     fireEvent.click(await screen.findByRole('button', { name: /^Install$/ }))
-    await waitFor(() => expect(installMessagingCatalogPlatform).toHaveBeenCalledWith('qqbot', 'default'))
+    await waitFor(() => expect(installMessagingCatalogPlatform).toHaveBeenCalledWith('vendorbb', 'default'))
     await waitFor(() => expect(screen.getByRole('heading', { name: 'QQ Bot' })).toBeTruthy())
   })
 
   it('shows restart advice instead of requesting credentials when no card registered', async () => {
     $settingsScopeOverride.set(null)
-    const message = 'Restart Hermes to load qqbot.'
-    getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
+    const message = 'Restart Hermes to load vendorbb.'
+    getMessagingPlatforms.mockResolvedValue({ available: [vendorbb], platforms: [platform()] })
     installMessagingCatalogPlatform.mockResolvedValue({
       ok: true,
       platforms: [],
-      plugin_name: 'qqbot',
+      plugin_name: 'vendorbb',
       warnings: [message]
     })
 
     await renderMessaging()
-    fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /vendorbb.*Official/i }))
     getMessagingPlatforms.mockResolvedValue({ available: [], platforms: [platform()] })
     fireEvent.click(await screen.findByRole('button', { name: /^Install$/ }))
     await waitFor(() => expect(notify).toHaveBeenCalledWith(expect.objectContaining({ kind: 'warning', message })))
@@ -893,19 +893,19 @@ describe('MessagingView catalog platforms', () => {
 
   it('drops a selected row that was installed elsewhere instead of still offering Install', async () => {
     $settingsScopeOverride.set(null)
-    getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
+    getMessagingPlatforms.mockResolvedValue({ available: [vendorbb], platforms: [platform()] })
 
     await renderMessaging()
     await act(async () => {
       $changeEventsAvailable.set(true)
     })
-    fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /vendorbb.*Official/i }))
     expect(await screen.findByRole('button', { name: /^Install$/ })).toBeTruthy()
 
     // The background default install lands the plugin; the change watcher ticks platforms.changed.
     getMessagingPlatforms.mockResolvedValue({
       available: [],
-      platforms: [platform(), platform({ id: 'qqbot', name: 'QQ Bot' })]
+      platforms: [platform(), platform({ id: 'vendorbb', name: 'QQ Bot' })]
     })
     await act(async () => {
       $platformsChangeTick.set($platformsChangeTick.get() + 1)
@@ -919,7 +919,7 @@ describe('MessagingView catalog platforms', () => {
   it('leaves the user where they went when an install finishes after Messaging unmounted', async () => {
     $settingsScopeOverride.set(null)
     getMessagingPlatforms.mockResolvedValue({
-      available: [qqbot],
+      available: [vendorbb],
       platforms: [platform()]
     })
     let finish!: (value: unknown) => void
@@ -948,7 +948,7 @@ describe('MessagingView catalog platforms', () => {
         </MemoryRouter>
       )
     })
-    fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /vendorbb.*Official/i }))
     fireEvent.click(await screen.findByRole('button', { name: /^Install$/ }))
     await waitFor(() => expect(installMessagingCatalogPlatform).toHaveBeenCalled())
     fireEvent.click(screen.getByRole('button', { name: 'Leave Messaging' }))
@@ -956,10 +956,10 @@ describe('MessagingView catalog platforms', () => {
 
     getMessagingPlatforms.mockResolvedValue({
       available: [],
-      platforms: [platform(), platform({ id: 'qqbot', name: 'QQ Bot' })]
+      platforms: [platform(), platform({ id: 'vendorbb', name: 'QQ Bot' })]
     })
     await act(async () => {
-      finish({ ok: true, platforms: ['qqbot'], plugin_name: 'qqbot' })
+      finish({ ok: true, platforms: ['vendorbb'], plugin_name: 'vendorbb' })
     })
 
     expect(screen.getByTestId('current-route').textContent).toBe('/elsewhere')
@@ -968,14 +968,14 @@ describe('MessagingView catalog platforms', () => {
   it('says why a row cannot install and the command to run instead', async () => {
     $settingsScopeOverride.set(null)
     getMessagingPlatforms.mockResolvedValue({
-      available: [{ ...qqbot, blocked: 'lazy_installs_off', blocked_reason: 'off' }],
+      available: [{ ...vendorbb, blocked: 'lazy_installs_off', blocked_reason: 'off' }],
       platforms: [platform()]
     })
 
     await renderMessaging()
-    fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /vendorbb.*Official/i }))
     expect(await screen.findByText(/security\.allow_lazy_installs/)).toBeTruthy()
-    expect(screen.getByText('hermes plugins install qqbot')).toBeTruthy()
+    expect(screen.getByText('hermes plugins install vendorbb')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Install$/ })).toBeNull()
   })
 })

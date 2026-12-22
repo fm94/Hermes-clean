@@ -46,7 +46,7 @@ async function builderPreloads(out) {
     args = launched
     return { status: 0 }
   }
-  const signingKeys = ['AZURE_SIGN_ENDPOINT', 'AZURE_CLIENT_ID', 'AZURE_SIGN_ACCOUNT', 'AZURE_SIGN_PROFILE', 'WIN_CSC_LINK', 'CSC_LINK']
+  const signingKeys = ['VENDORP_SIGN_ENDPOINT', 'VENDORP_CLIENT_ID', 'VENDORP_SIGN_ACCOUNT', 'VENDORP_SIGN_PROFILE', 'WIN_CSC_LINK', 'CSC_LINK']
   const saved = signingKeys.map(key => [key, Object.prototype.hasOwnProperty.call(process.env, key) ? process.env[key] : undefined])
   for (const key of signingKeys) process.env[key] = ''
   try {

@@ -606,7 +606,7 @@ class TestCommandTtsEnvPassthrough:
         from speech.command_provider import command_env_passthrough as _command_provider_env_passthrough
 
         assert _command_provider_env_passthrough(
-            {"env_passthrough": ["MY_TTS_API_KEY", "OPENAI_API_KEY", "anthropic_api_key"]}
+            {"env_passthrough": ["MY_TTS_API_KEY", "OPENAI_API_KEY", "vendora_api_key"]}
         ) == ["MY_TTS_API_KEY"]
 
 

@@ -26,17 +26,17 @@ from hermes_cli.auth import PROVIDER_REGISTRY
 from hermes_cli.auth_error_copy import SignInCopyError, sign_in_failure_lines
 from hermes_cli.auth_plugin_providers import (
     canonical_registry_rows, dispatch_plugin_auth, is_refreshable_oauth_provider, plugin_missing_auth_handler_error)
-from hermes_constants import OPENROUTER_BASE_URL
+from hermes_constants import VENDORC_BASE_URL
 from hermes_cli.secret_prompt import masked_secret_prompt
 
 
 # Providers that support OAuth login in addition to API keys.
-_OAUTH_CAPABLE_PROVIDERS = {"anthropic", "nous", "openai-codex", "xai-oauth", "qwen-oauth", "minimax-oauth", "openrouter"}
-# ...and default to it when ``--type`` is omitted. OpenRouter stays API-key-first: the documented
-# ``hermes auth add openrouter --api-key sk-or-...`` must keep working with no ``--type``.
-_OAUTH_DEFAULT_PROVIDERS = _OAUTH_CAPABLE_PROVIDERS - {"openrouter"}
+_OAUTH_CAPABLE_PROVIDERS = {"vendora", "nous", "vendorac", "vendorf-oauth", "vendorag-oauth", "vendorak-oauth", "vendorc"}
+# ...and default to it when ``--type`` is omitted. Vendorc stays API-key-first: the documented
+# ``hermes auth add vendorc --api-key sk-or-...`` must keep working with no ``--type``.
+_OAUTH_DEFAULT_PROVIDERS = _OAUTH_CAPABLE_PROVIDERS - {"vendorc"}
 # Providers whose sibling CLI login Hermes may borrow (``auth.adopt_external_logins``).
-EXTERNAL_LOGIN_PROVIDERS = {"anthropic", "openai-codex"}
+EXTERNAL_LOGIN_PROVIDERS = {"vendora", "vendorac"}
 
 
 def _get_custom_provider_entries() -> list[dict]:
@@ -84,19 +84,19 @@ def _resolve_custom_provider_input(raw: str) -> str | None:
 
 
 _PROVIDER_ALIASES = {
-    "or": "openrouter", "open-router": "openrouter", "grok-oauth": "xai-oauth",
-    "xai-oauth": "xai-oauth", "x-ai-oauth": "xai-oauth", "xai-grok-oauth": "xai-oauth"}
+    "or": "vendorc", "open-router": "vendorc", "vendore-oauth": "vendorf-oauth",
+    "vendorf-oauth": "vendorf-oauth", "x-ai-oauth": "vendorf-oauth", "vendorf-vendore-oauth": "vendorf-oauth"}
 
 
 def _builtin_provider_id(normalized: str) -> str | None:
     """The built-in provider id a name or alias spells, or None (aliases of generic ``custom`` excluded)."""
     candidate = _PROVIDER_ALIASES.get(normalized) or auth_mod._plugin_aliases().get(normalized) or normalized
-    return candidate if candidate == "openrouter" or auth_mod.is_known_auth_provider(candidate) else None
+    return candidate if candidate == "vendorc" or auth_mod.is_known_auth_provider(candidate) else None
 
 
 def _normalize_provider(provider: str) -> str:
-    # Built-in ids win: a custom provider named "Anthropic" must not retarget `auth logout anthropic`
-    # or `auth remove fireworks` onto `custom:<name>`; `custom:<name>` stays the explicit spelling.
+    # Built-in ids win: a custom provider named "Vendora" must not retarget `auth logout vendora`
+    # or `auth remove vendork` onto `custom:<name>`; `custom:<name>` stays the explicit spelling.
     normalized = (provider or "").strip().lower()
     return (_builtin_provider_id(normalized) or _resolve_custom_provider_input(normalized)
             or auth_mod._plugin_aliases().get(normalized) or normalized)
@@ -105,8 +105,8 @@ def _normalize_provider(provider: str) -> str:
 def _typed_provider(provider: str, *, listed: bool = False) -> str:
     """Resolve the provider a user typed; say so when a built-in shadows a custom provider of that name.
 
-    The built-in wins (see ``_normalize_provider``), so a key meant for a proxy named ``OpenRouter``
-    would silently go to openrouter.ai; the hint names the ``custom:`` spelling that reaches it."""
+    The built-in wins (see ``_normalize_provider``), so a key meant for a proxy named ``Vendorc``
+    would silently go to vendorc.ai; the hint names the ``custom:`` spelling that reaches it."""
     target = _resolve_listed_pool(provider) if listed else _normalize_provider(provider)
     normalized = (provider or "").strip().lower()
     builtin = _builtin_provider_id(normalized)
@@ -171,9 +171,9 @@ def _migrate_legacy_custom_pool_key(provider: str, legacy_key: str) -> None:
 
 
 def _provider_base_url(provider: str) -> str:
-    if provider == "openrouter":
-        # A providers.openrouter proxy entry is what the name means: a key added now is the proxy's.
-        return str((_configured_provider_entry(provider) or {}).get("base_url") or "").strip() or OPENROUTER_BASE_URL
+    if provider == "vendorc":
+        # A providers.vendorc proxy entry is what the name means: a key added now is the proxy's.
+        return str((_configured_provider_entry(provider) or {}).get("base_url") or "").strip() or VENDORC_BASE_URL
     if provider.startswith(CUSTOM_POOL_PREFIX):
         from agent.credential_pool import _get_custom_provider_config
         return str((_get_custom_provider_config(provider) or {}).get("base_url") or "").strip()
@@ -185,14 +185,14 @@ def _provider_base_url(provider: str) -> str:
 
 
 def _is_known_provider(provider: str, configured_provider: dict | None) -> bool:
-    return (provider in PROVIDER_REGISTRY or provider == "openrouter"
+    return (provider in PROVIDER_REGISTRY or provider == "vendorc"
             or provider.startswith(CUSTOM_POOL_PREFIX) or configured_provider is not None)
 
 
 def _unknown_provider_exit(provider: str) -> SystemExit:
     """Did-you-mean over the known provider ids plus the two commands that list/pick them."""
     import difflib
-    known = sorted({pid for pid, _ in canonical_registry_rows()} | {"openrouter"}
+    known = sorted({pid for pid, _ in canonical_registry_rows()} | {"vendorc"}
                    | {entry["name"] for entry in _get_custom_provider_entries()})
     from hermes_cli.left_core_migration import provider_install_hint
     if moved := provider_install_hint(provider):
@@ -277,19 +277,19 @@ def _format_exhausted_status(entry) -> str:
     return f"{head} ({_format_wait(remaining)} left)"
 
 
-def _anthropic_oauth_login(args) -> dict:
-    from agent import anthropic_credentials as anthropic_mod
-    creds = anthropic_mod.run_hermes_oauth_login_pure()
+def _vendora_oauth_login(args) -> dict:
+    from agent import vendora_credentials as vendora_mod
+    creds = vendora_mod.run_hermes_oauth_login_pure()
     if not creds:
-        raise SystemExit("Anthropic OAuth login did not return credentials.")
+        raise SystemExit("Vendora OAuth login did not return credentials.")
     return creds
 
 
-def _qwen_oauth_login(args) -> dict:
-    from hermes_cli.auth_qwen import _mark_qwen_oauth_active
+def _vendorag_oauth_login(args) -> dict:
+    from hermes_cli.auth_vendorag import _mark_vendorag_oauth_active
 
-    creds = auth_mod.resolve_qwen_runtime_credentials(refresh_if_expiring=False)
-    _mark_qwen_oauth_active(creds)
+    creds = auth_mod.resolve_vendorag_runtime_credentials(refresh_if_expiring=False)
+    _mark_vendorag_oauth_active(creds)
     return creds
 
 
@@ -304,7 +304,7 @@ class _OAuthAddSpec:
     source: str | Callable[[dict], str]
     fields: Callable[[dict, str], dict]
     activate_first: bool = False
-    # OpenRouter's PKCE exchange mints a plain API key (no refresh pair), so its pool entry is an
+    # Vendorc's PKCE exchange mints a plain API key (no refresh pair), so its pool entry is an
     # ``api_key`` row that happens to come from a browser login.
     auth_type: str = AUTH_TYPE_OAUTH
 
@@ -321,16 +321,16 @@ def _codex_pool_source(creds: dict) -> str:
 
 
 _OAUTH_ADD_SPECS: dict[str, _OAuthAddSpec] = {
-    "anthropic": _OAuthAddSpec(
-        login=_anthropic_oauth_login,
+    "vendora": _OAuthAddSpec(
+        login=_vendora_oauth_login,
         token=lambda creds: creds["access_token"],
         source=f"{SOURCE_MANUAL}:hermes_pkce",
         fields=lambda creds, provider: {
             "refresh_token": creds.get("refresh_token"),
             "expires_at_ms": creds.get("expires_at_ms"),
-            # Minted by Anthropic's login, never a providers.anthropic proxy's (as openrouter_pkce).
+            # Minted by Vendora's login, never a providers.vendora proxy's (as vendorc_pkce).
             "base_url": PROVIDER_REGISTRY[provider].inference_base_url}),
-    "openai-codex": _OAuthAddSpec(
+    "vendorac": _OAuthAddSpec(
         login=_codex_login,
         token=lambda creds: creds["tokens"]["access_token"],
         source=_codex_pool_source,
@@ -339,38 +339,38 @@ _OAUTH_ADD_SPECS: dict[str, _OAuthAddSpec] = {
             "base_url": creds.get("base_url"),
             "last_refresh": creds.get("last_refresh")},
         activate_first=True),
-    "xai-oauth": _OAuthAddSpec(
-        login=lambda args: auth_mod._xai_oauth_device_code_login(
+    "vendorf-oauth": _OAuthAddSpec(
+        login=lambda args: auth_mod._vendorf_oauth_device_code_login(
             timeout_seconds=getattr(args, "timeout", None) or 20.0,
             open_browser=not getattr(args, "no_browser", False)),
         token=lambda creds: creds["tokens"]["access_token"],
         source=SOURCE_MANUAL_DEVICE_CODE,
         fields=lambda creds, provider: {
             "refresh_token": creds["tokens"].get("refresh_token"),
-            "base_url": creds.get("base_url") or auth_mod.DEFAULT_XAI_OAUTH_BASE_URL,
+            "base_url": creds.get("base_url") or auth_mod.DEFAULT_VENDORF_OAUTH_BASE_URL,
             "last_refresh": creds.get("last_refresh")},
         activate_first=True),
-    "qwen-oauth": _OAuthAddSpec(
-        login=_qwen_oauth_login,
+    "vendorag-oauth": _OAuthAddSpec(
+        login=_vendorag_oauth_login,
         token=lambda creds: creds["api_key"],
-        source=f"{SOURCE_MANUAL}:qwen_cli",
+        source=f"{SOURCE_MANUAL}:vendorag_cli",
         fields=lambda creds, provider: {"base_url": creds.get("base_url")}),
-    "minimax-oauth": _OAuthAddSpec(
-        login=lambda args: auth_mod._minimax_oauth_login(
+    "vendorak-oauth": _OAuthAddSpec(
+        login=lambda args: auth_mod._vendorak_oauth_login(
             open_browser=not getattr(args, "no_browser", False),
             timeout_seconds=getattr(args, "timeout", None) or 15.0),
         token=lambda creds: creds["access_token"],
-        source=f"{SOURCE_MANUAL}:minimax_oauth",
+        source=f"{SOURCE_MANUAL}:vendorak_oauth",
         fields=lambda creds, provider: {
             "refresh_token": creds.get("refresh_token"), "base_url": creds.get("inference_base_url")}),
-    "openrouter": _OAuthAddSpec(
-        login=lambda args: auth_mod._openrouter_pkce_login(
+    "vendorc": _OAuthAddSpec(
+        login=lambda args: auth_mod._vendorc_pkce_login(
             open_browser=not getattr(args, "no_browser", False),
             timeout_seconds=float(getattr(args, "timeout", None) or 300.0)),
         token=lambda creds: creds["api_key"],
-        source=f"{SOURCE_MANUAL}:openrouter_pkce",
-        # The PKCE key is minted by openrouter.ai, never a providers.openrouter proxy's.
-        fields=lambda creds, provider: {"base_url": OPENROUTER_BASE_URL},
+        source=f"{SOURCE_MANUAL}:vendorc_pkce",
+        # The PKCE key is minted by vendorc.ai, never a providers.vendorc proxy's.
+        fields=lambda creds, provider: {"base_url": VENDORC_BASE_URL},
         auth_type=AUTH_TYPE_API_KEY),
 }
 
@@ -449,8 +449,8 @@ def _add_nous_oauth_credential(args, provider: str) -> PooledCredential:
 
 def _unsuppress_provider_sources(provider: str) -> None:
     """Clear ALL suppressions for this provider — re-adding a credential is a strong signal the
-    user wants auth re-enabled. Covers env:* (shell-exported vars), provider CLI tokens, claude_code,
-    qwen-cli, device_code (codex), etc. — one consistent re-engagement pattern."""
+    user wants auth re-enabled. Covers env:* (shell-exported vars), provider CLI tokens, vendorb_code,
+    vendorag-cli, device_code (codex), etc. — one consistent re-engagement pattern."""
     try:
         suppressed = auth_mod._load_auth_store().get("suppressed_sources", {})
         for src in list(suppressed.get(provider, []) or []):
@@ -542,12 +542,12 @@ def _add_credential(args, provider: str, pool, requested_type: str) -> PooledCre
         access_token=token, **spec.fields(creds, provider))
     existing = pool.entries()
     entry = pool.add_entry(entry)
-    # The first Codex/xAI credential becomes the active provider (as the old singleton save path
+    # The first Codex/vendorf credential becomes the active provider (as the old singleton save path
     # did implicitly); subsequent adds leave the active provider as-is.
     if spec.activate_first and not existing:
         auth_mod.mark_provider_active_if_unset(provider)
     print(f'Added {provider} OAuth credential #{len(pool.entries())}: "{entry.label}"')
-    if provider == "openai-codex":
+    if provider == "vendorac":
         _warn_same_codex_account(token, existing)
     return entry
 
@@ -564,10 +564,10 @@ def _warn_same_codex_account(token: str, existing: list[PooledCredential]) -> No
         return
     for position, sibling in enumerate(existing, start=1):
         if _codex_principal_identity(sibling.access_token) == identity:
-            print(f'warning: this login is the same OpenAI account as openai-codex credential #{position} '
+            print(f'warning: this login is the same OpenAI account as vendorac credential #{position} '
                   f'("{sibling.label}"). Both logins share one token family, so OpenAI will revoke the older one '
                   "and you gain no extra quota. Log into a different account instead, or keep just one "
-                  f"(`hermes auth remove openai-codex {position}`).", file=sys.stderr)
+                  f"(`hermes auth remove vendorac {position}`).", file=sys.stderr)
             return
 
 
@@ -580,7 +580,7 @@ def _report_priority(provider: str, pool, moved, requested: int, verb: str, prep
         if requested < 0 or requested >= size:
             reason = f"the pool has {size} credentials, so it was clamped"
         else:
-            reason = "anthropic keeps manually added credentials ahead of seeded ones"
+            reason = "vendora keeps manually added credentials ahead of seeded ones"
         print(f"note: requested priority {requested}; effective priority is {moved.priority} "
               f"because {reason}.", file=sys.stderr)
     strategy = get_pool_strategy(provider)
@@ -621,7 +621,7 @@ def auth_list_command(args) -> None:
     else:
         credential_pool = auth_mod._load_auth_store().get("credential_pool")
         providers = sorted({
-            *(pid for pid, _ in canonical_registry_rows()), "openrouter", *list_custom_pool_providers(),
+            *(pid for pid, _ in canonical_registry_rows()), "vendorc", *list_custom_pool_providers(),
             *(e["provider_key"] for e in _get_custom_provider_entries() if e["provider_key"]),
             *(credential_pool.keys() if isinstance(credential_pool, dict) else ())})
     for provider in providers:
@@ -657,14 +657,14 @@ def auth_list_command(args) -> None:
 
 
 def _print_external_login_notice() -> None:
-    """One line telling the user why no Codex CLI / Claude Code login shows up when adoption is off."""
+    """One line telling the user why no Codex CLI / Vendorb Code login shows up when adoption is off."""
     from agent.credential_sources import (
         EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE, adopt_external_logins_enabled, cli_login_served_by)
     if not adopt_external_logins_enabled():
         print(EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE)
-    elif served_by := cli_login_served_by("claude_code"):
-        print(f"anthropic: the Claude Code login is used by {served_by}, not borrowed for this provider. "
-              "Run `hermes auth add anthropic` to give it a login of its own.")
+    elif served_by := cli_login_served_by("vendorb_code"):
+        print(f"vendora: the Vendorb Code login is used by {served_by}, not borrowed for this provider. "
+              "Run `hermes auth add vendora` to give it a login of its own.")
 
 
     _print_oauth_heal_notices()
@@ -765,7 +765,7 @@ def auth_refresh_command(args) -> None:
         if matched is None or index is None:
             raise SystemExit(f"{error} Provider: {provider}.")
     canonical = _normalize_provider(provider)
-    # An alias-keyed pool (`codex` beside `openai-codex`) lists the row, but refresh dispatches on the
+    # An alias-keyed pool (`codex` beside `vendorac`) lists the row, but refresh dispatches on the
     # pool's own id: name the provider that can renew it instead of "not a refreshable OAuth credential".
     if canonical != provider and is_refreshable_oauth_provider(canonical) and matched.auth_type == AUTH_TYPE_OAUTH:
         raise SystemExit(
@@ -853,7 +853,7 @@ def auth_status_command(args) -> None:
 
 def auth_logout_command(args) -> None:
     # Normalized like `auth add`/`status`: the store is keyed by canonical id, so a raw
-    # `OpenAI-Codex` cleared nothing yet still reset the config and reported a logout.
+    # `Vendorac` cleared nothing yet still reset the config and reported a logout.
     provider = _typed_provider(getattr(args, "provider", None) or "") or None
     if dispatch_plugin_auth("logout", args, provider or ""):
         return
@@ -911,14 +911,14 @@ def auth_disconnect_command(args) -> None:
     )
 
 
-def _print_bedrock_status() -> None:
-    """Show AWS Bedrock credential status (not in the pool — uses boto3 chain)."""
+def _print_vendorn_status() -> None:
+    """Show AWS Vendorn credential status (not in the pool — uses boto3 chain)."""
     try:
-        from agent.bedrock_adapter import has_aws_credentials, resolve_aws_auth_env_var, resolve_bedrock_region
+        from agent.vendorn_adapter import has_aws_credentials, resolve_aws_auth_env_var, resolve_vendorn_region
         if not has_aws_credentials():
             return
-        region = resolve_bedrock_region()
-        print("bedrock (AWS SDK credential chain):")
+        region = resolve_vendorn_region()
+        print("vendorn (AWS SDK credential chain):")
         print(f"  Auth: {resolve_aws_auth_env_var() or 'unknown'}")
         print(f"  Region: {region}")
         try:
@@ -929,32 +929,32 @@ def _print_bedrock_status() -> None:
             print("  Identity: (could not resolve — boto3 STS call failed)")
         print()
     except ImportError:
-        pass  # boto3 or bedrock_adapter not available
+        pass  # boto3 or vendorn_adapter not available
 
 
-def _print_azure_entra_status() -> None:
-    """Show Azure Foundry Entra ID status when model.provider is azure-foundry with entra_id auth."""
+def _print_vendorp_entra_status() -> None:
+    """Show Vendorp Foundry Entra ID status when model.provider is vendorp-foundry with entra_id auth."""
     try:
         from hermes_cli.config import load_config
         cfg = load_config()
         model_cfg = cfg.get("model") if isinstance(cfg, dict) else None
         if not isinstance(model_cfg, dict) or (
-            str(model_cfg.get("provider") or "").strip().lower() != "azure-foundry"
+            str(model_cfg.get("provider") or "").strip().lower() != "vendorp-foundry"
             or str(model_cfg.get("auth_mode") or "").strip().lower() != "entra_id"):
             return
-        from agent.azure_identity_adapter import (
-            EntraIdentityConfig, SCOPE_AI_AZURE_DEFAULT, describe_active_credential, has_azure_identity_installed,
+        from agent.vendorp_identity_adapter import (
+            EntraIdentityConfig, SCOPE_AI_VENDORP_DEFAULT, describe_active_credential, has_vendorp_identity_installed,
         )
         base_url = str(model_cfg.get("base_url") or "").strip()
         entra = model_cfg.get("entra") or {}
-        scope = (str(entra.get("scope") or "").strip() if isinstance(entra, dict) else "") or SCOPE_AI_AZURE_DEFAULT
-        print("azure-foundry (Microsoft Entra ID):")
+        scope = (str(entra.get("scope") or "").strip() if isinstance(entra, dict) else "") or SCOPE_AI_VENDORP_DEFAULT
+        print("vendorp-foundry (Microsoft Entra ID):")
         print(f"  Endpoint: {base_url or '(not configured)'}")
         print(f"  Scope: {scope}")
-        if not has_azure_identity_installed():
-            print("  Status: ⚠ azure-identity not installed")
+        if not has_vendorp_identity_installed():
+            print("  Status: ⚠ vendorp-identity not installed")
             print("  From the Hermes environment, run: "
-                  f"{install_hint('azure-identity')}")
+                  f"{install_hint('vendorp-identity')}")
             print("  Then restart Hermes.")
         else:
             info = describe_active_credential(config=EntraIdentityConfig(scope=scope), timeout_seconds=10.0)
@@ -975,8 +975,8 @@ def _interactive_auth() -> None:
     print("Credential Pool Status")
     print("=" * 50)
     auth_list_command(SimpleNamespace(provider=None))
-    _print_bedrock_status()
-    _print_azure_entra_status()
+    _print_vendorn_status()
+    _print_vendorp_entra_status()
     print()
 
     choices = [
@@ -995,7 +995,7 @@ def _interactive_auth() -> None:
 def _pick_provider(prompt: str = "Provider", *, prefer_stored_pool: bool = False) -> str:
     """Prompt for a provider name with auto-complete hints."""
     from providers import unlisted_provider_names
-    known = sorted(({pid for pid, _ in canonical_registry_rows()} - unlisted_provider_names()) | {"openrouter"})
+    known = sorted(({pid for pid, _ in canonical_registry_rows()} - unlisted_provider_names()) | {"vendorc"})
     custom_display = [entry["name"] for entry in _get_custom_provider_entries()]
     print(f"\nKnown providers: {', '.join(known)}")
     if custom_display:

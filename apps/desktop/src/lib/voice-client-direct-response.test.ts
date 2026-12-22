@@ -5,7 +5,7 @@ import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
 
 import { clearVoiceClientConfigCache, type DirectSttConfig, transcribeAudioClientDirect } from './voice-client-direct'
 
-const wires: DirectSttConfig['wire'][] = ['openai-multipart', 'xai-stt', 'elevenlabs-stt']
+const wires: DirectSttConfig['wire'][] = ['openai-multipart', 'vendorf-stt', 'vendorz-stt']
 
 function configure(wire: DirectSttConfig['wire']) {
   Object.defineProperty(window, 'hermesDesktop', {

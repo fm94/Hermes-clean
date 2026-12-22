@@ -55,7 +55,7 @@ os.environ["HERMES_HOME"] = home
 for k in (
     "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID", "BROWSERBASE_BASE_URL",
     "BROWSER_USE_API_KEY", "BROWSER_USE_GATEWAY_URL",
-    "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL", "FIRECRAWL_BROWSER_TTL",
+    "VENDORAA_API_KEY", "VENDORAA_API_URL", "VENDORAA_BROWSER_TTL",
     "TOOL_GATEWAY_DOMAIN", "TOOL_GATEWAY_USER_TOKEN",
 ):
     os.environ.pop(k, None)
@@ -84,7 +84,7 @@ provider = get_cloud_provider()
 
 # Pull the human-readable backend name: legacy (origin/main: CloudBrowserProvider.provider_name())
 # or the new ABC (BrowserProvider.display_name / is_available()). Both shapes resolve to the same
-# string — 'Browserbase' / 'Browser Use' / 'Firecrawl' — so we can compare safely.
+# string — 'Browserbase' / 'Browser Use' / 'Vendoraa' — so we can compare safely.
 provider_name = None
 is_available = None
 if provider is not None:
@@ -133,14 +133,14 @@ SCENARIOS: list[tuple[str, str, dict[str, str]]] = [
         {"BROWSER_USE_API_KEY": "k"},
     ),
     (
-        "explicit-firecrawl-no-creds",
-        "browser:\n  cloud_provider: firecrawl\n",
+        "explicit-vendoraa-no-creds",
+        "browser:\n  cloud_provider: vendoraa\n",
         {},
     ),
     (
-        "explicit-firecrawl-with-creds",
-        "browser:\n  cloud_provider: firecrawl\n",
-        {"FIRECRAWL_API_KEY": "k"},
+        "explicit-vendoraa-with-creds",
+        "browser:\n  cloud_provider: vendoraa\n",
+        {"VENDORAA_API_KEY": "k"},
     ),
     (
         "no-config-bu-creds",
@@ -162,15 +162,15 @@ SCENARIOS: list[tuple[str, str, dict[str, str]]] = [
         },
     ),
     (
-        "no-config-firecrawl-only",
+        "no-config-vendoraa-only",
         "",
-        {"FIRECRAWL_API_KEY": "k"},
+        {"VENDORAA_API_KEY": "k"},
     ),
     (
-        "no-config-firecrawl-and-bb",
+        "no-config-vendoraa-and-bb",
         "",
         {
-            "FIRECRAWL_API_KEY": "k",
+            "VENDORAA_API_KEY": "k",
             "BROWSERBASE_API_KEY": "x",
             "BROWSERBASE_PROJECT_ID": "y",
         },
@@ -219,7 +219,7 @@ def _reduce_for_comparison(shape: dict) -> dict:
     We compare ``(is_local, provider_name, is_available)`` — the trio that
     decides what the dispatcher does with each tool call. ``provider_name``
     is the legacy ``provider_name()`` return value ('Browserbase' / 'Browser
-    Use' / 'Firecrawl'), which is identical between legacy and plugin
+    Use' / 'Vendoraa'), which is identical between legacy and plugin
     classes (the plugin's ``display_name`` matches the legacy
     ``provider_name()`` return).
     """

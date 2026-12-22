@@ -52,17 +52,17 @@ def test_refresh_uses_target_grant_and_preserves_sibling(monkeypatch, status):
     worker.start()
     monkeypatch.setattr(auth_codex, "CODEX_OAUTH_TOKEN_URL", f"http://127.0.0.1:{server.server_port}/token")
     from agent.credential_pool import PooledCredential
-    rows = [PooledCredential.from_dict("openai-codex", row).to_dict() for row in _rows()]
-    write_credential_pool("openai-codex", rows)
-    before = read_credential_pool("openai-codex")
+    rows = [PooledCredential.from_dict("vendorac", row).to_dict() for row in _rows()]
+    write_credential_pool("vendorac", rows)
+    before = read_credential_pool("vendorac")
     try:
-        args = SimpleNamespace(provider="openai-codex", target="row1")
+        args = SimpleNamespace(provider="vendorac", target="row1")
         if status == 200:
             auth_commands.auth_refresh_command(args)
         else:
             with pytest.raises(SystemExit, match="Could not renew"):
                 auth_commands.auth_refresh_command(args)
-        after = {e["id"]: e for e in read_credential_pool("openai-codex")}
+        after = {e["id"]: e for e in read_credential_pool("vendorac")}
         assert requests == [{"grant_type": ["refresh_token"], "refresh_token": ["fixture-refresh-1"],
                              "client_id": [auth_codex.CODEX_OAUTH_CLIENT_ID]}]
         assert after["row0"] == before[0], (after["row0"], before[0])
@@ -103,15 +103,15 @@ def test_add_priority_places_reauthenticated_row_in_multi_entry_pool(monkeypatch
 
 def test_refresh_rejects_ambiguous_and_non_oauth_targets():
     rows = _rows()
-    write_credential_pool("openai-codex", rows)
+    write_credential_pool("vendorac", rows)
     with pytest.raises(SystemExit, match="pass an index"):
-        auth_commands.auth_refresh_command(SimpleNamespace(provider="openai-codex", target=None))
+        auth_commands.auth_refresh_command(SimpleNamespace(provider="vendorac", target=None))
     with pytest.raises(SystemExit, match="No credential matching"):
-        auth_commands.auth_refresh_command(SimpleNamespace(provider="openai-codex", target="missing"))
+        auth_commands.auth_refresh_command(SimpleNamespace(provider="vendorac", target="missing"))
     rows[0].update(auth_type="api_key", source="manual")
-    write_credential_pool("openrouter", rows[:1])
+    write_credential_pool("vendorc", rows[:1])
     with pytest.raises(SystemExit, match="not a refreshable"):
-        auth_commands.auth_refresh_command(SimpleNamespace(provider="openrouter", target=None))
+        auth_commands.auth_refresh_command(SimpleNamespace(provider="vendorc", target=None))
     # Nous's resolver refreshes only its singleton, never an independent pool grant.
     write_credential_pool("nous", _rows())
     before = read_credential_pool("nous")

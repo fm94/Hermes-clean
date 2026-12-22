@@ -432,7 +432,7 @@ export const ar = defineLocale({
     pasteCode: "ألصق رمز التفويض (مع لاحقة #state مقبولة)",
     waitingAuth: "في انتظار تفويضك في المتصفح…",
     enterCodePrompt: "فتح تبويب جديد. أدخل هذا الرمز عند الطلب:",
-    pkceStep1: "فتح تبويب جديد إلى claude.ai. سجِّل الدخول وانقر تفويض.",
+    pkceStep1: "فتح تبويب جديد إلى vendorb.ai. سجِّل الدخول وانقر تفويض.",
     pkceStep2: "انسخ رمز التفويض المعروض بعد التفويض.",
     pkceStep3: "ألصقه أدناه وقدِّم.",
     flowLabels: {

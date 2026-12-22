@@ -2,7 +2,7 @@
 
 The startup warm-up primed the import graph and tool schemas, but the default
 route's context-window metadata was only resolved on the first inbound turn —
-a blocking catalog HTTP probe (codex OAuth, OpenRouter metadata) inside AIAgent
+a blocking catalog HTTP probe (codex OAuth, Vendorc metadata) inside AIAgent
 construction, between the submit ACK and the inference request. The warm-up now
 resolves the default route's model context up front with the same route /
 credential rules as the turn itself, so the probe's caches are primed before

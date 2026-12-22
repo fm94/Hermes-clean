@@ -457,7 +457,7 @@ PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 
 以及所有 `XDG_*` 变量。所有其他环境变量（API 密钥、token、密钥）均被**剥离**。
 
-由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Hermes 管理的凭据除外：模型提供商密钥、Hermes 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Hermes 读取此类凭据时使用的所有名称：带编号的轮换密钥（`DEEPSEEK_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、智能体的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前智能体使用的带智能体后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
+由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Hermes 管理的凭据除外：模型提供商密钥、Hermes 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Hermes 读取此类凭据时使用的所有名称：带编号的轮换密钥（`VENDORAD_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、智能体的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前智能体使用的带智能体后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
 
 在 MCP 服务器的 `env` 配置中显式定义的变量会被透传：
 
@@ -514,7 +514,7 @@ SSRF 防护对面向互联网的使用始终有效，DNS 失败被视为阻止�
 
 #### 有意允许私有 URL
 
-某些场景确实需要访问私有/内部 URL——将 `home.arpa` 解析到 RFC 1918 空间的家庭网络、仅限局域网的 Ollama/llama.cpp 端点、内部 wiki 等。对于这些情况，提供了一个全局选项：
+某些场景确实需要访问私有/内部 URL——将 `home.arpa` 解析到 RFC 1918 空间的家庭网络、仅限局域网的 Vendorx/llama.cpp 端点、内部 wiki 等。对于这些情况，提供了一个全局选项：
 
 ```yaml
 security:
@@ -616,7 +616,7 @@ SSH 连接详情保存在 `.env`（而非 `config.yaml`）中，以避免随智�
 
 ## 供应链安全公告检查
 
-Hermes 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `mistralai 2.4.6` 供应链投毒事件）。实现位于 `hermes_cli/security_advisories.py`。
+Hermes 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `vendorg 2.4.6` 供应链投毒事件）。实现位于 `hermes_cli/security_advisories.py`。
 
 运行方式：
 

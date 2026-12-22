@@ -27,7 +27,7 @@ const scopeProfileMock = $settingsRequestProfile as unknown as { set: (value: st
 const getHermesConfigRecord = vi.fn()
 const getHermesConfigSchema = vi.fn()
 const saveHermesConfig = vi.fn()
-const getElevenLabsVoices = vi.fn()
+const getVendorzVoices = vi.fn()
 const getTerminalBackends = vi.fn()
 const getStatus = vi.fn()
 
@@ -44,7 +44,7 @@ vi.mock('@/hermes', async () => ({
   // Forward the options only when they carry a removal, so the plain-save assertions keep two args.
   saveHermesConfig: (config: unknown, profile?: string, options?: { unset?: unknown[] }) =>
     options?.unset?.length ? saveHermesConfig(config, profile, options) : saveHermesConfig(config, profile),
-  getElevenLabsVoices: () => getElevenLabsVoices(),
+  getVendorzVoices: () => getVendorzVoices(),
   getTerminalBackends: (scope?: unknown) => getTerminalBackends(scope),
   getStatus: (scope?: unknown) => getStatus(scope),
   setApiRequestProfile: () => {}
@@ -97,7 +97,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   scopeProfileMock.set('default')
-  getElevenLabsVoices.mockResolvedValue({ available: false })
+  getVendorzVoices.mockResolvedValue({ available: false })
   getHermesConfigSchema.mockResolvedValue({ fields: {} })
   saveHermesConfig.mockResolvedValue({ ok: true })
   getStatus.mockResolvedValue({ config_unset: ['personalities', 'agent.personalities'] })
@@ -740,10 +740,10 @@ it("shows GPT-Live's key and cost note beside an agent page's voice mode, as app
 
 it("an agent page's five voice modes are a dropdown that names each engine once", async () => {
   $shellChoice.set(true)
-  getHermesConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'grok-live' } })
+  getHermesConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'vendore-live' } })
   getHermesConfigSchema.mockResolvedValue({
     fields: {
-      'voice.voice_chat_mode': { options: ['auto', 'chained', 'gpt-live', 'grok-live', 'gemini-live'], type: 'select' }
+      'voice.voice_chat_mode': { options: ['auto', 'chained', 'gpt-live', 'vendore-live', 'vendord-live'], type: 'select' }
     }
   })
 
@@ -764,8 +764,8 @@ it("an agent page's five voice modes are a dropdown that names each engine once"
 
   // Five segments overflowed the row and were drawn over the description.
   expect(row.querySelector('[data-slot="segmented-control"]')).toBeNull()
-  expect(within(row).getByRole('combobox').textContent).toBe('Grok Voice')
-  expect(row.textContent).not.toContain('Grok-Live')
+  expect(within(row).getByRole('combobox').textContent).toBe('Vendore Voice')
+  expect(row.textContent).not.toContain('Vendore-Live')
 })
 
 it('does not publish a completed save after its owner editor unmounts', async () => {

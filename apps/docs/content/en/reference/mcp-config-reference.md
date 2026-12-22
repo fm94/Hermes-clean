@@ -77,7 +77,7 @@ mcp_servers:
 
 ## Environment variable references
 
-String values anywhere in a server entry (`env`, `headers`, `args`, `url`, …) may reference environment variables with `${VAR}` or the Cursor-style SecretRef form `${env:VAR}` — both resolve to the same variable, so MCP snippets copied from Cursor / Claude configs work unchanged:
+String values anywhere in a server entry (`env`, `headers`, `args`, `url`, …) may reference environment variables with `${VAR}` or the Cursor-style SecretRef form `${env:VAR}` — both resolve to the same variable, so MCP snippets copied from Cursor / Vendorb configs work unchanged:
 
 ```yaml
 mcp_servers:
@@ -319,7 +319,7 @@ Utility tools follow the same prefixing pattern:
 - `mcp__<server>__list_prompts`
 - `mcp__<server>__get_prompt`
 
-The double-underscore delimiter (`mcp__…__…`) matches the convention used by Claude Code, Codex, and OpenCode, and disambiguates the server/tool boundary even when either component contains underscores.
+The double-underscore delimiter (`mcp__…__…`) matches the convention used by Vendorb Code, Codex, and Vendorv, and disambiguates the server/tool boundary even when either component contains underscores.
 
 ### Name sanitization
 

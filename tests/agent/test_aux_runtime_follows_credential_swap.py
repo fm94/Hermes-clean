@@ -2,45 +2,45 @@
 
 The turn publishes the main runtime (``set_runtime_main``) once, at turn start, and ``auto``
 auxiliary calls (smart approval, goal judge, plugin ``ctx.llm``) pin that runtime's key. When a
-401 mid-turn makes the main loop refresh its pooled Anthropic OAuth login, the refresh revokes the
+401 mid-turn makes the main loop refresh its pooled Vendora OAuth login, the refresh revokes the
 old access token and ``_swap_credential`` moves the agent to the new one. The published runtime
 kept the old token, so for the rest of the turn every approval call sent a revoked token, matched
 no pool entry, retried with the same pinned token and escalated to a human.
 
 Real ``AIAgent``, real ``recover_auth_failure`` and the real auxiliary ladder, against a temp auth
-store. The provider is a fake that answers the revoked token with Anthropic's real 401.
+store. The provider is a fake that answers the revoked token with Vendora's real 401.
 """
 import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import anthropic
+import vendora
 import httpx
 import pytest
 
 OLD, NEW, SPARE = "sk-ant-oat01-revoked-AAAA", "sk-ant-oat01-current-BBBB", "sk-ant-oat01-spare-CCCC"
 OTHER = "sk-ant-oat01-other-route-DDDD"
-MODEL = "claude-opus-5-5"
-BASE_URL = "https://api.anthropic.com"
+MODEL = "vendorb-opus-5-5"
+BASE_URL = "https://api.vendora.com"
 
 
-def _revoked_401() -> anthropic.AuthenticationError:
+def _revoked_401() -> vendora.AuthenticationError:
     body = {"type": "error", "error": {"type": "authentication_error", "message": "OAuth access token has been revoked."}}
     response = httpx.Response(401, request=httpx.Request("POST", f"{BASE_URL}/v1/messages"), json=body)
-    return anthropic.AuthenticationError(f"Error code: 401 - {body}", response=response, body=body)
+    return vendora.AuthenticationError(f"Error code: 401 - {body}", response=response, body=body)
 
 
 def _fake_sdk_client(token: str, sent: list) -> SimpleNamespace:
-    """What ``build_anthropic_client`` returns, bound to one bearer: the revoked one gets the 401."""
+    """What ``build_vendora_client`` returns, bound to one bearer: the revoked one gets the 401."""
 
     def create(**kwargs):
         sent.append(token)
         if token == OLD:
             raise _revoked_401()
-        return anthropic.types.Message(
+        return vendora.types.Message(
             id="msg_1", type="message", role="assistant", model=kwargs.get("model") or MODEL,
-            content=[anthropic.types.TextBlock(type="text", text="APPROVE")], stop_reason="end_turn",
-            stop_sequence=None, usage=anthropic.types.Usage(input_tokens=1, output_tokens=1))
+            content=[vendora.types.TextBlock(type="text", text="APPROVE")], stop_reason="end_turn",
+            stop_sequence=None, usage=vendora.types.Usage(input_tokens=1, output_tokens=1))
 
     return SimpleNamespace(messages=SimpleNamespace(create=create), close=lambda: None)
 
@@ -52,18 +52,18 @@ def pool(tmp_path, monkeypatch):
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "fakehome"))
-    for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
+    monkeypatch.setenv("VENDORB_CONFIG_DIR", str(tmp_path / "fakehome"))
+    for var in ("VENDORA_TOKEN", "VENDORA_API_KEY", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HERMES_HOME", str(root))
     import hermes_constants
     hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
-    (root / "auth.json").write_text(json.dumps({"credential_pool": {"anthropic": [
+    (root / "auth.json").write_text(json.dumps({"credential_pool": {"vendora": [
         {"id": seat, "label": seat, "auth_type": "api_key", "priority": priority, "source": "manual", "access_token": key}
         for priority, (seat, key) in enumerate([("seat", NEW), ("spare", SPARE)])
     ]}}))
     from agent.credential_pool import load_pool
-    return load_pool("anthropic")
+    return load_pool("vendora")
 
 
 @pytest.fixture
@@ -74,13 +74,13 @@ def agent():
         patch("model_tools.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        a = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        a = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                     quiet_mode=True, skip_context_files=True, skip_memory=True)
-    a.api_mode, a.provider, a.model = "anthropic_messages", "anthropic", MODEL
-    a.base_url = a._anthropic_base_url = BASE_URL
-    a.api_key = a._anthropic_api_key = OLD
-    a._anthropic_client = MagicMock()
-    a._is_anthropic_oauth = True
+    a.api_mode, a.provider, a.model = "vendora_messages", "vendora", MODEL
+    a.base_url = a._vendora_base_url = BASE_URL
+    a.api_key = a._vendora_api_key = OLD
+    a._vendora_client = MagicMock()
+    a._is_vendora_oauth = True
     a._credential_pool_entry_id = "seat"
     return a
 
@@ -96,14 +96,14 @@ def test_approval_after_main_pool_refresh_sends_the_new_token(agent, pool, monke
     sent: list = []
     aux.shutdown_cached_clients()
     monkeypatch.setattr(aux, "load_pool", load_pool)  # each aux lookup reads the store afresh, as in production
-    monkeypatch.setattr("agent.anthropic_adapter.build_anthropic_client",
+    monkeypatch.setattr("agent.vendora_adapter.build_vendora_client",
                         lambda token, base_url=None, **_kw: _fake_sdk_client(token, sent))
     refreshed = next(e for e in pool.entries() if e.id == "seat")
     try:
         _publish_runtime_main(agent)  # turn start: the runtime carries the token about to expire
         # Mid-turn 401 "expired": the main loop refreshes the seat (single use, revokes OLD) and swaps.
         with (
-            patch.object(AIAgent, "_build_direct_anthropic_client", return_value=MagicMock()),
+            patch.object(AIAgent, "_build_direct_vendora_client", return_value=MagicMock()),
             patch.object(pool, "try_refresh_matching", return_value=refreshed),
         ):
             recovered, _ = recover_auth_failure(
@@ -128,8 +128,8 @@ def test_swap_leaves_a_runtime_on_another_key_alone(agent):
 
     entry = SimpleNamespace(id="seat", runtime_api_key=NEW, runtime_base_url=BASE_URL)
     try:
-        aux.set_runtime_main("anthropic", MODEL, base_url=BASE_URL, api_key=OTHER)
-        with patch.object(AIAgent, "_build_direct_anthropic_client", return_value=MagicMock()):
+        aux.set_runtime_main("vendora", MODEL, base_url=BASE_URL, api_key=OTHER)
+        with patch.object(AIAgent, "_build_direct_vendora_client", return_value=MagicMock()):
             assert agent._swap_credential(entry) is True
         assert aux._normalize_main_runtime(None)["api_key"] == OTHER
     finally:

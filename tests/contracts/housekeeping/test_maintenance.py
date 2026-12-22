@@ -460,8 +460,8 @@ def test_prune_last_active_before_ages_swept_rows_from_their_sweep(backend, scop
 # ── foreign import ───────────────────────────────────────────────────────────
 
 
-_ORIGIN = ForeignOrigin(tool="claude-code", path="/tmp/foreign/a.jsonl", foreign_session_id="cc-1")
-_TURNS = (ForeignTurn("user", "hello from claude"), ForeignTurn("assistant", "hello back"))
+_ORIGIN = ForeignOrigin(tool="vendorb-code", path="/tmp/foreign/a.jsonl", foreign_session_id="cc-1")
+_TURNS = (ForeignTurn("user", "hello from vendorb"), ForeignTurn("assistant", "hello back"))
 
 
 def _foreign(store, origin: ForeignOrigin = _ORIGIN, turns: tuple[ForeignTurn, ...] = _TURNS, *, title: str = "Imported chat", cwd: str | None = None, profile: str = "work") -> ForeignImportResult:
@@ -476,11 +476,11 @@ def test_foreign_import_mints_session_with_provenance(backend, scope_a):
     assert isinstance(result, ForeignImportResult) and result.already_imported is False
     row = store_a.sessions.get(result.session_id)
     # CONTRACT: the session carries the tool as source, the title, the cwd, the given profile as owner, the origin as provenance, and the turns as its transcript with counters rebuilt.
-    assert row is not None and (row.source, row.title, row.cwd, row.profile_name) == ("claude-code", "Imported chat", "/repo", "work")
-    assert row.origin == {"imported_from": {"tool": "claude-code", "path": "/tmp/foreign/a.jsonl", "foreign_session_id": "cc-1"}}
+    assert row is not None and (row.source, row.title, row.cwd, row.profile_name) == ("vendorb-code", "Imported chat", "/repo", "work")
+    assert row.origin == {"imported_from": {"tool": "vendorb-code", "path": "/tmp/foreign/a.jsonl", "foreign_session_id": "cc-1"}}
     assert row.message_count == 2
     exported = store_a.maintenance.export_session(result.session_id)
-    assert [(m.role, m.content) for m in exported.messages] == [("user", "hello from claude"), ("assistant", "hello back")]
+    assert [(m.role, m.content) for m in exported.messages] == [("user", "hello from vendorb"), ("assistant", "hello back")]
     # CONTRACT: the id is 28 characters and the origin now resolves to it.
     assert len(str(result.session_id)) == 28
     assert store_a.maintenance.find_foreign_import(_ORIGIN) == result.session_id
@@ -493,8 +493,8 @@ def test_foreign_import_is_idempotent_per_origin_and_identity_rules(backend, sco
     # CONTRACT: a second import of the same origin returns the existing id and writes nothing.
     assert second == ForeignImportResult(session_id=first.session_id, already_imported=True)
     # CONTRACT: identity is foreign_session_id when present: a different path with the same foreign id is the same import; the same path with another foreign id is not.
-    assert store_a.maintenance.find_foreign_import(ForeignOrigin(tool="claude-code", path="/elsewhere/b.jsonl", foreign_session_id="cc-1")) == first.session_id
-    assert store_a.maintenance.find_foreign_import(ForeignOrigin(tool="claude-code", path=_ORIGIN.path, foreign_session_id="cc-2")) is None
+    assert store_a.maintenance.find_foreign_import(ForeignOrigin(tool="vendorb-code", path="/elsewhere/b.jsonl", foreign_session_id="cc-1")) == first.session_id
+    assert store_a.maintenance.find_foreign_import(ForeignOrigin(tool="vendorb-code", path=_ORIGIN.path, foreign_session_id="cc-2")) is None
     # CONTRACT: another tool never matches, even on the same path and id.
     assert store_a.maintenance.find_foreign_import(ForeignOrigin(tool="codex", path=_ORIGIN.path, foreign_session_id="cc-1")) is None
     # CONTRACT: without a foreign id the path is the identity.
@@ -507,7 +507,7 @@ def test_foreign_import_is_idempotent_per_origin_and_identity_rules(backend, sco
 def test_foreign_import_suffixes_taken_title(backend, scope_a):
     store_a = backend.open(scope_a)
     first = _foreign(store_a, title="Shared title")
-    second = _foreign(store_a, ForeignOrigin(tool="claude-code", path="/tmp/foreign/z.jsonl", foreign_session_id="cc-9"), title="Shared title")
+    second = _foreign(store_a, ForeignOrigin(tool="vendorb-code", path="/tmp/foreign/z.jsonl", foreign_session_id="cc-9"), title="Shared title")
     assert second.already_imported is False and second.session_id != first.session_id
     # CONTRACT: a taken title is suffixed with the new id's last 12 characters so titles stay unique.
     assert store_a.sessions.get(second.session_id).title == f"Shared title ({str(second.session_id)[-12:]})"
@@ -521,7 +521,7 @@ def test_foreign_import_two_contenders_one_winner_same_id(backend, scope_a):
     assert sorted([a.already_imported, b.already_imported]) == [False, True]
     assert a.session_id == b.session_id
     assert store_a.maintenance.find_foreign_import(_ORIGIN) == a.session_id
-    assert store_a.sessions.count_by_source().get("claude-code") == 1
+    assert store_a.sessions.count_by_source().get("vendorb-code") == 1
 
 
 def test_foreign_import_refuses_oversize_snapshot_before_writing(backend, scope_a):
@@ -535,7 +535,7 @@ def test_foreign_import_refuses_oversize_snapshot_before_writing(backend, scope_
     # CONTRACT: the byte limit measures the real UTF-8 bytes, so a multilingual snapshot under it (4 MB of two-byte letters) imports...
     assert _foreign(store_a, turns=(ForeignTurn("user", "\u00e9" * 2_000_000),), title="Wide").already_imported is False
     # ...and a snapshot over it is refused before any write, even when its turns alone would fit (the title counts).
-    other = ForeignOrigin(tool="claude-code", path="/tmp/foreign/b.jsonl", foreign_session_id="cc-2")
+    other = ForeignOrigin(tool="vendorb-code", path="/tmp/foreign/b.jsonl", foreign_session_id="cc-2")
     with pytest.raises(ValueError, match="session exceeds the import size limit"):
         _foreign(store_a, other, (ForeignTurn("user", "x"),), title="t" * IMPORT_MAX_SESSION_BYTES)
     assert store_a.maintenance.find_foreign_import(other) is None

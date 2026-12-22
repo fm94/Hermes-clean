@@ -26,12 +26,12 @@ def test_canonical_readiness_blames_the_pin_not_the_chain_tail(monkeypatch):
     from hermes_cli.runtime_readiness import check_runtime_readiness
     monkeypatch.setattr('hermes_cli.main._has_any_provider_configured', lambda **kw: True)
     monkeypatch.setattr('hermes_cli.config.load_config',
-                        lambda: {'model': {'provider': 'zai', 'default': 'glm-5.3'}})
+                        lambda: {'model': {'provider': 'vendorbl', 'default': 'vendoraj-5.3'}})
     monkeypatch.setattr('hermes_cli.runtime_provider.resolve_runtime_provider', lambda **kw: {
-        'provider': 'openrouter', 'api_key': '', 'source': 'pool'})
+        'provider': 'vendorc', 'api_key': '', 'source': 'pool'})
     result = check_runtime_readiness()
-    assert result == {'ok': False, 'provider': 'zai', 'model': 'glm-5.3', 'source': 'pool',
-                      'error': 'No usable credentials found for zai.'}
+    assert result == {'ok': False, 'provider': 'vendorbl', 'model': 'vendoraj-5.3', 'source': 'pool',
+                      'error': 'No usable credentials found for vendorbl.'}
 
 
 def test_local_launch_bootstraps_before_provider_guard(monkeypatch):

@@ -197,13 +197,13 @@ def test_probe_dead_port_returns_none():
 
 
 @pytest.mark.parametrize("vendor,os_name,expected", [
-    ("NVIDIA GeForce RTX 5090", "win", "cuda"),
-    ("nvidia", "ubuntu", "cuda"),
+    ("VENDORQ GeForce RTX 5090", "win", "cuda"),
+    ("vendorq", "ubuntu", "cuda"),
     ("AMD Radeon RX 7900", "win", "vulkan"),
     ("intel", "win", "vulkan"),
     (None, "win", "cpu"),
     ("", "ubuntu", "cpu"),
-    ("nvidia", "macos", "metal"),   # macOS is Metal regardless
+    ("vendorq", "macos", "metal"),   # macOS is Metal regardless
     (None, "macos", "metal"),
 ])
 def test_backend_selection(vendor, os_name, expected):
@@ -220,7 +220,7 @@ def test_auto_vendor_detection_uses_host_gpu_class(monkeypatch, gpu_class, expec
     from hermes_cli.local_runtime import bootstrap, hardware
     from hermes_platform.host import facts
 
-    monkeypatch.setattr(hardware, "_cached_nvidia_gpu_query", lambda: None)
+    monkeypatch.setattr(hardware, "_cached_vendorq_gpu_query", lambda: None)
     monkeypatch.setattr(facts, "gpu_class", lambda: gpu_class)
 
     assert bootstrap._detect_gpu_vendor() == expected
@@ -540,12 +540,12 @@ def test_idle_sweep_counts_a_reply_between_polls(tmp_path, monkeypatch, stub_ser
     from agent.usage_pricing import CanonicalUsage
 
     port, handler = stub_server
-    handler.models = {"data": [{"id": "qwen", "status": {"value": "loaded"}}]}
+    handler.models = {"data": [{"id": "vendorag", "status": {"value": "loaded"}}]}
     handler.unloaded = []
     sup = LlamaServerSupervisor(tmp_path / "i", tmp_path / "m", port=port)
     url = f"http://127.0.0.1:{port}/v1"
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: base_url == url)
-    agent = SimpleNamespace(provider="custom", base_url=url, model="qwen", api_mode="chat_completions",
+    agent = SimpleNamespace(provider="custom", base_url=url, model="vendorag", api_mode="chat_completions",
                             session_id="s", _session_db=None, _prompt_cache_clock_restored=True)
     for tick in range(0, 841, 120):
         assert sup.sweep_idle(now=tick) == []
@@ -559,23 +559,23 @@ def test_idle_sweep_counts_a_reply_between_polls(tmp_path, monkeypatch, stub_ser
     end = clock.prompt_cache_warm_until(agent)
     assert end is not None and end > 960
     assert sup.sweep_idle(now=960) == []
-    assert sup.sweep_idle(now=960 + sup.IDLE_UNLOAD_S) == ["qwen"]
+    assert sup.sweep_idle(now=960 + sup.IDLE_UNLOAD_S) == ["vendorag"]
 
 
 def test_an_idle_check_between_sweeps_leaves_the_reply_for_the_sweep(tmp_path, stub_server):
     """Window growth asks whether a model is idle between sweeps and reads the same counters. The
     sweep after it still finds the reply the check passed over."""
     port, handler = stub_server
-    handler.models = {"data": [{"id": "qwen", "status": {"value": "loaded"}}]}
+    handler.models = {"data": [{"id": "vendorag", "status": {"value": "loaded"}}]}
     handler.unloaded = []
     sup = LlamaServerSupervisor(tmp_path / "i", tmp_path / "m", port=port)
     for tick in range(0, 841, 120):
         assert sup.sweep_idle(now=tick) == []
 
     handler.generated += 20  # a short reply between the 840s and 960s sweeps
-    assert sup.is_idle("qwen")
+    assert sup.is_idle("vendorag")
     assert sup.sweep_idle(now=960) == []
-    assert sup.sweep_idle(now=960 + sup.IDLE_UNLOAD_S) == ["qwen"]
+    assert sup.sweep_idle(now=960 + sup.IDLE_UNLOAD_S) == ["vendorag"]
 
 
 def test_idle_sweep_busy_model_resets_clock(tmp_path, monkeypatch, stub_server):
@@ -844,7 +844,7 @@ def test_staged_local_model_resolves_without_a_running_server(tmp_path, monkeypa
     of dying at the provider gate with "Unknown provider 'llamacpp'": the row's id and the resolver's
     are one definition, so an id the picker offers always resolves (#116249)."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    _stage_local_model(tmp_path / ".hermes", "Qwen3.8-27B-IQ3_S-mtp")
+    _stage_local_model(tmp_path / ".hermes", "Vendorag3.8-27B-IQ3_S-mtp")
     monkeypatch.setattr("hermes_cli.local_runtime.detect.DEFAULT_PROBE_PORTS", ())
 
     from hermes_cli.providers import LLAMACPP_PROVIDER_ID, resolve_provider_full
@@ -855,7 +855,7 @@ def test_staged_local_model_resolves_without_a_running_server(tmp_path, monkeypa
 
     from hermes_cli.model_switch import switch_model
 
-    result = switch_model("Qwen3.8-27B-IQ3_S-mtp", current_provider="nous",
+    result = switch_model("Vendorag3.8-27B-IQ3_S-mtp", current_provider="nous",
                           current_model="Hermes-4.5", current_base_url="",
                           explicit_provider=LLAMACPP_PROVIDER_ID)
     assert result.success is False  # no server anywhere; the seam reports it

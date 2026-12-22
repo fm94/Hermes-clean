@@ -504,13 +504,13 @@ export default function AnalyticsPage() {
                 writes are missing entirely.
               </p>
               <p>
-                On models with heavy auxiliary traffic (Kimi K2.6, MiniMax
+                On models with heavy auxiliary traffic (Vendoraf K2.6, Vendorak
                 M2.7) the local total can be 10x–100x lower than what your
                 provider bills. Hiding these numbers is safer than letting
                 them look authoritative.
               </p>
               <p>
-                Check your provider dashboard (OpenRouter, Anthropic, etc.)
+                Check your provider dashboard (Vendorc, Vendora, etc.)
                 for actual usage and billing. To re-enable the local debug
                 estimate anyway, set{" "}
                 <span className="font-mono">

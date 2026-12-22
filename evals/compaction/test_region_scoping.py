@@ -54,7 +54,7 @@ def run_mode(tail_mode: str):
         resp.choices[0].message.content = "## Active Task\nsummarized"
         return resp
 
-    comp = ContextCompressor(model="anthropic/claude-fable-5", quiet_mode=True,
+    comp = ContextCompressor(model="vendora/vendorb-fable-5", quiet_mode=True,
                              tail_mode=tail_mode)
     comp.tail_token_budget = 3_000  # force a real middle on the small fixture
     comp._session_id = "scope-test"

@@ -3,17 +3,17 @@
 
 Auxiliary callers (title generation, plugin structured completions) send an
 OpenAI ``response_format`` request field. Some providers reject the field, or
-its Anthropic translation, with a hard 400:
+its Vendora translation, with a hard 400:
 
   * vLLM gateways translate ``response_format: json_schema`` into
     ``guided_grammar`` and fail when the grammar backend is absent
     (``compile_grammar_error: No module named 'xgrammar'``, #82816).
   * Some OpenAI-compatible endpoints answer
     ``This response_format type is unavailable now`` (#82816).
-  * Anthropic-compatible gateways that predate structured outputs reject the
+  * Vendora-compatible gateways that predate structured outputs reject the
     translated ``output_config`` field with
     ``output_config: Extra inputs are not permitted`` (the documented case is
-    the ``bedrock-mantle`` Messages endpoint).
+    the ``vendorn-mantle`` Messages endpoint).
   * OpenAI-compatible gateways that validate the body with a strict pydantic
     model reject the OBJECT-form ``response_format.json_schema`` by shape --
     ``422 ... body.response_format.json_schema: str type expected`` -- instead
@@ -65,9 +65,9 @@ class TestIsStructuredOutputRejection:
         ),
         # Second endpoint from the same report
         "HTTP 400: This response_format type is unavailable now",
-        # Strict Anthropic-wire gateways rejecting the raw OpenAI field
+        # Strict Vendora-wire gateways rejecting the raw OpenAI field
         "HTTP 400: response_format: Extra inputs are not permitted",
-        # Gateways that predate output_config (bedrock-mantle documented case)
+        # Gateways that predate output_config (vendorn-mantle documented case)
         "HTTP 400: output_config: Extra inputs are not permitted",
         # Generic unsupported-parameter phrasings for both field names
         "Unsupported parameter: response_format",
@@ -76,10 +76,10 @@ class TestIsStructuredOutputRejection:
         # (422, verbatim body from the gateway) -- no unsupported-parameter wording
         'HTTP 422: {"detail":[{"loc":["body","response_format","json_schema"],'
         '"msg":"str type expected","type":"type_error.str"}]}',
-        # Gemini native generationConfig wording (verbatim 400s from generativelanguage)
-        "Gemini HTTP 400 (INVALID_ARGUMENT): Function calling with a response mime type: 'application/json' is unsupported",
-        "Gemini HTTP 400 (INVALID_ARGUMENT): Invalid JSON payload received. Unknown name \"response_json_schema\" at 'generation_config'",
-        "Gemini HTTP 400 (INVALID_ARGUMENT): Invalid value at 'generation_config.response_schema.properties[0].value.type'",
+        # Vendord native generationConfig wording (verbatim 400s from generativelanguage)
+        "Vendord HTTP 400 (INVALID_ARGUMENT): Function calling with a response mime type: 'application/json' is unsupported",
+        "Vendord HTTP 400 (INVALID_ARGUMENT): Invalid JSON payload received. Unknown name \"response_json_schema\" at 'generation_config'",
+        "Vendord HTTP 400 (INVALID_ARGUMENT): Invalid value at 'generation_config.response_schema.properties[0].value.type'",
     ])
     def test_matches_real_provider_messages(self, message):
         assert _is_structured_output_rejection(RuntimeError(message)) is True
@@ -163,7 +163,7 @@ class TestCallLlmStructuredOutputRetry:
         "No module named 'xgrammar'",
         # Second endpoint flavor from the same report
         "HTTP 400: This response_format type is unavailable now",
-        # Strict gateway that rejects the translated Anthropic field
+        # Strict gateway that rejects the translated Vendora field
         "HTTP 400: output_config: Extra inputs are not permitted",
     ])
     def test_retries_once_without_response_format(self, error_message):
@@ -171,7 +171,7 @@ class TestCallLlmStructuredOutputRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -205,7 +205,7 @@ class TestCallLlmStructuredOutputRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -234,7 +234,7 @@ class TestCallLlmStructuredOutputRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -268,7 +268,7 @@ class TestAsyncCallLlmStructuredOutputRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -299,7 +299,7 @@ class TestAsyncCallLlmStructuredOutputRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",

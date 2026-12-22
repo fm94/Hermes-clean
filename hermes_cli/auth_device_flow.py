@@ -389,7 +389,7 @@ def _poll_device_token_generic(
     on_non_json_error: Callable[[httpx.Response], Exception],
     on_error: Callable[[httpx.Response, dict[str, Any]], Exception],
     on_timeout: Callable[[], Exception], cancelled: Optional[Callable[[], bool]] = None) -> dict[str, Any]:
-    """RFC 8628 device-code polling loop shared by the Nous and xAI flows.
+    """RFC 8628 device-code polling loop shared by the Nous and vendorf flows.
 
     ``authorization_pending`` sleeps and retries; ``slow_down`` grows the interval by 1s (cap 30s).
     A non-JSON 408/429/5xx, or a 403 carrying ``x-vercel-mitigated`` (edge/WAF mitigation, never a

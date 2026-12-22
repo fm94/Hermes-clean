@@ -156,11 +156,11 @@ def test_atomic_yaml_write_preserves_symlink(tmp_path: Path) -> None:
     real.write_text("placeholder: true\n", encoding="utf-8")
     link.symlink_to(real)
 
-    atomic_yaml_write(link, {"model": {"provider": "openrouter"}})
+    atomic_yaml_write(link, {"model": {"provider": "vendorc"}})
 
     assert link.is_symlink()
     data = yaml.safe_load(real.read_text(encoding="utf-8"))
-    assert data == {"model": {"provider": "openrouter"}}
+    assert data == {"model": {"provider": "vendorc"}}
 
 
 @pytest.mark.require_symlinks
@@ -222,7 +222,7 @@ def test_atomic_roundtrip_yaml_save_restores_owner(
         pytest.skip("POSIX-only")
 
     target = tmp_path / "config.yaml"
-    target.write_text("model:\n  provider: openrouter\n", encoding="utf-8")
+    target.write_text("model:\n  provider: vendorc\n", encoding="utf-8")
 
     chown_calls: list[tuple[Path, int, int]] = []
     monkeypatch.setattr("utils.files.preserve_file_owner", lambda _path: (345, 678))
@@ -231,10 +231,10 @@ def test_atomic_roundtrip_yaml_save_restores_owner(
         lambda path, uid, gid: chown_calls.append((Path(path), uid, gid)),
     )
 
-    atomic_roundtrip_yaml_save(target, {"model": {"provider": "nvidia"}})
+    atomic_roundtrip_yaml_save(target, {"model": {"provider": "vendorq"}})
 
     assert chown_calls == [(target, 345, 678)]
-    assert yaml.safe_load(target.read_text(encoding="utf-8"))["model"]["provider"] == "nvidia"
+    assert yaml.safe_load(target.read_text(encoding="utf-8"))["model"]["provider"] == "vendorq"
 
 
 # ─── Broken-symlink edge case ─────────────────────────────────────────────

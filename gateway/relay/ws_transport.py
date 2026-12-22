@@ -30,7 +30,7 @@ from hermes_cli.urllib_security import require_tls_or_loopback
 
 logger = logging.getLogger(__name__)
 
-try:  # lazy/optional dep — mirrors gateway/platforms/feishu.py
+try:  # lazy/optional dep — mirrors gateway/platforms/vendorbd.py
     import websockets
     from websockets.asyncio.client import ClientConnection as _ClientConnection
 

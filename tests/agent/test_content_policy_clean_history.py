@@ -20,9 +20,9 @@ def _agent():
     from agent.transports import get_transport
 
     agent = MagicMock()
-    agent.api_mode, agent.provider, agent.model, agent.log_prefix = "anthropic_messages", "anthropic", "claude", ""
-    agent._is_anthropic_oauth = False
-    agent._get_transport.return_value = get_transport("anthropic_messages")
+    agent.api_mode, agent.provider, agent.model, agent.log_prefix = "vendora_messages", "vendora", "vendorb", ""
+    agent._is_vendora_oauth = False
+    agent._get_transport.return_value = get_transport("vendora_messages")
     agent._has_pending_fallback.return_value = False
     agent._try_activate_fallback.return_value = False
     agent._extract_reasoning.return_value = ""
@@ -32,7 +32,7 @@ def _agent():
 
 def _refusal_response():
     return SimpleNamespace(
-        content=[], stop_reason="refusal", usage=None, model="claude",
+        content=[], stop_reason="refusal", usage=None, model="vendorb",
         stop_details={"type": "refusal", "category": "general_harms", "explanation": "nope"})
 
 

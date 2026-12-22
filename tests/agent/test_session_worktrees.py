@@ -27,8 +27,8 @@ def _repo_with_lane(repo, lane, branch):
 
 
 def _agent_kwargs(toolsets):
-    return dict(api_key="k", base_url="https://openrouter.ai/api/v1", provider="openrouter", api_mode="chat_completions",
-                model="anthropic/claude-sonnet-4.6", platform="cli", quiet_mode=True, skip_context_files=True,
+    return dict(api_key="k", base_url="https://vendorc.ai/api/v1", provider="vendorc", api_mode="chat_completions",
+                model="vendora/vendorb-sonnet-4.6", platform="cli", quiet_mode=True, skip_context_files=True,
                 skip_memory=True, save_trajectories=False, enabled_toolsets=toolsets)
 
 

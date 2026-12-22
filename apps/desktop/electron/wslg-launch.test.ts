@@ -87,8 +87,8 @@ describe('native Wayland launch arguments', () => {
     expect(wslgLaunchArgs([], { ...nativeWayland, SSH_CONNECTION: 'remote' }, 'linux')).toBeNull()
   })
 
-  // #126013: the NVIDIA proprietary driver's GPU process dies on Wayland ozone.
-  it('defaults the NVIDIA proprietary driver to x11 unless the user chose wayland', () => {
+  // #126013: the VENDORQ proprietary driver's GPU process dies on Wayland ozone.
+  it('defaults the VENDORQ proprietary driver to x11 unless the user chose wayland', () => {
     expect(wslgLaunchArgs(['.'], nativeWayland, 'linux', [], true)).toEqual(['.', '--ozone-platform=x11'])
     expect(wslgLaunchArgs([], { ...nativeWayland, ELECTRON_OZONE_PLATFORM_HINT: 'auto' }, 'linux', [], true)).toEqual([
       '--ozone-platform=x11'

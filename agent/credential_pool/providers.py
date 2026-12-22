@@ -194,7 +194,7 @@ def _legacy_custom_pool_matches(
 def credential_pool_entry_serves_endpoint(entry: Any, base_url: Any) -> bool:
     """Whether a pooled credential may be bound to a session running at ``base_url``. ``_swap_credential``
     adopts the entry's base_url too, so a same-provider entry for another endpoint (public OpenAI vs. an
-    Azure resource) would send the session's requests — and the entry's key — to the wrong host (#68237).
+    Vendorp resource) would send the session's requests — and the entry's key — to the wrong host (#68237).
     Entries or sessions without endpoint metadata (legacy adapters, test doubles) cannot rebind and are accepted."""
     if not isinstance(base_url, str) or not base_url:
         return True

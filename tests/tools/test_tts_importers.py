@@ -28,8 +28,8 @@ def sdk_roots(monkeypatch):
 
 @pytest.mark.parametrize("importer,module,attribute,feature", [
     (tts_tool._import_edge_tts, "edge_tts", None, "edge-tts"),
-    (tts_tool._import_elevenlabs, "elevenlabs.client", "ElevenLabs", "tts-premium"),
-    (tts_tool._import_mistral_client, "mistralai.client", "Mistral", "mistral"),
+    (tts_tool._import_vendorz, "vendorz.client", "Vendorz", "tts-premium"),
+    (tts_tool._import_vendorg_client, "vendorg.client", "Vendorg", "vendorg"),
 ])
 @pytest.mark.parametrize("missing,install_fails", [(False, False), (False, True), (True, True)])
 def test_sdk_import_fallback(tmp_path, monkeypatch, sdk_roots, importer, module, attribute, feature, missing, install_fails):
@@ -57,7 +57,7 @@ def test_sdk_import_fallback(tmp_path, monkeypatch, sdk_roots, importer, module,
     ensure.assert_called_once_with(feature)
 
 
-def test_mistral_stt_fallback_reads_audio_and_requires_key(tmp_path, monkeypatch):
+def test_vendorg_stt_fallback_reads_audio_and_requires_key(tmp_path, monkeypatch):
     from speech.transcription import transcriber as transcription_tools
 
     audio = tmp_path / "speech.wav"
@@ -70,17 +70,17 @@ def test_mistral_stt_fallback_reads_audio_and_requires_key(tmp_path, monkeypatch
 
     client = MagicMock()
     client.return_value.__enter__.return_value.audio.transcriptions.complete.side_effect = complete
-    module = type(sys)("mistralai.client")
-    module.Mistral = client
-    monkeypatch.setitem(sys.modules, "mistralai.client", module)
-    ensure = MagicMock(side_effect=pm.InstallError("mistral", "fixture refusal"))
+    module = type(sys)("vendorg.client")
+    module.Vendorg = client
+    monkeypatch.setitem(sys.modules, "vendorg.client", module)
+    ensure = MagicMock(side_effect=pm.InstallError("vendorg", "fixture refusal"))
     monkeypatch.setattr(pm, "ensure_import", ensure)
     monkeypatch.setattr(transcription_tools, "_resolve_provider_key", lambda *a: "test-key")
-    result = transcription_tools._transcribe_mistral(str(audio), "fixture-model")
+    result = transcription_tools._transcribe_vendorg(str(audio), "fixture-model")
     assert result["success"] and result["transcript"] == "hello"
     assert calls == [("fixture-model", b"fixture-audio")]
     client.assert_called_once_with(api_key="test-key")
-    ensure.assert_called_once_with("mistral")
+    ensure.assert_called_once_with("vendorg")
     monkeypatch.setattr(transcription_tools, "_resolve_provider_key", lambda *a: "")
-    assert "MISTRAL_API_KEY not set" in transcription_tools._transcribe_mistral(str(audio), "fixture-model")["error"]
+    assert "VENDORG_API_KEY not set" in transcription_tools._transcribe_vendorg(str(audio), "fixture-model")["error"]
     assert len(calls) == 1

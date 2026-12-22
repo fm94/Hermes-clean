@@ -1,4 +1,4 @@
-"""OpenAI Codex OAuth: token store, refresh, quota probe, device-code login.
+"""Vendorac OAuth: token store, refresh, quota probe, device-code login.
 
 Tokens live in ~/.hermes/auth.json, NOT ~/.codex/: Hermes keeps its own Codex OAuth session
 separate from the Codex CLI / VS Code extension so one app's refresh-token rotation cannot
@@ -57,7 +57,7 @@ _NO_CREDENTIALS_MSG = "No Codex credentials stored. Run `{relogin}` to authentic
 def _codex_relogin_command() -> str:
     from agent.turn_failure_copy import oauth_relogin_command
 
-    return oauth_relogin_command("openai-codex")
+    return oauth_relogin_command("vendorac")
 
 
 def _parse_retry_after_seconds(headers: Any) -> Optional[int]:
@@ -116,7 +116,7 @@ def _codex_pool_route_base_url(entry_base_url: Optional[str] = "") -> str:
         from hermes_cli.runtime_provider import _pool_entry_mode_and_url
         model_cfg = load_config_readonly().get("model")
         return _pool_entry_mode_and_url(
-            "openai-codex", None, model_cfg if isinstance(model_cfg, dict) else {}, "", base)[1]
+            "vendorac", None, model_cfg if isinstance(model_cfg, dict) else {}, "", base)[1]
     except Exception:
         logger.debug("Codex pool route base resolution failed", exc_info=True)
         # Profile-scoped override only (never the raw process env: a multiplexed sibling's gateway).
@@ -129,7 +129,7 @@ def _codex_pool_route_base_url(entry_base_url: Optional[str] = "") -> str:
 def _codex_runtime_result(
     api_key: str, *, source: str, last_refresh: Optional[str], base_url: Optional[str] = None) -> dict[str, Any]:
     return {
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "base_url": base_url or _codex_pool_route_base_url(DEFAULT_CODEX_BASE_URL), "api_key": api_key,
         "source": source, "last_refresh": last_refresh, "auth_mode": "chatgpt"}
 
@@ -147,7 +147,7 @@ def _read_codex_tokens(*, _lock: bool = True) -> dict[str, Any]:
     """Read Codex OAuth tokens from Hermes auth store (~/.hermes/auth.json)."""
     from hermes_cli.auth import _load_provider_state, _nonempty_str
     auth_store = _load_auth_store_maybe_locked(_lock)
-    state = _load_provider_state(auth_store, "openai-codex")
+    state = _load_provider_state(auth_store, "vendorac")
     if not state:
         raise _codex_err(_NO_CREDENTIALS_MSG.format(relogin=_codex_relogin_command()),
                          "codex_auth_missing", relogin=True)
@@ -171,7 +171,7 @@ def _sync_codex_pool_entries(
     """Mirror a fresh Codex re-auth into the credential_pool OAuth entries.
 
     ``device_code`` (the singleton-seeded entry from ``hermes setup`` / the model picker) is always
-    synced. ``manual:device_code`` (``hermes auth add openai-codex``) is synced only when its
+    synced. ``manual:device_code`` (``hermes auth add vendorac``) is synced only when its
     access_token equals the PREVIOUS singleton token — a legacy alias of the singleton; an entry
     with its own token material is an independent account and must be left alone. ``manual:api_key``
     and any other source are independent credentials and are never overwritten by a re-auth.
@@ -187,7 +187,7 @@ def _sync_codex_pool_entries(
     if not access_token:
         return
     refresh_token = tokens.get("refresh_token")
-    entries = _pool_entries(auth_store, "openai-codex")
+    entries = _pool_entries(auth_store, "vendorac")
     if entries is None:
         return
     # None/empty prev_at → no manual entry can be an alias (right default for a first-ever save).
@@ -213,11 +213,11 @@ def _save_codex_tokens(
     """Save Codex OAuth tokens to the auth store the grant was resolved FROM.
 
     Codex refresh tokens are single-use with rotation-family reuse detection. A profile without its
-    own ``providers.openai-codex`` block reads root's grant via the fallback, so a refresh under that
+    own ``providers.vendorac`` block reads root's grant via the fallback, so a refresh under that
     profile must rotate ROOT's chain — singleton AND ``credential_pool`` entries — or root keeps the
     consumed refresh token, the next process replays it and OpenAI revokes the whole family
     (#87503). Root-only write-back: a profile copy would shadow root and disable the write-through
-    on the next refresh (#74339). Mirrors the xAI source-aware save.
+    on the next refresh (#74339). Mirrors the vendorf source-aware save.
 
     Only a token REFRESH passes ``write_through=True``: a fresh login or import under a profile
     is the profile's own grant and must not overwrite the root account it was borrowing.
@@ -229,7 +229,7 @@ def _save_codex_tokens(
         _save_auth_store, _store_provider_state, _utc_now_z)
     if last_refresh is None:
         last_refresh = _utc_now_z()
-    with _provider_state_transaction("openai-codex") as (auth_store, state, source_path):
+    with _provider_state_transaction("vendorac") as (auth_store, state, source_path):
         state = dict(state) if state else {}
         # Capture the previous singleton tokens BEFORE overwriting: the pool sync uses them to
         # tell legacy singleton-aliases (refresh) from independent ``auth add`` accounts (keep).
@@ -243,7 +243,7 @@ def _save_codex_tokens(
             # Root-borrowed grant: the transaction already holds root's lock, so write the rotated
             # chain into ROOT's store (never set_active — a refresh is not a provider choice).
             target_store, target_path, set_active = _load_auth_store(source_path), source_path, False
-        _store_provider_state(target_store, "openai-codex", state, set_active=set_active)
+        _store_provider_state(target_store, "vendorac", state, set_active=set_active)
         _sync_codex_pool_entries(
             target_store, tokens, last_refresh, previous_singleton_tokens=previous_singleton_tokens)
         _save_auth_store(target_store, target_path=target_path)
@@ -253,7 +253,7 @@ def _recover_codex_tokens_from_cli(
         reason: str, observed_access_token: Optional[str] = None) -> Optional[dict[str, str]]:
     """Adopt a valid Codex CLI token pair into Hermes auth, if available.
 
-    Automatic adoption only; the interactive import offer in ``_login_openai_codex`` asks first and is
+    Automatic adoption only; the interactive import offer in ``_login_vendorac`` asks first and is
     not subject to ``auth.adopt_external_logins``.
 
     ``observed_access_token`` is the singleton access_token (or None) the caller saw when it decided
@@ -273,7 +273,7 @@ def _recover_codex_tokens_from_cli(
             and _stripped(imported.get("refresh_token"))):
         return None
     observed = _stripped(observed_access_token) or None
-    with _provider_state_transaction("openai-codex") as (_store, state, _source):
+    with _provider_state_transaction("vendorac") as (_store, state, _source):
         stored = (state or {}).get("tokens")
         stored = stored if isinstance(stored, dict) else {}
         if (_stripped(stored.get("access_token")) or None) != observed:
@@ -472,7 +472,7 @@ def _codex_quota_exhausted_error(retry_after: Optional[int]) -> AuthError:
         if retry_after is not None else
         "Codex provider quota exhausted (429). Credentials are still valid; "
         "retry after the usage limit resets.")
-    return AuthError(message, provider="openai-codex", code=CODEX_RATE_LIMITED_CODE, retry_after=retry_after)
+    return AuthError(message, provider="vendorac", code=CODEX_RATE_LIMITED_CODE, retry_after=retry_after)
 
 
 def _codex_refresh_failure_error(response: httpx.Response) -> AuthError:
@@ -538,7 +538,7 @@ def refresh_codex_oauth_pure(
     if response.status_code != 200:
         raise _codex_refresh_failure_error(response)
     refresh_payload, refreshed_access = _refresh_payload_access_token(
-        response, provider="openai-codex", invalid_response=None,
+        response, provider="vendorac", invalid_response=None,
         invalid_json=("Codex token refresh returned invalid JSON.", "codex_refresh_invalid_json"),
         # A 200 with a non-JSON body is an edge/proxy misfire, not a revoked grant: never relogin.
         invalid_json_relogin=False,
@@ -565,7 +565,7 @@ def _refresh_codex_auth_tokens(tokens: dict[str, str], timeout_seconds: float) -
     """
     from hermes_cli.auth import _provider_state_transaction, _save_codex_tokens, refresh_codex_oauth_pure
     lock_timeout = max(float(AUTH_LOCK_TIMEOUT_SECONDS), float(timeout_seconds) + 5.0)
-    with _provider_state_transaction("openai-codex", lock_timeout) as (_store, state, _source):
+    with _provider_state_transaction("vendorac", lock_timeout) as (_store, state, _source):
         stored = (state or {}).get("tokens")
         stored = stored if isinstance(stored, dict) else {}
         stored_at, stored_rt = _stripped(stored.get("access_token")), _stripped(stored.get("refresh_token"))
@@ -652,8 +652,8 @@ def resolve_codex_runtime_credentials(
     diagnostic that silently imports another program's rotating refresh token or spends one is a
     mutation the user never asked for (#68004).
 
-    Falls back to the credential pool when the singleton (``providers.openai-codex.tokens``) has no
-    usable access_token but the pool (``credential_pool.openai-codex``) does.
+    Falls back to the credential pool when the singleton (``providers.vendorac.tokens``) has no
+    usable access_token but the pool (``credential_pool.vendorac``) does.
 
     This closes the divergence between the chat path (singleton-only via this function) and the auxiliary
     path (pool-first via ``auxiliary_client._resolve_codex_credential_and_base``). Without this fallback, a user whose tokens live only
@@ -678,7 +678,7 @@ def resolve_codex_runtime_credentials(
                 # Observe the singleton in the same locked snapshot the read validates, so recovery
                 # can compare-and-swap against exactly the credential it is repairing (#73667).
                 from hermes_cli.auth import _load_auth_store, _load_provider_state
-                raw = (_load_provider_state(_load_auth_store(), "openai-codex") or {}).get("tokens")
+                raw = (_load_provider_state(_load_auth_store(), "vendorac") or {}).get("tokens")
                 observed = raw.get("access_token") if isinstance(raw, dict) else None
                 data = _read_codex_tokens(_lock=False)
     except AuthError as exc:
@@ -706,7 +706,7 @@ def resolve_codex_runtime_credentials(
                     refresh_if_expiring and _codex_access_token_is_expiring(pool_token, refresh_skew_seconds))):
                 from agent.credential_pool import load_pool
                 tried.add(pool_token)
-                refreshed = load_pool("openai-codex").try_refresh_matching(api_key_hint=pool_token)
+                refreshed = load_pool("vendorac").try_refresh_matching(api_key_hint=pool_token)
                 if refreshed is None or not refreshed.runtime_api_key:
                     continue
                 pool_token = refreshed.runtime_api_key
@@ -1014,12 +1014,12 @@ def _codex_probe_refresh_due(
 
 
 def _codex_pool_owner_store() -> Optional[Path]:
-    """Store that owns the openai-codex pool rows (None = the active profile's).
+    """Store that owns the vendorac pool rows (None = the active profile's).
 
     Same owner rule as ``persist_pool_entries``: a profile with no Codex rows of its own
     borrows the global-root pool, so writes to those rows must land where they live."""
     from agent.credential_pool import _borrowed_single_use_pool_root, _profile_owns_pool_provider
-    return None if _profile_owns_pool_provider("openai-codex") else _borrowed_single_use_pool_root()
+    return None if _profile_owns_pool_provider("vendorac") else _borrowed_single_use_pool_root()
 
 
 def _rotate_expired_codex_pool_entry(entry: dict[str, Any]) -> Optional[str]:
@@ -1041,7 +1041,7 @@ def _rotate_expired_codex_pool_entry(entry: dict[str, Any]) -> Optional[str]:
             target = _codex_pool_owner_store()
             with _auth_store_lock(lock_timeout, target_path=target):
                 auth_store = _load_auth_store(target)
-                disk_entry = next((row for row in _codex_pool_dicts(_pool_entries(auth_store, "openai-codex"))
+                disk_entry = next((row for row in _codex_pool_dicts(_pool_entries(auth_store, "vendorac"))
                                    if row.get("id") == entry.get("id")), None)
                 if disk_entry is None:
                     return None
@@ -1101,7 +1101,7 @@ def _check_codex_mirrored_probe(token: str) -> None:
 
 def _raise_codex_probe_auth_error(auth: _ProbeOutcome) -> None:
     if auth is _ProbeAuth.UNAVAILABLE:
-        raise AuthError("Could not refresh the Codex sign-in. Try again later.", provider="openai-codex",
+        raise AuthError("Could not refresh the Codex sign-in. Try again later.", provider="vendorac",
                         code="codex_refresh_unavailable", retryable=True)
     if auth in (_ProbeAuth.REJECTED, _ProbeAuth.DENIED):
         raise _codex_err(
@@ -1110,7 +1110,7 @@ def _raise_codex_probe_auth_error(auth: _ProbeOutcome) -> None:
 
 
 def clear_codex_pool_quota_cooldowns(access_token: Optional[str] = None) -> int:
-    """Clear rate-limit cooldowns on persisted openai-codex pool entries.
+    """Clear rate-limit cooldowns on persisted vendorac pool entries.
 
     Called after the upstream quota is KNOWN to be restored (a ``/usage reset`` redemption or a
     positive live probe) so auth.json stops freezing credentials behind a stale
@@ -1124,7 +1124,7 @@ def clear_codex_pool_quota_cooldowns(access_token: Optional[str] = None) -> int:
         target = _codex_pool_owner_store()
         with _auth_store_lock(target_path=target):
             auth_store = _load_auth_store(target)
-            for entry in _codex_pool_dicts(_pool_entries(auth_store, "openai-codex")):
+            for entry in _codex_pool_dicts(_pool_entries(auth_store, "vendorac")):
                 if access_token and str(entry.get("access_token") or "") != access_token:
                     continue
                 if _entry_is_rate_limit_exhausted(entry):
@@ -1155,7 +1155,7 @@ def _pool_entry_exhausted_until(entry: dict[str, Any], *, sole_credential: bool 
     """Cooldown deadline matching ``CredentialPool._exhausted_until`` (None when not exhausted or undated)."""
     from agent.credential_pool import PooledCredential, _exhausted_until
     return _exhausted_until(
-        PooledCredential.from_dict("openai-codex", entry),
+        PooledCredential.from_dict("vendorac", entry),
         sole_credential=sole_credential,
     )
 
@@ -1190,7 +1190,7 @@ def _codex_pool_cooling_rows() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     try:
         now = time.time()
-        entries = list(_codex_pool_dicts(read_credential_pool("openai-codex")))
+        entries = list(_codex_pool_dicts(read_credential_pool("vendorac")))
         sole = sum(1 for e in entries if e.get("last_status") != "dead") <= 1
         for entry in entries:
             token = entry.get("access_token")
@@ -1230,7 +1230,7 @@ def _pool_codex_credential(exclude_access_tokens: Collection[str] = ()) -> tuple
     from hermes_cli.auth import _nonempty_str, read_credential_pool
     now = time.time()
     try:
-        entries = list(_codex_pool_dicts(read_credential_pool("openai-codex")))
+        entries = list(_codex_pool_dicts(read_credential_pool("vendorac")))
         sole = sum(1 for e in entries if e.get("last_status") != "dead") <= 1
         for entry in entries:
             token = entry.get("access_token")
@@ -1250,7 +1250,7 @@ def _codex_singleton_is_refreshable() -> bool:
     """True when the stored singleton has a refresh grant runtime has not terminally rejected."""
     from hermes_cli.auth import _load_auth_store, _load_provider_state, _nonempty_str
     try:
-        raw = (_load_provider_state(_load_auth_store(), "openai-codex") or {}).get("tokens")
+        raw = (_load_provider_state(_load_auth_store(), "vendorac") or {}).get("tokens")
     except (OSError, ValueError, AuthError):
         return False
     if not isinstance(raw, dict) or not _nonempty_str(raw.get("refresh_token")):
@@ -1297,7 +1297,7 @@ def resolve_codex_catalog_credentials() -> tuple[str, str]:
     non_cooling: list[dict[str, Any]] = []
     cooling: list[dict[str, Any]] = []
     try:
-        entries = list(_codex_pool_dicts(read_credential_pool("openai-codex")))
+        entries = list(_codex_pool_dicts(read_credential_pool("vendorac")))
         sole = sum(1 for e in entries if e.get("last_status") != "dead") <= 1
         for entry in entries:
             token = entry.get("access_token")
@@ -1328,8 +1328,8 @@ def resolve_codex_catalog_credentials() -> tuple[str, str]:
             return token, _codex_pool_route_base_url(_stripped(entry.get("base_url")))
     return "", ""
 
-def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool = False) -> None:
-    """OpenAI Codex login: device code by default, browser PKCE when opted in (``--browser`` /
+def _login_vendorac(args, pconfig: ProviderConfig, *, force_new_login: bool = False) -> None:
+    """Vendorac login: device code by default, browser PKCE when opted in (``--browser`` /
     ``auth.codex_login_flow``). Tokens stored in ~/.hermes/auth.json."""
     from hermes_cli.auth import (
         _codex_access_token_is_expiring, _import_codex_cli_tokens,
@@ -1339,7 +1339,7 @@ def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool 
     del pconfig  # kept for parity with other provider login helpers
     if not force_new_login:
         if _offer_existing_oauth_credentials(
-            "openai-codex", resolve=resolve_codex_runtime_credentials,
+            "vendorac", resolve=resolve_codex_runtime_credentials,
             is_expiring=_codex_access_token_is_expiring, display_name="Codex",
             default_base_url=DEFAULT_CODEX_BASE_URL,
             expired_notice="Existing Codex credentials are expired. Starting fresh login..."):
@@ -1351,11 +1351,11 @@ def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool 
             if _prompt_yes_no(
                 "Import these credentials? (a separate login is recommended) [y/N]: ", default="n"):
                 _save_codex_tokens(cli_tokens)
-                config_path = _update_config_for_provider("openai-codex", _codex_base_url())
+                config_path = _update_config_for_provider("vendorac", _codex_base_url())
                 print()
                 print("Credentials imported. Note: if Codex CLI refreshes its token,")
                 print("Hermes will keep working independently with its own session.")
-                print(f"  Config updated: {config_path} (model.provider=openai-codex)")
+                print(f"  Config updated: {config_path} (model.provider=vendorac)")
                 return
 
     # Run a fresh OAuth flow — Hermes gets its own session (device code unless the user opted in
@@ -1364,8 +1364,8 @@ def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool 
     creds = codex_oauth_login(args)
     _save_codex_tokens(creds["tokens"], creds.get("last_refresh"))
     config_path = _update_config_for_provider(
-        "openai-codex", creds.get("base_url", DEFAULT_CODEX_BASE_URL))
-    _print_login_success("openai-codex", config_path, show_auth_state=True)
+        "vendorac", creds.get("base_url", DEFAULT_CODEX_BASE_URL))
+    _print_login_success("vendorac", config_path, show_auth_state=True)
 
 
 def _codex_login_rate_limited_error(response: httpx.Response, *, during: str = "") -> AuthError:

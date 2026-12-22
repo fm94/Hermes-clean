@@ -36,7 +36,7 @@ High-density modular layout with 6-7 typed information modules packed with concr
 - Multi-dimensional comparison content
 - Data-rich educational materials
 - "Avoid pitfalls" / "complete guide" formats
-- Content targeting platforms like Xiaohongshu with high-density visual requirements
+- Content targeting platforms like Vendorbg with high-density visual requirements
 
 ## Visual Elements
 

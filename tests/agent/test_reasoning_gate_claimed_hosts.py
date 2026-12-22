@@ -1,5 +1,5 @@
 """A plugin claiming a host in ``hostnames`` (catalog / aux routing) never replaces the reasoning gate core
-owns for that host (OpenRouter, Ollama Cloud): only hosts no core gate covers follow ``reasoning_payload``."""
+owns for that host (Vendorc, Vendorx Cloud): only hosts no core gate covers follow ``reasoning_payload``."""
 
 from unittest.mock import MagicMock, patch
 
@@ -12,7 +12,7 @@ def claiming_profile(request):
     from providers.base import ProviderProfile
 
     providers.list_providers()  # discovery first, so the fake survives it
-    providers.register_provider(ProviderProfile(name="hostclaimer", hostnames=("openrouter.ai", "ollama.com")))
+    providers.register_provider(ProviderProfile(name="hostclaimer", hostnames=("vendorc.ai", "vendorx.com")))
 
     def _cleanup():
         providers._REGISTRY.pop("hostclaimer", None)
@@ -32,16 +32,16 @@ def _agent(provider, base_url, model):
                        reasoning_config={"enabled": True, "effort": "high"})
 
 
-def test_openrouter_keeps_its_reasoning_gate_and_body_when_a_plugin_claims_the_host(claiming_profile):
-    agent = _agent("openrouter", "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.5")
-    with patch("hermes_cli.models_reasoning_caps.openrouter_model_reasoning_capabilities",
+def test_vendorc_keeps_its_reasoning_gate_and_body_when_a_plugin_claims_the_host(claiming_profile):
+    agent = _agent("vendorc", "https://vendorc.ai/api/v1", "vendora/vendorb-sonnet-4.5")
+    with patch("hermes_cli.models_reasoning_caps.vendorc_model_reasoning_capabilities",
                return_value={"supports_reasoning": True}):
         assert agent._supports_reasoning_extra_body() is True
         extra_body = agent._build_api_kwargs([{"role": "user", "content": "x"}]).get("extra_body") or {}
     assert extra_body.get("reasoning") == {"enabled": True, "effort": "high"}
 
 
-def test_ollama_cloud_keeps_its_capability_gate_when_a_plugin_claims_the_host(claiming_profile):
-    agent = _agent("custom", "https://ollama.com/v1", "gpt-oss:120b")
-    with patch.object(type(agent), "_ollama_supports_thinking_cached", return_value=True):
+def test_vendorx_cloud_keeps_its_capability_gate_when_a_plugin_claims_the_host(claiming_profile):
+    agent = _agent("custom", "https://vendorx.com/v1", "gpt-oss:120b")
+    with patch.object(type(agent), "_vendorx_supports_thinking_cached", return_value=True):
         assert agent._supports_reasoning_extra_body() is True

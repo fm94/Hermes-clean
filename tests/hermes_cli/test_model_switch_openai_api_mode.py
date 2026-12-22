@@ -6,7 +6,7 @@ returns HTTP 400 ("Function tools with reasoning_effort are not supported").
 
 When a session switches to a GPT-5.x model on api.openai.com while carrying a
 stale ``chat_completions`` api_mode from the previous provider (e.g. an
-openrouter default), the switch must override the stale value with the
+vendorc default), the switch must override the stale value with the
 host-mandated ``codex_responses``. Filling only when empty (the earlier fix)
 was insufficient: the carried value was a *non-empty but wrong* mode.
 
@@ -40,8 +40,8 @@ _MODELS_DEV_WITH_META = {
 
 def _run_openai_switch(
     raw_input: str,
-    current_provider: str = "openrouter",
-    current_model: str = "anthropic/claude-opus-4.8",
+    current_provider: str = "vendorc",
+    current_model: str = "vendora/vendorb-opus-4.8",
     explicit_provider: str = "openai-api",
     runtime_api_mode: str = "chat_completions",
     runtime_base_url: str = "https://api.openai.com/v1",
@@ -80,14 +80,14 @@ def _run_openai_switch(
 def test_stale_chat_completions_overridden_on_openai_direct():
     """The incident: stale chat_completions on api.openai.com → codex_responses.
 
-    Switching from an openrouter/chat_completions session to gpt-5.6-sol on
+    Switching from an vendorc/chat_completions session to gpt-5.6-sol on
     api.openai.com must flip the wire protocol to the Responses API so tools +
     reasoning are preserved, instead of 400ing on chat/completions.
     """
     result = _run_openai_switch(
         raw_input="gpt-5.6-sol",
-        current_provider="openrouter",
-        current_model="anthropic/claude-opus-4.8",
+        current_provider="vendorc",
+        current_model="vendora/vendorb-opus-4.8",
         explicit_provider="openai-api",
         runtime_api_mode="chat_completions",  # stale value carried over
     )
@@ -111,13 +111,13 @@ def test_generic_endpoint_keeps_explicit_api_mode():
     assert host_mandated_api_mode("https://proxy.test/api.openai.com/v1") is None
     # The real endpoints are mandated.
     assert host_mandated_api_mode("https://api.openai.com/v1") == "codex_responses"
-    assert host_mandated_api_mode("https://api.anthropic.com") == "anthropic_messages"
+    assert host_mandated_api_mode("https://api.vendora.com") == "vendora_messages"
 
 @pytest.mark.parametrize("models_dev_registry", [_MODELS_DEV_WITH_META, {}], ids=["catalog", "offline"])
 def test_stale_chat_overridden_on_meta_direct(models_dev_registry):
     """Stale chat_completions on api.meta.ai → codex_responses (like openai direct).
 
-    Switching from openrouter/chat_completions to muse-spark on meta's
+    Switching from vendorc/chat_completions to muse-spark on meta's
     endpoint must flip to Responses API for caching (0% vs 93-99%). ``meta`` is an
     alias of the bundled ``meta-ai`` plugin, so the switch lands on ``meta-ai``
     whether or not models.dev (which keys the same API ``meta``) is reachable.
@@ -125,8 +125,8 @@ def test_stale_chat_overridden_on_meta_direct(models_dev_registry):
     result = _run_openai_switch(
         models_dev_registry=models_dev_registry,
         raw_input="muse-spark-1.2",
-        current_provider="openrouter",
-        current_model="anthropic/claude-opus-4.8",
+        current_provider="vendorc",
+        current_model="vendora/vendorb-opus-4.8",
         explicit_provider="meta",
         runtime_api_mode="chat_completions",  # stale
         runtime_base_url="https://api.meta.ai/v1",
@@ -144,7 +144,7 @@ def test_generic_relay_not_clobbered_on_meta_switch():
         raw_input="some-model",
         current_provider="meta",
         current_model="muse-spark-1.2",
-        explicit_provider="openrouter",
+        explicit_provider="vendorc",
         runtime_api_mode="chat_completions",
         runtime_base_url="https://generic.example.com/v1",
     )
@@ -163,8 +163,8 @@ def test_openai_runtime_codex_app_server_survives_host_mandate():
     """
     result = _run_openai_switch(
         raw_input="gpt-5.6-sol",
-        current_provider="openrouter",
-        current_model="anthropic/claude-opus-4.8",
+        current_provider="vendorc",
+        current_model="vendora/vendorb-opus-4.8",
         explicit_provider="openai-api",
         runtime_api_mode="codex_app_server",
     )

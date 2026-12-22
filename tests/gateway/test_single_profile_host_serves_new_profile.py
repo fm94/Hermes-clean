@@ -303,7 +303,7 @@ def test_launch_profile_work_on_a_standalone_host_binds_its_scope_once_a_second_
     runner, home, _restarts = standalone_host
     activate_multi_profile_hosting()
     with owner_scope(SimpleNamespace(runner=runner, profile_id=str(home))):
-        assert get_secret("XAI_API_KEY") is None
+        assert get_secret("VENDORF_API_KEY") is None
 
 
 @pytest.mark.platforms("linux")

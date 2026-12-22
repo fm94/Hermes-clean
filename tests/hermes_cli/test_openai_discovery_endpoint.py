@@ -63,7 +63,7 @@ class TestDiscoveryBaseUrl:
         with mock_patch.object(
             models_mod,
             "_get_model_config_dict",
-            return_value=_cfg("https://proxy.test/v1", provider="openrouter"),
+            return_value=_cfg("https://proxy.test/v1", provider="vendorc"),
         ):
             assert (
                 models_mod._openai_discovery_base_url("openai-api")
@@ -105,13 +105,13 @@ class TestFingerprintTracksEndpoint:
             "_get_model_config_dict",
             return_value=_cfg("https://us.api.openai.com/v1"),
         ):
-            fp_a = models_mod._credential_fingerprint("openrouter")
+            fp_a = models_mod._credential_fingerprint("vendorc")
         with mock_patch.object(
             models_mod,
             "_get_model_config_dict",
             return_value=_cfg("https://eu.api.openai.com/v1"),
         ):
-            fp_b = models_mod._credential_fingerprint("openrouter")
+            fp_b = models_mod._credential_fingerprint("vendorc")
         assert fp_a == fp_b
 
 

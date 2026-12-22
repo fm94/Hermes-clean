@@ -1,7 +1,7 @@
 """Tests: typed failure-reason codes (bots/failure_reasons.py, #93091).
 
 Pins the closed reason vocabulary, the ordered classifier (incl. the
-auth-beats-quota precedence seen in real Anthropic 401 bodies), the three
+auth-beats-quota precedence seen in real Vendora 401 bodies), the three
 real-world fixtures from live bot runs, and the auto-retryable set.
 """
 
@@ -11,7 +11,7 @@ from agent.secret_scope import UnscopedSecretError
 from bots import failure_reasons as fr
 
 # Real error text captured from live bot turns.
-FIXTURE_ANTHROPIC_401 = (
+FIXTURE_VENDORA_401 = (
     "Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', "
     "'message': 'Your API key is invalid, blocked or out of funds...'}}"
 )
@@ -57,7 +57,7 @@ FIXTURE_TARGET_SCOPE_DETAILED = (
         ("upstream server error", fr.PROVIDER_SERVER_ERROR),
         (FIXTURE_TARGET_SCOPE, fr.TARGET_SCOPE_UNRESOLVED),
         (FIXTURE_TARGET_SCOPE_DETAILED, fr.TARGET_SCOPE_UNRESOLVED),
-        (str(UnscopedSecretError("OPENROUTER_API_KEY")), fr.TARGET_SCOPE_UNRESOLVED),
+        (str(UnscopedSecretError("VENDORC_API_KEY")), fr.TARGET_SCOPE_UNRESOLVED),
         # bare numbers WITHOUT a status-code context must not classify —
         # they feed AUTO_RETRYABLE and a misfire could auto-retry a
         # permanent local failure (review finding on #93101).
@@ -72,10 +72,10 @@ def test_classify_agent_error_rules(text, code):
     assert fr.classify_agent_error(text) == code
 
 
-def test_fixture_anthropic_401_auth_beats_quota():
+def test_fixture_vendora_401_auth_beats_quota():
     # The live 401 body ALSO says "out of funds" — auth wins by precedence.
-    assert "out of funds" in FIXTURE_ANTHROPIC_401
-    assert fr.classify_agent_error(FIXTURE_ANTHROPIC_401) == fr.PROVIDER_AUTH_OR_ACCESS
+    assert "out of funds" in FIXTURE_VENDORA_401
+    assert fr.classify_agent_error(FIXTURE_VENDORA_401) == fr.PROVIDER_AUTH_OR_ACCESS
 
 
 def test_precedence_authentication_error_type_alone_beats_quota_words():

@@ -119,7 +119,7 @@ When the user asks "can $APP use my Portal subscription":
 3. If the user pushes back with "but I don't want to paste a key" — that's
    the local-broker-proxy answer (Layer 3). Worth building. Not a Portal-side
    OAuth roadmap problem.
-4. Mixed setup ("Portal for some things, OpenRouter/Ollama Cloud for the
+4. Mixed setup ("Portal for some things, Vendorc/Vendorx Cloud for the
    Hermes agent itself") is fully supported. Hermes treats agent
    provider/model and tool-side LLM calls as independent config; you can
    point each at a different endpoint.

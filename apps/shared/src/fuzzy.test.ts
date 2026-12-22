@@ -45,12 +45,12 @@ describe('fuzzyScore', () => {
 
 describe('fuzzyScoreMulti', () => {
   it('requires every space-separated token to match (AND)', () => {
-    expect(fuzzyScoreMulti('claude-sonnet-4', 'clad snnt')).not.toBeNull()
-    expect(fuzzyScoreMulti('claude-sonnet-4', 'claude haiku')).toBeNull()
+    expect(fuzzyScoreMulti('vendorb-sonnet-4', 'clad snnt')).not.toBeNull()
+    expect(fuzzyScoreMulti('vendorb-sonnet-4', 'vendorb haiku')).toBeNull()
   })
 
   it('unions matched positions across tokens, sorted', () => {
-    const m = fuzzyScoreMulti('claude-sonnet', 'son cla')
+    const m = fuzzyScoreMulti('vendorb-sonnet', 'son cla')
     expect(m).not.toBeNull()
     expect(m!.positions).toEqual([...m!.positions].sort((a, b) => a - b))
   })
@@ -61,7 +61,7 @@ describe('fuzzyScoreMulti', () => {
 })
 
 describe('fuzzyRank', () => {
-  const models = ['gpt-4o', 'gpt-4o-mini', 'claude-sonnet-4', 'claude-haiku', 'o1-preview']
+  const models = ['gpt-4o', 'gpt-4o-mini', 'vendorb-sonnet-4', 'vendorb-haiku', 'o1-preview']
 
   it('drops non-matching items and ranks matches by score', () => {
     const ranked = fuzzyRank(models, 'g4o', m => m)
@@ -69,14 +69,14 @@ describe('fuzzyRank', () => {
 
     expect(ids).toContain('gpt-4o')
     expect(ids).toContain('gpt-4o-mini')
-    expect(ids).not.toContain('claude-haiku')
+    expect(ids).not.toContain('vendorb-haiku')
     // Shorter exact-ish prefix should outrank the longer variant.
     expect(ids.indexOf('gpt-4o')).toBeLessThan(ids.indexOf('gpt-4o-mini'))
   })
 
   it('ranks son4 so a sonnet model surfaces', () => {
     const ranked = fuzzyRank(models, 'son4', m => m)
-    expect(ranked[0]?.item).toBe('claude-sonnet-4')
+    expect(ranked[0]?.item).toBe('vendorb-sonnet-4')
   })
 
   it('returns all items in original order for an empty query', () => {
@@ -101,10 +101,10 @@ describe('fuzzyRank', () => {
   // a user typing from memory picks any of them and must still get the row.
   it.each([
     ['gpt.4o', 'gpt-4o'],
-    ['claude_3', 'claude-3-opus'],
-    ['qwen3-8', 'qwen3.8-flash']
+    ['vendorb_3', 'vendorb-3-opus'],
+    ['vendorag3-8', 'vendorag3.8-flash']
   ])('folds separators on both sides so %s finds %s', (query, expected) => {
-    const catalog = ['gpt-4o', 'claude-3-opus', 'qwen3.8-flash', 'o1-preview']
+    const catalog = ['gpt-4o', 'vendorb-3-opus', 'vendorag3.8-flash', 'o1-preview']
     const ranked = fuzzyRank(catalog, query, m => m)
 
     expect(ranked[0]?.item).toBe(expected)
@@ -115,10 +115,10 @@ describe('fuzzyRank', () => {
   it('matches across a derived key, not just the raw string', () => {
     const providers = [
       { slug: 'openai', name: 'OpenAI' },
-      { slug: 'anthropic', name: 'Anthropic' }
+      { slug: 'vendora', name: 'Vendora' }
     ]
 
     const ranked = fuzzyRank(providers, 'anth', p => `${p.name} ${p.slug}`)
-    expect(ranked[0]?.item.slug).toBe('anthropic')
+    expect(ranked[0]?.item.slug).toBe('vendora')
   })
 })

@@ -1,7 +1,7 @@
 """Post-handler auto-TTS synthesis for ``BasePlatformAdapter`` (voice reply to a voice note).
 
 Runs after the message handler returned, so the routed profile's secret scope that wrapped the
-turn is gone. Under a multiplexed gateway an unscoped provider read (``GEMINI_BASE_URL``, a plugin
+turn is gone. Under a multiplexed gateway an unscoped provider read (``VENDORD_BASE_URL``, a plugin
 provider's key in ``is_available``) raises ``UnscopedSecretError`` and the voice reply is lost, so
 synthesis re-enters the scope of the profile that serves ``source`` (#145151).
 """

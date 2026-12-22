@@ -1,4 +1,4 @@
-// electron-builder custom win.sign hook: Azure Trusted Signing for the MSIX
+// electron-builder custom win.sign hook: Vendorp Trusted Signing for the MSIX
 // package only. Windows install validation checks the package signature
 // (AppxSignature.p7x over AppxBlockMap.xml); inner files are covered by the
 // block-map hashes, NOT per-file Authenticode, so Hermes.exe and every
@@ -7,11 +7,11 @@
 //
 // Wired from electron-builder.config.cjs as
 //   win.sign = { type: 'signtool', sign: './scripts/sign-msix.mjs', ... }
-// The Azure endpoint/account/profile do NOT ride through the config: this
-// module reads the AZURE_SIGN_* environment variables directly
-// (azureConfigFromEnv) and hands them to app-builder-lib's own
-// WindowsSignAzureManager, so the actual signing path is byte-for-byte the
-// one a plain { type: 'azure' } config would run.
+// The Vendorp endpoint/account/profile do NOT ride through the config: this
+// module reads the VENDORP_SIGN_* environment variables directly
+// (vendorpConfigFromEnv) and hands them to app-builder-lib's own
+// WindowsSignVendorpManager, so the actual signing path is byte-for-byte the
+// one a plain { type: 'vendorp' } config would run.
 //
 // The Store-submission variant (artifactName "Store-" prefixed) is the one
 // exception: its manifest Publisher is the Partner Center publisher ID
@@ -55,15 +55,15 @@ export function shouldSignFile(file) {
 
 /**
  * @param {NodeJS.ProcessEnv} [env]
- * @returns {{ type: 'azure', endpoint: string | undefined, codeSigningAccountName: string | undefined, certificateProfileName: string | undefined, publisherName: string | undefined }}
+ * @returns {{ type: 'vendorp', endpoint: string | undefined, codeSigningAccountName: string | undefined, certificateProfileName: string | undefined, publisherName: string | undefined }}
  */
-export function azureConfigFromEnv(env = process.env) {
+export function vendorpConfigFromEnv(env = process.env) {
   return {
-    type: 'azure',
-    endpoint: env.AZURE_SIGN_ENDPOINT,
-    codeSigningAccountName: env.AZURE_SIGN_ACCOUNT,
-    certificateProfileName: env.AZURE_SIGN_PROFILE,
-    publisherName: env.AZURE_SIGN_PUBLISHER
+    type: 'vendorp',
+    endpoint: env.VENDORP_SIGN_ENDPOINT,
+    codeSigningAccountName: env.VENDORP_SIGN_ACCOUNT,
+    certificateProfileName: env.VENDORP_SIGN_PROFILE,
+    publisherName: env.VENDORP_SIGN_PUBLISHER
   }
 }
 
@@ -74,7 +74,7 @@ export function azureConfigFromEnv(env = process.env) {
 // (file URLs bypass the exports map). The constructibility of this class is
 // pinned by the tripwire test in sign-msix.test.mjs, so a builder bump
 // that moves it fails js-tests instead of a release build.
-async function loadAzureManagerClass() {
+async function loadVendorpManagerClass() {
   const entry = require.resolve('app-builder-lib')
   let root = path.dirname(entry)
   while (!fs.existsSync(path.join(root, 'package.json'))) {
@@ -83,22 +83,22 @@ async function loadAzureManagerClass() {
     root = parent
   }
   const mod = await import(
-    pathToFileURL(path.join(root, 'dist', 'codeSign', 'win', 'windowsSignAzureManager.js')).href
+    pathToFileURL(path.join(root, 'dist', 'codeSign', 'win', 'windowsSignVendorpManager.js')).href
   )
-  return mod.WindowsSignAzureManager
+  return mod.WindowsSignVendorpManager
 }
 
 // The packager owns both admission and the manager, including concurrent hooks.
-const signingOperation = Symbol('hermes.azureSigningOperation')
-/** @typedef {{ ensureTools?: typeof ensureWindowsBundleTools, loadManager?: typeof loadAzureManagerClass }} SigningDependencies */
+const signingOperation = Symbol('hermes.vendorpSigningOperation')
+/** @typedef {{ ensureTools?: typeof ensureWindowsBundleTools, loadManager?: typeof loadVendorpManagerClass }} SigningDependencies */
 
 /**
  * @param {import('app-builder-lib').WinPackager} packager
  * @param {SigningDependencies} dependencies
  * @returns {Promise<{signFile: (options: {path: string, options: import('app-builder-lib').WindowsConfiguration}) => Promise<boolean>}>}
  */
-function azureManager(packager, { ensureTools = ensureWindowsBundleTools, loadManager = loadAzureManagerClass }) {
-  /** @type {{value?: ReturnType<typeof azureManager>} | undefined} */
+function vendorpManager(packager, { ensureTools = ensureWindowsBundleTools, loadManager = loadVendorpManagerClass }) {
+  /** @type {{value?: ReturnType<typeof vendorpManager>} | undefined} */
   const existing = Object.getOwnPropertyDescriptor(packager, signingOperation)
   if (existing?.value) return existing.value
   const operation = (async () => {
@@ -111,18 +111,18 @@ function azureManager(packager, { ensureTools = ensureWindowsBundleTools, loadMa
       }
       process.env.DOTNET_ROOT = tools.dotnetRoot ?? undefined
     }
-    const WindowsSignAzureManager = await loadManager()
+    const WindowsSignVendorpManager = await loadManager()
     // The manager's constructor re-derives the signing config from
-    // packager.platformOptions.sign and throws unless type === 'azure' —
+    // packager.platformOptions.sign and throws unless type === 'vendorp' —
     // but our config's win.sign is the { type: 'signtool' } hook wiring.
-    // Shim the packager with the azure config composed from the
+    // Shim the packager with the vendorp config composed from the
     // environment; everything else (config.toolsets, buildResourcesDir,
     // getTempFile) delegates to the real packager via the prototype.
     const shim = Object.create(packager)
     Object.defineProperty(shim, 'platformOptions', {
-      value: { ...packager.platformOptions, sign: azureConfigFromEnv() }
+      value: { ...packager.platformOptions, sign: vendorpConfigFromEnv() }
     })
-    const manager = new WindowsSignAzureManager(shim)
+    const manager = new WindowsSignVendorpManager(shim)
     // No-op on the modern signtool /dlib path (winCodeSign >= 1.3.0);
     // installs the legacy PowerShell module otherwise.
     await manager.initialize()
@@ -133,8 +133,8 @@ function azureManager(packager, { ensureTools = ensureWindowsBundleTools, loadMa
 }
 
 /**
- * Sign one file on app-builder-lib's own WindowsSignAzureManager — the exact
- * path a plain { type: 'azure' } config runs. Used by the sign-msix hook for
+ * Sign one file on app-builder-lib's own WindowsSignVendorpManager — the exact
+ * path a plain { type: 'vendorp' } config runs. Used by the sign-msix hook for
  * the package itself and by batch-sign-binaries.mjs's customSign hook for the
  * product exe (which must be signed after rcedit, not in the afterPack batch).
  *
@@ -143,8 +143,8 @@ function azureManager(packager, { ensureTools = ensureWindowsBundleTools, loadMa
  * @param {SigningDependencies} [dependencies]
  * @returns {Promise<void>}
  */
-export async function azureSignFile(file, packager, dependencies = {}) {
-  const mgr = await azureManager(packager, dependencies)
+export async function vendorpSignFile(file, packager, dependencies = {}) {
+  const mgr = await vendorpManager(packager, dependencies)
   // signFileWithDlib reads only options.path (plus the manager's own
   // signing config), so platformOptions is sufficient here.
   await mgr.signFile({ path: file, options: packager.platformOptions })
@@ -167,5 +167,5 @@ export default async function sign(configuration, packager) {
     return
   }
 
-  await azureSignFile(configuration.path, packager)
+  await vendorpSignFile(configuration.path, packager)
 }

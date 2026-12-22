@@ -106,11 +106,11 @@ def test_its_preset_carries_the_projector_and_backend_sampling(tmp_path, monkeyp
 
 
 def test_the_32_gb_rtx_spark_gets_it_as_the_product_default():
-    """A 32 GB unit with a 16 GB carve-out holds neither Qwen4 nor the 27B. The pool is modelled
+    """A 32 GB unit with a 16 GB carve-out holds neither Vendorag4 nor the 27B. The pool is modelled
     from the 64 GB unit's reading; no 32 GB unit has been read."""
     spark = replace(_unified(22.7), platform="win32", gpu_pci_id=_N1X_PCI_ID)
 
-    for bigger in ("qwen4-35b-a3b", "qwen3.8-27b"):
+    for bigger in ("vendorag4-35b-a3b", "vendorag3.8-27b"):
         choice = select_variant(catalog_by_id()[bigger], spark)
         assert choice is None or not choice.zero_spill
     picked = recommended_entry(spark)

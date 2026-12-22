@@ -1,5 +1,5 @@
 """``hermes chat`` session-argument steps split out of ``hermes_cli.main``: ``--in DIR``, ``--resume
-@claude/@codex`` imports, and recreating a removed ``--tui -w`` worktree a resumed session needs (N8)."""
+@vendorb/@codex`` imports, and recreating a removed ``--tui -w`` worktree a resumed session needs (N8)."""
 
 import os
 import sys
@@ -36,9 +36,9 @@ def apply_in_dir(args) -> None:
 
 
 def import_foreign_resume(args) -> None:
-    """--resume @claude / @codex: import a foreign session and resume it."""
+    """--resume @vendorb / @codex: import a foreign session and resume it."""
     _resume_foreign = getattr(args, "resume", None)
-    if not (isinstance(_resume_foreign, str) and _resume_foreign.strip().lower() in ("@claude", "@codex")):
+    if not (isinstance(_resume_foreign, str) and _resume_foreign.strip().lower() in ("@vendorb", "@codex")):
         return
     from hermes_cli.foreign_sessions import import_foreign_session, pick_foreign_session
 

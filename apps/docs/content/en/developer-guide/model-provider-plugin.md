@@ -6,7 +6,7 @@ description: "How to build a model provider (inference backend) plugin for Herme
 
 # Building a Model Provider Plugin
 
-Model provider plugins declare an inference backend — an OpenAI-compatible endpoint, an Anthropic Messages server, a Codex-style Responses API, or a Bedrock-native surface — that Hermes can route `AIAgent` calls through. Every built-in provider (OpenRouter, Anthropic, GMI, DeepSeek, Nvidia, …) ships as one of these plugins. Third parties can add their own by dropping a directory under `$HERMES_HOME/plugins/model-providers/` with zero changes to the repo.
+Model provider plugins declare an inference backend — an OpenAI-compatible endpoint, an Vendora Messages server, a Codex-style Responses API, or a Vendorn-native surface — that Hermes can route `AIAgent` calls through. Every built-in provider (Vendorc, Vendora, GMI, Vendorad, Vendorq, …) ships as one of these plugins. Third parties can add their own by dropping a directory under `$HERMES_HOME/plugins/model-providers/` with zero changes to the repo.
 
 :::tip
 Model provider plugins are the third kind of **provider plugin**. The others are [Memory Provider Plugins](./memory-provider-plugin.md) (cross-session knowledge) and [Context Engine Plugins](./context-engine-plugin.md) (context compression strategies). All three follow the same "drop a directory, declare a profile, no repo edits" pattern.
@@ -130,8 +130,8 @@ Full definition in `providers/base.py`. The most useful ones:
 | Field | Type | Purpose |
 |---|---|---|
 | `name` | str | Canonical id — matches `model.provider` in `config.yaml` and the `--provider` flag |
-| `aliases` | `tuple[str, ...]` | Alternative names resolved by `get_provider_profile()` (e.g. `grok` → `xai`) |
-| `api_mode` | str | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse` |
+| `aliases` | `tuple[str, ...]` | Alternative names resolved by `get_provider_profile()` (e.g. `vendore` → `vendorf`) |
+| `api_mode` | str | `chat_completions` \| `codex_responses` \| `vendora_messages` \| `vendorn_converse` |
 | `display_name` | str | Human label shown in `hermes model` picker |
 | `description` | str | Picker subtitle |
 | `signup_url` | str | Shown during first-run setup ("get an API key here") |
@@ -148,9 +148,9 @@ Full definition in `providers/base.py`. The most useful ones:
 | `supports_vision` | bool | Declares the provider's API accepts image content inside **tool-result** messages (a provider-wide wire capability). Per-model user-image routing comes from `model_capabilities` / models.dev, not from this flag |
 | `model_capabilities` | `dict[str, dict[str, Any]]` | Per-model capability declarations in the `model_overrides` schema — see [Declaring model capabilities](#declaring-model-capabilities) |
 | `default_headers` | `dict[str, str]` | Sent on every request (e.g. an `Editor-Version` header an IDE-subscription API requires); also forwarded by the default `fetch_models()` catalog request. A value that is costly to compute at import (a User-Agent carrying the release) can be deferred with `providers.base.LazyHeaders({"User-Agent": lambda: hermes_user_agent("MyAgent")})`, a `dict` whose callable values run on first read (`hermes_user_agent` is in `hermes_cli.version_info`) |
-| `fixed_temperature` | Any | `None` = use caller's value; `OMIT_TEMPERATURE` sentinel = don't send temperature at all (Kimi) |
-| `default_max_tokens` | `int \| None` | Provider-level max_tokens cap (Nvidia: 16384) |
-| `unsupported_response_formats` | `tuple` | `response_format` types the API rejects outright; auxiliary requests omit them instead of paying a guaranteed 400 (DeepSeek: `("json_schema",)`) |
+| `fixed_temperature` | Any | `None` = use caller's value; `OMIT_TEMPERATURE` sentinel = don't send temperature at all (Vendoraf) |
+| `default_max_tokens` | `int \| None` | Provider-level max_tokens cap (Vendorq: 16384) |
+| `unsupported_response_formats` | `tuple` | `response_format` types the API rejects outright; auxiliary requests omit them instead of paying a guaranteed 400 (Vendorad: `("json_schema",)`) |
 | `default_aux_model` | str | Cheap model for auxiliary tasks (compression, vision, summarization) |
 
 ## Declaring model capabilities
@@ -209,29 +209,29 @@ class AcmeProfile(ProviderProfile):
     def prepare_messages(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Provider-specific message preprocessing. Runs after codex
         sanitization, before developer-role swap. Default: pass-through."""
-        # Example: Qwen normalizes plain-text content to a list-of-parts
-        # array and injects cache_control; Kimi rewrites tool-call JSON
+        # Example: Vendorag normalizes plain-text content to a list-of-parts
+        # array and injects cache_control; Vendoraf rewrites tool-call JSON
         return messages
 
     def build_extra_body(self, *, session_id=None, **context) -> dict:
         """Provider-specific extra_body fields merged into the API call.
         Context includes: session_id, provider_preferences, model, base_url,
         reasoning_config. Default: empty dict."""
-        # Example: OpenRouter's provider-preferences block,
-        # Gemini's thinking_config translation.
+        # Example: Vendorc's provider-preferences block,
+        # Vendord's thinking_config translation.
         return {}
 
     def build_api_kwargs_extras(self, *, reasoning_config=None, **context):
         """Returns (extra_body_additions, top_level_kwargs). Needed when some
-        fields go top-level (Kimi's reasoning_effort, OpenRouter's verbosity for
-        adaptive Anthropic models) and some go in extra_body (OpenRouter's
+        fields go top-level (Vendoraf's reasoning_effort, Vendorc's verbosity for
+        adaptive Vendora models) and some go in extra_body (Vendorc's
         reasoning dict). Default: ({}, {})."""
         return {}, {}
 
     def fetch_models(self, *, api_key=None, base_url=None, timeout=8.0) -> list[str] | None:
         """Live catalog fetch. Default hits {models_url or base_url}/models with
-        Bearer auth. Override for: custom auth (Anthropic), no REST endpoint
-        (Bedrock → None), or public/unauthenticated catalogs (OpenRouter)."""
+        Bearer auth. Override for: custom auth (Vendora), no REST endpoint
+        (Vendorn → None), or public/unauthenticated catalogs (Vendorc)."""
         return super().fetch_models(api_key=api_key, base_url=base_url, timeout=timeout)
 
     def fetch_account_usage(self, *, api_key=None, base_url=None):
@@ -297,15 +297,15 @@ meaning says otherwise.
 | `supports_vision` | API accepts images inside tool-result messages | `False` |
 | `supports_vision_tool_messages` | API accepts list-type (multipart) tool message content | `True` |
 | `supports_prompt_cache_key` | Chat Completions endpoint documents `prompt_cache_key` | `False` |
-| `prompt_cache_max_ttl` | Longest prompt-cache tier the route really keeps (`"5m"`/`"1h"`); Hermes never asks for, or believes, more, and the cache clock declares the tier sent up to it (`None` leaves a `1h` ask on an Anthropic-wire gateway unproven, so it is never warmed or compacted on). Config `prompt_caching.route_ttl_ceilings` overrides it | `None` |
-| `prompt_cache_spec` | Cache spec (`"anthropic_spec"`/`"openai_spec"`) of a route whose own runtime places the cache markers, so Hermes' payload carries none (Claude Code behind an external process). The cache clock applies it to the route's marker-less requests and gives the route that spec's expiry even when its base URL reads as local (`process://<name>`). On a marker-less Anthropic route only a reply's `usage.cache_creation` split proves a tier. `None`: markers mean Anthropic spec, none OpenAI spec, and a local URL never expires on the clock | `None` |
+| `prompt_cache_max_ttl` | Longest prompt-cache tier the route really keeps (`"5m"`/`"1h"`); Hermes never asks for, or believes, more, and the cache clock declares the tier sent up to it (`None` leaves a `1h` ask on an Vendora-wire gateway unproven, so it is never warmed or compacted on). Config `prompt_caching.route_ttl_ceilings` overrides it | `None` |
+| `prompt_cache_spec` | Cache spec (`"vendora_spec"`/`"openai_spec"`) of a route whose own runtime places the cache markers, so Hermes' payload carries none (Vendorb Code behind an external process). The cache clock applies it to the route's marker-less requests and gives the route that spec's expiry even when its base URL reads as local (`process://<name>`). On a marker-less Vendora route only a reply's `usage.cache_creation` split proves a tier. `None`: markers mean Vendora spec, none OpenAI spec, and a local URL never expires on the clock | `None` |
 | `native_reasoning_details_type` | Namespaced `<provider>.native_assistant` reasoning carrier only this profile receives | `None` |
 | `process_command` | External-process default binary | `""` |
 | `process_args` | External-process default argv tail | `()` |
 | `process_command_env_vars` | Env vars overriding the binary, in priority order | `()` |
 | `process_args_env_var` | Env var overriding argv (shlex-split) | `""` |
 | `login_args` | External-process CLI's own sign-in, as an argv tail after the resolved binary; sign-in hints show it | `()` |
-| `login_dir_env_var` | Env var naming a directory the CLI keeps one login in (e.g. `CLAUDE_CONFIG_DIR`); lets Desktop add more accounts | `""` |
+| `login_dir_env_var` | Env var naming a directory the CLI keeps one login in (e.g. `VENDORB_CONFIG_DIR`); lets Desktop add more accounts | `""` |
 | `fallback_models` | Curated picker list when the live fetch fails | `()` |
 | `model_aliases` | Short name → model id; `/model <alias>` resolves here first | `{}` |
 | `hostname` | Base hostname for URL → provider reverse mapping (derived from `base_url` when empty) | `""` |
@@ -371,7 +371,7 @@ meaning says otherwise.
 | `responses_profile_reasoning` | `True`: `reasoning` = `reasoning_payload()` + summary, no `include` | `False` |
 | `message_carrier_opaque` | Top-level assistant key of an opaque reasoning blob (latest streamed wins) | `""` |
 | `message_carrier_text` | Top-level assistant key of readable reasoning text (streamed parts concatenate) | `""` |
-| `replays_tool_call_signatures` | Tool calls keep Gemini `extra_content` signatures | `False` |
+| `replays_tool_call_signatures` | Tool calls keep Vendord `extra_content` signatures | `False` |
 | `reasoning_payload()` | Verbatim `reasoning` object for a model (catalog-clamped) | `None` |
 | `replay_message_carriers()` | Captured `message_carrier_*` values to put back on a replayed assistant message | `{}` |
 | `replays_function_thought_signature()` | Replayed tool calls keep `function.thought_signature` | `False` |
@@ -401,17 +401,17 @@ A provider's own `hermes model` step calls these instead of re-implementing core
 | `hermes_cli.model_setup.note_setup_failure(failure_class)` | Records why the flow ended without a pick (`"auth"`, `"no_models"`, ...) for the opt-in provider-setup metric; a no-op outside a tracked flow. |
 | `agent.secret_scope.secret_source_label(name)` | `" (from Bitwarden)"`-style suffix naming the secret-source plugin that supplied env var `name`; `""` for `.env` / shell values. |
 
-### Public helpers for native Gemini reasoning
+### Public helpers for native Vendord reasoning
 
-A provider on the native Gemini wire (`generateContent`) maps the reasoning config with these, so its efforts follow
-the same per-model rules as the built-in `gemini` provider. The profile still chooses the request field and its own
+A provider on the native Vendord wire (`generateContent`) maps the reasoning config with these, so its efforts follow
+the same per-model rules as the built-in `vendord` provider. The profile still chooses the request field and its own
 output budget.
 
 | Helper | What it does |
 |---|---|
-| `agent.reasoning_effort.gemini_thinking_config(model, reasoning_config)` | Native camelCase `thinkingConfig` for a Hermes reasoning config (`{"enabled": False}` gives the lowest level the model allows, with thoughts hidden; `xhigh` and above reach `xhigh` on the models that take it), or `None` for a non-Gemini model or no reasoning config. |
+| `agent.reasoning_effort.vendord_thinking_config(model, reasoning_config)` | Native camelCase `thinkingConfig` for a Hermes reasoning config (`{"enabled": False}` gives the lowest level the model allows, with thoughts hidden; `xhigh` and above reach `xhigh` on the models that take it), or `None` for a non-Vendord model or no reasoning config. |
 | `agent.reasoning_effort.clamp_effort(effort, supported, overrides=None)` | Clamps an effort onto a declared level tuple: unchanged when supported, else the nearest weaker level (the weakest one when nothing is weaker). |
-| `agent.reasoning_effort.bare_gemini_model_id(model)` | The model id the native Gemini client sends (`gemini/` and `google/` prefixes stripped). `gemini_thinking_config` already applies it; it imports no HTTP stack. |
+| `agent.reasoning_effort.bare_vendord_model_id(model)` | The model id the native Vendord client sends (`vendord/` and `google/` prefixes stripped). `vendord_thinking_config` already applies it; it imports no HTTP stack. |
 
 ## Account usage
 
@@ -426,8 +426,8 @@ replace the account-usage behavior for a built-in provider. The hook runs under 
 renders nothing for that turn rather than stalling `/usage`, so give your own HTTP calls a shorter
 timeout.
 
-The bundled `plugins/model-providers/opencode-zen/` profile implements this hook for the
-OpenCode Go plan windows; every `/usage` surface (CLI `hermes usage` and `/usage`, the messaging
+The bundled `plugins/model-providers/vendorv-zen/` profile implements this hook for the
+Vendorv Go plan windows; every `/usage` surface (CLI `hermes usage` and `/usage`, the messaging
 gateway, the TUI/Desktop usage feed) renders the snapshot through the same core formatter.
 
 ```python
@@ -455,13 +455,13 @@ An agent CLI driven over stdio is not an HTTP endpoint. Set `auth_type="external
 | `process_command_env_vars` | Env vars that override the binary, checked in order |
 | `process_args_env_var` | Env var that overrides argv (shlex-split) |
 | `login_args` | The CLI's own sign-in after the binary, e.g. `("auth", "login")`. Error replies, cron notices and the Desktop sign-in card show the binary plus these, also when the plugin ships an `auth_handler` (its `hermes auth add` fills a pool and does not renew the CLI's own login); empty keeps `hermes model`, or `hermes auth add` when an `auth_handler` exists. Read from the declaration only, never by running the CLI |
-| `login_dir_env_var` | The env var the CLI reads for a separate login directory, e.g. `"CLAUDE_CONFIG_DIR"`. Declaring it adds **Add another account** to the provider's Desktop Accounts row (below) |
+| `login_dir_env_var` | The env var the CLI reads for a separate login directory, e.g. `"VENDORB_CONFIG_DIR"`. Declaring it adds **Add another account** to the provider's Desktop Accounts row (below) |
 
 **Signing in from Desktop.** A profile that declares `login_args` gets a **Sign in** button on its Desktop card: the gateway runs `<binary> <login_args>` on its own machine (where the provider later runs) with the profile's scrubbed environment plus the profile's `login_env()` assignments when it defines that method (the env its own sign-in needs, e.g. its configured login directory), sets `BROWSER` to a recorder so the CLI opens no browser on that machine, and relays to the app the URL the CLI prints and the one it hands `BROWSER`. The app opens the second when the gateway is the same computer (its loopback callback finishes the sign-in by itself), else the first, and types a code the user pastes into the CLI's stdin. The CLI's exit status completes the sign-in; Hermes never reads its tokens. With `login_dir_env_var`, **Add another account** runs the same login against a fresh `<HERMES_HOME>/cli-logins/<provider>/account-N` directory and then calls the profile's `auth_handler("add", args)` with `args.api_key` set to that directory and `args.keep_profile_login = True` (a handler whose first pooled row would replace the profile's own login should add that login as a row first), so the row is the same one `hermes auth add` makes. Core stores the directory on the row as `login_dir` (a handler may set it itself for rows added from the terminal); a row with one can be signed in again from Desktop, and removing a row deletes a directory under `cli-logins/`.
 
 The `process_command_env_vars` and `process_args_env_var` names are executable authority: Hermes' generic env writers (dashboard, MCP and connector installs, `save_env_value`) refuse them, so set them in `.env` or the shell.
 
-A CLI that caches its own prompts (it places its own `cache_control` markers, as Claude Code does) should declare `prompt_cache_spec` from its upstream's cache contract and report the reply's tier split in the usage it returns. Otherwise the prompt-cache clock cannot see the spec, gives the route no expiry estimate, and never offloads history for it on the clock. Declare it after construction (`profile.prompt_cache_spec = "anthropic_spec"`) when the plugin must also load on a Hermes that predates the field.
+A CLI that caches its own prompts (it places its own `cache_control` markers, as Vendorb Code does) should declare `prompt_cache_spec` from its upstream's cache contract and report the reply's tier split in the usage it returns. Otherwise the prompt-cache clock cannot see the spec, gives the route no expiry estimate, and never offloads history for it on the clock. Declare it after construction (`profile.prompt_cache_spec = "vendora_spec"`) when the plugin must also load on a Hermes that predates the field.
 
 The client your `create_client` returns receives `command` and `args` in `client_kwargs`. If it is already complete and async-safe, declare `HERMES_SKIP_TRANSPORT_WRAP = True` / `HERMES_SKIP_ASYNC_WRAP = True` as class attributes so the auxiliary client does not re-dispatch it through an HTTP wire adapter.
 
@@ -502,7 +502,7 @@ An agent CLI keeps its login outside Hermes (a config directory, a keychain entr
 | Step | What core does |
 |---|---|
 | Every client | The main agent, its rebuild after a rotation, and the auxiliary client (titles, compression, vision) call `create_client(api_key=<row>, command=..., args=...)` with a pooled row: the runtime picks it through the pool's selection (so `credential_pool_strategies` applies), and the auxiliary client uses the main agent's row while it is in rotation (else the row the pool would serve, read without moving the pool). With an empty pool, `api_key` is the placeholder (the provider id) and your client keeps its default login; a pool whose every row is benched or signed out refuses the request instead (`AuthError`, code `model_rate_limited` naming the soonest reset, or a sign-in-again message), so the CLI never falls back to its default login, which is another account or none. An auxiliary task then moves on to its `fallback_chain` / the main fallback providers. `agent.credential_pool_plugin.external_process_pool_key(name)` returns that same row for spawns core does not make (setup probes, `/usage`), or `None`; a plugin can also import it to detect a Hermes that has this seam. |
-| Usage limit | An error with `status_code = 429` (a `body` with `resets_at` epoch seconds sets the bench until then) benches the row and the next request rotates to the next one, after one retry (at once when the error carries the rejected plan window's `anthropic-ratelimit-unified-*` headers as `response.headers`); `status_code = 402` rotates at once. The default `fill_first` strategy stays on the first row until it is benched, which keeps the prompt cache warm on one account; `round_robin` and `least_used` move on each runtime resolution (not each turn: a session keeps its row until it is benched; a one-shot run can resolve more than once), and each pick is saved under the auth-store lock, so concurrent processes advance it too. |
+| Usage limit | An error with `status_code = 429` (a `body` with `resets_at` epoch seconds sets the bench until then) benches the row and the next request rotates to the next one, after one retry (at once when the error carries the rejected plan window's `vendora-ratelimit-unified-*` headers as `response.headers`); `status_code = 402` rotates at once. The default `fill_first` strategy stays on the first row until it is benched, which keeps the prompt cache warm on one account; `round_robin` and `least_used` move on each runtime resolution (not each turn: a session keeps its row until it is benched; a one-shot run can resolve more than once), and each pick is saved under the auth-store lock, so concurrent processes advance it too. |
 | Signed out | An error with `status_code = 401` and `body = {"type": "invalid_token"}` (any reason in the pool's terminal set) takes the row out of rotation; `hermes auth list` shows it as signed out until `hermes auth reset <name> <row>`. |
 
 `hermes auth list/remove/reset/priority` stay core's. Rows are per agent, and a named agent never reads an external agent CLI's rows through the root `auth.json` fallback that API-key pools use (`hermes_cli.auth_plugin_providers.pool_is_per_profile`). Rotation happens between requests (core builds a new client), so a client keeps one login for its whole life.
@@ -511,7 +511,7 @@ An agent CLI keeps its login outside Hermes (a config directory, a keychain entr
 
 ### Picker rows for non-api-key plugins
 
-Every registered profile joins `CANONICAL_PROVIDERS` by slug (a plugin re-declaring a built-in slug such as `bedrock` is deduped, never doubled), so external-process and OAuth plugins appear in `hermes model`, `/model` and the Desktop model selector alongside the built-in providers. Visibility is gated by credentials, not by `auth_type`:
+Every registered profile joins `CANONICAL_PROVIDERS` by slug (a plugin re-declaring a built-in slug such as `vendorn` is deduped, never doubled), so external-process and OAuth plugins appear in `hermes model`, `/model` and the Desktop model selector alongside the built-in providers. Visibility is gated by credentials, not by `auth_type`:
 
 | `auth_type` | Row is listed / `authenticated` when | Model list |
 |---|---|---|
@@ -528,11 +528,11 @@ External-process profiles may implement `setup_status(**kwargs)` returning `{ava
 
 For interruptible non-HTTP requests, implement a class-declared `cancel(self)` method. Hermes calls it from the interrupting thread after marking the request client unusable. It must return promptly and safely stop its own transport, including cancellation racing process startup; it must not close file descriptors owned by the request thread. The request owner still calls `close()` for cleanup. Clients without this method retain the existing socket-shutdown cancellation path.
 
-Declare `model_aliases` (`{"sonnet": "claude-sonnet-5[1m]"}`) for a catalog models.dev does not know: bare `/model <alias>` and `/model <id-prefix>` resolve inside the process provider first, and `validate_requested_model` accepts a declared id without probing `process://`.
+Declare `model_aliases` (`{"sonnet": "vendorb-sonnet-5[1m]"}`) for a catalog models.dev does not know: bare `/model <alias>` and `/model <id-prefix>` resolve inside the process provider first, and `validate_requested_model` accepts a declared id without probing `process://`.
 
 Explicit external-process delegation retains the selected provider and its protocol when resolving the child command; an executable override alone does not change an external-process provider into ACP.
 
-Native clients may persist private assistant replay in `reasoning_details` with a namespaced `<provider>.native_assistant` type. Declare the identical string in `ProviderProfile.native_reasoning_details_type` (default `None`). Chat Completions request sanitization forwards that carrier only to its declaring profile, including after fallback or model switching; it removes other private carriers even if their source plugin is no longer installed. Standard reasoning details such as OpenRouter's `reasoning.encrypted` remain unchanged. Filtering is request-only: durable history remains intact for returning to the original provider.
+Native clients may persist private assistant replay in `reasoning_details` with a namespaced `<provider>.native_assistant` type. Declare the identical string in `ProviderProfile.native_reasoning_details_type` (default `None`). Chat Completions request sanitization forwards that carrier only to its declaring profile, including after fallback or model switching; it removes other private carriers even if their source plugin is no longer installed. Standard reasoning details such as Vendorc's `reasoning.encrypted` remain unchanged. Filtering is request-only: durable history remains intact for returning to the original provider.
 
 Providers may override `get_model_context_length(model)` with a qualified positive token bound, or return `None` for the existing lookup chain. Explicit configuration and endpoint-scoped overrides take precedence; the provider bound is consulted before generic caches and HTTP probes. Do not confuse a catalog maximum with an account entitlement.
 
@@ -544,14 +544,14 @@ Look at these bundled plugins for idioms:
 
 | Plugin | Why look |
 |---|---|
-| `plugins/model-providers/openrouter/` | Aggregator with provider preferences, public model catalog |
-| `plugins/model-providers/vertex/` | Gemini `thinking_config` translation (OpenAI-compat nested form) |
-| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`, `extra_body.thinking`, top-level `reasoning_effort`, key-prefix `runtime_base_url` |
-| `plugins/model-providers/zai/` | `runtime_base_url` can probe for a regional endpoint and cache successful results |
-| `plugins/model-providers/qwen-oauth/` | Message normalization, `cache_control` injection, VL high-res |
+| `plugins/model-providers/vendorc/` | Aggregator with provider preferences, public model catalog |
+| `plugins/model-providers/vendoro/` | Vendord `thinking_config` translation (OpenAI-compat nested form) |
+| `plugins/model-providers/vendoraf-coding/` | `OMIT_TEMPERATURE`, `extra_body.thinking`, top-level `reasoning_effort`, key-prefix `runtime_base_url` |
+| `plugins/model-providers/vendorbl/` | `runtime_base_url` can probe for a regional endpoint and cache successful results |
+| `plugins/model-providers/vendorag-oauth/` | Message normalization, `cache_control` injection, VL high-res |
 | `plugins/model-providers/nous/` | Attribution tags, "omit reasoning when disabled" |
-| `plugins/model-providers/custom/` | Ollama `num_ctx` + `think: false` quirks |
-| `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`, `fetch_models` returns None (no REST endpoint) |
+| `plugins/model-providers/custom/` | Vendorx `num_ctx` + `think: false` quirks |
+| `plugins/model-providers/vendorn/` | `api_mode="vendorn_converse"`, `fetch_models` returns None (no REST endpoint) |
 
 ## User overrides — replace a built-in without editing the repo
 
@@ -567,7 +567,7 @@ register_provider(ProviderProfile(
     env_vars=("GMI_API_KEY",),
     base_url="https://gmi-staging.internal.example.com/v1",
     auth_type="api_key",
-    default_aux_model="google/gemini-3.1-flash-lite-preview",
+    default_aux_model="google/vendord-3.1-flash-lite-preview",
 ))
 ```
 
@@ -581,15 +581,15 @@ The override also reaches the runtime. Built-in providers have a row in `hermes_
 | `env_vars` (non-URL entries) | `api_key_env_vars` | api-key row and profile sets `env_vars` |
 | `env_vars` (final `*_BASE_URL` / `*_URL` entry) | `base_url_env_var` | profile declares one; otherwise the built-in env var (e.g. `GMI_BASE_URL`) stays |
 
-Only a **user** plugin (`$HERMES_HOME/plugins/model-providers/` or an installed `kind: model-provider` plugin) triggers this; a bundled profile never rewrites a built-in row, and `kimi-coding`, `kimi-coding-cn` and `zai` keep their bespoke credential resolution. A field the profile leaves empty keeps the built-in value. A `*_BASE_URL` env var still wins over both.
+Only a **user** plugin (`$HERMES_HOME/plugins/model-providers/` or an installed `kind: model-provider` plugin) triggers this; a bundled profile never rewrites a built-in row, and `vendoraf-coding`, `vendoraf-coding-cn` and `vendorbl` keep their bespoke credential resolution. A field the profile leaves empty keeps the built-in value. A `*_BASE_URL` env var still wins over both.
 
 ## api_mode selection
 
-Four built-in values are recognized (`chat_completions`, `codex_responses`, `anthropic_messages`, `bedrock_converse`), plus any mode a plugin registers itself. Hermes picks one based on:
+Four built-in values are recognized (`chat_completions`, `codex_responses`, `vendora_messages`, `vendorn_converse`), plus any mode a plugin registers itself. Hermes picks one based on:
 
 1. User explicit override (`config.yaml` `model.api_mode` when set)
-2. OpenCode's per-model dispatch (`opencode_model_api_mode` for Zen and Go)
-3. URL auto-detection — `/anthropic` suffix → `anthropic_messages`, `api.openai.com` → `codex_responses`, `api.x.ai` → `codex_responses`, `/coding` on Kimi domains → `chat_completions`
+2. Vendorv's per-model dispatch (`vendorv_model_api_mode` for Zen and Go)
+3. URL auto-detection — `/vendora` suffix → `vendora_messages`, `api.openai.com` → `codex_responses`, `api.x.ai` → `codex_responses`, `/coding` on Vendoraf domains → `chat_completions`
 4. **Profile `api_mode`** as a fallback when URL detection finds nothing
 5. Default `chat_completions`
 
@@ -619,12 +619,12 @@ Every `api_mode` gate (`determine_api_mode`, runtime resolution, agent construct
 |---|---|---|
 | `api_key` | Single env var carries a static API key | Most providers |
 | `oauth_device_code` | Device-code OAuth flow | Nous Portal; out-of-tree plugins via `auth_handler` |
-| `oauth_external` | User signs in elsewhere, tokens land in `auth.json` | Anthropic OAuth, MiniMax OAuth, Nous Portal; Qwen Portal (legacy: reads `~/.qwen/oauth_creds.json` from older Qwen CLI versions) |
+| `oauth_external` | User signs in elsewhere, tokens land in `auth.json` | Vendora OAuth, Vendorak OAuth, Nous Portal; Vendorag Portal (legacy: reads `~/.vendorag/oauth_creds.json` from older Vendorag CLI versions) |
 | *plugin-defined* | Any other value: login and refresh are provider-owned (`auth_handler`, `refresh_credential`, the credential hooks below); `registry_auth_type` names the auth-registry row when it differs | e.g. `copilot` in the [`github-copilot` labs plugin](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot) |
-| `aws_sdk` | AWS SDK credential chain (IAM role, profile, env) | `bedrock` plugin only |
+| `aws_sdk` | AWS SDK credential chain (IAM role, profile, env) | `vendorn` plugin only |
 | `external_process` | Auth handled by a subprocess the agent spawns (see [External-process providers](#external-process-acp-providers)) | out-of-tree ACP plugins (e.g. `copilot-acp` in the `github-copilot` labs plugin) |
 
-Every profile is mirrored into Hermes' auth registry under the `auth_type` it declares (two exclusions: an `api_key` profile with empty `env_vars`, and the aggregator/user-supplied slugs `openrouter`/`custom` plus the bespoke-refresh built-ins `kimi-coding`/`kimi-coding-cn`/`zai`), so `hermes auth`,
+Every profile is mirrored into Hermes' auth registry under the `auth_type` it declares (two exclusions: an `api_key` profile with empty `env_vars`, and the aggregator/user-supplied slugs `vendorc`/`custom` plus the bespoke-refresh built-ins `vendoraf-coding`/`vendoraf-coding-cn`/`vendorbl`), so `hermes auth`,
 `--provider <name>` and runtime resolution accept it whatever its shape. What differs is who performs the
 login: `api_key` profiles get the built-in key prompt / env-var resolution; every other `auth_type` is
 **provider-owned** — the plugin ships the two hooks below, and a non-api-key profile without an

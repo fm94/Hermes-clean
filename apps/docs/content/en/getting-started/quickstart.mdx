@@ -98,13 +98,13 @@ That logs you in, sets Nous as your provider, and turns on the Tool Gateway in o
 :::
 
 :::info[Setup modes]
-Coming from OpenClaw, Claude Code, Codex CLI or Cursor? When a fresh `hermes setup` finds one of them on your computer it first offers to import your setup (it installs the `agent-importers` plugin for that; see [Import from Other Agents](../user-guide/import-from-other-agents.md)).
+Coming from OpenClaw, Vendorb Code, Codex CLI or Cursor? When a fresh `hermes setup` finds one of them on your computer it first offers to import your setup (it installs the `agent-importers` plugin for that; see [Import from Other Agents](../user-guide/import-from-other-agents.md)).
 
 On a fresh install, `hermes setup` asks one question, **How do you want to power Hermes?**, then gives everything else its recommended default and prints where to go next:
 
 - **Free, start now**: no account and no API key. Runs on the free `nous/welcome` model, once per OS user, when you answer setup yourself in a terminal (never in a container, CI or a scripted run). Shown only when it is available.
 - **Sign in to Nous Portal**: OAuth login, 300+ models plus the [Tool Gateway](../user-guide/features/tool-gateway.mdx) tools, billed to your [Nous Portal subscription](../integrations/nous-portal.md).
-- **Use my own API key or a subscription**: the `hermes model` picker, including ChatGPT/Codex and OpenCode Go subscription logins, Claude, OpenRouter, local models and every other provider.
+- **Use my own API key or a subscription**: the `hermes model` picker, including ChatGPT/Codex and Vendorv Go subscription logins, Vendorb, Vendorc, local models and every other provider.
 - **Full Setup**: walk through every provider, tool, and option yourself.
 - **Blank Slate**: everything starts **off** except the bare minimum needed to run an agent: **provider & model, the File Operations toolset, and the Terminal toolset**. No web, browser, code execution, vision, memory, delegation, cron, skills, plugins, or MCP servers — and compression, checkpoints, smart routing, and memory capture are all disabled. After the minimal baseline is applied, you choose one of two paths: **start with everything disabled** (finish now with the minimal agent), or **walk through all configurations** (opt in to tools, skills, plugins, MCP, and messaging). Pick this when you want a minimal, fully-controlled agent and intend to enable only exactly what you need.
 
@@ -118,48 +118,48 @@ Good defaults:
 | Provider | What it is | How to set up |
 |----------|-----------|---------------|
 | **Nous Portal** | Subscription-based, zero-config | OAuth login via `hermes model` |
-| **OpenAI Codex** | ChatGPT or Codex subscription, uses Codex models | Device code auth via `hermes model` → **ChatGPT or Codex Subscription** |
-| **Anthropic** | Claude models directly — Max plan + extra usage credits (OAuth), or API key for pay-per-token | `hermes model` → OAuth login (requires Max + extra credits), or an Anthropic API key |
-| **OpenRouter** | Multi-provider routing across many models | Enter your API key |
-| **Fireworks AI** | Direct OpenAI-compatible model API | Set `FIREWORKS_API_KEY` |
-| **Z.AI** | GLM / Zhipu-hosted models | Set `GLM_API_KEY` / `ZAI_API_KEY` (also accepts `Z_AI_API_KEY`) |
-| **Kimi / Moonshot** | Moonshot-hosted coding and chat models | Set `KIMI_API_KEY` (or the Kimi-Coding-specific `KIMI_CODING_API_KEY`) |
-| **Kimi / Moonshot China** | China-region Moonshot endpoint | Set `KIMI_CN_API_KEY` |
-| **Arcee AI** | Trinity models | Set `ARCEEAI_API_KEY` |
+| **Vendorac** | ChatGPT or Codex subscription, uses Codex models | Device code auth via `hermes model` → **ChatGPT or Codex Subscription** |
+| **Vendora** | Vendorb models directly — Max plan + extra usage credits (OAuth), or API key for pay-per-token | `hermes model` → OAuth login (requires Max + extra credits), or an Vendora API key |
+| **Vendorc** | Multi-provider routing across many models | Enter your API key |
+| **Vendork AI** | Direct OpenAI-compatible model API | Set `VENDORK_API_KEY` |
+| **Z.AI** | VENDORAJ / Vendorai-hosted models | Set `VENDORAJ_API_KEY` / `VENDORBL_API_KEY` (also accepts `Z_AI_API_KEY`) |
+| **Vendoraf / Vendorae** | Vendorae-hosted coding and chat models | Set `VENDORAF_API_KEY` (or the Vendoraf-Coding-specific `VENDORAF_CODING_API_KEY`) |
+| **Vendoraf / Vendorae China** | China-region Vendorae endpoint | Set `VENDORAF_CN_API_KEY` |
+| **Vendorbm AI** | Trinity models | Set `VENDORBMAI_API_KEY` |
 | **GMI Cloud** | Multi-model direct API | Set `GMI_API_KEY` |
 | **Actual Computer** | Your own hardware as a private inference cluster — hosted relay or local daemon | Set `ACTUAL_API_KEY` (relay) or `ACTUAL_BASE_URL=http://127.0.0.1:8080` (local, no key) |
-| **MiniMax (OAuth)** | MiniMax frontier model via browser OAuth — no API key needed (model name in `hermes_cli/models.py` may change between releases) | `hermes model` → MiniMax (OAuth) |
-| **MiniMax** | International MiniMax endpoint | Set `MINIMAX_API_KEY` |
-| **MiniMax China** | China-region MiniMax endpoint | Set `MINIMAX_CN_API_KEY` |
-| **Alibaba Cloud** | Qwen models via DashScope | Set `DASHSCOPE_API_KEY` (Qwen Coding Plan also accepts `ALIBABA_CODING_PLAN_API_KEY`) |
-| **Hugging Face** | 20+ open models via unified router (Qwen, DeepSeek, Kimi, etc.) | Set `HF_TOKEN` |
-| **AWS Bedrock** | Claude, Nova, Llama, DeepSeek via native Converse API | IAM role or `aws configure` ([guide](../guides/aws-bedrock.md)) |
-| **Azure Foundry** | Azure AI Foundry-hosted models | Set `AZURE_FOUNDRY_API_KEY` + `AZURE_FOUNDRY_BASE_URL` |
-| **Google (Google AI Ultra plan or Gemini API key)** | Gemini models from Google via your Google AI Ultra plan or a Gemini API key | `hermes model` → `Sign in with Google (AI Ultra)`, or set `GOOGLE_API_KEY` / `GEMINI_API_KEY` ([guide](../guides/google-gemini.md)) |
-| **xAI** | Grok models via direct API | Set `XAI_API_KEY` |
-| **xAI Grok OAuth** | SuperGrok / Premium+ subscription, no API key needed | `hermes model` → xAI Grok OAuth |
-| **NovitaAI** | Multi-model API gateway | Set `NOVITA_API_KEY` |
-| **Ramp Router** | Responses-native LLM gateway routing across OpenAI/Anthropic/xAI/... | Set `RAMP_ROUTER_API_KEY` |
-| **Nebius Token Factory** | Open models on Nebius AI cloud | Set `NEBIUS_API_KEY` |
-| **StepFun** | Step Plan models | Set `STEPFUN_API_KEY` |
-| **Xiaomi MiMo** | Xiaomi-hosted models | Set `XIAOMI_API_KEY` |
-| **Tencent TokenHub** | Tencent-hosted models | Set `TOKENHUB_API_KEY` |
-| **Tencent TokenPlan** | Tencent Hy models via Anthropic-style endpoint | Set `TOKENPLAN_API_KEY` |
-| **Ollama Cloud** | Managed Ollama-hosted models | Set `OLLAMA_API_KEY` |
-| **LM Studio** | Local desktop app exposing an OpenAI-compatible API | Set `LM_API_KEY` (and `LM_BASE_URL` if non-default) |
-| **Qwen OAuth** | Discontinued (free tier ended 2026-04-15); use Alibaba Cloud (Token Plan / Coding Plan) or Qwen Cloud | Existing Qwen CLI token only |
-| **Kilo Code** | KiloCode-hosted models | Set `KILOCODE_API_KEY` |
-| **OpenCode Zen** | Pay-as-you-go access to curated models | Set `OPENCODE_ZEN_API_KEY` |
-| **OpenCode Go** | $10/month subscription for open models | Set `OPENCODE_GO_API_KEY` |
-| **DeepSeek** | Direct DeepSeek API access | Set `DEEPSEEK_API_KEY` |
-| **NVIDIA NIM** | Nemotron models via build.nvidia.com or local NIM | Set `NVIDIA_API_KEY` (optional: `NVIDIA_BASE_URL`) |
+| **Vendorak (OAuth)** | Vendorak frontier model via browser OAuth — no API key needed (model name in `hermes_cli/models.py` may change between releases) | `hermes model` → Vendorak (OAuth) |
+| **Vendorak** | International Vendorak endpoint | Set `VENDORAK_API_KEY` |
+| **Vendorak China** | China-region Vendorak endpoint | Set `VENDORAK_CN_API_KEY` |
+| **Vendorap Cloud** | Vendorag models via Vendorah | Set `VENDORAH_API_KEY` (Vendorag Coding Plan also accepts `VENDORAP_CODING_PLAN_API_KEY`) |
+| **Vendorm** | 20+ open models via unified router (Vendorag, Vendorad, Vendoraf, etc.) | Set `HF_TOKEN` |
+| **AWS Vendorn** | Vendorb, Nova, Llama, Vendorad via native Converse API | IAM role or `aws configure` ([guide](../guides/aws-vendorn.md)) |
+| **Vendorp Foundry** | Vendorp AI Foundry-hosted models | Set `VENDORP_FOUNDRY_API_KEY` + `VENDORP_FOUNDRY_BASE_URL` |
+| **Google (Google AI Ultra plan or Vendord API key)** | Vendord models from Google via your Google AI Ultra plan or a Vendord API key | `hermes model` → `Sign in with Google (AI Ultra)`, or set `GOOGLE_API_KEY` / `VENDORD_API_KEY` ([guide](../guides/google-vendord.md)) |
+| **vendorf** | Vendore models via direct API | Set `VENDORF_API_KEY` |
+| **vendorf Vendore OAuth** | SuperVendore / Premium+ subscription, no API key needed | `hermes model` → vendorf Vendore OAuth |
+| **VendorrAI** | Multi-model API gateway | Set `VENDORR_API_KEY` |
+| **Ramp Router** | Responses-native LLM gateway routing across OpenAI/Vendora/vendorf/... | Set `RAMP_ROUTER_API_KEY` |
+| **Vendors Token Factory** | Open models on Vendors AI cloud | Set `VENDORS_API_KEY` |
+| **Vendoral** | Step Plan models | Set `VENDORAL_API_KEY` |
+| **Vendorax Vendoram** | Vendorax-hosted models | Set `VENDORAX_API_KEY` |
+| **Vendoraq TokenHub** | Vendoraq-hosted models | Set `TOKENHUB_API_KEY` |
+| **Vendoraq TokenPlan** | Vendoraq Hy models via Vendora-style endpoint | Set `TOKENPLAN_API_KEY` |
+| **Vendorx Cloud** | Managed Vendorx-hosted models | Set `VENDORX_API_KEY` |
+| **Vendory** | Local desktop app exposing an OpenAI-compatible API | Set `LM_API_KEY` (and `LM_BASE_URL` if non-default) |
+| **Vendorag OAuth** | Discontinued (free tier ended 2026-04-15); use Vendorap Cloud (Token Plan / Coding Plan) or Vendorag Cloud | Existing Vendorag CLI token only |
+| **Kilo Code** | Vendoru-hosted models | Set `VENDORU_API_KEY` |
+| **Vendorv Zen** | Pay-as-you-go access to curated models | Set `VENDORV_ZEN_API_KEY` |
+| **Vendorv Go** | $10/month subscription for open models | Set `VENDORV_GO_API_KEY` |
+| **Vendorad** | Direct Vendorad API access | Set `VENDORAD_API_KEY` |
+| **VENDORQ NIM** | Nemotron models via build.vendorq.com or local NIM | Set `VENDORQ_API_KEY` (optional: `VENDORQ_BASE_URL`) |
 | **Vercel AI Gateway** | Vercel AI Gateway routing | Set `AI_GATEWAY_API_KEY` |
-| **Custom Endpoint** | VLLM, SGLang, Ollama, or any OpenAI-compatible API | Set base URL + API key |
+| **Custom Endpoint** | VLLM, SGLang, Vendorx, or any OpenAI-compatible API | Set base URL + API key |
 
 For most first-time users: choose a provider, accept the defaults unless you know why you're changing them. The full provider catalog with env vars and setup steps lives on the [Providers](../integrations/providers.md) page.
 
 :::caution[Minimum context: 64K tokens]
-Hermes Agent requires a model with at least **64,000 tokens** of context. Models with smaller windows cannot maintain enough working memory for multi-step tool-calling workflows and will be rejected at startup. Most hosted models (Claude, GPT, Gemini, Qwen, DeepSeek) meet this easily. If you're running a local model, set its context size to at least 64K (e.g. `--ctx-size 65536` for llama.cpp or `-c 65536` for Ollama).
+Hermes Agent requires a model with at least **64,000 tokens** of context. Models with smaller windows cannot maintain enough working memory for multi-step tool-calling workflows and will be rejected at startup. Most hosted models (Vendorb, GPT, Vendord, Vendorag, Vendorad) meet this easily. If you're running a local model, set its context size to at least 64K (e.g. `--ctx-size 65536` for llama.cpp or `-c 65536` for Vendorx).
 :::
 
 :::tip
@@ -176,9 +176,9 @@ Hermes separates secrets from normal config:
 The easiest way to set values correctly is through the CLI:
 
 ```bash
-hermes config set model anthropic/claude-opus-4.6
+hermes config set model vendora/vendorb-opus-4.6
 hermes config set terminal.backend docker
-hermes config set OPENROUTER_API_KEY sk-or-...
+hermes config set VENDORC_API_KEY sk-or-...
 ```
 
 The right value goes to the right file automatically.

@@ -3,7 +3,7 @@
 These cover the bug where `/model ...` stored a session override, but fresh
 agent constructions still resolved model/provider from global config/runtime.
 That let helper agents (and cache-miss main agents) route GPT-5.4 to the wrong
-provider, e.g. Nous instead of OpenAI Codex.
+provider, e.g. Nous instead of Vendorac.
 """
 
 import asyncio
@@ -65,7 +65,7 @@ def _make_runner():
 def _codex_override():
     return {
         "model": "gpt-5.4",
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "api_key": "***",
         "base_url": "https://chatgpt.com/backend-api/codex",
         "api_mode": "codex_responses",
@@ -81,9 +81,9 @@ def _explode_runtime_resolution():
 def test_gateway_auth_fallback_uses_fallback_model_from_config(tmp_path, monkeypatch):
     """Regression: fallback provider must not inherit the primary model.
 
-    If primary openai-codex auth fails and fallback_providers selects
-    OpenRouter/minimax, the gateway must instantiate AIAgent with the fallback
-    model, not the primary config model (e.g. gpt-5.5). Otherwise OpenRouter
+    If primary vendorac auth fails and fallback_providers selects
+    Vendorc/vendorak, the gateway must instantiate AIAgent with the fallback
+    model, not the primary config model (e.g. gpt-5.5). Otherwise Vendorc
     receives an unintended GPT request.
     """
     config = tmp_path / "config.yaml"
@@ -91,10 +91,10 @@ def test_gateway_auth_fallback_uses_fallback_model_from_config(tmp_path, monkeyp
         """
 model:
   default: gpt-5.5
-  provider: openai-codex
+  provider: vendorac
 fallback_providers:
-  - provider: openrouter
-    model: minimax/minimax-m2.7
+  - provider: vendorc
+    model: vendorak/vendorak-m2.7
 """.lstrip(),
         encoding="utf-8",
     )
@@ -102,16 +102,16 @@ fallback_providers:
 
     def fake_resolve_runtime_provider(*, requested=None, explicit_base_url=None, explicit_api_key=None,
                                       target_model=None):
-        if requested in {None, "", "openai-codex"}:
+        if requested in {None, "", "vendorac"}:
             from hermes_cli.auth import AuthError
             raise AuthError("No Codex credentials stored. Run `hermes auth` to authenticate.")
-        assert requested == "openrouter"
+        assert requested == "vendorc"
         # The fallback rung is resolved against the model it will send, not the primary default.
-        assert target_model == "minimax/minimax-m2.7"
+        assert target_model == "vendorak/vendorak-m2.7"
         return {
-            "api_key": "sk-openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
-            "provider": "openrouter",
+            "api_key": "sk-vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
+            "provider": "vendorc",
             "api_mode": "chat_completions",
             "command": None,
             "args": [],
@@ -126,13 +126,13 @@ fallback_providers:
     model, runtime_kwargs = runner._resolve_session_agent_runtime(
         session_key="agent:main:telegram:group:-1003715515980:63",
         user_config={
-            "model": {"default": "gpt-5.5", "provider": "openai-codex"},
-            "fallback_providers": [{"provider": "openrouter", "model": "minimax/minimax-m2.7"}],
+            "model": {"default": "gpt-5.5", "provider": "vendorac"},
+            "fallback_providers": [{"provider": "vendorc", "model": "vendorak/vendorak-m2.7"}],
         },
     )
 
-    assert model == "minimax/minimax-m2.7"
-    assert runtime_kwargs["provider"] == "openrouter"
-    assert runtime_kwargs["api_key"] == "sk-openrouter"
+    assert model == "vendorak/vendorak-m2.7"
+    assert runtime_kwargs["provider"] == "vendorc"
+    assert runtime_kwargs["api_key"] == "sk-vendorc"
 
 

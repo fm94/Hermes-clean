@@ -129,7 +129,7 @@ def _declared_entry_home(tmp_path, monkeypatch, entry):
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
-        "model": {"provider": "openrouter", "default": "x/y"},
+        "model": {"provider": "vendorc", "default": "x/y"},
         "providers": {"litellm": {"name": "my litellm", "base_url": "https://proxy.example.test/v1", **entry}},
     }))
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -163,7 +163,7 @@ def test_cached_client_is_reused_for_a_declared_key_cmd(tmp_path, monkeypatch):
     first, _ = ac._get_cached_client("custom", model="m", base_url="https://proxy.example.test/v1")
     second, _ = ac._get_cached_client("custom", model="m", base_url="https://proxy.example.test/v1")
     (tmp_path / ".hermes" / "config.yaml").write_text(yaml.safe_dump({
-        "model": {"provider": "openrouter", "default": "x/y"},
+        "model": {"provider": "vendorc", "default": "x/y"},
         "providers": {"litellm": {"name": "my litellm", "base_url": "https://proxy.example.test/v1",
                                   "key_cmd": f'"{sys.executable}" "{helper}" --rotated'}},
     }))
@@ -203,16 +203,16 @@ def test_cached_client_lookup_never_selects_from_the_entry_pool(tmp_path, monkey
     assert len(selects) == 1
 
 
-def test_dual_surface_anthropic_entry_gets_its_own_key(tmp_path, monkeypatch):
-    """An entry declaring an ``/anthropic`` URL owns that URL: the plain client's base is rewritten to
+def test_dual_surface_vendora_entry_gets_its_own_key(tmp_path, monkeypatch):
+    """An entry declaring an ``/vendora`` URL owns that URL: the plain client's base is rewritten to
     ``/v1``, but ownership is looked up on the URL the route names, so the entry's key is sent."""
     import agent.auxiliary_client as ac
 
-    url = "https://api.minimax.io/anthropic"
+    url = "https://api.vendorak.io/vendora"
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
-        "model": {"provider": "openrouter", "default": "x/y"},
+        "model": {"provider": "vendorc", "default": "x/y"},
         "providers": {"mm-plan": {"name": "mm plan", "base_url": url, "key_env": "MM_KEY"}},
     }))
     monkeypatch.setenv("HERMES_HOME", str(home))

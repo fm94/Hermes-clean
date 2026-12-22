@@ -21,7 +21,7 @@ def _mock_nous_mandatory_caps(monkeypatch, model: str) -> None:
 
 
 def test_title_generation_on_mandatory_nous_model_drops_task_extra_body_reasoning_effort(monkeypatch):
-    _mock_nous_mandatory_caps(monkeypatch, "google/gemini-4-neon")
+    _mock_nous_mandatory_caps(monkeypatch, "google/vendord-4-neon")
     monkeypatch.setattr(
         aux, "_get_auxiliary_task_config",
         lambda _task: {"provider": "auto", "model": "", "extra_body": {"reasoning_effort": "xhigh"}},
@@ -31,7 +31,7 @@ def test_title_generation_on_mandatory_nous_model_drops_task_extra_body_reasonin
     extra_body["response_format"] = _TITLE_RESPONSE_FORMAT
     kwargs = aux._build_call_kwargs(
         provider="nous",
-        model="google/gemini-4-neon",
+        model="google/vendord-4-neon",
         messages=[{"role": "user", "content": "Summarize this thread"}],
         max_tokens=512,
         temperature=None,
@@ -55,7 +55,7 @@ def test_title_generation_on_mandatory_nous_model_drops_task_extra_body_reasonin
             "id": "chatcmpl-test",
             "object": "chat.completion",
             "created": 1700000000,
-            "model": "google/gemini-4-neon",
+            "model": "google/vendord-4-neon",
             "choices": [{"index": 0, "message": {"role": "assistant", "content": '{"title": "Thread Summary"}'}, "finish_reason": "stop"}],
         })
 
@@ -72,7 +72,7 @@ def test_title_generation_on_mandatory_nous_model_drops_task_extra_body_reasonin
     assert body["reasoning"] == {"enabled": True, "effort": "low"}
 
 
-def test_disabled_caller_drops_extra_body_reasoning_keys_on_openrouter(monkeypatch):
+def test_disabled_caller_drops_extra_body_reasoning_keys_on_vendorc(monkeypatch):
     monkeypatch.setattr(
         aux, "_get_auxiliary_task_config",
         lambda _task: {
@@ -85,12 +85,12 @@ def test_disabled_caller_drops_extra_body_reasoning_keys_on_openrouter(monkeypat
     )
 
     kwargs = aux._build_call_kwargs(
-        provider="openrouter",
-        model="deepseek/deepseek-v4.1-flash",
+        provider="vendorc",
+        model="vendorad/vendorad-v4.1-flash",
         messages=[{"role": "user", "content": "hi"}],
         extra_body=aux._get_task_extra_body("title_generation"),
         reasoning_config={"enabled": False},
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         task="title_generation",
     )
 
@@ -145,7 +145,7 @@ def test_floored_custom_route_still_drops_caller_extra_body_reasoning(monkeypatc
     [
         (
             "nous",
-            "google/gemini-4-neon",
+            "google/vendord-4-neon",
             "https://inference-api.nousresearch.com/v1",
             None,
             {"enabled": True, "effort": "medium"},
@@ -165,14 +165,14 @@ def test_floored_custom_route_still_drops_caller_extra_body_reasoning(monkeypatc
             {"enabled": True, "effort": "medium"},
         ),
         (
-            "vertex",
-            "google/gemini-3-flash",
+            "vendoro",
+            "google/vendord-3-flash",
             "https://aiplatform.googleapis.com/v1/projects/p/locations/global/endpoints/openapi",
             None,
             None,
         ),
     ],
-    ids=["nous", "custom", "no-profile", "vertex"],
+    ids=["nous", "custom", "no-profile", "vendoro"],
 )
 def test_explicit_enabled_reasoning_config_drops_conflicting_extra_body_reasoning_effort(
     provider, model, base_url, expected_top, expected_extra,
@@ -198,7 +198,7 @@ def test_explicit_enabled_reasoning_config_drops_conflicting_extra_body_reasonin
         assert "reasoning" not in eb
     else:
         assert eb["reasoning"] == expected_extra
-    if provider == "vertex":
+    if provider == "vendoro":
         assert "thinking_config" in eb["extra_body"]["google"]
 
 
@@ -208,12 +208,12 @@ def test_inherited_custom_endpoint_extra_body_reasoning_effort_does_not_conflict
         side_effect=lambda eb, *_args: {**(eb or {}), "reasoning_effort": "xhigh"},
     ):
         kwargs = aux._build_call_kwargs(
-            provider="openrouter",
-            model="deepseek/deepseek-v4.1-flash",
+            provider="vendorc",
+            model="vendorad/vendorad-v4.1-flash",
             messages=[{"role": "user", "content": "hi"}],
             extra_body={"response_format": _TITLE_RESPONSE_FORMAT},
             reasoning_config={"enabled": False},
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             task="title_generation",
         )
 
@@ -225,7 +225,7 @@ def test_inherited_custom_endpoint_extra_body_reasoning_effort_does_not_conflict
 def test_no_reasoning_config_preserves_explicit_extra_body_controls():
     nous_kwargs = aux._build_call_kwargs(
         provider="nous",
-        model="google/gemini-4-neon",
+        model="google/vendord-4-neon",
         messages=[{"role": "user", "content": "hi"}],
         extra_body={"reasoning_effort": "xhigh"},
         reasoning_config=None,
@@ -235,12 +235,12 @@ def test_no_reasoning_config_preserves_explicit_extra_body_controls():
     assert nous_kwargs["extra_body"]["reasoning_effort"] == "xhigh"
     assert "reasoning" not in nous_kwargs["extra_body"]
 
-    deepseek_kwargs = aux._build_call_kwargs(
-        provider="deepseek",
-        model="deepseek-v4-flash",
+    vendorad_kwargs = aux._build_call_kwargs(
+        provider="vendorad",
+        model="vendorad-v4-flash",
         messages=[{"role": "user", "content": "hi"}],
         extra_body={"thinking": {"type": "disabled"}},
         reasoning_config=None,
         task="compression",
     )
-    assert deepseek_kwargs["extra_body"]["thinking"] == {"type": "disabled"}
+    assert vendorad_kwargs["extra_body"]["thinking"] == {"type": "disabled"}

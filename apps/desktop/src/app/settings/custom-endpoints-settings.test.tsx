@@ -255,13 +255,13 @@ describe('CustomEndpointsSettings', () => {
   it('hydrates the API mode from a saved endpoint', async () => {
     getCustomEndpoints.mockResolvedValue({
       ...savedResponse,
-      endpoints: [{ ...savedResponse.endpoints[0], api_mode: 'anthropic_messages' }]
+      endpoints: [{ ...savedResponse.endpoints[0], api_mode: 'vendora_messages' }]
     })
 
     render(<CustomEndpointsSettings />)
 
     await screen.findByText('Profile A')
-    expect(screen.getByRole('button', { name: 'Anthropic Messages' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Vendora Messages' }).getAttribute('aria-pressed')).toBe('true')
   })
 
   it('drops a pending save completion after its profile-scoped view unmounts', async () => {

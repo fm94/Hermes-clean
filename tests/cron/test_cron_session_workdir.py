@@ -20,7 +20,7 @@ from persistence_assembly import open_persistence, profile_scope
 _RUNTIME = {
     "api_key": "test-key",
     "base_url": "https://example.invalid/v1",
-    "provider": "openrouter",
+    "provider": "vendorc",
     "api_mode": "chat_completions",
 }
 

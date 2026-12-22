@@ -184,7 +184,7 @@ class _CaptureXApiKeyHandler(BaseHTTPRequestHandler):
 
 def test_iron_proxy_swaps_x_api_key_header_end_to_end(hermes_home, monkeypatch):
     """Header-auth providers: the secrets transform must swap the proxy
-    token out of a NON-Authorization header (x-api-key — the Anthropic
+    token out of a NON-Authorization header (x-api-key — the Vendora
     native scheme) on the pinned binary."""
 
     if not __import__("shutil").which("curl"):
@@ -203,7 +203,7 @@ def test_iron_proxy_swaps_x_api_key_header_end_to_end(hermes_home, monkeypatch):
 
         real_secret = "sk-ant-real-value-cafebabe"
         monkeypatch.setenv("TEST_XAPI_KEY", real_secret)
-        proxy_token = ip.mint_proxy_token("anthropic")
+        proxy_token = ip.mint_proxy_token("vendora")
 
         mapping = ip.TokenMapping(
             proxy_token=proxy_token,

@@ -1056,35 +1056,35 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
     launch, mirrored = tmp_path / "launch", tmp_path / "mirrored"
     launch.mkdir()
     mirrored.mkdir()
-    (launch / ".env").write_text("OPENROUTER_API_KEY=sk-launch\n", encoding="utf-8")
+    (launch / ".env").write_text("VENDORC_API_KEY=sk-launch\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(launch))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     set_multiplex_active(True)  # pins the launch home
     monkeypatch.setenv("HERMES_HOME", str(mirrored))
 
     env = bot_relay.delivery_env(None, None)
     assert env["HERMES_HOME"] == str(launch)
-    assert env["OPENROUTER_API_KEY"] == "sk-launch"
+    assert env["VENDORC_API_KEY"] == "sk-launch"
 
-    token = set_secret_scope({"OPENROUTER_API_KEY": "sk-bound"})
+    token = set_secret_scope({"VENDORC_API_KEY": "sk-bound"})
     try:
-        assert bot_relay.delivery_env(None, None)["OPENROUTER_API_KEY"] == "sk-bound"
+        assert bot_relay.delivery_env(None, None)["VENDORC_API_KEY"] == "sk-bound"
     finally:
         reset_secret_scope(token)
 
-    (mirrored / ".env").write_text("OPENROUTER_API_KEY=sk-override\n", encoding="utf-8")
+    (mirrored / ".env").write_text("VENDORC_API_KEY=sk-override\n", encoding="utf-8")
     home_token = set_hermes_home_override(str(mirrored))
     try:
         env = bot_relay.delivery_env(None, None)
-        assert (env["HERMES_HOME"], env["OPENROUTER_API_KEY"]) == (str(mirrored), "sk-override")
+        assert (env["HERMES_HOME"], env["VENDORC_API_KEY"]) == (str(mirrored), "sk-override")
     finally:
         reset_hermes_home_override(home_token)
 
 
 def test_delivery_env_single_profile_host_passes_the_process_env_through(tmp_path, monkeypatch):
     """Without multiplex nothing is pinned or overlaid: the child sees the process env as before."""
-    (tmp_path / ".env").write_text("OPENROUTER_API_KEY=from-dotenv\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("VENDORC_API_KEY=from-dotenv\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "from-shell")
+    monkeypatch.setenv("VENDORC_API_KEY", "from-shell")
 
-    assert bot_relay.delivery_env(None, None)["OPENROUTER_API_KEY"] == "from-shell"
+    assert bot_relay.delivery_env(None, None)["VENDORC_API_KEY"] == "from-shell"

@@ -27,7 +27,7 @@ Hermes 会记住你的偏好，检索过去的对话，并将复杂任务的处�
 <details>
 <summary><strong>Hermes 能做什么？</strong></summary>
 
-支持任意模型——[Nous Portal](https://portal.nousresearch.com)、[OpenRouter](https://openrouter.ai)（200+ 模型）、[NVIDIA NIM](https://build.nvidia.com)（Nemotron）、[小米 MiMo](https://platform.xiaomimimo.com)、[z.ai/GLM](https://z.ai)、[Kimi/Moonshot](https://platform.moonshot.ai)、[MiniMax](https://www.minimax.io)、[Hugging Face](https://huggingface.co)、OpenAI，或自定义端点。使用 `hermes model` 即可切换——无需改代码，无锁定。
+支持任意模型——[Nous Portal](https://portal.nousresearch.com)、[Vendorc](https://vendorc.ai)（200+ 模型）、[VENDORQ NIM](https://build.vendorq.com)（Nemotron）、[小米 Vendoram](https://platform.vendoraxvendoram.com)、[z.ai/VENDORAJ](https://z.ai)、[Vendoraf/Vendorae](https://platform.vendorae.ai)、[Vendorak](https://www.vendorak.io)、[Vendorm](https://vendorm.co)、OpenAI，或自定义端点。使用 `hermes model` 即可切换——无需改代码，无锁定。
 
 <table>
 <tr><td><b>真正的终端界面</b></td><td>完整的 TUI，支持多行编辑、斜杠命令自动补全、对话历史、中断重定向和流式工具输出。</td></tr>
@@ -178,7 +178,7 @@ Hermes 有两种入口：用 `hermes` 启动终端 UI，或运行网关从 Teleg
 **安装后任意时间：**
 
 ```bash
-hermes plugins install agent-importers  # 一次即可：支持 OpenClaw、Claude Code、Codex 和 Cursor
+hermes plugins install agent-importers  # 一次即可：支持 OpenClaw、Vendorb Code、Codex 和 Cursor
 hermes claw migrate              # 交互式迁移（完整预设）
 hermes claw migrate --dry-run    # 预览将要迁移的内容
 hermes claw migrate --preset user-data   # 仅迁移用户数据，不含密钥
@@ -191,7 +191,7 @@ hermes claw migrate --overwrite  # 覆盖已有冲突
 - **技能** — 用户创建的技能 → `~/.hermes/skills/openclaw-imports/`
 - **命令白名单** — 审批模式
 - **消息设置** — 平台配置、允许用户、工作目录
-- **API 密钥** — 白名单中的密钥（Telegram、OpenRouter、OpenAI、Anthropic、ElevenLabs）
+- **API 密钥** — 白名单中的密钥（Telegram、Vendorc、OpenAI、Vendora、Vendorz）
 - **TTS 资产** — 工作区音频文件
 - **工作区指令** — AGENTS.md（使用 `--workspace-target`）
 

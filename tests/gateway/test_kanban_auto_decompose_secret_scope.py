@@ -23,14 +23,14 @@ def _dispatcher():
 def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkeypatch, tmp_path):
     import hermes_cli
 
-    (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=launch-profile-key\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("VENDORA_API_KEY=launch-profile-key\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(kwd, "_board_slugs", lambda kb: ["default"])
 
     seen = {}
 
     def fake_decompose(task_id, author=None):
-        seen["value"] = ss.get_secret("ANTHROPIC_API_KEY")
+        seen["value"] = ss.get_secret("VENDORA_API_KEY")
         return SimpleNamespace(ok=True, fanout=False, child_ids=None, reason=None)
 
     fake = SimpleNamespace(list_triage_ids=lambda: ["t1"], decompose_task=fake_decompose)

@@ -77,7 +77,7 @@ def _respond(agent, request):
     return pcl.get_prompt_cache_warmer(agent).start(request, SimpleNamespace(usage=usage))
 
 
-@pytest.mark.parametrize("model, cap", [("deepseek/deepseek-v4-flash", 1), ("openai/gpt-5.6-luna", 16)])
+@pytest.mark.parametrize("model, cap", [("vendorad/vendorad-v4-flash", 1), ("openai/gpt-5.6-luna", 16)])
 def test_an_openai_spec_route_is_warmed_at_25_minutes_and_replayed_with_the_smallest_accepted_cap(model, cap):
     agent = _agent(model)
     request = {"model": model, "max_tokens": 4096, "stream": True, "messages": [
@@ -98,10 +98,10 @@ def test_a_mid_chat_route_switch_makes_the_next_request_offload_first():
     there, so the turn-start offload runs before the first request on the new route."""
     from agent.prompt_cache_clock import prompt_cache_is_cold
 
-    agent = _agent("deepseek/deepseek-v4-flash")
+    agent = _agent("vendorad/vendorad-v4-flash")
     _respond(agent, {"model": agent.model, "messages": [{"role": "user", "content": "hi"}]})
     assert prompt_cache_is_cold(agent) is False
-    agent.model = "z-ai/glm-5.1"
+    agent.model = "z-ai/vendoraj-5.1"
     assert prompt_cache_is_cold(agent) is True
 
 

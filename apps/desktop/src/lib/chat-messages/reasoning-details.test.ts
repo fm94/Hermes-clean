@@ -56,7 +56,7 @@ describe('reasoning-details display text', () => {
     // native text blocks and a projection that repeat the public answer.
     const carrier = JSON.stringify([
       {
-        type: 'claude-subscription-directsdk-experimental.native_assistant',
+        type: 'vendorb-subscription-directsdk-experimental.native_assistant',
         version: 1,
         messages: [
           {

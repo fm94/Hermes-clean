@@ -126,8 +126,8 @@ def test_the_driven_tab_wins_across_every_saved_origin_of_the_item(supervisor):
 
 @pytest.mark.platforms("linux", "macos")
 @pytest.mark.parametrize(("owners", "expected"), [
-    ({"BH_OWNER": "selected", "CLAUDE_CODE_SESSION_ID": "parent"}, "selected"),
-    ({"CLAUDE_CODE_SESSION_ID": "parent", "CODEX_THREAD_ID": "thread"}, "parent"),
+    ({"BH_OWNER": "selected", "VENDORB_CODE_SESSION_ID": "parent"}, "selected"),
+    ({"VENDORB_CODE_SESSION_ID": "parent", "CODEX_THREAD_ID": "thread"}, "parent"),
     ({"CODEX_THREAD_ID": "thread"}, "thread"),
     ({}, "default"),
 ])

@@ -24,10 +24,10 @@ def test_auto_resolved_summary_model_falls_back_to_main_on_empty_content():
         calls["n"] += 1
         if calls["n"] == 1:
             # First (auto) attempt: a proxy channel answers 200 with empty content.
-            kwargs["route_info"].update(provider="openrouter", model="z-ai/glm-5.3")
+            kwargs["route_info"].update(provider="vendorc", model="z-ai/vendoraj-5.3")
             return {"choices": [{"message": {"content": "   "}}]}
         # Main-model retry succeeds.
-        kwargs["route_info"].update(provider="openrouter", model="main-model")
+        kwargs["route_info"].update(provider="vendorc", model="main-model")
         ok = MagicMock()
         ok.choices = [MagicMock()]
         ok.choices[0].message.content = "summary via main model"
@@ -43,7 +43,7 @@ def test_auto_resolved_summary_model_falls_back_to_main_on_empty_content():
     assert mock_call.call_args_list[1].kwargs.get("model") == "main-model"
     assert result is not None and "summary via main model" in result
     # The model that actually failed (the auto-resolved one) is recorded for the user warning.
-    assert c._last_aux_model_failure_model == "z-ai/glm-5.3"
+    assert c._last_aux_model_failure_model == "z-ai/vendoraj-5.3"
 
 
 def test_fallback_records_the_explicit_failed_model():

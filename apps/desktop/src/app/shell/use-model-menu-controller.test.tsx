@@ -13,7 +13,7 @@ import { useModelMenuController } from './use-model-menu-controller'
 
 it('a level picked while a reply streams applies from the next message instead of failing (MP-24)', async () => {
   $activeSessionId.set('runtime-1')
-  $currentModel.set('gemini-3.1-pro')
+  $currentModel.set('vendord-3.1-pro')
   $currentProvider.set('google')
   $notifications.set([])
 
@@ -36,7 +36,7 @@ it('a level picked while a reply streams applies from the next message instead o
 
   result.current.controller.setOptions(
     { effort: 'high' },
-    { isActive: true, model: 'gemini-3.1-pro', provider: 'google' }
+    { isActive: true, model: 'vendord-3.1-pro', provider: 'google' }
   )
 
   await waitFor(() =>
@@ -49,7 +49,7 @@ it('a level picked while a reply streams applies from the next message instead o
 
 it.each([false, true])('applies family options to a large-context pick (reconciled: %s)', async reconciled => {
   const sessionId = 'large-context'
-  const row = { isActive: true, model: 'gpt-6-sol', provider: 'openai-codex' }
+  const row = { isActive: true, model: 'gpt-6-sol', provider: 'vendorac' }
   const pick = { model: `${row.model}-900k`, provider: row.provider }
   const live = reconciled ? { model: 'resolved-model', provider: 'resolved-provider' } : pick
   const key = modelPickKey(sessionId, undefined, 'default')

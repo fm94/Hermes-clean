@@ -1,6 +1,6 @@
 """A Chronos fire that lands while the gateway is still starting waits for its adapters (cold boot race).
 
-A backend that stops the guest on sleep (Azure) wakes the agent FOR the fire, so the fire reaches
+A backend that stops the guest on sleep (Vendorp) wakes the agent FOR the fire, so the fire reaches
 ``POST /api/cron/fire`` in the first second of a cold boot. The api_server adapter listens before the
 gateway has published any adapter into ``runner.adapters`` (``_publish_primary_adapter`` registers an
 adapter only after its ``connect()`` returns), so the handler's snapshot was an empty dict, which

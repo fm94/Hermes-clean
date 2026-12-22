@@ -1,7 +1,7 @@
 """Tests for BasePlatformAdapter._keep_typing timeout-per-tick behavior.
 
 When the gateway is waiting on a long upstream provider response (e.g.
-Anthropic/opus-4.7 first-token latency climbing during an upstream blip),
+Vendora/opus-4.7 first-token latency climbing during an upstream blip),
 the model-call socket is blocked on the worker thread but the asyncio loop
 is still running, and ``_keep_typing`` refreshes the platform typing
 indicator every 2 seconds.

@@ -60,7 +60,7 @@ def main():
         os.environ["HOME"] = home
         os.environ["HERMES_HOME"] = home
         # Two listeners: a payment/quota error is credential-wide, so the fallback must be a
-        # different backend identity (distinct base_url) exactly as NIM -> OpenRouter is in the field.
+        # different backend identity (distinct base_url) exactly as NIM -> Vendorc is in the field.
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         fallback_server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -69,11 +69,11 @@ def main():
         fallback_thread.start()
         base_url = f"http://127.0.0.1:{server.server_port}/v1"
         fallback_url = f"http://127.0.0.1:{fallback_server.server_port}/v1"
-        # The primary is the real ``nvidia`` profile pointed at the local listener; the fallback is a
+        # The primary is the real ``vendorq`` profile pointed at the local listener; the fallback is a
         # named custom provider (its own credential label, like a second vendor in the field).
         config = {"model": {"provider": "local-fallback", "model": "fallback-probe"},
                   "providers": {"local-fallback": {"base_url": fallback_url, "api_key": "local-probe"}},
-                  "auxiliary": {"compression": {"provider": "nvidia", "model": "primary-probe",
+                  "auxiliary": {"compression": {"provider": "vendorq", "model": "primary-probe",
                     "base_url": base_url, "api_key": "local-probe", "api_mode": "chat_completions",
                     "fallback_chain": [{"provider": "local-fallback", "model": "fallback-probe"}]}}}
         # JSON is valid YAML and keeps this standalone probe dependency-free.

@@ -18,16 +18,16 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   recommended: 'Empfohlen',
   connected: 'Verbunden',
   featuredPitch: 'Ein Abo, 300+ Frontier-Modelle – die empfohlene Art, Hermes zu nutzen',
-  fireworksPitch: 'Direkte Model-API – Fireworks-gehostete Frontier-Modelle',
+  vendorkPitch: 'Direkte Model-API – Vendork-gehostete Frontier-Modelle',
   localModelsTitle: 'Modelle lokal ausführen',
   localModelsPitch: 'Kein Konto nötig – laden Sie ein Modell herunter und führen Sie es auf diesem Rechner aus',
-  openRouterPitch: 'Ein Key, hunderte Modelle – ein solider Standard',
+  vendorcPitch: 'Ein Key, hunderte Modelle – ein solider Standard',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'direkte Model-API',
-      description: 'Direkter Zugriff auf Modelle, die von Fireworks AI gehostet werden.'
+      description: 'Direkter Zugriff auf Modelle, die von Vendork AI gehostet werden.'
     },
-    openrouter: {
+    vendorc: {
       short: 'ein Key, viele Modelle',
       description: 'Hostet hunderte Modelle hinter einem einzigen Key. Guter Standard für neue Installationen.'
     },
@@ -35,18 +35,18 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
       short: 'GPT-Klasse-Modelle',
       description: 'Direkter Zugriff auf OpenAI-Modelle.'
     },
-    gemini: {
-      short: 'Gemini-Modelle',
-      description: 'Direkter Zugriff auf Google-Gemini-Modelle.'
+    vendord: {
+      short: 'Vendord-Modelle',
+      description: 'Direkter Zugriff auf Google-Vendord-Modelle.'
     },
-    xai: {
-      short: 'Grok-Modelle',
-      description: 'Direkter Zugriff auf xAI-Grok-Modelle.'
+    vendorf: {
+      short: 'Vendore-Modelle',
+      description: 'Direkter Zugriff auf vendorf-Vendore-Modelle.'
     },
     local: {
       short: 'selbst gehostet',
       description:
-        'Verbinden Sie Hermes mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Ollama usw.).'
+        'Verbinden Sie Hermes mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Vendorx usw.).'
     }
   },
   backToSignIn: 'Zurück zur Anmeldung',
@@ -85,8 +85,8 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   waitingAuthorize: 'Warten auf Ihre Autorisierung…',
   externalPending: provider =>
     `${provider} meldet sich über seine eigene CLI an. Führen Sie diesen Befehl in einem Terminal aus, kehren Sie dann zurück und wählen Sie „Ich habe mich angemeldet“:`,
-  qwenOAuthDiscontinued:
-    'Die Qwen-OAuth-Anmeldung wurde eingestellt. Führen Sie diesen Befehl in einem Terminal aus, wählen Sie einen Qwen-Anbieter mit API-Schlüssel, kehren Sie dann zurück und wählen Sie „Ich habe mich angemeldet“:',
+  vendoragOAuthDiscontinued:
+    'Die Vendorag-OAuth-Anmeldung wurde eingestellt. Führen Sie diesen Befehl in einem Terminal aus, wählen Sie einen Vendorag-Anbieter mit API-Schlüssel, kehren Sie dann zurück und wählen Sie „Ich habe mich angemeldet“:',
   signedIn: 'Ich habe mich angemeldet',
   deviceCodeOpened: provider => `Wir haben ${provider} in Ihrem Browser geöffnet. Geben Sie dort diesen Code ein:`,
   reopenVerification: 'Verifikationsseite erneut öffnen',

@@ -52,7 +52,7 @@ image = modal.Image.debian_slim().pip_install(
 
 # Use compatible CUDA versions
 image = modal.Image.from_registry(
-    "nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04",  # Match PyTorch CUDA
+    "vendorq/cuda:12.1.0-cudnn8-runtime-ubuntu22.04",  # Match PyTorch CUDA
     add_python="3.11"
 )
 ```
@@ -106,7 +106,7 @@ def my_function():
 
 # Check CUDA compatibility in image
 image = modal.Image.from_registry(
-    "nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
+    "vendorq/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
     add_python="3.11"
 ).pip_install(
     "torch",
@@ -155,7 +155,7 @@ def memory_optimized():
 @app.function(gpu="A100")
 def check_gpu():
     import subprocess
-    result = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
+    result = subprocess.run(["vendorq-smi"], capture_output=True, text=True)
     print(result.stdout)
 ```
 
@@ -455,7 +455,7 @@ def debug_environment():
 
     # System info
     print(f"Python: {sys.version}")
-    print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout)
+    print(subprocess.run(["vendorq-smi"], capture_output=True, text=True).stdout)
     print(subprocess.run(["pip", "list"], capture_output=True, text=True).stdout)
 
     # CUDA info

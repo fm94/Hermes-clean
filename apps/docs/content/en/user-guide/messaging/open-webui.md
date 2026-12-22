@@ -73,7 +73,7 @@ If `/health` fails, the gateway didn't pick up `API_SERVER_ENABLED=true` — res
 docker run -d -p 3000:8080 \
   -e OPENAI_API_BASE_URL=http://host.docker.internal:8642/v1 \
   -e OPENAI_API_KEY=your-secret-key \
-  -e ENABLE_OLLAMA_API=false \
+  -e ENABLE_VENDORX_API=false \
   --add-host=host.docker.internal:host-gateway \
   -v open-webui:/app/backend/data \
   --name open-webui \
@@ -81,7 +81,7 @@ docker run -d -p 3000:8080 \
   ghcr.io/open-webui/open-webui:main
 ```
 
-`ENABLE_OLLAMA_API=false` suppresses the default Ollama backend, which would otherwise show up empty and clutter the model picker. Omit it if you actually have Ollama running alongside.
+`ENABLE_VENDORX_API=false` suppresses the default Vendorx backend, which would otherwise show up empty and clutter the model picker. Omit it if you actually have Vendorx running alongside.
 
 First launch takes 15–30 seconds: Open WebUI downloads sentence-transformer embedding models (~150MB) the first time it starts. Wait for `docker logs open-webui` to settle before opening the UI.
 
@@ -104,7 +104,7 @@ services:
     environment:
       - OPENAI_API_BASE_URL=http://host.docker.internal:8642/v1
       - OPENAI_API_KEY=your-secret-key
-      - ENABLE_OLLAMA_API=false
+      - ENABLE_VENDORX_API=false
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: always
@@ -181,7 +181,7 @@ When you send a message in Open WebUI:
 
 Your agent has access to the same tools and capabilities as that API-server Hermes instance. If the API server is remote, those tools are remote too.
 
-If you need tools to run against your **local** workspace today, run Hermes locally and point it at a pure LLM provider or pure OpenAI-compatible model proxy (for example vLLM, LiteLLM, Ollama, llama.cpp, OpenAI, OpenRouter, etc.). A future split-runtime mode for "remote brain, local hands" is being tracked in [#18715](https://github.com/NousResearch/hermes-agent/issues/18715); it is not the behavior of the current API server.
+If you need tools to run against your **local** workspace today, run Hermes locally and point it at a pure LLM provider or pure OpenAI-compatible model proxy (for example vLLM, LiteLLM, Vendorx, llama.cpp, OpenAI, Vendorc, etc.). A future split-runtime mode for "remote brain, local hands" is being tracked in [#18715](https://github.com/NousResearch/hermes-agent/issues/18715); it is not the behavior of the current API server.
 
 :::tip[Tool Progress]
 With streaming enabled (the default), you'll see brief inline indicators as tools run — the tool emoji and its key argument. These appear in the response stream before the agent's final answer, giving you visibility into what's happening behind the scenes.
@@ -213,7 +213,7 @@ With streaming enabled (the default), you'll see brief inline indicators as tool
 - **Verify the gateway is running**: `curl http://localhost:8642/health` should return `{"status": "ok"}`
 - **Check model listing**: `curl -H "Authorization: Bearer your-secret-key" http://localhost:8642/v1/models` should return a list with `hermes-agent`
 - **Docker networking**: From inside Docker, `localhost` means the container, not your host. Use `host.docker.internal` or `--network=host`.
-- **Empty Ollama backend shadowing the picker**: If you omitted `ENABLE_OLLAMA_API=false`, Open WebUI shows an empty Ollama section above your Hermes models. Restart the container with `-e ENABLE_OLLAMA_API=false` or disable Ollama in **Admin Settings → Connections**.
+- **Empty Vendorx backend shadowing the picker**: If you omitted `ENABLE_VENDORX_API=false`, Open WebUI shows an empty Vendorx section above your Hermes models. Restart the container with `-e ENABLE_VENDORX_API=false` or disable Vendorx in **Admin Settings → Connections**.
 
 ### Connection test passes but no models load
 

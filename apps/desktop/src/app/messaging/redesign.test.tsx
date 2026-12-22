@@ -87,15 +87,15 @@ function platform(patch: Partial<MessagingPlatformInfo> = {}): MessagingPlatform
   }
 }
 
-const qqbot: MessagingCatalogPlatform = {
+const vendorbb: MessagingCatalogPlatform = {
   badge: 'official',
   blocked: '',
   blocked_reason: '',
   disclosure: '',
-  install_command: 'hermes plugins install qqbot',
-  name: 'qqbot',
+  install_command: 'hermes plugins install vendorbb',
+  name: 'vendorbb',
   summary: 'QQ Bot messaging platform.',
-  title: 'qqbot'
+  title: 'vendorbb'
 }
 
 function Nav() {
@@ -147,7 +147,7 @@ describe('Messaging redesign list', () => {
   it('renders Set up, Not set up and Available to install, hiding empty sections', async () => {
     getMessagingPlatforms.mockResolvedValue({
       available: [
-        { ...createCatalog('feishu', 'Feishu'), badge: 'verified' as const }
+        { ...createCatalog('vendorbd', 'Vendorbd'), badge: 'verified' as const }
       ],
       platforms: [
         platform({ configured: true, enabled: true, id: 'telegram', name: 'Telegram', state: 'connected' }),
@@ -161,7 +161,7 @@ describe('Messaging redesign list', () => {
     expect(screen.getByRole('heading', { name: 'Not set up' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Available to install' })).toBeTruthy()
     expect(within(rowFor('Telegram')).getByText('Connected')).toBeTruthy()
-    expect(within(rowFor('Feishu')).getByText('Verified')).toBeTruthy()
+    expect(within(rowFor('Vendorbd')).getByText('Verified')).toBeTruthy()
 
     // A Not set up row is only its name, description and Set up action — no status chip.
     const matrix = rowFor('Matrix')
@@ -209,15 +209,15 @@ describe('Messaging redesign list', () => {
 
   it('keeps the Official and Verified badges on Available to install rows', async () => {
     getMessagingPlatforms.mockResolvedValue({
-      available: [qqbot, { ...createCatalog('feishu', 'Feishu'), badge: 'verified' as const }],
+      available: [vendorbb, { ...createCatalog('vendorbd', 'Vendorbd'), badge: 'verified' as const }],
       platforms: [platform({ configured: true, enabled: true, id: 'telegram', name: 'Telegram', state: 'connected' })]
     })
 
     await renderMessaging()
 
     expect(await screen.findByRole('heading', { name: 'Available to install' })).toBeTruthy()
-    expect(within(rowFor('qqbot')).getByText('Official')).toBeTruthy()
-    expect(within(rowFor('Feishu')).getByText('Verified')).toBeTruthy()
+    expect(within(rowFor('vendorbb')).getByText('Official')).toBeTruthy()
+    expect(within(rowFor('Vendorbd')).getByText('Verified')).toBeTruthy()
   })
 
   it('hides an empty section entirely', async () => {
@@ -353,7 +353,7 @@ function rowFor(name: string): HTMLElement {
 }
 
 function createCatalog(name: string, title: string): MessagingCatalogPlatform {
-  return { ...qqbot, name, title, summary: `${title} messaging platform.` }
+  return { ...vendorbb, name, title, summary: `${title} messaging platform.` }
 }
 
 describe('Messaging redesign platform sheet', () => {
@@ -621,29 +621,29 @@ describe('Messaging redesign flows', () => {
 
   it('opens a catalog row and installs from the sheet footer', async () => {
     $settingsScopeOverride.set(null)
-    getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
-    installMessagingCatalogPlatform.mockResolvedValue({ ok: true, platforms: ['qqbot'], plugin_name: 'qqbot' })
+    getMessagingPlatforms.mockResolvedValue({ available: [vendorbb], platforms: [platform()] })
+    installMessagingCatalogPlatform.mockResolvedValue({ ok: true, platforms: ['vendorbb'], plugin_name: 'vendorbb' })
 
     await renderMessaging()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Install' }))
 
-    expect(await screen.findByRole('heading', { name: 'qqbot' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'vendorbb' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
 
     getMessagingPlatforms.mockResolvedValue({
       available: [],
-      platforms: [platform(), platform({ id: 'qqbot', name: 'QQ Bot' })]
+      platforms: [platform(), platform({ id: 'vendorbb', name: 'QQ Bot' })]
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Install' }))
 
-    await waitFor(() => expect(installMessagingCatalogPlatform).toHaveBeenCalledWith('qqbot', 'default'))
+    await waitFor(() => expect(installMessagingCatalogPlatform).toHaveBeenCalledWith('vendorbb', 'default'))
     expect(await screen.findByRole('heading', { name: 'QQ Bot' })).toBeTruthy()
   })
 
   it('explains a lazily-blocked catalog install and keeps Install out of the footer', async () => {
     getMessagingPlatforms.mockResolvedValue({
-      available: [{ ...qqbot, blocked: 'lazy_installs_off', blocked_reason: 'off' }],
+      available: [{ ...vendorbb, blocked: 'lazy_installs_off', blocked_reason: 'off' }],
       platforms: [platform()]
     })
 
@@ -659,17 +659,17 @@ describe('Messaging redesign flows', () => {
 
 describe('Messaging redesign install dedupe', () => {
   it('never duplicates the catalog row while its install is in flight', async () => {
-    getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
+    getMessagingPlatforms.mockResolvedValue({ available: [vendorbb], platforms: [platform()] })
     installMessagingCatalogPlatform.mockImplementation(() => new Promise(() => {}))
 
     await renderMessaging()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Install' }))
-    expect(await screen.findByRole('heading', { name: 'qqbot' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'vendorbb' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Install' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'qqbot' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'vendorbb' })).toBeNull())
     expect(screen.getAllByRole('button', { name: 'Install' })).toHaveLength(1)
   })
 })

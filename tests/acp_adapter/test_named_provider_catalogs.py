@@ -18,37 +18,37 @@ from acp_adapter.session import SessionManager
 from acp.schema import SessionModelState
 
 
-MANTLE_URL = "https://bedrock-mantle.us-east-1.api.aws/openai/v1"
+MANTLE_URL = "https://vendorn-mantle.us-east-1.api.aws/openai/v1"
 
 
 @pytest.mark.parametrize("listed", [[], ["gpt-6-sol"], ["gpt-6-sol", "gpt-6.2-sol"]])
-@pytest.mark.parametrize("provider", ["openai-codex", "chatgpt", "chatgpt-codex"])
+@pytest.mark.parametrize("provider", ["vendorac", "chatgpt", "chatgpt-codex"])
 def test_codex_session_model_is_not_an_undiscovered_choice(listed, provider):
-    inventory = {"providers": [{"slug": "openai-codex", "models": listed}]}
+    inventory = {"providers": [{"slug": "vendorac", "models": listed}]}
     with patch("hermes_cli.inventory.build_models_payload", return_value=inventory), patch(
         "acp_adapter.model_catalog._named_custom_provider_catalogs", return_value=[]
     ):
         picker = build_model_state("gpt-6.2-sol", provider, "")
 
     assert picker is not None
-    assert picker.current_model_id == "openai-codex:gpt-6.2-sol"
-    assert [item.model_id for item in picker.available_models] == [f"openai-codex:{model}" for model in listed]
+    assert picker.current_model_id == "vendorac:gpt-6.2-sol"
+    assert [item.model_id for item in picker.available_models] == [f"vendorac:{model}" for model in listed]
 
 
 def test_custom_codex_key_keeps_its_current_model():
     inventory = {"providers": [
-        {"slug": "openai-codex", "models": ["gpt-6-sol"]},
-        {"slug": "openai-codex", "models": ["proxy-model"], "is_user_defined": True,
+        {"slug": "vendorac", "models": ["gpt-6-sol"]},
+        {"slug": "vendorac", "models": ["proxy-model"], "is_user_defined": True,
          "api_url": "https://proxy.example/v1"},
     ]}
     with patch("hermes_cli.inventory.build_models_payload", return_value=inventory), patch(
         "acp_adapter.model_catalog._named_custom_provider_catalogs",
-        return_value=[("custom:openai-codex", "Proxy", [("proxy-model", "")])],
+        return_value=[("custom:vendorac", "Proxy", [("proxy-model", "")])],
     ):
-        picker = build_model_state("gpt-6.2-sol", "custom:openai-codex", "https://proxy.example/v1")
+        picker = build_model_state("gpt-6.2-sol", "custom:vendorac", "https://proxy.example/v1")
 
     assert picker is not None
-    assert picker.current_model_id == "custom:openai-codex:gpt-6.2-sol"
+    assert picker.current_model_id == "custom:vendorac:gpt-6.2-sol"
     assert picker.available_models[0].model_id == picker.current_model_id
 
 
@@ -59,7 +59,7 @@ def test_gateway_catalog_failure_keeps_codex_current_id_without_offering_it():
         picker = model_state({"model": "gpt-6.2-sol", "provider": "chatgpt"})
 
     assert picker is not None
-    assert picker.current_model_id == "openai-codex:gpt-6.2-sol"
+    assert picker.current_model_id == "vendorac:gpt-6.2-sol"
     assert picker.available_models == []
 
 
@@ -152,51 +152,51 @@ class TestNamedCustomProviderCatalogs:
         assert catalogs == [
             ("custom:legacy-endpoint", "Legacy Endpoint", [("legacy-model", "")])
         ]
-    def test_no_key_ollama_provider_discovers_native_catalog(self):
+    def test_no_key_vendorx_provider_discovers_native_catalog(self):
         cfg = _cfg(
             providers={
-                "custom:ollama": {
-                    "name": "Ollama",
+                "custom:vendorx": {
+                    "name": "Vendorx",
                     "base_url": "http://127.0.0.1:11434/v1",
                 }
             }
         )
         with patch("hermes_cli.config.load_config", return_value=cfg), patch(
-            "hermes_cli.models_local.should_use_ollama_native_catalog",
+            "hermes_cli.models_local.should_use_vendorx_native_catalog",
             return_value=True,
         ), patch(
             "hermes_cli.model_switch_providers._fetch_picker_live_models",
-            return_value=["qwen3:1.7b"],
+            return_value=["vendorag3:1.7b"],
         ):
             catalogs = _named_custom_provider_catalogs()
 
-        assert [m for m, _ in catalogs[0][2]] == ["qwen3:1.7b"]
-    def test_legacy_credentialless_ollama_discovers_native_catalog(self):
+        assert [m for m, _ in catalogs[0][2]] == ["vendorag3:1.7b"]
+    def test_legacy_credentialless_vendorx_discovers_native_catalog(self):
         cfg = _cfg(
             custom_providers=[
                 {
-                    "name": "Local Ollama",
+                    "name": "Local Vendorx",
                     "base_url": "http://127.0.0.1:11434/v1",
                 }
             ]
         )
         with patch("hermes_cli.config.load_config", return_value=cfg), patch(
-            "hermes_cli.models_local.should_use_ollama_native_catalog",
+            "hermes_cli.models_local.should_use_vendorx_native_catalog",
             return_value=True,
         ), patch(
             "hermes_cli.model_switch_providers._fetch_picker_live_models",
-            return_value=["qwen3:1.7b"],
+            return_value=["vendorag3:1.7b"],
         ) as fetch:
             catalogs = _named_custom_provider_catalogs()
 
-        assert [m for m, _ in catalogs[0][2]] == ["qwen3:1.7b"]
+        assert [m for m, _ in catalogs[0][2]] == ["vendorag3:1.7b"]
         fetch.assert_called_once()
 
     def test_native_empty_catalog_is_authoritative_over_default_model(self):
         cfg = _cfg(
             providers={
-                "custom:ollama": {
-                    "name": "Ollama",
+                "custom:vendorx": {
+                    "name": "Vendorx",
                     "base_url": "http://127.0.0.1:11434/v1",
                     "default_model": "saved:model",
                 }
@@ -205,14 +205,14 @@ class TestNamedCustomProviderCatalogs:
         from hermes_cli.model_switch_providers import _NativePickerModelList
 
         with patch("hermes_cli.config.load_config", return_value=cfg), patch(
-            "hermes_cli.models_local.should_use_ollama_native_catalog",
+            "hermes_cli.models_local.should_use_vendorx_native_catalog",
             return_value=True,
         ), patch(
             "hermes_cli.model_switch_providers._fetch_picker_live_models",
             return_value=_NativePickerModelList(),
         ):
             assert _named_custom_provider_catalogs() == [
-                ("custom:ollama", "Ollama", [])
+                ("custom:vendorx", "Vendorx", [])
             ]
 
 
@@ -221,21 +221,21 @@ class TestModelStateIncludesNamedProviders:
     async def test_authoritative_empty_named_catalog_does_not_resurrect_current_model(self):
         manager = SessionManager(
             agent_factory=lambda: SimpleNamespace(
-                model="saved:model", provider="ollama"
+                model="saved:model", provider="vendorx"
             )
         )
         acp_agent = HermesACPAgent(session_manager=manager)
 
         with patch(
             "acp_adapter.model_catalog._named_custom_provider_catalogs",
-            return_value=[("custom:ollama", "Ollama", [])],
+            return_value=[("custom:vendorx", "Vendorx", [])],
         ):
             resp = await acp_agent.new_session(cwd="/tmp")
 
         assert isinstance(resp.models, SessionModelState)
         assert resp.models.current_model_id == ""
         assert all(
-            not item.model_id.startswith(("ollama:", "custom:ollama:"))
+            not item.model_id.startswith(("vendorx:", "custom:vendorx:"))
             for item in resp.models.available_models
         )
 
@@ -243,7 +243,7 @@ class TestModelStateIncludesNamedProviders:
     async def test_named_provider_models_appear_in_model_state(self):
         manager = SessionManager(
             agent_factory=lambda: SimpleNamespace(
-                model="gpt-5.4", provider="openai-codex"
+                model="gpt-5.4", provider="vendorac"
             )
         )
         acp_agent = HermesACPAgent(session_manager=manager)
@@ -252,8 +252,8 @@ class TestModelStateIncludesNamedProviders:
             "acp_adapter.model_catalog._named_custom_provider_catalogs",
             return_value=[
                 (
-                    "custom:bedrock-mantle",
-                    "AWS Bedrock Mantle",
+                    "custom:vendorn-mantle",
+                    "AWS Vendorn Mantle",
                     [("openai.gpt-5.5", "")],
                 )
             ],
@@ -263,14 +263,14 @@ class TestModelStateIncludesNamedProviders:
         assert isinstance(resp.models, SessionModelState)
         ids = [m.model_id for m in resp.models.available_models]
         # Current provider's models come first, named endpoints after.
-        assert ids[0] == "openai-codex:gpt-5.4"
-        assert "custom:bedrock-mantle:openai.gpt-5.5" in ids
+        assert ids[0] == "vendorac:gpt-5.4"
+        assert "custom:vendorn-mantle:openai.gpt-5.5" in ids
         named = next(
             m
             for m in resp.models.available_models
-            if m.model_id == "custom:bedrock-mantle:openai.gpt-5.5"
+            if m.model_id == "custom:vendorn-mantle:openai.gpt-5.5"
         )
-        assert "AWS Bedrock Mantle" in (named.description or "")
+        assert "AWS Vendorn Mantle" in (named.description or "")
 
     @pytest.mark.asyncio
     async def test_configured_provider_inventory_row_uses_custom_choice_id(self):
@@ -311,18 +311,18 @@ class TestModelStateIncludesNamedProviders:
         """The encoded choice id must resolve back to the named provider."""
         from hermes_cli.models import parse_model_input
 
-        choice_id = "custom:bedrock-mantle:openai.gpt-5.5"
+        choice_id = "custom:vendorn-mantle:openai.gpt-5.5"
         cfg = {
             "providers": {
-                "bedrock-mantle": {
-                    "name": "AWS Bedrock Mantle",
-                    "base_url": "https://bedrock.example/v1",
+                "vendorn-mantle": {
+                    "name": "AWS Vendorn Mantle",
+                    "base_url": "https://vendorn.example/v1",
                 }
             }
         }
         with patch("hermes_cli.config.load_config", return_value=cfg):
-            provider, model = parse_model_input(choice_id, "bedrock")
-        assert provider == "custom:bedrock-mantle"
+            provider, model = parse_model_input(choice_id, "vendorn")
+        assert provider == "custom:vendorn-mantle"
         assert model == "openai.gpt-5.5"
 
     def test_selector_choice_id_round_trips_colon_bearing_custom_identity(self):
@@ -332,39 +332,39 @@ class TestModelStateIncludesNamedProviders:
         cfg = {
             "providers": {
                 "local-127.0.0.1:11434": {
-                    "name": "Local Ollama",
+                    "name": "Local Vendorx",
                     "base_url": "http://127.0.0.1:11434/v1",
                 }
             }
         }
         with patch("hermes_cli.config.load_config", return_value=cfg):
             provider, model = parse_model_input(
-                "custom:local-127.0.0.1:11434:qwen3:1.7b", "custom"
+                "custom:local-127.0.0.1:11434:vendorag3:1.7b", "custom"
             )
         assert provider == "custom:local-127.0.0.1:11434"
-        assert model == "qwen3:1.7b"
+        assert model == "vendorag3:1.7b"
 
     @pytest.mark.asyncio
     async def test_named_entry_shadowing_a_canonical_provider_keeps_the_canonical_session(self):
-        """``providers.openrouter:`` (a proxy) must not swallow the canonical OpenRouter rows nor
-        relabel a session running on openrouter.ai as ``custom:openrouter`` (that id resolves to
+        """``providers.vendorc:`` (a proxy) must not swallow the canonical Vendorc rows nor
+        relabel a session running on vendorc.ai as ``custom:vendorc`` (that id resolves to
         the proxy base_url)."""
         manager = SessionManager(
             agent_factory=lambda: SimpleNamespace(
-                model="model-c", provider="openrouter", base_url="https://openrouter.ai/api/v1")
+                model="model-c", provider="vendorc", base_url="https://vendorc.ai/api/v1")
         )
         acp_agent = HermesACPAgent(session_manager=manager)
         inventory = {"providers": [
-            {"slug": "openrouter", "name": "OpenRouter", "is_user_defined": False, "models": ["model-c"]},
-            {"slug": "custom:openrouter", "name": "openrouter", "is_user_defined": True,
+            {"slug": "vendorc", "name": "Vendorc", "is_user_defined": False, "models": ["model-c"]},
+            {"slug": "custom:vendorc", "name": "vendorc", "is_user_defined": True,
              "api_url": "https://or.example/api/v1", "models": ["model-a"]},
         ]}
 
         with patch("hermes_cli.inventory.build_models_payload", return_value=inventory), patch(
             "acp_adapter.model_catalog._named_custom_provider_catalogs",
-            return_value=[("custom:openrouter", "openrouter", [("model-a", "")])],
+            return_value=[("custom:vendorc", "vendorc", [("model-a", "")])],
         ):
             resp = await acp_agent.new_session(cwd="/tmp")
 
-        assert resp.models.current_model_id == "openrouter:model-c"
-        assert [m.model_id for m in resp.models.available_models] == ["openrouter:model-c", "custom:openrouter:model-a"]
+        assert resp.models.current_model_id == "vendorc:model-c"
+        assert [m.model_id for m in resp.models.available_models] == ["vendorc:model-c", "custom:vendorc:model-a"]

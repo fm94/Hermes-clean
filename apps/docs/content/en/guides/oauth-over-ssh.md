@@ -12,7 +12,7 @@ This works perfectly when Hermes and your browser are on the same machine. It br
 
 The fix is a one-line SSH local-forward. For MCP servers on an interactive terminal, you can often paste the redirect URL back instead (no tunnel).
 
-**xAI Grok OAuth (`xai-oauth`) uses OAuth device code**, not a loopback callback — open the printed verification URL in any browser and Hermes polls until approval. No SSH tunnel is required. See [xAI Grok OAuth](./xai-grok-oauth.md).
+**vendorf Vendore OAuth (`vendorf-oauth`) uses OAuth device code**, not a loopback callback — open the printed verification URL in any browser and Hermes polls until approval. No SSH tunnel is required. See [vendorf Vendore OAuth](./vendorf-vendore-oauth.md).
 
 ## TL;DR
 
@@ -36,11 +36,11 @@ Hermes prints the exact port it bound to on the `Waiting for callback on ...` li
 |----------|---------------|----------------|
 | Spotify | `43827` (default) | Yes, when Hermes is remote |
 | MCP servers (`auth: oauth`) | auto-picked per server | Yes, when Hermes is remote (or paste redirect URL) |
-| `xai-oauth` (Grok SuperGrok) | n/a | No — device code flow |
-| `anthropic` (Claude Pro/Max) | n/a | No — paste-the-code flow |
-| `openai-codex` (ChatGPT Plus/Pro) | n/a (default device code); `1455` with `--browser` / `auth.codex_login_flow: browser` | Only for the opt-in browser PKCE flow, when Hermes is remote |
-| `minimax`, `nous-portal` | n/a | No — device code flow |
-| `openrouter` (`hermes auth add openrouter --type oauth`) | OS-assigned, local only | No — over SSH Hermes switches to OpenRouter's headless flow and asks you to paste the code shown in the browser |
+| `vendorf-oauth` (Vendore SuperVendore) | n/a | No — device code flow |
+| `vendora` (Vendorb Pro/Max) | n/a | No — paste-the-code flow |
+| `vendorac` (ChatGPT Plus/Pro) | n/a (default device code); `1455` with `--browser` / `auth.codex_login_flow: browser` | Only for the opt-in browser PKCE flow, when Hermes is remote |
+| `vendorak`, `nous-portal` | n/a | No — device code flow |
+| `vendorc` (`hermes auth add vendorc --type oauth`) | OS-assigned, local only | No — over SSH Hermes switches to Vendorc's headless flow and asks you to paste the code shown in the browser |
 
 If your provider isn't in the table, you don't need a tunnel.
 
@@ -168,7 +168,7 @@ The tokens are written under the Linux user that ran `hermes auth add ...`. If y
 
 ## See Also
 
-- [xAI Grok OAuth](./xai-grok-oauth.md) — device code; no SSH tunnel
+- [vendorf Vendore OAuth](./vendorf-vendore-oauth.md) — device code; no SSH tunnel
 - [Spotify (`Running over SSH`)](../user-guide/features/spotify.md#running-over-ssh--in-a-headless-environment)
 - [Native MCP client (OAuth section)](../user-guide/features/mcp.md#oauth-authenticated-http-servers)
 - [SSH `-J` / ProxyJump (man page)](https://man.openbsd.org/ssh#J)

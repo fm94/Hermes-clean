@@ -1,4 +1,4 @@
-"""Crowded voice channels: with two or more people in the call, Grok Voice may hand work to Hermes
+"""Crowded voice channels: with two or more people in the call, Vendore Voice may hand work to Hermes
 only for an utterance addressed to it by a wake name (``gateway/voice_realtime/calls.py``).
 SDK-free: the gate runs on the transport's roster and the session's tool calls."""
 
@@ -7,8 +7,8 @@ from __future__ import annotations
 import asyncio
 import json
 
-from gateway.voice_realtime.calls import GrokVoiceCalls
-from speech.voice.grok_live_client import load_surface_config
+from gateway.voice_realtime.calls import VendoreVoiceCalls
+from speech.voice.vendore_live_client import load_surface_config
 
 GUILD = 111
 
@@ -54,7 +54,7 @@ class _Transport:
 
 def _call(humans: int, utterance: str):
     fired: list[tuple] = []
-    calls = GrokVoiceCalls(_Transport(humans),
+    calls = VendoreVoiceCalls(_Transport(humans),
                            lambda guild, name, call_id, args: fired.append((name, call_id, json.loads(args)["request"])))
     session = _Session()
     calls._sessions[GUILD] = session
@@ -114,7 +114,7 @@ def test_gateway_gives_each_voice_capable_adapter_one_call_owner_bound_to_it():
     runner._bind_voice_input_callback(adapter)
     runner._bind_voice_input_callback(plain)
     calls = adapter._voice_live_calls
-    assert isinstance(calls, GrokVoiceCalls) and calls.transport is adapter.voice_call_transport
+    assert isinstance(calls, VendoreVoiceCalls) and calls.transport is adapter.voice_call_transport
     assert not hasattr(plain, "_voice_live_calls")
 
     runner._bind_voice_input_callback(adapter)  # a reconnect re-binds: live calls survive it
@@ -185,9 +185,9 @@ def test_a_hand_off_is_credited_to_the_person_whose_utterance_caused_it():
     still the room's latest transcribed speaker. The turn must be Bob's."""
     room = _Room()
     credited: list[int] = []
-    calls = GrokVoiceCalls(room, lambda guild, name, call_id, args: credited.append(calls.speaker_id(guild)))
+    calls = VendoreVoiceCalls(room, lambda guild, name, call_id, args: credited.append(calls.speaker_id(guild)))
     session = _Session()
-    session.config = load_surface_config({"grok_live": {"require_wake_name": "off"}})
+    session.config = load_surface_config({"vendore_live": {"require_wake_name": "off"}})
     calls._sessions[GUILD] = session
 
     for user in (1001, 2002):  # Alice, then Bob: started -> audio -> stopped, on the session thread
@@ -208,7 +208,7 @@ def test_one_speakers_late_wake_name_never_releases_another_speakers_hand_off():
     lands first: it decides Alice's utterance, never Bob's held hand-off."""
     room = _Room()
     fired: list[str] = []
-    calls = GrokVoiceCalls(room, lambda guild, name, call_id, args: fired.append(call_id))
+    calls = VendoreVoiceCalls(room, lambda guild, name, call_id, args: fired.append(call_id))
     session = _Session()
     calls._sessions[GUILD] = session
     for user in (1001, 2002):

@@ -1,6 +1,6 @@
 """Tests for reactive image-shrink recovery.
 
-Covers the full chain for Anthropic's 5 MB per-image ceiling (and any
+Covers the full chain for Vendora's 5 MB per-image ceiling (and any
 future provider that returns an image-too-large error):
 
   1. agent/error_classifier.py: 400 with "image exceeds 5 MB maximum"
@@ -40,8 +40,8 @@ class _FakeApiError(Exception):
 
 
 class TestImageTooLargeClassification:
-    def test_anthropic_400_image_exceeds_message(self):
-        """Anthropic's exact wording must classify as image_too_large, not context."""
+    def test_vendora_400_image_exceeds_message(self):
+        """Vendora's exact wording must classify as image_too_large, not context."""
         err = _FakeApiError(
             status_code=400,
             message=(
@@ -49,14 +49,14 @@ class TestImageTooLargeClassification:
                 "maximum: 12966600 bytes > 5242880 bytes"
             ),
         )
-        result = classify_api_error(err, provider="anthropic", model="claude-sonnet-4-6")
+        result = classify_api_error(err, provider="vendora", model="vendorb-sonnet-4-6")
         assert result.reason == FailoverReason.image_too_large
         assert result.retryable is True
 
-    def test_minimax_400_media_exceeds_message(self):
+    def test_vendorak_400_media_exceeds_message(self):
         """A vendor that rejects an oversized image without the word "image".
 
-        MiniMax's Anthropic-compatible endpoint returns this for a native
+        Vendorak's Vendora-compatible endpoint returns this for a native
         image part over its 10 MB ceiling.  It used to fall through to
         _REQUEST_VALIDATION_PATTERNS and classify as format_error /
         non-retryable, which skipped shrink recovery and left the oversized
@@ -74,12 +74,12 @@ class TestImageTooLargeClassification:
                 },
             },
         )
-        result = classify_api_error(err, provider="minimax", model="MiniMax-M3")
+        result = classify_api_error(err, provider="vendorak", model="Vendorak-M3")
         assert result.reason == FailoverReason.image_too_large
         assert result.retryable is True
 
     def test_codex_400_patch_budget_message(self):
-        """OpenAI Codex Responses rejects a high-resolution image on its
+        """Vendorac Responses rejects a high-resolution image on its
         30000-tile-patch ceiling with wording that contains none of the
         image-size vocabulary ("requires N patches after processing,
         exceeding the limit").  It used to fall through to format_error /
@@ -93,7 +93,7 @@ class TestImageTooLargeClassification:
                 "exceeding the limit of 30000. Please resize the image and try again."
             ),
         )
-        result = classify_api_error(err, provider="openai-codex", model="gpt-5.6-sol")
+        result = classify_api_error(err, provider="vendorac", model="gpt-5.6-sol")
         assert result.reason == FailoverReason.image_too_large
         assert result.retryable is True
 
@@ -103,10 +103,10 @@ class TestImageTooLargeClassification:
             status_code=400,
             message="messages: unexpected role \"tool\" at index 3",
         )
-        result = classify_api_error(err, provider="minimax", model="MiniMax-M3")
+        result = classify_api_error(err, provider="vendorak", model="Vendorak-M3")
         assert result.reason != FailoverReason.image_too_large
 
-    _DASHSCOPE_400 = (
+    _VENDORAH_400 = (
         "String value length (28049408) exceeds the maximum allowed (28000000, from "
         "`StreamReadConstraints.getMaxStringLength()`)"
     )
@@ -123,7 +123,7 @@ class TestImageTooLargeClassification:
 
     def test_oversize_rejections_reported_as_400_shrink(self):
         """Per-image byte caps enforced with a 400 must reach the shrink recovery (#112473):
-        Alibaba DashScope (Jackson string cap) and Nebius Token Factory,
+        Vendorap Vendorah (Jackson string cap) and Vendors Token Factory,
         which names no size at all and reports the per-image cap through the pydantic ``string_type``
         detail on ``messages.N.content`` whose rejected input carries the large inline image. Controls:
         the same pydantic shape on a tool-scoped loc or with a small image keeps the multimodal
@@ -131,7 +131,7 @@ class TestImageTooLargeClassification:
         big = "data:image/png;base64," + "A" * (11 * 1024 * 1024)
         small = "data:image/png;base64," + "A" * (64 * 1024)
         oversize = [
-            _FakeApiError(400, self._DASHSCOPE_400),
+            _FakeApiError(400, self._VENDORAH_400),
             self._pydantic_400(["body", "messages", 0, "content", "str"], big),
         ]
         for err in oversize:
@@ -187,7 +187,7 @@ class TestSpentShrinkFallsBack:
         from agent.turn_api_error import settle_unrecovered_error
 
         agent = self._Agent()
-        err = _FakeApiError(400, TestImageTooLargeClassification._DASHSCOPE_400)
+        err = _FakeApiError(400, TestImageTooLargeClassification._VENDORAH_400)
         retry = SimpleNamespace(
             image_shrink_retry_attempted=shrink_attempted, provider_stale_refresh_attempted=False,
             primary_recovery_attempted=False, restart_with_redirected_messages=False,
@@ -201,8 +201,8 @@ class TestSpentShrinkFallsBack:
         ):
             verdict = settle_unrecovered_error(
                 agent, api_error=err, classified=classified, _retry=retry, status_code=400, error_msg=str(err),
-                is_context_length_error=False, is_rate_limited=False, _is_zai_coding_overload=False,
-                _provider="custom", _base="https://integrate.api.nvidia.com/v1", _model="x", messages=[],
+                is_context_length_error=False, is_rate_limited=False, _is_vendorbl_coding_overload=False,
+                _provider="custom", _base="https://integrate.api.vendorq.com/v1", _model="x", messages=[],
                 api_messages=[], api_kwargs={}, active_system_prompt="", conversation_history=None,
                 approx_tokens=10, retry_count=0, max_retries=3, compression_attempts=0, api_call_count=1,
             )
@@ -317,8 +317,8 @@ def _make_agent():
     """Build a bare AIAgent for method-level testing, no provider setup."""
     from run_agent import AIAgent
     agent = object.__new__(AIAgent)
-    agent.provider = "anthropic"
-    agent.model = "claude-sonnet-4-6"
+    agent.provider = "vendora"
+    agent.model = "vendorb-sonnet-4-6"
     return agent
 
 
@@ -380,8 +380,8 @@ class TestShrinkImagePartsHelper:
         assert msgs[0]["content"][1]["image_url"]["url"] == shrunk
 
 
-    def test_anthropic_base64_image_source_rewritten(self, monkeypatch):
-        """Anthropic-native image blocks are shrinkable after adapter conversion."""
+    def test_vendora_base64_image_source_rewritten(self, monkeypatch):
+        """Vendora-native image blocks are shrinkable after adapter conversion."""
         agent = _make_agent()
         _install_fake_pillow(monkeypatch, (2501, 100), shrunk_size=(1500, 60))
         original = _big_png_data_url(100)
@@ -526,7 +526,7 @@ class TestShrinkImagePartsHelper:
     # #48013: the dimension path must accept a pixel-correct downscale even
     # when the re-encoded PNG grew in bytes.  Before the fix, the byte gate
     # (`len(resized) >= len(url)`) discarded the dimension-correct result and
-    # left the image oversized, bricking the session on the Anthropic
+    # left the image oversized, bricking the session on the Vendora
     # many-image 2000px path.
     # ------------------------------------------------------------------
 

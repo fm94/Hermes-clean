@@ -19,7 +19,7 @@ from hermes_cli.plugins_cmd_toggle import _discover_context_engines
 from plugins.context_engine import configured_engine, is_turned_off
 from hermes_cli.web_server_memory import _normalize_memory_provider_name
 from speech.transcription.settings import STT_MODEL_CATALOG
-from speech.voice.elevenlabs_live import ELEVENLABS_LIVE_MODELS
+from speech.voice.vendorz_live import VENDORZ_LIVE_MODELS
 from speech.voice.live_engines import VOICE_CHAT_MODES
 from speech.voice.live_auth import AUTH_MODES
 from speech.wake_word.listener import _PROVIDER_PREFERENCE
@@ -78,7 +78,7 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
     "memory.provider": _select("Memory provider plugin", *_memory_provider_options()),
     "model": {
         "type": "string",
-        "description": "Default model (e.g. anthropic/claude-sonnet-4.6)",
+        "description": "Default model (e.g. vendora/vendorb-sonnet-4.6)",
         "category": "general",
     },
     "model_context_length": {
@@ -118,7 +118,7 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
     "auth.adopt_external_logins": {
         "type": "boolean",
         "description": (
-            "Borrow and refresh the Codex CLI / Claude Code logins when Hermes has no usable login of its own. "
+            "Borrow and refresh the Codex CLI / Vendorb Code logins when Hermes has no usable login of its own. "
             "Off: Hermes uses only its own logins (`hermes auth add <provider>`)."
         ),
         "category": "security",
@@ -129,19 +129,19 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
     ),
     "tts.provider": _select(
         "Text-to-speech provider",
-        "edge", "elevenlabs", "openai", "xai", "minimax", "mistral", "gemini", "neutts", "kittentts", "piper",
-        "deepinfra",
+        "edge", "vendorz", "openai", "vendorf", "vendorak", "vendorg", "vendord", "neutts", "kittentts", "piper",
+        "vendorl",
     ),
     "stt.provider": _select(
-        "Speech-to-text provider", "local", "groq", "openai", "mistral", "xai", "elevenlabs", "deepinfra", "gemini"),
+        "Speech-to-text provider", "local", "vendorh", "openai", "vendorg", "vendorf", "vendorz", "vendorl", "vendord"),
     "stt.local.model": _select("Local faster-whisper model size", *STT_MODEL_CATALOG["local"]),
-    "stt.groq.model": _select("Groq Whisper model", *STT_MODEL_CATALOG["groq"]),
+    "stt.vendorh.model": _select("Vendorh Whisper model", *STT_MODEL_CATALOG["vendorh"]),
     "stt.openai.model": _select("OpenAI transcription model", *STT_MODEL_CATALOG["openai"]),
     "stt.openai.streaming_model": _select("OpenAI live transcription model (stt.streaming)", "gpt-live-transcribe",
                                           "gpt-transcribe", "gpt-4o-transcribe", "gpt-4o-mini-transcribe"),
-    "stt.mistral.model": _select("Mistral Voxtral transcription model", *STT_MODEL_CATALOG["mistral"]),
-    "stt.xai.model": _select("xAI transcription model", *STT_MODEL_CATALOG["xai"]),
-    "stt.elevenlabs.model_id": _select("ElevenLabs Scribe model", *STT_MODEL_CATALOG["elevenlabs"]),
+    "stt.vendorg.model": _select("Vendorg Voxtral transcription model", *STT_MODEL_CATALOG["vendorg"]),
+    "stt.vendorf.model": _select("vendorf transcription model", *STT_MODEL_CATALOG["vendorf"]),
+    "stt.vendorz.model_id": _select("Vendorz Scribe model", *STT_MODEL_CATALOG["vendorz"]),
     "voice.voice_chat_mode": _select("Desktop voice conversation engine", *VOICE_CHAT_MODES),
     "voice.greeting": {
         "type": "boolean",
@@ -163,52 +163,52 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "Extra persona instructions appended for GPT-Live",
     },
-    "voice.grok_live.auth": _select(
-        "Grok Voice runs on: auto (SuperGrok / X Premium+ sign-in first, then the xAI API key), subscription, "
+    "voice.vendore_live.auth": _select(
+        "Vendore Voice runs on: auto (SuperVendore / X Premium+ sign-in first, then the vendorf API key), subscription, "
         "or api_key", *AUTH_MODES),
-    "voice.grok_live.model": {
+    "voice.vendore_live.model": {
         "type": "string",
-        "description": "xAI Grok Voice realtime model",
+        "description": "vendorf Vendore Voice realtime model",
     },
-    "voice.grok_live.voice": {
+    "voice.vendore_live.voice": {
         "type": "string",
-        "description": "xAI Grok Voice voice name",
+        "description": "vendorf Vendore Voice voice name",
     },
-    "voice.grok_live.instructions": {
+    "voice.vendore_live.instructions": {
         "type": "string",
-        "description": "Extra persona instructions appended for Grok Voice",
+        "description": "Extra persona instructions appended for Vendore Voice",
     },
-    "voice.gemini_live.model": {
+    "voice.vendord_live.model": {
         "type": "string",
-        "description": "Google Gemini Live voice model",
+        "description": "Google Vendord Live voice model",
     },
-    "voice.gemini_live.voice": {
+    "voice.vendord_live.voice": {
         "type": "string",
-        "description": "Google Gemini Live prebuilt voice name",
+        "description": "Google Vendord Live prebuilt voice name",
     },
-    "voice.gemini_live.instructions": {
+    "voice.vendord_live.instructions": {
         "type": "string",
-        "description": "Extra persona instructions appended for Gemini Live",
+        "description": "Extra persona instructions appended for Vendord Live",
     },
-    "voice.gemini_live.google_search": {
+    "voice.vendord_live.google_search": {
         "type": "boolean",
-        "description": "Allow Gemini Live built-in Google Search grounding",
+        "description": "Allow Vendord Live built-in Google Search grounding",
     },
-    "voice.elevenlabs_live.model": _select("ElevenLabs Realtime voice model", *ELEVENLABS_LIVE_MODELS),
-    "voice.elevenlabs_live.voice": {
+    "voice.vendorz_live.model": _select("Vendorz Realtime voice model", *VENDORZ_LIVE_MODELS),
+    "voice.vendorz_live.voice": {
         "type": "string",
-        "description": "ElevenLabs Realtime voice name",
+        "description": "Vendorz Realtime voice name",
     },
-    "voice.elevenlabs_live.instructions": {
+    "voice.vendorz_live.instructions": {
         "type": "string",
-        "description": "Extra persona instructions appended for ElevenLabs Realtime",
+        "description": "Extra persona instructions appended for Vendorz Realtime",
     },
-    "voice.gemini_live.turn_detection": _select(
-        "Gemini Live end-of-speech turn detection sensitivity",
+    "voice.vendord_live.turn_detection": _select(
+        "Vendord Live end-of-speech turn detection sensitivity",
         "patient", "balanced", "snappy",
     ),
-    "stt.gemini.model": _select("Gemini transcription model", *STT_MODEL_CATALOG["gemini"]),
-    "stt.gemini.mode": _select("Gemini transcription mode (smart drops fillers and applies spoken corrections)",
+    "stt.vendord.model": _select("Vendord transcription model", *STT_MODEL_CATALOG["vendord"]),
+    "stt.vendord.mode": _select("Vendord transcription mode (smart drops fillers and applies spoken corrections)",
                                "verbatim", "smart"),
     "display.skin": _select("CLI visual theme", "default", "ares", "mono", "slate"),
     "dashboard.theme": _select(
@@ -580,7 +580,7 @@ def _dashboard_code_skew_guard() -> Optional[str]:
     Mirrors the gateway's ``_model_switch_skew_guard``: refuse the risky call with an
     actionable message. Never a false positive (non-git installs return None).
 
-    ``/api/model/options`` 500 after the update added ``agent.model_metadata.is_grok_46_family`` while the
+    ``/api/model/options`` 500 after the update added ``agent.model_metadata.is_vendore_46_family`` while the
     running process kept serving the pre-update module (#86207).
     """
     from gateway.code_skew import detect_code_skew
@@ -722,7 +722,7 @@ def _stale_aux_pins(cfg: dict, new_provider: str) -> list:
         # "main" is an alias for the active main provider (auxiliary_client._normalize_aux_provider):
         # it follows the switch and is never a stale pin.
         if slot_provider and slot_provider.lower() not in {"auto", "", "main"} and slot_provider.lower() != new_provider:
-            # A pin on a private/LAN endpoint (per-task base_url, e.g. a home Ollama box) never bills
+            # A pin on a private/LAN endpoint (per-task base_url, e.g. a home Vendorx box) never bills
             # a provider, so a main switch does not orphan it.
             if is_local_server(slot_cfg.get("base_url"), slot_provider):
                 continue
@@ -977,7 +977,7 @@ def _infer_provider_on_model_change(model_val: str, prev_provider: str) -> tuple
     Returns ``(provider, model)``; ``provider`` is empty when no switch is warranted. Signals,
     in order: curated-catalog detection (``detect_provider_for_model``), then the vendor-slug
     heuristic — a ``vendor/model`` slug cannot belong to a non-aggregator provider (e.g.
-    ``ollama-local``), so return the sentinel ``"openrouter"``; the caller's
+    ``vendorx-local``), so return the sentinel ``"vendorc"``; the caller's
     ``model_assignment.normalize_main_model_assignment`` resolves the real aggregator (keeps the current one).
     """
     name = (model_val or "").strip()
@@ -1002,8 +1002,8 @@ def _infer_provider_on_model_change(model_val: str, prev_provider: str) -> tuple
             cur_is_aggregator = normalize_provider(prev_provider) in _AGGREGATOR_PROVIDERS
             # A vendor slug on a native provider is a guess at an aggregator; never guess one the
             # user has no key for — that silently writes a metered provider into config.yaml.
-            if not cur_is_aggregator and provider_has_credentials("openrouter"):
-                return "openrouter", name
+            if not cur_is_aggregator and provider_has_credentials("vendorc"):
+                return "vendorc", name
         except Exception:
             pass
     return "", name
@@ -1015,7 +1015,7 @@ def _denormalize_config_from_web(config: dict[str, Any]) -> dict[str, Any]:
     Reconstructs ``model`` as a dict from the on-disk config to recover subkeys (provider,
     base_url, api_mode, ...) the GET response stripped. When the model name actually changed,
     re-detects the serving provider and routes through the assignment chokepoints (a user
-    picking an OpenRouter model while on ``ollama-local`` would otherwise keep the stale
+    picking an Vendorc model while on ``vendorx-local`` would otherwise keep the stale
     provider and 404); saving unrelated fields never overwrites an explicit provider.
 
     ``model_context_length`` is written back as ``context_length`` (0 = auto-detect, key

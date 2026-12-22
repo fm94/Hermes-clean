@@ -22,51 +22,51 @@ const provider = (slug: string, models: string[]): ModelOptionProvider => ({
 
 describe('model visibility', () => {
   it('keeps newly configured providers visible when stored choices are stale', () => {
-    const stored = new Set([modelVisibilityKey('copilot', 'claude-sonnet-4.6')])
+    const stored = new Set([modelVisibilityKey('copilot', 'vendorb-sonnet-4.6')])
 
     const visible = effectiveVisibleKeys(stored, [
-      provider('copilot', ['claude-sonnet-4.6']),
-      provider('local-ollama', ['qwen3:latest', 'llama3.2:latest'])
+      provider('copilot', ['vendorb-sonnet-4.6']),
+      provider('local-vendorx', ['vendorag3:latest', 'llama3.2:latest'])
     ])
 
-    expect(visible.has(modelVisibilityKey('copilot', 'claude-sonnet-4.6'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('local-ollama', 'qwen3:latest'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('local-ollama', 'llama3.2:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('copilot', 'vendorb-sonnet-4.6'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('local-vendorx', 'vendorag3:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('local-vendorx', 'llama3.2:latest'))).toBe(true)
   })
 
   it('does not re-add models the user already judged for a curated provider', () => {
-    const stored = new Set([modelVisibilityKey('local-ollama', 'qwen3:latest')])
+    const stored = new Set([modelVisibilityKey('local-vendorx', 'vendorag3:latest')])
 
     const known = new Set([
-      modelVisibilityKey('local-ollama', 'qwen3:latest'),
-      modelVisibilityKey('local-ollama', 'llama3.2:latest')
+      modelVisibilityKey('local-vendorx', 'vendorag3:latest'),
+      modelVisibilityKey('local-vendorx', 'llama3.2:latest')
     ])
 
-    const visible = effectiveVisibleKeys(stored, [provider('local-ollama', ['qwen3:latest', 'llama3.2:latest'])], known)
+    const visible = effectiveVisibleKeys(stored, [provider('local-vendorx', ['vendorag3:latest', 'llama3.2:latest'])], known)
 
-    expect(visible.has(modelVisibilityKey('local-ollama', 'qwen3:latest'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('local-ollama', 'llama3.2:latest'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('local-vendorx', 'vendorag3:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('local-vendorx', 'llama3.2:latest'))).toBe(false)
   })
 
   it('shows a model that appeared after the user curated its provider, unless the provider is hidden', () => {
-    // User curated claude-sub (kept sonnet, hid haiku) and hid all of nous; then a plugin update adds opus.
-    const stored = new Set([modelVisibilityKey('claude-sub', 'sonnet'), emptyProviderSentinelKey('nous')])
+    // User curated vendorb-sub (kept sonnet, hid haiku) and hid all of nous; then a plugin update adds opus.
+    const stored = new Set([modelVisibilityKey('vendorb-sub', 'sonnet'), emptyProviderSentinelKey('nous')])
 
     const known = new Set([
-      modelVisibilityKey('claude-sub', 'sonnet'),
-      modelVisibilityKey('claude-sub', 'haiku'),
+      modelVisibilityKey('vendorb-sub', 'sonnet'),
+      modelVisibilityKey('vendorb-sub', 'haiku'),
       modelVisibilityKey('nous', 'hermes-4')
     ])
 
-    const providers = [provider('claude-sub', ['sonnet', 'haiku', 'opus']), provider('nous', ['hermes-4', 'hermes-5'])]
+    const providers = [provider('vendorb-sub', ['sonnet', 'haiku', 'opus']), provider('nous', ['hermes-4', 'hermes-5'])]
     const visible = effectiveVisibleKeys(stored, providers, known)
 
-    expect(visible.has(modelVisibilityKey('claude-sub', 'opus'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('claude-sub', 'haiku'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('vendorb-sub', 'opus'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorb-sub', 'haiku'))).toBe(false)
     expect(visible.has(modelVisibilityKey('nous', 'hermes-5'))).toBe(false)
 
     // No snapshot yet (pre-upgrade store): nothing counts as new, hide choices stay verbatim.
-    expect(effectiveVisibleKeys(stored, providers, null).has(modelVisibilityKey('claude-sub', 'opus'))).toBe(false)
+    expect(effectiveVisibleKeys(stored, providers, null).has(modelVisibilityKey('vendorb-sub', 'opus'))).toBe(false)
   })
 
   it('preserves hidden-provider sentinel without re-adding defaults', () => {
@@ -75,7 +75,7 @@ describe('model visibility', () => {
 
     const visible = effectiveVisibleKeys(stored, [
       provider('nous', ['hermes-3-llama-3.1-70b', 'hermes-3-llama-3.1-8b']),
-      provider('ollama', ['qwen3:latest'])
+      provider('vendorx', ['vendorag3:latest'])
     ])
 
     expect(visible.has(modelVisibilityKey('nous', 'hermes-3-llama-3.1-70b'))).toBe(false)
@@ -83,19 +83,19 @@ describe('model visibility', () => {
     // Sentinel itself is stripped from the result.
     expect(visible.has(emptyProviderSentinelKey('nous'))).toBe(false)
     // Other providers still get defaults.
-    expect(visible.has(modelVisibilityKey('ollama', 'qwen3:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorx', 'vendorag3:latest'))).toBe(true)
   })
 
   it('folds a date-pinned snapshot into its rolling alias when present', () => {
-    const families = collapseModelFamilies({ models: ['claude-opus-4-5', 'claude-opus-4-5-20251101'], slug: 'anthropic' })
+    const families = collapseModelFamilies({ models: ['vendorb-opus-4-5', 'vendorb-opus-4-5-20251101'], slug: 'vendora' })
 
-    expect(families.map(f => f.id)).toEqual(['claude-opus-4-5'])
+    expect(families.map(f => f.id)).toEqual(['vendorb-opus-4-5'])
   })
 
   it('keeps a date-pinned snapshot standing alone when it has no alias', () => {
-    const families = collapseModelFamilies({ models: ['claude-opus-4-5-20251101', 'claude-haiku-4-5-20251001'], slug: 'anthropic' })
+    const families = collapseModelFamilies({ models: ['vendorb-opus-4-5-20251101', 'vendorb-haiku-4-5-20251001'], slug: 'vendora' })
 
-    expect(families.map(f => f.id)).toEqual(['claude-opus-4-5-20251101', 'claude-haiku-4-5-20251001'])
+    expect(families.map(f => f.id)).toEqual(['vendorb-opus-4-5-20251101', 'vendorb-haiku-4-5-20251001'])
   })
 
   it('never merges MoA presets: their names are labels, not model ids', () => {
@@ -112,13 +112,13 @@ describe('model visibility', () => {
 
   it('resolveVisibleKeys preserves sentinels that effectiveVisibleKeys strips', () => {
     const stored = new Set([emptyProviderSentinelKey('nous')])
-    const providers = [provider('nous', ['hermes-x', 'hermes-y']), provider('ollama', ['qwen3:latest'])]
+    const providers = [provider('nous', ['hermes-x', 'hermes-y']), provider('vendorx', ['vendorag3:latest'])]
 
     const resolved = resolveVisibleKeys(stored, providers)
     expect(resolved.has(emptyProviderSentinelKey('nous'))).toBe(true)
     expect(resolved.has(modelVisibilityKey('nous', 'hermes-x'))).toBe(false)
     // Un-customized providers still expand to their defaults.
-    expect(resolved.has(modelVisibilityKey('ollama', 'qwen3:latest'))).toBe(true)
+    expect(resolved.has(modelVisibilityKey('vendorx', 'vendorag3:latest'))).toBe(true)
 
     // Display variant drops the sentinel.
     expect(effectiveVisibleKeys(stored, providers).has(emptyProviderSentinelKey('nous'))).toBe(false)
@@ -251,36 +251,36 @@ describe('featured defaults', () => {
   it('defaults to the featured shortlist when a provider publishes one', () => {
     const nous = featuredProvider(
       'nous',
-      ['anthropic/opus', 'anthropic/haiku', 'google/gemini', 'x-ai/grok'],
-      ['anthropic/opus', 'google/gemini', 'x-ai/grok']
+      ['vendora/opus', 'vendora/haiku', 'google/vendord', 'x-ai/vendore'],
+      ['vendora/opus', 'google/vendord', 'x-ai/vendore']
     )
 
     const visible = defaultVisibleKeys([nous])
 
     // Featured are visible; the non-featured model is hidden by default.
-    expect(visible.has(modelVisibilityKey('nous', 'anthropic/opus'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('nous', 'google/gemini'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('nous', 'x-ai/grok'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('nous', 'anthropic/haiku'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('nous', 'vendora/opus'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('nous', 'google/vendord'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('nous', 'x-ai/vendore'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('nous', 'vendora/haiku'))).toBe(false)
   })
 
   it('falls back to top-N when a provider ships no featured list', () => {
-    const plain = provider('ollama', ['qwen3:latest', 'llama3.2:latest'])
+    const plain = provider('vendorx', ['vendorag3:latest', 'llama3.2:latest'])
 
     const visible = defaultVisibleKeys([plain])
 
     // No featured_models → every model stays a default (top-N, N ≫ 2 here).
-    expect(visible.has(modelVisibilityKey('ollama', 'qwen3:latest'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('ollama', 'llama3.2:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorx', 'vendorag3:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorx', 'llama3.2:latest'))).toBe(true)
   })
 
   it('ignores an empty featured list and falls back to top-N', () => {
-    const plain = featuredProvider('ollama', ['qwen3:latest', 'llama3.2:latest'], [])
+    const plain = featuredProvider('vendorx', ['vendorag3:latest', 'llama3.2:latest'], [])
 
     const visible = defaultVisibleKeys([plain])
 
-    expect(visible.has(modelVisibilityKey('ollama', 'qwen3:latest'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('ollama', 'llama3.2:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorx', 'vendorag3:latest'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorx', 'llama3.2:latest'))).toBe(true)
   })
 })
 
@@ -305,13 +305,13 @@ describe('seedKnownModels', () => {
     // A visible set persisted before the snapshot existed, first loaded by a
     // build whose catalog already ships gpt-6 — the bug class from 122053:
     // seeding everything as judged would keep gpt-6 hidden forever.
-    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['openai-codex::gpt-5.5']))
+    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['vendorac::gpt-5.5']))
 
     const store = await loadStore()
 
     const providers = [
-      featuredProvider('openai-codex', ['gpt-5.5', 'gpt-6'], ['gpt-5.5', 'gpt-6']),
-      featuredProvider('qwen', ['qwen3-coder', 'qwen4'], ['qwen3-coder'])
+      featuredProvider('vendorac', ['gpt-5.5', 'gpt-6'], ['gpt-5.5', 'gpt-6']),
+      featuredProvider('vendorag', ['vendorag3-coder', 'vendorag4'], ['vendorag3-coder'])
     ]
 
     store.seedKnownModels(providers)
@@ -319,26 +319,26 @@ describe('seedKnownModels', () => {
     const visible = store.effectiveVisibleKeys(store.$visibleModels.get(), providers)
 
     // The curated defaults the stale allowlist omitted come back…
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-5.5'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-6'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('qwen', 'qwen3-coder'))).toBe(true)
-    // …while the user's explicit hide of the non-default qwen4 holds verbatim.
-    expect(visible.has(modelVisibilityKey('qwen', 'qwen4'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-5.5'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-6'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorag', 'vendorag3-coder'))).toBe(true)
+    // …while the user's explicit hide of the non-default vendorag4 holds verbatim.
+    expect(visible.has(modelVisibilityKey('vendorag', 'vendorag4'))).toBe(false)
   })
 
   it('re-seeding is inert once a snapshot exists (never a running union)', async () => {
-    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['openai-codex::gpt-5.5']))
+    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['vendorac::gpt-5.5']))
 
     const store = await loadStore()
-    const first = [featuredProvider('openai-codex', ['gpt-5.5'], ['gpt-5.5'])]
+    const first = [featuredProvider('vendorac', ['gpt-5.5'], ['gpt-5.5'])]
     store.seedKnownModels(first)
 
     // A later catalog refresh with a brand-new model must not mark it judged.
-    const grown = [featuredProvider('openai-codex', ['gpt-5.5', 'gpt-7'], ['gpt-5.5', 'gpt-7'])]
+    const grown = [featuredProvider('vendorac', ['gpt-5.5', 'gpt-7'], ['gpt-5.5', 'gpt-7'])]
     store.seedKnownModels(grown)
 
     const visible = store.effectiveVisibleKeys(store.$visibleModels.get(), grown)
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-7'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-7'))).toBe(true)
   })
 
   it('honours an explicit hide-all sentinel: its defaults stay unknown, not re-admitted', async () => {
@@ -356,7 +356,7 @@ describe('seedKnownModels', () => {
 
   it('leaves a fresh install unseeded: no stored set, nothing to adopt', async () => {
     const store = await loadStore()
-    const providers = [featuredProvider('openai-codex', ['gpt-5.5', 'gpt-6'], ['gpt-5.5', 'gpt-6'])]
+    const providers = [featuredProvider('vendorac', ['gpt-5.5', 'gpt-6'], ['gpt-5.5', 'gpt-6'])]
 
     store.seedKnownModels(providers)
 
@@ -432,8 +432,8 @@ describe('resetModelVisibility', () => {
   // re-import is a renderer reload.
   const loadStore = () => import('./model-visibility')
 
-  const catalog = [provider('openai-codex', ['gpt-5.5', 'gpt-6']), provider('qwen', ['qwen3-coder'])]
-  const gpt6 = modelVisibilityKey('openai-codex', 'gpt-6')
+  const catalog = [provider('vendorac', ['gpt-5.5', 'gpt-6']), provider('vendorag', ['vendorag3-coder'])]
+  const gpt6 = modelVisibilityKey('vendorac', 'gpt-6')
 
   beforeEach(() => {
     window.localStorage.clear()
@@ -444,17 +444,17 @@ describe('resetModelVisibility', () => {
     // A curation saved while the snapshot machinery was live: gpt-6 was listed
     // when the user kept gpt-5.5 and switched it off, so the snapshot counts it
     // as judged and the default rule never re-admits it.
-    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['openai-codex::gpt-5.5']))
+    window.localStorage.setItem('hermes.desktop.visible-models', JSON.stringify(['vendorac::gpt-5.5']))
     window.localStorage.setItem(
       'hermes.desktop.known-models',
-      JSON.stringify(['openai-codex::gpt-5.5', 'openai-codex::gpt-6', 'qwen::qwen3-coder'])
+      JSON.stringify(['vendorac::gpt-5.5', 'vendorac::gpt-6', 'vendorag::vendorag3-coder'])
     )
 
     const stuck = await loadStore()
 
     const before = stuck.effectiveVisibleKeys(stuck.$visibleModels.get(), catalog)
     expect(before.has(gpt6)).toBe(false)
-    expect(before.has(modelVisibilityKey('qwen', 'qwen3-coder'))).toBe(true)
+    expect(before.has(modelVisibilityKey('vendorag', 'vendorag3-coder'))).toBe(true)
 
     stuck.resetModelVisibility()
 
@@ -473,32 +473,32 @@ describe('resetModelVisibility', () => {
     // gpt-6-mini was listed (and left hidden) before the reset, then dropped
     // out of the catalog.
     const store = await loadStore()
-    store.setVisibleModels(new Set(['openai-codex::gpt-5.5']), [provider('openai-codex', ['gpt-5.5', 'gpt-6-mini'])])
+    store.setVisibleModels(new Set(['vendorac::gpt-5.5']), [provider('vendorac', ['gpt-5.5', 'gpt-6-mini'])])
 
     store.resetModelVisibility()
 
     // Curate again without it, then it comes back: the user never judged it
     // since the reset, so it lands visible through the default rule.
     store.setVisibleModels(
-      store.toggleModelVisibility(store.$visibleModels.get(), catalog, 'openai-codex', 'gpt-5.5'),
+      store.toggleModelVisibility(store.$visibleModels.get(), catalog, 'vendorac', 'gpt-5.5'),
       catalog
     )
 
-    const returned = [provider('openai-codex', ['gpt-5.5', 'gpt-6', 'gpt-6-mini']), catalog[1]]
+    const returned = [provider('vendorac', ['gpt-5.5', 'gpt-6', 'gpt-6-mini']), catalog[1]]
     const visible = store.effectiveVisibleKeys(store.$visibleModels.get(), returned)
 
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-6-mini'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-5.5'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-6-mini'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-5.5'))).toBe(false)
   })
 })
 
 describe('a -900k row kept visible before it folded into its base', () => {
   it('counts as the base row, so the picker and Edit Models share one editable choice', () => {
-    const codex = provider('openai-codex', ['gpt-6-sol', 'gpt-6-sol-900k', 'gpt-6-luna'])
-    const stored = new Set([modelVisibilityKey('openai-codex', 'gpt-6-sol-900k')])
+    const codex = provider('vendorac', ['gpt-6-sol', 'gpt-6-sol-900k', 'gpt-6-luna'])
+    const stored = new Set([modelVisibilityKey('vendorac', 'gpt-6-sol-900k')])
     const visible = effectiveVisibleKeys(stored, [codex], new Set(stored))
 
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-6-sol'))).toBe(true)
-    expect(visible.has(modelVisibilityKey('openai-codex', 'gpt-6-sol-900k'))).toBe(false)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-6-sol'))).toBe(true)
+    expect(visible.has(modelVisibilityKey('vendorac', 'gpt-6-sol-900k'))).toBe(false)
   })
 })

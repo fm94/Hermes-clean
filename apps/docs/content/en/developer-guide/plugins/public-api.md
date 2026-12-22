@@ -30,7 +30,7 @@ with a name allows that one name only.
 | `agent.delegation_provider` | whole module | developer-guide / plugins docs |
 | `hermes_cli.auth_model_picker` | `prompt_model_selection` | developer-guide / plugins docs |
 | `hermes_cli.auth` | `resolve_external_process_provider_credentials` | developer-guide / plugins docs |
-| `hermes_cli.auth_zai_kimi` | `detect_cached_zai_base_url` | developer-guide / plugins docs |
+| `hermes_cli.auth_vendorbl_vendoraf` | `detect_cached_vendorbl_base_url` | developer-guide / plugins docs |
 | `hermes_cli.model_setup` | whole module | developer-guide / plugins docs |
 | `agent.image_gen_provider` | whole module | developer-guide / plugins docs |
 | `agent.memory_manager` | whole module | developer-guide / plugins docs |
@@ -206,8 +206,8 @@ with a name allows that one name only.
 | `agent.retry_utils` | `parse_retry_after_seconds` | plugins/index.md § Read a Retry-After header the way Hermes does |
 | `agent.aux_accounting` | `main_endpoint_pricing_key` | plugins/index.md § Price a main-endpoint call with the key Hermes uses |
 | `hermes_cli.version_info` | `hermes_user_agent` | plugins/index.md § Send the Hermes User-Agent header |
-| `hermes_cli.auth_xai` | `resolve_xai_http_credentials` | plugins/index.md § Call xAI with the credentials Hermes resolves |
-| `hermes_cli.auth_xai` | `has_xai_credentials` | plugins/index.md § Call xAI with the credentials Hermes resolves |
+| `hermes_cli.auth_vendorf` | `resolve_vendorf_http_credentials` | plugins/index.md § Call vendorf with the credentials Hermes resolves |
+| `hermes_cli.auth_vendorf` | `has_vendorf_credentials` | plugins/index.md § Call vendorf with the credentials Hermes resolves |
 | `hermes_cli.chat_launch` | `hermes_command` | user-guide/features/plugins.md § A plugin with its own chat client |
 | `hermes_cli.chat_launch` | `print_exit_summary` | user-guide/features/plugins.md § A plugin with its own chat client |
 | `hermes_cli.gateway_chat` | `shell_client_env` | user-guide/features/plugins.md § A plugin with its own chat client |
@@ -219,22 +219,22 @@ with a name allows that one name only.
 | `hermes_cli.profiles_run_elsewhere` | `run_elsewhere` | user-guide/multi-profile-gateways.md § Profiles a plugin runs elsewhere |
 | `cron.plugin_api` | whole module | plugins/index.md § Schedule a job once and read where cron delivers it |
 | `hermes_cli.gateway_platform_live` | `reconcile_running_gateway_platforms` | plugins/index.md § Reconcile a profile's platforms in a running gateway |
-| `agent.bounded_response` | `read_streaming_error_body` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.gemini_model_family` | whole module | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.gemini_urls` | whole module | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.output_budget_timeout` | whole module | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.process_bootstrap` | `build_keepalive_http_client` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.reasoning_effort` | `bare_gemini_model_id` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.reasoning_effort` | `clamp_effort` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.reasoning_effort` | `gemini_thinking_config` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.reasoning_effort` | `gemini_top_thinking_level` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `agent.ssl_verify` | `resolve_httpx_verify` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `hermes_cli.auth` | `default_httpx_verify` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `hermes_cli.auth` | `get_provider_auth_state` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `hermes_cli.auth` | `nous_portal_base_url` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `hermes_cli.auth` | `resolve_nous_access_token` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `hermes_cli.config_providers` | `get_custom_provider_tls_settings` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
-| `tools.schema_sanitizer` | `normalize_type_array` | model-provider-plugin.md § Public helpers for native Gemini reasoning |
+| `agent.bounded_response` | `read_streaming_error_body` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.vendord_model_family` | whole module | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.vendord_urls` | whole module | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.output_budget_timeout` | whole module | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.process_bootstrap` | `build_keepalive_http_client` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.reasoning_effort` | `bare_vendord_model_id` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.reasoning_effort` | `clamp_effort` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.reasoning_effort` | `vendord_thinking_config` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.reasoning_effort` | `vendord_top_thinking_level` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `agent.ssl_verify` | `resolve_httpx_verify` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `hermes_cli.auth` | `default_httpx_verify` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `hermes_cli.auth` | `get_provider_auth_state` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `hermes_cli.auth` | `nous_portal_base_url` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `hermes_cli.auth` | `resolve_nous_access_token` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `hermes_cli.config_providers` | `get_custom_provider_tls_settings` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
+| `tools.schema_sanitizer` | `normalize_type_array` | model-provider-plugin.md § Public helpers for native Vendord reasoning |
 | `hermes_cli.config_effective` | `load_root_config` | plugins/index.md § Read the root Hermes home's config |
 | `hermes_cli.config_effective` | `RootConfigUnavailable` | plugins/index.md § Read the root Hermes home's config |
 | `agent.estop` | `check_paused` | plugins/index.md § Hold new work while Hermes is paused |

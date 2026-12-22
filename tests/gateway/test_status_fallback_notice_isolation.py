@@ -17,7 +17,7 @@ from tests.gateway.test_status_model_truth import _runner_with_old_usage
 @pytest.mark.asyncio
 async def test_status_lookup_leaves_another_turns_fallback_notice_untouched(tmp_path, monkeypatch):
     import gateway.run_turn_prepare as prepare
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-test")
     runner, db = _runner_with_old_usage(tmp_path)
     runner._resolve_route_context = AsyncMock(return_value=None)
     pending = ("a turn fell back", {"provider": "nous", "model": "hermes-5"})
@@ -32,9 +32,9 @@ async def test_status_lookup_leaves_another_turns_fallback_notice_untouched(tmp_
 
     try:
         with patch("gateway.run._load_gateway_config",
-                   return_value={"model": {"default": "next-model", "provider": "openrouter"}}), \
+                   return_value={"model": {"default": "next-model", "provider": "vendorc"}}), \
                 patch("gateway.run._resolve_runtime_agent_kwargs",
-                      return_value={"provider": "openrouter", "_fallback_notice": "status lookup fell back"}), \
+                      return_value={"provider": "vendorc", "_fallback_notice": "status lookup fell back"}), \
                 patch.object(prepare, "_resolve_channel_runtime", observe):
             out = await runner._handle_status_command(_make_event("/status"))
     finally:

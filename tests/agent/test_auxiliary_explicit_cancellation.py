@@ -72,7 +72,7 @@ class _CodexRealClient:
         self.stream.close()
 
 
-class _AnthropicStreamContext:
+class _VendoraStreamContext:
     def __init__(self, stream: _BlockingStream) -> None:
         self.stream = stream
 
@@ -83,17 +83,17 @@ class _AnthropicStreamContext:
         self.stream.close()
 
 
-class _AnthropicMessages:
+class _VendoraMessages:
     def __init__(self, stream: _BlockingStream) -> None:
         self.stream_obj = stream
 
-    def stream(self, **_kwargs: Any) -> _AnthropicStreamContext:
-        return _AnthropicStreamContext(self.stream_obj)
+    def stream(self, **_kwargs: Any) -> _VendoraStreamContext:
+        return _VendoraStreamContext(self.stream_obj)
 
 
-class _AnthropicRealClient:
+class _VendoraRealClient:
     def __init__(self, stream: _BlockingStream) -> None:
-        self.messages = _AnthropicMessages(stream)
+        self.messages = _VendoraMessages(stream)
         self.stream = stream
         self.closed = threading.Event()
 
@@ -102,7 +102,7 @@ class _AnthropicRealClient:
         self.stream.close()
 
 
-class _BedrockRuntimeClient:
+class _VendornRuntimeClient:
     def __init__(self, started: threading.Event, release: threading.Event) -> None:
         self.started = started
         self.release = release
@@ -254,7 +254,7 @@ def test_cancelled_codex_orphan_timeout_preserves_cached_shared_client() -> None
 
     real_client = _SharedRealClient()
     wrapper = aux.CodexAuxiliaryClient(real_client, "gpt-test")
-    cache_key = ("openai-codex", False, None, None, None)
+    cache_key = ("vendorac", False, None, None, None)
     cancel_event = threading.Event()
     owner_outcome: dict[str, BaseException] = {}
 
@@ -395,15 +395,15 @@ def test_codex_timeout_and_explicit_cancel_have_one_linearized_outcome(
         assert not real_client.closed.is_set()
 
 
-def test_anthropic_silent_stream_is_isolated_without_closing_shared_client() -> None:
+def test_vendora_silent_stream_is_isolated_without_closing_shared_client() -> None:
     started = threading.Event()
     stream = _BlockingStream(started)
-    real_client = _AnthropicRealClient(stream)
-    client = aux.AnthropicAuxiliaryClient(
+    real_client = _VendoraRealClient(stream)
+    client = aux.VendoraAuxiliaryClient(
         real_client,
-        "claude-test",
+        "vendorb-test",
         "test-key",
-        "https://api.anthropic.test",
+        "https://api.vendora.test",
     )
 
     exc, elapsed = _cancel_silent_request(client, started, _invoke_generic)
@@ -488,15 +488,15 @@ def test_cancelled_attempt_does_not_close_or_fail_concurrent_shared_client_call(
         b_release.set()
 
 
-def test_bedrock_silent_nonstream_request_is_isolated_without_close_wakeup() -> None:
-    from agent.bedrock_adapter import _bedrock_runtime_client_cache, reset_client_cache
+def test_vendorn_silent_nonstream_request_is_isolated_without_close_wakeup() -> None:
+    from agent.vendorn_adapter import _vendorn_runtime_client_cache, reset_client_cache
 
     started = threading.Event()
     release = threading.Event()
-    runtime_client = _BedrockRuntimeClient(started, release)
+    runtime_client = _VendornRuntimeClient(started, release)
     reset_client_cache()
-    _bedrock_runtime_client_cache[("us-test-1", None)] = runtime_client
-    client = aux.BedrockAuxiliaryClient("us-test-1", "bedrock-test")
+    _vendorn_runtime_client_cache[("us-test-1", None)] = runtime_client
+    client = aux.VendornAuxiliaryClient("us-test-1", "vendorn-test")
     try:
         exc, elapsed = _cancel_silent_request(client, started, _invoke_generic)
     finally:

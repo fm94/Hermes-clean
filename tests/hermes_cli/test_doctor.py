@@ -149,9 +149,9 @@ class TestDoctorToolAvailabilitySummary:
         assert any("hermes setup" in issue for issue in f.issues)
 
     def test_web_capability_rows_warn_when_selected_provider_not_ready(self, monkeypatch):
-        """#78412: selected firecrawl with is_available=False must warn."""
+        """#78412: selected vendoraa with is_available=False must warn."""
         class _Unavailable:
-            name = "firecrawl"
+            name = "vendoraa"
 
             def is_available(self):
                 return False
@@ -504,7 +504,7 @@ class TestDoctorMemoryProviderSection:
             from hermes_cli import auth as _auth_mod
             monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
             monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-            monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+            monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
         except Exception:
             pass
 
@@ -577,15 +577,15 @@ def test_run_doctor_accepts_named_provider_from_providers_section(monkeypatch, t
         yaml.safe_dump(
             {
                 "model": {
-                    "provider": "volcengine-plan",
-                    "default": "doubao-seed-2.0-code",
+                    "provider": "vendorat-plan",
+                    "default": "vendoras-seed-2.0-code",
                 },
                 "providers": {
-                    "volcengine-plan": {
-                        "name": "volcengine-plan",
+                    "vendorat-plan": {
+                        "name": "vendorat-plan",
                         "base_url": "https://ark.cn-beijing.volces.com/api/coding/v3",
-                        "default_model": "doubao-seed-2.0-code",
-                        "models": {"doubao-seed-2.0-code": {}},
+                        "default_model": "vendoras-seed-2.0-code",
+                        "models": {"vendoras-seed-2.0-code": {}},
                     }
                 },
             }
@@ -606,7 +606,7 @@ def test_run_doctor_accepts_named_provider_from_providers_section(monkeypatch, t
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -615,7 +615,7 @@ def test_run_doctor_accepts_named_provider_from_providers_section(monkeypatch, t
         doctor_mod.run_doctor(Namespace(fix=False))
 
     out = buf.getvalue()
-    assert "model.provider 'volcengine-plan' is not a recognised provider" not in out
+    assert "model.provider 'vendorat-plan' is not a recognised provider" not in out
 
 
 def test_run_doctor_accepts_stable_key_when_provider_name_differs(
@@ -626,12 +626,12 @@ def test_run_doctor_accepts_stable_key_when_provider_name_differs(
     (home / "config.yaml").write_text(
         "model:\n"
         "  provider: custom:local-127.0.0.1:11434\n"
-        "  default: qwen3.5:9b\n"
+        "  default: vendorag3.5:9b\n"
         "providers:\n"
         "  local-127.0.0.1:11434:\n"
-        "    name: Local Ollama\n"
+        "    name: Local Vendorx\n"
         "    base_url: http://127.0.0.1:11434/v1\n"
-        "    default_model: qwen3.5:9b\n",
+        "    default_model: vendorag3.5:9b\n",
         encoding="utf-8",
     )
 
@@ -649,7 +649,7 @@ def test_run_doctor_accepts_stable_key_when_provider_name_differs(
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -690,7 +690,7 @@ def test_run_doctor_accepts_bare_custom_provider(monkeypatch, tmp_path):
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -702,12 +702,12 @@ def test_run_doctor_accepts_bare_custom_provider(monkeypatch, tmp_path):
     assert "model.provider 'custom' is not a recognised provider" not in out
 
 
-def test_run_doctor_flags_missing_credentials_for_active_openrouter_provider(monkeypatch, tmp_path):
+def test_run_doctor_flags_missing_credentials_for_active_vendorc_provider(monkeypatch, tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "model:\n"
-        "  provider: openrouter\n"
+        "  provider: vendorc\n"
         "  default: openai/gpt-4.1-mini\n",
         encoding="utf-8",
     )
@@ -721,7 +721,7 @@ def test_run_doctor_flags_missing_credentials_for_active_openrouter_provider(mon
         check_tool_availability=lambda *a, **kw: ([], []),
     )
     monkeypatch.setitem(sys.modules, "tools.schemas", fake_model_tools)
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     try:
@@ -729,8 +729,8 @@ def test_run_doctor_flags_missing_credentials_for_active_openrouter_provider(mon
 
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_minimax_oauth_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_gemini_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorak_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendord_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -739,18 +739,18 @@ def test_run_doctor_flags_missing_credentials_for_active_openrouter_provider(mon
         doctor_mod.run_doctor(Namespace(fix=False))
 
     out = buf.getvalue()
-    assert "model.provider 'openrouter' is set but no API key is configured" in out
+    assert "model.provider 'vendorc' is set but no API key is configured" in out
 
 
 @pytest.mark.parametrize(
     ("provider", "default_model"),
     [
-        ("ai-gateway", "anthropic/claude-sonnet-4.6"),
-        ("opencode-zen", "anthropic/claude-sonnet-4.6"),
-        ("kilocode", "anthropic/claude-sonnet-4.6"),
-        ("kimi-coding", "kimi-k2"),
-        ("nvidia", "qwen/qwen3.5-122b-a10b"),
-        ("moa", "anthropic/claude-sonnet-4.6"),
+        ("ai-gateway", "vendora/vendorb-sonnet-4.6"),
+        ("vendorv-zen", "vendora/vendorb-sonnet-4.6"),
+        ("vendoru", "vendora/vendorb-sonnet-4.6"),
+        ("vendoraf-coding", "vendoraf-k2"),
+        ("vendorq", "vendorag/vendorag3.5-122b-a10b"),
+        ("moa", "vendora/vendorb-sonnet-4.6"),
     ],
 )
 def test_run_doctor_accepts_hermes_provider_ids_that_catalog_aliases(
@@ -779,7 +779,7 @@ def test_run_doctor_accepts_hermes_provider_ids_that_catalog_aliases(
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -790,7 +790,7 @@ def test_run_doctor_accepts_hermes_provider_ids_that_catalog_aliases(
     out = buf.getvalue()
     assert f"model.provider '{provider}' is not a recognised provider" not in out
     assert f"model.provider '{provider}' is unknown" not in out
-    if provider in {"ai-gateway", "opencode-zen", "kilocode", "nvidia"}:
+    if provider in {"ai-gateway", "vendorv-zen", "vendoru", "vendorq"}:
         assert (
             f"model.default '{default_model}' uses a vendor/model slug but provider is '{provider}'"
             not in out
@@ -803,7 +803,7 @@ def test_run_doctor_accepts_vendor_slugs_for_named_custom_provider(monkeypatch, 
     (home / "config.yaml").write_text(
         "model:\n"
         "  provider: custom:hpc-ai\n"
-        "  default: deepseek/deepseek-v4-flash\n"
+        "  default: vendorad/vendorad-v4-flash\n"
         "custom_providers:\n"
         "  - name: hpc-ai\n"
         "    base_url: https://hpc-ai.example/v1\n"
@@ -825,7 +825,7 @@ def test_run_doctor_accepts_vendor_slugs_for_named_custom_provider(monkeypatch, 
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -837,11 +837,11 @@ def test_run_doctor_accepts_vendor_slugs_for_named_custom_provider(monkeypatch, 
     assert "model.provider 'custom:hpc-ai' is not a recognised provider" not in out
     assert "model.provider 'custom:hpc-ai' is unknown" not in out
     assert (
-        "model.default 'deepseek/deepseek-v4-flash' uses a vendor/model slug but provider is "
+        "model.default 'vendorad/vendorad-v4-flash' uses a vendor/model slug but provider is "
         "'custom:hpc-ai'"
         not in out
     )
-    assert "Either set model.provider to 'openrouter', or drop the vendor prefix." not in out
+    assert "Either set model.provider to 'vendorc', or drop the vendor prefix." not in out
 
 
 @pytest.mark.parametrize(
@@ -861,7 +861,7 @@ def test_run_doctor_vendor_slug_policy_for_openai_api_endpoint(
     (home / "config.yaml").write_text(
         "model:\n"
         "  provider: openai-api\n"
-        "  default: nvidia/z-ai/glm-5.2\n"
+        "  default: vendorq/z-ai/vendoraj-5.2\n"
         f"  base_url: {base_url}\n",
         encoding="utf-8",
     )
@@ -880,7 +880,7 @@ def test_run_doctor_vendor_slug_policy_for_openai_api_endpoint(
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -889,7 +889,7 @@ def test_run_doctor_vendor_slug_policy_for_openai_api_endpoint(
         doctor_mod.run_doctor(Namespace(fix=False))
 
     warning = (
-        "model.default 'nvidia/z-ai/glm-5.2' uses a vendor/model slug "
+        "model.default 'vendorq/z-ai/vendoraj-5.2' uses a vendor/model slug "
         "but provider is 'openai-api'"
     )
     assert (warning in buf.getvalue()) is expects_warning
@@ -897,14 +897,14 @@ def test_run_doctor_vendor_slug_policy_for_openai_api_endpoint(
 
 
 
-def test_run_doctor_accepts_kimi_coding_cn_provider(monkeypatch, tmp_path):
+def test_run_doctor_accepts_vendoraf_coding_cn_provider(monkeypatch, tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
-    (home / ".env").write_text("KIMI_CN_API_KEY=***\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORAF_CN_API_KEY=***\n", encoding="utf-8")
     (home / "config.yaml").write_text(
         "model:\n"
-        "  provider: kimi-coding-cn\n"
-        "  default: kimi-k2.6\n",
+        "  provider: vendoraf-coding-cn\n"
+        "  default: vendoraf-k2.6\n",
         encoding="utf-8",
     )
 
@@ -923,7 +923,7 @@ def test_run_doctor_accepts_kimi_coding_cn_provider(monkeypatch, tmp_path):
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
         monkeypatch.setattr(_auth_mod, "get_auth_status", lambda provider: {"logged_in": True})
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -932,7 +932,7 @@ def test_run_doctor_accepts_kimi_coding_cn_provider(monkeypatch, tmp_path):
         doctor_mod.run_doctor(Namespace(fix=False))
 
     out = buf.getvalue()
-    assert "model.provider 'kimi-coding-cn' is not a recognised provider" not in out
+    assert "model.provider 'vendoraf-coding-cn' is not a recognised provider" not in out
 
 
 def _doctor_env_for_browser(monkeypatch, tmp_path):
@@ -962,7 +962,7 @@ def _doctor_env_for_browser(monkeypatch, tmp_path):
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -1043,18 +1043,18 @@ def test_missing_chromium_is_info_when_config_needs_none(monkeypatch, tmp_path, 
     assert "hermes pm install chromium" not in out
 
 
-def test_run_doctor_kimi_cn_env_is_detected_and_probe_is_null_safe(monkeypatch, tmp_path):
+def test_run_doctor_vendoraf_cn_env_is_detected_and_probe_is_null_safe(monkeypatch, tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("memory: {}\n", encoding="utf-8")
-    (home / ".env").write_text("KIMI_CN_API_KEY=sk-test\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORAF_CN_API_KEY=sk-test\n", encoding="utf-8")
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
 
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
     monkeypatch.setattr(doctor_mod, "_DHH", str(home))
-    monkeypatch.setenv("KIMI_CN_API_KEY", "sk-test")
+    monkeypatch.setenv("VENDORAF_CN_API_KEY", "sk-test")
 
     fake_model_tools = types.SimpleNamespace(
         check_tool_availability=lambda *a, **kw: ([], []),
@@ -1065,7 +1065,7 @@ def test_run_doctor_kimi_cn_env_is_detected_and_probe_is_null_safe(monkeypatch, 
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
 
@@ -1085,24 +1085,24 @@ def test_run_doctor_kimi_cn_env_is_detected_and_probe_is_null_safe(monkeypatch, 
     out = buf.getvalue()
 
     assert "API key or custom endpoint configured" in out
-    assert "Kimi / Moonshot (China)" in out
+    assert "Vendoraf / Vendorae (China)" in out
     assert "str expected, not NoneType" not in out
-    assert any(url == "https://api.moonshot.cn/v1/models" for url, _, _ in calls)
+    assert any(url == "https://api.vendorae.cn/v1/models" for url, _, _ in calls)
 
 
-def test_run_doctor_dashscope_retries_china_endpoint_after_intl_unauthorized(monkeypatch, tmp_path):
+def test_run_doctor_vendorah_retries_china_endpoint_after_intl_unauthorized(monkeypatch, tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("memory: {}\n", encoding="utf-8")
-    (home / ".env").write_text("DASHSCOPE_API_KEY=sk-test\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORAH_API_KEY=sk-test\n", encoding="utf-8")
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
 
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
     monkeypatch.setattr(doctor_mod, "_DHH", str(home))
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
-    monkeypatch.delenv("DASHSCOPE_BASE_URL", raising=False)
+    monkeypatch.setenv("VENDORAH_API_KEY", "sk-test")
+    monkeypatch.delenv("VENDORAH_BASE_URL", raising=False)
 
     fake_model_tools = types.SimpleNamespace(
         check_tool_availability=lambda *a, **kw: ([], []),
@@ -1113,7 +1113,7 @@ def test_run_doctor_dashscope_retries_china_endpoint_after_intl_unauthorized(mon
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except ImportError:
         pass
 
@@ -1121,7 +1121,7 @@ def test_run_doctor_dashscope_retries_china_endpoint_after_intl_unauthorized(mon
 
     def fake_get(url, headers=None, timeout=None):
         calls.append((url, headers, timeout))
-        status = 200 if "dashscope.aliyuncs.com" in url else 401
+        status = 200 if "vendorah.vendoravcs.com" in url else 401
         return types.SimpleNamespace(status_code=status)
 
     import httpx
@@ -1132,35 +1132,35 @@ def test_run_doctor_dashscope_retries_china_endpoint_after_intl_unauthorized(mon
         doctor_mod.run_doctor(Namespace(fix=False))
     out = buf.getvalue()
 
-    assert "Alibaba/DashScope" in out
+    assert "Vendorap/Vendorah" in out
     assert "invalid API key" not in out
     assert any(
-        url == "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models"
+        url == "https://vendorah-intl.vendoravcs.com/compatible-mode/v1/models"
         for url, _, _ in calls
     )
     assert any(
-        url == "https://dashscope.aliyuncs.com/compatible-mode/v1/models"
+        url == "https://vendorah.vendoravcs.com/compatible-mode/v1/models"
         for url, _, _ in calls
     )
 
 
-@pytest.mark.parametrize("base_url", [None, "https://opencode.ai/zen/go/v1"])
-def test_run_doctor_opencode_go_skips_invalid_models_probe(monkeypatch, tmp_path, base_url):
+@pytest.mark.parametrize("base_url", [None, "https://vendorv.ai/zen/go/v1"])
+def test_run_doctor_vendorv_go_skips_invalid_models_probe(monkeypatch, tmp_path, base_url):
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("memory: {}\n", encoding="utf-8")
-    (home / ".env").write_text("OPENCODE_GO_API_KEY=***\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORV_GO_API_KEY=***\n", encoding="utf-8")
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
 
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
     monkeypatch.setattr(doctor_mod, "_DHH", str(home))
-    monkeypatch.setenv("OPENCODE_GO_API_KEY", "sk-test")
+    monkeypatch.setenv("VENDORV_GO_API_KEY", "sk-test")
     if base_url:
-        monkeypatch.setenv("OPENCODE_GO_BASE_URL", base_url)
+        monkeypatch.setenv("VENDORV_GO_BASE_URL", base_url)
     else:
-        monkeypatch.delenv("OPENCODE_GO_BASE_URL", raising=False)
+        monkeypatch.delenv("VENDORV_GO_BASE_URL", raising=False)
 
     fake_model_tools = types.SimpleNamespace(
         check_tool_availability=lambda *a, **kw: ([], []),
@@ -1171,7 +1171,7 @@ def test_run_doctor_opencode_go_skips_invalid_models_probe(monkeypatch, tmp_path
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except ImportError:
         pass
 
@@ -1191,11 +1191,11 @@ def test_run_doctor_opencode_go_skips_invalid_models_probe(monkeypatch, tmp_path
     out = buf.getvalue()
 
     assert any(
-        "OpenCode Go" in line and "(key configured)" in line
+        "Vendorv Go" in line and "(key configured)" in line
         for line in out.splitlines()
     )
-    assert not any(url == "https://opencode.ai/zen/go/v1/models" for url, _, _ in calls)
-    assert not any("opencode" in url.lower() and "models" in url.lower() for url, _, _ in calls)
+    assert not any(url == "https://vendorv.ai/zen/go/v1/models" for url, _, _ in calls)
+    assert not any("vendorv" in url.lower() and "models" in url.lower() for url, _, _ in calls)
 
 
 class TestGitHubTokenCheck:
@@ -1229,15 +1229,15 @@ def _run_doctor_with_healthy_oauth_fallback(
     env_key: str,
     bad_key: str,
     failing_host: str,
-    minimax_oauth_status: dict,
-    xai_oauth_status: dict | None = None,
+    vendorak_oauth_status: dict,
+    vendorf_oauth_status: dict | None = None,
 ) -> str:
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "model:\n"
         "  provider: nous\n"
-        "  default: moonshotai/kimi-k2.6\n",
+        "  default: vendoraeai/vendoraf-k2.6\n",
         encoding="utf-8",
     )
     project = tmp_path / "project"
@@ -1247,12 +1247,12 @@ def _run_doctor_with_healthy_oauth_fallback(
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
     monkeypatch.setattr(doctor_mod, "_DHH", str(home))
     monkeypatch.setenv(env_key, bad_key)
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORD_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
-    monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
-    monkeypatch.delenv("MINIMAX_CN_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAK_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAK_CN_API_KEY", raising=False)
     monkeypatch.setenv(env_key, bad_key)
 
     fake_model_tools = types.SimpleNamespace(
@@ -1264,9 +1264,9 @@ def _run_doctor_with_healthy_oauth_fallback(
 
     monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": True})
     monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-    monkeypatch.setattr(_auth_mod, "get_minimax_oauth_auth_status", lambda: minimax_oauth_status)
-    _xai_status = xai_oauth_status if xai_oauth_status is not None else {}
-    monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", lambda: _xai_status)
+    monkeypatch.setattr(_auth_mod, "get_vendorak_oauth_auth_status", lambda: vendorak_oauth_status)
+    _vendorf_status = vendorf_oauth_status if vendorf_oauth_status is not None else {}
+    monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", lambda: _vendorf_status)
 
     def fake_get(url, headers=None, timeout=None):
         status = 401 if failing_host in url else 200
@@ -1283,23 +1283,23 @@ def _run_doctor_with_healthy_oauth_fallback(
 
 
 @pytest.mark.parametrize(
-    ("env_key", "bad_key", "failing_host", "minimax_oauth_status", "xai_oauth_status", "unexpected_issue"),
+    ("env_key", "bad_key", "failing_host", "vendorak_oauth_status", "vendorf_oauth_status", "unexpected_issue"),
     [
         (
-            "MINIMAX_API_KEY",
-            "bad-minimax-key",
-            "minimax.io",
+            "VENDORAK_API_KEY",
+            "bad-vendorak-key",
+            "vendorak.io",
             {"logged_in": True, "region": "global"},
             None,
-            "Check MINIMAX_API_KEY in .env",
+            "Check VENDORAK_API_KEY in .env",
         ),
         (
-            "XAI_API_KEY",
-            "bad-xai-key",
+            "VENDORF_API_KEY",
+            "bad-vendorf-key",
             "api.x.ai",
             {},
             {"logged_in": True, "auth_mode": "oauth_pkce"},
-            "Check XAI_API_KEY in .env",
+            "Check VENDORF_API_KEY in .env",
         ),
     ],
 )
@@ -1309,8 +1309,8 @@ def test_run_doctor_ignores_invalid_direct_keys_when_oauth_fallback_is_healthy(
     env_key,
     bad_key,
     failing_host,
-    minimax_oauth_status,
-    xai_oauth_status,
+    vendorak_oauth_status,
+    vendorf_oauth_status,
     unexpected_issue,
 ):
     out = _run_doctor_with_healthy_oauth_fallback(
@@ -1319,8 +1319,8 @@ def test_run_doctor_ignores_invalid_direct_keys_when_oauth_fallback_is_healthy(
         env_key=env_key,
         bad_key=bad_key,
         failing_host=failing_host,
-        minimax_oauth_status=minimax_oauth_status,
-        xai_oauth_status=xai_oauth_status,
+        vendorak_oauth_status=vendorak_oauth_status,
+        vendorf_oauth_status=vendorf_oauth_status,
     )
 
     assert "invalid API key" in out
@@ -1332,20 +1332,20 @@ def test_run_doctor_ignores_invalid_direct_keys_when_oauth_fallback_is_healthy(
 
 
 # ---------------------------------------------------------------------------
-# ◆ Auth Providers — xAI OAuth display in run_doctor()
+# ◆ Auth Providers — vendorf OAuth display in run_doctor()
 # ---------------------------------------------------------------------------
 
 
-class TestDoctorXaiOAuthStatus:
-    """The ◆ Auth Providers section must show xAI OAuth login state.
+class TestDoctorVendorfOAuthStatus:
+    """The ◆ Auth Providers section must show vendorf OAuth login state.
 
-    xAI OAuth is checked in a *separate* try/except block so that an import
-    failure (or runtime exception) cannot silence the Nous / Codex / Gemini /
-    MiniMax rows that were already printed above it.
+    vendorf OAuth is checked in a *separate* try/except block so that an import
+    failure (or runtime exception) cannot silence the Nous / Codex / Vendord /
+    Vendorak rows that were already printed above it.
     """
 
-    def _run(self, monkeypatch, tmp_path, *, xai_auth_fn) -> str:
-        """Run doctor with a controlled xAI auth callable; return stdout."""
+    def _run(self, monkeypatch, tmp_path, *, vendorf_auth_fn) -> str:
+        """Run doctor with a controlled vendorf auth callable; return stdout."""
         home = tmp_path / ".hermes"
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("memory: {}\n", encoding="utf-8")
@@ -1364,8 +1364,8 @@ class TestDoctorXaiOAuthStatus:
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": False})
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", lambda: {"logged_in": False})
-        monkeypatch.setattr(_auth_mod, "get_minimax_oauth_auth_status", lambda: {"logged_in": False})
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", xai_auth_fn)
+        monkeypatch.setattr(_auth_mod, "get_vendorak_oauth_auth_status", lambda: {"logged_in": False})
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", vendorf_auth_fn)
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -1373,20 +1373,20 @@ class TestDoctorXaiOAuthStatus:
         return buf.getvalue()
 
 
-    def test_logged_in_does_not_emit_not_logged_in_on_xai_line(self, monkeypatch, tmp_path):
+    def test_logged_in_does_not_emit_not_logged_in_on_vendorf_line(self, monkeypatch, tmp_path):
         out = self._run(
             monkeypatch, tmp_path,
-            xai_auth_fn=lambda: {"logged_in": True},
+            vendorf_auth_fn=lambda: {"logged_in": True},
         )
-        assert "xAI OAuth" in out
-        # The xAI OAuth line itself must say "(logged in)", not "(not logged in)".
-        xai_line = next(l for l in out.splitlines() if "xAI OAuth" in l)
-        assert "(logged in)" in xai_line
-        assert "(not logged in)" not in xai_line
+        assert "vendorf OAuth" in out
+        # The vendorf OAuth line itself must say "(logged in)", not "(not logged in)".
+        vendorf_line = next(l for l in out.splitlines() if "vendorf OAuth" in l)
+        assert "(logged in)" in vendorf_line
+        assert "(not logged in)" not in vendorf_line
 
 
     def test_import_failure_does_not_affect_other_providers(self, monkeypatch, tmp_path):
-        """Nous / Codex / Gemini / MiniMax rows must survive an xAI import failure."""
+        """Nous / Codex / Vendord / Vendorak rows must survive an vendorf import failure."""
         home = tmp_path / ".hermes"
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("memory: {}\n", encoding="utf-8")
@@ -1405,8 +1405,8 @@ class TestDoctorXaiOAuthStatus:
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": True})
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", lambda: {"logged_in": False})
-        monkeypatch.setattr(_auth_mod, "get_minimax_oauth_auth_status", lambda: {"logged_in": False})
-        monkeypatch.delattr(_auth_mod, "get_xai_oauth_auth_status", raising=False)
+        monkeypatch.setattr(_auth_mod, "get_vendorak_oauth_auth_status", lambda: {"logged_in": False})
+        monkeypatch.delattr(_auth_mod, "get_vendorf_oauth_auth_status", raising=False)
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -1416,11 +1416,11 @@ class TestDoctorXaiOAuthStatus:
         assert "logged in" in out
 
     def test_function_raises_does_not_crash_doctor(self, monkeypatch, tmp_path):
-        """A runtime exception from get_xai_oauth_auth_status must be swallowed."""
+        """A runtime exception from get_vendorf_oauth_auth_status must be swallowed."""
         def _raise():
-            raise RuntimeError("simulated xAI status failure")
+            raise RuntimeError("simulated vendorf status failure")
 
-        out = self._run(monkeypatch, tmp_path, xai_auth_fn=_raise)
+        out = self._run(monkeypatch, tmp_path, vendorf_auth_fn=_raise)
         assert "Auth Providers" in out
 
 
@@ -1809,9 +1809,9 @@ def _doctor_output_for_config(monkeypatch, tmp_path, config_text: str) -> str:
         from hermes_cli import auth as _auth_mod
         monkeypatch.setattr(_auth_mod, "get_nous_auth_status_local", dict)
         monkeypatch.setattr(_auth_mod, "get_codex_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_minimax_oauth_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_gemini_oauth_auth_status", dict)
-        monkeypatch.setattr(_auth_mod, "get_xai_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorak_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendord_oauth_auth_status", dict)
+        monkeypatch.setattr(_auth_mod, "get_vendorf_oauth_auth_status", dict)
     except Exception:
         pass
     buf = io.StringIO()
@@ -1873,7 +1873,7 @@ def test_run_doctor_flags_an_unset_key_env_only_when_nothing_else_supplies_the_k
         assert _KEY_ENV_MESSAGE in out and "declares key_env: MYLOCAL_API_KEY" in out
 
 
-_TEMPLATE_ENV = "# OPENROUTER_API_KEY=\nSTT_OPENAI_BASE_URL=https://stt.example/v1\nTERMINAL_TIMEOUT=60\n"
+_TEMPLATE_ENV = "# VENDORC_API_KEY=\nSTT_OPENAI_BASE_URL=https://stt.example/v1\nTERMINAL_TIMEOUT=60\n"
 _INLINE_KEY_CONFIG = (
     '{"model": {"provider": "custom:mylocal", "default": "m1"},'
     ' "providers": {"mylocal": {"base_url": "https://my.example/v1", "api_key": "inline-secret"}}}'
@@ -1883,22 +1883,22 @@ _INLINE_KEY_CONFIG = (
 @pytest.mark.parametrize(
     ("config_text", "env_text", "nous_logged_in", "configured"),
     [
-        ('{"model": {"provider": "auto", "base_url": "https://openrouter.ai/api/v1"}}', _TEMPLATE_ENV, False, False),
+        ('{"model": {"provider": "auto", "base_url": "https://vendorc.ai/api/v1"}}', _TEMPLATE_ENV, False, False),
         (_INLINE_KEY_CONFIG, "TERMINAL_TIMEOUT=60\n", False, True),
         ('{"model": {"provider": "nous"}}', "TELEGRAM_BOT_TOKEN=1:a\n", True, True),
-        ('{"model": {"provider": "openrouter"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, True),
-        ('{"model": {"provider": "xai"}}', "XAI_API_KEY=xai-real\n", False, True),
-        ('{"model": {"provider": "xai"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, False),
-        ('{"model": {"provider": "openrouter"}}', _TEMPLATE_ENV, False, "pool"),
+        ('{"model": {"provider": "vendorc"}}', "VENDORC_API_KEY=sk-or-x\n", False, True),
+        ('{"model": {"provider": "vendorf"}}', "VENDORF_API_KEY=vendorf-real\n", False, True),
+        ('{"model": {"provider": "vendorf"}}', "VENDORC_API_KEY=sk-or-x\n", False, False),
+        ('{"model": {"provider": "vendorc"}}', _TEMPLATE_ENV, False, "pool"),
         ('{"model": {"provider": "custom", "base_url": "http://localhost:11434/v1"}}', _TEMPLATE_ENV, False, True),
-        ('{"model": {"provider": "ollama", "base_url": "http://localhost:11434/v1"}}', _TEMPLATE_ENV, False, True),
-        ('{"model": {"provider": "lmstudio", "base_url": "http://127.0.0.1:1234/v1"}}', _TEMPLATE_ENV, False, True),
+        ('{"model": {"provider": "vendorx", "base_url": "http://localhost:11434/v1"}}', _TEMPLATE_ENV, False, True),
+        ('{"model": {"provider": "vendory", "base_url": "http://127.0.0.1:1234/v1"}}', _TEMPLATE_ENV, False, True),
         ('{"model": {"provider": "openai", "default": "gpt-5"}}', "OPENAI_API_KEY=sk-test-x\n", False, True),
-        ('{"model": {"provider": "openai", "default": "gpt-5"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, False),
+        ('{"model": {"provider": "openai", "default": "gpt-5"}}', "VENDORC_API_KEY=sk-or-x\n", False, False),
     ],
     ids=["commented-template-and-base-url-only", "inline-config-key", "oauth-login", "env-key",
          "registry-key-outside-the-old-name-list", "another-providers-key", "pool-only-key", "keyless-local-endpoint",
-         "keyless-local-server-alias", "keyless-lmstudio", "direct-openai-alias", "direct-openai-alias-other-key"],
+         "keyless-local-server-alias", "keyless-vendory", "direct-openai-alias", "direct-openai-alias-other-key"],
 )
 def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
     monkeypatch, tmp_path, config_text, env_text, nous_logged_in, configured,
@@ -1915,18 +1915,18 @@ def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
     (home / "config.yaml").write_text(config_text, encoding="utf-8")
     (home / ".env").write_text(env_text, encoding="utf-8")
     if configured == "pool":
-        (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openrouter": [
+        (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorc": [
             {"id": "a1", "label": "k", "auth_type": "api_key", "priority": 0, "source": "manual",
              "access_token": "sk-or-v1-" + "a" * 40}]}}), encoding="utf-8")
         configured = True
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for name in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "XAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+    for name in ("VENDORC_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "VENDORF_API_KEY", "VENDORD_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     for line in env_text.splitlines():  # `hermes doctor` loads the .env into the process at import
         if line and not line.startswith("#"):
             monkeypatch.setenv(*line.split("=", 1))
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
-    for getter in ("get_codex_auth_status", "get_minimax_oauth_auth_status", "get_xai_oauth_auth_status"):
+    for getter in ("get_codex_auth_status", "get_vendorak_oauth_auth_status", "get_vendorf_oauth_auth_status"):
         monkeypatch.setattr(auth_mod, getter, dict)
     monkeypatch.setattr(auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": nous_logged_in})
     buf = io.StringIO()

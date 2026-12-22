@@ -69,7 +69,7 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], expli
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
-### 高级 ElevenLabs TTS
+### 高级 Vendorz TTS
 
 ```bash
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
@@ -129,11 +129,11 @@ Hermes 同时支持本地和云端语音处理方案。
 
 ```bash
 # 云端 STT 选项（本地无需密钥）
-GROQ_API_KEY=***
+VENDORH_API_KEY=***
 VOICE_TOOLS_OPENAI_KEY=***
 
 # 高级 TTS（可选）
-ELEVENLABS_API_KEY=***
+VENDORZ_API_KEY=***
 ```
 
 ### Provider 推荐
@@ -141,16 +141,16 @@ ELEVENLABS_API_KEY=***
 #### 语音转文字（STT）
 
 - `local` → 隐私保护和零成本使用的最佳默认选项
-- `groq` → 极快的云端转录
+- `vendorh` → 极快的云端转录
 - `openai` → 良好的付费备选
 
 #### 文字转语音（TTS）
 
 - `edge` → 免费，对大多数用户已足够
 - `neutts` → 免费的本地/设备端 TTS
-- `elevenlabs` → 最佳质量
+- `vendorz` → 最佳质量
 - `openai` → 良好的中间选项
-- `mistral` → 多语言，原生 Opus
+- `vendorg` → 多语言，原生 Opus
 
 ### 如果使用 `hermes setup`
 
@@ -406,12 +406,12 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 
 ### 最佳质量方案
 
-- STT：本地 `large-v3` 或 Groq `whisper-large-v3`
-- TTS：ElevenLabs
+- STT：本地 `large-v3` 或 Vendorh `whisper-large-v3`
+- TTS：Vendorz
 
 ### 最佳速度 / 便利性方案
 
-- STT：本地 `base` 或 Groq
+- STT：本地 `base` 或 Vendorh
 - TTS：Edge
 
 ### 最佳零成本方案
@@ -437,7 +437,7 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 
 检查：
 - TTS provider 配置
-- ElevenLabs 或 OpenAI 的 API 密钥 / 配额
+- Vendorz 或 OpenAI 的 API 密钥 / 配额
 - Edge 转换路径的 `ffmpeg` 安装情况
 
 ### "Whisper 输出乱码"

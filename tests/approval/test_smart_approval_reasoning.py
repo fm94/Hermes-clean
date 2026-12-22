@@ -1,7 +1,7 @@
 """The smart-approval guardian asks for its verdict with thinking off, unless the operator chose.
 
 Its budget is 16 tokens for one word. A reasoning model left to think spends the whole budget on
-reasoning and returns nothing: a press reviewer's local Qwen 27B returned 45 empty verdicts out of
+reasoning and returns nothing: a press reviewer's local Vendorag 27B returned 45 empty verdicts out of
 45. With thinking off, the managed llama-server answers ``APPROVE`` in 4 tokens. An operator who
 set ``auxiliary.approval.reasoning_effort`` keeps that setting.
 """
@@ -28,7 +28,7 @@ def _verdict_wire(task_config):
         assert _smart_approve("python -c \"print('hi')\"", "script execution via -c flag") == "approve"
         sent = call_llm.call_args.kwargs
         return auxiliary_client._build_call_kwargs(
-            provider="custom", model="qwen", messages=sent["messages"], temperature=sent["temperature"],
+            provider="custom", model="vendorag", messages=sent["messages"], temperature=sent["temperature"],
             max_tokens=sent["max_tokens"], extra_body=auxiliary_client._get_task_extra_body("approval"),
             reasoning_config=sent["reasoning_config"], base_url=LOCAL, task="approval")
 

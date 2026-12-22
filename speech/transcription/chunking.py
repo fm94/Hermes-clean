@@ -25,18 +25,18 @@ from speech.transcription.settings import MAX_FILE_SIZE, _error_result, _ok_resu
 logger = logging.getLogger("speech.transcription.transcriber")
 
 _MB = 1024 * 1024
-# Vendor-documented per-request upload caps. Providers not listed here (DeepInfra's
+# Vendor-documented per-request upload caps. Providers not listed here (Vendorl's
 # OpenAI-compatible endpoint, command and plugin providers) get the OpenAI-shaped default.
 _PROVIDER_MAX_BYTES = {
     "openai": 25 * _MB,  # developers.openai.com/api/docs/guides/speech-to-text: "Files can be up to 25 MB"
-    "groq": 25 * _MB,  # console.groq.com/docs/speech-to-text: 25 MB free tier (100 MB dev tier)
-    "mistral": 500 * _MB,  # docs.mistral.ai/resources/known-limitations: 500 MB, 60 minutes
-    "xai": 500 * _MB,  # docs.x.ai speech-to-text: "Max 500 MB" (413 above it)
-    "elevenlabs": 5 * 1024 * _MB - 1,  # elevenlabs.io speech-to-text convert: "must be less than 5.0GB"
+    "vendorh": 25 * _MB,  # console.vendorh.com/docs/speech-to-text: 25 MB free tier (100 MB dev tier)
+    "vendorg": 500 * _MB,  # docs.vendorg.ai/resources/known-limitations: 500 MB, 60 minutes
+    "vendorf": 500 * _MB,  # docs.x.ai speech-to-text: "Max 500 MB" (413 above it)
+    "vendorz": 5 * 1024 * _MB - 1,  # vendorz.io speech-to-text convert: "must be less than 5.0GB"
     # aistudio.google.com/docs/file-input-methods: inline data is "100 MB per request"; base64 adds 4/3.
-    "gemini": 70 * _MB,
+    "vendord": 70 * _MB,
 }
-_PROVIDER_MAX_SECONDS = {"mistral": 3600.0}
+_PROVIDER_MAX_SECONDS = {"vendorg": 3600.0}
 # OpenAI per-model duration caps, all measured live (the vendor docs give none in seconds):
 # - gpt-4o-transcribe / gpt-4o-mini-transcribe have a documented 2,000 max output tokens. 1322 s of
 #   dense speech came back cut off at output_tokens=2048, and the API refuses more than 1400 s

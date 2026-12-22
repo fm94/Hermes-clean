@@ -4,7 +4,7 @@ import { capSpokenReply, cutReplyClosing, LONG_REPLY_WORDS } from './voice-reply
 
 const sentence = (n: number) => `Sentence number ${n} has exactly seven words.`
 
-// A live Grok Voice reply (state.db) whose cut fell just before its question: the call then sat silent.
+// A live Vendore Voice reply (state.db) whose cut fell just before its question: the call then sat silent.
 const RESTAURANTS =
   'Three good downtown Austin options for Saturday dinner are:\n\nHestia — contemporary American, live-fire cooking; a standout choice for an elevated, chef-driven experience.\n\nLa Condesa — upscale Mexican; lively, creative food in the heart of downtown, with dinner reservations available nightly.\n\nRoaring Fork — wood-fired American and Southwestern cuisine; a warm, polished spot known for bold flavors and an energetic atmosphere.\n\nWhich one would you like to choose?'
 

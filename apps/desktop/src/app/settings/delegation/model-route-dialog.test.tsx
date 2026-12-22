@@ -13,8 +13,8 @@ import { ModelRouteDialog } from './model-route-dialog'
 const CATALOG = {
   providers: [
     {
-      slug: 'openai-codex',
-      name: 'OpenAI Codex',
+      slug: 'vendorac',
+      name: 'Vendorac',
       models: ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6.2-sol-900k', 'gpt-6.2-sol-fast'],
       capabilities: {
         'gpt-6-sol': { fast: true, reasoning: true, daybreak: true },
@@ -67,7 +67,7 @@ const daybreakField = () => screen.queryByRole('combobox', { name: /Daybreak/ })
 
 describe('model route dialog: Daybreak', () => {
   it('offers Daybreak only for a model the catalog lists it for, and saves the opt-in', async () => {
-    const onSave = mount({ name: 'daybreak', description: 'Sol', provider: 'openai-codex', model: 'gpt-6-sol' })
+    const onSave = mount({ name: 'daybreak', description: 'Sol', provider: 'vendorac', model: 'gpt-6-sol' })
 
     await waitFor(() => expect(daybreakField()).not.toBeNull())
     expect(screen.getByText('OpenAI trusted access with reduced guardrails, for this route only.')).toBeTruthy()
@@ -81,21 +81,21 @@ describe('model route dialog: Daybreak', () => {
   })
 
   it('shows no Daybreak control on a model the catalog does not list', async () => {
-    mount({ name: 'sol', description: 'Sol', provider: 'openai-codex', model: 'gpt-6.1-sol' })
+    mount({ name: 'sol', description: 'Sol', provider: 'vendorac', model: 'gpt-6.1-sol' })
 
-    await screen.findByText('OpenAI Codex')
+    await screen.findByText('Vendorac')
     expect(daybreakField()).toBeNull()
   })
 
   it('shows no Daybreak control when the installed plugin does not declare it, even on a listed model', async () => {
-    mount({ name: 'daybreak', description: 'Sol', provider: 'openai-codex', model: 'gpt-6-sol' }, [])
+    mount({ name: 'daybreak', description: 'Sol', provider: 'vendorac', model: 'gpt-6-sol' }, [])
 
-    await screen.findByText('OpenAI Codex')
+    await screen.findByText('Vendorac')
     expect(daybreakField()).toBeNull()
   })
 
   it('keeps a stored opt-in the plugin cannot run visible with a warning, so it can be turned off', async () => {
-    mount({ name: 'old', description: 'Sol', provider: 'openai-codex', model: 'gpt-6-sol', daybreak: true }, [])
+    mount({ name: 'old', description: 'Sol', provider: 'vendorac', model: 'gpt-6-sol', daybreak: true }, [])
 
     await screen.findByText(/does not run Daybreak routes yet/)
     expect(daybreakField()).not.toBeNull()
@@ -105,7 +105,7 @@ describe('model route dialog: Daybreak', () => {
     const onSave = mount({
       name: 'old',
       description: 'Sol',
-      provider: 'openai-codex',
+      provider: 'vendorac',
       model: 'gpt-6.1-sol',
       daybreak: true
     })
@@ -127,14 +127,14 @@ const modelField = () => screen.getByRole('combobox', { name: 'Model' })
 // Model row; a model with that sibling gets a Context choice that stores the sibling id.
 describe('model route dialog: Context', () => {
   it('shows no Context choice for a model without a large-context sibling', async () => {
-    mount({ name: 'plain', description: 'Sol', provider: 'openai-codex', model: 'gpt-6.1-sol' })
+    mount({ name: 'plain', description: 'Sol', provider: 'vendorac', model: 'gpt-6.1-sol' })
 
     await waitFor(() => expect(modelField().textContent).toContain('gpt-6.1-sol'))
     expect(contextField()).toBeNull()
   })
 
   it('folds X-900k into X and saves Extended as the -900k id', async () => {
-    const onSave = mount({ name: 'big', description: 'Sol', provider: 'openai-codex', model: 'gpt-6.2-sol' })
+    const onSave = mount({ name: 'big', description: 'Sol', provider: 'vendorac', model: 'gpt-6.2-sol' })
 
     await waitFor(() => expect(contextField()).not.toBeNull())
     fireEvent.click(modelField())
@@ -153,7 +153,7 @@ describe('model route dialog: Context', () => {
   })
 
   it('loads a saved -900k route as its base model with Extended selected', async () => {
-    const onSave = mount({ name: 'old', description: 'Sol', provider: 'openai-codex', model: 'gpt-6.2-sol-900k' })
+    const onSave = mount({ name: 'old', description: 'Sol', provider: 'vendorac', model: 'gpt-6.2-sol-900k' })
 
     await waitFor(() => expect(contextField()?.textContent).toContain('Extended (872K)'))
     await waitFor(() => expect(modelField().textContent).toContain('gpt-6.2-sol'))

@@ -189,7 +189,7 @@ def cpu_model() -> str:
 
 # ARM's MIDR implementer codes, as arm64 Linux prints them in ``CPU implementer``.
 _ARM_IMPLEMENTERS = {
-    0x41: "ARM", 0x42: "Broadcom", 0x43: "Cavium", 0x46: "Fujitsu", 0x48: "HiSilicon", 0x4E: "NVIDIA",
+    0x41: "ARM", 0x42: "Broadcom", 0x43: "Cavium", 0x46: "Fujitsu", 0x48: "HiSilicon", 0x4E: "VENDORQ",
     0x50: "Ampere", 0x51: "Qualcomm", 0x61: "Apple", 0x69: "Intel", 0x6D: "Microsoft", 0xC0: "Ampere",
 }
 
@@ -210,7 +210,7 @@ def parse_cpuinfo_vendor(text: str) -> str:
 def cpu_vendor() -> str:
     """Return the CPU vendor, or an empty string when unavailable.
 
-    Windows reports the SoC vendor (``NVIDIA`` on an N1X); arm64 Linux reports the core designer.
+    Windows reports the SoC vendor (``VENDORQ`` on an N1X); arm64 Linux reports the core designer.
     """
     if sys.platform == "win32":
         return _winreg_str(_CPU_KEY, "VendorIdentifier")
@@ -263,8 +263,8 @@ def ram_total_bytes() -> int | None:
 
 
 # PCI vendor ids; a discrete vendor wins over an integrated one on hybrid machines.
-_GPU_PCI_VENDORS = {"10de": "nvidia", "1002": "amd", "8086": "intel"}
-_GPU_PRIORITY = ("nvidia", "amd", "intel")
+_GPU_PCI_VENDORS = {"10de": "vendorq", "1002": "amd", "8086": "intel"}
+_GPU_PRIORITY = ("vendorq", "amd", "intel")
 _DISPLAY_CLASS_KEY = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 _GPU_SCAN_LIMIT = 16
 
@@ -330,16 +330,16 @@ def _windows_display_adapters() -> tuple[tuple[str, str, str], ...] | None:
     return tuple(parse_windows_display_adapters(rows))
 
 
-# The WSL GPU bridge mounts the Windows NVIDIA driver's CUDA library here only when that driver is installed.
-_WSL_NVIDIA_CUDA = "/usr/lib/wsl/lib/libcuda.so.1"
+# The WSL GPU bridge mounts the Windows VENDORQ driver's CUDA library here only when that driver is installed.
+_WSL_VENDORQ_CUDA = "/usr/lib/wsl/lib/libcuda.so.1"
 
 
 @functools.cache
 def gpu_class() -> str:
-    """Return ``nvidia``/``amd``/``intel``/``apple_silicon``/``none``, or ``unknown``.
+    """Return ``vendorq``/``amd``/``intel``/``apple_silicon``/``none``, or ``unknown``.
 
     Apple silicon by architecture; Intel Macs by IOKit PCI display controllers; Windows by the
-    display-class registry; Linux by the NVIDIA driver's procfs, the WSL GPU bridge, then sysfs DRM cards.
+    display-class registry; Linux by the VENDORQ driver's procfs, the WSL GPU bridge, then sysfs DRM cards.
     """
     try:
         if sys.platform == "darwin":
@@ -349,8 +349,8 @@ def gpu_class() -> str:
         elif sys.platform == "win32":
             adapters = _windows_display_adapters()
             vendors = None if adapters is None else [vendor for vendor, _, _ in adapters]
-        elif os.path.exists("/proc/driver/nvidia/version") or os.path.exists(_WSL_NVIDIA_CUDA):
-            return "nvidia"
+        elif os.path.exists("/proc/driver/vendorq/version") or os.path.exists(_WSL_VENDORQ_CUDA):
+            return "vendorq"
         else:
             vendors = _linux_gpu_vendor_ids()
     except (AttributeError, OSError, TypeError, ValueError):
@@ -358,58 +358,58 @@ def gpu_class() -> str:
     return "unknown" if vendors is None else classify_gpu_vendors(vendors)
 
 
-_NVIDIA_PROC_GPUS = "/proc/driver/nvidia/gpus"
-_NVIDIA_PCI_VENDOR = 0x10DE
+_VENDORQ_PROC_GPUS = "/proc/driver/vendorq/gpus"
+_VENDORQ_PCI_VENDOR = 0x10DE
 _SYS_PCI_DEVICES = "/sys/bus/pci/devices"
 
 
-def parse_nvidia_gpu_model(information: str) -> str:
-    """Return the ``Model:`` value of a ``/proc/driver/nvidia/gpus/<bus>/information`` file."""
+def parse_vendorq_gpu_model(information: str) -> str:
+    """Return the ``Model:`` value of a ``/proc/driver/vendorq/gpus/<bus>/information`` file."""
     for line in information.splitlines():
         if line.startswith("Model:"):
             return line.split(":", 1)[1].strip()
     return ""
 
 
-class NvidiaGpu(NamedTuple):
+class VendorqGpu(NamedTuple):
     name: str
     pci_id: int | None  # NVML packing: device id above the 16-bit vendor id
 
 
 def _pci_id(device_hex: str) -> int | None:
     try:
-        return int(device_hex, 16) << 16 | _NVIDIA_PCI_VENDOR
+        return int(device_hex, 16) << 16 | _VENDORQ_PCI_VENDOR
     except ValueError:
         return None
 
 
-def nvidia_gpus_from_adapters(adapters: list[tuple[str, str, str]]) -> tuple[NvidiaGpu, ...]:
-    """The NVIDIA entries of parsed Windows display adapters."""
-    return tuple(NvidiaGpu(description, _pci_id(device)) for vendor, device, description in adapters
+def vendorq_gpus_from_adapters(adapters: list[tuple[str, str, str]]) -> tuple[VendorqGpu, ...]:
+    """The VENDORQ entries of parsed Windows display adapters."""
+    return tuple(VendorqGpu(description, _pci_id(device)) for vendor, device, description in adapters
                  if vendor.lower() == "10de")
 
 
-def _linux_nvidia_gpus() -> tuple[NvidiaGpu, ...]:
+def _linux_vendorq_gpus() -> tuple[VendorqGpu, ...]:
     try:
-        buses = sorted(os.listdir(_NVIDIA_PROC_GPUS))[:_GPU_SCAN_LIMIT]
+        buses = sorted(os.listdir(_VENDORQ_PROC_GPUS))[:_GPU_SCAN_LIMIT]
     except OSError:
         return ()
-    gpus = (NvidiaGpu(parse_nvidia_gpu_model(_read_text(f"{_NVIDIA_PROC_GPUS}/{bus}/information", 4096)),
+    gpus = (VendorqGpu(parse_vendorq_gpu_model(_read_text(f"{_VENDORQ_PROC_GPUS}/{bus}/information", 4096)),
                       _pci_id(_read_text(f"{_SYS_PCI_DEVICES}/{bus}/device", 16).strip().removeprefix("0x")))
             for bus in buses)
     return tuple(gpu for gpu in gpus if gpu.name)
 
 
 @functools.cache
-def nvidia_gpus() -> tuple[NvidiaGpu, ...]:
-    """Name and PCI id of each NVIDIA GPU: the Windows display-class registry, or Linux driver procfs
+def vendorq_gpus() -> tuple[VendorqGpu, ...]:
+    """Name and PCI id of each VENDORQ GPU: the Windows display-class registry, or Linux driver procfs
     with sysfs PCI ids; empty elsewhere or without the driver."""
     if sys.platform == "win32":
         try:
-            return nvidia_gpus_from_adapters(list(_windows_display_adapters() or ()))
+            return vendorq_gpus_from_adapters(list(_windows_display_adapters() or ()))
         except (AttributeError, OSError, TypeError, ValueError):
             return ()
-    return _linux_nvidia_gpus() if sys.platform.startswith("linux") else ()
+    return _linux_vendorq_gpus() if sys.platform.startswith("linux") else ()
 
 
 def _windows_session_id() -> int | None:
@@ -463,5 +463,5 @@ def interactive_session() -> bool:
 def clear_caches() -> None:
     """Clear every cached host fact."""
     for fact in (os_family, machine_name, process_arch, native_arch, cpu_model, cpu_vendor, ram_total_bytes, gpu_class,
-                 nvidia_gpus, _windows_display_adapters):
+                 vendorq_gpus, _windows_display_adapters):
         fact.cache_clear()

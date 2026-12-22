@@ -8,7 +8,7 @@ class TestContextRouteMismatchNamedCustomProvider:
 
     Gateway session-reset banners used to treat empty model.base_url + a runtime
     custom URL as a route mismatch, drop model.context_length, and fall back to
-    the Qwen family default (131072) even though /status still showed the pin.
+    the Vendorag family default (131072) even though /status still showed the pin.
     """
 
     def test_same_named_custom_provider_keeps_pin_without_configured_url(self):
@@ -28,7 +28,7 @@ class TestContextRouteMismatchNamedCustomProvider:
                 None,
                 "http://127.0.0.1:8080/v1",
                 "custom-local-agentw",
-                "openrouter",
+                "vendorc",
             )
             is True
         )
@@ -49,8 +49,8 @@ class TestContextRouteMismatchNamedCustomProvider:
             _context_route_mismatch(
                 None,
                 "http://127.0.0.1:8080/v1",
-                "openrouter",
-                "openrouter",
+                "vendorc",
+                "vendorc",
             )
             is True
         )

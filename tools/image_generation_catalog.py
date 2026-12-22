@@ -86,7 +86,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         },
     ),
     "fal-ai/nano-banana-pro": _model(
-        "Nano Banana Pro (Gemini 3 Pro Image)", "~8s", "Gemini 3 Pro, reasoning depth, text rendering", "$0.15/image (1K)",
+        "Nano Banana Pro (Vendord 3 Pro Image)", "~8s", "Vendord 3 Pro, reasoning depth, text rendering", "$0.15/image (1K)",
         style="aspect_ratio",
         # "1K" is the cheapest tier; 4K doubles the per-image cost (Nous Subscription billing).
         defaults={
@@ -105,7 +105,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         max_reference_images=2,
     ),
     "fal-ai/nano-banana-2": _model(
-        "Nano Banana 2 (Gemini 3.1 Flash Image)", "~3s", "Fast reasoning, multilingual text, infographics", "Lower-cost Flash tier",
+        "Nano Banana 2 (Vendord 3.1 Flash Image)", "~3s", "Fast reasoning, multilingual text, infographics", "Lower-cost Flash tier",
         style="aspect_ratio",
         defaults={
             "num_images": 1, "output_format": "png", "safety_tolerance": "4",
@@ -210,8 +210,8 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
             "prompt", "image_size", "enable_safety_checker", "colors", "background_color",
         },
     ),
-    "fal-ai/qwen-image": _model(
-        "Qwen Image", "~12s", "LLM-based, complex text", "$0.02/MP",
+    "fal-ai/vendorag-image": _model(
+        "Vendorag Image", "~12s", "LLM-based, complex text", "$0.02/MP",
         defaults={
             "num_inference_steps": 30, "guidance_scale": 2.5, "num_images": 1,
             "output_format": "png", "acceleration": "regular",
@@ -220,7 +220,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
             "prompt", "image_size", "num_inference_steps", "guidance_scale", "num_images", "output_format",
             "acceleration", "seed", "sync_mode",
         },
-        edit_endpoint="fal-ai/qwen-image-2/pro/edit",
+        edit_endpoint="fal-ai/vendorag-image-2/pro/edit",
         edit_supports={
             "prompt", "image_urls", "num_inference_steps", "guidance_scale", "num_images", "output_format",
             "acceleration", "seed", "sync_mode",
@@ -250,8 +250,8 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
     # text-to-image entry rather than appearing as separate picker rows.
     # Seedream Pro requires total pixels between 1024² and 2048² — explicit
     # ImageSize dicts keep every aspect inside that window.
-    "bytedance/seedream/v5/pro/text-to-image": _model(
-        "Seedream 5.0 Pro", "~10s", "ByteDance flagship, dense layouts, native text in 14 languages", "$0.0675/image (≤1536²)",
+    "vendorar/seedream/v5/pro/text-to-image": _model(
+        "Seedream 5.0 Pro", "~10s", "Vendorar flagship, dense layouts, native text in 14 languages", "$0.0675/image (≤1536²)",
         style="image_size_preset", sizes={
             "landscape": {"width": 2048, "height": 1152},
             "square": {"width": 1536, "height": 1536},
@@ -263,7 +263,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         supports={
             "prompt", "image_size", "num_images", "output_format", "sync_mode", "enable_safety_checker",
         },
-        edit_endpoint="bytedance/seedream/v5/pro/edit",
+        edit_endpoint="vendorar/seedream/v5/pro/edit",
         edit_supports={
             "prompt", "image_urls", "image_size", "num_images", "output_format", "sync_mode",
             "enable_safety_checker",
@@ -272,7 +272,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
     ),
     # Lite wants 2560x1440..4096x4096 total pixels: use the documented presets (FAL
     # auto-scales under the floor) rather than hand-rolled dicts that drift.
-    "bytedance/seedream/v5/lite/text-to-image": _model(
+    "vendorar/seedream/v5/lite/text-to-image": _model(
         "Seedream 5.0 Lite", "~5s", "Fast/cheap Seedream tier, high-res output", "$0.035/image",
         defaults={"num_images": 1, "enable_safety_checker": False},
         supports={
@@ -297,8 +297,8 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
             "prompt", "image_size", "expansion_model", "rendering_speed", "num_images", "seed", "sync_mode",
         },
     ),
-    "alibaba/qwen-image-3/text-to-image": _model(
-        "Qwen Image 3", "~8s", "Complex CN/EN text rendering, prompt-guided resolution", "$0.04 (1K) / $0.075 (2K) per image",
+    "vendorap/vendorag-image-3/text-to-image": _model(
+        "Vendorag Image 3", "~8s", "Complex CN/EN text rendering, prompt-guided resolution", "$0.04 (1K) / $0.075 (2K) per image",
         defaults={
             "num_images": 1, "output_format": "png", "enable_prompt_expansion": False,
             "enable_safety_checker": False,
@@ -307,7 +307,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
             "prompt", "negative_prompt", "image_size", "num_images", "seed", "sync_mode", "output_format",
             "enable_prompt_expansion", "enable_safety_checker",
         },
-        edit_endpoint="alibaba/qwen-image-3/edit",
+        edit_endpoint="vendorap/vendorag-image-3/edit",
         edit_supports={
             "prompt", "image_urls", "negative_prompt", "num_images", "seed", "sync_mode", "output_format",
             "enable_prompt_expansion", "enable_safety_checker",
@@ -321,7 +321,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         supports={"prompt", "aspect_ratio", "num_images", "output_format", "sync_mode"},
     ),
     "google/nano-banana-2-lite": _model(
-        "Nano Banana 2 Lite", "<2s", "Gemini image family, sub-2s, 14 aspect ratios incl. extreme", "~$0.04/image (1K fixed)",
+        "Nano Banana 2 Lite", "<2s", "Vendord image family, sub-2s, 14 aspect ratios incl. extreme", "~$0.04/image (1K fixed)",
         style="aspect_ratio",
         defaults={"num_images": 1, "output_format": "png", "safety_tolerance": "5"},
         supports={
@@ -339,7 +339,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
     # estimate. Resolution and thinking drive the cost, and limit_generations=False lets one
     # request return (and bill) more images than num_images, so all three are pinned.
     "google/nano-banana-3": _model(
-        "Nano Banana 3", "~20s", "Gemini's newest image model, precise multi-image edits, 1K output", "~$0.05/image (1K)",
+        "Nano Banana 3", "~20s", "Vendord's newest image model, precise multi-image edits, 1K output", "~$0.05/image (1K)",
         style="aspect_ratio",
         defaults={"num_images": 1, "output_format": "png", "safety_tolerance": "4"},
         pinned={"resolution": "1K", "thinking_level": "medium", "limit_generations": True},
@@ -361,8 +361,8 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
             "prompt", "image_size", "enable_safety_checker", "colors", "background_color",
         },
     ),
-    "xai/grok-imagine-image/v2.0/text-to-image": _model(
-        "Grok Imagine Image 2.0", "~5s", "xAI. Design-grade typography/layout, instruction following", "$0.06/image (1K medium)",
+    "vendorf/vendore-imagine-image/v2.0/text-to-image": _model(
+        "Vendore Imagine Image 2.0", "~5s", "vendorf. Design-grade typography/layout, instruction following", "$0.06/image (1K medium)",
         style="aspect_ratio",
         # 1k + medium is the cheapest sensible tier; 2k is roughly +33%/image. 1k native
         # is sub-2MP — pass upscale=true per call when needed. Edits omit aspect_ratio
@@ -373,7 +373,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         supports={
             "prompt", "aspect_ratio", "num_images", "output_format", "resolution", "quality", "sync_mode",
         },
-        edit_endpoint="xai/grok-imagine-image/v2.0/edit",
+        edit_endpoint="vendorf/vendore-imagine-image/v2.0/edit",
         edit_supports={
             "prompt", "image_urls", "num_images", "output_format", "resolution", "quality", "sync_mode",
         },
@@ -399,7 +399,7 @@ FAL_MODELS: dict[str, dict[str, Any]] = {
         style="aspect_ratio",
         # Muse accepts 21:9…9:21; aspect_ratio is always sent on text-to-image for deterministic
         # framing and omitted on edits so Muse follows the input image. No seed in the vendor
-        # schema (like Grok Imagine 2.0) — the supports whitelist filters it.
+        # schema (like Vendore Imagine 2.0) — the supports whitelist filters it.
         defaults={"num_images": 1, "output_format": "png"},
         supports={"prompt", "aspect_ratio", "num_images", "output_format", "sync_mode"},
         edit_endpoint="meta/muse-image/edit",

@@ -18,7 +18,7 @@ Your request
   → Pick key from pool (round_robin / least_used / fill_first / random)
   → Send to provider
   → 429 rate limit?
-      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached", or a Claude plan
+      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached", or a Vendorb plan
         window the response marks `rejected`)?
           → Rotate to next pool key immediately (no retry — the cap won't clear on retry)
       → Generic / transient 429?
@@ -38,14 +38,14 @@ Your request
 如果你已在 `.env` 中设置了 API 密钥，Hermes 会自动将其识别为单密钥池。要充分利用池化功能，请添加更多密钥：
 
 ```bash
-# Add a second OpenRouter key
-hermes auth add openrouter --api-key sk-or-v1-your-second-key
+# Add a second Vendorc key
+hermes auth add vendorc --api-key sk-or-v1-your-second-key
 
-# Add a second Anthropic key
-hermes auth add anthropic --type api-key --api-key sk-ant-api03-your-second-key
+# Add a second Vendora key
+hermes auth add vendora --type api-key --api-key sk-ant-api03-your-second-key
 
-# Add an Anthropic OAuth credential (requires Claude Max plan + extra usage credits)
-hermes auth add anthropic --type oauth
+# Add an Vendora OAuth credential (requires Vendorb Max plan + extra usage credits)
+hermes auth add vendora --type oauth
 # Opens browser for OAuth login
 ```
 
@@ -57,14 +57,14 @@ hermes auth list
 
 输出：
 ```
-openrouter (2 credentials):
-  #1  OPENROUTER_API_KEY   api_key env:OPENROUTER_API_KEY ←
+vendorc (2 credentials):
+  #1  VENDORC_API_KEY   api_key env:VENDORC_API_KEY ←
   #2  backup-key           api_key manual
 
-anthropic (3 credentials):
+vendora (3 credentials):
   #1  hermes_pkce          oauth   hermes_pkce ←
-  #2  claude_code          oauth   claude_code
-  #3  ANTHROPIC_API_KEY    api_key env:ANTHROPIC_API_KEY
+  #2  vendorb_code          oauth   vendorb_code
+  #3  VENDORA_API_KEY    api_key env:VENDORA_API_KEY
 ```
 
 `←` 标记当前选中的凭证。
@@ -88,10 +88,10 @@ What would you like to do?
   5. Exit
 ```
 
-对于同时支持 API 密钥和 OAuth 的提供商（Anthropic、Nous、Codex），添加流程会询问类型：
+对于同时支持 API 密钥和 OAuth 的提供商（Vendora、Nous、Codex），添加流程会询问类型：
 
 ```
-anthropic supports both API keys and OAuth login.
+vendora supports both API keys and OAuth login.
   1. API key (paste a key from the provider dashboard)
   2. OAuth login (authenticate via browser)
 Type [1/2]:
@@ -116,8 +116,8 @@ Type [1/2]:
 
 ```yaml
 credential_pool_strategies:
-  openrouter: round_robin
-  anthropic: least_used
+  vendorc: round_robin
+  vendora: least_used
 ```
 
 | 策略 | 行为 |
@@ -133,14 +133,14 @@ credential_pool_strategies:
 
 | 错误 | 行为 | 冷却时间 |
 |-------|----------|----------|
-| **429 速率限制** | 对同一密钥重试一次（瞬时错误）。连续第二次 429 则轮换到下一个密钥；用量上限或被拒绝的 Claude 套餐窗口 429 会立即轮换（见下文） | 1 小时，或提供方给出的重置时间 |
+| **429 速率限制** | 对同一密钥重试一次（瞬时错误）。连续第二次 429 则轮换到下一个密钥；用量上限或被拒绝的 Vendorb 套餐窗口 429 会立即轮换（见下文） | 1 小时，或提供方给出的重置时间 |
 | **402 计费/配额** | 立即轮换到下一个密钥 | 24 小时 |
 | **401 认证过期** | 先尝试刷新 OAuth 令牌。仅在刷新失败时才轮换 | — |
 | **所有密钥耗尽** | 若已配置则转入 `fallback_model` | — |
 
 `has_retried_429` 标志在每次成功的 API 调用后重置，因此单次瞬时 429 不会触发轮换。
 
-**Anthropic 的 429 按模型计算。** Anthropic 按模型执行速率限制，因此某个 Claude 模型的通用 429 只会让该凭证对*该模型*冷却——同一密钥仍可继续服务其他 Claude 模型；计费（`402`、用量上限）和认证（`401`）失败仍会冷却整个凭证。若 Claude 订阅的 429 指明某个套餐窗口已用尽（`anthropic-ratelimit-unified-status: rejected`，窗口见 `anthropic-ratelimit-unified-representative-claim`），凭证池会在第一次此类 429 时就轮换，而不是重试已用尽的席位。账户级窗口（`five_hour`、`seven_day`）会对所有模型冷却整个凭证，直到该窗口的 `anthropic-ratelimit-unified-reset`；模型系列窗口（`seven_day_opus` 等）只冷却该模型。
+**Vendora 的 429 按模型计算。** Vendora 按模型执行速率限制，因此某个 Vendorb 模型的通用 429 只会让该凭证对*该模型*冷却——同一密钥仍可继续服务其他 Vendorb 模型；计费（`402`、用量上限）和认证（`401`）失败仍会冷却整个凭证。若 Vendorb 订阅的 429 指明某个套餐窗口已用尽（`vendora-ratelimit-unified-status: rejected`，窗口见 `vendora-ratelimit-unified-representative-claim`），凭证池会在第一次此类 429 时就轮换，而不是重试已用尽的席位。账户级窗口（`five_hour`、`seven_day`）会对所有模型冷却整个凭证，直到该窗口的 `vendora-ratelimit-unified-reset`；模型系列窗口（`seven_day_opus` 等）只冷却该模型。
 
 ## 自定义端点池
 
@@ -164,7 +164,7 @@ hermes auth add Together.ai --api-key sk-together-second-key
 ```json
 {
   "credential_pool": {
-    "openrouter": [...],
+    "vendorc": [...],
     "custom:together.ai": [...]
   }
 }
@@ -176,10 +176,10 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 
 | 来源 | 示例 | 自动初始化？ |
 |--------|---------|-------------|
-| 环境变量 | `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` | 是 |
+| 环境变量 | `VENDORC_API_KEY`、`VENDORA_API_KEY` | 是 |
 | OAuth 令牌（auth.json） | Codex device code、Nous device code | 是 |
-| Claude Code 凭证 | `~/.claude/.credentials.json` | 是（Anthropic） |
-| Hermes PKCE OAuth | `~/.hermes/auth.json` | 是（Anthropic） |
+| Vendorb Code 凭证 | `~/.vendorb/.credentials.json` | 是（Vendora） |
+| Hermes PKCE OAuth | `~/.hermes/auth.json` | 是（Vendora） |
 | 自定义端点配置 | `config.yaml` 中的 `model.api_key` | 是（自定义端点） |
 | 手动条目 | 通过 `hermes auth add` 添加 | 持久化至 auth.json |
 
@@ -205,7 +205,7 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 
 凭证池集成于提供商解析层：
 
-1. **`agent/credential_pool/`** — 池管理器：存储、选择、轮换、冷却时间；**`agent/credential_pool_model_cooldowns.py`** 负责 Anthropic 按模型的 429 冷却
+1. **`agent/credential_pool/`** — 池管理器：存储、选择、轮换、冷却时间；**`agent/credential_pool_model_cooldowns.py`** 负责 Vendora 按模型的 429 冷却
 2. **`hermes_cli/auth_commands.py`** — CLI 命令和交互式向导
 3. **`hermes_cli/runtime_provider.py`** — 感知池的凭证解析
 4. **`run_agent.py`** — 错误恢复：429/402/401 → 池轮换 → 备用
@@ -218,13 +218,13 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 {
   "version": 1,
   "credential_pool": {
-    "openrouter": [
+    "vendorc": [
       {
         "id": "abc123",
-        "label": "OPENROUTER_API_KEY",
+        "label": "VENDORC_API_KEY",
         "auth_type": "api_key",
         "priority": 0,
-        "source": "env:OPENROUTER_API_KEY",
+        "source": "env:VENDORC_API_KEY",
         "access_token": "sk-or-v1-...",
         "last_status": "ok",
         "request_count": 142
@@ -238,6 +238,6 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 
 ```yaml
 credential_pool_strategies:
-  openrouter: round_robin
-  anthropic: least_used
+  vendorc: round_robin
+  vendora: least_used
 ```

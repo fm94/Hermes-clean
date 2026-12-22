@@ -292,7 +292,7 @@ from providers you have authenticated in Hermes (the same inventory behind
 `hermes model` and the `/model` command), so a model missing from the menu
 means its provider has no credentials configured on the Hermes side.
 
-Entry IDs take the form `provider:model` (e.g. `openrouter:z-ai/glm-5.1`), or
+Entry IDs take the form `provider:model` (e.g. `vendorc:z-ai/vendoraj-5.1`), or
 `custom:<name>:<model>` for custom OpenAI-compatible endpoints defined in
 `config.yaml`. Picking a model applies to that agent's session; it does not
 change your Hermes-wide default — use `hermes model` for that.

@@ -1,7 +1,7 @@
 """The deprecated ``agent.copilot_acp_client`` alias keeps every listed catalog ACP plugin working.
 
 Each test reproduces one catalog plugin's import + patch set at its pinned SHA (see
-``plugin-catalog/<name>.yaml``) against a fake ACP agent: kiro-acp@02c4dd0, grok-acp@2851d66,
+``plugin-catalog/<name>.yaml``) against a fake ACP agent: kiro-acp@02c4dd0, vendore-acp@2851d66,
 cursor-acp@d5b6146. kimchi-acp-provider@d6ffe62 is covered in ``test_acp_client.py``.
 """
 
@@ -81,9 +81,9 @@ def test_kiro_acp_pinned_import_shape(agent, tmp_path):
         missing.chat.completions.create(messages=_HI, timeout=10)
 
 
-def test_grok_acp_pinned_import_and_popen_patch_shape(agent, tmp_path, monkeypatch):
+def test_vendore_acp_pinned_import_and_popen_patch_shape(agent, tmp_path, monkeypatch):
     (command, script), methods = agent
-    # grok_acp_client.py@2851d66: setup probe env, its own _spawn through the module's subprocess,
+    # vendore_acp_client.py@2851d66: setup probe env, its own _spawn through the module's subprocess,
     # and model selection through the former module helper.
     import agent.copilot_acp_client as copilot_mod
     from agent.copilot_acp_client import (
@@ -101,7 +101,7 @@ def test_grok_acp_pinned_import_and_popen_patch_shape(agent, tmp_path, monkeypat
     # The plugin's tests patch the module path; it must reach every ACP spawn, the base class's included.
     monkeypatch.setattr("agent.copilot_acp_client.subprocess.Popen", _popen)
 
-    class GrokACPClient(CopilotACPClient):
+    class VendoreACPClient(CopilotACPClient):
         def _spawn(self):
             proc = copilot_mod.subprocess.Popen(
                 [self._acp_command] + self._acp_args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -121,8 +121,8 @@ def test_grok_acp_pinned_import_and_popen_patch_shape(agent, tmp_path, monkeypat
                 return "".join(parts), ""
 
     monkeypatch.setenv("FAKE_ACP_CONFIG_OPTIONS", "1")
-    grok = GrokACPClient(command=command, args=[script], acp_cwd=str(tmp_path))
-    assert grok.chat.completions.create(model="m-a", messages=_HI, timeout=30).choices[0].message.content == "hello"
+    vendore = VendoreACPClient(command=command, args=[script], acp_cwd=str(tmp_path))
+    assert vendore.chat.completions.create(model="m-a", messages=_HI, timeout=30).choices[0].message.content == "hello"
     assert "session/set_config_option" in methods()
     # Former semantics: the copilot placeholder and copilotEnablement-disabled ids are never selected.
     session = {"sessionId": "s1", "configOptions": [{"id": "model", "category": "model", "options": [

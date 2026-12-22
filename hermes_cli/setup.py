@@ -96,7 +96,7 @@ def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
           "  hermes config set model.provider custom",
           "  hermes config set model.base_url http://localhost:8080/v1",
           "  hermes config set model.default your-model-name", None,
-          "Or set OPENROUTER_API_KEY (OpenRouter) / OPENAI_API_KEY (OpenAI) in your environment.",
+          "Or set VENDORC_API_KEY (Vendorc) / OPENAI_API_KEY (OpenAI) in your environment.",
           "Run 'hermes setup' in an interactive terminal to use the full wizard.", None)
 
 
@@ -713,7 +713,7 @@ def _run_setup_wizard_impl(args):
     # Existing installation == a provider is configured (a claimed welcome trial counts)
     from hermes_cli import anon_auth
     from hermes_cli.auth import get_active_provider
-    is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
+    is_existing = bool(get_env_value("VENDORC_API_KEY") or get_env_value("OPENAI_BASE_URL")
                        or get_active_provider() is not None or anon_auth.free_inference_active())
     _print_banner("│             ☤ Hermes Agent Setup Wizard                │",
                   "├─────────────────────────────────────────────────────────┤",

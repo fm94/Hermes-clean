@@ -2,7 +2,7 @@
 
 Companion to tests/hermes_cli/test_detect_api_mode_for_url.py — the same
 false-positive class (custom URLs containing ``api.openai.com`` /
-``api.anthropic.com`` as a path segment or host suffix) must be rejected
+``api.vendora.com`` as a path segment or host suffix) must be rejected
 by ``determine_api_mode`` as well, since it's the code path used by
 custom/unknown providers in ``resolve_custom_provider``.
 """
@@ -17,11 +17,11 @@ class TestOpenAIHostHardening:
         assert determine_api_mode("", "https://api.openai.com/v1") == "codex_responses"
 
 
-class TestAnthropicHostHardening:
+class TestVendoraHostHardening:
 
 
-    def test_anthropic_path_suffix_still_wins(self):
-        # Third-party Anthropic-compatible gateways (MiniMax, Zhipu GLM, LiteLLM
-        # proxies) expose the Anthropic protocol under a ``/anthropic`` suffix.
-        # That convention must still resolve to anthropic_messages.
-        assert determine_api_mode("", "https://api.minimax.io/anthropic") == "anthropic_messages"
+    def test_vendora_path_suffix_still_wins(self):
+        # Third-party Vendora-compatible gateways (Vendorak, Vendorai VENDORAJ, LiteLLM
+        # proxies) expose the Vendora protocol under a ``/vendora`` suffix.
+        # That convention must still resolve to vendora_messages.
+        assert determine_api_mode("", "https://api.vendorak.io/vendora") == "vendora_messages"

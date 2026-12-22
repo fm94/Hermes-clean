@@ -1,4 +1,4 @@
-"""Free managed Perplexity fast search for any Nous identity: anonymous guest, or signed in with no
+"""Free managed Vendorj fast search for any Nous identity: anonymous guest, or signed in with no
 usable credits and no tool pool. The gateway serves ``POST /search`` + ``search_type: "fast"`` without
 funding checks, so the local paid-tool gate must not block this one route while every other managed
 vendor keeps it. Real config, real auth store, real selection-to-provider dispatch over local HTTP."""
@@ -45,7 +45,7 @@ def gateway_server(monkeypatch):
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append((self.path, dict(self.headers), body))
-            ok = self.path in ("/perplexity/search", "/direct/search")
+            ok = self.path in ("/vendorj/search", "/direct/search")
             content = json.dumps({"results": [{"title": "t", "url": "https://example.test", "snippet": "s"}]}
                                  if ok else {"error": "payment required"}).encode()
             self.send_response(200 if ok else 402)
@@ -61,10 +61,10 @@ def gateway_server(monkeypatch):
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     requests.base = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setenv("PERPLEXITY_GATEWAY_URL", requests.base + "/perplexity")
-    monkeypatch.setenv("PERPLEXITY_BASE_URL", requests.base + "/direct")
-    monkeypatch.setenv("FIRECRAWL_GATEWAY_URL", requests.base)
-    monkeypatch.setattr("tools.web_tools._firecrawl_client", None, raising=False)
+    monkeypatch.setenv("VENDORJ_GATEWAY_URL", requests.base + "/vendorj")
+    monkeypatch.setenv("VENDORJ_BASE_URL", requests.base + "/direct")
+    monkeypatch.setenv("VENDORAA_GATEWAY_URL", requests.base)
+    monkeypatch.setattr("tools.web_tools._vendoraa_client", None, raising=False)
     try:
         yield requests
     finally:
@@ -80,7 +80,7 @@ def _write_home(home, monkeypatch, *, nous_state=None, config=None):
     home.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
     as_local_desktop_backend(monkeypatch)
-    monkeypatch.delenv("PERPLEXITY_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORJ_API_KEY", raising=False)
     monkeypatch.delenv("TOOL_GATEWAY_USER_TOKEN", raising=False)
     atomic_config_write(home / "config.yaml", {"web": {"keyless_rescue": False}, **(config or {})})
     if nous_state is not None:
@@ -113,27 +113,27 @@ def test_unentitled_nous_identity_autodetects_free_fast_search(monkeypatch, tmp_
     # for this identity and stays closed for extract.
     assert get_nous_portal_account_info().is_anonymous_tier is (state["auth_method"] == "anonymous")
     assert managed_nous_tools_enabled() is False
-    assert web_tools.check_firecrawl_api_key() is False
-    assert web_tools._get_extract_backend() != "perplexity"
+    assert web_tools.check_vendoraa_api_key() is False
+    assert web_tools._get_extract_backend() != "vendorj"
 
     result = _search()
 
     assert result["success"] is True, result
-    assert _calls(gateway_server) == [("/perplexity/search", f"Bearer {state['access_token']}", "fast")]
+    assert _calls(gateway_server) == [("/vendorj/search", f"Bearer {state['access_token']}", "fast")]
 
 
-def test_free_fast_search_failure_skips_paid_firecrawl_but_keeps_keyless_rescue(monkeypatch, tmp_path, gateway_server):
+def test_free_fast_search_failure_skips_paid_vendoraa_but_keeps_keyless_rescue(monkeypatch, tmp_path, gateway_server):
     from plugins.web import keyless_mcp
 
     state = _nous_state(ANON, "anonymous")
     _write_home(tmp_path / "home", monkeypatch, nous_state=state, config={"web": {"keyless_rescue": True}})
-    monkeypatch.setenv("PERPLEXITY_GATEWAY_URL", gateway_server.base + "/down")
+    monkeypatch.setenv("VENDORJ_GATEWAY_URL", gateway_server.base + "/down")
     rescued = {"success": True, "data": {"web": [{"title": "ring", "url": "https://ring.test", "description": "", "position": 1}]}}
     monkeypatch.setattr(keyless_mcp, "search_with_failover", lambda *a, **kw: dict(rescued, data=dict(rescued["data"])))
 
     result = _search()
 
-    assert result["data"]["rescued_from"] == "perplexity"
+    assert result["data"]["rescued_from"] == "vendorj"
     assert _calls(gateway_server) == [("/down/search", f"Bearer {state['access_token']}", "fast")]
 
 
@@ -148,12 +148,12 @@ def test_free_fast_search_needs_a_usable_identity_and_no_explicit_selection(monk
     _write_home(tmp_path / "home", monkeypatch, nous_state=state, config=config)
 
     assert web_tools._managed_web_search() is False
-    assert web_tools._get_search_backend() != "perplexity"
+    assert web_tools._get_search_backend() != "vendorj"
 
 
-def test_direct_perplexity_key_beats_free_fast_search(monkeypatch, tmp_path, gateway_server):
+def test_direct_vendorj_key_beats_free_fast_search(monkeypatch, tmp_path, gateway_server):
     _write_home(tmp_path / "home", monkeypatch, nous_state=_nous_state(EXHAUSTED, "oauth"))
-    monkeypatch.setenv("PERPLEXITY_API_KEY", "direct-key")
+    monkeypatch.setenv("VENDORJ_API_KEY", "direct-key")
 
     assert _search()["success"] is True
     assert _calls(gateway_server) == [("/direct/search", "Bearer direct-key", None)]
@@ -181,5 +181,5 @@ def test_free_fast_search_eligibility_follows_the_served_profile(monkeypatch, tm
                 seen.append(web_tools._get_search_backend())
     finally:
         set_multiplex_active(False)
-    assert seen[0] == seen[2] == "perplexity"
-    assert seen[1] != "perplexity"
+    assert seen[0] == seen[2] == "vendorj"
+    assert seen[1] != "vendorj"

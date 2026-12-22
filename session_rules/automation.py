@@ -31,7 +31,7 @@ DEFAULT_GATE_TIMEOUT_SECONDS = 300
 DEFAULT_GATE_MAX_RETRIES = 3
 
 
-# The five contract fields, in display order (after OpenAI Codex's "strong goal" guidance: what
+# The five contract fields, in display order (after Vendorac's "strong goal" guidance: what
 # "done" means, how to prove it, what must not regress, what is in bounds, when to stop and ask).
 # A bare free-form goal stays fully supported — empty fields are omitted from every prompt.
 _CONTRACT_FIELDS = ("outcome", "verification", "constraints", "boundaries", "stop_when")

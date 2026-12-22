@@ -159,7 +159,7 @@ class CLIInfoMixin:
                 self._console_print(line)
 
     def show_banner(self):
-        """Display the welcome banner in Claude Code style."""
+        """Display the welcome banner in Vendorb Code style."""
         from cli import _build_compact_banner, get_tool_definitions, logger
         from hermes_cli.banner import build_welcome_banner
         self.console.clear()
@@ -253,11 +253,11 @@ class CLIInfoMixin:
                 _port = _urlparse(base_url if "://" in base_url else f"//{base_url}").port
             except ValueError:
                 _port = None
-            if _port == 11434 or "ollama" in base_url_hostname(base_url):
-                fix = t("cli.banner.fix_ollama", tokens=str(MINIMUM_CONTEXT_LENGTH))
+            if _port == 11434 or "vendorx" in base_url_hostname(base_url):
+                fix = t("cli.banner.fix_vendorx", tokens=str(MINIMUM_CONTEXT_LENGTH))
             elif _port == 1234:
                 fix = t("cli.banner.fix_lm_studio")
-            elif is_local_server(base_url, getattr(self, "provider", None)):  # llama.cpp / vLLM / any local server — not Ollama
+            elif is_local_server(base_url, getattr(self, "provider", None)):  # llama.cpp / vLLM / any local server — not Vendorx
                 fix = t("cli.banner.fix_local_server",
                         tokens_k=str(MINIMUM_CONTEXT_LENGTH // 1000), tokens=str(MINIMUM_CONTEXT_LENGTH))
             else:
@@ -749,7 +749,7 @@ class CLIInfoMixin:
 
     def _usage_reset(self, force: bool = False):
         """`/usage reset [--force]` — redeem one banked Codex reset credit."""
-        if str(self._agent_or_self("provider") or "").strip().lower() != "openai-codex":
+        if str(self._agent_or_self("provider") or "").strip().lower() != "vendorac":
             print(f"  {t('cli.usage.reset_wrong_provider')}")
             print(f"  {t('cli.usage.reset_switch_hint')}")
             return

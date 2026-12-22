@@ -25,26 +25,26 @@ import pytest
 from run_agent import AIAgent
 
 
-def _make_agent_openrouter():
-    """Minimal openrouter agent (skips __init__), mirroring
+def _make_agent_vendorc():
+    """Minimal vendorc agent (skips __init__), mirroring
     tests/agent/test_switch_model_rollback.py."""
     agent = AIAgent.__new__(AIAgent)
 
-    agent.provider = "openrouter"
-    agent.model = "x-ai/grok-4"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.model = "x-ai/vendore-4"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.api_key = "or-key-original"
     agent.api_mode = "chat_completions"
     agent.client = MagicMock(name="OriginalClient")
     agent._client_kwargs = {
         "api_key": "or-key-original",
-        "base_url": "https://openrouter.ai/api/v1",
+        "base_url": "https://vendorc.ai/api/v1",
     }
     agent.context_compressor = None
-    agent._anthropic_api_key = ""
-    agent._anthropic_base_url = None
-    agent._anthropic_client = None
-    agent._is_anthropic_oauth = False
+    agent._vendora_api_key = ""
+    agent._vendora_base_url = None
+    agent._vendora_client = None
+    agent._is_vendora_oauth = False
     agent._cached_system_prompt = "cached"
     agent._primary_runtime = {}
     agent._fallback_activated = False
@@ -66,7 +66,7 @@ def _make_fallback_agent(fallback_model):
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -76,7 +76,7 @@ def _make_fallback_agent(fallback_model):
         return agent
 
 
-def _mock_client(base_url="https://openrouter.ai/api/v1", api_key="fb-key"):
+def _mock_client(base_url="https://vendorc.ai/api/v1", api_key="fb-key"):
     mock = MagicMock()
     mock.base_url = base_url
     mock.api_key = api_key
@@ -86,7 +86,7 @@ def _mock_client(base_url="https://openrouter.ai/api/v1", api_key="fb-key"):
 def test_switch_model_resets_stale_streak():
     """A user-initiated /model swap must clear the latched streak so the new
     provider gets a real stream attempt instead of an instant short-circuit."""
-    agent = _make_agent_openrouter()
+    agent = _make_agent_vendorc()
     agent._consecutive_stale_streams = 7  # past any reasonable threshold
 
     agent._create_openai_client = MagicMock(return_value=MagicMock(name="NewClient"))
@@ -94,9 +94,9 @@ def test_switch_model_resets_stale_streak():
     with patch("hermes_cli.timeouts.get_provider_request_timeout", return_value=None):
         agent.switch_model(
             new_model="openai/gpt-5",
-            new_provider="openrouter",
+            new_provider="vendorc",
             api_key="or-key-new",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             api_mode="chat_completions",
         )
 
@@ -106,7 +106,7 @@ def test_switch_model_resets_stale_streak():
 def test_switch_model_failure_does_not_reset_streak():
     """A failed swap rolls back — the agent is still on the wedged provider,
     so the breaker must stay latched (reset happens after the rebuild)."""
-    agent = _make_agent_openrouter()
+    agent = _make_agent_vendorc()
     agent._consecutive_stale_streams = 7
 
     def boom(*_a, **_kw):
@@ -118,9 +118,9 @@ def test_switch_model_failure_does_not_reset_streak():
         try:
             agent.switch_model(
                 new_model="openai/gpt-5",
-                new_provider="openrouter",
+                new_provider="vendorc",
                 api_key="or-key-new",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 api_mode="chat_completions",
             )
         except RuntimeError:

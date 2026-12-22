@@ -13,11 +13,11 @@ class TestGatewayPerModelReasoningConfig:
         from hermes_cli.config import DEFAULT_CONFIG
 
         fake_cfg = {
-            "model": {"default": "anthropic/claude-opus-4.5"},
+            "model": {"default": "vendora/vendorb-opus-4.5"},
             "agent": {
                 "reasoning_effort": "medium",
                 "reasoning_overrides": {
-                    "anthropic/claude-opus-4.5": "xhigh",
+                    "vendora/vendorb-opus-4.5": "xhigh",
                 },
             },
         }
@@ -65,15 +65,15 @@ class TestGatewaySessionEffectiveModel:
                 "reasoning_effort": "medium",
                 "reasoning_overrides": {
                     "gpt-5": "low",
-                    "claude-opus-4.5": "xhigh",
+                    "vendorb-opus-4.5": "xhigh",
                 },
             },
         }
         monkeypatch.setattr(gateway_run, "_load_gateway_config", lambda: fake_cfg)
 
-        # Session switched (session-only) to claude-opus-4.5 — its override
+        # Session switched (session-only) to vendorb-opus-4.5 — its override
         # must win over the config default model's override.
-        result = gateway_run.GatewayRunner._load_reasoning_config("claude-opus-4.5")
+        result = gateway_run.GatewayRunner._load_reasoning_config("vendorb-opus-4.5")
         assert result is not None
         assert result["effort"] == "xhigh"
 

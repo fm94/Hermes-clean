@@ -190,6 +190,6 @@ def test_video_analyze_does_not_swallow_non_codex_errors(tmp_path: Path, monkeyp
     monkeypatch.setattr(vt, "_call_vision_llm", AsyncMock(side_effect=RuntimeError("402 payment required")))
     monkeypatch.setattr(vp, "prepare_video_for_responses", AsyncMock(side_effect=AssertionError("should not run")))
 
-    result = json.loads(asyncio.run(vt.video_analyze_tool(str(clip), "Describe", model="google/gemini-2.5-flash")))
+    result = json.loads(asyncio.run(vt.video_analyze_tool(str(clip), "Describe", model="google/vendord-2.5-flash")))
     assert result["success"] is False
     assert "402" in result["error"]

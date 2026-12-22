@@ -54,7 +54,7 @@ describe('requestModelOptions', () => {
 
     const restPayload = {
       model: 'profile-default',
-      provider: 'openai-codex',
+      provider: 'vendorac',
       providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
     }
 
@@ -74,9 +74,9 @@ describe('requestModelOptions', () => {
   })
 
   it('never borrows a profile allowance when REST recovers a session catalog', async () => {
-    const row = { models: ['m'], name: 'OpenRouter', slug: 'openrouter' }
+    const row = { models: ['m'], name: 'Vendorc', slug: 'vendorc' }
     const usage = { windows: [{ label: 'quota', used_percent: 92 }] }
-    const profile = { model: 'm', provider: 'openrouter', providers: [{ ...row, usage }] }
+    const profile = { model: 'm', provider: 'vendorc', providers: [{ ...row, usage }] }
     const gateway = { request: vi.fn(() => Promise.reject(new Error('offline'))) }
 
     vi.mocked(getGlobalModelOptions)
@@ -274,13 +274,13 @@ describe('catalogProviderMatches', () => {
     expect(catalogProviderMatches(cloudflare, 'cloudflare')).toBe(true)
     expect(catalogProviderMatches(cloudflare, 'Cloudflare')).toBe(true)
     expect(catalogProviderMatches(cloudflare, 'custom:cloudflare')).toBe(true)
-    expect(catalogProviderMatches(cloudflare, 'openrouter')).toBe(false)
+    expect(catalogProviderMatches(cloudflare, 'vendorc')).toBe(false)
   })
 })
 
 describe('moaPickRemoved', () => {
   const providers = [
-    { models: ['deepseek-v4-pro'], name: 'DeepSeek', slug: 'deepseek' },
+    { models: ['vendorad-v4-pro'], name: 'Vendorad', slug: 'vendorad' },
     { models: ['default', 'balanced'], name: 'Mixture of Agents', slug: 'moa' }
   ]
 
@@ -307,7 +307,7 @@ describe('moaPickRemoved', () => {
   it('leaves every non-moa provider to the sticky-pick design', () => {
     // A custom slug the catalog lacks is the user's choice, not a removal
     // (d595e636c83: picks are never retargeted from catalog membership).
-    expect(moaPickRemoved({ providers: [providers[0]] }, 'deepseek', 'deepseek-v4.1-flash')).toBe(false)
+    expect(moaPickRemoved({ providers: [providers[0]] }, 'vendorad', 'vendorad-v4.1-flash')).toBe(false)
     expect(moaPickRemoved({ providers: [providers[0]] }, 'custom', 'my-own-slug')).toBe(false)
     expect(moaPickRemoved({ providers: [providers[0]] }, '', 'default')).toBe(false)
   })
@@ -315,24 +315,24 @@ describe('moaPickRemoved', () => {
 
 describe('customDefaultSupersedesPick', () => {
   it('flags a bare pick the default has migrated to its custom-provider form (#81922)', () => {
-    // The wire payload for `nvidia` builds the NATIVE provider and drops the
-    // custom entry's extra_body; `custom:nvidia` is the same endpoint.
-    expect(customDefaultSupersedesPick('nvidia', 'custom:nvidia')).toBe(true)
-    expect(customDefaultSupersedesPick('  NVIDIA ', 'Custom:NVIDIA')).toBe(true)
+    // The wire payload for `vendorq` builds the NATIVE provider and drops the
+    // custom entry's extra_body; `custom:vendorq` is the same endpoint.
+    expect(customDefaultSupersedesPick('vendorq', 'custom:vendorq')).toBe(true)
+    expect(customDefaultSupersedesPick('  VENDORQ ', 'Custom:VENDORQ')).toBe(true)
   })
 
   it('keeps a pick that already names the custom entry, or a different provider', () => {
-    expect(customDefaultSupersedesPick('custom:nvidia', 'custom:nvidia')).toBe(false)
-    expect(customDefaultSupersedesPick('custom:relay', 'custom:nvidia')).toBe(false)
-    expect(customDefaultSupersedesPick('anthropic', 'custom:nvidia')).toBe(false)
+    expect(customDefaultSupersedesPick('custom:vendorq', 'custom:vendorq')).toBe(false)
+    expect(customDefaultSupersedesPick('custom:relay', 'custom:vendorq')).toBe(false)
+    expect(customDefaultSupersedesPick('vendora', 'custom:vendorq')).toBe(false)
   })
 
   it('never fires for a non-custom default or an empty pick', () => {
-    expect(customDefaultSupersedesPick('nvidia', 'nvidia')).toBe(false)
+    expect(customDefaultSupersedesPick('vendorq', 'vendorq')).toBe(false)
     expect(customDefaultSupersedesPick('custom', 'custom')).toBe(false)
-    expect(customDefaultSupersedesPick('nvidia', 'openai-codex')).toBe(false)
-    expect(customDefaultSupersedesPick('', 'custom:nvidia')).toBe(false)
-    expect(customDefaultSupersedesPick('nvidia', 'custom:')).toBe(false)
+    expect(customDefaultSupersedesPick('vendorq', 'vendorac')).toBe(false)
+    expect(customDefaultSupersedesPick('', 'custom:vendorq')).toBe(false)
+    expect(customDefaultSupersedesPick('vendorq', 'custom:')).toBe(false)
   })
 })
 

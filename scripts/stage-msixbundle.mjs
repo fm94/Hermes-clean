@@ -237,7 +237,7 @@ async function main() {
     ? { version: channelRequest.windowsVersion, name: channelRequest.identity.artifactNamePascal, fileVersion: channelRequest.version }
     : appIdentity(desktop, tag)
 
-  const signing = Boolean(process.env.AZURE_SIGN_ENDPOINT && process.env.AZURE_SIGN_ACCOUNT && process.env.AZURE_SIGN_PROFILE)
+  const signing = Boolean(process.env.VENDORP_SIGN_ENDPOINT && process.env.VENDORP_SIGN_ACCOUNT && process.env.VENDORP_SIGN_PROFILE)
   const { makeappx, signtool, dlib, dotnetRoot } = await ensureWindowsBundleTools({ signing })
 
   const plan = buildBundlePlan({ releaseDir, name, version, fileVersion, tag })
@@ -245,13 +245,13 @@ async function main() {
   const signEnv = { ...process.env }
   if (signing) {
     fs.writeFileSync(metaPath, JSON.stringify({
-      Endpoint: process.env.AZURE_SIGN_ENDPOINT,
-      CodeSigningAccountName: process.env.AZURE_SIGN_ACCOUNT,
-      CertificateProfileName: process.env.AZURE_SIGN_PROFILE,
+      Endpoint: process.env.VENDORP_SIGN_ENDPOINT,
+      CodeSigningAccountName: process.env.VENDORP_SIGN_ACCOUNT,
+      CertificateProfileName: process.env.VENDORP_SIGN_PROFILE,
     }))
     if (dotnetRoot) signEnv.DOTNET_ROOT = dotnetRoot
   } else {
-    console.warn('[stage-msixbundle] AZURE_SIGN_* not set — bundles will be UNSIGNED')
+    console.warn('[stage-msixbundle] VENDORP_SIGN_* not set — bundles will be UNSIGNED')
   }
 
   const outputs = await stageAndSignBundles({

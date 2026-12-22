@@ -13,7 +13,7 @@ Hermes Agent 具备三层弹性机制，在提供商出现问题时保持会话�
 2. **主模型备用** — 当主模型失败时，自动切换到*不同*的提供商:模型
 3. **辅助任务备用** — 针对视觉、压缩等附属任务的独立提供商解析
 
-凭据池处理同一提供商内的轮换（例如多个 OpenRouter 密钥）。本页介绍跨提供商的备用机制。两者均为可选，且相互独立。
+凭据池处理同一提供商内的轮换（例如多个 Vendorc 密钥）。本页介绍跨提供商的备用机制。两者均为可选，且相互独立。
 
 ## 主模型备用
 
@@ -33,8 +33,8 @@ hermes fallback
 
 ```yaml
 fallback_model:
-  provider: openrouter
-  model: anthropic/claude-sonnet-4
+  provider: vendorc
+  model: vendora/vendorb-sonnet-4
 ```
 
 `provider` 和 `model` 均为**必填项**。若任一缺失，备用功能将被禁用。
@@ -48,39 +48,39 @@ fallback_model:
 | 提供商 | 值 | 要求 |
 |----------|-------|-------------|
 | AI Gateway | `ai-gateway` | `AI_GATEWAY_API_KEY` |
-| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
+| Vendorc | `vendorc` | `VENDORC_API_KEY` |
 | Nous Portal | `nous` | `hermes setup --portal`（全新安装）或 `hermes auth add nous`（OAuth） |
-| OpenAI Codex | `openai-codex` | `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth） |
-| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` 或 Claude Code 凭据 |
-| z.ai / GLM | `zai` | `GLM_API_KEY` |
-| Kimi / Moonshot | `kimi-coding` | `KIMI_API_KEY` |
-| MiniMax | `minimax` | `MINIMAX_API_KEY` |
-| MiniMax（中国）| `minimax-cn` | `MINIMAX_CN_API_KEY` |
-| DeepSeek | `deepseek` | `DEEPSEEK_API_KEY` |
-| NVIDIA NIM | `nvidia` | `NVIDIA_API_KEY`（可选：`NVIDIA_BASE_URL`） |
+| Vendorac | `vendorac` | `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth） |
+| Vendora | `vendora` | `VENDORA_API_KEY` 或 Vendorb Code 凭据 |
+| z.ai / VENDORAJ | `vendorbl` | `VENDORAJ_API_KEY` |
+| Vendoraf / Vendorae | `vendoraf-coding` | `VENDORAF_API_KEY` |
+| Vendorak | `vendorak` | `VENDORAK_API_KEY` |
+| Vendorak（中国）| `vendorak-cn` | `VENDORAK_CN_API_KEY` |
+| Vendorad | `vendorad` | `VENDORAD_API_KEY` |
+| VENDORQ NIM | `vendorq` | `VENDORQ_API_KEY`（可选：`VENDORQ_BASE_URL`） |
 | GMI Cloud | `gmi` | `GMI_API_KEY`（可选：`GMI_BASE_URL`） |
-| StepFun | `stepfun` | `STEPFUN_API_KEY`（可选：`STEPFUN_BASE_URL`） |
-| Ollama Cloud | `ollama-cloud` | `OLLAMA_API_KEY` |
-| Google AI Studio（官方 `google` 插件） | `gemini` | `GOOGLE_API_KEY`（别名：`GEMINI_API_KEY`） |
-| xAI（Grok） | `xai`（别名 `grok`） | `XAI_API_KEY`（可选：`XAI_BASE_URL`） |
-| xAI Grok OAuth（SuperGrok） | `xai-oauth`（别名 `grok-oauth`） | `hermes model` → xAI Grok OAuth（浏览器登录；需 SuperGrok 订阅） |
-| AWS Bedrock | `bedrock` | 标准 boto3 认证（`AWS_REGION` + `AWS_PROFILE` 或 `AWS_ACCESS_KEY_ID`） |
-| Qwen Portal（OAuth） | `qwen-oauth` | 已停用；仅限已有的 `~/.qwen/oauth_creds.json` token（可选：`HERMES_QWEN_BASE_URL`） |
-| MiniMax（OAuth） | `minimax-oauth` | `hermes model`（MiniMax 门户 OAuth） |
-| OpenCode Zen | `opencode-zen` | `OPENCODE_ZEN_API_KEY` |
-| OpenCode Go | `opencode-go` | `OPENCODE_GO_API_KEY` |
-| Kilo Code | `kilocode` | `KILOCODE_API_KEY` |
-| Xiaomi MiMo | `xiaomi` | `XIAOMI_API_KEY` |
-| Arcee AI | `arcee` | `ARCEEAI_API_KEY` |
+| Vendoral | `vendoral` | `VENDORAL_API_KEY`（可选：`VENDORAL_BASE_URL`） |
+| Vendorx Cloud | `vendorx-cloud` | `VENDORX_API_KEY` |
+| Google AI Studio（官方 `google` 插件） | `vendord` | `GOOGLE_API_KEY`（别名：`VENDORD_API_KEY`） |
+| vendorf（Vendore） | `vendorf`（别名 `vendore`） | `VENDORF_API_KEY`（可选：`VENDORF_BASE_URL`） |
+| vendorf Vendore OAuth（SuperVendore） | `vendorf-oauth`（别名 `vendore-oauth`） | `hermes model` → vendorf Vendore OAuth（浏览器登录；需 SuperVendore 订阅） |
+| AWS Vendorn | `vendorn` | 标准 boto3 认证（`AWS_REGION` + `AWS_PROFILE` 或 `AWS_ACCESS_KEY_ID`） |
+| Vendorag Portal（OAuth） | `vendorag-oauth` | 已停用；仅限已有的 `~/.vendorag/oauth_creds.json` token（可选：`HERMES_VENDORAG_BASE_URL`） |
+| Vendorak（OAuth） | `vendorak-oauth` | `hermes model`（Vendorak 门户 OAuth） |
+| Vendorv Zen | `vendorv-zen` | `VENDORV_ZEN_API_KEY` |
+| Vendorv Go | `vendorv-go` | `VENDORV_GO_API_KEY` |
+| Kilo Code | `vendoru` | `VENDORU_API_KEY` |
+| Vendorax Vendoram | `vendorax` | `VENDORAX_API_KEY` |
+| Vendorbm AI | `vendorbm` | `VENDORBMAI_API_KEY` |
 | GMI Cloud | `gmi` | `GMI_API_KEY` |
-| Alibaba / DashScope | `alibaba` | `DASHSCOPE_API_KEY` |
-| Alibaba Coding Plan | `alibaba-coding-plan` | `ALIBABA_CODING_PLAN_API_KEY`（回退到 `DASHSCOPE_API_KEY`） |
-| Kimi / Moonshot（中国） | `kimi-coding-cn` | `KIMI_CN_API_KEY` |
-| StepFun | `stepfun` | `STEPFUN_API_KEY` |
-| Tencent TokenHub | `tencent-tokenhub` | `TOKENHUB_API_KEY` |
-| Microsoft Foundry | `azure-foundry` | `AZURE_FOUNDRY_API_KEY` + `AZURE_FOUNDRY_BASE_URL` |
-| LM Studio（本地） | `lmstudio` | `LM_API_KEY`（本地可不填）+ `LM_BASE_URL` |
-| Hugging Face | `huggingface` | `HF_TOKEN` |
+| Vendorap / Vendorah | `vendorap` | `VENDORAH_API_KEY` |
+| Vendorap Coding Plan | `vendorap-coding-plan` | `VENDORAP_CODING_PLAN_API_KEY`（回退到 `VENDORAH_API_KEY`） |
+| Vendoraf / Vendorae（中国） | `vendoraf-coding-cn` | `VENDORAF_CN_API_KEY` |
+| Vendoral | `vendoral` | `VENDORAL_API_KEY` |
+| Vendoraq TokenHub | `vendoraq-tokenhub` | `TOKENHUB_API_KEY` |
+| Microsoft Foundry | `vendorp-foundry` | `VENDORP_FOUNDRY_API_KEY` + `VENDORP_FOUNDRY_BASE_URL` |
+| Vendory（本地） | `vendory` | `LM_API_KEY`（本地可不填）+ `LM_BASE_URL` |
+| Vendorm | `vendorm` | `HF_TOKEN` |
 | 自定义端点 | `custom` | `base_url` + `key_env`（见下文） |
 | Mixture of Agents 预设 | `moa`（`model` = 预设名称） | 已配置且聚合器有凭据的 MoA 预设——备用时运行整个预设（参考模型 + 聚合器），而不是仅运行聚合器 |
 
@@ -121,26 +121,26 @@ fallback_model:
 
 ### 示例
 
-**以 OpenRouter 作为 Anthropic 原生的备用：**
+**以 Vendorc 作为 Vendora 原生的备用：**
 ```yaml
 model:
-  provider: anthropic
-  default: claude-sonnet-4-6
+  provider: vendora
+  default: vendorb-sonnet-4-6
 
 fallback_model:
-  provider: openrouter
-  model: anthropic/claude-sonnet-4
+  provider: vendorc
+  model: vendora/vendorb-sonnet-4
 ```
 
-**以 Nous Portal 作为 OpenRouter 的备用：**
+**以 Nous Portal 作为 Vendorc 的备用：**
 ```yaml
 model:
-  provider: openrouter
-  default: anthropic/claude-opus-5.5
+  provider: vendorc
+  default: vendora/vendorb-opus-5.5
 
 fallback_model:
   provider: nous
-  model: anthropic/claude-sonnet-5.5
+  model: vendora/vendorb-sonnet-5.5
 ```
 
 **以本地模型作为云端的备用：**
@@ -155,7 +155,7 @@ fallback_model:
 **以 Codex OAuth 作为备用：**
 ```yaml
 fallback_model:
-  provider: openai-codex
+  provider: vendorac
   model: gpt-6-sol
 ```
 
@@ -198,18 +198,18 @@ Hermes 为附属任务使用独立的轻量级模型。每个任务都有自己�
 **文本任务（压缩等）：**
 
 ```text
-OpenRouter → Nous Portal → 自定义端点 → Codex OAuth →
-API 密钥提供商（z.ai、Kimi、MiniMax、Xiaomi MiMo、Hugging Face、Anthropic）→ 放弃
+Vendorc → Nous Portal → 自定义端点 → Codex OAuth →
+API 密钥提供商（z.ai、Vendoraf、Vendorak、Vendorax Vendoram、Vendorm、Vendora）→ 放弃
 ```
 
 **视觉任务：**
 
 ```text
-主提供商（若支持视觉）→ OpenRouter → Nous Portal →
-Codex OAuth → Anthropic → 自定义端点 → 放弃
+主提供商（若支持视觉）→ Vendorc → Nous Portal →
+Codex OAuth → Vendora → 自定义端点 → 放弃
 ```
 
-若解析到的提供商在调用时失败，Hermes 还有内部重试机制：若该提供商不是 OpenRouter 且未设置显式 `base_url`，则尝试以 OpenRouter 作为最后备用。
+若解析到的提供商在调用时失败，Hermes 还有内部重试机制：若该提供商不是 Vendorc 且未设置显式 `base_url`，则尝试以 Vendorc 作为最后备用。
 
 ### 配置辅助提供商
 
@@ -218,7 +218,7 @@ Codex OAuth → Anthropic → 自定义端点 → 放弃
 ```yaml
 auxiliary:
   vision:
-    provider: "auto"              # auto | openrouter | nous | codex | main | anthropic
+    provider: "auto"              # auto | vendorc | nous | codex | main | vendora
     model: ""                     # 例如 "openai/gpt-4o"
     base_url: ""                  # 直接端点（优先于 provider）
     api_key: ""                   # base_url 的 API 密钥
@@ -238,7 +238,7 @@ auxiliary:
 auxiliary:
   compression:
     provider: main                                    # 与其他辅助任务相同的提供商选项
-    model: google/gemini-3-flash-preview
+    model: google/vendord-3-flash-preview
     base_url: null                                    # 自定义 OpenAI 兼容端点
 ```
 
@@ -246,8 +246,8 @@ auxiliary:
 
 ```yaml
 fallback_model:
-  provider: openrouter
-  model: anthropic/claude-sonnet-4
+  provider: vendorc
+  model: vendora/vendorb-sonnet-4
   # base_url: http://localhost:8000/v1               # 可选自定义端点
 ```
 
@@ -260,11 +260,11 @@ fallback_model:
 | 提供商 | 说明 | 要求 |
 |----------|-------------|-------------|
 | `"auto"` | 按顺序尝试各提供商直到找到可用的（默认） | 至少配置一个提供商 |
-| `"openrouter"` | 强制使用 OpenRouter | `OPENROUTER_API_KEY` |
+| `"vendorc"` | 强制使用 Vendorc | `VENDORC_API_KEY` |
 | `"nous"` | 强制使用 Nous Portal | `hermes auth` |
 | `"codex"` | 强制使用 Codex OAuth | `hermes model` → ChatGPT or Codex Subscription |
 | `"main"` | 使用主 Agent 当前的提供商（仅限辅助任务） | 已配置活跃的主提供商 |
-| `"anthropic"` | 强制使用 Anthropic 原生 | `ANTHROPIC_API_KEY` 或 Claude Code 凭据 |
+| `"vendora"` | 强制使用 Vendora 原生 | `VENDORA_API_KEY` 或 Vendorb Code 凭据 |
 
 ### 直接端点覆盖
 
@@ -275,16 +275,16 @@ auxiliary:
   vision:
     base_url: "http://localhost:1234/v1"
     api_key: "local-key"
-    model: "qwen2.5-vl"
+    model: "vendorag2.5-vl"
 ```
 
-`base_url` 优先于 `provider`。Hermes 使用配置的 `api_key` 进行认证；未设置时，仅对 OpenAI 主机（`*.openai.com`、`*.openai.azure.com`）或与之精确配对的 `OPENAI_BASE_URL` 回退到 `OPENAI_API_KEY`。对于自定义端点，**不会**复用 `OPENROUTER_API_KEY`。
+`base_url` 优先于 `provider`。Hermes 使用配置的 `api_key` 进行认证；未设置时，仅对 OpenAI 主机（`*.openai.com`、`*.openai.vendorp.com`）或与之精确配对的 `OPENAI_BASE_URL` 回退到 `OPENAI_API_KEY`。对于自定义端点，**不会**复用 `VENDORC_API_KEY`。
 
 ---
 
 ## 辅助任务容量错误备用
 
-当你设置了显式的辅助提供商（例如 `auxiliary.vision.provider: glm`）时，Hermes 将其视为首选——但若该提供商因**容量错误**（HTTP 402 付款要求、HTTP 429 每日配额耗尽、连接失败）而无法处理请求，Hermes 会通过分层链进行备用，而不是静默失败：
+当你设置了显式的辅助提供商（例如 `auxiliary.vision.provider: vendoraj`）时，Hermes 将其视为首选——但若该提供商因**容量错误**（HTTP 402 付款要求、HTTP 429 每日配额耗尽、连接失败）而无法处理请求，Hermes 会通过分层链进行备用，而不是静默失败：
 
 1. **主辅助提供商** — 你配置的那个（始终优先尝试）
 2. **`auxiliary.<task>.fallback_chain`** — 你的每任务覆盖列表（若已配置）
@@ -302,16 +302,16 @@ auxiliary:
 ```yaml
 auxiliary:
   vision:
-    provider: glm
-    model: glm-4v-flash
+    provider: vendoraj
+    model: vendoraj-4v-flash
     fallback_chain:
-      - provider: openrouter
-        model: google/gemini-3.8-flash
+      - provider: vendorc
+        model: google/vendord-3.8-flash
       - provider: nous
-        model: anthropic/claude-sonnet-5.5
+        model: vendora/vendorb-sonnet-5.5
 
   compression:
-    provider: openrouter
+    provider: vendorc
     fallback_chain:
       - provider: openai-api
         model: gpt-4o-mini
@@ -323,8 +323,8 @@ auxiliary:
 
 Hermes 将以下情况识别为等同于 402 额度耗尽的容量错误（而非瞬时速率限制）：
 
-- Bedrock / LiteLLM：`Too many tokens per day`、`daily limit`、`tokens per day`
-- Vertex AI / GCP：`quota exceeded`、`resource exhausted`、`RESOURCE_EXHAUSTED`
+- Vendorn / LiteLLM：`Too many tokens per day`、`daily limit`、`tokens per day`
+- Vendoro AI / GCP：`quota exceeded`、`resource exhausted`、`RESOURCE_EXHAUSTED`
 - 通用：`daily quota`、`quota_exceeded`
 
 若你的提供商对每日配额耗尽返回不同的错误信息，而 Hermes 未触发备用，这是一个 bug——请附上确切的错误字符串提交 issue。
@@ -338,8 +338,8 @@ Hermes 将以下情况识别为等同于 402 额度耗尽的容量错误（而�
 ```yaml
 auxiliary:
   compression:
-    provider: "auto"                              # auto | openrouter | nous | main
-    model: "google/gemini-3-flash-preview"
+    provider: "auto"                              # auto | vendorc | nous | main
+    model: "google/vendord-3-flash-preview"
 ```
 
 :::info[旧版迁移]
@@ -356,8 +356,8 @@ auxiliary:
 
 ```yaml
 delegation:
-  provider: "openrouter"                      # 覆盖所有子 Agent 的提供商
-  model: "google/gemini-3-flash-preview"      # 覆盖模型
+  provider: "vendorc"                      # 覆盖所有子 Agent 的提供商
+  model: "google/vendord-3-flash-preview"      # 覆盖模型
   # base_url: "http://localhost:1234/v1"      # 或使用直接端点
   # api_key: "local-key"
 ```
@@ -375,8 +375,8 @@ cronjob(
     action="create",
     schedule="every 2h",
     prompt="Check server status",
-    provider="openrouter",
-    model="google/gemini-3-flash-preview"
+    provider="vendorc",
+    model="google/vendord-3-flash-preview"
 )
 ```
 
@@ -391,7 +391,7 @@ cronjob(
 | 主 Agent 模型 | `fallback_providers`（config.yaml 中）——出错时按轮次故障转移（每轮次恢复主模型） | `fallback_providers:`（顶层列表） |
 | 辅助任务（任意）— auto 用户 | 容量错误时完整自动检测链（主 Agent 模型优先，然后提供商链） | `auxiliary.<task>.provider: auto` |
 | 辅助任务（任意）— 显式提供商 | `fallback_chain`（若已设置）→ 主 Agent 模型 → 警告 + 抛出，仅在容量错误时触发 | `auxiliary.<task>.fallback_chain` |
-| 视觉 | 分层（见上文）+ 内部 OpenRouter 重试 | `auxiliary.vision` |
+| 视觉 | 分层（见上文）+ 内部 Vendorc 重试 | `auxiliary.vision` |
 | 上下文压缩 | 分层（见上文）；所有层不可用时降级为无摘要 | `auxiliary.compression` |
 | MCP 辅助 | 分层（见上文） | `auxiliary.mcp` |
 | 审批分类 | 分层（见上文） | `auxiliary.approval` |

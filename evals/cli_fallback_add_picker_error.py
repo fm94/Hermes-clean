@@ -27,11 +27,11 @@ import fcntl
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # this checkout's tests.fixtures
 from tests.fixtures.child_env import hermes_child_env
 
-PRIMARY = {"provider": "openrouter", "default": "primary/model-a",
-           "base_url": "https://openrouter.ai/api/v1", "api_mode": "chat_completions"}
+PRIMARY = {"provider": "vendorc", "default": "primary/model-a",
+           "base_url": "https://vendorc.ai/api/v1", "api_mode": "chat_completions"}
 CONFIG = (
-    "model:\n  provider: openrouter\n  default: primary/model-a\n"
-    "  base_url: https://openrouter.ai/api/v1\n  api_mode: chat_completions\n"
+    "model:\n  provider: vendorc\n  default: primary/model-a\n"
+    "  base_url: https://vendorc.ai/api/v1\n  api_mode: chat_completions\n"
     "custom_providers:\n  - name: LocalLab\n    base_url: http://127.0.0.1:9/v1\n"
     "    model: lab-model\n    discover_models: false\n    models:\n      - lab-model\n"
     "memory:\n  provider: ''\n")
@@ -51,7 +51,7 @@ def run(root: Path, output: Path) -> dict:
         hh = Path(home) / ".hermes"
         hh.mkdir()
         (hh / "config.yaml").write_text(CONFIG, encoding="utf-8")
-        (hh / ".env").write_text("OPENROUTER_API_KEY=local-not-used\n", encoding="utf-8")
+        (hh / ".env").write_text("VENDORC_API_KEY=local-not-used\n", encoding="utf-8")
         auth = hh / "auth.json"
         auth.write_text(json.dumps({"version": 1, "providers": {}, "active_provider": "nous"}))
         # A stub ``curses`` package forces every menu onto its numbered fallback so the PTY

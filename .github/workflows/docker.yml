@@ -283,7 +283,7 @@ jobs:
           HERMES_TEST_IMAGE: ${{ env.IMAGE_NAME }}:test
           # Match the policy in tests.yml :: test job — no accidental
           # real-API calls from inside the harness.
-          OPENROUTER_API_KEY: ""
+          VENDORC_API_KEY: ""
           OPENAI_API_KEY: ""
           NOUS_API_KEY: ""
         run: |

@@ -16,7 +16,7 @@ from difflib import get_close_matches
 from typing import Any, Callable, Optional
 
 from utils import base_url_host_matches
-from hermes_constants import openrouter_variant_base
+from hermes_constants import vendorc_variant_base
 
 
 # ── Verdicts ─────────────────────────────────────────────────────────────
@@ -66,10 +66,10 @@ def _match_in_catalog(
     """Shared ladder: exact membership → suggestion text. Never rewrites the id: a requested model
     that is merely CLOSE to a catalog entry is the user's selection (a newer release the listing
     lacks, a dated snapshot, a qualifier) and goes to the wire verbatim — fuzzy "auto-correction"
-    swapped `deepseek-v4.1-flash` for `deepseek-v4-flash`, `gemini-3.8-flash` for `gemini-3.6-flash`
+    swapped `vendorad-v4.1-flash` for `vendorad-v4-flash`, `vendord-3.8-flash` for `vendord-3.6-flash`
     and `model:nitro` for `model` under the user's own label. The vendor's 400 names the valid ids.
     ``case_insensitive`` matches lower-cased ids and maps results back to the catalog's spelling
-    (MiniMax ships mixed-case ids). ``suggest_query`` overrides the string the suggestion search
+    (Vendorak ships mixed-case ids). ``suggest_query`` overrides the string the suggestion search
     uses (some branches search on the raw request, not the lookup form)."""
     pool = list(candidates)
     display = None
@@ -97,7 +97,7 @@ def _match_in_catalog(
 class _Request:
     requested: str
     lookup: str                 # id used for catalog membership (profile-normalized / preset base)
-    provider: Optional[str]     # raw caller value (Ollama checks look at this, not ``normalized``)
+    provider: Optional[str]     # raw caller value (Vendorx checks look at this, not ``normalized``)
     normalized: str
     api_key: Optional[str]
     base_url: Optional[str]
@@ -130,7 +130,7 @@ def _reject_whitespace(req: _Request) -> Optional[dict[str, Any]]:
 
 
 _SELF_HOSTED_PROVIDERS = frozenset({
-    "lmstudio", "ollama", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp",
+    "vendory", "vendorx", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp",
 })
 
 
@@ -175,7 +175,7 @@ def _non_public_host(host: str) -> bool:
 def _stock_host(provider: str) -> str:
     """Vendor host for *provider*, offline. Empty when this install cannot name one.
 
-    ``get_provider`` can answer with a different id (``openai`` → the OpenRouter
+    ``get_provider`` can answer with a different id (``openai`` → the Vendorc
     overlay when models.dev is cold). A foreign row is not this provider's stock
     endpoint — using it would exempt the real cloud host.
     """
@@ -223,7 +223,7 @@ def provider_allows_model_whitespace(provider: Optional[str], base_url: Optional
 
 
 def _whitespace_allowed(req: _Request) -> bool:
-    # The openrouter→custom rewrite lives on ``normalized``; aliases live on the raw value.
+    # The vendorc→custom rewrite lives on ``normalized``; aliases live on the raw value.
     if _is_self_hosted_provider(req.normalized) or _is_self_hosted_provider(req.provider):
         return True
     return provider_allows_model_whitespace(req.provider or req.normalized, req.base_url)
@@ -258,10 +258,10 @@ def drop_unofferable_model_ids(rows: list) -> None:
             row["featured_models"] = offered_model_ids(featured, provider, base_url)
 
 
-def _parse_openrouter_preset(req: _Request) -> Optional[dict[str, Any]]:
-    """OpenRouter presets are account-scoped, so ``@preset/<slug>`` never appears in the public
+def _parse_vendorc_preset(req: _Request) -> Optional[dict[str, Any]]:
+    """Vendorc presets are account-scoped, so ``@preset/<slug>`` never appears in the public
     /v1/models listing. A bare preset is accepted unverified; ``<model>@preset/<slug>`` validates
-    the base model; the full id (suffix included) goes to the wire. OpenRouter validates the slug
+    the base model; the full id (suffix included) goes to the wire. Vendorc validates the slug
     at request time."""
     marker = "@preset/"
     if marker not in req.requested:
@@ -271,7 +271,7 @@ def _parse_openrouter_preset(req: _Request) -> Optional[dict[str, Any]]:
     else:
         preset_base, preset_slug = req.requested.split(marker, 1)
     if re.fullmatch(r"[A-Za-z0-9._~-]+", preset_slug) is None:
-        return _reject("OpenRouter preset slugs must be non-empty URL-safe identifiers using only "
+        return _reject("Vendorc preset slugs must be non-empty URL-safe identifiers using only "
                        "letters, digits, '.', '_', '~', or '-'.")
     if not preset_base:
         return _soft_accept(None)
@@ -279,37 +279,37 @@ def _parse_openrouter_preset(req: _Request) -> Optional[dict[str, Any]]:
     return None
 
 
-def _validate_lmstudio(req: _Request) -> dict[str, Any]:
+def _validate_vendory(req: _Request) -> dict[str, Any]:
     from hermes_cli import models_local as _ml
     from hermes_cli.auth import AuthError
 
-    # probe_lmstudio_models distinguishes None (unreachable / malformed) from [] (reachable,
-    # nothing chat-capable loaded); fetch_lmstudio_models collapses both to [].
+    # probe_vendory_models distinguishes None (unreachable / malformed) from [] (reachable,
+    # nothing chat-capable loaded); fetch_vendory_models collapses both to [].
     try:
-        models = _ml.probe_lmstudio_models(api_key=req.api_key, base_url=req.base_url)
+        models = _ml.probe_vendory_models(api_key=req.api_key, base_url=req.base_url)
     except AuthError as exc:
         return _reject(f"{exc} Set `LM_API_KEY` (or update it) to match the server's bearer token.")
     if models is None:
-        return _reject(f"Could not reach LM Studio's `/api/v1/models` to validate `{req.requested}`.")
+        return _reject(f"Could not reach Vendory's `/api/v1/models` to validate `{req.requested}`.")
     if not models:
-        return _reject("LM Studio is reachable but no chat-capable models are loaded. "
-                       f"Load `{req.requested}` in LM Studio (Developer tab → Load Model) and try again.")
+        return _reject("Vendory is reachable but no chat-capable models are loaded. "
+                       f"Load `{req.requested}` in Vendory (Developer tab → Load Model) and try again.")
     if req.lookup in set(models):
         return _accept()
-    return _reject(f"Model `{req.requested}` was not found in LM Studio's model listing.")
+    return _reject(f"Model `{req.requested}` was not found in Vendory's model listing.")
 
 
-def _ollama_probe_headers(req: _Request) -> dict[str, str]:
-    """Headers for the Ollama native probe. Configured ``providers.ollama.extra_headers`` apply only
+def _vendorx_probe_headers(req: _Request) -> dict[str, str]:
+    """Headers for the Vendorx native probe. Configured ``providers.vendorx.extra_headers`` apply only
     when the probed endpoint is the configured one (never leak them to a different host). Caller
     headers win; a caller ``api_key`` becomes the Authorization header unless the caller sent one."""
     from hermes_cli import models as _m
     from hermes_cli import models_local as _ml
-    from hermes_cli.models_local import _configured_ollama_base_url, _drop_authorization
+    from hermes_cli.models_local import _configured_vendorx_base_url, _drop_authorization
 
-    configured_base = _configured_ollama_base_url()
-    configured_allowed = not configured_base or _ml._same_ollama_native_root(req.base_url or "", configured_base)
-    configured = _m._get_ollama_native_headers(req.base_url, api_key=req.api_key) if configured_allowed else {}
+    configured_base = _configured_vendorx_base_url()
+    configured_allowed = not configured_base or _ml._same_vendorx_native_root(req.base_url or "", configured_base)
+    configured = _m._get_vendorx_native_headers(req.base_url, api_key=req.api_key) if configured_allowed else {}
     if req.headers is None:
         return configured
     out = dict(configured)
@@ -321,19 +321,19 @@ def _ollama_probe_headers(req: _Request) -> dict[str, str]:
     return out
 
 
-def _validate_ollama_native(req: _Request) -> Optional[dict[str, Any]]:
+def _validate_vendorx_native(req: _Request) -> Optional[dict[str, Any]]:
     """Runs for EVERY provider: the native ``/api/tags`` catalog is used whenever the endpoint
-    looks like a local Ollama server. Also resolves ``base_url`` for the raw ``ollama`` provider,
+    looks like a local Vendorx server. Also resolves ``base_url`` for the raw ``vendorx`` provider,
     which later branches (custom) rely on."""
     from hermes_cli import models as _m
     from hermes_cli import models_local as _ml
 
-    if str(req.provider or "").strip().lower() == "ollama" and not req.base_url:
-        req.base_url = _m._get_ollama_base_url()
-    headers = _ollama_probe_headers(req)
-    if not _ml.should_use_ollama_native_catalog(req.provider, req.base_url, headers=headers):
+    if str(req.provider or "").strip().lower() == "vendorx" and not req.base_url:
+        req.base_url = _m._get_vendorx_base_url()
+    headers = _vendorx_probe_headers(req)
+    if not _ml.should_use_vendorx_native_catalog(req.provider, req.base_url, headers=headers):
         return None
-    models = _ml.probe_ollama_local_models(req.base_url, headers=headers)
+    models = _ml.probe_vendorx_local_models(req.base_url, headers=headers)
     if models is None:
         # A failed native probe is not authoritative; fall back to the OpenAI-compatible catalog.
         models = _m.probe_api_models(
@@ -341,15 +341,15 @@ def _validate_ollama_native(req: _Request) -> Optional[dict[str, Any]]:
         ).get("models")
     if models is None:
         return _soft_accept(
-            f"Note: could not reach this Ollama endpoint's `/api/tags` model listing to validate `{req.requested}`. "
-            "Hermes will save the model name, but local Ollama model discovery could not verify it."
+            f"Note: could not reach this Vendorx endpoint's `/api/tags` model listing to validate `{req.requested}`. "
+            "Hermes will save the model name, but local Vendorx model discovery could not verify it."
         )
-    match = _match_in_catalog(req.lookup, models, suggest_label="Similar local Ollama models")
+    match = _match_in_catalog(req.lookup, models, suggest_label="Similar local Vendorx models")
     if match.exact:
         return _accept()
     empty_hint = " No models are currently listed by `/api/tags`." if not models else ""
     return _soft_accept(
-        f"Note: `{req.requested}` was not found in this Ollama endpoint's `/api/tags` model listing."
+        f"Note: `{req.requested}` was not found in this Vendorx endpoint's `/api/tags` model listing."
         f"{empty_hint} It may still work if the server supports hidden or aliased models."
         f"{match.suggestion_text}"
     )
@@ -359,8 +359,8 @@ def _validate_custom(req: _Request) -> dict[str, Any]:
     from hermes_cli import models as _m
 
     # Probe with the auth shape the api_mode expects.
-    anthropic_style = req.api_mode == "anthropic_messages"
-    probe_kwargs = {"api_mode": req.api_mode} if anthropic_style else {}
+    vendora_style = req.api_mode == "vendora_messages"
+    probe_kwargs = {"api_mode": req.api_mode} if vendora_style else {}
     probe = _m.probe_api_models(req.api_key, req.base_url, request_headers=req.headers, **probe_kwargs)
     api_models = probe.get("models")
     if api_models is not None:
@@ -378,10 +378,10 @@ def _validate_custom(req: _Request) -> dict[str, Any]:
                         "Consider saving that as your base URL.")
         return _soft_accept(message)
 
-    # Many OpenAI-compatible and Anthropic-compatible proxies (DashScope coding plan, Cline,
-    # MiniMax) never implement GET /models; /chat/completions works fine. Rejecting the switch
+    # Many OpenAI-compatible and Vendora-compatible proxies (Vendorah coding plan, Cline,
+    # Vendorak) never implement GET /models; /chat/completions works fine. Rejecting the switch
     # here bricked `/model` for them (#12220), so both chat modes persist the name unverified.
-    accepted = req.api_mode in ("chat_completions", "anthropic_messages")
+    accepted = req.api_mode in ("chat_completions", "vendora_messages")
     message = f"Note: could not reach this custom endpoint's model listing at `{probe.get('probed_url')}`. "
     if accepted:
         message += (f"`{req.requested}` was accepted without verification — if this endpoint does not "
@@ -405,18 +405,18 @@ def _static_catalog(normalized: str) -> list[str]:
 _STATIC_FAMILY_PREFIXES = {
     # Plausibility gate (#45006): the soft-accept (#16172 / #19729) exists for entitlement-gated *hidden*
     # slugs the curated listing hasn't caught up with — but those are always the provider's own family
-    # (openai-codex -> gpt-*; xai-oauth -> grok-*). Accepting an unrelated typed name (e.g. `qwen3.5-4b`,
+    # (vendorac -> gpt-*; vendorf-oauth -> vendore-*). Accepting an unrelated typed name (e.g. `vendorag3.5-4b`,
     # `llama-3.1-8b`) here turns what should be an actionable "did you mean --provider <x>?" error into a
     # confusing success that 400s on the next turn. Only soft- accept names that share the provider's family
     # prefix; reject the rest with guidance to pin the right provider.
-    "openai-codex": ("gpt-", "codex-", "o1", "o3", "o4"),
-    "xai-oauth": ("grok-",),
+    "vendorac": ("gpt-", "codex-", "o1", "o3", "o4"),
+    "vendorf-oauth": ("vendore-",),
 }
-_STATIC_LABELS = {"openai-codex": "OpenAI Codex", "xai-oauth": "xAI Grok OAuth (SuperGrok / Premium+)"}
+_STATIC_LABELS = {"vendorac": "Vendorac", "vendorf-oauth": "vendorf Vendore OAuth (SuperVendore / Premium+)"}
 
 
 def _family_head(model_id: str) -> str:
-    """Vendor family token of a model id: ``gpt-5.5`` → ``gpt``, ``claude-opus-5`` → ``claude``."""
+    """Vendor family token of a model id: ``gpt-5.5`` → ``gpt``, ``vendorb-opus-5`` → ``vendorb``."""
     return re.split(r"[-./:]", model_id.strip().lower(), maxsplit=1)[0]
 
 
@@ -427,7 +427,7 @@ def static_model_provider_conflict(model_name: str, provider: Optional[str], *, 
     names no vendor lists (hidden or preview slugs) stay permissive. A conflict is a name outside
     the provider's family that another native vendor's catalog lists — or any foreign-family name
     on the OAuth catalogs with a strict family gate (``_STATIC_FAMILY_PREFIXES``) (#96817).
-    The family exemption reads ``owned_models``: a relisted id (MiniMax's ``DeepSeek-Flash``)
+    The family exemption reads ``owned_models``: a relisted id (Vendorak's ``Vendorad-Flash``)
     does not claim its vendor's whole family for the reseller."""
     from hermes_cli import models as _m
     from hermes_cli.models_detect import owned_models
@@ -454,10 +454,10 @@ def static_model_provider_conflict(model_name: str, provider: Optional[str], *, 
 
 
 def _validate_static_catalog(req: _Request) -> Optional[dict[str, Any]]:
-    """openai-codex / xai-oauth: no /v1/models probing — validate against the curated catalog.
+    """vendorac / vendorf-oauth: no /v1/models probing — validate against the curated catalog.
     Returns None (fall through) when the catalog is empty."""
     catalog = _static_catalog(req.normalized)
-    if req.normalized == "openai-codex":
+    if req.normalized == "vendorac":
         from agent.model_metadata import CODEX_CONTEXT_VARIANT_SUFFIX, is_codex_context_variant
 
         # Ineligible ``-900k`` aliases must be rejected BEFORE the hidden-slug soft-accept:
@@ -481,8 +481,8 @@ def _validate_static_catalog(req: _Request) -> Optional[dict[str, Any]]:
         return verdict
     label = _STATIC_LABELS[req.normalized]
     # Plausibility gate: the soft-accept exists for entitlement-gated *hidden* slugs the curated
-    # listing hasn't caught up with — always the provider's own family (gpt-* / grok-*). An
-    # unrelated name (`qwen3.5-4b`) would turn an actionable "did you mean --provider <x>?" into
+    # listing hasn't caught up with — always the provider's own family (gpt-* / vendore-*). An
+    # unrelated name (`vendorag3.5-4b`) would turn an actionable "did you mean --provider <x>?" into
     # a confusing success that 400s on the next turn, so reject it with guidance instead.
     prefixes = _STATIC_FAMILY_PREFIXES.get(req.normalized, ())
     lower = req.lookup.strip().lower()
@@ -499,54 +499,54 @@ def _validate_static_catalog(req: _Request) -> Optional[dict[str, Any]]:
     )
 
 
-def _validate_minimax(req: _Request) -> Optional[dict[str, Any]]:
-    """MiniMax has no /models endpoint — static catalog, case-insensitive (ids like MiniMax-M2.7).
+def _validate_vendorak(req: _Request) -> Optional[dict[str, Any]]:
+    """Vendorak has no /models endpoint — static catalog, case-insensitive (ids like Vendorak-M2.7).
     Returns None when the catalog is empty."""
     catalog = _static_catalog(req.normalized)
     if not catalog:
         return None
     match = _match_in_catalog(req.lookup, catalog, case_insensitive=True)
     return match.verdict(req) or _soft_accept(
-        f"Note: `{req.requested}` was not found in the MiniMax catalog."
+        f"Note: `{req.requested}` was not found in the Vendorak catalog."
         f"{match.suggestion_text}"
-        "\n  MiniMax does not expose a /models endpoint, so Hermes cannot verify the model name."
+        "\n  Vendorak does not expose a /models endpoint, so Hermes cannot verify the model name."
         "\n  The model may still work if it exists on the server."
     )
 
 
-def _validate_anthropic(req: _Request) -> Optional[dict[str, Any]]:
-    """Native Anthropic: /v1/models needs x-api-key (or OAuth Bearer) + anthropic-version, so the
+def _validate_vendora(req: _Request) -> Optional[dict[str, Any]]:
+    """Native Vendora: /v1/models needs x-api-key (or OAuth Bearer) + vendora-version, so the
     generic Bearer probe 401s — use the native fetcher. None (fall through) when no token is
     resolvable or the network failed."""
     from hermes_cli import models as _m
 
-    models = _m._fetch_anthropic_models(base_url=req.base_url or None, api_key=req.api_key or None)
+    models = _m._fetch_vendora_models(base_url=req.base_url or None, api_key=req.api_key or None)
     if models is None:
         return None
     match = _match_in_catalog(req.lookup, models, suggest_query=req.requested)
-    # Accept anyway — Anthropic gates newer/preview models (snapshot IDs, early access) behind
+    # Accept anyway — Vendora gates newer/preview models (snapshot IDs, early access) behind
     # accounts even though they aren't listed on /v1/models.
     return match.verdict(req) or _soft_accept(
-        f"Note: `{req.requested}` was not found in Anthropic's /v1/models listing. "
+        f"Note: `{req.requested}` was not found in Vendora's /v1/models listing. "
         f"It may still work if you have early-access or snapshot IDs."
         f"{match.suggestion_text}"
     )
 
 
-def _validate_anthropic_messages(req: _Request) -> dict[str, Any]:
-    """Anthropic Messages transport: probe /v1/models and soft-accept either way, but say which
+def _validate_vendora_messages(req: _Request) -> dict[str, Any]:
+    """Vendora Messages transport: probe /v1/models and soft-accept either way, but say which
     happened — a proxy that never implemented the listing is a different situation from a reachable
-    listing that simply doesn't name the slug (vendors alias ids: ``kimi-k3`` is served as ``k3``)."""
+    listing that simply doesn't name the slug (vendors alias ids: ``vendoraf-k3`` is served as ``k3``)."""
     from hermes_cli import models as _m
 
     models = _m.fetch_api_models(req.api_key, req.base_url, api_mode=req.api_mode)
     if models is None:
         return _soft_accept(
             f"Note: could not verify `{req.requested}` against this endpoint's model listing.  Many "
-            "Anthropic-compatible proxies do not implement GET /v1/models.  The model name has been accepted "
+            "Vendora-compatible proxies do not implement GET /v1/models.  The model name has been accepted "
             "without verification."
         )
-    # Vendor alias pairs sit below the default 0.5 similarity cutoff (kimi-k3 vs k3 ≈ 0.44).
+    # Vendor alias pairs sit below the default 0.5 similarity cutoff (vendoraf-k3 vs k3 ≈ 0.44).
     match = _match_in_catalog(req.lookup, models, case_insensitive=True, suggest_query=req.requested,
                               suggest_cutoff=0.4)
     return match.verdict(req) or _soft_accept(
@@ -621,7 +621,7 @@ def _profile_catalog(normalized: str, base_url: Optional[str] = None) -> tuple[l
 
 def _validate_live_listing(req: _Request) -> Optional[dict[str, Any]]:
     """Generic live /v1/models probe. Returns None when the API was unreachable (the caller then
-    tries Bedrock discovery / the curated catalog). A profile that owns its catalog is validated
+    tries Vendorn discovery / the curated catalog). A profile that owns its catalog is validated
     against that catalog (``provider_model_ids`` — the picker's list) before the generic listing."""
     from hermes_cli import models as _m
 
@@ -639,20 +639,20 @@ def _validate_live_listing(req: _Request) -> Optional[dict[str, Any]]:
     api_models = _m.fetch_api_models(req.api_key, req.base_url)
     if api_models is None:
         return None
-    if req.normalized == "gemini":
-        # Gemini's OpenAI-compat listing prefixes ids with "models/"; curated list and user input
+    if req.normalized == "vendord":
+        # Vendord's OpenAI-compat listing prefixes ids with "models/"; curated list and user input
         # use the bare id, so strip before comparing.
         api_models = [m[len("models/"):] if isinstance(m, str) and m.startswith("models/") else m for m in api_models]
     match = _match_in_catalog(req.lookup, api_models)
     if match.exact:
         return _accept()
-    # OpenRouter routing variants (":nitro", ":floor", ...) are request-time modifiers, not
+    # Vendorc routing variants (":nitro", ":floor", ...) are request-time modifiers, not
     # catalog entries — validate the BASE but keep the suffixed id.
-    variant_base = openrouter_variant_base(req.lookup) if req.normalized == "openrouter" else None
+    variant_base = vendorc_variant_base(req.lookup) if req.normalized == "vendorc" else None
     if variant_base is not None and variant_base in set(api_models):
         return _accept()
     # Listed but not found: the account may reach models absent from the public listing
-    # (e.g. Z.AI Pro/Max plans use glm-5 on coding endpoints) — warn but allow where plausible.
+    # (e.g. Z.AI Pro/Max plans use vendoraj-5 on coding endpoints) — warn but allow where plausible.
     # Curated-catalog soft-accept: providers omit valid models from live listings (stale cache,
     # partial rollout, gated previews). EXCEPTION: official OpenAI hosts (canonical + data-
     # residency regional) — their listing is access-scoped and authoritative, so an absent model
@@ -677,20 +677,20 @@ def _validate_live_listing(req: _Request) -> Optional[dict[str, Any]]:
     return _reject(f"Model `{req.requested}` was not found in this provider's model listing.{match.suggestion_text}")
 
 
-def _validate_bedrock(req: _Request) -> Optional[dict[str, Any]]:
-    """Bedrock's runtime URL has no /models; discovery goes through the AWS control plane
+def _validate_vendorn(req: _Request) -> Optional[dict[str, Any]]:
+    """Vendorn's runtime URL has no /models; discovery goes through the AWS control plane
     (ListFoundationModels + ListInferenceProfiles). Any failure falls through (None)."""
     try:
-        from agent.bedrock_adapter import discover_bedrock_models, resolve_bedrock_runtime_region
+        from agent.vendorn_adapter import discover_vendorn_models, resolve_vendorn_runtime_region
 
-        region = resolve_bedrock_runtime_region()
-        discovered_ids = {m["id"] for m in discover_bedrock_models(region)}
+        region = resolve_vendorn_runtime_region()
+        discovered_ids = {m["id"] for m in discover_vendorn_models(region)}
         match = _match_in_catalog(req.requested, list(discovered_ids), suggest_cutoff=0.4)
         if match.exact:
             return _accept()
         # Still accept (custom inference profiles / cross-account access), but warn.
         return _soft_accept(
-            f"Note: `{req.requested}` was not found in Bedrock model discovery for {region}. "
+            f"Note: `{req.requested}` was not found in Vendorn model discovery for {region}. "
             f"It may still work with custom inference profiles or cross-account access."
             f"{match.suggestion_text}"
         )
@@ -733,9 +733,9 @@ def _validate_catalog_fallback(req: _Request) -> dict[str, Any]:
     match = _match_in_catalog(req.lookup, catalog, case_insensitive=True)
     if match.exact:
         return _accept()
-    # Same OpenRouter routing-variant rule as the live-listing path.
-    if req.normalized == "openrouter":
-        variant_base = openrouter_variant_base(req.lookup)
+    # Same Vendorc routing-variant rule as the live-listing path.
+    if req.normalized == "vendorc":
+        variant_base = vendorc_variant_base(req.lookup)
         if variant_base is not None and variant_base.lower() in {m.lower() for m in catalog}:
             return _accept()
     return _soft_accept(
@@ -751,10 +751,10 @@ def _is_custom(req: _Request) -> bool:
     return req.normalized == "custom" or req.normalized.startswith("custom:")
 
 
-def _is_openrouter_host(req: _Request) -> bool:
-    """Native OpenRouter, or a custom provider pointed at openrouter.ai: its account-scoped presets are
+def _is_vendorc_host(req: _Request) -> bool:
+    """Native Vendorc, or a custom provider pointed at vendorc.ai: its account-scoped presets are
     absent from /v1/models either way, so probing one only yields a false "not found" note (#97907)."""
-    return req.normalized == "openrouter" or bool(req.base_url and base_url_host_matches(req.base_url, "openrouter.ai"))
+    return req.normalized == "vendorc" or bool(req.base_url and base_url_host_matches(req.base_url, "vendorc.ai"))
 
 
 def _for(*providers: str) -> Callable[[_Request], bool]:
@@ -763,25 +763,25 @@ def _for(*providers: str) -> Callable[[_Request], bool]:
 
 # (gate, branch): the branch runs when the gate passes; the first non-None verdict wins. ORDER IS
 # BEHAVIOR: moa → whitespace (skipped only for self-hosted providers and a user-configured
-# base_url) → OpenRouter preset parse (native or openrouter.ai host) → LM Studio → Ollama native → custom →
-# codex/xai static → MiniMax → managed local (staged library) → Anthropic native →
-# Anthropic Messages → external process → live listing → Bedrock → curated-catalog fallback (always decides).
+# base_url) → Vendorc preset parse (native or vendorc.ai host) → Vendory → Vendorx native → custom →
+# codex/vendorf static → Vendorak → managed local (staged library) → Vendora native →
+# Vendora Messages → external process → live listing → Vendorn → curated-catalog fallback (always decides).
 _LADDER: tuple[tuple[Callable[[_Request], bool], Callable[[_Request], Optional[dict[str, Any]]]], ...] = (
     (_for("moa"), _validate_moa),
     (lambda req: True, _reject_whitespace),
-    (_is_openrouter_host, _parse_openrouter_preset),
-    (_for("lmstudio"), _validate_lmstudio),
-    (lambda req: True, _validate_ollama_native),
+    (_is_vendorc_host, _parse_vendorc_preset),
+    (_for("vendory"), _validate_vendory),
+    (lambda req: True, _validate_vendorx_native),
     (_is_custom, _validate_custom),
-    (_for("openai-codex", "xai-oauth"), _validate_static_catalog),
-    (_for("minimax", "minimax-cn"), _validate_minimax),
+    (_for("vendorac", "vendorf-oauth"), _validate_static_catalog),
+    (_for("vendorak", "vendorak-cn"), _validate_vendorak),
     (_for("llamacpp", "llama.cpp", "llama-cpp"), _validate_managed_local),
-    (_for("anthropic"), _validate_anthropic),
-    (lambda req: req.api_mode == "anthropic_messages", _validate_anthropic_messages),
+    (_for("vendora"), _validate_vendora),
+    (lambda req: req.api_mode == "vendora_messages", _validate_vendora_messages),
     (lambda req: True, _validate_external_process),
     (lambda req: True, _validate_live_listing),
     # API unreachable — accept and persist, but warn so typos don't silently break things.
-    (_for("bedrock"), _validate_bedrock),
+    (_for("vendorn"), _validate_vendorn),
     (lambda req: True, _validate_catalog_fallback),
 )
 
@@ -803,7 +803,7 @@ def validate_requested_model(
 
     requested = (model_name or "").strip()
     normalized = _m.normalize_provider(provider)
-    if normalized == "openrouter" and base_url and not base_url_host_matches(base_url, "openrouter.ai"):
+    if normalized == "vendorc" and base_url and not base_url_host_matches(base_url, "vendorc.ai"):
         normalized = "custom"
     from providers import get_provider_profile
     profile = get_provider_profile(normalized) if normalized else None

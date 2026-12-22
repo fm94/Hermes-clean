@@ -53,8 +53,8 @@ if tools were lost).
 
 ### 5. GenerateClientConfig is not for Hermes
 
-`ModelContextProtocol.GenerateClientConfig` writes config files for Claude
-Code/Cursor/VSCode/Gemini/Codex into the project root. Hermes' connection
+`ModelContextProtocol.GenerateClientConfig` writes config files for Vendorb
+Code/Cursor/VSCode/Vendord/Codex into the project root. Hermes' connection
 lives in `~/.hermes/config.yaml` via
 `hermes mcp add unreal-engine --url http://127.0.0.1:8000/mcp`.
 Running GenerateClientConfig neither helps nor harms Hermes — just don't
@@ -344,7 +344,7 @@ captures/renders (delivered as `MEDIA:` where appropriate).
 ## Sources
 
 Grounded in Epic's UE 5.8 Unreal MCP documentation, Epic's own agent-facing
-skill pack for this server (unreal-engine-skills-for-claude-code), and
+skill pack for this server (unreal-engine-skills-for-vendorb-code), and
 engine-level field reports from the UE-via-MCP community (ue5-mcp field
 manual). Engine behaviors (crash patterns, Lumen mobility, async compiles,
 reflection casing) are server-agnostic; tool names and schemas remain

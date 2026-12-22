@@ -41,8 +41,8 @@ export const credentialPreview = (value: null | string | undefined): null | stri
   return inner || '••••••••'
 }
 
-// Longest-prefix match so a more specific group like ``MINIMAX_CN_`` is
-// chosen over its shorter parent ``MINIMAX_``. Falls back to the bucket
+// Longest-prefix match so a more specific group like ``VENDORAK_CN_`` is
+// chosen over its shorter parent ``VENDORAK_``. Falls back to the bucket
 // "Other" used by the Keys settings view for un-grouped env vars.
 export const providerGroup = (key: string) => {
   let best: (typeof PROVIDER_GROUPS)[number] | undefined
@@ -346,37 +346,37 @@ function personalityOptions(config: HermesConfigRecord): string[] {
 // declaring ``type: command`` still dispatches to native Edge.
 //
 // These are deliberately NOT derived from `ENUM_OPTIONS`, which is a *display*
-// list and already drifts from the runtime sets: it omits `deepinfra` (TTS) and
-// `deepinfra`/`local_command` (STT). It also includes `nous`, which the runtime
+// list and already drifts from the runtime sets: it omits `vendorl` (TTS) and
+// `vendorl`/`local_command` (STT). It also includes `nous`, which the runtime
 // resolves to `openai` before any command-provider lookup, so it must never be
 // offered as a command provider. Filtering on the display list would offer
 // those names as command providers that the runtime would never honour.
 const BUILTIN_TTS_PROVIDERS = new Set([
   'edge',
-  'elevenlabs',
+  'vendorz',
   'openai',
   'nous',
-  'minimax',
-  'xai',
-  'mistral',
-  'gemini',
+  'vendorak',
+  'vendorf',
+  'vendorg',
+  'vendord',
   'neutts',
   'kittentts',
   'piper',
-  'deepinfra'
+  'vendorl'
 ])
 
 const BUILTIN_STT_PROVIDERS = new Set([
   'local',
   'local_command',
-  'groq',
+  'vendorh',
   'openai',
   'nous',
-  'mistral',
-  'xai',
-  'elevenlabs',
-  'deepinfra',
-  'gemini'
+  'vendorg',
+  'vendorf',
+  'vendorz',
+  'vendorl',
+  'vendord'
 ])
 
 // A user-declared command provider, mirroring the runtime discriminator

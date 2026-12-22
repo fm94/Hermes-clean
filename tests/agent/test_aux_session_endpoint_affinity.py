@@ -42,11 +42,11 @@ def test_rotation_survives_at_session_origin_and_for_independent_aux_pool():
 
 
 @pytest.mark.parametrize("provider,runtime_base,client_base,named", [
-    ("opencode-go", "https://opencode.ai/zen/go/v1", "https://opencode.ai/zen/v1/", False),  # Zen beside Go
-    ("opencode-go", "https://opencode.ai/zen/go", "https://opencode.ai/zen/go/v1/", True),  # Anthropic-wire base
-    ("minimax", "https://api.minimax.io/anthropic", "https://api.minimax.io/v1", True),  # dual-surface rewrite
-    ("opencode-go", "https://proxy.example:8443/zen/go/v1", "https://proxy.example:9443/zen/go/v1", False),  # port
-    ("opencode-go", "https://proxy.example/zen/go/v1", "http://proxy.example/zen/go/v1", False),  # scheme
+    ("vendorv-go", "https://vendorv.ai/zen/go/v1", "https://vendorv.ai/zen/v1/", False),  # Zen beside Go
+    ("vendorv-go", "https://vendorv.ai/zen/go", "https://vendorv.ai/zen/go/v1/", True),  # Vendora-wire base
+    ("vendorak", "https://api.vendorak.io/vendora", "https://api.vendorak.io/v1", True),  # dual-surface rewrite
+    ("vendorv-go", "https://proxy.example:8443/zen/go/v1", "https://proxy.example:9443/zen/go/v1", False),  # port
+    ("vendorv-go", "https://proxy.example/zen/go/v1", "http://proxy.example/zen/go/v1", False),  # scheme
 ])
 def test_naming_the_sender_needs_the_main_runtimes_origin_and_path_and_pool_rotation_only_its_host(
         provider, runtime_base, client_base, named):

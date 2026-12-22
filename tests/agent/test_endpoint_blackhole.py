@@ -8,7 +8,7 @@ Covers:
 - _endpoint_blackholed / _note_endpoint_blackholed host:port keying and TTL
 - detect_local_server_type aborting its waterfall on the first connect timeout
 - fetch_endpoint_model_metadata skipping its candidate loop once blackholed
-- _query_ollama_api_show_uncached / _query_local_context_length_uncached
+- _query_vendorx_api_show_uncached / _query_local_context_length_uncached
   honouring and recording the blackhole
 - non-timeout failures (refused, no route) leaving the waterfall untouched
 """
@@ -176,34 +176,34 @@ class TestFetchEndpointModelMetadataBlackhole:
 
         get.assert_not_called()
 
-class TestQueryOllamaApiShowBlackhole:
+class TestQueryVendorxApiShowBlackhole:
     URL = "http://10.0.0.9:30080/v1"
 
     def test_connect_timeout_records_blackhole(self):
-        from agent.model_metadata import _endpoint_blackholed, _query_ollama_api_show_uncached
+        from agent.model_metadata import _endpoint_blackholed, _query_vendorx_api_show_uncached
 
         client = _client_mock(httpx.ConnectTimeout("timed out"))
         with patch("httpx.Client", return_value=client):
-            assert _query_ollama_api_show_uncached("some-model", self.URL) is None
+            assert _query_vendorx_api_show_uncached("some-model", self.URL) is None
 
         assert client.post.call_count == 1
         assert _endpoint_blackholed(self.URL) is True
 
     def test_blackholed_endpoint_issues_no_request(self):
-        from agent.model_metadata import _note_endpoint_blackholed, _query_ollama_api_show_uncached
+        from agent.model_metadata import _note_endpoint_blackholed, _query_vendorx_api_show_uncached
 
         _note_endpoint_blackholed(self.URL)
         with patch("httpx.Client") as client_cls:
-            assert _query_ollama_api_show_uncached("some-model", self.URL) is None
+            assert _query_vendorx_api_show_uncached("some-model", self.URL) is None
 
         client_cls.assert_not_called()
 
     def test_read_timeout_does_not_blackhole(self):
-        from agent.model_metadata import _endpoint_blackholed, _query_ollama_api_show_uncached
+        from agent.model_metadata import _endpoint_blackholed, _query_vendorx_api_show_uncached
 
         client = _client_mock(httpx.ReadTimeout("slow"))
         with patch("httpx.Client", return_value=client):
-            assert _query_ollama_api_show_uncached("some-model", self.URL) is None
+            assert _query_vendorx_api_show_uncached("some-model", self.URL) is None
 
         assert _endpoint_blackholed(self.URL) is False
 

@@ -64,7 +64,7 @@ vi.mock('@/lib/tts-lease', () => ({
 }))
 vi.mock('@/lib/wake-indicator', () => ({ clearWakeIndicator: vi.fn(), syncWakeIndicatorWithVoice: vi.fn() }))
 vi.mock('@/lib/voice-live', () => ({
-  isLiveEngineMode: (mode: string) => ['gpt-live', 'grok-live', 'gemini-live'].includes(mode)
+  isLiveEngineMode: (mode: string) => ['gpt-live', 'vendore-live', 'vendord-live'].includes(mode)
 }))
 vi.mock('./use-voice-live-prewarm', () => ({ chatLiveHistory: vi.fn(() => []) }))
 vi.mock('@/store/notifications', () => ({ notify: vi.fn(), notifyError: vi.fn() }))

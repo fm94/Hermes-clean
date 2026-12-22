@@ -2,7 +2,7 @@
 
 Blank SimpleNamespace stubs used by MoA decoration and auxiliary/MoA
 plan_cache_sections_for_destination never carried ``_cache_disabled``, so
-``anthropic_prompt_cache_policy`` re-enabled cache_control markers even when
+``vendora_prompt_cache_policy`` re-enabled cache_control markers even when
 the operator set ``prompt_caching.cache_ttl: false``.
 """
 
@@ -60,10 +60,10 @@ class TestPlanCacheSectionsHonorsDisable:
         out_msgs, out_tools = plan_cache_sections_for_destination(
             messages,
             tools,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            api_mode="anthropic_messages",
-            model="claude-opus-4.8",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            api_mode="vendora_messages",
+            model="vendorb-opus-4.8",
             cache_disabled=True,
         )
         assert not _has_cache_control(out_msgs)
@@ -83,15 +83,15 @@ class TestPlanCacheSectionsHonorsDisable:
             out_msgs, out_tools = plan_cache_sections_for_destination(
                 messages,
                 None,
-                provider="anthropic",
-                base_url="https://api.anthropic.com",
-                api_mode="anthropic_messages",
-                model="claude-opus-4.8",
+                provider="vendora",
+                base_url="https://api.vendora.com",
+                api_mode="vendora_messages",
+                model="vendorb-opus-4.8",
             )
         assert not _has_cache_control(out_msgs)
         assert out_tools is None or not _has_cache_control(out_tools)
 
-    def test_enabled_still_adds_markers_on_native_anthropic(self):
+    def test_enabled_still_adds_markers_on_native_vendora(self):
         from agent.agent_runtime_helpers import plan_cache_sections_for_destination
 
         messages = [
@@ -107,14 +107,14 @@ class TestPlanCacheSectionsHonorsDisable:
             out_msgs, _ = plan_cache_sections_for_destination(
                 messages,
                 None,
-                provider="anthropic",
-                base_url="https://api.anthropic.com",
-                api_mode="anthropic_messages",
-                model="claude-opus-4.8",
+                provider="vendora",
+                base_url="https://api.vendora.com",
+                api_mode="vendora_messages",
+                model="vendorb-opus-4.8",
                 cache_disabled=False,
             )
         assert _has_cache_control(out_msgs), (
-            "With caching enabled, native Anthropic destinations must still "
+            "With caching enabled, native Vendora destinations must still "
             "receive cache_control breakpoints."
         )
 
@@ -130,10 +130,10 @@ class TestMoASlotDecorationHonorsDisable:
             {"role": "user", "content": "q2"},
         ]
         runtime = {
-            "provider": "anthropic",
-            "model": "claude-opus-4.8",
+            "provider": "vendora",
+            "model": "vendorb-opus-4.8",
             "base_url": "",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         }
         out = _maybe_apply_moa_cache_control(
             messages, runtime, cache_disabled=True
@@ -152,10 +152,10 @@ class TestMoASlotDecorationHonorsDisable:
             {"role": "user", "content": "q2"},
         ]
         runtime = {
-            "provider": "anthropic",
-            "model": "claude-opus-4.8",
+            "provider": "vendora",
+            "model": "vendorb-opus-4.8",
             "base_url": "",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         }
         with patch(
             "hermes_cli.config.load_config_readonly",
@@ -193,10 +193,10 @@ class TestPreparedAggregatorNoAgentConfigOff:
                 moa_loop,
                 "_slot_runtime",
                 return_value={
-                    "provider": "anthropic",
-                    "model": "claude-sonnet-4-6",
-                    "base_url": "https://api.anthropic.com",
-                    "api_mode": "anthropic_messages",
+                    "provider": "vendora",
+                    "model": "vendorb-sonnet-4-6",
+                    "base_url": "https://api.vendora.com",
+                    "api_mode": "vendora_messages",
                 },
             ),
             patch(
@@ -229,8 +229,8 @@ class TestPreparedAggregatorNoAgentConfigOff:
                 ],
                 "guidance": None,
                 "aggregator": {
-                    "provider": "anthropic",
-                    "model": "claude-sonnet-4-6",
+                    "provider": "vendora",
+                    "model": "vendorb-sonnet-4-6",
                 },
                 "aggregator_temperature": None,
             }
@@ -273,10 +273,10 @@ class TestAdvisorRuntimeDisable:
             out = _maybe_apply_moa_cache_control(
                 messages,
                 {
-                    "provider": "anthropic",
-                    "model": "claude-sonnet-4-6",
-                    "base_url": "https://api.anthropic.com",
-                    "api_mode": "anthropic_messages",
+                    "provider": "vendora",
+                    "model": "vendorb-sonnet-4-6",
+                    "base_url": "https://api.vendora.com",
+                    "api_mode": "vendora_messages",
                     "_cache_disabled": True,
                 },
             )

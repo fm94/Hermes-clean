@@ -98,7 +98,7 @@ _FS_READDIR_HIDDEN = {
 # These typically contain credentials (API keys, tokens) and exposing them through the dashboard file
 # browser is a security leak — see issue #57505.
 _SENSITIVE_MANAGED_FILE_BASENAMES = frozenset({
-    "auth.json", "auth.lock", "credentials", "config.yaml", ".anthropic_oauth.json",
+    "auth.json", "auth.lock", "credentials", "config.yaml", ".vendora_oauth.json",
     "google_token.json", "google_client_secret.json", "google_oauth_pending.json", "google_oauth.json",
     "webhook_subscriptions.json", *HOME_ENV_FILES, "vault.key", "vault.json.enc",
     *(PurePosixPath(store).name for store in SECRET_CACHE_STORES),  # secret caches, Photon sidecar token

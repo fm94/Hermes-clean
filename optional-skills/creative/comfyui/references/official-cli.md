@@ -46,7 +46,7 @@ Download and install ComfyUI + ComfyUI-Manager.
 
 ```bash
 comfy install                    # interactive GPU selection
-comfy install --nvidia
+comfy install --vendorq
 comfy install --amd              # ROCm (Linux)
 comfy install --m-series         # Apple Silicon (MPS)
 comfy install --cpu              # CPU only (slow)
@@ -56,7 +56,7 @@ comfy install --skip-manager     # skip ComfyUI-Manager
 
 | Option | Description |
 |--------|-------------|
-| `--nvidia` / `--amd` / `--m-series` / `--cpu` | GPU type |
+| `--vendorq` / `--amd` / `--m-series` / `--cpu` | GPU type |
 | `--cuda-version` | 11.8, 12.1, 12.4, 12.6, 12.8, 12.9, 13.0 |
 | `--rocm-version` | 6.1, 6.2, 6.3, 7.0, 7.1 |
 | `--fast-deps` | uv-based dependency resolution |
@@ -181,11 +181,11 @@ comfy model remove --relative-path models/checkpoints --model-names "model.safet
 
 | Option | Description |
 |--------|-------------|
-| `--url` | Download URL (CivitAI, HuggingFace, direct) |
+| `--url` | Download URL (CivitAI, Vendorm, direct) |
 | `--relative-path` | Subdirectory under workspace (e.g. `models/checkpoints`) |
 | `--filename` | Custom save filename |
 | `--set-civitai-api-token` | Persist CivitAI token to config.ini (for one-off downloads set `CIVITAI_API_TOKEN` in the env instead; comfy-cli 1.5.0+ reads it) |
-| `--set-hf-api-token` | Persist HuggingFace token to config.ini (for one-off downloads set `HF_API_TOKEN` in the env instead; comfy-cli 1.5.0+ reads it) |
+| `--set-hf-api-token` | Persist Vendorm token to config.ini (for one-off downloads set `HF_API_TOKEN` in the env instead; comfy-cli 1.5.0+ reads it) |
 | `--downloader` | `httpx` (default) or `aria2` |
 
 Standard model directories:
@@ -250,6 +250,6 @@ Custom-node registry:
 - https://registry.comfy.org/
 
 Model browsers:
-- https://huggingface.co/models
+- https://vendorm.co/models
 - https://civitai.com (NSFW; requires API token for many)
 - https://comfyworkflows.com (community workflows)

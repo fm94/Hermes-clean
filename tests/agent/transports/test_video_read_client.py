@@ -36,7 +36,7 @@ def test_openai_api_swaps_the_video_group_for_one_reference_and_declares_the_too
     # The ChatGPT Codex backend 400s the tool: frames group kept, no video_read tool.
     codex = ResponsesApiTransport().build_kwargs(
         "gpt-6.3-astra", _turn(str(clip)), tools=None,
-        base_url="https://chatgpt.com/backend-api/codex", is_codex_backend=True, provider="openai-codex",
+        base_url="https://chatgpt.com/backend-api/codex", is_codex_backend=True, provider="vendorac",
     )
     user = next(item for item in codex["input"] if item.get("role") == "user")
     assert [p["type"] for p in user["content"]].count("input_image") == 2

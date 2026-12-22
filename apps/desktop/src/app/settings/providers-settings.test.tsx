@@ -67,7 +67,7 @@ function provider(id: string, loggedIn: boolean, patch: Partial<OAuthProvider> =
     docs_url: '',
     flow: 'device_code',
     id,
-    name: id === 'nous' ? 'Nous Portal' : 'MiniMax',
+    name: id === 'nous' ? 'Nous Portal' : 'Vendorak',
     status: {
       logged_in: loggedIn
     },
@@ -104,7 +104,7 @@ beforeEach(() => {
   revealEnvVar.mockResolvedValue({ value: 'old-secret' })
   setEnvVar.mockResolvedValue({ ok: true })
   listOAuthProviders.mockResolvedValue({
-    providers: [provider('nous', true), provider('minimax-oauth', false)]
+    providers: [provider('nous', true), provider('vendorak-oauth', false)]
   })
 })
 
@@ -187,17 +187,17 @@ describe('ProvidersSettings', () => {
 
   it("keeps a not-connected CLI provider's signed-out accounts, each with its own Sign in again", async () => {
     // Every pooled account signed out: the provider is no longer connected, yet each account still needs its repair.
-    const claude = provider('claude-cli', false, { cli_login: { accounts: true }, flow: 'external', name: 'Claude' })
-    listOAuthProviders.mockResolvedValue({ providers: [provider('nous', true), claude] })
+    const vendorb = provider('vendorb-cli', false, { cli_login: { accounts: true }, flow: 'external', name: 'Vendorb' })
+    listOAuthProviders.mockResolvedValue({ providers: [provider('nous', true), vendorb] })
     listCliLoginAccounts.mockResolvedValue({
       accounts: [{ can_sign_in: true, id: 'acc001', label: 'work@example.com', reset_at: null, state: 'signed_out' }],
-      provider: 'claude-cli'
+      provider: 'vendorb-cli'
     })
     await renderProvidersSettings()
     fireEvent.click(await screen.findByRole('button', { name: /Connect another provider/ }))
     expect(await screen.findByText('work@example.com')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }))
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('claude-cli', 'default', 'acc001')
+    expect(startManualProviderOAuth).toHaveBeenCalledWith('vendorb-cli', 'default', 'acc001')
   })
 
   it('uses the settings target for account reads, removal and sign-in', async () => {
@@ -223,10 +223,10 @@ describe('ProvidersSettings', () => {
     getEnvVars.mockResolvedValue({
       WIDGET_API_KEY: keyVar({ provider: 'widget', provider_label: 'Widget' })
     })
-    listOAuthProviders.mockResolvedValueOnce({ providers: [provider('minimax-oauth', false)] })
+    listOAuthProviders.mockResolvedValueOnce({ providers: [provider('vendorak-oauth', false)] })
     listOAuthProviders.mockResolvedValueOnce({
       providers: [
-        provider('minimax-oauth', false),
+        provider('vendorak-oauth', false),
         provider('nous', true, { status: { email: 'nous@example.com', logged_in: true } })
       ]
     })
@@ -271,7 +271,7 @@ describe('ProvidersSettings', () => {
     )
 
     await waitFor(() => expect(reads).toHaveLength(1))
-    await act(async () => reads[0]({ providers: [provider('minimax-oauth', false)] }))
+    await act(async () => reads[0]({ providers: [provider('vendorak-oauth', false)] }))
     await screen.findByText('Widget')
 
     const input = container.querySelector('input[type="password"]')!
@@ -427,11 +427,11 @@ describe('ProvidersSettings', () => {
     const onViewChange = vi.fn()
     listOAuthProviders.mockResolvedValue({
       providers: [
-        provider('anthropic', true, {
+        provider('vendora', true, {
           disconnect_hint: 'Remove the API key from Settings → Keys instead.',
           disconnectable: false,
           flow: 'external',
-          name: 'Anthropic Account',
+          name: 'Vendora Account',
           status: { logged_in: true, source: 'env_var' }
         })
       ]
@@ -442,7 +442,7 @@ describe('ProvidersSettings', () => {
         render(<ProvidersSettings onClose={vi.fn()} onViewChange={onViewChange} view="accounts" />)
       })
 
-      fireEvent.click(await screen.findByText('Anthropic Account'))
+      fireEvent.click(await screen.findByText('Vendora Account'))
       expect(onViewChange).toHaveBeenCalledWith('keys')
       expect(startManualProviderOAuth).not.toHaveBeenCalled()
     } finally {
@@ -487,20 +487,20 @@ describe('ProvidersSettings', () => {
   it('does not offer removal for externally managed providers', async () => {
     listOAuthProviders.mockResolvedValue({
       providers: [
-        provider('qwen-oauth', true, {
+        provider('vendorag-oauth', true, {
           cli_command: 'hermes model',
           disconnect_hint: "Managed by that provider's CLI; remove it there.",
           disconnectable: false,
           flow: 'external',
-          name: 'Qwen (via Qwen CLI)'
+          name: 'Vendorag (via Vendorag CLI)'
         })
       ]
     })
 
     await renderProvidersSettings()
 
-    expect(await screen.findByText('Qwen Code')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Remove Qwen Code' })).toBeNull()
+    expect(await screen.findByText('Vendorag Code')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Remove Vendorag Code' })).toBeNull()
   })
 
   it('renders a Keys card for a backend-tagged provider with no PROVIDER_GROUPS prefix', async () => {
@@ -526,23 +526,23 @@ describe('ProvidersSettings', () => {
 
   it('renders separate provider cards that share one credential env var', async () => {
     getEnvVars.mockResolvedValue({
-      DASHSCOPE_API_KEY: keyVar({
-        provider: 'alibaba',
-        provider_label: 'Qwen Cloud',
+      VENDORAH_API_KEY: keyVar({
+        provider: 'vendorap',
+        provider_label: 'Vendorag Cloud',
         provider_profiles: [
           {
-            description: 'International DashScope route',
+            description: 'International Vendorah route',
             primary: true,
-            provider: 'alibaba',
-            provider_label: 'Qwen Cloud',
-            url: 'https://modelstudio.console.alibabacloud.com/'
+            provider: 'vendorap',
+            provider_label: 'Vendorag Cloud',
+            url: 'https://modelstudio.console.vendorapcloud.com/'
           },
           {
-            description: 'Mainland-China DashScope route',
+            description: 'Mainland-China Vendorah route',
             primary: true,
-            provider: 'alibaba-cn',
-            provider_label: 'Alibaba Cloud DashScope (China)',
-            url: 'https://bailian.console.aliyun.com/'
+            provider: 'vendorap-cn',
+            provider_label: 'Vendorap Cloud Vendorah (China)',
+            url: 'https://bailian.console.vendorav.com/'
           }
         ]
       })
@@ -552,8 +552,8 @@ describe('ProvidersSettings', () => {
     const { ProvidersSettings } = await import('./providers-settings')
     render(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="keys" />)
 
-    expect(await screen.findByText('Qwen Cloud')).toBeTruthy()
-    expect(screen.getByText('Alibaba Cloud DashScope (China)')).toBeTruthy()
+    expect(await screen.findByText('Vendorag Cloud')).toBeTruthy()
+    expect(screen.getByText('Vendorap Cloud Vendorah (China)')).toBeTruthy()
     const inputs = screen.getAllByPlaceholderText(/Paste .* key/)
     expect(inputs).toHaveLength(2)
 
@@ -566,37 +566,37 @@ describe('ProvidersSettings', () => {
 
   it('keeps a card on its own key when a shared credential arrives with primary: false', async () => {
     // The CN Coding Plan card's own credential (its index-0 var) plus the
-    // shared DASHSCOPE_API_KEY, which the catalog contributes as a FALLBACK
+    // shared VENDORAH_API_KEY, which the catalog contributes as a FALLBACK
     // alias (primary: false) because it is index >= 1 for that provider. The
     // card's "Paste key" must edit the provider's own key, not the shared one.
     getEnvVars.mockResolvedValue({
-      ALIBABA_CODING_PLAN_CN_API_KEY: keyVar({
-        provider: 'alibaba-coding-plan-cn',
-        provider_label: 'Alibaba Cloud (Coding Plan, China)',
+      VENDORAP_CODING_PLAN_CN_API_KEY: keyVar({
+        provider: 'vendorap-coding-plan-cn',
+        provider_label: 'Vendorap Cloud (Coding Plan, China)',
         provider_primary: true
       }),
-      ALIBABA_CODING_PLAN_API_KEY: keyVar({
-        provider: 'alibaba-coding-plan-cn',
-        provider_label: 'Alibaba Cloud (Coding Plan, China)',
+      VENDORAP_CODING_PLAN_API_KEY: keyVar({
+        provider: 'vendorap-coding-plan-cn',
+        provider_label: 'Vendorap Cloud (Coding Plan, China)',
         provider_primary: false
       }),
-      DASHSCOPE_API_KEY: keyVar({
-        provider: 'alibaba',
-        provider_label: 'Qwen Cloud',
+      VENDORAH_API_KEY: keyVar({
+        provider: 'vendorap',
+        provider_label: 'Vendorag Cloud',
         provider_profiles: [
           {
-            description: 'International DashScope route',
+            description: 'International Vendorah route',
             primary: true,
-            provider: 'alibaba',
-            provider_label: 'Qwen Cloud',
-            url: 'https://modelstudio.console.alibabacloud.com/'
+            provider: 'vendorap',
+            provider_label: 'Vendorag Cloud',
+            url: 'https://modelstudio.console.vendorapcloud.com/'
           },
           {
             description: 'Coding Plan fallback alias',
             primary: false,
-            provider: 'alibaba-coding-plan-cn',
-            provider_label: 'Alibaba Cloud (Coding Plan, China)',
-            url: 'https://help.aliyun.com/zh/model-studio/'
+            provider: 'vendorap-coding-plan-cn',
+            provider_label: 'Vendorap Cloud (Coding Plan, China)',
+            url: 'https://help.vendorav.com/zh/model-studio/'
           }
         ]
       })
@@ -606,16 +606,16 @@ describe('ProvidersSettings', () => {
     const { ProvidersSettings } = await import('./providers-settings')
     const { container } = render(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="keys" />)
 
-    expect(await screen.findByText('Alibaba Cloud (Coding Plan, China)')).toBeTruthy()
+    expect(await screen.findByText('Vendorap Cloud (Coding Plan, China)')).toBeTruthy()
 
     // Exactly one primary "Paste … key" input per card; the CN card's must edit
-    // ALIBABA_CODING_PLAN_CN_API_KEY, never the shared DASHSCOPE_API_KEY.
+    // VENDORAP_CODING_PLAN_CN_API_KEY, never the shared VENDORAH_API_KEY.
     const inputs = container.querySelectorAll('input[type="password"]')
     const pasteInputs = await screen.findAllByPlaceholderText(/Paste .* key/)
-    expect(pasteInputs).toHaveLength(2) // Qwen Cloud card + the CN Coding Plan card
+    expect(pasteInputs).toHaveLength(2) // Vendorag Cloud card + the CN Coding Plan card
 
     const cnCard = screen
-      .getAllByText('Alibaba Cloud (Coding Plan, China)')
+      .getAllByText('Vendorap Cloud (Coding Plan, China)')
       .map(el => el.closest('[role="button"]') ?? el.closest('div[class*="group/card"]'))
       .find(Boolean)!
 
@@ -626,18 +626,18 @@ describe('ProvidersSettings', () => {
     fireEvent.change(cnInput, { target: { value: 'cn-tier-secret' } })
     fireEvent.click(within(cnCard as HTMLElement).getByRole('button', { name: 'Save' }))
 
-    // The write names the CN-specific var — never the shared DASHSCOPE_API_KEY.
+    // The write names the CN-specific var — never the shared VENDORAH_API_KEY.
     await waitFor(() => {
       const [key, value] = setEnvVar.mock.calls.at(-1) ?? []
-      expect(key).toBe('ALIBABA_CODING_PLAN_CN_API_KEY')
+      expect(key).toBe('VENDORAP_CODING_PLAN_CN_API_KEY')
       expect(value).toBe('cn-tier-secret')
-      expect(setEnvVar).not.toHaveBeenCalledWith('DASHSCOPE_API_KEY', expect.anything(), expect.anything())
+      expect(setEnvVar).not.toHaveBeenCalledWith('VENDORAH_API_KEY', expect.anything(), expect.anything())
     })
   })
 
   it('clears the shared reveal when a namespaced provider-card draft is saved', async () => {
-    const varKey = 'DASHSCOPE_API_KEY'
-    const editKey = `Qwen Cloud:${varKey}`
+    const varKey = 'VENDORAH_API_KEY'
+    const editKey = `Vendorag Cloud:${varKey}`
     getEnvVars.mockResolvedValue({
       [varKey]: keyVar({ is_set: true, redacted_value: '••••••••' })
     })
@@ -867,17 +867,17 @@ describe('ProvidersSettings', () => {
     expect(note.title).toBe('Local credentials removed — remote revocation failed')
   })
 
-  async function disconnectMiniMax(result: Record<string, unknown>) {
+  async function disconnectVendorak(result: Record<string, unknown>) {
     const { $notifications } = await import('@/store/notifications')
     $notifications.set([])
     $activeGatewayProfile.set('default')
     $settingsScopeOverride.set(null)
-    disconnectOAuthProvider.mockResolvedValue({ ok: true, provider: 'minimax-oauth', ...result })
-    listOAuthProviders.mockResolvedValue({ providers: [provider('minimax-oauth', true, { flow: 'pkce' })] })
+    disconnectOAuthProvider.mockResolvedValue({ ok: true, provider: 'vendorak-oauth', ...result })
+    listOAuthProviders.mockResolvedValue({ providers: [provider('vendorak-oauth', true, { flow: 'pkce' })] })
 
     await renderProvidersSettings()
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Remove MiniMax' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove Vendorak' }))
     })
     await act(async () => {
       fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }))
@@ -891,18 +891,18 @@ describe('ProvidersSettings', () => {
   it('surfaces the revocation-failure warning with a recovery link for a single-button PKCE provider', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 
-    const note = await disconnectMiniMax({
+    const note = await disconnectVendorak({
       connections_url: 'https://example.com/connected-apps',
       mode: 'disconnect',
       revoke_error: 'revocation endpoint unavailable',
       revoked: false
     })
 
-    expect(disconnectOAuthProvider).toHaveBeenCalledWith('minimax-oauth', 'default')
+    expect(disconnectOAuthProvider).toHaveBeenCalledWith('vendorak-oauth', 'default')
     expect(note.kind).toBe('warning')
     expect(note.title).toBe('Local credentials removed — remote revocation failed')
     expect(note.detail).toBe('revocation endpoint unavailable')
-    expect(note.message).toContain('MiniMax')
+    expect(note.message).toContain('Vendorak')
     expect(note.message).toContain('https://example.com/connected-apps')
     expect(note.action?.label).toBe('Manage connected apps')
     note.action?.onClick()
@@ -910,15 +910,15 @@ describe('ProvidersSettings', () => {
   })
 
   it('omits the recovery action for a provider that returns no connections URL', async () => {
-    const note = await disconnectMiniMax({ mode: 'disconnect', revoked: false })
+    const note = await disconnectVendorak({ mode: 'disconnect', revoked: false })
 
     expect(note.kind).toBe('warning')
-    expect(note.message).toBe('Local sign-in for MiniMax was removed, but remote revocation failed.')
+    expect(note.message).toBe('Local sign-in for Vendorak was removed, but remote revocation failed.')
     expect(note.action).toBeUndefined()
   })
 
   it('keeps the normal success notice when a sign-out result reports revoked: false', async () => {
-    const note = await disconnectMiniMax({ mode: 'sign_out', revoked: false })
+    const note = await disconnectVendorak({ mode: 'sign_out', revoked: false })
 
     expect(note.kind).toBe('success')
     expect(note.title).toBe('Account removed')

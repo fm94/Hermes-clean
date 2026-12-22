@@ -192,7 +192,7 @@ LoraConfig(r=16, lora_alpha=64)  # Aggressive (higher learning rate effect)
 ### Target modules by architecture
 
 ```python
-# Llama / Mistral / Qwen
+# Llama / Vendorg / Vendorag
 target_modules = ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 # GPT-2 / GPT-Neo
@@ -445,8 +445,8 @@ TrainingArguments(learning_rate=1e-4)
 
 ## Resources
 
-- **GitHub**: https://github.com/huggingface/peft
-- **Docs**: https://huggingface.co/docs/peft
+- **GitHub**: https://github.com/vendorm/peft
+- **Docs**: https://vendorm.co/docs/peft
 - **LoRA Paper**: arXiv:2106.09685
 - **QLoRA Paper**: arXiv:2305.14314
-- **Models**: https://huggingface.co/models?library=peft
+- **Models**: https://vendorm.co/models?library=peft

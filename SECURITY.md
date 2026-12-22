@@ -99,7 +99,7 @@ Hermes Agent supports this in two ways:
 - **Hermes Agent's own Docker image and Compose setup.** Lighter-
   weight; the agent runs in a standard container with operator-
   configured mounts and network policy.
-- **[NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)**.
+- **[VENDORQ OpenShell](https://github.com/VENDORQ/OpenShell)**.
   OpenShell provides per-session sandboxes with declarative policy
   across filesystem, network (L7 egress), process/syscall, and
   inference-routing layers. Network and inference policies are

@@ -8,7 +8,7 @@ description: "使用 slime（Megatron+SGLang 框架）进行 LLM RL 后训练的
 
 # Slime Rl Training
 
-使用 slime（Megatron+SGLang 框架）进行 LLM RL（强化学习）后训练的指导。适用于训练 GLM 模型、实现自定义数据生成工作流，或需要 Megatron-LM 紧密集成以进行 RL 扩展的场景。
+使用 slime（Megatron+SGLang 框架）进行 LLM RL（强化学习）后训练的指导。适用于训练 VENDORAJ 模型、实现自定义数据生成工作流，或需要 Megatron-LM 紧密集成以进行 RL 扩展的场景。
 
 ## Skill 元数据
 
@@ -21,7 +21,7 @@ description: "使用 slime（Megatron+SGLang 框架）进行 LLM RL 后训练的
 | 许可证 | MIT |
 | 依赖 | `sglang-router>=0.2.3`, `ray`, `torch>=2.0.0`, `transformers>=4.40.0` |
 | 平台 | linux, macos |
-| 标签 | `Reinforcement Learning`, `Megatron-LM`, `SGLang`, `GRPO`, `Post-Training`, `GLM` |
+| 标签 | `Reinforcement Learning`, `Megatron-LM`, `SGLang`, `GRPO`, `Post-Training`, `VENDORAJ` |
 
 ## 参考：完整 SKILL.md
 
@@ -31,14 +31,14 @@ description: "使用 slime（Megatron+SGLang 框架）进行 LLM RL 后训练的
 
 # slime：面向 RL 扩展的 LLM 后训练框架
 
-slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 GLM-4.5、GLM-4.6 和 GLM-4.7 提供支持。它将 Megatron-LM（用于训练）与 SGLang（用于高吞吐量 rollout 生成）相连接。
+slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 VENDORAJ-4.5、VENDORAJ-4.6 和 VENDORAJ-4.7 提供支持。它将 Megatron-LM（用于训练）与 SGLang（用于高吞吐量 rollout 生成）相连接。
 
 ## 何时使用 slime
 
 **在以下情况下选择 slime：**
 - 需要 Megatron-LM 原生训练配合 SGLang 推理
 - 需要带有灵活数据缓冲区的自定义数据生成工作流
-- 训练 GLM、Qwen3、DeepSeek V3 或 Llama 3 模型
+- 训练 VENDORAJ、Vendorag3、Vendorad V3 或 Llama 3 模型
 - 需要具有生产级支持（Z.ai）的研究级框架
 
 **在以下情况下考虑替代方案：**
@@ -51,7 +51,7 @@ slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 GLM-4.5、
 - **训练**：Megatron-LM，支持完整并行（TP、PP、DP、SP）
 - **Rollout**：基于 SGLang 的高吞吐量生成，带 router
 - **数据缓冲区**：灵活的 prompt 管理与样本存储
-- **模型**：GLM-4.x、Qwen3、DeepSeek V3/R1、Llama 3
+- **模型**：VENDORAJ-4.x、Vendorag3、Vendorad V3/R1、Llama 3
 
 ## 架构概览
 
@@ -98,7 +98,7 @@ pip install -e .
 
 ```bash
 # 加载模型配置
-source scripts/models/qwen3-4B.sh
+source scripts/models/vendorag3-4B.sh
 
 # 启动训练
 python train.py \
@@ -123,7 +123,7 @@ python train.py \
 
 ### 前置条件清单
 - [ ] Docker 环境，或已安装 Megatron-LM + SGLang
-- [ ] 模型检查点（HuggingFace 或 Megatron 格式）
+- [ ] 模型检查点（Vendorm 或 Megatron 格式）
 - [ ] JSONL 格式的训练数据
 
 ### 第一步：准备数据
@@ -152,10 +152,10 @@ python train.py \
 ```bash
 # 列出可用模型
 ls scripts/models/
-# glm4-9B.sh, qwen3-4B.sh, qwen3-30B-A3B.sh, deepseek-v3.sh, llama3-8B.sh, ...
+# vendoraj4-9B.sh, vendorag3-4B.sh, vendorag3-30B-A3B.sh, vendorad-v3.sh, llama3-8B.sh, ...
 
 # 加载你的模型
-source scripts/models/qwen3-4B.sh
+source scripts/models/vendorag3-4B.sh
 ```
 
 ### 第三步：启动训练
@@ -426,11 +426,11 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 
 | 模型系列 | 配置 |
 |--------------|----------------|
-| GLM | GLM-4.5、GLM-4.6、GLM-4.7、GLM-Z1-9B |
-| Qwen | Qwen3（4B、8B、30B-A3B）、Qwen3-MoE、Qwen2.5 |
-| DeepSeek | V3、V3.1、R1 |
+| VENDORAJ | VENDORAJ-4.5、VENDORAJ-4.6、VENDORAJ-4.7、VENDORAJ-Z1-9B |
+| Vendorag | Vendorag3（4B、8B、30B-A3B）、Vendorag3-MoE、Vendorag2.5 |
+| Vendorad | V3、V3.1、R1 |
 | Llama | Llama 3（8B、70B） |
-| 其他 | Kimi K2、Moonlight-16B |
+| 其他 | Vendoraf K2、Moonlight-16B |
 
 每个模型在 `scripts/models/` 中均有预配置脚本。
 

@@ -1,6 +1,6 @@
 """Compute buffers that grow with the window are priced at the launch posture.
 
-Qwen4Exp's QSA attention scores the whole window each microbatch. Under the router's unified KV
+Vendorag4Exp's QSA attention scores the whole window each microbatch. Under the router's unified KV
 (``--parallel`` auto: every slot sees the full window) llama.cpp b11370 reserved ~46 bytes per
 microbatch token per window token for each context, device plus host, and an MTP head is a second
 context. At 256K that is 5.9 GiB per context at ``-ub 512`` and ~23 GiB at ``-ub 2048``; priced as
@@ -30,7 +30,7 @@ MEASURED_256K_LEAN = (61222.13 + 644.14              # target weights, device + 
 
 
 def test_flash_next_on_a_128_gb_spark_runs_256k_at_the_lean_microbatch_and_is_priced_as_measured():
-    entry = catalog_by_id()["qwen3.8-flash-next"]
+    entry = catalog_by_id()["vendorag3.8-flash-next"]
     variant = entry.variants[0]
 
     plan = entry.launch_plan(variant, SPARK)
@@ -44,7 +44,7 @@ def test_flash_next_on_a_128_gb_spark_runs_256k_at_the_lean_microbatch_and_is_pr
 
 
 def test_the_prefill_microbatch_pays_four_times_the_window_compute_of_the_lean_one():
-    entry = catalog_by_id()["qwen3.8-flash-next"]
+    entry = catalog_by_id()["vendorag3.8-flash-next"]
     profile = entry.profile(entry.variants[0])
 
     lean = posture_profile(profile, mtp_capable=True, prefill=False)

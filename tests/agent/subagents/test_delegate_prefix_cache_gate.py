@@ -14,7 +14,7 @@ from agent.subagents.prefix_gate import PrefixCacheGate
 
 
 def _child(**kw):
-    base = dict(provider="anthropic", base_url="https://api.anthropic.com", model="claude", api_mode="anthropic_messages",
+    base = dict(provider="vendora", base_url="https://api.vendora.com", model="vendorb", api_mode="vendora_messages",
                 _use_prompt_caching=True, session_api_calls=0, _last_activity_desc=None, _interrupt_requested=False)
     return SimpleNamespace(**{**base, **kw})
 

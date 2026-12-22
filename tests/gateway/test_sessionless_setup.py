@@ -42,8 +42,8 @@ async def _desktop(tmp_path, monkeypatch, turns, *, configured=True):
     monkeypatch.setattr(server, "_hermes_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     if configured:
-        (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-test\n", encoding="utf-8")
-        (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n",
+        (home / ".env").write_text("VENDORC_API_KEY=sk-or-test\n", encoding="utf-8")
+        (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n",
                                           encoding="utf-8")
 
     async def answer(event):
@@ -269,7 +269,7 @@ async def test_setup_dispatch_requires_operator_and_preserves_root_scope(tmp_pat
             "step": "model" if sessionless else "preferences",
             "seen": {"profile_build_offered": True},
         }
-        assert persisted["model"]["provider"] == "openrouter"
+        assert persisted["model"]["provider"] == "vendorc"
         assert work_config.read_bytes() == work_before
         state = await _request(
             authorized, 6, "onboarding.state", {"profile": "work"}, sessionless=sessionless,

@@ -16,12 +16,12 @@ def test_flushed_steer_keeps_one_display_identity_across_compactions(tmp_path):
     db = storage_handle(tmp_path)
     session_id = "steer-compaction"
     with (
-        patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}),
+        patch.dict("os.environ", {"VENDORC_API_KEY": "test-key"}),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             persistence=db,
@@ -59,12 +59,12 @@ def test_steer_after_model_switch_keeps_correction_through_repair_and_flush(tmp_
     db = storage_handle(tmp_path)
     session_id = "steer-after-model-switch"
     with (
-        patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}),
+        patch.dict("os.environ", {"VENDORC_API_KEY": "test-key"}),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             persistence=db,

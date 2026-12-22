@@ -17,7 +17,7 @@ describe("auxTaskRows", () => {
       { task: "vision", provider: "auto", model: "", base_url: "" },
       {
         task: "grill_tab",
-        provider: "openrouter",
+        provider: "vendorc",
         model: "openai/gpt-5-mini",
         base_url: "",
         label: "Grill Tab",

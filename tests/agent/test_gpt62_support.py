@@ -57,13 +57,13 @@ def test_first_party_model_routes_keep_capabilities_and_reasoning(monkeypatch, m
     for provider, url in (("openai", "https://api.openai.com/v1"),
                           ("openai", "https://us.api.openai.com/v1"),
                           ("openai", "https://eu.api.openai.com/v1"),
-                          ("openai-codex", "https://chatgpt.com/backend-api/codex")):
-        normalized = normalize_model_for_provider(f"openai/{model}", "openai-codex")
+                          ("vendorac", "https://chatgpt.com/backend-api/codex")):
+        normalized = normalize_model_for_provider(f"openai/{model}", "vendorac")
         assert normalized == model
         for effort in ("none", "minimal", "max", "ultra"):
             kwargs = transport.build_kwargs(
                 normalized, [{"role": "user", "content": "Hi"}], tools=[tool], provider=provider,
-                base_url=url, is_codex_backend=provider == "openai-codex", reasoning_config={"effort": effort},
+                base_url=url, is_codex_backend=provider == "vendorac", reasoning_config={"effort": effort},
             )
             assert kwargs["reasoning"]["effort"] == ("low" if effort in ("none", "minimal") else "max")
             assert kwargs["tools"][0]["name"] == "lookup"
@@ -72,7 +72,7 @@ def test_first_party_model_routes_keep_capabilities_and_reasoning(monkeypatch, m
                      "include": ["reasoning.encrypted_content", "message.output_text.logprobs"],
                      "reasoning": {"effort": "none"}, "prompt_cache_retention": "24h"}
         kwargs = transport.build_kwargs(model, [{"role": "user", "content": "Hi"}], provider=provider,
-                                       base_url=url, is_codex_backend=provider == "openai-codex",
+                                       base_url=url, is_codex_backend=provider == "vendorac",
                                        request_overrides=overrides)
         wire = transport.preflight_kwargs(kwargs, sanitize_harmony_tokens=True)
         assert wire["reasoning"]["effort"] == "low"
@@ -105,7 +105,7 @@ def test_published_tiers_price_the_served_request_not_the_subscription(monkeypat
             served = pricing.with_served_service_tier(usage, SimpleNamespace(service_tier="ultrafast"))
             ultra = pricing.estimate_usage_cost(f"openai/{model}", served, provider="openai-api")
             assert ultra.amount_usd == expected * multiplier
-            assert pricing.estimate_usage_cost(model, served, provider="openai-codex").status == "included"
+            assert pricing.estimate_usage_cost(model, served, provider="vendorac").status == "included"
     for host in ("api.openai.com", "us.api.openai.com", "eu.api.openai.com"):
         route = {"provider": "openai-api", "base_url": f"https://{host}/v1"}
         assert resolve_fast_mode_overrides(model, **route) == {"service_tier": "priority"}
@@ -122,7 +122,7 @@ def test_new_contract_does_not_capture_predecessors_or_invent_variants():
         assert codex_supported_efforts(model) == CODEX_LEGACY_EFFORTS
         assert not model_supports_ultrafast(model)
     for model in ("gpt-6.2-astra", "gpt-6.2-sol"):
-        assert resolve_fast_mode_overrides(model, provider="openrouter", base_url="https://openrouter.ai/api/v1",
+        assert resolve_fast_mode_overrides(model, provider="vendorc", base_url="https://vendorc.ai/api/v1",
                                            tier="ultrafast") is None
 
 
@@ -147,7 +147,7 @@ def test_gpt62_plus_moves_system_prompt_to_leading_developer_item(model):
     msgs = [{"role": "system", "content": prompt}, {"role": "user", "content": "Hi"}]
     kwargs = transport.build_kwargs(
         model=model, messages=msgs, tools=[], session_id="sess-62",
-        provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex",
+        provider="vendorac", base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
     )
     wire = transport.preflight_kwargs(kwargs, sanitize_harmony_tokens=True)
@@ -162,25 +162,25 @@ def test_gpt62_plus_moves_system_prompt_to_leading_developer_item(model):
 
     baseline = transport.build_kwargs(
         model="gpt-6.1-sol", messages=msgs, tools=[], session_id="sess-62",
-        provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex",
+        provider="vendorac", base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
     )
     assert wire["prompt_cache_key"] == baseline["prompt_cache_key"]
 
 
 @pytest.mark.parametrize(
-    "model,is_xai",
+    "model,is_vendorf",
     [
         ("gpt-6.1-sol", False),
         ("gpt-6-sol", False),
         ("gpt-6-astra", False),
         ("gpt-5.6-sol", False),
         ("gpt-5.5", False),
-        ("grok-4.7", True),
+        ("vendore-4.7", True),
         ("gpt-6.2-sol", True),
     ],
 )
-def test_pre_gpt62_and_xai_keep_top_level_instructions(model, is_xai):
+def test_pre_gpt62_and_vendorf_keep_top_level_instructions(model, is_vendorf):
     from agent.transports.codex import ResponsesApiTransport
 
     transport = ResponsesApiTransport()
@@ -189,7 +189,7 @@ def test_pre_gpt62_and_xai_keep_top_level_instructions(model, is_xai):
         model=model,
         messages=[{"role": "system", "content": prompt}, {"role": "user", "content": "Hi"}],
         tools=[],
-        is_xai_responses=is_xai,
+        is_vendorf_responses=is_vendorf,
     )
     wire = transport.preflight_kwargs(kwargs)
 
@@ -223,7 +223,7 @@ def test_gpt62_places_developer_prompt_after_compaction_checkpoint():
         model="gpt-6.2-sol",
         messages=history,
         tools=[],
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
         context_management=[{"type": "compaction", "compact_threshold": 1000}],
@@ -252,7 +252,7 @@ def test_gpt62_turn_instructions_override_and_harmony_sanitization_and_hooks():
         messages=[{"role": "system", "content": prompt}, {"role": "user", "content": "Hi"}],
         tools=[],
         request_overrides={"instructions": "Return JSON only for this turn."},
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
     )
@@ -281,7 +281,7 @@ def test_gpt62_preserves_developer_prompt_when_request_overrides_replaces_input(
         messages=[{"role": "system", "content": prompt}, {"role": "user", "content": "Original"}],
         tools=[],
         request_overrides={"input": [{"role": "user", "content": "Overridden"}]},
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
     )
@@ -303,7 +303,7 @@ def test_gpt62_preserves_developer_prompt_when_request_overrides_replaces_input(
             "input": [{"role": "user", "content": "Overridden"}],
             "instructions": "Turn-only guidance.",
         },
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         is_codex_backend=True,
     )
@@ -362,7 +362,7 @@ def test_every_900k_variant_sends_its_base_request_on_codex():
 
     def wire(model, effort):
         kwargs = transport.build_kwargs(
-            model=model, messages=msgs, tools=[], session_id="s", provider="openai-codex",
+            model=model, messages=msgs, tools=[], session_id="s", provider="vendorac",
             base_url="https://chatgpt.com/backend-api/codex", is_codex_backend=True,
             reasoning_config={"effort": effort}, request_overrides=overrides,
         )

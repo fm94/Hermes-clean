@@ -25,7 +25,7 @@ def two_homes(tmp_path, monkeypatch):
     for home, turns, model in ((a, 7, "A/fallback"), (b, 99, "B/fallback")):
         (home / "config.yaml").write_text(yaml.safe_dump({
             "agent": {"max_turns": turns},
-            "fallback_providers": [{"provider": "openrouter", "model": model}],
+            "fallback_providers": [{"provider": "vendorc", "model": model}],
         }), encoding="utf-8")
     return a, b
 
@@ -50,12 +50,12 @@ def test_max_turns_and_fallback_chain_follow_routed_profile(two_homes, monkeypat
 
     # Default profile turn warms the process-wide bridge/slot with A's values...
     assert gateway_run._current_max_iterations() == 7
-    assert refresh() == [{"provider": "openrouter", "model": "A/fallback"}]
+    assert refresh() == [{"provider": "vendorc", "model": "A/fallback"}]
     # ...and a routed turn for B must still see B's config, not the launch home's.
     assert _under(b, gateway_run._current_max_iterations) == 99
-    assert _under(b, refresh) == [{"provider": "openrouter", "model": "B/fallback"}]
+    assert _under(b, refresh) == [{"provider": "vendorc", "model": "B/fallback"}]
     # Back on the default profile the chain is A's again (per-home last-known-good, not last writer).
-    assert refresh() == [{"provider": "openrouter", "model": "A/fallback"}]
+    assert refresh() == [{"provider": "vendorc", "model": "A/fallback"}]
 
 
 def test_aux_nous_auth_reads_routed_profile_auth_json(two_homes, monkeypatch):

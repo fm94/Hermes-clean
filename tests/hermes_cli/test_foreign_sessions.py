@@ -1,4 +1,4 @@
-"""Tests for hermes_cli.foreign_sessions — Claude Code / Codex CLI import.
+"""Tests for hermes_cli.foreign_sessions — Vendorb Code / Codex CLI import.
 
 Fixture JSONL is synthesized inline (tmp_path); imports reach a gateway owner over a temp
 state.db, so nothing touches the real HERMES_HOME store.
@@ -17,7 +17,7 @@ from hermes_cli.foreign_sessions import (
     _list_sessions,
     gather_foreign_sessions,
     import_foreign_session,
-    parse_claude_session,
+    parse_vendorb_session,
     parse_codex_session,
 )
 import itertools
@@ -26,7 +26,7 @@ import itertools
 # ── fixture builders ─────────────────────────────────────────────────────
 
 
-def _claude_lines():
+def _vendorb_lines():
     def msg(role, content):
         return {
             "type": role,
@@ -53,11 +53,11 @@ def _claude_lines():
     ]
 
 
-def _write_claude_fixture(tmp_path, extra_lines=None):
-    proj = tmp_path / ".claude" / "projects" / "-home-user-proj"
+def _write_vendorb_fixture(tmp_path, extra_lines=None):
+    proj = tmp_path / ".vendorb" / "projects" / "-home-user-proj"
     proj.mkdir(parents=True)
     f = proj / "abc-123.jsonl"
-    lines = [json.dumps(entry) for entry in _claude_lines()]
+    lines = [json.dumps(entry) for entry in _vendorb_lines()]
     if extra_lines:
         lines = extra_lines + lines
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -143,9 +143,9 @@ def _assert_alternating(messages):
 # ── parsing ──────────────────────────────────────────────────────────────
 
 
-def test_parse_claude_session(tmp_path):
-    f = _write_claude_fixture(tmp_path)
-    parsed = parse_claude_session(f)
+def test_parse_vendorb_session(tmp_path):
+    f = _write_vendorb_fixture(tmp_path)
+    parsed = parse_vendorb_session(f)
     turns = parsed["turns"]
     _assert_alternating(turns)
     assert len(turns) == 4  # tool_result-only user line skipped; assistants merge
@@ -184,8 +184,8 @@ def test_malformed_lines_are_skipped(tmp_path):
         json.dumps({"type": "user"}),  # missing message
         "",
     ]
-    f = _write_claude_fixture(tmp_path, extra_lines=garbage)
-    parsed = parse_claude_session(f)
+    f = _write_vendorb_fixture(tmp_path, extra_lines=garbage)
+    parsed = parse_vendorb_session(f)
     assert len(parsed["turns"]) == 4  # good lines still parse
 
     g = _write_codex_fixture(tmp_path, extra_lines=["not json", json.dumps({"type": "response_item"})])
@@ -197,16 +197,16 @@ def test_malformed_lines_are_skipped(tmp_path):
 
 
 def test_list_sessions(tmp_path):
-    _write_claude_fixture(tmp_path)
+    _write_vendorb_fixture(tmp_path)
     _write_codex_fixture(tmp_path)
-    claude = _list_sessions("claude", tmp_path / ".claude" / "projects")
+    vendorb = _list_sessions("vendorb", tmp_path / ".vendorb" / "projects")
     codex = _list_sessions("codex", tmp_path / ".codex" / "sessions")
-    assert len(claude) == 1 and claude[0].source == "claude"
-    assert claude[0].turn_count == 4
+    assert len(vendorb) == 1 and vendorb[0].source == "vendorb"
+    assert vendorb[0].turn_count == 4
     assert len(codex) == 1 and codex[0].source == "codex"
     assert codex[0].turn_count == 4
     both = gather_foreign_sessions(
-        claude_root=tmp_path / ".claude" / "projects",
+        vendorb_root=tmp_path / ".vendorb" / "projects",
         codex_root=tmp_path / ".codex" / "sessions",
     )
     assert len(both) == 2
@@ -214,42 +214,42 @@ def test_list_sessions(tmp_path):
 
 
 def test_list_sessions_missing_roots(tmp_path):
-    assert _list_sessions("claude", tmp_path / "nope") == []
+    assert _list_sessions("vendorb", tmp_path / "nope") == []
     assert _list_sessions("codex", tmp_path / "nope") == []
 
 
 def test_env_overrides_relocate_default_roots(tmp_path, monkeypatch):
-    """CLAUDE_CONFIG_DIR / CODEX_HOME relocate discovery (ported from cline/cline#13827)."""
-    claude_cfg = tmp_path / "relocated-claude"
+    """VENDORB_CONFIG_DIR / CODEX_HOME relocate discovery (ported from cline/cline#13827)."""
+    vendorb_cfg = tmp_path / "relocated-vendorb"
     codex_home = tmp_path / "relocated-codex"
-    _write_claude_fixture(tmp_path)  # writes under tmp_path/.claude — becomes the store root below
-    (tmp_path / ".claude").rename(claude_cfg)
+    _write_vendorb_fixture(tmp_path)  # writes under tmp_path/.vendorb — becomes the store root below
+    (tmp_path / ".vendorb").rename(vendorb_cfg)
     _write_codex_fixture(tmp_path)
     (tmp_path / ".codex").rename(codex_home)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)  # default roots are empty
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_cfg))
+    monkeypatch.setenv("VENDORB_CONFIG_DIR", str(vendorb_cfg))
     monkeypatch.setenv("CODEX_HOME", str(codex_home))
     both = gather_foreign_sessions()
-    assert {s.source for s in both} == {"claude", "codex"}
+    assert {s.source for s in both} == {"vendorb", "codex"}
 
 
 def test_blank_env_overrides_fall_back_to_home(tmp_path, monkeypatch):
     """A blank/whitespace override is unset, not a CWD-relative path (cline/cline#13827)."""
-    _write_claude_fixture(tmp_path)
+    _write_vendorb_fixture(tmp_path)
     _write_codex_fixture(tmp_path)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "")
+    monkeypatch.setenv("VENDORB_CONFIG_DIR", "")
     monkeypatch.setenv("CODEX_HOME", "   ")
     both = gather_foreign_sessions()
-    assert {s.source for s in both} == {"claude", "codex"}
+    assert {s.source for s in both} == {"vendorb", "codex"}
 
 
 # ── import through the gateway ───────────────────────────────────────────
 
 
-def test_import_claude_session(tmp_path, gateway):
-    f = _write_claude_fixture(tmp_path)
-    session_id = import_foreign_session("claude", f)
+def test_import_vendorb_session(tmp_path, gateway):
+    f = _write_vendorb_fixture(tmp_path)
+    session_id = import_foreign_session("vendorb", f)
     row = session_row(gateway.store, session_id)
     assert row is not None
     assert row["source"] == "cli"
@@ -257,13 +257,13 @@ def test_import_claude_session(tmp_path, gateway):
     assert row["cwd"] is None  # /home/user/proj is not a folder here, and resume would refuse it
     assert row["message_count"] == 4
     title = gateway.store.sessions.get_title(session_id)
-    assert title.startswith("Imported from Claude Code: ")
+    assert title.startswith("Imported from Vendorb Code: ")
     assert "Please fix the flaky test" in title
     messages = transcript_rows(gateway.store, session_id)
     assert len(messages) == 4
     _assert_alternating(messages)
     # A re-import keeps its conversation; only the taken (UNIQUE) title is dropped.
-    again = import_foreign_session("claude", f)
+    again = import_foreign_session("vendorb", f)
     assert session_row(gateway.store, again)["message_count"] == 4
     assert gateway.store.sessions.get_title(again) is None
 
@@ -285,13 +285,13 @@ def test_import_codex_session(tmp_path, gateway):
 
 def test_import_rejects_bad_input(tmp_path, gateway):
     with pytest.raises(ValueError, match="Unknown foreign session source"):
-        import_foreign_session("gemini", tmp_path / "x.jsonl")
+        import_foreign_session("vendord", tmp_path / "x.jsonl")
     with pytest.raises(ValueError, match="not found"):
-        import_foreign_session("claude", tmp_path / "missing.jsonl")
+        import_foreign_session("vendorb", tmp_path / "missing.jsonl")
     empty = tmp_path / "empty.jsonl"
     empty.write_text("not json\n", encoding="utf-8")
     with pytest.raises(ValueError, match="No user/assistant conversation"):
-        import_foreign_session("claude", empty)
+        import_foreign_session("vendorb", empty)
     assert gateway.calls == []
 
 
@@ -304,7 +304,7 @@ def test_import_is_written_by_the_gateway_not_this_process(tmp_path, gateway, mo
     monkeypatch.setattr(type(gateway.store.sessions), "create", refused)
     monkeypatch.setattr(type(gateway.store.messages), "append", refused)
 
-    session_id = import_foreign_session("claude", _write_claude_fixture(tmp_path))
+    session_id = import_foreign_session("vendorb", _write_vendorb_fixture(tmp_path))
 
     assert gateway.calls == [("session.mutate", "import"), ("session.mutate", "rename")]
     # the import receipt bound the row to its importer
@@ -313,14 +313,14 @@ def test_import_is_written_by_the_gateway_not_this_process(tmp_path, gateway, mo
 
 @pytest.mark.asyncio
 async def test_imported_chat_resumes_writable_as_cli(tmp_path, monkeypatch):
-    """``hermes --resume @claude`` continues the import as an ordinary CLI session, not a read-only mount."""
+    """``hermes --resume @vendorb`` continues the import as an ordinary CLI session, not a read-only mount."""
     from gateway import run
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
     from gateway.session_contract import SessionRef
     from gateway.session_controls import AuthorityConnection
-    monkeypatch.setattr(run, "_load_gateway_config", lambda: {"model": {"default": "m1", "provider": "openrouter"}})
+    monkeypatch.setattr(run, "_load_gateway_config", lambda: {"model": {"default": "m1", "provider": "vendorc"}})
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
                              _adapter_for_source=lambda source: None, _cached_agent_for=lambda route: None)
@@ -333,7 +333,7 @@ async def test_imported_chat_resumes_writable_as_cli(tmp_path, monkeypatch):
     _route_store(monkeypatch, lambda params: asyncio.run_coroutine_threadsafe(
         conn.mutate(SessionRef(str(tmp_path), params["session_id"]), params), loop).result())
 
-    session_id = await asyncio.to_thread(import_foreign_session, "claude", _write_claude_fixture(tmp_path))
+    session_id = await asyncio.to_thread(import_foreign_session, "vendorb", _write_vendorb_fixture(tmp_path))
     ref = SessionRef(str(tmp_path), session_id)
     opened = await conn.resume(ref, {})
 
@@ -368,7 +368,7 @@ def test_leading_assistant_gets_single_stub(tmp_path):
 def test_whitespace_only_user_turn_does_not_break_discovery(tmp_path):
     """A blank user message (image-only / tool-only turn) must not crash listing; the title
     comes from the first non-blank user line and the blank turn is dropped."""
-    project = tmp_path / ".claude" / "projects" / "p"
+    project = tmp_path / ".vendorb" / "projects" / "p"
     project.mkdir(parents=True)
     f = project / "blank.jsonl"
     lines = [
@@ -377,6 +377,6 @@ def test_whitespace_only_user_turn_does_not_break_discovery(tmp_path):
         {"type": "user", "sessionId": "w", "message": {"role": "user", "content": "real question"}},
     ]
     f.write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
-    listed = _list_sessions("claude", project.parent)
+    listed = _list_sessions("vendorb", project.parent)
     assert [s.title_guess for s in listed] == ["real question"]
     assert listed[0].turn_count == 3  # leading assistant reply gets the user stub

@@ -2,7 +2,7 @@
 name: excel-author
 description: Build auditable financial workbooks headless via openpyxl.
 version: 1.0.0
-author: Anthropic (adapted by Nous Research)
+author: Vendora (adapted by Nous Research)
 license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Produce an .xlsx file on disk using `openpyxl`. Follow the banker-grade conventions below so the model is auditable, flexible, and reviewable by someone other than the person who built it.
 
-Adapted from Anthropic's `xlsx-author` and `audit-xls` skills in the [anthropics/financial-services](https://github.com/anthropics/financial-services) repo. The MCP / Office-JS / Cowork-specific branches of the originals are dropped — this skill assumes headless Python.
+Adapted from Vendora's `xlsx-author` and `audit-xls` skills in the [vendoras/financial-services](https://github.com/vendoras/financial-services) repo. The MCP / Office-JS / Cowork-specific branches of the originals are dropped — this skill assumes headless Python.
 
 ## Output contract
 
@@ -272,4 +272,4 @@ Checkpoint pattern:
 
 ## Attribution
 
-Conventions (blue/black/green, formulas-over-hardcodes, named ranges, sensitivity rules) adapted from Anthropic's Claude for Financial Services plugin suite, Apache-2.0 licensed. Original: https://github.com/anthropics/financial-services/tree/main/plugins/vertical-plugins/financial-analysis/skills/xlsx-author
+Conventions (blue/black/green, formulas-over-hardcodes, named ranges, sensitivity rules) adapted from Vendora's Vendorb for Financial Services plugin suite, Apache-2.0 licensed. Original: https://github.com/vendoras/financial-services/tree/main/plugins/vertical-plugins/financial-analysis/skills/xlsx-author

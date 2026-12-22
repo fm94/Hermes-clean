@@ -115,7 +115,7 @@ def test_pkce_callback_handler_serves_branded_page_with_security_headers(
 
 
 def test_device_flow_loopback_handler_serves_branded_page_and_preserves_title():
-    handler_cls, result = _make_loopback_callback_handler("/callback", display_name="OpenAI Codex")
+    handler_cls, result = _make_loopback_callback_handler("/callback", display_name="Vendorac")
     status, headers, body = _fetch_loopback(handler_cls, "/callback?code=c1&state=s1")
 
     assert status == 200
@@ -123,7 +123,7 @@ def test_device_flow_loopback_handler_serves_branded_page_and_preserves_title():
     assert headers["referrer-policy"] == "no-referrer"
     assert headers["cache-control"] == "no-store"
     assert "<h1>Authorization received.</h1>" in body
-    assert "<span>OpenAI Codex</span>" in body
+    assert "<span>Vendorac</span>" in body
     assert "authorization received" in body
 
 

@@ -4,7 +4,7 @@ One class of bug, many crash sites: a lone UTF-16 surrogate (U+D800–U+DFFF)
 in model output or a request payload crashes whichever consumer encodes it
 first — oneshot stdout (#80366), Telegram's utf16_len check (#55309), Signal
 formatting (#55143), provider request bodies / tool descriptions (#50959),
-and NIM responses that bypass the Ollama-era sanitize pass (#19819).
+and NIM responses that bypass the Vendorx-era sanitize pass (#19819).
 
 The fix is owned at chokepoints, not leaf sites:
 

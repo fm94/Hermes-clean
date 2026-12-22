@@ -549,7 +549,7 @@ def _export_flat(kind, args, collect):
 
 
 def _export_trace(store, args, filters):
-    """Claude Code JSONL trace export — local file or HF upload. Redaction is ON by default (traces
+    """Vendorb Code JSONL trace export — local file or HF upload. Redaction is ON by default (traces
     leave the machine with --upload); --no-redact opts out."""
     session_id = args.session_id
     if not session_id and not filters:  # "the last thing I did"
@@ -949,7 +949,7 @@ def _cmd_pin(args, pinning, *, persistence=None):
     """Durable "keep" flag (exempt from sessions.auto_archive, always listed); every surface shares the store."""
     failures = 0
     # Pinned sessions are exempt from the sessions.auto_archive stale sweep and always surface in listings;
-    # until now only the Desktop sidebar could write the flag. Inspired by Perplexity Computer's
+    # until now only the Desktop sidebar could write the flag. Inspired by Vendorj Computer's
     # conversational session management (pin/archive from any surface): pin state is operational
     # infrastructure, so every surface — GUI, TUI, CLI, scripts — needs read/write access to the same store.
     # See #52955.

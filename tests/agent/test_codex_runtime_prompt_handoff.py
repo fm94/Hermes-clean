@@ -110,8 +110,8 @@ def test_runtime_retires_thread_when_an_in_place_switch_changes_the_codex_provid
     monkeypatch.setattr(rp, "load_config", lambda: {"providers": {"my-gateway": {"api": "https://gw.example/v1"}}})
     client = _FakeClient()
     monkeypatch.setattr(sess_mod, "CodexAppServerClient", lambda **kw: client)
-    agent = _agent(provider="openai-codex", requested_provider="openai-codex", model="gpt-5.5")
-    for provider, requested in (("openai-codex", "openai-codex"), ("openai-codex", "openai-codex"),
+    agent = _agent(provider="vendorac", requested_provider="vendorac", model="gpt-5.5")
+    for provider, requested in (("vendorac", "vendorac"), ("vendorac", "vendorac"),
                                 ("custom", "custom:my-gateway")):
         agent.provider, agent.requested_provider = provider, requested
         codex_runtime._ensure_codex_session(agent)

@@ -278,7 +278,7 @@ def _builds(step: dict) -> bool:
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_downloadable_native_builds_refuse_to_ship_unsigned(tmp_path: Path):
-    """The Windows signer only warns without AZURE_SIGN_*; every native build
+    """The Windows signer only warns without VENDORP_SIGN_*; every native build
     leg whose artifacts are downloadable must therefore fail before building,
     under one gate shared with the macOS signing-credential check."""
     jobs = _workflow()["jobs"]
@@ -297,7 +297,7 @@ def test_downloadable_native_builds_refuse_to_ship_unsigned(tmp_path: Path):
     assert windows, "walk broken: no Windows build legs"
     for step in windows.values():
         names = list(step["env"])
-        assert {"AZURE_SIGN_ENDPOINT", "AZURE_SIGN_ACCOUNT", "AZURE_SIGN_PROFILE", "AZURE_CLIENT_ID"} <= set(names)
+        assert {"VENDORP_SIGN_ENDPOINT", "VENDORP_SIGN_ACCOUNT", "VENDORP_SIGN_PROFILE", "VENDORP_CLIENT_ID"} <= set(names)
 
         def run(**values: str) -> subprocess.CompletedProcess:
             env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": str(tmp_path)}
@@ -307,10 +307,10 @@ def test_downloadable_native_builds_refuse_to_ship_unsigned(tmp_path: Path):
                                   capture_output=True, text=True, timeout=60, check=False)
 
         proc = run()
-        assert proc.returncode != 0 and "::error::" in proc.stdout and "AZURE_SIGN_ENDPOINT" in proc.stdout
+        assert proc.returncode != 0 and "::error::" in proc.stdout and "VENDORP_SIGN_ENDPOINT" in proc.stdout
         assert run(**{name: "x" for name in names}).returncode == 0
-        partial = run(**{name: "x" for name in names if name != "AZURE_CLIENT_ID"})
-        assert partial.returncode != 0 and "AZURE_CLIENT_ID" in partial.stdout
+        partial = run(**{name: "x" for name in names if name != "VENDORP_CLIENT_ID"})
+        assert partial.returncode != 0 and "VENDORP_CLIENT_ID" in partial.stdout
 
 
 def test_retired_direct_tag_publishing_jobs_are_removed():

@@ -221,15 +221,15 @@ def test_get_platform_tools_legacy_hermes_alias_alone():
 def test_toolset_has_keys_for_vision_accepts_codex_auth(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "auth.json").write_text(
-        '{"active_provider":"openai-codex","providers":{"openai-codex":{"tokens":{"access_token": "codex-...oken","refresh_token": "codex-...oken"}}}}'
+        '{"active_provider":"vendorac","providers":{"vendorac":{"tokens":{"access_token": "codex-...oken","refresh_token": "codex-...oken"}}}}'
     )
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     monkeypatch.setattr(
         "agent.auxiliary_client.resolve_vision_provider_client",
-        lambda: ("openai-codex", object(), "gpt-4.1"),
+        lambda: ("vendorac", object(), "gpt-4.1"),
     )
 
     assert _toolset_has_keys("vision") is True
@@ -295,11 +295,11 @@ def test_first_install_nous_auto_configures_video_gen(monkeypatch):
     for env_var in (
         "VOICE_TOOLS_OPENAI_KEY",
         "OPENAI_API_KEY",
-        "ELEVENLABS_API_KEY",
-        "FIRECRAWL_API_KEY",
-        "FIRECRAWL_API_URL",
+        "VENDORZ_API_KEY",
+        "VENDORAA_API_KEY",
+        "VENDORAA_API_URL",
         "KEENABLE_API_KEY",
-        "TAVILY_API_KEY",
+        "VENDORAB_API_KEY",
         "PARALLEL_API_KEY",
         "BROWSERBASE_API_KEY",
         "BROWSERBASE_PROJECT_ID",
@@ -574,7 +574,7 @@ class TestImagegenModelPicker:
 
         catalog = {
             "openai/gpt-5.4-image-2": {"strengths": "quality"},
-            "google/gemini-3-pro-image": {"strengths": "fallback"},
+            "google/vendord-3-pro-image": {"strengths": "fallback"},
         }
         config = {"image_gen": {"model": "gpt-image-2-medium"}}
         with (
@@ -584,7 +584,7 @@ class TestImagegenModelPicker:
             ),
             patch("hermes_cli.tools_config._prompt_choice", return_value=0),
         ):
-            _configure_imagegen_model_for_plugin("openrouter", config)
+            _configure_imagegen_model_for_plugin("vendorc", config)
 
         assert config["image_gen"]["model"] == "openai/gpt-5.4-image-2"
 
@@ -741,7 +741,7 @@ def test_exactly_one_image_row_is_active_for_a_managed_selection(monkeypatch):
         lambda config, **kwargs: SimpleNamespace(features={"image_gen": SimpleNamespace(managed_by_nous=True)}),
     )
     rows = TOOL_CATEGORIES["image_gen"]["providers"] + _plugin_image_gen_providers()
-    for model in ("fal-ai/flux-2/klein/9b", "krea-2-medium", "google/gemini-3-pro-image"):
+    for model in ("fal-ai/flux-2/klein/9b", "krea-2-medium", "google/vendord-3-pro-image"):
         config = {"image_gen": {"provider": "nous", "model": model}}
         active = [r["name"] for r in rows if tools_config._is_provider_active(r, config)]
         assert active == [_managed_image_row()["name"]], (model, active)
@@ -1101,8 +1101,8 @@ class TestToolsetReadiness:
 
         monkeypatch.setattr(tools_config, "get_env_value", lambda name: None)
         monkeypatch.setattr(auth, "get_codex_auth_status", lambda: {"logged_in": False})
-        monkeypatch.setattr(auth, "get_xai_oauth_auth_status", lambda: {"logged_in": False})
-        monkeypatch.setattr("tools.toolsets._xai_credentials_present", lambda: False)
+        monkeypatch.setattr(auth, "get_vendorf_oauth_auth_status", lambda: {"logged_in": False})
+        monkeypatch.setattr("tools.toolsets._vendorf_credentials_present", lambda: False)
 
     def test_logged_out_auth_rows_are_not_configured(self, monkeypatch):
         from hermes_cli import tools_config

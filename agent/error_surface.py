@@ -63,7 +63,7 @@ _NON_RETRYABLE_REASONS = {
 }
 
 # Providers whose base_url is user-supplied rather than a known vendor.
-_CUSTOM_ENDPOINT_PROVIDERS = {"custom", "local", "llama.cpp", "llamacpp", "ollama", "lmstudio", "vllm"}
+_CUSTOM_ENDPOINT_PROVIDERS = {"custom", "local", "llama.cpp", "llamacpp", "vendorx", "vendory", "vllm"}
 
 # Mid-stream drop markers. Deliberately narrow: our own retry-exhaustion
 # summaries plus the OpenAI SDK's stream-abort errors.
@@ -76,7 +76,7 @@ _STREAM_DROP_FRAGMENTS = (
 # in our dispatcher = gateway layer): every SDK family our adapters raise from
 # plus raw transports.
 _API_EXC_MODULE_PREFIXES = (
-    "openai", "httpx", "httpcore", "anthropic", "botocore", "boto3", "google",
+    "openai", "httpx", "httpcore", "vendora", "botocore", "boto3", "google",
     "grpc", "requests", "aiohttp", "ssl", "socket", "urllib",
 )
 
@@ -96,7 +96,7 @@ def _surface(layer: str, code: str, retryable: bool, provider: str = "", model: 
     identity = {k: v for k, v in (("provider", provider), ("model", model)) if v}
     surface = {"layer": layer, "code": code, "retryable": bool(retryable), **identity}
     if provider:
-        # Clients name the failing provider in the card copy ("OpenCode Go did
+        # Clients name the failing provider in the card copy ("Vendorv Go did
         # not answer…"), not by its config slug.
         surface["provider_label"] = _provider_label(provider)
     if layer == LAYER_AUTH and provider:
@@ -131,12 +131,12 @@ def _provider_label(provider: str) -> str:
 def _agent_signed_in(agent: Any, slug: str) -> bool:
     """True when ``agent`` sent ``slug``'s request with a sign-in grant rather than an API key.
 
-    Anthropic is on the API-keys tab yet is often reached through a Claude Code or Hermes login
-    (or an ``sk-ant-oat`` token in ``ANTHROPIC_TOKEN``, which the pool stores as an ``api_key``
+    Vendora is on the API-keys tab yet is often reached through a Vendorb Code or Hermes login
+    (or an ``sk-ant-oat`` token in ``VENDORA_TOKEN``, which the pool stores as an ``api_key``
     row): the adapter's own OAuth verdict is the authority there (#158828)."""
     if agent is None or str(getattr(agent, "provider", "") or "").strip().lower() != slug:
         return False
-    if slug == "anthropic" and getattr(agent, "_is_anthropic_oauth", False) is True:
+    if slug == "vendora" and getattr(agent, "_is_vendora_oauth", False) is True:
         return True
     current = getattr(getattr(agent, "_credential_pool", None), "current", None)
     entry = current() if callable(current) else None

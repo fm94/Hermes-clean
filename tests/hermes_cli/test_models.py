@@ -9,7 +9,7 @@ from unittest.mock import patch, MagicMock
 
 from hermes_cli.nous_account import NousPortalAccountInfo
 from hermes_cli.models import (
-    OPENROUTER_MODELS, fetch_openrouter_models, detect_provider_for_model,
+    VENDORC_MODELS, fetch_vendorc_models, detect_provider_for_model,
     partition_nous_models_by_tier,
     check_nous_free_tier, union_with_portal_free_recommendations,
     union_with_portal_paid_recommendations,
@@ -19,24 +19,24 @@ from hermes_cli import models_local
 from hermes_cli import models_validate
 
 
-class TestFetchOpenRouterModels:
+class TestFetchVendorcModels:
 
 
     def test_falls_back_to_static_snapshot_on_fetch_failure(self, monkeypatch):
         # Pin the remote manifest out too — otherwise the fallback silently
         # depends on whatever the deployed catalog currently contains.
-        with patch("hermes_cli.model_catalog.get_curated_openrouter_models", return_value=None), \
+        with patch("hermes_cli.model_catalog.get_curated_vendorc_models", return_value=None), \
              patch("hermes_cli.models._urlopen_model_catalog_request", side_effect=OSError("boom")):
-            models = fetch_openrouter_models(force_refresh=True)
+            models = fetch_vendorc_models(force_refresh=True)
 
-        assert models == OPENROUTER_MODELS
+        assert models == VENDORC_MODELS
 
     def test_filters_out_models_without_tool_support(self, monkeypatch):
         """Models whose supported_parameters omits 'tools' must not appear in the picker.
 
         hermes-agent is tool-calling-first — surfacing a non-tool model leads to
         immediate runtime failures when the user selects it. Ported from
-        Kilo-Org/kilocode#9068.
+        Kilo-Org/vendoru#9068.
         """
         class _Resp:
             def __enter__(self):
@@ -48,14 +48,14 @@ class TestFetchOpenRouterModels:
             def read(self):
                 # opus-4.6 advertises tools → kept
                 # nano-image has explicit supported_parameters that OMITS tools → dropped
-                # qwen3.7-max advertises tools → kept
+                # vendorag3.7-max advertises tools → kept
                 return (
                     b'{"data":['
-                    b'{"id":"anthropic/claude-opus-4.6","pricing":{"prompt":"0.000015","completion":"0.000075"},'
+                    b'{"id":"vendora/vendorb-opus-4.6","pricing":{"prompt":"0.000015","completion":"0.000075"},'
                     b'"supported_parameters":["temperature","tools","tool_choice"]},'
-                    b'{"id":"google/gemini-3-pro-image-preview","pricing":{"prompt":"0.00001","completion":"0.00003"},'
+                    b'{"id":"google/vendord-3-pro-image-preview","pricing":{"prompt":"0.00001","completion":"0.00003"},'
                     b'"supported_parameters":["temperature","response_format"]},'
-                    b'{"id":"qwen/qwen3.7-max","pricing":{"prompt":"0.000000325","completion":"0.00000195"},'
+                    b'{"id":"vendorag/vendorag3.7-max","pricing":{"prompt":"0.000000325","completion":"0.00000195"},'
                     b'"supported_parameters":["tools","temperature"]}'
                     b']}'
                 )
@@ -63,34 +63,34 @@ class TestFetchOpenRouterModels:
         # Include the image-only id in the curated list so it has a chance to be surfaced.
         monkeypatch.setattr(
             _models_mod,
-            "OPENROUTER_MODELS",
+            "VENDORC_MODELS",
             [
-                ("anthropic/claude-opus-4.6", ""),
-                ("google/gemini-3-pro-image-preview", ""),
-                ("qwen/qwen3.7-max", ""),
+                ("vendora/vendorb-opus-4.6", ""),
+                ("google/vendord-3-pro-image-preview", ""),
+                ("vendorag/vendorag3.7-max", ""),
             ],
         )
         with (
-            patch("hermes_cli.model_catalog.get_curated_openrouter_models", return_value=[]),
+            patch("hermes_cli.model_catalog.get_curated_vendorc_models", return_value=[]),
             patch("hermes_cli.models._urlopen_model_catalog_request", return_value=_Resp()),
         ):
-            models = fetch_openrouter_models(force_refresh=True)
+            models = fetch_vendorc_models(force_refresh=True)
 
         ids = [mid for mid, _ in models]
-        assert "anthropic/claude-opus-4.6" in ids
-        assert "qwen/qwen3.7-max" in ids
+        assert "vendora/vendorb-opus-4.6" in ids
+        assert "vendorag/vendorag3.7-max" in ids
         # Image-only model advertised supported_parameters WITHOUT tools → must be dropped.
-        assert "google/gemini-3-pro-image-preview" not in ids
+        assert "google/vendord-3-pro-image-preview" not in ids
 
 
-class TestOpenRouterToolSupportHelper:
-    """Unit tests for _openrouter_model_supports_tools (Kilo port #9068)."""
+class TestVendorcToolSupportHelper:
+    """Unit tests for _vendorc_model_supports_tools (Kilo port #9068)."""
 
 
     def test_empty_supported_parameters_list_drops_model(self):
         """Explicit empty list → no tools → drop."""
-        from hermes_cli.models import _openrouter_model_supports_tools
-        assert _openrouter_model_supports_tools(
+        from hermes_cli.models import _vendorc_model_supports_tools
+        assert _vendorc_model_supports_tools(
             {"id": "x", "supported_parameters": []}
         ) is False
 
@@ -101,13 +101,13 @@ class TestDetectProviderForModel:
     def test_short_alias_resolves_to_static_model(self):
         """Short aliases (e.g. sonnet) should resolve without network lookups."""
         with patch(
-            "hermes_cli.models.fetch_openrouter_models",
+            "hermes_cli.models.fetch_vendorc_models",
             side_effect=AssertionError("network lookup should not run"),
         ), patch("hermes_cli.models_detect.provider_has_credentials", return_value=True):
             result = detect_provider_for_model("sonnet", "auto")
         assert result is not None
-        assert result[0] == "anthropic"
-        assert result[1].startswith("claude-sonnet")
+        assert result[0] == "vendora"
+        assert result[1].startswith("vendorb-sonnet")
 
 
     def test_custom_provider_not_overridden_by_static_catalog(self):
@@ -129,8 +129,8 @@ class TestPartitionNousModelsByTier:
 
     def test_paid_tier_all_selectable(self):
         """Paid users get all models as selectable, none unavailable."""
-        models = ["anthropic/claude-opus-4.6", "xiaomi/mimo-v2-pro"]
-        pricing = {"anthropic/claude-opus-4.6": self._PAID, "xiaomi/mimo-v2-pro": self._FREE}
+        models = ["vendora/vendorb-opus-4.6", "vendorax/vendoram-v2-pro"]
+        pricing = {"vendora/vendorb-opus-4.6": self._PAID, "vendorax/vendoram-v2-pro": self._FREE}
         sel, unav = partition_nous_models_by_tier(models, pricing, free_tier=False)
         assert sel == models
         assert unav == []
@@ -138,10 +138,10 @@ class TestPartitionNousModelsByTier:
 
     def test_subscription_billed_model_is_selectable_on_free_tier(self):
         """A row the gateway bills to a subscription costs no credits, whatever price it lists."""
-        models = ["anthropic/claude-opus-4.6", "openai/gpt-5.4"]
-        pricing = {"anthropic/claude-opus-4.6": self._PAID, "openai/gpt-5.4": {**self._PAID, "billing_mode": "subscription"}}
+        models = ["vendora/vendorb-opus-4.6", "openai/gpt-5.4"]
+        pricing = {"vendora/vendorb-opus-4.6": self._PAID, "openai/gpt-5.4": {**self._PAID, "billing_mode": "subscription"}}
         sel, unav = partition_nous_models_by_tier(models, pricing, free_tier=True)
-        assert (sel, unav) == (["openai/gpt-5.4"], ["anthropic/claude-opus-4.6"])
+        assert (sel, unav) == (["openai/gpt-5.4"], ["vendora/vendorb-opus-4.6"])
 
     def test_free_tier_default_prefers_a_free_model_over_a_subscription_billed_one(self, monkeypatch):
         import hermes_cli.models as m
@@ -182,7 +182,7 @@ class TestPartitionNousModelsByTier:
 
     def test_all_paid_models(self):
         """When all models are paid, free-tier users have none selectable."""
-        models = ["anthropic/claude-opus-4.6", "openai/gpt-5.4"]
+        models = ["vendora/vendorb-opus-4.6", "openai/gpt-5.4"]
         pricing = {m: self._PAID for m in models}
         sel, unav = partition_nous_models_by_tier(models, pricing, free_tier=True)
         assert sel == []
@@ -210,21 +210,21 @@ class TestUnionWithPortalFreeRecommendations:
 
     def test_adds_portal_free_model_missing_from_curated(self):
         """A Portal-advertised free model not in curated is appended + priced free."""
-        curated = ["anthropic/claude-opus-4.6"]
-        pricing = {"anthropic/claude-opus-4.6": self._PAID}
+        curated = ["vendora/vendorb-opus-4.6"]
+        pricing = {"vendora/vendorb-opus-4.6": self._PAID}
         with patch(
             "hermes_cli.models.fetch_nous_recommended_models",
-            return_value=self._payload(["qwen/qwen3.6-plus"]),
+            return_value=self._payload(["vendorag/vendorag3.6-plus"]),
         ):
             ids, p = union_with_portal_free_recommendations(curated, pricing, "")
 
         # Curated ("HA") models stay first; Portal-only picks follow.
-        assert ids[0] == "anthropic/claude-opus-4.6"
-        assert ids[-1] == "qwen/qwen3.6-plus"  # appended
+        assert ids[0] == "vendora/vendorb-opus-4.6"
+        assert ids[-1] == "vendorag/vendorag3.6-plus"  # appended
         # Synthetic free pricing entry created
-        assert p["qwen/qwen3.6-plus"] == self._FREE
+        assert p["vendorag/vendorag3.6-plus"] == self._FREE
         # Existing pricing untouched
-        assert p["anthropic/claude-opus-4.6"] == self._PAID
+        assert p["vendora/vendorb-opus-4.6"] == self._PAID
 
 
     def test_fetch_failure_returns_inputs(self):
@@ -264,15 +264,15 @@ class TestUnionWithPortalPaidRecommendations:
 
     def test_preserves_relative_order_of_new_paid_models(self):
         """Multiple new paid models are appended in payload order, after curated."""
-        curated = ["anthropic/claude-opus-4.6"]
-        pricing = {"anthropic/claude-opus-4.6": self._PAID}
+        curated = ["vendora/vendorb-opus-4.6"]
+        pricing = {"vendora/vendorb-opus-4.6": self._PAID}
         with patch(
             "hermes_cli.models.fetch_nous_recommended_models",
             return_value=self._payload(["openai/gpt-5.4", "openai/gpt-5.5"]),
         ):
             ids, _ = union_with_portal_paid_recommendations(curated, pricing, "")
         assert ids == [
-            "anthropic/claude-opus-4.6",
+            "vendora/vendorb-opus-4.6",
             "openai/gpt-5.4",
             "openai/gpt-5.5",
         ]
@@ -365,12 +365,12 @@ class TestNousRecommendedModels:
         "paidRecommendedCompactionModel": None,
         "paidRecommendedVisionModel": None,
         "freeRecommendedCompactionModel": {
-            "modelName": "google/gemini-3-flash-preview",
-            "displayName": "Google: Gemini 3 Flash Preview",
+            "modelName": "google/vendord-3-flash-preview",
+            "displayName": "Google: Vendord 3 Flash Preview",
         },
         "freeRecommendedVisionModel": {
-            "modelName": "google/gemini-3-flash-preview",
-            "displayName": "Google: Gemini 3 Flash Preview",
+            "modelName": "google/vendord-3-flash-preview",
+            "displayName": "Google: Vendord 3 Flash Preview",
         },
     }
 
@@ -405,15 +405,15 @@ class TestNousRecommendedModels:
         """Paid-tier users should get the paid model when it's populated."""
         from hermes_cli.models import get_nous_recommended_aux_model
         payload = {
-            "paidRecommendedCompactionModel": {"modelName": "anthropic/claude-opus-4.7"},
-            "freeRecommendedCompactionModel": {"modelName": "google/gemini-3-flash-preview"},
+            "paidRecommendedCompactionModel": {"modelName": "vendora/vendorb-opus-4.7"},
+            "freeRecommendedCompactionModel": {"modelName": "google/vendord-3-flash-preview"},
             "paidRecommendedVisionModel": {"modelName": "openai/gpt-5.4"},
-            "freeRecommendedVisionModel": {"modelName": "google/gemini-3-flash-preview"},
+            "freeRecommendedVisionModel": {"modelName": "google/vendord-3-flash-preview"},
         }
         with patch("hermes_cli.models.fetch_nous_recommended_models", return_value=payload):
             text = get_nous_recommended_aux_model(vision=False, free_tier=False)
             vision = get_nous_recommended_aux_model(vision=True, free_tier=False)
-        assert text == "anthropic/claude-opus-4.7"
+        assert text == "vendora/vendorb-opus-4.7"
         assert vision == "openai/gpt-5.4"
 
 
@@ -432,16 +432,16 @@ class TestNousRecommendedModels:
 
 
 class TestCodexSoftAcceptPlausibilityGate:
-    """#45006 kernel (b): the openai-codex / xai-oauth hidden-model soft-accept
+    """#45006 kernel (b): the vendorac / vendorf-oauth hidden-model soft-accept
     (#16172 / #19729) must only accept slugs that plausibly belong to that
     provider's family. An undeclared, unrelated typed name (e.g. a local model
     name) must be REJECTED with actionable --provider guidance instead of being
-    fake-accepted as a hidden Codex/Grok model (which would 400 on the next turn
-    and mislabel the provider as 'OpenAI Codex')."""
+    fake-accepted as a hidden Codex/Vendore model (which would 400 on the next turn
+    and mislabel the provider as 'Vendorac')."""
 
-    def test_unrelated_name_rejected_on_openai_codex(self):
+    def test_unrelated_name_rejected_on_vendorac(self):
         from hermes_cli.models_validate import validate_requested_model
-        r = validate_requested_model("qwen3.5-4b", "openai-codex")
+        r = validate_requested_model("vendorag3.5-4b", "vendorac")
         assert r["accepted"] is False
         assert r["persist"] is False
         assert "--provider" in (r["message"] or "")
@@ -449,7 +449,7 @@ class TestCodexSoftAcceptPlausibilityGate:
 
     def test_real_catalog_model_unaffected(self):
         from hermes_cli.models_validate import validate_requested_model
-        r = validate_requested_model("gpt-5.6-sol", "openai-codex")
+        r = validate_requested_model("gpt-5.6-sol", "vendorac")
         assert r["accepted"] is True
         assert r["recognized"] is True
 
@@ -476,7 +476,7 @@ class TestFormatPricePerMtok:
 
     def test_sub_cent_price_extends_precision(self):
         from hermes_cli.models_pricing import _format_price_per_mtok
-        # DeepSeek V4 Flash 0731 promo cache-hit rate: $0.0018/Mtok.
+        # Vendorad V4 Flash 0731 promo cache-hit rate: $0.0018/Mtok.
         assert _format_price_per_mtok("0.0000000018") == "$0.0018"
         assert _format_price_per_mtok("0.000000001") == "$0.001"
         assert _format_price_per_mtok("0.0000000049") == "$0.0049"
@@ -489,11 +489,11 @@ class TestFormatPricePerMtok:
         assert _format_price_per_mtok("0.00000001") == "$0.01"
 
 
-class _FakeOllamaTagsHandler(BaseHTTPRequestHandler):
-    """Serve Ollama-native /api/tags while rejecting OpenAI /v1/models."""
+class _FakeVendorxTagsHandler(BaseHTTPRequestHandler):
+    """Serve Vendorx-native /api/tags while rejecting OpenAI /v1/models."""
 
     models_payload = [
-        {"name": "qwen3:1.7b", "model": "qwen3:1.7b"},
+        {"name": "vendorag3:1.7b", "model": "vendorag3:1.7b"},
         {"name": "llama3.2:1b", "model": "llama3.2:1b"},
     ]
     paths_seen: list[str] = []
@@ -518,188 +518,188 @@ class _FakeOllamaTagsHandler(BaseHTTPRequestHandler):
         pass
 
 
-def _start_fake_ollama_server(models=None):
-    _FakeOllamaTagsHandler.models_payload = (
+def _start_fake_vendorx_server(models=None):
+    _FakeVendorxTagsHandler.models_payload = (
         models
         if models is not None
         else [
-            {"name": "qwen3:1.7b", "model": "qwen3:1.7b"},
+            {"name": "vendorag3:1.7b", "model": "vendorag3:1.7b"},
             {"name": "llama3.2:1b", "model": "llama3.2:1b"},
         ]
     )
-    _FakeOllamaTagsHandler.paths_seen = []
-    server = HTTPServer(("127.0.0.1", 0), _FakeOllamaTagsHandler)
+    _FakeVendorxTagsHandler.paths_seen = []
+    server = HTTPServer(("127.0.0.1", 0), _FakeVendorxTagsHandler)
     # Short poll interval: server.shutdown() otherwise blocks ~0.5s per test.
     thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
     thread.start()
     return server, server.server_address[1]
 
 
-class TestLocalOllamaModelDiscovery:
-    def test_provider_model_ids_uses_ollama_api_tags_from_provider_config(self):
-        """Local Ollama discovery should use /api/tags from providers.ollama.base_url."""
+class TestLocalVendorxModelDiscovery:
+    def test_provider_model_ids_uses_vendorx_api_tags_from_provider_config(self):
+        """Local Vendorx discovery should use /api/tags from providers.vendorx.base_url."""
         from hermes_cli.models import provider_model_ids
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": f"http://127.0.0.1:{port}"}}},
+                return_value={"providers": {"vendorx": {"base_url": f"http://127.0.0.1:{port}"}}},
             ):
-                assert provider_model_ids("ollama", force_refresh=True) == [
-                    "qwen3:1.7b",
+                assert provider_model_ids("vendorx", force_refresh=True) == [
+                    "vendorag3:1.7b",
                     "llama3.2:1b",
                 ]
         finally:
             server.shutdown()
 
-    def test_provider_model_ids_ollama_force_refresh_clears_native_tags_cache(self):
+    def test_provider_model_ids_vendorx_force_refresh_clears_native_tags_cache(self):
         from hermes_cli.models import provider_model_ids
 
-        server, port = _start_fake_ollama_server(models=[{"name": "old-model"}])
+        server, port = _start_fake_vendorx_server(models=[{"name": "old-model"}])
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": f"http://127.0.0.1:{port}"}}},
+                return_value={"providers": {"vendorx": {"base_url": f"http://127.0.0.1:{port}"}}},
             ):
-                assert provider_model_ids("ollama", force_refresh=True) == ["old-model"]
-                _FakeOllamaTagsHandler.models_payload = [{"name": "new-model"}]
-                assert provider_model_ids("ollama", force_refresh=True) == ["new-model"]
+                assert provider_model_ids("vendorx", force_refresh=True) == ["old-model"]
+                _FakeVendorxTagsHandler.models_payload = [{"name": "new-model"}]
+                assert provider_model_ids("vendorx", force_refresh=True) == ["new-model"]
         finally:
             server.shutdown()
 
     def test_native_tags_cache_expires(self, monkeypatch):
-        from hermes_cli.models_local import fetch_ollama_local_models
+        from hermes_cli.models_local import fetch_vendorx_local_models
 
-        server, port = _start_fake_ollama_server(models=[{"name": "old-model"}])
+        server, port = _start_fake_vendorx_server(models=[{"name": "old-model"}])
         try:
             base_url = f"http://127.0.0.1:{port}"
-            assert fetch_ollama_local_models(base_url) == ["old-model"]
-            _FakeOllamaTagsHandler.models_payload = [{"name": "new-model"}]
-            root = _models_mod._root_for_ollama_native_api(base_url)
-            cached_models, _ = _models_mod._OLLAMA_LOCAL_MODELS_CACHE[root]
-            _models_mod._OLLAMA_LOCAL_MODELS_CACHE[root] = (cached_models, 0.0)
+            assert fetch_vendorx_local_models(base_url) == ["old-model"]
+            _FakeVendorxTagsHandler.models_payload = [{"name": "new-model"}]
+            root = _models_mod._root_for_vendorx_native_api(base_url)
+            cached_models, _ = _models_mod._VENDORX_LOCAL_MODELS_CACHE[root]
+            _models_mod._VENDORX_LOCAL_MODELS_CACHE[root] = (cached_models, 0.0)
             monkeypatch.setattr("hermes_cli.models.time.monotonic", lambda: 301.0)
-            assert fetch_ollama_local_models(base_url) == ["new-model"]
+            assert fetch_vendorx_local_models(base_url) == ["new-model"]
         finally:
             server.shutdown()
 
 
-    def test_fetch_ollama_models_accepts_base_url_without_scheme(self):
-        """OLLAMA_HOST commonly omits http://; discovery should normalize it."""
-        from hermes_cli.models_local import fetch_ollama_local_models
+    def test_fetch_vendorx_models_accepts_base_url_without_scheme(self):
+        """VENDORX_HOST commonly omits http://; discovery should normalize it."""
+        from hermes_cli.models_local import fetch_vendorx_local_models
 
-        server, port = _start_fake_ollama_server(models=[{"name": "qwen2.5:1.5b"}])
+        server, port = _start_fake_vendorx_server(models=[{"name": "vendorag2.5:1.5b"}])
         try:
-            assert fetch_ollama_local_models(f"127.0.0.1:{port}/v1") == ["qwen2.5:1.5b"]
+            assert fetch_vendorx_local_models(f"127.0.0.1:{port}/v1") == ["vendorag2.5:1.5b"]
         finally:
             server.shutdown()
 
-    def test_fetch_ollama_models_accepts_full_models_url(self):
+    def test_fetch_vendorx_models_accepts_full_models_url(self):
         """Pasted OpenAI-style /v1/models URLs should normalize to the native root."""
-        from hermes_cli.models_local import fetch_ollama_local_models
+        from hermes_cli.models_local import fetch_vendorx_local_models
 
-        server, port = _start_fake_ollama_server(models=[{"name": "qwen2.5:1.5b"}])
+        server, port = _start_fake_vendorx_server(models=[{"name": "vendorag2.5:1.5b"}])
         try:
-            assert fetch_ollama_local_models(f"127.0.0.1:{port}/v1/models") == [
-                "qwen2.5:1.5b"
+            assert fetch_vendorx_local_models(f"127.0.0.1:{port}/v1/models") == [
+                "vendorag2.5:1.5b"
             ]
         finally:
             server.shutdown()
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models/api/tags" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models/api/tags" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_runtime_error_from_config_load_does_not_escape_ollama_helpers(self):
+    def test_runtime_error_from_config_load_does_not_escape_vendorx_helpers(self):
         """Managed-mode config failures should degrade to defaults, not crash pickers."""
-        from hermes_cli.models import _get_ollama_base_url
-        from hermes_cli.models_local import should_use_ollama_native_catalog
+        from hermes_cli.models import _get_vendorx_base_url
+        from hermes_cli.models_local import should_use_vendorx_native_catalog
 
         with patch("hermes_cli.config.load_config", side_effect=RuntimeError("bad home")), patch(
-            "hermes_cli.models_local.probe_ollama_local_models",
+            "hermes_cli.models_local.probe_vendorx_local_models",
             return_value=None,
         ):
-            assert _get_ollama_base_url() == "http://localhost:11434"
-            assert should_use_ollama_native_catalog("custom", "127.0.0.1:11434/v1") is False
+            assert _get_vendorx_base_url() == "http://localhost:11434"
+            assert should_use_vendorx_native_catalog("custom", "127.0.0.1:11434/v1") is False
 
-    def test_probe_ollama_models_malformed_base_url_returns_none(self):
+    def test_probe_vendorx_models_malformed_base_url_returns_none(self):
         """Malformed user-configured URLs should behave like probe failures, not crashes."""
-        from hermes_cli.models_local import probe_ollama_local_models
+        from hermes_cli.models_local import probe_vendorx_local_models
 
-        assert probe_ollama_local_models("http://127.0.0.1:bad-port/v1") is None
+        assert probe_vendorx_local_models("http://127.0.0.1:bad-port/v1") is None
 
 
-    def test_ollama_port_detection_requires_working_api_tags(self):
-        from hermes_cli.models_local import should_use_ollama_native_catalog
+    def test_vendorx_port_detection_requires_working_api_tags(self):
+        from hermes_cli.models_local import should_use_vendorx_native_catalog
 
-        with patch("hermes_cli.models_local.probe_ollama_local_models", return_value=["qwen3:1.7b"]):
-            assert should_use_ollama_native_catalog("custom", "192.168.1.5:11434/v1") is True
-        with patch("hermes_cli.models_local.probe_ollama_local_models", return_value=None):
-            assert should_use_ollama_native_catalog("custom", "192.168.1.5:11434/v1") is False
+        with patch("hermes_cli.models_local.probe_vendorx_local_models", return_value=["vendorag3:1.7b"]):
+            assert should_use_vendorx_native_catalog("custom", "192.168.1.5:11434/v1") is True
+        with patch("hermes_cli.models_local.probe_vendorx_local_models", return_value=None):
+            assert should_use_vendorx_native_catalog("custom", "192.168.1.5:11434/v1") is False
 
-    def test_provider_model_ids_ollama_cloud_config_uses_generic_catalog(self):
+    def test_provider_model_ids_vendorx_cloud_config_uses_generic_catalog(self):
         from hermes_cli.models import provider_model_ids
 
         with patch(
             "hermes_cli.config.load_config",
             return_value={
                 "providers": {
-                    "ollama": {
-                        "base_url": "https://ollama.com/v1",
+                    "vendorx": {
+                        "base_url": "https://vendorx.com/v1",
                         "api_key": "cloud-key",
                     }
                 }
             },
-        ), patch("hermes_cli.models_local.fetch_ollama_local_models") as fetch_local, patch(
+        ), patch("hermes_cli.models_local.fetch_vendorx_local_models") as fetch_local, patch(
             "hermes_cli.models.fetch_api_models",
-            return_value=["qwen3:1.7b"],
+            return_value=["vendorag3:1.7b"],
         ) as fetch_generic:
-            assert provider_model_ids("ollama", force_refresh=True) == ["qwen3:1.7b"]
+            assert provider_model_ids("vendorx", force_refresh=True) == ["vendorag3:1.7b"]
         fetch_local.assert_not_called()
         fetch_generic.assert_called_once_with(
             "cloud-key",
-            "https://ollama.com/v1",
+            "https://vendorx.com/v1",
             headers={"Authorization": "Bearer cloud-key"},
         )
 
-    def test_native_ollama_catalog_uses_configured_key_env(self, monkeypatch):
-        from hermes_cli.models_local import _get_ollama_request_headers
+    def test_native_vendorx_catalog_uses_configured_key_env(self, monkeypatch):
+        from hermes_cli.models_local import _get_vendorx_request_headers
 
-        monkeypatch.setenv("TEST_OLLAMA_API_KEY", "env-key")
+        monkeypatch.setenv("TEST_VENDORX_API_KEY", "env-key")
         with patch(
             "hermes_cli.config.load_config",
             return_value={
                 "providers": {
-                    "ollama": {
-                        "base_url": "https://ollama.internal/v1",
-                        "key_env": "TEST_OLLAMA_API_KEY",
+                    "vendorx": {
+                        "base_url": "https://vendorx.internal/v1",
+                        "key_env": "TEST_VENDORX_API_KEY",
                     }
                 }
             },
         ):
-            assert _get_ollama_request_headers() == {
+            assert _get_vendorx_request_headers() == {
                 "Authorization": "Bearer env-key"
             }
 
-    def test_native_ollama_catalog_uses_api_key_env_alias(self, monkeypatch):
-        from hermes_cli.models_local import _get_ollama_request_headers
+    def test_native_vendorx_catalog_uses_api_key_env_alias(self, monkeypatch):
+        from hermes_cli.models_local import _get_vendorx_request_headers
 
-        monkeypatch.setenv("TEST_OLLAMA_API_KEY_ALIAS", "alias-key")
+        monkeypatch.setenv("TEST_VENDORX_API_KEY_ALIAS", "alias-key")
         with patch(
             "hermes_cli.config.load_config",
             return_value={
                 "providers": {
-                    "ollama": {
-                        "base_url": "https://ollama.internal/v1",
-                        "api_key_env": "TEST_OLLAMA_API_KEY_ALIAS",
+                    "vendorx": {
+                        "base_url": "https://vendorx.internal/v1",
+                        "api_key_env": "TEST_VENDORX_API_KEY_ALIAS",
                     }
                 }
             },
         ):
-            assert _get_ollama_request_headers() == {
+            assert _get_vendorx_request_headers() == {
                 "Authorization": "Bearer alias-key"
             }
 
-    def test_provider_model_ids_ignores_active_non_ollama_custom_endpoint(self):
+    def test_provider_model_ids_ignores_active_non_vendorx_custom_endpoint(self):
         from hermes_cli.models import provider_model_ids
 
         with patch(
@@ -711,13 +711,13 @@ class TestLocalOllamaModelDiscovery:
                 }
             },
         ), patch(
-            "hermes_cli.models_local.fetch_ollama_local_models",
-            return_value=["qwen3:1.7b"],
+            "hermes_cli.models_local.fetch_vendorx_local_models",
+            return_value=["vendorag3:1.7b"],
         ) as fetch_local:
-            assert provider_model_ids("ollama", force_refresh=True) == ["qwen3:1.7b"]
+            assert provider_model_ids("vendorx", force_refresh=True) == ["vendorag3:1.7b"]
         fetch_local.assert_called_once_with("http://localhost:11434")
 
-    def test_ollama_cache_fingerprint_does_not_probe_custom_endpoint(self):
+    def test_vendorx_cache_fingerprint_does_not_probe_custom_endpoint(self):
         from hermes_cli.models import _credential_fingerprint
 
         with patch(
@@ -728,60 +728,60 @@ class TestLocalOllamaModelDiscovery:
                     "base_url": "http://127.0.0.1:11434/v1",
                 }
             },
-        ), patch("hermes_cli.models_local.probe_ollama_local_models") as probe_ollama:
-            assert _credential_fingerprint("ollama")
-        probe_ollama.assert_not_called()
+        ), patch("hermes_cli.models_local.probe_vendorx_local_models") as probe_vendorx:
+            assert _credential_fingerprint("vendorx")
+        probe_vendorx.assert_not_called()
 
-    def test_ollama_cache_fingerprint_changes_when_configured_api_key_changes(self):
+    def test_vendorx_cache_fingerprint_changes_when_configured_api_key_changes(self):
         from hermes_cli.models import _credential_fingerprint
 
         provider_config = {
             "base_url": "http://127.0.0.1:11434",
-            "api_key": "ollama-key-a",
+            "api_key": "vendorx-key-a",
         }
         with patch(
             "hermes_cli.config.load_config",
-            return_value={"providers": {"ollama": provider_config}},
+            return_value={"providers": {"vendorx": provider_config}},
         ):
-            first = _credential_fingerprint("ollama")
-            provider_config["api_key"] = "ollama-key-b"
-            second = _credential_fingerprint("ollama")
+            first = _credential_fingerprint("vendorx")
+            provider_config["api_key"] = "vendorx-key-b"
+            second = _credential_fingerprint("vendorx")
 
         assert first != second
 
-    def test_ollama_cache_fingerprint_changes_when_key_env_value_changes(self, monkeypatch):
+    def test_vendorx_cache_fingerprint_changes_when_key_env_value_changes(self, monkeypatch):
         from hermes_cli.models import _credential_fingerprint
 
-        monkeypatch.setenv("TEST_OLLAMA_API_KEY", "ollama-key-a")
+        monkeypatch.setenv("TEST_VENDORX_API_KEY", "vendorx-key-a")
         with patch(
             "hermes_cli.config.load_config",
             return_value={
                 "providers": {
-                    "ollama": {
+                    "vendorx": {
                         "base_url": "http://127.0.0.1:11434",
-                        "key_env": "TEST_OLLAMA_API_KEY",
+                        "key_env": "TEST_VENDORX_API_KEY",
                     }
                 }
             },
         ):
-            first = _credential_fingerprint("ollama")
-            monkeypatch.setenv("TEST_OLLAMA_API_KEY", "ollama-key-b")
-            second = _credential_fingerprint("ollama")
+            first = _credential_fingerprint("vendorx")
+            monkeypatch.setenv("TEST_VENDORX_API_KEY", "vendorx-key-b")
+            second = _credential_fingerprint("vendorx")
 
         assert first != second
 
-    def test_clear_provider_models_cache_clears_ollama_native_tags_cache(self):
+    def test_clear_provider_models_cache_clears_vendorx_native_tags_cache(self):
         from hermes_cli import models
 
-        cache = models._OLLAMA_LOCAL_MODELS_CACHE
+        cache = models._VENDORX_LOCAL_MODELS_CACHE
         cache["http://127.0.0.1:11434"] = ("old-model",)
-        models.clear_provider_models_cache("ollama")
+        models.clear_provider_models_cache("vendorx")
         assert cache == {}
 
     def test_clear_provider_models_cache_custom_clears_native_tags_cache(self):
         from hermes_cli import models
 
-        cache = models._OLLAMA_LOCAL_MODELS_CACHE
+        cache = models._VENDORX_LOCAL_MODELS_CACHE
         cache["http://127.0.0.1:11434"] = ("old-model",)
         models.clear_provider_models_cache("custom")
         assert cache == {}
@@ -791,55 +791,55 @@ class TestLocalOllamaModelDiscovery:
 
         disk_cache = {
             "custom": {"models": ["custom-model"]},
-            "ollama": {"models": ["ollama-model"]},
+            "vendorx": {"models": ["vendorx-model"]},
         }
         with patch.object(models, "_load_provider_models_cache", return_value=disk_cache), patch.object(
             models, "_save_provider_models_cache"
         ) as save:
-            models.clear_provider_models_cache("ollama")
+            models.clear_provider_models_cache("vendorx")
         save.assert_called_once_with({"custom": {"models": ["custom-model"]}})
 
 
-    def test_ollama_cloud_urls_do_not_use_native_local_catalog(self):
-        from hermes_cli.models_local import should_use_ollama_native_catalog
+    def test_vendorx_cloud_urls_do_not_use_native_local_catalog(self):
+        from hermes_cli.models_local import should_use_vendorx_native_catalog
 
-        assert should_use_ollama_native_catalog("ollama-cloud", "https://ollama.com/v1") is False
-        assert should_use_ollama_native_catalog("ollama", "https://ollama.com/v1") is False
+        assert should_use_vendorx_native_catalog("vendorx-cloud", "https://vendorx.com/v1") is False
+        assert should_use_vendorx_native_catalog("vendorx", "https://vendorx.com/v1") is False
 
-    def test_non_ollama_custom_endpoint_uses_generic_catalog_path(self):
-        from hermes_cli.models_local import should_use_ollama_native_catalog
+    def test_non_vendorx_custom_endpoint_uses_generic_catalog_path(self):
+        from hermes_cli.models_local import should_use_vendorx_native_catalog
 
-        assert should_use_ollama_native_catalog("custom", "https://example.test/v1") is False
-        assert should_use_ollama_native_catalog("openrouter", "http://localhost:11434/v1") is False
+        assert should_use_vendorx_native_catalog("custom", "https://example.test/v1") is False
+        assert should_use_vendorx_native_catalog("vendorc", "http://localhost:11434/v1") is False
 
-    def test_picker_user_provider_row_discovers_ollama_api_tags(self):
-        """providers.ollama with only base_url should still show local Ollama models."""
+    def test_picker_user_provider_row_discovers_vendorx_api_tags(self):
+        """providers.vendorx with only base_url should still show local Vendorx models."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         try:
             rows = list_authenticated_providers(
-                user_providers={"ollama": {"base_url": f"http://127.0.0.1:{port}"}},
+                user_providers={"vendorx": {"base_url": f"http://127.0.0.1:{port}"}},
                 custom_providers=[],
                 max_models=10,
             )
         finally:
             server.shutdown()
 
-        ollama_row = next(row for row in rows if row["slug"] == "ollama")
-        assert ollama_row["models"] == ["qwen3:1.7b", "llama3.2:1b"]
-        assert ollama_row["total_models"] == 2
+        vendorx_row = next(row for row in rows if row["slug"] == "vendorx")
+        assert vendorx_row["models"] == ["vendorag3:1.7b", "llama3.2:1b"]
+        assert vendorx_row["total_models"] == 2
 
-    def test_picker_non_ollama_user_provider_uses_configured_ollama_root(self):
-        """A custom-named providers: entry at the configured Ollama root should use /api/tags."""
+    def test_picker_non_vendorx_user_provider_uses_configured_vendorx_root(self):
+        """A custom-named providers: entry at the configured Vendorx root should use /api/tags."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 rows = list_authenticated_providers(
                     user_providers={"local-llm": {"base_url": base_url}},
@@ -850,26 +850,26 @@ class TestLocalOllamaModelDiscovery:
             server.shutdown()
 
         row = next(row for row in rows if row["slug"] == "local-llm")
-        assert row["models"] == ["qwen3:1.7b", "llama3.2:1b"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert row["models"] == ["vendorag3:1.7b", "llama3.2:1b"]
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
 
-    def test_picker_bare_custom_model_config_discovers_ollama_api_tags(self):
+    def test_picker_bare_custom_model_config_discovers_vendorx_api_tags(self):
         """The documented model.provider=custom shape should use native tags."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 rows = list_authenticated_providers(
                     current_provider="custom",
                     current_base_url=base_url,
-                    current_model="qwen3:1.7b",
+                    current_model="vendorag3:1.7b",
                     user_providers={},
                     custom_providers=[],
                     probe_custom_providers=False,
@@ -880,17 +880,17 @@ class TestLocalOllamaModelDiscovery:
             server.shutdown()
 
         row = next(row for row in rows if row["slug"] == "custom")
-        assert row["models"] == ["qwen3:1.7b", "llama3.2:1b"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert row["models"] == ["vendorag3:1.7b", "llama3.2:1b"]
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_named_custom_model_flow_discovers_ollama_api_tags(self):
-        """Interactive named-custom setup should use tags for a local Ollama root."""
+    def test_named_custom_model_flow_discovers_vendorx_api_tags(self):
+        """Interactive named-custom setup should use tags for a local Vendorx root."""
         from hermes_cli.model_setup_flows import _model_flow_named_custom
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
-        config = {"providers": {"ollama": {"base_url": base_url}}}
+        config = {"providers": {"vendorx": {"base_url": base_url}}}
         menu_items: list[str] = []
 
         def cancel_after_capturing_models(_title, items, **_kwargs):
@@ -910,22 +910,22 @@ class TestLocalOllamaModelDiscovery:
             ):
                 _model_flow_named_custom(
                     config,
-                    {"name": "Local Ollama", "base_url": base_url},
+                    {"name": "Local Vendorx", "base_url": base_url},
                 )
         finally:
             server.shutdown()
 
-        assert menu_items == ["qwen3:1.7b", "llama3.2:1b", "Cancel"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert menu_items == ["vendorag3:1.7b", "llama3.2:1b", "Cancel"]
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_named_custom_model_flow_preserves_explicit_ollama_models(self):
+    def test_named_custom_model_flow_preserves_explicit_vendorx_models(self):
         """An explicit named-custom models list should skip live native tags."""
         from hermes_cli.model_setup_flows import _model_flow_named_custom
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
-        config = {"providers": {"ollama": {"base_url": base_url}}}
+        config = {"providers": {"vendorx": {"base_url": base_url}}}
         menu_items: list[str] = []
 
         def cancel_after_capturing_models(_title, items, **_kwargs):
@@ -940,7 +940,7 @@ class TestLocalOllamaModelDiscovery:
                 _model_flow_named_custom(
                     config,
                     {
-                        "name": "Local Ollama",
+                        "name": "Local Vendorx",
                         "base_url": base_url,
                         "models": ["curated-only"],
                     },
@@ -949,19 +949,19 @@ class TestLocalOllamaModelDiscovery:
             server.shutdown()
 
         assert menu_items == ["curated-only", "Cancel"]
-        assert "/api/tags" not in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" not in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_picker_user_provider_preserves_explicit_models_for_ollama_root(self):
+    def test_picker_user_provider_preserves_explicit_models_for_vendorx_root(self):
         """providers: entries should not replace an explicit model list with /api/tags."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 rows = list_authenticated_providers(
                     user_providers={
@@ -979,51 +979,51 @@ class TestLocalOllamaModelDiscovery:
 
         row = next(row for row in rows if row["slug"] == "local-llm")
         assert row["models"] == ["curated-only"]
-        assert "/api/tags" not in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" not in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_picker_custom_provider_group_discovers_configured_ollama_root(self):
-        """custom_providers entries with no explicit model list should use /api/tags for Ollama roots."""
+    def test_picker_custom_provider_group_discovers_configured_vendorx_root(self):
+        """custom_providers entries with no explicit model list should use /api/tags for Vendorx roots."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 rows = list_authenticated_providers(
                     user_providers={},
-                    custom_providers=[{"name": "Local Ollama", "base_url": base_url}],
+                    custom_providers=[{"name": "Local Vendorx", "base_url": base_url}],
                     max_models=10,
                 )
         finally:
             server.shutdown()
 
-        row = next(row for row in rows if row["name"] == "Local Ollama")
-        assert row["models"] == ["qwen3:1.7b", "llama3.2:1b"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        row = next(row for row in rows if row["name"] == "Local Vendorx")
+        assert row["models"] == ["vendorag3:1.7b", "llama3.2:1b"]
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_picker_custom_provider_saved_model_still_discovers_ollama_tags(self):
+    def test_picker_custom_provider_saved_model_still_discovers_vendorx_tags(self):
         """Singular model: is an active choice, not a native-catalog restriction."""
         from hermes_cli.model_switch import list_authenticated_providers
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}/v1"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 rows = list_authenticated_providers(
                     user_providers={},
                     custom_providers=[
                         {
-                            "name": "Local Ollama",
+                            "name": "Local Vendorx",
                             "base_url": base_url,
-                            "model": "qwen3:1.7b",
+                            "model": "vendorag3:1.7b",
                         }
                     ],
                     max_models=10,
@@ -1031,38 +1031,38 @@ class TestLocalOllamaModelDiscovery:
         finally:
             server.shutdown()
 
-        row = next(row for row in rows if row["name"] == "Local Ollama")
-        assert row["models"] == ["qwen3:1.7b", "llama3.2:1b"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        row = next(row for row in rows if row["name"] == "Local Vendorx")
+        assert row["models"] == ["vendorag3:1.7b", "llama3.2:1b"]
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_picker_custom_provider_group_verifies_ambiguous_ollama_port(self):
+    def test_picker_custom_provider_group_verifies_ambiguous_vendorx_port(self):
         """Generated custom provider slugs should not block verified :11434 /api/tags discovery."""
         from hermes_cli.model_switch import list_authenticated_providers
 
         with patch("hermes_cli.config.load_config", return_value={"providers": {}}), patch(
-            "hermes_cli.models_local.probe_ollama_local_models",
-            return_value=["qwen3:1.7b"],
+            "hermes_cli.models_local.probe_vendorx_local_models",
+            return_value=["vendorag3:1.7b"],
         ), patch("hermes_cli.models.fetch_api_models", return_value=[]) as fetch_api:
             rows = list_authenticated_providers(
                 user_providers={},
-                custom_providers=[{"name": "Local Ollama", "base_url": "http://127.0.0.1:11434/v1"}],
+                custom_providers=[{"name": "Local Vendorx", "base_url": "http://127.0.0.1:11434/v1"}],
                 max_models=10,
             )
 
-        row = next(row for row in rows if row["name"] == "Local Ollama")
-        assert row["models"] == ["qwen3:1.7b"]
+        row = next(row for row in rows if row["name"] == "Local Vendorx")
+        assert row["models"] == ["vendorag3:1.7b"]
         fetch_api.assert_not_called()
 
-    def test_model_validation_uses_ollama_api_tags_for_ollama_provider(self):
-        """`/model` validation for provider=ollama should not probe `/models`."""
+    def test_model_validation_uses_vendorx_api_tags_for_vendorx_provider(self):
+        """`/model` validation for provider=vendorx should not probe `/models`."""
         from hermes_cli.models_validate import validate_requested_model
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         try:
             result = validate_requested_model(
-                "qwen3:1.7b",
-                "ollama",
+                "vendorag3:1.7b",
+                "vendorx",
                 base_url=f"http://127.0.0.1:{port}",
             )
         finally:
@@ -1074,26 +1074,26 @@ class TestLocalOllamaModelDiscovery:
             "recognized": True,
             "message": None,
         }
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_model_validation_ollama_cloud_config_does_not_use_local_tags(self):
-        """provider=ollama with a cloud base URL should not fall into local /api/tags."""
+    def test_model_validation_vendorx_cloud_config_does_not_use_local_tags(self):
+        """provider=vendorx with a cloud base URL should not fall into local /api/tags."""
         from hermes_cli.models_validate import validate_requested_model
 
         with patch(
             "hermes_cli.config.load_config",
-            return_value={"providers": {"ollama": {"base_url": "https://ollama.com/v1"}}},
-        ), patch("hermes_cli.models_local.probe_ollama_local_models") as probe_ollama, patch(
+            return_value={"providers": {"vendorx": {"base_url": "https://vendorx.com/v1"}}},
+        ), patch("hermes_cli.models_local.probe_vendorx_local_models") as probe_vendorx, patch(
             "hermes_cli.models.probe_api_models",
             return_value={
-                "models": ["qwen3:1.7b"],
-                "probed_url": "https://ollama.com/v1/models",
+                "models": ["vendorag3:1.7b"],
+                "probed_url": "https://vendorx.com/v1/models",
             },
         ):
-            result = validate_requested_model("qwen3:1.7b", "ollama")
+            result = validate_requested_model("vendorag3:1.7b", "vendorx")
 
-        probe_ollama.assert_not_called()
+        probe_vendorx.assert_not_called()
         assert result == {
             "accepted": True,
             "persist": True,
@@ -1101,16 +1101,16 @@ class TestLocalOllamaModelDiscovery:
             "message": None,
         }
 
-    def test_model_validation_uses_ollama_api_tags_for_matching_custom_endpoint(self):
-        """Current-provider `custom` on the configured Ollama URL should use `/api/tags`."""
+    def test_model_validation_uses_vendorx_api_tags_for_matching_custom_endpoint(self):
+        """Current-provider `custom` on the configured Vendorx URL should use `/api/tags`."""
         from hermes_cli.models_validate import validate_requested_model
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 result = validate_requested_model(
                     "llama3.2:1b",
@@ -1124,22 +1124,22 @@ class TestLocalOllamaModelDiscovery:
         assert result["persist"] is True
         assert result["recognized"] is True
         assert result["message"] is None
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_model_validation_empty_ollama_tags_does_not_fall_back_to_models(self):
+    def test_model_validation_empty_vendorx_tags_does_not_fall_back_to_models(self):
         """Reachable but empty /api/tags should not produce a misleading /models warning."""
         from hermes_cli.models_validate import validate_requested_model
 
-        server, port = _start_fake_ollama_server(models=[])
+        server, port = _start_fake_vendorx_server(models=[])
         base_url = f"http://127.0.0.1:{port}"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ):
                 result = validate_requested_model(
-                    "qwen3:1.7b",
+                    "vendorag3:1.7b",
                     "custom",
                     base_url=base_url,
                 )
@@ -1151,19 +1151,19 @@ class TestLocalOllamaModelDiscovery:
         assert result["recognized"] is False
         assert "/api/tags" in result["message"]
         assert "/models" not in result["message"]
-        assert "/api/tags" in _FakeOllamaTagsHandler.paths_seen
-        assert "/v1/models" not in _FakeOllamaTagsHandler.paths_seen
+        assert "/api/tags" in _FakeVendorxTagsHandler.paths_seen
+        assert "/v1/models" not in _FakeVendorxTagsHandler.paths_seen
 
-    def test_switch_model_on_current_ollama_custom_endpoint_keeps_base_url(self):
-        """Mid-session `/model` on local Ollama must not re-resolve custom to another provider."""
+    def test_switch_model_on_current_vendorx_custom_endpoint_keeps_base_url(self):
+        """Mid-session `/model` on local Vendorx must not re-resolve custom to another provider."""
         from hermes_cli.model_switch import switch_model
 
-        server, port = _start_fake_ollama_server()
+        server, port = _start_fake_vendorx_server()
         base_url = f"http://127.0.0.1:{port}"
         try:
             with patch(
                 "hermes_cli.config.load_config",
-                return_value={"providers": {"ollama": {"base_url": base_url}}},
+                return_value={"providers": {"vendorx": {"base_url": base_url}}},
             ), patch(
                 "hermes_cli.model_switch.get_model_info",
                 return_value=None,
@@ -1171,10 +1171,10 @@ class TestLocalOllamaModelDiscovery:
                 result = switch_model(
                     raw_input="llama3.2:1b",
                     current_provider="custom",
-                    current_model="qwen3:1.7b",
+                    current_model="vendorag3:1.7b",
                     current_base_url=base_url,
                     current_api_key="no-key-required",
-                    user_providers={"ollama": {"base_url": base_url}},
+                    user_providers={"vendorx": {"base_url": base_url}},
                     custom_providers=[],
                 )
         finally:
@@ -1186,8 +1186,8 @@ class TestLocalOllamaModelDiscovery:
         assert result.base_url == base_url
         assert result.warning_message == ""
 
-    def test_switch_model_on_non_ollama_custom_endpoint_still_resolves_runtime(self):
-        """The Ollama base-url preservation path must not change ordinary custom endpoints."""
+    def test_switch_model_on_non_vendorx_custom_endpoint_still_resolves_runtime(self):
+        """The Vendorx base-url preservation path must not change ordinary custom endpoints."""
         from hermes_cli.model_switch import switch_model
 
         with patch(
@@ -1223,12 +1223,12 @@ class TestLocalOllamaModelDiscovery:
         assert result.base_url == "https://custom.example/v1"
         assert result.api_key == "new-key"
 
-    def test_switch_model_ollama_precheck_runtime_error_falls_back_to_runtime_resolution(self):
+    def test_switch_model_vendorx_precheck_runtime_error_falls_back_to_runtime_resolution(self):
         """A native-catalog precheck failure should not abort ordinary /model switching."""
         from hermes_cli.model_switch import switch_model
 
         with patch(
-            "hermes_cli.models_local.should_use_ollama_native_catalog",
+            "hermes_cli.models_local.should_use_vendorx_native_catalog",
             side_effect=RuntimeError("config unavailable"),
         ), patch(
             "hermes_cli.runtime_provider.resolve_runtime_provider",
@@ -1263,135 +1263,135 @@ class TestLocalOllamaModelDiscovery:
         assert result.base_url == "https://custom.example/v1"
         assert result.api_key == "new-key"
 
-    def test_ollama_root_matching_is_case_insensitive_for_hostnames(self):
-        from hermes_cli.models_local import _same_ollama_native_root
+    def test_vendorx_root_matching_is_case_insensitive_for_hostnames(self):
+        from hermes_cli.models_local import _same_vendorx_native_root
 
-        assert _same_ollama_native_root(
-            "HTTP://OLLAMA.EXAMPLE:11434/v1",
-            "http://ollama.example:11434",
+        assert _same_vendorx_native_root(
+            "HTTP://VENDORX.EXAMPLE:11434/v1",
+            "http://vendorx.example:11434",
         ) is True
 
-    def test_ollama_host_environment_forms_are_normalized(self, monkeypatch):
-        from hermes_cli.models import _get_ollama_base_url, _root_for_ollama_native_api
+    def test_vendorx_host_environment_forms_are_normalized(self, monkeypatch):
+        from hermes_cli.models import _get_vendorx_base_url, _root_for_vendorx_native_api
 
-        monkeypatch.setenv("OLLAMA_HOST", "0.0.0.0")
-        assert _root_for_ollama_native_api(_get_ollama_base_url()) == "http://0.0.0.0:11434"
-        monkeypatch.setenv("OLLAMA_HOST", ":22434")
-        assert _root_for_ollama_native_api(_get_ollama_base_url()) == "http://127.0.0.1:22434"
-        monkeypatch.setenv("OLLAMA_HOST", "::1")
-        assert _root_for_ollama_native_api(_get_ollama_base_url()) == "http://[::1]:11434"
-        monkeypatch.setenv("OLLAMA_HOST", "[::1]")
-        assert _root_for_ollama_native_api(_get_ollama_base_url()) == "http://[::1]:11434"
-        monkeypatch.setenv("OLLAMA_HOST", "http://ollama.example")
-        assert _get_ollama_base_url() == "http://ollama.example:11434"
-        monkeypatch.setenv("OLLAMA_HOST", "http://user:pass@ollama.example")
-        assert _get_ollama_base_url() == "http://user:pass@ollama.example:11434"
-        assert _root_for_ollama_native_api("http://ollama.example/api/tags") == "http://ollama.example"
+        monkeypatch.setenv("VENDORX_HOST", "0.0.0.0")
+        assert _root_for_vendorx_native_api(_get_vendorx_base_url()) == "http://0.0.0.0:11434"
+        monkeypatch.setenv("VENDORX_HOST", ":22434")
+        assert _root_for_vendorx_native_api(_get_vendorx_base_url()) == "http://127.0.0.1:22434"
+        monkeypatch.setenv("VENDORX_HOST", "::1")
+        assert _root_for_vendorx_native_api(_get_vendorx_base_url()) == "http://[::1]:11434"
+        monkeypatch.setenv("VENDORX_HOST", "[::1]")
+        assert _root_for_vendorx_native_api(_get_vendorx_base_url()) == "http://[::1]:11434"
+        monkeypatch.setenv("VENDORX_HOST", "http://vendorx.example")
+        assert _get_vendorx_base_url() == "http://vendorx.example:11434"
+        monkeypatch.setenv("VENDORX_HOST", "http://user:pass@vendorx.example")
+        assert _get_vendorx_base_url() == "http://user:pass@vendorx.example:11434"
+        assert _root_for_vendorx_native_api("http://vendorx.example/api/tags") == "http://vendorx.example"
 
-    def test_ollama_failed_probe_is_cached_briefly(self):
+    def test_vendorx_failed_probe_is_cached_briefly(self):
         from hermes_cli import models
 
-        models._OLLAMA_LOCAL_MODELS_CACHE.clear()
-        models._OLLAMA_LOCAL_PROBE_FAILURE_CACHE.clear()
+        models._VENDORX_LOCAL_MODELS_CACHE.clear()
+        models._VENDORX_LOCAL_PROBE_FAILURE_CACHE.clear()
         with patch(
             "hermes_cli.models._urlopen_model_catalog_request",
             side_effect=OSError("offline"),
         ) as request:
-            assert models_local.probe_ollama_local_models("http://127.0.0.1:19999") is None
-            assert models_local.probe_ollama_local_models("http://127.0.0.1:19999") is None
+            assert models_local.probe_vendorx_local_models("http://127.0.0.1:19999") is None
+            assert models_local.probe_vendorx_local_models("http://127.0.0.1:19999") is None
         request.assert_called_once()
 
-    def test_empty_ollama_catalog_does_not_resurrect_stale_disk_models(self):
+    def test_empty_vendorx_catalog_does_not_resurrect_stale_disk_models(self):
         from hermes_cli import models
 
         base_url = "http://127.0.0.1:11434"
-        probe_key = models._ollama_probe_cache_key(base_url, None)
-        models._OLLAMA_LOCAL_PROBE_REACHABLE[probe_key] = True
+        probe_key = models._vendorx_probe_cache_key(base_url, None)
+        models._VENDORX_LOCAL_PROBE_REACHABLE[probe_key] = True
         try:
             with patch.object(
                 models,
                 "_load_provider_models_cache",
-                return_value={"ollama": {"fp": "same", "at": 0, "models": ["stale:model"]}},
+                return_value={"vendorx": {"fp": "same", "at": 0, "models": ["stale:model"]}},
             ), patch.object(models, "_save_provider_models_cache"), patch.object(
                 models, "_credential_fingerprint", return_value="same"
             ), patch.object(models, "provider_model_ids", return_value=[]), patch.object(
-                models, "_get_ollama_base_url", return_value=base_url
-            ), patch.object(models_local, "_get_ollama_request_headers", return_value={}):
-                assert models.cached_provider_model_ids("ollama") == []
+                models, "_get_vendorx_base_url", return_value=base_url
+            ), patch.object(models_local, "_get_vendorx_request_headers", return_value={}):
+                assert models.cached_provider_model_ids("vendorx") == []
         finally:
-            models._OLLAMA_LOCAL_PROBE_REACHABLE.pop(probe_key, None)
+            models._VENDORX_LOCAL_PROBE_REACHABLE.pop(probe_key, None)
 
-    def test_failed_ollama_catalog_preserves_stale_disk_models(self):
+    def test_failed_vendorx_catalog_preserves_stale_disk_models(self):
         from hermes_cli import models
 
         base_url = "http://127.0.0.1:11434"
-        probe_key = models._ollama_probe_cache_key(base_url, None)
-        models._OLLAMA_LOCAL_PROBE_REACHABLE[probe_key] = False
+        probe_key = models._vendorx_probe_cache_key(base_url, None)
+        models._VENDORX_LOCAL_PROBE_REACHABLE[probe_key] = False
         try:
             with patch.object(
                 models,
                 "_load_provider_models_cache",
-                return_value={"ollama": {"fp": "same", "at": 0, "models": ["stale:model"]}},
+                return_value={"vendorx": {"fp": "same", "at": 0, "models": ["stale:model"]}},
             ), patch.object(models, "_save_provider_models_cache"), patch.object(
                 models, "_credential_fingerprint", return_value="same"
             ), patch.object(models, "provider_model_ids", return_value=[]), patch.object(
-                models, "_get_ollama_base_url", return_value=base_url
-            ), patch.object(models_local, "_get_ollama_request_headers", return_value={}):
-                assert models.cached_provider_model_ids("ollama") == ["stale:model"]
+                models, "_get_vendorx_base_url", return_value=base_url
+            ), patch.object(models_local, "_get_vendorx_request_headers", return_value={}):
+                assert models.cached_provider_model_ids("vendorx") == ["stale:model"]
         finally:
-            models._OLLAMA_LOCAL_PROBE_REACHABLE.pop(probe_key, None)
+            models._VENDORX_LOCAL_PROBE_REACHABLE.pop(probe_key, None)
 
-    def test_ollama_native_request_uses_redirect_safe_catalog_helper(self):
+    def test_vendorx_native_request_uses_redirect_safe_catalog_helper(self):
         from hermes_cli import models
 
         response = MagicMock()
-        response.read.return_value = b'{"models": [{"name": "qwen3:1.7b"}]}'
+        response.read.return_value = b'{"models": [{"name": "vendorag3:1.7b"}]}'
         response.__enter__.return_value = response
         with patch.object(
             models, "_urlopen_model_catalog_request", return_value=response
         ) as request:
-            assert models_local.fetch_ollama_local_models("http://127.0.0.1:11434") == [
-                "qwen3:1.7b"
+            assert models_local.fetch_vendorx_local_models("http://127.0.0.1:11434") == [
+                "vendorag3:1.7b"
             ]
         request.assert_called_once()
 
-    def test_validation_with_nonmatching_ollama_root_does_not_forward_config_headers(self):
+    def test_validation_with_nonmatching_vendorx_root_does_not_forward_config_headers(self):
 
         with patch(
             "hermes_cli.config.load_config",
             return_value={
                 "providers": {
-                    "ollama": {
-                        "base_url": "https://ollama.internal/v1",
+                    "vendorx": {
+                        "base_url": "https://vendorx.internal/v1",
                         "extra_headers": {"Authorization": "Bearer secret"},
                     }
                 }
             },
-        ), patch.object(models_local, "should_use_ollama_native_catalog", return_value=True), patch.object(models_local, "probe_ollama_local_models", return_value=[]
+        ), patch.object(models_local, "should_use_vendorx_native_catalog", return_value=True), patch.object(models_local, "probe_vendorx_local_models", return_value=[]
         ) as probe:
             models_validate.validate_requested_model(
-                "qwen3:1.7b",
-                "ollama",
+                "vendorag3:1.7b",
+                "vendorx",
                 base_url="https://other.internal/v1",
             )
             assert probe.call_args.kwargs["headers"] == {}
             models_validate.validate_requested_model(
-                "qwen3:1.7b",
-                "ollama",
+                "vendorag3:1.7b",
+                "vendorx",
                 base_url="https://other.internal/v1",
                 headers={"X-Endpoint-Token": "explicit"},
             )
             assert probe.call_args.kwargs["headers"] == {"X-Endpoint-Token": "explicit"}
 
 
-    def test_switch_model_direct_ollama_alias_preserves_matching_origin_api_key(self):
+    def test_switch_model_direct_vendorx_alias_preserves_matching_origin_api_key(self):
         from hermes_cli import model_switch
 
-        base_url = "https://ollama.internal/v1"
+        base_url = "https://vendorx.internal/v1"
         original_aliases = dict(model_switch.DIRECT_ALIASES)
         model_switch.DIRECT_ALIASES.clear()
-        model_switch.DIRECT_ALIASES["remote-qwen"] = model_switch.DirectAlias(
-            model="qwen3:1.7b", provider="ollama", base_url=base_url
+        model_switch.DIRECT_ALIASES["remote-vendorag"] = model_switch.DirectAlias(
+            model="vendorag3:1.7b", provider="vendorx", base_url=base_url
         )
         try:
             with patch.object(model_switch, "get_model_info", return_value=None), patch(
@@ -1402,11 +1402,11 @@ class TestLocalOllamaModelDiscovery:
                 return_value={"accepted": True, "persist": True, "recognized": True, "message": ""},
             ):
                 result = model_switch.switch_model(
-                    raw_input="remote-qwen",
-                    current_provider="openrouter",
+                    raw_input="remote-vendorag",
+                    current_provider="vendorc",
                     current_model="old-model",
                     current_api_key="stale-other-endpoint-key",
-                    user_providers={"ollama": {"base_url": base_url, "api_key": "secret"}},
+                    user_providers={"vendorx": {"base_url": base_url, "api_key": "secret"}},
                     custom_providers=[],
                 )
         finally:
@@ -1414,17 +1414,17 @@ class TestLocalOllamaModelDiscovery:
             model_switch.DIRECT_ALIASES.update(original_aliases)
 
         assert config_provider.call_args is not None, result
-        assert config_provider.call_args.args == ("ollama",), config_provider.call_args
+        assert config_provider.call_args.args == ("vendorx",), config_provider.call_args
         assert result.success is True
         assert result.api_key == "secret", result
 
-    def test_switch_model_direct_ollama_alias_clears_different_origin_api_key(self):
+    def test_switch_model_direct_vendorx_alias_clears_different_origin_api_key(self):
         from hermes_cli import model_switch
 
         original_aliases = dict(model_switch.DIRECT_ALIASES)
         model_switch.DIRECT_ALIASES.clear()
-        model_switch.DIRECT_ALIASES["other-qwen"] = model_switch.DirectAlias(
-            model="qwen3:1.7b", provider="ollama", base_url="https://other.internal/v1"
+        model_switch.DIRECT_ALIASES["other-vendorag"] = model_switch.DirectAlias(
+            model="vendorag3:1.7b", provider="vendorx", base_url="https://other.internal/v1"
         )
         try:
             with patch.object(model_switch, "get_model_info", return_value=None), patch(
@@ -1432,12 +1432,12 @@ class TestLocalOllamaModelDiscovery:
                 return_value={"accepted": True, "persist": True, "recognized": True, "message": ""},
             ):
                 result = model_switch.switch_model(
-                    raw_input="other-qwen",
+                    raw_input="other-vendorag",
                     current_provider="custom",
                     current_model="old-model",
                     user_providers={
-                        "ollama": {
-                            "base_url": "https://ollama.internal/v1",
+                        "vendorx": {
+                            "base_url": "https://vendorx.internal/v1",
                             "api_key": "secret",
                         }
                     },
@@ -1451,8 +1451,8 @@ class TestLocalOllamaModelDiscovery:
         assert result.api_key == "no-key-required"
 
 
-class TestOpenRouterCatalogDiskCache:
-    """A cold process must serve the curated OpenRouter picker list from disk within the TTL and
+class TestVendorcCatalogDiskCache:
+    """A cold process must serve the curated Vendorc picker list from disk within the TTL and
     fall through to the live fetch when the snapshot is expired or corrupt."""
 
     @staticmethod
@@ -1465,37 +1465,37 @@ class TestOpenRouterCatalogDiskCache:
             return payload["data"], {m["id"]: m for m in payload["data"]}
 
         monkeypatch.setattr(_models_mod, "_fetch_live_catalog_index", fake_index)
-        monkeypatch.setattr("hermes_cli.model_catalog.get_curated_openrouter_models",
+        monkeypatch.setattr("hermes_cli.model_catalog.get_curated_vendorc_models",
                             lambda: [("a/one", "")])
 
     def test_fresh_snapshot_serves_cold_process_without_network(self, monkeypatch, tmp_path):
         calls = []
         self._install_network(monkeypatch, calls)
-        first = fetch_openrouter_models()
-        assert calls and _models_mod._openrouter_catalog_disk_path().is_file()
+        first = fetch_vendorc_models()
+        assert calls and _models_mod._vendorc_catalog_disk_path().is_file()
 
         calls.clear()
-        assert fetch_openrouter_models() == first
+        assert fetch_vendorc_models() == first
         assert calls == []
 
     def test_expired_or_corrupt_snapshot_falls_through_to_fetch(self, monkeypatch, tmp_path):
         calls = []
         self._install_network(monkeypatch, calls)
-        path = _models_mod._openrouter_catalog_disk_path()
+        path = _models_mod._vendorc_catalog_disk_path()
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        stale = time.time() - _models_mod._openrouter_catalog_disk_ttl() - 1
+        stale = time.time() - _models_mod._vendorc_catalog_disk_ttl() - 1
         path.write_text(json.dumps({"fetched_at": stale, "curated": [["old/model", ""]]}))
-        assert fetch_openrouter_models() == [("a/one", "free")]
+        assert fetch_vendorc_models() == [("a/one", "free")]
         assert len(calls) == 1
 
         path.write_text("{not json")
-        assert fetch_openrouter_models() == [("a/one", "free")]
+        assert fetch_vendorc_models() == [("a/one", "free")]
         assert len(calls) == 2
 
 
-class TestAzureFoundryPickerCatalog:
-    """``/model azure-foundry`` lists the resource's live ``/models`` ids (#27989).
+class TestVendorpFoundryPickerCatalog:
+    """``/model vendorp-foundry`` lists the resource's live ``/models`` ids (#27989).
 
     Deployments are per-resource and the plugin profile ships ``base_url=""``, so the generic
     profile fetch never fires; the picker used to fall through to the static ``[]``.
@@ -1505,37 +1505,37 @@ class TestAzureFoundryPickerCatalog:
         seen = {}
 
         def fake_runtime(*, requested_provider, model_cfg, **_):
-            return {"base_url": "https://r.openai.azure.com/openai/v1/", "api_key": "k"}
+            return {"base_url": "https://r.openai.vendorp.com/openai/v1/", "api_key": "k"}
 
         def fake_probe(base_url, credential, **_):
             seen.update(base_url=base_url, credential=credential)
-            return True, ["gpt-5.4", "kimi-k2.6"]
+            return True, ["gpt-5.4", "vendoraf-k2.6"]
 
-        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_azure_foundry_runtime", fake_runtime)
-        monkeypatch.setattr("hermes_cli.azure_detect._probe_openai_models", fake_probe)
-        assert _models_mod.provider_model_ids("azure-foundry", force_refresh=True) == ["gpt-5.4", "kimi-k2.6"]
-        assert seen == {"base_url": "https://r.openai.azure.com/openai/v1", "credential": "k"}
+        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_vendorp_foundry_runtime", fake_runtime)
+        monkeypatch.setattr("hermes_cli.vendorp_detect._probe_openai_models", fake_probe)
+        assert _models_mod.provider_model_ids("vendorp-foundry", force_refresh=True) == ["gpt-5.4", "vendoraf-k2.6"]
+        assert seen == {"base_url": "https://r.openai.vendorp.com/openai/v1", "credential": "k"}
 
     def test_probe_miss_or_resolver_error_keeps_the_empty_static_catalog(self, monkeypatch):
-        monkeypatch.setattr("hermes_cli.azure_detect._probe_openai_models", lambda *a, **k: (False, []))
-        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_azure_foundry_runtime",
-                            lambda **_: {"base_url": "https://r.services.ai.azure.com/anthropic", "api_key": "k"})
-        assert _models_mod.provider_model_ids("azure-foundry", force_refresh=True) == []
+        monkeypatch.setattr("hermes_cli.vendorp_detect._probe_openai_models", lambda *a, **k: (False, []))
+        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_vendorp_foundry_runtime",
+                            lambda **_: {"base_url": "https://r.services.ai.vendorp.com/vendora", "api_key": "k"})
+        assert _models_mod.provider_model_ids("vendorp-foundry", force_refresh=True) == []
 
         def raising(**_):
-            raise RuntimeError("Azure Foundry requires a base URL")
+            raise RuntimeError("Vendorp Foundry requires a base URL")
 
-        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_azure_foundry_runtime", raising)
-        assert _models_mod.provider_model_ids("azure-foundry", force_refresh=True) == []
+        monkeypatch.setattr("hermes_cli.runtime_provider._resolve_vendorp_foundry_runtime", raising)
+        assert _models_mod.provider_model_ids("vendorp-foundry", force_refresh=True) == []
 
     def test_disk_cache_fingerprint_tracks_the_configured_resource(self, monkeypatch):
         """The wizard writes only ``model.base_url``; switching resource with the same key must not
         serve the previous resource's catalog for the TTL window (same rule as openai's effective_base)."""
-        monkeypatch.delenv("AZURE_FOUNDRY_API_KEY", raising=False)
-        monkeypatch.delenv("AZURE_FOUNDRY_BASE_URL", raising=False)
+        monkeypatch.delenv("VENDORP_FOUNDRY_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORP_FOUNDRY_BASE_URL", raising=False)
         monkeypatch.setattr(_models_mod, "_get_model_config_dict",
-                            lambda: {"provider": "azure-foundry", "base_url": "https://a.openai.azure.com/openai/v1"})
-        fp_a = _models_mod._credential_fingerprint("azure-foundry")
+                            lambda: {"provider": "vendorp-foundry", "base_url": "https://a.openai.vendorp.com/openai/v1"})
+        fp_a = _models_mod._credential_fingerprint("vendorp-foundry")
         monkeypatch.setattr(_models_mod, "_get_model_config_dict",
-                            lambda: {"provider": "azure-foundry", "base_url": "https://b.openai.azure.com/openai/v1"})
-        assert _models_mod._credential_fingerprint("azure-foundry") != fp_a
+                            lambda: {"provider": "vendorp-foundry", "base_url": "https://b.openai.vendorp.com/openai/v1"})
+        assert _models_mod._credential_fingerprint("vendorp-foundry") != fp_a

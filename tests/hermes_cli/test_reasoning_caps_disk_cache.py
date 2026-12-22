@@ -24,12 +24,12 @@ from hermes_cli import models_reasoning_caps
 _CATALOG = json.dumps({
     "data": [
         {
-            "id": "deepseek/deepseek-v4-pro",
+            "id": "vendorad/vendorad-v4-pro",
             "supported_parameters": ["reasoning", "tools"],
             "reasoning": {"mandatory": False},
         },
         {
-            "id": "arcee-ai/trinity-large-thinking",
+            "id": "vendorbm-ai/trinity-large-thinking",
             "supported_parameters": ["reasoning"],
             "reasoning": {"mandatory": True},
         },
@@ -59,15 +59,15 @@ def cold_process(monkeypatch):
         for name in (
             "_nous_reasoning_caps_cache",
             "_nous_reasoning_caps_failed_at",
-            "_openrouter_reasoning_caps_cache",
-            "_openrouter_reasoning_caps_failed_at",
+            "_vendorc_reasoning_caps_cache",
+            "_vendorc_reasoning_caps_failed_at",
         ):
             monkeypatch.setattr(models_mod, name, None)
         for name in (
             "_nous_caps_disk_checked",
             "_nous_caps_warm_started",
-            "_openrouter_caps_disk_checked",
-            "_openrouter_caps_warm_started",
+            "_vendorc_caps_disk_checked",
+            "_vendorc_caps_warm_started",
         ):
             monkeypatch.setattr(models_mod, name, False)
 
@@ -98,16 +98,16 @@ def test_fetched_catalog_answers_a_later_process_offline(
         lambda req, *, timeout: _response(_CATALOG),
     )
     assert models_reasoning_caps.nous_model_reasoning_capabilities(
-        "deepseek/deepseek-v4-pro", allow_fetch=True
+        "vendorad/vendorad-v4-pro", allow_fetch=True
     ) is not None
 
     cold_process()
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
 
-    caps = models_reasoning_caps.nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro")
+    caps = models_reasoning_caps.nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro")
     assert caps["mandatory"] is False
     mandatory = models_reasoning_caps.nous_model_reasoning_capabilities(
-        "arcee-ai/trinity-large-thinking"
+        "vendorbm-ai/trinity-large-thinking"
     )
     assert mandatory["mandatory"] is True
 
@@ -115,7 +115,7 @@ def test_fetched_catalog_answers_a_later_process_offline(
 def test_mirror_is_keyed_by_catalog_url(cold_process, offline, monkeypatch):
     """One catalog's verdicts must never answer for another's.
 
-    The Portal and OpenRouter list different models, and a staging Portal
+    The Portal and Vendorc list different models, and a staging Portal
     answering for production would decide the reasoning-mandatory question for
     the wrong deployment.
     """
@@ -124,14 +124,14 @@ def test_mirror_is_keyed_by_catalog_url(cold_process, offline, monkeypatch):
         lambda req, *, timeout: _response(_CATALOG),
     )
     models_reasoning_caps.nous_model_reasoning_capabilities(
-        "deepseek/deepseek-v4-pro", allow_fetch=True
+        "vendorad/vendorad-v4-pro", allow_fetch=True
     )
 
     cold_process()
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
 
-    assert models_reasoning_caps.openrouter_model_reasoning_capabilities(
-        "deepseek/deepseek-v4-pro"
+    assert models_reasoning_caps.vendorc_model_reasoning_capabilities(
+        "vendorad/vendorad-v4-pro"
     ) is None
 
 
@@ -143,7 +143,7 @@ def test_staging_portal_does_not_read_productions_mirror(
         lambda req, *, timeout: _response(_CATALOG),
     )
     models_reasoning_caps.nous_model_reasoning_capabilities(
-        "deepseek/deepseek-v4-pro", allow_fetch=True
+        "vendorad/vendorad-v4-pro", allow_fetch=True
     )
 
     cold_process()
@@ -151,7 +151,7 @@ def test_staging_portal_does_not_read_productions_mirror(
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
 
     assert models_reasoning_caps.nous_model_reasoning_capabilities(
-        "deepseek/deepseek-v4-pro"
+        "vendorad/vendorad-v4-pro"
     ) is None
 
 
@@ -163,7 +163,7 @@ def test_stale_copy_is_still_served(cold_process, offline, monkeypatch):
     """
     url = models_reasoning_caps.nous_catalog_url()
     models_reasoning_caps._save_reasoning_caps_disk(
-        url, {"deepseek/deepseek-v4-pro": {"supports_reasoning": True, "mandatory": False}}
+        url, {"vendorad/vendorad-v4-pro": {"supports_reasoning": True, "mandatory": False}}
     )
     raw = json.loads(models_reasoning_caps._reasoning_caps_disk_path().read_text())
     raw[url]["ts"] = 0  # epoch — far past any TTL
@@ -172,7 +172,7 @@ def test_stale_copy_is_still_served(cold_process, offline, monkeypatch):
     cold_process()
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
 
-    caps = models_reasoning_caps.nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro")
+    caps = models_reasoning_caps.nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro")
     assert caps["mandatory"] is False
 
 
@@ -183,7 +183,7 @@ def test_unreadable_mirror_degrades_to_unknown(cold_process, offline, monkeypatc
     path.write_text("{ this is not json")
 
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
-    assert models_reasoning_caps.nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro") is None
+    assert models_reasoning_caps.nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro") is None
 
 
 def test_pricing_fetch_seeds_the_mirror(cold_process, offline, monkeypatch):
@@ -205,7 +205,7 @@ def test_pricing_fetch_seeds_the_mirror(cold_process, offline, monkeypatch):
     cold_process()
     monkeypatch.setattr(models_mod, "_urlopen_model_catalog_request", offline)
 
-    caps = models_reasoning_caps.nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro")
+    caps = models_reasoning_caps.nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro")
     assert caps is not None
 
 
@@ -231,6 +231,6 @@ def test_a_missing_mirror_is_looked_for_once_per_process(cold_process, monkeypat
     monkeypatch.setattr(models_reasoning_caps, "nous_catalog_url", _counting_url)
     monkeypatch.setattr(models_reasoning_caps, "_read_reasoning_caps_disk", _counting_read)
     for _ in range(5):
-        models_reasoning_caps.nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro")
+        models_reasoning_caps.nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro")
 
     assert counts == {"url": 1, "read": 1}

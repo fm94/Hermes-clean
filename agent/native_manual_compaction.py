@@ -53,7 +53,7 @@ def has_new_native_compaction_checkpoint(
 def _resolve_native_manual_route(
     agent: Any, *, force: bool, focus_topic: Optional[str],
 ) -> Optional[tuple[bool, bool, Any, list]]:
-    """Return ``(is_codex_backend, is_xai_responses, endpoint, context_management)`` when manual
+    """Return ``(is_codex_backend, is_vendorf_responses, endpoint, context_management)`` when manual
     ``/compress`` should try native ``compaction_trigger``, else ``None``."""
     if not force or (focus_topic or "").strip():
         return None
@@ -71,13 +71,13 @@ def _resolve_native_manual_route(
         return None
     from agent.codex_responses_adapter import classify_responses_route
 
-    is_codex_backend, is_xai_responses, endpoint = classify_responses_route(agent)
+    is_codex_backend, is_vendorf_responses, endpoint = classify_responses_route(agent)
     context_management = native_compaction_context_management(
-        agent, is_codex_backend=is_codex_backend, is_xai_responses=is_xai_responses, endpoint=endpoint,
+        agent, is_codex_backend=is_codex_backend, is_vendorf_responses=is_vendorf_responses, endpoint=endpoint,
     )
     if not context_management:
         return None
-    return is_codex_backend, is_xai_responses, endpoint, context_management
+    return is_codex_backend, is_vendorf_responses, endpoint, context_management
 
 
 def _extract_compaction_items(
@@ -160,7 +160,7 @@ def try_native_manual_compaction(
         if route is None:
             return None
 
-        is_codex_backend, is_xai_responses, endpoint, context_management = route
+        is_codex_backend, is_vendorf_responses, endpoint, context_management = route
         from agent.codex_responses_adapter import _classify_responses_issuer, _wire_model_identity
         from agent.codex_runtime import _consume_codex_event_stream
         from agent.memory_provider import spawn_context_thread
@@ -188,7 +188,7 @@ def try_native_manual_compaction(
             timeout=timeout,
             provider=getattr(agent, "provider", None),
             is_codex_backend=is_codex_backend,
-            is_xai_responses=is_xai_responses,
+            is_vendorf_responses=is_vendorf_responses,
             replay_encrypted_reasoning=True,
             context_management=context_management,
         )
@@ -198,7 +198,7 @@ def try_native_manual_compaction(
         resp_kwargs["input"] = input_items
 
         issuer_kind = _classify_responses_issuer(
-            is_xai_responses=is_xai_responses,
+            is_vendorf_responses=is_vendorf_responses,
             is_codex_backend=is_codex_backend,
             base_url=getattr(agent, "base_url", None),
             endpoint=endpoint,

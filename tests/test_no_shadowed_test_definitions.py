@@ -8,9 +8,9 @@ switches to the newer one's isolation rules.
 Both had already happened here:
 
 * ``tests/agent/test_auxiliary_client.py`` grew a second ``_clean_env``
-  ``autouse`` fixture alongside an NVIDIA feature. It replaced the original for
-  all 158 tests in the file, dropping the ``ANTHROPIC_API_KEY`` /
-  ``ANTHROPIC_TOKEN`` / ``CLAUDE_CODE_OAUTH_TOKEN`` env stripping and the
+  ``autouse`` fixture alongside an VENDORQ feature. It replaced the original for
+  all 158 tests in the file, dropping the ``VENDORA_API_KEY`` /
+  ``VENDORA_TOKEN`` / ``VENDORB_CODE_OAUTH_TOKEN`` env stripping and the
   ``_aux_unhealthy_*`` cache reset between tests. Individual tests had started
   clearing that cache by hand to work around it.
 * ``tests/gateway/test_mattermost.py`` had two copies of

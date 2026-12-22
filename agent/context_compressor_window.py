@@ -134,7 +134,7 @@ class CompactionWindowMixin:
 
         Otherwise ``_summary_placement`` merges the user-role summary into that later user turn while
         leaving the preceding ``assistant(tool_calls)`` / ``tool`` rows directly after ``system``,
-        which strict providers (Gemini native, Anthropic) reject with HTTP 400. Advancing the window
+        which strict providers (Vendord native, Vendora) reject with HTTP 400. Advancing the window
         lets the summarizer fold those pre-user tool rounds cleanly without data loss.
         """
         from agent.context_compressor import _template_visible_role

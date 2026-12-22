@@ -283,11 +283,11 @@ async def test_a_quoted_flag_value_spanning_lines_is_held_to_its_closing_quote(d
 
 
 @pytest.mark.asyncio
-async def test_a_zhipu_key_id_is_not_shown_while_the_key_arrives():
+async def test_a_vendorai_key_id_is_not_shown_while_the_key_arrives():
     # ``<32 hex>.<secret>``: no continuation probe completes the hex id, so it needs its own hold.
     key = "43c5fa52f8b2b19b8f89a0f8a8e9b2d1" + "." + "Q7mZ2xW9rT4kL8vB"
     adapter = _adapter()
-    await _stream(adapter, "Your zhipu key is ", *key, " - keep it safe.")
+    await _stream(adapter, "Your vendorai key is ", *key, " - keep it safe.")
     shown = [content for _op, _id, content in adapter.ops]
     assert not _raw_runs(shown, key[:32])
 

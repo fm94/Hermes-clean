@@ -4,13 +4,13 @@
 Background
 ----------
 On Windows, ``pwd -P`` inside Git Bash emits paths like
-``/c/Users/NVIDIA``. ``subprocess.Popen(..., cwd=...)`` only accepts
-native Windows paths (``C:\\Users\\NVIDIA``), and the validation done
+``/c/Users/VENDORQ``. ``subprocess.Popen(..., cwd=...)`` only accepts
+native Windows paths (``C:\\Users\\VENDORQ``), and the validation done
 by ``_resolve_safe_cwd`` was also checking the MSYS form against
 ``os.path.isdir``, which returns ``False`` on Windows. The combined
 effect was a warning logged on every single terminal call:
 
-    LocalEnvironment cwd '/c/Users/NVIDIA' is missing on disk;
+    LocalEnvironment cwd '/c/Users/VENDORQ' is missing on disk;
     falling back to '/' so terminal commands keep working.
 
 Platform gating
@@ -59,12 +59,12 @@ class TestMsysToWindowsPath:
     def test_noop_on_non_windows(self):
         # On a non-Windows host the function must never rewrite the path
         # — POSIX-style paths are real paths there.
-        assert _msys_to_windows_path("/c/Users/NVIDIA") == "/c/Users/NVIDIA"
+        assert _msys_to_windows_path("/c/Users/VENDORQ") == "/c/Users/VENDORQ"
         assert _msys_to_windows_path("/home/teknium") == "/home/teknium"
 
     @pytest.mark.platforms("windows")
     def test_translates_drive_path(self):
-        assert _msys_to_windows_path("/c/Users/NVIDIA") == r"C:\Users\NVIDIA"
+        assert _msys_to_windows_path("/c/Users/VENDORQ") == r"C:\Users\VENDORQ"
         assert _msys_to_windows_path("/d/Projects/foo bar") == r"D:\Projects\foo bar"
 
     @pytest.mark.platforms("windows")
@@ -79,7 +79,7 @@ class TestMsysToWindowsPath:
 class TestWindowsToMsysPath:
     @pytest.mark.platforms("linux")
     def test_noop_on_non_windows(self):
-        assert _windows_to_msys_path(r"C:\Users\NVIDIA") == r"C:\Users\NVIDIA"
+        assert _windows_to_msys_path(r"C:\Users\VENDORQ") == r"C:\Users\VENDORQ"
 
     @pytest.mark.platforms("windows")
     def test_does_not_translate_non_drive_path(self):

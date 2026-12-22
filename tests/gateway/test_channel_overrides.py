@@ -23,7 +23,7 @@ class TestGetChannelOverride:
                 Platform.DISCORD: PlatformConfig(
                     enabled=True,
                     channel_overrides={
-                        "999": ChannelOverride(model="openrouter/healer-alpha"),
+                        "999": ChannelOverride(model="vendorc/healer-alpha"),
                     },
                 ),
             },
@@ -32,8 +32,8 @@ class TestGetChannelOverride:
 
     def test_returns_override_when_channel_matches(self):
         ov = ChannelOverride(
-            model="openrouter/healer-alpha",
-            provider="openrouter",
+            model="vendorc/healer-alpha",
+            provider="vendorc",
             system_prompt="You are a summarizer.",
         )
         config = GatewayConfig(
@@ -46,8 +46,8 @@ class TestGetChannelOverride:
         )
         result = _get_channel_override(config, Platform.DISCORD, "1234567890")
         assert result is not None
-        assert result.model == "openrouter/healer-alpha"
-        assert result.provider == "openrouter"
+        assert result.model == "vendorc/healer-alpha"
+        assert result.provider == "vendorc"
         assert result.system_prompt == "You are a summarizer."
 
 
@@ -76,7 +76,7 @@ class TestResolveModelForChannel:
                 Platform.DISCORD: PlatformConfig(
                     enabled=True,
                     channel_overrides={
-                        "chan_1": ChannelOverride(model="anthropic/claude-opus-4.6"),
+                        "chan_1": ChannelOverride(model="vendora/vendorb-opus-4.6"),
                     },
                 ),
             },
@@ -84,7 +84,7 @@ class TestResolveModelForChannel:
         runner = object.__new__(GatewayRunner)
         runner.config = config
         model = runner._resolve_model_for_channel(Platform.DISCORD, "chan_1")
-        assert model == "anthropic/claude-opus-4.6"
+        assert model == "vendora/vendorb-opus-4.6"
 
 
 class TestGetSystemPromptForChannel:
@@ -119,7 +119,7 @@ class TestResolveSessionAgentRuntimePriority:
                     channel_overrides={
                         "chan_1": ChannelOverride(
                             model="channel/model",
-                            provider="openrouter",
+                            provider="vendorc",
                         ),
                     },
                 ),
@@ -132,17 +132,17 @@ class TestResolveSessionAgentRuntimePriority:
         )
         with patch("gateway.run._resolve_gateway_model", return_value="global/model"), \
              patch("gateway.run._resolve_runtime_agent_kwargs", return_value={
-                 "provider": "anthropic",
+                 "provider": "vendora",
                  "api_key": "k",
-                 "base_url": "https://api.anthropic.com",
+                 "base_url": "https://api.vendora.com",
                  "api_mode": "chat_completions",
              }), \
              patch(
                  "gateway.run._resolve_runtime_agent_kwargs_for_provider",
                  return_value={
-                     "provider": "openrouter",
+                     "provider": "vendorc",
                      "api_key": "k2",
-                     "base_url": "https://openrouter.ai/api/v1",
+                     "base_url": "https://vendorc.ai/api/v1",
                      "api_mode": "chat_completions",
                  },
              ):
@@ -151,6 +151,6 @@ class TestResolveSessionAgentRuntimePriority:
                 user_config={"model": {"default": "global/model"}},
             )
         assert model == "channel/model"
-        assert runtime["provider"] == "openrouter"
+        assert runtime["provider"] == "vendorc"
 
 

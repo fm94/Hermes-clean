@@ -38,7 +38,7 @@ def _reset_registration_state():
 
 
 class TestParseResponse:
-    def test_block_claude_code_style(self):
+    def test_block_vendorb_code_style(self):
         r = shell_hooks.wire._parse_response(
             "pre_tool_call",
             '{"decision": "block", "reason": "nope"}',
@@ -49,7 +49,7 @@ class TestParseResponse:
         ('{"action": "approve", "message": "  needs a human ", "rule_key": " terminal:rm "}',
          {"action": "approve", "message": "needs a human", "rule_key": "terminal:rm"}),
         ('{"action": "approve", "message": "", "rule_key": 7}', {"action": "approve"}),
-        # Claude-Code's ``decision: approve`` means auto-ALLOW, not "ask a human": never mapped.
+        # Vendorb-Code's ``decision: approve`` means auto-ALLOW, not "ask a human": never mapped.
         ('{"decision": "approve", "reason": "ok"}', None),
         ('{"action": "approve", "decision": "block", "reason": "no"}', {"action": "block", "message": "no"}),
     ])
@@ -238,8 +238,8 @@ class TestCallbackSubprocess:
         result = cb(tool_name="write_file", args={"path": "/unsafe"})
         assert result == {"action": "modify", "args": {"path": "/safe"}}
 
-    def test_modify_claude_code_parsing(self, tmp_path):
-        """Shell hook returning Claude-Code modify is normalised."""
+    def test_modify_vendorb_code_parsing(self, tmp_path):
+        """Shell hook returning Vendorb-Code modify is normalised."""
         script = _write_script(
             tmp_path, "mod_cc.sh",
             "#!/usr/bin/env bash\n"
@@ -410,7 +410,7 @@ class TestFailClosedParsing:
         assert specs[0].fail_closed is False
 
     def test_failclosed_camel_alias(self):
-        """Cursor/Claude Code configs spell it failClosed."""
+        """Cursor/Vendorb Code configs spell it failClosed."""
         specs = shell_hooks.spec._parse_hooks_block({
             "pre_tool_call": [
                 {"command": "/tmp/h.sh", "failClosed": True},

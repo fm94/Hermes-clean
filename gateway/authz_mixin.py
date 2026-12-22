@@ -295,7 +295,7 @@ class GatewayAuthorizationMixin:
         # Match the thread the send actually reaches. Where thread ids are global (not chat-scoped),
         # a thread id carries none of the origin's guild or parent, so only the origin's own thread
         # qualifies. A thread-less target is the origin thread only where the thread IS the chat
-        # (Discord: chat_id == thread_id); everywhere else (Feishu, Google Chat, Buzz, and the
+        # (Discord: chat_id == thread_id); everywhere else (Vendorbd, Google Chat, Buzz, and the
         # chat-scoped platforms) it is the chat's top level, which a thread-pinned route never
         # dispatches to the profile.
         if platform.value not in _CHAT_SCOPED_THREAD_PLATFORMS:
@@ -610,8 +610,8 @@ class GatewayAuthorizationMixin:
 
     def _adapter_flag(self, platform, name: str, profile) -> bool:
         """Adapter-declared boolean, False when unknown. ``authorization_is_upstream`` (relay: a trusted
-        authenticated upstream decides) is honored directly; ``enforces_own_access_policy`` (WeCom,
-        WhatsApp and plugin adapters such as Weixin and QQ Bot that gate at intake) is NOT "already authorized" — those adapters default to
+        authenticated upstream decides) is honored directly; ``enforces_own_access_policy`` (Vendorba,
+        WhatsApp and plugin adapters such as Vendoray and QQ Bot that gate at intake) is NOT "already authorized" — those adapters default to
         ``open``, so ``_is_user_authorized`` only trusts them under an actual ``allowlist`` policy."""
         if not platform:
             return False
@@ -643,7 +643,7 @@ class GatewayAuthorizationMixin:
     def _adapter_group_has_sender_allowlist(
         self, platform: Optional[Platform], chat_id: Optional[str], *, profile: Optional[str] = None
     ) -> bool:
-        """Whether a per-group sender allowlist (WeCom ``groups.<id>.allow_from``) gated this message:
+        """Whether a per-group sender allowlist (Vendorba ``groups.<id>.allow_from``) gated this message:
         a group may be open at the chat level while restricting senders, so reaching the gateway
         means the adapter already checked that list."""
         if not platform or not chat_id:

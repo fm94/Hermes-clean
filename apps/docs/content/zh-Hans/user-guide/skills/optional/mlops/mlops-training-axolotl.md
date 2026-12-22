@@ -21,7 +21,7 @@ Axolotl：基于 YAML 的 LLM 微调（LoRA、DPO、GRPO）。
 | 许可证 | MIT |
 | 依赖项 | `axolotl`, `torch`, `transformers`, `datasets`, `peft`, `accelerate`, `deepspeed` |
 | 平台 | linux, macos |
-| 标签 | `Fine-Tuning`, `Axolotl`, `LLM`, `LoRA`, `QLoRA`, `DPO`, `KTO`, `ORPO`, `GRPO`, `YAML`, `HuggingFace`, `DeepSpeed`, `Multimodal` |
+| 标签 | `Fine-Tuning`, `Axolotl`, `LLM`, `LoRA`, `QLoRA`, `DPO`, `KTO`, `ORPO`, `GRPO`, `YAML`, `Vendorm`, `DeepSpeed`, `Multimodal` |
 
 ## 参考：完整 SKILL.md
 

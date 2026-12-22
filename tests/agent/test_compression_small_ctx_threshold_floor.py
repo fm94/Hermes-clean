@@ -89,7 +89,7 @@ class TestSummaryBudgetEnvelope:
         """The summary budget is PROMPT GUIDANCE only ("Target ~N tokens").
 
         A wire-level max_tokens cap truncates summaries mid-section on the
-        Anthropic Messages / NVIDIA NIM paths (which forward the param), and
+        Vendora Messages / VENDORQ NIM paths (which forward the param), and
         thinking models burn the cap on reasoning before emitting the summary
         body — producing truncated or thinking-only summaries and compaction
         loops. The call must NOT carry max_tokens.

@@ -79,7 +79,7 @@ class TestStreamingAccumulator:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -124,7 +124,7 @@ class TestStreamingAccumulator:
         mock_create.return_value = mock_client
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -168,7 +168,7 @@ class TestStreamingAccumulator:
         mock_create.return_value = mock_client
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -215,7 +215,7 @@ class TestStreamingAccumulator:
         mock_create.return_value = mock_client
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -231,21 +231,21 @@ class TestStreamingAccumulator:
 
     @patch("run_agent.AIAgent._create_request_openai_client")
     @patch("run_agent.AIAgent._close_request_openai_client")
-    def test_native_gemini_endpoint_omits_stream_options(self, mock_close, mock_create):
-        """Google's native Gemini REST endpoint rejects OpenAI-only stream_options."""
+    def test_native_vendord_endpoint_omits_stream_options(self, mock_close, mock_create):
+        """Google's native Vendord REST endpoint rejects OpenAI-only stream_options."""
         from run_agent import AIAgent
 
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = iter([
-            _make_stream_chunk(content="Paris", finish_reason="stop", model="gemini"),
+            _make_stream_chunk(content="Paris", finish_reason="stop", model="vendord"),
         ])
         mock_create.return_value = mock_client
 
         agent = AIAgent(
             api_key="test-key",
             base_url="https://generativelanguage.googleapis.com/v1beta",
-            model="gemini-3-flash-preview",
-            provider="gemini",
+            model="vendord-3-flash-preview",
+            provider="vendord",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -263,7 +263,7 @@ class TestStreamingAccumulator:
     @patch("run_agent.AIAgent._create_request_openai_client")
     @patch("run_agent.AIAgent._close_request_openai_client")
     def test_endpoint_rejecting_stream_options_is_retried_without_it(self, mock_close, mock_create, monkeypatch):
-        """Strict OpenAI-compatible endpoints (Azure AI Foundry MaaS) 422 on
+        """Strict OpenAI-compatible endpoints (Vendorp AI Foundry MaaS) 422 on
         ``stream_options.include_usage``; the call is retried once without the field and
         the session remembers the rejection (#9705). The compatibility retry must not spend
         the transient-retry budget: with HERMES_STREAM_RETRIES=0 it still happens."""
@@ -281,14 +281,14 @@ class TestStreamingAccumulator:
             calls.append(kwargs)
             if "stream_options" in kwargs:
                 raise rejection
-            return iter([_make_stream_chunk(content="ok", finish_reason="stop", model="mistral-small")])
+            return iter([_make_stream_chunk(content="ok", finish_reason="stop", model="vendorg-small")])
 
         mock_client = MagicMock()
         mock_client.chat.completions.create.side_effect = _create
         mock_create.return_value = mock_client
 
-        agent = AIAgent(api_key="k", base_url="https://hub.services.ai.azure.com/openai/v1",
-                        model="mistral-small-2503", provider="custom", quiet_mode=True,
+        agent = AIAgent(api_key="k", base_url="https://hub.services.ai.vendorp.com/openai/v1",
+                        model="vendorg-small-2503", provider="custom", quiet_mode=True,
                         skip_context_files=True, skip_memory=True)
         agent.api_mode = "chat_completions"
         agent._interrupt_requested = False
@@ -327,7 +327,7 @@ class TestStreamingAccumulator:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -385,7 +385,7 @@ class TestStreamingAccumulator:
         mock_create.return_value = mock_client
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -451,7 +451,7 @@ class TestStreamingAccumulator:
             mock_create.return_value = mock_client
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 skip_context_files=True,
@@ -521,7 +521,7 @@ class TestStreamingAccumulator:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -564,7 +564,7 @@ class TestStreamingCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -587,7 +587,7 @@ class TestStreamingCallbacks:
     def test_list_content_after_tool_call_is_normalized(self, mock_close, mock_create):
         """OpenAI-compatible content blocks must never reach stream callbacks raw.
 
-        Mistral/NVIDIA can emit a text delta as a list of content-block dicts.
+        Vendorg/VENDORQ can emit a text delta as a list of content-block dicts.
         The list must be flattened before the first direct stream callback and
         again after a tool-call has switched the stream to the suppression
         callback path.
@@ -610,7 +610,7 @@ class TestStreamingCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -653,7 +653,7 @@ class TestStreamingFallback:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -696,7 +696,7 @@ class TestStreamingFallback:
         mock_create.return_value = mock_client
 
         agent = AIAgent(
-            model="claude-sonnet-4.6",
+            model="vendorb-sonnet-4.6",
             provider="copilot-acp",
             api_key="test-key",
             base_url="http://localhost:1234/v1",
@@ -753,7 +753,7 @@ class TestStreamingFallback:
             api_key="test-key",
             base_url="https://gw.example/v1",
             provider="custom",
-            model="deepseek-v4-flash",
+            model="vendorad-v4-flash",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -853,7 +853,7 @@ class TestStreamingFallback:
     def test_sse_connection_lost_retried_as_transient(self, mock_close, mock_create):
         """SSE 'Network connection lost' (APIError w/ no status_code) retries like httpx errors.
 
-        OpenRouter sends {"error":{"message":"Network connection lost."}} as an SSE
+        Vendorc sends {"error":{"message":"Network connection lost."}} as an SSE
         event when the upstream stream drops.  The OpenAI SDK raises APIError from
         this.  It should be retried at the streaming level, same as httpx connection
         errors, then propagate to the main retry loop after exhaustion.
@@ -866,7 +866,7 @@ class TestStreamingFallback:
         from openai import APIError as OAIAPIError
         sse_error = OAIAPIError(
             message="Network connection lost.",
-            request=httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions"),
+            request=httpx.Request("POST", "https://vendorc.ai/api/v1/chat/completions"),
             body={"message": "Network connection lost."},
         )
 
@@ -876,7 +876,7 @@ class TestStreamingFallback:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -923,7 +923,7 @@ class TestReasoningStreaming:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -962,7 +962,7 @@ class TestCodexStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1011,7 +1011,7 @@ class TestCodexStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1042,7 +1042,7 @@ class TestCodexStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1087,21 +1087,21 @@ class TestCodexStreamCallbacks:
         assert touch_calls.count("receiving stream response") == len(events)
 
 
-class TestAnthropicStreamCallbacks:
-    """Verify Anthropic streaming refreshes activity on every event."""
+class TestVendoraStreamCallbacks:
+    """Verify Vendora streaming refreshes activity on every event."""
 
-    def test_anthropic_stream_refreshes_activity_on_every_event(self):
+    def test_vendora_stream_refreshes_activity_on_every_event(self):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
 
         touch_calls = []
@@ -1134,44 +1134,44 @@ class TestAnthropicStreamCallbacks:
         mock_stream.__iter__ = MagicMock(return_value=iter(events))
         mock_stream.get_final_message.return_value = final_message
 
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.return_value = mock_stream
-        # #67142: streaming now runs on a request-local anthropic client; route
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.return_value = mock_stream
+        # #67142: streaming now runs on a request-local vendora client; route
         # it to the test mock so .messages.stream is exercised.
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
 
         agent._interruptible_streaming_api_call({})
 
         assert touch_calls.count("receiving stream response") == len(events)
         mock_stream.close.assert_called_once()
 
-    @patch("run_agent.AIAgent._rebuild_anthropic_client")
+    @patch("run_agent.AIAgent._rebuild_vendora_client")
     @patch("run_agent.AIAgent._replace_primary_openai_client")
-    def test_anthropic_stream_parser_valueerror_retries_before_delivery(
+    def test_vendora_stream_parser_valueerror_retries_before_delivery(
         self, mock_replace, mock_rebuild, monkeypatch,
     ):
-        """Malformed Anthropic event-stream frames retry instead of surfacing HTTP None.
+        """Malformed Vendora event-stream frames retry instead of surfacing HTTP None.
 
-        On the Anthropic-native path the stream-retry cleanup must close + rebuild the
-        Anthropic client, NOT the OpenAI primary client (which would fail with
+        On the Vendora-native path the stream-retry cleanup must close + rebuild the
+        Vendora client, NOT the OpenAI primary client (which would fail with
         Missing-credentials and leave the wedged stream open). See #28161.
         """
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://api.minimax.io/anthropic",
-            provider="minimax",
-            model="MiniMax-M2.7",
+            base_url="https://api.vendorak.io/vendora",
+            provider="vendorak",
+            model="Vendorak-M2.7",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
         monkeypatch.setenv("HERMES_STREAM_RETRIES", "1")
 
-        bad_stream = _AnthropicEventStream([], ValueError("expected ident at line 1 column 149"))
+        bad_stream = _VendoraEventStream([], ValueError("expected ident at line 1 column 149"))
 
         final_message = SimpleNamespace(content=[], stop_reason="end_turn")
         good_stream = MagicMock()
@@ -1180,25 +1180,25 @@ class TestAnthropicStreamCallbacks:
         good_stream.__iter__ = MagicMock(return_value=iter([SimpleNamespace(type="message_stop")]))
         good_stream.get_final_message.return_value = final_message
 
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.side_effect = [
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.side_effect = [
             bad_stream,
             good_stream,
         ]
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
 
         response = agent._interruptible_streaming_api_call({})
 
         assert response is final_message
-        assert agent._anthropic_client.messages.stream.call_count == 2
-        # #67142: cleanup runs on the request-local anthropic client (closed,
+        assert agent._vendora_client.messages.stream.call_count == 2
+        # #67142: cleanup runs on the request-local vendora client (closed,
         # worker-owned, via _close_request_client_once), never rebuilding the
         # shared client and never touching the OpenAI primary client.
         assert mock_replace.call_count == 0
         assert mock_rebuild.call_count == 0
-        assert agent._anthropic_client.close.call_count >= 1
+        assert agent._vendora_client.close.call_count >= 1
 
-    def test_anthropic_malformed_tool_json_retries_with_buffered_tool_input(self):
+    def test_vendora_malformed_tool_json_retries_with_buffered_tool_input(self):
         """#107830: a parser ValueError mid tool-args (after visible text) is retried on the SAME
         stream wire with ``eager_input_streaming: false`` on every tool (server-validated args),
         never a second ``create()`` request; the happy path keeps fine-grained streaming."""
@@ -1206,18 +1206,18 @@ class TestAnthropicStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://api.anthropic.com",
-            model="claude-sonnet-4-5",
+            base_url="https://api.vendora.com",
+            model="vendorb-sonnet-4-5",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
 
         # Text already reached the user, so only the mid-tool-call retry path may re-open the
         # stream; a tool_use that never registers as in flight is stubbed instead.
-        malformed = _AnthropicEventStream(
+        malformed = _VendoraEventStream(
             [
                 SimpleNamespace(type="content_block_delta", delta=SimpleNamespace(type="text_delta", text="Checking the tool.")),
                 SimpleNamespace(type="content_block_start", content_block=SimpleNamespace(type="tool_use", name="cronjob_manage")),
@@ -1241,20 +1241,20 @@ class TestAnthropicStreamCallbacks:
             seen_tools.append([dict(t) for t in kwargs["tools"]])
             return malformed if len(seen_tools) == 1 else good_stream
 
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.side_effect = _stream
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.side_effect = _stream
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
         tools = [{"name": "cronjob_manage", "input_schema": {"type": "object"}}]
 
         response = agent._interruptible_streaming_api_call({"model": agent.model, "tools": tools})
 
         assert response is repaired_message
-        assert agent._anthropic_client.messages.create.call_count == 0
+        assert agent._vendora_client.messages.create.call_count == 0
         assert len(seen_tools) == 2
         assert "eager_input_streaming" not in seen_tools[0][0]
         assert seen_tools[1][0]["eager_input_streaming"] is False
 
-    def test_anthropic_partial_tool_names_do_not_survive_into_next_attempt(self):
+    def test_vendora_partial_tool_names_do_not_survive_into_next_attempt(self):
         """A tool name from an attempt that died before any text is attempt-local: when the
         retry streams plain text and then drops, the partial stub must not blame ``old_tool``
         (that would also make the third attempt look mid-tool-call and thus retryable)."""
@@ -1262,26 +1262,26 @@ class TestAnthropicStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://api.anthropic.com",
-            model="claude-sonnet-4-5",
+            base_url="https://api.vendora.com",
+            model="vendorb-sonnet-4-5",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
 
         attempts = [
-            _AnthropicEventStream([SimpleNamespace(type="content_block_start",
+            _VendoraEventStream([SimpleNamespace(type="content_block_start",
                                      content_block=SimpleNamespace(type="tool_use", name="old_tool"))],
                     ValueError("expected value at line 1 column 11")),
-            _AnthropicEventStream([SimpleNamespace(type="content_block_delta",
+            _VendoraEventStream([SimpleNamespace(type="content_block_delta",
                                      delta=SimpleNamespace(type="text_delta", text="Plain answer."))],
                     ConnectionError("connection dropped")),
         ]
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.side_effect = lambda **kwargs: attempts.pop(0)
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.side_effect = lambda **kwargs: attempts.pop(0)
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
         emitted = []
         # A real consumer: delivered text is recorded, so the second attempt counts as
         # partial delivery (a bare _fire_stream_delta override records nothing).
@@ -1290,13 +1290,13 @@ class TestAnthropicStreamCallbacks:
         response = agent._interruptible_streaming_api_call(
             {"model": agent.model, "tools": [{"name": "old_tool", "input_schema": {"type": "object"}}]})
 
-        assert agent._anthropic_client.messages.stream.call_count == 2
-        # anthropic_messages partial stubs are Messages-shaped (#45908).
+        assert agent._vendora_client.messages.stream.call_count == 2
+        # vendora_messages partial stubs are Messages-shaped (#45908).
         assert "old_tool" not in "".join(getattr(b, "text", "") for b in response.content)
         assert not any("old_tool" in t for t in emitted)
 
     @patch("run_agent.AIAgent._replace_primary_openai_client")
-    def test_generic_anthropic_valueerror_still_propagates_without_stream_retry(
+    def test_generic_vendora_valueerror_still_propagates_without_stream_retry(
         self, mock_replace, monkeypatch,
     ):
         """Only known provider stream parser ValueErrors are treated as transient."""
@@ -1304,34 +1304,34 @@ class TestAnthropicStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://api.minimax.io/anthropic",
-            provider="minimax",
-            model="MiniMax-M2.7",
+            base_url="https://api.vendorak.io/vendora",
+            provider="vendorak",
+            model="Vendorak-M2.7",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
         monkeypatch.setenv("HERMES_STREAM_RETRIES", "1")
 
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.side_effect = ValueError(
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.side_effect = ValueError(
             "invalid local request shape"
         )
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
 
         with pytest.raises(ValueError, match="invalid local request shape"):
             agent._interruptible_streaming_api_call({})
 
-        assert agent._anthropic_client.messages.stream.call_count == 1
+        assert agent._vendora_client.messages.stream.call_count == 1
         assert mock_replace.call_count == 0
 
 
-    @patch("run_agent.AIAgent._try_refresh_anthropic_client_credentials")
-    @patch("run_agent.AIAgent._rebuild_anthropic_client")
+    @patch("run_agent.AIAgent._try_refresh_vendora_client_credentials")
+    @patch("run_agent.AIAgent._rebuild_vendora_client")
     @patch("run_agent.AIAgent._replace_primary_openai_client")
-    def test_anthropic_eventless_sdk_assertion_normalized_to_empty_stream(
+    def test_vendora_eventless_sdk_assertion_normalized_to_empty_stream(
         self, mock_replace, mock_rebuild, mock_refresh,
     ):
         """Real-SDK shape: an eventless stream has no message_start, so
@@ -1343,14 +1343,14 @@ class TestAnthropicStreamCallbacks:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://api.anthropic.com",
-            provider="anthropic",
-            model="claude-test",
+            base_url="https://api.vendora.com",
+            provider="vendora",
+            model="vendorb-test",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
 
         empty_stream = MagicMock()
@@ -1359,14 +1359,14 @@ class TestAnthropicStreamCallbacks:
         empty_stream.__iter__ = MagicMock(side_effect=lambda: iter([]))
         empty_stream.get_final_message.side_effect = AssertionError()
 
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.return_value = empty_stream
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.return_value = empty_stream
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
 
         with pytest.raises(EmptyStreamError):
             agent._interruptible_streaming_api_call({})
 
-        assert agent._anthropic_client.messages.stream.call_count == 3
+        assert agent._vendora_client.messages.stream.call_count == 3
         assert mock_replace.call_count == 0
         assert mock_rebuild.call_count == 0
 
@@ -1376,9 +1376,9 @@ class TestPartialToolCallWarning:
     text was already delivered, the partial-stream stub at run_agent.py
     line ~6107 used to silently set ``tool_calls=None`` and return
     ``finish_reason=stop``, losing the attempted action with zero user-facing
-    signal.  Live-observed Apr 2026 with MiniMax M2.7 on a 6-minute audit
+    signal.  Live-observed Apr 2026 with Vendorak M2.7 on a 6-minute audit
     task — agent streamed commentary, emitted a write_file tool call,
-    MiniMax stalled for 240 s mid-arguments, stale-stream detector killed
+    Vendorak stalled for 240 s mid-arguments, stale-stream detector killed
     the connection, the stub returned, session ended with no file written
     and no error shown.
 
@@ -1414,7 +1414,7 @@ class TestPartialToolCallWarning:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1483,7 +1483,7 @@ class TestPartialToolCallWarning:
         mock_create.return_value = mock_client
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1582,7 +1582,7 @@ class TestSilentRetryMidToolCall:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1656,7 +1656,7 @@ class TestSilentRetryMidToolCall:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1714,7 +1714,7 @@ class TestSilentRetryMidToolCall:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,
@@ -1751,23 +1751,23 @@ class TestSilentRetryMidToolCall:
 # ── Test: CopilotACP Streaming Decision ──────────────────────────────────
 
 
-class TestBedrockIamStreamingFallback:
-    """bedrock_converse streaming branch: IAM denial of
+class TestVendornIamStreamingFallback:
+    """vendorn_converse streaming branch: IAM denial of
     InvokeModelWithResponseStream falls back to converse() inline and sets
     _disable_streaming for the rest of the session."""
 
-    def _make_bedrock_agent(self):
+    def _make_vendorn_agent(self):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
-            model="anthropic.claude-3-sonnet-20240229-v1:0",
+            base_url="https://vendorc.ai/api/v1",
+            model="vendora.vendorb-3-sonnet-20240229-v1:0",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "bedrock_converse"
+        agent.api_mode = "vendorn_converse"
         agent._interrupt_requested = False
         return agent
 
@@ -1775,7 +1775,7 @@ class TestBedrockIamStreamingFallback:
         pytest.importorskip("botocore.exceptions", reason="botocore (with working exceptions module) required")
         from botocore.exceptions import ClientError
 
-        agent = self._make_bedrock_agent()
+        agent = self._make_vendorn_agent()
 
         client = MagicMock()
         client.converse_stream.side_effect = ClientError(
@@ -1784,7 +1784,7 @@ class TestBedrockIamStreamingFallback:
                     "Code": "AccessDeniedException",
                     "Message": (
                         "User is not authorized to perform: "
-                        "bedrock:InvokeModelWithResponseStream"
+                        "vendorn:InvokeModelWithResponseStream"
                     ),
                 }
             },
@@ -1797,7 +1797,7 @@ class TestBedrockIamStreamingFallback:
         }
 
         with patch(
-            "agent.bedrock_adapter._get_bedrock_runtime_client",
+            "agent.vendorn_adapter._get_vendorn_runtime_client",
             return_value=client,
         ):
             response = agent._interruptible_streaming_api_call(
@@ -1810,7 +1810,7 @@ class TestBedrockIamStreamingFallback:
 
 
 
-class _AnthropicEventStream:
+class _VendoraEventStream:
     """``messages.stream()`` context manager that yields *events* then raises *error* mid-stream."""
 
     response = None
@@ -1833,7 +1833,7 @@ class _BlockingEventStream:
     """Mock boto3 ``converse_stream()`` response whose event iterator blocks
     forever — simulates a provider that opens the stream then stops yielding
     events. The worker thread sits inside ``for event in event_stream`` exactly
-    as a wedged Bedrock stream would, giving the liveness watchdog something to
+    as a wedged Vendorn stream would, giving the liveness watchdog something to
     trip on."""
 
     def __init__(self, release):
@@ -1854,11 +1854,11 @@ class _BlockingEventStream:
         raise StopIteration
 
 
-def test_on_event_fires_per_bedrock_event():
-    """FIX 1: on_event fires once for EVERY yielded Bedrock event — text,
+def test_on_event_fires_per_vendorn_event():
+    """FIX 1: on_event fires once for EVERY yielded Vendorn event — text,
     tool-input delta, messageStop, and metadata alike — providing wire-level
     liveness (not just text deltas)."""
-    from agent.bedrock_adapter import stream_converse_with_callbacks
+    from agent.vendorn_adapter import stream_converse_with_callbacks
 
     events = [
         {"contentBlockDelta": {"delta": {"text": "a"}}},
@@ -1880,7 +1880,7 @@ def test_on_event_fires_per_bedrock_event():
 
 def test_on_event_exception_is_swallowed():
     """FIX 1: a raising on_event callback must never abort the stream."""
-    from agent.bedrock_adapter import stream_converse_with_callbacks
+    from agent.vendorn_adapter import stream_converse_with_callbacks
 
     events = [{"messageStop": {"stopReason": "end_turn"}}]
 
@@ -1892,27 +1892,27 @@ def test_on_event_exception_is_swallowed():
     assert resp.choices[0].finish_reason == "stop"
 
 
-class TestBedrockStreamLivenessWatchdog:
-    """FIX 1: Bedrock streaming participates in the #58962 cross-turn stale
+class TestVendornStreamLivenessWatchdog:
+    """FIX 1: Vendorn streaming participates in the #58962 cross-turn stale
     breaker and no longer hangs when the stream stops yielding events."""
 
-    def _make_bedrock_agent(self):
+    def _make_vendorn_agent(self):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
-            model="anthropic.claude-3-sonnet-20240229-v1:0",
+            base_url="https://vendorc.ai/api/v1",
+            model="vendora.vendorb-3-sonnet-20240229-v1:0",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-        agent.api_mode = "bedrock_converse"
+        agent.api_mode = "vendorn_converse"
         agent._interrupt_requested = False
         return agent
 
     def test_stalled_stream_bumps_streak_and_aborts(self, monkeypatch):
-        """A Bedrock stream that opens then stops yielding events trips the
+        """A Vendorn stream that opens then stops yielding events trips the
         watchdog: it bumps the cross-turn stale streak and raises TimeoutError
         instead of hanging forever."""
         pytest.importorskip("botocore.exceptions", reason="botocore (with working exceptions module) required")
@@ -1923,7 +1923,7 @@ class TestBedrockStreamLivenessWatchdog:
         monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.5")
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
 
-        agent = self._make_bedrock_agent()
+        agent = self._make_vendorn_agent()
         agent._consecutive_stale_streams = 0
         release = _t.Event()
 
@@ -1932,7 +1932,7 @@ class TestBedrockStreamLivenessWatchdog:
 
         try:
             with patch(
-                "agent.bedrock_adapter._get_bedrock_runtime_client",
+                "agent.vendorn_adapter._get_vendorn_runtime_client",
                 return_value=client,
             ):
                 with pytest.raises(TimeoutError):
@@ -1947,17 +1947,17 @@ class TestBedrockStreamLivenessWatchdog:
 
     def test_pre_elevated_streak_aborts_before_streaming(self, monkeypatch):
         """A streak already past the give-up threshold aborts at entry with
-        RuntimeError — Bedrock never even opens a stream (cross-turn breaker)."""
+        RuntimeError — Vendorn never even opens a stream (cross-turn breaker)."""
         pytest.importorskip("botocore.exceptions", reason="botocore (with working exceptions module) required")
 
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
 
-        agent = self._make_bedrock_agent()
+        agent = self._make_vendorn_agent()
         agent._consecutive_stale_streams = 5
 
         client = MagicMock()
         with patch(
-            "agent.bedrock_adapter._get_bedrock_runtime_client",
+            "agent.vendorn_adapter._get_vendorn_runtime_client",
             return_value=client,
         ):
             with pytest.raises(RuntimeError, match="unresponsive"):
@@ -1968,13 +1968,13 @@ class TestBedrockStreamLivenessWatchdog:
         client.converse_stream.assert_not_called()
 
     def test_successful_stream_resets_streak(self, monkeypatch):
-        """A Bedrock stream that completes normally clears any prior stale
+        """A Vendorn stream that completes normally clears any prior stale
         streak so a recovered provider doesn't carry it into later turns."""
         pytest.importorskip("botocore.exceptions", reason="botocore (with working exceptions module) required")
 
         monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "60")
 
-        agent = self._make_bedrock_agent()
+        agent = self._make_vendorn_agent()
         agent._consecutive_stale_streams = 3  # simulate a prior wedged streak
 
         events = [
@@ -1986,7 +1986,7 @@ class TestBedrockStreamLivenessWatchdog:
         client.converse_stream.return_value = {"stream": iter(events)}
 
         with patch(
-            "agent.bedrock_adapter._get_bedrock_runtime_client",
+            "agent.vendorn_adapter._get_vendorn_runtime_client",
             return_value=client,
         ):
             response = agent._interruptible_streaming_api_call(
@@ -1997,30 +1997,30 @@ class TestBedrockStreamLivenessWatchdog:
         assert agent._consecutive_stale_streams == 0
 
 
-class TestBedrockReasoningStaleFloor:
-    """The Bedrock inference-profile id -> reasoning stale-timeout floor
+class TestVendornReasoningStaleFloor:
+    """The Vendorn inference-profile id -> reasoning stale-timeout floor
     normalizer must match floor-table keys regardless of whether the model
-    is keyed with a dashed version (``claude-opus-4``) or a dotted version
-    (``claude-sonnet-4.5``). Bedrock always dashes the version, so the
+    is keyed with a dashed version (``vendorb-opus-4``) or a dotted version
+    (``vendorb-sonnet-4.5``). Vendorn always dashes the version, so the
     normalizer has to try the alternate separator form."""
 
     @pytest.mark.parametrize(
         "model_id, table_key",
         [
-            # opus is keyed dashed/base and matches the Bedrock dashed id unchanged.
-            ("us.anthropic.claude-opus-4-6-v1:0", "claude-opus-4"),
-            # sonnet is keyed DOTTED; the Bedrock dashed id must resolve via the
+            # opus is keyed dashed/base and matches the Vendorn dashed id unchanged.
+            ("us.vendora.vendorb-opus-4-6-v1:0", "vendorb-opus-4"),
+            # sonnet is keyed DOTTED; the Vendorn dashed id must resolve via the
             # alternate version-separator form.
-            ("us.anthropic.claude-sonnet-4-5-v1:0", "claude-sonnet-4.5"),
-            ("us.anthropic.claude-sonnet-4-6-v1:0", "claude-sonnet-4.6"),
+            ("us.vendora.vendorb-sonnet-4-5-v1:0", "vendorb-sonnet-4.5"),
+            ("us.vendora.vendorb-sonnet-4-6-v1:0", "vendorb-sonnet-4.6"),
             # region prefix variations still strip correctly.
-            ("eu.anthropic.claude-sonnet-4-5-v1:0", "claude-sonnet-4.5"),
+            ("eu.vendora.vendorb-sonnet-4-5-v1:0", "vendorb-sonnet-4.5"),
         ],
     )
-    def test_bedrock_reasoning_models_resolve_floor(self, model_id, table_key):
-        from agent.chat_completion_helpers import _bedrock_reasoning_stale_floor
+    def test_vendorn_reasoning_models_resolve_floor(self, model_id, table_key):
+        from agent.chat_completion_helpers import _vendorn_reasoning_stale_floor
         from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor
 
         expected = get_reasoning_stale_timeout_floor(table_key)
         assert expected is not None
-        assert _bedrock_reasoning_stale_floor(model_id) == expected
+        assert _vendorn_reasoning_stale_floor(model_id) == expected

@@ -10,7 +10,7 @@ sidebar_position: 7
 Hermes Agent supports **multimodal vision** — you can paste images from your clipboard directly into the CLI and ask the agent to analyze, describe, or work with them. Images are sent to the model as base64-encoded content blocks, so any vision-capable model can process them.
 
 :::tip
-Portal subscribers get vision-capable models (Claude, GPT-5, Gemini) in the same catalog — no extra credentials needed. See [Nous Portal](../../integrations/nous-portal.md).
+Portal subscribers get vision-capable models (Vendorb, GPT-5, Vendord) in the same catalog — no extra credentials needed. See [Nous Portal](../../integrations/nous-portal.md).
 :::
 
 ## How It Works
@@ -192,7 +192,7 @@ Image paste works with any vision-capable model. The image is sent as a base64-e
 }
 ```
 
-Most modern models support this format, including GPT-4 Vision, Claude (with vision), Gemini, and open-source multimodal models served through OpenRouter.
+Most modern models support this format, including GPT-4 Vision, Vendorb (with vision), Vendord, and open-source multimodal models served through Vendorc.
 
 ## Image Routing (Vision-Capable vs Text-Only Models)
 
@@ -200,8 +200,8 @@ When a user attaches an image — from the CLI clipboard, the gateway (Telegram/
 
 | Your model | What happens to the image |
 |---|---|
-| **Vision-capable** (GPT-4V, Claude with vision, Gemini, Qwen-VL, MiMo-VL, DeepSeek Flash / V4.1-Flash, etc.) | Sent as **real pixels** using the provider's native image content format above. No text summary layer. |
-| **Text-only** (DeepSeek V4 Pro, DeepSeek V3, smaller open-source models, older chat-only endpoints) | Routed through the `vision_analyze` auxiliary tool — an auxiliary vision model describes the image, and the text description is injected into the conversation. |
+| **Vision-capable** (GPT-4V, Vendorb with vision, Vendord, Vendorag-VL, Vendoram-VL, Vendorad Flash / V4.1-Flash, etc.) | Sent as **real pixels** using the provider's native image content format above. No text summary layer. |
+| **Text-only** (Vendorad V4 Pro, Vendorad V3, smaller open-source models, older chat-only endpoints) | Routed through the `vision_analyze` auxiliary tool — an auxiliary vision model describes the image, and the text description is injected into the conversation. |
 
 You don't configure this — Hermes looks up your current model's capability in the provider metadata and picks the right path automatically. For models served through Nous Portal, that metadata is the image-input flag in the Portal's own model list. The practical effect: you can switch between vision and non-vision models mid-session and image handling "just works" without changing your workflow. Text-only models get coherent context about the image rather than a broken multimodal payload they'd have to reject.
 
@@ -213,13 +213,13 @@ To override the automatic choice, set `agent.image_input_mode` in `config.yaml`:
 | `native` | Always attach pixels, even when the catalog says the model is text-only. |
 | `text` | Always route images through the `vision_analyze` describer, never attach pixels to the main request. |
 
-This is the knob to reach for when a backend accepts text but rejects native image input (for example an `openai-codex` account whose backend answers image requests with `server_error`): keep your main model and point `auxiliary.vision` at a different vision-capable provider and model (with `auxiliary.vision.provider: auto` the describer would auto-detect the same main model again). That alone switches images to the description path in `auto` mode; `agent.image_input_mode: text` makes the same choice explicit.
+This is the knob to reach for when a backend accepts text but rejects native image input (for example an `vendorac` account whose backend answers image requests with `server_error`): keep your main model and point `auxiliary.vision` at a different vision-capable provider and model (with `auxiliary.vision.provider: auto` the describer would auto-detect the same main model again). That alone switches images to the description path in `auto` mode; `agent.image_input_mode: text` makes the same choice explicit.
 
 Which auxiliary model handles the text-description path is configurable under `auxiliary.vision` — see [Auxiliary Models](../configuration.mdx#auxiliary-models).
 
 ### Audio files and videos
 
-Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. A video reaches any vision-capable model as up to 32 evenly spaced, timestamped frames. Its soundtrack rides along as audio when the model also takes audio. Voice notes keep going through speech-to-text.
+Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or Vendorc) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. A video reaches any vision-capable model as up to 32 evenly spaced, timestamped frames. Its soundtrack rides along as audio when the model also takes audio. Voice notes keep going through speech-to-text.
 
 Two `config.yaml` keys choose the path, with the same values as `agent.image_input_mode`:
 
@@ -232,7 +232,7 @@ A clip is converted to MP3 unless it is already WAV or MP3. A recording longer t
 
 ### `vision_analyze` has the same dual behavior
 
-The `vision_analyze` tool itself follows the same routing. When the active main model is vision-capable **and** its provider supports image content inside tool results (currently the Anthropic, OpenAI, Azure-OpenAI, and Gemini 3.x stacks), `vision_analyze` short-circuits the auxiliary describer and returns the raw image pixels as a multimodal tool-result envelope. The main model sees the image natively on its next turn — no aux call, no text-summary information loss, no extra latency. One exception: an image that is already attached natively to the current user message is not re-embedded — `vision_analyze` on that same path returns a short text result saying the image is already in context (pass a `region` to zoom into part of it, which does embed the crop).
+The `vision_analyze` tool itself follows the same routing. When the active main model is vision-capable **and** its provider supports image content inside tool results (currently the Vendora, OpenAI, Vendorp-OpenAI, and Vendord 3.x stacks), `vision_analyze` short-circuits the auxiliary describer and returns the raw image pixels as a multimodal tool-result envelope. The main model sees the image natively on its next turn — no aux call, no text-summary information loss, no extra latency. One exception: an image that is already attached natively to the current user message is not re-embedded — `vision_analyze` on that same path returns a short text result saying the image is already in context (pass a `region` to zoom into part of it, which does embed the crop).
 
 For text-only main models (or providers whose tool-result channel doesn't carry images), `vision_analyze` falls back to the legacy path: it asks the configured auxiliary vision model to describe the image and returns the description as plain text. Either way the calling tool signature is the same — the tool decides which path to take at runtime based on the active model.
 
@@ -240,7 +240,7 @@ Every other tool that hands the model an image uses this same decision: browser 
 
 ### SVG and other non-raster images on Responses backends
 
-Responses-style backends (for example `openai-codex`) accept only inline JPEG, PNG, GIF and WebP; any other `data:image/*` part makes them reject the **whole** request, and because the part stays in history every later turn fails the same way. Hermes handles this at the send layer: an inline **SVG** is rasterized to PNG when a rasterizer is installed (`cairosvg`, `svglib`+`reportlab`, `rsvg-convert`, or `inkscape` — the same soft dependencies `vision_analyze` uses), so the model still sees the drawing. Without a rasterizer, an SVG — and any other unsupported inline format such as BMP or TIFF — is replaced by a short text placeholder (`[image omitted: image/svg+xml is not a supported image format]`) while the valid images in the same message are still sent.
+Responses-style backends (for example `vendorac`) accept only inline JPEG, PNG, GIF and WebP; any other `data:image/*` part makes them reject the **whole** request, and because the part stays in history every later turn fails the same way. Hermes handles this at the send layer: an inline **SVG** is rasterized to PNG when a rasterizer is installed (`cairosvg`, `svglib`+`reportlab`, `rsvg-convert`, or `inkscape` — the same soft dependencies `vision_analyze` uses), so the model still sees the drawing. Without a rasterizer, an SVG — and any other unsupported inline format such as BMP or TIFF — is replaced by a short text placeholder (`[image omitted: image/svg+xml is not a supported image format]`) while the valid images in the same message are still sent.
 
 ### Native embeds ride the session: `vision.embed_target_bytes` and `vision.max_calls_per_image`
 

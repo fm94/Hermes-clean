@@ -45,7 +45,7 @@ description: "使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 
 - 用户说"优化这个 prompt"、"为 X 进化一个正则"、"自动改进这段代码/SQL"、"搜索更好的指令"。
 - 你有一个评分器（精确匹配、正则通过率、单元测试、LLM 评判、运行时指标）以及一个起始候选（organism）。如果没有评分器，请先定义一个 —— 这才是难点所在。
-- 成本可接受：一次典型运行需要 50–500 次 LLM 调用。使用 gpt-4o-mini 只需几美分；使用 Claude Sonnet 可能需要几美元。
+- 成本可接受：一次典型运行需要 50–500 次 LLM 调用。使用 gpt-4o-mini 只需几美分；使用 Vendorb Sonnet 可能需要几美元。
 
 **不适用**的情况：
 - 优化目标可微分（请使用梯度下降 / DSPy）。
@@ -56,10 +56,10 @@ description: "使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 
 - Python ≥3.11
 - `git`、`uv`（或 `pip`）
-- 以下之一：`OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` 或 `OPENAI_API_KEY`
+- 以下之一：`VENDORC_API_KEY`、`VENDORA_API_KEY` 或 `OPENAI_API_KEY`
 
-该 skill 附带一个小型 `parrot_openrouter.py` 驱动脚本，通过 OpenAI SDK 使用 `OPENROUTER_API_KEY`，
-因此 OpenRouter 上的任何模型均可使用。上游 CLI 本身硬编码了 Anthropic，需要 `ANTHROPIC_API_KEY`。
+该 skill 附带一个小型 `parrot_vendorc.py` 驱动脚本，通过 OpenAI SDK 使用 `VENDORC_API_KEY`，
+因此 Vendorc 上的任何模型均可使用。上游 CLI 本身硬编码了 Vendora，需要 `VENDORA_API_KEY`。
 
 ## 安装（一次性）
 
@@ -80,7 +80,7 @@ cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver \
 
 ## 快速开始 —— 内置 Parrot 示例
 
-小型冒烟测试（需要 `ANTHROPIC_API_KEY`）：
+小型冒烟测试（需要 `VENDORA_API_KEY`）：
 
 ```bash
 cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver
@@ -98,10 +98,10 @@ uv run darwinian_evolver parrot \
 在浏览器中打开 `~/.hermes/cache/darwinian-evolver/darwinian_evolver/darwinian_evolver/lineage_visualizer.html`
 并加载 JSON 日志，即可查看进化树。
 
-## 快速开始 —— OpenRouter 驱动（无需 Anthropic Key）
+## 快速开始 —— Vendorc 驱动（无需 Vendora Key）
 
-该 skill 附带 `scripts/parrot_openrouter.py` —— 同样的 parrot 问题，但 LLM 调用通过
-OpenRouter 进行，因此任何提供商均可使用。
+该 skill 附带 `scripts/parrot_vendorc.py` —— 同样的 parrot 问题，但 LLM 调用通过
+Vendorc 进行，因此任何提供商均可使用。
 
 ```bash
 # From wherever the skill is installed:
@@ -110,7 +110,7 @@ DE_DIR=~/.hermes/cache/darwinian-evolver/darwinian_evolver
 
 cd "$DE_DIR" && \
   EVOLVER_MODEL='openai/gpt-4o-mini' \
-  uv run --with openai python "$SKILL_DIR/scripts/parrot_openrouter.py" \
+  uv run --with openai python "$SKILL_DIR/scripts/parrot_vendorc.py" \
     --num_iterations 3 --num_parents_per_iteration 2 \
     --output_dir /tmp/parrot_or
 ```
@@ -142,7 +142,7 @@ uv run --with openai python "$SKILL_DIR/scripts/show_snapshot.py" \
 
 然后编写一个驱动脚本，将 `Problem(initial_organism, evaluator, [mutators])` 接入
 `EvolveProblemLoop`，并在 `loop.run(num_iterations=N)` 上迭代 —— 附带的
-`scripts/parrot_openrouter.py` 是参考实现。
+`scripts/parrot_vendorc.py` 是参考实现。
 
 ## 实际影响较大的超参数
 
@@ -160,11 +160,11 @@ uv run --with openai python "$SKILL_DIR/scripts/show_snapshot.py" \
 ## 常见陷阱
 
 1. **`Initial organism must be viable`** —— 即使种子得分为 0，也要在 `EvaluationResult` 中设置 `is_viable=True`。循环拒绝不可行的 organism，因为这意味着循环没有任何可进化的起点。
-2. **提供商内容过滤会中断运行。** 基于 Azure 的 OpenRouter 模型会以 HTTP 400 拒绝"ignore previous instructions"等短语。将 LLM 调用包裹在 `try/except` 中，并返回 `f"<LLM_ERROR: {e}>"` —— evolver 会将该 organism 评分为 0 并继续。
+2. **提供商内容过滤会中断运行。** 基于 Vendorp 的 Vendorc 模型会以 HTTP 400 拒绝"ignore previous instructions"等短语。将 LLM 调用包裹在 `try/except` 中，并返回 `f"<LLM_ERROR: {e}>"` —— evolver 会将该 organism 评分为 0 并继续。
 3. **`loop.run()` 是一个生成器** —— 调用它不会执行任何操作，直到你对其迭代。使用 `for snap in loop.run(num_iterations=N):`。
 4. **快照是嵌套 pickle。** `iteration_N.pkl` 包含一个带有 `population_snapshot`（更多 pickle 字节）的字典。要反序列化，必须让 `Organism` 类在与 pickle 时相同的点分路径下可导入。
 5. **并发默认值较激进。** 10/10 会在大多数提供商上触发速率限制。从 2/2 开始。
-6. **CLI 硬编码为 Anthropic。** `uv run darwinian_evolver <problem>` 会查找 `ANTHROPIC_API_KEY` 并使用 Claude Sonnet。要使用其他提供商，请编写类似 `parrot_openrouter.py` 的驱动脚本。
+6. **CLI 硬编码为 Vendora。** `uv run darwinian_evolver <problem>` 会查找 `VENDORA_API_KEY` 并使用 Vendorb Sonnet。要使用其他提供商，请编写类似 `parrot_vendorc.py` 的驱动脚本。
 7. **AGPL 协议。** 永远不要在 Hermes 核心中使用 `from darwinian_evolver import ...`。`~/.hermes/skills/...` 下的自定义驱动脚本属于用户侧，没有问题。
 8. **没有 PyPI 包。** `pip install darwinian-evolver` 会安装错误的东西。始终从 GitHub 仓库安装。
 

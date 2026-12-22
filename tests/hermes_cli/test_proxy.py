@@ -14,7 +14,7 @@ import pytest
 from hermes_cli.proxy.adapters import ADAPTERS, get_adapter
 from hermes_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
 from hermes_cli.proxy.adapters.nous_portal import NousPortalAdapter
-from hermes_cli.proxy.adapters.xai import XAIGrokAdapter
+from hermes_cli.proxy.adapters.vendorf import VENDORFVendoreAdapter
 
 
 # ---------------------------------------------------------------------------
@@ -123,28 +123,28 @@ def test_nous_adapter_concurrent_refresh_serialized(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# XAIGrokAdapter
+# VENDORFVendoreAdapter
 # ---------------------------------------------------------------------------
 
 
-def _write_xai_pool_entry(
+def _write_vendorf_pool_entry(
     hermes_home: Path,
     *,
-    access_token: str = "xai-access-token",
-    refresh_token: str = "xai-refresh-token",
+    access_token: str = "vendorf-access-token",
+    refresh_token: str = "vendorf-refresh-token",
     base_url: str = "https://api.x.ai/v1",
-    source: str = "manual:xai_pkce",
+    source: str = "manual:vendorf_pkce",
 ) -> Path:
-    """Write an xai-oauth pool entry into a hermetic HERMES_HOME."""
+    """Write an vendorf-oauth pool entry into a hermetic HERMES_HOME."""
     auth_path = hermes_home / "auth.json"
     auth_path.write_text(json.dumps({
         "version": 1,
         "providers": {},
         "credential_pool": {
-            "xai-oauth": [
+            "vendorf-oauth": [
                 {
-                    "id": "xai123",
-                    "label": "xai-test",
+                    "id": "vendorf123",
+                    "label": "vendorf-test",
                     "auth_type": "oauth",
                     "priority": 0,
                     "source": source,
@@ -158,18 +158,18 @@ def _write_xai_pool_entry(
     return auth_path
 
 
-def test_xai_adapter_not_authenticated_when_no_pool_entry(tmp_path, monkeypatch):
+def test_vendorf_adapter_not_authenticated_when_no_pool_entry(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {},
         "credential_pool": {},
     }))
-    assert not XAIGrokAdapter().is_authenticated()
+    assert not VENDORFVendoreAdapter().is_authenticated()
 
 
-def test_xai_adapter_retry_rotates_pool_entry_on_429(tmp_path, monkeypatch):
-    """429 from xAI must rotate to the next pool entry, not attempt refresh.
+def test_vendorf_adapter_retry_rotates_pool_entry_on_429(tmp_path, monkeypatch):
+    """429 from vendorf must rotate to the next pool entry, not attempt refresh.
 
     Pre-fix (#28932) ``get_retry_credential`` only fired on 401, so a 429
     rate-limit response flowed back to the client unchanged AND the
@@ -189,23 +189,23 @@ def test_xai_adapter_retry_rotates_pool_entry_on_429(tmp_path, monkeypatch):
         "version": 1,
         "providers": {},
         "credential_pool": {
-            "xai-oauth": [
+            "vendorf-oauth": [
                 {
-                    "id": "xai-first",
-                    "label": "xai-first",
+                    "id": "vendorf-first",
+                    "label": "vendorf-first",
                     "auth_type": "oauth",
                     "priority": 0,
-                    "source": "manual:xai_pkce",
+                    "source": "manual:vendorf_pkce",
                     "access_token": "first-access-token",
                     "refresh_token": "first-refresh-token",
                     "base_url": "https://api.x.ai/v1",
                 },
                 {
-                    "id": "xai-second",
-                    "label": "xai-second",
+                    "id": "vendorf-second",
+                    "label": "vendorf-second",
                     "auth_type": "oauth",
                     "priority": 1,
-                    "source": "manual:xai_pkce",
+                    "source": "manual:vendorf_pkce",
                     "access_token": "second-access-token",
                     "refresh_token": "second-refresh-token",
                     "base_url": "https://api.x.ai/v1",
@@ -217,11 +217,11 @@ def test_xai_adapter_retry_rotates_pool_entry_on_429(tmp_path, monkeypatch):
     # Refresh must NOT be called on the 429 path — guard against
     # the fix accidentally trying to refresh-on-rate-limit.
     def _refresh_must_not_run(*args, **kwargs):
-        raise AssertionError("refresh_xai_oauth_pure must not run on 429")
+        raise AssertionError("refresh_vendorf_oauth_pure must not run on 429")
 
-    monkeypatch.setattr("hermes_cli.auth.refresh_xai_oauth_pure", _refresh_must_not_run)
+    monkeypatch.setattr("hermes_cli.auth.refresh_vendorf_oauth_pure", _refresh_must_not_run)
 
-    adapter = XAIGrokAdapter()
+    adapter = VENDORFVendoreAdapter()
     failed = adapter.get_credential()
     assert failed.bearer == "first-access-token", "starting bearer should be the first entry"
 

@@ -11,7 +11,7 @@ Two data sources:
    built twice daily by ``scripts/build_skills_index.py`` (workflow
    ``.github/workflows/skills-index.yml``). Covers skills.sh, ClawHub, browse.sh,
    LobeHub, well-known endpoints, and the GitHub taps
-   (openai/skills, anthropics/skills, huggingface/skills, VoltAgent, etc.).
+   (openai/skills, vendoras/skills, vendorm/skills, VoltAgent, etc.).
 
 Legacy fallback: if the unified index is missing AND ``skills/index-cache/``
 contains pre-baked JSON dumps, we read those (preserves behaviour from before
@@ -94,12 +94,12 @@ UNIFIED_SOURCE_LABELS = {
 # of the identifier.
 GITHUB_TAP_LABELS = {
     "openai/skills": "OpenAI",
-    "anthropics/skills": "Anthropic",
-    "huggingface/skills": "HuggingFace",
-    "NVIDIA/skills": "NVIDIA",
+    "vendoras/skills": "Vendora",
+    "vendorm/skills": "Vendorm",
+    "VENDORQ/skills": "VENDORQ",
     "VoltAgent/awesome-agent-skills": "VoltAgent",
     "garrytan/gstack": "gstack",
-    "MiniMax-AI/cli": "MiniMax",
+    "Vendorak-AI/cli": "Vendorak",
     "wandb/skills": "Weights & Biases",
     "qdrant/skills": "Qdrant",
     "pinecone-io/skills": "Pinecone",
@@ -111,7 +111,7 @@ GITHUB_TAP_LABELS = {
 # Legacy filename -> label mapping for the deprecated skills/index-cache/
 # fallback. Used only when apps/docs/public/api/skills-index.json is absent.
 LEGACY_SOURCE_LABELS = {
-    "anthropics_skills": "Anthropic",
+    "vendoras_skills": "Vendora",
     "openai_skills": "OpenAI",
     "lobehub": "LobeHub",
 }
@@ -216,10 +216,10 @@ def _source_url(source: str, identifier: str, extra: dict) -> str:
         return ""
     src = (source or "").lower()
 
-    # GitHub-backed taps (openai/anthropic/nvidia/hf/gstack/VoltAgent/...):
+    # GitHub-backed taps (openai/vendora/vendorq/hf/gstack/VoltAgent/...):
     # identifier is "owner/repo/<path...>" — link to the directory on GitHub.
-    if src in {"github", "openai", "anthropic", "huggingface", "nvidia",
-               "gstack", "voltagent", "minimax"}:
+    if src in {"github", "openai", "vendora", "vendorm", "vendorq",
+               "gstack", "voltagent", "vendorak"}:
         parts = [p for p in identifier.split("/") if p]
         if len(parts) >= 2:
             owner, repo = parts[0], parts[1]

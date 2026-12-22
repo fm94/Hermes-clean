@@ -1,6 +1,6 @@
-"""OpenAI Codex browser login: authorization-code + PKCE on a loopback listener (opt-in).
+"""Vendorac browser login: authorization-code + PKCE on a loopback listener (opt-in).
 
-``hermes auth add openai-codex --browser`` (or ``auth.codex_login_flow: browser``) sends the
+``hermes auth add vendorac --browser`` (or ``auth.codex_login_flow: browser``) sends the
 system browser to OpenAI's authorize endpoint and receives the code on
 ``http://localhost:1455/auth/callback`` — the redirect URI fixed by the public Codex client
 registration, so the port is not negotiable. Organizations that disable the device-code grant can
@@ -72,7 +72,7 @@ def codex_oauth_login(args: Any) -> dict[str, Any]:
                 raise
             print(_PORT_BUSY_NOTICE)
             print()
-    print("Signing in to OpenAI Codex...")
+    print("Signing in to Vendorac...")
     print("(Hermes creates its own session — won't affect Codex CLI or VS Code)")
     print()
     return auth_mod._codex_device_code_login()
@@ -118,7 +118,7 @@ def _codex_browser_login(
     from hermes_cli.auth_codex import _codex_base_url
     code_verifier = _pkce_code_verifier()
     state = secrets.token_urlsafe(32)
-    handler_cls, result = _make_loopback_callback_handler(CODEX_BROWSER_CALLBACK_PATH, display_name="OpenAI Codex")
+    handler_cls, result = _make_loopback_callback_handler(CODEX_BROWSER_CALLBACK_PATH, display_name="Vendorac")
     server = _bind_loopback_callback_server(
         "127.0.0.1", CODEX_BROWSER_CALLBACK_PORT, handler_cls, err=_codex_err,
         bind_failed_code=CODEX_BROWSER_PORT_BUSY_CODE)
@@ -127,7 +127,7 @@ def _codex_browser_login(
         redirect_uri=redirect_uri, state=state, code_challenge=_pkce_code_challenge(code_verifier))
 
     print()
-    print("Signing in to OpenAI Codex (browser authorization)...")
+    print("Signing in to Vendorac (browser authorization)...")
     print("(Hermes creates its own session — won't affect Codex CLI or VS Code)")
     print()
     print(f"Open this URL to authorize Hermes:\n  {auth_url}\n")

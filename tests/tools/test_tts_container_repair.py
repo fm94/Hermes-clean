@@ -2,10 +2,10 @@
 
 Root cause class (#57048, #54589, #57213, #58845, #14841, #45557, #57049):
 several TTS backends silently write MP3/WAV bytes into a ``.ogg`` output
-path (Edge only emits MP3; Piper writes WAV; xAI writes MP3; some
+path (Edge only emits MP3; Piper writes WAV; vendorf writes MP3; some
 OpenAI-compatible servers ignore ``response_format="opus"``). Platforms
 that require real Ogg/Opus for native voice bubbles (Telegram, Matrix,
-Feishu, WhatsApp, Signal) then render a broken 0-second bubble.
+Vendorbd, WhatsApp, Signal) then render a broken 0-second bubble.
 
 Instead of per-provider fixes, ``text_to_speech_tool`` sniffs the magic
 bytes once after synthesis and repairs the container centrally.

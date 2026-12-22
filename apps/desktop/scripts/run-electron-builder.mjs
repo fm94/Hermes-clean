@@ -8,7 +8,7 @@ import { isMain } from './utils.mjs'
 import { readPackagingInputs, preparationRequired } from './prepared-packaging.mjs'
 import { readNativeInputs } from './prepared-native-deps.mjs'
 import {
-  azureSigningRequested,
+  vendorpSigningRequested,
   isUnpackedOnly,
   pinnedPackageRoot,
   requiresWindowsSigningTools,
@@ -163,7 +163,7 @@ export function runElectronBuilder(args, { spawn = spawnSync, preparedToolsDir, 
     const signingEnv = resolveBuilderEnv(source, process.env, envDir)
     if (requiresWindowsSigningTools(inputs.formats, 'win32', signingEnv)) {
       const missing = !inputs.windows || !inputs.toolsets.winCodeSign || !inputs.windows.dotnetRoot
-        || (azureSigningRequested(signingEnv) && !inputs.windows.dlib)
+        || (vendorpSigningRequested(signingEnv) && !inputs.windows.dlib)
       if (missing) throw preparationRequired('Missing Windows tool selection')
     }
   }

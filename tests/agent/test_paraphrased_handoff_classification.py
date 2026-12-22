@@ -85,7 +85,7 @@ def test_live_handoff_echo_is_never_returned_as_the_answer():
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._cached_system_prompt = "You are helpful."
@@ -147,7 +147,7 @@ def test_a_retried_stream_attempt_never_releases_the_dead_attempts_held_text():
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     shown: list = []
     agent.stream_delta_callback = shown.append

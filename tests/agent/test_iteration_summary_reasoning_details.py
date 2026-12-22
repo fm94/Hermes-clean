@@ -1,5 +1,5 @@
 """The max-iterations summary call treats ``reasoning_details`` per api_mode: the
-anthropic_messages converter rebuilds signed thinking blocks from it, so the summary messages
+vendora_messages converter rebuilds signed thinking blocks from it, so the summary messages
 must keep it; a strict chat-completions route drops it on the wire via the same kwargs
 builder the main loop uses (hermes-agent#70233)."""
 
@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import pytest
 
 from agent import prompt_cache_boundary
-from agent.anthropic_message_convert import convert_tools_to_anthropic
-from agent.anthropic_thinking_replay import remember_rejected_thinking
+from agent.vendora_message_convert import convert_tools_to_vendora
+from agent.vendora_thinking_replay import remember_rejected_thinking
 from agent.chat_completion_helpers import _build_api_kwargs_for_mode, _iteration_summary_api_messages
 from agent.prompt_cache_boundary import register_stable_prefix
 from run_agent import AIAgent
@@ -38,10 +38,10 @@ def make_agent(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("provider, base_url, keep", [
-    ("gemini", "https://proxy.example/v1", True),
-    ("vertex-ai", "https://proxy.example/v1", True),
+    ("vendord", "https://proxy.example/v1", True),
+    ("vendoro-ai", "https://proxy.example/v1", True),
     ("custom", "https://generativelanguage.googleapis.com/v1beta/openai", True),
-    ("custom", "https://api.groq.com/openai/v1", False),
+    ("custom", "https://api.vendorh.com/openai/v1", False),
 ])
 def test_text_signature_on_aliased_route(make_agent, provider, base_url, keep):
     from agent.reasoning_carriers import CARRIER_TYPE
@@ -62,16 +62,16 @@ def test_text_signature_on_aliased_route(make_agent, provider, base_url, keep):
     assert history == before
 
 
-def test_anthropic_summary_messages_keep_reasoning_details(make_agent):
-    agent = make_agent("https://api.anthropic.com", "anthropic")
-    assert agent.api_mode == "anthropic_messages"
+def test_vendora_summary_messages_keep_reasoning_details(make_agent):
+    agent = make_agent("https://api.vendora.com", "vendora")
+    assert agent.api_mode == "vendora_messages"
     out = _iteration_summary_api_messages(agent, [dict(m) for m in _HISTORY])
     assistant = next(m for m in out if m.get("role") == "assistant")
     assert assistant["reasoning_details"] == _HISTORY[1]["reasoning_details"]
 
 
 def test_strict_chat_route_summary_wire_drops_reasoning_details(make_agent):
-    agent = make_agent("https://api.groq.com/openai/v1", "custom")
+    agent = make_agent("https://api.vendorh.com/openai/v1", "custom")
     assert agent.api_mode == "chat_completions"
     api_messages = _iteration_summary_api_messages(agent, [dict(m) for m in _HISTORY])
     kwargs = _build_api_kwargs_for_mode(agent, api_messages)
@@ -79,9 +79,9 @@ def test_strict_chat_route_summary_wire_drops_reasoning_details(make_agent):
 
 
 @pytest.mark.parametrize("provider, base_url, keep", [
-    ("gemini", "https://proxy.example/v1", True),
+    ("vendord", "https://proxy.example/v1", True),
     ("custom", "https://generativelanguage.googleapis.com/v1beta/openai", True),
-    ("custom", "https://api.groq.com/openai/v1", False),
+    ("custom", "https://api.vendorh.com/openai/v1", False),
 ])
 def test_summary_replays_signatures_by_route_for_model_aliases(make_agent, provider, base_url, keep):
     agent = make_agent(base_url, provider)
@@ -108,7 +108,7 @@ class TestSummaryPrefixParity:
     (hermes-agent#123002)."""
 
     def test_canonicalizes_tool_call_arguments_and_strips_content(self, make_agent):
-        agent = make_agent("https://api.groq.com/openai/v1", "custom")
+        agent = make_agent("https://api.vendorh.com/openai/v1", "custom")
         history = [
             {"role": "user", "content": "  q  "},
             {"role": "assistant", "content": "  thinking out loud  ", "tool_calls": [
@@ -132,7 +132,7 @@ class TestSummaryPrefixParity:
         assert history == snapshot  # send-path rewrites never reach the transcript
 
     def test_strips_lone_surrogates_like_the_send_path(self, make_agent):
-        agent = make_agent("https://api.groq.com/openai/v1", "custom")
+        agent = make_agent("https://api.vendorh.com/openai/v1", "custom")
         history = [
             {"role": "user", "content": "clip \ud800 paste"},
             {"role": "assistant", "content": "ok \ud83d", "tool_calls": [
@@ -158,9 +158,9 @@ class TestSummaryPrefixParity:
         assert history == snapshot
 
 
-@pytest.mark.parametrize("route", ["openrouter", "moa-fallback", "moa-prepared"])
+@pytest.mark.parametrize("route", ["vendorc", "moa-fallback", "moa-prepared"])
 def test_chat_summary_keeps_cache_breakpoints_off_stored_history(make_agent, monkeypatch, route):
-    agent = make_agent("https://openrouter.ai/api/v1", "openrouter", model="anthropic/claude-sonnet-4-5")
+    agent = make_agent("https://vendorc.ai/api/v1", "vendorc", model="vendora/vendorb-sonnet-4-5")
     assert agent.api_mode == "chat_completions" and agent._use_prompt_caching
     if route.startswith("moa"):
         agent.provider = "moa"
@@ -199,9 +199,9 @@ def _texts(content):
     return [content] if isinstance(content, str) else [block["text"] for block in content]
 
 
-class TestAnthropicSummaryThinkingBinding:
+class TestVendoraSummaryThinkingBinding:
     """Models that preserve thinking replay the tool loop's signed blocks in the summary request,
-    and Anthropic checks each one against the system text, the tool definitions and every earlier
+    and Vendora checks each one against the system text, the tool definitions and every earlier
     message the loop sent. A difference there 400s ("Invalid `signature` in `thinking` block") and
     the turn ends without a summary. So the summary keeps the loop's tools and its durable
     rejected-thinking suppression, and it also keeps the loop's tool_choice and prompt-cache parts
@@ -215,8 +215,8 @@ class TestAnthropicSummaryThinkingBinding:
         "name": "f", "description": "lone surrogate \ud83d here", "parameters": {"type": "object", "properties": {}}}}
 
     @pytest.fixture
-    def anthropic_agent(self, make_agent, monkeypatch):
-        agent = make_agent("https://api.anthropic.com", "anthropic", model="claude-opus-5-5")
+    def vendora_agent(self, make_agent, monkeypatch):
+        agent = make_agent("https://api.vendora.com", "vendora", model="vendorb-opus-5-5")
         assert agent._use_prompt_caching and agent._use_native_cache_layout
         agent.tools = [copy.deepcopy(self._TOOL)]
         agent._cached_system_prompt = self._STATIC + self._VOLATILE
@@ -239,16 +239,16 @@ class TestAnthropicSummaryThinkingBinding:
         assert history[:len(original)] == original
         return sent[-1], original
 
-    def test_summary_request_keeps_the_loops_prefix(self, anthropic_agent, monkeypatch):
+    def test_summary_request_keeps_the_loops_prefix(self, vendora_agent, monkeypatch):
         from agent.turn_api_request import build_request_payload
 
-        kw, history = self._summary_request(anthropic_agent, monkeypatch)
+        kw, history = self._summary_request(vendora_agent, monkeypatch)
         from agent.context_compressor import MAX_ITERATIONS_SUMMARY_REQUEST
         history.append({"role": "user", "content": MAX_ITERATIONS_SUMMARY_REQUEST})
-        anthropic_agent._empty_content_retries = 0
+        vendora_agent._empty_content_retries = 0
         loop = build_request_payload(
-            anthropic_agent, api_messages=[{"role": "system", "content": self._STATIC + self._VOLATILE}, *history],
-            _moa_prepared_request=None, tools_for_api=anthropic_agent.tools,
+            vendora_agent, api_messages=[{"role": "system", "content": self._STATIC + self._VOLATILE}, *history],
+            _moa_prepared_request=None, tools_for_api=vendora_agent.tools,
             system_message=self._STATIC + self._VOLATILE, api_call_count=1, api_request_id="loop",
             effective_task_id="child", turn_id="turn").api_kwargs
 
@@ -261,7 +261,7 @@ class TestAnthropicSummaryThinkingBinding:
         expected = markers(loop)
         assert expected and markers(kw) == expected
         # The loop's tools, scrubbed at the loop's outbound chokepoint (#50959 class), and the loop's tool_choice.
-        expected_tools = convert_tools_to_anthropic(anthropic_agent.tools)
+        expected_tools = convert_tools_to_vendora(vendora_agent.tools)
         expected_tools[0]["description"] = "lone surrogate \ufffd here"
         assert [{k: v for k, v in t.items() if k != "cache_control"} for t in kw.get("tools", [])] == expected_tools
         assert kw.get("tool_choice") == {"type": "auto"}
@@ -271,28 +271,28 @@ class TestAnthropicSummaryThinkingBinding:
         first = next(m for m in kw["messages"] if m["role"] == "assistant")["content"][0]
         assert (first["type"], first.get("signature")) == ("thinking", "SIG")
 
-    def test_summary_skips_thinking_already_rejected(self, anthropic_agent, monkeypatch):
+    def test_summary_skips_thinking_already_rejected(self, vendora_agent, monkeypatch):
         # A signature 400 earlier in the session recorded the block, so the main loop no longer sends it.
-        remember_rejected_thinking(anthropic_agent, copy.deepcopy(_HISTORY))
-        kw, _ = self._summary_request(anthropic_agent, monkeypatch)
+        remember_rejected_thinking(vendora_agent, copy.deepcopy(_HISTORY))
+        kw, _ = self._summary_request(vendora_agent, monkeypatch)
         blocks = [b for m in kw["messages"] if isinstance(m["content"], list) for b in m["content"]]
         assert "SIG" not in [b.get("signature") for b in blocks]
         assert {"tool_use", "tool_result"} <= {b["type"] for b in blocks}
 
-    def test_summary_retry_keeps_ephemeral_max_tokens_and_applies_cached_image_shrinks(self, anthropic_agent, monkeypatch):
+    def test_summary_retry_keeps_ephemeral_max_tokens_and_applies_cached_image_shrinks(self, vendora_agent, monkeypatch):
         from agent import conversation_compression_image_shrink as img_shrink
 
         shrink_calls = []
         monkeypatch.setattr(img_shrink, "apply_cached_image_shrinks", lambda ag, msgs: shrink_calls.append(len(msgs)) or 0)
-        anthropic_agent._ephemeral_max_output_tokens = 1234
+        vendora_agent._ephemeral_max_output_tokens = 1234
         seen = []
 
         def fake_call(kwargs):
             seen.append(dict(kwargs))
             return SimpleNamespace(content=[], stop_reason="end_turn", usage=None)
 
-        monkeypatch.setattr(anthropic_agent, "_interruptible_api_call", fake_call)
-        anthropic_agent._handle_max_iterations(copy.deepcopy(_HISTORY), 2)
+        monkeypatch.setattr(vendora_agent, "_interruptible_api_call", fake_call)
+        vendora_agent._handle_max_iterations(copy.deepcopy(_HISTORY), 2)
 
         assert len(seen) == 2
         assert [req["max_tokens"] for req in seen] == [1234, 1234]

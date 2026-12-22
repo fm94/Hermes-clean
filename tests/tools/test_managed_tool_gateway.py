@@ -32,12 +32,12 @@ def test_resolve_managed_tool_gateway_derives_vendor_origin_from_shared_domain()
         clear=False,
     ), patch.object(managed_tool_gateway, "managed_nous_tools_enabled", return_value=True):
         result = resolve_managed_tool_gateway(
-            "firecrawl",
+            "vendoraa",
             token_reader=lambda: "nous-token",
         )
 
     assert result is not None
-    assert result.gateway_origin == "https://firecrawl-gateway.nousresearch.com"
+    assert result.gateway_origin == "https://vendoraa-gateway.nousresearch.com"
     assert result.nous_user_token == "nous-token"
     assert result.managed_mode is True
 
@@ -68,7 +68,7 @@ def test_resolve_managed_tool_gateway_is_inactive_without_nous_token():
         clear=False,
     ), patch.object(managed_tool_gateway, "managed_nous_tools_enabled", return_value=True):
         result = resolve_managed_tool_gateway(
-            "firecrawl",
+            "vendoraa",
             token_reader=lambda: None,
         )
 
@@ -79,7 +79,7 @@ def test_resolve_managed_tool_gateway_is_disabled_without_subscription():
     with patch.dict(os.environ, {"TOOL_GATEWAY_DOMAIN": "nousresearch.com"}, clear=False), \
          patch.object(managed_tool_gateway, "managed_nous_tools_enabled", return_value=False):
         result = resolve_managed_tool_gateway(
-            "firecrawl",
+            "vendoraa",
             token_reader=lambda: "nous-token",
         )
 

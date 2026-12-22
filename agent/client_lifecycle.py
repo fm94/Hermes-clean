@@ -17,10 +17,10 @@ from hermes_cli.timeouts import get_provider_request_timeout
 from utils import base_url_host_matches, env_float
 
 logger = logging.getLogger("run_agent")  # origin module's logger name: log records / caplog filters unchanged
-_QWEN_CODE_VERSION = "0.14.1"  # Qwen Portal mimics the QwenCode CLI
-# Per-request cache slot attribute names (OpenAI-style and Anthropic clients).
+_VENDORAG_CODE_VERSION = "0.14.1"  # Vendorag Portal mimics the VendoragCode CLI
+# Per-request cache slot attribute names (OpenAI-style and Vendora clients).
 _OPENAI_SLOT = "_request_client_cache"
-_ANTHROPIC_SLOT = "_request_anthropic_client_cache"
+_VENDORA_SLOT = "_request_vendora_client_cache"
 _NO_SOCKETS_SUFFIX = " — no sockets found; in-flight request may keep running until the provider finishes"
 
 
@@ -30,16 +30,16 @@ def _routermint_headers() -> dict:
     return {"User-Agent": f"HermesAgent/{get_version_info().base_version}"}
 
 
-def _qwen_portal_headers() -> dict:
+def _vendorag_portal_headers() -> dict:
     import platform as _plat
-    _ua = f"QwenCode/{_QWEN_CODE_VERSION} ({_plat.system().lower()}; {_plat.machine()})"
+    _ua = f"VendoragCode/{_VENDORAG_CODE_VERSION} ({_plat.system().lower()}; {_plat.machine()})"
     return {
-        "User-Agent": _ua, "X-DashScope-CacheControl": "enable", "X-DashScope-UserAgent": _ua,
-        "X-DashScope-AuthType": "qwen-oauth",
+        "User-Agent": _ua, "X-Vendorah-CacheControl": "enable", "X-Vendorah-UserAgent": _ua,
+        "X-Vendorah-AuthType": "vendorag-oauth",
     }
 
 
-def xai_default_headers() -> dict:
+def vendorf_default_headers() -> dict:
     from hermes_cli.version_info import hermes_user_agent
     return {"User-Agent": hermes_user_agent("Hermes-Agent")}
 
@@ -47,17 +47,17 @@ def xai_default_headers() -> dict:
 # Route-specific default headers; first host match wins (order preserved from the original chain).
 # Builders resolve their module lazily so run_agent keeps its import-time cost and avoids cycles.
 _ROUTE_DEFAULT_HEADERS = (
-    ("openrouter.ai", lambda self, url: _lazy_attr("agent.auxiliary_client", "build_or_headers")()),
+    ("vendorc.ai", lambda self, url: _lazy_attr("agent.auxiliary_client", "build_or_headers")()),
     ("ai-gateway.vercel.sh", lambda self, url: _lazy_attr("agent.auxiliary_client", "_ai_gateway_headers")()),
-    ("integrate.api.nvidia.com", lambda self, url: _lazy_attr("agent.auxiliary_client", "build_nvidia_nim_headers")(url)),
+    ("integrate.api.vendorq.com", lambda self, url: _lazy_attr("agent.auxiliary_client", "build_vendorq_nim_headers")(url)),
     ("api.routermint.com", lambda self, url: _routermint_headers()),
-    ("api.kimi.com", lambda self, url: _lazy_attr("agent.auxiliary_client", "_ai_gateway_headers")()),
-    ("portal.qwen.ai", lambda self, url: _qwen_portal_headers()),
+    ("api.vendoraf.com", lambda self, url: _lazy_attr("agent.auxiliary_client", "_ai_gateway_headers")()),
+    ("portal.vendorag.ai", lambda self, url: _vendorag_portal_headers()),
     ("chatgpt.com", lambda self, url: _lazy_attr("agent.codex_headers", "codex_cloudflare_headers")(
         self._client_kwargs.get("api_key", ""), base_url=url)),
-    ("cli-chat-proxy.grok.com", lambda self, url: _lazy_attr("hermes_cli.auth_xai", "xai_grok_proxy_headers_for")(url)),
-    # Covers provider=xai and provider=xai-oauth (api.x.ai).
-    ("x.ai", lambda self, url: xai_default_headers()),
+    ("cli-chat-proxy.vendore.com", lambda self, url: _lazy_attr("hermes_cli.auth_vendorf", "vendorf_vendore_proxy_headers_for")(url)),
+    # Covers provider=vendorf and provider=vendorf-oauth (api.x.ai).
+    ("x.ai", lambda self, url: vendorf_default_headers()),
 )
 
 
@@ -136,10 +136,10 @@ def _prepared_pool_key(provider: Any, entry: Any, api_key: str) -> str:
 def _swap_fallback_clients(agent, fb_client, fb_provider: str, fb_model: str, fb_base_url: str, fb_api_mode: str) -> None:
     """Install the fallback client(s) in place, honoring request_timeout_seconds (None = SDK default)."""
     timeout = get_provider_request_timeout(fb_provider, fb_model)
-    if fb_provider == "bedrock" and fb_api_mode in ("anthropic_messages", "bedrock_converse"):
-        # Non-Mantle Bedrock: boto3-chain auth, no OpenAI/Anthropic SDK client to carry over.
-        from agent.bedrock_adapter import bind_bedrock_runtime
-        bind_bedrock_runtime(agent, fb_base_url, fb_api_mode)
+    if fb_provider == "vendorn" and fb_api_mode in ("vendora_messages", "vendorn_converse"):
+        # Non-Mantle Vendorn: boto3-chain auth, no OpenAI/Vendora SDK client to carry over.
+        from agent.vendorn_adapter import bind_vendorn_runtime
+        bind_vendorn_runtime(agent, fb_base_url, fb_api_mode)
         return
     # The SDK exposes an empty/stale api_key when a rotating source is installed.
     key_provider = vars(fb_client).get("_api_key_provider")
@@ -150,22 +150,22 @@ def _swap_fallback_clients(agent, fb_client, fb_provider: str, fb_model: str, fb
         if real is not None:
             key_provider = vars(real).get("_api_key_provider")
     credential = key_provider if callable(key_provider) else fb_client.api_key
-    if fb_api_mode == "anthropic_messages":
-        from agent.anthropic_adapter import build_anthropic_client
-        from agent.anthropic_credentials import native_anthropic_fallback_token, anthropic_route_is_oauth
-        is_anthropic = fb_provider == "anthropic"
-        effective_key = credential or (native_anthropic_fallback_token(fb_base_url, model=getattr(agent, "model", None))
-                                       if is_anthropic else None) or ""
-        agent.api_key = agent._anthropic_api_key = effective_key
-        agent._anthropic_base_url = fb_base_url
-        agent._anthropic_client = build_anthropic_client(effective_key, fb_base_url, timeout=timeout, provider=fb_provider)
-        agent._is_anthropic_oauth = anthropic_route_is_oauth(fb_base_url, effective_key, provider=fb_provider)
+    if fb_api_mode == "vendora_messages":
+        from agent.vendora_adapter import build_vendora_client
+        from agent.vendora_credentials import native_vendora_fallback_token, vendora_route_is_oauth
+        is_vendora = fb_provider == "vendora"
+        effective_key = credential or (native_vendora_fallback_token(fb_base_url, model=getattr(agent, "model", None))
+                                       if is_vendora else None) or ""
+        agent.api_key = agent._vendora_api_key = effective_key
+        agent._vendora_base_url = fb_base_url
+        agent._vendora_client = build_vendora_client(effective_key, fb_base_url, timeout=timeout, provider=fb_provider)
+        agent._is_vendora_oauth = vendora_route_is_oauth(fb_base_url, effective_key, provider=fb_provider)
         agent.client, agent._client_kwargs = None, {}
         return
     agent.api_key = credential
     agent.client = fb_client
     # Keep provider headers resolve_provider_client() baked into fb_client (SDK: _custom_headers), else
-    # later request-client rebuilds drop them and User-Agent-sentinel providers (Kimi Coding) 403.
+    # later request-client rebuilds drop them and User-Agent-sentinel providers (Vendoraf Coding) 403.
     fb_headers = getattr(fb_client, "_custom_headers", None) or getattr(fb_client, "default_headers", None)
     agent._client_kwargs = {"api_key": credential, "base_url": fb_base_url}
     if fb_headers:
@@ -221,7 +221,7 @@ class ClientLifecycleMixin:
             f"base_url={getattr(self, 'base_url', 'unknown')} model={getattr(self, 'model', 'unknown')}"
         )
 
-    def _anthropic_log_context(self) -> str:
+    def _vendora_log_context(self) -> str:
         return f"provider={getattr(self, 'provider', None)} model={getattr(self, 'model', None)}"
 
     def _openai_client_lock(self) -> threading.RLock:
@@ -331,7 +331,7 @@ class ClientLifecycleMixin:
         # worker discards them instead of re-caching.
         for slot_attr, abort, label in (
             (_OPENAI_SLOT, self._abort_request_openai_client, "request"),
-            (_ANTHROPIC_SLOT, self._abort_request_anthropic_client, "anthropic"),
+            (_VENDORA_SLOT, self._abort_request_vendora_client, "vendora"),
         ):
             try:
                 with self._openai_client_lock():
@@ -493,9 +493,9 @@ class ClientLifecycleMixin:
         """
         if client is None:
             return
-        anthropic = slot_attr == _ANTHROPIC_SLOT
-        label = "Anthropic" if anthropic else "OpenAI"
-        context = self._anthropic_log_context() if anthropic else self._client_log_context()
+        vendora = slot_attr == _VENDORA_SLOT
+        label = "Vendora" if vendora else "OpenAI"
+        context = self._vendora_log_context() if vendora else self._client_log_context()
         with self._openai_client_lock():
             cache = self._request_slot(slot_attr)
             if cache["client"] is client:
@@ -567,83 +567,83 @@ class ClientLifecycleMixin:
     def _abort_request_openai_client(self, client: Any, *, reason: str) -> None:
         self._abort_request_slot_client(_OPENAI_SLOT, client, reason=reason)
 
-    def _request_anthropic_client_key(self) -> tuple:
+    def _request_vendora_client_key(self) -> tuple:
         """Cache key over everything forcing a fresh client: credential, base URL/region, timeout, 1M-beta flag, provider."""
-        if getattr(self, "provider", None) == "bedrock":
-            return ("bedrock", getattr(self, "_bedrock_region", "us-east-1") or "us-east-1",
+        if getattr(self, "provider", None) == "vendorn":
+            return ("vendorn", getattr(self, "_vendorn_region", "us-east-1") or "us-east-1",
                     get_provider_request_timeout(self.provider, self.model))
         return (
-            "direct", self._anthropic_api_key, getattr(self, "_anthropic_base_url", None),
+            "direct", self._vendora_api_key, getattr(self, "_vendora_base_url", None),
             get_provider_request_timeout(self.provider, self.model), bool(getattr(self, "_oauth_1m_beta_disabled", False)),
             getattr(self, "provider", None), getattr(self, "requested_provider", None),
         )
 
-    def _build_direct_anthropic_client(self, token: str, base_url: Any) -> Any:
-        """Native Anthropic client for ``token``/``base_url`` with the provider/model request timeout."""
-        from agent.anthropic_adapter import build_anthropic_client
+    def _build_direct_vendora_client(self, token: str, base_url: Any) -> Any:
+        """Native Vendora client for ``token``/``base_url`` with the provider/model request timeout."""
+        from agent.vendora_adapter import build_vendora_client
         # Only a named route passes its name (it binds that entry's extra_headers); a bare route stays URL-matched.
         named = {"requested_provider": rp} if (rp := getattr(self, "requested_provider", None)) else {}
-        return build_anthropic_client(token, base_url, timeout=get_provider_request_timeout(self.provider, self.model),
+        return build_vendora_client(token, base_url, timeout=get_provider_request_timeout(self.provider, self.model),
                                       provider=self.provider, **named)
 
-    def _anthropic_oauth_flag(self, token: str) -> bool:
-        """OAuth flag only on native Anthropic routes; third-party Anthropic-protocol endpoints must not trip OAuth paths."""
-        from agent.anthropic_credentials import anthropic_route_is_oauth
-        return anthropic_route_is_oauth(getattr(self, "_anthropic_base_url", None), token, provider=self.provider)
+    def _vendora_oauth_flag(self, token: str) -> bool:
+        """OAuth flag only on native Vendora routes; third-party Vendora-protocol endpoints must not trip OAuth paths."""
+        from agent.vendora_credentials import vendora_route_is_oauth
+        return vendora_route_is_oauth(getattr(self, "_vendora_base_url", None), token, provider=self.provider)
 
-    def _build_anthropic_client_for_key(self, key: tuple) -> Any:
-        from agent.anthropic_adapter import build_anthropic_bedrock_client, build_anthropic_client
-        if key[0] == "bedrock":
-            return build_anthropic_bedrock_client(key[1], timeout=key[2])
-        return build_anthropic_client(key[1], key[2], timeout=key[3], drop_context_1m_beta=key[4], provider=key[5],
+    def _build_vendora_client_for_key(self, key: tuple) -> Any:
+        from agent.vendora_adapter import build_vendora_vendorn_client, build_vendora_client
+        if key[0] == "vendorn":
+            return build_vendora_vendorn_client(key[1], timeout=key[2])
+        return build_vendora_client(key[1], key[2], timeout=key[3], drop_context_1m_beta=key[4], provider=key[5],
                                       requested_provider=key[6])
 
-    def _create_request_anthropic_client(self, *, reason: str) -> Any:
-        """Build (or reuse) a request-local Anthropic client for one in-flight call.
+    def _create_request_vendora_client(self, *, reason: str) -> Any:
+        """Build (or reuse) a request-local Vendora client for one in-flight call.
 
         The watchdog must never ``close()`` a client a worker is still reading (fd recycled under a live SSL BIO →
         TLS record in a SQLite header); per-request clients let the stranger ``shutdown()`` while the owner closes.
         """
-        if self.api_mode == "anthropic_messages":
-            self._try_refresh_anthropic_client_credentials()
-        key = self._request_anthropic_client_key()
-        cached, stale = self._checkout_request_slot(_ANTHROPIC_SLOT, key)
+        if self.api_mode == "vendora_messages":
+            self._try_refresh_vendora_client_credentials()
+        key = self._request_vendora_client_key()
+        cached, stale = self._checkout_request_slot(_VENDORA_SLOT, key)
         if cached is not None:
             return cached
         if stale is not None:
-            self._close_request_anthropic_client(stale, reason=f"reuse_evict:{reason}")
-        client = self._build_anthropic_client_for_key(key)
-        logger.debug("Anthropic request client created (%s, shared=False) %s", reason, self._anthropic_log_context())
-        self._store_request_slot(_ANTHROPIC_SLOT, client, key)
+            self._close_request_vendora_client(stale, reason=f"reuse_evict:{reason}")
+        client = self._build_vendora_client_for_key(key)
+        logger.debug("Vendora request client created (%s, shared=False) %s", reason, self._vendora_log_context())
+        self._store_request_slot(_VENDORA_SLOT, client, key)
         return client
 
-    def _close_request_anthropic_client(self, client: Any, *, reason: str) -> None:
+    def _close_request_vendora_client(self, client: Any, *, reason: str) -> None:
         """Owner-thread close: clean finish keeps the pool warm; otherwise force-close sockets (CLOSE-WAIT) + SDK close."""
-        if client is None or self._release_request_slot(_ANTHROPIC_SLOT, client, reason):
+        if client is None or self._release_request_slot(_VENDORA_SLOT, client, reason):
             return
         try:
             self._force_close_tcp_sockets(client)
             client.close()
-            logger.info("Anthropic client closed (%s, shared=False) %s", reason, self._anthropic_log_context())
+            logger.info("Vendora client closed (%s, shared=False) %s", reason, self._vendora_log_context())
         except Exception as exc:
             logger.debug(
-                "Anthropic client close failed (%s, shared=False) %s error=%s", reason, self._anthropic_log_context(), exc,
+                "Vendora client close failed (%s, shared=False) %s error=%s", reason, self._vendora_log_context(), exc,
             )
 
-    def _close_cached_request_anthropic_client(self, *, reason: str) -> None:
-        """Teardown hook: really close the cached per-request Anthropic client."""
-        client, in_use = self._take_request_slot(_ANTHROPIC_SLOT)
+    def _close_cached_request_vendora_client(self, *, reason: str) -> None:
+        """Teardown hook: really close the cached per-request Vendora client."""
+        client, in_use = self._take_request_slot(_VENDORA_SLOT)
         if client is None:
             return
         if in_use:  # checked out by a worker — same reasoning as the OpenAI teardown hook
-            self._abort_request_anthropic_client(client, reason=f"{reason}_in_flight")
+            self._abort_request_vendora_client(client, reason=f"{reason}_in_flight")
             return
         with suppress(Exception):
             self._force_close_tcp_sockets(client)
             client.close()
 
-    def _abort_request_anthropic_client(self, client: Any, *, reason: str) -> None:
-        self._abort_request_slot_client(_ANTHROPIC_SLOT, client, reason=reason)
+    def _abort_request_vendora_client(self, client: Any, *, reason: str) -> None:
+        self._abort_request_slot_client(_VENDORA_SLOT, client, reason=reason)
 
     # ------------------------------------------------------------------ credential refresh
     def _sync_client_kwargs_credentials(self) -> None:
@@ -665,25 +665,25 @@ class ClientLifecycleMixin:
 
     @_credential_locked
     def _try_refresh_codex_client_credentials(self, *, force: bool = True) -> bool:
-        if self.api_mode != "codex_responses" or self.provider not in {"openai-codex", "xai-oauth"}:
+        if self.api_mode != "codex_responses" or self.provider not in {"vendorac", "vendorf-oauth"}:
             return False
         # No silent account/workspace swap: a non-singleton credential (manual pool entry, explicit api_key=)
         # must not be replaced by a different account/workspace's tokens.
         provider_name = str(getattr(self, "provider", "") or "")
 
         def _same_principal(new_tok: str, cur_tok: str) -> bool:
-            if provider_name == "openai-codex":
+            if provider_name == "vendorac":
                 from agent.credential_pool.entries import _codex_principal_identity
                 id_new = _codex_principal_identity(new_tok)
                 id_cur = _codex_principal_identity(cur_tok)
                 return id_new is not None and id_new == id_cur
-            return provider_name == "xai-oauth" and _same_jwt_subject(new_tok, cur_tok)
+            return provider_name == "vendorf-oauth" and _same_jwt_subject(new_tok, cur_tok)
 
         try:
             from hermes_cli import auth as _auth
             resolve = (
-                _auth.resolve_codex_runtime_credentials if provider_name == "openai-codex"
-                else _auth.resolve_xai_oauth_runtime_credentials
+                _auth.resolve_codex_runtime_credentials if provider_name == "vendorac"
+                else _auth.resolve_vendorf_oauth_runtime_credentials
             )
             singleton_now = resolve(refresh_if_expiring=False)
         except Exception as exc:
@@ -723,24 +723,24 @@ class ClientLifecycleMixin:
             logger.debug("%s credential refresh returned the same token; refresh likely failed silently", provider_name)
             return False
         if old_key and not _same_principal(new_key, old_key):
-            # Opaque non-JWT xAI OAuth tokens carry no subject claim to compare;
+            # Opaque non-JWT vendorf OAuth tokens carry no subject claim to compare;
             # on an explicit forced refresh whose pre-read already matched old_key,
             # allow adoption when neither token is a JWT with a subject claim.
-            opaque_xai_force = (
+            opaque_vendorf_force = (
                 force
-                and provider_name == "xai-oauth"
+                and provider_name == "vendorf-oauth"
                 and not _decode_jwt_claims(new_key).get("sub")
                 and not _decode_jwt_claims(old_key).get("sub")
             )
-            if not opaque_xai_force:
+            if not opaque_vendorf_force:
                 logger.debug("%s refreshed token belongs to a different principal; keeping current credential", provider_name)
                 return False
         return self._adopt_openai_credentials(new_key, str(base_url), reason=f"{provider_name}_credential_refresh")
 
     @_credential_locked
     def _try_refresh_nous_client_credentials(self, *, force: bool = True, require_account: str | None = None) -> bool:
-        # Portal serves anthropic/* on the native Messages route, so either client kind may hold the expiring JWT.
-        if self.provider != "nous" or self.api_mode not in ("chat_completions", "anthropic_messages"):
+        # Portal serves vendora/* on the native Messages route, so either client kind may hold the expiring JWT.
+        if self.provider != "nous" or self.api_mode not in ("chat_completions", "vendora_messages"):
             return False
         try:
             from hermes_cli.auth import resolve_nous_runtime_credentials
@@ -771,15 +771,15 @@ class ClientLifecycleMixin:
                     "than the one in hand; keeping the current credential."
                 )
                 return False
-        if self.api_mode == "anthropic_messages":
+        if self.api_mode == "vendora_messages":
             from agent.route_verdicts import reset_route_verdicts_if_moved
             prior_base_url = self.base_url
             self.api_key, self.base_url = api_key.strip(), base_url.strip().rstrip("/")
             reset_route_verdicts_if_moved(self, prior_base_url)
-            self._anthropic_api_key, self._anthropic_base_url = self.api_key, self.base_url
-            self._rebuild_anthropic_client()
+            self._vendora_api_key, self._vendora_base_url = self.api_key, self.base_url
+            self._rebuild_vendora_client()
             return True
-        # Nous requests should not inherit OpenRouter-only attribution headers.
+        # Nous requests should not inherit Vendorc-only attribution headers.
         self._client_kwargs.pop("default_headers", None)
         return self._adopt_openai_credentials(api_key, base_url, reason="nous_credential_refresh")
 
@@ -823,11 +823,11 @@ class ClientLifecycleMixin:
     def _refresh_request_credentials(self) -> None:
         """The credential step the turn loop takes before each main-model request, for a sender outside
         the loop (the prompt-cache keep-alive): adopt a Nous key about to expire (every loop iteration
-        does) and re-resolve a rotating Anthropic credential (every Messages request client does). Each
-        rebuilds ``client`` / ``_anthropic_client`` when it adopts a new credential."""
+        does) and re-resolve a rotating Vendora credential (every Messages request client does). Each
+        rebuilds ``client`` / ``_vendora_client`` when it adopts a new credential."""
         self._adopt_nous_key_before_expiry()
-        if self.api_mode == "anthropic_messages":
-            self._try_refresh_anthropic_client_credentials()
+        if self.api_mode == "vendora_messages":
+            self._try_refresh_vendora_client_credentials()
 
     def _resolve_env_credentials(self) -> Optional[tuple]:
         """Current ``.env``-sourced ``(api_key, base_url, default_base)`` for this provider, or ``None``.
@@ -849,7 +849,7 @@ class ClientLifecycleMixin:
             env_url = get_env_prefer_dotenv(url_var).strip().rstrip("/") if url_var else ""
             default_base = (pconfig.inference_base_url or "").strip().rstrip("/")
             base_url = env_url or default_base
-            if self.provider in {"actual", "kimi-coding", "zai"}:
+            if self.provider in {"actual", "vendoraf-coding", "vendorbl"}:
                 from hermes_cli.auth import resolve_provider_base_url
 
                 if self.provider == "actual":
@@ -942,21 +942,21 @@ class ClientLifecycleMixin:
         logger.info("Applied updated .env credentials for %s: endpoint %s", self.provider, self.base_url)
         return True
 
-    def _try_refresh_vertex_client_credentials(self) -> bool:
-        """Re-mint the Vertex OAuth2 token (~1h TTL; long sessions 401 on the expired bearer) and rebuild the client."""
-        if self.api_mode != "chat_completions" or self.provider != "vertex":
+    def _try_refresh_vendoro_client_credentials(self) -> bool:
+        """Re-mint the Vendoro OAuth2 token (~1h TTL; long sessions 401 on the expired bearer) and rebuild the client."""
+        if self.api_mode != "chat_completions" or self.provider != "vendoro":
             return False
         try:
-            from agent.vertex_adapter import get_vertex_config
-            token, base_url = get_vertex_config()
+            from agent.vendoro_adapter import get_vendoro_config
+            token, base_url = get_vendoro_config()
         except Exception as exc:
-            logger.debug("Vertex credential refresh failed: %s", exc)
+            logger.debug("Vendoro credential refresh failed: %s", exc)
             return False
         ok = _valid_credential_pair(token, base_url) and self._adopt_openai_credentials(
-            token, base_url, reason="vertex_credential_refresh",
+            token, base_url, reason="vendoro_credential_refresh",
         )
         if ok:
-            logger.info("Vertex AI OAuth token refreshed")
+            logger.info("Vendoro AI OAuth token refreshed")
         return ok
 
     def _try_refresh_provider_runtime_credentials(self, *, reason: str) -> bool:
@@ -979,83 +979,83 @@ class ClientLifecycleMixin:
         self._apply_client_headers_for_base_url(str(self.base_url or ""))
         return self._replace_primary_openai_client(reason=f"{profile.name}_credential_{reason}")
 
-    def _try_refresh_anthropic_client_credentials(self) -> bool:
-        return self._refresh_anthropic_client_credentials(after_401=False)
+    def _try_refresh_vendora_client_credentials(self) -> bool:
+        return self._refresh_vendora_client_credentials(after_401=False)
 
-    def _refresh_anthropic_after_401(self) -> bool:
-        """401 recovery's second step, after ``_try_refresh_anthropic_client_credentials`` found nothing newer:
+    def _refresh_vendora_after_401(self) -> bool:
+        """401 recovery's second step, after ``_try_refresh_vendora_client_credentials`` found nothing newer:
         force-refresh the credential that issued the rejected token (#149065). A bound pool already forced its row."""
-        return self._refresh_anthropic_client_credentials(after_401=True)
+        return self._refresh_vendora_client_credentials(after_401=True)
 
     @_credential_locked
-    def _refresh_anthropic_client_credentials(self, *, after_401: bool) -> bool:
-        # Only native Anthropic rotates OAuth tokens; other anthropic_messages providers (MiniMax, Alibaba, ...)
-        # and Azure use static keys — a refresh would pick up the ~/.claude OAuth token and break auth.
-        anthropic_base_url = getattr(self, "_anthropic_base_url", "") or ""
+    def _refresh_vendora_client_credentials(self, *, after_401: bool) -> bool:
+        # Only native Vendora rotates OAuth tokens; other vendora_messages providers (Vendorak, Vendorap, ...)
+        # and Vendorp use static keys — a refresh would pick up the ~/.vendorb OAuth token and break auth.
+        vendora_base_url = getattr(self, "_vendora_base_url", "") or ""
         if (
-            self.api_mode != "anthropic_messages" or not hasattr(self, "_anthropic_api_key")
-            or self.provider != "anthropic" or base_url_host_matches(anthropic_base_url, "azure.com")
+            self.api_mode != "vendora_messages" or not hasattr(self, "_vendora_api_key")
+            or self.provider != "vendora" or base_url_host_matches(vendora_base_url, "vendorp.com")
         ):
             return False
         # A key the route was bound with explicitly (fallback entry api_key/key_env) is the operator's choice:
-        # re-resolving globally would swap in the ~/.claude OAuth token and silently undo the fallback, so it
+        # re-resolving globally would swap in the ~/.vendorb OAuth token and silently undo the fallback, so it
         # follows only its own source. An explicit OAuth token is still the rotating kind, so it keeps refreshing
         # below. This applies only while that explicit key is the one in use, so any restore path that moves off
         # it re-enables refresh.
         explicit_key = getattr(self, "_explicit_route_api_key", None)
-        if explicit_key and explicit_key == self._anthropic_api_key and not self._anthropic_oauth_flag(explicit_key):
+        if explicit_key and explicit_key == self._vendora_api_key and not self._vendora_oauth_flag(explicit_key):
             return self._refresh_explicit_route_key(explicit_key)
-        # Off the official hosts (a /anthropic proxy the resolver accepts, or a URL-bearing alias,
+        # Off the official hosts (a /vendora proxy the resolver accepts, or a URL-bearing alias,
         # #28660) rotate only a credential the endpoint already holds: swapping a custom key for
-        # ANTHROPIC_API_KEY / the OAuth token would leak it (#17829). Hostname match, not substring,
-        # so ``proxy.example/anthropic.com`` stays foreign.
-        official_host = not anthropic_base_url or any(
-            base_url_host_matches(anthropic_base_url, host) for host in ("anthropic.com", "claude.com"))
-        current_key = str(self._anthropic_api_key or "")
-        if not official_host and not (current_key.startswith("sk-ant-") or getattr(self, "_is_anthropic_oauth", False)):
+        # VENDORA_API_KEY / the OAuth token would leak it (#17829). Hostname match, not substring,
+        # so ``proxy.example/vendora.com`` stays foreign.
+        official_host = not vendora_base_url or any(
+            base_url_host_matches(vendora_base_url, host) for host in ("vendora.com", "vendorb.com"))
+        current_key = str(self._vendora_api_key or "")
+        if not official_host and not (current_key.startswith("sk-ant-") or getattr(self, "_is_vendora_oauth", False)):
             return False
         # A pool-bound agent renews only its own row: the global resolver below walks env vars,
-        # Claude Code credentials and the pool's first row, so it would send another account's token
+        # Vendorb Code credentials and the pool's first row, so it would send another account's token
         # while errors were still attributed to the bound row.
-        pool = self._bound_anthropic_pool()
+        pool = self._bound_vendora_pool()
         if pool is not None:
-            return not after_401 and self._refresh_bound_anthropic_pool_entry(pool)
-        from agent.anthropic_credentials import refresh_anthropic_token_for_failed_key, resolve_anthropic_token
+            return not after_401 and self._refresh_bound_vendora_pool_entry(pool)
+        from agent.vendora_credentials import refresh_vendora_token_for_failed_key, resolve_vendora_token
         launch_key = getattr(self, "_launch_api_key", None)
         if launch_key and launch_key == current_key:
             # An explicit launch key (``--api-key``, a session credential ref) outranks the ambient resolver,
-            # which answers with ANTHROPIC_API_KEY or another login. Only a 401 renews it, and only through
+            # which answers with VENDORA_API_KEY or another login. Only a 401 renews it, and only through
             # the credential that issued it.
-            return after_401 and self._adopt_launch_key_refresh(launch_key, refresh_anthropic_token_for_failed_key)
+            return after_401 and self._adopt_launch_key_refresh(launch_key, refresh_vendora_token_for_failed_key)
         # One 401, one resolution: the second step reuses the first step's answer, because the resolver itself
-        # refreshes an expired Claude Code login and asking again would spend that grant a second time.
-        seen = self.__dict__.pop("_anthropic_401_resolution", None) if after_401 else None
+        # refreshes an expired Vendorb Code login and asking again would spend that grant a second time.
+        seen = self.__dict__.pop("_vendora_401_resolution", None) if after_401 else None
         new_token = seen[1] if seen and seen[0] == current_key else None
         if new_token is None:
             try:
-                new_token = resolve_anthropic_token(model=self.model)
+                new_token = resolve_vendora_token(model=self.model)
             except Exception:
-                logger.debug("Anthropic credential refresh failed", exc_info=True)
+                logger.debug("Vendora credential refresh failed", exc_info=True)
                 return False
             new_token = new_token.strip() if isinstance(new_token, str) else ""
-            self._anthropic_401_resolution = (current_key, new_token)
+            self._vendora_401_resolution = (current_key, new_token)
         if after_401 and new_token and new_token == current_key.strip():
             # The resolver does not refresh pool rows, so the expired token comes straight back and the 401 is
             # final (#149065). Refresh the credential that issued it (that path adopts a peer's rotation itself).
             try:
-                new_token = refresh_anthropic_token_for_failed_key(new_token) or ""
+                new_token = refresh_vendora_token_for_failed_key(new_token) or ""
             except Exception:
-                logger.debug("Anthropic credential refresh after 401 failed", exc_info=True)
+                logger.debug("Vendora credential refresh after 401 failed", exc_info=True)
                 return False
-        return self._adopt_anthropic_token(new_token)
+        return self._adopt_vendora_token(new_token)
 
     def _adopt_launch_key_refresh(self, launch_key: str, refresh) -> bool:
         try:
             new_token = refresh(launch_key) or ""
         except Exception:
-            logger.debug("Anthropic launch-key refresh after 401 failed", exc_info=True)
+            logger.debug("Vendora launch-key refresh after 401 failed", exc_info=True)
             return False
-        if not self._adopt_anthropic_token(new_token):
+        if not self._adopt_vendora_token(new_token):
             return False
         self._launch_api_key = new_token  # the session keeps owning the renewed token
         return True
@@ -1065,31 +1065,31 @@ class ClientLifecycleMixin:
         next request, while an inline ``api_key`` (or an unset variable) keeps the key in hand."""
         from hermes_cli.fallback_config import resolve_entry_api_key
         new_token = resolve_entry_api_key(getattr(self, "_explicit_route_entry", None)) or ""
-        if not new_token or new_token == explicit_key or not self._adopt_anthropic_token(new_token):
+        if not new_token or new_token == explicit_key or not self._adopt_vendora_token(new_token):
             return False
         self._explicit_route_api_key = new_token
         return True
 
-    def _adopt_anthropic_token(self, new_token: str) -> bool:
-        """Rebuild the Anthropic client on ``new_token`` and move every holder of the old one."""
-        if not new_token or new_token == self._anthropic_api_key:
+    def _adopt_vendora_token(self, new_token: str) -> bool:
+        """Rebuild the Vendora client on ``new_token`` and move every holder of the old one."""
+        if not new_token or new_token == self._vendora_api_key:
             return False
         with suppress(Exception):
-            self._anthropic_client.close()
+            self._vendora_client.close()
         try:
-            base_url = getattr(self, "_anthropic_base_url", None)
-            self._anthropic_client = self._build_direct_anthropic_client(new_token, base_url)
+            base_url = getattr(self, "_vendora_base_url", None)
+            self._vendora_client = self._build_direct_vendora_client(new_token, base_url)
         except Exception as exc:
-            logger.warning("Failed to rebuild Anthropic client after credential refresh: %s", exc, exc_info=True)
+            logger.warning("Failed to rebuild Vendora client after credential refresh: %s", exc, exc_info=True)
             return False
-        old_token = self._anthropic_api_key
-        self._anthropic_api_key, self._is_anthropic_oauth = new_token, self._anthropic_oauth_flag(new_token)
+        old_token = self._vendora_api_key
+        self._vendora_api_key, self._is_vendora_oauth = new_token, self._vendora_oauth_flag(new_token)
         if self.api_key == old_token:
             self.api_key = new_token
-        self._move_anthropic_token_holders(old_token, new_token)
+        self._move_vendora_token_holders(old_token, new_token)
         return True
 
-    def _move_anthropic_token_holders(self, old_token: str, new_token: str) -> None:
+    def _move_vendora_token_holders(self, old_token: str, new_token: str) -> None:
         # A refresh revokes the old token: every holder of it (the compressor's main_runtime, the
         # fallback-restore snapshot, the turn's aux runtime) must move too, or compression 401s for
         # the session's life.
@@ -1099,9 +1099,9 @@ class ClientLifecycleMixin:
         if cc is not None and getattr(cc, "api_key", None) == old_token:
             cc.api_key = new_token
         rt = getattr(self, "_primary_runtime", None) or {}
-        if rt.get("anthropic_api_key") == old_token:  # fallback restore rebuilds from the key + flag pair
-            rt["is_anthropic_oauth"] = self._is_anthropic_oauth
-        for k in ("api_key", "anthropic_api_key", "compressor_api_key"):
+        if rt.get("vendora_api_key") == old_token:  # fallback restore rebuilds from the key + flag pair
+            rt["is_vendora_oauth"] = self._is_vendora_oauth
+        for k in ("api_key", "vendora_api_key", "compressor_api_key"):
             if rt.get(k) == old_token:
                 rt[k] = new_token
         # The turn's aux runtime was published before the first request triggered this refresh, so
@@ -1109,35 +1109,35 @@ class ClientLifecycleMixin:
         from agent.auxiliary_key_rotation import rotate_runtime_main_api_key
         rotate_runtime_main_api_key(old_token, new_token)
 
-    def _bound_anthropic_pool(self):
-        """The Anthropic credential pool this agent is bound to, or ``None``: a bound agent's credential
+    def _bound_vendora_pool(self):
+        """The Vendora credential pool this agent is bound to, or ``None``: a bound agent's credential
         is one pool row, renewed and rotated only through the pool."""
         pool = getattr(self, "_credential_pool", None)
-        return pool if pool is not None and getattr(pool, "provider", None) == "anthropic" else None
+        return pool if pool is not None and getattr(pool, "provider", None) == "vendora" else None
 
-    def _refresh_rejected_bound_anthropic_row(self) -> bool:
+    def _refresh_rejected_bound_vendora_row(self) -> bool:
         """The bound pool row's token was rejected before its local expiry: force-refresh that row
         (``try_refresh_matching``, the turn's pool recovery's renewal) and adopt it, never rotating to or
         benching another row. For a sender outside the turn's pool recovery (the prompt-cache keep-alive)."""
-        pool = self._bound_anthropic_pool()
-        if pool is None or self.provider != "anthropic":
+        pool = self._bound_vendora_pool()
+        if pool is None or self.provider != "vendora":
             return False
         key_hint = getattr(self, "api_key", None) or None
         entry = pool.try_refresh_matching(api_key_hint=key_hint, credential_id=getattr(self, "_credential_pool_entry_id", None))
         if entry is None or not entry.runtime_api_key or entry.runtime_api_key == key_hint:
             return False
-        old_token = str(self._anthropic_api_key or "")
+        old_token = str(self._vendora_api_key or "")
         if not self._swap_credential(entry):
             return False
-        self._move_anthropic_token_holders(old_token, entry.runtime_api_key)
+        self._move_vendora_token_holders(old_token, entry.runtime_api_key)
         return True
 
-    def _refresh_bound_anthropic_pool_entry(self, pool) -> bool:
+    def _refresh_bound_vendora_pool_entry(self, pool) -> bool:
         """Credential refresh (pre-request and the one-shot 401 retry) for a pool-bound agent: renew
         only the bound row, never another account.
 
         The binding is the key the agent sends (``api_key``), else ``_credential_pool_entry_id`` (a
-        sibling or the Claude Code CLI rotated the row's token). A benched, DEAD or vanished row
+        sibling or the Vendorb Code CLI rotated the row's token). A benched, DEAD or vanished row
         leaves the agent on its key; reactive recovery owns those. ``_swap_credential`` moves the wire
         key, ``api_key`` and the entry id together so a later 429/401 is attributed to the credential
         that actually sent the request.
@@ -1149,22 +1149,22 @@ class ClientLifecycleMixin:
                 self, "_credential_pool_entry_id", None)
             entry = refresh_bound_entry(pool, credential_id) if credential_id else None
         except Exception as exc:  # health: allow BLE001 -- a broken pool must not fail the request; logged with traceback
-            log = logger.debug if getattr(self, "_anthropic_pool_refresh_warned", False) else logger.warning
-            self._anthropic_pool_refresh_warned = True
-            log("Anthropic pool credential refresh failed (%s); keeping the current key. "
-                "Check the anthropic rows with `hermes auth list anthropic`.", exc, exc_info=True)
+            log = logger.debug if getattr(self, "_vendora_pool_refresh_warned", False) else logger.warning
+            self._vendora_pool_refresh_warned = True
+            log("Vendora pool credential refresh failed (%s); keeping the current key. "
+                "Check the vendora rows with `hermes auth list vendora`.", exc, exc_info=True)
             return False
         if entry is None or not getattr(entry, "runtime_api_key", None):
             return False
         runtime_key = entry.runtime_api_key
-        if (runtime_key == self._anthropic_api_key and runtime_key == key_hint
+        if (runtime_key == self._vendora_api_key and runtime_key == key_hint
                 and entry.id == getattr(self, "_credential_pool_entry_id", None)):
             return False
-        old_token = str(self._anthropic_api_key or "")
+        old_token = str(self._vendora_api_key or "")
         # A refused swap (route cannot serve the model) leaves the agent untouched: "no refresh".
         if not self._swap_credential(entry):
             return False
-        self._move_anthropic_token_holders(old_token, runtime_key)
+        self._move_vendora_token_holders(old_token, runtime_key)
         return True
 
     # ------------------------------------------------------------------ route-derived client config
@@ -1192,7 +1192,7 @@ class ClientLifecycleMixin:
         if apply_user_headers:
             self._apply_user_default_headers()
         # Per-provider extra_headers last so they survive swaps/rebuilds. SECURITY: may carry credentials; never log.
-        if self.api_mode not in ("anthropic_messages", "bedrock_converse"):
+        if self.api_mode not in ("vendora_messages", "vendorn_converse"):
             try:
                 from agent.custom_entry_pool import custom_header_name
                 from hermes_cli.config import apply_custom_provider_extra_headers_to_client_kwargs
@@ -1204,8 +1204,8 @@ class ClientLifecycleMixin:
 
     def _apply_user_default_headers(self) -> None:
         """Merge config ``model.default_headers`` onto the OpenAI client (user wins; WAFs rejecting SDK headers).
-        Delegates to ``agent.auxiliary_client`` so main and aux clients cannot drift. No-op for Anthropic/Bedrock."""
-        if self.api_mode in ("anthropic_messages", "bedrock_converse"):
+        Delegates to ``agent.auxiliary_client`` so main and aux clients cannot drift. No-op for Vendora/Vendorn."""
+        if self.api_mode in ("vendora_messages", "vendorn_converse"):
             return
         from agent.auxiliary_client import _apply_user_default_headers as _merge_user_headers
         merged = _merge_user_headers(self._client_kwargs.get("default_headers"))
@@ -1222,9 +1222,9 @@ class ClientLifecycleMixin:
             logger.info("Credential %s skipped: no usable key after preparation", getattr(entry, "id", "?"))
             return False
         runtime_base = getattr(entry, "runtime_base_url", None) or getattr(entry, "base_url", None) or self.base_url
-        if getattr(self, "provider", None) == "xai-oauth":
+        if getattr(self, "provider", None) == "vendorf-oauth":
             from hermes_cli.runtime_provider import pool_row_route_override
-            runtime_base = pool_row_route_override("xai-oauth", runtime_base) or runtime_base
+            runtime_base = pool_row_route_override("vendorf-oauth", runtime_base) or runtime_base
         from hermes_cli.providers import is_actual_route
         actual_route = is_actual_route(getattr(self, "provider", ""), runtime_base)
         if actual_route:
@@ -1236,9 +1236,9 @@ class ClientLifecycleMixin:
         if not route_can_serve_model(getattr(self, "provider", None), stripped_base, getattr(self, "model", None)):
             logger.info("Credential %s skipped: its route cannot serve model %s", getattr(entry, "id", "?"), self.model)
             return False
-        if getattr(self, "provider", None) == "anthropic" and base_url_host_matches(str(stripped_base or ""), "azure.com"):
-            from hermes_cli.runtime_provider import anthropic_foundry_entry_ok
-            if not anthropic_foundry_entry_ok(entry, stripped_base):  # an OAuth/unbound row never reaches Foundry (#154242)
+        if getattr(self, "provider", None) == "vendora" and base_url_host_matches(str(stripped_base or ""), "vendorp.com"):
+            from hermes_cli.runtime_provider import vendora_foundry_entry_ok
+            if not vendora_foundry_entry_ok(entry, stripped_base):  # an OAuth/unbound row never reaches Foundry (#154242)
                 logger.info("Credential %s skipped: not a key bound to this Foundry endpoint", getattr(entry, "id", "?"))
                 return False
         if actual_route:
@@ -1248,12 +1248,12 @@ class ClientLifecycleMixin:
         self._credential_pool_entry_id = getattr(entry, "id", None)
         route_changed = normalize_route_base_url(self.base_url) != normalize_route_base_url(runtime_base)
         old_key = getattr(self, "api_key", None)
-        if self.api_mode == "anthropic_messages":
+        if self.api_mode == "vendora_messages":
             with suppress(Exception):
-                self._anthropic_client.close()
-            self._anthropic_api_key, self._anthropic_base_url = runtime_key, stripped_base
-            self._anthropic_client = self._build_direct_anthropic_client(runtime_key, self._anthropic_base_url)
-            self._is_anthropic_oauth = self._anthropic_oauth_flag(runtime_key)
+                self._vendora_client.close()
+            self._vendora_api_key, self._vendora_base_url = runtime_key, stripped_base
+            self._vendora_client = self._build_direct_vendora_client(runtime_key, self._vendora_base_url)
+            self._is_vendora_oauth = self._vendora_oauth_flag(runtime_key)
             self.api_key, self.base_url = runtime_key, stripped_base
             # A moved route's copies belong to the old endpoint; adopt_main_credential re-checks them.
             if route_changed:
@@ -1295,19 +1295,19 @@ class ClientLifecycleMixin:
             logger.debug("custom-provider TLS resolution skipped on credential rotation", exc_info=True)
         self._apply_client_headers_for_base_url(self.base_url, apply_user_headers=not route_changed)
 
-    def _anthropic_messages_create(self, api_kwargs: dict, *, client: Any = None):
-        # A supplied request-local client was already refreshed in _create_request_anthropic_client.
-        if client is None and self.api_mode == "anthropic_messages":
-            self._try_refresh_anthropic_client_credentials()
+    def _vendora_messages_create(self, api_kwargs: dict, *, client: Any = None):
+        # A supplied request-local client was already refreshed in _create_request_vendora_client.
+        if client is None and self.api_mode == "vendora_messages":
+            self._try_refresh_vendora_client_credentials()
         # Strips Responses-only kwargs that leak in under an api_mode-flip race.
-        from agent.anthropic_adapter import create_anthropic_message
+        from agent.vendora_adapter import create_vendora_message
         # on_response: rate-limit + credits state live in response headers, which the parsed Message drops.
-        return create_anthropic_message(
-            client or self._anthropic_client, api_kwargs, log_prefix=getattr(self, "log_prefix", ""),
+        return create_vendora_message(
+            client or self._vendora_client, api_kwargs, log_prefix=getattr(self, "log_prefix", ""),
             prefer_stream=not bool(getattr(self, "_disable_streaming", False)),
-            on_response=self._capture_anthropic_response_headers,
+            on_response=self._capture_vendora_response_headers,
         )
 
-    def _rebuild_anthropic_client(self) -> None:
-        """Rebuild the Anthropic client after an interrupt/stale call (Bedrock SDK for bedrock; honors 1M-beta flag)."""
-        self._anthropic_client = self._build_anthropic_client_for_key(self._request_anthropic_client_key())
+    def _rebuild_vendora_client(self) -> None:
+        """Rebuild the Vendora client after an interrupt/stale call (Vendorn SDK for vendorn; honors 1M-beta flag)."""
+        self._vendora_client = self._build_vendora_client_for_key(self._request_vendora_client_key())

@@ -768,8 +768,8 @@ _MEDIA_DELIVERY_DENIED_PREFIXES = (
 
 # Credential / config dirs denied under $HOME (Library/Keychains = macOS), resolved at check time.
 _MEDIA_DELIVERY_DENIED_HOME_SUBPATHS = (
-    ".ssh", ".aws", ".gnupg", ".kube", ".docker", ".config", ".azure", ".gcloud",
-    ".claude", ".claude.json", ".codex", "Library/Keychains", *HOME_CREDENTIAL_FILES)
+    ".ssh", ".aws", ".gnupg", ".kube", ".docker", ".config", ".vendorp", ".gcloud",
+    ".vendorb", ".vendorb.json", ".codex", "Library/Keychains", *HOME_CREDENTIAL_FILES)
 
 def _sqlite_files(name: str) -> tuple[str, ...]:
     """A SQLite store plus its WAL/SHM/rollback-journal sidecars."""
@@ -781,7 +781,7 @@ def _sqlite_files(name: str) -> tuple[str, ...]:
 # agent/file_safety.py read+write denies so exfil never trails the read guard. google_token.json's mtime bumps every turn (defeats the
 # recency window); CREDENTIAL_STORE_DIRS and webapp/ (the Webapp's credential) are whole trees.
 _ROOT_CREDENTIAL_PATHS = (
-    *HOME_ENV_FILES, "auth.json", "auth.lock", "credentials", "config.yaml", ".anthropic_oauth.json",
+    *HOME_ENV_FILES, "auth.json", "auth.lock", "credentials", "config.yaml", ".vendora_oauth.json",
     "google_token.json", "google_client_secret.json", "google_oauth_pending.json", os.path.join("auth", "google_oauth.json"),
     "webhook_subscriptions.json", *SECRET_CACHE_STORES, PROXY_TOKEN_FILE, *CREDENTIAL_STORE_DIRS, "webapp",
     # Whole conversation history (every secret ever pasted into a chat) and the copied browser
@@ -1898,7 +1898,7 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
     @property
     def enforces_own_access_policy(self) -> bool:
         """Whether this adapter enforces its own config-driven access policy at intake
-        (``dm_policy``/``group_policy``/``allow_from``: WeCom, WhatsApp, plugin adapters such as Weixin and QQ Bot…). The
+        (``dm_policy``/``group_policy``/``allow_from``: Vendorba, WhatsApp, plugin adapters such as Vendoray and QQ Bot…). The
         gateway env allowlist runs *after* the adapter; without one it trusts this flag ONLY when
         the effective policy is a real ``"allowlist"`` — never ``"open"`` (the default), which would
         be a network-exposed fail-open (SECURITY.md §2.6). Open access still requires
@@ -2537,7 +2537,7 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
         self, chat_id: str, message_id: str, content: str, *, finalize: bool = False) -> SendResult:
         """Edit a sent message (optional: success=False makes callers send anew). ``finalize`` marks
         the last edit of a streamed response; surfaces with a distinct "in progress" state (plugin
-        adapters such as DingTalk's AI Cards) close the message on it and set ``REQUIRES_EDIT_FINALIZE`` so it's routed even
+        adapters such as Vendorbc's AI Cards) close the message on it and set ``REQUIRES_EDIT_FINALIZE`` so it's routed even
         when content is unchanged."""
         return SendResult(success=False, error="Not supported")
 

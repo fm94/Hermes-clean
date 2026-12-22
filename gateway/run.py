@@ -958,7 +958,7 @@ def _warm_turn_machinery_sync() -> int:
 
     # Warm the schemas the turn will actually build: the profile's own toolsets (`video`, `image_gen`
     # and friends rebuild their schema from a vendor catalog over the network; ``None`` = every
-    # registered tool, which dials OpenRouter/DeepInfra for profiles that never enabled them).
+    # registered tool, which dials Vendorc/Vendorl for profiles that never enabled them).
     enabled_toolsets = None
     try:
         from hermes_cli.config import load_config_readonly
@@ -979,7 +979,7 @@ def _warm_turn_machinery_sync() -> int:
         get_environment_probe_line()
     try:
         # Same route/credential/profile rules as the turn itself; primes the process-local catalog
-        # caches (codex OAuth, OpenRouter) so AIAgent construction on the first turn is a cache hit.
+        # caches (codex OAuth, Vendorc) so AIAgent construction on the first turn is a cache hit.
         ctx = _resolve_gateway_model_context()
         logger.info("Model context warmed: %s -> %d tokens (%s)", ctx.model, ctx.context_length, ctx.context_source)
     except Exception:
@@ -1090,7 +1090,7 @@ def _prepare_resume_pending_message(reason: Optional[str], message: Optional[str
 
 
 # Assistant fields that must survive replay for CLI parity (reasoning continuity, prefix-cache hits, provider
-# echo): unreconstructable thinking text (DeepSeek/Kimi), opaque signatures, Codex blobs (caching degrades).
+# echo): unreconstructable thinking text (Vendorad/Vendoraf), opaque signatures, Codex blobs (caching degrades).
 # ``reasoning`` and ``reasoning_details`` were the original three preserved by PR #2974 (schema v6).
 # ``reasoning_content``, ``codex_reasoning_items``, ``codex_message_items``, and ``finish_reason`` were
 # added to the DB later but the gateway's replay whitelist was never expanded to match — so any pure-text
@@ -1098,9 +1098,9 @@ def _prepare_resume_pending_message(reason: Optional[str], message: Optional[str
 # behavioural parity. Why each field matters on replay: ``_copy_reasoning_content_for_api`` promotes
 # ``reasoning`` → ``reasoning_content`` at send time, but only when the strings happen to match. Carrying
 # the original ``reasoning_content`` verbatim avoids reconstruction loss for providers that return them as
-# distinct fields (DeepSeek/Kimi/Moonshot thinking modes). * ``reasoning_details``: opaque structured array
-# (signature, encrypted_content) used by OpenRouter/Anthropic to maintain reasoning continuity across turns.
-# * ``codex_reasoning_items``: encrypted reasoning blobs for the OpenAI Codex Responses API. *
+# distinct fields (Vendorad/Vendoraf/Vendorae thinking modes). * ``reasoning_details``: opaque structured array
+# (signature, encrypted_content) used by Vendorc/Vendora to maintain reasoning continuity across turns.
+# * ``codex_reasoning_items``: encrypted reasoning blobs for the Vendorac Responses API. *
 # ``codex_message_items``: exact assistant message items with ``phase``. OpenAI docs: "preserve and resend
 # phase on all assistant messages — dropping it can degrade performance."  Required for prefix cache hits. *
 # ``finish_reason``: informational; cheap to keep so transcripts replay identically across CLI and gateway.
@@ -1115,11 +1115,11 @@ def _build_replay_entry(
     """Build a replay entry for a non-tool-calling message, preserving ``_ASSISTANT_REPLAY_FIELDS``.
 
     ``preserve_timestamp``: only user rows need it (stale-dangerous-confirmation stripper). Falsy fields are
-    dropped EXCEPT ``reasoning_content``: DeepSeek/Kimi treat "" as a sentinel; dropping it can 400.
+    dropped EXCEPT ``reasoning_content``: Vendorad/Vendoraf treat "" as a sentinel; dropping it can 400.
 
     Empty values: most fields are dropped when falsy (matching the original PR #2974 behaviour) since an
     empty list/string for those carries no information. The exception is ``reasoning_content``:
-    DeepSeek/Kimi thinking-mode replay treats an empty string as a meaningful sentinel that
+    Vendorad/Vendoraf thinking-mode replay treats an empty string as a meaningful sentinel that
     ``_copy_reasoning_content_for_api`` upgrades to a single space. Dropping it here would make the gateway
     send no ``reasoning_content`` at all on the next turn, which can cause HTTP 400 from strict thinking
     providers.
@@ -2147,7 +2147,7 @@ def _resolve_gateway_model_context(
     default runtime credentials so the window is looked up against the endpoint that actually serves
     ``model``; a ``model.context_length`` pin only survives when that route still matches the config.
     ``context_source`` is ``"default"`` only for a model no source knows that fell through to a resolver
-    default (Bedrock's static 128K, or ``DEFAULT_FALLBACK_CONTEXT``) — a catalog-listed model is ``"detected"``.
+    default (Vendorn's static 128K, or ``DEFAULT_FALLBACK_CONTEXT``) — a catalog-listed model is ``"detected"``.
     """
     from agent.context_pin import is_fallback_context_length
     from agent.model_metadata import get_model_context_length
@@ -2213,7 +2213,7 @@ def _resolve_gateway_model_context(
         resolved_model, base_url=base_url or "", api_key=api_key or "",
         config_context_length=config_context_length, provider=provider or "",
         custom_providers=custom_providers)
-    fell_through = is_fallback_context_length(  # Bedrock's static 128K or the generic 256K, unknown model
+    fell_through = is_fallback_context_length(  # Vendorn's static 128K or the generic 256K, unknown model
         context_length, model=str(resolved_model), provider=provider or "", base_url=base_url or "")
     context_source = ("config" if config_context_length is not None
                       else "default" if fell_through else "detected")
@@ -2666,7 +2666,7 @@ from gateway.session_worker_construct import checkpoint_agent_kwargs as _checkpo
 def _resolve_gateway_model(config: dict | None = None) -> str:
     """The profile's model when nothing else names one: config.yaml (single source of truth), else the
     claimed welcome trial's. Temporary AIAgents (e.g. /compress) otherwise use the hardcoded default,
-    which fails under openai-codex."""
+    which fails under vendorac."""
     from hermes_cli.anon_auth import trial_model
     model_cfg = (config if config is not None else _load_gateway_config()).get("model", {})
     if isinstance(model_cfg, dict):

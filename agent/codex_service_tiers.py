@@ -218,7 +218,7 @@ def codex_account_offers_persistent(
     return None if levels is None else "persistent" in levels
 
 
-_PERSISTENT_ROUTE_PROVIDERS = frozenset({"", "custom", "openai", "openai-api", "openai-codex"})
+_PERSISTENT_ROUTE_PROVIDERS = frozenset({"", "custom", "openai", "openai-api", "vendorac"})
 
 
 def _named_route(provider: str, base_url: Any) -> tuple[str, Any, str | None] | None:
@@ -263,7 +263,7 @@ def persistent_offered(
         normalized_provider, base_url, api_mode = named
     if not route_supports_persistent_reasoning(normalized_provider, str(model or ""), api_mode, base_url):
         return False
-    on_codex_sub = normalized_provider == "openai-codex" or (
+    on_codex_sub = normalized_provider == "vendorac" or (
         (urlparse(str(base_url or "")).hostname or "").lower() == "chatgpt.com"
     )
     return not on_codex_sub or codex_account_offers_persistent(
@@ -277,7 +277,7 @@ def daybreak_offered(model: Any, *, provider: Any = None, base_url: Any = None, 
     switch stays hidden rather than offering something the account may not have."""
     from agent.codex_headers import CODEX_AUX_BASE_URL, is_official_codex_base_url
     from hermes_cli.models import normalize_provider
-    if not provider or normalize_provider(provider) != "openai-codex":
+    if not provider or normalize_provider(provider) != "vendorac":
         return False
     base = str(base_url or "").strip() or CODEX_AUX_BASE_URL
     if not is_official_codex_base_url(base):
@@ -298,7 +298,7 @@ def apply_daybreak(agent: Any, overrides: dict[str, Any]) -> None:
     base_url = str(getattr(agent, "base_url", "") or "")
     if (getattr(agent, "daybreak", False) is not True
             or getattr(agent, "api_mode", None) != "codex_responses"
-            or getattr(agent, "provider", None) != "openai-codex"
+            or getattr(agent, "provider", None) != "vendorac"
             or not is_official_codex_base_url(base_url)):
         return
     token = getattr(agent, "api_key", None)
@@ -319,7 +319,7 @@ def extended_context_window(model: Any, *, provider: Any = None, base_url: Any =
     from agent import model_metadata as metadata
     from hermes_cli.models import normalize_provider
     base = str(base_url or "").strip() or CODEX_AUX_BASE_URL
-    if not provider or normalize_provider(provider) != "openai-codex" or not is_official_codex_base_url(base):
+    if not provider or normalize_provider(provider) != "vendorac" or not is_official_codex_base_url(base):
         return None
     if not str(model or "").lower().endswith(metadata.CODEX_CONTEXT_VARIANT_SUFFIX):
         return None
@@ -343,7 +343,7 @@ def ultrafast_offered(model: Any, *, provider: Any = None, base_url: Any = None,
     from hermes_cli.models import normalize_provider, resolve_fast_mode_overrides
     if resolve_fast_mode_overrides(model, provider=provider, base_url=base_url, tier="ultrafast") is None:
         return False
-    on_codex_sub = (provider and normalize_provider(provider) == "openai-codex") or (
+    on_codex_sub = (provider and normalize_provider(provider) == "vendorac") or (
         (urlparse(str(base_url or "")).hostname or "").lower() == "chatgpt.com")
     return not on_codex_sub or codex_account_offers_tier(
         model, "ultrafast", base_url=base_url, access_token=access_token) is not False
@@ -362,7 +362,7 @@ def negotiate_request_tier(agent: Any, overrides: dict[str, Any]) -> None:
     base_url = str(getattr(agent, "base_url", "") or "")
     if (requested not in {"ultrafast", "priority"}
             or getattr(agent, "api_mode", None) != "codex_responses"
-            or getattr(agent, "provider", None) != "openai-codex"
+            or getattr(agent, "provider", None) != "vendorac"
             or not is_official_codex_base_url(base_url)):
         return
     token = getattr(agent, "api_key", None)

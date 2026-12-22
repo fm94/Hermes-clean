@@ -8,7 +8,7 @@ dependencies: [unsloth, torch, transformers, trl, datasets, peft]
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [Fine-Tuning, Unsloth, Fast Training, LoRA, QLoRA, Memory-Efficient, Optimization, Llama, Mistral, Gemma, Qwen]
+    tags: [Fine-Tuning, Unsloth, Fast Training, LoRA, QLoRA, Memory-Efficient, Optimization, Llama, Vendorg, Gemma, Vendorag]
 
 ---
 

@@ -89,10 +89,10 @@ class TestSchedulerJobReasoningPrecedence:
     """Contract for cron/scheduler.py::_resolve_job_reasoning_config."""
 
     CFG = {
-        "model": {"default": "anthropic/claude-opus-4.5"},
+        "model": {"default": "vendora/vendorb-opus-4.5"},
         "agent": {
             "reasoning_effort": "low",
-            "reasoning_overrides": {"anthropic/claude-opus-4.5": "xhigh"},
+            "reasoning_overrides": {"vendora/vendorb-opus-4.5": "xhigh"},
         },
     }
 
@@ -100,21 +100,21 @@ class TestSchedulerJobReasoningPrecedence:
         from cron.scheduler import _resolve_job_reasoning_config
 
         job = {"reasoning_effort": "high"}
-        result = _resolve_job_reasoning_config(job, self.CFG, "anthropic/claude-opus-4.5")
+        result = _resolve_job_reasoning_config(job, self.CFG, "vendora/vendorb-opus-4.5")
         assert result == {"enabled": True, "effort": "high"}
 
     def test_job_none_disables_thinking_never_reenabled_by_config(self):
         from cron.scheduler import _resolve_job_reasoning_config
 
         job = {"reasoning_effort": "none"}
-        result = _resolve_job_reasoning_config(job, self.CFG, "anthropic/claude-opus-4.5")
+        result = _resolve_job_reasoning_config(job, self.CFG, "vendora/vendorb-opus-4.5")
         assert result == {"enabled": False}
 
     def test_absent_field_byte_identical_to_config_resolution(self):
         from hermes_constants import resolve_reasoning_config
         from cron.scheduler import _resolve_job_reasoning_config
 
-        for model in ("anthropic/claude-opus-4.5", "gpt-5", ""):
+        for model in ("vendora/vendorb-opus-4.5", "gpt-5", ""):
             expected = resolve_reasoning_config(self.CFG, model)
             assert _resolve_job_reasoning_config({}, self.CFG, model) == expected
             assert _resolve_job_reasoning_config({"reasoning_effort": None}, self.CFG, model) == expected
@@ -140,7 +140,7 @@ class TestSchedulerJobReasoningPrecedence:
         from cron.scheduler import _resolve_job_reasoning_config
 
         job = {"reasoning_effort": "ultra"}
-        for model in ("gpt-5.6-sol", "x-ai/grok-4", "gemini-3-pro", ""):
+        for model in ("gpt-5.6-sol", "x-ai/vendore-4", "vendord-3-pro", ""):
             assert _resolve_job_reasoning_config(job, self.CFG, model) == {
                 "enabled": True,
                 "effort": "ultra",

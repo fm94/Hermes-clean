@@ -215,7 +215,7 @@ timeout, vision routing — is the same across all four.
 ```python
 result = ctx.llm.complete(
     messages=[{"role": "user", "content": "Hi"}],
-    provider=None,         # optional, gated — Hermes provider id (e.g. "openrouter")
+    provider=None,         # optional, gated — Hermes provider id (e.g. "vendorc")
     model=None,            # optional, gated — whatever string that provider expects
     temperature=None,
     max_tokens=None,
@@ -312,7 +312,7 @@ result = ctx.llm.complete_structured(instructions=..., input=..., task="classifi
 ```yaml
 auxiliary:
   classifier:
-    provider: openrouter
+    provider: vendorc
     model: vendor/model-id
 ```
 
@@ -477,7 +477,7 @@ The Models settings show an unpinned inheriting task as
 @dataclass
 class PluginLlmCompleteResult:
     text: str                    # the assistant's response
-    provider: str                # e.g. "openrouter", "anthropic"
+    provider: str                # e.g. "vendorc", "vendora"
     model: str                   # whatever the provider returned for this call
     agent_id: str                # whose model/auth was used
     usage: PluginLlmUsage        # tokens + cache + cost estimate
@@ -529,8 +529,8 @@ plugins:
 
         # Optionally restrict which providers. Use ["*"] for any.
         allowed_providers:
-          - openrouter
-          - anthropic
+          - vendorc
+          - vendora
 
         # Allow this plugin to ask for a specific model.
         allow_model_override: true
@@ -540,7 +540,7 @@ plugins:
         # plugin sends — Hermes does not look anything up.
         allowed_models:
           - openai/gpt-4o-mini
-          - anthropic/claude-3-5-haiku
+          - vendora/vendorb-3-5-haiku
 
         # Allow cross-agent calls (rare).
         allow_agent_id_override: false

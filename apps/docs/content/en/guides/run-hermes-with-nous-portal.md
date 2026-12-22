@@ -14,7 +14,7 @@ This guide walks you through running Hermes Agent on a [Nous Portal](https://por
 - A web browser on the machine you're setting up (or SSH port forwarding — see [OAuth over SSH](./oauth-over-ssh.md))
 - About 5 minutes
 
-You do **not** need: an OpenAI key, an Anthropic key, a web search account, a FAL account, a Browser Use account, or any other per-vendor credential. That's the whole point.
+You do **not** need: an OpenAI key, an Vendora key, a web search account, a FAL account, a Browser Use account, or any other per-vendor credential. That's the whole point.
 
 ## 1. Get a subscription
 
@@ -33,7 +33,7 @@ This single command does five things:
 1. Opens your browser to portal.nousresearch.com for OAuth login
 2. Stores the refresh token at `~/.hermes/auth.json`
 3. Sets `model.provider: nous` in `~/.hermes/config.yaml`
-4. Picks a default agentic model (`anthropic/claude-sonnet-5.5` or similar)
+4. Picks a default agentic model (`vendora/vendorb-sonnet-5.5` or similar)
 5. Turns on the Tool Gateway for web search, image generation, TTS, and browser automation
 
 When it finishes, you're back at your terminal ready to chat.
@@ -98,11 +98,11 @@ You should see Hermes call `web_search` (through the gateway) and respond with a
 `hermes setup --portal` lets you pick a model during setup, but the whole point of the subscription is access to the full catalog — switch any time with `/model` mid-session:
 
 ```bash
-/model anthropic/claude-sonnet-5.5     # best general-purpose agentic
+/model vendora/vendorb-sonnet-5.5     # best general-purpose agentic
 /model openai/gpt-6.2-sol              # strong reasoning + tool calling
-/model google/gemini-3.8-flash         # huge context window
-/model deepseek/deepseek-v3.2          # cost-effective coder
-/model anthropic/claude-opus-5.5       # heavyweight for hard problems
+/model google/vendord-3.8-flash         # huge context window
+/model vendorad/vendorad-v3.2          # cost-effective coder
+/model vendora/vendorb-opus-5.5       # heavyweight for hard problems
 ```
 
 Or pop the picker to browse:
@@ -115,7 +115,7 @@ Pick a different default permanently:
 
 ```bash
 # in your terminal, outside any session
-hermes config set model.default anthropic/claude-sonnet-5.5
+hermes config set model.default vendora/vendorb-sonnet-5.5
 ```
 
 ### Don't pick Hermes-4 for agent work
@@ -144,7 +144,7 @@ Verify your mix with:
 hermes portal tools
 ```
 
-You'll see per-tool routing — `via Nous Portal` for the ones routed through the subscription, and the partner name (`browserbase`, `firecrawl`, etc.) for the ones using your own keys.
+You'll see per-tool routing — `via Nous Portal` for the ones routed through the subscription, and the partner name (`browserbase`, `vendoraa`, etc.) for the ones using your own keys.
 
 ## 7. (Optional) Enable voice mode
 
@@ -188,7 +188,7 @@ hermes portal
 
 If your browser doesn't open or the callback fails, you're likely on a remote/headless host — see [OAuth over SSH](./oauth-over-ssh.md) for the port-forwarding workarounds.
 
-### "Model: currently openrouter" (or some other provider) instead of "using Nous as inference provider"
+### "Model: currently vendorc" (or some other provider) instead of "using Nous as inference provider"
 
 Your local config drifted. The OAuth worked but `model.provider` is still pointing at a different provider. Fix:
 
@@ -228,10 +228,10 @@ The quarantine clears automatically on successful re-login.
 
 ### Model I want isn't in the `/model` picker
 
-The Portal catalog draws on OpenRouter's model list (300+) plus models served through proprietary or secondary providers. If a model is missing, try typing the OpenRouter-style slug directly:
+The Portal catalog draws on Vendorc's model list (300+) plus models served through proprietary or secondary providers. If a model is missing, try typing the Vendorc-style slug directly:
 
 ```bash
-/model anthropic/claude-opus-5.5
+/model vendora/vendorb-opus-5.5
 /model openai/o1-2025-12-17
 ```
 
@@ -241,7 +241,7 @@ If a model is genuinely unavailable, [open an issue](https://github.com/NousRese
 
 `hermes portal info` will tell you whether you're actually routing through the Portal or some other provider. Common causes:
 
-- `model.provider` set to `openrouter`/`anthropic`/etc. instead of `nous`
+- `model.provider` set to `vendorc`/`vendora`/etc. instead of `nous`
 - An OAuth refresh failure that fell back to a different configured provider
 - Multiple Hermes agents where you're using the wrong one (check `hermes profile list`)
 
@@ -256,7 +256,7 @@ hermes auth logout nous       # wipes the local refresh token
 
 | Without Portal | With Portal |
 |----------------|-------------|
-| 1× OpenRouter / Anthropic / OpenAI key in `.env` | 1× OAuth refresh token, no `.env` keys |
+| 1× Vendorc / Vendora / OpenAI key in `.env` | 1× OAuth refresh token, no `.env` keys |
 | 1× web search key | Web routed through gateway |
 | 1× FAL key for image gen | Image gen routed through gateway |
 | 1× Browser Use / Browserbase key for browser | Browser routed through gateway |

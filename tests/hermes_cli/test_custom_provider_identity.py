@@ -17,13 +17,13 @@ def test_matches_legacy_custom_providers_list(monkeypatch):
         "load_config",
         lambda: {
             "custom_providers": [
-                {"name": "MiMo v2.5 Pro", "base_url": "https://api.mimo.example/v1"}
+                {"name": "Vendoram v2.5 Pro", "base_url": "https://api.vendoram.example/v1"}
             ]
         },
     )
     assert (
-        rp.find_custom_provider_identity("https://api.mimo.example/v1")
-        == "custom:mimo-v2.5-pro"
+        rp.find_custom_provider_identity("https://api.vendoram.example/v1")
+        == "custom:vendoram-v2.5-pro"
     )
 
 
@@ -43,7 +43,7 @@ def test_matches_providers_dict_by_stable_key_not_display_name(monkeypatch):
     config = {
         "providers": {
             "local-127.0.0.1:8000": {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "api": "http://127.0.0.1:8000/v1",
             }
         }
@@ -58,7 +58,7 @@ def test_matches_providers_dict_by_stable_key_not_display_name(monkeypatch):
 
     entry = rp._get_named_custom_provider(slug)
     assert entry is not None
-    assert entry["name"] == "Local Ollama"
+    assert entry["name"] == "Local Vendorx"
 
 
 def test_match_ignores_trailing_slash_and_case(monkeypatch):
@@ -87,7 +87,7 @@ def test_no_match_returns_none(monkeypatch):
             ]
         },
     )
-    assert rp.find_custom_provider_identity("https://api.mimo.example/v1") is None
+    assert rp.find_custom_provider_identity("https://api.vendoram.example/v1") is None
 
 
 def test_empty_base_url_returns_none(monkeypatch):
@@ -104,20 +104,20 @@ def test_identity_resolves_back_through_named_lookup(monkeypatch):
     config = {
         "custom_providers": [
             {
-                "name": "mimo-v2.5-pro",
-                "base_url": "https://api.mimo.example/v1",
+                "name": "vendoram-v2.5-pro",
+                "base_url": "https://api.vendoram.example/v1",
                 "api_key": "sk-entry",
             }
         ]
     }
     monkeypatch.setattr(rp, "load_config", lambda: config)
 
-    slug = rp.find_custom_provider_identity("https://api.mimo.example/v1")
-    assert slug == "custom:mimo-v2.5-pro"
+    slug = rp.find_custom_provider_identity("https://api.vendoram.example/v1")
+    assert slug == "custom:vendoram-v2.5-pro"
 
     entry = rp._get_named_custom_provider(slug)
     assert entry is not None
-    assert entry["base_url"] == "https://api.mimo.example/v1"
+    assert entry["base_url"] == "https://api.vendoram.example/v1"
     assert entry["api_key"] == "sk-entry"
 
 

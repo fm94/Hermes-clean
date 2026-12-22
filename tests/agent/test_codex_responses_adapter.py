@@ -307,8 +307,8 @@ def test_harmony_neutralizer_defangs_only_reserved_control_tokens():
         literal = _harmony_token(name)
         assert _neutralize_harmony_tokens(literal) == f"<｜{name}｜>"
 
-        qwen = f"<|im_{name}|>"
-        assert _neutralize_harmony_tokens(qwen) == qwen
+        vendorag = f"<|im_{name}|>"
+        assert _neutralize_harmony_tokens(vendorag) == vendorag
 
 
 def test_harmony_neutralizer_upgrades_zwsp_and_is_idempotent():
@@ -426,7 +426,7 @@ def test_codex_api_preflight_defangs_every_outbound_text_carrier():
         },
         {
             "role": "user",
-            "content": _HARMONY_SOURCE_SNIPPET + " qwen=<|im_start|>",
+            "content": _HARMONY_SOURCE_SNIPPET + " vendorag=<|im_start|>",
         },
     ]
     kwargs = {
@@ -494,16 +494,16 @@ def test_normalize_codex_response_treats_summary_only_reasoning_as_incomplete():
 
 
 # ---------------------------------------------------------------------------
-# Server-side built-in tool calls (xAI native web_search, code interpreter,
-# etc.) come back as discrete ``*_call`` output items that xAI's
+# Server-side built-in tool calls (vendorf native web_search, code interpreter,
+# etc.) come back as discrete ``*_call`` output items that vendorf's
 # /v1/responses surface routinely leaves at ``status="in_progress"`` even
 # when the overall ``response.status == "completed"``.  These must NOT mark
-# the turn incomplete — otherwise grok-composer-2.5-fast research queries
+# the turn incomplete — otherwise vendore-composer-2.5-fast research queries
 # (which invoke server-side web_search) get misclassified as
 # ``finish_reason="incomplete"`` and burn 3 fruitless continuation retries
 # before failing with "Codex response remained incomplete after 3
-# continuation attempts".  Observed live against grok-composer-2.5-fast on
-# SuperGrok OAuth (2026-06).
+# continuation attempts".  Observed live against vendore-composer-2.5-fast on
+# SuperVendore OAuth (2026-06).
 # ---------------------------------------------------------------------------
 
 
@@ -809,15 +809,15 @@ def test_chat_messages_to_responses_input_drops_foreign_id_for_codex_backend():
     codex_items = _chat_messages_to_responses_input(
         messages, current_issuer_kind="codex_backend"
     )
-    xai_items = _chat_messages_to_responses_input(
-        messages, current_issuer_kind="xai_responses"
+    vendorf_items = _chat_messages_to_responses_input(
+        messages, current_issuer_kind="vendorf_responses"
     )
 
     codex_message = next(item for item in codex_items if item.get("type") == "message")
-    xai_message = next(item for item in xai_items if item.get("type") == "message")
+    vendorf_message = next(item for item in vendorf_items if item.get("type") == "message")
     assert "id" not in codex_message
     assert codex_message["phase"] == "final_answer"
-    assert xai_message["id"] == _FOREIGN_ITEM_ID
+    assert vendorf_message["id"] == _FOREIGN_ITEM_ID
 
 
 @pytest.mark.parametrize("persisted_flag", [True, False], ids=["tagged", "content_only"])
@@ -987,16 +987,16 @@ def test_preflight_codex_api_kwargs_drops_oversized_message_id_end_to_end():
 
 # ---------------------------------------------------------------------------
 # _preflight_codex_api_kwargs — built-in (provider-executed) tools must pass
-# through validation.  Regression guard for the xAI native web_search
+# through validation.  Regression guard for the vendorf native web_search
 # injection: the preflight validator previously rejected any tool whose
-# ``type != "function"`` with "unsupported type", which would 400 every xAI
+# ``type != "function"`` with "unsupported type", which would 400 every vendorf
 # turn once the native web_search tool is declared.
 # ---------------------------------------------------------------------------
 
 
 def test_preflight_passes_native_web_search_tool_through():
     kwargs = {
-        "model": "grok-composer-2.5-fast",
+        "model": "vendore-composer-2.5-fast",
         "instructions": "You are helpful.",
         "input": [{"role": "user", "content": [{"type": "input_text", "text": "hi"}]}],
         "store": False,
@@ -1013,7 +1013,7 @@ def test_preflight_passes_native_web_search_tool_through():
 
 
 # ---------------------------------------------------------------------------
-# _format_responses_error — adapted from anomalyco/opencode#28757.
+# _format_responses_error — adapted from anomalyco/vendorv#28757.
 # Provider failures should surface BOTH the code (rate_limit_exceeded /
 # context_length_exceeded / internal_error / server_error) and the message,
 # so consumers can tell rate limits apart from context-length failures and
@@ -1091,18 +1091,18 @@ def test_normalize_codex_response_failed_includes_code_in_error():
 
 
 # ---------------------------------------------------------------------------
-# Reasoning-channel answer salvage (xAI grok) — grok-4.x on the xAI
+# Reasoning-channel answer salvage (vendorf vendore) — vendore-4.x on the vendorf
 # /v1/responses surface sometimes emits its final answer inside the
-# reasoning item, delimited by grok's internal "<response>" tag, with no
+# reasoning item, delimited by vendore's internal "<response>" tag, with no
 # ``message`` output item at all.  Because those reasoning items carry no
 # encrypted_content, the interim message replays as nothing and every
 # continuation request is byte-identical — the turn burns 3 retries and
-# fails even though the answer was produced.  Observed live with grok-4.20
-# on xai-oauth (2026-07-13).
+# fails even though the answer was produced.  Observed live with vendore-4.20
+# on vendorf-oauth (2026-07-13).
 # ---------------------------------------------------------------------------
 
 
-def _xai_reasoning_only_response(reasoning_text):
+def _vendorf_reasoning_only_response(reasoning_text):
     return SimpleNamespace(
         status="completed",
         output=[

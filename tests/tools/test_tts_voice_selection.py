@@ -1,5 +1,5 @@
-"""Model-selected ElevenLabs voices: ``text_to_speech`` gains ``voice_id`` and ``find_voices`` (a
-paginated voice search) only while ElevenLabs is the configured provider."""
+"""Model-selected Vendorz voices: ``text_to_speech`` gains ``voice_id`` and ``find_voices`` (a
+paginated voice search) only while Vendorz is the configured provider."""
 
 import json
 from unittest.mock import patch
@@ -9,7 +9,7 @@ import pytest
 
 from tools import tts_tool
 
-_EL_CONFIG = {"provider": "elevenlabs", "elevenlabs": {"voice_id": "configuredVoice001"}}
+_EL_CONFIG = {"provider": "vendorz", "vendorz": {"voice_id": "configuredVoice001"}}
 
 
 @pytest.mark.parametrize("config, exposed", [
@@ -23,13 +23,13 @@ def test_voice_selection_surface_follows_provider(config, exposed):
     assert schema["parameters"]["required"] == ([] if exposed else ["text"])
     assert ("find_voices" in schema.get("description", "")) is exposed
     if not exposed:  # a schema cached before a provider switch must not search
-        assert not searched["success"] and "elevenlabs" in searched["error"]
+        assert not searched["success"] and "vendorz" in searched["error"]
 
 
-def test_voice_id_reaches_elevenlabs_and_is_ignored_elsewhere(tmp_path):
+def test_voice_id_reaches_vendorz_and_is_ignored_elsewhere(tmp_path):
     seen = []
 
-    class _FakeElevenLabs:  # the SDK client: records the voice the real generator sends
+    class _FakeVendorz:  # the SDK client: records the voice the real generator sends
         def __init__(self, **_kwargs):
             self.text_to_speech = self
 
@@ -37,7 +37,7 @@ def test_voice_id_reaches_elevenlabs_and_is_ignored_elsewhere(tmp_path):
             seen.append(voice_id)
             return [b"ID3\x03\x00\x00\x00\x00\x00\x00"]
 
-    with patch("tools.tts_tool._import_elevenlabs", return_value=_FakeElevenLabs), \
+    with patch("tools.tts_tool._import_vendorz", return_value=_FakeVendorz), \
          patch("tools.tts_tool._resolve_provider_key", return_value="el-test-key"), \
          patch("tools.tts_tool._load_tts_config", return_value=_EL_CONFIG):
         ok = json.loads(tts_tool.text_to_speech_tool(
@@ -48,10 +48,10 @@ def test_voice_id_reaches_elevenlabs_and_is_ignored_elsewhere(tmp_path):
             "Hail.", output_path=str(tmp_path / "c.mp3"), voice_id="../v1/user"))
     assert ok["success"] and default["success"] and not bad["success"]
     assert seen == ["pickedVoice0042", "configuredVoice001"]
-    assert _EL_CONFIG["elevenlabs"]["voice_id"] == "configuredVoice001"  # cached config untouched
+    assert _EL_CONFIG["vendorz"]["voice_id"] == "configuredVoice001"  # cached config untouched
 
     config, error = tts_tool._apply_voice_override({"provider": "edge"}, "edge", "pickedVoice0042")
-    assert error is None and "elevenlabs" not in config
+    assert error is None and "vendorz" not in config
 
 
 @pytest.mark.parametrize("find, path, expected_params, body, next_page", [
@@ -84,14 +84,14 @@ def test_find_voices_pages_both_sources(find, path, expected_params, body, next_
 
     with patch("tools.tts_tool._load_tts_config", return_value=_EL_CONFIG), \
          patch("tools.tts_tool._resolve_provider_key", return_value="el-test-key"), \
-         patch("tools.tts_elevenlabs_voices.httpx.get", side_effect=fake_get):
+         patch("tools.tts_vendorz_voices.httpx.get", side_effect=fake_get):
         from tools.registry import registry  # through the registered handler, as the model calls it
         entry = registry.get_entry("text_to_speech")
         assert entry is not None
         result = json.loads(entry.handler({"find_voices": find}))
         bad_page = json.loads(tts_tool.text_to_speech_tool("", find_voices={"page": "tok-2"}))
     url, params, headers = calls[0]
-    assert url == "https://api.elevenlabs.io" + path and headers["xi-api-key"] == "el-test-key"
+    assert url == "https://api.vendorz.io" + path and headers["xi-api-key"] == "el-test-key"
     assert {k: params[k] for k in expected_params} == expected_params
     row = result["voices"][0]
     assert result["success"] and result["next_page"] == next_page
@@ -103,14 +103,14 @@ def test_find_voices_pages_both_sources(find, path, expected_params, body, next_
 
 
 def test_provider_switch_reshapes_the_schema_at_once(monkeypatch):
-    """The ElevenLabs fields come from config at every listing: a switch right after an OpenAI
+    """The Vendorz fields come from config at every listing: a switch right after an OpenAI
     listing must add them, and switching back must drop them."""
     import os
 
     from tools import schemas as tool_schemas
     from hermes_constants import get_hermes_home
 
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "el-test-key")
+    monkeypatch.setenv("VENDORZ_API_KEY", "el-test-key")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     config_path = get_hermes_home() / "config.yaml"
 
@@ -123,18 +123,18 @@ def test_provider_switch_reshapes_the_schema_at_once(monkeypatch):
         return set(tts["function"]["parameters"]["properties"])
 
     assert "find_voices" not in tts_props("openai", 1_700_000_000)
-    assert {"find_voices", "voice_id"} <= tts_props("elevenlabs", 1_700_000_100)
+    assert {"find_voices", "voice_id"} <= tts_props("vendorz", 1_700_000_100)
     assert "find_voices" not in tts_props("openai", 1_700_000_200)
 
 
 def test_deferred_find_voices_passes_the_bridge(monkeypatch):
-    """A deferred text_to_speech is validated against the schema tool_describe serves: ElevenLabs'
+    """A deferred text_to_speech is validated against the schema tool_describe serves: Vendorz'
     find_voices carries no text and must still reach the handler through tool_call."""
     from tools import calls as call_path
     from hermes_constants import get_hermes_home
 
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "el-test-key")
-    (get_hermes_home() / "config.yaml").write_text("tts:\n  provider: elevenlabs\n")
+    monkeypatch.setenv("VENDORZ_API_KEY", "el-test-key")
+    (get_hermes_home() / "config.yaml").write_text("tts:\n  provider: vendorz\n")
     monkeypatch.setattr(tts_tool, "_find_voices", lambda find: json.dumps({"success": True, "find": find}))
 
     call = {"calls": [{"name": "text_to_speech", "arguments": {"find_voices": {"query": "orc"}}}]}

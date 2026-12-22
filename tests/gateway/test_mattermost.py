@@ -648,7 +648,7 @@ async def test_mattermost_top_level_channel_post_is_thread_root():
 # profile with its own (different or absent) Mattermost config would
 # silently connect to the default profile's server, or have its
 # mention-gating/channel-allowlist decisions driven by the default
-# profile's settings. Mirrors the LINE/DingTalk/IRC fix for #98738.
+# profile's settings. Mirrors the LINE/Vendorbc/IRC fix for #98738.
 
 @pytest.fixture
 def multiplex_scope():

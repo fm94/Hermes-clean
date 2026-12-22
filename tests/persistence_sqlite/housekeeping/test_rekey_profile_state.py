@@ -76,10 +76,10 @@ def _create_legacy_ledger_without_adapter_profile(db):
             owner_pid INTEGER, owner_started_at INTEGER, last_error TEXT
         )
     """)
-    for oid, key in (("ob_gone", "agent:gone:feishu:dm:chatA"), ("ob_keep", "agent:keepme:feishu:dm:chatB")):
+    for oid, key in (("ob_gone", "agent:gone:vendorbd:dm:chatA"), ("ob_keep", "agent:keepme:vendorbd:dm:chatB")):
         db._write_sql(
             "INSERT INTO delivery_obligations (obligation_id, session_key, platform, chat_id, "
-            "content, state, created_at, updated_at) VALUES (?, ?, 'feishu', 'c', 'hi', 'pending', 1, 1)",
+            "content, state, created_at, updated_at) VALUES (?, ?, 'vendorbd', 'c', 'hi', 'pending', 1, 1)",
             (oid, key))
 
 
@@ -87,12 +87,12 @@ class TestRekeyProfileState:
     def test_rekeys_session_key_namespace_and_profile_columns(self, db, store):
         # A session owned by the old profile, keyed in its namespace.
         create_session(
-            db, "sess_old", "feishu", session_key="agent:oldname:feishu:dm:chatA",
+            db, "sess_old", "vendorbd", session_key="agent:oldname:vendorbd:dm:chatA",
             profile_name="oldname", chat_id="chatA", chat_type="dm",
         )
         # An unrelated profile's session must be left untouched.
         create_session(
-            db, "sess_other", "feishu", session_key="agent:keepme:feishu:dm:chatB",
+            db, "sess_other", "vendorbd", session_key="agent:keepme:vendorbd:dm:chatB",
             profile_name="keepme", chat_id="chatB", chat_type="dm",
         )
 
@@ -103,31 +103,31 @@ class TestRekeyProfileState:
         # Renamed row now lives under the new namespace + owner.
         row = db._read_one(
             "SELECT session_key, profile_name FROM sessions WHERE id = ?", ("sess_old",))
-        assert row["session_key"] == "agent:newname:feishu:dm:chatA"
+        assert row["session_key"] == "agent:newname:vendorbd:dm:chatA"
         assert row["profile_name"] == "newname"
         # Bystander untouched.
         other = db._read_one(
             "SELECT session_key, profile_name FROM sessions WHERE id = ?", ("sess_other",))
-        assert other["session_key"] == "agent:keepme:feishu:dm:chatB"
+        assert other["session_key"] == "agent:keepme:vendorbd:dm:chatB"
         assert other["profile_name"] == "keepme"
 
     def test_rekeys_routing_index_key_and_embedded_profile(self, db, store):
         entry = {
-            "session_key": "agent:oldname:feishu:dm:chatA",
+            "session_key": "agent:oldname:vendorbd:dm:chatA",
             "session_id": "sess_old",
-            "origin": {"platform": "feishu", "chat_id": "chatA", "profile": "oldname"},
+            "origin": {"platform": "vendorbd", "chat_id": "chatA", "profile": "oldname"},
         }
         store.routing.upsert_routing_entry(
-            "agent:oldname:feishu:dm:chatA", json.dumps(entry), routing_scope="/root/sessions")
+            "agent:oldname:vendorbd:dm:chatA", json.dumps(entry), routing_scope="/root/sessions")
 
         counts = _rekey(store, "oldname", "newname")
         assert counts["gateway_routing"] == 1
 
         rows = store.routing.load_routing_entries(routing_scope="/root/sessions")
-        assert "agent:oldname:feishu:dm:chatA" not in rows
-        assert "agent:newname:feishu:dm:chatA" in rows
-        payload = json.loads(rows["agent:newname:feishu:dm:chatA"])
-        assert payload["session_key"] == "agent:newname:feishu:dm:chatA"
+        assert "agent:oldname:vendorbd:dm:chatA" not in rows
+        assert "agent:newname:vendorbd:dm:chatA" in rows
+        payload = json.loads(rows["agent:newname:vendorbd:dm:chatA"])
+        assert payload["session_key"] == "agent:newname:vendorbd:dm:chatA"
         assert payload["origin"]["profile"] == "newname"
 
     def test_rekeys_heartbeats_and_delivery_obligations(self, db, store, tmp_path):
@@ -143,7 +143,7 @@ class TestRekeyProfileState:
                 "INSERT INTO delivery_obligations (obligation_id, session_key, platform, chat_id, "
                 "content, state, created_at, updated_at, adapter_profile) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                ("ob1", "agent:oldname:feishu:dm:chatA", "feishu", "chatA",
+                ("ob1", "agent:oldname:vendorbd:dm:chatA", "vendorbd", "chatA",
                  "hi", "pending", now, now, "oldname"),
             )
         db._execute_write(write)
@@ -158,7 +158,7 @@ class TestRekeyProfileState:
         ob = db._read_one(
             "SELECT session_key, adapter_profile FROM delivery_obligations WHERE obligation_id = ?",
             ("ob1",))
-        assert ob["session_key"] == "agent:newname:feishu:dm:chatA"
+        assert ob["session_key"] == "agent:newname:vendorbd:dm:chatA"
         assert ob["adapter_profile"] == "newname"
 
     def test_underscore_in_profile_name_is_not_a_like_wildcard(self, db, store):
@@ -272,8 +272,8 @@ class TestRekeyProfileState:
         assert counts["delivery_obligations_session_key"] == 1
         keys = {row["obligation_id"]: row["session_key"] for row in db._read_all(
             "SELECT obligation_id, session_key FROM delivery_obligations")}
-        assert keys == {"ob_gone": "agent:newname:feishu:dm:chatA",
-                        "ob_keep": "agent:keepme:feishu:dm:chatB"}
+        assert keys == {"ob_gone": "agent:newname:vendorbd:dm:chatA",
+                        "ob_keep": "agent:keepme:vendorbd:dm:chatB"}
 
     def test_rekeys_local_policy_receipts(self, db, store):
         """The renamed profile's local-chat receipts move to the new name (route, entry key, origin);

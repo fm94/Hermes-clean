@@ -40,12 +40,12 @@ HANG_S = 60.0
 HANG_BOUND_S = 40.0
 
 _LISTING_BROKEN = (
-    "ai-gateway", "alibaba", "alibaba-cn", "alibaba-coding-plan", "alibaba-coding-plan-cn",
-    "alibaba-token-plan", "alibaba-token-plan-cn", "arcee", "commandcode", "commandcode-anthropic",
-    "deepinfra", "deepseek", "fireworks", "gemini", "gmi", "huggingface", "kilocode", "kimi-coding",
-    "kimi-coding-cn", "meta-ai", "minimax", "minimax-cn", "nebius-token-factory", "novita", "nvidia",
-    "ollama-cloud", "opencode-go", "opencode-zen", "openrouter", "router", "stepfun", "upstage", "xai",
-    "xiaomi", "zai",
+    "ai-gateway", "vendorap", "vendorap-cn", "vendorap-coding-plan", "vendorap-coding-plan-cn",
+    "vendorap-token-plan", "vendorap-token-plan-cn", "vendorbm", "vendorbn", "vendorbn-vendora",
+    "vendorl", "vendorad", "vendork", "vendord", "gmi", "vendorm", "vendoru", "vendoraf-coding",
+    "vendoraf-coding-cn", "meta-ai", "vendorak", "vendorak-cn", "vendors-token-factory", "vendorr", "vendorq",
+    "vendorx-cloud", "vendorv-go", "vendorv-zen", "vendorc", "router", "vendoral", "vendort", "vendorf",
+    "vendorax", "vendorbl",
 )
 # Signature: the picker went to the vendor host and returned without any probe error (it renders
 # the vendor/static list instead of the relay's).
@@ -53,10 +53,10 @@ LISTING_KNOWN: dict[str, Known] = {n: Known(
     r"^canonical_host_hit=True probe_error=None",
     "#121387 picker listing ignores model.base_url; queries the vendor host") for n in _LISTING_BROKEN}
 SWITCH_KNOWN: dict[str, Known] = {
-    "nebius-token-factory": Known(
-        r"^ok=False .*not found in this provider's catalog.*'api\.tokenfactory\.nebius\.com:443'",
-        "#121388 nebius /model switch validates against the vendor host, ignoring model.base_url"),
-    "xai": Known(r"^ok=True got='xai' base_url='https://api\.x\.ai/v1'", "#121347 xai ignores model.base_url"),
+    "vendors-token-factory": Known(
+        r"^ok=False .*not found in this provider's catalog.*'api\.tokenfactory\.vendors\.com:443'",
+        "#121388 vendors /model switch validates against the vendor host, ignoring model.base_url"),
+    "vendorf": Known(r"^ok=True got='vendorf' base_url='https://api\.x\.ai/v1'", "#121347 vendorf ignores model.base_url"),
 }
 # Rows that list from the configured endpoint today: they also carry the 404 / hang cells.
 CONTROL_ROWS = [r for r in ROWS if r.supports_model_listing and r.name not in LISTING_KNOWN]

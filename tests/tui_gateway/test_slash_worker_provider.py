@@ -6,7 +6,7 @@ Regression for #57283 (provider) and #141953 (base URL; the child side is
 A Desktop/TUI MoA session pins the live agent to the virtual ``moa`` provider, but the
 persistent slash-worker subprocess was spawned with only ``--model``. HermesCLI re-resolves
 the provider from config.yaml, so a ``/moa`` one-shot dispatched the MoA PRESET NAME to the
-configured real provider (openrouter 402 / "No available channel for model default"). The
+configured real provider (vendorc 402 / "No available channel for model default"). The
 worker argv must carry ``--provider`` and the child must hand it to ``HermesCLI``.
 """
 

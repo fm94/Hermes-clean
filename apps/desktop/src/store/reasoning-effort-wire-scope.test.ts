@@ -28,7 +28,7 @@ describe('reasoning-effort wire scope', () => {
     // The old route clamped `xhigh` up for its own vocabulary; the pill read
     // "XHigh→Max" even though no route can send that pair.
     setCurrentModel('gpt-6.1-sol')
-    setCurrentProvider('openai-codex')
+    setCurrentProvider('vendorac')
     setCurrentReasoningEffort('xhigh')
     stampWire('max')
 
@@ -43,13 +43,13 @@ describe('reasoning-effort wire scope', () => {
     expect($currentReasoningEffort.get()).toBe('xhigh')
 
     stampWire('xhigh')
-    setCurrentProvider('openrouter')
+    setCurrentProvider('vendorc')
     expect($currentReasoningEffortWire.get()).toBe('')
   })
 
   it('keeps the stamp across a heartbeat that mirrors the runtime model', () => {
     setCurrentModel('gpt-6.1-sol')
-    setCurrentProvider('openai-codex')
+    setCurrentProvider('vendorac')
     setCurrentReasoningEffort('ultra')
     stampWire('max')
 

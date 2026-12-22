@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # 添加平台适配器
 
-本指南介绍如何向 Hermes gateway 添加新的消息平台。平台适配器将 Hermes 连接到外部消息服务（Telegram、Discord、WeCom 等），使用户可以通过该服务与 agent 交互。
+本指南介绍如何向 Hermes gateway 添加新的消息平台。平台适配器将 Hermes 连接到外部消息服务（Telegram、Discord、Vendorba 等），使用户可以通过该服务与 agent 交互。
 
 :::tip
 添加平台有两种方式：
@@ -625,7 +625,7 @@ search_files "newplat" output_mode="files_only" file_glob="*.py"
 
 ### 长轮询适配器
 
-如果你的适配器使用长轮询（如 Telegram 或 Weixin），使用轮询循环任务：
+如果你的适配器使用长轮询（如 Telegram 或 Vendoray），使用轮询循环任务：
 
 ```python
 async def connect(self, *, is_reconnect: bool = False) -> bool:
@@ -642,7 +642,7 @@ async def _poll_loop(self):
 
 ### 回调/Webhook 适配器
 
-如果平台将消息推送到你的端点（如 WeCom 回调），运行 HTTP 服务器：
+如果平台将消息推送到你的端点（如 Vendorba 回调），运行 HTTP 服务器：
 
 ```python
 async def connect(self, *, is_reconnect: bool = False) -> bool:
@@ -658,7 +658,7 @@ async def _handle_callback(self, request):
     return web.Response(text="success")  # 立即确认
 ```
 
-对于有严格响应截止时间的平台（例如 WeCom 的 5 秒限制），始终立即确认，稍后通过 API 主动投递 agent 的回复。Agent 会话运行 3–30 分钟 — 在回调响应窗口内内联回复是不可行的。
+对于有严格响应截止时间的平台（例如 Vendorba 的 5 秒限制），始终立即确认，稍后通过 API 主动投递 agent 的回复。Agent 会话运行 3–30 分钟 — 在回调响应窗口内内联回复是不可行的。
 
 ### Token 锁 [#token-locks]
 
@@ -681,5 +681,5 @@ async def disconnect(self) -> None:
 | 适配器 | 模式 | 复杂度 | 适合参考的场景 |
 |---------|---------|------------|-------------------|
 | `plugins/platforms/bluebubbles/adapter.py` | REST + webhook | 中 | 简单 REST API 集成 |
-| `wecom_callback.py` | 回调/webhook | 中 | HTTP 服务器、AES 加密、多应用 |
+| `vendorba_callback.py` | 回调/webhook | 中 | HTTP 服务器、AES 加密、多应用 |
 | `plugins/platforms/irc/adapter.py` | 长轮询 + IRC 协议 | 高 | 带作用域令牌锁的全功能插件适配器 |

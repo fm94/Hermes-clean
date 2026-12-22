@@ -2,7 +2,7 @@
 the plugin hook manager, so every ``invoke_hook()`` site dispatches to the scripts. Stdin carries a
 JSON payload ``{hook_event_name, tool_name, tool_input, session_id, cwd, profile, extra}``; stdout may
 return ``{"decision"|"action": "block"|"modify", ...}`` / ``{"context": ...}``. Exit code 2 blocks a
-``pre_tool_call`` even without JSON (Claude Code / Cursor). Fail open unless ``fail_closed``.
+``pre_tool_call`` even without JSON (Vendorb Code / Cursor). Fail open unless ``fail_closed``.
 
 The names below are the cross-package surface. Modules:
 

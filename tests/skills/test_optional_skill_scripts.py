@@ -15,7 +15,7 @@ RESEARCH = Path(__file__).resolve().parents[2] / "optional-skills/research"
 
 
 @pytest.mark.parametrize("relative", [
-    "scripts/parrot_openrouter.py", "templates/custom_problem_template.py",
+    "scripts/parrot_vendorc.py", "templates/custom_problem_template.py",
 ])
 def test_evolver_provider_routing(relative, monkeypatch):
     # The upstream package is optional/AGPL; only its imported types are needed
@@ -38,17 +38,17 @@ def test_evolver_provider_routing(relative, monkeypatch):
 
     constructor = Mock()
     monkeypatch.setattr(openai, "OpenAI", constructor)
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-only-key")
     monkeypatch.setenv("EVOLVER_MODEL", "test/provider-model")
     script = runpy.run_path(str(RESEARCH / "darwinian-evolver" / relative))
     create = constructor.return_value.chat.completions.create
     create.return_value = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="reply"))])
     assert script["_prompt_llm"]("question") == "reply"
-    constructor.assert_called_once_with(api_key="test-only-key", base_url="https://openrouter.ai/api/v1")
+    constructor.assert_called_once_with(api_key="test-only-key", base_url="https://vendorc.ai/api/v1")
     assert create.call_args.kwargs["model"] == "test/provider-model"
     assert create.call_args.kwargs["messages"] == [{"role": "user", "content": "question"}]
-    monkeypatch.delenv("OPENROUTER_API_KEY")
-    with pytest.raises(SystemExit, match="OPENROUTER_API_KEY"):
+    monkeypatch.delenv("VENDORC_API_KEY")
+    with pytest.raises(SystemExit, match="VENDORC_API_KEY"):
         script["_client"]()
     assert constructor.call_count == 1
 

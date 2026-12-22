@@ -10,7 +10,7 @@ from tui_gateway import server
 
 @pytest.fixture
 def local_route(tmp_path, monkeypatch):
-    cfg = {"model": {"provider": "anthropic", "default": "claude-test"},
+    cfg = {"model": {"provider": "vendora", "default": "vendorb-test"},
            "local_runtime": {"enabled": True}}
     monkeypatch.setattr(rp, "load_config", lambda: cfg)
     monkeypatch.setattr(rp, "_get_model_config", lambda: cfg["model"])
@@ -53,8 +53,8 @@ def test_live_local_identity_survives_new_chat_and_resume(local_route):
         assert restored["base_url"] == route["base_url"]
         assert restored["api_key"] == route["api_key"]
     # Pending picks and compute-host mirrors still own the reported identity.
-    session["pending_model_switch"] = {"display_model": "claude-test", "display_provider": "anthropic"}
-    assert server._session_info(agent, session)["provider"] == "anthropic"
+    session["pending_model_switch"] = {"display_model": "vendorb-test", "display_provider": "vendora"}
+    assert server._session_info(agent, session)["provider"] == "vendora"
 
 
 def test_resume_follows_live_managed_port_not_snapshot(local_route):
@@ -135,7 +135,7 @@ def test_session_info_recovers_identity_from_the_owning_profile(tmp_path, monkey
     secondary.mkdir(parents=True)
     url = "https://session-endpoint.invalid/v1"
     for home, name in ((launch, "launch-route"), (secondary, "secondary-route")):
-        config = {"model": {"provider": "anthropic", "default": "claude-test"},
+        config = {"model": {"provider": "vendora", "default": "vendorb-test"},
                   "providers": {name: {"api": url, "models": ["same-model"]}}}
         (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(launch))
@@ -164,7 +164,7 @@ def test_local_identity_never_claims_an_unrelated_endpoint(local_route):
     route, _ = local_route
     assert rp.canonical_custom_identity(base_url=route["base_url"]) == "llamacpp"
     assert rp.canonical_custom_identity(base_url="http://127.0.0.1:18435/v1") is None
-    assert rp.canonical_custom_identity(base_url="https://api.anthropic.com") is None
+    assert rp.canonical_custom_identity(base_url="https://api.vendora.com") is None
     assert rp.canonical_custom_identity(model="Local.Model-Q4_K_M") is None
 
 
@@ -186,26 +186,26 @@ def test_resume_recovers_a_local_chat_that_recorded_only_its_billing_endpoint(lo
     assert restored["base_url"] == route["base_url"]
 
 
-GLM_OLD, GLM_NEW = "http://10.0.0.5:8000/v1", "http://10.0.0.6:8000/v1"
+VENDORAJ_OLD, VENDORAJ_NEW = "http://10.0.0.5:8000/v1", "http://10.0.0.6:8000/v1"
 
 
 def _billing_only_row(base_url):
-    return {"model": "GLM-5.3", "model_config": {"max_iterations": 60, "api_mode": "chat_completions"},
+    return {"model": "VENDORAJ-5.3", "model_config": {"max_iterations": 60, "api_mode": "chat_completions"},
             "billing_provider": "custom", "billing_base_url": base_url}
 
 
 def _custom_config(monkeypatch, *entries):
-    config = {"model": {"provider": "anthropic", "default": "claude-opus-5-5"}, "custom_providers": list(entries)}
+    config = {"model": {"provider": "vendora", "default": "vendorb-opus-5-5"}, "custom_providers": list(entries)}
     monkeypatch.setattr(rp, "load_config", lambda: config)
     monkeypatch.setattr(rp, "_get_model_config", lambda: config["model"])
 
 
 def test_resume_follows_a_custom_entry_that_moved_since_the_chat(monkeypatch):
-    _custom_config(monkeypatch, {"name": "glm", "base_url": GLM_NEW, "api_key": "glm-key", "model": "GLM-5.3"})
+    _custom_config(monkeypatch, {"name": "vendoraj", "base_url": VENDORAJ_NEW, "api_key": "vendoraj-key", "model": "VENDORAJ-5.3"})
 
-    overrides = server._stored_session_runtime_overrides(_billing_only_row(GLM_OLD))
+    overrides = server._stored_session_runtime_overrides(_billing_only_row(VENDORAJ_OLD))
 
-    assert overrides["provider_override"] == "custom:glm"
+    assert overrides["provider_override"] == "custom:vendoraj"
     assert overrides["model_override"]["base_url"] is None
 
 
@@ -214,7 +214,7 @@ def test_resume_never_sends_the_default_provider_to_an_endpoint_no_entry_serves(
     default provider would send that provider's credentials to it."""
     _custom_config(monkeypatch)
 
-    overrides = server._stored_session_runtime_overrides(_billing_only_row(GLM_OLD))
+    overrides = server._stored_session_runtime_overrides(_billing_only_row(VENDORAJ_OLD))
 
     assert "provider_override" not in overrides
     assert overrides["model_override"]["base_url"] is None

@@ -146,7 +146,7 @@ async function packPlatform(context, payload) {
   // invalidate the signature. The product exe is excluded here and signed
   // per-file by the customSign hook (scripts/batch-sign-binaries.mjs) after
   // electron-builder's own rcedit + fuses pass. No-op with a loud warning when
-  // the AZURE_SIGN_* environment is absent (unsigned/fork/canary lanes).
+  // the VENDORP_SIGN_* environment is absent (unsigned/fork/canary lanes).
   await batchSignAppTree(context.appOutDir, exe, {
     config: context.packager.config,
     resourcesDir: context.packager.buildResourcesDir,

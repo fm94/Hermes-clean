@@ -35,7 +35,7 @@ def test_self_heals_on_stale_refresh_token(monkeypatch):
     def _rejected(*_a, **_k):
         raise AuthError(
             "refresh token rejected",
-            provider="openai-codex",
+            provider="vendorac",
             code="invalid_grant",
             relogin_required=True,
         )
@@ -72,7 +72,7 @@ def test_self_heals_missing_singleton_access_token_from_codex_cli(tmp_path, monk
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {"refresh_token": "stale-refresh"},
                 "last_refresh": "2026-06-01T00:00:00Z",
                 "auth_mode": "chatgpt",
@@ -93,7 +93,7 @@ def test_self_heals_missing_singleton_access_token_from_codex_cli(tmp_path, monk
     assert resolved["api_key"] == "fresh-access"
     assert resolved["source"] == "hermes-auth-store"
     stored = json.loads((hermes_home / "auth.json").read_text())
-    tokens = stored["providers"]["openai-codex"]["tokens"]
+    tokens = stored["providers"]["vendorac"]["tokens"]
     assert tokens["access_token"] == "fresh-access"
     assert tokens["refresh_token"] == "fresh-refresh"
 
@@ -109,7 +109,7 @@ def test_opt_out_never_adopts_codex_cli_login(tmp_path, monkeypatch):
     hermes_home.mkdir()
     codex_home.mkdir()
     (hermes_home / "config.yaml").write_text("auth:\n  adopt_external_logins: false\n")
-    hermes_auth = {"version": 1, "providers": {"openai-codex": {
+    hermes_auth = {"version": 1, "providers": {"vendorac": {
         "tokens": {"refresh_token": "stale-refresh"}, "auth_mode": "chatgpt"}}}
     (hermes_home / "auth.json").write_text(json.dumps(hermes_auth))
     (codex_home / "auth.json").write_text(json.dumps({
@@ -122,7 +122,7 @@ def test_opt_out_never_adopts_codex_cli_login(tmp_path, monkeypatch):
     assert info.value.code == "codex_auth_missing_access_token"
 
     def _rejected(*_a, **_k):
-        raise AuthError("bad", provider="openai-codex", code="invalid_grant", relogin_required=True)
+        raise AuthError("bad", provider="vendorac", code="invalid_grant", relogin_required=True)
 
     # _refresh_codex_auth_tokens imports it from the hermes_cli.auth facade at call time: patch both, or
     # the test reaches the real token endpoint and asserts on whatever it answers.
@@ -149,7 +149,7 @@ def _seed_homes(tmp_path, monkeypatch, hermes_tokens, cli_tokens):
     hermes_home, codex_home = tmp_path / "hermes", tmp_path / "codex"
     hermes_home.mkdir()
     codex_home.mkdir()
-    (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {"openai-codex": {
+    (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {"vendorac": {
         "tokens": hermes_tokens, "auth_mode": "chatgpt"}}}))
     (codex_home / "auth.json").write_text(json.dumps({"tokens": cli_tokens}))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -190,7 +190,7 @@ def test_recovery_adopts_same_account_relogin_whose_sub_changed_idp(tmp_path, mo
     # No identity refusal: the CLI pair was adopted into the store and served.
     assert "different ChatGPT workspace" not in caplog.text
     assert resolved["api_key"] == relogged
-    tokens = json.loads(auth_file.read_text(encoding="utf-8-sig"))["providers"]["openai-codex"]["tokens"]
+    tokens = json.loads(auth_file.read_text(encoding="utf-8-sig"))["providers"]["vendorac"]["tokens"]
     assert tokens["access_token"] == relogged
     assert tokens["refresh_token"] == f"rt-{suffix}"
 
@@ -232,5 +232,5 @@ def test_recovery_does_not_overwrite_concurrent_reauth(tmp_path, monkeypatch):
     with pytest.raises(AuthError):
         resolve_codex_runtime_credentials(refresh_if_expiring=False)
 
-    tokens = json.loads(auth_file.read_text())["providers"]["openai-codex"]["tokens"]
+    tokens = json.loads(auth_file.read_text())["providers"]["vendorac"]["tokens"]
     assert tokens == {"access_token": reauthed, "refresh_token": "rt-reauthed"}

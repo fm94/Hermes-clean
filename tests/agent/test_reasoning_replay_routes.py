@@ -37,19 +37,19 @@ def _wire(provider, base_url, model="m", rejected=()):
 
 @pytest.mark.parametrize("provider,base_url,model,expected", [
     # strict schemas: nothing, not even the must-echo pad (#45655, #70233)
-    ("mistral", "https://api.mistral.ai/v1", "deepseek-r1", set()),
-    ("custom", "https://api.groq.com/openai/v1", "m", set()),
-    ("custom", "https://api.cerebras.ai/v1", "m", set()),
-    ("fireworks", "https://api.fireworks.ai/inference/v1", "m", {"reasoning_content"}),
-    # OpenRouter-format gateways, incl. the Portal (#118182 does not reproduce)
-    ("nous", "https://inference-api.nousresearch.com/v1", "z-ai/glm-5.3",
+    ("vendorg", "https://api.vendorg.ai/v1", "vendorad-r1", set()),
+    ("custom", "https://api.vendorh.com/openai/v1", "m", set()),
+    ("custom", "https://api.vendori.ai/v1", "m", set()),
+    ("vendork", "https://api.vendork.ai/inference/v1", "m", {"reasoning_content"}),
+    # Vendorc-format gateways, incl. the Portal (#118182 does not reproduce)
+    ("nous", "https://inference-api.nousresearch.com/v1", "z-ai/vendoraj-5.3",
      {"reasoning_content", "reasoning", "reasoning_details"}),
-    ("kilocode", "https://api.kilo.ai/api/gateway", "m", {"reasoning_content", "reasoning", "reasoning_details"}),
-    ("novita", "https://api.novita.ai/openai/v1", "m", {"reasoning_content", "reasoning_details"}),
-    ("ollama-cloud", "https://ollama.com/v1", "m", {"reasoning_content", "reasoning"}),
+    ("vendoru", "https://api.kilo.ai/api/gateway", "m", {"reasoning_content", "reasoning", "reasoning_details"}),
+    ("vendorr", "https://api.vendorr.ai/openai/v1", "m", {"reasoning_content", "reasoning_details"}),
+    ("vendorx-cloud", "https://vendorx.com/v1", "m", {"reasoning_content", "reasoning"}),
     ("custom", "http://127.0.0.1:8080/v1", "m", {"reasoning_content", "reasoning"}),
     # everyone else: the de-facto standard alias
-    ("zai", "https://api.z.ai/api/paas/v4", "glm-5.3", {"reasoning_content"}),
+    ("vendorbl", "https://api.z.ai/api/paas/v4", "vendoraj-5.3", {"reasoning_content"}),
     ("openai-api", "https://api.openai.com/v1", "gpt-5", {"reasoning_content"}),
     # a remote gateway named under `providers:` resolves to "custom"; local-engine carriers would
     # send the `reasoning` alias next to `reasoning_content` -> 400 duplicate field (#136486)
@@ -60,17 +60,17 @@ def test_each_route_gets_exactly_the_carriers_it_reads(provider, base_url, model
     assert {k for k in ("reasoning_content", "reasoning", "reasoning_details") if k in turn} == expected
     if "reasoning_content" in expected:
         assert turn["reasoning_content"] == "thought"
-    assert "extra_content" not in turn["tool_calls"][0]  # Gemini routes only
+    assert "extra_content" not in turn["tool_calls"][0]  # Vendord routes only
     # A reasoning-less turn is never padded outside the must-echo tier.
     assert "reasoning_content" not in bare
     assert _TURN["reasoning_details"] is _DETAILS and "reasoning" in _TURN  # history untouched
 
 
-def test_must_echo_pads_and_aliased_gemini_keeps_its_signature():
-    _, bare = _wire("deepseek", "https://api.deepseek.com/v1", "deepseek-v4-flash")
-    assert bare["reasoning_content"] == " "  # DeepSeek 400s without it; "" is rejected too
-    gemini_alias, _ = _wire("gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "my-alias")
-    assert gemini_alias["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig"}}
+def test_must_echo_pads_and_aliased_vendord_keeps_its_signature():
+    _, bare = _wire("vendorad", "https://api.vendorad.com/v1", "vendorad-v4-flash")
+    assert bare["reasoning_content"] == " "  # Vendorad 400s without it; "" is rejected too
+    vendord_alias, _ = _wire("vendord", "https://generativelanguage.googleapis.com/v1beta/openai", "my-alias")
+    assert vendord_alias["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig"}}
 
 
 class _Rejection(Exception):
@@ -101,8 +101,8 @@ def _recover(agent, body, sent):
 
 def test_named_field_rejection_strips_once_per_model_and_never_loops(tmp_path):
     db = storage_handle(tmp_path)
-    seed_session(db, "s1", "cli", model="z-ai/glm-5.3-flash:US")
-    lane = _agent("z-ai/glm-5.3-flash:US", db)
+    seed_session(db, "s1", "cli", model="z-ai/vendoraj-5.3-flash:US")
+    lane = _agent("z-ai/vendoraj-5.3-flash:US", db)
     sent = [{"role": "user", "content": "hi"}, deepcopy(_TURN)]
     sent[1].pop("tool_calls")
     body = "Extra inputs are not permitted, field: 'messages[1].reasoning_details'"
@@ -111,7 +111,7 @@ def test_named_field_rejection_strips_once_per_model_and_never_loops(tmp_path):
     assert not rejected_reasoning_carriers(lane)
 
     assert _recover(lane, body, sent) is True
-    rejected = lane._reasoning_rejecting_routes[("nous", "inference-api.nousresearch.com", "z-ai/glm-5.3-flash:US")]
+    rejected = lane._reasoning_rejecting_routes[("nous", "inference-api.nousresearch.com", "z-ai/vendoraj-5.3-flash:US")]
     assert rejected == {"reasoning", "reasoning_details"}
     # The retry re-shapes the same api_messages for the narrowed route: reasoning_content survives.
     route = reasoning_replay_route("chat_completions", "nous", lane.model, lane.base_url, rejected=rejected)
@@ -123,7 +123,7 @@ def test_named_field_rejection_strips_once_per_model_and_never_loops(tmp_path):
     # A resumed process (fresh agent, same session) never re-learns it with another 400.
     assert rejected_reasoning_carriers(_agent(lane.model, db)) == {"reasoning", "reasoning_details"}
     # A sibling model on the same gateway keeps every carrier.
-    sibling = reasoning_replay_route("chat_completions", "nous", "moonshotai/kimi-k3", lane.base_url)
+    sibling = reasoning_replay_route("chat_completions", "nous", "vendoraeai/vendoraf-k3", lane.base_url)
     assert "reasoning_details" in sibling.carriers
 
 
@@ -131,13 +131,13 @@ def test_a_rejection_is_stored_and_reloaded_through_the_writer_handle(tmp_path):
     import persistence_assembly
 
     db = storage_handle(tmp_path)
-    seed_session(db, "s1", "cli", model="z-ai/glm-5.3-flash:US")
+    seed_session(db, "s1", "cli", model="z-ai/vendoraj-5.3-flash:US")
     sent = [{"role": "user", "content": "hi"}, deepcopy(_TURN)]
     sent[1].pop("tool_calls")
     body = "Extra inputs are not permitted, field: 'messages[1].reasoning_details'"
 
     with persistence_assembly.open_persistence(persistence_assembly.profile_scope(home=tmp_path)) as handle:
-        lane = _agent("z-ai/glm-5.3-flash:US", db)
+        lane = _agent("z-ai/vendoraj-5.3-flash:US", db)
         lane.persistence = handle
         assert _recover(lane, body, sent) is True
         resumed = _agent(lane.model, db)
@@ -145,11 +145,11 @@ def test_a_rejection_is_stored_and_reloaded_through_the_writer_handle(tmp_path):
         assert rejected_reasoning_carriers(resumed) == {"reasoning", "reasoning_details"}
 
     assert db.sessions.get_model_config_value("s1", "reasoning_rejected_carriers") == [
-        ["nous", "inference-api.nousresearch.com", "z-ai/glm-5.3-flash:US", ["reasoning", "reasoning_details"]]]
+        ["nous", "inference-api.nousresearch.com", "z-ai/vendoraj-5.3-flash:US", ["reasoning", "reasoning_details"]]]
 
 
 def test_route_shaping_keeps_private_native_carrier_for_the_transport():
-    """A resumed Gemini/Copilot row carries its signature only as a private reasoning_details record;
+    """A resumed Vendord/Copilot row carries its signature only as a private reasoning_details record;
     route shaping must leave it for ``shape_wire_carriers`` even on routes that never read the array."""
     from agent.message_sanitization import apply_reasoning_content_policy, reasoning_replay_route
     from agent.reasoning_carriers import CARRIER_TYPE, shape_wire_carriers
@@ -157,10 +157,10 @@ def test_route_shaping_keeps_private_native_carrier_for_the_transport():
     base = "https://generativelanguage.googleapis.com/v1beta/openai"
     record = {"type": CARRIER_TYPE, "extra_content": {"google": {"thought_signature": "SIG"}}}
     row = {"role": "assistant", "content": "391", "reasoning_details": [{"type": "reasoning.text", "text": "t"}, record]}
-    route = reasoning_replay_route("chat_completions", "gemini", "gemini-3.5-pro", base)
+    route = reasoning_replay_route("chat_completions", "vendord", "vendord-3.5-pro", base)
     api = dict(row)
     apply_reasoning_content_policy(row, api, route.pad, route.carriers)
-    wire = shape_wire_carriers([api], model="gemini-3.5-pro", base_url=base)[0]
+    wire = shape_wire_carriers([api], model="vendord-3.5-pro", base_url=base)[0]
     assert wire["extra_content"] == record["extra_content"]
     assert "reasoning_details" not in wire
 
@@ -169,7 +169,7 @@ def test_value_complaint_never_strips_reasoning_content_from_a_must_echo_route()
     from types import SimpleNamespace
     from agent.message_sanitization import record_reasoning_field_rejection
 
-    agent = SimpleNamespace(provider="deepseek", model="deepseek-v4-flash", base_url="https://api.deepseek.com/v1",
+    agent = SimpleNamespace(provider="vendorad", model="vendorad-v4-flash", base_url="https://api.vendorad.com/v1",
                             api_mode="chat_completions", _reasoning_rejecting_routes={}, session_id=None)
     sent = [{"role": "assistant", "content": "", "reasoning_content": " ", "tool_calls": [{"id": "c"}]}]
     for body in ("reasoning_content is not allowed to be empty",
@@ -179,11 +179,11 @@ def test_value_complaint_never_strips_reasoning_content_from_a_must_echo_route()
 
 
 @pytest.mark.parametrize("provider,model,base_url,expected_pad", [
-    # must-echo family (mimo): the learned strip keeps the echoed field and the pad.
-    ("custom", "mimo-v2.6-pro", "https://api.example-relay.test/v1", True),
+    # must-echo family (vendoram): the learned strip keeps the echoed field and the pad.
+    ("custom", "vendoram-v2.6-pro", "https://api.example-relay.test/v1", True),
     # a plain vLLM-style custom route does NOT must-echo; the strip must still keep
     # reasoning_content there — a duplicate-field error means the schema READS it.
-    ("custom", "qwen3-32b", "http://vllm.local/v1", False),
+    ("custom", "vendorag3-32b", "http://vllm.local/v1", False),
 ])
 def test_duplicate_field_rejection_strips_the_alias_and_keeps_reasoning_content(
         provider, model, base_url, expected_pad):

@@ -145,7 +145,7 @@ def main() -> None:
     home = tempfile.mkdtemp(prefix="hermes_bench_home_")
     os.environ["HERMES_HOME"] = home
     os.environ["TERMINAL_ENV"] = "local"
-    os.environ.pop("OPENROUTER_API_KEY", None)
+    os.environ.pop("VENDORC_API_KEY", None)
     sys.path.insert(0, a.repo)
     os.chdir(a.repo)
     pyright = shutil.which("pyright-langserver", path=os.path.expanduser("~/.hermes/lsp/bin") + os.pathsep + os.environ.get("PATH", ""))

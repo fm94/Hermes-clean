@@ -171,22 +171,22 @@ class TestSessionLifecycle:
         create_session(db,
             session_id="s1",
             source="hermes_browser",
-            model="x-ai/grok-4.5",
+            model="x-ai/vendore-4.5",
             model_config={
                 "_branched_from": "parent-session",
                 "browser_model_lock": {
                     "provider": "nous",
-                    "model": "x-ai/grok-4.5",
+                    "model": "x-ai/vendore-4.5",
                     "confirmed": True,
                 },
             },
         )
 
-        update_session_model(db, "s1", "anthropic/claude-opus-4.8")
+        update_session_model(db, "s1", "vendora/vendorb-opus-4.8")
 
         session = get_session(db, "s1")
         model_config = json.loads(session["model_config"])
-        assert session["model"] == "anthropic/claude-opus-4.8"
+        assert session["model"] == "vendora/vendorb-opus-4.8"
         assert "browser_model_lock" not in model_config
         assert model_config["_branched_from"] == "parent-session"
 

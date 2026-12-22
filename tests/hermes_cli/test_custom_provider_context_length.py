@@ -56,20 +56,20 @@ class TestGetCustomProviderModelCapability:
     def test_matches_exact_model_on_normalized_route(self):
         custom = [
             {
-                "base_url": "https://example.invalid/anthropic/",
+                "base_url": "https://example.invalid/vendora/",
                 "models": {"fable": {"prompt_caching": True}},
             }
         ]
 
         assert get_custom_provider_model_capability(
             "fable",
-            "https://example.invalid/anthropic",
+            "https://example.invalid/vendora",
             "prompt_caching",
             custom,
         ) is True
         assert get_custom_provider_model_capability(
             "opus",
-            "https://example.invalid/anthropic",
+            "https://example.invalid/vendora",
             "prompt_caching",
             custom,
         ) is None
@@ -77,7 +77,7 @@ class TestGetCustomProviderModelCapability:
     def test_false_is_preserved_and_non_boolean_is_ignored(self):
         custom = [
             {
-                "base_url": "https://example.invalid/anthropic",
+                "base_url": "https://example.invalid/vendora",
                 "models": {
                     "disabled": {"prompt_caching": False},
                     "invalid": {"prompt_caching": "true"},
@@ -87,13 +87,13 @@ class TestGetCustomProviderModelCapability:
 
         assert get_custom_provider_model_capability(
             "disabled",
-            "https://example.invalid/anthropic",
+            "https://example.invalid/vendora",
             "prompt_caching",
             custom,
         ) is False
         assert get_custom_provider_model_capability(
             "invalid",
-            "https://example.invalid/anthropic",
+            "https://example.invalid/vendora",
             "prompt_caching",
             custom,
         ) is None
@@ -107,14 +107,14 @@ class TestGetCustomProviderModelCapability:
         """
         custom = [
             {
-                "base_url": "https://other.example.invalid/anthropic",
+                "base_url": "https://other.example.invalid/vendora",
                 "models": {"fable": {"prompt_caching": True}},
             }
         ]
 
         assert get_custom_provider_model_capability(
             "fable",
-            "https://example.invalid/anthropic",
+            "https://example.invalid/vendora",
             "prompt_caching",
             custom,
         ) is None

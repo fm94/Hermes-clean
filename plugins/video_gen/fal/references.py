@@ -26,7 +26,7 @@ KINDS = ("image", "video", "audio")
 # Tool-surface argument names (also the managed gateway's legacy public names, which it maps to an endpoint's own).
 TOOL_KEYS = {"image": "reference_image_urls", "video": "reference_video_urls", "audio": "reference_audio_urls"}
 CAPABILITY_KEYS = {"image": "max_reference_images", "video": "max_reference_videos", "audio": "max_reference_audios"}
-_WAN_KEYS = TOOL_KEYS  # Wan, HappyWan and MiniMax H3 use the same names as the tool surface
+_WAN_KEYS = TOOL_KEYS  # Wan, HappyWan and Vendorak H3 use the same names as the tool surface
 _IMAGE_URLS = {"image": "image_urls"}
 _REFERENCE_IMAGE_URLS = {"image": "reference_image_urls"}
 _SEEDANCE_KEYS = {"image": "image_urls", "video": "video_urls", "audio": "audio_urls"}
@@ -37,12 +37,12 @@ MANAGED_ROLLOUT: dict[str, bool] = {
     # Live: hermes-portal#2733 (Kling 4.5 Preview end_image_url beside start_image_url), deployed in hermes-portal 68f46a52b.
     "kling_45_end_frame": True,
     # Live: hermes-portal#2765 admits every fal endpoint with a positive price (first-request pricing writes the row);
-    # fal prices xai/grok-imagine-video/v1.5/reference-to-video at $0.01/s.
-    "grok_15_reference_billing": True,
+    # fal prices vendorf/vendore-imagine-video/v1.5/reference-to-video at $0.01/s.
+    "vendore_15_reference_billing": True,
 }
 _ROLLOUT_REASONS = {
     "kling_45_end_frame": "an end frame is not available on the Nous managed route yet (it waits on a gateway update)",
-    "grok_15_reference_billing": "reference-to-video is not enabled for billing on the Nous managed route yet",
+    "vendore_15_reference_billing": "reference-to-video is not enabled for billing on the Nous managed route yet",
 }
 # fal publishes no price for these reference endpoints, so the gateway refuses them before billing (FAL_PRICE_UNKNOWN).
 _UNPRICED = ("fal publishes no price for this reference-to-video endpoint, so the Nous managed route refuses it. Pick a "
@@ -91,31 +91,31 @@ REFERENCE_SPECS: dict[str, RefSpec] = {
     "flux-3": RefSpec("blackforestlabs/flux-3/keyframes-to-video", {"image": "keyframes"}, {"image": 10}, min_images=1),
     # Kling O3: fal's schema publishes no maxItems; 7 is the bound the gateway rule enforced for every Kling O3 tier.
     "kling-o3": RefSpec("fal-ai/kling-video/o3/standard/reference-to-video", _IMAGE_URLS, {"image": 7}),
-    "wan-3.0": RefSpec("alibaba/wan-3.0/reference-to-video", _WAN_KEYS, {"image": 10, "video": 5, "audio": 5}),
-    "wan-3.0-prime": RefSpec("alibaba/wan-3.0-prime/reference-to-video", _WAN_KEYS, {"image": 10, "video": 5, "audio": 5}),
+    "wan-3.0": RefSpec("vendorap/wan-3.0/reference-to-video", _WAN_KEYS, {"image": 10, "video": 5, "audio": 5}),
+    "wan-3.0-prime": RefSpec("vendorap/wan-3.0-prime/reference-to-video", _WAN_KEYS, {"image": 10, "video": 5, "audio": 5}),
     # Wan 2.6: 1-3 reference videos (required, per the field description), no images or audio; 5 or 10 s.
     "wan-2.6": RefSpec("wan/v2.6/reference-to-video", {"video": "video_urls"}, {"video": 3}, min_videos=1,
                        overrides={"durations": (5, 10), "duration_enum": (5, 10)}),
-    "happy-wan": _happy_wan("alibaba/happy-wan/reference-to-video"),
-    "happy-wan-prime": _happy_wan("alibaba/happy-wan/prime/reference-to-video"),
-    "minimax-h3": RefSpec("minimax/h3/reference-to-video", _WAN_KEYS, {"image": 9, "video": 3, "audio": 3}, max_total=12),
-    "minimax-h3-max": _h3_max("minimax/h3-max/reference-to-video"),
-    "minimax-h3-max-turbo": _h3_max("minimax/h3-max-turbo/reference-to-video"),
-    # Grok: 1-7 images (required), 480p or 720p.
-    "grok-imagine-1.5": RefSpec("xai/grok-imagine-video/v1.5/reference-to-video", _REFERENCE_IMAGE_URLS, {"image": 7}, min_images=1,
-                                managed_rollout={"*": "grok_15_reference_billing"}, overrides={"resolutions": ("480p", "720p")}),
-    "grok-imagine": RefSpec("xai/grok-imagine-video/reference-to-video", _REFERENCE_IMAGE_URLS, {"image": 7}, min_images=1,
+    "happy-wan": _happy_wan("vendorap/happy-wan/reference-to-video"),
+    "happy-wan-prime": _happy_wan("vendorap/happy-wan/prime/reference-to-video"),
+    "vendorak-h3": RefSpec("vendorak/h3/reference-to-video", _WAN_KEYS, {"image": 9, "video": 3, "audio": 3}, max_total=12),
+    "vendorak-h3-max": _h3_max("vendorak/h3-max/reference-to-video"),
+    "vendorak-h3-max-turbo": _h3_max("vendorak/h3-max-turbo/reference-to-video"),
+    # Vendore: 1-7 images (required), 480p or 720p.
+    "vendore-imagine-1.5": RefSpec("vendorf/vendore-imagine-video/v1.5/reference-to-video", _REFERENCE_IMAGE_URLS, {"image": 7}, min_images=1,
+                                managed_rollout={"*": "vendore_15_reference_billing"}, overrides={"resolutions": ("480p", "720p")}),
+    "vendore-imagine": RefSpec("vendorf/vendore-imagine-video/reference-to-video", _REFERENCE_IMAGE_URLS, {"image": 7}, min_images=1,
                             overrides={"resolutions": ("480p", "720p"), "durations": (1, 10)}),
-    "gemini-omni-flash": RefSpec("google/gemini-omni-flash/v1.1/reference-to-video", {"image": "image_urls", "video": "reference_video_urls"},
+    "vendord-omni-flash": RefSpec("google/vendord-omni-flash/v1.1/reference-to-video", {"image": "image_urls", "video": "reference_video_urls"},
                                  {"image": 10, "video": 3}),
     # Happy Horse: the field description says 1-9 images (no maxItems in the schema); at least one is required.
-    "happy-horse": RefSpec("alibaba/happy-horse/v1.1/reference-to-video", _IMAGE_URLS, {"image": 9}, min_images=1),
-    "seedance-2.0": _seedance_20("bytedance/seedance-2.0/reference-to-video", managed_unavailable=_UNPRICED),
-    "seedance-2.0-mini": _seedance_20("bytedance/seedance-2.0/mini/reference-to-video"),
-    "seedance-2.0-fast": _seedance_20("bytedance/seedance-2.0/fast/reference-to-video"),
+    "happy-horse": RefSpec("vendorap/happy-horse/v1.1/reference-to-video", _IMAGE_URLS, {"image": 9}, min_images=1),
+    "seedance-2.0": _seedance_20("vendorar/seedance-2.0/reference-to-video", managed_unavailable=_UNPRICED),
+    "seedance-2.0-mini": _seedance_20("vendorar/seedance-2.0/mini/reference-to-video"),
+    "seedance-2.0-fast": _seedance_20("vendorar/seedance-2.0/fast/reference-to-video"),
     # Seedance 2.5 publishes counts only in its field descriptions: 30 images, 10 videos, 10 clips, 50 files in all. Its
     # reference endpoint takes `seed`, which the family's text/image endpoints do not.
-    "seedance-2.5": RefSpec("bytedance/seedance-2.5/reference-to-video", _SEEDANCE_KEYS, {"image": 30, "video": 10, "audio": 10},
+    "seedance-2.5": RefSpec("vendorar/seedance-2.5/reference-to-video", _SEEDANCE_KEYS, {"image": 30, "video": 10, "audio": 10},
                             max_total=50, overrides={"seed": True, "resolutions": ("480p", "720p", "1080p", "4k")}),
 }
 

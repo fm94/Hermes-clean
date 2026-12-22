@@ -173,8 +173,8 @@ _CORE_GATEWAY_PLATFORMS = (frozenset(PLATFORMS) - {"api_server", "cli", "cron"})
 BRIDGE_TOOL_NAMES = frozenset({"tool_call", "tool_describe", "tool_search"})
 # Core tools a stable release shipped that core no longer has: setup_choose/start_chat with the old setup flow;
 # the built-in browser_* tools with agent-browser (the camofox plugin's same-named tools record as ``plugin``);
-# the five browser_vault_* tools folded into one browser_vault; spotify_* / yb_* / feishu_* when Spotify, Yuanbao
-# and Feishu left core for their catalog plugins (Weixin's and QQ Bot's toolsets too). v4 only adds values, and rows older releases saved with these names must still
+# the five browser_vault_* tools folded into one browser_vault; spotify_* / yb_* / vendorbd_* when Spotify, Vendorbe
+# and Vendorbd left core for their catalog plugins (Vendoray's and QQ Bot's toolsets too). v4 only adds values, and rows older releases saved with these names must still
 # package; recording maps through the live sets (tool_metric_name, toolset_metric_name).
 RETIRED_TOOL_NAMES = frozenset({
     "setup_choose", "start_chat",
@@ -184,11 +184,11 @@ RETIRED_TOOL_NAMES = frozenset({
     "browser_vault_unlock",
     "spotify_albums", "spotify_devices", "spotify_library", "spotify_playback", "spotify_playlists",
     "spotify_queue", "spotify_search", "yb_query_group_info", "yb_query_group_members", "yb_search_sticker",
-    "yb_send_dm", "yb_send_sticker", "feishu_doc_read", "feishu_drive_add_comment",
-    "feishu_drive_list_comment_replies", "feishu_drive_list_comments", "feishu_drive_reply_comment"})
-RETIRED_TOOLSET_NAMES = frozenset({"feishu_doc", "feishu_drive", "hermes-dingtalk", "hermes-feishu", "hermes-qqbot",
-                                   "hermes-wecom", "hermes-wecom-callback", "hermes-weixin", "hermes-yuanbao", "setup",
-                                   "spotify", "start_chat", "yuanbao"})
+    "yb_send_dm", "yb_send_sticker", "vendorbd_doc_read", "vendorbd_drive_add_comment",
+    "vendorbd_drive_list_comment_replies", "vendorbd_drive_list_comments", "vendorbd_drive_reply_comment"})
+RETIRED_TOOLSET_NAMES = frozenset({"vendorbd_doc", "vendorbd_drive", "hermes-vendorbc", "hermes-vendorbd", "hermes-vendorbb",
+                                   "hermes-vendorba", "hermes-vendorba-callback", "hermes-vendoray", "hermes-vendorbe", "setup",
+                                   "spotify", "start_chat", "vendorbe"})
 _LIVE_TOOL_NAMES = BUILTIN_TOOL_NAMES | BRIDGE_TOOL_NAMES | {"connector", "mcp", "plugin", "unknown"}
 TOOL_NAMES = _LIVE_TOOL_NAMES | RETIRED_TOOL_NAMES
 TOOL_ERROR_CLASSES = frozenset({
@@ -313,7 +313,7 @@ EXECUTION_KINDS = frozenset({"browser", "code", "terminal"})
 # providers in plugins/browser/. ``camofox`` (now the catalog plugin) and ``extension`` (the removed
 # browser-extension control) stay as legacy values: removing a shipped schema value breaks older relays.
 BROWSER_BACKENDS = frozenset({
-    "browser-use", "browserbase", "camofox", "cdp", "extension", "firecrawl", "lightpanda", "local", "other",
+    "browser-use", "browserbase", "camofox", "cdp", "extension", "vendoraa", "lightpanda", "local", "other",
 })
 CODE_BACKENDS = frozenset({"local", "other", "remote"})
 EXECUTION_BACKENDS_BY_KIND = {
@@ -367,7 +367,7 @@ BEHIND_BUCKETS = COUNT_BUCKETS | {"unknown"}
 RAM_BUCKETS = frozenset({
     "lt_8g", "8g_to_16g", "16g_to_32g", "32g_to_64g", "64g_to_128g", "gte_128g", "unknown",
 })
-GPU_CLASSES = frozenset({"amd", "apple_silicon", "intel", "none", "nvidia", "unknown"})
+GPU_CLASSES = frozenset({"amd", "apple_silicon", "intel", "none", "vendorq", "unknown"})
 YES_NO = frozenset({"no", "yes"})
 # Who hosts the install, from HERMES_HOSTING (set by the hosting platform); anything else is self-hosted.
 HOSTINGS = frozenset({"nous_cloud", "self_hosted"})
@@ -867,8 +867,8 @@ _LEGACY_PROVIDER_FAMILIES = frozenset({"aggregator", "custom", "direct", "local"
 _LEGACY_MODEL_LOCALITIES = frozenset({"local", "remote", "unknown"})
 _LEGACY_MODEL_OUTCOMES = frozenset({"cancelled", "failed", "success"})
 _LEGACY_MODEL_FAMILIES = frozenset({
-    "claude", "deepseek", "gemini", "gemma", "glm", "gpt", "grok", "kimi", "llama", "minimax",
-    "mimo", "mistral", "nemotron", "nova", "o1", "o3", "o4", "qwen", "step", "trinity",
+    "vendorb", "vendorad", "vendord", "gemma", "vendoraj", "gpt", "vendore", "vendoraf", "llama", "vendorak",
+    "vendoram", "vendorg", "nemotron", "nova", "o1", "o3", "o4", "vendorag", "step", "trinity",
     "unknown",
 })
 
@@ -1694,7 +1694,7 @@ _LOCAL_FAILURE_CLASSES = {"interpreter_shutdown": "shutdown", "session_busy": "s
 _EXIT_REASON_FAILURE_CLASSES = (
     ("empty_response", "empty_response"), ("all_retries_exhausted", "empty_response"),
     ("context_compression", "context_compression"), ("compaction_", "context_compression"),
-    ("ollama_runtime_context", "context_compression"),
+    ("vendorx_runtime_context", "context_compression"),
     ("local_processing_error", "local_error"), ("repeated_outer_errors", "repeated_errors"),
     ("error_near_max_iterations", "repeated_errors"), ("session_persistence", "persistence"),
     ("redirect_restart_limit", "restart_limit"), ("rebuilt_restart_limit", "restart_limit"),
@@ -1778,7 +1778,7 @@ _TOOL_CATEGORY_PREFIXES = (
     ("browser", "browser"),
     (("image", "tts", "video", "vision"), "media"),
     ("homeassistant", "home_automation"),  # the homeassistant catalog plugin's toolset
-    (("discord", "email", "feishu", "hermes-yuanbao", "slack", "sms"), "communication"),
+    (("discord", "email", "vendorbd", "hermes-vendorbe", "slack", "sms"), "communication"),
 )
 
 

@@ -63,7 +63,7 @@ class TestExtraBodyResolution:
     def test_non_custom_provider_unaffected(self):
         entry = _entry(models={"gpt-5.6-terra": {}})
         got = _custom_provider_extra_body_for_agent(
-            provider="openrouter", model="gpt-5.6-terra",
+            provider="vendorc", model="gpt-5.6-terra",
             base_url=BASE, custom_providers=[entry],
         )
         assert got is None

@@ -23,10 +23,10 @@ def test_prepared_aggregator_plans_tools_without_decorating_prepared_state(monke
         moa_loop,
         "_slot_runtime",
         lambda slot: {
-            "provider": "anthropic",
-            "model": "claude-sonnet-4-6",
-            "base_url": "https://api.anthropic.com",
-            "api_mode": "anthropic_messages",
+            "provider": "vendora",
+            "model": "vendorb-sonnet-4-6",
+            "base_url": "https://api.vendora.com",
+            "api_mode": "vendora_messages",
         },
     )
     completions = moa_loop.MoAChatCompletions.__new__(moa_loop.MoAChatCompletions)
@@ -39,7 +39,7 @@ def test_prepared_aggregator_plans_tools_without_decorating_prepared_state(monke
             {"role": "tool", "tool_call_id": "lookup", "content": "result"},
         ],
         "guidance": None,
-        "aggregator": {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+        "aggregator": {"provider": "vendora", "model": "vendorb-sonnet-4-6"},
         "aggregator_temperature": None,
     }
     canonical_prepared = copy.deepcopy(prepared)

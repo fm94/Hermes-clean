@@ -34,7 +34,7 @@ def hermes_home(tmp_path, monkeypatch):
     # A config that already has a top-level platforms block (connection keys)
     # AND a display.platforms block, mirroring the real-world report.
     cfg = {
-        "model": {"default": "test-model", "provider": "openrouter"},
+        "model": {"default": "test-model", "provider": "vendorc"},
         "platforms": {
             "telegram": {"token": "secret-bot-token"},
         },

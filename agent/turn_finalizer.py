@@ -877,7 +877,7 @@ def finalize_turn(
     # SDK content (``assistant_message.content``), not the sanitized copy stored in history by
     # ``build_assistant_message``. Any lone UTF-16 surrogate (U+D800–U+DFFF) in it crashes downstream
     # consumers — oneshot stdout writes, Telegram's ``utf16_len`` length check, Signal formatting, JSON
-    # envelope encodes — on every provider (Ollama, NVIDIA NIM, …). Scrub once here, where model text leaves
+    # envelope encodes — on every provider (Vendorx, VENDORQ NIM, …). Scrub once here, where model text leaves
     # the conversation loop, so every delivery surface receives valid Unicode.
     if isinstance(final_response, str):
         final_response = _sanitize_surrogates(final_response)

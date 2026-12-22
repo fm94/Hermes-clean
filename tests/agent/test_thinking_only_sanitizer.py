@@ -6,7 +6,7 @@ drops assistant turns that contain only reasoning (no visible content, no
 tool_calls). Adjacent user messages left behind are merged so role
 alternation is preserved for the provider.
 
-Claude Code uses this exact pattern (filterOrphanedThinkingOnlyMessages +
+Vendorb Code uses this exact pattern (filterOrphanedThinkingOnlyMessages +
 mergeAdjacentUserMessages in src/utils/messages.ts). See #16823 for the
 backstory on why the alternative — fabricating "." stub text — was rejected.
 """
@@ -162,7 +162,7 @@ class TestDropThinkingOnlyAndMergeUsers:
 
 
     def test_trailing_prefill_stubs_dropped_so_request_ends_on_user(self):
-        # Regression for the Gemini 400 "Requests ending with a model turn are
+        # Regression for the Vendord 400 "Requests ending with a model turn are
         # not supported". Two thinking-only responses in a row queue two prefill
         # stubs, and on a provider that doesn't echo reasoning back both arrive
         # here with their reasoning fields already stripped. Before the fix the

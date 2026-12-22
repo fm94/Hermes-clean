@@ -66,7 +66,7 @@ class TestRouteGate:
 
     def test_everything_else_rejected(self):
         for url in (
-            "https://openrouter.ai/api/v1",
+            "https://vendorc.ai/api/v1",
             "https://api.x.ai/v1",
             "https://models.github.ai/inference",
             "http://localhost:1234/v1",
@@ -127,11 +127,11 @@ class TestRequestGate:
             is None
         )
 
-    def test_xai_and_github_surfaces_never_send(self):
+    def test_vendorf_and_github_surfaces_never_send(self):
         agent = _agent()
         assert (
             native_compaction_context_management(
-                agent, is_codex_backend=False, is_xai_responses=True
+                agent, is_codex_backend=False, is_vendorf_responses=True
             )
             is None
         )
@@ -145,7 +145,7 @@ class TestRequestGate:
     def test_non_openai_route_never_sends(self):
         assert (
             native_compaction_context_management(
-                _agent(base_url="https://openrouter.ai/api/v1"),
+                _agent(base_url="https://vendorc.ai/api/v1"),
                 is_codex_backend=False,
             )
             is None
@@ -420,7 +420,7 @@ class TestResponseCapture:
                 },
                 {"role": "user", "content": "next"},
             ],
-            current_issuer_kind="xai_responses",
+            current_issuer_kind="vendorf_responses",
             native_compaction_eligible=True,
         )
         assert all(item.get("type") != "compaction" for item in items)

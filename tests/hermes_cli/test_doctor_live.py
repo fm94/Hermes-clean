@@ -56,8 +56,8 @@ def _args(live: bool = True) -> argparse.Namespace:
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
     """Strip backend credentials so each test opts in explicitly."""
-    for var in ("FIRECRAWL_API_KEY", "FAL_KEY", "OPENAI_API_KEY",
-                "ELEVENLABS_API_KEY", "GROQ_API_KEY"):
+    for var in ("VENDORAA_API_KEY", "FAL_KEY", "OPENAI_API_KEY",
+                "VENDORZ_API_KEY", "VENDORH_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     # Default: empty config, no MCP servers, local tts/stt.
     monkeypatch.setattr("hermes_cli.config.load_config_readonly", dict)
@@ -98,8 +98,8 @@ class TestConfiguredOnlySelection:
         results = run_live_checks([])
         assert all(r.status == "skip" for r in results)
 
-    def test_firecrawl_probed_when_key_present(self, monkeypatch):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
+    def test_vendoraa_probed_when_key_present(self, monkeypatch):
+        monkeypatch.setenv("VENDORAA_API_KEY", "fc-test")
         calls = []
 
         def _fake_get(url, headers=None, timeout=None):
@@ -108,18 +108,18 @@ class TestConfiguredOnlySelection:
 
         monkeypatch.setattr(doctor_live, "_http_get", _fake_get)
         results = {r.name: r for r in run_live_checks([])}
-        assert results["Firecrawl"].status == "pass"
-        assert any("firecrawl" in u for u in calls)
+        assert results["Vendoraa"].status == "pass"
+        assert any("vendoraa" in u for u in calls)
 
-    def test_firecrawl_invalid_key_fails_and_appends_issue(self, monkeypatch):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-bad")
+    def test_vendoraa_invalid_key_fails_and_appends_issue(self, monkeypatch):
+        monkeypatch.setenv("VENDORAA_API_KEY", "fc-bad")
         monkeypatch.setattr(
             doctor_live, "_http_get",
             lambda *a, **k: SimpleNamespace(status_code=401))
         issues: list[str] = []
         results = {r.name: r for r in run_live_checks(issues)}
-        assert results["Firecrawl"].status == "fail"
-        assert any("FIRECRAWL" in i or "Firecrawl" in i for i in issues)
+        assert results["Vendoraa"].status == "fail"
+        assert any("VENDORAA" in i or "Vendoraa" in i for i in issues)
 
 
     def test_mcp_servers_probed_per_configured_server(self, monkeypatch):
@@ -154,11 +154,11 @@ class TestConfiguredOnlySelection:
         results = {r.name: r for r in run_live_checks([])}
         assert results["TTS"].status == "pass"
 
-    def test_stt_groq_probed_with_key(self, monkeypatch):
-        monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
+    def test_stt_vendorh_probed_with_key(self, monkeypatch):
+        monkeypatch.setenv("VENDORH_API_KEY", "gsk-test")
         monkeypatch.setattr(
             "hermes_cli.config.load_config_readonly",
-            lambda: {"stt": {"provider": "groq"}})
+            lambda: {"stt": {"provider": "vendorh"}})
         monkeypatch.setattr(
             doctor_live, "_http_get",
             lambda *a, **k: SimpleNamespace(status_code=200))
@@ -168,7 +168,7 @@ class TestConfiguredOnlySelection:
     def test_stt_provider_configured_but_key_missing_warns(self, monkeypatch):
         monkeypatch.setattr(
             "hermes_cli.config.load_config_readonly",
-            lambda: {"stt": {"provider": "groq"}})
+            lambda: {"stt": {"provider": "vendorh"}})
         results = {r.name: r for r in run_live_checks([])}
         assert results["STT"].status == "warn"
 
@@ -209,7 +209,7 @@ def test_run_live_checks_sanitizes_clash_env_and_probes_pass(clash_env, monkeypa
     # Red-on-base end-to-end: _keyed_probe -> _http_get -> bare httpx.get raised
     # InvalidURL under this env; _run_one's catch-all dressed it up as
     # "(Invalid port: ':1]')" — a backend-failure verdict for a healthy service.
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-test")
 
     # Real HTTP origin: a 200 from an actual socket proves both client construction
     # and the request reaching a reachable origin. The remote-credential probes would
@@ -219,14 +219,14 @@ def test_run_live_checks_sanitizes_clash_env_and_probes_pass(clash_env, monkeypa
         thread.start()
         try:
             monkeypatch.setitem(
-                doctor_live._KEYED_PROBES, "Firecrawl",
+                doctor_live._KEYED_PROBES, "Vendoraa",
                 (f"http://127.0.0.1:{httpd.server_port}/v2/team/credit-usage",
-                 "FIRECRAWL_API_KEY", "Bearer"))
+                 "VENDORAA_API_KEY", "Bearer"))
             issues: list[str] = []
             results = {r.name: r for r in run_live_checks(issues)}
-            assert results["Firecrawl"].status == "pass"
+            assert results["Vendoraa"].status == "pass"
             assert issues == []
-            assert "Invalid port" not in (results["Firecrawl"].detail or "")
+            assert "Invalid port" not in (results["Vendoraa"].detail or "")
         finally:
             httpd.shutdown()
             thread.join(timeout=5)
@@ -296,18 +296,18 @@ class TestLaunchBrowserProbe:
 
 class TestFailureIsolation:
     def test_one_probe_raising_does_not_stop_others(self, monkeypatch):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
+        monkeypatch.setenv("VENDORAA_API_KEY", "fc-test")
         monkeypatch.setenv("FAL_KEY", "fal-test")
 
         def _get(url, headers=None, timeout=None):
-            if "firecrawl" in url:
+            if "vendoraa" in url:
                 raise RuntimeError("connection reset")
             return SimpleNamespace(status_code=200)
 
         monkeypatch.setattr(doctor_live, "_http_get", _get)
         issues: list[str] = []
         results = {r.name: r for r in run_live_checks(issues)}
-        assert results["Firecrawl"].status == "fail"
+        assert results["Vendoraa"].status == "fail"
         assert results["FAL"].status == "pass"
 
     def test_mcp_probe_failure_isolated_per_server(self, monkeypatch):
@@ -329,18 +329,18 @@ class TestFailureIsolation:
 
 class TestTimeoutHandling:
     def test_timeout_reported_as_fail(self, monkeypatch):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
+        monkeypatch.setenv("VENDORAA_API_KEY", "fc-test")
 
         def _slow(*a, **k):
             raise TimeoutError("timed out")
 
         monkeypatch.setattr(doctor_live, "_http_get", _slow)
         results = {r.name: r for r in run_live_checks([])}
-        assert results["Firecrawl"].status == "fail"
-        assert "time" in (results["Firecrawl"].detail or "").lower()
+        assert results["Vendoraa"].status == "fail"
+        assert "time" in (results["Vendoraa"].detail or "").lower()
 
     def test_probe_timeout_bounded_and_configurable(self, monkeypatch):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
+        monkeypatch.setenv("VENDORAA_API_KEY", "fc-test")
         monkeypatch.setattr(
             "hermes_cli.config.load_config_readonly",
             lambda: {"doctor": {"live_probe_timeout": 3}})

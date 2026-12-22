@@ -14,8 +14,8 @@ import time
 import pytest
 
 
-def _store_exhausted_opencode_pool():
-    """A real auth store whose opencode-go pool holds one entry, spent until an hour from now.
+def _store_exhausted_vendorv_pool():
+    """A real auth store whose vendorv-go pool holds one entry, spent until an hour from now.
 
     Real state, not a patched ``load_pool``: a module first imported while such a patch is live
     (``hermes_cli.runtime_provider`` binds ``load_pool`` by name at import) keeps the fake for
@@ -25,10 +25,10 @@ def _store_exhausted_opencode_pool():
 
     now = time.time()
     entry = {"id": "x", "label": "spent", "auth_type": "api_key", "priority": 0, "source": "manual",
-             "access_token": "sk-opencode-test", "last_status": "exhausted", "last_status_at": now,
+             "access_token": "sk-vendorv-test", "last_status": "exhausted", "last_status_at": now,
              "last_error_code": 429, "last_error_reset_at": now + 3600}
     (get_hermes_home() / "auth.json").write_text(
-        json.dumps({"version": 1, "providers": {}, "credential_pool": {"opencode-go": [entry]}}),
+        json.dumps({"version": 1, "providers": {}, "credential_pool": {"vendorv-go": [entry]}}),
         encoding="utf-8")
 
 
@@ -37,7 +37,7 @@ def _strip_provider_env(monkeypatch):
     """Don't let real provider keys in the environment authenticate providers
     through a different code path than the pool gate under test."""
     for key in list(os.environ):
-        if "OPENCODE" in key or key.endswith("_API_KEY"):
+        if "VENDORV" in key or key.endswith("_API_KEY"):
             monkeypatch.delenv(key, raising=False)
 
 
@@ -46,9 +46,9 @@ def test_exhausted_pool_provider_is_not_authenticated():
     the gate accepted any stored pool entry regardless of usability."""
     from hermes_cli.model_switch import get_authenticated_provider_slugs
 
-    _store_exhausted_opencode_pool()
-    slugs = get_authenticated_provider_slugs(current_provider="alibaba")
-    assert "opencode-go" not in slugs
+    _store_exhausted_vendorv_pool()
+    slugs = get_authenticated_provider_slugs(current_provider="vendorap")
+    assert "vendorv-go" not in slugs
 
 
 def test_opaque_legacy_pool_value_stays_visible():
@@ -57,8 +57,8 @@ def test_opaque_legacy_pool_value_stays_visible():
     from hermes_constants import get_hermes_home
 
     (get_hermes_home() / "auth.json").write_text(
-        json.dumps({"version": 1, "credential_pool": {"opencode-go": "legacy-token"}}), encoding="utf-8")
-    assert _credential_pool_is_usable("opencode-go", raw_pool_present=True)
+        json.dumps({"version": 1, "credential_pool": {"vendorv-go": "legacy-token"}}), encoding="utf-8")
+    assert _credential_pool_is_usable("vendorv-go", raw_pool_present=True)
 
 
 def test_picker_shows_exhausted_pool_provider():
@@ -67,14 +67,14 @@ def test_picker_shows_exhausted_pool_provider():
     model under the same provider."""
     from hermes_cli.model_switch_providers import list_picker_providers
 
-    _store_exhausted_opencode_pool()
+    _store_exhausted_vendorv_pool()
     providers = list_picker_providers(
-        current_provider="alibaba",
+        current_provider="vendorap",
         user_providers={},
         custom_providers=[],
     )
     slugs = [p["slug"] for p in providers]
-    assert "opencode-go" in slugs, (
+    assert "vendorv-go" in slugs, (
         "Picker must show exhausted-pool providers so the user can select "
         "a different model under the same provider"
     )
@@ -88,7 +88,7 @@ def test_terminal_oauth_pool_only_offers_sign_in(failure, monkeypatch):
     from hermes_cli.model_switch_providers import _credential_pool_is_usable, list_authenticated_providers
     from hermes_constants import get_hermes_home
 
-    slug = "qwen-oauth"
+    slug = "vendorag-oauth"
     entry = {"id": "a", "label": "test@gmail.com", "auth_type": "oauth", "source": "manual",
              "access_token": "unused", **failure}
     # A stale singleton must not short-circuit the pool verdict, even for the current provider.
@@ -110,7 +110,7 @@ def test_terminal_oauth_row_does_not_hide_a_live_or_cooling_sibling():
     from hermes_cli.model_switch_providers import _credential_pool_is_usable
     from hermes_constants import get_hermes_home
 
-    slug = "qwen-oauth"
+    slug = "vendorag-oauth"
     dead = {"auth_type": "oauth", "id": "a", "source": "manual", "access_token": "old", "last_status": "dead"}
     second = {"auth_type": "oauth", "id": "b", "source": "manual", "access_token": "new"}
     for cooling in (False, True):
@@ -138,7 +138,7 @@ def test_refresh_cap_pause_is_not_an_expired_login(bench, monkeypatch):
     from hermes_cli.model_switch_providers import _credential_pool_is_usable, expired_oauth_pools
     from hermes_constants import get_hermes_home
 
-    slug = "qwen-oauth"
+    slug = "vendorag-oauth"
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {slug: [
         {"id": "a", "label": "test@gmail.com", "auth_type": "oauth", "source": "manual", "access_token": "used"}]}}))
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda *a, **k: {})
@@ -151,7 +151,7 @@ def test_refresh_cap_pause_is_not_an_expired_login(bench, monkeypatch):
     assert bool(_picker_row(slug).get("reauth_required")) is not bench
 
 
-_CLEANUP = {"openai-codex": "codex_refresh_failed", "xai-oauth": "xai_refresh_failed", "nous": "invalid_grant"}
+_CLEANUP = {"vendorac": "codex_refresh_failed", "vendorf-oauth": "vendorf_refresh_failed", "nous": "invalid_grant"}
 
 
 def _clean_up_dead_login(provider):

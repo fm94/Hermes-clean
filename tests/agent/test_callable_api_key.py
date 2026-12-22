@@ -2,7 +2,7 @@
 the agent stack without coercion.
 
 The OpenAI Python SDK accepts ``api_key: str | None | Callable[[], str]``,
-and ``azure-identity``'s ``get_bearer_token_provider`` returns a callable.
+and ``vendorp-identity``'s ``get_bearer_token_provider`` returns a callable.
 Hermes preserves the callable end-to-end so the SDK refreshes tokens
 transparently. This file pins the contract at the high-risk seams the
 rubber-duck audit identified.
@@ -54,9 +54,9 @@ class TestCreateOpenAIClientCallable:
 
         agent = AIAgent.__new__(AIAgent)
         # Attributes consulted by _create_openai_client / _client_log_context.
-        agent.provider = "azure-foundry"
+        agent.provider = "vendorp-foundry"
         agent.model = "gpt-4o"
-        agent.base_url = "https://r.openai.azure.com/openai/v1"
+        agent.base_url = "https://r.openai.vendorp.com/openai/v1"
         agent._client_kwargs = {}
 
         def token_provider():
@@ -64,7 +64,7 @@ class TestCreateOpenAIClientCallable:
 
         client_kwargs = {
             "api_key": token_provider,
-            "base_url": "https://r.openai.azure.com/openai/v1",
+            "base_url": "https://r.openai.vendorp.com/openai/v1",
         }
         client = agent._create_openai_client(client_kwargs, reason="test", shared=False)
 
@@ -93,9 +93,9 @@ class TestNormalizeMainRuntimePreservesCallable:
             return "jwt"
 
         normalized = _normalize_main_runtime({
-            "provider": "azure-foundry",
+            "provider": "vendorp-foundry",
             "model": "gpt-4o",
-            "base_url": "https://r.openai.azure.com/openai/v1",
+            "base_url": "https://r.openai.vendorp.com/openai/v1",
             "api_key": provider,
             "api_mode": "chat_completions",
             "auth_mode": "entra_id",
@@ -106,7 +106,7 @@ class TestNormalizeMainRuntimePreservesCallable:
     def test_string_api_key_still_works(self):
         from agent.auxiliary_client import _normalize_main_runtime
         normalized = _normalize_main_runtime({
-            "provider": "azure-foundry",
+            "provider": "vendorp-foundry",
             "api_key": "sk-static",
         })
         assert normalized["api_key"] == "sk-static"

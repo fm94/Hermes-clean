@@ -111,31 +111,31 @@ def test_a_managed_worker_turn_carries_the_free_tier_failure_to_the_owner():
 
 
 _AUTH_FAILED = {'failure_reason': 'auth', 'failure_retryable': False, 'error': 'HTTP 401: invalid api key'}
-_OPENROUTER = {'provider': 'openrouter', 'model': 'anthropic/claude-sonnet-4'}
+_VENDORC = {'provider': 'vendorc', 'model': 'vendora/vendorb-sonnet-4'}
 
 
 def _assert_update_key_card(complete):
     surface = complete['error_surface']
-    assert (surface['layer'], surface['auth_kind'], surface['api_key_env']) == ('auth', 'api_key', 'OPENROUTER_API_KEY')
-    assert (surface['provider'], surface['model']) == (_OPENROUTER['provider'], _OPENROUTER['model'])
+    assert (surface['layer'], surface['auth_kind'], surface['api_key_env']) == ('auth', 'api_key', 'VENDORC_API_KEY')
+    assert (surface['provider'], surface['model']) == (_VENDORC['provider'], _VENDORC['model'])
 
 
 def test_an_auth_failure_offers_the_agents_key_action_when_the_result_names_no_provider():
     """Real failed results (``agent/turn_recovery._failed_turn_result``) carry no provider or model;
     the card's sign-in / update-key action comes from the agent that ran, as on the TUI path."""
-    _assert_update_key_card(_complete(*_authority_turn(Platform.LOCAL, _AUTH_FAILED, identity=_OPENROUTER)))
+    _assert_update_key_card(_complete(*_authority_turn(Platform.LOCAL, _AUTH_FAILED, identity=_VENDORC)))
 
 
 def test_a_managed_worker_auth_failure_offers_the_agents_key_action(tmp_path, monkeypatch):
     from agent.managed_worker import accept_result
-    from tests.gateway.test_managed_worker_route_key import _execute, _minimax_frame
+    from tests.gateway.test_managed_worker_route_key import _execute, _vendorak_frame
 
     class Identity:
         def __init__(self, **kwargs):
-            vars(self).update(_OPENROUTER)
+            vars(self).update(_VENDORC)
 
     sent = []
-    _execute(_minimax_frame(tmp_path, monkeypatch), monkeypatch, base=Identity, sent=sent,
+    _execute(_vendorak_frame(tmp_path, monkeypatch), monkeypatch, base=Identity, sent=sent,
              result={'final_response': '', 'failed': True, 'completed': False, **_AUTH_FAILED})
     frame = next(payload['result'] for kind, payload in sent if kind == 'result')
     accepted, usage = accept_result(frame)
@@ -150,7 +150,7 @@ def test_a_successful_turn_completes_without_a_surface():
 _FALLBACK_SIGNED_OUT = {'failure_reason': 'auth', 'failure_retryable': False, 'error': 'HTTP 401: Not logged in',
                         'primary_auth_failure': {'provider': 'nous', 'error': 'No access token found for Nous Portal login.',
                                                  'relogin': 'hermes portal'}}
-_DIRECTSDK = {'provider': 'claude-subscription-directsdk-experimental', 'model': 'claude-opus-5-5'}
+_DIRECTSDK = {'provider': 'vendorb-subscription-directsdk-experimental', 'model': 'vendorb-opus-5-5'}
 
 
 @pytest.mark.parametrize('reason', ['auth', 'auth_permanent'])
@@ -227,10 +227,10 @@ def _stub_policy(provider: str, model: str):
 
 
 @pytest.mark.parametrize('provider,model', [
-    ('nous', 'google/gemini-4-neon'),
-    ('openai-codex', 'gpt-5.3-codex'),
-    ('xai-oauth', 'grok-4'),
-    ('minimax-oauth', 'MiniMax-M2.7'),
+    ('nous', 'google/vendord-4-neon'),
+    ('vendorac', 'gpt-5.3-codex'),
+    ('vendorf-oauth', 'vendore-4'),
+    ('vendorak-oauth', 'Vendorak-M2.7'),
 ])
 def test_signed_out_oauth_resolution_failure_marks_oauth_sign_in_surface(
     tmp_path, monkeypatch, provider, model
@@ -248,7 +248,7 @@ def test_signed_out_oauth_resolution_failure_marks_oauth_sign_in_surface(
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
     monkeypatch.setenv('HERMES_HOME', str(home))
-    for var in ('NOUS_API_KEY', 'OPENAI_API_KEY', 'XAI_API_KEY', 'MINIMAX_API_KEY'):
+    for var in ('NOUS_API_KEY', 'OPENAI_API_KEY', 'VENDORF_API_KEY', 'VENDORAK_API_KEY'):
         monkeypatch.delenv(var, raising=False)
     policy = _stub_policy(provider, model)
 
@@ -277,18 +277,18 @@ def test_missing_api_key_resolution_failure_keeps_api_key_action_and_env(tmp_pat
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
     monkeypatch.setenv('HERMES_HOME', str(home))
-    for var in ('ANTHROPIC_API_KEY', 'ANTHROPIC_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN'):
+    for var in ('VENDORA_API_KEY', 'VENDORA_TOKEN', 'VENDORB_CODE_OAUTH_TOKEN'):
         monkeypatch.delenv(var, raising=False)
-    policy = _stub_policy('anthropic', 'claude-sonnet-4-6')
+    policy = _stub_policy('vendora', 'vendorb-sonnet-4-6')
 
     def _real_resolve(**_kwargs):
-        return 'claude-sonnet-4-6', resolve_runtime_provider(requested='anthropic', target_model='claude-sonnet-4-6')
+        return 'vendorb-sonnet-4-6', resolve_runtime_provider(requested='vendora', target_model='vendorb-sonnet-4-6')
 
     complete = _complete(*_resolution_failed_turn(Platform.LOCAL, _real_resolve, monkeypatch=monkeypatch, policy=policy))
     surface = complete['error_surface']
-    assert (surface['layer'], surface['auth_kind'], surface['provider']) == ('auth', 'api_key', 'anthropic')
-    assert surface['api_key_env'] == 'ANTHROPIC_API_KEY'
-    assert surface['model'] == 'claude-sonnet-4-6'
+    assert (surface['layer'], surface['auth_kind'], surface['provider']) == ('auth', 'api_key', 'vendora')
+    assert surface['api_key_env'] == 'VENDORA_API_KEY'
+    assert surface['model'] == 'vendorb-sonnet-4-6'
 
 
 def test_unconfigured_profile_resolution_failure_invents_no_provider():
@@ -305,18 +305,18 @@ def test_unconfigured_profile_resolution_failure_invents_no_provider():
 
 
 def test_oauth_auth_kind_override_survives_authority_and_managed_worker():
-    """An API-key-tab provider running an OAuth login (e.g. Anthropic sign-in 401, #158828) keeps
+    """An API-key-tab provider running an OAuth login (e.g. Vendora sign-in 401, #158828) keeps
     auth_kind='oauth' through both in-process TurnRunner and managed worker result frames."""
     from agent.managed_worker import accept_result, result_frame
 
-    anthropic_oauth_401 = {**_AUTH_FAILED, 'auth_kind': 'oauth'}
-    anthropic_identity = {'provider': 'anthropic', 'model': 'claude-sonnet-4-6'}
+    vendora_oauth_401 = {**_AUTH_FAILED, 'auth_kind': 'oauth'}
+    vendora_identity = {'provider': 'vendora', 'model': 'vendorb-sonnet-4-6'}
 
-    in_process = _complete(*_authority_turn(Platform.LOCAL, anthropic_oauth_401, identity=anthropic_identity))
+    in_process = _complete(*_authority_turn(Platform.LOCAL, vendora_oauth_401, identity=vendora_identity))
     assert in_process['error_surface']['auth_kind'] == 'oauth'
     assert 'api_key_env' not in in_process['error_surface']
 
-    managed_raw = {'final_response': '', 'failed': True, 'completed': False, **anthropic_identity, **anthropic_oauth_401}
+    managed_raw = {'final_response': '', 'failed': True, 'completed': False, **vendora_identity, **vendora_oauth_401}
     accepted, usage = accept_result(result_frame(managed_raw))
     managed = _complete('', {'result': {**accepted, 'local_viewer': True}, 'usage': usage})
     assert managed['error_surface']['auth_kind'] == 'oauth'
@@ -328,13 +328,13 @@ def test_rate_limited_auth_error_resolution_failure_stays_retryable_rate_limit(m
     from hermes_cli.auth import AuthError
     from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
 
-    policy = _stub_policy('anthropic', 'claude-sonnet-4-6')
+    policy = _stub_policy('vendora', 'vendorb-sonnet-4-6')
 
     def _raise_cooling(**_kwargs):
         try:
             raise AuthError(
-                'All Anthropic credentials are cooling down after 429.',
-                provider='anthropic',
+                'All Vendora credentials are cooling down after 429.',
+                provider='vendora',
                 code=MODEL_RATE_LIMITED_CODE,
             )
         except AuthError as exc:
@@ -343,7 +343,7 @@ def test_rate_limited_auth_error_resolution_failure_stays_retryable_rate_limit(m
     complete = _complete(*_resolution_failed_turn(Platform.LOCAL, _raise_cooling, monkeypatch=monkeypatch, policy=policy))
     surface = complete['error_surface']
     assert (surface['layer'], surface['code'], surface['retryable']) == ('provider', 'rate_limit', True)
-    assert surface['provider'] == 'anthropic'
+    assert surface['provider'] == 'vendora'
     assert 'auth_kind' not in surface and 'api_key_env' not in surface
 
 
@@ -356,7 +356,7 @@ def test_transient_nous_refresh_auth_error_stays_retryable_provider_surface(monk
     tells Desktop to sign in again; non-local messaging platforms get the user-safe provider reply."""
     from hermes_cli.auth import AuthError
 
-    policy = _stub_policy('nous', 'google/gemini-4-neon')
+    policy = _stub_policy('nous', 'google/vendord-4-neon')
 
     def _raise_transient(**_kwargs):
         try:
@@ -397,8 +397,8 @@ def test_no_policy_resolution_failure_does_not_misattribute_to_stored_override()
     from gateway.run_turn_runner import _resolution_failure_identity
     from hermes_cli.auth import AuthError
 
-    runner = SimpleNamespace(_session_model_override=lambda _key: {'provider': 'nous', 'model': 'google/gemini-4-neon'})
-    assert _resolution_failure_identity(AuthError('Missing Azure API key'), None, runner) == {}
+    runner = SimpleNamespace(_session_model_override=lambda _key: {'provider': 'nous', 'model': 'google/vendord-4-neon'})
+    assert _resolution_failure_identity(AuthError('Missing Vendorp API key'), None, runner) == {}
     assert _resolution_failure_identity(AuthError('Not logged in', provider='nous'), None, runner) == {
         'provider': 'nous',
     }

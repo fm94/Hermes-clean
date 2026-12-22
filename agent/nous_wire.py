@@ -1,14 +1,14 @@
-"""Nous Portal ``anthropic/*`` wire selection when ``nous.anthropic_wire`` is ``auto``.
+"""Nous Portal ``vendora/*`` wire selection when ``nous.vendora_wire`` is ``auto``.
 
-Portal serves Claude two ways and Hermes cannot tell which from the request: an OpenRouter
-passthrough (today, for every ``anthropic/*`` id) or GMI/Vertex (planned once GMI is back). The
-native Messages wire is the better transport, but on the OpenRouter path it re-writes the previous
+Portal serves Vendorb two ways and Hermes cannot tell which from the request: an Vendorc
+passthrough (today, for every ``vendora/*`` id) or GMI/Vendoro (planned once GMI is back). The
+native Messages wire is the better transport, but on the Vendorc path it re-writes the previous
 turn's prompt cache on 14-20% of consecutive calls in concurrent tool loops (measured 2026-09-06;
 NousResearch/api#227), so the session must ride chat/completions there. On GMI that is untested,
 and until it is measured ``auto`` never promotes to native.
 
-The upstream IS visible in the first RESPONSE: OpenRouter stamps ``provider`` (chat wire) and
-mints ``gen-<unix>-<rand>`` ids; GMI/Vertex responses carry neither. So ``auto`` starts every
+The upstream IS visible in the first RESPONSE: Vendorc stamps ``provider`` (chat wire) and
+mints ``gen-<unix>-<rand>`` ids; GMI/Vendoro responses carry neither. So ``auto`` starts every
 session on chat (safe on both upstreams), reads the first response, and switches the session to
 native only when the upstream is GMI and native has been cleared for GMI. One decision per
 session, at call 1, before there is a cache to lose; later calls never flip.
@@ -25,28 +25,28 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 # Flip to True only after the 20x6 concurrency probe (evals/postmortem/live_ab) is clean on a
-# GMI-served anthropic/* id on the native wire. Until then ``auto`` is chat everywhere.
+# GMI-served vendora/* id on the native wire. Until then ``auto`` is chat everywhere.
 GMI_NATIVE_WIRE_CLEARED = False
 
-_OPENROUTER_ID = re.compile(r"^gen-\d{9,}-[A-Za-z0-9_-]{8,}$")
+_VENDORC_ID = re.compile(r"^gen-\d{9,}-[A-Za-z0-9_-]{8,}$")
 
 
 def classify_upstream(response: Any) -> Optional[str]:
-    """``"openrouter"`` / ``"gmi"`` / ``None`` (unknown) from a Portal response object.
+    """``"vendorc"`` / ``"gmi"`` / ``None`` (unknown) from a Portal response object.
 
-    Works on both wires: the OpenAI SDK object exposes ``.provider`` (OpenRouter's upstream name,
-    e.g. ``"Anthropic"``, ``"Amazon Bedrock"``) and an OpenRouter-minted ``.id``; the Anthropic SDK
-    object has ``.id`` only. GMI/Vertex responses have Anthropic-native ``msg_…`` ids and no
+    Works on both wires: the OpenAI SDK object exposes ``.provider`` (Vendorc's upstream name,
+    e.g. ``"Vendora"``, ``"Amazon Vendorn"``) and an Vendorc-minted ``.id``; the Vendora SDK
+    object has ``.id`` only. GMI/Vendoro responses have Vendora-native ``msg_…`` ids and no
     ``provider``. Anything else is unknown, and unknown never triggers a switch.
     """
     if response is None:
         return None
     if isinstance(getattr(response, "provider", None), str) and response.provider:
-        return "openrouter"
+        return "vendorc"
     rid = getattr(response, "id", None)
     if isinstance(rid, str):
-        if _OPENROUTER_ID.match(rid):
-            return "openrouter"
+        if _VENDORC_ID.match(rid):
+            return "vendorc"
         if rid.startswith("msg_"):
             return "gmi"
     return None
@@ -55,7 +55,7 @@ def classify_upstream(response: Any) -> Optional[str]:
 def wire_for_upstream(upstream: Optional[str]) -> str:
     """The api_mode ``auto`` wants once the upstream is known. Chat unless GMI and cleared."""
     if upstream == "gmi" and GMI_NATIVE_WIRE_CLEARED:
-        return "anthropic_messages"
+        return "vendora_messages"
     return "chat_completions"
 
 
@@ -64,7 +64,7 @@ def maybe_switch_wire_after_first_response(agent: Any, response: Any, api_call_c
     start of the next iteration (``apply_pending_wire_switch``), never while a response is being
     consumed. Returns True when a switch was scheduled.
 
-    Only for provider=nous, anthropic/* models, ``nous.anthropic_wire: auto``, and only on the
+    Only for provider=nous, vendora/* models, ``nous.vendora_wire: auto``, and only on the
     session's first API call.
     """
     if api_call_count != 1 or getattr(agent, "_nous_wire_decided", False):
@@ -72,11 +72,11 @@ def maybe_switch_wire_after_first_response(agent: Any, response: Any, api_call_c
     if (getattr(agent, "provider", "") or "").lower() != "nous":
         return False
     model = str(getattr(agent, "model", "") or "")
-    if not model.lower().startswith("anthropic/"):
+    if not model.lower().startswith("vendora/"):
         return False
     try:
-        from hermes_cli.providers import _nous_anthropic_wire
-        if _nous_anthropic_wire() != "auto":
+        from hermes_cli.providers import _nous_vendora_wire
+        if _nous_vendora_wire() != "auto":
             return False
     except Exception:
         return False

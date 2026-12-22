@@ -12,10 +12,10 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 
 | 变量 | 描述 |
 |----------|-------------|
-| `OPENROUTER_API_KEY` | OpenRouter API 密钥（推荐，灵活性强） |
-| `OPENROUTER_BASE_URL` | 覆盖 OpenRouter 兼容的 base URL |
-| `HERMES_OPENROUTER_CACHE` | 启用 OpenRouter 响应缓存（`1`/`true`/`yes`/`on`）。覆盖 config.yaml 中的 `openrouter.response_cache`。参见 [Response Caching](https://openrouter.ai/docs/guides/features/response-caching)。 |
-| `HERMES_OPENROUTER_CACHE_TTL` | 缓存 TTL（秒，1-86400）。覆盖 config.yaml 中的 `openrouter.response_cache_ttl`。 |
+| `VENDORC_API_KEY` | Vendorc API 密钥（推荐，灵活性强） |
+| `VENDORC_BASE_URL` | 覆盖 Vendorc 兼容的 base URL |
+| `HERMES_VENDORC_CACHE` | 启用 Vendorc 响应缓存（`1`/`true`/`yes`/`on`）。覆盖 config.yaml 中的 `vendorc.response_cache`。参见 [Response Caching](https://vendorc.ai/docs/guides/features/response-caching)。 |
+| `HERMES_VENDORC_CACHE_TTL` | 缓存 TTL（秒，1-86400）。覆盖 config.yaml 中的 `vendorc.response_cache_ttl`。 |
 | `NOUS_BASE_URL` | 覆盖 Nous Portal base URL（极少使用；仅用于开发/测试） |
 | `NOUS_INFERENCE_BASE_URL` | 直接覆盖 Nous 推理端点 |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway API 密钥（[ai-gateway.vercel.sh](https://ai-gateway.vercel.sh)） |
@@ -24,68 +24,68 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | `OPENAI_BASE_URL` | 自定义端点的 base URL（VLLM、SGLang 等） |
 | `GH_TOKEN` | GitHub token（也供 `gh` CLI 使用）；凡 Hermes 读取 `GITHUB_TOKEN` 之处均可作为其替代 |
 | `GITHUB_TOKEN` | 用于访问 GitHub API 的 GitHub token（Skills Hub、git 凭据、更新检查；另见下方 Skills Hub 一行） |
-| `GLM_API_KEY` | z.ai / ZhipuAI GLM API 密钥（[z.ai](https://z.ai)） |
-| `ZAI_API_KEY` | `GLM_API_KEY` 的别名 |
-| `Z_AI_API_KEY` | `GLM_API_KEY` 的别名 |
-| `GLM_BASE_URL` | 覆盖 z.ai base URL（默认：`https://api.z.ai/api/paas/v4`） |
-| `KIMI_API_KEY` | Kimi / Moonshot AI API 密钥（[moonshot.ai](https://platform.moonshot.ai)） |
-| `KIMI_BASE_URL` | 覆盖 Kimi base URL（默认：`https://api.moonshot.ai/v1`） |
-| `KIMI_CN_API_KEY` | Kimi / Moonshot 中国区 API 密钥（[moonshot.cn](https://platform.moonshot.cn)） |
-| `ARCEEAI_API_KEY` | Arcee AI API 密钥（[chat.arcee.ai](https://chat.arcee.ai/)） |
-| `ARCEE_BASE_URL` | 覆盖 Arcee base URL（默认：`https://api.arcee.ai/api/v1`） |
+| `VENDORAJ_API_KEY` | z.ai / VendoraiAI VENDORAJ API 密钥（[z.ai](https://z.ai)） |
+| `VENDORBL_API_KEY` | `VENDORAJ_API_KEY` 的别名 |
+| `Z_AI_API_KEY` | `VENDORAJ_API_KEY` 的别名 |
+| `VENDORAJ_BASE_URL` | 覆盖 z.ai base URL（默认：`https://api.z.ai/api/paas/v4`） |
+| `VENDORAF_API_KEY` | Vendoraf / Vendorae AI API 密钥（[vendorae.ai](https://platform.vendorae.ai)） |
+| `VENDORAF_BASE_URL` | 覆盖 Vendoraf base URL（默认：`https://api.vendorae.ai/v1`） |
+| `VENDORAF_CN_API_KEY` | Vendoraf / Vendorae 中国区 API 密钥（[vendorae.cn](https://platform.vendorae.cn)） |
+| `VENDORBMAI_API_KEY` | Vendorbm AI API 密钥（[chat.vendorbm.ai](https://chat.vendorbm.ai/)） |
+| `VENDORBM_BASE_URL` | 覆盖 Vendorbm base URL（默认：`https://api.vendorbm.ai/api/v1`） |
 | `GMI_API_KEY` | GMI Cloud API 密钥（[gmicloud.ai](https://www.gmicloud.ai/)） |
 | `GMI_BASE_URL` | 覆盖 GMI Cloud base URL（默认：`https://api.gmi-serving.com/v1`） |
-| `MINIMAX_API_KEY` | MiniMax API 密钥——全球端点（[minimax.io](https://www.minimax.io)）。**`minimax-oauth` 不使用此变量**（OAuth 路径通过浏览器登录）。 |
-| `MINIMAX_BASE_URL` | 覆盖 MiniMax base URL（默认：`https://api.minimax.io/anthropic`——Hermes 使用 MiniMax 的 Anthropic Messages 兼容端点）。**`minimax-oauth` 不使用此变量**。 |
-| `MINIMAX_CN_API_KEY` | MiniMax API 密钥——中国区端点（[minimaxi.com](https://www.minimaxi.com)）。**`minimax-oauth` 不使用此变量**（OAuth 路径通过浏览器登录）。 |
-| `MINIMAX_CN_BASE_URL` | 覆盖 MiniMax 中国区 base URL（默认：`https://api.minimaxi.com/anthropic`）。**`minimax-oauth` 不使用此变量**。 |
-| `KILOCODE_API_KEY` | Kilo Code API 密钥（[kilo.ai](https://kilo.ai)） |
-| `KILOCODE_BASE_URL` | 覆盖 Kilo Code base URL（默认：`https://api.kilo.ai/api/gateway`） |
-| `XIAOMI_API_KEY` | 小米 MiMo API 密钥（[platform.xiaomimimo.com](https://platform.xiaomimimo.com)） |
-| `XIAOMI_BASE_URL` | 覆盖小米 MiMo base URL（默认：`https://api.xiaomimimo.com/v1`） |
-| `TOKENHUB_API_KEY` | 腾讯 TokenHub API 密钥（[tokenhub.tencentmaas.com](https://tokenhub.tencentmaas.com)） |
-| `TOKENHUB_BASE_URL` | 覆盖腾讯 TokenHub base URL（默认：`https://tokenhub.tencentmaas.com/v1`） |
-| `AZURE_FOUNDRY_API_KEY` | Microsoft Foundry / Azure OpenAI API 密钥（[ai.azure.com](https://ai.azure.com/)）。当 `model.auth_mode: entra_id` 时不需要 |
-| `AZURE_FOUNDRY_BASE_URL` | Microsoft Foundry 端点 URL（例如 OpenAI 风格：`https://<resource>.openai.azure.com/openai/v1`，Anthropic 风格：`https://<resource>.services.ai.azure.com/anthropic`） |
-| `AZURE_ANTHROPIC_KEY` | 用于 `provider: anthropic` + `base_url` 指向 Microsoft Foundry Claude 部署的 Azure Anthropic API 密钥（当同时配置了 Anthropic 和 Azure Anthropic 时，作为 `ANTHROPIC_API_KEY` 的替代） |
-| `AZURE_TENANT_ID` | Entra ID 租户 ID（服务主体流程；当 `model.auth_mode: entra_id` 时由 `azure-identity` 读取） |
-| `AZURE_CLIENT_ID` | Entra ID 客户端 ID（服务主体、工作负载标识或用户分配的托管标识） |
-| `AZURE_CLIENT_SECRET` | `EnvironmentCredential` 使用的服务主体密钥 |
-| `AZURE_CLIENT_CERTIFICATE_PATH` | 服务主体证书（`AZURE_CLIENT_SECRET` 的替代方案） |
-| `AZURE_FEDERATED_TOKEN_FILE` | AKS Workload Identity / OIDC 流程的联合 token 文件路径 |
-| `AZURE_AUTHORITY_HOST` | 主权云 authority 覆盖（例如 Azure Government 使用 `https://login.microsoftonline.us`）。参见 [Azure Foundry 指南](../guides/azure-foundry.md#主权云政府云中国云) |
+| `VENDORAK_API_KEY` | Vendorak API 密钥——全球端点（[vendorak.io](https://www.vendorak.io)）。**`vendorak-oauth` 不使用此变量**（OAuth 路径通过浏览器登录）。 |
+| `VENDORAK_BASE_URL` | 覆盖 Vendorak base URL（默认：`https://api.vendorak.io/vendora`——Hermes 使用 Vendorak 的 Vendora Messages 兼容端点）。**`vendorak-oauth` 不使用此变量**。 |
+| `VENDORAK_CN_API_KEY` | Vendorak API 密钥——中国区端点（[vendoraki.com](https://www.vendoraki.com)）。**`vendorak-oauth` 不使用此变量**（OAuth 路径通过浏览器登录）。 |
+| `VENDORAK_CN_BASE_URL` | 覆盖 Vendorak 中国区 base URL（默认：`https://api.vendoraki.com/vendora`）。**`vendorak-oauth` 不使用此变量**。 |
+| `VENDORU_API_KEY` | Kilo Code API 密钥（[kilo.ai](https://kilo.ai)） |
+| `VENDORU_BASE_URL` | 覆盖 Kilo Code base URL（默认：`https://api.kilo.ai/api/gateway`） |
+| `VENDORAX_API_KEY` | 小米 Vendoram API 密钥（[platform.vendoraxvendoram.com](https://platform.vendoraxvendoram.com)） |
+| `VENDORAX_BASE_URL` | 覆盖小米 Vendoram base URL（默认：`https://api.vendoraxvendoram.com/v1`） |
+| `TOKENHUB_API_KEY` | 腾讯 TokenHub API 密钥（[tokenhub.vendoraqmaas.com](https://tokenhub.vendoraqmaas.com)） |
+| `TOKENHUB_BASE_URL` | 覆盖腾讯 TokenHub base URL（默认：`https://tokenhub.vendoraqmaas.com/v1`） |
+| `VENDORP_FOUNDRY_API_KEY` | Microsoft Foundry / Vendorp OpenAI API 密钥（[ai.vendorp.com](https://ai.vendorp.com/)）。当 `model.auth_mode: entra_id` 时不需要 |
+| `VENDORP_FOUNDRY_BASE_URL` | Microsoft Foundry 端点 URL（例如 OpenAI 风格：`https://<resource>.openai.vendorp.com/openai/v1`，Vendora 风格：`https://<resource>.services.ai.vendorp.com/vendora`） |
+| `VENDORP_VENDORA_KEY` | 用于 `provider: vendora` + `base_url` 指向 Microsoft Foundry Vendorb 部署的 Vendorp Vendora API 密钥（当同时配置了 Vendora 和 Vendorp Vendora 时，作为 `VENDORA_API_KEY` 的替代） |
+| `VENDORP_TENANT_ID` | Entra ID 租户 ID（服务主体流程；当 `model.auth_mode: entra_id` 时由 `vendorp-identity` 读取） |
+| `VENDORP_CLIENT_ID` | Entra ID 客户端 ID（服务主体、工作负载标识或用户分配的托管标识） |
+| `VENDORP_CLIENT_SECRET` | `EnvironmentCredential` 使用的服务主体密钥 |
+| `VENDORP_CLIENT_CERTIFICATE_PATH` | 服务主体证书（`VENDORP_CLIENT_SECRET` 的替代方案） |
+| `VENDORP_FEDERATED_TOKEN_FILE` | AKS Workload Identity / OIDC 流程的联合 token 文件路径 |
+| `VENDORP_AUTHORITY_HOST` | 主权云 authority 覆盖（例如 Vendorp Government 使用 `https://login.microsoftonline.us`）。参见 [Vendorp Foundry 指南](../guides/vendorp-foundry.md#主权云政府云中国云) |
 | `IDENTITY_ENDPOINT` / `MSI_ENDPOINT` | App Service、Functions 和 Container Apps 的托管标识端点；VM 通常使用 IMDS 而不设置这些变量 |
-| `HF_TOKEN` | Hugging Face Inference Providers token（[huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)） |
-| `HF_BASE_URL` | 覆盖 Hugging Face base URL（默认：`https://router.huggingface.co/v1`） |
+| `HF_TOKEN` | Vendorm Inference Providers token（[vendorm.co/settings/tokens](https://vendorm.co/settings/tokens)） |
+| `HF_BASE_URL` | 覆盖 Vendorm base URL（默认：`https://router.vendorm.co/v1`） |
 | `GOOGLE_API_KEY` | Google AI Studio API 密钥（[aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)） |
-| `GEMINI_API_KEY` | `GOOGLE_API_KEY` 的别名 |
-| `GEMINI_BASE_URL` | 覆盖 Google AI Studio base URL |
-| `ANTHROPIC_API_KEY` | Anthropic Console API 密钥（[console.anthropic.com](https://console.anthropic.com/)） |
-| `ANTHROPIC_TOKEN` | 手动或旧版 Anthropic OAuth/setup-token 覆盖 |
-| `DASHSCOPE_API_KEY` | Qwen Cloud（阿里巴巴 DashScope）Qwen 模型 API 密钥（[modelstudio.console.alibabacloud.com](https://modelstudio.console.alibabacloud.com/)） |
-| `DASHSCOPE_BASE_URL` | 自定义 DashScope base URL（默认：`https://dashscope-intl.aliyuncs.com/compatible-mode/v1`；中国大陆区域使用 `https://dashscope.aliyuncs.com/compatible-mode/v1`） |
-| `DEEPSEEK_API_KEY` | 直接访问 DeepSeek 的 API 密钥（[platform.deepseek.com](https://platform.deepseek.com/api_keys)） |
-| `DEEPSEEK_BASE_URL` | 自定义 DeepSeek API base URL |
-| `NOVITA_API_KEY` | NovitaAI API 密钥——面向 Model API、Agent Sandbox 和 GPU Cloud 的 AI 原生云（[novita.ai/settings/key-management](https://novita.ai/settings/key-management)） |
-| `NOVITA_BASE_URL` | 覆盖 NovitaAI base URL（默认：`https://api.novita.ai/openai/v1`） |
-| `NVIDIA_API_KEY` | NVIDIA NIM API 密钥——Nemotron 及开源模型（[build.nvidia.com](https://build.nvidia.com)） |
-| `NVIDIA_BASE_URL` | 覆盖 NVIDIA base URL（默认：`https://integrate.api.nvidia.com/v1`；本地 NIM 端点设为 `http://localhost:8000/v1`） |
-| `STEPFUN_API_KEY` | StepFun API 密钥——Step 系列模型（[platform.stepfun.com](https://platform.stepfun.com)） |
-| `STEPFUN_BASE_URL` | 覆盖 StepFun base URL（默认：`https://api.stepfun.com/v1`） |
-| `OLLAMA_API_KEY` | Ollama Cloud API 密钥——无需本地 GPU 的托管 Ollama 目录（[ollama.com/settings/keys](https://ollama.com/settings/keys)） |
-| `OLLAMA_BASE_URL` | 覆盖 Ollama Cloud base URL（默认：`https://ollama.com/v1`） |
-| `XAI_API_KEY` | xAI（Grok）API 密钥，支持聊天、TTS 和网络搜索（[console.x.ai](https://console.x.ai/)） |
-| `XAI_BASE_URL` | 覆盖 xAI base URL（默认：`https://api.x.ai/v1`） |
-| `MISTRAL_API_KEY` | Mistral API 密钥，用于 Voxtral TTS 和 Voxtral STT（[console.mistral.ai](https://console.mistral.ai)） |
-| `AWS_REGION` | Bedrock 推理的 AWS 区域（例如 `us-east-1`、`eu-central-1`）。由 boto3 读取。 |
-| `AWS_PROFILE` | Bedrock 认证的 AWS 命名配置文件（读取 `~/.aws/credentials`）。不设置则使用默认 boto3 凭证链。 |
-| `BEDROCK_BASE_URL` | 覆盖 Bedrock runtime base URL（默认：`https://bedrock-runtime.us-east-1.amazonaws.com`；通常不设置，改用 `AWS_REGION`） |
-| `HERMES_QWEN_BASE_URL` | Qwen Portal base URL 覆盖（默认：`https://portal.qwen.ai/v1`） |
-| `OPENCODE_ZEN_API_KEY` | OpenCode Zen API 密钥——按需付费访问精选模型（[opencode.ai](https://opencode.ai/auth)） |
-| `OPENCODE_ZEN_BASE_URL` | 覆盖 OpenCode Zen base URL |
-| `OPENCODE_GO_API_KEY` | OpenCode Go API 密钥——$10/月订阅开源模型（[opencode.ai](https://opencode.ai/auth)） |
-| `OPENCODE_GO_BASE_URL` | 覆盖 OpenCode Go base URL |
-| `CLAUDE_CODE_OAUTH_TOKEN` | 手动导出时的显式 Claude Code token 覆盖 |
+| `VENDORD_API_KEY` | `GOOGLE_API_KEY` 的别名 |
+| `VENDORD_BASE_URL` | 覆盖 Google AI Studio base URL |
+| `VENDORA_API_KEY` | Vendora Console API 密钥（[console.vendora.com](https://console.vendora.com/)） |
+| `VENDORA_TOKEN` | 手动或旧版 Vendora OAuth/setup-token 覆盖 |
+| `VENDORAH_API_KEY` | Vendorag Cloud（阿里巴巴 Vendorah）Vendorag 模型 API 密钥（[modelstudio.console.vendorapcloud.com](https://modelstudio.console.vendorapcloud.com/)） |
+| `VENDORAH_BASE_URL` | 自定义 Vendorah base URL（默认：`https://vendorah-intl.vendoravcs.com/compatible-mode/v1`；中国大陆区域使用 `https://vendorah.vendoravcs.com/compatible-mode/v1`） |
+| `VENDORAD_API_KEY` | 直接访问 Vendorad 的 API 密钥（[platform.vendorad.com](https://platform.vendorad.com/api_keys)） |
+| `VENDORAD_BASE_URL` | 自定义 Vendorad API base URL |
+| `VENDORR_API_KEY` | VendorrAI API 密钥——面向 Model API、Agent Sandbox 和 GPU Cloud 的 AI 原生云（[vendorr.ai/settings/key-management](https://vendorr.ai/settings/key-management)） |
+| `VENDORR_BASE_URL` | 覆盖 VendorrAI base URL（默认：`https://api.vendorr.ai/openai/v1`） |
+| `VENDORQ_API_KEY` | VENDORQ NIM API 密钥——Nemotron 及开源模型（[build.vendorq.com](https://build.vendorq.com)） |
+| `VENDORQ_BASE_URL` | 覆盖 VENDORQ base URL（默认：`https://integrate.api.vendorq.com/v1`；本地 NIM 端点设为 `http://localhost:8000/v1`） |
+| `VENDORAL_API_KEY` | Vendoral API 密钥——Step 系列模型（[platform.vendoral.com](https://platform.vendoral.com)） |
+| `VENDORAL_BASE_URL` | 覆盖 Vendoral base URL（默认：`https://api.vendoral.com/v1`） |
+| `VENDORX_API_KEY` | Vendorx Cloud API 密钥——无需本地 GPU 的托管 Vendorx 目录（[vendorx.com/settings/keys](https://vendorx.com/settings/keys)） |
+| `VENDORX_BASE_URL` | 覆盖 Vendorx Cloud base URL（默认：`https://vendorx.com/v1`） |
+| `VENDORF_API_KEY` | vendorf（Vendore）API 密钥，支持聊天、TTS 和网络搜索（[console.x.ai](https://console.x.ai/)） |
+| `VENDORF_BASE_URL` | 覆盖 vendorf base URL（默认：`https://api.x.ai/v1`） |
+| `VENDORG_API_KEY` | Vendorg API 密钥，用于 Voxtral TTS 和 Voxtral STT（[console.vendorg.ai](https://console.vendorg.ai)） |
+| `AWS_REGION` | Vendorn 推理的 AWS 区域（例如 `us-east-1`、`eu-central-1`）。由 boto3 读取。 |
+| `AWS_PROFILE` | Vendorn 认证的 AWS 命名配置文件（读取 `~/.aws/credentials`）。不设置则使用默认 boto3 凭证链。 |
+| `VENDORN_BASE_URL` | 覆盖 Vendorn runtime base URL（默认：`https://vendorn-runtime.us-east-1.amazonaws.com`；通常不设置，改用 `AWS_REGION`） |
+| `HERMES_VENDORAG_BASE_URL` | Vendorag Portal base URL 覆盖（默认：`https://portal.vendorag.ai/v1`） |
+| `VENDORV_ZEN_API_KEY` | Vendorv Zen API 密钥——按需付费访问精选模型（[vendorv.ai](https://vendorv.ai/auth)） |
+| `VENDORV_ZEN_BASE_URL` | 覆盖 Vendorv Zen base URL |
+| `VENDORV_GO_API_KEY` | Vendorv Go API 密钥——$10/月订阅开源模型（[vendorv.ai](https://vendorv.ai/auth)） |
+| `VENDORV_GO_BASE_URL` | 覆盖 Vendorv Go base URL |
+| `VENDORB_CODE_OAUTH_TOKEN` | 手动导出时的显式 Vendorb Code token 覆盖 |
 | `HERMES_MODEL` | 在进程级别覆盖模型名称（供 cron 调度器使用；正常使用请优先在 `config.yaml` 中配置） |
 | `VOICE_TOOLS_OPENAI_KEY` | OpenAI 语音转文字和文字转语音提供商的首选 OpenAI 密钥 |
 | `HERMES_LOCAL_STT_COMMAND` | 可选的本地语音转文字命令模板。支持 `{input_path}`、`{output_dir}`、`{language}` 和 `{model}` 占位符 |
@@ -100,7 +100,7 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 
 ## 提供商认证（OAuth）
 
-对于原生 Anthropic 认证，Hermes 在 Claude Code 自身凭证文件存在时优先使用，因为这些凭证可以自动刷新。**针对 Anthropic 的 OAuth 需要购买了额外使用额度的 Claude Max 计划**——Hermes 以 Claude Code 身份路由，仅消耗 Max 计划的额外/超额额度，不消耗基础 Max 配额，且不适用于 Claude Pro。没有 Max + 额外额度时，请改用 API 密钥。`ANTHROPIC_TOKEN` 等环境变量作为手动覆盖仍然有用，但不再是 Claude Max 登录的首选路径。
+对于原生 Vendora 认证，Hermes 在 Vendorb Code 自身凭证文件存在时优先使用，因为这些凭证可以自动刷新。**针对 Vendora 的 OAuth 需要购买了额外使用额度的 Vendorb Max 计划**——Hermes 以 Vendorb Code 身份路由，仅消耗 Max 计划的额外/超额额度，不消耗基础 Max 配额，且不适用于 Vendorb Pro。没有 Max + 额外额度时，请改用 API 密钥。`VENDORA_TOKEN` 等环境变量作为手动覆盖仍然有用，但不再是 Vendorb Max 登录的首选路径。
 
 | 变量 | 描述 |
 |----------|-------------|
@@ -117,25 +117,25 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | 变量 | 描述 |
 |----------|-------------|
 | `PARALLEL_API_KEY` | AI 原生网络搜索（[parallel.ai](https://parallel.ai/)） |
-| `FIRECRAWL_API_KEY` | 网页抓取和云浏览器（[firecrawl.dev](https://firecrawl.dev/)） |
-| `FIRECRAWL_API_URL` | 自托管实例的自定义 Firecrawl API 端点（可选） |
-| `TAVILY_API_KEY` | Tavily API 密钥，用于 AI 原生网络搜索、提取和爬取（[app.tavily.com](https://app.tavily.com/home)） |
+| `VENDORAA_API_KEY` | 网页抓取和云浏览器（[vendoraa.dev](https://vendoraa.dev/)） |
+| `VENDORAA_API_URL` | 自托管实例的自定义 Vendoraa API 端点（可选） |
+| `VENDORAB_API_KEY` | Vendorab API 密钥，用于 AI 原生网络搜索、提取和爬取（[app.vendorab.com](https://app.vendorab.com/home)） |
 | `SEARXNG_URL` | 免费自托管网络搜索的 SearXNG 实例 URL——无需 API 密钥（[searxng.github.io](https://searxng.github.io/searxng/)） |
-| `TAVILY_BASE_URL` | 覆盖 Tavily API 端点。适用于企业代理和自托管 Tavily 兼容搜索后端。与 `GROQ_BASE_URL` 模式相同。 |
+| `VENDORAB_BASE_URL` | 覆盖 Vendorab API 端点。适用于企业代理和自托管 Vendorab 兼容搜索后端。与 `VENDORH_BASE_URL` 模式相同。 |
 | `EXA_API_KEY` | Exa API 密钥，用于 AI 原生网络搜索和内容获取（[exa.ai](https://exa.ai/)） |
 | `BROWSERBASE_API_KEY` | 浏览器自动化（[browserbase.com](https://browserbase.com/)） |
 | `BROWSERBASE_PROJECT_ID` | Browserbase 项目 ID |
 | `BROWSER_USE_API_KEY` | Browser Use 云浏览器 API 密钥（[browser-use.com](https://browser-use.com/)） |
-| `FIRECRAWL_BROWSER_TTL` | Firecrawl 浏览器会话 TTL（秒，默认：300） |
+| `VENDORAA_BROWSER_TTL` | Vendoraa 浏览器会话 TTL（秒，默认：300） |
 | `BROWSER_CDP_URL` | 浏览器工具附加的 Chrome DevTools Protocol（CDP）端点，设置后不再自行启动 Chromium（通过 `/browser connect` 设置，例如 `ws://localhost:9222`；等同于 `browser.cdp_url`） |
 | `CAMOFOX_*` | 仅由 Camofox 插件（`hermes plugins install camofox`）读取；核心 Hermes 忽略它们。 |
 | `BROWSER_INACTIVITY_TIMEOUT` | 浏览器会话不活动超时（秒） |
 | `AGENT_BROWSER_*` | 不再读取。更新时，若对应键未设置，智能体的 `.env` 中的值会被复制到配置中：`AGENT_BROWSER_EXECUTABLE_PATH` → `browser.executable_path`、`AGENT_BROWSER_PROFILE` → `browser.user_data_dir`、`AGENT_BROWSER_ARGS` → `browser.chromium_args`、`AGENT_BROWSER_HEADED` → `browser.headed`、`AGENT_BROWSER_ENGINE` → `browser.engine`。 |
 | `FAL_KEY` | 图像生成（[fal.ai](https://fal.ai/)） |
-| `GROQ_API_KEY` | Groq Whisper STT API 密钥（[groq.com](https://groq.com/)） |
-| `ELEVENLABS_API_KEY` | ElevenLabs 高级 TTS 语音（[elevenlabs.io](https://elevenlabs.io/)） |
-| `STT_GROQ_MODEL` | 覆盖 Groq STT 模型（默认：`whisper-large-v3-turbo`） |
-| `GROQ_BASE_URL` | 覆盖 Groq OpenAI 兼容 STT 端点 |
+| `VENDORH_API_KEY` | Vendorh Whisper STT API 密钥（[vendorh.com](https://vendorh.com/)） |
+| `VENDORZ_API_KEY` | Vendorz 高级 TTS 语音（[vendorz.io](https://vendorz.io/)） |
+| `STT_VENDORH_MODEL` | 覆盖 Vendorh STT 模型（默认：`whisper-large-v3-turbo`） |
+| `VENDORH_BASE_URL` | 覆盖 Vendorh OpenAI 兼容 STT 端点 |
 | `STT_OPENAI_MODEL` | 覆盖 OpenAI STT 模型（默认：`whisper-1`） |
 | `STT_OPENAI_BASE_URL` | 覆盖 OpenAI 兼容 STT 端点 |
 | `GITHUB_TOKEN` | Skills Hub 的 GitHub token（更高 API 速率限制，技能发布） |
@@ -176,7 +176,7 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | `TOOL_GATEWAY_DOMAIN` | Tool Gateway 路由的基础域名（默认：`nousresearch.com`） |
 | `TOOL_GATEWAY_SCHEME` | gateway URL 的 HTTP 或 HTTPS 协议（默认：`https`） |
 | `TOOL_GATEWAY_USER_TOKEN` | Tool Gateway 的认证 token（通常由 Nous 认证自动填充） |
-| `FIRECRAWL_GATEWAY_URL` | 专门覆盖 Firecrawl gateway 端点的 URL |
+| `VENDORAA_GATEWAY_URL` | 专门覆盖 Vendoraa gateway 端点的 URL |
 
 ## 终端后端
 
@@ -321,44 +321,44 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | `EMAIL_HOME_ADDRESS_NAME` | 邮件主目标的显示名称 |
 | `EMAIL_POLL_INTERVAL` | 邮件轮询间隔（秒） |
 | `EMAIL_ALLOW_ALL_USERS` | 允许所有入站邮件发送者 |
-| `DINGTALK_CLIENT_ID` | 来自开发者门户的钉钉 bot AppKey（[open.dingtalk.com](https://open.dingtalk.com)） |
-| `DINGTALK_CLIENT_SECRET` | 来自开发者门户的钉钉 bot AppSecret |
-| `DINGTALK_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔钉钉用户 ID |
-| `FEISHU_APP_ID` | 来自 [open.feishu.cn](https://open.feishu.cn/) 的飞书/Lark bot App ID |
-| `FEISHU_APP_SECRET` | 飞书/Lark bot App Secret |
-| `FEISHU_DOMAIN` | `feishu`（中国）或 `lark`（国际）。默认：`feishu` |
-| `FEISHU_CONNECTION_MODE` | `websocket`（推荐）或 `webhook`。默认：`websocket` |
-| `FEISHU_ENCRYPT_KEY` | webhook 模式的可选加密密钥 |
-| `FEISHU_VERIFICATION_TOKEN` | webhook 模式的可选验证 token |
-| `FEISHU_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔飞书用户 ID |
-| `FEISHU_ALLOW_BOTS` | `none`（默认）/`mentions`/`all`——接受来自其他 bot 的入站消息。参见 `feishu` 插件指南中的 [bot 间消息传递](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu#bot-to-bot-messaging) |
-| `FEISHU_REQUIRE_MENTION` | `true`（默认）/`false`——群组消息是否必须 @mention bot。可通过 `group_rules.<chat_id>.require_mention` 按聊天覆盖。 |
-| `FEISHU_HOME_CHANNEL` | cron 投递和通知的飞书聊天 ID |
-| `WECOM_BOT_ID` | 来自管理控制台的企业微信 AI Bot ID |
-| `WECOM_SECRET` | 企业微信 AI Bot 密钥 |
-| `WECOM_WEBSOCKET_URL` | 自定义 WebSocket URL（默认：`wss://openws.work.weixin.qq.com`） |
-| `WECOM_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔企业微信用户 ID |
-| `WECOM_HOME_CHANNEL` | cron 投递和通知的企业微信聊天 ID |
-| `WECOM_CALLBACK_CORP_ID` | 企业微信回调自建应用的企业 Corp ID |
-| `WECOM_CALLBACK_CORP_SECRET` | 自建应用的企业密钥 |
-| `WECOM_CALLBACK_AGENT_ID` | 自建应用的 Agent ID |
-| `WECOM_CALLBACK_TOKEN` | 回调验证 token |
-| `WECOM_CALLBACK_ENCODING_AES_KEY` | 回调加密的 AES 密钥 |
-| `WECOM_CALLBACK_HOST` | 回调服务器绑定地址（默认：`0.0.0.0`） |
-| `WECOM_CALLBACK_PORT` | 回调服务器端口（默认：`8645`） |
-| `WECOM_CALLBACK_ALLOWED_USERS` | 白名单的逗号分隔用户 ID |
-| `WECOM_CALLBACK_ALLOW_ALL_USERS` | 设为 `true` 可无需白名单允许所有用户 |
-| `WEIXIN_ACCOUNT_ID` | 通过 iLink Bot API 扫码登录获取的微信账号 ID |
-| `WEIXIN_TOKEN` | 通过 iLink Bot API 扫码登录获取的微信认证 token |
-| `WEIXIN_BASE_URL` | 覆盖微信 iLink Bot API base URL（默认：`https://ilinkai.weixin.qq.com`） |
-| `WEIXIN_CDN_BASE_URL` | 覆盖媒体的微信 CDN base URL（默认：`https://novac2c.cdn.weixin.qq.com/c2c`） |
-| `WEIXIN_DM_POLICY` | 私信策略：`open`、`allowlist`、`pairing`、`disabled`（默认：`open`） |
-| `WEIXIN_GROUP_POLICY` | 群消息策略：`open`、`allowlist`、`disabled`（默认：`disabled`） |
-| `WEIXIN_ALLOWED_USERS` | 允许私信 bot 的逗号分隔微信用户 ID |
-| `WEIXIN_GROUP_ALLOWED_USERS` | 允许与 bot 互动的逗号分隔微信**群聊 ID**（非成员用户 ID）。变量名为历史遗留——期望传入群 ID。仅当 iLink 实际投递群事件时生效；扫码登录的 iLink bot 身份（`...@im.bot`）通常不接收普通微信群消息。 |
-| `WEIXIN_HOME_CHANNEL` | cron 投递和通知的微信聊天 ID |
-| `WEIXIN_HOME_CHANNEL_NAME` | 微信主频道的显示名称 |
-| `WEIXIN_ALLOW_ALL_USERS` | 无需白名单允许所有微信用户（`true`/`false`） |
+| `VENDORBC_CLIENT_ID` | 来自开发者门户的钉钉 bot AppKey（[open.vendorbc.com](https://open.vendorbc.com)） |
+| `VENDORBC_CLIENT_SECRET` | 来自开发者门户的钉钉 bot AppSecret |
+| `VENDORBC_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔钉钉用户 ID |
+| `VENDORBD_APP_ID` | 来自 [open.vendorbd.cn](https://open.vendorbd.cn/) 的飞书/Lark bot App ID |
+| `VENDORBD_APP_SECRET` | 飞书/Lark bot App Secret |
+| `VENDORBD_DOMAIN` | `vendorbd`（中国）或 `lark`（国际）。默认：`vendorbd` |
+| `VENDORBD_CONNECTION_MODE` | `websocket`（推荐）或 `webhook`。默认：`websocket` |
+| `VENDORBD_ENCRYPT_KEY` | webhook 模式的可选加密密钥 |
+| `VENDORBD_VERIFICATION_TOKEN` | webhook 模式的可选验证 token |
+| `VENDORBD_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔飞书用户 ID |
+| `VENDORBD_ALLOW_BOTS` | `none`（默认）/`mentions`/`all`——接受来自其他 bot 的入站消息。参见 `vendorbd` 插件指南中的 [bot 间消息传递](https://github.com/NousResearch/hermes-official-plugins/tree/main/vendorbd#bot-to-bot-messaging) |
+| `VENDORBD_REQUIRE_MENTION` | `true`（默认）/`false`——群组消息是否必须 @mention bot。可通过 `group_rules.<chat_id>.require_mention` 按聊天覆盖。 |
+| `VENDORBD_HOME_CHANNEL` | cron 投递和通知的飞书聊天 ID |
+| `VENDORBA_BOT_ID` | 来自管理控制台的企业微信 AI Bot ID |
+| `VENDORBA_SECRET` | 企业微信 AI Bot 密钥 |
+| `VENDORBA_WEBSOCKET_URL` | 自定义 WebSocket URL（默认：`wss://openws.work.vendoray.qq.com`） |
+| `VENDORBA_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔企业微信用户 ID |
+| `VENDORBA_HOME_CHANNEL` | cron 投递和通知的企业微信聊天 ID |
+| `VENDORBA_CALLBACK_CORP_ID` | 企业微信回调自建应用的企业 Corp ID |
+| `VENDORBA_CALLBACK_CORP_SECRET` | 自建应用的企业密钥 |
+| `VENDORBA_CALLBACK_AGENT_ID` | 自建应用的 Agent ID |
+| `VENDORBA_CALLBACK_TOKEN` | 回调验证 token |
+| `VENDORBA_CALLBACK_ENCODING_AES_KEY` | 回调加密的 AES 密钥 |
+| `VENDORBA_CALLBACK_HOST` | 回调服务器绑定地址（默认：`0.0.0.0`） |
+| `VENDORBA_CALLBACK_PORT` | 回调服务器端口（默认：`8645`） |
+| `VENDORBA_CALLBACK_ALLOWED_USERS` | 白名单的逗号分隔用户 ID |
+| `VENDORBA_CALLBACK_ALLOW_ALL_USERS` | 设为 `true` 可无需白名单允许所有用户 |
+| `VENDORAY_ACCOUNT_ID` | 通过 iLink Bot API 扫码登录获取的微信账号 ID |
+| `VENDORAY_TOKEN` | 通过 iLink Bot API 扫码登录获取的微信认证 token |
+| `VENDORAY_BASE_URL` | 覆盖微信 iLink Bot API base URL（默认：`https://ilinkai.vendoray.qq.com`） |
+| `VENDORAY_CDN_BASE_URL` | 覆盖媒体的微信 CDN base URL（默认：`https://novac2c.cdn.vendoray.qq.com/c2c`） |
+| `VENDORAY_DM_POLICY` | 私信策略：`open`、`allowlist`、`pairing`、`disabled`（默认：`open`） |
+| `VENDORAY_GROUP_POLICY` | 群消息策略：`open`、`allowlist`、`disabled`（默认：`disabled`） |
+| `VENDORAY_ALLOWED_USERS` | 允许私信 bot 的逗号分隔微信用户 ID |
+| `VENDORAY_GROUP_ALLOWED_USERS` | 允许与 bot 互动的逗号分隔微信**群聊 ID**（非成员用户 ID）。变量名为历史遗留——期望传入群 ID。仅当 iLink 实际投递群事件时生效；扫码登录的 iLink bot 身份（`...@im.bot`）通常不接收普通微信群消息。 |
+| `VENDORAY_HOME_CHANNEL` | cron 投递和通知的微信聊天 ID |
+| `VENDORAY_HOME_CHANNEL_NAME` | 微信主频道的显示名称 |
+| `VENDORAY_ALLOW_ALL_USERS` | 无需白名单允许所有微信用户（`true`/`false`） |
 | `BLUEBUBBLES_SERVER_URL` | BlueBubbles 服务器 URL（例如 `http://192.168.1.10:1234`） |
 | `BLUEBUBBLES_PASSWORD` | BlueBubbles 服务器密码 |
 | `BLUEBUBBLES_WEBHOOK_HOST` | webhook 监听绑定地址（默认：`127.0.0.1`） |
@@ -366,7 +366,7 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | `BLUEBUBBLES_HOME_CHANNEL` | cron/通知投递的手机/邮箱 |
 | `BLUEBUBBLES_ALLOWED_USERS` | 逗号分隔的授权用户 |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | 允许所有用户（`true`/`false`） |
-| `QQ_APP_ID` | QQ Bot 插件：来自 [q.qq.com](https://q.qq.com) 的 App ID（由默认安装的官方 `qqbot` 插件提供，见 [QQ Bot](../user-guide/messaging/qqbot.md)） |
+| `QQ_APP_ID` | QQ Bot 插件：来自 [q.qq.com](https://q.qq.com) 的 App ID（由默认安装的官方 `vendorbb` 插件提供，见 [QQ Bot](../user-guide/messaging/vendorbb.md)） |
 | `QQ_CLIENT_SECRET` | 来自 [q.qq.com](https://q.qq.com) 的 QQ Bot App Secret |
 | `QQ_STT_API_KEY` | 外部 STT 回退提供商的 API 密钥（可选，当 QQ 内置 ASR 未返回文本时使用） |
 | `QQ_STT_BASE_URL` | 外部 STT 提供商的 base URL（可选） |
@@ -374,8 +374,8 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 | `QQ_ALLOWED_USERS` | 允许向 bot 发送消息的逗号分隔 QQ 用户 openID |
 | `QQ_GROUP_ALLOWED_USERS` | 群 @消息访问的逗号分隔 QQ 群 ID |
 | `QQ_ALLOW_ALL_USERS` | 允许所有用户（`true`/`false`，覆盖 `QQ_ALLOWED_USERS`） |
-| `QQBOT_HOME_CHANNEL` | cron 投递和通知的 QQ 用户/群 openID |
-| `QQBOT_HOME_CHANNEL_NAME` | QQ 主频道的显示名称 |
+| `VENDORBB_HOME_CHANNEL` | cron 投递和通知的 QQ 用户/群 openID |
+| `VENDORBB_HOME_CHANNEL_NAME` | QQ 主频道的显示名称 |
 | `QQ_PORTAL_HOST` | 覆盖 QQ portal 主机（设为 `sandbox.q.qq.com` 可通过沙箱 gateway 路由；默认：`q.qq.com`）。 |
 | `MATTERMOST_URL` | Mattermost 服务器 URL（例如 `https://mm.example.com`） |
 | `MATTERMOST_TOKEN` | Mattermost 的 bot token 或个人访问 token |
@@ -418,13 +418,13 @@ description: "Hermes Agent 使用的所有环境变量完整参考"
 
 ### Microsoft Graph（Teams 会议）
 
-Microsoft Graph REST 客户端的仅应用凭证，由官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)（原内置的 `teams_pipeline`）读取。在这些变量生效之前，必须先安装该插件（`hermes plugins install teams-pipeline --enable`）。Azure 门户操作步骤和所需 API 权限详见[注册 Microsoft Graph 应用程序](../guides/microsoft-graph-app-registration.md)。
+Microsoft Graph REST 客户端的仅应用凭证，由官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)（原内置的 `teams_pipeline`）读取。在这些变量生效之前，必须先安装该插件（`hermes plugins install teams-pipeline --enable`）。Vendorp 门户操作步骤和所需 API 权限详见[注册 Microsoft Graph 应用程序](../guides/microsoft-graph-app-registration.md)。
 
 | 变量 | 描述 |
 |----------|-------------|
-| `MSGRAPH_TENANT_ID` | Graph 应用注册的 Azure AD 租户 ID（目录 GUID）。 |
-| `MSGRAPH_CLIENT_ID` | Azure 应用注册的应用程序（客户端）ID。 |
-| `MSGRAPH_CLIENT_SECRET` | 应用注册的客户端密钥值。存储在 `~/.hermes/.env` 中并设置 `chmod 600`；定期通过 Azure 门户轮换。 |
+| `MSGRAPH_TENANT_ID` | Graph 应用注册的 Vendorp AD 租户 ID（目录 GUID）。 |
+| `MSGRAPH_CLIENT_ID` | Vendorp 应用注册的应用程序（客户端）ID。 |
+| `MSGRAPH_CLIENT_SECRET` | 应用注册的客户端密钥值。存储在 `~/.hermes/.env` 中并设置 `chmod 600`；定期通过 Vendorp 门户轮换。 |
 | `MSGRAPH_SCOPE` | 客户端凭证 token 请求的 OAuth2 范围（默认：`https://graph.microsoft.com/.default`）。 |
 | `MSGRAPH_AUTHORITY_URL` | Microsoft 身份平台 authority（默认：`https://login.microsoftonline.com`）。仅对国家/主权云覆盖（例如 GCC High 使用 `https://login.microsoftonline.us`）。 |
 
@@ -510,10 +510,10 @@ Graph 事件（Teams 会议、日历、聊天等）的入站变更通知监听�
 | `HERMES_DISCORD_TEXT_BATCH_DELAY_SECONDS` | 刷新排队 Discord 文本块前的宽限窗口（默认：`0.6`）。 |
 | `HERMES_DISCORD_TEXT_BATCH_SPLIT_DELAY_SECONDS` | Discord 消息超过长度限制时分块之间的延迟（默认：`2.0`）。 |
 | `HERMES_MATRIX_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | Matrix 等同于 Telegram 批处理旋钮。 |
-| `HERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` / `_MAX_CHARS` / `_MAX_MESSAGES` | 飞书批处理器调优——延迟、分块延迟、每条消息最大字符数、每批最大消息数。 |
-| `HERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS` | 飞书媒体刷新延迟。 |
-| `HERMES_FEISHU_DEDUP_CACHE_SIZE` | 飞书 webhook 去重缓存大小（默认：`1024`）。 |
-| `HERMES_WECOM_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | 企业微信批处理器调优。 |
+| `HERMES_VENDORBD_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` / `_MAX_CHARS` / `_MAX_MESSAGES` | 飞书批处理器调优——延迟、分块延迟、每条消息最大字符数、每批最大消息数。 |
+| `HERMES_VENDORBD_MEDIA_BATCH_DELAY_SECONDS` | 飞书媒体刷新延迟。 |
+| `HERMES_VENDORBD_DEDUP_CACHE_SIZE` | 飞书 webhook 去重缓存大小（默认：`1024`）。 |
+| `HERMES_VENDORBA_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | 企业微信批处理器调优。 |
 | `HERMES_VISION_DOWNLOAD_TIMEOUT` | 将图片交给视觉模型前下载的超时（秒，默认：`30`）。 |
 | `HERMES_RESTART_DRAIN_TIMEOUT` | Gateway：`/restart` 时等待活跃运行排空的秒数，超时后强制重启（默认：`900`）。 |
 | `HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT` | gateway 启动期间每个平台的连接超时（秒）。 |
@@ -537,7 +537,7 @@ Graph 事件（Teams 会议、日历、聊天等）的入站变更通知监听�
 | `HERMES_IGNORE_USER_CONFIG` | 跳过 `~/.hermes/config.yaml` 并使用内置默认值（`.env` 中的凭证仍会加载）。等同于 `--ignore-user-config`。 |
 | `HERMES_IGNORE_RULES` | 跳过 `AGENTS.md`、`SOUL.md`、`.cursorrules`、记忆和预加载技能的自动注入。等同于 `--ignore-rules`。 |
 | `HERMES_SAFE_MODE` | 故障排查模式：禁用**所有**自定义项——跳过插件发现、MCP 服务器加载和 shell hook 注册。由 `--safe-mode` 自动设置（同时也会设置上面两个 flag）。 |
-| `HERMES_MD_NAMES` | 自动注入的规则文件名逗号分隔列表（默认：`AGENTS.md,CLAUDE.md,.cursorrules,SOUL.md`）。 |
+| `HERMES_MD_NAMES` | 自动注入的规则文件名逗号分隔列表（默认：`AGENTS.md,VENDORB.md,.cursorrules,SOUL.md`）。 |
 | `HERMES_TOOL_PROGRESS` | 自配置 v12 支持底线起不再受支持——该变量会被忽略。请使用 `config.yaml` 中的 `display.tool_progress`。 |
 | `HERMES_TOOL_PROGRESS_MODE` | 工具进度模式的已弃用兼容变量（网关仍作为回退读取）。优先使用 `config.yaml` 中的 `display.tool_progress`。 |
 | `HERMES_HUMAN_DELAY_MODE` | 响应节奏：`off`/`natural`/`custom` |
@@ -639,7 +639,7 @@ compression:
 `AUXILIARY_WEB_EXTRACT_*` 变量已废弃：`web_extract` 不再使用辅助 LLM。长页面会确定性截断，完整文本存储在磁盘上，可通过 `read_file` 分页读取。
 :::
 
-对于特定任务的直接端点，Hermes 使用该任务配置的 API 密钥；未设置时，使用与主端点源完全相同的主模型密钥，然后 `OPENAI_API_KEY` 仅用于 OpenAI 主机（`*.openai.com`、`*.openai.azure.com`）或与之配对的 `OPENAI_BASE_URL`。不会为这些自定义端点复用 `OPENROUTER_API_KEY`。
+对于特定任务的直接端点，Hermes 使用该任务配置的 API 密钥；未设置时，使用与主端点源完全相同的主模型密钥，然后 `OPENAI_API_KEY` 仅用于 OpenAI 主机（`*.openai.com`、`*.openai.vendorp.com`）或与之配对的 `OPENAI_BASE_URL`。不会为这些自定义端点复用 `VENDORC_API_KEY`。
 
 ## 回退提供商（仅 config.yaml）
 
@@ -647,8 +647,8 @@ compression:
 
 ```yaml
 fallback_providers:
-  - provider: openrouter
-    model: anthropic/claude-sonnet-4
+  - provider: vendorc
+    model: vendora/vendorb-sonnet-4
 ```
 
 旧版顶层 `fallback_model` 单提供商格式仍可向后兼容读取，但新配置应使用 `fallback_providers`。
@@ -662,7 +662,7 @@ fallback_providers:
 | 键 | 描述 |
 |-----|-------------|
 | `sort` | 排序提供商：`"price"`（默认）、`"throughput"` 或 `"latency"` |
-| `only` | 允许的提供商 slug 列表（例如 `["anthropic", "google"]`） |
+| `only` | 允许的提供商 slug 列表（例如 `["vendora", "google"]`） |
 | `ignore` | 跳过的提供商 slug 列表 |
 | `order` | 按顺序尝试的提供商 slug 列表 |
 | `require_parameters` | 仅使用支持所有请求参数的提供商（`true`/`false`） |
@@ -691,14 +691,14 @@ fallback_providers:
 | `BUZZ_REPLY_IN_THREAD` | 默认在线程内回复；设为 `false` 则发送到频道时间线。 |
 | `PHOTON_NODE_BIN` | 指定 Photon 辅助进程使用的 Node 可执行文件。 |
 | `PHOTON_SIDECAR_TOKEN` | 本地辅助进程凭据，通常每次启动重新生成。 |
-| `QQBOT_HOME_CHANNEL_THREAD_ID` | QQ 投递目标为话题时使用的话题 ID。 |
+| `VENDORBB_HOME_CHANNEL_THREAD_ID` | QQ 投递目标为话题时使用的话题 ID。 |
 | `QQ_MARKDOWN_SUPPORT` | 允许有相应权限的机器人发送 Markdown。 |
 | `SIGNAL_HOME_CHANNEL` | 默认通知对象，填写号码或 `group:<id>`。 |
 | `SIGNAL_REQUIRE_MENTION` | 群聊中只回复提及机器人的消息，默认关闭。 |
 | `TEAMS_REQUIRE_MENTION` | 频道和群聊中只响应提及或回复机器人的消息。 |
-| `WEIXIN_SPLIT_MULTILINE_MESSAGES` | 将多行回复拆成逐行发送的消息。 |
-| `COMMANDCODE_API_KEY` | CommandCode 提供商凭据。 |
-| `COMMANDCODE_BASE_URL`, `COMMANDCODE_ANTHROPIC_BASE_URL` | 分别覆盖默认接口和兼容 Anthropic 的接口地址。 |
+| `VENDORAY_SPLIT_MULTILINE_MESSAGES` | 将多行回复拆成逐行发送的消息。 |
+| `VENDORBN_API_KEY` | Vendorbn 提供商凭据。 |
+| `VENDORBN_BASE_URL`, `VENDORBN_VENDORA_BASE_URL` | 分别覆盖默认接口和兼容 Vendora 的接口地址。 |
 | `META_API_KEY`, `META_MODEL_API_KEY`, `MODEL_API_KEY` | Meta 模型 API 的凭据名称，任选一个。 |
 | `META_BASE_URL` | 覆盖 Meta 模型 API 地址。 |
 | `KEENABLE_API_KEY` | Keenable 网页搜索与读取的可选凭据。 |

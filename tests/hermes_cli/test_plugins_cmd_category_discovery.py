@@ -145,8 +145,8 @@ class TestDiscoverAllPlugins:
         bundled = tmp_path / "bundled"
         user = tmp_path / "user"
         user.mkdir()
-        _make_category_plugin(bundled, "model-providers", "openrouter", {
-            "name": "openrouter-provider", "version": "1.0.0",
+        _make_category_plugin(bundled, "model-providers", "vendorc", {
+            "name": "vendorc-provider", "version": "1.0.0",
             "kind": "model-provider",
         })
         _make_category_plugin(bundled, "memory", "letta", {
@@ -163,7 +163,7 @@ class TestDiscoverAllPlugins:
 
         entries = _discover_all_plugins()
         keys = [e[5] for e in entries]
-        assert "model-providers/openrouter" not in keys
+        assert "model-providers/vendorc" not in keys
         assert "memory/letta" not in keys
         assert "context_engine/compressor" not in keys
         assert "observability/langfuse" in keys

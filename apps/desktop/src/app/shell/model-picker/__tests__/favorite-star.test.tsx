@@ -72,7 +72,7 @@ beforeEach(() => {
   resetRecentModels()
   queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [])
   getGlobalModelOptions.mockResolvedValue({
-    providers: [{ models: ['gemini-3.1-pro', 'gemini-2.5-flash'], name: 'Google', slug: 'google' }]
+    providers: [{ models: ['vendord-3.1-pro', 'vendord-2.5-flash'], name: 'Google', slug: 'google' }]
   })
 })
 
@@ -89,7 +89,7 @@ afterEach(() => {
 function renderMenu() {
   const controller: ModelMenuController = {
     applyPreset: vi.fn(),
-    current: { effort: '', fast: false, model: 'gemini-3.1-pro', provider: 'google' },
+    current: { effort: '', fast: false, model: 'vendord-3.1-pro', provider: 'google' },
     presetFor: () => ({}),
     select: vi.fn(),
     setOptions: vi.fn()
@@ -109,7 +109,7 @@ function renderMenu() {
 }
 
 async function renderWithFavorite() {
-  toggleFavoriteModel('google', 'gemini-2.5-flash')
+  toggleFavoriteModel('google', 'vendord-2.5-flash')
   renderMenu()
   await screen.findByText('Favorites')
 }
@@ -118,7 +118,7 @@ describe('the portal favorite star', () => {
   it('marks an unstarred row as revealed-on-demand without moving the name', async () => {
     renderMenu()
 
-    const row = (await screen.findByText('Gemini 3.1 Pro')).closest('[data-slot="dropdown-menu-sub-trigger"]') as HTMLElement
+    const row = (await screen.findByText('Vendord 3.1 Pro')).closest('[data-slot="dropdown-menu-sub-trigger"]') as HTMLElement
     const star = within(row).getByRole('button', { name: 'Add to favorites' })
 
     expect(star.dataset.favorite).toBe('false')
@@ -151,13 +151,13 @@ describe('the portal favorite star', () => {
   it('toggles the favorite and the star’s accessible state on click', async () => {
     renderMenu()
 
-    const row = (await screen.findByText('Gemini 3.1 Pro')).closest('[data-slot="dropdown-menu-sub-trigger"]') as HTMLElement
+    const row = (await screen.findByText('Vendord 3.1 Pro')).closest('[data-slot="dropdown-menu-sub-trigger"]') as HTMLElement
     const star = within(row).getByRole('button', { name: 'Add to favorites' })
 
     fireEvent.click(star)
 
     await waitFor(() => {
-      expect($favoriteModels.get()).toContain(favoriteModelKey('google', 'gemini-3.1-pro'))
+      expect($favoriteModels.get()).toContain(favoriteModelKey('google', 'vendord-3.1-pro'))
     })
 
     const starred = screen.getByRole('button', { name: 'Remove from favorites' })

@@ -54,7 +54,7 @@ def test_plugin_engine_gets_model_thresholds_before_initial_update_model():
         "agent": {},
         "compression": {
             "threshold": 0.50,
-            "model_thresholds": {"glm-5.2": 0.25},
+            "model_thresholds": {"vendoraj-5.2": 0.25},
         },
     }
 
@@ -69,9 +69,9 @@ def test_plugin_engine_gets_model_thresholds_before_initial_update_model():
         from run_agent import AIAgent
 
         agent = AIAgent(
-            model="glm-5.2",
+            model="vendoraj-5.2",
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -80,7 +80,7 @@ def test_plugin_engine_gets_model_thresholds_before_initial_update_model():
     assert agent.context_compressor is engine
     # The override map arrived before the initial update_model() call, so the
     # very first resolution already used it.
-    assert engine.model_thresholds == {"glm-5.2": 0.25}
+    assert engine.model_thresholds == {"vendoraj-5.2": 0.25}
     assert engine.threshold_percent == 0.25
     assert engine.threshold_tokens == int(1_000_000 * 0.25)
 
@@ -97,9 +97,9 @@ class TestFloorInteractionOnModelSwitch:
         """Switching to a small-context model with a sub-floor override → floor."""
         mock_ctx.return_value = 1_000_000
         cc = ContextCompressor(
-            model="glm-5.2-1M",
+            model="vendoraj-5.2-1M",
             threshold_percent=0.50,
-            model_thresholds={"glm-5.2-1M": 0.25, "small-model": 0.40},
+            model_thresholds={"vendoraj-5.2-1M": 0.25, "small-model": 0.40},
             quiet_mode=True,
         )
         assert cc.threshold_percent == 0.25  # large context: override direct
@@ -119,12 +119,12 @@ class TestBaseEngineConfigSnapshot:
         engine = _StubEngine()
         engine.threshold_percent = 0.50
         engine.context_length = 0
-        engine.model_thresholds = {"glm-5.2-1M": 0.25}
+        engine.model_thresholds = {"vendoraj-5.2-1M": 0.25}
         # NOTE: _config_threshold_percent deliberately NOT pre-set — the base
         # class must snapshot the original 0.50 on the first call, so the
         # second switch (no matching override) falls back to 0.50, not 0.25.
 
-        engine.update_model(model="glm-5.2-1M", context_length=1_000_000)
+        engine.update_model(model="vendoraj-5.2-1M", context_length=1_000_000)
         assert engine.threshold_percent == 0.25
 
         engine.update_model(model="some-other-model", context_length=1_000_000)

@@ -93,7 +93,7 @@ def gateway(tmp_path, monkeypatch):
 
 def _session(platform: str = "cli"):
     return SimpleNamespace(valid_tool_names={"skills_list", "skill_view", "manage_connections"}, platform=platform,
-                           provider="openrouter", api_mode="chat_completions", session_id="s1")
+                           provider="vendorc", api_mode="chat_completions", session_id="s1")
 
 
 def _turn(agent, prompt: str, history: list) -> str:

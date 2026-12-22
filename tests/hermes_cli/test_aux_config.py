@@ -29,12 +29,12 @@ def test_save_aux_choice_persists_to_config_yaml(tmp_path, monkeypatch):
     (tmp_path / ".hermes").mkdir(exist_ok=True)
 
     _save_aux_choice(
-        "vision", provider="openrouter", model="google/gemini-2.5-flash",
+        "vision", provider="vendorc", model="google/vendord-2.5-flash",
     )
     cfg = load_config()
     v = cfg["auxiliary"]["vision"]
-    assert v["provider"] == "openrouter"
-    assert v["model"] == "google/gemini-2.5-flash"
+    assert v["provider"] == "vendorc"
+    assert v["model"] == "google/vendord-2.5-flash"
     assert v["base_url"] == ""
     assert v["api_key"] == ""
 
@@ -56,12 +56,12 @@ def test_save_delegation_writes_top_level_section(tmp_path, monkeypatch):
     _isolate_home(tmp_path, monkeypatch)
 
     _save_aux_choice(
-        _DELEGATION_TASK_KEY, provider="openrouter", model="google/gemini-3-flash",
+        _DELEGATION_TASK_KEY, provider="vendorc", model="google/vendord-3-flash",
     )
     cfg = load_config()
     d = cfg["delegation"]
-    assert d["provider"] == "openrouter"
-    assert d["model"] == "google/gemini-3-flash"
+    assert d["provider"] == "vendorc"
+    assert d["model"] == "google/vendord-3-flash"
     assert d["base_url"] == ""
     assert d["api_key"] == ""
     aux = cfg.get("auxiliary", {})
@@ -75,7 +75,7 @@ def test_save_delegation_auto_stores_empty_provider(tmp_path, monkeypatch):
     'auto', which delegate_tool would resolve as a provider name."""
     _isolate_home(tmp_path, monkeypatch)
 
-    _save_aux_choice(_DELEGATION_TASK_KEY, provider="openrouter", model="m")
+    _save_aux_choice(_DELEGATION_TASK_KEY, provider="vendorc", model="m")
     _save_aux_choice(_DELEGATION_TASK_KEY, provider="auto", model="", base_url="", api_key="")
     cfg = load_config()
     d = cfg["delegation"]
@@ -94,7 +94,7 @@ def test_reset_aux_clears_delegation_routing_preserves_settings(tmp_path, monkey
     cfg = _lc()
     cfg.setdefault("delegation", {})
     cfg["delegation"].update(
-        {"provider": "openrouter", "model": "x", "max_concurrent_children": 7}
+        {"provider": "vendorc", "model": "x", "max_concurrent_children": 7}
     )
     save_config(cfg)
 
@@ -129,6 +129,6 @@ def test_picker_provider_switch_drops_old_endpoint_credentials(tmp_path, monkeyp
         "provider": "custom", "base_url": "https://api.openai.com/v1",
         "key_env": "OLD_ENDPOINT_KEY", "api_mode": "codex_responses"}}}))
 
-    _save_aux_choice("vision", provider="anthropic", model="claude-haiku-4-5")
+    _save_aux_choice("vision", provider="vendora", model="vendorb-haiku-4-5")
 
-    assert _resolve_task_provider_model("vision") == ("anthropic", "claude-haiku-4-5", None, None, None)
+    assert _resolve_task_provider_model("vision") == ("vendora", "vendorb-haiku-4-5", None, None, None)

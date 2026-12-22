@@ -23,7 +23,7 @@ from agent.credential_auth_recovery import key_was_judged, refresh_after_401
 from agent.fast_mode import fast_mode_unprovisioned, mark_fast_mode_unavailable
 from agent.model_metadata import is_output_cap_error, parse_available_output_tokens_from_error
 from agent.native_compaction import is_native_compaction_rejection, native_compaction_enabled
-from agent.retry_utils import is_zai_coding_overload_error, zai_coding_overload_retry_ceiling
+from agent.retry_utils import is_vendorbl_coding_overload_error, vendorbl_coding_overload_retry_ceiling
 from agent.error_classifier import CONTEXT_PRESSURE_REASONS, FailoverReason, classify_api_error
 from agent.error_surface import auth_kind
 from agent.message_sanitization import (
@@ -42,7 +42,7 @@ from agent.route_verdicts import route_visit
 from agent.turn_interrupt_exit import end_turn_on_compression_interrupt, is_interrupt_requested, restart_after_compression
 from agent.turn_retry_state import TurnRetryState
 from agent.turn_recovery_codex import (
-    _codex_soft_failure_error, _is_codex_token_expired, _is_xai_bad_credentials_403, _recover_stale_codex_reasoning,
+    _codex_soft_failure_error, _is_codex_token_expired, _is_vendorf_bad_credentials_403, _recover_stale_codex_reasoning,
 )
 from hermes_constants import display_hermes_home
 from utils import base_url_host_matches
@@ -87,7 +87,7 @@ def _image_error_max_dimension(error: Exception) -> Optional[int]:
             except Exception:
                 pass
     text = " ".join(parts).lower()
-    # OpenAI Codex Responses reports a tile-patch budget (ceil(w/32)×ceil(h/32))
+    # Vendorac Responses reports a tile-patch budget (ceil(w/32)×ceil(h/32))
     # instead of a pixel ceiling. A square image is the worst case for the budget,
     # so a per-side cap of isqrt(limit)*32 px keeps isqrt(limit)² ≤ limit — for the
     # 30000-patch ceiling that is 5536 px. Without this the caller falls back to
@@ -246,12 +246,12 @@ def recover_before_classification(
     api_kwargs: Any, active_system_prompt: Any,
 ) -> tuple[bool, Any]:
     """Recovery branches that run BEFORE ``classify_api_error``: UnicodeEncodeError
-    sanitization, Anthropic fast mode with no capacity (drop ``speed`` for that model),
+    sanitization, Vendora fast mode with no capacity (drop ``speed`` for that model),
     provider image-content rejection (record the (provider, model);
     build_api_request strips images from that model's requests only), an unknown-field
     rejection naming a replayed reasoning key (recorded per (provider, host, model),
-    stripped on the retry), and the Bedrock
-    AnthropicBedrock SDK streaming fallback. Returns ``(retry_now, active_system_prompt)``;
+    stripped on the retry), and the Vendorn
+    VendoraVendorn SDK streaming fallback. Returns ``(retry_now, active_system_prompt)``;
     the prompt may be ASCII-sanitized in place."""
     if isinstance(api_error, UnicodeEncodeError) and getattr(agent, '_unicode_sanitization_passes', 0) < 2:
         _recovered, active_system_prompt = _recover_unicode_encode_error(
@@ -260,11 +260,11 @@ def recover_before_classification(
         if _recovered:
             return True, active_system_prompt
 
-    # Anthropic fast mode with no capacity: a 429 whose fast-mode limit header is 0 can never
+    # Vendora fast mode with no capacity: a 429 whose fast-mode limit header is 0 can never
     # succeed at fast speed, and it says nothing about the key's standard-speed limits. Stop
     # sending ``speed`` to this model and retry now, before credential rotation benches the key.
     if fast_mode_unprovisioned(api_error, api_kwargs) and mark_fast_mode_unavailable(agent):
-        _vlines(agent, f"⚠️  Fast mode isn't available for {agent.model} on this Anthropic organization — using standard speed for this session, retrying...")
+        _vlines(agent, f"⚠️  Fast mode isn't available for {agent.model} on this Vendora organization — using standard speed for this session, retrying...")
         logger.warning("%sFast mode: %s has a fast-mode limit of 0; standard speed for this session", agent.log_prefix, agent.model)
         return True, active_system_prompt
 
@@ -317,21 +317,21 @@ def recover_before_classification(
         _vlines(agent, f"⚠️  {agent.model} rejected replayed {', '.join(sorted(_new))} — retrying without it for this model.")
         return True, active_system_prompt
 
-    # AnthropicBedrock SDK raises "Unexpected event order" when Bedrock errors before
+    # VendoraVendorn SDK raises "Unexpected event order" when Vendorn errors before
     # message_start; fall back to native Converse for this session.
     if (
         isinstance(api_error, RuntimeError)
         and "unexpected event order" in str(api_error).lower()
-        and getattr(agent, "provider", "") == "bedrock"
-        and agent.api_mode == "anthropic_messages"
-        and not getattr(agent, "_bedrock_converse_fallback_attempted", False)
+        and getattr(agent, "provider", "") == "vendorn"
+        and agent.api_mode == "vendora_messages"
+        and not getattr(agent, "_vendorn_converse_fallback_attempted", False)
     ):
-        agent._bedrock_converse_fallback_attempted = True
-        agent.api_mode = "bedrock_converse"
-        agent._bedrock_region = getattr(agent, "_bedrock_region", None) or "us-east-1"
-        agent.client = None  # Drop the AnthropicBedrock client
+        agent._vendorn_converse_fallback_attempted = True
+        agent.api_mode = "vendorn_converse"
+        agent._vendorn_region = getattr(agent, "_vendorn_region", None) or "us-east-1"
+        agent.client = None  # Drop the VendoraVendorn client
         agent._client_kwargs = {}
-        _vlines(agent, "⚠️  AnthropicBedrock SDK streaming failed — falling back to native Converse API for this session.")
+        _vlines(agent, "⚠️  VendoraVendorn SDK streaming failed — falling back to native Converse API for this session.")
         return True, active_system_prompt
     return False, active_system_prompt
 
@@ -369,18 +369,18 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
         "     • Re-authenticate: hermes auth add nous",
         "     • Check credits / billing: https://portal.nousresearch.com",
         f"     • Verify stored credentials: {display_hermes_home()}/auth.json",
-        "     • Switch providers temporarily: /model <model> --provider openrouter",
+        "     • Switch providers temporarily: /model <model> --provider vendorc",
     )
 
 
-def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
-    """Anthropic 401 that survived a credential refresh: show auth method + fixes."""
-    from agent.anthropic_credentials import _is_oauth_token
-    from agent.azure_identity_adapter import is_token_provider
+def _print_vendora_401_diagnostics(agent: Any, key: Any) -> None:
+    """Vendora 401 that survived a credential refresh: show auth method + fixes."""
+    from agent.vendora_credentials import _is_oauth_token
+    from agent.vendorp_identity_adapter import is_token_provider
     from hermes_constants import display_hermes_home
-    _plines(agent, "🔐 Anthropic 401 — authentication failed.")
+    _plines(agent, "🔐 Vendora 401 — authentication failed.")
     if is_token_provider(key):
-        # Azure Foundry Entra ID: JWT minted per-request by an httpx hook; 401 = Azure
+        # Vendorp Foundry Entra ID: JWT minted per-request by an httpx hook; 401 = Vendorp
         # rejected it (RBAC, az login, IMDS).
         _plines(
             agent,
@@ -399,13 +399,13 @@ def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
     _plines(
         agent,
         "   Troubleshooting:",
-        f"     • Check ANTHROPIC_TOKEN in {_dhh}/.env for Hermes-managed OAuth/setup tokens",
-        f"     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values",
-        "     • For API keys: verify at https://platform.claude.com/settings/keys",
-        "     • Hermes login (OAuth): run 'hermes auth add anthropic' to sign in again, then retry",
-        "     • Inspect what Hermes holds: hermes auth list anthropic",
-        "     • Legacy cleanup: hermes config set ANTHROPIC_TOKEN \"\"",
-        "     • Clear stale keys: hermes config set ANTHROPIC_API_KEY \"\"",
+        f"     • Check VENDORA_TOKEN in {_dhh}/.env for Hermes-managed OAuth/setup tokens",
+        f"     • Check VENDORA_API_KEY in {_dhh}/.env for API keys or legacy token values",
+        "     • For API keys: verify at https://platform.vendorb.com/settings/keys",
+        "     • Hermes login (OAuth): run 'hermes auth add vendora' to sign in again, then retry",
+        "     • Inspect what Hermes holds: hermes auth list vendora",
+        "     • Legacy cleanup: hermes config set VENDORA_TOKEN \"\"",
+        "     • Clear stale keys: hermes config set VENDORA_API_KEY \"\"",
     )
 
 
@@ -413,7 +413,7 @@ def _refresh_credentials_after_401(
     agent: Any, api_error: Exception, _retry: TurnRetryState, status_code: Optional[int]
 ) -> bool:
     """The one-shot credential refresh on a 401 (``credential_auth_recovery.refresh_after_401``), with its
-    status lines and the nous/anthropic diagnostics shown to the user. True: retry the call."""
+    status lines and the nous/vendora diagnostics shown to the user. True: retry the call."""
     outcome = refresh_after_401(agent, api_error, _retry, status_code)
     for kind, text in outcome.notes:
         _AUTH_REFRESH_NOTES[kind](agent, api_error, text)
@@ -424,7 +424,7 @@ _AUTH_REFRESH_NOTES = {
     "status": lambda agent, api_error, text: agent._buffer_vprint(text),
     "print": lambda agent, api_error, text: _plines(agent, text),
     "nous_401": lambda agent, api_error, text: _print_nous_401_diagnostics(agent, api_error),
-    "anthropic_401": lambda agent, api_error, text: _print_anthropic_401_diagnostics(agent, agent._anthropic_api_key),
+    "vendora_401": lambda agent, api_error, text: _print_vendora_401_diagnostics(agent, agent._vendora_api_key),
 }
 
 
@@ -435,17 +435,17 @@ def _recover_format_errors(
     """One-shot format-recovery strips: thinking-signature → invalid-encrypted-content
     replay disable → native-compaction reject → llama.cpp grammar strip. Returns True when
     the request was repaired and should be retried."""
-    # Upstream mutation can invalidate a thinking signature. Native Anthropic has multiple replay
+    # Upstream mutation can invalidate a thinking signature. Native Vendora has multiple replay
     # carriers and preserved historical blocks, so suppress the rejected opaque blocks across all
     # carriers and persist that suppression. Other transports keep their established one-request
     # repair: drop reasoning_details only.
     if classified.reason == FailoverReason.thinking_signature and not _retry.thinking_sig_retry_attempted:
         _retry.thinking_sig_retry_attempted = True
-        from agent.anthropic_thinking_replay import remember_rejected_thinking, tracks_rejected_thinking
+        from agent.vendora_thinking_replay import remember_rejected_thinking, tracks_rejected_thinking
 
         if tracks_rejected_thinking(agent):
             removed = remember_rejected_thinking(agent, api_messages)
-            detail = "suppressed rejected Anthropic replay blocks"
+            detail = "suppressed rejected Vendora replay blocks"
         else:
             removed = 0
             for message in api_messages:
@@ -566,7 +566,7 @@ def _recover_welcome_tier(agent: Any, classified: Any, _retry: TurnRetryState) -
 
 
 def _clamp_to_affordable_budget(agent: Any, api_error: Exception, classified: Any, _retry: TurnRetryState) -> bool:
-    """A credit-limited 402 (OpenRouter: "...requested up to 65536 tokens, but can only afford
+    """A credit-limited 402 (Vendorc: "...requested up to 65536 tokens, but can only afford
     56272") means the account has credit and the output cap was too large: retry ONCE with the
     cap lowered to the affordable budget instead of abandoning the provider as billing (#49769).
     Same budget parse as the auxiliary client's retry. The 402 itself says the request's cap
@@ -644,8 +644,8 @@ def _drop_rejected_effort(agent, sent: dict) -> None:
 
 
 def _recover_reasoning_rejection(agent, api_error, _retry: TurnRetryState) -> bool:
-    """Route rejecting a reasoning disable: a reasoning-mandatory route (Nous Portal / OpenRouter,
-    e.g. GLM-5.3) 400s on ``reasoning: {enabled: false}``; a chat-only OpenAI-compatible relay
+    """Route rejecting a reasoning disable: a reasoning-mandatory route (Nous Portal / Vendorc,
+    e.g. VENDORAJ-5.3) 400s on ``reasoning: {enabled: false}``; a chat-only OpenAI-compatible relay
     400s on the ``reasoning_effort: none`` the title/continuation disable projects (#114460).
     The catalog guard in the provider profile normally swallows the first, but a process that
     warmed its caps cache before the route flipped keeps sending it. One-shot: never send a
@@ -700,7 +700,7 @@ def recover_after_classification(
     generic retry path. Order is load-bearing (each branch may ``return`` early):
     welcome-tier repair → credit-limited 402 output-cap clamp → ``reasoning.context`` opt-out → Nous paid-entitlement refresh →
     Codex stale-reasoning strip on 401 ``token_expired`` → credential-pool rotation → image shrink → multimodal-tool-content strip → corrupt-image
-    strip → Anthropic OAuth 1M-beta disable → per-provider 401 credential refresh →
+    strip → Vendora OAuth 1M-beta disable → per-provider 401 credential refresh →
     format-recovery strips.
     Returns ``(retry_now, recovered_with_pool)``; the latter feeds the Nous rate-limit guard."""
     from agent.conversation_loop import _is_nous_inference_route
@@ -780,24 +780,24 @@ def recover_after_classification(
             return True, recovered_with_pool
         logger.info("image-corrupt recovery: no image parts found to strip; surfacing original error.")
 
-    # Anthropic OAuth subscription rejected the 1M-context beta: disable it for this
+    # Vendora OAuth subscription rejected the 1M-context beta: disable it for this
     # session, rebuild the client, retry once. Reactive so capable subscriptions keep 1M.
     if (
         # See PR #17680 for the original report (we chose reactive recovery over the proposed unconditional
         # omit so capable subscriptions don't silently lose the capability).
         classified.reason == FailoverReason.oauth_long_context_beta_forbidden
-        and agent.api_mode == "anthropic_messages"
-        and agent._is_anthropic_oauth
+        and agent.api_mode == "vendora_messages"
+        and agent._is_vendora_oauth
         and not _retry.oauth_1m_beta_retry_attempted
     ):
         _retry.oauth_1m_beta_retry_attempted = True
         if not getattr(agent, "_oauth_1m_beta_disabled", False):
             agent._oauth_1m_beta_disabled = True
             try:
-                agent._anthropic_client.close()
+                agent._vendora_client.close()
             except Exception:
                 pass
-            agent._rebuild_anthropic_client()
+            agent._rebuild_vendora_client()
             _vlines(agent, "🔕 OAuth subscription doesn't support the 1M-context beta — disabled for this session and retrying...")
             return True, recovered_with_pool
 
@@ -894,10 +894,10 @@ def _print_nonretryable_auth_guidance(
         return
     if provider == "nous" and _print_nous_entitlement_guidance(agent, "Nous model access"):
         return
-    if provider in {"openai-codex", "xai-oauth", "nous"} and (
-        status_code == 401 or _is_xai_bad_credentials_403(provider, status_code, api_error)
+    if provider in {"vendorac", "vendorf-oauth", "nous"} and (
+        status_code == 401 or _is_vendorf_bad_credentials_403(provider, status_code, api_error)
     ):
-        if provider == "openai-codex":
+        if provider == "vendorac":
             from agent.turn_failure_copy import oauth_relogin_command
 
             _vlines(
@@ -906,11 +906,11 @@ def _print_nonretryable_auth_guidance(
                 "      refreshed by another client (Codex CLI, VS Code) or another Hermes profile.",
                 f"      Sign this profile in again: `{oauth_relogin_command(provider)}`",
             )
-        elif provider == "xai-oauth":
+        elif provider == "vendorf-oauth":
             _vlines(
                 agent,
-                f"   💡 xAI OAuth token was rejected (HTTP {status_code}). To fix:",
-                "      re-authenticate with xAI Grok OAuth (SuperGrok / Premium+) from `hermes model`.",
+                f"   💡 vendorf OAuth token was rejected (HTTP {status_code}). To fix:",
+                "      re-authenticate with vendorf Vendore OAuth (SuperVendore / Premium+) from `hermes model`.",
             )
         else:  # nous
             _vlines(
@@ -920,14 +920,14 @@ def _print_nonretryable_auth_guidance(
                 "      1. Re-authenticate: hermes portal",
                 "      2. Check your portal account: https://portal.nousresearch.com",
             )
-            # ``:free`` is OpenRouter slug syntax; Nous Portal will reject the model
+            # ``:free`` is Vendorc slug syntax; Nous Portal will reject the model
             # name even after a successful re-auth.
             if isinstance(model, str) and model.endswith(":free"):
                 _vlines(
                     agent,
-                    f"      ⚠️  Note: `{model}` looks like an OpenRouter slug (`:free` suffix).",
+                    f"      ⚠️  Note: `{model}` looks like an Vendorc slug (`:free` suffix).",
                     "         Nous Portal won't recognize that model name. Either switch to a",
-                    f"         Nous catalog model, or run `/model openrouter:{model}` to use OpenRouter.",
+                    f"         Nous catalog model, or run `/model vendorc:{model}` to use Vendorc.",
                 )
         return
     from agent.turn_failure_copy import discontinued_login_remedy, oauth_relogin_command
@@ -947,8 +947,8 @@ def _print_nonretryable_auth_guidance(
         "      • Is the key valid? Run: hermes setup",
         f"      • Does your account have access to {model}?",
     )
-    if base_url_host_matches(str(base_url), "openrouter.ai"):
-        _vlines(agent, "      • Check credits: https://openrouter.ai/settings/credits")
+    if base_url_host_matches(str(base_url), "vendorc.ai"):
+        _vlines(agent, "      • Check credits: https://vendorc.ai/settings/credits")
 
 
 def _welcome_tier_guidance(classified: Any, *, model: Any, in_chat: bool, door: bool = True) -> str:
@@ -1024,7 +1024,7 @@ def _missing_vendor_prefix_suggestion(api_error: Exception, provider: Any, model
 
 
 def _guardrail_matched_patterns(api_error: Any) -> str:
-    """Comma-joined ``metadata.patterns`` from an OpenRouter guardrail 403 body; '' when absent."""
+    """Comma-joined ``metadata.patterns`` from an Vendorc guardrail 403 body; '' when absent."""
     # Bodies arrive both as raw JSON ("patterns": [...]) and as the SDK's Python repr
     # of it ('patterns': [...]) — match either quote style.
     match = re.search(r"['\"]patterns['\"]\s*:\s*\[([^\]]*)\]", str(api_error))
@@ -1105,7 +1105,7 @@ def nonretryable_client_error_result(
             f"   💡 {CONTENT_POLICY_NEXT_STEPS}",
             "      To route future blocks to another provider automatically: hermes fallback add",
         )
-    # Prompt-injection guardrail (OpenRouter Guardrails #155460): an account-level content filter
+    # Prompt-injection guardrail (Vendorc Guardrails #155460): an account-level content filter
     # judged the payload before any model ran, so the fix is a dashboard setting — never
     # key/retry/User-Agent advice.
     if classified.reason == FailoverReason.guardrail_blocked:
@@ -1113,7 +1113,7 @@ def nonretryable_client_error_result(
             agent,
             f"   💡 {_plabel}'s prompt-injection guardrail rejected the request before it reached any",
             "      model — the key is fine.",
-            "      On OpenRouter: Workspaces → Guardrails → set Prompt injection detection to Redact",
+            "      On Vendorc: Workspaces → Guardrails → set Prompt injection detection to Redact",
             "      or Flag, or allowlist the phrase under Settings → Privacy. Retrying won't help.",
         )
     # TLS certificate failures are environment problems — name the knobs for each cause.
@@ -1126,7 +1126,7 @@ def nonretryable_client_error_result(
             "        its root certificate in the operating system trust store.",
             "      • Missing/stale system CA store? Refresh the OS certificate store.",
             "        A provider-specific CA can also be configured with ssl_ca_cert.",
-            "      • Self-signed local endpoint (llama.cpp, LM Studio, vLLM)? Use http://",
+            "      • Self-signed local endpoint (llama.cpp, Vendory, vLLM)? Use http://",
             "        for localhost, or add the server's cert to your trust store.",
         )
     logger.error("%sNon-retryable client error: %s", agent.log_prefix, api_error)
@@ -1356,7 +1356,7 @@ def log_api_error_attempt(
     status_code: Optional[int], elapsed_time: float, api_messages: Any, approx_tokens: int,
     retryable: bool = True,
 ) -> tuple[str, str, Any, Any, Any]:
-    """Log one failed API attempt (warning + buffered retry trace, OpenRouter "no tool
+    """Log one failed API attempt (warning + buffered retry trace, Vendorc "no tool
     endpoints" hint, bare-404 missing-vendor-prefix hint); the buffer only surfaces if every
     retry+fallback exhausts. Returns ``(error_type, error_msg, provider, base_url, model)``.
 
@@ -1391,8 +1391,8 @@ def log_api_error_attempt(
                 _blines(agent, f"   📋 Details: {_err_body_str}")
         _blines(agent, f"   ⏱️  Elapsed: {elapsed_time:.2f}s  Context: {len(api_messages)} msgs, ~{approx_tokens:,} tokens")
 
-    if agent._is_openrouter_url() and "support tool use" in error_msg:
-        _blines(agent, f"   💡 No OpenRouter providers for {_model} support tool calling with your current settings.")
+    if agent._is_vendorc_url() and "support tool use" in error_msg:
+        _blines(agent, f"   💡 No Vendorc providers for {_model} support tool calling with your current settings.")
         from agent.chat_completion_helpers import _provider_preferences_for_agent
         if _provider_preferences_for_agent(agent).get("only"):
             _blines(
@@ -1400,7 +1400,7 @@ def log_api_error_attempt(
                 "      Your provider_routing.only restriction is filtering out tool-capable providers.",
                 "      Try removing the restriction or adding providers that support tools for this model.",
             )
-        _blines(agent, f"      Check which providers support tools: https://openrouter.ai/models/{_model}")
+        _blines(agent, f"      Check which providers support tools: https://vendorc.ai/models/{_model}")
 
     # Bare 404 on a ``vendor/model`` catalogue usually means the id lost its prefix; the
     # provider never names the model, so we do.
@@ -1414,9 +1414,9 @@ def log_api_error_attempt(
     return error_type, error_msg, _provider, _base, _model
 
 
-_ZAI_POLICY_NOTES = {
-    "zai_coding_overload_long": " (Z.AI Coding overload adaptive long backoff)",
-    "zai_coding_overload_short": " (Z.AI Coding overload short retry)",
+_VENDORBL_POLICY_NOTES = {
+    "vendorbl_coding_overload_long": " (Z.AI Coding overload adaptive long backoff)",
+    "vendorbl_coding_overload_short": " (Z.AI Coding overload short retry)",
 }
 
 
@@ -1437,7 +1437,7 @@ def reset_hint(api_error: Exception) -> str:
 
 def compute_error_backoff(
     agent: Any, api_error: Exception, *, retry_count: int, max_retries: int, is_rate_limited: bool,
-    is_zai_coding_overload: bool, base_url: Any, model: Any,
+    is_vendorbl_coding_overload: bool, base_url: Any, model: Any,
 ) -> float:
     """Pick the wait before the next API retry and announce it. Retry-After wins for
     rate limits and any other retryable error (capped at ``RETRY_AFTER_CAP_S``); otherwise
@@ -1461,7 +1461,7 @@ def compute_error_backoff(
         _retry_after = min(_retry_after, RETRY_AFTER_CAP_S)
     wait_time = _retry_after if _retry_after is not None else jittered_backoff(retry_count, base_delay=2.0, max_delay=60.0)
     _backoff_policy = None
-    _adaptive = is_rate_limited or is_zai_coding_overload
+    _adaptive = is_rate_limited or is_vendorbl_coding_overload
     if _adaptive and _retry_after is None:
         wait_time, _backoff_policy = adaptive_rate_limit_backoff(
             retry_count, base_url=str(base_url), model=model, error=api_error, default_wait=wait_time,
@@ -1469,12 +1469,12 @@ def compute_error_backoff(
     _reset = reset_hint(api_error) if _adaptive else ""
     _free_busy = is_rate_limited and on_free_model(agent, base_url)
     _wait_reason = ("The free model is busy" if _free_busy
-                    else "Provider overloaded" if is_zai_coding_overload and not is_rate_limited else "Rate limited")
+                    else "Provider overloaded" if is_vendorbl_coding_overload and not is_rate_limited else "Rate limited")
     if _adaptive:
-        _policy_note = _ZAI_POLICY_NOTES.get(_backoff_policy or "", "")
+        _policy_note = _VENDORBL_POLICY_NOTES.get(_backoff_policy or "", "")
         _status = (f"⏱️ {_wait_reason}.{f' Resets in {_reset}.' if _reset else ''} Waiting {wait_time:.1f}s "
                    f"(attempt {retry_count + 1}/{max_retries}){_policy_note}...")
-        _announce_now = _backoff_policy == "zai_coding_overload_long"
+        _announce_now = _backoff_policy == "vendorbl_coding_overload_long"
     else:
         _status = f"⏳ Retrying in {wait_time:.1f}s (attempt {retry_count}/{max_retries})..."
         # A 5xx Retry-After can reach the cap; buffering it would leave the user silent for minutes.
@@ -1557,10 +1557,10 @@ def validate_response_shape(agent: Any, response: Any) -> tuple[bool, list[str]]
             f"api_mode={agent.api_mode} provider={agent.provider}",
         )
         return True, ["response.output is empty"]
-    if agent.api_mode == "anthropic_messages":
+    if agent.api_mode == "vendora_messages":
         detail = "response.content invalid (not a non-empty list)"
-    elif agent.api_mode == "bedrock_converse":
-        detail = "Bedrock response invalid (no output or choices)"
+    elif agent.api_mode == "vendorn_converse":
+        detail = "Vendorn response invalid (no output or choices)"
     elif not hasattr(response, 'choices'):
         detail = "response has no 'choices' attribute"
     elif response.choices is None:
@@ -1585,7 +1585,7 @@ def describe_invalid_response(agent: Any, response: Any, api_duration: float) ->
     elif response and hasattr(response, 'message') and response.message:
         error_msg = str(response.message)
 
-    # OpenRouter often returns the actual model used.
+    # Vendorc often returns the actual model used.
     if provider_name == "Unknown" and response and hasattr(response, 'model') and response.model:
         provider_name = f"model={response.model}"
 
@@ -1648,7 +1648,7 @@ class ClassifiedErrorVerdict:
     provider_overflow_recovery_pending: bool
     is_rate_limited: bool
     wrapped_output_cap_budget: Optional[int]
-    is_zai_coding_overload: bool
+    is_vendorbl_coding_overload: bool
 
 
 _RATE_LIMIT_REASONS = frozenset({
@@ -1677,7 +1677,7 @@ def _cap_long_context_tier(agent: Any) -> int:
             compressor._context_probed = True
             compressor._context_probe_persistable = False
         agent._buffer_vprint(
-            f"⚠️  Anthropic long-context tier "
+            f"⚠️  Vendora long-context tier "
             f"requires extra usage — reducing context: "
             f"{old_ctx:,} → {_LONG_CONTEXT_TIER_CAP:,} tokens"
         )
@@ -1774,7 +1774,7 @@ def route_classified_error(
     effective_task_id: Any,
 ) -> ClassifiedErrorVerdict:
     """Ordered (load-bearing) recovery steps between classification and overflow handling:
-    compaction-disabled overflow → terminal error (output-cap errors exempt); Anthropic
+    compaction-disabled overflow → terminal error (output-cap errors exempt); Vendora
     long-context tier 429 → cap at 200k and compress; eager fallback for rate-limit/billing
     (immediately) and transport failures (after 1 retry) unless credential-pool rotation may
     still recover (upstream-aggregator 429s always fall back); persistent 401/403 → fallback
@@ -1786,7 +1786,7 @@ def route_classified_error(
     _provider_overflow_recovery_pending = False
     is_rate_limited = False
     _wrapped_output_cap_budget = None
-    _is_zai_coding_overload = False
+    _is_vendorbl_coding_overload = False
     status_code = getattr(api_error, "status_code", None)
 
     def _verdict(action: str, result: Optional[dict[str, Any]] = None) -> ClassifiedErrorVerdict:
@@ -1797,7 +1797,7 @@ def route_classified_error(
             compression_attempts=compression_attempts,
             provider_overflow_recovery_pending=_provider_overflow_recovery_pending,
             is_rate_limited=is_rate_limited, wrapped_output_cap_budget=_wrapped_output_cap_budget,
-            is_zai_coding_overload=_is_zai_coding_overload,
+            is_vendorbl_coding_overload=_is_vendorbl_coding_overload,
         )
 
     def _fallback_break() -> ClassifiedErrorVerdict:
@@ -1838,7 +1838,7 @@ def route_classified_error(
             "compaction_disabled": True,
         }, "context_overflow", False))
 
-    # Anthropic 429 "Extra usage is required for long context requests" is a
+    # Vendora 429 "Extra usage is required for long context requests" is a
     # subscription-tier limit, not transient: cap at 200k and compress.
     if classified.reason == FailoverReason.long_context_tier:
         old_ctx = _cap_long_context_tier(agent)
@@ -1897,9 +1897,9 @@ def route_classified_error(
     _is_transport_failure = classified.reason in _TRANSPORT_FAILURE_REASONS
     # Z.AI overload 429s classify `overloaded`, which `is_rate_limited` excludes. Detect
     # directly so the long backoff runs, and raise the ceiling to reach it.
-    _is_zai_coding_overload = is_zai_coding_overload_error(base_url=str(base_url), model=model, error=api_error)
-    if _is_zai_coding_overload:
-        max_retries = max(max_retries, zai_coding_overload_retry_ceiling())
+    _is_vendorbl_coding_overload = is_vendorbl_coding_overload_error(base_url=str(base_url), model=model, error=api_error)
+    if _is_vendorbl_coding_overload:
+        max_retries = max(max_retries, vendorbl_coding_overload_retry_ceiling())
     _err_ctx = getattr(classified, "error_context", None) or {}
     _should_fallback = (
         (is_rate_limited and _wrapped_output_cap_budget is None)

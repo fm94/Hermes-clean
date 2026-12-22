@@ -22,7 +22,7 @@ load_hermes_dotenv(hermes_home=_env_path.parent, project_env=PROJECT_ROOT / ".en
 from hermes_cli.colors import Colors, color
 from hermes_cli.doctor_report import Finding, _section, check_bool, check_info, doctor_check, warn_on_error
 from hermes_cli.doctor_connectivity import (
-    _has_healthy_oauth_fallback_for_apikey_provider, bedrock_is_configured_provider, build_probes, run_probes,
+    _has_healthy_oauth_fallback_for_apikey_provider, vendorn_is_configured_provider, build_probes, run_probes,
 )
 from hermes_cli.doctor_tools import _safe_which
 
@@ -33,7 +33,7 @@ from hermes_cli.doctor_config import (
     _check_env_file,
     _check_mcp_security,
     _check_relay_plugins,
-    _check_xai_retirement,
+    _check_vendorf_retirement,
     _check_retired_primary_model,
     _check_retired_session_reset,
 )
@@ -73,17 +73,17 @@ from hermes_cli.doctor_state import (
 def _check_auth_providers(should_fix: bool, f: Finding) -> None:
     """Refresh-free OAuth status snapshot (doctor must never trigger a token refresh)."""
     with warn_on_error("Auth provider status", "(could not check: {e})"):
-        from hermes_cli.auth import get_nous_auth_status_local, get_codex_auth_status, get_minimax_oauth_auth_status
+        from hermes_cli.auth import get_nous_auth_status_local, get_codex_auth_status, get_vendorak_oauth_auth_status
         _login_row("Nous Portal auth", get_nous_auth_status_local())
         # Native OAuth is Hermes' own device-code flow; the Codex CLI only imports existing ~/.codex/auth.json
         # tokens, so the hint sits under the Codex row (not as another provider's remedy).
-        if not _login_row("OpenAI Codex auth", get_codex_auth_status(), show_error=True) and not _safe_which("codex"):
+        if not _login_row("Vendorac auth", get_codex_auth_status(), show_error=True) and not _safe_which("codex"):
             check_info("codex CLI not installed (optional — only required to import tokens from an existing Codex CLI login)")
-        minimax_status = get_minimax_oauth_auth_status()
-        _login_row("MiniMax OAuth", minimax_status, f"(logged in, region={minimax_status.get('region', 'global')})")
-    with warn_on_error(""):  # xAI OAuth separately, so an import failure cannot disrupt the rows already printed
-        from hermes_cli.auth import get_xai_oauth_auth_status
-        _login_row("xAI OAuth", get_xai_oauth_auth_status() or {}, show_error=True)
+        vendorak_status = get_vendorak_oauth_auth_status()
+        _login_row("Vendorak OAuth", vendorak_status, f"(logged in, region={vendorak_status.get('region', 'global')})")
+    with warn_on_error(""):  # vendorf OAuth separately, so an import failure cannot disrupt the rows already printed
+        from hermes_cli.auth import get_vendorf_oauth_auth_status
+        _login_row("vendorf OAuth", get_vendorf_oauth_auth_status() or {}, show_error=True)
 
 
 def _login_row(label: str, status: dict, ok_detail: str = "(logged in)", show_error: bool = False) -> bool:
@@ -100,9 +100,9 @@ def _check_api_connectivity(should_fix: bool, f: Finding) -> None:
     probes = build_probes()
     # Single status line so users see something happening; ``\r`` clears it once results land.
     print(f"  {color(f'Running {len(probes)} connectivity checks in parallel…', Colors.DIM)}", end="", flush=True)
-    # IMDS stays off (a multi-second timeout off EC2) unless Bedrock is the provider or a fallback: an EC2 instance
+    # IMDS stays off (a multi-second timeout off EC2) unless Vendorn is the provider or a fallback: an EC2 instance
     # role is then the credential, and a credential from env or a profile is found before boto3 ever asks IMDS.
-    results = run_probes(probes, aws_imds=bedrock_is_configured_provider())
+    results = run_probes(probes, aws_imds=vendorn_is_configured_provider())
     print("\r" + " " * 70 + "\r", end="")
     for r in results:
         for glyph, label, detail in r.lines:
@@ -119,7 +119,7 @@ DOCTOR_CHECKS = (
     ('Configuration Files', _check_env_file),
     (None, _check_config_file), (None, _check_config_drift),
     ('Retired Model', _check_retired_primary_model),
-    ('xAI Model Retirement (May 15, 2026)', _check_xai_retirement),
+    ('vendorf Model Retirement (May 15, 2026)', _check_vendorf_retirement),
     ('Session Reset (timers removed Sep 7, 2026)', _check_retired_session_reset),
     ('Auth Providers', _check_auth_providers), ('Dashboard Sign-in', _check_dashboard_sign_in),
     ('Directory Structure', _check_directory_structure), (None, _check_state_db), (None, _check_cron_store),

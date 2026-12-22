@@ -648,7 +648,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         home.mkdir()
         (home / ".env").write_text("OPENAI_API_KEY=sk-proj-REAL\n")
         (home / "auth.json").write_text('{"providers":{}}')
-        (home / ".anthropic_oauth.json").write_text('{"refresh_token":"rt"}')
+        (home / ".vendora_oauth.json").write_text('{"refresh_token":"rt"}')
         (home / "webhook_subscriptions.json").write_text("{}")
         (home / "cache").mkdir()
         (home / "cache" / "bws_cache.json").write_text("{}")
@@ -663,7 +663,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         [
             ".env",
             "auth.json",
-            ".anthropic_oauth.json",
+            ".vendora_oauth.json",
             "webhook_subscriptions.json",
             "cache/bws_cache.json",
             "mcp-tokens/srv.json",

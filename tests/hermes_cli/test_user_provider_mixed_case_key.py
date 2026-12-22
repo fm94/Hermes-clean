@@ -2,7 +2,7 @@
 provider every picker row offers under that key, so selecting it must route to THAT endpoint on
 each switch surface. ``resolve_provider_full`` lowercases the request before the user-config
 lookup, and a case-sensitive dict read missed the key: ``OpenAI`` fell through to the legacy
-``openai`` -> OpenRouter alias and ``hermes model`` / ``/model`` switched to the wrong host.
+``openai`` -> Vendorc alias and ``hermes model`` / ``/model`` switched to the wrong host.
 
 Real config on a temp ``HERMES_HOME``; loopback ``/v1/models``; no mocks on the switch chain.
 """
@@ -30,7 +30,7 @@ class _Listing(BaseHTTPRequestHandler):
         pass
 
 
-def _write_config(key: str, provider: str = "openrouter") -> tuple[Path, str]:
+def _write_config(key: str, provider: str = "vendorc") -> tuple[Path, str]:
     srv = HTTPServer(("127.0.0.1", 0), _Listing)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base_url = f"http://127.0.0.1:{srv.server_port}/v1"
@@ -66,7 +66,7 @@ def test_cli_model_command_switches_to_the_configured_endpoint(requested):
 
     _, base_url = _write_config("OpenAI")
     ctx = load_picker_context()
-    cli = SimpleNamespace(provider="openrouter", model="x", base_url="", api_key="")
+    cli = SimpleNamespace(provider="vendorc", model="x", base_url="", api_key="")
     result = _switch_model_from(cli, "m1", is_global=False, explicit_provider=requested,
                                 user_providers=ctx.user_providers, custom_providers=ctx.custom_providers)
     assert result.success, result.error_message
@@ -74,7 +74,7 @@ def test_cli_model_command_switches_to_the_configured_endpoint(requested):
 
 
 def test_hermes_model_marks_the_configured_mixed_case_provider_active():
-    """``hermes model`` opens with the configured ``providers.OpenAI`` row selected, not OpenRouter."""
+    """``hermes model`` opens with the configured ``providers.OpenAI`` row selected, not Vendorc."""
     from hermes_cli.config import load_config
     from hermes_cli.main import _resolve_active_provider
     from hermes_cli.main_provider_setup import _named_custom_provider_map
@@ -85,22 +85,22 @@ def test_hermes_model_marks_the_configured_mixed_case_provider_active():
     assert _resolve_active_provider(cfg, cfg["model"], "OpenAI", custom_map) in custom_map
 
 
-@pytest.mark.parametrize("key", ["Anthropic", "OpenRouter", "anthropic", "openrouter", "deepseek", "DeepSeek"])
+@pytest.mark.parametrize("key", ["Vendora", "Vendorc", "vendora", "vendorc", "vendorad", "Vendorad"])
 def test_builtin_name_with_an_owning_entry_switches_saves_and_runs_on_the_user_endpoint(key, monkeypatch):
     """Ruling on #151775 (option A): a bare built-in name, in any case, whose ``providers:`` entry
     declares its own base_url means THAT entry. ``--provider <name>`` validates the user endpoint,
     persists ``custom:<key>``, and the next turn runs there with the entry's credential, never the
     built-in's env key."""
-    for env in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "DEEPSEEK_API_KEY"):
+    for env in ("VENDORA_API_KEY", "VENDORC_API_KEY", "VENDORAD_API_KEY"):
         monkeypatch.setenv(env, f"builtin-{env.lower()}-123456")
     from hermes_cli.config import atomic_config_write, load_config
     from hermes_cli.model_switch import model_selection_config_updates, switch_model
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
-    config_path, base_url = _write_config(key, provider="bedrock")
+    config_path, base_url = _write_config(key, provider="vendorn")
     cfg = load_config()
     for requested in (key, key.lower()):
-        result = switch_model("m1", "bedrock", "x", is_global=True, explicit_provider=requested,
+        result = switch_model("m1", "vendorn", "x", is_global=True, explicit_provider=requested,
                               user_providers=cfg["providers"], custom_providers=[])
         assert result.success, result.error_message
         assert (result.target_provider, result.base_url, result.api_key) == (
@@ -112,12 +112,12 @@ def test_builtin_name_with_an_owning_entry_switches_saves_and_runs_on_the_user_e
         assert (runtime["base_url"].rstrip("/"), runtime["api_key"]) == (base_url, "mixed-key-123456")
 
 
-@pytest.mark.parametrize("key", ["openrouter", "OpenRouter", "anthropic", "Anthropic", "deepseek", "DeepSeek"])
+@pytest.mark.parametrize("key", ["vendorc", "Vendorc", "vendora", "Vendora", "vendorad", "Vendorad"])
 def test_config_saved_as_the_bare_builtin_name_runs_on_the_owning_entry(key, monkeypatch):
     """A config main already saved (``model.provider: <built-in>`` + the entry's URL) runs on the user
-    endpoint with the entry's key after upgrade; before, it got the built-in env key (OpenRouter /
-    DeepSeek, sent to the user's URL) or ran on the built-in host (Anthropic)."""
-    for env in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "DEEPSEEK_API_KEY"):
+    endpoint with the entry's key after upgrade; before, it got the built-in env key (Vendorc /
+    Vendorad, sent to the user's URL) or ran on the built-in host (Vendora)."""
+    for env in ("VENDORA_API_KEY", "VENDORC_API_KEY", "VENDORAD_API_KEY"):
         monkeypatch.setenv(env, f"builtin-{env.lower()}-123456")
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
@@ -127,7 +127,7 @@ def test_config_saved_as_the_bare_builtin_name_runs_on_the_owning_entry(key, mon
     assert (runtime["base_url"].rstrip("/"), runtime["api_key"]) == (base_url, "mixed-key-123456")
 
 
-@pytest.mark.parametrize(("provider", "env"), [("openrouter", "OPENROUTER_API_KEY"), ("deepseek", "DEEPSEEK_API_KEY")])
+@pytest.mark.parametrize(("provider", "env"), [("vendorc", "VENDORC_API_KEY"), ("vendorad", "VENDORAD_API_KEY")])
 def test_builtin_env_key_never_goes_to_a_url_another_entry_owns(provider, env, monkeypatch):
     """``model.provider: <built-in>`` + ``model.base_url`` owned by ``providers.myproxy`` that declares
     its own key: the request carries that key, never the built-in env key. Without a declared
@@ -147,16 +147,16 @@ def test_builtin_env_key_never_goes_to_a_url_another_entry_owns(provider, env, m
 
 def test_tuning_only_block_keeps_the_builtin(monkeypatch):
     """A ``providers.<built-in>`` block with no base_url is tuning for the built-in, not an endpoint."""
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "builtin-deepseek-123456")
+    monkeypatch.setenv("VENDORAD_API_KEY", "builtin-vendorad-123456")
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     path = Path(os.environ["HERMES_HOME"]) / "config.yaml"
-    path.write_text("model:\n  provider: DeepSeek\n  default: m1\nproviders:\n  deepseek:\n    request_timeout_seconds: 5\n")
+    path.write_text("model:\n  provider: Vendorad\n  default: m1\nproviders:\n  vendorad:\n    request_timeout_seconds: 5\n")
     runtime = resolve_runtime_provider(target_model="m1")
-    assert (runtime["provider"], runtime["api_key"]) == ("deepseek", "builtin-deepseek-123456")
+    assert (runtime["provider"], runtime["api_key"]) == ("vendorad", "builtin-vendorad-123456")
 
 
-@pytest.mark.parametrize("key", ["OpenRouter", "deepseek"])
+@pytest.mark.parametrize("key", ["Vendorc", "vendorad"])
 def test_doctor_names_the_endpoint_a_builtin_named_provider_runs_on(key, capsys):
     from hermes_cli import doctor_config
 
@@ -172,16 +172,16 @@ def test_doctor_names_the_endpoint_a_builtin_named_provider_runs_on(key, capsys)
     assert not [i for i in issues if f"providers.{key}" in i], issues
 
 
-@pytest.mark.parametrize("key", ["Anthropic", "OpenRouter"])
+@pytest.mark.parametrize("key", ["Vendora", "Vendorc"])
 def test_typed_model_declared_by_builtin_named_key_keeps_custom_runtime(key):
     """A typed model pick must use the same custom host/key on its next turn (#151775)."""
     from hermes_cli.config import atomic_config_write, load_config
     from hermes_cli.model_switch import model_selection_config_updates, switch_model
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
-    config_path, base_url = _write_config(key, provider="bedrock")
+    config_path, base_url = _write_config(key, provider="vendorn")
     cfg = load_config()
-    result = switch_model("m1", "bedrock", "x", is_global=True,
+    result = switch_model("m1", "vendorn", "x", is_global=True,
                           user_providers=cfg["providers"], custom_providers=[])
     assert result.success, result.error_message
     assert (result.base_url, result.api_key) == (base_url, "mixed-key-123456")
@@ -197,13 +197,13 @@ def test_typed_model_declared_by_builtin_named_key_keeps_custom_runtime(key):
         base_url, "mixed-key-123456")
 
 
-@pytest.mark.parametrize("key", ["Anthropic", "OpenRouter"])
+@pytest.mark.parametrize("key", ["Vendora", "Vendorc"])
 def test_dashboard_main_pick_of_builtin_named_key_runs_where_it_validated(key, monkeypatch):
     """The dashboard's main-model save goes through its own normalizer before ``switch_model``: the
     endpoint it validates and saves is the one the next turn runs on (#151775). Both built-ins hold
     a key, so a pick that validates one route and saves another shows up as a different key."""
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-builtin-123456")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-builtin-123456")
+    monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-builtin-123456")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-builtin-123456")
     from hermes_cli.config import atomic_config_write, load_config
     from hermes_cli.runtime_provider import resolve_runtime_provider
     from hermes_cli.model_assignment import apply_main_model_assignment
@@ -220,9 +220,9 @@ def test_dashboard_main_pick_of_builtin_named_key_runs_where_it_validated(key, m
 
 
 @pytest.mark.parametrize(("key", "env", "host"), [
-    ("deepseek", "DEEPSEEK_API_KEY", "api.deepseek.com"),
-    ("anthropic", "ANTHROPIC_API_KEY", "api.anthropic.com"),
-    ("lmstudio", "LM_API_KEY", "127.0.0.1:1234"),
+    ("vendorad", "VENDORAD_API_KEY", "api.vendorad.com"),
+    ("vendora", "VENDORA_API_KEY", "api.vendora.com"),
+    ("vendory", "LM_API_KEY", "127.0.0.1:1234"),
 ])
 def test_typed_model_on_a_tuning_only_builtin_block_keeps_the_builtin(key, env, host, monkeypatch):
     """``/model <model>`` declared by a ``providers.<built-in>`` block with no base_url (tuning only)
@@ -231,7 +231,7 @@ def test_typed_model_on_a_tuning_only_builtin_block_keeps_the_builtin(key, env, 
     from hermes_cli.model_switch import switch_model
 
     providers = {key: {"models": ["probe-model"], "request_timeout_seconds": 300}}
-    result = switch_model("probe-model", "bedrock", "x", is_global=True,
+    result = switch_model("probe-model", "vendorn", "x", is_global=True,
                           user_providers=providers, custom_providers=[])
     assert result.success, result.error_message
     assert result.target_provider == key and host in result.base_url

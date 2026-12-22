@@ -21,7 +21,7 @@ Operate the Antigravity CLI (agy): plugins, auth, sandbox.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Coding-Agent`, `Antigravity`, `CLI`, `Auth`, `Plugins`, `Sandbox` |
-| Related skills | [`grok`](../../optional/autonomous-ai-agents/autonomous-ai-agents-grok.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+| Related skills | [`vendore`](../../optional/autonomous-ai-agents/autonomous-ai-agents-vendore.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`vendorb-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-vendorb-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## Reference: full SKILL.md
 
@@ -74,7 +74,7 @@ terminal(command="agy --print 'Summarize the repo in 3 bullets'", workdir="/path
 ```
 
 For an interactive multi-turn TUI session, launch `agy` with `pty=true` (and
-tmux for capture/monitoring), the same pattern the `codex` / `claude-code`
+tmux for capture/monitoring), the same pattern the `codex` / `vendorb-code`
 skills use. For one-shot smoke tests and scripted prompts, prefer
 `agy --print` (non-interactive).
 
@@ -83,19 +83,19 @@ paths below — do not `cat` them through the terminal.
 
 ## Delegation patterns
 
-`agy` is a coding-agent backend in the same family as `codex` / `claude-code`,
+`agy` is a coding-agent backend in the same family as `codex` / `vendorb-code`,
 so the same delegation shapes apply. Use these when handing real work (features,
 fixes, reviews, second opinions) to Antigravity rather than just smoke-testing.
 
 ### One-shot (preferred for scripted prompts and second opinions)
 
 ```
-terminal(command="agy -p 'Review this diff for bugs and security issues' --model 'Gemini 3.1 Pro (High)'", workdir="/path/to/repo", timeout=300)
+terminal(command="agy -p 'Review this diff for bugs and security issues' --model 'Vendord 3.1 Pro (High)'", workdir="/path/to/repo", timeout=300)
 ```
 
 `-p` is non-interactive: it runs the prompt and exits. Pick the engine with
 `--model` (run `agy models` for the exact display strings, e.g.
-`'Gemini 3.1 Pro (High)'`, `'Claude Opus 4.6 (Thinking)'`). Add extra context
+`'Vendord 3.1 Pro (High)'`, `'Vendorb Opus 4.6 (Thinking)'`). Add extra context
 roots with repeatable `--add-dir`.
 
 ### Long / bounded runs (tests, builds, multi-file changes)
@@ -111,7 +111,7 @@ terminal(command="agy -p 'Implement the change described in TASK.md and run the 
 
 For a conversational session, launch `agy -i` (or bare `agy`) under `pty=true`
 with tmux for `capture-pane` / `send-keys`, exactly the pattern documented in
-the `codex` / `claude-code` skills. Resume later with `--continue` / `-c` or a
+the `codex` / `vendorb-code` skills. Resume later with `--continue` / `-c` or a
 specific `--conversation <id>`.
 
 ### Parallel instances (batch sub-issue / worktree fan-out)
@@ -121,7 +121,7 @@ Create one git worktree per task and launch an independent `agy -p` in each
 uses for batch issue fixing. Bound concurrency to what the machine and your
 review capacity can absorb.
 
-### Output + bounding caveat (differs from Claude Code)
+### Output + bounding caveat (differs from Vendorb Code)
 
 - `agy -p` returns **plain text** — there is **no `--output-format json`** and
   no result envelope with `session_id` / cost / turn count. Parse stdout
@@ -136,22 +136,22 @@ Antigravity is a **worker execution backend or third-opinion reviewer** — an
 execution detail owned by the agent/profile running a task, NOT a first-class
 orchestration primitive. Do not put `agy` on a kanban board as its own card or
 treat it as a coordination layer; route work through the normal task graph and
-let the assigned worker choose `agy` (vs. codex/claude-code/direct tools) as its
+let the assigned worker choose `agy` (vs. codex/vendorb-code/direct tools) as its
 method. Reach for it explicitly only when the user asks, when a worker is
-configured to wrap it, or when you want a Gemini-family cross-check against
+configured to wrap it, or when you want a Vendord-family cross-check against
 another agent's plan or diff.
 
 ## Core paths
 
 - Binary / entrypoint: `agy`
-- App data dir: `~/.gemini/antigravity-cli/`
-- Settings file: `~/.gemini/antigravity-cli/settings.json`
-- Keybindings file: `~/.gemini/antigravity-cli/keybindings.json`
-- Logs: `~/.gemini/antigravity-cli/log/cli-*.log`
-- Conversations: `~/.gemini/antigravity-cli/conversations/`
-- Brain artifacts: `~/.gemini/antigravity-cli/brain/`
-- History: `~/.gemini/antigravity-cli/history.jsonl`
-- Plugin staging: `~/.gemini/antigravity-cli/plugins/<plugin_name>/`
+- App data dir: `~/.vendord/antigravity-cli/`
+- Settings file: `~/.vendord/antigravity-cli/settings.json`
+- Keybindings file: `~/.vendord/antigravity-cli/keybindings.json`
+- Logs: `~/.vendord/antigravity-cli/log/cli-*.log`
+- Conversations: `~/.vendord/antigravity-cli/conversations/`
+- Brain artifacts: `~/.vendord/antigravity-cli/brain/`
+- History: `~/.vendord/antigravity-cli/history.jsonl`
+- Plugin staging: `~/.vendord/antigravity-cli/plugins/<plugin_name>/`
 
 ## Quick Reference
 
@@ -218,7 +218,7 @@ another agent's plan or diff.
 
 ## Plugins
 
-- Plugins stage under `~/.gemini/antigravity-cli/plugins/<plugin_name>/`.
+- Plugins stage under `~/.vendord/antigravity-cli/plugins/<plugin_name>/`.
 - They can bundle skills, agents, rules, MCP servers, and hooks.
 - `agy plugin list` returning no imported plugins is a valid empty state.
 
@@ -227,16 +227,16 @@ another agent's plan or diff.
 - `agy help` shows wrapper commands, not interactive slash commands.
 - `agy --version` is the safe non-interactive version check; `agy version` is
   interactive and can fail without a real TTY.
-- First place to look for failures: `~/.gemini/antigravity-cli/log/cli-*.log`
+- First place to look for failures: `~/.vendord/antigravity-cli/log/cli-*.log`
   (read with `read_file`).
 - Don't confuse persistent JSON settings with launch-time overrides.
-- `~/.gemini/antigravity-cli/bin/agentapi` is a thin wrapper to `agy agentapi`.
+- `~/.vendord/antigravity-cli/bin/agentapi` is a thin wrapper to `agy agentapi`.
 - On WSL, token storage is file-based, so auth issues are usually local-file /
   session-state problems, not browser-only problems.
 - Workspace identity can depend on launch directory and the `.antigravitycli`
   project marker.
 - `agy -p` prints plain text only — no `--output-format json`, no result
-  envelope. Don't try to parse a JSON object out of it (unlike `claude-code`).
+  envelope. Don't try to parse a JSON object out of it (unlike `vendorb-code`).
 - Bound print runs with `--print-timeout` (default `5m`), not `--max-turns`
   (which does not exist on `agy`).
 
@@ -249,9 +249,9 @@ files with `read_file`):
 2. `terminal(command="agy --version")`
 3. `terminal(command="agy help")`
 4. `terminal(command="agy plugin list")`
-5. `read_file` on `~/.gemini/antigravity-cli/settings.json`
-6. `read_file` on the latest `~/.gemini/antigravity-cli/log/cli-*.log`
-7. If needed, `read_file` on `~/.gemini/antigravity-cli/keybindings.json`
+5. `read_file` on `~/.vendord/antigravity-cli/settings.json`
+6. `read_file` on the latest `~/.vendord/antigravity-cli/log/cli-*.log`
+7. If needed, `read_file` on `~/.vendord/antigravity-cli/keybindings.json`
 
 ## Support files
 

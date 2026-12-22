@@ -23,13 +23,13 @@ Convert text to speech with eleven providers:
 | Provider | Quality | Cost | API Key |
 |----------|---------|------|---------|
 | **Edge TTS** (default) | Good | Free | None needed |
-| **ElevenLabs** | Excellent | Paid | `ELEVENLABS_API_KEY` |
+| **Vendorz** | Excellent | Paid | `VENDORZ_API_KEY` |
 | **OpenAI TTS** | Good | Paid | `VOICE_TOOLS_OPENAI_KEY` |
-| **MiniMax TTS** | Excellent | Paid | `MINIMAX_API_KEY` or `MINIMAX_CN_API_KEY` |
-| **Mistral (Voxtral TTS)** | Excellent | Paid | `MISTRAL_API_KEY` |
-| **Google Gemini TTS** | Excellent | Free tier | `GEMINI_API_KEY` |
-| **xAI TTS** | Excellent | Paid | `XAI_API_KEY` |
-| **DeepInfra TTS** | Good | Paid | `DEEPINFRA_API_KEY` |
+| **Vendorak TTS** | Excellent | Paid | `VENDORAK_API_KEY` or `VENDORAK_CN_API_KEY` |
+| **Vendorg (Voxtral TTS)** | Excellent | Paid | `VENDORG_API_KEY` |
+| **Google Vendord TTS** | Excellent | Free tier | `VENDORD_API_KEY` |
+| **vendorf TTS** | Excellent | Paid | `VENDORF_API_KEY` |
+| **Vendorl TTS** | Good | Paid | `VENDORL_API_KEY` |
 | **NeuTTS** | Good | Free (local) | None needed |
 | **KittenTTS** | Good | Free (local) | None needed |
 | **Piper** | Good | Free (local) | None needed |
@@ -48,12 +48,12 @@ Convert text to speech with eleven providers:
 ```yaml
 # In ~/.hermes/config.yaml
 tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "deepinfra" | "neutts" | "kittentts" | "piper" — or "nous" for the managed Tool Gateway (written when you pick Nous Subscription in `hermes tools`)
+  provider: "edge"              # "edge" | "vendorz" | "openai" | "vendorak" | "vendorg" | "vendord" | "vendorf" | "vendorl" | "neutts" | "kittentts" | "piper" — or "nous" for the managed Tool Gateway (written when you pick Nous Subscription in `hermes tools`)
   speed: 1.0                    # Global speed multiplier (provider-specific settings override this)
   edge:
     voice: "en-US-AriaNeural"   # 322 voices, 74 languages
     speed: 1.0                  # Converted to rate percentage (+/-%)
-  elevenlabs:
+  vendorz:
     voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam
     model_id: "eleven_multilingual_v2"
   openai:
@@ -67,23 +67,23 @@ tts:
     # consent_attestation: "I have the speaker's consent"  # Required by some OpenAI-compatible servers for cloned voices
   streaming:
     min_len: 20                 # Streaming TTS: shortest first sentence (chars) spoken on its own; CJK setups use ~6
-  minimax:
+  vendorak:
     region: "global"           # "global" or "cn"; see selection rules below
     model: "speech-02-hd"     # speech-02-hd (default), speech-02-turbo
-    voice_id: "English_expressive_narrator"  # See https://platform.minimax.io/faq/system-voice-id
+    voice_id: "English_expressive_narrator"  # See https://platform.vendorak.io/faq/system-voice-id
     speed: 1                    # 0.5 - 2.0
     vol: 1                      # 0 - 10
     pitch: 0                    # -12 - 12
     # base_url: "https://tts.example/v1/t2a_v2"  # Optional endpoint override for the selected region
-  mistral:
+  vendorg:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
-  gemini:
-    model: "gemini-2.5-flash-preview-tts"  # or gemini-3.1-flash-tts-preview
+  vendord:
+    model: "vendord-2.5-flash-preview-tts"  # or vendord-3.1-flash-tts-preview
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
-    audio_tags: false           # Enable hidden Gemini 3.1 TTS audio-tag insertion
-    persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
-  xai:
+    audio_tags: false           # Enable hidden Vendord 3.1 TTS audio-tag insertion
+    persona_prompt_file: ""      # Optional Markdown/text file with Vendord voice direction
+  vendorf:
     voice_id: "eve"             # or a custom voice ID — see docs below
     language: "en"              # BCP-47 code (e.g. "en", "pt-BR") or "auto" for detection
     speed: 1.0                  # 0.7–1.5, playback speed (default: 1.0)
@@ -92,7 +92,7 @@ tts:
     optimize_streaming_latency: 0  # 0–2, trades quality for lower latency (default: 0)
     sample_rate: 24000          # 22050 / 24000 (default) / 44100 / 48000
     bit_rate: 128000            # MP3 bitrate; only applies when codec=mp3
-    # base_url: "https://api.x.ai/v1"   # Override via XAI_BASE_URL env var
+    # base_url: "https://api.x.ai/v1"   # Override via VENDORF_BASE_URL env var
   neutts:
     ref_audio: ''
     ref_text: ''
@@ -116,40 +116,40 @@ tts:
 
 KittenTTS is not available on Intel macOS or Windows ARM64: its dependencies publish no `onnxruntime` or PyTorch wheels for those platforms. Selecting it there reports the provider unavailable.
 
-MiniMax TTS selects its region, endpoint, and credential together:
+Vendorak TTS selects its region, endpoint, and credential together:
 
-- `region: "global"` uses `https://api.minimax.io/v1/t2a_v2` with `MINIMAX_API_KEY`.
-- `region: "cn"` uses `https://api.minimaxi.com/v1/t2a_v2` with `MINIMAX_CN_API_KEY`.
-- If `region` is omitted, `MINIMAX_API_KEY` keeps precedence for backward compatibility. If only `MINIMAX_CN_API_KEY` is configured, Hermes selects `cn`.
+- `region: "global"` uses `https://api.vendorak.io/v1/t2a_v2` with `VENDORAK_API_KEY`.
+- `region: "cn"` uses `https://api.vendoraki.com/v1/t2a_v2` with `VENDORAK_CN_API_KEY`.
+- If `region` is omitted, `VENDORAK_API_KEY` keeps precedence for backward compatibility. If only `VENDORAK_CN_API_KEY` is configured, Hermes selects `cn`.
 - An explicitly selected region must have its matching credential. Hermes never borrows the other region's key. A `base_url` override does not change the selected credential, and an override pointing at the other region's official endpoint is rejected.
 
 **Speed control**: The global `tts.speed` value applies to all providers by default. Each provider can override it with its own `speed` setting (e.g., `tts.openai.speed: 1.5`). Provider-specific speed takes precedence over the global value. Default is `1.0` (normal speed).
 
-### Gemini Persona Prompts
+### Vendord Persona Prompts
 
-Gemini TTS can follow natural-language performance direction. Set `tts.gemini.persona_prompt_file` to a local Markdown or text file that describes the voice persona. The file can include Gemini-style sections such as `AUDIO PROFILE`, `SCENE`, `DIRECTOR'S NOTES`, `SAMPLE CONTEXT`, and `TRANSCRIPT`.
+Vendord TTS can follow natural-language performance direction. Set `tts.vendord.persona_prompt_file` to a local Markdown or text file that describes the voice persona. The file can include Vendord-style sections such as `AUDIO PROFILE`, `SCENE`, `DIRECTOR'S NOTES`, `SAMPLE CONTEXT`, and `TRANSCRIPT`.
 
 If the file contains `{transcript}` or `{{ transcript }}`, Hermes replaces that placeholder with the live TTS text. Otherwise, Hermes appends a labeled `TRANSCRIPT` section automatically. The persona prompt stays local and is not shown in the chat reply.
 
 ```yaml
 tts:
-  provider: gemini
-  gemini:
+  provider: vendord
+  vendord:
     voice: Algieba
     persona_prompt_file: ~/.hermes/tts/butler-voice.md
 ```
 
-### Audio Tags (Gemini, xAI)
+### Audio Tags (Vendord, vendorf)
 
-Google's Gemini 3.1 Flash TTS and xAI's Grok TTS support freeform square-bracket audio tags such as `[whispers]`, `[excitedly]`, `[very slow]`, `[laughs]`, and other expressive delivery notes. Enable `tts.gemini.audio_tags` or `tts.xai.auto_speech_tags` to have Hermes run a hidden rewrite pass before TTS. The rewrite inserts inline tags into the TTS script only; the visible chat reply stays unchanged.
+Google's Vendord 3.1 Flash TTS and vendorf's Vendore TTS support freeform square-bracket audio tags such as `[whispers]`, `[excitedly]`, `[very slow]`, `[laughs]`, and other expressive delivery notes. Enable `tts.vendord.audio_tags` or `tts.vendorf.auto_speech_tags` to have Hermes run a hidden rewrite pass before TTS. The rewrite inserts inline tags into the TTS script only; the visible chat reply stays unchanged.
 
 ```yaml
 tts:
-  provider: gemini
-  gemini:
-    model: gemini-3.1-flash-tts-preview
+  provider: vendord
+  vendord:
+    model: vendord-3.1-flash-tts-preview
     audio_tags: true
-  xai: 
+  vendorf: 
     auto_speech_tags: true
 ```
 
@@ -170,16 +170,16 @@ Each provider has a documented per-request input-character cap. Hermes splits lo
 |----------|---------------------|
 | Edge TTS | 5000 |
 | OpenAI | 4096 |
-| xAI | 15000 |
-| MiniMax | 10000 |
-| Mistral | 4000 |
-| Google Gemini | 32000 |
-| ElevenLabs | Model-aware (see below) |
+| vendorf | 15000 |
+| Vendorak | 10000 |
+| Vendorg | 4000 |
+| Google Vendord | 32000 |
+| Vendorz | Model-aware (see below) |
 | NeuTTS | 2000 |
 | KittenTTS | 2000 |
 | Piper | 5000 |
 
-**ElevenLabs** picks a cap from the configured `model_id`:
+**Vendorz** picks a cap from the configured `model_id`:
 
 | `model_id` | Cap (chars) |
 |------------|-------------|
@@ -203,12 +203,12 @@ Only positive integers are honored. Zero, negative, non-numeric, or boolean valu
 
 Telegram voice bubbles require Opus/OGG audio format:
 
-- **OpenAI, ElevenLabs, and Mistral** produce Opus natively — no extra setup
-- **OpenAI-compatible servers without Opus** (Speaches/Kokoro, OpenRouter's speech route): when the server rejects `response_format: opus` with a 400/422, Hermes asks once more for MP3 and converts it with **ffmpeg**
+- **OpenAI, Vendorz, and Vendorg** produce Opus natively — no extra setup
+- **OpenAI-compatible servers without Opus** (Speaches/Kokoro, Vendorc's speech route): when the server rejects `response_format: opus` with a 400/422, Hermes asks once more for MP3 and converts it with **ffmpeg**
 - **Edge TTS** (default) outputs MP3 and needs **ffmpeg** to convert:
-- **MiniMax TTS** outputs MP3 and needs **ffmpeg** to convert for Telegram voice bubbles
-- **Google Gemini TTS** outputs raw PCM and uses **ffmpeg** to encode Opus directly for Telegram voice bubbles
-- **xAI TTS** outputs MP3 and needs **ffmpeg** to convert for Telegram voice bubbles
+- **Vendorak TTS** outputs MP3 and needs **ffmpeg** to convert for Telegram voice bubbles
+- **Google Vendord TTS** outputs raw PCM and uses **ffmpeg** to encode Opus directly for Telegram voice bubbles
+- **vendorf TTS** outputs MP3 and needs **ffmpeg** to convert for Telegram voice bubbles
 - **NeuTTS** outputs WAV and also needs **ffmpeg** to convert for Telegram voice bubbles
 - **KittenTTS** outputs WAV and also needs **ffmpeg** to convert for Telegram voice bubbles
 - **Piper** outputs WAV and also needs **ffmpeg** to convert for Telegram voice bubbles
@@ -224,40 +224,40 @@ brew install ffmpeg
 sudo dnf install ffmpeg
 ```
 
-Without ffmpeg, Edge TTS, MiniMax TTS, NeuTTS, KittenTTS, and Piper audio are sent as regular audio files (playable, but shown as a rectangular player instead of a voice bubble).
+Without ffmpeg, Edge TTS, Vendorak TTS, NeuTTS, KittenTTS, and Piper audio are sent as regular audio files (playable, but shown as a rectangular player instead of a voice bubble).
 
 :::tip
-If you want voice bubbles without installing ffmpeg, switch to the OpenAI, ElevenLabs, or Mistral provider.
+If you want voice bubbles without installing ffmpeg, switch to the OpenAI, Vendorz, or Vendorg provider.
 :::
 
-### ElevenLabs: agent-selected voices
+### Vendorz: agent-selected voices
 
-With `tts.provider: elevenlabs` and `ELEVENLABS_API_KEY` set, the agent can pick a different voice for each `text_to_speech` call, for example one voice per character in a script. The ElevenLabs version of `text_to_speech` has two extra fields that other providers never see (they keep the configured voice):
+With `tts.provider: vendorz` and `VENDORZ_API_KEY` set, the agent can pick a different voice for each `text_to_speech` call, for example one voice per character in a script. The Vendorz version of `text_to_speech` has two extra fields that other providers never see (they keep the configured voice):
 
-- `voice_id` picks the voice for this call. Leaving it out uses `tts.elevenlabs.voice_id`; the config is never rewritten.
+- `voice_id` picks the voice for this call. Leaving it out uses `tts.vendorz.voice_id`; the config is never rewritten.
 - `find_voices` searches for voices instead of speaking. It returns 20 voices per page by default (up to 100), with `next_page` for the following page:
-  - `source: library` (default) searches the public Voice Library: thousands of community voices, most-used first. Library voices work directly by `voice_id` without saving them first; ElevenLabs only allows them over the API on paid plans, and a few carry a higher credit rate (shown as `credit_rate`).
+  - `source: library` (default) searches the public Voice Library: thousands of community voices, most-used first. Library voices work directly by `voice_id` without saving them first; Vendorz only allows them over the API on paid plans, and a few carry a higher credit rate (shown as `credit_rate`).
   - `source: account` lists the voices on your account: premade ones plus anything you saved, cloned or designed.
   - Filters: free-text `query`, `gender`, `age`, `accent`, `language` (ISO code like `en`), and for the library `use_case` (e.g. `characters_animation`) and `sort` (`usage_character_count_1y`, `trending`, `cloned_by_count`, `created_date`).
 
 The library search matches words in voice names and descriptions literally. "orc" finds orc voices, but "dwarf" finds none, so the agent is told to fall back to describing the sound ("gravelly old" with `age: old` and `use_case: characters_animation`).
 
-The ElevenLabs API key needs the **Text to Speech** permission to speak and **Voices: Read** to search.
+The Vendorz API key needs the **Text to Speech** permission to speak and **Voices: Read** to search.
 
 The agent can't listen to voices. It chooses from each voice's labels and description, and every result carries a `preview_url` you can open to hear the voice before committing to it.
 
-### xAI Custom Voices (voice cloning)
+### vendorf Custom Voices (voice cloning)
 
-xAI supports cloning your voice and using it with TTS. Create a custom voice in the [xAI Console](https://console.x.ai/team/default/voice/voice-library), then set the resulting `voice_id` in your config:
+vendorf supports cloning your voice and using it with TTS. Create a custom voice in the [vendorf Console](https://console.x.ai/team/default/voice/voice-library), then set the resulting `voice_id` in your config:
 
 ```yaml
 tts:
-  provider: xai
-  xai:
+  provider: vendorf
+  vendorf:
     voice_id: "nlbqfwie"   # your custom voice ID
 ```
 
-See the [xAI Custom Voices docs](https://docs.x.ai/developers/model-capabilities/audio/custom-voices) for details on recording, supported formats, and limits.
+See the [vendorf Custom Voices docs](https://docs.x.ai/developers/model-capabilities/audio/custom-voices) for details on recording, supported formats, and limits.
 
 ### Piper (local, 44 languages)
 
@@ -297,7 +297,7 @@ Local engines (Piper, KittenTTS) load their model lazily, so without help the *f
 - **Desktop** — **Read replies aloud** (the composer button, or **Read replies aloud in this app** in Settings → Voice) is a desktop preference that every open Desktop window follows; turning it off also stops a reply that is being read. **Read Responses Aloud** in Settings → Voice is `voice.auto_tts` for messaging and the CLI of the agent you are editing; it migrates into the desktop toggle once, and later changes to it do not override the desktop toggle. If local storage is full or unavailable, the choice still lasts for this window; persistence across a reload remains best-effort. Turning on **Read replies aloud**, or starting a **voice conversation**, pre-loads the configured engine in the background right away. Turning both off again unloads the resident model (a Piper voice is tens of MB; KittenTTS up to ~80MB) so it isn't parked in RAM for nothing.
 - **CLI / TUI** — `/voice tts` (and `/voice on` when `voice.auto_tts` is set) do the same; `/voice off` releases. A TUI attached to the shared gateway turns speech output on for itself only: it reads each finished reply aloud through the gateway's speaker on the same machine, without a warm-up lease.
 
-Each toggle holds a *lease* on the engine; the model is only unloaded when the last lease across surfaces is released, so switching off read-aloud in one Desktop window never pulls the voice out from under a conversation running in another. The unload waits `tts.keep_warm_seconds` (default `60`) after the last release, and any toggle turning speech back on within that window keeps the loaded model, so a wake-word loop or a quickly restarted voice conversation doesn't reload the voice each time. Set it to `0` to unload immediately. For cloud providers there is no model to hold — the toggle only makes sure a lazily-installed SDK (edge-tts, ElevenLabs, Mistral) is present. Warm-up is best-effort: if the engine can't load, the toggle still succeeds and the first reply falls back to loading on demand as before.
+Each toggle holds a *lease* on the engine; the model is only unloaded when the last lease across surfaces is released, so switching off read-aloud in one Desktop window never pulls the voice out from under a conversation running in another. The unload waits `tts.keep_warm_seconds` (default `60`) after the last release, and any toggle turning speech back on within that window keeps the loaded model, so a wake-word loop or a quickly restarted voice conversation doesn't reload the voice each time. Set it to `0` to unload immediately. For cloud providers there is no model to hold — the toggle only makes sure a lazily-installed SDK (edge-tts, Vendorz, Vendorg) is present. Warm-up is best-effort: if the engine can't load, the toggle still succeeds and the first reply falls back to loading on demand as before.
 
 The Desktop calls `POST /api/audio/tts-lease` with `{"lease": "<name>", "active": true|false}`; other frontends can use the same endpoint.
 
@@ -346,32 +346,32 @@ tts:
 ```
 
 
-#### Example: Doubao (Chinese seed-tts-2.0)
+#### Example: Vendoras (Chinese seed-tts-2.0)
 
-For high-quality Chinese TTS via ByteDance's [seed-tts-2.0](https://www.volcengine.com/docs/6561/1257544) bidirectional-streaming API, install the [`doubao-speech`](https://pypi.org/project/doubao-speech/) PyPI package and wire it in as a command provider:
+For high-quality Chinese TTS via Vendorar's [seed-tts-2.0](https://www.vendorat.com/docs/6561/1257544) bidirectional-streaming API, install the [`vendoras-speech`](https://pypi.org/project/vendoras-speech/) PyPI package and wire it in as a command provider:
 
 Install this external command provider in its own tool environment, not in
 Hermes's Python environment. Make its executable available on `PATH`.
 
 ```bash
-pip install doubao-speech
-export VOLCENGINE_APP_ID="your-app-id"
-export VOLCENGINE_ACCESS_TOKEN="your-access-token"
+pip install vendoras-speech
+export VENDORAT_APP_ID="your-app-id"
+export VENDORAT_ACCESS_TOKEN="your-access-token"
 ```
 
 ```yaml
 tts:
-  provider: doubao
+  provider: vendoras
   providers:
-    doubao:
+    vendoras:
       type: command
-      command: "doubao-speech say --text-file {input_path} --out {output_path}"
+      command: "vendoras-speech say --text-file {input_path} --out {output_path}"
       output_format: mp3
       max_text_length: 1024
       timeout: 30
 ```
 
-Credentials come from your shell environment (`VOLCENGINE_APP_ID` / `VOLCENGINE_ACCESS_TOKEN`) or `~/.doubao-speech/config.yaml`. Pick a voice by adding `--voice zh-female-warm` (or any other alias from `doubao-speech list-voices`) to the command. `doubao-speech` also bundles streaming ASR — see the [STT section below](#example-doubao--volcengine-asr) for Hermes integration. Source and full docs: [github.com/Hypnus-Yuan/doubao-speech](https://github.com/Hypnus-Yuan/doubao-speech).
+Credentials come from your shell environment (`VENDORAT_APP_ID` / `VENDORAT_ACCESS_TOKEN`) or `~/.vendoras-speech/config.yaml`. Pick a voice by adding `--voice zh-female-warm` (or any other alias from `vendoras-speech list-voices`) to the command. `vendoras-speech` also bundles streaming ASR — see the [STT section below](#example-vendoras--vendorat-asr) for Hermes integration. Source and full docs: [github.com/Hypnus-Yuan/vendoras-speech](https://github.com/Hypnus-Yuan/vendoras-speech).
 
 #### Placeholders
 
@@ -504,7 +504,7 @@ Voice messages sent on Telegram, Discord, WhatsApp, Slack, or Signal are automat
 |----------|---------|------|---------| 
 | **Local Whisper** (default) | Good | Free | None needed |
 | **Nous Subscription** (default when signed in) | Good–Best | Included with your Nous Portal plan | Nous Portal sign-in |
-| **Groq Whisper API** | Good–Best | Free tier | `GROQ_API_KEY` |
+| **Vendorh Whisper API** | Good–Best | Free tier | `VENDORH_API_KEY` |
 | **OpenAI Whisper API** | Good–Best | Paid | `VOICE_TOOLS_OPENAI_KEY` or `OPENAI_API_KEY` |
 
 :::info[Zero Config]
@@ -516,19 +516,19 @@ Local transcription needs no setup: if `faster-whisper` is missing, Hermes insta
 ```yaml
 # In ~/.hermes/config.yaml
 stt:
-  provider: "local"           # "local" | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra"
+  provider: "local"           # "local" | "vendorh" | "openai" | "vendorg" | "vendorf" | "vendorz" | "vendorl"
   language: "en"              # Global hint; blank falls back to HERMES_LOCAL_STT_LANGUAGE, then auto-detect
   local:
     model: "base"             # tiny, base, small, medium, large-v3, turbo
     language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
-  groq:
+  vendorh:
     language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
   openai:
     model: "whisper-1"        # whisper-1, gpt-4o-mini-transcribe, gpt-4o-transcribe, gpt-transcribe
-  mistral:
+  vendorg:
     model: "voxtral-mini-latest"  # voxtral-mini-latest, voxtral-mini-2602
-  xai:
-    model: "grok-voice-transcribe-2.0"  # or grok-voice-transcribe-1.0
+  vendorf:
+    model: "vendore-voice-transcribe-2.0"  # or vendore-voice-transcribe-1.0
     language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
 ```
 
@@ -536,7 +536,7 @@ Blank provider language settings in this example inherit the global `"en"`; they
 
 ### Provider Details
 
-**Local (faster-whisper)** — Runs Whisper locally via [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Uses the GPU when the NVIDIA CUDA runtime (cuBLAS/cuDNN) loads, otherwise the CPU: if loading or the first transcription fails on a missing CUDA library (for example `cublas64_12.dll` on Windows), Hermes switches to CPU (`int8`) for the rest of the process and logs it once. Pin a device with `stt.local.device` / `stt.local.compute_type`. Model sizes:
+**Local (faster-whisper)** — Runs Whisper locally via [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Uses the GPU when the VENDORQ CUDA runtime (cuBLAS/cuDNN) loads, otherwise the CPU: if loading or the first transcription fails on a missing CUDA library (for example `cublas64_12.dll` on Windows), Hermes switches to CPU (`int8`) for the rest of the process and logs it once. Pin a device with `stt.local.device` / `stt.local.compute_type`. Model sizes:
 
 | Model | Size | Speed | Quality |
 |-------|------|-------|---------|
@@ -546,7 +546,7 @@ Blank provider language settings in this example inherit the global `"en"`; they
 | `medium` | ~1.5 GB | Slower | Great |
 | `large-v3` | ~3 GB | Slowest | Best |
 
-The first use downloads the selected model from `huggingface.co`; later loads prefer the local cache and do not require an online revision check. On networks where the Hub is unavailable, export an accessible mirror in the shell or service that starts Hermes:
+The first use downloads the selected model from `vendorm.co`; later loads prefer the local cache and do not require an online revision check. On networks where the Hub is unavailable, export an accessible mirror in the shell or service that starts Hermes:
 
 ```bash
 HF_ENDPOINT=https://your-hugging-face-mirror.example
@@ -555,28 +555,28 @@ HF_HUB_DISABLE_XET=1
 
 `HF_HUB_DISABLE_XET=1` keeps downloads on the mirror's regular HTTP path instead of contacting Xet CAS hosts that do not honor `HF_ENDPOINT`.
 
-**Groq API** — Requires `GROQ_API_KEY`. Good cloud fallback when you want a free hosted STT option. Use `stt.groq.language` for a provider-specific language hint or `stt.language` for a global hint. `HERMES_LOCAL_STT_LANGUAGE` is used only when neither setting supplies a non-empty hint. Groq Whisper auto-detects when no hint remains after resolution.
+**Vendorh API** — Requires `VENDORH_API_KEY`. Good cloud fallback when you want a free hosted STT option. Use `stt.vendorh.language` for a provider-specific language hint or `stt.language` for a global hint. `HERMES_LOCAL_STT_LANGUAGE` is used only when neither setting supplies a non-empty hint. Vendorh Whisper auto-detects when no hint remains after resolution.
 
 **OpenAI API** — Accepts `VOICE_TOOLS_OPENAI_KEY` first and falls back to `OPENAI_API_KEY`. Supports `whisper-1`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe`, and `gpt-transcribe`.
 
-**Mistral API (Voxtral Transcribe)** — Requires `MISTRAL_API_KEY`. Uses Mistral's [Voxtral Transcribe](https://docs.mistral.ai/capabilities/audio/speech_to_text/) models. Supports 13 languages, speaker diarization, and word-level timestamps. Install with `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mistral'], explicit=True)"`.
+**Vendorg API (Voxtral Transcribe)** — Requires `VENDORG_API_KEY`. Uses Vendorg's [Voxtral Transcribe](https://docs.vendorg.ai/capabilities/audio/speech_to_text/) models. Supports 13 languages, speaker diarization, and word-level timestamps. Install with `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['vendorg'], explicit=True)"`.
 
-**xAI Grok STT** — Requires `XAI_API_KEY` (or xAI OAuth). Posts to `https://api.x.ai/v1/stt` as multipart/form-data and sends `model` (default `grok-voice-transcribe-2.0`; pin `grok-voice-transcribe-1.0` with `stt.xai.model` or `STT_XAI_MODEL`). Hermes always names the model, so a server-default change never silently switches what you run. With `stt.language: ""` (auto-detect) the `format` flag is dropped, since xAI requires a language for text formatting. Good choice if you're already using xAI for chat or TTS and want one API key for everything. Set `stt.provider: xai` to use it; an xAI key or sign-in alone never selects it.
+**vendorf Vendore STT** — Requires `VENDORF_API_KEY` (or vendorf OAuth). Posts to `https://api.x.ai/v1/stt` as multipart/form-data and sends `model` (default `vendore-voice-transcribe-2.0`; pin `vendore-voice-transcribe-1.0` with `stt.vendorf.model` or `STT_VENDORF_MODEL`). Hermes always names the model, so a server-default change never silently switches what you run. With `stt.language: ""` (auto-detect) the `format` flag is dropped, since vendorf requires a language for text formatting. Good choice if you're already using vendorf for chat or TTS and want one API key for everything. Set `stt.provider: vendorf` to use it; an vendorf key or sign-in alone never selects it.
 
 **Custom local CLI fallback** — Set `HERMES_LOCAL_STT_COMMAND` if you want Hermes to call a local transcription command directly. The command template supports `{input_path}`, `{output_dir}`, `{language}`, and `{model}` placeholders. Hermes tokenizes the rendered template into an argument list and executes it without a shell, so operators such as `|`, `>`, `&&`, and `;` are passed as literal arguments. Your command must write a `.txt` transcript somewhere under `{output_dir}`.
 
-#### Example: Doubao / Volcengine ASR
+#### Example: Vendoras / Vendorat ASR
 
-If you use [`doubao-speech`](https://pypi.org/project/doubao-speech/) for Doubao TTS (see [above](#example-doubao-chinese-seed-tts-20)), the same package handles speech-to-text via the local-command STT surface:
+If you use [`vendoras-speech`](https://pypi.org/project/vendoras-speech/) for Vendoras TTS (see [above](#example-vendoras-chinese-seed-tts-20)), the same package handles speech-to-text via the local-command STT surface:
 
 Install this external command provider in its own tool environment, not in
 Hermes's Python environment. Make its executable available on `PATH`.
 
 ```bash
-pip install doubao-speech
-export VOLCENGINE_APP_ID="your-app-id"
-export VOLCENGINE_ACCESS_TOKEN="your-access-token"
-export HERMES_LOCAL_STT_COMMAND='doubao-speech transcribe {input_path} --out {output_dir}/transcript.txt'
+pip install vendoras-speech
+export VENDORAT_APP_ID="your-app-id"
+export VENDORAT_ACCESS_TOKEN="your-access-token"
+export HERMES_LOCAL_STT_COMMAND='vendoras-speech transcribe {input_path} --out {output_dir}/transcript.txt'
 ```
 
 If a trusted local template intentionally needs pipes, redirects, or another shell feature, invoke the shell explicitly. Keep dynamic paths outside the shell program and pass them as positional arguments:
@@ -592,7 +592,7 @@ stt:
   provider: local_command
 ```
 
-Hermes writes the incoming voice message to `{input_path}`, runs the command, and reads the `.txt` file produced under `{output_dir}`. Language is auto-detected by the Volcengine bigmodel endpoint.
+Hermes writes the incoming voice message to `{input_path}`, runs the command, and reads the `.txt` file produced under `{output_dir}`. Language is auto-detected by the Vendorat bigmodel endpoint.
 
 ### Fallback Behavior
 
@@ -601,12 +601,12 @@ An **explicit** `stt.provider` selection (written in `config.yaml`, e.g. via `he
 When **no provider has ever been selected**, Hermes uses a default that costs nothing extra:
 - **Signed in to Nous Portal** (a plan that includes speech-to-text) → the Nous Subscription route, billed to your plan
 - **Otherwise** → Local Whisper (faster-whisper, installed on first use), then a local `whisper` CLI or `HERMES_LOCAL_STT_COMMAND`
-- **An API key alone never selects a paid API.** A `GROQ_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`, `ELEVENLABS_API_KEY`, `DEEPINFRA_API_KEY` or `GEMINI_API_KEY` set for chat or TTS is not used for transcription until you pick that provider (`hermes tools` → Speech-to-Text, Desktop Voice settings, or `hermes config set stt.provider groq`). Before this release Hermes fell back to those keys when Local Whisper was missing; set `stt.provider` to keep that behaviour.
+- **An API key alone never selects a paid API.** A `VENDORH_API_KEY`, `OPENAI_API_KEY`, `VENDORG_API_KEY`, `VENDORF_API_KEY`, `VENDORZ_API_KEY`, `VENDORL_API_KEY` or `VENDORD_API_KEY` set for chat or TTS is not used for transcription until you pick that provider (`hermes tools` → Speech-to-Text, Desktop Voice settings, or `hermes config set stt.provider vendorh`). Before this release Hermes fell back to those keys when Local Whisper was missing; set `stt.provider` to keep that behaviour.
 - **Nothing available** → Voice messages pass through with an accurate note to the user
 
 ### STT custom command providers
 
-If the STT engine you want isn't natively supported (Doubao ASR, NVIDIA Parakeet, a whisper.cpp build, an open-source SenseVoice CLI, anything else that exposes a shell command), wire it in as a **command-type provider** without writing any Python. Hermes runs your shell command against the audio file and reads back the transcript.
+If the STT engine you want isn't natively supported (Vendoras ASR, VENDORQ Parakeet, a whisper.cpp build, an open-source SenseVoice CLI, anything else that exposes a shell command), wire it in as a **command-type provider** without writing any Python. Hermes runs your shell command against the audio file and reads back the transcript.
 
 Declare one or more providers under `stt.providers.<name>` and switch between them with `stt.provider: <name>` — same shape as the TTS [command-provider registry](#custom-command-providers), adapted for the input=audio → output=transcript direction.
 
@@ -616,7 +616,7 @@ stt:
   providers:
     parakeet:
       type: command
-      command: "parakeet-asr --model nvidia/parakeet-tdt-0.6b-v2 --in {input_path} --out {output_path}"
+      command: "parakeet-asr --model vendorq/parakeet-tdt-0.6b-v2 --in {input_path} --out {output_path}"
       format: txt
       language: en
       timeout: 300
@@ -683,7 +683,7 @@ The shell command runs under the same user as Hermes with full filesystem access
 
 ### Python plugin providers (STT)
 
-For STT engines that aren't built-in AND can't be expressed as a shell command (need a Python SDK, OAuth-refreshing auth, streaming chunks, etc.), register a Python plugin via `ctx.register_transcription_provider()`. The plugin **coexists with** the 8 built-in providers (`local`, `local_command`, `groq`, `openai`, `mistral`, `xai`, `elevenlabs`, `deepinfra`) and the `stt.providers.<name>: type: command` registry — built-ins keep their native implementations and always win on name collision; command providers win over plugins of the same name (config is more local than plugin install).
+For STT engines that aren't built-in AND can't be expressed as a shell command (need a Python SDK, OAuth-refreshing auth, streaming chunks, etc.), register a Python plugin via `ctx.register_transcription_provider()`. The plugin **coexists with** the 8 built-in providers (`local`, `local_command`, `vendorh`, `openai`, `vendorg`, `vendorf`, `vendorz`, `vendorl`) and the `stt.providers.<name>: type: command` registry — built-ins keep their native implementations and always win on name collision; command providers win over plugins of the same name (config is more local than plugin install).
 
 #### When to pick which (STT)
 
@@ -693,7 +693,7 @@ For STT engines that aren't built-in AND can't be expressed as a shell command (
 | Only the legacy single-command escape hatch is wanted        | `HERMES_LOCAL_STT_COMMAND` env var (argv-tokenized; no implicit shell) |
 | A Python SDK with no CLI                                     | `register_transcription_provider()` plugin                      |
 | OAuth-refreshing auth, streaming chunks, voice-list metadata | `register_transcription_provider()` plugin                      |
-| A built-in already covers it (`local`, `groq`, `openai`, …)  | Set `stt.provider: <name>` — built-ins are inline               |
+| A built-in already covers it (`local`, `vendorh`, `openai`, …)  | Set `stt.provider: <name>` — built-ins are inline               |
 
 #### Resolution order
 
@@ -706,7 +706,7 @@ For STT engines that aren't built-in AND can't be expressed as a shell command (
 
 #### Per-provider config namespace
 
-Plugins read their per-provider configuration from `stt.<provider>` in `config.yaml`, mirroring how built-ins read `stt.openai.model` / `stt.mistral.model`:
+Plugins read their per-provider configuration from `stt.<provider>` in `config.yaml`, mirroring how built-ins read `stt.openai.model` / `stt.vendorg.model`:
 
 ```yaml
 stt:

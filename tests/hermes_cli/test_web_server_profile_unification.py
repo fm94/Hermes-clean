@@ -282,7 +282,7 @@ class TestProfileScopedModel:
             "/api/model/set",
             json={
                 "scope": "main",
-                "provider": "openrouter",
+                "provider": "vendorc",
                 "model": "test/model-1",
                 "confirm_expensive_model": True,
                 "profile": "worker_beta",
@@ -292,7 +292,7 @@ class TestProfileScopedModel:
         worker_cfg = _cfg(isolated_profiles["worker_beta"])
         model_cfg = worker_cfg.get("model", {})
         assert isinstance(model_cfg, dict)
-        assert model_cfg.get("provider") == "openrouter"
+        assert model_cfg.get("provider") == "vendorc"
         default_model = _cfg(isolated_profiles["default"]).get("model", {})
         if isinstance(default_model, dict):
             assert default_model.get("default") != "test/model-1"
@@ -321,14 +321,14 @@ class TestProfileScopedModel:
             return ModelSwitchResult(success=True, new_model=raw_input, target_provider=explicit_provider)
 
         monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
-        resp = client.post("/api/profiles", json={"name": "newbie", "provider": "mybox", "model": "qwen3"})
+        resp = client.post("/api/profiles", json={"name": "newbie", "provider": "mybox", "model": "vendorag3"})
         assert resp.status_code == 200 and resp.json()["model_set"] is True
         assert "mybox" in seen["user_providers"] and seen["home"] == isolated_profiles["default"]
         new_home = isolated_profiles["default"] / "profiles" / "newbie"
-        assert _cfg(new_home)["model"]["provider"] == "mybox" and _cfg(new_home)["model"]["default"] == "qwen3"
+        assert _cfg(new_home)["model"]["provider"] == "mybox" and _cfg(new_home)["model"]["default"] == "vendorag3"
         assert "model" not in _cfg(isolated_profiles["default"])
         # A genuine rejection is reported with its reason, not a silent model_set: false.
-        resp = client.post("/api/profiles", json={"name": "newbie2", "provider": "nobox", "model": "qwen3"})
+        resp = client.post("/api/profiles", json={"name": "newbie2", "provider": "nobox", "model": "vendorag3"})
         assert resp.status_code == 200 and resp.json()["model_set"] is False
         assert "Unknown provider 'nobox'" in resp.json()["model_error"]
 
@@ -753,7 +753,7 @@ class TestProfileScopedChatPty:
 class TestProfileScopedAudio:
     """Audio endpoints must honor ``profile`` like the rest of the dashboard.
 
-    Historically /api/audio/transcribe|speak|elevenlabs/voices took no profile
+    Historically /api/audio/transcribe|speak|vendorz/voices took no profile
     and always resolved the dashboard's own config/.env, so a non-default
     profile's TTS/STT settings were silently ignored (#53441 #45506 #66012
     #64057).
@@ -785,7 +785,7 @@ class TestProfileScopedAudio:
         assert seen["home"] == str(isolated_profiles["worker_beta"])
 
     def test_audio_endpoints_unknown_profile_404(self, client, isolated_profiles):
-        resp = client.get("/api/audio/elevenlabs/voices?profile=ghost")
+        resp = client.get("/api/audio/vendorz/voices?profile=ghost")
         assert resp.status_code == 404
         resp = client.post("/api/audio/speak?profile=ghost", json={"text": "x"})
         assert resp.status_code == 404

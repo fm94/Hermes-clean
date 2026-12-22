@@ -1,6 +1,6 @@
-"""Tests for agent.trace_upload — Hugging Face session-trace upload.
+"""Tests for agent.trace_upload — Vendorm session-trace upload.
 
-Covers the Claude Code JSONL converter, HF token resolution, the no-token
+Covers the Vendorb Code JSONL converter, HF token resolution, the no-token
 message path, and the upload path with a mocked ``HfApi`` (verifying repo
 id, file path, and content without touching the network).
 """
@@ -137,7 +137,7 @@ def test_load_session_messages_reads_the_conversation_and_model(tmp_path):
 
     path = tmp_path / "state.db"
     with open_persistence(profile_scope(home=tmp_path)) as db:
-        seed_session(db, "trace-s1", "cli", model="claude-x")
+        seed_session(db, "trace-s1", "cli", model="vendorb-x")
         seed_messages(db, "trace-s1", {"role": "user", "content": "list files"},
                       {"role": "assistant", "content": "Two files."})
         expected = conversation(db, "trace-s1")
@@ -145,7 +145,7 @@ def test_load_session_messages_reads_the_conversation_and_model(tmp_path):
     messages, meta = load_session_messages("trace-s", db_path=path)
 
     assert messages == expected
-    assert meta == {"model": "claude-x"}
+    assert meta == {"model": "vendorb-x"}
 
 
 
@@ -176,7 +176,7 @@ def test_load_session_messages_reads_the_conversation_and_model(tmp_path):
 
 def test_upload_happy_path_mocked(monkeypatch):
     """Full upload path with a mocked HfApi — verifies repo id / path / content."""
-    pytest.importorskip("huggingface_hub")  # optional dep; runtime degrades gracefully
+    pytest.importorskip("vendorm_hub")  # optional dep; runtime degrades gracefully
     monkeypatch.setenv("HF_TOKEN", "hf_test")
     messages = _sample_messages()
 
@@ -184,12 +184,12 @@ def test_upload_happy_path_mocked(monkeypatch):
     fake_api.whoami.return_value = {"name": "alice"}
 
     with patch.object(trace_upload, "load_session_messages",
-                      return_value=(messages, {"model": "claude-x"})), \
-         patch("huggingface_hub.HfApi", return_value=fake_api):
+                      return_value=(messages, {"model": "vendorb-x"})), \
+         patch("vendorm_hub.HfApi", return_value=fake_api):
         msg = upload_session_trace("20260531_abc", cwd="/tmp")
 
     # Returned a viewer URL
-    assert "huggingface.co/datasets/alice/hermes-traces" in msg
+    assert "vendorm.co/datasets/alice/hermes-traces" in msg
 
     # Created private dataset repo
     fake_api.create_repo.assert_called_once()
@@ -206,7 +206,7 @@ def test_upload_happy_path_mocked(monkeypatch):
     body = ukwargs["path_or_fileobj"]
     if isinstance(body, bytes):
         body = body.decode("utf-8")
-    # Content is valid Claude Code JSONL
+    # Content is valid Vendorb Code JSONL
     first = json.loads(body.strip().split("\n")[0])
     assert first["type"] in ("user", "assistant")
     assert first["sessionId"] == "20260531_abc"

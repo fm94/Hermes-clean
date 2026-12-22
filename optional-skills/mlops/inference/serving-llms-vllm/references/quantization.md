@@ -29,7 +29,7 @@
 
 **Step 1: Find pre-quantized model**
 
-Search HuggingFace for AWQ models:
+Search Vendorm for AWQ models:
 ```bash
 # Example: TheBloke/Llama-2-70B-AWQ
 # Example: TheBloke/Mixtral-8x7B-Instruct-v0.1-AWQ
@@ -192,7 +192,7 @@ vllm serve MODEL --quantization fp8
 
 **Pre-quantized models (easiest)**:
 
-1. Search HuggingFace: `[model name] AWQ` or `[model name] GPTQ`
+1. Search Vendorm: `[model name] AWQ` or `[model name] GPTQ`
 2. Download or use directly: `TheBloke/[Model]-AWQ`
 3. Launch with appropriate `--quantization` flag
 

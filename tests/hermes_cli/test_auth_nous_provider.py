@@ -475,11 +475,11 @@ class TestLoginNousSkipKeepsCurrent:
 
     Regression: previously, _update_config_for_provider was called
     unconditionally after login, which flipped model.provider to "nous" while
-    keeping the old model.default (e.g. anthropic/claude-opus-4.6 from
-    OpenRouter), leaving the user with a mismatched provider/model pair.
+    keeping the old model.default (e.g. vendora/vendorb-opus-4.6 from
+    Vendorc), leaving the user with a mismatched provider/model pair.
     """
 
-    def _setup_home_with_openrouter(self, tmp_path, monkeypatch):
+    def _setup_home_with_vendorc(self, tmp_path, monkeypatch):
         import hermes_yaml as yaml
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir(parents=True, exist_ok=True)
@@ -488,16 +488,16 @@ class TestLoginNousSkipKeepsCurrent:
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
             "model": {
-                "provider": "openrouter",
-                "default": "anthropic/claude-opus-4.6",
+                "provider": "vendorc",
+                "default": "vendora/vendorb-opus-4.6",
             },
         }, sort_keys=False))
 
         auth_path = hermes_home / "auth.json"
         auth_path.write_text(json.dumps({
             "version": 1,
-            "active_provider": "openrouter",
-            "providers": {"openrouter": {"api_key": "sk-or-fake"}},
+            "active_provider": "vendorc",
+            "providers": {"vendorc": {"api_key": "sk-or-fake"}},
         }))
         return hermes_home, config_path, auth_path
 
@@ -552,7 +552,7 @@ class TestLoginNousSkipKeepsCurrent:
         import hermes_yaml as yaml
         from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
 
-        _hermes_home, config_path, auth_path = self._setup_home_with_openrouter(
+        _hermes_home, config_path, auth_path = self._setup_home_with_vendorc(
             tmp_path, monkeypatch,
         )
         self._patch_login_internals(monkeypatch, prompt_returns=None)
@@ -565,17 +565,17 @@ class TestLoginNousSkipKeepsCurrent:
 
         # config.yaml model section must be unchanged
         cfg_after = yaml.safe_load(config_path.read_text())
-        assert cfg_after["model"]["provider"] == "openrouter"
-        assert cfg_after["model"]["default"] == "anthropic/claude-opus-4.6"
+        assert cfg_after["model"]["provider"] == "vendorc"
+        assert cfg_after["model"]["default"] == "vendora/vendorb-opus-4.6"
         assert "base_url" not in cfg_after["model"]
 
-        # auth.json: active_provider restored to openrouter, but Nous creds saved
+        # auth.json: active_provider restored to vendorc, but Nous creds saved
         auth_after = json.loads(auth_path.read_text())
-        assert auth_after["active_provider"] == "openrouter"
+        assert auth_after["active_provider"] == "vendorc"
         assert "nous" in auth_after["providers"]
         assert auth_after["providers"]["nous"]["access_token"] == "fake-nous-token"
-        # Existing openrouter creds still intact
-        assert auth_after["providers"]["openrouter"]["api_key"] == "sk-or-fake"
+        # Existing vendorc creds still intact
+        assert auth_after["providers"]["vendorc"]["api_key"] == "sk-or-fake"
 
     def test_picking_model_switches_to_nous(self, tmp_path, monkeypatch):
         """User picks a Nous model → provider flips to nous with that model."""
@@ -583,11 +583,11 @@ class TestLoginNousSkipKeepsCurrent:
         import hermes_yaml as yaml
         from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
 
-        _hermes_home, config_path, auth_path = self._setup_home_with_openrouter(
+        _hermes_home, config_path, auth_path = self._setup_home_with_vendorc(
             tmp_path, monkeypatch,
         )
         self._patch_login_internals(
-            monkeypatch, prompt_returns="xiaomi/mimo-v2-pro",
+            monkeypatch, prompt_returns="vendorax/vendoram-v2-pro",
         )
 
         args = argparse.Namespace(
@@ -598,7 +598,7 @@ class TestLoginNousSkipKeepsCurrent:
 
         cfg_after = yaml.safe_load(config_path.read_text())
         assert cfg_after["model"]["provider"] == "nous"
-        assert cfg_after["model"]["default"] == "xiaomi/mimo-v2-pro"
+        assert cfg_after["model"]["default"] == "vendorax/vendoram-v2-pro"
 
         auth_after = json.loads(auth_path.read_text())
         assert auth_after["active_provider"] == "nous"

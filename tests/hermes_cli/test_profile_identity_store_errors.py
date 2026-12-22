@@ -47,7 +47,7 @@ def test_delete_warning_names_the_sqlite_error(root, monkeypatch, capsys):
 def test_rename_collision_warning_names_value_error(root, capsys):
     scope = str(root / "sessions")
     with open_persistence(profile_scope(home=root)) as store:
-        for key in ("agent:old:feishu:dm:chatA", "agent:new:feishu:dm:chatA"):
+        for key in ("agent:old:vendorbd:dm:chatA", "agent:new:vendorbd:dm:chatA"):
             store.routing.upsert_routing_entry(key, json.dumps({"session_key": key}), routing_scope=scope)
 
     assert _migrate_profile_identity("old", "new", False) is False

@@ -87,7 +87,7 @@ def test_quickstart_without_recommendation_requires_explicit_choice(client, monk
     )
     rows = client.get("/api/local-models/catalog").json()["models"]
     assert not any(row["recommended"] for row in rows)
-    chosen = next(row for row in rows if row["id"] == "qwen3.8-27b")
+    chosen = next(row for row in rows if row["id"] == "vendorag3.8-27b")
     assert chosen["fits"] and chosen["spilled"]
 
     automatic = client.post("/api/local-models/quickstart", json={})

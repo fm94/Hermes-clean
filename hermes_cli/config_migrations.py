@@ -1019,8 +1019,8 @@ def _migrate_to_56(config: dict[str, Any], results: dict[str, Any], quiet: bool)
                 moved.append(str(name))
     if moved:
         _record(results, quiet,
-                f"moa.presets reference openai-codex:{_MOA_CODEX_REPLACEMENT} ({', '.join(dict.fromkeys(moved))})",
-                f"  ✓ MoA preset(s) {', '.join(dict.fromkeys(moved))}: the openai-codex {_RETIRED_MOA_CODEX_DEFAULT} "
+                f"moa.presets reference vendorac:{_MOA_CODEX_REPLACEMENT} ({', '.join(dict.fromkeys(moved))})",
+                f"  ✓ MoA preset(s) {', '.join(dict.fromkeys(moved))}: the vendorac {_RETIRED_MOA_CODEX_DEFAULT} "
                 f"advisor (retired from Codex with ChatGPT sign-in) now uses {_MOA_CODEX_REPLACEMENT}. "
                 "On Free/Go plans pick gpt-6-luna with `hermes moa configure`.")
 
@@ -1065,7 +1065,7 @@ def _disable_suspicious_mcp_servers(config: dict[str, Any], results: dict[str, A
 
 def _migrate_to_58(config: dict[str, Any], results: dict[str, Any], quiet: bool) -> None:
     # 57 → 58: voice.voice_chat_mode now defaults to "auto" (a live speech-to-speech engine when
-    # an OpenAI / xAI / Gemini key resolves). An existing home that never picked an engine had
+    # an OpenAI / vendorf / Vendord key resolves). An existing home that never picked an engine had
     # chained voice; pin that so an upgrade never starts billing a live voice model unasked.
     existing = config.get("voice")
     voice: dict[str, Any] = existing if isinstance(existing, dict) else {}

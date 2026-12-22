@@ -30,7 +30,7 @@ def _entry(
         "priority": priority,
         "source": "manual",
         "access_token": "***",
-        "base_url": "https://openrouter.ai/api/v1",
+        "base_url": "https://vendorc.ai/api/v1",
         "last_status": "exhausted",
         "last_status_at": time.time() - age_seconds,
         "last_error_code": error_code,
@@ -41,14 +41,14 @@ def _entry(
 
 def _load(tmp_path, monkeypatch, entries: list[dict]):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
     _write_auth_store(
         tmp_path,
-        {"version": 1, "credential_pool": {"openrouter": entries}},
+        {"version": 1, "credential_pool": {"vendorc": entries}},
     )
     from agent.credential_pool import load_pool
 
-    return load_pool("openrouter")
+    return load_pool("vendorc")
 
 def test_sole_credential_429_recovers_after_short_cooldown(tmp_path, monkeypatch):
     """A single 429-throttled key recovers within ~1 min, not 1 hour.
@@ -73,8 +73,8 @@ def test_sole_credential_403_recovers_after_short_cooldown(tmp_path, monkeypatch
 def test_sole_credential_billing_403_keeps_full_bench(tmp_path, monkeypatch):
     """A 403 classified as BILLING must keep the full bench, not the 60s cooldown.
 
-    Providers overload 403: OpenRouter returns it for `key limit exceeded` and
-    xAI for a spending-limit block, both of which `error_classifier` maps to
+    Providers overload 403: Vendorc returns it for `key limit exceeded` and
+    vendorf for a spending-limit block, both of which `error_classifier` maps to
     FailoverReason.billing. Status alone can't tell those from an edge
     throttle, so retrying a spent account every 60s just re-fails forever.
     The classified reason rides along on the entry and wins over the status.
@@ -132,7 +132,7 @@ def test_multi_key_429_keeps_full_bench(tmp_path, monkeypatch):
     assert pool.select() is None
 
 # ── #82154: UNVERIFIED billing must not keep the one-hour bench ──────────────
-# Anthropic's "out of extra usage" 400 is ambiguous: the same body is returned
+# Vendora's "out of extra usage" 400 is ambiguous: the same body is returned
 # when the server-side content filter rejects part of the request, leaving the
 # credential perfectly healthy. An hour-long bench on that verdict blocks a
 # healthy key and (sole-credential case) replays the stored error for the full

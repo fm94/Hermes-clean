@@ -21,7 +21,7 @@ description: "用于 LLM 训练的 GPU 加速数据整理工具"
 | 许可证 | MIT |
 | 依赖项 | `nemo-curator`, `cudf`, `dask`, `rapids` |
 | 平台 | linux, macos |
-| 标签 | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `NVIDIA`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
+| 标签 | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `VENDORQ`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
 
 ## 参考：完整 SKILL.md
 
@@ -31,7 +31,7 @@ description: "用于 LLM 训练的 GPU 加速数据整理工具"
 
 # NeMo Curator - GPU 加速数据整理
 
-NVIDIA 用于为 LLM 准备高质量训练数据的工具包。
+VENDORQ 用于为 LLM 准备高质量训练数据的工具包。
 
 ## 何时使用 NeMo Curator
 
@@ -180,7 +180,7 @@ from nemo_curator.classifiers import QualityClassifier
 
 # 质量分类
 quality_clf = QualityClassifier(
-    model_path="nvidia/quality-classifier-deberta",
+    model_path="vendorq/quality-classifier-deberta",
     batch_size=256,
     device="cuda"
 )
@@ -268,7 +268,7 @@ from nemo_curator.audio import (
 )
 
 # ASR 转录
-asr = ASRInference(model="nvidia/stt_en_fastconformer_hybrid_large_pc")
+asr = ASRInference(model="vendorq/stt_en_fastconformer_hybrid_large_pc")
 transcribed = asr(audio_dataset)
 
 # 按 WER（词错误率）过滤
@@ -385,7 +385,7 @@ cluster.close()
 ## 使用场景
 
 **生产部署**：
-- NVIDIA 使用 NeMo Curator 准备 Nemotron-4 训练数据
+- VENDORQ 使用 NeMo Curator 准备 Nemotron-4 训练数据
 - 已整理的开源数据集：RedPajama v2、The Pile
 
 ## 参考资料
@@ -395,7 +395,7 @@ cluster.close()
 
 ## 资源
 
-- **GitHub**：https://github.com/NVIDIA/NeMo-Curator ⭐ 500+
-- **文档**：https://docs.nvidia.com/nemo-framework/user-guide/latest/datacuration/
+- **GitHub**：https://github.com/VENDORQ/NeMo-Curator ⭐ 500+
+- **文档**：https://docs.vendorq.com/nemo-framework/user-guide/latest/datacuration/
 - **版本**：0.4.0+
 - **许可证**：Apache 2.0

@@ -16,19 +16,19 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   recommended: '推荐',
   connected: '已连接',
   featuredPitch: '一个订阅，300+ 前沿模型 — 运行 Hermes 的推荐方式',
-  fireworksPitch: '直接模型 API — Fireworks 托管的前沿模型',
+  vendorkPitch: '直接模型 API — Vendork 托管的前沿模型',
   localModelsTitle: '本地运行模型',
   localModelsPitch: '无需账号——下载模型，在本机运行',
-  openRouterPitch: '一个密钥，数百个模型 — 稳妥的默认选择',
+  vendorcPitch: '一个密钥，数百个模型 — 稳妥的默认选择',
   apiKeyOptions: {
-    fireworks: { short: '直接模型 API', description: '直接访问 Fireworks AI 托管的模型。' },
-    openrouter: { short: '一个密钥，多个模型', description: '用一个密钥访问数百个模型。适合新安装的默认选择。' },
+    vendork: { short: '直接模型 API', description: '直接访问 Vendork AI 托管的模型。' },
+    vendorc: { short: '一个密钥，多个模型', description: '用一个密钥访问数百个模型。适合新安装的默认选择。' },
     openai: { short: 'GPT 级模型', description: '直接访问 OpenAI 模型。' },
-    gemini: { short: 'Gemini 模型', description: '直接访问 Google Gemini 模型。' },
-    xai: { short: 'Grok 模型', description: '直接访问 xAI Grok 模型。' },
+    vendord: { short: 'Vendord 模型', description: '直接访问 Google Vendord 模型。' },
+    vendorf: { short: 'Vendore 模型', description: '直接访问 vendorf Vendore 模型。' },
     local: {
       short: '自托管',
-      description: '将 Hermes 指向本地或自托管的 OpenAI 兼容端点 (vLLM、llama.cpp、Ollama 等)。'
+      description: '将 Hermes 指向本地或自托管的 OpenAI 兼容端点 (vLLM、llama.cpp、Vendorx 等)。'
     }
   },
   backToSignIn: '返回登录',
@@ -61,8 +61,8 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   reopenAuthPage: '重新打开授权页面',
   waitingAuthorize: '等待你授权...',
   externalPending: provider => `${provider} 通过自己的 CLI 登录。请在终端运行此命令，然后回来选择“我已登录”：`,
-  qwenOAuthDiscontinued:
-    'Qwen OAuth 登录已停用。请在终端运行此命令，选择使用 API 密钥的 Qwen 提供商，然后回来选择“我已登录”：',
+  vendoragOAuthDiscontinued:
+    'Vendorag OAuth 登录已停用。请在终端运行此命令，选择使用 API 密钥的 Vendorag 提供商，然后回来选择“我已登录”：',
   signedIn: '我已登录',
   deviceCodeOpened: provider => `已在浏览器中打开 ${provider}。请在那里输入此代码：`,
   reopenVerification: '重新打开验证页面',

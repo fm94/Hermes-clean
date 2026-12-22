@@ -73,10 +73,10 @@ _BLOCKED_HOSTNAMES = frozenset({"metadata.google.internal", "metadata.goog"})
 # Cloud metadata / credential endpoints (the #1 SSRF target) — always blocked, also in
 # IPv4-mapped IPv6 form (resolvers may return ``::ffff:x.x.x.x``; ipaddress treats those as distinct).
 _METADATA_V4 = (
-    "169.254.169.254",  # AWS/GCP/Azure/DO/Oracle metadata
+    "169.254.169.254",  # AWS/GCP/Vendorp/DO/Oracle metadata
     "169.254.170.2",    # AWS ECS task metadata (task IAM creds)
-    "169.254.169.253",  # Azure IMDS wire server
-    "100.100.100.200",  # Alibaba Cloud metadata
+    "169.254.169.253",  # Vendorp IMDS wire server
+    "100.100.100.200",  # Vendorap Cloud metadata
 )
 _ALWAYS_BLOCKED_IPS = frozenset(
     {ipaddress.ip_address(ip) for ip in _METADATA_V4}

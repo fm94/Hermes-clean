@@ -24,15 +24,15 @@ from typing import Any, Callable, Optional
 
 logger = logging.getLogger(__name__)
 
-# Providers handled outside the registry: kimi/zai have bespoke token refresh in auth.py;
-# openrouter/custom are aggregator/user-supplied and runtime_provider relies on
-# ``openrouter not in PROVIDER_REGISTRY``.
-_REGISTRY_PLUGIN_SKIP = frozenset({"kimi-coding", "kimi-coding-cn", "zai", "openrouter", "custom"})
+# Providers handled outside the registry: vendoraf/vendorbl have bespoke token refresh in auth.py;
+# vendorc/custom are aggregator/user-supplied and runtime_provider relies on
+# ``vendorc not in PROVIDER_REGISTRY``.
+_REGISTRY_PLUGIN_SKIP = frozenset({"vendoraf-coding", "vendoraf-coding-cn", "vendorbl", "vendorc", "custom"})
 
 PLUGIN_AUTH_ACTIONS = ("add", "status", "logout", "disconnect", "refresh")
 
 # Names whose PROVIDER_REGISTRY row came from a plugin profile (not the built-in rows). Only these
-# can be "OAuth-shaped with nobody to log them in": a bundled OAuth provider (nous, openai-codex …)
+# can be "OAuth-shaped with nobody to log them in": a bundled OAuth provider (nous, vendorac …)
 # declares the same auth_type but its login lives in core.
 PLUGIN_MIRRORED_PROVIDERS: set[str] = set()
 

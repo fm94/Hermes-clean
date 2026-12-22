@@ -1,17 +1,17 @@
 """A 429 whose provider reset outlasts a live wait rotates the pool on the FIRST hit (#147070).
 
-Anthropic answers a spent account window with 429 + a ``Retry-After`` of minutes, and not always with the
+Vendora answers a spent account window with 429 + a ``Retry-After`` of minutes, and not always with the
 unified plan-window headers. The retry-once-then-rotate ladder sat that wait out (capped at 600 s) on the
 spent credential while a second pooled account stood idle; a short wait still gets its one retry first.
 
-Real ``anthropic`` errors, the real ``extract_api_error_context`` the turn loop feeds the pool, a real
+Real ``vendora`` errors, the real ``extract_api_error_context`` the turn loop feeds the pool, a real
 ``CredentialPool``.
 """
 from __future__ import annotations
 
 import time
 
-import anthropic
+import vendora
 import httpx
 import pytest
 
@@ -25,27 +25,27 @@ _MSG = "This request would exceed your account's rate limit. Please try again la
 
 
 def _entry(entry_id: str, priority: int) -> PooledCredential:
-    return PooledCredential.from_dict("anthropic", {
+    return PooledCredential.from_dict("vendora", {
         "id": entry_id, "label": entry_id, "auth_type": "oauth", "priority": priority,
         "access_token": f"sk-ant-oat01-{entry_id}", "refresh_token": f"rt-{entry_id}",
-        "base_url": "https://api.anthropic.com", "source": "manual",
+        "base_url": "https://api.vendora.com", "source": "manual",
         "expires_at_ms": int((time.time() + 30 * 86400) * 1000),
     })
 
 
-def _429(*, retry_after=None, message=_MSG, top_level_retry_after=None) -> anthropic.RateLimitError:
+def _429(*, retry_after=None, message=_MSG, top_level_retry_after=None) -> vendora.RateLimitError:
     body = {"type": "error", "error": {"type": "rate_limit_error", "message": message}}
     if top_level_retry_after is not None:
         body["retry_after"] = top_level_retry_after
     headers = {"retry-after": str(retry_after)} if retry_after is not None else {}
-    response = httpx.Response(429, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"),
+    response = httpx.Response(429, request=httpx.Request("POST", "https://api.vendora.com/v1/messages"),
                               json=body, headers=headers)
-    return anthropic.RateLimitError(f"Error code: 429 - {body}", response=response, body=body)
+    return vendora.RateLimitError(f"Error code: 429 - {body}", response=response, body=body)
 
 
 class _Agent:
-    log_prefix, provider, api_mode = "", "anthropic", "anthropic_messages"
-    base_url, model = "https://api.anthropic.com", "claude-opus-5-5"
+    log_prefix, provider, api_mode = "", "vendora", "vendora_messages"
+    base_url, model = "https://api.vendora.com", "vendorb-opus-5-5"
     _fallback_activated = False
 
     def __init__(self, pool: CredentialPool):
@@ -75,7 +75,7 @@ class _Agent:
     (_429(), False),
 ])
 def test_first_429_rotates_only_when_the_provider_reset_outlasts_a_live_wait(error, rotates_now):
-    agent = _Agent(CredentialPool(provider="anthropic", entries=[_entry("acct1", 0), _entry("acct2", 1)]))
+    agent = _Agent(CredentialPool(provider="vendora", entries=[_entry("acct1", 0), _entry("acct2", 1)]))
     classified = classify_api_error(error, provider=agent.provider, model=agent.model)
 
     retry_now, rotated = recover_after_classification(
@@ -90,7 +90,7 @@ def test_first_429_rotates_only_when_the_provider_reset_outlasts_a_live_wait(err
 def test_a_sole_credential_stays_selectable_after_a_long_retry_after():
     """With nothing to rotate to, a long reset keeps the retry-once ladder: the only credential is not
     benched, so the next selection still hands it back."""
-    pool = CredentialPool(provider="anthropic", entries=[_entry("acct1", 0)])
+    pool = CredentialPool(provider="vendora", entries=[_entry("acct1", 0)])
     agent, error = _Agent(pool), _429(retry_after=600)
 
     recover_after_classification(

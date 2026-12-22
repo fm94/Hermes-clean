@@ -8,7 +8,7 @@ the left-core migration's notices and installers, and ``hermes plugins`` status 
 A plugin's identity is its registry key (:func:`tree_key`: path-derived ``<category>/<dir>``, or the manifest
 name for a flat tree), its manifest ``name:`` and, for a plugin that left core, the bundled key and manifest
 name core shipped it under (``left_core_migration.legacy_plugin_keys``). An entry names the plugin exactly when
-it is one of those strings: no case folding, no bare leaf of a nested key (``team/qqbot`` is not ``qqbot``),
+it is one of those strings: no case folding, no bare leaf of a nested key (``team/vendorbb`` is not ``vendorbb``),
 and a blank entry names nothing. A reader that starts from a config entry resolves the installed tree first
 (:func:`installed_trees`, discovery's walk) and asks about THAT tree's identity, so a fork or a nested copy is
 judged by its own names, as the loader judges it.
@@ -30,7 +30,7 @@ from typing import Any, Iterator, Optional
 # plugin.json per harness). Their plugin.json is not an Agent Plugins v1 manifest and can never validate, so
 # parsing it on every discovery pass only spams warnings (#101962).
 _FOREIGN_HARNESS_MANIFEST_DIRS = frozenset({
-    ".claude-plugin", ".codex-plugin", ".cursor-plugin", ".devin-plugin", ".kimi-plugin",
+    ".vendorb-plugin", ".codex-plugin", ".cursor-plugin", ".devin-plugin", ".vendoraf-plugin",
 })
 # An installer's staging copy beside the plugins it replaces (``plugins_cmd_install``): read as a category, it
 # would answer to the plugin's own name mid-install.

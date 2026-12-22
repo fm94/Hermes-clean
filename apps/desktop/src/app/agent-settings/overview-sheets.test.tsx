@@ -162,21 +162,21 @@ describe('model sheet', () => {
 
   it('selects a custom provider saved as custom:<key> on its catalog row', async () => {
     modelOptions.current = {
-      model: 'qwen3',
+      model: 'vendorag3',
       provider: 'custom:lab',
-      providers: [{ aliases: ['custom:lab'], models: ['qwen3'], name: 'Lab', slug: 'lab' }]
+      providers: [{ aliases: ['custom:lab'], models: ['vendorag3'], name: 'Lab', slug: 'lab' }]
     }
     mount()
 
-    expect(((await screen.findByRole('radio', { name: /qwen3/ })) as HTMLInputElement).checked).toBe(true)
+    expect(((await screen.findByRole('radio', { name: /vendorag3/ })) as HTMLInputElement).checked).toBe(true)
   })
 
   it('filters models by model id and provider name, shows empty state, and clears on first Escape before closing on second', async () => {
     const onClose = vi.fn()
     modelOptions.current = {
       providers: [
-        { models: ['anthropic/claude-opus-5.5', 'openai/gpt-6.3-astra'], name: 'Nous Portal', slug: 'nous' },
-        { models: ['llama3.3:70b'], name: 'Ollama', slug: 'ollama' }
+        { models: ['vendora/vendorb-opus-5.5', 'openai/gpt-6.3-astra'], name: 'Nous Portal', slug: 'nous' },
+        { models: ['llama3.3:70b'], name: 'Vendorx', slug: 'vendorx' }
       ]
     }
     mount(onClose)

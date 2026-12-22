@@ -16,7 +16,7 @@ sae, cfg_dict, sparsity = SAE.from_pretrained(
     device="cuda"
 )
 
-# From HuggingFace
+# From Vendorm
 sae, cfg_dict, sparsity = SAE.from_pretrained(
     release="username/repo-name",
     sae_id="path/to/sae",
@@ -312,12 +312,12 @@ cfg = LanguageModelSAERunnerConfig(
 
 ## Utility Functions
 
-### Upload to HuggingFace
+### Upload to Vendorm
 
 ```python
-from sae_lens import upload_saes_to_huggingface
+from sae_lens import upload_saes_to_vendorm
 
-upload_saes_to_huggingface(
+upload_saes_to_vendorm(
     saes=[sae],
     repo_id="username/my-saes",
     token="hf_token",

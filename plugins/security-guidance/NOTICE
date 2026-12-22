@@ -2,10 +2,10 @@ Hermes Agent security-guidance plugin
 =====================================
 
 This plugin (plugins/security-guidance/) includes work originally
-published in the claude-plugins-official repository by Anthropic, PBC.,
+published in the vendorb-plugins-official repository by Vendora, PBC.,
 licensed under the Apache License, Version 2.0.
 
-    Source:    https://github.com/anthropics/claude-plugins-official
+    Source:    https://github.com/vendoras/vendorb-plugins-official
     Subpath:   plugins/security-guidance/hooks/patterns.py
     Commit:    0bde168 (2026-05-26)
     License:   Apache License 2.0 (see LICENSE in this directory)

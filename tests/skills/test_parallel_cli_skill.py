@@ -74,23 +74,23 @@ def test_alias_and_failed_lookup_reconcile_before_totals_and_retry_closes_the_ga
 
 def test_retry_corrections_unicode_names_and_cell_text_reconcile_exactly(tmp_path):
     cohort = {**COHORT, "evidence_floor": 1, "entities": [
-        {"id": "tencent", "name": "腾讯"}, {"id": "baidu", "name": "百度"},
+        {"id": "vendoraq", "name": "腾讯"}, {"id": "vendoran", "name": "百度"},
         {"id": "pipe", "name": "Foo | Bar"}]}
     first = [
         {"entity": "百度", "status": "ok", "maturity": "GA",
-         "fields": {"pricing": "-10"}, "sources": ["https://baidu.example"]},
+         "fields": {"pricing": "-10"}, "sources": ["https://vendoran.example"]},
         {"entity": "腾讯", "status": "ok", "maturity": "production",
-         "fields": {"pricing": "10"}, "sources": ["https://tencent.example"]},
+         "fields": {"pricing": "10"}, "sources": ["https://vendoraq.example"]},
         {"entity": "Foo | Bar", "status": "failed", "error": "line one\nline | two"},
         {"entity": "Hooli", "status": "ok"},
     ]
     retry = [{"entity": "腾讯", "status": "ok", "maturity": "ga",
-              "fields": {"pricing": "10"}, "sources": ["https://tencent.example/b"]}]
+              "fields": {"pricing": "10"}, "sources": ["https://vendoraq.example/b"]}]
     out = _run(tmp_path, first, retry, cohort=cohort)
     assert out.returncode == 0, out.stderr
     # 百度's result did not complete 腾讯; the rubric-valid retry replaced the off-rubric level.
-    assert "| baidu | 百度 | ✅ complete | GA |" in out.stdout
-    assert "| tencent | 腾讯 | ✅ complete | ga |" in out.stdout
+    assert "| vendoran | 百度 | ✅ complete | GA |" in out.stdout
+    assert "| vendoraq | 腾讯 | ✅ complete | ga |" in out.stdout
     assert "| pipe | Foo \\| Bar | ⚠️ failed |" in out.stdout and "error: line one line \\| two |" in out.stdout
     rows = [line for line in out.stdout.splitlines() if line.startswith("| ") and "---" not in line]
     assert len(rows) == 4 and all(line.count(" | ") == 6 for line in rows)

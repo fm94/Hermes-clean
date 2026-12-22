@@ -31,8 +31,8 @@ from agent.agent_runtime_helpers import switch_model
 def _make_agent(current_provider, current_model, current_pool):
     """Bare agent object with the minimum attributes switch_model touches.
 
-    Uses ``MagicMock`` so ``_anthropic_prompt_cache_policy(...)`` and
-    ``_ensure_lmstudio_runtime_loaded()`` work without real implementations.
+    Uses ``MagicMock`` so ``_vendora_prompt_cache_policy(...)`` and
+    ``_ensure_vendory_runtime_loaded()`` work without real implementations.
     """
     agent = MagicMock(name=f"Agent[{current_provider}]")
     agent.provider = current_provider
@@ -45,10 +45,10 @@ def _make_agent(current_provider, current_model, current_pool):
         "api_key": "***",
         "base_url": f"https://{current_provider}.example/v1",
     }
-    agent._anthropic_client = None
-    agent._anthropic_api_key = ""
-    agent._anthropic_base_url = None
-    agent._is_anthropic_oauth = False
+    agent._vendora_client = None
+    agent._vendora_api_key = ""
+    agent._vendora_base_url = None
+    agent._is_vendora_oauth = False
     agent._config_context_length = None
     agent._transport_cache = {}
     agent._cached_system_prompt = "cached-system-prompt"
@@ -62,8 +62,8 @@ def _make_agent(current_provider, current_model, current_pool):
     agent._fallback_model = None
     agent._credential_pool = current_pool
     # Real-ish instance methods that switch_model calls
-    agent._anthropic_prompt_cache_policy = MagicMock(return_value=(False, False))
-    agent._ensure_lmstudio_runtime_loaded = MagicMock()
+    agent._vendora_prompt_cache_policy = MagicMock(return_value=(False, False))
+    agent._ensure_vendory_runtime_loaded = MagicMock()
     return agent
 
 
@@ -82,10 +82,10 @@ class TestSwitchModelReloadsCredentialPool:
     """Issue #52727: switch_model must refresh _credential_pool on provider change."""
 
     def test_switch_to_different_provider_reloads_pool(self):
-        """opencode-go -> groq must replace the agent's pool with a groq pool."""
-        old_pool = _make_pool("opencode-go")
-        new_pool = _make_pool("groq")
-        agent = _make_agent("opencode-go", "qwen-coder", old_pool)
+        """vendorv-go -> vendorh must replace the agent's pool with a vendorh pool."""
+        old_pool = _make_pool("vendorv-go")
+        new_pool = _make_pool("vendorh")
+        agent = _make_agent("vendorv-go", "vendorag-coder", old_pool)
 
         with patch(
             "agent.credential_pool.load_pool",
@@ -94,9 +94,9 @@ class TestSwitchModelReloadsCredentialPool:
             switch_model(
                 agent,
                 new_model="llama-3.3-70b",
-                new_provider="groq",
-                api_key="groq-key-new",
-                base_url="https://api.groq.com/openai/v1",
+                new_provider="vendorh",
+                api_key="vendorh-key-new",
+                base_url="https://api.vendorh.com/openai/v1",
                 api_mode="chat_completions",
             )
 
@@ -105,25 +105,25 @@ class TestSwitchModelReloadsCredentialPool:
             f"agent._credential_pool was not reloaded on provider switch "
             f"(still references {old_pool.provider})"
         )
-        assert agent._credential_pool.provider == "groq"
+        assert agent._credential_pool.provider == "vendorh"
         assert agent._credential_pool is not old_pool
         # load_pool MUST have been called with the new provider.
-        load_pool_mock.assert_called_once_with("groq")
+        load_pool_mock.assert_called_once_with("vendorh")
 
     def test_switch_to_same_provider_does_not_reload_pool(self):
         """Re-selecting the current provider must NOT churn the pool reference."""
-        existing_pool = _make_pool("opencode-go")
-        agent = _make_agent("opencode-go", "qwen-coder", existing_pool)
+        existing_pool = _make_pool("vendorv-go")
+        agent = _make_agent("vendorv-go", "vendorag-coder", existing_pool)
 
         load_pool_mock = MagicMock(name="load_pool")
 
         with patch("agent.credential_pool.load_pool", load_pool_mock):
             switch_model(
                 agent,
-                new_model="qwen-coder",
-                new_provider="opencode-go",  # SAME provider
-                api_key="opencode-go-key-new",
-                base_url="https://opencode.example/v1",
+                new_model="vendorag-coder",
+                new_provider="vendorv-go",  # SAME provider
+                api_key="vendorv-go-key-new",
+                base_url="https://vendorv.example/v1",
                 api_mode="chat_completions",
             )
 
@@ -133,51 +133,51 @@ class TestSwitchModelReloadsCredentialPool:
 
     def test_switch_creates_pool_when_agent_had_none(self):
         """An agent without a pool that switches providers must acquire one."""
-        new_pool = _make_pool("groq")
-        agent = _make_agent("opencode-go", "qwen-coder", None)
+        new_pool = _make_pool("vendorh")
+        agent = _make_agent("vendorv-go", "vendorag-coder", None)
 
         with patch("agent.credential_pool.load_pool", return_value=new_pool):
             switch_model(
                 agent,
                 new_model="llama-3.3-70b",
-                new_provider="groq",
-                api_key="groq-key-new",
-                base_url="https://api.groq.com/openai/v1",
+                new_provider="vendorh",
+                api_key="vendorh-key-new",
+                base_url="https://api.vendorh.com/openai/v1",
                 api_mode="chat_completions",
             )
 
         assert agent._credential_pool is new_pool
-        assert agent._credential_pool.provider == "groq"
+        assert agent._credential_pool.provider == "vendorh"
 
     def test_recover_pool_mismatch_guard_no_longer_trips_after_switch(self):
         """End-to-end: after a provider switch, recover_with_credential_pool
         must not skip rotation due to a provider mismatch.
 
-        Before the fix: pool.provider=='opencode-go', agent.provider=='groq'
+        Before the fix: pool.provider=='vendorv-go', agent.provider=='vendorh'
         → mismatch guard fires → recovery skipped → 401 burns the cycle.
-        After the fix: switch_model reloaded the pool to groq, so the guard
+        After the fix: switch_model reloaded the pool to vendorh, so the guard
         is a no-op and recovery proceeds.
         """
         from agent.agent_runtime_helpers import recover_with_credential_pool
         from agent.error_classifier import FailoverReason
 
-        old_pool = _make_pool("opencode-go")
-        new_pool = _make_pool("groq")
+        old_pool = _make_pool("vendorv-go")
+        new_pool = _make_pool("vendorh")
         new_pool.mark_exhausted_and_rotate.return_value = None
-        agent = _make_agent("opencode-go", "qwen-coder", old_pool)
+        agent = _make_agent("vendorv-go", "vendorag-coder", old_pool)
 
         with patch("agent.credential_pool.load_pool", return_value=new_pool):
             switch_model(
                 agent,
                 new_model="llama-3.3-70b",
-                new_provider="groq",
-                api_key="groq-key-new",
-                base_url="https://api.groq.com/openai/v1",
+                new_provider="vendorh",
+                api_key="vendorh-key-new",
+                base_url="https://api.vendorh.com/openai/v1",
                 api_mode="chat_completions",
             )
 
         # After the switch, the pool's provider matches the agent's provider.
-        # A 429 on groq should now reach pool.mark_exhausted_and_rotate.
+        # A 429 on vendorh should now reach pool.mark_exhausted_and_rotate.
         recover_with_credential_pool(
             agent,
             status_code=429,
@@ -196,7 +196,7 @@ class TestSwitchModelReloadsCredentialPool:
         still complete — the pool will simply be missing for this turn, and
         the next turn can re-attempt. Crashing the whole switch is worse
         than a transient pool gap."""
-        agent = _make_agent("opencode-go", "qwen-coder", _make_pool("opencode-go"))
+        agent = _make_agent("vendorv-go", "vendorag-coder", _make_pool("vendorv-go"))
 
         with patch(
             "agent.credential_pool.load_pool",
@@ -206,14 +206,14 @@ class TestSwitchModelReloadsCredentialPool:
             switch_model(
                 agent,
                 new_model="llama-3.3-70b",
-                new_provider="groq",
-                api_key="groq-key-new",
-                base_url="https://api.groq.com/openai/v1",
+                new_provider="vendorh",
+                api_key="vendorh-key-new",
+                base_url="https://api.vendorh.com/openai/v1",
                 api_mode="chat_completions",
             )
 
         # The switch itself completed (provider/model updated) even though
         # the pool reload failed, without retaining the old provider's pool.
-        assert agent.provider == "groq"
+        assert agent.provider == "vendorh"
         assert agent.model == "llama-3.3-70b"
         assert agent._credential_pool is None

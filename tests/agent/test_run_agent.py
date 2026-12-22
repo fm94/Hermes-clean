@@ -75,7 +75,7 @@ def agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -203,7 +203,7 @@ def test_malformed_memory_config_still_builds_default_store():
     ):
         agent = AIAgent(
             api_key="test-k...7890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -230,7 +230,7 @@ def agent_with_memory_tool():
     ):
         a = AIAgent(
             api_key="test-k...7890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -267,14 +267,14 @@ def test_aiagent_reuses_existing_errors_log_handler():
         ):
             AIAgent(
                 api_key="test-k...7890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
             AIAgent(
                 api_key="test-k...7890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -305,8 +305,8 @@ class TestProviderModelNormalization:
             patch("agent.process_bootstrap.OpenAI"),
         ):
             agent = AIAgent(
-                model="zai/glm-5.1",
-                provider="zai",
+                model="vendorbl/vendoraj-5.1",
+                provider="vendorbl",
                 base_url="https://api.z.ai/api/paas/v4",
                 api_key="test-key-1234567890",
                 quiet_mode=True,
@@ -314,7 +314,7 @@ class TestProviderModelNormalization:
                 skip_memory=True,
             )
 
-        assert agent.model == "glm-5.1"
+        assert agent.model == "vendoraj-5.1"
 
 
 # ---------------------------------------------------------------------------
@@ -390,7 +390,7 @@ class TestStripThinkBlocks:
         assert agent._strip_think_blocks(None) == ""
 
     def test_list_content_flattened_no_crash(self, agent):
-        """Anthropic-via-OpenRouter returns content as a block list.
+        """Vendora-via-Vendorc returns content as a block list.
 
         A raw list reaching ``re.sub`` raised ``TypeError: expected string
         or bytes-like object, got 'list'``, which the outer conversation
@@ -416,7 +416,7 @@ class TestStripThinkBlocks:
 
 
     # ─── Unterminated-block coverage (#8878, #9568, #10408) ──────────────
-    # Reasoning models served via NIM / MiniMax M2.7 frequently drop the
+    # Reasoning models served via NIM / Vendorak M2.7 frequently drop the
     # closing tag, leaking raw reasoning into assistant content. The open
     # tag appears at a block boundary (start of text or after a newline);
     # everything from that tag to end-of-string is stripped.
@@ -434,7 +434,7 @@ class TestStripThinkBlocks:
         assert "final" in result
 
     # ─── Tool-call XML block stripping (openclaw/openclaw#67318) ─────────
-    # Some open models (notably Gemma variants via OpenRouter) emit
+    # Some open models (notably Gemma variants via Vendorc) emit
     # standalone tool-call XML inside assistant content instead of via the
     # structured `tool_calls` field. Left unstripped, raw XML leaks to
     # gateway users (Discord/Telegram/Matrix) and the CLI.
@@ -471,7 +471,7 @@ class TestExtractReasoning:
         assert agent._extract_reasoning(msg) == "block reasoning"
 
     def test_thinking_block_list_payload_flattened_not_crashed(self, agent):
-        # Non-strict OpenAI-compatible backends (Mistral via custom provider) can
+        # Non-strict OpenAI-compatible backends (Vendorg via custom provider) can
         # deliver the thinking value as a JSON array; .strip() on a list crashed
         # the whole API call with AttributeError (#106006). Flatten instead.
         msg = _mock_assistant_msg(
@@ -524,22 +524,22 @@ class TestMaskApiKey:
 
 
 class TestInit:
-    def test_anthropic_base_url_accepted(self):
-        """Anthropic base URLs should route to native Anthropic client."""
+    def test_vendora_base_url_accepted(self):
+        """Vendora base URLs should route to native Vendora client."""
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter._anthropic_sdk") as mock_anthropic,
+            patch("agent.vendora_adapter._vendora_sdk") as mock_vendora,
         ):
             agent = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://api.anthropic.com/v1/",
+                base_url="https://api.vendora.com/v1/",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
-            assert agent.api_mode == "anthropic_messages"
-            mock_anthropic.Anthropic.assert_called_once()
+            assert agent.api_mode == "vendora_messages"
+            mock_vendora.Vendora.assert_called_once()
 
     def test_tool_delay_kwarg_is_deprecated_noop(self):
         """tool_delay stays accepted for compatibility but warns and is ignored."""
@@ -551,15 +551,15 @@ class TestInit:
             with pytest.warns(DeprecationWarning, match="tool_delay"):
                 AIAgent(
                     api_key="test-key-1234567890",
-                    base_url="https://openrouter.ai/api/v1",
+                    base_url="https://vendorc.ai/api/v1",
                     tool_delay=0,
                     quiet_mode=True,
                     skip_context_files=True,
                     skip_memory=True,
                 )
 
-    def test_prompt_caching_claude_openrouter(self):
-        """Claude model via OpenRouter should enable prompt caching."""
+    def test_prompt_caching_vendorb_vendorc(self):
+        """Vendorb model via Vendorc should enable prompt caching."""
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
@@ -567,16 +567,16 @@ class TestInit:
         ):
             a = AIAgent(
                 api_key="test-k...7890",
-                model="anthropic/claude-sonnet-4-20250514",
-                base_url="https://openrouter.ai/api/v1",
+                model="vendora/vendorb-sonnet-4-20250514",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
             assert a._use_prompt_caching is True
 
-    def test_prompt_caching_non_claude(self):
-        """Non-Claude model should disable prompt caching."""
+    def test_prompt_caching_non_vendorb(self):
+        """Non-Vendorb model should disable prompt caching."""
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
@@ -584,7 +584,7 @@ class TestInit:
         ):
             a = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="openai/gpt-4o",
                 quiet_mode=True,
                 skip_context_files=True,
@@ -593,21 +593,21 @@ class TestInit:
             assert a._use_prompt_caching is False
 
 
-    def test_prompt_caching_native_anthropic(self):
-        """Native Anthropic provider should enable prompt caching."""
+    def test_prompt_caching_native_vendora(self):
+        """Native Vendora provider should enable prompt caching."""
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter._anthropic_sdk"),
+            patch("agent.vendora_adapter._vendora_sdk"),
         ):
             a = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://api.anthropic.com/v1/",
+                base_url="https://api.vendora.com/v1/",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
-            assert a.api_mode == "anthropic_messages"
+            assert a.api_mode == "vendora_messages"
             assert a._use_prompt_caching is True
 
     def test_prompt_caching_cache_ttl_defaults_without_config(self):
@@ -620,8 +620,8 @@ class TestInit:
         ):
             a = AIAgent(
                 api_key="test-k...7890",
-                model="anthropic/claude-sonnet-4-20250514",
-                base_url="https://openrouter.ai/api/v1",
+                model="vendora/vendorb-sonnet-4-20250514",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -649,8 +649,8 @@ class TestInit:
         ):
             a = AIAgent(
                 api_key="test-k...7890",
-                model="anthropic/claude-sonnet-4-20250514",
-                base_url="https://openrouter.ai/api/v1",
+                model="vendora/vendorb-sonnet-4-20250514",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -660,7 +660,7 @@ class TestInit:
             assert a._cache_ttl is None
 
     def test_prompt_caching_disable_survives_policy_rederivation(self):
-        """The disable must survive anthropic_prompt_cache_policy() re-derivation
+        """The disable must survive vendora_prompt_cache_policy() re-derivation
         (called during /model switch and fallback activation)."""
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
@@ -677,15 +677,15 @@ class TestInit:
         ):
             a = AIAgent(
                 api_key="test-k...7890",
-                model="anthropic/claude-sonnet-4-20250514",
-                base_url="https://openrouter.ai/api/v1",
+                model="vendora/vendorb-sonnet-4-20250514",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
             assert a._cache_ttl is None
             # Re-run the policy (simulates /model switch or fallback)
-            should_cache, use_native = a._anthropic_prompt_cache_policy()
+            should_cache, use_native = a._vendora_prompt_cache_policy()
             assert should_cache is False
             assert use_native is False
             assert a._use_prompt_caching is False
@@ -708,7 +708,7 @@ class TestInit:
             a = AIAgent(
                 api_key="test-k...7890",
                 provider="custom",
-                model="claude-opus-4-6-thinking",
+                model="vendorb-opus-4-6-thinking",
                 base_url="http://proxy.example/v1",
                 max_tokens=8192,
                 quiet_mode=True,
@@ -831,7 +831,7 @@ class TestBuildSystemPrompt:
         ):
             agent = AIAgent(
                 api_key="test-k...7890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 load_soul_identity=True,
@@ -964,7 +964,7 @@ class TestBuildSystemPrompt:
         ):
             agent = AIAgent(
                 api_key="test-k...7890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -998,7 +998,7 @@ class TestToolUseEnforcementConfig:
         ):
             a = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1013,7 +1013,7 @@ class TestExecutionGuidanceConfig:
     """End-to-end tests for the agent.execution_guidance config option —
     from config.yaml through agent_init to the built system prompt."""
 
-    def _make_agent(self, model="deepseek/deepseek-v4-pro", execution_guidance=None):
+    def _make_agent(self, model="vendorad/vendorad-v4-pro", execution_guidance=None):
         agent_cfg = {"tool_use_enforcement": False}
         if execution_guidance is not None:
             agent_cfg["execution_guidance"] = execution_guidance
@@ -1035,7 +1035,7 @@ class TestExecutionGuidanceConfig:
             a = AIAgent(
                 model=model,
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1047,21 +1047,21 @@ class TestExecutionGuidanceConfig:
     def test_config_false_suppresses(self):
         from agent.prompt_builder import OPENAI_MODEL_EXECUTION_GUIDANCE
         agent = self._make_agent(
-            model="deepseek/deepseek-v4-pro", execution_guidance=False
+            model="vendorad/vendorad-v4-pro", execution_guidance=False
         )
         assert OPENAI_MODEL_EXECUTION_GUIDANCE not in agent._build_system_prompt()
 
     def test_config_list_matches(self):
         from agent.prompt_builder import OPENAI_MODEL_EXECUTION_GUIDANCE
         agent = self._make_agent(
-            model="moonshotai/kimi-k3", execution_guidance=["kimi"]
+            model="vendoraeai/vendoraf-k3", execution_guidance=["vendoraf"]
         )
         assert OPENAI_MODEL_EXECUTION_GUIDANCE in agent._build_system_prompt()
 
     def test_config_list_non_match_suppresses(self):
         from agent.prompt_builder import OPENAI_MODEL_EXECUTION_GUIDANCE
         agent = self._make_agent(
-            model="openai/gpt-4.1", execution_guidance=["kimi"]
+            model="openai/gpt-4.1", execution_guidance=["vendoraf"]
         )
         assert OPENAI_MODEL_EXECUTION_GUIDANCE not in agent._build_system_prompt()
 
@@ -1074,7 +1074,7 @@ class TestTaskCompletionGuidance:
     targets cross-model failure modes (stopping after a stub; fabricating
     output when blocked) and should appear for every model by default."""
 
-    def _make_agent(self, model="anthropic/claude-opus-4.8",
+    def _make_agent(self, model="vendora/vendorb-opus-4.8",
                     task_completion_guidance=True, **extra_cfg):
         agent_cfg = {"task_completion_guidance": task_completion_guidance}
         agent_cfg.update(extra_cfg)
@@ -1096,7 +1096,7 @@ class TestTaskCompletionGuidance:
             a = AIAgent(
                 model=model,
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1104,11 +1104,11 @@ class TestTaskCompletionGuidance:
             a.client = MagicMock()
             return a
 
-    def test_default_injects_for_claude(self):
-        """The block must reach Claude by default — that's the
+    def test_default_injects_for_vendorb(self):
+        """The block must reach Vendorb by default — that's the
         primary motivating model family."""
         from agent.prompt_builder import TASK_COMPLETION_GUIDANCE
-        agent = self._make_agent(model="anthropic/claude-opus-4.8")
+        agent = self._make_agent(model="vendora/vendorb-opus-4.8")
         prompt = agent._build_system_prompt()
         assert TASK_COMPLETION_GUIDANCE in prompt
 
@@ -1132,7 +1132,7 @@ class TestTaskCompletionGuidance:
         ):
             a = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1148,7 +1148,7 @@ class TestEnvironmentProbeIntegration:
     tests/agent/test_environment_probe.py; this class confirms it lands in the
     system prompt when enabled and stays out when disabled."""
 
-    def _make_agent(self, model="anthropic/claude-opus-4.8",
+    def _make_agent(self, model="vendora/vendorb-opus-4.8",
                     environment_probe=True):
         with (
             patch(
@@ -1168,7 +1168,7 @@ class TestEnvironmentProbeIntegration:
             a = AIAgent(
                 model=model,
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1253,31 +1253,31 @@ class TestBuildApiKwargs:
         plan = build_prompt_cache_plan(
             [{"role": "system", "content": "stable\nvolatile"}, {"role": "user", "content": "lookup"}],
             canonical_tools,
-            native_anthropic=True,
+            native_vendora=True,
             static_system_prefix="stable",
             direct_native_tool_cache=True,
         )
         transport = MagicMock()
         transport.build_kwargs.side_effect = lambda **kwargs: kwargs
-        agent.api_mode = "anthropic_messages"
-        agent.provider = "anthropic"
-        agent.base_url = "https://api.anthropic.com"
+        agent.api_mode = "vendora_messages"
+        agent.provider = "vendora"
+        agent.base_url = "https://api.vendora.com"
         monkeypatch.setattr(agent, "_get_transport", lambda: transport)
-        monkeypatch.setattr(agent, "_prepare_anthropic_messages_for_api", lambda messages: messages)
+        monkeypatch.setattr(agent, "_prepare_vendora_messages_for_api", lambda messages: messages)
 
         kwargs = agent._build_api_kwargs(plan.messages, tools_for_api=plan.tools)
 
         assert "cache_control" not in canonical_tools[-1]
         assert kwargs["tools"][-1]["cache_control"] == {"type": "ephemeral"}
 
-    def test_public_moonshot_kimi_k2_5_omits_temperature(self, agent):
-        """Kimi models should NOT have client-side temperature overrides.
+    def test_public_vendorae_vendoraf_k2_5_omits_temperature(self, agent):
+        """Vendoraf models should NOT have client-side temperature overrides.
 
-        The Kimi gateway selects the correct temperature server-side.
+        The Vendoraf gateway selects the correct temperature server-side.
         """
-        agent.base_url = "https://api.moonshot.ai/v1"
+        agent.base_url = "https://api.vendorae.ai/v1"
         agent._base_url_lower = agent.base_url.lower()
-        agent.model = "kimi-k2.5"
+        agent.model = "vendoraf-k2.5"
         messages = [{"role": "user", "content": "hi"}]
 
         kwargs = agent._build_api_kwargs(messages)
@@ -1285,14 +1285,14 @@ class TestBuildApiKwargs:
         assert "temperature" not in kwargs
 
 
-    def test_kimi_coding_endpoint_disables_thinking(self, agent):
+    def test_vendoraf_coding_endpoint_disables_thinking(self, agent):
         """When reasoning_config.enabled=False, thinking should be disabled
-        and reasoning_effort should be omitted entirely — mirroring Kimi
+        and reasoning_effort should be omitted entirely — mirroring Vendoraf
         CLI's with_thinking("off") which maps to reasoning_effort=None."""
-        agent.provider = "kimi-coding"
-        agent.base_url = "https://api.kimi.com/coding/v1"
+        agent.provider = "vendoraf-coding"
+        agent.base_url = "https://api.vendoraf.com/coding/v1"
         agent._base_url_lower = agent.base_url.lower()
-        agent.model = "kimi-for-coding"
+        agent.model = "vendoraf-for-coding"
         agent.reasoning_config = {"enabled": False}
         messages = [{"role": "user", "content": "hi"}]
 
@@ -1303,36 +1303,36 @@ class TestBuildApiKwargs:
 
 
     def test_provider_preferences_injected(self, agent):
-        agent.provider = "openrouter"
-        agent.base_url = "https://openrouter.ai/api/v1"
-        agent.providers_allowed = ["Anthropic"]
+        agent.provider = "vendorc"
+        agent.base_url = "https://vendorc.ai/api/v1"
+        agent.providers_allowed = ["Vendora"]
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
-        assert kwargs["extra_body"]["provider"]["only"] == ["Anthropic"]
+        assert kwargs["extra_body"]["provider"]["only"] == ["Vendora"]
 
 
-    def test_reasoning_config_default_openrouter(self, agent):
-        """Default reasoning config for OpenRouter should be medium."""
-        agent.provider = "openrouter"
-        agent.base_url = "https://openrouter.ai/api/v1"
-        agent.model = "anthropic/claude-sonnet-4-20250514"
+    def test_reasoning_config_default_vendorc(self, agent):
+        """Default reasoning config for Vendorc should be medium."""
+        agent.provider = "vendorc"
+        agent.base_url = "https://vendorc.ai/api/v1"
+        agent.model = "vendora/vendorb-sonnet-4-20250514"
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
         reasoning = kwargs["extra_body"]["reasoning"]
         assert reasoning["enabled"] is True
 
 
-    def test_reasoning_not_sent_for_unsupported_openrouter_model(self, agent):
-        agent.base_url = "https://openrouter.ai/api/v1"
-        agent.model = "minimax/minimax-m2.5"
+    def test_reasoning_not_sent_for_unsupported_vendorc_model(self, agent):
+        agent.base_url = "https://vendorc.ai/api/v1"
+        agent.model = "vendorak/vendorak-m2.5"
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
         assert "reasoning" not in kwargs.get("extra_body", {})
 
 
-    def test_qwen_portal_formats_messages_and_metadata(self, agent):
-        agent.provider = "qwen-oauth"
-        agent.base_url = "https://portal.qwen.ai/v1"
+    def test_vendorag_portal_formats_messages_and_metadata(self, agent):
+        agent.provider = "vendorag-oauth"
+        agent.base_url = "https://portal.vendorag.ai/v1"
         agent._base_url_lower = agent.base_url.lower()
         agent.session_id = "sess-123"
         messages = [
@@ -1347,9 +1347,9 @@ class TestBuildApiKwargs:
         assert kwargs["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral"}
         assert kwargs["messages"][2]["content"][0]["text"] == "hi"
 
-    def test_qwen_portal_normalizes_bare_string_content_parts(self, agent):
-        agent.provider = "qwen-oauth"
-        agent.base_url = "https://portal.qwen.ai/v1"
+    def test_vendorag_portal_normalizes_bare_string_content_parts(self, agent):
+        agent.provider = "vendorag-oauth"
+        agent.base_url = "https://portal.vendorag.ai/v1"
         agent._base_url_lower = agent.base_url.lower()
         messages = [
             {"role": "system", "content": [{"type": "text", "text": "system"}]},
@@ -1362,9 +1362,9 @@ class TestBuildApiKwargs:
 
 
     def test_non_custom_provider_unaffected(self, agent):
-        """OpenRouter provider with effort=none should NOT inject think=false."""
-        agent.provider = "openrouter"
-        agent.model = "qwen/qwen3.5-plus-02-15"
+        """Vendorc provider with effort=none should NOT inject think=false."""
+        agent.provider = "vendorc"
+        agent.model = "vendorag/vendorag3.5-plus-02-15"
         agent.reasoning_config = {"effort": "none"}
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
@@ -1375,7 +1375,7 @@ class TestBuildAssistantMessage:
     @staticmethod
     def _enable_native_compaction(agent):
         agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.model = "gpt-5.6-sol"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent._base_url_hostname = "chatgpt.com"
@@ -1461,7 +1461,7 @@ class TestBuildAssistantMessage:
 
 
     def test_tool_call_extra_content_preserved(self, agent):
-        """Gemini thinking models attach extra_content with thought_signature
+        """Vendord thinking models attach extra_content with thought_signature
         to tool calls. This must be preserved so subsequent API calls include it."""
         tc = _mock_tool_call(
             name="get_weather", arguments='{"city":"NYC"}', call_id="c2"

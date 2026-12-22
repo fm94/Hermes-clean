@@ -217,7 +217,7 @@ def test_explicit_null_delete_with_bases_resets_even_after_peer_edit(webapp_stat
 
     assert tab.patch(
         "/api/ui-preferences",
-        json={"values": {visible_key: json.dumps(["openai::gpt-5", "anthropic::"])}},
+        json={"values": {visible_key: json.dumps(["openai::gpt-5", "vendora::"])}},
     ).status_code == 200
 
     # Reset sends null with the stale base; deletion must win rather than merging back the peer sentinel.

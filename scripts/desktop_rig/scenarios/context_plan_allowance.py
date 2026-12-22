@@ -30,10 +30,10 @@ STAGE = """(async () => {
   const prior = queryClient.getQueryData(key)
   queryClient.setQueryData(key, {
     ...(prior || {}),
-    provider: 'openai-codex',
+    provider: 'vendorac',
     providers: [
-      ...((prior && prior.providers) || []).filter(row => row.slug !== 'openai-codex'),
-      { authenticated: true, name: 'OpenAI Codex', slug: 'openai-codex', usage: { windows: [
+      ...((prior && prior.providers) || []).filter(row => row.slug !== 'vendorac'),
+      { authenticated: true, name: 'Vendorac', slug: 'vendorac', usage: { windows: [
         { label: '5-hour session', resets_at: new Date(now + 3 * 3600e3 + 120e3).toISOString(), used_percent: 12 },
         { label: 'Weekly', resets_at: new Date(now + 4 * 86400e3 + 3600e3).toISOString(), used_percent: 34 }
       ] } }
@@ -129,7 +129,7 @@ def run(leg):
     leg.record("plan_section", section)
     leg.record("plan_has_section", section is not None)
     leg.record("plan_section_ok", bool(section) and all(part in section for part in (
-        "Plan allowance", "OpenAI Codex", "12% used", "34% used", "A new chat frees context, not allowance.")))
+        "Plan allowance", "Vendorac", "12% used", "34% used", "A new chat frees context, not allowance.")))
     leg.record("rows", json.dumps(leg.eval(f"[...document.querySelectorAll('{SECTION} li')].map(li => li.innerText)")))
     right = _focus(leg, 1, "focus-local-pane")
     leg.record("local_popover", leg.dom_text(POPOVER))
@@ -137,7 +137,7 @@ def run(leg):
     back = _focus(leg, 0, "return-plan-pane")
     restored = leg.dom_text(SECTION) or ""
     # Reset countdowns can cross a minute boundary between shots.
-    leg.record("plan_restored", all(part in restored for part in ("OpenAI Codex", "12% used", "34% used")))
+    leg.record("plan_restored", all(part in restored for part in ("Vendorac", "12% used", "34% used")))
     leg.record("focus_ok", all(state["ids"] == [primary, local] and state["focused"] == expected
                                and state["selected"] == [expected]
                                for state, expected in ((left, primary), (right, local), (back, primary))))

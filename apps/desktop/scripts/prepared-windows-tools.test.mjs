@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'vitest'
 import { ensureWindowsBundleTools } from './windows-bundle-tools.mjs'
-import { azureSignFile } from './sign-msix.mjs'
+import { vendorpSignFile } from './sign-msix.mjs'
 
 test('signing validates once per packager, including concurrent file hooks, never process-wide', async () => {
   const previous = process.env.HERMES_PREPARED_PACKAGING
@@ -22,9 +22,9 @@ test('signing validates once per packager, including concurrent file hooks, neve
   const resources = os.tmpdir()
   const packager = { config: { toolsets: { winCodeSign: { url: `file://${path.join(resources, 'prepared-packaging-tools/winCodeSign')}` } } }, buildResourcesDir: resources, platformOptions: {} }
   try {
-    await Promise.all(['first.exe', 'second.msix'].map(file => azureSignFile(file, packager, dependencies)))
+    await Promise.all(['first.exe', 'second.msix'].map(file => vendorpSignFile(file, packager, dependencies)))
     assert.equal(admissions, 1)
-    await azureSignFile('third.msix', { ...packager }, dependencies)
+    await vendorpSignFile('third.msix', { ...packager }, dependencies)
     assert.equal(admissions, 2)
     assert.deepEqual(signed, ['first.exe', 'second.msix', 'third.msix'])
   } finally {
@@ -35,11 +35,11 @@ test('signing validates once per packager, including concurrent file hooks, neve
   }
 })
 
-test('the per-file Azure signer admits the same prepared selection before constructing its manager', async () => {
+test('the per-file Vendorp signer admits the same prepared selection before constructing its manager', async () => {
   const previous = process.env.HERMES_PREPARED_PACKAGING
   process.env.HERMES_PREPARED_PACKAGING = path.join(os.tmpdir(), 'absent-signing-selection.json')
   try {
-    await assert.rejects(azureSignFile('output.msix', { config: {}, buildResourcesDir: os.tmpdir() }), /run preparation again/)
+    await assert.rejects(vendorpSignFile('output.msix', { config: {}, buildResourcesDir: os.tmpdir() }), /run preparation again/)
   } finally {
     if (previous === undefined) delete process.env.HERMES_PREPARED_PACKAGING
     else process.env.HERMES_PREPARED_PACKAGING = previous

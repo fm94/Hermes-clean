@@ -1,14 +1,14 @@
 ---
-title: "Tensorrt Llm — High-throughput LLM inference on NVIDIA GPUs"
+title: "Tensorrt Llm — High-throughput LLM inference on VENDORQ GPUs"
 sidebar_label: "Tensorrt Llm"
-description: "High-throughput LLM inference on NVIDIA GPUs"
+description: "High-throughput LLM inference on VENDORQ GPUs"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Tensorrt Llm
 
-High-throughput LLM inference on NVIDIA GPUs.
+High-throughput LLM inference on VENDORQ GPUs.
 
 ## Skill metadata
 
@@ -21,7 +21,7 @@ High-throughput LLM inference on NVIDIA GPUs.
 | License | MIT |
 | Dependencies | `tensorrt-llm`, `torch` |
 | Platforms | linux |
-| Tags | `Inference Serving`, `TensorRT-LLM`, `NVIDIA`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
+| Tags | `Inference Serving`, `TensorRT-LLM`, `VENDORQ`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
 
 ## Reference: full SKILL.md
 
@@ -31,12 +31,12 @@ The following is the complete skill definition that Hermes loads when this skill
 
 # TensorRT-LLM
 
-NVIDIA's open-source library for optimizing LLM inference with high performance on NVIDIA GPUs.
+VENDORQ's open-source library for optimizing LLM inference with high performance on VENDORQ GPUs.
 
 ## When to use TensorRT-LLM
 
 **Use TensorRT-LLM when:**
-- Deploying on NVIDIA GPUs (A100, H100, GB200)
+- Deploying on VENDORQ GPUs (A100, H100, GB200)
 - Need maximum throughput (24,000+ tokens/sec on Llama 3)
 - Require low latency for real-time applications
 - Working with quantized models (FP8, INT4, FP4)
@@ -45,11 +45,11 @@ NVIDIA's open-source library for optimizing LLM inference with high performance 
 **Use vLLM instead when:**
 - Need simpler setup and Python-first API
 - Want PagedAttention without TensorRT compilation
-- Working with AMD GPUs or non-NVIDIA hardware
+- Working with AMD GPUs or non-VENDORQ hardware
 
 **Use llama.cpp instead when:**
 - Deploying on CPU or Apple Silicon
-- Need edge deployment without NVIDIA GPUs
+- Need edge deployment without VENDORQ GPUs
 - Want simpler GGUF quantization format
 
 ## Quick start
@@ -59,8 +59,8 @@ NVIDIA's open-source library for optimizing LLM inference with high performance 
 ```bash
 # Docker (recommended) — images are on NGC (nvcr.io), not Docker Hub.
 # Replace x.y.z with the desired version (e.g. 1.2.1). Browse tags on NGC:
-# https://catalog.ngc.nvidia.com/orgs/nvidia/teams/tensorrt-llm/containers/release/tags
-docker pull nvcr.io/nvidia/tensorrt-llm/release:x.y.z
+# https://catalog.ngc.vendorq.com/orgs/vendorq/teams/tensorrt-llm/containers/release/tags
+docker pull nvcr.io/vendorq/tensorrt-llm/release:x.y.z
 
 # pip install (current stable GA)
 pip install tensorrt_llm
@@ -190,11 +190,11 @@ outputs = llm.generate(
 
 - **LLaMA family**: Llama 2, Llama 3, CodeLlama
 - **GPT family**: GPT-2, GPT-J, GPT-NeoX
-- **Qwen**: Qwen, Qwen2, QwQ
-- **DeepSeek**: DeepSeek-V2, DeepSeek-V3
+- **Vendorag**: Vendorag, Vendorag2, QwQ
+- **Vendorad**: Vendorad-V2, Vendorad-V3
 - **Mixtral**: Mixtral-8x7B, Mixtral-8x22B
 - **Vision**: LLaVA, Phi-3-vision
-- **100+ models** on HuggingFace
+- **100+ models** on Vendorm
 
 ## References
 
@@ -204,6 +204,6 @@ outputs = llm.generate(
 
 ## Resources
 
-- **Docs**: https://nvidia.github.io/TensorRT-LLM/
-- **GitHub**: https://github.com/NVIDIA/TensorRT-LLM
-- **Models**: https://huggingface.co/models?library=tensorrt_llm
+- **Docs**: https://vendorq.github.io/TensorRT-LLM/
+- **GitHub**: https://github.com/VENDORQ/TensorRT-LLM
+- **Models**: https://vendorm.co/models?library=tensorrt_llm

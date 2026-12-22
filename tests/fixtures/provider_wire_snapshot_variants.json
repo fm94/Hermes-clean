@@ -753,9 +753,9 @@
    ]
   }
  },
- "aux:deepseek": {
+ "aux:vendorad": {
   "aux_options": {},
-  "base_url": "https://api.deepseek.com/v1",
+  "base_url": "https://api.vendorad.com/v1",
   "high": {
    "extra_body": {
     "thinking": {
@@ -795,7 +795,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "reasoning_effort": "high",
    "temperature": 0.3,
    "timeout": 30.0,
@@ -820,7 +820,7 @@
     }
    ]
   },
-  "model": "deepseek-flash",
+  "model": "vendorad-flash",
   "off": {
    "extra_body": {
     "thinking": {
@@ -860,7 +860,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -884,7 +884,7 @@
     }
    ]
   },
-  "provider": "deepseek",
+  "provider": "vendorad",
   "unset": {
    "extra_body": {
     "thinking": {
@@ -924,7 +924,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -949,9 +949,9 @@
    ]
   }
  },
- "aux:kimi-coding": {
+ "aux:vendoraf-coding": {
   "aux_options": {},
-  "base_url": "https://api.kimi.com/coding/v1",
+  "base_url": "https://api.vendoraf.com/coding/v1",
   "high": {
    "_reasoning_config": {
     "effort": "high",
@@ -990,7 +990,7 @@
      "role": "user"
     }
    ],
-   "model": "kimi-k2-turbo-preview",
+   "model": "vendoraf-k2-turbo-preview",
    "reasoning_effort": "high",
    "timeout": 30.0,
    "tools": [
@@ -1014,7 +1014,7 @@
     }
    ]
   },
-  "model": "kimi-k2-turbo-preview",
+  "model": "vendoraf-k2-turbo-preview",
   "off": {
    "_reasoning_config": {
     "enabled": false
@@ -1057,7 +1057,7 @@
      "role": "user"
     }
    ],
-   "model": "kimi-k2-turbo-preview",
+   "model": "vendoraf-k2-turbo-preview",
    "timeout": 30.0,
    "tools": [
     {
@@ -1080,7 +1080,7 @@
     }
    ]
   },
-  "provider": "kimi-coding",
+  "provider": "vendoraf-coding",
   "unset": {
    "extra_body": {
     "thinking": {
@@ -1121,7 +1121,7 @@
      "role": "user"
     }
    ],
-   "model": "kimi-k2-turbo-preview",
+   "model": "vendoraf-k2-turbo-preview",
    "timeout": 30.0,
    "tools": [
     {
@@ -1383,7 +1383,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1406,7 +1406,7 @@
     }
    ]
   },
-  "model": "anthropic/claude-opus-5.5",
+  "model": "vendora/vendorb-opus-5.5",
   "off": {
    "extra_body": {
     "tags": [
@@ -1447,7 +1447,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1511,7 +1511,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1535,9 +1535,9 @@
    ]
   }
  },
- "aux:nvidia": {
+ "aux:vendorq": {
   "aux_options": {},
-  "base_url": "https://integrate.api.nvidia.com/v1",
+  "base_url": "https://integrate.api.vendorq.com/v1",
   "high": {
    "extra_body": {
     "reasoning": {
@@ -1579,7 +1579,7 @@
      "role": "user"
     }
    ],
-   "model": "nvidia/nemotron-3-super",
+   "model": "vendorq/nemotron-3-super",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -1603,7 +1603,7 @@
     }
    ]
   },
-  "model": "nvidia/nemotron-3-super",
+  "model": "vendorq/nemotron-3-super",
   "off": {
    "extra_body": {
     "reasoning": {
@@ -1644,7 +1644,7 @@
      "role": "user"
     }
    ],
-   "model": "nvidia/nemotron-3-super",
+   "model": "vendorq/nemotron-3-super",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -1668,7 +1668,7 @@
     }
    ]
   },
-  "provider": "nvidia",
+  "provider": "vendorq",
   "unset": {
    "max_tokens": 1024,
    "messages": [
@@ -1704,7 +1704,7 @@
      "role": "user"
     }
    ],
-   "model": "nvidia/nemotron-3-super",
+   "model": "vendorq/nemotron-3-super",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -1729,9 +1729,9 @@
    ]
   }
  },
- "aux:openrouter": {
+ "aux:vendorc": {
   "aux_options": {},
-  "base_url": "https://openrouter.ai/api/v1",
+  "base_url": "https://vendorc.ai/api/v1",
   "high": {
    "max_tokens": 1024,
    "messages": [
@@ -1767,7 +1767,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1791,7 +1791,7 @@
    ],
    "verbosity": "high"
   },
-  "model": "anthropic/claude-opus-5.5",
+  "model": "vendora/vendorb-opus-5.5",
   "off": {
    "max_tokens": 1024,
    "messages": [
@@ -1827,7 +1827,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1850,7 +1850,7 @@
     }
    ]
   },
-  "provider": "openrouter",
+  "provider": "vendorc",
   "unset": {
    "max_tokens": 1024,
    "messages": [
@@ -1886,7 +1886,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -1910,9 +1910,9 @@
    ]
   }
  },
- "aux:openrouter-gpt-5.5": {
+ "aux:vendorc-gpt-5.5": {
   "aux_options": {},
-  "base_url": "https://openrouter.ai/api/v1",
+  "base_url": "https://vendorc.ai/api/v1",
   "high": {
    "extra_body": {
     "reasoning": {
@@ -2041,7 +2041,7 @@
     }
    ]
   },
-  "provider": "openrouter",
+  "provider": "vendorc",
   "unset": {
    "max_completion_tokens": 1024,
    "messages": [
@@ -2101,12 +2101,12 @@
    ]
   }
  },
- "aux:openrouter-task-ultra": {
+ "aux:vendorc-task-ultra": {
   "aux_options": {
    "config": "auxiliary:\n  compression:\n    reasoning_effort: ultra\n",
    "task": "compression"
   },
-  "base_url": "https://openrouter.ai/api/v1",
+  "base_url": "https://vendorc.ai/api/v1",
   "high": {
    "max_tokens": 1024,
    "messages": [
@@ -2142,7 +2142,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -2166,7 +2166,7 @@
    ],
    "verbosity": "high"
   },
-  "model": "anthropic/claude-opus-5.5",
+  "model": "vendora/vendorb-opus-5.5",
   "off": {
    "max_tokens": 1024,
    "messages": [
@@ -2202,7 +2202,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -2225,7 +2225,7 @@
     }
    ]
   },
-  "provider": "openrouter",
+  "provider": "vendorc",
   "unset": {
    "max_tokens": 1024,
    "messages": [
@@ -2261,7 +2261,7 @@
      "role": "user"
     }
    ],
-   "model": "anthropic/claude-opus-5.5",
+   "model": "vendora/vendorb-opus-5.5",
    "timeout": 30.0,
    "tools": [
     {
@@ -2286,7 +2286,7 @@
    "verbosity": "max"
   }
  },
- "aux:zai": {
+ "aux:vendorbl": {
   "aux_options": {},
   "base_url": "https://api.z.ai/api/paas/v4",
   "high": {
@@ -2329,7 +2329,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.5-flash",
+   "model": "vendoraj-4.5-flash",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -2353,7 +2353,7 @@
     }
    ]
   },
-  "model": "glm-4.5-flash",
+  "model": "vendoraj-4.5-flash",
   "off": {
    "extra_body": {
     "thinking": {
@@ -2393,7 +2393,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.5-flash",
+   "model": "vendoraj-4.5-flash",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -2417,7 +2417,7 @@
     }
    ]
   },
-  "provider": "zai",
+  "provider": "vendorbl",
   "unset": {
    "messages": [
     {
@@ -2452,7 +2452,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.5-flash",
+   "model": "vendoraj-4.5-flash",
    "temperature": 0.3,
    "timeout": 30.0,
    "tools": [
@@ -2506,7 +2506,7 @@
   "provider": "custom",
   "removed": []
  },
- "stream:gemini-native": {
+ "stream:vendord-native": {
   "added": {
    "stream": true,
    "timeout": "Timeout(connect=30.0, read=120.0, write=1800.0, pool=30.0)"
@@ -2514,11 +2514,11 @@
   "agent_attrs": {},
   "api_mode": "chat_completions",
   "base_url": "https://generativelanguage.googleapis.com/v1beta",
-  "model": "gemini-3-pro",
-  "provider": "gemini",
+  "model": "vendord-3-pro",
+  "provider": "vendord",
   "removed": []
  },
- "stream:gemini-openai": {
+ "stream:vendord-openai": {
   "added": {
    "stream": true,
    "stream_options": {
@@ -2529,8 +2529,8 @@
   "agent_attrs": {},
   "api_mode": "chat_completions",
   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-  "model": "gemini-3-pro",
-  "provider": "gemini",
+  "model": "vendord-3-pro",
+  "provider": "vendord",
   "removed": []
  },
  "stream:llamacpp": {
@@ -2547,11 +2547,11 @@
   "agent_attrs": {},
   "api_mode": "chat_completions",
   "base_url": "http://127.0.0.1:8080/v1",
-  "model": "qwen3-8b",
+  "model": "vendorag3-8b",
   "provider": "llamacpp",
   "removed": []
  },
- "stream:openrouter": {
+ "stream:vendorc": {
   "added": {
    "stream": true,
    "stream_options": {
@@ -2561,17 +2561,17 @@
   },
   "agent_attrs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://openrouter.ai/api/v1",
-  "model": "anthropic/claude-opus-5.5",
-  "provider": "openrouter",
+  "base_url": "https://vendorc.ai/api/v1",
+  "model": "vendora/vendorb-opus-5.5",
+  "provider": "vendorc",
   "removed": []
  },
- "variant:azure-foundry-max-tokens": {
+ "variant:vendorp-foundry-max-tokens": {
   "agent_kwargs": {
    "max_tokens": 4096
   },
   "api_mode": "chat_completions",
-  "base_url": "https://example.openai.azure.com/openai/v1",
+  "base_url": "https://example.openai.vendorp.com/openai/v1",
   "high": {
    "max_completion_tokens": 4096,
    "messages": [
@@ -2607,7 +2607,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2665,7 +2665,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2723,7 +2723,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2746,7 +2746,7 @@
     }
    ]
   },
-  "model": "mistral-large",
+  "model": "vendorg-large",
   "none": {
    "max_completion_tokens": 4096,
    "messages": [
@@ -2782,7 +2782,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2840,7 +2840,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2863,7 +2863,7 @@
     }
    ]
   },
-  "provider": "azure-foundry",
+  "provider": "vendorp-foundry",
   "unset": {
    "max_completion_tokens": 4096,
    "messages": [
@@ -2899,7 +2899,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -2957,7 +2957,7 @@
      "role": "user"
     }
    ],
-   "model": "mistral-large",
+   "model": "vendorg-large",
    "timeout": 1800.0,
    "tools": [
     {
@@ -3403,10 +3403,10 @@
    ]
   }
  },
- "variant:deepseek-flash": {
+ "variant:vendorad-flash": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://api.deepseek.com/v1",
+  "base_url": "https://api.vendorad.com/v1",
   "high": {
    "extra_body": {
     "thinking": {
@@ -3447,7 +3447,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -3511,7 +3511,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -3575,7 +3575,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -3599,7 +3599,7 @@
     }
    ]
   },
-  "model": "deepseek-flash",
+  "model": "vendorad-flash",
   "none": {
    "extra_body": {
     "thinking": {
@@ -3640,7 +3640,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "timeout": 1800.0,
    "tools": [
     {
@@ -3703,7 +3703,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "timeout": 1800.0,
    "tools": [
     {
@@ -3726,7 +3726,7 @@
     }
    ]
   },
-  "provider": "deepseek",
+  "provider": "vendorad",
   "unset": {
    "extra_body": {
     "thinking": {
@@ -3767,7 +3767,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "timeout": 1800.0,
    "tools": [
     {
@@ -3830,7 +3830,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-flash",
+   "model": "vendorad-flash",
    "reasoning_effort": "max",
    "timeout": 1800.0,
    "tools": [
@@ -3855,10 +3855,10 @@
    ]
   }
  },
- "variant:deepseek-v3": {
+ "variant:vendorad-v3": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://api.deepseek.com/v1",
+  "base_url": "https://api.vendorad.com/v1",
   "high": {
    "messages": [
     {
@@ -3894,7 +3894,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -3952,7 +3952,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4010,7 +4010,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4033,7 +4033,7 @@
     }
    ]
   },
-  "model": "deepseek-v3.2",
+  "model": "vendorad-v3.2",
   "none": {
    "messages": [
     {
@@ -4069,7 +4069,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4127,7 +4127,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4150,7 +4150,7 @@
     }
    ]
   },
-  "provider": "deepseek",
+  "provider": "vendorad",
   "unset": {
    "messages": [
     {
@@ -4186,7 +4186,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4244,7 +4244,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v3.2",
+   "model": "vendorad-v3.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4268,7 +4268,7 @@
    ]
   }
  },
- "variant:gemini-max-tokens": {
+ "variant:vendord-max-tokens": {
   "agent_kwargs": {
    "max_tokens": 1024
   },
@@ -4315,7 +4315,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4379,7 +4379,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4443,7 +4443,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4466,7 +4466,7 @@
     }
    ]
   },
-  "model": "gemini-3-pro",
+  "model": "vendord-3-pro",
   "none": {
    "extra_body": {
     "thinking_config": {
@@ -4508,7 +4508,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4572,7 +4572,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4595,7 +4595,7 @@
     }
    ]
   },
-  "provider": "gemini",
+  "provider": "vendord",
   "unset": {
    "max_tokens": 1024,
    "messages": [
@@ -4631,7 +4631,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4695,7 +4695,7 @@
      "role": "user"
     }
    ],
-   "model": "gemini-3-pro",
+   "model": "vendord-3-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4719,10 +4719,10 @@
    ]
   }
  },
- "variant:minimax-m3-openai": {
+ "variant:vendorak-m3-openai": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://api.minimax.io/v1",
+  "base_url": "https://api.vendorak.io/v1",
   "high": {
    "extra_body": {
     "reasoning_split": true,
@@ -4763,7 +4763,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4826,7 +4826,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4889,7 +4889,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -4912,7 +4912,7 @@
     }
    ]
   },
-  "model": "MiniMax-M3",
+  "model": "Vendorak-M3",
   "none": {
    "extra_body": {
     "reasoning_split": true,
@@ -4953,7 +4953,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5016,7 +5016,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5039,7 +5039,7 @@
     }
    ]
   },
-  "provider": "minimax",
+  "provider": "vendorak",
   "unset": {
    "extra_body": {
     "reasoning_split": true
@@ -5077,7 +5077,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5140,7 +5140,7 @@
      "role": "user"
     }
    ],
-   "model": "MiniMax-M3",
+   "model": "Vendorak-M3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5164,13 +5164,13 @@
    ]
   }
  },
- "variant:opencode-go-deepseek": {
+ "variant:vendorv-go-vendorad": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://opencode.ai/zen/go/v1",
+  "base_url": "https://vendorv.ai/zen/go/v1",
   "high": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5206,7 +5206,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -5232,7 +5232,7 @@
   },
   "low": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5268,7 +5268,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -5294,7 +5294,7 @@
   },
   "minimal": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5330,7 +5330,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -5354,7 +5354,7 @@
     }
    ]
   },
-  "model": "deepseek-v4-pro",
+  "model": "vendorad-v4-pro",
   "none": {
    "extra_body": {
     "thinking": {
@@ -5362,7 +5362,7 @@
     }
    },
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5398,7 +5398,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5428,7 +5428,7 @@
     }
    },
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5464,7 +5464,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5487,7 +5487,7 @@
     }
    ]
   },
-  "provider": "opencode-go",
+  "provider": "vendorv-go",
   "unset": {
    "extra_body": {
     "thinking": {
@@ -5495,7 +5495,7 @@
     }
    },
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5531,7 +5531,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5556,7 +5556,7 @@
   },
   "xhigh": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5592,7 +5592,7 @@
      "role": "user"
     }
    ],
-   "model": "deepseek-v4-pro",
+   "model": "vendorad-v4-pro",
    "reasoning_effort": "max",
    "timeout": 1800.0,
    "tools": [
@@ -5617,13 +5617,13 @@
    ]
   }
  },
- "variant:opencode-go-glm-5.2": {
+ "variant:vendorv-go-vendoraj-5.2": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://opencode.ai/zen/go/v1",
+  "base_url": "https://vendorv.ai/zen/go/v1",
   "high": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5658,7 +5658,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -5684,7 +5684,7 @@
   },
   "low": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5719,7 +5719,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -5745,7 +5745,7 @@
   },
   "minimal": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5780,7 +5780,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -5804,10 +5804,10 @@
     }
    ]
   },
-  "model": "glm-5.2",
+  "model": "vendoraj-5.2",
   "none": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5842,7 +5842,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5867,7 +5867,7 @@
   },
   "off": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5902,7 +5902,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5925,10 +5925,10 @@
     }
    ]
   },
-  "provider": "opencode-go",
+  "provider": "vendorv-go",
   "unset": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -5963,7 +5963,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "timeout": 1800.0,
    "tools": [
     {
@@ -5988,7 +5988,7 @@
   },
   "xhigh": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6023,7 +6023,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.2",
+   "model": "vendoraj-5.2",
    "reasoning_effort": "max",
    "timeout": 1800.0,
    "tools": [
@@ -6048,13 +6048,13 @@
    ]
   }
  },
- "variant:opencode-go-mimo": {
+ "variant:vendorv-go-vendoram": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://opencode.ai/zen/go/v1",
+  "base_url": "https://vendorv.ai/zen/go/v1",
   "high": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6091,7 +6091,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6116,7 +6116,7 @@
   },
   "low": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6153,7 +6153,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6178,7 +6178,7 @@
   },
   "minimal": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6215,7 +6215,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6238,10 +6238,10 @@
     }
    ]
   },
-  "model": "mimo-v2.5-pro",
+  "model": "vendoram-v2.5-pro",
   "none": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6278,7 +6278,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6303,7 +6303,7 @@
   },
   "off": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6340,7 +6340,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6363,10 +6363,10 @@
     }
    ]
   },
-  "provider": "opencode-go",
+  "provider": "vendorv-go",
   "unset": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6403,7 +6403,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6428,7 +6428,7 @@
   },
   "xhigh": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "max_tokens": 131072,
    "messages": [
@@ -6465,7 +6465,7 @@
      "role": "user"
     }
    ],
-   "model": "mimo-v2.5-pro",
+   "model": "vendoram-v2.5-pro",
    "timeout": 1800.0,
    "tools": [
     {
@@ -6489,13 +6489,13 @@
    ]
   }
  },
- "variant:opencode-zen-ox-alpha": {
+ "variant:vendorv-zen-ox-alpha": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://opencode.ai/zen/v1",
+  "base_url": "https://vendorv.ai/zen/v1",
   "high": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6556,7 +6556,7 @@
   },
   "low": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6617,7 +6617,7 @@
   },
   "minimal": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6679,7 +6679,7 @@
   "model": "x-preview-f-free",
   "none": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6739,7 +6739,7 @@
   },
   "off": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6797,10 +6797,10 @@
     }
    ]
   },
-  "provider": "opencode-zen",
+  "provider": "vendorv-zen",
   "unset": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6860,7 +6860,7 @@
   },
   "xhigh": {
    "extra_headers": {
-    "x-opencode-session": "wire-snapshot"
+    "x-vendorv-session": "wire-snapshot"
    },
    "messages": [
     {
@@ -6920,12 +6920,12 @@
    ]
   }
  },
- "variant:openrouter-gpt-4.1-max-tokens": {
+ "variant:vendorc-gpt-4.1-max-tokens": {
   "agent_kwargs": {
    "max_tokens": 4096
   },
   "api_mode": "chat_completions",
-  "base_url": "https://openrouter.ai/api/v1",
+  "base_url": "https://vendorc.ai/api/v1",
   "high": {
    "extra_body": {
     "reasoning": {
@@ -7251,7 +7251,7 @@
     }
    ]
   },
-  "provider": "openrouter",
+  "provider": "vendorc",
   "unset": {
    "extra_body": {
     "reasoning": {
@@ -7383,12 +7383,12 @@
    ]
   }
  },
- "variant:openrouter-gpt-5.5-max-tokens": {
+ "variant:vendorc-gpt-5.5-max-tokens": {
   "agent_kwargs": {
    "max_tokens": 4096
   },
   "api_mode": "codex_responses",
-  "base_url": "https://openrouter.ai/api/v1",
+  "base_url": "https://vendorc.ai/api/v1",
   "high": {
    "include": [
     "reasoning.encrypted_content"
@@ -7682,7 +7682,7 @@
     }
    ]
   },
-  "provider": "openrouter",
+  "provider": "vendorc",
   "unset": {
    "include": [
     "reasoning.encrypted_content"
@@ -7802,10 +7802,10 @@
    ]
   }
  },
- "variant:upstage-syn-pro": {
+ "variant:vendort-syn-pro": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
-  "base_url": "https://api.upstage.ai/v1",
+  "base_url": "https://api.vendort.ai/v1",
   "high": {
    "messages": [
     {
@@ -8092,7 +8092,7 @@
     }
    ]
   },
-  "provider": "upstage",
+  "provider": "vendort",
   "unset": {
    "messages": [
     {
@@ -8208,7 +8208,7 @@
    ]
   }
  },
- "variant:zai-glm-4-9b": {
+ "variant:vendorbl-vendoraj-4-9b": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
   "base_url": "https://api.z.ai/api/paas/v4",
@@ -8246,7 +8246,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8303,7 +8303,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8360,7 +8360,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8383,7 +8383,7 @@
     }
    ]
   },
-  "model": "glm-4-9b",
+  "model": "vendoraj-4-9b",
   "none": {
    "messages": [
     {
@@ -8418,7 +8418,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8475,7 +8475,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8498,7 +8498,7 @@
     }
    ]
   },
-  "provider": "zai",
+  "provider": "vendorbl",
   "unset": {
    "messages": [
     {
@@ -8533,7 +8533,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8590,7 +8590,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4-9b",
+   "model": "vendoraj-4-9b",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8614,7 +8614,7 @@
    ]
   }
  },
- "variant:zai-glm-4.6": {
+ "variant:vendorbl-vendoraj-4.6": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
   "base_url": "https://api.z.ai/api/paas/v4",
@@ -8658,7 +8658,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8721,7 +8721,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8784,7 +8784,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8807,7 +8807,7 @@
     }
    ]
   },
-  "model": "glm-4.6",
+  "model": "vendoraj-4.6",
   "none": {
    "extra_body": {
     "thinking": {
@@ -8848,7 +8848,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8910,7 +8910,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -8933,7 +8933,7 @@
     }
    ]
   },
-  "provider": "zai",
+  "provider": "vendorbl",
   "unset": {
    "messages": [
     {
@@ -8968,7 +8968,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -9031,7 +9031,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-4.6",
+   "model": "vendoraj-4.6",
    "timeout": 1800.0,
    "tools": [
     {
@@ -9055,7 +9055,7 @@
    ]
   }
  },
- "variant:zai-glm-5.3": {
+ "variant:vendorbl-vendoraj-5.3": {
   "agent_kwargs": {},
   "api_mode": "chat_completions",
   "base_url": "https://api.z.ai/api/paas/v4",
@@ -9099,7 +9099,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "reasoning_effort": "high",
    "timeout": 1800.0,
    "tools": [
@@ -9163,7 +9163,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -9227,7 +9227,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -9251,7 +9251,7 @@
     }
    ]
   },
-  "model": "glm-5.3",
+  "model": "vendoraj-5.3",
   "none": {
    "extra_body": {
     "thinking": {
@@ -9292,7 +9292,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -9355,7 +9355,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "reasoning_effort": "low",
    "timeout": 1800.0,
    "tools": [
@@ -9379,7 +9379,7 @@
     }
    ]
   },
-  "provider": "zai",
+  "provider": "vendorbl",
   "unset": {
    "messages": [
     {
@@ -9414,7 +9414,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "timeout": 1800.0,
    "tools": [
     {
@@ -9477,7 +9477,7 @@
      "role": "user"
     }
    ],
-   "model": "glm-5.3",
+   "model": "vendoraj-5.3",
    "reasoning_effort": "max",
    "timeout": 1800.0,
    "tools": [

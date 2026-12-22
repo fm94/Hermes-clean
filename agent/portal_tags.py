@@ -19,8 +19,8 @@ from typing import List, Optional
 # see each other's id; ``propagate_context_to_thread`` workers inherit it.
 _conversation_id: ContextVar[Optional[str]] = ContextVar("nous_portal_conversation_id", default=None)
 
-# Ambient affinity scope (ROUTING value): OpenRouter's sticky ``session_id``, Nous
-# Portal's sticky key and xAI's ``x-grok-conv-id`` pin a conversation to one
+# Ambient affinity scope (ROUTING value): Vendorc's sticky ``session_id``, Nous
+# Portal's sticky key and vendorf's ``x-vendore-conv-id`` pin a conversation to one
 # backend/prompt cache. Usually equal to the conversation id, but a host that mints
 # one physical session per RESPONSE must route on the key it declared for the whole
 # chat (``prompt_cache_scope.declared_conversation_scope``). Only that declared value

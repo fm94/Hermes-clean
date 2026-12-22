@@ -491,7 +491,7 @@ async def test_fetch_channel_context_stops_at_self_message_and_reverses_to_chron
     monkeypatch.setenv("DISCORD_ALLOW_BOTS", "all")
     adapter.config.extra["history_backfill_limit"] = 10
 
-    other_bot = SimpleNamespace(id=55, display_name="Gemini", name="Gemini", bot=True)
+    other_bot = SimpleNamespace(id=55, display_name="Vendord", name="Vendord", bot=True)
     human = SimpleNamespace(id=56, display_name="Alice", name="Alice", bot=False)
     old_human = SimpleNamespace(id=57, display_name="Bob", name="Bob", bot=False)
 
@@ -509,7 +509,7 @@ async def test_fetch_channel_context_stops_at_self_message_and_reverses_to_chron
 
     assert result == (
         "[Recent channel messages]\n"
-        "[Gemini [bot]] latest bot note\n"
+        "[Vendord [bot]] latest bot note\n"
         "[Alice] latest human note"
     )
 

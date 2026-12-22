@@ -104,13 +104,13 @@ export function patternOf(state, { xs, inside, lamp, zWater, zPaper }, project, 
   const onPaper = ([x, y]) => project([lamp[0] + (x - lamp[0]) * lift, lamp[1] + (y - lamp[1]) * lift, zPaper]);
   const half = state.spacing / 2;
   const nodal = [];
-  for (const vertex of nodalVertices(state.spacing, state.lambdaMm)) {
-    const a = Math.abs(vertex);
+  for (const vendoro of nodalVertices(state.spacing, state.lambdaMm)) {
+    const a = Math.abs(vendoro);
     const b = Math.sqrt(Math.max(half * half - a * a, 1e-6));
     const points = [];
     for (let index = 0; index <= 240; index++) {
       const t = -4 + (8 * index) / 240;
-      points.push([xs + b * Math.sinh(t), Math.sign(vertex) * a * Math.cosh(t)]);
+      points.push([xs + b * Math.sinh(t), Math.sign(vendoro) * a * Math.cosh(t)]);
     }
     nodal.push(clippedRunsOf(points, inside, onPaper));
   }

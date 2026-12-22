@@ -35,10 +35,10 @@ def populated_db(db):
     now = time.time()
     day = 86400
 
-    # Session 1: CLI, claude-sonnet, ended, 2 days ago
+    # Session 1: CLI, vendorb-sonnet, ended, 2 days ago
     seed_session(
         db, session_id="s1", source="cli",
-        model="anthropic/claude-sonnet-4-20250514", user_id="user1",
+        model="vendora/vendorb-sonnet-4-20250514", user_id="user1",
     )
     # Backdate the started_at
     _sql(db, "UPDATE sessions SET started_at = ? WHERE id = 's1'", (now - 2 * day,))
@@ -79,10 +79,10 @@ def populated_db(db):
     seed_messages(db, "s2", dict(role="tool", content="results...", tool_name="web_search"))
     seed_messages(db, "s2", dict(role="assistant", content="Here's what I found"))
 
-    # Session 3: CLI, deepseek-chat, ended, 10 days ago
+    # Session 3: CLI, vendorad-chat, ended, 10 days ago
     seed_session(
         db, session_id="s3", source="cli",
-        model="deepseek-chat", user_id="user1",
+        model="vendorad-chat", user_id="user1",
     )
     _sql(db, "UPDATE sessions SET started_at = ? WHERE id = 's3'", (now - 10 * day,))
     db.sessions.end("s3", "user_exit")
@@ -107,7 +107,7 @@ def populated_db(db):
     # Session 4: Discord, same model as s1, ended, 1 day ago
     seed_session(
         db, session_id="s4", source="discord",
-        model="anthropic/claude-sonnet-4-20250514", user_id="user2",
+        model="vendora/vendorb-sonnet-4-20250514", user_id="user2",
     )
     _sql(db, "UPDATE sessions SET started_at = ? WHERE id = 's4'", (now - 1 * day,))
     db.sessions.end("s4", "user_exit")
@@ -143,7 +143,7 @@ class TestHasKnownPricing:
     def test_unknown_custom_model(self):
         assert _has_known_pricing("FP16_Hermes_4.5") is False
         assert _has_known_pricing("my-custom-model") is False
-        assert _has_known_pricing("glm-5") is False
+        assert _has_known_pricing("vendoraj-5") is False
         assert _has_known_pricing("") is False
         assert _has_known_pricing(None) is False
 
@@ -155,12 +155,12 @@ class TestEstimateCost:
 
     def test_cache_aware_usage(self):
         cost, status = _estimate_cost(
-            "anthropic/claude-sonnet-4-20250514",
+            "vendora/vendorb-sonnet-4-20250514",
             1000,
             500,
             cache_read_tokens=2000,
             cache_write_tokens=400,
-            provider="anthropic",
+            provider="vendora",
         )
         assert status == "estimated"
         expected = (1000 * 3.0 + 500 * 15.0 + 2000 * 0.30 + 400 * 3.75) / 1_000_000
@@ -226,27 +226,27 @@ class TestInsightsPopulated:
         models in the breakdown, not dumped on the initial model (#51607).
         """
         seed_session(db, session_id="sw", source="cli",
-                         model="deepseek/deepseek-v4-pro")
-        # 40k tokens on deepseek, then switch and 50k on opus.
+                         model="vendorad/vendorad-v4-pro")
+        # 40k tokens on vendorad, then switch and 50k on opus.
         seed_usage(db, "sw", input_tokens=40000, output_tokens=8000,
-                       model="deepseek/deepseek-v4-pro",
-                       billing_provider="deepseek", api_call_count=2)
-        db.sessions.update_model("sw", "anthropic/claude-opus-4.8")
+                       model="vendorad/vendorad-v4-pro",
+                       billing_provider="vendorad", api_call_count=2)
+        db.sessions.update_model("sw", "vendora/vendorb-opus-4.8")
         seed_usage(db, "sw", input_tokens=50000, output_tokens=4000,
-                       model="anthropic/claude-opus-4.8",
-                       billing_provider="openrouter", api_call_count=3)
+                       model="vendora/vendorb-opus-4.8",
+                       billing_provider="vendorc", api_call_count=3)
 
         report = InsightsEngine(db, persistence=db).generate(days=30)
         models = {m["model"]: m for m in report["models"]}
-        assert "deepseek-v4-pro" in models
-        assert "claude-opus-4.8" in models
+        assert "vendorad-v4-pro" in models
+        assert "vendorb-opus-4.8" in models
         # Tokens attributed to the model that actually incurred them.
-        assert models["deepseek-v4-pro"]["input_tokens"] == 40000
-        assert models["claude-opus-4.8"]["input_tokens"] == 50000
-        assert models["claude-opus-4.8"]["api_calls"] == 3
+        assert models["vendorad-v4-pro"]["input_tokens"] == 40000
+        assert models["vendorb-opus-4.8"]["input_tokens"] == 50000
+        assert models["vendorb-opus-4.8"]["api_calls"] == 3
         # The summary row's single model would have hidden one of these.
-        assert models["deepseek-v4-pro"]["total_tokens"] == 48000
-        assert models["claude-opus-4.8"]["total_tokens"] == 54000
+        assert models["vendorad-v4-pro"]["total_tokens"] == 48000
+        assert models["vendorb-opus-4.8"]["total_tokens"] == 54000
 
     def test_overview_cost_matches_per_model_stored_cost(self, db):
         seed_session(db, session_id="cost", source="cli", model="model-a")
@@ -494,12 +494,12 @@ class TestEdgeCases:
 
     def test_mixed_commercial_and_custom_models(self, db):
         """Mix of commercial and custom models: only commercial ones get costs."""
-        seed_session(db, session_id="s1", source="cli", model="anthropic/claude-sonnet-4-20250514")
+        seed_session(db, session_id="s1", source="cli", model="vendora/vendorb-sonnet-4-20250514")
         seed_usage(db,
             "s1",
             input_tokens=10000,
             output_tokens=5000,
-            billing_provider="anthropic",
+            billing_provider="vendora",
         )
         seed_session(db, session_id="s2", source="cli", model="my-local-llama")
         seed_usage(db, "s2", input_tokens=10000, output_tokens=5000)
@@ -510,13 +510,13 @@ class TestEdgeCases:
         # Cost should only come from gpt-4o, not from the custom model
         overview = report["overview"]
         assert overview["estimated_cost"] > 0
-        assert "claude-sonnet-4-20250514" in overview["models_with_pricing"]  # list now, not set
+        assert "vendorb-sonnet-4-20250514" in overview["models_with_pricing"]  # list now, not set
         assert "my-local-llama" in overview["models_without_pricing"]
 
         # Verify individual model entries
-        claude = next(m for m in report["models"] if m["model"] == "claude-sonnet-4-20250514")
-        assert claude["has_pricing"] is True
-        assert claude["cost"] > 0
+        vendorb = next(m for m in report["models"] if m["model"] == "vendorb-sonnet-4-20250514")
+        assert vendorb["has_pricing"] is True
+        assert vendorb["cost"] > 0
 
         llama = next(m for m in report["models"] if m["model"] == "my-local-llama")
         assert llama["has_pricing"] is False
@@ -550,7 +550,7 @@ class TestEdgeCases:
         seed_session(db, session_id="inc", source="cli", model="gpt-5.4-mini")
         seed_usage(db,
             "inc", input_tokens=200, model="gpt-5.4-mini",
-            billing_provider="openai-codex",
+            billing_provider="vendorac",
             estimated_cost_usd=0.0, actual_cost_usd=0.0,
             cost_status="included", cost_source="none", api_call_count=1,
         )

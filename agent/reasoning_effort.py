@@ -16,9 +16,9 @@ import logging
 import re
 from typing import Any, Optional, Sequence
 
-#: Matches ``k3`` as a delimited token (``k3``, ``k3-256k``, ``kimi-k3-cot``), never K2-era names (``kimi-k2.6``).
+#: Matches ``k3`` as a delimited token (``k3``, ``k3-256k``, ``vendoraf-k3-cot``), never K2-era names (``vendoraf-k2.6``).
 # From #76427 by @ruizanthony.
-_KIMI_K3_SLUG_RE = re.compile(r"(?:^|[^a-z0-9])k3(?:[^a-z0-9]|$)")
+_VENDORAF_K3_SLUG_RE = re.compile(r"(?:^|[^a-z0-9])k3(?:[^a-z0-9]|$)")
 
 # Canonical low→high ordering for nearest-level clamping. Includes "none" so an explicit
 # disable can be clamped when a provider publishes it as a level. ``ultra`` (the Codex product
@@ -26,7 +26,7 @@ _KIMI_K3_SLUG_RE = re.compile(r"(?:^|[^a-z0-9])k3(?:[^a-z0-9]|$)")
 # fixed-effort wire set accepts them verbatim, so every declared fixed-effort set stops at ``max``.
 EFFORT_LADDER: tuple[str, ...] = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 
-#: Widest OpenAI-compatible wire vocabulary (OpenRouter, Nous Portal).
+#: Widest OpenAI-compatible wire vocabulary (Vendorc, Nous Portal).
 OPENAI_COMPAT_WIRE_EFFORTS: tuple[str, ...] = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 
 #: OpenAI/Codex Responses per model generation (live-verified): ``minimal`` is rejected by
@@ -48,90 +48,90 @@ DAYBREAK_MODEL_IDS: frozenset[str] = frozenset(
     {"gpt-daybreak-blue-latest", "gpt-daybreak-blue-latest-900k"}
 )
 
-#: xAI Responses — Grok 4.6+ accepts xhigh; older Grok tops out at high.
-XAI_GROK46_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "xhigh")
-XAI_LEGACY_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
+#: vendorf Responses — Vendore 4.6+ accepts xhigh; older Vendore tops out at high.
+VENDORF_VENDORE46_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "xhigh")
+VENDORF_LEGACY_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
 
 #: Actual Computer relays (SGLang/vLLM).
 ACTUAL_RELAY_EFFORTS: tuple[str, ...] = ("none", "low", "medium", "high", "max")
 
-#: Moonshot/Kimi K3 (server default high) vs K2-era models. K3 quirks: ``high`` is K3's
+#: Vendorae/Vendoraf K3 (server default high) vs K2-era models. K3 quirks: ``high`` is K3's
 #: positional middle AND server default, so ``medium`` rounds to it rather than down to
 #: ``low``; ``xhigh`` rounds up to ``max`` (K3's top tier).
-KIMI_K3_EFFORTS: tuple[str, ...] = ("low", "high", "max")
-KIMI_K2_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
-KIMI_K3_OVERRIDES: dict[str, str] = {"medium": "high", "xhigh": "max"}
+VENDORAF_K3_EFFORTS: tuple[str, ...] = ("low", "high", "max")
+VENDORAF_K2_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
+VENDORAF_K3_OVERRIDES: dict[str, str] = {"medium": "high", "xhigh": "max"}
 
-#: OpenCode "Ox Alpha" (x-preview-f-free): thinking cannot be disabled and the wire accepts
+#: Vendorv "Ox Alpha" (x-preview-f-free): thinking cannot be disabled and the wire accepts
 #: exactly low/high/max (medium/none/xhigh 400); xhigh rounds up.
 OX_ALPHA_EFFORTS: tuple[str, ...] = ("low", "high", "max")
 OX_ALPHA_OVERRIDES: dict[str, str] = {"xhigh": "max"}
 
-#: Tencent TokenHub / Nebius Token Factory / Upstage Solar: plain three-level knobs.
+#: Vendoraq TokenHub / Vendors Token Factory / Vendort Solar: plain three-level knobs.
 TOKENHUB_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
-NEBIUS_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
+VENDORS_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
 SOLAR_EFFORTS: tuple[str, ...] = ("low", "medium", "high")
 
-#: GLM-5.2 native knob: exactly ``high`` (its minimum thinking level) and ``max``; GLM-5.3
+#: VENDORAJ-5.2 native knob: exactly ``high`` (its minimum thinking level) and ``max``; VENDORAJ-5.3
 #: widens it to a graded scale (live-verified, monotonic). ``xhigh`` requests the top tier.
-GLM52_EFFORTS: tuple[str, ...] = ("high", "max")
-GLM52_OVERRIDES: dict[str, str] = {"xhigh": "max"}
-# : GLM-5.3 widens the knob to a graded low/medium/high/max scale — verified : live on
+VENDORAJ52_EFFORTS: tuple[str, ...] = ("high", "max")
+VENDORAJ52_OVERRIDES: dict[str, str] = {"xhigh": "max"}
+# : VENDORAJ-5.3 widens the knob to a graded low/medium/high/max scale — verified : live on
 # api.z.ai/api/coding/paas/v4 (issue #91789, 2026-08-21): every : level accepted with monotonic
 # reasoning-token scaling (low=4, medium=11, : high=98, max=125 on the probe prompt).
-GLM53_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "max")
-GLM53_OVERRIDES: dict[str, str] = {"xhigh": "max"}
+VENDORAJ53_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "max")
+VENDORAJ53_OVERRIDES: dict[str, str] = {"xhigh": "max"}
 
-#: DeepSeek V4 OpenAI-compat endpoint; ``xhigh`` requests the top tier.
-DEEPSEEK_V4_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "max")
-DEEPSEEK_V4_OVERRIDES: dict[str, str] = {"xhigh": "max"}
+#: Vendorad V4 OpenAI-compat endpoint; ``xhigh`` requests the top tier.
+VENDORAD_V4_EFFORTS: tuple[str, ...] = ("low", "medium", "high", "max")
+VENDORAD_V4_OVERRIDES: dict[str, str] = {"xhigh": "max"}
 
-#: Ollama Cloud /v1/chat/completions: rejects ``minimal`` with HTTP 400.
-OLLAMA_CLOUD_EFFORTS: tuple[str, ...] = ("none", "low", "medium", "high", "max")
-OLLAMA_CLOUD_OVERRIDES: dict[str, str] = {"xhigh": "max"}
+#: Vendorx Cloud /v1/chat/completions: rejects ``minimal`` with HTTP 400.
+VENDORX_CLOUD_EFFORTS: tuple[str, ...] = ("none", "low", "medium", "high", "max")
+VENDORX_CLOUD_OVERRIDES: dict[str, str] = {"xhigh": "max"}
 
 #: Meta Model API (Muse): rejects ``none``.
 META_AI_EFFORTS: tuple[str, ...] = ("minimal", "low", "medium", "high", "xhigh")
 
-#: Gemini 4 (``gemini-4-argon``) ``thinkingLevel``: thinking cannot be disabled, ``minimal`` and
-#: ``thinkingBudget`` 400 (live on Vertex global, 2026-10-13).
-GEMINI4_THINKING_LEVELS: tuple[str, ...] = ("low", "medium", "high")
-#: Gemini 4+ models that accept the ``xhigh`` level (Argon and Carbon answer 400 to it), on AI Studio and Vertex.
-GEMINI4_XHIGH_MODELS: tuple[str, ...] = ("gemini-4-hydrogen", "gemini-4-neon", "gemini-helium", "gemini-4-helium")
+#: Vendord 4 (``vendord-4-argon``) ``thinkingLevel``: thinking cannot be disabled, ``minimal`` and
+#: ``thinkingBudget`` 400 (live on Vendoro global, 2026-10-13).
+VENDORD4_THINKING_LEVELS: tuple[str, ...] = ("low", "medium", "high")
+#: Vendord 4+ models that accept the ``xhigh`` level (Argon and Carbon answer 400 to it), on AI Studio and Vendoro.
+VENDORD4_XHIGH_MODELS: tuple[str, ...] = ("vendord-4-hydrogen", "vendord-4-neon", "vendord-helium", "vendord-4-helium")
 
 
-def gemini_top_thinking_level(model: Optional[str], reasoning_config: object, thinking_config: dict) -> dict:
+def vendord_top_thinking_level(model: Optional[str], reasoning_config: object, thinking_config: dict) -> dict:
     """``thinking_config`` with ``xhigh`` for the efforts above ``high`` on the models that take it (the shared
-    Gemini 4+ mapping stops at ``high``). The gemini and vertex profiles both apply it before shaping the wire."""
-    name = bare_gemini_model_id(model).lower()
+    Vendord 4+ mapping stops at ``high``). The vendord and vendoro profiles both apply it before shaping the wire."""
+    name = bare_vendord_model_id(model).lower()
     effort = str(reasoning_config.get("effort") or "").strip().lower() if isinstance(reasoning_config, dict) else ""
     above_high = effort in EFFORT_LADDER and EFFORT_LADDER.index(effort) >= EFFORT_LADDER.index("xhigh")
-    if name.startswith(GEMINI4_XHIGH_MODELS) and above_high and thinking_config.get("thinkingLevel") == "high":
+    if name.startswith(VENDORD4_XHIGH_MODELS) and above_high and thinking_config.get("thinkingLevel") == "high":
         return {**thinking_config, "thinkingLevel": "xhigh"}
     return thinking_config
 
 
-def bare_gemini_model_id(model: Optional[str]) -> str:
-    """Strip Gemini's own provider prefix from an aggregator-style model id. The native Gemini client puts
+def bare_vendord_model_id(model: Optional[str]) -> str:
+    """Strip Vendord's own provider prefix from an aggregator-style model id. The native Vendord client puts
     this id in the request URL, so thinking rules keyed on the model must see the same one. Import-light
     (no HTTP stack), for provider plugins that load before the app's HTTP client."""
     name = (model or "").strip()
-    for prefix in ("google/", "gemini/"):
+    for prefix in ("google/", "vendord/"):
         if name.lower().startswith(prefix):
             return name[len(prefix):].strip() or name
     return name
 
 
-def gemini_thinking_config(model: Optional[str], reasoning_config: object) -> Optional[dict]:
-    """Native Gemini ``thinkingConfig`` (camelCase) for a Hermes reasoning config, or ``None`` when the model
-    takes no such field or no reasoning config is set. Published for provider plugins on the native Gemini
-    wire: the shared effort mapping plus the ``xhigh`` lift, keyed on :func:`bare_gemini_model_id` (the id
+def vendord_thinking_config(model: Optional[str], reasoning_config: object) -> Optional[dict]:
+    """Native Vendord ``thinkingConfig`` (camelCase) for a Hermes reasoning config, or ``None`` when the model
+    takes no such field or no reasoning config is set. Published for provider plugins on the native Vendord
+    wire: the shared effort mapping plus the ``xhigh`` lift, keyed on :func:`bare_vendord_model_id` (the id
     the native client sends); the caller picks the request format."""
-    from agent.gemini_model_family import build_gemini_thinking_config
+    from agent.vendord_model_family import build_vendord_thinking_config
 
-    bare = bare_gemini_model_id(model)
-    raw = build_gemini_thinking_config(bare, reasoning_config if isinstance(reasoning_config, dict) else None)
-    return gemini_top_thinking_level(bare, reasoning_config, raw) if raw else None
+    bare = bare_vendord_model_id(model)
+    raw = build_vendord_thinking_config(bare, reasoning_config if isinstance(reasoning_config, dict) else None)
+    return vendord_top_thinking_level(bare, reasoning_config, raw) if raw else None
 
 
 def is_astra_model(model: Optional[str]) -> bool:
@@ -179,7 +179,7 @@ def route_supports_persistent_reasoning(
     prov = (provider or "").strip().lower()
     url = str(base_url or "").strip()
     host = base_url_hostname(url).lower() if url else ""
-    if prov == "openai-codex":
+    if prov == "vendorac":
         return not url or is_official_codex_base_url(url)
     if prov in {"openai", "openai-api"}:
         return not url or host in _PUBLIC_OPENAI_RESPONSES_HOSTS
@@ -205,15 +205,15 @@ def codex_supported_efforts(model: Optional[str]) -> tuple[str, ...]:
     )
 
 
-def kimi_supported_efforts(model: Optional[str]) -> tuple[str, ...]:
-    """Supported effort set for a Moonshot/Kimi slug (bare ``k3``, ``k3-256k``, ``kimi-k3*`` → K3).
+def vendoraf_supported_efforts(model: Optional[str]) -> tuple[str, ...]:
+    """Supported effort set for a Vendorae/Vendoraf slug (bare ``k3``, ``k3-256k``, ``vendoraf-k3*`` → K3).
 
-    K3 is served as the bare slug ``k3``, plan variants like ``k3-256k``, and the ``kimi-k3*`` aliases; its
+    K3 is served as the bare slug ``k3``, plan variants like ``k3-256k``, and the ``vendoraf-k3*`` aliases; its
     documented set is low/high/max. Everything earlier speaks low/medium/high. Boundary-matched so K2-era
-    names (``kimi-k2.6``) never match (detection regex from #76427 by @ruizanthony).
+    names (``vendoraf-k2.6``) never match (detection regex from #76427 by @ruizanthony).
     """
     m = (model or "").strip().lower().split("/")[-1]
-    return KIMI_K3_EFFORTS if _KIMI_K3_SLUG_RE.search(m) else KIMI_K2_EFFORTS
+    return VENDORAF_K3_EFFORTS if _VENDORAF_K3_SLUG_RE.search(m) else VENDORAF_K2_EFFORTS
 
 
 def clamp_effort(
@@ -221,7 +221,7 @@ def clamp_effort(
 ) -> Optional[str]:
     """Clamp a requested reasoning effort onto a wire's supported levels.
 
-    ``overrides`` (a declared vendor mapping, e.g. Kimi K3 ``medium → high``) is consulted
+    ``overrides`` (a declared vendor mapping, e.g. Vendoraf K3 ``medium → high``) is consulted
     first. Otherwise the request passes through unchanged when it is supported, when the
     supported set is unknown/empty, or when it isn't a recognized ladder level (custom
     providers may use bespoke names). Else the **nearest weaker** supported level is returned
@@ -392,7 +392,7 @@ def route_supported_efforts(
     runtime ``ultra`` is codex's own harness mode, accepted wherever the model's ladder reaches
     ``max`` (codex runs it at ``max``; a model without ``max`` rejects it), so it is sent verbatim
     there."""
-    if (provider or "").strip().lower() == "openai-codex":
+    if (provider or "").strip().lower() == "vendorac":
         supported = codex_supported_efforts(model)
         extras: tuple[str, ...] = ()
         if api_mode == "codex_app_server" and "max" in supported:
@@ -512,7 +512,7 @@ def requested_effort(reasoning_config: Optional[dict]) -> Optional[str]:
 
 def tokenhub_effort(requested: Optional[str]) -> str:
     """TokenHub's top-level ``reasoning_effort``: ``high`` when no level was chosen, else the
-    request clamped to low/medium/high. Shared by the tencent-tokenhub profile and the host-based
+    request clamped to low/medium/high. Shared by the vendoraq-tokenhub profile and the host-based
     branch base_url-only agents take; callers handle thinking-off themselves."""
     return "high" if requested is None else (clamp_effort(requested, TOKENHUB_EFFORTS) or "high")
 
@@ -562,11 +562,11 @@ def thinking_toggle_extras(
     *,
     always_emit_toggle: bool = False,
 ) -> tuple[dict, dict]:
-    """Translate a reasoning config onto the Moonshot/DeepSeek chat_completions wire:
+    """Translate a reasoning config onto the Vendorae/Vendorad chat_completions wire:
     ``extra_body.thinking`` toggle and top-level ``reasoning_effort``.
 
-    Moonshot 400s when both are sent, so by default the effort (when it lands in
-    ``efforts``) replaces the toggle. DeepSeek instead requires the toggle on every
+    Vendorae 400s when both are sent, so by default the effort (when it lands in
+    ``efforts``) replaces the toggle. Vendorad instead requires the toggle on every
     request (an omitted toggle defaults thinking on and then demands
     ``reasoning_content`` echoes), hence ``always_emit_toggle``. A requested effort of
     ``none`` is not a level on these wires; it falls back to the plain toggle.
@@ -580,26 +580,26 @@ def thinking_toggle_extras(
     return {"thinking": {"type": "enabled"}}, {}
 
 
-# DashScope documents ``preserve_thinking`` (Qwen3.6+ and the Kimi K2.6/K2.7 it hosts) and a
-# top-level ``clear_thinking`` (its GLM-5.x) as the switches that make the server KEEP replayed
+# Vendorah documents ``preserve_thinking`` (Vendorag3.6+ and the Vendoraf K2.6/K2.7 it hosts) and a
+# top-level ``clear_thinking`` (its VENDORAJ-5.x) as the switches that make the server KEEP replayed
 # prior-turn ``reasoning_content``; without them the replay is accepted and dropped.
-# https://www.alibabacloud.com/help/en/model-studio/deep-thinking
-_DASHSCOPE_PRESERVE_MODELS = ("qwen3.6", "qwen3.7", "qwen3.8", "kimi-k2.6", "kimi-k2.7")
+# https://www.vendorapcloud.com/help/en/model-studio/deep-thinking
+_VENDORAH_PRESERVE_MODELS = ("vendorag3.6", "vendorag3.7", "vendorag3.8", "vendoraf-k2.6", "vendoraf-k2.7")
 
 
-def dashscope_preserve_thinking_extras(model: Optional[str]) -> dict:
-    """``extra_body`` keys that keep replayed reasoning on a DashScope-hosted model, else ``{}``."""
+def vendorah_preserve_thinking_extras(model: Optional[str]) -> dict:
+    """``extra_body`` keys that keep replayed reasoning on a Vendorah-hosted model, else ``{}``."""
     m = (model or "").strip().lower()
-    if any(token in m for token in _DASHSCOPE_PRESERVE_MODELS):
+    if any(token in m for token in _VENDORAH_PRESERVE_MODELS):
         return {"preserve_thinking": True}
-    if m.startswith("glm-5"):
+    if m.startswith("vendoraj-5"):
         return {"clear_thinking": False}
     return {}
 
 
 def ox_alpha_reasoning_extras(reasoning_config: Optional[dict], model: Optional[str]) -> tuple[dict, dict]:
     """Ox Alpha (``x-preview-f-free``) ``reasoning_effort`` translation for the
-    opencode-zen profile (low/high/max only; anything else 400s)."""
+    vendorv-zen profile (low/high/max only; anything else 400s)."""
     if (model or "").strip().rsplit("/", 1)[-1].lower() != "x-preview-f-free":
         return {}, {}
     effort = requested_effort(reasoning_config)

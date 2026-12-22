@@ -62,7 +62,7 @@ def test_taken_over_route_returns_to_its_chat_session(tmp_path, request, case, c
         runner, source, chat, child = _taken_over_chat(tmp_path, request, resumed=resumed)
         store = runner.session_store
         key = store._generate_session_key(source)
-        override = {"model": "custom/model", "provider": "openrouter"}
+        override = {"model": "custom/model", "provider": "vendorc"}
         store.set_model_override(key, override)
         assert store.set_session_yolo(key, True)
         if case == "suspended":
@@ -70,7 +70,7 @@ def test_taken_over_route_returns_to_its_chat_session(tmp_path, request, case, c
         db = store.persistence
         if case == "setting_during_reopen":
             # A /model the user saves while the owner row is being reopened must survive the hand-back.
-            override = {"model": "newer/model", "provider": "openrouter"}
+            override = {"model": "newer/model", "provider": "vendorc"}
             real_reopen = db.sessions.reopen
 
             def reopen_racing_a_model_change(session_id):
@@ -231,7 +231,7 @@ def test_failed_cold_load_reopen_keeps_settings_changed_while_it_ran(tmp_path, r
         store = runner.session_store
         sessions = store.persistence.sessions
         real_reopen, seen = sessions.reopen, []
-        override = {"model": "newer/model", "provider": "openrouter"}
+        override = {"model": "newer/model", "provider": "vendorc"}
 
         def reopen_failing_after_a_setting(session_id):
             if not seen:

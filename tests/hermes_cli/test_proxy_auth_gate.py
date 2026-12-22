@@ -104,7 +104,7 @@ async def test_only_the_proxy_token_spends_the_attached_credential():
 
 @pytest.mark.asyncio
 async def test_health_needs_the_token_before_it_reads_credential_state():
-    """/health asks the adapter whether it is logged in (xAI may rewrite its pool doing so), so a
+    """/health asks the adapter whether it is logged in (vendorf may rewrite its pool doing so), so a
     caller without the token is refused before the adapter is touched; GET and HEAD alike."""
     adapter = FakeAdapter("http://127.0.0.1:1/v1")
     px_runner, px_base = await _start_runner(create_app(adapter, proxy_token="sekrit"))

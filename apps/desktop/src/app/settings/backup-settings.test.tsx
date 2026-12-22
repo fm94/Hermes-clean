@@ -122,7 +122,7 @@ const RESULT = {
   failed: [],
   messagingOff: { beta: ['Telegram'] },
   routinesPaused: { beta: 1 },
-  signIns: { 'work-laptop': ['openai-codex'] }
+  signIns: { 'work-laptop': ['vendorac'] }
 }
 
 async function openPick() {
@@ -208,7 +208,7 @@ describe('Transfer to Hermes Cloud', () => {
 
     expect(await screen.findByText(/3 agents are now on Agent One, beside the ones already there\./)).toBeTruthy()
     expect(screen.getByText(/Telegram came over switched off on Agent One/)).toBeTruthy()
-    expect(screen.getByText(/Sign in again on Agent One to openai-codex/)).toBeTruthy()
+    expect(screen.getByText(/Sign in again on Agent One to vendorac/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
 

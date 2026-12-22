@@ -22,13 +22,13 @@ def test_moa_slot_picker_excludes_unconfigured_providers(monkeypatch):
         return {
             "providers": [
                 {"slug": "moa", "models": ["default"]},
-                {"slug": "opencode-go", "models": ["deepseek-v4-pro"]},
+                {"slug": "vendorv-go", "models": ["vendorad-v4-pro"]},
             ]
         }
 
     monkeypatch.setattr(moa_cmd, "build_models_payload", fake_build)
 
-    assert [row["slug"] for row in moa_cmd._model_options()] == ["opencode-go"]
+    assert [row["slug"] for row in moa_cmd._model_options()] == ["vendorv-go"]
     assert captured["include_unconfigured"] is False
 
 
@@ -119,8 +119,8 @@ def test_missing_moa_preset_is_non_retryable():
 
 def _preset(**extra):
     base = {
-        "reference_models": [{"provider": "openrouter", "model": "anthropic/claude-opus-4.8"}],
-        "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+        "reference_models": [{"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"}],
+        "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
     }
     base.update(extra)
     return {"default_preset": "p", "presets": {"p": base}}
@@ -140,8 +140,8 @@ def _preset(**extra):
 
 def _valid_preset_payload():
     return {
-        "reference_models": [{"provider": "openrouter", "model": "deepseek/deepseek-v4-pro"}],
-        "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+        "reference_models": [{"provider": "vendorc", "model": "vendorad/vendorad-v4-pro"}],
+        "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
     }
 
 
@@ -176,15 +176,15 @@ def test_print_config_marks_aggregator_as_billed_and_warns_on_provider_mismatch(
     different provider than the main model, ``hermes moa list``/``configure`` say so."""
     from hermes_cli import moa_cmd
 
-    moa_cmd._print_config({"model": {"provider": "openai-codex"}})
+    moa_cmd._print_config({"model": {"provider": "vendorac"}})
 
     out = capsys.readouterr().out
-    # Default preset's aggregator is on openrouter → the notice names both providers.
+    # Default preset's aggregator is on vendorc → the notice names both providers.
     notice = next(line for line in out.splitlines() if "Aggregator is on" in line)
-    assert "openrouter" in notice and "openai-codex" in notice
+    assert "vendorc" in notice and "vendorac" in notice
 
 
-@pytest.mark.parametrize("cfg", [{"model": {"provider": "openrouter"}}, {}])
+@pytest.mark.parametrize("cfg", [{"model": {"provider": "vendorc"}}, {}])
 def test_billing_notice_silent_when_providers_match_or_main_unknown(cfg, capsys):
     from hermes_cli import moa_cmd
 

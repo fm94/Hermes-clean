@@ -23,7 +23,7 @@ vi.mock('@/hermes', async () => ({
   getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
   getHermesConfigSchema: () => getHermesConfigSchema(),
   saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
-  getElevenLabsVoices: async () => ({ available: false }),
+  getVendorzVoices: async () => ({ available: false }),
   getStatus: async () => ({}),
   getTerminalBackends: async () => ({}),
   // The Memory page's provider status panel; these tests never assert it, so it stays loading.

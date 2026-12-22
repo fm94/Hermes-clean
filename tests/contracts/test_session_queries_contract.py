@@ -219,12 +219,12 @@ def _seed_accounting(backend, scope):
     )
     u.queue_usage(
         SessionId("acc-1"),
-        UsageDelta(tokens=TokenCounts(input_tokens=100, output_tokens=50), api_call_count=1, estimated_cost_usd=0.5, route=BillingRoute(model="m1", billing_provider="OpenRouter")),
+        UsageDelta(tokens=TokenCounts(input_tokens=100, output_tokens=50), api_call_count=1, estimated_cost_usd=0.5, route=BillingRoute(model="m1", billing_provider="Vendorc")),
     )
     m.append(SessionId("acc-2"), _msg("yo", 3))
     u.queue_usage(
         SessionId("acc-2"),
-        UsageDelta(tokens=TokenCounts(input_tokens=10), api_call_count=1, estimated_cost_usd=0.1, actual_cost_usd=2.0, route=BillingRoute(model="m2", billing_provider="anthropic")),
+        UsageDelta(tokens=TokenCounts(input_tokens=10), api_call_count=1, estimated_cost_usd=0.1, actual_cost_usd=2.0, route=BillingRoute(model="m2", billing_provider="vendora")),
     )
     m.append(SessionId("acc-3"), _msg("plain", 4))
     for sid in ("acc-1", "acc-2", "acc-3"):
@@ -243,8 +243,8 @@ def _prune_ids(backend, scope, criteria: PruneCriteria) -> set[str]:
 @pytest.mark.parametrize(
     "criteria, expected",
     [
-        (PruneCriteria(provider="openrouter"), {"acc-1"}),
-        (PruneCriteria(provider="ANTHROPIC"), {"acc-2"}),
+        (PruneCriteria(provider="vendorc"), {"acc-1"}),
+        (PruneCriteria(provider="VENDORA"), {"acc-2"}),
         (PruneCriteria(provider=""), {"acc-1", "acc-2", "acc-3"}),
         (PruneCriteria(min_tokens=150), {"acc-1"}),
         (PruneCriteria(max_tokens=10), {"acc-2", "acc-3"}),
@@ -252,7 +252,7 @@ def _prune_ids(backend, scope, criteria: PruneCriteria) -> set[str]:
         (PruneCriteria(max_cost=0.5), {"acc-1", "acc-3"}),
         (PruneCriteria(min_tool_calls=2), {"acc-1"}),
         (PruneCriteria(max_tool_calls=0), {"acc-2", "acc-3"}),
-        (PruneCriteria(provider="openrouter", max_tokens=149), set()),
+        (PruneCriteria(provider="vendorc", max_tokens=149), set()),
     ],
 )
 def test_prune_accounting_filters_narrow_candidates_and_counts(backend, scope_a, criteria, expected):
@@ -263,7 +263,7 @@ def test_prune_accounting_filters_narrow_candidates_and_counts(backend, scope_a,
 def test_prune_with_an_accounting_filter_deletes_exactly_its_candidates(backend, scope_a):
     store_a = backend.open(scope_a)
     _seed_accounting(backend, scope_a)
-    assert store_a.maintenance.prune_sessions(None, criteria=PruneCriteria(provider="anthropic"), media_root=MEDIA_ROOT).deleted_ids == (SessionId("acc-2"),)
+    assert store_a.maintenance.prune_sessions(None, criteria=PruneCriteria(provider="vendora"), media_root=MEDIA_ROOT).deleted_ids == (SessionId("acc-2"),)
     assert store_a.sessions.get(SessionId("acc-2")) is None
     assert store_a.sessions.get(SessionId("acc-1")) is not None
     assert store_a.sessions.get(SessionId("acc-3")) is not None

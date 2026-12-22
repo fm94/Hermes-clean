@@ -22,7 +22,7 @@ def build_login_parser(subparsers, *, cmd_login: Callable) -> None:
             "`hermes model` to select a provider, or `hermes setup` for full setup.")
     # No ``choices=`` on purpose — the handler is a deprecation notice that
     # ignores the value, and a restrictive list would reject providers the user
-    # legitimately wants (e.g. ``anthropic``) with an argparse error before the
+    # legitimately wants (e.g. ``vendora``) with an argparse error before the
     # friendly redirect message is ever printed.
     login_parser.add_argument(
         "--provider", default=None, help="(deprecated) Provider name; ignored — see `hermes model`")

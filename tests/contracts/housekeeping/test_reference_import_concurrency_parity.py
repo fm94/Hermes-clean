@@ -14,7 +14,7 @@ from tests.contracts._reference.conversation import sessions
 from tests.contracts._scopes import profile_scope
 
 NOW = 1767225600.0
-ORIGIN = ForeignOrigin("claude", "/history", "foreign")
+ORIGIN = ForeignOrigin("vendorb", "/history", "foreign")
 
 
 @pytest.mark.parametrize("kind", ["portable", "foreign"])

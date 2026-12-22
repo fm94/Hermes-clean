@@ -31,7 +31,7 @@ def _hermes_home(tmp_path, monkeypatch):
 
 def _write_config(home, providers):
     cfg = {
-        "model": {"provider": "openrouter", "default": "some/model"},
+        "model": {"provider": "vendorc", "default": "some/model"},
         "providers": providers,
     }
     (home / "config.yaml").write_text(yaml.safe_dump(cfg))

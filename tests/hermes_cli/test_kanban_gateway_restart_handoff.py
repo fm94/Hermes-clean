@@ -69,7 +69,7 @@ def test_managed_gateway_worker_is_spawned_in_restart_safe_scope(
         return FakeProc()
 
     monkeypatch.setenv("INVOCATION_ID", "managed-gateway-test")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "must-not-cross-profile")
+    monkeypatch.setenv("VENDORA_API_KEY", "must-not-cross-profile")
     monkeypatch.setattr("agent.secret_scope.is_multiplex_active", lambda: True)
     monkeypatch.setattr(subprocess, "Popen", fake_popen)
     monkeypatch.setattr("gateway.systemd_scope._is_supervised_gateway_process", lambda: True)
@@ -90,7 +90,7 @@ def test_managed_gateway_worker_is_spawned_in_restart_safe_scope(
     assert captured_cwd == str(workspace)
     assert captured_env["HERMES_KANBAN_TASK"] == task.id
     assert captured_env["HERMES_KANBAN_RUN_ID"] == "23"
-    assert "ANTHROPIC_API_KEY" not in captured_env
+    assert "VENDORA_API_KEY" not in captured_env
 
 
 @pytest.mark.platforms("linux")

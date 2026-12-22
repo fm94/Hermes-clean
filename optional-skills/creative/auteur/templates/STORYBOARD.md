@@ -43,7 +43,7 @@
   - route: <!-- SOURCE (source.mjs hdri|model|texture|icon|image|video) or GENERATE (image_generate; image→video backend for clips) — assets.md §0.5 decides -->
   - frame prompt: <!-- the literal keyframe prompt = subject + camera + lighting + palette anchor. Write it NOW, not in phase 1. -->
   - motion prompt: <!-- video/morph only. A controlled A→B state change is the WebGL displacement morph, NOT a video model. -->
-  - score: <!-- peak/ambient scenes only: mood/tempo for MiniMax music, or "none" -->
+  - score: <!-- peak/ambient scenes only: mood/tempo for Vendorak music, or "none" -->
 - **fallback:** <!-- the scene when WebGL/video/motion is unavailable -->
 
 <!-- repeat per scene -->

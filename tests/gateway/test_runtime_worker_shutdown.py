@@ -335,7 +335,7 @@ def _stored_agent(home):
          patch("model_tools.check_toolset_requirements", return_value={}), \
          patch("agent.process_bootstrap.OpenAI"), \
          patch("agent.model_metadata.fetch_model_metadata", return_value={}):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, session_id="tg-runtime-stop")
     agent.persistence = open_persistence(profile_scope(home=home), eager=True)
     return agent

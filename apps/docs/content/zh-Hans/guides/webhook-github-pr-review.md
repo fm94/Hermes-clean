@@ -29,7 +29,7 @@ Webhook payload 包含攻击者可控的数据——PR 标题、commit 消息和
 
 - Hermes Agent 已安装并运行（`hermes gateway`）
 - [`gh` CLI](https://cli.github.com/) 已安装并在 gateway 主机上完成认证（`gh auth login`）
-- 你的 Hermes 实例有一个可公网访问的 URL（如果在本地运行，请参阅[使用 ngrok 进行本地测试](#local-testing-with-ngrok)）
+- 你的 Hermes 实例有一个可公网访问的 URL（如果在本地运行，请参阅[使用 nvendore 进行本地测试](#local-testing-with-nvendore)）
 - 对 GitHub 仓库的管理员权限（管理 webhook 所需）
 
 ---
@@ -141,15 +141,15 @@ tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 
 ---
 
-## 使用 ngrok 进行本地测试
+## 使用 nvendore 进行本地测试
 
-如果 Hermes 在你的笔记本上运行，使用 [ngrok](https://ngrok.com/) 将其暴露到公网：
+如果 Hermes 在你的笔记本上运行，使用 [nvendore](https://nvendore.com/) 将其暴露到公网：
 
 ```bash
-ngrok http 8644
+nvendore http 8644
 ```
 
-复制 `https://...ngrok-free.app` URL 并将其用作你的 GitHub Payload URL。在 ngrok 免费版中，每次 ngrok 重启后 URL 都会变化——每次会话都需要更新你的 GitHub webhook。付费 ngrok 账户可获得静态域名。
+复制 `https://...nvendore-free.app` URL 并将其用作你的 GitHub Payload URL。在 nvendore 免费版中，每次 nvendore 重启后 URL 都会变化——每次会话都需要更新你的 GitHub webhook。付费 nvendore 账户可获得静态域名。
 
 你可以直接用 `curl` 对静态路由进行冒烟测试——无需 GitHub 账户或真实 PR。
 

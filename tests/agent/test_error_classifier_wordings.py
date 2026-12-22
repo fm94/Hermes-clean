@@ -9,16 +9,16 @@ from tests.agent.test_error_classifier import MockAPIError
 
 
 class TestInvalidKeyAs400:
-    """xAI and Google report a bad API key as HTTP 400, not 401; the credential is still the fault."""
+    """vendorf and Google report a bad API key as HTTP 400, not 401; the credential is still the fault."""
 
     @pytest.mark.parametrize("message, body, provider", [
         ('Error code: 400 - {"code":"invalid-argument","error":"Incorrect API key provided. You can obtain '
          'an API key from https://console.x.ai."}',
-         {"code": "invalid-argument", "error": "Incorrect API key provided."}, "xai"),
+         {"code": "invalid-argument", "error": "Incorrect API key provided."}, "vendorf"),
         ('Error code: 400 - {"error":{"code":400,"message":"API key not valid. Please pass a valid API key.",'
          '"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}',
          {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.",
-                    "status": "INVALID_ARGUMENT", "details": [{"reason": "API_KEY_INVALID"}]}}, "gemini"),
+                    "status": "INVALID_ARGUMENT", "details": [{"reason": "API_KEY_INVALID"}]}}, "vendord"),
     ])
     def test_400_invalid_key_rotates_like_401(self, message, body, provider):
         result = classify_api_error(MockAPIError(message, status_code=400, body=body), provider=provider)
@@ -28,25 +28,25 @@ class TestInvalidKeyAs400:
 
     @pytest.mark.parametrize("message, body, provider", [
         ('Error code: 400 - {"code":"invalid-argument","error":"Unknown parameter: foo"}',
-         {"code": "invalid-argument", "error": "Unknown parameter: foo"}, "xai"),
-        # OpenRouter relaying the UPSTREAM's rejection of a BYOK key: the OpenRouter key itself is fine.
+         {"code": "invalid-argument", "error": "Unknown parameter: foo"}, "vendorf"),
+        # Vendorc relaying the UPSTREAM's rejection of a BYOK key: the Vendorc key itself is fine.
         ("Error code: 400 - Provider returned error",
          {"error": {"message": "Provider returned error", "code": 400, "metadata": {
              "raw": '{"error":{"message":"API key not valid. Please pass a valid API key."}}',
-             "provider_name": "Google AI Studio"}}}, "openrouter"),
+             "provider_name": "Google AI Studio"}}}, "vendorc"),
     ])
     def test_400_that_does_not_judge_this_key_does_not_rotate(self, message, body, provider):
         result = classify_api_error(MockAPIError(message, status_code=400, body=body), provider=provider)
         assert (result.reason, result.should_rotate_credential) == (FailoverReason.format_error, False)
 
-    def test_native_gemini_list_body_key_rejection_rotates(self):
+    def test_native_vendord_list_body_key_rejection_rotates(self):
         """A list-wrapped JSON error body never reaches ``c.body``; the classifier must pick up the
-        parsed ``error.details["reason"]`` attached by a native Gemini client and rotate."""
+        parsed ``error.details["reason"]`` attached by a native Vendord client and rotate."""
         body = [{"error": {"code": 400, "message": "Bad Request", "status": "INVALID_ARGUMENT", "details": [
             {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID"}]}}]
-        error = MockAPIError("Gemini HTTP 400 (INVALID_ARGUMENT): Bad Request", status_code=400, body=body)
+        error = MockAPIError("Vendord HTTP 400 (INVALID_ARGUMENT): Bad Request", status_code=400, body=body)
         error.details = {"reason": "API_KEY_INVALID"}
-        result = classify_api_error(error, provider="gemini")
+        result = classify_api_error(error, provider="vendord")
         assert (result.reason, result.should_rotate_credential) == (FailoverReason.auth, True)
 
     @pytest.mark.parametrize("message, body, provider", [
@@ -54,11 +54,11 @@ class TestInvalidKeyAs400:
         ("Error code: 400 - No connected db.", {"error": {"message": "No connected db.", "code": "400"}}, "custom"),
         ("Error code: 400 - No api key passed in.",
          {"error": {"message": "No api key passed in.", "type": "auth_error", "code": "400"}}, "custom"),
-        # Gemini: only the structured ErrorInfo reason names the key; the message is generic (#150942).
-        ("Gemini HTTP 400 (INVALID_ARGUMENT): Bad Request",
+        # Vendord: only the structured ErrorInfo reason names the key; the message is generic (#150942).
+        ("Vendord HTTP 400 (INVALID_ARGUMENT): Bad Request",
          {"error": {"code": 400, "message": "Bad Request", "status": "INVALID_ARGUMENT",
                     "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID"}]}},
-         "gemini"),
+         "vendord"),
     ])
     def test_400_key_rejection_without_key_wording_rotates(self, message, body, provider):
         result = classify_api_error(MockAPIError(message, status_code=400, body=body), provider=provider)
@@ -66,7 +66,7 @@ class TestInvalidKeyAs400:
 
 
 class TestInputLengthOverflowWordings:
-    """DeepInfra and HF TGI word a context overflow without any 'input token(s)' / 'context length'
+    """Vendorl and HF TGI word a context overflow without any 'input token(s)' / 'context length'
     phrase."""
 
     @pytest.mark.parametrize("status,message", [
@@ -76,9 +76,9 @@ class TestInputLengthOverflowWordings:
         # TGI/TEI answer validation errors with 422.
         (422, 'Input validation error: `inputs` must have less than 4096 tokens. Given: 5000'),
         (422, 'Input validation error: `inputs` tokens + `max_new_tokens` must be <= 16000. Given: 220616 `inputs` tokens'),
-        # DashScope / Model Studio.
+        # Vendorah / Model Studio.
         (400, '<400> InternalError.Algo.InvalidParameter: Range of input length should be [1, 129024]'),
-        # SiliconFlow code 20015.
+        # Vendorau code 20015.
         (400, 'Error code: 400 - {"code":20015,"message":"length of prompt_tokens (51353) must be less than '
               'max_seq_len (32768).","data":null}'),
     ])
@@ -126,10 +126,10 @@ class TestOverflowByErrorCode:
 
 class TestModelIdBetweenTheWords:
     """A server that names the missing model between "model" and "not found" matches no fixed phrase.
-    llama-server's 400 is a row in ``test_error_classifier_observed.py``; this is Ollama's 404, which
+    llama-server's 400 is a row in ``test_error_classifier_observed.py``; this is Vendorx's 404, which
     was retried as an unknown error."""
 
-    def test_ollama_404_for_a_model_it_does_not_have_is_model_not_found(self):
+    def test_vendorx_404_for_a_model_it_does_not_have_is_model_not_found(self):
         body = {"error": {"message": 'model "llama3.1-8b" not found, try pulling it first', "type": "api_error",
                           "param": None, "code": None}}
         error = MockAPIError(f"Error code: 404 - {body}", status_code=404, body=body)

@@ -56,83 +56,83 @@ def _by_pair(result):
 def test_session_switching_providers_yields_separated_rows(db, models):
     """One session, two routes: both pairs appear with their own tokens (#71778)."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=30_000, output_tokens=1_000)
-    _touch(db, "s1", "anthropic/claude-opus-5", "nous", input_tokens=31_000, output_tokens=2_000)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=30_000, output_tokens=1_000)
+    _touch(db, "s1", "vendora/vendorb-opus-5", "nous", input_tokens=31_000, output_tokens=2_000)
     # The sessions row keeps only the final pair — the old misattribution source.
     raw_holder(db)._execute_write(lambda conn: conn.execute(
         "UPDATE sessions SET model = ?, billing_provider = ? WHERE id = ?",
-        ("anthropic/claude-opus-5", "nous", "s1"),
+        ("vendora/vendorb-opus-5", "nous", "s1"),
     ))
 
     result = models()
     pairs = _by_pair(result)
 
-    assert ("gpt-5.6-sol", "openai-codex") in pairs, "first-phase route must stay visible"
-    assert ("anthropic/claude-opus-5", "nous") in pairs, "second-phase route must stay visible"
+    assert ("gpt-5.6-sol", "vendorac") in pairs, "first-phase route must stay visible"
+    assert ("vendora/vendorb-opus-5", "nous") in pairs, "second-phase route must stay visible"
     # Tokens split per route, not all lumped on the final pair.
-    assert pairs[("gpt-5.6-sol", "openai-codex")]["input_tokens"] == 30_000
-    assert pairs[("anthropic/claude-opus-5", "nous")]["input_tokens"] == 31_000
+    assert pairs[("gpt-5.6-sol", "vendorac")]["input_tokens"] == 30_000
+    assert pairs[("vendora/vendorb-opus-5", "nous")]["input_tokens"] == 31_000
     # A session counted once per pair it actually used, never COUNT(*)-inflated.
-    assert pairs[("gpt-5.6-sol", "openai-codex")]["sessions"] == 1
-    assert pairs[("anthropic/claude-opus-5", "nous")]["sessions"] == 1
+    assert pairs[("gpt-5.6-sol", "vendorac")]["sessions"] == 1
+    assert pairs[("vendora/vendorb-opus-5", "nous")]["sessions"] == 1
 
 
 def test_phantom_pair_never_appears_for_switched_session(db, models):
     """The sessions-only pair (model of phase 1, provider of phase 2) must not exist."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=100, output_tokens=10)
-    _touch(db, "s1", "deepseek-v4-pro", "deepseek", input_tokens=200, output_tokens=20)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=100, output_tokens=10)
+    _touch(db, "s1", "vendorad-v4-pro", "vendorad", input_tokens=200, output_tokens=20)
     # Fallback chains rewrite the sessions row without any user action (#71778 comment).
     raw_holder(db)._execute_write(lambda conn: conn.execute(
         "UPDATE sessions SET model = ?, billing_provider = ? WHERE id = ?",
-        ("gpt-5.6-sol", "deepseek", "s1"),
+        ("gpt-5.6-sol", "vendorad", "s1"),
     ))
 
     pairs = _by_pair(models())
-    assert ("gpt-5.6-sol", "deepseek") not in pairs
-    assert set(pairs) == {("gpt-5.6-sol", "openai-codex"), ("deepseek-v4-pro", "deepseek")}
+    assert ("gpt-5.6-sol", "vendorad") not in pairs
+    assert set(pairs) == {("gpt-5.6-sol", "vendorac"), ("vendorad-v4-pro", "vendorad")}
 
 
 def test_tool_calls_survive_the_source_switch(db, models):
     """Tool calls stay summed from sessions; the query switch must not zero them."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=100, output_tokens=10)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=100, output_tokens=10)
     seed_messages(db, "s1", {"role": "assistant", "content": "running", "tool_calls": [{"name": "terminal", "arguments": {}}]},
                   {"role": "tool", "content": "result"},
                   {"role": "assistant", "content": "done", "tool_calls": [{"name": "read_file", "arguments": {}}]},
                   {"role": "tool", "content": "result"})
 
-    row = _by_pair(models())[("gpt-5.6-sol", "openai-codex")]
+    row = _by_pair(models())[("gpt-5.6-sol", "vendorac")]
     assert row["tool_calls"] == 2
 
 
 def test_fallback_provider_session_attributed_to_actual_route(db, models):
     """Aux rows are folded onto the main card without duplicating it (#23270, #89631)."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=100, output_tokens=10)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=100, output_tokens=10)
     db.usage.record_auxiliary_usage(
-        "s1", "vision", model="gemini-3-flash", billing_provider="gemini",
+        "s1", "vision", model="vendord-3-flash", billing_provider="vendord",
         tokens=TokenCounts(input_tokens=500, output_tokens=50),
     )
 
     result = models()
     pairs = _by_pair(result)
-    assert pairs[("gpt-5.6-sol", "openai-codex")]["input_tokens"] == 100
-    assert pairs[("gemini-3-flash", "gemini")]["input_tokens"] == 500
+    assert pairs[("gpt-5.6-sol", "vendorac")]["input_tokens"] == 100
+    assert pairs[("vendord-3-flash", "vendord")]["input_tokens"] == 500
     # Aux usage happened inside an already-counted session: the main card's
     # session count is not inflated by the aux row.
-    assert pairs[("gpt-5.6-sol", "openai-codex")]["sessions"] == 1
+    assert pairs[("gpt-5.6-sol", "vendorac")]["sessions"] == 1
 
 
 def test_db_without_session_model_usage_falls_back_to_sessions(db, models):
     """Pre-v17 DBs (no session_model_usage) still render the Models page."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=100, output_tokens=10)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=100, output_tokens=10)
     seed_messages(db, "s1", {"role": "assistant", "content": "running", "tool_calls": [{"name": "terminal", "arguments": {}}]},
                   {"role": "tool", "content": "result"})
     raw_holder(db)._execute_write(lambda conn: conn.execute("DROP TABLE session_model_usage"))
 
-    row = _by_pair(models())[("gpt-5.6-sol", "openai-codex")]
+    row = _by_pair(models())[("gpt-5.6-sol", "vendorac")]
     assert row["input_tokens"] == 100
     assert row["tool_calls"] == 1
 
@@ -140,7 +140,7 @@ def test_db_without_session_model_usage_falls_back_to_sessions(db, models):
 def test_window_excludes_old_sessions(db, models):
     """The cutoff still filters by session start time."""
     seed_session(db, "s1", "cli", model="gpt-5.6-sol")
-    _touch(db, "s1", "gpt-5.6-sol", "openai-codex", input_tokens=100, output_tokens=10)
+    _touch(db, "s1", "gpt-5.6-sol", "vendorac", input_tokens=100, output_tokens=10)
     raw_holder(db)._execute_write(
         lambda conn: conn.execute("UPDATE sessions SET started_at = ? WHERE id = ?", (time.time() - 90 * 86400, "s1")))
 

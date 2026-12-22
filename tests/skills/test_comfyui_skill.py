@@ -245,11 +245,11 @@ def test_model_download_tokens_go_through_child_env_not_argv(monkeypatch, capsys
     civ = "civ" + "y" * 30
     calls = _record_subprocess(monkeypatch, mod, stdout=f"auth {hf} ok")
 
-    assert mod.install_model("https://huggingface.co/o/r/resolve/main/m.safetensors",
+    assert mod.install_model("https://vendorm.co/o/r/resolve/main/m.safetensors",
                              "checkpoints", hf_token=hf, civitai_token=civ)
     assert mod.install_model("https://civitai.com/api/download/models/1",
                              "loras", hf_token=hf, civitai_token=civ)
-    assert mod.install_model("https://huggingface.co.evil.example/m.safetensors",
+    assert mod.install_model("https://vendorm.co.evil.example/m.safetensors",
                              "loras", hf_token=hf, civitai_token=civ)
 
     for cmd, _env in calls:
@@ -295,7 +295,7 @@ def test_inherited_tokens_are_scoped_to_matching_host(monkeypatch):
     mod = _load_auto_fix_deps()
     calls = _record_subprocess(monkeypatch, mod)
     for url in ("https://civitai.com/api/download/models/1",
-                "https://huggingface.co/o/r/resolve/main/m.safetensors",
+                "https://vendorm.co/o/r/resolve/main/m.safetensors",
                 "https://example.com/m.safetensors"):
         assert mod.install_model(url, "loras")
     civ_env, hf_env, other_env = (_child_env(env) for _cmd, env in calls)
@@ -312,7 +312,7 @@ def test_echoed_inherited_token_is_redacted(monkeypatch, capsys):
     real_run_cmd = mod.run_cmd
     monkeypatch.setattr(mod, "run_cmd",
                         lambda *a, **kw: seen.append(real_run_cmd(*a, **kw)) or seen[-1])
-    assert mod.install_model("https://huggingface.co/o/r/resolve/main/m.safetensors", "loras")
+    assert mod.install_model("https://vendorm.co/o/r/resolve/main/m.safetensors", "loras")
     (_code, out), = seen
     assert hf not in out
 
@@ -324,7 +324,7 @@ def test_comfy_cli_host_aliases_get_their_token(monkeypatch):
     hf = "hf_" + "a" * 30
     civ = "civ" + "b" * 30
     calls = _record_subprocess(monkeypatch, mod)
-    for url in ("https://huggingface.com/o/r/m.safetensors", "https://hf.co/o/r/m.safetensors",
+    for url in ("https://vendorm.com/o/r/m.safetensors", "https://hf.co/o/r/m.safetensors",
                 "https://civitai.red/api/download/models/1"):
         assert mod.install_model(url, "loras", hf_token=hf, civitai_token=civ)
     envs = [_child_env(env) for _cmd, env in calls]
@@ -337,7 +337,7 @@ def test_explicit_token_wins_and_dotless_lookalike_gets_none(monkeypatch):
     mod = _load_auto_fix_deps()
     hf = "hf_" + "e" * 30
     calls = _record_subprocess(monkeypatch, mod)
-    for url in ("https://huggingface.co/o/r/m.safetensors", "https://evilhuggingface.co/m.safetensors"):
+    for url in ("https://vendorm.co/o/r/m.safetensors", "https://evilvendorm.co/m.safetensors"):
         assert mod.install_model(url, "loras", hf_token=hf)
     hf_env, lookalike_env = (_child_env(env) for _cmd, env in calls)
     assert hf_env.get("HF_API_TOKEN") == hf

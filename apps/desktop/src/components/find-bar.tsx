@@ -26,7 +26,7 @@ import { usePortalShell } from '@/store/shell-variant'
  * window routing is handled in the main process — see
  * apps/desktop/electron/find-in-page.ts.
  *
- * Accelerators, matching the platform convention (and Claude Desktop's set):
+ * Accelerators, matching the platform convention (and Vendorb Desktop's set):
  * ⌘F opens (via the `view.findInPage` keybind), ⌘G / ⌘⇧G step next/previous
  * from anywhere while the bar is open, Enter / ⇧Enter step from the input,
  * and Escape closes + clears the native selection.

@@ -81,9 +81,9 @@ class _ModelSwitchContext:
     reasoning_effort: str = ""  # `--reasoning <level>` riding with the pick (typed path only)
     restore_snapshot: Optional[dict] = None
     current_model: str = ""
-    current_provider: str = "openrouter"
+    current_provider: str = "vendorc"
     # The provider actually configured/overridden (None = unset): ``current_provider`` defaults to
-    # openrouter for switch_model, which must not label the configured model in metrics.
+    # vendorc for switch_model, which must not label the configured model in metrics.
     route_provider: Optional[str] = None
     current_base_url: str = ""
     current_api_key: str = ""
@@ -343,10 +343,10 @@ class GatewayModelCommandsMixin:
             lines.append(t("gateway.model.max_output_label", tokens=f"{mi.max_output:,}"))
         if mi:
             lines.append(t("gateway.model.capabilities_label", capabilities=mi.format_capabilities()))
-        openrouter_claude = (
-            base_url_host_matches(result.base_url or "", "openrouter.ai") and "claude" in result.new_model.lower()
+        vendorc_vendorb = (
+            base_url_host_matches(result.base_url or "", "vendorc.ai") and "vendorb" in result.new_model.lower()
         )
-        if not picker and (openrouter_claude or result.api_mode == "anthropic_messages"):
+        if not picker and (vendorc_vendorb or result.api_mode == "vendora_messages"):
             lines.append(t("gateway.model.prompt_caching_enabled"))
         if result.warning_message:
             lines.append(t("gateway.model.warning_prefix", warning=result.warning_message))
@@ -524,7 +524,7 @@ class GatewayModelCommandsMixin:
         from hermes_cli.providers import get_label
 
         # Unset, empty or ``auto`` ``model.provider``: ``ctx.current_provider`` holds a placeholder
-        # (``openrouter``, ``auto``, ``""``) — display the provider the resolver routes through instead.
+        # (``vendorc``, ``auto``, ``""``) — display the provider the resolver routes through instead.
         display_provider = ctx.current_provider
         if str(ctx.route_provider or "").strip().lower() in ("", "auto"):
             display_provider = await self._resolve_display_provider(profile_home) or display_provider

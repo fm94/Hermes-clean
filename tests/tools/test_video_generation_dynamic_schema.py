@@ -145,14 +145,14 @@ class TestDynamicSchemaBuilder:
 
             def list_models(self):
                 return [{
-                    "id": "gemini-like",
+                    "id": "vendord-like",
                     "modalities": ["image"],
                     "min_duration": 3,
                     "max_duration": 10,
                 }]
 
             def default_model(self):
-                return "gemini-like"
+                return "vendord-like"
 
             def capabilities(self):
                 return {
@@ -167,7 +167,7 @@ class TestDynamicSchemaBuilder:
         video_gen_registry.register_provider(_DualBackendI2VModel())
         _write_cfg(
             cfg_home,
-            {"video_gen": {"provider": "dual-i2v", "model": "gemini-like"}},
+            {"video_gen": {"provider": "dual-i2v", "model": "vendord-like"}},
         )
 
         schema = _build_dynamic_video_schema()

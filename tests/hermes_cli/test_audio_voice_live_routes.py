@@ -1,7 +1,7 @@
 """``/api/audio/voice-live/{status,session}`` answer under the TALKED-TO profile's keys.
 
-The default profile has only an OpenAI key, profile ``b`` only an xAI key (and the greeting off).
-``?profile=b`` must see b's engines (auto → Grok Voice) and mint b's token with b's key; the
+The default profile has only an OpenAI key, profile ``b`` only an vendorf key (and the greeting off).
+``?profile=b`` must see b's engines (auto → Vendore Voice) and mint b's token with b's key; the
 unscoped call must see the default profile's. A leak either way would bill (or fail) the wrong
 account and, under ``auto``, mount the wrong engine.
 """
@@ -16,9 +16,9 @@ pytest.importorskip("fastapi")
 from starlette.testclient import TestClient
 
 DEFAULT_OPENAI = "sk-default-only-0001"
-B_XAI = "xai-b-only-0002"
-_VENDOR_KEYS = ("OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY", "XAI_API_KEY", "GEMINI_LIVE_API_KEY",
-                "GEMINI_API_KEY", "GOOGLE_API_KEY")
+B_VENDORF = "vendorf-b-only-0002"
+_VENDOR_KEYS = ("OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY", "VENDORF_API_KEY", "VENDORD_LIVE_API_KEY",
+                "VENDORD_API_KEY", "GOOGLE_API_KEY")
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def two_profiles(tmp_path, monkeypatch):
     b = root / "profiles" / "b"
     b.mkdir(parents=True)
     (root / ".env").write_text(f"OPENAI_API_KEY={DEFAULT_OPENAI}\n", encoding="utf-8")
-    (b / ".env").write_text(f"XAI_API_KEY={B_XAI}\n", encoding="utf-8")
+    (b / ".env").write_text(f"VENDORF_API_KEY={B_VENDORF}\n", encoding="utf-8")
     (root / "config.yaml").write_text("voice:\n  voice_chat_mode: auto\n", encoding="utf-8")
     (b / "config.yaml").write_text("voice:\n  voice_chat_mode: auto\n  greeting: false\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(root))
@@ -55,16 +55,16 @@ def test_status_reports_each_profiles_own_engines(client):
 
     assert (mine["selected"], mine["mode"], mine["greeting"]) == ("auto", "gpt-live", True)
     assert mine["engines"]["gpt-live"]["available"] is True
-    assert mine["engines"]["grok-live"]["available"] is False
+    assert mine["engines"]["vendore-live"]["available"] is False
 
-    assert (theirs["selected"], theirs["mode"], theirs["greeting"]) == ("auto", "grok-live", False)
+    assert (theirs["selected"], theirs["mode"], theirs["greeting"]) == ("auto", "vendore-live", False)
     assert theirs["engines"]["gpt-live"]["available"] is False
-    assert theirs["engines"]["grok-live"]["available"] is True
-    assert DEFAULT_OPENAI not in json.dumps(theirs) and B_XAI not in json.dumps(theirs)
+    assert theirs["engines"]["vendore-live"]["available"] is True
+    assert DEFAULT_OPENAI not in json.dumps(theirs) and B_VENDORF not in json.dumps(theirs)
 
 
 def test_session_mints_with_the_talked_to_profiles_key(client, monkeypatch):
-    from speech.voice import grok_live
+    from speech.voice import vendore_live
 
     bearers = []
 
@@ -82,19 +82,19 @@ def test_session_mints_with_the_talked_to_profiles_key(client, monkeypatch):
         bearers.append(req.get_header("Authorization"))
         return _Resp()
 
-    monkeypatch.setattr(grok_live, "open_credentialed_url", mint)
+    monkeypatch.setattr(vendore_live, "open_credentialed_url", mint)
 
-    resp = client.post("/api/audio/voice-live/session?profile=b", json={"engine": "grok-live"})
+    resp = client.post("/api/audio/voice-live/session?profile=b", json={"engine": "vendore-live"})
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert bearers == [f"Bearer {B_XAI}"]
-    assert (body["engine"], body["token"], body["greeting"]) == ("grok-live", "ephemeral-b", "")
-    assert B_XAI not in resp.text
+    assert bearers == [f"Bearer {B_VENDORF}"]
+    assert (body["engine"], body["token"], body["greeting"]) == ("vendore-live", "ephemeral-b", "")
+    assert B_VENDORF not in resp.text
 
-    # The default profile has no xAI credential: refused as "not configured", before any mint.
-    refused = client.post("/api/audio/voice-live/session", json={"engine": "grok-live"})
+    # The default profile has no vendorf credential: refused as "not configured", before any mint.
+    refused = client.post("/api/audio/voice-live/session", json={"engine": "vendore-live"})
     assert refused.status_code == 503
-    assert bearers == [f"Bearer {B_XAI}"]
+    assert bearers == [f"Bearer {B_VENDORF}"]
 
 
 def test_session_route_rejects_an_unknown_engine(client):

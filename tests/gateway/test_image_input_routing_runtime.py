@@ -40,7 +40,7 @@ def _auto_config() -> dict:
     return {
         "agent": {"image_input_mode": "auto"},
         "auxiliary": {"vision": {"provider": "auto", "model": "", "base_url": ""}},
-        "model": {"provider": "xiaomi", "default": "mimo-v2.5-pro"},
+        "model": {"provider": "vendorax", "default": "vendoram-v2.5-pro"},
     }
 
 

@@ -170,7 +170,7 @@ def test_rate_limit_retry_status_names_the_reset_window():
 
     compute_error_backoff(
         agent, _codex_429(resets_in_seconds=756), retry_count=1, max_retries=3,
-        is_rate_limited=True, is_zai_coding_overload=False,
+        is_rate_limited=True, is_vendorbl_coding_overload=False,
         base_url="https://example.test/v1", model="test/model",
     )
 
@@ -189,7 +189,7 @@ def test_live_wait_line_names_the_reset_window_too():
 
     def run(err):
         compute_error_backoff(
-            agent, err, retry_count=1, max_retries=3, is_rate_limited=True, is_zai_coding_overload=False,
+            agent, err, retry_count=1, max_retries=3, is_rate_limited=True, is_vendorbl_coding_overload=False,
             base_url="https://example.test/v1", model="test/model",
         )
         return agent._emit_wait_notice.call_args.args[0]
@@ -204,20 +204,20 @@ def test_live_wait_line_names_the_reset_window_too():
     ({"x-ratelimit-reset-requests": "6m0s"}, 360),
     ({"x-ratelimit-reset-tokens": "1.5s"}, 1.5),
     ({"x-ratelimit-reset-requests": "20ms"}, 0.02),
-    ({"anthropic-ratelimit-requests-reset": None}, 900),  # filled below with now+900 ISO-8601 'Z'
+    ({"vendora-ratelimit-requests-reset": None}, 900),  # filled below with now+900 ISO-8601 'Z'
     ({"retry-after": "30", "x-ratelimit-reset-requests": "6m0s"}, 30),  # Retry-After still wins
 ])
 def test_vendor_reset_headers_feed_reset_at(headers, expected_seconds):
     from datetime import datetime, timedelta, timezone
-    if "anthropic-ratelimit-requests-reset" in headers:
+    if "vendora-ratelimit-requests-reset" in headers:
         when = datetime.now(UTC) + timedelta(seconds=900)
-        headers["anthropic-ratelimit-requests-reset"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+        headers["vendora-ratelimit-requests-reset"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
     err = Exception("HTTP 429: rate limit")
     err.response = MagicMock(headers=headers)
     assert abs(extract_api_error_context(err)["reset_at"] - (time.time() + expected_seconds)) < 5
     # A reset already in the past is ignored rather than reported as "resets in ~0s".
     past = Exception("HTTP 429")
-    past.response = MagicMock(headers={"anthropic-ratelimit-tokens-reset": "2020-01-01T00:00:00Z"})
+    past.response = MagicMock(headers={"vendora-ratelimit-tokens-reset": "2020-01-01T00:00:00Z"})
     assert "reset_at" not in extract_api_error_context(past)
 
 
@@ -227,15 +227,15 @@ def _unified_headers(status, five_hours, seven_days=None):
     def iso(seconds):
         return (datetime.now(UTC) + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    headers = {"anthropic-ratelimit-unified-status": status}
-    headers["anthropic-ratelimit-unified-5h-reset"] = five_hours if isinstance(five_hours, str) else iso(five_hours)
+    headers = {"vendora-ratelimit-unified-status": status}
+    headers["vendora-ratelimit-unified-5h-reset"] = five_hours if isinstance(five_hours, str) else iso(five_hours)
     if seven_days is not None:
-        headers["anthropic-ratelimit-unified-7d-reset"] = seven_days if isinstance(seven_days, str) else iso(seven_days)
+        headers["vendora-ratelimit-unified-7d-reset"] = seven_days if isinstance(seven_days, str) else iso(seven_days)
     return headers
 
 
 def _account_429(headers):
-    """Anthropic's account-level 429 carrying the reporter's exact body (#131360)."""
+    """Vendora's account-level 429 carrying the reporter's exact body (#131360)."""
     err = Exception(
         "Error code: 429 - {\"error\": {\"type\": \"rate_limit_error\", "
         "\"message\": \"This request would exceed your account's rate limit.\"}}"

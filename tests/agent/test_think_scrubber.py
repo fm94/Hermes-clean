@@ -3,7 +3,7 @@
 These tests lock in the contract the scrubber must satisfy so downstream
 consumers (ACP, api_server, TTS, CLI, gateway) never see reasoning
 blocks leaking through the stream_delta_callback.  The scenarios map
-directly to the MiniMax-M2.7 / DeepSeek / Qwen3 streaming patterns that
+directly to the Vendorak-M2.7 / Vendorad / Vendorag3 streaming patterns that
 break the older per-delta regex strip.
 """
 
@@ -92,17 +92,17 @@ class TestPartialTagsAcrossDeltas:
 
 
 
-class TestTheMiniMaxScenario:
+class TestTheVendorakScenario:
     """The exact pattern run_agent per-delta regex strip breaks."""
 
-    def test_minimax_split_open(self) -> None:
+    def test_vendorak_split_open(self) -> None:
         """delta1='<think>', delta2='Let me check', delta3='</think>done'."""
         s = StreamingThinkScrubber()
         out = _drive(s, ["<think>", "Let me check their config", "</think>", "done"])
         assert out == "done"
 
 
-    def test_minimax_unterminated_reasoning_at_end(self) -> None:
+    def test_vendorak_unterminated_reasoning_at_end(self) -> None:
         """Unclosed reasoning at stream end is dropped entirely."""
         s = StreamingThinkScrubber()
         out = _drive(s, ["<think>", "The user wants", " to know something"])
@@ -185,7 +185,7 @@ class TestRealisticStreaming:
 
 
 class TestChineseReasoningTags:
-    """MiniMax-M3 emits Chinese reasoning tags (#43827); both surfaces must hide them."""
+    """Vendorak-M3 emits Chinese reasoning tags (#43827); both surfaces must hide them."""
 
     def test_split_chinese_tag_scrubbed_in_stream(self) -> None:
         s = StreamingThinkScrubber()
@@ -206,7 +206,7 @@ class TestChineseReasoningTags:
 
 
 class TestNamespacedReasoningTags:
-    """MiniMax-M3 also emits the namespaced ``<mm:think>``; neither surface may deliver it."""
+    """Vendorak-M3 also emits the namespaced ``<mm:think>``; neither surface may deliver it."""
 
     def test_split_namespaced_tag_scrubbed_in_stream(self) -> None:
         s = StreamingThinkScrubber()

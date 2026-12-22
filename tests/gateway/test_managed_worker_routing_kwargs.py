@@ -9,7 +9,7 @@ import pytest
 
 from tests.gateway.test_managed_turn_contract import assignment
 
-ROUTING = {'only': ['Anthropic'], 'ignore': ['DeepInfra'], 'order': ['Anthropic'], 'sort': 'price',
+ROUTING = {'only': ['Vendora'], 'ignore': ['Vendorl'], 'order': ['Vendora'], 'sort': 'price',
            'require_parameters': True, 'data_collection': 'deny'}
 
 
@@ -18,7 +18,7 @@ def test_managed_worker_agent_gets_the_session_provider_routing(tmp_path, monkey
     from agent import managed_worker as worker
     frame, _ = assignment(tmp_path, monkeypatch)
     config = json.loads(frame['policy']['config_json'])
-    config.update(provider_routing=ROUTING, openrouter={'min_coding_score': 0.8})
+    config.update(provider_routing=ROUTING, vendorc={'min_coding_score': 0.8})
     config.setdefault('agent', {})['service_tier'] = tier
     config['model'] = {**config.get('model', {}), 'default': 'gpt-5.5', 'provider': 'openai',
                        'base_url': 'https://api.openai.com/v1'}
@@ -58,8 +58,8 @@ def test_managed_worker_agent_gets_the_session_provider_routing(tmp_path, monkey
     worker.execute(frame, SimpleNamespace(send=lambda kind, **payload: None))
     assert {k: built.get(k) for k in ('providers_allowed', 'providers_ignored', 'providers_order', 'provider_sort',
                                       'provider_require_parameters', 'provider_data_collection')} == {
-        'providers_allowed': ['Anthropic'], 'providers_ignored': ['DeepInfra'], 'providers_order': ['Anthropic'],
+        'providers_allowed': ['Vendora'], 'providers_ignored': ['Vendorl'], 'providers_order': ['Vendora'],
         'provider_sort': 'price', 'provider_require_parameters': True, 'provider_data_collection': 'deny'}
-    assert built.get('openrouter_min_coding_score') == 0.8
+    assert built.get('vendorc_min_coding_score') == 0.8
     assert built.get('service_tier') == (tier or None)
     assert built.get('request_overrides') == overrides

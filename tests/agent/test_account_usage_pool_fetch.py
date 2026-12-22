@@ -95,7 +95,7 @@ def test_read_only_fetch_routes_to_entries_own_host_and_parses(monkeypatch, tmp_
     with _LoopbackUsageServer() as server:
         server.responses[token] = (200, _usage_payload(session_used=44.0))
         snapshot = fetch_account_usage(
-            "openai-codex", base_url=server.url, api_key=token, read_only=True, identity_id="codex:acct-9:user-9")
+            "vendorac", base_url=server.url, api_key=token, read_only=True, identity_id="codex:acct-9:user-9")
 
     assert snapshot is not None
     assert [(w.label, w.used_percent, w.scope) for w in snapshot.windows] == [
@@ -134,14 +134,14 @@ def test_read_only_401_raises_and_never_retries_with_rotation(monkeypatch, tmp_p
 
         monkeypatch.setattr(account_usage, "_resolve_codex_usage_credentials", no_force_refresh)
         snapshot = fetch_account_usage(
-            "openai-codex", base_url=server.url, api_key=token, read_only=True)
+            "vendorac", base_url=server.url, api_key=token, read_only=True)
 
     assert snapshot is None, "401 → no snapshot (account renders unknown), no repair attempted"
     assert len(server.requests) == 1, "exactly one request — no retry on the read-only path"
 
 
-def test_anthropic_fetch_honors_explicit_api_key_and_marks_model_scoped_windows(monkeypatch):
-    """An explicit Anthropic api_key must not be shadowed by the ambient OAuth singleton, and the
+def test_vendora_fetch_honors_explicit_api_key_and_marks_model_scoped_windows(monkeypatch):
+    """An explicit Vendora api_key must not be shadowed by the ambient OAuth singleton, and the
     Opus/Sonnet weekly windows parse as ``model`` scope (they can never imply the account is out)."""
     called: dict = {}
 
@@ -153,10 +153,10 @@ def test_anthropic_fetch_honors_explicit_api_key_and_marks_model_scoped_windows(
                 "seven_day_sonnet": {"utilization": 0.4, "resets_at": "2026-10-09T12:00:00Z"}}
 
     monkeypatch.setattr(account_usage, "_get_json", fake_get_json)
-    monkeypatch.setattr(account_usage, "resolve_anthropic_token",
+    monkeypatch.setattr(account_usage, "resolve_vendora_token",
                         lambda **kw: (_ for _ in ()).throw(AssertionError("ambient token must not be consulted")))
 
-    snapshot = fetch_account_usage("anthropic", api_key="sk-ant-oat-explicit-token")
+    snapshot = fetch_account_usage("vendora", api_key="sk-ant-oat-explicit-token")
 
     assert snapshot is not None
     assert called["headers"]["Authorization"] == "Bearer sk-ant-oat-explicit-token"
@@ -177,11 +177,11 @@ def test_read_only_fetch_remembered_under_identity_slot(monkeypatch, tmp_path):
     token = _codex_jwt("acct-7", "user-7")
     with _LoopbackUsageServer() as server:
         server.responses[token] = (200, _usage_payload(session_used=66.0))
-        fetch_account_usage("openai-codex", base_url=server.url, api_key=token,
+        fetch_account_usage("vendorac", base_url=server.url, api_key=token,
                             read_only=True, identity_id="codex:acct-7:user-7")
 
-    assert cached_account_usage("openai-codex", identity_id="codex:acct-7:user-7") is None
-    snapshot = cached_account_usage("openai-codex", identity_id="codex:acct-7:user-7", base_url=server.url)
+    assert cached_account_usage("vendorac", identity_id="codex:acct-7:user-7") is None
+    snapshot = cached_account_usage("vendorac", identity_id="codex:acct-7:user-7", base_url=server.url)
     assert snapshot is not None and snapshot.windows[0].used_percent == 66.0
-    assert cached_account_usage("openai-codex") is None, \
+    assert cached_account_usage("vendorac") is None, \
         "a per-credential snapshot must never pose as the provider-wide gauge"

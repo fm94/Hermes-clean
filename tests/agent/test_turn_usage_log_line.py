@@ -10,7 +10,7 @@ def _agent(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     from run_agent import AIAgent
     return AIAgent(api_key="k", base_url="https://inference-api.nousresearch.com/v1", provider="nous",
-                   api_mode="chat_completions", model="anthropic/claude-fable-5.1", session_id="t", platform="cli",
+                   api_mode="chat_completions", model="vendora/vendorb-fable-5.1", session_id="t", platform="cli",
                    quiet_mode=True, skip_context_files=True, skip_memory=True, save_trajectories=False, enabled_toolsets=["file"])
 
 
@@ -33,21 +33,21 @@ def test_write_id_and_upstream_are_on_the_line(tmp_path, monkeypatch, caplog):
     a = _agent(tmp_path, monkeypatch)
     try:
         line = _line(a, caplog, SimpleNamespace(usage=_usage(34_283, 28_604, 62_889), id="gen-1788636728-qMa1SbYZcwjrvUzJuF1g",
-                                                provider="Anthropic", model="anthropic/claude-fable-5.1"))
+                                                provider="Vendora", model="vendora/vendorb-fable-5.1"))
     finally:
         a.close()
     assert " cache=34283/62889 (55%)" in line
     assert " write=28604" in line
     assert " id=gen-1788636728-qMa1SbYZcwjrvUzJuF1g" in line
-    assert " upstream=Anthropic" in line
+    assert " upstream=Vendora" in line
     # the pre-existing prefix is unchanged, so older parsers keep matching
-    assert line.startswith("API call #1: model=anthropic/claude-fable-5.1 provider=nous in=62889 out=7 total=62896 latency=0.2s")
+    assert line.startswith("API call #1: model=vendora/vendorb-fable-5.1 provider=nous in=62889 out=7 total=62896 latency=0.2s")
 
 
 def test_fields_are_omitted_when_absent(tmp_path, monkeypatch, caplog):
     a = _agent(tmp_path, monkeypatch)
     try:
-        line = _line(a, caplog, SimpleNamespace(usage=_usage(0, 0, 100), id=None, model="anthropic/claude-fable-5.1"))
+        line = _line(a, caplog, SimpleNamespace(usage=_usage(0, 0, 100), id=None, model="vendora/vendorb-fable-5.1"))
     finally:
         a.close()
     assert "write=" not in line and "id=" not in line and "upstream=" not in line
@@ -66,7 +66,7 @@ def test_cost_estimator_failure_books_the_call_with_unknown_cost(tmp_path, monke
     a = _agent(tmp_path, monkeypatch)
     try:
         a._session_db, a._session_db_created = MagicMock(), True
-        _line(a, caplog, SimpleNamespace(usage=_usage(0, 0, 123), id=None, model="anthropic/claude-fable-5.1"))
+        _line(a, caplog, SimpleNamespace(usage=_usage(0, 0, 123), id=None, model="vendora/vendorb-fable-5.1"))
         calls = a._session_db.queue_token_counts.call_args_list
         assert (a.session_api_calls, a.session_cost_status, a.session_estimated_cost_usd) == (1, "unknown", 0)
     finally:
@@ -85,7 +85,7 @@ def test_usage_is_queued_through_the_writer_handle_with_every_keyword(tmp_path, 
 
     from persistence.conversation.usage import BillingRoute, TokenCounts, UsageDelta
     a = _agent(tmp_path, monkeypatch)
-    resp = SimpleNamespace(usage=_usage(34_283, 28_604, 62_889), id=None, model="anthropic/claude-fable-5.1")
+    resp = SimpleNamespace(usage=_usage(34_283, 28_604, 62_889), id=None, model="vendora/vendorb-fable-5.1")
     try:
         a._session_db, a._session_db_created = MagicMock(), True
         _line(a, caplog, resp)
@@ -118,18 +118,18 @@ def test_forensics_parser_reads_the_new_fields(tmp_path):
     from evals.postmortem.forensics.logcalls import parse_logs
     log = tmp_path / "agent.log"
     log.write_text(
-        "2026-09-06 19:32:08,549 INFO [s1] agent.conversation_loop: API call #3: model=anthropic/claude-fable-5.1 provider=nous "
-        "in=62889 out=7 total=62896 latency=0.2s cache=34283/62889 (55%) write=28604 id=gen-1788636728-qMa1 upstream=Claude Platform on AWS\n"
-        "2026-09-06 19:32:09,549 INFO [s1] agent.conversation_loop: API call #4: model=anthropic/claude-fable-5.1 provider=nous "
+        "2026-09-06 19:32:08,549 INFO [s1] agent.conversation_loop: API call #3: model=vendora/vendorb-fable-5.1 provider=nous "
+        "in=62889 out=7 total=62896 latency=0.2s cache=34283/62889 (55%) write=28604 id=gen-1788636728-qMa1 upstream=Vendorb Platform on AWS\n"
+        "2026-09-06 19:32:09,549 INFO [s1] agent.conversation_loop: API call #4: model=vendora/vendorb-fable-5.1 provider=nous "
         "in=91079 out=7 total=91086 latency=0.2s cache=62887/91079 (69%)\n", encoding="utf-8")
     calls = parse_logs([str(log)], {"s1"})
     assert [c["n"] for c in calls] == [3, 4]
-    assert calls[0]["write"] == 28604 and calls[0]["id"] == "gen-1788636728-qMa1" and calls[0]["upstream"] == "Claude Platform on AWS"
+    assert calls[0]["write"] == 28604 and calls[0]["id"] == "gen-1788636728-qMa1" and calls[0]["upstream"] == "Vendorb Platform on AWS"
     assert "write" not in calls[1] and "id" not in calls[1]
 
 
 def test_long_decode_context_buckets_use_the_first_hop(tmp_path, monkeypatch, caplog):
-    """A multi-hop Gemini long decode sums every hop's re-sent prefix for billing; the context engine's
+    """A multi-hop Vendord long decode sums every hop's re-sent prefix for billing; the context engine's
     prompt AND canonical input/cache buckets carry hop 1, so cache_read never exceeds prompt there."""
     a = _agent(tmp_path, monkeypatch)
     usage = _usage(32_840, 0, 32_968)
@@ -137,7 +137,7 @@ def test_long_decode_context_buckets_use_the_first_hop(tmp_path, monkeypatch, ca
     seen = {}
     monkeypatch.setattr(a.context_compressor, "update_from_response", lambda u: seen.update(u))
     try:
-        line = _line(a, caplog, SimpleNamespace(usage=usage, id=None, model="anthropic/claude-fable-5.1"))
+        line = _line(a, caplog, SimpleNamespace(usage=usage, id=None, model="vendora/vendorb-fable-5.1"))
     finally:
         a.close()
     assert " in=32968 " in line  # the log line keeps the billed sum

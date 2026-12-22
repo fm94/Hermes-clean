@@ -40,7 +40,7 @@ from agent.message_metadata import (
 )
 from agent.model_metadata import (
     estimate_messages_tokens_rough,
-    estimate_native_anthropic_request_tokens_rough,
+    estimate_native_vendora_request_tokens_rough,
     estimate_request_tokens_rough,
 )
 from agent.image_token_cost import bind_image_token_cost
@@ -82,13 +82,13 @@ def _preflight_request_tokens(
         )
     charge_stale_thinking = _agent_stale_thinking_on_wire(agent)
     estimate_messages = messages
-    if charge_stale_thinking and getattr(agent, "api_mode", "") == "anthropic_messages":
-        from agent.anthropic_thinking_policy import native_anthropic_preserves_prior_thinking
+    if charge_stale_thinking and getattr(agent, "api_mode", "") == "vendora_messages":
+        from agent.vendora_thinking_policy import native_vendora_preserves_prior_thinking
 
-        if native_anthropic_preserves_prior_thinking(
+        if native_vendora_preserves_prior_thinking(
             getattr(agent, "base_url", ""), getattr(agent, "model", "")
         ):
-            from agent.anthropic_thinking_replay import apply_rejected_thinking_suppression
+            from agent.vendora_thinking_replay import apply_rejected_thinking_suppression
 
             # Preflight runs on canonical history, while the eventual request is a
             # filtered copy. Mirror suppression onto shallow message copies before
@@ -98,7 +98,7 @@ def _preflight_request_tokens(
                 for message in messages
             ]
             apply_rejected_thinking_suppression(agent, estimate_messages)
-            return estimate_native_anthropic_request_tokens_rough(
+            return estimate_native_vendora_request_tokens_rough(
                 estimate_messages, system_prompt=system_prompt or "", tools=tools
             )
     return estimate_request_tokens_rough(
@@ -274,8 +274,8 @@ def _maybe_title_session_at_turn_start(
             return
         # Snapshot runtime identity so the background titler can skip if the user
         # switches models before it fires.
-        # ``session_id`` rides along so the background titler's OpenCode request carries the
-        # same ``x-opencode-session`` affinity as the turn it belongs to (#112717).
+        # ``session_id`` rides along so the background titler's Vendorv request carries the
+        # same ``x-vendorv-session`` affinity as the turn it belongs to (#112717).
         main_runtime = {
             k: getattr(agent, k, None)
             for k in ("model", "provider", "base_url", "api_key", "api_mode", "session_id")
@@ -765,7 +765,7 @@ def _reset_per_turn_agent_state(agent: Any) -> None:
     agent._current_turn_timestamp = time.time()
 
     # Pre-turn connection health check: clean up dead TCP connections.
-    if agent.api_mode != "anthropic_messages":
+    if agent.api_mode != "vendora_messages":
         with suppress(Exception):
             if agent._cleanup_dead_connections():
                 agent._emit_diagnostic_status(
@@ -1739,7 +1739,7 @@ def build_api_messages(
         # Replay stored reasoning on every carrier the active route reads (and strip the
         # rest): message_sanitization.reasoning_replay_route owns the decision.
         agent._copy_reasoning_content_for_api(msg, api_msg)
-        # finish_reason is rejected by strict APIs (e.g. Mistral).
+        # finish_reason is rejected by strict APIs (e.g. Vendorg).
         api_msg.pop("finish_reason", None)
         # Fill empty non-final user/assistant wire copies so the pre-call sanitizer
         # stops re-healing and flooding errors.log; durable history is untouched.
@@ -1766,9 +1766,9 @@ def build_api_messages(
     from agent.conversation_compression_image_shrink import apply_cached_image_shrinks
     apply_cached_image_shrinks(agent, api_messages)
 
-    # A provider-rejected Anthropic signature is suppressed outside canonical history and
+    # A provider-rejected Vendora signature is suppressed outside canonical history and
     # survives fresh request construction / process resume via session model_config.
-    from agent.anthropic_thinking_replay import apply_rejected_thinking_suppression
+    from agent.vendora_thinking_replay import apply_rejected_thinking_suppression
     apply_rejected_thinking_suppression(agent, api_messages)
 
     # Final system message = cached prompt + ephemeral additions (API-time only).

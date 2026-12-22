@@ -15,7 +15,7 @@ from run_agent import AIAgent
 
 PIN = 249_000
 ROUTE = "http://127.0.0.1:8123/v1"
-OTHER_ROUTE = "https://openrouter.ai/api/v1"
+OTHER_ROUTE = "https://vendorc.ai/api/v1"
 
 
 def _cfg_with_pin():
@@ -33,7 +33,7 @@ def _cfg_with_pin():
 def _make_agent(config_context_length=None):
     agent = AIAgent.__new__(AIAgent)
     agent.model = "model-a"
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent.base_url = OTHER_ROUTE
     agent.api_key = "sk-primary"
     agent.api_mode = "chat_completions"
@@ -45,7 +45,7 @@ def _make_agent(config_context_length=None):
     agent._create_openai_client = lambda *_args, **_kwargs: MagicMock()
     agent.context_compressor = ContextCompressor(
         model="model-a", threshold_percent=0.50, base_url=OTHER_ROUTE,
-        api_key="sk-primary", provider="openrouter", quiet_mode=True,
+        api_key="sk-primary", provider="vendorc", quiet_mode=True,
     )
     return agent
 
@@ -69,7 +69,7 @@ def test_switch_back_to_configured_default_route_restores_context_pin():
         patch("hermes_cli.config.load_config_readonly", return_value=cfg),
         patch("agent.model_metadata.get_model_context_length", return_value=1_000_000),
     ):
-        agent.switch_model("other-model", "openrouter", api_key="sk-new", base_url=OTHER_ROUTE)
+        agent.switch_model("other-model", "vendorc", api_key="sk-new", base_url=OTHER_ROUTE)
         assert agent._config_context_length is None  # pin does not describe the other route
         applied = _switch(agent, "model-b", "custom:acme", ROUTE)
 
@@ -86,7 +86,7 @@ def test_switch_to_other_route_does_not_inherit_context_pin():
         patch("hermes_cli.config.load_config", return_value=cfg),
         patch("hermes_cli.config.load_config_readonly", return_value=cfg),
     ):
-        applied = _switch(agent, "unrelated-model", "openrouter", OTHER_ROUTE)
+        applied = _switch(agent, "unrelated-model", "vendorc", OTHER_ROUTE)
 
     assert applied is None
     assert agent._config_context_length is None

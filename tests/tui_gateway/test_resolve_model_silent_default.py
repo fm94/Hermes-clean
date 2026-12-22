@@ -24,14 +24,14 @@ def no_model_configured(monkeypatch):
 
 def test_unset_model_uses_catalog_labeled_default(monkeypatch, no_model_configured):
     monkeypatch.setattr(
-        models_mod, "get_preferred_silent_default_model", lambda provider="openrouter": "example/labeled"
+        models_mod, "get_preferred_silent_default_model", lambda provider="vendorc": "example/labeled"
     )
 
     assert server._resolve_model() == "example/labeled"
 
 
 def test_unset_model_falls_back_to_the_constant_when_lookup_fails(monkeypatch, no_model_configured):
-    def _boom(provider="openrouter"):
+    def _boom(provider="vendorc"):
         raise RuntimeError("catalog lookup unavailable")
 
     monkeypatch.setattr(models_mod, "get_preferred_silent_default_model", _boom)

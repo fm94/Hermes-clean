@@ -479,14 +479,14 @@ def test_lane_inputs_reach_the_workflows_they_configure():
 
 
 def test_a_store_only_build_is_handed_no_signing_variables():
-    """after-pack and electron-builder sign whenever AZURE_SIGN_* are set; the Azure login is skipped
+    """after-pack and electron-builder sign whenever VENDORP_SIGN_* are set; the Vendorp login is skipped
     with the signed lane, so the build step must see them empty."""
     jobs = workflow("desktop-bundled-release.yml")["jobs"]
     step = next(step for step in jobs["build-win32-x64-release"]["steps"] if step.get("name") == "Build and package")
-    azure = {key: value for key, value in step["env"].items() if key.startswith("AZURE_") and key != "AZURE_TOKEN_CREDENTIALS"}
-    assert set(azure) == {"AZURE_SIGN_ENDPOINT", "AZURE_SIGN_ACCOUNT", "AZURE_SIGN_PROFILE", "AZURE_SIGN_PUBLISHER",
-                          "AZURE_CLIENT_ID", "AZURE_TENANT_ID"}
-    for key, value in azure.items():
+    vendorp = {key: value for key, value in step["env"].items() if key.startswith("VENDORP_") and key != "VENDORP_TOKEN_CREDENTIALS"}
+    assert set(vendorp) == {"VENDORP_SIGN_ENDPOINT", "VENDORP_SIGN_ACCOUNT", "VENDORP_SIGN_PROFILE", "VENDORP_SIGN_PUBLISHER",
+                          "VENDORP_CLIENT_ID", "VENDORP_TENANT_ID"}
+    for key, value in vendorp.items():
         assert value == f"${{{{ inputs.skip-signed != true && vars.{key} || '' }}}}", key
 
 

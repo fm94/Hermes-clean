@@ -47,7 +47,7 @@ def _runner_with_store(tmp_path, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text(
-        _yaml.safe_dump({"model": {"default": "old-model", "provider": "openrouter"}}),
+        _yaml.safe_dump({"model": {"default": "old-model", "provider": "vendorc"}}),
         encoding="utf-8",
     )
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
@@ -57,12 +57,12 @@ def _runner_with_store(tmp_path, monkeypatch):
         lambda **kw: ModelSwitchResult(
             success=True,
             new_model="gpt-5.5",
-            target_provider="openrouter",
+            target_provider="vendorc",
             provider_changed=False,
             api_key="sk-test",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             api_mode="chat_completions",
-            provider_label="OpenRouter",
+            provider_label="Vendorc",
         ),
     )
     monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)

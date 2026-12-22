@@ -23,7 +23,7 @@ from gateway.runtime_footer import (
     "model,expected",
     [
         ("openai/gpt-5.4", "gpt-5.4"),
-        ("anthropic/claude-sonnet-4.6", "claude-sonnet-4.6"),
+        ("vendora/vendorb-sonnet-4.6", "vendorb-sonnet-4.6"),
         ("gpt-5.4", "gpt-5.4"),
         ("", ""),
         (None, ""),
@@ -50,7 +50,7 @@ def test_format_footer_all_fields(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path / "projects" / "hermes"))
     (tmp_path / "projects" / "hermes").mkdir(parents=True)
     out = format_runtime_footer(
-        model="openrouter/openai/gpt-5.4",
+        model="vendorc/openai/gpt-5.4",
         context_tokens=68000,
         context_length=100000,
         cwd=None,  # falls back to TERMINAL_CWD env var
@@ -272,9 +272,9 @@ def test_format_footer_served_model_is_opt_in_and_skips_same_model():
     assert line == "hermes-router → gpt-4o-2024-11-20"
     # Hermes fallback route: requested primary → active model.
     line = format_runtime_footer(
-        model="qwen/qwen3.8-max", context_tokens=0, context_length=None, cwd="/x",
-        requested_model="gpt-5.6-sol", served_model="qwen/qwen3.8-max", fields=["served_model"])
-    assert line == "gpt-5.6-sol → qwen/qwen3.8-max"
+        model="vendorag/vendorag3.8-max", context_tokens=0, context_length=None, cwd="/x",
+        requested_model="gpt-5.6-sol", served_model="vendorag/vendorag3.8-max", fields=["served_model"])
+    assert line == "gpt-5.6-sol → vendorag/vendorag3.8-max"
     # Served == requested (no header, no fallback): field skipped, nothing empty rendered.
     assert format_runtime_footer(
         model="gpt-5.4", context_tokens=0, context_length=None, cwd="/x",

@@ -30,7 +30,7 @@ def test_trusted_destination_capabilities_are_explicitly_enabled():
 def test_untrusted_destination_capabilities_are_explicitly_denied():
     capabilities = resolve_native_compaction_capabilities(
         model="gpt-5.6",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
     )
 
     assert capabilities == {"native_compaction": False}

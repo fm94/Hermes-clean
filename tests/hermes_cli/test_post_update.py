@@ -449,7 +449,7 @@ def test_a_store_update_rebuilds_plugin_packages_once_per_install_and_stays_owed
 
     monkeypatch.setattr(pm.install, "sealed", lambda: True)
     monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
-    monkeypatch.setattr(pm.workspace, "enabled_member_dirs", lambda: [tmp_path / "plugins" / "dingtalk"])
+    monkeypatch.setattr(pm.workspace, "enabled_member_dirs", lambda: [tmp_path / "plugins" / "vendorbc"])
     monkeypatch.setattr(pm, "venv_is_current", lambda: state["current"])
     monkeypatch.setattr(pm, "sync_venv", sync_venv)
     refusals = [PermissionError(13, "Permission denied")]  # the first launch cannot start the child

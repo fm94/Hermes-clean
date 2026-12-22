@@ -36,12 +36,12 @@ class TestProviderModelsSWR:
     def test_fresh_entry_served_without_refresh(self):
         import hermes_cli.models as mod
 
-        cache = {"openrouter": self._cache_entry(["m1"], age_seconds=10)}
+        cache = {"vendorc": self._cache_entry(["m1"], age_seconds=10)}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids") as live:
-            out = mod.cached_provider_model_ids("openrouter")
+            out = mod.cached_provider_model_ids("vendorc")
         assert out == ["m1"]
         spawn.assert_not_called()
         live.assert_not_called()
@@ -50,27 +50,27 @@ class TestProviderModelsSWR:
         import hermes_cli.models as mod
 
         # 2h old — beyond the 1h TTL, within the 7d stale-serve window.
-        cache = {"openrouter": self._cache_entry(["m1", "m2"], age_seconds=7200)}
+        cache = {"vendorc": self._cache_entry(["m1", "m2"], age_seconds=7200)}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids") as live:
-            out = mod.cached_provider_model_ids("openrouter")
+            out = mod.cached_provider_model_ids("vendorc")
         assert out == ["m1", "m2"]  # served stale, no blocking
-        spawn.assert_called_once_with("openrouter")
+        spawn.assert_called_once_with("vendorc")
         live.assert_not_called()  # the caller thread never hit the network
 
     def test_too_old_entry_blocks_on_live_fetch(self):
         import hermes_cli.models as mod
 
         age = mod._PROVIDER_MODELS_STALE_SERVE_MAX + 60
-        cache = {"openrouter": self._cache_entry(["ancient"], age_seconds=age)}
+        cache = {"vendorc": self._cache_entry(["ancient"], age_seconds=age)}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_save_provider_models_cache"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids", return_value=["fresh"]) as live:
-            out = mod.cached_provider_model_ids("openrouter")
+            out = mod.cached_provider_model_ids("vendorc")
         assert out == ["fresh"]
         spawn.assert_not_called()
         live.assert_called_once()
@@ -80,13 +80,13 @@ class TestProviderModelsSWR:
 
         # Stale entry with a DIFFERENT fingerprint (key rotated) must NOT be
         # served — it reflects the old credentials' catalog.
-        cache = {"openrouter": self._cache_entry(["old-key-models"], 7200, fp="old")}
+        cache = {"vendorc": self._cache_entry(["old-key-models"], 7200, fp="old")}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="new"), \
              patch.object(mod, "_save_provider_models_cache"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids", return_value=["new-key-models"]):
-            out = mod.cached_provider_model_ids("openrouter")
+            out = mod.cached_provider_model_ids("vendorc")
         assert out == ["new-key-models"]
         spawn.assert_not_called()
 
@@ -116,7 +116,7 @@ class TestProviderModelsSWR:
             auth_path.write_text(json.dumps({
                 "version": 1,
                 "credential_pool": {
-                    "openai-codex": [{
+                    "vendorac": [{
                         "id": "primary",
                         "access_token": token,
                         "refresh_token": "refresh",
@@ -127,8 +127,8 @@ class TestProviderModelsSWR:
             os.utime(auth_path, ns=(mtime_ns, mtime_ns))
 
         def seed(models):
-            fp = mod._credential_fingerprint("openai-codex")
-            mod._store_cache_entry("openai-codex", mod._cache_entry(fp, models))
+            fp = mod._credential_fingerprint("vendorac")
+            mod._store_cache_entry("vendorac", mod._cache_entry(fp, models))
 
         write_auth(jwt("account-a", "user-a", "first"), 0, 1_000_000_000)
         astra_models = ["gpt-6-astra", "gpt-6-astra-900k"]
@@ -138,20 +138,20 @@ class TestProviderModelsSWR:
         # account-scoped catalog is still authoritative for the same principal.
         write_auth(jwt("account-a", "user-a", "rotated"), 12, 2_000_000_000)
         with patch.object(mod, "_spawn_swr_refresh") as spawn:
-            assert mod.cached_provider_model_ids("openai-codex", non_blocking=True) == astra_models
+            assert mod.cached_provider_model_ids("vendorac", non_blocking=True) == astra_models
         spawn.assert_not_called()
 
         # Either principal component changing means a different entitlement boundary.
         write_auth(jwt("account-a", "user-b", "new-member"), 0, 3_000_000_000)
         with patch.object(mod, "_spawn_swr_refresh") as spawn:
-            assert mod.cached_provider_model_ids("openai-codex", non_blocking=True) == []
-        spawn.assert_called_once_with("openai-codex")
+            assert mod.cached_provider_model_ids("vendorac", non_blocking=True) == []
+        spawn.assert_called_once_with("vendorac")
 
         seed(astra_models)
         write_auth(jwt("account-b", "user-b", "new-account"), 0, 4_000_000_000)
         with patch.object(mod, "_spawn_swr_refresh") as spawn:
-            assert mod.cached_provider_model_ids("openai-codex", non_blocking=True) == []
-        spawn.assert_called_once_with("openai-codex")
+            assert mod.cached_provider_model_ids("vendorac", non_blocking=True) == []
+        spawn.assert_called_once_with("vendorac")
 
         # An expired token only ever yields the static fallback (no Astra); the refresh to a live
         # token for the same principal must bust that row instead of serving it for the whole TTL.
@@ -159,8 +159,8 @@ class TestProviderModelsSWR:
         seed(["gpt-5.6-sol"])
         write_auth(jwt("account-b", "user-b", "fresh", exp=time.time() + 3600), 0, 6_000_000_000)
         with patch.object(mod, "_spawn_swr_refresh") as spawn:
-            assert mod.cached_provider_model_ids("openai-codex", non_blocking=True) == []
-        spawn.assert_called_once_with("openai-codex")
+            assert mod.cached_provider_model_ids("vendorac", non_blocking=True) == []
+        spawn.assert_called_once_with("vendorac")
 
     @pytest.mark.parametrize("fallback,age,expected", [(False, 0, True), (True, 0, False), (False, 2, True)])
     def test_codex_gpt62_cache_requires_verified_discovery(self, monkeypatch, fallback, age, expected):
@@ -171,14 +171,14 @@ class TestProviderModelsSWR:
 
         gated = ["gpt-6.2-sol", "openai/gpt-6.2-astra"]
         row = {**self._cache_entry([*gated, "gpt-6-sol"], age), "fallback": fallback}
-        monkeypatch.setattr(mod, "_load_provider_models_cache", lambda: {"openai-codex": row})
+        monkeypatch.setattr(mod, "_load_provider_models_cache", lambda: {"vendorac": row})
         monkeypatch.setattr(mod, "_credential_fingerprint", lambda _: "fp")
         monkeypatch.setattr(mod, "_spawn_swr_refresh", lambda _: None)
         monkeypatch.setattr(mod, "provider_model_ids", lambda *a, **kw: [])
-        assert mod.cached_provider_model_ids("openai-codex", ttl_seconds=1, non_blocking=True) == (
+        assert mod.cached_provider_model_ids("vendorac", ttl_seconds=1, non_blocking=True) == (
             row["models"] if expected else ["gpt-6-sol"])
         # A live fetch that degrades to the curated list must not restore gated rows either.
-        assert mod.cached_provider_model_ids("openai-codex", force_refresh=True) == ["gpt-6-sol"]
+        assert mod.cached_provider_model_ids("vendorac", force_refresh=True) == ["gpt-6-sol"]
 
     def test_stale_codex_catalog_keeps_account_models_while_refreshing(self):
         """Regression: a real 1h+ catalog for this exact principal must keep its discovered
@@ -187,14 +187,14 @@ class TestProviderModelsSWR:
         import hermes_cli.models as mod
 
         models = ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6-sol"]
-        cache = {"openai-codex": self._cache_entry(models, age_seconds=7200)}
+        cache = {"vendorac": self._cache_entry(models, age_seconds=7200)}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids") as live:
-            out = mod.cached_provider_model_ids("openai-codex")
+            out = mod.cached_provider_model_ids("vendorac")
         assert out == models
-        spawn.assert_called_once_with("openai-codex")
+        spawn.assert_called_once_with("vendorac")
         live.assert_not_called()
 
     @pytest.mark.parametrize("fp,fallback,expected", [
@@ -206,28 +206,28 @@ class TestProviderModelsSWR:
 
         gated = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-sol"]
         row = {**self._cache_entry(gated, age_seconds=7200, fp=fp), "fallback": fallback}
-        with patch.object(mod, "_load_provider_models_cache", return_value={"openai-codex": row}), \
+        with patch.object(mod, "_load_provider_models_cache", return_value={"vendorac": row}), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_save_provider_models_cache"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids", return_value=[]):
-            out = mod.cached_provider_model_ids("openai-codex")
+            out = mod.cached_provider_model_ids("vendorac")
         assert out == expected
         spawn.assert_not_called()
 
     def test_force_refresh_bypasses_swr(self):
         import hermes_cli.models as mod
 
-        cache = {"openrouter": self._cache_entry(["m1"], age_seconds=7200)}
+        cache = {"vendorc": self._cache_entry(["m1"], age_seconds=7200)}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_save_provider_models_cache"), \
              patch.object(mod, "_spawn_swr_refresh") as spawn, \
              patch.object(mod, "provider_model_ids", return_value=["live"]) as live:
-            out = mod.cached_provider_model_ids("openrouter", force_refresh=True)
+            out = mod.cached_provider_model_ids("vendorc", force_refresh=True)
         assert out == ["live"]
         spawn.assert_not_called()
-        live.assert_called_once_with("openrouter", force_refresh=True)
+        live.assert_called_once_with("vendorc", force_refresh=True)
 
     def test_swr_refresh_dedupes_inflight(self):
         import hermes_cli.models as mod
@@ -243,10 +243,10 @@ class TestProviderModelsSWR:
                 pass  # never run — keeps the provider marked in-flight
 
         with patch.object(mod.threading, "Thread", FakeThread):
-            mod._spawn_swr_refresh("openrouter")
-            mod._spawn_swr_refresh("openrouter")  # deduped
+            mod._spawn_swr_refresh("vendorc")
+            mod._spawn_swr_refresh("vendorc")  # deduped
             mod._spawn_swr_refresh("nous")
-        assert started == ["model-cache-swr-openrouter", "model-cache-swr-nous"]
+        assert started == ["model-cache-swr-vendorc", "model-cache-swr-nous"]
 
     def test_swr_refresh_writes_cache_and_clears_inflight(self):
         import hermes_cli.models as mod
@@ -270,10 +270,10 @@ class TestProviderModelsSWR:
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_load_provider_models_cache", return_value={}), \
              patch.object(mod, "_save_provider_models_cache", side_effect=fake_save):
-            mod._spawn_swr_refresh("openrouter")
+            mod._spawn_swr_refresh("vendorc")
 
-        assert saved["openrouter"]["models"] == ["fresh1", "fresh2"]
-        assert "openrouter" not in mod._swr_refresh_inflight  # cleared on completion
+        assert saved["vendorc"]["models"] == ["fresh1", "fresh2"]
+        assert "vendorc" not in mod._swr_refresh_inflight  # cleared on completion
 
 
 class TestCatalogSWR:
@@ -323,11 +323,11 @@ class TestCorruptCacheRowDegradation:
     def test_corrupt_at_falls_back_to_live_fetch(self, bad_at):
         import hermes_cli.models as mod
 
-        cache = {"openrouter": {"fp": "fp", "at": bad_at, "models": ["corrupt-row"]}}
+        cache = {"vendorc": {"fp": "fp", "at": bad_at, "models": ["corrupt-row"]}}
         with patch.object(mod, "_load_provider_models_cache", return_value=cache), \
              patch.object(mod, "_credential_fingerprint", return_value="fp"), \
              patch.object(mod, "_save_provider_models_cache"), \
              patch.object(mod, "provider_model_ids", return_value=["live-model"]) as live:
-            out = mod.cached_provider_model_ids("openrouter")
+            out = mod.cached_provider_model_ids("vendorc")
         assert out == ["live-model"]
         live.assert_called_once()

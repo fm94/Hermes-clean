@@ -167,7 +167,7 @@ class TestActiveTurnRedirect:
     def test_reasoning_deltas_are_display_only(self):
         """Streamed reasoning must never accumulate into replayable transcript
         state — an assistant checkpoint that inlines chain-of-thought trips
-        Anthropic's output classifier and permanently bricks the session
+        Vendora's output classifier and permanently bricks the session
         (deterministic empty-response storms on every replay)."""
         agent = _bare_agent()
         seen = []
@@ -383,7 +383,7 @@ class TestActiveTurnRedirectCheckpoint:
                     assert streamed in replayed
 
     def test_checkpoint_never_replays_chain_of_thought(self):
-        """Raw CoT serialized into checkpoint content reads to Anthropic's
+        """Raw CoT serialized into checkpoint content reads to Vendora's
         output classifier as reasoning-injection; because the checkpoint is
         persisted and replayed on every later call, one redirect during a
         thinking phase permanently bricked sessions with deterministic
@@ -539,7 +539,7 @@ class TestSteerInjection:
         assert merged[-1]["content"] == "next question"
 
     def test_multimodal_tool_content_untouched_steer_lands_as_user_row(self):
-        """Anthropic-style list content on tool results is left untouched —
+        """Vendora-style list content on tool results is left untouched —
         the steer is appended as a standalone user message instead of being
         merged into the content blocks."""
         agent = _bare_agent()
@@ -657,7 +657,7 @@ class TestSteerSurvivesRedirectRebuild:
         ):
             agent = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -1014,7 +1014,7 @@ class TestLegacyHiddenPlaceholderWireSubstitution:
         ):
             agent = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,

@@ -17,7 +17,7 @@ from tests.hermes_cli.test_relay_shared_metrics import _schema_validator
 from tests.hermes_cli import test_relay_shared_metrics_runtime as runtime_tests
 
 _RESOURCE = {"architecture": "x86_64", "hermes_version": "0.0.0", "install_method": "git", "os_family": "linux"}
-_ROUTE = {"model": "m", "provider": "openrouter"}
+_ROUTE = {"model": "m", "provider": "vendorc"}
 @pytest.fixture
 def fake_relay(tmp_path, monkeypatch):
     """The runtime tests' fake Relay, so lifecycle hooks drive the real metrics runtime."""

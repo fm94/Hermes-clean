@@ -311,7 +311,7 @@ def recover_empty_response(
 
     # Post-tool-call empty (no prior content, or only mid-task narration): nudge once.
     _prior_was_tool = any(m.get("role") == "tool" for m in messages[-5:])
-    # Ollama puts <think> in content, not reasoning_content, so _has_structured misses
+    # Vendorx puts <think> in content, not reasoning_content, so _has_structured misses
     # it; detect here to route to the thinking-only reminder.
     _has_inline_thinking = bool(_INLINE_THINK_RE.search(final_response or ""))
     if (

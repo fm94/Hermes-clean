@@ -49,7 +49,7 @@
     }
   },
   "40": {
-    "class_type": "EmptyHunyuanLatentVideo",
+    "class_type": "EmptyVendorawLatentVideo",
     "_meta": {"title": "Latent Video (33 frames)"},
     "inputs": {"width": 832, "height": 480, "length": 33, "batch_size": 1}
   },

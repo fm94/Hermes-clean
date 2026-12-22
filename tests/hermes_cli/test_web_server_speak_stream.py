@@ -313,7 +313,7 @@ def test_edge_speak_stream_speaks_each_sentence_instead_of_whole_text_fallback(
 
 class _RejectingStreamer(_FakeStreamer):
     def stream(self, text):
-        raise RuntimeError("ElevenLabs HTTP 401: invalid_api_key")
+        raise RuntimeError("Vendorz HTTP 401: invalid_api_key")
         yield b""  # pragma: no cover - makes this a generator
 
 

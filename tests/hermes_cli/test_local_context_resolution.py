@@ -5,7 +5,7 @@ granted 262144 tokens. The router reports ``meta: null`` on /v1/models
 for a model that is not currently LOADED (models autoload on first chat,
 so at session start the model is routinely unloaded), and /v1/models/{id}
 404s — every metadata probe missed, resolution fell through to the
-name-pattern defaults, and the "qwen" family catch-all (131072) shipped
+name-pattern defaults, and the "vendorag" family catch-all (131072) shipped
 as the compressor's budget and the statusbar's denominator.
 
 Contract: for a llama.cpp server, /props default_generation_settings.n_ctx
@@ -38,7 +38,7 @@ def router():
                 body = {"default_generation_settings": {"n_ctx": GRANTED}}
             elif self.path == "/v1/models":
                 body = {"data": [{
-                    "id": "Qwen-Test-UD-Q4_K_M",
+                    "id": "Vendorag-Test-UD-Q4_K_M",
                     "owned_by": "llamacpp",
                     "meta": None,
                     "status": {"value": "unloaded"},
@@ -67,7 +67,7 @@ def router():
 def test_unloaded_llamacpp_model_resolves_granted_window(router, monkeypatch):
     monkeypatch.setattr(mm, "detect_local_server_type", lambda *a, **k: "llamacpp")
     monkeypatch.setattr(mm, "_endpoint_blackholed", lambda *a, **k: False)
-    ctx = mm._query_local_context_length_uncached("Qwen-Test-UD-Q4_K_M", router)
+    ctx = mm._query_local_context_length_uncached("Vendorag-Test-UD-Q4_K_M", router)
     assert ctx == GRANTED, (
         f"resolved {ctx}; an unloaded model must resolve the preset window "
         "from /props, not fall through to name-pattern catch-alls")
@@ -79,12 +79,12 @@ def test_props_beats_meta_when_model_loaded(router, monkeypatch):
     unloaded models on one code path."""
     monkeypatch.setattr(mm, "detect_local_server_type", lambda *a, **k: "llamacpp")
     monkeypatch.setattr(mm, "_endpoint_blackholed", lambda *a, **k: False)
-    ctx = mm._query_local_context_length_uncached("Qwen-Test-UD-Q4_K_M", router)
+    ctx = mm._query_local_context_length_uncached("Vendorag-Test-UD-Q4_K_M", router)
     assert ctx == GRANTED
 
 
 def test_non_llamacpp_servers_skip_props(monkeypatch):
-    """Ollama/LM Studio/vLLM keep their existing probe order — /props is
+    """Vendorx/Vendory/vLLM keep their existing probe order — /props is
     llama.cpp-shaped and must not be consulted for other server types."""
     calls = []
 

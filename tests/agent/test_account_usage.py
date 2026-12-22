@@ -73,13 +73,13 @@ def test_codex_usage_prefers_explicit_live_agent_credentials(monkeypatch, codex_
     )
 
     snapshot = account_usage.fetch_account_usage(
-        "openai-codex",
+        "vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         api_key="live-agent-token",
     )
 
     assert snapshot is not None
-    assert snapshot.provider == "openai-codex"
+    assert snapshot.provider == "vendorac"
     assert snapshot.plan == "Plus"
     assert [w.label for w in snapshot.windows] == ["Session", "Weekly"]
     assert snapshot.windows[0].used_percent == 21
@@ -101,7 +101,7 @@ def test_codex_usage_falls_back_to_native_credential_pool(monkeypatch, codex_usa
         account_usage,
         "resolve_codex_runtime_credentials",
         lambda **kwargs: (_ for _ in ()).throw(
-            account_usage.AuthError("no singleton auth", provider="openai-codex", code="codex_auth_missing")
+            account_usage.AuthError("no singleton auth", provider="vendorac", code="codex_auth_missing")
         ),
     )
 
@@ -115,7 +115,7 @@ def test_codex_usage_falls_back_to_native_credential_pool(monkeypatch, codex_usa
 
     monkeypatch.setattr(credential_pool, "load_pool", lambda provider: pool)
 
-    snapshot = account_usage.fetch_account_usage("openai-codex")
+    snapshot = account_usage.fetch_account_usage("vendorac")
 
     assert snapshot is not None
     assert snapshot.windows[0].label == "Session"
@@ -133,7 +133,7 @@ def _explicit_creds_snapshot(monkeypatch, payload):
     calls = []
     monkeypatch.setattr(account_usage.httpx, "Client", lambda timeout: _FakeClient(calls, payload))
     snapshot = account_usage.fetch_account_usage(
-        "openai-codex", base_url="https://chatgpt.com/backend-api/codex", api_key="live-agent-token",
+        "vendorac", base_url="https://chatgpt.com/backend-api/codex", api_key="live-agent-token",
     )
     return snapshot, calls
 
@@ -174,7 +174,7 @@ def test_codex_snapshot_exposes_exact_raw_payload_with_one_get(monkeypatch, code
     assert len(calls) == 1
     assert [w.label for w in snapshot.windows] == ["Session", "Weekly"]  # normalized limits unchanged
     # Additive: existing constructor calls stay valid and default to no raw body.
-    assert account_usage.AccountUsageSnapshot(provider="anthropic", source="x", fetched_at=snapshot.fetched_at).raw is None
+    assert account_usage.AccountUsageSnapshot(provider="vendora", source="x", fetched_at=snapshot.fetched_at).raw is None
 
 
 def test_codex_invalid_payload_fails_closed(monkeypatch):
@@ -204,7 +204,7 @@ def test_codex_usage_account_id_read_failure_keeps_singleton_token(monkeypatch, 
         account_usage,
         "_read_codex_tokens",
         lambda *a, **k: (_ for _ in ()).throw(
-            account_usage.AuthError("partial store", provider="openai-codex", code="codex_auth_invalid_shape")
+            account_usage.AuthError("partial store", provider="vendorac", code="codex_auth_invalid_shape")
         ),
     )
 
@@ -216,7 +216,7 @@ def test_codex_usage_account_id_read_failure_keeps_singleton_token(monkeypatch, 
         lambda provider: (_ for _ in ()).throw(AssertionError("pool must not be consulted")),
     )
 
-    snapshot = account_usage.fetch_account_usage("openai-codex")
+    snapshot = account_usage.fetch_account_usage("vendorac")
 
     assert snapshot is not None
     assert calls[0]["headers"]["Authorization"] == "Bearer singleton-token"
@@ -249,7 +249,7 @@ def test_codex_usage_retries_401_with_forced_refresh(monkeypatch, codex_usage_pa
     monkeypatch.setattr(account_usage, "_read_codex_tokens", lambda: {"tokens": {}})
     monkeypatch.setattr(account_usage.httpx, "Client", lambda timeout: Client())
 
-    snapshot = account_usage.fetch_account_usage("openai-codex")
+    snapshot = account_usage.fetch_account_usage("vendorac")
 
     assert snapshot is not None
     assert snapshot.windows[0].label == "Session"
@@ -373,7 +373,7 @@ def test_redeem_clears_only_the_redeeming_credential_pool_cooldown(tmp_path, mon
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {},
-        "credential_pool": {"openai-codex": [
+        "credential_pool": {"vendorac": [
             {**frozen, "id": "cred-restored", "priority": 0, "access_token": "tok-restored"},
             {**frozen, "id": "cred-still-exhausted", "priority": 1, "access_token": "tok-other"},
         ]},
@@ -395,7 +395,7 @@ def test_redeem_clears_only_the_redeeming_credential_pool_cooldown(tmp_path, mon
     result = account_usage.redeem_codex_reset_credit()
 
     assert result.status == "reset"
-    rows = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"]
+    rows = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"]
     by_id = {row["id"]: row for row in rows}
     assert by_id["cred-restored"]["last_status"] is None
     assert by_id["cred-restored"]["last_error_reset_at"] is None
@@ -446,21 +446,21 @@ def test_codex_usage_401_retry_refreshes_the_explicit_credential_not_another_acc
     monkeypatch.setattr(account_usage.httpx, "Client", lambda timeout: Client())
 
     snapshot = account_usage.fetch_account_usage(
-        "openai-codex", base_url="https://chatgpt.com/backend-api/codex", api_key="pool-B-revoked")
+        "vendorac", base_url="https://chatgpt.com/backend-api/codex", api_key="pool-B-revoked")
 
     assert snapshot is not None
     assert refresh_hints == ["pool-B-revoked"]
     assert request_calls == ["Bearer pool-B-revoked", "Bearer pool-B-fresh"]
 
 
-# ── Anthropic: 401 on an expired pool token → refresh once via the pool, then retry (#152270) ──
+# ── Vendora: 401 on an expired pool token → refresh once via the pool, then retry (#152270) ──
 
-_ANTHROPIC_PAYLOAD = {"five_hour": {"utilization": 0.5, "resets_at": "2026-10-11T23:00:00+00:00"},
+_VENDORA_PAYLOAD = {"five_hour": {"utilization": 0.5, "resets_at": "2026-10-11T23:00:00+00:00"},
                       "seven_day": {"utilization": 0.71, "resets_at": "2026-10-14T05:00:00+00:00"}}
 
 
 def _http_401():
-    request = httpx.Request("GET", "https://api.anthropic.com/api/oauth/usage")
+    request = httpx.Request("GET", "https://api.vendora.com/api/oauth/usage")
     return httpx.HTTPStatusError("401", request=request, response=httpx.Response(401, request=request))
 
 
@@ -470,23 +470,23 @@ def _usage_api_accepting(accept, seen):
         seen.append(token)
         if token != accept:
             raise _http_401()
-        return _ANTHROPIC_PAYLOAD
+        return _VENDORA_PAYLOAD
     return fake_get_json
 
 
-def _seed_anthropic_pool(tmp_path, monkeypatch, **entry):
+def _seed_vendora_pool(tmp_path, monkeypatch, **entry):
     import json
     import time
 
-    from agent import anthropic_credentials
+    from agent import vendora_credentials
 
     home = tmp_path / "hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path))
-    for var in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for var in ("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    (home / "auth.json").write_text(json.dumps({"credential_pool": {"anthropic": [{
+    (home / "auth.json").write_text(json.dumps({"credential_pool": {"vendora": [{
         "id": "owned", "source": "manual:hermes_pkce", "auth_type": "oauth", "access_token": "sk-ant-oat01-stale",
         "expires_at": int(time.time() * 1000) + 3600000, "priority": 0, **entry,
     }]}}), encoding="utf-8")
@@ -496,44 +496,44 @@ def _seed_anthropic_pool(tmp_path, monkeypatch, **entry):
         posts.append(kwargs.get("what"))
         return {"access_token": "sk-ant-oat01-fresh", "refresh_token": "refresh-2", "expires_in": 3600}
 
-    monkeypatch.setattr(anthropic_credentials, "_post_oauth_token", fake_post)
+    monkeypatch.setattr(vendora_credentials, "_post_oauth_token", fake_post)
     return home / "auth.json", posts
 
 
-def _stored_anthropic_entry(auth_path):
+def _stored_vendora_entry(auth_path):
     import json
 
-    return json.loads(auth_path.read_text(encoding="utf-8-sig"))["credential_pool"]["anthropic"][0]
+    return json.loads(auth_path.read_text(encoding="utf-8-sig"))["credential_pool"]["vendora"][0]
 
 
 @pytest.mark.parametrize("expires_at_ms", [None, 1])
-def test_anthropic_usage_renews_the_expired_pool_login_and_retries_once(tmp_path, monkeypatch, expires_at_ms):
+def test_vendora_usage_renews_the_expired_pool_login_and_retries_once(tmp_path, monkeypatch, expires_at_ms):
     """An idle profile's stored pool login answers 401; the usage read renews THAT entry through the
     pool's locked refresh, persists it, and the retried read succeeds."""
-    auth_path, posts = _seed_anthropic_pool(tmp_path, monkeypatch, refresh_token="refresh-1", expires_at_ms=expires_at_ms)
+    auth_path, posts = _seed_vendora_pool(tmp_path, monkeypatch, refresh_token="refresh-1", expires_at_ms=expires_at_ms)
     seen = []
     monkeypatch.setattr(account_usage, "_get_json", _usage_api_accepting("sk-ant-oat01-fresh", seen))
 
-    snapshot = account_usage.fetch_account_usage("anthropic")
+    snapshot = account_usage.fetch_account_usage("vendora")
 
     assert snapshot is not None and [w.label for w in snapshot.windows][:2] == ["Current session", "Current week"]
     assert seen == ["sk-ant-oat01-stale", "sk-ant-oat01-fresh"]
     assert posts == ["refresh"]
-    assert _stored_anthropic_entry(auth_path)["access_token"] == "sk-ant-oat01-fresh"
+    assert _stored_vendora_entry(auth_path)["access_token"] == "sk-ant-oat01-fresh"
 
 
-def test_anthropic_usage_never_disables_a_credential_it_cannot_refresh(tmp_path, monkeypatch):
+def test_vendora_usage_never_disables_a_credential_it_cannot_refresh(tmp_path, monkeypatch):
     """A usage 401 must not mutate what it does not own: a pool login with no refresh token is not
     force-refreshed (the pool would bench it), and an explicit key (a live agent's, or the picker's
     read-only per-credential read) is reported, never rotated."""
-    auth_path, posts = _seed_anthropic_pool(tmp_path, monkeypatch)
-    before = _stored_anthropic_entry(auth_path)
+    auth_path, posts = _seed_vendora_pool(tmp_path, monkeypatch)
+    before = _stored_vendora_entry(auth_path)
     seen = []
     monkeypatch.setattr(account_usage, "_get_json", _usage_api_accepting("never", seen))
 
-    assert account_usage.fetch_account_usage("anthropic") is None
+    assert account_usage.fetch_account_usage("vendora") is None
     assert account_usage.fetch_account_usage(
-        "anthropic", api_key="sk-ant-oat01-explicit", read_only=True, identity_id="cred-1") is None
+        "vendora", api_key="sk-ant-oat01-explicit", read_only=True, identity_id="cred-1") is None
     assert seen == ["sk-ant-oat01-stale", "sk-ant-oat01-explicit"]
     assert posts == []
-    assert _stored_anthropic_entry(auth_path) == before
+    assert _stored_vendora_entry(auth_path) == before

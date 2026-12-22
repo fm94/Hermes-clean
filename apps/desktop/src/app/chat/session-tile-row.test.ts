@@ -32,7 +32,7 @@ function row(overrides: Partial<SessionInfo> = {}): SessionInfo {
 function seed(preview: string, sessions: SessionInfo[] = $sessions.get()) {
   return listTileSessionRow({
     cwd: '/work/repo',
-    model: 'claude-opus-5',
+    model: 'vendorb-opus-5',
     preview,
     runtimeId: RUNTIME,
     sessions,

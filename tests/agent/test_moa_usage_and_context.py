@@ -115,9 +115,9 @@ def test_moa_compressor_and_cache_report_use_aggregator_only_while_ledger_books_
     agent, db = _make_agent(None, compressor=compressor)
     facade = _make_real_moa_client(agent, preset="closed", usage=advisor_usage, cost=0.35)
     facade.chat.completions.last_aggregator_slot = {
-        "model": "anthropic/claude-opus-4.8",
-        "provider": "openrouter",
-        "base_url": "https://openrouter.ai/api/v1",
+        "model": "vendora/vendorb-opus-4.8",
+        "provider": "vendorc",
+        "base_url": "https://vendorc.ai/api/v1",
     }
     agent.client = facade
 

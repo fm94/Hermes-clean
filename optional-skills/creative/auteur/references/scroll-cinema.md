@@ -410,7 +410,7 @@ const material = new THREE.ShaderMaterial({
     // cover-fit correction: plane aspect vs image aspect
     scale: { value: coverScale(texA, canvas) },
   },
-  vertexShader: /* glsl */ `
+  vendoroShader: /* glsl */ `
     varying vec2 vUv;
     void main() {
       vUv = uv;
@@ -877,7 +877,7 @@ const u = {
   uEnergy:{value:0}, uNoise:{value:noise},                 // audio pushes displacement
 }
 const mat = new THREE.ShaderMaterial({ uniforms:u,
-  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,1.); }`,
+  vendoroShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,1.); }`,
   fragmentShader:`precision highp float; varying vec2 vUv;
     uniform sampler2D uFrom,uTo,uNoise; uniform float uMix,uEnergy;
     void main(){
@@ -910,7 +910,7 @@ requestAnimationFrame(raf)
 
 ### 2. Audio-reactive — the same uniforms, on the beat
 
-MiniMax score (assets.md §8) → Web Audio `AnalyserNode` → low-band energy → `uEnergy`, so the morph
+Vendorak score (assets.md §8) → Web Audio `AnalyserNode` → low-band energy → `uEnergy`, so the morph
 pulses with the music. Start on the mute-toggle gesture (see Ambient audio); default OFF, and NEVER gate
 the visual on audio — with sound off the scroll scrub is the whole show.
 
@@ -1151,7 +1151,7 @@ if (!reduceMotion) {
       uScroll: { value: 0 },
       uEnergy: { value: 0 },
     },
-    vertexShader: `
+    vendoroShader: `
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
     `,

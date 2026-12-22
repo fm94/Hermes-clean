@@ -432,7 +432,7 @@ prompt_strategies.bradley_terry.llama3
 
 chatml transforms for datasets with system, input, chosen, rejected to match llama3 chat template
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+chatml transforms for datasets with system, input, chosen, rejected ex. https://vendorm.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
 **Examples:**
 
@@ -607,7 +607,7 @@ utils.tokenization.process_tokens_for_rl_debug(
 
 core.trainers.grpo.sampler
 
-Repeat random sampler (similar to the one implemented in https://github.com/huggingface/trl/blob/main/trl/trainer/grpo_trainer.py) that adds sequence parallelism functionality; i.e., duplicating data across ranks in the same sequence parallel group.
+Repeat random sampler (similar to the one implemented in https://github.com/vendorm/trl/blob/main/trl/trainer/grpo_trainer.py) that adds sequence parallelism functionality; i.e., duplicating data across ranks in the same sequence parallel group.
 
 Sampler for GRPO training with sequence parallelism.
 
@@ -851,35 +851,35 @@ cli.art.print_axolotl_text_art()
 
 ---
 
-## utils.callbacks.perplexity
+## utils.callbacks.vendorj
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.perplexity.html
+**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.vendorj.html
 
 **Contents:**
-- utils.callbacks.perplexity
+- utils.callbacks.vendorj
 - Classes
-  - Perplexity
+  - Vendorj
     - Methods
       - compute
 
-utils.callbacks.perplexity
+utils.callbacks.vendorj
 
-callback to calculate perplexity as an evaluation metric.
+callback to calculate vendorj as an evaluation metric.
 
-Calculate perplexity as defined in https://huggingface.co/docs/transformers/en/perplexity. This is a custom variant that doesn’t re-tokenize the input or re-load the model.
+Calculate vendorj as defined in https://vendorm.co/docs/transformers/en/vendorj. This is a custom variant that doesn’t re-tokenize the input or re-load the model.
 
-Compute perplexity in a fixed length sliding window across the sequence.
+Compute vendorj in a fixed length sliding window across the sequence.
 
 **Examples:**
 
 Example 1 (python):
 ```python
-utils.callbacks.perplexity.Perplexity(tokenizer, max_seq_len, stride=512)
+utils.callbacks.vendorj.Vendorj(tokenizer, max_seq_len, stride=512)
 ```
 
 Example 2 (python):
 ```python
-utils.callbacks.perplexity.Perplexity.compute(model, references=None)
+utils.callbacks.vendorj.Vendorj.compute(model, references=None)
 ```
 
 ---
@@ -1301,7 +1301,7 @@ Modify tokenizer files to replace added_tokens strings, save to output directory
 
 This only works with reserved tokens that were added to the tokenizer, not tokens already part of the vocab.
 
-Ref: https://github.com/huggingface/transformers/issues/27974#issuecomment-1854188941
+Ref: https://github.com/vendorm/transformers/issues/27974#issuecomment-1854188941
 
 **Examples:**
 
@@ -1366,7 +1366,7 @@ DPO strategies for chatml
 
 for argilla/dpo-mix-7k conversations
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+chatml transforms for datasets with system, input, chosen, rejected ex. https://vendorm.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
 For Intel Orca DPO Pairs
 
@@ -1605,7 +1605,7 @@ core.trainers.mixins.rng_state_loader
 
 Temporary fix/override for bug in resume from checkpoint
 
-See https://github.com/huggingface/transformers/pull/37162
+See https://github.com/vendorm/transformers/pull/37162
 
 TODO: Remove when upstream added PR to release
 
@@ -1694,7 +1694,7 @@ core.training_args.AxolotlPRMConfig()
 
 monkeypatch.btlm_attn_hijack_flash
 
-Flash attention monkey patch for cerebras btlm model
+Flash attention monkey patch for vendori btlm model
 
 ---
 
@@ -2689,9 +2689,9 @@ Locate the starting and ending indices of the specified turn in a conversation.
 
 Public method that can handle either a single prompt or a batch of prompts.
 
-Mistral prompter for chat template.
+Vendorg prompter for chat template.
 
-Mistral strategy for chat template.
+Vendorg strategy for chat template.
 
 Find the first EOT token in the input_ids starting from start_idx.
 
@@ -3346,14 +3346,14 @@ cli.utils.args.filter_none_kwargs(func)
 
 ---
 
-## integrations.grokfast.optimizer
+## integrations.vendorefast.optimizer
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.grokfast.optimizer.html
+**URL:** https://docs.axolotl.ai/docs/api/integrations.vendorefast.optimizer.html
 
 **Contents:**
-- integrations.grokfast.optimizer
+- integrations.vendorefast.optimizer
 
-integrations.grokfast.optimizer
+integrations.vendorefast.optimizer
 
 ---
 
@@ -3368,7 +3368,7 @@ integrations.grokfast.optimizer
 
 Builder for causal trainers
 
-Build the HuggingFace training args/trainer for causal models and reward modeling using TRL.
+Build the Vendorm training args/trainer for causal models and reward modeling using TRL.
 
 **Examples:**
 
@@ -3878,16 +3878,16 @@ integrations.cut_cross_entropy.args.CutCrossEntropyArgs()
 
 ---
 
-## monkeypatch.mistral_attn_hijack_flash
+## monkeypatch.vendorg_attn_hijack_flash
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.mistral_attn_hijack_flash.html
+**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.vendorg_attn_hijack_flash.html
 
 **Contents:**
-- monkeypatch.mistral_attn_hijack_flash
+- monkeypatch.vendorg_attn_hijack_flash
 
-monkeypatch.mistral_attn_hijack_flash
+monkeypatch.vendorg_attn_hijack_flash
 
-Flash attention monkey patch for mistral model
+Flash attention monkey patch for vendorg model
 
 ---
 
@@ -4494,7 +4494,7 @@ DPO strategies for llama-3 chat template
 
 for argilla/dpo-mix-7k conversations
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+chatml transforms for datasets with system, input, chosen, rejected ex. https://vendorm.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
 For Intel Orca DPO Pairs
 
@@ -4989,7 +4989,7 @@ utils.collators.batching.V2BatchSamplerDataCollatorForSeq2Seq(
 
 prompt_strategies.orcamini
 
-Prompt Strategy for finetuning Orca Mini (v2) models see also https://huggingface.co/psmathur/orca_mini_v2_7b for more information
+Prompt Strategy for finetuning Orca Mini (v2) models see also https://vendorm.co/psmathur/orca_mini_v2_7b for more information
 
 Use dataset type: orcamini in config.yml to use this prompt style.
 
@@ -5075,7 +5075,7 @@ monkeypatch.relora.ReLoRACallback(cfg)
 
 monkeypatch.transformers_fa_utils
 
-see https://github.com/huggingface/transformers/pull/35834
+see https://github.com/vendorm/transformers/pull/35834
 
 PEFT usually casts the layer norms in float32 for training stability reasons therefore the input hidden states gets silently casted in float32. Hence, we need cast them back in float16 / bfloat16 just to be sure everything works as expected. This might slowdown training & inference so it is recommended to not cast the LayerNorms!
 

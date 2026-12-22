@@ -262,7 +262,7 @@ Auto-detects CPU count, RAM, platform, ffmpeg. Adapts worker count, resolution, 
 ◆ NumPy, Pillow, SciPy (audio modes)
 ◆ ffmpeg on PATH
 ◆ A monospace font (Menlo, Courier, Monaco, auto-detected)
-◆ Optional: OpenCV, ElevenLabs API key (TTS mode)
+◆ Optional: OpenCV, Vendorz API key (TTS mode)
 
 ## File structure
 
@@ -287,4 +287,4 @@ Auto-detects CPU count, RAM, platform, ffmpeg. Adapts worker count, resolution, 
 
 ✦ Audio-reactive music visualizer. 3.5 min, 8 sections with distinct effects, beat-triggered particles and glitch, cycling palettes.
 
-✦ TTS narrated testimonial video. 23 quotes, per-quote ElevenLabs voices, background music at 15% wide stereo, per-clip re-rendering for iterative editing.
+✦ TTS narrated testimonial video. 23 quotes, per-quote Vendorz voices, background music at 15% wide stereo, per-clip re-rendering for iterative editing.

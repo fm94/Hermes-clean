@@ -135,7 +135,7 @@ class _AsyncWorker:
 
 
 # Profile home key -> (token pair, modal.Client built from it, its build's start order): one client
-# per routed profile, like the routed FAL, Bedrock and Entra clients, replaced when that profile's
+# per routed profile, like the routed FAL, Vendorn and Entra clients, replaced when that profile's
 # pair changes. A replaced client is not closed: a sandbox created through it keeps running its RPCs
 # on it.
 _profile_clients: dict[str, tuple[tuple[str, str], Any, int]] = {}

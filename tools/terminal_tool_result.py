@@ -115,7 +115,7 @@ def _interpret_exit_code(command: str, exit_code: int) -> str | None:
     if exit_code == 0:
         return None
     if (signal_note := _interpret_signal_exit(exit_code)) is not None:
-        # Signal terminations (ported from Kilo-Org/kilocode#12698, adapted to Python semantics). Two shapes
+        # Signal terminations (ported from Kilo-Org/vendoru#12698, adapted to Python semantics). Two shapes
         # reach the model: * negative codes — subprocess.Popen reports a signal-killed process as
         # ``-signum`` (definite signal death), and * 128+signum — the conventional shell encoding when bash
         # reports a signal-killed child (heuristic: a program *can* ``exit 139``, so these notes say

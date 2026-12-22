@@ -21,9 +21,9 @@ def _setup_hermes_auth(hermes_home: Path, *, access_token: str = "access", refre
     hermes_home.mkdir(parents=True, exist_ok=True)
     auth_store = {
         "version": 1,
-        "active_provider": "openai-codex",
+        "active_provider": "vendorac",
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {
                     "access_token": access_token,
                     "refresh_token": refresh_token,
@@ -54,7 +54,7 @@ def test_resolve_codex_runtime_credentials_falls_back_to_pool_when_singleton_emp
     """Regression for #32992 — chat path returns 401 when singleton is empty but pool has creds.
 
     The chat path historically went through ``resolve_codex_runtime_credentials`` which
-    only consulted ``providers.openai-codex.tokens`` and raised ``AuthError`` when that
+    only consulted ``providers.vendorac.tokens`` and raised ``AuthError`` when that
     was empty.  The auxiliary path went through ``_read_codex_access_token`` which
     checks the pool first.  Users with creds only in the pool (manual seed, partial
     re-auth, restore from backup) hit a bare HTTP 401 on chat but worked fine on
@@ -66,9 +66,9 @@ def test_resolve_codex_runtime_credentials_falls_back_to_pool_when_singleton_emp
     # Pool: valid access_token.
     auth_store = {
         "version": 1,
-        "providers": {},  # no openai-codex singleton at all
+        "providers": {},  # no vendorac singleton at all
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "source": "device_code",
                     "access_token": "pool-fallback-token",
@@ -92,7 +92,7 @@ def test_save_codex_tokens_syncs_credential_pool(tmp_path, monkeypatch):
     """Re-auth must update the credential_pool device_code entry, not just providers.
 
     Regression for #33000: the runtime selects from credential_pool, so a
-    re-auth that only refreshed providers.openai-codex.tokens left the pool
+    re-auth that only refreshed providers.vendorac.tokens left the pool
     holding a consumed refresh token and stale error markers, causing an
     immediate 401 token_invalidated on the next request.
     """
@@ -101,14 +101,14 @@ def test_save_codex_tokens_syncs_credential_pool(tmp_path, monkeypatch):
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {"access_token": "old-at", "refresh_token": "old-rt"},
                 "last_refresh": "2026-01-01T00:00:00Z",
                 "auth_mode": "chatgpt",
             },
         },
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "id": "abc123",
                     "source": "device_code",
@@ -136,7 +136,7 @@ def test_save_codex_tokens_syncs_credential_pool(tmp_path, monkeypatch):
                        last_refresh="2026-05-27T00:00:00Z")
 
     auth = json.loads((hermes_home / "auth.json").read_text())
-    pool = auth["credential_pool"]["openai-codex"]
+    pool = auth["credential_pool"]["vendorac"]
     seeded = next(e for e in pool if e["source"] == "device_code")
     assert seeded["access_token"] == "new-at"
     assert seeded["refresh_token"] == "new-rt"
@@ -152,7 +152,7 @@ def test_save_codex_tokens_syncs_credential_pool(tmp_path, monkeypatch):
     assert manual["refresh_token"] == "manual-rt"
 
     # Provider singleton is updated too.
-    assert auth["providers"]["openai-codex"]["tokens"]["access_token"] == "new-at"
+    assert auth["providers"]["vendorac"]["tokens"]["access_token"] == "new-at"
 
 
 def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatch):
@@ -160,7 +160,7 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
     aliases of the singleton, while leaving INDEPENDENT entries alone.
 
     Original regression for #33538: a user who hit #33000 before the #33164
-    fix landed would have run ``hermes auth add openai-codex`` as a
+    fix landed would have run ``hermes auth add vendorac`` as a
     workaround, leaving a pool entry with ``source="manual:device_code"``.
     On every subsequent re-auth via setup/model picker, the singleton-seeded
     ``device_code`` entry got refreshed but the ``manual:device_code`` entry
@@ -169,7 +169,7 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
 
     Narrowed for #39236: the original fix treated every ``manual:device_code``
     entry as a singleton-alias and refreshed them all, which silently
-    clobbered independent accounts added via ``hermes auth add openai-codex``.
+    clobbered independent accounts added via ``hermes auth add vendorac``.
     The current behavior refreshes only entries whose access_token matches
     the *previous* singleton access_token (true legacy aliases), and leaves
     distinct-token entries alone (independent accounts).
@@ -179,14 +179,14 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {"access_token": "old-at", "refresh_token": "old-rt"},
                 "last_refresh": "2026-01-01T00:00:00Z",
                 "auth_mode": "chatgpt",
             },
         },
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "id": "seeded",
                     "source": "device_code",
@@ -207,7 +207,7 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
                     "last_error_code": 401,
                     "last_error_reason": "token_invalidated",
                 },
-                # Independent account from `hermes auth add openai-codex` —
+                # Independent account from `hermes auth add vendorac` —
                 # its tokens are distinct from the singleton.  Must NOT be
                 # overwritten by a re-auth that targeted a different account
                 # (#39236).
@@ -233,7 +233,7 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
                        last_refresh="2026-05-28T00:00:00Z")
 
     auth = json.loads((hermes_home / "auth.json").read_text())
-    pool = auth["credential_pool"]["openai-codex"]
+    pool = auth["credential_pool"]["vendorac"]
 
     # Singleton-seeded device_code entry: refreshed and error markers cleared.
     seeded = next(e for e in pool if e["id"] == "seeded")
@@ -271,13 +271,13 @@ def test_save_codex_tokens_clears_error_markers_only_on_refreshed_entries(tmp_pa
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {"access_token": "acctA-at", "refresh_token": "acctA-rt"},
                 "auth_mode": "chatgpt",
             },
         },
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "id": "seeded",
                     "source": "device_code",
@@ -308,7 +308,7 @@ def test_save_codex_tokens_clears_error_markers_only_on_refreshed_entries(tmp_pa
     )
 
     auth = json.loads((hermes_home / "auth.json").read_text())
-    pool = auth["credential_pool"]["openai-codex"]
+    pool = auth["credential_pool"]["vendorac"]
 
     # Singleton: refreshed AND error markers cleared.
     seeded = next(e for e in pool if e["id"] == "seeded")
@@ -353,7 +353,7 @@ def test_resolve_returns_hermes_auth_store_source(tmp_path, monkeypatch):
 
     creds = resolve_codex_runtime_credentials()
     assert creds["source"] == "hermes-auth-store"
-    assert creds["provider"] == "openai-codex"
+    assert creds["provider"] == "vendorac"
     assert creds["base_url"] == DEFAULT_CODEX_BASE_URL
 
 
@@ -446,7 +446,7 @@ def test_pool_only_force_refresh_rotates_the_pool_entry(tmp_path, monkeypatch):
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
-        "credential_pool": {"openai-codex": [{
+        "credential_pool": {"vendorac": [{
             "source": "device_code", "access_token": "pool-revoked", "refresh_token": "pool-refresh",
             "last_status": "ok", "auth_type": "oauth"}]},
     }))
@@ -485,7 +485,7 @@ def _deny_singleton_refresh(monkeypatch, *, relogin: bool = True) -> list:
         raise AuthError(
             "Codex token refresh failed: Invalid refresh token." if relogin
             else "OpenAI is rate-limiting Codex login requests (HTTP 429).",
-            provider="openai-codex",
+            provider="vendorac",
             code="codex_invalid_grant" if relogin else CODEX_RATE_LIMITED_CODE,
             relogin_required=relogin)
     monkeypatch.setattr("hermes_cli.auth.refresh_codex_oauth_pure", _fail)
@@ -493,8 +493,8 @@ def _deny_singleton_refresh(monkeypatch, *, relogin: bool = True) -> list:
 
 
 def _codex_singleton_state(access_token, refresh_token) -> dict:
-    """The ``providers.openai-codex`` block of an auth store carrying the given singleton."""
-    return {"openai-codex": {
+    """The ``providers.vendorac`` block of an auth store carrying the given singleton."""
+    return {"vendorac": {
         "tokens": {"access_token": access_token, "refresh_token": refresh_token},
         "last_refresh": "2026-01-01T00:00:00Z", "auth_mode": "chatgpt"}}
 
@@ -518,7 +518,7 @@ def test_terminal_singleton_refresh_failure_uses_healthy_pool_row(tmp_path, monk
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": _codex_singleton_state(dead, "rejected" + "-rt"),
-        "credential_pool": {"openai-codex": [mirror, healthy]},
+        "credential_pool": {"vendorac": [mirror, healthy]},
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
@@ -534,8 +534,8 @@ def test_terminal_singleton_refresh_failure_uses_healthy_pool_row(tmp_path, monk
 
     # Resolution is read-only for the dead grant: no overwrite, no blanket quarantine.
     on_disk = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))
-    assert on_disk["providers"]["openai-codex"]["tokens"]["access_token"] == dead
-    assert [e["id"] for e in on_disk["credential_pool"]["openai-codex"]] == ["mirror", "healthy"]
+    assert on_disk["providers"]["vendorac"]["tokens"]["access_token"] == dead
+    assert [e["id"] for e in on_disk["credential_pool"]["vendorac"]] == ["mirror", "healthy"]
 
 
 def test_terminal_singleton_refresh_failure_refreshes_an_expired_survivor(tmp_path, monkeypatch):
@@ -548,7 +548,7 @@ def test_terminal_singleton_refresh_failure_refreshes_an_expired_survivor(tmp_pa
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": _codex_singleton_state(dead, "rejected" + "-rt"),
-        "credential_pool": {"openai-codex": [survivor]},
+        "credential_pool": {"vendorac": [survivor]},
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
@@ -577,7 +577,7 @@ def test_terminal_singleton_refresh_failure_skips_a_rejected_survivor(tmp_path, 
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": _codex_singleton_state(_expired_codex_jwt(), "rejected" + "-rt"),
-        "credential_pool": {"openai-codex": rows},
+        "credential_pool": {"vendorac": rows},
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
@@ -588,7 +588,7 @@ def test_terminal_singleton_refresh_failure_skips_a_rejected_survivor(tmp_path, 
     def _token_endpoint(access_token, refresh_token, *, timeout_seconds=20.0, **_kwargs):
         sent.append(refresh_token)
         if refresh_token != "row2-rt":
-            raise AuthError("Codex token refresh failed: Invalid refresh token.", provider="openai-codex",
+            raise AuthError("Codex token refresh failed: Invalid refresh token.", provider="vendorac",
                             code="invalid_grant", relogin_required=True)
         return {"access_token": fresh, "refresh_token": "row2-rt-next", "last_refresh": "2026-12-01T00:00:00Z"}
 
@@ -610,7 +610,7 @@ def test_transient_singleton_refresh_failure_does_not_use_pool(tmp_path, monkeyp
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": _codex_singleton_state(_expired_codex_jwt(), "still" + "-valid" + "-rt"),
-        "credential_pool": {"openai-codex": [healthy]},
+        "credential_pool": {"vendorac": [healthy]},
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
@@ -632,7 +632,7 @@ def test_read_only_pool_resolution_skips_a_revoked_row(tmp_path, monkeypatch):
                "last_status": "dead", "last_error_reason": "invalid_grant"}
     healthy = _codex_pool_row("healthy", "manual:device_code", "healthy" + "-token", "healthy" + "-rt")
     (hermes_home / "auth.json").write_text(json.dumps({
-        "version": 1, "credential_pool": {"openai-codex": [revoked, healthy]}}), encoding="utf-8")
+        "version": 1, "credential_pool": {"vendorac": [revoked, healthy]}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
 

@@ -2,7 +2,7 @@
 
 A family listed in :data:`VIDEO_OPS` can take a source clip (``video_url``) and run one of its operations on it:
 ``edit`` re-renders the clip (output follows the source) and ``extend`` continues it. The caller picks the operation
-with ``model_options["operation"]``; a family with a single operation, or Grok Imagine 1.5 (whose shipped
+with ``model_options["operation"]``; a family with a single operation, or Vendore Imagine 1.5 (whose shipped
 ``video_input`` edit predates operations), needs no choice. Everything else of the endpoint's own schema that is safe to
 expose rides in ``model_options`` under fal's own field name (moderation switches, ``sync_mode`` and inputs that need
 their own upload path are left out).
@@ -86,13 +86,13 @@ class VideoOp:
 
 
 def _from_media_spec(spec: dict[str, Any]) -> VideoOp:
-    """The shipped ``media_ops`` edit spec as an operation (one source of truth for the Grok edit endpoint)."""
+    """The shipped ``media_ops`` edit spec as an operation (one source of truth for the Vendore edit endpoint)."""
     return VideoOp(spec["operation"], spec["endpoint"], spec["note"], resolutions=tuple(spec.get("resolutions") or ()),
                    default_resolution=spec.get("default_resolution"))
 
 
-_GROK_EDIT = _from_media_spec(media_ops.GROK_EDIT)
-_GROK_EXTEND = VideoOp("extend", "xai/grok-imagine-video/extend-video",
+_VENDORE_EDIT = _from_media_spec(media_ops.VENDORE_EDIT)
+_VENDORE_EXTEND = VideoOp("extend", "vendorf/vendore-imagine-video/extend-video",
                        "extend a clip: `video_url` (MP4, 2-15 s) continues for `duration` seconds (2-10, default 6)",
                        durations=(2, 10))
 _H3_ASPECTS = ("auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16")
@@ -153,10 +153,10 @@ VIDEO_OPS: dict[str, dict[str, VideoOp]] = {
     "kling-v3": _motion("v3/standard"),
     "kling-v3-pro": _motion("v3/pro"),
     "kling-v2.6-pro": _motion("v2.6/pro"),
-    "grok-imagine-1.5": {"edit": _GROK_EDIT, "extend": _GROK_EXTEND},
-    "grok-imagine": {"edit": _GROK_EDIT, "extend": _GROK_EXTEND},  # fal's edit/extend endpoints are unversioned
-    "minimax-h3-max": {"extend": _h3_extend("minimax/h3-max/extend-video")},
-    "minimax-h3-max-turbo": {"extend": _h3_extend("minimax/h3-max-turbo/extend-video")},
+    "vendore-imagine-1.5": {"edit": _VENDORE_EDIT, "extend": _VENDORE_EXTEND},
+    "vendore-imagine": {"edit": _VENDORE_EDIT, "extend": _VENDORE_EXTEND},  # fal's edit/extend endpoints are unversioned
+    "vendorak-h3-max": {"extend": _h3_extend("vendorak/h3-max/extend-video")},
+    "vendorak-h3-max-turbo": {"extend": _h3_extend("vendorak/h3-max-turbo/extend-video")},
     "flux-3": {
         "edit": VideoOp("edit", "blackforestlabs/flux-3/edit-video",
                         "edit a clip: re-renders `video_url` (MP4, < 15 s, < 50 MB) keeping its motion, timing and framing"),
@@ -175,15 +175,15 @@ VIDEO_OPS: dict[str, dict[str, VideoOp]] = {
         resolutions=("720p", "1080p"), default_resolution="1080p", aspect_ratios=("16:9", "9:16", "1:1", "4:3", "3:4"),
         durations=(2, 10), seed=True, references={"image": ("reference_image_url", 1)},
         options={"audio_setting": _enum("auto", "origin")})},
-    "gemini-omni-flash": {"edit": VideoOp("edit", "google/gemini-omni-flash/v1.1/edit",
+    "vendord-omni-flash": {"edit": VideoOp("edit", "google/vendord-omni-flash/v1.1/edit",
                                           "edit a clip: describe the change in `prompt`; output follows the source",
                                           resolutions=("360p", "720p", "1080p", "4k"), default_resolution="720p")},
-    "happy-horse": {"edit": VideoOp("edit", "alibaba/happy-horse/video-edit", (
+    "happy-horse": {"edit": VideoOp("edit", "vendorap/happy-horse/video-edit", (
         "edit a clip: `video_url` (MP4/MOV, 3-60 s); up to 5 reference_image_urls (@Image1..@Image5); audio_setting "
         "'origin' keeps the source track"), resolutions=("720p", "1080p"), default_resolution="1080p", seed=True,
         references={"image": ("reference_image_urls", 5)}, options={"audio_setting": _enum("auto", "origin")})},
-    "happy-wan": _happy_wan("alibaba/happy-wan", prime=False),
-    "happy-wan-prime": _happy_wan("alibaba/happy-wan/prime", prime=True),
+    "happy-wan": _happy_wan("vendorap/happy-wan", prime=False),
+    "happy-wan-prime": _happy_wan("vendorap/happy-wan/prime", prime=True),
     "ltx-2.3": {
         "edit": VideoOp("edit", "fal-ai/ltx-2.3-22b/video-to-video", (
             "edit a clip: re-generates `video_url` from the prompt (length follows the source unless match_video_length "
@@ -277,8 +277,8 @@ def _default_operation(family_id: str) -> Optional[str]:
     ops = VIDEO_OPS.get(family_id, {})
     if len(ops) == 1:
         return next(iter(ops))
-    # Grok Imagine 1.5 shipped `video_url` as an edit before operations existed: a bare call keeps editing.
-    return "edit" if family_id == "grok-imagine-1.5" else None
+    # Vendore Imagine 1.5 shipped `video_url` as an edit before operations existed: a bare call keeps editing.
+    return "edit" if family_id == "vendore-imagine-1.5" else None
 
 
 def resolve_operation(family_id: str, model_options: Optional[dict[str, Any]], *, has_video: bool) -> Optional[VideoOp]:

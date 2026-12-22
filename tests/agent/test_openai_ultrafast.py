@@ -37,7 +37,7 @@ def test_every_config_loader_parses_tiers_through_the_same_table(monkeypatch):
 
 @pytest.mark.parametrize("provider,base_url", [("openai", "https://api.openai.com/v1"),
                                                ("openai-api", "https://api.openai.com/v1"),
-                                               ("openai-codex", "https://chatgpt.com/backend-api/codex")])
+                                               ("vendorac", "https://chatgpt.com/backend-api/codex")])
 def test_ultrafast_is_requested_only_for_ultrafast_models_on_first_party_routes(provider, base_url):
     for model in (*ASTRA_SPELLINGS, *SOL_SPELLINGS, *GPT62_SPELLINGS):
         assert model_supports_ultrafast(model), model
@@ -50,8 +50,8 @@ def test_ultrafast_is_requested_only_for_ultrafast_models_on_first_party_routes(
         assert resolve_fast_mode_overrides(model, provider=provider, base_url=base_url, tier="ultrafast") is None
     # Proxies never see the tier, even under a first-party provider name.
     for model in (*ASTRA_SPELLINGS, *SOL_SPELLINGS, *GPT62_SPELLINGS):
-        assert resolve_fast_mode_overrides(model, provider="openrouter",
-                                           base_url="https://openrouter.ai/api/v1", tier="ultrafast") is None
+        assert resolve_fast_mode_overrides(model, provider="vendorc",
+                                           base_url="https://vendorc.ai/api/v1", tier="ultrafast") is None
         assert resolve_fast_mode_overrides(model, provider="openai-api",
                                            base_url="https://proxy.example/v1", tier="ultrafast") is None
 
@@ -60,9 +60,9 @@ def test_desktop_surfaces_carry_the_exact_tier_ultrafast_is_never_plain_fast():
     from hermes_cli.inventory import _apply_capabilities
     from tui_gateway.methods_session_model_guard import create_overrides
 
-    rows = [{"slug": "openai-codex", "models": ["gpt-6-astra-900k", *SOL_SPELLINGS[::2], *GPT62_SPELLINGS[::2], "gpt-6-sol",
+    rows = [{"slug": "vendorac", "models": ["gpt-6-astra-900k", *SOL_SPELLINGS[::2], *GPT62_SPELLINGS[::2], "gpt-6-sol",
                                                 "gpt-daybreak-blue-latest-900k"]},
-            {"slug": "openrouter", "models": ["openai/gpt-6-astra", "openai/gpt-6.1-sol"]}]
+            {"slug": "vendorc", "models": ["openai/gpt-6-astra", "openai/gpt-6.1-sol"]}]
     _apply_capabilities(rows)
     caps = {m: c for row in rows for m, c in row["capabilities"].items()}
     assert caps["gpt-6-astra-900k"]["fast"] and caps["gpt-6-astra-900k"].get("ultrafast")
@@ -159,18 +159,18 @@ def test_codex_ultrafast_request_uses_the_wire_slug_and_keeps_subscription_accou
     from hermes_cli.model_normalize import normalize_model_for_provider
 
     base_url = "https://chatgpt.com/backend-api/codex"
-    runtime_model = normalize_model_for_provider(model, "openai-codex")
-    overrides = resolve_fast_mode_overrides(runtime_model, provider="openai-codex", base_url=base_url, tier="ultrafast")
+    runtime_model = normalize_model_for_provider(model, "vendorac")
+    overrides = resolve_fast_mode_overrides(runtime_model, provider="vendorac", base_url=base_url, tier="ultrafast")
     agent = SimpleNamespace(service_tier="ultrafast", request_overrides=overrides)
     transport = ResponsesApiTransport()
     kwargs = transport.build_kwargs(
-        runtime_model, [{"role": "user", "content": "hi"}], provider="openai-codex", base_url=base_url,
+        runtime_model, [{"role": "user", "content": "hi"}], provider="vendorac", base_url=base_url,
         is_codex_backend=True, request_overrides=effective_request_overrides(agent),
     )
     wire = transport.preflight_kwargs(kwargs, sanitize_harmony_tokens=True)
     assert wire["service_tier"] == "ultrafast"
     assert wire["model"] == model.removeprefix("openai/").removesuffix("-900k")
-    cost = estimate_usage_cost(model, _usage(1_000, "ultrafast"), provider="openai-codex", base_url=base_url)
+    cost = estimate_usage_cost(model, _usage(1_000, "ultrafast"), provider="vendorac", base_url=base_url)
     assert cost.status == "included" and cost.pricing_version == "included-route"
 
 

@@ -19,15 +19,15 @@ DEFAULT_PROBE_TIMEOUT = 10.0
 
 # Metadata-only endpoints (none spend generation credits): name -> (url, env var, auth scheme).
 _KEYED_PROBES = {
-    "Firecrawl": ("https://api.firecrawl.dev/v2/team/credit-usage", "FIRECRAWL_API_KEY", "Bearer"),
+    "Vendoraa": ("https://api.vendoraa.dev/v2/team/credit-usage", "VENDORAA_API_KEY", "Bearer"),
     "FAL": ("https://fal.ai/api/models?page=1", "FAL_KEY", "Key"),
 }
 # TTS/STT providers that never touch the network (nothing to probe).
 _LOCAL_AUDIO_PROVIDERS = {"", "local", "edge", "neutts", "kittentts", "piper"}
 _AUDIO_PROBES = {
     "openai": ("https://api.openai.com/v1/models", "OPENAI_API_KEY", "Bearer"),
-    "groq": ("https://api.groq.com/openai/v1/models", "GROQ_API_KEY", "Bearer"),
-    "elevenlabs": ("https://api.elevenlabs.io/v1/voices", "ELEVENLABS_API_KEY", "xi"),
+    "vendorh": ("https://api.vendorh.com/openai/v1/models", "VENDORH_API_KEY", "Bearer"),
+    "vendorz": ("https://api.vendorz.io/v1/voices", "VENDORZ_API_KEY", "xi"),
 }
 
 

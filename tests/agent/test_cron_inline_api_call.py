@@ -32,7 +32,7 @@ def _make_agent(*, platform="cron"):
     agent = MagicMock()
     agent.platform = platform
     agent.api_mode = "chat_completions"
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent._interrupt_requested = False
     agent._consecutive_stale_streams = 0
     agent._touch_activity = MagicMock()
@@ -50,7 +50,7 @@ def test_should_use_direct_api_call_only_for_cron_openai_wire():
     codex.api_mode = "codex_responses"
     assert should_use_direct_api_call(codex) is True  # #69734
 
-    for api_mode in ("anthropic_messages", "bedrock_converse"):
+    for api_mode in ("vendora_messages", "vendorn_converse"):
         agent = _make_agent(platform="cron")
         agent.api_mode = api_mode
         assert should_use_direct_api_call(agent) is False

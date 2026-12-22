@@ -18,49 +18,49 @@ _CODEX = "https://chatgpt.com/backend-api/codex"
 
 
 @pytest.mark.parametrize("model,provider,base_url,eligible", [
-    ("future-model", "openai-codex", _CODEX, True),
+    ("future-model", "vendorac", _CODEX, True),
     ("future-model", "openai", _CODEX, False),
-    ("future-model", "openai-codex", "https://relay.example/v1", False),
+    ("future-model", "vendorac", "https://relay.example/v1", False),
     ("future-model", "openai-api", "https://api.openai.com/v1", False),
-    ("gpt-5.2", "openai-codex", _CODEX, True),
+    ("gpt-5.2", "vendorac", _CODEX, True),
     ("gpt-5.2", "openai-api", "https://api.openai.com/v1", False),
-    ("gpt-6.1-sol", "openai-codex", _CODEX, True),
-    ("gpt-6-luna", "openai-codex", _CODEX, True),
-    (None, "openai-codex", _CODEX, False),
-    ("  ", "openai-codex", _CODEX, False),
-    ("gpt-6-astra", "openai-codex", _CODEX, True),
-    ("gpt-6.2-astra", "openai-codex", _CODEX, True),
+    ("gpt-6.1-sol", "vendorac", _CODEX, True),
+    ("gpt-6-luna", "vendorac", _CODEX, True),
+    (None, "vendorac", _CODEX, False),
+    ("  ", "vendorac", _CODEX, False),
+    ("gpt-6-astra", "vendorac", _CODEX, True),
+    ("gpt-6.2-astra", "vendorac", _CODEX, True),
     ("gpt-6.2-astra", "openai", "https://api.openai.com/v1", False),
-    ("gpt-6.2-astra", "openai-codex", "https://relay.example/v1", False),
-    ("gpt-6.2-astra-900k", "openai-codex", _CODEX, True),
-    ("gpt-6.2-sol", "openai-codex", _CODEX, True),
+    ("gpt-6.2-astra", "vendorac", "https://relay.example/v1", False),
+    ("gpt-6.2-astra-900k", "vendorac", _CODEX, True),
+    ("gpt-6.2-sol", "vendorac", _CODEX, True),
     ("gpt-6.2-sol", "openai", "https://api.openai.com/v1", False),
-    ("gpt-6.2-sol", "openai-codex", "https://relay.example/v1", False),
-    ("gpt-6.2-sol-900k", "openai-codex", _CODEX, True),
-    ("gpt-6.3-astra", "openai-codex", _CODEX, True),
+    ("gpt-6.2-sol", "vendorac", "https://relay.example/v1", False),
+    ("gpt-6.2-sol-900k", "vendorac", _CODEX, True),
+    ("gpt-6.3-astra", "vendorac", _CODEX, True),
     ("gpt-6.3-astra", "openai", "https://api.openai.com/v1", False),
-    ("gpt-6.3-astra", "openai-codex", "https://relay.example/v1", False),
-    ("gpt-6.3-astra-900k", "openai-codex", _CODEX, True),
+    ("gpt-6.3-astra", "vendorac", "https://relay.example/v1", False),
+    ("gpt-6.3-astra-900k", "vendorac", _CODEX, True),
     ("gpt-6.3-astra-900k", "openai", "https://api.openai.com/v1", False),
-    ("gpt-6.3-astra-900k", "openai-codex", "https://relay.example/v1", False),
+    ("gpt-6.3-astra-900k", "vendorac", "https://relay.example/v1", False),
     ("gpt-6.3-astra-900k", "openai", _CODEX, False),
-    ("openai/gpt-6.3-astra", "openai-codex", _CODEX, True),
-    ("GPT-6-ASTRA", "openai-codex", "https://chatgpt.com:443/backend-api/codex/", True),
-    ("gpt-6-astra-900k", "openai-codex", _CODEX, True),
-    ("gpt-6-astra-900k", "openai-codex", "https://relay.example/v1", False),
+    ("openai/gpt-6.3-astra", "vendorac", _CODEX, True),
+    ("GPT-6-ASTRA", "vendorac", "https://chatgpt.com:443/backend-api/codex/", True),
+    ("gpt-6-astra-900k", "vendorac", _CODEX, True),
+    ("gpt-6-astra-900k", "vendorac", "https://relay.example/v1", False),
     ("gpt-6-astra-900k", "openai", "https://api.openai.com/v1", False),
     ("gpt-6-astra", "openai", "https://api.openai.com/v1", False),
     ("gpt-6-astra", "openai", _CODEX, False),
-    ("gpt-6-astra", "openai-codex", "https://relay.example/v1", False),
-    ("gpt-6-astra", "openai-codex", "https://chatgpt.com.example/backend-api/codex", False),
-    ("gpt-6-astra", "openai-codex", "http://chatgpt.com/backend-api/codex", False),
-    ("gpt-6-astra", "openai-codex", None, False),
+    ("gpt-6-astra", "vendorac", "https://relay.example/v1", False),
+    ("gpt-6-astra", "vendorac", "https://chatgpt.com.example/backend-api/codex", False),
+    ("gpt-6-astra", "vendorac", "http://chatgpt.com/backend-api/codex", False),
+    ("gpt-6-astra", "vendorac", None, False),
     ("gpt-5.6", "openai", "https://api.openai.com/v1", True),
-    ("gpt-5.6", "openai-codex", _CODEX, True),
-    ("gpt-5.6", "openai-codex", "https://relay.example/v1", False),
+    ("gpt-5.6", "vendorac", _CODEX, True),
+    ("gpt-5.6", "vendorac", "https://relay.example/v1", False),
 ])
 def test_codex_capability_and_request_gate_agree(model, provider, base_url, eligible):
-    is_codex = provider == "openai-codex"
+    is_codex = provider == "vendorac"
     resolved = resolve_native_compaction_capabilities(
         model=model, provider=provider, base_url=base_url, is_codex_backend=is_codex,
     )
@@ -86,7 +86,7 @@ def _native_codex_agent(model, tmp_path, monkeypatch, *, mode=None):
         f"compression:\n{setting}  codex_responses_compact_threshold: 2048\n", encoding="utf-8",
     )
     return AIAgent(
-        model=model, provider="openai-codex", api_mode="codex_responses",
+        model=model, provider="vendorac", api_mode="codex_responses",
         base_url=_CODEX, api_key="test-key", quiet_mode=True, skip_context_files=True,
         skip_memory=True, enabled_toolsets=[],
     )
@@ -157,7 +157,7 @@ def test_new_codex_model_retries_without_native_compaction_on_rejection(tmp_path
     assert agent.compression_enabled
     assert native_compaction_context_management(agent, is_codex_backend=True) is None
     # A provider's rejection is not a profile opt-out and must not follow a model switch.
-    agent.switch_model("gpt-6.3-astra-900k", "openai-codex", api_key="test-key", base_url=_CODEX,
+    agent.switch_model("gpt-6.3-astra-900k", "vendorac", api_key="test-key", base_url=_CODEX,
                        api_mode="codex_responses")
     assert native_compaction_context_management(agent, is_codex_backend=True)
 
@@ -167,13 +167,13 @@ def test_policy_tracks_the_current_destination_not_the_starting_provider(tmp_pat
     agent = _native_codex_agent("gpt-5.6", tmp_path, monkeypatch, mode=mode)
     agent.capabilities = {"openai_native_compaction": True}
     for provider, url, expected in [
-        ("openai-codex", _CODEX, mode in {"auto", "true"}),
+        ("vendorac", _CODEX, mode in {"auto", "true"}),
         ("openai", "https://api.openai.com/v1", mode == "true"),
-        ("openai-codex", "https://relay.example/v1", False),
-        ("openai-codex", _CODEX, mode in {"auto", "true"}),
+        ("vendorac", "https://relay.example/v1", False),
+        ("vendorac", _CODEX, mode in {"auto", "true"}),
     ]:
         agent.provider, agent.base_url = provider, url
-        native = native_compaction_context_management(agent, is_codex_backend=provider == "openai-codex")
+        native = native_compaction_context_management(agent, is_codex_backend=provider == "vendorac")
         assert (native is not None) is expected
 
 

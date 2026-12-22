@@ -74,7 +74,7 @@ delegation:
   backends:
     tiers:                                  # == the backend name
       tiers:
-        - {name: quick, description: Lookups and summaries., provider: openrouter, model: google/gemini-3-flash-preview}
+        - {name: quick, description: Lookups and summaries., provider: vendorc, model: google/vendord-3-flash-preview}
 ```
 
 ```bash
@@ -156,7 +156,7 @@ Every result entry of a task routed by a non-default backend carries `route`: th
 (when set), and what the child actually ran on, read off the child when its result is assembled:
 
 ```json
-"route": {"backend": "model_map", "label": "deep", "provider": "openai-codex", "model": "gpt-6-astra",
+"route": {"backend": "model_map", "label": "deep", "provider": "vendorac", "model": "gpt-6-astra",
           "reasoning_effort": "high", "service_tier": "fast"}
 ```
 

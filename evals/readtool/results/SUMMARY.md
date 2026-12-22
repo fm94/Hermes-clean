@@ -13,16 +13,16 @@ the exec timeout. Complements the existing name blocklist (`/dev/*`,
 |---|---|---|---|
 | opus-4.8 tokens | 40k | 23k | −43% |
 | opus-4.8 turns | 5.7 | 4.0 | −30% |
-| qwen3.8-max tokens | 122k | 26k | −79% |
-| qwen3.8-max turns | 9.3 | 5.0 | −46% |
-| qwen3.8-max wall (worst rep) | 618s | 115s | −81% |
+| vendorag3.8-max tokens | 122k | 26k | −79% |
+| vendorag3.8-max turns | 9.3 | 5.0 | −46% |
+| vendorag3.8-max wall (worst rep) | 618s | 115s | −81% |
 | score (both models) | 1.00 | 1.00 | held |
 
 Off-target tasks moved within ±rep noise, no directional pattern (guard
 does not fire on regular files).
 
 **Verdict: SHIP.** Pure efficiency win; accuracy ceiling held. Both models
-recover *eventually* without the guard, but qwen pays ~7.5× tokens and up
+recover *eventually* without the guard, but vendorag pays ~7.5× tokens and up
 to 10 minutes of wall per encounter.
 
 **Caveats recorded:**
@@ -32,4 +32,4 @@ to 10 minutes of wall per encounter.
   same-prompt.
 - With the full toolset, models dodge the hang by using `stat`/`file`
   first, so real-world savings depend on the model reaching for read_file
-  before terminal. qwen did so consistently in the file-only arm.
+  before terminal. vendorag did so consistently in the file-only arm.

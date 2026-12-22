@@ -208,7 +208,7 @@ def test_delegate_task_call_is_one_row_however_many_children(home, monkeypatch):
     })
     monkeypatch.setattr(dt, "_build_child_preserving_parent_tools", lambda **kw: types.SimpleNamespace(tool_progress_callback=None))
     monkeypatch.setattr("agent.subagents.routes._resolve_delegation_credentials", lambda *a, **k: {
-        "model": "m", "provider": "openrouter", "base_url": "https://x/v1", "api_key": "k", "api_mode": "chat_completions",
+        "model": "m", "provider": "vendorc", "base_url": "https://x/v1", "api_key": "k", "api_mode": "chat_completions",
     })
     parent = types.SimpleNamespace(
         session_id="root", model="m", tool_progress_callback=None, _delegate_spinner=None, _safe_print=lambda _l: None,

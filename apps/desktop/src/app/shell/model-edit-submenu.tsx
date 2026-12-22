@@ -37,7 +37,7 @@ export function checkedEffortChoice(effort: string, wire: string | undefined, ch
 }
 
 /** How "fast" is achieved for a given model — two different mechanisms:
- *  - `param`: the Anthropic/OpenAI `speed=fast` request parameter.
+ *  - `param`: the Vendora/OpenAI `speed=fast` request parameter.
  *  - `variant`: a separate `…-fast` sibling model selected via the model field.
  */
 export type FastControl =

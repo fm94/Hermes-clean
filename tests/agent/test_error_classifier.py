@@ -156,7 +156,7 @@ class TestClassifyApiError:
 
     def test_401_classified_as_auth(self):
         e = MockAPIError("Unauthorized", status_code=401)
-        result = classify_api_error(e, provider="openrouter")
+        result = classify_api_error(e, provider="vendorc")
         assert result.reason == FailoverReason.auth
         assert result.should_rotate_credential is True
         # 401 is non-retryable on its own — credential rotation runs
@@ -166,7 +166,7 @@ class TestClassifyApiError:
 
     def test_403_classified_as_auth(self):
         e = MockAPIError("Forbidden", status_code=403)
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.auth
         assert result.should_fallback is True
 
@@ -282,15 +282,15 @@ class TestClassifyApiError:
     def test_resource_exhausted_separator_variants_without_status(self, spelling):
         result = classify_api_error(
             Exception(f"{spelling}: Worker local total request limit reached (32/32)"),
-            provider="nvidia",
-            model="nvidia/nemotron-3-ultra-550b-a55b",
+            provider="vendorq",
+            model="vendorq/nemotron-3-ultra-550b-a55b",
         )
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
         assert result.should_rotate_credential is True
         assert result.should_fallback is True
 
-    def test_anthropic_429_usage_limit_without_reset_is_billing(self):
+    def test_vendora_429_usage_limit_without_reset_is_billing(self):
         e = MockAPIError(
             "usage limit reached",
             status_code=429,
@@ -302,19 +302,19 @@ class TestClassifyApiError:
             },
         )
 
-        result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+        result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
 
         assert result.reason == FailoverReason.billing
         assert result.retryable is False
         assert result.should_fallback is True
 
-    def test_anthropic_429_usage_limit_with_reset_stays_rate_limit(self):
+    def test_vendora_429_usage_limit_with_reset_stays_rate_limit(self):
         e = MockAPIError(
             "usage limit reached; resets at 2026-08-24T10:00:00Z",
             status_code=429,
         )
 
-        result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+        result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
 
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
@@ -328,7 +328,7 @@ class TestClassifyApiError:
             ("retry_after", 3600),
         ],
     )
-    def test_anthropic_429_usage_limit_with_structured_reset_stays_rate_limit(
+    def test_vendora_429_usage_limit_with_structured_reset_stays_rate_limit(
         self,
         reset_field,
         reset_value,
@@ -345,13 +345,13 @@ class TestClassifyApiError:
             },
         )
 
-        result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+        result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
 
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
 
     @pytest.mark.parametrize("header", ["Retry-After", "x-ratelimit-reset"])
-    def test_anthropic_429_usage_limit_with_reset_header_stays_rate_limit(self, header):
+    def test_vendora_429_usage_limit_with_reset_header_stays_rate_limit(self, header):
         e = MockAPIError(
             "usage limit reached",
             status_code=429,
@@ -364,7 +364,7 @@ class TestClassifyApiError:
             headers={header: "3600"},
         )
 
-        result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+        result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
 
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
@@ -375,13 +375,13 @@ class TestClassifyApiError:
         # reset signal is a hard wall, not a retryable throttle. (credit #39441)
         for msg in ("Monthly quota reached.", "API key limit exceeded."):
             e = MockAPIError(msg, status_code=429)
-            result = classify_api_error(e, provider="groq", model="llama-3")
+            result = classify_api_error(e, provider="vendorh", model="llama-3")
             assert result.reason == FailoverReason.billing, msg
             assert result.retryable is False, msg
 
     def test_429_insufficient_credits_is_billing(self):
         e = MockAPIError("Insufficient credits remaining.", status_code=429)
-        result = classify_api_error(e, provider="openrouter", model="x")
+        result = classify_api_error(e, provider="vendorc", model="x")
         assert result.reason == FailoverReason.billing
         assert result.retryable is False
 
@@ -422,7 +422,7 @@ class TestClassifyApiError:
             "Too many requests; rate_limit hit.",
         ):
             e = MockAPIError(msg, status_code=429)
-            result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+            result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
             assert result.reason == FailoverReason.rate_limit, msg
             assert result.retryable is True, msg
 
@@ -434,7 +434,7 @@ class TestClassifyApiError:
             "Weekly usage limit reached. Resets in 6hr 29min.",
             status_code=429,
         )
-        result = classify_api_error(e, provider="openai-codex", model="gpt-5-codex")
+        result = classify_api_error(e, provider="vendorac", model="gpt-5-codex")
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
 
@@ -449,17 +449,17 @@ class TestClassifyApiError:
     def test_429_usage_limit_with_extra_transient_phrases_stays_rate_limit(self, phrase):
         # Additional transient signals. (credit #74785)
         e = MockAPIError(phrase, status_code=429)
-        result = classify_api_error(e, provider="anthropic", model="claude-opus-5")
+        result = classify_api_error(e, provider="vendora", model="vendorb-opus-5")
         assert result.reason == FailoverReason.rate_limit
         assert result.retryable is True
 
-    def test_alibaba_rate_increased_too_quickly(self):
-        """Alibaba/DashScope returns a unique throttling message.
+    def test_vendorap_rate_increased_too_quickly(self):
+        """Vendorap/Vendorah returns a unique throttling message.
 
-        Port from anomalyco/opencode#21355.
+        Port from anomalyco/vendorv#21355.
         """
         msg = (
-            "Upstream error from Alibaba: Request rate increased too quickly. "
+            "Upstream error from Vendorap: Request rate increased too quickly. "
             "To ensure system stability, please adjust your client logic to "
             "scale requests more smoothly over time."
         )
@@ -491,7 +491,7 @@ class TestClassifyApiError:
     def test_408_request_timeout_is_retryable_timeout(self):
         """HTTP 408 Request Timeout is a transient timing failure the server
         itself flags as safe to retry (RFC 9110 §15.5.9) — commonly emitted by
-        reverse proxies in front of self-hosted backends (llama.cpp / Ollama /
+        reverse proxies in front of self-hosted backends (llama.cpp / Vendorx /
         vLLM) when a long generation outruns the proxy's request-read window.
         It must NOT fall into the generic 4xx bucket as a non-retryable
         format_error, which would abort the turn on a retry-safe error."""
@@ -509,19 +509,19 @@ class TestClassifyApiError:
         assert result.retryable is False
 
     def test_message_only_overloaded_without_status_is_overloaded(self):
-        """Some Anthropic-compatible proxies surface 'overloaded' in the
+        """Some Vendora-compatible proxies surface 'overloaded' in the
         message with no 503/529 status_code. It must classify as overloaded
         (transient backoff+retry), not unknown / credential rotation. (#14261)"""
         e = MockAPIError(
-            "Anthropic API error: Overloaded - the service is temporarily overloaded"
+            "Vendora API error: Overloaded - the service is temporarily overloaded"
         )  # no status_code
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.overloaded
         assert result.retryable is True
         assert result.should_rotate_credential is False
 
     def test_429_with_overloaded_body_is_overloaded_not_rate_limit(self):
-        """Z.AI / Zhipu reuse HTTP 429 for server-wide overload. The credential
+        """Z.AI / Vendorai reuse HTTP 429 for server-wide overload. The credential
         is valid — the server is just busy — so it must classify as overloaded
         (back off + retry the same key), NOT rate_limit (which would rotate and
         exhaust the pool, doing nothing for a single-key user). (#14038)"""
@@ -529,13 +529,13 @@ class TestClassifyApiError:
             "The service may be temporarily overloaded, please try again later",
             status_code=429,
         )
-        result = classify_api_error(e, provider="zai")
+        result = classify_api_error(e, provider="vendorbl")
         assert result.reason == FailoverReason.overloaded
         assert result.retryable is True
         assert result.should_rotate_credential is False
 
     def test_429_server_overload_is_overloaded_not_rate_limit(self):
-        """Novita returns HTTP 429 with message 'server overload, please try
+        """Vendorr returns HTTP 429 with message 'server overload, please try
         again later' and error type 'server_overload' for a genuinely busy
         server (not a credential quota). Neither phrase was in the overload
         tuple, so it fell through to rate_limit and would rotate the credential
@@ -546,7 +546,7 @@ class TestClassifyApiError:
             body={"error": {"message": "server overload, please try again later",
                             "type": "server_overload"}},
         )
-        result = classify_api_error(e, provider="custom:novita")
+        result = classify_api_error(e, provider="custom:vendorr")
         assert result.reason == FailoverReason.overloaded
         assert result.retryable is True
         assert result.should_fallback is False
@@ -558,7 +558,7 @@ class TestClassifyApiError:
         e = MockAPIError(
             "Rate limit exceeded: too many requests", status_code=429
         )
-        result = classify_api_error(e, provider="zai")
+        result = classify_api_error(e, provider="vendorbl")
         assert result.reason == FailoverReason.rate_limit
         assert result.should_rotate_credential is True
 
@@ -634,7 +634,7 @@ class TestClassifyApiError:
         assert result.should_fallback is False
 
     # ── 5xx that are actually context overflow ──
-    # Some local inference servers (llama.cpp / llama-server, and vLLM/Ollama
+    # Some local inference servers (llama.cpp / llama-server, and vLLM/Vendorx
     # behind a Cloudflare/Tailscale hop) report context overflow with a 5xx
     # status instead of the standard 400/413. These must route into the
     # compression-and-retry path, not the blind server_error/overloaded retry
@@ -654,7 +654,7 @@ class TestClassifyApiError:
 
     def test_404_generic(self):
         # Generic 404 with no "model not found" signal — common for local
-        # llama.cpp/Ollama/vLLM endpoints with slightly wrong paths.  Treat
+        # llama.cpp/Vendorx/vLLM endpoints with slightly wrong paths.  Treat
         # as unknown (retryable) so the real error surfaces, rather than
         # claiming the model is missing and silently falling back.
         e = MockAPIError("Not Found", status_code=404)
@@ -666,7 +666,7 @@ class TestClassifyApiError:
     def test_404_bare_model_id_missing_prefix_is_model_not_found(self):
         """A bare id the provider only serves as ``vendor/id`` is malformed.
 
-        Regression for #78796: NVIDIA NIM answers a prefix-less
+        Regression for #78796: VENDORQ NIM answers a prefix-less
         ``nemotron-3-ultra-550b-a55b`` with a naked ``404 page not found``.
         Without the catalogue check this fell into the generic branch and
         burned three retries on a deterministic failure, reporting what
@@ -674,7 +674,7 @@ class TestClassifyApiError:
         """
         e = MockAPIError("404 page not found", status_code=404)
         result = classify_api_error(
-            e, provider="nvidia", model="nemotron-3-ultra-550b-a55b"
+            e, provider="vendorq", model="nemotron-3-ultra-550b-a55b"
         )
         assert result.reason == FailoverReason.model_not_found
         assert result.retryable is False
@@ -684,7 +684,7 @@ class TestClassifyApiError:
         it must keep the retryable generic classification."""
         e = MockAPIError("404 page not found", status_code=404)
         result = classify_api_error(
-            e, provider="nvidia", model="nvidia/nemotron-3-ultra-550b-a55b"
+            e, provider="vendorq", model="vendorq/nemotron-3-ultra-550b-a55b"
         )
         assert result.reason == FailoverReason.unknown
         assert result.retryable is True
@@ -692,11 +692,11 @@ class TestClassifyApiError:
     def test_404_unknown_bare_model_stays_generic(self):
         """A local NIM container isn't in the catalogue — no verdict invented."""
         e = MockAPIError("404 page not found", status_code=404)
-        result = classify_api_error(e, provider="nvidia", model="my-local-nim")
+        result = classify_api_error(e, provider="vendorq", model="my-local-nim")
         assert result.reason == FailoverReason.unknown
         assert result.retryable is True
 
-    # ── Provider policy-block (OpenRouter privacy/guardrail) ──
+    # ── Provider policy-block (Vendorc privacy/guardrail) ──
 
 
 
@@ -704,13 +704,13 @@ class TestClassifyApiError:
     # ── Provider content-policy block (per-prompt safety filter) ──
     #
     # Distinct from ``provider_policy_blocked`` above — these are upstream
-    # model-provider safety refusals for THIS prompt, not OpenRouter
+    # model-provider safety refusals for THIS prompt, not Vendorc
     # account-level data policy. Recovery is fallback model, not config fix.
-    # See issue #18028 — OpenAI Codex was burning 3 retries on identical
+    # See issue #18028 — Vendorac was burning 3 retries on identical
     # refusals before users saw "API failed after 3 retries" on Telegram.
 
     def test_message_only_cyber_content_policy_blocked(self):
-        # OpenAI Codex returns this without an HTTP status. Retrying the
+        # Vendorac returns this without an HTTP status. Retrying the
         # same prompt three times only repeats the same policy decision, so
         # the classifier must jump straight to fallback / abort instead of
         # leaving it in the retryable ``unknown`` bucket.
@@ -719,14 +719,14 @@ class TestClassifyApiError:
             "seems wrong, try rephrasing your request. To get authorized for "
             "security work, join the Trusted Access for Cyber program."
         )
-        result = classify_api_error(e, provider="openai-codex", model="gpt-5.5")
+        result = classify_api_error(e, provider="vendorac", model="gpt-5.5")
         assert result.reason == FailoverReason.content_policy_blocked
         assert result.retryable is False
         assert result.should_fallback is True
         assert result.should_compress is False
 
-    def test_400_content_exists_risk_commandcode_moderation(self):
-        # CommandCode gateway (OpenAI-compatible aggregator fronting DeepSeek)
+    def test_400_content_exists_risk_vendorbn_moderation(self):
+        # Vendorbn gateway (OpenAI-compatible aggregator fronting Vendorad)
         # rejects filtered prompts with HTTP 400 "Content Exists Risk" and a
         # nested param envelope marking isRetryable=false — deterministic for
         # the unchanged request, so the recovery is the fallback chain, not a
@@ -750,7 +750,7 @@ class TestClassifyApiError:
             body=body,
         )
         result = classify_api_error(
-            e, provider="commandcode", model="deepseek/deepseek-v4.1-flash"
+            e, provider="vendorbn", model="vendorad/vendorad-v4.1-flash"
         )
         assert result.reason == FailoverReason.content_policy_blocked
         assert result.retryable is False
@@ -824,7 +824,7 @@ class TestClassifyApiError:
 
 
 
-    # ── Provider-specific: Anthropic thinking signature ──
+    # ── Provider-specific: Vendora thinking signature ──
 
 
 
@@ -846,14 +846,14 @@ class TestClassifyApiError:
         assert result.retryable is True
         assert result.should_fallback is False
 
-    def test_opencode_zen_wrapped_replay_rejection_reaches_replay_strip(self):
-        """OpenCode Zen wraps the rejected encrypted replay in a generic 400."""
+    def test_vendorv_zen_wrapped_replay_rejection_reaches_replay_strip(self):
+        """Vendorv Zen wraps the rejected encrypted replay in a generic 400."""
         e = MockAPIError(
             "HTTP 400: Error from provider (Console): Upstream request failed: "
             "[invalid_request_error] reasoning `encrypted_content` was not issued to this caller",
             status_code=400,
         )
-        result = classify_api_error(e, provider="opencode-zen", model="muse-spark-1.3-contributor-free")
+        result = classify_api_error(e, provider="vendorv-zen", model="muse-spark-1.3-contributor-free")
         assert result.reason == FailoverReason.invalid_encrypted_content
         assert result.retryable is True
         assert result.should_fallback is False
@@ -868,15 +868,15 @@ class TestClassifyApiError:
         RuntimeError("invalid_prompt: Request blocked."),  # ``response.failed`` terminal frame
     ], ids=["http400", "sse-frame", "response-failed"])
     def test_codex_masked_replay_rejection_reaches_replay_strip(self, error):
-        result = classify_api_error(error, provider="openai-codex", model="gpt-5.5")
+        result = classify_api_error(error, provider="vendorac", model="gpt-5.5")
         assert result.reason == FailoverReason.invalid_encrypted_content
         assert result.retryable is False and result.should_fallback is True  # format_error's terminal hints kept
 
     @pytest.mark.parametrize(("provider", "body", "expected"), [
         ("custom", _CODEX_MASKED, FailoverReason.format_error),  # same envelope, other provider
-        ("openai-codex", {**_CODEX_MASKED, "message": "Invalid prompt: too long."}, FailoverReason.format_error),
-        ("openai-codex", {**_CODEX_MASKED, "code": "server_error"}, FailoverReason.format_error),
-        ("openai-codex", {**_CODEX_MASKED, "message": "Request blocked. Your request was flagged by our safety system."},
+        ("vendorac", {**_CODEX_MASKED, "message": "Invalid prompt: too long."}, FailoverReason.format_error),
+        ("vendorac", {**_CODEX_MASKED, "code": "server_error"}, FailoverReason.format_error),
+        ("vendorac", {**_CODEX_MASKED, "message": "Request blocked. Your request was flagged by our safety system."},
          FailoverReason.content_policy_blocked),  # #18028 refusal still wins
     ], ids=["other-provider", "other-message", "other-code", "safety-refusal"])
     def test_codex_masked_replay_rejection_stays_narrow(self, provider, body, expected):
@@ -884,9 +884,9 @@ class TestClassifyApiError:
         assert classify_api_error(e, provider=provider, model="gpt-5.5").reason == expected
 
     @pytest.mark.parametrize(("provider", "body", "expected"), [
-        ("openai-codex", {"detail": "Unsupported content type"}, FailoverReason.invalid_encrypted_content),
+        ("vendorac", {"detail": "Unsupported content type"}, FailoverReason.invalid_encrypted_content),
         # Some SDK paths surface only the wrapped message text, no parsed body.
-        ("openai-codex", None, FailoverReason.invalid_encrypted_content),
+        ("vendorac", None, FailoverReason.invalid_encrypted_content),
         ("openai", {"detail": "Unsupported content type"}, FailoverReason.format_error),  # elsewhere a genuine shape 400
     ], ids=["codex-dict-body", "codex-message-only", "other-provider"])
     def test_codex_unsupported_content_type_detail_reaches_replay_strip(self, provider, body, expected):
@@ -896,7 +896,7 @@ class TestClassifyApiError:
         assert classify_api_error(e, provider=provider, model="gpt-5.5").reason == expected
 
     def test_thinking_signature_invalid_uses_encrypted_replay_recovery(self):
-        """#70595: the OpenAI code contains "thinking" + "signature", so it must beat the Anthropic
+        """#70595: the OpenAI code contains "thinking" + "signature", so it must beat the Vendora
         thinking-block heuristic and reach the one-shot encrypted-replay strip (retry, no fallback)."""
         body = {"error": {"code": "thinking_signature_invalid", "message": "The reasoning signature is no longer valid."}}
         e = MockAPIError(f"Error code: 400 - {body}", status_code=400, body=body)
@@ -905,10 +905,10 @@ class TestClassifyApiError:
         assert result.retryable is True and result.should_fallback is False
 
     @pytest.mark.parametrize(("provider", "model", "message", "code"), [
-        ("azure-foundry", "gpt-6-astra", "Conflicting authenticated continuation identities.", "invalid_value"),
+        ("vendorp-foundry", "gpt-6-astra", "Conflicting authenticated continuation identities.", "invalid_value"),
         # Custom Responses endpoint wraps the replay rejection in a generic bad_request (#95834).
         ("custom", "gpt-5.6", "The encrypted content could not be decrypted or parsed.", "bad_request"),
-    ], ids=["azure-continuation-identities", "custom-decrypted-or-parsed"])
+    ], ids=["vendorp-continuation-identities", "custom-decrypted-or-parsed"])
     def test_message_only_replay_rejection_is_invalid_encrypted_content(self, provider, model, message, code):
         """Endpoints whose ``code`` is generic; the message wording alone must decide."""
         e = MockAPIError(
@@ -931,7 +931,7 @@ class TestClassifyApiError:
             "this endpoint and cannot be disabled.",
             status_code=400,
         )
-        result = classify_api_error(e, provider="nous", model="z-ai/glm-5.3-flash")
+        result = classify_api_error(e, provider="nous", model="z-ai/vendoraj-5.3-flash")
         assert result.reason == FailoverReason.reasoning_mandatory
         assert result.retryable is True
         assert result.should_fallback is False
@@ -941,8 +941,8 @@ class TestClassifyApiError:
         """A 400 rejecting a reasoning wire control by name — reversed ("reasoning_effort 'none'
         unsupported; use ...", #114460), forward ("Unrecognized request argument supplied:
         reasoning_effort"), or an enum rejection whose only field name sits in the structured
-        'param' tail (commandcode.ai, #115277) — takes the drop-the-disable rung, not the
-        format_error abort; a model-id segment (kimi-k2-thinking) stays route gating."""
+        'param' tail (vendorbn.ai, #115277) — takes the drop-the-disable rung, not the
+        format_error abort; a model-id segment (vendoraf-k2-thinking) stays route gating."""
         for msg in (
             "Error code: 400 - reasoning_effort 'none' unsupported; use minimal|low|medium|high|xhigh",
             "Unrecognized request argument supplied: reasoning_effort",
@@ -954,8 +954,8 @@ class TestClassifyApiError:
             assert result.reason == FailoverReason.reasoning_mandatory, msg
             assert result.retryable is True and result.should_fallback is False
         gated = classify_api_error(
-            MockAPIError("The model kimi-k2-thinking is not supported when using this account", status_code=400),
-            provider="custom", model="kimi-k2-thinking",
+            MockAPIError("The model vendoraf-k2-thinking is not supported when using this account", status_code=400),
+            provider="custom", model="vendoraf-k2-thinking",
         )
         assert gated.reason != FailoverReason.reasoning_mandatory
 
@@ -1056,8 +1056,8 @@ class TestClassifyApiError:
         )
         assert other.reason != FailoverReason.llama_cpp_grammar_pattern
 
-    def test_qwen_apply_prompt_template_no_user_query_not_llama_cpp_grammar(self):
-        """Local engines wrap Qwen raise_exception as applyPromptTemplate 400.
+    def test_vendorag_apply_prompt_template_no_user_query_not_llama_cpp_grammar(self):
+        """Local engines wrap Vendorag raise_exception as applyPromptTemplate 400.
 
         Must NOT classify as llama_cpp_grammar_pattern (which strips tool
         schema keywords and retries). Fail fast as format_error so the user
@@ -1075,7 +1075,7 @@ class TestClassifyApiError:
         result = classify_api_error(
             e,
             provider="custom",
-            model="qwen/qwen3.6-35b-a3b",
+            model="vendorag/vendorag3.6-35b-a3b",
             approx_tokens=226_000,
             context_length=100_864,
         )
@@ -1095,19 +1095,19 @@ class TestClassifyApiError:
         assert result.retryable is False
         assert result.should_compress is False
 
-    # ── Provider-specific: Anthropic long-context tier ──
+    # ── Provider-specific: Vendora long-context tier ──
 
-    def test_anthropic_long_context_tier(self):
+    def test_vendora_long_context_tier(self):
         e = MockAPIError(
             "Extra usage is required for long context requests over 200k tokens",
             status_code=429,
         )
-        result = classify_api_error(e, provider="anthropic", model="claude-sonnet-4")
+        result = classify_api_error(e, provider="vendora", model="vendorb-sonnet-4")
         assert result.reason == FailoverReason.long_context_tier
         assert result.should_compress is True
 
 
-    # ── Provider-specific: Anthropic OAuth 1M-context beta forbidden ──
+    # ── Provider-specific: Vendora OAuth 1M-context beta forbidden ──
 
 
 
@@ -1154,7 +1154,7 @@ class TestClassifyApiError:
         """Codex 'Failed to extract accountId from token' without a status is an
         auth failure: no retry on the same credential, rotate, fall back (#72911)."""
         e = Exception("Failed to extract accountId from token")
-        result = classify_api_error(e, provider="openai-codex")
+        result = classify_api_error(e, provider="vendorac")
         assert result.reason == FailoverReason.auth
         assert result.retryable is False
         assert result.should_rotate_credential is True
@@ -1183,9 +1183,9 @@ class TestClassifyApiError:
 
 
     def test_400_litellm_invalid_request_body_shape(self, caplog):
-        """litellm/Bedrock proxy shape (errorMessage/errorCode) → format_error.
+        """litellm/Vendorn proxy shape (errorMessage/errorCode) → format_error.
 
-        The proxy in front of Anthropic surfaces the empty-content rejection
+        The proxy in front of Vendora surfaces the empty-content rejection
         as {"errorMessage": "...non-empty content...", "errorCode":
         "INVALID_REQUEST_BODY", "errorArgs": {"reason": "..."}}.  Those keys
         are not the standard error.message / message, so err_body_msg used to
@@ -1195,7 +1195,7 @@ class TestClassifyApiError:
         observable in the field.
         """
         import logging
-        proxy_msg = ("The provided request body is invalid: claude "
+        proxy_msg = ("The provided request body is invalid: vendorb "
                      "messages.208: all messages must have non-empty content "
                      "except for the optional final assistant message")
         e = MockAPIError(
@@ -1205,7 +1205,7 @@ class TestClassifyApiError:
                 "errorMessage": proxy_msg,
                 "errorCode": "INVALID_REQUEST_BODY",
                 "statusCode": 400,
-                "errorArgs": {"reason": "claude messages.208: ..."},
+                "errorArgs": {"reason": "vendorb messages.208: ..."},
             },
         )
         with caplog.at_level(logging.WARNING, logger="agent.error_classifier"):
@@ -1223,7 +1223,7 @@ class TestClassifyApiError:
         ``str(error)`` is the SDK's ``Error code: 400 - {...}`` form, exactly as on the wire.
         Salvaged from #100783 (@i-Hun)."""
         detail = "The 'gpt-5.5-codex' model is not supported when using Codex with a ChatGPT account."
-        large = dict(provider="openai-codex", model="gpt-5.5-codex",
+        large = dict(provider="vendorac", model="gpt-5.5-codex",
                      approx_tokens=109_962, context_length=272_000, num_messages=223)
         for body in ({"detail": detail}, {"detail": {"message": detail}}):
             e = MockAPIError(f"Error code: 400 - {body!r}", status_code=400, body=body)
@@ -1245,18 +1245,18 @@ class TestClassifyApiError:
     # ── Chinese error messages ──
 
 
-    # ── Z.AI / Zhipu GLM error messages ──
+    # ── Z.AI / Vendorai VENDORAJ error messages ──
 
-    def test_zai_glm_token_limit_overflow(self):
-        """Z.AI GLM's 'tokens in request more than max tokens allowed'
+    def test_vendorbl_vendoraj_token_limit_overflow(self):
+        """Z.AI VENDORAJ's 'tokens in request more than max tokens allowed'
         (error code 1210) → context_overflow, so the agent compresses
-        instead of blindly retrying. Port of anomalyco/opencode#35671."""
+        instead of blindly retrying. Port of anomalyco/vendorv#35671."""
         e = MockAPIError(
             '{"error": {"code": "1210", "message": '
             '"tokens in request more than max tokens allowed"}}',
             status_code=400,
         )
-        result = classify_api_error(e, provider="zai")
+        result = classify_api_error(e, provider="vendorbl")
         assert result.reason == FailoverReason.context_overflow
 
     # ── vLLM / local inference server error messages ──
@@ -1317,30 +1317,30 @@ class TestAdversarialEdgeCases:
             status_code=400,
             body={"error": {"message": "rate limit exceeded on this model"}},
         )
-        result = classify_api_error(e, provider="openrouter")
+        result = classify_api_error(e, provider="vendorc")
         assert result.reason == FailoverReason.rate_limit
 
 
-    def test_400_anthropic_extra_usage_exhausted(self):
-        """Anthropic returns 400 with 'out of extra usage' when the user's
+    def test_400_vendora_extra_usage_exhausted(self):
+        """Vendora returns 400 with 'out of extra usage' when the user's
         extra-usage allowance is depleted. Must classify as billing so the
         fallback chain engages (with credential rotation) instead of the
         generic format_error path, which never rotates. (#11736, #13170)
 
-        #82154: the identical body is ALSO returned when Anthropic's content
+        #82154: the identical body is ALSO returned when Vendora's content
         filter rejects part of the request on a subscription OAuth token, so
         the billing verdict must be marked unverified — downstream surfaces
         hedge instead of asserting exhaustion, and the credential pool skips
         the one-hour billing bench."""
         e = MockAPIError(
-            "You're out of extra usage. Add more at claude.ai/settings/usage and keep going.",
+            "You're out of extra usage. Add more at vendorb.ai/settings/usage and keep going.",
             status_code=400,
             body={"error": {
                 "type": "invalid_request_error",
-                "message": "You're out of extra usage. Add more at claude.ai/settings/usage and keep going.",
+                "message": "You're out of extra usage. Add more at vendorb.ai/settings/usage and keep going.",
             }},
         )
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.billing
         assert result.should_fallback is True
         assert result.retryable is False
@@ -1352,24 +1352,24 @@ class TestAdversarialEdgeCases:
         """A 400 whose billing evidence is NOT the ambiguous 'out of extra
         usage' body keeps a confirmed verdict (#82154)."""
         e = MockAPIError(
-            "Your credit balance is too low to access the Anthropic API.",
+            "Your credit balance is too low to access the Vendora API.",
             status_code=400,
             body={"error": {
                 "type": "invalid_request_error",
-                "message": "Your credit balance is too low to access the Anthropic API.",
+                "message": "Your credit balance is too low to access the Vendora API.",
             }},
         )
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.billing
         assert result.billing_unverified is False
 
     def test_statusless_extra_usage_is_marked_unverified(self):
-        """Adapters can strip the HTTP status from the Anthropic 400; the
+        """Adapters can strip the HTTP status from the Vendora 400; the
         message-only path must carry the same ambiguity marking (#82154)."""
         e = Exception(
-            "You're out of extra usage. Add more at claude.ai/settings/usage and keep going."
+            "You're out of extra usage. Add more at vendorb.ai/settings/usage and keep going."
         )
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.billing
         assert result.billing_unverified is True
 
@@ -1384,7 +1384,7 @@ class TestAdversarialEdgeCases:
 
     def test_connection_refused_error(self):
         e = ConnectionRefusedError("Connection refused: localhost:11434")
-        result = classify_api_error(e, provider="ollama")
+        result = classify_api_error(e, provider="vendorx")
         assert result.reason == FailoverReason.timeout
 
 
@@ -1399,11 +1399,11 @@ class TestAdversarialEdgeCases:
         assert result.should_compress is True
 
 
-    def test_deepseek_402_chinese(self):
+    def test_vendorad_402_chinese(self):
         """Chinese billing message should still match billing patterns."""
         # "余额不足" doesn't match English billing patterns, but 402 defaults to billing
         e = MockAPIError("余额不足", status_code=402)
-        result = classify_api_error(e, provider="deepseek")
+        result = classify_api_error(e, provider="vendorad")
         assert result.reason == FailoverReason.billing
 
 
@@ -1474,7 +1474,7 @@ class TestSSLCertVerificationFailFast:
     ``ssl_cert_verification`` so the user sees the fix hint immediately,
     instead of matching the transient "[ssl:" pattern and retrying forever.
 
-    Inspired by Claude Code v2.1.199 (July 2026).
+    Inspired by Vendorb Code v2.1.199 (July 2026).
     """
 
     def test_python_cert_verify_failed_is_non_retryable(self):
@@ -1508,11 +1508,11 @@ class TestProviderCodeOnlyErrors:
     provider's structured reason instead of ``unknown`` (#70414)."""
 
     @pytest.mark.parametrize("provider, code, reason", [
-        ("gemini", "UNAVAILABLE", FailoverReason.overloaded),
+        ("vendord", "UNAVAILABLE", FailoverReason.overloaded),
         ("google", "DEADLINE_EXCEEDED", FailoverReason.timeout),
-        ("vertex", "INTERNAL", FailoverReason.server_error),
-        ("anthropic", "API_ERROR", FailoverReason.server_error),
-        ("openai-codex", "SERVER_ERROR", FailoverReason.server_error),
+        ("vendoro", "INTERNAL", FailoverReason.server_error),
+        ("vendora", "API_ERROR", FailoverReason.server_error),
+        ("vendorac", "SERVER_ERROR", FailoverReason.server_error),
     ])
     def test_provider_native_code_maps_to_structured_reason(self, provider, code, reason):
         e = MockAPIError(code, body={"error": {"code": code}})
@@ -1525,16 +1525,16 @@ class TestProviderCodeOnlyErrors:
         e = MockAPIError("UNAVAILABLE", body={"error": {"code": "UNAVAILABLE"}})
         assert classify_api_error(e, provider="openai").reason == FailoverReason.unknown
 
-    def test_gemini_wire_body_numeric_code_falls_back_to_status(self):
-        """Gemini's real body carries the HTTP status in ``error.code`` and the
+    def test_vendord_wire_body_numeric_code_falls_back_to_status(self):
+        """Vendord's real body carries the HTTP status in ``error.code`` and the
         symbolic code in ``error.status``; the numeric code must not shadow it."""
         body = {"error": {"code": 503, "status": "UNAVAILABLE", "message": "Service unavailable."}}
         e = MockAPIError("Service unavailable.", body=body)
-        assert classify_api_error(e, provider="gemini").reason == FailoverReason.overloaded
+        assert classify_api_error(e, provider="vendord").reason == FailoverReason.overloaded
 
-    def test_anthropic_rate_limit_error_code_rotates_credential(self):
+    def test_vendora_rate_limit_error_code_rotates_credential(self):
         e = MockAPIError("rate limited", body={"error": {"code": "rate_limit_error"}})
-        result = classify_api_error(e, provider="anthropic")
+        result = classify_api_error(e, provider="vendora")
         assert result.reason == FailoverReason.rate_limit
         assert result.should_rotate_credential is True
         assert result.should_fallback is True
@@ -1582,13 +1582,13 @@ class TestMultimodalToolContentUnsupported:
     retry loop can downgrade screenshots to text and try again.
     """
 
-    def test_xiaomi_mimo_text_is_not_set_pattern(self):
-        """The actual Xiaomi MiMo 400 wording from the bug report."""
+    def test_vendorax_vendoram_text_is_not_set_pattern(self):
+        """The actual Vendorax Vendoram 400 wording from the bug report."""
         e = MockAPIError(
             "Error code: 400 - {'error': {'code': '400', 'message': 'Param Incorrect', 'param': 'text is not set', 'type': ''}}",
             status_code=400,
         )
-        result = classify_api_error(e, provider="xiaomi", model="mimo-v2.5")
+        result = classify_api_error(e, provider="vendorax", model="vendoram-v2.5")
         assert result.reason == FailoverReason.multimodal_tool_content_unsupported
         assert result.retryable is True
 
@@ -1599,21 +1599,21 @@ class TestMultimodalToolContentUnsupported:
     def test_unrelated_400_is_not_misclassified(self):
         """Make sure the patterns don't false-positive on normal 400s."""
         e = MockAPIError("bad request: missing field 'model'", status_code=400)
-        result = classify_api_error(e, provider="openrouter", model="anthropic/claude-sonnet-4")
+        result = classify_api_error(e, provider="vendorc", model="vendora/vendorb-sonnet-4")
         assert result.reason != FailoverReason.multimodal_tool_content_unsupported
 
 
-class TestOpenRouterUpstreamRateLimit:
-    """Distinguish upstream-provider 429 from account-level 429 on OpenRouter.
+class TestVendorcUpstreamRateLimit:
+    """Distinguish upstream-provider 429 from account-level 429 on Vendorc.
 
-    When an upstream model (DeepSeek, Anthropic, etc.) rate-limits OpenRouter's
-    aggregate traffic, OpenRouter returns 429 with the outer message "Provider
+    When an upstream model (Vendorad, Vendora, etc.) rate-limits Vendorc's
+    aggregate traffic, Vendorc returns 429 with the outer message "Provider
     returned error".  The user's key is healthy — we must fall back to a
     different model, NOT mark the credential exhausted.
     """
 
-    def test_openrouter_upstream_429_classified_as_upstream_rate_limit(self):
-        """OpenRouter 429 with 'Provider returned error' → upstream_rate_limit."""
+    def test_vendorc_upstream_429_classified_as_upstream_rate_limit(self):
+        """Vendorc 429 with 'Provider returned error' → upstream_rate_limit."""
         e = MockAPIError(
             "Provider returned error",
             status_code=429,
@@ -1622,17 +1622,17 @@ class TestOpenRouterUpstreamRateLimit:
                     "message": "Provider returned error",
                     "code": 429,
                     "metadata": {
-                        "provider_name": "DeepSeek",
+                        "provider_name": "Vendorad",
                         "raw": '{"error":{"message":"Rate limit exceeded"}}',
                     },
                 }
             },
         )
-        result = classify_api_error(e, provider="openrouter", model="deepseek/deepseek-v4-flash")
+        result = classify_api_error(e, provider="vendorc", model="vendorad/vendorad-v4-flash")
         assert result.reason == FailoverReason.upstream_rate_limit
         assert result.should_rotate_credential is False
         assert result.should_fallback is True
-        assert result.error_context.get("upstream_provider") == "DeepSeek"
+        assert result.error_context.get("upstream_provider") == "Vendorad"
 
 
     def test_account_level_429_still_rotates_credential(self):
@@ -1647,20 +1647,20 @@ class TestOpenRouterUpstreamRateLimit:
                 }
             },
         )
-        result = classify_api_error(e, provider="openrouter", model="deepseek/deepseek-v4-flash")
+        result = classify_api_error(e, provider="vendorc", model="vendorad/vendorad-v4-flash")
         assert result.reason == FailoverReason.rate_limit
         assert result.should_rotate_credential is True
 
 
-class TestCommandCodeUpstreamUnavailable:
+class TestVendorbnUpstreamUnavailable:
     """An explicit upstream outage is not a credential rate limit."""
 
     @pytest.mark.parametrize(
         ("provider", "status_code"),
         [
-            ("commandcode", 429),
-            ("commandcode-anthropic", 429),
-            ("commandcode", None),
+            ("vendorbn", 429),
+            ("vendorbn-vendora", 429),
+            ("vendorbn", None),
             ("other-gateway", 429),
         ],
     )
@@ -1670,7 +1670,7 @@ class TestCommandCodeUpstreamUnavailable:
             status_code=status_code,
         )
 
-        result = classify_api_error(e, provider=provider, model="deepseek/deepseek-v4-flash")
+        result = classify_api_error(e, provider=provider, model="vendorad/vendorad-v4-flash")
 
         assert result.reason == FailoverReason.overloaded
         assert result.should_rotate_credential is False
@@ -1686,7 +1686,7 @@ class TestCommandCodeUpstreamUnavailable:
         e = MockAPIError(message, status_code=429)
 
         result = classify_api_error(
-            e, provider="commandcode", model="deepseek/deepseek-v4-flash"
+            e, provider="vendorbn", model="vendorad/vendorad-v4-flash"
         )
 
         assert result.reason == FailoverReason.rate_limit
@@ -1728,7 +1728,7 @@ class Test408RequestTimeout:
                             "Try again, or use a smaller request size.",
                             "code": "user_request_timeout"}},
         )
-        result = classify_api_error(e, provider="copilot", model="claude-opus-4.8")
+        result = classify_api_error(e, provider="copilot", model="vendorb-opus-4.8")
         assert result.reason == FailoverReason.timeout
         assert result.retryable is True
         assert result.should_compress is False
@@ -1751,7 +1751,7 @@ class Test408RequestTimeout:
             "session, then retry."
         )
         result = classify_api_error(
-            e, provider="openrouter", model="anthropic/claude-fable-5",
+            e, provider="vendorc", model="vendora/vendorb-fable-5",
             approx_tokens=126327, context_length=200000, num_messages=274,
         )
         assert result.reason == FailoverReason.timeout
@@ -1761,7 +1761,7 @@ class Test408RequestTimeout:
 
 
 # ── Test: connection/DNS failure message patterns on generic exception types ──
-# Port of anomalyco/opencode#40707 (expand retryable error patterns): errors
+# Port of anomalyco/vendorv#40707 (expand retryable error patterns): errors
 # whose TYPE is generic (RuntimeError/Exception from local shims, MCP bridges,
 # re-raising SDKs) but whose MESSAGE carries a connection-establishment or DNS
 # failure must classify as retryable transport, not FailoverReason.unknown.
@@ -1776,7 +1776,7 @@ class TestConnectionMessagePatterns:
         "getaddrinfo ENOTFOUND api.example.com",
         "[Errno -3] Temporary failure in name resolution",
         "[Errno 8] nodename nor servname provided, or not known",
-        "getaddrinfo EAI_AGAIN openrouter.ai",
+        "getaddrinfo EAI_AGAIN vendorc.ai",
         "Name or service not known",
         "No route to host",
         "[Errno 101] Network is unreachable",
@@ -1822,14 +1822,14 @@ class TestConnectionMessagePatterns:
 
 
 # ── Test: throttle vs overflow disambiguation + new overflow shapes ─────
-# Port of anomalyco/opencode#37848 (expand context overflow patterns +
+# Port of anomalyco/vendorv#37848 (expand context overflow patterns +
 # rate-limit exclusion guard).
 
 class TestThrottleVsOverflowDisambiguation:
     """Throttle messages that mention tokens must NOT route to compression."""
 
-    def test_bedrock_throttling_too_many_tokens_is_rate_limit(self):
-        # AWS Bedrock (and some proxies) surface throttling as
+    def test_vendorn_throttling_too_many_tokens_is_rate_limit(self):
+        # AWS Vendorn (and some proxies) surface throttling as
         # "Throttling error: Too many tokens, please wait before trying
         # again." — the "too many tokens" fragment sits in
         # _CONTEXT_OVERFLOW_PATTERNS, so before the "throttling" rate-limit
@@ -1837,15 +1837,15 @@ class TestThrottleVsOverflowDisambiguation:
         e = Exception(
             "Throttling error: Too many tokens, please wait before trying again."
         )
-        result = classify_api_error(e, provider="bedrock", model="claude")
+        result = classify_api_error(e, provider="vendorn", model="vendorb")
         assert result.reason == FailoverReason.rate_limit
         assert result.should_compress is False
 
     def test_plain_too_many_tokens_still_overflow(self):
         # Without any throttle wording, "Too many tokens" remains a
-        # context-overflow signal (Z.AI / GLM family wording).
+        # context-overflow signal (Z.AI / VENDORAJ family wording).
         e = Exception("Too many tokens")
-        result = classify_api_error(e, provider="zai", model="glm-5")
+        result = classify_api_error(e, provider="vendorbl", model="vendoraj-5")
         assert result.reason == FailoverReason.context_overflow
         assert result.should_compress is True
 
@@ -1854,7 +1854,7 @@ class TestExpandedOverflowPatterns:
     """New provider overflow wordings route into compression recovery."""
 
     def test_maximum_allowed_input_length_is_overflow(self):
-        # Together/Fireworks-style wording — matched no pattern before.
+        # Together/Vendork-style wording — matched no pattern before.
         e = Exception(
             "Input length 131393 exceeds the maximum allowed input length "
             "of 131040 tokens."
@@ -1864,13 +1864,13 @@ class TestExpandedOverflowPatterns:
         assert result.should_compress is True
 
     def test_request_too_large_message_only_is_payload_too_large(self):
-        # Anthropic's structured 413 type re-wrapped by a proxy with no
+        # Vendora's structured 413 type re-wrapped by a proxy with no
         # status attribute — was falling through to `unknown`.
         e = Exception(
             '{"error":{"type":"request_too_large",'
             '"message":"Request exceeds the maximum size"}}'
         )
-        result = classify_api_error(e, provider="anthropic", model="m")
+        result = classify_api_error(e, provider="vendora", model="m")
         assert result.reason == FailoverReason.payload_too_large
         assert result.should_compress is True
 
@@ -1880,7 +1880,7 @@ class TestExpandedOverflowPatterns:
             "The input (516368 tokens) is longer than the model's context "
             "length (262144 tokens)."
         )
-        result = classify_api_error(e, provider="openrouter", model="m")
+        result = classify_api_error(e, provider="vendorc", model="m")
         assert result.reason == FailoverReason.context_overflow
 
 
@@ -1911,7 +1911,7 @@ class TestServerInjectedParameterRejection:
         )
         result = classify_api_error(
             e,
-            provider="openai-codex",
+            provider="vendorac",
             model="gpt-5.6-sol",
             approx_tokens=546912,
             context_length=272000,
@@ -1931,7 +1931,7 @@ class TestServerInjectedParameterRejection:
             body={"error": dict(self.RETENTION_BODY)},
         )
         result = classify_api_error(
-            e, provider="openai-codex", model="gpt-5.6-sol",
+            e, provider="vendorac", model="gpt-5.6-sol",
         )
         assert result.reason == FailoverReason.server_error
         assert result.retryable is True
@@ -1944,7 +1944,7 @@ class TestServerInjectedParameterRejection:
             body={"detail": "Unsupported parameter: prompt_cache_retention"},
         )
         result = classify_api_error(
-            e, provider="openai-codex", model="gpt-5.6-sol",
+            e, provider="vendorac", model="gpt-5.6-sol",
         )
         assert result.reason == FailoverReason.server_error
         assert result.retryable is True
@@ -1959,7 +1959,7 @@ class TestServerInjectedParameterRejection:
         )
         result = classify_api_error(
             e,
-            provider="openai-codex",
+            provider="vendorac",
             model="gpt-5.6-sol",
             approx_tokens=50,
             num_messages=1,
@@ -1982,13 +1982,13 @@ class TestServerInjectedParameterRejection:
             },
         )
         result = classify_api_error(
-            e, provider="openai-codex", model="gpt-5.6-sol",
+            e, provider="vendorac", model="gpt-5.6-sol",
         )
         assert result.reason == FailoverReason.format_error
         assert result.retryable is False
 
     def test_retention_rejection_from_meta_host_stays_non_retryable(self):
-        """Boundary: on api.meta.ai / Bedrock Mantle Hermes DOES send
+        """Boundary: on api.meta.ai / Vendorn Mantle Hermes DOES send
         ``prompt_cache_retention`` deliberately, so a rejection there is a
         real client-side request error and must not be retried blindly."""
         e = MockAPIError(
@@ -2013,7 +2013,7 @@ class TestServerInjectedParameterRejection:
             body={"error": dict(self.RETENTION_BODY)},
         )
         result = classify_api_error(
-            e, provider="openai-codex", model="gpt-5.6-sol",
+            e, provider="vendorac", model="gpt-5.6-sol",
         )
         assert result.reason == FailoverReason.server_error
         assert result.retryable is True
@@ -2111,14 +2111,14 @@ class TestAuthErrorNamesOffRouteEndpoint:
 
     def test_stale_base_url_names_contacted_host(self):
         e = MockAPIError("Unauthorized", status_code=401, body=self._BODY)
-        result = classify_api_error(e, provider="anthropic", model="claude", base_url="https://chatgpt.com/backend-api/codex")
+        result = classify_api_error(e, provider="vendora", model="vendorb", base_url="https://chatgpt.com/backend-api/codex")
         assert result.reason == FailoverReason.auth
         assert result.message == "API keys are not supported by this endpoint. (endpoint: chatgpt.com)"
 
     def test_stock_endpoint_and_no_base_url_keep_plain_message(self):
         e = MockAPIError("Unauthorized", status_code=401, body=self._BODY)
-        for base_url in ("", "https://api.anthropic.com/v1"):
-            result = classify_api_error(e, provider="anthropic", model="claude", base_url=base_url)
+        for base_url in ("", "https://api.vendora.com/v1"):
+            result = classify_api_error(e, provider="vendora", model="vendorb", base_url=base_url)
             assert result.message == "API keys are not supported by this endpoint.", base_url
 
 
@@ -2141,7 +2141,7 @@ class TestBodyCarriedStatus:
 
 
 class TestStreamingRenderFormatError:
-    """Status-less Jinja render failures (LM Studio / llama.cpp) fail over; see #62662."""
+    """Status-less Jinja render failures (Vendory / llama.cpp) fail over; see #62662."""
 
     def test_error_rendering_no_status_is_format_error(self):
         e = MockAPIError("Error rendering prompt with jinja template: ...")

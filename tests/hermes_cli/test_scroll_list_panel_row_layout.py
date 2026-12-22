@@ -30,7 +30,7 @@ def _render(labels, selected, *, indent="  ", min_width=46, max_width=84, title=
 
 
 def test_long_model_id_stays_on_the_cursor_row_and_keeps_its_indent():
-    labels = ["root4k/Huihui-Qwen3.6-35B-A3B-abliterated-oQ4e-mtp", LONG_LABEL, "← Back", "Cancel"]
+    labels = ["root4k/Huihui-Vendorag3.6-35B-A3B-abliterated-oQ4e-mtp", LONG_LABEL, "← Back", "Cancel"]
     body = _panel_box_width(PICKER_TITLE, [HINT] + labels, min_width=46, max_width=84) - 2
 
     selected = [r.rstrip() for r in _render(labels, 1)]

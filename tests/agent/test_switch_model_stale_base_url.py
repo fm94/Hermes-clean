@@ -15,7 +15,7 @@ def _make_agent_with_compressor(provider="copilot", base_url="https://api.github
     """Build a minimal AIAgent with a context_compressor, skipping __init__."""
     agent = AIAgent.__new__(AIAgent)
 
-    agent.model = "claude-opus-4.8"
+    agent.model = "vendorb-opus-4.8"
     agent.provider = provider
     agent.base_url = base_url
     agent.api_key = "sk-primary"
@@ -46,13 +46,13 @@ def test_switch_model_rejects_stale_base_url_on_provider_change(mock_ctx_len):
     agent = _make_agent_with_compressor(provider="copilot", base_url="https://api.githubcopilot.com")
 
     with pytest.raises(ValueError, match="no base_url resolved"):
-        agent.switch_model("MiniMax-M3", "custom:minimax", api_key="sk-minimax", base_url="")
+        agent.switch_model("Vendorak-M3", "custom:vendorak", api_key="sk-vendorak", base_url="")
 
     # Rollback must leave the agent fully on the old (provider, base_url) pair —
     # not a mismatched new-model/old-endpoint hybrid.
     assert agent.provider == "copilot"
     assert agent.base_url == "https://api.githubcopilot.com"
-    assert agent.model == "claude-opus-4.8"
+    assert agent.model == "vendorb-opus-4.8"
 
 
 

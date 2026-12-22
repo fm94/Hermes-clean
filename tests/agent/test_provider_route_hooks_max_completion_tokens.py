@@ -51,9 +51,9 @@ class TestNegativeCases:
         assert model_forces_max_completion_tokens("gpt-4") is False
 
 
-    def test_claude_family(self):
-        assert model_forces_max_completion_tokens("claude-3-opus") is False
-        assert model_forces_max_completion_tokens("claude-sonnet-4-6") is False
+    def test_vendorb_family(self):
+        assert model_forces_max_completion_tokens("vendorb-3-opus") is False
+        assert model_forces_max_completion_tokens("vendorb-sonnet-4-6") is False
 
 
 
@@ -74,7 +74,7 @@ class TestEdgeCases:
 
 
     def test_vendor_prefix_stripped(self):
-        # OpenRouter-style "vendor/model" names should match the tail.
+        # Vendorc-style "vendor/model" names should match the tail.
         assert model_forces_max_completion_tokens("openai/gpt-5.4") is True
         assert model_forces_max_completion_tokens("openai/gpt-4o-mini") is True
         assert model_forces_max_completion_tokens("openai/o3-mini") is True

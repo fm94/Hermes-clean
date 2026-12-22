@@ -53,7 +53,7 @@ def _make_real_child():
     ):
         child = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             max_iterations=10,
             quiet_mode=True,
             skip_context_files=True,

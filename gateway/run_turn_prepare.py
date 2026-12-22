@@ -119,7 +119,7 @@ def _recover_or_remember_model(runner, skey, model):
     return model
 
 
-_MANAGED_OAUTH_AUTH_TYPES = frozenset({"oauth_external", "oauth_device_code", "oauth_minimax"})
+_MANAGED_OAUTH_AUTH_TYPES = frozenset({"oauth_external", "oauth_device_code", "oauth_vendorak"})
 
 
 def _oauth_registry_row(provider: str):
@@ -142,23 +142,23 @@ def _managed_oauth_env_host(provider: str, base_url_env_var: Optional[str] = Non
     from agent.secret_scope import get_secret_str
     from hermes_cli.auth_constants import OAUTH_BASE_URL_ENV_VARS
 
-    if provider == "xai-oauth":
-        from hermes_cli.auth_xai import DEFAULT_XAI_OAUTH_BASE_URL, _xai_validate_inference_base_url
+    if provider == "vendorf-oauth":
+        from hermes_cli.auth_vendorf import DEFAULT_VENDORF_OAUTH_BASE_URL, _vendorf_validate_inference_base_url
 
-        raw = get_secret_str("HERMES_XAI_BASE_URL", "").strip() or get_secret_str("XAI_BASE_URL", "").strip()
-        return _xai_validate_inference_base_url(raw, fallback=DEFAULT_XAI_OAUTH_BASE_URL)
+        raw = get_secret_str("HERMES_VENDORF_BASE_URL", "").strip() or get_secret_str("VENDORF_BASE_URL", "").strip()
+        return _vendorf_validate_inference_base_url(raw, fallback=DEFAULT_VENDORF_OAUTH_BASE_URL)
     env_var = base_url_env_var or OAUTH_BASE_URL_ENV_VARS.get(provider)
     return get_secret_str(env_var, "").strip() if env_var else ""
 
 
 def _session_override_uses_managed_oauth(override: Optional[dict]) -> bool:
-    """Only official OAuth routes (Anthropic and OAuth providers/plugins on their managed host)
+    """Only official OAuth routes (Vendora and OAuth providers/plugins on their managed host)
     borrow the profile's current OAuth credential.
 
     A direct alias can retain the provider label but owns its endpoint/key. Never refresh a
     custom host's credential from the official provider's store (or the reverse).
     """
-    from agent.anthropic_credentials import is_native_anthropic_host
+    from agent.vendora_credentials import is_native_vendora_host
 
     if not override or override.get("owns_credentials"):
         return False
@@ -166,10 +166,10 @@ def _session_override_uses_managed_oauth(override: Optional[dict]) -> bool:
     base_url = (override.get("base_url") or "").rstrip("/")
     if not provider or not base_url:
         return False
-    if provider == "anthropic":
+    if provider == "vendora":
         # A refresh revokes the previous OAuth access token. Not gated on the recorded key's shape:
         # a turn that ran on the pool's Console-key backup must still return to the subscription.
-        return is_native_anthropic_host(base_url)
+        return is_native_vendora_host(base_url)
     pconfig = _oauth_registry_row(provider)
     if pconfig is None or pconfig.auth_type not in _MANAGED_OAUTH_AUTH_TYPES:
         return False
@@ -351,7 +351,7 @@ class GatewayTurnPrepareMixin:
                         override_runtime["credential_pool"] = _credential_pool_for_provider(override.get("provider"), override_model, override.get("base_url"))
                     return _recover_or_remember_model(self, skey, override_model), override_runtime
                 # Layering the override on the default runtime sent its model to the default provider's
-                # endpoint (openai-codex on the Nous URL). Run this turn on the whole default route and say
+                # endpoint (vendorac on the Nous URL). Run this turn on the whole default route and say
                 # so; the persisted override is kept, so the next turn retries it.
                 logger.warning("Session /model override provider %s unavailable: %s", override["provider"], exc,
                                exc_info=True)

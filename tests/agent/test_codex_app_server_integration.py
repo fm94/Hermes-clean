@@ -128,7 +128,7 @@ class TestRunConversationCodexPath:
         monkeypatch.setattr(CodexAppServerSession, "run_turn", fake_run_turn)
         monkeypatch.setattr(CodexAppServerSession, "ensure_started", lambda self: "thread-stub-1")
         agent = _make_codex_agent(model=model, reasoning_config={"enabled": True, "effort": "ultra"})
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         with patch.object(agent, "_spawn_background_review", return_value=None):
             agent.run_conversation("hello")
         assert captured["reasoning_effort"] == expected

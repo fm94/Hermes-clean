@@ -39,8 +39,8 @@ class _OpenaiBackendStub:
         self.mock_client.audio.speech.create.return_value = response
 
         mock_cls = MagicMock(return_value=self.mock_client)
-        self.xai_patch = patch("tools.tts_tool._generate_xai_tts")
-        self.xai_generator = self.xai_patch.start()
+        self.vendorf_patch = patch("tools.tts_tool._generate_vendorf_tts")
+        self.vendorf_generator = self.vendorf_patch.start()
         self._patches = [
             patch("tools.tts_tool._import_openai_client", return_value=mock_cls),
             patch(
@@ -58,7 +58,7 @@ class _OpenaiBackendStub:
     def stop(self):
         for p in self._patches:
             p.stop()
-        self.xai_patch.stop()
+        self.vendorf_patch.stop()
 
 
 @pytest.fixture
@@ -102,10 +102,10 @@ class TestRegisteredHandler:
                 {
                     "text": "Hello world",
                     "output_path": str(tmp_path / "out.mp3"),
-                    "provider": "xai",
+                    "provider": "vendorf",
                 }
             )
         )
         assert result.get("success") is True
         assert result.get("provider") == "openai"
-        openai_backend.xai_generator.assert_not_called()
+        openai_backend.vendorf_generator.assert_not_called()

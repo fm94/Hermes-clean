@@ -1,6 +1,6 @@
 """Tests for post-compression historical-media stripping.
 
-Port of Kilo-Org/kilocode#9434 (adapted for OpenAI-style message lists).
+Port of Kilo-Org/vendoru#9434 (adapted for OpenAI-style message lists).
 Without this pass, tail messages keep their original multi-MB base-64 image
 payloads after context compression, and every subsequent request re-ships
 them — sometimes breaching provider body-size limits and wedging the
@@ -30,7 +30,7 @@ INPUT_IMG = {
     "type": "input_image",
     "image_url": "data:image/png;base64," + ("B" * 1024),
 }
-ANTHROPIC_IMG = {
+VENDORA_IMG = {
     "type": "image",
     "source": {"type": "base64", "media_type": "image/png", "data": "C" * 1024},
 }
@@ -49,7 +49,7 @@ class TestStripImagesFromContent:
 
 
     def test_handles_all_three_shapes(self):
-        parts = [IMG_URL, INPUT_IMG, ANTHROPIC_IMG, TEXT]
+        parts = [IMG_URL, INPUT_IMG, VENDORA_IMG, TEXT]
         out = _strip_images_from_content(parts)
         assert sum(1 for p in out if p.get("type") == "text") == 4
         assert not any(_is_image_part(p) for p in out)
@@ -142,8 +142,8 @@ class TestStripHistoricalMedia:
         assert out[2] is msgs[2]
 
     def test_all_three_wire_shapes_strip_in_tool_results(self):
-        """Chat Completions, Responses, and Anthropic-native parts all age."""
-        for img in (IMG_URL, INPUT_IMG, ANTHROPIC_IMG):
+        """Chat Completions, Responses, and Vendora-native parts all age."""
+        for img in (IMG_URL, INPUT_IMG, VENDORA_IMG):
             msgs = [
                 {"role": "tool", "tool_call_id": "a", "content": [TEXT, dict(img)]},
                 {"role": "tool", "tool_call_id": "b", "content": [TEXT, dict(img)]},

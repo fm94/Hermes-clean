@@ -168,7 +168,7 @@ def test_a_config_edit_made_during_the_env_prompt_survives(tmp_path, monkeypatch
     (another terminal, the gateway) is not overwritten by a document read before it."""
     path, writes = _prepare(tmp_path, monkeypatch)
     monkeypatch.setattr(config, "get_missing_env_vars", lambda required_only=False: [
-        {"name": "OPENROUTER_API_KEY", "description": "key", "prompt": "key"}])
+        {"name": "VENDORC_API_KEY", "description": "key", "prompt": "key"}])
 
     def edit_while_prompting(*_args, **_kwargs):
         raw = config.read_raw_config()

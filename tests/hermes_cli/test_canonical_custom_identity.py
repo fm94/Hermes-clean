@@ -100,8 +100,8 @@ def test_legacy_unkeyed_entry_keeps_its_name_identity(monkeypatch):
     assert rp.canonical_custom_identity(config_provider="Legacy Endpoint") == "custom:legacy-endpoint"
 
 
-RELAY_URL = "https://relay.example.invalid/api/anthropic"
-RELAY_MODEL = "glm-5.3-flash"
+RELAY_URL = "https://relay.example.invalid/api/vendora"
+RELAY_MODEL = "vendoraj-5.3-flash"
 
 
 @pytest.fixture
@@ -112,15 +112,15 @@ def two_scopes_one_model(monkeypatch):
     which is why that name must survive the lookup instead of being re-derived from the URL."""
     config = {
         "providers": {
-            "glm-flash": {
+            "vendoraj-flash": {
                 "api": RELAY_URL,
-                "key_env": "GLM_FLASH_KEY",
+                "key_env": "VENDORAJ_FLASH_KEY",
                 "default_model": RELAY_MODEL,
                 "models": [RELAY_MODEL],
             },
-            "glm-flash-echo": {
+            "vendoraj-flash-echo": {
                 "api": RELAY_URL,
-                "key_env": "GLM_FLASH_ECHO_KEY",
+                "key_env": "VENDORAJ_FLASH_ECHO_KEY",
                 "default_model": RELAY_MODEL,
                 "models": [RELAY_MODEL],
             },
@@ -136,19 +136,19 @@ def test_configured_candidate_keeps_its_own_identity(two_scopes_one_model):
     """Regression: the candidate was resolved to an entry and then thrown away in favour of a
     base_url lookup, which answers the FIRST scope on a shared endpoint. Asking for the second
     scope healed to the first one — and billed its key (#118285)."""
-    assert rp.canonical_custom_identity(config_provider="glm-flash-echo") == "custom:glm-flash-echo"
-    assert rp.canonical_custom_identity(config_provider="glm-flash") == "custom:glm-flash"
+    assert rp.canonical_custom_identity(config_provider="vendoraj-flash-echo") == "custom:vendoraj-flash-echo"
+    assert rp.canonical_custom_identity(config_provider="vendoraj-flash") == "custom:vendoraj-flash"
 
 
 def test_ambiguous_model_lets_the_configured_provider_decide(two_scopes_one_model, monkeypatch):
     """Silence from the weak signal must fall through to the signal that does name a scope; only
     entries with an endpoint compete, so a settings block listing the model never silences it."""
-    monkeypatch.setattr(rp, "_get_model_config", lambda: {"provider": "glm-flash-echo"})
-    assert rp.canonical_custom_identity(model=RELAY_MODEL) == "custom:glm-flash-echo"
+    monkeypatch.setattr(rp, "_get_model_config", lambda: {"provider": "vendoraj-flash-echo"})
+    assert rp.canonical_custom_identity(model=RELAY_MODEL) == "custom:vendoraj-flash-echo"
 
-    del two_scopes_one_model["providers"]["glm-flash-echo"]
+    del two_scopes_one_model["providers"]["vendoraj-flash-echo"]
     two_scopes_one_model["providers"]["openai"] = {"models": [RELAY_MODEL]}
-    assert rp.find_custom_provider_identity_by_model(RELAY_MODEL) == "custom:glm-flash"
+    assert rp.find_custom_provider_identity_by_model(RELAY_MODEL) == "custom:vendoraj-flash"
 
 
 class TestIsRoutableProvider:
@@ -162,7 +162,7 @@ class TestIsRoutableProvider:
         assert rp.is_routable_provider(None) is True
         assert rp.is_routable_provider("") is True
         assert rp.is_routable_provider("auto") is True
-        assert rp.is_routable_provider("openrouter") is True
+        assert rp.is_routable_provider("vendorc") is True
 
     def test_bare_custom_is_not_routable(self, keyed_provider_config):
         # The resolved billing class, not a routable identity — restore

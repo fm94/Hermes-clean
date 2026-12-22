@@ -12,8 +12,8 @@ from types import SimpleNamespace
 from hermes_cli.cli_agent_setup_mixin import CLIAgentSetupMixin
 
 
-MODEL = "qwen3.8-max-preview"
-REQUESTED_PROVIDER = "custom:qwen-token-plan"
+MODEL = "vendorag3.8-max-preview"
+REQUESTED_PROVIDER = "custom:vendorag-token-plan"
 
 
 class _RuntimeCLI(CLIAgentSetupMixin):
@@ -41,14 +41,14 @@ def _write_profile_config(hermes_home) -> None:
     (hermes_home / "config.yaml").write_text(
         """
 model:
-  default: ollama-cloud/glm-5.2
-  provider: ollama-cloud
+  default: vendorx-cloud/vendoraj-5.2
+  provider: vendorx-cloud
 providers:
-  qwen-token-plan:
-    base_url: https://qwen-token-plan.example/v1
+  vendorag-token-plan:
+    base_url: https://vendorag-token-plan.example/v1
     api_key: test-key
     models:
-      qwen3.8-max-preview:
+      vendorag3.8-max-preview:
         supports_vision: true
 agent:
   image_input_mode: auto

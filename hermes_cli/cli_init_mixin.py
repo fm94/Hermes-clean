@@ -308,22 +308,22 @@ class CLIInitMixin:
         self.acp_args: list[str] = []
         self.base_url = (
             base_url or _startup_base_url_override or _model_config.get("base_url", "")
-            or os.getenv("OPENROUTER_BASE_URL", "")
+            or os.getenv("VENDORC_BASE_URL", "")
         ) or None
         # Key matches the resolved base_url; re-resolved by _ensure_runtime_credentials().
-        # This seed can reach /model before the first turn, so openrouter.ai never gets a real OpenAI key here.
-        _keys = [os.getenv("OPENROUTER_API_KEY"), os.getenv("OPENAI_API_KEY")]
+        # This seed can reach /model before the first turn, so vendorc.ai never gets a real OpenAI key here.
+        _keys = [os.getenv("VENDORC_API_KEY"), os.getenv("OPENAI_API_KEY")]
         if not self.base_url:
             _keys = _keys[::-1]
-        elif not base_url_host_matches(self.base_url, "openrouter.ai"):
+        elif not base_url_host_matches(self.base_url, "vendorc.ai"):
             # Any other endpoint gets OPENAI_API_KEY only where the runtime resolver sends it, and
-            # never OPENROUTER_API_KEY: a custom host must not receive another vendor's key.
+            # never VENDORC_API_KEY: a custom host must not receive another vendor's key.
             from hermes_cli.runtime_provider import openai_env_key_authoritative_for
             _openai_ok = openai_env_key_authoritative_for(self.base_url, os.getenv("OPENAI_BASE_URL", ""))
             _keys = [_keys[1] if _openai_ok else None, None]
         else:
-            from hermes_cli.auth import looks_like_openrouter_key
-            _keys[1] = _keys[1] if looks_like_openrouter_key(_keys[1]) else None
+            from hermes_cli.auth import looks_like_vendorc_key
+            _keys[1] = _keys[1] if looks_like_vendorc_key(_keys[1]) else None
         self.api_key = api_key or _keys[0] or _keys[1]
 
     def _init_turn_limits(self, max_turns, run_budget):
@@ -372,7 +372,7 @@ class CLIInitMixin:
         self._explicit_ignore_rules = bool(ignore_rules)
 
     def _init_prompt_and_reasoning(self, reasoning):
-        """Ephemeral system prompt/prefill, reasoning + service tier, OpenRouter routing knobs, fallback chain."""
+        """Ephemeral system prompt/prefill, reasoning + service tier, Vendorc routing knobs, fallback chain."""
         from cli import CLI_CONFIG, _load_prefill_messages, _parse_reasoning_config, _parse_service_tier_config, _resolve_prefill_messages_file
         # Env var wins, then hermes_cli.personality (single owner of overlay resolution).
         from hermes_cli.personality import available_personalities, resolve_ephemeral_system_prompt
@@ -383,7 +383,7 @@ class CLIInitMixin:
         self.prefill_messages = _load_prefill_messages(_resolve_prefill_messages_file(CLI_CONFIG))
 
         # Per-model override > global reasoning_effort.
-        # Reasoning config (OpenRouter reasoning effort level) Per-model override > global reasoning_effort
+        # Reasoning config (Vendorc reasoning effort level) Per-model override > global reasoning_effort
         # — resolved through the shared chokepoint in hermes_constants (Closes #21256).
         from hermes_constants import resolve_reasoning_config
         self.reasoning_config = resolve_reasoning_config(CLI_CONFIG, self.model)
@@ -408,14 +408,14 @@ class CLIInitMixin:
         self._provider_require_params = pr.get("require_parameters", False)
         self._provider_data_collection = pr.get("data_collection")
 
-        # OpenRouter Pareto Code router coding-score floor; out-of-range = unset.
-        _raw_score = (CLI_CONFIG.get("openrouter", {}) or {}).get("min_coding_score")
-        self._openrouter_min_coding_score: Optional[float] = None
+        # Vendorc Pareto Code router coding-score floor; out-of-range = unset.
+        _raw_score = (CLI_CONFIG.get("vendorc", {}) or {}).get("min_coding_score")
+        self._vendorc_min_coding_score: Optional[float] = None
         if _raw_score not in {None, ""}:
             try:
                 _f = float(_raw_score)
                 if 0.0 <= _f <= 1.0:
-                    self._openrouter_min_coding_score = _f
+                    self._vendorc_min_coding_score = _f
             except (TypeError, ValueError):
                 pass
 
@@ -553,7 +553,7 @@ class CLIInitMixin:
         # /update: relaunch() runs from run() after prompt_toolkit restored terminal modes.
         # /exit --delete: when True, the current session's SQLite history and on-disk transcripts are
         # deleted during shutdown. Set by process_command() when the user runs /exit --delete or /quit
-        # --delete. Ported from google-gemini/gemini-cli#19332.
+        # --delete. Ported from google-vendord/vendord-cli#19332.
         self._pending_relaunch: list[str] | None = None
         self._last_ctrl_c_time = 0
         # Blocking-prompt overlays (clarify / sudo / approval / slash-confirm / model picker).

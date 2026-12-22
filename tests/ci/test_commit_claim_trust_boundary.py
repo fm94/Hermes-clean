@@ -624,7 +624,7 @@ def test_win32_assembly_cache_uses_exact_key_without_prefix_restore_keys():
         "Set up the locked build toolchain",
         "Restore the bundle-assembly caches",
         "Install the locked Windows bundle tooling",
-        "Azure login (OIDC)",
+        "Vendorp login (OIDC)",
         "Mint federated token for the signing dlib",
     }
     shared_sequences: dict[str, list[dict]] = {}

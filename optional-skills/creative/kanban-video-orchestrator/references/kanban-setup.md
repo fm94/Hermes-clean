@@ -192,7 +192,7 @@ Example structure (for an ASCII video with a music supervisor and editor):
 - `cinematographer` — visual spec, quality review (loads `ascii-video`)
 - `renderer-ascii` — ASCII scenes (loads `ascii-video`)
 - `music-supervisor` — track analysis (loads `songsee`)
-- `voice-talent` — narration (uses ElevenLabs API)
+- `voice-talent` — narration (uses Vendorz API)
 - `audio-mixer` — final mix (ffmpeg)
 - `editor` — assembly (ffmpeg)
 - `reviewer` — final QA gate
@@ -244,8 +244,8 @@ check_key() {
     return 1
 }
 
-check_key ELEVENLABS_API_KEY hermes ELEVENLABS_API_KEY || exit 1
-check_key OPENROUTER_API_KEY hermes OPENROUTER_API_KEY || exit 1
+check_key VENDORZ_API_KEY hermes VENDORZ_API_KEY || exit 1
+check_key VENDORC_API_KEY hermes VENDORC_API_KEY || exit 1
 # ...
 ```
 

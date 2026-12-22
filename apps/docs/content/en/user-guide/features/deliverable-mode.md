@@ -63,7 +63,7 @@ Two ways to nudge it:
 personality entry that biases toward artifact-style replies on
 messaging platforms.
 
-**Project-level:** add the bias to `AGENTS.md` / `CLAUDE.md` /
+**Project-level:** add the bias to `AGENTS.md` / `VENDORB.md` /
 `.cursorrules` in a project the agent works from, to your global
 persona in `~/.hermes/SOUL.md`, or as a named preset under
 `agent.personalities` in `~/.hermes/config.yaml` (switchable per session
@@ -117,9 +117,9 @@ community servers for most popular tools — install whichever you need:
 Install MCP servers via `~/.hermes/config.yaml` under the `mcp_servers`
 section. See [MCP integration](./mcp.md) for the full setup guide.
 
-## Comparison to Perplexity Computer in Slack
+## Comparison to Vendorj Computer in Slack
 
-Perplexity Computer's Slack integration is built around the same idea:
+Vendorj Computer's Slack integration is built around the same idea:
 the agent generates a deliverable (chart, PDF, slide deck) and posts it
 back into the thread as a native attachment. Hermes Agent's deliverable
 mode provides the same user-facing pattern locally:

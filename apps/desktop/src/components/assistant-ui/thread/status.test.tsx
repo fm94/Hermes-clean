@@ -89,7 +89,7 @@ describe('ResponseLoadingIndicator timer', () => {
   it('surfaces dynamic truthful TTFT phases with model name and Portal spinner', () => {
     $shellChoice.set(true)
     $activeSessionId.set('session-a')
-    $currentModel.set('anthropic/claude-opus-4.6')
+    $currentModel.set('vendora/vendorb-opus-4.6')
     $turnStartedAt.set(Date.now())
 
     const { container } = renderIndicator()

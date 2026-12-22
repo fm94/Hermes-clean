@@ -22,9 +22,9 @@ def test_save_config_preserves_unresolved_env_refs(monkeypatch, tmp_path):
         custom_providers:
           - name: unresolved
             api_key: ${MISSING_SECRET}
-            model: claude-opus-4-6
+            model: vendorb-opus-4-6
         model:
-          default: claude-opus-4-6
+          default: vendorb-opus-4-6
         """,
     )
 
@@ -44,9 +44,9 @@ def test_save_config_allows_intentional_secret_value_change(monkeypatch, tmp_pat
         custom_providers:
           - name: tuzi
             api_key: ${TU_ZI_API_KEY}
-            model: claude-opus-4-6
+            model: vendorb-opus-4-6
         model:
-          default: claude-opus-4-6
+          default: vendorb-opus-4-6
         """,
     )
 

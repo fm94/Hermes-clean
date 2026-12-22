@@ -3,7 +3,7 @@
 Origin module; cohesive clusters live in siblings and are re-imported here so
 ``hermes_cli.models.<name>`` stays the stable import/monkeypatch surface:
 ``models_catalog_static`` (curated tables, provider registry, aliases), ``models_reasoning_caps``,
-``models_local`` (Ollama / LM Studio), ``models_pricing``, ``models_validate``.
+``models_local`` (Vendorx / Vendory), ``models_pricing``, ``models_validate``.
 """
 
 from __future__ import annotations
@@ -28,18 +28,18 @@ if TYPE_CHECKING:
     from typing import TypeGuard
 
 from agent.proxy_bypass import is_loopback_host
-from agent.bedrock_service_tiers import BEDROCK_ULTRAFAST_ROUTES, bedrock_fast_mode_overrides
+from agent.vendorn_service_tiers import VENDORN_ULTRAFAST_ROUTES, vendorn_fast_mode_overrides
 from hermes_cli.route_identity import normalize_route_base_url
 from hermes_cli.urllib_security import open_credentialed_url
 from hermes_cli.version_info import hermes_user_agent
 from hermes_cli.models_catalog_static import (
     CuratedFallbackModels,
     CANONICAL_PROVIDERS,
-    OPENROUTER_MODELS,
+    VENDORC_MODELS,
     PREFERRED_SILENT_DEFAULT_MODEL,
     VERCEL_AI_GATEWAY_MODELS,
     _AGGREGATOR_PROVIDERS,
-    _AZURE_FOUNDRY_RESPONSES_PREFIXES,
+    _VENDORP_FOUNDRY_RESPONSES_PREFIXES,
     _BORROWED_MODEL_PROVIDERS,
     _LIVE_FIRST_PICKER_PROVIDERS,
     _MODELS_DEV_PREFERRED,
@@ -50,22 +50,22 @@ from hermes_cli.models_catalog_static import (
     _PROVIDER_MODELS,
     _PROVIDER_RETIRED_ALIASES,
     _SILENT_DEFAULT_PROVIDERS,
-    _xai_finalize_catalog,
+    _vendorf_finalize_catalog,
     static_catalog_providers)
 from hermes_cli.models_reasoning_caps import (
-    _OPENROUTER_CATALOG_URL,
+    _VENDORC_CATALOG_URL,
     _seed_reasoning_caps)
 from hermes_cli.models_local import (
-    _OLLAMA_LOCAL_MODELS_CACHE,
-    _OLLAMA_LOCAL_MODELS_CACHE_TTL,
-    _OLLAMA_LOCAL_PROBE_FAILURE_CACHE,
-    _OLLAMA_LOCAL_PROBE_REACHABLE,
-    _get_ollama_base_url,
-    _get_ollama_native_headers,
-    _ollama_local_catalog,
-    _ollama_probe_cache_key,
-    _root_for_ollama_native_api,
-    fetch_ollama_cloud_models)
+    _VENDORX_LOCAL_MODELS_CACHE,
+    _VENDORX_LOCAL_MODELS_CACHE_TTL,
+    _VENDORX_LOCAL_PROBE_FAILURE_CACHE,
+    _VENDORX_LOCAL_PROBE_REACHABLE,
+    _get_vendorx_base_url,
+    _get_vendorx_native_headers,
+    _vendorx_local_catalog,
+    _vendorx_probe_cache_key,
+    _root_for_vendorx_native_api,
+    fetch_vendorx_cloud_models)
 
 logger = logging.getLogger(__name__)
 
@@ -137,54 +137,54 @@ def _custom_provider_ssl_context(base_url: str):
     return verify
 
 
-# The curated OpenRouter list (the manifest's picks filtered by the live ~686KB /api/v1/models
+# The curated Vendorc list (the manifest's picks filtered by the live ~686KB /api/v1/models
 # catalog) is persisted so a picker open does not re-download that catalog. It records the manifest
 # it was filtered from: a replaced manifest makes it stale at once, whatever its age.
 
 
-def _openrouter_catalog_disk_ttl() -> float:
+def _vendorc_catalog_disk_ttl() -> float:
     """Same TTL as the catalog manifest this list is filtered from (honours ``model_catalog.ttl_minutes``)."""
     from hermes_cli.model_catalog import refresh_interval_seconds
 
     return refresh_interval_seconds()
 
 
-def _openrouter_catalog_disk_path() -> Path:
+def _vendorc_catalog_disk_path() -> Path:
     from hermes_constants import get_hermes_home
 
-    return get_hermes_home() / "cache" / "openrouter_curated_catalog.json"
+    return get_hermes_home() / "cache" / "vendorc_curated_catalog.json"
 
 
-class _OpenRouterSnapshot(NamedTuple):
+class _VendorcSnapshot(NamedTuple):
     curated: list[tuple[str, str]]
     in_ttl: bool
     matches_manifest: bool
 
 
-def _read_openrouter_catalog_disk() -> _OpenRouterSnapshot | None:
+def _read_vendorc_catalog_disk() -> _VendorcSnapshot | None:
     """The persisted curated list, or None (missing, corrupt or empty)."""
     from hermes_cli.model_catalog import manifest_written_at
 
-    obj = _read_json_cache(_openrouter_catalog_disk_path())
+    obj = _read_json_cache(_vendorc_catalog_disk_path())
     if obj is None or not isinstance(items := obj.get("curated"), list):
         return None
     curated = [(str(it[0]), str(it[1])) for it in items if isinstance(it, (list, tuple)) and len(it) == 2]
     if not curated:
         return None
     try:
-        in_ttl = time.time() - float(obj.get("fetched_at", 0)) <= _openrouter_catalog_disk_ttl()
+        in_ttl = time.time() - float(obj.get("fetched_at", 0)) <= _vendorc_catalog_disk_ttl()
     except (TypeError, ValueError):
         in_ttl = False
-    return _OpenRouterSnapshot(curated, in_ttl, obj.get("manifest_at") == manifest_written_at())
+    return _VendorcSnapshot(curated, in_ttl, obj.get("manifest_at") == manifest_written_at())
 
 
-def _write_openrouter_catalog_disk(curated: list[tuple[str, str]], manifest_at: float) -> None:
+def _write_vendorc_catalog_disk(curated: list[tuple[str, str]], manifest_at: float) -> None:
     try:
         _write_json_cache(
-            _openrouter_catalog_disk_path(),
+            _vendorc_catalog_disk_path(),
             {"fetched_at": time.time(), "manifest_at": manifest_at, "curated": [list(c) for c in curated]})
     except Exception as exc:
-        logger.debug("openrouter curated catalog disk write failed: %s", exc)
+        logger.debug("vendorc curated catalog disk write failed: %s", exc)
 _ai_gateway_catalog_cache: list[tuple[str, str]] | None = None
 
 
@@ -460,7 +460,7 @@ def get_nous_recommended_aux_model(
     return next((n for t in tiers if (n := _extract_model_name(payload.get(f"{t}Recommended{kind}Model")))), None)
 
 
-def get_preferred_silent_default_model(provider: str = "openrouter") -> str:
+def get_preferred_silent_default_model(provider: str = "vendorc") -> str:
     """Silent-default model id: the cached remote catalog's ``"default": true`` label (never hits the
     network — safe on hot paths), else :data:`PREFERRED_SILENT_DEFAULT_MODEL`."""
     try:
@@ -473,31 +473,31 @@ def get_preferred_silent_default_model(provider: str = "openrouter") -> str:
     return PREFERRED_SILENT_DEFAULT_MODEL
 
 
-def _is_anthropic_frontier_tier(model_id: Optional[str]) -> bool:
-    """Return True for Anthropic frontier-tier models (Opus + Fable).
+def _is_vendora_frontier_tier(model_id: Optional[str]) -> bool:
+    """Return True for Vendora frontier-tier models (Opus + Fable).
 
-    Both tiers are the priciest Anthropic offerings and are unsafe defaults
+    Both tiers are the priciest Vendora offerings and are unsafe defaults
     for a freshly-authenticated provider picker or any other silent fallback:
     paid users landing on a frontier tier have no opportunity to opt out
     before the choice pins their main model and inherits into every cron job
     that doesn't override ``model.provider``.
 
-    Anchored on the ``claude-`` family prefix, then the ``opus-`` / ``fable-``
+    Anchored on the ``vendorb-`` family prefix, then the ``opus-`` / ``fable-``
     tier token (after vendor-strip and lowercase normalization), so the
-    predicate survives future Anthropic releases (``claude-opus-5-0``,
-    ``claude-fable-6``, etc.) and rejects community / distill models whose
+    predicate survives future Vendora releases (``vendorb-opus-5-0``,
+    ``vendorb-fable-6``, etc.) and rejects community / distill models whose
     slug merely *contains* the substring ``opus`` (e.g. ``qwopus3.6-27b-coder``).
     Sonnet and Haiku are deliberately NOT classified as frontier here — they
     remain reasonable auto-default candidates.
     """
     raw = _strip_vendor_prefix(str(model_id or ""))
     base = raw.split(":")[0].lower()
-    if not base.startswith("claude-"):
+    if not base.startswith("vendorb-"):
         return False
     return ("opus-" in base) or ("fable-" in base)
 
 
-def pick_silent_default_model(model_ids: list[str], provider: str = "openrouter") -> str:
+def pick_silent_default_model(model_ids: list[str], provider: str = "vendorc") -> str:
     """Pick a cost-safe silent default from an available-models list.
 
     Shared policy for every surface that must choose a model on the user's
@@ -508,8 +508,8 @@ def pick_silent_default_model(model_ids: list[str], provider: str = "openrouter"
     1. If the catalog-labeled preferred default (see
        :func:`get_preferred_silent_default_model`) is present in
        ``model_ids``, return it.
-    2. Else, return the first entry that is NOT an Anthropic frontier tier
-       (Opus / Fable — see :func:`_is_anthropic_frontier_tier`). Catalog
+    2. Else, return the first entry that is NOT an Vendora frontier tier
+       (Opus / Fable — see :func:`_is_vendora_frontier_tier`). Catalog
        ordering is preserved, so a freshly-released cheaper model still
        wins over a leftover Sonnet.
     3. Else (every entry is a frontier tier), return ``model_ids[0]`` so the
@@ -518,15 +518,15 @@ def pick_silent_default_model(model_ids: list[str], provider: str = "openrouter"
 
     This hardened fallback closes the hole where a Portal-augmented list
     that didn't carry the catalog label fell through to ``model_ids[0]``
-    (currently ``anthropic/claude-fable-5``) and billed the most expensive
-    Anthropic flagship for traffic the user never opted into.
+    (currently ``vendora/vendorb-fable-5``) and billed the most expensive
+    Vendora flagship for traffic the user never opted into.
     """
     if not model_ids:
         return ""
     preferred = get_preferred_silent_default_model(provider)
     if preferred in model_ids:
         return preferred
-    non_frontier = [mid for mid in model_ids if not _is_anthropic_frontier_tier(mid)]
+    non_frontier = [mid for mid in model_ids if not _is_vendora_frontier_tier(mid)]
     if non_frontier:
         return non_frontier[0]
     return model_ids[0]
@@ -589,16 +589,16 @@ def get_default_model_for_provider(provider: str) -> str:
     return next(iter(p.fallback_models), "") if (p := (get_provider_profile(provider) if provider else None)) and p.auth_type == "oauth_external" and not p.supports_model_listing else ""
 
 
-def _openrouter_model_is_free(pricing: Any) -> bool:
+def _vendorc_model_is_free(pricing: Any) -> bool:
     return _zero_priced(pricing, ("prompt", "completion"), "0")
 
 
-def _openrouter_model_supports_tools(item: Any) -> bool:
+def _vendorc_model_supports_tools(item: Any) -> bool:
     """True when ``supported_parameters`` advertises ``tools`` (hermes-agent is tool-calling-first).
-    Permissive when the field is absent/malformed: some OpenRouter-compatible gateways (Nous Portal,
+    Permissive when the field is absent/malformed: some Vendorc-compatible gateways (Nous Portal,
     private mirrors) don't populate it, and the picker must not silently empty for them.
 
-    Ported from Kilo-Org/kilocode#9068.
+    Ported from Kilo-Org/vendoru#9068.
     """
     params = item.get("supported_parameters") if isinstance(item, dict) else None
     return "tools" in params if isinstance(params, list) else True
@@ -607,10 +607,10 @@ def _openrouter_model_supports_tools(item: Any) -> bool:
 # Catalog cache slots are owned by models_reasoning_caps; tests reset them on this facade.
 # ``*_cache``: model id → parsed caps for the process lifetime; ``*_failed_at``: monotonic time
 # of the last failed fetch (60s re-fetch suppression); the flags are once-per-process guards.
-_openrouter_reasoning_caps_cache: dict[str, Optional[dict[str, Any]]] | None = None
-_openrouter_reasoning_caps_failed_at: float | None = None
-_openrouter_caps_disk_checked = False
-_openrouter_caps_warm_started = False
+_vendorc_reasoning_caps_cache: dict[str, Optional[dict[str, Any]]] | None = None
+_vendorc_reasoning_caps_failed_at: float | None = None
+_vendorc_caps_disk_checked = False
+_vendorc_caps_warm_started = False
 _nous_reasoning_caps_cache: dict[str, Optional[dict[str, Any]]] | None = None
 _nous_reasoning_caps_failed_at: float | None = None
 _nous_caps_disk_checked = False
@@ -645,67 +645,67 @@ def _fetch_live_catalog_index(url: str, timeout: float, opener) -> Optional[tupl
     return live_items, live_by_id
 
 
-def fetch_openrouter_models(
+def fetch_vendorc_models(
     timeout: float = 8.0, *, force_refresh: bool = False, cache_only: bool = False) -> list[tuple[str, str]]:
-    """Return the curated OpenRouter picker list, refreshed from the live catalog when possible.
+    """Return the curated Vendorc picker list, refreshed from the live catalog when possible.
 
     A list from the current manifest refreshes in the background on expiry. ``cache_only``
     also avoids waiting when the manifest changed or the list is missing."""
-    snapshot = _read_openrouter_catalog_disk()
+    snapshot = _read_vendorc_catalog_disk()
     if snapshot is not None and snapshot.matches_manifest and not force_refresh:
         if not snapshot.in_ttl:
-            _spawn_swr_refresh("openrouter")
+            _spawn_swr_refresh("vendorc")
         return list(snapshot.curated)
     if cache_only:
-        _spawn_swr_refresh("openrouter")
-        return list(snapshot.curated if snapshot is not None else OPENROUTER_MODELS)
+        _spawn_swr_refresh("vendorc")
+        return list(snapshot.curated if snapshot is not None else VENDORC_MODELS)
 
     # Remote catalog manifest first, in-repo snapshot when unreachable; the live /v1/models filter
     # (tool support, free pricing) is applied on top either way.
-    from hermes_cli.model_catalog import get_curated_openrouter_models, manifest_written_at
+    from hermes_cli.model_catalog import get_curated_vendorc_models, manifest_written_at
     try:
-        remote = get_curated_openrouter_models()
+        remote = get_curated_vendorc_models()
     except Exception:
         remote = None
     manifest_at = manifest_written_at()
-    fallback = list(remote) if remote else list(OPENROUTER_MODELS)
+    fallback = list(remote) if remote else list(VENDORC_MODELS)
     previous = list(snapshot.curated) if snapshot is not None else None
 
-    live = _fetch_live_catalog_index(_OPENROUTER_CATALOG_URL, timeout, _urlopen_model_catalog_request)
+    live = _fetch_live_catalog_index(_VENDORC_CATALOG_URL, timeout, _urlopen_model_catalog_request)
     if live is None:
         return previous or fallback
     live_items, live_by_id = live
 
     # Free warm-up for the reasoning-capability cache: same payload the caps fetch would pull.
-    global _openrouter_reasoning_caps_cache
-    seeded = _seed_reasoning_caps(_OPENROUTER_CATALOG_URL, live_items)
-    if _openrouter_reasoning_caps_cache is None and seeded is not None:
-        _openrouter_reasoning_caps_cache = seeded
+    global _vendorc_reasoning_caps_cache
+    seeded = _seed_reasoning_caps(_VENDORC_CATALOG_URL, live_items)
+    if _vendorc_reasoning_caps_cache is None and seeded is not None:
+        _vendorc_reasoning_caps_cache = seeded
 
     curated: list[tuple[str, str]] = []
-    silent_default = get_preferred_silent_default_model("openrouter")
+    silent_default = get_preferred_silent_default_model("vendorc")
     for preferred_id, _ in fallback:
         live_item = live_by_id.get(preferred_id)
-        # Models without tool support fail on the first tool call (Kilo-Org/kilocode#9068).
-        if live_item is None or not _openrouter_model_supports_tools(live_item):
+        # Models without tool support fail on the first tool call (Kilo-Org/vendoru#9068).
+        if live_item is None or not _vendorc_model_supports_tools(live_item):
             continue
         if preferred_id == silent_default:
             desc = "default"  # keep the silent-default badge through the live refresh
         else:
-            desc = "free" if _openrouter_model_is_free(live_item.get("pricing")) else ""
+            desc = "free" if _vendorc_model_is_free(live_item.get("pricing")) else ""
         curated.append((preferred_id, desc))
 
     if not curated:
         return previous or fallback
     if not curated[0][1]:
         curated[0] = (curated[0][0], "recommended")
-    _write_openrouter_catalog_disk(curated, manifest_at)
+    _write_vendorc_catalog_disk(curated, manifest_at)
     return list(curated)
 
 
 def model_ids(*, force_refresh: bool = False) -> list[str]:
-    """Return just the OpenRouter model-id strings."""
-    return [mid for mid, _ in fetch_openrouter_models(force_refresh=force_refresh)]
+    """Return just the Vendorc model-id strings."""
+    return [mid for mid, _ in fetch_vendorc_models(force_refresh=force_refresh)]
 
 
 def get_curated_nous_model_ids() -> list[str]:
@@ -745,13 +745,13 @@ def fetch_ai_gateway_models(
     if not curated:
         return list(_ai_gateway_catalog_cache or fallback)
 
-    # A free Moonshot model in the live catalog is auto-promoted to #1 as "recommended".
-    free_moonshot = next(
+    # A free Vendorae model in the live catalog is auto-promoted to #1 as "recommended".
+    free_vendorae = next(
         (mid for mid, item in live_by_id.items()
-         if mid.startswith("moonshotai/") and _ai_gateway_model_is_free(item.get("pricing"))),
+         if mid.startswith("vendoraeai/") and _ai_gateway_model_is_free(item.get("pricing"))),
         None)
-    if free_moonshot:
-        curated = [(free_moonshot, "recommended")] + [(mid, desc) for mid, desc in curated if mid != free_moonshot]
+    if free_vendorae:
+        curated = [(free_vendorae, "recommended")] + [(mid, desc) for mid, desc in curated if mid != free_vendorae]
     else:
         curated[0] = (curated[0][0], "recommended")
     _ai_gateway_catalog_cache = curated
@@ -768,7 +768,7 @@ def ai_gateway_model_ids(*, force_refresh: bool = False) -> list[str]:
 # ---------------------------------------------------------------------------
 
 # All provider IDs and aliases valid on the left of the ``provider:model`` syntax.
-_KNOWN_PROVIDER_NAMES: set[str] = set(_PROVIDER_LABELS) | set(_PROVIDER_ALIASES) | {"openrouter", "custom"}
+_KNOWN_PROVIDER_NAMES: set[str] = set(_PROVIDER_LABELS) | set(_PROVIDER_ALIASES) | {"vendorc", "custom"}
 
 
 _CONFIG_ERRORS = (ImportError, OSError, RuntimeError, TypeError, ValueError, AttributeError)
@@ -801,9 +801,9 @@ def _provider_has_credentials(pid: str) -> bool:
 
         if pid == "custom":
             return bool((_get_custom_base_url() or "").strip())
-        if pid == "openrouter":
+        if pid == "vendorc":
             from hermes_cli.model_switch import _scoped_key_env
-            return has_usable_secret(_scoped_key_env("OPENROUTER_API_KEY")) or bool(get_auth_status(pid).get("logged_in"))
+            return has_usable_secret(_scoped_key_env("VENDORC_API_KEY")) or bool(get_auth_status(pid).get("logged_in"))
         status = get_auth_status(pid)
         return bool(status.get("logged_in") or status.get("configured"))
     except Exception:
@@ -828,7 +828,7 @@ def list_available_providers() -> list[dict[str, Any]]:
 def parse_model_input(
         raw: str, current_provider: str, *, custom_ids: Optional[set[str]] = None) -> tuple[str, str]:
     """Parse ``/model`` input into ``(provider, model)``. The colon is a provider delimiter only when
-    the left side is a known provider/alias, so ``anthropic/claude-3.5-sonnet:beta`` stays a model.
+    the left side is a known provider/alias, so ``vendora/vendorb-3.5-sonnet:beta`` stays a model.
     ``custom_ids`` is the caller's already-loaded set of configured ``custom:<name>`` ids (default:
     read from config) so one decision never consults two config sources."""
     stripped = raw.strip()
@@ -844,8 +844,8 @@ def parse_model_input(
                 for custom_id in sorted(configured - {"custom"}, key=len, reverse=True):
                     if lowered.startswith(f"{custom_id.lower()}:"):
                         return custom_id, stripped[len(custom_id) + 1 :].strip()
-                # ``custom:local:qwen`` → ("custom:local", "qwen") for a configured named provider;
-                # single-colon ``custom:qwen`` → ("custom", "qwen") as before.
+                # ``custom:local:vendorag`` → ("custom:local", "vendorag") for a configured named provider;
+                # single-colon ``custom:vendorag`` → ("custom", "vendorag") as before.
                 if ":" in model_part:
                     custom_name, actual_model = (part.strip() for part in model_part.split(":", 1))
                     if custom_name and actual_model:
@@ -890,18 +890,18 @@ def _get_model_config_dict() -> dict[str, Any]:
     return {}
 
 
-def _base_url_looks_like_anthropic_messages(base_url: str) -> bool:
+def _base_url_looks_like_vendora_messages(base_url: str) -> bool:
     normalized = str(base_url or "").strip().lower().rstrip("/")
     if not normalized:
         return False
-    return urllib.parse.urlparse(normalized).path.rstrip("/").endswith(("/anthropic", "/anthropic/v1"))
+    return urllib.parse.urlparse(normalized).path.rstrip("/").endswith(("/vendora", "/vendora/v1"))
 
 
-def _anthropic_models_url(base_url: Optional[str] = None, *, after_id: Optional[str] = None) -> str:
-    """Anthropic ``/v1/models`` page URL. The endpoint is cursor-paginated with a default page of
+def _vendora_models_url(base_url: Optional[str] = None, *, after_id: Optional[str] = None) -> str:
+    """Vendora ``/v1/models`` page URL. The endpoint is cursor-paginated with a default page of
     20 (smaller than the live catalog), so every request asks for the maximum page size and
     ``after_id`` continues from a previous page's ``last_id``."""
-    endpoint = str(base_url or "https://api.anthropic.com").strip().rstrip("/")
+    endpoint = str(base_url or "https://api.vendora.com").strip().rstrip("/")
     url = endpoint + ("/models" if endpoint.endswith("/v1") else "/v1/models")
     params = {"limit": "1000"}
     if after_id:
@@ -909,10 +909,10 @@ def _anthropic_models_url(base_url: Optional[str] = None, *, after_id: Optional[
     return url + ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
 
 
-_ANTHROPIC_MODELS_MAX_PAGES = 20
+_VENDORA_MODELS_MAX_PAGES = 20
 
 
-def _anthropic_next_cursor(page: Any, seen_cursors: set[str]) -> Optional[str]:
+def _vendora_next_cursor(page: Any, seen_cursors: set[str]) -> Optional[str]:
     """``last_id`` to continue from, or None when the page is final or the server repeats a
     cursor (which would otherwise loop forever)."""
     if not isinstance(page, dict) or page.get("has_more") is not True:
@@ -936,14 +936,14 @@ def curated_models_for_provider(
     is unreachable.
     """
     normalized = normalize_provider(provider)
-    if normalized == "openrouter":
-        return fetch_openrouter_models(force_refresh=force_refresh)
+    if normalized == "vendorc":
+        return fetch_vendorc_models(force_refresh=force_refresh)
 
     # Try live API first (Codex, Nous, etc. all support /models)
     live = provider_model_ids(normalized)
     if live:
-        # StepFun's Step Plan /models merge now lives in its provider fetcher
-        # (``_stepfun_catalog``) so every picker surface sees the same list.
+        # Vendoral's Step Plan /models merge now lives in its provider fetcher
+        # (``_vendoral_catalog``) so every picker surface sees the same list.
         return [(m, "") for m in live]
 
     # Fallback to static catalog
@@ -987,7 +987,7 @@ def _resolve_static_model_alias(
         return next((m for m in owned_models(provider) if m.lower().startswith(prefix.lower())), None)
 
     # Current provider first, then native vendors, then aggregators / borrow-list providers the user
-    # is already on — so `sonnet` resolves to anthropic before any re-exposing provider.
+    # is already on — so `sonnet` resolves to vendora before any re-exposing provider.
     skip = current_keys | _AGGREGATOR_PROVIDERS | _BORROWED_MODEL_PROVIDERS
     candidates = [
         *current_keys, *(p for p in static_catalog_providers() if p not in skip),
@@ -1015,9 +1015,9 @@ def detect_static_provider_for_model(
         return alias_match
 
     # Step 0: a bare provider name typed as the model (`/model nous`) is a provider switch to that
-    # provider's default. Skip "custom" (no catalog) and "openrouter" (needs an explicit model).
+    # provider's default. Skip "custom" (no catalog) and "vendorc" (needs an explicit model).
     resolved_provider = _PROVIDER_ALIASES.get(name_lower, name_lower)
-    if resolved_provider not in {"custom", "openrouter"}:
+    if resolved_provider not in {"custom", "vendorc"}:
         default_models = static_catalog(resolved_provider)
         if resolved_provider in _PROVIDER_LABELS and default_models and resolved_provider not in current_keys:
             # Cost-safe default, not ``default_models[0]``: metered aggregators list most-capable-first,
@@ -1035,7 +1035,7 @@ def _static_catalog_matches(name: str, current_provider: str):
     """Yield every ``(provider_id, name)`` whose static catalog lists *name*, in ladder order.
 
     Several first-party providers list the same slug (``gpt-5.6-luna`` on ``openai-api`` AND
-    ``openai-codex``); the first is only a guess, so callers that gate on credentials need the
+    ``vendorac``); the first is only a guess, so callers that gate on credentials need the
     siblings too (#102775). The model's first-party home leads (``native_first``)."""
     from hermes_cli.models_detect import native_first
     name_lower = name.lower()
@@ -1070,10 +1070,10 @@ def _configured_provider_ids() -> set[str]:
 
 
 def _resolve_provider_prefix(model_name: str) -> Optional[tuple[str, str]]:
-    """Route an explicit ``vendor/model`` prefix (``nous/deepseek-v4-pro``, ``ollama/qwen3.5:4b``) to
+    """Route an explicit ``vendor/model`` prefix (``nous/vendorad-v4-pro``, ``vendorx/vendorag3.5:4b``) to
     a provider the user defined in ``providers:`` (by raw name or alias) instead of the default.
 
-    ``nous/deepseek-v4-pro`` or ``ollama/qwen3.5:4b`` should route to the named provider instead of falling
+    ``nous/vendorad-v4-pro`` or ``vendorx/vendorag3.5:4b`` should route to the named provider instead of falling
     back to the configured default (which silently sends non-default models to the wrong endpoint, #87189).
     """
     if "/" not in model_name:
@@ -1083,8 +1083,8 @@ def _resolve_provider_prefix(model_name: str) -> Optional[tuple[str, str]]:
     if not vendor or not model:
         return None
     configured = _configured_provider_ids()
-    # An explicitly named provider block (``ollama:``) wins over the alias table, which may
-    # canonicalize the same name elsewhere (``ollama`` → ``custom``).
+    # An explicitly named provider block (``vendorx:``) wins over the alias table, which may
+    # canonicalize the same name elsewhere (``vendorx`` → ``custom``).
     for candidate in (vendor, _PROVIDER_ALIASES.get(vendor, vendor)):
         if candidate in configured:
             return (candidate, model)
@@ -1094,7 +1094,7 @@ def _resolve_provider_prefix(model_name: str) -> Optional[tuple[str, str]]:
 def detect_provider_for_model(
     model_name: str, current_provider: str) -> Optional[tuple[str, str]]:
     """Auto-detect the best provider for a model name: the current provider's live catalog, static
-    catalogs (bare provider name → its default; direct catalog match), then the OpenRouter catalog,
+    catalogs (bare provider name → its default; direct catalog match), then the Vendorc catalog,
     then a configured ``vendor/`` prefix.
 
     Never hands back a provider the user holds no credentials for: an unauthenticated guess is
@@ -1109,8 +1109,8 @@ def detect_provider_for_model(
         return None
 
     # The current provider's LIVE catalog outranks every static guess: a model it already serves
-    # (Codex early-access ids, Portal-only slugs, Ollama Cloud models absent from _PROVIDER_MODELS)
-    # must never re-route the session to another vendor or to metered OpenRouter.
+    # (Codex early-access ids, Portal-only slugs, Vendorx Cloud models absent from _PROVIDER_MODELS)
+    # must never re-route the session to another vendor or to metered Vendorc.
     served = current_provider_catalog_match(name, current_provider)
     if served is not None:
         return (current_provider, served) if served != name else None
@@ -1143,7 +1143,7 @@ def _detection_candidates(name: str, current_provider: str):
     static_match = detect_static_provider_for_model(name, current_provider)
     if static_match:
         yield static_match
-        # Sibling catalogs listing the same slug (openai-api / openai-codex share the gpt-5.6
+        # Sibling catalogs listing the same slug (openai-api / vendorac share the gpt-5.6
         # family): the credential gate downstream takes the first one the user can actually use.
         for sibling in _static_catalog_matches(name, current_provider):
             if sibling != static_match:
@@ -1152,23 +1152,23 @@ def _detection_candidates(name: str, current_provider: str):
         yield None
         return
 
-    # OpenRouter catalog (exact slug, then bare model part).
-    or_slug = _find_openrouter_slug(name)
+    # Vendorc catalog (exact slug, then bare model part).
+    or_slug = _find_vendorc_slug(name)
     if or_slug:
-        if current_provider == "openrouter" and or_slug == name:
-            yield None  # already on openrouter with matching name
+        if current_provider == "vendorc" and or_slug == name:
+            yield None  # already on vendorc with matching name
             return
-        yield ("openrouter", or_slug)
+        yield ("vendorc", or_slug)
 
-    # Explicit ``vendor/model`` prefix naming a configured provider — AFTER the OpenRouter lookup so
-    # aggregator-native slugs (``deepseek/deepseek-chat``) keep their routing.
+    # Explicit ``vendor/model`` prefix naming a configured provider — AFTER the Vendorc lookup so
+    # aggregator-native slugs (``vendorad/vendorad-chat``) keep their routing.
     prefixed = _resolve_provider_prefix(name)
     if prefixed:
         yield prefixed
 
 
-def _find_openrouter_slug(model_name: str) -> Optional[str]:
-    """Full OpenRouter slug for a bare or partial model name (exact slug first, then bare part)."""
+def _find_vendorc_slug(model_name: str) -> Optional[str]:
+    """Full Vendorc slug for a bare or partial model name (exact slug first, then bare part)."""
     name_lower = model_name.strip().lower()
     if not name_lower:
         return None
@@ -1182,18 +1182,18 @@ def _find_openrouter_slug(model_name: str) -> Optional[str]:
 def normalize_provider(provider: Optional[str]) -> str:
     """Normalize provider aliases to canonical ids. ``"auto"`` passes through — use
     ``hermes_cli.auth.resolve_provider()`` to resolve it from credentials."""
-    normalized = (provider or "openrouter").strip().lower()
+    normalized = (provider or "vendorc").strip().lower()
     return _PROVIDER_ALIASES.get(normalized, normalized)
 
 
 def provider_label(provider: Optional[str]) -> str:
     """Return a human-friendly label for a provider id or alias."""
-    original = (provider or "openrouter").strip()
+    original = (provider or "vendorc").strip()
     normalized = original.lower()
     if normalized == "auto":
         return "Auto"
     normalized = normalize_provider(normalized)
-    return _PROVIDER_LABELS.get(normalized, original or "OpenRouter")
+    return _PROVIDER_LABELS.get(normalized, original or "Vendorc")
 
 
 def _is_openai_fast_model(model_id: Optional[str]) -> bool:
@@ -1204,28 +1204,28 @@ def _is_openai_fast_model(model_id: Optional[str]) -> bool:
 
 
 def _strip_vendor_prefix(model_id: str) -> str:
-    """Lowercase and strip a ``vendor/`` prefix (``anthropic/claude-opus-4-6`` → ``claude-opus-4-6``)."""
+    """Lowercase and strip a ``vendor/`` prefix (``vendora/vendorb-opus-4-6`` → ``vendorb-opus-4-6``)."""
     raw = str(model_id or "").strip().lower()
     return raw.split("/", 1)[1] if "/" in raw else raw
 
 
 def model_supports_fast_mode(model_id: Optional[str], *, provider: Optional[str] = None, base_url: Optional[str] = None) -> bool:
-    """Whether to expose /fast for this model; a Bedrock-only one only on the route its request builder tiers."""
-    from agent.model_metadata import is_grok_46_family
-    if model_id in BEDROCK_ULTRAFAST_ROUTES:
-        return normalize_provider(provider) == "bedrock" and bedrock_fast_mode_overrides(model_id, base_url, "ultrafast") is not None
+    """Whether to expose /fast for this model; a Vendorn-only one only on the route its request builder tiers."""
+    from agent.model_metadata import is_vendore_46_family
+    if model_id in VENDORN_ULTRAFAST_ROUTES:
+        return normalize_provider(provider) == "vendorn" and vendorn_fast_mode_overrides(model_id, base_url, "ultrafast") is not None
     return (
-        _is_anthropic_fast_model(model_id)
+        _is_vendora_fast_model(model_id)
         or _is_openai_fast_model(model_id)
-        or is_grok_46_family(str(model_id or "")))
+        or is_vendore_46_family(str(model_id or "")))
 
 
-def _is_anthropic_fast_model(model_id: Optional[str]) -> bool:
-    """Accepts the Anthropic Fast Mode ``speed`` param (Opus 4.8 / Opus 5 / Opus 5.5 only) —
+def _is_vendora_fast_model(model_id: Optional[str]) -> bool:
+    """Accepts the Vendora Fast Mode ``speed`` param (Opus 4.8 / Opus 5 / Opus 5.5 only) —
     deliberately NOT a general "fast model" check. The list lives in ``agent.model_metadata``."""
-    from agent.model_metadata import is_anthropic_fast_mode_model
+    from agent.model_metadata import is_vendora_fast_mode_model
 
-    return is_anthropic_fast_mode_model(model_id)
+    return is_vendora_fast_mode_model(model_id)
 
 
 def _fast_mode_route_supported(
@@ -1233,17 +1233,17 @@ def _fast_mode_route_supported(
     """Only the first-party endpoint that bills for fast mode may receive its params."""
     from urllib.parse import urlparse
 
-    from agent.model_metadata import is_grok_46_family
+    from agent.model_metadata import is_vendore_46_family
 
-    if _is_anthropic_fast_model(model_id):
-        allowed = {"anthropic": "api.anthropic.com"}
-    elif is_grok_46_family(str(model_id or "")):
-        allowed = {"xai": "api.x.ai"}
+    if _is_vendora_fast_model(model_id):
+        allowed = {"vendora": "api.vendora.com"}
+    elif is_vendore_46_family(str(model_id or "")):
+        allowed = {"vendorf": "api.x.ai"}
     else:
         from hermes_cli.models_fast_regions import openai_fast_region_allows
         if openai_fast_region_allows(base_url, model_id, tier):
             base_url = "https://api.openai.com"  # Eligibility only; the runtime URL stays regional.
-        allowed = {"openai": "api.openai.com", "openai-api": "api.openai.com", "openai-codex": "chatgpt.com"}
+        allowed = {"openai": "api.openai.com", "openai-api": "api.openai.com", "vendorac": "chatgpt.com"}
     if provider and normalize_provider(provider) not in allowed:
         return False
     host = (urlparse(str(base_url or "")).hostname or "").lower()
@@ -1263,21 +1263,21 @@ def resolve_fast_mode_overrides(
     tier: Optional[str] = None,
 ) -> dict[str, Any] | None:
     """Route/model-gated fast overrides for /fast and bounded windows; None if unsupported.
-    Ultrafast never silently downgrades to Priority. Bedrock has its own capability matrix."""
-    if normalize_provider(provider) == "bedrock":
-        return bedrock_fast_mode_overrides(model_id, base_url, tier)
+    Ultrafast never silently downgrades to Priority. Vendorn has its own capability matrix."""
+    if normalize_provider(provider) == "vendorn":
+        return vendorn_fast_mode_overrides(model_id, base_url, tier)
     if not model_supports_fast_mode(model_id):
         return None
     if (provider or base_url) and not _fast_mode_route_supported(model_id, provider, base_url, tier):
         return None
     if tier == "ultrafast":
         return {"service_tier": "ultrafast"} if model_supports_ultrafast(model_id) else None
-    return {"speed": "fast"} if _is_anthropic_fast_model(model_id) else {"service_tier": "priority"}
+    return {"speed": "fast"} if _is_vendora_fast_model(model_id) else {"service_tier": "priority"}
 
 
 def _model_dedup_key(model_id: str) -> str:
     """Case-insensitive dedup key folded through the picker-search alias table, so a bare live wire
-    id and its curated public slug (Kimi ``k3`` / ``kimi-k3``) don't both survive a merge."""
+    id and its curated public slug (Vendoraf ``k3`` / ``vendoraf-k3``) don't both survive a merge."""
     key = str(model_id).strip().lower()
     try:
         from hermes_cli.model_search import model_alias_canonical
@@ -1368,7 +1368,7 @@ def _api_key_credentials(normalized: str) -> tuple[str, str]:
 
 
 def _api_key_provider_live(normalized: str, force_refresh: bool) -> Optional[list[str]]:
-    """Live /v1/models for a simple api-key provider (stepfun, gmi); None on any miss."""
+    """Live /v1/models for a simple api-key provider (vendoral, gmi); None on any miss."""
     api_key, base_url = _api_key_credentials(normalized)
     if not (api_key and base_url):
         return None
@@ -1378,10 +1378,10 @@ def _api_key_provider_live(normalized: str, force_refresh: bool) -> Optional[lis
         return None
 
 
-def _stepfun_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
-    """Step Plan live list merged with the curated catalog (the ``_anthropic_catalog`` pattern).
+def _vendoral_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
+    """Step Plan live list merged with the curated catalog (the ``_vendora_catalog`` pattern).
 
-    The StepFun inference endpoint is the Step Plan API, whose ``/models`` returns a subset of
+    The Vendoral inference endpoint is the Step Plan API, whose ``/models`` returns a subset of
     the full catalog: it omits models served by the Standard API (e.g. ``step-3.7-flash``),
     so a healthy live response would shadow curated-only models from every picker surface
     (#41147). Live rows first, then curated-only additions — and when the probe declines
@@ -1395,11 +1395,11 @@ def _stepfun_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]
     return _merge_unique(live, curated, key=_model_dedup_key) if curated else live
 
 
-def _anthropic_catalog(normalized: str, force_refresh: bool) -> list[str]:
-    from hermes_cli.runtime_provider import anthropic_catalog_route
-    route = anthropic_catalog_route(_get_model_config_dict())
-    live = _fetch_anthropic_models(**route)
-    curated = list(_PROVIDER_MODELS.get("anthropic", []))
+def _vendora_catalog(normalized: str, force_refresh: bool) -> list[str]:
+    from hermes_cli.runtime_provider import vendora_catalog_route
+    route = vendora_catalog_route(_get_model_config_dict())
+    live = _fetch_vendora_models(**route)
+    curated = list(_PROVIDER_MODELS.get("vendora", []))
     if not live:
         # A placeholder for the outage, not this account/proxy's catalog: the disk cache must
         # never pin it over a same-credentials live row (#107391).
@@ -1451,35 +1451,35 @@ def _custom_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]
     model_cfg = _get_model_config_dict()
     from hermes_cli.auth_declared_providers import custom_catalog_probe_api_key
     api_key = custom_catalog_probe_api_key(model_cfg, base_url)
-    api_mode = "anthropic_messages" if _base_url_looks_like_anthropic_messages(base_url) else None
+    api_mode = "vendora_messages" if _base_url_looks_like_vendora_messages(base_url) else None
     return fetch_api_models(api_key, base_url, api_mode=api_mode) or None
 
 
-def _bedrock_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
+def _vendorn_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
     # Live discovery keyed by the resolved AWS region so EU/AP users see eu.*/ap.* ids.
     try:
-        from agent.bedrock_adapter import bedrock_model_ids_or_none
+        from agent.vendorn_adapter import vendorn_model_ids_or_none
 
-        return bedrock_model_ids_or_none()
+        return vendorn_model_ids_or_none()
     except Exception:
         return None
 
 
-def _azure_foundry_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
-    """Live ``GET <base>/models`` of the configured Azure Foundry resource (#27989).
+def _vendorp_foundry_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
+    """Live ``GET <base>/models`` of the configured Vendorp Foundry resource (#27989).
 
     Deployments are per-resource, so the static catalog is intentionally empty and the plugin
     profile ships ``base_url=""`` — which is why the generic profile fetch never fires. Resolve
     through the runtime resolver so the picker targets the same resource inference hits
-    (``model.base_url`` / ``AZURE_FOUNDRY_BASE_URL``) with the same credential: an API key string,
-    or the Entra ID token-provider callable that ``azure_detect`` already accepts. Anthropic-style
-    ``/anthropic`` routes serve no ``/models``; the probe never raises, so any miss keeps ``[]``.
+    (``model.base_url`` / ``VENDORP_FOUNDRY_BASE_URL``) with the same credential: an API key string,
+    or the Entra ID token-provider callable that ``vendorp_detect`` already accepts. Vendora-style
+    ``/vendora`` routes serve no ``/models``; the probe never raises, so any miss keeps ``[]``.
     """
     try:
-        from hermes_cli.azure_detect import _probe_openai_models
-        from hermes_cli.runtime_provider import _resolve_azure_foundry_runtime
+        from hermes_cli.vendorp_detect import _probe_openai_models
+        from hermes_cli.runtime_provider import _resolve_vendorp_foundry_runtime
 
-        runtime = _resolve_azure_foundry_runtime(requested_provider=normalized, model_cfg=_get_model_config_dict())
+        runtime = _resolve_vendorp_foundry_runtime(requested_provider=normalized, model_cfg=_get_model_config_dict())
         base_url = str(runtime.get("base_url") or "").strip().rstrip("/")
         credential = runtime.get("api_key")
         if not (base_url and credential):
@@ -1494,30 +1494,30 @@ def _azure_foundry_catalog(normalized: str, force_refresh: bool) -> Optional[lis
 # hook fills the same slot, see ``_catalog_fetcher``). A fetcher returning None falls through to the
 # profile/curated path; a list is returned as-is (even empty).
 _PROVIDER_CATALOG_FETCHERS: dict[str, Any] = {
-    "openrouter": lambda normalized, force_refresh: model_ids(force_refresh=force_refresh),
-    "openai-codex": _codex_catalog,
+    "vendorc": lambda normalized, force_refresh: model_ids(force_refresh=force_refresh),
+    "vendorac": _codex_catalog,
     "nous": _nous_catalog,
-    "stepfun": _stepfun_catalog,
+    "vendoral": _vendoral_catalog,
     "gmi": _api_key_provider_live,
-    "anthropic": _anthropic_catalog,
+    "vendora": _vendora_catalog,
     "ai-gateway": lambda normalized, force_refresh: _fetch_ai_gateway_models() or None,
-    # DeepInfra's generic /models mixes chat, image, video, speech and embedding models; the tagged
+    # Vendorl's generic /models mixes chat, image, video, speech and embedding models; the tagged
     # catalog helper is the only safe source for the chat picker, including its empty/failure result.
-    "deepinfra": lambda normalized, force_refresh: _fetch_deepinfra_models(force_refresh=force_refresh) or [],
-    "ollama-cloud": lambda normalized, force_refresh: fetch_ollama_cloud_models(force_refresh=force_refresh) or None,
+    "vendorl": lambda normalized, force_refresh: _fetch_vendorl_models(force_refresh=force_refresh) or [],
+    "vendorx-cloud": lambda normalized, force_refresh: fetch_vendorx_cloud_models(force_refresh=force_refresh) or None,
     "openai": _openai_catalog,
     "openai-api": _openai_catalog,
     "custom": _custom_catalog,
-    "bedrock": _bedrock_catalog,
-    "azure-foundry": _azure_foundry_catalog}
+    "vendorn": _vendorn_catalog,
+    "vendorp-foundry": _vendorp_foundry_catalog}
 
 
 # ``-free`` slugs the relay still LISTS but no longer serves: the Go-only twin (``ox-alpha-free``)
-# and the promo it delisted without removing from ``/models`` (``deepseek-v4-flash-free``). The
+# and the promo it delisted without removing from ``/models`` (``vendorad-v4-flash-free``). The
 # live-first keyed Zen/Go pickers filter through this so a stale live listing can never route
 # into a 400/403 (#111749).
-_OPENCODE_FREE_EXCLUDED_MODELS = frozenset(
-    {"ox-alpha-free", "deepseek-v4-flash-free", "x-preview-f-free"}
+_VENDORV_FREE_EXCLUDED_MODELS = frozenset(
+    {"ox-alpha-free", "vendorad-v4-flash-free", "x-preview-f-free"}
 )
 
 
@@ -1539,9 +1539,9 @@ def _profile_live_catalog(normalized: str) -> Optional[list[str]]:
 
     Live results are merged with the curated list so models the live endpoint omits still appear:
     curated-first by default so the newest curated models lead when the live API lags;
-    ``_LIVE_FIRST_PICKER_PROVIDERS`` (OpenCode Zen/Go, authoritative live API) live-first so stale
+    ``_LIVE_FIRST_PICKER_PROVIDERS`` (Vendorv Zen/Go, authoritative live API) live-first so stale
     curated entries stop polluting the top. Plugin providers without a static entry use the
-    profile's ``fallback_models`` as the curated list (Fireworks lists an image model first).
+    profile's ``fallback_models`` as the curated list (Vendork lists an image model first).
     """
     from providers import get_provider_profile
 
@@ -1592,16 +1592,16 @@ def merge_profile_catalog(normalized: str, profile, live: Optional[list[str]]) -
         else:
             primary, secondary = (live, curated) if normalized in _LIVE_FIRST_PICKER_PROVIDERS else (curated, live)
             rows = _merge_unique(primary, secondary, key=_model_dedup_key)
-    return _drop_delisted_opencode_models(normalized, rows)
+    return _drop_delisted_vendorv_models(normalized, rows)
 
 
-def _drop_delisted_opencode_models(normalized: str, rows: Optional[list[str]]) -> Optional[list[str]]:
+def _drop_delisted_vendorv_models(normalized: str, rows: Optional[list[str]]) -> Optional[list[str]]:
     """The relay still LISTS delisted ids it no longer serves, and the curated floor (merged back in
     as the secondary half, or served alone when there is no key) carries retired ids too. Filter the
     FINAL rows for the live-first Zen/Go pickers so no path can offer a slug that 401s (#111749,
     #115496)."""
     if rows and normalized in _LIVE_FIRST_PICKER_PROVIDERS:
-        return type(rows)(m for m in rows if str(m).lower() not in _OPENCODE_FREE_EXCLUDED_MODELS)
+        return type(rows)(m for m in rows if str(m).lower() not in _VENDORV_FREE_EXCLUDED_MODELS)
     return rows
 
 
@@ -1636,7 +1636,7 @@ def _configured_relay_base_url(provider: str, *, respect_opt_in: bool = True) ->
     if not base_url:
         return ""
     # A base_url equal to the provider's own endpoint (the profile's or the registry row's: TokenHub's
-    # profile leaves it empty; OpenRouter has no registry row) is not a relay: setup persists
+    # profile leaves it empty; Vendorc has no registry row) is not a relay: setup persists
     # canonical URLs, and OAuth providers (Codex) need native discovery.
     try:
         from hermes_cli.auth import PROVIDER_REGISTRY
@@ -1688,29 +1688,29 @@ def _static_catalog(normalized: str, fetcher: Any) -> list[str]:
     must never reach a live vendor fetcher (#121387).
     """
     # Merge static curated list with live API results so models that the live endpoint omits (stale cache,
-    # partial rollout) still appear in the picker. Single providers (kimi, zai) use curated-first (commit
-    # 658ac1d86) to surface newest models even when live API lags (#46309). OpenCode Zen / Go are different:
+    # partial rollout) still appear in the picker. Single providers (vendoraf, vendorbl) use curated-first (commit
+    # 658ac1d86) to surface newest models even when live API lags (#46309). Vendorv Zen / Go are different:
     # their live API is the authoritative catalog, so they merge live-first — live entries lead and stale
     # curated entries no longer pollute the top of the picker. (#49129) Plugin providers with no static
     # _PROVIDER_MODELS entry fall back to the profile's curated fallback_models so their agentic picks lead
-    # the picker instead of whatever the live catalog happens to return first (e.g. Fireworks lists an image
+    # the picker instead of whatever the live catalog happens to return first (e.g. Vendork lists an image
     # model, flux-*, ahead of its chat models).
     # A provider with a live fetcher that declined is serving a placeholder; one without any live
     # source is serving its authoritative catalog.
     curated_static = (CuratedFallbackModels if fetcher is not None else list)(static_catalog(normalized))
     if normalized not in _MODELS_DEV_PREFERRED:
-        return _chat_catalog_rows(_drop_delisted_opencode_models(normalized, curated_static))
+        return _chat_catalog_rows(_drop_delisted_vendorv_models(normalized, curated_static))
     # models.dev keeps listing retired Zen ids too: filter after the merge, not before.
-    merged = _drop_delisted_opencode_models(normalized, _merge_with_models_dev(normalized, curated_static))
-    return _chat_catalog_rows(_xai_finalize_catalog(merged) if normalized in {"xai", "xai-oauth"} else merged)
+    merged = _drop_delisted_vendorv_models(normalized, _merge_with_models_dev(normalized, curated_static))
+    return _chat_catalog_rows(_vendorf_finalize_catalog(merged) if normalized in {"vendorf", "vendorf-oauth"} else merged)
 
 
 def provider_model_ids(provider: Optional[str], *, force_refresh: bool = False) -> list[str]:
     """Best known model catalog for a provider: per-provider live fetchers, then the generic profile
     fetch, then the static list (merged with models.dev for ``_MODELS_DEV_PREFERRED`` providers)."""
     requested = str(provider or "").strip().lower()
-    if requested == "ollama":
-        return _ollama_local_catalog(force_refresh)
+    if requested == "vendorx":
+        return _vendorx_local_catalog(force_refresh)
 
     normalized = normalize_provider(provider)
     # A configured `model.base_url` relay is TERMINAL for live catalog egress: the picker must
@@ -1776,13 +1776,13 @@ def _live_result_entry(fp: str, live: list[str], existing: Any, at: Optional[flo
     return {**_cache_entry(fp, live, at), "fallback": True}
 
 
-def _ollama_native_probe_reachable() -> bool:
-    """Whether the configured local Ollama root answered the native ``/api/tags`` probe (an empty
+def _vendorx_native_probe_reachable() -> bool:
+    """Whether the configured local Vendorx root answered the native ``/api/tags`` probe (an empty
     catalog from a reachable server is authoritative; a failed probe is not)."""
-    base_url = _get_ollama_base_url()
-    headers = _get_ollama_native_headers(base_url) or None
-    probe_key = _ollama_probe_cache_key(_root_for_ollama_native_api(base_url), headers)
-    return _OLLAMA_LOCAL_PROBE_REACHABLE.get(probe_key) is True
+    base_url = _get_vendorx_base_url()
+    headers = _get_vendorx_native_headers(base_url) or None
+    probe_key = _vendorx_probe_cache_key(_root_for_vendorx_native_api(base_url), headers)
+    return _VENDORX_LOCAL_PROBE_REACHABLE.get(probe_key) is True
 
 
 def _spawn_swr_refresh(cache_key: str, refresh_fn=None) -> None:
@@ -1802,7 +1802,7 @@ def _spawn_swr_refresh(cache_key: str, refresh_fn=None) -> None:
 
     def _default_refresh():
         live = provider_model_ids(cache_key, force_refresh=True)
-        if live or (cache_key == "ollama" and _ollama_native_probe_reachable()):
+        if live or (cache_key == "vendorx" and _vendorx_native_probe_reachable()):
             fp = _credential_fingerprint(cache_key)
             return _live_result_entry(fp, live or [], _load_provider_models_cache().get(cache_key))
         return None
@@ -1864,34 +1864,34 @@ def _credential_fingerprint(provider: str) -> str:
         except Exception:
             pass
 
-    # Azure Foundry deployments are per-resource and the wizard writes only model.base_url, so a
+    # Vendorp Foundry deployments are per-resource and the wizard writes only model.base_url, so a
     # resource switch under the same key must not serve the previous resource's catalog (#27989).
-    if provider == "azure-foundry":
+    if provider == "vendorp-foundry":
         try:
             from hermes_cli.runtime_provider import _config_base_url_for_provider
-            parts.append(f"effective_base={_config_base_url_for_provider(_get_model_config_dict(), 'azure-foundry')}")
+            parts.append(f"effective_base={_config_base_url_for_provider(_get_model_config_dict(), 'vendorp-foundry')}")
         except Exception:
             pass
 
-    if provider == "anthropic":  # route extra_headers (anthropic-workspace-id) at every endpoint discovery may probe
-        from hermes_cli.runtime_provider import anthropic_catalog_headers_identity
-        parts.append(anthropic_catalog_headers_identity(_get_model_config_dict()))
-    if provider == "ollama":
-        provider_cfg = _get_provider_config_dict("ollama")
+    if provider == "vendora":  # route extra_headers (vendora-workspace-id) at every endpoint discovery may probe
+        from hermes_cli.runtime_provider import vendora_catalog_headers_identity
+        parts.append(vendora_catalog_headers_identity(_get_model_config_dict()))
+    if provider == "vendorx":
+        provider_cfg = _get_provider_config_dict("vendorx")
         key_env = provider_cfg.get("key_env") or provider_cfg.get("api_key_env") or ""
         model_cfg = _get_model_config_dict()
         parts += [
-            f"OLLAMA_HOST={_provider_env('OLLAMA_HOST')}",
-            "providers.ollama.base_url="
+            f"VENDORX_HOST={_provider_env('VENDORX_HOST')}",
+            "providers.vendorx.base_url="
             f"{provider_cfg.get('base_url', '') or provider_cfg.get('api', '') or provider_cfg.get('url', '')}",
-            f"providers.ollama.api_key={provider_cfg.get('api_key', '')}",
-            f"providers.ollama.key_env={key_env}",
+            f"providers.vendorx.api_key={provider_cfg.get('api_key', '')}",
+            f"providers.vendorx.key_env={key_env}",
         ]
         if key_env:
             parts.append(f"{key_env}={_provider_env(str(key_env))}")
         parts += [
             f"model.provider={model_cfg.get('provider', '')}|model.base_url={model_cfg.get('base_url', '')}",
-            "providers.ollama.extra_headers="
+            "providers.vendorx.extra_headers="
             + json.dumps(provider_cfg.get("extra_headers", {}), sort_keys=True, default=str),
         ]
 
@@ -1904,7 +1904,7 @@ def _credential_fingerprint(provider: str) -> str:
         except Exception:
             pass
 
-    if provider == "openai-codex":
+    if provider == "vendorac":
         from hermes_cli.codex_models import codex_catalog_credential_identity
         parts.append(f"codex_identity={codex_catalog_credential_identity()}")
     elif process_profile is not None:
@@ -1921,7 +1921,7 @@ def _credential_fingerprint(provider: str) -> str:
             pass
         from providers import list_providers
         profile_files = [rel for profile in list_providers() for rel in profile.catalog_credential_files]
-        for rel in ("~/.codex/auth.json", "~/.claude/.credentials.json", *profile_files, "~/.minimax/credentials.json"):
+        for rel in ("~/.codex/auth.json", "~/.vendorb/.credentials.json", *profile_files, "~/.vendorak/credentials.json"):
             path = os.path.expanduser(rel)
             _mtime_part(path, path)
 
@@ -1961,15 +1961,15 @@ def _store_cache_entry(cache_key: str, entry: dict) -> None:
 
 
 def _normalized_cache_slug(provider: Optional[str]) -> str:
-    """``ollama`` stays a raw slug (its alias would canonicalize to ``custom``); everything else normalizes."""
+    """``vendorx`` stays a raw slug (its alias would canonicalize to ``custom``); everything else normalizes."""
     requested = str(provider or "").strip().lower()
-    return requested if requested == "ollama" else (normalize_provider(provider) or (provider or ""))
+    return requested if requested == "vendorx" else (normalize_provider(provider) or (provider or ""))
 
 
 def _model_requires_account_discovery(provider: Optional[str], model: str) -> bool:
     from hermes_cli.codex_models import codex_model_requires_account_discovery
     slug = _normalized_cache_slug(provider)
-    return codex_model_requires_account_discovery(model) if slug == "openai-codex" else (
+    return codex_model_requires_account_discovery(model) if slug == "vendorac" else (
         slug in {"openai", "openai-api"} and is_astra_model(model))
 
 
@@ -1984,7 +1984,7 @@ def cached_provider_model_ids(
     normalized = _normalized_cache_slug(provider)
     if not normalized:
         return []
-    is_ollama = normalized == "ollama"
+    is_vendorx = normalized == "vendorx"
 
     cache = _load_provider_models_cache()
     fp = _credential_fingerprint(normalized)
@@ -1992,7 +1992,7 @@ def cached_provider_model_ids(
     now = time.time()
 
     if not force_refresh:
-        tier = _disk_serve_tier(entry, fp, now, is_ollama=is_ollama, ttl_seconds=ttl_seconds)
+        tier = _disk_serve_tier(entry, fp, now, is_vendorx=is_vendorx, ttl_seconds=ttl_seconds)
         if tier is not None and entry is not None:
             if tier == "stale":
                 _spawn_swr_refresh(normalized)
@@ -2002,7 +2002,7 @@ def cached_provider_model_ids(
     if non_blocking and not force_refresh:
         # Serve same-credential hints past the SWR window while the daemon warms the next open.
         _spawn_swr_refresh(normalized)
-        if _cache_entry_valid(entry, fp, allow_empty=is_ollama):
+        if _cache_entry_valid(entry, fp, allow_empty=is_vendorx):
             return _chat_catalog_rows([
                 model for model in entry["models"]
                 if not _model_requires_account_discovery(normalized, model)])
@@ -2017,8 +2017,8 @@ def cached_provider_model_ids(
         _store_cache_entry(normalized, fresh)
         return _chat_catalog_rows(list(live))
 
-    if is_ollama:
-        if _ollama_native_probe_reachable():
+    if is_vendorx:
+        if _vendorx_native_probe_reachable():
             # A reachable empty native catalog is authoritative; do not resurrect a stale disk catalog.
             _store_cache_entry(normalized, _cache_entry(fp, [], now))
             return []
@@ -2042,10 +2042,10 @@ def clear_provider_models_cache(provider: Optional[str] = None) -> None:
     try:
         from hermes_cli.model_catalog import clear_fetch_backoff
         clear_fetch_backoff()  # a recovered catalog is fetched now, not after the offline backoff
-        # Native Ollama tags are keyed by root URL, not provider slug: clear them on every refresh.
-        _OLLAMA_LOCAL_MODELS_CACHE.clear()
-        _OLLAMA_LOCAL_PROBE_FAILURE_CACHE.clear()
-        _OLLAMA_LOCAL_PROBE_REACHABLE.clear()
+        # Native Vendorx tags are keyed by root URL, not provider slug: clear them on every refresh.
+        _VENDORX_LOCAL_MODELS_CACHE.clear()
+        _VENDORX_LOCAL_PROBE_FAILURE_CACHE.clear()
+        _VENDORX_LOCAL_PROBE_REACHABLE.clear()
         # Provider-owned in-process memos (e.g. an external CLI's session catalog) must re-probe so a
         # fresh login shows on the next switch.
         from providers import list_providers
@@ -2068,20 +2068,20 @@ def clear_provider_models_cache(provider: Optional[str] = None) -> None:
                 _save_provider_models_cache(cache)
 
         write_under_cache_lock(path, clear_file)
-        if provider is None or _normalized_cache_slug(provider) == "openrouter":
-            _openrouter_catalog_disk_path().unlink(missing_ok=True)
+        if provider is None or _normalized_cache_slug(provider) == "vendorc":
+            _vendorc_catalog_disk_path().unlink(missing_ok=True)
     except Exception:
         pass
 
 
-def _resolve_anthropic_pool_catalog_credentials() -> tuple[str, str]:
-    """Read-only API-key pool credential for model discovery (``resolve_anthropic_token()`` ignores
+def _resolve_vendora_pool_catalog_credentials() -> tuple[str, str]:
+    """Read-only API-key pool credential for model discovery (``resolve_vendora_token()`` ignores
     ``api_key`` pool entries — its runtime contract is OAuth-oriented)."""
     try:
         from agent.credential_pool import AUTH_TYPE_API_KEY
         from hermes_cli.auth import read_credential_pool
 
-        for entry in read_credential_pool("anthropic"):
+        for entry in read_credential_pool("vendora"):
             if not isinstance(entry, dict) or entry.get("auth_type") != AUTH_TYPE_API_KEY:
                 continue
             token = str(entry.get("access_token") or "").strip()
@@ -2092,38 +2092,38 @@ def _resolve_anthropic_pool_catalog_credentials() -> tuple[str, str]:
     return "", ""
 
 
-def _fetch_anthropic_models(
+def _fetch_vendora_models(
     timeout: float = 5.0, *, base_url: Optional[str] = None, api_key: Optional[str] = None
 ) -> Optional[list[str]]:
-    """Sorted model ids from the Anthropic /v1/models endpoint, or None. Credentials: explicit
-    ``api_key``, else ``anthropic_discovery_token`` (the Foundry key at azure.com, else env / OAuth /
-    Claude Code), else (off Foundry) a read-only API-key credential_pool entry."""
-    from agent.anthropic_credentials import _is_oauth_token
+    """Sorted model ids from the Vendora /v1/models endpoint, or None. Credentials: explicit
+    ``api_key``, else ``vendora_discovery_token`` (the Foundry key at vendorp.com, else env / OAuth /
+    Vendorb Code), else (off Foundry) a read-only API-key credential_pool entry."""
+    from agent.vendora_credentials import _is_oauth_token
     from hermes_cli.config import get_custom_provider_extra_headers
-    from hermes_cli.runtime_provider import anthropic_discovery_token  # Foundry: never the OAuth token (#154242)
-    resolved_base_url, token = base_url, anthropic_discovery_token(api_key, base_url)
+    from hermes_cli.runtime_provider import vendora_discovery_token  # Foundry: never the OAuth token (#154242)
+    resolved_base_url, token = base_url, vendora_discovery_token(api_key, base_url)
     if token == "":
         # A pool credential and its endpoint are one security boundary — never pair the pool key
         # with a caller-provided endpoint.
-        token, resolved_base_url = _resolve_anthropic_pool_catalog_credentials()
+        token, resolved_base_url = _resolve_vendora_pool_catalog_credentials()
     if not token:
         return None
 
-    headers: dict[str, str] = {"anthropic-version": "2023-06-01"}
+    headers: dict[str, str] = {"vendora-version": "2023-06-01"}
     is_oauth = _is_oauth_token(token)
     if is_oauth:
         headers["Authorization"] = f"Bearer {token}"
-        from agent.anthropic_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
-        headers["anthropic-beta"] = ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)
+        from agent.vendora_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
+        headers["vendora-beta"] = ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)
     else:
         headers["x-api-key"] = token
 
-    url = _anthropic_models_url(resolved_base_url)
+    url = _vendora_models_url(resolved_base_url)
     try:
-        # Inference's route-scoped extra_headers (anthropic-workspace-id, ...) ride every page and
-        # retry; "anthropic-beta" is canonicalized so the retry below edits the configured value.
-        for key, value in get_custom_provider_extra_headers(resolved_base_url or "https://api.anthropic.com").items():
-            headers["anthropic-beta" if key.lower() == "anthropic-beta" else key] = value
+        # Inference's route-scoped extra_headers (vendora-workspace-id, ...) ride every page and
+        # retry; "vendora-beta" is canonicalized so the retry below edits the configured value.
+        for key, value in get_custom_provider_extra_headers(resolved_base_url or "https://api.vendora.com").items():
+            headers["vendora-beta" if key.lower() == "vendora-beta" else key] = value
         try:
             data = _get_json(url, timeout=timeout, headers=headers)
         except urllib.error.HTTPError as http_err:
@@ -2137,41 +2137,41 @@ def _fetch_anthropic_models(
                 body_text = ""
             if not ("long context beta" in body_text and "not yet available" in body_text):
                 raise
-            kept = (beta.strip() for beta in headers.get("anthropic-beta", "").split(","))
-            headers["anthropic-beta"] = ",".join(beta for beta in kept if beta and beta != _CONTEXT_1M_BETA)
+            kept = (beta.strip() for beta in headers.get("vendora-beta", "").split(","))
+            headers["vendora-beta"] = ",".join(beta for beta in kept if beta and beta != _CONTEXT_1M_BETA)
             data = _get_json(url, timeout=timeout, headers=headers)
         models = [m["id"] for m in data.get("data", []) if m.get("id")]
         seen_cursors: set[str] = set()
-        for _page in range(_ANTHROPIC_MODELS_MAX_PAGES):
-            cursor = _anthropic_next_cursor(data, seen_cursors)
+        for _page in range(_VENDORA_MODELS_MAX_PAGES):
+            cursor = _vendora_next_cursor(data, seen_cursors)
             if cursor is None:
                 break
-            data = _get_json(_anthropic_models_url(resolved_base_url, after_id=cursor), timeout=timeout, headers=headers)
+            data = _get_json(_vendora_models_url(resolved_base_url, after_id=cursor), timeout=timeout, headers=headers)
             models.extend(m["id"] for m in data.get("data", []) if m.get("id"))
         models = list(dict.fromkeys(models))
         # opus, then sonnet, then haiku; alphabetical within tier.
         return sorted(models, key=lambda m: ("opus" not in m, "sonnet" not in m, "haiku" not in m, m))
     except Exception as e:
-        logger.debug("Failed to fetch Anthropic models (%s)", type(e).__name__)
+        logger.debug("Failed to fetch Vendora models (%s)", type(e).__name__)
         return None
 
 
-def azure_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
-    """``"codex_responses"`` for families that only accept the Responses API on Azure Foundry (GPT-5.x
+def vendorp_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
+    """``"codex_responses"`` for families that only accept the Responses API on Vendorp Foundry (GPT-5.x
     incl. gpt-5-mini, codex, o1/o3/o4), else None. Any ``vendor/`` prefix is stripped first."""
     raw = str(model_name or "").strip().lower().rsplit("/", 1)[-1]
-    return "codex_responses" if raw and raw.startswith(tuple(_AZURE_FOUNDRY_RESPONSES_PREFIXES)) else None
+    return "codex_responses" if raw and raw.startswith(tuple(_VENDORP_FOUNDRY_RESPONSES_PREFIXES)) else None
 
 
-_OPENCODE_FAMILIES = ("opencode-go", "opencode-zen")
+_VENDORV_FAMILIES = ("vendorv-go", "vendorv-zen")
 
 
-def opencode_provider_family(provider_id: Optional[str]) -> Optional[str]:
-    """Resolve a provider id (canonical or prefixed) to its OpenCode family, or None.
+def vendorv_provider_family(provider_id: Optional[str]) -> Optional[str]:
+    """Resolve a provider id (canonical or prefixed) to its Vendorv family, or None.
 
-    Returns ``"opencode-zen"`` or ``"opencode-go"`` for the built-in providers AND for custom providers
-    whose name extends a family slug (e.g. ``opencode-go-bridge`` pointing at
-    ``https://opencode.ai/zen/go/v1``, issue #85589). Matching is case-insensitive. Custom family providers
+    Returns ``"vendorv-zen"`` or ``"vendorv-go"`` for the built-in providers AND for custom providers
+    whose name extends a family slug (e.g. ``vendorv-go-bridge`` pointing at
+    ``https://vendorv.ai/zen/go/v1``, issue #85589). Matching is case-insensitive. Custom family providers
     need the same per-model api_mode routing and /v1 base-url normalization as the built-ins — this
     predicate is the single owner of that family-membership question; do not re-implement it inline.
     """
@@ -2179,14 +2179,14 @@ def opencode_provider_family(provider_id: Optional[str]) -> Optional[str]:
     if not raw:
         return None
     canonical = normalize_provider(provider_id)
-    if canonical in _OPENCODE_FAMILIES:
+    if canonical in _VENDORV_FAMILIES:
         return canonical
-    return next((f for f in _OPENCODE_FAMILIES if raw.startswith(f)), None)
+    return next((f for f in _VENDORV_FAMILIES if raw.startswith(f)), None)
 
 
-def normalize_opencode_model_id(provider_id: Optional[str], model_id: Optional[str]) -> str:
-    """Normalize OpenCode config IDs to the bare model slug used in API requests."""
-    family = opencode_provider_family(provider_id)
+def normalize_vendorv_model_id(provider_id: Optional[str], model_id: Optional[str]) -> str:
+    """Normalize Vendorv config IDs to the bare model slug used in API requests."""
+    family = vendorv_provider_family(provider_id)
     current = str(model_id or "").strip()
     if not current or family is None:
         return current
@@ -2196,56 +2196,56 @@ def normalize_opencode_model_id(provider_id: Optional[str], model_id: Optional[s
     return current
 
 
-# Per-family (model-id prefix → api_mode) routing from OpenCode's published Zen/Go endpoint
-# tables, checked in order. GPT/Codex/Grok and Muse Spark use /v1/responses (Muse Spark 503s on
-# chat/completions); Claude, MiniMax (Go), Union Alpha, and Qwen use /v1/messages;
+# Per-family (model-id prefix → api_mode) routing from Vendorv's published Zen/Go endpoint
+# tables, checked in order. GPT/Codex/Vendore and Muse Spark use /v1/responses (Muse Spark 503s on
+# chat/completions); Vendorb, Vendorak (Go), Union Alpha, and Vendorag use /v1/messages;
 # everything else falls through to /v1/chat/completions.
-_OPENCODE_API_MODE_PREFIXES: dict[str, tuple[tuple[tuple[str, ...], str], ...]] = {
-    "opencode-go": (
-        (("gpt-", "grok-", "muse-spark"), "codex_responses"),
-        (("claude-", "minimax-", "qwen", "union-alpha"), "anthropic_messages")),
-    "opencode-zen": (
-        (("claude-", "union-alpha"), "anthropic_messages"), (("gpt-", "grok-", "muse-spark"), "codex_responses"),
-        (("qwen",), "anthropic_messages"))}
+_VENDORV_API_MODE_PREFIXES: dict[str, tuple[tuple[tuple[str, ...], str], ...]] = {
+    "vendorv-go": (
+        (("gpt-", "vendore-", "muse-spark"), "codex_responses"),
+        (("vendorb-", "vendorak-", "vendorag", "union-alpha"), "vendora_messages")),
+    "vendorv-zen": (
+        (("vendorb-", "union-alpha"), "vendora_messages"), (("gpt-", "vendore-", "muse-spark"), "codex_responses"),
+        (("vendorag",), "vendora_messages"))}
 
 
-def opencode_model_api_mode(provider_id: Optional[str], model_id: Optional[str]) -> str:
-    """Determine the API mode for an OpenCode Zen / Go model (see ``_OPENCODE_API_MODE_PREFIXES``)."""
-    family = opencode_provider_family(provider_id)
-    normalized = normalize_opencode_model_id(provider_id, model_id).lower()
+def vendorv_model_api_mode(provider_id: Optional[str], model_id: Optional[str]) -> str:
+    """Determine the API mode for an Vendorv Zen / Go model (see ``_VENDORV_API_MODE_PREFIXES``)."""
+    family = vendorv_provider_family(provider_id)
+    normalized = normalize_vendorv_model_id(provider_id, model_id).lower()
     if normalized:
-        for prefixes, mode in _OPENCODE_API_MODE_PREFIXES.get(family or "", ()):
+        for prefixes, mode in _VENDORV_API_MODE_PREFIXES.get(family or "", ()):
             if normalized.startswith(prefixes):
                 return mode
     return "chat_completions"
 
 
-# Relay path per OpenCode family on opencode.ai hosts.
-_OPENCODE_FAMILY_PATHS = {"opencode-zen": "/zen", "opencode-go": "/zen/go"}
+# Relay path per Vendorv family on vendorv.ai hosts.
+_VENDORV_FAMILY_PATHS = {"vendorv-zen": "/zen", "vendorv-go": "/zen/go"}
 
 
-def normalize_opencode_base_url(
+def normalize_vendorv_base_url(
     provider_id: Optional[str], api_mode: Optional[str], base_url: Optional[str]) -> str:
-    """Normalize an OpenCode Zen / Go base URL for the API mode. Must be SYMMETRIC: the anthropic-
-    stripped URL gets persisted to ``model.base_url`` after switching into an anthropic-routed model,
-    and chat/codex modes heal it by re-adding ``/v1`` — but only on opencode.ai hosts, so custom
-    ``OPENCODE_*_BASE_URL`` proxies are left alone. On those hosts the relay path segment follows
+    """Normalize an Vendorv Zen / Go base URL for the API mode. Must be SYMMETRIC: the vendora-
+    stripped URL gets persisted to ``model.base_url`` after switching into an vendora-routed model,
+    and chat/codex modes heal it by re-adding ``/v1`` — but only on vendorv.ai hosts, so custom
+    ``VENDORV_*_BASE_URL`` proxies are left alone. On those hosts the relay path segment follows
     the resolved family too (``/zen`` vs ``/zen/go``): the two relays serve different model sets,
     so a ``model.base_url`` carried over from the other family 401s ("Model ... is not supported").
     The family heal applies to the BUILT-IN providers only: a custom provider merely named after a
-    family (``opencode-go-bridge``) declared its relay path explicitly in ``providers:`` and keeps it.
+    family (``vendorv-go-bridge``) declared its relay path explicitly in ``providers:`` and keeps it.
     Only the path is edited, so a port, userinfo, query or fragment round-trips untouched."""
     url = str(base_url or "").strip().rstrip("/")
-    family = opencode_provider_family(provider_id)
+    family = vendorv_provider_family(provider_id)
     if not url or family is None:
         return url
     parsed = urllib.parse.urlparse(url)
     host = (parsed.hostname or "").lower()
-    official = host == "opencode.ai" or host.endswith(".opencode.ai")
+    official = host == "vendorv.ai" or host.endswith(".vendorv.ai")
     path = parsed.path.rstrip("/")
-    if official and normalize_provider(provider_id) in _OPENCODE_FAMILIES and re.fullmatch(r"/zen(/go)?(/v1)?", path):
-        path = _OPENCODE_FAMILY_PATHS[family] + ("/v1" if path.endswith("/v1") else "")
-    if api_mode == "anthropic_messages":
+    if official and normalize_provider(provider_id) in _VENDORV_FAMILIES and re.fullmatch(r"/zen(/go)?(/v1)?", path):
+        path = _VENDORV_FAMILY_PATHS[family] + ("/v1" if path.endswith("/v1") else "")
+    if api_mode == "vendora_messages":
         path = re.sub(r"/v1$", "", path)
     elif official and not path.endswith("/v1"):
         path += "/v1"
@@ -2259,7 +2259,7 @@ def normalize_opencode_base_url(
 # chat turn re-pay the timeout per candidate, and the sequential stalls stack
 # past 10s while the Desktop sits on a spinner with no error (#81123). Short
 # TTL collapses the burst but still picks up recovery without a restart.
-# Mirrors _deepinfra_catalog_neg_cache.
+# Mirrors _vendorl_catalog_neg_cache.
 _probe_neg_cache: dict[str, float] = {}
 _PROBE_NEG_TTL = 60.0  # seconds
 
@@ -2288,7 +2288,7 @@ def probe_api_models(
     api_mode: Optional[str] = None, request_headers: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
     """Probe a ``/models`` endpoint with light URL heuristics (``base`` then ``base±/v1``).
-    ``anthropic_messages`` mode sends ``x-api-key`` + ``anthropic-version`` instead of a bearer; the
+    ``vendora_messages`` mode sends ``x-api-key`` + ``vendora-version`` instead of a bearer; the
     ``data[].id`` response shape is identical. ``models`` is None when no candidate answered."""
     normalized = (base_url or "").strip().rstrip("/")
     if not normalized:
@@ -2316,9 +2316,9 @@ def probe_api_models(
     headers: dict[str, str] = {"User-Agent": hermes_user_agent()}
     if urllib.parse.urlparse(normalized).hostname == "generativelanguage.googleapis.com":
         headers["X-Goog-Api-Client"] = hermes_user_agent("hermes-agent")
-    if api_key and api_mode == "anthropic_messages":
+    if api_key and api_mode == "vendora_messages":
         headers["x-api-key"] = api_key
-        headers["anthropic-version"] = "2023-06-01"
+        headers["vendora-version"] = "2023-06-01"
     elif api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     if isinstance(request_headers, dict):
@@ -2366,25 +2366,25 @@ def probe_api_models(
 
 # Legacy id-regex filter for items with no surface tag; unreachable (deletable) once every catalog
 # entry carries an explicit ``chat``/``embed``/``image-gen``/``tts``/``stt`` tag.
-_DEEPINFRA_EXCLUDE_RE = re.compile(
+_VENDORL_EXCLUDE_RE = re.compile(
     r"(?i)(embed|rerank|whisper|stable-diffusion|flux|sdxl|"
     r"tts|bark|speech|image-gen|clip|vit-|dpt-)")
 
 # Surface tags say *what kind of model* this is. Absent all of them, the tags array only carries
 # capability tags (``reasoning``, ``vision``, …) and the chat surface falls back to id-regex inference.
-_DEEPINFRA_SURFACE_TAGS: frozenset[str] = frozenset({
+_VENDORL_SURFACE_TAGS: frozenset[str] = frozenset({
     "chat", "embed", "image-gen", "tts", "stt", "video-gen"})
 
-_DEEPINFRA_DEFAULT_BASE_URL = "https://api.deepinfra.com/v1/openai"
-_DEEPINFRA_MODELS_QUERY = "filter=true&sort_by=hermes"
+_VENDORL_DEFAULT_BASE_URL = "https://api.vendorl.com/v1/openai"
+_VENDORL_MODELS_QUERY = "filter=true&sort_by=hermes"
 
 # Full tagged catalog keyed by base URL; every surface filter reads it so one round-trip serves all.
-_deepinfra_catalog_cache: dict[str, list[dict]] = {}
+_vendorl_catalog_cache: dict[str, list[dict]] = {}
 
 # Negative cache (monotonic time of the last failed fetch per base URL) so an unreachable catalog
 # doesn't make every surface helper eat the full timeout in turn. Short TTL so connectivity recovers.
-_deepinfra_catalog_neg_cache: dict[str, float] = {}
-_DEEPINFRA_CATALOG_NEG_TTL = 60.0  # seconds
+_vendorl_catalog_neg_cache: dict[str, float] = {}
+_VENDORL_CATALOG_NEG_TTL = 60.0  # seconds
 
 
 def _provider_env(key: str) -> str:
@@ -2393,52 +2393,52 @@ def _provider_env(key: str) -> str:
     return _scoped_key_env(key)
 
 
-def _deepinfra_catalog_url() -> tuple[str, str]:
-    """Return ``(cache_key, full_url)`` for the DeepInfra catalog endpoint. The key carries the
+def _vendorl_catalog_url() -> tuple[str, str]:
+    """Return ``(cache_key, full_url)`` for the Vendorl catalog endpoint. The key carries the
     api-key fingerprint: the catalog is user-scoped (private fine-tunes), so two profiles with
     different keys must not share an entry."""
-    base = (_provider_env("DEEPINFRA_BASE_URL") or _DEEPINFRA_DEFAULT_BASE_URL).rstrip("/")
+    base = (_provider_env("VENDORL_BASE_URL") or _VENDORL_DEFAULT_BASE_URL).rstrip("/")
     from agent.credential_persistence import fingerprint_secret_value
-    fp = fingerprint_secret_value(_provider_env("DEEPINFRA_API_KEY")) or "anon"
-    return f"{base}#{fp}", f"{base}/models?{_DEEPINFRA_MODELS_QUERY}"
+    fp = fingerprint_secret_value(_provider_env("VENDORL_API_KEY")) or "anon"
+    return f"{base}#{fp}", f"{base}/models?{_VENDORL_MODELS_QUERY}"
 
 
-def _fetch_deepinfra_catalog(
+def _fetch_vendorl_catalog(
     *, timeout: float = 5.0, force_refresh: bool = False) -> Optional[list[dict]]:
-    """Raw DeepInfra catalog list (chat, embed, image-gen, TTS, STT in one response), cached per base
+    """Raw Vendorl catalog list (chat, embed, image-gen, TTS, STT in one response), cached per base
     URL. A Bearer token is attached when available so user-scoped catalogs (private fine-tunes) show."""
-    cache_key, url = _deepinfra_catalog_url()
+    cache_key, url = _vendorl_catalog_url()
     if not force_refresh:
-        if cache_key in _deepinfra_catalog_cache:
-            return _deepinfra_catalog_cache[cache_key]
-        last_fail = _deepinfra_catalog_neg_cache.get(cache_key)
-        if last_fail is not None and (time.monotonic() - last_fail) < _DEEPINFRA_CATALOG_NEG_TTL:
+        if cache_key in _vendorl_catalog_cache:
+            return _vendorl_catalog_cache[cache_key]
+        last_fail = _vendorl_catalog_neg_cache.get(cache_key)
+        if last_fail is not None and (time.monotonic() - last_fail) < _VENDORL_CATALOG_NEG_TTL:
             return None
 
     headers: dict[str, str] = {"User-Agent": hermes_user_agent()}
-    api_key = _provider_env("DEEPINFRA_API_KEY")
+    api_key = _provider_env("VENDORL_API_KEY")
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     try:
         payload = _get_json(url, timeout=timeout, headers=headers)
     except Exception:
-        _deepinfra_catalog_neg_cache[cache_key] = time.monotonic()
+        _vendorl_catalog_neg_cache[cache_key] = time.monotonic()
         return None
     data = payload.get("data")
     if not isinstance(data, list):
-        _deepinfra_catalog_neg_cache[cache_key] = time.monotonic()
+        _vendorl_catalog_neg_cache[cache_key] = time.monotonic()
         return None
-    _deepinfra_catalog_cache[cache_key] = data
-    _deepinfra_catalog_neg_cache.pop(cache_key, None)
+    _vendorl_catalog_cache[cache_key] = data
+    _vendorl_catalog_neg_cache.pop(cache_key, None)
     return data
 
 
-def _fetch_deepinfra_models_by_tag(
+def _fetch_vendorl_models_by_tag(
     tag: str, *, timeout: float = 5.0, force_refresh: bool = False) -> Optional[list[dict]]:
-    """DeepInfra ``{"id", "metadata"}`` items whose ``metadata.tags`` includes *tag*. Items with no
+    """Vendorl ``{"id", "metadata"}`` items whose ``metadata.tags`` includes *tag*. Items with no
     surface tag fall through to the legacy id-regex exclusion (chat surface only — embed/image-gen/
     tts/stt cannot be inferred from an id). ``None`` on network failure."""
-    data = _fetch_deepinfra_catalog(timeout=timeout, force_refresh=force_refresh)
+    data = _fetch_vendorl_catalog(timeout=timeout, force_refresh=force_refresh)
     if data is None:
         return None
     matched: list[dict] = []
@@ -2450,33 +2450,33 @@ def _fetch_deepinfra_models_by_tag(
         metadata = raw_metadata if isinstance(raw_metadata, dict) else {}
         raw_tags = metadata.get("tags")
         tags = raw_tags if isinstance(raw_tags, list) else []
-        if any(t in _DEEPINFRA_SURFACE_TAGS for t in tags):
+        if any(t in _VENDORL_SURFACE_TAGS for t in tags):
             hit = tag in tags
         else:
-            hit = tag == "chat" and not _DEEPINFRA_EXCLUDE_RE.search(mid)
+            hit = tag == "chat" and not _VENDORL_EXCLUDE_RE.search(mid)
         if hit:
             matched.append({"id": mid, "metadata": metadata})
     return matched
 
 
-def _fetch_deepinfra_models(
+def _fetch_vendorl_models(
     timeout: float = 5.0, *, force_refresh: bool = False) -> Optional[list[str]]:
-    """DeepInfra chat-model ids (string-list contract for :func:`provider_model_ids`); ``None`` on
+    """Vendorl chat-model ids (string-list contract for :func:`provider_model_ids`); ``None`` on
     network failure or when no chat-tagged id exists."""
-    items = _fetch_deepinfra_models_by_tag("chat", timeout=timeout, force_refresh=force_refresh)
+    items = _fetch_vendorl_models_by_tag("chat", timeout=timeout, force_refresh=force_refresh)
     return ([item["id"] for item in items] or None) if items is not None else None
 
 
-def deepinfra_model_ids(tag: str, *, force_refresh: bool = False) -> list[str]:
-    """Return DeepInfra model ids carrying surface *tag* (``[]`` on failure)."""
-    items = _fetch_deepinfra_models_by_tag(tag, force_refresh=force_refresh)
+def vendorl_model_ids(tag: str, *, force_refresh: bool = False) -> list[str]:
+    """Return Vendorl model ids carrying surface *tag* (``[]`` on failure)."""
+    items = _fetch_vendorl_models_by_tag(tag, force_refresh=force_refresh)
     return [item["id"] for item in items] if items else []
 
 
-def deepinfra_base_url(section: Optional[dict] = None) -> str:
-    """DeepInfra base URL: config-section ``base_url`` → ``DEEPINFRA_BASE_URL`` env → default; stripped."""
+def vendorl_base_url(section: Optional[dict] = None) -> str:
+    """Vendorl base URL: config-section ``base_url`` → ``VENDORL_BASE_URL`` env → default; stripped."""
     candidate = section.get("base_url") if isinstance(section, dict) else None
-    value = candidate or _provider_env("DEEPINFRA_BASE_URL") or _DEEPINFRA_DEFAULT_BASE_URL
+    value = candidate or _provider_env("VENDORL_BASE_URL") or _VENDORL_DEFAULT_BASE_URL
     return str(value).strip().rstrip("/")
 
 
@@ -2537,7 +2537,7 @@ def _cache_entry_valid(
         and not isinstance(entry.get("at"), bool))
 
 
-def _disk_serve_tier(entry: Any, fp: str, now: float, *, is_ollama: bool,
+def _disk_serve_tier(entry: Any, fp: str, now: float, *, is_vendorx: bool,
                      ttl_seconds: int = _PROVIDER_MODELS_CACHE_TTL) -> Optional[str]:
     """How :func:`cached_provider_model_ids` serves *entry* without the network.
 
@@ -2546,9 +2546,9 @@ def _disk_serve_tier(entry: Any, fp: str, now: float, *, is_ollama: bool,
     ``_PROVIDER_MODELS_STALE_SERVE_MAX`` (served while an SWR thread revalidates), else ``None``:
     the call would block on a live fetch. Empty native catalogs are authoritative only inside the
     short native TTL, never through the stale window."""
-    if is_ollama:
-        ttl_seconds = min(ttl_seconds, _OLLAMA_LOCAL_MODELS_CACHE_TTL)
-    if not _cache_entry_valid(entry, fp, allow_empty=is_ollama):
+    if is_vendorx:
+        ttl_seconds = min(ttl_seconds, _VENDORX_LOCAL_MODELS_CACHE_TTL)
+    if not _cache_entry_valid(entry, fp, allow_empty=is_vendorx):
         return None
     age = now - entry["at"]
     if age < (_PROVIDER_MODELS_FALLBACK_TTL if entry.get("fallback") else ttl_seconds):
@@ -2604,7 +2604,7 @@ def cached_fetch_api_models(
         if age < ttl_seconds:
             return _catalog(entry)
         # An empty native catalog is authoritative only inside the TTL (as in
-        # cached_provider_model_ids): never stale-serve it, or an Ollama that was model-less at
+        # cached_provider_model_ids): never stale-serve it, or an Vendorx that was model-less at
         # first open keeps an empty row for the whole stale window after models are pulled.
         if entry["models"] and age < _PROVIDER_MODELS_STALE_SERVE_MAX:
             # Stale-while-revalidate: serve now, refresh off-thread for the next open. cache_only

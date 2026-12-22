@@ -47,7 +47,7 @@ def test_child_executes_under_finite_policy_and_preserves_receipt(tmp_path, monk
         def __init__(self, **kwargs):
             self.kwargs = kwargs
             self.platform = kwargs.get('platform')
-            self._anthropic_prompt_cache_policy = lambda: (True, True)
+            self._vendora_prompt_cache_policy = lambda: (True, True)
             _init_prompt_cache_config(self)
             cache_ttls.append(self._cache_ttl)
             adaptive.append(self._cache_ttl_adaptive)

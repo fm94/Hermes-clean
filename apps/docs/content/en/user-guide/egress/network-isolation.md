@@ -145,8 +145,8 @@ Example `config/squid-allowlist.conf`:
 ```
 # Only allow HTTPS CONNECT to these hosts
 acl allowed_hosts dstdomain api.openai.com
-acl allowed_hosts dstdomain api.anthropic.com
-acl allowed_hosts dstdomain openrouter.ai
+acl allowed_hosts dstdomain api.vendora.com
+acl allowed_hosts dstdomain vendorc.ai
 acl allowed_hosts dstdomain generativelanguage.googleapis.com
 acl allowed_hosts dstdomain api.telegram.org
 acl allowed_hosts dstdomain api.github.com

@@ -123,7 +123,7 @@ def raise_init_provider_unresolved(agent, refused) -> NoReturn:
             "; ".join(f"{_p} ({_r})" for _p, _r in _refused_entries) or "none configured",
         )
     # A fully-exhausted pool is a billing/quota failure, NOT a config problem: name it for EVERY
-    # explicit provider. ``openrouter`` / ``custom`` have no provider-specific missing-credentials
+    # explicit provider. ``vendorc`` / ``custom`` have no provider-specific missing-credentials
     # branch, so a burned override pool there fell through to the generic "No LLM provider
     # configured" setup message even though the config default was fine (#94785). Prefer a billing
     # verdict (402 / classifier "billing") and fall back to the existing cooldown wording (which
@@ -141,8 +141,8 @@ def raise_init_provider_unresolved(agent, refused) -> NoReturn:
         )
         if _exhausted_message:
             raise ProviderCredentialsExhaustedError(_exhausted_message, provider=_explicit)
-    if _explicit and _explicit not in {"auto", "openrouter", "custom"}:
-        # Explicit non-OpenRouter provider with no creds and no usable fallback: fail fast.
+    if _explicit and _explicit not in {"auto", "vendorc", "custom"}:
+        # Explicit non-Vendorc provider with no creds and no usable fallback: fail fast.
         from agent.auxiliary_unavailable import ProviderNotConfiguredError, missing_provider_credentials_message
         raise ProviderNotConfiguredError(missing_provider_credentials_message(_explicit))
     from agent.auxiliary_unavailable import ProviderNotConfiguredError, no_provider_message_for_profile
@@ -156,7 +156,7 @@ def bind_init_fallback_runtime(agent) -> None:
     """Route state an init-time fallback owes its rung once the client is built, as the per-turn
     switch (``route_binding.bind_route_entry``) does: the credential pool follows the rung, so
     401/429 recovery never rotates the unreachable primary's accounts, and prompt caching is
-    decided for the rung, not the primary ``_init_prompt_cache_config`` saw (a Claude rung behind
+    decided for the rung, not the primary ``_init_prompt_cache_config`` saw (a Vendorb rung behind
     a Codex primary otherwise runs uncached). ``_cache_disabled`` still wins. The pool stays bound
     only when it holds the rung's key, so it rotates among its own entries; otherwise (an explicit
     ``api_key`` / ``key_env`` outside it, a per-request token callable) the next turn's restore
@@ -181,7 +181,7 @@ def bind_init_fallback_runtime(agent) -> None:
                 "Fallback %s/%s does not use a static key (e.g. it mints a per-request token), so the %s "
                 "credential pool is not used for rotation.", agent.provider, agent.model, pool_provider)
         agent._credential_pool = agent._credential_pool_entry_id = None
-    agent._use_prompt_caching, agent._use_native_cache_layout = agent._anthropic_prompt_cache_policy()
+    agent._use_prompt_caching, agent._use_native_cache_layout = agent._vendora_prompt_cache_policy()
 
 
 def recompute_init_fallback_api_mode(agent, fb_client, fb: dict) -> None:

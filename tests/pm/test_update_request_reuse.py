@@ -56,7 +56,7 @@ def test_resolution_reuses_successful_responses_but_refreshes_next_operation(ups
         monkeypatch.setenv("HERMES_HOME", str(tmp_path / f"profile-{generation}"))
         monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / f"store-{generation}"))
         monkeypatch.setenv("GH_TOKEN", f"github-{generation}")
-        monkeypatch.setenv("HF_TOKEN", f"huggingface-{generation}")
+        monkeypatch.setenv("HF_TOKEN", f"vendorm-{generation}")
         calls.clear()
         payloads = {}
         expected_targets = targets
@@ -128,7 +128,7 @@ def test_resolution_reuses_successful_responses_but_refreshes_next_operation(ups
         assert Counter(path for path, _ in calls) == expected
         for path, auth in calls:
             token = (f"github-{generation}" if path.startswith("/repos/") else
-                     f"huggingface-{generation}" if "ggml-org/install.sh" in path else None)
+                     f"vendorm-{generation}" if "ggml-org/install.sh" in path else None)
             assert auth == (f"Bearer {token}" if token else None)
 
     # Recovery semantics differ: npm propagates, while llama's optional pointer

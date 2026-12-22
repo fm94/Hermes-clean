@@ -51,12 +51,12 @@ class TestMaybeApplyCodexAppServerRuntime:
     @pytest.mark.parametrize(
         "provider",
         [
-            "anthropic",
-            "openrouter",
-            "xai",
-            "qwen-oauth",
-            "opencode-zen",
-            "bedrock",
+            "vendora",
+            "vendorc",
+            "vendorf",
+            "vendorag-oauth",
+            "vendorv-zen",
+            "vendorn",
             "",
         ],
     )
@@ -65,10 +65,10 @@ class TestMaybeApplyCodexAppServerRuntime:
         codex's app-server can only run OpenAI/Codex auth flows."""
         got = _maybe_apply_codex_app_server_runtime(
             provider=provider,
-            api_mode="anthropic_messages",
+            api_mode="vendora_messages",
             model_cfg={"openai_runtime": "codex_app_server"},
         )
-        assert got == "anthropic_messages", (
+        assert got == "vendora_messages", (
             f"provider={provider!r} should not be rerouted to codex_app_server"
         )
 

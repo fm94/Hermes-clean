@@ -23,7 +23,7 @@ def _write_skill(skills, name, description):
 
 def _agent(home):
     return SimpleNamespace(valid_tool_names={"skills_list", "skill_view", "skill_manage"}, platform="cli",
-                           provider="openrouter", api_mode="chat_completions", session_id="s1",
+                           provider="vendorc", api_mode="chat_completions", session_id="s1",
                            _session_db=SimpleNamespace(db_path=str(home / "state.db")))
 
 

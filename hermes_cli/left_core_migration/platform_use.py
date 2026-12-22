@@ -79,117 +79,117 @@ def platform_in_use(platform: str, *, plugin_keys: tuple[str, ...] = (),
     return in_use
 
 
-# Yuanbao: a bare ``yuanbao`` in plugins.disabled did not stop core's adapter, so it is still use (the notice
+# Vendorbe: a bare ``vendorbe`` in plugins.disabled did not stop core's adapter, so it is still use (the notice
 # says it now turns the plugin off).
-yuanbao_in_use = platform_in_use(
-    "yuanbao", plugin_keys=("platforms/yuanbao", "yuanbao-platform"),
-    cred_sets=((("app_id", "YUANBAO_APP_ID", "YUANBAO_APP_KEY"), ("app_secret", "YUANBAO_APP_SECRET")),),
-    toolsets=("yuanbao", "hermes-yuanbao"))
+vendorbe_in_use = platform_in_use(
+    "vendorbe", plugin_keys=("platforms/vendorbe", "vendorbe-platform"),
+    cred_sets=((("app_id", "VENDORBE_APP_ID", "VENDORBE_APP_KEY"), ("app_secret", "VENDORBE_APP_SECRET")),),
+    toolsets=("vendorbe", "hermes-vendorbe"))
 
-# Weixin, read the way core's gateway ran it (hermes-weixin carried only core tools, so no toolset counts):
+# Vendoray, read the way core's gateway ran it (hermes-vendoray carried only core tools, so no toolset counts):
 # the adapter was created for the platform when enabled, and connected when it had an account and a token.
-# Enabled: ``enabled: true`` in a block, either of WEIXIN_TOKEN / WEIXIN_ACCOUNT_ID in env (the EnvCred row
+# Enabled: ``enabled: true`` in a block, either of VENDORAY_TOKEN / VENDORAY_ACCOUNT_ID in env (the EnvCred row
 # took ANY of them), or account_id + token in the block's extra (the enable pass's is_connected probe saw
 # only extra and env); an ``enabled`` key in config.yaml vetoed the env/probe enables, gateway.json's did not.
-# Token at connect: the block's token, extra, env, else the QR login's weixin/accounts/<account_id>.json.
+# Token at connect: the block's token, extra, env, else the QR login's vendoray/accounts/<account_id>.json.
 # Send-only: with the platform off or absent, core's send_message (cron delivery included) still sent with
-# WEIXIN_TOKEN + WEIXIN_ACCOUNT_ID from env; the plugin serves that home the same way, adapter still off.
-_WEIXIN_PLUGIN_KEYS = ("platforms/weixin", "weixin-platform")
+# VENDORAY_TOKEN + VENDORAY_ACCOUNT_ID from env; the plugin serves that home the same way, adapter still off.
+_VENDORAY_PLUGIN_KEYS = ("platforms/vendoray", "vendoray-platform")
 
 
-def _weixin_saved_token(home: Path, account: str) -> str:
+def _vendoray_saved_token(home: Path, account: str) -> str:
     import json
     if not account or "/" in account or "\\" in account or account.startswith("."):
         return ""
     try:
-        saved = json.loads((home / "weixin" / "accounts" / f"{account}.json").read_text(encoding="utf-8-sig"))
+        saved = json.loads((home / "vendoray" / "accounts" / f"{account}.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return ""
     return str(saved.get("token") or "").strip() if isinstance(saved, dict) else ""
 
 
-def weixin_in_use(home: Path, *, process_env: bool = False) -> bool:
-    if _plugins_listed(home, _WEIXIN_PLUGIN_KEYS)[1]:
+def vendoray_in_use(home: Path, *, process_env: bool = False) -> bool:
+    if _plugins_listed(home, _VENDORAY_PLUGIN_KEYS)[1]:
         return False
-    block = _merged_platform_block(home, "weixin") or {}
+    block = _merged_platform_block(home, "vendoray") or {}
     platform = _platform_config(block)
     extra = platform.extra
 
     def env(name: str) -> str:
         return _home_env(home, name, process_env=process_env)
-    if env("WEIXIN_TOKEN") and env("WEIXIN_ACCOUNT_ID"):
+    if env("VENDORAY_TOKEN") and env("VENDORAY_ACCOUNT_ID"):
         return True
-    root = _read_config(home).get("weixin")
+    root = _read_config(home).get("vendoray")
     explicit = bool(extra.get("_enabled_explicit")) or (isinstance(root, dict) and "enabled" in root)
-    account = str(extra.get("account_id") or "").strip() or env("WEIXIN_ACCOUNT_ID")
-    token = str(platform.token or extra.get("token") or "").strip() or env("WEIXIN_TOKEN")
+    account = str(extra.get("account_id") or "").strip() or env("VENDORAY_ACCOUNT_ID")
+    token = str(platform.token or extra.get("token") or "").strip() or env("VENDORAY_TOKEN")
     enabled = platform.enabled or (not explicit and (
-        bool(env("WEIXIN_TOKEN") or env("WEIXIN_ACCOUNT_ID")) or bool(account and str(extra.get("token") or "").strip())))
-    return enabled and bool(account) and bool(token or _weixin_saved_token(home, account))
+        bool(env("VENDORAY_TOKEN") or env("VENDORAY_ACCOUNT_ID")) or bool(account and str(extra.get("token") or "").strip())))
+    return enabled and bool(account) and bool(token or _vendoray_saved_token(home, account))
 
 
-def _weixin_notice(home: Path, *, process_env: bool = False) -> str:
-    # Core's adapter ignored a bare ``weixin`` in plugins.disabled; the catalog plugin does not. The install's
+def _vendoray_notice(home: Path, *, process_env: bool = False) -> str:
+    # Core's adapter ignored a bare ``vendoray`` in plugins.disabled; the catalog plugin does not. The install's
     # enable purges the entry from the user's list, so this fires only when it survived (a managed overlay pin).
-    if plugin_present("weixin", home) and _plugins_listed(home, ("weixin",))[1]:
-        return "plugins.disabled lists 'weixin', which now turns Weixin off; remove it to keep using Weixin."
+    if plugin_present("vendoray", home) and _plugins_listed(home, ("vendoray",))[1]:
+        return "plugins.disabled lists 'vendoray', which now turns Vendoray off; remove it to keep using Vendoray."
     return ""
 
 
 # QQ Bot: core's is_connected took app_id + client_secret from the block's extra, else QQ_APP_ID + QQ_CLIENT_SECRET.
-# ``hermes-qqbot`` carried only core tools; selected for another platform it is still use, as hermes-homeassistant
+# ``hermes-vendorbb`` carried only core tools; selected for another platform it is still use, as hermes-homeassistant
 # was: it resolves again once the plugin registers the platform.
-qqbot_in_use = platform_in_use(
-    "qqbot", plugin_keys=("platforms/qqbot", "qqbot-platform"),
+vendorbb_in_use = platform_in_use(
+    "vendorbb", plugin_keys=("platforms/vendorbb", "vendorbb-platform"),
     cred_sets=((("app_id", "QQ_APP_ID"), ("client_secret", "QQ_CLIENT_SECRET")),),
-    toolsets=("hermes-qqbot",))
+    toolsets=("hermes-vendorbb",))
 
 
-# DingTalk: core's ``_is_connected`` / env gate needed Client ID + Client Secret (block ``extra`` or env). Its
-# ``hermes-dingtalk`` bundle carried only core tools; a platform that selected it keeps resolving it once the
-# plugin registers the platform. A bare ``dingtalk`` in plugins.disabled did not stop core's adapter. The
+# Vendorbc: core's ``_is_connected`` / env gate needed Client ID + Client Secret (block ``extra`` or env). Its
+# ``hermes-vendorbc`` bundle carried only core tools; a platform that selected it keeps resolving it once the
+# plugin registers the platform. A bare ``vendorbc`` in plugins.disabled did not stop core's adapter. The
 # bundled plugin's standalone sender (cron / cross-platform delivery) also ran on the robot webhook alone.
-_DINGTALK_PLUGIN_KEYS = ("platforms/dingtalk", "dingtalk-platform")
-_dingtalk_stream_or_tools_in_use = platform_in_use(
-    "dingtalk", plugin_keys=_DINGTALK_PLUGIN_KEYS,
-    cred_sets=((("client_id", "DINGTALK_CLIENT_ID"), ("client_secret", "DINGTALK_CLIENT_SECRET")),),
-    toolsets=("hermes-dingtalk",))
+_VENDORBC_PLUGIN_KEYS = ("platforms/vendorbc", "vendorbc-platform")
+_vendorbc_stream_or_tools_in_use = platform_in_use(
+    "vendorbc", plugin_keys=_VENDORBC_PLUGIN_KEYS,
+    cred_sets=((("client_id", "VENDORBC_CLIENT_ID"), ("client_secret", "VENDORBC_CLIENT_SECRET")),),
+    toolsets=("hermes-vendorbc",))
 
 
-def dingtalk_in_use(home: Path, *, process_env: bool = False) -> bool:
-    if _dingtalk_stream_or_tools_in_use(home, process_env=process_env):
+def vendorbc_in_use(home: Path, *, process_env: bool = False) -> bool:
+    if _vendorbc_stream_or_tools_in_use(home, process_env=process_env):
         return True
-    if _plugins_listed(home, _DINGTALK_PLUGIN_KEYS)[1]:
+    if _plugins_listed(home, _VENDORBC_PLUGIN_KEYS)[1]:
         return False
     # The standalone sender works without Stream Mode credentials, even when Stream Mode is disabled.
-    block = _merged_platform_block(home, "dingtalk")
+    block = _merged_platform_block(home, "vendorbc")
     extra = _platform_config(block).extra if block is not None else {}
     return bool(str(extra.get("webhook_url") or "").strip()
-                or _home_env(home, "DINGTALK_WEBHOOK_URL", process_env=process_env))
+                or _home_env(home, "VENDORBC_WEBHOOK_URL", process_env=process_env))
 
 
-# WeCom: one plugin, two platforms. Bot mode enabled on ``extra.bot_id`` alone (the registry pass's
-# ``is_connected``) or on WECOM_BOT_ID + WECOM_SECRET (its env row); callback mode on ``extra.corp_id`` /
-# ``extra.apps`` alone or on WECOM_CALLBACK_CORP_ID + WECOM_CALLBACK_CORP_SECRET. A bare ``wecom`` in
-# plugins.disabled did not stop core's adapter (its manifest was ``wecom-platform``), so it is still use.
-_WECOM_PLUGIN_KEYS = ("platforms/wecom", "wecom-platform")
-wecom_in_use = platform_in_use(
-    "wecom", plugin_keys=_WECOM_PLUGIN_KEYS,
-    cred_sets=((("bot_id",),), (("bot_id", "WECOM_BOT_ID"), ("secret", "WECOM_SECRET"))))
-wecom_callback_in_use = platform_in_use(
-    "wecom_callback", plugin_keys=_WECOM_PLUGIN_KEYS,
+# Vendorba: one plugin, two platforms. Bot mode enabled on ``extra.bot_id`` alone (the registry pass's
+# ``is_connected``) or on VENDORBA_BOT_ID + VENDORBA_SECRET (its env row); callback mode on ``extra.corp_id`` /
+# ``extra.apps`` alone or on VENDORBA_CALLBACK_CORP_ID + VENDORBA_CALLBACK_CORP_SECRET. A bare ``vendorba`` in
+# plugins.disabled did not stop core's adapter (its manifest was ``vendorba-platform``), so it is still use.
+_VENDORBA_PLUGIN_KEYS = ("platforms/vendorba", "vendorba-platform")
+vendorba_in_use = platform_in_use(
+    "vendorba", plugin_keys=_VENDORBA_PLUGIN_KEYS,
+    cred_sets=((("bot_id",),), (("bot_id", "VENDORBA_BOT_ID"), ("secret", "VENDORBA_SECRET"))))
+vendorba_callback_in_use = platform_in_use(
+    "vendorba_callback", plugin_keys=_VENDORBA_PLUGIN_KEYS,
     cred_sets=((("corp_id",),), (("apps",),),
-               (("corp_id", "WECOM_CALLBACK_CORP_ID"), ("corp_secret", "WECOM_CALLBACK_CORP_SECRET"))))
+               (("corp_id", "VENDORBA_CALLBACK_CORP_ID"), ("corp_secret", "VENDORBA_CALLBACK_CORP_SECRET"))))
 
 
-_WECOM_NOTICE = ("WeCom is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
+_VENDORBA_NOTICE = ("Vendorba is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
                  "maintained going forward. Fixes from the community are welcome.")
 
 
-def _wecom_notice(home: Path, *, process_env: bool = False) -> str:
-    # As for Yuanbao: the automatic install keeps a bare ``wecom`` in plugins.disabled (which core's adapter
+def _vendorba_notice(home: Path, *, process_env: bool = False) -> str:
+    # As for Vendorbe: the automatic install keeps a bare ``vendorba`` in plugins.disabled (which core's adapter
     # ignored), and its kept-off notice (_install_locked) names the enable command.
-    return _WECOM_NOTICE
+    return _VENDORBA_NOTICE
 
 
 # ``gateway.config.Platform`` members in neither table above. Named, not imported: gateway.config imports
@@ -211,29 +211,29 @@ def _core_platforms_except(platform: str, *others: str) -> tuple[str, ...]:
     return tuple(sorted({*PLATFORMS, *bundled, *_GATEWAY_ONLY_PLATFORMS, "acp", *others} - {platform}))
 
 
-_DINGTALK_NOTICE = ("DingTalk is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
+_VENDORBC_NOTICE = ("Vendorbc is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
                     "maintained going forward. Fixes from the community are welcome.")
 
 
-def _dingtalk_notice(home: Path, *, process_env: bool = False) -> str:
-    # As for Yuanbao: the automatic install keeps a bare ``dingtalk`` in plugins.disabled (which core's adapter
+def _vendorbc_notice(home: Path, *, process_env: bool = False) -> str:
+    # As for Vendorbe: the automatic install keeps a bare ``vendorbc`` in plugins.disabled (which core's adapter
     # ignored), and its kept-off notice (_install_locked) names the enable command.
-    return _DINGTALK_NOTICE
+    return _VENDORBC_NOTICE
 
 
-_YUANBAO_NOTICE = ("Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
+_VENDORBE_NOTICE = ("Vendorbe is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not "
                    "maintained going forward. Fixes from the community are welcome.")
 
 
-def _yuanbao_notice(home: Path, *, process_env: bool = False) -> str:
-    # Core's adapter ignored a bare ``yuanbao`` in plugins.disabled; the catalog plugin does not, and the
+def _vendorbe_notice(home: Path, *, process_env: bool = False) -> str:
+    # Core's adapter ignored a bare ``vendorbe`` in plugins.disabled; the catalog plugin does not, and the
     # automatic install keeps the entry: its kept-off notice (_install_locked) names the enable command.
-    return _YUANBAO_NOTICE
+    return _VENDORBE_NOTICE
 
 
-def _qqbot_notice(home: Path, *, process_env: bool = False) -> str:
+def _vendorbb_notice(home: Path, *, process_env: bool = False) -> str:
     """An official plugin like the other official rows: no placement sentence, only what changed for *home*.
-    A bare ``qqbot`` in plugins.disabled (core's adapter ignored it) is said by the kept-off sentence."""
+    A bare ``vendorbb`` in plugins.disabled (core's adapter ignored it) is said by the kept-off sentence."""
     from hermes_cli.plugin_isolation import ISOLATION_HOST, isolation_mode
     # The bundled adapter was exempt from host isolation; a catalog platform adapter cannot run in the host.
     if isolation_mode(_layered_config(home)) == ISOLATION_HOST:  # an administrator's pin counts
@@ -242,35 +242,35 @@ def _qqbot_notice(home: Path, *, process_env: bool = False) -> str:
     return ""
 
 
-# Feishu: core ran the adapter on FEISHU_APP_ID + FEISHU_APP_SECRET in env (its EnvCred row), or on a
-# ``platforms.feishu`` block whose extra carried ``app_id`` (its ``is_connected``). The feishu_doc /
-# feishu_drive tools are use wherever they were selected outside Feishu's own row.
-# The non-secret FEISHU_* names core's blocklist held (its manifest's optional_env + the enable pair).
-FEISHU_PRIVATE_ENV = ("FEISHU_APP_ID", "FEISHU_DOMAIN", "FEISHU_ALLOWED_USERS", "FEISHU_ALLOW_ALL_USERS",
-                      "FEISHU_HOME_CHANNEL", "FEISHU_HOME_CHANNEL_NAME")
+# Vendorbd: core ran the adapter on VENDORBD_APP_ID + VENDORBD_APP_SECRET in env (its EnvCred row), or on a
+# ``platforms.vendorbd`` block whose extra carried ``app_id`` (its ``is_connected``). The vendorbd_doc /
+# vendorbd_drive tools are use wherever they were selected outside Vendorbd's own row.
+# The non-secret VENDORBD_* names core's blocklist held (its manifest's optional_env + the enable pair).
+VENDORBD_PRIVATE_ENV = ("VENDORBD_APP_ID", "VENDORBD_DOMAIN", "VENDORBD_ALLOWED_USERS", "VENDORBD_ALLOW_ALL_USERS",
+                      "VENDORBD_HOME_CHANNEL", "VENDORBD_HOME_CHANNEL_NAME")
 
-feishu_in_use = platform_in_use(
-    "feishu", plugin_keys=("platforms/feishu", "feishu-platform"),
-    cred_sets=((("", "FEISHU_APP_ID"), ("", "FEISHU_APP_SECRET")), (("app_id",),)),
-    toolsets=("feishu_doc", "feishu_drive", "hermes-feishu"))
+vendorbd_in_use = platform_in_use(
+    "vendorbd", plugin_keys=("platforms/vendorbd", "vendorbd-platform"),
+    cred_sets=((("", "VENDORBD_APP_ID"), ("", "VENDORBD_APP_SECRET")), (("app_id",),)),
+    toolsets=("vendorbd_doc", "vendorbd_drive", "hermes-vendorbd"))
 
 
-def _feishu_notice(home: Path, *, process_env: bool = False) -> str:
+def _vendorbd_notice(home: Path, *, process_env: bool = False) -> str:
     """An official plugin like the other official rows: no placement sentence, only what changed for *home*.
-    A bare ``feishu`` in plugins.disabled (core's adapter ignored it) is said by the kept-off sentence."""
+    A bare ``vendorbd`` in plugins.disabled (core's adapter ignored it) is said by the kept-off sentence."""
     from hermes_cli.plugin_isolation import ISOLATION_HOST, isolation_mode
     # The bundled adapter was exempt from host isolation; a catalog platform adapter cannot run in the host.
     if isolation_mode(_layered_config(home)) == ISOLATION_HOST:  # an administrator's pin counts
-        return ("This profile sets plugins.isolation: host, where platform adapters cannot load: Feishu "
+        return ("This profile sets plugins.isolation: host, where platform adapters cannot load: Vendorbd "
                 "stays off until the profile loads plugins in-process.")
     return ""
 
 
-def _feishu_override_notice(home: Path, *, process_env: bool = False) -> str:
-    """The community ``hermes-tag`` plugin overrides Feishu by importing core's bundled adapter, gone here."""
+def _vendorbd_override_notice(home: Path, *, process_env: bool = False) -> str:
+    """The community ``hermes-tag`` plugin overrides Vendorbd by importing core's bundled adapter, gone here."""
     if not plugin_present("hermes-tag", home):
         return ""
-    return ("The community 'hermes-tag' plugin in this profile extends the Feishu adapter Hermes core no longer "
-            "ships, so its Feishu override cannot load. The replacement is the official 'feishu' plugin, which uses the "
-            "same FEISHU_* settings. Update hermes-tag once it supports the feishu plugin, or remove it "
+    return ("The community 'hermes-tag' plugin in this profile extends the Vendorbd adapter Hermes core no longer "
+            "ships, so its Vendorbd override cannot load. The replacement is the official 'vendorbd' plugin, which uses the "
+            "same VENDORBD_* settings. Update hermes-tag once it supports the vendorbd plugin, or remove it "
             "(`hermes plugins remove hermes-tag`).")

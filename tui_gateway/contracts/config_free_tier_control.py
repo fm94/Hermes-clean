@@ -621,7 +621,7 @@ class ProviderUsageWindow(Result):
 
     ``scope``: ``account`` — exhausting the window exhausts the whole login (Codex session/weekly,
     so a limited account's resets_at must wait for it); ``model`` — the window caps only one model
-    family (Anthropic Opus/Sonnet weekly) and can never imply the account itself is out of quota."""
+    family (Vendora Opus/Sonnet weekly) and can never imply the account itself is out of quota."""
 
     label: str
     used_percent: float

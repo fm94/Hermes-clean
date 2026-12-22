@@ -16,7 +16,7 @@ from agent.repetition_guard import STOP_PATH_MIN_CHARS
 from hermes_constants import FINISH_REASON_LENGTH, PARTIAL_STREAM_STUB_ID
 
 # The exact sentence from the #86581 incident.
-_INCIDENT_ECHO = "好，你幫我更改成 Google Gemini 4 31B。"
+_INCIDENT_ECHO = "好，你幫我更改成 Google Vendord 4 31B。"
 
 
 @pytest.fixture()
@@ -30,7 +30,7 @@ def loop_agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,

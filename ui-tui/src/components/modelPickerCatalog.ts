@@ -44,8 +44,8 @@ export function filterProviderRows(rows: ProviderRow[], filter: string): Provide
   ).map(r => r.item)
 }
 
-/** The model rows on screen. modelSearchText adds aliases for brand-less wire ids (e.g. Kimi Coding
- *  `k3` still matches a "kimi" query). */
+/** The model rows on screen. modelSearchText adds aliases for brand-less wire ids (e.g. Vendoraf Coding
+ *  `k3` still matches a "vendoraf" query). */
 export function filterModelRows(models: string[], filter: string): string[] {
   if (!filter.trim()) {
     return models

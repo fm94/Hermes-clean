@@ -64,15 +64,15 @@ export interface AudioSttLeaseResponse {
   error?: string
 }
 
-export interface ElevenLabsVoice {
+export interface VendorzVoice {
   label: string
   name: string
   voice_id: string
 }
 
-export interface ElevenLabsVoicesResponse {
+export interface VendorzVoicesResponse {
   available: boolean
-  voices: ElevenLabsVoice[]
+  voices: VendorzVoice[]
 }
 
 export interface OAuthProviderStatus {
@@ -342,7 +342,7 @@ export interface MemoryProviderConfig {
 
 /** Transport pinned on a custom endpoint; `''` = let the runtime auto-detect. Same
  * choices as `hermes model`'s custom-provider setup (#93622). */
-export type CustomEndpointApiMode = '' | 'anthropic_messages' | 'chat_completions' | 'codex_responses'
+export type CustomEndpointApiMode = '' | 'vendora_messages' | 'chat_completions' | 'codex_responses'
 
 /** One `/v1/models` row; a gateway may advertise a reasoning alias
  * (`gpt-5.6-sol-high` → `gpt-5.6-sol` @ `high`) that the bare id list flattens. */
@@ -1359,7 +1359,7 @@ export interface ToolProvider {
    *  for the managed row instead), doubling as its stt.<key>.* section. Plugin rows carry their
    *  registered name. Absent on other toolsets and older backends. */
   stt_provider?: string
-  /** A credential the runtime also accepts instead of this row's sign-in (xAI's XAI_API_KEY). */
+  /** A credential the runtime also accepts instead of this row's sign-in (vendorf's VENDORF_API_KEY). */
   alt_env_vars?: ToolEnvVar[]
   /** Managed (Nous) rows that need auth: signed out, or signed in on a plan without this feature. */
   auth_detail?: 'signed_out' | 'not_entitled'

@@ -1,7 +1,7 @@
 """Tests for probe-cache follow-ups on the #29988/#37595/#50572 salvage.
 
 Covers:
-- _query_ollama_api_show TTL caching (positive-only, namespaced key)
+- _query_vendorx_api_show TTL caching (positive-only, namespaced key)
 - persistent context-cache key normalization (trailing-slash dedup)
 """
 
@@ -43,18 +43,18 @@ def _client_mock(resp):
     return client
 
 
-class TestOllamaApiShowCaching:
+class TestVendorxApiShowCaching:
 
     def test_failure_never_memoized(self):
         """A down server must be re-probed on the next call (startup race)."""
-        from agent.model_metadata import _query_ollama_api_show
+        from agent.model_metadata import _query_vendorx_api_show
 
         bad = MagicMock()
         bad.status_code = 404
         client = _client_mock(bad)
         with patch("httpx.Client", return_value=client):
-            assert _query_ollama_api_show("llama3", "http://127.0.0.1:11434") is None
-            assert _query_ollama_api_show("llama3", "http://127.0.0.1:11434") is None
+            assert _query_vendorx_api_show("llama3", "http://127.0.0.1:11434") is None
+            assert _query_vendorx_api_show("llama3", "http://127.0.0.1:11434") is None
 
         assert client.post.call_count == 2  # None was NOT cached
 
@@ -64,10 +64,10 @@ class TestOllamaApiShowCaching:
 class TestDetectLocalServerTypeCache:
     """#29988: detect_local_server_type memoized with a bounded TTL."""
 
-    def _get_client(self, server_type="ollama"):
-        ollama_resp = MagicMock()
-        ollama_resp.status_code = 200
-        ollama_resp.json.return_value = {"models": []}
+    def _get_client(self, server_type="vendorx"):
+        vendorx_resp = MagicMock()
+        vendorx_resp.status_code = 200
+        vendorx_resp.json.return_value = {"models": []}
         miss = MagicMock()
         miss.status_code = 404
 
@@ -77,7 +77,7 @@ class TestDetectLocalServerTypeCache:
 
         def _get(url, *a, **k):
             if url.endswith("/api/tags"):
-                return ollama_resp
+                return vendorx_resp
             return miss
 
         client.get.side_effect = _get
@@ -85,7 +85,7 @@ class TestDetectLocalServerTypeCache:
 
 
     def test_ttl_expiry_allows_server_swap_redetection(self):
-        """Stopping Ollama and starting LM Studio on the same port must be
+        """Stopping Vendorx and starting Vendory on the same port must be
         re-detected once the TTL lapses — the cache is bounded, not
         process-lifetime."""
         from agent import model_metadata
@@ -94,7 +94,7 @@ class TestDetectLocalServerTypeCache:
 
         client = self._get_client()
         with patch("httpx.Client", return_value=client):
-            assert detect_local_server_type("http://127.0.0.1:11434") == "ollama"
+            assert detect_local_server_type("http://127.0.0.1:11434") == "vendorx"
 
         # Age the entry past the TTL, then swap the backend behind the URL.
         ((key, (val, _ts)),) = list(model_metadata._endpoint_probe_path_cache.items())
@@ -115,16 +115,16 @@ class TestDetectLocalServerTypeCache:
                     )
             _disk.write_text(_json.dumps(_data), encoding="utf-8")
 
-        lmstudio_resp = MagicMock()
-        lmstudio_resp.status_code = 200
-        lmstudio_resp.json.return_value = {"data": []}
+        vendory_resp = MagicMock()
+        vendory_resp.status_code = 200
+        vendory_resp.json.return_value = {"data": []}
         swap_client = MagicMock()
         swap_client.__enter__ = lambda s: swap_client
         swap_client.__exit__ = MagicMock(return_value=False)
 
         def _get(url, *a, **k):
             if url.endswith("/api/v1/models"):
-                return lmstudio_resp
+                return vendory_resp
             miss = MagicMock(); miss.status_code = 404
             return miss
 
@@ -149,12 +149,12 @@ class TestLocalhostIPv4SiblingSites:
             "http://localhost.example.com/v1"
         )
 
-    def test_ollama_api_show_probes_ipv4(self):
-        from agent.model_metadata import _query_ollama_api_show
+    def test_vendorx_api_show_probes_ipv4(self):
+        from agent.model_metadata import _query_vendorx_api_show
 
         client = _client_mock(_mock_show_response(131072))
         with patch("httpx.Client", return_value=client):
-            _query_ollama_api_show("llama3", "http://localhost:11434")
+            _query_vendorx_api_show("llama3", "http://localhost:11434")
 
         assert client.post.call_args[0][0].startswith("http://127.0.0.1:11434")
 

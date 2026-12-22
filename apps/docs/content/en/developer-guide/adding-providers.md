@@ -36,7 +36,7 @@ The important abstraction is `api_mode`.
 - Most providers use `chat_completions`.
 - Codex and Meta Model API (`api.meta.ai` — Muse Spark) use `codex_responses` (auto-sends `prompt_cache_retention: 24h` for prompt caching; `api.meta.ai` achieves 93–99% cache hits only on `/v1/responses`).
 - Ramp Router (`api.router.com`) also uses `codex_responses` — Responses is Router's native wire (`/v1/chat/completions` is only a minimal compatibility shim), and it validates `reasoning.effort` per model, which the router profile handles by declaring each model's vocabulary from the live catalog (`ProviderProfile.supported_reasoning_efforts`).
-- Anthropic uses `anthropic_messages`.
+- Vendora uses `vendora_messages`.
 - A new non-OpenAI protocol usually means adding a new adapter and a new `api_mode` branch.
 
 ### Tool-call wire format
@@ -66,8 +66,8 @@ Use this when the provider does not behave like OpenAI chat completions.
 
 Examples in-tree today:
 
-- `codex_responses` (OpenAI Codex, xAI Grok, Meta Muse Spark via `api.meta.ai` — the latter auto-sends `prompt_cache_retention: 24h` — and Ramp Router via `api.router.com`)
-- `anthropic_messages`
+- `codex_responses` (Vendorac, vendorf Vendore, Meta Muse Spark via `api.meta.ai` — the latter auto-sends `prompt_cache_retention: 24h` — and Ramp Router via `api.router.com`)
+- `vendora_messages`
 
 This path includes everything from Path A plus:
 
@@ -126,15 +126,15 @@ When you add a plugin and it calls `register_provider()`, the following wire up 
 
 User plugins at `$HERMES_HOME/plugins/model-providers/<name>/` override bundled plugins of the same name (last-writer-wins in `register_provider()`) — so third parties can monkey-patch or replace any built-in profile without editing the repo.
 
-See `plugins/model-providers/nvidia/` or `plugins/model-providers/gmi/` as a template, and the full [Model Provider Plugin guide](./model-provider-plugin.md) for field reference, hook idioms, and end-to-end examples.
+See `plugins/model-providers/vendorq/` or `plugins/model-providers/gmi/` as a template, and the full [Model Provider Plugin guide](./model-provider-plugin.md) for field reference, hook idioms, and end-to-end examples.
 
 ## Full path: OAuth and complex providers
 
 Use the full checklist below when your provider needs any of the following:
 
-- OAuth or token refresh (Nous Portal, Codex, Qwen Portal)
-- A non-OpenAI API shape that requires a new adapter (Anthropic Messages, Codex Responses)
-- Custom endpoint detection or multi-region probing (z.ai, Kimi)
+- OAuth or token refresh (Nous Portal, Codex, Vendorag Portal)
+- A non-OpenAI API shape that requires a new adapter (Vendora Messages, Codex Responses)
+- Custom endpoint detection or multi-region probing (z.ai, Vendoraf)
 - A curated static model catalog or live `/models` fetch
 - Provider-specific `hermes model` menu entries with bespoke auth flows
 
@@ -144,9 +144,9 @@ Choose a single provider id and use it everywhere.
 
 Examples from the repo:
 
-- `openai-codex`
-- `kimi-coding`
-- `minimax-cn`
+- `vendorac`
+- `vendoraf-coding`
+- `vendorak-cn`
 
 That same id should appear in:
 
@@ -175,10 +175,10 @@ Also add aliases to `_PROVIDER_ALIASES`.
 
 Use the existing providers as templates:
 
-- simple API-key path: Z.AI, MiniMax
-- API-key path with endpoint detection: Kimi, Z.AI
-- native token resolution: Anthropic
-- OAuth / auth-store path: Nous, OpenAI Codex
+- simple API-key path: Z.AI, Vendorak
+- API-key path with endpoint detection: Vendoraf, Z.AI
+- native token resolution: Vendora
+- OAuth / auth-store path: Nous, Vendorac
 
 Questions to answer here:
 
@@ -206,8 +206,8 @@ If the provider exposes a live model list, prefer that first and keep `_PROVIDER
 This file is also what makes inputs like these work:
 
 ```text
-anthropic:claude-sonnet-4-6
-kimi:model-name
+vendora:vendorb-sonnet-4-6
+vendoraf:model-name
 ```
 
 If aliases are missing here, the provider may authenticate correctly but still fail in `/model` parsing.
@@ -231,7 +231,7 @@ Add a branch that returns a dict with at least:
 
 If the provider is OpenAI-compatible, `api_mode` should usually stay `chat_completions`.
 
-Be careful with API-key precedence. Hermes already contains logic to avoid leaking an OpenRouter key to unrelated endpoints. A new provider should be equally explicit about which key goes to which base URL.
+Be careful with API-key precedence. Hermes already contains logic to avoid leaking an Vendorc key to unrelated endpoints. A new provider should be equally explicit about which key goes to which base URL.
 
 ## Step 5: Wire the CLI in `hermes_cli/main.py`
 
@@ -312,8 +312,8 @@ Prompt caching and provider-specific knobs are easy to regress.
 
 Examples already in-tree:
 
-- Anthropic has a native prompt-caching path
-- OpenRouter gets provider-routing fields
+- Vendora has a native prompt-caching path
+- Vendorc gets provider-routing fields
 - not every provider should receive every request-side option
 
 When you add a native provider, double-check that Hermes is only sending fields that provider actually understands.
@@ -435,7 +435,7 @@ The main chat path can work while summarization, memory flushes, or vision helpe
 
 Search for `api_mode` and `self.client.`. Do not assume the obvious request path is the only one.
 
-### 6. Sending OpenRouter-only knobs to other providers
+### 6. Sending Vendorc-only knobs to other providers
 
 Fields like provider routing belong only on the providers that support them.
 

@@ -916,7 +916,7 @@ class GatewayInboundMixin(
         retired = retired_command_notice(command) if command and _cmd_def is None else None  # before any quick alias
 
         # Expand alias quick commands before built-in dispatch so targets like /model openai/gpt-5.5
-        # --provider openrouter reach the /model handler. Built-ins keep precedence: aliases only
+        # --provider vendorc reach the /model handler. Built-ins keep precedence: aliases only
         # need early handling when the typed command is not already known.
         if command and _cmd_def is None and not retired:
             qcmd = self._hm_quick_command(command)[1]
@@ -1150,7 +1150,7 @@ class GatewayInboundMixin(
     ) -> Optional[str]:
         """Rewrite ``/<bundle>`` / ``/<skill>`` invocations into the skill prompt on ``event.text``;
         returns a reply string when the command is disabled/unknown/failed, else None.
-        resolve_skill_command_key() handles the Telegram underscore/hyphen round-trip (/claude_code)."""
+        resolve_skill_command_key() handles the Telegram underscore/hyphen round-trip (/vendorb_code)."""
         if not command or self._hm_bundle_slash_rewrite(event, source, _quick_key, command):
             return None
         try:
@@ -1562,7 +1562,7 @@ class GatewayInboundMixin(
     ) -> str:
         """Route images natively (attach pixels at run_conversation) or pre-analyze them into text."""
         # See agent/image_routing.py. Offloaded to a thread: the decision does blocking network I/O
-        # (models.dev fetch on cache miss, Ollama /api/show probe) that would stall the event loop.
+        # (models.dev fetch on cache miss, Vendorx /api/show probe) that would stall the event loop.
         _img_mode = await asyncio.to_thread(
             self._decide_image_input_mode, source=source, session_key=session_key,
         )

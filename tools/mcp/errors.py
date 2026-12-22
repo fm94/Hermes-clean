@@ -136,7 +136,7 @@ class InvalidMcpUrlError(ValueError):
     """A remote MCP server's ``url`` is not parseable http(s):// — validated once at startup to fail fast.
 
     Validated once at startup so we fail fast with a clear message instead of burning through the
-    reconnect-backoff loop on every attempt. (Ported from anomalyco/opencode#25019.)
+    reconnect-backoff loop on every attempt. (Ported from anomalyco/vendorv#25019.)
     """
 
 

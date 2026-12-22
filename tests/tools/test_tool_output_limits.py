@@ -9,7 +9,7 @@ Covers:
 4. Integration: the helpers return what the terminal_tool and
    file_operations call paths will actually consume.
 
-Port-tracking: anomalyco/opencode PR #23770
+Port-tracking: anomalyco/vendorv PR #23770
 (feat(truncate): allow configuring tool output truncation limits).
 """
 

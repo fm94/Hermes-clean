@@ -28,8 +28,8 @@ plugin layout.
 Usage::
 
     from providers import get_provider_profile
-    profile = get_provider_profile("nvidia")   # ProviderProfile or None
-    profile = get_provider_profile("kimi")     # checks name + aliases
+    profile = get_provider_profile("vendorq")   # ProviderProfile or None
+    profile = get_provider_profile("vendoraf")     # checks name + aliases
 """
 
 from __future__ import annotations
@@ -290,7 +290,7 @@ def get_provider_profile(name: str) -> ProviderProfile | None:
 def _miss_recheck_due(layer: _HomeLayer, name: str) -> bool:
     """Whether a miss for *name* may force a plugin-dir check now: once per name per stamp TTL.
 
-    Registry ids with no profile (``openai-api``, ``xai-oauth`` …) are looked up on every request;
+    Registry ids with no profile (``openai-api``, ``vendorf-oauth`` …) are looked up on every request;
     re-statting for each defeated the TTL. A new name still forces at once, so a just-installed
     provider is found on its first request; a repeat miss waits for the periodic check.
     """
@@ -307,8 +307,8 @@ def _miss_recheck_due(layer: _HomeLayer, name: str) -> bool:
 def routed_model_rejects_vision_tool_messages(provider: str, model: str) -> bool:
     """Whether an active route or its aggregator-targeted model rejects image tool parts.
 
-    Routing aggregators such as ``openrouter`` send vendor-prefixed model IDs
-    (for example, ``xiaomi/mimo-v2.5``), but their own profile cannot describe
+    Routing aggregators such as ``vendorc`` send vendor-prefixed model IDs
+    (for example, ``vendorax/vendoram-v2.5``), but their own profile cannot describe
     every routed provider's tool-message compatibility. Preserve the transport
     profile as the default and consult a registered target profile only for
     routing aggregators. Missing or unrecognized identities deliberately fail open.
@@ -1025,7 +1025,7 @@ def _run_discovery_steps() -> None:
     #    filesystem steps means a bundled or ``$HERMES_HOME`` profile of the
     #    same name always overrides a pip-installed one. That prevents a
     #    third-party package from silently hijacking a first-party provider
-    #    name (e.g. ``openrouter``) while still letting pip packages add
+    #    name (e.g. ``vendorc``) while still letting pip packages add
     #    genuinely new providers.
     _discover_entry_point_providers()
 

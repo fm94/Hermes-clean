@@ -325,7 +325,7 @@ def test_write_under_profile_scope_lands_in_profile_store(multiplex_homes):
 
     token = set_hermes_home_override(str(profile))
     try:
-        seed_session(store.persistence, "20260817_233028_542fda58", "feishu")
+        seed_session(store.persistence, "20260817_233028_542fda58", "vendorbd")
     finally:
         reset_hermes_home_override(token)
 

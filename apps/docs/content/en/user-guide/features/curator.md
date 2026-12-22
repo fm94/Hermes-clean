@@ -81,8 +81,8 @@ The same picker is available in the web dashboard under the **Models** tab.
 ```yaml
 auxiliary:
   curator:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
     timeout: 600               # generous — reviews can take several minutes
 ```
 

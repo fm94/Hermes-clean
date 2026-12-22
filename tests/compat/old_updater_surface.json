@@ -4,8 +4,8 @@
     "mode": "union",
     "history": {
       "files_analyzed": [
-        "agent/anthropic_adapter.py",
-        "agent/anthropic_credentials.py",
+        "agent/vendora_adapter.py",
+        "agent/vendora_credentials.py",
         "agent/async_utils.py",
         "agent/curator.py",
         "agent/deadline.py",
@@ -158,8 +158,8 @@
         "hermes_cli/update_cmd_zip.py"
       ],
       "files_with_reachable_functions": [
-        "agent/anthropic_adapter.py",
-        "agent/anthropic_credentials.py",
+        "agent/vendora_adapter.py",
+        "agent/vendora_credentials.py",
         "agent/async_utils.py",
         "agent/curator.py",
         "agent/deadline.py",
@@ -1596,8 +1596,8 @@
     "utils::fast_safe_load"
   ],
   "guarded_only": [
-    "agent.anthropic_adapter::is_claude_code_token_valid",
-    "agent.anthropic_adapter::read_claude_code_credentials",
+    "agent.vendora_adapter::is_vendorb_code_token_valid",
+    "agent.vendora_adapter::read_vendorb_code_credentials",
     "agent.deadline::kill_process_tree",
     "agent.delegation_context::is_delegated_child_context",
     "agent.delegation_context::is_delegated_child_process_context",
@@ -1636,7 +1636,7 @@
     "hermes_cli._parser::build_top_level_parser",
     "hermes_cli._subprocess_compat::",
     "hermes_cli.agent_plugins::load_agent_plugin",
-    "hermes_cli.auth::LMSTUDIO_NOAUTH_PLACEHOLDER",
+    "hermes_cli.auth::VENDORY_NOAUTH_PLACEHOLDER",
     "hermes_cli.auth::has_usable_secret",
     "hermes_cli.backup::create_pre_update_backup",
     "hermes_cli.config::",

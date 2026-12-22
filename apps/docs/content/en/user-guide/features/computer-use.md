@@ -11,8 +11,8 @@ or change focus. Individual actions try background delivery first, which
 lets you keep working when the application supports it.
 
 Unlike most computer-use integrations, this works with **any tool-capable
-model** — Claude, GPT, Gemini, or an open model on a local
-OpenAI-compatible endpoint. There's no Anthropic-native schema to worry
+model** — Vendorb, GPT, Vendord, or an open model on a local
+OpenAI-compatible endpoint. There's no Vendora-native schema to worry
 about.
 
 ## How it works
@@ -400,8 +400,8 @@ element," it reads `WINDOWS.md` for the UIA / UWP context that
 explains why and what to do differently.
 
 `cua-driver skills status` shows what's installed and which agent
-harnesses it's linked into. Today the autodetect list covers Claude
-Code, Codex, OpenCode, OpenClaw, and Antigravity; **Hermes
+harnesses it's linked into. Today the autodetect list covers Vendorb
+Code, Codex, Vendorv, OpenClaw, and Antigravity; **Hermes
 autodetection is planned as a follow-up in `trycua/cua`** — until
 then, run `cua-driver skills install` once and point your harness at
 the resulting `~/.cua-driver/skills/cua-driver` directory (or symlink
@@ -458,15 +458,15 @@ like "open the Recycle Bin on my desktop" still work.
 
 | Provider | Vision? | Works? | Notes |
 |---|---|---|---|
-| Anthropic (Claude Sonnet/Opus 3+) | ✅ | ✅ | Best overall; SOM + raw coordinates. |
-| OpenRouter (any vision model) | ✅ | ✅ | Multi-part tool messages supported. |
+| Vendora (Vendorb Sonnet/Opus 3+) | ✅ | ✅ | Best overall; SOM + raw coordinates. |
+| Vendorc (any vision model) | ✅ | ✅ | Multi-part tool messages supported. |
 | OpenAI (GPT-4+, GPT-5) | ✅ | ✅ | Same as above. |
-| Google (Gemini 2+) | ✅ | ✅ | Tool-calling + vision both supported. |
-| Local vLLM / LM Studio / Ollama (vision model) | ✅ | ✅ | If the model supports multi-part tool content. |
+| Google (Vendord 2+) | ✅ | ✅ | Tool-calling + vision both supported. |
+| Local vLLM / Vendory / Vendorx (vision model) | ✅ | ✅ | If the model supports multi-part tool content. |
 | Text-only models | ❌ | ✅ (degraded) | Use `mode="ax"` for accessibility-tree-only operation. |
 
 Screenshots are sent inline with tool results as OpenAI-style `image_url`
-parts. For Anthropic, the adapter converts them into native `tool_result`
+parts. For Vendora, the adapter converts them into native `tool_result`
 image blocks. The image MIME type comes from cua-driver's explicit
 `mimeType` field (`image/png` or `image/jpeg`) — no client-side
 magic-byte sniffing.
@@ -505,7 +505,7 @@ Screenshots are expensive. Hermes applies three client-side optimizations:
   batch becomes `[screenshot removed to save context]` placeholders. The
   block limit is 100 images when every image in the request is at most
   2000 px per side (Hermes embeds its own screenshots at 1568 px or less),
-  and 20 when any image is larger or its dimensions are unknown, because above 20 images Anthropic holds
+  and 20 when any image is larger or its dimensions are unknown, because above 20 images Vendora holds
   every image to that stricter per-side cap. A 24 MB image-data budget
   applies either way. Below the limit nothing is rewritten, so the
   prompt-cache prefix survives; at it, one slower turn per batch instead of
@@ -521,7 +521,7 @@ Screenshots are expensive. Hermes applies three client-side optimizations:
   tokens per image, then uses provider usage to calibrate it for each model
   and host. The estimate is for context planning, not a billing rate.
 
-Enabling computer use does not automatically turn on Anthropic’s server-side
+Enabling computer use does not automatically turn on Vendora’s server-side
 context editing. Screenshots can remain in subsequent requests until Hermes
 retires them or compresses the conversation.
 

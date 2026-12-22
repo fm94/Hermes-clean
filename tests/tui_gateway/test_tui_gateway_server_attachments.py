@@ -838,21 +838,21 @@ def test_session_create_records_ui_model_as_session_override(monkeypatch):
             "r1",
             {
                 "cols": 80,
-                "model": "claude-sonnet-4.6",
-                "provider": "anthropic",
+                "model": "vendorb-sonnet-4.6",
+                "provider": "vendora",
                 "reasoning_effort": "high",
                 "fast": True,
             },
         )
         sid = resp["result"]["session_id"]
         sess = server._sessions[sid]
-        assert sess["model_override"] == {"model": "claude-sonnet-4.6", "provider": "anthropic"}
+        assert sess["model_override"] == {"model": "vendorb-sonnet-4.6", "provider": "vendora"}
         assert sess["create_reasoning_override"] is not None
         assert sess["create_service_tier_override"] == "priority"
         # The immediate response reflects the override (not the global default) so
         # the client never clobbers its sticky pick before the build lands.
-        assert resp["result"]["info"]["model"] == "claude-sonnet-4.6"
-        assert resp["result"]["info"]["provider"] == "anthropic"
+        assert resp["result"]["info"]["model"] == "vendorb-sonnet-4.6"
+        assert resp["result"]["info"]["provider"] == "vendora"
 
         # Explicit false is not the same as omission: it must suppress a Fast
         # profile default for this session's first request.
@@ -891,7 +891,7 @@ def test_start_agent_build_passes_session_model_override(
 
     def fake_make_agent(sid, key, session_id=None, session_db=None, **kwargs):
         captured.update(kwargs)
-        return types.SimpleNamespace(model="claude-sonnet-4.6")
+        return types.SimpleNamespace(model="vendorb-sonnet-4.6")
 
     monkeypatch.setattr(
         server, "_set_session_context", lambda target, cwd=None: []
@@ -908,7 +908,7 @@ def test_start_agent_build_passes_session_model_override(
     monkeypatch.setattr(server, "_probe_config_health", lambda *_a: None)
 
     sid = "build-sid"
-    override = {"model": "claude-sonnet-4.6", "provider": "anthropic"}
+    override = {"model": "vendorb-sonnet-4.6", "provider": "vendora"}
     reasoning = {"enabled": True, "effort": "high"}
     session = {
         "agent": None,
@@ -926,7 +926,7 @@ def test_start_agent_build_passes_session_model_override(
         assert captured.get("model_override") == override
         assert captured.get("reasoning_config_override") == reasoning
         assert captured.get("service_tier_override") == service_tier_override
-        assert session["agent"].model == "claude-sonnet-4.6"
+        assert session["agent"].model == "vendorb-sonnet-4.6"
     finally:
         server._sessions.clear()
 

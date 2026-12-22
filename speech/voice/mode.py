@@ -1606,13 +1606,13 @@ def _check_plugin_stt_provider(provider: str) -> bool:
 _NATIVE_STT_LABELS = {
     "local": "local faster-whisper",
     "local_command": "local command",
-    "groq": "Groq",
+    "vendorh": "Vendorh",
     "openai": "OpenAI",
-    "mistral": "Mistral Voxtral",
-    "xai": "xAI Grok STT",
-    "elevenlabs": "ElevenLabs Scribe",
-    "deepinfra": "DeepInfra",
-    "gemini": "Google Gemini",
+    "vendorg": "Vendorg Voxtral",
+    "vendorf": "vendorf Vendore STT",
+    "vendorz": "Vendorz Scribe",
+    "vendorl": "Vendorl",
+    "vendord": "Google Vendord",
 }
 
 

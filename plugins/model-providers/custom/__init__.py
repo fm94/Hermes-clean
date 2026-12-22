@@ -1,5 +1,5 @@
-"""Custom / Ollama (local) provider profile: any endpoint registered as
-provider="custom" (Ollama, vLLM, llama.cpp, GLM-5.2 on ARK, …)."""
+"""Custom / Vendorx (local) provider profile: any endpoint registered as
+provider="custom" (Vendorx, vLLM, llama.cpp, VENDORAJ-5.2 on ARK, …)."""
 
 from typing import Any
 from urllib.parse import urlparse
@@ -10,30 +10,30 @@ from providers.base import ProviderProfile
 from utils import base_url_host_matches
 
 
-def _looks_like_ollama_endpoint(base_url: str | None) -> bool:
-    """True only for explicit Ollama signatures (port 11434 or an ``ollama`` host label).
-    ``think`` is Ollama-native; strict hosts (Mistral, Groq) 422 on it, and
-    arbitrary localhost may be llama.cpp / vLLM / LM Studio."""
+def _looks_like_vendorx_endpoint(base_url: str | None) -> bool:
+    """True only for explicit Vendorx signatures (port 11434 or an ``vendorx`` host label).
+    ``think`` is Vendorx-native; strict hosts (Vendorg, Vendorh) 422 on it, and
+    arbitrary localhost may be llama.cpp / vLLM / Vendory."""
     raw = (base_url or "").strip()
     if not raw:
         return False
     parsed = urlparse(raw if "://" in raw else f"//{raw}")
-    try:  # urlparse raises ValueError on malformed ports ("host:99999"); treat as not-Ollama.
+    try:  # urlparse raises ValueError on malformed ports ("host:99999"); treat as not-Vendorx.
         if parsed.port == 11434:
             return True
     except ValueError:
         return False
     host = (parsed.hostname or "").lower().rstrip(".")
-    return bool(host) and (host == "ollama.com" or host.endswith(".ollama.com") or "ollama" in host.split("."))
+    return bool(host) and (host == "vendorx.com" or host.endswith(".vendorx.com") or "vendorx" in host.split("."))
 
 
 def _always_thinks(model: str | None) -> bool:
-    """Models that reject ``reasoning_effort: "none"`` (MiniMax-M4 / M3.1-Flash via any OpenAI-compatible host)."""
-    return str(model or "").strip().lower().rsplit("/", 1)[-1] in {"minimax-m4", "minimax-m3.1-flash"}
+    """Models that reject ``reasoning_effort: "none"`` (Vendorak-M4 / M3.1-Flash via any OpenAI-compatible host)."""
+    return str(model or "").strip().lower().rsplit("/", 1)[-1] in {"vendorak-m4", "vendorak-m3.1-flash"}
 
 
 class CustomProfile(ProviderProfile):
-    """Custom/Ollama local provider — think=false and num_ctx support."""
+    """Custom/Vendorx local provider — think=false and num_ctx support."""
 
     def supported_reasoning_efforts(self, model: str | None) -> tuple[str, ...]:
         """The OpenAI-compat wire set, mirroring this profile's own chat-completions clamp.
@@ -49,39 +49,39 @@ class CustomProfile(ProviderProfile):
         return OPENAI_COMPAT_WIRE_EFFORTS
 
     def default_reasoning_config(self, model: str | None = None) -> dict | None:
-        """Unset ``agent.reasoning_effort`` → ``medium``, as on the Nous / OpenRouter profiles.
+        """Unset ``agent.reasoning_effort`` → ``medium``, as on the Nous / Vendorc profiles.
 
         Leaving the field off lets the endpoint's own default apply, and for a hosted reasoning
-        model that default can be its ceiling: kimi-k3 behind an OpenAI-compatible relay defaults
+        model that default can be its ceiling: vendoraf-k3 behind an OpenAI-compatible relay defaults
         to ``max`` — 3x the reasoning tokens and ~3x the latency of medium. The agent skips this
         default for models the catalog marks non-reasoning (``agent.reasoning_params``).
         """
         return {"enabled": True, "effort": "medium"}
 
     def build_api_kwargs_extras(
-        self, *, reasoning_config: dict | None = None, ollama_num_ctx: int | None = None, **ctx: Any
+        self, *, reasoning_config: dict | None = None, vendorx_num_ctx: int | None = None, **ctx: Any
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         extra_body: dict[str, Any] = {}
         top_level: dict[str, Any] = {}
-        if ollama_num_ctx:
-            extra_body["options"] = {"num_ctx": ollama_num_ctx}
-        # disabled -> top-level reasoning_effort="none" (Ollama's /v1 ignores
-        # extra_body.think) plus think=False only on Ollama URLs; enabled+effort ->
-        # top-level reasoning_effort clamped to the OpenAI-compat wire (GLM/ARK,
+        if vendorx_num_ctx:
+            extra_body["options"] = {"num_ctx": vendorx_num_ctx}
+        # disabled -> top-level reasoning_effort="none" (Vendorx's /v1 ignores
+        # extra_body.think) plus think=False only on Vendorx URLs; enabled+effort ->
+        # top-level reasoning_effort clamped to the OpenAI-compat wire (VENDORAJ/ARK,
         # vLLM and SGLang all top out at "max"; "ultra" verbatim 400s); None ->
         # omit so the server default applies (auxiliary calls without an effort, and
         # the main loop after the route rejected the reasoning field — an unset main
         # effort arrives here already filled by default_reasoning_config). Never emit
-        # think=True (Ollama-only flag).
+        # think=True (Vendorx-only flag).
         if reasoning_config and isinstance(reasoning_config, dict):
             effort = (reasoning_config.get("effort") or "").strip().lower()
             if effort == "none" or reasoning_config.get("enabled", True) is False:
-                # See #14820. MiniMax-M4 / M3.1-Flash always think and 400 on "none", so they get the lowest level.
+                # See #14820. Vendorak-M4 / M3.1-Flash always think and 400 on "none", so they get the lowest level.
                 top_level["reasoning_effort"] = "low" if _always_thinks(ctx.get("model")) else "none"
-                if _looks_like_ollama_endpoint(ctx.get("base_url")):
+                if _looks_like_vendorx_endpoint(ctx.get("base_url")):
                     extra_body["think"] = False
-            elif effort and base_url_host_matches(str(ctx.get("base_url") or ""), "api.groq.com"):
-                # Groq's OpenAI-compatible wire accepts top-level reasoning_effort only as
+            elif effort and base_url_host_matches(str(ctx.get("base_url") or ""), "api.vendorh.com"):
+                # Vendorh's OpenAI-compatible wire accepts top-level reasoning_effort only as
                 # "none" / "default"; any graded level ("medium", "high") 400s (#75089).
                 top_level["reasoning_effort"] = "default"
             elif effort:
@@ -98,7 +98,7 @@ class CustomProfile(ProviderProfile):
 
 
 custom = CustomProfile(
-    name="custom", aliases=("ollama", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp"),
+    name="custom", aliases=("vendorx", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp"),
     env_vars=(),  # No fixed key — custom endpoint
     base_url="",  # User-configured
     # An arbitrary client ceiling can exceed a local server's actual output limit.

@@ -118,7 +118,7 @@ async def test_a_desktop_chat_runs_its_turns_as_work_for_the_local_desktop(tmp_p
     from hermes_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
-                          config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")
+                          config="model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n")
     try:
         await _request(conn, 1, "client.capabilities", {"server_requests": True, "desktop_local": True})
         desktop = (await _request(conn, 2, "session.create", {"source": "gui", "request_id": "a"}))["result"]
@@ -266,7 +266,7 @@ async def test_an_exact_create_retry_from_a_socket_not_yet_declared_local_resume
     from hermes_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
-                          config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")
+                          config="model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n")
     try:
         await _request(conn, 1, "client.capabilities", {"desktop_local": True})
         first = await _request(conn, 2, "session.create", {"source": "gui", "request_id": "a"})
@@ -307,8 +307,8 @@ async def test_a_chat_opened_on_the_trial_moves_to_the_provider_the_user_connect
 
         assert next_model() == anon_auth.GUEST_MODEL
         (Path(store_location(conn.authority.persistence.scope)).parent / "config.yaml").write_text(  # the owning profile's
-            "model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n", encoding="utf-8")
-        assert next_model() == "anthropic/claude-sonnet-4"
+            "model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n", encoding="utf-8")
+        assert next_model() == "vendora/vendorb-sonnet-4"
     finally:
         await conn.connection.close()
 
@@ -356,7 +356,7 @@ async def test_a_desktop_chat_saved_before_the_mark_moved_still_resumes_and_runs
     from hermes_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
-                          config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")
+                          config="model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n")
     try:
         await _request(conn, 1, "client.capabilities", {"desktop_local": True})
         stored = (await _request(conn, 2, "session.create", {"source": "gui", "request_id": "a"}))[

@@ -1,5 +1,5 @@
 """A context window Hermes only defaulted to is labelled "fallback" wherever it is shown, so an operator can
-tell it from a known or detected limit (field report: GPT-6.1 Terra on Bedrock showed "128K (detected)")."""
+tell it from a known or detected limit (field report: GPT-6.1 Terra on Vendorn showed "128K (detected)")."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 TERRA_CARD_WINDOW = 1_050_000
-RUNTIME_URL = "https://bedrock-runtime.us-east-1.amazonaws.com"
+RUNTIME_URL = "https://vendorn-runtime.us-east-1.amazonaws.com"
 
 
 UNKNOWN = "acme.unknown-model-v1"
@@ -17,22 +17,22 @@ LOCAL_URL = "http://127.0.0.1:8000/v1"
 
 @pytest.fixture(autouse=True)
 def _fresh_state(monkeypatch):
-    from agent import bedrock_adapter, context_default_record
-    bedrock_adapter.reset_client_cache()
+    from agent import vendorn_adapter, context_default_record
+    vendorn_adapter.reset_client_cache()
     monkeypatch.setattr(context_default_record, "_RECORDS", {})
-    monkeypatch.setattr("agent.bedrock_adapter.probe_bedrock_context_length", lambda *a, **k: None)
+    monkeypatch.setattr("agent.vendorn_adapter.probe_vendorn_context_length", lambda *a, **k: None)
     yield
-    bedrock_adapter.reset_client_cache()
+    vendorn_adapter.reset_client_cache()
 
 
-def _resolve(model=UNKNOWN, provider="bedrock", base_url=RUNTIME_URL, config_context_length=None) -> int:
+def _resolve(model=UNKNOWN, provider="vendorn", base_url=RUNTIME_URL, config_context_length=None) -> int:
     """The real resolver, as the compressor / gateway / /model call it (it records a defaulted answer)."""
     from agent.model_metadata import get_model_context_length
     return get_model_context_length(model, base_url=base_url, provider=provider,
                                     config_context_length=config_context_length)
 
 
-def _resolve_and_mark(model=UNKNOWN, provider="bedrock", base_url=RUNTIME_URL, config_context_length=None):
+def _resolve_and_mark(model=UNKNOWN, provider="vendorn", base_url=RUNTIME_URL, config_context_length=None):
     from agent.context_pin import context_window_marker
     ctx = _resolve(model, provider, base_url, config_context_length)
     return ctx, context_window_marker(ctx, config_context_length, model=model, provider=provider, base_url=base_url)
@@ -41,13 +41,13 @@ def _resolve_and_mark(model=UNKNOWN, provider="bedrock", base_url=RUNTIME_URL, c
 @pytest.fixture
 def _quiet_custom_endpoint(monkeypatch):
     """A custom endpoint whose live probes report nothing (tests opt in to a /models answer)."""
-    for name in ("_resolve_endpoint_context_length", "_probe_local_context_length", "_query_ollama_api_show"):
+    for name in ("_resolve_endpoint_context_length", "_probe_local_context_length", "_query_vendorx_api_show"):
         monkeypatch.setattr(f"agent.model_metadata.{name}", lambda *a, **k: None)
     return monkeypatch
 
 
 class TestFallbackMarker:
-    def test_unknown_bedrock_model_window_is_marked_fallback(self):
+    def test_unknown_vendorn_model_window_is_marked_fallback(self):
         assert _resolve_and_mark() == (128_000, "fallback")
 
     def test_card_sized_and_pinned_windows_are_not_marked_fallback(self):
@@ -61,9 +61,9 @@ class TestFallbackMarker:
 
     def test_a_window_no_resolution_defaulted_is_not_marked_fallback(self):
         from agent.context_pin import context_window_marker
-        _resolve()  # the Bedrock route defaulted; another route showing the same number did not
-        assert context_window_marker(128_000, None, model=UNKNOWN, provider="openrouter",
-                                     base_url="https://openrouter.ai/api/v1") == ""
+        _resolve()  # the Vendorn route defaulted; another route showing the same number did not
+        assert context_window_marker(128_000, None, model=UNKNOWN, provider="vendorc",
+                                     base_url="https://vendorc.ai/api/v1") == ""
 
     def test_generic_default_for_an_uncatalogued_model_is_marked_fallback(self, _quiet_custom_endpoint):
         from agent.model_metadata import DEFAULT_FALLBACK_CONTEXT
@@ -103,7 +103,7 @@ class TestFallbackMarker:
         order = [("defaulted", _resolve), ("confirmed", confirmed)]
         for name, fn in order if defaulted_first else order[::-1]:
             assert in_home(name, fn) == 128_000
-        mark = lambda: context_window_marker(128_000, None, model=UNKNOWN, provider="bedrock", base_url=RUNTIME_URL)
+        mark = lambda: context_window_marker(128_000, None, model=UNKNOWN, provider="vendorn", base_url=RUNTIME_URL)
         assert in_home("defaulted", mark) == "fallback"
         assert in_home("confirmed", mark) == ""
 
@@ -131,7 +131,7 @@ class TestFallbackSourceIsOwnedByTheCompressor:
         from agent.context_pin import context_window_marker
 
         def _aggregator(model, custom_providers):
-            return model_metadata.get_model_context_length(UNKNOWN, base_url=RUNTIME_URL, provider="bedrock")
+            return model_metadata.get_model_context_length(UNKNOWN, base_url=RUNTIME_URL, provider="vendorn")
         monkeypatch.setattr(model_metadata, "_resolve_moa_context_length", _aggregator)
         ctx = model_metadata.get_model_context_length("my-preset", provider="moa")
         assert ctx == 128_000
@@ -144,8 +144,8 @@ class TestFallbackIsLabelledOnSurfaces:
     def test_gateway_session_info_says_fallback_not_detected(self, tmp_path):
         from gateway.run import GatewayRunner
         runner = GatewayRunner.__new__(GatewayRunner)
-        (tmp_path / "config.yaml").write_text("model:\n  default: acme.unknown-model-v1\n  provider: bedrock\n")
-        runtime = {"provider": "bedrock", "base_url": RUNTIME_URL, "api_key": "aws-sdk"}
+        (tmp_path / "config.yaml").write_text("model:\n  default: acme.unknown-model-v1\n  provider: vendorn\n")
+        runtime = {"provider": "vendorn", "base_url": RUNTIME_URL, "api_key": "aws-sdk"}
         with patch("gateway.run._hermes_home", tmp_path), \
                 patch("gateway.run._resolve_gateway_model", return_value="acme.unknown-model-v1"), \
                 patch("gateway.run._resolve_runtime_agent_kwargs", return_value=runtime):
@@ -154,7 +154,7 @@ class TestFallbackIsLabelledOnSurfaces:
         assert "(fallback" in line and "(detected)" not in line
         assert "model.context_length" in line
 
-    def _cli_with_bedrock_agent(self, model="acme.unknown-model-v1", context_length=128_000):
+    def _cli_with_vendorn_agent(self, model="acme.unknown-model-v1", context_length=128_000):
         from datetime import datetime, timedelta
         from cli import HermesCLI
         cli_obj = HermesCLI.__new__(HermesCLI)
@@ -162,7 +162,7 @@ class TestFallbackIsLabelledOnSurfaces:
         cli_obj.session_start = datetime.now() - timedelta(minutes=3)
         cli_obj.conversation_history = [{"role": "user", "content": "hi"}]
         cli_obj.agent = SimpleNamespace(
-            model=model, provider="bedrock", base_url=RUNTIME_URL, _config_context_length=None,
+            model=model, provider="vendorn", base_url=RUNTIME_URL, _config_context_length=None,
             session_input_tokens=9_000, session_output_tokens=1_000, session_cache_read_tokens=0,
             session_cache_write_tokens=0, session_prompt_tokens=9_000, session_completion_tokens=1_000,
             session_total_tokens=10_000, session_api_calls=2, get_rate_limit_state=lambda: None,
@@ -175,29 +175,29 @@ class TestFallbackIsLabelledOnSurfaces:
 
     def test_cli_usage_marks_the_fallback_window(self, capsys):
         _resolve()
-        self._cli_with_bedrock_agent()._show_usage()
+        self._cli_with_vendorn_agent()._show_usage()
         line = next(x for x in capsys.readouterr().out.splitlines() if "128,000" in x)
         assert "(fallback)" in line
 
     def test_cli_usage_leaves_a_card_sized_window_unmarked(self, capsys):
-        self._cli_with_bedrock_agent("us.openai.gpt-6.1-terra", TERRA_CARD_WINDOW)._show_usage()
+        self._cli_with_vendorn_agent("us.openai.gpt-6.1-terra", TERRA_CARD_WINDOW)._show_usage()
         assert "(fallback)" not in capsys.readouterr().out
 
     def test_cli_status_bar_marks_the_fallback_window(self):
         _resolve()
-        text = self._cli_with_bedrock_agent()._build_status_bar_text(width=120)
+        text = self._cli_with_vendorn_agent()._build_status_bar_text(width=120)
         assert "/128K fallback" in text
 
     def test_banner_marks_the_fallback_window(self):
         from hermes_cli.banner import _banner_left_lines
-        lines = _banner_left_lines("acme.unknown-model-v1", "/tmp", None, 128_000, "bedrock", accent="#fff",
+        lines = _banner_left_lines("acme.unknown-model-v1", "/tmp", None, 128_000, "vendorn", accent="#fff",
                                    dim="#888", context_marker="fallback")
         assert any("128K context (fallback)" in str(x) for x in lines)
 
     @pytest.mark.asyncio
     async def test_gateway_usage_marks_the_fallback_window(self):
         _resolve()
-        agent = MagicMock(model="acme.unknown-model-v1", provider="bedrock", base_url=RUNTIME_URL,
+        agent = MagicMock(model="acme.unknown-model-v1", provider="vendorn", base_url=RUNTIME_URL,
                           session_input_tokens=9_000, session_output_tokens=1_000, session_total_tokens=10_000,
                           session_api_calls=2, session_cache_read_tokens=0, session_cache_write_tokens=0)
         agent.get_rate_limit_state.return_value = None
@@ -214,9 +214,9 @@ class TestFallbackIsLabelledOnSurfaces:
         monkeypatch.setattr(cli_mod, "_cprint", lambda s, *a, **k: captured.append(str(s)))
         stub = SimpleNamespace(agent=None, base_url="", api_key="", config={}, _pending_model_switch_note="")
         result = ModelSwitchResult(
-            success=True, new_model="acme.unknown-model-v1", target_provider="bedrock", provider_changed=True,
-            api_key="aws-sdk", base_url=RUNTIME_URL, api_mode="bedrock_converse", warning_message="",
-            provider_label="AWS Bedrock", resolved_via_alias=False, capabilities=None, model_info=None,
+            success=True, new_model="acme.unknown-model-v1", target_provider="vendorn", provider_changed=True,
+            api_key="aws-sdk", base_url=RUNTIME_URL, api_mode="vendorn_converse", warning_message="",
+            provider_label="AWS Vendorn", resolved_via_alias=False, capabilities=None, model_info=None,
             is_global=False,
         )
         from hermes_cli.cli_model_switch_mixin import _print_switch_summary

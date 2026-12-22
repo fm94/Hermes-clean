@@ -211,7 +211,7 @@ jobs:
           # scripts/build/node-deps.mjs and source builds need it on PATH.
           packages: ${{ matrix.marker == 'windows' && 'git,ripgrep,pnpm' || 'ripgrep,pnpm' }}
           # keychain: the vault-key tests run against the host's real Keychain / Credential Manager.
-          extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web", "keychain"]'
+          extras: '["all", "telegram", "vendora", "vendorg", "fal", "modal", "daytona", "parallel-web", "keychain"]'
           test-environment: 'true'
           prune-python-cache: true
 
@@ -330,7 +330,7 @@ jobs:
           HERMES_TEST_WORKERS: ${{ matrix.workers }}
           # Belt-and-suspenders with tests/conftest.py's env blanking: no
           # test may reach a real provider API.
-          OPENROUTER_API_KEY: ''
+          VENDORC_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
 
@@ -376,7 +376,7 @@ jobs:
         uses: ./.github/actions/setup-pm
         with:
           packages: git,ripgrep,pnpm
-          extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web", "keychain"]'
+          extras: '["all", "telegram", "vendora", "vendorg", "fal", "modal", "daytona", "parallel-web", "keychain"]'
           test-environment: 'true'
           prune-python-cache: true
           # Keep only the wheels built from source (the few locked packages with no
@@ -430,7 +430,7 @@ jobs:
             -v --tb=short
         env:
           HERMES_TEST_WORKERS: '16'
-          OPENROUTER_API_KEY: ''
+          VENDORC_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
 
@@ -486,7 +486,7 @@ jobs:
         uses: ./.github/actions/setup-pm
         with:
           packages: git,ripgrep
-          extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web"]'
+          extras: '["all", "telegram", "vendora", "vendorg", "fal", "modal", "daytona", "parallel-web"]'
           test-environment: 'true'
           prune-python-cache: true
 
@@ -500,7 +500,7 @@ jobs:
           HERMES_TEST_WORKERS: '6'
           HERMES_TEST_FILE_TIMEOUT: '900'
           HERMES_TEST_FILE_RETRIES: '0'
-          OPENROUTER_API_KEY: ''
+          VENDORC_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
 

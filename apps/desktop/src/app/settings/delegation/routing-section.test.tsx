@@ -97,7 +97,7 @@ describe('Subagents routing', () => {
       ...routing,
       backends: backend(['default', 'model_map', 'profile_routes']),
       model_map: {
-        options: [{ name: 'fast', description: 'Quick', provider: 'openrouter', model: 'm' }],
+        options: [{ name: 'fast', description: 'Quick', provider: 'vendorc', model: 'm' }],
         default: 'fast'
       }
     }

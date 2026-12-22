@@ -5,7 +5,7 @@ carry enough breadcrumbs to answer "WHY did it drop" without requiring a
 verbose-mode rerun.  Specifically:
 
 - Inner exception chain (httpx errors wrapped by openai SDK)
-- Upstream HTTP headers (cf-ray, x-openrouter-provider, x-openrouter-id, ...)
+- Upstream HTTP headers (cf-ray, x-vendorc-provider, x-vendorc-id, ...)
 - HTTP status of the dying response
 - Bytes streamed and chunks received before the drop
 - Elapsed time on the attempt + time-to-first-byte
@@ -26,7 +26,7 @@ from run_agent import AIAgent
 def _make_agent() -> AIAgent:
     return AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
@@ -51,8 +51,8 @@ def test_stream_diag_capture_response_collects_known_headers():
     diag = AIAgent._stream_diag_init()
     resp = _FakeResponse({
         "cf-ray": "8f1a2b3c4d5e6f7g-LAX",
-        "x-openrouter-provider": "Anthropic",
-        "x-openrouter-id": "gen-abc123",
+        "x-vendorc-provider": "Vendora",
+        "x-vendorc-id": "gen-abc123",
         "x-request-id": "req-xyz",
         "server": "cloudflare",
         "irrelevant-header": "ignored",
@@ -60,8 +60,8 @@ def test_stream_diag_capture_response_collects_known_headers():
     agent._stream_diag_capture_response(diag, resp)
     assert diag["http_status"] == 200
     assert diag["headers"]["cf-ray"] == "8f1a2b3c4d5e6f7g-LAX"
-    assert diag["headers"]["x-openrouter-provider"] == "Anthropic"
-    assert diag["headers"]["x-openrouter-id"] == "gen-abc123"
+    assert diag["headers"]["x-vendorc-provider"] == "Vendora"
+    assert diag["headers"]["x-vendorc-id"] == "gen-abc123"
     assert diag["headers"]["server"] == "cloudflare"
     # Headers not in _STREAM_DIAG_HEADERS must not be captured (PII surface).
     assert "irrelevant-header" not in diag["headers"]

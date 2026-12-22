@@ -24,11 +24,11 @@ import { applyLocale, messages, resetLocale } from '../i18n/runtime.js'
 
 describe('session orchestrator helpers', () => {
   it('turns model picker values into session-scoped draft model args', () => {
-    expect(draftModelArgFromPickerValue('kimi-k2.6 --provider ollama-cloud --tui-session')).toBe(
-      'kimi-k2.6 --provider ollama-cloud --session'
+    expect(draftModelArgFromPickerValue('vendoraf-k2.6 --provider vendorx-cloud --tui-session')).toBe(
+      'vendoraf-k2.6 --provider vendorx-cloud --session'
     )
-    expect(draftModelArgFromPickerValue('openai/gpt-5.5 --provider openai-codex --global')).toBe(
-      'openai/gpt-5.5 --provider openai-codex --session'
+    expect(draftModelArgFromPickerValue('openai/gpt-5.5 --provider vendorac --global')).toBe(
+      'openai/gpt-5.5 --provider vendorac --session'
     )
   })
 
@@ -79,8 +79,8 @@ describe('session orchestrator helpers', () => {
   })
 
   it('shows clean draft model labels without picker flags or provider params', () => {
-    expect(draftModelDisplayLabel('kimi-k2.6 --provider ollama-cloud --tui-session')).toBe('kimi-k2.6')
-    expect(draftModelDisplayLabel('openai/gpt-5.5 --provider openai-codex --global')).toBe('gpt-5.5')
+    expect(draftModelDisplayLabel('vendoraf-k2.6 --provider vendorx-cloud --tui-session')).toBe('vendoraf-k2.6')
+    expect(draftModelDisplayLabel('openai/gpt-5.5 --provider vendorac --global')).toBe('gpt-5.5')
     expect(draftModelDisplayLabel('')).toBe(messages().pickers.session.currentOrDefault)
   })
 

@@ -69,7 +69,7 @@ class TestFinalizeCapabilityGate:
     Platforms that don't need an explicit finalize signal (Telegram,
     Slack, Matrix, …) should skip the redundant final edit when the
     mid-stream edit already delivered the final content.  Platforms that
-    *do* need it (DingTalk AI Cards) must always receive a finalize=True
+    *do* need it (Vendorbc AI Cards) must always receive a finalize=True
     edit at the end of the stream.
     """
 

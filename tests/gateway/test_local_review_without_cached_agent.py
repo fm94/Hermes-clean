@@ -40,21 +40,21 @@ def test_local_review_reviews_the_stored_conversation_once_the_cached_agent_is_g
     url = f'http://127.0.0.1:{peer.server_port}/v1'
     config = {
         'gateway': {'multiplex_profiles': False},
-        'model': {'provider': 'openrouter', 'default': 'openai/gpt-5', 'base_url': url,
+        'model': {'provider': 'vendorc', 'default': 'openai/gpt-5', 'base_url': url,
                   'api_key': 'loopback-only', 'api_mode': 'chat_completions'},
         'auxiliary': {'title_generation': {'enabled': False}},
         'provider_routing': {'only': ['daemon-start'], 'data_collection': 'allow'},
         'prefill_messages_file': 'prefill.json',
         # /moa runs the default preset: its references and aggregator stay on the loopback model.
-        'moa': {'presets': {'default': {'reference_models': [{'provider': 'openrouter', 'model': 'openai/gpt-5'}],
-                                        'aggregator': {'provider': 'openrouter', 'model': 'openai/gpt-5'}}}},
+        'moa': {'presets': {'default': {'reference_models': [{'provider': 'vendorc', 'model': 'openai/gpt-5'}],
+                                        'aggregator': {'provider': 'vendorc', 'model': 'openai/gpt-5'}}}},
     }
     (home / 'prefill.json').write_text(json.dumps([{'role': 'user', 'content': 'PREFILL_EXAMPLE'},
                                                   {'role': 'assistant', 'content': 'Noted.'}]))
     (home / 'config.yaml').write_text(json.dumps(config))
     env = child_env()
     env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
-               OPENROUTER_API_KEY='loopback-only', OPENAI_API_KEY='loopback-only', PYTHONUNBUFFERED='1')
+               VENDORC_API_KEY='loopback-only', OPENAI_API_KEY='loopback-only', PYTHONUNBUFFERED='1')
     out = {}
 
     async def settled(ws, sid):

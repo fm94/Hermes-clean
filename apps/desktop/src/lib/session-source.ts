@@ -10,10 +10,10 @@ const SOURCE_LABELS: Record<string, string> = {
   cli: 'CLI',
   codex: 'Codex',
   desktop: 'Desktop',
-  dingtalk: 'DingTalk',
+  vendorbc: 'Vendorbc',
   discord: 'Discord',
   email: 'Email',
-  feishu: 'Feishu',
+  vendorbd: 'Vendorbd',
   gateway: 'Gateway',
   google_chat: 'Google Chat',
   googlechat: 'Google Chat',
@@ -27,7 +27,7 @@ const SOURCE_LABELS: Record<string, string> = {
   ntfy: 'ntfy',
   oneshot: 'One-shot',
   photon: 'Photon',
-  qqbot: 'QQ',
+  vendorbb: 'QQ',
   raft: 'Raft',
   signal: 'Signal',
   simplex: 'SimpleX Chat',
@@ -37,11 +37,11 @@ const SOURCE_LABELS: Record<string, string> = {
   telegram: 'Telegram',
   tui: 'TUI',
   webhook: 'Webhook',
-  wecom: 'WeCom',
-  weixin: 'WeChat',
+  vendorba: 'Vendorba',
+  vendoray: 'Vendoraz',
   whatsapp: 'WhatsApp',
   whatsapp_cloud: 'WhatsApp',
-  yuanbao: 'Yuanbao'
+  vendorbe: 'Vendorbe'
 }
 
 const SOURCE_ALIASES: Record<string, string[]> = {
@@ -50,10 +50,10 @@ const SOURCE_ALIASES: Record<string, string[]> = {
   cli: ['terminal'],
   desktop: ['app', 'gui'],
   local: ['machine'],
-  qqbot: ['qq'],
+  vendorbb: ['qq'],
   telegram: ['tg'],
   tui: ['terminal'],
-  weixin: ['wechat'],
+  vendoray: ['vendoraz'],
   whatsapp: ['wa']
 }
 
@@ -103,12 +103,12 @@ export const MESSAGING_SESSION_SOURCE_IDS = [
   'api_server',
   'googlechat',
   'google_chat',
-  'weixin',
-  'wecom',
-  'qqbot',
-  'yuanbao',
-  'dingtalk',
-  'feishu'
+  'vendoray',
+  'vendorba',
+  'vendorbb',
+  'vendorbe',
+  'vendorbc',
+  'vendorbd'
 ]
 const MESSAGING_SOURCE_IDS = new Set(MESSAGING_SESSION_SOURCE_IDS)
 

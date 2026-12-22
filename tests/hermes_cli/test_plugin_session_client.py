@@ -349,7 +349,7 @@ async def test_a_delegated_child_reads_no_client_or_viewers_of_its_parent_s_turn
     seen = []
 
     class Child:
-        session_id, model, provider = 'child', 'some/model', 'openrouter'
+        session_id, model, provider = 'child', 'some/model', 'vendorc'
 
         def run_conversation(self, **kwargs):
             seen.append((turn_client(), session_viewers(), active_clients()))
@@ -550,7 +550,7 @@ def test_the_ctx_session_accessors_answer_what_the_functions_answer(tmp_path, mo
             stack.callback(manager._plugin_host().shutdown)
         stack.callback(manager.unload)
         assert manager._plugins['facts'].error is None
-        parent = AIAgent(api_key='test-key', base_url='https://openrouter.ai/api/v1',
+        parent = AIAgent(api_key='test-key', base_url='https://vendorc.ai/api/v1',
                          model='test/model', quiet_mode=True, skip_context_files=True, skip_memory=True)
         stack.callback(parent.close)
         agent = parent
@@ -570,9 +570,9 @@ def test_the_ctx_session_accessors_answer_what_the_functions_answer(tmp_path, mo
                 background_review._run_review_in_thread(parent, [], 'review')
                 assert len(dispatched) == before + 1
             elif not origin:
-                runtime = {'api_key': 'test-key', 'base_url': 'https://openrouter.ai/api/v1'}
+                runtime = {'api_key': 'test-key', 'base_url': 'https://vendorc.ai/api/v1'}
                 monkeypatch.setattr(curator, '_resolve_review_provider',
-                                    lambda: (runtime, 'test/model', 'openrouter', {}))
+                                    lambda: (runtime, 'test/model', 'vendorc', {}))
                 assert curator._run_llm_review('curate')['final'] == 'ok'
             assert manager.invoke_hook('post_llm_call') == [facts()] == [['gui', True, True, '']]
         monkeypatch.setenv(DELEGATED_CHILD_ENV_MARKER, '1')  # a child's subprocess, no child context

@@ -113,7 +113,7 @@ describe('useModelControls stale pick ordering', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    const olderPick = controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
+    const olderPick = controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
     const newerPick = controls.selectModel({ model: 'gpt-6.1-luna', provider: 'openai' })
 
     newer.resolve({})
@@ -138,7 +138,7 @@ describe('useModelControls stale pick ordering', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    const pick = controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
+    const pick = controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
 
     // The user opens another chat; its session.info paints that chat's model.
     $activeSessionId.set('session-2')
@@ -173,7 +173,7 @@ describe('useModelControls stale pick ordering', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    const pickA = controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
+    const pickA = controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
     const pickB = controls.selectModel({ model: 'gpt-6.1-luna', provider: 'openai' })
 
     await settle({ ...a, promise: pickA }, { ...b, promise: pickB })
@@ -213,8 +213,8 @@ describe('useModelControls stale pick ordering', () => {
       await expect(a.promise).resolves.toBe(true)
     })
 
-    expect($currentModel.get()).toBe('grok-4.5')
-    expect($currentProvider.get()).toBe('xai')
+    expect($currentModel.get()).toBe('vendore-4.5')
+    expect($currentProvider.get()).toBe('vendorf')
   })
 
   // A confirm-gated pick leaves the ledger while its dialog is open; once confirmed and applied it
@@ -238,8 +238,8 @@ describe('useModelControls stale pick ordering', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    const olderPick = controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
-    await expect(controls.selectModel({ model: 'opus-9', provider: 'anthropic' })).resolves.toBe(false)
+    const olderPick = controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
+    await expect(controls.selectModel({ model: 'opus-9', provider: 'vendora' })).resolves.toBe(false)
     await vi.waitFor(() => expect(requestGateway).toHaveBeenCalledTimes(3))
     confirmed.resolve({})
     await vi.waitFor(() => expect($currentModel.get()).toBe('opus-9'))
@@ -248,7 +248,7 @@ describe('useModelControls stale pick ordering', () => {
     await expect(olderPick).resolves.toBe(false)
 
     expect($currentModel.get()).toBe('opus-9')
-    expect($currentProvider.get()).toBe('anthropic')
+    expect($currentProvider.get()).toBe('vendora')
   })
 
   it('rolls a failed pick back even when the reasoning effort stepped mid-switch', async () => {
@@ -262,7 +262,7 @@ describe('useModelControls stale pick ordering', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    const pick = controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
+    const pick = controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
 
     // The effort keybind (and the preset editor) bump the composer selection generation without
     // touching the model; that must not cost the failed pick its rollback.
@@ -288,7 +288,7 @@ describe('useModelControls stale pick ordering', () => {
     const requestGateway = vi.fn().mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
     const { result } = renderHook(() => useModelControls({ queryClient: new QueryClient(), requestGateway }))
 
-    const olderPick = result.current.selectModel({ model: 'grok-4.5', provider: 'xai', sessionId: 'runtime-b' })
+    const olderPick = result.current.selectModel({ model: 'vendore-4.5', provider: 'vendorf', sessionId: 'runtime-b' })
     const newerPick = result.current.selectModel({ model: 'gpt-6.1-luna', provider: 'openai', sessionId: 'runtime-b' })
 
     try {

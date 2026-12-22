@@ -1,6 +1,6 @@
 """Poller socket lifecycle — proxied fd-leak regressions (#79889).
 
-On macOS (256 soft fd limit) a gateway routing weixin/email pollers through
+On macOS (256 soft fd limit) a gateway routing vendoray/email pollers through
 a local HTTP proxy leaked one TCP socket per failed poll/connect cycle until
 ``[Errno 24] Too many open files`` crashed the gateway. Two code-side gaps:
 
@@ -9,8 +9,8 @@ a local HTTP proxy leaked one TCP socket per failed poll/connect cycle until
    ``shutdown()``, so the socket stayed open. And ``connect()`` had no
    try/finally at all — a login/select failure abandoned the connected
    socket entirely.
-2. weixin: repeated poll failures through a proxy strand sockets in the
-   aiohttp connector (now covered in the weixin plugin's own tests).
+2. vendoray: repeated poll failures through a proxy strand sockets in the
+   aiohttp connector (now covered in the vendoray plugin's own tests).
 """
 
 import asyncio

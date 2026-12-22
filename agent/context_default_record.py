@@ -1,8 +1,8 @@
 """Which context-window resolutions ended on a static default, recorded by the resolver itself.
 
 ``get_model_context_length`` has many sources (config, endpoint metadata, /models, provider catalogs,
-local probes, Bedrock's table and probe). Only the resolver knows whether its answer came from one of
-them or from a default (the generic 256K, Bedrock's 128K), so the "fallback" label reads this record
+local probes, Vendorn's table and probe). Only the resolver knows whether its answer came from one of
+them or from a default (the generic 256K, Vendorn's 128K), so the "fallback" label reads this record
 instead of re-deriving the answer. Keyed by profile home: a multiplexed gateway resolves for several
 profiles in one process.
 """

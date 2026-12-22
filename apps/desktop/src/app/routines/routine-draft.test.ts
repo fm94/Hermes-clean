@@ -31,7 +31,7 @@ describe('a new routine', () => {
       ...blankDraft('ops'),
       pick: daily,
       deliver: 'telegram',
-      model: cronModelChoiceValue('openrouter', 'some/model'),
+      model: cronModelChoiceValue('vendorc', 'some/model'),
       name: ' Morning brief ',
       prompt: ' Brief me ',
       remember: true,
@@ -44,7 +44,7 @@ describe('a new routine', () => {
       model: 'some/model',
       name: 'Morning brief',
       prompt: 'Brief me',
-      provider: 'openrouter',
+      provider: 'vendorc',
       repeat: 5,
       schedule: '0 9 * * *'
     })

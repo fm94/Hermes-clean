@@ -40,7 +40,7 @@ import hermes_yaml as yaml
 
 import agent.auxiliary_client as aux
 
-AUX_MODEL = "z-ai/glm-5.3-flash"
+AUX_MODEL = "z-ai/vendoraj-5.3-flash"
 FALLBACK_MODEL = "fallback-model"
 NOUS_HOST = "inference-api.nousresearch.com"
 
@@ -70,7 +70,7 @@ class _FakeClient:
 
 class _ExplicitProviderClient:
     api_key = "stale-key"
-    base_url = "https://vertex.example/v1"
+    base_url = "https://vendoro.example/v1"
 
 
 def _ladder(base_info=(f"https://{NOUS_HOST}/v1"), resolved_provider="nous"):
@@ -126,11 +126,11 @@ def test_post_refresh_retry_owns_the_ladder_outcome(
                             lambda *a, **kw: "codex")
         monkeypatch.setattr(aux, "_refresh_provider_credentials", lambda *a, **kw: True)
         monkeypatch.setattr(aux, "_evict_cached_clients", lambda *a, **kw: None)
-        expected_step, expected_base = "retry_same_provider", "https://openrouter.ai/api/v1"
+        expected_step, expected_base = "retry_same_provider", "https://vendorc.ai/api/v1"
 
     ladder = _ladder(
         base_info=expected_base,
-        resolved_provider="nous" if rung == "nous" else "openrouter",
+        resolved_provider="nous" if rung == "nous" else "vendorc",
     )
     performed = []
     failure = _credit_error()
@@ -174,7 +174,7 @@ def test_explicit_provider_auth_uses_its_configured_task_fallback(monkeypatch, s
         "_get_auxiliary_task_config",
         lambda task: {"fallback_chain": [{"provider": "custom:dead"}, {"provider": "custom:backup"}]},
     )
-    monkeypatch.setattr(aux, "_auth_refresh_provider_for_route", lambda *args, **kwargs: "vertex")
+    monkeypatch.setattr(aux, "_auth_refresh_provider_for_route", lambda *args, **kwargs: "vendoro")
     monkeypatch.setattr(aux, "_refresh_provider_credentials", lambda *args, **kwargs: False)
     monkeypatch.setattr(aux, "_recoverable_pool_provider", lambda *args, **kwargs: None)
     for name in ("_try_payment_fallback", "_try_main_fallback_chain", "_try_main_agent_model_fallback"):
@@ -187,15 +187,15 @@ def test_explicit_provider_auth_uses_its_configured_task_fallback(monkeypatch, s
         return client, FALLBACK_MODEL, label
 
     monkeypatch.setattr(aux, "_try_configured_fallback_chain", configured_chain)
-    route_info = {"provider": "vertex", "model": AUX_MODEL}
+    route_info = {"provider": "vendoro", "model": AUX_MODEL}
     ladder = aux._aux_recovery_ladder(
         _auth_error(),
         client=_ExplicitProviderClient(),
         kwargs={"model": AUX_MODEL},
         task="compression",
         async_mode=False,
-        base_info="https://vertex.example/v1",
-        resolved_provider="vertex",
+        base_info="https://vendoro.example/v1",
+        resolved_provider="vendoro",
         resolved_model=AUX_MODEL,
         resolved_base_url=None,
         resolved_api_key=None,
@@ -220,14 +220,14 @@ def test_explicit_provider_auth_uses_its_configured_task_fallback(monkeypatch, s
             aux._drive_ladder(ladder, perform)
         # The PRIMARY error is raised, so route_info must name the primary route, not the
         # last fallback candidate tried (the compressor blames whatever route_info names).
-        assert route_info == {"provider": "vertex", "model": AUX_MODEL}
+        assert route_info == {"provider": "vendoro", "model": AUX_MODEL}
     assert not chain
 
 
 def test_explicit_provider_auth_never_uses_an_unconfigured_fallback(monkeypatch):
     """A 401 without a task chain preserves the explicit-provider boundary."""
     monkeypatch.setattr(aux, "_get_auxiliary_task_config", lambda task: {})
-    monkeypatch.setattr(aux, "_auth_refresh_provider_for_route", lambda *args, **kwargs: "vertex")
+    monkeypatch.setattr(aux, "_auth_refresh_provider_for_route", lambda *args, **kwargs: "vendoro")
     monkeypatch.setattr(aux, "_refresh_provider_credentials", lambda *args, **kwargs: False)
     monkeypatch.setattr(aux, "_recoverable_pool_provider", lambda *args, **kwargs: None)
     monkeypatch.setattr(
@@ -241,8 +241,8 @@ def test_explicit_provider_auth_never_uses_an_unconfigured_fallback(monkeypatch)
         kwargs={"model": AUX_MODEL},
         task="compression",
         async_mode=False,
-        base_info="https://vertex.example/v1",
-        resolved_provider="vertex",
+        base_info="https://vendoro.example/v1",
+        resolved_provider="vendoro",
         resolved_model=AUX_MODEL,
         resolved_base_url=None,
         resolved_api_key=None,

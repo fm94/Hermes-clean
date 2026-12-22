@@ -26,13 +26,13 @@ def test_acp_stderr_handler_redacts_secrets():
             level=logging.ERROR,
             pathname=__file__,
             lineno=1,
-            msg="request failed: OPENROUTER_API_KEY=%s",
+            msg="request failed: VENDORC_API_KEY=%s",
             args=(SECRET,),
             exc_info=None,
         )
         out = handler.format(record)
         assert SECRET not in out
-        assert "OPENROUTER_API_KEY=" in out
+        assert "VENDORC_API_KEY=" in out
     finally:
         root = logging.getLogger()
         root.handlers.clear()

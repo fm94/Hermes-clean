@@ -3644,7 +3644,7 @@
     },
     {
       "name": "session.foreign.list",
-      "summary": "One page of Claude Code / Codex sessions found on the serving backend.",
+      "summary": "One page of Vendorb Code / Codex sessions found on the serving backend.",
       "params": [
         {
           "name": "params",
@@ -21101,7 +21101,7 @@
       },
       "ForeignSource": {
         "enum": [
-          "claude",
+          "vendorb",
           "codex"
         ],
         "title": "ForeignSource",
@@ -26060,7 +26060,7 @@
       },
       "MachineFactsResult": {
         "additionalProperties": false,
-        "description": "``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``nvidia_platform`` is\n``products.nvidia_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS\naccount's first UI language, null when the OS has none.",
+        "description": "``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``vendorq_platform`` is\n``products.vendorq_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS\naccount's first UI language, null when the OS has none.",
         "properties": {
           "machine": {
             "$ref": "#/components/schemas/MachineInfo"
@@ -26069,11 +26069,11 @@
             "title": "Machine Kind",
             "type": "string"
           },
-          "has_nvidia_gpu": {
-            "title": "Has Nvidia Gpu",
+          "has_vendorq_gpu": {
+            "title": "Has Vendorq Gpu",
             "type": "boolean"
           },
-          "nvidia_platform": {
+          "vendorq_platform": {
             "anyOf": [
               {
                 "enum": [
@@ -26088,7 +26088,7 @@
               }
             ],
             "default": null,
-            "title": "Nvidia Platform"
+            "title": "Vendorq Platform"
           },
           "locale": {
             "anyOf": [
@@ -26106,7 +26106,7 @@
         "required": [
           "machine",
           "machine_kind",
-          "has_nvidia_gpu"
+          "has_vendorq_gpu"
         ],
         "title": "MachineFactsResult",
         "type": "object"
@@ -38873,7 +38873,7 @@
       },
       "ProviderUsageWindow": {
         "additionalProperties": false,
-        "description": "One subscription usage window (``agent/account_usage.py::AccountUsageWindow``): e.g. the 5-hour\nsession or the weekly cap, with how much of it is spent and when it rolls over (ISO).\n\n``scope``: ``account`` \u2014 exhausting the window exhausts the whole login (Codex session/weekly,\nso a limited account's resets_at must wait for it); ``model`` \u2014 the window caps only one model\nfamily (Anthropic Opus/Sonnet weekly) and can never imply the account itself is out of quota.",
+        "description": "One subscription usage window (``agent/account_usage.py::AccountUsageWindow``): e.g. the 5-hour\nsession or the weekly cap, with how much of it is spent and when it rolls over (ISO).\n\n``scope``: ``account`` \u2014 exhausting the window exhausts the whole login (Codex session/weekly,\nso a limited account's resets_at must wait for it); ``model`` \u2014 the window caps only one model\nfamily (Vendora Opus/Sonnet weekly) and can never imply the account itself is out of quota.",
         "properties": {
           "label": {
             "title": "Label",
@@ -54785,7 +54785,7 @@
       },
       "VoiceAside": {
         "additionalProperties": false,
-        "description": "Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /\n``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live\nvoice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice\nChat, where Hermes still owes the spoken answer.",
+        "description": "Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /\n``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live\nvoice (GPT-Live, Vendore, Vendord Live) already answered the user aloud, ``chained`` for standard Voice\nChat, where Hermes still owes the spoken answer.",
         "properties": {
           "spoken": {
             "title": "Spoken",

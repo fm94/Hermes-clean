@@ -123,7 +123,7 @@ def _dispatcher(seen):
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        agent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._review_input_token_budget = 1000

@@ -32,7 +32,7 @@ def _agent(db: SessionDB) -> AIAgent:
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(
-            api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", model="test/model",
+            api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", model="test/model",
             quiet_mode=True, skip_context_files=True, skip_memory=True, session_db=db, session_id=SESSION,
         )
     agent.client = MagicMock()

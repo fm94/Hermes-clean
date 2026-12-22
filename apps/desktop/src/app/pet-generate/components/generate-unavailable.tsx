@@ -35,10 +35,10 @@ export function GenerateUnavailable({ onSetup }: GenerateUnavailableProps) {
         <span>·</span>
         <ExternalLink
           className="opacity-40 transition-opacity hover:opacity-100"
-          href="https://openrouter.ai/keys"
+          href="https://vendorc.ai/keys"
           showExternalIcon={false}
         >
-          OpenRouter
+          Vendorc
         </ExternalLink>
         <span>·</span>
         <ExternalLink

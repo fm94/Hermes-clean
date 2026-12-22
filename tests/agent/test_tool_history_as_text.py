@@ -1,11 +1,11 @@
-"""The role-typed summarizer request declares no tools. Anthropic Messages 400s on tool_use/tool_result
-blocks without ``tools`` and Bedrock rejects toolUse/toolResult without toolConfig, so the aux shims
+"""The role-typed summarizer request declares no tools. Vendora Messages 400s on tool_use/tool_result
+blocks without ``tools`` and Vendorn rejects toolUse/toolResult without toolConfig, so the aux shims
 send that history as assistant text. Tool output must never land in a user turn (#146750)."""
 
 import json
 from unittest.mock import MagicMock, patch
 
-from agent.auxiliary_client import _AnthropicCompletionsAdapter, _BedrockCompletionsAdapter
+from agent.auxiliary_client import _VendoraCompletionsAdapter, _VendornCompletionsAdapter
 from agent.context_compressor import ContextCompressor
 
 _TOOL = [{"type": "function", "function": {"name": "terminal", "description": "", "parameters": {"type": "object"}}}]
@@ -30,13 +30,13 @@ def _summarizer_messages():
     return messages
 
 
-def _anthropic_wire(**create_kwargs):
-    adapter = _AnthropicCompletionsAdapter(MagicMock(), "claude-sonnet-4-6", is_oauth=False)
-    with patch("agent.anthropic_adapter.create_anthropic_message") as mock_create, \
+def _vendora_wire(**create_kwargs):
+    adapter = _VendoraCompletionsAdapter(MagicMock(), "vendorb-sonnet-4-6", is_oauth=False)
+    with patch("agent.vendora_adapter.create_vendora_message") as mock_create, \
          patch("agent.transports.get_transport") as mock_gt:
         mock_gt.return_value.normalize_response.return_value = MagicMock(
             content="ok", tool_calls=None, reasoning=None, finish_reason="stop")
-        adapter.create(model="claude-sonnet-4-6", messages=_summarizer_messages(), **create_kwargs)
+        adapter.create(model="vendorb-sonnet-4-6", messages=_summarizer_messages(), **create_kwargs)
     return mock_create.call_args.args[1]
 
 
@@ -44,8 +44,8 @@ def _converse_wire(**create_kwargs):
     client = MagicMock()
     client.converse.return_value = {"output": {"message": {"role": "assistant", "content": [{"text": "ok"}]}},
                                     "stopReason": "end_turn", "usage": {}}
-    with patch("agent.bedrock_adapter._get_bedrock_runtime_client", return_value=client):
-        _BedrockCompletionsAdapter("us-east-1", "anthropic.claude-sonnet-4-5").create(
+    with patch("agent.vendorn_adapter._get_vendorn_runtime_client", return_value=client):
+        _VendornCompletionsAdapter("us-east-1", "vendora.vendorb-sonnet-4-5").create(
             messages=_summarizer_messages(), **create_kwargs)
     return client.converse.call_args.kwargs
 
@@ -54,8 +54,8 @@ def _user_text(messages):
     return json.dumps([m["content"] for m in messages if m["role"] == "user"])
 
 
-def test_anthropic_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_text():
-    wire = _anthropic_wire()
+def test_vendora_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_text():
+    wire = _vendora_wire()
     body = json.dumps(wire["messages"])
     assert "tools" not in wire
     assert '"tool_use"' not in body and '"tool_result"' not in body
@@ -64,7 +64,7 @@ def test_anthropic_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_
     assert "REAL-ASK" in _user_text(wire["messages"])
 
 
-def test_bedrock_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_text():
+def test_vendorn_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_text():
     wire = _converse_wire()
     body = json.dumps(wire["messages"])
     assert "toolConfig" not in wire
@@ -74,12 +74,12 @@ def test_bedrock_aux_summarizer_request_has_no_tool_blocks_and_no_forged_user_te
 
 
 def test_aux_requests_that_declare_tools_keep_native_tool_blocks():
-    assert '"tool_result"' in json.dumps(_anthropic_wire(tools=_TOOL)["messages"])
+    assert '"tool_result"' in json.dumps(_vendora_wire(tools=_TOOL)["messages"])
     converse = _converse_wire(tools=_TOOL)
     assert "toolConfig" in converse and "toolResult" in json.dumps(converse["messages"])
 
 
-def test_anthropic_aux_tool_choice_none_drops_tools_and_tool_blocks_together():
-    wire = _anthropic_wire(tools=_TOOL, tool_choice="none")
+def test_vendora_aux_tool_choice_none_drops_tools_and_tool_blocks_together():
+    wire = _vendora_wire(tools=_TOOL, tool_choice="none")
     assert "tools" not in wire
     assert '"tool_use"' not in json.dumps(wire["messages"])

@@ -9,7 +9,7 @@ import sqlite3
 
 import pytest
 
-from agent.anthropic_thinking_replay import strip_rejected_thinking
+from agent.vendora_thinking_replay import strip_rejected_thinking
 from agent.chat_completion_helpers import build_assistant_message
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import conversation
@@ -57,9 +57,9 @@ def _assistant_message():
             {"type": "reasoning.summary", "summary": _THOUGHT},
             _signed_detail(),
             {"type": "reasoning.encrypted", "data": "opaque-blob"},
-            # Bedrock Converse shape for unsigned (non-Claude) reasoning.
+            # Vendorn Converse shape for unsigned (non-Vendorb) reasoning.
             {"type": "thinking", "thinking": _THOUGHT},
-            {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-anthropic"},
+            {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-vendora"},
         ],
     )
 
@@ -93,7 +93,7 @@ def test_reasoning_fields_persist_redacted_and_signed_details_stay_exact(tmp_pat
     # Provider-verified replay material is untouched (byte-exact).
     assert signed == _signed_detail()
     assert encrypted == {"type": "reasoning.encrypted", "data": "opaque-blob"}
-    assert signed_thinking == {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-anthropic"}
+    assert signed_thinking == {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-vendora"}
     assert details_json.count(_SECRET) == 2  # only inside the two signed entries
     # Copy-on-write: the SDK response object is not mutated.
     assert source.reasoning_details[0]["summary"] == _THOUGHT
@@ -112,7 +112,7 @@ def test_redaction_off_keeps_reasoning_verbatim(tmp_path, monkeypatch):
 def test_rejected_signed_thinking_drops_its_masked_mirror(monkeypatch, row):
     """A rejected signed block's readable mirror is dropped whether it was stored masked or raw."""
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True, raising=False)
-    signed = {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-anthropic"}
+    signed = {"type": "thinking", "thinking": _THOUGHT, "signature": "sig-vendora"}
     msg = build_assistant_message(_Agent(), _Msg(reasoning=_THOUGHT, reasoning_details=[signed]), "stop")
     if row == "pre-redaction-row":
         msg["reasoning"] = msg["reasoning_content"] = _THOUGHT

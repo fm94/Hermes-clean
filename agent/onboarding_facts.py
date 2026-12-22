@@ -1,6 +1,6 @@
 """The safe facts (class A) a first-run onboarding is built from, read once when the run starts.
 
-No consent is needed for any of them: OS, architecture, machine kind, the NVIDIA platform, the
+No consent is needed for any of them: OS, architecture, machine kind, the VENDORQ platform, the
 locale, which onboarding plugins this OS runs, and whether tours are on. They describe the machine
 running this backend; the desktop says when that is not the user's own computer (``facts_source``).
 """
@@ -22,7 +22,7 @@ def read_facts(*, facts_source: str = "local", locale: str | None = None) -> Fac
     machine = host["machine"]
     return Facts(
         os=_OS.get(machine.get("os_family", ""), "linux"), arch=machine.get("native_arch", ""),
-        machine_kind=host["machine_kind"], nvidia_platform=host["nvidia_platform"],
+        machine_kind=host["machine_kind"], vendorq_platform=host["vendorq_platform"],
         facts_source="remote" if facts_source == "remote" else "local", locale=locale or host["locale"],
         plugins=tuple(onboarding_names()), tours=check_tours_enabled())
 

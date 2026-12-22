@@ -10,7 +10,7 @@ pool key spilled onto another provider".
 Harness: ``Fleet`` stands up one real loopback OpenAI-compatible host per provider identity
 (main, alias, named, legacy, fallback, pool, aux, deleg, profile, plus the ambient
 env-configured identities ``decoy`` = OPENAI_BASE_URL/OPENAI_API_KEY, ``cloud`` =
-OPENROUTER_BASE_URL/OPENROUTER_API_KEY and ``vendor`` = ANTHROPIC_API_KEY). Each accepts only its
+VENDORC_BASE_URL/VENDORC_API_KEY and ``vendor`` = VENDORA_API_KEY). Each accepts only its
 own random key. A loopback CONNECT trap (HTTPS_PROXY) records any egress to a real inference API. EVERY scenario
 configures ALL identities (the full config a real user accumulates) and differs only in the
 selection, so a misroute always has somewhere to land and be caught. Hermes runs for real in a
@@ -86,10 +86,10 @@ def base_config(f: Fleet) -> tuple[dict[str, Any], dict[str, str]]:
         # provider" lands on one of these two hosts and is caught.
         "OPENAI_API_KEY": f.key("decoy"),
         "OPENAI_BASE_URL": f.url("decoy"),
-        "OPENROUTER_API_KEY": f.key("cloud"),
-        "OPENROUTER_BASE_URL": f.url("cloud"),
+        "VENDORC_API_KEY": f.key("cloud"),
+        "VENDORC_BASE_URL": f.url("cloud"),
         # A built-in vendor key with no host of its own: it must never appear on ANY fleet host.
-        "ANTHROPIC_API_KEY": f.key("vendor"),
+        "VENDORA_API_KEY": f.key("vendor"),
     }
     return config, env
 
@@ -134,11 +134,11 @@ def _main_api_key_literal(c: dict[str, Any], e: dict[str, str], f: Fleet) -> Non
 
 def _bare_custom(c: dict[str, Any], e: dict[str, str], _f: Fleet) -> None:
     c["model"] = {"provider": "custom", "default": "model-main", "context_length": 128000}
-    # Bare custom + an OpenRouter key/mirror is a deliberate contract (it resolves to OpenRouter,
+    # Bare custom + an Vendorc key/mirror is a deliberate contract (it resolves to Vendorc,
     # tests/hermes_cli/test_runtime_provider_resolution.py); with neither, nothing may be reached
-    # -- not the env OPENAI_BASE_URL decoy, not the real OpenRouter API (egress trap).
-    e.pop("OPENROUTER_BASE_URL")
-    e.pop("OPENROUTER_API_KEY")
+    # -- not the env OPENAI_BASE_URL decoy, not the real Vendorc API (egress trap).
+    e.pop("VENDORC_BASE_URL")
+    e.pop("VENDORC_API_KEY")
 
 
 def _fallback_named_after(status: int) -> Callable[[dict[str, Any], dict[str, str], Fleet], None]:
@@ -177,8 +177,8 @@ def _aux_bare_custom(c: dict[str, Any], e: dict[str, str], _f: Fleet) -> None:
     # the title call must not ride the env OPENAI_BASE_URL decoy.
     c["model"] = {"provider": "named-host", "default": "model-named", "context_length": 128000}
     c["auxiliary"] = {"title_generation": {"provider": "custom", "model": "model-aux"}}
-    e.pop("OPENROUTER_BASE_URL")
-    e.pop("OPENROUTER_API_KEY")
+    e.pop("VENDORC_BASE_URL")
+    e.pop("VENDORC_API_KEY")
 
 
 def _delegate_first(f: Fleet) -> None:
@@ -354,9 +354,9 @@ def test_tui_gateway_model_switch_routing(tmp_path: Path, request: pytest.Fixtur
     trap = EgressTrap()
     home = tmp_path / "home"
     config, env = base_config(fleet)
-    # Built-in vendor label + foreign host, no key: ANTHROPIC_API_KEY must stay home (#28660).
+    # Built-in vendor label + foreign host, no key: VENDORA_API_KEY must stay home (#28660).
     config["model_aliases"]["builtin-label-lan"] = {
-        "model": MODEL_ID, "provider": "anthropic", "base_url": fleet.url("alias")}  # id the host lists
+        "model": MODEL_ID, "provider": "vendora", "base_url": fleet.url("alias")}  # id the host lists
     pool_state = {"fail": False}
     fleet.script("pool", lambda _r: Error(429, "scripted pool exhaustion") if pool_state["fail"] else None)
     write_home(home / ".hermes", config, env, pool_auth("pool-host", fleet.keys["pool"]))
@@ -375,7 +375,7 @@ def test_tui_gateway_model_switch_routing(tmp_path: Path, request: pytest.Fixtur
             # PM keeps runtime extras out of the test env; without the SDK the switch is refused
             # before any request leaves, so there is no egress to route.
             *([Switch("builtin-label-lan", "alias", ok=False, keyless=True)]
-              if importlib.util.find_spec("anthropic") is not None else []),
+              if importlib.util.find_spec("vendora") is not None else []),
             Switch("model-legacy --provider custom:legacy-host", "legacy"),
             Switch("model-pool --provider pool-host", "pool", ok=False),
             Switch(None, "pool"),

@@ -22,11 +22,11 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 class TestCompressionBoundaryHook:
     def _make_agent(self, session_db):
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
             from run_agent import AIAgent
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 persistence=session_db,
@@ -171,10 +171,10 @@ class TestCompressionBoundaryHook:
     def test_no_hook_when_no_session_db(self):
         """Without session_db, session_id does not rotate and the hook is not fired."""
         from run_agent import AIAgent
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 session_db=None,
@@ -241,11 +241,11 @@ class TestSessionCompressEvent:
     """The session:compress event_callback fires after a compression split."""
 
     def _make_agent(self, session_db, event_callback=None):
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
             from run_agent import AIAgent
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 persistence=session_db,

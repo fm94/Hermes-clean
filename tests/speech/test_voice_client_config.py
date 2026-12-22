@@ -21,9 +21,9 @@ def voice_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(home))
     # Hermetic: no ambient provider keys may leak into resolution.
     for var in (
-        "GROQ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY",
-        "MISTRAL_API_KEY", "XAI_API_KEY", "ELEVENLABS_API_KEY",
-        "DEEPINFRA_API_KEY", "HERMES_LOCAL_STT_LANGUAGE",
+        "VENDORH_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY",
+        "VENDORG_API_KEY", "VENDORF_API_KEY", "VENDORZ_API_KEY",
+        "VENDORL_API_KEY", "HERMES_LOCAL_STT_LANGUAGE",
     ):
         monkeypatch.delenv(var, raising=False)
 
@@ -49,19 +49,19 @@ def _resolve():
     return resolve_client_voice_config()
 
 
-def test_groq_stt_resolves_direct_with_config_key(voice_home):
+def test_vendorh_stt_resolves_direct_with_config_key(voice_home):
     voice_home({
-        "stt": {"provider": "groq", "groq": {"api_key": "gsk_test123"}},
+        "stt": {"provider": "vendorh", "vendorh": {"api_key": "gsk_test123"}},
     })
-    # Key in the stt.groq config section is what the gateway's own
-    # _transcribe_groq would use via resolve_provider_secret.
+    # Key in the stt.vendorh config section is what the gateway's own
+    # _transcribe_vendorh would use via resolve_provider_secret.
     result = _resolve()
     stt = result["stt"]
     if stt["mode"] == "direct":
-        assert stt["provider"] == "groq"
+        assert stt["provider"] == "vendorh"
         assert stt["wire"] == "openai-multipart"
         assert stt["api_key"] == "gsk_test123"
-        assert "groq.com" in stt["base_url"]
+        assert "vendorh.com" in stt["base_url"]
         assert stt["model"]  # default model must be pinned for the client
     else:
         # resolve_provider_secret may not read stt.<provider>.api_key on
@@ -70,9 +70,9 @@ def test_groq_stt_resolves_direct_with_config_key(voice_home):
         assert stt["mode"] == "relay"
 
 
-def test_groq_stt_resolves_direct_with_env_key(voice_home, monkeypatch):
-    voice_home({"stt": {"provider": "groq"}})
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_env456")
+def test_vendorh_stt_resolves_direct_with_env_key(voice_home, monkeypatch):
+    voice_home({"stt": {"provider": "vendorh"}})
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_env456")
     result = _resolve()
     stt = result["stt"]
     assert stt["mode"] == "direct"
@@ -83,8 +83,8 @@ def test_groq_stt_resolves_direct_with_env_key(voice_home, monkeypatch):
 
 
 def test_language_pin_propagates(voice_home, monkeypatch):
-    voice_home({"stt": {"provider": "groq", "language": "de"}})
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_env456")
+    voice_home({"stt": {"provider": "vendorh", "language": "de"}})
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_env456")
     stt = _resolve()["stt"]
     assert stt["mode"] == "direct"
     assert stt["language"] == "de"
@@ -101,7 +101,7 @@ def test_local_whisper_relays(voice_home):
 
 
 def test_missing_credentials_relay(voice_home):
-    voice_home({"stt": {"provider": "groq"}})
+    voice_home({"stt": {"provider": "vendorh"}})
     stt = _resolve()["stt"]
     assert stt["mode"] == "relay"
 
@@ -109,10 +109,10 @@ def test_missing_credentials_relay(voice_home):
 def test_client_direct_gate_forces_relay(voice_home, monkeypatch):
     voice_home({
         "voice": {"client_direct": False},
-        "stt": {"provider": "groq"},
+        "stt": {"provider": "vendorh"},
         "tts": {"provider": "openai"},
     })
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_env456")
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_env456")
     monkeypatch.setenv("OPENAI_API_KEY", "sk_test")
     result = _resolve()
     assert result["stt"]["mode"] == "relay"
@@ -121,8 +121,8 @@ def test_client_direct_gate_forces_relay(voice_home, monkeypatch):
 
 
 def test_stt_disabled_relays(voice_home, monkeypatch):
-    voice_home({"stt": {"enabled": False, "provider": "groq"}})
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_env456")
+    voice_home({"stt": {"enabled": False, "provider": "vendorh"}})
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_env456")
     assert _resolve()["stt"]["mode"] == "relay"
 
 
@@ -165,21 +165,21 @@ def test_direct_openai_tts_carries_the_voice_and_pcm_rate_its_endpoint_takes(voi
     assert (tts["voice"], tts["pcm_sample_rate"]) == ("alloy", 44100)
 
 
-def test_elevenlabs_tts_direct_carries_voice_and_model(voice_home, monkeypatch):
+def test_vendorz_tts_direct_carries_voice_and_model(voice_home, monkeypatch):
     voice_home({
         "tts": {
-            "provider": "elevenlabs",
-            "elevenlabs": {"voice_id": "voice123", "model_id": "eleven_turbo_v2"},
+            "provider": "vendorz",
+            "vendorz": {"voice_id": "voice123", "model_id": "eleven_turbo_v2"},
             "streaming": {"min_len": 6},
         },
     })
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "el_key")
+    monkeypatch.setenv("VENDORZ_API_KEY", "el_key")
     tts = _resolve()["tts"]
     assert tts["mode"] == "direct"
-    assert tts["wire"] == "elevenlabs-tts"
+    assert tts["wire"] == "vendorz-tts"
     assert tts["voice"] == "voice123"
     assert tts["model"] == "eleven_turbo_v2"
-    assert "elevenlabs.io" in tts["base_url"]
+    assert "vendorz.io" in tts["base_url"]
     # Desktop client-direct playback cuts sentences with tts.streaming.min_len too (#96927).
     assert tts["min_len"] == 6
 
@@ -194,59 +194,59 @@ def test_command_provider_relays(voice_home, monkeypatch):
     assert _resolve()["stt"]["mode"] == "relay"
 
 
-def test_xai_oauth_without_api_key_relays(voice_home):
-    # xAI OAuth bearers refresh server-side; never hand them to the client.
-    voice_home({"stt": {"provider": "xai"}})
+def test_vendorf_oauth_without_api_key_relays(voice_home):
+    # vendorf OAuth bearers refresh server-side; never hand them to the client.
+    voice_home({"stt": {"provider": "vendorf"}})
     stt = _resolve()["stt"]
     assert stt["mode"] == "relay"
 
 
-def test_xai_env_key_goes_direct(voice_home, monkeypatch):
-    voice_home({"stt": {"provider": "xai"}})
-    monkeypatch.setenv("XAI_API_KEY", "xai_key1")
-    monkeypatch.delenv("STT_XAI_MODEL", raising=False)
+def test_vendorf_env_key_goes_direct(voice_home, monkeypatch):
+    voice_home({"stt": {"provider": "vendorf"}})
+    monkeypatch.setenv("VENDORF_API_KEY", "vendorf_key1")
+    monkeypatch.delenv("STT_VENDORF_MODEL", raising=False)
     stt = _resolve()["stt"]
     assert stt["mode"] == "direct"
-    assert stt["wire"] == "xai-stt"
-    assert stt["api_key"] == "xai_key1"
-    assert stt["model"] == "grok-voice-transcribe-2.0"
+    assert stt["wire"] == "vendorf-stt"
+    assert stt["api_key"] == "vendorf_key1"
+    assert stt["model"] == "vendore-voice-transcribe-2.0"
 
 
-def test_xai_config_model_reaches_client(voice_home, monkeypatch):
-    voice_home({"stt": {"provider": "xai", "xai": {"model": "grok-voice-transcribe-1.0"}}})
-    monkeypatch.setenv("XAI_API_KEY", "xai_key1")
-    assert _resolve()["stt"]["model"] == "grok-voice-transcribe-1.0"
+def test_vendorf_config_model_reaches_client(voice_home, monkeypatch):
+    voice_home({"stt": {"provider": "vendorf", "vendorf": {"model": "vendore-voice-transcribe-1.0"}}})
+    monkeypatch.setenv("VENDORF_API_KEY", "vendorf_key1")
+    assert _resolve()["stt"]["model"] == "vendore-voice-transcribe-1.0"
 
 
 def test_voice_chat_streams_stt_without_the_dictation_opt_in(voice_home, monkeypatch):
     """voice.streaming_stt (default auto) gives Voice Chat live STT when the provider has a wire,
     while dictation keeps following stt.streaming; off and a wire-less provider never stream."""
-    monkeypatch.setenv("XAI_API_KEY", "xai_key1")
-    voice_home({"stt": {"provider": "xai"}})
+    monkeypatch.setenv("VENDORF_API_KEY", "vendorf_key1")
+    voice_home({"stt": {"provider": "vendorf"}})
     stt = _resolve()["stt"]
     assert (stt["streaming"], stt["streaming_conversation"]) == (False, True)
 
-    voice_home({"stt": {"provider": "xai"}, "voice": {"streaming_stt": "on"}})
+    voice_home({"stt": {"provider": "vendorf"}, "voice": {"streaming_stt": "on"}})
     stt = _resolve()["stt"]
     assert (stt["streaming"], stt["streaming_conversation"]) == (True, True)
 
     # A bare YAML `off` arrives as False.
-    voice_home({"stt": {"provider": "xai", "streaming": True}, "voice": {"streaming_stt": False}})
+    voice_home({"stt": {"provider": "vendorf", "streaming": True}, "voice": {"streaming_stt": False}})
     stt = _resolve()["stt"]
     assert (stt["streaming"], stt["streaming_conversation"]) == (True, False)
 
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
-    voice_home({"stt": {"provider": "groq"}})
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_test")
+    voice_home({"stt": {"provider": "vendorh"}})
     assert _resolve()["stt"]["streaming_conversation"] is False
 
 
 def test_direct_stt_carries_the_gateway_transcription_timeout(voice_home, monkeypatch):
     """The Desktop's direct request must honour ``stt.openai.timeout`` (default 60 s) like the gateway."""
-    voice_home({"stt": {"provider": "xai"}})
-    monkeypatch.setenv("XAI_API_KEY", "xai_key1")
+    voice_home({"stt": {"provider": "vendorf"}})
+    monkeypatch.setenv("VENDORF_API_KEY", "vendorf_key1")
     assert _resolve()["stt"]["timeout_s"] == 60
 
-    voice_home({"stt": {"provider": "xai", "openai": {"timeout": "5"}}})
+    voice_home({"stt": {"provider": "vendorf", "openai": {"timeout": "5"}}})
     assert _resolve()["stt"]["timeout_s"] == 5
 
 
@@ -262,25 +262,25 @@ def test_direct_stt_carries_the_label_relay_errors_use(voice_home, monkeypatch):
     """One provider name on both paths: the desktop's direct-path errors read the label the relay's use."""
     from speech.transcription.settings import stt_provider_label
 
-    voice_home({"stt": {"provider": "groq"}})
-    monkeypatch.setenv("GROQ_API_KEY", "gsk_env456")
+    voice_home({"stt": {"provider": "vendorh"}})
+    monkeypatch.setenv("VENDORH_API_KEY", "gsk_env456")
     stt = _resolve()["stt"]
     assert stt["mode"] == "direct"
-    assert stt["label"] == stt_provider_label("groq") == "Groq"
+    assert stt["label"] == stt_provider_label("vendorh") == "Vendorh"
 
 
-def test_elevenlabs_stt_direct_honors_configured_model_id(voice_home, monkeypatch):
+def test_vendorz_stt_direct_honors_configured_model_id(voice_home, monkeypatch):
     # The setup wizard, the config defaults and the relay path all key this
     # ``model_id``; client-direct must read the same key or a pinned model is
     # silently replaced by the default.
     voice_home({
         "stt": {
-            "provider": "elevenlabs",
-            "elevenlabs": {"model_id": "scribe_v1"},
+            "provider": "vendorz",
+            "vendorz": {"model_id": "scribe_v1"},
         },
     })
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "el_key")
+    monkeypatch.setenv("VENDORZ_API_KEY", "el_key")
     stt = _resolve()["stt"]
     assert stt["mode"] == "direct"
-    assert stt["wire"] == "elevenlabs-stt"
+    assert stt["wire"] == "vendorz-stt"
     assert stt["model"] == "scribe_v1"

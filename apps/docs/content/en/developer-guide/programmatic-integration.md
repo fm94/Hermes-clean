@@ -114,7 +114,7 @@ Within one authenticated gateway, resuming or activating a live session attaches
 
 ### Model overrides on `session.create`
 
-`session.create` accepts per-session `model` / `provider` overrides. A pair the provider cannot serve (`model: gpt-5.5` with `provider: anthropic`, or with no `provider` when the agent's configured provider is Anthropic) is refused up front with JSON-RPC code `-32602` instead of minting a session whose first turn fails at the provider; `error.data` carries `model`, `provider` and up to five `suggestions` from that provider's catalog, and `error.message` repeats them. The check is offline and only refuses names Hermes knows belong elsewhere: custom endpoints (`custom`, `custom:<name>`), aggregators (OpenRouter, Nous, …), models in the provider's own family that the curated list has not caught up with, and names no catalog lists are all accepted as before.
+`session.create` accepts per-session `model` / `provider` overrides. A pair the provider cannot serve (`model: gpt-5.5` with `provider: vendora`, or with no `provider` when the agent's configured provider is Vendora) is refused up front with JSON-RPC code `-32602` instead of minting a session whose first turn fails at the provider; `error.data` carries `model`, `provider` and up to five `suggestions` from that provider's catalog, and `error.message` repeats them. The check is offline and only refuses names Hermes knows belong elsewhere: custom endpoints (`custom`, `custom:<name>`), aggregators (Vendorc, Nous, …), models in the provider's own family that the curated list has not caught up with, and names no catalog lists are all accepted as before.
 
 ### Rewinding history on `prompt.submit`
 
@@ -287,8 +287,8 @@ databases, so this endpoint does not provide a global exactly-once guarantee.
 
 Mid-session model switching works on every surface — it's the `/model` slash command under the hood.
 
-- **CLI / TUI:** `/model claude-sonnet-4` or `/model openrouter:anthropic/claude-sonnet-4.6`
-- **TUI gateway RPC:** `command.dispatch` with `{"command": "/model claude-sonnet-4"}`
+- **CLI / TUI:** `/model vendorb-sonnet-4` or `/model vendorc:vendora/vendorb-sonnet-4.6`
+- **TUI gateway RPC:** `command.dispatch` with `{"command": "/model vendorb-sonnet-4"}`
 - **ACP:** the IDE sends the slash command as a prompt; the agent dispatches it
 - **API server:** include a `model` field in the request body
 

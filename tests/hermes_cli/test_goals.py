@@ -153,7 +153,7 @@ class TestGoalManager:
 
 
 class TestJudgeParseFailureAutoPause:
-    """Regression: weak judge models (e.g. deepseek-v4-flash) that return
+    """Regression: weak judge models (e.g. vendorad-v4-flash) that return
     empty strings or non-JSON prose must auto-pause the loop after N turns
     instead of burning the whole turn budget."""
 

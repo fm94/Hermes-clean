@@ -45,7 +45,7 @@ def providers(tmp_path, monkeypatch):
     Image.new("RGBA", (8, 8), "blue").save(output)
     monkeypatch.setattr(imagegen, "_discover", lambda: None)
     image_gen_registry._registry.reset_for_tests()
-    recorders = {name: RecordingProvider(name, output) for name in ("nous", "openai", "openrouter", "krea")}
+    recorders = {name: RecordingProvider(name, output) for name in ("nous", "openai", "vendorc", "krea")}
     for provider in recorders.values():
         image_gen_registry._registry.register(provider)
     yield SimpleNamespace(home=tmp_path, output=output, **recorders)
@@ -69,7 +69,7 @@ def test_krea_unavailable_skips_nous_and_keeps_scanning(providers):
     assert imagegen.resolve_provider().provider is providers.openai
     assert "nous" not in [row["name"] for row in imagegen.list_sprite_providers()]
 
-    providers.openai.available = providers.openrouter.available = False
+    providers.openai.available = providers.vendorc.available = False
     for require_references in (True, False):
         with pytest.raises(imagegen.GenerationError, match="Krea gateway"):
             imagegen.resolve_provider(require_references=require_references)
@@ -80,7 +80,7 @@ def test_krea_unavailable_skips_nous_and_keeps_scanning(providers):
     ("config", "prefer"),
     [
         # Another backend picked while the stored model is a Krea id.
-        ("image_gen:\n  provider: nous\n  model: krea-3\n", "openrouter"),
+        ("image_gen:\n  provider: nous\n  model: krea-3\n", "vendorc"),
         ("image_gen:\n  provider: nous\n  model: krea-3\n", "openai"),
         ("image_gen:\n  provider: nous\n  model: krea-3\n", "krea"),
         # Nous without a Krea model keeps the Portal's own chain (env, image_gen.nous.model).

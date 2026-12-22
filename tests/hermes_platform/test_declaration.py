@@ -150,7 +150,7 @@ def test_availability_no_requirements_does_no_io():
 
 
 @pytest.mark.parametrize("gpu_class, state", [
-    ("nvidia", "no_requirements"),
+    ("vendorq", "no_requirements"),
     ("unknown", "no_requirements"),
     ("intel", "unsupported_gpu"),
     ("apple_silicon", "unsupported_gpu"),
@@ -161,13 +161,13 @@ def test_requires_gpu_gates_on_the_host_gpu_class(monkeypatch, gpu_class, state)
     from hermes_platform.host import facts
 
     monkeypatch.setattr(facts, "gpu_class", lambda: gpu_class)
-    decl = parse_declaration("thing-mcp", None, {"gpu": "nvidia"}, where=WHERE)
+    decl = parse_declaration("thing-mcp", None, {"gpu": "vendorq"}, where=WHERE)
     result = availability(decl, os_family="win32")
     assert result.state == state and result.offerable == (state == "no_requirements")
 
     monkeypatch.setattr(facts, "gpu_class", lambda: pytest.fail("the OS gate must not read the GPU"))
     both = parse_declaration("thing-mcp", {"win32": {"presence": "executable", "location": "C:/x/y.exe"}},
-                             {"app": True, "gpu": "nvidia"}, where=WHERE)
+                             {"app": True, "gpu": "vendorq"}, where=WHERE)
     assert availability(both, os_family="darwin").state == "unsupported_os"
 
 

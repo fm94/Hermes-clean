@@ -1,8 +1,8 @@
 """A callable API key is labelled by its credential source, never by "is it callable".
 
 ``/config`` (``cli.py`` ``show_config``) and the agent's key banner (``_print_key_banner``) printed
-"Microsoft Entra ID" for every callable key, so a custom provider's ``key_cmd`` bearer or MiniMax
-OAuth read as Azure. Each builder now tags its callable with a source, and both surfaces resolve the
+"Microsoft Entra ID" for every callable key, so a custom provider's ``key_cmd`` bearer or Vendorak
+OAuth read as Vendorp. Each builder now tags its callable with a source, and both surfaces resolve the
 label through one table in ``agent.credential_source``. An untagged callable gets a neutral label.
 No test may let the display path call the callable: that would mint a token just to mask it.
 """
@@ -43,21 +43,21 @@ def _banner(capsys, key) -> str:
 
 
 def _entra_provider(monkeypatch):
-    from agent import azure_identity_adapter as adapter
+    from agent import vendorp_identity_adapter as adapter
 
     fake = SimpleNamespace(get_bearer_token_provider=lambda credential, scope: (lambda: _never_called()))
-    monkeypatch.setitem(sys.modules, "azure", SimpleNamespace(identity=fake))
-    monkeypatch.setitem(sys.modules, "azure.identity", fake)
-    monkeypatch.setattr(adapter, "_require_azure_identity", lambda: fake)
+    monkeypatch.setitem(sys.modules, "vendorp", SimpleNamespace(identity=fake))
+    monkeypatch.setitem(sys.modules, "vendorp.identity", fake)
+    monkeypatch.setattr(adapter, "_require_vendorp_identity", lambda: fake)
     monkeypatch.setattr(adapter, "build_credential", lambda config: object())
     return adapter.build_token_provider()
 
 
-def _vertex_provider(monkeypatch):
-    import agent.vertex_adapter as va
+def _vendoro_provider(monkeypatch):
+    import agent.vendoro_adapter as va
 
-    monkeypatch.setattr(va, "get_vertex_credentials", lambda *_a, **_k: _never_called())
-    return va.vertex_access_token
+    monkeypatch.setattr(va, "get_vendoro_credentials", lambda *_a, **_k: _never_called())
+    return va.vendoro_access_token
 
 
 def _key_cmd_provider(monkeypatch):
@@ -67,11 +67,11 @@ def _key_cmd_provider(monkeypatch):
     return cts.build_command_token_provider("print-token", "corp")
 
 
-def _minimax_provider(monkeypatch):
-    import hermes_cli.auth_minimax as mm
+def _vendorak_provider(monkeypatch):
+    import hermes_cli.auth_vendorak as mm
 
-    monkeypatch.setattr(mm, "_minimax_fresh_state", lambda: _never_called())
-    return mm.build_minimax_oauth_token_provider()
+    monkeypatch.setattr(mm, "_vendorak_fresh_state", lambda: _never_called())
+    return mm.build_vendorak_oauth_token_provider()
 
 
 def _untagged_provider(monkeypatch):
@@ -83,9 +83,9 @@ def _untagged_provider(monkeypatch):
 
 CASES = [
     pytest.param(_entra_provider, "cli.config.microsoft_entra_id", id="entra"),
-    pytest.param(_vertex_provider, "cli.config.google_vertex_oauth", id="vertex"),
+    pytest.param(_vendoro_provider, "cli.config.google_vendoro_oauth", id="vendoro"),
     pytest.param(_key_cmd_provider, "cli.config.key_cmd_token", id="key_cmd"),
-    pytest.param(_minimax_provider, "cli.config.minimax_oauth", id="minimax"),
+    pytest.param(_vendorak_provider, "cli.config.vendorak_oauth", id="vendorak"),
     pytest.param(_untagged_provider, "cli.config.token_provider", id="unknown"),
 ]
 

@@ -20,7 +20,7 @@ def _make_agent(fallback_model=None):
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
         patch("agent.context_compressor.get_model_context_length", return_value=200_000),
-        patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
+        patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
     ):
         agent = AIAgent(
             api_key=_TEST_KEY, base_url="https://my-llm.example.com/v1", provider="custom",
@@ -38,8 +38,8 @@ def _entitlement_error(model: str) -> SimpleNamespace:
 
 
 def test_marker_fires_only_on_single_credential_entitlement_400_and_fallback_walk_skips_it():
-    agent = _make_agent(fallback_model={"provider": "openai-codex", "model": "openai/gpt-5.6-sol"})
-    agent.provider, agent.model = "openai-codex", "gpt-5.6-sol"
+    agent = _make_agent(fallback_model={"provider": "vendorac", "model": "openai/gpt-5.6-sol"})
+    agent.provider, agent.model = "vendorac", "gpt-5.6-sol"
     for err in (
         SimpleNamespace(status_code=500, message="server error"),
         SimpleNamespace(status_code=429, message="rate limited"),
@@ -60,7 +60,7 @@ def test_marker_fires_only_on_single_credential_entitlement_400_and_fallback_wal
 
     agent._credential_pool = None
     assert _mark_entitlement_rejected_model(agent, _entitlement_error("gpt-5.6-sol")) is True
-    assert agent._entitlement_rejected_models == {("openai-codex", "gpt-5.6-sol")}
+    assert agent._entitlement_rejected_models == {("vendorac", "gpt-5.6-sol")}
     # The fallback entry names the same slug in vendor-prefixed form: skipped, chain exhausts.
     with patch("agent.auxiliary_client.resolve_provider_client") as resolve:
         assert agent._try_activate_fallback() is False
@@ -72,9 +72,9 @@ def test_restore_primary_runtime_is_gated_on_rejected_primary_slug():
     fb_client.api_key, fb_client.base_url = "fallback-" + "key-1234", "https://fallback.example.com/v1"
 
     def _run(rejected_slug):
-        agent = _make_agent(fallback_model={"provider": "zai", "model": "glm-5.2"})
-        agent._primary_runtime["model"], agent._primary_runtime["provider"] = "gpt-5.6-sol", "openai-codex"
-        agent._entitlement_rejected_models = {("openai-codex", rejected_slug)}
+        agent = _make_agent(fallback_model={"provider": "vendorbl", "model": "vendoraj-5.2"})
+        agent._primary_runtime["model"], agent._primary_runtime["provider"] = "gpt-5.6-sol", "vendorac"
+        agent._entitlement_rejected_models = {("vendorac", rejected_slug)}
         with patch("agent.auxiliary_client.resolve_provider_client", return_value=(fb_client, None)):
             assert agent._try_activate_fallback() is True
         emitted = []
@@ -85,7 +85,7 @@ def test_restore_primary_runtime_is_gated_on_rejected_primary_slug():
 
     agent, restored, emitted = _run("gpt-5.6-sol")
     assert restored is False
-    assert (agent.provider, agent.model, agent._fallback_activated) == ("zai", "glm-5.2", True)
+    assert (agent.provider, agent.model, agent._fallback_activated) == ("vendorbl", "vendoraj-5.2", True)
     assert not any("Primary model restored" in n for n in emitted)
 
     _, restored, emitted = _run("some-other-slug")

@@ -33,8 +33,8 @@ describe('external link helpers', () => {
   })
 
   it('keeps x.com status fallbacks link-like instead of generic Status labels', () => {
-    expect(urlSlugTitleLabel('https://x.com/grok/status/2056065022749479209')).toBe(
-      'x.com/grok/status/2056065022749479209'
+    expect(urlSlugTitleLabel('https://x.com/vendore/status/2056065022749479209')).toBe(
+      'x.com/vendore/status/2056065022749479209'
     )
   })
 

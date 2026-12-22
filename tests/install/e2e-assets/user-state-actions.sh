@@ -82,15 +82,15 @@ user_state_produce() {
     # The provider id and the flags are vintage surfaces, so probe them like the
     # rest of this harness does. 'openai' is not a pooled-credential provider on
     # either vintage under test (v2026.8.31 answers "Unknown provider: openai",
-    # because _is_known_provider accepts a registry provider, 'openrouter' or a
-    # custom pool only; HEAD redirects to openai-api/openai-codex), and HEAD
+    # because _is_known_provider accepts a registry provider, 'vendorc' or a
+    # custom pool only; HEAD redirects to openai-api/vendorac), and HEAD
     # prompts for an optional label unless --label is given, which EOFs with no
     # tty. Take the first provider the installed CLI accepts.
     local auth_label=() added=false provider
     if "$hermes" auth add --help 2>&1 | grep -qF -- "--label"; then
       auth_label=(--label e2e-preservation)
     fi
-    for provider in openrouter anthropic; do
+    for provider in vendorc vendora; do
       printf '=== hermes auth add %s ===\n' "$provider" >> "$LOG_DIR/user-state-auth.log"
       HERMES_DISABLE_LAZY_INSTALLS=1 \
         "$hermes" auth add "$provider" --type api-key \
@@ -101,7 +101,7 @@ user_state_produce() {
         break
       fi
     done
-    [ "$added" = true ] || fail "hermes auth add failed for openrouter and anthropic; see $LOG_DIR/user-state-auth.log"
+    [ "$added" = true ] || fail "hermes auth add failed for vendorc and vendora; see $LOG_DIR/user-state-auth.log"
     ok "a pooled credential exists (auth.json)"
   else
     ok "auth.json already present"

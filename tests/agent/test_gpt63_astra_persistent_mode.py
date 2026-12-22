@@ -24,9 +24,9 @@ ASTRA63_VARIANTS = ("gpt-6.3-astra", "gpt-6.3-astra-900k")
 
 
 @pytest.mark.parametrize("provider,url,target,expected", [
-    ("openai-codex", CODEX_URL, "gpt-6.2-astra", "max"),
+    ("vendorac", CODEX_URL, "gpt-6.2-astra", "max"),
     ("openai-api", PUBLIC_OPENAI_URLS[0], "gpt-6.2-astra", "max"),
-    ("openai-codex", "https://relay.example/v1", "gpt-6.3-astra", "max"),
+    ("vendorac", "https://relay.example/v1", "gpt-6.3-astra", "max"),
     ("openai-api", PUBLIC_OPENAI_URLS[0], "gpt-6.3-astra-900k", "persistent"),
 ])
 def test_persistent_follows_final_destination(provider, url, target, expected):
@@ -37,7 +37,7 @@ def test_persistent_follows_final_destination(provider, url, target, expected):
     initial = "gpt-6.2-astra" if expected == "persistent" else "gpt-6.3-astra-900k"
     kwargs = transport.build_kwargs(
         initial, [{"role": "user", "content": "test"}], provider=provider, base_url=url,
-        is_codex_backend=provider == "openai-codex", request_overrides={"model": target},
+        is_codex_backend=provider == "vendorac", request_overrides={"model": target},
         reasoning_config={"enabled": True, "effort": "persistent"},
     )
     wire = transport.preflight_kwargs(kwargs, sanitize_harmony_tokens=True)
@@ -57,8 +57,8 @@ class TestAstra63MaxAnd900kParity:
         "gpt-6.3-astra",
         "gpt-6.3-astra-900k",
         "openai/gpt-6.3-astra",
-        "openai-codex/gpt-6.3-astra",
-        "openai-codex/gpt-6.3-astra-900k",
+        "vendorac/gpt-6.3-astra",
+        "vendorac/gpt-6.3-astra-900k",
     ])
     def test_effort_vocabulary_preserves_max_and_excludes_none(self, model):
         from agent.reasoning_effort import CODEX_ASTRA_EFFORTS, clamp_effort, codex_supported_efforts
@@ -76,11 +76,11 @@ class TestAstra63MaxAnd900kParity:
         from agent.transports.codex import ResponsesApiTransport
 
         transport = ResponsesApiTransport()
-        wire_label = session_effort_wire("max", "openai-codex", model, "codex_responses", CODEX_URL)
+        wire_label = session_effort_wire("max", "vendorac", model, "codex_responses", CODEX_URL)
         params = transport.build_kwargs(
             model,
             [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "test"}],
-            provider="openai-codex",
+            provider="vendorac",
             base_url=CODEX_URL,
             is_codex_backend=True,
             reasoning_config={"enabled": True, "effort": "max"},
@@ -139,21 +139,21 @@ class TestAstra63MaxAnd900kParity:
         ))
         token = _chatgpt_oauth_token("ctx")
         assert metadata.get_model_context_length(
-            "gpt-6.3-astra", provider="openai-codex", base_url=CODEX_URL, api_key=token,
+            "gpt-6.3-astra", provider="vendorac", base_url=CODEX_URL, api_key=token,
         ) == 272_000
         assert metadata.get_model_context_length(
-            "gpt-6.3-astra-900k", provider="openai-codex", base_url=CODEX_URL, api_key=token,
+            "gpt-6.3-astra-900k", provider="vendorac", base_url=CODEX_URL, api_key=token,
         ) == 872_000
 
         transport = ResponsesApiTransport()
         msgs = [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Hi"}]
         for effort in ("low", "high", "max", "persistent"):
             base_kw = transport.build_kwargs(
-                "gpt-6.3-astra", msgs, provider="openai-codex", base_url=CODEX_URL,
+                "gpt-6.3-astra", msgs, provider="vendorac", base_url=CODEX_URL,
                 is_codex_backend=True, reasoning_config={"enabled": True, "effort": effort},
             )
             var_kw = transport.build_kwargs(
-                "gpt-6.3-astra-900k", msgs, provider="openai-codex", base_url=CODEX_URL,
+                "gpt-6.3-astra-900k", msgs, provider="vendorac", base_url=CODEX_URL,
                 is_codex_backend=True, reasoning_config={"enabled": True, "effort": effort},
             )
             assert transport.preflight_kwargs(var_kw, sanitize_harmony_tokens=True) == (
@@ -169,12 +169,12 @@ class TestDualProtocolPersistentMode:
         from agent.transports.codex import ResponsesApiTransport
 
         transport = ResponsesApiTransport()
-        assert session_effort_wire("persistent", "openai-codex", model, "codex_responses", CODEX_URL) == "persistent"
+        assert session_effort_wire("persistent", "vendorac", model, "codex_responses", CODEX_URL) == "persistent"
         params = transport.build_kwargs(
             model,
             [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Run long task"}],
             tools=[],
-            provider="openai-codex",
+            provider="vendorac",
             base_url=CODEX_URL,
             is_codex_backend=True,
             reasoning_config={"enabled": True, "effort": "persistent"},
@@ -411,19 +411,19 @@ class TestDualProtocolPersistentMode:
 
         for model in ASTRA63_VARIANTS:
             agent = SimpleNamespace(
-                provider="openai-codex", base_url=CODEX_URL,
+                provider="vendorac", base_url=CODEX_URL,
                 reasoning_config={"enabled": True, "effort": "persistent"},
             )
             assert _codex_turn_effort(agent, model) == "persistent"
 
             disabled_agent = SimpleNamespace(
-                provider="openai-codex", base_url=CODEX_URL,
+                provider="vendorac", base_url=CODEX_URL,
                 reasoning_config={"enabled": False, "effort": "persistent"},
             )
             assert _codex_turn_effort(disabled_agent, model) is None
 
         older = SimpleNamespace(
-            provider="openai-codex", base_url=CODEX_URL,
+            provider="vendorac", base_url=CODEX_URL,
             reasoning_config={"enabled": True, "effort": "persistent"},
         )
         assert _codex_turn_effort(older, "gpt-6.2-astra") == "max"
@@ -452,9 +452,9 @@ class TestDualProtocolPersistentMode:
         assert codex_model_requires_account_discovery("openai/gpt-6.3-astra") is True
 
     def test_non_persistent_models_and_routes_clamp_persistent_safely(self):
-        from agent.anthropic_adapter import ADAPTIVE_EFFORT_MAP
-        from agent.gemini_model_family import build_gemini_thinking_config
-        from agent.lmstudio_reasoning import resolve_lmstudio_effort
+        from agent.vendora_adapter import ADAPTIVE_EFFORT_MAP
+        from agent.vendord_model_family import build_vendord_thinking_config
+        from agent.vendory_reasoning import resolve_vendory_effort
         from agent.reasoning_effort import session_effort_wire
         from agent.transports.codex import ResponsesApiTransport
 
@@ -468,19 +468,19 @@ class TestDualProtocolPersistentMode:
         ):
             kw = transport.build_kwargs(
                 model, [{"role": "user", "content": "Hi"}],
-                provider="openai-codex", base_url=CODEX_URL, is_codex_backend=True,
+                provider="vendorac", base_url=CODEX_URL, is_codex_backend=True,
                 reasoning_config={"enabled": True, "effort": "persistent"},
             )
             assert kw["reasoning"]["effort"] == expected
             assert "experimental" not in kw["reasoning"]
             assert "tools" not in kw
-            assert session_effort_wire("persistent", "openai-codex", model, "codex_responses", CODEX_URL) == expected
+            assert session_effort_wire("persistent", "vendorac", model, "codex_responses", CODEX_URL) == expected
 
-        # OpenRouter / non-OpenAI routes clamp persistent -> max, never emit experimental.persistent or clock.
-        assert session_effort_wire("persistent", "openrouter", "openai/gpt-6.3-astra") == "max"
+        # Vendorc / non-OpenAI routes clamp persistent -> max, never emit experimental.persistent or clock.
+        assert session_effort_wire("persistent", "vendorc", "openai/gpt-6.3-astra") == "max"
         or_kw = transport.build_kwargs(
             "openai/gpt-6.3-astra", [{"role": "user", "content": "Hi"}],
-            provider="openrouter", base_url="https://openrouter.ai/api/v1", is_codex_backend=False,
+            provider="vendorc", base_url="https://vendorc.ai/api/v1", is_codex_backend=False,
             reasoning_config={"enabled": True, "effort": "persistent"},
         )
         assert or_kw["reasoning"]["effort"] == "max"
@@ -489,8 +489,8 @@ class TestDualProtocolPersistentMode:
 
         # Other providers map persistent cleanly to their strongest tier.
         assert ADAPTIVE_EFFORT_MAP["persistent"] == "max"
-        assert build_gemini_thinking_config("gemini-4-argon", {"enabled": True, "effort": "persistent"})["thinkingLevel"] == "high"
-        assert resolve_lmstudio_effort({"enabled": True, "effort": "persistent"}, None) == "xhigh"
+        assert build_vendord_thinking_config("vendord-4-argon", {"enabled": True, "effort": "persistent"})["thinkingLevel"] == "high"
+        assert resolve_vendory_effort({"enabled": True, "effort": "persistent"}, None) == "xhigh"
 
 
 class TestAstra63ZeroUltrafastAndCatalogCapabilities:
@@ -498,7 +498,7 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
         "gpt-6.3-astra",
         "gpt-6.3-astra-900k",
         "openai/gpt-6.3-astra",
-        "openai-codex/gpt-6.3-astra-900k",
+        "vendorac/gpt-6.3-astra-900k",
     ])
     def test_zero_ultrafast_on_astra63_while_priority_fast_remains_supported(self, model):
         from agent.codex_service_tiers import ultrafast_offered
@@ -509,14 +509,14 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
             ("openai-api", "https://api.openai.com/v1"),
             ("openai-api", "https://us.api.openai.com/v1"),
             ("openai-api", "https://eu.api.openai.com/v1"),
-            ("openai-codex", CODEX_URL),
+            ("vendorac", CODEX_URL),
         ):
             assert resolve_fast_mode_overrides(model, provider=provider, base_url=base_url, tier="ultrafast") is None
             assert ultrafast_offered(model, provider=provider, base_url=base_url) is False
         for provider, base_url in (
             ("openai-api", "https://api.openai.com/v1"),
             ("openai-api", "https://us.api.openai.com/v1"),
-            ("openai-codex", CODEX_URL),
+            ("vendorac", CODEX_URL),
         ):
             assert resolve_fast_mode_overrides(model, provider=provider, base_url=base_url, tier="priority") == {
                 "service_tier": "priority",
@@ -567,9 +567,9 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
             lambda **kw: {"api_key": _chatgpt_oauth_token("WITH_PERSISTENT")},
         )
         rows = [
-            {"slug": "openai-codex", "models": ["gpt-6.3-astra", "gpt-6.3-astra-900k", "gpt-6.2-astra"]},
+            {"slug": "vendorac", "models": ["gpt-6.3-astra", "gpt-6.3-astra-900k", "gpt-6.2-astra"]},
             {"slug": "openai-api", "api_url": "https://api.openai.com/v1", "models": ["gpt-6.3-astra"]},
-            {"slug": "openrouter", "api_url": "https://openrouter.ai/api/v1", "models": ["openai/gpt-6.3-astra"]},
+            {"slug": "vendorc", "api_url": "https://vendorc.ai/api/v1", "models": ["openai/gpt-6.3-astra"]},
         ]
         _apply_capabilities(rows)
         codex_caps = rows[0]["capabilities"]
@@ -587,7 +587,7 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
             auth_codex, "resolve_codex_runtime_credentials",
             lambda **kw: {"api_key": _chatgpt_oauth_token("NO_PERSISTENT")},
         )
-        rows_no = [{"slug": "openai-codex", "models": ["gpt-6.3-astra", "gpt-6.3-astra-900k"]}]
+        rows_no = [{"slug": "vendorac", "models": ["gpt-6.3-astra", "gpt-6.3-astra-900k"]}]
         _apply_capabilities(rows_no)
         assert rows_no[0]["capabilities"]["gpt-6.3-astra"].get("persistent_reasoning", False) is False
         assert rows_no[0]["capabilities"]["gpt-6.3-astra-900k"].get("persistent_reasoning", False) is False

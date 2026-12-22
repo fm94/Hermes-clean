@@ -16,7 +16,7 @@ from session_rules import onboarding_flow as flow
 from hermes_cli import plugins as plugins_mod
 from tools.setup_beat_tool import _result
 
-PC = flow.Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="discrete")
+PC = flow.Facts(os="windows", arch="amd64", machine_kind="PC", vendorq_platform="discrete")
 
 
 @pytest.fixture

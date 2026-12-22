@@ -39,8 +39,8 @@ class EnvVarUpdate(BaseModel):
     # Bearer for the OPENAI_BASE_URL connectivity probe (auth-gated /v1/models otherwise looks
     # "reachable but empty"); ignored by plain PUT /api/env.
     api_key: str = ""
-    # Sent by the Desktop's provider-connection forms: a key a tool panel also asks for (Gemini,
-    # xAI...) then still counts as a provider setup in shared metrics.
+    # Sent by the Desktop's provider-connection forms: a key a tool panel also asks for (Vendord,
+    # vendorf...) then still counts as a provider setup in shared metrics.
     provider_setup: bool = False
 
 class EnvVarDelete(BaseModel):
@@ -71,7 +71,7 @@ class CustomEndpointUpdate(BaseModel):
     api_key: Optional[str] = None
     # Same choices as the CLI's custom-provider setup; "" = auto-detect at runtime.
     # None (older UI payload) leaves a hand-written api_mode alone.
-    api_mode: Optional[Literal["", "chat_completions", "codex_responses", "anthropic_messages"]] = None
+    api_mode: Optional[Literal["", "chat_completions", "codex_responses", "vendora_messages"]] = None
     context_length: Optional[int] = None
     discover_models: bool = True
     make_default: bool = False
@@ -290,7 +290,7 @@ class VoiceLiveSessionRequest(BaseModel):
     ``engine`` names the row in ``speech.voice.live_engines.LIVE_ENGINES`` (``gpt-live`` when
     absent: the original GPT-Live-only body). GPT-Live needs the renderer's WebRTC ``sdp`` offer;
     the WebSocket engines mint a token instead. ``history`` seeds the voice model with prior text
-    turns; ``model``/``voice``/``resume_handle``/``no_search`` are Gemini Live's reconnect knobs."""
+    turns; ``model``/``voice``/``resume_handle``/``no_search`` are Vendord Live's reconnect knobs."""
     engine: str = "gpt-live"
     sdp: str = ""
     history: Optional[list[Any]] = None

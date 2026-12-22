@@ -7,9 +7,9 @@ import { clearNotifications } from '@/store/notifications'
 
 import type { LiveAdmission, TurnStart } from './live-voice-admissions'
 
-// Shared harness of the busy-mode hook tests (#142410): a fake Gemini Live transport and a fake
+// Shared harness of the busy-mode hook tests (#142410): a fake Vendord Live transport and a fake
 // chat whose owner turns start by admission. Each test file mocks the transport with
-//   vi.mock('@/lib/gemini-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).geminiLiveMock())
+//   vi.mock('@/lib/vendord-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).vendordLiveMock())
 // so the hook and its chat helpers are imported lazily here: a static import would load the mocked
 // module while its factory still waits on this one.
 
@@ -21,8 +21,8 @@ export const transport = {
   speak: [] as [null | string, string][]
 }
 
-export const geminiLiveMock = () => ({
-  GeminiLiveSession: class {
+export const vendordLiveMock = () => ({
+  VendordLiveSession: class {
     activeDelegationId: null | string = null
     close = vi.fn()
     connected = true
@@ -126,7 +126,7 @@ export function useAdmissionChatSetup() {
 export async function admissionChat({
   busyInputMode = 'queue' as 'queue' | 'steer',
   held = [] as string[],
-  mode = 'gemini-live' as 'gemini-live' | 'gpt-live',
+  mode = 'vendord-live' as 'vendord-live' | 'gpt-live',
   numbered = false,
   onSteer = undefined as undefined | ((text: string, mode?: 'interrupt' | 'steer') => Promise<boolean>),
   refuse = [] as string[],

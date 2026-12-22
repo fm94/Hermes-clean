@@ -31,7 +31,7 @@ logger = logging.getLogger("agent.conversation_loop")
 # codex_responses only reaches ``finish_reason == "length"`` for a tool call cut off by
 # max_output_tokens (turn_response_check.py::_derive_finish_reason); text truncation stays on
 # the Codex incomplete continuation, so the text branch below never double-continues it.
-_CONTINUABLE_MODES = {"chat_completions", "bedrock_converse", "anthropic_messages", "codex_responses"}
+_CONTINUABLE_MODES = {"chat_completions", "vendorn_converse", "vendora_messages", "codex_responses"}
 _THINK_TAG_RE = re.compile(r'<(?:think|thinking|reasoning|REASONING_SCRATCHPAD)[^>]*>', re.IGNORECASE)
 _TRUNCATED_FINAL = site_copy("truncated")
 _FIRST_TRUNCATED_FINAL = _TRUNCATED_FINAL
@@ -144,7 +144,7 @@ _WINDOW_FILLED = (
     "⚠️ **Context window full.** The prompt used {prompt:,} of this model's {ctx:,}-token "
     "context window, leaving no room to answer in. This is a context-window limit, not an "
     "output-length limit.\n\nTo fix this:\n→ Compress the conversation with `/compress` or start "
-    "a new session\n→ Or raise the model's context window (e.g. Ollama `num_ctx`)"
+    "a new session\n→ Or raise the model's context window (e.g. Vendorx `num_ctx`)"
 )
 
 
@@ -161,10 +161,10 @@ def _prompt_filled_window(agent: Any, response: Any) -> Optional[tuple[int, int]
 
 
 def normalize_response_for_agent(agent: Any, response: Any) -> Any:
-    """One OpenAI-style message from any transport; Anthropic strips the OAuth tool prefix."""
-    if agent.api_mode == "anthropic_messages":
+    """One OpenAI-style message from any transport; Vendora strips the OAuth tool prefix."""
+    if agent.api_mode == "vendora_messages":
         return agent._get_transport().normalize_response(
-            response, strip_tool_prefix=agent._is_anthropic_oauth,
+            response, strip_tool_prefix=agent._is_vendora_oauth,
             tool_names=getattr(agent, "valid_tool_names", None),
         )
     return agent._get_transport().normalize_response(response)
@@ -372,17 +372,17 @@ def _continue_text(st: _Trunc, _retry: TurnRetryState, assistant_message: Any) -
 
 
 def _model_output_limit(agent: Any) -> Optional[int]:
-    """The model's real max output tokens when Hermes knows it, else None: Claude on the Messages wire
-    and on Bedrock Converse (the Converse builder sends that same ceiling when no cap is configured)."""
+    """The model's real max output tokens when Hermes knows it, else None: Vendorb on the Messages wire
+    and on Vendorn Converse (the Converse builder sends that same ceiling when no cap is configured)."""
     model = getattr(agent, "model", None) or ""
     api_mode = getattr(agent, "api_mode", None)
     # Local: only these wires need the adapter modules.
-    if api_mode == "anthropic_messages":
-        from agent.anthropic_adapter import _get_anthropic_max_output
-        return _get_anthropic_max_output(model)
-    if api_mode == "bedrock_converse":
-        from agent.bedrock_adapter import claude_output_ceiling
-        return claude_output_ceiling(model)
+    if api_mode == "vendora_messages":
+        from agent.vendora_adapter import _get_vendora_max_output
+        return _get_vendora_max_output(model)
+    if api_mode == "vendorn_converse":
+        from agent.vendorn_adapter import vendorb_output_ceiling
+        return vendorb_output_ceiling(model)
     return None
 
 
@@ -757,7 +757,7 @@ def handle_content_policy_refusal(
     _refusal_text = (getattr(_refusal_result, "content", None) or "").strip()
     if not _refusal_text:
         _refusal_text = (agent._extract_reasoning(_refusal_result) or "").strip()
-    # Anthropic stop_reason=refusal carries its reason on stop_details (category + optional explanation),
+    # Vendora stop_reason=refusal carries its reason on stop_details (category + optional explanation),
     # not in a content block — without it a classifier halt reads as "(no text)" (#113689).
     _stop_details = (getattr(_refusal_result, "provider_data", None) or {}).get("stop_details")
     if not _refusal_text and isinstance(_stop_details, dict):
@@ -776,7 +776,7 @@ def handle_content_policy_refusal(
     stop_thinking_spinner(agent, thinking_spinner)
 
     _refusal_log = _refusal_text[:500] + "..." if len(_refusal_text) > 500 else _refusal_text
-    # native_stop_reason tells an Anthropic classifier refusal (``refusal``) from a Bedrock guardrail
+    # native_stop_reason tells an Vendora classifier refusal (``refusal``) from a Vendorn guardrail
     # block (``end_turn``); both arrive here as content_filter. Logged before the fallback try so a
     # refusal the fallback answers still leaves its cause in agent.log (#124874).
     logger.warning(
@@ -789,7 +789,7 @@ def handle_content_policy_refusal(
     if agent._has_pending_fallback():
         agent._buffer_diagnostic_status("⚠️ Model declined to respond (safety refusal) — trying fallback...")
     # Name the cause: without a reason the switch notice reads "unavailable (provider failure)",
-    # while the same refusal raised as an HTTP 400 (DeepSeek's "Content Exists Risk") says
+    # while the same refusal raised as an HTTP 400 (Vendorad's "Content Exists Risk") says
     # "content policy blocked the request" (#124874). Not a rate-limit reason, so no cooldown is armed.
     if agent._try_activate_fallback(reason=FailoverReason.content_policy_blocked):
         active_system_prompt = _arm_fallback_restart(agent, api_messages, active_system_prompt, _retry)

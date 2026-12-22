@@ -3,7 +3,7 @@
 Issue #54259 / #54669: switching a live agent to a MoA preset (the gateway
 ``/model <preset>`` path) built the MoAClient facade but left ``agent.api_mode``
 set to whatever ``determine_api_mode`` / the resolved aggregator transport
-produced (e.g. ``codex_responses`` or ``anthropic_messages``). The conversation
+produced (e.g. ``codex_responses`` or ``vendora_messages``). The conversation
 loop dispatches on ``agent.api_mode``, so a non-chat_completions value made it
 call ``client.responses.create`` — which the MoAClient facade has no
 ``.responses`` for — and the call fell through to the ``moa://local``
@@ -24,9 +24,9 @@ import pytest
 def _make_fake_agent():
     """A minimal stand-in carrying only the attributes switch_model touches."""
     agent = types.SimpleNamespace()
-    agent.model = "minimax-m3"
-    agent.provider = "opencode-go"
-    agent.api_mode = "anthropic_messages"
+    agent.model = "vendorak-m3"
+    agent.provider = "vendorv-go"
+    agent.api_mode = "vendora_messages"
     agent.api_key = "old-key"
     agent.base_url = "https://old.example/v1"
     agent.client = object()
@@ -45,7 +45,7 @@ def _make_fake_agent():
 
 @pytest.mark.parametrize(
     "incoming_api_mode",
-    ["codex_responses", "anthropic_messages", "chat_completions", ""],
+    ["codex_responses", "vendora_messages", "chat_completions", ""],
 )
 def test_switch_to_moa_pins_chat_completions(monkeypatch, incoming_api_mode):
     """Switching to provider=moa must force api_mode=chat_completions.
@@ -83,7 +83,7 @@ def test_switch_to_moa_pins_chat_completions(monkeypatch, incoming_api_mode):
     assert agent.base_url == "moa://local"
     assert agent.api_mode == "chat_completions", (
         f"MoA switch left api_mode={agent.api_mode!r}; the primary call would "
-        "dispatch .responses.create / anthropic_messages against moa://local "
+        "dispatch .responses.create / vendora_messages against moa://local "
         "instead of MoAClient.chat.completions (issue #54259)."
     )
     # The MoAClient facade should be installed as the client.

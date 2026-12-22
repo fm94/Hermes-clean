@@ -1,14 +1,14 @@
 ---
 sidebar_position: 17
 title: "Recurring Loops"
-description: "Re-run a prompt on a recurring interval inside your session — Hermes' take on Claude Code's /loop."
+description: "Re-run a prompt on a recurring interval inside your session — Hermes' take on Vendorb Code's /loop."
 ---
 
 # Recurring Loops (`/loop`)
 
 `/loop` re-runs a prompt (or a slash command) on a recurring cadence **inside your current session**. Each wakeup is a real agent turn: Hermes reads the current state fresh — the latest CI result, the newest queue depth, the file as it is now — does the work, reports back, and goes quiet until the next tick.
 
-It's Hermes' take on **Claude Code's `/loop`**. Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
+It's Hermes' take on **Vendorb Code's `/loop`**. Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
 
 ## When to use it
 

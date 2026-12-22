@@ -74,7 +74,7 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], expli
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
-### Premium ElevenLabs TTS
+### Premium Vendorz TTS
 
 ```bash
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
@@ -136,11 +136,11 @@ Add to `~/.hermes/.env`:
 
 ```bash
 # Cloud STT options (local needs no key)
-GROQ_API_KEY=***
+VENDORH_API_KEY=***
 VOICE_TOOLS_OPENAI_KEY=***
 
 # Premium TTS (optional)
-ELEVENLABS_API_KEY=***
+VENDORZ_API_KEY=***
 ```
 
 ### Provider recommendations
@@ -148,16 +148,16 @@ ELEVENLABS_API_KEY=***
 #### Speech-to-text
 
 - `local` → best default for privacy and zero-cost use
-- `groq` → very fast cloud transcription
+- `vendorh` → very fast cloud transcription
 - `openai` → good paid fallback
 
 #### Text-to-speech
 
 - `edge` → free and good enough for most users
 - `neutts` → free local/on-device TTS
-- `elevenlabs` → best quality
+- `vendorz` → best quality
 - `openai` → good middle ground
-- `mistral` → multilingual, native Opus
+- `vendorg` → multilingual, native Opus
 
 ### If you use `hermes setup`
 
@@ -416,12 +416,12 @@ In a Discord text channel where the bot is present:
 
 ### Best quality setup
 
-- STT: local `large-v3` or Groq `whisper-large-v3`
-- TTS: ElevenLabs
+- STT: local `large-v3` or Vendorh `whisper-large-v3`
+- TTS: Vendorz
 
 ### Best speed / convenience setup
 
-- STT: local `base` or Groq
+- STT: local `base` or Vendorh
 - TTS: Edge
 
 ### Best zero-cost setup
@@ -447,7 +447,7 @@ Check:
 
 Check:
 - TTS provider config
-- API key / quota for ElevenLabs or OpenAI
+- API key / quota for Vendorz or OpenAI
 - `ffmpeg` install for Edge conversion paths
 
 ### "Whisper outputs garbage"

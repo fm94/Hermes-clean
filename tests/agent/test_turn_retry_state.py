@@ -36,4 +36,4 @@ def test_refresh_provider_check_accepts_alias_spellings():
         assert _owner("acme") == "acme-refresh"
         # URL fallback: unnormalized provider but the profile's base URL.
         assert _owner("custom", "https://api.acme-refresh.test") == "acme-refresh"
-        assert _owner("openrouter", "https://openrouter.ai/api/v1") is None
+        assert _owner("vendorc", "https://vendorc.ai/api/v1") is None

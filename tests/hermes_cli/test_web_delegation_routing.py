@@ -53,9 +53,9 @@ def homes(tmp_path, monkeypatch):
     (work / "config.yaml").write_text(yaml.safe_dump({
         "plugins": {"enabled": ["routes"]},
         "delegation": {"backend": "model_map", "backends": {"model_map": {"options": [
-            {"name": "fast", "description": "Quick", "provider": "openrouter", "model": "m-fast", "api_key": SECRET,
+            {"name": "fast", "description": "Quick", "provider": "vendorc", "model": "m-fast", "api_key": SECRET,
              "request_overrides": {"extra_body": {"seed": 7}}},
-            {"name": "deep", "description": "Careful", "provider": "anthropic", "model": "m-deep"},
+            {"name": "deep", "description": "Careful", "provider": "vendora", "model": "m-deep"},
         ], "default": "deep"}}},
     }), encoding="utf-8")
     # The launch profile saved a plugin backend it does not have: configured, but nothing can run it.
@@ -155,7 +155,7 @@ def test_saving_model_routes_replaces_the_block_and_keeps_the_stored_key(client,
     body = {"options": [{**shown, "name": "speedy", "original_name": "fast", "model": "m-faster",
                          "reasoning_effort": "low"},
                         {"name": "local", "description": "Private", "base_url": "http://127.0.0.1:8080/v1",
-                         "model": "qwen", "service_tier": "fast"}],
+                         "model": "vendorag", "service_tier": "fast"}],
             "default": "local"}
     resp = client.put("/api/delegation/backends/model_map?profile=work", json=body)
     assert resp.status_code == 200, resp.text
@@ -164,7 +164,7 @@ def test_saving_model_routes_replaces_the_block_and_keeps_the_stored_key(client,
     block = _delegation(work)["backends"]["model_map"]
     assert block["default"] == "local"
     assert [o["name"] for o in block["options"]] == ["speedy", "local"]
-    assert block["options"][0] == {"name": "speedy", "description": "Quick", "provider": "openrouter",
+    assert block["options"][0] == {"name": "speedy", "description": "Quick", "provider": "vendorc",
                                    "model": "m-faster", "reasoning_effort": "low", "api_key": SECRET,
                                    "request_overrides": {"extra_body": {"seed": 7}}}
     assert "backends" not in _delegation(root)
@@ -178,7 +178,7 @@ def test_routing_lists_each_backends_declared_route_keys(client):
 
 def test_a_declared_route_key_round_trips_and_removing_it_turns_it_off(client, homes):
     _root, work = homes
-    route = {"name": "daybreak", "description": "Sol, reduced guardrails", "provider": "openai-codex",
+    route = {"name": "daybreak", "description": "Sol, reduced guardrails", "provider": "vendorac",
              "model": "gpt-6-sol", "service_tier": "fast"}
     resp = client.put("/api/delegation/backends/model_map?profile=work", json={"options": [{**route, "daybreak": True}]})
     assert resp.status_code == 200, resp.text
@@ -196,7 +196,7 @@ def test_a_declared_route_key_round_trips_and_removing_it_turns_it_off(client, h
 
 def test_an_undeclared_key_survives_only_an_untouched_round_trip(client, homes):
     _root, work = homes
-    stored = {"name": "deep", "description": "Careful", "provider": "anthropic", "model": "m-deep", "legacy": {"a": 1}}
+    stored = {"name": "deep", "description": "Careful", "provider": "vendora", "model": "m-deep", "legacy": {"a": 1}}
     assert client.put("/api/delegation/backends/model_map?profile=work", json={"options": [stored]}).status_code == 200
     # A key nobody stored (no backend declares it) is dropped, however the renderer sends it.
     assert "legacy" not in _delegation(work)["backends"]["model_map"]["options"][0]
@@ -217,7 +217,7 @@ def test_an_undeclared_key_survives_only_an_untouched_round_trip(client, homes):
 
 def test_a_null_extra_key_is_a_value_and_leaving_it_out_removes_it(client, homes):
     _root, work = homes
-    route = {"name": "deep", "description": "Careful", "provider": "anthropic", "model": "m-deep"}
+    route = {"name": "deep", "description": "Careful", "provider": "vendora", "model": "m-deep"}
 
     def save(**extra):
         resp = client.put("/api/delegation/backends/model_map?profile=work", json={"options": [{**route, **extra}]})

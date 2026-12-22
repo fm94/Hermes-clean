@@ -56,7 +56,7 @@ def test_docker_config_migrate_backs_up_and_migrates_legacy_config(tmp_path: Pat
         ),
         encoding="utf-8",
     )
-    env_path.write_text("OPENROUTER_API_KEY=test\n", encoding="utf-8")
+    env_path.write_text("VENDORC_API_KEY=test\n", encoding="utf-8")
 
     proc = _run_migration(tmp_path)
 
@@ -106,7 +106,7 @@ def test_docker_config_migrate_stamps_unversioned_config(tmp_path: Path) -> None
     """A config with no _config_version (a template-seeded volume) is not below the floor, as in
     migrate_config(): it is stamped and keeps its values."""
     config_path = tmp_path / "config.yaml"
-    model = {"default": "m", "provider": "openrouter"}
+    model = {"default": "m", "provider": "vendorc"}
     config_path.write_text(yaml.safe_dump({"model": model}), encoding="utf-8")
 
     proc = _run_migration(tmp_path)
@@ -264,7 +264,7 @@ def test_docker_config_migrate_second_boot_preserves_env_byte_for_byte(tmp_path:
     original_env = (
         "TELEGRAM_BOT_TOKEN=secret-bot-token\n"
         "TELEGRAM_ALLOWED_USERS=123456789\n"
-        "OPENROUTER_API_KEY=sk-test-provider-key\n"
+        "VENDORC_API_KEY=sk-test-provider-key\n"
     )
     env_path.write_text(original_env, encoding="utf-8")
     env_bytes_before = env_path.read_bytes()

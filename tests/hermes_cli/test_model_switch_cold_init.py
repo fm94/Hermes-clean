@@ -11,11 +11,11 @@ from tests.hermes_cli.test_cli_gateway_model_scope import _chat_cli, _submits
 
 
 def _cold_cli(monkeypatch):
-    conn = RecordingConnection({"model": "old/model", "provider": "openai-codex"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorac"})
     cli_mod, cli, _printed = _chat_cli(monkeypatch, conn)
     cli.agent = None
     cli._gateway_session_open = True
-    cli.provider = cli.requested_provider = "openai-codex"
+    cli.provider = cli.requested_provider = "vendorac"
     for name in ("_ensure_runtime_credentials", "_resolve_fallback_runtime", "_normalize_model_for_provider"):
         setattr(cli, name, getattr(cli_mod.HermesCLI, name).__get__(cli))
     cli._credential_pool = object()
@@ -35,8 +35,8 @@ def _quota(provider):
 
 
 def _pick():
-    return ModelSwitchResult(success=True, new_model="deepseek-flash", target_provider="deepseek",
-                             api_key="fixture-selected-key", base_url="https://api.deepseek.com/v1",
+    return ModelSwitchResult(success=True, new_model="vendorad-flash", target_provider="vendorad",
+                             api_key="fixture-selected-key", base_url="https://api.vendorad.com/v1",
                              api_mode="chat_completions")
 
 
@@ -56,15 +56,15 @@ def test_cold_switch_leaves_an_exhausted_route_and_submits_the_selected_model(mo
 
     def old_route_exhausted(**kwargs):
         seen.append(kwargs["requested"])
-        if kwargs["requested"] == "openai-codex":
-            raise _quota("openai-codex")
+        if kwargs["requested"] == "vendorac":
+            raise _quota("vendorac")
         return resolve(**kwargs)
 
     monkeypatch.setattr(runtime_provider, "resolve_runtime_provider", old_route_exhausted)
     assert cli_mod.HermesCLI._stage_and_swap_model(cli, _pick(), cli.model) is True
-    assert seen == ["deepseek"]
+    assert seen == ["vendorad"]
     assert (cli.model, cli.provider) == (cli.agent.model, cli.agent.provider) == (
-        "deepseek-flash", "deepseek")
+        "vendorad-flash", "vendorad")
     assert conn.state("s").info["model"] == cli.model
     assert cli.chat("the first turn") == "ok"
     [submitted] = _submits(conn)
@@ -77,14 +77,14 @@ def test_failed_cold_switch_restores_runtime_and_pending_reasoning(monkeypatch, 
     cli_mod, cli, conn = _cold_cli(monkeypatch)
     cli_mod.HermesCLI._handle_reasoning_command(cli, "/reasoning high")
     before = _runtime_snapshot(cli)
-    cli._fallback_model = [{"provider": "openrouter", "model": "fallback-model",
+    cli._fallback_model = [{"provider": "vendorc", "model": "fallback-model",
                             "api_key": "fixture-fallback-key"}]
     resolve = runtime_provider.resolve_runtime_provider
     seen = []
 
     def selected_runtime(**kwargs):
         seen.append(kwargs["requested"])
-        if kwargs["requested"] == "openai-codex" or failure == "credentials" and kwargs["requested"] == "deepseek":
+        if kwargs["requested"] == "vendorac" or failure == "credentials" and kwargs["requested"] == "vendorad":
             raise _quota(kwargs["requested"])
         return resolve(**kwargs)
 
@@ -123,7 +123,7 @@ def test_failed_cold_switch_restores_runtime_and_pending_reasoning(monkeypatch, 
         monkeypatch.setattr(*hook)
 
     assert cli_mod.HermesCLI._stage_and_swap_model(cli, _pick(), cli.model) is False
-    assert seen == ["deepseek"]
+    assert seen == ["vendorad"]
     assert _runtime_snapshot(cli) == before
     assert cli.agent is None
     assert cli_mod._active_agent_ref is None
@@ -135,21 +135,21 @@ def test_failed_cold_switch_restores_runtime_and_pending_reasoning(monkeypatch, 
 
 def test_ordinary_initialization_keeps_credential_fallback(monkeypatch):
     _cli_mod, cli, _conn = _cold_cli(monkeypatch)
-    cli._fallback_model = [{"provider": "deepseek", "model": "fallback-model",
+    cli._fallback_model = [{"provider": "vendorad", "model": "fallback-model",
                             "api_key": "fixture-fallback-key"}]
     resolve = runtime_provider.resolve_runtime_provider
     seen = []
 
     def old_route_exhausted(**kwargs):
         seen.append(kwargs["requested"])
-        if kwargs["requested"] == "openai-codex":
-            raise _quota("openai-codex")
+        if kwargs["requested"] == "vendorac":
+            raise _quota("vendorac")
         return resolve(**kwargs)
 
     monkeypatch.setattr(runtime_provider, "resolve_runtime_provider", old_route_exhausted)
     assert cli._init_agent() is True
-    assert seen == ["openai-codex", "deepseek"]
-    assert (cli.model, cli.requested_provider) == ("fallback-model", "deepseek")
+    assert seen == ["vendorac", "vendorad"]
+    assert (cli.model, cli.requested_provider) == ("fallback-model", "vendorad")
 
 
 def test_cold_codex_pick_of_a_non_first_catalog_model_is_kept(monkeypatch):
@@ -159,9 +159,9 @@ def test_cold_codex_pick_of_a_non_first_catalog_model_is_kept(monkeypatch):
     cli._model_is_default = True
     monkeypatch.setattr(codex_models, "get_codex_model_ids", lambda **_kw: ["gpt-5.4", "gpt-5.5"])
     monkeypatch.setattr(runtime_provider, "resolve_runtime_provider", lambda **_kw: {
-        "provider": "openai-codex", "api_key": "fixture-codex-token", "api_mode": "codex_responses",
+        "provider": "vendorac", "api_key": "fixture-codex-token", "api_mode": "codex_responses",
         "base_url": "https://chatgpt.com/backend-api/codex", "source": "fixture"})
-    pick = ModelSwitchResult(success=True, new_model="gpt-5.5", target_provider="openai-codex",
+    pick = ModelSwitchResult(success=True, new_model="gpt-5.5", target_provider="vendorac",
                              api_key="fixture-codex-token", base_url="https://chatgpt.com/backend-api/codex",
                              api_mode="codex_responses")
     assert cli_mod.HermesCLI._stage_and_swap_model(cli, pick, cli.model) is True

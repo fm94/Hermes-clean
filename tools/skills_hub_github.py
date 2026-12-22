@@ -24,9 +24,9 @@ logger = logging.getLogger("tools.skills_hub")
 # source="github"; ``extra.provider`` keeps per-tap identity searchable/filterable without disturbing
 # dedup / floor / index-skip logic keyed on the bare source id.
 GITHUB_TAP_PROVIDERS = {
-    "openai/skills": "OpenAI", "anthropics/skills": "Anthropic", "huggingface/skills": "HuggingFace",
-    "nvidia/skills": "NVIDIA", "voltagent/awesome-agent-skills": "VoltAgent", "garrytan/gstack": "gstack",
-    "minimax-ai/cli": "MiniMax", "wandb/skills": "Weights & Biases", "qdrant/skills": "Qdrant",
+    "openai/skills": "OpenAI", "vendoras/skills": "Vendora", "vendorm/skills": "Vendorm",
+    "vendorq/skills": "VENDORQ", "voltagent/awesome-agent-skills": "VoltAgent", "garrytan/gstack": "gstack",
+    "vendorak-ai/cli": "Vendorak", "wandb/skills": "Weights & Biases", "qdrant/skills": "Qdrant",
     "pinecone-io/skills": "Pinecone", "makenotion/skills": "Notion", "airtable/skills": "Airtable",
     "shopify/shopify-ai-toolkit": "Shopify",
 }
@@ -46,14 +46,14 @@ def github_provider_for(repo: str) -> Optional[str]:
 
 def _filter_results_by_provider(results: list[SkillMeta], provider: str) -> list[SkillMeta]:
     """Keep only results whose ``extra.provider`` matches ``provider``. An explicit provider filter
-    (``--source nvidia``) narrows to exactly that provider — the official catalog is NOT injected the
+    (``--source vendorq``) narrows to exactly that provider — the official catalog is NOT injected the
     way unfiltered browse does."""
     want = provider.strip().lower()
     return [r for r in results if str((r.extra or {}).get("provider", "")).lower() == want]
 
 
 def _provider_filter_of(source_filter: str) -> str:
-    """Normalized provider filter when ``--source`` names one (nvidia/openai/...), else ``""``."""
+    """Normalized provider filter when ``--source`` names one (vendorq/openai/...), else ``""``."""
     value = source_filter.strip().lower()
     return value if value in _PROVIDER_FILTER_VALUES else ""
 
@@ -209,11 +209,11 @@ class GitHubSource(SkillSource):
         # skips "."/"_" directories, so both entries point at the inner paths.
         {"repo": "openai/skills", "path": "skills/.curated/"},
         {"repo": "openai/skills", "path": "skills/.system/"},
-        {"repo": "anthropics/skills", "path": "skills/"},
-        {"repo": "huggingface/skills", "path": "skills/"},
-        # NVIDIA-verified skills (CUDA-X, NeMo, cuOpt, ...), each with a signed skill.oms.sig
+        {"repo": "vendoras/skills", "path": "skills/"},
+        {"repo": "vendorm/skills", "path": "skills/"},
+        # VENDORQ-verified skills (CUDA-X, NeMo, cuOpt, ...), each with a signed skill.oms.sig
         # + governance card; `trusted` via tools/skills_guard.py::TRUSTED_REPOS.
-        {"repo": "NVIDIA/skills", "path": "skills/"},
+        {"repo": "VENDORQ/skills", "path": "skills/"},
         # Vendor-maintained skills for their own products; they replaced our copied
         # weights-and-biases / qdrant / pinecone / notion / airtable / shopify optional skills.
         {"repo": "wandb/skills", "path": "skills/"},
@@ -545,7 +545,7 @@ class GitHubSource(SkillSource):
             skill_dirs.append(path[: -len("SKILL.md")].rstrip("/"))
         # A single-skill repo may keep it in a generic dir (``skills/SKILL.md``) no slug matches; a lone
         # NAMED dir (``skills/bar``) is another skill, and a lone root SKILL.md is ``_find_repo_root_skill``'s.
-        return f"{repo}/{skill_dirs[0]}" if skill_dirs in (["skills"], [".agents/skills"], [".claude/skills"]) else None
+        return f"{repo}/{skill_dirs[0]}" if skill_dirs in (["skills"], [".agents/skills"], [".vendorb/skills"]) else None
 
     def _find_repo_root_skill(self, repo: str) -> Optional[str]:
         """Identifier for a single-skill repo whose ``SKILL.md`` sits at the repo ROOT (no skill

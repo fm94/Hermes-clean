@@ -25,7 +25,7 @@ def test_session_id_env_uses_provided_id():
     custom_id = "20260511_120000_abc12345"
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         session_id=custom_id,
         quiet_mode=True,
         skip_context_files=True,

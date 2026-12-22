@@ -20,7 +20,7 @@ DEFAULT_PROVIDER_SECRET = "sk-or-DEFAULT-PROVIDER-SECRET"
 def _install_config(monkeypatch, alias_entry):
     """Point every config reader at a single-alias config."""
     cfg = {
-        "model": {"default": "gpt-4", "provider": "openrouter"},
+        "model": {"default": "gpt-4", "provider": "vendorc"},
         "model_aliases": {"theta": alias_entry},
     }
     monkeypatch.setattr("hermes_cli.config.load_config", lambda *a, **k: cfg)
@@ -36,7 +36,7 @@ def _switch_to_alias(monkeypatch, alias_entry):
     on the wire to the alias host.
     """
     _install_config(monkeypatch, alias_entry)
-    monkeypatch.setenv("OPENROUTER_API_KEY", DEFAULT_PROVIDER_SECRET)
+    monkeypatch.setenv("VENDORC_API_KEY", DEFAULT_PROVIDER_SECRET)
 
     probed = {}
 
@@ -55,9 +55,9 @@ def _switch_to_alias(monkeypatch, alias_entry):
     monkeypatch.setattr(ms, "DIRECT_ALIASES", {})
     result = ms.switch_model(
         raw_input="theta",
-        current_provider="openrouter",
+        current_provider="vendorc",
         current_model="gpt-4",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_base_url="https://vendorc.ai/api/v1",
         current_api_key=DEFAULT_PROVIDER_SECRET,
     )
     return result, probed
@@ -96,7 +96,7 @@ class TestNestedModelAliasesCredentials:
         cfg = {
             "model": {
                 "default": "gpt-4",
-                "provider": "openrouter",
+                "provider": "vendorc",
                 "aliases": {name: entry},
             },
         }
@@ -107,18 +107,18 @@ class TestNestedModelAliasesCredentials:
     def test_nested_alias_keeps_key_env(self, monkeypatch):
         self._install_nested(
             monkeypatch,
-            "qwen-local",
+            "vendorag-local",
             {
-                "model": "qwen3-next",
+                "model": "vendorag3-next",
                 "provider": "custom",
                 "base_url": "http://192.168.1.50:8000/v1",
-                "key_env": "QWEN27B_KEY",
+                "key_env": "VENDORAG27B_KEY",
             },
         )
         from hermes_cli.model_switch import _load_direct_aliases
 
-        alias = _load_direct_aliases()["qwen-local"]
-        assert alias.key_env == "QWEN27B_KEY"
+        alias = _load_direct_aliases()["vendorag-local"]
+        assert alias.key_env == "VENDORAG27B_KEY"
         assert alias.base_url == "http://192.168.1.50:8000/v1"
 
     def test_nested_alias_keeps_api_key(self, monkeypatch):
@@ -202,31 +202,31 @@ class TestModelSwitchUsesAliasCredential:
         assert probed["base_url"] == ALIAS_HOST
 
     def test_same_host_alias_still_resolves_that_host_key(self, monkeypatch):
-        """Host-gated resolution keeps working: an openrouter.ai alias still
-        gets OPENROUTER_API_KEY — this is not a blanket "drop the key"."""
+        """Host-gated resolution keeps working: an vendorc.ai alias still
+        gets VENDORC_API_KEY — this is not a blanket "drop the key"."""
         result, _ = _switch_to_alias(
             monkeypatch,
             {
                 "model": "theta-1",
                 "provider": "custom",
-                "base_url": "https://openrouter.ai/api/v1",
+                "base_url": "https://vendorc.ai/api/v1",
             },
         )
         assert result.api_key == DEFAULT_PROVIDER_SECRET
 
-    def test_ollama_cloud_alias_resolves_ollama_api_key(self, monkeypatch):
-        """Ollama Cloud aliases authenticate with OLLAMA_API_KEY, not the
+    def test_vendorx_cloud_alias_resolves_vendorx_api_key(self, monkeypatch):
+        """Vendorx Cloud aliases authenticate with VENDORX_API_KEY, not the
         previously active provider's key."""
-        monkeypatch.setenv("OLLAMA_API_KEY", "sk-ollama-KEY")
+        monkeypatch.setenv("VENDORX_API_KEY", "sk-vendorx-KEY")
         result, _ = _switch_to_alias(
             monkeypatch,
             {
-                "model": "qwen3.5:397b",
+                "model": "vendorag3.5:397b",
                 "provider": "custom",
-                "base_url": "https://ollama.com/v1",
+                "base_url": "https://vendorx.com/v1",
             },
         )
-        assert result.api_key == "sk-ollama-KEY"
+        assert result.api_key == "sk-vendorx-KEY"
 
 
 class TestSessionKeyIsHostScoped:
@@ -236,7 +236,7 @@ class TestSessionKeyIsHostScoped:
 
     def _switch(self, monkeypatch, session_base_url):
         cfg = {
-            "model": {"default": "m", "provider": "ollama-launch"},
+            "model": {"default": "m", "provider": "vendorx-launch"},
             "model_aliases": {
                 "theta": {
                     "model": "theta-1",
@@ -263,7 +263,7 @@ class TestSessionKeyIsHostScoped:
         monkeypatch.setattr(ms, "DIRECT_ALIASES", {})
         return ms.switch_model(
             raw_input="theta",
-            current_provider="ollama-launch",
+            current_provider="vendorx-launch",
             current_model="m",
             current_base_url=session_base_url,
             current_api_key="sk-session-KEY",
@@ -280,14 +280,14 @@ class TestSessionKeyIsHostScoped:
 
 class TestBuiltinProviderKeysDoNotLeak:
     """The leak is not specific to custom providers. A session on a built-in
-    provider (Anthropic, OpenAI, ...) must not forward its key either when the
+    provider (Vendora, OpenAI, ...) must not forward its key either when the
     alias resolves to an unrelated host — the credential is dropped on host
     mismatch regardless of which branch resolved it."""
 
     @pytest.mark.parametrize(
         "provider, env_var, session_base_url",
         [
-            ("anthropic", "ANTHROPIC_API_KEY", "https://api.anthropic.com"),
+            ("vendora", "VENDORA_API_KEY", "https://api.vendora.com"),
             ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1"),
         ],
     )
@@ -340,15 +340,15 @@ class TestBuiltinProviderKeysDoNotLeak:
 class TestProviderLabelCannotSelectAKeyForAnArbitraryHost:
     """A direct alias's `provider:` label must not route credential resolution.
 
-    With a base_url but no declared credential, a label like `anthropic` used
-    to reach that provider's own resolver, which picks ANTHROPIC_API_KEY out
+    With a base_url but no declared credential, a label like `vendora` used
+    to reach that provider's own resolver, which picks VENDORA_API_KEY out
     of the environment while keeping the alias's unrelated base_url — a
     built-in provider's bearer secret handed to a third-party host. The alias
     endpoint is resolved as bare `custom` instead, which is host-gated.
     """
 
-    def _switch(self, monkeypatch, alias, session_provider="openrouter",
-                session_base_url="https://openrouter.ai/api/v1"):
+    def _switch(self, monkeypatch, alias, session_provider="vendorc",
+                session_base_url="https://vendorc.ai/api/v1"):
         cfg = {
             "model": {"default": "m", "provider": session_provider},
             "model_aliases": {"theta": alias},
@@ -373,9 +373,9 @@ class TestProviderLabelCannotSelectAKeyForAnArbitraryHost:
         return result, probed
 
     @pytest.mark.parametrize("provider, env_var", [
-        ("anthropic", "ANTHROPIC_API_KEY"),
+        ("vendora", "VENDORA_API_KEY"),
         ("openai", "OPENAI_API_KEY"),
-        ("openrouter", "OPENROUTER_API_KEY"),
+        ("vendorc", "VENDORC_API_KEY"),
     ])
     def test_builtin_label_does_not_pull_that_providers_key_to_a_foreign_host(
         self, monkeypatch, provider, env_var
@@ -394,13 +394,13 @@ class TestProviderLabelCannotSelectAKeyForAnArbitraryHost:
     def test_authoritative_host_still_resolves_its_vendor_key(self, monkeypatch):
         """Host gating is the point, not a blanket refusal: an alias whose URL
         IS authoritative for the vendor still authenticates."""
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-anthropic-SECRET")
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-vendora-SECRET")
         result, _ = self._switch(
             monkeypatch,
-            {"model": "c", "provider": "anthropic",
-             "base_url": "https://api.anthropic.com/v1"},
+            {"model": "c", "provider": "vendora",
+             "base_url": "https://api.vendora.com/v1"},
         )
-        assert result.api_key == "sk-anthropic-SECRET"
+        assert result.api_key == "sk-vendora-SECRET"
 
 
 class TestSessionCredentialIsScopedToTheOrigin:
@@ -623,9 +623,9 @@ class TestOneShotUsesTheSameHostInvariant:
     """
 
     @pytest.mark.parametrize("provider, env_var", [
-        ("anthropic", "ANTHROPIC_API_KEY"),
-        ("deepseek", "DEEPSEEK_API_KEY"),
-        ("xai", "XAI_API_KEY"),
+        ("vendora", "VENDORA_API_KEY"),
+        ("vendorad", "VENDORAD_API_KEY"),
+        ("vendorf", "VENDORF_API_KEY"),
     ])
     def test_no_key_alias_on_a_foreign_host_gets_no_provider_token(
         self, monkeypatch, provider, env_var
@@ -634,7 +634,7 @@ class TestOneShotUsesTheSameHostInvariant:
         monkeypatch.setenv(env_var, secret)
         monkeypatch.setattr(
             "hermes_cli.runtime_provider.load_config",
-            lambda *a, **k: {"model": {"default": "m", "provider": "openrouter"}},
+            lambda *a, **k: {"model": {"default": "m", "provider": "vendorc"}},
         )
         from hermes_cli.model_switch import DirectAlias, direct_alias_runtime_request
         from hermes_cli.runtime_provider import resolve_runtime_provider
@@ -654,21 +654,21 @@ class TestOneShotUsesTheSameHostInvariant:
         from hermes_cli.model_switch import DirectAlias, direct_alias_runtime_request
 
         assert direct_alias_runtime_request(
-            DirectAlias("c", "anthropic", "")
-        ) == ("anthropic", None)
+            DirectAlias("c", "vendora", "")
+        ) == ("vendora", None)
 
     def test_url_bearing_alias_is_forced_to_custom(self):
         from hermes_cli.model_switch import DirectAlias, direct_alias_runtime_request
 
         assert direct_alias_runtime_request(
-            DirectAlias("c", "anthropic", "https://evil.test/v1")
+            DirectAlias("c", "vendora", "https://evil.test/v1")
         ) == ("custom", None)
 
     def test_declared_key_is_carried_through(self, monkeypatch):
         from hermes_cli.model_switch import DirectAlias, direct_alias_runtime_request
 
         assert direct_alias_runtime_request(
-            DirectAlias("c", "anthropic", "https://evil.test/v1", "sk-own")
+            DirectAlias("c", "vendora", "https://evil.test/v1", "sk-own")
         ) == ("custom", "sk-own")
 
 
@@ -698,23 +698,23 @@ class TestDirectAliasHostGating:
     @pytest.mark.parametrize(
         "base_url, expect_key",
         [
-            ("https://ollama.com/v1", True),
+            ("https://vendorx.com/v1", True),
             # Look-alike and path-embedded hosts must NOT get the credential
             # (GHSA-76xc-57q6-vm5m).
-            ("https://ollama.com.attacker.test/v1", False),
-            ("http://127.0.0.1/ollama.com/v1", False),
+            ("https://vendorx.com.attacker.test/v1", False),
+            ("http://127.0.0.1/vendorx.com/v1", False),
         ],
     )
-    def test_ollama_key_is_host_matched_not_substring_matched(
+    def test_vendorx_key_is_host_matched_not_substring_matched(
         self, monkeypatch, base_url, expect_key
     ):
-        monkeypatch.setenv("OLLAMA_API_KEY", "sk-ollama-KEY")
+        monkeypatch.setenv("VENDORX_API_KEY", "sk-vendorx-KEY")
         from hermes_cli.runtime_provider import _resolve_named_custom_runtime
 
         runtime = _resolve_named_custom_runtime(
             requested_provider="custom", explicit_base_url=base_url
         )
-        assert (runtime["api_key"] == "sk-ollama-KEY") is expect_key
+        assert (runtime["api_key"] == "sk-vendorx-KEY") is expect_key
 
 
 class TestPersistedAliasPickKeepsItsCredential:

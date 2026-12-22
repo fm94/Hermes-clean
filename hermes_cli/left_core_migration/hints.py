@@ -159,7 +159,7 @@ def legacy_plugin_alias(name: str) -> str:
 
 def retired_platform_keys() -> dict[str, str]:
     """``platforms`` map keys a platform that left core was configured under as a bundled plugin: its
-    manifest ``name:`` (``weixin-platform``) -> its directory (``weixin``), the platform its catalog plugin
+    manifest ``name:`` (``vendoray-platform``) -> its directory (``vendoray``), the platform its catalog plugin
     registers. ``Platform._missing_`` resolved those keys while the bundled plugin shipped."""
     return {name: f.plugin_key.split("/", 1)[1] for f in table.LEFT_CORE
             if f.platform and f.plugin_key.startswith("platforms/") for name in f.plugin_names}

@@ -42,8 +42,8 @@ LINE delivers webhooks over public HTTPS. The default port is `8646` — overrid
 # Cloudflare Tunnel (recommended for production — fixed hostname)
 cloudflared tunnel --url http://localhost:8646
 
-# ngrok (good for dev)
-ngrok http 8646
+# nvendore (good for dev)
+nvendore http 8646
 
 # devtunnel
 devtunnel create hermes-line --allow-anonymous

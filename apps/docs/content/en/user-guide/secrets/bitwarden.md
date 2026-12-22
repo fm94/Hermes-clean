@@ -27,7 +27,7 @@ In the [Bitwarden web app](https://vault.bitwarden.com) (or [vault.bitwarden.eu]
 
 1. Switch to **Secrets Manager** from the product switcher.
 2. Create or pick a **Project** (e.g. "Hermes keys").
-3. Add your provider keys as secrets. The secret **Name** becomes the environment variable name — use `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, etc.
+3. Add your provider keys as secrets. The secret **Name** becomes the environment variable name — use `VENDORC_API_KEY`, `VENDORA_API_KEY`, etc.
 4. **Machine accounts → New machine account → My Hermes machine** → **Projects** tab → grant Read access to your project.
 5. **Access tokens** tab → **Create access token** → **Never** expires (or pick a date) → copy the token (starts with `0.`). Bitwarden cannot retrieve it again — keep the copy.
 

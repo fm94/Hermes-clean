@@ -453,7 +453,7 @@ class TestGenerateErrors:
         assert result["error_type"] == "empty_response"
 
     def test_url_download_failure_falls_back_to_bare_url(self):
-        """Mirror of xAI behaviour — if local cache fails, return the URL."""
+        """Mirror of vendorf behaviour — if local cache fails, return the URL."""
         import requests as req_lib
         from plugins.image_gen.krea import KreaImageGenProvider
 

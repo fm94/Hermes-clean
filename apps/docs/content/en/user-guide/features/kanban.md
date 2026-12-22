@@ -693,10 +693,10 @@ Pin a task's worker to a specific model (and optionally provider), independent o
 ```bash
 # At creation
 hermes kanban create "hard refactor" --assignee coder \
-    --model claude-opus-4.6 --provider anthropic
+    --model vendorb-opus-4.6 --provider vendora
 
 # Or later — takes effect on the next dispatch
-hermes kanban set-model t_abcd claude-opus-4.6 --provider anthropic
+hermes kanban set-model t_abcd vendorb-opus-4.6 --provider vendora
 hermes kanban set-model t_abcd none    # clear the override
 ```
 

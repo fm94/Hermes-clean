@@ -122,7 +122,7 @@ ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 ```bash
 # 包含软件
 - Ubuntu 22.04 LTS
-- NVIDIA drivers (latest)
+- VENDORQ drivers (latest)
 - CUDA 12.x
 - cuDNN 8.x
 - NCCL (for multi-GPU)
@@ -136,7 +136,7 @@ ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 
 ```bash
 # 检查 GPU
-nvidia-smi
+vendorq-smi
 
 # 检查 PyTorch
 python -c "import torch; print(torch.cuda.is_available())"
@@ -435,8 +435,8 @@ torch.save({
 ### 概述
 
 高性能 Slurm 集群，具备：
-- 16-512 个 NVIDIA H100 或 B200 GPU
-- NVIDIA Quantum-2 400 Gb/s InfiniBand
+- 16-512 个 VENDORQ H100 或 B200 GPU
+- VENDORQ Quantum-2 400 Gb/s InfiniBand
 - GPUDirect RDMA，速率 3200 Gb/s
 - 预装分布式 ML 栈
 

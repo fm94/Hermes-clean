@@ -247,7 +247,7 @@ Console commands (editor console, backtick):
 | `ModelContextProtocol.StartServer [port]` | Start server (optional port override) |
 | `ModelContextProtocol.StopServer` | Stop server, close all sessions |
 | `ModelContextProtocol.RefreshTools` | Re-poll toolset providers — run after authoring/hot-reload/Game-Feature activation |
-| `ModelContextProtocol.GenerateClientConfig <Client\|All>` | Write client config files (ClaudeCode/Cursor/VSCode/Gemini/Codex) — NOT used for Hermes |
+| `ModelContextProtocol.GenerateClientConfig <Client\|All>` | Write client config files (VendorbCode/Cursor/VSCode/Vendord/Codex) — NOT used for Hermes |
 
 Command-line flags for launching the editor pre-configured:
 `-ModelContextProtocolStartServer` (force start regardless of preference),
@@ -328,7 +328,7 @@ Conventions that matter (they generate the schema the agent sees):
   `print()`/stdout go to the UE log, not back over MCP.
 
 After authoring: `ModelContextProtocol.RefreshTools` in the editor console,
-then re-`list_toolsets` from Hermes. Users on Claude Code can scaffold with
+then re-`list_toolsets` from Hermes. Users on Vendorb Code can scaffold with
 the `create-toolset` skill from Epic's `unreal-mcp` plugin pack; the
 conventions above still apply.
 

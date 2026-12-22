@@ -185,7 +185,7 @@ class TestGatewayLifecyclePattern:
         "restart the server application",
         "hermes cron list",
         "hermes update",
-        "hermes config set model claude",
+        "hermes config set model vendorb",
         "echo 'just a normal cron job'",
         "run the backup script",
         "gateway is running fine",

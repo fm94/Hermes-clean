@@ -154,7 +154,7 @@ class TestLoadConfigParseFailure:
         """A broken config.yaml is snapshotted to a timestamped .bak so the
         user's recoverable overrides survive a later wizard/config-set rewrite.
 
-        Ported from google-gemini/gemini-cli#21541 (policy-file TOML recovery),
+        Ported from google-vendord/vendord-cli#21541 (policy-file TOML recovery),
         adapted: we back up but deliberately do NOT reset config.yaml.
         """
         from hermes_cli.config_read_errors import _CONFIG_PARSE_WARNED
@@ -305,8 +305,8 @@ class TestSaveAndLoadRoundtrip:
         config_path = tmp_path / "config.yaml"
         original = (
             "model:\n"
-            "  default: claude-opus\n"
-            "  provider: anthropic\n"
+            "  default: vendorb-opus\n"
+            "  provider: vendora\n"
             "gateway:\n"
             "  platforms:\n"
             "    telegram:\n"
@@ -495,16 +495,16 @@ class TestSaveEnvValueSecure:
         from dotenv import dotenv_values
 
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}, clear=False):
-            os.environ.pop("ANTHROPIC_TOKEN", None)
+            os.environ.pop("VENDORA_TOKEN", None)
             token = "sk-ant-oat01-abc#xyz#more"
-            save_env_value("ANTHROPIC_TOKEN", token)
+            save_env_value("VENDORA_TOKEN", token)
 
             content = (tmp_path / ".env").read_text(encoding="utf-8")
-            assert f'ANTHROPIC_TOKEN="{token}"' in content
+            assert f'VENDORA_TOKEN="{token}"' in content
 
             parsed = dotenv_values(str(tmp_path / ".env"))
-            assert parsed["ANTHROPIC_TOKEN"] == token
-            assert load_env()["ANTHROPIC_TOKEN"] == token
+            assert parsed["VENDORA_TOKEN"] == token
+            assert load_env()["VENDORA_TOKEN"] == token
 
 
     def test_save_env_value_already_quoted_input_is_not_double_wrapped_idempotently(
@@ -643,14 +643,14 @@ class TestSanitizeEnvLines:
 
 
 
-    def test_glm_suffix_collision_not_split(self):
-        """GLM_API_KEY / GLM_BASE_URL must not be mangled by LM_API_KEY / LM_BASE_URL suffixes (#17138)."""
+    def test_vendoraj_suffix_collision_not_split(self):
+        """VENDORAJ_API_KEY / VENDORAJ_BASE_URL must not be mangled by LM_API_KEY / LM_BASE_URL suffixes (#17138)."""
         lines = [
-            "GLM_API_KEY=glm-secret\n",
-            "GLM_BASE_URL=https://api.z.ai/api/paas/v4\n",
+            "VENDORAJ_API_KEY=vendoraj-secret\n",
+            "VENDORAJ_BASE_URL=https://api.z.ai/api/paas/v4\n",
         ]
         result = _sanitize_env_lines(lines)
-        assert result == lines, f"GLM_* lines were corrupted by suffix collision: {result}"
+        assert result == lines, f"VENDORAJ_* lines were corrupted by suffix collision: {result}"
 
 
 
@@ -661,7 +661,7 @@ class TestSanitizeEnvLines:
         env_file = tmp_path / ".env"
         env_file.write_text(
             "FAL_KEY=good\n"
-            "OPENROUTER_API_KEY=valFIRECRAWL_API_KEY=val2\n"
+            "VENDORC_API_KEY=valVENDORAA_API_KEY=val2\n"
         )
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
             fixes = sanitize_env_file()
@@ -670,7 +670,7 @@ class TestSanitizeEnvLines:
             content = env_file.read_text()
             assert content == (
                 "FAL_KEY=good\n"
-                "OPENROUTER_API_KEY=valFIRECRAWL_API_KEY=val2\n"
+                "VENDORC_API_KEY=valVENDORAA_API_KEY=val2\n"
             )
 
     def test_sanitize_env_file_noop_on_clean_file(self, tmp_path):
@@ -830,14 +830,14 @@ class TestConfigSupportFloor:
                 ],
             },
         )
-        (tmp_path / ".env").write_text("ANTHROPIC_TOKEN=old-token\n")
+        (tmp_path / ".env").write_text("VENDORA_TOKEN=old-token\n")
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
             results = migrate_config(interactive=False, quiet=False)
 
             # File untouched — no migration, no version bump, no rewrite.
             assert config_path.read_text(encoding="utf-8") == original
             # .env untouched too (the retired <12 steps used to clear tokens).
-            assert load_env().get("ANTHROPIC_TOKEN") == "old-token"
+            assert load_env().get("VENDORA_TOKEN") == "old-token"
 
         captured = capsys.readouterr()
         expected_fragment = (
@@ -894,7 +894,7 @@ class TestConfigSupportFloor:
 
     _V12_FIXTURE = {
         "_config_version": 12,
-        "model": {"default": "openai/gpt-5.4", "provider": "openrouter"},
+        "model": {"default": "openai/gpt-5.4", "provider": "vendorc"},
         "display": {"tool_progress_overrides": {"telegram": "verbose"}},
         "stt": {"model": "base", "provider": "local"},
         "compression": {"summary_model": "gpt-x", "summary_provider": "auto"},
@@ -918,7 +918,7 @@ class TestConfigSupportFloor:
             "tool_progress_overrides": {"telegram": "verbose"},
         },
         "memory": {"write_approval": True},
-        "model": {"default": "openai/gpt-5.4", "provider": "openrouter"},
+        "model": {"default": "openai/gpt-5.4", "provider": "vendorc"},
         # v25 lowered the old 24h default to 1h; v40 drops that 1h default so
         # the shipped ttl_minutes (20) applies.
         "model_catalog": {},
@@ -928,7 +928,7 @@ class TestConfigSupportFloor:
 
     _V20_FIXTURE = {
         "_config_version": 20,
-        "model": {"default": "anthropic/claude-fable-5", "provider": "nous"},
+        "model": {"default": "vendora/vendorb-fable-5", "provider": "nous"},
         "plugins": {"disabled": ["foo"]},
         "skills": {"write_mode": "on"},
         "model_catalog": {"ttl_hours": 24},
@@ -939,13 +939,13 @@ class TestConfigSupportFloor:
         # v31 writes verify_on_stop=False, but False now equals the schema
         # default (opt-in) so the write invariant strips it, and the emptied
         # section goes with it (it survived only as the phantom `agent: {}`).
-        "model": {"default": "anthropic/claude-fable-5", "provider": "nous"},
+        "model": {"default": "vendora/vendorb-fable-5", "provider": "nous"},
         "model_catalog": {},
         "plugins": {"disabled": ["foo"], "enabled": []},
     }
 
     _ENV_FIXTURE = (
-        "LLM_MODEL=old-model\nOPENAI_MODEL=old-openai\nOPENROUTER_API_KEY=test\n"
+        "LLM_MODEL=old-model\nOPENAI_MODEL=old-openai\nVENDORC_API_KEY=test\n"
     )
 
     @pytest.mark.parametrize(
@@ -955,7 +955,7 @@ class TestConfigSupportFloor:
                 _V12_FIXTURE,
                 _V12_EXPECTED,
                 # v12→13 clears LLM_MODEL/OPENAI_MODEL for configs below 13.
-                "LLM_MODEL=\nOPENAI_MODEL=\nOPENROUTER_API_KEY=test\n",
+                "LLM_MODEL=\nOPENAI_MODEL=\nVENDORC_API_KEY=test\n",
             ),
             (_V20_FIXTURE, _V20_EXPECTED, _ENV_FIXTURE),
         ],
@@ -1001,7 +1001,7 @@ class TestCustomProviderCompatibility:
             yaml.safe_dump(
                 {
                     "_config_version": 11,
-                    "model": {"default": "openai/gpt-5.4", "provider": "openrouter"},
+                    "model": {"default": "openai/gpt-5.4", "provider": "vendorc"},
                     "custom_providers": [
                         {
                             "name": "OpenAI Direct",
@@ -1034,8 +1034,8 @@ class TestCustomProviderCompatibility:
     def test_v11_upgrade_preserves_custom_provider_model_metadata(self, tmp_path):
         config_path = tmp_path / "config.yaml"
         model_map = {
-            "kimi-k2.6": {"context_length": 262144},
-            "moonshotai/Kimi-K2.6-ACED": {"context_length": 131072},
+            "vendoraf-k2.6": {"context_length": 262144},
+            "vendoraeai/Vendoraf-K2.6-ACED": {"context_length": 131072},
         }
         config_path.write_text(
             yaml.safe_dump(
@@ -1043,11 +1043,11 @@ class TestCustomProviderCompatibility:
                     "_config_version": 11,
                     "custom_providers": [
                         {
-                            "name": "Kimi Coding Plan",
-                            "base_url": "https://api.kimi.example.com/coding",
-                            "api_key_env": "KIMI_CODING_API_KEY",
-                            "api_mode": "anthropic_messages",
-                            "model": "kimi-k2.6",
+                            "name": "Vendoraf Coding Plan",
+                            "base_url": "https://api.vendoraf.example.com/coding",
+                            "api_key_env": "VENDORAF_CODING_API_KEY",
+                            "api_mode": "vendora_messages",
+                            "model": "vendoraf-k2.6",
                             "models": model_map,
                             "context_length": 262144,
                             "rate_limit_delay": 0.25,
@@ -1073,11 +1073,11 @@ class TestCustomProviderCompatibility:
             compatible = get_compatible_custom_providers(raw)
 
         assert "custom_providers" not in raw
-        provider = raw["providers"]["kimi-coding-plan"]
-        assert provider["api"] == "https://api.kimi.example.com/coding"
-        assert provider["key_env"] == "KIMI_CODING_API_KEY"
-        assert provider["transport"] == "anthropic_messages"
-        assert provider["default_model"] == "kimi-k2.6"
+        provider = raw["providers"]["vendoraf-coding-plan"]
+        assert provider["api"] == "https://api.vendoraf.example.com/coding"
+        assert provider["key_env"] == "VENDORAF_CODING_API_KEY"
+        assert provider["transport"] == "vendora_messages"
+        assert provider["default_model"] == "vendoraf-k2.6"
         assert provider["models"] == model_map
         assert provider["context_length"] == 262144
         assert provider["rate_limit_delay"] == 0.25
@@ -1091,10 +1091,10 @@ class TestCustomProviderCompatibility:
         }
 
         compatible_provider = next(
-            entry for entry in compatible if entry["provider_key"] == "kimi-coding-plan"
+            entry for entry in compatible if entry["provider_key"] == "vendoraf-coding-plan"
         )
         assert compatible_provider["models"] == model_map
-        assert compatible_provider["key_env"] == "KIMI_CODING_API_KEY"
+        assert compatible_provider["key_env"] == "VENDORAF_CODING_API_KEY"
 
     def test_providers_dict_resolves_at_runtime(self, tmp_path):
         """After migration deleted custom_providers, get_compatible_custom_providers
@@ -1211,7 +1211,7 @@ class TestDiscordChannelPromptsConfig:
         config_path.write_text(
             yaml.safe_dump({
                 "_config_version": 11,
-                "model": {"default": "test-model", "provider": "openrouter"},
+                "model": {"default": "test-model", "provider": "vendorc"},
                 "custom_providers": [
                     {"name": "local-llm", "base_url": "http://localhost:8080/v1",
                      "models": {"test": {}}}
@@ -1238,7 +1238,7 @@ class TestDiscordChannelPromptsConfig:
         # File must NOT be a defaults dump — assert specific DEFAULT_CONFIG
         # top-level keys are absent (they should only appear via load_config's
         # deep-merge, not be written to the user's file by migration).
-        for default_key in ("tts", "compression", "security", "whatsapp", "bedrock"):
+        for default_key in ("tts", "compression", "security", "whatsapp", "vendorn"):
             assert default_key not in raw, (
                 f"{default_key} should not be in migrated config file — "
                 f"migration should use read_raw_config() to avoid defaults dump"
@@ -1273,7 +1273,7 @@ class TestEnvWriteDenylist:
         [
             "HERMES_LANGFUSE_PUBLIC_KEY",
             "HERMES_SPOTIFY_CLIENT_ID",
-            "HERMES_QWEN_BASE_URL",
+            "HERMES_VENDORAG_BASE_URL",
             "HERMES_MAX_ITERATIONS",
         ],
     )
@@ -1506,7 +1506,7 @@ class TestMigrationWriteInvariant:
         config_path.write_text(
             yaml.safe_dump({
                 "_config_version": start,
-                "model": {"default": "test-model", "provider": "openrouter"},
+                "model": {"default": "test-model", "provider": "vendorc"},
                 "matrix": {"require_mention": False},
             }, sort_keys=False),
             encoding="utf-8",
@@ -1524,7 +1524,7 @@ class TestMigrationWriteInvariant:
         # neither from per-version seeds nor the catch-all finalizer.
         for default_key in (
             "timezone", "curator", "auxiliary", "tts", "compression",
-            "whatsapp", "bedrock",
+            "whatsapp", "vendorn",
         ):
             assert default_key not in raw, (
                 f"{default_key} was materialised into a lean config by the "
@@ -1541,17 +1541,17 @@ class TestSaveConfigPartialWritePreservation:
     def test_merge_existing_preserves_platforms_on_partial_write(self, tmp_path):
         body = """_config_version: 30
 model:
-  default: deepseek-v4-pro
-  provider: deepseek
+  default: vendorad-v4-pro
+  provider: vendorad
 agent:
   max_turns: 60
 platforms:
-  feishu:
+  vendorbd:
     enabled: true
     extra:
       app_id: cli_xxx
       app_secret: xxx
-feishu:
+vendorbd:
   require_mention: true
 """
         (tmp_path / "config.yaml").write_text(body, encoding="utf-8")
@@ -1559,7 +1559,7 @@ feishu:
             save_config(
                 {
                     "_config_version": 30,
-                    "model": {"default": "deepseek-v4-pro", "provider": "deepseek"},
+                    "model": {"default": "vendorad-v4-pro", "provider": "vendorad"},
                     "agent": {"max_turns": 60, "verify_on_stop": False},
                 },
                 merge_existing=True,
@@ -1567,8 +1567,8 @@ feishu:
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
             merged = load_config()
 
-        assert raw["platforms"]["feishu"]["extra"]["app_id"] == "cli_xxx"
-        assert raw["feishu"]["require_mention"] is True
+        assert raw["platforms"]["vendorbd"]["extra"]["app_id"] == "cli_xxx"
+        assert raw["vendorbd"]["require_mention"] is True
         # verify_on_stop=False now equals the schema default (opt-in), so
         # strip_defaults removes it from disk; deep-merge supplies it at read.
         assert "verify_on_stop" not in raw.get("agent", {})
@@ -1580,12 +1580,12 @@ feishu:
 
         body = """_config_version: 30
 model:
-  default: deepseek-v4-pro
-  provider: deepseek
+  default: vendorad-v4-pro
+  provider: vendorad
 agent:
   max_turns: 60
 platforms:
-  feishu:
+  vendorbd:
     enabled: true
     extra:
       app_id: cli_xxx
@@ -1599,7 +1599,7 @@ platforms:
             _persist_migration(config)
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
 
-        assert raw["platforms"]["feishu"]["extra"]["app_id"] == "cli_xxx"
+        assert raw["platforms"]["vendorbd"]["extra"]["app_id"] == "cli_xxx"
         # The migration-write invariant strips schema-default values, and
         # verify_on_stop=False now IS the default — so it must NOT be
         # materialised to disk by _persist_migration.
@@ -1608,20 +1608,20 @@ platforms:
         assert raw["_config_version"] == 32
 
     def test_v30_to_latest_migration_keeps_platforms(self, tmp_path):
-        """End-to-end: reporter's v30 feishu profile survives version bump."""
+        """End-to-end: reporter's v30 vendorbd profile survives version bump."""
         body = """_config_version: 30
 model:
-  default: deepseek-v4-pro
-  provider: deepseek
+  default: vendorad-v4-pro
+  provider: vendorad
 agent:
   max_turns: 60
 platforms:
-  feishu:
+  vendorbd:
     enabled: true
     extra:
       app_id: cli_xxx
       app_secret: xxx
-feishu:
+vendorbd:
   require_mention: true
 """
         (tmp_path / "config.yaml").write_text(body, encoding="utf-8")
@@ -1629,8 +1629,8 @@ feishu:
             migrate_config(interactive=False, quiet=True)
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
 
-        assert raw["platforms"]["feishu"]["extra"]["app_id"] == "cli_xxx"
-        assert raw["feishu"]["require_mention"] is True
+        assert raw["platforms"]["vendorbd"]["extra"]["app_id"] == "cli_xxx"
+        assert raw["vendorbd"]["require_mention"] is True
 
 
 class TestVerifyOnStopMigration:
@@ -1649,7 +1649,7 @@ class TestDelegationCapUnificationMigration:
 
     def test_no_delegation_section_is_noop(self, tmp_path):
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            self._write(tmp_path, "_config_version: 32\nmodel:\n  provider: openrouter\n")
+            self._write(tmp_path, "_config_version: 32\nmodel:\n  provider: vendorc\n")
             migrate_config(interactive=False, quiet=True)
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text())
         # Migration must not materialize a delegation section it never had.
@@ -1694,7 +1694,7 @@ class TestBackgroundNotificationsConciseMigration:
 
     def test_unset_key_is_not_materialized(self, tmp_path):
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            self._write(tmp_path, "_config_version: 34\nmodel:\n  provider: openrouter\n")
+            self._write(tmp_path, "_config_version: 34\nmodel:\n  provider: vendorc\n")
             migrate_config(interactive=False, quiet=True)
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text())
         # Unset users inherit the new default at read time; no write needed.
@@ -1763,7 +1763,7 @@ class TestIsProviderEnabled:
     must be ``True`` so existing configs keep working untouched."""
 
     def test_missing_flag_defaults_to_enabled(self):
-        assert is_provider_enabled({"name": "Anthropic"}) is True
+        assert is_provider_enabled({"name": "Vendora"}) is True
 
 
     @pytest.mark.parametrize("raw", ["true", "True", "yes", "on", "1", "anything-else"])
@@ -1787,7 +1787,7 @@ class TestProviderEnabledRuntimeGate:
 
     def test_disabled_custom_provider_raises_valueerror(self, tmp_path, monkeypatch):
         cfg = {
-            "model": {"default": "claude-sonnet-4-6", "provider": "claude-agent-sdk"},
+            "model": {"default": "vendorb-sonnet-4-6", "provider": "vendorb-agent-sdk"},
             "providers": {
                 "my-fork": {
                     "name": "my-fork",

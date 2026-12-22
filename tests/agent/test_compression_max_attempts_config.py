@@ -36,7 +36,7 @@ def _config(max_attempts=None) -> dict:
         "compression": compression,
         "prompt_caching": {"cache_ttl": "5m"},
         "sessions": {},
-        "bedrock": {},
+        "vendorn": {},
     }
 
 
@@ -54,7 +54,7 @@ def _make_agent(monkeypatch, tmp_path: Path, *, max_attempts=None):
         agent = AIAgent(
             base_url="https://chatgpt.com/backend-api/codex",
             api_key="test-key",
-            provider="openai-codex",
+            provider="vendorac",
             model="gpt-5.5",
             enabled_toolsets=[],
             disabled_toolsets=[],

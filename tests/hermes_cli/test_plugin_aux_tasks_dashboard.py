@@ -45,7 +45,7 @@ def _write_home(home: Path, plugins: dict, compression_model: str) -> None:
     # ``side`` follows auxiliary.compression's route only with the operator's task-override grant.
     (home / "config.yaml").write_text(json.dumps({
         "plugins": {"enabled": list(plugins), "entries": {"side": {"llm": {"allow_task_override": True}}}},
-        "auxiliary": {"compression": {"provider": "openrouter", "model": compression_model}},
+        "auxiliary": {"compression": {"provider": "vendorc", "model": compression_model}},
     }))
 
 
@@ -94,7 +94,7 @@ def test_listing_is_per_profile_and_carries_inheritance(two_profile_homes):
     assert side_a["inherit_from"] == "compression" and rows_a["alpha_task"]["inherit_from"] is None
     # Unpinned: own provider stays "auto"; ``effective`` is the base slot of THAT profile.
     assert side_a["provider"] == "auto"
-    assert side_a["effective"] == {"provider": "openrouter", "model": "vendor/model-a", "base_url": ""}
+    assert side_a["effective"] == {"provider": "vendorc", "model": "vendor/model-a", "base_url": ""}
     assert side_b["effective"]["model"] == "vendor/model-b"
 
 
@@ -113,7 +113,7 @@ def test_pin_persists_per_profile_and_is_honored_by_resolution(two_profile_homes
 
     # A base-slot change in B reaches B's plugin slot, never A's.
     with _profile_scope("b"):
-        _apply_model_assignment_sync("auxiliary", "openrouter", "vendor/model-b2", "compression", "", "")
+        _apply_model_assignment_sync("auxiliary", "vendorc", "vendor/model-b2", "compression", "", "")
     assert (_resolved_model("b"), _resolved_model(None)) == ("vendor/model-b2", "vendor/model-a")
 
 
@@ -122,13 +122,13 @@ def test_assignment_reset_and_stale_pins_cover_plugin_tasks(two_profile_homes, m
     monkeypatch.setattr("hermes_cli.config.save_config", lambda cfg: saved.update(cfg))
     cfg: dict = {"auxiliary": {}}
 
-    out = _apply_aux_assignment_sync(cfg, "openrouter", "fast-model", "alpha_task", "", "")
+    out = _apply_aux_assignment_sync(cfg, "vendorc", "fast-model", "alpha_task", "", "")
     assert out["tasks"] == ["alpha_task"]
-    assert cfg["auxiliary"]["alpha_task"] == {"provider": "openrouter", "model": "fast-model"}
+    assert cfg["auxiliary"]["alpha_task"] == {"provider": "vendorc", "model": "fast-model"}
     assert saved["auxiliary"]["alpha_task"]["model"] == "fast-model"
 
     # A pin on a plugin task is a stale pin like any other when main moves elsewhere.
-    assert {"task": "alpha_task", "provider": "openrouter", "model": "fast-model"} in _stale_aux_pins(cfg, "nous")
+    assert {"task": "alpha_task", "provider": "vendorc", "model": "fast-model"} in _stale_aux_pins(cfg, "nous")
 
     # Empty task = broadcast; it must reach the plugin slot too.
     _apply_aux_assignment_sync(cfg, "nous", "hermes-4", "", "", "")
@@ -139,9 +139,9 @@ def test_assignment_reset_and_stale_pins_cover_plugin_tasks(two_profile_homes, m
 
     # Another profile's task is still unknown here — the validation is per-profile, not global.
     with _profile_scope("b"):
-        _apply_aux_assignment_sync({"auxiliary": {}}, "openrouter", "m", "side_task", "", "")
+        _apply_aux_assignment_sync({"auxiliary": {}}, "vendorc", "m", "side_task", "", "")
         with pytest.raises(HTTPException) as exc:
-            _apply_aux_assignment_sync({"auxiliary": {}}, "openrouter", "m", "alpha_task", "", "")
+            _apply_aux_assignment_sync({"auxiliary": {}}, "vendorc", "m", "alpha_task", "", "")
     assert exc.value.status_code == 400 and "unknown auxiliary task" in exc.value.detail
 
 

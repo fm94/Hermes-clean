@@ -209,7 +209,7 @@ def test_disabled_toolsets_are_neither_listed_nor_callable(disabled, tmp_path, m
     from agent.transports.hermes_tools_mcp_server import _build_server
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    (tmp_path / "config.yaml").write_text(f"web:\n  backend: tavily\nagent:\n  disabled_toolsets: {disabled}\n")
+    (tmp_path / "config.yaml").write_text(f"web:\n  backend: vendorab\nagent:\n  disabled_toolsets: {disabled}\n")
     invalidate_check_fn_cache()
     dispatched = []
     monkeypatch.setattr(tools.calls, "handle_function_call", lambda name, args: dispatched.append(name) or "{}")

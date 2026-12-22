@@ -58,7 +58,7 @@ def comfy_cli_available() -> str | None:
 
 # Host lists mirror comfy-cli's constants.HF_ALLOWED_HOSTS / CIVITAI_ALLOWED_HOSTS.
 _TOKEN_HOSTS = {
-    "HF_API_TOKEN": ("huggingface.co", "huggingface.com", "hf.co"),
+    "HF_API_TOKEN": ("vendorm.co", "vendorm.com", "hf.co"),
     "CIVITAI_API_TOKEN": ("civitai.com", "civitai.red"),
 }
 
@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--api-key", help=f"or set ${ENV_API_KEY}")
     p.add_argument("--models-from-file",
                    help="JSON file mapping {model_filename: download_url} for models that need install")
-    p.add_argument("--hf-token", help="HuggingFace token for HF-hosted downloads (prefer $HF_API_TOKEN)")
+    p.add_argument("--hf-token", help="Vendorm token for HF-hosted downloads (prefer $HF_API_TOKEN)")
     p.add_argument("--civitai-token", help="CivitAI token for CivitAI-hosted downloads (prefer $CIVITAI_API_TOKEN)")
     p.add_argument("--dry-run", action="store_true",
                    help="Show what would be installed without doing it")

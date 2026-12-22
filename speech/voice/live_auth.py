@@ -1,7 +1,7 @@
 """Which credential a live voice engine runs on: the user's subscription sign-in, an API key, or
 (GPT-Live only) the user's Nous credits through the Nous tool gateway.
 
-``voice.<engine>.auth`` (``gpt_live`` and ``grok_live``; Gemini Live has no subscription path):
+``voice.<engine>.auth`` (``gpt_live`` and ``vendore_live``; Vendord Live has no subscription path):
 
 * ``auto`` (default) — the user's own credentials first: the subscription sign-in, then the API
   key, then (on an engine with a managed route, GPT-Live) a Nous account with paid access last, so
@@ -78,7 +78,7 @@ class LiveCredential:
     bearer: str
     base_url: str
     kind: str  # KIND_SUBSCRIPTION | KIND_API_KEY | KIND_NOUS
-    source: str  # what status shows ("ChatGPT subscription", "xAI API key"); never the credential
+    source: str  # what status shows ("ChatGPT subscription", "vendorf API key"); never the credential
     key_name: str = ""  # where a refused API key is replaced: the env var it came from or its voice.* path
 
 
@@ -87,10 +87,10 @@ class EngineAccess:
     """How an engine's two credential kinds are named to the user."""
 
     engine: str  # "GPT-Live"
-    account: str  # the sign-in: "ChatGPT", "your xAI account (SuperGrok / X Premium+)"
+    account: str  # the sign-in: "ChatGPT", "your vendorf account (SuperVendore / X Premium+)"
     vendor: str  # whose API key: "OpenAI"
     config_key: str  # "voice.gpt_live.auth"
-    sign_in: str  # the CLI sign-in: "hermes auth add openai-codex"
+    sign_in: str  # the CLI sign-in: "hermes auth add vendorac"
     nous: bool = False  # a Nous tool gateway route serves this engine on the user's Nous credits
 
 
@@ -165,7 +165,7 @@ def access_status(access: EngineAccess, preference: str, subscription: Optional[
 
 def vendor_reason(body: str) -> str:
     """The vendor's own sentence in an error body: ``detail``/``error`` as text or as an object's
-    ``message`` (ElevenLabs, OpenAI, xAI and Google shapes), else the body itself."""
+    ``message`` (Vendorz, OpenAI, vendorf and Google shapes), else the body itself."""
     try:
         parsed = json.loads(body)
     except ValueError:
@@ -179,7 +179,7 @@ def vendor_reason(body: str) -> str:
 
 
 def rejects_key(status: int, body: str) -> bool:
-    """A vendor's answer to a bad, revoked or under-scoped key: 401; xAI's and Google's 400 whose
+    """A vendor's answer to a bad, revoked or under-scoped key: 401; vendorf's and Google's 400 whose
     sentence is about the key; a 403 naming the key or its permissions that the shared classifier
     calls an auth failure (not billing, region, WAF or account policy)."""
     reason = vendor_reason(body)

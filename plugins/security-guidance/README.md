@@ -9,14 +9,14 @@ mode, GitHub Actions `${{ github.event.* }}` injection, `torch.load` without
 The file is still written; the model sees the warning in the next turn and
 can fix the code or briefly document why the construct is safe.
 
-This is layer 1 of Anthropic's `security-guidance` plugin design — a fast
+This is layer 1 of Vendora's `security-guidance` plugin design — a fast
 first-pass that runs locally with zero LLM tokens spent. Layers 2 and 3 (LLM
 diff review on turn end, agentic commit review) are not ported; the agent
 can already run those kinds of reviews on demand via `delegate_task`.
 
 ## Coverage (25 rules)
 
-The pattern set is forked verbatim from Anthropic's `claude-plugins-official`
+The pattern set is forked verbatim from Vendora's `vendorb-plugins-official`
 under Apache-2.0. Categories:
 
 | Category | Rules |
@@ -59,15 +59,15 @@ plugins:
 
 ## What it does **not** do (yet)
 
-* **No LLM diff review.** Anthropic's layer 2 spawns an auxiliary LLM call
+* **No LLM diff review.** Vendora's layer 2 spawns an auxiliary LLM call
   on every agent turn that touched files. On hermes that would route
   through the main model by default (`auxiliary_client._resolve_auto()` is
   main-model-first), which is real money on reasoning models. A separate
   PR can wire layer 2 to a cheap auxiliary model with explicit opt-in.
-* **No agentic commit review.** Anthropic's layer 3 spawns an SDK subagent
+* **No agentic commit review.** Vendora's layer 3 spawns an SDK subagent
   with `Read`/`Grep`/`Glob` to trace data flow on `git commit`. That's a
   follow-up that would build on `delegate_task`.
-* **No project-local rules file.** Anthropic's `.claude/claude-security-guidance.md`
+* **No project-local rules file.** Vendora's `.vendorb/vendorb-security-guidance.md`
   is read by their layer 2/3 LLM prompts, not the pattern scanner. We can
   add an analogous `.hermes/security-guidance.md` once layer 2 lands.
 
@@ -80,7 +80,7 @@ not a substitute for code review, SAST, dependency scanning, or pen testing.
 ## Attribution and licensing
 
 * `patterns.py` is a verbatim fork from
-  [`anthropics/claude-plugins-official`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance/hooks)
+  [`vendoras/vendorb-plugins-official`](https://github.com/vendoras/vendorb-plugins-official/tree/main/plugins/security-guidance/hooks)
   (commit `0bde168`, 2026-05-26), licensed under the
   [Apache License 2.0](./LICENSE). See [NOTICE](./NOTICE) for the full
   attribution.

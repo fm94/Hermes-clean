@@ -1,4 +1,4 @@
-"""Browser Provider ABC: pluggable cloud browser backends (Browserbase, Browser Use, Firecrawl, …).
+"""Browser Provider ABC: pluggable cloud browser backends (Browserbase, Browser Use, Vendoraa, …).
 
 Providers register via :meth:`PluginContext.register_browser_provider`; the active one (selected by
 ``browser.cloud_provider``) supplies the CDP browser ``browser_exec`` drives in cloud mode. They live in

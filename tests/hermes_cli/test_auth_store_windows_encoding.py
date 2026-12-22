@@ -85,7 +85,7 @@ class TestAuthStoreEncodingRoundTrip:
         store = {
             "version": auth.AUTH_STORE_VERSION,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "auth_mode": "chatgpt",
                     "label": "工作账号 🔥",  # non-ASCII: CJK + emoji
                     "tokens": {"access_token": "a", "refresh_token": "r"},
@@ -98,8 +98,8 @@ class TestAuthStoreEncodingRoundTrip:
         loaded = auth._load_auth_store(auth_path)
 
         # The label round-trips exactly — the provider is NOT lost.
-        assert "openai-codex" in loaded["providers"]
-        assert loaded["providers"]["openai-codex"]["label"] == "工作账号 🔥"
+        assert "vendorac" in loaded["providers"]
+        assert loaded["providers"]["vendorac"]["label"] == "工作账号 🔥"
 
     def test_load_does_not_corrupt_store_on_non_ascii(self, hermes_home, windows_default_encoding):
         """The pre-fix bug wiped the store to empty on a UnicodeDecodeError.
@@ -145,19 +145,19 @@ class TestAuthStoreEncodingRoundTrip:
 # asymmetry on Windows — these tests pin the sibling reads too.
 
 class TestAuthJsonSiblingReaders:
-    def test_has_xai_credentials_reads_non_ascii_store(self, hermes_home, windows_default_encoding, monkeypatch):
-        """hermes_cli/auth_xai.has_xai_credentials must read a non-ASCII auth.json.
+    def test_has_vendorf_credentials_reads_non_ascii_store(self, hermes_home, windows_default_encoding, monkeypatch):
+        """hermes_cli/auth_vendorf.has_vendorf_credentials must read a non-ASCII auth.json.
 
         Pre-fix, a UTF-8 store with a non-ASCII label raised UnicodeDecodeError
         here (cp1252 default on Windows), the broad except swallowed it, and
-        xAI OAuth silently looked absent.
+        vendorf OAuth silently looked absent.
         """
-        # No XAI_API_KEY env → force the auth.json code path.
-        monkeypatch.delenv("XAI_API_KEY", raising=False)
+        # No VENDORF_API_KEY env → force the auth.json code path.
+        monkeypatch.delenv("VENDORF_API_KEY", raising=False)
         store = {
             "version": auth.AUTH_STORE_VERSION,
             "providers": {
-                "xai-oauth": {
+                "vendorf-oauth": {
                     # CJK label → UTF-8 bytes (e.g. 0xE5..) that cp1252 cannot
                     # decode, so a no-encoding read raises UnicodeDecodeError.
                     "label": "工作账号",
@@ -167,9 +167,9 @@ class TestAuthJsonSiblingReaders:
         }
         _write_utf8(hermes_home / "auth.json", store)
 
-        from hermes_cli.auth_xai import has_xai_credentials
+        from hermes_cli.auth_vendorf import has_vendorf_credentials
 
-        assert has_xai_credentials() is True
+        assert has_vendorf_credentials() is True
 
     def test_auxiliary_nous_provider_reads_non_ascii_store(self, hermes_home, windows_default_encoding, monkeypatch):
         """agent/auxiliary_client's Nous-provider lookup reads the same store.
@@ -244,9 +244,9 @@ class TestAuthJsonSiblingReaders:
         """
         store = {
             "version": auth.AUTH_STORE_VERSION,
-            "active_provider": "openai-codex",
+            "active_provider": "vendorac",
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "auth_mode": "chatgpt",
                     "label": "工作账号",  # non-ASCII CJK
                     "tokens": {"access_token": "a", "refresh_token": "r"},
@@ -264,7 +264,7 @@ class TestAuthJsonSiblingReaders:
         # provider's status. The active provider IS logged in, so the UTF-8
         # read must succeed and surface True.
         def fake_status(provider_id=None):
-            if provider_id == "openai-codex":
+            if provider_id == "vendorac":
                 return {"logged_in": True}
             return {"logged_in": False}
 
@@ -273,8 +273,8 @@ class TestAuthJsonSiblingReaders:
         # hermes_cli.auth; patch it on the source module so the local import
         # sees the fake.
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORA_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
 
         assert main_mod._has_any_provider_configured() is True

@@ -19,7 +19,7 @@ from agent.secret_scope import set_multiplex_active
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 _PROBE = ("import json,os;print(json.dumps({k:os.environ.get(k) for k in "
-          "('HERMES_HOME','A_MARKER','B_MARKER','TERMINAL_ENV','HERMES_MODEL','FIRECRAWL_API_KEY',"
+          "('HERMES_HOME','A_MARKER','B_MARKER','TERMINAL_ENV','HERMES_MODEL','VENDORAA_API_KEY',"
           "'BROWSER_USE_API_KEY')}))")
 
 
@@ -29,12 +29,12 @@ def mux_homes(tmp_path, monkeypatch):
     a = tmp_path / ".hermes"
     b = a / "profiles" / "b"
     b.mkdir(parents=True)
-    (a / ".env").write_text("A_MARKER=a\nHERMES_MODEL=a-model\nTERMINAL_ENV=docker\nFIRECRAWL_API_KEY=a-fc\n"
+    (a / ".env").write_text("A_MARKER=a\nHERMES_MODEL=a-model\nTERMINAL_ENV=docker\nVENDORAA_API_KEY=a-fc\n"
                             "BROWSER_USE_API_KEY=a-bu\n", encoding="utf-8")
-    (b / ".env").write_text("B_MARKER=b\nFIRECRAWL_API_KEY=b-fc\nBROWSER_USE_API_KEY=b-bu\n", encoding="utf-8")
+    (b / ".env").write_text("B_MARKER=b\nVENDORAA_API_KEY=b-fc\nBROWSER_USE_API_KEY=b-bu\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(a))
     for key, val in (("A_MARKER", "a"), ("HERMES_MODEL", "a-model"), ("TERMINAL_ENV", "docker"),
-                     ("FIRECRAWL_API_KEY", "a-fc"), ("BROWSER_USE_API_KEY", "a-bu")):
+                     ("VENDORAA_API_KEY", "a-fc"), ("BROWSER_USE_API_KEY", "a-bu")):
         monkeypatch.setenv(key, val)
     monkeypatch.delenv("B_MARKER", raising=False)
     set_multiplex_active(True)
@@ -133,11 +133,11 @@ def test_helper_children_resolve_secrets_through_the_served_profile(mux_homes):
     assert token == f"b|-|{b}"
     seen = _child_view(browser_env)
     _assert_is_b_env(seen, b, with_secrets=False)  # provider tier stays scrubbed for the browser
-    assert seen["FIRECRAWL_API_KEY"] is None and seen["BROWSER_USE_API_KEY"] is None  # no provider keys
+    assert seen["VENDORAA_API_KEY"] is None and seen["BROWSER_USE_API_KEY"] is None  # no provider keys
     # The browser_exec harness child carries its own credential: B's, never the launch profile's.
     seen = _child_view(harness_env)
     _assert_is_b_env(seen, b, with_secrets=False)
-    assert seen["BROWSER_USE_API_KEY"] == "b-bu" and seen["FIRECRAWL_API_KEY"] is None
+    assert seen["BROWSER_USE_API_KEY"] == "b-bu" and seen["VENDORAA_API_KEY"] is None
 
 
 def test_model_driving_children_carry_the_served_profiles_provider_key(mux_homes, monkeypatch):
@@ -164,7 +164,7 @@ def test_model_driving_children_carry_the_served_profiles_provider_key(mux_homes
             codex.CodexAppServerClient()
     for key in ("acp", "codex"):
         env = captured[key]
-        assert (env.get("FIRECRAWL_API_KEY"), env.get("B_MARKER")) == ("b-fc", "b"), key
+        assert (env.get("VENDORAA_API_KEY"), env.get("B_MARKER")) == ("b-fc", "b"), key
         assert env.get("A_MARKER") is None and env.get("TELEGRAM_BOT_TOKEN") is None, key
 
 
@@ -201,7 +201,7 @@ def test_a_dashboard_chat_for_another_profile_starts_with_none_of_the_launch_pro
         clear_env_passthrough()
 
     assert env["HERMES_HOME"] == str(b) and env.get("TERMINAL_SSH_USER") == "operator-user"
-    assert [env.get(n) for n in ("FIRECRAWL_API_KEY", "MY_PRIVATE", "A_MARKER", "HERMES_MODEL",
+    assert [env.get(n) for n in ("VENDORAA_API_KEY", "MY_PRIVATE", "A_MARKER", "HERMES_MODEL",
                                  "TERMINAL_CUSTOM_SECRET")] == [None] * 5
     assert "a-key" not in env.get("TERMINAL_DOCKER_ENV", "")  # B's own bridged value, if any
     assert env["TMPDIR"] == str(get_scratch_dir(b)) != launch_scratch
@@ -232,7 +232,7 @@ def test_an_unscoped_model_driving_child_under_multiplex_is_the_launch_profiles(
     # No override and no scope: nothing names another profile, so it starts as before instead of raising.
     from terminal_backends.local import served_model_cli_env
 
-    assert served_model_cli_env().get("FIRECRAWL_API_KEY") == "a-fc"
+    assert served_model_cli_env().get("VENDORAA_API_KEY") == "a-fc"
 
 
 @pytest.mark.parametrize("override", [False, True])
@@ -256,7 +256,7 @@ def test_a_scope_stamped_for_another_profile_names_the_home_and_its_scrub_policy
         if home is not None:
             reset_hermes_home_override(home)
 
-    assert (env["HERMES_HOME"], env.get("FIRECRAWL_API_KEY"), env.get("A_MARKER")) == (str(b), "b-fc", None)
+    assert (env["HERMES_HOME"], env.get("VENDORAA_API_KEY"), env.get("A_MARKER")) == (str(b), "b-fc", None)
     assert env.get("CUSTOM_VAULT_TOKEN") is None
 
 
@@ -276,4 +276,4 @@ def test_the_acp_help_probe_runs_with_the_acp_childs_env(mux_homes, monkeypatch)
     with _profile_runtime_scope(b, hydrate_secrets=False):
         assert acp._acp_supported("fake-cli", ["--acp"]) is True
 
-    assert (seen["env"].get("FIRECRAWL_API_KEY"), seen["env"].get("A_MARKER")) == ("b-fc", None)
+    assert (seen["env"].get("VENDORAA_API_KEY"), seen["env"].get("A_MARKER")) == ("b-fc", None)

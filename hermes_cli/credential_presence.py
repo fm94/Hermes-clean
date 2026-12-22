@@ -14,8 +14,8 @@ from typing import Iterable
 logger = logging.getLogger(__name__)
 
 # Env vars whose provider is not declared in PROVIDER_REGISTRY by that var but whose credential
-# the pool holds under this id (OpenRouter's flow synthesizes its pconfig; Nous logs in by OAuth).
-_POOL_FOR_UNDECLARED_ENV = {"OPENROUTER_API_KEY": "openrouter", "NOUS_API_KEY": "nous"}
+# the pool holds under this id (Vendorc's flow synthesizes its pconfig; Nous logs in by OAuth).
+_POOL_FOR_UNDECLARED_ENV = {"VENDORC_API_KEY": "vendorc", "NOUS_API_KEY": "nous"}
 
 
 def pool_provider_for_env(env_var: str) -> str:
@@ -24,7 +24,7 @@ def pool_provider_for_env(env_var: str) -> str:
         return _POOL_FOR_UNDECLARED_ENV[env_var]
     from hermes_cli.auth import PROVIDER_REGISTRY
 
-    # Registry order lists the canonical id before its aliases (gemini before google).
+    # Registry order lists the canonical id before its aliases (vendord before google).
     return next((pid for pid, cfg in PROVIDER_REGISTRY.items() if env_var in cfg.api_key_env_vars), "")
 
 

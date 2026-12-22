@@ -1,13 +1,13 @@
 """Chat-completions reasoning dialects through REAL Hermes processes.
 
-* OpenRouter-style ``reasoning_details`` (signed reasoning blocks) must be replayed
+* Vendorc-style ``reasoning_details`` (signed reasoning blocks) must be replayed
   verbatim on the next call of the turn and on the next turn after a restart — to the
   routes that read them. The route is reached by vendor-host impersonation
-  (``base_url: http://openrouter.ai/...`` + ``HTTP_PROXY`` at the fake, see
+  (``base_url: http://vendorc.ai/...`` + ``HTTP_PROXY`` at the fake, see
   ``tests/fakes/providers/chat_variants.py``), because replay is gated on the host.
 * The same field must NOT reach an endpoint that does not read it (strict schemas 400
   the whole request), while state.db keeps it for a later switch back.
-* DeepSeek-style ``reasoning_content`` is echoed on the assistant tool-call message,
+* Vendorad-style ``reasoning_content`` is echoed on the assistant tool-call message,
   within the turn and after ``--resume``.
 * A long Nous Portal session replays every earlier turn's ``reasoning_details`` verbatim
   and keeps answering, driven through one long-lived ``tui_gateway`` backend.
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="su
 
 def _rd(tag: str, text: str | None = None) -> list[dict]:
     return [{"type": "reasoning.text", "text": text or f"thinking {tag}", "signature": f"sig-{tag}",
-             "format": "anthropic-claude-v1", "index": 0}]
+             "format": "vendora-vendorb-v1", "index": 0}]
 
 
 def _proxy_env(srv: FakeChatVariantServer) -> dict[str, str]:
@@ -70,16 +70,16 @@ def _reasoning_script(field: str) -> list:
     ]
 
 
-def test_openrouter_reasoning_details_replayed_verbatim(tmp_path) -> None:
+def test_vendorc_reasoning_details_replayed_verbatim(tmp_path) -> None:
     h = Home(tmp_path)
     with FakeChatVariantServer(_reasoning_script("reasoning_details")) as srv:
-        h.write(_impersonated_config("openrouter.ai"), dotenv={"OPENAI_API_KEY": "sk-or-fake"})
+        h.write(_impersonated_config("vendorc.ai"), dotenv={"OPENAI_API_KEY": "sk-or-fake"})
         _first, _ = _two_turn_reasoning_session(h, _proxy_env(srv))
         records = srv.main_records()
         invalid = srv.invalid_requests()
 
     assert invalid == [], invalid
-    assert {r["host"] for r in records} == {"openrouter.ai"}, "precondition: the impersonated route was used"
+    assert {r["host"] for r in records} == {"vendorc.ai"}, "precondition: the impersonated route was used"
     mains = [r["body"] for r in records]
     assert len(mains) == 3, [m.get("messages") for m in mains]
     # Next call of the same turn: the tool-call message carries its signed block unchanged.
@@ -105,7 +105,7 @@ def test_reasoning_details_withheld_from_routes_that_do_not_read_them(tmp_path) 
 def test_reasoning_content_echoed_on_tool_call_messages(tmp_path) -> None:
     h = Home(tmp_path)
     with FakeChatVariantServer(_reasoning_script("reasoning_content")) as srv:
-        h.write(custom_chat_config(srv.base_url, model="deepseek-reasoner"), dotenv={"OPENAI_API_KEY": "sk-fake"})
+        h.write(custom_chat_config(srv.base_url, model="vendorad-reasoner"), dotenv={"OPENAI_API_KEY": "sk-fake"})
         _two_turn_reasoning_session(h, None)
         mains = srv.main_requests()
         invalid = srv.invalid_requests()

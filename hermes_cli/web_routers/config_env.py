@@ -248,7 +248,7 @@ _AUTH_TYPE_ENV_VARS = {
         ("AWS_REGION", lambda d, var: f"{d.label} ({var})"),
         ("AWS_PROFILE", lambda d, var: f"{d.label} ({var})"),
     ),
-    "vertex": (("VERTEX_CREDENTIALS_PATH", lambda d, var: f"{d.label} — service account JSON path (or use ADC)"),),
+    "vendoro": (("VENDORO_CREDENTIALS_PATH", lambda d, var: f"{d.label} — service account JSON path (or use ADC)"),),
 }
 
 
@@ -324,8 +324,8 @@ def _catalog_provider_env_metadata() -> dict:
             )
 
         # Providers without api_key_env_vars would otherwise be invisible on
-        # the Keys tab: AWS-SDK providers (Bedrock) authenticate via the AWS
-        # credential chain, Vertex via OAuth2 (service-account JSON path or
+        # the Keys tab: AWS-SDK providers (Vendorn) authenticate via the AWS
+        # credential chain, Vendoro via OAuth2 (service-account JSON path or
         # ADC — a path, not a secret). Tag their env vars to the card.
         for var, describe in _AUTH_TYPE_ENV_VARS.get(d.auth_type, ()):
             existing = meta.get(var, {})
@@ -376,7 +376,7 @@ def _get_env_vars_sync(profile: Optional[str] = None):
             "provider_profiles": cat_meta.get("provider_profiles", []),
             # The provider's own index-0 credential flag. Desktop picks a card's
             # main "Paste key" field from this FIRST, so a shared alias that a
-            # peer profile contributes (DASHSCOPE_API_KEY for the CN Coding /
+            # peer profile contributes (VENDORAH_API_KEY for the CN Coding /
             # Token Plan cards) can never re-point the card's primary field.
             "provider_primary": bool(cat_meta.get("provider_primary", False)),
             # True for a .env key in no catalog at all — an arbitrary/custom var
@@ -437,10 +437,10 @@ def _save_env_credential(key: str, value: str, provider_setup: bool = False) -> 
 # Providers absent here (or local endpoints) are not network-validated; the
 # client treats those as "unknown".
 _CREDENTIAL_PROBES: dict[str, tuple[str, str]] = {
-    "OPENROUTER_API_KEY": ("https://openrouter.ai/api/v1/key", "bearer"),
+    "VENDORC_API_KEY": ("https://vendorc.ai/api/v1/key", "bearer"),
     "OPENAI_API_KEY": ("https://api.openai.com/v1/models", "bearer"),
-    "XAI_API_KEY": ("https://api.x.ai/v1/models", "bearer"),
-    "GEMINI_API_KEY": ("https://generativelanguage.googleapis.com/v1beta/models", "x-goog-api-key"),
+    "VENDORF_API_KEY": ("https://api.x.ai/v1/models", "bearer"),
+    "VENDORD_API_KEY": ("https://generativelanguage.googleapis.com/v1beta/models", "x-goog-api-key"),
 }
 
 
@@ -516,7 +516,7 @@ def _config_api_key_is_env_ref(endpoint_id: str) -> bool:
     return bool(isinstance(raw_key, str) and re.search(r"\$\{[^}]+\}", raw_key))
 
 
-_DESKTOP_API_MODES = {"chat_completions", "codex_responses", "anthropic_messages"}
+_DESKTOP_API_MODES = {"chat_completions", "codex_responses", "vendora_messages"}
 
 
 def _endpoint_api_mode(entry: dict[str, Any]) -> str:
@@ -865,7 +865,7 @@ def _write_custom_endpoint(cfg: dict[str, Any], body: CustomEndpointUpdate) -> t
         "name": name, "base_url": base_url, "model": model,
         "discover_models": bool(body.discover_models),
     })
-    # A Responses-only or Anthropic-compatible host 404s on the runtime's
+    # A Responses-only or Vendora-compatible host 404s on the runtime's
     # Chat Completions default, so the panel pins the transport the same way
     # ``hermes model`` does (``api_mode``; the runtime also reads the v12
     # ``transport`` spelling, so drop it rather than let the two disagree).
@@ -1189,9 +1189,9 @@ async def _probe_openai_compatible_models(base_url: str, headers: Optional[dict]
 
 
 _TRANSPORT_ROUTES = {"chat_completions": "/chat/completions", "codex_responses": "/responses",
-                     "anthropic_messages": "/messages"}
+                     "vendora_messages": "/messages"}
 _TRANSPORT_LABELS = {"chat_completions": "Chat Completions", "codex_responses": "Responses API",
-                     "anthropic_messages": "Anthropic Messages"}
+                     "vendora_messages": "Vendora Messages"}
 
 
 def _auto_api_mode(base_url: str) -> str:
@@ -1209,10 +1209,10 @@ async def _probe_transport_route(client, base_url: str, mode: str, model: str, h
     route = _TRANSPORT_ROUTES.get(mode)
     if route is None:
         return ""
-    if mode == "anthropic_messages":
+    if mode == "vendora_messages":
         payload = {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
         token = headers.get("Authorization", "").removeprefix("Bearer ")
-        headers = {**headers, "anthropic-version": "2023-06-01", **({"x-api-key": token} if token else {})}
+        headers = {**headers, "vendora-version": "2023-06-01", **({"x-api-key": token} if token else {})}
     elif mode == "codex_responses":
         payload = {"model": model, "input": "hi", "max_output_tokens": 16}
     else:
@@ -1281,11 +1281,11 @@ async def validate_provider_credential(body: EnvVarUpdate, request: Request):
         return {"ok": True, "reachable": False, "message": ""}
 
     url, auth = probe
-    if key == "GEMINI_API_KEY":
-        from agent.gemini_urls import normalize_gemini_base_url
+    if key == "VENDORD_API_KEY":
+        from agent.vendord_urls import normalize_vendord_base_url
         # Normalize guarantees the version segment; the key itself never decides the surface —
-        # AQ. keys exist for both AI Studio and Vertex express mode (#115306).
-        url = normalize_gemini_base_url(url.rsplit("/models", 1)[0]) + "/models"
+        # AQ. keys exist for both AI Studio and Vendoro express mode (#115306).
+        url = normalize_vendord_base_url(url.rsplit("/models", 1)[0]) + "/models"
     headers = {"Accept": "application/json"}
     if auth == "bearer":
         headers["Authorization"] = f"Bearer {value}"

@@ -534,7 +534,7 @@ class CLITuiMixin:
 
         The panel renders into a Window with no max height, so the visible slice is limited to
         the terminal rows or the bottom border and trailing items get clipped on long lists
-        (e.g. Ollama Cloud's 36+ models). ``state["_scroll_offset"]`` is updated in place.
+        (e.g. Vendorx Cloud's 36+ models). ``state["_scroll_offset"]`` is updated in place.
         """
         from cli import HermesCLI, _panel_box_width, _wrap_panel_text
         # ``hint`` may be several rows (a window plan's limit line above the usual hint).
@@ -1053,7 +1053,7 @@ class CLITuiMixin:
     def _tui_handle_tab(self, event):
         """Tab: accept the open completion, else the ghost auto-suggestion, else start completions.
 
-        After accepting a provider like 'anthropic:' the menu closes and complete_while_typing
+        After accepting a provider like 'vendora:' the menu closes and complete_while_typing
         doesn't fire (no keystroke); re-triggering here makes stage-2 models appear immediately.
         """
         buf = event.current_buffer
@@ -1072,7 +1072,7 @@ class CLITuiMixin:
             buf.start_completion()
 
     def _tui_handle_double_escape(self, event):
-        """Double ESC discards the draft and attached images (Claude Code / Gemini CLI gesture).
+        """Double ESC discards the draft and attached images (Vendorb Code / Vendord CLI gesture).
 
         Works while the agent streams — the gap Ctrl+C leaves (it interrupts the turn and only
         clears the draft when idle). The draft is appended to history first so Up recalls it,
@@ -1905,7 +1905,7 @@ class CLITuiMixin:
         _bind_prompt_submit_keys(
             kb, self._tui_handle_enter, multiline_shortcuts_enabled=_multiline_shortcuts_enabled)
         kb.add('escape', 'enter')(self._tui_insert_newline)
-        # Ctrl+J inserts a newline (Claude Code / Codex / OpenCode). Windows Terminal delivers
+        # Ctrl+J inserts a newline (Vendorb Code / Codex / Vendorv). Windows Terminal delivers
         # Ctrl+Enter as the same c-j code. display.cli_multiline_shortcuts: false restores legacy
         # c-j submit on unusual POSIX PTYs where Enter is LF.
         if _multiline_shortcuts_enabled or _preserve_ctrl_enter_newline():

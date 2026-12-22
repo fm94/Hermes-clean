@@ -91,8 +91,8 @@ Apps use the format `namespace/app-name`:
 - `falai/flux-dev-lora` - fal.ai's FLUX 2 Dev
 - `google/veo-3` - Google's Veo 3
 - `infsh/sdxl` - inference.sh's SDXL
-- `bytedance/seedance-1-5-pro` - ByteDance's Seedance
-- `xai/grok-imagine-image` - xAI's Grok
+- `vendorar/seedance-1-5-pro` - Vendorar's Seedance
+- `vendorf/vendore-imagine-image` - vendorf's Vendore
 
 Version pinning: `namespace/app-name@version`
 

@@ -53,7 +53,7 @@ async def test_pending_restart_retires_once_the_turn_ends_even_with_a_client_att
     runner, stops = _runner(tmp_path, monkeypatch, work=work)
     with run_idle_exit.attached_client(runner):
         watcher = asyncio.ensure_future(run_idle_exit.unmanaged_idle_exit_watcher(runner))
-        environments_adopt.note_restart_pending("anthropic installed (dependency generation g2 was published)")
+        environments_adopt.note_restart_pending("vendora installed (dependency generation g2 was published)")
         await async_wait_until(lambda: work[1] >= 4, timeout=10, what="two restart probes")
         assert not watcher.done() and runner.session_runtime_descriptor["state"] == "ready"  # turn in flight
 
@@ -78,7 +78,7 @@ async def test_pending_restart_retires_once_the_turn_ends_even_with_a_client_att
     # The drain clients already wait out before starting a fresh gateway.
     assert runner.session_runtime_descriptor["drain_reason"] == run_idle_exit.IDLE_EXIT_REASON
     assert runner._exit_reason.startswith(run_idle_exit.IDLE_EXIT_STOP_PREFIX)
-    assert "anthropic installed" in runner._exit_reason
+    assert "vendora installed" in runner._exit_reason
 
 
 @pytest.mark.asyncio
@@ -88,7 +88,7 @@ async def test_pending_restart_never_drops_a_duty_nothing_would_restart(tmp_path
     runner, stops = _runner(tmp_path, monkeypatch, work=work)
     runner.config.platforms[Platform.TELEGRAM] = SimpleNamespace(enabled=True)
     watcher = asyncio.ensure_future(run_idle_exit.unmanaged_idle_exit_watcher(runner))
-    environments_adopt.note_restart_pending("anthropic installed")
+    environments_adopt.note_restart_pending("vendora installed")
     await async_wait_until(lambda: work[1] >= 4, timeout=10, what="two restart probes")
     assert not watcher.done() and stops == []
     assert runner.session_runtime_descriptor["state"] == "ready"

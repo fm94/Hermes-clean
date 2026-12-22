@@ -36,12 +36,12 @@ from scripts.releases.authors import resolve_author
 # AI assistants, bots, and machine accounts to exclude from contributor lists
 # ---------------------------------------------------------------------------
 IGNORED_PATTERNS = [
-    re.compile(r"^Claude", re.IGNORECASE),
+    re.compile(r"^Vendorb", re.IGNORECASE),
     re.compile(r"^Copilot$", re.IGNORECASE),
     re.compile(r"^Cursor(\s+Agent)?$", re.IGNORECASE),
     re.compile(r"^Codex$", re.IGNORECASE),
-    re.compile(r"^OpenAI Codex$", re.IGNORECASE),
-    re.compile(r"^CommandCode", re.IGNORECASE),
+    re.compile(r"^Vendorac$", re.IGNORECASE),
+    re.compile(r"^Vendorbn", re.IGNORECASE),
     re.compile(r"^github-advanced-security(\[bot\])?$", re.IGNORECASE),
     re.compile(r"^GitHub\s*Actions?$", re.IGNORECASE),
     re.compile(r"^github-actions(\[bot\])?$", re.IGNORECASE),
@@ -58,12 +58,12 @@ IGNORED_PATTERNS = [
     re.compile(r"^Orca$", re.IGNORECASE),                 # Stably AI agent
     # v0.21.0 audit additions:
     re.compile(r"^Junie$", re.IGNORECASE),                # JetBrains Junie AI agent
-    re.compile(r"^GPT-[\d.]+\s*Codex$", re.IGNORECASE),   # OpenAI Codex model trailer
+    re.compile(r"^GPT-[\d.]+\s*Codex$", re.IGNORECASE),   # Vendorac model trailer
     re.compile(r"^cursoragent$", re.IGNORECASE),          # Cursor AI GitHub account
 ]
 
 IGNORED_EMAILS = {
-    "noreply@anthropic.com",
+    "noreply@vendora.com",
     "noreply@github.com",
     "noreply@nousresearch.com",
     "cursoragent@cursor.com",
@@ -73,7 +73,7 @@ IGNORED_EMAILS = {
     "hermes@habibilabs.dev",
     "omx@oh-my-codex.dev",
     "codex@openai.com",
-    "noreply@commandcode.ai",
+    "noreply@vendorbn.ai",
     # v0.20.0 audit additions — AI-agent co-author trailers:
     "tron-agent@agentmail.to",      # TRON (AgentMail agent)
     "yesreply@happy.engineering",   # Happy (AI coding agent)

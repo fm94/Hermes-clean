@@ -311,8 +311,8 @@ class TestCreateProfile:
         else changes: the clone still gets its own config/skills copies, never a live link."""
         default_home = profile_env / ".hermes"
         (default_home / "config.yaml").write_text("model: test", encoding="utf-8")
-        manifest = {"version": 1, "agents": {"claude-code": {
-            "source": str(profile_env / ".claude"), "digest": "d", "overwrite": False,
+        manifest = {"version": 1, "agents": {"vendorb-code": {
+            "source": str(profile_env / ".vendorb"), "digest": "d", "overwrite": False,
             "last_import": 1, "imported_skills": ["s1"]}}}
         (default_home / "import-sync.json").write_text(json.dumps(manifest), encoding="utf-8")
 
@@ -534,7 +534,7 @@ class TestBackfillProfileEnvs:
     def test_seeds_placeholder_never_the_default_env(self, profile_env):
         import stat
         tmp_path = profile_env
-        (tmp_path / ".hermes" / ".env").write_text("OPENROUTER_API_KEY=root-key\n", encoding="utf-8")
+        (tmp_path / ".hermes" / ".env").write_text("VENDORC_API_KEY=root-key\n", encoding="utf-8")
         p1 = create_profile("old1", no_alias=True)
         p2 = create_profile("old2", no_alias=True)
         # Simulate pre-#44792 profiles: no .env
@@ -605,15 +605,15 @@ class TestDeleteProfile:
         scope = str(tmp_path / ".hermes" / "sessions")
         db = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         db.routing.upsert_routing_entry(
-            "agent:gone:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:gone:feishu:dm:chatA",
-                        "origin": {"platform": "feishu", "chat_id": "chatA",
+            "agent:gone:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:gone:vendorbd:dm:chatA",
+                        "origin": {"platform": "vendorbd", "chat_id": "chatA",
                                    "profile": "gone"}}),
             routing_scope=scope)
         db.routing.upsert_routing_entry(
-            "agent:keepme:feishu:dm:chatB",
-            json.dumps({"session_key": "agent:keepme:feishu:dm:chatB",
-                        "origin": {"platform": "feishu", "chat_id": "chatB",
+            "agent:keepme:vendorbd:dm:chatB",
+            json.dumps({"session_key": "agent:keepme:vendorbd:dm:chatB",
+                        "origin": {"platform": "vendorbd", "chat_id": "chatB",
                                    "profile": "keepme"}}),
             routing_scope=scope)
         db.maintenance.register_backend_heartbeat(
@@ -630,7 +630,7 @@ class TestDeleteProfile:
         check = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         try:
             assert set(check.routing.load_routing_entries(routing_scope=scope)) == {
-                "agent:keepme:feishu:dm:chatB"}
+                "agent:keepme:vendorbd:dm:chatB"}
             with raw_holder(check)._read_ctx() as conn:
                 assert conn.execute(
                     "SELECT COUNT(*) AS n FROM gateway_heartbeats WHERE profile = ?",
@@ -656,8 +656,8 @@ class TestDeleteProfile:
         scope = str(tmp_path / ".hermes" / "sessions")
         db = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         db.routing.upsert_routing_entry(
-            "agent:gone:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:gone:feishu:dm:chatA"}),
+            "agent:gone:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:gone:vendorbd:dm:chatA"}),
             routing_scope=scope)
         db.close()
 
@@ -679,7 +679,7 @@ class TestDeleteProfile:
         try:
             # The CLI left the identity alone rather than racing the live owner.
             assert set(check.routing.load_routing_entries(routing_scope=scope)) == {
-                "agent:gone:feishu:dm:chatA"}
+                "agent:gone:vendorbd:dm:chatA"}
         finally:
             check.close()
 
@@ -1249,14 +1249,14 @@ class TestRenameProfile:
         # Seed a session owned by the old profile in the profile's own store + the root routing index.
         pdb = open_persistence(profile_scope(home=old_dir))
         seed_session(
-            pdb, "sess1", "feishu", session_key="agent:oldname:feishu:dm:chatA",
+            pdb, "sess1", "vendorbd", session_key="agent:oldname:vendorbd:dm:chatA",
             profile_name="oldname", chat_id="chatA", chat_type="dm")
         pdb.close()
         root_db = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         root_db.routing.upsert_routing_entry(
-            "agent:oldname:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:oldname:feishu:dm:chatA", "session_id": "sess1",
-                        "origin": {"platform": "feishu", "chat_id": "chatA", "profile": "oldname"}}),
+            "agent:oldname:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:oldname:vendorbd:dm:chatA", "session_id": "sess1",
+                        "origin": {"platform": "vendorbd", "chat_id": "chatA", "profile": "oldname"}}),
             routing_scope=str(tmp_path / ".hermes" / "sessions"))
         root_db.close()
 
@@ -1267,14 +1267,14 @@ class TestRenameProfile:
         new_dir = tmp_path / ".hermes" / "profiles" / "newname"
         moved_db = open_persistence(profile_scope(home=new_dir))
         row = session_row(moved_db, "sess1")
-        assert row["session_key"] == "agent:newname:feishu:dm:chatA"
+        assert row["session_key"] == "agent:newname:vendorbd:dm:chatA"
         assert row["profile_name"] == "newname"
         moved_db.close()
         root_db2 = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         routing = root_db2.routing.load_routing_entries(
             routing_scope=str(tmp_path / ".hermes" / "sessions"))
-        assert "agent:oldname:feishu:dm:chatA" not in routing
-        assert "agent:newname:feishu:dm:chatA" in routing
+        assert "agent:oldname:vendorbd:dm:chatA" not in routing
+        assert "agent:newname:vendorbd:dm:chatA" in routing
         root_db2.close()
 
     def test_rename_delegates_identity_migration_to_live_gateway(self, profile_env):
@@ -1311,14 +1311,14 @@ class TestRenameProfile:
         old_dir = tmp_path / ".hermes" / "profiles" / "oldname"
         pdb = open_persistence(profile_scope(home=old_dir))
         seed_session(
-            pdb, "sess1", "feishu", session_key="agent:oldname:feishu:dm:chatA",
+            pdb, "sess1", "vendorbd", session_key="agent:oldname:vendorbd:dm:chatA",
             profile_name="oldname", chat_id="chatA", chat_type="dm")
         pdb.close()
         root_db = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         root_db.routing.upsert_routing_entry(
-            "agent:oldname:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:oldname:feishu:dm:chatA", "session_id": "sess1",
-                        "origin": {"platform": "feishu", "chat_id": "chatA", "profile": "oldname"}}),
+            "agent:oldname:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:oldname:vendorbd:dm:chatA", "session_id": "sess1",
+                        "origin": {"platform": "vendorbd", "chat_id": "chatA", "profile": "oldname"}}),
             routing_scope=str(tmp_path / ".hermes" / "sessions"))
         root_db.close()
 
@@ -1343,14 +1343,14 @@ class TestRenameProfile:
         moved_db = open_persistence(profile_scope(home=tmp_path / ".hermes" / "profiles" / "newname"))
         row = session_row(moved_db, "sess1")
         assert row is not None
-        assert row["session_key"] == "agent:newname:feishu:dm:chatA"
+        assert row["session_key"] == "agent:newname:vendorbd:dm:chatA"
         assert row["profile_name"] == "newname"
         moved_db.close()
         root_db2 = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         routing = root_db2.routing.load_routing_entries(
             routing_scope=str(tmp_path / ".hermes" / "sessions"))
-        assert "agent:oldname:feishu:dm:chatA" not in routing
-        assert "agent:newname:feishu:dm:chatA" in routing
+        assert "agent:oldname:vendorbd:dm:chatA" not in routing
+        assert "agent:newname:vendorbd:dm:chatA" in routing
         root_db2.close()
 
 

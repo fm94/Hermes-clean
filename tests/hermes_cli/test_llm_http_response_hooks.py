@@ -140,15 +140,15 @@ def test_async_callbacks_and_shell_hooks_are_refused(plugin_home):
     assert _parse_hooks_block({"llm_http_response": [{"command": "observe-headers"}]}) == []
 
 
-def test_bedrock_clone_retains_response_observation(plugin_home):
-    from agent.anthropic_adapter import _pin_bedrock_auth
+def test_vendorn_clone_retains_response_observation(plugin_home):
+    from agent.vendora_adapter import _pin_vendorn_auth
 
     _, manager = plugin_home
     with ExitStack() as cleanup:
         def sdk_copy(_source, **_overrides):
             return SimpleNamespace(_client=cleanup.enter_context(_client()), api_key="")
 
-        original = install_llm_response_hook(_pin_bedrock_auth(
+        original = install_llm_response_hook(_pin_vendorn_auth(
             sdk_copy(None), {"api_key": "test-key"}, sdk_copy,
         ))
         for sender in (original, original.with_options()):

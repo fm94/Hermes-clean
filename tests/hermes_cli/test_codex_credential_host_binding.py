@@ -48,7 +48,7 @@ def _home(monkeypatch) -> Path:
 
 
 def _write_config(home: Path, *, base_url: str = "") -> None:
-    model = {"provider": "openai-codex", "default": "gpt-5.5"}
+    model = {"provider": "vendorac", "default": "gpt-5.5"}
     if base_url:
         model["base_url"] = base_url
     import hermes_yaml as yaml
@@ -56,10 +56,10 @@ def _write_config(home: Path, *, base_url: str = "") -> None:
 
 
 def _write_pool(home: Path, key: str, *, row_base: str = CHATGPT) -> None:
-    """A pool-only setup: the gateway key lives in ``credential_pool.openai-codex`` (no singleton)."""
+    """A pool-only setup: the gateway key lives in ``credential_pool.vendorac`` (no singleton)."""
     (home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
-        "credential_pool": {"openai-codex": [{
+        "credential_pool": {"vendorac": [{
             "id": "gw", "label": "gateway", "auth_type": "api_key", "priority": 0,
             "source": "manual", "access_token": key, "base_url": row_base,
         }]},
@@ -68,8 +68,8 @@ def _write_pool(home: Path, key: str, *, row_base: str = CHATGPT) -> None:
 
 def _write_singleton(home: Path, token: str) -> None:
     (home / "auth.json").write_text(json.dumps({
-        "version": 1, "active_provider": "openai-codex",
-        "providers": {"openai-codex": {
+        "version": 1, "active_provider": "vendorac",
+        "providers": {"vendorac": {
             "tokens": {"access_token": token, "refresh_token": "rt"},
             "last_refresh": "2026-09-24T00:00:00Z", "auth_mode": "chatgpt"}},
     }))
@@ -106,7 +106,7 @@ def test_picker_model_base_url_only_gateway_keeps_pool_key_on_gateway(monkeypatc
     _write_pool(home, key)
     from hermes_cli.models import _codex_catalog
 
-    _codex_catalog("openai-codex", force_refresh=True)
+    _codex_catalog("vendorac", force_refresh=True)
 
     assert _authorized_hosts(picker_http) == {"codex-gw.example"}
 
@@ -118,7 +118,7 @@ def test_picker_pool_row_with_its_own_gateway_url(monkeypatch, picker_http):
     _write_pool(home, JWT, row_base=OTHER_GW)
     from hermes_cli.models import _codex_catalog
 
-    _codex_catalog("openai-codex", force_refresh=True)
+    _codex_catalog("vendorac", force_refresh=True)
 
     assert _authorized_hosts(picker_http) == {"other-gw.example"}
 
@@ -158,7 +158,7 @@ def test_setup_flow_status_carries_a_pool_row_own_gateway_url(monkeypatch):
 
 
 def test_model_setup_flow_catalog_goes_to_the_pool_entry_gateway(monkeypatch, picker_http):
-    """``hermes model`` → OpenAI Codex with a pooled gateway key: the model list is fetched from
+    """``hermes model`` → Vendorac with a pooled gateway key: the model list is fetched from
     the gateway that key routes to, not chatgpt.com."""
     home = _home(monkeypatch)
     _write_config(home, base_url=GW)
@@ -166,9 +166,9 @@ def test_model_setup_flow_catalog_goes_to_the_pool_entry_gateway(monkeypatch, pi
     monkeypatch.setattr("builtins.input", lambda prompt="": "1")  # reuse existing credentials
     confirm = {}
     monkeypatch.setattr("hermes_cli.auth._prompt_model_selection", lambda *a, **kw: confirm.update(kw))
-    from hermes_cli.model_setup_flows import _model_flow_openai_codex
+    from hermes_cli.model_setup_flows import _model_flow_vendorac
 
-    _model_flow_openai_codex({}, current_model="gpt-5.5")
+    _model_flow_vendorac({}, current_model="gpt-5.5")
 
     assert _authorized_hosts(picker_http) == {"codex-gw.example"}
     # The confirm guards see the key together with its own route, not the chatgpt.com default.
@@ -187,7 +187,7 @@ def test_cli_default_model_swap_asks_the_session_route(monkeypatch, picker_http)
                           _console_print=lambda *a, **kw: None)
     cli._normalize_model_for_provider = MethodType(CLIModelSwitchMixin._normalize_model_for_provider, cli)
 
-    cli._normalize_model_for_provider("openai-codex")
+    cli._normalize_model_for_provider("vendorac")
 
     assert _authorized_hosts(picker_http) == {"codex-gw.example"}
 
@@ -199,7 +199,7 @@ def test_picker_direct_chatgpt_positive_control(monkeypatch, picker_http):
     _write_singleton(home, JWT)
     from hermes_cli.models import _codex_catalog
 
-    _codex_catalog("openai-codex", force_refresh=True)
+    _codex_catalog("vendorac", force_refresh=True)
 
     assert _authorized_hosts(picker_http) == {"chatgpt.com"}
 
@@ -214,7 +214,7 @@ def test_full_picker_discovers_codex_models_with_pinned_canonical_url(monkeypatc
     home = _home(monkeypatch)
     _write_config(home, base_url=CHATGPT + suffix)
     _write_singleton(home, JWT)
-    tokens_before = json.loads((home / "auth.json").read_bytes())["providers"]["openai-codex"]["tokens"]
+    tokens_before = json.loads((home / "auth.json").read_bytes())["providers"]["vendorac"]["tokens"]
     config_before = (home / "config.yaml").read_bytes()
     discovered = "gpt-6-astra"
     seen = []
@@ -229,7 +229,7 @@ def test_full_picker_discovers_codex_models_with_pinned_canonical_url(monkeypatc
     # Unrelated metadata sources stay offline; config, auth, discovery, cache and picker are real.
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr("hermes_cli.models.get_curated_nous_model_ids", list)
-    monkeypatch.setattr("hermes_cli.models.fetch_ollama_cloud_models", lambda **kw: [])
+    monkeypatch.setattr("hermes_cli.models.fetch_vendorx_cloud_models", lambda **kw: [])
     monkeypatch.setattr("hermes_cli.models_pricing.get_pricing_for_provider", lambda *a, **kw: {})
     # The picker's background usage refresh outlives this test: left running, it sends the JWT
     # through whatever ``httpx.Client`` a LATER case has patched in, polluting that case's recorder.
@@ -251,12 +251,12 @@ def test_full_picker_discovers_codex_models_with_pinned_canonical_url(monkeypatc
     for worker in set(threading.enumerate()) - threads_before:
         worker.join(timeout=10)
     assert stray == [], "the picker left HTTP work behind that would land in a later test"
-    row = next(p for p in payload["providers"] if p["slug"] == "openai-codex")
+    row = next(p for p in payload["providers"] if p["slug"] == "vendorac")
     assert discovered in row["models"]
     assert seen
     assert all(urlparse(url).hostname == "chatgpt.com" for url, _ in seen)
     assert all(headers["Authorization"] == f"Bearer {JWT}" for _, headers in seen)
-    assert json.loads((home / "auth.json").read_bytes())["providers"]["openai-codex"]["tokens"] == tokens_before
+    assert json.loads((home / "auth.json").read_bytes())["providers"]["vendorac"]["tokens"] == tokens_before
     assert (home / "config.yaml").read_bytes() == config_before
 
 
@@ -333,7 +333,7 @@ def test_aux_codex_client_singleton_positive_control(monkeypatch):
 
 def _load_image_plugin():
     spec = importlib.util.spec_from_file_location(
-        "codex_img_binding_test", _REPO / "plugins/image_gen/openai-codex/__init__.py")
+        "codex_img_binding_test", _REPO / "plugins/image_gen/vendorac/__init__.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -394,7 +394,7 @@ def _exhausted_jwt_pool(home: Path) -> None:
     now = time.time()
     (home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
-        "credential_pool": {"openai-codex": [{
+        "credential_pool": {"vendorac": [{
             "id": "gw", "label": "gateway", "auth_type": "oauth", "priority": 0,
             "source": "device_code", "access_token": JWT, "base_url": CHATGPT,
             "last_status": "exhausted", "last_status_at": now, "last_error_code": 429,
@@ -421,7 +421,7 @@ def test_quota_restored_probe_of_a_persisted_entry_asks_the_gateway(monkeypatch,
     _exhausted_jwt_pool(home)
     from hermes_cli.auth_codex import _probe_codex_pool_entry_quota_restored
 
-    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
+    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["vendorac"][0]
     assert _probe_codex_pool_entry_quota_restored(entry) is True
 
     assert _authorized_hosts(usage_probe_http) == {"codex-gw.example"}
@@ -433,7 +433,7 @@ def test_pool_selection_quota_probe_asks_the_gateway(monkeypatch, usage_probe_ht
     _exhausted_jwt_pool(home)
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     (entry,) = pool.entries()
     assert pool._codex_quota_restored_upstream(entry) is True
 
@@ -446,7 +446,7 @@ def test_quota_restored_probe_direct_chatgpt_positive_control(monkeypatch, usage
     _exhausted_jwt_pool(home)
     from hermes_cli.auth_codex import _probe_codex_pool_entry_quota_restored
 
-    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
+    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["vendorac"][0]
     _probe_codex_pool_entry_quota_restored(entry)
 
     assert _authorized_hosts(usage_probe_http) == {"chatgpt.com"}
@@ -462,12 +462,12 @@ def test_usage_pool_fallback_tier_sends_gateway_key_to_the_gateway(monkeypatch):
     seen = []
 
     def _no_runtime(**_kw):
-        raise account_usage.AuthError("no creds", provider="openai-codex", code="codex_auth_missing")
+        raise account_usage.AuthError("no creds", provider="vendorac", code="codex_auth_missing")
 
     monkeypatch.setattr(account_usage, "resolve_codex_runtime_credentials", _no_runtime)
     monkeypatch.setattr(account_usage.httpx, "Client", lambda **kw: _UsageRecorder(seen))
 
-    account_usage.fetch_account_usage("openai-codex")
+    account_usage.fetch_account_usage("vendorac")
 
     assert _authorized_hosts(seen) == {"codex-gw.example"}
     assert seen[0][1] == f"Bearer {OPAQUE}"
@@ -517,7 +517,7 @@ def test_route_fallback_reads_the_profile_scoped_override_not_a_sibling_process_
 
 
 def test_singleton_credential_reports_the_routed_profiles_host_not_a_siblings_env(monkeypatch):
-    """A singleton (``hermes auth login openai-codex``) token must be addressed to its own
+    """A singleton (``hermes auth login vendorac``) token must be addressed to its own
     profile's host, exactly as the pooled rows beside it already are.
 
     ``resolve_codex_runtime_credentials`` returns the credential and the base URL as one pair, so a

@@ -1,4 +1,4 @@
-"""/voice on starts the Grok Voice call on a background thread; a /voice off that lands before
+"""/voice on starts the Vendore Voice call on a background thread; a /voice off that lands before
 that thread runs cancels the call instead of leaving it connected."""
 
 from __future__ import annotations
@@ -49,10 +49,10 @@ class _Host(CLIVoiceRealtimeMixin):
 @pytest.fixture
 def scheduled(monkeypatch):
     """Threads `_voice_realtime_schedule_start` spawns, held unstarted until the test runs them."""
-    import speech.voice.grok_live_client as client
+    import speech.voice.vendore_live_client as client
     import speech.voice.live_delegation as delegation
     _Session.started = []
-    monkeypatch.setattr(client, "GrokVoiceSession", _Session)
+    monkeypatch.setattr(client, "VendoreVoiceSession", _Session)
     monkeypatch.setattr(client, "load_surface_config", lambda _cfg: SimpleNamespace(full_duplex=False))
     monkeypatch.setattr(delegation, "LiveDelegationController", lambda *_a, **_k: SimpleNamespace(reset=lambda: None))
     monkeypatch.setattr(mixin, "_config_section", lambda _name: {})

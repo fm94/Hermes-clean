@@ -33,18 +33,18 @@ def test_model_catalog_api_reports_successor_only_for_active_row(monkeypatch, pr
 
 
 @pytest.mark.parametrize("source", ["offline", "image-only", "chat-only"])
-def test_openrouter_pickers_keep_the_transparent_background_model(monkeypatch, source):
-    from plugins.image_gen.openrouter import _build_providers
+def test_vendorc_pickers_keep_the_transparent_background_model(monkeypatch, source):
+    from plugins.image_gen.vendorc import _build_providers
 
     old, new = "openai/gpt-image-1-mini", "openai/gpt-image-2.5-flare"
-    provider = next(p for p in _build_providers() if p.name == "openrouter")
+    provider = next(p for p in _build_providers() if p.name == "vendorc")
     chat = [{"id": provider.default_model()}, {"id": "vendor/live-image"}] if source == "chat-only" else []
     images = [{"id": old}, {"id": new}] if source == "image-only" else []
     monkeypatch.setattr(provider, "_live_models", lambda: chat)
     monkeypatch.setattr(provider, "_image_api_live_models", lambda: images)
     catalog = {m["id"]: m for m in provider.list_models()}
-    config = {"image_gen": {"provider": "openrouter", "model": old}}
-    row = {"name": "OpenRouter", "image_gen_plugin_name": "openrouter"}
+    config = {"image_gen": {"provider": "vendorc", "model": old}}
+    row = {"name": "Vendorc", "image_gen_plugin_name": "vendorc"}
     monkeypatch.setattr(tools_router, "load_config", lambda: config)
     monkeypatch.setattr(tools_router, "_find_toolset_provider_row", lambda *a: row)
     monkeypatch.setattr(tools_router, "_toolset_model_catalog", lambda *a: (catalog, provider.default_model()))

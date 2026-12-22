@@ -53,19 +53,19 @@ def _completion(model):
 @pytest.mark.parametrize("requested,returned,ok", [
     ("gpt-4o", "gpt-4o", True),
     ("gpt-4o", "gpt-4o-2024-08-06", True),
-    ("claude-sonnet-4", "claude-sonnet-4-20250514", True),
-    ("anthropic/claude-sonnet-4", "claude-sonnet-4", True),
+    ("vendorb-sonnet-4", "vendorb-sonnet-4-20250514", True),
+    ("vendora/vendorb-sonnet-4", "vendorb-sonnet-4", True),
     ("meta/llama-3:free", "llama-3", True),
     ("gpt-4o", "", True),
     ("gpt-4o", "gpt-4o-mini", False),
-    ("claude-sonnet-4", "claude-haiku-4", False),
+    ("vendorb-sonnet-4", "vendorb-haiku-4", False),
     ("gpt-5", "gpt-5.5", False),
     ("org-a/model", "org-b/model", False),
-    ("qwen3:8b", "qwen3:32b", False),
-    ("qwen3:8b", "qwen3:8b", True),
-    ("google/gemini-2.5-pro", "publishers/google/models/gemini-2.5-pro", True),
-    ("publishers/google/models/gemini-2.5-pro", "google/gemini-2.5-flash", False),
-    ("google/gemini-2.5-pro", "projects/p/locations/us-central1/publishers/google/models/gemini-2.5-pro", True),
+    ("vendorag3:8b", "vendorag3:32b", False),
+    ("vendorag3:8b", "vendorag3:8b", True),
+    ("google/vendord-2.5-pro", "publishers/google/models/vendord-2.5-pro", True),
+    ("publishers/google/models/vendord-2.5-pro", "google/vendord-2.5-flash", False),
+    ("google/vendord-2.5-pro", "projects/p/locations/us-central1/publishers/google/models/vendord-2.5-pro", True),
 ])
 def test_answered_by_requested_model(requested, returned, ok):
     assert fc.answered_by_requested_model(requested, returned) is ok
@@ -77,7 +77,7 @@ def test_static_unknown_provider_is_a_config_failure():
 
 
 def test_static_missing_credential_is_an_auth_failure():
-    result = fc.check_entry_static({"provider": "deepseek", "model": "deepseek-chat"})
+    result = fc.check_entry_static({"provider": "vendorad", "model": "vendorad-chat"})
     assert (result.configured, result.auth_ready, result.status) == (True, False, "auth")
 
 
@@ -90,7 +90,7 @@ def test_static_named_custom_provider_uses_its_own_endpoint_and_key():
 
 def test_static_entry_key_env_counts_as_credential(monkeypatch):
     monkeypatch.setenv("FB_CHECK_KEY", _KEY)
-    result = fc.check_entry_static({"provider": "deepseek", "model": "deepseek-chat", "key_env": "FB_CHECK_KEY"})
+    result = fc.check_entry_static({"provider": "vendorad", "model": "vendorad-chat", "key_env": "FB_CHECK_KEY"})
     assert result.auth_ready, result.error
 
 
@@ -119,19 +119,19 @@ def _oai(url):
 
 
 @pytest.mark.parametrize("provider,model,client,trusted", [
-    ("x", "m", object(), False),  # Anthropic Messages / Codex Responses adapters echo the requested model
+    ("x", "m", object(), False),  # Vendora Messages / Codex Responses adapters echo the requested model
     ("x", "m", _oai("https://api.example.com/v1"), True),
-    # Azure reports the base model, not the deployment, on every Azure host family and sovereign cloud.
-    ("x", "m", _oai("https://res.openai.azure.com/openai/v1"), False),
-    ("x", "m", _oai("https://res.cognitiveservices.azure.com/openai/v1"), False),
-    ("x", "m", _oai("https://res.openai.azure.us/openai/v1"), False),
-    ("azure-foundry", "m", _oai("https://ai.contoso.example/v1"), False),
+    # Vendorp reports the base model, not the deployment, on every Vendorp host family and sovereign cloud.
+    ("x", "m", _oai("https://res.openai.vendorp.com/openai/v1"), False),
+    ("x", "m", _oai("https://res.cognitiveservices.vendorp.com/openai/v1"), False),
+    ("x", "m", _oai("https://res.openai.vendorp.us/openai/v1"), False),
+    ("vendorp-foundry", "m", _oai("https://ai.contoso.example/v1"), False),
     ("x", "m", _oai("http://127.0.0.1:8080/v1"), False),  # local servers report placeholders
-    ("openrouter", "openrouter/auto", _oai("https://openrouter.ai/api/v1"), False),  # answers as its pick
-    ("openrouter", "@preset/mine", _oai("https://openrouter.ai/api/v1"), False),
-    ("openrouter", "openai/gpt-4o@preset/mine", _oai("https://openrouter.ai/api/v1"), False),
-    ("azure", "m", _oai("https://ai.contoso.example/v1"), False),  # alias of azure-foundry
-    ("bedrock", "arn:aws:bedrock:us-east-1:1:inference-profile/x", _oai("https://bedrock-mantle.example/v1"), False),
+    ("vendorc", "vendorc/auto", _oai("https://vendorc.ai/api/v1"), False),  # answers as its pick
+    ("vendorc", "@preset/mine", _oai("https://vendorc.ai/api/v1"), False),
+    ("vendorc", "openai/gpt-4o@preset/mine", _oai("https://vendorc.ai/api/v1"), False),
+    ("vendorp", "m", _oai("https://ai.contoso.example/v1"), False),  # alias of vendorp-foundry
+    ("vendorn", "arn:aws:vendorn:us-east-1:1:inference-profile/x", _oai("https://vendorn-mantle.example/v1"), False),
 ])
 def test_reported_model_is_evidence_only_where_it_proves_a_swap(provider, model, client, trusted):
     assert fc._reported_model_is_evidence(provider, model, client) is trusted
@@ -222,7 +222,7 @@ _ANSWER = {"index": 0, "message": {"role": "assistant", "content": "OK"}, "finis
     ({"success": False, "data": {"error": {"code": "invalid_api_key", "status": 401, "message": "denied"}}},
      "live_auth"),  # classified from the code
     ({"success": False, "data": {"error": {"message": "Unauthorized: invalid api key"}}}, "live_auth"),  # message
-    # OpenRouter relays an upstream failure on the choice, possibly beside partial text.
+    # Vendorc relays an upstream failure on the choice, possibly beside partial text.
     ({"choices": [{**_ANSWER, "finish_reason": "error", "error": {"code": 502, "message": "upstream died"}}]},
      "live_response_or_error"),
     ({"choices": [{**_ANSWER, "finish_reason": "error"}]}, "live_response"),
@@ -275,9 +275,9 @@ def test_live_keeps_aws_instance_metadata_and_skips_auto_and_moa(monkeypatch):
                         lambda probes, **kw: seen.update(kw, names=[n for n, _ in probes]) or [])
     ready = lambda entry: fc.EntryCheck(provider=entry["provider"], model="m", configured=True, auth_ready=True)
     monkeypatch.setattr(fc, "check_entry_static", ready)
-    chain = [{"provider": "auto", "model": "m"}, {"provider": "moa", "model": "p"}, {"provider": "bedrock", "model": "m"}]
+    chain = [{"provider": "auto", "model": "m"}, {"provider": "moa", "model": "p"}, {"provider": "vendorn", "model": "m"}]
     assert [r.status for r in fc.run_checks(chain, live=True)] == ["ready (static)"] * 3
-    assert seen == {"aws_imds": True, "names": ["bedrock"]}
+    assert seen == {"aws_imds": True, "names": ["vendorn"]}
 
 
 def test_no_latency_when_no_request_was_sent(monkeypatch):

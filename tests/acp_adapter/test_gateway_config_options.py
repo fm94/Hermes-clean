@@ -8,8 +8,8 @@ from acp_adapter.server import HermesACPAgent
 @pytest.mark.asyncio
 async def test_effort_pick_applies_through_the_reasoning_mutation_and_returns_the_pickers(monkeypatch):
     monkeypatch.setattr('acp_adapter.gateway_session_meta.model_state', lambda info: SessionModelState(
-        available_models=[ModelInfo(model_id='openrouter:fixture', name='fixture')], current_model_id='openrouter:fixture'))
-    info = {'model': 'fixture', 'provider': 'openrouter', 'reasoning_effort': 'medium'}
+        available_models=[ModelInfo(model_id='vendorc:fixture', name='fixture')], current_model_id='vendorc:fixture'))
+    info = {'model': 'fixture', 'provider': 'vendorc', 'reasoning_effort': 'medium'}
     mutations = []
 
     class RPC:
@@ -28,7 +28,7 @@ async def test_effort_pick_applies_through_the_reasoning_mutation_and_returns_th
     reply = await agent.set_config_option(config_id='reasoning_effort', session_id='s', value='high')
     assert mutations == [('reasoning', {'effort': 'high'})]
     pickers = {option.category: option.current_value for option in reply.config_options}
-    assert pickers == {'mode': 'ask', 'model': 'openrouter:fixture', 'thought_level': 'high'}
+    assert pickers == {'mode': 'ask', 'model': 'vendorc:fixture', 'thought_level': 'high'}
 
 
 def test_the_effort_picker_offers_default_only_while_no_level_is_set():

@@ -1,7 +1,7 @@
 """The managed launch must not force a q8_0 KV cache on architectures whose attention head
 dims 32 cannot divide: llama.cpp refuses to boot those models
 ("V cache type q8_0 with block size 32 does not divide n_embd_head_v=72", as with
-Kimi-Linear-48B-A3B's head_dim_v=72), and the managed runtime turns the refusal into an HTTP 500
+Vendoraf-Linear-48B-A3B's head_dim_v=72), and the managed runtime turns the refusal into an HTTP 500
 while a hand-launched server with the default f16 cache runs fine.
 
 The contract under test: profile_from_gguf flags such architectures (kv_q8_ok=False), the launch
@@ -15,7 +15,7 @@ from hermes_cli.local_runtime.context_policy import WindowDecision, launch_args
 from hermes_cli.local_runtime.estimator import ctx_bytes, kv_dtype_factor, profile_from_gguf
 from hermes_cli.local_runtime.gguf import GGUFHeader
 
-_ARCH = "kimi-linear-test"
+_ARCH = "vendoraf-linear-test"
 
 
 def _header(**extra_metadata) -> GGUFHeader:

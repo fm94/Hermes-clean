@@ -1,7 +1,7 @@
 """Single source of truth for OAuth provider auth health.
 
 One declarative ``OAuthHealthSpec`` primitive + one shared evaluation/verification engine,
-extended to OpenAI Codex, Anthropic (Claude), and Nous Portal via ``OAUTH_HEALTH_SPECS``.
+extended to Vendorac, Vendora (Vendorb), and Nous Portal via ``OAUTH_HEALTH_SPECS``.
 """
 
 from __future__ import annotations
@@ -144,8 +144,8 @@ def _inspect_codex() -> _LocalGrant:
         resolve_codex_runtime_credentials,
     )
 
-    state = get_provider_auth_state("openai-codex")
-    has_pool = any(isinstance(r, dict) and r.get("auth_type") == AUTH_TYPE_OAUTH for r in read_credential_pool("openai-codex"))
+    state = get_provider_auth_state("vendorac")
+    has_pool = any(isinstance(r, dict) and r.get("auth_type") == AUTH_TYPE_OAUTH for r in read_credential_pool("vendorac"))
     if not state and not has_pool:
         return _LocalGrant("absent")
     last_err = state.get("last_auth_error") if isinstance(state, dict) else None
@@ -189,43 +189,43 @@ def _entry_is_unexpired(entry: Any) -> bool:
     return not isinstance(exp, (int, float)) or exp <= 0 or float(exp) > time.time() * 1000.0
 
 
-def _load_anthropic_owned_state() -> tuple[Any, Optional[dict[str, Any]], list[Any], Optional[str], bool]:
-    """Single-pass load of Hermes-owned Anthropic OAuth credentials (excludes borrowed ``claude_code``)."""
-    from agent.anthropic_credentials import _anthropic_pool_token_from_entries, read_hermes_oauth_credentials
+def _load_vendora_owned_state() -> tuple[Any, Optional[dict[str, Any]], list[Any], Optional[str], bool]:
+    """Single-pass load of Hermes-owned Vendora OAuth credentials (excludes borrowed ``vendorb_code``)."""
+    from agent.vendora_credentials import _vendora_pool_token_from_entries, read_hermes_oauth_credentials
     from agent.credential_pool import AUTH_TYPE_OAUTH, load_pool
 
     hermes_creds = read_hermes_oauth_credentials()
     pool, entries = None, []
     try:
-        pool = load_pool("anthropic")
+        pool = load_pool("vendora")
         if pool:
             entries = [
                 e for e in pool.entries()
-                if getattr(e, "auth_type", None) == AUTH_TYPE_OAUTH and getattr(e, "source", None) != "claude_code"
+                if getattr(e, "auth_type", None) == AUTH_TYPE_OAUTH and getattr(e, "source", None) != "vendorb_code"
             ]
     except Exception as exc:
-        logger.debug("Failed to read Anthropic pool entries", exc_info=True)
+        logger.debug("Failed to read Vendora pool entries", exc_info=True)
         if not hermes_creds:
-            raise TransientAuthEvalError("Could not read Anthropic credential pool") from exc
+            raise TransientAuthEvalError("Could not read Vendora credential pool") from exc
     usable = [e for e in entries if getattr(e, "last_status", None) != "dead"]
-    live_tok = _anthropic_pool_token_from_entries([e for e in usable if _entry_is_unexpired(e)], skip_borrowed=True)
+    live_tok = _vendora_pool_token_from_entries([e for e in usable if _entry_is_unexpired(e)], skip_borrowed=True)
     return pool, hermes_creds, usable, live_tok, bool(entries) and not usable and not hermes_creds
 
 
-def _refresh_hermes_anthropic_pkce(
+def _refresh_hermes_vendora_pkce(
     creds: Optional[dict[str, Any]] = None, *, pool: Any = None, usable_entries: Optional[list[Any]] = None
 ) -> Optional[str]:
-    from agent.anthropic_credentials import is_claude_code_token_valid, read_hermes_oauth_credentials
+    from agent.vendora_credentials import is_vendorb_code_token_valid, read_hermes_oauth_credentials
     from agent.credential_pool import AUTH_TYPE_OAUTH, load_pool
 
     pre_rt = str((creds or {}).get("refreshToken") or "").strip()
-    pool = pool if pool is not None else load_pool("anthropic")
+    pool = pool if pool is not None else load_pool("vendora")
     if not pool:
         return None
     candidates = usable_entries if usable_entries is not None else [
         e for e in pool.entries()
         if getattr(e, "auth_type", None) == AUTH_TYPE_OAUTH
-        and getattr(e, "source", None) != "claude_code"
+        and getattr(e, "source", None) != "vendorb_code"
         and getattr(e, "last_status", None) != "dead"
     ]
     last_exc: Optional[Exception] = None
@@ -240,64 +240,64 @@ def _refresh_hermes_anthropic_pkce(
             if getattr(reread, "last_status", None) != "dead":
                 saw_transient_none = True
         except Exception as exc:
-            logger.debug("Anthropic pool refresh attempt failed", exc_info=True)
+            logger.debug("Vendora pool refresh attempt failed", exc_info=True)
             last_exc = exc
             reread_file = read_hermes_oauth_credentials()
             if (
                 reread_file and pre_rt
                 and str(reread_file.get("refreshToken") or "").strip() != pre_rt
-                and is_claude_code_token_valid(reread_file)
+                and is_vendorb_code_token_valid(reread_file)
                 and (tok := str(reread_file.get("accessToken") or "").strip())
             ):
                 return tok
     if last_exc is not None:
         raise last_exc
     if saw_transient_none:
-        raise TransientAuthEvalError("Could not reach Anthropic to refresh sign-in.")
+        raise TransientAuthEvalError("Could not reach Vendora to refresh sign-in.")
     return None
 
 
-def _resolve_anthropic_oauth_bearer_only(*, allow_refresh: bool, state: Any = None) -> str:
-    from agent.anthropic_credentials import is_claude_code_token_valid
+def _resolve_vendora_oauth_bearer_only(*, allow_refresh: bool, state: Any = None) -> str:
+    from agent.vendora_credentials import is_vendorb_code_token_valid
 
-    pool, creds, usable, live_tok, _ = state if state is not None else _load_anthropic_owned_state()
-    if creds and is_claude_code_token_valid(creds):
+    pool, creds, usable, live_tok, _ = state if state is not None else _load_vendora_owned_state()
+    if creds and is_vendorb_code_token_valid(creds):
         return str(creds.get("accessToken") or "").strip()
     if live_tok:
         return live_tok.strip()
-    return (_refresh_hermes_anthropic_pkce(creds, pool=pool, usable_entries=usable) or "") if allow_refresh else ""
+    return (_refresh_hermes_vendora_pkce(creds, pool=pool, usable_entries=usable) or "") if allow_refresh else ""
 
 
-def _inspect_anthropic() -> _LocalGrant:
-    from agent.anthropic_credentials import is_claude_code_token_valid
+def _inspect_vendora() -> _LocalGrant:
+    from agent.vendora_credentials import is_vendorb_code_token_valid
 
-    state = _load_anthropic_owned_state()
+    state = _load_vendora_owned_state()
     _, creds, usable, live_tok, dead_only = state
     if not creds and not usable and not dead_only:
         return _LocalGrant("absent", context=state)
     if dead_only:
-        return _LocalGrant("terminal", "Anthropic OAuth grant requires sign-in again.", context=state)
-    if (creds and is_claude_code_token_valid(creds)) or (not creds and live_tok):
+        return _LocalGrant("terminal", "Vendora OAuth grant requires sign-in again.", context=state)
+    if (creds and is_vendorb_code_token_valid(creds)) or (not creds and live_tok):
         return _LocalGrant("healthy", context=state)
     return _LocalGrant("needs_refresh", context=state)
 
 
-def _is_terminal_anthropic_error(exc: Exception) -> bool:
-    from agent.anthropic_credentials import is_terminal_anthropic_refresh_error
+def _is_terminal_vendora_error(exc: Exception) -> bool:
+    from agent.vendora_credentials import is_terminal_vendora_refresh_error
 
-    return is_terminal_anthropic_refresh_error(exc)
+    return is_terminal_vendora_refresh_error(exc)
 
 
-def _probe_anthropic_active(access_token: str, _base_url: str = "") -> tuple[ProbeOutcome, str]:
-    from agent.anthropic_adapter import _OAUTH_ONLY_BETAS
+def _probe_vendora_active(access_token: str, _base_url: str = "") -> tuple[ProbeOutcome, str]:
+    from agent.vendora_adapter import _OAUTH_ONLY_BETAS
 
     return _probe_oauth_endpoint(
-        "Anthropic",
-        "https://api.anthropic.com/v1/models",
+        "Vendora",
+        "https://api.vendora.com/v1/models",
         {
             "Authorization": f"Bearer {access_token}",
-            "anthropic-version": "2023-06-01",
-            "anthropic-beta": ",".join(_OAUTH_ONLY_BETAS),
+            "vendora-version": "2023-06-01",
+            "vendora-beta": ",".join(_OAUTH_ONLY_BETAS),
             "Accept": "application/json",
         },
     )
@@ -328,11 +328,11 @@ def _refresh_nous(_ctx: Any, force: bool) -> tuple[str, str]:
 
 
 OAUTH_HEALTH_SPECS: dict[str, OAuthHealthSpec] = {
-    "openai-codex": OAuthHealthSpec("openai-codex", "Codex", _inspect_codex, _refresh_codex, _is_relogin_auth_error, "_probe_codex_active"),
-    "anthropic": OAuthHealthSpec(
-        "anthropic", "Anthropic", _inspect_anthropic,
-        lambda ctx, _f: (_resolve_anthropic_oauth_bearer_only(allow_refresh=True, state=ctx), ""),
-        _is_terminal_anthropic_error, "_probe_anthropic_active",
+    "vendorac": OAuthHealthSpec("vendorac", "Codex", _inspect_codex, _refresh_codex, _is_relogin_auth_error, "_probe_codex_active"),
+    "vendora": OAuthHealthSpec(
+        "vendora", "Vendora", _inspect_vendora,
+        lambda ctx, _f: (_resolve_vendora_oauth_bearer_only(allow_refresh=True, state=ctx), ""),
+        _is_terminal_vendora_error, "_probe_vendora_active",
     ),
     "nous": OAuthHealthSpec("nous", "Nous Portal", _inspect_nous, _refresh_nous, _is_relogin_auth_error, None),
 }

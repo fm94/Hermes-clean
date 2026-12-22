@@ -156,21 +156,21 @@ class TestCredentialPoolEndpoints:
         from hermes_cli.config import save_env_value
 
         fake_key = "sk-or-" + "x" * 20  # constructed, never a real key shape
-        save_env_value("OPENROUTER_API_KEY", fake_key)
+        save_env_value("VENDORC_API_KEY", fake_key)
 
-        entries = load_pool("openrouter").entries()
-        assert [e.source for e in entries] == ["env:OPENROUTER_API_KEY"]
+        entries = load_pool("vendorc").entries()
+        assert [e.source for e in entries] == ["env:VENDORC_API_KEY"]
 
-        r = self.client.delete("/api/credentials/pool/openrouter/1")
+        r = self.client.delete("/api/credentials/pool/vendorc/1")
         assert r.status_code == 200
 
         # Suppressed exactly like the CLI removal path.
-        assert is_source_suppressed("openrouter", "env:OPENROUTER_API_KEY")
+        assert is_source_suppressed("vendorc", "env:VENDORC_API_KEY")
 
         # Even if the backing var comes back (shell export, another process
         # rewriting .env), the removal must stay sticky.
-        save_env_value("OPENROUTER_API_KEY", fake_key)
-        assert load_pool("openrouter").entries() == []
+        save_env_value("VENDORC_API_KEY", fake_key)
+        assert load_pool("vendorc").entries() == []
         assert self.client.get("/api/credentials/pool").json()["providers"] == []
 
     def test_post_readd_lifts_suppression(self):
@@ -185,23 +185,23 @@ class TestCredentialPoolEndpoints:
         from hermes_cli.config import save_env_value
 
         fake_key = "sk-or-" + "y" * 20
-        save_env_value("OPENROUTER_API_KEY", fake_key)
-        load_pool("openrouter")
-        assert self.client.delete("/api/credentials/pool/openrouter/1").status_code == 200
-        assert is_source_suppressed("openrouter", "env:OPENROUTER_API_KEY")
+        save_env_value("VENDORC_API_KEY", fake_key)
+        load_pool("vendorc")
+        assert self.client.delete("/api/credentials/pool/vendorc/1").status_code == 200
+        assert is_source_suppressed("vendorc", "env:VENDORC_API_KEY")
 
         r = self.client.post(
             "/api/credentials/pool",
-            json={"provider": "openrouter", "api_key": "sk-or-" + "z" * 20},
+            json={"provider": "vendorc", "api_key": "sk-or-" + "z" * 20},
         )
         assert r.status_code == 200
-        assert not is_source_suppressed("openrouter", "env:OPENROUTER_API_KEY")
+        assert not is_source_suppressed("vendorc", "env:VENDORC_API_KEY")
 
         # Key back in .env + suppression lifted → env entry seeds alongside
         # the manual one.
-        save_env_value("OPENROUTER_API_KEY", fake_key)
-        sources = sorted(e.source for e in load_pool("openrouter").entries())
-        assert sources == ["env:OPENROUTER_API_KEY", "manual"]
+        save_env_value("VENDORC_API_KEY", fake_key)
+        sources = sorted(e.source for e in load_pool("vendorc").entries())
+        assert sources == ["env:VENDORC_API_KEY", "manual"]
 
 
 class TestMemoryEndpoints:
@@ -993,20 +993,20 @@ class TestDebugShareEndpoint:
 
     def test_scoped_profile_dump_reports_its_own_keys(self, monkeypatch):
         """The dump inside the bundle reads the shared profile's secrets, not the launch process
-        env: default exports only OPENAI, work holds only ANTHROPIC in its .env."""
+        env: default exports only OPENAI, work holds only VENDORA in its .env."""
         import re
 
         monkeypatch.setattr("hermes_cli.dump.run_dump", self.real_run_dump)
         monkeypatch.setenv("OPENAI_API_KEY", "sk-launch-default-0123456789")
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORA_API_KEY", raising=False)
         work = self.root / "profiles" / "work"
         work.mkdir(parents=True, exist_ok=True)
         (work / "config.yaml").write_text("{}\n")
-        (work / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-work-0123456789\n")
+        (work / ".env").write_text("VENDORA_API_KEY=sk-ant-work-0123456789\n")
         r = self.client.post("/api/ops/debug-share?profile=work", json={"nous_consent": True})
         assert r.status_code == 200, r.text
         report = self._envelope()["files"]["report"]
-        assert re.search(r"^\s+anthropic\s+set\b", report, re.MULTILINE), report
+        assert re.search(r"^\s+vendora\s+set\b", report, re.MULTILINE), report
         assert re.search(r"^\s+openai\s+not set\b", report, re.MULTILINE), report
 
     def test_upload_failure_returns_502(self, monkeypatch):
@@ -1202,7 +1202,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
             "NTFY_TOPIC=default-topic",
             "NTFY_TOKEN=default-ntfy",
             "OPENAI_API_KEY=default-openai",
-            "ZAI_API_KEY=default-zai",
+            "VENDORBL_API_KEY=default-vendorbl",
             # Locally named routing credentials must be isolated too, even without a secret suffix.
             "A2A_AUTH_MINI=default-a2a-auth",
         ]) + "\n",
@@ -1224,7 +1224,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
         "NTFY_TOPIC": "default-topic",
         "NTFY_TOKEN": "default-ntfy",
         "OPENAI_API_KEY": "default-openai",
-        "ZAI_API_KEY": "default-zai",
+        "VENDORBL_API_KEY": "default-vendorbl",
         "A2A_AUTH_MINI": "default-a2a-auth",
         "EXTERNAL_PROFILE_AUTH": "default-secret-source-auth",
         "HERMES_ACP_AUTH_METHOD": "default-acp",
@@ -1266,7 +1266,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
     assert child_env["PROFILE_ENV_TEST_BENIGN"] == "keep-me"
     for leaked_key in (
         "DISCORD_BOT_TOKEN", "API_SERVER_ENABLED", "API_SERVER_KEY", "BLUEBUBBLES_SERVER_URL",
-        "BLUEBUBBLES_PASSWORD", "NTFY_TOPIC", "NTFY_TOKEN", "OPENAI_API_KEY", "ZAI_API_KEY",
+        "BLUEBUBBLES_PASSWORD", "NTFY_TOPIC", "NTFY_TOKEN", "OPENAI_API_KEY", "VENDORBL_API_KEY",
         "A2A_AUTH_MINI", "EXTERNAL_PROFILE_AUTH", "HERMES_ACP_AUTH_METHOD",
     ):
         assert leaked_key not in child_env, leaked_key
@@ -1283,7 +1283,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
             "load_hermes_dotenv(hermes_home=os.environ['HERMES_HOME']); "
             "keys=['A2A_PORT','OPENAI_API_KEY','TARGET_ONLY_TOKEN','DISCORD_BOT_TOKEN',"
             "'API_SERVER_ENABLED','API_SERVER_KEY','BLUEBUBBLES_SERVER_URL','BLUEBUBBLES_PASSWORD',"
-            "'NTFY_TOPIC','NTFY_TOKEN','ZAI_API_KEY','A2A_AUTH_MINI','EXTERNAL_PROFILE_AUTH']; "
+            "'NTFY_TOPIC','NTFY_TOKEN','VENDORBL_API_KEY','A2A_AUTH_MINI','EXTERNAL_PROFILE_AUTH']; "
             "print(json.dumps({key: os.environ.get(key) for key in keys}))",
         ],
         cwd=Path(ws.PROJECT_ROOT), env=child_env, check=True, capture_output=True, text=True,
@@ -1300,7 +1300,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
         "BLUEBUBBLES_PASSWORD": None,
         "NTFY_TOPIC": None,
         "NTFY_TOKEN": None,
-        "ZAI_API_KEY": None,
+        "VENDORBL_API_KEY": None,
         "A2A_AUTH_MINI": None,
         "EXTERNAL_PROFILE_AUTH": None,
     }

@@ -43,7 +43,7 @@ def agent_db():
     seed_session(db, sid, "desktop", model="test-model")
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

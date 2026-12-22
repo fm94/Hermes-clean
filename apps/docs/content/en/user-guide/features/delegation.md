@@ -89,7 +89,7 @@ Keep schemas forgiving: require only the fields you will actually read. Tasks wi
 Subagents start with a **completely fresh conversation**. They have zero knowledge of the parent's conversation history, prior tool calls, or anything discussed before delegation. The subagent's only context comes from the `goal` and `context` fields the parent agent populates when it calls `delegate_task`.
 :::
 
-One exception: when the parent has a resolved workspace directory, every subagent's system prompt embeds that workspace's **project context files** (`.hermes.md` > AGENTS.md chain > CLAUDE.md > `.cursorrules` — the same discovery and priority as the main agent's system prompt, each file capped at `context_file_max_chars` or 20,000 characters when that is unset; SOUL.md is excluded). Subagents working in a repo operate under the repo's own conventions without having to rediscover them.
+One exception: when the parent has a resolved workspace directory, every subagent's system prompt embeds that workspace's **project context files** (`.hermes.md` > AGENTS.md chain > VENDORB.md > `.cursorrules` — the same discovery and priority as the main agent's system prompt, each file capped at `context_file_max_chars` or 20,000 characters when that is unset; SOUL.md is excluded). Subagents working in a repo operate under the repo's own conventions without having to rediscover them.
 
 The `context` and `goal` arrive as the subagent's first user message, context first. Its system prompt carries nothing task-specific, so the subagents of one parent send an identical prompt prefix and can read each other's prompt cache, including a context they share. That first message is kept verbatim through context compression.
 
@@ -277,8 +277,8 @@ You can configure a different model for subagents via `config.yaml` — useful f
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  model: "google/gemini-flash-2.0"    # Cheaper model for subagents
-  provider: "openrouter"              # Optional: route subagents to a different provider
+  model: "google/vendord-flash-2.0"    # Cheaper model for subagents
+  provider: "vendorc"              # Optional: route subagents to a different provider
 ```
 
 If omitted, subagents use the same model as the parent.
@@ -295,10 +295,10 @@ model:
   default: "your-frontier-model"     # parent (planner) stays on the frontier model
 delegation:
   model: "your-inexpensive-model"    # all delegate_task children run on this
-  provider: "openrouter"             # optional: route children to a different provider
+  provider: "vendorc"             # optional: route children to a different provider
 ```
 
-Resolution order: `delegation.base_url` (direct endpoint) takes precedence unless `delegation.provider` is a native-SDK provider (`bedrock`, `vertex`, `google`, `google-genai`), then `delegation.provider` (full credential bundle resolved via the runtime provider system), and when neither is set children inherit the parent's provider and credentials; `delegation.model` applies in all cases, and when it is empty children inherit the parent's model, except that a `delegation.provider` with its own default model supplies that one. Setting `delegation.provider` alongside `delegation.base_url` keeps the explicit endpoint but carries that provider's request overrides into the child. An explicit `delegation.request_overrides` dict is honored on every branch and merges over those runtime-derived values (see [Configuration](#configuration) below).
+Resolution order: `delegation.base_url` (direct endpoint) takes precedence unless `delegation.provider` is a native-SDK provider (`vendorn`, `vendoro`, `google`, `google-genai`), then `delegation.provider` (full credential bundle resolved via the runtime provider system), and when neither is set children inherit the parent's provider and credentials; `delegation.model` applies in all cases, and when it is empty children inherit the parent's model, except that a `delegation.provider` with its own default model supplies that one. Setting `delegation.provider` alongside `delegation.base_url` keeps the explicit endpoint but carries that provider's request overrides into the child. An explicit `delegation.request_overrides` dict is honored on every branch and merges over those runtime-derived values (see [Configuration](#configuration) below).
 
 Note that the pin is global: with the default strategy `delegate_task` has no per-task model parameter, so every child in a batch runs on the configured delegation model. For quality-sensitive subtasks that need a stronger model, either leave `delegation.model` unset for that session, use a delegation strategy plugin (below), or hand the task to the [kanban board](kanban.md#per-task-model-override), which does support a per-task model override.
 
@@ -321,18 +321,18 @@ delegation:
       options:
         - name: fast
           description: Cheap and quick; lookups, summaries, simple edits.
-          provider: openrouter
-          model: google/gemini-3-flash-preview
+          provider: vendorc
+          model: google/vendord-3-flash-preview
         - name: deep
           description: Slow and careful; hard debugging and design work.
-          provider: anthropic
-          model: claude-opus-5
+          provider: vendora
+          model: vendorb-opus-5
           reasoning_effort: high
           service_tier: fast            # optional; refused at spawn if this route has no fast tier
         - name: scout
           description: Read-only reconnaissance; give it one question about the repo.
-          provider: openrouter
-          model: google/gemini-3-flash-preview
+          provider: vendorc
+          model: google/vendord-3-flash-preview
           instructions: |               # optional: standing instructions for every task on this route
             Never create, edit or delete files. Answer with path:line anchors, not whole files.
           toolsets: [file, web]         # optional: narrows the child's tools (never adds one)
@@ -349,7 +349,7 @@ The model only ever sees the names and descriptions you configured, never raw pr
 
 **Failures are explicit, never a silent switch.** If the selected backend is missing (plugin not installed or disabled) or reports it cannot run, `delegate_task` returns a tool error naming the backend and the fix, and no subagent starts; it never quietly runs the children on the default route. Within a batch, a task its backend cannot route (an unknown option, a parameter the selected backend does not take, an agent that does not exist, a `service_tier` the route does not offer, an unknown `reasoning_effort`, missing credentials) is refused alone: its result entry has `status: "error"`, the reason, and `route.refused: true`, while the other tasks run. A model route without its own `fallback_providers` uses `delegation.fallback_providers`; `fallback_providers: []` on the route disables fallback for it. An agent route uses that agent's own fallback chain.
 
-If a named provider has no usable sign-in when a child starts, Hermes tries the route's configured backups in order, using the backup's model and endpoint. With no usable backup, the task reports the error. Having an OpenRouter key in the environment does not make it a backup for a named subscription. Leave the child route unset to follow the parent's active provider.
+If a named provider has no usable sign-in when a child starts, Hermes tries the route's configured backups in order, using the backup's model and endpoint. With no usable backup, the task reports the error. Having an Vendorc key in the environment does not make it a backup for a named subscription. Leave the child route unset to follow the parent's active provider.
 
 **Switching back.** `/delegation default` (from the `advanced-delegation` plugin) saves `delegation.backend` to `config.yaml` and applies from the next session (`/new`): a running chat keeps routing on the backend it started with, because the per-task choices the model sees (option or agent names) are part of the cached tool list and the two switch together. A hand edit of `delegation.backend` behaves the same. `/delegation <backend> --now` also rebuilds the current chat's tools at its next turn, so it routes on and offers the new backend from there, at the cost of one prompt-cache miss (context compression, which rebuilds the tools anyway, picks up the saved backend too). A task that sends a parameter its chat's backend does not take is refused with a message naming the backend, the parameter and the fix (`/delegation <backend> --now`, or `/new`); it never runs on the backend's default route. Without the plugin, `hermes config set delegation.backend default` restores the default.
 
@@ -370,7 +370,7 @@ What happens:
 
 1. The last 10 user/assistant messages are snapshotted as the reviewer's starting evidence (tool output and system messages are excluded). On the gateway they come from the session's stored transcript when its agent has been released (after `agent.agent_cache.idle_ttl_secs` of idling, one hour by default), so `/review` works on a session you left alone without sending a message first.
 2. A reviewer subagent is dispatched on the same background delegation rail as `delegate_task` — it gets the full normal subagent toolset (terminal, web, files, browser...), so it actually opens the PR, reads the diff, and runs code rather than judging from the excerpt.
-3. The reviewer inherits the primary agent's working context: up to eight skills the primary agent had loaded (launch-preloaded or via `skill_view` during the session) are named in its briefing with an instruction to load them and judge the work against their conventions. Like every subagent, its system prompt also embeds the workspace's project context files (AGENTS.md / CLAUDE.md / .cursorrules) as binding conventions.
+3. The reviewer inherits the primary agent's working context: up to eight skills the primary agent had loaded (launch-preloaded or via `skill_view` during the session) are named in its briefing with an instruction to load them and judge the work against their conventions. Like every subagent, its system prompt also embeds the workspace's project context files (AGENTS.md / VENDORB.md / .cursorrules) as binding conventions.
 4. When it finishes, its full review re-enters the same session as a normal background-subagent completion — your primary agent sees it and can act on it (fix the findings, push follow-ups, reply to you).
 
 The canonical flow: your main agent opens a PR, you type `/review`, and a second pair of eyes investigates it while you keep working; the review lands back in the chat addressed to the agent that created the PR.
@@ -384,8 +384,8 @@ By default the reviewer is routed like any other subagent: on `delegation.model`
 ```yaml
 auxiliary:
   review:
-    provider: openrouter               # or nous, anthropic, a direct base_url, ...
-    model: anthropic/claude-opus-4.6   # a strong reviewer model
+    provider: vendorc               # or nous, vendora, a direct base_url, ...
+    model: vendora/vendorb-opus-4.6   # a strong reviewer model
 ```
 
 Credentials resolve exactly like a `delegation.provider` pin (full runtime-provider bundle: base_url, api key, api_mode). `provider: auto` with an empty `model` means "inherit the main agent's model" — the default.
@@ -841,29 +841,29 @@ delegation:
   # max_resumable: 32                       # Resumable children per profile whose worktree is kept (oldest unpinned first)
   # auto_resume: false                      # Opt-in: the gateway resumes limit/restart-stopped children itself (spends tokens unattended)
   # auto_resume_deadline_minutes: 360       # Give up (one failure to the parent) this long after a child's first stop
-  model: "google/gemini-3-flash-preview"             # Optional provider/model override
-  provider: "openrouter"                             # Optional built-in provider
+  model: "google/vendord-3-flash-preview"             # Optional provider/model override
+  provider: "vendorc"                             # Optional built-in provider
 
 # Or use a direct custom endpoint instead of provider:
 delegation:
-  model: "qwen2.5-coder"
+  model: "vendorag2.5-coder"
   base_url: "http://localhost:1234/v1"
   api_key: "local-key"
-  # api_mode: "anthropic_messages"  # Optional. Wire protocol override for base_url ("chat_completions", "codex_responses", or "anthropic_messages"). Empty = auto-detect from URL (e.g. /anthropic suffix). Set explicitly for endpoints the heuristic can't classify (Azure AI Foundry, MiniMax, Zhipu GLM, LiteLLM proxies, …).
+  # api_mode: "vendora_messages"  # Optional. Wire protocol override for base_url ("chat_completions", "codex_responses", or "vendora_messages"). Empty = auto-detect from URL (e.g. /vendora suffix). Set explicitly for endpoints the heuristic can't classify (Vendorp AI Foundry, Vendorak, Vendorai VENDORAJ, LiteLLM proxies, …).
 
-# Send per-child request settings on every subagent API call — e.g. OpenRouter
-# routing hints when delegating straight to openrouter.ai via base_url:
+# Send per-child request settings on every subagent API call — e.g. Vendorc
+# routing hints when delegating straight to vendorc.ai via base_url:
 delegation:
-  model: "deepseek/deepseek-v4-flash-0731"
-  base_url: "https://openrouter.ai/api/v1"
+  model: "vendorad/vendorad-v4-flash-0731"
+  base_url: "https://vendorc.ai/api/v1"
   api_key: "sk-or-..."
   request_overrides:
     extra_body:
       provider:
-        sort: throughput   # children route to the fastest OpenRouter provider
+        sort: throughput   # children route to the fastest Vendorc provider
 ```
 
-When `base_url` points at an Anthropic-compatible endpoint — for example a path ending in `/anthropic`, an Azure Foundry Claude route, or a MiniMax `/anthropic` proxy — `api_mode` is auto-detected as `anthropic_messages` so the subagent uses the right wire format without you setting anything. Set `api_mode` explicitly when the auto-detection guess is wrong (rare).
+When `base_url` points at an Vendora-compatible endpoint — for example a path ending in `/vendora`, an Vendorp Foundry Vendorb route, or a Vendorak `/vendora` proxy — `api_mode` is auto-detected as `vendora_messages` so the subagent uses the right wire format without you setting anything. Set `api_mode` explicitly when the auto-detection guess is wrong (rare).
 
 Subagents compact where their parent does: at `compression.threshold` × window (0.50 by default), or the global `compression.threshold_tokens` cap when one is set and lower. `delegation.compression_threshold_tokens` (default `0`, off) adds an optional absolute cap on a child's compaction *trigger*, applied as the lower of it and the ratio threshold; it never touches the request payload or the parent. A token count of at least 16000 enables it; `true` or `"200k"` are config errors that are warned and ignored. It stays off by default because a replay of a 1,393-agent run put 200K–400K caps within 5% of each other in cost once cache prefixes are intact, and every compaction is a chance to lose detail.
 

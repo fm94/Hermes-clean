@@ -29,7 +29,7 @@ class _APIError(Exception):
         self.body = body
 
 
-def _combo_denial(type_name, code, message='Combo "deepseek-flash-alpha" is not allowed for this API key'):
+def _combo_denial(type_name, code, message='Combo "vendorad-flash-alpha" is not allowed for this API key'):
     return {"error": {"message": message, "type": type_name, "code": code}}
 
 
@@ -49,7 +49,7 @@ def test_permission_refusal_wearing_a_billing_code_is_policy_blocked(type_name, 
     result = classify_api_error(
         make_error(403, _combo_denial(type_name, code)),
         provider="custom",
-        model="deepseek-flash-alpha",
+        model="vendorad-flash-alpha",
         base_url="http://localhost:20128/v1",
     )
 
@@ -85,10 +85,10 @@ def test_permission_refusal_wearing_a_billing_code_is_policy_blocked(type_name, 
         _combo_denial("invalid_request_error", "forbidden", "Forbidden"),
         FailoverReason.auth, "custom",
     ),
-    # xAI's own spending-limit code outranks a permission type label on it.
+    # vendorf's own spending-limit code outranks a permission type label on it.
     (
         _combo_denial("permission_error", "personal-team-blocked:spending-limit", "Access denied for this account"),
-        FailoverReason.billing, "xai-oauth",
+        FailoverReason.billing, "vendorf-oauth",
     ),
 ])
 def test_403_bodies_that_are_not_bare_permission_refusals_keep_their_verdict(body, reason, provider):

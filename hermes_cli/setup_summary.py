@@ -9,17 +9,17 @@ logger = logging.getLogger("hermes_cli.setup")
 # provider -> (label, env vars: any one set means available; empty = always).
 # Local engines are (label, module, hint) and must be importable.
 _TTS_SUMMARY_ROWS = {
-    "elevenlabs": ("ElevenLabs", ("ELEVENLABS_API_KEY",)),
+    "vendorz": ("Vendorz", ("VENDORZ_API_KEY",)),
     "openai": ("OpenAI", ("VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY")),
-    "minimax": ("MiniMax", ("MINIMAX_API_KEY",)), "mistral": ("Mistral Voxtral", ("MISTRAL_API_KEY",)),
-    "gemini": ("Google Gemini", ("GEMINI_API_KEY", "GOOGLE_API_KEY")),
+    "vendorak": ("Vendorak", ("VENDORAK_API_KEY",)), "vendorg": ("Vendorg Voxtral", ("VENDORG_API_KEY",)),
+    "vendord": ("Google Vendord", ("VENDORD_API_KEY", "GOOGLE_API_KEY")),
     "neutts": ("NeuTTS", "neutts", "run 'hermes setup tts'"),
     "kittentts": ("KittenTTS", "kittentts", "run 'hermes setup tts'")}
 _TTS_SUMMARY_DEFAULT = ("Edge TTS", ())
 _STT_SUMMARY_ROWS = {
-    "openai": ("OpenAI", ("VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY")), "groq": ("Groq Whisper", ("GROQ_API_KEY",)),
-    "elevenlabs": ("ElevenLabs Scribe", ("ELEVENLABS_API_KEY",)), "xai": ("xAI", ()),
-    "deepinfra": ("DeepInfra", ("DEEPINFRA_API_KEY",)), "gemini": ("Google Gemini", ("GEMINI_API_KEY", "GOOGLE_API_KEY"))}
+    "openai": ("OpenAI", ("VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY")), "vendorh": ("Vendorh Whisper", ("VENDORH_API_KEY",)),
+    "vendorz": ("Vendorz Scribe", ("VENDORZ_API_KEY",)), "vendorf": ("vendorf", ()),
+    "vendorl": ("Vendorl", ("VENDORL_API_KEY",)), "vendord": ("Google Vendord", ("VENDORD_API_KEY", "GOOGLE_API_KEY"))}
 _STT_SUMMARY_DEFAULT = ("Local Whisper", "faster_whisper", "run 'hermes tools' → Speech-to-Text")
 
 # Browser "missing" hint keyed by the configured provider; anything else gets the generic hint.
@@ -28,8 +28,8 @@ _BROWSER_MISSING_HINTS = {
     "Browser Use": "BROWSER_USE_API_KEY",
     "Local browser": "Chromium: run 'hermes pm install chromium'"}
 _BROWSER_MISSING_DEFAULT = "Chromium (run 'hermes pm install chromium'), or configure Browser Use or Browserbase"
-_WEB_MISSING = ("EXA_API_KEY, PARALLEL_API_KEY, FIRECRAWL_API_KEY/FIRECRAWL_API_URL, TAVILY_API_KEY, "
-                "PERPLEXITY_API_KEY, KEENABLE_API_KEY, or SEARXNG_URL")
+_WEB_MISSING = ("EXA_API_KEY, PARALLEL_API_KEY, VENDORAA_API_KEY/VENDORAA_API_URL, VENDORAB_API_KEY, "
+                "VENDORJ_API_KEY, KEENABLE_API_KEY, or SEARXNG_URL")
 
 _DONE_BANNER = (
     "┌─────────────────────────────────────────────────────────┐",
@@ -105,12 +105,12 @@ def _managed_or_provider_row(feature, name: str, managed_label: str, missing_hin
 
 
 def _web_row(config, feats):
-    # Web tools (Exa, Parallel, Firecrawl, Tavily, or Keenable)
+    # Web tools (Exa, Parallel, Vendoraa, Vendorab, or Keenable)
     return _managed_or_provider_row(feats.web, "Web Search & Extract", "Nous subscription", _WEB_MISSING)
 
 
 def _browser_row(config, feats):
-    # Browser tools (local Chromium, Lightpanda, Browserbase, Browser Use, or Firecrawl)
+    # Browser tools (local Chromium, Lightpanda, Browserbase, Browser Use, or Vendoraa)
     hint = _BROWSER_MISSING_HINTS.get(feats.browser.current_provider, _BROWSER_MISSING_DEFAULT)
     return _managed_or_provider_row(feats.browser, "Browser Automation", "Nous Browser Use", hint)
 

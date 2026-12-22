@@ -107,7 +107,7 @@ def test_telegram_threads_surface_in_messaging_slice_not_recents(tmp_path):
                        "telegram", "discord", "slack", "mattermost", "matrix",
                        "signal", "whatsapp", "bluebubbles", "photon",
                        "homeassistant", "email", "sms", "webhook", "api_server",
-                       "weixin", "wecom", "qqbot", "yuanbao", "dingtalk", "feishu")
+                       "vendoray", "vendorba", "vendorbb", "vendorbe", "vendorbc", "vendorbd")
     recents = _list_rows(db, 20, exclude_sources=recents_exclude, min_message_count=1,
                          include_archived=False, archived_only=False, include_pinned=True)
     # Bot Chat is hidden (canonical, never in recents); telegram lives in

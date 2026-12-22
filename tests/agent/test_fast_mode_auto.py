@@ -47,13 +47,13 @@ def test_bounded_fast_window_policy(monkeypatch):
     fast_mode.begin_turn(cold, conversation_history=None)
     assert fast_mode.effective_request_overrides(cold)["service_tier"] == "priority"
 
-    # Anthropic route uses the speed param
+    # Vendora route uses the speed param
     anth = _agent(
         service_tier="auto",
-        model="claude-opus-5",
-        provider="anthropic",
-        base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages",
+        model="vendorb-opus-5",
+        provider="vendora",
+        base_url="https://api.vendora.com",
+        api_mode="vendora_messages",
     )
     fast_mode.begin_turn(anth, conversation_history=[])
     assert fast_mode.effective_request_overrides(anth)["speed"] == "fast"
@@ -62,10 +62,10 @@ def test_bounded_fast_window_policy(monkeypatch):
     from hermes_cli.models import resolve_fast_mode_overrides
 
     for provider, base_url in (
-        ("openrouter", "https://openrouter.ai/api/v1"),
+        ("vendorc", "https://vendorc.ai/api/v1"),
         ("nous", "https://inference-api.nousresearch.com/v1"),
         ("copilot", "https://api.githubcopilot.com"),
-        ("azure", "https://foo.openai.azure.com"),
+        ("vendorp", "https://foo.openai.vendorp.com"),
         ("custom", "http://10.0.0.1:8000/v1"),
         ("openai", "https://proxy.example.com/v1"),
     ):
@@ -74,11 +74,11 @@ def test_bounded_fast_window_policy(monkeypatch):
         assert "service_tier" not in fast_mode.effective_request_overrides(proxied), provider
         assert resolve_fast_mode_overrides("gpt-5.4", provider=provider, base_url=base_url) is None
     assert resolve_fast_mode_overrides(
-        "claude-opus-5", provider="bedrock", base_url="https://bedrock-runtime.us-east-1.amazonaws.com"
+        "vendorb-opus-5", provider="vendorn", base_url="https://vendorn-runtime.us-east-1.amazonaws.com"
     ) is None
     # first-party routes (and the legacy model-only call) still resolve
-    assert resolve_fast_mode_overrides("gpt-5.4", provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex")
-    assert resolve_fast_mode_overrides("grok-4.6", provider="xai", base_url="https://api.x.ai/v1")
+    assert resolve_fast_mode_overrides("gpt-5.4", provider="vendorac", base_url="https://chatgpt.com/backend-api/codex")
+    assert resolve_fast_mode_overrides("vendore-4.6", provider="vendorf", base_url="https://api.x.ai/v1")
     assert resolve_fast_mode_overrides("gpt-5.4") == {"service_tier": "priority"}
 
     # normal / static modes are untouched by the window logic
@@ -138,8 +138,8 @@ def test_fast_auto_and_cold_parse_and_slash_command(monkeypatch):
     assert cli_mod.HermesCLI._resolve_turn_agent_config(route_stub, "hi")["request_overrides"] == {
         "service_tier": "priority"
     }
-    route_stub.base_url = "https://openrouter.ai/api/v1"
-    route_stub.provider = "openrouter"
+    route_stub.base_url = "https://vendorc.ai/api/v1"
+    route_stub.provider = "vendorc"
     assert cli_mod.HermesCLI._resolve_turn_agent_config(route_stub, "hi")["request_overrides"] is None
 
 
@@ -151,11 +151,11 @@ class _FastRateLimitError(Exception):
         self.status_code = 429
         self.body = {"type": "error", "error": {"type": "rate_limit_error", "message": str(self)}}
         self.response = SimpleNamespace(headers={
-            "anthropic-fast-input-tokens-limit": limit, "anthropic-fast-output-tokens-limit": limit,
+            "vendora-fast-input-tokens-limit": limit, "vendora-fast-output-tokens-limit": limit,
         })
 
 
-_FAST_KWARGS = {"model": "claude-opus-5", "extra_body": {"speed": "fast"}}
+_FAST_KWARGS = {"model": "vendorb-opus-5", "extra_body": {"speed": "fast"}}
 
 
 def test_unprovisioned_detects_only_zero_limit_fast_429s():
@@ -163,20 +163,20 @@ def test_unprovisioned_detects_only_zero_limit_fast_429s():
     # A real limit that ran out is transient: the retry-after path handles it.
     assert fast_mode.fast_mode_unprovisioned(_FastRateLimitError("2000000"), _FAST_KWARGS) is False
     # The request has to have asked for fast speed.
-    assert fast_mode.fast_mode_unprovisioned(_FastRateLimitError("0"), {"model": "claude-opus-5"}) is False
+    assert fast_mode.fast_mode_unprovisioned(_FastRateLimitError("0"), {"model": "vendorb-opus-5"}) is False
     assert fast_mode.fast_mode_unprovisioned(RuntimeError("boom"), _FAST_KWARGS) is False
 
 
 def test_unavailable_model_drops_speed_for_the_session_and_only_that_model():
     agent = _agent(
-        service_tier="priority", model="claude-opus-5", provider="anthropic",
-        api_mode="anthropic_messages", request_overrides={"speed": "fast"},
+        service_tier="priority", model="vendorb-opus-5", provider="vendora",
+        api_mode="vendora_messages", request_overrides={"speed": "fast"},
     )
     assert fast_mode.effective_request_overrides(agent) == {"speed": "fast"}
     assert fast_mode.mark_fast_mode_unavailable(agent) is True
     assert fast_mode.mark_fast_mode_unavailable(agent) is False  # one retry per model
     assert fast_mode.effective_request_overrides(agent) == {}
-    agent.model = "claude-opus-5-5"
+    agent.model = "vendorb-opus-5-5"
     assert fast_mode.effective_request_overrides(agent) == {"speed": "fast"}
 
 
@@ -185,12 +185,12 @@ def test_recovery_retries_at_standard_speed_before_classification():
 
     printed = []
     agent = SimpleNamespace(
-        model="claude-opus-5", provider="anthropic", log_prefix="", _fast_mode_unavailable_models=set(),
+        model="vendorb-opus-5", provider="vendora", log_prefix="", _fast_mode_unavailable_models=set(),
         _vprint=lambda *a, **k: printed.append(" ".join(str(x) for x in a)),
     )
     retry, prompt = recover_before_classification(
         agent, _FastRateLimitError("0"), messages=[], api_messages=[], api_kwargs=_FAST_KWARGS, active_system_prompt="sys",
     )
     assert (retry, prompt) == (True, "sys")
-    assert agent._fast_mode_unavailable_models == {"claude-opus-5"}
+    assert agent._fast_mode_unavailable_models == {"vendorb-opus-5"}
     assert any("standard speed" in line for line in printed)

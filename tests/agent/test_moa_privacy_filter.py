@@ -77,11 +77,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )

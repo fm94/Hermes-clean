@@ -11,8 +11,8 @@ Built-in wires (live-verified against each vendor except where noted):
 - ``openai``: Realtime ``type: transcription`` session (``stt.openai.streaming_model``, default
   ``gpt-live-transcribe``, the one model that emits deltas before the turn is committed). The
   endpoint requires >= 24 kHz input, so PCM is resampled 16 k -> 24 k here.
-- ``xai``: ``wss://api.x.ai/v1/stt`` with ``interim_results=true``.
-- ``elevenlabs``: ``wss://api.elevenlabs.io/v1/speech-to-text/realtime`` (``scribe_v2_realtime``),
+- ``vendorf``: ``wss://api.x.ai/v1/stt`` with ``interim_results=true``.
+- ``vendorz``: ``wss://api.vendorz.io/v1/speech-to-text/realtime`` (``scribe_v2_realtime``),
   built from the vendor AsyncAPI schema.
 
 Plugin providers opt in through ``TranscriptionProvider.streaming_capable`` /
@@ -41,8 +41,8 @@ logger = logging.getLogger(__name__)
 
 INPUT_RATE = 16000  # the contract every caller feeds
 DEFAULT_OPENAI_STREAMING_MODEL = "gpt-live-transcribe"
-ELEVENLABS_REALTIME_MODEL = "scribe_v2_realtime"
-STREAMING_PROVIDERS = ("openai", "xai", "elevenlabs")
+VENDORZ_REALTIME_MODEL = "scribe_v2_realtime"
+STREAMING_PROVIDERS = ("openai", "vendorf", "vendorz")
 _FINALIZE_TIMEOUT_S = 20.0
 _CONNECT_TIMEOUT_S = 10.0
 
@@ -318,8 +318,8 @@ class OpenAIRealtimeSession(_WebSocketSession):
         return None
 
 
-class XAIStreamingSession(_WebSocketSession):
-    provider = "xai"
+class VENDORFStreamingSession(_WebSocketSession):
+    provider = "vendorf"
 
     def __init__(self, api_key: str, base_url: str, model: str, language: Optional[str],
                  on_partial: Optional[PartialCallback] = None) -> None:
@@ -374,15 +374,15 @@ class XAIStreamingSession(_WebSocketSession):
         return None
 
 
-class ElevenLabsRealtimeSession(_WebSocketSession):
-    provider = "elevenlabs"
+class VendorzRealtimeSession(_WebSocketSession):
+    provider = "vendorz"
 
     def __init__(self, api_key: str, base_url: str, language: Optional[str],
                  on_partial: Optional[PartialCallback] = None) -> None:
         super().__init__(on_partial)
         parts = urlsplit(base_url.rstrip("/"))
         scheme = "wss" if parts.scheme == "https" else "ws"
-        query = {"model_id": ELEVENLABS_REALTIME_MODEL, "audio_format": f"pcm_{INPUT_RATE}",
+        query = {"model_id": VENDORZ_REALTIME_MODEL, "audio_format": f"pcm_{INPUT_RATE}",
                  "commit_strategy": "vad"}
         if language:
             query["language_code"] = language
@@ -504,20 +504,20 @@ def _builtin_session(provider: str, stt_config: dict[str, Any], language: Option
             return None
         model = str(section.get("streaming_model") or DEFAULT_OPENAI_STREAMING_MODEL)
         return OpenAIRealtimeSession(creds[0], creds[1], model, language, prompt, on_partial)
-    if provider == "xai":
+    if provider == "vendorf":
         from hermes_cli.config import get_env_value
-        api_key = str(get_env_value("XAI_API_KEY") or "").strip()  # API key only, like the Desktop wire
+        api_key = str(get_env_value("VENDORF_API_KEY") or "").strip()  # API key only, like the Desktop wire
         if not api_key:
             return None
-        base = str(section.get("base_url") or get_env_value("XAI_STT_BASE_URL") or tc.XAI_STT_BASE_URL)
-        return XAIStreamingSession(api_key, base, tc.normalize_xai_stt_model(section.get("model")),
+        base = str(section.get("base_url") or get_env_value("VENDORF_STT_BASE_URL") or tc.VENDORF_STT_BASE_URL)
+        return VENDORFStreamingSession(api_key, base, tc.normalize_vendorf_stt_model(section.get("model")),
                                    language, on_partial)
-    if provider == "elevenlabs":
-        api_key = tt._resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")
+    if provider == "vendorz":
+        api_key = tt._resolve_provider_key("VENDORZ_API_KEY", "vendorz")
         if not api_key:
             return None
-        base = str(section.get("base_url") or tc.ELEVENLABS_STT_BASE_URL)
-        return ElevenLabsRealtimeSession(api_key, base, language, on_partial)
+        base = str(section.get("base_url") or tc.VENDORZ_STT_BASE_URL)
+        return VendorzRealtimeSession(api_key, base, language, on_partial)
     return None
 
 
@@ -560,7 +560,7 @@ def open_streaming_session(on_partial: Optional[PartialCallback] = None,
     provider = tt._get_provider(cfg)
     if provider in ("none", "local", "local_command"):
         return None
-    language = tt._resolve_stt_language(provider, cfg, extra_keys=("language_code",) if provider == "elevenlabs" else ())
+    language = tt._resolve_stt_language(provider, cfg, extra_keys=("language_code",) if provider == "vendorz" else ())
     prompt = str(cfg.get("prompt") or "").strip() or None
     try:
         if provider in STREAMING_PROVIDERS:

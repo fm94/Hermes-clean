@@ -81,7 +81,7 @@ def _message_text(message: dict[str, Any]) -> str:
 
 
 def _on_local_server(agent: Any) -> bool:
-    """The session's model is served by a local server (llama.cpp, Ollama or vLLM on this machine or a
+    """The session's model is served by a local server (llama.cpp, Vendorx or vLLM on this machine or a
     private network). A conversation has one slot or queue there: the prediction would hold it for
     up to its timeout, and a message sent meanwhile is read again from the start. A provider that
     declares its cache spec is a hosted API behind a local address (an external process)."""

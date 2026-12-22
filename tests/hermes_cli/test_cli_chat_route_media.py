@@ -7,7 +7,7 @@ from hermes_cli.cli_chat_turn_mixin import CLIChatTurnMixin
 
 
 class _CLI(CLIChatTurnMixin):
-    model, provider, requested_provider, agent = "gpt-6.3-astra", "openai-codex", "openai-codex", None
+    model, provider, requested_provider, agent = "gpt-6.3-astra", "vendorac", "vendorac", None
 
     def _preprocess_images_with_vision(self, text, images, *, announce=True):
         return "\n".join(f"[The user attached an image. Here's what it contains:\nA red square ({Path(p).name})]"

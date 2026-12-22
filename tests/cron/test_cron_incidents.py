@@ -35,7 +35,7 @@ def _job(**overrides):
         "deliver": "slack:alerts",
         "model": "test-model",
         "provider": None,
-        "provider_snapshot": "openrouter",
+        "provider_snapshot": "vendorc",
         "base_url": None,
     }
     job.update(overrides)
@@ -69,7 +69,7 @@ def _tick_failing(job, tmp_path, deliveries, error="boom unrelated", *, settle=F
                return_value={
                    "api_key": "test-key",
                    "base_url": "https://example.invalid/v1",
-                   "provider": "openrouter",
+                   "provider": "vendorc",
                    "api_mode": "chat_completions",
                }), \
          patch("cron.delivery_queue.enqueue", side_effect=fake_deliver), \

@@ -71,8 +71,8 @@ beforeEach(() => {
   queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [])
   getGlobalModelOptions.mockResolvedValue({
     providers: [
-      { models: ['gemini-3.1-pro', 'gemini-2.5-flash'], name: 'Google', slug: 'google' },
-      { models: ['openai/gpt-6'], name: 'OpenRouter', slug: 'openrouter' }
+      { models: ['vendord-3.1-pro', 'vendord-2.5-flash'], name: 'Google', slug: 'google' },
+      { models: ['openai/gpt-6'], name: 'Vendorc', slug: 'vendorc' }
     ]
   })
 })
@@ -94,7 +94,7 @@ function renderMenu() {
   const onOpenChange = vi.fn()
   const controller: ModelMenuController = {
     applyPreset: vi.fn(),
-    current: { effort: '', fast: false, model: 'gemini-3.1-pro', provider: 'google' },
+    current: { effort: '', fast: false, model: 'vendord-3.1-pro', provider: 'google' },
     presetFor: () => ({}),
     select,
     setOptions: vi.fn()
@@ -119,14 +119,14 @@ describe('the portal picker filters the displayed catalog', () => {
   it('narrows to the selected provider without selecting a model or closing the picker', async () => {
     const { onOpenChange, select } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'All providers' }))
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'OpenRouter' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Vendorc' }))
 
     await waitFor(() => {
-      expect(screen.queryByText('Gemini 3.1 Pro')).toBeNull()
+      expect(screen.queryByText('Vendord 3.1 Pro')).toBeNull()
       expect(screen.getByText(/gpt/i)).toBeTruthy()
     })
 
@@ -137,7 +137,7 @@ describe('the portal picker filters the displayed catalog', () => {
   })
 
   it('shows only favorites when Favorites only is checked, then clears the applied state at Alphabetical', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     const { select } = renderMenu()
 
@@ -148,8 +148,8 @@ describe('the portal picker filters the displayed catalog', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Favorites only' }))
 
     await waitFor(() => {
-      expect(screen.getByText('Gemini 2.5')).toBeTruthy()
-      expect(screen.queryByText('Gemini 3.1 Pro')).toBeNull()
+      expect(screen.getByText('Vendord 2.5')).toBeTruthy()
+      expect(screen.queryByText('Vendord 3.1 Pro')).toBeNull()
       expect(screen.queryByText('GPT 6')).toBeNull()
     })
 
@@ -165,7 +165,7 @@ describe('the portal picker filters the displayed catalog', () => {
   it('portals the Filter menu and closes only it on Escape, never the parent picker', async () => {
     const { onOpenChange, select } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
@@ -185,7 +185,7 @@ describe('the portal picker filters the displayed catalog', () => {
   it('does not dismiss the picker when interacting inside the portalled Filter menu', async () => {
     const { onOpenChange } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
@@ -202,11 +202,11 @@ describe('the portal picker filters the displayed catalog', () => {
   it('keeps the picker open when a portalled provider menu is used', async () => {
     const { onOpenChange } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'All providers' }))
-    fireEvent.pointerDown(screen.getByRole('menuitemradio', { name: 'OpenRouter' }))
+    fireEvent.pointerDown(screen.getByRole('menuitemradio', { name: 'Vendorc' }))
 
     expect(screen.getByRole('menu', { name: 'Choose a provider' })).toBeTruthy()
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
@@ -215,7 +215,7 @@ describe('the portal picker filters the displayed catalog', () => {
   it('gives an open benchmark help precedence over the Filter menu for Escape', async () => {
     const { onOpenChange } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
@@ -238,7 +238,7 @@ describe('the portal picker filters the displayed catalog', () => {
   it('keeps the picker open when focus enters the portalled benchmark help', async () => {
     const { onOpenChange } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
@@ -264,7 +264,7 @@ describe('the portal picker filters the displayed catalog', () => {
 
     renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
     fireEvent.focus(screen.getByRole('button', { name: 'About task rankings' }))
@@ -287,7 +287,7 @@ describe('the portal picker filters the displayed catalog', () => {
   it('clears stale help state so Escape closes only the Provider menu after switching', async () => {
     const { onOpenChange } = renderMenu()
 
-    await screen.findByText('Gemini 3.1 Pro')
+    await screen.findByText('Vendord 3.1 Pro')
     onOpenChange.mockClear()
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
@@ -371,7 +371,7 @@ describe('the portal picker filters the displayed catalog', () => {
   })
 
   it('marks both label headings (Favorites) and collapsible provider headers with the Portal heading hook', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
     renderMenu()
 
     const favoritesHeading = await screen.findByText('Favorites')

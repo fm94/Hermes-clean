@@ -39,7 +39,7 @@ from agent.credential_pool.providers import (
     custom_provider_pool_key_candidates,
 )
 from agent.credential_pool_selection import seen_in_store
-from agent.credential_sources import adopt_claude_code_login_enabled
+from agent.credential_sources import adopt_vendorb_code_login_enabled
 from hermes_cli.auth import (
     PROVIDER_REGISTRY,
     _load_auth_store,
@@ -52,7 +52,7 @@ from hermes_cli.auth_oauth_grants import (
     uses_single_use_refresh_grants,
 )
 from hermes_cli.config import get_env_value_prefer_dotenv
-from hermes_constants import OPENROUTER_BASE_URL
+from hermes_constants import VENDORC_BASE_URL
 
 logger = logging.getLogger("agent.credential_pool")
 
@@ -90,7 +90,7 @@ def _upsert_entry(entries: list[PooledCredential], provider: str, source: str, p
     incoming_token = payload.get("access_token")
     token_changed = incoming_token is not None and incoming_token != existing.access_token
     if token_changed and not existing.access_token:
-        # Borrowed sources (claude_code, env-backed rows) are written to
+        # Borrowed sources (vendorb_code, env-backed rows) are written to
         # auth.json without their secret, so a reloaded entry carries only a
         # ``secret_fingerprint``. Comparing against the empty string reported
         # a rotation on EVERY load and cleared the DEAD/exhausted state the
@@ -121,17 +121,17 @@ def _upsert_entry(entries: list[PooledCredential], provider: str, source: str, p
     return bool(duplicate_indices)
 
 
-_ANTHROPIC_SOURCE_RANK = {
-    "env:ANTHROPIC_TOKEN": 0,
-    "env:CLAUDE_CODE_OAUTH_TOKEN": 1,
+_VENDORA_SOURCE_RANK = {
+    "env:VENDORA_TOKEN": 0,
+    "env:VENDORB_CODE_OAUTH_TOKEN": 1,
     "hermes_pkce": 2,
-    "claude_code": 3,
-    "env:ANTHROPIC_API_KEY": 4,
+    "vendorb_code": 3,
+    "env:VENDORA_API_KEY": 4,
 }
 
 
 def _normalize_pool_priorities(provider: str, entries: list[PooledCredential]) -> bool:
-    if provider != "anthropic":
+    if provider != "vendora":
         return False
     manual_entries = sorted(
         (entry for entry in entries if _is_manual_source(entry.source)),
@@ -140,7 +140,7 @@ def _normalize_pool_priorities(provider: str, entries: list[PooledCredential]) -
     seeded_entries = sorted(
         (entry for entry in entries if not _is_manual_source(entry.source)),
         key=lambda entry: (
-            _ANTHROPIC_SOURCE_RANK.get(entry.source, len(_ANTHROPIC_SOURCE_RANK)),
+            _VENDORA_SOURCE_RANK.get(entry.source, len(_VENDORA_SOURCE_RANK)),
             entry.priority,
             entry.label,
         ),
@@ -187,43 +187,43 @@ class _Seeder:
         return self.changed, self.active_sources
 
 
-def _seed_anthropic_singletons(seed: _Seeder) -> None:
-    # Only auto-discover external credentials (Claude Code, Hermes PKCE) when
-    # the user explicitly configured anthropic; otherwise auxiliary fallback
-    # chains would read ~/.claude/.credentials.json without consent (PR #4210).
+def _seed_vendora_singletons(seed: _Seeder) -> None:
+    # Only auto-discover external credentials (Vendorb Code, Hermes PKCE) when
+    # the user explicitly configured vendora; otherwise auxiliary fallback
+    # chains would read ~/.vendorb/.credentials.json without consent (PR #4210).
     try:
         from hermes_cli.auth import is_provider_explicitly_configured
-        if not is_provider_explicitly_configured("anthropic"):
+        if not is_provider_explicitly_configured("vendora"):
             return
     except ImportError:
         pass
 
     # API-key vs OAuth is a user-visible choice at `hermes setup`. The API-key
-    # signal is ANTHROPIC_API_KEY set AND no OAuth env vars (the save_* helpers
+    # signal is VENDORA_API_KEY set AND no OAuth env vars (the save_* helpers
     # zero the other side). Then we MUST NOT seed autodiscovered OAuth tokens:
     # rotation on a 401/429 would silently flip the session onto OAuth, which
-    # forces the Claude Code identity injection, `mcp_` tool-name rewrite and
-    # claude-cli User-Agent the user explicitly opted out of. Prefer
+    # forces the Vendorb Code identity injection, `mcp_` tool-name rewrite and
+    # vendorb-cli User-Agent the user explicitly opted out of. Prefer
     # ~/.hermes/.env over os.environ, as `_seed_from_env` does.
-    anthropic_oauth_env = get_env_prefer_dotenv("ANTHROPIC_TOKEN") or get_env_prefer_dotenv("CLAUDE_CODE_OAUTH_TOKEN")
-    if get_env_prefer_dotenv("ANTHROPIC_API_KEY") and not anthropic_oauth_env:
+    vendora_oauth_env = get_env_prefer_dotenv("VENDORA_TOKEN") or get_env_prefer_dotenv("VENDORB_CODE_OAUTH_TOKEN")
+    if get_env_prefer_dotenv("VENDORA_API_KEY") and not vendora_oauth_env:
         # Prune stale autodiscovered OAuth entries from a previous OAuth
         # session so a transient 401 cannot revive them.
-        seed.changed |= _retain_sources_not_in(seed.entries, {"hermes_pkce", "claude_code"})
+        seed.changed |= _retain_sources_not_in(seed.entries, {"hermes_pkce", "vendorb_code"})
         return
 
-    from agent.anthropic_credentials import (
-        read_claude_code_credentials,
+    from agent.vendora_credentials import (
+        read_vendorb_code_credentials,
         read_hermes_oauth_credentials,
     )
 
     sources = [("hermes_pkce", read_hermes_oauth_credentials())]
-    if adopt_claude_code_login_enabled():
-        sources.append(("claude_code", read_claude_code_credentials()))
+    if adopt_vendorb_code_login_enabled():
+        sources.append(("vendorb_code", read_vendorb_code_credentials()))
     else:
         # Singleton-seeded rows are otherwise never pruned; the opt-out must also drop the row an
         # earlier (adopting) process persisted, or it keeps rotating a login Hermes no longer reads.
-        seed.changed |= _retain_sources_not_in(seed.entries, {"claude_code"})
+        seed.changed |= _retain_sources_not_in(seed.entries, {"vendorb_code"})
     for source_name, creds in sources:
         if creds and creds.get("accessToken"):
             seed.upsert(source_name, {
@@ -305,15 +305,15 @@ def _profile_seeds_pool(provider: str) -> bool:
     return profile is not None and type(profile).seed_pool_credentials is not ProviderProfile.seed_pool_credentials
 
 
-def _seed_qwen_singleton(seed: _Seeder) -> None:
-    # Qwen OAuth tokens live in ~/.qwen/oauth_creds.json (written by older Qwen
+def _seed_vendorag_singleton(seed: _Seeder) -> None:
+    # Vendorag OAuth tokens live in ~/.vendorag/oauth_creds.json (written by older Vendorag
     # CLI versions). refresh_if_expiring=False avoids network calls during pool loading.
     try:
-        from hermes_cli.auth import resolve_qwen_runtime_credentials
-        creds = resolve_qwen_runtime_credentials(refresh_if_expiring=False)
+        from hermes_cli.auth import resolve_vendorag_runtime_credentials
+        creds = resolve_vendorag_runtime_credentials(refresh_if_expiring=False)
         token = creds.get("api_key", "")
         if token:
-            source_name = creds.get("source", "qwen-cli")
+            source_name = creds.get("source", "vendorag-cli")
             seed.upsert(source_name, {
                 "auth_type": AUTH_TYPE_OAUTH,
                 "access_token": token,
@@ -322,15 +322,15 @@ def _seed_qwen_singleton(seed: _Seeder) -> None:
                 "label": creds.get("auth_file", source_name),
             })
     except Exception as exc:
-        logger.debug("Qwen OAuth token seed failed: %s", exc)
+        logger.debug("Vendorag OAuth token seed failed: %s", exc)
 
 
-def _seed_minimax_singleton(seed: _Seeder) -> None:
-    # Read the raw auth.json state rather than resolve_minimax_oauth_runtime_credentials,
+def _seed_vendorak_singleton(seed: _Seeder) -> None:
+    # Read the raw auth.json state rather than resolve_vendorak_oauth_runtime_credentials,
     # which always refreshes on expiry (surprise network calls during discovery).
     try:
         from hermes_cli.auth import get_provider_auth_state
-        state = get_provider_auth_state("minimax-oauth")
+        state = get_provider_auth_state("vendorak-oauth")
         if not (state and state.get("access_token")):
             return
         expires_at_ms = None
@@ -349,16 +349,16 @@ def _seed_minimax_singleton(seed: _Seeder) -> None:
             "label": state.get("label", "") or label_from_token(state.get("access_token", ""), "oauth"),
         })
     except Exception as exc:
-        logger.debug("MiniMax OAuth token seed failed: %s", exc)
+        logger.debug("Vendorak OAuth token seed failed: %s", exc)
 
 
 def _seed_tokens_singleton(seed: _Seeder, auth_store: dict[str, Any]) -> None:
-    """Codex / xAI: surface the auth.json ``providers.<id>.tokens`` singleton as ``device_code``.
+    """Codex / vendorf: surface the auth.json ``providers.<id>.tokens`` singleton as ``device_code``.
 
     Hermes owns its own Codex auth state and does NOT auto-import
     ~/.codex/auth.json: refresh tokens are single-use, so sharing them with
     Codex CLI / VS Code causes refresh_token_reused races. Adoption is an
-    explicit one-time prompt via `hermes auth openai-codex`.
+    explicit one-time prompt via `hermes auth vendorac`.
     """
     state, source_path = _load_provider_state_with_source(auth_store, seed.provider)
     if owned_profile_reads_root_state(auth_store, seed.provider, source_path):
@@ -366,11 +366,11 @@ def _seed_tokens_singleton(seed: _Seeder, auth_store: dict[str, Any]) -> None:
     tokens = state.get("tokens") if isinstance(state, dict) else None
     if not (isinstance(tokens, dict) and tokens.get("access_token")):
         return
-    if seed.provider == "openai-codex":
+    if seed.provider == "vendorac":
         base_url = auth_mod.DEFAULT_CODEX_BASE_URL
         custom_label = str(state.get("label") or "").strip()
     else:
-        base_url = auth_mod.DEFAULT_XAI_OAUTH_BASE_URL
+        base_url = auth_mod.DEFAULT_VENDORF_OAUTH_BASE_URL
         custom_label = ""
     seed.upsert("device_code", {
         "auth_type": AUTH_TYPE_OAUTH,
@@ -385,18 +385,18 @@ def _seed_tokens_singleton(seed: _Seeder, auth_store: dict[str, Any]) -> None:
 def _seed_from_singletons(provider: str, entries: list[PooledCredential]) -> tuple[bool, set[str]]:
     seed = _Seeder(provider, entries)
     auth_store = _load_auth_store()
-    if provider == "anthropic":
-        _seed_anthropic_singletons(seed)
+    if provider == "vendora":
+        _seed_vendora_singletons(seed)
     elif provider == "nous":
         _seed_nous_singleton(seed, auth_store)
-    elif provider == "qwen-oauth":
-        _seed_qwen_singleton(seed)
-    elif provider == "minimax-oauth":
-        _seed_minimax_singleton(seed)
+    elif provider == "vendorag-oauth":
+        _seed_vendorag_singleton(seed)
+    elif provider == "vendorak-oauth":
+        _seed_vendorak_singleton(seed)
     elif provider in _TOKENS_SINGLETON_PROVIDERS:
-        # `hermes auth remove openai-codex` suppresses device_code; without
+        # `hermes auth remove vendorac` suppresses device_code; without
         # this gate the removal is undone on the next load_pool().
-        if provider == "openai-codex" and seed.is_suppressed(provider, "device_code"):
+        if provider == "vendorac" and seed.is_suppressed(provider, "device_code"):
             return seed.result
         _seed_tokens_singleton(seed, auth_store)
     else:
@@ -417,7 +417,7 @@ _ENV_INGESTION_WARNED: set[str] = set()
 def _warn_env_ingestion_once(provider: str, env_var: str) -> None:
     """WARN once per process per provider when an env credential is ingested into a paid pool.
 
-    Auto-ingesting OPENROUTER_API_KEY is what ARMS silent OpenRouter spend —
+    Auto-ingesting VENDORC_API_KEY is what ARMS silent Vendorc spend —
     every downstream auto-detect keys off the pool having credentials.
     Ingestion stays allowed (an exported key is arguable intent) but must
     never be silent.
@@ -431,7 +431,7 @@ def _warn_env_ingestion_once(provider: str, env_var: str) -> None:
         "hermes auth remove %s <n> to suppress.",
         env_var,
         provider,
-        "OpenRouter" if provider == "openrouter" else provider,
+        "Vendorc" if provider == "vendorc" else provider,
         provider,
     )
 
@@ -454,7 +454,7 @@ def _env_payload(*, env_var: str, token: str, base_url: str) -> dict[str, Any]:
     return payload
 
 
-_ENV_SEED_PROFILE_BASE_URL = frozenset({"kimi-coding", "zai"})
+_ENV_SEED_PROFILE_BASE_URL = frozenset({"vendoraf-coding", "vendorbl"})
 
 
 def _env_key_var_candidates(env_vars: list[str], entries: list[PooledCredential]) -> list[str]:
@@ -462,7 +462,7 @@ def _env_key_var_candidates(env_vars: list[str], entries: list[PooledCredential]
 
     ``VAR_2``, ``VAR_3``, ... are tried for every declared VAR until the first
     one that does not resolve, so a `.env` or secret-manager project can back a
-    whole rotation pool with no config: setting ``NVIDIA_API_KEY_2`` is the
+    whole rotation pool with no config: setting ``VENDORQ_API_KEY_2`` is the
     whole opt-in (#76593).
 
     Env-backed rows are written to auth.json without their secret and
@@ -491,12 +491,12 @@ def _seed_from_env(provider: str, entries: list[PooledCredential]) -> tuple[bool
     if _profile_seeds_pool(provider):
         return seed.result
 
-    if provider == "openrouter":
-        for env_var in _env_key_var_candidates(["OPENROUTER_API_KEY"], entries):
+    if provider == "vendorc":
+        for env_var in _env_key_var_candidates(["VENDORC_API_KEY"], entries):
             token = get_env_prefer_dotenv(env_var)
             if token and seed.upsert(
                 f"env:{env_var}",
-                _env_payload(env_var=env_var, token=token, base_url=OPENROUTER_BASE_URL),
+                _env_payload(env_var=env_var, token=token, base_url=VENDORC_BASE_URL),
             ):
                 _warn_env_ingestion_once(provider, env_var)
         return seed.result
@@ -510,8 +510,8 @@ def _seed_from_env(provider: str, entries: list[PooledCredential]) -> tuple[bool
         env_url = get_env_prefer_dotenv(pconfig.base_url_env_var).rstrip("/")
 
     env_vars = list(pconfig.api_key_env_vars)
-    if provider == "anthropic":
-        env_vars = ["ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"]
+    if provider == "vendora":
+        env_vars = ["VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"]
     env_vars = _env_key_var_candidates(env_vars, entries)
 
     for env_var in env_vars:

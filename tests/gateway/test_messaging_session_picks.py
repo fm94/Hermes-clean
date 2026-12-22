@@ -83,7 +83,7 @@ async def test_channel_codex_does_not_inherit_global_openai_endpoint(tmp_path, m
         monkeypatch.setattr('gateway.run._load_gateway_config', lambda: {'model': {
             'default': 'gpt-6.3-astra', 'provider': 'openai-api', 'base_url': 'https://api.openai.com/v1'}})
         monkeypatch.setattr(runner, '_channel_override_for', lambda source: SimpleNamespace(
-            model=None, provider='openai-codex'))
+            model=None, provider='vendorac'))
         picked = await viewer.dispatch(_mutate(root, fences, 'reasoning', {'effort': 'persistent'}, 'channel'))
         assert picked.get('result', {}).get('effort') == 'persistent', picked
     finally:
@@ -221,7 +221,7 @@ async def test_a_messaging_chats_effort_wire_is_clamped_for_its_api_mode(tmp_pat
     import gateway.run as gateway_run
     monkeypatch.setattr(gateway_run, '_hermes_home', tmp_path)
     (tmp_path / 'config.yaml').write_text(
-        'model:\n  default: gpt-5.6\n  provider: openai-codex\n  api_mode: codex_app_server\n')
+        'model:\n  default: gpt-5.6\n  provider: vendorac\n  api_mode: codex_app_server\n')
     runner, _source, _route, viewer, root, fences = await _compressed_chat(tmp_path)
     try:
         picked = await viewer.dispatch(_mutate(root, fences, 'reasoning', {'effort': 'ultra'}, 'pick-ultra'))

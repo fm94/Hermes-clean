@@ -62,7 +62,7 @@ def _agent(turn_id="turn-1", **overrides):
     return _Agent(**{
         "_persist_disabled": False, "_cached_system_prompt": "sys", "_cached_system_prompt_static": None,
         "tools": [_tool("cw_offer"), _tool("terminal")], "session_id": "sess", "_current_turn_id": turn_id,
-        "model": "m", "provider": "openrouter", "base_url": "https://openrouter.ai/api/v1",
+        "model": "m", "provider": "vendorc", "base_url": "https://vendorc.ai/api/v1",
         "api_mode": "chat_completions", "reasoning_config": None, **overrides,
     })
 
@@ -341,7 +341,7 @@ def test_own_task_inheriting_background_review_routes_the_fork_only_with_the_gra
     assert manager._aux_tasks["wisdom_suggest"]["inherit_from"] == "background_review"
     cfg_path = Path(os.environ["HERMES_HOME"]) / "config.yaml"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    cfg["auxiliary"] = {"background_review": {"provider": "openrouter", "model": "vendor/review"}}
+    cfg["auxiliary"] = {"background_review": {"provider": "vendorc", "model": "vendor/review"}}
     if granted:
         cfg["plugins"]["entries"][PLUGIN]["llm"] = {"allow_task_override": True}
     cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
@@ -351,7 +351,7 @@ def test_own_task_inheriting_background_review_routes_the_fork_only_with_the_gra
     assert _settled(_ctx(manager).fork_session(token, "q", task="wisdom_suggest")).outcome == "ok"
     task_cfg = forks.built[0]["task_cfg"]
     route = (task_cfg.get("provider"), task_cfg.get("model"))
-    assert route == (("openrouter", "vendor/review") if granted else (None, None))
+    assert route == (("vendorc", "vendor/review") if granted else (None, None))
 
 
 def test_fork_shape_origin_approvals_budget_and_usage(forks, consented):
@@ -695,7 +695,7 @@ def _run_turn_with_fork(monkeypatch, *, attempts=None, fork_replies=None, **fork
         patch("agent.process_bootstrap.OpenAI", return_value=client),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                          quiet_mode=True, skip_context_files=True, skip_memory=True)
         parent._cached_system_prompt = "You are helpful."
         parent.skip_background_review = True

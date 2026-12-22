@@ -91,7 +91,7 @@ def test_streamer_receives_events_and_respects_filter(monkeypatch):
     em = MonitoringEmitter()
     em.subscribe(streamer)
     em.emit({"event": "gateway_health", "name": "gateway.health_snapshot"})
-    em.emit({"event": "model_call", "provider": "anthropic"})  # filtered out
+    em.emit({"event": "model_call", "provider": "vendora"})  # filtered out
     em.flush()
     em.close()
 

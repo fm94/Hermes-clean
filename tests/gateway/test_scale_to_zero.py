@@ -340,7 +340,7 @@ def test_self_suspend_available_needs_identity_and_socket():
     # Missing identity -> unavailable regardless of socket.
     assert self_suspend_available({}) is False
 
-# Brokered suspend: Azure's stop verb needs a credential the sandbox lacks, so
+# Brokered suspend: Vendorp's stop verb needs a credential the sandbox lacks, so
 # NAS stamps a signed sleep URL and stops the machine on our POST.
 
 from gateway.scale_to_zero import (

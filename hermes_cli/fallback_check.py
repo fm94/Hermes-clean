@@ -25,19 +25,19 @@ _LIVE_MAX_TOKENS = 512
 _LIVE_TIMEOUT_S = 30.0
 _LIVE_PROMPT = [{"role": "user", "content": "Reply with exactly: OK"}]
 _NOT_PROBED = frozenset({"auto", "moa"})
-# Router meta-models (``openrouter/auto``, ``[<model>]@preset/<slug>``) answer under the model they
+# Router meta-models (``vendorc/auto``, ``[<model>]@preset/<slug>``) answer under the model they
 # picked, so the reported id proves nothing.
-_ROUTER_AUTO_MODEL = "openrouter/auto"
+_ROUTER_AUTO_MODEL = "vendorc/auto"
 _ROUTER_PRESET_MARKER = "@preset/"
-# Vertex's OpenAI-compatible surface may name a model by its (project-scoped) publisher path.
-_VERTEX_PUBLISHER_PATH = re.compile(r"^(?:projects/[^/]+/locations/[^/]+/)?publishers/([^/]+)/models/")
+# Vendoro's OpenAI-compatible surface may name a model by its (project-scoped) publisher path.
+_VENDORO_PUBLISHER_PATH = re.compile(r"^(?:projects/[^/]+/locations/[^/]+/)?publishers/([^/]+)/models/")
 # Responses-style terminal states that mean no answer, even when partial text came back.
 _FAILED_STATUSES = frozenset({"failed", "cancelled"})  # not "incomplete": a token cap still answered
-# Azure reports the base model, not the deployment name; hosts padded like
-# ``anthropic_endpoints._is_azure_anthropic_endpoint`` so sovereign clouds match too.
-_AZURE_HOST_LABELS = (".openai.azure.", ".services.ai.azure.", ".cognitiveservices.azure.")
+# Vendorp reports the base model, not the deployment name; hosts padded like
+# ``vendora_endpoints._is_vendorp_vendora_endpoint`` so sovereign clouds match too.
+_VENDORP_HOST_LABELS = (".openai.vendorp.", ".services.ai.vendorp.", ".cognitiveservices.vendorp.")
 # A provider may answer with a dated snapshot of the requested alias (gpt-4o → gpt-4o-2024-08-06,
-# claude-sonnet-4 → claude-sonnet-4-20250514) or a ``-latest`` pointer; anything else is another model.
+# vendorb-sonnet-4 → vendorb-sonnet-4-20250514) or a ``-latest`` pointer; anything else is another model.
 _SNAPSHOT_SUFFIX = r"(?:-\d{4}-?\d{2}-?\d{2}|-\d{4}|-latest)?"
 
 
@@ -87,10 +87,10 @@ def _secret_values(*candidates: Any) -> tuple[str, ...]:
 def _reported_model_is_evidence(provider: str, model: str, client: Any) -> bool:
     """Whether a response's ``model`` field can prove which model answered.
 
-    Only a real OpenAI SDK client hands back the provider's own field: the Anthropic Messages and
+    Only a real OpenAI SDK client hands back the provider's own field: the Vendora Messages and
     Codex Responses adapters rebuild the response with the REQUESTED model. Local or private-network
-    servers (llama.cpp, LM Studio, Ollama, LAN boxes) often report a placeholder or a weights path,
-    and a Bedrock ARN is not what the endpoint reports back.
+    servers (llama.cpp, Vendory, Vendorx, LAN boxes) often report a placeholder or a weights path,
+    and a Vendorn ARN is not what the endpoint reports back.
     """
     from openai import OpenAI
     from agent.model_metadata import is_local_endpoint
@@ -99,22 +99,22 @@ def _reported_model_is_evidence(provider: str, model: str, client: Any) -> bool:
     base_url = str(getattr(client, "base_url", "") or "")
     host = f".{base_url_hostname(base_url)}."
     lowered = model.strip().lower()
-    is_azure = (getattr(get_provider_profile(provider), "name", provider) == "azure-foundry"  # and its aliases
-                or any(label in host for label in _AZURE_HOST_LABELS))
-    return (isinstance(client, OpenAI) and not is_local_endpoint(base_url) and not is_azure
+    is_vendorp = (getattr(get_provider_profile(provider), "name", provider) == "vendorp-foundry"  # and its aliases
+                or any(label in host for label in _VENDORP_HOST_LABELS))
+    return (isinstance(client, OpenAI) and not is_local_endpoint(base_url) and not is_vendorp
             and not lowered.startswith(("arn:", _ROUTER_AUTO_MODEL)) and _ROUTER_PRESET_MARKER not in lowered)
 
 
 def _canonical_model_id(model_id: str) -> str:
-    return _VERTEX_PUBLISHER_PATH.sub(r"\1/", model_id.strip().lower())
+    return _VENDORO_PUBLISHER_PATH.sub(r"\1/", model_id.strip().lower())
 
 
 def answered_by_requested_model(requested: str, returned: str) -> bool:
     """True when ``returned`` (the provider-reported model) is ``requested`` or a dated snapshot of it.
 
     A namespace is compared when both ids carry one (``org-a/m`` is not ``org-b/m``); a router may
-    drop the requested one (``anthropic/claude-x`` answered as ``claude-x``). A ``:tag`` the provider
-    reports must equal the requested tag (``qwen3:8b`` is not ``qwen3:32b``); a router may drop it
+    drop the requested one (``vendora/vendorb-x`` answered as ``vendorb-x``). A ``:tag`` the provider
+    reports must equal the requested tag (``vendorag3:8b`` is not ``vendorag3:32b``); a router may drop it
     (``x/llama-3:free`` answered as ``llama-3``). An empty ``returned`` counts as a match: some
     providers omit the field and adapter wires hide it (:func:`_reported_model_is_evidence`).
     """
@@ -131,7 +131,7 @@ def answered_by_requested_model(requested: str, returned: str) -> bool:
 
 def _without_sdk_retries(client: Any) -> Any:
     """``client`` with OpenAI SDK retries off, so one probe is one request. Some builders keep the
-    SDK default (Vertex, Bedrock Mantle), including inside the Codex Responses wrapper."""
+    SDK default (Vendoro, Vendorn Mantle), including inside the Codex Responses wrapper."""
     from openai import OpenAI
     from agent.auxiliary_client import CodexAuxiliaryClient
     if isinstance(client, OpenAI):
@@ -225,7 +225,7 @@ def _body_failure(raw: Any) -> tuple[Optional[dict[str, Any]], bool]:
     data = _field(raw, "data")
     layers = [raw, data] if isinstance(data, dict) else [raw]
     choices = _field(raw, "choices")
-    if isinstance(choices, list) and choices:  # OpenRouter puts an upstream failure on the choice
+    if isinstance(choices, list) and choices:  # Vendorc puts an upstream failure on the choice
         layers.append(choices[0])
     # Some providers always send an ``error`` object; one whose fields are all empty is not a failure.
     embedded = next((e for e in map(outcome.embedded_provider_error, layers) if e and any(e.values())), None)
@@ -260,7 +260,7 @@ def _judge_answer(result: EntryCheck, raw: Any, model: str, client: Any, secrets
         result.inference_ready = False
         result.error_class = f"live_{outcome.error_class(error, provider=provider, model=result.model)}"
         result.error = _redacted(error, secrets, max_chars=300)
-    # Partial text under a failed status, or beside a choice-level error (OpenRouter's
+    # Partial text under a failed status, or beside a choice-level error (Vendorc's
     # ``finish_reason: "error"``), is not an answer. An empty stream is re-aggregated into a choice
     # with an empty message: content (or reasoning) is the evidence a model ran, not the shape.
     elif (failed or not choices or getattr(choices[0], "message", None) is None
@@ -284,7 +284,7 @@ def run_checks(chain: list[dict[str, Any]], *, live: bool) -> list[EntryCheck]:
         from hermes_cli.doctor_connectivity import run_probes
         # Not one fixed route, so one request proves nothing: ``auto`` picks its backend per call (and can
         # walk the chain); ``moa`` is a fan-out preset whose facade only an agent binds. Both stay static.
-        # IMDS stays on: an EC2 instance role is a real Bedrock credential for an inference request.
+        # IMDS stays on: an EC2 instance role is a real Vendorn credential for an inference request.
         run_probes([(r.provider, functools.partial(check_entry_live, entry, r))
                     for entry, r in zip(chain, results) if r.ready and r.provider not in _NOT_PROBED],
                    aws_imds=True)

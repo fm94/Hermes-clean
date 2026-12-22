@@ -2,7 +2,7 @@
 in config.yaml must survive ``_apply_env_overrides`` when that platform's
 credentials are present in the environment.
 
-Before the fix, twelve credential-presence branches (weixin, whatsapp_cloud,
+Before the fix, twelve credential-presence branches (vendoray, whatsapp_cloud,
 email, sms, bluebubbles)
 force-set ``enabled = True`` unconditionally, while Telegram /
 Discord / Slack routed through ``_enable_from_env`` and honored the
@@ -41,7 +41,7 @@ CRED_ENV = {
 }
 
 _PLATFORM_ENV_PREFIXES = (
-    "TELEGRAM_", "DISCORD_", "SLACK_", "WEIXIN_", "WHATSAPP_", "HASS_", "EMAIL_",
+    "TELEGRAM_", "DISCORD_", "SLACK_", "VENDORAY_", "WHATSAPP_", "HASS_", "EMAIL_",
     "TWILIO_", "BLUEBUBBLES_",
     "GATEWAY_RELAY", "SIGNAL_", "MATTERMOST_", "MATRIX_",
 )

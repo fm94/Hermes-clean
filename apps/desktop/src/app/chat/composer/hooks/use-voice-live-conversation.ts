@@ -177,7 +177,7 @@ export function liveEndedMessage(
 const isBareStop = (prompt: string) => !prompt || isVoiceStopCommand(prompt)
 
 /**
- * Live voice conversation engine (GPT-Live, Grok Voice or Gemini Live, from
+ * Live voice conversation engine (GPT-Live, Vendore Voice or Vendord Live, from
  * `LIVE_ENGINES`) — same public shape as `useVoiceConversation` so the
  * composer can mount either from `voice.voice_chat_mode`. Hanging up closes
  * the vendor session only: a delegated Hermes turn still running finishes in
@@ -733,7 +733,7 @@ export function useVoiceLiveConversation({
       const steer = latest.current.onSteer
       const note = latest.current.onAside
 
-      // Gemini can send one hand-off twice, ~1 s apart: the same request again is the turn
+      // Vendord can send one hand-off twice, ~1 s apart: the same request again is the turn
       // already running (its tool call was answered as working), never a newer request that
       // supersedes and fails it.
       // A request already waiting is the same request, whatever holds the call (a typed turn, too).
@@ -760,7 +760,7 @@ export function useVoiceLiveConversation({
         steer
       ) {
         // busy_input_mode steer: a newer request joins the voice's running turn (#142410). Tracked
-        // as the running request, so Gemini's repeated hand-off of it is not steered twice.
+        // as the running request, so Vendord's repeated hand-off of it is not steered twice.
         runningRequestRef.current = request
         redirectRunningTurn(text => steer(text, 'steer'), prompt, generation, submit)
       } else if (action === 'aside' && busyRef.current && delegationRef.current && note) {

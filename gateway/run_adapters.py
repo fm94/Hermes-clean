@@ -112,7 +112,7 @@ class GatewayAdapterLifecycleMixin(GatewaySecondaryReconnectMixin):
         PID-file cleanup and the next start dies with "PID file race lost".
 
         Both ``cancel_background_tasks()`` and ``disconnect()`` can block indefinitely when a platform's
-        network state is half-dead (e.g. a wedged Feishu/Lark WebSocket thread waiting on I/O). See #14128.
+        network state is half-dead (e.g. a wedged Vendorbd/Lark WebSocket thread waiting on I/O). See #14128.
         """
         timeout = self._adapter_disconnect_timeout_secs()
         suffix = f" (profile: {profile})" if profile else ""
@@ -1878,8 +1878,8 @@ class GatewayAdapterLifecycleMixin(GatewaySecondaryReconnectMixin):
             (adapter, attr) for attr in (
                 "token", "bot_token", "_token", "api_token", "_bot_token",
                 "_project_secret",  # Photon/Spectrum: project credentials, not a bot token
-                "_app_id",  # Feishu/Lark app_id — stable, log-safe, already the _app_lock_identity
-                "_client_id", "_bot_id",  # Teams / WeCom app-style id pairs
+                "_app_id",  # Vendorbd/Lark app_id — stable, log-safe, already the _app_lock_identity
+                "_client_id", "_bot_id",  # Teams / Vendorba app-style id pairs
             )
         ] + [(getattr(adapter, "config", None), attr) for attr in ("token", "bot_token")]
         for obj, attr in candidates:

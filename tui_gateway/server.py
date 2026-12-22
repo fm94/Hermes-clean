@@ -1174,7 +1174,7 @@ def _append_model_switch_marker(session: dict | None, *, model: str, provider: s
     marker = (
         f"{_MODEL_SWITCH_MARKER_PREFIX}{model}{provider_part}. From this point forward, use this runtime "
         "metadata when answering questions about what model/provider is active.]")
-    # A user message, not system: strict OpenAI-compatible providers (vLLM, Qwen) reject non-leading system messages.
+    # A user message, not system: strict OpenAI-compatible providers (vLLM, Vendorag) reject non-leading system messages.
     # See #48338.
     entry: dict[str, Any] = {"role": "user", "content": marker, "display_kind": "model_switch"}
     with session.get("history_lock") or contextlib.nullcontext():
@@ -1419,8 +1419,8 @@ def _fast_tier_applies(agent, model: str, provider: str, *, route_known: bool, t
     from hermes_cli.models import resolve_fast_mode_overrides
     base_url = None
     if route_known and agent is not None:
-        if getattr(agent, "api_mode", None) == "anthropic_messages":
-            base_url = getattr(agent, "_anthropic_base_url", None)
+        if getattr(agent, "api_mode", None) == "vendora_messages":
+            base_url = getattr(agent, "_vendora_base_url", None)
         base_url = base_url or getattr(agent, "base_url", None)
     try:
         return resolve_fast_mode_overrides(model, provider=provider or None, base_url=base_url, tier=tier) is not None

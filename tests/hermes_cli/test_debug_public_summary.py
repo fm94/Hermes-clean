@@ -29,7 +29,7 @@ def pii_home(tmp_path, monkeypatch):
     logs.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
     (home / "config.yaml").write_text(
-        "model:\n  default: secret-model-name\n  provider: openrouter\n"
+        "model:\n  default: secret-model-name\n  provider: vendorc\n"
         f"terminal:\n  cwd: {_HOME_PATH}\n"
         "custom_providers:\n  - name: alice-private-endpoint\n"
         "toolsets: [web, alice-custom-toolset]\n"

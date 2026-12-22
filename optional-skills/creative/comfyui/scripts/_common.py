@@ -66,7 +66,7 @@ SLOW_OUTPUT_NODES = {
     "VHS_VideoCombine", "SaveAnimatedWEBP", "SaveAnimatedPNG",
     "SaveVideo", "SaveAudio", "SaveAnimateDiffVideo",
     "SVD_img2vid_Conditioning",
-    "WanVideoSampler", "HunyuanVideoSampler",
+    "WanVideoSampler", "VendorawVideoSampler",
     "CogVideoSampler", "LTXVideoSampler",
 }
 
@@ -225,10 +225,10 @@ PARAM_PATTERNS: list[tuple[str, str, str]] = [
     ("EmptySD3LatentImage", "width", "width"),
     ("EmptySD3LatentImage", "height", "height"),
     ("EmptySD3LatentImage", "batch_size", "batch_size"),
-    ("EmptyHunyuanLatentVideo", "width", "width"),
-    ("EmptyHunyuanLatentVideo", "height", "height"),
-    ("EmptyHunyuanLatentVideo", "length", "length"),
-    ("EmptyHunyuanLatentVideo", "batch_size", "batch_size"),
+    ("EmptyVendorawLatentVideo", "width", "width"),
+    ("EmptyVendorawLatentVideo", "height", "height"),
+    ("EmptyVendorawLatentVideo", "length", "length"),
+    ("EmptyVendorawLatentVideo", "batch_size", "batch_size"),
     ("EmptyMochiLatentVideo", "width", "width"),
     ("EmptyMochiLatentVideo", "height", "height"),
     ("EmptyMochiLatentVideo", "length", "length"),
@@ -293,10 +293,10 @@ PARAM_PATTERNS: list[tuple[str, str, str]] = [
     ("VHS_VideoCombine", "filename_prefix", "filename_prefix"),
     ("SaveImage", "filename_prefix", "filename_prefix"),
 
-    # ---- Hunyuan / Wan / LTX video ----
-    ("HunyuanVideoSampler", "seed", "seed"),
-    ("HunyuanVideoSampler", "steps", "steps"),
-    ("HunyuanVideoSampler", "cfg", "cfg"),
+    # ---- Vendoraw / Wan / LTX video ----
+    ("VendorawVideoSampler", "seed", "seed"),
+    ("VendorawVideoSampler", "steps", "steps"),
+    ("VendorawVideoSampler", "cfg", "cfg"),
     ("WanVideoSampler", "seed", "seed"),
     ("WanVideoSampler", "steps", "steps"),
     ("WanVideoSampler", "cfg", "cfg"),
@@ -872,7 +872,7 @@ def looks_like_video_workflow(workflow: dict) -> bool:
     for _, node in iter_nodes(workflow):
         if node["class_type"] in SLOW_OUTPUT_NODES:
             return True
-        if node["class_type"].lower().startswith(("animatediff", "ade_", "wanvideo", "hunyuanvideo", "ltxvideo", "cogvideo")):
+        if node["class_type"].lower().startswith(("animatediff", "ade_", "wanvideo", "vendorawvideo", "ltxvideo", "cogvideo")):
             return True
     return False
 

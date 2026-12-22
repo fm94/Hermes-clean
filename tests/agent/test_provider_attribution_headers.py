@@ -1,6 +1,6 @@
 """Attribution default_headers applied per provider via base-URL detection.
 
-Mirrors the OpenRouter pattern for the Vercel AI Gateway so that
+Mirrors the Vendorc pattern for the Vercel AI Gateway so that
 referrerUrl / appName / User-Agent flow into gateway analytics.
 """
 from types import SimpleNamespace
@@ -15,7 +15,7 @@ def test_ai_gateway_base_url_applies_attribution_headers(mock_openai):
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         skip_context_files=True,
@@ -31,13 +31,13 @@ def test_ai_gateway_base_url_applies_attribution_headers(mock_openai):
 
 
 @patch("agent.process_bootstrap.OpenAI")
-def test_nvidia_cloud_base_url_applies_billing_origin_header(mock_openai):
+def test_vendorq_cloud_base_url_applies_billing_origin_header(mock_openai):
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://integrate.api.nvidia.com/v1",
-        model="nvidia/test-model",
-        provider="nvidia",
+        base_url="https://integrate.api.vendorq.com/v1",
+        model="vendorq/test-model",
+        provider="vendorq",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
@@ -45,29 +45,29 @@ def test_nvidia_cloud_base_url_applies_billing_origin_header(mock_openai):
 
     assert agent._client_kwargs["default_headers"]["X-BILLING-INVOKE-ORIGIN"] == "HermesAgent"
 
-    agent._apply_client_headers_for_base_url("https://integrate.api.nvidia.com/v1")
+    agent._apply_client_headers_for_base_url("https://integrate.api.vendorq.com/v1")
 
     headers = agent._client_kwargs["default_headers"]
     assert headers["X-BILLING-INVOKE-ORIGIN"] == "HermesAgent"
 
 
 @patch("agent.process_bootstrap.OpenAI")
-def test_opencode_go_applies_attribution_via_profile_fallback(mock_openai):
-    """OpenCode (Zen/Go) attributes traffic by header like OpenRouter does.
+def test_vendorv_go_applies_attribution_via_profile_fallback(mock_openai):
+    """Vendorv (Zen/Go) attributes traffic by header like Vendorc does.
     Without profile.default_headers the relay only sees the OpenAI SDK's
     generic User-Agent and Hermes Agent traffic shows up unattributed."""
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://opencode.ai/zen/go/v1",
-        model="glm-5",
-        provider="opencode-go",
+        base_url="https://vendorv.ai/zen/go/v1",
+        model="vendoraj-5",
+        provider="vendorv-go",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
     )
 
-    agent._apply_client_headers_for_base_url("https://opencode.ai/zen/go/v1")
+    agent._apply_client_headers_for_base_url("https://vendorv.ai/zen/go/v1")
 
     headers = agent._client_kwargs["default_headers"]
     assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
@@ -80,17 +80,17 @@ def test_routed_client_preserves_openai_sdk_custom_headers(mock_openai):
     mock_openai.return_value = MagicMock()
     routed_client = SimpleNamespace(
         api_key="test-key",
-        base_url="https://integrate.api.nvidia.com/v1",
+        base_url="https://integrate.api.vendorq.com/v1",
         _custom_headers={"X-BILLING-INVOKE-ORIGIN": "HermesAgent"},
     )
 
     with patch("agent.auxiliary_client.resolve_provider_client", return_value=(
         routed_client,
-        "nvidia/test-model",
+        "vendorq/test-model",
     )):
         agent = AIAgent(
-            provider="nvidia",
-            model="nvidia/test-model",
+            provider="vendorq",
+            model="vendorq/test-model",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -101,12 +101,12 @@ def test_routed_client_preserves_openai_sdk_custom_headers(mock_openai):
 
 
 @patch("agent.process_bootstrap.OpenAI")
-def test_openrouter_headers_include_response_cache_when_enabled(mock_openai):
-    """When openrouter.response_cache is True, the cache header is injected."""
+def test_vendorc_headers_include_response_cache_when_enabled(mock_openai):
+    """When vendorc.response_cache is True, the cache header is injected."""
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         skip_context_files=True,
@@ -114,16 +114,16 @@ def test_openrouter_headers_include_response_cache_when_enabled(mock_openai):
     )
 
     with patch("hermes_cli.config.load_config", return_value={
-        "openrouter": {"response_cache": True, "response_cache_ttl": 600},
+        "vendorc": {"response_cache": True, "response_cache_ttl": 600},
     }), patch("hermes_cli.config.load_config_readonly", return_value={
-        "openrouter": {"response_cache": True, "response_cache_ttl": 600},
+        "vendorc": {"response_cache": True, "response_cache_ttl": 600},
     }):
-        agent._apply_client_headers_for_base_url("https://openrouter.ai/api/v1")
+        agent._apply_client_headers_for_base_url("https://vendorc.ai/api/v1")
 
     headers = agent._client_kwargs["default_headers"]
     assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
-    assert headers["X-OpenRouter-Cache"] == "true"
-    assert headers["X-OpenRouter-Cache-TTL"] == "600"
+    assert headers["X-Vendorc-Cache"] == "true"
+    assert headers["X-Vendorc-Cache-TTL"] == "600"
 
 
 # ---------------------------------------------------------------------------
@@ -159,12 +159,12 @@ def test_user_default_headers_override_sdk_user_agent(mock_openai):
 
 
 @patch("agent.process_bootstrap.OpenAI")
-def test_openrouter_headers_no_cache_when_disabled(mock_openai):
-    """When openrouter.response_cache is False, no cache headers are sent."""
+def test_vendorc_headers_no_cache_when_disabled(mock_openai):
+    """When vendorc.response_cache is False, no cache headers are sent."""
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         skip_context_files=True,
@@ -172,13 +172,13 @@ def test_openrouter_headers_no_cache_when_disabled(mock_openai):
     )
 
     with patch("hermes_cli.config.load_config", return_value={
-        "openrouter": {"response_cache": False},
+        "vendorc": {"response_cache": False},
     }), patch("hermes_cli.config.load_config_readonly", return_value={
-        "openrouter": {"response_cache": False},
+        "vendorc": {"response_cache": False},
     }):
-        agent._apply_client_headers_for_base_url("https://openrouter.ai/api/v1")
+        agent._apply_client_headers_for_base_url("https://vendorc.ai/api/v1")
 
     headers = agent._client_kwargs["default_headers"]
     assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
-    assert "X-OpenRouter-Cache" not in headers
-    assert "X-OpenRouter-Cache-TTL" not in headers
+    assert "X-Vendorc-Cache" not in headers
+    assert "X-Vendorc-Cache-TTL" not in headers

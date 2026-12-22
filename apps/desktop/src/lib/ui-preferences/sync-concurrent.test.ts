@@ -195,7 +195,7 @@ it('an explicit reset stays deleted when a peer snapshot lands before flush', as
 
   // Before the 150ms flush fires, a peer writes a hidden-provider sentinel and the watcher pushes it.
   const peerSnapshot = await writeUiPreferences(file, {
-    values: { [VISIBLE]: JSON.stringify(['openai::gpt-5', 'anthropic::']) }
+    values: { [VISIBLE]: JSON.stringify(['openai::gpt-5', 'vendora::']) }
   })
   listeners.forEach(callback => callback(peerSnapshot))
   await tick()

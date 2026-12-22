@@ -46,7 +46,7 @@ def _login(home, token: str) -> None:
     home.mkdir(parents=True, exist_ok=True)
     entry = {"id": "c1", "label": "c1", "auth_type": "api_key", "priority": 0, "source": "manual",
              "access_token": token}
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openrouter": [entry]}}),
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorc": [entry]}}),
                                     encoding="utf-8")
 
 
@@ -56,12 +56,12 @@ def _answers(monkeypatch, answer) -> None:
             raise answer
         return answer
 
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openrouter", fetcher)
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorc", fetcher)
 
 
 def _good(used: float) -> AccountUsageSnapshot:
     return AccountUsageSnapshot(
-        provider="openrouter", source="test", fetched_at=datetime.now(UTC),
+        provider="vendorc", source="test", fetched_at=datetime.now(UTC),
         windows=(AccountUsageWindow(label="Session", used_percent=used,
                                     reset_at=datetime.now(UTC) + timedelta(hours=3)),))
 
@@ -75,12 +75,12 @@ def _throttled() -> httpx.HTTPStatusError:
 def _refresh() -> None:
     cache._last_try.clear()
     getattr(cache, "_rate_limited_until", {}).clear()
-    for worker in cache.refresh_account_usage_async(["openrouter"]):
+    for worker in cache.refresh_account_usage_async(["vendorc"]):
         worker.join(10)
 
 
 def _row_usage():
-    row = {"slug": "openrouter", "name": "OpenRouter", "models": ["m"], "authenticated": True}
+    row = {"slug": "vendorc", "name": "Vendorc", "models": ["m"], "authenticated": True}
     _apply_usage([row])
     return row.get("usage")
 
@@ -109,7 +109,7 @@ def test_throttled_refresh_shows_last_reading_with_its_age_and_retry_until_the_a
     assert datetime.fromisoformat(last["retry_at"]) - datetime.now(UTC) > timedelta(minutes=9)
 
     # Past the bound, the old reading is dropped rather than shown at any age.
-    key = cache._key("openrouter", cache._login_id("openrouter"))
+    key = cache._key("vendorc", cache._login_id("vendorc"))
     old = cache._snapshots[key]
     cache._snapshots[key] = dataclasses.replace(
         old, fetched_at=old.fetched_at - timedelta(hours=6, minutes=1))
@@ -134,8 +134,8 @@ def test_switching_login_drops_the_prior_accounts_reading_at_once(monkeypatch, t
 def test_explicitly_unknown_login_never_adopts_new_account(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     _login(tmp_path, "new-account")
-    cache.remember_account_usage("openrouter", _good(92), login_id=None)
-    assert cache.cached_account_usage("openrouter") is None
+    cache.remember_account_usage("vendorc", _good(92), login_id=None)
+    assert cache.cached_account_usage("vendorc") is None
 
 
 def test_offsetless_plugin_window_survives_throttle(monkeypatch, tmp_path):
@@ -157,15 +157,15 @@ def test_direct_throttle_dates_the_gauge_and_survives_adding_a_sibling(monkeypat
     _answers(monkeypatch, _good(92))
     _refresh()
     _answers(monkeypatch, _throttled())
-    account_usage.fetch_account_usage("openrouter")
+    account_usage.fetch_account_usage("vendorc")
     assert _row_usage()["last_known"]["reason"] == "throttled"
 
     auth = json.loads((tmp_path / "auth.json").read_text())
-    entries = auth["credential_pool"]["openrouter"]
+    entries = auth["credential_pool"]["vendorc"]
     entries.append(dict(entries[0], id="c2", label="c2", access_token="tok-b", priority=1))
     (tmp_path / "auth.json").write_text(json.dumps(auth))
     calls = []
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openrouter", lambda _, token, _attempt: calls.append(token))
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorc", lambda _, token, _attempt: calls.append(token))
     _row_usage()
     _join_workers()
     assert calls == ["tok-b"]
@@ -177,69 +177,69 @@ def test_new_login_does_not_inherit_previous_accounts_throttle(monkeypatch, tmp_
     _refresh()
     _login(tmp_path, "tok-b")
     _answers(monkeypatch, _good(23))
-    for worker in cache.refresh_account_usage_async(["openrouter"]):
+    for worker in cache.refresh_account_usage_async(["vendorc"]):
         worker.join(10)
     assert _row_usage()["windows"][0]["used_percent"] == 23
 
 
-def test_legacy_openrouter_key_follows_runtime_across_swaps_and_origin_changes(monkeypatch, tmp_path):
+def test_legacy_vendorc_key_follows_runtime_across_swaps_and_origin_changes(monkeypatch, tmp_path):
     from agent import credential_pool
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
-    for name in ("OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
+    for name in ("VENDORC_API_KEY", "VENDORC_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     keys = {letter: "sk-or-v1-synthetic-" + letter for letter in "ABC"}
     keys["X"] = "sk-proj-synthetic-X"
     for letter, origin, dedicated, expected in (
         ("A", "", "", "A"), ("B", "", "", "B"), ("A", "", "", "A"),
-        ("A", "https://other.invalid", "", ""), ("A", "http://openrouter.ai", "", ""),
-        ("A", "https://openrouter.ai:8443", "", ""), ("X", "", "", ""),
-        ("B", "https://openrouter.ai:443/v1", "", "B"),
+        ("A", "https://other.invalid", "", ""), ("A", "http://vendorc.ai", "", ""),
+        ("A", "https://vendorc.ai:8443", "", ""), ("X", "", "", ""),
+        ("B", "https://vendorc.ai:443/v1", "", "B"),
         ("A", "", "C", "C"), ("B", "", "", "B"),
     ):
         monkeypatch.setenv("OPENAI_API_KEY", keys[letter])
         monkeypatch.setenv("OPENAI_BASE_URL", origin)
-        monkeypatch.setenv("OPENROUTER_API_KEY", keys.get(dedicated, ""))
+        monkeypatch.setenv("VENDORC_API_KEY", keys.get(dedicated, ""))
         store = tmp_path / "profile" / "auth.json"
         before = store.read_bytes() if store.exists() else None
         with monkeypatch.context() as m:
             m.setattr(credential_pool, "load_pool", lambda *_: pytest.fail("identity must not load a pool"))
-            login = cache._login_id("openrouter")
-            snapshot = cache.cached_account_usage("openrouter")
+            login = cache._login_id("vendorc")
+            snapshot = cache.cached_account_usage("vendorc")
         assert (store.read_bytes() if store.exists() else None) == before
-        token = resolve_runtime_provider(requested="openrouter")["api_key"]
+        token = resolve_runtime_provider(requested="vendorc")["api_key"]
         assert (token or "") == keys.get(expected, "")
         if not expected:
             assert snapshot is None
             continue
-        assert login == cache._token_identity("openrouter", token)
+        assert login == cache._token_identity("vendorc", token)
         if snapshot:
             assert snapshot.identity == login
-        cache.remember_account_usage("openrouter", dataclasses.replace(_good(92), identity=login))
-        saved = cache.cached_account_usage("openrouter")
+        cache.remember_account_usage("vendorc", dataclasses.replace(_good(92), identity=login))
+        saved = cache.cached_account_usage("vendorc")
         assert saved and saved.identity == login
         assert token not in repr(cache._snapshots)
 
 
-def test_legacy_openrouter_catalog_shows_cached_gauge_only_for_the_bound_host(monkeypatch, tmp_path):
+def test_legacy_vendorc_catalog_shows_cached_gauge_only_for_the_bound_host(monkeypatch, tmp_path):
     from hermes_cli.inventory import ConfigContext, build_model_options_payload
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
-    for name in ("OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
+    for name in ("VENDORC_API_KEY", "VENDORC_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     key = "sk-or-v1-synthetic-A"
     monkeypatch.setenv("OPENAI_API_KEY", key)
-    ctx = ConfigContext("openrouter", "openai/gpt-4o", "", {}, [])
+    ctx = ConfigContext("vendorc", "openai/gpt-4o", "", {}, [])
     _answers(monkeypatch, None)
-    cache.remember_account_usage("openrouter", dataclasses.replace(_good(92), identity=cache._token_identity("openrouter", key)))
+    cache.remember_account_usage("vendorc", dataclasses.replace(_good(92), identity=cache._token_identity("vendorc", key)))
 
     def catalog():
         rows = build_model_options_payload(ctx, explicit_only=True)["providers"]
         _join_workers()
-        return next(row for row in rows if row["slug"] == "openrouter")
+        return next(row for row in rows if row["slug"] == "vendorc")
 
     row = catalog()
     assert row["authenticated"] and row["usage"]["windows"][0]["used_percent"] == 92
@@ -247,26 +247,26 @@ def test_legacy_openrouter_catalog_shows_cached_gauge_only_for_the_bound_host(mo
     assert not catalog().get("usage")
 
 
-def test_env_only_anthropic_reload_cannot_reuse_the_previous_login(monkeypatch, tmp_path):
+def test_env_only_vendora_reload_cannot_reuse_the_previous_login(monkeypatch, tmp_path):
     from hermes_cli.config import reload_env
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("ANTHROPIC_TOKEN", "")  # restore the process's prior value after reload_env
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
+    monkeypatch.setenv("VENDORA_TOKEN", "")  # restore the process's prior value after reload_env
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
     calls = []
 
     def usage(token):
         calls.append(token[-1])
         return {"five_hour": {"utilization": 0.92 if token.endswith("A") else 0.23}}
 
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", usage)
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", usage)
     for account, expected in (("A", 92), ("B", 23)):
-        (tmp_path / ".env").write_text(f"ANTHROPIC_TOKEN=sk-ant-oat01-test-{account}\n")
+        (tmp_path / ".env").write_text(f"VENDORA_TOKEN=sk-ant-oat01-test-{account}\n")
         reload_env()
-        assert cache.cached_account_usage("anthropic") is None
-        for worker in cache.refresh_account_usage_async(["anthropic"]):
+        assert cache.cached_account_usage("vendora") is None
+        for worker in cache.refresh_account_usage_async(["vendora"]):
             worker.join(10)
-        snapshot = cache.cached_account_usage("anthropic")
+        snapshot = cache.cached_account_usage("vendora")
         assert snapshot is not None and snapshot.windows[0].used_percent == expected
         assert "sk-ant-" not in repr(cache._snapshots)
     assert calls == ["A", "B"]
@@ -279,10 +279,10 @@ def test_pool_expansion_and_contraction_share_the_latest_account_reading(monkeyp
     _answers(monkeypatch, _good(92))
     _refresh()
     auth = json.loads((tmp_path / "auth.json").read_text())
-    entries = auth["credential_pool"]["openrouter"]
+    entries = auth["credential_pool"]["vendorc"]
     entries.append(dict(entries[0], id="c2", label="c2", access_token="tok-b", priority=1))
     (tmp_path / "auth.json").write_text(json.dumps(auth))
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openrouter",
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorc",
                         lambda _, token, _attempt: _good(100 if token == "tok-a" else 23))
     expanded = _row_usage()["accounts"]
     _join_workers()
@@ -307,16 +307,16 @@ def test_pool_expansion_and_contraction_share_the_latest_account_reading(monkeyp
 
 def test_hermes_oauth_file_replacement_invalidates_usage_without_loading_a_pool(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for key in ("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
-    (tmp_path / "config.yaml").write_text("model:\n  provider: anthropic\n")
-    path = tmp_path / ".anthropic_oauth.json"
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
+    (tmp_path / "config.yaml").write_text("model:\n  provider: vendora\n")
+    path = tmp_path / ".vendora_oauth.json"
     path.write_text(json.dumps({"accessToken": "sk-ant-oat01-fake-A"}))
-    cache.remember_account_usage("anthropic", dataclasses.replace(_good(92), provider="anthropic"))
-    assert cache.cached_account_usage("anthropic") is not None
+    cache.remember_account_usage("vendora", dataclasses.replace(_good(92), provider="vendora"))
+    assert cache.cached_account_usage("vendora") is not None
     path.write_text(json.dumps({"accessToken": "sk-ant-oat01-fake-B"}))
-    assert cache.cached_account_usage("anthropic") is None
+    assert cache.cached_account_usage("vendora") is None
     assert not (tmp_path / "auth.json").exists()
 
 
@@ -328,90 +328,90 @@ def borrowed_login(monkeypatch, tmp_path):
     profile = root / "profiles" / "child"
     profile.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("VENDORB_CONFIG_DIR", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(profile))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
     monkeypatch.setattr("hermes_cli.auth._global_auth_store_cache", None)
-    for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for key in ("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     token = "sk-ant-oat01-test-root"
     entry = {"id": "shared", "label": "shared", "priority": 0, "source": "hermes_pkce",
              "auth_type": "oauth", "access_token": token}
-    store = json.dumps({"version": 1, "providers": {}, "credential_pool": {"anthropic": [entry]}})
+    store = json.dumps({"version": 1, "providers": {}, "credential_pool": {"vendora": [entry]}})
     (root / "auth.json").write_text(store)
-    (root / ".anthropic_oauth.json").write_text(json.dumps({"accessToken": token}))
-    assert borrowed_pool_root("anthropic") == root / "auth.json"
+    (root / ".vendora_oauth.json").write_text(json.dumps({"accessToken": token}))
+    assert borrowed_pool_root("vendora") == root / "auth.json"
     monkeypatch.setattr("agent.credential_pool.load_pool", lambda *_: pytest.fail("identity must be read-only"))
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload",
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload",
                         lambda key: {"five_hour": {"utilization": 0.92 if key == token else 0.23}})
     return root, profile, token, store
 
 
 def test_owned_native_url_preempts_borrowed_login_without_cold_config_writes(borrowed_login, monkeypatch):
     _, profile, _, _ = borrowed_login
-    base = "https://api.anthropic.com/v1"
+    base = "https://api.vendora.com/v1"
     key = "sk-ant-api03-test-owner"
-    monkeypatch.setenv("ANTHROPIC_API_KEY", key)
+    monkeypatch.setenv("VENDORA_API_KEY", key)
     (profile / "config.yaml").write_text(json.dumps({
-        "model": {"provider": "anthropic", "base_url": base},
-        "providers": {"acme": {"base_url": base, "api_key": key, "api_mode": "anthropic_messages"}},
+        "model": {"provider": "vendora", "base_url": base},
+        "providers": {"acme": {"base_url": base, "api_key": key, "api_mode": "vendora_messages"}},
     }))
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", lambda *_: pytest.fail("unrelated account"))
-    assert cache._login_id("anthropic") == cache._AMBIGUOUS
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", lambda *_: pytest.fail("unrelated account"))
+    assert cache._login_id("vendora") == cache._AMBIGUOUS
     assert not (profile / "backups").exists()
-    assert account_usage.fetch_account_usage("anthropic") is None
+    assert account_usage.fetch_account_usage("vendora") is None
 
 
 @pytest.mark.parametrize("other_login", [False, True])
 def test_borrowed_hermes_login_uses_root_pool_identity_without_copying_grant(monkeypatch, borrowed_login, other_login):
     root, profile, token, store = borrowed_login
     other = {"accessToken": "sk-ant-oat01-test-other", "expiresAt": 4102444800000} if other_login else None
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: other)
-    snapshot = account_usage.fetch_account_usage("anthropic", api_key=token)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: other)
+    snapshot = account_usage.fetch_account_usage("vendora", api_key=token)
     assert snapshot and snapshot.windows[0].used_percent == 92
-    cache.remember_account_usage("anthropic", snapshot)
-    assert cache.cached_account_usage("anthropic") is not None
+    cache.remember_account_usage("vendora", snapshot)
+    assert cache.cached_account_usage("vendora") is not None
     assert token not in repr(cache._snapshots)
-    assert not (profile / "auth.json").exists() and not (profile / ".anthropic_oauth.json").exists()
+    assert not (profile / "auth.json").exists() and not (profile / ".vendora_oauth.json").exists()
     assert (root / "auth.json").read_text() == store
 
-    (profile / ".anthropic_oauth.json").write_text(json.dumps({"accessToken": "local"}))
-    assert cache.cached_account_usage("anthropic") is None
+    (profile / ".vendora_oauth.json").write_text(json.dumps({"accessToken": "local"}))
+    assert cache.cached_account_usage("vendora") is None
     # A second file alongside a root grant triggers runtime ownership reconciliation.
     # Never speculate about the winner or perform that write on the catalog path.
-    assert cache._login_id("anthropic") == cache._AMBIGUOUS
-    assert (profile / ".anthropic_oauth.json").exists() and (root / "auth.json").read_text() == store
-    (profile / ".anthropic_oauth.json").unlink()
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "override")
-    assert cache._login_id("anthropic") == cache._token_identity("anthropic", "override")
+    assert cache._login_id("vendora") == cache._AMBIGUOUS
+    assert (profile / ".vendora_oauth.json").exists() and (root / "auth.json").read_text() == store
+    (profile / ".vendora_oauth.json").unlink()
+    monkeypatch.setenv("VENDORA_API_KEY", "override")
+    assert cache._login_id("vendora") == cache._token_identity("vendora", "override")
 
 
 @pytest.mark.parametrize("status", ["dead", "exhausted"])
 def test_benched_root_cannot_mask_fallback_usage_or_its_cooldown(monkeypatch, borrowed_login, status):
     root, profile, token, store = borrowed_login
     other = "sk-ant-oat01-test-other"
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: {"accessToken": other})
-    good = account_usage.fetch_account_usage("anthropic", api_key=token)
-    assert good and cache.cached_account_usage("anthropic") is good
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: {"accessToken": other})
+    good = account_usage.fetch_account_usage("vendora", api_key=token)
+    assert good and cache.cached_account_usage("vendora") is good
     auth = json.loads(store)
-    row = auth["credential_pool"]["anthropic"][0]
+    row = auth["credential_pool"]["vendora"][0]
     row.update(last_status=status, last_error_code=429, last_error_reset_at=datetime.now(UTC).timestamp() + 600)
     (root / "auth.json").write_text(json.dumps(auth))
-    assert cache.cached_account_usage("anthropic") is None
-    fallback = account_usage.fetch_account_usage("anthropic", api_key=other)
+    assert cache.cached_account_usage("vendora") is None
+    fallback = account_usage.fetch_account_usage("vendora", api_key=other)
     assert fallback and fallback.windows[0].used_percent == 23
-    assert cache.cached_account_usage("anthropic") is fallback
-    cache.note_rate_limited("anthropic", 600, identity_id=fallback.identity)
-    assert cache.refresh_account_usage_async(["anthropic"]) == []
-    assert cache.last_known_account_usage("anthropic", fallback) is not None
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
-    assert cache._login_id("anthropic") == cache._AMBIGUOUS
-    assert cache.cached_account_usage("anthropic") is None
+    assert cache.cached_account_usage("vendora") is fallback
+    cache.note_rate_limited("vendora", 600, identity_id=fallback.identity)
+    assert cache.refresh_account_usage_async(["vendora"]) == []
+    assert cache.last_known_account_usage("vendora", fallback) is not None
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
+    assert cache._login_id("vendora") == cache._AMBIGUOUS
+    assert cache.cached_account_usage("vendora") is None
     row["last_error_reset_at"] = datetime.now(UTC).timestamp() - 1
     (root / "auth.json").write_text(json.dumps(auth))
-    assert cache.cached_account_usage("anthropic") is (good if status == "exhausted" else None)
+    assert cache.cached_account_usage("vendora") is (good if status == "exhausted" else None)
     assert (root / "auth.json").read_text() == json.dumps(auth)
-    assert not (profile / "auth.json").exists() and not (profile / ".anthropic_oauth.json").exists()
+    assert not (profile / "auth.json").exists() and not (profile / ".vendora_oauth.json").exists()
 
 
 def test_borrowed_cooldown_without_reset_uses_the_effective_pool_size(monkeypatch, borrowed_login):
@@ -419,23 +419,23 @@ def test_borrowed_cooldown_without_reset_uses_the_effective_pool_size(monkeypatc
 
     root, _, token, store = borrowed_login
     auth = json.loads(store)
-    row = auth["credential_pool"]["anthropic"][0]
+    row = auth["credential_pool"]["vendora"][0]
     row.update(last_status="exhausted", last_error_code=429,
                last_status_at=datetime.now(UTC).timestamp() - EXHAUSTED_TTL_SOLE_CREDENTIAL_SECONDS - 5)
     (root / "auth.json").write_text(json.dumps(auth))
     other = {"accessToken": "sk-ant-oat01-test-other"}
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: other)
-    assert cache._login_id("anthropic") == cache._token_identity("anthropic", other["accessToken"])
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: other)
+    assert cache._login_id("vendora") == cache._token_identity("vendora", other["accessToken"])
     # Without an alternative the short sole-credential bench has elapsed.
-    monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
-    assert cache._login_id("anthropic") == cache._token_identity("anthropic", token)
+    monkeypatch.setattr("agent.vendora_credentials.read_vendorb_code_credentials", lambda: None)
+    assert cache._login_id("vendora") == cache._token_identity("vendora", token)
 
 
 @pytest.mark.parametrize("borrowed", [True, False])
 @pytest.mark.parametrize("credential", ["api_key", "hermes_pkce"])
 @pytest.mark.parametrize("status", ["ok", "dead", "exhausted", "reopened"])
-def test_anthropic_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, borrowed, credential, status):
-    from agent import anthropic_credentials, credential_pool
+def test_vendora_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, borrowed, credential, status):
+    from agent import vendora_credentials, credential_pool
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     root = tmp_path / "fleet"
@@ -443,24 +443,24 @@ def test_anthropic_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, b
     profile.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(profile))
-    for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for key in ("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     other = "sk-ant-oat01-test-C"
     primary = "sk-ant-api03-test-K" if credential == "api_key" else "sk-ant-oat01-test-R"
-    monkeypatch.setattr(anthropic_credentials, "read_claude_code_credentials", lambda: {"accessToken": other})
-    monkeypatch.setattr(anthropic_credentials, "_post_oauth_token", lambda *a, **kw: pytest.fail("unexpected refresh"))
+    monkeypatch.setattr(vendora_credentials, "read_vendorb_code_credentials", lambda: {"accessToken": other})
+    monkeypatch.setattr(vendora_credentials, "_post_oauth_token", lambda *a, **kw: pytest.fail("unexpected refresh"))
     entry = {"id": "route", "label": "manual", "priority": 0, "source": f"manual:{credential}",
              "auth_type": "api_key" if credential == "api_key" else "oauth", "access_token": primary,
              "last_status": "exhausted" if status == "reopened" else status, "last_error_code": 429,
              "last_error_reset_at": datetime.now(UTC).timestamp() + (-60 if status == "reopened" else 600)}
     store = (root if borrowed else profile) / "auth.json"
-    store.write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": [entry]}}))
+    store.write_text(json.dumps({"version": 1, "credential_pool": {"vendora": [entry]}}))
     before = store.read_bytes()
     with monkeypatch.context() as m:
         m.setattr(credential_pool, "load_pool", lambda *_: pytest.fail("identity loaded a pool"))
-        identity = cache._login_id("anthropic")
+        identity = cache._login_id("vendora")
     assert store.read_bytes() == before
-    active = resolve_runtime_provider(requested="anthropic", target_model="claude-sonnet-4-5")["api_key"]
+    active = resolve_runtime_provider(requested="vendora", target_model="vendorb-sonnet-4-5")["api_key"]
     assert active == (other if status in {"dead", "exhausted"} else primary)
     calls = []
 
@@ -468,14 +468,14 @@ def test_anthropic_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, b
         calls.append(token[-1])
         return {"five_hour": {"utilization": 0.23 if token == other else 0.92}}
 
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", usage)
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", usage)
     for _ in range(2):
-        row: dict = {"slug": "anthropic", "name": "Anthropic", "authenticated": True, "models": ["claude-sonnet-4-5"]}
+        row: dict = {"slug": "vendora", "name": "Vendora", "authenticated": True, "models": ["vendorb-sonnet-4-5"]}
         _apply_usage([row])
         _join_workers()
     expected = [] if active.startswith("sk-ant-api") else [active[-1]]
     assert calls == expected
-    assert identity == cache._token_identity("anthropic", active)
+    assert identity == cache._token_identity("vendora", active)
     if not expected:
         assert not row.get("usage", {}).get("windows")
     elif borrowed:
@@ -484,66 +484,66 @@ def test_anthropic_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, b
 
 
 @pytest.mark.parametrize("kind", ["setup", "api", "file", "random", "round_robin", "least_used", "model_cooldown"])
-def test_anthropic_mixed_sources_do_not_guess_a_rotating_or_model_specific_login(monkeypatch, tmp_path, kind):
-    from agent import anthropic_credentials
+def test_vendora_mixed_sources_do_not_guess_a_rotating_or_model_specific_login(monkeypatch, tmp_path, kind):
+    from agent import vendora_credentials
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     home = tmp_path / "profile"
     home.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for key in ("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN", "VENDORA_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     code = {"accessToken": "sk-ant-oat01-code", "refreshToken": "dummy"}
-    monkeypatch.setattr(anthropic_credentials, "read_claude_code_credentials", lambda: code)
-    monkeypatch.setattr(anthropic_credentials, "_post_oauth_token", lambda *a, **kw: pytest.fail("unexpected refresh"))
-    model = "claude-sonnet-4-5"
-    config = {"model": {"provider": "anthropic"}}
+    monkeypatch.setattr(vendora_credentials, "read_vendorb_code_credentials", lambda: code)
+    monkeypatch.setattr(vendora_credentials, "_post_oauth_token", lambda *a, **kw: pytest.fail("unexpected refresh"))
+    model = "vendorb-sonnet-4-5"
+    config = {"model": {"provider": "vendora"}}
     if kind == "setup":
-        monkeypatch.setenv("ANTHROPIC_TOKEN", "sk-ant-oat01-setup")
+        monkeypatch.setenv("VENDORA_TOKEN", "sk-ant-oat01-setup")
     elif kind == "api":
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-test")
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-api03-test")
     elif kind == "model_cooldown":
         entry = {"source": "manual:hermes_pkce", "id": "manual", "priority": 0, "auth_type": "oauth",
                  "access_token": "sk-ant-oat01-other", "model_cooldowns": {model: datetime.now(UTC).timestamp() + 600}}
-        (home / "auth.json").write_text(json.dumps({"credential_pool": {"anthropic": [entry]}}))
+        (home / "auth.json").write_text(json.dumps({"credential_pool": {"vendora": [entry]}}))
     else:
-        (home / ".anthropic_oauth.json").write_text(json.dumps({"accessToken": "sk-ant-oat01-file"}))
+        (home / ".vendora_oauth.json").write_text(json.dumps({"accessToken": "sk-ant-oat01-file"}))
         if kind != "file":
-            config["credential_pool_strategies"] = {"anthropic": kind}
+            config["credential_pool_strategies"] = {"vendora": kind}
     (home / "config.yaml").write_text(json.dumps(config))
 
     def auth_files():
         return {p: p.read_bytes() for p in home.glob("*.json*") if p.is_file()}
 
     before = auth_files()
-    login = cache._login_id("anthropic")
+    login = cache._login_id("vendora")
     assert before == auth_files()
-    runtime = resolve_runtime_provider(requested="anthropic", target_model=model)
+    runtime = resolve_runtime_provider(requested="vendora", target_model=model)
     if kind in {"setup", "api", "file"}:
-        assert login == cache._token_identity("anthropic", runtime["api_key"])
+        assert login == cache._token_identity("vendora", runtime["api_key"])
         return
     assert login == cache._AMBIGUOUS
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", lambda *_: pytest.fail("unproven login"))
-    assert account_usage.fetch_account_usage("anthropic") is None
-    assert cache.cached_account_usage("anthropic") is None
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", lambda *_: pytest.fail("unproven login"))
+    assert account_usage.fetch_account_usage("vendora") is None
+    assert cache.cached_account_usage("vendora") is None
 
 
 def test_unreadable_auth_never_triggers_store_recovery_from_login_lookup(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "auth.json").write_text("{")
-    assert cache._login_id("anthropic") == cache._AMBIGUOUS
+    assert cache._login_id("vendora") == cache._AMBIGUOUS
     assert list(tmp_path.glob("auth.json*")) == [tmp_path / "auth.json"]
 
 
-def test_anthropic_live_endpoint_override_never_reads_native_usage(monkeypatch):
+def test_vendora_live_endpoint_override_never_reads_native_usage(monkeypatch):
     from hermes_cli.inventory import ConfigContext
 
-    monkeypatch.setenv("ANTHROPIC_TOKEN", "sk-ant-oat01-test-native")
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", lambda *_: pytest.fail("wrong host"))
-    cache.remember_account_usage("anthropic", dataclasses.replace(_good(92), provider="anthropic"))
-    context = ConfigContext("anthropic", "claude", "https://other.invalid", {}, [])
-    row = {"slug": "anthropic", "authenticated": True}
+    monkeypatch.setenv("VENDORA_TOKEN", "sk-ant-oat01-test-native")
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", lambda *_: pytest.fail("wrong host"))
+    cache.remember_account_usage("vendora", dataclasses.replace(_good(92), provider="vendora"))
+    context = ConfigContext("vendora", "vendorb", "https://other.invalid", {}, [])
+    row = {"slug": "vendora", "authenticated": True}
     _apply_usage([row], context=context)
     _join_workers()
     assert "usage" not in row

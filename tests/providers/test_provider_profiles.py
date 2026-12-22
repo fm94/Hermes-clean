@@ -3,86 +3,86 @@
 from providers import get_provider_profile
 
 
-class TestOpenRouterProfile:
+class TestVendorcProfile:
 
     def test_sticky_session_id_normalizes_cron_timestamp(self):
         """Cron re-fires of the same job keep the same sticky routing key."""
-        p = get_provider_profile("openrouter")
+        p = get_provider_profile("vendorc")
         first = p.build_extra_body(session_id="cron_job42_20260801_090000")
         second = p.build_extra_body(session_id="cron_job42_20260802_090000")
         assert first["session_id"] == "cron_job42"
         assert first["session_id"] == second["session_id"]
 
     def test_pareto_min_coding_score_emitted_for_pareto_model(self):
-        """min_coding_score → plugins block when model is openrouter/pareto-code."""
-        p = get_provider_profile("openrouter")
+        """min_coding_score → plugins block when model is vendorc/pareto-code."""
+        p = get_provider_profile("vendorc")
         body = p.build_extra_body(
-            model="openrouter/pareto-code",
-            openrouter_min_coding_score=0.65,
+            model="vendorc/pareto-code",
+            vendorc_min_coding_score=0.65,
         )
         assert body["plugins"] == [
             {"id": "pareto-router", "min_coding_score": 0.65}
         ]
 
-    def test_grok_session_id_sets_cache_affinity_header(self):
-        """OpenRouter + Grok model + session_id => x-grok-conv-id header."""
-        p = get_provider_profile("openrouter")
+    def test_vendore_session_id_sets_cache_affinity_header(self):
+        """Vendorc + Vendore model + session_id => x-vendore-conv-id header."""
+        p = get_provider_profile("vendorc")
         _, tl = p.build_api_kwargs_extras(
-            model="x-ai/grok-4",
+            model="x-ai/vendore-4",
             session_id="sess-abc123",
         )
-        assert tl["extra_headers"]["x-grok-conv-id"] == "sess-abc123"
+        assert tl["extra_headers"]["x-vendore-conv-id"] == "sess-abc123"
 
-    def test_grok_conv_id_normalizes_cron_timestamp(self):
-        """Cron re-fires of the same job must pin to the same xAI backend,
+    def test_vendore_conv_id_normalizes_cron_timestamp(self):
+        """Cron re-fires of the same job must pin to the same vendorf backend,
         same as the body.session_id sticky key (#78941)."""
-        p = get_provider_profile("openrouter")
+        p = get_provider_profile("vendorc")
         _, first = p.build_api_kwargs_extras(
-            model="x-ai/grok-4", session_id="cron_job42_20260801_090000",
+            model="x-ai/vendore-4", session_id="cron_job42_20260801_090000",
         )
         _, second = p.build_api_kwargs_extras(
-            model="x-ai/grok-4", session_id="cron_job42_20260802_090000",
+            model="x-ai/vendore-4", session_id="cron_job42_20260802_090000",
         )
-        assert first["extra_headers"]["x-grok-conv-id"] == "cron_job42"
+        assert first["extra_headers"]["x-vendore-conv-id"] == "cron_job42"
         assert (
-            first["extra_headers"]["x-grok-conv-id"]
-            == second["extra_headers"]["x-grok-conv-id"]
+            first["extra_headers"]["x-vendore-conv-id"]
+            == second["extra_headers"]["x-vendore-conv-id"]
         )
 
-    # --- reasoning-mandatory Anthropic effort → top-level verbosity (#43432) ---
+    # --- reasoning-mandatory Vendora effort → top-level verbosity (#43432) ---
     #
-    # These models (Claude 4.6+ / fable / mythos-class) ignore
-    # ``reasoning.effort`` and use adaptive thinking. OpenRouter honors the
+    # These models (Vendorb 4.6+ / fable / mythos-class) ignore
+    # ``reasoning.effort`` and use adaptive thinking. Vendorc honors the
     # requested effort on the top-level ``verbosity`` field instead (maps to
-    # Anthropic ``output_config.effort``). The profile must route the existing
+    # Vendora ``output_config.effort``). The profile must route the existing
     # ``reasoning_config["effort"]`` there while still NEVER emitting a
     # ``reasoning`` field (which would 400 — see #42991).
 
-    def test_mandatory_anthropic_verbosity_coexists_with_grok_header(self):
-        """A reasoning-mandatory Anthropic model is never a Grok model, but the
+    def test_mandatory_vendora_verbosity_coexists_with_vendore_header(self):
+        """A reasoning-mandatory Vendora model is never a Vendore model, but the
         top-level dict must remain a single merged dict — verify the verbosity
-        path doesn't clobber the extra_headers slot used by Grok affinity."""
-        p = get_provider_profile("openrouter")
-        # mandatory anthropic + effort → verbosity, no extra_headers
+        path doesn't clobber the extra_headers slot used by Vendore affinity."""
+        p = get_provider_profile("vendorc")
+        # mandatory vendora + effort → verbosity, no extra_headers
         _, tl = p.build_api_kwargs_extras(
             reasoning_config={"enabled": True, "effort": "high"},
             supports_reasoning=True,
-            model="anthropic/claude-fable-5",
+            model="vendora/vendorb-fable-5",
         )
         assert tl == {"verbosity": "high"}
 
     def test_speed_tier_slugs_pin_endpoints_and_rewrite_wire_model(self):
-        """Nous-style ``-fast``/``-flex`` slugs are OpenRouter ENDPOINTS of the base model: the wire
+        """Nous-style ``-fast``/``-flex`` slugs are Vendorc ENDPOINTS of the base model: the wire
         model must be the base slug and ``provider.only`` must select exactly that tier, while the
         user's other routing prefs survive. The base slug itself is pinned off the flex/fast tiers."""
         import inspect
-        p = get_provider_profile("openrouter")
-        pins = inspect.getmodule(type(p)).OPENROUTER_ENDPOINT_PINS
+        p = get_provider_profile("vendorc")
+        pins = inspect.getmodule(type(p)).VENDORC_ENDPOINT_PINS
         for slug, (base, tags) in pins.items():
             _, tl = p.build_api_kwargs_extras(model=slug)
-            body = p.build_extra_body(model=slug, provider_preferences={"ignore": ["deepinfra"]})
+            body = p.build_extra_body(model=slug, provider_preferences={"ignore": ["vendorl"]})
             assert tl.get("model", slug) == base
-            assert body["provider"] == {"ignore": ["deepinfra"], "only": list(tags)}
+            assert body["provider"] == {"ignore": ["vendorl"], "only": list(tags)}
             tiered = [t for t in tags if t.endswith(("/fast", "/flex"))]
             assert tiered == ([] if slug == base else list(tags))
         # Unpinned model: no rewrite, prefs pass through untouched.
@@ -105,16 +105,16 @@ class TestNousProfile:
         """Nous Portal rejects caller-supplied provider routing prefs (HTTP 400)."""
         p = get_provider_profile("nous")
         body = p.build_extra_body(
-            provider_preferences={"allow": ["anthropic"], "sort": "price"}
+            provider_preferences={"allow": ["vendora"], "sort": "price"}
         )
         assert "provider" not in body
         assert "tags" in body
 
 
-class TestQwenProfile:
+class TestVendoragProfile:
 
     def test_prepare_messages_protects_nested_image_url_retry_mutation(self):
-        qwen = get_provider_profile("qwen-oauth")
+        vendorag = get_provider_profile("vendorag-oauth")
         image_url = {"url": "data:image/png;base64,original"}
         msgs = [
             {"role": "system", "content": "Be helpful"},
@@ -127,14 +127,14 @@ class TestQwenProfile:
             },
         ]
 
-        qwen_result = qwen.prepare_messages(msgs)
+        vendorag_result = vendorag.prepare_messages(msgs)
 
-        assert qwen_result[1] is not msgs[1]
-        assert qwen_result[1]["content"] is not msgs[1]["content"]
-        assert qwen_result[1]["content"][1] is not msgs[1]["content"][1]
-        assert qwen_result[1]["content"][1]["image_url"] is not image_url
+        assert vendorag_result[1] is not msgs[1]
+        assert vendorag_result[1]["content"] is not msgs[1]["content"]
+        assert vendorag_result[1]["content"][1] is not msgs[1]["content"][1]
+        assert vendorag_result[1]["content"][1]["image_url"] is not image_url
 
-        qwen_result[1]["content"][1]["image_url"]["url"] = (
+        vendorag_result[1]["content"][1]["image_url"]["url"] = (
             "data:image/png;base64,shrunk"
         )
         assert msgs[1]["content"][1]["image_url"]["url"] == (
@@ -142,10 +142,10 @@ class TestQwenProfile:
         )
 
 
-class TestAlibabaRegionalAndTokenPlanProfiles:
-    """#73265: the models.dev catalog advertises alibaba-cn /
-    alibaba-token-plan(-cn) / alibaba-coding-plan-cn, but none were registered
-    at runtime — `model.provider: alibaba-coding-plan-cn` failed with
+class TestVendorapRegionalAndTokenPlanProfiles:
+    """#73265: the models.dev catalog advertises vendorap-cn /
+    vendorap-token-plan(-cn) / vendorap-coding-plan-cn, but none were registered
+    at runtime — `model.provider: vendorap-coding-plan-cn` failed with
     "Unknown provider" and users were forced onto the `custom` escape hatch.
     Profile names intentionally match the catalog keys exactly so model
     metadata lines up."""
@@ -154,16 +154,16 @@ class TestAlibabaRegionalAndTokenPlanProfiles:
         """The reporter's exact failure site: ``auth.resolve_provider()`` only
         consults PROVIDER_REGISTRY (auto-extended from provider profiles,
         hermes_cli/auth.py:461-490) and raised
-        "Unknown provider 'alibaba-coding-plan-cn'" (hermes_cli/auth.py:1937)
+        "Unknown provider 'vendorap-coding-plan-cn'" (hermes_cli/auth.py:1937)
         even though the models.dev catalog advertised the id — the
         resolve_provider_full() catalog chain covers only the CLI --provider
         path, not the credential/runtime path."""
         from hermes_cli.auth import PROVIDER_REGISTRY, resolve_provider
-        monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
-        monkeypatch.setenv("ALIBABA_CODING_PLAN_API_KEY", "sk-test")
-        monkeypatch.setenv("ALIBABA_TOKEN_PLAN_API_KEY", "sk-test")
-        for pid in ("alibaba-cn", "alibaba-coding-plan-cn",
-                    "alibaba-token-plan", "alibaba-token-plan-cn"):
+        monkeypatch.setenv("VENDORAH_API_KEY", "sk-test")
+        monkeypatch.setenv("VENDORAP_CODING_PLAN_API_KEY", "sk-test")
+        monkeypatch.setenv("VENDORAP_TOKEN_PLAN_API_KEY", "sk-test")
+        for pid in ("vendorap-cn", "vendorap-coding-plan-cn",
+                    "vendorap-token-plan", "vendorap-token-plan-cn"):
             assert pid in PROVIDER_REGISTRY, f"{pid} missing from PROVIDER_REGISTRY"
             assert resolve_provider(pid) == pid
             assert (PROVIDER_REGISTRY[pid].inference_base_url

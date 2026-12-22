@@ -33,7 +33,7 @@ def _mock_cli(store):
     cli._title_session_id = lambda: CLISessionMixin._title_session_id(cli)
     cli._session_db = store
     cli.session_id = "20260403_120000_abc123"
-    cli.model = "anthropic/claude-sonnet-4.6"
+    cli.model = "vendora/vendorb-sonnet-4.6"
     cli.max_turns = 90
     cli.reasoning_config = {"enabled": True, "effort": "medium"}
     cli.session_start = datetime.now()
@@ -238,7 +238,7 @@ class TestBranchPreservesReasoningFields:
     """The copy loop must carry the structured reasoning columns across.
 
     Only ``reasoning`` was forwarded to append_message, so a branch dropped
-    the preserved Anthropic thinking blocks and the Codex
+    the preserved Vendora thinking blocks and the Codex
     encrypted-reasoning/message-item continuation state that the parent had
     accumulated — the branch then replayed without them, because every
     consumer gates on isinstance(..., list) and a missing field reads as None.

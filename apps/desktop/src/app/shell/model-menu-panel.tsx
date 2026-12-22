@@ -43,7 +43,7 @@ export function ModelMenuPanel({ onFollowDefaultModel, ...props }: ModelMenuPane
 
   // Explicit "Refresh Models": re-fetch the catalog with refresh:true so the
   // backend busts its 1h provider-model disk cache and re-pulls each provider's
-  // live list. Fixes live-only models (e.g. OpenCode Zen free tier) vanishing
+  // live list. Fixes live-only models (e.g. Vendorv Zen free tier) vanishing
   // when the cache expires and falls back to the curated static list.
   const refreshModels = async () => {
     if (refreshing) {

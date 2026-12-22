@@ -3817,7 +3817,7 @@ def test_session_resume_passes_stored_runtime_to_agent(monkeypatch):
             return _stored({
                 "id": target,
                 "model": "gpt-5.4",
-                "billing_provider": "openai-codex",
+                "billing_provider": "vendorac",
                 "model_config": '{"reasoning_config":{"enabled":true,"effort":"high"},"service_tier":"priority","base_url":"https://custom.example/v1","api_mode":"chat_completions"}',
             })
 
@@ -3827,7 +3827,7 @@ def test_session_resume_passes_stored_runtime_to_agent(monkeypatch):
 
     def fake_make_agent(sid, key, session_id=None, session_db=None, **kwargs):
         captured.update(kwargs)
-        return types.SimpleNamespace(model="gpt-5.4", provider="openai-codex")
+        return types.SimpleNamespace(model="gpt-5.4", provider="vendorac")
 
     monkeypatch.setattr(server, "_get_db", lambda: FakeDB())
     _fakes_are_handles(monkeypatch, FakeDB)
@@ -3851,11 +3851,11 @@ def test_session_resume_passes_stored_runtime_to_agent(monkeypatch):
 
     assert captured["model_override"] == {
         "model": "gpt-5.4",
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "base_url": "https://custom.example/v1",
         "api_mode": "chat_completions",
     }
-    assert captured["provider_override"] == "openai-codex"
+    assert captured["provider_override"] == "vendorac"
     assert captured["reasoning_config_override"] == {"enabled": True, "effort": "high"}
     assert captured["service_tier_override"] == "priority"
     runtime_sid = resp["result"]["session_id"]
@@ -4008,7 +4008,7 @@ def test_stored_session_runtime_overrides_skips_bare_billing_provider(monkeypatc
     """A bare billing bucket ("custom"/"auto") must not be restored as the provider
     identity on resume. A custom endpoint that never used `/model` persists only
     `billing_provider="custom"`; restoring that broke `session.resume` with "No LLM provider
-    configured" (agent_init treats it as non-routable). ``"openrouter"`` is NOT a bare bucket
+    configured" (agent_init treats it as non-routable). ``"vendorc"`` is NOT a bare bucket
     — it is a fully routable provider; see #57588. A real provider, or an explicit
     `model_config.provider`, is still restored.
     """
@@ -4022,9 +4022,9 @@ def test_stored_session_runtime_overrides_skips_bare_billing_provider(monkeypatc
         assert "provider_override" not in ov
 
     # A real provider in billing_provider is still restored.
-    ov = server._stored_session_runtime_overrides({"model": "m", "billing_provider": "anthropic"})
-    assert ov["provider_override"] == "anthropic"
-    assert ov["model_override"]["provider"] == "anthropic"
+    ov = server._stored_session_runtime_overrides({"model": "m", "billing_provider": "vendora"})
+    assert ov["provider_override"] == "vendora"
+    assert ov["model_override"]["provider"] == "vendora"
 
     # An explicit ROUTABLE provider in model_config wins over the bare billing
     # bucket. It must actually resolve in the registry — a stale/renamed
@@ -4062,31 +4062,31 @@ def test_stored_session_runtime_overrides_restores_explicit_normal_tier():
     assert overrides["service_tier_override"] == ""
 
 
-def test_openrouter_session_resume_restores_provider():
-    """OpenRouter is a fully routable provider — sessions that used OpenRouter must
-    restore the "openrouter" provider override on resume, not fall through to whatever
+def test_vendorc_session_resume_restores_provider():
+    """Vendorc is a fully routable provider — sessions that used Vendorc must
+    restore the "vendorc" provider override on resume, not fall through to whatever
     the current global model is.  (#57588)
     """
-    # OpenRouter session with no explicit model_config.provider (the common case
-    # for sessions that never used /model): billing_provider="openrouter" should
+    # Vendorc session with no explicit model_config.provider (the common case
+    # for sessions that never used /model): billing_provider="vendorc" should
     # be restored as the provider override.
     ov = server._stored_session_runtime_overrides(
-        {"model": "anthropic/claude-opus-4.8", "billing_provider": "openrouter"}
+        {"model": "vendora/vendorb-opus-4.8", "billing_provider": "vendorc"}
     )
-    assert ov["provider_override"] == "openrouter"
-    assert ov["model_override"]["provider"] == "openrouter"
-    assert ov["model_override"]["model"] == "anthropic/claude-opus-4.8"
+    assert ov["provider_override"] == "vendorc"
+    assert ov["model_override"]["provider"] == "vendorc"
+    assert ov["model_override"]["model"] == "vendora/vendorb-opus-4.8"
 
     # When an explicit model_config.provider exists, it takes precedence over
     # billing_provider (this path was already correct).
     ov = server._stored_session_runtime_overrides(
         {
-            "model": "anthropic/claude-opus-4.8",
-            "billing_provider": "openrouter",
-            "model_config": {"provider": "openrouter", "base_url": "https://openrouter.ai/api/v1"},
+            "model": "vendora/vendorb-opus-4.8",
+            "billing_provider": "vendorc",
+            "model_config": {"provider": "vendorc", "base_url": "https://vendorc.ai/api/v1"},
         }
     )
-    assert ov["provider_override"] == "openrouter"
+    assert ov["provider_override"] == "vendorc"
 
 
 def test_persist_live_session_runtime_preserves_resume_metadata(monkeypatch):
@@ -4108,7 +4108,7 @@ def test_persist_live_session_runtime_preserves_resume_metadata(monkeypatch):
         server, "_persistence_for", lambda db: contextlib.nullcontext(persistence if isinstance(db, FakeDB) else None))
     agent = types.SimpleNamespace(
         model="gpt-5.4",
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://custom.example/v1",
         api_mode="chat_completions",
         reasoning_config={"enabled": True, "effort": "high"},
@@ -4124,7 +4124,7 @@ def test_persist_live_session_runtime_preserves_resume_metadata(monkeypatch):
         {
             "_branched_from": "root",
             "model": "gpt-5.4",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://custom.example/v1",
             "api_mode": "chat_completions",
             "reasoning_config": {"enabled": True, "effort": "high"},
@@ -4152,7 +4152,7 @@ def test_persist_live_session_runtime_preserves_explicit_normal_tier(monkeypatch
         server, "_persistence_for", lambda db: contextlib.nullcontext(persistence if isinstance(db, FakeDB) else None))
     agent = types.SimpleNamespace(
         model="gpt-5.4",
-        provider="openai-codex",
+        provider="vendorac",
         base_url=None,
         api_mode=None,
         reasoning_config=None,
@@ -4197,9 +4197,9 @@ def test_status_callback_accepts_single_message_argument():
 
 def test_resolve_model_uses_inference_model_env(monkeypatch):
     monkeypatch.delenv("HERMES_MODEL", raising=False)
-    monkeypatch.setenv("HERMES_INFERENCE_MODEL", " anthropic/claude-sonnet-4.6\n")
+    monkeypatch.setenv("HERMES_INFERENCE_MODEL", " vendora/vendorb-sonnet-4.6\n")
 
-    assert server._resolve_model() == "anthropic/claude-sonnet-4.6"
+    assert server._resolve_model() == "vendora/vendorb-sonnet-4.6"
 
 
 def test_resolve_model_strips_config_model(monkeypatch):
@@ -4460,8 +4460,8 @@ def test_load_fallback_model_merges_chain_providers_first(monkeypatch):
     # its order, with any distinct legacy fallback_model entry merged in after
     # (deduped on provider/model/base_url).
     fallback_chain = [
-        {"provider": "openrouter", "model": "openai/gpt-5.5"},
-        {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+        {"provider": "vendorc", "model": "openai/gpt-5.5"},
+        {"provider": "vendora", "model": "vendorb-sonnet-4-6"},
     ]
     monkeypatch.setattr(
         server,
@@ -4473,8 +4473,8 @@ def test_load_fallback_model_merges_chain_providers_first(monkeypatch):
     )
 
     assert server._load_fallback_model() == [
-        {"provider": "openrouter", "model": "openai/gpt-5.5"},
-        {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+        {"provider": "vendorc", "model": "openai/gpt-5.5"},
+        {"provider": "vendora", "model": "vendorb-sonnet-4-6"},
         {"provider": "legacy", "model": "legacy-model"},
     ]
 
@@ -4482,7 +4482,7 @@ def test_load_fallback_model_merges_chain_providers_first(monkeypatch):
 def test_make_agent_passes_configured_fallback_chain(monkeypatch):
     captured = {}
     fallback_chain = [
-        {"provider": "openrouter", "model": "openai/gpt-5.5"},
+        {"provider": "vendorc", "model": "openai/gpt-5.5"},
     ]
 
     def fake_agent(**kwargs):
@@ -4498,14 +4498,14 @@ def test_make_agent_passes_configured_fallback_chain(monkeypatch):
         server,
         "_load_cfg",
         lambda: {
-            "model": {"default": "gpt-5.5", "provider": "openai-codex"},
+            "model": {"default": "gpt-5.5", "provider": "vendorac"},
             "fallback_providers": fallback_chain,
         },
     )
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, target_model=None: {
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_key": "token",
             "api_mode": "codex_responses",
@@ -4684,12 +4684,12 @@ def test_attaching_a_different_login_keeps_the_creator_and_warns_once(monkeypatc
 
 def test_background_agent_kwargs_preserves_full_fallback_chain(monkeypatch):
     chain = [
-        {"provider": "openrouter", "model": "openai/gpt-5.5"},
-        {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+        {"provider": "vendorc", "model": "openai/gpt-5.5"},
+        {"provider": "vendora", "model": "vendorb-sonnet-4-6"},
     ]
     agent = types.SimpleNamespace(
         model="gpt-5.5",
-        provider="openai-codex",
+        provider="vendorac",
         _fallback_chain=chain,
     )
     monkeypatch.setattr(server, "_load_cfg", lambda: {"max_turns": 25})
@@ -4704,7 +4704,7 @@ def test_background_agent_kwargs_preserves_full_fallback_chain(monkeypatch):
 def test_background_agent_kwargs_preserves_empty_fallback_chain(monkeypatch):
     agent = types.SimpleNamespace(
         model="gpt-5.5",
-        provider="anthropic",
+        provider="vendora",
         _fallback_chain=[],
     )
     monkeypatch.setattr(
@@ -4713,7 +4713,7 @@ def test_background_agent_kwargs_preserves_empty_fallback_chain(monkeypatch):
         lambda: {
             "max_turns": 25,
             "fallback_providers": [
-                {"provider": "openrouter", "model": "openai/gpt-5.5"},
+                {"provider": "vendorc", "model": "openai/gpt-5.5"},
             ],
         },
     )
@@ -4728,7 +4728,7 @@ def test_background_agent_kwargs_preserves_empty_fallback_chain(monkeypatch):
 def test_background_agent_kwargs_forwards_agent_disabled_toolsets(monkeypatch):
     agent = types.SimpleNamespace(
         model="gpt-5.5",
-        provider="anthropic",
+        provider="vendora",
         _fallback_chain=[],
         disabled_toolsets=["browser"],
     )
@@ -4744,7 +4744,7 @@ def test_background_agent_kwargs_forwards_agent_disabled_toolsets(monkeypatch):
 def test_background_agent_kwargs_falls_back_to_config_disabled_toolsets(monkeypatch):
     agent = types.SimpleNamespace(
         model="gpt-5.5",
-        provider="anthropic",
+        provider="vendora",
         _fallback_chain=[],
     )
     monkeypatch.setattr(server, "_load_cfg", lambda: {"max_turns": 25})
@@ -4763,7 +4763,7 @@ def test_startup_runtime_resolves_short_alias_without_network(monkeypatch):
     monkeypatch.delenv("HERMES_INFERENCE_PROVIDER", raising=False)
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "auto"}})
     monkeypatch.setattr(
-        "hermes_cli.models.fetch_openrouter_models",
+        "hermes_cli.models.fetch_vendorc_models",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("network lookup should not run")
         ),
@@ -4771,8 +4771,8 @@ def test_startup_runtime_resolves_short_alias_without_network(monkeypatch):
 
     model, provider = server._resolve_startup_runtime()
 
-    assert provider == "anthropic"
-    assert model.startswith("claude-sonnet")
+    assert provider == "vendora"
+    assert model.startswith("vendorb-sonnet")
 
 
 def test_startup_runtime_does_not_call_network_detector(monkeypatch):
@@ -4790,7 +4790,7 @@ def test_startup_runtime_does_not_call_network_detector(monkeypatch):
     model, provider = server._resolve_startup_runtime()
 
     assert model
-    assert provider in {None, "anthropic"}
+    assert provider in {None, "vendora"}
 
 
 def _session(agent=None, **extra):
@@ -8189,7 +8189,7 @@ def test_ensure_session_db_row_persists_session_model_override(monkeypatch):
     server._ensure_session_db_row(
         {
             "session_key": "k1",
-            "model_override": {"model": "openai/gpt-5.5", "provider": "openrouter"},
+            "model_override": {"model": "openai/gpt-5.5", "provider": "vendorc"},
             "create_reasoning_override": {"effort": "high"},
             "create_service_tier_override": "priority",
         }
@@ -8199,7 +8199,7 @@ def test_ensure_session_db_row_persists_session_model_override(monkeypatch):
     row = created[0]
     assert row["model"] == "openai/gpt-5.5"
     assert row["model_config"]["model"] == "openai/gpt-5.5"
-    assert row["model_config"]["provider"] == "openrouter"
+    assert row["model_config"]["provider"] == "vendorc"
     assert row["model_config"]["reasoning_config"] == {"effort": "high"}
     assert row["model_config"]["service_tier"] == "priority"
 
@@ -8499,7 +8499,7 @@ def test_session_create_drops_pending_title_on_valueerror(monkeypatch):
     class _Agent:
         session_id = "test-session"
         model = "x"
-        provider = "openrouter"
+        provider = "vendorc"
         base_url = ""
         api_key = ""
         _cached_system_prompt = ""
@@ -9300,10 +9300,10 @@ def test_invalid_params_and_unknown_method_name_the_version_skew_fix():
 
 
 def test_probe_credentials_emits_exact_empty_key_warning():
-    agent = types.SimpleNamespace(api_key="", provider="openrouter")
+    agent = types.SimpleNamespace(api_key="", provider="vendorc")
 
     warning = server._probe_credentials(agent)
-    assert warning and "openrouter" in warning
+    assert warning and "vendorc" in warning
 
 
 def test_probe_credentials_allows_keyless_custom_runtime():
@@ -9372,20 +9372,20 @@ def test_config_set_model_defers_while_running(monkeypatch):
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "anthropic/claude-sonnet-4.6",
+                    "value": "vendora/vendorb-sonnet-4.6",
                 },
             }
         )
         assert not resp.get("error")
         result = resp["result"]
         assert result["deferred"] is True
-        assert result["value"] == "anthropic/claude-sonnet-4.6"
+        assert result["value"] == "vendora/vendorb-sonnet-4.6"
         assert not seen["called"], (
             "_apply_model_switch ran mid-turn — would race the worker thread "
             "reading agent.model / agent.client; it must defer to turn start"
         )
         pending = server._sessions["sid"].get("pending_model_switch")
-        assert pending and pending["raw"] == "anthropic/claude-sonnet-4.6"
+        assert pending and pending["raw"] == "vendora/vendorb-sonnet-4.6"
     finally:
         server._sessions.pop("sid", None)
 
@@ -9404,17 +9404,17 @@ def test_apply_pending_model_switch_runs_queued_pick(monkeypatch):
     session = _session(running=False)
     session["agent"] = object()
     session["pending_model_switch"] = {
-        "raw": "anthropic/claude-sonnet-4.6",
+        "raw": "vendora/vendorb-sonnet-4.6",
         "confirm_expensive_model": False,
     }
 
     server._apply_pending_model_switch("sid", session)
-    assert calls == ["anthropic/claude-sonnet-4.6"]
+    assert calls == ["vendora/vendorb-sonnet-4.6"]
     assert "pending_model_switch" not in session
 
     # Idempotent: a second turn start with nothing queued is a no-op.
     server._apply_pending_model_switch("sid", session)
-    assert calls == ["anthropic/claude-sonnet-4.6"]
+    assert calls == ["vendora/vendorb-sonnet-4.6"]
 
 
 def test_mirror_slash_side_effects_rejects_mutating_commands_while_running(monkeypatch):
@@ -9741,7 +9741,7 @@ def test_session_create_close_race_does_not_orphan_resources(monkeypatch):
     class _FakeAgent:
         def __init__(self):
             self.model = "x"
-            self.provider = "openrouter"
+            self.provider = "vendorc"
             self.base_url = ""
             self.api_key = ""
 
@@ -9881,7 +9881,7 @@ def test_session_create_no_race_keeps_worker_alive(monkeypatch):
     class _FakeAgent:
         def __init__(self):
             self.model = "x"
-            self.provider = "openrouter"
+            self.provider = "vendorc"
             self.base_url = ""
             self.api_key = ""
 
@@ -10031,7 +10031,7 @@ def test_session_create_continues_when_state_db_is_unavailable(monkeypatch):
     class _FakeAgent:
         def __init__(self):
             self.model = "x"
-            self.provider = "openrouter"
+            self.provider = "vendorc"
             self.base_url = ""
             self.api_key = ""
 

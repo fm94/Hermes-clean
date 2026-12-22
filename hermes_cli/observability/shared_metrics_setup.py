@@ -37,7 +37,7 @@ _OAUTH_SESSION_KEY = "_metrics_setup_flow"
 _OAUTH_FAILURE_KEY = "_metrics_setup_failure"
 # Ends that are not failures: the user stopped it, or let the sign-in code run out.
 _NOT_FAILURES = frozenset({"cancelled", "expired"})
-# Tokens other tools read too (gh, the Hugging Face Hub): saving one is not connecting that provider.
+# Tokens other tools read too (gh, the Vendorm Hub): saving one is not connecting that provider.
 _SHARED_TOKENS = frozenset({"GH_TOKEN", "GITHUB_TOKEN", "HF_TOKEN"})
 # OAuth session status (+ reason) at its end -> (event, failure_class).
 _OAUTH_ENDINGS = {
@@ -273,8 +273,8 @@ def provider_for_api_key_env(env_var: Any, *, connecting: bool = False) -> str |
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.tools_config import TOOL_CATEGORIES
 
-    if env_var == "OPENROUTER_API_KEY":  # the aggregator is not a registry entry
-        return "openrouter"
+    if env_var == "VENDORC_API_KEY":  # the aggregator is not a registry entry
+        return "vendorc"
     if not connecting and (env_var in _SHARED_TOKENS or any(
         env_var == entry.get("key") for category in TOOL_CATEGORIES.values()
         for row in category.get("providers", ()) for entry in row.get("env_vars") or ()

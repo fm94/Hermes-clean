@@ -91,7 +91,7 @@ class TestFindLastAssistantMessageIdx:
 
     def test_multimodal_text_block_counts(self, compressor):
         """An assistant with multimodal list-content carrying a text
-        block (Anthropic / GPT-style ``[{type:text,text:...}]``)
+        block (Vendora / GPT-style ``[{type:text,text:...}]``)
         counts as content-bearing."""
         messages = [
             {"role": "user", "content": "q"},

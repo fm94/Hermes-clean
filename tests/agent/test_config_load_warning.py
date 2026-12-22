@@ -24,10 +24,10 @@ def make_agent(monkeypatch):
     def create():
         agent = run_agent.AIAgent(
             model="test-model",
-            provider="openrouter",
+            provider="vendorc",
             api_mode="chat_completions",
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             enabled_toolsets=[],
             quiet_mode=True,
             skip_context_files=True,

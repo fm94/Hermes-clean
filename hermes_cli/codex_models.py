@@ -93,7 +93,7 @@ def codex_model_requires_account_discovery(model: str) -> bool:
     from agent.reasoning_effort import is_astra_model, is_gpt62_model, is_gpt63_astra_model
     from hermes_cli.model_normalize import normalize_model_for_provider
 
-    normalized = normalize_model_for_provider(model, "openai-codex")
+    normalized = normalize_model_for_provider(model, "vendorac")
     return is_astra_model(model) or is_gpt62_model(normalized) or is_gpt63_astra_model(normalized)
 
 
@@ -227,4 +227,4 @@ def get_codex_model_ids(access_token: Optional[str] = None, base_url: Optional[s
     hints = [*([default_model] if default_model else []), *_read_cache_models(codex_home), *DEFAULT_CODEX_MODELS]
     return CuratedFallbackModels(_finalize_codex_models([
         m for m in hints
-        if not codex_model_requires_account_discovery(m) and model_retirement("openai-codex", m) is None]))
+        if not codex_model_requires_account_discovery(m) and model_retirement("vendorac", m) is None]))

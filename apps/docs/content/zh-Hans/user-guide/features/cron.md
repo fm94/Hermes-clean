@@ -92,7 +92,7 @@ cronjob_manage(
 
 ## 在指定项目目录中运行任务
 
-Cron 任务默认与任何代码仓库脱离运行——不加载 `AGENTS.md`、`CLAUDE.md` 或 `.cursorrules`，终端/文件/代码执行工具从 gateway 启动时的工作目录运行。传入 `--workdir`（CLI）或 `workdir=`（工具调用）可更改此行为：
+Cron 任务默认与任何代码仓库脱离运行——不加载 `AGENTS.md`、`VENDORB.md` 或 `.cursorrules`，终端/文件/代码执行工具从 gateway 启动时的工作目录运行。传入 `--workdir`（CLI）或 `workdir=`（工具调用）可更改此行为：
 
 ```bash
 # 独立 CLI（schedule 和 prompt 为位置参数）
@@ -113,7 +113,7 @@ cronjob_manage(
 
 设置 `workdir` 后：
 
-- 该目录中的 `AGENTS.md`、`CLAUDE.md` 和 `.cursorrules` 会被注入系统 prompt（发现顺序与交互式 CLI 相同）
+- 该目录中的 `AGENTS.md`、`VENDORB.md` 和 `.cursorrules` 会被注入系统 prompt（发现顺序与交互式 CLI 相同）
 - `terminal`、`read_file`、`write_file`、`patch`、`search_files` 和 `execute_code` 均以该目录为工作目录
 - 路径必须是已存在的绝对目录——相对路径和不存在的目录在创建/更新时会被拒绝
 - 编辑时传入 `--workdir ""`（或工具中的 `workdir=""`）可清除该设置并恢复原有行为
@@ -271,12 +271,12 @@ Hermes 会在执行器或调度提供程序分派之前，将每次已领取的 
 | `"email"` | 邮件 | |
 | `"sms"` | 通过 Twilio 发送 SMS | |
 | `"homeassistant"` | Home Assistant（插件） | 使用 `HASS_HOME_CHANNEL`；需要 [`homeassistant` 插件](../messaging/homeassistant.md) |
-| `"dingtalk"` | 钉钉 | |
-| `"feishu"` | 飞书/Lark | |
-| `"wecom"` | 企业微信 | |
-| `"weixin"` | 微信（WeChat） | |
+| `"vendorbc"` | 钉钉 | |
+| `"vendorbd"` | 飞书/Lark | |
+| `"vendorba"` | 企业微信 | |
+| `"vendoray"` | 微信（Vendoraz） | |
 | `"bluebubbles"` | BlueBubbles（iMessage） | |
-| `"qqbot"` | QQ Bot（腾讯 QQ） | |
+| `"vendorbb"` | QQ Bot（腾讯 QQ） | |
 | `"all"` | 扇出到所有已连接的主频道 | 触发时解析 |
 | `"telegram,discord"` | 扇出到指定的一组频道 | 逗号分隔列表 |
 | `"origin,all"` | 投递到来源**加上**所有其他已连接频道 | 可组合任意 token |
@@ -744,7 +744,7 @@ cronjob_manage(action="create", name="daily-digest",
 
 任务可能将 `model` 和 `provider` 存储为 `null`。省略这些字段时，Hermes 在执行时从全局配置中解析它们。只有设置了单任务覆盖时，这些字段才会出现在任务记录中。
 
-单任务的 `base_url` 覆盖必须同时指定 `provider`。对于保存了密钥的 provider（具名自定义 provider 或内置 provider），覆盖地址必须与该 provider 配置的端点同源：协议、主机和端口都相同。其他协议、端口或子域名都会被拒绝，因此保存的密钥只会发往你配置的地址。单独的 `provider: custom` 可以使用任何不会携带保存密钥的 `base_url`。如果某个保存的密钥与该 URL 的主机名匹配（例如 `api.deepseek.com` 对应 `DEEPSEEK_API_KEY`），则适用同样的规则：`base_url` 必须与你配置的端点或内置 provider 的端点同源。
+单任务的 `base_url` 覆盖必须同时指定 `provider`。对于保存了密钥的 provider（具名自定义 provider 或内置 provider），覆盖地址必须与该 provider 配置的端点同源：协议、主机和端口都相同。其他协议、端口或子域名都会被拒绝，因此保存的密钥只会发往你配置的地址。单独的 `provider: custom` 可以使用任何不会携带保存密钥的 `base_url`。如果某个保存的密钥与该 URL 的主机名匹配（例如 `api.vendorad.com` 对应 `VENDORAD_API_KEY`），则适用同样的规则：`base_url` 必须与你配置的端点或内置 provider 的端点同源。
 
 存储使用原子文件写入，因此中断的写入不会留下部分写入的任务文件。
 

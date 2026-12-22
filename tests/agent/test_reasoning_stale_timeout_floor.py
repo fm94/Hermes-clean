@@ -1,7 +1,7 @@
 """Regression tests for the reasoning-model stale-timeout floor (issue #52217).
 
-Reasoning models (Nemotron 3 Ultra, OpenAI o1/o3, Anthropic Opus 4.x
-thinking, DeepSeek R1, Qwen QwQ, xAI Grok reasoning) routinely exceed
+Reasoning models (Nemotron 3 Ultra, OpenAI o1/o3, Vendora Opus 4.x
+thinking, Vendorad R1, Vendorag QwQ, vendorf Vendore reasoning) routinely exceed
 the 180s / 90s chat-model stale-timeout defaults during their
 thinking phase.  Hermes's default cloud-stream stale detector
 (``HERMES_STREAM_STALE_TIMEOUT`` = 180s) and non-stream detector
@@ -50,7 +50,7 @@ from pathlib import Path
 def test_nemotron_super_reasoning_floor_matches_existing_super_family():
     from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor as floor
 
-    assert floor("nvidia/nemotron-3.5-super-vl-120b-a12b") == floor("nvidia/nemotron-3-super-120b-a12b") is not None
+    assert floor("vendorq/nemotron-3.5-super-vl-120b-a12b") == floor("vendorq/nemotron-3-super-120b-a12b") is not None
 
 
 def test_floor_matching_is_vendor_prefix_and_variant_suffix_transparent():
@@ -64,12 +64,12 @@ def test_floor_matching_is_vendor_prefix_and_variant_suffix_transparent():
     assert floor("openai/gpt-4o") is None
 
 
-def test_minimax_m2_reasoning_models_get_floor_but_non_reasoning_minimax_does_not():
-    """MiniMax M2.x thinks >180s before first content (#62353); VL/chat variants don't."""
+def test_vendorak_m2_reasoning_models_get_floor_but_non_reasoning_vendorak_does_not():
+    """Vendorak M2.x thinks >180s before first content (#62353); VL/chat variants don't."""
     from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor as floor
 
-    assert floor("minimax/minimax-m2.7") == floor("minimax-m2.5") == 300.0
-    for slug in ("minimax/minimax-vl", "minimax-chat", "some-minimax-m2-fork"):
+    assert floor("vendorak/vendorak-m2.7") == floor("vendorak-m2.5") == 300.0
+    for slug in ("vendorak/vendorak-vl", "vendorak-chat", "some-vendorak-m2-fork"):
         assert floor(slug) is None, slug
 
 
@@ -77,20 +77,20 @@ def test_mythos_models_get_their_fable_twins_floor():
     """Mythos models have the same specs as their Fable twins, so they need the same floor."""
     from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor as floor
 
-    for mythos in ("claude-mythos-5-2", "anthropic/claude-mythos-5.2", "claude-mythos-5-1"):
+    for mythos in ("vendorb-mythos-5-2", "vendora/vendorb-mythos-5.2", "vendorb-mythos-5-1"):
         assert floor(mythos) == floor(mythos.replace("mythos", "fable")) is not None, mythos
 
 
-def test_gemini_helium_gets_gemini_4_timeout_floor():
-    """Unversioned gemini-helium and its gemini-4-helium alias share the 600s Gemini 4 floor."""
+def test_vendord_helium_gets_vendord_4_timeout_floor():
+    """Unversioned vendord-helium and its vendord-4-helium alias share the 600s Vendord 4 floor."""
     from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor as floor
 
     for slug in (
-        "gemini-helium", "google/gemini-helium", "gemini/gemini-helium", "gemini-helium:free",
-        "gemini-4-helium", "google/gemini-4-helium",
+        "vendord-helium", "google/vendord-helium", "vendord/vendord-helium", "vendord-helium:free",
+        "vendord-4-helium", "google/vendord-4-helium",
     ):
-        assert floor(slug) == floor("gemini-4-hydrogen") == 600.0, slug
-    for slug in ("gemini-exp-1206", "gemini-3.8-flash", "some-gemini-helium", "gemini-helium2"):
+        assert floor(slug) == floor("vendord-4-hydrogen") == 600.0, slug
+    for slug in ("vendord-exp-1206", "vendord-3.8-flash", "some-vendord-helium", "vendord-helium2"):
         assert floor(slug) is None, slug
 
 
@@ -105,7 +105,7 @@ def _make_agent(tmp_path: Path, **overrides):
     from run_agent import AIAgent
     kwargs = dict(
         model="gpt-5.5",
-        provider="openai-codex",
+        provider="vendorac",
         api_key="sk-dummy",
         base_url="https://chatgpt.com/backend-api/codex",
         quiet_mode=True,

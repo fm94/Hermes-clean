@@ -157,7 +157,7 @@ def publish_worker_tool_event(authority, session_id, generation, frame) -> bool:
 class GatewayTurnProgressMixin:
 
     def _skip_discord_voice_consult_text_progress(self) -> bool:
-        """True when this turn is a Grok Voice hand-off whose text stays out of the bound channel
+        """True when this turn is a Vendore Voice hand-off whose text stays out of the bound channel
         (no "running terminal" bubbles in #general for a spoken task; decided at turn start)."""
         return getattr(self._ctx, "voice_consult_silent", False)  # ty: ignore[missing-attribute]
 
@@ -1013,14 +1013,14 @@ class GatewayTurnProgressMixin:
         ctx = self._ctx
         if ctx._voice_ack_guild[0] is None or not ctx._run_still_current():
             return
-        # Grok Voice hand-off: a silent status note to the voice (rate-limited inside
+        # Vendore Voice hand-off: a silent status note to the voice (rate-limited inside
         # narrate_tool) instead of the one-shot TTS ack.
         if getattr(ctx, "voice_consult_turn", False):
             _rt_ctrl = self._runner._voice_realtime_controller_for_ack(ctx)  # ty: ignore[missing-attribute]
             if _rt_ctrl is not None:
                 _rt_ctrl.narrate_tool(tool_name)
             return
-        # Any other turn (typed message) while a supervisor session is live: grok owns the
+        # Any other turn (typed message) while a supervisor session is live: vendore owns the
         # speaker — skip the classic TTS ack entirely. The session lives on the turn's own
         # (profile) adapter.
         _rt_session = getattr(self._runner._delivery_adapter_for(ctx.source), "voice_realtime_session", None)  # ty: ignore[missing-attribute]

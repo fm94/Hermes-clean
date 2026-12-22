@@ -1152,8 +1152,8 @@ def test_transport_wire_id_pairing_and_legacy_ambiguity():
                 assert not any(t["content"] == "DATA" for t in wt_amb)
 
 
-def test_composite_atomic_disambig_mistral_and_idless_chat_calls():
-    """Verify R33 P2-2 (4 composite calls), P2-3 (Mistral Chat parity), and P2-4 (call_id-only Chat calls)."""
+def test_composite_atomic_disambig_vendorg_and_idless_chat_calls():
+    """Verify R33 P2-2 (4 composite calls), P2-3 (Vendorg Chat parity), and P2-4 (call_id-only Chat calls)."""
     from agent.agent_runtime_helpers import sanitize_api_messages
     from agent.codex_responses_adapter import _chat_messages_to_responses_input
     from agent.transports.chat_completions import ChatCompletionsTransport
@@ -1190,10 +1190,10 @@ def test_composite_atomic_disambig_mistral_and_idless_chat_calls():
     ]
     assert len([it for it in resp_4 if it.get("type") == "function_call"]) == 4
 
-    # R33 P2-3 (Mistral Chat) + R33 P2-4 (call_id-only assistant call without id field).
+    # R33 P2-3 (Vendorg Chat) + R33 P2-4 (call_id-only assistant call without id field).
     for tc, provider in (
-        ({"id": "fc_write", "call_id": "call_original", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}, "mistral"),
-        ({"id": "same|fc_write", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}, "mistral"),
+        ({"id": "fc_write", "call_id": "call_original", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}, "vendorg"),
+        ({"id": "same|fc_write", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}, "vendorg"),
         ({"call_id": "call_original", "response_item_id": "fc_write", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}, "openai"),
     ):
         msgs_t = [
@@ -1237,7 +1237,7 @@ def test_composite_atomic_disambig_mistral_and_idless_chat_calls():
                 active_system_prompt="sys", current_turn_user_idx=len(msgs_o) - 1,
             )
             san_o = sanitize_api_messages(built_o)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 w_o = ChatCompletionsTransport().convert_messages(san_o, provider=prov)
                 wa_o = next(m for m in w_o if m["role"] == "assistant")
                 wt_o = [m for m in w_o if m["role"] == "tool"]
@@ -1278,7 +1278,7 @@ def test_mixed_uidless_and_uid_folded_writes_preserve_unknown_and_receipt():
                     active_system_prompt="sys", current_turn_user_idx=len(msgs) - 1,
                 )
                 san = sanitize_api_messages(built)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     wire = ChatCompletionsTransport().convert_messages(san, provider=prov)
                     wa = next(m for m in wire if m["role"] == "assistant")
                     wt = [m for m in wire if m["role"] == "tool"]
@@ -1308,7 +1308,7 @@ def test_mixed_uidless_and_uid_folded_writes_preserve_unknown_and_receipt():
                     active_system_prompt="sys", current_turn_user_idx=len(msgs_3) - 1,
                 )
                 san_3 = sanitize_api_messages(built_3)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     w3 = ChatCompletionsTransport().convert_messages(san_3, provider=prov)
                     wa3 = next(m for m in w3 if m["role"] == "assistant")
                     wt3 = [m for m in w3 if m["role"] == "tool"]
@@ -1446,7 +1446,7 @@ def test_sqlite_stamping_and_restore_fallback_for_mixed_uid_runs():
                 active_system_prompt="sys", current_turn_user_idx=len(reloaded_s) - 1,
             )
             san_s = sanitize_api_messages(built_s)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 ws = ChatCompletionsTransport().convert_messages(san_s, provider=prov)
                 was = next(m for m in ws if m["role"] == "assistant")
                 wts = [m for m in ws if m["role"] == "tool"]
@@ -1511,7 +1511,7 @@ def test_unnamed_mixed_tool_uid_inference_and_cross_run_restore_isolation(tmp_pa
                     active_system_prompt="sys", current_turn_user_idx=len(loaded) - 1,
                 )
                 san = sanitize_api_messages(built)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     wire = ChatCompletionsTransport().convert_messages(san, provider=prov)
                     wa = next(m for m in wire if m["role"] == "assistant")
                     wt = [m for m in wire if m["role"] == "tool"]
@@ -1604,7 +1604,7 @@ def test_split_flush_and_cross_round_run_isolation(tmp_path):
                 active_system_prompt="sys", current_turn_user_idx=len(loaded_40) - 1,
             )
             san_40 = sanitize_api_messages(built_40)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 w40 = ChatCompletionsTransport().convert_messages(san_40, provider=prov)
                 wa40 = next(m for m in w40 if m["role"] == "assistant")
                 wt40 = [m for m in w40 if m["role"] == "tool"]
@@ -1699,7 +1699,7 @@ def test_composite_alias_shadowing_and_multi_result_chunk_uids(tmp_path):
                 active_system_prompt="sys", current_turn_user_idx=len(loaded_c) - 1,
             )
             san_c = sanitize_api_messages(built_c)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 wc = ChatCompletionsTransport().convert_messages(san_c, provider=prov)
                 t_contents = [m["content"] for m in wc if m["role"] == "tool"]
                 assert t_contents == ["first", "second"]
@@ -1779,7 +1779,7 @@ def test_shared_secondary_and_stale_atomic_secondary_ownership(tmp_path):
                     active_system_prompt="sys", current_turn_user_idx=len(loaded) - 1,
                 )
                 san = sanitize_api_messages(built)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     w = ChatCompletionsTransport().convert_messages(san, provider=prov)
                     assert [m["content"] for m in w if m["role"] == "tool"] == ["saved A", "saved B"]
                 resp = _chat_messages_to_responses_input(san)
@@ -1816,7 +1816,7 @@ def test_shared_secondary_and_stale_atomic_secondary_ownership(tmp_path):
                 active_system_prompt="sys", current_turn_user_idx=len(loaded2) - 1,
             )
             san2 = sanitize_api_messages(built2)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 w2 = ChatCompletionsTransport().convert_messages(san2, provider=prov)
                 assert [m["content"] for m in w2 if m["role"] == "tool"] == ["first", "second"]
             resp2 = _chat_messages_to_responses_input(san2)

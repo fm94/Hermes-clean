@@ -25,7 +25,7 @@ def test_selected_provider_does_not_resolve_default_auth(monkeypatch, selection)
 
     monkeypatch.setattr("gateway.run._resolve_runtime_agent_kwargs", unavailable_default)
     monkeypatch.setattr("gateway.run._load_gateway_config", lambda: {
-        "model": {"provider": "anthropic", "default": "default-model"}})
+        "model": {"provider": "vendora", "default": "default-model"}})
     monkeypatch.setattr("gateway.run._resolve_runtime_agent_kwargs_for_provider", lambda provider, target_model=None: {
         "provider": provider, "api_key": "selected-only", "base_url": "http://127.0.0.1/v1",
         "api_mode": "chat_completions"})
@@ -55,7 +55,7 @@ def test_real_selected_provider_resolves_with_unconfigured_default(tmp_path, mon
     home = tmp_path / "profile"
     home.mkdir()
     config = {
-        "model": {"provider": "anthropic", "default": "default-model"},
+        "model": {"provider": "vendora", "default": "default-model"},
         "providers": {"selected": {
             "base_url": "http://127.0.0.1:18991/v1", "api_key": "selected-only",
             "model": "selected-model", "capabilities": {"openai_native_compaction": True}}}}

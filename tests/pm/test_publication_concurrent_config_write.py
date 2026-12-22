@@ -34,7 +34,7 @@ def prepared(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()
     monkeypatch.setattr(paths, "repo_root", lambda: repo)
-    (home / "config.yaml").write_text("plugins:\n  enabled: [feishu]\n  disabled: []\nmodel: m\n", encoding="utf-8")
+    (home / "config.yaml").write_text("plugins:\n  enabled: [vendorbd]\n  disabled: []\nmodel: m\n", encoding="utf-8")
     return home, repo
 
 
@@ -47,13 +47,13 @@ def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared
 
     home, repo = prepared
     with runtime_lock(repo):
-        change = PluginSelection({"home": str(home), "enabled": ["feishu", "qqbot"], "disabled": []})
+        change = PluginSelection({"home": str(home), "enabled": ["vendorbd", "vendorbb"], "disabled": []})
         _write_key_from_another_process(home, "telemetry.shared_metrics.prompted", "true")
         change.publish(repo)
         finish_publication(repo)
 
     config = safe_load((home / "config.yaml").read_text(encoding="utf-8"))
-    assert config["plugins"]["enabled"] == ["feishu", "qqbot"]
+    assert config["plugins"]["enabled"] == ["vendorbd", "vendorbb"]
     assert config["telemetry"]["shared_metrics"]["prompted"] is True
     assert config["model"] == "m"
 
@@ -64,8 +64,8 @@ def test_a_plugin_selection_written_meanwhile_still_refuses_and_survives(prepare
 
     home, repo = prepared
     with runtime_lock(repo):
-        change = PluginSelection({"home": str(home), "enabled": ["feishu", "qqbot"], "disabled": []})
-        _write_key_from_another_process(home, "plugins.enabled", '["feishu", "other"]')
+        change = PluginSelection({"home": str(home), "enabled": ["vendorbd", "vendorbb"], "disabled": []})
+        _write_key_from_another_process(home, "plugins.enabled", '["vendorbd", "other"]')
         theirs = (home / "config.yaml").read_bytes()
         with pytest.raises(SelectionChanged, match="changed while preparing publication"):
             change.publish(repo)
@@ -86,11 +86,11 @@ def test_edit_after_the_selection_scan_is_not_adopted_as_the_publish_base(prepar
         config.unlink()
     with runtime_lock(repo):
         if case == "eviction":
-            plugin = home / "plugins" / "feishu"
+            plugin = home / "plugins" / "vendorbd"
             plugin.mkdir(parents=True)
             change = PluginEviction([(plugin.parent, plugin.name, plugin)], {plugin: "cannot build"})
         else:
-            change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": [],
+            change = publication.PluginSelection({"home": str(home), "enabled": ["vendorbb"], "disabled": [],
                                                   "created_config": {"_config_version": 1}})
         scan = publication.selection_snapshot
         theirs = None
@@ -129,7 +129,7 @@ def test_a_direct_edit_during_the_journal_write_survives(prepared, monkeypatch):
             config.write_bytes(theirs)  # an editor that does not take Hermes' lock
 
     with runtime_lock(repo):
-        change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})
+        change = publication.PluginSelection({"home": str(home), "enabled": ["vendorbb"], "disabled": []})
         monkeypatch.setattr(publication, "durable_write_bytes", write_then_edit)
         with pytest.raises(publication.SelectionChanged):
             change.publish(repo)
@@ -149,7 +149,7 @@ def test_eviction_rolls_back_only_its_own_edits_on_a_late_profile_conflict(prepa
     before = first.read_bytes()
     profile = home / "profiles" / "work"
     second = profile / "config.yaml"
-    trees = [root / "plugins" / "feishu" for root in (home, profile)]
+    trees = [root / "plugins" / "vendorbd" for root in (home, profile)]
     for tree in trees:
         tree.mkdir(parents=True)
     (profile / "SOUL.md").touch()  # a live profile even without a config yet
@@ -190,7 +190,7 @@ def test_eviction_rollback_keeps_an_edit_started_after_replacing_a_link(prepared
     home, repo = prepared
     first = home / "config.yaml"
     profile = home / "profiles" / "work"
-    trees = [root / "plugins" / "feishu" for root in (home, profile)]
+    trees = [root / "plugins" / "vendorbd" for root in (home, profile)]
     for tree in trees:
         tree.mkdir(parents=True)
     second = profile / "config.yaml"
@@ -226,7 +226,7 @@ def test_eviction_rollback_keeps_an_edit_started_after_replacing_a_link(prepared
         assert peer is not None
         peer.result(timeout=10)
     doc = safe_load(first.read_bytes())
-    assert doc["plugins"]["enabled"] == ["feishu"]
+    assert doc["plugins"]["enabled"] == ["vendorbd"]
     assert doc.get("terminal", {}).get("cwd") == "work"
     assert second.read_bytes() == theirs
 
@@ -267,7 +267,7 @@ def test_selection_rechecks_other_live_profiles_after_waiting(prepared, pm_waiti
     (other.parent / "plugins" / "extra").mkdir(parents=True)
     other.write_bytes(before)
     with ThreadPoolExecutor(max_workers=1) as pool, runtime_lock(repo):
-        change = PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})
+        change = PluginSelection({"home": str(home), "enabled": ["vendorbb"], "disabled": []})
         assert other in change.configs
         with path_write_lock(config, "config"):
             future = pool.submit(change.publish, repo)
@@ -279,7 +279,7 @@ def test_selection_rechecks_other_live_profiles_after_waiting(prepared, pm_waiti
         if key == "terminal.cwd":
             future.result(timeout=10)
             finish_publication(repo)
-            assert safe_load(config.read_bytes())["plugins"]["enabled"] == ["qqbot"]
+            assert safe_load(config.read_bytes())["plugins"]["enabled"] == ["vendorbb"]
         else:
             with pytest.raises(SelectionChanged):
                 future.result(timeout=10)
@@ -334,7 +334,7 @@ def test_eviction_refuses_a_directory_replaced_while_waiting(prepared, pm_waitin
     incoming = home / "incoming"
     configs = [profiles / name / "config.yaml" for name in ("first", "work")]
     for root in (configs[0].parent, configs[1].parent, incoming):
-        (root / "plugins" / "feishu").mkdir(parents=True)
+        (root / "plugins" / "vendorbd").mkdir(parents=True)
         (root / "config.yaml").write_bytes((home / "config.yaml").read_bytes())
     (incoming / "config.yaml.lock").touch()
     journal = install_state_dir(repo) / "publication.json"
@@ -362,7 +362,7 @@ def test_eviction_refuses_a_directory_replaced_while_waiting(prepared, pm_waitin
             runtime_state.finish_publication(repo)
         assert not journal.exists()
         for path in configs:
-            assert safe_load(path.read_bytes())["plugins"]["enabled"] == (["feishu"] if recover else [])
+            assert safe_load(path.read_bytes())["plugins"]["enabled"] == (["vendorbd"] if recover else [])
 
 
 @pytest.mark.platforms("posix")
@@ -382,7 +382,7 @@ def test_eviction_refuses_a_profile_redirected_while_waiting(prepared, pm_waitin
     first = home / "first"
     second = (profile.parent if target_in_batch else home) / "second"
     for root in (first, second):
-        (root / "plugins" / "feishu").mkdir(parents=True)
+        (root / "plugins" / "vendorbd").mkdir(parents=True)
         (root / "config.yaml").write_bytes((home / "config.yaml").read_bytes())
     profile.symlink_to(first, target_is_directory=True)
     config = profile / "config.yaml"
@@ -417,7 +417,7 @@ def test_eviction_refuses_a_profile_redirected_while_waiting(prepared, pm_waitin
         if not recover:
             runtime_state.finish_publication(repo)
         assert not journal.exists()
-        assert safe_load(config.read_bytes())["plugins"]["enabled"] == (["feishu"] if recover else [])
+        assert safe_load(config.read_bytes())["plugins"]["enabled"] == (["vendorbd"] if recover else [])
 
 
 @pytest.mark.platforms("posix")
@@ -430,11 +430,11 @@ def test_eviction_keeps_linked_homes_independent(prepared, link_first):
 
     home, repo = prepared
     profile = home / "profiles" / "work"
-    trees = [home / "plugins" / "feishu", profile / "plugins" / "qqbot"]
+    trees = [home / "plugins" / "vendorbd", profile / "plugins" / "vendorbb"]
     for tree in trees:
         tree.mkdir(parents=True)
     config = home / "config.yaml"
-    config.write_bytes(b"plugins: {enabled: [feishu, qqbot]}\n")
+    config.write_bytes(b"plugins: {enabled: [vendorbd, vendorbb]}\n")
     link = profile / "config.yaml"
     link.symlink_to(config)
     if link_first:
@@ -447,10 +447,10 @@ def test_eviction_keeps_linked_homes_independent(prepared, link_first):
     write_config_key(link, "terminal.cwd", "work")
     default = safe_load(config.read_bytes())
     work = safe_load(link.read_bytes())
-    assert default["plugins"]["enabled"] == ["qqbot"]
-    assert default["plugins"]["disabled"] == ["feishu"]
-    assert work["plugins"]["enabled"] == ["feishu"]
-    assert work["plugins"]["disabled"] == ["qqbot"]
+    assert default["plugins"]["enabled"] == ["vendorbb"]
+    assert default["plugins"]["disabled"] == ["vendorbd"]
+    assert work["plugins"]["enabled"] == ["vendorbd"]
+    assert work["plugins"]["disabled"] == ["vendorbb"]
     assert work["terminal"]["cwd"] == "work"
     assert "terminal" not in default
 
@@ -492,7 +492,7 @@ def test_a_writer_starting_during_replace_keeps_both_changes(prepared, monkeypat
         write(path, data)
 
     with ThreadPoolExecutor(max_workers=1) as pool, runtime_state.runtime_lock(repo):
-        change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})
+        change = publication.PluginSelection({"home": str(home), "enabled": ["vendorbb"], "disabled": []})
         if rollback:
             change.publish(repo)
             monkeypatch.setattr(runtime_state, "_atomic_bytes", race_replace)
@@ -504,7 +504,7 @@ def test_a_writer_starting_during_replace_keeps_both_changes(prepared, monkeypat
         assert pending is not None
         pending.result(timeout=10)
     doc = safe_load(config.read_bytes())
-    assert doc["plugins"]["enabled"] == (["feishu"] if rollback else ["qqbot"])
+    assert doc["plugins"]["enabled"] == (["vendorbd"] if rollback else ["vendorbb"])
     if writer == "consent":
         assert doc["telemetry"]["shared_metrics"]["enabled"] is False
     else:
@@ -602,12 +602,12 @@ def test_waiting_config_set_keeps_a_peer_edit_when_publication_replaces_a_link(p
     monkeypatch.setattr(publication, "durable_write_bytes", start_set_before_replace)
     monkeypatch.setattr(config, "_set_user_key", start_peer_after_read)
     with ThreadPoolExecutor(max_workers=2) as pool, runtime_state.runtime_lock(repo):
-        change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})
+        change = publication.PluginSelection({"home": str(home), "enabled": ["vendorbb"], "disabled": []})
         change.publish(repo)
         runtime_state.finish_publication(repo)
         for edit in edits:
             edit.result(timeout=10)
     doc = safe_load(path.read_bytes())
-    assert doc["plugins"]["enabled"] == ["qqbot"]
+    assert doc["plugins"]["enabled"] == ["vendorbb"]
     assert doc["model"]["default"] == "changed"
     assert doc.get("terminal", {}).get("cwd") == "work"

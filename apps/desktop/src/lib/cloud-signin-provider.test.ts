@@ -31,7 +31,7 @@ it("an abandoned Cloud sign-in, then another provider's success, announces nothi
   ;(startCloudNousSignIn as (onSignedIn?: () => void) => void)(cloudSignInDone)
   // The user closed the overlay before the provider launched; later they sign in to another one.
   $desktopOnboarding.set({ ...$desktopOnboarding.get(), requested: false } as never)
-  settle('openai-codex')
+  settle('vendorac')
   expect(cloudSignInDone).not.toHaveBeenCalled()
 
   settle('nous')

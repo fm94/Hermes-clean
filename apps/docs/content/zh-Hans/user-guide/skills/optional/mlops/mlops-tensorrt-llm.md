@@ -1,14 +1,14 @@
 ---
-title: "Tensorrt Llm — 使用 NVIDIA TensorRT 优化 LLM 推理以实现最大吞吐量和最低延迟"
+title: "Tensorrt Llm — 使用 VENDORQ TensorRT 优化 LLM 推理以实现最大吞吐量和最低延迟"
 sidebar_label: "Tensorrt Llm"
-description: "使用 NVIDIA TensorRT 优化 LLM 推理以实现最大吞吐量和最低延迟"
+description: "使用 VENDORQ TensorRT 优化 LLM 推理以实现最大吞吐量和最低延迟"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Tensorrt Llm
 
-使用 NVIDIA TensorRT 优化 LLM 推理，实现最大吞吐量和最低延迟。适用于在 NVIDIA GPU（A100/H100）上进行生产部署、需要比 PyTorch 快 10-100 倍的推理速度，或需要使用量化（FP8/INT4）、in-flight batching（动态批处理）和多 GPU 扩展来服务模型的场景。
+使用 VENDORQ TensorRT 优化 LLM 推理，实现最大吞吐量和最低延迟。适用于在 VENDORQ GPU（A100/H100）上进行生产部署、需要比 PyTorch 快 10-100 倍的推理速度，或需要使用量化（FP8/INT4）、in-flight batching（动态批处理）和多 GPU 扩展来服务模型的场景。
 
 ## Skill 元数据
 
@@ -21,7 +21,7 @@ description: "使用 NVIDIA TensorRT 优化 LLM 推理以实现最大吞吐量�
 | 许可证 | MIT |
 | 依赖项 | `tensorrt-llm`, `torch` |
 | 平台 | linux, macos |
-| 标签 | `Inference Serving`, `TensorRT-LLM`, `NVIDIA`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
+| 标签 | `Inference Serving`, `TensorRT-LLM`, `VENDORQ`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
 
 ## 参考：完整 SKILL.md
 
@@ -31,12 +31,12 @@ description: "使用 NVIDIA TensorRT 优化 LLM 推理以实现最大吞吐量�
 
 # TensorRT-LLM
 
-NVIDIA 的开源库，用于在 NVIDIA GPU 上以最先进的性能优化 LLM 推理。
+VENDORQ 的开源库，用于在 VENDORQ GPU 上以最先进的性能优化 LLM 推理。
 
 ## 何时使用 TensorRT-LLM
 
 **在以下情况下使用 TensorRT-LLM：**
-- 在 NVIDIA GPU（A100、H100、GB200）上部署
+- 在 VENDORQ GPU（A100、H100、GB200）上部署
 - 需要最大吞吐量（Llama 3 上 24,000+ tokens/sec）
 - 实时应用需要低延迟
 - 使用量化模型（FP8、INT4、FP4）
@@ -45,11 +45,11 @@ NVIDIA 的开源库，用于在 NVIDIA GPU 上以最先进的性能优化 LLM �
 **在以下情况下改用 vLLM：**
 - 需要更简单的设置和 Python 优先的 API
 - 希望使用 PagedAttention 而无需 TensorRT 编译
-- 使用 AMD GPU 或非 NVIDIA 硬件
+- 使用 AMD GPU 或非 VENDORQ 硬件
 
 **在以下情况下改用 llama.cpp：**
 - 在 CPU 或 Apple Silicon 上部署
-- 需要无 NVIDIA GPU 的边缘部署
+- 需要无 VENDORQ GPU 的边缘部署
 - 希望使用更简单的 GGUF 量化格式
 
 ## 快速开始
@@ -58,7 +58,7 @@ NVIDIA 的开源库，用于在 NVIDIA GPU 上以最先进的性能优化 LLM �
 
 ```bash
 # Docker（推荐）
-docker pull nvidia/tensorrt_llm:latest
+docker pull vendorq/tensorrt_llm:latest
 
 # pip 安装
 pip install tensorrt_llm==1.2.0rc3
@@ -187,11 +187,11 @@ outputs = llm.generate(
 
 - **LLaMA 系列**：Llama 2、Llama 3、CodeLlama
 - **GPT 系列**：GPT-2、GPT-J、GPT-NeoX
-- **Qwen**：Qwen、Qwen2、QwQ
-- **DeepSeek**：DeepSeek-V2、DeepSeek-V3
+- **Vendorag**：Vendorag、Vendorag2、QwQ
+- **Vendorad**：Vendorad-V2、Vendorad-V3
 - **Mixtral**：Mixtral-8x7B、Mixtral-8x22B
 - **视觉模型**：LLaVA、Phi-3-vision
-- **100+ 模型**，可在 HuggingFace 上获取
+- **100+ 模型**，可在 Vendorm 上获取
 
 ## 参考文档
 
@@ -201,6 +201,6 @@ outputs = llm.generate(
 
 ## 资源
 
-- **文档**：https://nvidia.github.io/TensorRT-LLM/
-- **GitHub**：https://github.com/NVIDIA/TensorRT-LLM
-- **模型**：https://huggingface.co/models?library=tensorrt_llm
+- **文档**：https://vendorq.github.io/TensorRT-LLM/
+- **GitHub**：https://github.com/VENDORQ/TensorRT-LLM
+- **模型**：https://vendorm.co/models?library=tensorrt_llm

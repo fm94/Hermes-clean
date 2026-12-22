@@ -24,7 +24,7 @@ from gateway.platforms.base import build_auto_tts_output_path
 from gateway.platforms.base_auto_tts import report_voice_reply
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.session import SessionSource
-from gateway.voice_realtime.calls import GrokVoiceCalls
+from gateway.voice_realtime.calls import VendoreVoiceCalls
 from gateway.voice_realtime.mixin import GatewayVoiceRealtimeMixin, _voice_controller_key
 
 logger = logging.getLogger("gateway.run")  # log-record parity with the origin module
@@ -88,11 +88,11 @@ class GatewayVoiceMixin(GatewayVoiceRealtimeMixin):
         if hasattr(adapter, "_voice_input_callback"):
             adapter._voice_input_callback = functools.partial(
                 self._handle_voice_channel_input, adapter=adapter)
-        # Grok Voice calls: the adapter offers its side (audio, roster, text channel) as a
+        # Vendore Voice calls: the adapter offers its side (audio, roster, text channel) as a
         # transport; the session owner lives here in core. Bound once, so a re-bind keeps the calls.
         transport = getattr(adapter, "voice_call_transport", None)
         if transport is not None and getattr(adapter, "_voice_live_calls", None) is None:
-            adapter._voice_live_calls = GrokVoiceCalls(transport, functools.partial(
+            adapter._voice_live_calls = VendoreVoiceCalls(transport, functools.partial(
                 self._handle_voice_channel_function_call, adapter=adapter))
 
     def _load_voice_modes(self) -> dict[str, str]:
@@ -287,7 +287,7 @@ class GatewayVoiceMixin(GatewayVoiceRealtimeMixin):
             adapter._voice_sources[guild_id] = event.source.to_dict()
         self._apply_voice_mode(adapter, self._voice_key_for_source(event.source),
                                event.source.chat_id, "all")
-        # Say which voice pipeline actually engaged: Grok Voice falls back to classic silently
+        # Say which voice pipeline actually engaged: Vendore Voice falls back to classic silently
         # (deps, credential, config); otherwise the only evidence is a log line.
         session_for = getattr(adapter, "voice_realtime_session", None)
         live = callable(session_for) and session_for(guild_id) is not None
@@ -511,7 +511,7 @@ class GatewayVoiceMixin(GatewayVoiceRealtimeMixin):
         # Synthetic MessageEvent for the normal pipeline; the SimpleNamespace raw_message lets
         # _get_guild_id() extract guild_id so _send_voice_reply() plays audio in the voice channel.
         # Stamped up front so the typing indicator and the final text send agree: a consult
-        # is voice-only unless voice.grok_live.discord_text_mirror opts its reply into the channel.
+        # is voice-only unless voice.vendore_live.discord_text_mirror opts its reply into the channel.
         text_mirror = False
         if consult:
             controller = self._voice_realtime_controller(adapter, guild_id)

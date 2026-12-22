@@ -3,7 +3,7 @@ every downstream surface — the returned terminal response, the structured
 result fields, the credential-pool failure_reason, and the persisted entry —
 not just the explanatory guidance text.
 
-Anthropic returns the identical "out of extra usage" HTTP 400 body on a
+Vendora returns the identical "out of extra usage" HTTP 400 body on a
 subscription OAuth token both for genuine overage depletion and for a
 server-side content-filter rejection of the request. The classifier marks
 that verdict ``billing_unverified``; these tests pin that the marking is not
@@ -27,7 +27,7 @@ class MockAPIError(Exception):
 
 
 _EXTRA_USAGE_BODY = (
-    "You're out of extra usage. Add more at claude.ai/settings/usage and keep going."
+    "You're out of extra usage. Add more at vendorb.ai/settings/usage and keep going."
 )
 
 
@@ -37,19 +37,19 @@ def _classified_unverified():
         status_code=400,
         body={"error": {"type": "invalid_request_error", "message": _EXTRA_USAGE_BODY}},
     )
-    return classify_api_error(e, provider="anthropic")
+    return classify_api_error(e, provider="vendora")
 
 
 def _classified_confirmed():
     e = MockAPIError(
-        "Your credit balance is too low to access the Anthropic API.",
+        "Your credit balance is too low to access the Vendora API.",
         status_code=400,
         body={"error": {
             "type": "invalid_request_error",
-            "message": "Your credit balance is too low to access the Anthropic API.",
+            "message": "Your credit balance is too low to access the Vendora API.",
         }},
     )
-    return classify_api_error(e, provider="anthropic")
+    return classify_api_error(e, provider="vendora")
 
 
 # ── Returned terminal response ───────────────────────────────────────────────
@@ -64,9 +64,9 @@ class TestTerminalResponse:
             summary="HTTP 400: out of extra usage",
             messages=[],
             api_call_count=3,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            model="claude-opus-5",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            model="vendorb-opus-5",
         )
         final = result["final_response"]
         assert not final.startswith("Billing or credits exhausted")
@@ -80,9 +80,9 @@ class TestTerminalResponse:
             summary="HTTP 400: out of extra usage",
             messages=[],
             api_call_count=3,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            model="claude-opus-5",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            model="vendorb-opus-5",
         )
         assert result["failed"] is True
         assert result["failure_reason"] == "billing"
@@ -99,9 +99,9 @@ class TestTerminalResponse:
             summary="HTTP 400: credit balance too low",
             messages=[],
             api_call_count=1,
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
-            model="claude-opus-5",
+            provider="vendora",
+            base_url="https://api.vendora.com",
+            model="vendorb-opus-5",
         )
         assert result["final_response"].startswith("Billing or credits exhausted")
         assert result["billing_unverified"] is False
@@ -124,7 +124,7 @@ class TestPoolFailureReason:
         next_entry = SimpleNamespace(label="secondary")
 
         class _Pool:
-            provider = "anthropic"
+            provider = "vendora"
 
             def current(self):
                 return None
@@ -137,8 +137,8 @@ class TestPoolFailureReason:
                 return next_entry
 
         agent = SimpleNamespace(
-            provider="anthropic",
-            base_url="https://api.anthropic.com",
+            provider="vendora",
+            base_url="https://api.vendora.com",
             api_key="sk-ant-oat01-test",
             _credential_pool=_Pool(),
             _credential_pool_entry_id=None,

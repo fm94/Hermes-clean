@@ -100,13 +100,13 @@ def test_pyproject_installs_triggers_rebuild_diagnostic(tmp_path, extra_toml, ex
 
 
 @pytest.mark.parametrize("pyproject", [
-    # weixin 2.0.0 and qqbot 2.0.0, as pinned by plugin-catalog/{weixin,qqbot}.yaml.
+    # vendoray 2.0.0 and vendorbb 2.0.0, as pinned by plugin-catalog/{vendoray,vendorbb}.yaml.
     'dependencies = ["aiohttp>=3.9,<4", "cryptography>=44,<51"]\n',
     'dependencies = ["aiohttp>=3.14.5,<4", "httpx>=0.28.1,<1", "qrcode>=7.4.2,<8"]\n'
     '[project.optional-dependencies]\nsilk = ["pilk>=0.2.4,<0.3"]\n',
-], ids=["weixin", "qqbot"])
+], ids=["vendoray", "vendorbb"])
 def test_default_messaging_plugins_need_no_rebuild_on_any_platform(tmp_path, pyproject):
-    """aiohttp and qrcode are core base dependencies; qqbot's ``silk`` extra installs only with
+    """aiohttp and qrcode are core base dependencies; vendorbb's ``silk`` extra installs only with
     core's own ``silk`` extra, whose pilk pin it accepts."""
     plugin = _write_plugin(
         tmp_path / "messaging-default",

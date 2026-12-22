@@ -98,7 +98,7 @@ back to `_meta.title` heuristics ("negative", "neg", "anti").
 |------------|------------|
 | `EmptyLatentImage` | `width`, `height`, `batch_size` |
 | `EmptySD3LatentImage` | `width`, `height`, `batch_size` |
-| `EmptyHunyuanLatentVideo` | `width`, `height`, `length`, `batch_size` |
+| `EmptyVendorawLatentVideo` | `width`, `height`, `length`, `batch_size` |
 | `EmptyMochiLatentVideo` | `width`, `height`, `length`, `batch_size` |
 | `EmptyLTXVLatentVideo` | `width`, `height`, `length`, `batch_size` |
 

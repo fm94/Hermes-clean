@@ -1,8 +1,8 @@
-"""Grok Voice in the interactive CLI: ``/voice on`` with ``voice.voice_chat_mode: grok-live``.
+"""Vendore Voice in the interactive CLI: ``/voice on`` with ``voice.voice_chat_mode: vendore-live``.
 
-The xAI realtime voice holds the conversation and hands real work to Hermes through the shared
+The vendorf realtime voice holds the conversation and hands real work to Hermes through the shared
 hand-off tools (``speech.voice.live_delegation``); the session is the Python client of the same
-Grok Voice engine the Desktop uses (``speech.voice.grok_live_client``). ``HermesCLI`` inherits
+Vendore Voice engine the Desktop uses (``speech.voice.vendore_live_client``). ``HermesCLI`` inherits
 ``CLIVoiceRealtimeMixin``; methods resolve unchanged via the MRO.
 
 Import discipline mirrors ``hermes_cli.cli_billing_mixin``:
@@ -74,7 +74,7 @@ class _CLIVoiceTurnRunner:
 
 
 class CLIVoiceRealtimeMixin:
-    """Mixin holding interactive-CLI Grok Voice session glue."""
+    """Mixin holding interactive-CLI Vendore Voice session glue."""
 
     # Provided by HermesCLI and its other mixins (CLIVoiceMixin, the modal and TUI state).
     _app: Any
@@ -96,7 +96,7 @@ class CLIVoiceRealtimeMixin:
     _voice_beeps_enabled: Callable[[], bool]
 
     def _init_voice_realtime_state(self) -> None:
-        """Grok Voice session state — see _voice_realtime_start."""
+        """Vendore Voice session state — see _voice_realtime_start."""
         self._voice_rt_session = None
         self._voice_rt_lock = threading.Lock()
         self._voice_rt_failed = False
@@ -110,13 +110,13 @@ class CLIVoiceRealtimeMixin:
         # before that stop finds it moved and never connects (``_voice_realtime_schedule_start``).
         self._voice_rt_generation = 0
 
-    # ── Grok Voice (speech/voice/grok_live_client.py owns the session) ────
+    # ── Vendore Voice (speech/voice/vendore_live_client.py owns the session) ────
     # While the session is alive it owns the mic: the classic recorder and RMS listener must not run.
 
     def _voice_realtime_config_enabled(self) -> bool:
-        """True when ``voice.voice_chat_mode`` is ``grok-live`` (unreadable config → off)."""
-        from speech.voice.grok_live_client import cli_grok_voice_selected
-        return cli_grok_voice_selected(_config_section("voice"))
+        """True when ``voice.voice_chat_mode`` is ``vendore-live`` (unreadable config → off)."""
+        from speech.voice.vendore_live_client import cli_vendore_voice_selected
+        return cli_vendore_voice_selected(_config_section("voice"))
 
     # The predicates below are hooks on shared CLI paths (chat turn, stream, TUI keys); like the
     # rest of cli_voice_mixin they tolerate a HermesCLI built without __init__.
@@ -125,7 +125,7 @@ class CLIVoiceRealtimeMixin:
         return sess is not None and sess.alive
 
     def _voice_realtime_supervisor_active(self) -> bool:
-        """True while a Grok Voice session lives: it owns the speaker for every turn."""
+        """True while a Vendore Voice session lives: it owns the speaker for every turn."""
         return self._voice_realtime_session_alive()
 
     def _voice_realtime_history(self) -> list:
@@ -151,7 +151,7 @@ class CLIVoiceRealtimeMixin:
                 return True
             if self._voice_rt_failed:
                 return False
-            from speech.voice.grok_live_client import GrokVoiceError, GrokVoiceSession, load_surface_config
+            from speech.voice.vendore_live_client import VendoreVoiceError, VendoreVoiceSession, load_surface_config
             from speech.voice.live_delegation import LiveDelegationController
             voice_cfg = _config_section("voice")
             rt_cfg = load_surface_config(voice_cfg)
@@ -167,7 +167,7 @@ class CLIVoiceRealtimeMixin:
             # an old session's late failure must never stop or pause the one that replaced it.
             generation = getattr(self, "_voice_rt_generation", 0)
             own = self._voice_realtime_for_call(generation)
-            sess = GrokVoiceSession(
+            sess = VendoreVoiceSession(
                 rt_cfg,
                 on_transcript=own(self._voice_realtime_on_transcript),
                 on_reply_text=own(self._voice_realtime_on_reply_text),
@@ -183,7 +183,7 @@ class CLIVoiceRealtimeMixin:
                 sess, _CLIVoiceTurnRunner(self), on_event=self._voice_realtime_on_supervisor_event)
             try:
                 sess.start()
-            except GrokVoiceError as e:
+            except VendoreVoiceError as e:
                 self._voice_rt_failed = True
                 _cprint(f"\n{_DIM}{t('cli.voice.realtime.start_failed', error=e)}{_RST}")
                 return False
@@ -279,7 +279,7 @@ class CLIVoiceRealtimeMixin:
         """Input gate polled by the session; closed → frames and speech events are dropped.
 
         Half-duplex by default: the mic is muted while the voice speaks (plus a short tail) so open
-        speakers cannot feed the voice its own words; ``voice.grok_live.full_duplex: true`` keeps it
+        speakers cannot feed the voice its own words; ``voice.vendore_live.full_duplex: true`` keeps it
         hot (headphones). Hermes working in the background never mutes the mic. No capture during
         modal prompts.
         """
@@ -469,7 +469,7 @@ class CLIVoiceRealtimeMixin:
         if not self._voice_realtime_config_enabled():
             return False
         _cprint, _DIM, _ACCENT, _RST = _ui()
-        from speech.voice.grok_live_client import check_requirements
+        from speech.voice.vendore_live_client import check_requirements
         ok, detail = check_requirements(_config_section("voice"))
         if not ok:
             _cprint(f"\n{_DIM}{t('cli.voice.realtime.configured_unavailable', detail=detail)}{_RST}")

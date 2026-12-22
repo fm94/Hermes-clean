@@ -12,9 +12,9 @@ from typing import Callable
 
 from hermes_cli.left_core_migration.homes import _isolation_notice
 from hermes_cli.left_core_migration.platform_use import (
-    FEISHU_PRIVATE_ENV, _core_platforms_except, _dingtalk_notice, _feishu_notice, _feishu_override_notice,
-    _qqbot_notice, _wecom_notice, _weixin_notice, _yuanbao_notice, dingtalk_in_use, feishu_in_use,
-    homeassistant_in_use, qqbot_in_use, wecom_callback_in_use, wecom_in_use, weixin_in_use, yuanbao_in_use,
+    VENDORBD_PRIVATE_ENV, _core_platforms_except, _vendorbc_notice, _vendorbd_notice, _vendorbd_override_notice,
+    _vendorbb_notice, _vendorba_notice, _vendoray_notice, _vendorbe_notice, vendorbc_in_use, vendorbd_in_use,
+    homeassistant_in_use, vendorbb_in_use, vendorba_callback_in_use, vendorba_in_use, vendoray_in_use, vendorbe_in_use,
 )
 from hermes_cli.left_core_migration.feature_use import (
     agent_imports_in_use, camofox_in_use, google_meet_in_use, langfuse_in_use, singularity_in_use, spotify_in_use,
@@ -66,7 +66,7 @@ class LeftCoreFeature:
     # them off in the home: a saved platform list naming one names the plugin's toolsets instead, and
     # ``agent.disabled_toolsets`` takes them for platforms on a default composite.
     replaces_toolsets: tuple[str, ...] = ()
-    # Core-era toolset names that resolved to the plugin's tools (core's ``hermes-yuanbao`` bundle: the
+    # Core-era toolset names that resolved to the plugin's tools (core's ``hermes-vendorbe`` bundle: the
     # core tools plus the yb_* tools; ``hermes-gateway``, which included it). ``agent.disabled_toolsets``
     # naming one disabled those tools; neither name reaches them now, so the one-time scope conversion disables
     # the plugin's toolsets there too. Unlike *replaces_toolsets*, nothing else is turned off.
@@ -97,7 +97,7 @@ class LeftCoreFeature:
     # catalog plugin in ``plugins.enabled`` / ``plugins.disabled`` (the loader's gate, an
     # administrator's pinned list) and for every `hermes plugins <verb>` (:func:`legacy_plugin_alias`).
     plugin_key: str = ""
-    # Other names that bundled plugin was listed under (its manifest ``name:``, ``yuanbao-platform``): the
+    # Other names that bundled plugin was listed under (its manifest ``name:``, ``vendorbe-platform``): the
     # same alias as *plugin_key*, so core's old disable keeps holding for the catalog plugin.
     plugin_names: tuple[str, ...] = ()
     # ``terminal.backend`` value the plugin registers: unknown-backend errors name the install command.
@@ -222,102 +222,102 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         notice=copilot_relogin_notice,
     ),
     LeftCoreFeature(
-        # Core keeps GOOGLE_API_KEY / GEMINI_API_KEY / GEMINI_BASE_URL in the Tier 2 provider blocklist;
+        # Core keeps GOOGLE_API_KEY / VENDORD_API_KEY / VENDORD_BASE_URL in the Tier 2 provider blocklist;
         # Google AI Ultra OAuth tokens and DPoP key material stay stripped at Tier 1 even before the plugin loads.
-        # ``hosts`` is intentionally omitted because ``google_in_use`` distinguishes native Gemini/Vertex Express
+        # ``hosts`` is intentionally omitted because ``google_in_use`` distinguishes native Vendord/Vendoro Express
         # routes from OpenAI-compat ``/openai`` endpoints.
-        plugin="google", label="Google (Gemini & Google AI Ultra)", in_use=google_in_use,
+        plugin="google", label="Google (Vendord & Google AI Ultra)", in_use=google_in_use,
         plugin_key="model-providers/google",
-        unchanged="your GOOGLE_API_KEY / GEMINI_API_KEY, Google AI Ultra sign-in and Gemini model settings are unchanged",
+        unchanged="your GOOGLE_API_KEY / VENDORD_API_KEY, Google AI Ultra sign-in and Vendord model settings are unchanged",
         secret_env=(
             "HERMES_GOOGLE_OAUTH_ACCESS_TOKEN",
             "HERMES_GOOGLE_OAUTH_REFRESH_TOKEN",
             "HERMES_GOOGLE_DPOP_PRIVATE_JWK",
         ),
-        private_env=("GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_BASE_URL"),
+        private_env=("GOOGLE_API_KEY", "VENDORD_API_KEY", "VENDORD_BASE_URL"),
         providers=_GOOGLE_PROVIDERS,
     ),
     LeftCoreFeature(
-        # YUANBAO_APP_KEY (the legacy App ID name) stays on local_env_policy's own short list, as core had it.
-        plugin="yuanbao", label="Yuanbao", in_use=yuanbao_in_use, plugin_key="platforms/yuanbao",
-        plugin_names=("yuanbao-platform",),
-        unchanged="YUANBAO_* settings, platforms.yuanbao, YUANBAO_HOME_CHANNEL and the yb_* tool names are unchanged",
-        secret_env=("YUANBAO_APP_SECRET",),
-        private_env=("YUANBAO_APP_ID", "YUANBAO_BOT_ID", "YUANBAO_WS_URL", "YUANBAO_API_DOMAIN", "YUANBAO_ROUTE_ENV",
-                     "YUANBAO_DM_POLICY", "YUANBAO_DM_ALLOW_FROM", "YUANBAO_GROUP_POLICY", "YUANBAO_GROUP_ALLOW_FROM",
-                     "YUANBAO_ALLOWED_USERS", "YUANBAO_ALLOW_ALL_USERS", "YUANBAO_HOME_CHANNEL",
-                     "YUANBAO_HOME_CHANNEL_NAME"),
-        toolsets=("yuanbao",), own_platform_only=True,
-        legacy_toolsets=("hermes-yuanbao", "hermes-gateway"),
-        platform="yuanbao", enable_env=("YUANBAO_APP_ID", "YUANBAO_APP_SECRET"), notice=_yuanbao_notice,
+        # VENDORBE_APP_KEY (the legacy App ID name) stays on local_env_policy's own short list, as core had it.
+        plugin="vendorbe", label="Vendorbe", in_use=vendorbe_in_use, plugin_key="platforms/vendorbe",
+        plugin_names=("vendorbe-platform",),
+        unchanged="VENDORBE_* settings, platforms.vendorbe, VENDORBE_HOME_CHANNEL and the yb_* tool names are unchanged",
+        secret_env=("VENDORBE_APP_SECRET",),
+        private_env=("VENDORBE_APP_ID", "VENDORBE_BOT_ID", "VENDORBE_WS_URL", "VENDORBE_API_DOMAIN", "VENDORBE_ROUTE_ENV",
+                     "VENDORBE_DM_POLICY", "VENDORBE_DM_ALLOW_FROM", "VENDORBE_GROUP_POLICY", "VENDORBE_GROUP_ALLOW_FROM",
+                     "VENDORBE_ALLOWED_USERS", "VENDORBE_ALLOW_ALL_USERS", "VENDORBE_HOME_CHANNEL",
+                     "VENDORBE_HOME_CHANNEL_NAME"),
+        toolsets=("vendorbe",), own_platform_only=True,
+        legacy_toolsets=("hermes-vendorbe", "hermes-gateway"),
+        platform="vendorbe", enable_env=("VENDORBE_APP_ID", "VENDORBE_APP_SECRET"), notice=_vendorbe_notice,
     ),
     LeftCoreFeature(
         # The strip set is core's: CLIENT_SECRET as a secret, the rest as provider env (Tier 2), as on main.
-        plugin="dingtalk", label="DingTalk", in_use=dingtalk_in_use, plugin_key="platforms/dingtalk",
-        plugin_names=("dingtalk-platform",),
-        unchanged="DINGTALK_* settings, platforms.dingtalk and DINGTALK_HOME_CHANNEL are unchanged",
-        secret_env=("DINGTALK_CLIENT_SECRET",),
-        private_env=("DINGTALK_CLIENT_ID", "DINGTALK_ALLOWED_USERS", "DINGTALK_HOME_CHANNEL",
-                     "DINGTALK_HOME_CHANNEL_NAME", "DINGTALK_WEBHOOK_URL"),
-        platform="dingtalk", enable_env=("DINGTALK_CLIENT_ID", "DINGTALK_CLIENT_SECRET"), notice=_dingtalk_notice,
-        left_at=55, labs=True,  # a home that cannot prove it ran core's DingTalk is told the install command
+        plugin="vendorbc", label="Vendorbc", in_use=vendorbc_in_use, plugin_key="platforms/vendorbc",
+        plugin_names=("vendorbc-platform",),
+        unchanged="VENDORBC_* settings, platforms.vendorbc and VENDORBC_HOME_CHANNEL are unchanged",
+        secret_env=("VENDORBC_CLIENT_SECRET",),
+        private_env=("VENDORBC_CLIENT_ID", "VENDORBC_ALLOWED_USERS", "VENDORBC_HOME_CHANNEL",
+                     "VENDORBC_HOME_CHANNEL_NAME", "VENDORBC_WEBHOOK_URL"),
+        platform="vendorbc", enable_env=("VENDORBC_CLIENT_ID", "VENDORBC_CLIENT_SECRET"), notice=_vendorbc_notice,
+        left_at=55, labs=True,  # a home that cannot prove it ran core's Vendorbc is told the install command
     ),
-    # One plugin ships both WeCom platforms, so two rows share ``plugin``: whichever a home uses installs
-    # it once (the install and v55 use markers are per plugin). ``hermes-wecom`` / ``hermes-wecom-callback`` carried
+    # One plugin ships both Vendorba platforms, so two rows share ``plugin``: whichever a home uses installs
+    # it once (the install and v55 use markers are per plugin). ``hermes-vendorba`` / ``hermes-vendorba-callback`` carried
     # only core tools, so there is no toolset scope to keep.
     LeftCoreFeature(
-        plugin="wecom", label="WeCom", in_use=wecom_in_use, plugin_key="platforms/wecom",
-        plugin_names=("wecom-platform",),
-        unchanged="WECOM_* settings, platforms.wecom and WECOM_HOME_CHANNEL are unchanged",
-        secret_env=("WECOM_SECRET",),
-        private_env=("WECOM_BOT_ID", "WECOM_WEBSOCKET_URL", "WECOM_ALLOWED_USERS", "WECOM_HOME_CHANNEL"),
-        platform="wecom", enable_env=("WECOM_BOT_ID", "WECOM_SECRET"), notice=_wecom_notice,
-        left_at=55, labs=True,  # as DingTalk: a home that cannot prove it ran core's WeCom is told the command
+        plugin="vendorba", label="Vendorba", in_use=vendorba_in_use, plugin_key="platforms/vendorba",
+        plugin_names=("vendorba-platform",),
+        unchanged="VENDORBA_* settings, platforms.vendorba and VENDORBA_HOME_CHANNEL are unchanged",
+        secret_env=("VENDORBA_SECRET",),
+        private_env=("VENDORBA_BOT_ID", "VENDORBA_WEBSOCKET_URL", "VENDORBA_ALLOWED_USERS", "VENDORBA_HOME_CHANNEL"),
+        platform="vendorba", enable_env=("VENDORBA_BOT_ID", "VENDORBA_SECRET"), notice=_vendorba_notice,
+        left_at=55, labs=True,  # as Vendorbc: a home that cannot prove it ran core's Vendorba is told the command
     ),
     LeftCoreFeature(
-        plugin="wecom", label="WeCom callback", in_use=wecom_callback_in_use, plugin_key="platforms/wecom",
-        plugin_names=("wecom-platform",),
-        unchanged="WECOM_CALLBACK_* settings and platforms.wecom_callback are unchanged",
-        secret_env=("WECOM_CALLBACK_CORP_SECRET", "WECOM_CALLBACK_TOKEN", "WECOM_CALLBACK_ENCODING_AES_KEY"),
-        private_env=("WECOM_CALLBACK_CORP_ID", "WECOM_CALLBACK_AGENT_ID"),
-        platform="wecom_callback", enable_env=("WECOM_CALLBACK_CORP_ID", "WECOM_CALLBACK_CORP_SECRET"),
-        notice=_wecom_notice, left_at=55, labs=True,
+        plugin="vendorba", label="Vendorba callback", in_use=vendorba_callback_in_use, plugin_key="platforms/vendorba",
+        plugin_names=("vendorba-platform",),
+        unchanged="VENDORBA_CALLBACK_* settings and platforms.vendorba_callback are unchanged",
+        secret_env=("VENDORBA_CALLBACK_CORP_SECRET", "VENDORBA_CALLBACK_TOKEN", "VENDORBA_CALLBACK_ENCODING_AES_KEY"),
+        private_env=("VENDORBA_CALLBACK_CORP_ID", "VENDORBA_CALLBACK_AGENT_ID"),
+        platform="vendorba_callback", enable_env=("VENDORBA_CALLBACK_CORP_ID", "VENDORBA_CALLBACK_CORP_SECRET"),
+        notice=_vendorba_notice, left_at=55, labs=True,
     ),
     LeftCoreFeature(
-        plugin="weixin", label="Weixin", in_use=weixin_in_use, plugin_key="platforms/weixin",
-        plugin_names=("weixin-platform",),
-        unchanged="WEIXIN_* settings, platforms.weixin, WEIXIN_HOME_CHANNEL, the QR-login account files and "
+        plugin="vendoray", label="Vendoray", in_use=vendoray_in_use, plugin_key="platforms/vendoray",
+        plugin_names=("vendoray-platform",),
+        unchanged="VENDORAY_* settings, platforms.vendoray, VENDORAY_HOME_CHANNEL, the QR-login account files and "
                   "`hermes gateway setup` are unchanged",
-        secret_env=("WEIXIN_TOKEN",),
-        private_env=("WEIXIN_ACCOUNT_ID", "WEIXIN_ALLOWED_USERS", "WEIXIN_ALLOW_ALL_USERS", "WEIXIN_BASE_URL",
-                     "WEIXIN_CDN_BASE_URL", "WEIXIN_DM_POLICY", "WEIXIN_GROUP_ALLOWED_USERS", "WEIXIN_GROUP_POLICY",
-                     "WEIXIN_HOME_CHANNEL", "WEIXIN_HOME_CHANNEL_NAME", "WEIXIN_SPLIT_MULTILINE_MESSAGES"),
-        platform="weixin", enable_env=("WEIXIN_ACCOUNT_ID", "WEIXIN_TOKEN"), notice=_weixin_notice,
+        secret_env=("VENDORAY_TOKEN",),
+        private_env=("VENDORAY_ACCOUNT_ID", "VENDORAY_ALLOWED_USERS", "VENDORAY_ALLOW_ALL_USERS", "VENDORAY_BASE_URL",
+                     "VENDORAY_CDN_BASE_URL", "VENDORAY_DM_POLICY", "VENDORAY_GROUP_ALLOWED_USERS", "VENDORAY_GROUP_POLICY",
+                     "VENDORAY_HOME_CHANNEL", "VENDORAY_HOME_CHANNEL_NAME", "VENDORAY_SPLIT_MULTILINE_MESSAGES"),
+        platform="vendoray", enable_env=("VENDORAY_ACCOUNT_ID", "VENDORAY_TOKEN"), notice=_vendoray_notice,
     ),
     LeftCoreFeature(
         # QQ_STT_API_KEY stays on local_env_policy's own short list, as core had it. QQ_* channel ownership
-        # stays profile_channels' ``qqbot`` alias prefix: no tool shares it.
-        plugin="qqbot", label="QQ Bot", in_use=qqbot_in_use, plugin_key="platforms/qqbot",
-        plugin_names=("qqbot-platform",),
-        unchanged="QQ_*/QQBOT_* settings, platforms.qqbot and QQBOT_HOME_CHANNEL are unchanged",
+        # stays profile_channels' ``vendorbb`` alias prefix: no tool shares it.
+        plugin="vendorbb", label="QQ Bot", in_use=vendorbb_in_use, plugin_key="platforms/vendorbb",
+        plugin_names=("vendorbb-platform",),
+        unchanged="QQ_*/VENDORBB_* settings, platforms.vendorbb and VENDORBB_HOME_CHANNEL are unchanged",
         secret_env=("QQ_CLIENT_SECRET",),
         private_env=("QQ_APP_ID", "QQ_ALLOWED_USERS", "QQ_GROUP_ALLOWED_USERS", "QQ_ALLOW_ALL_USERS",
-                     "QQBOT_HOME_CHANNEL", "QQBOT_HOME_CHANNEL_NAME", "QQBOT_HOME_CHANNEL_THREAD_ID",
+                     "VENDORBB_HOME_CHANNEL", "VENDORBB_HOME_CHANNEL_NAME", "VENDORBB_HOME_CHANNEL_THREAD_ID",
                      "QQ_MARKDOWN_SUPPORT", "QQ_SANDBOX", "QQ_PORTAL_HOST", "QQ_STT_BASE_URL", "QQ_STT_MODEL"),
-        platform="qqbot", enable_env=("QQ_APP_ID", "QQ_CLIENT_SECRET"), notice=_qqbot_notice,
+        platform="vendorbb", enable_env=("QQ_APP_ID", "QQ_CLIENT_SECRET"), notice=_vendorbb_notice,
     ),
     LeftCoreFeature(
-        # FEISHU_ENCRYPT_KEY / FEISHU_VERIFICATION_TOKEN stay on local_env_policy's own short list, as core had them.
-        plugin="feishu", label="Feishu / Lark", in_use=feishu_in_use, plugin_key="platforms/feishu",
-        plugin_names=("feishu-platform",),
-        unchanged=("FEISHU_* settings, platforms.feishu, FEISHU_HOME_CHANNEL and the feishu_doc_read / "
-                   "feishu_drive_* tool names are unchanged"),
-        secret_env=("FEISHU_APP_SECRET", "FEISHU_ENCRYPT_KEY", "FEISHU_VERIFICATION_TOKEN"),
-        private_env=FEISHU_PRIVATE_ENV,
-        toolsets=("feishu_doc", "feishu_drive"), own_platform_only=True,
-        legacy_toolsets=("hermes-feishu", "hermes-gateway"), native_on_own_platform=True,
-        platform="feishu", enable_env=("FEISHU_APP_ID", "FEISHU_APP_SECRET"), notice=_feishu_notice,
-        converted_notice=_feishu_override_notice,
+        # VENDORBD_ENCRYPT_KEY / VENDORBD_VERIFICATION_TOKEN stay on local_env_policy's own short list, as core had them.
+        plugin="vendorbd", label="Vendorbd / Lark", in_use=vendorbd_in_use, plugin_key="platforms/vendorbd",
+        plugin_names=("vendorbd-platform",),
+        unchanged=("VENDORBD_* settings, platforms.vendorbd, VENDORBD_HOME_CHANNEL and the vendorbd_doc_read / "
+                   "vendorbd_drive_* tool names are unchanged"),
+        secret_env=("VENDORBD_APP_SECRET", "VENDORBD_ENCRYPT_KEY", "VENDORBD_VERIFICATION_TOKEN"),
+        private_env=VENDORBD_PRIVATE_ENV,
+        toolsets=("vendorbd_doc", "vendorbd_drive"), own_platform_only=True,
+        legacy_toolsets=("hermes-vendorbd", "hermes-gateway"), native_on_own_platform=True,
+        platform="vendorbd", enable_env=("VENDORBD_APP_ID", "VENDORBD_APP_SECRET"), notice=_vendorbd_notice,
+        converted_notice=_vendorbd_override_notice,
     ),
 )
 
@@ -336,7 +336,7 @@ LEFT_CORE = _derive_off_platforms(LEFT_CORE)
 
 def legacy_bundle_toolsets(name: str) -> tuple[str, ...]:
     """The plugin toolsets core's ``hermes-<platform>`` bundle *name* carried for a platform that left core
-    with tools (``hermes-feishu`` -> feishu_doc, feishu_drive); () for any other name."""
+    with tools (``hermes-vendorbd`` -> vendorbd_doc, vendorbd_drive); () for any other name."""
     return next((f.toolsets for f in LEFT_CORE
                  if f.platform and f.toolsets and f"hermes-{f.platform}" == name and name in f.legacy_toolsets), ())
 

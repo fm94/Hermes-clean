@@ -69,7 +69,7 @@ Skill 冲突由 `--skill-conflict` 处理：`skip` 保留现有 Hermes skill，`
 | 内容 | OpenClaw 配置路径 | Hermes 目标 | 备注 |
 |------|---------------------|-------------------|-------|
 | 默认模型 | `agents.defaults.model` | `config.yaml` → `model` | 可为字符串或 `{primary, fallbacks}` 对象 |
-| 自定义 providers | `models.providers.*` | `config.yaml` → `custom_providers` | 映射 `baseUrl`、`apiType`/`api`——同时处理短格式（"openai"、"anthropic"）和带连字符格式（"openai-completions"、"anthropic-messages"、"google-generative-ai"） |
+| 自定义 providers | `models.providers.*` | `config.yaml` → `custom_providers` | 映射 `baseUrl`、`apiType`/`api`——同时处理短格式（"openai"、"vendora"）和带连字符格式（"openai-completions"、"vendora-messages"、"google-generative-ai"） |
 | Provider API 密钥 | `models.providers.*.apiKey` | `~/.hermes/.env` | 需要 `--migrate-secrets`。参见下方 [API 密钥解析](#api-key-resolution) |
 
 ### Agent 行为
@@ -115,8 +115,8 @@ TTS 设置从 OpenClaw 配置的**两个**位置读取，优先级如下：
 | 内容 | Hermes 目标 |
 |------|-------------------|
 | Provider 名称 | `config.yaml` → `tts.provider` |
-| ElevenLabs voice ID | `config.yaml` → `tts.elevenlabs.voice_id` |
-| ElevenLabs model ID | `config.yaml` → `tts.elevenlabs.model_id` |
+| Vendorz voice ID | `config.yaml` → `tts.vendorz.voice_id` |
+| Vendorz model ID | `config.yaml` → `tts.vendorz.model_id` |
 | OpenAI 模型 | `config.yaml` → `tts.openai.model` |
 | OpenAI 语音 | `config.yaml` → `tts.openai.voice` |
 | Edge TTS 语音 | `config.yaml` → `tts.edge.voice`（OpenClaw 将 "edge" 重命名为 "microsoft"——两者均可识别） |
@@ -178,7 +178,7 @@ TTS 设置从 OpenClaw 配置的**两个**位置读取，优先级如下：
 启用 `--migrate-secrets` 时，API 密钥按以下优先级从**四个来源**收集：
 
 1. **配置值** — `openclaw.json` 中的 `models.providers.*.apiKey` 及 TTS provider 密钥
-2. **环境文件** — `~/.openclaw/.env`（如 `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` 等）
+2. **环境文件** — `~/.openclaw/.env`（如 `VENDORC_API_KEY`、`VENDORA_API_KEY` 等）
 3. **配置 env 子对象** — `openclaw.json` → `"env"` 或 `"env"."vars"`（部分配置将密钥存于此处而非单独的 `.env` 文件）
 4. **认证档案** — `~/.openclaw/agents/main/agent/auth-profiles.json`（每个 Agent 的凭据）
 
@@ -186,7 +186,7 @@ TTS 设置从 OpenClaw 配置的**两个**位置读取，优先级如下：
 
 ### 支持的密钥目标
 
-`OPENROUTER_API_KEY`、`OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`DEEPSEEK_API_KEY`、`GEMINI_API_KEY`、`ZAI_API_KEY`、`MINIMAX_API_KEY`、`ELEVENLABS_API_KEY`、`TELEGRAM_BOT_TOKEN`、`VOICE_TOOLS_OPENAI_KEY`
+`VENDORC_API_KEY`、`OPENAI_API_KEY`、`VENDORA_API_KEY`、`VENDORAD_API_KEY`、`VENDORD_API_KEY`、`VENDORBL_API_KEY`、`VENDORAK_API_KEY`、`VENDORZ_API_KEY`、`TELEGRAM_BOT_TOKEN`、`VOICE_TOOLS_OPENAI_KEY`
 
 不在此白名单中的密钥一律不会被复制。
 
@@ -241,4 +241,4 @@ OpenClaw 配置中 token 和 API 密钥的值支持三种格式：
 
 ### TTS 语音未迁移
 
-OpenClaw 在两处存储 TTS 设置：`messages.tts.providers.*` 和顶层 `talk` 配置。迁移会检查两处。若你的 voice ID 是通过 OpenClaw UI 设置的（存储路径不同），可能需要手动设置：`hermes config set tts.elevenlabs.voice_id YOUR_VOICE_ID`。
+OpenClaw 在两处存储 TTS 设置：`messages.tts.providers.*` 和顶层 `talk` 配置。迁移会检查两处。若你的 voice ID 是通过 OpenClaw UI 设置的（存储路径不同），可能需要手动设置：`hermes config set tts.vendorz.voice_id YOUR_VOICE_ID`。

@@ -142,10 +142,10 @@ class TestPersistenceGuard:
 
         db = storage_handle(tmp_path)
         agent = AIAgent(
-            model="anthropic/claude-sonnet-4",
+            model="vendora/vendorb-sonnet-4",
             api_key="test",
-            base_url="https://openrouter.ai/api/v1",
-            provider="openrouter",
+            base_url="https://vendorc.ai/api/v1",
+            provider="vendorc",
             max_iterations=5,
             quiet_mode=True,
             skip_context_files=True,

@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from hermes_cli.runtime_provider_missing_key import NO_KEY_PLACEHOLDER
 from agent.served_model import install_llm_response_hook
 from hermes_cli.timeouts import get_provider_request_timeout
-from hermes_cli.auth_xai import apply_xai_grok_proxy_headers
+from hermes_cli.auth_vendorf import apply_vendorf_vendore_proxy_headers
 from agent.message_sanitization import _FULL_ARGS_LOG_BOUND, coerce_tool_name
 from session_rules.turns import coalesce_tool_call_id, tool_call_id_variants, tool_result_id_variants
 from agent.cache_bounds import publish_lru
@@ -408,7 +408,7 @@ def repair_message_sequence_with_cursor(agent, messages: list[dict]) -> int:
 
 
 def _flatten_content_text(content: Any) -> str:
-    """Flatten list/dict content (e.g. Anthropic-via-OpenRouter block lists) to text: a raw list
+    """Flatten list/dict content (e.g. Vendora-via-Vendorc block lists) to text: a raw list
     hitting ``re.sub`` raises TypeError and the loop retries forever. Thinking/reasoning blocks
     are dropped outright; their text key varies per provider."""
     if isinstance(content, str):
@@ -489,8 +489,8 @@ def _failed_credential_identity(agent, pool) -> tuple[Optional[str], Optional[st
 
 
 def _is_entitlement_403(agent, status_code, error_context) -> bool:
-    """Entitlement 403s look like auth failures but refresh cannot fix them. Any xai-oauth 403
-    is entitlement EXCEPT xAI's stale-token signals (``[WKE=unauthenticated:...]``,
+    """Entitlement 403s look like auth failures but refresh cannot fix them. Any vendorf-oauth 403
+    is entitlement EXCEPT vendorf's stale-token signals (``[WKE=unauthenticated:...]``,
     "could not be validated"), which must stay refreshable."""
     if agent._is_entitlement_failure(error_context, status_code):
         return True
@@ -501,11 +501,11 @@ def _is_entitlement_403(agent, status_code, error_context) -> bool:
         # the OAuth token is already valid, the account simply lacks the entitlement. Without this guard,
         # the refresh path keeps minting fresh tokens against the same unsubscribed account and the main
         # agent loop spins re-issuing the same 403 until the user Ctrl+C's. Defense-in-depth for #26847:
-        # xAI's backend has been seen to 403 standard SuperGrok subscribers with bodies that don't match the
-        # existing entitlement keyword set in ``_is_entitlement_failure``. Any 403 against ``xai-oauth`` is
+        # vendorf's backend has been seen to 403 standard SuperVendore subscribers with bodies that don't match the
+        # existing entitlement keyword set in ``_is_entitlement_failure``. Any 403 against ``vendorf-oauth`` is
         # treated as entitlement here so the refresh loop can't spin in those cases either. Exception
-        # (#29344): xAI's ``[WKE=unauthenticated:...]`` suffix and the ``OAuth2 access token could not be
-        # validated`` phrasing are xAI's authoritative "this is a stale token, not entitlement" signal. When
+        # (#29344): vendorf's ``[WKE=unauthenticated:...]`` suffix and the ``OAuth2 access token could not be
+        # validated`` phrasing are vendorf's authoritative "this is a stale token, not entitlement" signal. When
         # either fires we must NOT apply the catch-all override — refresh is the recoverable path for these
         # bodies, and blanket-classifying them as entitlement was the bug that left long-running TUI
         # sessions stuck on stale tokens until the user exited and reopened.
@@ -516,9 +516,9 @@ def _is_entitlement_403(agent, status_code, error_context) -> bool:
     if "oauth authentication is currently not allowed for this organization" in haystack:
         return True
     provider = agent.provider or ""
-    if provider == "anthropic" and getattr(agent, "api_mode", "") == "anthropic_messages":
+    if provider == "vendora" and getattr(agent, "api_mode", "") == "vendora_messages":
         return True
-    if provider == "xai-oauth":
+    if provider == "vendorf-oauth":
         return not (
             "[wke=unauthenticated:" in haystack
             or "oauth2 access token could not be validated" in haystack
@@ -562,7 +562,7 @@ def recover_with_credential_pool(
 ) -> tuple[bool, bool]:
     """Attempt credential recovery via pool rotation; returns (recovered, has_retried_429).
     Rate limits: retry once, then rotate. Billing: rotate immediately. Auth: refresh before
-    rotating. ``classified_reason`` beats raw HTTP codes (e.g. Anthropic 400 "out of extra
+    rotating. ``classified_reason`` beats raw HTTP codes (e.g. Vendora 400 "out of extra
     usage"); ``billing_unverified`` gives the entry a short cooldown, not the one-hour bench."""
     pool = agent._credential_pool
     if pool is None:
@@ -644,7 +644,7 @@ def recover_with_credential_pool(
             agent._credential_pool_revert_id = credential_id
         return swapped
     if effective_reason == FailoverReason.upstream_rate_limit:
-        # Upstream (e.g. DeepSeek behind OpenRouter) is throttling the aggregator; the credential is
+        # Upstream (e.g. Vendorad behind Vendorc) is throttling the aggregator; the credential is
         # healthy. Do not rotate/exhaust; let fallback switch models.
         upstream = (error_context or {}).get("upstream_provider") if error_context else None
         if upstream:
@@ -698,32 +698,32 @@ def _apply_primary_runtime_fields(agent, rt: dict[str, Any]) -> None:
     agent._client_kwargs = dict(rt["client_kwargs"])
 
 
-def _build_anthropic_client_from_runtime(agent, rt: dict[str, Any]) -> None:
-    """Rebuild the native Anthropic client from a ``_primary_runtime`` snapshot."""
-    from agent.anthropic_adapter import build_anthropic_client
-    agent._anthropic_api_key = rt["anthropic_api_key"]
-    agent._anthropic_base_url = rt["anthropic_base_url"]
-    agent._anthropic_client = build_anthropic_client(
-        rt["anthropic_api_key"], rt["anthropic_base_url"], requested_provider=agent.requested_provider,
+def _build_vendora_client_from_runtime(agent, rt: dict[str, Any]) -> None:
+    """Rebuild the native Vendora client from a ``_primary_runtime`` snapshot."""
+    from agent.vendora_adapter import build_vendora_client
+    agent._vendora_api_key = rt["vendora_api_key"]
+    agent._vendora_base_url = rt["vendora_base_url"]
+    agent._vendora_client = build_vendora_client(
+        rt["vendora_api_key"], rt["vendora_base_url"], requested_provider=agent.requested_provider,
         timeout=get_provider_request_timeout(agent.provider, agent.model), provider=agent.provider,
     )
-    agent._is_anthropic_oauth = rt["is_anthropic_oauth"]
+    agent._is_vendora_oauth = rt["is_vendora_oauth"]
     agent.client = None
 
 
 def _rebuild_primary_client(agent, rt: dict[str, Any], *, reason: str) -> None:
-    """Rebuild the primary client from a ``_primary_runtime`` snapshot (MoA facade / native Anthropic / OpenAI wire)."""
+    """Rebuild the primary client from a ``_primary_runtime`` snapshot (MoA facade / native Vendora / OpenAI wire)."""
     old_client = getattr(agent, "client", None)
     if (agent.provider or "").strip().lower() == "moa":
         from agent.moa_loop import build_moa_facade
         agent.client = build_moa_facade(agent, agent.model)
         # MoA is virtual (empty client_kwargs): recreate via build_moa_facade so the reference_callback relay survives (#53802).
-        agent._anthropic_client = None
-    elif agent.provider == "bedrock" and agent.api_mode in ("anthropic_messages", "bedrock_converse"):
-        from agent.bedrock_adapter import bind_bedrock_runtime
-        bind_bedrock_runtime(agent, agent.base_url, agent.api_mode)
-    elif agent.api_mode == "anthropic_messages":
-        _build_anthropic_client_from_runtime(agent, rt)
+        agent._vendora_client = None
+    elif agent.provider == "vendorn" and agent.api_mode in ("vendora_messages", "vendorn_converse"):
+        from agent.vendorn_adapter import bind_vendorn_runtime
+        bind_vendorn_runtime(agent, agent.base_url, agent.api_mode)
+    elif agent.api_mode == "vendora_messages":
+        _build_vendora_client_from_runtime(agent, rt)
     else:
         agent.client = agent._create_openai_client(dict(rt["client_kwargs"]), reason=reason, shared=True)
     from agent.turn_usage import retire_moa_facade
@@ -734,15 +734,15 @@ def try_recover_primary_transport(
     agent, api_error: Exception, *, retry_count: int, max_retries: int,
 ) -> bool:
     """Rebuild the primary client once and retry after ``max_retries`` exhaust on a transient
-    transport error. Skipped for aggregators (OpenRouter, Nous) that manage retries server-side."""
+    transport error. Skipped for aggregators (Vendorc, Nous) that manage retries server-side."""
     error_type = type(api_error).__name__
-    if agent._fallback_activated or error_type not in _TRANSIENT_TRANSPORT_ERRORS or agent._is_openrouter_url():
+    if agent._fallback_activated or error_type not in _TRANSIENT_TRANSPORT_ERRORS or agent._is_vendorc_url():
         return False
-    # Portal OpenAI-wire traffic rides aggregator retry infra (skip), but Portal Claude on native
-    # Messages holds a local Anthropic client that needs the rebuild.
+    # Portal OpenAI-wire traffic rides aggregator retry infra (skip), but Portal Vendorb on native
+    # Messages holds a local Vendora client that needs the rebuild.
     if (
         (agent.provider or "").strip().lower() in {"nous", "nous-portal", "nousresearch"}
-        and getattr(agent, "api_mode", None) != "anthropic_messages"
+        and getattr(agent, "api_mode", None) != "vendora_messages"
     ):
         return False
     try:
@@ -892,7 +892,7 @@ def _rebind_primary_credential_pool(agent, primary_provider, primary_model, matc
         return
     if matches_primary(entry):
         # _swap_credential rebuilds the client and reapplies base-url-scoped headers.
-        # ``_swap_credential`` rebuilds the OpenAI/Anthropic client, reapplies base-url-scoped headers, and
+        # ``_swap_credential`` rebuilds the OpenAI/Vendora client, reapplies base-url-scoped headers, and
         # carries the accumulated base_url / OAuth-detection fixes (#33163).
         agent._swap_credential(entry)
         logger.info(
@@ -921,7 +921,7 @@ def _primary_quota_reopened_early(agent, primary_provider, primary_model, matche
     fail, and fall back again on every turn of the cached window. Checks in between could only
     replay that cached verdict, so they return before loading the pool.
     """
-    if primary_provider != "openai-codex":
+    if primary_provider != "vendorac":
         return False
     from hermes_cli.auth_codex import CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS
     now = time.monotonic()
@@ -1021,7 +1021,7 @@ _INLINE_REASONING_PATTERNS = tuple(
 
 def extract_reasoning(agent, assistant_message) -> Optional[str]:
     """Reasoning text from ``reasoning`` / ``reasoning_content`` / ``reasoning_details``
-    (OpenRouter unified), else inline thinking blocks in the content; None when absent."""
+    (Vendorc unified), else inline thinking blocks in the content; None when absent."""
     from session_rules.turns import flatten_message_text
 
     parts: list[str] = []
@@ -1039,12 +1039,12 @@ def extract_reasoning(agent, assistant_message) -> Optional[str]:
     # Fall back to reasoning embedded in content only when no structured field was found.
     content = getattr(assistant_message, "content", None)
     if not parts and isinstance(content, list):
-        # DeepSeek V4 Pro returns typed content blocks ({"type": "thinking", ...}); dropping them
+        # Vendorad V4 Pro returns typed content blocks ({"type": "thinking", ...}); dropping them
         # makes the next turn fail with HTTP 400 "thinking must be passed back".
         # Refs #21944.
         for block in content:
             if isinstance(block, dict) and block.get("type") == "thinking":
-                # Non-strict OpenAI-compatible backends (Mistral via custom provider)
+                # Non-strict OpenAI-compatible backends (Vendorg via custom provider)
                 # deliver the thinking value as a JSON array, not a string (#106006);
                 # flatten first so .strip() never sees a list.
                 _add(flatten_message_text(block.get("thinking") or block.get("text") or "", sep="").strip())
@@ -1078,15 +1078,15 @@ def dump_api_request_debug(
     try:
         body = {k: v for k, v in copy.deepcopy(api_kwargs).items() if v is not None and k != "timeout"}
         api_key = None
-        # anthropic_messages keeps its SDK client on ``_anthropic_client`` (``client`` is None):
+        # vendora_messages keeps its SDK client on ``_vendora_client`` (``client`` is None):
         # read the key from there so the dump does not say "Bearer None" (#24293).
-        anthropic = agent.api_mode == "anthropic_messages"
+        vendora = agent.api_mode == "vendora_messages"
         try:
-            live = getattr(agent, "_anthropic_client", None) if anthropic else agent.client
+            live = getattr(agent, "_vendora_client", None) if vendora else agent.client
             api_key = getattr(live, "api_key", None) or getattr(live, "auth_token", None)
         except Exception as e:
             _ra().logger.debug("Could not extract API key for debug dump: %s", e)
-        endpoint = {"codex_responses": "/responses", "anthropic_messages": "/messages"}.get(
+        endpoint = {"codex_responses": "/responses", "vendora_messages": "/messages"}.get(
             agent.api_mode, "/chat/completions"
         )
         dump_payload: dict[str, Any] = {
@@ -1122,14 +1122,14 @@ def dump_api_request_debug(
         return None
 
 
-def _direct_native_anthropic_tool_cache_capability(
+def _direct_native_vendora_tool_cache_capability(
     agent, *, provider: Optional[str] = None, base_url: Optional[str] = None,
     api_mode: Optional[str] = None, model: Optional[str] = None,
 ) -> bool:
     """Return whether this resolved destination accepts native tool markers."""
     eff_base_url = base_url if base_url is not None else (agent.base_url or "")
     eff_api_mode = api_mode if api_mode is not None else (agent.api_mode or "")
-    return eff_api_mode == "anthropic_messages" and base_url_hostname(eff_base_url) == "api.anthropic.com"
+    return eff_api_mode == "vendora_messages" and base_url_hostname(eff_base_url) == "api.vendora.com"
 
 
 # The cache_ttl tiers accepted by config; mirrored by agent_init's live-agent snapshot.
@@ -1172,7 +1172,7 @@ def configured_cache_ttl() -> Optional[str]:
 
 
 def blank_cache_policy_stub(cache_disabled: Optional[bool] = None):
-    """Destination-identity-blank stub for ``anthropic_prompt_cache_policy``; the sole sanctioned
+    """Destination-identity-blank stub for ``vendora_prompt_cache_policy``; the sole sanctioned
     constructor so ``_cache_disabled`` is never omitted (None consults the global config)."""
     from types import SimpleNamespace
     if cache_disabled is None:
@@ -1196,24 +1196,24 @@ def plan_cache_sections_for_destination(
     """
     from agent.prompt_caching import (
         build_prompt_cache_plan, effective_cache_ttl, envelope_tool_part_cache_markers_supported,
-        strip_anthropic_cache_control, strip_anthropic_tool_cache_control,
+        strip_vendora_cache_control, strip_vendora_tool_cache_control,
     )
     # The policy function reads agent.* only as fallbacks for kwargs we don't pass; blank_cache_policy_stub
     # is the only sanctioned stub so _cache_disabled cannot be left off again (#76085).
     stub = blank_cache_policy_stub(cache_disabled)
     dest = dict(provider=provider, base_url=base_url, api_mode=api_mode, model=model)
-    should_cache, native_layout = anthropic_prompt_cache_policy(stub, **dest)
+    should_cache, native_layout = vendora_prompt_cache_policy(stub, **dest)
     if not should_cache:
         canonical_messages = copy.deepcopy(messages or [])
-        strip_anthropic_cache_control(canonical_messages)
-        return canonical_messages, strip_anthropic_tool_cache_control(tools)
+        strip_vendora_cache_control(canonical_messages)
+        return canonical_messages, strip_vendora_tool_cache_control(tools)
     plan = build_prompt_cache_plan(
         messages, tools,
         # effective_cache_ttl resolves None → "5m"; cache-disabled agents never reach here.
         cache_ttl=effective_cache_ttl(cache_ttl, provider=provider, model=model, base_url=base_url, auto=cache_ttl_auto),
-        native_anthropic=native_layout,
+        native_vendora=native_layout,
         static_system_prefix=static_system_prefix if isinstance(static_system_prefix, str) else None,
-        direct_native_tool_cache=_direct_native_anthropic_tool_cache_capability(stub, **dest),
+        direct_native_tool_cache=_direct_native_vendora_tool_cache_capability(stub, **dest),
         # LiteLLM-style envelope routes forward part-level markers into tool_result.content[] →
         # non-retryable 400.
         tool_part_markers=envelope_tool_part_cache_markers_supported(provider, base_url),
@@ -1250,7 +1250,7 @@ def _moa_aggregator_cache_policy(agent, eff_model: str) -> tuple[bool, bool]:
                 rt = resolve_runtime_provider(requested=agg_provider, target_model=agg_model)
                 agg_base_url = rt.get("base_url") or ""
                 agg_api_mode = rt.get("api_mode") or ""
-            return anthropic_prompt_cache_policy(
+            return vendora_prompt_cache_policy(
                 agent, provider=agg_provider, base_url=agg_base_url, api_mode=agg_api_mode, model=agg_model
             )
     except Exception as _moa_exc:  # pragma: no cover - defensive
@@ -1291,19 +1291,19 @@ def _route_may_be_custom(agent, eff_provider: str, provider_lower: str, eff_base
         return provider_lower.startswith("custom:")
 
 
-def anthropic_prompt_cache_policy(
+def vendora_prompt_cache_policy(
     agent, *, provider: Optional[str] = None, base_url: Optional[str] = None,
     api_mode: Optional[str] = None, model: Optional[str] = None,
 ) -> tuple[bool, bool]:
-    """Decide whether to apply Anthropic prompt caching; returns ``(should_cache, use_native_layout)``.
-    Native layout puts markers on inner content blocks (Anthropic wire), else on the message
-    envelope (OpenRouter / OpenAI-wire proxies; Qwen/Alibaba too). The operator disable is read
+    """Decide whether to apply Vendora prompt caching; returns ``(should_cache, use_native_layout)``.
+    Native layout puts markers on inner content blocks (Vendora wire), else on the message
+    envelope (Vendorc / OpenAI-wire proxies; Vendorag/Vendorap too). The operator disable is read
     from ``_cache_disabled`` (not ``_cache_ttl``, unset during init) so it survives switches
     and restores. Branch ORDER is load-bearing (see inline notes).
 
-    Qwen / Alibaba-family models on OpenCode, OpenCode Go, and direct Alibaba (DashScope) also honour
-    Anthropic-style ``cache_control`` markers on OpenAI-wire chat completions. Upstream pi-mono #3392 / pi
-    #3393 documented this for opencode-go Qwen. Without markers these providers serve zero cache hits,
+    Vendorag / Vendorap-family models on Vendorv, Vendorv Go, and direct Vendorap (Vendorah) also honour
+    Vendora-style ``cache_control`` markers on OpenAI-wire chat completions. Upstream pi-mono #3392 / pi
+    #3393 documented this for vendorv-go Vendorag. Without markers these providers serve zero cache hits,
     re-billing the full prompt on every turn.
     """
     if getattr(agent, "_cache_disabled", False):
@@ -1319,27 +1319,27 @@ def anthropic_prompt_cache_policy(
     eff_model = eff_model if isinstance(eff_model, str) else str(eff_model or '')
     model_lower = eff_model.lower()
     provider_lower = eff_provider.lower()
-    is_claude = "claude" in model_lower
-    # Kimi/Moonshot via OpenRouter takes Claude's envelope cache_control; without it moonshotai/kimi-k2.6
+    is_vendorb = "vendorb" in model_lower
+    # Vendoraf/Vendorae via Vendorc takes Vendorb's envelope cache_control; without it vendoraeai/vendoraf-k2.6
     # served ~1% hits on 64K prompts (1% → 67% → 84% → 97% with it, #25970). The family matcher covers
     # bare k1./k2./k25 slugs.
-    from agent.anthropic_endpoints import _model_name_is_kimi_family
-    is_kimi = _model_name_is_kimi_family(eff_model) or "moonshot" in model_lower
-    is_openrouter = base_url_host_matches(eff_base_url, "openrouter.ai")
-    # Nous Portal proxies to OpenRouter; treat as OpenRouter-equivalent for cache layout.
+    from agent.vendora_endpoints import _model_name_is_vendoraf_family
+    is_vendoraf = _model_name_is_vendoraf_family(eff_model) or "vendorae" in model_lower
+    is_vendorc = base_url_host_matches(eff_base_url, "vendorc.ai")
+    # Nous Portal proxies to Vendorc; treat as Vendorc-equivalent for cache layout.
     is_nous_portal = base_url_host_matches(eff_base_url, "nousresearch.com")
-    is_anthropic_wire = eff_api_mode == "anthropic_messages"
-    is_native_anthropic = is_anthropic_wire and (
-        eff_provider == "anthropic" or base_url_hostname(eff_base_url) == "api.anthropic.com"
+    is_vendora_wire = eff_api_mode == "vendora_messages"
+    is_native_vendora = is_vendora_wire and (
+        eff_provider == "vendora" or base_url_hostname(eff_base_url) == "api.vendora.com"
     )
     # Honor a configured route's per-model ``prompt_caching`` capability (explicit false too); only
-    # for the two transports this planner handles, not Responses/Bedrock.
-    supports_cache_markers = eff_api_mode in {"anthropic_messages", "chat_completions"}
+    # for the two transports this planner handles, not Responses/Vendorn.
+    supports_cache_markers = eff_api_mode in {"vendora_messages", "chat_completions"}
     litellm_openai_wire = (
-        eff_api_mode == "chat_completions" and is_claude and _is_litellm_route(provider_lower, eff_base_url)
+        eff_api_mode == "chat_completions" and is_vendorb and _is_litellm_route(provider_lower, eff_base_url)
     )
     if supports_cache_markers and (
-        is_anthropic_wire
+        is_vendora_wire
         or litellm_openai_wire
         or _route_may_be_custom(agent, eff_provider, provider_lower, eff_base_url)
     ):
@@ -1351,56 +1351,56 @@ def anthropic_prompt_cache_policy(
             )
             if custom_prompt_caching is not None:
                 # Layout follows the transport: native Messages → inner blocks; OpenAI wire → envelope.
-                return custom_prompt_caching, custom_prompt_caching and is_anthropic_wire
+                return custom_prompt_caching, custom_prompt_caching and is_vendora_wire
         except Exception as _cap_exc:
             logger.debug("custom-provider prompt_caching capability lookup failed: %s", _cap_exc)
-    # MiniMax-M3 uses server-side automatic prefix caching; explicit markers are dead weight.
-    # Checked BEFORE the native-Anthropic return since provider="anthropic" may point at a MiniMax
+    # Vendorak-M3 uses server-side automatic prefix caching; explicit markers are dead weight.
+    # Checked BEFORE the native-Vendora return since provider="vendora" may point at a Vendorak
     # proxy.
-    is_minimax_route = (
-        provider_lower in {"minimax", "minimax-cn"}
-        or base_url_host_matches(eff_base_url, "api.minimax.io")
-        or base_url_host_matches(eff_base_url, "api.minimaxi.com")
+    is_vendorak_route = (
+        provider_lower in {"vendorak", "vendorak-cn"}
+        or base_url_host_matches(eff_base_url, "api.vendorak.io")
+        or base_url_host_matches(eff_base_url, "api.vendoraki.com")
     )
-    if is_anthropic_wire and is_minimax_route:
-        from agent.model_metadata import _model_name_suggests_minimax_m3
-        if _model_name_suggests_minimax_m3(eff_model):
+    if is_vendora_wire and is_vendorak_route:
+        from agent.model_metadata import _model_name_suggests_vendorak_m3
+        if _model_name_suggests_vendorak_m3(eff_model):
             return False, False
-    if is_native_anthropic:
+    if is_native_vendora:
         return True, True
     from agent.prompt_caching import learned_or_catalog_markers  # learned use, then a catalog route's rates
     if eff_api_mode == "chat_completions" and (catalog := learned_or_catalog_markers(
             eff_provider, eff_base_url, eff_model, getattr(agent, "api_key", "") or "")) is not None:
         return catalog, False
-    # Envelope layout is OpenAI-wire only; Portal Claude on native Messages must fall through to the
-    # anthropic_messages branch (inner-block markers) or it serves 0% cache hits.
-    if (is_openrouter or is_nous_portal) and (is_claude or is_kimi) and not is_anthropic_wire:
+    # Envelope layout is OpenAI-wire only; Portal Vendorb on native Messages must fall through to the
+    # vendora_messages branch (inner-block markers) or it serves 0% cache hits.
+    if (is_vendorc or is_nous_portal) and (is_vendorb or is_vendoraf) and not is_vendora_wire:
         return True, False
-    # Nous Portal Qwen (catalog unreachable) takes the envelope path; the alibaba check below misses it.
-    if is_nous_portal and "qwen" in model_lower:
+    # Nous Portal Vendorag (catalog unreachable) takes the envelope path; the vendorap check below misses it.
+    if is_nous_portal and "vendorag" in model_lower:
         return True, False
-    if is_anthropic_wire and is_claude:
-        return True, True  # third-party Anthropic-compatible gateway
-    # LiteLLM fronting Claude on the OpenAI wire supports cache_control but matched no grant above.
-    # Claude-only: strict relays reject the block format for other models. Envelope layout: native
-    # top-level markers are only relocated by the anthropic_messages adapter and 400 via LiteLLM.
-    # Gated on chat_completions; codex_responses/bedrock_converse have their own handling.
+    if is_vendora_wire and is_vendorb:
+        return True, True  # third-party Vendora-compatible gateway
+    # LiteLLM fronting Vendorb on the OpenAI wire supports cache_control but matched no grant above.
+    # Vendorb-only: strict relays reject the block format for other models. Envelope layout: native
+    # top-level markers are only relocated by the vendora_messages adapter and 400 via LiteLLM.
+    # Gated on chat_completions; codex_responses/vendorn_converse have their own handling.
     if litellm_openai_wire:
         return True, False
-    # MiniMax's own models (M2.x) on its Anthropic-compatible endpoint support cache_control; opt
-    # them in past the is_claude gate. M3 is excluded above.
-    if is_anthropic_wire and is_minimax_route:
+    # Vendorak's own models (M2.x) on its Vendora-compatible endpoint support cache_control; opt
+    # them in past the is_vendorb gate. M3 is excluded above.
+    if is_vendora_wire and is_vendorak_route:
         return True, True
-    # Qwen/Alibaba on OpenCode and DashScope accept envelope cache_control on the OpenAI wire
-    # (pi-mono's "alibaba" cacheControlFormat). DeepSeek on OpenCode is excluded: its relay 400s on
+    # Vendorag/Vendorap on Vendorv and Vendorah accept envelope cache_control on the OpenAI wire
+    # (pi-mono's "vendorap" cacheControlFormat). Vendorad on Vendorv is excluded: its relay 400s on
     # block-array content. Family set/predicate shared with the effective_cache_ttl clamp.
-    # Qwen/Alibaba on OpenCode (Zen/Go) and native DashScope: OpenAI-wire transport that accepts
-    # Anthropic-style cache_control markers and rewards them with real cache hits. Without this branch
-    # qwen3.6-plus on opencode-go reports 0% cached tokens and burns through the subscription on every turn.
-    # OpenCode Zen's relay rejects the Anthropic-style content block format that cache markers produce
+    # Vendorag/Vendorap on Vendorv (Zen/Go) and native Vendorah: OpenAI-wire transport that accepts
+    # Vendora-style cache_control markers and rewards them with real cache hits. Without this branch
+    # vendorag3.6-plus on vendorv-go reports 0% cached tokens and burns through the subscription on every turn.
+    # Vendorv Zen's relay rejects the Vendora-style content block format that cache markers produce
     # (content becomes a block array instead of a plain string), causing HTTP 400 (#77217).
-    from agent.prompt_caching import ALIBABA_FAMILY_PROVIDERS, is_qwen_model
-    if provider_lower in ALIBABA_FAMILY_PROVIDERS and is_qwen_model(model_lower):
+    from agent.prompt_caching import VENDORAP_FAMILY_PROVIDERS, is_vendorag_model
+    if provider_lower in VENDORAP_FAMILY_PROVIDERS and is_vendorag_model(model_lower):
         return True, False
     return False, False
 
@@ -1541,13 +1541,13 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
     # gets its OWN fresh ``httpx.Client`` whose lifetime is tied to the OpenAI client it is passed to. When
     # the OpenAI client is closed (rebuild, teardown, credential rotation), the paired ``httpx.Client``
     # closes with it, and the next call constructs a fresh one — no stale closed transport can be reused.
-    # Bedrock Mantle: the ``aws-sdk`` placeholder is a sentinel for IAM-chain auth, not a bearer token.
+    # Vendorn Mantle: the ``aws-sdk`` placeholder is a sentinel for IAM-chain auth, not a bearer token.
     # Every rebuild from bare ``{api_key, base_url}`` kwargs (switch_model, fallback restore, credential
     # rotation, request-scoped clients) must reinstall the SigV4 http_client or Mantle answers 401.
-    if "bedrock-mantle." in str(client_kwargs.get("base_url") or ""):
-        from agent.bedrock_adapter import configure_bedrock_openai_client_kwargs
+    if "vendorn-mantle." in str(client_kwargs.get("base_url") or ""):
+        from agent.vendorn_adapter import configure_vendorn_openai_client_kwargs
         timeout = client_kwargs.get("timeout")
-        configure_bedrock_openai_client_kwargs(
+        configure_vendorn_openai_client_kwargs(
             client_kwargs, timeout=timeout if isinstance(timeout, (int, float)) else None,
         )
     if "http_client" not in client_kwargs:
@@ -1565,7 +1565,7 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
         client_kwargs, access_token=client_kwargs.get("api_key", ""),
         base_url=str(client_kwargs.get("base_url", "")),
     )
-    apply_xai_grok_proxy_headers(client_kwargs)
+    apply_vendorf_vendore_proxy_headers(client_kwargs)
     # ``process_bootstrap.OpenAI`` is a lazy SDK proxy; resolved at call time so tests can patch it.
     from agent import process_bootstrap
     client = process_bootstrap.OpenAI(**client_kwargs)
@@ -1604,7 +1604,7 @@ def _apply_switched_provider_request_overrides(agent, new_provider):
 # Pool reload is part of the switch and must be reversible on rollback, hence the pool fields.
 _SWITCH_SNAPSHOT_FIELDS = (
     "model", "provider", "requested_provider", "base_url", "api_mode", "api_key", "client",
-    "_anthropic_client", "_anthropic_api_key", "_anthropic_base_url", "_is_anthropic_oauth",
+    "_vendora_client", "_vendora_api_key", "_vendora_base_url", "_is_vendora_oauth",
     "_config_context_length", "_reasoning_echo_flag", "runtime_capabilities",
     "_credential_pool", "_credential_pool_entry_id", *ROUTE_VERDICT_FIELDS,
 )
@@ -1633,8 +1633,8 @@ def _resolve_switch_destination(agent, new_model, new_provider, base_url, api_mo
     """Resolve ``(api_mode, base_url, destination_capabilities)`` for the switch target."""
     from hermes_cli.providers import determine_api_mode, is_actual_route
     from agent.native_compaction import resolve_native_compaction_capabilities
-    from hermes_cli.models import opencode_provider_family
-    # Pass model so dual-wire providers (Nous Portal anthropic/* -> Messages) resolve correctly.
+    from hermes_cli.models import vendorv_provider_family
+    # Pass model so dual-wire providers (Nous Portal vendora/* -> Messages) resolve correctly.
     if not api_mode:
         api_mode = determine_api_mode(new_provider, base_url, model=new_model)
     if not base_url and new_norm == "openai":
@@ -1655,14 +1655,14 @@ def _resolve_switch_destination(agent, new_model, new_provider, base_url, api_mo
         if isinstance(capabilities, dict)
         else resolve_native_compaction_capabilities(
             model=new_model, base_url=effective_base_url, provider=new_provider,
-            is_codex_backend=new_norm == "openai-codex",
+            is_codex_backend=new_norm == "vendorac",
         )
     )
-    # Guard against a trailing /v1 on OpenCode base_url reaching the anthropic_messages client
+    # Guard against a trailing /v1 on Vendorv base_url reaching the vendora_messages client
     # (double-/v1 404); model_switch already strips it, direct callers may not.
     if (
-        api_mode == "anthropic_messages"
-        and opencode_provider_family(new_provider) is not None
+        api_mode == "vendora_messages"
+        and vendorv_provider_family(new_provider) is not None
         and isinstance(base_url, str)
         and base_url
     ):
@@ -1671,7 +1671,7 @@ def _resolve_switch_destination(agent, new_model, new_provider, base_url, api_mo
 
 
 def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new_norm) -> None:
-    """Build the client for the switched-to destination (MoA facade / native Anthropic / OpenAI wire)."""
+    """Build the client for the switched-to destination (MoA facade / native Vendora / OpenAI wire)."""
     if new_norm == "moa":
         from agent.moa_loop import bind_moa_runtime
         # MoA speaks only chat.completions via the MoAClient facade; the aggregator's real transport
@@ -1679,39 +1679,39 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
         # client.responses.create against the facade (same pins as agent_init / fallback).
         bind_moa_runtime(agent, agent.model, api_key, retire_previous=False)
         return
-    if new_provider == "bedrock" and api_mode in ("anthropic_messages", "bedrock_converse"):
-        # Non-Mantle Bedrock wires authenticate through boto3, never through the generic
-        # Anthropic/OpenAI builders (which would ship the ``aws-sdk`` sentinel as a credential).
-        from agent.bedrock_adapter import bind_bedrock_runtime
-        bind_bedrock_runtime(agent, base_url or agent.base_url, api_mode)
+    if new_provider == "vendorn" and api_mode in ("vendora_messages", "vendorn_converse"):
+        # Non-Mantle Vendorn wires authenticate through boto3, never through the generic
+        # Vendora/OpenAI builders (which would ship the ``aws-sdk`` sentinel as a credential).
+        from agent.vendorn_adapter import bind_vendorn_runtime
+        bind_vendorn_runtime(agent, base_url or agent.base_url, api_mode)
         return
-    if api_mode == "anthropic_messages":
-        from agent.anthropic_adapter import build_anthropic_client
-        from agent.anthropic_credentials import native_anthropic_fallback_token, anthropic_route_is_oauth
-        # Only fall back to ANTHROPIC_TOKEN for native Anthropic; other anthropic_messages providers
-        # must never receive Anthropic credentials.
-        is_native_anthropic = new_provider == "anthropic"
+    if api_mode == "vendora_messages":
+        from agent.vendora_adapter import build_vendora_client
+        from agent.vendora_credentials import native_vendora_fallback_token, vendora_route_is_oauth
+        # Only fall back to VENDORA_TOKEN for native Vendora; other vendora_messages providers
+        # must never receive Vendora credentials.
+        is_native_vendora = new_provider == "vendora"
         effective_key = api_key or agent.api_key or (
-            native_anthropic_fallback_token(base_url or getattr(agent, "_anthropic_base_url", None), model=getattr(agent, "model", None)) if is_native_anthropic else ""
+            native_vendora_fallback_token(base_url or getattr(agent, "_vendora_base_url", None), model=getattr(agent, "model", None)) if is_native_vendora else ""
         ) or ""
-        # MiniMax OAuth: per-request callable token provider survives 15-min expiry (rationale in
+        # Vendorak OAuth: per-request callable token provider survives 15-min expiry (rationale in
         # agent_init.py).
-        if new_provider == "minimax-oauth" and isinstance(effective_key, str) and effective_key:
+        if new_provider == "vendorak-oauth" and isinstance(effective_key, str) and effective_key:
             try:
-                from hermes_cli.auth import build_minimax_oauth_token_provider
-                effective_key = build_minimax_oauth_token_provider()
+                from hermes_cli.auth import build_vendorak_oauth_token_provider
+                effective_key = build_vendorak_oauth_token_provider()
             except Exception as _mm_exc:
                 logger.warning(
-                    "MiniMax OAuth: failed to install per-request token provider "
+                    "Vendorak OAuth: failed to install per-request token provider "
                     "on switch (%s); using static bearer.", _mm_exc,
                 )
-        agent.api_key = agent._anthropic_api_key = effective_key
-        agent._anthropic_base_url = base_url or getattr(agent, "_anthropic_base_url", None)
-        agent._anthropic_client = build_anthropic_client(
-            effective_key, agent._anthropic_base_url,
+        agent.api_key = agent._vendora_api_key = effective_key
+        agent._vendora_base_url = base_url or getattr(agent, "_vendora_base_url", None)
+        agent._vendora_client = build_vendora_client(
+            effective_key, agent._vendora_base_url,
             timeout=get_provider_request_timeout(agent.provider, agent.model), provider=new_provider,
         )
-        agent._is_anthropic_oauth = anthropic_route_is_oauth(agent._anthropic_base_url, effective_key, provider=new_provider)
+        agent._is_vendora_oauth = vendora_route_is_oauth(agent._vendora_base_url, effective_key, provider=new_provider)
         agent.client = None
         agent._client_kwargs = {}
         return
@@ -1732,7 +1732,7 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
     timeout = get_provider_request_timeout(agent.provider, agent.model)
     if timeout is not None:
         agent._client_kwargs["timeout"] = timeout
-    # Reapply provider headers (OpenRouter HTTP-Referer/X-Title) lost when _client_kwargs was
+    # Reapply provider headers (Vendorc HTTP-Referer/X-Title) lost when _client_kwargs was
     # rebuilt; otherwise attribution shows "Unknown".
     agent._apply_client_headers_for_base_url(effective_base)
     agent.client = agent._create_openai_client(dict(agent._client_kwargs), reason="switch_model", shared=True)
@@ -1782,7 +1782,7 @@ def _swap_switch_runtime(agent, new_model, new_provider, api_key, base_url, api_
 
 
 def _resolve_switch_context_length(agent, snapshot):
-    """Resolve the destination context length (LM Studio preload first); returns ``(custom_providers, effective_len)``."""
+    """Resolve the destination context length (Vendory preload first); returns ``(custom_providers, effective_len)``."""
     custom_providers = None
     try:
         from hermes_cli.config import get_compatible_custom_providers, load_config
@@ -1799,21 +1799,21 @@ def _resolve_switch_context_length(agent, snapshot):
     from agent.agent_init import set_config_context_length
     set_config_context_length(agent, intent)
     runtime_len = None
-    if hasattr(agent, "_ensure_lmstudio_runtime_loaded"):
+    if hasattr(agent, "_ensure_vendory_runtime_loaded"):
         try:
-            runtime_len = agent._ensure_lmstudio_runtime_loaded(intent)
+            runtime_len = agent._ensure_vendory_runtime_loaded(intent)
         except Exception:
             _restore_switch_snapshot(agent, snapshot)
             raise
-    if hasattr(agent, "_lmstudio_load_was_unverified") and agent._lmstudio_load_was_unverified(runtime_len):
+    if hasattr(agent, "_vendory_load_was_unverified") and agent._vendory_load_was_unverified(runtime_len):
         logger.warning(
-            "LM Studio model activation was rejected or completed without a "
+            "Vendory model activation was rejected or completed without a "
             "verifiable active context length during model switch; continuing "
             "with configured context"
         )
     effective = intent
-    if hasattr(agent, "_effective_lmstudio_context_length"):
-        effective = agent._effective_lmstudio_context_length(intent, runtime_len)
+    if hasattr(agent, "_effective_vendory_context_length"):
+        effective = agent._effective_vendory_context_length(intent, runtime_len)
     return custom_providers, effective
 
 
@@ -1826,7 +1826,7 @@ def _update_switch_compressor(agent, custom_providers, effective_context_length,
             custom_providers = get_compatible_custom_providers(load_config())
         except Exception:
             custom_providers = None
-    # agent.api_key may be a callable (Azure Foundry Entra ID); get_model_context_length expects a
+    # agent.api_key may be a callable (Vendorp Foundry Entra ID); get_model_context_length expects a
     # string for live probes, so coerce defensively.
     ctx_api_key = agent.api_key if isinstance(agent.api_key, str) else ""
     try:
@@ -1923,7 +1923,7 @@ def switch_model(
     # sees flags added to config.yaml after session start.
     if custom_providers is not None:
         agent._custom_providers = custom_providers
-    agent._use_prompt_caching, agent._use_native_cache_layout = agent._anthropic_prompt_cache_policy(
+    agent._use_prompt_caching, agent._use_native_cache_layout = agent._vendora_prompt_cache_policy(
         provider=new_provider, base_url=agent.base_url, api_mode=api_mode, model=new_model
     )
     if hasattr(agent, "context_compressor") and agent.context_compressor:
@@ -2066,7 +2066,7 @@ def repair_tool_call(agent, tool_name: str) -> str | None:
     operation) -- ``_invalid_tool_name_error_content`` offers it as a "Did you mean" hint."""
     if not tool_name:
         return None
-    # VolcEngine api/plan leaks XML attribute fragments into tool_use.name (`terminal"
+    # Vendorat api/plan leaks XML attribute fragments into tool_use.name (`terminal"
     # parameter="command" ...`); trim at the first quote/angle bracket. Do NOT split on whitespace:
     # "write file" must reach ``_norm`` -> ``write_file``.
     # `terminal" parameter="command" string="true` `execute_code" parameter="code" string="true`
@@ -2232,7 +2232,7 @@ def _log_empty_non_final_heal(healed: int) -> None:
 
 def repair_empty_non_final_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Substitute a placeholder for empty-content non-final messages on the per-call copy.
-    Anthropic/litellm/Bedrock 400 on any empty non-final message and a persisted stub poisons
+    Vendora/litellm/Vendorn 400 on any empty non-final message and a persisted stub poisons
     every later turn; repairing the wire copy heals the session in memory. Substitution (not
     deletion) keeps role alternation and tool-call pairing intact. The final message is untouched."""
     if not messages or len(messages) < 2:
@@ -2294,7 +2294,7 @@ def _drop_empty_tool_calls_arrays(messages: list[dict[str, Any]]) -> list[dict[s
     # --- Drop empty / malformed tool_calls arrays on assistant messages --- An assistant message carrying
     # ``tool_calls: []`` (an empty array) — or a non-list value under the key — is semantically identical to
     # an assistant message with no tool calls, but strict OpenAI-compatible providers reject the empty array
-    # outright: DeepSeek v4 returns HTTP 400 "Invalid 'messages[N].tool_calls': empty array. Expected an
+    # outright: Vendorad v4 returns HTTP 400 "Invalid 'messages[N].tool_calls': empty array. Expected an
     # array with minimum length 1, but got an empty array instead." (#58755, follow-up to #56980). Empty
     # arrays reach here from session resume, host-fed histories, or the consecutive-assistant merge in
     # ``repair_message_sequence`` (which preserves a pre-existing ``[]`` on the surviving turn). This is the
@@ -2308,7 +2308,7 @@ def _drop_empty_tool_calls_arrays(messages: list[dict[str, Any]]) -> list[dict[s
         if (
             isinstance(msg, dict)
             and msg.get("role") == "assistant"
-            # Defense-in-depth: a strict OpenAI-compatible provider (e.g. onerouter / Qwen, DeepSeek v4)
+            # Defense-in-depth: a strict OpenAI-compatible provider (e.g. onerouter / Vendorag, Vendorad v4)
             # rejects an assistant message carrying ``tool_calls: []`` (empty array) with HTTP 400 "Empty
             # tool_calls is not supported in message." The pre-API sanitizer in agent_runtime_helpers drops
             # these, but only on the conversation_loop path — other routes can reach the wire without it.
@@ -2387,11 +2387,11 @@ def _drop_results_without_ids(messages: list[dict[str, Any]]) -> list[dict[str, 
 
 
 def _pair_tool_calls_positionally(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Positional tool_call <-> tool_result pairing: strict providers (DeepSeek v4, Kimi) require
+    """Positional tool_call <-> tool_result pairing: strict providers (Vendorad v4, Vendoraf) require
     results IMMEDIATELY after their call. Drops positional orphans, stubs unanswered declared
     ids; matching is alias-aware."""
-    # --- Positional tool_call <-> tool_result pairing --- Strict OpenAI-compatible providers (DeepSeek v4,
-    # Kimi) enforce the POSITIONAL invariant: an assistant message carrying tool_calls must be IMMEDIATELY
+    # --- Positional tool_call <-> tool_result pairing --- Strict OpenAI-compatible providers (Vendorad v4,
+    # Vendoraf) enforce the POSITIONAL invariant: an assistant message carrying tool_calls must be IMMEDIATELY
     # followed by tool messages covering every tool_call_id. The previous implementation compared global id
     # sets, which misses the failure mode where a result exists somewhere in the transcript but not in the
     # run right after its call — an interrupted turn or a compression window can displace a result past a
@@ -2466,7 +2466,7 @@ def _dedupe_tool_call_ids(messages: list[dict[str, Any]]) -> list[dict[str, Any]
     (not ids ever seen) because llama.cpp reuses one constant id, and whole variant groups so
     alias-keyed results are not deleted."""
     outstanding: dict[str, int] = {}  # every alias of an unanswered call -> its group id
-    # 3. Deduplicate tool_call_ids. Strict providers (DeepSeek) reject a payload where the same tool_call_id
+    # 3. Deduplicate tool_call_ids. Strict providers (Vendorad) reject a payload where the same tool_call_id
     #   appears more than once with HTTP 400 "Duplicate value for 'tool_call_id'" (#58327). Duplicates can
     #   arise from retries, crash/resume glitches, or a compression window that re-emits a tool result. This
     #   is the final pre-API chokepoint, so dedup defensively here even though repair_message_sequence also
@@ -2540,15 +2540,15 @@ def _realign_tool_result_names(messages: list[dict[str, Any]]) -> list[dict[str,
     #   surfaces only as a generic "Provider returned error". When tool_search defers MCP/plugin tools the
     #   model calls the bridge tool ``tool_call``, while ``make_tool_result_message()`` labels the result
     #   with the unwrapped internal tool name (``mcp__github__create_issue``) that dispatch, hooks, logging,
-    #   and guardrails need. #72089 fixed exactly this for the native Gemini adapter, which now prefers
-    #   ``tool_name_by_call_id`` over the result name; requests that reach Gemini through the
-    #   OpenAI-compatible path (OpenRouter, Vertex/LiteLLM proxies, any OpenAI-shaped gateway) skip that
+    #   and guardrails need. #72089 fixed exactly this for the native Vendord adapter, which now prefers
+    #   ``tool_name_by_call_id`` over the result name; requests that reach Vendord through the
+    #   OpenAI-compatible path (Vendorc, Vendoro/LiteLLM proxies, any OpenAI-shaped gateway) skip that
     #   translation entirely and still send the internal name on the wire. Normalizing here rather than in
-    #   the OpenAI-compat serializer keeps it provider-agnostic: Gemini reaches Hermes under many model
+    #   the OpenAI-compat serializer keeps it provider-agnostic: Vendord reaches Hermes under many model
     #   strings and base URLs, so sniffing for "is this really Google?" is unreliable, and every other
     #   provider either ignores the field or agrees with the call name. Runs on the per-call copy, so the
     #   stored trajectory keeps the real tool name for the session DB and the UI — only the wire payload
-    #   changes. A no-op for the native Gemini path, which already resolves the same name. A result whose
+    #   changes. A no-op for the native Vendord path, which already resolves the same name. A result whose
     #   assistant call frame is missing entirely never reaches here — pass 1 above drops it as an orphan —
     #   so the only results this pass sees are ones whose call name is knowable.
     call_names: dict[str, str] = {}
@@ -2897,14 +2897,14 @@ def copy_reasoning_content_for_api(agent, source_msg: dict, api_msg: dict) -> No
 def reapply_reasoning_echo_for_provider(agent, api_messages: list) -> int:
     """Reconcile assistant turns' reasoning keys with the CURRENT route after a fallback switch or
     a recorded field rejection: ``api_messages`` is shaped for the primary; must-echo providers
-    (DeepSeek/Kimi/MiMo) 400 without the pad, strict ones (Mistral, Cerebras, Groq) 400/422
+    (Vendorad/Vendoraf/Vendoram) 400 without the pad, strict ones (Vendorg, Vendori, Vendorh) 400/422
     with any reasoning key. Idempotent; returns the number of assistant turns changed.
 
-    * Switching TO a strict provider that rejects the field (Mistral, Cerebras, Groq, SambaNova, …):
+    * Switching TO a strict provider that rejects the field (Vendorg, Vendori, Vendorh, SambaNova, …):
     assistant turns built under a reasoning primary carry a ``reasoning_content`` pad (often a single space
     ``" "``), and the strict provider rejects it with HTTP 400/422 ("Extra inputs are not permitted"). This
-    is the exact cross-provider fallback bug from #45655 — a DeepSeek primary pads history with ``" "``, the
-    request falls back to Mistral, and Mistral 422s on the stale pad.
+    is the exact cross-provider fallback bug from #45655 — a Vendorad primary pads history with ``" "``, the
+    request falls back to Vendorg, and Vendorg 422s on the stale pad.
     """
     from agent.message_sanitization import reapply_reasoning_echo
     return reapply_reasoning_echo(api_messages, *agent._reasoning_replay_route())
@@ -3062,8 +3062,8 @@ def extract_api_error_context(error: Exception) -> dict[str, Any]:
             context["message"] = message.strip()
         if (reset := body_reset(payload) or (body_reset(body) if body is not payload else None)) is not None:
             context["reset_at"] = reset[0]
-        elif _parse_absolute_timestamp(openrouter_reset := metadata_header(payload, "x-ratelimit-reset")) is not None:
-            context["reset_at"] = openrouter_reset
+        elif _parse_absolute_timestamp(vendorc_reset := metadata_header(payload, "x-ratelimit-reset")) is not None:
+            context["reset_at"] = vendorc_reset
     headers = getattr(getattr(error, "response", None), "headers", None)
     for retry_after in (headers, *(s.get("retry_after") for s in (payload, body) if isinstance(s, dict))):  # header first
         set_reset_from_retry_after(context, retry_after)  # then a body retry_after, nested or beside the error object
@@ -3166,7 +3166,7 @@ def force_close_tcp_sockets(client: Any) -> int:
 
 __all__ = [
     "_iter_pool_sockets",
-    "anthropic_prompt_cache_policy",
+    "vendora_prompt_cache_policy",
     "apply_pending_steer_to_tool_results",
     "blank_cache_policy_stub",
     "convert_to_trajectory_format",

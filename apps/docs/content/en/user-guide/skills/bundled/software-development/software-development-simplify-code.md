@@ -17,7 +17,7 @@ Parallel 4-agent cleanup of recent code changes.
 | Source | Bundled (installed by default) |
 | Path | `skills/software-development/simplify-code` |
 | Version | `1.1.0` |
-| Author | Hermes Agent (inspired by Claude Code /simplify) |
+| Author | Hermes Agent (inspired by Vendorb Code /simplify) |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify` |
@@ -50,7 +50,7 @@ Trigger this skill when the user says any of:
 
 - "simplify" / "simplify my changes" / "simplify these changes"
 - "review my code" / "review my recent changes" / "clean up my changes"
-- "/simplify" (if they're carrying the Claude Code habit over)
+- "/simplify" (if they're carrying the Vendorb Code habit over)
 
 Optional modifiers the user may add — honor them:
 
@@ -258,7 +258,7 @@ Wait for all four to return (batch mode returns them together).
   correctness bug, report it prominently — but as a separate "found a bug"
   note, not folded into cleanup fixes. Correctness review is a different
   pass with different verification standards.
-- **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md /
+- **Respect project conventions.** If the repo has AGENTS.md / VENDORB.md /
   HERMES.md or a linter config, fold those rules into the reviewer prompts so
   suggestions match house style instead of fighting it.
 - **Large diffs blow context.** If the diff is huge, scope it down before

@@ -53,7 +53,7 @@ def test_partial_refuses_planted_symlink(tmp_path, umask_022, monkeypatch):
 def test_pre_update_backup_owner_only_and_tightens_backups_dir(tmp_path, umask_022):
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
-    (hermes_home / "config.yaml").write_text("model:\n  provider: openrouter\n")
+    (hermes_home / "config.yaml").write_text("model:\n  provider: vendorc\n")
     (hermes_home / "auth.json").write_text('{"token": "sk-test"}\n')
 
     out = create_pre_update_backup(hermes_home=hermes_home)

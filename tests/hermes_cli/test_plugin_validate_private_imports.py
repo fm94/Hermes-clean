@@ -229,7 +229,7 @@ def test_retry_after_parser_is_public_but_the_rest_of_retry_utils_is_not(tmp_pat
 
 
 def test_pause_check_is_public_but_engaging_the_pause_is_not(tmp_path):
-    """A plugin that starts agent turns on its own (Feishu document comments,
+    """A plugin that starts agent turns on its own (Vendorbd document comments,
     hermes-official-plugins#995) honours `hermes pause` through ``check_paused``: the guide's example
     validates clean, while the names that engage or lift the pause still warn."""
     import re
@@ -245,7 +245,7 @@ def test_pause_check_is_public_but_engaging_the_pause_is_not(tmp_path):
 
 
 def test_slash_confirm_resolver_is_public_in_both_spellings_but_its_store_is_not(tmp_path):
-    """A platform plugin's confirm card (Feishu, hermes-official-plugins#673) answers a slash-command
+    """A platform plugin's confirm card (Vendorbd, hermes-official-plugins#673) answers a slash-command
     confirm through ``resolve``: the guide's example and the pre-0.23.6 spelling validate clean, while
     the pending store's other names still warn."""
     import re
@@ -301,7 +301,7 @@ def test_silence_helpers_are_public_text_checks_and_the_rest_of_response_filters
 
 
 def test_private_method_calls_on_core_handles_warn_but_own_helpers_do_not(tmp_path):
-    """opencode-sync calls SessionDB / GatewayRunner private methods on the objects it is handed;
+    """vendorv-sync calls SessionDB / GatewayRunner private methods on the objects it is handed;
     no import names them, so only the attribute pass can see it. The plugin's own ``_helper`` and
     ``self._x`` calls are not core reach."""
     plugin = _plugin(tmp_path / "sync", {"engine.py": (

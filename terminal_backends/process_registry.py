@@ -749,7 +749,7 @@ class ProcessRegistry(ProcessTerminationMixin, ProcessCheckpointMixin, ProcessOu
         self._write_checkpoint()
 
     def _spawn_local_pty(self, session: ProcessSession, safe_command: str, env_vars: dict) -> ProcessSession:
-        """PTY spawn for interactive CLI tools (Codex, Claude Code, REPLs).
+        """PTY spawn for interactive CLI tools (Codex, Vendorb Code, REPLs).
         Raises ImportError when no PTY backend is installed and re-raises any spawn
         failure; ``spawn_local`` falls back to pipe mode in both cases."""
         if _IS_WINDOWS:
@@ -1436,7 +1436,7 @@ class ProcessRegistry(ProcessTerminationMixin, ProcessCheckpointMixin, ProcessOu
         runs when `stdout.read()` returns EOF. If the direct `Popen` child has exited but a descendant
         process (e.g. a daemon spawned by `hermes update` restarting the gateway) is still holding the
         stdout pipe open, the reader blocks forever and poll() keeps returning "running" indefinitely (issue
-        #17327 — 74 polls over 7 minutes on Feishu).
+        #17327 — 74 polls over 7 minutes on Vendorbd).
         """
         if session is None or session.exited:
             return
@@ -1598,7 +1598,7 @@ class ProcessRegistry(ProcessTerminationMixin, ProcessCheckpointMixin, ProcessOu
                 # A steer/redirect landed mid-turn: redirect() asks tool workers to YIELD so
                 # the user's message is delivered instead of parked behind this wait. The
                 # process is untouched and still notify-tracked; the model should read the
-                # steer text and respond, not re-issue the wait (kimi-code#3697 class).
+                # steer text and respond, not re-issue the wait (vendoraf-code#3697 class).
                 result = {
                     "status": "interrupted", "command": session.command, "output": output_tail(session, 1000),
                     "process_running": True,

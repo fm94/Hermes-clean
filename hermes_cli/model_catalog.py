@@ -4,7 +4,7 @@
 ``~/.hermes/cache/model_catalog.json`` → master URL fetch. A stale copy is served at once and
 revalidated off-thread with ``If-None-Match`` (the ETag is bound to the cached body by hash);
 any fetch failure keeps the stale copy (or ``{}``), and the URL is not retried for
-``FETCH_RETRY_DELAY_SECONDS``. ``get_curated_openrouter_models()`` / ``get_curated_nous_models()`` are thin accessors
+``FETCH_RETRY_DELAY_SECONDS``. ``get_curated_vendorc_models()`` / ``get_curated_nous_models()`` are thin accessors
 whose callers fall back to the in-repo lists on ``None``.
 """
 
@@ -413,7 +413,7 @@ def revalidate_if_stale(wait: float) -> None:
 
 
 def refresh_interval_seconds() -> float:
-    """Return the configured catalog TTL in seconds (also the OpenRouter curated list's disk TTL)."""
+    """Return the configured catalog TTL in seconds (also the Vendorc curated list's disk TTL)."""
     return max(60.0, _load_catalog_config()["ttl_hours"] * 3600.0)
 
 
@@ -463,9 +463,9 @@ def _block_ids(block: dict[str, Any] | None) -> list[tuple[str, dict[str, Any]]]
     return [(mid, m) for m in models if isinstance(m, dict) and (mid := str(m.get("id") or "").strip())]
 
 
-def get_curated_openrouter_models() -> list[tuple[str, str]] | None:
-    """OpenRouter's curated ``[(id, description), ...]`` from the manifest."""
-    rows = _block_ids(_get_provider_block("openrouter"))
+def get_curated_vendorc_models() -> list[tuple[str, str]] | None:
+    """Vendorc's curated ``[(id, description), ...]`` from the manifest."""
+    rows = _block_ids(_get_provider_block("vendorc"))
     return [(mid, str(m.get("description") or "")) for mid, m in rows] or None
 
 

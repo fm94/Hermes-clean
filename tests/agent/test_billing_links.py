@@ -31,7 +31,7 @@ def test_google_ai_ultra_resolves_ultra_url_not_aistudio_billing():
         block = build_billing_block(
             provider=slug,
             base_url="https://generativelanguage.googleapis.com/v1beta/interactions",
-            model="gemini-4-neon",
+            model="vendord-4-neon",
         )
         assert block.is_nous is False
         assert block.provider_label == "Google AI Ultra plan"
@@ -42,17 +42,17 @@ def test_google_ai_ultra_resolves_ultra_url_not_aistudio_billing():
             capability="chat",
             provider=slug,
             base_url="https://generativelanguage.googleapis.com/v1beta/interactions",
-            model="gemini-4-neon",
+            model="vendord-4-neon",
         )
         assert "https://ai.dev/ultra" in msg
         assert "aistudio.google.com/app/billing" not in msg
 
 
-def test_gemini_api_key_still_resolves_aistudio_billing():
+def test_vendord_api_key_still_resolves_aistudio_billing():
     block = build_billing_block(
-        provider="gemini",
+        provider="vendord",
         base_url="https://generativelanguage.googleapis.com/v1beta/interactions",
-        model="gemini-4-neon",
+        model="vendord-4-neon",
     )
     assert block.is_nous is False
     assert block.provider_label == "Google AI"

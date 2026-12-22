@@ -66,7 +66,7 @@ def test_failed_fallback_ends_on_the_plain_explanation(deterministic):
     agent._thinking_prefill_retries = 2
     agent._extract_reasoning.return_value = None
     agent._build_assistant_message.return_value = {"role": "assistant"}
-    agent._fallback_chain = ["openrouter/nope"]
+    agent._fallback_chain = ["vendorc/nope"]
     agent._try_activate_fallback.return_value = False
     emitted = []
     agent._emit_status.side_effect = emitted.append

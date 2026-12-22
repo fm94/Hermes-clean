@@ -34,12 +34,12 @@ def session(tmp_path, monkeypatch):
     from persistence_assembly import open_persistence, profile_scope
     from run_agent import AIAgent
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     monkeypatch.setattr("agent.context_compressor.call_llm", _aux_llm)
     monkeypatch.setattr("agent.title_generator.call_llm", _aux_llm)
     db = open_persistence(profile_scope(home=tmp_path))
     with patch("agent.process_bootstrap.OpenAI"):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, persistence=db, session_id="sid", skip_context_files=True, skip_memory=True)
     agent.client, agent.tool_delay, agent.save_trajectories = MagicMock(), 0, False
     assert agent.compression_in_place is True

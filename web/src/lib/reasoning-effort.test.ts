@@ -64,7 +64,7 @@ describe("GPT-6.3 Astra Persistent gating", () => {
     expect(persistentOfferedIn(options, "openai-api", "gpt-6.3-astra")).toBe(true);
     expect(persistentOfferedIn(options, "openai-api", "gpt-6.3-astra-900k")).toBe(true);
     expect(persistentOfferedIn(options, "openai-api", "gpt-6.2-sol")).toBe(false);
-    expect(persistentOfferedIn(options, "openrouter", "gpt-6.3-astra")).toBe(false);
+    expect(persistentOfferedIn(options, "vendorc", "gpt-6.3-astra")).toBe(false);
     expect(persistentOfferedIn(null, "openai-api", "gpt-6.3-astra")).toBe(false);
   });
 });

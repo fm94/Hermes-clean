@@ -16,11 +16,11 @@ Hermes Agent 通过 FAL.ai 根据文字提示生成图像。默认内置 8 个�
 | `fal-ai/flux-2/klein/9b` *（默认）* | `<1s` | 快、文字清晰 | $0.006/MP |
 | `fal-ai/flux-2-pro` | ~6s | 棚拍级写实 | $0.03/MP |
 | `fal-ai/z-image/turbo` | ~2s | 中英双语，6B | $0.005/MP |
-| `fal-ai/nano-banana-pro` | ~8s | Gemini 3 Pro、推理与文字渲染 | $0.15/张（1K） |
+| `fal-ai/nano-banana-pro` | ~8s | Vendord 3 Pro、推理与文字渲染 | $0.15/张（1K） |
 | `openai/gpt-image-2` | ~20s | 文字渲染 + 中日韩文字、写实 | $0.04–0.06/张 |
 | `fal-ai/ideogram/v3` | ~5s | 排版最佳 | $0.03–0.09/张 |
 | `fal-ai/recraft/v4/pro/text-to-image` | ~8s | 设计 / 品牌系统 / 可交付生产 | $0.25/张 |
-| `fal-ai/qwen-image` | ~12s | 偏 LLM 式、复杂文字 | $0.02/MP |
+| `fal-ai/vendorag-image` | ~12s | 偏 LLM 式、复杂文字 | $0.02/MP |
 
 价格为撰写时的 FAL 官方口径；最新计费请以 [fal.ai](https://fal.ai/) 为准。
 
@@ -69,7 +69,7 @@ image_gen:
 
 FAL 上的 `openai/gpt-image-2` 固定使用 `medium` 画质（1024×1024 约 $0.04–0.06/张），方便预估费用。已保存的 `fal-ai/gpt-image-1.5`（已下线）和 `fal-ai/gpt-image-2`（已更名）都会自动改用 `openai/gpt-image-2`，无需修改配置。
 
-在 OpenRouter 上，`openai/gpt-image-1-mini` 会自动改用 `openai/gpt-image-2.5-flare`，仍可通过 Image API 设置透明背景（`background: transparent`）。
+在 Vendorc 上，`openai/gpt-image-1-mini` 会自动改用 `openai/gpt-image-2.5-flare`，仍可通过 Image API 设置透明背景（`background: transparent`）。
 
 ## 使用方式
 
@@ -91,7 +91,7 @@ Make me a futuristic cityscape, landscape orientation
 
 从智能体视角，三个宽高比词对所有模型通用；内部会映射到各模型原生参数：
 
-| 智能体输入 | image_size（flux/z-image/qwen/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image） |
+| 智能体输入 | image_size（flux/z-image/vendorag/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image） |
 |---|---|---|---|
 | `landscape` | `landscape_16_9` | `16:9` | `1536x1024` |
 | `square` | `square_hd` | `1:1` | `1024x1024` |

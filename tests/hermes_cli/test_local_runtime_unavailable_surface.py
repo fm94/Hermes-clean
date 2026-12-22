@@ -20,7 +20,7 @@ def llamacpp_home(monkeypatch):
     def write(local_runtime: dict) -> None:
         home = get_hermes_home()
         home.mkdir(parents=True, exist_ok=True)
-        config = {"model": {"provider": "llamacpp", "default": "local-qwen"}, "local_runtime": local_runtime}
+        config = {"model": {"provider": "llamacpp", "default": "local-vendorag"}, "local_runtime": local_runtime}
         (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
 
     # No external llama-server on this machine may answer for the managed one.
@@ -32,7 +32,7 @@ def _resolution_error():
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     with pytest.raises(ValueError) as caught:
-        resolve_runtime_provider(requested="llamacpp", target_model="local-qwen")
+        resolve_runtime_provider(requested="llamacpp", target_model="local-vendorag")
     return caught.value
 
 
@@ -51,8 +51,8 @@ def test_runtime_check_names_a_down_local_server(llamacpp_home, enabled):
 def test_runtime_check_leaves_other_failures_uncoded():
     from hermes_cli.runtime_readiness import readiness_failure
 
-    assert readiness_failure(ValueError("No usable credentials found for openrouter.")) == {
-        "ok": False, "error": "No usable credentials found for openrouter."}
+    assert readiness_failure(ValueError("No usable credentials found for vendorc.")) == {
+        "ok": False, "error": "No usable credentials found for vendorc."}
 
 
 def test_missing_engine_needs_install_not_a_retry(llamacpp_home, monkeypatch):

@@ -1,12 +1,12 @@
 ---
 sidebar_position: 11
 title: Model Catalog
-description: Remotely-hosted manifest driving curated model picker lists for OpenRouter and Nous Portal.
+description: Remotely-hosted manifest driving curated model picker lists for Vendorc and Nous Portal.
 ---
 
 # Model Catalog
 
-Hermes fetches curated model lists for **OpenRouter** and **Nous Portal** from a JSON manifest hosted alongside the docs site. This lets maintainers update picker lists without shipping a new `hermes-agent` release.
+Hermes fetches curated model lists for **Vendorc** and **Nous Portal** from a JSON manifest hosted alongside the docs site. This lets maintainers update picker lists without shipping a new `hermes-agent` release.
 
 When the manifest is unreachable (offline, network blocked, hosting failure), Hermes silently falls back to the in-repo snapshot that ships with the CLI. The manifest never breaks the picker — worst case you see whatever list was bundled with your installed version.
 
@@ -26,20 +26,20 @@ Published on every merge to `main` via the existing `deploy-site.yml` GitHub Pag
   "updated_at": "2026-04-25T22:00:00Z",
   "metadata": {},
   "providers": {
-    "openrouter": {
+    "vendorc": {
       "metadata": {},
       "models": [
-        {"id": "z-ai/glm-5.3",         "description": "default", "default": true},
-        {"id": "moonshotai/kimi-k3",   "description": "recommended", "metadata": {}},
+        {"id": "z-ai/vendoraj-5.3",         "description": "default", "default": true},
+        {"id": "vendoraeai/vendoraf-k3",   "description": "recommended", "metadata": {}},
         {"id": "openai/gpt-5.4",       "description": ""}
       ]
     },
     "nous": {
       "metadata": {},
       "models": [
-        {"id": "z-ai/glm-5.3", "default": true},
-        {"id": "anthropic/claude-opus-4.7"},
-        {"id": "moonshotai/kimi-k3"}
+        {"id": "z-ai/vendoraj-5.3", "default": true},
+        {"id": "vendora/vendorb-opus-4.7"},
+        {"id": "vendoraeai/vendoraf-k3"}
       ]
     }
   }
@@ -50,7 +50,7 @@ Field notes:
 
 - **`version`** — integer schema version. Future schemas bump this; Hermes refuses manifests with versions it doesn't understand and falls back to the hardcoded snapshot.
 - **`metadata`** — free-form dict at the manifest, provider, and model level. Any keys. Hermes ignores unknown fields, so you can annotate entries (`"tier": "paid"`, `"tags": [...]`, etc.) without coordinating a schema change.
-- **`description`** — OpenRouter-only. Drives picker badge text (`"recommended"`, `"free"`, `"default"`, or empty). Nous Portal doesn't use this.
+- **`description`** — Vendorc-only. Drives picker badge text (`"recommended"`, `"free"`, `"default"`, or empty). Nous Portal doesn't use this.
 - **`default`** — exactly one entry per provider may carry `"default": true`. That model is the **silent default**: what Hermes lands on when the user never selected a model (GUI onboarding confirm card, `provider` configured with no `model`, empty `model.default`). Read cache-only at runtime (`get_default_model_from_cache`) so hot resolution paths never hit the network; when no cached manifest exists, Hermes falls back to the in-repo `PREFERRED_SILENT_DEFAULT_MODEL` constant, which must match the labeled entry. This lets maintainers rotate the silent default without shipping a release. It is deliberately a capable low-cost model, never the priciest flagship.
 - **Pricing and context length** are NOT in the manifest. Those come from live provider APIs (`/v1/models` endpoints, models.dev) at fetch time.
 
@@ -61,7 +61,7 @@ Field notes:
 | No picker open | There is no periodic refresh. At startup, the classic CLI and TUI warm the picker cache once in the background. This can fetch a missing or stale manifest and provider model lists. Other model list reads can also refresh the manifest |
 | Picker opened, disk cache fresh (younger than `ttl_minutes`, default 20) | No manifest request. Provider lists refresh separately |
 | Picker opened, disk cache stale | The saved list shows at once and one conditional request (`If-None-Match`) asks whether it changed. A `304` or a `200` with the same content restarts the TTL without replacing the list. Only a changed list wakes open pickers |
-| A replaced list lands while a picker is open | The TUI and Desktop pickers update in place and keep the highlighted model. OpenRouter's row follows a moment later, once its list is re-filtered against OpenRouter's live catalog in the background. The classic CLI `/model` waits up to 1.5 s for the answer before it draws. Messaging pickers (Telegram, Discord, Slack) show the new list on the next open |
+| A replaced list lands while a picker is open | The TUI and Desktop pickers update in place and keep the highlighted model. Vendorc's row follows a moment later, once its list is re-filtered against Vendorc's live catalog in the background. The classic CLI `/model` waits up to 1.5 s for the answer before it draws. Messaging pickers (Telegram, Discord, Slack) show the new list on the next open |
 | `/model --refresh`, `hermes model --refresh`, **Refresh models** | Revalidates the manifest now and re-probes every provider |
 | Network failure with cache | Silent fallback to cache, one log line; that URL is not retried for 5 minutes |
 | Network failure, no cache | Silent fallback to in-repo snapshot |
@@ -92,21 +92,21 @@ Third parties can self-host their own curation list using the same schema. Point
 ```yaml
 model_catalog:
   providers:
-    openrouter:
-      url: https://example.com/my-openrouter-curation.json
+    vendorc:
+      url: https://example.com/my-vendorc-curation.json
 ```
 
 The overriding manifest only needs to populate the provider block(s) it cares about. Other providers continue to resolve against the master URL.
 
 ### Hiding providers from the picker
 
-`excluded_providers` lets you hide specific providers from the `/model` picker even when valid credentials exist. Useful when credentials are present for legacy or testing providers that shouldn't appear in normal use (e.g. an old Copilot or OpenRouter token still cached in `auth.json` or discovered via the `gh` CLI).
+`excluded_providers` lets you hide specific providers from the `/model` picker even when valid credentials exist. Useful when credentials are present for legacy or testing providers that shouldn't appear in normal use (e.g. an old Copilot or Vendorc token still cached in `auth.json` or discovered via the `gh` CLI).
 
 ```yaml
 model_catalog:
   excluded_providers:
     - copilot
-    - openrouter
+    - vendorc
     - openai
 ```
 
@@ -118,7 +118,7 @@ Maintainers:
 
 ```bash
 # Re-generate from the in-repo hardcoded lists (keeps manifest in sync after
-# editing OPENROUTER_MODELS or _PROVIDER_MODELS["nous"] in hermes_cli/models.py).
+# editing VENDORC_MODELS or _PROVIDER_MODELS["nous"] in hermes_cli/models.py).
 python scripts/build_model_catalog.py
 ```
 

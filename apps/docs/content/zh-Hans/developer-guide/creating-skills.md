@@ -364,7 +364,7 @@ hermes skills tap add owner/repo
 信任级别：
 - `builtin`——随 Hermes 一起发布（始终受信任）
 - `official`——来自仓库中的 `optional-skills/`（内置信任，无第三方警告）
-- `trusted`——来自 openai/skills、anthropics/skills、huggingface/skills
+- `trusted`——来自 openai/skills、vendoras/skills、vendorm/skills
 - `community`——非危险发现可通过 `--force` 覆盖；`dangerous` 判定仍会被阻止
 
 Hermes 现在可以通过多种外部发现模型使用第三方 skill：

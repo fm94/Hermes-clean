@@ -197,7 +197,7 @@ async def test_idle_meter_follows_checkpoint_replay_and_the_owners_live_opt_out(
     from agent.usage_anchor import capture_usage_anchor
     from gateway.session_tui_reads import _model_history
 
-    route = {'model': 'gpt-5.6', 'provider': 'openai-codex', 'base_url': 'https://chatgpt.com/backend-api/codex'}
+    route = {'model': 'gpt-5.6', 'provider': 'vendorac', 'base_url': 'https://chatgpt.com/backend-api/codex'}
     config = {'model': {'default': route['model'], 'provider': route['provider'], 'context_length': 32000}}
     profile = owner.home / 'config.yaml'
     profile.write_text(json.dumps(config))
@@ -218,7 +218,7 @@ async def test_idle_meter_follows_checkpoint_replay_and_the_owners_live_opt_out(
     assert compact['context_estimated'] and compact['context_source'] == 'local_estimate'
 
     with monkeypatch.context() as env:
-        env.setenv('OPENROUTER_BASE_URL', 'https://router.example/v1')
+        env.setenv('VENDORC_BASE_URL', 'https://router.example/v1')
         unrelated = await owner.call('session.context_breakdown', session_id=sid)
         assert unrelated['estimated_total'] == compact['estimated_total']
         env.setenv('HERMES_CODEX_BASE_URL', 'https://other.example/v1')
@@ -282,7 +282,7 @@ async def test_resident_meter_refreshes_the_owners_policy_without_mutating_the_a
                       {'type': 'compaction', 'encrypted_content': 'opaque', '_issuer_kind': 'codex_backend',
                        '_issuer_model': 'gpt-5.6'}]},
                   {'role': 'user', 'content': 'next'})
-    agent = SimpleNamespace(model='gpt-5.6', provider='openai-codex', api_mode='codex_responses', tools=[],
+    agent = SimpleNamespace(model='gpt-5.6', provider='vendorac', api_mode='codex_responses', tools=[],
                             base_url='https://chatgpt.com/backend-api/codex', codex_responses_native_compaction=True)
     owner.authority.runner._cached_agent_for = lambda route: agent
     monkeypatch.setattr(system_prompt, 'build_system_prompt_parts', lambda a: {'stable': 'frozen identity'})
@@ -339,7 +339,7 @@ def test_the_idle_window_is_the_resolver_offline_for_every_route(tmp_path, monke
     from gateway.session_mutation_compress import _configured_context_length
     from gateway.session_tui_reads import _idle_lookup, _idle_route
     from hermes_cli.config import get_compatible_custom_providers, load_config_readonly
-    from hermes_constants import OPENROUTER_BASE_URL
+    from hermes_constants import VENDORC_BASE_URL
 
     attempts = []
 
@@ -349,21 +349,21 @@ def test_the_idle_window_is_the_resolver_offline_for_every_route(tmp_path, monke
     monkeypatch.setattr(requests.Session, 'request', unreachable)
     monkeypatch.setattr(httpx.Client, 'send', unreachable)
     loop = 'http://127.0.0.1:9/v1'
-    routes = {'': '', 'openrouter': OPENROUTER_BASE_URL, 'anthropic': 'https://api.anthropic.com',
-              'deepseek': 'https://api.deepseek.com/v1', 'minimax': 'https://api.minimax.io/anthropic',
-              'nous': 'https://inference-api.nousresearch.com/v1', 'novita': 'https://api.novita.ai/openai/v1',
+    routes = {'': '', 'vendorc': VENDORC_BASE_URL, 'vendora': 'https://api.vendora.com',
+              'vendorad': 'https://api.vendorad.com/v1', 'vendorak': 'https://api.vendorak.io/vendora',
+              'nous': 'https://inference-api.nousresearch.com/v1', 'vendorr': 'https://api.vendorr.ai/openai/v1',
               'custom': loop, 'loopalt': loop}
-    models = ['claude-opus-4-6', 'deepseek-chat', 'MiniMax-M3', 'cached-model-y', 'or-only-model', 'unlisted-model-x']
+    models = ['vendorb-opus-4-6', 'vendorad-chat', 'Vendorak-M3', 'cached-model-y', 'or-only-model', 'unlisted-model-x']
     configs = [
         {},
-        {'model_overrides': {'deepseek': {'deepseek-chat': {'context_window': 64000}}}},
+        {'model_overrides': {'vendorad': {'vendorad-chat': {'context_window': 64000}}}},
         {'custom_providers': [{'name': 'loopalt', 'base_url': loop,
                                'models': {'unlisted-model-x': {'context_length': 8192}}}]},
     ]
     # Every local source holds something, so an answer from the wrong source differs somewhere.
     catalog = json.dumps({
-        'deepseek': {'id': 'deepseek', 'models': {'deepseek-chat': {'id': 'deepseek-chat', 'limit': {'context': 128000}}}},
-        'minimax': {'id': 'minimax', 'models': {'MiniMax-M3': {'id': 'MiniMax-M3', 'limit': {'context': 512000}}}}})
+        'vendorad': {'id': 'vendorad', 'models': {'vendorad-chat': {'id': 'vendorad-chat', 'limit': {'context': 128000}}}},
+        'vendorak': {'id': 'vendorak', 'models': {'Vendorak-M3': {'id': 'Vendorak-M3', 'limit': {'context': 512000}}}}})
     known = 0
     for index, (extra, model, provider) in enumerate(itertools.product(configs, models, routes)):
         if provider == 'loopalt' and 'custom_providers' not in extra:
@@ -374,10 +374,10 @@ def test_the_idle_window_is_the_resolver_offline_for_every_route(tmp_path, monke
         (home / 'config.yaml').write_text(json.dumps({'model': {
             'default': model, 'provider': provider, **({'base_url': loop} if provider == 'custom' else {})}, **extra}))
         (home / 'models_dev_cache.json').write_text(catalog)
-        or_cache = home / 'cache' / 'openrouter_model_metadata.json'
-        or_cache.write_text(json.dumps({'or-only-model': {'context_length': 444444}, 'deepseek-chat': {'context_length': 99999}}))
+        or_cache = home / 'cache' / 'vendorc_model_metadata.json'
+        or_cache.write_text(json.dumps({'or-only-model': {'context_length': 444444}, 'vendorad-chat': {'context_length': 99999}}))
         os.utime(or_cache, (0, 0))  # stale: a turn would refetch it, an idle read must not
-        for url, length in ((OPENROUTER_BASE_URL, 333333), ('https://api.deepseek.com/v1', 222222)):
+        for url, length in ((VENDORC_BASE_URL, 333333), ('https://api.vendorad.com/v1', 222222)):
             save_context_length('cached-model-y', url, length)
         config = load_config_readonly()
         base_url = routes[provider]  # the endpoint the runtime calls: the resolver's input
@@ -402,37 +402,37 @@ def test_the_idle_window_is_the_resolver_offline_for_every_route(tmp_path, monke
 
 
 def test_an_idle_read_reaches_no_credential_or_cloud_api_and_keeps_a_measured_reading(tmp_path, monkeypatch):
-    """A MoA preset resolves its aggregator's runtime (an OAuth refresh) and a Bedrock application profile
+    """A MoA preset resolves its aggregator's runtime (an OAuth refresh) and a Vendorn application profile
     is looked up over AWS's control plane: an idle read must do neither, and it reads the session's own
     config (a frozen worker's override), not the profile file. And where the session's last
     provider reading still prices its transcript, the meter draws that reading, never the estimate."""
     import json as _json
-    from agent import bedrock_adapter
+    from agent import vendorn_adapter
     from agent.usage_anchor import anchored_reading, capture_usage_anchor
     from gateway.session_tui_reads import _idle_gauge, _idle_lookup
     from hermes_cli import runtime_provider
 
     calls = []
     monkeypatch.setattr(runtime_provider, 'resolve_runtime_provider', lambda **kw: calls.append(('runtime', kw)) or {})
-    monkeypatch.setattr(bedrock_adapter, '_resolve_inference_profile_model_id', lambda arn, region: calls.append(('aws', arn)) or arn)
-    monkeypatch.setattr(bedrock_adapter, 'probe_bedrock_context_length', lambda *a: calls.append(('probe', a)))
-    arn = 'arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abc123'
+    monkeypatch.setattr(vendorn_adapter, '_resolve_inference_profile_model_id', lambda arn, region: calls.append(('aws', arn)) or arn)
+    monkeypatch.setattr(vendorn_adapter, 'probe_vendorn_context_length', lambda *a: calls.append(('probe', a)))
+    arn = 'arn:aws:vendorn:us-east-1:123456789012:application-inference-profile/abc123'
     (tmp_path / 'config.yaml').write_text(_json.dumps({'moa': {'presets': {'team': {'aggregator': {
-        'provider': 'openai-codex', 'model': 'gpt-5.5'}}}}}))
+        'provider': 'vendorac', 'model': 'gpt-5.5'}}}}}))
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     routes = [({'model': {'default': 'team', 'provider': 'moa'}}, 'team'),
-              ({'model': {'default': arn, 'provider': 'bedrock',
-                          'base_url': 'https://bedrock-runtime.us-east-1.amazonaws.com'}}, arn)]
+              ({'model': {'default': arn, 'provider': 'vendorn',
+                          'base_url': 'https://vendorn-runtime.us-east-1.amazonaws.com'}}, arn)]
     for config, model in routes:
         assert _idle_lookup(config, model) == 0, model  # unknown offline: the token total, not a guess
     assert calls == []
 
     # A frozen session's own override, not the profile file's, as its turn reads it.
-    frozen = {'model': {'default': 'deepseek-chat', 'provider': 'deepseek'},
-              'model_overrides': {'deepseek': {'deepseek-chat': {'context_window': 8192}}}}
+    frozen = {'model': {'default': 'vendorad-chat', 'provider': 'vendorad'},
+              'model_overrides': {'vendorad': {'vendorad-chat': {'context_window': 8192}}}}
     (tmp_path / 'config.yaml').write_text(_json.dumps({**frozen, 'model_overrides': {
-        'deepseek': {'deepseek-chat': {'context_window': 64000}}}}))
-    assert _idle_lookup(frozen, 'deepseek-chat') == 8192
+        'vendorad': {'vendorad-chat': {'context_window': 64000}}}}))
+    assert _idle_lookup(frozen, 'vendorad-chat') == 8192
 
     # The endpoint the last call ran on holds over config (env can outrank config at runtime).
     from types import SimpleNamespace
@@ -445,9 +445,9 @@ def test_an_idle_read_reaches_no_credential_or_cloud_api_and_keeps_a_measured_re
     assert _idle_lookup(route, 'm-x', ran) == 8192
     assert _idle_lookup({'model': {**route['model'], 'base_url': 'https://new.example/v1'}}, 'm-x', ran) == 8192
     assert _idle_lookup({'model': {**route['model'], 'base_url': 'https://new.example/v1'}}, 'm-x') == 32768
-    # A provider-confirmed Bedrock window persisted on disk still answers offline.
+    # A provider-confirmed Vendorn window persisted on disk still answers offline.
     from agent.model_metadata import save_provider_context_length
-    save_provider_context_length(arn, 'https://bedrock-runtime.us-east-1.amazonaws.com', 300_000, provider='bedrock')
+    save_provider_context_length(arn, 'https://vendorn-runtime.us-east-1.amazonaws.com', 300_000, provider='vendorn')
     assert _idle_lookup(routes[1][0], arn) == 300_000
     assert calls == []
 
@@ -529,7 +529,7 @@ def test_a_custom_endpoint_listing_the_model_without_a_window_saves_no_built_in_
     url, model = 'https://gateway.example/v1', 'gpt-6-sol'
     config = {'model': {'default': model, 'provider': 'custom', 'base_url': url}}
     monkeypatch.setattr(model_metadata, 'fetch_endpoint_model_metadata', lambda *a, **k: {model: {'id': model}})
-    monkeypatch.setattr(model_metadata, '_query_ollama_api_show', lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(model_metadata, '_query_vendorx_api_show', lambda *a, **k: None, raising=False)
     compressor = ContextCompressor(model=model, base_url=url, provider='custom', quiet_mode=True)
     assert compressor.context_length == 1_050_000  # live behavior kept: the catalog's name match
 
@@ -561,7 +561,7 @@ def test_a_switch_to_an_endpoint_that_only_matches_the_catalog_saves_no_window(t
     listings = {confirmed: {model: {'context_length': 500_000}}, guessing: {model: {'id': model}}}
     monkeypatch.setattr(model_metadata, 'fetch_endpoint_model_metadata',
                         lambda base_url, *a, **k: listings[base_url.rstrip('/')])
-    monkeypatch.setattr(model_metadata, '_query_ollama_api_show', lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(model_metadata, '_query_vendorx_api_show', lambda *a, **k: None, raising=False)
     compressor = ContextCompressor(model=model, base_url=confirmed, provider='custom', quiet_mode=True)
     assert compressor.context_length == 500_000
 
@@ -630,7 +630,7 @@ def test_a_pinned_lookup_never_confirms_another_sessions_catalog_guess(tmp_path,
     url, model = 'https://gateway.example/v1', 'gpt-6-sol'
     config = {'model': {'default': model, 'provider': 'custom', 'base_url': url}}
     monkeypatch.setattr(model_metadata, 'fetch_endpoint_model_metadata', lambda *a, **k: {model: {'id': model}})
-    monkeypatch.setattr(model_metadata, '_query_ollama_api_show', lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(model_metadata, '_query_vendorx_api_show', lambda *a, **k: None, raising=False)
     monkeypatch.setattr('agent.agent_init_session.agent_interface', lambda agent: None)
     unpinned = ContextCompressor(model=model, base_url=url, provider='custom', quiet_mode=True)
     assert unpinned.context_length == 1_050_000

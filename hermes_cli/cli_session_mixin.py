@@ -524,7 +524,7 @@ class CLISessionMixin:
     def _discard_session_if_empty(self, session_id: Optional[str]) -> bool:
         """Drop a just-ended session row that never gained content (quit-immediately, /new,
         /clear) so it doesn't clutter ``/resume``. ``SessionDB.delete_session_if_empty`` only
-        removes rows with no messages, no title and no children (gemini-cli#27770 port)."""
+        removes rows with no messages, no title and no children (vendord-cli#27770 port)."""
         from cli import logger
         if not self._session_db or not session_id:
             return False
@@ -862,7 +862,7 @@ class CLISessionMixin:
         print(t(key, count=turns_undone, messages=removed_count,
                 backup=f"{removed_text[:60]}{'...' if len(removed_text) > 60 else ''}"))
         print(f"  {t('cli.session.undo_remaining', count=len(self.conversation_history))}")
-        # Editable, not auto-sent (Claude-Code-style).
+        # Editable, not auto-sent (Vendorb-Code-style).
         if prefill and removed_text:
             self._prefill_input_buffer(removed_text)
         return turns_undone

@@ -35,14 +35,14 @@ class SummaryDispatchMixin:
 
         The summary call carries a copy of the main route's key (``main_runtime``, and the pinned route
         once the aux model fell back). Pool rotation and out-of-process refreshes move the agent's key
-        without moving that copy; Anthropic revokes a rotated OAuth token, so the copy 401s every
+        without moving that copy; Vendora revokes a rotated OAuth token, so the copy 401s every
         compaction while the main loop keeps working. Only a copy of the SAME provider and endpoint is
         replaced: a compressor tracking another route keeps its own key.
         """
         from hermes_cli.route_identity import normalize_route_base_url
 
-        anthropic = getattr(agent, "api_mode", None) == "anthropic_messages"
-        live = getattr(agent, "_anthropic_api_key" if anthropic else "api_key", None) or getattr(agent, "api_key", None)
+        vendora = getattr(agent, "api_mode", None) == "vendora_messages"
+        live = getattr(agent, "_vendora_api_key" if vendora else "api_key", None) or getattr(agent, "api_key", None)
         if not live or live == self.api_key:
             return
         same_provider = str(self.provider or "").strip().lower() == str(getattr(agent, "provider", "") or "").strip().lower()

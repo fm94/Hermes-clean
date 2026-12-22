@@ -97,7 +97,7 @@ describe('refreshOnboarding with the local model server down', () => {
 
   it('still opens onboarding for an uncoded failure (a missing credential)', async () => {
     await refreshOnboarding({
-      requestGateway: localModelGateway({ error: 'No usable credentials found for openrouter.', ok: false })
+      requestGateway: localModelGateway({ error: 'No usable credentials found for vendorc.', ok: false })
     })
 
     expect($desktopOnboarding.get().configured).toBe(false)

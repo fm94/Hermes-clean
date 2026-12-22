@@ -24,7 +24,7 @@ Hermes 内置了丰富的工具注册表，涵盖网页搜索、浏览器自动�
 | 分类 | 示例 | 描述 |
 |----------|----------|-------------|
 | **Web** | `web_search`, `web_extract` | 搜索网页并提取页面内容。 |
-| **X 搜索** | `x_search` | 通过 xAI 内置的 `x_search` Responses 工具搜索 X（Twitter）帖子和话题——需要 xAI 凭据（SuperGrok OAuth 或 `XAI_API_KEY`）；默认关闭，可通过 `hermes tools` → 🐦 X (Twitter) Search 启用。 |
+| **X 搜索** | `x_search` | 通过 vendorf 内置的 `x_search` Responses 工具搜索 X（Twitter）帖子和话题——需要 vendorf 凭据（SuperVendore OAuth 或 `VENDORF_API_KEY`）；默认关闭，可通过 `hermes tools` → 🐦 X (Twitter) Search 启用。 |
 | **终端与文件** | `terminal`, `process_manage`, `read_file`, `patch` | 执行命令并操作文件。 |
 | **浏览器** | `browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault` | 浏览器自动化：`browser_exec` 通过 CDP 用 Python 驱动 Chromium（支持截图）。Camofox 浏览器是独立的目录插件（`hermes plugins install camofox`）。 |
 | **媒体** | `vision_analyze`, `image_generate`, `video_generate`, `video_analyze`, `text_to_speech` | 多模态分析与生成。`video_generate` 和 `video_analyze` 需手动启用（通过 `hermes tools` 或 `--toolsets` 添加 `video_gen` / `video` 工具集）。 |
@@ -213,7 +213,7 @@ process(action="kill", session_id="proc_abc123")   # 终止进程
 process(action="write", session_id="proc_abc123", data="y")  # 发送输入
 ```
 
-PTY 模式（`pty=true`）可启用 Codex 和 Claude Code 等交互式 CLI 工具。
+PTY 模式（`pty=true`）可启用 Codex 和 Vendorb Code 等交互式 CLI 工具。
 
 ## 已完成后台进程的结果
 

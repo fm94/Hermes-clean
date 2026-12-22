@@ -51,10 +51,10 @@ _SOURCE_BOUND_REEXPORTS = (
     ("hermes_cli.gateway", "get_env_value", "hermes_cli.config"),
 )
 # agent.model_metadata's in-process per-endpoint verdicts (probe path, TCP blackhole, local
-# context probe, Bedrock probe failure, endpoint catalog memo): each answers the next file.
+# context probe, Vendorn probe failure, endpoint catalog memo): each answers the next file.
 _MODEL_METADATA_VERDICT_CACHES = (
     "_endpoint_probe_path_cache", "_endpoint_blackhole_cache", "_LOCAL_CTX_PROBE_CACHE",
-    "_BEDROCK_PROBE_FAILURE_CACHE", "_endpoint_model_metadata_cache", "_endpoint_model_metadata_cache_time",
+    "_VENDORN_PROBE_FAILURE_CACHE", "_endpoint_model_metadata_cache", "_endpoint_model_metadata_cache_time",
 )
 
 _LEAKED_ENV_VARS_TO_CLEAR = (

@@ -236,10 +236,10 @@ async def test_session_model_lock_persists_off_the_event_loop(adapter, session_d
         async with TestClient(TestServer(app)) as cli:
             resp = await cli.post(
                 f"/api/sessions/{session_id}/model",
-                json={"provider": "nous", "model": "x-ai/grok-4.5", "require_model_lock": True})
+                json={"provider": "nous", "model": "x-ai/vendore-4.5", "require_model_lock": True})
             assert resp.status == 200, await resp.text()
     assert seen and all(tid != loop_thread for tid in seen)
-    assert session_row(session_db, session_id)["model"] == "x-ai/grok-4.5"
+    assert session_row(session_db, session_id)["model"] == "x-ai/vendore-4.5"
 
 
 @pytest.mark.asyncio
@@ -653,7 +653,7 @@ async def test_session_chat_resolves_stored_model_route_alias(session_db, monkey
     adapter = APIServerAdapter(
         PlatformConfig(
             enabled=True,
-            extra={"model_routes": {"alias": {"model": "route/model", "provider": "openrouter"}}},
+            extra={"model_routes": {"alias": {"model": "route/model", "provider": "vendorc"}}},
         )
     )
     adapter._home_stores[str(get_hermes_home())] = session_db
@@ -670,7 +670,7 @@ async def test_session_chat_resolves_stored_model_route_alias(session_db, monkey
             assert resp.status == 200
 
     _, kwargs = mock_run.call_args
-    assert kwargs["route"] == {"model": "route/model", "provider": "openrouter"}
+    assert kwargs["route"] == {"model": "route/model", "provider": "vendorc"}
     assert kwargs["session_model"] is None
 
 
@@ -740,9 +740,9 @@ def _patch_api_server_runtime(monkeypatch):
     monkeypatch.setattr(
         "gateway.run._resolve_runtime_agent_kwargs",
         lambda: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "sk-global",
-            "base_url": "https://openrouter.example/v1",
+            "base_url": "https://vendorc.example/v1",
             "api_mode": "chat_completions",
         },
     )
@@ -790,7 +790,7 @@ async def test_create_session_respects_browser_source_and_model_lock(adapter, se
                 "id": "browser-lock-session",
                 "source": "hermes_browser",
                 "provider": "nous",
-                "model": "x-ai/grok-4.5",
+                "model": "x-ai/vendore-4.5",
                 "require_model_lock": True,
                 "title": "Browser lock",
                 "system_prompt": "browser prompt",
@@ -800,16 +800,16 @@ async def test_create_session_respects_browser_source_and_model_lock(adapter, se
         payload = await resp.json()
 
     assert payload["session"]["source"] == "hermes_browser"
-    assert payload["session"]["model"] == "x-ai/grok-4.5"
+    assert payload["session"]["model"] == "x-ai/vendore-4.5"
     row = session_row(session_db, "browser-lock-session")
     assert row["source"] == "hermes_browser"
-    assert row["model"] == "x-ai/grok-4.5"
+    assert row["model"] == "x-ai/vendore-4.5"
     import json as _json
     model_config = row.get("model_config")
     if isinstance(model_config, str):
         model_config = _json.loads(model_config)
     assert model_config["browser_model_lock"]["provider"] == "nous"
-    assert model_config["browser_model_lock"]["model"] == "x-ai/grok-4.5"
+    assert model_config["browser_model_lock"]["model"] == "x-ai/vendore-4.5"
     assert model_config["browser_model_lock"]["confirmed"] is True
     assert row["title"] == "Browser lock"
     assert session_row(session_db, "ghost")["title"] is None
@@ -825,7 +825,7 @@ async def test_session_model_lock_endpoint_then_chat_reuses_persisted_lock_and_p
         session_db, "endpoint-lock-chat",
         "api_server",
         model="gpt-5.5",
-        system_prompt="Conversation started:\nModel: gpt-5.5\nProvider: openai-codex\n",
+        system_prompt="Conversation started:\nModel: gpt-5.5\nProvider: vendorac\n",
     )
     captured = {}
 
@@ -850,7 +850,7 @@ async def test_session_model_lock_endpoint_then_chat_reuses_persisted_lock_and_p
         "_session_model_override_for",
         lambda *_: {
             "model": "session/override-model",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_key": "sk-session-override",
             "base_url": "https://override.example/v1",
             "api_mode": "codex_responses",
@@ -865,7 +865,7 @@ async def test_session_model_lock_endpoint_then_chat_reuses_persisted_lock_and_p
                 f"/api/sessions/{session_id}/model",
                 json={
                     "provider": "nous",
-                    "model": "x-ai/grok-4.5",
+                    "model": "x-ai/vendore-4.5",
                     "require_model_lock": True,
                 },
             )
@@ -879,14 +879,14 @@ async def test_session_model_lock_endpoint_then_chat_reuses_persisted_lock_and_p
             payload = await resp.json()
 
     assert captured["provider"] == "nous"
-    assert captured["model"] == "x-ai/grok-4.5"
+    assert captured["model"] == "x-ai/vendore-4.5"
     assert captured["api_key"] == "sk-nous"
     assert captured["base_url"] == "https://nous.example/v1"
     assert payload["runtime"]["provider"] == "nous"
-    assert payload["runtime"]["model"] == "x-ai/grok-4.5"
+    assert payload["runtime"]["model"] == "x-ai/vendore-4.5"
     assert payload["runtime"]["requested"] == {
         "provider": "nous",
-        "model": "x-ai/grok-4.5",
+        "model": "x-ai/vendore-4.5",
     }
     assert payload["runtime"]["route_source"] == "session_model_lock"
 
@@ -908,8 +908,8 @@ async def test_session_model_lock_endpoint_then_chat_stream_reuses_persisted_loc
                 "session_id": session_id,
                 "runtime": {
                     "provider": "nous",
-                    "model": "x-ai/grok-4.5",
-                    "requested": {"provider": "nous", "model": "x-ai/grok-4.5"},
+                    "model": "x-ai/vendore-4.5",
+                    "requested": {"provider": "nous", "model": "x-ai/vendore-4.5"},
                     "route_source": "session_model_lock",
                 },
             },
@@ -917,8 +917,8 @@ async def test_session_model_lock_endpoint_then_chat_stream_reuses_persisted_loc
                 "total_tokens": 1,
                 "runtime": {
                     "provider": "nous",
-                    "model": "x-ai/grok-4.5",
-                    "requested": {"provider": "nous", "model": "x-ai/grok-4.5"},
+                    "model": "x-ai/vendore-4.5",
+                    "requested": {"provider": "nous", "model": "x-ai/vendore-4.5"},
                     "route_source": "session_model_lock",
                 },
             },
@@ -936,7 +936,7 @@ async def test_session_model_lock_endpoint_then_chat_stream_reuses_persisted_loc
                 f"/api/sessions/{session_id}/model",
                 json={
                     "provider": "nous",
-                    "model": "x-ai/grok-4.5",
+                    "model": "x-ai/vendore-4.5",
                     "require_model_lock": True,
                 },
             )
@@ -949,11 +949,11 @@ async def test_session_model_lock_endpoint_then_chat_stream_reuses_persisted_loc
             assert resp.status == 200, await resp.text()
             body = await resp.text()
 
-    assert captured["route"] == {"provider": "nous", "model": "x-ai/grok-4.5"}
+    assert captured["route"] == {"provider": "nous", "model": "x-ai/vendore-4.5"}
     assert captured["requested_runtime"]["provider"] == "nous"
-    assert captured["requested_runtime"]["model"] == "x-ai/grok-4.5"
+    assert captured["requested_runtime"]["model"] == "x-ai/vendore-4.5"
     assert captured["route_source"] == "session_model_lock"
-    assert "x-ai/grok-4.5" in body
+    assert "x-ai/vendore-4.5" in body
 
 
 @pytest.mark.asyncio
@@ -1020,8 +1020,8 @@ async def test_confirmed_runtime_lock_rejects_actual_runtime_mismatch(adapter, m
             user_message="hello",
             conversation_history=[],
             session_id="mismatch-session",
-            route={"provider": "nous", "model": "x-ai/grok-4.5"},
-            requested_runtime={"provider": "nous", "model": "x-ai/grok-4.5"},
+            route={"provider": "nous", "model": "x-ai/vendore-4.5"},
+            requested_runtime={"provider": "nous", "model": "x-ai/vendore-4.5"},
             route_source="session_model_lock",
             confirmed_runtime_lock=True,
         )
@@ -1080,13 +1080,13 @@ def test_confirmed_runtime_lock_disables_global_fallback_model(adapter, monkeypa
     _patch_api_server_runtime(monkeypatch)
     monkeypatch.setattr(
         "gateway.run.GatewayRunner._load_fallback_model",
-        staticmethod(lambda: "openrouter/fallback-model"),
+        staticmethod(lambda: "vendorc/fallback-model"),
     )
     captured = {}
 
     class FakeAgent:
         provider = "nous"
-        model = "x-ai/grok-4.5"
+        model = "x-ai/vendore-4.5"
 
         def __init__(self, **kwargs):
             captured.update(kwargs)
@@ -1095,7 +1095,7 @@ def test_confirmed_runtime_lock_disables_global_fallback_model(adapter, monkeypa
 
     adapter._create_agent(
         session_id="locked-session",
-        route={"provider": "nous", "model": "x-ai/grok-4.5"},
+        route={"provider": "nous", "model": "x-ai/vendore-4.5"},
         confirmed_runtime_lock=True,
     )
 
@@ -1109,7 +1109,7 @@ async def test_unconfirmed_request_does_not_replace_confirmed_session_lock(adapt
         session_id,
         RuntimeLock(
             provider="nous",
-            model="x-ai/grok-4.5",
+            model="x-ai/vendore-4.5",
             route_source="raw_request",
             confirmed=True,
         ),
@@ -1119,7 +1119,7 @@ async def test_unconfirmed_request_does_not_replace_confirmed_session_lock(adapt
             {
                 "final_response": "ok",
                 "session_id": session_id,
-                "runtime": {"provider": "openrouter", "model": "anthropic/claude-sonnet"},
+                "runtime": {"provider": "vendorc", "model": "vendora/vendorb-sonnet"},
             },
             {"total_tokens": 1},
         )
@@ -1135,8 +1135,8 @@ async def test_unconfirmed_request_does_not_replace_confirmed_session_lock(adapt
                 f"/api/sessions/{session_id}/chat",
                 json={
                     "message": "one turn only",
-                    "provider": "openrouter",
-                    "model": "anthropic/claude-sonnet",
+                    "provider": "vendorc",
+                    "model": "vendora/vendorb-sonnet",
                 },
             )
             assert resp.status == 200, await resp.text()
@@ -1148,7 +1148,7 @@ async def test_unconfirmed_request_does_not_replace_confirmed_session_lock(adapt
     if isinstance(config, str):
         config = _json.loads(config)
     assert config["browser_model_lock"]["provider"] == "nous"
-    assert config["browser_model_lock"]["model"] == "x-ai/grok-4.5"
+    assert config["browser_model_lock"]["model"] == "x-ai/vendore-4.5"
     assert config["browser_model_lock"]["confirmed"] is True
 
 
@@ -1399,7 +1399,7 @@ async def test_worker_events_reach_the_session_stream_before_its_terminal_frames
         interim = kwargs["interim_assistant_callback"]
 
         class FakeAgent:
-            provider, model = "openai-codex", "gpt-5"
+            provider, model = "vendorac", "gpt-5"
             session_prompt_tokens = session_completion_tokens = session_total_tokens = 0
 
             def run_conversation(self, **_kw):
@@ -1429,7 +1429,7 @@ async def test_interim_commentary_reaches_session_sse_and_responses_stream(adapt
         interim = kwargs["interim_assistant_callback"]
 
         class FakeAgent:
-            provider, model = "openai-codex", "gpt-5"
+            provider, model = "vendorac", "gpt-5"
             session_prompt_tokens = session_completion_tokens = session_total_tokens = 0
 
             def run_conversation(self, **_kw):
@@ -1472,7 +1472,7 @@ async def test_interim_commentary_reaches_session_sse_and_responses_stream(adapt
     captured = {}
 
     class CapturingAgent:
-        provider, model = "openrouter", "global/model"
+        provider, model = "vendorc", "global/model"
 
         def __init__(self, **kwargs):
             captured.update(kwargs)

@@ -197,9 +197,9 @@ export const jaOverrides = {
       message: (count: number) => `config.yaml に ${count} 件の問題が見つかりました。修正するまで該当の設定は無視される場合があります。`
     },
     errors: {
-      elevenLabsNeedsKey: 'ElevenLabs STT には ELEVENLABS_API_KEY が必要です。',
+      vendorzNeedsKey: 'Vendorz STT には VENDORZ_API_KEY が必要です。',
       noSttProvider: 'このエージェントで使える音声認識プロバイダーがありません。設定 → 音声 で選んでください。',
-      elevenLabsRejectedKey: 'ElevenLabs が API キーを拒否しました (401)。',
+      vendorzRejectedKey: 'Vendorz が API キーを拒否しました (401)。',
       diskFull: 'ディスク容量不足です — 空きを作ってからもう一度お試しください。',
       gatewayAuthFailed: 'ゲートウェイ認証に失敗しました — API_SERVER_KEY を確認してください。',
       methodNotAllowed:
@@ -807,11 +807,11 @@ export const jaOverrides = {
       'voice.clientDirect': '音声プロバイダーに直接接続',
       'stt.streaming': 'ライブ文字起こし',
       'stt.openai.streamingModel': 'OpenAI ライブ文字起こしモデル',
-      'stt.xai.model': 'xAI STT モデル',
-      'stt.deepinfra.model': 'DeepInfra STT モデル',
+      'stt.vendorf.model': 'vendorf STT モデル',
+      'stt.vendorl.model': 'Vendorl STT モデル',
       'stt.echoTranscripts': '文字起こしをチャットに表示',
-      'tts.deepinfra.model': 'DeepInfra TTS モデル',
-      'tts.deepinfra.voice': 'DeepInfra の音声',
+      'tts.vendorl.model': 'Vendorl TTS モデル',
+      'tts.vendorl.voice': 'Vendorl の音声',
       model: 'デフォルトモデル',
       modelContextLength:
         'メインのチャットモデルのみ、検出されたコンテキストウィンドウを上書きします（トークン数）。0 のままにすると、選択したモデルから検出された値を使用します。補助モデル/MoA モデルには影響しません。',
@@ -878,22 +878,22 @@ export const jaOverrides = {
         maxRecordingSeconds: '最大録音時間',
         autoTts: '応答を読み上げる',
         greeting: '接続時にあいさつ',
-        grokLive: {
-          model: 'Grok Voice モデル',
-          voice: 'Grok Voice の音声',
-          instructions: 'Grok Voice ペルソナ'
+        vendoreLive: {
+          model: 'Vendore Voice モデル',
+          voice: 'Vendore Voice の音声',
+          instructions: 'Vendore Voice ペルソナ'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime モデル',
-          voice: 'ElevenLabs Realtime 音声',
-          instructions: 'ElevenLabs Realtime ペルソナ'
+        vendorzLive: {
+          model: 'Vendorz Realtime モデル',
+          voice: 'Vendorz Realtime 音声',
+          instructions: 'Vendorz Realtime ペルソナ'
         },
-        geminiLive: {
-          model: 'Gemini Live モデル',
-          voice: 'Gemini Live 音声',
-          instructions: 'Gemini Live ペルソナ',
-          googleSearch: 'Gemini Live Google 検索',
-          turnDetection: 'Gemini Live ターン検出'
+        vendordLive: {
+          model: 'Vendord Live モデル',
+          voice: 'Vendord Live 音声',
+          instructions: 'Vendord Live ペルソナ',
+          googleSearch: 'Vendord Live Google 検索',
+          turnDetection: 'Vendord Live ターン検出'
         }
       },
       stt: {
@@ -907,15 +907,15 @@ export const jaOverrides = {
         openai: {
           model: 'OpenAI STT モデル'
         },
-        groq: {
-          model: 'Groq STT モデル'
+        vendorh: {
+          model: 'Vendorh STT モデル'
         },
-        mistral: {
-          model: 'Mistral STT モデル'
+        vendorg: {
+          model: 'Vendorg STT モデル'
         },
-        elevenlabs: {
-          modelId: 'ElevenLabs STT モデル',
-          languageCode: 'ElevenLabs 言語',
+        vendorz: {
+          modelId: 'Vendorz STT モデル',
+          languageCode: 'Vendorz 言語',
           tagAudioEvents: '音声イベントをタグ付け',
           diarize: '話者分離'
         }
@@ -929,30 +929,30 @@ export const jaOverrides = {
           model: 'OpenAI TTS モデル',
           voice: 'OpenAI 音声'
         },
-        elevenlabs: {
-          voiceId: 'ElevenLabs 音声',
-          modelId: 'ElevenLabs モデル'
+        vendorz: {
+          voiceId: 'Vendorz 音声',
+          modelId: 'Vendorz モデル'
         },
-        xai: {
-          voiceId: 'xAI (Grok) 音声',
-          language: 'xAI 言語',
+        vendorf: {
+          voiceId: 'vendorf (Vendore) 音声',
+          language: 'vendorf 言語',
           speed: '再生速度',
           autoSpeechTags: '自動音声タグ',
           optimizeStreamingLatency: 'ストリーミング遅延最適化',
           sampleRate: 'サンプルレート',
           bitRate: 'ビットレート'
         },
-        minimax: {
-          model: 'MiniMax TTS モデル',
-          voiceId: 'MiniMax 音声'
+        vendorak: {
+          model: 'Vendorak TTS モデル',
+          voiceId: 'Vendorak 音声'
         },
-        mistral: {
-          model: 'Mistral TTS モデル',
-          voiceId: 'Mistral 音声'
+        vendorg: {
+          model: 'Vendorg TTS モデル',
+          voiceId: 'Vendorg 音声'
         },
-        gemini: {
-          model: 'Gemini TTS モデル',
-          voice: 'Gemini 音声'
+        vendord: {
+          model: 'Vendord TTS モデル',
+          voice: 'Vendord 音声'
         },
         neutts: {
           model: 'NeuTTS モデル',
@@ -1003,23 +1003,23 @@ export const jaOverrides = {
     fieldDescriptions: defineFieldCopy({
       'voice.clientDirect':
         'このアプリがリモートマシンに接続しているとき、そのマシンの設定とキーを使って音声認識・音声合成プロバイダーを直接呼び出し、音声をマシン経由で送りません。オフにすると、すべての音声がマシンを経由します。',
-      'stt.streaming': '話している間に文字を表示します（OpenAI、xAI、ElevenLabs）。失敗した場合は録音を使います。',
+      'stt.streaming': '話している間に文字を表示します（OpenAI、vendorf、Vendorz）。失敗した場合は録音を使います。',
       'stt.echoTranscripts': '音声メッセージの生の 🎙️ 文字起こしをチャットに投稿します。',
       'tts.neutts.device': 'NeuTTS のローカル推論デバイス。',
-      'tts.xai.autoSpeechTags': '合成の前に LLM が表現用の音声タグ（[laughing]、[sighs]）を台本に挿入します。',
-      'tts.xai.bitRate': 'MP3 のビットレート（bps）。コーデックが mp3 のときのみ有効です。',
-      'tts.xai.language': '話す言語のコード（en、pt-BR など）、または自動検出の "auto"。',
-      'tts.xai.optimizeStreamingLatency': '遅延と品質のバランス。0 = 最高品質、2 = 最小遅延。',
-      'tts.xai.sampleRate': '音声のサンプルレート（Hz）。高いほど高品質になり、ファイルも大きくなります。',
-      'tts.xai.speed': '再生速度。0.7 = 遅め、1.0 = 標準、1.5 = 速め。',
-      'tts.xai.voiceId': 'xAI の音声 ID（例: eve）またはカスタム音声 ID。',
+      'tts.vendorf.autoSpeechTags': '合成の前に LLM が表現用の音声タグ（[laughing]、[sighs]）を台本に挿入します。',
+      'tts.vendorf.bitRate': 'MP3 のビットレート（bps）。コーデックが mp3 のときのみ有効です。',
+      'tts.vendorf.language': '話す言語のコード（en、pt-BR など）、または自動検出の "auto"。',
+      'tts.vendorf.optimizeStreamingLatency': '遅延と品質のバランス。0 = 最高品質、2 = 最小遅延。',
+      'tts.vendorf.sampleRate': '音声のサンプルレート（Hz）。高いほど高品質になり、ファイルも大きくなります。',
+      'tts.vendorf.speed': '再生速度。0.7 = 遅め、1.0 = 標準、1.5 = 速め。',
+      'tts.vendorf.voiceId': 'vendorf の音声 ID（例: eve）またはカスタム音声 ID。',
       'voice.gptLive.instructions':
         'ライブ音声ペルソナに追加する文（口調、速さ、言語）。Hermes は独自のシステムプロンプトを維持します。',
       'voice.gptLive.model':
         'OpenAI のライブ音声モデル。空欄のままにすると、Nous クレジットでは gpt-live-1.2、OpenAI API キーでは gpt-live-1.1 を使います。ChatGPT でのサインインは常に独自のモデルを使います。gpt-live-1 は非推奨です。',
       'voice.gptLive.voice': 'GPT-Live モードの音声。カスタム音声 ID も使えます。',
       'voice.voiceChatMode':
-        '「自動」は、下のライブ音声のうち開始できる最初のもの（GPT-Live、次に Grok Voice、次に Gemini Live）を選び、どれも使えなければチェーン方式にします。チェーン方式は話した内容を文字にして Hermes に渡し、返答を下のプロバイダーで読み上げます。GPT-Live、Grok Voice、Gemini Live は 1 つのライブ音声モデルと会話し、実際の作業は Hermes に任せます。GPT-Live は ChatGPT のサインインか OpenAI API キー（音声レイヤーは 1 分あたり $0.05）、Grok Voice は SuperGrok / X Premium+ のサインインか xAI API キー、Gemini Live は Gemini API キーで動作し、どれを使うかは下のアカウント欄で選べます。ElevenLabs Realtime は自分で選んだときだけ使われ、ElevenLabs API キーとプランのクレジット（1 分あたり $0.08 とモデルのトークン）を使います。',
+        '「自動」は、下のライブ音声のうち開始できる最初のもの（GPT-Live、次に Vendore Voice、次に Vendord Live）を選び、どれも使えなければチェーン方式にします。チェーン方式は話した内容を文字にして Hermes に渡し、返答を下のプロバイダーで読み上げます。GPT-Live、Vendore Voice、Vendord Live は 1 つのライブ音声モデルと会話し、実際の作業は Hermes に任せます。GPT-Live は ChatGPT のサインインか OpenAI API キー（音声レイヤーは 1 分あたり $0.05）、Vendore Voice は SuperVendore / X Premium+ のサインインか vendorf API キー、Vendord Live は Vendord API キーで動作し、どれを使うかは下のアカウント欄で選べます。Vendorz Realtime は自分で選んだときだけ使われ、Vendorz API キーとプランのクレジット（1 分あたり $0.08 とモデルのトークン）を使います。',
       model: 'コンポーザーで別のモデルを選ばない限り、新しいチャットで使用されます。',
       modelContextLength: '0 のままにすると、選択したモデルから検出されたコンテキストウィンドウを使用します。',
       fallbackProviders: 'デフォルトモデルが失敗したときに試す provider:model 形式のバックアップです。',
@@ -1078,30 +1078,30 @@ export const jaOverrides = {
         conciseResponses: '応答が読み上げられるとき、短く話しやすい文（表やコードブロックなし）で答えるよう求めます。オフにすると音声入力をキーボード入力と同じに扱います。',
         autoTts: 'アシスタントの応答を自動で読み上げます。',
         greeting: '通話がつながるとすぐ、ライブ音声が短くあいさつします（「何をしましょうか？」）。',
-        grokLive: {
-          model: 'フルデュプレックス音声チャットで使用する xAI のリアルタイム音声モデル。',
-          voice: 'Grok Voice モードで使用する音声。',
-          instructions: 'Grok Voice の音声ペルソナに追加する指示（口調・ペース・言語）。Hermes 本体のシステムプロンプトは維持されます。'
+        vendoreLive: {
+          model: 'フルデュプレックス音声チャットで使用する vendorf のリアルタイム音声モデル。',
+          voice: 'Vendore Voice モードで使用する音声。',
+          instructions: 'Vendore Voice の音声ペルソナに追加する指示（口調・ペース・言語）。Hermes 本体のシステムプロンプトは維持されます。'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime モデル：Mini は最速で最安、Max は答える前に推論します。',
-          voice: 'ElevenLabs Realtime モードの音声（ElevenLabs Realtime の音声名）。',
-          instructions: 'ElevenLabs 音声ペルソナに追加する文（口調、速さ、言語）。Hermes は独自のシステムプロンプトを維持します。'
+        vendorzLive: {
+          model: 'Vendorz Realtime モデル：Mini は最速で最安、Max は答える前に推論します。',
+          voice: 'Vendorz Realtime モードの音声（Vendorz Realtime の音声名）。',
+          instructions: 'Vendorz 音声ペルソナに追加する文（口調、速さ、言語）。Hermes は独自のシステムプロンプトを維持します。'
         },
-        geminiLive: {
-          model: 'フルデュプレックス音声チャットで使用する Gemini Live ネイティブ音声モデル。',
-          voice: 'Gemini Live モードで使用する音声。',
+        vendordLive: {
+          model: 'フルデュプレックス音声チャットで使用する Vendord Live ネイティブ音声モデル。',
+          voice: 'Vendord Live モードで使用する音声。',
           instructions:
-            'Gemini Live の音声ペルソナに追加する指示（口調・ペース・言語）。Hermes 本体のシステムプロンプトは維持されます。',
-          googleSearch: 'Gemini Live が短い音声回答で Google 検索を参照できるようにします。',
-          turnDetection: 'Gemini Live の発話検出感度。'
+            'Vendord Live の音声ペルソナに追加する指示（口調・ペース・言語）。Hermes 本体のシステムプロンプトは維持されます。',
+          googleSearch: 'Vendord Live が短い音声回答で Google 検索を参照できるようにします。',
+          turnDetection: 'Vendord Live の発話検出感度。'
         }
       },
       stt: {
         language: '話す言語です。すべての文字起こしプロバイダーにヒントとして送られます（en、es など）。空欄ならプロバイダーが自動検出します。',
         enabled: 'ローカルまたはプロバイダーによる音声文字起こしを有効にします。',
-        elevenlabs: {
-          languageCode: '任意の ISO-639-3 言語コードです。空欄なら ElevenLabs が自動検出します。'
+        vendorz: {
+          languageCode: '任意の ISO-639-3 言語コードです。空欄なら Vendorz が自動検出します。'
         }
       },
       updates: {
@@ -1457,7 +1457,7 @@ export const jaOverrides = {
       noKeysMatch: '一致するプロバイダーがありません。',
       localEndpoint: {
         title: 'ローカル / カスタムエンドポイント',
-        description: 'OpenAI 互換のエンドポイント（Zyphra、vLLM、llama.cpp、Ollama など）を指定します。'
+        description: 'OpenAI 互換のエンドポイント（Zyphra、vLLM、llama.cpp、Vendorx など）を指定します。'
       },
       loading: 'プロバイダーを読み込み中...'
     },
@@ -2134,11 +2134,11 @@ export const jaOverrides = {
       MATTERMOST_ALLOW_ALL_USERS: { label: 'すべての Mattermost ユーザーを許可' },
       MATTERMOST_HOME_CHANNEL: { label: 'ホームチャンネル' },
       QQ_ALLOW_ALL_USERS: { label: 'すべての QQ ユーザーを許可' },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         label: 'QQ ホームチャンネル',
         help: 'Cron 配信のデフォルトチャンネルまたはグループ。'
       },
-      QQBOT_HOME_CHANNEL_NAME: { label: 'QQ ホームチャンネル名' },
+      VENDORBB_HOME_CHANNEL_NAME: { label: 'QQ ホームチャンネル名' },
       SLACK_BOT_TOKEN: {
         label: 'Slack ボットトークン',
         help: 'Slack アプリをインストール後、OAuth & Permissions のボットトークンを使用してください。',
@@ -2754,10 +2754,10 @@ export const jaOverrides = {
     transcribingDictation: '口述を文字起こし中',
     voiceControls: '音声',
     sessionControls: 'セッション設定',
-    voiceEngineGeminiLive: 'Gemini Live（フルデュプレックス、Hermes に委任）',
+    voiceEngineVendordLive: 'Vendord Live（フルデュプレックス、Hermes に委任）',
     voiceEngineLiveNeedsKey: 'GPT-Live: Nous か ChatGPT にサインインするか、OpenAI API キーを追加してください',
-    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: Gemini API キーを追加してください',
-    voiceEngineNotInNous: 'GPT-Live は Nous アカウント（有料アクセス）、ChatGPT へのサインイン、または OpenAI キーで動作します。その他のライブ音声はご自身の xAI・Google・ElevenLabs アカウントで動作します。音声認識 + Hermes の音声は Nous で使えます。',
+    voiceEngineVendordLiveNeedsKey: 'Vendord Live: Vendord API キーを追加してください',
+    voiceEngineNotInNous: 'GPT-Live は Nous アカウント（有料アクセス）、ChatGPT へのサインイン、または OpenAI キーで動作します。その他のライブ音声はご自身の vendorf・Google・Vendorz アカウントで動作します。音声認識 + Hermes の音声は Nous で使えます。',
     voiceAccessDescription: 'ライブ音声はサブスクリプションのサインイン、ご自身の API キー、または（GPT-Live）Nous アカウントで動作します。自動では、まずご自身のサインイン、次に API キー、最後に Nous クレジットを使い、前のものが通話を受けられないときに次へ移ります。',
     voiceAccessUse: engine => `${engine} の接続方法`,
     voiceAccessAuto: 'サブスクリプション優先、次に API キー',
@@ -2784,7 +2784,7 @@ export const jaOverrides = {
     voiceAccessNextNous: '次の通話: Nous クレジット（秒単位で課金）',
     voiceAccessNextNone: '次の通話: まだ利用できません。',
     voiceAccessNextPinned: '次の通話: この設定では利用できません。サインインするか、上で別の項目を選んでください。',
-    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineVendordLiveShort: 'Vendord Live',
     voiceEngine: '音声チャットエンジン',
     voiceEngineChained: '音声認識 + Hermes 音声',
     voiceEngineChainedShort: '音声認識',
@@ -2793,12 +2793,12 @@ export const jaOverrides = {
     voiceEngineLiveShort: 'GPT-Live',
     voiceEngineAuto: '自動（キーがある最適なライブ音声）',
     voiceEngineAutoPicked: name => `自動 — ${name}`,
-    voiceEngineGrokLive: 'Grok Voice（フルデュプレックス、Hermes に委任）',
-    voiceEngineGrokLiveNeedsKey: 'Grok Voice: サインインするか xAI API キーを追加してください',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime（フルデュプレックス、Hermes に委任）',
-    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: ElevenLabs API キーを追加してください',
-    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
-    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineVendoreLive: 'Vendore Voice（フルデュプレックス、Hermes に委任）',
+    voiceEngineVendoreLiveNeedsKey: 'Vendore Voice: サインインするか vendorf API キーを追加してください',
+    voiceEngineVendorzLive: 'Vendorz Realtime（フルデュプレックス、Hermes に委任）',
+    voiceEngineVendorzLiveNeedsKey: 'Vendorz Realtime: Vendorz API キーを追加してください',
+    voiceEngineVendorzLiveShort: 'Vendorz',
+    voiceEngineVendoreLiveShort: 'Vendore Voice',
     voiceEngineSignIn: account => `${account} でサインイン`,
     voiceDictation: '音声口述',
     speakReplies: '返信を読み上げる',

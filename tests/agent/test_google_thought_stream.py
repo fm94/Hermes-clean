@@ -1,4 +1,4 @@
-"""Vertex / Google OpenAI-compat streaming thought chunks route to reasoning, not content."""
+"""Vendoro / Google OpenAI-compat streaming thought chunks route to reasoning, not content."""
 
 from __future__ import annotations
 
@@ -15,14 +15,14 @@ from agent.chat_completion_helpers_relay import RelayChatAccumulator
 from agent.transports.chat_completions import ChatCompletionsTransport
 from run_agent import AIAgent
 
-_MODEL = "google/gemini-4-neon"
+_MODEL = "google/vendord-4-neon"
 _THOUGHT = {"google": {"thought": True}}
 
 
 def _serve_sse(deltas: list[dict], finish: str):
-    """Loopback stand-in speaking Vertex's OpenAI-compat chunk shape (thoughts flagged per delta)."""
+    """Loopback stand-in speaking Vendoro's OpenAI-compat chunk shape (thoughts flagged per delta)."""
     chunks = [
-        {"id": "vertex-1", "object": "chat.completion.chunk", "created": 1, "model": _MODEL,
+        {"id": "vendoro-1", "object": "chat.completion.chunk", "created": 1, "model": _MODEL,
          "choices": [{"index": 0, "delta": d, "finish_reason": finish if i == len(deltas) - 1 else None}]}
         for i, d in enumerate(deltas)
     ]
@@ -48,13 +48,13 @@ def _serve_sse(deltas: list[dict], finish: str):
 
 
 def _agent(base_url: str, text: list[str], reasoning: list[str]) -> AIAgent:
-    return AIAgent(api_key="local-test", base_url=base_url, provider="vertex", model=_MODEL, platform="subagent",
+    return AIAgent(api_key="local-test", base_url=base_url, provider="vendoro", model=_MODEL, platform="subagent",
                    quiet_mode=True, skip_memory=True, skip_context_files=True, enabled_toolsets=[],
                    save_trajectories=False, stream_delta_callback=text.append, reasoning_callback=reasoning.append)
 
 
 @pytest.mark.parametrize("collector", ["main", "relay", "aux"])
-def test_vertex_thought_parts_reach_reasoning_only(collector):
+def test_vendoro_thought_parts_reach_reasoning_only(collector):
     """Flagged thought text never reaches visible content; it joins (never replaces) reasoning already on the
     delta; an explicit ``thought: false`` part and the text-turn signature are left alone."""
     deltas = [
@@ -105,7 +105,7 @@ def test_vertex_thought_parts_reach_reasoning_only(collector):
         thread.join(timeout=5)
 
 
-def test_vertex_thought_and_tool_call_in_same_delta_preserves_both():
+def test_vendoro_thought_and_tool_call_in_same_delta_preserves_both():
     deltas = [
         {"role": "assistant", "content": "**Calling Tool**\n\nFetching weather.", "extra_content": _THOUGHT,
          "tool_calls": [{"index": 0, "id": "call_combo", "type": "function",

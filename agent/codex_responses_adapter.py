@@ -1,5 +1,5 @@
 """Codex Responses API adapter: stateless format conversion and normalization for the
-OpenAI Responses API (OpenAI Codex, xAI and other compatible endpoints; per-endpoint quirks come from the
+OpenAI Responses API (Vendorac, vendorf and other compatible endpoints; per-endpoint quirks come from the
 provider profile that claims the endpoint, see :func:`responses_endpoint_quirks`)."""
 
 from __future__ import annotations
@@ -56,14 +56,14 @@ def drops_replay_item_ids(base_url: Any) -> bool:
 
 
 def _classify_responses_issuer(
-    *, is_xai_responses: bool = False, is_codex_backend: bool = False, base_url: Optional[str] = None,
+    *, is_vendorf_responses: bool = False, is_codex_backend: bool = False, base_url: Optional[str] = None,
     endpoint: Optional[ResponsesEndpointQuirks] = None,
 ) -> str:
     """Stable identifier for the endpoint that mints ``reasoning.encrypted_content``. Blobs are sealed to their
     issuer (HTTP 400 ``invalid_encrypted_content``), so stamping lets replay drop foreign blobs after a model switch.
     ``endpoint`` contributes the claiming profile's persisted ``responses_issuer_kind``."""
     endpoint_kind = endpoint.issuer_kind if endpoint is not None else ""
-    for flag, kind in ((is_xai_responses, "xai_responses"), (bool(endpoint_kind), endpoint_kind), (is_codex_backend, "codex_backend")):
+    for flag, kind in ((is_vendorf_responses, "vendorf_responses"), (bool(endpoint_kind), endpoint_kind), (is_codex_backend, "codex_backend")):
         if flag:
             return kind
     if not base_url:
@@ -224,7 +224,7 @@ _RESPONSES_BUILTIN_TOOL_TYPES = {
     "local_shell", "clock",
 }
 
-# Server-side ``*_call`` output items. xAI leaves these ``in_progress`` even when the
+# Server-side ``*_call`` output items. vendorf leaves these ``in_progress`` even when the
 # response is ``completed``, so they must NOT flip the incomplete verdict (else every
 # server-search turn burns 3 fruitless continuation retries).
 _CLIENT_VIDEO_CALL_TYPES = frozenset({"video_metadata_call", "video_read_call"})
@@ -852,7 +852,7 @@ def _tool_output_items(
 
 
 def _chat_messages_to_responses_input(
-    messages: list[dict[str, Any]], *, is_xai_responses: bool = False, drop_replay_item_ids: bool = False,
+    messages: list[dict[str, Any]], *, is_vendorf_responses: bool = False, drop_replay_item_ids: bool = False,
     replay_encrypted_reasoning: bool = True, current_issuer_kind: Optional[str] = None,
     current_issuer_model: Optional[str] = None, native_compaction_eligible: bool = False,
     client_video_read: bool = False,
@@ -863,7 +863,7 @@ def _chat_messages_to_responses_input(
     model, decided by the transport): labelled video groups in user messages become ``input_video_reference``
     parts and stored video calls replay as their original items (``agent.transports.video_read``).
 
-    ``is_xai_responses``: signature compatibility only (xAI DOES replay encrypted reasoning).
+    ``is_vendorf_responses``: signature compatibility only (vendorf DOES replay encrypted reasoning).
     ``replay_encrypted_reasoning``: per-session kill switch, threaded False by
     ``AIAgent._disable_codex_reasoning_replay`` after a repeat ``invalid_encrypted_content`` 400.
     ``drop_replay_item_ids``: drops ``id`` from replayed message items (endpoint quirk ``replay_item_ids=False``).
@@ -874,11 +874,11 @@ def _chat_messages_to_responses_input(
     so without the gate one checkpoint would erase pre-checkpoint history on a model that cannot decrypt it (lossless:
     local history is never truncated).
 
-    Earlier (PR #26644, May 2026) we believed xAI's OAuth/SuperGrok ``/v1/responses`` surface rejected
+    Earlier (PR #26644, May 2026) we believed vendorf's OAuth/SuperVendore ``/v1/responses`` surface rejected
     replayed ``encrypted_content`` reasoning items minted by prior turns, and we stripped them. That
-    decision was wrong — xAI explicitly relies on Hermes threading encrypted reasoning back across turns for
+    decision was wrong — vendorf explicitly relies on Hermes threading encrypted reasoning back across turns for
     cross-turn coherence (the whole point of their partnership integration). We now replay encrypted
-    reasoning on every Responses transport (xAI, native Codex, custom relays) and let xAI tell us explicitly
+    reasoning on every Responses transport (vendorf, native Codex, custom relays) and let vendorf tell us explicitly
     if a specific surface ever rejects a payload.
     Some backends bind these ids to a specific backend "connection" — credential-pool rotation, a gateway
     restart, or routine load-balancer churn between turns all invalidate it — and reject a stale id with HTTP 401
@@ -1005,14 +1005,14 @@ def _chat_messages_to_responses_input(
 
 class ResponsesRouteFlags(NamedTuple):
     """Which special Responses-API route an agent is talking to. Single owner of the
-    codex/xai predicates and the endpoint quirks — every site must call :func:`classify_responses_route`.
+    codex/vendorf predicates and the endpoint quirks — every site must call :func:`classify_responses_route`.
 
     Every site that needs these flags (request kwargs build, preflight estimation, silent- reject hints)
     must call :func:`classify_responses_route` instead of re-implementing the string comparisons inline —
     inline copies drift (backend-identity class: #22548/#70893/#59561/#72468).
     """
     is_codex_backend: bool
-    is_xai_responses: bool
+    is_vendorf_responses: bool
     endpoint: ResponsesEndpointQuirks
 
 
@@ -1027,15 +1027,15 @@ def classify_responses_route(agent: Any) -> ResponsesRouteFlags:
     def _host_is(domain: str) -> bool:
         return hostname == domain or hostname.endswith("." + domain)
     return ResponsesRouteFlags(
-        is_codex_backend=provider == "openai-codex" or (_host_is("chatgpt.com") and "/backend-api/codex" in lower),
-        is_xai_responses=provider in {"xai", "xai-oauth"} or hostname in {"api.x.ai", "cli-chat-proxy.grok.com"},
+        is_codex_backend=provider == "vendorac" or (_host_is("chatgpt.com") and "/backend-api/codex" in lower),
+        is_vendorf_responses=provider in {"vendorf", "vendorf-oauth"} or hostname in {"api.x.ai", "cli-chat-proxy.vendore.com"},
         endpoint=responses_endpoint_quirks(base_url),
     )
 
 
 class NativeReplayRoute(NamedTuple):
     """Everything that can change checkpoint replay without changing the transcript."""
-    is_xai_responses: bool
+    is_vendorf_responses: bool
     drop_replay_item_ids: bool
     replay_encrypted_reasoning: bool
     current_issuer_kind: str
@@ -1054,7 +1054,7 @@ def native_replay_route(agent: Any) -> Optional[NativeReplayRoute]:
     # The wire model may be rewritten per request (fast mode); provenance must match what the transport stamps.
     effective_model = effective_request_overrides(agent).get("model", getattr(agent, "model", None))
     return NativeReplayRoute(
-        is_xai_responses=route["is_xai_responses"],
+        is_vendorf_responses=route["is_vendorf_responses"],
         drop_replay_item_ids=not route["endpoint"].replay_item_ids,
         replay_encrypted_reasoning=bool(getattr(agent, "_codex_reasoning_replay_enabled", True)),
         current_issuer_kind=_classify_responses_issuer(base_url=getattr(agent, "base_url", None), **route),
@@ -1344,8 +1344,8 @@ _DEVELOPER_INSTRUCTIONS_MODEL_RE = re.compile(
 )
 
 
-def _uses_developer_instructions(model: Any, *, is_xai_responses: bool = False) -> bool:
-    if is_xai_responses:
+def _uses_developer_instructions(model: Any, *, is_vendorf_responses: bool = False) -> bool:
+    if is_vendorf_responses:
         return False
     return bool(_DEVELOPER_INSTRUCTIONS_MODEL_RE.search(str(model or "").strip().lower()))
 
@@ -1364,11 +1364,11 @@ def _prepend_developer_instructions(input_items: list[dict[str, Any]], instructi
 
 
 def apply_developer_instructions_if_needed(
-    kwargs: dict[str, Any], model: Any, *, is_xai_responses: bool = False,
+    kwargs: dict[str, Any], model: Any, *, is_vendorf_responses: bool = False,
     system_prompt: Optional[str] = None, keep_instructions: bool = False,
 ) -> None:
     # GPT-6.2+ appends top-level instructions after input and bills them uncached on every step.
-    if not _uses_developer_instructions(model, is_xai_responses=is_xai_responses):
+    if not _uses_developer_instructions(model, is_vendorf_responses=is_vendorf_responses):
         return
     instructions = kwargs.get("instructions") if keep_instructions else kwargs.pop("instructions", None)
     prompt_text = system_prompt if system_prompt is not None else instructions
@@ -1459,7 +1459,7 @@ def _preflight_codex_api_kwargs(
     normalized_headers = {key.strip(): str(value) for key, value in extra_headers.items() if value is not None}
     if normalized_headers:
         normalized["extra_headers"] = normalized_headers
-    # extra_body is verbatim: xAI carries ``prompt_cache_key`` as a body-level
+    # extra_body is verbatim: vendorf carries ``prompt_cache_key`` as a body-level
     # field, and the SDK serializes extra_body without per-field checks.
     extra_body = _optional_dict(api_kwargs, "extra_body")
     if extra_body:
@@ -1471,10 +1471,10 @@ def _preflight_codex_api_kwargs(
         if stream is not True:
             raise ValueError("Codex Responses 'stream' must be true when set.")
         normalized["stream"] = True
-    # Defense-in-depth slash-enum strip for xAI (rejects ``Qwen/Qwen3.5`` enum values);
+    # Defense-in-depth slash-enum strip for vendorf (rejects ``Vendorag/Vendorag3.5`` enum values);
     # gated on the model name because native Codex accepts slashes.
-    is_xai_model = str(api_kwargs.get("model") or "").lower().startswith(("grok-", "x-ai/grok-"))
-    if is_xai_model and normalized.get("tools"):
+    is_vendorf_model = str(api_kwargs.get("model") or "").lower().startswith(("vendore-", "x-ai/vendore-"))
+    if is_vendorf_model and normalized.get("tools"):
         try:
             from tools.schema_sanitizer import strip_slash_enum
             normalized["tools"], _ = strip_slash_enum(normalized["tools"])
@@ -1672,7 +1672,7 @@ def _untrusted_completed_issuers() -> frozenset:
 
     declared = (p.responses_issuer_kind for p in list_providers()
                 if p.responses_issuer_kind and not p.responses_trusts_completed_status)
-    return frozenset({"codex_backend", "xai_responses", *declared})
+    return frozenset({"codex_backend", "vendorf_responses", *declared})
 
 
 def _normalize_codex_response(
@@ -1725,15 +1725,15 @@ def _normalize_codex_response(
             "Leaked snippet: %r", final_text[:300],
         )
         final_text = ""
-    # xAI grok-4.x sometimes puts the final answer inside the reasoning item after a ``<response>`` delimiter; without
+    # vendorf vendore-4.x sometimes puts the final answer inside the reasoning item after a ``<response>`` delimiter; without
     # salvage the reasoning-only rule marks the turn incomplete and every continuation is byte-identical. Promote the tail.
-    if issuer_kind == "xai_responses" and not final_text and not tool_calls and reasoning_parts:
+    if issuer_kind == "vendorf_responses" and not final_text and not tool_calls and reasoning_parts:
         joined_reasoning = "\n\n".join(reasoning_parts)
         marker = joined_reasoning.rfind("<response>")
         salvaged = joined_reasoning[marker + len("<response>"):].split("</response>", 1)[0].strip() if marker != -1 else ""
         if salvaged:
             logger.warning(
-                "xAI response delivered its final answer inside the reasoning channel "
+                "vendorf response delivered its final answer inside the reasoning channel "
                 "(<response> delimiter); promoting %d chars to assistant content.", len(salvaged),
             )
             final_text = salvaged
@@ -1747,7 +1747,7 @@ def _normalize_codex_response(
         # Leaked text must not be replayed as a completed assistant message on the continuation.
         codex_message_items=None if leaked_tool_call_text else (scan.message_items_raw or None),
     )
-    # Reasoning-only: for Codex/xAI (and endpoints declaring ``responses_trusts_completed_status=False``),
+    # Reasoning-only: for Codex/vendorf (and endpoints declaring ``responses_trusts_completed_status=False``),
     # status=completed means "still thinking" → incomplete so the continuation retries. Other backends trust
     # response.status — forcing incomplete there stalls for minutes on a final state.
     reasoning_only = (scan.reasoning_items_raw or reasoning_parts or scan.saw_reasoning_item) and not final_text

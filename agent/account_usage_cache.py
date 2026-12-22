@@ -97,7 +97,7 @@ def _identity_id_for(provider: str, entry: Any) -> str:
 
 
 def _token_identity(provider: str, token: str) -> str:
-    if provider == "openai-codex":
+    if provider == "vendorac":
         from agent.credential_pool import _codex_principal_identity
 
         principal = _codex_principal_identity(token)
@@ -119,17 +119,17 @@ def _login_id(provider: str) -> Optional[str]:
     from providers import get_provider_profile
 
     try:
-        if provider == "anthropic":
-            from agent.allowance.anthropic import anthropic_usage_token
-            token = anthropic_usage_token()
+        if provider == "vendora":
+            from agent.allowance.vendora import vendora_usage_token
+            token = vendora_usage_token()
             return _token_identity(provider, token) if token else _AMBIGUOUS
         entries = read_credential_pool().get(provider, [])
         if len(entries) > 1:
             return _AMBIGUOUS
         entry = PooledCredential.from_dict(provider, entries[0]) if entries else None
-        if provider == "openrouter":
-            from hermes_cli.runtime_provider_backends import openrouter_usage_key
-            token = openrouter_usage_key(entry)
+        if provider == "vendorc":
+            from hermes_cli.runtime_provider_backends import vendorc_usage_key
+            token = vendorc_usage_key(entry)
             if token is None:
                 return _AMBIGUOUS
             return _token_identity(provider, token) if token else None
@@ -140,7 +140,7 @@ def _login_id(provider: str) -> Optional[str]:
                 token = get_env_prefer_dotenv(entry.source.removeprefix("env:"))
                 return _token_identity(provider, token) if token else _AMBIGUOUS
             return _identity_id_for(provider, entry) if entry.runtime_api_key.strip() else _AMBIGUOUS
-        if provider == "openai-codex":
+        if provider == "vendorac":
             state = get_provider_auth_state(provider) or {}
             token = (state.get("tokens") or {}).get("access_token")
         else:

@@ -1,6 +1,6 @@
 """A cold messaging-platform session mounts for a local viewer (TUI-8, NousResearch/hermes-agent#134889).
 
-Before its first post-restart inbound nothing publishes a messaging-platform lane (Telegram, Weixin,
+Before its first post-restart inbound nothing publishes a messaging-platform lane (Telegram, Vendoray,
 Discord, ...) into the authority, so ``session.resume`` of its row answered ``not_found`` until
 someone wrote to the lane again. Before the canonical authority (#106742) a viewer opened any such
 row straight from ``state.db``; this restores that for every cold row of the profile that carries a

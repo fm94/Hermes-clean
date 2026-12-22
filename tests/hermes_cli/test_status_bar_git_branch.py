@@ -9,7 +9,7 @@ from hermes_cli.status_bar_git import current_git_branch
 
 def _make_cli():
     cli_obj = HermesCLI.__new__(HermesCLI)
-    cli_obj.model = "anthropic/claude-sonnet-4-20250514"
+    cli_obj.model = "vendora/vendorb-sonnet-4-20250514"
     cli_obj.session_start = datetime.now() - timedelta(minutes=3)
     cli_obj.conversation_history = [{"role": "user", "content": "hi"}]
     cli_obj.agent = None
@@ -21,9 +21,9 @@ def test_current_git_branch_reads_head_and_worktree_pointer(tmp_path):
     (worktree layout); a non-repo dir yields ''."""
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
-    (repo / ".git" / "HEAD").write_text("ref: refs/heads/minimax-inspired/status-bar-git-branch\n")
+    (repo / ".git" / "HEAD").write_text("ref: refs/heads/vendorak-inspired/status-bar-git-branch\n")
     status_bar_git._cache.clear()
-    assert current_git_branch(str(repo)) == "minimax-inspired/status-bar-git-branch"
+    assert current_git_branch(str(repo)) == "vendorak-inspired/status-bar-git-branch"
 
     # Worktree: .git is a file pointing at a private git dir with its own HEAD.
     private = tmp_path / "gitdir-store"

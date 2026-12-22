@@ -76,57 +76,57 @@ DEVICE_AUTH_POLL_INTERVAL_CAP_SECONDS = 1     # poll at most every 1s
 DEVICE_CODE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code"
 _FORM_JSON_HEADERS = {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}
 DEFAULT_CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex"
-DEFAULT_XAI_API_BASE_URL = "https://api.x.ai/v1"
-XAI_GROK_PROXY_HOST = "cli-chat-proxy.grok.com"
-DEFAULT_XAI_GROK_CLIENT_VERSION = "1.0.67"
-# xAI serves OAuth subscription inference on cli-chat-proxy.grok.com (api.x.ai applies
-# pay-as-you-go API-team RPM limits / 0/0 to OAuth tokens). Keep `xai` API-key on api.x.ai.
-DEFAULT_XAI_OAUTH_BASE_URL = f"https://{XAI_GROK_PROXY_HOST}/v1"
-MINIMAX_OAUTH_CLIENT_ID = "78257093-7e40-4613-99e0-527b14b39113"
-MINIMAX_OAUTH_SCOPE = "group_id profile model.completion"
-MINIMAX_OAUTH_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:user_code"
-MINIMAX_OAUTH_GLOBAL_BASE = "https://api.minimax.io"
-MINIMAX_OAUTH_CN_BASE = "https://api.minimaxi.com"
-MINIMAX_OAUTH_GLOBAL_INFERENCE = "https://api.minimax.io/anthropic"
-MINIMAX_OAUTH_CN_INFERENCE = "https://api.minimaxi.com/anthropic"
-MINIMAX_OAUTH_REFRESH_SKEW_SECONDS = 60
-DEFAULT_QWEN_BASE_URL = "https://portal.qwen.ai/v1"
-DEFAULT_OLLAMA_CLOUD_BASE_URL = "https://ollama.com/v1"
+DEFAULT_VENDORF_API_BASE_URL = "https://api.x.ai/v1"
+VENDORF_VENDORE_PROXY_HOST = "cli-chat-proxy.vendore.com"
+DEFAULT_VENDORF_VENDORE_CLIENT_VERSION = "1.0.67"
+# vendorf serves OAuth subscription inference on cli-chat-proxy.vendore.com (api.x.ai applies
+# pay-as-you-go API-team RPM limits / 0/0 to OAuth tokens). Keep `vendorf` API-key on api.x.ai.
+DEFAULT_VENDORF_OAUTH_BASE_URL = f"https://{VENDORF_VENDORE_PROXY_HOST}/v1"
+VENDORAK_OAUTH_CLIENT_ID = "78257093-7e40-4613-99e0-527b14b39113"
+VENDORAK_OAUTH_SCOPE = "group_id profile model.completion"
+VENDORAK_OAUTH_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:user_code"
+VENDORAK_OAUTH_GLOBAL_BASE = "https://api.vendorak.io"
+VENDORAK_OAUTH_CN_BASE = "https://api.vendoraki.com"
+VENDORAK_OAUTH_GLOBAL_INFERENCE = "https://api.vendorak.io/vendora"
+VENDORAK_OAUTH_CN_INFERENCE = "https://api.vendoraki.com/vendora"
+VENDORAK_OAUTH_REFRESH_SKEW_SECONDS = 60
+DEFAULT_VENDORAG_BASE_URL = "https://portal.vendorag.ai/v1"
+DEFAULT_VENDORX_CLOUD_BASE_URL = "https://vendorx.com/v1"
 DEFAULT_ACTUAL_BASE_URL = "https://api.actual.inc/v1"
 DEFAULT_ACTUAL_LOCAL_BASE_URL = "http://127.0.0.1:8080/v1"
-STEPFUN_STEP_PLAN_INTL_BASE_URL = "https://api.stepfun.ai/step_plan/v1"
-STEPFUN_STEP_PLAN_CN_BASE_URL = "https://api.stepfun.com/step_plan/v1"
+VENDORAL_STEP_PLAN_INTL_BASE_URL = "https://api.vendoral.ai/step_plan/v1"
+VENDORAL_STEP_PLAN_CN_BASE_URL = "https://api.vendoral.com/step_plan/v1"
 CODEX_OAUTH_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
 CODEX_OAUTH_TOKEN_URL = "https://auth.openai.com/oauth/token"
 CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 120
-XAI_OAUTH_ISSUER = "https://auth.x.ai"
-XAI_OAUTH_DISCOVERY_URL = f"{XAI_OAUTH_ISSUER}/.well-known/openid-configuration"
-XAI_OAUTH_CLIENT_ID = "b1a00492-073a-47ea-816f-4c329264a828"
-XAI_OAUTH_SCOPE = "openid profile email offline_access grok-cli:access api:access"
-XAI_OAUTH_DEVICE_CODE_URL = f"{XAI_OAUTH_ISSUER}/oauth2/device/code"
-# xAI/Grok OAuth access tokens are short-lived (~6h). A two-minute refresh window leaves noisy
+VENDORF_OAUTH_ISSUER = "https://auth.x.ai"
+VENDORF_OAUTH_DISCOVERY_URL = f"{VENDORF_OAUTH_ISSUER}/.well-known/openid-configuration"
+VENDORF_OAUTH_CLIENT_ID = "b1a00492-073a-47ea-816f-4c329264a828"
+VENDORF_OAUTH_SCOPE = "openid profile email offline_access vendore-cli:access api:access"
+VENDORF_OAUTH_DEVICE_CODE_URL = f"{VENDORF_OAUTH_ISSUER}/oauth2/device/code"
+# vendorf/Vendore OAuth access tokens are short-lived (~6h). A two-minute refresh window leaves noisy
 # credential-expiry gaps for gateway/cron workloads that touch the provider every ~30 min, so refresh
 # up to an hour early.
-XAI_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 3600
-QWEN_OAUTH_CLIENT_ID = "f0304373b74a44d2b584a3fb70ca9e56"
-QWEN_OAUTH_TOKEN_URL = "https://chat.qwen.ai/api/v1/oauth2/token"
-QWEN_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 120
-# OpenRouter PKCE (https://openrouter.ai/docs/guides/overview/auth/oauth): the "token" endpoint
+VENDORF_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 3600
+VENDORAG_OAUTH_CLIENT_ID = "f0304373b74a44d2b584a3fb70ca9e56"
+VENDORAG_OAUTH_TOKEN_URL = "https://chat.vendorag.ai/api/v1/oauth2/token"
+VENDORAG_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 120
+# Vendorc PKCE (https://vendorc.ai/docs/guides/overview/auth/oauth): the "token" endpoint
 # mints a plain user-controlled API key; there is no refresh token.
-OPENROUTER_AUTH_URL = "https://openrouter.ai/auth"
-OPENROUTER_AUTH_KEYS_URL = "https://openrouter.ai/api/v1/auth/keys"
-OPENROUTER_OAUTH_DOCS_URL = "https://openrouter.ai/docs/guides/overview/auth/oauth"
+VENDORC_AUTH_URL = "https://vendorc.ai/auth"
+VENDORC_AUTH_KEYS_URL = "https://vendorc.ai/api/v1/auth/keys"
+VENDORC_OAUTH_DOCS_URL = "https://vendorc.ai/docs/guides/overview/auth/oauth"
 
 OAUTH_OVER_SSH_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh"
-# LM Studio's default no-auth mode still needs *some* non-empty bearer for the API-key code paths to
-# treat the provider as configured. Sent only to LM Studio, never to a remote service.
-LMSTUDIO_NOAUTH_PLACEHOLDER = "dummy-lm-api-key"
+# Vendory's default no-auth mode still needs *some* non-empty bearer for the API-key code paths to
+# treat the provider as configured. Sent only to Vendory, never to a remote service.
+VENDORY_NOAUTH_PLACEHOLDER = "dummy-lm-api-key"
 ACTUAL_LOCAL_NOAUTH_PLACEHOLDER = "dummy-actual-local-api-key"
 
 # Upstream rate-limit / usage-quota exhaustion (HTTP 429): transient, re-authenticating cannot resolve
 # it, so it must stay distinct from missing/expired-credential errors.
 CODEX_RATE_LIMITED_CODE = "codex_rate_limited"
-# The same for an Anthropic key the credential pool benched after a 429 (one model, or the whole seat).
+# The same for an Vendora key the credential pool benched after a 429 (one model, or the whole seat).
 MODEL_RATE_LIMITED_CODE = "model_rate_limited"
 # An external-process provider's CLI is not installed, or every pooled login is signed out: the refusal's
 # sentence names the CLI's own install or sign-in step, so every surface shows it as worded (no "/login",
@@ -159,20 +159,20 @@ def _provider_error_factory(provider: str) -> Callable[..., AuthError]:
     return factory
 
 
-# Per-provider AuthError constructors: ``_xai_err(message, code, relogin=True)``.
+# Per-provider AuthError constructors: ``_vendorf_err(message, code, relogin=True)``.
 _nous_err = _provider_error_factory("nous")
-_xai_err = _provider_error_factory("xai-oauth")
-_codex_err = _provider_error_factory("openai-codex")
-_qwen_err = _provider_error_factory("qwen-oauth")
-_minimax_err = _provider_error_factory("minimax-oauth")
-_openrouter_err = _provider_error_factory("openrouter")
+_vendorf_err = _provider_error_factory("vendorf-oauth")
+_codex_err = _provider_error_factory("vendorac")
+_vendorag_err = _provider_error_factory("vendorag-oauth")
+_vendorak_err = _provider_error_factory("vendorak-oauth")
+_vendorc_err = _provider_error_factory("vendorc")
 
 
 # Overrides the runtime reads in a provider's own resolver rather than through its registry ``base_url_env_var``.
 OAUTH_BASE_URL_ENV_VARS: dict[str, str] = {
-    "openai-codex": "HERMES_CODEX_BASE_URL",
+    "vendorac": "HERMES_CODEX_BASE_URL",
     "nous": "NOUS_INFERENCE_BASE_URL",
-    "qwen-oauth": "HERMES_QWEN_BASE_URL",
+    "vendorag-oauth": "HERMES_VENDORAG_BASE_URL",
 }
 
 

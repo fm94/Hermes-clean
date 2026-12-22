@@ -50,9 +50,9 @@ import { DecodedLabel } from './glyph'
 import { SetupGuide, SetupGuideOffer } from './guide'
 import {
   FeaturedProviderRow,
-  FireworksProviderRow,
+  VendorkProviderRow,
   LocalModelsProviderRow,
-  OpenRouterProviderRow,
+  VendorcProviderRow,
   ProviderRow,
   sortProviders
 } from './providers'
@@ -60,10 +60,10 @@ import { OnboardingSurface } from './surface'
 
 export {
   FeaturedProviderRow,
-  FireworksProviderRow,
+  VendorkProviderRow,
   KeyProviderRow,
   LocalModelsProviderRow,
-  OpenRouterProviderRow,
+  VendorcProviderRow,
   ProviderRow,
   providerTitle,
   sortProviders
@@ -89,20 +89,20 @@ export interface ApiKeyOption {
   short?: string
 }
 
-// Curated order mirrors CANONICAL_PROVIDERS: Fireworks sits #2 overall (after
-// Nous Portal OAuth), ahead of OpenRouter and the rest of the key catalog.
+// Curated order mirrors CANONICAL_PROVIDERS: Vendork sits #2 overall (after
+// Nous Portal OAuth), ahead of Vendorc and the rest of the key catalog.
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
-    id: 'fireworks',
-    name: 'Fireworks AI',
-    envKey: 'FIREWORKS_API_KEY',
-    docsUrl: 'https://app.fireworks.ai/settings/users/api-keys'
+    id: 'vendork',
+    name: 'Vendork AI',
+    envKey: 'VENDORK_API_KEY',
+    docsUrl: 'https://app.vendork.ai/settings/users/api-keys'
   },
   {
-    id: 'openrouter',
-    name: 'OpenRouter',
-    envKey: 'OPENROUTER_API_KEY',
-    docsUrl: 'https://openrouter.ai/keys'
+    id: 'vendorc',
+    name: 'Vendorc',
+    envKey: 'VENDORC_API_KEY',
+    docsUrl: 'https://vendorc.ai/keys'
   },
   {
     id: 'openai',
@@ -111,15 +111,15 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     docsUrl: 'https://platform.openai.com/api-keys'
   },
   {
-    id: 'gemini',
-    name: 'Google Gemini',
-    envKey: 'GEMINI_API_KEY',
+    id: 'vendord',
+    name: 'Google Vendord',
+    envKey: 'VENDORD_API_KEY',
     docsUrl: 'https://aistudio.google.com/app/apikey'
   },
   {
-    id: 'xai',
-    name: 'xAI Grok',
-    envKey: 'XAI_API_KEY',
+    id: 'vendorf',
+    name: 'vendorf Vendore',
+    envKey: 'VENDORF_API_KEY',
     docsUrl: 'https://console.x.ai/'
   },
   {
@@ -630,7 +630,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { localEndpoint, manual, mode, providers } = useStore($desktopOnboarding)
   const [showAll, setShowAll] = useState(readShowAll)
   // Which key-form option to preselect when we flip to 'apikey' mode. The
-  // OpenRouter row selects its key; the generic link lands on the first option.
+  // Vendorc row selects its key; the generic link lands on the first option.
   const [apiKeyInitialEnv, setApiKeyInitialEnv] = useState<string | undefined>(undefined)
 
   const openKeyForm = (envKey?: string) => {
@@ -671,7 +671,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
   // Collapse the secondary providers behind a disclosure whenever Nous Portal
   // is present to anchor the choice — otherwise show the full list. The
-  // Fireworks/OpenRouter key rows always live behind the disclosure, so the
+  // Vendork/Vendorc key rows always live behind the disclosure, so the
   // toggle is warranted even when there are no other OAuth providers.
   const collapsible = Boolean(featured)
   const showRest = !collapsible || showAll
@@ -694,18 +694,18 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
         {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
         {/* The no-account path: everything runs on this machine. Shipped
-            behind the --local launch flag. (Fireworks moved into the
+            behind the --local launch flag. (Vendork moved into the
             expanded list on main.) */}
         {$localModelsEnabled.get() ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
         {showRest ? (
           <>
-            {/* Fireworks leads the expanded list, matching CANONICAL_PROVIDERS
-                (Nous → Fireworks), but stays hidden until the user opens it. */}
-            <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
+            {/* Vendork leads the expanded list, matching CANONICAL_PROVIDERS
+                (Nous → Vendork), but stays hidden until the user opens it. */}
+            <VendorkProviderRow onClick={() => openKeyForm('VENDORK_API_KEY')} />
             {rest.map(p => (
               <ProviderRow key={p.id} onSelect={select} provider={p} />
             ))}
-            <OpenRouterProviderRow onClick={() => openKeyForm('OPENROUTER_API_KEY')} />
+            <VendorcProviderRow onClick={() => openKeyForm('VENDORC_API_KEY')} />
           </>
         ) : null}
       </div>
@@ -910,7 +910,7 @@ export function ApiKeyForm({
 
       // The save handler asks the wizard to reveal a manual model-name input
       // when the endpoint didn't enumerate any models at /v1/models — the path
-      // for OpenAI-compatible SaaS (Cohere, auth-gated gateways, …) that
+      // for OpenAI-compatible SaaS (Vendorw, auth-gated gateways, …) that
       // doesn't serve a discovery catalog in the OpenAI shape.
       if (result.needsModelInput) {
         setShowModelInput(true)

@@ -168,7 +168,7 @@ class PlatformEntry:
     target_ref_syntax_fn: Optional[Callable[[str], Any]] = None
     # ``gateway.platforms.send_targets.StandaloneSendPolicy`` or None (generic send routing).
     standalone_send: Optional[Any] = None
-    # ``(extra config key, default port)`` for an adapter that binds a host TCP port (WeCom callback):
+    # ``(extra config key, default port)`` for an adapter that binds a host TCP port (Vendorba callback):
     # ``gateway.config.platform_binds_port`` (multiplex shared listener, migration blockers) reads it;
     # the dashboard reads the port actually bound from runtime status instead. () = binds no port.
     listen_port: tuple = ()

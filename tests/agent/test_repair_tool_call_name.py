@@ -1,6 +1,6 @@
 """Tests for AIAgent._repair_tool_call — tool-name normalization.
 
-Regression guard for #14784: Claude-style models sometimes emit
+Regression guard for #14784: Vendorb-style models sometimes emit
 class-like tool-call names (``TodoTool_tool``, ``Patch_tool``,
 ``BrowserClick_tool``, ``PatchTool``). Before the fix they returned
 "Unknown tool" even though the target tool was registered under a
@@ -81,11 +81,11 @@ class TestEdgeCases:
 
 
 
-class TestVolcEngineXmlPollution:
-    """Regression coverage for #33007 — VolcEngine ``api/plan`` endpoint
+class TestVendoratXmlPollution:
+    """Regression coverage for #33007 — Vendorat ``api/plan`` endpoint
     leaks raw XML attribute fragments into ``tool_use.name``.
 
-    Observed in production with the ``anthropic_messages`` API mode:
+    Observed in production with the ``vendora_messages`` API mode:
 
         terminal" parameter="command" string="true
         execute_code" parameter="code" string="true
@@ -131,28 +131,28 @@ class TestVolcEngineXmlPollution:
 
 @pytest.mark.parametrize("name, repaired", [
     ("READ_FILE", "read_file"),
-    ('terminal" parameter="command" string="true', "terminal"),  # #33007 shape, anthropic_messages
+    ('terminal" parameter="command" string="true', "terminal"),  # #33007 shape, vendora_messages
 ])
 def test_repaired_name_reaches_the_native_replay(name, repaired):
     """Signed-thinking turns replay from the ordered sidecars, so the repair must rename them too."""
     import json
 
-    from agent.anthropic_message_convert import _convert_assistant_message
-    from agent.bedrock_adapter import _assistant_blocks
+    from agent.vendora_message_convert import _convert_assistant_message
+    from agent.vendorn_adapter import _assistant_blocks
     from agent.turn_tool_validation import validate_tool_calls
     from run_agent import AIAgent
 
     agent = AIAgent.__new__(AIAgent)
-    agent.provider, agent.model, agent.session_id, agent.tools = "anthropic", "m", "s1", []
+    agent.provider, agent.model, agent.session_id, agent.tools = "vendora", "m", "s1", []
     agent.valid_tool_names = set(VALID)
-    agent.log_prefix, agent._base_url, agent.api_mode = "", "https://api.example.invalid", "anthropic_messages"
+    agent.log_prefix, agent._base_url, agent.api_mode = "", "https://api.example.invalid", "vendora_messages"
     agent._invalid_tool_retries = agent._invalid_json_retries = 0
     agent._vprint = lambda *a, **k: None
     args = {"path": "a.txt"}
     provider_data = {
-        "anthropic_content_blocks": [{"type": "thinking", "thinking": "read it", "signature": "sig"},
+        "vendora_content_blocks": [{"type": "thinking", "thinking": "read it", "signature": "sig"},
                                      {"type": "tool_use", "id": "toolu_1", "name": name, "input": args}],
-        "bedrock_content_blocks": [{"reasoningContent": {"text": "read it", "signature": "sig"}},
+        "vendorn_content_blocks": [{"reasoningContent": {"text": "read it", "signature": "sig"}},
                                    {"toolUse": {"toolUseId": "toolu_1", "name": name, "input": args}}],
     }
     tc = SimpleNamespace(id="toolu_1", type="function",

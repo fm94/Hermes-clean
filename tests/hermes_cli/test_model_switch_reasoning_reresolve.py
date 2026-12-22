@@ -12,8 +12,8 @@ from unittest.mock import patch
 from hermes_cli.cli_model_switch_mixin import CLIModelSwitchMixin
 
 _CFG = {
-    "agent": {"reasoning_effort": "medium", "reasoning_overrides": {"glm-5.3-flash": "high"}},
-    "model": {"provider": "custom:ark", "default": "deepseek-v4-flash"},
+    "agent": {"reasoning_effort": "medium", "reasoning_overrides": {"vendoraj-5.3-flash": "high"}},
+    "model": {"provider": "custom:ark", "default": "vendorad-v4-flash"},
 }
 _MEDIUM = {"enabled": True, "effort": "medium"}
 _HIGH = {"enabled": True, "effort": "high"}
@@ -36,22 +36,22 @@ def test_switch_and_session_restore_re_resolve_effort_before_the_agent_exists():
     import cli as cli_mod
 
     with patch.dict(cli_mod.CLI_CONFIG, _CFG):
-        # /model glm-5.3-flash before the first message: per-model override wins.
-        cli = _cli("deepseek-v4-flash", _MEDIUM)
-        assert CLIModelSwitchMixin._stage_and_swap_model(cli, _result("glm-5.3-flash"), "deepseek-v4-flash")
+        # /model vendoraj-5.3-flash before the first message: per-model override wins.
+        cli = _cli("vendorad-v4-flash", _MEDIUM)
+        assert CLIModelSwitchMixin._stage_and_swap_model(cli, _result("vendoraj-5.3-flash"), "vendorad-v4-flash")
         assert cli.reasoning_config == _HIGH
 
         # Control: switching back to a model without an override lands on the global effort.
-        assert CLIModelSwitchMixin._stage_and_swap_model(cli, _result("deepseek-v4-flash"), "glm-5.3-flash")
+        assert CLIModelSwitchMixin._stage_and_swap_model(cli, _result("vendorad-v4-flash"), "vendoraj-5.3-flash")
         assert cli.reasoning_config == _MEDIUM
 
         # --resume of a session stored on the override model, agent not built yet.
-        cli = _cli("deepseek-v4-flash", _MEDIUM)
+        cli = _cli("vendorad-v4-flash", _MEDIUM)
         CLIModelSwitchMixin._restore_session_model(
-            cli, {"model": "glm-5.3-flash", "model_config": {"gateway_runtime": {
+            cli, {"model": "vendoraj-5.3-flash", "model_config": {"gateway_runtime": {
                 "provider": "custom:ark", "base_url": "https://ark.example/v3", "api_mode": "chat_completions"}}},
             quiet=True)
-        assert cli.model == "glm-5.3-flash"
+        assert cli.model == "vendoraj-5.3-flash"
         assert cli.reasoning_config == _HIGH
 
 
@@ -64,14 +64,14 @@ def test_failed_swap_and_new_session_keep_the_effort_with_the_route():
 
     with patch.dict(cli_mod.CLI_CONFIG, _CFG):
         # A failed in-place swap rolls reasoning_config back with the rest of the CLI route.
-        cli = _cli("deepseek-v4-flash", _MEDIUM, agent=SimpleNamespace(switch_model=_boom))
-        assert not CLIModelSwitchMixin._stage_and_swap_model(cli, _result("glm-5.3-flash"), "deepseek-v4-flash")
-        assert (cli.model, cli.reasoning_config) == ("deepseek-v4-flash", _MEDIUM)
+        cli = _cli("vendorad-v4-flash", _MEDIUM, agent=SimpleNamespace(switch_model=_boom))
+        assert not CLIModelSwitchMixin._stage_and_swap_model(cli, _result("vendoraj-5.3-flash"), "vendorad-v4-flash")
+        assert (cli.model, cli.reasoning_config) == ("vendorad-v4-flash", _MEDIUM)
 
         # /new on a session whose config default carries an override: the default model's effort,
         # not the bare global key, and a /reasoning session override does not carry over.
-        with patch.dict(cli_mod.CLI_CONFIG["model"], {"default": "glm-5.3-flash"}):
-            cli = _cli("glm-5.3-flash", {"enabled": False})
+        with patch.dict(cli_mod.CLI_CONFIG["model"], {"default": "vendoraj-5.3-flash"}):
+            cli = _cli("vendoraj-5.3-flash", {"enabled": False})
             cli.conversation_history, cli.session_id, cli._session_db, cli._pending_title = [], "old", None, None
             cli._resumed, cli._notify_session_boundary = False, lambda *_a, **_k: None
             CLISessionMixin.new_session(cli, silent=True)

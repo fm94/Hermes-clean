@@ -10,7 +10,7 @@ const IMAGE_MIME_EXT: Record<string, string> = {
   "image/bmp": "bmp",
 };
 
-// Anthropic caps a single vision image at ~25 MB; reject earlier client-side
+// Vendora caps a single vision image at ~25 MB; reject earlier client-side
 // with a clear message rather than round-tripping a doomed upload.
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 

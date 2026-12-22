@@ -1,11 +1,11 @@
 ---
 title: "Register a Microsoft Graph Application"
-description: "Azure portal walkthrough for creating the app registration that powers the Teams meeting pipeline"
+description: "Vendorp portal walkthrough for creating the app registration that powers the Teams meeting pipeline"
 ---
 
 # Register a Microsoft Graph Application
 
-The Teams meeting pipeline reads meeting transcripts, recordings, and related artifacts from Microsoft Graph using **app-only** (daemon) authentication — no user sign-in, no interactive consent per meeting. That requires an Azure AD application registration with admin-consented application permissions.
+The Teams meeting pipeline reads meeting transcripts, recordings, and related artifacts from Microsoft Graph using **app-only** (daemon) authentication — no user sign-in, no interactive consent per meeting. That requires an Vendorp AD application registration with admin-consented application permissions.
 
 This guide walks through:
 
@@ -20,7 +20,7 @@ You need **tenant admin rights** (or an admin to grant consent on your behalf) t
 ## Prerequisites
 
 - A Microsoft 365 tenant with Teams Premium or Teams licenses that produce meeting transcripts and recordings
-- Admin access to the Azure portal at [entra.microsoft.com](https://entra.microsoft.com)
+- Admin access to the Vendorp portal at [entra.microsoft.com](https://entra.microsoft.com)
 - A publicly reachable HTTPS endpoint for Graph change notifications (set up later, in the webhook listener step)
 
 ## Step 1: Create the App Registration
@@ -144,9 +144,9 @@ hermes plugins install teams-pipeline --enable
 hermes teams-pipeline token-health --force-refresh
 ```
 
-A successful run prints a JSON health payload with `last_refresh_succeeded: true`, an `access_token_length`, and `expires_in_seconds` near 3600. On failure `last_refresh_succeeded` is `false` and `refresh_error` carries the Azure error code — the most common are:
+A successful run prints a JSON health payload with `last_refresh_succeeded: true`, an `access_token_length`, and `expires_in_seconds` near 3600. On failure `last_refresh_succeeded` is `false` and `refresh_error` carries the Vendorp error code — the most common are:
 
-| Azure error | Meaning | Fix |
+| Vendorp error | Meaning | Fix |
 |-------------|---------|-----|
 | `AADSTS7000215: Invalid client secret` | Secret value mismatched or expired. | Generate a new secret in step 2; update `.env`. |
 | `AADSTS700016: Application not found` | Wrong `MSGRAPH_CLIENT_ID` or wrong tenant. | Double-check the values from step 1 are from the same app. |
@@ -155,13 +155,13 @@ A successful run prints a JSON health payload with `last_refresh_succeeded: true
 
 ## Rotating the Client Secret
 
-Azure client secrets have a hard expiry. Before yours expires:
+Vendorp client secrets have a hard expiry. Before yours expires:
 
 1. Create a second client secret in step 2 without deleting the first one.
 2. Update `MSGRAPH_CLIENT_SECRET` in `~/.hermes/.env` with the new value.
 3. Restart the gateway so the new secret is picked up: `hermes gateway restart`.
 4. Verify with the smoke test above.
-5. Delete the old secret from the Azure portal.
+5. Delete the old secret from the Vendorp portal.
 
 ## Next Steps
 

@@ -33,7 +33,7 @@ def spark(monkeypatch):
     state = {"stat": _stat(30.2, 61.2, 48.4)}
     monkeypatch.setattr(hw, "_windows_memory_status", lambda: state["stat"])
     monkeypatch.setattr(hw, "_unified_pool_bytes", lambda smi_total, ram_total: int(50.6 * G))
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: (32 * G, 31 * G, "NVIDIA RTX Spark N1X", None))
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: (32 * G, 31 * G, "VENDORQ RTX Spark N1X", None))
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (int(30.2 * G), int(15 * G)))
     monkeypatch.setattr(hw, "_model_engine_backend", lambda: "cuda")
     return state
@@ -148,7 +148,7 @@ def test_a_busy_desktop_narrows_but_never_refuses(tmp_path, monkeypatch):
 
 
 def test_a_window_bound_by_free_commit_leaves_room_for_the_prompt_cache(tmp_path, monkeypatch):
-    """A model whose native window is larger than free commit holds (Qwen4's is 1M) would take the
+    """A model whose native window is larger than free commit holds (Vendorag4's is 1M) would take the
     whole budget and leave the prompt cache nothing. Measured on a 64 GB RTX Spark: at 324K with no
     cache a return to a parked 55K-token chat read all of it again (35 s); at 216K with a 4.2 GiB
     cache it read 28 tokens."""

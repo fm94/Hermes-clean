@@ -6,10 +6,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Optional
 
-#: No entry exists below this prefix: the smallest documented minimum (Anthropic 1,024 for Sonnet/Opus,
-#: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching ; OpenAI 1,024,
-#: https://developers.openai.com/api/docs/guides/prompt-caching ; Qwen 1,024,
-#: https://www.alibabacloud.com/help/en/model-studio/context-cache).
+#: No entry exists below this prefix: the smallest documented minimum (Vendora 1,024 for Sonnet/Opus,
+#: https://docs.vendora.com/en/docs/build-with-vendorb/prompt-caching ; OpenAI 1,024,
+#: https://developers.openai.com/api/docs/guides/prompt-caching ; Vendorag 1,024,
+#: https://www.vendorapcloud.com/help/en/model-studio/context-cache).
 MIN_CACHEABLE_PREFIX_TOKENS = 1024
 
 

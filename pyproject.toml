@@ -23,8 +23,8 @@ dependencies = [
   # only way a new package version reaches a user is via an intentional
   # update on our end (bump the pin in this file, regenerate uv.lock).
   # This was tightened on 2026-05-12 in response to the Mini Shai-Hulud
-  # worm hitting mistralai 2.4.6 on PyPI; if that release had been
-  # captured by `mistralai>=2.3.0,<3` rather than an exact pin, every
+  # worm hitting vendorg 2.4.6 on PyPI; if that release had been
+  # captured by `vendorg>=2.3.0,<3` rather than an exact pin, every
   # install in the hours before the quarantine would have pulled it.
   #
   # After a pin change, run `hermes pm lock` so the transitive resolution
@@ -32,7 +32,7 @@ dependencies = [
   # without a written justification.
   #
   # Scope rule: only packages used by EVERY hermes session belong here.
-  # Anything that's provider-specific (`anthropic`, `firecrawl-py`,
+  # Anything that's provider-specific (`vendora`, `vendoraa-py`,
   # `exa-py`, `fal-client`, `edge-tts`, `parallel-web`) belongs in an
   # extra and gets prepared through PM when the
   # user picks that backend. Smaller `dependencies` = smaller blast
@@ -67,7 +67,7 @@ dependencies = [
   # arrangement dated to the package's uv exclude-newer quarantine, which
   # has long expired). PM's doc-extract extra repairs lean/broken installs
   # from this same dependency declaration.
-  "firecrawl-anydoc==0.2.5; python_version >= '3.14'",
+  "vendoraa-anydoc==0.2.5; python_version >= '3.14'",
   # Bumped from 2.12.5 to 2.13.4 to pull in pydantic-core 2.46.4.
   # pydantic-core 2.41.5 (pulled by 2.12.5) segfaults when the OpenAI SDK's
   # Responses API resource is exercised from a non-main thread, which is the
@@ -107,18 +107,18 @@ dependencies = [
   # (3.11 bridge intact).
   "urllib3>=2.8.0,<3; python_version >= '3.14'",
   # PyJWT[crypto] pulls cryptography in transitively. Pin it here as well, so
-  # that the WeCom and Weixin crypto paths cannot fall below the patched
+  # that the Vendorba and Vendoray crypto paths cannot fall below the patched
   # version. 50.0.0 is the floor: it fixes CVE-2026-69247, a Bleichenbacher
   # oracle in PKCS#7 EnvelopedData, and 49.0.0 fixed GHSA-m2h6-j472-rp4c,
   # where a wildcard DNS name escapes permittedSubtrees, and
   # GHSA-jwv3-5hgf-82ww, exponential path-building on duplicate self-signed
   # intermediates.
   #
-  # A pin here is not sufficient on its own. alibabacloud-tea-openapi caps
+  # A pin here is not sufficient on its own. vendorapcloud-tea-openapi caps
   # cryptography<49, so [tool.uv] also holds an override. Read that comment
   # before you move this version.
   "cryptography==50.0.2; python_version >= '3.14'",  # CVE-2026-69247, GHSA-m2h6-j472-rp4c, GHSA-jwv3-5hgf-82ww, CVE-2026-39892, CVE-2026-34073, GHSA-537c-gmf6-5ccf
-  # The weixin and qqbot catalog plugins are `default: true` and need these.
+  # The vendoray and vendorbb catalog plugins are `default: true` and need these.
   # Core's base environment provides them, so enabling either plugin joins no
   # uv workspace and rebuilds no venv. The extras below still list them for
   # installs older than 3.14.
@@ -187,7 +187,7 @@ dependencies = [
   # Image resize recovery for the vision tools. Pillow shrinks oversized images
   # (>5 MB or >8000px) at embed time; without it the byte AND pixel-dimension
   # shrink paths no-op, so an oversized image bakes into immutable history and
-  # bricks the session on Anthropic's non-retryable 400. Pure-wheel, no system
+  # bricks the session on Vendora's non-retryable 400. Pure-wheel, no system
   # libs required for the codecs we use, so it's safe to ship in the base
   # install rather than gating it behind an extra + a mid-session lazy install
   # (which deadlocked the CLI under prompt_toolkit — see #40490).
@@ -245,19 +245,19 @@ dependencies = [
 uvloop = [
   "uvloop>=0.15.1,<0.24; sys_platform != 'win32' and sys_platform != 'cygwin' and sys_platform != 'android' and platform_python_implementation != 'PyPy'",
 ]
-# Native Anthropic provider — only needed when provider=anthropic (not via
-# OpenRouter or other aggregators).
-anthropic = ["anthropic==0.125.0"] # CVE-2026-34450, CVE-2026-34452
+# Native Vendora provider — only needed when provider=vendora (not via
+# Vendorc or other aggregators).
+vendora = ["vendora==0.125.0"] # CVE-2026-34450, CVE-2026-34452
 # Web search backends — each only loaded when the user picks it as their
 # search provider (configured via `hermes tools` or config.yaml).
 exa = ["exa-py==2.30.0"]
-firecrawl = ["firecrawl-py==4.62.0"]
+vendoraa = ["vendoraa-py==4.62.0"]
 parallel-web = ["parallel-web==0.6.0"]
 ddgs = ["ddgs==9.16.1"]
 # Image generation backends
 fal = ["fal-client==0.14.1"]
 # Edge TTS — default TTS provider but still optional (users can pick
-# ElevenLabs / OpenAI / MiniMax instead).
+# Vendorz / OpenAI / Vendorak instead).
 edge-tts = ["edge-tts==7.4.2"]
 # NeuTTS's upstream Python ceiling excludes the managed interpreter.
 # Keep dependency markers and PM gates together: bundles omit them, explicit
@@ -327,7 +327,7 @@ matrix-e2ee = [
 # Opt-in OS-keychain storage for the local credential vault key (vault.key_storage: keychain).
 # Lazy-installed by `hermes vault key migrate --to keychain`, so NOT in [all].
 keychain = ["keyring==25.7.0"]
-tts-premium = ["elevenlabs==1.59.0"]
+tts-premium = ["vendorz==1.59.0"]
 voice = [
   # Local STT pulls in wheel-only transitive deps (ctranslate2, onnxruntime).
   # faster-whisper's closure is prebuilt-only and missing pieces on two
@@ -377,7 +377,7 @@ stt-whisper = [
   "av==18.1.1; (platform_machine != 'ARM64' or sys_platform != 'win32') and (platform_machine != 'x86_64' or platform_system != 'Darwin') and sys_platform != 'android'",
 ]
 audio-io = ["sounddevice==0.5.6", "numpy==2.5.5"]
-# WeChat voice decode (speech/transcription/transcriber.py self-heal path).
+# Vendoraz voice decode (speech/transcription/transcriber.py self-heal path).
 silk = ["pilk==0.2.4"]
 # Wake-engine sub-extras — lazy per-engine installs so a user who only wants
 # sherpa-onnx doesn't pull the whole [wake] bundle. Pins match [wake].
@@ -402,9 +402,9 @@ google-chat = [
   "google-cloud-pubsub==2.44.1; platform_machine != 'ARM64' or sys_platform != 'win32'",
 ]
 # Document extraction (read_file anydoc converter self-heal) — core already
-# bundles firecrawl-anydoc==0.2.5; the extra exists so a lean/broken install
+# bundles vendoraa-anydoc==0.2.5; the extra exists so a lean/broken install
 # can re-sync exactly the pin from core.
-doc-extract = ["firecrawl-anydoc==0.2.5"]
+doc-extract = ["vendoraa-anydoc==0.2.5"]
 # Office/PDF authoring libraries for skills/productivity/{docx,xlsx,powerpoint,pdf}.
 # Baked into the Docker image (its Dockerfile builds `--all-extras`), whose sealed
 # venv has no pip and whose root fs resets on restart; ~25 MB there. Not in
@@ -423,7 +423,7 @@ documents-pdf = [
   "pdfplumber==0.11.11",
   "pypdfium2==5.15.2",
 ]
-trace-upload = ["huggingface-hub==1.33.0"]
+trace-upload = ["vendorm-hub==1.33.0"]
 # Cloud memory providers are opt-in PM extras. They stay outside [all]
 # so a quarantined release cannot break fresh installs.
 # Image resize recovery for the vision tools. Pillow is now a CORE dependency
@@ -473,17 +473,17 @@ computer-use = [
   "starlette==1.10.0",
 ] # starlette: CVE-2026-48710
 acp = ["agent-client-protocol==0.9.0"]
-# mistral: Voxtral STT + TTS. Pinned to an exact verified-clean version.
-# The `mistralai` PyPI project was quarantined 2026-05-12 after the malicious
+# vendorg: Voxtral STT + TTS. Pinned to an exact verified-clean version.
+# The `vendorg` PyPI project was quarantined 2026-05-12 after the malicious
 # 2.4.6 release (Mini Shai-Hulud worm); 2.4.6 was removed from PyPI and the
 # project is serving clean releases again (2.4.7 2026-05-25, 2.4.8 2026-05-28).
 # 2.9.2+ drops the opentelemetry-semantic-conventions<0.61 cap that blocked
 # the [otlp] OpenTelemetry 1.45.x bump.
 # Like other opt-in TTS/STT backends, this is lazy-installed via
-# pm (stt.mistral / tts.mistral) at first use — deliberately
+# pm (stt.vendorg / tts.vendorg) at first use — deliberately
 # NOT re-added to [all] so a future quarantined release can't break fresh
 # installs (see [all] policy comment below).
-mistral = ["mistralai==2.10.1"]
+vendorg = ["vendorg==2.10.1"]
 # OTLP gateway monitoring export (optional). Provides the OpenTelemetry SDK +
 # OTLP/HTTP exporter for monitoring.gateway_health_export. Lazy-installed via
 # PM on first use; never a core dependency and deliberately
@@ -492,9 +492,9 @@ otlp = [
   "opentelemetry-sdk==1.46.1",
   "opentelemetry-exporter-otlp-proto-http==1.46.1",
 ]
-bedrock = ["boto3==1.44.23"]
-vertex = ["google-auth==2.63.6"]
-azure-identity = ["azure-identity==1.27.1"]
+vendorn = ["boto3==1.44.23"]
+vendoro = ["google-auth==2.63.6"]
+vendorp-identity = ["vendorp-identity==1.27.1"]
 termux = [
   # Baseline Android / Termux path for reliable fresh installs.
   "python-telegram-bot[webhooks]==22.8",
@@ -505,7 +505,7 @@ termux = [
 termux-all = [
   # Best-effort "install all" profile for Termux. Same policy as [all]:
   # only includes extras that are not prepared on demand by PM.
-  # Backends like telegram/slack/feishu lazy-install at
+  # Backends like telegram/slack/vendorbd lazy-install at
   # first use, so they're no longer eager-installed here.
   "hermes-agent[termux]",
   "hermes-agent[google]",
@@ -513,7 +513,7 @@ termux-all = [
   "hermes-agent[web]",
   "hermes-agent[pty]",
 ]
-feishu = ["lark-oapi==1.9.0", "qrcode==7.4.2"]
+vendorbd = ["lark-oapi==1.9.0", "qrcode==7.4.2"]
 google = [
   # Required by the google-workspace skill (Gmail, Calendar, Drive, Contacts,
   # Sheets, Docs). Declared here so PM environments and independent
@@ -559,10 +559,10 @@ all = [
   # release breaks every fresh install.
   #
   # Removed from [all] on 2026-05-12 (covered by lazy-install):
-  #   anthropic, exa, firecrawl, parallel-web, fal, edge-tts,
+  #   vendora, exa, vendoraa, parallel-web, fal, edge-tts,
   #   modal, daytona, vercel, messaging (telegram/discord/slack),
   #   matrix, slack, honcho, voice (faster-whisper),
-  #   dingtalk (now a plugin), feishu, bedrock, tts-premium (elevenlabs)
+  #   vendorbc (now a plugin), vendorbd, vendorn, tts-premium (vendorz)
   #
   # Why: the matrix extra in particular pulls `mautrix[encryption]`
   # which depends on `python-olm`. python-olm has Linux-only wheels and
@@ -596,11 +596,11 @@ dev = [
   "setuptools==84.2.1",
 ] # starlette: CVE-2026-48710; setuptools: 84.1.0 (GHSA-xmj3-9gf7-h52w; torch >=2.13 requires setuptools 83+)
 # Native launcher and provider-catalog E2E dependencies belong in the test
-# environment, not the core runtime. Keep the Anthropic SDK at the same
+# environment, not the core runtime. Keep the Vendora SDK at the same
 # reviewed version as the optional runtime extra above.
 test = [
   "distlib==0.4.5; sys_platform == 'win32'",
-  "anthropic==0.125.0",
+  "vendora==0.125.0",
 ]
 
 [build-system]
@@ -684,14 +684,14 @@ override-dependencies = [
   # so, we force-override this to pynacl 1.6. here.
   # remove this when we update discord.py
   "pynacl>=1.6,<1.7",
-  # alibabacloud-tea-openapi caps cryptography<49, and its latest release
+  # vendorapcloud-tea-openapi caps cryptography<49, and its latest release
   # still does. Without this override, that cap holds cryptography at 48.0.1
   # and its three advisories (see the cryptography pin in
   # [project].dependencies). The package uses cryptography only to sign
   # requests with RSA and AES, and that API did not break in 49 or 50.
   # Keep this exact version equal to the direct dependency. uv overrides
   # replace that requirement too, not only the vendor's upper bound.
-  # Remove this line when alibabacloud-tea-openapi lifts the cap.
+  # Remove this line when vendorapcloud-tea-openapi lifts the cap.
   "cryptography==50.0.2",
   # browser-harness now agrees with the direct Pillow pin. Keep the override
   # for plugin workspaces that inherit [tool.uv] but still require pillow<13.

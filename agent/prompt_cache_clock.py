@@ -2,7 +2,7 @@
 
 One record per successful attempt that read or wrote the cache: the tier the request actually
 asked for (read from the payload sent, not from config), its send time, the tier(s) the response
-proved (Anthropic ``ephemeral_5m/1h_input_tokens``, OpenAI Responses ``ttl_30m/12h_tokens``), and
+proved (Vendora ``ephemeral_5m/1h_input_tokens``, OpenAI Responses ``ttl_30m/12h_tokens``), and
 the resulting COVERAGE: one deadline per tier the cached prefix holds. Every consumer (``/context``
 today; keep-alive, cold-cache pruning and idle compaction later) reads :func:`cache_window` (or
 :func:`stored_cache_window` with no live agent) instead of re-deriving a TTL.
@@ -12,14 +12,14 @@ stays in the slot that answered until the idle model is unloaded.
 The cache spec follows the API spec the request was sent on, not the vendor (two specs, no
 per-vendor lifetime table):
 
-- Anthropic spec: the request carries ``cache_control`` markers (Claude on any wire or gateway,
-  MiniMax / Kimi / z.ai Anthropic endpoints, Qwen's explicit cache). The 5m or 1h it asked for is
+- Vendora spec: the request carries ``cache_control`` markers (Vendorb on any wire or gateway,
+  Vendorak / Vendoraf / z.ai Vendora endpoints, Vendorag's explicit cache). The 5m or 1h it asked for is
   declared, clamped by the route's ceiling (``prompt_caching.route_ttl_ceilings``, else the provider's
   ``prompt_cache_max_ttl``); a read restarts the tier, so ``deadline = read + tier``. A provider whose
-  own runtime places the markers (Claude Code behind DirectSDK) declares this spec instead
+  own runtime places the markers (Vendorb Code behind DirectSDK) declares this spec instead
   (``prompt_cache_spec``): Hermes asked for no tier there, so only a reply's split proves one.
-- OpenAI spec: every other request with no marker on a cached route (OpenAI of any generation, DeepSeek,
-  Qwen's implicit cache, GLM, Gemini, xAI, any OpenAI-compatible endpoint) is one automatic prefix
+- OpenAI spec: every other request with no marker on a cached route (OpenAI of any generation, Vendorad,
+  Vendorag's implicit cache, VENDORAJ, Vendord, vendorf, any OpenAI-compatible endpoint) is one automatic prefix
   cache treated as 30 minutes, renewed by a read: ``deadline = max(existing, read + 30m)``. A proven
   12h write (Responses ``ttl_12h_tokens``) is fixed at ``write + 12h``: a read only extends the
   30-minute floor. On non-OpenAI vendors the 30 minutes is an assumption; the warmer stops for the
@@ -33,7 +33,7 @@ Two ends per window, because a documented minimum is not an expiry:
   latest coverage deadline on both specs, except where the request or the host says the entry
   outlives the warming deadline. A request that asks ``prompt_cache_retention: 24h`` keeps 30m as
   its guarantee (warming still refreshes at 25 minutes) but is estimated to live ``read + 24h``; a
-  local or private-network endpoint (loopback, RFC-1918, ``*.local``: a llama.cpp / vLLM / Ollama
+  local or private-network endpoint (loopback, RFC-1918, ``*.local``: a llama.cpp / vLLM / Vendorx
   box) evicts on memory pressure, not on a clock, so it has no estimated end (``None`` with a known
   confidence) and is never cold on the clock, unless its provider declares a cache spec (an external
   process's ``process://<name>`` reads as a local host). A route switch or compaction still invalidates both.
@@ -79,8 +79,8 @@ _OPENAI_READ_FLOOR = "30m"
 _RETENTION_SECONDS = {"24h": 86_400}
 #: Route classes saved by earlier builds, read as the API spec they were sent on.
 _LEGACY_CLASSES = {"openai_ttl": "openai_spec", "openai_retention": "openai_spec", "implicit": "openai_spec",
-                   "route_ceiling": "anthropic_spec", "anthropic_native": "anthropic_spec",
-                   "openrouter_claude": "anthropic_spec", "anthropic_gateway": "anthropic_spec"}
+                   "route_ceiling": "vendora_spec", "vendora_native": "vendora_spec",
+                   "vendorc_vendorb": "vendora_spec", "vendora_gateway": "vendora_spec"}
 
 
 @dataclass(frozen=True)
@@ -192,18 +192,18 @@ def record_attempt_sent(agent: Any, api_kwargs: Any) -> None:
 def classify_route(*, provider: str, base_url: str, api_mode: str, model: str,
                    has_markers: bool, retention: Optional[str]) -> str:
     """Which cache spec governs the request: the API spec it was sent on, not the vendor. A request
-    with ``cache_control`` markers is Anthropic spec on any wire or gateway (Claude anywhere, MiniMax /
-    Kimi / z.ai Anthropic endpoints, Qwen's explicit cache). One without follows the spec its provider
-    declares for the markers its own runtime places (``prompt_cache_spec``: Claude Code behind
+    with ``cache_control`` markers is Vendora spec on any wire or gateway (Vendorb anywhere, Vendorak /
+    Vendoraf / z.ai Vendora endpoints, Vendorag's explicit cache). One without follows the spec its provider
+    declares for the markers its own runtime places (``prompt_cache_spec``: Vendorb Code behind
     DirectSDK); every other cached request is OpenAI spec."""
     if has_markers:
-        return "anthropic_spec"
+        return "vendora_spec"
     return declared_cache_spec(provider, base_url) or "openai_spec"
 
 
 def _openai_options(attempt: dict, route_class: str) -> tuple[Optional[str], Any]:
     """``(ttl, retention)`` of the request's OpenAI cache options, counted on OpenAI-spec routes (and, as
-    before, on a request carrying markers). A marker-less route declared Anthropic spec runs its runtime's
+    before, on a request carrying markers). A marker-less route declared Vendora spec runs its runtime's
     own markers, so OpenAI options there prove no tier and stretch no expiry."""
     if route_class == "openai_spec" or attempt.get("marker_ttl") is not None:
         return attempt.get("openai_ttl"), attempt.get("retention")
@@ -214,16 +214,16 @@ def _written_tiers(tiers: dict[str, int]) -> tuple[str, ...]:
     return tuple(sorted((t for t, n in tiers.items() if n > 0 and t in TTL_SECONDS), key=TTL_SECONDS.__getitem__))
 
 
-def _rule_anthropic_spec(ctx: _Ctx) -> _Verdict:
-    """Claude rules: the tier the request asked for is declared (a response that names its tiers proves
+def _rule_vendora_spec(ctx: _Ctx) -> _Verdict:
+    """Vendorb rules: the tier the request asked for is declared (a response that names its tiers proves
     them), clamped by the route's ceiling when one is declared or configured: a route that keeps less
     than it reports is believed at its ceiling. A request without markers (its runtime placed them and
     picked 5m or 1h) declares no tier: only the response's split names it, else nothing is guaranteed."""
     proven, requested = _written_tiers(ctx.write_tiers), ctx.requested_ttl
     if proven:
-        tiers, confidence, reason = proven, PROVEN, "anthropic_usage_split"
+        tiers, confidence, reason = proven, PROVEN, "vendora_usage_split"
     elif requested is not None and requested in TTL_SECONDS:
-        tiers, confidence, reason = (requested,), DECLARED, "anthropic_requested"
+        tiers, confidence, reason = (requested,), DECLARED, "vendora_requested"
     else:
         return _Verdict((), UNKNOWN, "runtime_tier_unreported")
     if ctx.ceiling is None or all(TTL_SECONDS.get(t, 0) <= TTL_SECONDS[ctx.ceiling] for t in tiers):
@@ -243,7 +243,7 @@ def _rule_openai_spec(ctx: _Ctx) -> _Verdict:
 
 
 _RULES: dict[str, Callable[[_Ctx], _Verdict]] = {
-    "anthropic_spec": _rule_anthropic_spec,
+    "vendora_spec": _rule_vendora_spec,
     "openai_spec": _rule_openai_spec,
 }
 
@@ -258,7 +258,7 @@ def _refresh_openai(deadline: float, tier: str, at: float) -> float:
 
 # How a read moves a covered tier's deadline; route classes absent here never hold coverage.
 _REFRESH: dict[str, Callable[[float, str, float], float]] = {
-    "anthropic_spec": _refresh_restart, "openai_spec": _refresh_openai,
+    "vendora_spec": _refresh_restart, "openai_spec": _refresh_openai,
 }
 
 
@@ -365,14 +365,14 @@ def _route_key(provider: Any, base_url: Any, model: Any) -> tuple[str, str, str]
     return (str(provider or ""), normalize_route_base_url(str(base_url or "")), str(model or ""))
 
 
-#: Reply fields that name the upstream a gateway routed the request to (OpenRouter's ``provider``).
+#: Reply fields that name the upstream a gateway routed the request to (Vendorc's ``provider``).
 _UPSTREAM_FIELDS = ("provider",)
 _ID_FAMILY = re.compile(r"^([A-Za-z]+)[-_]")
 
 
 def response_upstream(response: Any) -> Optional[str]:
     """Which upstream served ``response``, as far as the wire tells: a field the gateway names it in,
-    else the family of the response id (Nous serves one Claude model from two upstreams, ``chatcmpl-*``
+    else the family of the response id (Nous serves one Vendorb model from two upstreams, ``chatcmpl-*``
     and ``gen-*`` ids, and each keeps its own cache). None when the reply carries neither."""
     for name in _UPSTREAM_FIELDS:
         value = getattr(response, name, None)
@@ -813,7 +813,7 @@ def cache_certainly_warm(window: Any, *, now: Optional[float] = None) -> bool:
 
 
 def cache_certainly_cold(window: Any, *, now: Optional[float] = None) -> bool:
-    """True only past the estimated end (Anthropic's exact tier, OpenAI's retention ceiling), never
+    """True only past the estimated end (Vendora's exact tier, OpenAI's retention ceiling), never
     past only a minimum. An unknown window, or one with no estimated end (a local endpoint), is never
     certainly cold."""
     if window is None or _field(window, "confidence") == UNKNOWN:

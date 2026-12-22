@@ -603,7 +603,7 @@ def _serves_profile_prefix(platform_value: str, *, discover: bool) -> bool:
             adapter_cls, _ok = _builtin_adapter_import(spec[0], spec[1], spec[2])
             return _declares(adapter_cls)
     with contextlib.suppress(Exception):
-        # Plugin-shipped adapters (sms, line, teams, feishu, ...) only exist in the registry
+        # Plugin-shipped adapters (sms, line, teams, vendorbd, ...) only exist in the registry
         # after discovery; a bare CLI process has not run it yet.
         if discover:
             from hermes_cli.plugins import discover_plugins

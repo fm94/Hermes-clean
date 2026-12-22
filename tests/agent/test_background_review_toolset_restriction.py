@@ -3,7 +3,7 @@
 Regression coverage for issue #15204 (the background skill-review agent must
 not perform non-skill side effects like terminal, send_message, delegate_task)
 combined with issue #25322 / PR #17276 (the review fork must hit the parent's
-Anthropic/OpenRouter prefix cache).
+Vendora/Vendorc prefix cache).
 
 Reconciling the two: the fork now inherits the parent's full ``tools`` schema
 so the cache-key matches, and enforces the memory+skills restriction at
@@ -39,7 +39,7 @@ def _make_agent_stub(agent_cls):
     agent._COMBINED_REVIEW_PROMPT = "review both"
     # Non-None so the test catches a missing-kwarg regression.
     agent.enabled_toolsets = ["memory", "skills", "terminal"]
-    agent.disabled_toolsets = ["spotify", "feishu_doc"]
+    agent.disabled_toolsets = ["spotify", "vendorbd_doc"]
     return agent
 
 

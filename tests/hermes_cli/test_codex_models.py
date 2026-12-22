@@ -26,10 +26,10 @@ def test_prefixed_codex_hint_does_not_set_offline_default(monkeypatch, tmp_path,
 def test_saved_gpt62_is_not_injected_into_codex_picker(model):
     from hermes_cli.model_switch_providers import _finalize_picker_rows
 
-    for provider in ("openai-codex", "openai-api"):
+    for provider in ("vendorac", "openai-api"):
         rows = [{"slug": provider, "is_current": True, "total_models": 1, "models": ["gpt-6-sol"]}]
         choices = _finalize_picker_rows(rows, {}, model)[0]["models"]
-        assert choices == (["gpt-6-sol"] if provider == "openai-codex" else [model, "gpt-6-sol"])
+        assert choices == (["gpt-6-sol"] if provider == "vendorac" else [model, "gpt-6-sol"])
 
 
 def _codex_jwt(subject: str) -> str:
@@ -103,7 +103,7 @@ def test_retired_chatgpt_codex_slugs_are_never_offered(monkeypatch, tmp_path):
     monkeypatch.setenv("CODEX_HOME", str(tmp_path))
 
     offline = get_codex_model_ids()
-    for picker in (offline, _PROVIDER_MODELS["openai-codex"]):
+    for picker in (offline, _PROVIDER_MODELS["vendorac"]):
         assert retired.isdisjoint(m.removesuffix("-900k") for m in picker)
     assert offline[0] == "gpt-5.6-terra"
 
@@ -113,7 +113,7 @@ def test_retired_chatgpt_codex_slugs_are_never_offered(monkeypatch, tmp_path):
 
     # A saved retired model is not injected back into the shared /model picker row.
     from hermes_cli.model_switch_providers import _finalize_picker_rows
-    rows = [{"slug": "openai-codex", "is_current": True, "total_models": 1, "models": ["gpt-6-sol"]}]
+    rows = [{"slug": "vendorac", "is_current": True, "total_models": 1, "models": ["gpt-6-sol"]}]
     assert _finalize_picker_rows(rows, {}, "gpt-5.5")[0]["models"] == ["gpt-6-sol"]
 
 
@@ -239,7 +239,7 @@ def test_astra_requires_live_codex_account_discovery(monkeypatch, tmp_path):
 
 
 def test_model_command_prompts_to_reuse_or_reauthenticate_codex_session(monkeypatch, capsys):
-    from hermes_cli.model_setup_flows import _model_flow_openai_codex
+    from hermes_cli.model_setup_flows import _model_flow_vendorac
 
     captured = {"login_calls": 0}
     choices = iter(["2"])
@@ -258,7 +258,7 @@ def test_model_command_prompts_to_reuse_or_reauthenticate_codex_session(monkeypa
         captured["login_calls"] += 1
         captured["force_new_login"] = force_new_login
 
-    monkeypatch.setattr("hermes_cli.auth._login_openai_codex", _fake_login)
+    monkeypatch.setattr("hermes_cli.auth._login_vendorac", _fake_login)
     monkeypatch.setattr(
         "hermes_cli.codex_models.get_codex_model_ids",
         lambda access_token=None, **_kw: ["gpt-5.4", "gpt-5.5"],
@@ -268,7 +268,7 @@ def test_model_command_prompts_to_reuse_or_reauthenticate_codex_session(monkeypa
         lambda model_ids, current_model="", **_kwargs: None,
     )
 
-    _model_flow_openai_codex({}, current_model="gpt-5.4")
+    _model_flow_vendorac({}, current_model="gpt-5.4")
 
     assert captured["login_calls"] == 1
     assert captured["force_new_login"] is True
@@ -277,15 +277,15 @@ def test_model_command_prompts_to_reuse_or_reauthenticate_codex_session(monkeypa
 # ── Tests for _normalize_model_for_provider ──────────────────────────
 
 
-def _make_cli(model="anthropic/claude-opus-4.6", **kwargs):
+def _make_cli(model="vendora/vendorb-opus-4.6", **kwargs):
     """Create a HermesCLI with minimal mocking."""
     import cli as _cli_mod
     from cli import HermesCLI
 
     _clean_config = {
         "model": {
-            "default": "anthropic/claude-opus-4.6",
-            "base_url": "https://openrouter.ai/api/v1",
+            "default": "vendora/vendorb-opus-4.6",
+            "base_url": "https://vendorc.ai/api/v1",
             "provider": "auto",
         },
         "display": {"compact": False, "tool_progress": "all", "resume_display": "full"},
@@ -313,18 +313,18 @@ class TestNormalizeModelForProvider:
 
     def test_non_codex_provider_is_noop(self):
         cli = _make_cli(model="gpt-5.4")
-        changed = cli._normalize_model_for_provider("openrouter")
+        changed = cli._normalize_model_for_provider("vendorc")
         assert changed is False
         assert cli.model == "gpt-5.4"
 
 
-    def test_opencode_zen_claude_sets_messages_mode(self):
-        cli = _make_cli(model="opencode-zen/claude-sonnet-4-6")
+    def test_vendorv_zen_vendorb_sets_messages_mode(self):
+        cli = _make_cli(model="vendorv-zen/vendorb-sonnet-4-6")
         cli.api_mode = "chat_completions"
-        changed = cli._normalize_model_for_provider("opencode-zen")
+        changed = cli._normalize_model_for_provider("vendorv-zen")
         assert changed is True
-        assert cli.model == "claude-sonnet-4-6"
-        assert cli.api_mode == "anthropic_messages"
+        assert cli.model == "vendorb-sonnet-4-6"
+        assert cli.api_mode == "vendora_messages"
 
     def test_default_model_replaced(self):
         """No model configured (empty default) gets swapped for codex."""
@@ -353,7 +353,7 @@ class TestNormalizeModelForProvider:
             "hermes_cli.codex_models.get_codex_model_ids",
             return_value=["gpt-5.5", "gpt-5.4"],
         ):
-            changed = cli._normalize_model_for_provider("openai-codex")
+            changed = cli._normalize_model_for_provider("vendorac")
         assert changed is True
         # Uses first from available list
         assert cli.model == "gpt-5.5"

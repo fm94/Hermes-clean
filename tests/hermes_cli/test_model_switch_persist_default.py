@@ -61,10 +61,10 @@ class TestResolvePersistBehavior:
         # env key on restart. Once a default exists, a plain pick is
         # session-only unless --global / persist_switch_by_default.
         with _config({"model": {}}):
-            assert resolve_persist_behavior(False, False, explicit_provider="anthropic") is True
+            assert resolve_persist_behavior(False, False, explicit_provider="vendora") is True
         with _config({"model": ""}):
             assert resolve_persist_behavior(False, False) is True
-        with _config({"model": {"default": "gpt-5.6", "provider": "openai-codex"}}):
+        with _config({"model": {"default": "gpt-5.6", "provider": "vendorac"}}):
             assert resolve_persist_behavior(False, False, explicit_provider="openai-api") is False
             assert resolve_persist_behavior(False, False) is False
             assert resolve_persist_behavior(True, False, explicit_provider="openai-api") is True

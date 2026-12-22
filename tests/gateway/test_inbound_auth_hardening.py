@@ -1,6 +1,6 @@
 """Inbound webhook/callback auth: every remote-supplied secret or signature goes through a
 timing-safe compare that fails closed on hostile input. (The signed-timestamp replay-window cases left
-core with the Feishu and WeCom adapters; their plugins test them.)"""
+core with the Vendorbd and Vendorba adapters; their plugins test them.)"""
 
 import asyncio
 import hmac

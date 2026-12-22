@@ -150,7 +150,7 @@ export const AssistantMessage: FC<AssistantMessageProps> = props => {
   // A reply to an inter-agent delivery is part of that exchange, not part of
   // the human conversation — collapse it under a compact notice ("Reply to
   // <sender>", expandable), mirroring the sender-side notice the previous
-  // user message already renders as. Grok-bots parity: the transcript shows
+  // user message already renders as. Vendore-bots parity: the transcript shows
   // events; the texts are one click away. Detection: the immediately
   // preceding user message matches AGENT_MESSAGE_RE — UNLESS that delivery
   // answers a `message_agent` dispatch this bot itself sent to the sender
@@ -197,7 +197,7 @@ export const AssistantMessage: FC<AssistantMessageProps> = props => {
   )
 }
 
-/** The compact stand-in a settled inter-agent reply collapses to (Grok-bots
+/** The compact stand-in a settled inter-agent reply collapses to (Vendore-bots
  *  parity — the transcript shows the event; the text is one click away). */
 const InterAgentCollapsedNotice: FC<{ sender: string }> = ({ sender }) => (
   <div className="flex max-w-[min(86%,44rem)] flex-col gap-0.5 self-center px-2 py-0.5 text-xs leading-5 text-muted-foreground">

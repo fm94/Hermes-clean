@@ -1,4 +1,4 @@
-"""Anthropic prompt caching strategy and session TTL resolution.
+"""Vendora prompt caching strategy and session TTL resolution.
 
 Default layout: 4 cache_control breakpoints — the static system prefix, the end of the
 system prompt, and the last 2 non-system messages (without a static prefix: one system
@@ -25,7 +25,7 @@ class PromptCachePlan:
 def envelope_tool_part_cache_markers_supported(provider: str | None, base_url: str | None) -> bool:
     """Whether the envelope-layout route honors part-level markers on role:tool.
 
-    OpenRouter/Nous Portal relocate a part-level ``cache_control`` onto the ``tool_result``
+    Vendorc/Nous Portal relocate a part-level ``cache_control`` onto the ``tool_result``
     block; LiteLLM-style proxies copy parts verbatim, so it lands at ``tool_result.content[0]``
     (non-retryable 400). There, role:tool carries no part markers and the budget reallocates.
     """
@@ -56,20 +56,20 @@ def _text_part(text: str, cache_marker: dict | None = None) -> dict:
     return part
 
 
-def _apply_cache_marker(msg: dict, cache_marker: dict, native_anthropic: bool = False,
+def _apply_cache_marker(msg: dict, cache_marker: dict, native_vendora: bool = False,
                         tool_part_markers: bool = True) -> None:
     """Add cache_control to a single message, handling all format variations."""
     role = msg.get("role", "")
     content = msg.get("content")
 
-    if role == "tool" and not native_anthropic and not tool_part_markers:
+    if role == "tool" and not native_vendora and not tool_part_markers:
         # LiteLLM-style envelope: a part marker → tool_result.content[0] → non-retryable 400.
         return
-    if (role == "tool" and native_anthropic) or content is None or content == "":
+    if (role == "tool" and native_vendora) or content is None or content == "":
         # Native role:tool: top-level marker, the adapter moves it inside tool_result. Empty
-        # content: no part can carry it, and OpenRouter rejects a top-level marker on role:tool
+        # content: no part can carry it, and Vendorc rejects a top-level marker on role:tool
         # (silent hang) and ignores it on empty assistant turns — skip those on the envelope.
-        if not (role in ("tool", "assistant") and not native_anthropic):
+        if not (role in ("tool", "assistant") and not native_vendora):
             msg["cache_control"] = cache_marker
     elif isinstance(content, str):
         # Builder-declared boundary: the scaffold carries the breakpoint and the volatile tail
@@ -103,14 +103,14 @@ def _split_unmarked_scaffolds(messages: list[dict[str, Any]]) -> None:
             messages[i] = {**msg, "content": parts}
 
 
-def _can_carry_marker(msg: dict, native_anthropic: bool, tool_part_markers: bool = True) -> bool:
+def _can_carry_marker(msg: dict, native_vendora: bool, tool_part_markers: bool = True) -> bool:
     """True if a marker on this message is actually honored by the provider.
 
-    Native Anthropic honors every message; the envelope layout only honors markers inside
+    Native Vendora honors every message; the envelope layout only honors markers inside
     content parts (empty content wastes a breakpoint) and ``tool_part_markers=False`` excludes
     role:tool too (400). Must agree with :func:`_apply_cache_marker` (marks the LAST part).
     """
-    if native_anthropic:
+    if native_vendora:
         return True
     if msg.get("role") == "tool" and not tool_part_markers:
         return False
@@ -123,19 +123,19 @@ def _build_marker(ttl: str) -> dict[str, str]:
     return {"type": "ephemeral", "ttl": "1h"} if ttl == "1h" else {"type": "ephemeral"}
 
 
-# Alibaba-family providers (Qwen routes): five-minute context cache, 1h tier rejected. Shared
-# with agent_runtime_helpers.anthropic_prompt_cache_policy so the opt-in and the TTL clamp
+# Vendorap-family providers (Vendorag routes): five-minute context cache, 1h tier rejected. Shared
+# with agent_runtime_helpers.vendora_prompt_cache_policy so the opt-in and the TTL clamp
 # never desync. Do NOT narrow this set to extend a TTL — narrowing DISABLES caching.
-ALIBABA_FAMILY_PROVIDERS = frozenset({"opencode", "opencode-go", "opencode-zen", "alibaba"})
+VENDORAP_FAMILY_PROVIDERS = frozenset({"vendorv", "vendorv-go", "vendorv-zen", "vendorap"})
 
-# 1h-tier ALLOW-list: only routes wire-measured to retain a 1h marker. Other opencode routes
-# are UNMEASURED, not known-bad (opencode-go's `ephemeral_5m_input_tokens` label is not
+# 1h-tier ALLOW-list: only routes wire-measured to retain a 1h marker. Other vendorv routes
+# are UNMEASURED, not known-bad (vendorv-go's `ephemeral_5m_input_tokens` label is not
 # evidence of the retention window).
-MEASURED_1H_PROVIDERS = frozenset({"opencode-go"})
+MEASURED_1H_PROVIDERS = frozenset({"vendorv-go"})
 
 # Models measured to ignore the 1h tier on a MEASURED_1H_PROVIDERS route; consulted only
 # there (the same model on its own endpoint is a separate route).
-NO_1H_TIER_MODELS = frozenset({"minimax-m2.5"})
+NO_1H_TIER_MODELS = frozenset({"vendorak-m2.5"})
 
 
 def _flat_model(model: str) -> str:
@@ -143,9 +143,9 @@ def _flat_model(model: str) -> str:
     return (model or "").strip().rsplit("/", 1)[-1].lower()
 
 
-def is_qwen_model(model: str) -> bool:
-    """True when ``model`` names a Qwen-family model (shared with anthropic_prompt_cache_policy)."""
-    return "qwen" in (model or "").lower()
+def is_vendorag_model(model: str) -> bool:
+    """True when ``model`` names a Vendorag-family model (shared with vendora_prompt_cache_policy)."""
+    return "vendorag" in (model or "").lower()
 
 
 # ``prompt_caching.cache_ttl: auto`` picks the tier by who paces the session. The 1h tier
@@ -209,9 +209,9 @@ def effective_cache_ttl(ttl: str | None, *, model: str = "", provider: str = "",
                         auto: bool = False) -> str:
     """Clamp a requested cache TTL to what the destination route supports (``None`` → ``5m``).
 
-    Qwen/Alibaba routes drop ``1h`` (→ ``5m``) except on ``MEASURED_1H_PROVIDERS`` minus
-    ``NO_1H_TIER_MODELS``; that check runs BEFORE the generic Qwen clamp, which would swallow it.
-    Bedrock keeps auto on 5m for legacy models; an explicit 1h pin is preserved.
+    Vendorag/Vendorap routes drop ``1h`` (→ ``5m``) except on ``MEASURED_1H_PROVIDERS`` minus
+    ``NO_1H_TIER_MODELS``; that check runs BEFORE the generic Vendorag clamp, which would swallow it.
+    Vendorn keeps auto on 5m for legacy models; an explicit 1h pin is preserved.
     Then the route's declared ceiling (:func:`route_ttl_ceiling`) applies to that result on every
     path: the prompt-cache clock reads the same helper, so what Hermes asks for and what it
     believes never disagree.
@@ -219,22 +219,22 @@ def effective_cache_ttl(ttl: str | None, *, model: str = "", provider: str = "",
     if ttl != "1h":
         return ttl or "5m"
     provider_lower = (provider or "").lower()
-    if auto and provider_lower == "bedrock":
+    if auto and provider_lower == "vendorn":
         return "5m"
     if provider_lower in MEASURED_1H_PROVIDERS:
         clamped = "5m" if _flat_model(model) in NO_1H_TIER_MODELS else "1h"
     elif _catalog_route(provider, base_url):
         clamped = "1h"  # the catalog route's own ceiling decides, not the model family
     else:
-        clamped = "5m" if is_qwen_model(model) or provider_lower in ALIBABA_FAMILY_PROVIDERS else "1h"
+        clamped = "5m" if is_vendorag_model(model) or provider_lower in VENDORAP_FAMILY_PROVIDERS else "1h"
     return "5m" if clamped == "5m" or route_ttl_ceiling(provider, base_url) == "5m" else "1h"
 
 
-# Seconds per tier name: Anthropic markers (5m/1h), OpenAI GPT-5.6+ ``prompt_cache_options.ttl`` (30m/12h).
+# Seconds per tier name: Vendora markers (5m/1h), OpenAI GPT-5.6+ ``prompt_cache_options.ttl`` (30m/12h).
 TTL_SECONDS = {"5m": 300, "30m": 1800, "1h": 3600, "12h": 43200}
 _CEILING_TIERS = ("5m", "1h")
 #: The prompt-cache clock's specs a provider profile may declare (``prompt_cache_spec``).
-_CACHE_SPECS = ("anthropic_spec", "openai_spec")
+_CACHE_SPECS = ("vendora_spec", "openai_spec")
 
 
 def _route_names(provider: str, base_url: str) -> list[str]:
@@ -318,7 +318,7 @@ def route_ttl_ceiling(provider: str, base_url: str = "") -> str | None:
 def declared_cache_spec(provider: str, base_url: str = "") -> str | None:
     """The prompt-cache spec the route's provider profile declares (``prompt_cache_spec``), or None.
 
-    A runtime that places its own cache markers (Claude Code behind an external-process provider)
+    A runtime that places its own cache markers (Vendorb Code behind an external-process provider)
     sends Hermes' payload without any, so the payload cannot tell the clock which spec governs it.
     Read per call: a plugin that must also load on older cores assigns the field after construction.
     """
@@ -333,7 +333,7 @@ def declared_cache_spec(provider: str, base_url: str = "") -> str | None:
 
 def _apply_system_cache_markers(
     message: dict, cache_marker: dict, static_system_prefix: str | None, *,
-    native_anthropic: bool, mark_suffix: bool = True, fallback_to_whole: bool = True,
+    native_vendora: bool, mark_suffix: bool = True, fallback_to_whole: bool = True,
     session_system_prompt: str | None = None, mark_session_end: bool = True,
 ) -> int:
     """Mark the static system prefix (and optionally the full prompt); returns markers applied.
@@ -366,7 +366,7 @@ def _apply_system_cache_markers(
             return 2 if mark_suffix else 1
     elif not fallback_to_whole:
         return 0
-    _apply_cache_marker(message, cache_marker, native_anthropic=native_anthropic)
+    _apply_cache_marker(message, cache_marker, native_vendora=native_vendora)
     return 1
 
 
@@ -374,11 +374,11 @@ def _has_part_marker(content: Any) -> bool:
     return isinstance(content, list) and any(isinstance(part, dict) and "cache_control" in part for part in content)
 
 
-def strip_anthropic_cache_control(api_messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def strip_vendora_cache_control(api_messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Remove ``cache_control`` markers and undo decoration-produced list shapes (in place).
 
     Used before re-decorating after a mid-turn failover. Flattening to a string is restricted
-    to the exact shapes :func:`apply_anthropic_cache_control` produces from string content
+    to the exact shapes :func:`apply_vendora_cache_control` produces from string content
     (single text part, two- or three-part system split, two-part skill split) so the ``""``-join is
     byte-exact. Marker removal is copy-on-write on part dicts: parts can alias caller-held
     lists and stripping must never rewrite the stored transcript.
@@ -430,12 +430,12 @@ def _strip_prior_decoration(messages: list[dict[str, Any]]) -> list[dict[str, An
     """
     for i, msg in enumerate(messages):
         if isinstance(msg, dict) and ("cache_control" in msg or isinstance(msg.get("content"), list)):
-            messages[i] = strip_anthropic_cache_control([dict(msg)])[0]
+            messages[i] = strip_vendora_cache_control([dict(msg)])[0]
     return messages
 
 
-def strip_anthropic_tool_cache_control(tools: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
-    """Return copied tools without request-local Anthropic cache markers."""
+def strip_vendora_tool_cache_control(tools: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Return copied tools without request-local Vendora cache markers."""
     cleaned = copy.deepcopy(tools or [])
     for tool in cleaned:
         if isinstance(tool, dict):
@@ -449,7 +449,7 @@ def _count_cache_markers(messages: list[dict[str, Any]], tools: list[dict[str, A
     return sum(1 for item in [*messages, *parts, *tools] if isinstance(item, dict) and "cache_control" in item)
 
 
-def _completed_transaction_endpoint_indexes(messages: list[dict[str, Any]], *, native_anthropic: bool) -> list[int]:
+def _completed_transaction_endpoint_indexes(messages: list[dict[str, Any]], *, native_vendora: bool) -> list[int]:
     """Select legal ends of completed tool runs and ordinary turns."""
 
     def _tool_run_end(start: int) -> int:
@@ -469,7 +469,7 @@ def _completed_transaction_endpoint_indexes(messages: list[dict[str, Any]], *, n
 
         if role == "assistant" and message.get("tool_calls"):
             result_end = _tool_run_end(index + 1)
-            if result_end > index + 1 and _can_carry_marker(messages[result_end - 1], native_anthropic):
+            if result_end > index + 1 and _can_carry_marker(messages[result_end - 1], native_vendora):
                 endpoints.append(result_end - 1)
             index = result_end
             continue
@@ -480,7 +480,7 @@ def _completed_transaction_endpoint_indexes(messages: list[dict[str, Any]], *, n
 
         open_turn = (role == "user" and index + 1 < len(messages)) or (
             role == "assistant" and message.get("content") in (None, ""))
-        if not open_turn and _can_carry_marker(message, native_anthropic):
+        if not open_turn and _can_carry_marker(message, native_vendora):
             endpoints.append(index)
         index += 1
     return endpoints
@@ -488,17 +488,17 @@ def _completed_transaction_endpoint_indexes(messages: list[dict[str, Any]], *, n
 
 def build_prompt_cache_plan(
     api_messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None, *,
-    cache_ttl: str = "5m", native_anthropic: bool = False, static_system_prefix: str | None = None,
+    cache_ttl: str = "5m", native_vendora: bool = False, static_system_prefix: str | None = None,
     direct_native_tool_cache: bool = False, tool_part_markers: bool = True,
     session_system_prompt: str | None = None,
 ) -> PromptCachePlan:
     """Build copy-on-write cache sections for one resolved request destination
     (``tool_part_markers=False`` keeps markers off role:tool parts on LiteLLM-style routes)."""
-    planned_tools = strip_anthropic_tool_cache_control(tools)
+    planned_tools = strip_vendora_tool_cache_control(tools)
     if not direct_native_tool_cache or not planned_tools:
-        # apply_anthropic_cache_control re-canonicalises prior decoration itself.
-        planned_messages = apply_anthropic_cache_control(
-            list(api_messages or []), cache_ttl=cache_ttl, native_anthropic=native_anthropic,
+        # apply_vendora_cache_control re-canonicalises prior decoration itself.
+        planned_messages = apply_vendora_cache_control(
+            list(api_messages or []), cache_ttl=cache_ttl, native_vendora=native_vendora,
             static_system_prefix=static_system_prefix, tool_part_markers=tool_part_markers,
             session_system_prompt=session_system_prompt)
         return PromptCachePlan(messages=planned_messages, tools=planned_tools)
@@ -510,22 +510,22 @@ def build_prompt_cache_plan(
         # volatile suffix's budget is spent on the tools array.
         messages[0] = copy.deepcopy(messages[0])
         _apply_system_cache_markers(messages[0], marker, static_system_prefix,
-                                    native_anthropic=True, mark_suffix=False, fallback_to_whole=False)
+                                    native_vendora=True, mark_suffix=False, fallback_to_whole=False)
     planned_tools[-1]["cache_control"] = dict(marker)
-    for endpoint in _completed_transaction_endpoint_indexes(messages, native_anthropic=True)[-2:]:
+    for endpoint in _completed_transaction_endpoint_indexes(messages, native_vendora=True)[-2:]:
         messages[endpoint] = copy.deepcopy(messages[endpoint])
-        _apply_cache_marker(messages[endpoint], marker, native_anthropic=True)
+        _apply_cache_marker(messages[endpoint], marker, native_vendora=True)
     _split_unmarked_scaffolds(messages)
 
     return PromptCachePlan(messages=messages, tools=planned_tools)
 
 
-def apply_anthropic_cache_control(
-    api_messages: list[dict[str, Any]], cache_ttl: str = "5m", native_anthropic: bool = False,
+def apply_vendora_cache_control(
+    api_messages: list[dict[str, Any]], cache_ttl: str = "5m", native_vendora: bool = False,
     static_system_prefix: str | None = None, tool_part_markers: bool = True,
     session_system_prompt: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Apply Anthropic cache-control markers to API messages.
+    """Apply Vendora cache-control markers to API messages.
 
     With a matching ``static_system_prefix`` the prefix and full system prompt each get a
     marker and the remaining two go to the latest cacheable non-system messages; otherwise
@@ -541,18 +541,18 @@ def apply_anthropic_cache_control(
     marker = _build_marker(cache_ttl)
 
     non_sys = [i for i, m in enumerate(messages) if m.get("role") != "system"
-               and _can_carry_marker(m, native_anthropic=native_anthropic, tool_part_markers=tool_part_markers)]
+               and _can_carry_marker(m, native_vendora=native_vendora, tool_part_markers=tool_part_markers)]
     breakpoints_used = 0
     if messages[0].get("role") == "system":
         messages[0] = copy.deepcopy(messages[0])
         # The session-prompt boundary takes the breakpoint a first call has spare (it has a single
         # message to mark): that write is what lets a session with a different tail read the index.
         breakpoints_used = _apply_system_cache_markers(
-            messages[0], marker, static_system_prefix, native_anthropic=native_anthropic,
+            messages[0], marker, static_system_prefix, native_vendora=native_vendora,
             session_system_prompt=session_system_prompt, mark_session_end=len(non_sys) < 2)
     for idx in non_sys[-(4 - breakpoints_used):]:
         messages[idx] = copy.deepcopy(messages[idx])
-        _apply_cache_marker(messages[idx], marker, native_anthropic=native_anthropic, tool_part_markers=tool_part_markers)
+        _apply_cache_marker(messages[idx], marker, native_vendora=native_vendora, tool_part_markers=tool_part_markers)
     _split_unmarked_scaffolds(messages)
 
     return messages

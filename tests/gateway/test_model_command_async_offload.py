@@ -42,7 +42,7 @@ def _isolated_config(tmp_path, monkeypatch):
 
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
-    (hermes_home / "config.yaml").write_text("model:\n  default: gpt-x\n  provider: openrouter\nproviders: {}\n", encoding="utf-8")
+    (hermes_home / "config.yaml").write_text("model:\n  default: gpt-x\n  provider: vendorc\nproviders: {}\n", encoding="utf-8")
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     return hermes_home
@@ -81,7 +81,7 @@ async def test_picker_path_runs_provider_listing_off_the_event_loop(_isolated_co
 
     def _fake_list_picker_providers(**kwargs):
         listing_threads.append(threading.get_ident())
-        return [{"slug": "openrouter", "name": "OpenRouter", "is_current": True,
+        return [{"slug": "vendorc", "name": "Vendorc", "is_current": True,
                  "models": ["gpt-x"], "total_models": 1}]
 
     monkeypatch.setattr("hermes_cli.model_switch_providers.list_picker_providers", _fake_list_picker_providers)
@@ -106,7 +106,7 @@ async def test_picker_path_lists_cache_only_and_probes_only_the_current_custom_e
 
     def _fake_list_picker_providers(**kwargs):
         seen.append(kwargs)
-        return [{"slug": "openrouter", "name": "OpenRouter", "is_current": True,
+        return [{"slug": "vendorc", "name": "Vendorc", "is_current": True,
                  "models": ["gpt-x"], "total_models": 1}]
 
     monkeypatch.setattr("hermes_cli.model_switch_providers.list_picker_providers", _fake_list_picker_providers)

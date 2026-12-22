@@ -12,36 +12,36 @@ def _normalize(config, provider, model="vendor/model-a"):
 
 def test_providers_block_keeps_declared_bare_slug():
     result = _normalize(
-        {"providers": {"commandcode": {"base_url": "http://localhost:55990/v1"}}},
-        "commandcode",
+        {"providers": {"vendorbn": {"base_url": "http://localhost:55990/v1"}}},
+        "vendorbn",
     )
 
-    assert result == ("commandcode", "vendor/model-a")
+    assert result == ("vendorbn", "vendor/model-a")
 
 
 def test_custom_provider_name_canonicalizes_to_durable_slug():
     config = {
         "custom_providers": [
-            {"name": "US Azure", "base_url": "http://localhost:18025/v1"}
+            {"name": "US Vendorp", "base_url": "http://localhost:18025/v1"}
         ]
     }
 
-    assert _normalize(config, "US Azure") == ("custom:us-azure", "vendor/model-a")
-    assert _normalize(config, "custom:us-azure") == (
-        "custom:us-azure",
+    assert _normalize(config, "US Vendorp") == ("custom:us-vendorp", "vendor/model-a")
+    assert _normalize(config, "custom:us-vendorp") == (
+        "custom:us-vendorp",
         "vendor/model-a",
     )
 
 
 def test_unknown_vendor_still_uses_aggregator_fallback():
-    with patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"):
+    with patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "vendorc"):
         assert _normalize({}, "unconfigured-vendor") == (
-            "openrouter",
+            "vendorc",
             "vendor/model-a",
         )
 
 
-def test_unknown_vendor_without_openrouter_key_is_not_reassigned():
+def test_unknown_vendor_without_vendorc_key_is_not_reassigned():
     """No key for the guessed aggregator → keep the pair as sent instead of persisting a provider
     the user never selected."""
     with patch("hermes_cli.models_detect.provider_has_credentials", lambda p: False):

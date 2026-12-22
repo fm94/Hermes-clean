@@ -36,7 +36,7 @@ class TestGetSubprocessHome:
 
 
     def test_host_auto_keeps_real_home_when_profile_home_exists(self, tmp_path, monkeypatch):
-        """Host installs should not hide real ~/.ssh, ~/.gitconfig, ~/.azure, etc."""
+        """Host installs should not hide real ~/.ssh, ~/.gitconfig, ~/.vendorp, etc."""
         self._host_mode(monkeypatch)
         real_home = tmp_path / "real-home"
         hermes_home = real_home / ".hermes" / "profiles" / "coder"

@@ -111,8 +111,8 @@ async def test_a_watched_change_repaints_a_secondary_profiles_messaging_chat_wit
     from tui_gateway import server
 
     root, beta = tmp_path / 'root', tmp_path / 'root' / 'profiles' / 'beta'
-    for home, model, provider, mode in ((root, 'launch-model', 'anthropic', 'smart'),
-                                        (beta, 'beta-model', 'openrouter', 'off')):
+    for home, model, provider, mode in ((root, 'launch-model', 'vendora', 'smart'),
+                                        (beta, 'beta-model', 'vendorc', 'off')):
         home.mkdir(parents=True)
         (home / 'config.yaml').write_text(yaml.safe_dump({
             'model': {'default': model, 'provider': provider}, 'approvals': {'mode': mode}}))
@@ -144,7 +144,7 @@ async def test_a_watched_change_repaints_a_secondary_profiles_messaging_chat_wit
         await _watch_pass()
         infos = [(sid, payload.get('approval_mode'), payload.get('model'), payload.get('provider'))
                  for sid, kind, payload in published if kind == 'session.info']
-        assert infos == [(ref.session_id, 'manual', 'beta-model', 'openrouter')]  # not the launch profile's route
+        assert infos == [(ref.session_id, 'manual', 'beta-model', 'vendorc')]  # not the launch profile's route
     finally:
         for authority in authorities.values():
             if (store := getattr(authority, 'store_reference', None)) is not None:

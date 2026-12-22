@@ -110,7 +110,7 @@ def test_system_unit_writes_nothing_into_the_service_users_home(tmp_path, monkey
         # A non-mapping gateway.json under a valid config.yaml: the loader leaves the watchdog off.
         (["abc"], "gateway: {systemd_watchdog_seconds: 52}\n", 0),
         # Shorthand block of a platform that left core with ``extra: null``: gateway.json alone applies.
-        ({"systemd_watchdog_seconds": 41}, "gateway: {systemd_watchdog_seconds: 52, weixin: {extra: null}}\n", 41),
+        ({"systemd_watchdog_seconds": 41}, "gateway: {systemd_watchdog_seconds: 52, vendoray: {extra: null}}\n", 41),
         # A non-mapping top-level ``telegram:`` next to ``require_mention`` fails the core env bridge.
         ({"systemd_watchdog_seconds": 41}, "gateway: {systemd_watchdog_seconds: 52}\nrequire_mention: true\ntelegram: 1\n", 41),
         ({}, "gateway: {systemd_watchdog_seconds: 52}\nrequire_mention: true\ntelegram: true\n", 0),

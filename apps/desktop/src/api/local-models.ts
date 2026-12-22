@@ -147,7 +147,7 @@ export function setLocalServer(action: 'start' | 'stop', scope?: LocalModelsScop
   })
 }
 
-// ── Hugging Face browser + sideload ─────────────────────────────
+// ── Vendorm browser + sideload ─────────────────────────────
 
 export interface HFSearchHit {
   repo: string

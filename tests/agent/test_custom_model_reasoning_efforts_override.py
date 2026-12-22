@@ -1,7 +1,7 @@
 """Per-model ``reasoning_efforts`` for custom providers (#164122).
 
 A custom endpoint whose chat template accepts only a subset of the OpenAI-compatible
-effort levels (for example a llama.cpp Qwen template with ``low/high/xhigh`` and no
+effort levels (for example a llama.cpp Vendorag template with ``low/high/xhigh`` and no
 ``medium``) must not receive the profile default ``medium``: every turn would 400.
 The user declares the exact vocabulary per model in config.yaml, and both the entry
 clamp and the custom profile's wire emission honour it.
@@ -20,9 +20,9 @@ from pathlib import Path
 from agent.transports.chat_completions import ChatCompletionsTransport
 from providers import get_provider_profile
 
-MODEL = "Qwen4-35B-A3B"
+MODEL = "Vendorag4-35B-A3B"
 BASE_URL = "http://127.0.0.1:8080/v1"
-PROFILE = "custom:qwen-local"
+PROFILE = "custom:vendorag-local"
 
 
 def _write_config(tmp_path: Path, model_block: str) -> None:
@@ -31,7 +31,7 @@ def _write_config(tmp_path: Path, model_block: str) -> None:
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "providers:\n"
-        "  qwen-local:\n"
+        "  vendorag-local:\n"
         f"    base_url: {BASE_URL}\n"
         "    models:\n"
         f"      {MODEL}:\n"
@@ -117,6 +117,6 @@ def test_session_reports_the_clamped_default_it_sends(tmp_path):
     _write_config(tmp_path, DECLARED_WITHOUT_MEDIUM)
     assert effort_fields(None, "", MODEL, "custom", BASE_URL)["reasoning_effort_wire"] == "low"
     # A profile whose unset default is a declared level (TokenHub: high) sends it verbatim: no clamp to report.
-    assert effort_fields(None, "", MODEL, "tencent-tokenhub", BASE_URL)["reasoning_effort_wire"] == ""
+    assert effort_fields(None, "", MODEL, "vendoraq-tokenhub", BASE_URL)["reasoning_effort_wire"] == ""
     _write_config(tmp_path, UNDECLARED)
     assert effort_fields(None, "", MODEL, "custom", BASE_URL)["reasoning_effort_wire"] == ""

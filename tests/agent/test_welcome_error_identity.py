@@ -15,7 +15,7 @@ NAMED = "https://inference-api.nousresearch.com/v1"
 
 def agent_for(api_key, base_url):
     return SimpleNamespace(
-        provider="nous", api_key=api_key, base_url=base_url, model="stepfun/step-3.7-flash:free",
+        provider="nous", api_key=api_key, base_url=base_url, model="vendoral/step-3.7-flash:free",
         log_prefix="", _rate_limit_state=None, _has_pending_fallback=lambda: False,
         _dump_api_request_debug=lambda *a, **kw: None, _flush_status_buffer=lambda: None,
         _summarize_api_error=lambda e: str(e), _emit_status=lambda *a, **kw: None,

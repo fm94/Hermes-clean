@@ -1,7 +1,7 @@
 """Gateway start reloads its platform config after the left-core migration installs a platform plugin.
 
 ``start_gateway`` loads the gateway config before the migration runs (config verdicts come before the
-duplicate-instance guard), so a home whose platform left core (Yuanbao, Home Assistant) got the plugin
+duplicate-instance guard), so a home whose platform left core (Vendorbe, Home Assistant) got the plugin
 installed by this very start but served it only on the next one.
 """
 
@@ -52,7 +52,7 @@ async def test_a_platform_installed_by_this_start_is_in_the_runners_config(tmp_p
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("installed", [["yuanbao"], []])
+@pytest.mark.parametrize("installed", [["vendorbe"], []])
 async def test_a_named_launch_stays_standalone_across_the_reload(tmp_path, monkeypatch, installed):
     """``hermes -p foo gateway run`` on a host with default + foo downgrades the implicit multiplex
     default to standalone and reserves only foo. The reload after the migration installed a platform
@@ -138,7 +138,7 @@ async def test_a_default_launch_keeps_its_reserved_homes_across_the_reload(tmp_p
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr("agent.secret_scope._AUTO_PINNED_HOME", None)
     monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup",
-                        lambda *, say=None, gateway_start=False: ["yuanbao"])
+                        lambda *, say=None, gateway_start=False: ["vendorbe"])
     _no_catalog_scan(monkeypatch)
     monkeypatch.setattr("gateway.run._host_attach_or_none", lambda replace, force: _none())
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **kw: None)
@@ -177,17 +177,17 @@ def test_the_launch_homes_migration_reads_its_own_secrets_on_a_multiplexing_star
     the launch profile's own ``.env`` through its scope, not raise ``UnscopedSecretError``."""
     root = tmp_path / ".hermes"
     root.mkdir()
-    (root / ".env").write_text("YUANBAO_APP_ID=launch-app\n", encoding="utf-8")
+    (root / ".env").write_text("VENDORBE_APP_ID=launch-app\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.delenv("YUANBAO_APP_ID", raising=False)
+    monkeypatch.delenv("VENDORBE_APP_ID", raising=False)
     import hermes_constants
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
     from agent.secret_scope import get_secret, is_multiplex_active, set_multiplex_active
     read = []
 
     def recover_at_startup(*, say=None, gateway_start=False):
-        read.append((str(hermes_constants.get_hermes_home()), get_secret("YUANBAO_APP_ID")))
+        read.append((str(hermes_constants.get_hermes_home()), get_secret("VENDORBE_APP_ID")))
         return []
 
     monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup", recover_at_startup)

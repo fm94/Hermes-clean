@@ -21,7 +21,7 @@ description: "将编码任务委托给 Blackbox AI CLI 代理"
 | 许可证 | MIT |
 | 平台 | linux, macos, windows |
 | 标签 | `Coding-Agent`, `Blackbox`, `Multi-Agent`, `Judge`, `Multi-Model` |
-| 相关 skill | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code), [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex), [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) |
+| 相关 skill | [`vendorb-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-vendorb-code), [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex), [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) |
 
 ## 参考：完整 SKILL.md
 
@@ -31,17 +31,17 @@ description: "将编码任务委托给 Blackbox AI CLI 代理"
 
 # Blackbox CLI
 
-通过 Hermes 终端将编码任务委托给 [Blackbox AI](https://www.blackbox.ai/)。Blackbox 是一个多模型编码代理 CLI，可将任务分发给多个 LLM（Claude、Codex、Gemini、Blackbox Pro），并使用评判机制选出最佳实现。
+通过 Hermes 终端将编码任务委托给 [Blackbox AI](https://www.blackbox.ai/)。Blackbox 是一个多模型编码代理 CLI，可将任务分发给多个 LLM（Vendorb、Codex、Vendord、Blackbox Pro），并使用评判机制选出最佳实现。
 
-该 CLI 为[开源项目](https://github.com/blackboxaicode/cli)（GPL-3.0，TypeScript，fork 自 Gemini CLI），支持交互式会话、非交互式单次执行、检查点（checkpointing）、MCP 以及视觉模型切换。
+该 CLI 为[开源项目](https://github.com/blackbovendorfcode/cli)（GPL-3.0，TypeScript，fork 自 Vendord CLI），支持交互式会话、非交互式单次执行、检查点（checkpointing）、MCP 以及视觉模型切换。
 
 ## 前置条件
 
 - 已安装 Node.js 20+
-- 已安装 Blackbox CLI：`npm install -g @blackboxai/cli`
+- 已安装 Blackbox CLI：`npm install -g @blackbovendorf/cli`
 - 或从源码安装：
   ```
-  git clone https://github.com/blackboxaicode/cli.git
+  git clone https://github.com/blackbovendorfcode/cli.git
   cd cli && npm install && npm install -g .
   ```
 - 从 [app.blackbox.ai/dashboard](https://app.blackbox.ai/dashboard) 获取 API 密钥

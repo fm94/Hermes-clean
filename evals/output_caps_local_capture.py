@@ -9,7 +9,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from openai import OpenAI
-from anthropic import Anthropic
+from vendora import Vendora
 
 captures = []
 
@@ -59,8 +59,8 @@ from gateway.platforms.api_server import _resolve_request_runtime_agent_kwargs
 from hermes_cli.runtime_provider import resolve_runtime_provider
 from hermes_cli.moa_config import _normalize_preset
 from agent.transports.chat_completions import ChatCompletionsTransport
-from agent.transports.anthropic import AnthropicTransport
-from agent.transports.bedrock import BedrockTransport
+from agent.transports.vendora import VendoraTransport
+from agent.transports.vendorn import VendornTransport
 
 messages = [{"role": "user", "content": "fixture"}]
 client = OpenAI(api_key="fixture", base_url=url + "/v1", max_retries=0)
@@ -70,8 +70,8 @@ for label, runtime in [("gateway", _resolve_runtime_agent_kwargs()), ("api-serve
     kwargs = ChatCompletionsTransport().build_kwargs("fixture", messages, max_tokens=cap, max_tokens_param_fn=lambda value: {"max_tokens": value})
     client.chat.completions.create(**kwargs)
     results[label] = captures[-1]
-for label, params in [("compatible-claude", {"anthropic_max_output": 65536}), ("internal-budget", {"max_tokens": 43})]:
-    kwargs = ChatCompletionsTransport().build_kwargs("claude-fixture", messages, max_tokens_param_fn=lambda value: {"max_tokens": value}, **params)
+for label, params in [("compatible-vendorb", {"vendora_max_output": 65536}), ("internal-budget", {"max_tokens": 43})]:
+    kwargs = ChatCompletionsTransport().build_kwargs("vendorb-fixture", messages, max_tokens_param_fn=lambda value: {"max_tokens": value}, **params)
     client.chat.completions.create(**kwargs)
     results[label] = captures[-1]
 from providers import get_provider_profile
@@ -95,11 +95,11 @@ for label, cap in [("compression-config-helper", compression_cap), ("delegation-
     kwargs = ChatCompletionsTransport().build_kwargs("fixture", messages, max_tokens=cap, max_tokens_param_fn=lambda value: {"max_tokens": value})
     client.chat.completions.create(**kwargs)
     results[label] = captures[-1]
-kwargs = AnthropicTransport().build_kwargs("claude-sonnet-4-5", messages)
-kwargs.pop("__anthropic__", None)
-Anthropic(api_key="fixture", base_url=url, max_retries=0).messages.create(**kwargs)
-results["native-anthropic"] = captures[-1]
-results["bedrock-converse-built-not-sent"] = BedrockTransport().build_kwargs("amazon.nova-pro-v1:0", messages)
+kwargs = VendoraTransport().build_kwargs("vendorb-sonnet-4-5", messages)
+kwargs.pop("__vendora__", None)
+Vendora(api_key="fixture", base_url=url, max_retries=0).messages.create(**kwargs)
+results["native-vendora"] = captures[-1]
+results["vendorn-converse-built-not-sent"] = VendornTransport().build_kwargs("amazon.nova-pro-v1:0", messages)
 results["moa-normalized"] = _normalize_preset({"max_tokens": 23, "reference_max_tokens": 29})
 if os.environ.get("FULL_OUTPUT_CAP_SURFACES"):
     from output_caps_surfaces import exercise_surfaces
@@ -109,8 +109,8 @@ server.shutdown()
 server.server_close()
 thread.join()
 if os.environ.get("VERIFY_OUTPUT_CAP_REMOVAL"):
-    for label in ("gateway", "api-server", "provider", "compatible-claude", "agent-main-custom", "registered-custom-profile", "compression-config-helper", "delegation-config-helper"):
+    for label in ("gateway", "api-server", "provider", "compatible-vendorb", "agent-main-custom", "registered-custom-profile", "compression-config-helper", "delegation-config-helper"):
         assert "max_tokens" not in results[label]["body"], label
     assert results["internal-budget"]["body"]["max_tokens"] == 43
-    assert results["native-anthropic"]["body"]["max_tokens"] > 0
-    assert "maxTokens" not in results["bedrock-converse-built-not-sent"].get("inferenceConfig", {})
+    assert results["native-vendora"]["body"]["max_tokens"] > 0
+    assert "maxTokens" not in results["vendorn-converse-built-not-sent"].get("inferenceConfig", {})

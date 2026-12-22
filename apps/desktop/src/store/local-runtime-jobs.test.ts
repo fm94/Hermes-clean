@@ -54,7 +54,7 @@ function job(overrides: Partial<LocalRuntimeJob>): LocalRuntimeJob {
     model_id: 'm1',
     phase: 'downloading',
     status: 'running',
-    target: 'Qwen3.6 27B',
+    target: 'Vendorag3.6 27B',
     total_bytes: 100,
     ...overrides
   }

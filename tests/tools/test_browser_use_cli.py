@@ -773,7 +773,7 @@ class TestSkillTextDescription:
 
     The live ``browser-use skill`` fetch was removed after A/B benchmarking
     showed the pinned digest matches the full skill dump on success rate
-    (36/36 vs 36/36, opus-4.8 + kimi-k3) — see tools/browser_use_cli.py.
+    (36/36 vs 36/36, opus-4.8 + vendoraf-k3) — see tools/browser_use_cli.py.
     """
 
     def test_description_is_pinned_header_plus_digest(self, monkeypatch):

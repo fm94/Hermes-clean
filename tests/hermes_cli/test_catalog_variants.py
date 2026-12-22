@@ -25,7 +25,7 @@ def budget(vram_gib: float, ram_gib: float = 64) -> HardwareBudget:
 # Builds below 4-bit that the model's maker trained for, and ships as the only build. A
 # community 2-bit quant of a 4-bit model still never ships.
 _MAKER_COMPRESSED = {
-    "nemotron-3.5-bolt-74b-a9b": "NVIDIA ships Bolt only as its own 2-bit compression of Super",
+    "nemotron-3.5-bolt-74b-a9b": "VENDORQ ships Bolt only as its own 2-bit compression of Super",
 }
 # A 3-bit build for a memory tier where no Q4-class build of the model fits at the floor
 # window, admitted once agent evaluations ran that build. It ranks below every Q4 entry.
@@ -58,9 +58,9 @@ def test_every_entry_ships_exactly_one_q4_build():
 def test_split_variants_have_coherent_parts():
     """Multi-file variants: same model_id from every part, exact sizes,
     first file is the load target."""
-    entry = catalog_by_id()["deepseek-v4-flash"]
+    entry = catalog_by_id()["vendorad-v4-flash"]
     for v in entry.variants:
-        assert len(v.files) >= 2, "deepseek ships split GGUFs"
+        assert len(v.files) >= 2, "vendorad ships split GGUFs"
         assert "00001-of" in v.files[0].path, "first part must be the load target"
         assert v.size_bytes == sum(f.size_bytes for f in v.files)
     assert entry.draft is not None, "DSpark draft rides along"
@@ -70,7 +70,7 @@ def test_selection_is_the_q4_build_even_with_headroom():
     """The selector picks the Q4 build even when bigger quants would fit
     with room to spare — headroom buys window, not quant. Larger builds
     stay one tile click away in the pane."""
-    entry = catalog_by_id()["qwen3.8-27b"]
+    entry = catalog_by_id()["vendorag3.8-27b"]
     choice = select_variant(entry, budget(60))
     assert choice is not None
     assert choice.zero_spill
@@ -81,7 +81,7 @@ def test_selection_is_the_q4_build_even_with_headroom():
 def test_selected_build_constant_and_fit_shape_monotone_in_vram():
     """More VRAM never changes the selected build (always the Q4 rung);
     what improves is the fit shape: spilled -> floor -> target window."""
-    entry = catalog_by_id()["qwen3.8-27b"]
+    entry = catalog_by_id()["vendorag3.8-27b"]
     quants = set()
     shapes = []
     rank = {"smallest-fits-spilled": 0, "best-fits": 1, "best-large-window": 2}
@@ -97,7 +97,7 @@ def test_selected_build_constant_and_fit_shape_monotone_in_vram():
 def test_small_card_gets_q4_spilled_never_below():
     """8 GiB card + 27B: nothing zero-spills. The floor holds — the
     selector offers Q4 spilled (priced honestly), never a sub-Q4 build."""
-    entry = catalog_by_id()["qwen3.8-27b"]
+    entry = catalog_by_id()["vendorag3.8-27b"]
     choice = select_variant(entry, budget(8))
     assert choice is not None
     assert not choice.zero_spill
@@ -106,10 +106,10 @@ def test_small_card_gets_q4_spilled_never_below():
 
 
 def test_frontier_model_refused_on_consumer_card_offered_on_big_ram():
-    """DeepSeek V4 Flash (161 GB at Q4): refused outright on a 32 GiB-RAM
+    """Vendorad V4 Flash (161 GB at Q4): refused outright on a 32 GiB-RAM
     desktop; offered spilled on a 192 GiB-RAM workstation. The catalog
     carries frontier hardware honestly instead of hiding the model."""
-    entry = catalog_by_id()["deepseek-v4-flash"]
+    entry = catalog_by_id()["vendorad-v4-flash"]
     assert select_variant(entry, budget(32, ram_gib=32)) is None
     big = select_variant(entry, budget(32, ram_gib=192))
     assert big is not None and not big.zero_spill
@@ -119,7 +119,7 @@ def test_selection_accounts_for_kv_not_just_weights():
     """The zero-spill check prices weights + KV, not weights alone: give a
     machine exactly enough VRAM for the build's weights and the fit must
     come back spilled, not zero-spill."""
-    entry = catalog_by_id()["qwen3.8-27b"]
+    entry = catalog_by_id()["vendorag3.8-27b"]
     build = entry.variants[0]
     exactly_weights = HardwareBudget(
         usable_vram_bytes=build.size_bytes + (100 << 20),
@@ -148,10 +148,10 @@ def test_target_never_degrades_below_floor_choice():
 
 
 def test_find_entry_for_model_resolves_split_ids():
-    hit = find_entry_for_model("DeepSeek-V4-Flash-0731-UD-Q4_K_XL")
+    hit = find_entry_for_model("Vendorad-V4-Flash-0731-UD-Q4_K_XL")
     assert hit is not None
     entry, variant = hit
-    assert entry.id == "deepseek-v4-flash"
+    assert entry.id == "vendorad-v4-flash"
     assert variant.quant == "UD-Q4_K_XL"
 
 
@@ -200,14 +200,14 @@ def test_catalog_and_preset_agree_on_identical_model_facts(tmp_path, monkeypatch
 
 
 def test_hybrid_long_context_stays_cheap():
-    """The reason Nemotron/Qwen3.6 headline the catalog: their priced
+    """The reason Nemotron/Vendorag3.6 headline the catalog: their priced
     64K-floor KV must be a small fraction of a dense model's."""
     from hermes_cli.local_runtime.catalog import FLOOR
     from hermes_cli.local_runtime.estimator import ctx_bytes
 
     from hermes_cli.local_runtime.estimator import LayerKind, ModelProfile
 
-    hybrid = catalog_by_id()["qwen3.6-35b-a3b"]
+    hybrid = catalog_by_id()["vendorag3.6-35b-a3b"]
     hybrid_profile = hybrid.profile(hybrid.variants[-1])
     # A fully-dense profile of the same layer count and per-layer cost:
     # the contract is about LAYER ECONOMICS (recurrent layers pay no

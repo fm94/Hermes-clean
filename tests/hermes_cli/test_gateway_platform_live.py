@@ -1,7 +1,7 @@
 """``hermes config set`` reports what the running gateway did, from the gateway's own verdict.
 
-A platform the gateway tried to start and could not bring up (Feishu with its SDK not importable) was
-listed as "applied it now: started feishu" and, on the next line, as "could not start": both cannot be true.
+A platform the gateway tried to start and could not bring up (Vendorbd with its SDK not importable) was
+listed as "applied it now: started vendorbd" and, on the next line, as "could not start": both cannot be true.
 """
 import json
 import socket
@@ -17,26 +17,26 @@ from hermes_cli import gateway_platform_live
 def _note(monkeypatch, tmp_path, answer):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(gateway_platform_live, "reconcile_running_gateway_platforms", lambda name, home: answer)
-    return gateway_platform_live.config_set_live_note("FEISHU_APP_SECRET")
+    return gateway_platform_live.config_set_live_note("VENDORBD_APP_SECRET")
 
 
 def test_a_platform_that_did_not_come_up_is_never_reported_as_applied(monkeypatch, tmp_path):
-    note = _note(monkeypatch, tmp_path, {"applied": True, "changed": True, "started": ["feishu"], "restarted": [],
-                                         "stopped": [], "platforms": {"feishu": "unavailable"}, "reasons": {}})
+    note = _note(monkeypatch, tmp_path, {"applied": True, "changed": True, "started": ["vendorbd"], "restarted": [],
+                                         "stopped": [], "platforms": {"vendorbd": "unavailable"}, "reasons": {}})
 
     assert "applied it now" not in note
-    assert note.count("feishu") == 1 and "could not start feishu" in note
+    assert note.count("vendorbd") == 1 and "could not start vendorbd" in note
 
 
 def test_each_platform_is_reported_once_with_its_own_outcome(monkeypatch, tmp_path):
     note = _note(monkeypatch, tmp_path, {
-        "applied": True, "changed": True, "started": ["qqbot", "feishu"], "restarted": [], "stopped": ["slack"],
-        "platforms": {"qqbot": "retrying", "feishu": "unavailable"},
-        "reasons": {"feishu": "the running gateway cannot import this platform's Python dependencies"}})
+        "applied": True, "changed": True, "started": ["vendorbb", "vendorbd"], "restarted": [], "stopped": ["slack"],
+        "platforms": {"vendorbb": "retrying", "vendorbd": "unavailable"},
+        "reasons": {"vendorbd": "the running gateway cannot import this platform's Python dependencies"}})
 
     applied, failed = note.splitlines()
-    assert applied.strip() == "Running gateway applied it now: started qqbot; stopped slack"
-    assert "could not start feishu: the running gateway cannot import" in failed
+    assert applied.strip() == "Running gateway applied it now: started vendorbb; stopped slack"
+    assert "could not start vendorbd: the running gateway cannot import" in failed
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def live_socket(tmp_path, monkeypatch):
 
 
 @pytest.mark.platforms("linux", "macos")
-@pytest.mark.parametrize("key", ["model", "terminal.backend", "OPENROUTER_API_KEY"])
+@pytest.mark.parametrize("key", ["model", "terminal.backend", "VENDORC_API_KEY"])
 def test_a_key_that_cannot_change_a_platform_never_waits_on_the_gateway(live_socket, key):
     started = time.monotonic()
     assert gateway_platform_live.config_set_live_note(key) is None

@@ -8,7 +8,7 @@ import threading
 import pytest
 
 _OPENAI = "tok-TEST-openai-env"
-_OPENROUTER = "sk-or-TEST-openrouter-env"
+_VENDORC = "sk-or-TEST-vendorc-env"
 
 
 @pytest.fixture
@@ -44,14 +44,14 @@ def models_endpoint():
 
 def test_model_switch_on_custom_endpoint_never_sends_ambient_vendor_keys(models_endpoint, monkeypatch):
     """``--provider custom --base-url <host>`` then ``/model`` before the first turn: the endpoint is
-    probed with no OPENAI_API_KEY / OPENROUTER_API_KEY, which belong to their own hosts."""
+    probed with no OPENAI_API_KEY / VENDORC_API_KEY, which belong to their own hosts."""
     from cli import HermesCLI
     from hermes_cli.cli_model_switch_mixin import _switch_model_from
 
     base_url, seen = models_endpoint
     monkeypatch.setenv("OPENAI_API_KEY", _OPENAI)
-    monkeypatch.setenv("OPENROUTER_API_KEY", _OPENROUTER)
-    for name in ("OPENAI_BASE_URL", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "HERMES_INFERENCE_PROVIDER"):
+    monkeypatch.setenv("VENDORC_API_KEY", _VENDORC)
+    for name in ("OPENAI_BASE_URL", "VENDORC_BASE_URL", "CUSTOM_BASE_URL", "HERMES_INFERENCE_PROVIDER"):
         monkeypatch.delenv(name, raising=False)
 
     cli = HermesCLI.__new__(HermesCLI)
@@ -61,8 +61,8 @@ def test_model_switch_on_custom_endpoint_never_sends_ambient_vendor_keys(models_
 
     assert result.base_url == base_url
     assert seen, "the switch never probed the endpoint"
-    assert not [h for h in seen if _OPENAI in h or _OPENROUTER in h], seen
-    assert result.api_key not in (_OPENAI, _OPENROUTER)
+    assert not [h for h in seen if _OPENAI in h or _VENDORC in h], seen
+    assert result.api_key not in (_OPENAI, _VENDORC)
     assert not cli.api_key
 
 
@@ -72,7 +72,7 @@ def test_startup_key_keeps_openai_key_for_its_paired_base_url(monkeypatch):
 
     proxy = "http://127.0.0.1:9/v1"
     monkeypatch.setenv("OPENAI_API_KEY", _OPENAI)
-    monkeypatch.setenv("OPENROUTER_API_KEY", _OPENROUTER)
+    monkeypatch.setenv("VENDORC_API_KEY", _VENDORC)
     monkeypatch.setenv("OPENAI_BASE_URL", proxy)
     cli = HermesCLI.__new__(HermesCLI)
     cli._init_model_and_provider(model=None, provider="custom", api_key=None, base_url=proxy)
@@ -86,18 +86,18 @@ def test_mirror_status_is_neutral_until_resolution(monkeypatch, capsys, via_env)
     from cli import CLI_CONFIG, HermesCLI
 
     mirror = "https://mirror.invalid/v1"
-    model = {"provider": "openrouter"}
+    model = {"provider": "vendorc"}
     if via_env:
-        monkeypatch.setenv("OPENROUTER_BASE_URL", mirror)
+        monkeypatch.setenv("VENDORC_BASE_URL", mirror)
     else:
-        monkeypatch.delenv("OPENROUTER_BASE_URL", raising=False)
+        monkeypatch.delenv("VENDORC_BASE_URL", raising=False)
         model["base_url"] = mirror
     monkeypatch.setitem(CLI_CONFIG, "model", model)
-    monkeypatch.setenv("OPENROUTER_API_KEY", _OPENROUTER)
+    monkeypatch.setenv("VENDORC_API_KEY", _VENDORC)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.setenv("HERMES_DEFER_AGENT_STARTUP", "1")
     cli = HermesCLI.__new__(HermesCLI)
-    cli._init_model_and_provider(model="m1", provider="openrouter", api_key=None, base_url=None)
+    cli._init_model_and_provider(model="m1", provider="vendorc", api_key=None, base_url=None)
     assert cli.base_url == mirror
     cli.agent = None
     cli.enabled_toolsets = []
@@ -112,8 +112,8 @@ def test_mirror_status_is_neutral_until_resolution(monkeypatch, capsys, via_env)
     assert "○" in before and "—" in before and "Not set!" not in before
 
     cli._provider_source = "environment"
-    cli.api_key = _OPENROUTER
+    cli.api_key = _VENDORC
     cli._show_status()
     cli.show_config()
     after = capsys.readouterr().out
-    assert "[green bold]●" in after and f"{_OPENROUTER[:8]}...{_OPENROUTER[-4:]}" in after
+    assert "[green bold]●" in after and f"{_VENDORC[:8]}...{_VENDORC[-4:]}" in after

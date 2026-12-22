@@ -31,7 +31,7 @@ with scoped_current_session_id(sys.argv[2]):
                      'replayed':process_registry.completion_queue.qsize()}))
 '''
 env = {key: value for key, value in os.environ.items()
-       if not key.startswith(('HERMES_', 'OPENAI_', 'ANTHROPIC_', 'TERMINAL_'))
+       if not key.startswith(('HERMES_', 'OPENAI_', 'VENDORA_', 'TERMINAL_'))
        and not key.endswith(('_API_KEY', '_TOKEN', '_SECRET'))}
 env.update(HOME=str(out), HERMES_HOME=str(out / 'profile'), PYTHONPATH=str(repo),
            TERMINAL_CWD=str(out), PYTHONDONTWRITEBYTECODE='1')

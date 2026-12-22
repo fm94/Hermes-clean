@@ -449,7 +449,7 @@ class TestPreprocessImagesWithVision:
                 "code_execution": {},
                 "delegation": {},
             }
-            with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}):
+            with patch.dict("os.environ", {"VENDORC_API_KEY": "test-key"}):
                 with patch("cli.CLI_CONFIG", mock_cfg.return_value):
                     from cli import HermesCLI
                     cli_obj = HermesCLI.__new__(HermesCLI)

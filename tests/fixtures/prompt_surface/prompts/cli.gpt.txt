@@ -98,15 +98,15 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
 
 <available_skills>
   autonomous-ai-agents:
-    - claude-code: Delegate coding to Claude Code CLI (features, PRs).
-    - codex: Delegate coding to OpenAI Codex CLI (features, PRs).
+    - vendorb-code: Delegate coding to Vendorb Code CLI (features, PRs).
+    - codex: Delegate coding to Vendorac CLI (features, PRs).
     - computer-use: Drive desktop apps using screenshots and UI controls.
     - hermes-agent: Use, configure, theme, extend, and orchestrate Hermes Agent.
   creative:
     - architecture-diagram: Dark-themed SVG architecture/cloud/infra diagrams as HTML.
     - ascii-video: ASCII video: convert video/audio to colored ASCII MP4/GIF.
     - baoyu-infographic: Infographics: 21 layouts x 21 styles (信息图, 可视化).
-    - claude-design: Design one-off HTML artifacts (landing, deck, prototype).
+    - vendorb-design: Design one-off HTML artifacts (landing, deck, prototype).
     - humanizer: Humanize text: strip AI-isms and add real voice.
     - manim-video: Manim CE animations: 3Blue1Brown math/algo videos.
     - p5js: p5.js sketches: gen art, shaders, interactive, 3D.

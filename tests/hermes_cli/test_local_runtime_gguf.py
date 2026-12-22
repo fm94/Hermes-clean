@@ -30,7 +30,7 @@ def _write_gguf(path, metadata: dict, tensors: list[tuple[str, int]]) -> None:
 
 
 def test_hybrid_ffn_block_sizes_drive_per_block_spill(tmp_path):
-    """#113329 end to end on synthetic metadata: a qwen35-style hybrid (every 4th of 12 blocks
+    """#113329 end to end on synthetic metadata: a vendorag35-style hybrid (every 4th of 12 blocks
     full attention) spills only the recurrent blocks whose FFN bytes cover the spill."""
     tensors = [("token_embd.weight", 64)]
     for i in range(12):
@@ -38,10 +38,10 @@ def test_hybrid_ffn_block_sizes_drive_per_block_spill(tmp_path):
                     (f"blk.{i}.ffn_up.weight", 256), (f"blk.{i}.ffn_down.weight", 240)]
     gguf = tmp_path / "hybrid.gguf"
     _write_gguf(gguf, {
-        "general.architecture": "qwen35", "qwen35.block_count": 12,
-        "qwen35.context_length": 65536, "qwen35.full_attention_interval": 4,
-        "qwen35.attention.head_count": 8, "qwen35.attention.head_count_kv": 2,
-        "qwen35.attention.key_length": 128, "qwen35.attention.value_length": 128,
+        "general.architecture": "vendorag35", "vendorag35.block_count": 12,
+        "vendorag35.context_length": 65536, "vendorag35.full_attention_interval": 4,
+        "vendorag35.attention.head_count": 8, "vendorag35.attention.head_count_kv": 2,
+        "vendorag35.attention.key_length": 128, "vendorag35.attention.value_length": 128,
     }, tensors)
 
     header = read_gguf_header(gguf)
@@ -107,10 +107,10 @@ def _ssm_model(path, arch: str, n_layer: int, recurrent: set[int], ssm: dict) ->
 
 
 def test_reader_prices_one_recurrent_state_copy_from_the_ssm_shape(tmp_path):
-    """llama.cpp keeps one f32 conv window plus SSM state per recurrent block, per copy. Qwen3.8
+    """llama.cpp keeps one f32 conv window plus SSM state per recurrent block, per copy. Vendorag3.8
     27B's shape is 149.6 MiB: the 1,796 MiB it allocates for 4 slots x 3 MTP positions."""
-    gguf = tmp_path / "qwen.gguf"
-    _ssm_model(gguf, "qwen35", 64, {i for i in range(64) if (i + 1) % 4},
+    gguf = tmp_path / "vendorag.gguf"
+    _ssm_model(gguf, "vendorag35", 64, {i for i in range(64) if (i + 1) % 4},
                {"inner_size": 6144, "state_size": 128, "conv_kernel": 4, "group_count": 16})
 
     header = read_gguf_header(gguf)
@@ -133,7 +133,7 @@ def test_reader_counts_only_blocks_that_hold_recurrent_state(tmp_path):
 def test_split_model_counts_recurrent_blocks_across_parts(tmp_path):
     ssm = {"inner_size": 64, "state_size": 8, "conv_kernel": 4, "group_count": 1}
     first = tmp_path / "m-00001-of-00002.gguf"
-    _ssm_model(first, "qwen35", 4, {0, 1}, ssm)
+    _ssm_model(first, "vendorag35", 4, {0, 1}, ssm)
     _write_gguf(tmp_path / "m-00002-of-00002.gguf", {"split.count": 2},
                 [("blk.2.ssm_conv1d.weight", 16), ("blk.3.ssm_conv1d.weight", 16)])
 

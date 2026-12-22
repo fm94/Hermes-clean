@@ -66,7 +66,7 @@ def test_the_cli_handler_prints_the_code_then_drains_off_thread(monkeypatch):
     [
         (anon_auth.Completed(model="model-1", model_changed=True), anon_auth.GUEST_MODEL, "model-1"),
         (anon_auth.Completed(model="model-1", model_changed=True),
-         "openrouter/some-model", "openrouter/some-model"),
+         "vendorc/some-model", "vendorc/some-model"),
         (anon_auth.Cancelled(), anon_auth.GUEST_MODEL, anon_auth.GUEST_MODEL),
     ],
 )

@@ -16,7 +16,7 @@ def test_requested_controls_pass_through_natively():
     assert creative.validate("wan-2.2", {"guidance_scale": 4, "frames_per_second": 16.0}, "text") == {
         "guidance_scale": 4, "frames_per_second": 16}
     assert creative.validate("ltx-2.3", {"fps": 30, "camera_lora": "dolly_in"}, "text")["camera_lora"] == "dolly_in"
-    assert creative.validate("minimax-h3", {"prompt_expansion_mode": "quality"}, "reference")
+    assert creative.validate("vendorak-h3", {"prompt_expansion_mode": "quality"}, "reference")
     assert creative.validate("kling-v3", None, "text") == {}
 
 

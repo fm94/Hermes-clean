@@ -5,7 +5,7 @@ api.github.com-backed source (github / well-known) at
 once during the docs deploy crawl. The build's health check fired and exited
 non-zero — but it had ALREADY written the degenerate index to disk, and
 deploy-site.yml swallowed the exit code with ``|| echo non-fatal``. The
-partial index (missing the OpenAI/Anthropic/HuggingFace/NVIDIA tabs) shipped
+partial index (missing the OpenAI/Vendora/Vendorm/VENDORQ tabs) shipped
 to the live Skills Hub.
 
 These tests pin the two contracts that prevent a recurrence:

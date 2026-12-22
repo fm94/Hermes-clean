@@ -565,8 +565,8 @@ const shortModelLabel = (model: string) =>
   model
     .split('/')
     .pop()!
-    .replace(/^claude[-_]/, '')
-    .replace(/^anthropic[-_]/, '')
+    .replace(/^vendorb[-_]/, '')
+    .replace(/^vendora[-_]/, '')
     .replace(/[-_]/g, ' ')
     .replace(/\b(\d+)\s+(\d+)\b/g, '$1.$2')
     .trim()

@@ -19,7 +19,7 @@ make
 ```bash
 # Install CUDA toolkit
 # Ubuntu
-sudo apt install nvidia-cuda-toolkit
+sudo apt install vendorq-cuda-toolkit
 
 # Or set CUDA path
 export CUDA_PATH=/usr/local/cuda
@@ -263,7 +263,7 @@ print(output)
 ```python
 llm = Llama(
     model_path="model.gguf",
-    chat_format="llama-3"  # Match your model: chatml, mistral, etc.
+    chat_format="llama-3"  # Match your model: chatml, vendorg, etc.
 )
 ```
 
@@ -320,7 +320,7 @@ lsof -i :8080
 
 3. **Monitor memory**:
 ```bash
-watch -n 1 nvidia-smi  # For GPU
+watch -n 1 vendorq-smi  # For GPU
 watch -n 1 free -h     # For RAM
 ```
 

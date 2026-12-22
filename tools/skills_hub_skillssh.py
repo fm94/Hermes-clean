@@ -53,7 +53,7 @@ class SkillsShSource(SkillSource):
     _WEEKLY_INSTALLS_RE = re.compile(r'Weekly Installs.*?children\\":\\"(?P<count>[0-9.,Kk]+)\\"', re.DOTALL)
     _ID_PREFIX_ALIASES = ("skills-sh/", "skills.sh/", "skils-sh/", "skils.sh/")
     # Standard skill sub-paths tried before any tree/discovery walk.
-    _STANDARD_BASE_PATHS = ("skills/", ".agents/skills/", ".claude/skills/")
+    _STANDARD_BASE_PATHS = ("skills/", ".agents/skills/", ".vendorb/skills/")
 
     SOURCE_ID = "skills-sh"
 
@@ -258,7 +258,7 @@ class SkillsShSource(SkillSource):
             return next((m.identifier for m in skills if self._matches_skill_tokens(m, tokens)), None)
 
         # One recursive tree lookup before brute-forcing every top-level dir
-        # (avoids request bursts on categorized repos like borghei/claude-skills).
+        # (avoids request bursts on categorized repos like borghei/vendorb-skills).
         found = (next((f for f in map(_match_in, self._STANDARD_BASE_PATHS) if f), None)
                  or self.github._find_skill_in_repo_tree(repo, skill_token)
                  or self.github._find_repo_root_skill(repo))
@@ -273,7 +273,7 @@ class SkillsShSource(SkillSource):
                 if entry.get("type") != "dir":
                     continue
                 dir_name = entry["name"]
-                if dir_name.startswith((".", "_")) or dir_name in {"skills", ".agents", ".claude"}:
+                if dir_name.startswith((".", "_")) or dir_name in {"skills", ".agents", ".vendorb"}:
                     continue
                 meta = self.github.inspect(f"{repo}/{dir_name}/{skill_token}")
                 if meta:

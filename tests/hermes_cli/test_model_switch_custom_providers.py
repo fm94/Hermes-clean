@@ -43,26 +43,26 @@ def _disable_live_custom_provider_model_probe(monkeypatch):
         "hermes_cli.models.provider_model_ids", lambda *_a, **_kw: []
     )
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models", lambda *_a, **_kw: None
+        "hermes_cli.models_local.fetch_vendorx_local_models", lambda *_a, **_kw: None
     )
 
 
 def test_picker_native_probe_failure_falls_back_to_openai_catalog(monkeypatch):
     monkeypatch.setattr(
-        "hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: True
+        "hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: True
     )
     monkeypatch.setattr(
-        "hermes_cli.models._get_ollama_native_headers", lambda *a, **k: {}
+        "hermes_cli.models._get_vendorx_native_headers", lambda *a, **k: {}
     )
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models", lambda *a, **k: None
+        "hermes_cli.models_local.fetch_vendorx_local_models", lambda *a, **k: None
     )
     monkeypatch.setattr(
         "hermes_cli.models.fetch_api_models", lambda *a, **k: ["fallback-model"]
     )
 
     assert _fetch_picker_live_models(
-        "key", "http://127.0.0.1:11434/v1", "ollama", False
+        "key", "http://127.0.0.1:11434/v1", "vendorx", False
     ) == ["fallback-model"]
 
 
@@ -73,27 +73,27 @@ def test_picker_native_catalog_is_admitted_to_the_shared_model_cache(monkeypatch
     served from that file (``cache_only``). A native catalog that answered the probe but was
     never stored therefore read back empty on the next open, and the row's whole provider group
     disappeared from the picker until someone hit Refresh Models. The round-trip stays a
-    ``_NativePickerModelList``: the native flag is what lets a genuinely model-less Ollama
+    ``_NativePickerModelList``: the native flag is what lets a genuinely model-less Vendorx
     persist an authoritative empty catalog. The entry is keyed on what the no-probe read hashes
     (api_key + the caller's headers), not on the Authorization header the native probe
     synthesizes from the key — a keyed endpoint otherwise wrote a row nobody could read back.
     """
     monkeypatch.setattr(
-        "hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: True
+        "hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: True
     )
-    monkeypatch.setattr("hermes_cli.models._get_ollama_native_headers", lambda *a, **k: {})
+    monkeypatch.setattr("hermes_cli.models._get_vendorx_native_headers", lambda *a, **k: {})
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models", lambda *a, **k: ["qwen3:8b"]
+        "hermes_cli.models_local.fetch_vendorx_local_models", lambda *a, **k: ["vendorag3:8b"]
     )
 
     from hermes_cli.models import cached_fetch_api_models
 
     url = "http://127.0.0.1:11434/v1"
-    assert _fetch_picker_live_models("sk-ollama", url, "custom", False) == ["qwen3:8b"]
+    assert _fetch_picker_live_models("sk-vendorx", url, "custom", False) == ["vendorag3:8b"]
 
-    no_probe = cached_fetch_api_models("sk-ollama", url, cache_only=True, timeout=1.5)
+    no_probe = cached_fetch_api_models("sk-vendorx", url, cache_only=True, timeout=1.5)
     assert isinstance(no_probe, _NativePickerModelList)
-    assert no_probe == ["qwen3:8b"]
+    assert no_probe == ["vendorag3:8b"]
 
 
 def test_picker_native_catalog_skips_cache_admission_when_cache_is_off(monkeypatch):
@@ -103,30 +103,30 @@ def test_picker_native_catalog_skips_cache_admission_when_cache_is_off(monkeypat
     minted and persisted outside the cache-entry decision that exists to avoid that.
     """
     monkeypatch.setattr(
-        "hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: True
+        "hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: True
     )
-    monkeypatch.setattr("hermes_cli.models._get_ollama_native_headers", lambda *a, **k: {})
+    monkeypatch.setattr("hermes_cli.models._get_vendorx_native_headers", lambda *a, **k: {})
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models", lambda *a, **k: ["qwen3:8b"]
+        "hermes_cli.models_local.fetch_vendorx_local_models", lambda *a, **k: ["vendorag3:8b"]
     )
 
     from hermes_cli.models import cached_fetch_api_models
 
     url = "http://127.0.0.1:11434/v1"
-    assert _fetch_picker_live_models(None, url, "custom", False, cache=False) == ["qwen3:8b"]
+    assert _fetch_picker_live_models(None, url, "custom", False, cache=False) == ["vendorag3:8b"]
 
     assert cached_fetch_api_models(None, url, cache_only=True, timeout=1.5) is None
 
 
 def _native_picker_probe(monkeypatch, models_by_call):
-    """Native Ollama detection on, ``/api/tags`` answering successive ``models_by_call``."""
+    """Native Vendorx detection on, ``/api/tags`` answering successive ``models_by_call``."""
     monkeypatch.setattr(
-        "hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: True
+        "hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: True
     )
-    monkeypatch.setattr("hermes_cli.models._get_ollama_native_headers", lambda *a, **k: {})
+    monkeypatch.setattr("hermes_cli.models._get_vendorx_native_headers", lambda *a, **k: {})
     answers = iter(models_by_call)
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models", lambda *a, **k: next(answers)
+        "hermes_cli.models_local.fetch_vendorx_local_models", lambda *a, **k: next(answers)
     )
 
 
@@ -141,41 +141,41 @@ def _age_cached_rows(seconds):
 
 
 def test_picker_native_catalog_uses_the_short_native_ttl(monkeypatch):
-    """The current endpoint's native row must expire on the 300s Ollama TTL, not the 1h generic one.
+    """The current endpoint's native row must expire on the 300s Vendorx TTL, not the 1h generic one.
 
     A model pulled after the first picker open otherwise stays invisible for up to an hour;
-    ``cached_provider_model_ids`` clamps the built-in ``ollama`` slug the same way. Past the
+    ``cached_provider_model_ids`` clamps the built-in ``vendorx`` slug the same way. Past the
     native TTL the row is stale: served once, with a background refresh scheduled.
     """
-    from hermes_cli.models_local import _OLLAMA_LOCAL_MODELS_CACHE_TTL
+    from hermes_cli.models_local import _VENDORX_LOCAL_MODELS_CACHE_TTL
 
-    _native_picker_probe(monkeypatch, [["qwen3:8b"]])
+    _native_picker_probe(monkeypatch, [["vendorag3:8b"]])
     url = "http://127.0.0.1:11434/v1"
-    assert _fetch_picker_live_models("sk-ollama", url, "custom", False) == ["qwen3:8b"]
+    assert _fetch_picker_live_models("sk-vendorx", url, "custom", False) == ["vendorag3:8b"]
 
     refreshes = []
     monkeypatch.setattr(
         "hermes_cli.models._spawn_swr_refresh", lambda key, fn=None: refreshes.append(key)
     )
-    _age_cached_rows(_OLLAMA_LOCAL_MODELS_CACHE_TTL + 1)
-    assert _fetch_picker_live_models("sk-ollama", url, "custom", False) == ["qwen3:8b"]
+    _age_cached_rows(_VENDORX_LOCAL_MODELS_CACHE_TTL + 1)
+    assert _fetch_picker_live_models("sk-vendorx", url, "custom", False) == ["vendorag3:8b"]
     assert len(refreshes) == 1, "row older than the native TTL must be revalidated, not fresh"
 
 
 def test_picker_empty_native_catalog_is_not_stale_served(monkeypatch):
     """An authoritative empty native row is valid only inside the TTL.
 
-    Beyond it the probe must run again, or an Ollama that was model-less at first open keeps
+    Beyond it the probe must run again, or an Vendorx that was model-less at first open keeps
     an empty picker row for the whole 7-day stale window after models are pulled.
     """
     from hermes_cli.models import _PROVIDER_MODELS_CACHE_TTL
 
     _native_picker_probe(monkeypatch, [[], ["back:latest"]])
     url = "http://127.0.0.1:11434/v1"
-    assert _fetch_picker_live_models("sk-ollama", url, "custom", False) == []
+    assert _fetch_picker_live_models("sk-vendorx", url, "custom", False) == []
 
     _age_cached_rows(_PROVIDER_MODELS_CACHE_TTL + 100)
-    assert _fetch_picker_live_models("sk-ollama", url, "custom", False) == ["back:latest"]
+    assert _fetch_picker_live_models("sk-vendorx", url, "custom", False) == ["back:latest"]
 
 
 
@@ -186,13 +186,13 @@ def test_list_authenticated_providers_includes_custom_providers(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", lambda *a, **k: [])
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={},
         custom_providers=[
             {
                 "name": "Local (127.0.0.1:4141)",
                 "base_url": "http://127.0.0.1:4141/v1",
-                "model": "rotator-openrouter-coding",
+                "model": "rotator-vendorc-coding",
             }
         ],
         max_models=50,
@@ -201,7 +201,7 @@ def test_list_authenticated_providers_includes_custom_providers(monkeypatch):
     assert any(
         p["slug"] == "custom:local-(127.0.0.1:4141)"
         and p["name"] == "Local (127.0.0.1:4141)"
-        and p["models"] == ["rotator-openrouter-coding"]
+        and p["models"] == ["rotator-vendorc-coding"]
         and p["api_url"] == "http://127.0.0.1:4141/v1"
         for p in providers
     )
@@ -217,12 +217,12 @@ def test_list_authenticated_providers_numeric_yaml_provider_dict_key(monkeypatch
     rows = list_authenticated_providers(
         current_provider=2070,
         current_base_url="http://192.168.1.10:8082/v1",
-        current_model="Qwen3.5-9B-Q4_K_M.gguf",
+        current_model="Vendorag3.5-9B-Q4_K_M.gguf",
         user_providers={
             2070: {
                 "name": 2070,
                 "base_url": "http://192.168.1.10:8082/v1",
-                "model": "Qwen3.5-9B-Q4_K_M.gguf",
+                "model": "Vendorag3.5-9B-Q4_K_M.gguf",
             }
         },
         custom_providers=[],
@@ -244,13 +244,13 @@ def test_list_authenticated_providers_numeric_custom_provider_name(monkeypatch):
     rows = list_authenticated_providers(
         current_provider=2070,
         current_base_url="http://192.168.1.10:8082/v1",
-        current_model="Qwen3.5-9B-Q4_K_M.gguf",
+        current_model="Vendorag3.5-9B-Q4_K_M.gguf",
         user_providers={},
         custom_providers=[
             {
                 "name": 2070,
                 "base_url": "http://192.168.1.10:8082/v1",
-                "model": "Qwen3.5-9B-Q4_K_M.gguf",
+                "model": "Vendorag3.5-9B-Q4_K_M.gguf",
             }
         ],
         max_models=0,
@@ -263,29 +263,29 @@ def test_list_authenticated_providers_numeric_custom_provider_name(monkeypatch):
     )
 
 
-def test_providers_singular_model_does_not_suppress_ollama_native_discovery(monkeypatch):
+def test_providers_singular_model_does_not_suppress_vendorx_native_discovery(monkeypatch):
     """A saved selection in ``providers:`` is not an explicit catalog."""
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_ollama_local_models",
-        lambda *a, **k: ["qwen3:latest", "llama3.2:latest"],
+        "hermes_cli.models_local.fetch_vendorx_local_models",
+        lambda *a, **k: ["vendorag3:latest", "llama3.2:latest"],
     )
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={
-            "ollama": {
+            "vendorx": {
                 "base_url": "http://localhost:11434/v1",
-                "model": "qwen3:latest",
+                "model": "vendorag3:latest",
             }
         },
         custom_providers=[],
         max_models=50,
     )
 
-    ollama = next(p for p in providers if p["slug"] == "ollama")
-    assert ollama["models"] == ["qwen3:latest", "llama3.2:latest"]
+    vendorx = next(p for p in providers if p["slug"] == "vendorx")
+    assert vendorx["models"] == ["vendorag3:latest", "llama3.2:latest"]
 
 
 def test_list_splits_comma_chain_custom_provider_model(monkeypatch):
@@ -299,25 +299,25 @@ def test_list_splits_comma_chain_custom_provider_model(monkeypatch):
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={},
         custom_providers=[
             {
-                "name": "Volcengine Agent Plan",
+                "name": "Vendorat Agent Plan",
                 "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-                "model": "deepseek-v4-flash, deepseek-v4-pro, glm-5.2, deepseek-v4-flash",
+                "model": "vendorad-v4-flash, vendorad-v4-pro, vendoraj-5.2, vendorad-v4-flash",
             }
         ],
         max_models=50,
     )
 
-    rows = [p for p in providers if p["name"] == "Volcengine Agent Plan"]
+    rows = [p for p in providers if p["name"] == "Vendorat Agent Plan"]
     assert len(rows) == 1
     assert rows[0]["models"] == [
-        "deepseek-v4-flash, deepseek-v4-pro, glm-5.2, deepseek-v4-flash",
-        "deepseek-v4-flash",
-        "deepseek-v4-pro",
-        "glm-5.2",
+        "vendorad-v4-flash, vendorad-v4-pro, vendoraj-5.2, vendorad-v4-flash",
+        "vendorad-v4-flash",
+        "vendorad-v4-pro",
+        "vendoraj-5.2",
     ]
     assert rows[0]["total_models"] == 4
 
@@ -372,10 +372,10 @@ def test_resolve_provider_full_finds_named_custom_provider():
 @pytest.mark.parametrize(
     "requested",
     [
-        "Local Ollama",
-        "local-ollama",
+        "Local Vendorx",
+        "local-vendorx",
         "local-127.0.0.1:11434",
-        "custom:local-ollama",
+        "custom:local-vendorx",
         "custom:local-127.0.0.1:11434",
     ],
 )
@@ -386,7 +386,7 @@ def test_keyed_custom_provider_legacy_aliases_resolve_to_stable_key(requested):
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "provider_key": "local-127.0.0.1:11434",
                 "base_url": "http://127.0.0.1:11434/v1",
             }
@@ -395,7 +395,7 @@ def test_keyed_custom_provider_legacy_aliases_resolve_to_stable_key(requested):
 
     assert resolved is not None
     assert resolved.id == "custom:local-127.0.0.1:11434"
-    assert resolved.name == "Local Ollama"
+    assert resolved.name == "Local Vendorx"
 
 
 def test_keyed_custom_provider_bare_custom_fallback_uses_stable_key():
@@ -404,7 +404,7 @@ def test_keyed_custom_provider_bare_custom_fallback_uses_stable_key():
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "provider_key": "local-127.0.0.1:11434",
                 "base_url": "http://127.0.0.1:11434/v1",
             }
@@ -514,13 +514,13 @@ def test_switch_model_accepts_explicit_bare_custom_current_endpoint(monkeypatch)
 
 
 def test_switch_to_bare_custom_from_another_provider_resolves_the_configured_endpoint(monkeypatch, tmp_path):
-    """#73680: the per-turn config sync adopting ``provider: custom`` from an OpenRouter session
-    must land on the configured custom endpoint, not pair the new model with OpenRouter's URL
+    """#73680: the per-turn config sync adopting ``provider: custom`` from an Vendorc session
+    must land on the configured custom endpoint, not pair the new model with Vendorc's URL
     and key."""
     home = tmp_path / "hermes-home"
     home.mkdir()
     (home / "config.yaml").write_text(
-        "model:\n  default: qwen3:8b\n  provider: custom\n  base_url: http://127.0.0.1:11434/v1\n",
+        "model:\n  default: vendorag3:8b\n  provider: custom\n  base_url: http://127.0.0.1:11434/v1\n",
         encoding="utf-8",
     )
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -529,11 +529,11 @@ def test_switch_to_bare_custom_from_another_provider_resolves_the_configured_end
     monkeypatch.setattr("hermes_cli.model_switch.get_model_capabilities", lambda *a, **k: None)
 
     result = switch_model(
-        raw_input="qwen3:8b",
-        current_provider="openrouter",
-        current_model="anthropic/claude-sonnet-4",
-        current_base_url="https://openrouter.ai/api/v1",
-        current_api_key="sk-openrouter",
+        raw_input="vendorag3:8b",
+        current_provider="vendorc",
+        current_model="vendora/vendorb-sonnet-4",
+        current_base_url="https://vendorc.ai/api/v1",
+        current_api_key="sk-vendorc",
         explicit_provider="custom",
         user_providers={},
         custom_providers=[],
@@ -547,22 +547,22 @@ def test_switch_to_bare_custom_from_another_provider_resolves_the_configured_end
 
 def test_switch_to_bare_custom_with_no_configured_endpoint_keeps_the_current_one(monkeypatch, tmp_path):
     """#74143 shape on the switched-provider path: with no ``model.base_url`` the bare-custom
-    resolver lands on OpenRouter's default whenever an OpenRouter key exists — a host the user
-    never picked. An Anthropic session must stay on its own endpoint instead."""
+    resolver lands on Vendorc's default whenever an Vendorc key exists — a host the user
+    never picked. An Vendora session must stay on its own endpoint instead."""
     home = tmp_path / "hermes-home"
     home.mkdir()
-    (home / "config.yaml").write_text("model:\n  default: m\n  provider: anthropic\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  default: m\n  provider: vendora\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-env")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-env")
     monkeypatch.setattr("hermes_cli.models_validate.validate_requested_model", lambda *a, **k: _MOCK_VALIDATION)
     monkeypatch.setattr("hermes_cli.model_switch.get_model_info", lambda *a, **k: None)
     monkeypatch.setattr("hermes_cli.model_switch.get_model_capabilities", lambda *a, **k: None)
 
     result = switch_model(
         raw_input="m2",
-        current_provider="anthropic",
+        current_provider="vendora",
         current_model="m",
-        current_base_url="https://api.anthropic.com",
+        current_base_url="https://api.vendora.com",
         current_api_key="sk-ant",
         explicit_provider="custom",
         user_providers={},
@@ -570,45 +570,45 @@ def test_switch_to_bare_custom_with_no_configured_endpoint_keeps_the_current_one
     )
 
     assert result.success is True
-    assert (result.base_url, result.api_key) == ("https://api.anthropic.com", "sk-ant")
+    assert (result.base_url, result.api_key) == ("https://api.vendora.com", "sk-ant")
 
 
-def test_openrouter_mirror_read_never_raises_without_a_secret_scope(monkeypatch):
-    """The mirror guard reads ``OPENROUTER_BASE_URL`` through the profile secret scope: with
+def test_vendorc_mirror_read_never_raises_without_a_secret_scope(monkeypatch):
+    """The mirror guard reads ``VENDORC_BASE_URL`` through the profile secret scope: with
     multiplexing on and no scope installed that read raises ``UnscopedSecretError``. A guard read
     must degrade to 'no mirror detected' (the caller then keeps the session endpoint) instead of
     propagating out of ``switch_model``, where the resolver's own read of the same name is
     suppressed."""
     from agent import secret_scope
-    from hermes_cli.model_switch import _openrouter_mirror_base_url
+    from hermes_cli.model_switch import _vendorc_mirror_base_url
 
-    monkeypatch.setenv("OPENROUTER_BASE_URL", "https://mirror.example.com/v1")
+    monkeypatch.setenv("VENDORC_BASE_URL", "https://mirror.example.com/v1")
     secret_scope.set_multiplex_active(True)
     try:
-        assert _openrouter_mirror_base_url() == ""
+        assert _vendorc_mirror_base_url() == ""
     finally:
         secret_scope.set_multiplex_active(False)
 
 
-def test_switch_to_bare_custom_ignores_an_openrouter_mirror(monkeypatch, tmp_path):
-    """#115661 follow-up: with ``OPENROUTER_BASE_URL`` set to a mirror and nothing configured for
+def test_switch_to_bare_custom_ignores_an_vendorc_mirror(monkeypatch, tmp_path):
+    """#115661 follow-up: with ``VENDORC_BASE_URL`` set to a mirror and nothing configured for
     ``custom``, the ladder's last rung hands back that mirror — a host the user configured for
-    OpenRouter — with the ``no-key-required`` placeholder. It must not replace the session's own
+    Vendorc — with the ``no-key-required`` placeholder. It must not replace the session's own
     endpoint and key (the switched arm used to adopt it, dropping a working credential)."""
     home = tmp_path / "hermes-home"
     home.mkdir()
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: custom\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("OPENROUTER_BASE_URL", "https://mirror.example.com/v1")
+    monkeypatch.setenv("VENDORC_BASE_URL", "https://mirror.example.com/v1")
     monkeypatch.setattr("hermes_cli.models_validate.validate_requested_model", lambda *a, **k: _MOCK_VALIDATION)
     monkeypatch.setattr("hermes_cli.model_switch.get_model_info", lambda *a, **k: None)
     monkeypatch.setattr("hermes_cli.model_switch.get_model_capabilities", lambda *a, **k: None)
 
     result = switch_model(
         raw_input="m2",
-        current_provider="anthropic",
+        current_provider="vendora",
         current_model="m",
-        current_base_url="https://api.anthropic.com",
+        current_base_url="https://api.vendora.com",
         current_api_key="sk-ant",
         explicit_provider="custom",
         user_providers={},
@@ -616,16 +616,16 @@ def test_switch_to_bare_custom_ignores_an_openrouter_mirror(monkeypatch, tmp_pat
     )
 
     assert result.success is True
-    assert (result.base_url, result.api_key) == ("https://api.anthropic.com", "sk-ant")
+    assert (result.base_url, result.api_key) == ("https://api.vendora.com", "sk-ant")
 
     # Two env vars aimed at the SAME proxy: the URL is the endpoint configured for `custom`, so the
-    # OpenRouter rung is not the source and the switch adopts it (#115661's behaviour).
+    # Vendorc rung is not the source and the switch adopts it (#115661's behaviour).
     monkeypatch.setenv("CUSTOM_BASE_URL", "https://mirror.example.com/v1")
     configured = switch_model(
         raw_input="m2",
-        current_provider="anthropic",
+        current_provider="vendora",
         current_model="m",
-        current_base_url="https://api.anthropic.com",
+        current_base_url="https://api.vendora.com",
         current_api_key="sk-ant",
         explicit_provider="custom",
         user_providers={},
@@ -642,8 +642,8 @@ def test_is_aggregator_recognizes_named_custom_provider():
 
 
 
-def test_switch_model_does_not_send_ollama_headers_to_unrelated_custom_endpoint(monkeypatch):
-    """A custom endpoint must not inherit headers from configured Ollama."""
+def test_switch_model_does_not_send_vendorx_headers_to_unrelated_custom_endpoint(monkeypatch):
+    """A custom endpoint must not inherit headers from configured Vendorx."""
     seen_headers = []
     validation_headers = []
 
@@ -656,18 +656,18 @@ def test_switch_model_does_not_send_ollama_headers_to_unrelated_custom_endpoint(
         return _MOCK_VALIDATION
 
     monkeypatch.setattr(
-        "hermes_cli.models_local.should_use_ollama_native_catalog",
+        "hermes_cli.models_local.should_use_vendorx_native_catalog",
         fake_native_detection,
     )
     monkeypatch.setattr(
-        "hermes_cli.models_local._get_ollama_request_headers",
-        lambda: {"Authorization": "Bearer configured-ollama-secret"},
+        "hermes_cli.models_local._get_vendorx_request_headers",
+        lambda: {"Authorization": "Bearer configured-vendorx-secret"},
     )
     monkeypatch.setattr(
         "hermes_cli.models._get_provider_config_dict",
         lambda provider: (
-            {"base_url": "https://trusted-ollama.example:11434"}
-            if provider == "ollama"
+            {"base_url": "https://trusted-vendorx.example:11434"}
+            if provider == "vendorx"
             else {}
         ),
     )
@@ -723,8 +723,8 @@ def test_picker_selection_resolves_named_custom_provider_model_id(monkeypatch):
     )
 
     result = switch_model(
-        raw_input="sensenova/deepseek-v4-flash",
-        current_provider="openai-codex",
+        raw_input="sensenova/vendorad-v4-flash",
+        current_provider="vendorac",
         current_model="gpt-5.4",
         explicit_provider="custom:sensenova",
         user_providers={},
@@ -733,7 +733,7 @@ def test_picker_selection_resolves_named_custom_provider_model_id(monkeypatch):
                 "name": "sensenova",
                 "base_url": "https://token.sensenova.cn/v1",
                 "models": [
-                    {"id": "deepseek-v4-flash", "name": "deepseek-v4-flash"}
+                    {"id": "vendorad-v4-flash", "name": "vendorad-v4-flash"}
                 ],
             }
         ],
@@ -741,7 +741,7 @@ def test_picker_selection_resolves_named_custom_provider_model_id(monkeypatch):
 
     assert result.success is True
     assert result.target_provider == "custom:sensenova"
-    assert result.new_model == "deepseek-v4-flash"
+    assert result.new_model == "vendorad-v4-flash"
 
 
 
@@ -756,28 +756,28 @@ def test_list_groups_same_name_custom_providers_into_one_row(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", lambda *a, **k: [])
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
+        current_provider="vendorc",
         user_providers={},
         custom_providers=[
-            {"name": "Ollama Cloud", "base_url": "https://ollama.com/v1", "model": "qwen3-coder:480b-cloud"},
-            {"name": "Ollama Cloud", "base_url": "https://ollama.com/v1", "model": "glm-5.1:cloud"},
-            {"name": "Ollama Cloud", "base_url": "https://ollama.com/v1", "model": "kimi-k2.5"},
-            {"name": "Ollama Cloud", "base_url": "https://ollama.com/v1", "model": "minimax-m2.7:cloud"},
-            {"name": "Moonshot", "base_url": "https://api.moonshot.ai/v1", "model": "kimi-k2-thinking"},
+            {"name": "Vendorx Cloud", "base_url": "https://vendorx.com/v1", "model": "vendorag3-coder:480b-cloud"},
+            {"name": "Vendorx Cloud", "base_url": "https://vendorx.com/v1", "model": "vendoraj-5.1:cloud"},
+            {"name": "Vendorx Cloud", "base_url": "https://vendorx.com/v1", "model": "vendoraf-k2.5"},
+            {"name": "Vendorx Cloud", "base_url": "https://vendorx.com/v1", "model": "vendorak-m2.7:cloud"},
+            {"name": "Vendorae", "base_url": "https://api.vendorae.ai/v1", "model": "vendoraf-k2-thinking"},
         ],
         max_models=50,
     )
 
-    ollama_rows = [p for p in providers if p["name"] == "Ollama Cloud"]
-    assert len(ollama_rows) == 1, f"Expected 1 Ollama Cloud row, got {len(ollama_rows)}"
-    assert ollama_rows[0]["models"] == [
-        "qwen3-coder:480b-cloud", "glm-5.1:cloud", "kimi-k2.5", "minimax-m2.7:cloud"
+    vendorx_rows = [p for p in providers if p["name"] == "Vendorx Cloud"]
+    assert len(vendorx_rows) == 1, f"Expected 1 Vendorx Cloud row, got {len(vendorx_rows)}"
+    assert vendorx_rows[0]["models"] == [
+        "vendorag3-coder:480b-cloud", "vendoraj-5.1:cloud", "vendoraf-k2.5", "vendorak-m2.7:cloud"
     ]
-    assert ollama_rows[0]["total_models"] == 4
+    assert vendorx_rows[0]["total_models"] == 4
 
-    moonshot_rows = [p for p in providers if p["name"] == "Moonshot"]
-    assert len(moonshot_rows) == 1
-    assert moonshot_rows[0]["models"] == ["kimi-k2-thinking"]
+    vendorae_rows = [p for p in providers if p["name"] == "Vendorae"]
+    assert len(vendorae_rows) == 1
+    assert vendorae_rows[0]["models"] == ["vendoraf-k2-thinking"]
 
 
 def test_list_deduplicates_same_model_in_group(monkeypatch):
@@ -788,19 +788,19 @@ def test_list_deduplicates_same_model_in_group(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", lambda *a, **k: [])
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
+        current_provider="vendorc",
         user_providers={},
         custom_providers=[
             {"name": "MyProvider", "base_url": "http://localhost:11434/v1", "model": "llama3", "discover_models": False},
             {"name": "MyProvider", "base_url": "http://localhost:11434/v1", "model": "llama3", "discover_models": False},
-            {"name": "MyProvider", "base_url": "http://localhost:11434/v1", "model": "mistral", "discover_models": False},
+            {"name": "MyProvider", "base_url": "http://localhost:11434/v1", "model": "vendorg", "discover_models": False},
         ],
         max_models=50,
     )
 
     my_rows = [p for p in providers if p["name"] == "MyProvider"]
     assert len(my_rows) == 1
-    assert my_rows[0]["models"] == ["llama3", "mistral"]
+    assert my_rows[0]["models"] == ["llama3", "vendorg"]
     assert my_rows[0]["total_models"] == 2
 
 
@@ -808,7 +808,7 @@ def test_custom_provider_no_key_singular_model_still_probes_live_models(monkeypa
     """A singular ``model:`` is the active selection, not an explicit catalog.
 
     No-key local OpenAI-compatible endpoints such as llama.cpp should still be
-    probed so /model matches the terminal ``hermes model`` flow. Ollama-native
+    probed so /model matches the terminal ``hermes model`` flow. Vendorx-native
     discovery is covered separately with a fake ``/api/tags`` server.
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
@@ -818,16 +818,16 @@ def test_custom_provider_no_key_singular_model_still_probes_live_models(monkeypa
 
     def fake_fetch_api_models(api_key, base_url, **kwargs):
         calls.append((api_key, base_url, kwargs))
-        return ["llama3", "mistral", "qwen3-coder"]
+        return ["llama3", "vendorg", "vendorag3-coder"]
 
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", fake_fetch_api_models)
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={},
         custom_providers=[
             {
-                # Keep this generic and off Ollama's default :11434: this case
+                # Keep this generic and off Vendorx's default :11434: this case
                 # covers /v1/models probing, not native /api/tags discovery.
                 "name": "Local llama.cpp",
                 "base_url": "http://localhost:8080/v1",
@@ -839,7 +839,7 @@ def test_custom_provider_no_key_singular_model_still_probes_live_models(monkeypa
 
     assert [(key, url) for key, url, _kw in calls] == [("", "http://localhost:8080/v1")]
     row = next(p for p in providers if p["name"] == "Local llama.cpp")
-    assert row["models"] == ["llama3", "mistral", "qwen3-coder"]
+    assert row["models"] == ["llama3", "vendorg", "vendorag3-coder"]
     assert row["total_models"] == 3
 
 
@@ -858,23 +858,23 @@ def test_custom_provider_group_explicit_duplicate_skips_probe(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", fetch)
 
     providers = list_authenticated_providers(
-        current_provider="custom:local-ollama",
+        current_provider="custom:local-vendorx",
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "base_url": "http://localhost:11434/v1",
                 "model": "llama3",
             },
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "base_url": "http://localhost:11434/v1",
                 "models": ["llama3"],
             },
         ],
     )
 
-    row = next(p for p in providers if p["name"] == "Local Ollama")
+    row = next(p for p in providers if p["name"] == "Local Vendorx")
     assert calls == []
     assert row["models"] == ["llama3"]
 
@@ -1001,26 +1001,26 @@ def test_list_enumerates_dict_format_models_alongside_default(monkeypatch):
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={},
         custom_providers=[
             {
-                "name": "DeepSeek",
-                "base_url": "https://api.deepseek.com",
+                "name": "Vendorad",
+                "base_url": "https://api.vendorad.com",
                 "api_mode": "chat_completions",
-                "model": "deepseek-chat",
+                "model": "vendorad-chat",
                 "models": {
-                    "deepseek-chat": {"context_length": 128000},
-                    "deepseek-reasoner": {"context_length": 128000},
+                    "vendorad-chat": {"context_length": 128000},
+                    "vendorad-reasoner": {"context_length": 128000},
                 },
             }
         ],
         max_models=50,
     )
 
-    ds_rows = [p for p in providers if p["name"] == "DeepSeek"]
+    ds_rows = [p for p in providers if p["name"] == "Vendorad"]
     assert len(ds_rows) == 1
-    assert ds_rows[0]["models"] == ["deepseek-chat", "deepseek-reasoner"]
+    assert ds_rows[0]["models"] == ["vendorad-chat", "vendorad-reasoner"]
     assert ds_rows[0]["total_models"] == 2
 
 
@@ -1031,7 +1031,7 @@ def test_list_enumerates_dict_format_models_without_singular_model(monkeypatch):
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         user_providers={},
         custom_providers=[
             {
@@ -1039,7 +1039,7 @@ def test_list_enumerates_dict_format_models_without_singular_model(monkeypatch):
                 "base_url": "http://thor.lab:8337/v1",
                 "models": {
                     "gemma-4-26B-A4B-it-MXFP4_MOE": {"context_length": 262144},
-                    "Qwen3.5-35B-A3B-MXFP4_MOE": {"context_length": 262144},
+                    "Vendorag3.5-35B-A3B-MXFP4_MOE": {"context_length": 262144},
                     "gemma-4-31B-it-Q4_K_M": {"context_length": 262144},
                 },
             }
@@ -1051,7 +1051,7 @@ def test_list_enumerates_dict_format_models_without_singular_model(monkeypatch):
     assert len(thor_rows) == 1
     assert set(thor_rows[0]["models"]) == {
         "gemma-4-26B-A4B-it-MXFP4_MOE",
-        "Qwen3.5-35B-A3B-MXFP4_MOE",
+        "Vendorag3.5-35B-A3B-MXFP4_MOE",
         "gemma-4-31B-it-Q4_K_M",
     }
     assert thor_rows[0]["total_models"] == 3
@@ -1078,12 +1078,12 @@ def test_list_authenticated_providers_groups_same_endpoint(monkeypatch):
         current_base_url="http://localhost:11434/v1",
         user_providers={},
         custom_providers=[
-            {"name": "Ollama — MiniMax M2.7", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "minimax-m2.7", "discover_models": False},
-            {"name": "Ollama — GLM 5.1",      "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "glm-5.1", "discover_models": False},
-            {"name": "Ollama — Qwen3-coder", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "qwen3-coder", "discover_models": False},
+            {"name": "Vendorx — Vendorak M2.7", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendorak-m2.7", "discover_models": False},
+            {"name": "Vendorx — VENDORAJ 5.1",      "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendoraj-5.1", "discover_models": False},
+            {"name": "Vendorx — Vendorag3-coder", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendorag3-coder", "discover_models": False},
         ],
         max_models=50,
         probe_custom_providers=False,
@@ -1095,10 +1095,10 @@ def test_list_authenticated_providers_groups_same_endpoint(monkeypatch):
         f"{[p['slug'] for p in custom_groups]}"
     )
     group = custom_groups[0]
-    assert set(group["models"]) == {"minimax-m2.7", "glm-5.1", "qwen3-coder"}
+    assert set(group["models"]) == {"vendorak-m2.7", "vendoraj-5.1", "vendorag3-coder"}
     assert group["total_models"] == 3
     # Per-model suffix stripped from display name
-    assert group["name"] == "Ollama"
+    assert group["name"] == "Vendorx"
 
 
 def test_list_authenticated_providers_current_endpoint_uses_current_slug(monkeypatch):
@@ -1110,12 +1110,12 @@ def test_list_authenticated_providers_current_endpoint_uses_current_slug(monkeyp
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
 
     providers = list_authenticated_providers(
-        current_provider="custom:ollama",
+        current_provider="custom:vendorx",
         current_base_url="http://localhost:11434/v1",
         user_providers={},
         custom_providers=[
-            {"name": "Ollama — GLM 5.1", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "glm-5.1"},
+            {"name": "Vendorx — VENDORAJ 5.1", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendoraj-5.1"},
         ],
         max_models=50,
     )
@@ -1123,7 +1123,7 @@ def test_list_authenticated_providers_current_endpoint_uses_current_slug(monkeyp
     matches = [p for p in providers if p.get("is_user_defined")]
     assert len(matches) == 1
     group = matches[0]
-    assert group["slug"] == "custom:ollama"
+    assert group["slug"] == "custom:vendorx"
     assert group["is_current"] is True
 
 
@@ -1136,12 +1136,12 @@ def test_picker_endpoint_authorization_overrides_inferred_bearer(monkeypatch):
         captured.update(headers or {})
         return ["model-a"]
 
-    monkeypatch.setattr("hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: True)
-    monkeypatch.setattr("hermes_cli.models_local.fetch_ollama_local_models", fake_native)
+    monkeypatch.setattr("hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: True)
+    monkeypatch.setattr("hermes_cli.models_local.fetch_vendorx_local_models", fake_native)
     result = _fetch_picker_live_models(
         "endpoint-key",
         "http://127.0.0.1:11434/v1",
-        "ollama",
+        "vendorx",
         False,
         headers={"authorization": "Api-Key explicit"},
     )
@@ -1168,8 +1168,8 @@ def test_list_authenticated_providers_bare_custom_slug_recovers(monkeypatch):
         current_base_url="http://localhost:11434/v1",
         user_providers={},
         custom_providers=[
-            {"name": "Ollama — GLM 5.1", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "glm-5.1"},
+            {"name": "Vendorx — VENDORAJ 5.1", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendoraj-5.1"},
         ],
         max_models=50,
     )
@@ -1178,7 +1178,7 @@ def test_list_authenticated_providers_bare_custom_slug_recovers(monkeypatch):
     assert len(matches) == 1
     group = matches[0]
     # Canonical slug, NOT the bare "custom" that caused #17478
-    assert group["slug"] == "custom:ollama"
+    assert group["slug"] == "custom:vendorx"
     assert group["is_current"] is True
 
 
@@ -1190,14 +1190,14 @@ def test_compatible_keyed_provider_uses_stable_key_and_accepts_legacy_current_na
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
 
     providers = list_authenticated_providers(
-        current_provider="custom:local-ollama",
+        current_provider="custom:local-vendorx",
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "provider_key": "local-127.0.0.1:11434",
                 "base_url": "http://127.0.0.1:11434/v1",
-                "model": "qwen3.5:9b",
+                "model": "vendorag3.5:9b",
             }
         ],
         max_models=50,
@@ -1218,9 +1218,9 @@ def test_user_provider_row_recognizes_stable_custom_key_as_current(monkeypatch):
         current_provider="custom:local-127.0.0.1:11434",
         user_providers={
             "local-127.0.0.1:11434": {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "base_url": "http://127.0.0.1:11434/v1",
-                "default_model": "qwen3.5:9b",
+                "default_model": "vendorag3.5:9b",
             }
         },
         custom_providers=[],
@@ -1242,12 +1242,12 @@ def test_list_authenticated_providers_distinct_endpoints_stay_separate(monkeypat
     providers = list_authenticated_providers(
         user_providers={},
         custom_providers=[
-            {"name": "Ollama — GLM 5.1", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "glm-5.1"},
-            {"name": "Moonshot", "base_url": "https://api.moonshot.cn/v1",
-             "api_key": "sk-m", "model": "moonshot-v1"},
-            {"name": "Ollama — Qwen3-coder", "base_url": "http://localhost:11434/v1",
-             "api_key": "ollama", "model": "qwen3-coder"},
+            {"name": "Vendorx — VENDORAJ 5.1", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendoraj-5.1"},
+            {"name": "Vendorae", "base_url": "https://api.vendorae.cn/v1",
+             "api_key": "sk-m", "model": "vendorae-v1"},
+            {"name": "Vendorx — Vendorag3-coder", "base_url": "http://localhost:11434/v1",
+             "api_key": "vendorx", "model": "vendorag3-coder"},
         ],
         max_models=50,
         probe_custom_providers=False,
@@ -1255,11 +1255,11 @@ def test_list_authenticated_providers_distinct_endpoints_stay_separate(monkeypat
 
     custom_groups = [p for p in providers if p.get("is_user_defined")]
     assert len(custom_groups) == 2
-    # Ollama endpoint collapses to one row with both models
-    ollama = next(p for p in custom_groups if p["name"] == "Ollama")
-    assert set(ollama["models"]) == {"glm-5.1", "qwen3-coder"}
-    moonshot = next(p for p in custom_groups if p["name"] == "Moonshot")
-    assert moonshot["models"] == ["moonshot-v1"]
+    # Vendorx endpoint collapses to one row with both models
+    vendorx = next(p for p in custom_groups if p["name"] == "Vendorx")
+    assert set(vendorx["models"]) == {"vendoraj-5.1", "vendorag3-coder"}
+    vendorae = next(p for p in custom_groups if p["name"] == "Vendorae")
+    assert vendorae["models"] == ["vendorae-v1"]
 
 
 def test_list_authenticated_providers_same_url_different_keys_disambiguated(monkeypatch):
@@ -1309,11 +1309,11 @@ def test_list_authenticated_providers_same_url_different_key_env_and_api_mode_st
                 "model": "gpt-5.5",
             },
             {
-                "name": "claude",
+                "name": "vendorb",
                 "base_url": "https://gateway.example.com",
-                "key_env": "CLAUDE_KEY",
-                "api_mode": "anthropic_messages",
-                "model": "claude-opus-4-8",
+                "key_env": "VENDORB_KEY",
+                "api_mode": "vendora_messages",
+                "model": "vendorb-opus-4-8",
             },
         ],
         max_models=50,
@@ -1322,20 +1322,20 @@ def test_list_authenticated_providers_same_url_different_key_env_and_api_mode_st
     custom = [p for p in providers if p.get("is_user_defined")]
     by_slug = {p["slug"]: p for p in custom}
 
-    assert set(by_slug) == {"custom:gpt", "custom:claude"}
+    assert set(by_slug) == {"custom:gpt", "custom:vendorb"}
     assert by_slug["custom:gpt"]["models"] == ["gpt-5.5"]
-    assert by_slug["custom:claude"]["models"] == ["claude-opus-4-8"]
+    assert by_slug["custom:vendorb"]["models"] == ["vendorb-opus-4-8"]
     assert by_slug["custom:gpt"]["is_current"] is True
-    assert by_slug["custom:claude"]["is_current"] is False
+    assert by_slug["custom:vendorb"]["is_current"] is False
 
 
 
 
-def test_lmstudio_picker_probes_active_config_base_url(monkeypatch):
-    """When `provider: lmstudio` is saved with a remote base_url and no
+def test_vendory_picker_probes_active_config_base_url(monkeypatch):
+    """When `provider: vendory` is saved with a remote base_url and no
     LM_BASE_URL env var, the picker must probe the saved base_url — not
     127.0.0.1. Regression: prior behavior always probed localhost, so users
-    with LM Studio on a lab box saw the wrong (or empty) model list.
+    with Vendory on a lab box saw the wrong (or empty) model list.
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
@@ -1347,20 +1347,20 @@ def test_lmstudio_picker_probes_active_config_base_url(monkeypatch):
     def _fake_fetch(api_key=None, base_url=None, timeout=5.0):
         captured["base_url"] = base_url
         captured["api_key"] = api_key
-        return ["qwen/qwen3-coder-30b"]
+        return ["vendorag/vendorag3-coder-30b"]
 
-    monkeypatch.setattr("hermes_cli.models_local.fetch_lmstudio_models", _fake_fetch)
+    monkeypatch.setattr("hermes_cli.models_local.fetch_vendory_models", _fake_fetch)
 
     list_authenticated_providers(
-        current_provider="lmstudio",
+        current_provider="vendory",
         current_base_url="http://192.168.1.10:1234/v1",
-        current_model="qwen/qwen3-coder-30b",
+        current_model="vendorag/vendorag3-coder-30b",
     )
 
     assert captured["base_url"] == "http://192.168.1.10:1234/v1"
 
 
-def test_lmstudio_picker_lm_base_url_env_wins_over_active_config(monkeypatch):
+def test_vendory_picker_lm_base_url_env_wins_over_active_config(monkeypatch):
     """LM_BASE_URL env var must still take precedence over the saved
     base_url so users can temporarily redirect the picker without editing
     config.yaml.
@@ -1376,20 +1376,20 @@ def test_lmstudio_picker_lm_base_url_env_wins_over_active_config(monkeypatch):
         captured["base_url"] = base_url
         return []
 
-    monkeypatch.setattr("hermes_cli.models_local.fetch_lmstudio_models", _fake_fetch)
+    monkeypatch.setattr("hermes_cli.models_local.fetch_vendory_models", _fake_fetch)
 
     list_authenticated_providers(
-        current_provider="lmstudio",
+        current_provider="vendory",
         current_base_url="http://192.168.1.10:1234/v1",
     )
 
     assert captured["base_url"] == "http://override.local:9999/v1"
 
 
-def test_lmstudio_picker_skips_probe_when_not_configured(monkeypatch):
-    """If the user has never configured LM Studio (no LM_API_KEY / LM_BASE_URL
-    and not on lmstudio), the picker must not pay the localhost probe cost
-    just to discover LM Studio is unavailable.
+def test_vendory_picker_skips_probe_when_not_configured(monkeypatch):
+    """If the user has never configured Vendory (no LM_API_KEY / LM_BASE_URL
+    and not on vendory), the picker must not pay the localhost probe cost
+    just to discover Vendory is unavailable.
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
@@ -1402,23 +1402,23 @@ def test_lmstudio_picker_skips_probe_when_not_configured(monkeypatch):
         captured["base_url"] = base_url
         return []
 
-    monkeypatch.setattr("hermes_cli.models_local.fetch_lmstudio_models", _fake_fetch)
+    monkeypatch.setattr("hermes_cli.models_local.fetch_vendory_models", _fake_fetch)
 
     list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
     )
 
     assert "base_url" not in captured
 
 
-def test_lmstudio_bare_providers_block_does_not_hide_live_catalog(monkeypatch):
-    """A `providers.lmstudio:` block that only tunes transport (e.g.
+def test_vendory_bare_providers_block_does_not_hide_live_catalog(monkeypatch):
+    """A `providers.vendory:` block that only tunes transport (e.g.
     request_timeout_seconds, no base_url/models) must not shadow the live
-    LM Studio catalog with a single-model `user-config` row.
+    Vendory catalog with a single-model `user-config` row.
 
-    Regression for the bug where any `providers.lmstudio` key made section 3
-    (`_lap_user_provider_rows`) claim the "lmstudio" slug before its own
+    Regression for the bug where any `providers.vendory` key made section 3
+    (`_lap_user_provider_rows`) claim the "vendory" slug before its own
     live probe could run — discovery_allowed was False with no configured
     base_url, so the row collapsed to whatever single model was configured,
     discarding the full catalog `_build_curated_lists` had already fetched.
@@ -1430,18 +1430,18 @@ def test_lmstudio_bare_providers_block_does_not_hide_live_catalog(monkeypatch):
 
     live_catalog = ["model-a", "model-b", "model-c"]
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_lmstudio_models",
+        "hermes_cli.models_local.fetch_vendory_models",
         lambda api_key=None, base_url=None, timeout=5.0: list(live_catalog),
     )
 
     providers = list_authenticated_providers(
-        current_provider="lmstudio",
+        current_provider="vendory",
         current_base_url="http://127.0.0.1:1234/v1",
         current_model="model-a",
-        user_providers={"lmstudio": {"request_timeout_seconds": 86400, "stale_timeout_seconds": 86400}},
+        user_providers={"vendory": {"request_timeout_seconds": 86400, "stale_timeout_seconds": 86400}},
     )
 
-    rows = [p for p in providers if p["slug"] == "lmstudio"]
+    rows = [p for p in providers if p["slug"] == "vendory"]
     assert len(rows) == 1
     row = rows[0]
     assert sorted(row["models"]) == sorted(live_catalog)
@@ -1449,8 +1449,8 @@ def test_lmstudio_bare_providers_block_does_not_hide_live_catalog(monkeypatch):
     assert row["source"] == "hermes"
 
 
-def test_lmstudio_providers_block_with_explicit_endpoint_still_uses_section3(monkeypatch):
-    """When `providers.lmstudio` sets its own base_url, the user has
+def test_vendory_providers_block_with_explicit_endpoint_still_uses_section3(monkeypatch):
+    """When `providers.vendory` sets its own base_url, the user has
     deliberately pointed the slug at a specific endpoint — the generic
     custom-endpoint handling (section 3) remains the correct, unsurprising
     behavior and must not be shadowed by the built-in live probe."""
@@ -1460,7 +1460,7 @@ def test_lmstudio_providers_block_with_explicit_endpoint_still_uses_section3(mon
     monkeypatch.delenv("LM_API_KEY", raising=False)
 
     monkeypatch.setattr(
-        "hermes_cli.models_local.fetch_lmstudio_models",
+        "hermes_cli.models_local.fetch_vendory_models",
         lambda api_key=None, base_url=None, timeout=5.0: ["should-not-be-used"],
     )
 
@@ -1472,13 +1472,13 @@ def test_lmstudio_providers_block_with_explicit_endpoint_still_uses_section3(mon
     )
 
     providers = list_authenticated_providers(
-        current_provider="lmstudio",
+        current_provider="vendory",
         current_base_url="http://remote-box:1234/v1",
         current_model="remote-model",
-        user_providers={"lmstudio": {"base_url": "http://remote-box:1234/v1", "discover_models": True}},
+        user_providers={"vendory": {"base_url": "http://remote-box:1234/v1", "discover_models": True}},
     )
 
-    rows = [p for p in providers if p["slug"] == "lmstudio"]
+    rows = [p for p in providers if p["slug"] == "vendory"]
     assert len(rows) == 1
     assert rows[0]["is_user_defined"] is True
     assert rows[0]["models"] == ["remote-model"]
@@ -1531,8 +1531,8 @@ def test_custom_providers_uses_live_models_for_multi_model_endpoint(monkeypatch)
     ]
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
         custom_providers=custom_providers,
         max_models=50,
     )
@@ -1578,8 +1578,8 @@ def test_same_endpoint_different_extra_headers_not_collapsed(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", fake_fetch_api_models)
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
         custom_providers=[
             {
                 "name": "Proxy Tenant A",
@@ -1629,16 +1629,16 @@ def test_resolve_custom_provider_passes_key_env():
         custom_providers=[
             {
                 "name": "token-plan",
-                "base_url": "https://token-plan-sgp.xiaomimimo.com/v1",
-                "key_env": "XIAOMI_MIMO_API_KEY",
-                "model": "mimo-v2-pro",
+                "base_url": "https://token-plan-sgp.vendoraxvendoram.com/v1",
+                "key_env": "VENDORAX_VENDORAM_API_KEY",
+                "model": "vendoram-v2-pro",
             }
         ],
     )
 
     assert resolved is not None
-    assert resolved.api_key_env_vars == ("XIAOMI_MIMO_API_KEY",)
-    assert resolved.base_url == "https://token-plan-sgp.xiaomimimo.com/v1"
+    assert resolved.api_key_env_vars == ("VENDORAX_VENDORAM_API_KEY",)
+    assert resolved.base_url == "https://token-plan-sgp.vendoraxvendoram.com/v1"
 
 
 def test_discovered_models_auto_saved_to_cache(monkeypatch):
@@ -1783,11 +1783,11 @@ def test_model_flow_named_custom_persists_discovered_models(monkeypatch):
         {
             "name": "Dragomes",
             "base_url": "http://example.com/v1",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
             "extra_headers": {"X-Tenant": "dragomes"},
             "api_key": "sk-test",
             "key_env": "",
-            "model": "MiniMax-M3",
+            "model": "Vendorak-M3",
             "provider_key": "",
             "discover_models": True,
             "models": {},
@@ -1799,7 +1799,7 @@ def test_model_flow_named_custom_persists_discovered_models(monkeypatch):
             "http://example.com/v1",
             ["discovered-a", "discovered-b", "discovered-c"],
             {
-                "api_mode": "anthropic_messages",
+                "api_mode": "vendora_messages",
                 "headers": {"X-Tenant": "dragomes"},
                 "credential_identity": "sk-test",
             },
@@ -1813,7 +1813,7 @@ def test_model_flow_named_custom_persists_discovered_models(monkeypatch):
 def test_shared_url_different_display_names_are_separate_rows(monkeypatch):
     """Multiple custom_providers entries sharing base_url + api_key + api_mode
     but with *different* display-name prefixes (e.g. a proxy fronting
-    cerebras, groq and perplexity at one URL) must each get their own picker
+    vendori, vendorh and vendorj at one URL) must each get their own picker
     row, not collapse into one."""
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
@@ -1824,15 +1824,15 @@ def test_shared_url_different_display_names_are_separate_rows(monkeypatch):
     )
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
         user_providers={},
         custom_providers=[
-            {"name": "Cerebras", "base_url": "https://proxy.example.com/v1",
+            {"name": "Vendori", "base_url": "https://proxy.example.com/v1",
              "api_key": "proxy-key", "model": "llama-4-scout"},
-            {"name": "Groq", "base_url": "https://proxy.example.com/v1",
+            {"name": "Vendorh", "base_url": "https://proxy.example.com/v1",
              "api_key": "proxy-key", "model": "llama-4-scout"},
-            {"name": "Perplexity", "base_url": "https://proxy.example.com/v1",
+            {"name": "Vendorj", "base_url": "https://proxy.example.com/v1",
              "api_key": "proxy-key", "model": "sonar-pro"},
         ],
         max_models=50,
@@ -1840,14 +1840,14 @@ def test_shared_url_different_display_names_are_separate_rows(monkeypatch):
 
     custom = [p for p in providers if p.get("is_user_defined")]
     names = sorted(p["name"] for p in custom)
-    assert names == ["Cerebras", "Groq", "Perplexity"], (
+    assert names == ["Vendori", "Vendorh", "Vendorj"], (
         f"expected three separate rows, got {names}"
     )
     # Each row carries only its own model (no cross-contamination).
     by_name = {p["name"]: p["models"] for p in custom}
-    assert by_name["Cerebras"] == ["llama-4-scout"]
-    assert by_name["Groq"] == ["llama-4-scout"]
-    assert by_name["Perplexity"] == ["sonar-pro"]
+    assert by_name["Vendori"] == ["llama-4-scout"]
+    assert by_name["Vendorh"] == ["llama-4-scout"]
+    assert by_name["Vendorj"] == ["sonar-pro"]
 
 
 def test_excluded_providers_hides_builtin_row(monkeypatch):
@@ -1855,29 +1855,29 @@ def test_excluded_providers_hides_builtin_row(monkeypatch):
     otherwise surface when its credentials are present."""
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(providers_mod, "HERMES_OVERLAYS", {})
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-test")
 
     baseline = list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
         user_providers={},
         custom_providers=[],
         max_models=50,
     )
-    assert any(p["slug"] == "openrouter" for p in baseline), (
-        "sanity: openrouter row must appear when OPENROUTER_API_KEY is set"
+    assert any(p["slug"] == "vendorc" for p in baseline), (
+        "sanity: vendorc row must appear when VENDORC_API_KEY is set"
     )
 
     filtered = list_authenticated_providers(
-        current_provider="openrouter",
-        current_base_url="https://openrouter.ai/api/v1",
+        current_provider="vendorc",
+        current_base_url="https://vendorc.ai/api/v1",
         user_providers={},
         custom_providers=[],
         max_models=50,
-        excluded_providers=["openrouter"],
+        excluded_providers=["vendorc"],
     )
-    assert not any(p["slug"] == "openrouter" for p in filtered), (
-        "excluded_providers=['openrouter'] must hide the openrouter row"
+    assert not any(p["slug"] == "vendorc" for p in filtered), (
+        "excluded_providers=['vendorc'] must hide the vendorc row"
     )
 
 
@@ -1885,7 +1885,7 @@ def test_custom_provider_context_length_models_dict_still_probes(monkeypatch):
     """Dict-shaped ``models:`` from ``_save_custom_provider`` is metadata.
 
     ``hermes model`` writes ``models: {default: {context_length: N}}`` for
-    local Ollama. That must not suppress live /v1/models discovery — otherwise
+    local Vendorx. That must not suppress live /v1/models discovery — otherwise
     Desktop/Telegram only show the saved default and Refresh does nothing.
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
@@ -1894,19 +1894,19 @@ def test_custom_provider_context_length_models_dict_still_probes(monkeypatch):
 
     def fetch(api_key, base_url, **kwargs):
         calls.append((api_key, base_url, kwargs))
-        return ["qwen3.6:35b-mlx", "gemma4:31b", "llama3"]
+        return ["vendorag3.6:35b-mlx", "gemma4:31b", "llama3"]
 
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", fetch)
 
     providers = list_authenticated_providers(
-        current_provider="custom:local-ollama",
+        current_provider="custom:local-vendorx",
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "base_url": "http://localhost:11434/v1",
-                "model": "qwen3.6:35b-mlx",
-                "models": {"qwen3.6:35b-mlx": {"context_length": 32768}},
+                "model": "vendorag3.6:35b-mlx",
+                "models": {"vendorag3.6:35b-mlx": {"context_length": 32768}},
             }
         ],
         # GUI picker path: probe current custom provider only.
@@ -1918,8 +1918,8 @@ def test_custom_provider_context_length_models_dict_still_probes(monkeypatch):
     assert len(calls) == 1
     assert calls[0][0] == ""
     assert calls[0][1] == "http://localhost:11434/v1"
-    row = next(p for p in providers if p["name"] == "Local Ollama")
-    assert row["models"] == ["qwen3.6:35b-mlx", "gemma4:31b", "llama3"]
+    row = next(p for p in providers if p["name"] == "Local Vendorx")
+    assert row["models"] == ["vendorag3.6:35b-mlx", "gemma4:31b", "llama3"]
     assert row["total_models"] == 3
 
 
@@ -1936,11 +1936,11 @@ def test_custom_provider_dict_models_pin_requires_discover_false(monkeypatch):
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", fetch)
 
     providers = list_authenticated_providers(
-        current_provider="custom:local-ollama",
+        current_provider="custom:local-vendorx",
         user_providers={},
         custom_providers=[
             {
-                "name": "Local Ollama",
+                "name": "Local Vendorx",
                 "base_url": "http://localhost:11434/v1",
                 "model": "llama3",
                 "models": {"llama3": {}},
@@ -1949,7 +1949,7 @@ def test_custom_provider_dict_models_pin_requires_discover_false(monkeypatch):
         ],
     )
 
-    row = next(p for p in providers if p["name"] == "Local Ollama")
+    row = next(p for p in providers if p["name"] == "Local Vendorx")
     assert calls == []
     assert row["models"] == ["llama3"]
 
@@ -2237,10 +2237,10 @@ def test_api_mode_rows_do_not_share_a_cached_catalog(monkeypatch):
     """Two rows differing only by ``api_mode`` must not share a cache entry.
 
     ``api_mode`` selects the wire protocol — ``x-api-key`` +
-    ``anthropic-version`` versus ``Authorization: Bearer`` — so it is part of
+    ``vendora-version`` versus ``Authorization: Bearer`` — so it is part of
     both the picker's group identity and
     ``_custom_endpoint_fingerprint()``. The cache read has to pass it through
-    or an ``anthropic_messages`` row renders whatever the OpenAI-mode row
+    or an ``vendora_messages`` row renders whatever the OpenAI-mode row
     cached against the same base_url.
     """
     import hermes_cli.models as models_mod
@@ -2283,13 +2283,13 @@ def test_api_mode_rows_do_not_share_a_cached_catalog(monkeypatch):
             None,
         )
 
-    anthropic_row = _row(
+    vendora_row = _row(
         {
-            "name": "Proxy Anthropic",
+            "name": "Proxy Vendora",
             "base_url": _SHARED_PROXY_URL,
             "api_key": "sk-shared",
-            "api_mode": "anthropic_messages",
-            "model": "claude-via-proxy",
+            "api_mode": "vendora_messages",
+            "model": "vendorb-via-proxy",
         }
     )
     openai_row = _row(
@@ -2301,9 +2301,9 @@ def test_api_mode_rows_do_not_share_a_cached_catalog(monkeypatch):
         }
     )
 
-    assert anthropic_row is not None and openai_row is not None
-    assert anthropic_row["models"] == ["claude-via-proxy"], (
-        "an anthropic_messages row must not render the OpenAI-mode catalog "
+    assert vendora_row is not None and openai_row is not None
+    assert vendora_row["models"] == ["vendorb-via-proxy"], (
+        "an vendora_messages row must not render the OpenAI-mode catalog "
         "cached against the same base_url"
     )
     # ...while the row the entry actually belongs to still resolves.
@@ -2424,11 +2424,11 @@ def test_legacy_sentinel_catalog_still_resolves_and_migrates(tmp_path, monkeypat
 def test_same_provider_switch_on_session_only_custom_endpoint_keeps_endpoint(monkeypatch):
     """#74143: a same-provider ``/model`` on a bare ``custom`` session whose base_url is NOT the
     trusted config ``model.base_url`` must stay on that endpoint with its key — re-resolving from
-    config fell through to the OpenRouter default and moved the next turn to a host the user never
+    config fell through to the Vendorc default and moved the next turn to a host the user never
     picked."""
-    for var in ("OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "CUSTOM_API_KEY", "OPENAI_API_KEY"):
+    for var in ("VENDORC_API_KEY", "VENDORC_BASE_URL", "CUSTOM_BASE_URL", "CUSTOM_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr("hermes_cli.model_switch.load_config", lambda: {"model": {"provider": "openrouter", "default": "x"}}, raising=False)
+    monkeypatch.setattr("hermes_cli.model_switch.load_config", lambda: {"model": {"provider": "vendorc", "default": "x"}}, raising=False)
     monkeypatch.setattr(
         "hermes_cli.models.probe_api_models",
         lambda api_key, base_url, **kw: {"models": ["m-a", "m-b"], "url": base_url + "/models", "base_url": base_url,

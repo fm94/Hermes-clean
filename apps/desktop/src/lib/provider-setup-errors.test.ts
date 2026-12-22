@@ -9,7 +9,7 @@ describe('isProviderSetupErrorMessage', () => {
     )
     expect(isProviderSetupErrorMessage('No inference provider is configured.')).toBe(true)
     expect(isProviderSetupErrorMessage('No Hermes provider is configured.')).toBe(true)
-    expect(isProviderSetupErrorMessage('set an API key (OPENROUTER_API_KEY) in ~/.hermes/.env')).toBe(true)
+    expect(isProviderSetupErrorMessage('set an API key (VENDORC_API_KEY) in ~/.hermes/.env')).toBe(true)
   })
 
   it('matches what agent init actually says on a blank install', () => {
@@ -30,7 +30,7 @@ describe('isProviderSetupErrorMessage', () => {
     ).toBe(true)
     expect(
       isProviderSetupErrorMessage(
-        "Provider 'anthropic' is set in config.yaml but no credentials were found. Run `hermes auth add anthropic` to sign in, or switch to a different provider with `hermes model`."
+        "Provider 'vendora' is set in config.yaml but no credentials were found. Run `hermes auth add vendora` to sign in, or switch to a different provider with `hermes model`."
       )
     ).toBe(true)
   })
@@ -43,20 +43,20 @@ describe('isProviderSetupErrorMessage', () => {
 
   it('matches the exact empty-key warning emitted in session.info', () => {
     expect(
-      isProviderSetupErrorMessage("No API key configured for provider 'openrouter'. First message will fail.")
+      isProviderSetupErrorMessage("No API key configured for provider 'vendorc'. First message will fail.")
     ).toBe(true)
   })
 
   it('does not match bare env var mentions from auxiliary warnings', () => {
-    expect(isProviderSetupErrorMessage('OPENROUTER_API_KEY not set')).toBe(false)
-    expect(isProviderSetupErrorMessage('Run `hermes setup` or set OPENROUTER_API_KEY.')).toBe(false)
+    expect(isProviderSetupErrorMessage('VENDORC_API_KEY not set')).toBe(false)
+    expect(isProviderSetupErrorMessage('Run `hermes setup` or set VENDORC_API_KEY.')).toBe(false)
     expect(
       isProviderSetupErrorMessage(
-        '⚠ No auxiliary LLM provider configured — context compression will drop middle turns without a summary. Run `hermes setup` or set OPENROUTER_API_KEY.'
+        '⚠ No auxiliary LLM provider configured — context compression will drop middle turns without a summary. Run `hermes setup` or set VENDORC_API_KEY.'
       )
     ).toBe(false)
     expect(isProviderSetupErrorMessage('OPENAI_API_KEY missing')).toBe(false)
-    expect(isProviderSetupErrorMessage('ANTHROPIC_API_KEY not found')).toBe(false)
+    expect(isProviderSetupErrorMessage('VENDORA_API_KEY not found')).toBe(false)
   })
 
   it('does not match non-provider runtime failures', () => {

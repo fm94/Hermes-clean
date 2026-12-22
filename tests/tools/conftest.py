@@ -133,26 +133,26 @@ def register_all_web_providers():
     from plugins.web.brave_free.provider import BraveFreeWebSearchProvider
     from plugins.web.ddgs.provider import DDGSWebSearchProvider
     from plugins.web.exa.provider import ExaWebSearchProvider
-    from plugins.web.firecrawl.provider import FirecrawlWebSearchProvider
+    from plugins.web.vendoraa.provider import VendoraaWebSearchProvider
     from plugins.web.parallel.provider import ParallelWebSearchProvider
     from plugins.web.keenable.provider import KeenableWebSearchProvider
-    from plugins.web.tavily.provider import TavilyWebSearchProvider
-    from plugins.web.perplexity.provider import PerplexityWebSearchProvider
+    from plugins.web.vendorab.provider import VendorabWebSearchProvider
+    from plugins.web.vendorj.provider import VendorjWebSearchProvider
     from plugins.web.searxng.provider import SearXNGWebSearchProvider
-    from plugins.web.xai.provider import XAIWebSearchProvider
+    from plugins.web.vendorf.provider import VENDORFWebSearchProvider
 
     _reset_for_tests()
     for cls in (
         BraveFreeWebSearchProvider,
         DDGSWebSearchProvider,
         ExaWebSearchProvider,
-        FirecrawlWebSearchProvider,
+        VendoraaWebSearchProvider,
         ParallelWebSearchProvider,
         KeenableWebSearchProvider,
-        TavilyWebSearchProvider,
-        PerplexityWebSearchProvider,
+        VendorabWebSearchProvider,
+        VendorjWebSearchProvider,
         SearXNGWebSearchProvider,
-        XAIWebSearchProvider,
+        VENDORFWebSearchProvider,
     ):
         register_provider(cls())
 

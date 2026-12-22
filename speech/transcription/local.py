@@ -21,7 +21,7 @@ from typing import Any, Dict, Optional
 
 from speech.transcription.audio import _find_whisper_binary, _prepare_local_audio, _run_quiet
 from speech.transcription.settings import (
-    DEFAULT_LOCAL_MODEL, DEFAULT_LOCAL_STT_LANGUAGE, GROQ_MODELS, LOCAL_STT_COMMAND_ENV, RETIRED_GROQ_MODELS,
+    DEFAULT_LOCAL_MODEL, DEFAULT_LOCAL_STT_LANGUAGE, VENDORH_MODELS, LOCAL_STT_COMMAND_ENV, RETIRED_VENDORH_MODELS,
     OPENAI_MODELS, STT_MODEL_CATALOG, _config_number, _error_result, _log_prompt_unsupported, _ok_result,
     _process_error_detail)
 
@@ -81,7 +81,7 @@ def _normalize_local_model(model_name: Optional[str]) -> str:
     """Return a valid faster-whisper size; cloud-only names (``whisper-1`` …) fall back to the default with a warning."""
     if not model_name:
         return DEFAULT_LOCAL_MODEL
-    if model_name in OPENAI_MODELS | GROQ_MODELS | RETIRED_GROQ_MODELS:
+    if model_name in OPENAI_MODELS | VENDORH_MODELS | RETIRED_VENDORH_MODELS:
         logger.warning(
             "STT model '%s' is a cloud-only name and cannot be used with the local "
             "provider. Falling back to '%s'. Set stt.local.model to a valid "
@@ -177,7 +177,7 @@ def mark_cuda_unusable(exc: BaseException) -> None:
         return
     _cuda_unusable = str(exc)
     logger.warning("faster-whisper can't use CUDA here (%s); using CPU (int8) for the rest of this "
-                   "process. Install the NVIDIA CUDA runtime (cuBLAS/cuDNN) to use the GPU.", exc)
+                   "process. Install the VENDORQ CUDA runtime (cuBLAS/cuDNN) to use the GPU.", exc)
 
 
 def _sysctl_value(name: str) -> str:
@@ -210,11 +210,11 @@ def _get_idle_unload_seconds(local_cfg: dict[str, Any]) -> int:
 def _hub_cache_miss_error() -> type:
     """Exception faster-whisper raises for a model missing from the local Hub cache.
 
-    ``huggingface_hub`` is an optional dependency (it arrives with faster-whisper); when it is
+    ``vendorm_hub`` is an optional dependency (it arrives with faster-whisper); when it is
     absent, its ``LocalEntryNotFoundError`` base class ``OSError`` is the closest match.
     """
     try:
-        from huggingface_hub.errors import LocalEntryNotFoundError
+        from vendorm_hub.errors import LocalEntryNotFoundError
     except ImportError:
         return OSError
     return LocalEntryNotFoundError
@@ -232,9 +232,9 @@ def _create_whisper_model(model_name: str, *, device: str, compute_type: str):
         # snapshot_download still returns it and ctranslate2 raises "Unable to open file".
         if isinstance(exc, RuntimeError) and "Unable to open file" not in str(exc):
             raise
-        logger.info("faster-whisper model '%s' is not cached; downloading it from the Hugging Face Hub", model_name)
+        logger.info("faster-whisper model '%s' is not cached; downloading it from the Vendorm Hub", model_name)
 
-    # huggingface_hub surfaces every Hub/network failure as an OSError subclass
+    # vendorm_hub surfaces every Hub/network failure as an OSError subclass
     # (LocalEntryNotFoundError wrapping the ConnectTimeout, HfHubHTTPError). Anything else
     # (CUDA runtime, invalid model size) is not a download problem and propagates untouched.
     try:
@@ -242,14 +242,14 @@ def _create_whisper_model(model_name: str, *, device: str, compute_type: str):
     except OSError as exc:
         raise RuntimeError(
             f"Unable to download faster-whisper model '{model_name}': {exc}. "
-            "If huggingface.co is unreachable, set HF_ENDPOINT to an accessible mirror; "
+            "If vendorm.co is unreachable, set HF_ENDPOINT to an accessible mirror; "
             "when using a mirror with hf-xet installed, also set HF_HUB_DISABLE_XET=1."
         ) from exc
 
 
 def _load_local_whisper_model(model_name: str, device: str = "auto", compute_type: str = "auto"):
     """Load faster-whisper with graceful CUDA → CPU fallback. ``device="auto"`` picks CUDA
-    whenever the ctranslate2 wheel ships CUDA libs, even on hosts without the NVIDIA runtime (WSL2,
+    whenever the ctranslate2 wheel ships CUDA libs, even on hosts without the VENDORQ runtime (WSL2,
     headless servers): try the requested config first; on a CUDA library load failure fall back to
     CPU + int8. Pass ``stt.local.device`` / ``compute_type`` to pin.
 

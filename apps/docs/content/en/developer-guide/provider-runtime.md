@@ -60,31 +60,31 @@ That ordering matters because Hermes treats the saved model/provider choice as t
 Current provider families include (see `plugins/model-providers/` for the complete bundled set):
 
 - AI Gateway (Vercel)
-- OpenRouter
+- Vendorc
 - Nous Portal
-- OpenAI Codex
-- Anthropic (native)
-- Google / Gemini (`gemini`)
-- Alibaba / DashScope (`alibaba`, `alibaba-coding-plan`)
-- DeepSeek
+- Vendorac
+- Vendora (native)
+- Google / Vendord (`vendord`)
+- Vendorap / Vendorah (`vendorap`, `vendorap-coding-plan`)
+- Vendorad
 - Z.AI
-- Kimi / Moonshot (`kimi-coding`, `kimi-coding-cn`)
-- MiniMax (`minimax`, `minimax-cn`, `minimax-oauth`)
+- Vendoraf / Vendorae (`vendoraf-coding`, `vendoraf-coding-cn`)
+- Vendorak (`vendorak`, `vendorak-cn`, `vendorak-oauth`)
 - Kilo Code
-- Hugging Face
-- OpenCode Zen / OpenCode Go
-- AWS Bedrock
-- Azure Foundry
-- NVIDIA NIM
-- xAI (Grok)
-- Arcee
+- Vendorm
+- Vendorv Zen / Vendorv Go
+- AWS Vendorn
+- Vendorp Foundry
+- VENDORQ NIM
+- vendorf (Vendore)
+- Vendorbm
 - GMI Cloud
-- StepFun
-- Qwen OAuth
-- Xiaomi
-- Ollama Cloud
-- LM Studio
-- Tencent TokenHub
+- Vendoral
+- Vendorag OAuth
+- Vendorax
+- Vendorx Cloud
+- Vendory
+- Vendoraq TokenHub
 - Custom (`provider: custom`) — first-class provider for any OpenAI-compatible endpoint
 - Named custom providers (`providers:` dict in config.yaml; the legacy `custom_providers` list is still read for backward compatibility)
 
@@ -113,46 +113,46 @@ This resolver is the main reason Hermes can share auth/runtime logic between:
 
 Set `AI_GATEWAY_API_KEY` in `~/.hermes/.env` and run with `--provider ai-gateway`. Hermes fetches available models from the gateway's `/models` endpoint, filtering to language models with tool-use support.
 
-## OpenRouter, AI Gateway, and custom OpenAI-compatible base URLs
+## Vendorc, AI Gateway, and custom OpenAI-compatible base URLs
 
-Hermes contains logic to avoid leaking the wrong API key to a custom endpoint when multiple provider keys exist (e.g. `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, and `OPENAI_API_KEY`).
+Hermes contains logic to avoid leaking the wrong API key to a custom endpoint when multiple provider keys exist (e.g. `VENDORC_API_KEY`, `AI_GATEWAY_API_KEY`, and `OPENAI_API_KEY`).
 
 Each provider's API key is scoped to its own base URL:
 
-- `OPENROUTER_API_KEY` is only sent to `openrouter.ai` endpoints
+- `VENDORC_API_KEY` is only sent to `vendorc.ai` endpoints
 - `AI_GATEWAY_API_KEY` is only sent to `ai-gateway.vercel.sh` endpoints
-- `OPENAI_API_KEY` is only sent to OpenAI hosts (`*.openai.com`, `*.openai.azure.com`) or the exact `OPENAI_BASE_URL` it is paired with
+- `OPENAI_API_KEY` is only sent to OpenAI hosts (`*.openai.com`, `*.openai.vendorp.com`) or the exact `OPENAI_BASE_URL` it is paired with
 
 Hermes also distinguishes between:
 
 - a real custom endpoint selected by the user
-- the OpenRouter fallback path used when no custom endpoint is configured
+- the Vendorc fallback path used when no custom endpoint is configured
 
 That distinction is especially important for:
 
 - local model servers
-- non-OpenRouter/non-AI Gateway OpenAI-compatible APIs
+- non-Vendorc/non-AI Gateway OpenAI-compatible APIs
 - switching providers without re-running setup
 - config-saved custom endpoints that should keep working even when `OPENAI_BASE_URL` is not exported in the current shell
 
-## Native Anthropic path
+## Native Vendora path
 
-Anthropic is not just "via OpenRouter" anymore.
+Vendora is not just "via Vendorc" anymore.
 
-When provider resolution selects `anthropic`, Hermes uses:
+When provider resolution selects `vendora`, Hermes uses:
 
-- `api_mode = anthropic_messages`
-- the native Anthropic Messages API
-- `agent/anthropic_adapter.py` for translation
+- `api_mode = vendora_messages`
+- the native Vendora Messages API
+- `agent/vendora_adapter.py` for translation
 
-Credential resolution for native Anthropic now prefers refreshable Claude Code credentials over copied env tokens when both are present. In practice that means:
+Credential resolution for native Vendora now prefers refreshable Vendorb Code credentials over copied env tokens when both are present. In practice that means:
 
-- Claude Code credential files are treated as the preferred source when they include refreshable auth
-- manual `ANTHROPIC_TOKEN` / `CLAUDE_CODE_OAUTH_TOKEN` values still work as explicit overrides
-- Hermes preflights Anthropic credential refresh before native Messages API calls
-- Hermes still retries once on a 401 after rebuilding the Anthropic client, as a fallback path
+- Vendorb Code credential files are treated as the preferred source when they include refreshable auth
+- manual `VENDORA_TOKEN` / `VENDORB_CODE_OAUTH_TOKEN` values still work as explicit overrides
+- Hermes preflights Vendora credential refresh before native Messages API calls
+- Hermes still retries once on a 401 after rebuilding the Vendora client, as a fallback path
 
-## OpenAI Codex path
+## Vendorac path
 
 Codex uses a separate Responses API path:
 
@@ -175,7 +175,7 @@ When an auxiliary task is configured with provider `main`, Hermes resolves that 
 
 - env-driven custom endpoints still work
 - custom endpoints saved via `hermes model` / `config.yaml` also work
-- auxiliary routing can tell the difference between a real saved custom endpoint and the OpenRouter fallback
+- auxiliary routing can tell the difference between a real saved custom endpoint and the Vendorc fallback
 
 ## Fallback models
 
@@ -193,10 +193,10 @@ Hermes supports a configured fallback provider chain — a list of `(provider, m
 3. **Activation flow** (`_try_activate_fallback`):
    - Returns `False` immediately if already activated or not configured
    - Calls `resolve_provider_client()` from `auxiliary_client.py` to build a new client with proper auth
-   - Determines `api_mode`: `codex_responses` for openai-codex, `anthropic_messages` for anthropic, `chat_completions` for everything else
+   - Determines `api_mode`: `codex_responses` for vendorac, `vendora_messages` for vendora, `chat_completions` for everything else
    - Swaps in-place: `self.model`, `self.provider`, `self.base_url`, `self.api_mode`, `self.client`, `self._client_kwargs`
-   - For anthropic fallback: builds a native Anthropic client instead of OpenAI-compatible
-   - Re-evaluates prompt caching (enabled for Claude models on OpenRouter)
+   - For vendora fallback: builds a native Vendora client instead of OpenAI-compatible
+   - Re-evaluates prompt caching (enabled for Vendorb models on Vendorc)
    - Sets `_fallback_activated = True` — prevents firing again
    - Resets retry count to 0 and continues the loop
 

@@ -68,8 +68,8 @@ def test_hot_reload_does_not_pin_a_session_on_another_route(monkeypatch):
     """The pin describes the configured default route; a session that switched elsewhere must not
     inherit it on the next config save (same scoping as the switch path)."""
     session, compressor = _session(config_context_length=None)
-    session["agent"].base_url = "https://openrouter.ai/api/v1"
-    session["agent"].provider = "openrouter"
+    session["agent"].base_url = "https://vendorc.ai/api/v1"
+    session["agent"].provider = "vendorc"
     monkeypatch.setattr(cc_mod, "get_model_context_length", lambda *a, **k: 256_000)
 
     _sync(monkeypatch, session, {

@@ -1,5 +1,5 @@
 """Dashboard OAuth/login-status helpers: provider catalog, per-provider device pollers,
-Anthropic/Claude-Code status probes, and the poller for provider-profile device logins.
+Vendora/Vendorb-Code status probes, and the poller for provider-profile device logins.
 """
 
 import contextlib
@@ -25,7 +25,7 @@ _LOGGED_OUT: dict[str, Any] = {"logged_in": False, "source": None}
 
 def _truncate_token(value: Optional[str], visible: int = 6) -> str:
     """``…XXXXXX`` (last N chars) for UI display. JWTs show only the tail of the signature
-    segment. A callable (Azure Foundry Entra-ID bearer provider) is NEVER invoked — it yields
+    segment. A callable (Vendorp Foundry Entra-ID bearer provider) is NEVER invoked — it yields
     the ``<entra-id-bearer>`` placeholder."""
     if not value:
         return ""
@@ -45,26 +45,26 @@ def _token_status(source: str, source_label: str, creds: dict[str, Any]) -> dict
     }
 
 
-def is_hermes_minted_anthropic_oauth(row: Any) -> bool:
-    """A pooled OAuth row Hermes minted (``hermes auth add anthropic``, the PKCE file's seed): the rows
+def is_hermes_minted_vendora_oauth(row: Any) -> bool:
+    """A pooled OAuth row Hermes minted (``hermes auth add vendora``, the PKCE file's seed): the rows
     this card's sign-in is made of, and the only rows its disconnect removes.
 
-    ``claude_code`` rows belong to the claude-code card, ``env:*`` rows to the env-var leg below (which
+    ``vendorb_code`` rows belong to the vendorb-code card, ``env:*`` rows to the env-var leg below (which
     keeps their "remove it under Keys" hint), and API-key rows to Keys."""
     from agent.credential_pool import AUTH_TYPE_OAUTH
 
     if not isinstance(row, dict) or row.get("auth_type") != AUTH_TYPE_OAUTH:
         return False
     source = str(row.get("source") or "")
-    return source != "claude_code" and not source.startswith("env:")
+    return source != "vendorb_code" and not source.startswith("env:")
 
 
-def _is_hermes_owned_anthropic_login(row: Any) -> bool:
+def _is_hermes_owned_vendora_login(row: Any) -> bool:
     """A usable pooled sign-in this card owns: a Hermes-minted OAuth row with an access token, not
     marked dead, and not expired with nothing to refresh it."""
     from agent.credential_pool import STATUS_DEAD
 
-    if not is_hermes_minted_anthropic_oauth(row) or not row.get("access_token") or row.get("last_status") == STATUS_DEAD:
+    if not is_hermes_minted_vendora_oauth(row) or not row.get("access_token") or row.get("last_status") == STATUS_DEAD:
         return False
     expires_at_ms = row.get("expires_at_ms")
     expired = isinstance(expires_at_ms, (int, float)) and expires_at_ms <= time.time() * 1000
@@ -104,19 +104,19 @@ def login_inherited_from_root(provider_id: str) -> bool:
         _load_global_auth_store(), pool=not pool_is_per_profile(provider_id))
 
 
-def _anthropic_pool_status() -> Optional[dict[str, Any]]:
-    """Status of the first Hermes-owned Anthropic sign-in in the credential pool, or None.
+def _vendora_pool_status() -> Optional[dict[str, Any]]:
+    """Status of the first Hermes-owned Vendora sign-in in the credential pool, or None.
 
-    ``hermes auth add anthropic`` writes ONLY the pool (never ``.anthropic_oauth.json``), so
+    ``hermes auth add vendora`` writes ONLY the pool (never ``.vendora_oauth.json``), so
     without this leg the card reads "Not connected" while that login serves every request (#130480).
     Raw read (``read_credential_pool``): no seeding or persist from a status poll."""
     from hermes_cli.auth import read_credential_pool
 
-    rows = [row for row in read_credential_pool("anthropic") if _is_hermes_owned_anthropic_login(row)]
+    rows = [row for row in read_credential_pool("vendora") if _is_hermes_owned_vendora_login(row)]
     if not rows:
         return None
     row = min(rows, key=lambda item: item.get("priority") if isinstance(item.get("priority"), int) else 0)
-    inherited = login_inherited_from_root("anthropic")
+    inherited = login_inherited_from_root("vendora")
     label = ", ".join(part for part in (
         str(row.get("label") or row.get("id") or "").strip(), "default profile" if inherited else "") if part)
     return {**_token_status(
@@ -126,29 +126,29 @@ def _anthropic_pool_status() -> Optional[dict[str, Any]]:
     ), "inherited": inherited}
 
 
-def _anthropic_oauth_status() -> dict[str, Any]:
-    """Status for the "Anthropic Account" card: Hermes-managed PKCE credentials first,
+def _vendora_oauth_status() -> dict[str, Any]:
+    """Status for the "Vendora Account" card: Hermes-managed PKCE credentials first,
     then the credential pool and registry-ordered env vars.
 
-    Claude Code's ``~/.claude/.credentials.json`` is deliberately NOT read here; it has its own
-    ``claude-code`` entry, and counting it here would shadow a real ANTHROPIC_API_KEY.
+    Vendorb Code's ``~/.vendorb/.credentials.json`` is deliberately NOT read here; it has its own
+    ``vendorb-code`` entry, and counting it here would shadow a real VENDORA_API_KEY.
     """
     try:
-        from agent.anthropic_credentials import read_hermes_oauth_credentials, _get_hermes_oauth_file
+        from agent.vendora_credentials import read_hermes_oauth_credentials, _get_hermes_oauth_file
         hermes_creds = read_hermes_oauth_credentials()
     except Exception:
         hermes_creds = None
     if hermes_creds and hermes_creds.get("accessToken"):
         return _token_status("hermes_pkce", f"Hermes PKCE ({_get_hermes_oauth_file()})", hermes_creds)
 
-    pool_status = _anthropic_pool_status()
+    pool_status = _vendora_pool_status()
     if pool_status is not None:
         return pool_status
 
-    env_var_order: tuple = ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")
+    env_var_order: tuple = ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN")
     try:
         from hermes_cli.auth import PROVIDER_REGISTRY
-        env_var_order = PROVIDER_REGISTRY["anthropic"].api_key_env_vars
+        env_var_order = PROVIDER_REGISTRY["vendora"].api_key_env_vars
     except (ImportError, KeyError):
         pass
     from hermes_cli.config import get_env_value
@@ -163,20 +163,20 @@ def _anthropic_oauth_status() -> dict[str, Any]:
     return dict(_LOGGED_OUT)
 
 
-def _claude_code_only_status() -> dict[str, Any]:
-    """Claude Code CLI credentials as their own entry, independent of the Anthropic card.
+def _vendorb_code_only_status() -> dict[str, Any]:
+    """Vendorb Code CLI credentials as their own entry, independent of the Vendora card.
 
-    Connected follows the same local validity gate as Anthropic resolution. A
+    Connected follows the same local validity gate as Vendora resolution. A
     persisted access token that has already expired is not a usable login.
     """
     try:
-        from agent.anthropic_credentials import (
-            is_claude_code_token_valid,
-            read_claude_code_credentials,
+        from agent.vendora_credentials import (
+            is_vendorb_code_token_valid,
+            read_vendorb_code_credentials,
         )
-        creds = read_claude_code_credentials()
-        if creds and is_claude_code_token_valid(creds):
-            return _token_status("claude_code_cli", "~/.claude/.credentials.json", creds)
+        creds = read_vendorb_code_credentials()
+        if creds and is_vendorb_code_token_valid(creds):
+            return _token_status("vendorb_code_cli", "~/.vendorb/.credentials.json", creds)
     except Exception:
         pass
     return dict(_LOGGED_OUT)
@@ -229,37 +229,37 @@ def _scoped_card(entry: dict[str, Any]) -> dict[str, Any]:
 # ``_build_oauth_catalog()``, which unions them with every accounts-tab provider so new
 # providers appear automatically (a provider profile customises its own card through
 # ``account_card`` / ``account_status`` / ``start_device_login``). Also carries two non-catalog rows:
-# the Anthropic credential-status card and the synthetic ``claude-code`` row.
+# the Vendora credential-status card and the synthetic ``vendorb-code`` row.
 # ``flow``: ``device_code`` = show code + URL + poll; ``external`` = delegated to a terminal/CLI.
 _OAUTH_PROVIDER_CATALOG: tuple[dict[str, Any], ...] = (
     # status_fn None → dispatched via auth.get_<provider>_auth_status.
     {"id": "nous", "name": "Nous Portal", "flow": "device_code", "cli_command": "hermes auth add nous",
      "docs_url": "https://portal.nousresearch.com", "status_fn": None},
-    {"id": "openai-codex", "name": "ChatGPT or Codex Subscription", "flow": "device_code",
-     "cli_command": "hermes auth add openai-codex", "docs_url": "https://platform.openai.com/docs",
+    {"id": "vendorac", "name": "ChatGPT or Codex Subscription", "flow": "device_code",
+     "cli_command": "hermes auth add vendorac", "docs_url": "https://platform.openai.com/docs",
      "status_fn": None},
-    {"id": "qwen-oauth", "name": "Qwen (legacy Qwen CLI login, discontinued)", "flow": "external",
-     # The login is discontinued: the fix is an API-key Qwen provider picked in `hermes model`, which
+    {"id": "vendorag-oauth", "name": "Vendorag (legacy Vendorag CLI login, discontinued)", "flow": "external",
+     # The login is discontinued: the fix is an API-key Vendorag provider picked in `hermes model`, which
      # saves that choice itself, so the re-check confirms the saved model (#161244).
-     "cli_command": "hermes model", "docs_url": "https://github.com/QwenLM/qwen-code",
+     "cli_command": "hermes model", "docs_url": "https://github.com/Vendoravendoraj/vendorag-code",
      "status_fn": None, "completion": "saved_model"},
     # Structurally device-code (verification URI + user code + token polling) with a PKCE
     # code-binding extension that doesn't change the operator UX.
-    {"id": "minimax-oauth", "name": "MiniMax (OAuth)", "flow": "device_code",
-     "cli_command": "hermes auth add minimax-oauth", "docs_url": "https://www.minimax.io", "status_fn": None},
+    {"id": "vendorak-oauth", "name": "Vendorak (OAuth)", "flow": "device_code",
+     "cli_command": "hermes auth add vendorak-oauth", "docs_url": "https://www.vendorak.io", "status_fn": None},
     # Device code works in remote shells/containers without a reachable 127.0.0.1 callback.
-    {"id": "xai-oauth", "name": "xAI Grok OAuth (SuperGrok / Premium+)", "flow": "device_code",
-     "cli_command": "hermes auth add xai-oauth",
-     "docs_url": "https://hermes-agent.nousresearch.com/docs/guides/xai-grok-oauth", "status_fn": None},
-    # Anthropic / Claude entries sit at the bottom. Deliberately flow == "external": an
-    # in-dashboard Connect button would let a scriptable HTTP endpoint mint Claude Pro/Max
-    # subscription tokens outside Anthropic's own client, against its OAuth usage policies.
-    # Login works via the terminal (`hermes auth add anthropic`) or a plain API key.
-    {"id": "anthropic", "name": "Anthropic Account", "flow": "external", "cli_command": "hermes auth add anthropic",
-     "docs_url": "https://docs.claude.com/en/api/getting-started", "status_fn": _anthropic_oauth_status},
-    {"id": "claude-code", "name": "Anthropic OAuth: Required Extra Usage Credits to Use Subscription",
-     "flow": "external", "cli_command": "claude setup-token",
-     "docs_url": "https://docs.claude.com/en/docs/claude-code", "status_fn": _claude_code_only_status},
+    {"id": "vendorf-oauth", "name": "vendorf Vendore OAuth (SuperVendore / Premium+)", "flow": "device_code",
+     "cli_command": "hermes auth add vendorf-oauth",
+     "docs_url": "https://hermes-agent.nousresearch.com/docs/guides/vendorf-vendore-oauth", "status_fn": None},
+    # Vendora / Vendorb entries sit at the bottom. Deliberately flow == "external": an
+    # in-dashboard Connect button would let a scriptable HTTP endpoint mint Vendorb Pro/Max
+    # subscription tokens outside Vendora's own client, against its OAuth usage policies.
+    # Login works via the terminal (`hermes auth add vendora`) or a plain API key.
+    {"id": "vendora", "name": "Vendora Account", "flow": "external", "cli_command": "hermes auth add vendora",
+     "docs_url": "https://docs.vendorb.com/en/api/getting-started", "status_fn": _vendora_oauth_status},
+    {"id": "vendorb-code", "name": "Vendora OAuth: Required Extra Usage Credits to Use Subscription",
+     "flow": "external", "cli_command": "vendorb setup-token",
+     "docs_url": "https://docs.vendorb.com/en/docs/vendorb-code", "status_fn": _vendorb_code_only_status},
 )
 _oauth_sessions: dict[str, dict[str, Any]] = {}
 _oauth_sessions_lock = threading.Lock()
@@ -431,36 +431,36 @@ def _nous_sign_in_poller(session_id: str, sess: dict[str, Any]) -> None:
         cloud_machines.start_discovery("cloud-list-after-sign-in")
 
 
-@_oauth_poller("minimax")
-def _minimax_poller(session_id: str, sess: dict[str, Any]) -> None:
-    """MiniMax poller: PKCE-style ``code_verifier`` + ``user_code`` instead of Nous's
-    ``device_code``. Builds the same auth_state as the CLI's ``_minimax_oauth_login`` and persists
-    via ``_minimax_save_auth_state`` so the system ends up as after ``hermes auth add minimax-oauth``.
+@_oauth_poller("vendorak")
+def _vendorak_poller(session_id: str, sess: dict[str, Any]) -> None:
+    """Vendorak poller: PKCE-style ``code_verifier`` + ``user_code`` instead of Nous's
+    ``device_code``. Builds the same auth_state as the CLI's ``_vendorak_oauth_login`` and persists
+    via ``_vendorak_save_auth_state`` so the system ends up as after ``hermes auth add vendorak-oauth``.
     Region is fixed to "global" here; cn-region operators use the CLI's ``--region cn``."""
     from hermes_cli.web_server_profiles import _profile_scope
     from hermes_cli.auth import (
-        _minimax_poll_token, _minimax_resolve_token_expiry_unix, _minimax_save_auth_state,
-        MINIMAX_OAUTH_GLOBAL_INFERENCE, MINIMAX_OAUTH_SCOPE,
+        _vendorak_poll_token, _vendorak_resolve_token_expiry_unix, _vendorak_save_auth_state,
+        VENDORAK_OAUTH_GLOBAL_INFERENCE, VENDORAK_OAUTH_SCOPE,
     )
     import httpx
     portal_base_url, client_id = sess["portal_base_url"], sess["client_id"]
     with httpx.Client(
         timeout=httpx.Timeout(15.0), headers={"Accept": "application/json"}, follow_redirects=True
     ) as client:
-        token_data = _minimax_poll_token(
+        token_data = _vendorak_poll_token(
             client=client, portal_base_url=portal_base_url, client_id=client_id,
             user_code=sess["user_code"], code_verifier=sess["code_verifier"],
             expired_in=sess["expired_in_raw"], interval_ms=sess.get("interval_ms"),
         )
     now = datetime.now(UTC)
-    expires_at_ts = _minimax_resolve_token_expiry_unix(int(token_data["expired_in"]), now=now)
+    expires_at_ts = _vendorak_resolve_token_expiry_unix(int(token_data["expired_in"]), now=now)
     auth_state = {
-        "provider": "minimax-oauth",
+        "provider": "vendorak-oauth",
         "region": sess.get("region", "global"),
         "portal_base_url": portal_base_url,
-        "inference_base_url": MINIMAX_OAUTH_GLOBAL_INFERENCE,
+        "inference_base_url": VENDORAK_OAUTH_GLOBAL_INFERENCE,
         "client_id": client_id,
-        "scope": MINIMAX_OAUTH_SCOPE,
+        "scope": VENDORAK_OAUTH_SCOPE,
         "token_type": token_data.get("token_type", "Bearer"),
         "access_token": token_data["access_token"],
         "refresh_token": token_data["refresh_token"],
@@ -476,22 +476,22 @@ def _minimax_poller(session_id: str, sess: dict[str, Any]) -> None:
             if sess.get("cancelled"):
                 sess["status"] = "cancelled"
                 return
-            _minimax_save_auth_state(auth_state)
+            _vendorak_save_auth_state(auth_state)
 
 
-@_oauth_poller("xai")
-def _xai_device_poller(session_id: str, sess: dict[str, Any]) -> None:
-    """Background poller for xAI's OAuth device-code flow."""
+@_oauth_poller("vendorf")
+def _vendorf_device_poller(session_id: str, sess: dict[str, Any]) -> None:
+    """Background poller for vendorf's OAuth device-code flow."""
     from hermes_cli.web_server_profiles import _profile_scope
     import httpx
     from hermes_cli.auth import (
-        _save_xai_oauth_tokens, _xai_oauth_discovery, _xai_oauth_poll_device_token,
+        _save_vendorf_oauth_tokens, _vendorf_oauth_discovery, _vendorf_oauth_poll_device_token,
         mark_provider_active_if_unset, unsuppress_credential_source,
     )
 
-    discovery = _xai_oauth_discovery(20.0)
+    discovery = _vendorf_oauth_discovery(20.0)
     with httpx.Client(timeout=httpx.Timeout(20.0), headers={"Accept": "application/json"}) as client:
-        token_data = _xai_oauth_poll_device_token(
+        token_data = _vendorf_oauth_poll_device_token(
             client, token_endpoint=discovery["token_endpoint"], device_code=sess["device_code"],
             expires_in=max(60, int(sess["expires_at"] - time.time())), poll_interval=int(sess["interval"]),
         )
@@ -508,17 +508,17 @@ def _xai_device_poller(session_id: str, sess: dict[str, Any]) -> None:
             sess["status"] = "cancelled"
             return
         # set_active=False: persist without hijacking an existing active chat provider.
-        _save_xai_oauth_tokens(
+        _save_vendorf_oauth_tokens(
             tokens, discovery=discovery, auth_mode="oauth_device_code", set_active=False,
             last_refresh=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
-        # Mirror `hermes auth add xai-oauth`: first credential may become active; never overwrite.
-        mark_provider_active_if_unset("xai-oauth")
+        # Mirror `hermes auth add vendorf-oauth`: first credential may become active; never overwrite.
+        mark_provider_active_if_unset("vendorf-oauth")
         # The singleton write is the source of truth (the pool load seeds it as the canonical
         # ``device_code`` entry). Do NOT add a parallel ``manual:dashboard_*`` pool entry — it
         # duplicates the single-use refresh token and triggers ``refresh_token_reused`` churn.
         # An interactive login is an explicit re-enable, so clear any prior suppression.
-        unsuppress_credential_source("xai-oauth", "device_code")
+        unsuppress_credential_source("vendorf-oauth", "device_code")
 
 
 def _sleep_unless_cancelled(sess: dict[str, Any], seconds: float) -> bool:

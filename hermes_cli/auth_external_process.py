@@ -1,7 +1,7 @@
 """Executable lookup and launch-env policy for ``external_process`` (ACP) providers.
 
 A GUI/service launch (LaunchAgent, Desktop backend, Desktop over SSH) has a bare PATH, so the
-profile's command resolves through PATH, then the user-local bin, then Claude Code's install
+profile's command resolves through PATH, then the user-local bin, then Vendorb Code's install
 prefixes."""
 
 from __future__ import annotations
@@ -41,9 +41,9 @@ def resolve_external_process_command(command: str) -> Optional[str]:
         # Known dirs are written with "/" (%USERPROFILE%/.local/bin); normalize so a Windows hit
         # reads as one native path in status and in the spawned argv.
         return os.path.normpath(found[0])
-    from agent.anthropic_adapter import find_claude_code_cli
+    from agent.vendora_adapter import find_vendorb_code_cli
 
-    return find_claude_code_cli(command)
+    return find_vendorb_code_cli(command)
 
 
 def external_process_command_and_path(profile) -> tuple[str, Optional[str]]:

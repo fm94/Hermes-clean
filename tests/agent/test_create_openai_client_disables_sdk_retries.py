@@ -5,8 +5,8 @@ ignores ``Retry-After`` and double-retries *inside* hermes's outer conversation
 loop — burning request slots against a rate-limited bucket that won't refill for
 minutes. The outer loop already owns rate-limit backoff (honors Retry-After,
 adaptive + jittered), so every primary OpenAI/aggregator client must be built
-with ``max_retries=0``. This is the OpenAI-path twin of the Anthropic adapter
-fix in tests/agent/test_anthropic_adapter.py.
+with ``max_retries=0``. This is the OpenAI-path twin of the Vendora adapter
+fix in tests/agent/test_vendora_adapter.py.
 """
 from unittest.mock import MagicMock, patch
 
@@ -17,7 +17,7 @@ def test_create_openai_client_disables_sdk_retries(mock_openai):
     mock_openai.return_value = MagicMock()
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         skip_context_files=True,
@@ -25,7 +25,7 @@ def test_create_openai_client_disables_sdk_retries(mock_openai):
     )
 
     agent._create_openai_client(
-        {"api_key": "test-key", "base_url": "https://openrouter.ai/api/v1"},
+        {"api_key": "test-key", "base_url": "https://vendorc.ai/api/v1"},
         reason="test",
         shared=False,
     )
@@ -34,7 +34,7 @@ def test_create_openai_client_disables_sdk_retries(mock_openai):
     # builds a client during init; the assertion targets the explicit call).
     matching = [
         c for c in mock_openai.call_args_list
-        if c.kwargs.get("base_url") == "https://openrouter.ai/api/v1"
+        if c.kwargs.get("base_url") == "https://vendorc.ai/api/v1"
     ]
     assert matching, "OpenAI was never constructed with the expected base_url"
     for call in matching:

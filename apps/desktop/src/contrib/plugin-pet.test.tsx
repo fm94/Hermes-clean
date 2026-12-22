@@ -76,9 +76,9 @@ describe('ctx.pet — plugin lines in the core pet bubble', () => {
     mountPet()
     expect(bubble()).toBeNull()
 
-    act(() => void ctx.pet.say('DeepSeek ¥12.40 left'))
+    act(() => void ctx.pet.say('Vendorad ¥12.40 left'))
 
-    expect(screen.getByText('DeepSeek ¥12.40 left')).toBeTruthy()
+    expect(screen.getByText('Vendorad ¥12.40 left')).toBeTruthy()
     expect(bubble()?.getAttribute('data-pet-plugin')).toBe(id)
     expect(bubble()?.textContent).toContain('Pet Wallet')
     expect(ctx.pet.visible.get()).toBe(true)

@@ -143,7 +143,7 @@ def test_bare_custom_without_url_still_selects_the_providers_custom_entry(isolat
     """Control: with no submitted URL the ``providers.custom`` entry IS the selection, key included."""
     from hermes_cli.web_server_config import _apply_model_assignment_sync
 
-    cfg = {"model": {"provider": "openrouter", "default": "model-a"},
+    cfg = {"model": {"provider": "vendorc", "default": "model-a"},
            "providers": {"custom": {"base_url": COLLIDING_URL, "api_key": "key-a"}}}
     (isolated_home / "config.yaml").write_text(json.dumps(cfg), encoding="utf-8")
     _apply_model_assignment_sync("main", "custom", "model-b", "", "", "")

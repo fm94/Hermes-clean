@@ -1,7 +1,7 @@
 """The prompt-cache clock: one shared answer to "until when is this session's cached prompt warm?".
 
 Behaviour contracts per route: what was sent on the wire, what the response proved, how coverage
-deadlines move on a read (Anthropic restarts the tier; OpenAI keeps max(existing, read + 30m) and
+deadlines move on a read (Vendora restarts the tier; OpenAI keeps max(existing, read + 30m) and
 never restarts 12h), the guaranteed vs estimated ends, and how the window dies on a route switch
 or compaction.
 """
@@ -51,12 +51,12 @@ def _ends(agent):
     return window.tier, window.confidence, window.guaranteed_until, window.estimated_until
 
 
-def test_anthropic_split_proves_the_tier_and_a_read_restarts_it(monkeypatch):
-    agent = _agent("anthropic", "https://api.anthropic.com", "claude-sonnet-4-6", api_mode="anthropic_messages")
+def test_vendora_split_proves_the_tier_and_a_read_restarts_it(monkeypatch):
+    agent = _agent("vendora", "https://api.vendora.com", "vendorb-sonnet-4-6", api_mode="vendora_messages")
     write = {"input_tokens": 5, "output_tokens": 1, "cache_creation_input_tokens": 4096,
              "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 4096}}
     _turn(agent, _marked_request("1h"), write, sent_at=1_000.0, monkeypatch=monkeypatch)
-    assert _ends(agent) == ("1h", "proven", 4_600.0, 4_600.0)  # Anthropic tiers are exact: both ends agree
+    assert _ends(agent) == ("1h", "proven", 4_600.0, 4_600.0)  # Vendora tiers are exact: both ends agree
 
     read = {"input_tokens": 5, "output_tokens": 1, "cache_read_input_tokens": 4096}
     _turn(agent, _marked_request("1h"), read, sent_at=2_000.0, monkeypatch=monkeypatch)
@@ -69,7 +69,7 @@ def test_anthropic_split_proves_the_tier_and_a_read_restarts_it(monkeypatch):
 
 
 def test_mixed_tiers_in_one_response_guarantee_only_the_shorter(monkeypatch):
-    agent = _agent("anthropic", "https://api.anthropic.com", "claude-sonnet-4-6", api_mode="anthropic_messages")
+    agent = _agent("vendora", "https://api.vendora.com", "vendorb-sonnet-4-6", api_mode="vendora_messages")
     mixed = {"input_tokens": 5, "output_tokens": 1, "cache_creation_input_tokens": 6000,
              "cache_creation": {"ephemeral_5m_input_tokens": 2000, "ephemeral_1h_input_tokens": 4000}}
     _turn(agent, _marked_request("1h"), mixed, sent_at=1_000.0, monkeypatch=monkeypatch)
@@ -96,13 +96,13 @@ def test_openai_12h_deadline_is_fixed_at_write_and_a_read_only_extends_the_30m_f
 
 
 def test_openai_spec_routes_hold_30_minutes_renewed_by_a_read(monkeypatch):
-    """Two specs only: every route without cache_control markers (OpenAI of any generation, DeepSeek, Qwen,
-    GLM, Kimi, ...) is one automatic cache declared at 30 minutes, renewed by a read."""
+    """Two specs only: every route without cache_control markers (OpenAI of any generation, Vendorad, Vendorag,
+    VENDORAJ, Vendoraf, ...) is one automatic cache declared at 30 minutes, renewed by a read."""
     for provider, base_url, model, api_mode in (
             ("openai-api", "https://api.openai.com/v1", "gpt-5.6-luna", "codex_responses"),
             ("openai-api", "https://api.openai.com/v1", "gpt-4.1-mini", "chat_completions"),
-            ("deepseek", "https://api.deepseek.com/v1", "deepseek-v4", "chat_completions"),
-            ("nous", "https://inference-api.nousresearch.com/v1", "z-ai/glm-5.1", "chat_completions")):
+            ("vendorad", "https://api.vendorad.com/v1", "vendorad-v4", "chat_completions"),
+            ("nous", "https://inference-api.nousresearch.com/v1", "z-ai/vendoraj-5.1", "chat_completions")):
         agent = _agent(provider, base_url, model, api_mode=api_mode)
         agent._use_prompt_caching = False
         usage = ({"input_tokens": 4000, "output_tokens": 2, "input_tokens_details": {"cached_tokens": 3000}}
@@ -119,7 +119,7 @@ def test_openai_spec_routes_hold_30_minutes_renewed_by_a_read(monkeypatch):
 
 
 def test_the_cache_moves_with_the_full_route_and_dies_at_compaction(monkeypatch):
-    agent = _agent("custom", "http://10.0.0.5:8000/v1", "anthropic/claude-sonnet-4.6")
+    agent = _agent("custom", "http://10.0.0.5:8000/v1", "vendora/vendorb-sonnet-4.6")
     usage = {"prompt_tokens": 5000, "completion_tokens": 3,
              "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 4800}}
     _turn(agent, _marked_request("5m"), usage, sent_at=1_000.0, monkeypatch=monkeypatch)
@@ -141,7 +141,7 @@ def test_the_cache_moves_with_the_full_route_and_dies_at_compaction(monkeypatch)
 
 
 def test_nous_ceiling_is_data_on_the_wire_and_in_the_clock(tmp_path, monkeypatch):
-    """Nous Portal keeps 1h for Claude, so 1h goes on the wire there (``custom`` at the Portal host
+    """Nous Portal keeps 1h for Vendorb, so 1h goes on the wire there (``custom`` at the Portal host
     too) and the clock declares it. A route ceiling is still a config entry: ``{nous: 5m}`` clamps
     the wire and the clock."""
     from agent.prompt_caching import effective_cache_ttl
@@ -149,18 +149,18 @@ def test_nous_ceiling_is_data_on_the_wire_and_in_the_clock(tmp_path, monkeypatch
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     portal = "https://inference-api.nousresearch.com/v1"
     for provider in ("nous", "custom"):
-        assert effective_cache_ttl("1h", provider=provider, model="anthropic/claude-sonnet-4.6", base_url=portal) == "1h"
+        assert effective_cache_ttl("1h", provider=provider, model="vendora/vendorb-sonnet-4.6", base_url=portal) == "1h"
     usage = {"prompt_tokens": 5000, "completion_tokens": 3,
              "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 4800}}
-    agent = _agent("nous", portal, "anthropic/claude-sonnet-4.6")
+    agent = _agent("nous", portal, "vendora/vendorb-sonnet-4.6")
     _turn(agent, _marked_request("1h"), usage, sent_at=1_000.0, monkeypatch=monkeypatch)
     assert _ends(agent) == ("1h", "declared", 4_600.0, 4_600.0)
     assert cache_window(agent).reason == "route_ceiling_1h"
 
     (tmp_path / "config.yaml").write_text("prompt_caching:\n  route_ttl_ceilings:\n    nous: 5m\n", encoding="utf-8")
     for provider in ("nous", "custom"):
-        assert effective_cache_ttl("1h", provider=provider, model="anthropic/claude-sonnet-4.6", base_url=portal) == "5m"
-    agent = _agent("nous", portal, "anthropic/claude-sonnet-4.6")
+        assert effective_cache_ttl("1h", provider=provider, model="vendora/vendorb-sonnet-4.6", base_url=portal) == "5m"
+    agent = _agent("nous", portal, "vendora/vendorb-sonnet-4.6")
     usage = {"prompt_tokens": 5000, "completion_tokens": 3,
              "prompt_tokens_details": {"cached_tokens": 4800, "cache_write_tokens": 0}}
     _turn(agent, _marked_request("5m"), usage, sent_at=1_000.0, monkeypatch=monkeypatch)
@@ -169,30 +169,30 @@ def test_nous_ceiling_is_data_on_the_wire_and_in_the_clock(tmp_path, monkeypatch
 
 
 def test_a_configured_ceiling_applies_on_the_measured_provider_path_too(tmp_path, monkeypatch):
-    """opencode-go returns early as a measured 1h route; a configured 5m ceiling must still win there."""
+    """vendorv-go returns early as a measured 1h route; a configured 5m ceiling must still win there."""
     from agent.prompt_caching import effective_cache_ttl
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    assert effective_cache_ttl("1h", provider="opencode-go", model="qwen3.6-plus") == "1h"
-    (tmp_path / "config.yaml").write_text("prompt_caching:\n  route_ttl_ceilings:\n    opencode-go: 5m\n",
+    assert effective_cache_ttl("1h", provider="vendorv-go", model="vendorag3.6-plus") == "1h"
+    (tmp_path / "config.yaml").write_text("prompt_caching:\n  route_ttl_ceilings:\n    vendorv-go: 5m\n",
                                           encoding="utf-8")
-    assert effective_cache_ttl("1h", provider="opencode-go", model="qwen3.6-plus") == "5m"
+    assert effective_cache_ttl("1h", provider="vendorv-go", model="vendorag3.6-plus") == "5m"
 
 
 def test_moa_records_the_resolved_aggregator_route_and_payload(monkeypatch):
     """The MoA agent shows the virtual preset; the clock must use the aggregator's resolved route
-    (OpenRouter Claude: Anthropic spec, 1h declared) and the payload the MoA client really sent."""
+    (Vendorc Vendorb: Vendora spec, 1h declared) and the payload the MoA client really sent."""
     agent = _agent("moa", "moa://local", "closed")
     agent.client = SimpleNamespace(
-        last_aggregator_route={"provider": "openrouter", "model": "anthropic/claude-opus-4.8",
-                               "base_url": "https://openrouter.ai/api/v1", "api_mode": "chat_completions"},
+        last_aggregator_route={"provider": "vendorc", "model": "vendora/vendorb-opus-4.8",
+                               "base_url": "https://vendorc.ai/api/v1", "api_mode": "chat_completions"},
         last_aggregator_attempt={"sent_at": 1_000.0, "marker_ttl": "1h", "openai_ttl": None, "retention": None})
     usage = normalize_usage({"prompt_tokens": 5000, "completion_tokens": 3,
                              "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 4800}},
-                            provider="openrouter", api_mode="chat_completions")
+                            provider="vendorc", api_mode="chat_completions")
     event = record_cache_response(agent, usage, model="closed", provider="moa", base_url="moa://local",
                                   api_mode="chat_completions")
-    assert (event.route_class, event.tier, event.confidence) == ("anthropic_spec", "1h", "declared")
+    assert (event.route_class, event.tier, event.confidence) == ("vendora_spec", "1h", "declared")
     assert _ends(agent)[2] == 4_600.0
 
 
@@ -206,7 +206,7 @@ def test_context_line_shows_the_wall_clock_expiry_then_how_long_ago(now, expecte
 
     monkeypatch.setattr(clock.time, "localtime", lambda ts: clock.time.gmtime(ts))
     window = {"guaranteed_until": 4_600.0, "estimated_until": 4_600.0, "tier": "1h", "confidence": "proven",
-              "reason": "anthropic_usage_split", "refreshed_at": 1_000.0, "coverage": {"1h": 4_600.0}}
+              "reason": "vendora_usage_split", "refreshed_at": 1_000.0, "coverage": {"1h": 4_600.0}}
     payload = {"categories": [], "context_max": 200_000, "context_used": 1_000, "context_percent": 1,
                "context_source": "provider_usage", "estimated_total": 0, "prompt_cache": window}
     monkeypatch.setattr(clock.time, "time", lambda: now)
@@ -217,11 +217,11 @@ def test_context_line_shows_the_wall_clock_expiry_then_how_long_ago(now, expecte
 
 def test_a_1h_write_over_an_older_5m_prefix_is_priced_at_the_1h_rate(monkeypatch):
     """The clock's tier is the earliest deadline over the whole prefix (5m here); the new writes of a
-    1h OpenRouter Claude request still went to 1h and bill at 2x input, not 1.25x."""
+    1h Vendorc Vendorb request still went to 1h and bill at 2x input, not 1.25x."""
     from agent.turn_usage import _with_declared_write_tier
     from agent.usage_pricing import CanonicalUsage, estimate_usage_cost
 
-    agent = _agent("openrouter", "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.6")
+    agent = _agent("vendorc", "https://vendorc.ai/api/v1", "vendora/vendorb-sonnet-4.6")
     agent._prompt_cache_clock_restored = True
     for at, ttl, usage in ((1_000.0, "5m", CanonicalUsage(cache_write_tokens=100_000)),
                            (1_060.0, "1h", CanonicalUsage(cache_read_tokens=100_000, cache_write_tokens=1_000_000))):
@@ -231,16 +231,16 @@ def test_a_1h_write_over_an_older_5m_prefix_is_priced_at_the_1h_rate(monkeypatch
     assert event.tier == "5m"  # the shorter, older prefix still bounds the window
     priced = _with_declared_write_tier(usage, event)
     assert priced.cache_write_by_ttl == (("1h", 1_000_000),)
-    # Priced on the native Anthropic table ($3/M input) to keep the test offline: 2x vs 1.25x input.
-    as_1h = estimate_usage_cost("claude-sonnet-4-6", priced, provider="anthropic").amount_usd
-    as_5m = estimate_usage_cost("claude-sonnet-4-6", usage, provider="anthropic").amount_usd
+    # Priced on the native Vendora table ($3/M input) to keep the test offline: 2x vs 1.25x input.
+    as_1h = estimate_usage_cost("vendorb-sonnet-4-6", priced, provider="vendora").amount_usd
+    as_5m = estimate_usage_cost("vendorb-sonnet-4-6", usage, provider="vendora").amount_usd
     assert as_1h - as_5m == Decimal("2.25")
 
 
 @pytest.mark.parametrize("durable", [False, True], ids=["process-rewrite", "durable-generation"])
 def test_delayed_cache_reply_keeps_its_arm_time_context_witness(monkeypatch, durable):
-    agent = _agent("anthropic", "https://api.anthropic.com", "claude-sonnet-4-6",
-                   api_mode="anthropic_messages")
+    agent = _agent("vendora", "https://api.vendora.com", "vendorb-sonnet-4-6",
+                   api_mode="vendora_messages")
     generation = [0]
     if durable:
         agent._session_db = SimpleNamespace(prompt_cache_generation=lambda sid: generation[0])
@@ -270,7 +270,7 @@ def test_the_live_cold_indicator_ends_with_the_window_and_reads_cold_once_the_pr
     it, cold at once when the next request rewrites the prefix, and nothing while no cache is known."""
     from agent.prompt_cache_clock import prompt_cache_warm_until, render_prompt_cache_state
 
-    agent = _agent("anthropic", "https://api.anthropic.com", "claude-sonnet-4-6", api_mode="anthropic_messages")
+    agent = _agent("vendora", "https://api.vendora.com", "vendorb-sonnet-4-6", api_mode="vendora_messages")
     assert prompt_cache_warm_until(agent) is None  # never cached: no indicator, not a guess
     write = {"input_tokens": 5, "output_tokens": 1, "cache_creation_input_tokens": 4096,
              "cache_creation": {"ephemeral_5m_input_tokens": 4096, "ephemeral_1h_input_tokens": 0}}

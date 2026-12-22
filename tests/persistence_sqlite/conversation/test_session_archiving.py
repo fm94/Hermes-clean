@@ -74,8 +74,8 @@ def test_archived_only_view_includes_hidden_archived_sessions(holder):
 def _stale_lineage(holder, prefix: str) -> tuple[str, str]:
     """root(compression, 40 days old) -> tip; the tip's state is the caller's."""
     root, tip = f"{prefix}-root", f"{prefix}-tip"
-    create_session(holder, root, source="feishu")
-    create_session(holder, tip, source="feishu", parent_session_id=root)
+    create_session(holder, root, source="vendorbd")
+    create_session(holder, tip, source="vendorbd", parent_session_id=root)
     base = time.time() - 40 * 86400
     holder._write_sql(
         "UPDATE sessions SET started_at = ?, ended_at = ?, end_reason = 'compression', last_activity_at = ? WHERE id = ?",

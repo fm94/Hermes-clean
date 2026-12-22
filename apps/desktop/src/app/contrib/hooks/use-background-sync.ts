@@ -816,7 +816,7 @@ export async function reconcileActiveTranscript({
 }
 
 // Cron sessions are written by a background scheduler tick, messaging turns by
-// the background gateway (Telegram, WeChat, Discord, …) — neither signals the
+// the background gateway (Telegram, Vendoraz, Discord, …) — neither signals the
 // desktop websocket directly. Backends with the change watcher broadcast
 // `cron.changed` / `sessions.changed` when those on-disk writes land, so the
 // timers below become slow safety-net backstops; against an older backend

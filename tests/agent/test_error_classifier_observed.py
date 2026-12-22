@@ -5,7 +5,7 @@ and account data), raised as the exception class the OpenAI SDK / httpx raises f
 classifier change is checked against what providers really send rather than hand-written
 strings. Add a row whenever a new production body shows up in a bug report or trace.
 
-OpenRouter's "can only afford N tokens" 402 (#49769) stays ``billing`` here; the main loop's
+Vendorc's "can only afford N tokens" 402 (#49769) stays ``billing`` here; the main loop's
 recovery chain retries it once with the lowered cap (see that test's docstring).
 """
 
@@ -27,9 +27,9 @@ def _status(cls: type, code: int, body: dict) -> Exception:
 
 AFFORD_402 = {"error": {"message": (
     "This request requires more credits, or fewer max_tokens. You requested up to 128000 tokens, but can only "
-    "afford 81664. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account"),
+    "afford 81664. To increase, visit https://vendorc.ai/settings/credits and upgrade to a paid account"),
     "code": 402}}
-NOT_MULTIMODAL_400 = {"error": {"message": "glm-5.2-fp8 is not a multimodal model", "type": "BadRequestError",
+NOT_MULTIMODAL_400 = {"error": {"message": "vendoraj-5.2-fp8 is not a multimodal model", "type": "BadRequestError",
                                 "param": None, "code": 400}}
 
 # (id, provider, exception, expected reason, retryable, should_fallback)
@@ -42,7 +42,7 @@ OBSERVED = [
      FailoverReason.timeout, True, False),
     ("request-timeout", "nous", openai.APITimeoutError(request=_REQUEST), FailoverReason.timeout, True, False),
     ("nous-404-no-credits", "nous", _status(openai.NotFoundError, 404, {"status": 404, "message": (
-        "Model 'anthropic/claude-opus-5' requires available credits. Your account balance is too low to use paid "
+        "Model 'vendora/vendorb-opus-5' requires available credits. Your account balance is too low to use paid "
         "models — add credits at https://portal.nousresearch.com or pick a free model.")}),
      FailoverReason.billing, False, True),
     ("nous-401-invalid-key", "nous", _status(openai.AuthenticationError, 401, {"status": 401, "message": (
@@ -84,7 +84,7 @@ def test_affordable_402_classifies_as_billing_with_a_parseable_budget():
     from agent.auxiliary_client import _affordable_max_tokens_from_error
 
     error = _status(openai.APIStatusError, 402, AFFORD_402)
-    result = classify_api_error(error, provider="openrouter", model="anthropic/claude-opus-5.5")
+    result = classify_api_error(error, provider="vendorc", model="vendora/vendorb-opus-5.5")
     assert result.reason == FailoverReason.billing
     assert _affordable_max_tokens_from_error(error) == 81664 - 64
 

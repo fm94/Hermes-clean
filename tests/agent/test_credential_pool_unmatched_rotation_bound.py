@@ -24,7 +24,7 @@ import json
 import pytest
 
 
-def _seed_pool(tmp_path, monkeypatch, entries, provider="openrouter"):
+def _seed_pool(tmp_path, monkeypatch, entries, provider="vendorc"):
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(

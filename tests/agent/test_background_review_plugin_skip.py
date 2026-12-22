@@ -18,7 +18,7 @@ from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
 
 def _fork():
     return SimpleNamespace(
-        model="small-model", provider="openrouter", base_url="https://x", api_mode="chat_completions",
+        model="small-model", provider="vendorc", base_url="https://x", api_mode="chat_completions",
         _memory_enabled=True, _user_profile_enabled=False, _fallback_chain=[],
         run_conversation=MagicMock(), _session_messages=[], release_clients=MagicMock(),
     )
@@ -26,7 +26,7 @@ def _fork():
 
 def _drive(hook_results, *, review_memory, explicit=False, task_cfg=None):
     fork = _fork()
-    parent = SimpleNamespace(model="big-model", provider="anthropic", session_id="s1", platform="cli")
+    parent = SimpleNamespace(model="big-model", provider="vendora", session_id="s1", platform="cli")
     hook_calls, admitted = [], []
 
     def fake_invoke(name, **kwargs):
@@ -54,7 +54,7 @@ def test_skill_only_automatic_review_is_skipped_before_inference_and_refine_is_n
     fork, calls, _ = _drive([{"action": "skip_skills"}], review_memory=False)
     assert fork.run_conversation.call_count == 0
     assert [name for name, _ in calls] == ["pre_background_review"]
-    assert calls[0][1]["model"] == "small-model" and calls[0][1]["provider"] == "openrouter"
+    assert calls[0][1]["model"] == "small-model" and calls[0][1]["provider"] == "vendorc"
     assert calls[0][1]["parent_model"] == "big-model" and calls[0][1]["routed"] is True
     assert not {"base_url", "api_key", "fallback_chain"} & calls[0][1].keys()  # no credentials/endpoints
 

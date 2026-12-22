@@ -20,7 +20,7 @@ python batch_runner.py \
     --dataset_file=data/prompts.jsonl \
     --batch_size=10 \
     --run_name=my_first_run \
-    --model=anthropic/claude-sonnet-4.6 \
+    --model=vendora/vendorb-sonnet-4.6 \
     --num_workers=4
 
 # 恢复中断的运行
@@ -60,8 +60,8 @@ python batch_runner.py --list_distributions
 | `--batch_size` | （必填） | 每批处理的 prompt 数量 |
 | `--run_name` | （必填） | 本次运行的名称（用于输出目录和断点续跑） |
 | `--distribution` | `"default"` | 采样所用的工具集分布 |
-| `--model` | `claude-sonnet-4.6` | 使用的模型 |
-| `--base_url` | `https://openrouter.ai/api/v1` | API 基础 URL |
+| `--model` | `vendorb-sonnet-4.6` | 使用的模型 |
+| `--base_url` | `https://vendorc.ai/api/v1` | API 基础 URL |
 | `--api_key` | （环境变量） | 模型的 API 密钥 |
 | `--max_turns` | `10` | 每条 prompt 的最大工具调用轮次 |
 | `--num_workers` | `4` | 并行工作进程数 |
@@ -69,12 +69,12 @@ python batch_runner.py --list_distributions
 | `--verbose` | `false` | 启用详细日志 |
 | `--max_samples` | 全部 | 仅处理数据集中前 N 条样本 |
 
-### 供应商路由（OpenRouter）
+### 供应商路由（Vendorc）
 
 | 参数 | 说明 |
 |-----------|-------------|
-| `--providers_allowed` | 允许的供应商，逗号分隔（例如 `"anthropic,openai"`） |
-| `--providers_ignored` | 忽略的供应商，逗号分隔（例如 `"together,deepinfra"`） |
+| `--providers_allowed` | 允许的供应商，逗号分隔（例如 `"vendora,openai"`） |
+| `--providers_ignored` | 忽略的供应商，逗号分隔（例如 `"together,vendorl"`） |
 | `--providers_order` | 首选供应商顺序，逗号分隔 |
 | `--provider_sort` | 按 `"price"`、`"throughput"` 或 `"latency"` 排序 |
 
@@ -130,7 +130,7 @@ data/my_run/
   "metadata": {
     "batch_num": 2,
     "timestamp": "2026-01-15T10:30:00",
-    "model": "anthropic/claude-sonnet-4.6"
+    "model": "vendora/vendorb-sonnet-4.6"
   },
   "completed": true,
   "partial": false,
@@ -147,7 +147,7 @@ data/my_run/
 }
 ```
 
-`conversations` 字段使用类 ShareGPT 格式，包含 `from` 和 `value` 字段。工具统计信息经过规范化处理，所有可能的工具均以零值默认填充，确保各条记录的 schema 一致，兼容 HuggingFace 数据集格式。
+`conversations` 字段使用类 ShareGPT 格式，包含 `from` 和 `value` 字段。工具统计信息经过规范化处理，所有可能的工具均以零值默认填充，确保各条记录的 schema 一致，兼容 Vendorm 数据集格式。
 
 ## 断点续跑
 
@@ -196,7 +196,7 @@ python batch_runner.py \
     --dataset_file=data/coding_prompts.jsonl \
     --batch_size=20 \
     --run_name=coding_v1 \
-    --model=anthropic/claude-sonnet-4.6 \
+    --model=vendora/vendorb-sonnet-4.6 \
     --num_workers=8 \
     --distribution=default \
     --max_turns=15

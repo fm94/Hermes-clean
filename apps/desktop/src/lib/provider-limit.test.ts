@@ -7,8 +7,8 @@ const NOW = Date.parse('2026-10-05T15:00:00Z')
 const iso = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString()
 
 const provider = (limit: ModelOptionProvider['limit']): ModelOptionProvider => ({
-  slug: 'anthropic',
-  name: 'Anthropic',
+  slug: 'vendora',
+  name: 'Vendora',
   models: ['a', 'b'],
   limit
 })

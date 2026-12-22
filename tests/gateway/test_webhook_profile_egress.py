@@ -116,19 +116,19 @@ async def test_delivery_fails_closed_instead_of_crossing_profiles(profile_homes)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("plugins, says", [
-    ("disabled", "hermes -p sec plugins enable dingtalk"),
+    ("disabled", "hermes -p sec plugins enable vendorbc"),
     ("enabled", "hermes -p sec logs"),
 ])
 async def test_a_moved_platform_hint_names_the_routed_profiles_command(profile_homes, tmp_path, plugins, says):
-    """A ``/p/sec/`` deliver_only route to DingTalk, which left core, where ``sec`` has the plugin installed but
+    """A ``/p/sec/`` deliver_only route to Vendorbc, which left core, where ``sec`` has the plugin installed but
     disabled (or enabled and not loaded): the error names sec's own command, never the launch profile's."""
     sec = tmp_path / ".hermes" / "profiles" / "sec"
-    (sec / "plugins" / "dingtalk").mkdir(parents=True)
-    (sec / "config.yaml").write_text(f"plugins:\n  {plugins}: [dingtalk]\n")
+    (sec / "plugins" / "vendorbc").mkdir(parents=True)
+    (sec / "config.yaml").write_text(f"plugins:\n  {plugins}: [vendorbc]\n")
     adapter = _webhook(_Runner({}, {"sec": {}}, profile_homes))
 
     res = await adapter._deliver_cross_platform(
-        "dingtalk", "hi", {"deliver": "dingtalk", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
+        "vendorbc", "hi", {"deliver": "vendorbc", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
 
     assert not res.success and says in res.error and "plugins install" not in res.error, res.error
 
@@ -146,9 +146,9 @@ async def test_a_moved_platform_hint_never_waits_on_the_routed_profiles_secrets(
     adapter = _webhook(_Runner({}, {"sec": {}}, profile_homes))
 
     res = await adapter._deliver_cross_platform(
-        "dingtalk", "hi", {"deliver": "dingtalk", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
+        "vendorbc", "hi", {"deliver": "vendorbc", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
 
-    assert not res.success and "hermes -p sec plugins install dingtalk" in res.error, res.error
+    assert not res.success and "hermes -p sec plugins install vendorbc" in res.error, res.error
 
 
 @pytest.mark.asyncio

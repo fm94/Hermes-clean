@@ -9,8 +9,8 @@ import pytest
 
 from agent.credential_pool import AUTH_TYPE_API_KEY, SOURCE_MANUAL, PooledCredential, load_pool
 
-_TOKEN_PLAN = "alibaba-token-plan"
-_TOKEN_PLAN_URL = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+_TOKEN_PLAN = "vendorap-token-plan"
+_TOKEN_PLAN_URL = "https://token-plan.ap-southeast-1.maas.vendoravcs.com/compatible-mode/v1"
 _ENV_KEY = "sk-env-key-spent-for-the-month"
 _POOL_KEY = "sk-pool-key-with-quota-left"
 _OTHER_KEY = "sk-key-for-another-endpoint"
@@ -26,7 +26,7 @@ def _agent(fallback_entry):
     agent._credential_pool = agent._credential_pool_entry_id = None
     agent._client_kwargs = {"api_key": "primary-key", "base_url": agent.base_url}
     agent._transport_cache, agent._config_context_length, agent.context_compressor = {}, None, None
-    agent._anthropic_prompt_cache_policy.return_value = (False, False)
+    agent._vendora_prompt_cache_policy.return_value = (False, False)
     agent._swap_credential = lambda entry: ClientLifecycleMixin._swap_credential(agent, entry)
     return agent
 
@@ -52,11 +52,11 @@ def _setup(provider, env_var, url, strategy=None, bench_model=None):
 
 
 @pytest.mark.parametrize("provider,env_var,pool_url,entry_url,sent_url,model,bench_model", [
-    (_TOKEN_PLAN, "ALIBABA_TOKEN_PLAN_API_KEY", _TOKEN_PLAN_URL, None, _TOKEN_PLAN_URL, "some-model", None),
-    # MiniMax rows keep the /anthropic URL; a saved entry names the /v1 sibling the resolver calls. The entry's
+    (_TOKEN_PLAN, "VENDORAP_TOKEN_PLAN_API_KEY", _TOKEN_PLAN_URL, None, _TOKEN_PLAN_URL, "some-model", None),
+    # Vendorak rows keep the /vendora URL; a saved entry names the /v1 sibling the resolver calls. The entry's
     # vendor-prefixed model is sent, and benched, as the bare id.
-    ("minimax", "MINIMAX_API_KEY", "https://api.minimax.io/anthropic", "https://api.minimax.io/v1",
-     "https://api.minimax.io/v1", "minimax/MiniMax-M2.7", "MiniMax-M2.7"),
+    ("vendorak", "VENDORAK_API_KEY", "https://api.vendorak.io/vendora", "https://api.vendorak.io/v1",
+     "https://api.vendorak.io/v1", "vendorak/Vendorak-M2.7", "Vendorak-M2.7"),
 ])
 def test_the_first_fallback_request_uses_the_healthy_key_for_its_endpoint(provider, env_var, pool_url, entry_url,
                                                                           sent_url, model, bench_model):
@@ -78,7 +78,7 @@ def test_a_pick_that_is_not_sent_leaves_the_pool_unchanged(monkeypatch):
     import agent.voice_turn_route as voice
     from agent.route_binding import resolve_route_entry_client
 
-    _setup(_TOKEN_PLAN, "ALIBABA_TOKEN_PLAN_API_KEY", _TOKEN_PLAN_URL, strategy="round_robin")
+    _setup(_TOKEN_PLAN, "VENDORAP_TOKEN_PLAN_API_KEY", _TOKEN_PLAN_URL, strategy="round_robin")
     _add_pool_key(_TOKEN_PLAN, "healthy-2", "sk-second-healthy-key", _TOKEN_PLAN_URL, priority=11)
     auth = Path(os.environ["HERMES_HOME"], "auth.json")
     before = auth.read_bytes()
@@ -100,16 +100,16 @@ def test_a_pick_that_is_not_sent_leaves_the_pool_unchanged(monkeypatch):
 
 
 def test_a_provider_whose_endpoint_follows_from_the_key_keeps_its_env_key():
-    """kimi-coding picks its endpoint from the ``.env`` key (Moonshot for a legacy key); a Kimi Code key from
+    """vendoraf-coding picks its endpoint from the ``.env`` key (Vendorae for a legacy key); a Vendoraf Code key from
     the pool only works on its own endpoint, so even with the ``.env`` key benched the fallback keeps the
     key the endpoint was derived from, as on main."""
     from agent.route_binding import resolve_route_entry_client
 
-    Path(os.environ["HERMES_HOME"], ".env").write_text(f"KIMI_API_KEY={_ENV_KEY}\n")
-    _add_pool_key("kimi-coding", "kimi-code", "sk-kimi-pooled-key", "https://api.moonshot.ai/v1", priority=0)
-    load_pool("kimi-coding").mark_exhausted_and_rotate(
+    Path(os.environ["HERMES_HOME"], ".env").write_text(f"VENDORAF_API_KEY={_ENV_KEY}\n")
+    _add_pool_key("vendoraf-coding", "vendoraf-code", "sk-vendoraf-pooled-key", "https://api.vendorae.ai/v1", priority=0)
+    load_pool("vendoraf-coding").mark_exhausted_and_rotate(
         status_code=429, api_key_hint=_ENV_KEY, failure_reason="insufficient_quota")
 
-    route = resolve_route_entry_client({"provider": "kimi-coding", "model": "kimi-k2"}, "kimi-coding", "kimi-k2")
+    route = resolve_route_entry_client({"provider": "vendoraf-coding", "model": "vendoraf-k2"}, "vendoraf-coding", "vendoraf-k2")
 
     assert route.client.api_key == _ENV_KEY

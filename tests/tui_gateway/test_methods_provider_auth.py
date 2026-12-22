@@ -26,17 +26,17 @@ def _jwt(sub: str, exp: int, *, ws: str | None = None) -> str:
 
 
 def test_rpc_handlers_and_error_paths():
-    healthy = make_health("anthropic", AuthHealthStatus.HEALTHY)
+    healthy = make_health("vendora", AuthHealthStatus.HEALTHY)
     status_fn, refresh_fn = gw_server._methods["provider.auth.status"], gw_server._methods["provider.auth.refresh"]
     with patch.object(gw_server, "_ensure_monitor_started"):
         with patch("hermes_cli.provider_auth_monitor.report_provider_auth_restored", return_value=healthy) as restore:
-            assert refresh_fn("r1", {"provider": "anthropic"})["result"]["health"]["status"] == "healthy"
-            restore.assert_called_once_with("anthropic")
+            assert refresh_fn("r1", {"provider": "vendora"})["result"]["health"]["status"] == "healthy"
+            restore.assert_called_once_with("vendora")
         assert refresh_fn("r2", {})["error"]["code"] == 4002
         with patch("hermes_cli.provider_auth_monitor.snapshot_provider_auth_health", side_effect=RuntimeError("boom")):
             assert status_fn("r3", {})["error"]["code"] == 5410
         with patch("hermes_cli.provider_auth_monitor.report_provider_auth_restored", side_effect=RuntimeError("boom")):
-            assert refresh_fn("r4", {"provider": "openai-codex"})["error"]["code"] == 5410
+            assert refresh_fn("r4", {"provider": "vendorac"})["error"]["code"] == 5410
 
 
 def test_scoped_peer_delivery_and_home_isolated_hot_swap(tmp_path: Path):
@@ -53,7 +53,7 @@ def test_scoped_peer_delivery_and_home_isolated_hot_swap(tmp_path: Path):
     p_unbound = SimpleNamespace(host_scoped=False, skin_home=None, write=MagicMock())
     p_host = SimpleNamespace(host_scoped=True, skin_home=None, write=MagicMock())
     deliver = gw_server.__dict__["_deliver_provider_auth_event"]
-    health = make_health("openai-codex", AuthHealthStatus.STALE, detail="expired")
+    health = make_health("vendorac", AuthHealthStatus.STALE, detail="expired")
     with patch("hermes_constants.get_process_hermes_home", return_value=launch_home), \
          patch.dict(gw_server.__dict__, {"_live_transports": [p_other, p_launch, p_unbound, p_host]}):
         deliver(health, other_home)
@@ -62,9 +62,9 @@ def test_scoped_peer_delivery_and_home_isolated_hot_swap(tmp_path: Path):
         assert (p_other.write.call_count, p_host.write.call_count, p_launch.write.call_count, p_unbound.write.call_count) == (1, 2, 1, 1)
 
     # 2. Legacy sessions (including profile_home=None -> launch_home only) + SessionAuthority tuple cache.
-    codex_a = SimpleNamespace(provider="openai-codex", _try_refresh_codex_client_credentials=MagicMock(return_value=True))
-    codex_b = SimpleNamespace(provider="openai-codex", _try_refresh_codex_client_credentials=MagicMock(return_value=True))
-    anth_launch = SimpleNamespace(provider="anthropic", _try_refresh_anthropic_client_credentials=MagicMock(return_value=True))
+    codex_a = SimpleNamespace(provider="vendorac", _try_refresh_codex_client_credentials=MagicMock(return_value=True))
+    codex_b = SimpleNamespace(provider="vendorac", _try_refresh_codex_client_credentials=MagicMock(return_value=True))
+    anth_launch = SimpleNamespace(provider="vendora", _try_refresh_vendora_client_credentials=MagicMock(return_value=True))
     runner = SimpleNamespace(_agent_cache_lock=threading.Lock(), _agent_cache={"sa": (codex_a, ("s",), 1, "sa"), "sb": (codex_b, ("s",), 1, "sb")})
     auth_a, auth_b = object.__new__(SessionAuthority), object.__new__(SessionAuthority)
     auth_a.profile_id, auth_a.runner, auth_a.sessions = str(launch_home), runner, {"sa": SimpleNamespace(route=None)}
@@ -75,19 +75,19 @@ def test_scoped_peer_delivery_and_home_isolated_hot_swap(tmp_path: Path):
     hot_swap = gw_server.__dict__["_hot_swap_live_sessions"]
     with patch("hermes_constants.get_process_hermes_home", return_value=launch_home), \
          patch.dict(gw_server.__dict__, {"_sessions": {"s1": {"profile_home": None, "agent": anth_launch}}}):
-        assert hot_swap("openai-codex", owner_home=launch_home) == 1
-        assert hot_swap("anthropic", owner_home=other_home) == 0
-        assert hot_swap("anthropic", owner_home=launch_home) == 1
+        assert hot_swap("vendorac", owner_home=launch_home) == 1
+        assert hot_swap("vendora", owner_home=other_home) == 0
+        assert hot_swap("vendora", owner_home=launch_home) == 1
     codex_a._try_refresh_codex_client_credentials.assert_called_once_with(force=False)
     codex_b._try_refresh_codex_client_credentials.assert_not_called()
-    anth_launch._try_refresh_anthropic_client_credentials.assert_called_once_with()
+    anth_launch._try_refresh_vendora_client_credentials.assert_called_once_with()
 
 
-def test_cross_account_swap_refusal_codex_nous_and_xai():
+def test_cross_account_swap_refusal_codex_nous_and_vendorf():
     from agent.client_lifecycle import ClientLifecycleMixin
     from gateway.session_provider_auth import refresh_single_agent_credentials
     from hermes_cli.auth import AuthError
-    from hermes_cli.auth_xai import resolve_xai_oauth_runtime_credentials
+    from hermes_cli.auth_vendorf import resolve_vendorf_oauth_runtime_credentials
 
     future = int(time.time()) + 3600
 
@@ -101,13 +101,13 @@ def test_cross_account_swap_refusal_codex_nous_and_xai():
 
     # Codex: refuses different workspace (even same sub) and 2-read A->B sequence; adopts same workspace.
     c_old, c_same, c_other = _jwt("uA", future, ws="p"), _jwt("uA", future + 100, ws="p"), _jwt("uA", future + 100, ws="t")
-    codex = _FakeAgent("openai-codex", "codex_responses", c_old)
+    codex = _FakeAgent("vendorac", "codex_responses", c_old)
     with patch("hermes_cli.auth.resolve_codex_runtime_credentials", side_effect=[{"api_key": c_old, "base_url": "https://x"}, {"api_key": c_other, "base_url": "https://x"}]):
-        assert refresh_single_agent_credentials(codex, "openai-codex", "_try_refresh_codex_client_credentials", {"force": False}) is False
+        assert refresh_single_agent_credentials(codex, "vendorac", "_try_refresh_codex_client_credentials", {"force": False}) is False
     with patch("hermes_cli.auth.resolve_codex_runtime_credentials", return_value={"api_key": c_other, "base_url": "https://x"}):
-        assert refresh_single_agent_credentials(codex, "openai-codex", "_try_refresh_codex_client_credentials", {"force": False}) is False
+        assert refresh_single_agent_credentials(codex, "vendorac", "_try_refresh_codex_client_credentials", {"force": False}) is False
     with patch("hermes_cli.auth.resolve_codex_runtime_credentials", return_value={"api_key": c_same, "base_url": "https://x"}):
-        assert refresh_single_agent_credentials(codex, "openai-codex", "_try_refresh_codex_client_credentials", {"force": False}) is True
+        assert refresh_single_agent_credentials(codex, "vendorac", "_try_refresh_codex_client_credentials", {"force": False}) is True
     assert codex.api_key == c_same
 
     # Nous: refuses different sub via require_account; adopts same sub.
@@ -119,11 +119,11 @@ def test_cross_account_swap_refusal_codex_nous_and_xai():
         assert refresh_single_agent_credentials(nous, "nous", "_try_refresh_nous_client_credentials", {"force": False}) is True
     assert nous.api_key == n_same
 
-    # xAI: locked expected_access_token check rejects concurrent opaque-token swap.
-    with patch("hermes_cli.auth_xai._read_xai_oauth_tokens", side_effect=[
+    # vendorf: locked expected_access_token check rejects concurrent opaque-token swap.
+    with patch("hermes_cli.auth_vendorf._read_vendorf_oauth_tokens", side_effect=[
         {"tokens": {"access_token": "opaque-a", "refresh_token": "rt-a"}},
         {"tokens": {"access_token": "opaque-b", "refresh_token": "rt-b"}},
     ]), patch("hermes_cli.auth._auth_store_lock", return_value=nullcontext()):
         with pytest.raises(AuthError) as exc_info:
-            resolve_xai_oauth_runtime_credentials(force_refresh=True, expected_access_token="opaque-a")
+            resolve_vendorf_oauth_runtime_credentials(force_refresh=True, expected_access_token="opaque-a")
     assert exc_info.value.code == "account_changed"

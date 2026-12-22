@@ -48,7 +48,7 @@ class OpenAIFactory:
 def _build_agent(shared_client=None):
     agent = run_agent.AIAgent.__new__(run_agent.AIAgent)
     agent.api_mode = "chat_completions"
-    agent.provider = "openai-codex"
+    agent.provider = "vendorac"
     agent.base_url = "https://chatgpt.com/backend-api/codex"
     agent.model = "gpt-5-codex"
     agent.log_prefix = ""

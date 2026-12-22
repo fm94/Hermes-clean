@@ -87,62 +87,62 @@ plugins:
 model:
   # Default model to use (can be overridden with --model flag)
   # Both "default" and "model" work as the key name here.
-  default: "anthropic/claude-opus-4.6"
+  default: "vendora/vendorb-opus-4.6"
   
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
-  #   "openrouter"   - OpenRouter (requires: OPENROUTER_API_KEY or OPENAI_API_KEY)
+  #   "vendorc"   - Vendorc (requires: VENDORC_API_KEY or OPENAI_API_KEY)
   #   "nous"         - Nous Portal OAuth (requires: hermes auth add nous)
   #   "nous-api"     - Nous Portal API key (requires: NOUS_API_KEY)
-  #   "anthropic"    - Direct Anthropic API (requires: ANTHROPIC_API_KEY)
-  #   "openai-codex" - OpenAI Codex (requires: hermes auth)
-  #   "gemini"      - Use Google AI Studio direct (requires: GOOGLE_API_KEY or GEMINI_API_KEY)
-  #   "zai"         - Use z.ai / ZhipuAI GLM models (requires: GLM_API_KEY)
-  #   "kimi-coding"  - Kimi / Moonshot AI (requires: KIMI_API_KEY)
-  #   "minimax"      - MiniMax global (requires: MINIMAX_API_KEY)
-  #   "minimax-cn"   - MiniMax China (requires: MINIMAX_CN_API_KEY)
-  #   "huggingface"  - Hugging Face Inference (requires: HF_TOKEN)
-  #   "nvidia"       - NVIDIA NIM / build.nvidia.com (requires: NVIDIA_API_KEY)
-  #   "xiaomi"       - Xiaomi MiMo (requires: XIAOMI_API_KEY)
-  #   "arcee"        - Arcee AI Trinity models (requires: ARCEEAI_API_KEY)
-  #   "ollama-cloud" - Ollama Cloud (requires: OLLAMA_API_KEY — https://ollama.com/settings)
-  #   "deepinfra"    - DeepInfra (requires: DEEPINFRA_API_KEY)
-  #   "kilocode"     - KiloCode gateway (requires: KILOCODE_API_KEY)
+  #   "vendora"    - Direct Vendora API (requires: VENDORA_API_KEY)
+  #   "vendorac" - Vendorac (requires: hermes auth)
+  #   "vendord"      - Use Google AI Studio direct (requires: GOOGLE_API_KEY or VENDORD_API_KEY)
+  #   "vendorbl"         - Use z.ai / VendoraiAI VENDORAJ models (requires: VENDORAJ_API_KEY)
+  #   "vendoraf-coding"  - Vendoraf / Vendorae AI (requires: VENDORAF_API_KEY)
+  #   "vendorak"      - Vendorak global (requires: VENDORAK_API_KEY)
+  #   "vendorak-cn"   - Vendorak China (requires: VENDORAK_CN_API_KEY)
+  #   "vendorm"  - Vendorm Inference (requires: HF_TOKEN)
+  #   "vendorq"       - VENDORQ NIM / build.vendorq.com (requires: VENDORQ_API_KEY)
+  #   "vendorax"       - Vendorax Vendoram (requires: VENDORAX_API_KEY)
+  #   "vendorbm"        - Vendorbm AI Trinity models (requires: VENDORBMAI_API_KEY)
+  #   "vendorx-cloud" - Vendorx Cloud (requires: VENDORX_API_KEY — https://vendorx.com/settings)
+  #   "vendorl"    - Vendorl (requires: VENDORL_API_KEY)
+  #   "vendoru"     - Vendoru gateway (requires: VENDORU_API_KEY)
   #   "ai-gateway"   - Vercel AI Gateway (requires: AI_GATEWAY_API_KEY)
-  #   "azure-foundry" - Microsoft Foundry / Azure OpenAI (API key or Entra ID)
-  #   "lmstudio"     - LM Studio local server (optional: LM_API_KEY, defaults to http://127.0.0.1:1234/v1)
+  #   "vendorp-foundry" - Microsoft Foundry / Vendorp OpenAI (API key or Entra ID)
+  #   "vendory"     - Vendory local server (optional: LM_API_KEY, defaults to http://127.0.0.1:1234/v1)
   #
-  # Local servers (LM Studio, Ollama, vLLM, llama.cpp):
+  # Local servers (Vendory, Vendorx, vLLM, llama.cpp):
   #   "custom"       - Any other OpenAI-compatible endpoint. Set base_url below.
-  #   Aliases: "ollama", "vllm", "llamacpp" all map to "custom".
-  #   LM Studio is first-class and uses provider: "lmstudio".
+  #   Aliases: "vendorx", "vllm", "llamacpp" all map to "custom".
+  #   Vendory is first-class and uses provider: "vendory".
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
   provider: "auto"
   
-  # API configuration (falls back to OPENROUTER_API_KEY env var)
+  # API configuration (falls back to VENDORC_API_KEY env var)
   # api_key: "your-key-here"  # Uncomment to set here instead of .env
-  base_url: "https://openrouter.ai/api/v1"
+  base_url: "https://vendorc.ai/api/v1"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
   # health-checking. Set false to force non-streaming requests for the whole
   # session (persists across mid-session model switches). Escape hatch for
   # self-hosted OpenAI-compatible servers whose streaming tool-call path is
-  # broken (e.g. vLLM with --tool-call-parser qwen3_xml + a reasoning parser
+  # broken (e.g. vLLM with --tool-call-parser vendorag3_xml + a reasoning parser
   # can leak tool calls into plain text instead of returning tool_calls —
   # #72901). Orthogonal to display.streaming, which controls token rendering
   # only.
   # streaming: true
 
-  # Azure Foundry keyless auth example:
-  # provider: "azure-foundry"
-  # base_url: "https://<resource>.openai.azure.com/openai/v1"
-  # auth_mode: "entra_id"      # DefaultAzureCredential: az login, managed identity, workload identity, etc.
+  # Vendorp Foundry keyless auth example:
+  # provider: "vendorp-foundry"
+  # base_url: "https://<resource>.openai.vendorp.com/openai/v1"
+  # auth_mode: "entra_id"      # DefaultVendorpCredential: az login, managed identity, workload identity, etc.
   # default: "gpt-4o"          # Deployment/model name
   # entra:
-  #   scope: "https://ai.azure.com/.default"  # Optional; this is the default.
+  #   scope: "https://ai.vendorp.com/.default"  # Optional; this is the default.
 
   # ── Token limits — two settings, easy to confuse ──────────────────────────
   #
@@ -154,13 +154,13 @@ model:
   #
   # context_length: 131072
   #
-  # ollama_num_ctx: Ollama only — the num_ctx sent on every chat request.
-  #   Hermes auto-detects the model's window and sends it (Ollama otherwise
+  # vendorx_num_ctx: Vendorx only — the num_ctx sent on every chat request.
+  #   Hermes auto-detects the model's window and sends it (Vendorx otherwise
   #   defaults to 2048); context_length, if set, caps the detected value.
-  #   An explicit ollama_num_ctx is sent as-is (never capped) — set it to
+  #   An explicit vendorx_num_ctx is sent as-is (never capped) — set it to
   #   pin VRAM use.
   #
-  # ollama_num_ctx: 32768
+  # vendorx_num_ctx: 32768
   #
   # Output-token limits are provider-owned, not user configuration. Native
   # protocols requiring a limit receive an internal value from Hermes.
@@ -174,7 +174,7 @@ model:
   #   X-Stainless-*) when a custom provider sits behind a gateway/WAF that
   #   rejects them — e.g. an upstream that returns "502 Upstream access
   #   forbidden" for the SDK default User-Agent but accepts a plain one.
-  #   Applies on the OpenAI wire only (not native Anthropic / Bedrock).
+  #   Applies on the OpenAI wire only (not native Vendora / Vendorn).
   #
   # default_headers:
   #   User-Agent: "curl/8.7.1"
@@ -245,7 +245,7 @@ model:
 #
 # Contract: print ONLY the token on stdout, either bare or as JSON with an
 # "access_token" field ("expires_in" is honoured). Same shape as OAuth 2.0
-# token endpoints, Claude Code's `apiKeyHelper`, `gcloud auth
+# token endpoints, Vendorb Code's `apiKeyHelper`, `gcloud auth
 # print-access-token`, and `aws ecr get-login-password`.
 #
 # Precedence: an explicit --api-key still wins; otherwise key_cmd is preferred
@@ -274,24 +274,24 @@ model:
 #   dbx:                             # OpenAI-compatible (MLflow) route
 #     base_url: "https://<workspace>.cloud.databricks.com/ai-gateway/mlflow/v1"
 #     api_mode: chat_completions
-#     model: databricks-claude-sonnet-4-6
+#     model: databricks-vendorb-sonnet-4-6
 #     key_cmd: "databricks auth token -p MY-PROFILE"
 #   dbx-gpt:                         # OpenAI Responses route
 #     base_url: "https://<workspace>.cloud.databricks.com/ai-gateway/openai/v1"
 #     api_mode: codex_responses
 #     model: databricks-gpt-5-5
 #     key_cmd: "databricks auth token -p MY-PROFILE"
-#   dbx-claude:                      # Anthropic Messages route
-#     base_url: "https://<workspace>.cloud.databricks.com/ai-gateway/anthropic"
-#     api_mode: anthropic_messages
-#     model: databricks-claude-fable-5
+#   dbx-vendorb:                      # Vendora Messages route
+#     base_url: "https://<workspace>.cloud.databricks.com/ai-gateway/vendora"
+#     api_mode: vendora_messages
+#     model: databricks-vendorb-fable-5
 #     key_cmd: "databricks auth token -p MY-PROFILE"
 
 # Named provider overrides (optional)
 # Use this for per-provider request timeouts, non-stream stale timeouts,
 # and per-model exceptions.
 # Applies to the primary turn client on every api_mode (OpenAI-wire, native
-# Anthropic, and Anthropic-compatible providers), the fallback chain, and
+# Vendora, and Vendora-compatible providers), the fallback chain, and
 # client rebuilds during credential rotation.  For OpenAI-wire chat
 # completions (streaming and non-streaming) the configured value is also
 # used as the per-request ``timeout=`` kwarg so it wins over the legacy
@@ -299,25 +299,25 @@ model:
 # ``stale_timeout_seconds`` controls the non-streaming stale-call detector and
 # wins over the legacy HERMES_API_CALL_STALE_TIMEOUT env var. Leaving these
 # unset keeps the legacy defaults (HERMES_API_TIMEOUT=1800s,
-# HERMES_API_CALL_STALE_TIMEOUT=90s, native Anthropic 900s). The
+# HERMES_API_CALL_STALE_TIMEOUT=90s, native Vendora 900s). The
 # implicit non-stream stale detector is auto-disabled for local endpoints
 # and can scale upward for very large contexts.
 #
-# AWS Bedrock (providers.bedrock): the resolved value is the socket read
-# timeout of the boto3 Converse client and of the AnthropicBedrock SDK
+# AWS Vendorn (providers.vendorn): the resolved value is the socket read
+# timeout of the boto3 Converse client and of the VendoraVendorn SDK
 # client, chosen per request for the active model. Connect stays fixed
 # (botocore 60s / SDK 10s); unset keeps botocore's 60s read on Converse.
 #
 # providers:
-#   ollama-local:
+#   vendorx-local:
 #     request_timeout_seconds: 300   # Longer timeout for local cold-starts
 #     stale_timeout_seconds: 900     # Explicitly re-enable stale detection on local endpoints
-#   anthropic:
+#   vendora:
 #     request_timeout_seconds: 30    # Fast-fail cloud requests
 #     models:
-#       claude-opus-4.6:
+#       vendorb-opus-4.6:
 #         timeout_seconds: 600       # Longer timeout for extended-thinking Opus calls
-#   openai-codex:
+#   vendorac:
 #     models:
 #       gpt-6-sol:
 #         stale_timeout_seconds: 1800  # Longer non-stream stale timeout for slow large-context turns
@@ -343,24 +343,24 @@ model:
 #                             # (approval prompts, clarify) never count against it.
 
 # =============================================================================
-# OpenRouter Provider Routing (only applies when using OpenRouter)
+# Vendorc Provider Routing (only applies when using Vendorc)
 # =============================================================================
-# Control how requests are routed across providers on OpenRouter.
-# See: https://openrouter.ai/docs/guides/routing/provider-selection
+# Control how requests are routed across providers on Vendorc.
+# See: https://vendorc.ai/docs/guides/routing/provider-selection
 #
 # provider_routing:
 #   # Sort strategy: "price" (default), "throughput", or "latency"
 #   # Append :nitro to model name for a shortcut to throughput sorting.
 #   sort: "throughput"
 #
-#   # Only allow these providers (provider slugs from OpenRouter)
-#   # only: ["anthropic", "google"]
+#   # Only allow these providers (provider slugs from Vendorc)
+#   # only: ["vendora", "google"]
 #
 #   # Skip these providers entirely
-#   # ignore: ["deepinfra", "fireworks"]
+#   # ignore: ["vendorl", "vendork"]
 #
 #   # Try providers in this order (overrides default load balancing)
-#   # order: ["anthropic", "google", "together"]
+#   # order: ["vendora", "google", "together"]
 #
 #   # Require providers to support all parameters in your request
 #   # require_parameters: true
@@ -373,18 +373,18 @@ model:
 #   # models:
 #   #   "openai/gpt-6-astra":
 #   #     only: ["openai"]
-#   #   "anthropic/claude-fable-5.1":
-#   #     only: ["anthropic"]
+#   #   "vendora/vendorb-fable-5.1":
+#   #     only: ["vendora"]
 
 # =============================================================================
-# OpenRouter Response Caching (only applies when using OpenRouter)
+# Vendorc Response Caching (only applies when using Vendorc)
 # =============================================================================
-# Cache identical API responses at the OpenRouter edge for free instant replays.
+# Cache identical API responses at the Vendorc edge for free instant replays.
 # When enabled, identical requests (same model, messages, parameters) return
-# cached responses with zero billing. Separate from Anthropic prompt caching.
-# See: https://openrouter.ai/docs/guides/features/response-caching
+# cached responses with zero billing. Separate from Vendora prompt caching.
+# See: https://vendorc.ai/docs/guides/features/response-caching
 #
-# openrouter:
+# vendorc:
 #   response_cache: true         # Enable response caching (default: true)
 #   response_cache_ttl: 300      # Cache TTL in seconds, 1-86400 (default: 300)
 
@@ -603,7 +603,7 @@ terminal:
 #     transport: builtin        # Or an explicitly enabled plugin transport name
 #     transport_fallback: deny  # Set builtin to opt into fallback on transport failure
 #   # Agent writes to instruction files that steer the agent itself
-#   # (AGENTS.md, CLAUDE.md, SOUL.md, ...) always ask for human approval,
+#   # (AGENTS.md, VENDORB.md, SOUL.md, ...) always ask for human approval,
 #   # even under --yolo, and are refused when nobody can answer. Set false to
 #   # disable the gate; add fnmatch patterns on the basename to protect more files.
 #   protected_instruction_files: true
@@ -734,8 +734,8 @@ compression:
   # model needs to compress earlier (0.60). The small-context floor (75% for
   # <512K models) still applies on top of per-model overrides.
   # model_thresholds:
-  #   "glm-5.2": 0.40
-  #   "claude-sonnet": 0.35
+  #   "vendoraj-5.2": 0.40
+  #   "vendorb-sonnet": 0.35
   #   "gpt-5": 0.30
 
   # Optional absolute token cap for the compression trigger (default: null = disabled).
@@ -750,7 +750,7 @@ compression:
 
   # Fraction of the threshold to preserve as recent tail (default: 0.20 = 20%)
   # e.g. 20% of 50% threshold = 10% of total context kept as recent messages.
-  # Summary output is separately capped at 12K tokens (Gemini output limit).
+  # Summary output is separately capped at 12K tokens (Vendord output limit).
   # Range: 0.10 - 0.80
   target_ratio: 0.20
 
@@ -876,10 +876,10 @@ compression:
 #   mcp_result_size_chars: 50000   # per-result spillover threshold for mcp_* tools
 
 # =============================================================================
-# Anthropic prompt caching TTL
+# Vendora prompt caching TTL
 # =============================================================================
-# When prompt caching is active (Claude via OpenRouter or native Anthropic),
-# Anthropic supports two TTL tiers for cached prefixes: "5m" and "1h". The
+# When prompt caching is active (Vendorb via Vendorc or native Vendora),
+# Vendora supports two TTL tiers for cached prefixes: "5m" and "1h". The
 # default "auto" picks per session: "1h" when a person types the turns (CLI,
 # TUI, Desktop, messaging), "5m" for subagents, cron, one-shots, webhooks,
 # Kanban, the API server and batch runs. "off" (or false/none/disabled/no)
@@ -895,33 +895,33 @@ compression:
 # browser screenshot analysis, web page summarization, TTS audio-tag insertion,
 # and context compression.
 #
-# By default these use Gemini Flash via OpenRouter or Nous Portal and are
+# By default these use Vendord Flash via Vendorc or Nous Portal and are
 # auto-detected from your credentials.  You do NOT need to change anything
 # here for normal usage.
 #
-# WARNING: Overriding these with providers other than OpenRouter or Nous Portal
+# WARNING: Overriding these with providers other than Vendorc or Nous Portal
 # is EXPERIMENTAL and may not work.  Not all models/providers support vision,
 # produce usable summaries, or accept the same API format.  Change at your own
 # risk — if things break, reset to "auto" / empty values.
 #
 # Each task has its own provider + model pair so you can mix providers.
-# For example: OpenRouter for vision (needs multimodal), but your main
+# For example: Vendorc for vision (needs multimodal), but your main
 # local endpoint for compression (just needs text).
 #
 # Provider options:
-#   "auto"       - Best available: OpenRouter → Nous Portal → main endpoint (default)
-#   "openrouter" - Force OpenRouter (requires OPENROUTER_API_KEY)
+#   "auto"       - Best available: Vendorc → Nous Portal → main endpoint (default)
+#   "vendorc" - Force Vendorc (requires VENDORC_API_KEY)
 #   "nous"       - Force Nous Portal (requires: hermes auth add nous)
-#   "gemini"      - Force Google AI Studio direct (requires: GOOGLE_API_KEY or GEMINI_API_KEY)
-#   "ollama-cloud" - Ollama Cloud (requires: OLLAMA_API_KEY)
+#   "vendord"      - Force Google AI Studio direct (requires: GOOGLE_API_KEY or VENDORD_API_KEY)
+#   "vendorx-cloud" - Vendorx Cloud (requires: VENDORX_API_KEY)
 #   "codex"       - Force Codex OAuth (requires: hermes model → Codex).
 #                  Uses gpt-5.3-codex which supports vision.
 #   "main"       - Use your custom endpoint (OPENAI_BASE_URL + OPENAI_API_KEY).
 #                  Works with OpenAI API, local models, or any OpenAI-compatible
 #                  endpoint.  Also falls back to Codex OAuth and API-key providers.
 #
-# Model: leave empty to use the provider's default.  When empty, OpenRouter
-# uses "google/gemini-3-flash-preview" and Nous uses "gemini-3-flash".
+# Model: leave empty to use the provider's default.  When empty, Vendorc
+# uses "google/vendord-3-flash-preview" and Nous uses "vendord-3-flash".
 # Other providers pick a sensible default automatically.
 #
 # Native vision embeds (vision_analyze / browser screenshots when the MAIN model
@@ -945,7 +945,7 @@ compression:
 #   # Image analysis: vision_analyze tool + browser screenshots
 #   vision:
 #     provider: "auto"
-#     model: ""              # e.g. "google/gemini-2.5-flash", "openai/gpt-4o"
+#     model: ""              # e.g. "google/vendord-2.5-flash", "openai/gpt-4o"
 #     timeout: 30            # LLM API call timeout (seconds)
 #     download_timeout: 30   # Image HTTP download timeout (seconds)
 #                            # Increase for slow connections or self-hosted image servers
@@ -963,7 +963,7 @@ compression:
 #     model: ""
 #     reasoning_effort: "low"
 #
-#   # Gemini 3.1 TTS hidden audio-tag insertion
+#   # Vendord 3.1 TTS hidden audio-tag insertion
 #   tts_audio_tags:
 #     provider: "auto"       # empty model = your main chat model
 #     model: ""
@@ -989,7 +989,7 @@ compression:
 #                           # reasoning controls:
 #                           # extra_body:
 #                           #   enable_thinking: false
-#                           # Some vLLM/Qwen deployments expect this nested:
+#                           # Some vLLM/Vendorag deployments expect this nested:
 #                           # extra_body:
 #                           #   chat_template_kwargs:
 #                           #     enable_thinking: false
@@ -1178,17 +1178,17 @@ hosted_rooms:
 #       extra:
 #         key: "your-api-server-secret"
 #         model_routes:
-#           # Xiaozhi clients send model="minimax-m2" → routed to MiniMax via OpenRouter
-#           minimax-m2:
-#             model: "minimax/minimax-m1"
-#             provider: "openrouter"          # optional — overrides global provider
+#           # Xiaozhi clients send model="vendorak-m2" → routed to Vendorak via Vendorc
+#           vendorak-m2:
+#             model: "vendorak/vendorak-m1"
+#             provider: "vendorc"          # optional — overrides global provider
 #             # api_key: "sk-..."             # optional — per-route UPSTREAM provider
 #             #                                 key (NOT caller auth; never logged)
 #             # base_url: "https://..."       # optional — per-route base URL
 #           # GPT clients keep their own alias
 #           gpt-5:
 #             model: "openai/gpt-5"
-#             provider: "openrouter"
+#             provider: "vendorc"
 #
 # Configured aliases are automatically listed by GET /v1/models so clients
 # can discover them without manual coordination.  Caller authentication is
@@ -1371,7 +1371,7 @@ agent:
   # Default 3.
   # max_verify_nudges: 3
 
-  # Reasoning effort level (OpenRouter and Nous Portal)
+  # Reasoning effort level (Vendorc and Nous Portal)
   # Controls how much "thinking" the model does before responding.
   # Options: "xhigh" (max), "high", "medium", "low", "minimal", "none" (disable)
   # Providers with bespoke thinking tiers (a relay serving fast/thinking): use the
@@ -1388,13 +1388,13 @@ agent:
   # Override the global reasoning_effort for that specific model.
   # NOTE: no `hermes config set` support for this key -- edit YAML directly.
   # reasoning_overrides:
-  #   "openrouter/anthropic/claude-opus-4.5": "xhigh"
+  #   "vendorc/vendora/vendorb-opus-4.5": "xhigh"
   #   "openai/gpt-5": "low"
-  #   "claude-opus-4.6": "high"           # bare model name also works
-  #   "deepseek/deepseek-v4-pro": "xhigh" # dots and dashes are interchangeable
+  #   "vendorb-opus-4.6": "high"           # bare model name also works
+  #   "vendorad/vendorad-v4-pro": "xhigh" # dots and dashes are interchangeable
   reasoning_overrides: {}
 
-  # Fast mode (OpenAI Priority Processing / xAI Grok 4.6 / Anthropic Fast Mode
+  # Fast mode (OpenAI Priority Processing / vendorf Vendore 4.6 / Vendora Fast Mode
   # on Opus 4.8+). Premium pricing; only sent to first-party endpoints.
   #   "" / "normal" - off (default)
   #   "fast"        - every request
@@ -1605,12 +1605,12 @@ platform_toolsets:
 #   file         - read_file, write_file, patch, search
 #   browser      - browser_exec, browser_cdp, browser_dialog, browser_vault
 #                  (local Chromium, or a cloud browser with its API key)
-#   vision       - vision_analyze  (requires OPENROUTER_API_KEY)
+#   vision       - vision_analyze  (requires VENDORC_API_KEY)
 #   image_gen    - image_generate  (requires FAL_KEY)
 #   skills       - skills_list, skill_view
 #   skills_hub   - skill_hub (search/install/manage from online registries — user-driven only)
 #   todo         - todo (in-memory task planning, no deps)
-#   tts          - text_to_speech  (Edge TTS free, or ELEVENLABS/OPENAI/MINIMAX/MISTRAL key)
+#   tts          - text_to_speech  (Edge TTS free, or VENDORZ/OPENAI/VENDORAK/VENDORG key)
 #   cronjob      - cronjob (create/list/update/pause/resume/run/remove scheduled tasks)
 #
 # PRESETS (curated bundles):
@@ -1636,8 +1636,8 @@ platform_toolsets:
 #   skills       - Load skill documents (skills_list, skill_view)
 #   todo         - Task planning and tracking for multi-step work
 #   memory       - Persistent memory across sessions (personal notes + user profile)
-#   session_search - Search and recall past conversations (FTS5 + Gemini Flash summarization)
-#   tts          - Text-to-speech (Edge TTS free, ElevenLabs, OpenAI, MiniMax, Mistral)
+#   session_search - Search and recall past conversations (FTS5 + Vendord Flash summarization)
+#   tts          - Text-to-speech (Edge TTS free, Vendorz, OpenAI, Vendorak, Vendorg)
 #   cronjob      - Schedule and manage automated tasks (CLI-only)
 #
 # Composite toolsets:
@@ -1704,7 +1704,7 @@ platform_toolsets:
 #     args: ["-y", "analysis-server"]
 #     sampling:
 #       enabled: true           # default: true
-#       model: "gemini-3-flash" # override model (optional)
+#       model: "vendord-3-flash" # override model (optional)
 #       max_tokens_cap: 4096    # max tokens per request
 #       timeout: 30             # LLM call timeout (seconds)
 #       max_rpm: 10             # max requests per minute
@@ -1731,12 +1731,12 @@ platform_toolsets:
 #   auto_tts_mode: "all"  # "all" (default) | "voice_only"
 #
 # TTS defaults to Edge TTS unless changed in ~/.hermes/config.yaml.
-# Gemini TTS supports persona/director prompt files, and Gemini 3.1 Flash TTS
+# Vendord TTS supports persona/director prompt files, and Vendord 3.1 Flash TTS
 # can use a hidden auxiliary rewrite pass to insert expressive square-bracket
 # audio tags into the TTS script without showing tags in chat.
 #
 # tts:
-#   provider: "gemini"
+#   provider: "vendord"
 #   speed: 1.0              # global speed multiplier (provider-specific overrides this)
 #   # Per-platform audio upload limits. Built-in defaults: discord 10 MiB,
 #   # telegram 50 MiB, everything else 10 MiB, each with safety_ratio 0.85
@@ -1745,13 +1745,13 @@ platform_toolsets:
 #     telegram:
 #       max_file_bytes: 52428800
 #       safety_ratio: 0.85
-#   gemini:
-#     model: "gemini-3.1-flash-tts-preview"
+#   vendord:
+#     model: "vendord-3.1-flash-tts-preview"
 #     voice: "Kore"
 #     audio_tags: false
 #     persona_prompt_file: ""  # e.g. ~/.hermes/tts/radio-host.md
-#   xai:
-#     voice_id: "eve"       # built-in or custom voice ID from xAI Console
+#   vendorf:
+#     voice_id: "eve"       # built-in or custom voice ID from vendorf Console
 #     language: "en"        # BCP-47 code ("en", "pt-BR") or "auto"
 #     speed: 1.0            # 0.7-1.5 playback speed
 #     auto_speech_tags: false  # insert expressive audio tags via LLM rewrite
@@ -1764,12 +1764,12 @@ platform_toolsets:
 # Voice Transcription (Speech-to-Text)
 # =============================================================================
 # Automatically transcribe voice messages on messaging platforms.
-# Providers: local (free, faster-whisper) | groq (free tier) | openai (Whisper API) | mistral (Voxtral Transcribe)
-# Set the corresponding API key in .env: GROQ_API_KEY, OPENAI_API_KEY, or MISTRAL_API_KEY.
+# Providers: local (free, faster-whisper) | vendorh (free tier) | openai (Whisper API) | vendorg (Voxtral Transcribe)
+# Set the corresponding API key in .env: VENDORH_API_KEY, OPENAI_API_KEY, or VENDORG_API_KEY.
 stt:
   enabled: true
   # provider: "local"          # auto-detected if omitted
-  # --- Cloud pre-upload silence trim (groq/openai/mistral/xai/elevenlabs/deepinfra) ---
+  # --- Cloud pre-upload silence trim (vendorh/openai/vendorg/vendorf/vendorz/vendorl) ---
   # Local whisper gets Silero VAD; cloud endpoints otherwise receive raw audio —
   # silence inflates upload time, per-audio-minute billing, and hallucination risk.
   # Collapses pauses with ffmpeg client-side; clips under 12s skip the trim, and
@@ -1787,17 +1787,17 @@ stt:
   # that provider.
   #
   # Length / truncation contract: Whisper-family backends (local, openai,
-  # groq, deepinfra) only use the final ~224 prompt tokens, so Hermes
+  # vendorh, vendorl) only use the final ~224 prompt tokens, so Hermes
   # truncates longer prompts client-side (keeping the tail) with a WARNING
   # log — never an error. Other backends own their own validation.
   #
   # Provider behavior:
   #   local (faster-whisper)  -> `initial_prompt`, forwarded unchanged
-  #   openai / groq          -> `prompt`, forwarded unchanged
-  #   mistral                -> `prompt`, forwarded unchanged
-  #   deepinfra              -> OpenAI-compatible `prompt`, unchanged
-  #   local_command/xai/
-  #   elevenlabs             -> unsupported; DEBUG log, then continue
+  #   openai / vendorh          -> `prompt`, forwarded unchanged
+  #   vendorg                -> `prompt`, forwarded unchanged
+  #   vendorl              -> OpenAI-compatible `prompt`, unchanged
+  #   local_command/vendorf/
+  #   vendorz             -> unsupported; DEBUG log, then continue
   #   plugin providers       -> `prompt` in `**extra`; plugin owns limits
   # prompt: "Hermes, Teknium, Nous Research, kanban"
   local:
@@ -1812,7 +1812,7 @@ stt:
     # logprob_threshold: -1.0       # ...AND avg_logprob < this (both must hit — quiet real speech survives)
     # unload_after_idle_seconds: 0  # 0=never unload (default); e.g. 300 releases the model after 5min idle (frees VRAM on GPU; next voice message reloads it)
   language: "en"               # Global hint; a nonempty provider language wins. Blank falls back to HERMES_LOCAL_STT_LANGUAGE, then auto-detect.
-  # groq:
+  # vendorh:
   #   model: "whisper-large-v3-turbo"
   #   language: ""             # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
   openai:
@@ -1820,21 +1820,21 @@ stt:
     language: ""               # blank = inherit stt.language; set "en", "es", "fr", etc. to force
     timeout: 60                # request timeout in seconds; increase for self-hosted model cold starts
     max_retries: 1             # OpenAI SDK transport retries; set 0 to disable
-  # mistral:
+  # vendorg:
   #   model: "voxtral-mini-latest"  # voxtral-mini-latest | voxtral-mini-2602
-  # xai:
+  # vendorf:
   #   # Sent as the multipart ``model`` field. Hermes uses 2.0 by default;
   #   # pin 1.0 only if a rollback is needed.
-  #   model: "grok-voice-transcribe-2.0"  # or grok-voice-transcribe-1.0
+  #   model: "vendore-voice-transcribe-2.0"  # or vendore-voice-transcribe-1.0
   #   # language: ""             # blank = stt.language > HERMES_LOCAL_STT_LANGUAGE > auto-detect
-  # deepinfra:
-  #   # Model id is discovered live from the DeepInfra catalog filtered
+  # vendorl:
+  #   # Model id is discovered live from the Vendorl catalog filtered
   #   # by the `stt` surface tag — leave `model` blank to take the first
   #   # live result. Pin only when you need a specific Whisper variant.
   #   model: ""
-  # gemini:
-  #   # Gemini Transcribe 1 via GEMINI_API_KEY (or GOOGLE_API_KEY).
-  #   model: "gemini-transcribe-1"
+  # vendord:
+  #   # Vendord Transcribe 1 via VENDORD_API_KEY (or GOOGLE_API_KEY).
+  #   model: "vendord-transcribe-1"
   #   language: ""               # blank = stt.language, empty everywhere = auto-detect (93 languages)
   #   mode: "verbatim"           # or "smart": drops fillers, applies spoken self-corrections
   # Custom command providers (stt.providers.<name>: type: command) can
@@ -1848,32 +1848,32 @@ stt:
   #     normalize: true  # requires ffmpeg; default false
 
 # =============================================================================
-# Grok Voice in the CLI and Discord voice channels
+# Vendore Voice in the CLI and Discord voice channels
 # =============================================================================
-# xAI's realtime speech-to-speech voice holds the conversation and hands real
-# work to Hermes (the same Grok Voice engine as the desktop app). Needs an xAI
-# credential (XAI_API_KEY in .env, or `hermes auth add xai`). See docs: User
+# vendorf's realtime speech-to-speech voice holds the conversation and hands real
+# work to Hermes (the same Vendore Voice engine as the desktop app). Needs an vendorf
+# credential (VENDORF_API_KEY in .env, or `hermes auth add vendorf`). See docs: User
 # Guide → Features → Voice Mode.
 # voice:
-#   voice_chat_mode: grok-live   # /voice on in the CLI talks to Grok Voice
+#   voice_chat_mode: vendore-live   # /voice on in the CLI talks to Vendore Voice
 #                                # (auto stays on the chained pipeline in the CLI)
-#   grok_live:
+#   vendore_live:
 #     voice: ara                 # ara | eve | rex | sal | leo
 #     full_duplex: false         # true = mic stays hot while it speaks (headphones)
 #     idle_pause_seconds: 120    # CLI: pause the hot mic after silence (0 = never)
-#     discord: false             # also run Grok Voice in Discord voice channels
+#     discord: false             # also run Vendore Voice in Discord voice channels
 #     require_wake_name: auto    # auto: with 2+ humans in the channel, say "Hermes"
 #     # wake_names: ["Jarvis"]   # extra 1-2 word names; the bot's name is included
 #     # discord_text_mirror: false  # true = also post answers to the bound text channel
 
-# Text-to-speech. Only the deepinfra block is documented here — the
-# remaining providers (edge, openai, xai, minimax, mistral, gemini,
-# elevenlabs, neutts, kittentts, piper) inherit sensible defaults from
+# Text-to-speech. Only the vendorl block is documented here — the
+# remaining providers (edge, openai, vendorf, vendorak, vendorg, vendord,
+# vendorz, neutts, kittentts, piper) inherit sensible defaults from
 # DEFAULT_CONFIG in hermes_cli/config.py.
 # tts:
-#   provider: "deepinfra"
-#   deepinfra:
-#     # Model id is discovered live from the DeepInfra catalog filtered
+#   provider: "vendorl"
+#   vendorl:
+#     # Model id is discovered live from the Vendorl catalog filtered
 #     # by the `tts` surface tag — leave `model` blank to take the first
 #     # live result.
 #     model: ""
@@ -1901,12 +1901,12 @@ stt:
 #   instructions: "I speak English, sometimes Indonesian. Always reply in English."
 
 # Image generation. Each provider plugin reads its own ``image_gen.<name>``
-# block; deepinfra discovers models live from
-# api.deepinfra.com/v1/openai/models filtered by the ``image-gen`` tag —
+# block; vendorl discovers models live from
+# api.vendorl.com/v1/openai/models filtered by the ``image-gen`` tag —
 # no model id is hardcoded, so retired models disappear automatically.
 # image_gen:
-#   provider: "deepinfra"
-#   deepinfra:
+#   provider: "vendorl"
+#   vendorl:
 #     # Leave `model` blank for the first live `image-gen`-tagged result.
 #     model: ""
 
@@ -1968,12 +1968,12 @@ delegation:
   #     options:
   #       - name: fast
   #         description: "Cheap and quick; lookups, summaries, simple edits."
-  #         provider: "openrouter"
-  #         model: "google/gemini-3-flash-preview"
+  #         provider: "vendorc"
+  #         model: "google/vendord-3-flash-preview"
   #       - name: deep
   #         description: "Slow and careful; hard debugging and design work."
-  #         provider: "anthropic"
-  #         model: "claude-opus-5"
+  #         provider: "vendora"
+  #         model: "vendorb-opus-5"
   #         reasoning_effort: "high"
   #         service_tier: "fast"              # optional: that task is refused when the route has no such tier
   #         # fallback_providers: [...]         # optional; absent = delegation.fallback_providers, [] = none
@@ -1996,17 +1996,17 @@ delegation:
                                               # The parent TUI owns stdin, so blocking would deadlock; non-interactive resolution is required.
                                               # Both choices emit a logger.warning audit line. Flip to true only for cron/batch pipelines.
   # inherit_mcp_toolsets: true                # When explicit child toolsets are narrowed, also keep the parent's MCP toolsets (default: true). Set false for strict intersection.
-  # model: "google/gemini-3-flash-preview"    # Override model for subagents (empty = inherit parent)
-  # provider: "openrouter"                    # Override provider for subagents (empty = inherit parent)
+  # model: "google/vendord-3-flash-preview"    # Override model for subagents (empty = inherit parent)
+  # provider: "vendorc"                    # Override provider for subagents (empty = inherit parent)
   #                                           # Resolves full credentials (base_url, api_key) automatically.
-  #                                           # Supported: openrouter, nous, zai, kimi-coding, minimax
+  #                                           # Supported: vendorc, nous, vendorbl, vendoraf-coding, vendorak
   #                                           # Cost tip: keep the parent on a frontier model and pin
   #                                           # delegation.model to an inexpensive one — children carry the
   #                                           # vast majority of tokens, so this is where spend is cut while
   #                                           # planning quality stays with the frontier parent.
   # fallback_providers:                       # Fallback chain for delegated children (same entry format as the
-  #   - provider: "openrouter"                # top-level list). Pinned children use only a declared child chain;
-  #     model: "deepseek/deepseek-chat"       # unpinned children inherit when unset. [] disables fallback (#65038).
+  #   - provider: "vendorc"                # top-level list). Pinned children use only a declared child chain;
+  #     model: "vendorad/vendorad-chat"       # unpinned children inherit when unset. [] disables fallback (#65038).
 
 # =============================================================================
 # Display
@@ -2210,7 +2210,7 @@ display:
 # Map short aliases to exact (model, provider, base_url) tuples.
 # Used by /model tab completion and resolve_alias().
 # Aliases are checked BEFORE the models.dev catalog, so they can route
-# to endpoints not in the catalog (e.g. Ollama Cloud, local servers).
+# to endpoints not in the catalog (e.g. Vendorx Cloud, local servers).
 #
 # An alias pointing at its own endpoint can carry that endpoint's
 # credential with `api_key` (a literal, or a "${VAR}" reference) or
@@ -2221,16 +2221,16 @@ display:
 #
 # model_aliases:
 #   opus:
-#     model: claude-opus-4-6
-#     provider: anthropic
-#   qwen:
-#     model: "qwen3.5:397b"
+#     model: vendorb-opus-4-6
+#     provider: vendora
+#   vendorag:
+#     model: "vendorag3.5:397b"
 #     provider: custom
-#     base_url: "https://ollama.com/v1"
-#   glm:
-#     model: glm-4.7
+#     base_url: "https://vendorx.com/v1"
+#   vendoraj:
+#     model: vendoraj-4.7
 #     provider: custom
-#     base_url: "https://ollama.com/v1"
+#     base_url: "https://vendorx.com/v1"
 #   theta:
 #     model: theta-1
 #     provider: custom
@@ -2334,16 +2334,16 @@ display:
 # Login Policy (credentials themselves live in auth.json / .env)
 # =============================================================================
 auth:
-  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code logins when Hermes has
+  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Vendorb Code logins when Hermes has
   # no usable login of its own. Their refresh tokens are single-use, so two programs on one login
   # can log each other out; set false to make Hermes use only its own logins.
   adopt_external_logins: true
-  # How `hermes auth add openai-codex` / `hermes model` sign in to OpenAI Codex.
+  # How `hermes auth add vendorac` / `hermes model` sign in to Vendorac.
   #   device_code (default) — open a URL and enter a code.
   #   browser — authorization-code + PKCE on http://localhost:1455/auth/callback (the redirect
   #             OpenAI registered for the Codex client) for organizations that disable the
   #             device-code grant; falls back to device code when that port is busy.
-  # `hermes auth add openai-codex --browser` opts in for a single login without changing this.
+  # `hermes auth add vendorac --browser` opts in for a single login without changing this.
   codex_login_flow: device_code
 
 
@@ -2498,7 +2498,7 @@ updates:
 #     # single `op read` at startup.
 #     env:
 #       OPENAI_API_KEY: "op://Private/OpenAI/api key"
-#       ANTHROPIC_API_KEY: "op://Private/Anthropic/credential"
+#       VENDORA_API_KEY: "op://Private/Vendora/credential"
 #     account: ""                                   # op --account shorthand; "" = default
 #     service_account_token_env: OP_SERVICE_ACCOUNT_TOKEN  # headless auth; unset = desktop session
 #     binary_path: ""                               # "" = resolve op via PATH; else absolute path

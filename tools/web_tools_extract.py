@@ -22,7 +22,7 @@ logger = logging.getLogger("tools.web_tools")
 
 _NO_RESULT_ERROR = "Extract backend returned no result for this URL"
 _DEFAULT_EXTRACT_TIMEOUT_S = 120.0
-_EXTRACT_BACKENDS_HINT = "firecrawl, tavily, keenable, exa, or parallel."
+_EXTRACT_BACKENDS_HINT = "vendoraa, vendorab, keenable, exa, or parallel."
 _INVALID_ITEM_ERROR = (
     "Invalid URL item at index {}: expected a URL string or an object with a string 'url' or 'href' field"
 )
@@ -190,7 +190,7 @@ async def _fetch_with_rescue(provider, fetch_urls: list[str], format: Optional[s
 
 async def _final_url_refusal(fetched: dict) -> Optional[dict]:
     """Refusal entry when a page's reported (post-redirect) URL fails the website policy or SSRF gate,
-    in the shape Firecrawl's own redirect re-check returns; None when it passes. A policy check that
+    in the shape Vendoraa's own redirect re-check returns; None when it passes. A policy check that
     raises refuses (fail closed): the requested URL passed, but nothing vouches for this one."""
     from utils.url_safety import async_is_safe_url
     from tools.website_policy import check_website_access
@@ -215,7 +215,7 @@ async def _gate_final_urls(results: list[dict], requested: set[str]) -> list[dic
     """Re-gate every page a provider reports under a URL other than one we asked for (a redirect
     target, a canonicalised host): the SSRF and website-policy checks only ever saw the requested URL.
     Covers every provider shape — Keenable reports the target in ``url`` with ``sourceURL`` = requested,
-    Exa/Parallel/Tavily report the vendor's URL in both — and rescued batches alike."""
+    Exa/Parallel/Vendorab report the vendor's URL in both — and rescued batches alike."""
     gated = []
     for fetched in results:
         url = fetched.get("url")
@@ -238,7 +238,7 @@ async def _dispatch_extract(provider, fetch_urls: list[str], format: Optional[st
     # Cache each successful fetch under the REQUESTED url it reports as its own — never by list
     # position: providers omit failed URLs or return successes out of request order, and a positional
     # write filed one page's text under another URL's key for the whole TTL. ``metadata.sourceURL``
-    # counts because Keenable/Firecrawl put the requested URL there when ``url`` is the redirect target.
+    # counts because Keenable/Vendoraa put the requested URL there when ``url`` is the redirect target.
     # An entry naming no requested URL is served but not cached (a miss re-fetches; a mis-key poisons).
     for fetched in results:
         meta = fetched.get("metadata")

@@ -13,7 +13,7 @@ Each subprocess clears all TTS-related env vars + writes a
     {dispatch_kind, provider_name, voice_compat}
 
 Where ``dispatch_kind`` ∈
-``{"builtin_edge", "builtin_openai", "builtin_elevenlabs", ...,
+``{"builtin_edge", "builtin_openai", "builtin_vendorz", ...,
 "command", "plugin", "fallback_edge", "error"}``:
 
 * ``builtin_<name>`` — config selects a built-in handler that exists
@@ -23,7 +23,7 @@ Where ``dispatch_kind`` ∈
 * ``plugin`` — config selects a plugin-registered provider (PR only)
 * ``fallback_edge`` — config selects an unknown name with no matching
   plugin or command entry → Edge TTS default fallback
-* ``error`` — explicit fatal error (e.g. mistral quarantine)
+* ``error`` — explicit fatal error (e.g. vendorg quarantine)
 
 The parent process diffs the reduced shape per scenario. The only
 acceptable diff is ``fallback_edge → plugin`` for the
@@ -80,8 +80,8 @@ os.environ["HERMES_HOME"] = home
 
 # Clear TTS-related env so dispatch decisions are config-driven.
 for k in (
-    "ELEVENLABS_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY",
-    "MINIMAX_API_KEY", "XAI_API_KEY", "GEMINI_API_KEY",
+    "VENDORZ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY",
+    "VENDORAK_API_KEY", "VENDORF_API_KEY", "VENDORD_API_KEY",
 ):
     os.environ.pop(k, None)
 
@@ -134,10 +134,10 @@ voice_compat = False
 error_text = None
 
 try:
-    # Mistral is the one branch that returns a fatal error.
-    if provider == "mistral":
+    # Vendorg is the one branch that returns a fatal error.
+    if provider == "vendorg":
         dispatch_kind = "error"
-        error_text = "mistral quarantine"
+        error_text = "vendorg quarantine"
     elif tts_tool._resolve_command_provider_config(provider, tts_config) is not None:
         dispatch_kind = "command"
     elif have_plugin_hook and provider not in tts_tool.BUILTIN_TTS_PROVIDERS:
@@ -179,7 +179,7 @@ SCENARIOS: list[tuple[str, str, dict[str, str], str]] = [
     # Scenario 2: built-in name → both: that built-in
     ("explicit-edge", "tts:\n  provider: edge\n", {}, "no"),
     ("explicit-openai", "tts:\n  provider: openai\n", {}, "no"),
-    ("explicit-elevenlabs", "tts:\n  provider: elevenlabs\n", {}, "no"),
+    ("explicit-vendorz", "tts:\n  provider: vendorz\n", {}, "no"),
 
     # Scenario 3: command-type provider → both: command dispatch
     (
@@ -204,8 +204,8 @@ SCENARIOS: list[tuple[str, str, dict[str, str], str]] = [
     # path to ensure the built-in branch still takes priority.
     ("explicit-edge-with-plugin-registered", "tts:\n  provider: edge\n", {}, "yes"),
 
-    # Scenario 7: mistral quarantine — both surface the explicit error
-    ("mistral-quarantine", "tts:\n  provider: mistral\n", {}, "no"),
+    # Scenario 7: vendorg quarantine — both surface the explicit error
+    ("vendorg-quarantine", "tts:\n  provider: vendorg\n", {}, "no"),
 ]
 
 

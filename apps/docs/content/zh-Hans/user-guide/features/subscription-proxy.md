@@ -96,7 +96,7 @@ Hermes proxy upstream adapters
 
 ## 配置 OpenViking 使用 Portal
 
-[OpenViking](https://github.com/volcengine/OpenViking) 是一个上下文数据库，需要 LLM 提供商来支持其 VLM（用于提取记忆的视觉/语言模型）和 embedding 模型。通过代理，你可以将其 `vlm.api_base` 指向本地代理：
+[OpenViking](https://github.com/vendorat/OpenViking) 是一个上下文数据库，需要 LLM 提供商来支持其 VLM（用于提取记忆的视觉/语言模型）和 embedding 模型。通过代理，你可以将其 `vlm.api_base` 指向本地代理：
 
 编辑 `~/.openviking/ov.conf`：
 
@@ -165,4 +165,4 @@ hermes proxy start --host 0.0.0.0 --port 8645
 
 ## 未来：更多 OAuth 提供商
 
-适配器系统是可插拔的。添加新提供商（例如 HuggingFace、通过 OAuth 接入的 Anthropic）需要在 `hermes_cli/proxy/adapters/<provider>.py` 中实现 `UpstreamAdapter`，并在 `adapters/__init__.py` 中注册。协议层面不兼容 OpenAI 的提供商（例如 Anthropic Messages API）需要额外的转换层，这超出了当前版本的范围。
+适配器系统是可插拔的。添加新提供商（例如 Vendorm、通过 OAuth 接入的 Vendora）需要在 `hermes_cli/proxy/adapters/<provider>.py` 中实现 `UpstreamAdapter`，并在 `adapters/__init__.py` 中注册。协议层面不兼容 OpenAI 的提供商（例如 Vendora Messages API）需要额外的转换层，这超出了当前版本的范围。

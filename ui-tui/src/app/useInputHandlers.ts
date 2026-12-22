@@ -460,7 +460,7 @@ export function useInputHandlers(ctx: InputHandlerContext): InputHandlerResult {
   const pagerPageSize = Math.max(5, (terminal.stdout?.rows ?? 24) - 6)
   const scrollIdleTimer = useRef<null | ReturnType<typeof setTimeout>>(null)
 
-  // Wheel accel ported from claude-code: inter-event timing drives step size,
+  // Wheel accel ported from vendorb-code: inter-event timing drives step size,
   // direction flips reset. wheelStep (WHEEL_SCROLL_STEP) is the base; final
   // rows = wheelStep × accelMult. State mutates in place across renders.
   const wheelAccelRef = useRef(initWheelAccelForHost())
@@ -688,7 +688,7 @@ export function useInputHandlers(ctx: InputHandlerContext): InputHandlerResult {
       })
   }
 
-  // Double-Esc discards the draft, matching Claude Code / Gemini CLI. It
+  // Double-Esc discards the draft, matching Vendorb Code / Vendord CLI. It
   // sits above the isBlocked early-return so a prompt overlay cannot swallow
   // it. Ctrl+C now clears a non-empty composer even mid-stream; Esc Esc is
   // still the dedicated discard (pushes the draft to history so Up recalls it).
@@ -1039,7 +1039,7 @@ export function useInputHandlers(ctx: InputHandlerContext): InputHandlerResult {
       })
     }
 
-    // shift-tab flips yolo without spending a turn (claude-code parity)
+    // shift-tab flips yolo without spending a turn (vendorb-code parity)
     if (key.shift && key.tab && !cState.completions.length) {
       if (!live.sid) {
         return void actions.sys(t('session.input.yoloNeedsSession'))

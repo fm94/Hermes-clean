@@ -730,8 +730,8 @@ def test_voice_turn_flag_rides_prompt_submit(make_agent):
     assert "voice_turn" not in dict(client.calls)["prompt.submit"]
 
 
-def test_cli_grok_voice_hand_off_rides_the_live_voice_surface(make_agent):
-    """A CLI Grok Voice hand-off is sent as prompt.submit surface=voice-live, so the gateway session
+def test_cli_vendore_voice_hand_off_rides_the_live_voice_surface(make_agent):
+    """A CLI Vendore Voice hand-off is sent as prompt.submit surface=voice-live, so the gateway session
     gives it the voice reasoning and the spoken-delegation note (gateway/session_surface.py); the
     next typed turn carries no surface."""
     agent, client = make_agent([frame("message.complete", {"text": "ok", "outcome": "completed"})])
@@ -813,7 +813,7 @@ def test_a_submit_that_never_left_keeps_the_turn_for_the_resend():
     conn.start(5)
     try:
         agent = GatewayAgent(connection=conn, session_id=SID)
-        pick = {"model": "picked-model", "provider": "openrouter"}
+        pick = {"model": "picked-model", "provider": "vendorc"}
         agent._turn_route, agent._turn_reasoning = dict(pick), None
         result = agent.run_conversation("q", conversation_history=[])
         assert result["failed"] is True and result["error"] == NOT_SENT
@@ -857,17 +857,17 @@ def test_model_switch_is_the_session_model_mutation_and_a_rebuilt_agent_shows_it
     the target as a generation-fenced ``session.mutate model`` (no key or endpoint leaves the CLI),
     and the agent main rebuilds for the next turn reads the committed model from the session.
     ``/model --once`` is not this path: that pick is one admission's ``model_override``."""
-    agent, client = make_agent([], model="old-model", provider="openrouter")
-    agent.switch_model(new_model="new-model", new_provider="anthropic", api_key="sk-local",
-                       base_url="https://example.invalid", api_mode="anthropic_messages", capabilities=None)
+    agent, client = make_agent([], model="old-model", provider="vendorc")
+    agent.switch_model(new_model="new-model", new_provider="vendora", api_key="sk-local",
+                       base_url="https://example.invalid", api_mode="vendora_messages", capabilities=None)
     mutations = [p for m, p in client.calls if m == "session.mutate"]
     assert len(mutations) == 1
     assert mutations[0]["operation"] == "model"
-    assert mutations[0]["payload"] == {"model": "new-model", "provider": "anthropic"}
+    assert mutations[0]["payload"] == {"model": "new-model", "provider": "vendora"}
     assert (mutations[0]["expected_revision"], mutations[0]["expected_generation"]) == (1, 7)
-    assert (agent.model, agent.provider) == ("new-model", "anthropic")
-    rebuilt = GatewayAgent(connection=agent.connection, session_id=SID, model="old-model", provider="openrouter")
-    assert (rebuilt.model, rebuilt.provider) == ("new-model", "anthropic")
+    assert (agent.model, agent.provider) == ("new-model", "vendora")
+    rebuilt = GatewayAgent(connection=agent.connection, session_id=SID, model="old-model", provider="vendorc")
+    assert (rebuilt.model, rebuilt.provider) == ("new-model", "vendora")
 
 
 def test_a_guarded_model_target_commits_only_on_the_users_yes_to_the_owners_warning(make_agent):
@@ -880,26 +880,26 @@ def test_a_guarded_model_target_commits_only_on_the_users_yes_to_the_owners_warn
     agent, client = make_agent([], model="old-model",
                                model_confirm_callback=lambda r: asked.append(r["confirm_message"]) or True)
     client.mutate_replies = [refusal, {"status": "committed", "model": "pricey-model"}]
-    assert agent.switch_model(new_model="pricey-model", new_provider="openrouter") is True
+    assert agent.switch_model(new_model="pricey-model", new_provider="vendorc") is True
     assert asked == ["Expensive model"]
     sent = [p["payload"] for m, p in client.calls if m == "session.mutate"]
-    assert sent == [{"model": "pricey-model", "provider": "openrouter"},
-                    {"model": "pricey-model", "provider": "openrouter", "confirm": "tok-1"}]
+    assert sent == [{"model": "pricey-model", "provider": "vendorc"},
+                    {"model": "pricey-model", "provider": "vendorc", "confirm": "tok-1"}]
     assert agent.model == "pricey-model"
     declined, declined_client = make_agent([], model="old-model", model_confirm_callback=lambda r: False)
     unattended, unattended_client = make_agent([], model="old-model")
     declined_client.mutate_replies, unattended_client.mutate_replies = [refusal], [refusal]
-    assert declined.switch_model(new_model="pricey-model", new_provider="openrouter") is False
+    assert declined.switch_model(new_model="pricey-model", new_provider="vendorc") is False
     with pytest.raises(GatewayClientError, match="interactive session"):
-        unattended.switch_model(new_model="pricey-model", new_provider="openrouter")
+        unattended.switch_model(new_model="pricey-model", new_provider="vendorc")
     for refused, refused_client in ((declined, declined_client), (unattended, unattended_client)):
         assert [p["payload"] for m, p in refused_client.calls if m == "session.mutate"] == [
-            {"model": "pricey-model", "provider": "openrouter"}]
+            {"model": "pricey-model", "provider": "vendorc"}]
         assert refused.model == "old-model"
     other, other_client = make_agent([], model="old-model", model_confirm_callback=lambda r: True)
     other_client.mutate_replies = [refusal, dict(refusal, confirm="tok-2")]
     with pytest.raises(GatewayClientError, match="Model not switched"):
-        other.switch_model(new_model="pricey-model", new_provider="openrouter")
+        other.switch_model(new_model="pricey-model", new_provider="vendorc")
     assert other.model == "old-model"
 
 
@@ -909,13 +909,13 @@ def test_moa_one_shot_preset_rides_this_turns_submit_as_its_model_override(make_
     as its admission's ``model_override``; a regular rebuild sends none."""
     done = [frame("message.complete", {"text": "ok", "outcome": "completed"})]
     agent, client = make_agent(done)
-    agent.connection.state(SID).info.update(model="claude-sonnet", provider="anthropic")
+    agent.connection.state(SID).info.update(model="vendorb-sonnet", provider="vendora")
     moa = GatewayAgent(connection=agent.connection, session_id=SID, model="default", provider="moa")
     moa.run_conversation("compare these designs")
     submit = dict(client.calls)["prompt.submit"]
     assert submit["model_override"] == {"model": "default", "provider": "moa"}
     client.calls.clear()
-    regular = GatewayAgent(connection=agent.connection, session_id=SID, model="claude-sonnet", provider="anthropic")
+    regular = GatewayAgent(connection=agent.connection, session_id=SID, model="vendorb-sonnet", provider="vendora")
     regular.run_conversation("next")
     assert "model_override" not in dict(client.calls)["prompt.submit"]
 
@@ -937,8 +937,8 @@ def test_a_committed_model_switch_stands_when_the_refresh_after_it_fails(make_ag
     """Once ``session.mutate`` commits, the gateway runs the next turn on the new model. A failed
     ``session.resume`` refresh after that must not raise: main's caller would roll its fields back to
     a model the session no longer has. The agent shows the model and provider the gateway committed."""
-    agent, client = make_agent([], model="old-model", provider="openrouter")
-    client.mutate_replies = [{"status": "committed", "model": "claude-sonnet-4", "provider": "anthropic"}]
+    agent, client = make_agent([], model="old-model", provider="vendorc")
+    client.mutate_replies = [{"status": "committed", "model": "vendorb-sonnet-4", "provider": "vendora"}]
     rpc = client.rpc
 
     async def refresh_fails(method, **params):
@@ -948,9 +948,9 @@ def test_a_committed_model_switch_stands_when_the_refresh_after_it_fails(make_ag
     client.rpc = refresh_fails
     agent.switch_model(new_model="sonnet")
     assert len([m for m, _ in client.calls if m == "session.mutate"]) == 1
-    assert (agent.model, agent.provider) == ("claude-sonnet-4", "anthropic")
-    rebuilt = GatewayAgent(connection=agent.connection, session_id=SID, model="old-model", provider="openrouter")
-    assert (rebuilt.model, rebuilt.provider) == ("claude-sonnet-4", "anthropic")
+    assert (agent.model, agent.provider) == ("vendorb-sonnet-4", "vendora")
+    rebuilt = GatewayAgent(connection=agent.connection, session_id=SID, model="old-model", provider="vendorc")
+    assert (rebuilt.model, rebuilt.provider) == ("vendorb-sonnet-4", "vendora")
 
 
 def test_a_background_review_summary_during_a_turn_is_printed_like_mains(make_agent):

@@ -48,7 +48,7 @@ def test_fallback_candidate_call_uses_entry_timeout(hermes_home):
     chain = [{"provider": "custom", "timeout": 240}]
     hermes_home.write_config({"auxiliary": {"compression": {"fallback_chain": chain}}})
     resp = _call_fallback_candidate_sync(
-        fb_client, "deepseek-v4-flash", "fallback_chain[0](custom)",
+        fb_client, "vendorad-v4-flash", "fallback_chain[0](custom)",
         task="compression", messages=[{"role": "user", "content": "hi"}],
         temperature=None, max_tokens=None, tools=None,
         effective_timeout=30.0,  # the primary's burned budget

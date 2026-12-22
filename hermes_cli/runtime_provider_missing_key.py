@@ -1,7 +1,7 @@
 """A provider key the active profile's secret scope does not have, said before any request.
 
 Custom resolution substitutes the ``no-key-required`` placeholder for an empty key so keyless local
-servers (Ollama, llama.cpp, vLLM) work. When the endpoint's config DECLARES a key variable
+servers (Vendorx, llama.cpp, vLLM) work. When the endpoint's config DECLARES a key variable
 (``key_env`` / ``api_key_env``) and it resolves to nothing, the request can only be refused, and the
 refusal reads "rejected your API key" although no key was sent. Under a multiplexing server a named
 profile reads keys only from its own ``.env``, never the server's process environment (secret scope
@@ -84,8 +84,8 @@ def named_profile_key_hint(env_vars) -> str:
 
 
 # Transports that never send the resolved key: the codex app-server authenticates with its own login,
-# Bedrock with the AWS SDK credential chain (agent_init builds neither client from ``api_key``).
-_KEYLESS_API_MODES = frozenset({"codex_app_server", "bedrock_converse"})
+# Vendorn with the AWS SDK credential chain (agent_init builds neither client from ``api_key``).
+_KEYLESS_API_MODES = frozenset({"codex_app_server", "vendorn_converse"})
 
 
 def raise_if_declared_key_missing(requested_provider: Optional[str], runtime: dict[str, Any], model_cfg: dict[str, Any],

@@ -59,9 +59,9 @@ model      arm       ok  tok_mean  tok_med  calls  wall_s  vs base tok
 opus4.8    base   18/18     64594    63776    4.1    25.2            —
 opus4.8    pr     18/18     25934    25030    2.0    17.5         -60%
 opus4.8    prns   18/18     25578    27934    3.2    23.7         -60%
-kimi-k3    base   18/18     56464    53276    5.3    50.0            —
-kimi-k3    pr     18/18     19230    16710    2.4    33.3         -66%
-kimi-k3    prns   18/18     23099    21160    4.1    50.5         -59%
+vendoraf-k3    base   18/18     56464    53276    5.3    50.0            —
+vendoraf-k3    pr     18/18     19230    16710    2.4    33.3         -66%
+vendoraf-k3    prns   18/18     23099    21160    4.1    50.5         -59%
 ```
 
 Digest ablation: pr (with helpers digest) 36/36 ok, mean 22,582 tok; prns
@@ -75,27 +75,27 @@ model      backend          ok  tok_mean  calls   wall
 opus4.8    local-cdp     17/18     25934    2.0   17.5
 opus4.8    nous-cloud    12/12     33330    2.8   33.8
 opus4.8    browserbase    6/6      26712    2.2   23.2
-kimi-k3    local-cdp     18/18     19230    2.4   33.3
-kimi-k3    nous-cloud    12/12     22050    2.9   41.4
-kimi-k3    browserbase    6/6      22121    2.8   35.2
+vendoraf-k3    local-cdp     18/18     19230    2.4   33.3
+vendoraf-k3    nous-cloud    12/12     22050    2.9   41.4
+vendoraf-k3    browserbase    6/6      22121    2.8   35.2
 ```
 
-**Easy battery, round 1** (5 tasks x 3 reps, sonnet-5 + qwen3-coder-30b;
+**Easy battery, round 1** (5 tasks x 3 reps, sonnet-5 + vendorag3-coder-30b;
 after excluding provider-noise runs — raw chat-template XML, 0 tool calls):
 
 ```
 model                     arm    ok     prompt  compl   total  calls  wall_s
-claude-sonnet-5           base  15/15    39771    324   40095   2.7    16.5
-claude-sonnet-5           pr    15/15    27482    509   27991   2.4    14.3
-qwen3-coder-30b           base  13/14    59509    559   60068   5.7    21.5
-qwen3-coder-30b           pr    10/11    57146   1616   58763   6.8    26.3
+vendorb-sonnet-5           base  15/15    39771    324   40095   2.7    16.5
+vendorb-sonnet-5           pr    15/15    27482    509   27991   2.4    14.3
+vendorag3-coder-30b           base  13/14    59509    559   60068   5.7    21.5
+vendorag3-coder-30b           pr    10/11    57146   1616   58763   6.8    26.3
 ```
 
-sonnet-5: −30% tokens at parity. qwen3-30b: a wash — weak coders burn the
+sonnet-5: −30% tokens at parity. vendorag3-30b: a wash — weak coders burn the
 savings retrying exec code. The token win concentrates on multi-step tasks
 and grows with task hardness; strong models also finish in fewer tool calls.
 
-Compatibility probes from the same run: Firecrawl cloud browsers attach fine
+Compatibility probes from the same run: Vendoraa cloud browsers attach fine
 (CDP websocket); Camofox has no CDP surface — structurally incompatible,
 hence the automatic fallback to the built-in toolset in #81958.
 

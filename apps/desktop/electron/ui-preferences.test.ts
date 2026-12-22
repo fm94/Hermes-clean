@@ -246,7 +246,7 @@ test('explicit null delete resets a preference even when bases is supplied and a
   const VISIBLE = 'hermes.desktop.visible-models'
 
   await writeUiPreferences(file, {
-    values: { [VISIBLE]: JSON.stringify(['openai::gpt-5', 'anthropic::']) }
+    values: { [VISIBLE]: JSON.stringify(['openai::gpt-5', 'vendora::']) }
   })
 
   const afterReset = await writeUiPreferences(file, {

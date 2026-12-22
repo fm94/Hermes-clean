@@ -6,11 +6,11 @@ a present-but-null value sails through as None and crashes any chained
 method call.
 """
 
-from agent.anthropic_message_convert import _convert_user_message
+from agent.vendora_message_convert import _convert_user_message
 from agent.moa_loop import _slot_label
 
 
-class TestAnthropicNullTextBlock:
+class TestVendoraNullTextBlock:
     def test_null_text_block_treated_as_empty(self):
         """A text block with ``text: null`` must not crash the empty-message
         check in _convert_user_message (#55997)."""
@@ -35,4 +35,4 @@ class TestMoaSlotLabelNullFields:
         assert _slot_label({"provider": None, "model": None}) == ":"  # type: ignore[arg-type]
 
     def test_normal_slot(self):
-        assert _slot_label({"provider": "openrouter", "model": "m"}) == "openrouter:m"
+        assert _slot_label({"provider": "vendorc", "model": "m"}) == "vendorc:m"

@@ -344,17 +344,17 @@ def test_profiles_sharing_metadata_only_plugins_lock_one_member_each(layout):
     plugins = []
     for index in range(10):
         home = tmp / "homes" / f"profile-{index}" / "plugins"
-        qqbot, weixin = home / "qqbot", home / "weixin"
-        qqbot.mkdir(parents=True)
-        weixin.mkdir()
-        (qqbot / "plugin.yaml").write_text("name: qqbot\n")
-        (qqbot / "pyproject.toml").write_text(
-            '[project]\nname="hermes-qqbot"\nversion="2.0.0"\nreadme="README.md"\nrequires-python=">=3.11"\n'
+        vendorbb, vendoray = home / "vendorbb", home / "vendoray"
+        vendorbb.mkdir(parents=True)
+        vendoray.mkdir()
+        (vendorbb / "plugin.yaml").write_text("name: vendorbb\n")
+        (vendorbb / "pyproject.toml").write_text(
+            '[project]\nname="hermes-vendorbb"\nversion="2.0.0"\nreadme="README.md"\nrequires-python=">=3.11"\n'
             'dependencies=["member-dep==1.0"]\n[project.optional-dependencies]\nsilk=["other-dep==1.0"]\n')
-        (qqbot / "README.md").write_text(f"profile {index}\n")
-        (qqbot / "adapter.py").write_text(f"PROFILE = {index}\n")
-        (weixin / "plugin.yaml").write_text('name: weixin\npip_dependencies: ["chosen-dep==1.0"]\n')
-        plugins += [qqbot, weixin]
+        (vendorbb / "README.md").write_text(f"profile {index}\n")
+        (vendorbb / "adapter.py").write_text(f"PROFILE = {index}\n")
+        (vendoray / "plugin.yaml").write_text('name: vendoray\npip_dependencies: ["chosen-dep==1.0"]\n')
+        plugins += [vendorbb, vendoray]
     assert len({ws.members_stamp(plugins[:2 * count]) for count in range(1, 11)}) == 1
 
     root = tmp / "workspace"

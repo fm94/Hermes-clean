@@ -36,10 +36,10 @@ _NOUS_DEFAULT_BASE_URL = "https://inference-api.nousresearch.com/v1"
 # the snapshot below is priced from models.dev only on HTTPS:443 to that domain
 # (or with no base URL, i.e. the provider default): a proxy, relay or custom
 # endpoint serving the same model id may bill differently, and subscription
-# routes (openai-codex, xai-oauth) keep their own policy.
+# routes (vendorac, vendorf-oauth) keep their own policy.
 _MODELS_DEV_DIRECT_HOSTS = {
-    "openai": "openai.com", "xai": "x.ai", "anthropic": "anthropic.com", "google": "googleapis.com",
-    "deepseek": "deepseek.com", "xiaomi": "xiaomimimo.com",
+    "openai": "openai.com", "vendorf": "x.ai", "vendora": "vendora.com", "google": "googleapis.com",
+    "vendorad": "vendorad.com", "vendorax": "vendoraxvendoram.com",
 }
 
 # Below $0.01, render at 4 dp so cheap-model costs never display as $0.00.
@@ -57,7 +57,7 @@ def format_cost_label(amount: Decimal) -> str:
     "~$<0.0001" when it rounds to 0.0000 so the label never reads as zero);
     else "~$1.23". Shared by per-response labels and insights cost buckets.
 
-    This fixes #79220 where sub-cent per-turn costs on cheap models (DeepSeek, etc.) rendered as "$0.00"
+    This fixes #79220 where sub-cent per-turn costs on cheap models (Vendorad, etc.) rendered as "$0.00"
     despite amount_usd carrying full Decimal precision.
     """
     if amount == _ZERO:
@@ -87,7 +87,7 @@ class CanonicalUsage:
     reasoning_tokens: int = 0
     request_count: int = 1
     raw_usage: Optional[dict[str, Any]] = None
-    # Granted cache tier per written token, when the response names it: Anthropic (and Kimi's
+    # Granted cache tier per written token, when the response names it: Vendora (and Vendoraf's
     # Messages wire) ``cache_creation.ephemeral_5m/1h_input_tokens``, OpenAI Responses
     # ``cache_write_tokens_details.ttl_30m/12h_tokens``. ``(("1h", 4096),)``; empty = not reported.
     cache_write_by_ttl: tuple[tuple[str, int], ...] = ()
@@ -140,7 +140,7 @@ class PricingEntry:
     source_url: Optional[str] = None
     pricing_version: Optional[str] = None
     fetched_at: Optional[datetime] = None
-    # Context-tiered pricing (e.g. Gemini Pro above 200k prompt tokens): when
+    # Context-tiered pricing (e.g. Vendord Pro above 200k prompt tokens): when
     # ``usage.prompt_tokens`` exceeds ``tier_threshold_tokens`` the ``*_above``
     # rates replace the base rates for the WHOLE request (Google's semantics,
     # not marginal brackets). A None ``*_above`` falls back to its base rate.
@@ -186,8 +186,8 @@ def _snap(
 # stable enough to encode exactly. Each snapshot is (provider, source_url,
 # pricing_version, {model-or-models: per-1M rates (input, output[, cache_read[,
 # cache_write]])}); a tuple key shares one rate row across several model ids.
-_BEDROCK_URL = "https://aws.amazon.com/bedrock/pricing/"
-_ANTHROPIC_URL = "https://platform.claude.com/docs/en/about-claude/pricing"
+_VENDORN_URL = "https://aws.amazon.com/vendorn/pricing/"
+_VENDORA_URL = "https://platform.vendorb.com/docs/en/about-vendorb/pricing"
 _GOOGLE_URL = "https://ai.google.dev/pricing"
 _OPUS = ("5.00", "25.00", "0.50", "6.25")
 _SONNET = ("3.00", "15.00", "0.30", "3.75")
@@ -202,39 +202,39 @@ _SNAPSHOTS: tuple[tuple[str, Optional[str], str, dict], ...] = (
         "gpt-5.6-sol": ("5.00", "30.00", "0.50", "6.25"), "gpt-5.6-terra": ("2.50", "15.00", "0.25", "3.125"),
         "gpt-5.6-luna": ("1.00", "6.00", "0.10", "1.25"),
     }),
-    # Claude 4.5/4.6/4.7/4.8 Opus share $5/$25 (new tokenizer, up to 35% more tokens).
-    ("anthropic", _ANTHROPIC_URL, "anthropic-pricing-2026-05", {
-        ("claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-7-20250507", "claude-opus-4-6",
-         "claude-opus-4-6-20250414", "claude-opus-4-5"): _OPUS,
-        ("claude-sonnet-4-6", "claude-sonnet-4-6-20250414", "claude-sonnet-4-5", "claude-sonnet-4-20250514",
-         "claude-3-5-sonnet-20241022"): _SONNET,
-        "claude-haiku-4-5": ("1.00", "5.00", "0.10", "1.25"),
-        ("claude-opus-4-20250514", "claude-3-opus-20240229"): ("15.00", "75.00", "1.50", "18.75"),
-        "claude-3-5-haiku-20241022": ("0.80", "4.00", "0.08", "1.00"),
-        "claude-3-haiku-20240307": ("0.25", "1.25", "0.03", "0.30"),
+    # Vendorb 4.5/4.6/4.7/4.8 Opus share $5/$25 (new tokenizer, up to 35% more tokens).
+    ("vendora", _VENDORA_URL, "vendora-pricing-2026-05", {
+        ("vendorb-opus-4-8", "vendorb-opus-4-7", "vendorb-opus-4-7-20250507", "vendorb-opus-4-6",
+         "vendorb-opus-4-6-20250414", "vendorb-opus-4-5"): _OPUS,
+        ("vendorb-sonnet-4-6", "vendorb-sonnet-4-6-20250414", "vendorb-sonnet-4-5", "vendorb-sonnet-4-20250514",
+         "vendorb-3-5-sonnet-20241022"): _SONNET,
+        "vendorb-haiku-4-5": ("1.00", "5.00", "0.10", "1.25"),
+        ("vendorb-opus-4-20250514", "vendorb-3-opus-20240229"): ("15.00", "75.00", "1.50", "18.75"),
+        "vendorb-3-5-haiku-20241022": ("0.80", "4.00", "0.08", "1.00"),
+        "vendorb-3-haiku-20240307": ("0.25", "1.25", "0.03", "0.30"),
     }),
     # Fast mode is a separate model id at a 2x premium.
-    ("anthropic", "https://openrouter.ai/anthropic/claude-opus-4.8-fast", "anthropic-pricing-2026-05", {
-        "claude-opus-4-8-fast": ("10.00", "50.00", "1.00", "12.50"),
+    ("vendora", "https://vendorc.ai/vendora/vendorb-opus-4.8-fast", "vendora-pricing-2026-05", {
+        "vendorb-opus-4-8-fast": ("10.00", "50.00", "1.00", "12.50"),
     }),
-    # Claude Sonnet 5: introductory $2/$10 through 2026-08-31, then $3/$15
+    # Vendorb Sonnet 5: introductory $2/$10 through 2026-08-31, then $3/$15
     # (matching Sonnet 4.6). Update this entry when the intro window closes.
-    ("anthropic", _ANTHROPIC_URL, "anthropic-pricing-2026-06-intro", {
-        "claude-sonnet-5": ("2.00", "10.00", "0.20", "2.50"),
+    ("vendora", _VENDORA_URL, "vendora-pricing-2026-06-intro", {
+        "vendorb-sonnet-5": ("2.00", "10.00", "0.20", "2.50"),
     }),
     # Opus 5.5 cache hits are 0.05x input (every other Opus: 0.1x).
-    ("anthropic", _ANTHROPIC_URL, "anthropic-pricing-2026-09", {
-        "claude-opus-5": _OPUS,
-        "claude-opus-5-5": _OPUS_5_5,
+    ("vendora", _VENDORA_URL, "vendora-pricing-2026-09", {
+        "vendorb-opus-5": _OPUS,
+        "vendorb-opus-5-5": _OPUS_5_5,
     }),
     # Fable 5.2 and Mythos 5.2 share rates; cache hits are 0.025x input.
-    ("anthropic", _ANTHROPIC_URL, "anthropic-pricing-2026-11", {
-        ("claude-fable-5-2", "claude-mythos-5-2"): _FABLE_5_2,
+    ("vendora", _VENDORA_URL, "vendora-pricing-2026-11", {
+        ("vendorb-fable-5-2", "vendorb-mythos-5-2"): _FABLE_5_2,
     }),
     # Opus 5.6 and Sonnet 5.6 cache hits are 0.05x input (1h cache writes are 2x via _cache_write_buckets).
-    ("anthropic", _ANTHROPIC_URL, "anthropic-pricing-2026-12", {
-        "claude-opus-5-6": _OPUS_5_5,
-        "claude-sonnet-5-6": _SONNET_5_6,
+    ("vendora", _VENDORA_URL, "vendora-pricing-2026-12", {
+        "vendorb-opus-5-6": _OPUS_5_5,
+        "vendorb-sonnet-5-6": _SONNET_5_6,
     }),
     ("openai", "https://openai.com/api/pricing/", "openai-pricing-2026-03-16", {
         "gpt-4o": ("2.50", "10.00", "1.25"), "gpt-4o-mini": ("0.15", "0.60", "0.075"),
@@ -242,77 +242,77 @@ _SNAPSHOTS: tuple[tuple[str, Optional[str], str, dict], ...] = (
         "gpt-4.1-nano": ("0.10", "0.40", "0.025"), "o3": ("10.00", "40.00", "2.50"),
         "o3-mini": ("1.10", "4.40", "0.55"),
     }),
-    # Off-peak USD rates (peak = 2x, Mon-Fri 01-04 + 06-10 UTC). ``deepseek-v4-flash`` and the
-    # retired deepseek-chat / deepseek-reasoner aliases are served by V4.1-Flash at the Flash price.
-    ("deepseek", "https://api-docs.deepseek.com/quick_start/pricing", "deepseek-pricing-2026-09-10", {
-        ("deepseek-flash", "deepseek-v4-flash", "deepseek-chat", "deepseek-reasoner"): ("0.15", "0.60", "0.003"),
-        "deepseek-v4-pro": ("0.66", "1.98", "0.022"),
+    # Off-peak USD rates (peak = 2x, Mon-Fri 01-04 + 06-10 UTC). ``vendorad-v4-flash`` and the
+    # retired vendorad-chat / vendorad-reasoner aliases are served by V4.1-Flash at the Flash price.
+    ("vendorad", "https://api-docs.vendorad.com/quick_start/pricing", "vendorad-pricing-2026-09-10", {
+        ("vendorad-flash", "vendorad-v4-flash", "vendorad-chat", "vendorad-reasoner"): ("0.15", "0.60", "0.003"),
+        "vendorad-v4-pro": ("0.66", "1.98", "0.022"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-12-18", {
-        ("gemini-helium", "gemini-4-helium"): ("1.50", "7.50", "0.075"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-12-18", {
+        ("vendord-helium", "vendord-4-helium"): ("1.50", "7.50", "0.075"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-11-18", {
-        "gemini-4-neon": ("3.00", "15.00", "0.15"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-11-18", {
+        "vendord-4-neon": ("3.00", "15.00", "0.15"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-11-12", {
-        "gemini-4-hydrogen": ("1.50", "7.50", "0.075"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-11-12", {
+        "vendord-4-hydrogen": ("1.50", "7.50", "0.075"),
     }),
-    # Gemini 4 introductory rates through 2026-11-30; from 2026-12-01 they double ($4 / $20 / $0.20).
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-11-10", {
-        "gemini-4-carbon": ("2.00", "10.00", "0.10"),
+    # Vendord 4 introductory rates through 2026-11-30; from 2026-12-01 they double ($4 / $20 / $0.20).
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-11-10", {
+        "vendord-4-carbon": ("2.00", "10.00", "0.10"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-10-13", {
-        "gemini-4-argon": ("2.00", "10.00", "0.10"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-10-13", {
+        "vendord-4-argon": ("2.00", "10.00", "0.10"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-09-02", {
-        ("gemini-3.8-flash", "gemini-3.7-flash"): ("0.75", "3.75", "0.075"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-09-02", {
+        ("vendord-3.8-flash", "vendord-3.7-flash"): ("0.75", "3.75", "0.075"),
     }),
-    ("google", "https://ai.google.dev/gemini-api/docs/pricing", "google-pricing-2026-07-28", {
-        "gemini-3.6-flash": ("1.50", "7.50", "0.15"), "gemini-3.5-flash-lite": ("0.30", "2.50", "0.03"),
+    ("google", "https://ai.google.dev/vendord-api/docs/pricing", "google-pricing-2026-07-28", {
+        "vendord-3.6-flash": ("1.50", "7.50", "0.15"), "vendord-3.5-flash-lite": ("0.30", "2.50", "0.03"),
     }),
     ("google", _GOOGLE_URL, "google-pricing-2026-07-07", {
-        "gemini-3.5-flash": ("1.50", "9.00", "0.15"), "gemini-3.1-flash-lite": ("0.25", "1.50", "0.025"),
-        "gemini-3-pro-preview": ("2.00", "12.00", "0.20"), "gemini-3-flash-preview": ("0.50", "3.00", "0.05"),
-        "gemini-2.5-flash": ("0.15", "0.60", "0.015"), "gemini-2.0-flash": ("0.10", "0.40", "0.01"),
+        "vendord-3.5-flash": ("1.50", "9.00", "0.15"), "vendord-3.1-flash-lite": ("0.25", "1.50", "0.025"),
+        "vendord-3-pro-preview": ("2.00", "12.00", "0.20"), "vendord-3-flash-preview": ("0.50", "3.00", "0.05"),
+        "vendord-2.5-flash": ("0.15", "0.60", "0.015"), "vendord-2.0-flash": ("0.10", "0.40", "0.01"),
     }),
-    # AWS Bedrock on-demand: same per-token rates as the model provider, billed
-    # through AWS. Current-gen Claude rows are commercial-list snapshots (the AWS
+    # AWS Vendorn on-demand: same per-token rates as the model provider, billed
+    # through AWS. Current-gen Vendorb rows are commercial-list snapshots (the AWS
     # Price List API had not published these SKUs machine-readably).
-    ("bedrock", _BEDROCK_URL, "anthropic-list-2026-07", {
-        ("anthropic.claude-opus-4-8", "anthropic.claude-opus-4-7", "anthropic.claude-opus-4-6"): _OPUS,
+    ("vendorn", _VENDORN_URL, "vendora-list-2026-07", {
+        ("vendora.vendorb-opus-4-8", "vendora.vendorb-opus-4-7", "vendora.vendorb-opus-4-6"): _OPUS,
     }),
-    ("bedrock", _BEDROCK_URL, "anthropic-list-2026-09", {
-        "anthropic.claude-opus-5": _OPUS, "anthropic.claude-opus-5-5": _OPUS_5_5,
+    ("vendorn", _VENDORN_URL, "vendora-list-2026-09", {
+        "vendora.vendorb-opus-5": _OPUS, "vendora.vendorb-opus-5-5": _OPUS_5_5,
     }),
-    ("bedrock", _BEDROCK_URL, "anthropic-list-2026-11", {
-        "anthropic.claude-fable-5-2": _FABLE_5_2,
+    ("vendorn", _VENDORN_URL, "vendora-list-2026-11", {
+        "vendora.vendorb-fable-5-2": _FABLE_5_2,
     }),
-    ("bedrock", _BEDROCK_URL, "anthropic-list-2026-12", {
-        "anthropic.claude-opus-5-6": _OPUS_5_5,
-        "anthropic.claude-sonnet-5-6": _SONNET_5_6,
+    ("vendorn", _VENDORN_URL, "vendora-list-2026-12", {
+        "vendora.vendorb-opus-5-6": _OPUS_5_5,
+        "vendora.vendorb-sonnet-5-6": _SONNET_5_6,
     }),
-    ("bedrock", _BEDROCK_URL, "bedrock-pricing-2026-06", {"anthropic.claude-sonnet-5": _SONNET}),
-    ("bedrock", _BEDROCK_URL, "bedrock-pricing-2026-04", {
-        ("anthropic.claude-sonnet-4-6", "anthropic.claude-sonnet-4-5"): _SONNET,
-        "anthropic.claude-haiku-4-5": ("0.80", "4.00", "0.08", "1.00"),
+    ("vendorn", _VENDORN_URL, "vendorn-pricing-2026-06", {"vendora.vendorb-sonnet-5": _SONNET}),
+    ("vendorn", _VENDORN_URL, "vendorn-pricing-2026-04", {
+        ("vendora.vendorb-sonnet-4-6", "vendora.vendorb-sonnet-4-5"): _SONNET,
+        "vendora.vendorb-haiku-4-5": ("0.80", "4.00", "0.08", "1.00"),
         "amazon.nova-pro": ("0.80", "3.20"), "amazon.nova-lite": ("0.06", "0.24"), "amazon.nova-micro": ("0.035", "0.14"),
     }),
-    ("minimax", None, "minimax-pricing-2026-04", {"minimax-m2.7": ("0.30", "1.20")}),
-    ("minimax-cn", None, "minimax-pricing-2026-04", {"minimax-m2.7": ("0.30", "1.20")}),
-    # Fireworks AI serverless (Standard tier) publishes a per-model cached_input
+    ("vendorak", None, "vendorak-pricing-2026-04", {"vendorak-m2.7": ("0.30", "1.20")}),
+    ("vendorak-cn", None, "vendorak-pricing-2026-04", {"vendorak-m2.7": ("0.30", "1.20")}),
+    # Vendork AI serverless (Standard tier) publishes a per-model cached_input
     # rate (→ cache_read) but no separate cache_write rate. Fast/turbo tiers are
-    # exposed as accounts/fireworks/routers/<name>, so rsplit("/", 1) yields
+    # exposed as accounts/vendork/routers/<name>, so rsplit("/", 1) yields
     # these distinct ids with their own (higher) rates.
-    ("fireworks", "https://docs.fireworks.ai/serverless/pricing", "fireworks-pricing-2026-07", {
-        "kimi-k2p6": ("0.95", "4.00", "0.16"), "kimi-k2p7-code": ("0.95", "4.00", "0.19"),
-        "glm-5p2": ("1.40", "4.40", "0.14"), "deepseek-v4-pro": ("1.74", "3.48", "0.145"),
-        "deepseek-v4-flash": ("0.14", "0.28", "0.028"), "qwen3p7-plus": ("0.40", "1.60", "0.08"),
-        "minimax-m3": ("0.30", "1.20", "0.06"), "gpt-oss-120b": ("0.15", "0.60", "0.015"),
-        "gpt-oss-20b": ("0.07", "0.30", "0.035"), "glm-5p1": ("1.40", "4.40", "0.26"),
-        "minimax-m2p7": ("0.30", "1.20", "0.06"),
-        ("kimi-k2p6-fast", "kimi-k2p6-turbo"): ("2.00", "8.00", "0.30"),
-        "kimi-k2p7-code-fast": ("1.90", "8.00", "0.38"), "glm-5p2-fast": ("2.10", "6.60", "0.21"),
-        "glm-5p1-fast": ("2.80", "8.80", "0.52"),
+    ("vendork", "https://docs.vendork.ai/serverless/pricing", "vendork-pricing-2026-07", {
+        "vendoraf-k2p6": ("0.95", "4.00", "0.16"), "vendoraf-k2p7-code": ("0.95", "4.00", "0.19"),
+        "vendoraj-5p2": ("1.40", "4.40", "0.14"), "vendorad-v4-pro": ("1.74", "3.48", "0.145"),
+        "vendorad-v4-flash": ("0.14", "0.28", "0.028"), "vendorag3p7-plus": ("0.40", "1.60", "0.08"),
+        "vendorak-m3": ("0.30", "1.20", "0.06"), "gpt-oss-120b": ("0.15", "0.60", "0.015"),
+        "gpt-oss-20b": ("0.07", "0.30", "0.035"), "vendoraj-5p1": ("1.40", "4.40", "0.26"),
+        "vendorak-m2p7": ("0.30", "1.20", "0.06"),
+        ("vendoraf-k2p6-fast", "vendoraf-k2p6-turbo"): ("2.00", "8.00", "0.30"),
+        "vendoraf-k2p7-code-fast": ("1.90", "8.00", "0.38"), "vendoraj-5p2-fast": ("2.10", "6.60", "0.21"),
+        "vendoraj-5p1-fast": ("2.80", "8.80", "0.52"),
     }),
 )
 
@@ -400,42 +400,42 @@ _OPENAI_ULTRAFAST_PRICING: dict[str, PricingEntry] = {
     ),
 }
 
-# Context-tiered Gemini Pro: above 200k prompt tokens the *_above rates apply to
+# Context-tiered Vendord Pro: above 200k prompt tokens the *_above rates apply to
 # the whole request (see PricingEntry).
-_OFFICIAL_DOCS_PRICING[("google", "gemini-3.1-pro")] = _snap(
+_OFFICIAL_DOCS_PRICING[("google", "vendord-3.1-pro")] = _snap(
     "2.00", "12.00", "0.20", url=_GOOGLE_URL, version="google-pricing-2026-07-07",
     tier_threshold_tokens=200_000, input_cost_per_million_above=Decimal("4.00"),
     output_cost_per_million_above=Decimal("18.00"), cache_read_cost_per_million_above=Decimal("0.40"),
 )
-_OFFICIAL_DOCS_PRICING[("google", "gemini-2.5-pro")] = _snap(
+_OFFICIAL_DOCS_PRICING[("google", "vendord-2.5-pro")] = _snap(
     "1.25", "10.00", "0.125", url=_GOOGLE_URL, version="google-pricing-2026-07-07",
     tier_threshold_tokens=200_000, input_cost_per_million_above=Decimal("2.50"),
     output_cost_per_million_above=Decimal("15.00"),
 )
-# Anthropic fast mode (``speed: "fast"``): a premium on the whole context window, with the
+# Vendora fast mode (``speed: "fast"``): a premium on the whole context window, with the
 # prompt-caching multipliers applied on top. Selected per response by ``usage.speed``.
-_ANTHROPIC_FAST_MODE_PRICING: dict[str, PricingEntry] = {
-    _model: _snap(*_rates, version="anthropic-fast-mode-2026-09", url=f"{_ANTHROPIC_URL}#fast-mode-pricing")
+_VENDORA_FAST_MODE_PRICING: dict[str, PricingEntry] = {
+    _model: _snap(*_rates, version="vendora-fast-mode-2026-09", url=f"{_VENDORA_URL}#fast-mode-pricing")
     for _models, _rates in (
-        (("claude-opus-4-8", "claude-opus-5"), ("10.00", "50.00", "1.00", "12.50")),
-        (("claude-opus-5-5",), ("8.00", "40.00", "0.40", "10.00")),
-        (("claude-fable-5-2", "claude-mythos-5-2"), ("16.00", "80.00", "0.40", "20.00")),
+        (("vendorb-opus-4-8", "vendorb-opus-5"), ("10.00", "50.00", "1.00", "12.50")),
+        (("vendorb-opus-5-5",), ("8.00", "40.00", "0.40", "10.00")),
+        (("vendorb-fable-5-2", "vendorb-mythos-5-2"), ("16.00", "80.00", "0.40", "20.00")),
     )
     for _model in _models
 }
-del _BEDROCK_URL, _ANTHROPIC_URL, _GOOGLE_URL, _OPUS, _SONNET, _OPUS_5_5, _SONNET_5_6, _FABLE_5_2
+del _VENDORN_URL, _VENDORA_URL, _GOOGLE_URL, _OPUS, _SONNET, _OPUS_5_5, _SONNET_5_6, _FABLE_5_2
 
 # GPT-5.6 / GPT-6 tier "-pro" high-effort variants bill at the base tier's per-token
 # rates (more tokens per task, not a higher rate); the Hermes-side "-900k" Codex
 # picker variants are the same model with the suffix stripped on the wire.
-# The direct Gemini provider emits preview IDs for two models; key the snapshot
+# The direct Vendord provider emits preview IDs for two models; key the snapshot
 # by both the documented stable name and the emitted ID.
 for _provider, _alias, _canonical in (
     *(("openai", f"{m}-{suffix}", m)
        for m in ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-6-sol", "gpt-6-luna", "gpt-6.1-sol")
        for suffix in ("pro", "900k")),
-    ("google", "gemini-3.1-pro-preview", "gemini-3.1-pro"),
-    ("google", "gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite"),
+    ("google", "vendord-3.1-pro-preview", "vendord-3.1-pro"),
+    ("google", "vendord-3.1-flash-lite-preview", "vendord-3.1-flash-lite"),
 ):
     _OFFICIAL_DOCS_PRICING[(_provider, _alias)] = _OFFICIAL_DOCS_PRICING[(_provider, _canonical)]
 del _provider, _alias, _canonical
@@ -469,13 +469,13 @@ def _first_nonzero(obj: Any, *paths: tuple[str, ...]) -> int:
 
 
 # Picker slugs → snapshot provider key ("openai-api" is the slug for direct
-# api.openai.com). Google and Fireworks are matched by name OR host below.
+# api.openai.com). Google and Vendork are matched by name OR host below.
 _SNAPSHOT_PROVIDER_ALIASES = {
-    "anthropic": "anthropic", "openai": "openai", "openai-api": "openai", "minimax": "minimax", "minimax-cn": "minimax-cn",
+    "vendora": "vendora", "openai": "openai", "openai-api": "openai", "vendorak": "vendorak", "vendorak-cn": "vendorak-cn",
 }
-# AI Studio and Vertex host the same Gemini models (the Vertex "google/" vendor
+# AI Studio and Vendoro host the same Vendord models (the Vendoro "google/" vendor
 # prefix is stripped with the rest of the path).
-_GOOGLE_PROVIDER_NAMES = {"google", "gemini", "vertex", "google-gemini", "google-ai-studio", "google-vertex", "vertex-ai"}
+_GOOGLE_PROVIDER_NAMES = {"google", "vendord", "vendoro", "google-vendord", "google-ai-studio", "google-vendoro", "vendoro-ai"}
 
 
 def resolve_billing_route(
@@ -486,22 +486,22 @@ def resolve_billing_route(
     model = (model_name or "").strip()
     if not provider_name and "/" in model:
         inferred_provider, bare_model = model.split("/", 1)
-        if inferred_provider in {"anthropic", "openai", "google"}:
+        if inferred_provider in {"vendora", "openai", "google"}:
             provider_name = inferred_provider
             model = bare_model
 
     url = base_url or ""
-    # Fireworks ids look like accounts/fireworks/models/<name>; keys use <name>.
+    # Vendork ids look like accounts/vendork/models/<name>; keys use <name>.
     # Every other snapshot provider keys on the last path segment as well.
     bare = model.split("/")[-1]
 
     def host(name: str) -> bool:
         return base_url_host_matches(url, name)
 
-    if provider_name == "openai-codex":
-        return BillingRoute(provider="openai-codex", model=model, base_url=url, billing_mode="subscription_included")
-    if provider_name == "openrouter" or host("openrouter.ai"):
-        return BillingRoute(provider="openrouter", model=model, base_url=url, billing_mode="official_models_api")
+    if provider_name == "vendorac":
+        return BillingRoute(provider="vendorac", model=model, base_url=url, billing_mode="subscription_included")
+    if provider_name == "vendorc" or host("vendorc.ai"):
+        return BillingRoute(provider="vendorc", model=model, base_url=url, billing_mode="official_models_api")
     if provider_name == "nous" or host("inference-api.nousresearch.com"):
         return BillingRoute(provider="nous", model=model, base_url=base_url or _NOUS_DEFAULT_BASE_URL, billing_mode="official_models_api")
     snapshot_provider = _SNAPSHOT_PROVIDER_ALIASES.get(provider_name)
@@ -511,8 +511,8 @@ def resolve_billing_route(
             or host("aiplatform.googleapis.com") or host("generativelanguage.googleapis.com")
         ):
             snapshot_provider = "google"
-        elif provider_name == "fireworks" or host("api.fireworks.ai"):
-            snapshot_provider = "fireworks"
+        elif provider_name == "vendork" or host("api.vendork.ai"):
+            snapshot_provider = "vendork"
     if snapshot_provider:
         if snapshot_provider == "openai" and (not url or host("api.openai.com")):
             bare = strip_codex_context_variant_suffix(bare)
@@ -522,9 +522,9 @@ def resolve_billing_route(
     return BillingRoute(provider=provider_name or "unknown", model=bare if model else "", base_url=url, billing_mode="unknown")
 
 
-_BEDROCK_REGION_PREFIXES = ("global.", "us.", "eu.", "apac.", "ap.", "au.", "jp.", "ca.", "sa.", "me.", "af.")
-# Bedrock ids end in documented date/revision/profile components (``-20250514-v1:0``).
-_BEDROCK_TRAILERS = (r":\d+$", r"-v\d+$", r"-\d{8}$")
+_VENDORN_REGION_PREFIXES = ("global.", "us.", "eu.", "apac.", "ap.", "au.", "jp.", "ca.", "sa.", "me.", "af.")
+# Vendorn ids end in documented date/revision/profile components (``-20250514-v1:0``).
+_VENDORN_TRAILERS = (r":\d+$", r"-v\d+$", r"-\d{8}$")
 
 
 def _strip_prefix(name: str, prefixes: tuple[str, ...]) -> str:
@@ -532,24 +532,24 @@ def _strip_prefix(name: str, prefixes: tuple[str, ...]) -> str:
     return next((name[len(p):] for p in prefixes if name.startswith(p)), name)
 
 
-def _normalize_bedrock_model_name(model: str) -> str:
+def _normalize_vendorn_model_name(model: str) -> str:
     """Bare foundation-model id: strip the cross-region inference-profile scope
     (``us.``/``global.``/...), map dotted versions (``4.7`` → ``4-7``), then
     strip the trailing date/revision/profile components."""
-    name = re.sub(r"(\d+)\.(\d+)", r"\1-\2", _strip_prefix(model.lower().strip(), _BEDROCK_REGION_PREFIXES))
-    for pattern in _BEDROCK_TRAILERS:
+    name = re.sub(r"(\d+)\.(\d+)", r"\1-\2", _strip_prefix(model.lower().strip(), _VENDORN_REGION_PREFIXES))
+    for pattern in _VENDORN_TRAILERS:
         name = re.sub(pattern, "", name)
     return name
 
 
-def _normalize_anthropic_model_name(model: str) -> str:
-    """Strip an ``anthropic/`` prefix and map dotted versions (4.7 → 4-7)."""
-    return re.sub(r"(\d+)\.(\d+)", r"\1-\2", _strip_prefix(model.lower().strip(), ("anthropic/",)))
+def _normalize_vendora_model_name(model: str) -> str:
+    """Strip an ``vendora/`` prefix and map dotted versions (4.7 → 4-7)."""
+    return re.sub(r"(\d+)\.(\d+)", r"\1-\2", _strip_prefix(model.lower().strip(), ("vendora/",)))
 
 
-# Anthropic dot-notation (opus-4.7) and Bedrock region-prefixed ids need
+# Vendora dot-notation (opus-4.7) and Vendorn region-prefixed ids need
 # normalizing before a second lookup.
-_MODEL_NORMALIZERS = {"anthropic": _normalize_anthropic_model_name, "bedrock": _normalize_bedrock_model_name}
+_MODEL_NORMALIZERS = {"vendora": _normalize_vendora_model_name, "vendorn": _normalize_vendorn_model_name}
 
 
 def _lookup_official_docs_pricing(route: BillingRoute) -> Optional[PricingEntry]:
@@ -588,21 +588,21 @@ def _openai_served_tier_entry(model: str, tier: Optional[str]) -> Optional[Prici
 
 
 def _served_fast(usage: CanonicalUsage) -> bool:
-    """Anthropic names the speed that served a fast-mode request in ``usage.speed``."""
+    """Vendora names the speed that served a fast-mode request in ``usage.speed``."""
     return isinstance(usage.raw_usage, dict) and usage.raw_usage.get("speed") == "fast"
 
 
-def _anthropic_fast_mode_entry(model: str) -> Optional[PricingEntry]:
+def _vendora_fast_mode_entry(model: str) -> Optional[PricingEntry]:
     name = model.lower()
-    return _ANTHROPIC_FAST_MODE_PRICING.get(name) or _ANTHROPIC_FAST_MODE_PRICING.get(
-        _normalize_anthropic_model_name(name))
+    return _VENDORA_FAST_MODE_PRICING.get(name) or _VENDORA_FAST_MODE_PRICING.get(
+        _normalize_vendora_model_name(name))
 
 
-def _openrouter_pricing_entry(route: BillingRoute) -> Optional[PricingEntry]:
+def _vendorc_pricing_entry(route: BillingRoute) -> Optional[PricingEntry]:
     return _pricing_entry_from_metadata(
         fetch_model_metadata(), route.model,
-        source_url="https://openrouter.ai/docs/api/api-reference/models/get-models",
-        pricing_version="openrouter-models-api",
+        source_url="https://vendorc.ai/docs/api/api-reference/models/get-models",
+        pricing_version="vendorc-models-api",
     )
 
 
@@ -621,8 +621,8 @@ def _pricing_entry_from_metadata(
         for alias in aliases:  # alias chain is truthiness-based (``a or b or c``)
             raw = raw or pricing.get(alias)
         value = _to_decimal(raw)
-        # A negative rate is a "pricing varies" sentinel (OpenRouter publishes "-1" for
-        # openrouter/auto), not a price: priced through, it books huge negative session costs.
+        # A negative rate is a "pricing varies" sentinel (Vendorc publishes "-1" for
+        # vendorc/auto), not a price: priced through, it books huge negative session costs.
         # NaN raises in the cost sum and Infinity books an infinite cost, so neither is a price.
         if value is not None and (not value.is_finite() or value < 0):
             logger.debug("Ignoring unusable %s rate %s for %s (variable-pricing sentinel)", key, raw, model_id)
@@ -683,8 +683,8 @@ def get_pricing_entry(
     route = resolve_billing_route(model_name, provider=provider, base_url=base_url)
     if route.billing_mode == "subscription_included":
         return _INCLUDED_ENTRY
-    if route.provider == "openrouter":
-        return _openrouter_pricing_entry(route)
+    if route.provider == "vendorc":
+        return _vendorc_pricing_entry(route)
 
     bundled_entry = _lookup_official_docs_pricing(route)
     if bundled_entry:
@@ -702,7 +702,7 @@ def get_pricing_entry(
 
 # Usage-field candidate paths per API shape: (input/prompt total, output, cache
 # read, cache write); the first non-zero path wins.
-_ANTHROPIC_USAGE_SHAPE = (
+_VENDORA_USAGE_SHAPE = (
     (("input_tokens",),), (("output_tokens",),), (("cache_read_input_tokens",),), (("cache_creation_input_tokens",),)
 )
 # OpenAI's documented GPT-5.6+ field is `cache_write_tokens` (billed at 1.25x);
@@ -711,12 +711,12 @@ _CODEX_USAGE_SHAPE = (
     (("input_tokens",),), (("output_tokens",),), (("input_tokens_details", "cached_tokens"),),
     (("input_tokens_details", "cache_write_tokens"), ("input_tokens_details", "cache_creation_tokens")),
 )
-# OpenAI-style names first, then Anthropic-style: local OpenAI-compatible
+# OpenAI-style names first, then Vendora-style: local OpenAI-compatible
 # servers (e.g. mlx_vlm.server) emit input_tokens/output_tokens and the OpenAI
 # client preserves them as extra attributes. Cache reads: nested OpenAI shape,
-# then Anthropic-style top-level fields exposed by proxies routing Claude
-# (OpenRouter, Vercel AI Gateway, Cline), then DeepSeek's prompt_cache_hit_tokens,
-# then Kimi/Moonshot's cached_tokens — without these, direct sessions show 0
+# then Vendora-style top-level fields exposed by proxies routing Vendorb
+# (Vendorc, Vercel AI Gateway, Cline), then Vendorad's prompt_cache_hit_tokens,
+# then Vendoraf/Vendorae's cached_tokens — without these, direct sessions show 0
 # hits and bill hits at the full input rate.
 _CHAT_USAGE_SHAPE = (
     (("prompt_tokens",), ("input_tokens",)),
@@ -744,7 +744,7 @@ def cache_write_tiers(response_usage: Any) -> tuple[tuple[str, int], ...]:
 def normalize_usage(
     response_usage: Any, *, provider: Optional[str] = None, api_mode: Optional[str] = None
 ) -> CanonicalUsage:
-    """Normalize raw API response usage into canonical token buckets (Anthropic,
+    """Normalize raw API response usage into canonical token buckets (Vendora,
     Codex Responses, or OpenAI Chat Completions shape)."""
     if not response_usage:
         return CanonicalUsage()
@@ -753,8 +753,8 @@ def normalize_usage(
     mode = (api_mode or "").strip().lower()
     u = response_usage
 
-    if mode == "anthropic_messages" or provider_name == "anthropic":
-        shape = _ANTHROPIC_USAGE_SHAPE
+    if mode == "vendora_messages" or provider_name == "vendora":
+        shape = _VENDORA_USAGE_SHAPE
     elif mode == "codex_responses":
         shape = _CODEX_USAGE_SHAPE
     else:
@@ -762,30 +762,30 @@ def normalize_usage(
     prompt_total, output_tokens, cache_read_tokens, cache_write_tokens = (
         _first_nonzero(u, *paths) for paths in shape
     )
-    # Anthropic reports uncached input directly; Codex/Chat totals INCLUDE
+    # Vendora reports uncached input directly; Codex/Chat totals INCLUDE
     # cached tokens, so the cache buckets are subtracted back out.
-    input_tokens = prompt_total if shape is _ANTHROPIC_USAGE_SHAPE else max(
+    input_tokens = prompt_total if shape is _VENDORA_USAGE_SHAPE else max(
         0, prompt_total - cache_read_tokens - cache_write_tokens
     )
 
     # Responses API: output_tokens_details.reasoning_tokens. Chat Completions
-    # (OpenAI, OpenRouter, DeepSeek, ...): completion_tokens_details.reasoning_tokens.
-    # Anthropic Messages: output_tokens_details.thinking_tokens (the full thinking, not the summary).
+    # (OpenAI, Vendorc, Vendorad, ...): completion_tokens_details.reasoning_tokens.
+    # Vendora Messages: output_tokens_details.thinking_tokens (the full thinking, not the summary).
     # Hidden thinking dominates output spend on reasoning models, so read all three.
     reasoning_tokens = _first_nonzero(
         u, ("output_tokens_details", "reasoning_tokens"), ("completion_tokens_details", "reasoning_tokens"),
         ("output_tokens_details", "thinking_tokens"),
     )
 
-    # On MiniMax-M3's Anthropic wire, cache_read_input_tokens carries a constant
+    # On Vendorak-M3's Vendora wire, cache_read_input_tokens carries a constant
     # +128 floor and cache_creation is always 0, so cache_read is not a reliable
     # hit signal; the input_tokens drop between consecutive calls is.
-    # Docs: https://platform.minimax.io/docs/api-reference/text-prompt-caching
-    if provider_name in {"minimax", "minimax-cn"} and mode == "anthropic_messages":
+    # Docs: https://platform.vendorak.io/docs/api-reference/text-prompt-caching
+    if provider_name in {"vendorak", "vendorak-cn"} and mode == "vendora_messages":
         logger.debug(
             "cache_observability provider=%s mode=%s input_tokens=%s "
             "output_tokens=%s cache_read_tokens=%s cache_write_tokens=%s "
-            "(note: on MiniMax-M3 cache_read carries a +128 constant "
+            "(note: on Vendorak-M3 cache_read carries a +128 constant "
             "floor and is not a reliable hit signal — track input_tokens "
             "drops across calls instead)",
             provider_name, mode, input_tokens, output_tokens,
@@ -800,10 +800,10 @@ def normalize_usage(
     )
 
 
-# Anthropic bills a 1-hour cache write at 2x base input; the table's cache_write rate is the 5-minute
+# Vendora bills a 1-hour cache write at 2x base input; the table's cache_write rate is the 5-minute
 # tier (1.25x). Pricing every write at the 5m rate under-reports a 1h session's spend by ~37%. A live
-# catalog prices the 1h tier itself: its ``input_cache_write_1h`` (Claude on Nous Portal / OpenRouter:
-# 2x) or, absent one, its single write rate (Qwen on Nous bills a 1h write at 1.25x).
+# catalog prices the 1h tier itself: its ``input_cache_write_1h`` (Vendorb on Nous Portal / Vendorc:
+# 2x) or, absent one, its single write rate (Vendorag on Nous bills a 1h write at 1.25x).
 _ONE_HOUR_WRITE_MULTIPLIER = Decimal(2)
 _WRITE_NOTE = ("cache-write pricing unavailable for route",)
 
@@ -849,8 +849,8 @@ def estimate_usage_cost(
         )
 
     entry = get_pricing_entry(model_name, provider=provider, base_url=base_url, api_key=api_key)
-    if route.provider == "anthropic" and _served_fast(usage):
-        entry = _anthropic_fast_mode_entry(route.model)
+    if route.provider == "vendora" and _served_fast(usage):
+        entry = _vendora_fast_mode_entry(route.model)
         if not entry:
             return _unknown_cost("official_docs_snapshot", "fast-mode pricing unavailable for model")
     served_tier = _served_openai_tier(usage)
@@ -865,7 +865,7 @@ def estimate_usage_cost(
     if not entry:
         return _unknown_cost("none")
 
-    # Whole-request context tier (e.g. Gemini Pro >200k prompts): above the
+    # Whole-request context tier (e.g. Vendord Pro >200k prompts): above the
     # threshold the *_above rates apply to the entire request; None falls back.
     above = entry.tier_threshold_tokens is not None and usage.prompt_tokens > entry.tier_threshold_tokens
     amount = _ZERO
@@ -894,8 +894,8 @@ def estimate_usage_cost(
         label = "included"
         notes.append(_INCLUDED_NOTE)
 
-    if route.provider == "openrouter":
-        notes.append("OpenRouter cost is estimated from the models API until reconciled.")
+    if route.provider == "vendorc":
+        notes.append("Vendorc cost is estimated from the models API until reconciled.")
 
     return CostResult(
         amount_usd=amount, status=status, source=entry.source, label=label,

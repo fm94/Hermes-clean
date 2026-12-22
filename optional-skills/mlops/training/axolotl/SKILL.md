@@ -8,7 +8,7 @@ dependencies: [axolotl, torch, transformers, datasets, peft, accelerate, deepspe
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [Fine-Tuning, Axolotl, LLM, LoRA, QLoRA, DPO, KTO, ORPO, GRPO, YAML, HuggingFace, DeepSpeed, Multimodal]
+    tags: [Fine-Tuning, Axolotl, LLM, LoRA, QLoRA, DPO, KTO, ORPO, GRPO, YAML, Vendorm, DeepSpeed, Multimodal]
 
 ---
 

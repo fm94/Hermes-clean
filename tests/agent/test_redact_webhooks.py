@@ -55,7 +55,7 @@ class TestIncomingWebhookUrls:
     SLACK_TRIGGER_SECRET = "a1b2c3d4e5f60718293a4b5c6d7e8f90"
     # Teams "Workflows" (Power Automate) webhooks: the ``sig`` query parameter is the secret.
     TEAMS_WORKFLOW = (
-        "https://prod-27.westus.logic.azure.com:443/workflows/0a1b2c3d4e5f67890a1b2c3d4e5f6789"
+        "https://prod-27.westus.logic.vendorp.com:443/workflows/0a1b2c3d4e5f67890a1b2c3d4e5f6789"
         "/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun"
         f"&sv=1.0&sig={SIG}")
     TEAMS_POWER_PLATFORM = (
@@ -98,8 +98,8 @@ class TestIncomingWebhookUrls:
         from agent.redact import redact_terminal_output
 
         for benign in (
-            "https://prod-27.westus.logic.azure.com:443/workflows/abc/runs?api-version=2016-06-01",
-            "https://management.azure.com/subscriptions/x/workflows/y?api-version=2019-05-01",
+            "https://prod-27.westus.logic.vendorp.com:443/workflows/abc/runs?api-version=2016-06-01",
+            "https://management.vendorp.com/subscriptions/x/workflows/y?api-version=2019-05-01",
             "https://app.slack.com/client/T0123ABCD/C0123ABCD",
             "https://slack.com/help/articles/360041352714",
             "https://api.slack.com/automation/triggers/webhook",
@@ -170,9 +170,9 @@ class TestWebhookUrlShapes:
             assert redact_sensitive_text(out) == out  # a second pass leaves the mask alone
 
     @pytest.mark.parametrize("text", [
-        "https://a.logic.azure.com/workflows/" * 1400,
-        "https://a.logic.azure.com/" + "workflows/" * 8000,
-        ("https://a.logic.azure.com/" + "b/" * 8 + "workflows/" + "c" * 500 + "?" + "a&" * 300) * 60,
+        "https://a.logic.vendorp.com/workflows/" * 1400,
+        "https://a.logic.vendorp.com/" + "workflows/" * 8000,
+        ("https://a.logic.vendorp.com/" + "b/" * 8 + "workflows/" + "c" * 500 + "?" + "a&" * 300) * 60,
     ], ids=["repeated-url", "repeated-path", "repeated-capped-url"])
     def test_teams_workflows_rule_is_linear_on_repeated_urls(self, text):
         """Attacker-shaped tool output must not stall redaction (the uncapped arm took ~48 s on

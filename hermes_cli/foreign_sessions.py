@@ -1,4 +1,4 @@
-"""Import sessions from foreign coding agents (Claude Code, Codex CLI). Foreign files are only ever read;
+"""Import sessions from foreign coding agents (Vendorb Code, Codex CLI). Foreign files are only ever read;
 imported history must satisfy the provider role-alternation invariant (see ``_merge_turns``)."""
 
 from __future__ import annotations
@@ -24,15 +24,15 @@ _WRAPPER_TAG_RE = re.compile(
     r"command-name|command-message|local-command-stdout|system-reminder)\b", re.IGNORECASE)
 
 _TITLE_MAX = 60
-_SOURCE_LABELS = {"claude": "Claude Code", "codex": "Codex CLI"}
-_SOURCE_DB_NAMES = {"claude": "claude-code", "codex": "codex-cli"}
+_SOURCE_LABELS = {"vendorb": "Vendorb Code", "codex": "Codex CLI"}
+_SOURCE_DB_NAMES = {"vendorb": "vendorb-code", "codex": "codex-cli"}
 
 
 @dataclass
 class ForeignSession:
     """A discoverable session in another tool's on-disk store."""
 
-    source: str  # "claude" | "codex"
+    source: str  # "vendorb" | "codex"
     path: Path
     mtime: float
     cwd: Optional[str] = None
@@ -73,7 +73,7 @@ def _block_text(block: Any) -> str:
     btype = block.get("type")
     if btype in ("text", "input_text", "output_text"):
         return text if isinstance(text := block.get("text"), str) else ""
-    if btype == "tool_use":  # Claude Code assistant block
+    if btype == "tool_use":  # Vendorb Code assistant block
         return f"[ran tool: {block.get('name') or 'tool'}]"
     return "[image]" if btype == "image" else ""
 
@@ -128,8 +128,8 @@ def _parsed(turns: list[tuple[str, str]], cwd: Optional[str], session_id: Option
             "session_id": session_id}
 
 
-def parse_claude_session(path: Path) -> dict[str, Any]:
-    """Parse one Claude Code session JSONL into normalized turns + meta."""
+def parse_vendorb_session(path: Path) -> dict[str, Any]:
+    """Parse one Vendorb Code session JSONL into normalized turns + meta."""
     turns: list[tuple[str, str]] = []
     cwd = summary = session_id = None
     for obj in _read_json_lines(path):
@@ -174,8 +174,8 @@ def parse_codex_session(path: Path) -> dict[str, Any]:
 # source -> (default root under ~, env override var, subdir under the env root, glob pattern,
 #            recursive, parser)
 _SOURCES = {
-    "claude": ((".claude", "projects"), "CLAUDE_CONFIG_DIR", "projects", "*/*.jsonl", False,
-               parse_claude_session),
+    "vendorb": ((".vendorb", "projects"), "VENDORB_CONFIG_DIR", "projects", "*/*.jsonl", False,
+               parse_vendorb_session),
     "codex": ((".codex", "sessions"), "CODEX_HOME", "sessions", "rollout-*.jsonl", True,
               parse_codex_session),
 }
@@ -188,7 +188,7 @@ def _parser(source: str):
 def _default_root(source: str) -> Path:
     """Default session store for *source*, honoring the tool's own relocation env var.
 
-    Claude Code moves its whole config dir with ``CLAUDE_CONFIG_DIR``; Codex CLI with
+    Vendorb Code moves its whole config dir with ``VENDORB_CONFIG_DIR``; Codex CLI with
     ``CODEX_HOME``. A blank/whitespace value is treated as unset (an empty override must not
     resolve to a relative ``"projects"`` under the CWD). Ported from cline/cline#13827."""
     default_parts, env_var, env_subdir, *_ = _SOURCES[source]
@@ -266,10 +266,10 @@ def import_foreign_session(source: str, path) -> str:
     return session_id
 
 
-def gather_foreign_sessions(source: Optional[str] = None, *, claude_root: Optional[Path] = None,
+def gather_foreign_sessions(source: Optional[str] = None, *, vendorb_root: Optional[Path] = None,
                             codex_root: Optional[Path] = None, limit: int = 25) -> list[ForeignSession]:
     """List foreign sessions across sources, newest first."""
-    sessions = [s for name, root in (("claude", claude_root), ("codex", codex_root)) if source in (None, name)
+    sessions = [s for name, root in (("vendorb", vendorb_root), ("codex", codex_root)) if source in (None, name)
                 for s in _list_sessions(name, root)]
     sessions.sort(key=lambda s: s.mtime, reverse=True)
     return sessions[:limit] if limit else sessions
@@ -279,7 +279,7 @@ def pick_foreign_session(source: Optional[str] = None, *, limit: int = 25) -> Op
     """Interactive numbered picker. Returns None when nothing was chosen."""
     sessions = gather_foreign_sessions(source, limit=limit)
     if not sessions:
-        where = _SOURCE_LABELS.get(source or "", "Claude Code or Codex CLI")
+        where = _SOURCE_LABELS.get(source or "", "Vendorb Code or Codex CLI")
         print(f"No {where} sessions found on this machine.")
         return None
     print("Foreign sessions (newest first):")
@@ -288,7 +288,7 @@ def pick_foreign_session(source: Optional[str] = None, *, limit: int = 25) -> Op
         print(f"  {i:>2}. {datetime.fromtimestamp(s.mtime):%Y-%m-%d %H:%M}  {s.label}{ws}  [{s.turn_count} turns]")
     if not sys.stdin.isatty():
         print("Non-interactive terminal — pass the file path directly:\n"
-              "  hermes sessions import --from claude|codex <path>")
+              "  hermes sessions import --from vendorb|codex <path>")
         return None
     try:
         raw = input(f"Import which session? [1-{len(sessions)}, empty to cancel] ").strip()
@@ -314,14 +314,14 @@ def run_sessions_import(args) -> Optional[str]:
         if not Path(path).exists():
             print(f"Error: file not found: {path}")
             return None
-        if not source:  # guess from the path shape; a codex match wins over a claude match
+        if not source:  # guess from the path shape; a codex match wins over a vendorb match
             p = str(path)
-            if "/.claude/" in p or p.endswith(".jsonl") and "claude" in p:
-                source = "claude"
+            if "/.vendorb/" in p or p.endswith(".jsonl") and "vendorb" in p:
+                source = "vendorb"
             if "/.codex/" in p or Path(p).name.startswith("rollout-"):
                 source = "codex"
         if not source:
-            print("Cannot infer source from path; pass --from claude|codex.")
+            print("Cannot infer source from path; pass --from vendorb|codex.")
             return None
         chosen_path = Path(path)
     else:

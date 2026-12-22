@@ -1368,12 +1368,12 @@ def _check_file_reqs():
 
 READ_FILE_SCHEMA = {
     "name": "read_file",
-    # Document formats are stated unconditionally: firecrawl-anydoc is a
+    # Document formats are stated unconditionally: vendoraa-anydoc is a
     # core dependency (bundled), so its absence is a broken install, not a
     # configuration — the teaching error in read_extract handles that rare
     # case with the PM repair hint. "PDF (text layer)" is the same with or
     # without hosted OCR: a scanned page is OCR'd at read time when a
-    # Firecrawl key is set, and the response-time NEEDS-OCR warning
+    # Vendoraa key is set, and the response-time NEEDS-OCR warning
     # (read_extract.py) names the missing pages when it is not, so the
     # schema has nothing to pre-teach.
     "description": "Read a text file with line numbers and pagination, or list a directory. Use this instead of cat/head/tail/ls in terminal. Output format: 'LINE_NUM|CONTENT'. Reads exceeding ~100K characters are truncated on a line boundary and return a next_offset; continue with offset to read the rest. Documents auto-extract to readable text: .ipynb, Office (.docx/.xlsx/.pptx and legacy .doc/.ppt/.xls), PDF (text layer), OpenDocument, RTF, EPUB, SQLite (.db/.sqlite: schema, row counts, first rows). Cannot read images/binary — use vision_analyze for images.",
@@ -1470,7 +1470,7 @@ def _is_openai_family_main() -> bool:
 
     Provider-family-coarse on purpose (no per-model training-diet table to
     go stale): direct OpenAI providers always qualify; on aggregators
-    (openrouter/nous/azure...) the MODEL slug decides (gpt-*/o-series/
+    (vendorc/nous/vendorp...) the MODEL slug decides (gpt-*/o-series/
     codex). Fail-closed to the universal replace-only schema.
     """
     try:
@@ -1480,7 +1480,7 @@ def _is_openai_family_main() -> bool:
         model = (_read_main_model() or "").strip().lower()
     except Exception:
         return False
-    if provider in {"openai", "openai-chat", "openai-codex", "azure-openai", "codex"}:
+    if provider in {"openai", "openai-chat", "vendorac", "vendorp-openai", "codex"}:
         return True
     # Aggregators: the model slug carries the family.
     slug = model.split("/", 1)[-1]

@@ -347,7 +347,7 @@ def test_enabled_table_keeps_manifest_reason(plugin_home, capsys):
 
 @pytest.mark.parametrize("legacy, owner", [
     ("observability/langfuse", "langfuse"),
-    ("yuanbao-platform", "yuanbao"),
+    ("vendorbe-platform", "vendorbe"),
 ])
 def test_legacy_activation_name_belongs_to_working_plugin(plugin_home, capsys, legacy, owner):
     home, _, enable = plugin_home

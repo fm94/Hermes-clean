@@ -39,8 +39,8 @@ description: "通过 Pinggy 实现零安装 SSH localhost 隧道"
 
 - 用户要求"暴露本地服务"、"分享我的开发服务器"、"将此 URL 公开"、"隧道端口 N"、"为 webhook 获取公共 URL"
 - 在本地任务期间需要接收 webhook 回调（Stripe、GitHub、Discord、AgentMail）
-- 与远程方分享一次性 HTTP 演示（MCP 服务器、Ollama/vLLM 端点、仪表盘）
-- 主机有 SSH 但没有 `cloudflared` / `ngrok` 二进制文件，安装一个又显得多余
+- 与远程方分享一次性 HTTP 演示（MCP 服务器、Vendorx/vLLM 端点、仪表盘）
+- 主机有 SSH 但没有 `cloudflared` / `nvendore` 二进制文件，安装一个又显得多余
 
 如果主机已配置 `cloudflared`，优先使用 `cloudflared-quick-tunnel` skill——Cloudflare 快速隧道不会在 60 分钟后过期。
 
@@ -242,7 +242,7 @@ tail -f /tmp/webhook-hits.log
 
 ### 配方 2——通过 HTTP/SSE 暴露 MCP 服务器
 
-当远程 MCP 客户端（另一台机器上的 Claude Desktop、队友的编辑器等）需要访问本地运行的 MCP 服务器时使用。仅适用于使用 HTTP transport 的 MCP 服务器——stdio 模式的服务器无法被隧道。
+当远程 MCP 客户端（另一台机器上的 Vendorb Desktop、队友的编辑器等）需要访问本地运行的 MCP 服务器时使用。仅适用于使用 HTTP transport 的 MCP 服务器——stdio 模式的服务器无法被隧道。
 
 ```bash
 # 1. 以 HTTP 模式启动 MCP 服务器（示例：端口 8765 上的 FastMCP 服务器）
@@ -265,12 +265,12 @@ echo "Bearer token: $TOKEN"
 
 远程客户端使用 `Authorization: Bearer $TOKEN` 连接到 `$URL`。Hermes 原生 MCP 客户端配置：`{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}`。
 
-### 配方 3——暴露本地 LLM 端点（Ollama / vLLM / llama.cpp）
+### 配方 3——暴露本地 LLM 端点（Vendorx / vLLM / llama.cpp）
 
-与远程调用方（另一个 agent、手机、队友）共享本地模型。Ollama 监听 `:11434`，vLLM 和 llama.cpp 通常监听 `:8000`。
+与远程调用方（另一个 agent、手机、队友）共享本地模型。Vendorx 监听 `:11434`，vLLM 和 llama.cpp 通常监听 `:8000`。
 
 ```bash
-# 前提：模型服务器已在 127.0.0.1:11434 上运行（Ollama 默认端口）
+# 前提：模型服务器已在 127.0.0.1:11434 上运行（Vendorx 默认端口）
 TOKEN=$(openssl rand -hex 16)
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ServerAliveInterval=30 \

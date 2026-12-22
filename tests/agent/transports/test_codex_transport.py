@@ -331,7 +331,7 @@ class TestCodexBuildKwargs:
         kw = transport.build_kwargs(
             model=model, messages=messages, tools=[],
             session_id="test-session",
-            base_url="https://bedrock-mantle.us-west-2.api.aws/v1",
+            base_url="https://vendorn-mantle.us-west-2.api.aws/v1",
         )
         assert kw["prompt_cache_retention"] == "24h"
 
@@ -342,20 +342,20 @@ class TestCodexBuildKwargs:
             messages=[{"role": "user", "content": "Hi"}],
             tools=[],
             session_id="test-session",
-            base_url="https://bedrock-mantle.us-west-2.api.aws/v1",
+            base_url="https://vendorn-mantle.us-west-2.api.aws/v1",
         )
         assert "prompt_cache_retention" not in kw
 
     @pytest.mark.parametrize("base_url", [
         "https://api.openai.com/v1",
-        "https://example.openai.azure.com/openai/v1",
+        "https://example.openai.vendorp.com/openai/v1",
         "https://api.x.ai/v1",
         "https://models.github.ai/inference",
         "https://api.githubcopilot.com",
         "https://chatgpt.com/backend-api/codex",
         "https://responses.example.com/v1",
-        "https://bedrock-mantle.us-west-2.api.aws.example/v1",
-        "https://example.com/bedrock-mantle.us-west-2.api.aws/v1",
+        "https://vendorn-mantle.us-west-2.api.aws.example/v1",
+        "https://example.com/vendorn-mantle.us-west-2.api.aws/v1",
     ])
     def test_prompt_cache_retention_omitted_for_non_mantle_endpoints(self, transport, base_url):
         kw = transport.build_kwargs(
@@ -366,50 +366,50 @@ class TestCodexBuildKwargs:
         )
         assert "prompt_cache_retention" not in kw
 
-    def test_xai_responses_sends_cache_key_via_extra_body(self, transport):
-        """xAI's Responses API documents ``prompt_cache_key`` as the
-        body-level cache-routing key (the ``x-grok-conv-id`` header is
+    def test_vendorf_responses_sends_cache_key_via_extra_body(self, transport):
+        """vendorf's Responses API documents ``prompt_cache_key`` as the
+        body-level cache-routing key (the ``x-vendore-conv-id`` header is
         Chat-Completions-only). Passing it via ``extra_body`` is robust
         against openai SDK builds whose ``Responses.stream()`` kwarg
         signature ever drops the field — the body field still serializes
-        and reaches xAI either way. The ``x-grok-conv-id`` header is kept
+        and reaches vendorf either way. The ``x-vendore-conv-id`` header is kept
         as a belt-and-braces fallback so cache routing survives even
         when the body field would be stripped by an intermediate proxy.
         Ref: https://docs.x.ai/developers/advanced-api-usage/prompt-caching/maximizing-cache-hits
         """
         messages = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="grok-4.3", messages=messages, tools=[],
-            session_id="conv-xai-1",
-            is_xai_responses=True,
+            model="vendore-4.3", messages=messages, tools=[],
+            session_id="conv-vendorf-1",
+            is_vendorf_responses=True,
         )
         assert "prompt_cache_key" not in kw
         # Body-level prompt_cache_key is content-addressed (pck_ hash), not the
         # raw session_id, so recurring cron fires stay on a stable warm key.
         eb_pck = kw.get("extra_body", {}).get("prompt_cache_key", "")
         assert eb_pck.startswith("pck_")
-        assert eb_pck != "conv-xai-1"
-        # x-grok-conv-id stays the session/transcript id, not the cache key.
-        assert kw.get("extra_headers", {}).get("x-grok-conv-id") == "conv-xai-1"
+        assert eb_pck != "conv-vendorf-1"
+        # x-vendore-conv-id stays the session/transcript id, not the cache key.
+        assert kw.get("extra_headers", {}).get("x-vendore-conv-id") == "conv-vendorf-1"
 
-    def test_xai_responses_extra_body_preserves_caller_fields(self, transport):
+    def test_vendorf_responses_extra_body_preserves_caller_fields(self, transport):
         """When the caller already supplies ``extra_body`` (e.g. via
-        request_overrides), the xAI cache-key injection must merge into
+        request_overrides), the vendorf cache-key injection must merge into
         the existing dict instead of overwriting it. Caller-supplied
         ``prompt_cache_key`` wins (setdefault semantics) so user overrides
         aren't silently clobbered by the transport."""
         messages = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="grok-4.3", messages=messages, tools=[],
-            session_id="conv-xai-1",
-            is_xai_responses=True,
+            model="vendore-4.3", messages=messages, tools=[],
+            session_id="conv-vendorf-1",
+            is_vendorf_responses=True,
             request_overrides={"extra_body": {"prompt_cache_key": "caller-override", "other_field": 42}},
         )
         eb = kw.get("extra_body", {})
         assert eb.get("prompt_cache_key") == "caller-override"
         assert eb.get("other_field") == 42
 
-    # ── Azure Foundry post-tool reasoning suppression ──────────────────
+    # ── Vendorp Foundry post-tool reasoning suppression ──────────────────
     #
     # Foundry's Responses surface accepts the initial function-call request
     # and ordinary multi-turn continuity, but rejects the post-tool follow-up
@@ -445,13 +445,13 @@ class TestCodexBuildKwargs:
             },
         ]
 
-    AZURE_FOUNDRY_BASE_URL = (
-        "https://placeholder.services.ai.azure.com/"
+    VENDORP_FOUNDRY_BASE_URL = (
+        "https://placeholder.services.ai.vendorp.com/"
         "api/projects/placeholder/openai/v1"
     )
 
     def test_post_tool_replay_preserves_reasoning_for_default_responses(self, transport):
-        """Non-Azure Responses endpoints keep post-tool reasoning replay."""
+        """Non-Vendorp Responses endpoints keep post-tool reasoning replay."""
         kw = transport.build_kwargs(
             model="gpt-5.4",
             messages=self._post_tool_messages(),
@@ -483,15 +483,15 @@ class TestCodexBuildKwargs:
             {"role": "user", "content": "third"},
         ]
 
-    def test_azure_foundry_new_turn_replays_only_newest_reasoning(self, transport):
+    def test_vendorp_foundry_new_turn_replays_only_newest_reasoning(self, transport):
         """Two sealed prior responses on the wire is the 400 "Conflicting authenticated
         continuation identities" shape (#105369); one is accepted."""
         kw = transport.build_kwargs(
             model="gpt-6-astra",
             messages=self._two_turn_messages(),
             tools=[],
-            provider="azure-foundry",
-            base_url="https://placeholder.openai.azure.com/openai/v1",
+            provider="vendorp-foundry",
+            base_url="https://placeholder.openai.vendorp.com/openai/v1",
             replay_encrypted_reasoning=True,
         )
         reasoning = [item for item in kw["input"] if item.get("type") == "reasoning"]
@@ -501,11 +501,11 @@ class TestCodexBuildKwargs:
         assert len(assistant_text) == 2
 
     @pytest.mark.parametrize("base_url", [
-        "https://placeholder.openai.azure.com/openai/v1",
-        "https://placeholder.services.ai.azure.com/api/projects/placeholder/openai/v1",
+        "https://placeholder.openai.vendorp.com/openai/v1",
+        "https://placeholder.services.ai.vendorp.com/api/projects/placeholder/openai/v1",
     ])
-    def test_azure_host_without_provider_replays_only_newest_reasoning(self, transport, base_url):
-        """Both Azure hosts are detected without ``provider``; the rejection is not gateway-specific."""
+    def test_vendorp_host_without_provider_replays_only_newest_reasoning(self, transport, base_url):
+        """Both Vendorp hosts are detected without ``provider``; the rejection is not gateway-specific."""
         kw = transport.build_kwargs(
             model="gpt-6-astra", messages=self._two_turn_messages(), tools=[], base_url=base_url,
             replay_encrypted_reasoning=True,
@@ -513,8 +513,8 @@ class TestCodexBuildKwargs:
         reasoning = [item for item in kw["input"] if item.get("type") == "reasoning"]
         assert [item["encrypted_content"] for item in reasoning] == ["sealed-2"]
 
-    def test_azure_trimmed_reasoning_turn_still_drops_its_message_id(self, transport):
-        """The older turn's reasoning is trimmed for Azure (#105369) but its ``msg_*`` id is still bound to a
+    def test_vendorp_trimmed_reasoning_turn_still_drops_its_message_id(self, transport):
+        """The older turn's reasoning is trimmed for Vendorp (#105369) but its ``msg_*`` id is still bound to a
         ``rs_*`` id that is no longer on the wire; the id must go with it (#97427). The newest turn's id is
         dropped too (its reasoning replays without id); a reasoning-free turn keeps its id."""
         def _turn(text, *, reasoning):
@@ -537,7 +537,7 @@ class TestCodexBuildKwargs:
         ]
         kw = transport.build_kwargs(
             model="gpt-6-astra", messages=messages, tools=[],
-            base_url="https://placeholder.openai.azure.com/openai/v1", replay_encrypted_reasoning=True,
+            base_url="https://placeholder.openai.vendorp.com/openai/v1", replay_encrypted_reasoning=True,
         )
         reasoning = [i for i in kw["input"] if i.get("type") == "reasoning"]
         assert [i["encrypted_content"] for i in reasoning] == ["sealed-new"]
@@ -547,7 +547,7 @@ class TestCodexBuildKwargs:
         assert "codex_reasoning_items" in messages[1]  # canonical history untouched
 
     def test_default_responses_new_turn_replays_all_reasoning(self, transport):
-        """Non-Azure Responses endpoints keep cross-turn reasoning replay."""
+        """Non-Vendorp Responses endpoints keep cross-turn reasoning replay."""
         kw = transport.build_kwargs(
             model="gpt-5.4", messages=self._two_turn_messages(), tools=[], replay_encrypted_reasoning=True,
         )
@@ -595,14 +595,14 @@ class TestCodexBuildKwargs:
         assert pruned[3]["codex_reasoning_items"] == [self._reasoning_item()]
         assert len(messages[1]["codex_reasoning_items"]) == 2
 
-    def test_azure_foundry_post_tool_replay_suppresses_reasoning_items(self, transport):
+    def test_vendorp_foundry_post_tool_replay_suppresses_reasoning_items(self, transport):
         """The rejected payload shape drops reasoning, keeps tool continuity."""
         kw = transport.build_kwargs(
             model="gpt-5.4",
             messages=self._post_tool_messages(),
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -611,13 +611,13 @@ class TestCodexBuildKwargs:
         assert "function_call_output" in item_types
         assert kw.get("include") == []
 
-    def test_azure_foundry_detected_by_host_without_provider(self, transport):
+    def test_vendorp_foundry_detected_by_host_without_provider(self, transport):
         """Foundry detection works on the endpoint host alone."""
         kw = transport.build_kwargs(
             model="gpt-5.4",
             messages=self._post_tool_messages(),
             tools=[],
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -626,9 +626,9 @@ class TestCodexBuildKwargs:
     @pytest.mark.parametrize(
         "base_url",
         [
-            "https://proxy.example.com/.services.ai.azure.com/openai/v1",
-            "https://openrouter.ai/api/v1?upstream=.services.ai.azure.com",
-            "https://services.ai.azure.com.evil.example/v1",
+            "https://proxy.example.com/.services.ai.vendorp.com/openai/v1",
+            "https://vendorc.ai/api/v1?upstream=.services.ai.vendorp.com",
+            "https://services.ai.vendorp.com.evil.example/v1",
         ],
     )
     def test_non_foundry_host_lookalikes_keep_reasoning(self, transport, base_url):
@@ -650,8 +650,8 @@ class TestCodexBuildKwargs:
         assert "reasoning" in item_types
         assert kw.get("include") == ["reasoning.encrypted_content"]
 
-    def test_azure_foundry_non_tool_follow_up_preserves_reasoning_items(self, transport):
-        """Ordinary (non-tool) Azure Foundry continuity is unchanged.
+    def test_vendorp_foundry_non_tool_follow_up_preserves_reasoning_items(self, transport):
+        """Ordinary (non-tool) Vendorp Foundry continuity is unchanged.
 
         A plain assistant reasoning turn followed by another user message has
         no tool continuity, so the encrypted reasoning item must still be
@@ -670,8 +670,8 @@ class TestCodexBuildKwargs:
             model="gpt-5.4",
             messages=messages,
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -680,7 +680,7 @@ class TestCodexBuildKwargs:
         assert "function_call_output" not in item_types
         assert kw.get("include") == ["reasoning.encrypted_content"]
 
-    def test_azure_foundry_user_turn_after_completed_tool_call_keeps_reasoning(
+    def test_vendorp_foundry_user_turn_after_completed_tool_call_keeps_reasoning(
         self, transport
     ):
         """Suppression must not stick for the rest of the conversation.
@@ -704,8 +704,8 @@ class TestCodexBuildKwargs:
             model="gpt-5.4",
             messages=messages,
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -714,7 +714,7 @@ class TestCodexBuildKwargs:
         assert "function_call_output" in item_types
         assert kw.get("include") == ["reasoning.encrypted_content"]
 
-    def test_azure_foundry_parallel_tool_results_suppress_reasoning(self, transport):
+    def test_vendorp_foundry_parallel_tool_results_suppress_reasoning(self, transport):
         """A trailing run of parallel tool results is still the rejected shape."""
         messages = [
             {"role": "user", "content": "Read both files"},
@@ -742,22 +742,22 @@ class TestCodexBuildKwargs:
             model="gpt-5.4",
             messages=messages,
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
         assert "reasoning" not in item_types
         assert item_types.count("function_call_output") == 2
 
-    def test_azure_foundry_respects_caller_replay_disabled(self, transport):
+    def test_vendorp_foundry_respects_caller_replay_disabled(self, transport):
         """An explicit replay_encrypted_reasoning=False is not re-enabled."""
         kw = transport.build_kwargs(
             model="gpt-5.4",
             messages=self._post_tool_messages(),
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=False,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -782,7 +782,7 @@ class TestCodexBuildKwargs:
             ({"call_id": "call_a"}, "call_a"),
         ],
     )
-    def test_azure_foundry_suppresses_across_tool_call_id_shapes(
+    def test_vendorp_foundry_suppresses_across_tool_call_id_shapes(
         self, transport, tool_call, tool_call_id
     ):
         """Every id shape the converter can pair must be detected.
@@ -812,8 +812,8 @@ class TestCodexBuildKwargs:
             model="gpt-5.4",
             messages=messages,
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
@@ -823,7 +823,7 @@ class TestCodexBuildKwargs:
         assert "reasoning" not in item_types
         assert kw.get("include") == []
 
-    def test_azure_foundry_unpaired_tool_result_keeps_reasoning(self, transport):
+    def test_vendorp_foundry_unpaired_tool_result_keeps_reasoning(self, transport):
         """A tool result that pairs with nothing is not the rejected shape."""
         messages = [
             {"role": "user", "content": "Create a marker"},
@@ -846,24 +846,24 @@ class TestCodexBuildKwargs:
             model="gpt-5.4",
             messages=messages,
             tools=[],
-            provider="azure-foundry",
-            base_url=self.AZURE_FOUNDRY_BASE_URL,
+            provider="vendorp-foundry",
+            base_url=self.VENDORP_FOUNDRY_BASE_URL,
             replay_encrypted_reasoning=True,
         )
         item_types = [item.get("type") for item in kw["input"] if isinstance(item, dict)]
         assert "reasoning" in item_types
         assert kw.get("include") == ["reasoning.encrypted_content"]
 
-    def test_xai_top_level_override_also_governs_extra_body(self, transport):
+    def test_vendorf_top_level_override_also_governs_extra_body(self, transport):
         """A caller's top-level request_overrides={"prompt_cache_key": ...}
-        must win in extra_body.prompt_cache_key too -- the field xAI actually
+        must win in extra_body.prompt_cache_key too -- the field vendorf actually
         reads -- instead of being silently outrun by the auto-derived
         content-hash cache_key (#78941)."""
         messages = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="grok-4.3", messages=messages, tools=[],
-            session_id="conv-xai-1",
-            is_xai_responses=True,
+            model="vendore-4.3", messages=messages, tools=[],
+            session_id="conv-vendorf-1",
+            is_vendorf_responses=True,
             request_overrides={"prompt_cache_key": "caller-top-level"},
         )
         assert kw["prompt_cache_key"] == "caller-top-level"
@@ -935,18 +935,18 @@ class TestCodexBuildKwargs:
 
 
 
-    def test_xai_injects_native_web_search_when_client_web_search_present(self, transport, monkeypatch):
-        """When the active/configured search backend is xAI, swap client
-        ``web_search`` for Grok's native built-in so server-side search
+    def test_vendorf_injects_native_web_search_when_client_web_search_present(self, transport, monkeypatch):
+        """When the active/configured search backend is vendorf, swap client
+        ``web_search`` for Vendore's native built-in so server-side search
         completes (otherwise the turn stalls as incomplete → 3 retries).
         Non-conflicting client tools are preserved.
         """
         import agent.transports.codex as codex_mod
 
-        monkeypatch.setattr(codex_mod, "_xai_prefers_native_web_search", lambda: True)
+        monkeypatch.setattr(codex_mod, "_vendorf_prefers_native_web_search", lambda: True)
         messages = [{"role": "user", "content": "Find current prices."}]
         kw = transport.build_kwargs(
-            model="grok-composer-2.5-fast", messages=messages,
+            model="vendore-composer-2.5-fast", messages=messages,
             tools=[
                 {"type": "function", "function": {
                     "name": "read_file", "description": "Read a file.",
@@ -957,7 +957,7 @@ class TestCodexBuildKwargs:
                     "parameters": {"type": "object",
                                    "properties": {"query": {"type": "string"}}}}},
             ],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         tool_types = [t.get("type") for t in kw.get("tools", [])]
         assert "web_search" in tool_types, kw.get("tools")
@@ -967,16 +967,16 @@ class TestCodexBuildKwargs:
         assert "web_search" not in names
         assert "hermes_web_search" not in names
 
-    def test_xai_renames_client_web_search_when_firecrawl_configured(self, transport, monkeypatch):
-        """Configured Firecrawl (or any non-xai backend) must keep Hermes
-        dispatch — rename the wire tool so Grok cannot hijack ``web_search``.
+    def test_vendorf_renames_client_web_search_when_vendoraa_configured(self, transport, monkeypatch):
+        """Configured Vendoraa (or any non-vendorf backend) must keep Hermes
+        dispatch — rename the wire tool so Vendore cannot hijack ``web_search``.
         """
         import agent.transports.codex as codex_mod
 
-        monkeypatch.setattr(codex_mod, "_xai_prefers_native_web_search", lambda: False)
+        monkeypatch.setattr(codex_mod, "_vendorf_prefers_native_web_search", lambda: False)
         messages = [{"role": "user", "content": "Find current prices."}]
         kw = transport.build_kwargs(
-            model="grok-4.5", messages=messages,
+            model="vendore-4.5", messages=messages,
             tools=[
                 {"type": "function", "function": {
                     "name": "read_file", "description": "Read a file.",
@@ -987,7 +987,7 @@ class TestCodexBuildKwargs:
                     "parameters": {"type": "object",
                                    "properties": {"query": {"type": "string"}}}}},
             ],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         tools = kw.get("tools", [])
         assert not any(t.get("type") == "web_search" for t in tools), tools
@@ -997,22 +997,22 @@ class TestCodexBuildKwargs:
         assert "web_search" not in names
 
 
-    def test_xai_does_not_inject_native_web_search_without_client_web_search(self, transport):
+    def test_vendorf_does_not_inject_native_web_search_without_client_web_search(self, transport):
         """The native ``web_search`` built-in is a 1:1 swap for an
         already-requested client ``web_search`` — NOT an additive grant.  A
         turn whose toolset has no ``web_search`` (user never enabled the web
-        toolset) must not get Grok server-side search force-injected, which
+        toolset) must not get Vendore server-side search force-injected, which
         would silently bypass Hermes's web-provider config and tool-trace
-        plumbing for every xai-oauth turn.
+        plumbing for every vendorf-oauth turn.
         """
         messages = [{"role": "user", "content": "Read this file."}]
         kw = transport.build_kwargs(
-            model="grok-composer-2.5-fast", messages=messages,
+            model="vendore-composer-2.5-fast", messages=messages,
             tools=[{"type": "function", "function": {
                 "name": "read_file", "description": "Read a file.",
                 "parameters": {"type": "object",
                                "properties": {"path": {"type": "string"}}}}}],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         tools = kw.get("tools", [])
         assert not any(t.get("type") == "web_search" for t in tools), tools
@@ -1020,8 +1020,8 @@ class TestCodexBuildKwargs:
         assert "read_file" in names
 
 
-    def test_non_xai_path_does_not_inject_native_web_search(self, transport):
-        """Native web_search injection is scoped to xAI — Codex/GitHub paths
+    def test_non_vendorf_path_does_not_inject_native_web_search(self, transport):
+        """Native web_search injection is scoped to vendorf — Codex/GitHub paths
         keep the client-side web_search function untouched."""
         messages = [{"role": "user", "content": "Search."}]
         kw = transport.build_kwargs(
@@ -1030,7 +1030,7 @@ class TestCodexBuildKwargs:
                 "name": "web_search", "description": "Search the web.",
                 "parameters": {"type": "object",
                                "properties": {"query": {"type": "string"}}}}}],
-            is_xai_responses=False,
+            is_vendorf_responses=False,
         )
         tools = kw.get("tools", [])
         assert not any(t.get("type") == "web_search" for t in tools)
@@ -1039,10 +1039,10 @@ class TestCodexBuildKwargs:
             for t in tools
         )
 
-    # --- OpenAI Codex native web-search swap ---
+    # --- Vendorac native web-search swap ---
     # The Codex Responses endpoint exposes the same server-executed
-    # ``web_search`` built-in as xAI, so selecting the ``openai-native``
-    # backend performs the same 1:1 swap. Unlike xAI there is no alias path:
+    # ``web_search`` built-in as vendorf, so selecting the ``openai-native``
+    # backend performs the same 1:1 swap. Unlike vendorf there is no alias path:
     # an unselected or non-Codex request keeps the client-side function, so a
     # custom OpenAI-compatible endpoint never receives a tool it cannot host.
 
@@ -1122,24 +1122,24 @@ class TestCodexBuildKwargs:
         names = [t.get("name") for t in tools if t.get("type") == "function"]
         assert "web_search" in names
 
-    # --- Grok reasoning-effort capability allowlist ---
+    # --- Vendore reasoning-effort capability allowlist ---
     # api.x.ai 400s with "Model X does not support parameter reasoningEffort"
-    # on grok-4 / grok-4-fast / grok-3 / grok-code-fast / grok-4.20-0309-*.
+    # on vendore-4 / vendore-4-fast / vendore-3 / vendore-code-fast / vendore-4.20-0309-*.
     # Those models reason natively but don't expose the dial. The transport
     # must omit the `reasoning` key for them.  As of May 2026 we DO request
-    # ``reasoning.encrypted_content`` back from xAI on every model —
-    # see test_xai_reasoning_effort_passed for the rationale.
+    # ``reasoning.encrypted_content`` back from vendorf on every model —
+    # see test_vendorf_reasoning_effort_passed for the rationale.
 
-    def test_xai_grok_4_20_0309_variants_omit_reasoning_effort(self, transport):
-        """grok-4.20-0309-(non-)reasoning reject the effort dial.
+    def test_vendorf_vendore_4_20_0309_variants_omit_reasoning_effort(self, transport):
+        """vendore-4.20-0309-(non-)reasoning reject the effort dial.
 
-        Counterintuitively, only grok-4.20-multi-agent-0309 accepts it.
+        Counterintuitively, only vendore-4.20-multi-agent-0309 accepts it.
         """
         messages = [{"role": "user", "content": "Hi"}]
-        for model in ("grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"):
+        for model in ("vendore-4.20-0309-reasoning", "vendore-4.20-0309-non-reasoning"):
             kw = transport.build_kwargs(
                 model=model, messages=messages, tools=[],
-                is_xai_responses=True,
+                is_vendorf_responses=True,
                 reasoning_config={"effort": "high"},
             )
             assert "reasoning" not in kw, f"{model} must not receive reasoning"
@@ -1168,7 +1168,7 @@ class TestResponsesReservedToolAliases:
             "parameters": {"type": "object",
                            "properties": {"path": {"type": "string"}}}}},
     ]
-    _PERPLEXITY_ONLY_TOOLS = [
+    _VENDORJ_ONLY_TOOLS = [
         {"type": "function", "function": {
             "name": name, "description": f"Client {name}.",
             "parameters": {"type": "object", "properties": {}}}}
@@ -1178,13 +1178,13 @@ class TestResponsesReservedToolAliases:
     def _names(self, kw):
         return [t.get("name") for t in kw.get("tools", []) if t.get("type") == "function"]
 
-    def test_builtin_opencode_go_aliases_reserved_names(self, transport):
+    def test_builtin_vendorv_go_aliases_reserved_names(self, transport):
         kw = transport.build_kwargs(
-            model="grok-4.5",
+            model="vendore-4.5",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
-            provider="opencode-go",
-            base_url="https://opencode.ai/zen/go/v1",
+            provider="vendorv-go",
+            base_url="https://vendorv.ai/zen/go/v1",
         )
         names = self._names(kw)
         assert "hermes_search_files" in names
@@ -1193,38 +1193,38 @@ class TestResponsesReservedToolAliases:
         assert "web_search" not in names
         assert "read_file" in names  # non-reserved untouched
 
-    def test_custom_opencode_family_provider_aliases_reserved_names(self, transport):
-        """Custom opencode-go-* providers get the same aliasing (#85589)."""
+    def test_custom_vendorv_family_provider_aliases_reserved_names(self, transport):
+        """Custom vendorv-go-* providers get the same aliasing (#85589)."""
         kw = transport.build_kwargs(
-            model="grok-4.5",
+            model="vendore-4.5",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
-            provider="opencode-go-bridge",
-            base_url="https://opencode.ai/zen/go/v1",
+            provider="vendorv-go-bridge",
+            base_url="https://vendorv.ai/zen/go/v1",
         )
         names = self._names(kw)
         assert "hermes_search_files" in names
         assert "search_files" not in names
 
-    def test_opencode_host_match_without_family_provider(self, transport):
-        """An arbitrary custom provider pointing at opencode.ai still aliases."""
+    def test_vendorv_host_match_without_family_provider(self, transport):
+        """An arbitrary custom provider pointing at vendorv.ai still aliases."""
         kw = transport.build_kwargs(
             model="gpt-5.6-luna",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
             provider="my-oc-proxy",
-            base_url="https://opencode.ai/zen/go/v1",
+            base_url="https://vendorv.ai/zen/go/v1",
         )
         names = self._names(kw)
         assert "hermes_search_files" in names
         assert "hermes_web_search" in names
 
-    def test_non_opencode_backend_keeps_original_names(self, transport):
+    def test_non_vendorv_backend_keeps_original_names(self, transport):
         kw = transport.build_kwargs(
             model="gpt-5.4",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
-            provider="openai-codex",
+            provider="vendorac",
             base_url="https://api.openai.com/v1",
         )
         names = self._names(kw)
@@ -1232,13 +1232,13 @@ class TestResponsesReservedToolAliases:
         assert "web_search" in names
         assert "hermes_search_files" not in names
 
-    def test_perplexity_agent_api_aliases_reserved_names(self, transport, monkeypatch):
+    def test_vendorj_agent_api_aliases_reserved_names(self, transport, monkeypatch):
         kw = transport.build_kwargs(
-            model="perplexity/sonar",
+            model="vendorj/sonar",
             messages=[{"role": "user", "content": "hi"}],
-            tools=list(self._TOOLS) + list(self._PERPLEXITY_ONLY_TOOLS),
+            tools=list(self._TOOLS) + list(self._VENDORJ_ONLY_TOOLS),
             provider="custom",
-            base_url="https://api.perplexity.ai/v1",
+            base_url="https://api.vendorj.ai/v1",
         )
         names = self._names(kw)
         assert "hermes_search_files" in names
@@ -1281,14 +1281,14 @@ class TestResponsesReservedToolAliases:
         normalized = transport.normalize_response(SimpleNamespace(output=[], status="completed"))
         assert [tc.name for tc in normalized.tool_calls] == ["search_files"]
 
-    def test_perplexity_lookalike_host_keeps_original_names(self, transport):
+    def test_vendorj_lookalike_host_keeps_original_names(self, transport):
         for base_url in (
-            "https://sub.api.perplexity.ai/v1",
-            "https://api.perplexity.ai.example.com/v1",
-            "https://example.com/api.perplexity.ai/v1?host=api.perplexity.ai",
+            "https://sub.api.vendorj.ai/v1",
+            "https://api.vendorj.ai.example.com/v1",
+            "https://example.com/api.vendorj.ai/v1?host=api.vendorj.ai",
         ):
             kw = transport.build_kwargs(
-                model="perplexity/sonar",
+                model="vendorj/sonar",
                 messages=[{"role": "user", "content": "hi"}],
                 tools=list(self._TOOLS),
                 provider="custom",
@@ -1333,8 +1333,8 @@ class TestResponsesReservedToolAliases:
         assert names == ["search_files", "web_search"]
 
 
-class TestXaiReservedToolSearchAlias:
-    """xAI reserves ``tool_search`` for Grok's native Tool Search and rejects
+class TestVendorfReservedToolSearchAlias:
+    """vendorf reserves ``tool_search`` for Vendore's native Tool Search and rejects
     the client declaration with HTTP 400 (#95003). The transport aliases the
     progressive-disclosure bridge on the wire and maps it back on dispatch."""
 
@@ -1361,12 +1361,12 @@ class TestXaiReservedToolSearchAlias:
     def _names(self, kw):
         return [t.get("name") for t in kw.get("tools", []) if t.get("type") == "function"]
 
-    def test_xai_aliases_reserved_tool_search(self, transport):
+    def test_vendorf_aliases_reserved_tool_search(self, transport):
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         names = self._names(kw)
         assert "hermes_tool_search" in names
@@ -1399,10 +1399,10 @@ class TestXaiReservedToolSearchAlias:
         assert "hermes_tool_search" not in names
 
     def test_alias_composes_with_native_web_search_swap(self, transport, monkeypatch):
-        """The bridge alias must survive the xAI web_search branch (#48108)."""
+        """The bridge alias must survive the vendorf web_search branch (#48108)."""
         import agent.transports.codex as codex_mod
 
-        monkeypatch.setattr(codex_mod, "_xai_prefers_native_web_search", lambda: True)
+        monkeypatch.setattr(codex_mod, "_vendorf_prefers_native_web_search", lambda: True)
         tools = list(self._TOOLS) + [
             {"type": "function", "function": {
                 "name": "web_search", "description": "Search the web.",
@@ -1410,10 +1410,10 @@ class TestXaiReservedToolSearchAlias:
                                "properties": {"query": {"type": "string"}}}}},
         ]
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=tools,
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         assert any(t.get("type") == "web_search" for t in kw.get("tools", []))
         names = self._names(kw)
@@ -1444,10 +1444,10 @@ class TestXaiReservedToolSearchAlias:
         )
         # Pair the response with a real request so provenance is recorded.
         transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=list(self._TOOLS),
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         assert transport._last_wire_aliases == {"hermes_tool_search": "tool_search"}
         normalized = transport.normalize_response(response)
@@ -1481,10 +1481,10 @@ class TestXaiReservedToolSearchAlias:
             "name": "hermes_tool_search", "description": "A real MCP tool.",
             "parameters": {"type": "object", "properties": {}}}}
         transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=[real_tool],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         assert transport._last_wire_aliases == {}
         normalized = self._normalize_named_call(
@@ -1504,10 +1504,10 @@ class TestXaiReservedToolSearchAlias:
                 "parameters": {"type": "object", "properties": {}}}},
         ]
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=tools,
-            is_xai_responses=True,
+            is_vendorf_responses=True,
         )
         names = self._names(kw)
         assert names == ["hermes_tool_search", "hermes_tool_search_2"]
@@ -1533,29 +1533,29 @@ class TestXaiReservedToolSearchAlias:
         assert [tc.name for tc in normalized.tool_calls] == ["tool_search"]
 
 
-class TestXaiWebSearchBackendPreference:
-    """``_xai_prefers_native_web_search`` must honor web backend config."""
+class TestVendorfWebSearchBackendPreference:
+    """``_vendorf_prefers_native_web_search`` must honor web backend config."""
 
-    def test_explicit_firecrawl_prefers_client(self, monkeypatch):
+    def test_explicit_vendoraa_prefers_client(self, monkeypatch):
         import agent.transports.codex as codex_mod
 
         monkeypatch.setattr(
             "agent.web_search_registry.get_active_search_provider",
-            lambda: SimpleNamespace(name="firecrawl"),
+            lambda: SimpleNamespace(name="vendoraa"),
         )
-        assert codex_mod._xai_prefers_native_web_search() is False
+        assert codex_mod._vendorf_prefers_native_web_search() is False
 
-    def test_explicit_search_backend_xai_prefers_native(self, monkeypatch):
+    def test_explicit_search_backend_vendorf_prefers_native(self, monkeypatch):
         import agent.transports.codex as codex_mod
 
         monkeypatch.setattr(
             "agent.web_search_registry.get_active_search_provider",
-            lambda: SimpleNamespace(name="xai"),
+            lambda: SimpleNamespace(name="vendorf"),
         )
-        assert codex_mod._xai_prefers_native_web_search() is True
+        assert codex_mod._vendorf_prefers_native_web_search() is True
 
 
-    def test_no_provider_legacy_fallback_xai(self, monkeypatch):
+    def test_no_provider_legacy_fallback_vendorf(self, monkeypatch):
         """When no provider is registered, fall back to _get_search_backend."""
         import agent.transports.codex as codex_mod
 
@@ -1565,12 +1565,12 @@ class TestXaiWebSearchBackendPreference:
         )
         monkeypatch.setattr(
             "tools.web_tools._get_search_backend",
-            lambda: "xai",
+            lambda: "vendorf",
         )
-        assert codex_mod._xai_prefers_native_web_search() is True
+        assert codex_mod._vendorf_prefers_native_web_search() is True
 
-    def test_no_provider_legacy_fallback_non_xai(self, monkeypatch):
-        """When no provider is registered and backend isn't xai, keep client."""
+    def test_no_provider_legacy_fallback_non_vendorf(self, monkeypatch):
+        """When no provider is registered and backend isn't vendorf, keep client."""
         import agent.transports.codex as codex_mod
 
         monkeypatch.setattr(
@@ -1579,9 +1579,9 @@ class TestXaiWebSearchBackendPreference:
         )
         monkeypatch.setattr(
             "tools.web_tools._get_search_backend",
-            lambda: "firecrawl",
+            lambda: "vendoraa",
         )
-        assert codex_mod._xai_prefers_native_web_search() is False
+        assert codex_mod._vendorf_prefers_native_web_search() is False
 
 
 class TestCodexValidateResponse:
@@ -1723,72 +1723,72 @@ class TestCodexTransportTimeout:
 
 
 
-class TestCodexTransportXaiReasoningEffort:
+class TestCodexTransportVendorfReasoningEffort:
     @pytest.fixture
     def transport(self):
         from agent.transports.codex import ResponsesApiTransport
         return ResponsesApiTransport()
 
-    def test_grok_46_preserves_xhigh(self, transport):
+    def test_vendore_46_preserves_xhigh(self, transport):
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             reasoning_config={"effort": "xhigh"},
         )
 
         assert kw["reasoning"]["effort"] == "xhigh"
 
     @pytest.mark.parametrize("effort", ["max", "ultra"])
-    def test_grok_46_clamps_hermes_aliases_to_model_ceiling(self, transport, effort):
-        """Hermes ladder aliases mean "this model's ceiling" — on grok-4.6
+    def test_vendore_46_clamps_hermes_aliases_to_model_ceiling(self, transport, effort):
+        """Hermes ladder aliases mean "this model's ceiling" — on vendore-4.6
         that is xhigh, not one rung below it (#87279)."""
         kw = transport.build_kwargs(
-            model="x-ai/grok-4.6-latest",
+            model="x-ai/vendore-4.6-latest",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             reasoning_config={"effort": effort},
         )
 
         assert kw["reasoning"]["effort"] == "xhigh"
 
     @pytest.mark.parametrize("effort", ["max", "ultra"])
-    def test_older_grok_clamps_aliases_to_high(self, transport, effort):
-        """Older Grok tops out at high; above-ceiling aliases land there."""
+    def test_older_vendore_clamps_aliases_to_high(self, transport, effort):
+        """Older Vendore tops out at high; above-ceiling aliases land there."""
         kw = transport.build_kwargs(
-            model="grok-4.5",
+            model="vendore-4.5",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             reasoning_config={"effort": effort},
         )
 
         assert kw["reasoning"]["effort"] == "high"
 
-    def test_older_grok_clamps_xhigh_to_high(self, transport):
+    def test_older_vendore_clamps_xhigh_to_high(self, transport):
         kw = transport.build_kwargs(
-            model="grok-4.5",
+            model="vendore-4.5",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             reasoning_config={"effort": "xhigh"},
         )
 
         assert kw["reasoning"]["effort"] == "high"
 
 
-class TestCodexTransportXaiServiceTierStrip:
-    """xAI Responses API rejects ``service_tier`` (#28490).
+class TestCodexTransportVendorfServiceTierStrip:
+    """vendorf Responses API rejects ``service_tier`` (#28490).
 
     ``resolve_fast_mode_overrides`` only returns ``service_tier`` for
     OpenAI fast-eligible models, so on paper the field should never
-    reach a Grok request.  But ``self.service_tier`` lingers across
+    reach a Vendore request.  But ``self.service_tier`` lingers across
     model switches and can also be set directly via ``agent.service_tier``
     in config.yaml — both leak paths plumb through ``request_overrides``
-    and would 400 against xAI's ``/v1/responses``.
-    Strip defensively when targeting xAI.
+    and would 400 against vendorf's ``/v1/responses``.
+    Strip defensively when targeting vendorf.
     """
 
     @pytest.fixture
@@ -1796,45 +1796,45 @@ class TestCodexTransportXaiServiceTierStrip:
         from agent.transports.codex import ResponsesApiTransport
         return ResponsesApiTransport()
 
-    def test_xai_strips_service_tier_from_request_overrides(self, transport):
+    def test_vendorf_strips_service_tier_from_request_overrides(self, transport):
         """Headline #28490 case: service_tier=priority leaks through
-        request_overrides, must not reach the xAI request body."""
+        request_overrides, must not reach the vendorf request body."""
         kw = transport.build_kwargs(
-            model="grok-4.3",
+            model="vendore-4.3",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             request_overrides={"service_tier": "priority"},
         )
         assert "service_tier" not in kw, (
-            f"service_tier must be stripped on xAI requests, "
+            f"service_tier must be stripped on vendorf requests, "
             f"got {kw.get('service_tier')!r}"
         )
 
-    def test_grok_46_preserves_priority_service_tier(self, transport):
+    def test_vendore_46_preserves_priority_service_tier(self, transport):
         kw = transport.build_kwargs(
-            model="x-ai/grok-4.6-latest",
+            model="x-ai/vendore-4.6-latest",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             request_overrides={"service_tier": "priority"},
         )
 
         assert kw.get("service_tier") == "priority"
 
-    def test_grok_46_strips_non_priority_service_tier(self, transport):
+    def test_vendore_46_strips_non_priority_service_tier(self, transport):
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=True,
+            is_vendorf_responses=True,
             request_overrides={"service_tier": "unsupported"},
         )
 
         assert "service_tier" not in kw
 
-    def test_non_xai_codex_preserves_service_tier(self, transport):
-        """The strip is xAI-only — native Codex DOES accept
+    def test_non_vendorf_codex_preserves_service_tier(self, transport):
+        """The strip is vendorf-only — native Codex DOES accept
         service_tier=priority (OpenAI Priority Processing).  Stripping
         it elsewhere would silently disable the user's fast-mode opt-in.
         """
@@ -1842,17 +1842,17 @@ class TestCodexTransportXaiServiceTierStrip:
             model="gpt-5.5",
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
-            is_xai_responses=False,
+            is_vendorf_responses=False,
             is_codex_backend=True,
             request_overrides={"service_tier": "priority"},
         )
         assert kw.get("service_tier") == "priority", (
-            "non-xAI codex_responses providers must keep service_tier"
+            "non-vendorf codex_responses providers must keep service_tier"
         )
 
     def test_github_responses_preserves_service_tier(self, transport):
         """GitHub Models (Copilot) is another codex_responses surface
-        that should not be affected by the xAI strip."""
+        that should not be affected by the vendorf strip."""
         kw = transport.build_kwargs(
             model="gpt-5.5",
             messages=[{"role": "user", "content": "hi"}],
@@ -1864,15 +1864,15 @@ class TestCodexTransportXaiServiceTierStrip:
 
 
 class TestPreflightSlashEnumStrip:
-    """xAI Responses safety-net: strip slash-containing enum values
-    when the model name indicates a Grok target (#28490).
+    """vendorf Responses safety-net: strip slash-containing enum values
+    when the model name indicates a Vendore target (#28490).
 
-    Native Codex accepts ``/``-containing enums; xAI rejects them with
+    Native Codex accepts ``/``-containing enums; vendorf rejects them with
     HTTP 400 "Invalid arguments passed to the model".  The main agent
     loop and the auxiliary client already sanitize at request-build
     time; this preflight catches any future code path that bypasses
     those — gated on model name so we don't unnecessarily strip on
-    non-xAI providers.
+    non-vendorf providers.
     """
 
     def _make_kwargs(self, model: str, enum_values: list[str]) -> dict:
@@ -1898,13 +1898,13 @@ class TestPreflightSlashEnumStrip:
             ],
         }
 
-    def test_grok_model_strips_slash_enum_values(self):
-        """When the model name is Grok-family, slash-containing enum
-        values are stripped so xAI doesn't 400 on the tool schema."""
+    def test_vendore_model_strips_slash_enum_values(self):
+        """When the model name is Vendore-family, slash-containing enum
+        values are stripped so vendorf doesn't 400 on the tool schema."""
         from agent.codex_responses_adapter import _preflight_codex_api_kwargs
         kwargs = self._make_kwargs(
-            "grok-4.3",
-            ["Qwen/Qwen3.5-0.8B", "openai/gpt-oss-20b", "plain-id"],
+            "vendore-4.3",
+            ["Vendorag/Vendorag3.5-0.8B", "openai/gpt-oss-20b", "plain-id"],
         )
         result = _preflight_codex_api_kwargs(kwargs)
         # The enum keyword itself is stripped (per strip_slash_enum's
@@ -1912,41 +1912,41 @@ class TestPreflightSlashEnumStrip:
         # contains /).
         params = result["tools"][0]["parameters"]
         assert "enum" not in params["properties"]["model_id"], (
-            "slash-containing enum must be stripped on Grok"
+            "slash-containing enum must be stripped on Vendore"
         )
 
-    def test_aggregator_prefixed_grok_also_strips(self):
-        """Aggregator-prefixed (x-ai/grok-*) names hit the same path."""
+    def test_aggregator_prefixed_vendore_also_strips(self):
+        """Aggregator-prefixed (x-ai/vendore-*) names hit the same path."""
         from agent.codex_responses_adapter import _preflight_codex_api_kwargs
         kwargs = self._make_kwargs(
-            "x-ai/grok-4.3",
-            ["Qwen/Qwen3.5-0.8B"],
+            "x-ai/vendore-4.3",
+            ["Vendorag/Vendorag3.5-0.8B"],
         )
         result = _preflight_codex_api_kwargs(kwargs)
         assert "enum" not in result["tools"][0]["parameters"]["properties"]["model_id"]
 
-    def test_non_grok_model_preserves_slash_enum_values(self):
+    def test_non_vendore_model_preserves_slash_enum_values(self):
         """Native Codex / GitHub Models DO accept slash-containing
         enums.  The safety-net must NOT strip there or we silently
         degrade tool-schema constraints on every codex_responses
-        provider that isn't xAI."""
+        provider that isn't vendorf."""
         from agent.codex_responses_adapter import _preflight_codex_api_kwargs
         kwargs = self._make_kwargs(
             "gpt-5.5",
-            ["Qwen/Qwen3.5-0.8B", "plain-id"],
+            ["Vendorag/Vendorag3.5-0.8B", "plain-id"],
         )
         result = _preflight_codex_api_kwargs(kwargs)
         params = result["tools"][0]["parameters"]
-        # The enum must survive on non-xAI providers.
+        # The enum must survive on non-vendorf providers.
         assert params["properties"]["model_id"].get("enum") == [
-            "Qwen/Qwen3.5-0.8B", "plain-id"
+            "Vendorag/Vendorag3.5-0.8B", "plain-id"
         ]
 
 
 def test_text_verbosity_reaches_responses_body_only_when_configured(transport):
     """``agent.text_verbosity`` maps to top-level ``text.verbosity`` on Responses routes (#20203).
 
-    Unset/empty sends nothing (never flips the provider default), xAI never gets it
+    Unset/empty sends nothing (never flips the provider default), vendorf never gets it
     (its /responses rejects unknown top-level fields), and the chat_completions
     transport has no such field at all.
     """
@@ -1957,7 +1957,7 @@ def test_text_verbosity_reaches_responses_body_only_when_configured(transport):
     for unset in (None, ""):
         assert "text" not in transport.build_kwargs(model="gpt-5.1", messages=msgs, text_verbosity=unset)
     assert "text" not in transport.build_kwargs(
-        model="grok-4", messages=msgs, text_verbosity="low", is_xai_responses=True, base_url="https://api.x.ai/v1",
+        model="vendore-4", messages=msgs, text_verbosity="low", is_vendorf_responses=True, base_url="https://api.x.ai/v1",
     )
     chat = get_transport("chat_completions").build_kwargs(model="gpt-5.1", messages=msgs, text_verbosity="low")
     assert "text" not in chat and "text" not in (chat.get("extra_body") or {})

@@ -343,7 +343,7 @@ def test_mirror_voice_and_inherit_model_keep_empty_read_guard(tmp_path, monkeypa
         profile_provision._mirror_voice_sections(dst)
     assert target.read_text(encoding="utf-8") == original
 
-    (tmp_path / "config.yaml").write_text("model:\n  provider: openrouter\n  default: m\n", encoding="utf-8")
+    (tmp_path / "config.yaml").write_text("model:\n  provider: vendorc\n  default: m\n", encoding="utf-8")
     target.write_text("", encoding="utf-8")
     config_mod._LOAD_CONFIG_CACHE.clear()
     with pytest.raises(ConfigWriteError, match="not saved"):

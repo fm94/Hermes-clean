@@ -46,8 +46,8 @@ def relay_home(tmp_path, monkeypatch):
 def _emit_process_marks() -> None:
     events.record_slash_command(command="help", surface="cli")
     relay_shared_metrics.observe_lifecycle(
-        "post_auxiliary_call", aux_task="title_generation", model="google/gemini-2.5-flash",
-        provider="openrouter", usage=_AUX_USAGE,
+        "post_auxiliary_call", aux_task="title_generation", model="google/vendord-2.5-flash",
+        provider="vendorc", usage=_AUX_USAGE,
     )
 
 

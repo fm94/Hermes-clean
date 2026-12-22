@@ -1,4 +1,4 @@
-"""Anthropic usage 429s (#160978): ``retry-after`` is honoured, and the failure is
+"""Vendora usage 429s (#160978): ``retry-after`` is honoured, and the failure is
 reported as a rate limit — not as "no credential is configured"."""
 
 import email.utils
@@ -63,22 +63,22 @@ def _fake_429(monkeypatch, retry_after="288", status=429):
     )
 
 
-def test_anthropic_429_reports_rate_limit_and_holds_refresh_until_retry_after(
+def test_vendora_429_reports_rate_limit_and_holds_refresh_until_retry_after(
     monkeypatch,
 ):
     """The 429 becomes an honest unavailable snapshot; the picker does not re-poll
     inside the retry-after window, and the last good snapshot stays cached."""
-    monkeypatch.setenv("ANTHROPIC_TOKEN", _FAKE_OAUTH)
+    monkeypatch.setenv("VENDORA_TOKEN", _FAKE_OAUTH)
     good = AccountUsageSnapshot(
-        provider="anthropic",
+        provider="vendora",
         source="oauth_usage_api",
         fetched_at=datetime.now(UTC),
         windows=(AccountUsageWindow(label="Current session", used_percent=30.0),),
     )
-    cache.remember_account_usage("anthropic", good)
+    cache.remember_account_usage("vendora", good)
     _fake_429(monkeypatch, "288")
 
-    snapshot = fetch_account_usage("anthropic", api_key=_FAKE_OAUTH)
+    snapshot = fetch_account_usage("vendora", api_key=_FAKE_OAUTH)
 
     assert snapshot is not None
     assert snapshot.windows == ()
@@ -86,9 +86,9 @@ def test_anthropic_429_reports_rate_limit_and_holds_refresh_until_retry_after(
     assert "in 4m" in (snapshot.unavailable_reason or ""), snapshot.unavailable_reason
     assert any("Rate limited" in line for line in render_account_usage_lines(snapshot))
     # The failed fetch must not blank the gauge the picker was showing.
-    assert cache.cached_account_usage("anthropic") is good
+    assert cache.cached_account_usage("vendora") is good
 
-    key = cache._key("anthropic")
+    key = cache._key("vendora")
     now = time.monotonic()
     assert cache._claim_refresh(key, now + 130) is False, (
         "a re-poll inside retry-after would restart the provider's penalty clock"
@@ -96,22 +96,22 @@ def test_anthropic_429_reports_rate_limit_and_holds_refresh_until_retry_after(
     assert cache._claim_refresh(key, now + 300) is True
 
 
-def test_anthropic_429_retry_after_accepts_http_date_and_defaults_when_absent(
+def test_vendora_429_retry_after_accepts_http_date_and_defaults_when_absent(
     monkeypatch,
 ):
     future = email.utils.format_datetime(datetime.now(UTC) + timedelta(seconds=300))
     _fake_429(monkeypatch, future)
-    snapshot = fetch_account_usage("anthropic", api_key=_FAKE_OAUTH)
+    snapshot = fetch_account_usage("vendora", api_key=_FAKE_OAUTH)
     assert snapshot is not None and "Rate limited" in (
         snapshot.unavailable_reason or ""
     )
-    key = cache._key("anthropic")
+    key = cache._key("vendora")
     now = time.monotonic()
     assert cache._claim_refresh(key, now + 240) is False
 
     cache._rate_limited_until.clear()  # independent response with no prior deadline
     _fake_429(monkeypatch, None)
-    snapshot = fetch_account_usage("anthropic", api_key=_FAKE_OAUTH)
+    snapshot = fetch_account_usage("vendora", api_key=_FAKE_OAUTH)
     assert snapshot is not None and "Rate limited" in (
         snapshot.unavailable_reason or ""
     )
@@ -122,9 +122,9 @@ def test_anthropic_429_retry_after_accepts_http_date_and_defaults_when_absent(
     assert cache._claim_refresh(key, now + 130) is True
 
 
-def test_anthropic_non_429_errors_still_return_none(monkeypatch):
+def test_vendora_non_429_errors_still_return_none(monkeypatch):
     _fake_429(monkeypatch, "288", status=500)
-    assert fetch_account_usage("anthropic", api_key=_FAKE_OAUTH) is None
+    assert fetch_account_usage("vendora", api_key=_FAKE_OAUTH) is None
     assert getattr(cache, "_rate_limited_until", {}) == {}
 
 
@@ -133,45 +133,45 @@ def test_per_credential_429_blocks_both_the_account_and_the_legacy_slot(monkeypa
     background claims use (the native endpoint and identity), for the whole retry-after."""
     _fake_429(monkeypatch, "600")
     snapshot = fetch_account_usage(
-        "anthropic", base_url="https://api.anthropic.com", api_key=_FAKE_OAUTH,
+        "vendora", base_url="https://api.vendora.com", api_key=_FAKE_OAUTH,
         identity_id="acct-1",
     )
     assert snapshot is not None and "Rate limited" in (
         snapshot.unavailable_reason or ""
     )
     now = time.monotonic()
-    assert cache._claim_refresh(cache._key("anthropic", "acct-1"), now + 130) is False
-    assert cache._claim_refresh(cache._key("anthropic"), now + 130) is False
-    assert cache._claim_refresh(cache._key("anthropic", "acct-1"), now + 610) is True
+    assert cache._claim_refresh(cache._key("vendora", "acct-1"), now + 130) is False
+    assert cache._claim_refresh(cache._key("vendora"), now + 130) is False
+    assert cache._claim_refresh(cache._key("vendora", "acct-1"), now + 610) is True
 
-def test_openrouter_quota_429_is_not_a_successful_credits_only_read(monkeypatch):
+def test_vendorc_quota_429_is_not_a_successful_credits_only_read(monkeypatch):
     def response(_client, url, headers):
         return httpx.Response(429 if url.endswith("/key") else 200, request=httpx.Request("GET", url),
                               headers={"retry-after": "600"}, json={"data": {"total_credits": 10}})
 
     monkeypatch.setattr(httpx.Client, "get", response)
-    snapshot = fetch_account_usage("openrouter", api_key="fake-key", base_url="https://usage.invalid")
+    snapshot = fetch_account_usage("vendorc", api_key="fake-key", base_url="https://usage.invalid")
     assert snapshot is not None and "Rate limited" in (snapshot.unavailable_reason or "")
-    assert not cache._claim_refresh(cache._key("openrouter", base_url="https://usage.invalid"), time.monotonic() + 590)
-    assert cache._claim_refresh(cache._key("openrouter"), time.monotonic() + 590)
+    assert not cache._claim_refresh(cache._key("vendorc", base_url="https://usage.invalid"), time.monotonic() + 590)
+    assert cache._claim_refresh(cache._key("vendorc"), time.monotonic() + 590)
 
 
 def test_shorter_response_cannot_shorten_outstanding_deadline():
-    cache.note_rate_limited("anthropic", 600, identity_id="A")
-    cache.note_rate_limited("anthropic", 120, identity_id="B")
+    cache.note_rate_limited("vendora", 600, identity_id="A")
+    cache.note_rate_limited("vendora", 120, identity_id="B")
     now = time.monotonic() + 240
-    assert not cache._claim_refresh(cache._key("anthropic"), now)
-    assert cache._claim_refresh(cache._key("anthropic", "B"), now)
+    assert not cache._claim_refresh(cache._key("vendora"), now)
+    assert cache._claim_refresh(cache._key("vendora", "B"), now)
 
 
 @pytest.mark.parametrize("delay", ["99999999999999", "1e999"])
 def test_unrepresentable_retry_after_uses_normal_cooldown(monkeypatch, delay):
     _fake_429(monkeypatch, delay)
-    snapshot = fetch_account_usage("anthropic", api_key=_FAKE_OAUTH)
+    snapshot = fetch_account_usage("vendora", api_key=_FAKE_OAUTH)
     assert snapshot is not None and "Rate limited" in (snapshot.unavailable_reason or "")
     now = time.monotonic()
-    assert not cache._claim_refresh(cache._key("anthropic"), now + 60)
-    assert cache._claim_refresh(cache._key("anthropic"), now + 130)
+    assert not cache._claim_refresh(cache._key("vendora"), now + 60)
+    assert cache._claim_refresh(cache._key("vendora"), now + 130)
 
 
 def test_broken_worker_does_not_strand_the_remaining_accounts(monkeypatch):
@@ -179,9 +179,9 @@ def test_broken_worker_does_not_strand_the_remaining_accounts(monkeypatch):
         raise RuntimeError("worker failed")
 
     monkeypatch.setattr("agent.account_usage.fetch_account_usage", broken)
-    requests = [{"provider": "anthropic", "identity_id": name, "api_key": name} for name in ("A", "B")]
+    requests = [{"provider": "vendora", "identity_id": name, "api_key": name} for name in ("A", "B")]
     for request in requests:
-        assert cache._claim_refresh(cache._key("anthropic", request["identity_id"]), time.monotonic())
+        assert cache._claim_refresh(cache._key("vendora", request["identity_id"]), time.monotonic())
     with pytest.raises(RuntimeError, match="worker failed"):
         cache._refresh_entries(requests)
     assert not cache._inflight
@@ -195,8 +195,8 @@ def test_rotated_usage_failure_belongs_only_to_the_final_request(monkeypatch, st
     current = [a]
     calls = []
     monkeypatch.setattr(cache, "_login_id", lambda slug: cache._token_identity(slug, current[0]))
-    monkeypatch.setattr(usage, "resolve_anthropic_token", lambda: a)
-    monkeypatch.setattr(usage, "_refresh_anthropic_usage_token", lambda _: b)
+    monkeypatch.setattr(usage, "resolve_vendora_token", lambda: a)
+    monkeypatch.setattr(usage, "_refresh_vendora_usage_token", lambda _: b)
 
     def request(token):
         calls.append(token[-1])
@@ -205,16 +205,16 @@ def test_rotated_usage_failure_belongs_only_to_the_final_request(monkeypatch, st
         current[0] = b
         return _429Client("600", 401 if token == a else status).get("https://usage.invalid")
 
-    monkeypatch.setattr(usage, "_get_anthropic_usage_payload", request)
-    good = fetch_account_usage("anthropic", api_key=b)
-    for worker in cache.refresh_account_usage_async(["anthropic"]):
+    monkeypatch.setattr(usage, "_get_vendora_usage_payload", request)
+    good = fetch_account_usage("vendora", api_key=b)
+    for worker in cache.refresh_account_usage_async(["vendora"]):
         worker.join(10)
     assert calls == ["B", "A", "B"]
-    dated = cache.last_known_account_usage("anthropic", cache.cached_account_usage("anthropic"))
+    dated = cache.last_known_account_usage("vendora", cache.cached_account_usage("vendora"))
     assert dated and dated.snapshot is good and dated.snapshot.windows[0].used_percent == 23
     assert dated.reason == ("throttled" if status == 429 else "failed")
-    assert cache.refresh_account_usage_async(["anthropic"]) == []
-    first = cache._key("anthropic", cache._token_identity("anthropic", a))
+    assert cache.refresh_account_usage_async(["vendora"]) == []
+    first = cache._key("vendora", cache._token_identity("vendora", a))
     assert first not in cache._failed and first not in cache._rate_limited_until
     assert cache._claim_refresh(first, time.monotonic() + 130)
 
@@ -224,11 +224,11 @@ def test_pre_request_refresh_direct_read_throttles_new_login_not_an_ambiguous_sl
 
     fresh = _FAKE_OAUTH + "B"
     monkeypatch.setattr(cache, "_login_id", lambda _: cache._AMBIGUOUS)
-    monkeypatch.setattr(usage, "resolve_anthropic_token", lambda: fresh)
+    monkeypatch.setattr(usage, "resolve_vendora_token", lambda: fresh)
     _fake_429(monkeypatch, "600")
-    result = fetch_account_usage("anthropic")
+    result = fetch_account_usage("vendora")
     assert result and not result.windows and fresh not in repr(result)
-    key = cache._key("anthropic", cache._token_identity("anthropic", fresh))
+    key = cache._key("vendora", cache._token_identity("vendora", fresh))
     assert key in cache._failed and not cache._claim_refresh(key, time.monotonic() + 590)
-    assert cache._claim_refresh(cache._key("anthropic", "unrelated"), time.monotonic())
+    assert cache._claim_refresh(cache._key("vendora", "unrelated"), time.monotonic())
     assert fresh not in repr(cache._rate_limited_until)

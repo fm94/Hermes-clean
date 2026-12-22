@@ -10,7 +10,7 @@ from hermes_cli.config import DEFAULT_CONFIG
 
 
 def _agent():
-    return SimpleNamespace(model="m", provider="openrouter", api_mode="chat_completions", quiet_mode=True)
+    return SimpleNamespace(model="m", provider="vendorc", api_mode="chat_completions", quiet_mode=True)
 
 
 @pytest.mark.parametrize(

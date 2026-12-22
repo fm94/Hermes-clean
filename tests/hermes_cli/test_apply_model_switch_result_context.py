@@ -66,7 +66,7 @@ def test_picker_path_uses_provider_aware_context_on_codex(monkeypatch):
     result = ModelSwitchResult(
         success=True,
         new_model="gpt-5.5",
-        target_provider="openai-codex",
+        target_provider="vendorac",
         provider_changed=True,
         api_key="",
         base_url="https://chatgpt.com/backend-api/codex",

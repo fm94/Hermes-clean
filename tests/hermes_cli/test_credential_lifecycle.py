@@ -21,7 +21,7 @@ client = TestClient(app)
 HEADERS = {"X-Hermes-Session-Token": _SESSION_TOKEN}
 
 # Runtime-constructed fake credentials (never literal key-shaped strings).
-FAKE_ZAI_KEY = "zk-" + "a" * 24
+FAKE_VENDORBL_KEY = "zk-" + "a" * 24
 FAKE_OAUTH_TOKEN = "oa-" + "b" * 24
 NEW_KEY = "zk-" + "c" * 24
 
@@ -57,17 +57,17 @@ def _read_auth(home):
     return json.loads(home.joinpath("auth.json").read_text(encoding="utf-8"))
 
 
-def _zai_pool_fixture():
+def _vendorbl_pool_fixture():
     """One env-seeded API-key entry plus one OAuth entry for the same provider."""
     return {
-        "zai": [
+        "vendorbl": [
             {
                 "id": "e1",
                 "label": "env",
                 "auth_type": "api_key",
                 "priority": 0,
-                "source": "env:ZAI_API_KEY",
-                "access_token": FAKE_ZAI_KEY,
+                "source": "env:VENDORBL_API_KEY",
+                "access_token": FAKE_VENDORBL_KEY,
             },
             {
                 "id": "o1",
@@ -90,20 +90,20 @@ def _zai_pool_fixture():
 
 
 def test_delete_clears_provider_models_cache(hermes_home):
-    _write_env(hermes_home, ZAI_API_KEY=FAKE_ZAI_KEY)
-    _write_auth(hermes_home, {"zai": [_zai_pool_fixture()["zai"][0]]})
+    _write_env(hermes_home, VENDORBL_API_KEY=FAKE_VENDORBL_KEY)
+    _write_auth(hermes_home, {"vendorbl": [_vendorbl_pool_fixture()["vendorbl"][0]]})
     cache_path = hermes_home / "provider_models_cache.json"
     cache_path.write_text(
-        json.dumps({"zai": {"models": ["glm-5"], "ts": 0}}), encoding="utf-8"
+        json.dumps({"vendorbl": {"models": ["vendoraj-5"], "ts": 0}}), encoding="utf-8"
     )
 
     resp = client.request(
-        "DELETE", "/api/env", json={"key": "ZAI_API_KEY"}, headers=HEADERS
+        "DELETE", "/api/env", json={"key": "VENDORBL_API_KEY"}, headers=HEADERS
     )
     assert resp.status_code == 200
     if cache_path.exists():
         cache = json.loads(cache_path.read_text(encoding="utf-8"))
-        assert "zai" not in cache
+        assert "vendorbl" not in cache
 
 
 # ---------------------------------------------------------------------------
@@ -152,10 +152,10 @@ def test_update_rotates_config_yaml_model_mirror(hermes_home):
 # ---------------------------------------------------------------------------
 
 
-# OpenCode Go is a registered api_key provider with api_key_env_vars containing
-# the single env var OPENCODE_GO_API_KEY — exercising the exact reproducer
-# from issue #96058 (Ubuntu 24.04, openai_sdk 2.24.0, provider=opencode-go).
-OPENCODE_KEY_NEW = "ocg-" + "e" * 28
+# Vendorv Go is a registered api_key provider with api_key_env_vars containing
+# the single env var VENDORV_GO_API_KEY — exercising the exact reproducer
+# from issue #96058 (Ubuntu 24.04, openai_sdk 2.24.0, provider=vendorv-go).
+VENDORV_KEY_NEW = "ocg-" + "e" * 28
 
 
 def test_put_api_env_materializes_credential_pool_entry(hermes_home):
@@ -163,7 +163,7 @@ def test_put_api_env_materializes_credential_pool_entry(hermes_home):
 
     Pre-fix: save_provider_env_credential only mutated .env. The live pool
     kept authenticating with a stale higher-precedence config.yaml mirror or
-    the old cached credential until a separate ``hermes auth add opencode-go``
+    the old cached credential until a separate ``hermes auth add vendorv-go``
     ran. auth.json mtime was unchanged before/after Save (#96058).
 
     Post-fix: the same PUT /api/env call must also materialize an entry under
@@ -177,51 +177,51 @@ def test_put_api_env_materializes_credential_pool_entry(hermes_home):
 
     resp = client.put(
         "/api/env",
-        json={"key": "OPENCODE_GO_API_KEY", "value": OPENCODE_KEY_NEW},
+        json={"key": "VENDORV_GO_API_KEY", "value": VENDORV_KEY_NEW},
         headers=HEADERS,
     )
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body.get("ok") is True
-    assert body.get("key") == "OPENCODE_GO_API_KEY"
+    assert body.get("key") == "VENDORV_GO_API_KEY"
 
-    # auth.json must now have a credential_pool entry for opencode-go. The
-    # exact source string lives in source="env:OPENCODE_GO_API_KEY" — env
+    # auth.json must now have a credential_pool entry for vendorv-go. The
+    # exact source string lives in source="env:VENDORV_GO_API_KEY" — env
     # sources are sanitized on disk (the raw token is replaced with a
     # fingerprint; the canonical secret lives in .env and gets re-hydrated by
     # load_pool() on each read). The critical observable is: load_pool() on
     # the next call returns an in-memory entry carrying the just-saved token.
     auth = _read_auth(hermes_home)
     pool = auth.get("credential_pool", {})
-    assert "opencode-go" in pool, (
+    assert "vendorv-go" in pool, (
         "PUT /api/env did not materialize a credential_pool entry for "
-        "opencode-go (#96058)"
+        "vendorv-go (#96058)"
     )
-    entries = pool["opencode-go"]
+    entries = pool["vendorv-go"]
     assert isinstance(entries, list) and entries, pool
     matched_disk = [
         e for e in entries
         if isinstance(e.get("source"), str)
-        and e["source"] == "env:OPENCODE_GO_API_KEY"
+        and e["source"] == "env:VENDORV_GO_API_KEY"
     ]
     assert matched_disk, (
-        f"credential_pool.opencode-go env-seeded reference missing on disk; "
+        f"credential_pool.vendorv-go env-seeded reference missing on disk; "
         f"got {entries!r}"
     )
     # And: a fresh load_pool() must surface the just-saved token to the
     # runtime. This is the actual end-to-end contract — anything weaker
     # means the OpenAI client will 401 because it never receives the new key.
     from agent.credential_pool import load_pool
-    pool_obj = load_pool("opencode-go")
+    pool_obj = load_pool("vendorv-go")
     runtime_entries = pool_obj.entries()
     matched_runtime = [
         e for e in runtime_entries
-        if e.access_token == OPENCODE_KEY_NEW
+        if e.access_token == VENDORV_KEY_NEW
         and isinstance(e.source, str)
-        and e.source == "env:OPENCODE_GO_API_KEY"
+        and e.source == "env:VENDORV_GO_API_KEY"
     ]
     assert matched_runtime, (
-        "load_pool('opencode-go') did not surface the just-saved token; "
+        "load_pool('vendorv-go') did not surface the just-saved token; "
         "the live runtime will keep 401'ing (#96058). "
         f"Got sources: {[e.source for e in runtime_entries]!r}"
     )
@@ -320,8 +320,8 @@ def test_scrub_never_touches_providers_base_url_alias(hermes_home):
 # the provider's own api_key_env_vars) but _row used to drop it, so a card's
 # own first credential arrived with provider_primary=None and the grouping
 # fell back to the first non-advanced key var — which, for a profile-shared
-# credential contributed by peer providers (DASHSCOPE_API_KEY is index >= 1
-# of alibaba-coding-plan-cn), could be a FOREIGN tier's key.
+# credential contributed by peer providers (VENDORAH_API_KEY is index >= 1
+# of vendorap-coding-plan-cn), could be a FOREIGN tier's key.
 
 
 def test_get_api_env_passes_provider_primary_through(hermes_home):
@@ -331,14 +331,14 @@ def test_get_api_env_passes_provider_primary_through(hermes_home):
     env = resp.json()
 
     # The CN Coding Plan card: its own key is its primary; the shared
-    # DASHSCOPE_API_KEY alias joins the card marked primary=False.
-    assert env["ALIBABA_CODING_PLAN_CN_API_KEY"]["provider_primary"] is True
-    dashscope = env["DASHSCOPE_API_KEY"]["provider_profiles"]
+    # VENDORAH_API_KEY alias joins the card marked primary=False.
+    assert env["VENDORAP_CODING_PLAN_CN_API_KEY"]["provider_primary"] is True
+    vendorah = env["VENDORAH_API_KEY"]["provider_profiles"]
     cn_profile = next(
-        p for p in dashscope if p["provider"] == "alibaba-coding-plan-cn"
+        p for p in vendorah if p["provider"] == "vendorap-coding-plan-cn"
     )
     assert cn_profile["primary"] is False, (
-        "DASHSCOPE_API_KEY is a fallback alias for alibaba-coding-plan-cn; "
+        "VENDORAH_API_KEY is a fallback alias for vendorap-coding-plan-cn; "
         "marking it primary would re-point the card's main field away from "
-        "ALIBABA_CODING_PLAN_CN_API_KEY"
+        "VENDORAP_CODING_PLAN_CN_API_KEY"
     )

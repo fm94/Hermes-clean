@@ -79,8 +79,8 @@ def _fake(*parts: str) -> str:
 
 
 PLANTED = {
-    "openrouter": _fake("sk-or-", "v1-", "0123456789abcdef" * 4),
-    "anthropic": _fake("sk-ant-", "api03-", "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789" * 2, "-AbCdEfAA"),
+    "vendorc": _fake("sk-or-", "v1-", "0123456789abcdef" * 4),
+    "vendora": _fake("sk-ant-", "api03-", "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789" * 2, "-AbCdEfAA"),
     "openai_proj": _fake("sk-", "proj-", "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfGhIjKl"),
     "github": _fake("gh", "p_", "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"),
     "aws": _fake("AKIA", "IOSFODNN7EXAMPLQ"),
@@ -96,8 +96,8 @@ PLANTED = {
 def _planted_log(marker: str) -> str:
     s = PLANTED
     return "\n".join([
-        f"{marker} plain openrouter {s['openrouter']}",
-        f"{marker} Authorization: Bearer {s['anthropic']}",
+        f"{marker} plain vendorc {s['vendorc']}",
+        f"{marker} Authorization: Bearer {s['vendora']}",
         f'{marker} json {{"api_key": "{s["openai_proj"]}", "token": "{s["github"]}"}}',
         f"{marker} aws_access_key_id={s['aws']}",
         f"{marker} slack {s['slack']}",
@@ -125,7 +125,7 @@ def test_system_page_share_of_a_secondary_profile_leaks_no_planted_secret(
     for name in ("agent.log", "errors.log", "gateway.log"):
         (work / "logs" / name).write_text(_planted_log(f"WORKPROFILE {name}"))
     (work / ".env").write_text(
-        f"OPENROUTER_API_KEY={PLANTED['openrouter']}\nANTHROPIC_API_KEY={PLANTED['anthropic']}\n"
+        f"VENDORC_API_KEY={PLANTED['vendorc']}\nVENDORA_API_KEY={PLANTED['vendora']}\n"
         f"TELEGRAM_BOT_TOKEN={PLANTED['telegram']}\nGITHUB_TOKEN={PLANTED['github']}\n")
     (work / "config.yaml").write_text(
         "model:\n  provider: custom\n  base_url: https://api.example/v1\n"

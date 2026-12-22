@@ -72,7 +72,7 @@ def merge_preflight_compression_warning(
         return
 
     # Fall back to the agent's custom providers: without them the shrink warning used the
-    # hardcoded catalog (e.g. "qwen" → 131072) even when the provider declared 1M.
+    # hardcoded catalog (e.g. "vendorag" → 131072) even when the provider declared 1M.
     if custom_providers is None:
         custom_providers = getattr(agent, "_custom_providers", None)
 

@@ -29,7 +29,7 @@ def _local_parent(**kwargs):
 
 
 def test_a_finished_local_turn_leaves_a_capture_and_the_prediction_extends_its_prefix(provider):
-    parent = _local_parent(model="anthropic/claude-sonnet-4")
+    parent = _local_parent(model="vendora/vendorb-sonnet-4")
     _run_parent_turn(parent, provider)
     parent_last = provider.requests[-1]
     capture = take_capture(parent)
@@ -116,7 +116,7 @@ def test_a_provider_that_reports_no_cache_gets_no_request(provider):
 
 
 @pytest.mark.parametrize("base_url", [
-    "http://127.0.0.1:18434/v1", "http://192.168.1.20:8000/v1", "http://ollama:11434/v1",
+    "http://127.0.0.1:18434/v1", "http://192.168.1.20:8000/v1", "http://vendorx:11434/v1",
 ])
 def test_a_model_on_a_local_server_gets_no_request(provider, base_url):
     """A local server answers a conversation from one slot or queue. The prediction would hold it
@@ -129,7 +129,7 @@ def test_a_model_on_a_local_server_gets_no_request(provider, base_url):
 
 def test_a_provider_that_declares_its_cache_keeps_the_request_on_a_local_address(provider, monkeypatch):
     """An external process is addressed locally while the cache behind it is the hosted API's."""
-    monkeypatch.setattr(prompt_suggestion, "declared_cache_spec", lambda provider, base_url="": "anthropic_spec")
+    monkeypatch.setattr(prompt_suggestion, "declared_cache_spec", lambda provider, base_url="": "vendora_spec")
     parent = _local_parent()
     parent.base_url = "http://127.0.0.1:18434/v1"
     _run_parent_turn(parent, provider)
@@ -204,7 +204,7 @@ _FORK = {"api_mode": "codex_responses", "base_url": "https://api.openai.com/v1"}
     ("api.openai.com Responses, a GPT-6 model that reasoned harder", {}, {}, True),
     ("no effort chosen: the model's default is above low", {}, {"reasoning": {"summary": "auto"}}, True),
     ("chat completions: no cache-safe way", {"api_mode": "chat_completions"}, {}, False),
-    ("a Responses proxy, not api.openai.com", {"base_url": "https://openrouter.ai/api/v1"}, {}, False),
+    ("a Responses proxy, not api.openai.com", {"base_url": "https://vendorc.ai/api/v1"}, {}, False),
     ("GPT-5.5 takes no configuration_update", {}, {"model": "gpt-5.5"}, False),
     ("already low", {}, {"reasoning": {"effort": "low"}}, False),
     ("reasoning off", {}, {"reasoning": None}, False),

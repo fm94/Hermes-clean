@@ -2,7 +2,7 @@ name: Bootstrap installer build
 
 # Hand-dispatched, signed builds of the Tauri bootstrap installer
 # (apps/bootstrap-installer, "Hermes-Setup"): Windows x64 exe signed with
-# Azure Trusted Signing, macOS arm64 dmg signed with the Developer ID cert and
+# Vendorp Trusted Signing, macOS arm64 dmg signed with the Developer ID cert and
 # notarized. Uploaded as run artifacts only; nothing is published.
 #
 # No caches of any kind: no actions/cache, no setup-pm cache, and fresh
@@ -68,21 +68,21 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "$USERPROFILE/.cargo/bin" >> "$GITHUB_PATH"
 
-      - name: Require Azure signing vars
+      - name: Require Vendorp signing vars
         shell: bash
         env:
-          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VENDORP_SIGN_ENDPOINT: ${{ vars.VENDORP_SIGN_ENDPOINT }}
+          VENDORP_SIGN_ACCOUNT: ${{ vars.VENDORP_SIGN_ACCOUNT }}
+          VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
+          VENDORP_CLIENT_ID: ${{ vars.VENDORP_CLIENT_ID }}
+          VENDORP_TENANT_ID: ${{ vars.VENDORP_TENANT_ID }}
         run: |
           missing=()
-          for name in AZURE_SIGN_ENDPOINT AZURE_SIGN_ACCOUNT AZURE_SIGN_PROFILE AZURE_CLIENT_ID AZURE_TENANT_ID; do
+          for name in VENDORP_SIGN_ENDPOINT VENDORP_SIGN_ACCOUNT VENDORP_SIGN_PROFILE VENDORP_CLIENT_ID VENDORP_TENANT_ID; do
             [ -z "${!name}" ] && missing+=("$name")
           done
           if [ ${#missing[@]} -gt 0 ]; then
-            echo "::error::Azure Trusted Signing vars missing from release-signing: ${missing[*]}"
+            echo "::error::Vendorp Trusted Signing vars missing from release-signing: ${missing[*]}"
             exit 1
           fi
 
@@ -97,37 +97,37 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           cp "$exe" "$RUNNER_TEMP/out/Hermes-Setup.exe"
 
-      - name: Azure login (OIDC)
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+      - name: Vendorp login (OIDC)
+        uses: vendorp/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          client-id: ${{ vars.VENDORP_CLIENT_ID }}
+          tenant-id: ${{ vars.VENDORP_TENANT_ID }}
           allow-no-subscriptions: true
 
       - name: Mint federated token for the signing dlib
         shell: bash
         run: |
-          file="$RUNNER_TEMP/azure-federated-token"
+          file="$RUNNER_TEMP/vendorp-federated-token"
           mint() {
             curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://VendorpADTokenExchange" \
               | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
           }
           mint
           ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+          echo "VENDORP_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
 
-      - name: Sign (same Azure Trusted Signing path as the desktop MSIX)
+      - name: Sign (same Vendorp Trusted Signing path as the desktop MSIX)
         shell: bash
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-          AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          AZURE_TOKEN_CREDENTIALS: prod
+          VENDORP_SIGN_ENDPOINT: ${{ vars.VENDORP_SIGN_ENDPOINT }}
+          VENDORP_SIGN_ACCOUNT: ${{ vars.VENDORP_SIGN_ACCOUNT }}
+          VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
+          VENDORP_SIGN_PUBLISHER: ${{ vars.VENDORP_SIGN_PUBLISHER }}
+          VENDORP_CLIENT_ID: ${{ vars.VENDORP_CLIENT_ID }}
+          VENDORP_TENANT_ID: ${{ vars.VENDORP_TENANT_ID }}
+          VENDORP_TOKEN_CREDENTIALS: prod
         run: |
           pnpm install --frozen-lockfile --filter "{./apps/desktop}..."
           # shellcheck disable=SC2016 # JS template literal, not shell

@@ -1,17 +1,17 @@
 """Regression tests for #89886: part-level cache_control on role:tool messages
 must be suppressed on LiteLLM-style envelope routes.
 
-LiteLLM's OpenAI→Anthropic translation copies tool-message content parts
+LiteLLM's OpenAI→Vendora translation copies tool-message content parts
 verbatim, so a part-level ``cache_control`` lands at ``tool_result.content[0]``
-— a placement the Anthropic Messages schema rejects with a non-retryable
-HTTP 400 that kills the whole turn. OpenRouter relocates the marker correctly,
+— a placement the Vendora Messages schema rejects with a non-retryable
+HTTP 400 that kills the whole turn. Vendorc relocates the marker correctly,
 so the part-level form stays on for it.
 """
 
 import copy
 
 from agent.prompt_caching import (
-    apply_anthropic_cache_control,
+    apply_vendora_cache_control,
     build_prompt_cache_plan,
     envelope_tool_part_cache_markers_supported,
 )
@@ -61,9 +61,9 @@ class TestEnvelopeToolPartMarkerSuppression:
             "custom", "https://litellm-proxy.example.com/v1"
         )
 
-    def test_openrouter_route_stays_supported(self):
+    def test_vendorc_route_stays_supported(self):
         assert envelope_tool_part_cache_markers_supported(
-            "openrouter", "https://openrouter.ai/api/v1"
+            "vendorc", "https://vendorc.ai/api/v1"
         )
         # Lookalike names must not be swept in.
         assert envelope_tool_part_cache_markers_supported(
@@ -71,9 +71,9 @@ class TestEnvelopeToolPartMarkerSuppression:
         )
 
     def test_tool_message_not_marked_when_part_markers_off(self):
-        decorated = apply_anthropic_cache_control(
+        decorated = apply_vendora_cache_control(
             copy.deepcopy(_tool_history()),
-            native_anthropic=False,
+            native_vendora=False,
             tool_part_markers=False,
         )
         for tool_msg in _tool_messages(decorated):
@@ -84,9 +84,9 @@ class TestEnvelopeToolPartMarkerSuppression:
             assert isinstance(tool_msg.get("content"), str)
 
     def test_breakpoint_reallocates_to_non_tool_message(self):
-        decorated = apply_anthropic_cache_control(
+        decorated = apply_vendora_cache_control(
             copy.deepcopy(_tool_history()),
-            native_anthropic=False,
+            native_vendora=False,
             tool_part_markers=False,
         )
         non_tool_marked = [
@@ -97,9 +97,9 @@ class TestEnvelopeToolPartMarkerSuppression:
         ]
         assert non_tool_marked, "budget must reallocate, not vanish"
 
-    def test_openrouter_default_keeps_tool_part_marker(self):
-        decorated = apply_anthropic_cache_control(
-            copy.deepcopy(_tool_history()), native_anthropic=False
+    def test_vendorc_default_keeps_tool_part_marker(self):
+        decorated = apply_vendora_cache_control(
+            copy.deepcopy(_tool_history()), native_vendora=False
         )
         assert any(_has_part_marker(m) for m in _tool_messages(decorated))
 
@@ -107,19 +107,19 @@ class TestEnvelopeToolPartMarkerSuppression:
         plan = build_prompt_cache_plan(
             _tool_history(),
             [],
-            native_anthropic=False,
+            native_vendora=False,
             tool_part_markers=False,
         )
         for tool_msg in _tool_messages(plan.messages):
             assert "cache_control" not in tool_msg
             assert not _has_part_marker(tool_msg)
 
-    def test_native_anthropic_layout_unaffected(self):
+    def test_native_vendora_layout_unaffected(self):
         # Native layout relies on the adapter to relocate a top-level marker
         # onto the tool_result block; the flag must not interfere.
-        decorated = apply_anthropic_cache_control(
+        decorated = apply_vendora_cache_control(
             copy.deepcopy(_tool_history()),
-            native_anthropic=True,
+            native_vendora=True,
             tool_part_markers=False,
         )
         assert any(

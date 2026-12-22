@@ -55,7 +55,7 @@ def _stub_create_agent_runtime(monkeypatch, fake_agent_cls):
     ``_spawn_stream_agent -> _run_agent -> _create_agent -> AIAgent(...)`` wiring runs."""
     monkeypatch.setattr("run_agent.AIAgent", fake_agent_cls)
     monkeypatch.setattr("gateway.run._resolve_runtime_agent_kwargs", lambda: {
-        "provider": "openrouter", "api_key": "sk-test", "base_url": "https://openrouter.ai/api/v1",
+        "provider": "vendorc", "api_key": "sk-test", "base_url": "https://vendorc.ai/api/v1",
         "api_mode": "chat_completions"})
     monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "global/model")
     monkeypatch.setattr("gateway.run._load_gateway_config", dict)

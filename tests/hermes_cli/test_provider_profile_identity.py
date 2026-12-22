@@ -55,14 +55,14 @@ def test_alias_switch_carries_the_profiles_canonical_identity(install_profile):
     """`/model --provider <alias>` lands on the profile's own name (persisted config, credential and
     runtime lookups all key on it); a user-configured block for that name still wins over the profile."""
     install_profile("testgw", aliases=("testgw-alias",), base_url="https://gw.example.test/v1",
-                    env_var="TESTGW_API_KEY", api_mode="anthropic_messages")
+                    env_var="TESTGW_API_KEY", api_mode="vendora_messages")
 
     pdef = resolve_provider_full("testgw-alias", user_providers={}, custom_providers=[])
     assert (pdef.id, pdef.source) == ("testgw", "plugin-profile")
-    result = switch_model("test-model", current_provider="openrouter", current_model="m",
+    result = switch_model("test-model", current_provider="vendorc", current_model="m",
                           explicit_provider="testgw-alias", user_providers={}, custom_providers=[])
     assert result.success, result.error_message
-    assert (result.target_provider, result.api_mode, result.api_key) == ("testgw", "anthropic_messages", KEY)
+    assert (result.target_provider, result.api_mode, result.api_key) == ("testgw", "vendora_messages", KEY)
 
     user = {"testgw": {"name": "Configured", "base_url": "https://cfg.example.test/v1", "key_env": "TESTGW_API_KEY"}}
     assert resolve_provider_full("testgw-alias", user_providers=user).source == "user-config"
@@ -76,11 +76,11 @@ def test_runtime_endpoint_profile_is_a_known_provider_but_placeholders_are_not(i
 
     pdef = resolve_provider_full("mintgw", user_providers={}, custom_providers=[])
     assert (pdef.id, pdef.base_url, pdef.source) == ("mintgw", "", "plugin-profile")
-    result = switch_model("test-model", current_provider="openrouter", current_model="m",
+    result = switch_model("test-model", current_provider="vendorc", current_model="m",
                           explicit_provider="mintgw", user_providers={}, custom_providers=[])
     assert result.success, result.error_message
     assert (result.target_provider, result.api_key) == ("mintgw", KEY)
-    for placeholder in ("custom", "ollama", "custom:nope"):
+    for placeholder in ("custom", "vendorx", "custom:nope"):
         assert resolve_provider_full(placeholder, user_providers={}, custom_providers=[]) is None
 
 

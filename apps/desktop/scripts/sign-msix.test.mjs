@@ -6,7 +6,7 @@ import os from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { test, vi } from 'vitest'
 
-import { azureConfigFromEnv, azureSignFile, shouldSignFile } from './sign-msix.mjs'
+import { vendorpConfigFromEnv, vendorpSignFile, shouldSignFile } from './sign-msix.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -50,25 +50,25 @@ test('shouldSignFile rejects every non-package file the hook is asked to sign', 
   assert.equal(shouldSignFile(''), false)
 })
 
-test('azureConfigFromEnv composes the Azure signing config from the environment', () => {
+test('vendorpConfigFromEnv composes the Vendorp signing config from the environment', () => {
   assert.deepEqual(
-    azureConfigFromEnv({
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent',
-      AZURE_SIGN_PUBLISHER: 'CN=Nous Research Inc.'
+    vendorpConfigFromEnv({
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent',
+      VENDORP_SIGN_PUBLISHER: 'CN=Nous Research Inc.'
     }),
     {
-      type: 'azure',
-      endpoint: 'https://cus.codesigning.azure.net',
+      type: 'vendorp',
+      endpoint: 'https://cus.codesigning.vendorp.net',
       codeSigningAccountName: 'codesign2',
       certificateProfileName: 'hermesagent',
       publisherName: 'CN=Nous Research Inc.'
     }
   )
   // Missing vars stay undefined — the manager's ctor handles that.
-  assert.deepEqual(azureConfigFromEnv({}), {
-    type: 'azure',
+  assert.deepEqual(vendorpConfigFromEnv({}), {
+    type: 'vendorp',
     endpoint: undefined,
     codeSigningAccountName: undefined,
     certificateProfileName: undefined,
@@ -76,7 +76,7 @@ test('azureConfigFromEnv composes the Azure signing config from the environment'
   })
 })
 
-test('azureSignFile calls the real supplier through a prepared local toolset', async () => {
+test('vendorpSignFile calls the real supplier through a prepared local toolset', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sign-supplier-'))
   const lib = path.dirname(path.dirname(require.resolve('app-builder-lib')))
   const { VmManager } = await import(pathToFileURL(path.join(lib, 'dist/vm/vm.js')).href)
@@ -89,9 +89,9 @@ test('azureSignFile calls the real supplier through a prepared local toolset', a
   const kit = path.join(kits, process.arch === 'ia32' ? 'x86' : 'x64')
   fs.mkdirSync(kit, { recursive: true })
   const metadata = path.join(root, 'metadata.json')
-  for (const [name, value] of Object.entries({ AZURE_SIGN_ENDPOINT: 'https://test.invalid', AZURE_SIGN_ACCOUNT: 'account', AZURE_SIGN_PROFILE: 'profile', AZURE_SIGN_PUBLISHER: 'CN=Fixture' })) vi.stubEnv(name, value)
+  for (const [name, value] of Object.entries({ VENDORP_SIGN_ENDPOINT: 'https://test.invalid', VENDORP_SIGN_ACCOUNT: 'account', VENDORP_SIGN_PROFILE: 'profile', VENDORP_SIGN_PUBLISHER: 'CN=Fixture' })) vi.stubEnv(name, value)
   try {
-    await azureSignFile(path.join(root, 'fixture.msix'), {
+    await vendorpSignFile(path.join(root, 'fixture.msix'), {
       platformOptions: { sign: { type: 'signtool' } },
       config: { toolsets: { winCodeSign: { url: `file://${kits}` } } },
       buildResourcesDir: root,
@@ -101,7 +101,7 @@ test('azureSignFile calls the real supplier through a prepared local toolset', a
     assert.equal(calls.length, 1)
     assert.equal(calls[0].file, path.join(kit, 'signtool.exe'))
     assert.deepEqual(calls[0].args.slice(0, 7), ['sign', '/fd', 'SHA256', '/tr', 'http://timestamp.acs.microsoft.com', '/td', 'SHA256'])
-    assert.ok(calls[0].args[calls[0].args.indexOf('/dlib') + 1].endsWith('Azure.CodeSigning.Dlib.dll'))
+    assert.ok(calls[0].args[calls[0].args.indexOf('/dlib') + 1].endsWith('Vendorp.CodeSigning.Dlib.dll'))
     assert.ok(calls[0].args.at(-1).endsWith('fixture.msix'))
   } finally {
     execution.mockRestore(); vi.unstubAllEnvs()

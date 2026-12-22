@@ -82,7 +82,7 @@ def test_a_raising_refresh_hook_keeps_the_api_error_and_walks_the_fallback_chain
         verdict = settle_unrecovered_error(
             agent, api_error=err, classified=classify_api_error(err, provider=agent.provider), _retry=retry,
             status_code=400, error_msg=str(err), is_context_length_error=False, is_rate_limited=False,
-            _is_zai_coding_overload=False, _provider=agent.provider, _base=agent.base_url, _model="m",
+            _is_vendorbl_coding_overload=False, _provider=agent.provider, _base=agent.base_url, _model="m",
             messages=[], api_messages=[], api_kwargs={}, active_system_prompt="", conversation_history=None,
             approx_tokens=10, retry_count=0, max_retries=3, compression_attempts=0, api_call_count=1,
         )

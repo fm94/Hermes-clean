@@ -18,7 +18,7 @@ import pytest
 from agent import auxiliary_client as ac
 from agent.credential_pool import EXHAUSTED_TTL_429_SECONDS, CredentialPool, PooledCredential
 
-_BASE = "https://api.anthropic.com"
+_BASE = "https://api.vendora.com"
 
 _RATE_LIMIT_BODY = "Error code: 429 - {'error': {'message': 'Rate limit exceeded', 'code': 429}}"
 
@@ -51,7 +51,7 @@ class _StubPool:
         return self._next
 
 
-def _recover(monkeypatch, exc, provider="anthropic", failed_api_key="sk-failed"):
+def _recover(monkeypatch, exc, provider="vendora", failed_api_key="sk-failed"):
     pool = _StubPool()
     monkeypatch.setattr(ac, "load_pool", lambda _provider: pool)
     monkeypatch.setattr(ac, "_evict_cached_clients", lambda _provider: None)
@@ -73,7 +73,7 @@ def test_retry_after_header_sizes_the_bench_instead_of_the_blind_hour(monkeypatc
 
 def test_vendor_bucket_header_reaches_the_pool_window(monkeypatch):
     now = time.time()
-    headers = {"anthropic-ratelimit-requests-reset": "45s"}
+    headers = {"vendora-ratelimit-requests-reset": "45s"}
     recovered, pool = _recover(monkeypatch, _err(429, _RATE_LIMIT_BODY, headers=headers))
 
     assert recovered is True
@@ -128,12 +128,12 @@ def test_payment_and_auth_branches_keep_their_fallback_status(monkeypatch):
 
 def test_pool_entry_lands_with_the_reported_window_not_the_hour(monkeypatch):
     """End to end: the bench the pool derives is the provider's, measured on a real pool entry."""
-    pool = CredentialPool(provider="anthropic", entries=[
-        PooledCredential.from_dict("anthropic", {
+    pool = CredentialPool(provider="vendora", entries=[
+        PooledCredential.from_dict("vendora", {
             "id": "pref0000", "label": "subscription", "auth_type": "api_key",
             "priority": 0, "access_token": "sk-primary", "base_url": _BASE, "source": "manual",
         }),
-        PooledCredential.from_dict("anthropic", {
+        PooledCredential.from_dict("vendora", {
             "id": "spare00", "label": "spare", "auth_type": "api_key",
             "priority": 1, "access_token": "sk-spare", "base_url": _BASE, "source": "manual",
         }),
@@ -143,7 +143,7 @@ def test_pool_entry_lands_with_the_reported_window_not_the_hour(monkeypatch):
 
     now = time.time()
     exc = _err(429, _RATE_LIMIT_BODY, headers={"retry-after": "30"})
-    assert ac._recover_provider_pool("anthropic", exc, failed_api_key="sk-primary") is True
+    assert ac._recover_provider_pool("vendora", exc, failed_api_key="sk-primary") is True
 
     benched = next(e for e in pool.entries() if e.id == "pref0000")
     assert benched.last_status == "exhausted"
@@ -152,7 +152,7 @@ def test_pool_entry_lands_with_the_reported_window_not_the_hour(monkeypatch):
     assert pool.current() is not None and pool.current().id == "spare00"
 
 
-def _pool_entry(provider="anthropic", token="sk-primary"):
+def _pool_entry(provider="vendora", token="sk-primary"):
     """A two-entry pool so the rotation has somewhere healthy to land."""
     return CredentialPool(provider=provider, entries=[
         PooledCredential.from_dict(provider, {
@@ -175,7 +175,7 @@ def test_generic_body_message_does_not_hide_a_window_stated_beside_it(monkeypatc
     monkeypatch.setattr(ac, "load_pool", lambda _provider: pool)
     monkeypatch.setattr(ac, "_evict_cached_clients", lambda _provider: None)
 
-    assert ac._recover_provider_pool("anthropic", _err(429, "Error code: 429 - " + repr(body), body=body),
+    assert ac._recover_provider_pool("vendora", _err(429, "Error code: 429 - " + repr(body), body=body),
                                      failed_api_key="sk-primary") is True
 
     benched = next(e for e in pool.entries() if e.id == "pref0000")
@@ -194,13 +194,13 @@ def test_window_past_the_five_hundred_char_truncation_still_sizes_the_bench(monk
     monkeypatch.setattr(ac, "_evict_cached_clients", lambda _provider: None)
 
     exc = _err(429, "quota exhausted. " * 40 + "please retry after 90s")
-    assert ac._recover_provider_pool("anthropic", exc, failed_api_key="sk-primary") is True
+    assert ac._recover_provider_pool("vendora", exc, failed_api_key="sk-primary") is True
 
     benched = next(e for e in pool.entries() if e.id == "pref0000")
     assert benched.last_error_reset_at == pytest.approx(now + 90, abs=5)
 
 
-_ANTHROPIC_ACCOUNT_BODY = (
+_VENDORA_ACCOUNT_BODY = (
     "Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', "
     "'message': \"This request would exceed your account's rate limit.\"}}"
 )
@@ -216,8 +216,8 @@ def test_spent_account_four_twenty_nine_benches_for_its_reported_window(monkeypa
     monkeypatch.setattr(ac, "_evict_cached_clients", lambda _provider: None)
 
     now = time.time()
-    exc = _err(429, _ANTHROPIC_ACCOUNT_BODY, headers={"retry-after": "1543"})
-    assert ac._recover_provider_pool("anthropic", exc, failed_api_key="sk-primary") is True
+    exc = _err(429, _VENDORA_ACCOUNT_BODY, headers={"retry-after": "1543"})
+    assert ac._recover_provider_pool("vendora", exc, failed_api_key="sk-primary") is True
 
     benched = next(e for e in pool.entries() if e.id == "pref0000")
     reset_at = benched.last_error_reset_at
@@ -242,12 +242,12 @@ def test_open_window_four_twenty_nine_keeps_the_account_briefly_benched_only(mon
     now = time.time()
     # A per-bucket reset naming a long window must not override the open unified window.
     headers = {
-        "anthropic-ratelimit-unified-status": "allowed",
-        "anthropic-ratelimit-unified-5h-reset": _iso_later(3600),
-        "anthropic-ratelimit-requests-reset": _iso_later(1800),
+        "vendora-ratelimit-unified-status": "allowed",
+        "vendora-ratelimit-unified-5h-reset": _iso_later(3600),
+        "vendora-ratelimit-requests-reset": _iso_later(1800),
     }
-    exc = _err(429, _ANTHROPIC_ACCOUNT_BODY, headers=headers)
-    assert ac._recover_provider_pool("anthropic", exc, failed_api_key="sk-primary") is True
+    exc = _err(429, _VENDORA_ACCOUNT_BODY, headers=headers)
+    assert ac._recover_provider_pool("vendora", exc, failed_api_key="sk-primary") is True
 
     benched = next(e for e in pool.entries() if e.id == "pref0000")
     assert benched.last_error_reset_at is None

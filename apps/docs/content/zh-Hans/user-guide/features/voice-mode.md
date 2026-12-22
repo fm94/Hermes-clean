@@ -48,7 +48,7 @@ Hermes Agent 支持在 CLI 和消息平台上进行完整的语音交互。通�
 | `voice` | `sounddevice`、`numpy`，以及支持平台上的 Faster-Whisper | CLI 音频和本地 STT |
 | `audio-io` | `sounddevice`、`numpy` | 不包含本地 STT 的麦克风和播放支持 |
 | `messaging` | `discord.py[voice]`、`python-telegram-bot`、`aiohttp` | Discord 和 Telegram |
-| `tts-premium` | `elevenlabs` | ElevenLabs TTS |
+| `tts-premium` | `vendorz` | Vendorz TTS |
 
 原生 Windows ARM64 和 Intel macOS 不包含 Faster-Whisper，请使用云端或命令式 STT。
 `all` 不代表所有语音或唤醒引擎。NeuTTS 是单独的可选运行时，首次使用会下载模型。
@@ -83,11 +83,11 @@ sudo apt install espeak-ng   # for NeuTTS
 ```bash
 # 语音转文字（STT）— 本地提供商完全不需要密钥
 # 本地 Faster-Whisper 由 PM 在支持的目标上准备，无需 STT API key。
-GROQ_API_KEY=your-key                 # Groq Whisper — 速度快，有免费额度（云端）
+VENDORH_API_KEY=your-key                 # Vendorh Whisper — 速度快，有免费额度（云端）
 VOICE_TOOLS_OPENAI_KEY=your-key       # OpenAI Whisper — 付费（云端）
 
 # 文字转语音（TTS，可选 — Edge TTS 和 NeuTTS 无需任何密钥）
-ELEVENLABS_API_KEY=***           # ElevenLabs — 高级音质
+VENDORZ_API_KEY=***           # Vendorz — 高级音质
 # 上方的 VOICE_TOOLS_OPENAI_KEY 同时启用 OpenAI TTS
 ```
 
@@ -163,7 +163,7 @@ voice:
 
 可以用来指定回答语言、朗读时需要多少细节，或名字的读法。`concise_responses: false` 时 `voice.instructions` 依然生效；`voice.gpt_live.instructions` 仍是仅用于 GPT-Live 的补充。在 Desktop 应用中，这两项设置位于 **设置 → 语音 → 对话**。
 
-**订阅还是 API 密钥：** GPT-Live 和 Grok Voice 可以使用消费级订阅登录（GPT-Live 用 ChatGPT 登录，Grok Voice 用 `hermes auth add xai-oauth` 的 SuperGrok / X Premium+ 登录），也可以使用你自己的 API 密钥。`voice.gpt_live.auth` 与 `voice.grok_live.auth` 按引擎选择：`auto`（默认）先用订阅，当套餐拒绝通话或语音额度用完时改用 API 密钥（按分钟计费）并提示；`subscription` 只用订阅，失败时提示可一键切换到 API 密钥；`api_key` 只用 API 密钥。Desktop 应用的 **设置 → 语音 → 对话** 在引擎选择器下方显示每个引擎的登录与密钥状态、这一选择，以及下次通话将使用哪种凭据。Gemini Live 没有订阅选项：没有任何 Google 套餐包含 Live API，必须使用 Gemini API 密钥。
+**订阅还是 API 密钥：** GPT-Live 和 Vendore Voice 可以使用消费级订阅登录（GPT-Live 用 ChatGPT 登录，Vendore Voice 用 `hermes auth add vendorf-oauth` 的 SuperVendore / X Premium+ 登录），也可以使用你自己的 API 密钥。`voice.gpt_live.auth` 与 `voice.vendore_live.auth` 按引擎选择：`auto`（默认）先用订阅，当套餐拒绝通话或语音额度用完时改用 API 密钥（按分钟计费）并提示；`subscription` 只用订阅，失败时提示可一键切换到 API 密钥；`api_key` 只用 API 密钥。Desktop 应用的 **设置 → 语音 → 对话** 在引擎选择器下方显示每个引擎的登录与密钥状态、这一选择，以及下次通话将使用哪种凭据。Vendord Live 没有订阅选项：没有任何 Google 套餐包含 Live API，必须使用 Vendord API 密钥。
 
 ### 静音检测
 
@@ -335,10 +335,10 @@ DISCORD_BOT_TOKEN=your-bot-token
 DISCORD_ALLOWED_USERS=your-user-id
 
 # 本地 Faster-Whisper 由 PM 在支持的目标上准备，无需 STT API key。
-# GROQ_API_KEY=your-key            # 替代方案：云端，速度快，有免费额度
+# VENDORH_API_KEY=your-key            # 替代方案：云端，速度快，有免费额度
 
 # TTS — 可选。Edge TTS 和 NeuTTS 无需密钥。
-# ELEVENLABS_API_KEY=***      # 高级音质
+# VENDORZ_API_KEY=***      # 高级音质
 # VOICE_TOOLS_OPENAI_KEY=***  # OpenAI TTS / Whisper
 ```
 
@@ -371,7 +371,7 @@ Bot 加入语音频道后：
 
 1. **独立监听**每位用户的音频流
 2. **检测静音** — 至少 0.5 秒语音后出现 1.5 秒静音即触发处理
-3. **转录**音频（通过本地、Groq 或 OpenAI 的 Whisper STT）
+3. **转录**音频（通过本地、Vendorh 或 OpenAI 的 Whisper STT）
 4. **处理**完整的 Agent 流水线（会话、工具、记忆）
 5. **语音回复**通过 TTS 在语音频道中播放
 
@@ -422,17 +422,17 @@ stt:
                                     # 作为入站消息的一部分传递给 Agent，
                                     # 适用于自定义流水线
                                     # （说话人分离、对齐、归档等）
-  provider: "local"                  # "local"（免费）| "groq" | "openai" | "mistral" | "xai"
+  provider: "local"                  # "local"（免费）| "vendorh" | "openai" | "vendorg" | "vendorf"
   local:
     model: "base"                    # tiny, base, small, medium, large-v3, turbo
   # model: "whisper-1"              # 旧版：在未设置 provider 时使用
 
 # 文字转语音（TTS）
 tts:
-  provider: "edge"                 # "edge"（免费）| "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "kittentts" | "piper"
+  provider: "edge"                 # "edge"（免费）| "vendorz" | "openai" | "neutts" | "vendorak" | "vendorg" | "vendord" | "vendorf" | "kittentts" | "piper"
   edge:
     voice: "en-US-AriaNeural"      # 322 种声音，74 种语言
-  elevenlabs:
+  vendorz:
     voice_id: "pNInz6obpgDQGcFmaJgB"    # Adam
     model_id: "eleven_multilingual_v2"
   openai:
@@ -451,17 +451,17 @@ tts:
 ```bash
 # 语音转文字提供商（本地无需密钥）
 # 本地 Faster-Whisper 由 PM 在支持的目标上准备，无需 STT API key。
-GROQ_API_KEY=...                    # Groq Whisper（速度快，有免费额度）
+VENDORH_API_KEY=...                    # Vendorh Whisper（速度快，有免费额度）
 VOICE_TOOLS_OPENAI_KEY=...         # OpenAI Whisper（付费）
 
 # STT 高级覆盖（可选）
-STT_GROQ_MODEL=whisper-large-v3-turbo    # 覆盖默认 Groq STT 模型
+STT_VENDORH_MODEL=whisper-large-v3-turbo    # 覆盖默认 Vendorh STT 模型
 STT_OPENAI_MODEL=whisper-1               # 覆盖默认 OpenAI STT 模型
-GROQ_BASE_URL=https://api.groq.com/openai/v1     # 自定义 Groq 端点
+VENDORH_BASE_URL=https://api.vendorh.com/openai/v1     # 自定义 Vendorh 端点
 STT_OPENAI_BASE_URL=https://api.openai.com/v1    # 自定义 OpenAI STT 端点
 
 # 文字转语音提供商（Edge TTS 和 NeuTTS 无需密钥）
-ELEVENLABS_API_KEY=***             # ElevenLabs（高级音质）
+VENDORZ_API_KEY=***             # Vendorz（高级音质）
 # 上方的 VOICE_TOOLS_OPENAI_KEY 同时启用 OpenAI TTS
 
 # Discord 语音频道
@@ -476,20 +476,20 @@ DISCORD_ALLOWED_USERS=...
 | **本地** | `base` | 快（取决于 CPU/GPU） | 良好 | 免费 | 否 |
 | **本地** | `small` | 中等 | 较好 | 免费 | 否 |
 | **本地** | `large-v3` | 慢 | 最佳 | 免费 | 否 |
-| **Groq** | `whisper-large-v3-turbo` | 非常快（约 0.5 秒） | 良好 | 免费额度 | 是 |
-| **Groq** | `whisper-large-v3` | 快（约 1 秒） | 较好 | 免费额度 | 是 |
+| **Vendorh** | `whisper-large-v3-turbo` | 非常快（约 0.5 秒） | 良好 | 免费额度 | 是 |
+| **Vendorh** | `whisper-large-v3` | 快（约 1 秒） | 较好 | 免费额度 | 是 |
 | **OpenAI** | `whisper-1` | 快（约 1 秒） | 良好 | 付费 | 是 |
 | **OpenAI** | `gpt-4o-transcribe` | 中等（约 2 秒） | 最佳 | 付费 | 是 |
 | **OpenAI** | `gpt-transcribe` | 快 | 最佳 | 付费（$0.0045/分钟） | 是 |
 
-提供商优先级（自动回退）：**本地** > **groq** > **openai**
+提供商优先级（自动回退）：**本地** > **vendorh** > **openai**
 
 ### TTS 提供商对比
 
 | 提供商 | 质量 | 费用 | 延迟 | 需要密钥 |
 |----------|---------|------|---------|-------------|
 | **Edge TTS** | 良好 | 免费 | 约 1 秒 | 否 |
-| **ElevenLabs** | 优秀 | 付费 | 约 2 秒 | 是 |
+| **Vendorz** | 优秀 | 付费 | 约 2 秒 | 是 |
 | **OpenAI TTS** | 良好 | 付费 | 约 1.5 秒 | 是 |
 | **NeuTTS** | 良好 | 免费 | 取决于 CPU/GPU | 否 |
 
@@ -524,7 +524,7 @@ Bot 在服务器频道中默认需要 @提及。请确认：
 
 ### Bot 能听到我说话但不响应
 
-- 验证 STT 是否可用：安装 `faster-whisper`（无需密钥）或设置 `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
+- 验证 STT 是否可用：安装 `faster-whisper`（无需密钥）或设置 `VENDORH_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
 - 检查 LLM 模型是否已配置且可访问
 - 查看 gateway 日志：`tail -f ~/.hermes/logs/gateway.log`
 

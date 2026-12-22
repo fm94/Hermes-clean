@@ -1,6 +1,6 @@
 """A plugin whose Python dependencies PM published after this process booted loads without a restart.
 
-A platform plugin with new dependencies (Feishu: ``lark-oapi``) is installed into a NEW dependency
+A platform plugin with new dependencies (Vendorbd: ``lark-oapi``) is installed into a NEW dependency
 generation: at gateway start (credentials present, plugin missing) or while the gateway runs (Desktop /
 dashboard save, ``hermes plugins install``). Activation is a boot decision, so the gateway that did or saw
 the install kept importing its boot generation: discovery logged "restart Hermes" and the adapter failed

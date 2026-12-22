@@ -21,7 +21,7 @@ def _build_agent(model_cfg, custom_providers=None, model=None):
         from run_agent import AIAgent
 
         agent = AIAgent(
-            model=model or model_cfg.get("default") or "anthropic/claude-opus-4.6",
+            model=model or model_cfg.get("default") or "vendora/vendorb-opus-4.6",
             api_key="test-key-1234567890",
             base_url=base_url,
             quiet_mode=True,

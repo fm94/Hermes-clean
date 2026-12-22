@@ -34,13 +34,13 @@ moa:
     closed:
       enabled: true
       reference_models:
-        - provider: openrouter
-          model: anthropic/claude-opus-4.8
-        - provider: openrouter
+        - provider: vendorc
+          model: vendora/vendorb-opus-4.8
+        - provider: vendorc
           model: openai/gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -70,6 +70,6 @@ def test_create_populates_last_aggregator_slot(moa_config, monkeypatch):
     slot = facade.last_aggregator_slot
     assert slot is not None
     # The virtual preset name / "moa" must NOT leak into the priced slot.
-    assert slot["model"] == "anthropic/claude-opus-4.8"
-    assert slot["provider"] == "openrouter"
+    assert slot["model"] == "vendora/vendorb-opus-4.8"
+    assert slot["provider"] == "vendorc"
     assert slot["model"] != "closed"

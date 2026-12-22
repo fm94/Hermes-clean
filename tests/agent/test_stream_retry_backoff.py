@@ -37,13 +37,13 @@ def _agent(**kw):
 
 @pytest.mark.real_retry_backoff
 def test_transient_drops_retry_with_capped_exponential_backoff():
-    """Each reconnect waits 1s, 2s, 4s, 4s — including Anthropic SDK connection errors."""
-    anthropic = pytest.importorskip("anthropic")
+    """Each reconnect waits 1s, 2s, 4s, 4s — including Vendora SDK connection errors."""
+    vendora = pytest.importorskip("vendora")
 
     waits = []
     call = _bare_call(_agent())
-    req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
-    errors = [anthropic.APIConnectionError(request=req), httpx.ConnectError("reset"),
+    req = httpx.Request("POST", "https://api.vendora.com/v1/messages")
+    errors = [vendora.APIConnectionError(request=req), httpx.ConnectError("reset"),
               httpx.ReadError("reset"), httpx.RemoteProtocolError("closed")]
     with patch.object(cch, "_wait_stream_retry_backoff", lambda agent, delay: waits.append(delay) or True):
         for attempt, err in enumerate(errors):

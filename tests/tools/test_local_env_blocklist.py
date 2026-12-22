@@ -34,10 +34,10 @@ def _physical_repo_root(tmp_path: Path) -> Path:
 # policy examples, never the finished blocklist or a test-owned scrubber.
 STATIC_BLOCKED = """
 OPENAI_BASE_URL OPENAI_API_KEY OPENAI_API_BASE OPENAI_ORG_ID OPENAI_ORGANIZATION
-OPENROUTER_API_KEY ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_TOKEN LLM_MODEL
-VERTEX_CREDENTIALS_PATH GOOGLE_APPLICATION_CREDENTIALS AWS_BEARER_TOKEN_BEDROCK
-GOOGLE_API_KEY DEEPSEEK_API_KEY MISTRAL_API_KEY GROQ_API_KEY TOGETHER_API_KEY
-PERPLEXITY_API_KEY COHERE_API_KEY FIREWORKS_API_KEY XAI_API_KEY HELICONE_API_KEY
+VENDORC_API_KEY VENDORA_BASE_URL VENDORA_API_KEY VENDORA_TOKEN LLM_MODEL
+VENDORO_CREDENTIALS_PATH GOOGLE_APPLICATION_CREDENTIALS AWS_BEARER_TOKEN_VENDORN
+GOOGLE_API_KEY VENDORAD_API_KEY VENDORG_API_KEY VENDORH_API_KEY TOGETHER_API_KEY
+VENDORJ_API_KEY VENDORW_API_KEY VENDORK_API_KEY VENDORF_API_KEY HELICONE_API_KEY
 TELEGRAM_HOME_CHANNEL TELEGRAM_HOME_CHANNEL_NAME DISCORD_HOME_CHANNEL
 DISCORD_HOME_CHANNEL_NAME DISCORD_REQUIRE_MENTION DISCORD_FREE_RESPONSE_CHANNELS
 DISCORD_AUTO_THREAD SLACK_HOME_CHANNEL SLACK_HOME_CHANNEL_NAME SLACK_ALLOWED_USERS
@@ -61,7 +61,7 @@ HERMES_POOL_CLAIM_SECRET
 OPERATOR_ALLOWED = """
 AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE AWS_DEFAULT_REGION
 AWS_REGION AWS_SHARED_CREDENTIALS_FILE AWS_CONFIG_FILE AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN
-CLAUDE_CODE_OAUTH_TOKEN AUXILIARY_VISION_PROVIDER AUXILIARY_VISION_MODEL GATEWAY_RELAY_URL
+VENDORB_CODE_OAUTH_TOKEN AUXILIARY_VISION_PROVIDER AUXILIARY_VISION_MODEL GATEWAY_RELAY_URL
 GATEWAY_RELAY_PLATFORMS MY_APP_KEY MY_CUSTOM_VAR
 """.split()
 
@@ -82,7 +82,7 @@ def test_terminal_child_observes_declared_policy(child_env, monkeypatch):
     blocked.update(name for name, meta in OPTIONAL_ENV_VARS.items()
                    if meta.get("category") in {"tool", "messaging"}
                    or (meta.get("category") == "setting" and meta.get("password")))
-    blocked.discard("CLAUDE_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
+    blocked.discard("VENDORB_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
     for name in blocked | set(OPERATOR_ALLOWED):
         monkeypatch.setenv(name, "fake-" + name)
     before = dict(os.environ)
@@ -101,8 +101,8 @@ def test_terminal_child_observes_declared_policy(child_env, monkeypatch):
 # app secrets), declared in the gateway env-override table, a plugin manifest, or the policy's
 # own short list, none of them among the hand-written OPTIONAL_ENV_VARS entries.
 ADAPTER_SECRETS = """
-TEAMS_INCOMING_WEBHOOK_URL WHATSAPP_CLOUD_ACCESS_TOKEN WHATSAPP_CLOUD_APP_SECRET WHATSAPP_CLOUD_VERIFY_TOKEN WEIXIN_TOKEN
-YUANBAO_APP_SECRET FEISHU_ENCRYPT_KEY FEISHU_VERIFICATION_TOKEN TELEGRAM_WEBHOOK_SECRET
+TEAMS_INCOMING_WEBHOOK_URL WHATSAPP_CLOUD_ACCESS_TOKEN WHATSAPP_CLOUD_APP_SECRET WHATSAPP_CLOUD_VERIFY_TOKEN VENDORAY_TOKEN
+VENDORBE_APP_SECRET VENDORBD_ENCRYPT_KEY VENDORBD_VERIFICATION_TOKEN TELEGRAM_WEBHOOK_SECRET
 PHOTON_SIDECAR_TOKEN A2A_PUSH_SECRET TEAMS_GRAPH_ACCESS_TOKEN QQ_STT_API_KEY
 MSGRAPH_WEBHOOK_CLIENT_STATE MSGRAPH_CLIENT_SECRET
 """.split()
@@ -119,7 +119,7 @@ def test_adapter_and_provider_profile_secrets_never_reach_children(child_env, mo
     secrets = set(ADAPTER_SECRETS)
     # child_env's HERMES_HOME has no provider plugins, so these are the bundled profiles.
     secrets.update(name for profile in list_providers() for name in (profile.env_vars or ()))
-    secrets.discard("CLAUDE_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
+    secrets.discard("VENDORB_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
     for name in [*secrets, *OPERATOR_SECRETS]:
         monkeypatch.setenv(name, "fake-" + name)
     factories = {
@@ -1413,12 +1413,12 @@ class TestBlocklistCoverage:
         """Every api_key_env_var and base_url_env_var from PROVIDER_REGISTRY
         must appear in the blocklist — ensures no drift.
 
-        CLAUDE_CODE_OAUTH_TOKEN is the one deliberate exemption: it is owned
-        by the user's Claude Code install, not Hermes (#55878).
+        VENDORB_CODE_OAUTH_TOKEN is the one deliberate exemption: it is owned
+        by the user's Vendorb Code install, not Hermes (#55878).
         """
         from hermes_cli.auth import PROVIDER_REGISTRY
 
-        exempt = {"CLAUDE_CODE_OAUTH_TOKEN"}
+        exempt = {"VENDORB_CODE_OAUTH_TOKEN"}
         for pconfig in PROVIDER_REGISTRY.values():
             for var in pconfig.api_key_env_vars:
                 if var in exempt:
@@ -1458,25 +1458,25 @@ class TestBlocklistCoverage:
         )
 
 
-    def test_claude_code_oauth_token_is_inheritable(self):
-        """CLAUDE_CODE_OAUTH_TOKEN is owned by the user's Claude Code install
+    def test_vendorb_code_oauth_token_is_inheritable(self):
+        """VENDORB_CODE_OAUTH_TOKEN is owned by the user's Vendorb Code install
         (subscription OAuth), not a Hermes inference credential. Stripping it
-        made agent-spawned ``claude`` fall through to the shared Keychain /
-        ~/.claude credential store and clobber the user's interactive login
+        made agent-spawned ``vendorb`` fall through to the shared Keychain /
+        ~/.vendorb credential store and clobber the user's interactive login
         on auth failure (#55878). It must stay inheritable."""
-        assert "CLAUDE_CODE_OAUTH_TOKEN" not in _HERMES_PROVIDER_ENV_BLOCKLIST
+        assert "VENDORB_CODE_OAUTH_TOKEN" not in _HERMES_PROVIDER_ENV_BLOCKLIST
 
     def test_non_registry_provider_vars_are_in_blocklist(self):
         extras = {
             "GOOGLE_API_KEY",
-            "DEEPSEEK_API_KEY",
-            "MISTRAL_API_KEY",
-            "GROQ_API_KEY",
+            "VENDORAD_API_KEY",
+            "VENDORG_API_KEY",
+            "VENDORH_API_KEY",
             "TOGETHER_API_KEY",
-            "PERPLEXITY_API_KEY",
-            "COHERE_API_KEY",
-            "FIREWORKS_API_KEY",
-            "XAI_API_KEY",
+            "VENDORJ_API_KEY",
+            "VENDORW_API_KEY",
+            "VENDORK_API_KEY",
+            "VENDORF_API_KEY",
             "HELICONE_API_KEY",
         }
         assert extras.issubset(_HERMES_PROVIDER_ENV_BLOCKLIST)

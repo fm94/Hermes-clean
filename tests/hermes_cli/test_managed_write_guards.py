@@ -54,7 +54,7 @@ def test_toolset_toggle_refuses_managed_install(managed, _isolate_hermes_home):
 def test_toolset_provider_refuses_managed_install(managed, _isolate_hermes_home):
     client = _client()
     _assert_managed_refusal(
-        client.put("/api/tools/toolsets/web/provider", json={"provider": "Firecrawl"}))
+        client.put("/api/tools/toolsets/web/provider", json={"provider": "Vendoraa"}))
 
 
 def test_toolset_model_refuses_managed_install(managed, _isolate_hermes_home):

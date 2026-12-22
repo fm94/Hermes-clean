@@ -1,7 +1,7 @@
 """Regression coverage: the compaction summary role must alternate against
 TEMPLATE-VISIBLE neighbours, not literal list neighbours.
 
-Mistral-family chat templates (Devstral, Mistral Small 3.x, Magistral)
+Vendorg-family chat templates (Devstral, Vendorg Small 3.x, Magistral)
 enforce user/assistant alternation at render time but exempt the tool flow
 from the check: ``tool`` results and assistant messages carrying
 ``tool_calls`` are skipped. The summary-role selection previously keyed off
@@ -28,7 +28,7 @@ EVERY compaction, overflow or not.
 
 These tests pin the fix: neighbour roles for summary-role selection are
 computed by ``_template_visible_role`` (skipping the exempt tool flow), and
-the assembled output always satisfies the Mistral alternation check. The
+the assembled output always satisfies the Vendorg alternation check. The
 existing #52160 / #58753 forced-user guards must keep winning: their forced
 shapes (summary-user followed only by exempt messages) are alternation-safe.
 """
@@ -93,8 +93,8 @@ def _summary_rows(messages: list[dict]) -> list[dict]:
     ]
 
 
-def _mistral_alternation_ok(messages: list[dict]) -> bool:
-    """Replay the Mistral template's pre-flight alternation check: count
+def _vendorg_alternation_ok(messages: list[dict]) -> bool:
+    """Replay the Vendorg template's pre-flight alternation check: count
     only user and assistant-without-tool_calls messages; the counted
     sequence must go user, assistant, user, assistant, ..."""
     expect = "user"
@@ -151,12 +151,12 @@ class TestSummaryRoleAlternatesAgainstVisibleNeighbours:
         assert rows[0].get("role") == "assistant", (
             "REGRESSION: compaction summary emitted as role=user directly "
             "after a template-visible user turn (only exempt tool-flow "
-            "messages between). Mistral-strict templates reject the whole "
+            "messages between). Vendorg-strict templates reject the whole "
             "request with a Jinja alternation 500 and the stored session is "
             f"poisoned permanently. Got role={rows[0].get('role')!r}."
         )
 
-    def test_captured_shape_passes_mistral_alternation(self, compressor):
+    def test_captured_shape_passes_vendorg_alternation(self, compressor):
         c = compressor
         messages = [{"role": "user", "content": "run a full systems diagnostic"}]
         messages += _tool_turns(0, 30)
@@ -165,8 +165,8 @@ class TestSummaryRoleAlternatesAgainstVisibleNeighbours:
         with patch.object(c, "_generate_summary", return_value=mocked):
             out = c.compress(messages, current_tokens=90_000)
 
-        assert _mistral_alternation_ok(out), (
-            "Compressed transcript fails the Mistral template alternation "
+        assert _vendorg_alternation_ok(out), (
+            "Compressed transcript fails the Vendorg template alternation "
             "check. Visible-role sequence: "
             f"{[_template_visible_role(m) for m in out if _template_visible_role(m)]}"
         )
@@ -202,7 +202,7 @@ class TestSummaryRoleAlternatesAgainstVisibleNeighbours:
         # Merged into a template-exempt tail message: invisible to the
         # alternation check, summary content still delivered.
         assert _template_visible_role(rows[0]) is None
-        assert _mistral_alternation_ok(out)
+        assert _vendorg_alternation_ok(out)
 
 
 class TestForcedUserGuardsStillWin:
@@ -222,7 +222,7 @@ class TestForcedUserGuardsStillWin:
         rows = _summary_rows(out)
         assert len(rows) == 1
         assert rows[0].get("role") == "user"
-        assert _mistral_alternation_ok(out)
+        assert _vendorg_alternation_ok(out)
 
     def test_no_literal_consecutive_user_roles(self, compressor):
         """The pre-existing literal invariant still holds alongside the
@@ -243,8 +243,8 @@ class TestForcedUserGuardsStillWin:
     def test_decayed_head_with_leading_tool_rounds_before_user_opens_on_user(self, compressor):
         """#121880 path 2: with a system-only head (compress_start == 1 after protect_first_n
         decays), leading assistant(tool_calls)/tool rounds ahead of a kept user turn must be
-        folded into the summarized window so compressed[1] opens on role='user' (Gemini-valid)
-        while preserving Mistral template alternation and summarizing every pre-user tool round."""
+        folded into the summarized window so compressed[1] opens on role='user' (Vendord-valid)
+        while preserving Vendorg template alternation and summarizing every pre-user tool round."""
         c = compressor
         c.compression_count = 1  # protect_first_n decays -> system-only head
         messages = [
@@ -267,7 +267,7 @@ class TestForcedUserGuardsStillWin:
         assert out[0]["role"] == "system"
         assert out[1]["role"] == "user", [m.get("role") for m in out[:6]]
         assert "latest user follow-up" in str(out[1].get("content"))
-        assert _mistral_alternation_ok(out)
+        assert _vendorg_alternation_ok(out)
         # All 20 pre-user tool rounds were summarized rather than dropped silently.
         assert sum(1 for m in seen_window if m.get("role") == "tool") == 20
 
@@ -312,7 +312,7 @@ class TestForcedUserGuardsStillWin:
         assert out[1]["role"] == "user", [m.get("role") for m in out]
         assert "new ask" in str(out[1].get("content"))
         assert "internal" in (out[1].get("data_use") or ())
-        assert _mistral_alternation_ok(out)
+        assert _vendorg_alternation_ok(out)
 
     def test_stale_head_handoff_still_advances_window_past_pre_user_tool_rounds(self, compressor):
         """#121880: when the protected head contains a standalone handoff row that assembly

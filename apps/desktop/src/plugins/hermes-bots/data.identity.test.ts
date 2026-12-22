@@ -349,7 +349,7 @@ describe('needs-attention badge (#93091 item 3)', () => {
       return $botAttention.get().radar?.reason ?? null
     }
 
-    // The anthropic 401 shape observed on current main.
+    // The vendora 401 shape observed on current main.
     expect(
       reasonFor(
         'Error code: 401 - {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}'

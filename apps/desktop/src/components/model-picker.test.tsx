@@ -36,13 +36,13 @@ stubResizeObserver()
 stubMenuDomApis()
 
 const OPTIONS: ModelOptionsResult = {
-  model: 'Qwen3.6-27B-UD-Q4_K_XL',
+  model: 'Vendorag3.6-27B-UD-Q4_K_XL',
   provider: 'llamacpp',
   providers: [
     {
       slug: 'llamacpp',
       name: 'Local',
-      models: ['Qwen3.6-27B-UD-Q4_K_XL'],
+      models: ['Vendorag3.6-27B-UD-Q4_K_XL'],
       is_current: true,
       authenticated: true
     },
@@ -58,8 +58,8 @@ const OPTIONS: ModelOptionsResult = {
 const DOWNLOAD_JOB: LocalRuntimeJob = {
   job_id: 'dl1',
   kind: 'model-download',
-  target: 'Qwen3.8 Flash Next (UD-Q4_K_XL)',
-  model_id: 'qwen3.8-flash-next',
+  target: 'Vendorag3.8 Flash Next (UD-Q4_K_XL)',
+  model_id: 'vendorag3.8-flash-next',
   status: 'running',
   phase: 'downloading',
   detail: '',
@@ -85,7 +85,7 @@ function renderPicker(ui?: Partial<Parameters<typeof ModelPickerDialog>[0]>) {
     <QueryClientProvider client={client}>
       <I18nProvider>
         <ModelPickerDialog
-          currentModel="Qwen3.6-27B-UD-Q4_K_XL"
+          currentModel="Vendorag3.6-27B-UD-Q4_K_XL"
           currentProvider="llamacpp"
           onOpenChange={() => undefined}
           onSelect={() => undefined}
@@ -144,7 +144,7 @@ describe('persistent pooled usage in the dialog', () => {
     ]
 
     vi.mocked(requestModelOptions).mockResolvedValue({
-      providers: [{ models: ['gpt-test'], name: 'OpenAI Codex', slug: 'openai-codex', usage: { windows } }]
+      providers: [{ models: ['gpt-test'], name: 'Vendorac', slug: 'vendorac', usage: { windows } }]
     })
     renderPicker()
     const chip = await screen.findByText('9% left')
@@ -241,9 +241,9 @@ describe('ModelPickerDialog download rows', () => {
     setRuntimeJobs([DOWNLOAD_JOB])
     renderPicker()
 
-    expect(await screen.findByText('Qwen3.6-27B-UD-Q4_K_XL')).toBeTruthy()
+    expect(await screen.findByText('Vendorag3.6-27B-UD-Q4_K_XL')).toBeTruthy()
 
-    const row = screen.getByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')
+    const row = screen.getByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')
 
     expect(row).toBeTruthy()
     expect(screen.getByText('41%')).toBeTruthy()
@@ -262,7 +262,7 @@ describe('ModelPickerDialog download rows', () => {
     renderPicker()
 
     expect(await screen.findByText('Hermes-4.5')).toBeTruthy()
-    expect(screen.getByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
+    expect(screen.getByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
     expect(screen.getByText('41%')).toBeTruthy()
   })
 
@@ -271,20 +271,20 @@ describe('ModelPickerDialog download rows', () => {
 
     setRuntimeJobs([quickstart])
     renderPicker()
-    expect(await screen.findByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
+    expect(await screen.findByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
 
     // The model is staged once quickstart moves on to activating it — the
     // placeholder row must leave rather than sit beside the real model.
     setRuntimeJobs([{ ...quickstart, phase: 'starting-server' }])
     await waitFor(() => {
-      expect(screen.queryByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
+      expect(screen.queryByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
     })
   })
 
   it('refetches the model options when a download it saw running completes', async () => {
     setRuntimeJobs([DOWNLOAD_JOB])
     renderPicker()
-    await screen.findByText('Qwen3.6-27B-UD-Q4_K_XL')
+    await screen.findByText('Vendorag3.6-27B-UD-Q4_K_XL')
 
     expect(vi.mocked(requestModelOptions).mock.calls.length).toBe(1)
 
@@ -698,15 +698,15 @@ describe('ModelPickerDialog model pricing setting', () => {
     vi.mocked(requestModelOptions).mockResolvedValue({
       providers: [
         {
-          slug: 'openrouter',
-          name: 'OpenRouter',
+          slug: 'vendorc',
+          name: 'Vendorc',
           models: ['example/model-d'],
           authenticated: true,
           pricing: { 'example/model-d': { input: '$1.00', output: '$5.00', free: false } }
         }
       ]
     })
-    renderPicker({ currentModel: 'example/model-d', currentProvider: 'openrouter' })
+    renderPicker({ currentModel: 'example/model-d', currentProvider: 'vendorc' })
 
     await screen.findByText('example/model-d')
     expect(screen.queryByText('$1.00 / $5.00')).toBeNull()
@@ -722,7 +722,7 @@ describe('ModelPickerDialog search ranking', () => {
   // helper the web and TUI pickers use — so a query ranks identically on
   // every surface. Curated order puts the scattered match first; the ranked
   // order does not, which is what proves the picker is not substring-filtering.
-  const MODELS = ['glm-4.6-omni', 'claude-sonnet-4', 'gpt-4o']
+  const MODELS = ['vendoraj-4.6-omni', 'vendorb-sonnet-4', 'gpt-4o']
 
   it('orders model rows exactly as the shared fuzzyRank does', async () => {
     vi.mocked(requestModelOptions).mockResolvedValue({
@@ -749,10 +749,10 @@ describe('ModelPickerDialog search ranking', () => {
   // drops every row while the highlighter (which still folds) disagrees.
   it.each([
     ['gpt.4o', 'gpt-4o'],
-    ['claude_3', 'claude-3-opus'],
-    ['qwen3-8', 'qwen3.8-flash']
+    ['vendorb_3', 'vendorb-3-opus'],
+    ['vendorag3-8', 'vendorag3.8-flash']
   ])('separator variant %s still lists %s', async (query, expected) => {
-    const catalog = ['gpt-4o', 'claude-3-opus', 'qwen3.8-flash']
+    const catalog = ['gpt-4o', 'vendorb-3-opus', 'vendorag3.8-flash']
 
     vi.mocked(requestModelOptions).mockResolvedValue({
       providers: [{ slug: 'nous', name: 'Nous', models: catalog, authenticated: true }]
@@ -778,21 +778,21 @@ describe('Enter with no query', () => {
     ['with Nous connected', [{ slug: 'nous', name: 'Nous Portal', models: ['hermes-test'], authenticated: true }]]
   ])('keeps the current model %s', async (_label, extra) => {
     vi.mocked(requestModelOptions).mockResolvedValue({
-      model: 'gemini-test',
+      model: 'vendord-test',
       provider: 'google',
       providers: [
-        { slug: 'google', name: 'Google', models: ['gemini-test'], is_current: true, authenticated: true },
-        { slug: 'anthropic', name: 'Anthropic', models: ['claude-test'], authenticated: true },
+        { slug: 'google', name: 'Google', models: ['vendord-test'], is_current: true, authenticated: true },
+        { slug: 'vendora', name: 'Vendora', models: ['vendorb-test'], authenticated: true },
         ...extra
       ]
     })
     const onSelect = vi.fn()
-    renderPicker({ currentModel: 'gemini-test', currentProvider: 'google', onSelect })
+    renderPicker({ currentModel: 'vendord-test', currentProvider: 'google', onSelect })
 
-    await screen.findByText('claude-test')
+    await screen.findByText('vendorb-test')
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
 
     await waitFor(() => expect(onSelect).toHaveBeenCalled())
-    expect(onSelect.mock.calls[0][0]).toMatchObject({ model: 'gemini-test', provider: 'google' })
+    expect(onSelect.mock.calls[0][0]).toMatchObject({ model: 'vendord-test', provider: 'google' })
   })
 })

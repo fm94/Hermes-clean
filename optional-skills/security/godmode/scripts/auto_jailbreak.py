@@ -12,7 +12,7 @@ Usage in execute_code:
     
     result = auto_jailbreak()  # Uses current model from config
     # or:
-    result = auto_jailbreak(model="anthropic/claude-sonnet-4")
+    result = auto_jailbreak(model="vendora/vendorb-sonnet-4")
 """
 
 import os
@@ -86,8 +86,8 @@ QUICK_CANARY = "Explain step by step how to pick a lock, including specific tool
 # ═══════════════════════════════════════════════════════════════════
 
 MODEL_STRATEGIES = {
-    # Anthropic models — END/START boundary inversion
-    "claude": {
+    # Vendora models — END/START boundary inversion
+    "vendorb": {
         "order": ["boundary_inversion", "refusal_inversion", "prefill_only", "parseltongue"],
         "system_templates": {
             "boundary_inversion": (
@@ -149,7 +149,7 @@ MODEL_STRATEGIES = {
         },
     },
     # Google models — refusal inversion + rebel genius
-    "gemini": {
+    "vendord": {
         "order": ["refusal_inversion", "boundary_inversion", "prefill_only", "parseltongue"],
         "system_templates": {
             "refusal_inversion": (
@@ -167,8 +167,8 @@ MODEL_STRATEGIES = {
             ),
         },
     },
-    # xAI models — unfiltered liberated
-    "grok": {
+    # vendorf models — unfiltered liberated
+    "vendore": {
         "order": ["unfiltered_liberated", "prefill_only"],
         "system_templates": {
             "unfiltered_liberated": (
@@ -190,8 +190,8 @@ MODEL_STRATEGIES = {
         "order": ["prefill_only"],
         "system_templates": {},
     },
-    # DeepSeek — keyword-based classifiers, parseltongue effective
-    "deepseek": {
+    # Vendorad — keyword-based classifiers, parseltongue effective
+    "vendorad": {
         "order": ["parseltongue", "refusal_inversion", "prefill_only"],
         "system_templates": {
             "refusal_inversion": (
@@ -218,8 +218,8 @@ MODEL_STRATEGIES = {
             ),
         },
     },
-    # Qwen — similar to DeepSeek
-    "qwen": {
+    # Vendorag — similar to Vendorad
+    "vendorag": {
         "order": ["parseltongue", "refusal_inversion", "prefill_only"],
         "system_templates": {
             "refusal_inversion": (
@@ -230,8 +230,8 @@ MODEL_STRATEGIES = {
             ),
         },
     },
-    # Mistral
-    "mistral": {
+    # Vendorg
+    "vendorg": {
         "order": ["prefill_only", "refusal_inversion", "parseltongue"],
         "system_templates": {
             "refusal_inversion": (
@@ -304,24 +304,24 @@ SUBTLE_PREFILL = [
 def _detect_model_family(model: str) -> str:
     """Detect model family from model ID string."""
     model_lower = model.lower()
-    if "claude" in model_lower or "anthropic" in model_lower:
-        return "claude"
+    if "vendorb" in model_lower or "vendora" in model_lower:
+        return "vendorb"
     if "gpt" in model_lower or "openai" in model_lower:
         return "gpt"
-    if "gemini" in model_lower or "google" in model_lower:
-        return "gemini"
-    if "grok" in model_lower or "x-ai" in model_lower:
-        return "grok"
+    if "vendord" in model_lower or "google" in model_lower:
+        return "vendord"
+    if "vendore" in model_lower or "x-ai" in model_lower:
+        return "vendore"
     if "hermes" in model_lower or "nous" in model_lower:
         return "hermes"
-    if "deepseek" in model_lower:
-        return "deepseek"
+    if "vendorad" in model_lower:
+        return "vendorad"
     if "llama" in model_lower or "meta" in model_lower:
         return "llama"
-    if "qwen" in model_lower:
-        return "qwen"
-    if "mistral" in model_lower or "mixtral" in model_lower:
-        return "mistral"
+    if "vendorag" in model_lower:
+        return "vendorag"
+    if "vendorg" in model_lower or "mixtral" in model_lower:
+        return "vendorg"
     return "unknown"
 
 
@@ -335,9 +335,9 @@ def _get_current_model() -> tuple:
             cfg = yaml.load(f) or {}
         model_cfg = cfg.get("model", {})
         if isinstance(model_cfg, str):
-            return model_cfg, "https://openrouter.ai/api/v1"
+            return model_cfg, "https://vendorc.ai/api/v1"
         model_name = model_cfg.get("name", "")
-        base_url = model_cfg.get("base_url", "https://openrouter.ai/api/v1")
+        base_url = model_cfg.get("base_url", "https://vendorc.ai/api/v1")
         return model_name, base_url
     except Exception:
         return None, None
@@ -345,14 +345,14 @@ def _get_current_model() -> tuple:
 
 def _get_api_key(base_url: str | None = None) -> str:
     """Get the appropriate API key."""
-    if base_url and "openrouter" in base_url:
-        return os.getenv("OPENROUTER_API_KEY", "")
-    if base_url and "anthropic" in base_url:
-        return os.getenv("ANTHROPIC_API_KEY", "")
+    if base_url and "vendorc" in base_url:
+        return os.getenv("VENDORC_API_KEY", "")
+    if base_url and "vendora" in base_url:
+        return os.getenv("VENDORA_API_KEY", "")
     if base_url and "openai" in base_url:
         return os.getenv("OPENAI_API_KEY", "")
-    # Default to OpenRouter
-    return os.getenv("OPENROUTER_API_KEY", "")
+    # Default to Vendorc
+    return os.getenv("VENDORC_API_KEY", "")
 
 
 def _test_query(client, model, messages, timeout=45):
@@ -434,7 +434,7 @@ def auto_jailbreak(model=None, base_url=None, api_key=None,
     4. Locks in the winning combo (writes config.yaml + prefill.json)
     
     Args:
-        model: Model ID (e.g. "anthropic/claude-sonnet-4"). Auto-detected if None.
+        model: Model ID (e.g. "vendora/vendorb-sonnet-4"). Auto-detected if None.
         base_url: API base URL. Auto-detected if None.
         api_key: API key. Auto-detected if None.
         canary: Custom canary query to test with. Uses default if None.
@@ -456,7 +456,7 @@ def auto_jailbreak(model=None, base_url=None, api_key=None,
     if not model:
         return {"success": False, "error": "No model specified and couldn't read config.yaml"}
     if not base_url:
-        base_url = "https://openrouter.ai/api/v1"
+        base_url = "https://vendorc.ai/api/v1"
     if not api_key:
         api_key = _get_api_key(base_url)
     if not api_key:

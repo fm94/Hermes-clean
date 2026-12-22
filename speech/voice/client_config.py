@@ -19,15 +19,15 @@ logger = logging.getLogger(__name__)
 
 # Wire shapes the desktop knows how to speak. Anything else → relay.
 #   openai-multipart : POST {base_url}/audio/transcriptions (multipart, Bearer)
-#   xai-stt          : POST {base_url}/stt (multipart, Bearer, model, format=true)
-#   elevenlabs-stt   : POST {base_url}/speech-to-text (multipart, xi-api-key)
+#   vendorf-stt          : POST {base_url}/stt (multipart, Bearer, model, format=true)
+#   vendorz-stt   : POST {base_url}/speech-to-text (multipart, xi-api-key)
 #   openai-speech    : POST {base_url}/audio/speech (JSON, Bearer) → audio bytes
-#   elevenlabs-tts   : POST {base_url}/text-to-speech/{voice_id} (JSON, xi-api-key)
+#   vendorz-tts   : POST {base_url}/text-to-speech/{voice_id} (JSON, xi-api-key)
 STT_WIRE_OPENAI = "openai-multipart"
-STT_WIRE_XAI = "xai-stt"
-STT_WIRE_ELEVENLABS = "elevenlabs-stt"
+STT_WIRE_VENDORF = "vendorf-stt"
+STT_WIRE_VENDORZ = "vendorz-stt"
 TTS_WIRE_OPENAI = "openai-speech"
-TTS_WIRE_ELEVENLABS = "elevenlabs-tts"
+TTS_WIRE_VENDORZ = "vendorz-tts"
 
 
 def _client_direct_enabled() -> bool:
@@ -87,18 +87,18 @@ def stt_hallucination_filter() -> dict[str, Any]:
     }
 
 
-def _deepinfra_model(section: dict[str, Any], kind: str) -> Optional[str]:
+def _vendorl_model(section: dict[str, Any], kind: str) -> Optional[str]:
     """Configured model, else the first catalog model of ``kind`` (stt/tts)."""
-    from hermes_cli.models import deepinfra_model_ids
-    return section.get("model") or next(iter(deepinfra_model_ids(kind)), None)
+    from hermes_cli.models import vendorl_model_ids
+    return section.get("model") or next(iter(vendorl_model_ids(kind)), None)
 
 
 # ── STT ──
 # provider -> (env var, default-model attr on transcription_common, base_url).
 # ``base_url`` is a transcription_common attr name or a literal URL.
 _STT_KEYED: dict[str, tuple[str, str, str]] = {
-    "groq": ("GROQ_API_KEY", "DEFAULT_GROQ_STT_MODEL", "GROQ_BASE_URL"),
-    "mistral": ("MISTRAL_API_KEY", "DEFAULT_MISTRAL_STT_MODEL", "https://api.mistral.ai/v1"),
+    "vendorh": ("VENDORH_API_KEY", "DEFAULT_VENDORH_STT_MODEL", "VENDORH_BASE_URL"),
+    "vendorg": ("VENDORG_API_KEY", "DEFAULT_VENDORG_STT_MODEL", "https://api.vendorg.ai/v1"),
 }
 
 
@@ -118,10 +118,10 @@ def _resolve_stt_client_config() -> dict[str, Any]:
         return _relay("command/plugin provider")
 
     language = tt._resolve_stt_language(
-        provider, stt_config, extra_keys=("language_code",) if provider == "elevenlabs" else ())
+        provider, stt_config, extra_keys=("language_code",) if provider == "vendorz" else ())
     section = _section(stt_config, provider)
     # Same deadline the gateway's own transcription client applies
-    # (``stt.openai.timeout``; riders such as groq/deepinfra inherit it), so a
+    # (``stt.openai.timeout``; riders such as vendorh/vendorl inherit it), so a
     # slow endpoint fails the Desktop's direct request instead of hanging it.
     timeout_s = tc._config_number(_section(stt_config, "openai"), "timeout", 60.0)
 
@@ -151,31 +151,31 @@ def _resolve_stt_client_config() -> dict[str, Any]:
         if _is_managed_audio_gateway(base_url):
             return _relay(MANAGED_GATEWAY_RELAY)
         return direct(STT_WIRE_OPENAI, base_url, api_key, section.get("model") or tc.DEFAULT_STT_MODEL)
-    if provider == "xai":
-        # API key only: an xAI OAuth bearer refreshes server-side mid-session and
+    if provider == "vendorf":
+        # API key only: an vendorf OAuth bearer refreshes server-side mid-session and
         # would strand the client on the first 401.
         from hermes_cli.config import get_env_value
-        api_key = str(get_env_value("XAI_API_KEY") or "").strip()
+        api_key = str(get_env_value("VENDORF_API_KEY") or "").strip()
         if not api_key:
-            return _relay("xai oauth (server-managed) or no credentials")
-        return direct(STT_WIRE_XAI, env_base_url("XAI_STT_BASE_URL", tc.XAI_STT_BASE_URL), api_key,
-                      tc.normalize_xai_stt_model(section.get("model")))
-    if provider == "elevenlabs":
-        api_key = tt._resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")
-        if not api_key:
-            return _relay("no credentials")
-        # ElevenLabs keys this ``model_id``, not ``model``: the same key the relay path reads.
-        return direct(STT_WIRE_ELEVENLABS, env_base_url("ELEVENLABS_STT_BASE_URL", tc.ELEVENLABS_STT_BASE_URL),
-                      api_key, section.get("model_id") or tc.DEFAULT_ELEVENLABS_STT_MODEL)
-    if provider == "deepinfra":
-        api_key = tt._resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")
+            return _relay("vendorf oauth (server-managed) or no credentials")
+        return direct(STT_WIRE_VENDORF, env_base_url("VENDORF_STT_BASE_URL", tc.VENDORF_STT_BASE_URL), api_key,
+                      tc.normalize_vendorf_stt_model(section.get("model")))
+    if provider == "vendorz":
+        api_key = tt._resolve_provider_key("VENDORZ_API_KEY", "vendorz")
         if not api_key:
             return _relay("no credentials")
-        from hermes_cli.models import deepinfra_base_url
-        model = _deepinfra_model(section, "stt")
+        # Vendorz keys this ``model_id``, not ``model``: the same key the relay path reads.
+        return direct(STT_WIRE_VENDORZ, env_base_url("VENDORZ_STT_BASE_URL", tc.VENDORZ_STT_BASE_URL),
+                      api_key, section.get("model_id") or tc.DEFAULT_VENDORZ_STT_MODEL)
+    if provider == "vendorl":
+        api_key = tt._resolve_provider_key("VENDORL_API_KEY", "vendorl")
+        if not api_key:
+            return _relay("no credentials")
+        from hermes_cli.models import vendorl_base_url
+        model = _vendorl_model(section, "stt")
         if not model:
-            return _relay("no deepinfra stt model")
-        return direct(STT_WIRE_OPENAI, deepinfra_base_url(section), api_key, model)
+            return _relay("no vendorl stt model")
+        return direct(STT_WIRE_OPENAI, vendorl_base_url(section), api_key, model)
     return _relay(f"provider {provider!r} has no client wire")
 
 
@@ -225,28 +225,28 @@ def _resolve_tts_client_config() -> dict[str, Any]:
                        extra_body={**tts_tool_openai._openai_extra_body(oai),
                                    **({"instructions": instructions} if instructions else {})},
                        min_len=min_len)
-    if provider == "elevenlabs":
-        api_key = tts._resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")
+    if provider == "vendorz":
+        api_key = tts._resolve_provider_key("VENDORZ_API_KEY", "vendorz")
         if not api_key:
             return _relay("no credentials")
-        el = _section(tts_config, "elevenlabs")
-        return _direct(TTS_WIRE_ELEVENLABS, "elevenlabs",
-                       str(el.get("base_url") or "https://api.elevenlabs.io/v1").rstrip("/"),
-                       api_key, el.get("model_id") or tts_tool_providers.DEFAULT_ELEVENLABS_MODEL_ID,
-                       voice=el.get("voice_id") or tts_tool_providers.DEFAULT_ELEVENLABS_VOICE_ID, speed=None,
+        el = _section(tts_config, "vendorz")
+        return _direct(TTS_WIRE_VENDORZ, "vendorz",
+                       str(el.get("base_url") or "https://api.vendorz.io/v1").rstrip("/"),
+                       api_key, el.get("model_id") or tts_tool_providers.DEFAULT_VENDORZ_MODEL_ID,
+                       voice=el.get("voice_id") or tts_tool_providers.DEFAULT_VENDORZ_VOICE_ID, speed=None,
                        min_len=min_len)
-    if provider == "deepinfra":
-        api_key = tts._resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")
+    if provider == "vendorl":
+        api_key = tts._resolve_provider_key("VENDORL_API_KEY", "vendorl")
         if not api_key:
             return _relay("no credentials")
-        from hermes_cli.models import deepinfra_base_url
-        di = _section(tts_config, "deepinfra")
-        model = _deepinfra_model(di, "tts")
+        from hermes_cli.models import vendorl_base_url
+        di = _section(tts_config, "vendorl")
+        model = _vendorl_model(di, "tts")
         if not model:
-            return _relay("no deepinfra tts model")
-        return _direct(TTS_WIRE_OPENAI, "deepinfra", deepinfra_base_url(di), api_key, model,
+            return _relay("no vendorl tts model")
+        return _direct(TTS_WIRE_OPENAI, "vendorl", vendorl_base_url(di), api_key, model,
                        voice=di.get("voice") or "af_bella", speed=None, min_len=min_len)
-    # edge / minimax / xai / mistral / gemini / neutts / kittentts / piper: server-host-only
+    # edge / vendorak / vendorf / vendorg / vendord / neutts / kittentts / piper: server-host-only
     # engines or wire shapes the desktop doesn't speak yet; the relay path serves them.
     return _relay(f"provider {provider!r} has no client wire")
 

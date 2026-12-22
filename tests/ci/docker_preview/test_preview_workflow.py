@@ -803,7 +803,7 @@ def test_build_and_report_output_nothing():
 # Exact retired names: the publish concurrency group docker-preview-publish-pr-<N> is not one.
 RETIRED_IN_PREVIEW = re.compile(
     r"labeled|'preview-image'|preview-image([^-s]|$)|preview-publish-approval|docker-preview-cleanup"
-    r"|azurecr|hermesagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
+    r"|vendorpcr|hermesagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
     r"|(?<![\w-])preview-publish(?![\w-])", re.IGNORECASE)
 # Docker Hub's lowercase image name; the GitHub repository NousResearch/hermes-agent is fine.
 DOCKER_HUB_IMAGE = re.compile(r"nousresearch/hermes-agent")

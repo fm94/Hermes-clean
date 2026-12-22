@@ -307,7 +307,7 @@ def test_a_provider_installed_during_resolution_resolves_in_that_same_call(tmp_p
 def test_auto_and_native_url_google_routes_recover_before_resolving(tmp_path, monkeypatch, installs):
     """Env-key auto-detection (GOOGLE_API_KEY without active_provider) and native-URL custom routes
     trigger Google left-core recovery during runtime resolution; OpenAI-compat /openai routes do not."""
-    for var in ("GOOGLE_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+    for var in ("GOOGLE_API_KEY", "VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     auto_home = tmp_path / "auto-env"
     auto_home.mkdir()

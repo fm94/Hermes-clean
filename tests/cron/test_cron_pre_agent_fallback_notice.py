@@ -13,18 +13,18 @@ _JOB = {"id": "fb-test", "name": "fb test", "prompt": "hello", "model": None, "p
 
 def _run(tmp_path, *, response: str, primary_fails: bool):
     (tmp_path / "config.yaml").write_text(
-        "model:\n  default: gpt-5.6-sol\n  provider: openai-codex\n"
-        "fallback_providers:\n  - provider: anthropic\n    model: claude-sonnet-5\n    api_key: fb-key\n")
+        "model:\n  default: gpt-5.6-sol\n  provider: vendorac\n"
+        "fallback_providers:\n  - provider: vendora\n    model: vendorb-sonnet-5\n    api_key: fb-key\n")
 
     fake_db = MagicMock()
 
     def _resolve(**kwargs):
         # An unpinned job resolves the primary with requested=None (persisted config); only the
         # fallback entry names its provider explicitly.
-        if primary_fails and kwargs.get("requested") != "anthropic":
+        if primary_fails and kwargs.get("requested") != "vendora":
             raise AuthError("expired")
         return {"api_key": "k", "base_url": "https://example.invalid/v1",
-                "provider": kwargs.get("requested") or "openai-codex", "api_mode": "chat_completions"}
+                "provider": kwargs.get("requested") or "vendorac", "api_mode": "chat_completions"}
 
     with patch("cron.scheduler._hermes_home", tmp_path), \
          patch("cron.scheduler._get_hermes_home", return_value=tmp_path), \
@@ -43,10 +43,10 @@ def _run(tmp_path, *, response: str, primary_fails: bool):
 def test_fallback_run_prepends_the_switch_notice_to_the_delivered_report(tmp_path):
     success, final, error, agent_kwargs = _run(tmp_path, response="Morning brief: all green.", primary_fails=True)
     assert (success, error) == (True, None)
-    assert agent_kwargs["provider"] == "anthropic" and agent_kwargs["model"] == "claude-sonnet-5"
+    assert agent_kwargs["provider"] == "vendora" and agent_kwargs["model"] == "vendorb-sonnet-5"
     assert "_fallback_notice" not in agent_kwargs
     first, _, rest = final.partition("\n\n")
-    assert "openai-codex/gpt-5.6-sol" in first and "anthropic/claude-sonnet-5" in first
+    assert "vendorac/gpt-5.6-sol" in first and "vendora/vendorb-sonnet-5" in first
     assert rest == "Morning brief: all green."
 
 

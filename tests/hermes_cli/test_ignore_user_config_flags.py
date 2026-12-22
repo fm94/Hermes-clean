@@ -54,7 +54,7 @@ class TestIgnoreUserConfigEnvGate:
             f"""
             model:
               default: {model_default}
-              provider: openrouter
+              provider: vendorc
             agent:
               system_prompt: "from user config"
             """
@@ -206,10 +206,10 @@ class TestSharedDefaults:
             _default("delegation", "max_iterations"))
 
     @pytest.mark.parametrize("section, key, cli_value, user_value", [
-        ("model", "provider", "auto", "openrouter"),
+        ("model", "provider", "auto", "vendorc"),
         ("display", "streaming", True, False),
         ("display", "cli_refresh_interval", 0, 5),
-        ("openrouter", "min_coding_score", None, 0.7),
+        ("vendorc", "min_coding_score", None, 0.7),
         ("terminal", "lifetime_seconds", 300, 900),
     ])
     def test_cli_only_defaults_apply_only_while_unset(self, tmp_path, monkeypatch, section, key, cli_value, user_value):
@@ -303,7 +303,7 @@ class TestIgnoreUserConfigInSharedLoaders:
         from hermes_cli.config_backend import ConfigIgnoredError
 
         with pytest.raises(ConfigIgnoredError):
-            _update_config_for_provider("openrouter", "https://openrouter.ai/api/v1")
+            _update_config_for_provider("vendorc", "https://vendorc.ai/api/v1")
         assert not (home / "auth.json").exists()
         assert (home / "config.yaml").read_text(encoding="utf-8") == _USER_FILE
 

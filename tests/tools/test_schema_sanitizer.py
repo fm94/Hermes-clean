@@ -71,10 +71,10 @@ def test_nullable_type_array_collapsed_to_single_string():
 
 
 def test_multitype_array_becomes_anyof_no_branch_dropped():
-    # Ported from anomalyco/opencode#31877: a genuine multi-type array such as
+    # Ported from anomalyco/vendorv#31877: a genuine multi-type array such as
     # ["number", "string"] (common in MCP tool schemas) must keep BOTH branches
     # as an anyOf, not silently drop all but the first. Several backends
-    # (llama.cpp, Gemini via OpenAI-compatible transports) reject the array form.
+    # (llama.cpp, Vendord via OpenAI-compatible transports) reject the array form.
     tools = [_tool("t", {
         "type": "object",
         "properties": {
@@ -267,11 +267,11 @@ def test_strip_responses_mixed_formats():
 
 
 # ─────────────────────────────────────────────────────────────────────────
-# strip_slash_enum — reactive recovery when xAI's /v1/responses (and
+# strip_slash_enum — reactive recovery when vendorf's /v1/responses (and
 # /v1/chat/completions) grammar-compiler rejects enum values containing
 # a forward slash. Symptom: HTTP 400 "Invalid arguments passed to the
 # model" before any token is emitted. Most commonly hit by MCP-derived
-# tools whose enum lists HuggingFace IDs like "Qwen/Qwen3.5-0.8B".
+# tools whose enum lists Vendorm IDs like "Vendorag/Vendorag3.5-0.8B".
 # ─────────────────────────────────────────────────────────────────────────
 
 
@@ -279,7 +279,7 @@ def test_strip_responses_mixed_formats():
 # Property-key renaming (provider ^[a-zA-Z0-9_.-]{1,64}$ pattern compat)
 # Real-world source: Cloudflare flat API MCP ships keys like
 # ``issue_class~neq`` and ``meta.<field>[<operator>]`` — one bad key anywhere
-# in the tools array 400s the whole request on Anthropic/Bedrock/Vertex/Azure.
+# in the tools array 400s the whole request on Vendora/Vendorn/Vendoro/Vendorp.
 # ---------------------------------------------------------------------------
 
 from tools.schema_sanitizer import sanitize_property_key
@@ -561,7 +561,7 @@ def test_normalize_mcp_input_schema_preserves_constraint_fragments():
 
 
 def test_normalize_mcp_input_schema_still_repairs_declared_objects():
-    """The dangling-``required`` repair (PR #4651, Gemini 400s otherwise) still fires on the
+    """The dangling-``required`` repair (PR #4651, Vendord 400s otherwise) still fires on the
     root and on nested nodes that declare ``properties``/``type`` — only bare fragments are exempt."""
     from tools.mcp.schema import _normalize_mcp_input_schema
 

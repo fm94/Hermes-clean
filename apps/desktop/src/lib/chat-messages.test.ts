@@ -60,7 +60,7 @@ describe('toChatMessages', () => {
   it('does not render an opaque native_assistant reasoning_details carrier as Thought (#126588)', () => {
     const carrier = JSON.stringify([
       {
-        type: 'claude-subscription-directsdk-experimental.native_assistant',
+        type: 'vendorb-subscription-directsdk-experimental.native_assistant',
         version: 1,
         messages: [
           {
@@ -704,7 +704,7 @@ describe('toChatMessages', () => {
         row_id: 22,
         display_metadata: {
           error: 'Connection error.',
-          error_surface: { code: 'timeout', layer: 'provider', provider: 'opencode-go', retryable: true }
+          error_surface: { code: 'timeout', layer: 'provider', provider: 'vendorv-go', retryable: true }
         },
         timestamp: 2
       }
@@ -714,7 +714,7 @@ describe('toChatMessages', () => {
     expect(messages[1].id).not.toBe(messages[2].id)
     expect(messages[1]).toMatchObject({
       error: 'Connection error.',
-      errorSurface: { code: 'timeout', layer: 'provider', provider: 'opencode-go' },
+      errorSurface: { code: 'timeout', layer: 'provider', provider: 'vendorv-go' },
       serverRowSpan: 0
     })
     expect(chatMessageText(messages[2])).toBe('Your request was not processed.')
@@ -883,7 +883,7 @@ describe('preserveLocalAssistantErrors', () => {
         role: 'user'
       },
       {
-        error: 'OpenRouter 403',
+        error: 'Vendorc 403',
         id: 'assistant-error-1',
         parts: [],
         role: 'assistant'
@@ -893,7 +893,7 @@ describe('preserveLocalAssistantErrors', () => {
     const merged = preserveLocalAssistantErrors(nextMessages, currentMessages)
 
     expect(merged.map(message => message.id)).toEqual(['stored-user', 'user-123', 'assistant-error-1'])
-    expect(merged[2]?.error).toBe('OpenRouter 403')
+    expect(merged[2]?.error).toBe('Vendorc 403')
   })
 
   it('does not keep orphan local user turns when there is no inline assistant error', () => {
@@ -935,7 +935,7 @@ describe('preserveLocalAssistantErrors', () => {
         role: 'user'
       },
       {
-        error: 'OpenRouter 403',
+        error: 'Vendorc 403',
         id: 'assistant-error-1',
         parts: [],
         role: 'assistant'
@@ -973,7 +973,7 @@ describe('preserveLocalAssistantErrors', () => {
         role: 'user'
       },
       {
-        error: 'OpenRouter 403',
+        error: 'Vendorc 403',
         id: 'assistant-error-1',
         parts: [],
         role: 'assistant'
@@ -1012,7 +1012,7 @@ describe('preserveLocalAssistantErrors', () => {
         role: 'user'
       },
       {
-        error: 'OpenRouter 403',
+        error: 'Vendorc 403',
         id: 'assistant-stream-1',
         parts: [],
         role: 'assistant'
@@ -1023,7 +1023,7 @@ describe('preserveLocalAssistantErrors', () => {
 
     const assistant = merged.find(message => message.id === 'assistant-stream-1')
 
-    expect(assistant?.error).toBe('OpenRouter 403')
+    expect(assistant?.error).toBe('Vendorc 403')
     expect(assistant?.pending).toBe(false)
   })
 })

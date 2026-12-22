@@ -183,13 +183,13 @@ describe('voice status per chat owner (#137801)', () => {
       const other = refreshVoiceLiveStatus(bot)
       const again = refreshVoiceLiveStatus(alpha)
       await vi.waitFor(() => expect(reads('bot').length * reads('alpha').length).toBeGreaterThan(0))
-      reads('alpha').at(-1)?.resolve(answer('grok-live'))
+      reads('alpha').at(-1)?.resolve(answer('vendore-live'))
       reads('alpha').slice(0, -1).forEach(request => request.resolve(answer('chained')))
-      reads('bot')[0].resolve(answer('gemini-live'))
+      reads('bot')[0].resolve(answer('vendord-live'))
       await Promise.all([first, other, again])
       const alphaCount = reads('alpha').length
-      expect(voiceLiveStatusFor(alpha)?.mode).toBe('grok-live')
-      expect(voiceLiveStatusFor(bot)?.mode).toBe('gemini-live')
+      expect(voiceLiveStatusFor(alpha)?.mode).toBe('vendore-live')
+      expect(voiceLiveStatusFor(bot)?.mode).toBe('vendord-live')
       expect($voiceLiveStatus.get()).toBeNull()
 
       // A read in flight when Bot's engine is picked answers for the old config: the post-write
@@ -200,7 +200,7 @@ describe('voice status per chat owner (#137801)', () => {
       const write = setVoiceChatMode('chained', bot)
       await vi.waitFor(() => expect(reads('bot')).toHaveLength(3))
       reads('bot')[2].resolve(answer('chained'))
-      reads('bot')[1].resolve(answer('gemini-live'))
+      reads('bot')[1].resolve(answer('vendord-live'))
       await Promise.all([stale, write])
 
       expect(requestAgent).toHaveBeenCalledWith('conn-b', 'bot', 'config.set', {
@@ -209,7 +209,7 @@ describe('voice status per chat owner (#137801)', () => {
         value: 'chained'
       })
       expect(voiceLiveStatusFor(bot)?.mode).toBe('chained')
-      expect(voiceLiveStatusFor(alpha)?.mode).toBe('grok-live')
+      expect(voiceLiveStatusFor(alpha)?.mode).toBe('vendore-live')
 
       // An owner without a connection lives on the active one: written there, not to a local pool.
       const partial = setVoiceChatMode('auto', { connectionId: null, profile: 'bot' })
@@ -228,7 +228,7 @@ describe('voice status per chat owner (#137801)', () => {
       await vi.waitFor(() => expect(reads('alpha').length).toBeGreaterThan(alphaCount))
       release.forEach(drop => drop())
       expect(voiceLiveStatusFor(alpha)).toBeNull()
-      reads('alpha').at(-1)?.resolve(answer('gemini-live'))
+      reads('alpha').at(-1)?.resolve(answer('vendord-live'))
       await late
       expect(voiceLiveStatusFor(alpha)).toBeNull()
       release.push(retainVoiceLiveOwner(alpha))
@@ -270,7 +270,7 @@ describe('voice status per chat owner (#137801)', () => {
       raced.forEach(request => request.resolve(answer('auto')))
       expect(raced).toHaveLength(0)
       route.profile = 'work'
-      signInForLiveEngine('xai-oauth')
+      signInForLiveEngine('vendorf-oauth')
       route.profile = 'home'
       $desktopOnboarding.set({ ...$desktopOnboarding.get(), requested: false })
       await new Promise(resolve => setTimeout(resolve, 0))
@@ -282,12 +282,12 @@ describe('voice status per chat owner (#137801)', () => {
       // A grant warmed by an ambient composer is the one its call takes (the call's session uses
       // the owner resolved at start): no second mint.
       $apiRequestScope.set({ connectionId: 'conn-a', profile: 'alpha' })
-      $voiceLiveStatus.set({ ...status('grok-live'), engines: { 'grok-live': { ...readyEngine, voice: 'eve' } } })
+      $voiceLiveStatus.set({ ...status('vendore-live'), engines: { 'vendore-live': { ...readyEngine, voice: 'eve' } } })
       const mints = () => sent.filter(request => request.path?.endsWith('/session'))
       prewarmVoiceLive({ connectionId: null, profile: null }, () => [])
       expect(mints()).toHaveLength(1)
       mints()[0].resolve({ ok: true, token: 'warm' })
-      const taking = takeLiveGrant('grok-live', resolveOwnerNow({}), [])
+      const taking = takeLiveGrant('vendore-live', resolveOwnerNow({}), [])
       const grant = await Promise.race([taking, new Promise(resolve => setTimeout(() => resolve('minted again'), 50))])
       mints()
         .slice(1)
@@ -335,11 +335,11 @@ describe('engine selection helpers', () => {
 
     await vi.waitFor(() => expect(fetches).toHaveLength(1))
     fetches[0].resolve(
-      status('grok-live', {
+      status('vendore-live', {
         engines: {
-          'gemini-live': {
+          'vendord-live': {
             available: true,
-            model: 'gemini-3.8-live',
+            model: 'vendord-3.8-live',
             reason: null,
             source: null,
             voice: 'Aoede'
@@ -351,9 +351,9 @@ describe('engine selection helpers', () => {
             source: null,
             voice: 'marin'
           },
-          'grok-live': {
+          'vendore-live': {
             available: true,
-            model: 'grok-voice-latest',
+            model: 'vendore-voice-latest',
             reason: null,
             source: null,
             voice: 'eve'
@@ -370,9 +370,9 @@ describe('engine selection helpers', () => {
       value: 'auto'
     })
     expect(configuredVoiceChatMode(result)).toBe('auto')
-    expect(selectedVoiceChatMode(result)).toBe('grok-live')
+    expect(selectedVoiceChatMode(result)).toBe('vendore-live')
     expect(engineStatusFor(result, 'gpt-live')?.available).toBe(false)
-    expect(engineStatusFor(result, 'gemini-live')?.available).toBe(true)
+    expect(engineStatusFor(result, 'vendord-live')?.available).toBe(true)
   })
 
   it('reads chained until the backend has answered', () => {
@@ -394,10 +394,10 @@ describe('autoFallbackMode', () => {
   it('moves Auto onto the next engine that can start, GPT-Live on Nous credits included', () => {
     expect(
       autoFallbackMode(
-        status('grok-live', {
-          engines: { 'gpt-live': ready, 'grok-live': ready }
+        status('vendore-live', {
+          engines: { 'gpt-live': ready, 'vendore-live': ready }
         }),
-        ['grok-live']
+        ['vendore-live']
       )
     ).toBe('gpt-live')
   })
@@ -429,7 +429,7 @@ describe('liveEngineToStart', () => {
 describe('signInForLiveEngine', () => {
   it('signs in the agent whose settings are open, then drops grants minted before the sign-in', async () => {
     clearGrants.mockClear()
-    signInForLiveEngine('xai-oauth', { profile: 'research' })
+    signInForLiveEngine('vendorf-oauth', { profile: 'research' })
     expect($desktopOnboarding.get()).toMatchObject({
       requested: true,
       targetScope: { profile: 'research' }

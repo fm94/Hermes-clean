@@ -192,17 +192,17 @@ token_path.write_text("fixture-command-token")
 source = lambda: token_path.read_text()
 fresh = OpenAI(api_key=source, base_url=url, max_retries=0)
 holder = SimpleNamespace()
-_swap_fallback_clients(holder, fresh, "anthropic", "model-b", url, "anthropic_messages")
+_swap_fallback_clients(holder, fresh, "vendora", "model-b", url, "vendora_messages")
 for token in ("fixture-command-token", "rotated-fixture-token"):
     token_path.write_text(token)
-    response = holder._anthropic_client.messages.create(
+    response = holder._vendora_client.messages.create(
         model="model-b", max_tokens=8, messages=[{"role": "user", "content": "fixture"}]
     )
     assert response.content[0].text == "fixture-only"
     assert captures[-1]["auth"] == "Bearer " + token
-out["anthropic_rotating_handoff"] = "200,200"
+out["vendora_rotating_handoff"] = "200,200"
 fresh.close()
-holder._anthropic_client.close()
+holder._vendora_client.close()
 out["captures"] = captures
 out["blocked"] = blocked
 out["production_imports"] = {

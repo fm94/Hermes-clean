@@ -328,20 +328,20 @@ async def test_provider_change_drops_the_launch_key_and_keeps_config_secrets(tmp
     from gateway.session_policy import bind_launch_key, build_policy, restore_policy
     from hermes_cli import model_switch
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
-        success=True, new_model='b', target_provider='anthropic', provider_changed=True,
-        base_url='https://api.anthropic.com'))
+        success=True, new_model='b', target_provider='vendora', provider_changed=True,
+        base_url='https://api.vendora.com'))
     with open_persistence(profile_scope(home=tmp_path)) as handle:
         authority = SimpleNamespace(instance_id='i', epoch=1, profile_id='p', persistence=handle, runner=SimpleNamespace(
             _resolve_session_agent_runtime=lambda **k: (None, {'api_key': 'sk-launch'})))
         private = {}
-        config = {'model': {'provider': 'openrouter', 'default': 'a'},
+        config = {'model': {'provider': 'vendorc', 'default': 'a'},
                   'providers': {'mine': {'api_key': 'sk-config-secret', 'base_url': 'http://127.0.0.1:9/v1'}}}
         policy = build_policy({'cwd': str(tmp_path), 'model': 'a', 'api_key': 'sk-launch'}, config, private_secrets=private)
         policy = bind_launch_key(authority, 'sid', policy, 'sk-launch', config_secrets=private)
         assert policy.credential_ref and policy.config_secret_ref
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
         switched = restore_policy((await prepare_model(authority, SimpleNamespace(source=None, route='r'),
-                                                       {'model': 'b', 'provider': 'anthropic'}, prepared))['policy'])
+                                                       {'model': 'b', 'provider': 'vendora'}, prepared))['policy'])
         assert switched.credential_ref is None, 'the launch key crossed into another provider'
         assert switched.config(authority)['providers']['mine']['api_key'] == 'sk-config-secret'
 
@@ -361,13 +361,13 @@ async def test_model_pick_reads_current_provider_config_when_legacy_policy_lacks
         '  inkstone:\n'
         '    api: https://example.invalid/v1\n'
         '    key_env: INKSTONE_API_KEY\n'
-        '    models: {glm-5.3: {context_length: 1048576}}\n')
+        '    models: {vendoraj-5.3: {context_length: 1048576}}\n')
     seen = {}
 
     def switch(**kwargs):
         seen.update(kwargs)
         return model_switch.ModelSwitchResult(
-            success=True, new_model='glm-5.3', target_provider='inkstone',
+            success=True, new_model='vendoraj-5.3', target_provider='inkstone',
             base_url='https://example.invalid/v1', api_mode='chat_completions')
 
     monkeypatch.setattr(model_switch, 'switch_model', switch)
@@ -378,12 +378,12 @@ async def test_model_pick_reads_current_provider_config_when_legacy_policy_lacks
                                  _resolve_session_agent_runtime=lambda **k: (None, {}))
         authority.runner = runner
         policy = build_policy({'cwd': str(tmp_path), 'model': 'old'}, {
-            'model': {'provider': 'deepseek', 'default': 'old'},
+            'model': {'provider': 'vendorad', 'default': 'old'},
             'providers': {'stale': {'base_url': 'https://stale.example.invalid/v1'}}})
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
 
         committed = await prepare_model(authority, SimpleNamespace(source=None, route='r'), {
-            'model': 'glm-5.3', 'provider': 'inkstone'}, prepared)
+            'model': 'vendoraj-5.3', 'provider': 'inkstone'}, prepared)
 
     assert seen['user_providers']['inkstone']['key_env'] == 'INKSTONE_API_KEY'
     policy = restore_policy(committed['policy'])
@@ -415,7 +415,7 @@ async def test_model_pick_freezes_legacy_custom_provider_for_the_next_runtime(tm
     def switch(**kwargs):
         seen.update(kwargs)
         return model_switch.ModelSwitchResult(
-            success=True, new_model='glm-5.3', target_provider='inkstone',
+            success=True, new_model='vendoraj-5.3', target_provider='inkstone',
             base_url='https://example.invalid/v1', api_mode='chat_completions')
 
     monkeypatch.setattr(model_switch, 'switch_model', switch)
@@ -426,10 +426,10 @@ async def test_model_pick_freezes_legacy_custom_provider_for_the_next_runtime(tm
                                  _resolve_session_agent_runtime=lambda **k: (None, {}))
         authority.runner = runner
         policy = build_policy({'cwd': str(tmp_path), 'model': 'old'}, {
-            'model': {'provider': 'deepseek', 'default': 'old'}})
+            'model': {'provider': 'vendorad', 'default': 'old'}})
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
         committed = await prepare_model(authority, SimpleNamespace(source=None, route='r'), {
-            'model': 'glm-5.3', 'provider': 'inkstone'}, prepared)
+            'model': 'vendoraj-5.3', 'provider': 'inkstone'}, prepared)
 
     assert seen['custom_providers'][0]['name'] == 'inkstone'
     _, runtime = _resolve_policy_agent_runtime(runner, restore_policy(committed['policy']))
@@ -455,7 +455,7 @@ async def test_picked_legacy_custom_provider_survives_a_profile_reorder_on_cold_
     config = tmp_path / 'config.yaml'
     config.write_text('custom_providers:\n' + other + picked.format(name='inkstone'), encoding='utf-8')
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
-        success=True, new_model='glm-5.3', target_provider='inkstone',
+        success=True, new_model='vendoraj-5.3', target_provider='inkstone',
         base_url='https://inkstone.example.invalid/v1', api_mode='chat_completions'))
     with open_persistence(profile_scope(home=tmp_path)) as handle:
         def owner():  # a fresh owner: no in-memory secrets, everything re-read from config.yaml
@@ -465,10 +465,10 @@ async def test_picked_legacy_custom_provider_survives_a_profile_reorder_on_cold_
             return authority
         authority = owner()
         policy = build_policy({'cwd': str(tmp_path), 'model': 'old'}, {
-            'model': {'provider': 'deepseek', 'default': 'old'}})
+            'model': {'provider': 'vendorad', 'default': 'old'}})
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
         switched = restore_policy((await prepare_model(authority, SimpleNamespace(source=None, route='r'), {
-            'model': 'glm-5.3', 'provider': 'inkstone'}, prepared))['policy'])
+            'model': 'vendoraj-5.3', 'provider': 'inkstone'}, prepared))['policy'])
         assert switched.config_secret_ref.startswith('profile-config-v1:')
 
         for spelling in ('inkstone', 'Inkstone'):
@@ -504,7 +504,7 @@ async def test_probe_rename_keep_url_key(tmp_path, monkeypatch):
     config = tmp_path / 'config.yaml'
     config.write_text('custom_providers:\n' + other + picked.format(name='inkstone'), encoding='utf-8')
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
-        success=True, new_model='glm-5.3', target_provider='inkstone',
+        success=True, new_model='vendoraj-5.3', target_provider='inkstone',
         base_url='https://inkstone.example.invalid/v1', api_mode='chat_completions'))
     with open_persistence(profile_scope(home=tmp_path)) as handle:
         def owner():  # a fresh owner: no in-memory secrets, everything re-read from config.yaml
@@ -513,10 +513,10 @@ async def test_probe_rename_keep_url_key(tmp_path, monkeypatch):
                                                _resolve_session_agent_runtime=lambda **k: (None, {}))
             return authority
         policy = build_policy({'cwd': str(tmp_path), 'model': 'old'}, {
-            'model': {'provider': 'deepseek', 'default': 'old'}})
+            'model': {'provider': 'vendorad', 'default': 'old'}})
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
         switched = restore_policy((await prepare_model(owner(), SimpleNamespace(source=None, route='r'), {
-            'model': 'glm-5.3', 'provider': 'inkstone'}, prepared))['policy'])
+            'model': 'vendoraj-5.3', 'provider': 'inkstone'}, prepared))['policy'])
 
         config.write_text('custom_providers:\n' + other + picked.format(name='Inkstone EU'), encoding='utf-8')
         _, runtime = _resolve_policy_agent_runtime(owner().runner, switched)
@@ -562,7 +562,7 @@ async def test_model_pick_resolves_the_profiles_current_entry_over_a_frozen_one(
                                  _resolve_session_agent_runtime=lambda **k: (None, {}))
         authority.runner = runner
         policy = build_policy({'cwd': str(tmp_path), 'model': 'old'}, {
-            'model': {'provider': 'deepseek', 'default': 'old'},
+            'model': {'provider': 'vendorad', 'default': 'old'},
             'providers': {'inkstone': {'api': 'https://frozen.example.invalid/v1', 'key_env': 'FROZEN_KEY'},
                           'kept': {'api': 'https://kept.example.invalid/v1', 'key_env': 'KEPT_KEY'}}})
         prepared = {'snapshot': {'receipt': {'session_id': 'sid', 'policy': asdict(policy)}}}
@@ -613,12 +613,12 @@ async def test_committed_model_selection_is_the_next_resolved_runtime(tmp_path, 
                                                            {'model': 'b'}, prepared))['policy'])
             return switched, _resolve_policy_agent_runtime(runner, switched)[1]
 
-        moved, runtime = await switch(new_url, 'anthropic_messages')
+        moved, runtime = await switch(new_url, 'vendora_messages')
         committed = moved.config()['model']
-        assert (committed['base_url'], committed['api_mode']) == (new_url, 'anthropic_messages')
+        assert (committed['base_url'], committed['api_mode']) == (new_url, 'vendora_messages')
         assert 'context_length' not in committed and 'key_env' not in committed
         assert moved.credential_ref is None, "endpoint A's launch key crossed to another origin"
-        assert (runtime['base_url'].rstrip('/'), runtime['api_mode']) == (new_url, 'anthropic_messages')
+        assert (runtime['base_url'].rstrip('/'), runtime['api_mode']) == (new_url, 'vendora_messages')
         assert runtime['api_key'] != 'sk-endpoint-a'
         same, runtime = await switch(old_url, 'chat_completions')
         assert same.credential_ref is not None and same.config()['model']['key_env'] == 'ENDPOINT_A_KEY'

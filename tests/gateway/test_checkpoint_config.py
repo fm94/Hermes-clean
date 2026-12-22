@@ -20,10 +20,10 @@ def test_gateway_checkpoint_config_reaches_real_agent(tmp_path, monkeypatch):
 
     config = gateway_run._load_gateway_config()
     agent = AIAgent(
-        model="anthropic/claude-sonnet-4",
+        model="vendora/vendorb-sonnet-4",
         api_key="test",
-        base_url="https://openrouter.ai/api/v1",
-        provider="openrouter",
+        base_url="https://vendorc.ai/api/v1",
+        provider="vendorc",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

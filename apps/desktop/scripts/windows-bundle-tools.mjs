@@ -63,11 +63,11 @@ export async function ensureWindowsBundleTools({
     if (configured != null && typeof configured === 'object') {
       // This is electron-builder's custom-toolset contract: the owner
       // provides the dlib alongside the kit and manages its runtime.
-      result.dlib = path.join(kit, 'Azure.CodeSigning.Dlib.dll')
+      result.dlib = path.join(kit, 'Vendorp.CodeSigning.Dlib.dll')
     } else {
       const version = configured == null || configured === 'latest' ? builder.WIN_CODESIGN_LATEST : configured
       const ats = await builder.getAtsBundleDir(version)
-      result.dlib = path.join(ats, path.basename(kit), 'Azure.CodeSigning.Dlib.dll')
+      result.dlib = path.join(ats, path.basename(kit), 'Vendorp.CodeSigning.Dlib.dll')
       result.dotnetRoot = await builder.getDotnetRuntimeDir(version)
     }
   }

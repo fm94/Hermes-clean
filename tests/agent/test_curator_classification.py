@@ -152,7 +152,7 @@ def test_parse_structured_summary_happy_path(curator_env):
         "## Structured summary (required)\n"
         "```yaml\n"
         "consolidations:\n"
-        "  - from: anthropic-api\n"
+        "  - from: vendora-api\n"
         "    into: llm-providers\n"
         "    reason: duplicate of the generic llm-providers skill\n"
         "  - from: openai-api\n"
@@ -166,7 +166,7 @@ def test_parse_structured_summary_happy_path(curator_env):
     out = curator_env._parse_structured_summary(text)
     assert len(out["consolidations"]) == 2
     assert out["consolidations"][0] == {
-        "from": "anthropic-api",
+        "from": "vendora-api",
         "into": "llm-providers",
         "reason": "duplicate of the generic llm-providers skill",
     }
@@ -209,17 +209,17 @@ def test_reconcile_model_block_visible_in_full_report(curator_env):
 
     start = _dt.now(UTC)
     before = [
-        {"name": "anthropic-api", "state": "active", "pinned": False},
+        {"name": "vendora-api", "state": "active", "pinned": False},
         {"name": "stale-thing", "state": "stale", "pinned": False},
     ]
     after = [{"name": "llm-providers", "state": "active", "pinned": False}]
 
     llm_final_text = (
-        "Processed 3 clusters. Absorbed anthropic-api into llm-providers.\n\n"
+        "Processed 3 clusters. Absorbed vendora-api into llm-providers.\n\n"
         "## Structured summary (required)\n"
         "```yaml\n"
         "consolidations:\n"
-        "  - from: anthropic-api\n"
+        "  - from: vendora-api\n"
         "    into: llm-providers\n"
         "    reason: duplicate content, now a subsection\n"
         "prunings:\n"
@@ -246,7 +246,7 @@ def test_reconcile_model_block_visible_in_full_report(curator_env):
                 {"name": "skill_manage", "arguments": _json.dumps({
                     "action": "create",
                     "name": "llm-providers",
-                    "content": "# llm-providers\nIncludes anthropic-api",
+                    "content": "# llm-providers\nIncludes vendora-api",
                 })},
             ],
         },
@@ -254,7 +254,7 @@ def test_reconcile_model_block_visible_in_full_report(curator_env):
 
     payload = _json.loads((run_dir / "run.json").read_text())
     cons = payload["consolidated"][0]
-    assert cons["name"] == "anthropic-api"
+    assert cons["name"] == "vendora-api"
     assert cons["into"] == "llm-providers"
     assert cons["reason"] == "duplicate content, now a subsection"
     assert cons["source"] == "model+audit"  # model AND heuristic both had it

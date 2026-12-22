@@ -51,8 +51,8 @@ async def _desktop(tmp_path, monkeypatch, turns):
     monkeypatch.setattr("gateway.run._hermes_home", home)
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr("agent.onboarding_facts.read_facts", lambda **kw: FACTS)
-    (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-test\n", encoding="utf-8")
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n",
+    (home / ".env").write_text("VENDORC_API_KEY=sk-or-test\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n",
                                       encoding="utf-8")
 
     async def answer(event):

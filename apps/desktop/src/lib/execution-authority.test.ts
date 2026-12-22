@@ -149,11 +149,11 @@ describe('execution authority fence over real owner frames', () => {
     // generation in the payload, not on the params: it must repaint the viewer, not be dropped
     // as a late straggler from a previous execution.
     expect(acceptExecutionEvent(authorities, 's', 'session.info', {
-      payload: { execution_generation: 6, revision: 6, model: 'dogress-GLM-5.3-Flash' }
+      payload: { execution_generation: 6, revision: 6, model: 'dogress-VENDORAJ-5.3-Flash' }
     })).toBe(true)
 
     // The pre-fix wire shape (unstamped, no generation) is exactly the late frame the fence
     // rejects, which is why a model pick never repainted after the first turn.
-    expect(acceptExecutionEvent(authorities, 's', 'session.info', { payload: { model: 'dogress-GLM-5.3-Flash' } })).toBe(false)
+    expect(acceptExecutionEvent(authorities, 's', 'session.info', { payload: { model: 'dogress-VENDORAJ-5.3-Flash' } })).toBe(false)
   })
 })

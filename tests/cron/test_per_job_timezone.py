@@ -151,7 +151,7 @@ class TestComputeNextRunUsesTheJobZone:
             assert (nxt.astimezone(NY).hour, nxt.astimezone(NY).minute) == (9, 0), base
 
     def test_fall_back_second_occurrence_is_strictly_later(self, la_profile):
-        """qwen-code#11723 class: no immediate re-fire inside the repeated autumn hour."""
+        """vendorag-code#11723 class: no immediate re-fire inside the repeated autumn hour."""
         base = datetime(2026, 11, 1, 1, 15, tzinfo=NY, fold=1)  # 01:15 EST (second 01:15)
         nxt = datetime.fromisoformat(
             jobs.compute_next_run({"kind": "cron", "expr": "30 1 * * *"},

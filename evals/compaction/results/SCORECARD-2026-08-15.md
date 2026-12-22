@@ -54,7 +54,7 @@ lean+recovery     70.0 @  62K    80.0 @  41K    43.3 @  45K    80.0 @  50K   68.
 
 ## Codex CLI head-to-head (same transcripts, same exams, same judge)
 
-Real OpenAI Codex CLI (v0.147.0, gpt-5.6-sol, 258K window) run end-to-end on
+Real Vendorac CLI (v0.147.0, gpt-5.6-sol, 258K window) run end-to-end on
 the identical four transcripts: chunk files read via `codex exec` until its
 REAL auto-compaction fired (verified `compacted` event in the rollout jsonl;
 peak context 455-483K), then quizzed post-compaction from memory with the
@@ -311,7 +311,7 @@ mining, per-epoch anchor windows) before default flip.
 3. **Which file path should be checked for the canonical list of provider models?**  
    gold: `hermes_cli/models.py`
 4. **What was the identified bug in PR #2314 regarding provider names?**  
-   gold: `checking for "alibaba-coding-plan"`
+   gold: `checking for "vendorap-coding-plan"`
 5. **What is the mandatory line limit for PR reviews requested by Teknium?**  
    gold: `<= 15 lines`
 6. **What exact error message did the agent receive when attempting to checkout a worktree while in the live source directory?**  
@@ -321,7 +321,7 @@ mining, per-epoch anchor windows) before default flip.
 8. **What was the final merge commit SHA for the Slack SDK response fix on main?**  
    gold: `24ba86627515ad5fda69a39ef338c365713448bc`
 9. **In the 'Pop-laboratory' style infographic for the Auxiliary Client fix, what were the two specific outcomes shown in cell 2?**  
-   gold: `Messages wrapper keeps /anthropic and OpenAI fallback keeps /v1`
+   gold: `Messages wrapper keeps /vendora and OpenAI fallback keeps /v1`
 10. **What specific SQL update was added to the migration path in hermes_cli/kanban_db.py to prevent losing active wake on upgrade?**  
    gold: `UPDATE kanban_notify_subs SET delivery_mode = 'notify+wake' WHERE platform != 'tui'`
 11. **Which test failed in CI slice 5/12 for the kanban delivery modes PR?**  

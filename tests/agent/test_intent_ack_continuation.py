@@ -28,7 +28,7 @@ _ACP_AGENT = ProviderProfile(name="acme-acp", auth_type="external_process", proc
 def _agent(
     mode: str | bool | list = "auto",
     api_mode="chat_completions",
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
 ):
     # _strip_think_blocks is a no-op for these plain-text fixtures.
     return SimpleNamespace(
@@ -57,7 +57,7 @@ CODE_ACK = "Let me inspect the repository files first."
 
 
 def test_true_is_all_api_modes():
-    for am in ("chat_completions", "anthropic", "codex_responses"):
+    for am in ("chat_completions", "vendora", "codex_responses"):
         assert intent_ack_continuation_mode(_agent(True, am)) == "all"
     for s in ("true", "always", "yes", "on", "ON"):
         assert intent_ack_continuation_mode(_agent(s, "chat_completions")) == "all"

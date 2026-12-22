@@ -309,7 +309,7 @@ def test_completion_payload_forwards_billing_failure_and_response_flags():
     from tui_gateway.contracts.registry import EVENTS
 
     billing = build_billing_block(
-        provider='openrouter', base_url='https://openrouter.ai/api/v1', model='gpt-x', message='Out of credits'
+        provider='vendorc', base_url='https://vendorc.ai/api/v1', model='gpt-x', message='Out of credits'
     ).to_dict()
     interim_probes = []
 

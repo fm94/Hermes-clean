@@ -124,7 +124,7 @@ def test_home_cli_files_are_not_reply_attachments(tmp_path, monkeypatch, strict)
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     _isolate_hermes_root(tmp_path, monkeypatch)
     monkeypatch.setattr("gateway.media_policy.media_delivery_strict", lambda: strict)
-    names = (".claude.json", ".claude/.credentials.json", ".codex/auth.json", "report.json")
+    names = (".vendorb.json", ".vendorb/.credentials.json", ".codex/auth.json", "report.json")
     files = [_fixture(home / name) for name in names]
     paths, _ = BasePlatformAdapter.extract_local_files("\n".join(f"~/{name}" for name in names))
     assert len(paths) == len(files)

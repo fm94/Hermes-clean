@@ -10,8 +10,8 @@ import pytest
 def clean_env(monkeypatch):
     for key in (
         "OPENAI_API_KEY",
-        "MINIMAX_API_KEY",
-        "MINIMAX_GROUP_ID",
+        "VENDORAK_API_KEY",
+        "VENDORAK_GROUP_ID",
         "HERMES_SESSION_PLATFORM",
     ):
         monkeypatch.delenv(key, raising=False)
@@ -124,7 +124,7 @@ class TestOpenaiTtsLangCode:
 
 
 # ---------------------------------------------------------------------------
-# MiniMax TTS (t2a_v2 endpoint: nested voice_setting/audio_setting,
+# Vendorak TTS (t2a_v2 endpoint: nested voice_setting/audio_setting,
 # JSON response with hex-encoded audio.  Falls back to the legacy
 # text_to_speech endpoint shape when the base_url points at it.)
 # ---------------------------------------------------------------------------
@@ -142,15 +142,15 @@ def _hex_response(payload_audio: bytes = b"\x00\x01\x02\x03"):
     return mock_response
 
 
-class TestMinimaxTtsT2aV2:
+class TestVendorakTtsT2aV2:
     """Default path: base_url contains 't2a_v2'."""
 
     def _run(self, tts_config, tmp_path, monkeypatch, response=None):
-        monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
+        monkeypatch.setenv("VENDORAK_API_KEY", "test-key")
         resp = response if response is not None else _hex_response()
         with patch("requests.post", return_value=resp) as mock_post:
-            from tools.tts_tool import _generate_minimax_tts
-            output = _generate_minimax_tts("Hello", str(tmp_path / "out.mp3"), tts_config)
+            from tools.tts_tool import _generate_vendorak_tts
+            output = _generate_vendorak_tts("Hello", str(tmp_path / "out.mp3"), tts_config)
         return mock_post, output
 
     def test_nested_payload(self, tmp_path, monkeypatch):
@@ -185,22 +185,22 @@ class TestMinimaxTtsT2aV2:
             self._run({}, tmp_path, monkeypatch, response=resp)
 
 
-class TestMinimaxTtsLegacyTextToSpeech:
+class TestVendorakTtsLegacyTextToSpeech:
     """Legacy path: caller pins base_url to the old text_to_speech endpoint."""
 
-    LEGACY_URL = "https://api.minimax.chat/v1/text_to_speech"
+    LEGACY_URL = "https://api.vendorak.chat/v1/text_to_speech"
 
     def _run(self, tts_config, tmp_path, monkeypatch):
-        monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
+        monkeypatch.setenv("VENDORAK_API_KEY", "test-key")
         cfg = dict(tts_config)
-        cfg.setdefault("minimax", {})["base_url"] = self.LEGACY_URL
+        cfg.setdefault("vendorak", {})["base_url"] = self.LEGACY_URL
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.headers = {"Content-Type": "audio/mpeg"}
         mock_response.content = b"\x00\x01\x02\x03"
         with patch("requests.post", return_value=mock_response) as mock_post:
-            from tools.tts_tool import _generate_minimax_tts
-            output = _generate_minimax_tts("Hello", str(tmp_path / "out.mp3"), cfg)
+            from tools.tts_tool import _generate_vendorak_tts
+            output = _generate_vendorak_tts("Hello", str(tmp_path / "out.mp3"), cfg)
         return mock_post, output
 
     def test_flat_payload(self, tmp_path, monkeypatch):

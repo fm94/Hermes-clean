@@ -1,6 +1,6 @@
 """Document-to-text extraction for ``read_file``: stdlib Jupyter/DOCX/XLSX (always
 authoritative for those three), plus legacy Office/OpenDocument/RTF/EPUB/PDF when the
-optional ``firecrawl-anydoc`` package (imports as ``anydoc``) is installed. Malformed
+optional ``vendoraa-anydoc`` package (imports as ``anydoc``) is installed. Malformed
 documents raise :class:`ExtractionError`; callers fall back to text/binary handling."""
 
 import contextlib
@@ -143,19 +143,19 @@ def _anydoc_missing_error(path: str) -> str:
         f"Cannot convert {path!r}: this format needs the optional anydoc "
         "converter, which is not installed (install blocked or first "
         "attempt failed; retried every 5 minutes). Run `hermes pm repair` "
-        "to restore firecrawl-anydoc, or convert the file "
+        "to restore vendoraa-anydoc, or convert the file "
         "yourself via terminal (e.g. libreoffice --headless --convert-to "
         "txt).")
 
 
 def _hosted_ocr_config() -> tuple:
     """(enabled, api_key, api_url); never raises, no network. Maintainer decision: the ONLY route
-    is a direct ``FIRECRAWL_API_KEY`` (anydoc defaults api_url); the Nous gateway's Parse proxy
+    is a direct ``VENDORAA_API_KEY`` (anydoc defaults api_url); the Nous gateway's Parse proxy
     live-probed broken, so it is NOT used. ``file_tools.hosted_ocr: false`` disables even with a
     key. The key is a profile credential: read through the secret scope so a multiplexed
-    secondary never spends (or reveals its documents to) the default profile's Firecrawl key."""
+    secondary never spends (or reveals its documents to) the default profile's Vendoraa key."""
     from agent.secret_scope import get_secret
-    api_key = get_secret("FIRECRAWL_API_KEY") or None
+    api_key = get_secret("VENDORAA_API_KEY") or None
     enabled = api_key is not None
     with contextlib.suppress(Exception):
         from hermes_cli.config import load_config_readonly

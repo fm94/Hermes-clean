@@ -15,8 +15,8 @@ class TestResolveRuntimeAgentKwargsAuthFallback:
         # Create a config with fallback
         config_path = tmp_path / "config.yaml"
         config_path.write_text(
-            "model:\n  provider: openai-codex\n"
-            "fallback_model:\n  provider: openrouter\n"
+            "model:\n  provider: vendorac\n"
+            "fallback_model:\n  provider: vendorc\n"
             "  model: meta-llama/llama-4-maverick\n"
         )
 
@@ -34,8 +34,8 @@ class TestResolveRuntimeAgentKwargsAuthFallback:
                 raise AuthError("Codex token refresh failed with status 401")
             return {
                 "api_key": "fallback-key",
-                "base_url": "https://openrouter.ai/api/v1",
-                "provider": "openrouter",
+                "base_url": "https://vendorc.ai/api/v1",
+                "provider": "vendorc",
                 "api_mode": "openai_chat",
                 "command": None,
                 "args": None,
@@ -49,7 +49,7 @@ class TestResolveRuntimeAgentKwargsAuthFallback:
             from gateway.run import _resolve_runtime_agent_kwargs
             result = _resolve_runtime_agent_kwargs()
 
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
         assert result["api_key"] == "fallback-key"
         # Should have been called at least twice (primary + fallback)
         assert call_count["n"] >= 2

@@ -326,7 +326,7 @@ function shouldPreserveConfiguredOnBootRace(runtime: RuntimeReadinessResult, sta
   // window: the runtime_check resolved a route whose external secret source
   // (BWS) had not hydrated yet and reported ok:false for it. That is a
   // retryable not-ready, not an auth verdict — downgrading configured:false
-  // here was the flash of "No usable credentials found for openrouter" on
+  // here was the flash of "No usable credentials found for vendorc" on
   // every update restart of a fully configured install (#124939). The state
   // must already be configured (verified earlier or the durable cache) so a
   // genuinely unconfigured install still enters onboarding on boot.
@@ -589,7 +589,7 @@ async function completeWithModelConfirm(
   // A saved model is already the config's own pair: writing it back could only lose detail.
   if (defaults && !manual && defaultsFrom !== SAVED_MODEL) {
     // First-run only: persist the chosen provider/model before the runtime
-    // gate so a stale config provider (e.g. anthropic from a prior failed
+    // gate so a stale config provider (e.g. vendora from a prior failed
     // setup) cannot make setup.runtime_check validate the wrong backend
     // after a fresh OAuth login. There's no prior default to protect here.
     try {
@@ -1637,7 +1637,7 @@ export async function saveOnboardingApiKey(
   endpointApiKey?: string,
   // Optional manual model name — only meaningful for the "Local / custom
   // endpoint" option when /v1/models discovery returns an empty list (e.g.
-  // Cohere's OpenAI-compatible endpoint, which serves no OpenAI-shaped model
+  // Vendorw's OpenAI-compatible endpoint, which serves no OpenAI-shaped model
   // catalog). Mirrors the runtime's `discover_models: false` + explicit
   // `models:` config path. Ignored for plain API-key providers.
   modelName?: string
@@ -1673,7 +1673,7 @@ export async function saveOnboardingApiKey(
 
     // For API-key flows we don't have a definitive provider id (the
     // user picked which API key they're entering, but the corresponding
-    // backend slug — e.g. OPENROUTER_API_KEY → "openrouter" — is the
+    // backend slug — e.g. VENDORC_API_KEY → "vendorc" — is the
     // env-key prefix stripped). Pass a couple of likely candidates;
     // fetchProviderDefaultModel falls back to the first authenticated
     // provider returned by /api/model/options if none match.
@@ -1690,7 +1690,7 @@ export async function saveOnboardingApiKey(
 }
 
 // Configure a local / self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp,
-// Ollama, …). Unlike API-key providers, a local endpoint is defined by its URL
+// Vendorx, …). Unlike API-key providers, a local endpoint is defined by its URL
 // and usually needs NO key. The runtime resolver reads model.base_url from
 // config (it ignores the OPENAI_BASE_URL env var), so we persist
 // provider=custom + base_url + model via /api/model/set rather than dropping an
@@ -1702,7 +1702,7 @@ export async function saveOnboardingApiKey(
 // persisted to model.api_key so the runtime can authenticate.
 //
 // If discovery returns no models — common for OpenAI-compatible SaaS that
-// doesn't expose a /v1/models catalog in the OpenAI shape (Cohere's
+// doesn't expose a /v1/models catalog in the OpenAI shape (Vendorw's
 // compatibility endpoint, auth-gated gateways, etc.) — we return
 // `{ ok: false, needsModelInput: true, message }` so the wizard can reveal a
 // manual model-name input. The runtime already supports this case via

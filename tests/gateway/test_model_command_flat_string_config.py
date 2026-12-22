@@ -44,12 +44,12 @@ def _fake_switch_result():
     return ModelSwitchResult(
         success=True,
         new_model="gpt-5.5",
-        target_provider="openrouter",
+        target_provider="vendorc",
         provider_changed=True,
         api_key="sk-test",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_mode="chat_completions",
-        provider_label="OpenRouter",
+        provider_label="Vendorc",
         is_global=True,
     )
 
@@ -80,12 +80,12 @@ def _setup_isolated_home(tmp_path, monkeypatch, model_yaml_value):
 
 @pytest.mark.asyncio
 async def test_model_global_persists_when_config_has_flat_string_model(tmp_path, monkeypatch):
-    """Regression: ``model: deepseek-v4-flash`` (flat string) used to crash
+    """Regression: ``model: vendorad-v4-flash`` (flat string) used to crash
     the gateway ``/model X --global`` persist branch with TypeError. After
     the fix, the flat string is coerced to ``{"default": ...}`` and the new
     model+provider are persisted on top.
     """
-    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, "deepseek-v4-flash")
+    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, "vendorad-v4-flash")
 
     result = await _make_runner()._handle_model_command(
         _make_event("/model gpt-5.5 --global")
@@ -101,9 +101,9 @@ async def test_model_global_persists_when_config_has_flat_string_model(tmp_path,
         "model: should be coerced to a dict, got {!r}".format(written["model"])
     )
     assert written["model"]["default"] == "gpt-5.5"
-    assert written["model"]["provider"] == "openrouter"
+    assert written["model"]["provider"] == "vendorc"
     # The resolved aggregator endpoint is persisted (same shape as CLI/TUI --global, #25106).
-    assert written["model"]["base_url"] == "https://openrouter.ai/api/v1"
+    assert written["model"]["base_url"] == "https://vendorc.ai/api/v1"
 
 
 @pytest.mark.asyncio
@@ -135,6 +135,6 @@ async def test_model_global_persists_when_config_has_missing_model(tmp_path, mon
     written = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     assert isinstance(written["model"], dict)
     assert written["model"]["default"] == "gpt-5.5"
-    assert written["model"]["provider"] == "openrouter"
+    assert written["model"]["provider"] == "vendorc"
 
 

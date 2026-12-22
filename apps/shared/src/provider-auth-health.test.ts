@@ -14,12 +14,12 @@ import {
 
 const STALE_CODEX: ProviderAuthHealthEntry = {
   checked_at: 100,
-  cli_command: 'hermes auth add openai-codex',
+  cli_command: 'hermes auth add vendorac',
   connectionId: null,
   detail: 'Codex token expired',
   profile: null,
-  provider: 'openai-codex',
-  provider_label: 'OpenAI Codex',
+  provider: 'vendorac',
+  provider_label: 'Vendorac',
   reason: 'refresh_rejected',
   status: 'stale'
 }
@@ -53,7 +53,7 @@ describe('provider-auth-health reducer', () => {
     expect(visibleStaleProviders(s2.state)).toHaveLength(1)
 
     const s3 = applyProviderAuthEvent(s2.state, { ...STALE_CODEX, detail: '', reason: null, status: 'healthy' })
-    expect(s3.restored?.provider).toBe('openai-codex')
+    expect(s3.restored?.provider).toBe('vendorac')
     expect(visibleStaleProviders(s3.state)).toEqual([])
     expect(s3.state.dismissedKeys.size).toBe(0)
   })
@@ -68,7 +68,7 @@ describe('provider-auth-health reducer', () => {
 
     const conns = [null, 'gw-a', 'gw-b'] as const
     const profiles = [null, 'work'] as const
-    const providers = ['openai-codex', 'anthropic', 'nous'] as const
+    const providers = ['vendorac', 'vendora', 'nous'] as const
     const statuses = ['stale', 'healthy', 'absent'] as const
 
     let state = EMPTY_PROVIDER_AUTH_HEALTH_STATE

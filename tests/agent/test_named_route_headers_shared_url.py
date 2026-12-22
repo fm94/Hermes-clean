@@ -1,4 +1,4 @@
-"""Two named custom routes at ONE URL are two accounts: the Anthropic-wire agent client and the
+"""Two named custom routes at ONE URL are two accounts: the Vendora-wire agent client and the
 auxiliary ``call_llm`` client of route A send route A's key with route A's ``extra_headers`` only,
 never route B's account header (the OpenAI-wire agent client already binds by route name).
 
@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-_ANTHROPIC_REPLY = {'id': 'msg_1', 'type': 'message', 'role': 'assistant', 'model': 'm1',
+_VENDORA_REPLY = {'id': 'msg_1', 'type': 'message', 'role': 'assistant', 'model': 'm1',
                     'content': [{'type': 'text', 'text': 'ok'}], 'stop_reason': 'end_turn',
                     'stop_sequence': None, 'usage': {'input_tokens': 1, 'output_tokens': 1}}
 _OPENAI_REPLY = {'id': 'c1', 'object': 'chat.completion', 'created': 0, 'model': 'm1',
@@ -20,8 +20,8 @@ _OPENAI_REPLY = {'id': 'c1', 'object': 'chat.completion', 'created': 0, 'model':
                  'usage': {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}}
 
 
-def _anthropic_stream() -> bytes:
-    start = {**_ANTHROPIC_REPLY, 'content': [], 'usage': {'input_tokens': 1, 'output_tokens': 0}}
+def _vendora_stream() -> bytes:
+    start = {**_VENDORA_REPLY, 'content': [], 'usage': {'input_tokens': 1, 'output_tokens': 0}}
     events = [('message_start', {'type': 'message_start', 'message': start}),
               ('content_block_start', {'type': 'content_block_start', 'index': 0,
                                        'content_block': {'type': 'text', 'text': ''}}),
@@ -42,11 +42,11 @@ def endpoint():
         def do_POST(self):
             request = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
             seen.append({k.lower(): v for k, v in self.headers.items()})
-            anthropic = self.path.endswith('/messages')
-            if anthropic and request.get('stream'):
-                body, kind = _anthropic_stream(), 'text/event-stream'
+            vendora = self.path.endswith('/messages')
+            if vendora and request.get('stream'):
+                body, kind = _vendora_stream(), 'text/event-stream'
             else:
-                body, kind = json.dumps(_ANTHROPIC_REPLY if anthropic else _OPENAI_REPLY).encode(), 'application/json'
+                body, kind = json.dumps(_VENDORA_REPLY if vendora else _OPENAI_REPLY).encode(), 'application/json'
             self.send_response(200)
             self.send_header('Content-Type', kind)
             self.send_header('Content-Length', str(len(body)))
@@ -73,7 +73,7 @@ def _two_routes(tmp_path, monkeypatch, url, api_mode=None):
                       'route-b': {'base_url': url, 'api_key': 'b-token', 'default_model': 'm1', **mode,
                                   'extra_headers': {'X-Org': 'b-org'}}}}))
     monkeypatch.setenv('HERMES_HOME', str(home))
-    for name in ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'):
+    for name in ('VENDORA_API_KEY', 'VENDORA_AUTH_TOKEN', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -81,18 +81,18 @@ def _credential(headers):
     return headers.get('x-api-key') or headers.get('authorization', '').removeprefix('Bearer ')
 
 
-def test_an_anthropic_wire_agent_on_route_a_never_sends_route_bs_header(tmp_path, monkeypatch, endpoint):
+def test_an_vendora_wire_agent_on_route_a_never_sends_route_bs_header(tmp_path, monkeypatch, endpoint):
     url, seen = endpoint
-    _two_routes(tmp_path, monkeypatch, url, api_mode='anthropic_messages')
+    _two_routes(tmp_path, monkeypatch, url, api_mode='vendora_messages')
     from run_agent import AIAgent
     agent = AIAgent(model='m1', provider='custom', requested_provider='route-a', base_url=url, api_key='a-token',
-                    api_mode='anthropic_messages', quiet_mode=True, skip_context_files=True, skip_memory=True)
-    agent._anthropic_client.messages.create(model='m1', max_tokens=8, messages=[{'role': 'user', 'content': 'hi'}])
+                    api_mode='vendora_messages', quiet_mode=True, skip_context_files=True, skip_memory=True)
+    agent._vendora_client.messages.create(model='m1', max_tokens=8, messages=[{'role': 'user', 'content': 'hi'}])
     assert _credential(seen[-1]) == 'a-token'
     assert 'x-org' not in seen[-1]
 
 
-@pytest.mark.parametrize('api_mode', ['anthropic_messages', None])
+@pytest.mark.parametrize('api_mode', ['vendora_messages', None])
 def test_an_auxiliary_call_on_named_route_a_never_sends_route_bs_header(tmp_path, monkeypatch, endpoint, api_mode):
     url, seen = endpoint
     _two_routes(tmp_path, monkeypatch, url, api_mode=api_mode)
@@ -102,7 +102,7 @@ def test_an_auxiliary_call_on_named_route_a_never_sends_route_bs_header(tmp_path
     assert 'x-org' not in seen[-1]
 
 
-@pytest.mark.parametrize('api_mode', ['anthropic_messages', None])
+@pytest.mark.parametrize('api_mode', ['vendora_messages', None])
 def test_an_auxiliary_call_on_the_main_named_route_never_sends_route_bs_header(tmp_path, monkeypatch, endpoint,
                                                                                 api_mode):
     """Aux ``main`` reuses the main runtime's URL and key; the header comes from the route it is named for."""
@@ -116,7 +116,7 @@ def test_an_auxiliary_call_on_the_main_named_route_never_sends_route_bs_header(t
     assert 'x-org' not in seen[-1]
 
 
-@pytest.mark.parametrize('api_mode', ['anthropic_messages', 'chat_completions'])
+@pytest.mark.parametrize('api_mode', ['vendora_messages', 'chat_completions'])
 def test_a_credential_rotation_on_route_a_never_picks_up_route_bs_header(tmp_path, monkeypatch, endpoint, api_mode):
     """A pool rotation rebuilds the client and re-derives its route headers; route A keeps its own."""
     url, seen = endpoint
@@ -126,8 +126,8 @@ def test_a_credential_rotation_on_route_a_never_picks_up_route_bs_header(tmp_pat
                     api_mode=api_mode, quiet_mode=True, skip_context_files=True, skip_memory=True)
     assert agent._swap_credential(SimpleNamespace(id='a2', runtime_api_key='a-token-2', base_url=url))
     messages = [{'role': 'user', 'content': 'hi'}]
-    if api_mode == 'anthropic_messages':
-        agent._anthropic_client.messages.create(model='m1', max_tokens=8, messages=messages)
+    if api_mode == 'vendora_messages':
+        agent._vendora_client.messages.create(model='m1', max_tokens=8, messages=messages)
     else:
         agent.client.chat.completions.create(model='m1', max_tokens=8, messages=messages)
     assert _credential(seen[-1]) == 'a-token-2'
@@ -137,7 +137,7 @@ def test_a_credential_rotation_on_route_a_never_picks_up_route_bs_header(tmp_pat
 def test_route_b_still_sends_its_own_header(tmp_path, monkeypatch, endpoint):
     """Control: the binding drops only another route's header, never the route's own."""
     url, seen = endpoint
-    _two_routes(tmp_path, monkeypatch, url, api_mode='anthropic_messages')
+    _two_routes(tmp_path, monkeypatch, url, api_mode='vendora_messages')
     from agent.auxiliary_client import call_llm
     call_llm(provider='route-b', model='m1', messages=[{'role': 'user', 'content': 'hi'}], max_tokens=8)
     assert (_credential(seen[-1]), seen[-1].get('x-org')) == ('b-token', 'b-org')

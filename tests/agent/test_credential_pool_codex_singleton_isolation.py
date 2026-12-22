@@ -1,7 +1,7 @@
 """Codex pool entries and the auth.json singleton: who may adopt whose tokens.
 
 ``manual:device_code`` is ambiguous — a legacy alias of the singleton or an independent account
-added with ``hermes auth add openai-codex``. Adopting the singleton into an independent account
+added with ``hermes auth add vendorac``. Adopting the singleton into an independent account
 silently turned two logins into one (both then hit the same usage limit; salvaged from #100423 and
 #106788, cluster #92198 / #95297, issue #106705).
 """
@@ -33,10 +33,10 @@ def _write_store(home, singleton_tokens: dict, singleton_last_refresh: str, manu
     home.mkdir(parents=True, exist_ok=True)
     (home / "auth.json").write_text(json.dumps({
         "version": 1,
-        "active_provider": "openai-codex",
-        "providers": {"openai-codex": {
+        "active_provider": "vendorac",
+        "providers": {"vendorac": {
             "tokens": singleton_tokens, "last_refresh": singleton_last_refresh, "auth_mode": "chatgpt"}},
-        "credential_pool": {"openai-codex": [
+        "credential_pool": {"vendorac": [
             {"id": "seeded", "label": "device_code", "auth_type": "oauth", "priority": 0,
              "source": "device_code", **singleton_tokens, "last_refresh": singleton_last_refresh},
             {"id": "manual", "label": "second", "auth_type": "oauth", "priority": 1,
@@ -72,16 +72,16 @@ def test_independent_manual_account_refreshes_with_its_own_pair(home, monkeypatc
     b_new = _jwt("acct-B", "user-B", now + 8 * 3600)
     _stub_refresh(monkeypatch, b_new, "rt-B2", posted)
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     refreshed = pool._refresh_entry(next(e for e in pool.entries() if e.id == "manual"), force=False)
 
     assert posted == ["rt-B"]
     assert refreshed is not None and refreshed.refresh_token == "rt-B2"
     on_disk = json.loads((home / "auth.json").read_text(encoding="utf-8"))
-    manual = next(e for e in on_disk["credential_pool"]["openai-codex"] if e["id"] == "manual")
+    manual = next(e for e in on_disk["credential_pool"]["vendorac"] if e["id"] == "manual")
     assert (manual["access_token"], manual["refresh_token"]) == (b_new, "rt-B2")
     # The singleton (account A) is untouched by account B's rotation.
-    assert on_disk["providers"]["openai-codex"]["tokens"] == {"access_token": a_at, "refresh_token": "rt-A"}
+    assert on_disk["providers"]["vendorac"]["tokens"] == {"access_token": a_at, "refresh_token": "rt-A"}
 
 
 def test_same_account_alias_adopts_only_a_newer_singleton(home, monkeypatch):
@@ -92,7 +92,7 @@ def test_same_account_alias_adopts_only_a_newer_singleton(home, monkeypatch):
     stale_singleton_at = _jwt("acct-A", "user-A", now + 3600)
     _write_store(home, {"access_token": stale_singleton_at, "refresh_token": "rt-consumed"}, _iso(now - 7200),
                  {"access_token": alias_at, "refresh_token": "rt-alias", "last_refresh": _iso(now - 60)})
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     alias = next(e for e in pool.entries() if e.id == "manual")
 
     synced = pool._sync_entry_from_auth_store(alias)
@@ -102,5 +102,5 @@ def test_same_account_alias_adopts_only_a_newer_singleton(home, monkeypatch):
     fresh_at = _jwt("acct-A", "user-A", now + 9 * 3600)
     _write_store(home, {"access_token": fresh_at, "refresh_token": "rt-fresh"}, _iso(now + 5),
                  {"access_token": alias_at, "refresh_token": "rt-alias", "last_refresh": _iso(now - 60)})
-    synced = load_pool("openai-codex")._sync_entry_from_auth_store(alias)
+    synced = load_pool("vendorac")._sync_entry_from_auth_store(alias)
     assert (synced.access_token, synced.refresh_token) == (fresh_at, "rt-fresh")

@@ -5,7 +5,7 @@ free-text ``error`` fields (additive — old consumers keep working). Platform-s
 codes are assigned by the transport/relay layer; agent-side codes are derived
 from raw agent/provider error text via ``classify_agent_error``. Classifier
 precedence is the order of ``_RULES``: auth outranks quota by design — real
-provider 401 bodies (e.g. Anthropic) say "invalid, blocked or out of funds".
+provider 401 bodies (e.g. Vendora) say "invalid, blocked or out of funds".
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
     (re.compile(pat, re.IGNORECASE), code)
     for pat, code in (
         # FIRST: the copy says "API key" and "restart", so it must be claimed before the auth rules.
-        # ``UnscopedSecretError`` names the secret when it has one ("this profile's OPENROUTER_API_KEY");
+        # ``UnscopedSecretError`` names the secret when it has one ("this profile's VENDORC_API_KEY");
         # the ``served_profile_child_env`` detail rides in tracebacks.
         (r"could not read this profile's [^(]+\(an internal profile-scoping bug"
          r"|served_profile_child_env\(inherit_credentials=true\)", TARGET_SCOPE_UNRESOLVED),

@@ -807,7 +807,7 @@ def test_unchanged_model_flag_on_resume_ignores_the_configured_provider(store, m
     (as the thin client accepts it) and a different `--provider` is still refused."""
     import cli as cli_module
     from hermes_cli.cli_init_mixin import CLIInitMixin
-    monkeypatch.setitem(cli_module.CLI_CONFIG, "model", {"default": "cfg-model", "provider": "openrouter"})
+    monkeypatch.setitem(cli_module.CLI_CONFIG, "model", {"default": "cfg-model", "provider": "vendorc"})
     db, client = store
     _frozen_launch(client, {"model": "my-model"})
 
@@ -818,14 +818,14 @@ def test_unchanged_model_flag_on_resume_ignores_the_configured_provider(store, m
         return h
 
     repeat = host()
-    assert repeat.requested_provider == "openrouter"
+    assert repeat.requested_provider == "vendorc"
     CLIInitMixin._ensure_gateway_session(repeat)
     assert repeat.session_id == "local-old"
     with pytest.raises(GatewayClientError, match="Resume retains gateway session policy"):
-        CLIInitMixin._ensure_gateway_session(host("anthropic"))
+        CLIInitMixin._ensure_gateway_session(host("vendora"))
     # Creation sends a typed --provider with -m, and leaves the configured one to the gateway.
-    CLIInitMixin._ensure_gateway_session(host("anthropic", resumed=False))
-    assert [p for m, p in client.calls if m == "session.create"][-1]["provider"] == "anthropic"
+    CLIInitMixin._ensure_gateway_session(host("vendora", resumed=False))
+    assert [p for m, p in client.calls if m == "session.create"][-1]["provider"] == "vendora"
     CLIInitMixin._ensure_gateway_session(host(resumed=False))
     created = [p for m, p in client.calls if m == "session.create"][-1]
     assert created["model"] == "my-model" and "provider" not in created, created
@@ -839,7 +839,7 @@ def test_new_session_keeps_the_runs_launch_policy(store, monkeypatch):
     db, client = store
     db.open_session(cli("local-old", resumed=True))
     host = types.SimpleNamespace(session_id="local-old", _session_db=db, _gateway_session_open=True,
-                                 model="m-explicit", _explicit_model_override=True, requested_provider="openrouter",
+                                 model="m-explicit", _explicit_model_override=True, requested_provider="vendorc",
                                  enabled_toolsets=["file"], _explicit_toolsets=True, _explicit_max_turns=3, _explicit_checkpoints=True,
                                  _explicit_run_budget=60, verbose=True, _preload_skills_requested=["arxiv"])
     CLIInitMixin._new_session_id(host, None)
@@ -947,8 +947,8 @@ def test_resume_refusal_names_the_clashing_flag_and_the_way_forward(store):
         GatewaySessionStore(db.connection).open_session(host, {"run_budget": 30})
     # The thin client raises the same text.
     with pytest.raises(GatewayClientError, match="--provider differs .* use /model after resuming"):
-        check_resume_policy(argparse.Namespace(provider="anthropic"),
-                            {"info": {"launch_request": {"provider": "openrouter"}}})
+        check_resume_policy(argparse.Namespace(provider="vendora"),
+                            {"info": {"launch_request": {"provider": "vendorc"}}})
 
 
 def test_clear_banner_shows_the_new_gateway_sessions_tools_and_short_label(store, monkeypatch):

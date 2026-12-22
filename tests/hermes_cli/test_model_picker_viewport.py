@@ -1,6 +1,6 @@
 """Tests for the prompt_toolkit /model picker scroll viewport.
 
-Regression for: when a provider exposes many models (e.g. Ollama Cloud's
+Regression for: when a provider exposes many models (e.g. Vendorx Cloud's
 36+), the picker rendered every choice into a Window with no max height,
 clipping the bottom border and any items past the terminal's last row.
 The viewport helper now caps visible items and slides the offset to keep

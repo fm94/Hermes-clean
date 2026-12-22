@@ -12,7 +12,7 @@ def test_settled_info_publishes_the_policy_route_and_drops_the_cached_agent(monk
     from gateway.session_local_inventory import publish_settled_info
     published, evicted = [], []
     policy = SimpleNamespace(effective=lambda _authority, secrets=True: (
-        {"model": {"provider": "openrouter"}}, "session-model"), source="cli")
+        {"model": {"provider": "vendorc"}}, "session-model"), source="cli")
     live = SimpleNamespace(route="route-1", source=SimpleNamespace())
     authority = SimpleNamespace(profile_id="p", sessions={"s": live})
     turn = SimpleNamespace(
@@ -21,45 +21,45 @@ def test_settled_info_publishes_the_policy_route_and_drops_the_cached_agent(monk
         _runner=SimpleNamespace(_evict_cached_agent=lambda key, **_k: evicted.append(key)),
         _publish_execution=lambda kind, payload: published.append((kind, payload)),
     )
-    agent = SimpleNamespace(model="once-model", provider="anthropic", tools=None, _cached_system_prompt="",
+    agent = SimpleNamespace(model="once-model", provider="vendora", tools=None, _cached_system_prompt="",
                             context_compressor=None)
 
     from gateway import session_local, session_policy
     monkeypatch.setattr(session_local, "local_session_info", lambda *_a, **_k: {
-        "model": "once-model", "provider": "anthropic"})
+        "model": "once-model", "provider": "vendora"})
     monkeypatch.setattr(session_policy, "policy_for_source", lambda *_a, **_k: policy)
 
-    with cli_turn_scope("adm", {"model_override": {"model": "once-model", "provider": "anthropic"}}):
+    with cli_turn_scope("adm", {"model_override": {"model": "once-model", "provider": "vendora"}}):
         publish_settled_info(turn, agent)
 
     assert evicted == ["route-1"]
     assert published and published[0][0] == "session.info"
     assert published[0][1]["model"] == "session-model"
-    assert published[0][1]["provider"] == "openrouter"
+    assert published[0][1]["provider"] == "vendorc"
 
 
 def test_same_provider_override_keeps_the_session_endpoint_and_key(monkeypatch):
     def _resolve(**_k):
         return ModelSwitchResult(
-            success=True, new_model="openai/gpt-4.1", target_provider="openrouter",
-            api_key="", base_url="https://openrouter.ai/api/v1", api_mode="chat_completions",
+            success=True, new_model="openai/gpt-4.1", target_provider="vendorc",
+            api_key="", base_url="https://vendorc.ai/api/v1", api_mode="chat_completions",
             request_overrides={})
 
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", _resolve)
     monkeypatch.setattr("hermes_cli.config.get_compatible_custom_providers", lambda _config: [])
     pool = object()
     model, runtime = one_turn_runtime(
-        {"model": "openai/gpt-4.1", "provider": "openrouter"},
+        {"model": "openai/gpt-4.1", "provider": "vendorc"},
         "session-model",
-        {"provider": "openrouter", "api_key": "sk-session", "base_url": "https://mirror.example/api/v1",
-         "credential_pool": pool, "request_overrides": {"provider": {"only": ["anthropic"]}},
+        {"provider": "vendorc", "api_key": "sk-session", "base_url": "https://mirror.example/api/v1",
+         "credential_pool": pool, "request_overrides": {"provider": {"only": ["vendora"]}},
          "api_mode": "chat_completions"},
         {})
     assert model == "openai/gpt-4.1"
     assert runtime["base_url"] == "https://mirror.example/api/v1"
     assert runtime["api_key"] == "sk-session"
     assert runtime["credential_pool"] is pool
-    assert runtime["request_overrides"] == {"provider": {"only": ["anthropic"]}}
+    assert runtime["request_overrides"] == {"provider": {"only": ["vendora"]}}
 
 
 def _same_provider_override(monkeypatch, provider, model, api_mode, base_url, session):
@@ -74,7 +74,7 @@ def _same_provider_override(monkeypatch, provider, model, api_mode, base_url, se
 
 
 def test_same_provider_override_runs_on_the_targets_wire(monkeypatch):
-    """A provider serving GPT-5 on the Responses API and Claude on chat completions (``api_mode_for_model``)."""
+    """A provider serving GPT-5 on the Responses API and Vendorb on chat completions (``api_mode_for_model``)."""
     from providers.base import ProviderProfile
 
     class _PerModelWire(ProviderProfile):
@@ -90,11 +90,11 @@ def test_same_provider_override_runs_on_the_targets_wire(monkeypatch):
     assert (runtime["base_url"], runtime["api_key"]) == ("https://api.acme-wire.test", "tok-session")
 
 
-def test_same_provider_override_reshapes_the_opencode_endpoint_for_its_wire(monkeypatch):
+def test_same_provider_override_reshapes_the_vendorv_endpoint_for_its_wire(monkeypatch):
     runtime = _same_provider_override(
-        monkeypatch, "opencode-zen", "minimax-m2.7", "anthropic_messages", "https://opencode.ai/zen",
-        {"base_url": "https://opencode.ai/zen/v1", "api_mode": "chat_completions"})
-    assert (runtime["api_mode"], runtime["base_url"]) == ("anthropic_messages", "https://opencode.ai/zen")
+        monkeypatch, "vendorv-zen", "vendorak-m2.7", "vendora_messages", "https://vendorv.ai/zen",
+        {"base_url": "https://vendorv.ai/zen/v1", "api_mode": "chat_completions"})
+    assert (runtime["api_mode"], runtime["base_url"]) == ("vendora_messages", "https://vendorv.ai/zen")
 
 
 def _running_runner(route, agent):
@@ -122,7 +122,7 @@ def test_a_one_turn_agent_is_released_once_its_running_slot_clears(monkeypatch):
     from tests.waiting import wait_until
     route = "agent:main:local:dm:s"
     agent = MagicMock()
-    agent.model, agent.provider, agent.tools, agent._cached_system_prompt = "once-model", "anthropic", None, ""
+    agent.model, agent.provider, agent.tools, agent._cached_system_prompt = "once-model", "vendora", None, ""
     agent.context_compressor = None
     released = threading.Event()
     agent.release_clients.side_effect = lambda: released.set()
@@ -133,11 +133,11 @@ def test_a_one_turn_agent_is_released_once_its_running_slot_clears(monkeypatch):
     turn = SimpleNamespace(_ctx=SimpleNamespace(inbound_message_id="adm", session_key=route),
                            _approval_owner=(authority, "s", 1), _runner=runner,
                            _publish_execution=lambda kind, payload: published.append(payload))
-    policy = SimpleNamespace(effective=lambda _a, secrets=True: ({"model": {"provider": "openrouter"}}, "session-model"))
+    policy = SimpleNamespace(effective=lambda _a, secrets=True: ({"model": {"provider": "vendorc"}}, "session-model"))
     monkeypatch.setattr(session_local, "local_session_info", lambda *_a, **_k: {"model": "once-model"})
     monkeypatch.setattr(session_policy, "policy_for_source", lambda *_a, **_k: policy)
 
-    with cli_turn_scope("adm", {"model_override": {"model": "once-model", "provider": "anthropic"}}):
+    with cli_turn_scope("adm", {"model_override": {"model": "once-model", "provider": "vendora"}}):
         publish_settled_info(turn, agent)
 
     assert published, "session.info was not published"
@@ -159,11 +159,11 @@ def test_settled_info_pairs_model_and_provider_from_one_profile_read(monkeypatch
     published = []
 
     class _Policy:
-        provider = "anthropic"  # the frozen config's
+        provider = "vendora"  # the frozen config's
 
         def effective(self, _authority, *, secrets=True):
             assert secrets is False
-            return {"model": {"provider": "openrouter", "default": "openai/gpt-b"}}, "openai/gpt-b"
+            return {"model": {"provider": "vendorc", "default": "openai/gpt-b"}}, "openai/gpt-b"
 
         def current_model(self, _authority):
             return "openai/gpt-b"
@@ -178,7 +178,7 @@ def test_settled_info_pairs_model_and_provider_from_one_profile_read(monkeypatch
     monkeypatch.setattr(session_policy, "policy_for_source", lambda *_a, **_k: _Policy())
     with cli_turn_scope("adm", {"model_override": {"model": "once-model", "provider": "nous"}}):
         publish_settled_info(turn, agent)
-    assert (published[-1]["model"], published[-1]["provider"]) == ("openai/gpt-b", "openrouter")
+    assert (published[-1]["model"], published[-1]["provider"]) == ("openai/gpt-b", "vendorc")
 
 
 def test_same_provider_override_keeps_the_sessions_wire_when_the_model_does_not_pick_one(monkeypatch):
@@ -232,55 +232,55 @@ def test_a_plain_same_provider_pick_still_keeps_the_session_endpoint(alias_confi
     assert (runtime["base_url"], runtime["api_key"]) == (SESSION_URL, "sk-session")
 
 
-PROXY = "https://llm-proxy.example/anthropic"
+PROXY = "https://llm-proxy.example/vendora"
 
 
 @pytest.mark.parametrize("typed,aliases", [
-    ("claude-haiku-4-5", {}),
+    ("vendorb-haiku-4-5", {}),
     ("haiku", {}),
-    ("quick", {"quick": {"model": "claude-haiku-4-5", "provider": "anthropic"}}),
-    ("claude-haiku-4-5", {"quick": {"model": "claude-haiku-4-5", "provider": "anthropic"}}),
-    ("claude-haiku-4-5", {"claude-haiku-4-5": {"model": "claude-haiku-4-5", "provider": "anthropic"}}),
+    ("quick", {"quick": {"model": "vendorb-haiku-4-5", "provider": "vendora"}}),
+    ("vendorb-haiku-4-5", {"quick": {"model": "vendorb-haiku-4-5", "provider": "vendora"}}),
+    ("vendorb-haiku-4-5", {"vendorb-haiku-4-5": {"model": "vendorb-haiku-4-5", "provider": "vendora"}}),
 ], ids=["model-id", "builtin-alias", "endpointless-alias", "model-id-reverse-matching-it", "alias-named-like-its-model"])
 def test_a_same_provider_alias_without_an_endpoint_keeps_the_session_route(monkeypatch, typed, aliases):
     """Review of #140969: every alias kind took the "alias runs whole" branch, so ``/model haiku --once`` on
     a session behind a proxy, or rotating a pool, ran that turn on the provider's default host and key.
     Only an alias that names its own endpoint leaves the session's route."""
-    cfg = {"model": {"default": "claude-sonnet-4-6", "provider": "anthropic"}, "model_aliases": aliases}
+    cfg = {"model": {"default": "vendorb-sonnet-4-6", "provider": "vendora"}, "model_aliases": aliases}
     monkeypatch.setattr("hermes_cli.config.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr("hermes_cli.runtime_provider.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr("hermes_cli.models_validate.validate_requested_model", lambda *a, **k: {
         "accepted": True, "persist": True, "recognized": True, "message": ""})
     monkeypatch.setattr("hermes_cli.model_switch.DIRECT_ALIASES", {})
     monkeypatch.setattr("hermes_cli.model_switch.list_provider_models",
-                        lambda provider: ["claude-haiku-4-5", "claude-sonnet-4-6"] if provider == "anthropic" else [])
+                        lambda provider: ["vendorb-haiku-4-5", "vendorb-sonnet-4-6"] if provider == "vendora" else [])
     monkeypatch.setattr("hermes_cli.models._PROVIDER_MODELS", {})
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     # The provider's default route, which the explicit provider re-resolves.
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_k: {
-        "provider": "anthropic", "api_key": "sk-default", "base_url": "https://api.anthropic.com",
-        "api_mode": "anthropic_messages"})
+        "provider": "vendora", "api_key": "sk-default", "base_url": "https://api.vendora.com",
+        "api_mode": "vendora_messages"})
     pool = object()
     model, runtime = one_turn_runtime(
-        {"model": typed, "provider": "anthropic"}, "claude-sonnet-4-6",
-        {"provider": "anthropic", "api_key": "sk-session", "base_url": PROXY, "api_mode": "anthropic_messages",
+        {"model": typed, "provider": "vendora"}, "vendorb-sonnet-4-6",
+        {"provider": "vendora", "api_key": "sk-session", "base_url": PROXY, "api_mode": "vendora_messages",
          "credential_pool": pool, "request_overrides": {"metadata": {"team": "a"}}},
         cfg)
-    assert model == "claude-haiku-4-5"
+    assert model == "vendorb-haiku-4-5"
     assert (runtime["base_url"], runtime["api_key"]) == (PROXY, "sk-session")
     assert runtime["credential_pool"] is pool
     assert runtime["request_overrides"] == {"metadata": {"team": "a"}}
 
 
-@pytest.mark.parametrize("typed", ["opus", "claude-opus-5"], ids=["provider-alias", "declared-id"])
+@pytest.mark.parametrize("typed", ["opus", "vendorb-opus-5"], ids=["provider-alias", "declared-id"])
 def test_a_process_providers_declared_model_keeps_the_session_command(monkeypatch, typed):
     """An ``external_process`` provider's own alias or declared id resolves like an alias, and the turn
     still runs on the session's command."""
     from providers.base import ProviderProfile
     profile = ProviderProfile(name="proc-provider", auth_type="external_process", base_url="process://proc-provider",
-                              fallback_models=("claude-sonnet-5", "claude-opus-5"), model_aliases={"opus": "claude-opus-5"})
+                              fallback_models=("vendorb-sonnet-5", "vendorb-opus-5"), model_aliases={"opus": "vendorb-opus-5"})
     monkeypatch.setattr("providers.get_provider_profile", lambda name: profile if name == profile.name else None)
-    cfg = {"model": {"default": "claude-sonnet-5", "provider": profile.name}}
+    cfg = {"model": {"default": "vendorb-sonnet-5", "provider": profile.name}}
     monkeypatch.setattr("hermes_cli.config.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr("hermes_cli.runtime_provider.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr("hermes_cli.model_switch.DIRECT_ALIASES", {})
@@ -295,11 +295,11 @@ def test_a_process_providers_declared_model_keeps_the_session_command(monkeypatc
         "api_mode": "chat_completions"})
     monkeypatch.setattr("hermes_cli.config.get_compatible_custom_providers", lambda _config: [])
     model, runtime = one_turn_runtime(
-        {"model": typed, "provider": profile.name}, "claude-sonnet-5",
+        {"model": typed, "provider": profile.name}, "vendorb-sonnet-5",
         {"provider": profile.name, "api_key": "external-process", "base_url": profile.base_url,
          "api_mode": "chat_completions", "command": "proc-cli", "args": ["--serve"]},
         cfg)
-    assert model == "claude-opus-5"
+    assert model == "vendorb-opus-5"
     assert (runtime["command"], runtime["args"]) == ("proc-cli", ["--serve"])
 
 

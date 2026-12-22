@@ -86,7 +86,7 @@ Use YAML configs for reproducibility (install `ruamel.yaml==0.18.17` in the expe
 
 ```yaml
 # config.yaml
-model: anthropic/claude-sonnet-4-20250514
+model: vendora/vendorb-sonnet-4-20250514
 author_temperature: 0.8
 judge_temperature: 0.3
 max_tokens: 4096
@@ -479,7 +479,7 @@ Next: Run significance tests on these results.
 | **API credit exhaustion** | 402 errors in logs, incomplete results | Top up credits, re-run (skips completed work automatically) |
 | **Rate limiting** | 429 errors, slow progress | Add retry logic with exponential backoff |
 | **Process crash** | PID gone, log stops mid-problem | Re-run script (resumes from last checkpoint) |
-| **Wrong model ID** | Model not found errors | Fix ID (e.g., `claude-opus-4-6` not `claude-opus-4.6`) |
+| **Wrong model ID** | Model not found errors | Fix ID (e.g., `vendorb-opus-4-6` not `vendorb-opus-4.6`) |
 | **Parallel slowdown** | Each experiment taking 2x longer | Reduce parallel experiments to 2-3 max |
 | **Security scan blocks** | Commands blocked by security | Use `execute_code` instead of piped `terminal` commands |
 | **Delegation failures** | `delegate_task` returns errors | Fall back to doing work directly |

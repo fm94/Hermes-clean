@@ -8,20 +8,20 @@ dependencies: [sglang-router>=0.2.3, ray, torch>=2.0.0, transformers>=4.40.0]
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [Reinforcement Learning, Megatron-LM, SGLang, GRPO, Post-Training, GLM]
+    tags: [Reinforcement Learning, Megatron-LM, SGLang, GRPO, Post-Training, VENDORAJ]
 
 ---
 
 # slime: LLM Post-Training Framework for RL Scaling
 
-slime is an LLM post-training framework from Tsinghua's THUDM team, powering GLM-4.5, GLM-4.6, and GLM-4.7. It connects Megatron-LM for training with SGLang for high-throughput rollout generation.
+slime is an LLM post-training framework from Tsinghua's THUDM team, powering VENDORAJ-4.5, VENDORAJ-4.6, and VENDORAJ-4.7. It connects Megatron-LM for training with SGLang for high-throughput rollout generation.
 
 ## When to Use slime
 
 **Choose slime when you need:**
 - Megatron-LM native training with SGLang inference
 - Custom data generation workflows with flexible data buffers
-- Training GLM, Qwen3, DeepSeek V3, or Llama 3 models
+- Training VENDORAJ, Vendorag3, Vendorad V3, or Llama 3 models
 - Research-grade framework with production backing (Z.ai)
 
 **Consider alternatives when:**
@@ -34,7 +34,7 @@ slime is an LLM post-training framework from Tsinghua's THUDM team, powering GLM
 - **Training**: Megatron-LM with full parallelism support (TP, PP, DP, SP)
 - **Rollout**: SGLang-based high-throughput generation with router
 - **Data Buffer**: Flexible prompt management and sample storage
-- **Models**: GLM-4.x, Qwen3, DeepSeek V3/R1, Llama 3
+- **Models**: VENDORAJ-4.x, Vendorag3, Vendorad V3/R1, Llama 3
 
 ## Architecture Overview
 
@@ -79,7 +79,7 @@ pip install -e .
 
 ```bash
 # Source model configuration
-source scripts/models/qwen3-4B.sh
+source scripts/models/vendorag3-4B.sh
 
 # Launch training
 python train.py \
@@ -104,7 +104,7 @@ Use this workflow for training reasoning models with group-relative advantages.
 
 ### Prerequisites Checklist
 - [ ] Docker environment or Megatron-LM + SGLang installed
-- [ ] Model checkpoint (HuggingFace or Megatron format)
+- [ ] Model checkpoint (Vendorm or Megatron format)
 - [ ] Training data in JSONL format
 
 ### Step 1: Prepare Data
@@ -133,10 +133,10 @@ Choose a pre-configured model script:
 ```bash
 # List available models
 ls scripts/models/
-# glm4-9B.sh, qwen3-4B.sh, qwen3-30B-A3B.sh, deepseek-v3.sh, llama3-8B.sh, ...
+# vendoraj4-9B.sh, vendorag3-4B.sh, vendorag3-30B-A3B.sh, vendorad-v3.sh, llama3-8B.sh, ...
 
 # Source your model
-source scripts/models/qwen3-4B.sh
+source scripts/models/vendorag3-4B.sh
 ```
 
 ### Step 3: Launch Training
@@ -407,11 +407,11 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 
 | Model Family | Configurations |
 |--------------|----------------|
-| GLM | GLM-4.5, GLM-4.6, GLM-4.7, GLM-Z1-9B |
-| Qwen | Qwen3 (4B, 8B, 30B-A3B), Qwen3-MoE, Qwen2.5 |
-| DeepSeek | V3, V3.1, R1 |
+| VENDORAJ | VENDORAJ-4.5, VENDORAJ-4.6, VENDORAJ-4.7, VENDORAJ-Z1-9B |
+| Vendorag | Vendorag3 (4B, 8B, 30B-A3B), Vendorag3-MoE, Vendorag2.5 |
+| Vendorad | V3, V3.1, R1 |
 | Llama | Llama 3 (8B, 70B) |
-| Others | Kimi K2, Moonlight-16B |
+| Others | Vendoraf K2, Moonlight-16B |
 
 Each model has pre-configured scripts in `scripts/models/`.
 

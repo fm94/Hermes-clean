@@ -36,9 +36,9 @@ def _acp_agent():
 def _state(**agent_attrs):
     from acp_adapter.session import SessionState
     return SessionState(
-        session_id="s1", cwd=".", model="claude-sonnet-5",
+        session_id="s1", cwd=".", model="vendorb-sonnet-5",
         agent=types.SimpleNamespace(
-            provider="anthropic", base_url="https://api.anthropic.com", api_key="k", **agent_attrs))
+            provider="vendora", base_url="https://api.vendora.com", api_key="k", **agent_attrs))
 
 
 def test_acp_and_dashboard_reject_what_switch_model_rejects(monkeypatch):
@@ -49,7 +49,7 @@ def test_acp_and_dashboard_reject_what_switch_model_rejects(monkeypatch):
     state = _state()
     with pytest.raises(ValueError, match="Unknown provider"):
         agent._switch_model(state, "notaprovider:whatever")
-    assert made == {} and state.model == "claude-sonnet-5"  # session untouched
+    assert made == {} and state.model == "vendorb-sonnet-5"  # session untouched
 
     from fastapi import HTTPException
     from hermes_cli.web_server_config import _apply_model_assignment_sync
@@ -67,10 +67,10 @@ def test_acp_explicit_provider_prefix_becomes_explicit_provider(monkeypatch):
 
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
     agent, made = _acp_agent()
-    old, new_provider, model = agent._switch_model(_state(), "anthropic:claude-sonnet-5", keep_endpoint=True)
-    assert (seen["explicit_provider"], seen["raw_input"]) == ("anthropic", "claude-sonnet-5")
-    assert (old, new_provider, model) == ("anthropic", "anthropic", "claude-sonnet-5")
-    assert made["requested_provider"] == "anthropic" and made["base_url"] == "https://api.anthropic.com"
+    old, new_provider, model = agent._switch_model(_state(), "vendora:vendorb-sonnet-5", keep_endpoint=True)
+    assert (seen["explicit_provider"], seen["raw_input"]) == ("vendora", "vendorb-sonnet-5")
+    assert (old, new_provider, model) == ("vendora", "vendora", "vendorb-sonnet-5")
+    assert made["requested_provider"] == "vendora" and made["base_url"] == "https://api.vendora.com"
 
 
 def test_acp_set_session_model_runs_switch_model_off_the_event_loop(monkeypatch):
@@ -83,7 +83,7 @@ def test_acp_set_session_model_runs_switch_model_off_the_event_loop(monkeypatch)
 
     def _switch(**kw):
         seen["thread"] = threading.current_thread()
-        return ModelSwitchResult(success=True, new_model=kw["raw_input"], target_provider="anthropic")
+        return ModelSwitchResult(success=True, new_model=kw["raw_input"], target_provider="vendora")
 
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
     agent, _made = _acp_agent()
@@ -92,11 +92,11 @@ def test_acp_set_session_model_runs_switch_model_off_the_event_loop(monkeypatch)
 
     async def _run():
         loop_thread = threading.current_thread()
-        resp = await agent.set_session_model("anthropic:claude-sonnet-5", "s1")
+        resp = await agent.set_session_model("vendora:vendorb-sonnet-5", "s1")
         return resp, loop_thread
 
     resp, loop_thread = asyncio.run(_run())
-    assert resp is not None and state.model == "claude-sonnet-5"
+    assert resp is not None and state.model == "vendorb-sonnet-5"
     assert seen["thread"] is not loop_thread
 
 
@@ -116,10 +116,10 @@ def test_acp_set_session_model_rejected_while_turn_running(monkeypatch):
     agent.session_manager.get_session = lambda sid: state
 
     with pytest.raises(acp.RequestError):
-        asyncio.run(agent.set_session_model("anthropic:claude-sonnet-5", "s1"))
+        asyncio.run(agent.set_session_model("vendora:vendorb-sonnet-5", "s1"))
 
     assert called == {} and made == {}  # no resolution, no rebuild
-    assert state.model == "claude-sonnet-5"
+    assert state.model == "vendorb-sonnet-5"
     assert state.command_op is False
 
 
@@ -129,11 +129,11 @@ def test_acp_switch_model_carries_the_live_agent_toolsets_into_the_rebuild(monke
     every session MCP tool after ``session/set_model`` or ``/model``."""
     monkeypatch.setattr(
         "hermes_cli.model_switch.switch_model",
-        lambda **_kw: ModelSwitchResult(success=True, target_provider="anthropic", new_model="claude-sonnet-5"))
+        lambda **_kw: ModelSwitchResult(success=True, target_provider="vendora", new_model="vendorb-sonnet-5"))
 
     agent, made = _acp_agent()
     agent._switch_model(_state(enabled_toolsets=["hermes-acp", "mcp-demo-search"], disabled_toolsets=["browser"]),
-                        "claude-sonnet-5")
+                        "vendorb-sonnet-5")
 
     assert made["enabled_toolsets"] == ["hermes-acp", "mcp-demo-search"]
     assert made["disabled_toolsets"] == ["browser"]
@@ -157,7 +157,7 @@ def test_acp_set_session_model_rejection_is_invalid_params_and_leaves_session_un
     assert exc.value.code == -32602 and exc.value.data == {"details": "`nope` is not a model"}
 
     monkeypatch.setattr("hermes_cli.model_switch.switch_model",
-                        lambda **_kw: ModelSwitchResult(success=True, new_model="other", target_provider="anthropic"))
+                        lambda **_kw: ModelSwitchResult(success=True, new_model="other", target_provider="vendora"))
 
     def _boom(**_kw):
         raise RuntimeError("No Codex credentials stored")
@@ -166,18 +166,18 @@ def test_acp_set_session_model_rejection_is_invalid_params_and_leaves_session_un
     old_agent = state.agent
     with pytest.raises(RuntimeError, match="No Codex credentials"):
         agent._switch_model(state, "other")
-    assert state.model == "claude-sonnet-5" and state.agent is old_agent
+    assert state.model == "vendorb-sonnet-5" and state.agent is old_agent
 
     # A ValueError raised by the rebuild itself (disabled provider, context floor) is not a bad
     # ``modelId``: it must escape as-is so acp maps it to -32603, not be relabelled -32602.
     def _rebuild_value_error(**_kw):
-        raise ValueError("provider 'anthropic' is disabled in config")
+        raise ValueError("provider 'vendora' is disabled in config")
 
     agent.session_manager._make_agent = _rebuild_value_error
     with pytest.raises(ValueError, match="disabled in config") as rebuild_exc:
         asyncio.run(agent.set_session_model("other", "s1"))
     assert not isinstance(rebuild_exc.value, RequestError)
-    assert state.model == "claude-sonnet-5" and state.agent is old_agent
+    assert state.model == "vendorb-sonnet-5" and state.agent is old_agent
 
 
 def test_acp_set_session_model_does_not_run_queued_prompts_inside_the_rpc(monkeypatch):

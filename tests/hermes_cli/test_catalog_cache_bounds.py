@@ -17,8 +17,8 @@ import hermes_cli.models_pricing as pricing
 from tests.fixtures.child_env import hermes_child_env
 
 
-def test_xai_floor_reuses_the_process_models_dev_copy_without_network(monkeypatch):
-    catalog = {"xai": {"id": "xai", "models": {"grok-z": {}, "grok-a": {}}}}
+def test_vendorf_floor_reuses_the_process_models_dev_copy_without_network(monkeypatch):
+    catalog = {"vendorf": {"id": "vendorf", "models": {"vendore-z": {}, "vendore-a": {}}}}
     parses = []
     monkeypatch.setattr(models_dev, "_models_dev_cache", {})
     monkeypatch.setattr(models_dev, "_models_dev_cache_time", 0)
@@ -26,9 +26,9 @@ def test_xai_floor_reuses_the_process_models_dev_copy_without_network(monkeypatc
     monkeypatch.setattr(models_dev, "_disk_cache_age_seconds", lambda: 10.0)
     monkeypatch.setattr(models_dev, "_refresh_locked", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network")))
 
-    ids = static._xai_curated_models()
+    ids = static._vendorf_curated_models()
 
-    assert "grok-a" in ids and "grok-z" in ids
+    assert "vendore-a" in ids and "vendore-z" in ids
     assert models_dev.fetch_models_dev(allow_network=False) is catalog
     assert models_dev.fetch_models_dev() is catalog  # fresh copy: served from memory, no request
     assert len(parses) == 1
@@ -46,18 +46,18 @@ at_import = len(parses)
 _PROVIDER_MODELS.get("nous")
 after_other_row = len(parses)
 copied = dict(_PROVIDER_MODELS)
-json.dump({"at_import": at_import, "after_other_row": after_other_row, "copy_xai": copied["xai"],
-           "row_xai_oauth": _PROVIDER_MODELS["xai-oauth"],
+json.dump({"at_import": at_import, "after_other_row": after_other_row, "copy_vendorf": copied["vendorf"],
+           "row_vendorf_oauth": _PROVIDER_MODELS["vendorf-oauth"],
            "shared": models_dev.fetch_models_dev(allow_network=False) is models_dev._models_dev_cache,
            "total": len(parses)}, sys.stdout)
 """
 
 
-def test_models_dev_is_parsed_on_first_xai_read_not_at_import(tmp_path):
+def test_models_dev_is_parsed_on_first_vendorf_read_not_at_import(tmp_path):
     home = tmp_path / "hermes"
     home.mkdir()
     (home / "models_dev_cache.json").write_text(json.dumps(
-        {"xai": {"id": "xai", "models": {"grok-disk-only": {}}}, "openai": {"id": "openai", "models": {"gpt-x": {}}}}))
+        {"vendorf": {"id": "vendorf", "models": {"vendore-disk-only": {}}}, "openai": {"id": "openai", "models": {"gpt-x": {}}}}))
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
     env.update(HERMES_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(repo))
@@ -66,7 +66,7 @@ def test_models_dev_is_parsed_on_first_xai_read_not_at_import(tmp_path):
     got = json.loads(out.stdout.strip().splitlines()[-1])
 
     assert got["at_import"] == 0 and got["after_other_row"] == 0  # idle process: no catalog parse
-    assert "grok-disk-only" in got["copy_xai"] and "grok-disk-only" in got["row_xai_oauth"]
+    assert "vendore-disk-only" in got["copy_vendorf"] and "vendore-disk-only" in got["row_vendorf_oauth"]
     assert got["shared"] and got["total"] == 1  # one parse, shared with every later reader
 
 

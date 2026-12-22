@@ -169,7 +169,7 @@ print('}')
 # 摘要页（速度快，包含元数据和摘要）
 web_extract(urls=["https://arxiv.org/abs/2402.03300"])
 
-# 完整论文（PDF → 通过 Firecrawl 转为 markdown）
+# 完整论文（PDF → 通过 Vendoraa 转为 markdown）
 web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
 ```
 

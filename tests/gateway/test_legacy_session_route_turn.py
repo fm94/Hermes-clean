@@ -71,9 +71,9 @@ def test_adopted_legacy_session_turn_goes_to_its_route_with_its_own_key(monkeypa
             f'custom_providers:\n  - name: legacy-box\n    base_url: {legacy.base_url}\n    api_key: sk-legacy-own\n'))
         if shape == 'tui-provider-only':
             # A registry provider's route is its name: the endpoint and key are that provider's own.
-            monkeypatch.setenv('OPENROUTER_BASE_URL', legacy.base_url)
-            monkeypatch.setenv('OPENROUTER_API_KEY', 'sk-legacy-own')
-            policy, (model, runtime) = _adopt_and_resolve(home, {'provider': 'openrouter'})
+            monkeypatch.setenv('VENDORC_BASE_URL', legacy.base_url)
+            monkeypatch.setenv('VENDORC_API_KEY', 'sk-legacy-own')
+            policy, (model, runtime) = _adopt_and_resolve(home, {'provider': 'vendorc'})
         elif shape == 'cli-billing':
             policy, (model, runtime) = _adopt_and_resolve(home, {}, source='cli', billing={
                 'billing_provider': 'custom', 'billing_base_url': legacy.base_url})
@@ -89,7 +89,7 @@ def test_adopted_legacy_session_turn_goes_to_its_route_with_its_own_key(monkeypa
         sent = legacy.main_requests()
         assert [r['model'] for r in sent] == ['legacy-model']
         assert policy.reasoning_config == {'enabled': True, 'effort': 'xhigh'}
-        if shape != 'tui-provider-only':  # OpenRouter sends effort only for models it knows reason
+        if shape != 'tui-provider-only':  # Vendorc sends effort only for models it knows reason
             assert sent[0]['reasoning_effort'] == 'xhigh'
         # ... and the profile's key never reaches the legacy endpoint: it gets the credential its own
         # provider resolves (the entry serving that URL, also for a bare ``custom`` route).
@@ -98,15 +98,15 @@ def test_adopted_legacy_session_turn_goes_to_its_route_with_its_own_key(monkeypa
 
 def test_adopted_cli_custom_session_keeps_custom_route_when_profile_moved_to_another_provider(monkeypatch):
     """A v0.21 CLI row's route is ``billing_provider='custom'`` + ``billing_base_url``. With the profile now
-    on Anthropic, adoption must not pair ``anthropic`` (its wire mode and key) with the legacy endpoint."""
+    on Vendora, adoption must not pair ``vendora`` (its wire mode and key) with the legacy endpoint."""
     from run_agent import AIAgent
     with FakeLLMServer([Text('legacy ok')]) as legacy:
         home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
-        monkeypatch.setenv('ANTHROPIC_API_KEY', 'sk-ant-profile-only')
+        monkeypatch.setenv('VENDORA_API_KEY', 'sk-ant-profile-only')
         home.mkdir(parents=True, exist_ok=True)
         (home / 'config.yaml').write_text(
-            'model:\n  default: claude-profile\n  provider: anthropic\n'
+            'model:\n  default: vendorb-profile\n  provider: vendora\n'
             'agent:\n  api_max_retries: 1\nplatform_toolsets:\n  tui: []\n'
             f'custom_providers:\n  - name: legacy-box\n    base_url: {legacy.base_url}\n    api_key: sk-legacy-own\n')
         policy, (model, runtime) = _adopt_and_resolve(home, {}, source='cli', billing={
@@ -167,20 +167,20 @@ def test_named_provider_moved_never_sends_its_new_key_to_the_saved_endpoint(monk
             assert {r['auth'] for r in legacy.requests} == {'Bearer sk-legacy-own'}
 
 
-@pytest.mark.parametrize('shape', ['inline', 'env-ref', 'cli-billing', 'ollama-key-env'])
+@pytest.mark.parametrize('shape', ['inline', 'env-ref', 'cli-billing', 'vendorx-key-env'])
 def test_unchanged_route_keeps_the_profile_credential_for_that_endpoint(monkeypatch, shape):
     """The profile still selects exactly the saved endpoint, with a valid credential for it: the
-    adopted session keeps using it (literal key, ``${ENV}`` key, CLI billing row, or an ``ollama``
+    adopted session keeps using it (literal key, ``${ENV}`` key, CLI billing row, or an ``vendorx``
     profile whose saved provider is its resolved ``custom``)."""
     with FakeLLMServer([Text('legacy ok')], api_key='sk-profile-only') as legacy:
         home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         monkeypatch.setenv('PROFILE_PROBE_KEY', 'sk-profile-only')
         credential = {'inline': 'api_key: sk-profile-only', 'cli-billing': 'api_key: sk-profile-only',
-                      'env-ref': 'api_key: ${PROFILE_PROBE_KEY}', 'ollama-key-env': 'key_env: PROFILE_PROBE_KEY'}[shape]
+                      'env-ref': 'api_key: ${PROFILE_PROBE_KEY}', 'vendorx-key-env': 'key_env: PROFILE_PROBE_KEY'}[shape]
         home.mkdir(parents=True, exist_ok=True)
         (home / 'config.yaml').write_text(
-            f'model:\n  default: profile-model\n  provider: {"ollama" if shape == "ollama-key-env" else "custom"}\n'
+            f'model:\n  default: profile-model\n  provider: {"vendorx" if shape == "vendorx-key-env" else "custom"}\n'
             f'  base_url: {legacy.base_url}\n  {credential}\n'
             'agent:\n  api_max_retries: 1\nplatform_toolsets:\n  tui: []\n')
         if shape == 'cli-billing':

@@ -54,7 +54,7 @@ def _run_owned_job(job, tmp_path):
 
     return asyncio.run(run())
 
-_RUNTIME = {"api_key": "k", "base_url": "https://example.invalid/v1", "provider": "openrouter",
+_RUNTIME = {"api_key": "k", "base_url": "https://example.invalid/v1", "provider": "vendorc",
             "api_mode": "chat_completions"}
 
 def _job(**overrides):

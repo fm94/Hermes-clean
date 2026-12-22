@@ -18,7 +18,7 @@ city. Voiceover narration. AI-generated visuals.
   (loads `comfyui`)
 - `image-to-video-generator` — animates each still (Runway/Kling, OR
   ComfyUI's AnimateDiff/WAN workflows via `comfyui`)
-- `voice-talent` — narration via ElevenLabs
+- `voice-talent` — narration via Vendorz
 - `audio-mixer` — VO + ambient pad
 - `editor` — assembly + transitions
 - `reviewer` — final QA
@@ -51,10 +51,10 @@ terminal + UI screen recordings, voiceover, CTA at end. Square 1:1.
 **Team:**
 - `director`
 - `copywriter` — taglines, voiceover script, CTA (loads `humanizer`)
-- `concept-artist` — style frames (loads `claude-design` for UI mockups)
+- `concept-artist` — style frames (loads `vendorb-design` for UI mockups)
 - `renderer-motion-graphics` — animated UI sequences (Remotion CLI)
 - `renderer-ascii` — terminal-style demo scenes (loads `ascii-video`)
-- `voice-talent` — VO via ElevenLabs
+- `voice-talent` — VO via Vendorz
 - `editor` — assembly + brand-color treatment
 - `audio-mixer` — VO + light music bed
 - `captioner` — burned subtitles for muted-autoplay platforms
@@ -79,7 +79,7 @@ T8  masterer              1:1, 9:16, 16:9 variants                (parent: T7)
 **Key choices:**
 - Multiple specialized renderers (motion-graphics + ASCII) coexist
 - Captioner is included because muted autoplay is the norm on social
-- `claude-design` skill for UI mockups maps directly to the product video idiom
+- `vendorb-design` skill for UI mockups maps directly to the product video idiom
 
 ## Example 3 — Music video (synced to provided track)
 
@@ -123,7 +123,7 @@ diagrams, equations, narration. Square 1:1.
 - `writer` — narration script (loads `humanizer`)
 - `cinematographer` — visual spec (loads `manim-video`)
 - `renderer-manim` — all animated scenes (loads `manim-video`)
-- `voice-talent` — narration via ElevenLabs
+- `voice-talent` — narration via Vendorz
 - `editor` — assembly + audio mux
 - `captioner` — burned subtitles
 

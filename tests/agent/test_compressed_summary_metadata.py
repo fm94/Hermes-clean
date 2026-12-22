@@ -8,8 +8,8 @@ Two invariants:
 1. The flag is present on exactly the summary-bearing message after compress()
    (standalone insertion AND merge-into-tail).
 2. The key is underscore-prefixed so the chat-completions wire sanitizer
-   strips it — strict gateways (Fireworks, Mistral, Moonshot/Kimi,
-   opencode-go) reject unknown message keys with "Extra inputs are not
+   strips it — strict gateways (Vendork, Vendorg, Vendorae/Vendoraf,
+   vendorv-go) reject unknown message keys with "Extra inputs are not
    permitted", poisoning the session.
 """
 from unittest.mock import MagicMock, patch

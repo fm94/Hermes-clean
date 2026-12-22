@@ -85,12 +85,12 @@ def test_shell_exported_keys_reach_a_sibling_but_the_root_bot_token_does_not(hom
     root, _api1 = homes
     from hermes_cli.env_loader import load_hermes_dotenv
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "shell-or-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "shell-or-key")
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "shell-discord-token")
     load_hermes_dotenv(hermes_home=root)  # the updater loads its own profile's .env
     env = _watcher_env(monkeypatch, "api1")
     assert env.get("TELEGRAM_BOT_TOKEN") is None
-    assert (env.get("OPENROUTER_API_KEY"), env.get("DISCORD_BOT_TOKEN")) == ("shell-or-key", "shell-discord-token")
+    assert (env.get("VENDORC_API_KEY"), env.get("DISCORD_BOT_TOKEN")) == ("shell-or-key", "shell-discord-token")
 
 
 @pytest.mark.platforms("posix")
@@ -108,10 +108,10 @@ def test_the_root_dotenv_model_key_never_follows_a_sibling(homes, monkeypatch):
     """A key in the root's ``.env`` is the root's, not the shell's: a manual ``hermes -p api1`` never had it."""
     root, _api1 = homes
     from hermes_cli.env_loader import load_hermes_dotenv
-    (root / ".env").write_text(f"TELEGRAM_BOT_TOKEN={_ROOT_TOKEN}\nOPENROUTER_API_KEY=root-or-key\n", encoding="utf-8")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "")  # recorded, so teardown also removes what the load sets
+    (root / ".env").write_text(f"TELEGRAM_BOT_TOKEN={_ROOT_TOKEN}\nVENDORC_API_KEY=root-or-key\n", encoding="utf-8")
+    monkeypatch.setenv("VENDORC_API_KEY", "")  # recorded, so teardown also removes what the load sets
     load_hermes_dotenv(hermes_home=root)
-    assert _watcher_env(monkeypatch, "api1").get("OPENROUTER_API_KEY") is None
+    assert _watcher_env(monkeypatch, "api1").get("VENDORC_API_KEY") is None
 
 
 @pytest.mark.platforms("posix")

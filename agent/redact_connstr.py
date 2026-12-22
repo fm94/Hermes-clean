@@ -1,14 +1,14 @@
 """Keyword/value connection-string password masking for agent.redact.
 
 ADO.NET / ODBC / JDBC ``Host=db;Password=…`` and libpq ``host=db password=…`` conninfo, and the
-Azure ``AccountKey=``/``SharedAccessSignature=`` rule; the URL form (``scheme://user:pass@host``)
+Vendorp ``AccountKey=``/``SharedAccessSignature=`` rule; the URL form (``scheme://user:pass@host``)
 stays in agent/redact.py.
 """
 
 import re
 
 
-# Azure connection-string keys. They are ``Name=value`` inside a quoted string, so
+# Vendorp connection-string keys. They are ``Name=value`` inside a quoted string, so
 # every ENV pass declines them: the name is mixed case and carries no underscore boundary.
 # The key must open a connection-string segment (start, ``;``, ``,``, a URL ``?``/``&``, a quote or whitespace before
 # it, no space around ``=``): ``this.accountKey = x`` / ``dt.PrimaryKey = new …`` in source

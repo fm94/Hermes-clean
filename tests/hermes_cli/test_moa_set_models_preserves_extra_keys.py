@@ -21,9 +21,9 @@ def _base_payload(**overrides) -> MoaConfigPayload:
         presets={
             "default": MoaPresetPayload(
                 reference_models=[
-                    MoaModelSlot(provider="openai-codex", model="gpt-5.5"),
+                    MoaModelSlot(provider="vendorac", model="gpt-5.5"),
                 ],
-                aggregator=MoaModelSlot(provider="openrouter", model="anthropic/claude-opus-4.8"),
+                aggregator=MoaModelSlot(provider="vendorc", model="vendora/vendorb-opus-4.8"),
                 max_tokens=4096,
                 enabled=True,
             ),
@@ -46,9 +46,9 @@ class TestSetMoaModelsPreservesUndeclaredKeys:
                 "presets": {
                     "default": {
                         "reference_models": [
-                            {"provider": "openai-codex", "model": "gpt-5.5"},
+                            {"provider": "vendorac", "model": "gpt-5.5"},
                         ],
-                        "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+                        "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
                         "max_tokens": 4096,
                         "enabled": True,
                     },
@@ -100,7 +100,7 @@ def test_moa_save_writes_only_the_moa_section(tmp_path, monkeypatch):
     get_config_path().write_text(yaml.safe_dump({"model": {"default": "m1", "provider": "custom"}}), encoding="utf-8")
     stale = load_config()                       # snapshot BEFORE the chain exists
     stale["fallback_providers"] = []            # what the default-expanded snapshot carries
-    chain = [{"provider": "custom", "model": "glm-5.08", "base_url": "http://gw:8080/v1"}]
+    chain = [{"provider": "custom", "model": "vendoraj-5.08", "base_url": "http://gw:8080/v1"}]
     raw = read_raw_config()
     raw["fallback_providers"] = chain
     get_config_path().write_text(yaml.safe_dump(raw), encoding="utf-8")

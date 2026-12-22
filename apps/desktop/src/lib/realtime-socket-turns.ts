@@ -26,7 +26,7 @@ export interface ResponseTurnsIO {
 }
 
 /**
- * Who may speak next on a Realtime socket. The server runs one response at a time (xAI refuses a
+ * Who may speak next on a Realtime socket. The server runs one response at a time (vendorf refuses a
  * second), the user's own answer goes first, and the rest (Hermes' sentences, progress lines, a
  * hand-off's restatement) waits its turn here.
  */

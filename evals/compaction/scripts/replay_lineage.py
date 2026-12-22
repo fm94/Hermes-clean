@@ -52,7 +52,7 @@ print(f"[{Path(CHECKOUT).name}] {Path(LINEAGE).stem}: prefix {len(prefix)} msgs 
 
 from agent.context_compressor import ContextCompressor
 
-model = "anthropic/claude-fable-5"
+model = "vendora/vendorb-fable-5"
 comp = ContextCompressor(model=model, quiet_mode=True)
 before = copy.deepcopy(prefix)
 t0 = time.time()

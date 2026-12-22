@@ -32,7 +32,7 @@ def _make_pool(provider, n_entries=1):
     pool.mark_exhausted_and_rotate.return_value = entry
     return pool
 
-def _make_agent(provider="openai-codex", model="gpt-5.5",
+def _make_agent(provider="vendorac", model="gpt-5.5",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_mode="codex_responses"):
     """Create a minimal AIAgent-like object with just the fields we need."""
@@ -57,8 +57,8 @@ def _make_agent(provider="openai-codex", model="gpt-5.5",
         },
         "use_prompt_caching": False,
         "use_native_cache_layout": False,
-        "anthropic_api_key": "",
-        "anthropic_base_url": "",
+        "vendora_api_key": "",
+        "vendora_base_url": "",
     }
     agent._config_context_length = None
     agent._credential_pool = _make_pool(provider)
@@ -80,19 +80,19 @@ class TestFallbackCredentialIsolation:
         from agent.chat_completion_helpers import try_activate_fallback
 
         agent = _make_agent(
-            provider="ollama-cloud",
-            model="glm-5.2",
-            base_url="https://ollama.com/v1",
+            provider="vendorx-cloud",
+            model="vendoraj-5.2",
+            base_url="https://vendorx.com/v1",
             api_mode="chat_completions",
         )
-        agent._fallback_chain = [{"provider": "openai-codex", "model": "gpt-5.5"}]
-        agent._credential_pool = _make_pool("ollama-cloud")
+        agent._fallback_chain = [{"provider": "vendorac", "model": "gpt-5.5"}]
+        agent._credential_pool = _make_pool("vendorx-cloud")
         agent._buffer_status = MagicMock()
-        agent._is_azure_openai_url.return_value = False
+        agent._is_vendorp_openai_url.return_value = False
         agent._is_direct_openai_url.return_value = False
         agent._provider_model_requires_responses_api.return_value = False
-        agent._anthropic_prompt_cache_policy.return_value = (False, False)
-        agent._ensure_lmstudio_runtime_loaded = MagicMock()
+        agent._vendora_prompt_cache_policy.return_value = (False, False)
+        agent._ensure_vendory_runtime_loaded = MagicMock()
         agent._replace_primary_openai_client = MagicMock()
         agent.context_compressor = None
 
@@ -101,7 +101,7 @@ class TestFallbackCredentialIsolation:
             base_url="https://chatgpt.com/backend-api/codex",
             _custom_headers={},
         )
-        fallback_pool = _make_pool("openai-codex")
+        fallback_pool = _make_pool("vendorac")
 
         with patch(
             "agent.auxiliary_client.resolve_provider_client",
@@ -114,13 +114,13 @@ class TestFallbackCredentialIsolation:
 
         resolve_provider_client.assert_called_once()
         # Loaded once for the exhausted-pool pre-check and once to attach; both for the fallback provider only.
-        assert {c.args for c in load_pool.call_args_list} == {("openai-codex",)}
-        assert agent.provider == "openai-codex"
+        assert {c.args for c in load_pool.call_args_list} == {("vendorac",)}
+        assert agent.provider == "vendorac"
         assert agent.model == "gpt-5.5"
         assert agent.base_url == "https://chatgpt.com/backend-api/codex"
         assert agent.api_mode == "codex_responses"
         assert agent._credential_pool is fallback_pool
-        assert agent._credential_pool.provider == "openai-codex"
+        assert agent._credential_pool.provider == "vendorac"
         assert agent._transport_cache == {}
 
     def test_fallback_skips_a_candidate_whose_pool_is_exhausted_for_hours(self):
@@ -129,33 +129,33 @@ class TestFallbackCredentialIsolation:
         import time
         from agent.chat_completion_helpers import try_activate_fallback
 
-        agent = _make_agent(provider="anthropic", model="claude", base_url="https://api.anthropic.com", api_mode="chat_completions")
-        agent._fallback_chain = [{"provider": "openai-codex", "model": "gpt-5.5"}, {"provider": "openrouter", "model": "m"}]
-        agent._credential_pool = _make_pool("anthropic")
+        agent = _make_agent(provider="vendora", model="vendorb", base_url="https://api.vendora.com", api_mode="chat_completions")
+        agent._fallback_chain = [{"provider": "vendorac", "model": "gpt-5.5"}, {"provider": "vendorc", "model": "m"}]
+        agent._credential_pool = _make_pool("vendora")
         agent._buffer_status = MagicMock()
-        agent._is_azure_openai_url.return_value = False
+        agent._is_vendorp_openai_url.return_value = False
         agent._is_direct_openai_url.return_value = False
         agent._provider_model_requires_responses_api.return_value = False
-        agent._anthropic_prompt_cache_policy.return_value = (False, False)
-        agent._ensure_lmstudio_runtime_loaded = MagicMock()
+        agent._vendora_prompt_cache_policy.return_value = (False, False)
+        agent._ensure_vendory_runtime_loaded = MagicMock()
         agent._replace_primary_openai_client = MagicMock()
         agent.context_compressor = None
 
-        benched = _make_pool("openai-codex")
+        benched = _make_pool("vendorac")
         benched.has_available.return_value = False
         benched.next_available_at.return_value = time.time() + 30995
-        throttled = _make_pool("openrouter")
+        throttled = _make_pool("vendorc")
         throttled.has_available.return_value = False
         throttled.next_available_at.return_value = time.time() + 30
-        pools = {"openai-codex": benched, "openrouter": throttled}
-        client = SimpleNamespace(api_key="k", base_url="https://openrouter.ai/api/v1", _custom_headers={})
+        pools = {"vendorac": benched, "vendorc": throttled}
+        client = SimpleNamespace(api_key="k", base_url="https://vendorc.ai/api/v1", _custom_headers={})
 
         with patch("agent.auxiliary_client.resolve_provider_client", return_value=(client, "m")) as resolve, \
                 patch("agent.credential_pool.load_pool", side_effect=lambda p: pools[p]):
             assert try_activate_fallback(agent) is True
 
-        assert resolve.call_count == 1 and resolve.call_args.args[0] == "openrouter"
-        assert agent.provider == "openrouter" and agent._credential_pool is throttled
+        assert resolve.call_count == 1 and resolve.call_args.args[0] == "vendorc"
+        assert agent.provider == "vendorc" and agent._credential_pool is throttled
 
 # ── Test: _recover_with_credential_pool rejects mismatched pool ──────
 

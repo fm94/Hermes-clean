@@ -19,13 +19,13 @@ from agent.context_engine import ContextEngine
 
 class TestResolveModelThreshold:
     def test_no_overrides_returns_default(self):
-        assert resolve_model_threshold("glm-5.2", None, 0.50) == 0.50
-        assert resolve_model_threshold("glm-5.2", {}, 0.50) == 0.50
+        assert resolve_model_threshold("vendoraj-5.2", None, 0.50) == 0.50
+        assert resolve_model_threshold("vendoraj-5.2", {}, 0.50) == 0.50
 
 
     def test_exact_match(self):
-        overrides = {"glm-5.2": 0.70}
-        assert resolve_model_threshold("glm-5.2", overrides, 0.50) == 0.70
+        overrides = {"vendoraj-5.2": 0.70}
+        assert resolve_model_threshold("vendoraj-5.2", overrides, 0.50) == 0.70
 
 
 
@@ -41,9 +41,9 @@ class TestContextCompressorModelThresholds:
     def test_init_large_context_with_override(self, _mock):
         """Large context (>=512K) + per-model override: override applies directly."""
         cc = ContextCompressor(
-            model="glm-5.2",
+            model="vendoraj-5.2",
             threshold_percent=0.50,
-            model_thresholds={"glm-5.2": 0.40},
+            model_thresholds={"vendoraj-5.2": 0.40},
             quiet_mode=True,
         )
         # 1M context >= 512K, so no small-context floor — override wins
@@ -57,7 +57,7 @@ class TestContextCompressorModelThresholds:
     def test_init_no_model_thresholds_dict(self, _mock):
         """Empty model_thresholds dict = backward compatible."""
         cc = ContextCompressor(
-            model="glm-5.2",
+            model="vendoraj-5.2",
             threshold_percent=0.50,
             quiet_mode=True,
         )
@@ -73,9 +73,9 @@ class TestContextCompressorModelThresholds:
         """Switching models re-resolves the per-model threshold + re-applies floor."""
         mock_ctx.return_value = 256_000
         cc = ContextCompressor(
-            model="glm-5.2",
+            model="vendoraj-5.2",
             threshold_percent=0.50,
-            model_thresholds={"glm-5.2": 0.80, "glm-5.2-1M": 0.25},
+            model_thresholds={"vendoraj-5.2": 0.80, "vendoraj-5.2-1M": 0.25},
             quiet_mode=True,
         )
         # 256K < 512K → floor at 0.75; override 0.80 > 0.75, so 0.80 wins
@@ -84,7 +84,7 @@ class TestContextCompressorModelThresholds:
         # Switch to the 1M model (large context, no floor)
         mock_ctx.return_value = 1_000_000
         cc.update_model(
-            model="glm-5.2-1M",
+            model="vendoraj-5.2-1M",
             context_length=1_000_000,
         )
         # 1M >= 512K → no floor; override 0.25 applies directly
@@ -118,9 +118,9 @@ class TestContextEngineModelThresholds:
         engine.threshold_percent = 0.50
         engine._config_threshold_percent = 0.50
         engine.context_length = 0
-        engine.model_thresholds = {"glm-5.2-1M": 0.25}
+        engine.model_thresholds = {"vendoraj-5.2-1M": 0.25}
 
-        engine.update_model(model="glm-5.2-1M", context_length=1_000_000)
+        engine.update_model(model="vendoraj-5.2-1M", context_length=1_000_000)
         assert engine.threshold_percent == 0.25
         assert engine.threshold_tokens == int(1_000_000 * 0.25)
 
@@ -128,23 +128,23 @@ class TestContextEngineModelThresholds:
 
 class TestProviderScopedKeys:
     def test_scoped_key_applies_only_on_its_provider(self):
-        overrides = {"openai-codex:astra": 0.85}
-        assert resolve_model_threshold("gpt-6-astra", overrides, 0.50, "openai-codex") == 0.85
+        overrides = {"vendorac:astra": 0.85}
+        assert resolve_model_threshold("gpt-6-astra", overrides, 0.50, "vendorac") == 0.85
         # Same slug via another route keeps the global value; the bare-key path is unchanged.
-        assert resolve_model_threshold("openai/gpt-6-astra", overrides, 0.50, "openrouter") == 0.50
-        assert resolve_model_threshold("openai/gpt-6-astra", {"astra": 0.85}, 0.50, "openrouter") == 0.85
+        assert resolve_model_threshold("openai/gpt-6-astra", overrides, 0.50, "vendorc") == 0.50
+        assert resolve_model_threshold("openai/gpt-6-astra", {"astra": 0.85}, 0.50, "vendorc") == 0.85
         # Specificity is judged on the model substring: the bare 900k key beats the shorter scoped one;
         # a scoped key beats the bare key with the identical substring.
-        both = {"openai-codex:astra": 0.85, "astra-900k": 0.50, "astra": 0.30}
-        assert resolve_model_threshold("gpt-6-astra-900k", both, 0.50, "openai-codex") == 0.50
-        assert resolve_model_threshold("gpt-6-astra", both, 0.50, "openai-codex") == 0.85
+        both = {"vendorac:astra": 0.85, "astra-900k": 0.50, "astra": 0.30}
+        assert resolve_model_threshold("gpt-6-astra-900k", both, 0.50, "vendorac") == 0.50
+        assert resolve_model_threshold("gpt-6-astra", both, 0.50, "vendorac") == 0.85
 
     @patch("agent.context_compressor.get_model_context_length", return_value=1_100_000)
     def test_compressor_switch_between_routes_rescopes(self, _mock):
         cc = ContextCompressor(
-            model="gpt-6-astra", threshold_percent=0.50, provider="openai-codex",
-            model_thresholds={"openai-codex:astra": 0.85}, quiet_mode=True,
+            model="gpt-6-astra", threshold_percent=0.50, provider="vendorac",
+            model_thresholds={"vendorac:astra": 0.85}, quiet_mode=True,
         )
         assert cc.threshold_percent == 0.85
-        cc.update_model(model="openai/gpt-6-astra", context_length=1_100_000, provider="openrouter")
+        cc.update_model(model="openai/gpt-6-astra", context_length=1_100_000, provider="vendorc")
         assert cc.threshold_percent == 0.50

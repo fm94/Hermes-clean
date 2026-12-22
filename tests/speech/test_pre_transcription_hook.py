@@ -4,7 +4,7 @@
 Covers:
 
 1. Fixture plugin returning a prompt → the backend call receives
-   ``initial_prompt`` (faster-whisper) / ``prompt`` (OpenAI, Groq, Mistral).
+   ``initial_prompt`` (faster-whisper) / ``prompt`` (OpenAI, Vendorh, Vendorg).
    The API boundary is stubbed — no live model is loaded or called.
 2. Two hooks → last-writer-wins per field, in registration order.
 3. Hook returning the read-only ``file_path`` field → dropped with a log.
@@ -13,7 +13,7 @@ Covers:
    on the wire).
 5. ``stt.prompt`` config alone → threaded without any hook.
 6. Config + hook → hook wins (config is the base, hooks mutate on top).
-7. Unsupported backend (xAI, ElevenLabs) → DEBUG note and the call
+7. Unsupported backend (vendorf, Vendorz) → DEBUG note and the call
    proceeds without the prompt.
 8. Plugin-registered providers receive the prompt via the ABC's ``**extra``
    kwargs — no signature change.
@@ -139,15 +139,15 @@ class TestPromptThreading:
         assert kwargs["prompt"] == PROMPT
         assert kwargs["language"] == "en"
 
-    def test_hook_prompt_reaches_groq(self, monkeypatch, tmp_path):
+    def test_hook_prompt_reaches_vendorh(self, monkeypatch, tmp_path):
         audio = _make_audio(tmp_path)
-        monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
+        monkeypatch.setenv("VENDORH_API_KEY", "gsk-test")
         _fake_hooks(monkeypatch, [{"prompt": PROMPT}])
 
         mock_client = MagicMock()
         mock_client.audio.transcriptions.create.return_value = "hello"
 
-        cfg_patch, prov_patch = _dispatch_ctx({"provider": "groq"}, "groq")
+        cfg_patch, prov_patch = _dispatch_ctx({"provider": "vendorh"}, "vendorh")
         with cfg_patch, prov_patch, \
              patch("speech.transcription.transcriber._HAS_OPENAI", True), \
              patch("openai.OpenAI", return_value=mock_client):
@@ -157,23 +157,23 @@ class TestPromptThreading:
         _, kwargs = mock_client.audio.transcriptions.create.call_args
         assert kwargs["prompt"] == PROMPT
 
-    def test_prompt_reaches_mistral(self, monkeypatch, tmp_path):
-        """Unit-level: _transcribe_mistral forwards prompt to the SDK call."""
+    def test_prompt_reaches_vendorg(self, monkeypatch, tmp_path):
+        """Unit-level: _transcribe_vendorg forwards prompt to the SDK call."""
         audio = _make_audio(tmp_path)
-        monkeypatch.setenv("MISTRAL_API_KEY", "mk-test")
+        monkeypatch.setenv("VENDORG_API_KEY", "mk-test")
         # Never attempt a lazy install in tests.
         monkeypatch.setattr("pm.ensure_import", lambda *a, **kw: None)
 
-        mistral_cls = MagicMock()
-        mock_client = mistral_cls.return_value.__enter__.return_value
+        vendorg_cls = MagicMock()
+        mock_client = vendorg_cls.return_value.__enter__.return_value
         mock_client.audio.transcriptions.complete.return_value = SimpleNamespace(
             text="hello",
         )
-        fake_mistralai = SimpleNamespace(client=SimpleNamespace(Mistral=mistral_cls))
-        monkeypatch.setitem(sys.modules, "mistralai", fake_mistralai)
-        monkeypatch.setitem(sys.modules, "mistralai.client", fake_mistralai.client)
+        fake_vendorg = SimpleNamespace(client=SimpleNamespace(Vendorg=vendorg_cls))
+        monkeypatch.setitem(sys.modules, "vendorg", fake_vendorg)
+        monkeypatch.setitem(sys.modules, "vendorg.client", fake_vendorg.client)
 
-        result = transcription_tools._transcribe_mistral(
+        result = transcription_tools._transcribe_vendorg(
             audio, "voxtral-mini-latest", prompt=PROMPT,
         )
 
@@ -359,7 +359,7 @@ class TestSttPromptConfig:
     def test_non_whisper_provider_prompt_not_truncated(
         self, monkeypatch, tmp_path,
     ):
-        """Providers without a known whisper prompt window (mistral) get the
+        """Providers without a known whisper prompt window (vendorg) get the
         prompt unchanged — the backend owns its own validation."""
         audio = _make_audio(tmp_path)
         long_prompt = "domain-vocabulary " * 300
@@ -367,10 +367,10 @@ class TestSttPromptConfig:
 
         backend = MagicMock(return_value={"success": True, "transcript": "hi"})
         cfg_patch, prov_patch = _dispatch_ctx(
-            {"provider": "mistral", "prompt": "config base"}, "mistral",
+            {"provider": "vendorg", "prompt": "config base"}, "vendorg",
         )
         with cfg_patch, prov_patch, \
-             patch("speech.transcription.transcriber._transcribe_mistral", backend):
+             patch("speech.transcription.transcriber._transcribe_vendorg", backend):
             transcription_tools.transcribe_audio(audio)
 
         _, kwargs = backend.call_args
@@ -399,12 +399,12 @@ class TestSttPromptConfig:
 
 
 class TestUnsupportedBackends:
-    def test_xai_logs_debug_and_proceeds_without_prompt(
+    def test_vendorf_logs_debug_and_proceeds_without_prompt(
         self, monkeypatch, tmp_path, caplog,
     ):
         audio = _make_audio(tmp_path)
         monkeypatch.setattr(
-            "hermes_cli.auth_xai.resolve_xai_http_credentials",
+            "hermes_cli.auth_vendorf.resolve_vendorf_http_credentials",
             lambda: {"api_key": "xk-test", "base_url": None},
         )
         monkeypatch.setattr(
@@ -418,19 +418,19 @@ class TestUnsupportedBackends:
 
         with caplog.at_level(logging.DEBUG, logger="speech.transcription.transcriber"), \
              patch("speech.transcription.transcriber._load_stt_config", return_value={}):
-            result = transcription_tools._transcribe_xai(
-                audio, "grok-stt", prompt=PROMPT,
+            result = transcription_tools._transcribe_vendorf(
+                audio, "vendore-stt", prompt=PROMPT,
             )
 
         assert result["success"] is True
         _, kwargs = fake_requests.post.call_args
         assert "prompt" not in kwargs["data"]
 
-    def test_elevenlabs_logs_debug_and_proceeds_without_prompt(
+    def test_vendorz_logs_debug_and_proceeds_without_prompt(
         self, monkeypatch, tmp_path, caplog,
     ):
         audio = _make_audio(tmp_path)
-        monkeypatch.setenv("ELEVENLABS_API_KEY", "el-test")
+        monkeypatch.setenv("VENDORZ_API_KEY", "el-test")
 
         response = MagicMock(status_code=200)
         response.json.return_value = {"text": "hello"}
@@ -439,7 +439,7 @@ class TestUnsupportedBackends:
 
         with caplog.at_level(logging.DEBUG, logger="speech.transcription.transcriber"), \
              patch("speech.transcription.transcriber._load_stt_config", return_value={}):
-            result = transcription_tools._transcribe_elevenlabs(
+            result = transcription_tools._transcribe_vendorz(
                 audio, "scribe_v2", prompt=PROMPT,
             )
 
@@ -471,11 +471,11 @@ class TestPluginProviderThreading:
 
             @property
             def name(self):
-                return "openrouter"
+                return "vendorc"
 
             def transcribe(self, file_path, **kw):
                 self.last_call = {"file_path": file_path, "kwargs": dict(kw)}
-                return {"success": True, "transcript": "hi", "provider": "openrouter"}
+                return {"success": True, "transcript": "hi", "provider": "vendorc"}
 
         provider = _FakeProvider()
         transcription_registry.register_provider(provider)
@@ -489,7 +489,7 @@ class TestPluginProviderThreading:
         _fake_hooks(monkeypatch, [{"prompt": PROMPT, "language": "en"}])
 
         cfg_patch, prov_patch = _dispatch_ctx(
-            {"provider": "openrouter"}, "openrouter",
+            {"provider": "vendorc"}, "vendorc",
         )
         with cfg_patch, prov_patch:
             result = transcription_tools.transcribe_audio(audio)
@@ -506,7 +506,7 @@ class TestPluginProviderThreading:
         _no_hooks(monkeypatch)
 
         cfg_patch, prov_patch = _dispatch_ctx(
-            {"provider": "openrouter"}, "openrouter",
+            {"provider": "vendorc"}, "vendorc",
         )
         with cfg_patch, prov_patch:
             transcription_tools.transcribe_audio(audio)

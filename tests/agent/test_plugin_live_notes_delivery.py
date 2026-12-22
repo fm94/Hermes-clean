@@ -47,7 +47,7 @@ def _agent():
         patch("run_agent._hermes_home", home),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                         skip_context_files=True, skip_memory=True)
     agent._cached_system_prompt = "You are helpful."
     agent._use_prompt_caching = False

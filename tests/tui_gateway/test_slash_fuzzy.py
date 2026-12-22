@@ -1,4 +1,4 @@
-"""Tests for the description-aware slash fuzzy scorer (grok-cli port).
+"""Tests for the description-aware slash fuzzy scorer (vendore-cli port).
 
 Covers ``tui_gateway.slash_fuzzy`` (scoring tiers, catalog merge, stable
 ordering) and how ``_rank_slash_completions`` consumes the ``score_of``

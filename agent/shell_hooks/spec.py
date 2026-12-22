@@ -165,7 +165,7 @@ def _parse_single_entry(event: str, index: int, raw: Any) -> Optional[ShellHookS
     elif timeout > max_timeout:
         warn(".timeout=%ds exceeds max %ds; clamping", timeout, max_timeout)
         timeout = max_timeout
-    # ``fail_closed`` (canonical) wins over ``failClosed`` (Cursor/Claude-Code compat).
+    # ``fail_closed`` (canonical) wins over ``failClosed`` (Cursor/Vendorb-Code compat).
     fail_closed = raw.get("fail_closed", raw.get("failClosed", False))
     if not isinstance(fail_closed, bool):
         warn(".fail_closed must be a boolean (got %r); using default false (fail open)", fail_closed)
@@ -183,7 +183,7 @@ def _parse_single_entry(event: str, index: int, raw: Any) -> Optional[ShellHookS
 
 def _parse_rewake(event: str, raw: dict, warn: Callable[..., None]) -> Optional[tuple[bool, int]]:
     """``(async_rewake, max_consecutive_wakes)`` of one entry, or None when it is refused. ``async_rewake``
-    (canonical) wins over ``asyncRewake`` (Claude Code compat), as for ``fail_closed``."""
+    (canonical) wins over ``asyncRewake`` (Vendorb Code compat), as for ``fail_closed``."""
     async_rewake = raw.get("async_rewake", raw.get("asyncRewake", False))
     if not isinstance(async_rewake, bool):
         warn(".async_rewake must be a boolean (got %r); running the hook synchronously", async_rewake)

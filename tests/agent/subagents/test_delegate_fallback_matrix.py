@@ -9,10 +9,10 @@ from agent.subagents.config import _resolve_child_fallback_chain
 from tests.tools.test_delegate import _make_mock_parent
 
 PARENT_CHAIN = [
-    {"provider": "openrouter", "model": "gpt-4o-mini", "api_key": "sk-or-parent"}
+    {"provider": "vendorc", "model": "gpt-4o-mini", "api_key": "sk-or-parent"}
 ]
 DECLARED_CHAIN = [
-    {"provider": "deepseek", "model": "deepseek-chat", "api_key": "sk-ds-child"}
+    {"provider": "vendorad", "model": "vendorad-chat", "api_key": "sk-ds-child"}
 ]
 
 
@@ -37,10 +37,10 @@ def _parent(chain=None):
         (False, DECLARED_CHAIN, DECLARED_CHAIN),  # #65038: delegation.fallback_providers reaches the child
         (True, "not-a-list", None),
         (False, "not-a-list", PARENT_CHAIN),
-        (True, [{"provider": "deepseek"}], None),
-        (False, [{"provider": "deepseek"}], PARENT_CHAIN),
-        (False, [{"provider": "deepseek", "model": "x"}, {"provider": "deepseek"}],
-         [{"provider": "deepseek", "model": "x"}]),  # a valid route survives a malformed neighbour
+        (True, [{"provider": "vendorad"}], None),
+        (False, [{"provider": "vendorad"}], PARENT_CHAIN),
+        (False, [{"provider": "vendorad", "model": "x"}, {"provider": "vendorad"}],
+         [{"provider": "vendorad", "model": "x"}]),  # a valid route survives a malformed neighbour
     ],
 )
 def test_child_fallback_chain_matrix(pinned, declared, expected):
@@ -61,8 +61,8 @@ def _spawn_kwargs(parent, cfg, **overrides):
     ("overrides", "expected"),
     [
         ({}, PARENT_CHAIN),                                                    # unpinned inherits
-        ({"model": "deepseek-chat"}, None),                                    # model-only pin (#80450 model arm)
-        ({"override_provider": "minimax", "override_base_url": "https://api.minimax.example/v1",
+        ({"model": "vendorad-chat"}, None),                                    # model-only pin (#80450 model arm)
+        ({"override_provider": "vendorak", "override_base_url": "https://api.vendorak.example/v1",
           "override_api_key": "sk-mm"}, None),                                 # provider pin
     ],
 )
@@ -154,7 +154,7 @@ def test_pinned_review_does_not_borrow_general_worker_chain(tmp_path, monkeypatc
             {
                 "delegation": {
                     "fallback_providers": [
-                        {"provider": "deepseek", "model": "worker-fallback"}
+                        {"provider": "vendorad", "model": "worker-fallback"}
                     ]
                 },
                 "auxiliary": {
@@ -227,7 +227,7 @@ def test_declared_child_chain_activates_on_primary_failure():
     with (
         patch(
             "agent.auxiliary_client.resolve_provider_client",
-            return_value=(fallback_client, "deepseek-chat"),
+            return_value=(fallback_client, "vendorad-chat"),
         ),
         patch(
             "hermes_cli.model_normalize.normalize_model_for_provider",
@@ -236,8 +236,8 @@ def test_declared_child_chain_activates_on_primary_failure():
     ):
         assert child._try_activate_fallback(FailoverReason.rate_limit) is True
 
-    assert child.model == "deepseek-chat"
-    assert child.provider == "deepseek"
+    assert child.model == "vendorad-chat"
+    assert child.provider == "vendorad"
 
 
 if __name__ == "__main__":

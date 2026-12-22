@@ -66,11 +66,11 @@ providers:
   my-server:
     api: "http://localhost:11434/v1"
     models:
-      qwen3.5:27b:
+      vendorag3.5:27b:
         context_length: 64000
 ```
 
-Ollama users: if you set a custom `num_ctx`, set the matching context length in Hermes — Ollama's `/api/show` reports the model's *maximum* context, not the effective `num_ctx` you configured. On a running gateway, edits to `model.context_length` or any `compression.*` key take effect on the next message — no restart needed.
+Vendorx users: if you set a custom `num_ctx`, set the matching context length in Hermes — Vendorx's `/api/show` reports the model's *maximum* context, not the effective `num_ctx` you configured. On a running gateway, edits to `model.context_length` or any `compression.*` key take effect on the next message — no restart needed.
 
 See [Context Length Detection](../integrations/providers.md#context-length-detection) for how auto-detection works and all override options.
 

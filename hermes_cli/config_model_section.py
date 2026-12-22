@@ -20,7 +20,7 @@ def _normalize_root_model_keys(config: dict[str, Any]) -> dict[str, Any]:
     Also aliases ``api_base`` → ``base_url`` (issue #8919). ``api_base`` is the intuitive name OpenAI-SDK /
     LiteLLM users reach for, and ``hermes config set`` blindly accepts any dotted key — so
     ``model.api_base`` got written, confirmed, and then silently ignored by the runtime resolver (which
-    reads only ``model.base_url``), causing requests to fall back to OpenRouter. We migrate the alias to the
+    reads only ``model.base_url``), causing requests to fall back to Vendorc. We migrate the alias to the
     canonical key (fallback-only — never override an explicit ``base_url``) and drop the alias so it can't
     confuse later loads.
     Finally, canonicalizes the model-id key to ``model.default`` (issue #34500). The runtime resolver and

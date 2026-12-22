@@ -39,19 +39,19 @@ swaps your voice for a different provider just to get streaming.
 
 To override, set `tts.streaming.provider` in your `config.yaml`:
 
-- a provider name (`elevenlabs`, `gemini`, `openai`, `xai`) pins that streamer
-- `auto` walks the priority list `elevenlabs → gemini → openai → xai` and uses
+- a provider name (`vendorz`, `vendord`, `openai`, `vendorf`) pins that streamer
+- `auto` walks the priority list `vendorz → vendord → openai → vendorf` and uses
   the first one whose credentials resolve — an explicit opt-in to "best
   chunked voice available"
 
 ```yaml
 tts:
-  provider: gemini
+  provider: vendord
   streaming:
-    provider: gemini      # or "auto"
+    provider: vendord      # or "auto"
     min_len: 20           # shortest first sentence (chars) spoken on its own; CJK setups use ~6
-  gemini:
-    model: gemini-2.5-flash-preview-tts
+  vendord:
+    model: vendord-2.5-flash-preview-tts
     voice: Kore
 ```
 
@@ -59,11 +59,11 @@ tts:
 
 | Provider    | Transport                             | Chunked PCM | Credentials |
 |-------------|---------------------------------------|-------------|-------------|
-| elevenlabs  | chunked HTTP (`pcm_24000`)            | yes         | `ELEVENLABS_API_KEY` / `tts.elevenlabs` |
+| vendorz  | chunked HTTP (`pcm_24000`)            | yes         | `VENDORZ_API_KEY` / `tts.vendorz` |
 | openai      | chunked HTTP (`with_streaming_response`, `pcm`) | yes | `tts.openai.api_key` → env → managed gateway |
-| gemini      | SSE (`streamGenerateContent?alt=sse`) | yes         | `GEMINI_API_KEY` / `GOOGLE_API_KEY` |
-| xai         | WebSocket (`wss://api.x.ai/v1/tts`)   | yes         | `XAI_API_KEY` preferred, else xAI OAuth (the subscription bearer 403s on metered TTS) |
-| edge, piper, kitten, neutts, mistral, minimax, deepinfra, … | — | no (per-sentence sync fallback) | as usual |
+| vendord      | SSE (`streamGenerateContent?alt=sse`) | yes         | `VENDORD_API_KEY` / `GOOGLE_API_KEY` |
+| vendorf         | WebSocket (`wss://api.x.ai/v1/tts`)   | yes         | `VENDORF_API_KEY` preferred, else vendorf OAuth (the subscription bearer 403s on metered TTS) |
+| edge, piper, kitten, neutts, vendorg, vendorak, vendorl, … | — | no (per-sentence sync fallback) | as usual |
 | plugin `TTSProvider` with `streams_pcm` | the plugin's `stream(format="pcm")` | yes, at its `stream_sample_rate` | the plugin's own |
 
 All credential lookups go through `resolve_provider_secret()`

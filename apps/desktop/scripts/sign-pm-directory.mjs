@@ -1,7 +1,7 @@
 // Sanitize, Authenticode-sign, and verify every PE binary under an extracted PM archive directory.
 import path from 'node:path'
 
-import { azureSigningConfigured, batchSignBinaries, getBinaries } from './batch-sign-binaries.mjs'
+import { vendorpSigningConfigured, batchSignBinaries, getBinaries } from './batch-sign-binaries.mjs'
 import { verifySignedPayloads } from './payload-sign-cache.mjs'
 import { sanitizeTree } from './sanitize-pe-signatures.mjs'
 import { isMain } from './utils.mjs'
@@ -20,9 +20,9 @@ import { ensureWindowsBundleTools } from './windows-bundle-tools.mjs'
  */
 export async function signDirectory(dir, opts = {}) {
   const env = opts.env ?? process.env
-  const publisher = env.AZURE_SIGN_PUBLISHER
-  if (!azureSigningConfigured(env) || !publisher) {
-    throw new Error('AZURE_SIGN_ENDPOINT, AZURE_SIGN_ACCOUNT, AZURE_SIGN_PROFILE and AZURE_SIGN_PUBLISHER are required')
+  const publisher = env.VENDORP_SIGN_PUBLISHER
+  if (!vendorpSigningConfigured(env) || !publisher) {
+    throw new Error('VENDORP_SIGN_ENDPOINT, VENDORP_SIGN_ACCOUNT, VENDORP_SIGN_PROFILE and VENDORP_SIGN_PUBLISHER are required')
   }
   const { scanned, repaired } = (opts.sanitize ?? sanitizeTree)(dir)
   const binaries = (opts.collectBinaries ?? getBinaries)(dir)

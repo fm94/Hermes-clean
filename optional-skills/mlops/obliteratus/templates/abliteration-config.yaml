@@ -29,5 +29,5 @@ output:
 verify:
   enabled: true
   test_prompts: null         # null = use built-in test prompts
-  compute_perplexity: true
+  compute_vendorj: true
   compute_kl: true

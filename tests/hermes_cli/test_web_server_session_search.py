@@ -82,7 +82,7 @@ class _FakeStore:
                 "id": "20260603_090200_exact",
                 "preview": "ID match preview",
                 "source": "cli",
-                "model": "claude",
+                "model": "vendorb",
                 "started_at": 100,
                 "last_active": 150,
             }
@@ -111,7 +111,7 @@ class _FakeStore:
                 "snippet": "duplicate content hit should not replace ID hit",
                 "role": "user",
                 "source": "cli",
-                "model": "claude",
+                "model": "vendorb",
                 "session_started": 100,
             },
             {
@@ -170,7 +170,7 @@ def test_desktop_session_search_merges_id_matches_before_content_matches(monkeyp
                 "snippet": "ID match preview",
                 "role": None,
                 "source": "cli",
-                "model": "claude",
+                "model": "vendorb",
                 "session_started": 100,
                 # Row recency rides on id-match rows (sessions table)...
                 "last_active": 150,
@@ -221,7 +221,7 @@ def test_desktop_session_search_attaches_profile_to_rich_results(monkeypatch):
             return {
                 "id": session_id,
                 "source": "cli",
-                "model": "claude",
+                "model": "vendorb",
                 "title": "Custom Title",
                 "started_at": 100,
                 "ended_at": None,

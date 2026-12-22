@@ -33,7 +33,7 @@ def test_primary_client_ignores_stale_auxiliary_router(monkeypatch):
         lambda: SimpleNamespace(logger=logging.getLogger(__name__)),
     )
     agent = SimpleNamespace(
-        provider="openai-codex",
+        provider="vendorac",
         _build_keepalive_http_client=lambda *_args, **_kwargs: None,
         _client_log_context=lambda: "test",
     )

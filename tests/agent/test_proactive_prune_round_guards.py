@@ -128,7 +128,7 @@ def test_a_resumed_session_reads_the_stored_cache_clock(home):
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session, seed_usage
 
-    route = ("openrouter", "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.6")
+    route = ("vendorc", "https://vendorc.ai/api/v1", "vendora/vendorb-sonnet-4.6")
     db = open_persistence(profile_scope(home=home), eager=True)
 
     def resumed():
@@ -138,7 +138,7 @@ def test_a_resumed_session_reads_the_stored_cache_clock(home):
 
     def save(estimated_until):
         key = _route_key(*route)
-        event = CacheEvent(route=key, destination=key, route_class="openrouter_claude", requested_ttl="5m",
+        event = CacheEvent(route=key, destination=key, route_class="vendorc_vendorb", requested_ttl="5m",
                            sent_at=0.0, read_tokens=0, write_tokens=100, tier="5m", confidence="declared",
                            reason="test", coverage={"5m": estimated_until}, guaranteed_until=estimated_until,
                            estimated_until=estimated_until, session_id="s1",

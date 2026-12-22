@@ -21,10 +21,10 @@ A fresh temp home has no skills, so the prompt is about half the size of a real 
 | | C, same context as A | 7,618 / 7,591 | 7,623 / 7,574 |
 | Codex subscription, gpt-5.6-luna | B, different context | 7,631 / 0 | 7,631 / 7,424 |
 | | C, same context as A | 7,627 / 0 | 7,627 / 7,424 |
-| Nous, claude-fable-5.2 | B, different context | 11,904 / 6,354 | 11,909 / 11,761 |
+| Nous, vendorb-fable-5.2 | B, different context | 11,904 / 6,354 | 11,909 / 11,761 |
 | | C, same context as A | 11,900 / 11,795 | 11,905 / 11,761 |
 
-Three or four runs per cell on gpt-5.6-luna, two on Claude; every run within 20 tokens of the row
+Three or four runs per cell on gpt-5.6-luna, two on Vendorb; every run within 20 tokens of the row
 shown, except that some Codex "before" calls read 2,304 from an unrelated earlier run.
 Three children sent as one batch on the Codex route, eight calls each: 80.8% and 83.7% of prompt
 tokens read from cache before, 91.2% and 87.5% after, with every later call reading as much as before.

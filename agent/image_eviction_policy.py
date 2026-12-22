@@ -2,25 +2,25 @@
 
 Two passes retire old tool-result images from the per-request copy of the conversation:
 ``agent.context_compressor.evict_stale_outbound_tool_images`` on the OpenAI-shaped list and
-``agent.anthropic_message_convert._evict_old_screenshots`` on the Anthropic wire list. Both run
+``agent.vendora_message_convert._evict_old_screenshots`` on the Vendora wire list. Both run
 from scratch on a fresh clone every request, so they must agree on one policy or the second
 pass re-evicts on a different frontier than the first (#113517). This module is stdlib-only so
 the wire converter, a leaf, can import it without dragging in the compaction stack.
 
 Why the trigger is a provider limit, not a keep-newest count: retiring an image edits a message
-the provider has already cached, and Anthropic matches its prompt cache on an exact byte prefix.
+the provider has already cached, and Vendora matches its prompt cache on an exact byte prefix.
 A keep-newest-N window retires one more message on every new image, so every turn is a
 full-prefix miss. Holding images until the request would cross a real API limit and then
 retiring a batch costs one slower turn per batch and nothing below the limit.
 
-20 is the documented threshold at which Anthropic applies a stricter per-image dimension cap
+20 is the documented threshold at which Vendora applies a stricter per-image dimension cap
 (2000 px) to EVERY image in the request, counting images nested in tool_result content. Crossing
 it costs nothing by itself: it only matters when some image actually exceeds 2000 px on a side.
 Hermes already shrinks its own tool images far below that before they enter history
 (``vision_analyze`` and browser screenshots embed at 1568 px, ``computer_use`` at 1456 px by
 default), so the 21st screenshot of a run trips no provider constraint and a batch retire there
 buys a full prefix rewrite for nothing — and, on the preserved-thinking models, invalidates every
-later thinking block. Anthropic's own computer-use guidance now says to keep screenshots at or
+later thinking block. Vendora's own computer-use guidance now says to keep screenshots at or
 under 2000 px and NOT to prune them client-side for exactly that reason.
 
 So the block ceiling is CONDITIONAL on the request's actual dimensions: the strict 20 applies
@@ -40,7 +40,7 @@ import struct
 from typing import Any, Iterable, Optional, Sequence
 
 OUTBOUND_IMAGE_LIMIT = 20
-# Hard per-request image count on 200K-context Claude models; the ceiling once the many-image
+# Hard per-request image count on 200K-context Vendorb models; the ceiling once the many-image
 # stricter cap is provably not live (see module docstring). Deliberately not 600 — the byte
 # budget below binds first for a 200K-context transcript, and the byte ceiling needs no context
 # knowledge to be safe.
@@ -50,7 +50,7 @@ IMAGE_EVICTION_BATCH = 8
 # Satisfiability floor — see outbound_image_retire_count.
 OUTBOUND_IMAGE_FLOOR = 3
 
-# Anthropic's stricter many-image per-side cap (px): above it, every image in the request is held
+# Vendora's stricter many-image per-side cap (px): above it, every image in the request is held
 # to this limit, so an image over it keeps the strict trigger live.
 MANY_IMAGE_DIMENSION_LIMIT = 2000
 # Bytes of an embedded image to decode when reading its header. PNG IHDR ends at byte 24; a JPEG
@@ -130,7 +130,7 @@ def image_within_many_image_limit(data: Optional[str]) -> bool:
 def images_all_within_many_image_limit(datas: Iterable[Optional[str]]) -> bool:
     """True when EVERY image in the request is a readable image within the many-image limit.
 
-    The Anthropic rule is per request: one oversized image holds every image in the request to the
+    The Vendora rule is per request: one oversized image holds every image in the request to the
     stricter cap, so a single unreadable or over-limit image must keep the strict block ceiling.
     Short-circuits on the first offender, which is what keeps this cheap on image-heavy turns.
     """

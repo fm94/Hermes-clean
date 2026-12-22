@@ -160,10 +160,10 @@ def test_oauth_plugin_without_handler_fails_loud_and_builtins_are_untouched(tmp_
         auth_command(_parse_auth_args(["add", "handlerless"]))
     assert "ships no auth_handler" in str(excinfo.value) and "oauth_external" in str(excinfo.value)
 
-    auth_command(_parse_auth_args(["add", "openrouter", "--api-key", "sk-or-fixture", "--label", "personal"]))
+    auth_command(_parse_auth_args(["add", "vendorc", "--api-key", "sk-or-fixture", "--label", "personal"]))
     assert _log(tmp_path) == []
     pool = json.loads((tmp_path / "hermes" / "auth.json").read_text(encoding="utf-8"))["credential_pool"]
-    assert next(e for e in pool["openrouter"] if e["access_token"] == "sk-or-fixture")["label"] == "personal"
+    assert next(e for e in pool["vendorc"] if e["access_token"] == "sk-or-fixture")["label"] == "personal"
 
 
 def test_external_process_plugin_relogin_hint_never_names_a_failing_auth_add(install_provider, monkeypatch):
@@ -197,7 +197,7 @@ def _declares_login(monkeypatch, tmp_path, *, cli="vendor cli/vendor", login_arg
     """A handler-less external-process plugin whose CLI resolves to an executable under ``tmp_path``.
 
     ``setup_status`` raises: building a sign-in hint must never run the plugin's live status probe
-    (Claude's runs ``claude auth status``), because hints are built on the gateway's event loop."""
+    (Vendorb's runs ``vendorb auth status``), because hints are built on the gateway's event loop."""
     from hermes_cli import auth_plugin_providers as ap
     from providers.base import ProviderProfile
 
@@ -273,8 +273,8 @@ def test_declared_login_command_runs_in_both_windows_shells():
     PowerShell runs a leading quoted path only behind ``&``, so a spaced path keeps the caller's fallback."""
     from agent.turn_failure_copy import render_login_command
 
-    assert render_login_command([r"C:\Users\Jane Doe\.local\bin\claude.exe", "auth", "login"]) == ""
-    plain = r"C:\Users\jane\.local\bin\claude.exe"
+    assert render_login_command([r"C:\Users\Jane Doe\.local\bin\vendorb.exe", "auth", "login"]) == ""
+    plain = r"C:\Users\jane\.local\bin\vendorb.exe"
     assert render_login_command([plain, "auth", "login"]) == plain + " auth login"
 
 
@@ -283,16 +283,16 @@ def test_sign_in_line_keeps_the_login_env_on_every_platform():
     PowerShell's ``$env:`` form (``&`` runs the quoted path), never a POSIX line or one without the env."""
     from agent.turn_failure_copy import login_command_line, powershell_command_line
 
-    exe = r"C:\Users\Jane Doe\.local\bin\claude.exe"
-    env = {"CLAUDE_CONFIG_DIR": r"C:\Users\Jane Doe\.claude-work"}
+    exe = r"C:\Users\Jane Doe\.local\bin\vendorb.exe"
+    env = {"VENDORB_CONFIG_DIR": r"C:\Users\Jane Doe\.vendorb-work"}
     assert login_command_line([exe, "auth", "login"], env, windows=True) == (
-        r"$env:CLAUDE_CONFIG_DIR='C:\Users\Jane Doe\.claude-work'; & 'C:\Users\Jane Doe\.local\bin\claude.exe' auth login")
-    assert powershell_command_line([exe, "auth", "login"]) == r"& 'C:\Users\Jane Doe\.local\bin\claude.exe' auth login"
+        r"$env:VENDORB_CONFIG_DIR='C:\Users\Jane Doe\.vendorb-work'; & 'C:\Users\Jane Doe\.local\bin\vendorb.exe' auth login")
+    assert powershell_command_line([exe, "auth", "login"]) == r"& 'C:\Users\Jane Doe\.local\bin\vendorb.exe' auth login"
     # PowerShell expands $ and backticks inside double quotes: these paths must stay literal.
-    assert powershell_command_line([r"C:\Jane $Dev\claude.exe", "auth", "login"], {"CLAUDE_CONFIG_DIR": r"C:\O'Neil `x"}) == (
-        r"$env:CLAUDE_CONFIG_DIR='C:\O''Neil `x'; & 'C:\Jane $Dev\claude.exe' auth login")
-    assert login_command_line(["/opt/claude", "auth", "login"], {"CLAUDE_CONFIG_DIR": "/a b"}, windows=False) == (
-        "CLAUDE_CONFIG_DIR='/a b' /opt/claude auth login")
+    assert powershell_command_line([r"C:\Jane $Dev\vendorb.exe", "auth", "login"], {"VENDORB_CONFIG_DIR": r"C:\O'Neil `x"}) == (
+        r"$env:VENDORB_CONFIG_DIR='C:\O''Neil `x'; & 'C:\Jane $Dev\vendorb.exe' auth login")
+    assert login_command_line(["/opt/vendorb", "auth", "login"], {"VENDORB_CONFIG_DIR": "/a b"}, windows=False) == (
+        "VENDORB_CONFIG_DIR='/a b' /opt/vendorb auth login")
 
 
 def test_a_cli_providers_rejected_login_gets_no_api_key_advice(monkeypatch, tmp_path):
@@ -364,7 +364,7 @@ def test_a_cli_plugin_names_its_own_install_and_sign_in_steps(install_provider, 
     refusal and every sign-in hint say exactly that instead of "Install it" / a sign-in to the default place."""
     bin_dir = tmp_path / "bin"
     monkeypatch.setenv("PATH", str(bin_dir))
-    monkeypatch.setattr("agent.anthropic_adapter.find_claude_code_cli", lambda command=None: None)
+    monkeypatch.setattr("agent.vendora_adapter.find_vendorb_code_cli", lambda command=None: None)
     monkeypatch.setattr("hermes_constants.profile_cli_selector", lambda: "")
     _install_cli_steps(install_provider, "vendor")
     from agent.turn_failure_copy import oauth_relogin_command

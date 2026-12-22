@@ -34,7 +34,7 @@ class _Agent:
     """Codex OAuth agent whose refresh path yields the same token (nothing to adopt)."""
 
     log_prefix = ""
-    provider = "openai-codex"
+    provider = "vendorac"
     api_mode = "codex_responses"
     base_url = "https://chatgpt.com/backend-api/codex"
     model = "gpt-5.3-codex"
@@ -120,11 +120,11 @@ def test_pooled_token_expired_strips_cached_reasoning_before_benching_entries():
 
     agent, retry, messages = _Agent(), TurnRetryState(), _cached_history()
     entries = [
-        PooledCredential(provider="openai-codex", id=f"acct-{i}", label=f"acct-{i}", auth_type="oauth",
+        PooledCredential(provider="vendorac", id=f"acct-{i}", label=f"acct-{i}", auth_type="oauth",
                          priority=i, source=f"acct-{i}", access_token=token)
         for i, token in enumerate(["same-bearer", "other-bearer"])
     ]
-    pool = CredentialPool("openai-codex", entries)
+    pool = CredentialPool("vendorac", entries)
     agent._credential_pool = pool
     agent._recover_with_credential_pool = lambda **kw: recover_with_credential_pool(agent, **kw)
 

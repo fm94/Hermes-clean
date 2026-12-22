@@ -876,7 +876,7 @@ describe('switch provider on a live session (#95066)', () => {
   const billingFailure = () =>
     // Out of credits is banner-only now, so a firewall block stands in for a card whose fix is another provider.
     failedMessage(
-      { code: 'upstream_blocked', layer: 'provider', provider: 'openai-codex', retryable: false },
+      { code: 'upstream_blocked', layer: 'provider', provider: 'vendorac', retryable: false },
       'HTTP 403: blocked'
     )
 

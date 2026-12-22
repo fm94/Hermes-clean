@@ -93,7 +93,7 @@ row is refused with `stale_generation`. Desktop shows such a row in the queue pa
 discard closes it with a Hermes notice (like a failed turn), so it is never merged into the
 follower's model request.
 
-A messaging user's own chat message (Telegram, Discord, Slack, WeChat, ...: a native envelope,
+A messaging user's own chat message (Telegram, Discord, Slack, Vendoraz, ...: a native envelope,
 not a hosted room dispatch) does not pause its chat. Its lost turn settles `interrupted` through
 the same fenced resolution (never re-run, with a transcript notice), the chat is told that the
 request was stopped, was not re-run, may have partly run, and that the conversation continues, and the messages
@@ -866,8 +866,8 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
 └── …                       # google_chat, ntfy, photon, raft, simplex, a2a, …
-                            # (feishu, weixin, qqbot, homeassistant, dingtalk,
-                            #  wecom, yuanbao ship as catalog plugins)
+                            # (vendorbd, vendoray, vendorbb, homeassistant, vendorbc,
+                            #  vendorba, vendorbe ship as catalog plugins)
 
 gateway/platforms/                  # core base + HTTP ingress adapters
 ├── base.py              # BasePlatformAdapter — shared logic for all platforms

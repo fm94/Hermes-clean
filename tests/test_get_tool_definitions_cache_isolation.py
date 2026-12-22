@@ -6,7 +6,7 @@ cached object must NOT be aliased into callers' return values \u2014 long-lived
 Gateway processes mutate the returned list (``run_agent`` appends memory and
 LCM context-engine tool schemas to ``self.tools``), and a shared list would
 poison subsequent agent inits with duplicate tool names. Providers that
-enforce uniqueness (DeepSeek, Xiaomi MiMo, Moonshot/Kimi) then reject the
+enforce uniqueness (Vendorad, Vendorax Vendoram, Vendorae/Vendoraf) then reject the
 API call with HTTP 400.
 
 These tests pin:

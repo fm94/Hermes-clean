@@ -1248,7 +1248,7 @@ def compute_next_run(
             return None
         base_wall = base_time.astimezone(zone).replace(tzinfo=None)
         it = croniter(expr, base_wall)
-        # Strictly-after guard for the DST fall-back hour (qwen-code#11723 class):
+        # Strictly-after guard for the DST fall-back hour (vendorag-code#11723 class):
         # attaching the zone to a naive wall clock resolves the repeated autumn hour
         # to its EARLIER occurrence (fold=0), so a base inside the second occurrence
         # got a "next run" up to an hour in the PAST — the fire path would re-fire

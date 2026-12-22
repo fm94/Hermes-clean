@@ -40,25 +40,25 @@ def _budget(vram_gib, ram_gib=64):
 
 def test_search_parses_hf_hits(monkeypatch):
     canned = [
-        {"id": "unsloth/Qwen3.8-27B-GGUF", "downloads": 872724, "likes": 47,
+        {"id": "unsloth/Vendorag3.8-27B-GGUF", "downloads": 872724, "likes": 47,
          "lastModified": "2026-08-18", "gated": False},
         {"id": "bartowski/whatever-GGUF", "downloads": 5, "likes": 0,
          "lastModified": "2026-01-01", "gated": "auto"},
     ]
     monkeypatch.setattr("hermes_cli.local_runtime.hf_browse._get_json",
                         lambda url: canned)
-    hits = search_models("qwen")
-    assert hits[0].repo == "unsloth/Qwen3.8-27B-GGUF"
+    hits = search_models("vendorag")
+    assert hits[0].repo == "unsloth/Vendorag3.8-27B-GGUF"
     assert hits[0].downloads == 872724
     assert hits[1].gated is True  # HF 'auto'-gated counts as gated
 
 
 def test_repo_files_groups_splits_and_excludes_companions(monkeypatch):
     canned = [
-        {"path": "Qwen3.8-27B-Q4_K_M.gguf", "size": 17 * GIB},
+        {"path": "Vendorag3.8-27B-Q4_K_M.gguf", "size": 17 * GIB},
         {"path": "mmproj-BF16.gguf", "size": 1 * GIB},
-        {"path": "Qwen3.8-27B-mmproj-F16.gguf", "size": int(0.9 * GIB)},
-        {"path": "Qwen3.8-27B-mmproj-Q8_0.gguf", "size": int(0.6 * GIB)},
+        {"path": "Vendorag3.8-27B-mmproj-F16.gguf", "size": int(0.9 * GIB)},
+        {"path": "Vendorag3.8-27B-mmproj-Q8_0.gguf", "size": int(0.6 * GIB)},
         {"path": "UD-Q8/model-00001-of-00002.gguf", "size": 30 * GIB},
         {"path": "UD-Q8/model-00002-of-00002.gguf", "size": 12 * GIB},
         {"path": "README.md", "size": 1000},
@@ -95,7 +95,7 @@ def test_search_route_requires_query_and_maps_errors(client, monkeypatch):
         raise RuntimeError("HF down")
 
     monkeypatch.setattr("hermes_cli.local_runtime.hf_browse.search_models", boom)
-    r = client.get("/api/local-models/search", params={"q": "qwen"})
+    r = client.get("/api/local-models/search", params={"q": "vendorag"})
     assert r.status_code == 502
 
 

@@ -11,8 +11,8 @@ const FIELD_COPY: Record<string, { advanced?: boolean }> = {
   MATTERMOST_ALLOW_ALL_USERS: { advanced: true },
   MATTERMOST_HOME_CHANNEL: { advanced: true },
   QQ_ALLOW_ALL_USERS: { advanced: true },
-  QQBOT_HOME_CHANNEL: { advanced: true },
-  QQBOT_HOME_CHANNEL_NAME: { advanced: true },
+  VENDORBB_HOME_CHANNEL: { advanced: true },
+  VENDORBB_HOME_CHANNEL_NAME: { advanced: true },
   WHATSAPP_ENABLED: { advanced: true },
   WHATSAPP_MODE: { advanced: true }
 }
@@ -57,16 +57,16 @@ const PLATFORM_INTRO: Record<string, string> = {
   email:
     'Use a dedicated mailbox. For Gmail/Workspace, create an app password and use imap.gmail.com / smtp.gmail.com.',
   sms: 'Get your Twilio Account SID and Auth Token from the Twilio console, plus a phone number that can send SMS.',
-  dingtalk: 'Create a DingTalk app in the developer console, then copy the Client ID (App key) and Client Secret here.',
-  feishu:
-    'Create a Feishu / Lark app, configure the bot capability, and copy the App ID, App secret, and event encryption keys.',
-  wecom:
-    'Add a group robot in WeCom and copy its webhook key as WECOM_BOT_ID. Send-only — use the WeCom (app) option for two-way.',
-  wecom_callback:
-    'Set up a WeCom self-built app, expose its callback URL, and provide the corp ID, secret, agent ID, and AES key.',
-  weixin:
-    "Run `hermes gateway setup`, select Weixin, then scan and confirm the QR code with a personal WeChat account. Hermes connects through Tencent's iLink Bot API and saves the credentials.",
-  qqbot: 'Register an app on the QQ Open Platform (q.qq.com) and copy the App ID and Client Secret.',
+  vendorbc: 'Create a Vendorbc app in the developer console, then copy the Client ID (App key) and Client Secret here.',
+  vendorbd:
+    'Create a Vendorbd / Lark app, configure the bot capability, and copy the App ID, App secret, and event encryption keys.',
+  vendorba:
+    'Add a group robot in Vendorba and copy its webhook key as VENDORBA_BOT_ID. Send-only — use the Vendorba (app) option for two-way.',
+  vendorba_callback:
+    'Set up a Vendorba self-built app, expose its callback URL, and provide the corp ID, secret, agent ID, and AES key.',
+  vendoray:
+    "Run `hermes gateway setup`, select Vendoray, then scan and confirm the QR code with a personal Vendoraz account. Hermes connects through Vendoraq's iLink Bot API and saves the credentials.",
+  vendorbb: 'Register an app on the QQ Open Platform (q.qq.com) and copy the App ID and Client Secret.',
   api_server:
     'Expose Hermes as an OpenAI-compatible API. Set an auth key, then point Open WebUI / LobeChat / etc. at the host:port.',
   webhook:

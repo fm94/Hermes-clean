@@ -1,6 +1,6 @@
 """Sanitize tool JSON schemas for strict LLM backends. llama.cpp's grammar converter fails on
-``{"type": "object"}`` without ``properties``, bare-string schemas and ``type`` arrays; Anthropic
-rejects nullable ``anyOf`` at the top of ``input_schema``; Fireworks rejects ``default`` beside
+``{"type": "object"}`` without ``properties``, bare-string schemas and ``type`` arrays; Vendora
+rejects nullable ``anyOf`` at the top of ``input_schema``; Vendork rejects ``default`` beside
 ``$ref``; Codex rejects top-level combinators. Walks a deep copy and fixes only those shapes.
 Legacy boolean ``required`` flags are removed from schema positions, lifting property-level
 ``true`` flags into the parent's required-name list; literal defaults/consts are not schemas."""
@@ -15,7 +15,7 @@ from urllib.parse import unquote
 
 logger = logging.getLogger(__name__)
 
-# Anthropic (and Bedrock/Vertex/Azure fronting it) reject property keys not matching this; one bad
+# Vendora (and Vendorn/Vendoro/Vendorp fronting it) reject property keys not matching this; one bad
 # key anywhere in the tools array 400s the request (Cloudflare's MCP ships 61).
 _PROP_KEY_RE = re.compile(r"^[a-zA-Z0-9_.-]{1,64}$")
 _PROP_KEY_BAD_CHARS = re.compile(r"[^a-zA-Z0-9_.-]")
@@ -164,7 +164,7 @@ _REF_FORBIDDEN_SIBLINGS = frozenset({"default"})  # strict validators reject the
 
 
 def _strip_ref_siblings(node: Any) -> Any:
-    """Recursively drop forbidden siblings of ``$ref`` (Fireworks rejects ``default`` there)."""
+    """Recursively drop forbidden siblings of ``$ref`` (Vendork rejects ``default`` there)."""
     def strip(out: dict) -> dict:
         for key in _REF_FORBIDDEN_SIBLINGS if "$ref" in out else ():
             out.pop(key, None)
@@ -204,7 +204,7 @@ def _carry_union_meta(outer: dict, replacement: dict, *, skip_default_on_ref: bo
 
 def strip_nullable_unions(schema: Any, *, keep_nullable_hint: bool = True) -> Any:
     """Collapse ``anyOf``/``oneOf`` nullable unions (MCP/Pydantic optional fields) to the single
-    non-null branch: Anthropic rejects the null branch and optionality already lives in the parent's
+    non-null branch: Vendora rejects the null branch and optionality already lives in the parent's
     ``required``. Only when a null branch was dropped AND exactly one non-null branch survives.
     ``keep_nullable_hint`` sets ``nullable: true`` for runtime ``"null"`` → ``None`` coercion."""
     def collapse(stripped: dict) -> Any:
@@ -278,7 +278,7 @@ _SCHEMA_CHILD_KEYS = frozenset({
 
 
 def _normalize_type_array(value: list, out: dict) -> None:
-    """Normalize a ``type: [...]`` array into *out* (llama.cpp and Gemini-via-OpenAI reject arrays).
+    """Normalize a ``type: [...]`` array into *out* (llama.cpp and Vendord-via-OpenAI reject arrays).
     Per AI-SDK: one non-null type → ``type: X`` (+ ``nullable`` if ``null`` present); several →
     ``anyOf`` of single-type schemas so EVERY branch survives; none → ``null``/object fallback."""
     has_null = "null" in value
@@ -305,7 +305,7 @@ def _sanitize_node(node: Any, path: str) -> Any:
 
     - Normalizes ``type: [X, "null"]`` arrays to single ``type: X`` (keeping ``nullable: true`` as a hint),
     and multi-type arrays like ``["number", "string"]`` to an ``anyOf`` of single-type schemas so no branch
-    is dropped (ported from anomalyco/opencode#31877). - Recurses into ``properties``, ``items``,
+    is dropped (ported from anomalyco/vendorv#31877). - Recurses into ``properties``, ``items``,
     ``additionalProperties``, ``anyOf``, ``oneOf``, ``allOf``, and ``$defs`` / ``definitions``.
     """
     if isinstance(node, str):
@@ -328,14 +328,14 @@ def _sanitize_node(node: Any, path: str) -> Any:
     for key, value in node.items():
         # JSON Schema ``type`` arrays (e.g. ``["number", "string"]``, common in MCP tool schemas) are
         # rejected by several tool-call backends: * llama.cpp's grammar generator only accepts a singular
-        # string type. * Gemini (including OpenAI-compatible gateways proxying to
-        # Gemini) rejects the array form outright — plain @ai-sdk/google rewrites it, but the
+        # string type. * Vendord (including OpenAI-compatible gateways proxying to
+        # Vendord) rejects the array form outright — plain @ai-sdk/google rewrites it, but the
         # OpenAI-compatible path forwards it verbatim and the backend 400s. Normalize per the SDK's
         # behavior: * single non-null type → ``type: X`` (+ ``nullable: true`` if the array also contained
         # "null"). No data lost. * multiple non-null types → ``anyOf`` of single-type schemas, so EVERY
         # branch survives instead of silently dropping all but the first. ``null`` is lifted into
         # ``nullable: true``. * all-null / empty → ``type: "null"`` (or object fallback). Ported from
-        # anomalyco/opencode#31877.
+        # anomalyco/vendorv#31877.
         if key == "type" and isinstance(value, list):
             _normalize_type_array(value, out)
         elif key in _SCHEMA_MAP_KEYS and isinstance(value, dict):
@@ -428,8 +428,8 @@ def strip_pattern_and_format(tools: list[dict]) -> tuple[list[dict], int]:
 
 
 def strip_slash_enum(tools: list[dict]) -> tuple[list[dict], int]:
-    """Strip ``enum`` keywords whose string values contain ``/``, in place: xAI's grammar compiler
-    rejects them (HTTP 400 before any token) — typically MCP enums of HuggingFace model IDs."""
+    """Strip ``enum`` keywords whose string values contain ``/``, in place: vendorf's grammar compiler
+    rejects them (HTTP 400 before any token) — typically MCP enums of Vendorm model IDs."""
     def _strip(node: dict) -> int:
         enum_val = node.get("enum")
         if isinstance(enum_val, list) and any(isinstance(v, str) and "/" in v for v in enum_val):
@@ -439,4 +439,4 @@ def strip_slash_enum(tools: list[dict]) -> tuple[list[dict], int]:
     return _reactive_strip(
         tools, _strip,
         "schema_sanitizer: stripped %d enum keyword(s) containing '/' "
-        "from tool schemas (xAI Responses grammar-compile recovery)")
+        "from tool schemas (vendorf Responses grammar-compile recovery)")

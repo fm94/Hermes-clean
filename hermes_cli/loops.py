@@ -1,4 +1,4 @@
-"""Recurring in-session wakeups — the /loop command (Claude Code parity).
+"""Recurring in-session wakeups — the /loop command (Vendorb Code parity).
 
 A loop stops when the agent ends a wakeup reply with ``LOOP_COMPLETE`` on its own line, when
 ``--times N`` ticks have fired, when the ``--until`` judge rules the condition met, or when the
@@ -23,7 +23,7 @@ from session_rules.automation import LoopState as _StoredLoopState
 logger = logging.getLogger(__name__)
 
 
-# Floor for fixed intervals. Claude Code allows 30s; anything tighter is almost always an
+# Floor for fixed intervals. Vendorb Code allows 30s; anything tighter is almost always an
 # accident that burns tokens polling unchanged state. Config loops.min_interval_seconds (clamped ≥ 5).
 DEFAULT_MIN_INTERVAL_SECONDS = 30
 # Backstop tick budget so an unattended loop can't run forever. 0 = unlimited; config loops.max_ticks.

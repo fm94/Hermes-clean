@@ -43,7 +43,7 @@ delegate_task(tasks=[
 子智能体以**全新对话**启动。它们对父智能体的对话历史、之前的工具调用或委派前讨论的任何内容一无所知。子智能体的唯一上下文来自父智能体调用 `delegate_task` 时填写的 `goal` 和 `context` 字段。
 :::
 
-唯一例外：当父智能体有已解析的工作区目录时，每个子智能体的系统提示都会嵌入该工作区的**项目上下文文件**（`.hermes.md` > AGENTS.md 链 > CLAUDE.md > `.cursorrules`——与主智能体系统提示相同的发现逻辑、优先级和大小上限；SOUL.md 除外）。在仓库中工作的子智能体无需重新发现即可遵循仓库自身的约定。
+唯一例外：当父智能体有已解析的工作区目录时，每个子智能体的系统提示都会嵌入该工作区的**项目上下文文件**（`.hermes.md` > AGENTS.md 链 > VENDORB.md > `.cursorrules`——与主智能体系统提示相同的发现逻辑、优先级和大小上限；SOUL.md 除外）。在仓库中工作的子智能体无需重新发现即可遵循仓库自身的约定。
 
 这意味着父智能体必须在调用中传递子智能体所需的**一切**信息：
 
@@ -146,8 +146,8 @@ delegate_task(
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  model: "google/gemini-flash-2.0"    # Cheaper model for subagents
-  provider: "openrouter"              # Optional: route subagents to a different provider
+  model: "google/vendord-flash-2.0"    # Cheaper model for subagents
+  provider: "vendorc"              # Optional: route subagents to a different provider
 ```
 
 如果省略，子智能体将使用与父智能体相同的模型。
@@ -162,7 +162,7 @@ model:
   default: "your-frontier-model"     # 父智能体（规划者）保持前沿模型
 delegation:
   model: "your-inexpensive-model"    # 所有 delegate_task 子智能体运行此模型
-  provider: "openrouter"             # 可选：将子智能体路由到不同的提供商
+  provider: "vendorc"             # 可选：将子智能体路由到不同的提供商
 ```
 
 解析顺序：`delegation.base_url`（直连端点）优先，其次是 `delegation.provider`（通过运行时提供商系统解析完整凭证包）；两者都未设置时，子智能体继承父智能体的提供商和凭证。`delegation.model` 在所有情况下生效，为空时子智能体继承父智能体的模型。
@@ -182,7 +182,7 @@ delegation:
 
 1. 最近 10 条用户/助手消息被快照为评审者的起始证据（工具输出和系统消息被排除）。
 2. 评审子智能体在与 `delegate_task` 相同的后台委派通道上派发——它拥有完整的常规子智能体工具集（终端、网络、文件、浏览器等），因此会实际打开 PR、阅读 diff、运行代码，而不是仅凭摘录下判断。
-3. 评审者继承主智能体的工作上下文：主智能体已加载的技能（启动预加载或会话中通过 `skill_view` 加载）会列在其简报中，并指示其加载这些技能、以其约定为标准评判工作。与所有子智能体一样，其系统提示也会嵌入工作区的项目上下文文件（AGENTS.md / CLAUDE.md / .cursorrules）作为具有约束力的约定。
+3. 评审者继承主智能体的工作上下文：主智能体已加载的技能（启动预加载或会话中通过 `skill_view` 加载）会列在其简报中，并指示其加载这些技能、以其约定为标准评判工作。与所有子智能体一样，其系统提示也会嵌入工作区的项目上下文文件（AGENTS.md / VENDORB.md / .cursorrules）作为具有约束力的约定。
 4. 完成后，完整评审作为常规后台子智能体完成事件重新进入同一会话——你的主智能体可以看到并据此行动（修复问题、推送后续提交、回复你）。
 
 典型流程：主智能体开了一个 PR，你输入 `/review`，第二双眼睛在你继续工作的同时对其进行调查；评审结果回到聊天中，交给创建该 PR 的智能体。
@@ -194,8 +194,8 @@ delegation:
 ```yaml
 auxiliary:
   review:
-    provider: openrouter               # 或 nous、anthropic、直连 base_url 等
-    model: anthropic/claude-opus-4.6   # 一个强力的评审模型
+    provider: vendorc               # 或 nous、vendora、直连 base_url 等
+    model: vendora/vendorb-opus-4.6   # 一个强力的评审模型
 ```
 
 凭证解析方式与 `delegation.provider` 固定完全相同（完整运行时提供商凭证包：base_url、API 密钥、api_mode）。`provider: auto` 加空 `model` 表示"继承主智能体的模型"——这是默认值。
@@ -338,19 +338,19 @@ delegation:
   # max_concurrent_children: 10             # 每批并发子智能体数（默认 10）
   # max_spawn_depth: 1                      # Tree depth (minimum 1, default 1 = flat). Raise to 2 to allow orchestrator children to spawn leaves; 3 for three levels.
   # orchestrator_enabled: true              # Disable to force all children to leaf role.
-  model: "google/gemini-3-flash-preview"             # Optional provider/model override
-  provider: "openrouter"                             # Optional built-in provider
-  api_mode: anthropic_messages                       # optional; auto-detected from base_url for anthropic_messages endpoints
+  model: "google/vendord-3-flash-preview"             # Optional provider/model override
+  provider: "vendorc"                             # Optional built-in provider
+  api_mode: vendora_messages                       # optional; auto-detected from base_url for vendora_messages endpoints
 
 # Or use a direct custom endpoint instead of provider:
 delegation:
-  model: "qwen2.5-coder"
+  model: "vendorag2.5-coder"
   base_url: "http://localhost:1234/v1"
   api_key: "local-key"
-  # api_mode: "anthropic_messages"  # Optional. Wire protocol override for base_url ("chat_completions", "codex_responses", or "anthropic_messages"). Empty = auto-detect from URL (e.g. /anthropic suffix). Set explicitly for endpoints the heuristic can't classify (Azure AI Foundry, MiniMax, Zhipu GLM, LiteLLM proxies, …).
+  # api_mode: "vendora_messages"  # Optional. Wire protocol override for base_url ("chat_completions", "codex_responses", or "vendora_messages"). Empty = auto-detect from URL (e.g. /vendora suffix). Set explicitly for endpoints the heuristic can't classify (Vendorp AI Foundry, Vendorak, Vendorai VENDORAJ, LiteLLM proxies, …).
 ```
 
-当 `base_url` 指向 Anthropic 兼容端点时——例如路径以 `/anthropic` 结尾、Azure Foundry Claude 路由或 MiniMax `/anthropic` 代理——`api_mode` 会被自动检测为 `anthropic_messages`，子智能体无需任何配置即可使用正确的传输格式。当自动检测结果有误时（罕见），请显式设置 `api_mode`。
+当 `base_url` 指向 Vendora 兼容端点时——例如路径以 `/vendora` 结尾、Vendorp Foundry Vendorb 路由或 Vendorak `/vendora` 代理——`api_mode` 会被自动检测为 `vendora_messages`，子智能体无需任何配置即可使用正确的传输格式。当自动检测结果有误时（罕见），请显式设置 `api_mode`。
 
 :::tip
 智能体会根据任务复杂度自动处理委派。你无需明确要求它进行委派——它会在合适时自行决定。

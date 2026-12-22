@@ -76,7 +76,7 @@ def test_fetch_account_usage_codex(monkeypatch):
     monkeypatch.setattr(
         "agent.account_usage.resolve_codex_runtime_credentials",
         lambda refresh_if_expiring=True: {
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_key": "access-token",
         },
@@ -107,7 +107,7 @@ def test_fetch_account_usage_codex(monkeypatch):
         ),
     )
 
-    snapshot = fetch_account_usage("openai-codex")
+    snapshot = fetch_account_usage("vendorac")
 
     assert snapshot is not None
     assert snapshot.plan == "Pro"
@@ -159,10 +159,10 @@ def test_fetch_account_usage_reports_the_failure_without_its_opaque_text(monkeyp
     def raising(_base_url, _api_key, _attempt):
         raise error_type("opaque-SECRET-marker")
 
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "openrouter", raising)
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendorc", raising)
     failures = []
     with caplog.at_level("WARNING", logger="agent.account_usage"):
-        assert account_usage.fetch_account_usage("openrouter", on_error=failures.append) is None
+        assert account_usage.fetch_account_usage("vendorc", on_error=failures.append) is None
     assert [type(exc) for exc in failures] == [error_type]
     assert any(error_type.__name__ in record.getMessage() for record in caplog.records)
     assert all("opaque-SECRET-marker" not in record.getMessage() for record in caplog.records)
@@ -170,25 +170,25 @@ def test_fetch_account_usage_reports_the_failure_without_its_opaque_text(monkeyp
 
 def test_fetch_account_usage_prefers_builtin_fetcher_over_profile(monkeypatch):
     builtin = AccountUsageSnapshot(
-        provider="openrouter", source="builtin", fetched_at=datetime.now(UTC),
+        provider="vendorc", source="builtin", fetched_at=datetime.now(UTC),
     )
     profile = _UsageProfile(
-        AccountUsageSnapshot(provider="openrouter", source="plugin", fetched_at=datetime.now(UTC)),
-        name="openrouter",
+        AccountUsageSnapshot(provider="vendorc", source="plugin", fetched_at=datetime.now(UTC)),
+        name="vendorc",
     )
-    monkeypatch.setattr("agent.account_usage._USAGE_FETCHERS", {"openrouter": lambda base_url, api_key, _attempt: builtin})
+    monkeypatch.setattr("agent.account_usage._USAGE_FETCHERS", {"vendorc": lambda base_url, api_key, _attempt: builtin})
     _register_profile(monkeypatch, profile)
 
-    assert fetch_account_usage("openrouter") is builtin
+    assert fetch_account_usage("vendorc") is builtin
     assert profile.calls == 0
 
 
-def test_fetch_account_usage_openrouter_uses_limit_remaining_and_ignores_deprecated_rate_limit(monkeypatch):
+def test_fetch_account_usage_vendorc_uses_limit_remaining_and_ignores_deprecated_rate_limit(monkeypatch):
     monkeypatch.setattr(
         "agent.account_usage.resolve_runtime_provider",
         lambda requested, explicit_base_url=None, explicit_api_key=None: {
-            "provider": "openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
+            "provider": "vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "sk-test",
         },
     )
@@ -196,10 +196,10 @@ def test_fetch_account_usage_openrouter_uses_limit_remaining_and_ignores_depreca
         "agent.account_usage.httpx.Client",
         lambda timeout=10.0: _RoutingClient(
             {
-                "https://openrouter.ai/api/v1/credits": {
+                "https://vendorc.ai/api/v1/credits": {
                     "data": {"total_credits": 300.0, "total_usage": 10.92}
                 },
-                "https://openrouter.ai/api/v1/key": {
+                "https://vendorc.ai/api/v1/key": {
                     "data": {
                         "limit": 100.0,
                         "limit_remaining": 70.0,
@@ -215,7 +215,7 @@ def test_fetch_account_usage_openrouter_uses_limit_remaining_and_ignores_depreca
         ),
     )
 
-    snapshot = fetch_account_usage("openrouter")
+    snapshot = fetch_account_usage("vendorc")
 
     assert snapshot is not None
     assert snapshot.windows == (
@@ -230,12 +230,12 @@ def test_fetch_account_usage_openrouter_uses_limit_remaining_and_ignores_depreca
     assert all("-1 requests / 10s" not in line for line in render_account_usage_lines(snapshot))
 
 
-def test_fetch_account_usage_openrouter_omits_quota_window_when_key_has_no_limit(monkeypatch):
+def test_fetch_account_usage_vendorc_omits_quota_window_when_key_has_no_limit(monkeypatch):
     monkeypatch.setattr(
         "agent.account_usage.resolve_runtime_provider",
         lambda requested, explicit_base_url=None, explicit_api_key=None: {
-            "provider": "openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
+            "provider": "vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "sk-test",
         },
     )
@@ -243,10 +243,10 @@ def test_fetch_account_usage_openrouter_omits_quota_window_when_key_has_no_limit
         "agent.account_usage.httpx.Client",
         lambda timeout=10.0: _RoutingClient(
             {
-                "https://openrouter.ai/api/v1/credits": {
+                "https://vendorc.ai/api/v1/credits": {
                     "data": {"total_credits": 100.0, "total_usage": 25.5}
                 },
-                "https://openrouter.ai/api/v1/key": {
+                "https://vendorc.ai/api/v1/key": {
                     "data": {
                         "limit": None,
                         "limit_remaining": None,
@@ -260,7 +260,7 @@ def test_fetch_account_usage_openrouter_omits_quota_window_when_key_has_no_limit
         ),
     )
 
-    snapshot = fetch_account_usage("openrouter")
+    snapshot = fetch_account_usage("vendorc")
 
     assert snapshot is not None
     assert snapshot.windows == ()
@@ -288,12 +288,12 @@ def test_plugin_usage_hook_is_bounded_and_fails_open(monkeypatch):
     monkeypatch.setattr(account_usage, "PLUGIN_USAGE_HOOK_DEADLINE_S", 0.3)
     builtin_calls = []
     monkeypatch.setattr(account_usage, "_USAGE_FETCHERS",
-                        {"openrouter": lambda base_url, api_key, _attempt: builtin_calls.append(1)})
+                        {"vendorc": lambda base_url, api_key, _attempt: builtin_calls.append(1)})
 
     t0 = time.monotonic()
     assert account_usage.fetch_account_usage("plugin-hang") is None
     assert time.monotonic() - t0 < 1.3 and started.is_set()
-    account_usage.fetch_account_usage("openrouter")
+    account_usage.fetch_account_usage("vendorc")
     assert builtin_calls == [1]
 
 
@@ -376,7 +376,7 @@ def test_fetch_error_cause_carries_no_free_text_from_a_non_status_httpx_error(ex
     assert describe_fetch_error(getattr(httpx, exc_type)(f"proxy said {opaque}")) == exc_type
 
 
-@pytest.mark.parametrize("provider", ["plugin-usage", "openrouter", "openai-codex", "anthropic"])
+@pytest.mark.parametrize("provider", ["plugin-usage", "vendorc", "vendorac", "vendora"])
 def test_session_account_usage_callable_is_opaque_and_never_ambient(monkeypatch, provider):
     import asyncio
     from types import SimpleNamespace
@@ -394,7 +394,7 @@ def test_session_account_usage_callable_is_opaque_and_never_ambient(monkeypatch,
     monkeypatch.setattr(cache, "_login_id", forbidden)
     monkeypatch.setattr("agent.account_usage.httpx.Client.get", forbidden)
     monkeypatch.setattr("agent.account_usage.resolve_runtime_provider", forbidden)
-    monkeypatch.setattr("agent.account_usage.resolve_anthropic_token", forbidden)
+    monkeypatch.setattr("agent.account_usage.resolve_vendora_token", forbidden)
     monkeypatch.setattr("agent.account_usage._resolve_codex_usage_credentials", forbidden)
     monkeypatch.setattr("agent.account_usage_nous.nous_usage_view", lambda **kw: ([], None))
     seen = []

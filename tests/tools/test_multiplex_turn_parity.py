@@ -143,9 +143,9 @@ def test_profile_scoped_process_caches_follow_routed_home(two_homes, monkeypatch
     assert _under(b, lambda: redact.redact_sensitive_text(token)) != token
 
     auxiliary_client._reset_aux_unhealthy_cache()
-    _under(a, lambda: auxiliary_client._mark_provider_unhealthy("openrouter"))
-    assert _under(a, lambda: auxiliary_client._is_provider_unhealthy("openrouter")) is True
-    assert _under(b, lambda: auxiliary_client._is_provider_unhealthy("openrouter")) is False
+    _under(a, lambda: auxiliary_client._mark_provider_unhealthy("vendorc"))
+    assert _under(a, lambda: auxiliary_client._is_provider_unhealthy("vendorc")) is True
+    assert _under(b, lambda: auxiliary_client._is_provider_unhealthy("vendorc")) is False
 
     lsp.shutdown_service()
     try:

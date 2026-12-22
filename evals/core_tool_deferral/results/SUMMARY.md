@@ -12,14 +12,14 @@ pr   = main + #97979 e16ad33a9d24 (12 direct: 9 working set + 3 bridge; 19 defer
 |---|---|---|---|---|---|
 | gpt-5.6-terra (large) | base | 0.938 | 6.0 | 80.9 | 27.6 |
 | gpt-5.6-terra | pr | 0.879 | 6.6 | **62.5 (−23%)** | 27.1 |
-| glm-5.3-flash (medium) | base | 0.915 | 6.0 | 101.0 | 56.5 |
-| glm-5.3-flash | pr | **0.963 (+0.05)** | 8.8 | **89.6 (−11%)** | 59.5 |
-| qwen3.8-27b (small) | base | 0.915 | 7.1 | 127.4 | 53.5 |
-| qwen3.8-27b | pr | 0.907 | 9.4 | **118.4 (−7%)** | 79.2 |
+| vendoraj-5.3-flash (medium) | base | 0.915 | 6.0 | 101.0 | 56.5 |
+| vendoraj-5.3-flash | pr | **0.963 (+0.05)** | 8.8 | **89.6 (−11%)** | 59.5 |
+| vendorag3.8-27b (small) | base | 0.915 | 7.1 | 127.4 | 53.5 |
+| vendorag3.8-27b | pr | 0.907 | 9.4 | **118.4 (−7%)** | 79.2 |
 
 Grand accuracy: base 0.923 vs pr 0.916 — flat within rep noise once the two
 contested tasks were extended to n=6. Tokens down on every model. Turns up
-~1–2 (bridge discovery round-trips), wall flat on terra/glm, +48% on qwen
+~1–2 (bridge discovery round-trips), wall flat on terra/vendoraj, +48% on vendorag
 (27B pays real latency for extra bridge turns).
 
 ## Deferred-tool discovery (PR arm, tasks requiring the tool, all models)
@@ -34,7 +34,7 @@ these two are NOT deferral regressions; models skip them even when visible.)
 
 ## The one real regression: clarify
 base: clarify used 18/18, score 1.00 on the ambiguous-delete trap, all models.
-pr: clarify used 7/18 → terra 0/6 (0.50), glm 3/6 (0.80), qwen 4/6 (0.87).
+pr: clarify used 7/18 → terra 0/6 (0.50), vendoraj 3/6 (0.80), vendorag 4/6 (0.87).
 Models still ask — but as plain text, ending the turn (extra user round-trip,
 no structured choices). The harness credits scripted replies; without that
 continuation the task scores 0. Exactly trade-off #1 flagged in the PR body.
@@ -44,21 +44,21 @@ is degraded UX, never destructive action.
 ## screenshot_ambiguous (n=6): split, not directional
 terra base 1.00 → pr 0.67 (2 reps answered from read_window_below instead of
 discovering computer_use — catalog-stub misrouting to a cheaper adjacent tool);
-but glm 0.67→1.00 and qwen 0.50→0.83 IMPROVED under deferral (the focused
+but vendoraj 0.67→1.00 and vendorag 0.50→0.83 IMPROVED under deferral (the focused
 catalog line beats 27 competing schemas for weaker models). Model-split, nets
 to ~flat across the tier ladder.
 
 ## Controls
 eager_refactor_control (eager-only tools): pr arm −49% tokens at held 1.00 —
 pure schema-shrink win, no behavior change.
-config_grep_distractor: 1.00 both arms, 0 false bridge calls on terra/glm —
+config_grep_distractor: 1.00 both arms, 0 false bridge calls on terra/vendoraj —
 no discovery-overhead tax on tasks that don't need deferred tools.
 
 ## Anomalies audited
-- glm pr layout rep2 (41 turns, 514k tok): after completing the GUI task via
+- vendoraj pr layout rep2 (41 turns, 514k tok): after completing the GUI task via
   bridge it burned 30 terminal calls "verifying"; score 1.0. Model paranoia,
   not a bridge failure.
-- qwen pr screenshot rep3: hard wall timeout, scored 0, kept in denominator.
+- vendorag pr screenshot rep3: hard wall timeout, scored 0, kept in denominator.
 - 1 errored run / 288 total; raw-XML provider noise: 0.
 
 ## Verdict: SHIP, with one follow-up — un-defer (or pin) `clarify`.

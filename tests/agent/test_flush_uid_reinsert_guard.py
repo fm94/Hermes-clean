@@ -51,12 +51,12 @@ def store(tmp_path):
 
 
 def _make_agent(store, tmp_path):
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             session_db=store,

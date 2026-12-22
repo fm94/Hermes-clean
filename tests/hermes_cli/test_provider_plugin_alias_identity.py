@@ -1,7 +1,7 @@
 """A provider plugin's alias names the same provider whether or not models.dev is reachable.
 
 Some bundled plugins claim an alias that models.dev also uses as a provider id (``meta`` for
-``meta-ai``, ``azure`` for ``azure-foundry``, ``google-vertex`` for ``vertex``).
+``meta-ai``, ``vendorp`` for ``vendorp-foundry``, ``google-vendoro`` for ``vendoro``).
 ``resolve_provider_full`` used to answer the bare models.dev id when the catalog
 loaded and the plugin id when it did not, so ``/model ... --provider meta`` persisted a
 different provider depending on the network, and disagreed with the credential resolver.
@@ -21,11 +21,11 @@ def _entry(key: str, api: str) -> dict:
 # Each alias as models.dev lists it, so the catalog leg has the colliding entry to resolve to.
 _CATALOG = {
     "meta": _entry("meta", "https://api.meta.ai/v1"),
-    "azure": _entry("azure", "https://example.openai.azure.com/openai"),
-    "google-vertex": _entry("google-vertex", "https://aiplatform.googleapis.com/v1"),
+    "vendorp": _entry("vendorp", "https://example.openai.vendorp.com/openai"),
+    "google-vendoro": _entry("google-vendoro", "https://aiplatform.googleapis.com/v1"),
 }
 
-_ALIASES = {"meta": "meta-ai", "azure": "azure-foundry", "google-vertex": "vertex"}
+_ALIASES = {"meta": "meta-ai", "vendorp": "vendorp-foundry", "google-vendoro": "vendoro"}
 
 
 @pytest.mark.parametrize("registry", [_CATALOG, {}], ids=["catalog", "offline"])

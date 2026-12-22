@@ -1,7 +1,7 @@
 """#97315: a rotation that can only hand back the entry that was just marked
 exhausted is no recovery — it must return None so the turn fails.
 
-A sole-credential ``openai-codex`` pool hitting a 429 ``usage_limit_reached``
+A sole-credential ``vendorac`` pool hitting a 429 ``usage_limit_reached``
 writes a correct bench (``last_error_reset_at`` days out), yet the selection
 path can re-admit the just-marked entry within milliseconds (auth-store sync
 adopting fresher tokens, a false-positive quota probe). ``mark_exhausted_and_rotate``
@@ -32,12 +32,12 @@ def _load(tmp_path, monkeypatch, entries: list[dict]):
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(
-        json.dumps({"version": 1, "credential_pool": {"openai-codex": entries}})
+        json.dumps({"version": 1, "credential_pool": {"vendorac": entries}})
     )
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     from agent.credential_pool import load_pool
 
-    return load_pool("openai-codex")
+    return load_pool("vendorac")
 
 
 def _revive_entry(pool, entry):

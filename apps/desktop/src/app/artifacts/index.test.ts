@@ -301,9 +301,9 @@ ${payload}
       {
         content: JSON.stringify({
           output: [
-            'Collecting anthropic',
-            `  Downloading ${mirror}/anthropic-0.46.0-py3-none-any.whl.metadata (23 kB)`,
-            `  Downloading ${mirror}/anthropic-0.46.0-py3-none-any.whl (223 kB)`,
+            'Collecting vendora',
+            `  Downloading ${mirror}/vendora-0.46.0-py3-none-any.whl.metadata (23 kB)`,
+            `  Downloading ${mirror}/vendora-0.46.0-py3-none-any.whl (223 kB)`,
             `  Downloading ${mirror}/jiter-0.8.2.tar.gz (163 kB)`,
             '  Saved C:\\Users\\Alice\\AppData\\Local\\pip\\Cache\\http-v2\\a\\b\\docstring_parser-0.16.tar.gz',
             `Wrote ${report}; upstream release: ${release}`

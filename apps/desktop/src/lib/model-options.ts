@@ -61,7 +61,7 @@ export function connectsWithApiKey(row: Pick<ModelOptionProvider, 'auth_type'>):
 }
 
 /** A row the Providers connect flow can set up itself: a pasted key or a sign-in (`oauth_*`). Cloud
- *  SDK or ambient credentials (`aws_sdk`, `vertex`), local and external-process providers are set
+ *  SDK or ambient credentials (`aws_sdk`, `vendoro`), local and external-process providers are set
  *  up outside it, so their rows cannot say whether anything is missing. */
 export function connectableInProviders(row: Pick<ModelOptionProvider, 'auth_type'>): boolean {
   return !!row.auth_type && (connectsWithApiKey(row) || row.auth_type.startsWith('oauth'))
@@ -116,7 +116,7 @@ export function cachedDeclaredEffortLevels(
 // Picker rows are hints (discovered / curated / capped lists); a custom endpoint
 // or a newer release legitimately serves ids the row lacks, and the backend
 // soft-accepts them. Diffing the pick against the catalog silently swapped
-// `deepseek-v4.1-flash` for the row's `-0731` sibling. The only authority on a
+// `vendorad-v4.1-flash` for the row's `-0731` sibling. The only authority on a
 // pick's validity is the gateway's switch result.
 
 /** The single, deliberate exception to the sticky-pick rule above: the virtual
@@ -149,16 +149,16 @@ export function moaPickRemoved(
 
 /** A bare provider slug is the pre-migration spelling of a custom entry. The
  *  catalog aliases `custom:<key>` with the bare config key (#87035), so a pick
- *  still carrying `nvidia` and a profile default of `custom:nvidia` name the
+ *  still carrying `vendorq` and a profile default of `custom:vendorq` name the
  *  SAME endpoint — the pick's spelling is simply stale, not a distinct choice.
  *  Shipping the bare slug resolves the NATIVE provider instead of the custom
  *  entry, silently dropping the entry's `extra_body` (e.g.
  *  `thinking: {type: adaptive}`) that the user configured (#81922).
  *
  *  Only a bare slug can be superseded: a pick that already names a provider
- *  class (`custom:<other>`, `moa`, `openai-codex`) is a different endpoint and
+ *  class (`custom:<other>`, `moa`, `vendorac`) is a different endpoint and
  *  keeps the sticky behavior. The bare slug must be the default's own key, so
- *  an unrelated manual pick (`anthropic` while the default is `custom:nvidia`)
+ *  an unrelated manual pick (`vendora` while the default is `custom:vendorq`)
  *  is never clobbered. */
 export function customDefaultSupersedesPick(pickProvider: string, defaultProvider: string): boolean {
   const pick = (pickProvider || '').trim().toLowerCase()

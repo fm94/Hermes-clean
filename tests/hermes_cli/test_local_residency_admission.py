@@ -63,7 +63,7 @@ def test_residency_cap_is_priced_against_the_card(tmp_path, monkeypatch, weights
 
 
 def _boom(**_kw):
-    raise OSError("nvidia-smi vanished mid-session")
+    raise OSError("vendorq-smi vanished mid-session")
 
 
 @pytest.mark.parametrize("configured,probe,expected", [

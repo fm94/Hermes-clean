@@ -4,7 +4,7 @@ from copy import deepcopy
 from agent.transports.chat_completions import ChatCompletionsTransport
 from providers.base import ProviderProfile
 
-OPENROUTER = "https://openrouter.ai/api/v1"
+VENDORC = "https://vendorc.ai/api/v1"
 
 
 def test_native_carriers_follow_only_their_owner_on_each_request():
@@ -20,7 +20,7 @@ def test_native_carriers_follow_only_their_owner_on_each_request():
     # including after another provider served a turn in between; the other provider on a
     # replaying route sees standard records only.
     for profile in (owner, ProviderProfile(name="other"), owner):
-        base_url = owner.base_url if profile is owner else OPENROUTER
+        base_url = owner.base_url if profile is owner else VENDORC
         wire = transport.build_kwargs("test", history, provider_profile=profile, base_url=base_url)["messages"]
         expected = [carrier, standard] if profile is owner else [standard]
         assert wire[0]["reasoning_details"] == expected
@@ -28,12 +28,12 @@ def test_native_carriers_follow_only_their_owner_on_each_request():
 
     # No declaring profile: a replaying route keeps standard records, a strict route drops the
     # field wholesale (#70233) — never the stored history.
-    assert transport.build_kwargs("test", history, base_url=OPENROUTER)["messages"][0]["reasoning_details"] == [standard]
-    assert "reasoning_details" not in transport.build_kwargs("test", history, base_url="https://api.groq.com/openai/v1")["messages"][0]
+    assert transport.build_kwargs("test", history, base_url=VENDORC)["messages"][0]["reasoning_details"] == [standard]
+    assert "reasoning_details" not in transport.build_kwargs("test", history, base_url="https://api.vendorh.com/openai/v1")["messages"][0]
     assert history == original
 
     only_native = [{"role": "assistant", "content": "answer", "reasoning_details": [carrier]}]
-    assert "reasoning_details" not in transport.convert_messages(only_native, base_url=OPENROUTER)[0]
+    assert "reasoning_details" not in transport.convert_messages(only_native, base_url=VENDORC)[0]
 
 
 NOUS_PORTAL = "https://inference-api.nousresearch.com/v1"
@@ -57,14 +57,14 @@ def test_nous_portal_replays_reasoning_details_on_wire():
         deepcopy(history), base_url="https://nousresearch.com.evil.io/v1")[0]
 
 
-def test_openrouter_replay_unchanged_by_portal_strip():
-    """Sibling #129037: the OpenRouter branch of the allowlist still keeps standard
+def test_vendorc_replay_unchanged_by_portal_strip():
+    """Sibling #129037: the Vendorc branch of the allowlist still keeps standard
     reasoning_details on the wire."""
     standard = {"type": "reasoning.encrypted", "data": "opaque-signature"}
     history = [{"role": "assistant", "content": "answer", "reasoning_details": [standard]}]
     transport = ChatCompletionsTransport()
 
-    assert transport.convert_messages(deepcopy(history), base_url=OPENROUTER)[0]["reasoning_details"] == [standard]
+    assert transport.convert_messages(deepcopy(history), base_url=VENDORC)[0]["reasoning_details"] == [standard]
 
 
 def test_profile_native_carrier_still_replayed_on_portal_route():

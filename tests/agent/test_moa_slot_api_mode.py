@@ -50,8 +50,8 @@ def test_run_reference_passes_slot_extra_body(monkeypatch):
         "_slot_runtime",
         lambda slot: {
             "provider": "custom",
-            "model": "qwen3.7-max",
-            "base_url": "https://dashscope.example/v1",
+            "model": "vendorag3.7-max",
+            "base_url": "https://vendorah.example/v1",
             "api_key": "test-key",
             "extra_body": {"enable_thinking": False},
         },
@@ -60,11 +60,11 @@ def test_run_reference_passes_slot_extra_body(monkeypatch):
     monkeypatch.setattr(moa_loop, "_maybe_apply_moa_cache_control", lambda messages, runtime, **kwargs: messages)
 
     label, text, _usage = moa_loop._run_reference(
-        {"provider": "dashscope", "model": "qwen3.7-max"},
+        {"provider": "vendorah", "model": "vendorag3.7-max"},
         [{"role": "user", "content": "hello"}],
     )
 
-    assert label == "dashscope:qwen3.7-max"
+    assert label == "vendorah:vendorag3.7-max"
     assert text == "advisor"
     assert captured["extra_body"] == {"enable_thinking": False}
 
@@ -81,8 +81,8 @@ moa:
       enabled: true
       reference_models: []
       aggregator:
-        provider: dashscope
-        model: qwen3.7-max
+        provider: vendorah
+        model: vendorag3.7-max
 """.strip(),
         encoding="utf-8",
     )
@@ -101,8 +101,8 @@ moa:
         "_slot_runtime",
         lambda slot: {
             "provider": "custom",
-            "model": "qwen3.7-max",
-            "base_url": "https://dashscope.example/v1",
+            "model": "vendorag3.7-max",
+            "base_url": "https://vendorah.example/v1",
             "api_key": "test-key",
             "extra_body": {
                 "enable_thinking": False,

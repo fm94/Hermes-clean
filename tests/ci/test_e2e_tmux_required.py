@@ -1,6 +1,6 @@
 """The release/dispatch E2E lane fails, not skips, when the classic-CLI tmux suites lose tmux.
 
-The tmux suites (``tests/e2e/core/cli_tmux`` and the Vertex ``/bg`` CLI test) skip without tmux,
+The tmux suites (``tests/e2e/core/cli_tmux`` and the Vendoro ``/bg`` CLI test) skip without tmux,
 which is right on a developer box. In the CI ``e2e`` job a skip would turn the lane green over zero
 coverage if the runner image ever dropped tmux. That job sets ``HERMES_E2E_REQUIRE_TUI=1`` (and
 GitHub sets ``CI``); under both, a missing tmux is a failure.
@@ -18,7 +18,7 @@ from tests.e2e.core.cli_tmux import _classic
 _REPO = Path(__file__).resolve().parents[2]
 _TMUX_SUITES = sorted(
     [*(_REPO / "tests" / "e2e" / "core" / "cli_tmux").glob("test_*.py"),
-     _REPO / "tests" / "e2e" / "core" / "providers" / "test_native_vertex_cli_background.py"]
+     _REPO / "tests" / "e2e" / "core" / "providers" / "test_native_vendoro_cli_background.py"]
 )
 _BARE_SKIP = re.compile(r"skipif\(\s*shutil\.which\(\s*[\"']tmux[\"']\s*\)")
 

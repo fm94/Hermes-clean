@@ -32,7 +32,7 @@ def _make_agent(*, context_length: int):
     ):
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -128,8 +128,8 @@ def test_timed_out_pre_api_pass_on_a_fitting_request(provider_overflow_preflight
         threshold_tokens=1_000, context_length=200_000, should_compress=lambda _tokens: True,
     )
     agent = SimpleNamespace(
-        context_compressor=compressor, compression_enabled=True, model="m", provider="openrouter",
-        base_url="https://openrouter.ai/api/v1", _compression_feasibility_checked=True,
+        context_compressor=compressor, compression_enabled=True, model="m", provider="vendorc",
+        base_url="https://vendorc.ai/api/v1", _compression_feasibility_checked=True,
         _emit_status=lambda _msg: None, _compress_context=_timed_out,
         iteration_budget=SimpleNamespace(refund=lambda: None), _interrupt_requested=False,
     )

@@ -352,8 +352,8 @@ class TestExecutionGuidanceInjection:
     ``agent.execution_guidance`` (auto/true/false/list).
 
     Background — Composio agentic-eval traces (2026-08): the block was
-    historically fenced to gpt/codex/grok AND nested inside the
-    tool-use-enforcement branch, so DeepSeek/Kimi/Qwen-class models
+    historically fenced to gpt/codex/vendore AND nested inside the
+    tool-use-enforcement branch, so Vendorad/Vendoraf/Vendorag-class models
     received no execution discipline at all. The gate is now independent
     of tool_use_enforcement and defaults to a broader family list.
     """
@@ -369,8 +369,8 @@ class TestExecutionGuidanceInjection:
         )
         return _stable_prompt(agent)
 
-    def test_deepseek_gets_guidance_by_default(self):
-        stable = self._prompt("deepseek/deepseek-v4-pro")
+    def test_vendorad_gets_guidance_by_default(self):
+        stable = self._prompt("vendorad/vendorad-v4-pro")
         assert "Execution discipline" in stable
         assert "<external_state_verification>" in stable
 
@@ -380,25 +380,25 @@ class TestExecutionGuidanceInjection:
 
     def test_independent_of_tool_use_enforcement(self):
         # The gate must not require tool-use enforcement to be on.
-        stable = self._prompt("deepseek/deepseek-v4-flash",
+        stable = self._prompt("vendorad/vendorad-v4-flash",
                               tool_use_enforcement=False)
         assert "Execution discipline" in stable
         assert "Tool-use enforcement" not in stable
 
-    def test_claude_does_not_get_guidance_by_default(self):
+    def test_vendorb_does_not_get_guidance_by_default(self):
         assert "Execution discipline" not in self._prompt(
-            "anthropic/claude-opus-4.8")
+            "vendora/vendorb-opus-4.8")
 
 
     def test_config_false_suppresses(self):
         assert "Execution discipline" not in self._prompt(
             "openai/gpt-5.5", execution_guidance=False)
         assert "Execution discipline" not in self._prompt(
-            "deepseek/deepseek-v4-pro", execution_guidance="off")
+            "vendorad/vendorad-v4-pro", execution_guidance="off")
 
     def test_config_true_forces_for_any_model(self):
         assert "Execution discipline" in self._prompt(
-            "anthropic/claude-opus-4.8", execution_guidance=True)
+            "vendora/vendorb-opus-4.8", execution_guidance=True)
 
     def test_config_list_matches_substring(self):
         stable = self._prompt("mycorp/custom-llm-7b",
@@ -407,11 +407,11 @@ class TestExecutionGuidanceInjection:
 
     def test_config_list_non_match_suppresses(self):
         assert "Execution discipline" not in self._prompt(
-            "openai/gpt-5.5", execution_guidance=["deepseek"])
+            "openai/gpt-5.5", execution_guidance=["vendorad"])
 
     def test_no_tools_no_guidance(self):
         assert "Execution discipline" not in self._prompt(
-            "deepseek/deepseek-v4-pro", valid_tool_names=())
+            "vendorad/vendorad-v4-pro", valid_tool_names=())
 
 
 class TestNamedProfileHintIntegration:

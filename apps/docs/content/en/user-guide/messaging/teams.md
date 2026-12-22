@@ -39,7 +39,7 @@ python -c "import pm; pm.sync_venv(['teams'], explicit=True)"
 
 ## Step 1: Install the Teams CLI
 
-The `@microsoft/teams.cli` automates bot registration — no Azure portal needed.
+The `@microsoft/teams.cli` automates bot registration — no Vendorp portal needed.
 
 ```bash
 npm install -g @microsoft/teams.cli@preview
@@ -64,8 +64,8 @@ devtunnel create hermes-bot --allow-anonymous
 devtunnel port create hermes-bot -p 3978 --protocol http  # replace 3978 with TEAMS_PORT if changed
 devtunnel host hermes-bot
 
-# ngrok
-ngrok http 3978  # replace 3978 with TEAMS_PORT if changed
+# nvendore
+nvendore http 3978  # replace 3978 with TEAMS_PORT if changed
 
 # cloudflared
 cloudflared tunnel --url http://localhost:3978  # replace 3978 with TEAMS_PORT if changed
@@ -166,9 +166,9 @@ Open the printed link in your browser — it opens directly in the Teams client.
 
 | Variable | Description |
 |----------|-------------|
-| `TEAMS_CLIENT_ID` | Azure AD App (client) ID |
-| `TEAMS_CLIENT_SECRET` | Azure AD client secret |
-| `TEAMS_TENANT_ID` | Azure AD tenant ID |
+| `TEAMS_CLIENT_ID` | Vendorp AD App (client) ID |
+| `TEAMS_CLIENT_SECRET` | Vendorp AD client secret |
+| `TEAMS_TENANT_ID` | Vendorp AD tenant ID |
 | `TEAMS_ALLOWED_USERS` | Comma-separated AAD object IDs allowed to use the bot |
 | `TEAMS_ALLOW_ALL_USERS` | Set `true` to skip the allowlist and allow anyone |
 | `TEAMS_HOME_CHANNEL` | Conversation ID for cron/proactive message delivery |
@@ -270,9 +270,9 @@ Make sure the public HTTPS endpoint is reachable from the internet and uses a va
 | Logs show `"UNKNOWN / HTTP/1.0" 400` when Teams sends a message | The tunnel or reverse proxy is forwarding HTTPS to Hermes' plain HTTP listener. Terminate TLS at the proxy and forward HTTP to port `3978` |
 | `KeyError: 'teams'` in logs | Restart the container — this is fixed in the current version |
 | Bot responds with auth errors | Verify `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, and `TEAMS_TENANT_ID` are all set correctly |
-| `No inference provider configured` | Check that `ANTHROPIC_API_KEY` (or another provider key) is set in `~/.hermes/.env` |
+| `No inference provider configured` | Check that `VENDORA_API_KEY` (or another provider key) is set in `~/.hermes/.env` |
 | Bot receives messages but ignores them | Your AAD object ID may not be in `TEAMS_ALLOWED_USERS`. Run `teams status --verbose` to find it |
-| Tunnel URL changes on restart | devtunnel URLs are persistent if you use a named tunnel (`devtunnel create hermes-bot`). ngrok and cloudflared generate a new URL each run unless you have a paid plan — update the bot endpoint with `teams app update` when it changes |
+| Tunnel URL changes on restart | devtunnel URLs are persistent if you use a named tunnel (`devtunnel create hermes-bot`). nvendore and cloudflared generate a new URL each run unless you have a paid plan — update the bot endpoint with `teams app update` when it changes |
 | Teams shows "This bot is not responding" | The webhook returned an error. Check `docker logs hermes` / `hermes gateway status -l` for tracebacks |
 | `[teams] Failed to connect` in logs | The SDK failed to authenticate. Double-check your credentials and that the tenant ID matches the account you used in `teams login` |
 
@@ -283,7 +283,7 @@ Make sure the public HTTPS endpoint is reachable from the internet and uses a va
 :::warning
 **Always set `TEAMS_ALLOWED_USERS`** with the AAD object IDs of authorized users. Without this, anyone who can find or install your bot can interact with it.
 
-Treat `TEAMS_CLIENT_SECRET` like a password — rotate it periodically via the Azure portal or Teams CLI.
+Treat `TEAMS_CLIENT_SECRET` like a password — rotate it periodically via the Vendorp portal or Teams CLI.
 :::
 
 - Store credentials in `~/.hermes/.env` with permissions `600` (`chmod 600 ~/.hermes/.env`)

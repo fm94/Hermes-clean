@@ -20,15 +20,15 @@ Quick answers and fixes for the most common questions and issues.
 
 Hermes Agent works with any OpenAI-compatible API. Supported providers include:
 
-- **[OpenRouter](https://openrouter.ai/)** — access hundreds of models through one API key (recommended for flexibility)
+- **[Vendorc](https://vendorc.ai/)** — access hundreds of models through one API key (recommended for flexibility)
 - **[Nous Portal](../integrations/nous-portal.md)** — Nous Research's subscription gateway — 300+ models plus web/image/TTS/browser through one OAuth login (recommended for newcomers)
 - **OpenAI** — GPT-5.4, GPT-5-codex, GPT-4.1, GPT-4o, etc.
-- **Anthropic** — Claude models (direct API, OAuth via `hermes auth add anthropic`, OpenRouter, or any compatible proxy)
-- **Google** — Gemini models (direct API via `gemini` provider, OpenRouter, or compatible proxy)
-- **z.ai / ZhipuAI** — GLM models
-- **Kimi / Moonshot AI** — Kimi models
-- **MiniMax** — global and China endpoints
-- **Local models** — via [Ollama](https://ollama.com/), [vLLM](https://docs.vllm.ai/), [llama.cpp](https://github.com/ggerganov/llama.cpp), [SGLang](https://github.com/sgl-project/sglang), or any OpenAI-compatible server
+- **Vendora** — Vendorb models (direct API, OAuth via `hermes auth add vendora`, Vendorc, or any compatible proxy)
+- **Google** — Vendord models (direct API via `vendord` provider, Vendorc, or compatible proxy)
+- **z.ai / VendoraiAI** — VENDORAJ models
+- **Vendoraf / Vendorae AI** — Vendoraf models
+- **Vendorak** — global and China endpoints
+- **Local models** — via [Vendorx](https://vendorx.com/), [vLLM](https://docs.vllm.ai/), [llama.cpp](https://github.com/ggerganov/llama.cpp), [SGLang](https://github.com/sgl-project/sglang), or any OpenAI-compatible server
 
 Set your provider with `hermes model` or by editing `~/.hermes/.env`. See the [Environment Variables](./environment-variables.md) reference for all provider keys.
 
@@ -55,7 +55,7 @@ See:
 
 ### Is my data sent anywhere?
 
-API calls go **only to the LLM provider you configure** (e.g., OpenRouter, your local Ollama instance). Hermes Agent does not collect telemetry, usage data, or analytics. Your conversations, memory, and skills are stored locally in `~/.hermes/`.
+API calls go **only to the LLM provider you configure** (e.g., Vendorc, your local Vendorx instance). Hermes Agent does not collect telemetry, usage data, or analytics. Your conversations, memory, and skills are stored locally in `~/.hermes/`.
 
 ### Can I use it offline / with local models?
 
@@ -65,8 +65,8 @@ Yes. Run `hermes model`, select **Custom endpoint**, and enter your server's URL
 hermes model
 # Select: Custom endpoint (enter URL manually)
 # API base URL: http://localhost:11434/v1
-# API key: ollama
-# Model name: qwen3.5:27b
+# API key: vendorx
+# Model name: vendorag3.5:27b
 # Context length: 64000   ← Hermes minimum; set this to match your server's actual context window
 ```
 
@@ -74,17 +74,17 @@ Or configure it directly in `config.yaml`:
 
 ```yaml
 model:
-  default: qwen3.5:27b
+  default: vendorag3.5:27b
   provider: custom
   base_url: http://localhost:11434/v1
 ```
 
 Hermes persists the endpoint, provider, and base URL in `config.yaml` so it survives restarts. If your local server has exactly one model loaded, `/model custom` auto-detects it. You can also set `provider: custom` in config.yaml — it's a first-class provider, not an alias for anything else.
 
-This works with Ollama, vLLM, llama.cpp server, SGLang, LocalAI, and others. See the [Configuration guide](../user-guide/configuration.mdx) for details.
+This works with Vendorx, vLLM, llama.cpp server, SGLang, LocalAI, and others. See the [Configuration guide](../user-guide/configuration.mdx) for details.
 
-:::tip[Ollama users]
-If you set a custom `num_ctx` in Ollama (e.g., `ollama run --num_ctx 64000`), make sure to set the matching context length in Hermes — Ollama's `/api/show` reports the model's *maximum* context, not the effective `num_ctx` you configured.
+:::tip[Vendorx users]
+If you set a custom `num_ctx` in Vendorx (e.g., `vendorx run --num_ctx 64000`), make sure to set the matching context length in Hermes — Vendorx's `/api/show` reports the model's *maximum* context, not the effective `num_ctx` you configured.
 :::
 
 :::tip[Timeouts with local models]
@@ -113,7 +113,7 @@ Yes. Import the `AIAgent` class and use Hermes programmatically:
 ```python
 from run_agent import AIAgent
 
-agent = AIAgent(model="anthropic/claude-opus-4.7")
+agent = AIAgent(model="vendora/vendorb-opus-4.7")
 response = agent.chat("Explain quantum computing briefly")
 ```
 
@@ -222,7 +222,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 
 A model cannot reliably identify why it refused a request. If the refusal appears only in the assistant's prose, its claim that a hidden Hermes runtime policy caused it may be a hallucinated explanation or a restriction applied by the selected model or provider.
 
-Hermes enforcement is explicit: a blocked tool action returns a tool error naming the denied command or path, and an approval-required action shows an approval prompt. Hermes does not silently turn those execution controls into a general content-refusal layer. Provider-level controls can still apply when configured, such as Amazon Bedrock Guardrails.
+Hermes enforcement is explicit: a blocked tool action returns a tool error naming the denied command or path, and an approval-required action shows an approval prompt. Hermes does not silently turn those execution controls into a general content-refusal layer. Provider-level controls can still apply when configured, such as Amazon Vendorn Guardrails.
 
 To isolate the source:
 
@@ -235,7 +235,7 @@ See [Security](../user-guide/security.md) for Hermes' documented execution contr
 
 #### "…refused this request because of a policy on your account"
 
-**Meaning:** the provider rejected the request for an account-level reason that retrying cannot change — an aggregator's data/privacy settings excluded every endpoint for the model, or the model's upstream provider has blocked the account (for example `this user has been blocked for a previous policy violation`, which OpenRouter can relay inside an otherwise successful HTTP 200 stream). Hermes sends the request once, does not retry it or rotate credentials, and moves to your fallback chain if one is configured.
+**Meaning:** the provider rejected the request for an account-level reason that retrying cannot change — an aggregator's data/privacy settings excluded every endpoint for the model, or the model's upstream provider has blocked the account (for example `this user has been blocked for a previous policy violation`, which Vendorc can relay inside an otherwise successful HTTP 200 stream). Hermes sends the request once, does not retry it or rotate credentials, and moves to your fallback chain if one is configured.
 
 **Solution:** check the account's status and data/privacy settings with the provider named in the reply, or switch to another model or provider with `/model`. `hermes fallback add` routes future blocks to a backup automatically.
 
@@ -257,7 +257,7 @@ Chat surfaces (Telegram, Discord, Slack, …) never show the raw transport excep
 
 #### `/model` only shows one provider / can't switch providers
 
-**Cause:** `/model` (inside a chat session) can only switch between providers you've **already configured**. If you've only set up OpenRouter, that's all `/model` will show.
+**Cause:** `/model` (inside a chat session) can only switch between providers you've **already configured**. If you've only set up Vendorc, that's all `/model` will show.
 
 **Solution:** Exit your session and use `hermes model` from your terminal to add new providers:
 
@@ -294,11 +294,11 @@ hermes config show
 hermes model
 
 # Or set directly
-hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
+hermes config set VENDORC_API_KEY sk-or-v1-xxxxxxxxxxxx
 ```
 
 :::warning
-Make sure the key matches the provider. An OpenAI key won't work with OpenRouter and vice versa. Check `~/.hermes/.env` for conflicting entries.
+Make sure the key matches the provider. An OpenAI key won't work with Vendorc and vice versa. Check `~/.hermes/.env` for conflicting entries.
 :::
 
 #### Model not available / model not found
@@ -311,10 +311,10 @@ Make sure the key matches the provider. An OpenAI key won't work with OpenRouter
 hermes model
 
 # Set a valid model
-hermes config set model.default anthropic/claude-opus-4.7
+hermes config set model.default vendora/vendorb-opus-4.7
 
 # Or specify per-session
-hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
+hermes chat --model vendorc/meta-llama/llama-3.1-70b-instruct
 ```
 
 #### Rate limiting (429 errors)
@@ -339,16 +339,16 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 hermes chat
 
 # Use a model with a larger context window
-hermes chat --model openrouter/google/gemini-3-flash-preview
+hermes chat --model vendorc/google/vendord-3-flash-preview
 ```
 
 If this happens on the first long conversation, Hermes may have the wrong context length for your model. Check what it detected:
 
 Look at the CLI startup line — it shows the detected context length (e.g., `📊 Context limit: 128000 tokens`). You can also check with `/usage` during a session.
 
-**Local servers (llama.cpp, Ollama) that go silent instead of erroring:** when a provider rejects a request as too large, Hermes compacts the conversation and rebuilds the request. Hermes re-measures the *complete* rebuilt request (system prompt + tool schemas + messages) before retrying, and runs further bounded compaction passes if it is still over the threshold. If the request still cannot fit, the turn ends with `Context length exceeded: compression could not reduce the rebuilt request below the safe threshold` rather than sending an oversized request that llama.cpp would silently truncate (`stop processing: n_tokens = 65535, truncated = 1` in the server log). If you hit that message, the fix is almost always the configured `context_length` above: make it match the server's actual `-c` / `--ctx-size`.
+**Local servers (llama.cpp, Vendorx) that go silent instead of erroring:** when a provider rejects a request as too large, Hermes compacts the conversation and rebuilds the request. Hermes re-measures the *complete* rebuilt request (system prompt + tool schemas + messages) before retrying, and runs further bounded compaction passes if it is still over the threshold. If the request still cannot fit, the turn ends with `Context length exceeded: compression could not reduce the rebuilt request below the safe threshold` rather than sending an oversized request that llama.cpp would silently truncate (`stop processing: n_tokens = 65535, truncated = 1` in the server log). If you hit that message, the fix is almost always the configured `context_length` above: make it match the server's actual `-c` / `--ctx-size`.
 
-**"The model server rejected this request as too large, but this conversation is only about N tokens…":** a local server (localhost, LAN, Tailscale) said "context exceeded" without quoting any measurement, while Hermes's own estimate of the request is far below the window it knows for the model — so it does **not** compress or blame the conversation, and the turn stays retryable. On single-slot local servers (LM Studio, Ollama) this is almost always another request holding the server's context at that moment — typically a background memory review from an earlier session (`thread=bg-review` in `logs/agent.log`). Wait a moment and `/retry`. If it recurs with no other Hermes process running, the server is loading the model with a smaller window than Hermes assumes: raise the server's context setting or lower `model.context_length` to match it. Hosted providers never get this message, including external-process providers such as the Claude subscription DirectSDK plugin: they have no shared slot to wait out, so the same rejection there means the route's real window is smaller than Hermes assumes, and Hermes compresses and retries instead.
+**"The model server rejected this request as too large, but this conversation is only about N tokens…":** a local server (localhost, LAN, Tailscale) said "context exceeded" without quoting any measurement, while Hermes's own estimate of the request is far below the window it knows for the model — so it does **not** compress or blame the conversation, and the turn stays retryable. On single-slot local servers (Vendory, Vendorx) this is almost always another request holding the server's context at that moment — typically a background memory review from an earlier session (`thread=bg-review` in `logs/agent.log`). Wait a moment and `/retry`. If it recurs with no other Hermes process running, the server is loading the model with a smaller window than Hermes assumes: raise the server's context setting or lower `model.context_length` to match it. Hosted providers never get this message, including external-process providers such as the Vendorb subscription DirectSDK plugin: they have no shared slot to wait out, so the same rejection there means the route's real window is smaller than Hermes assumes, and Hermes compresses and retries instead.
 
 To fix context detection, set it explicitly:
 
@@ -366,7 +366,7 @@ providers:
   my-server:
     api: "http://localhost:11434/v1"
     models:
-      qwen3.5:27b:
+      vendorag3.5:27b:
         context_length: 64000
 ```
 
@@ -537,7 +537,7 @@ You can verify the plist has the correct PATH:
 **Cause:** Large model, distant API server, or heavy system prompt with many tools.
 
 **Solution:**
-- Try a faster/smaller model: `hermes chat --model openrouter/meta-llama/llama-3.1-8b-instruct`
+- Try a faster/smaller model: `hermes chat --model vendorc/meta-llama/llama-3.1-8b-instruct`
 - Reduce active toolsets: `hermes chat -t "terminal"`
 - Check your network latency to the provider
 - For local models, ensure you have enough GPU VRAM
@@ -680,24 +680,24 @@ There is no hard limit. Each agent is a directory under `~/.hermes/profiles/` th
 
 ### Using different models for different tasks (multi-model workflows)
 
-**Scenario:** You use GPT-5.4 as your daily driver, but Gemini or Grok writes better social media content. Manually switching models every time is tedious.
+**Scenario:** You use GPT-5.4 as your daily driver, but Vendord or Vendore writes better social media content. Manually switching models every time is tedious.
 
 **Solution: Delegation config.** Hermes can route subagents to a different model automatically. Set this in `~/.hermes/config.yaml`:
 
 ```yaml
 delegation:
-  model: "google/gemini-3-flash-preview"   # subagents use this model
-  provider: "openrouter"                    # provider for subagents
+  model: "google/vendord-3-flash-preview"   # subagents use this model
+  provider: "vendorc"                    # provider for subagents
 ```
 
-Now when you tell Hermes "write me a Twitter thread about X" and it spawns a `delegate_task` subagent, that subagent runs on Gemini instead of your main model. Your primary conversation stays on GPT-5.4.
+Now when you tell Hermes "write me a Twitter thread about X" and it spawns a `delegate_task` subagent, that subagent runs on Vendord instead of your main model. Your primary conversation stays on GPT-5.4.
 
 You can also be explicit in your prompt: *"Delegate a task to write social media posts about our product launch. Use your subagent for the actual writing."* The agent will use `delegate_task`, which automatically picks up the delegation config.
 
 For one-off model switches without delegation, use `/model` in the CLI:
 
 ```bash
-/model google/gemini-3-flash-preview    # switch for this session
+/model google/vendord-3-flash-preview    # switch for this session
 # ... write your content ...
 /model openai/gpt-5.4                   # switch back
 ```
@@ -903,10 +903,10 @@ hermes config show | head -20
 hermes model
 
 # Or test with a known-good model
-hermes chat -q "hello" --model anthropic/claude-opus-4.7
+hermes chat -q "hello" --model vendora/vendorb-opus-4.7
 ```
 
-If using OpenRouter, make sure your API key has credits. A 400 from OpenRouter often means the model requires a paid plan or the model ID has a typo.
+If using Vendorc, make sure your API key has credits. A 400 from Vendorc often means the model requires a paid plan or the model ID has a typo.
 
 ---
 

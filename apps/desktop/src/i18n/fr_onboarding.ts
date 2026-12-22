@@ -17,16 +17,16 @@ export const frOnboarding: TranslationOverrides['onboarding'] = {
   recommended: 'Recommandé',
   connected: 'Connecté',
   featuredPitch: 'Un abonnement, 300+ modèles de pointe — la méthode recommandée pour exécuter Hermes',
-  fireworksPitch: 'API de modèles directe — modèles de pointe hébergés par Fireworks',
+  vendorkPitch: 'API de modèles directe — modèles de pointe hébergés par Vendork',
   localModelsTitle: 'Exécuter des modèles en local',
   localModelsPitch: 'Aucun compte requis — téléchargez un modèle et exécutez-le sur cette machine',
-  openRouterPitch: 'Une clé, des centaines de modèles — une valeur par défaut solide',
+  vendorcPitch: 'Une clé, des centaines de modèles — une valeur par défaut solide',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'API de modèles directe',
-      description: 'Accès direct aux modèles hébergés par Fireworks AI.'
+      description: 'Accès direct aux modèles hébergés par Vendork AI.'
     },
-    openrouter: {
+    vendorc: {
       short: 'une clé, de nombreux modèles',
       description:
         'Héberge des centaines de modèles derrière une seule clé. Bonne valeur par défaut pour les nouvelles installations.'
@@ -35,18 +35,18 @@ export const frOnboarding: TranslationOverrides['onboarding'] = {
       short: 'Modèles de classe GPT',
       description: 'Accès direct aux modèles OpenAI.'
     },
-    gemini: {
-      short: 'Modèles Gemini',
-      description: 'Accès direct aux modèles Google Gemini.'
+    vendord: {
+      short: 'Modèles Vendord',
+      description: 'Accès direct aux modèles Google Vendord.'
     },
-    xai: {
-      short: 'Modèles Grok',
-      description: 'Accès direct aux modèles xAI Grok.'
+    vendorf: {
+      short: 'Modèles Vendore',
+      description: 'Accès direct aux modèles vendorf Vendore.'
     },
     local: {
       short: 'auto-hébergé',
       description:
-        'Pointez Hermes vers un point de terminaison local ou auto-hébergé compatible OpenAI (vLLM, llama.cpp, Ollama, etc).'
+        'Pointez Hermes vers un point de terminaison local ou auto-hébergé compatible OpenAI (vLLM, llama.cpp, Vendorx, etc).'
     }
   },
   backToSignIn: 'Retour à la connexion',
@@ -85,8 +85,8 @@ export const frOnboarding: TranslationOverrides['onboarding'] = {
   waitingAuthorize: 'En attente de votre autorisation...',
   externalPending: provider =>
     `${provider} se connecte via sa propre CLI. Exécutez cette commande dans un terminal, puis revenez et choisissez « Je me suis connecté » :`,
-  qwenOAuthDiscontinued:
-    'La connexion OAuth de Qwen a été abandonnée. Exécutez cette commande dans un terminal, choisissez un fournisseur Qwen avec clé API, puis revenez et choisissez « Je me suis connecté » :',
+  vendoragOAuthDiscontinued:
+    'La connexion OAuth de Vendorag a été abandonnée. Exécutez cette commande dans un terminal, choisissez un fournisseur Vendorag avec clé API, puis revenez et choisissez « Je me suis connecté » :',
   signedIn: 'Je me suis connecté',
   deviceCodeOpened: provider => `Nous avons ouvert ${provider} dans votre navigateur. Entrez ce code là-bas :`,
   reopenVerification: 'Rouvrir la page de vérification',

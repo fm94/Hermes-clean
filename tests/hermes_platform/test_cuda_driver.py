@@ -1,4 +1,4 @@
-"""The NVIDIA driver's CUDA version and device capabilities: decoded from a stand-in driver, and read live."""
+"""The VENDORQ driver's CUDA version and device capabilities: decoded from a stand-in driver, and read live."""
 
 from __future__ import annotations
 

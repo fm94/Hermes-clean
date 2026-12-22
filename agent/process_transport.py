@@ -13,7 +13,7 @@ from typing import Any
 
 
 def is_local_server(base_url: Any, provider: Any) -> bool:
-    """A local or LAN HTTP server: one request slot, Ollama/llama.cpp probes, local-server copy."""
+    """A local or LAN HTTP server: one request slot, Vendorx/llama.cpp probes, local-server copy."""
     from agent.model_metadata import is_local_endpoint
     from hermes_cli.runtime_provider_backends import _is_external_process_provider
 

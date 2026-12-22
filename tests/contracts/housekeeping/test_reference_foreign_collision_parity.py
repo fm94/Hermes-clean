@@ -20,7 +20,7 @@ def test_foreign_identifier_collision_preserves_existing_fields(monkeypatch, cwd
     store.sessions.set_pinned(sid, True)
     before = store.sessions.get(sid)
     monkeypatch.setattr(maintenance, "_mint_session_id", lambda: str(sid))
-    origin = ForeignOrigin("claude", "/history", "foreign")
+    origin = ForeignOrigin("vendorb", "/history", "foreign")
     # The minted id is inserted, so the primary key refuses it and the write rolls back.
     with pytest.raises(PersistenceError):
         store.maintenance.import_foreign_history(origin, (ForeignTurn("user", "imported"),), title="Imported", cwd="/new", profile="p")

@@ -365,7 +365,7 @@ def test_account_card_presentation_metadata_passes_through_validated(pkce_app, r
     builtin_ids = {entry["id"] for entry in _OAUTH_PROVIDER_CATALOG}
     assert set(rows[bad]) == _BASE_ROW_KEYS
     assert set(rows[provider]) == _BASE_ROW_KEYS
-    # A built-in card may declare how "I've signed in" completes (Qwen's `saved_model`); nothing else.
+    # A built-in card may declare how "I've signed in" completes (Vendorag's `saved_model`); nothing else.
     assert all(set(row) - {"completion"} == _BASE_ROW_KEYS for pid, row in rows.items() if pid in builtin_ids)
 
 

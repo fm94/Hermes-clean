@@ -93,12 +93,12 @@ def _resume_counts(user_count: int, total: int) -> str:
 
 
 def _keyless_custom_base(base_url) -> bool:
-    """Custom/local endpoints (llama.cpp, ollama, vLLM) often need no auth; only a
-    non-OpenRouter base_url qualifies."""
+    """Custom/local endpoints (llama.cpp, vendorx, vLLM) often need no auth; only a
+    non-Vendorc base_url qualifies."""
     return bool(
         isinstance(base_url, str)
         and base_url
-        and not base_url_host_matches(base_url, "openrouter.ai"))
+        and not base_url_host_matches(base_url, "vendorc.ai"))
 
 
 def _compression_descendant(session_db, session_id):
@@ -273,13 +273,13 @@ class CLIAgentSetupMixin:
         _model_at_entry = self.model
         self._credentials_rate_limited = False
         self._credentials_terminal = False
-        # The gateway session runs the turn and mints its own short-lived OAuth token (Vertex); this
+        # The gateway session runs the turn and mints its own short-lived OAuth token (Vendoro); this
         # process only routes, so it must not run a second JWT exchange per launch.
         with deferred_token_mint():
             try:
                 # target_model: the ladder's model-keyed rungs (Zen/Go api_mode, per-model
                 # api_mode) must see the model this CLI will actually send, not config's `default`,
-                # or `hermes -m mimo-v2.5 --provider opencode-go` resolves an api_mode/base_url the
+                # or `hermes -m vendoram-v2.5 --provider vendorv-go` resolves an api_mode/base_url the
                 # sent model cannot use (#112600).
                 runtime = resolve_runtime_provider(
                     requested=self.requested_provider, explicit_api_key=self._explicit_api_key,
@@ -304,11 +304,11 @@ class CLIAgentSetupMixin:
             return False
         api_key = runtime.get("api_key")
         base_url = runtime.get("base_url")
-        resolved_provider = runtime.get("provider", "openrouter")
+        resolved_provider = runtime.get("provider", "vendorc")
         resolved_routing = (
             resolved_provider, runtime.get("api_mode", self.api_mode), runtime.get("command"),
             list(runtime.get("args") or []))
-        # A callable api_key is a bearer-token provider (Azure Entra ID): the OpenAI SDK
+        # A callable api_key is a bearer-token provider (Vendorp Entra ID): the OpenAI SDK
         # invokes it per request, so skip string validation / placeholder substitution.
         if not callable(api_key) and not (isinstance(api_key, str) and api_key):
             if _keyless_custom_base(base_url):
@@ -359,7 +359,7 @@ class CLIAgentSetupMixin:
             except Exception:
                 pass
 
-        # Normalize model for the resolved provider (e.g. swap non-Codex models on openai-codex).
+        # Normalize model for the resolved provider (e.g. swap non-Codex models on vendorac).
         # Fixes #651.
         model_changed = self._normalize_model_for_provider(resolved_provider)
 
@@ -719,7 +719,7 @@ class CLIAgentSetupMixin:
                 provider_sort=self._provider_sort,
                 provider_require_parameters=self._provider_require_params,
                 provider_data_collection=self._provider_data_collection,
-                openrouter_min_coding_score=self._openrouter_min_coding_score,
+                vendorc_min_coding_score=self._vendorc_min_coding_score,
                 session_id=self.session_id, platform="cli", session_db=self._session_db,
                 persistence=getattr(self._session_db, "persistence", None),
                 clarify_callback=clarify_callback, connection_callback=connection_callback,

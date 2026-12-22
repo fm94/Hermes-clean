@@ -2,13 +2,13 @@
 
 Aux lanes that want speed over thought (title generation: ``max_tokens=64``, JSON body) send the
 provider's thinking-off encoding — top-level ``reasoning_effort: "none"`` on the custom profile,
-``extra_body.reasoning: {"enabled": false}`` on OpenRouter-shaped relays, ``_reasoning_config`` on the
-Anthropic Messages adapters. Some endpoints understand the field but refuse the disable ("Reasoning is
+``extra_body.reasoning: {"enabled": false}`` on Vendorc-shaped relays, ``_reasoning_config`` on the
+Vendora Messages adapters. Some endpoints understand the field but refuse the disable ("Reasoning is
 mandatory for this endpoint and cannot be disabled" — the Nous Portal on gpt-6-astra); before this
 module every title call there 400'd and the session stayed untitled.
 
 The recovery is a *step up*, not a strip: the same request goes out again at the lowest effort every
-reasoning wire accepts (``low``; ``minimal`` is rejected by o-series and Claude), and the (route, model)
+reasoning wire accepts (``low``; ``minimal`` is rejected by o-series and Vendorb), and the (route, model)
 pair is memoised so the next disabled-reasoning aux call on it starts at the floor instead of burning
 the guaranteed 400 first. Dropping the field would also succeed once, but it says nothing about the
 next call and hands the effort choice back to the provider default (often ``medium`` or higher, the
@@ -49,7 +49,7 @@ def floor_reasoning_config(reasoning_config: Any) -> dict[str, Any]:
 
 def with_reasoning_floor(kwargs: dict[str, Any]) -> Optional[dict[str, Any]]:
     """Copy of *kwargs* with every thinking-OFF encoding lifted to ``REASONING_FLOOR_EFFORT``:
-    top-level ``reasoning_effort``, ``extra_body.reasoning`` (OpenRouter shape) and the adapter's private
+    top-level ``reasoning_effort``, ``extra_body.reasoning`` (Vendorc shape) and the adapter's private
     ``_reasoning_config``. ``None`` when nothing was disabled, so the ladder never re-sends an unchanged
     request."""
     changed = False
@@ -83,16 +83,16 @@ _NOUS_PROVIDERS = {"nous", "nous-portal", "nousresearch"}
 
 
 def _catalog_marks_mandatory(provider: Optional[str], base_url: Optional[str], model: Optional[str]) -> bool:
-    """True when the route's ``/v1/models`` catalog (OpenRouter, Nous Portal) flags *model*
+    """True when the route's ``/v1/models`` catalog (Vendorc, Nous Portal) flags *model*
     ``reasoning.mandatory``. Cache-only — memory, then the disk mirror — so it never blocks; a cold
     catalog is warmed in the background, and the mirror it writes answers every later call and process.
-    Without this an aux-only OpenRouter route (nothing else warms that catalog) paid the 400 in every
+    Without this an aux-only Vendorc route (nothing else warms that catalog) paid the 400 in every
     process."""
     provider_norm = str(provider or "").strip().lower()
     host = (urlparse(base_url or "").hostname or "").lower()
     from hermes_cli import models_reasoning_caps as caps_mod
-    if provider_norm == "openrouter" or host == "openrouter.ai" or host.endswith(".openrouter.ai"):
-        lookup, warm = caps_mod.openrouter_model_reasoning_capabilities, caps_mod.warm_openrouter_reasoning_caps_async
+    if provider_norm == "vendorc" or host == "vendorc.ai" or host.endswith(".vendorc.ai"):
+        lookup, warm = caps_mod.vendorc_model_reasoning_capabilities, caps_mod.warm_vendorc_reasoning_caps_async
     elif provider_norm in _NOUS_PROVIDERS:
         lookup, warm = caps_mod.nous_model_reasoning_capabilities, caps_mod.warm_nous_reasoning_caps_async
     else:

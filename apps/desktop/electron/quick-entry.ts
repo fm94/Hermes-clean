@@ -14,7 +14,7 @@
  * `globalShortcut`.
  */
 
-// Default matches the muscle memory of the apps this ports from (Claude
+// Default matches the muscle memory of the apps this ports from (Vendorb
 // Desktop's quick entry / ChatGPT's Quick Chat sit on a Cmd+Shift chord).
 const DEFAULT_QUICK_ENTRY_SHORTCUT = 'CommandOrControl+Shift+Space'
 

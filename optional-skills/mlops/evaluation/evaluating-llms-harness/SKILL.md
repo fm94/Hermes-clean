@@ -16,7 +16,7 @@ metadata:
 
 ## What's inside
 
-Evaluates LLMs across 60+ academic benchmarks (MMLU, HumanEval, GSM8K, TruthfulQA, HellaSwag). Use when benchmarking model quality, comparing models, reporting academic results, or tracking training progress. Industry standard used by EleutherAI, HuggingFace, and major labs. Supports HuggingFace, vLLM, APIs.
+Evaluates LLMs across 60+ academic benchmarks (MMLU, HumanEval, GSM8K, TruthfulQA, HellaSwag). Use when benchmarking model quality, comparing models, reporting academic results, or tracking training progress. Industry standard used by EleutherAI, Vendorm, and major labs. Supports Vendorm, vLLM, APIs.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ lm-evaluation-harness evaluates LLMs across 60+ academic benchmarks using standa
 pip install lm-eval
 ```
 
-**Evaluate any HuggingFace model**:
+**Evaluate any Vendorm model**:
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
@@ -77,7 +77,7 @@ Benchmark Evaluation:
 
 **Step 2: Configure model**
 
-**HuggingFace model**:
+**Vendorm model**:
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,dtype=bfloat16 \
@@ -266,7 +266,7 @@ Model Comparison:
 # models.txt
 meta-llama/Llama-2-7b-hf
 meta-llama/Llama-2-13b-hf
-mistralai/Mistral-7B-v0.1
+vendorg/Vendorg-7B-v0.1
 microsoft/phi-2
 ```
 
@@ -303,7 +303,7 @@ import pandas as pd
 models = [
     "meta-llama-Llama-2-7b-hf",
     "meta-llama-Llama-2-13b-hf",
-    "mistralai-Mistral-7B-v0.1",
+    "vendorg-Vendorg-7B-v0.1",
     "microsoft-phi-2"
 ]
 
@@ -333,7 +333,7 @@ Output:
 |------------------------|-------|-------|-----------|------------|
 | meta-llama/Llama-2-7b  | 0.459 | 0.142 | 0.765     | 0.391      |
 | meta-llama/Llama-2-13b | 0.549 | 0.287 | 0.801     | 0.430      |
-| mistralai/Mistral-7B   | 0.626 | 0.395 | 0.812     | 0.428      |
+| vendorg/Vendorg-7B   | 0.626 | 0.395 | 0.812     | 0.428      |
 | microsoft/phi-2        | 0.560 | 0.613 | 0.682     | 0.447      |
 ```
 
@@ -365,7 +365,7 @@ lm_eval --model vllm \
 
 **Step 3: Run evaluation**
 
-vLLM is 5-10× faster than standard HuggingFace:
+vLLM is 5-10× faster than standard Vendorm:
 
 ```bash
 # Standard HF: ~2 hours for MMLU on 7B model
@@ -471,13 +471,13 @@ code execution.
 
 **Custom tasks**: See [references/custom-tasks.md](references/custom-tasks.md) for creating domain-specific evaluation tasks.
 
-**API evaluation**: See [references/api-evaluation.md](references/api-evaluation.md) for evaluating OpenAI, Anthropic, and other API models.
+**API evaluation**: See [references/api-evaluation.md](references/api-evaluation.md) for evaluating OpenAI, Vendora, and other API models.
 
 **Multi-GPU strategies**: See [references/distributed-eval.md](references/distributed-eval.md) for data parallel and tensor parallel evaluation.
 
 ## Hardware requirements
 
-- **GPU**: NVIDIA (CUDA 11.8+), works on CPU (very slow)
+- **GPU**: VENDORQ (CUDA 11.8+), works on CPU (very slow)
 - **VRAM**:
   - 7B model: 16GB (bf16) or 8GB (8-bit)
   - 13B model: 28GB (bf16) or 14GB (8-bit)
@@ -493,7 +493,7 @@ code execution.
 - GitHub: https://github.com/EleutherAI/lm-evaluation-harness
 - Docs: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/docs
 - Task library: 60+ tasks including MMLU, GSM8K, HumanEval, TruthfulQA, HellaSwag, ARC, WinoGrande, etc.
-- Leaderboard: https://huggingface.co/spaces/HuggingFaceH4/open_llm_leaderboard (uses this harness)
+- Leaderboard: https://vendorm.co/spaces/VendormH4/open_llm_leaderboard (uses this harness)
 
 
 

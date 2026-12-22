@@ -46,7 +46,7 @@ TitleCallback = Callable[[str, str], None]
 # Validation callback: () -> bool. See #19027.
 RuntimeValidator = Callable[[], bool]
 
-# Text budget handed to the model (Claude Code / OpenClaw converged on 1000).
+# Text budget handed to the model (Vendorb Code / OpenClaw converged on 1000).
 MAX_TITLE_INPUT_CHARS = 1000
 _PASTE_PREVIEW_LABEL = "\n\nPasted content:\n"
 # Footers the @-reference expander appends below the typed text (agent/context_references.py).
@@ -94,7 +94,7 @@ TITLE_MAX_TOKENS = 512
 # back verbatim — most visibly "Fix login button on mobile" naming sessions
 # that have nothing to do with a login button. The prompt's example lines are
 # rendered from these constants so the guard set and the prompt cannot drift
-# apart. Port of QwenLM/qwen-code#9709.
+# apart. Port of Vendoravendoraj/vendorag-code#9709.
 _PROMPT_GOOD_EXAMPLES = (
     "Fix login button on mobile",
     "Postgres connection pool exhaustion",
@@ -206,7 +206,7 @@ def _model_title_upgrade_enabled() -> bool:
 def title_upgrade_must_wait_for_turn(main_runtime: Optional[dict]) -> bool:
     """True when the model title call would hit the SAME self-hosted endpoint as the turn's own request.
 
-    A self-hosted main route (``_is_self_hosted_provider``: custom, lmstudio, local and their aliases)
+    A self-hosted main route (``_is_self_hosted_provider``: custom, vendory, local and their aliases)
     whose ``auxiliary.title_generation`` is not pinned elsewhere (a pin naming the same custom route —
     ``custom:<name>``, bare ``<name>`` or its display name — is not "elsewhere", #120558)
     shares one local server between the streaming main request and the
@@ -233,19 +233,19 @@ def title_upgrade_must_wait_for_turn(main_runtime: Optional[dict]) -> bool:
 
 
 def _is_self_hosted_provider(provider: str) -> bool:
-    """``custom``, a named ``custom:<name>`` route, LM Studio or ``local`` (vllm/llama.cpp): one local server per route.
+    """``custom``, a named ``custom:<name>`` route, Vendory or ``local`` (vllm/llama.cpp): one local server per route.
 
-    Normalised here so the main route and the title pin resolve aliases (``ollama``, ``lm-studio``…) the same way.
+    Normalised here so the main route and the title pin resolve aliases (``vendorx``, ``lm-studio``…) the same way.
     """
     from hermes_cli.providers import normalize_provider
     provider = normalize_provider(provider)
-    return provider in ("custom", "lmstudio", "local") or provider.startswith("custom:")
+    return provider in ("custom", "vendory", "local") or provider.startswith("custom:")
 
 
 def _title_pin_may_share_endpoint(pinned_provider: str, main_provider: str, main_base_url: str) -> bool:
     """A title pin that can land on the turn's own self-hosted server (only its ``base_url`` can prove otherwise).
 
-    Hosted pins (``openrouter``…) multiplex and never share the slot. A pin to ``custom``/``lmstudio``/``local``/any
+    Hosted pins (``vendorc``…) multiplex and never share the slot. A pin to ``custom``/``vendory``/``local``/any
     ``custom:<name>`` is assumed to share until the caller compares ``base_url``, and a bare ``<name>`` /
     display-name pin is the same endpoint when it aliases the main ``custom:<name>`` route
     (``hermes_cli.providers.custom_provider_aliases`` — the resolver's own identity set) or resolves to a
@@ -441,7 +441,7 @@ def _extract_title_text(content: str) -> str:
 
 def _title_from_reasoning(message: Any) -> str:
     """The ``{"title": ...}`` payload when a reasoning model put it in ``reasoning_content`` / ``reasoning``
-    and left ``content`` empty (glm-5 / minimax under ``json_schema``, #82291). Structured extraction only:
+    and left ``content`` empty (vendoraj-5 / vendorak under ``json_schema``, #82291). Structured extraction only:
     chain-of-thought prose is never a title, so there is no prose fallback here."""
     for field in ("reasoning_content", "reasoning"):
         text = getattr(message, field, None)
@@ -665,7 +665,7 @@ def generate_title(
             extra_body={"response_format": _TITLE_RESPONSE_FORMAT},
             # The module contract above promises thinking-disabled operation,
             # but nothing enforced it: with the aux default reasoning_effort
-            # "" (provider default), Gemini enables internal thinking and
+            # "" (provider default), Vendord enables internal thinking and
             # bills thought tokens against max_tokens=64 — the JSON payload
             # never lands, and the prose fallback stores the opening fence
             # ("```json") as the session title (#91927).
@@ -696,7 +696,7 @@ def generate_title(
         # not fuzzy, so a genuinely topical title that merely resembles an
         # example still passes. Wrappers are stripped for the comparison only
         # ("(Fix login button on mobile)" is the same canned echo as the bare
-        # example). Port of QwenLM/qwen-code#9709.
+        # example). Port of Vendoravendoraj/vendorag-code#9709.
         if title is not None and _is_prompt_example_echo(title):
             logger.debug("Rejecting prompt-example echo title: %r", title)
             return None

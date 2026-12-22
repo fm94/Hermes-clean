@@ -91,11 +91,11 @@ Copies your current agent's `config.yaml`, `.env`, `SOUL.md`, skills, and the cu
 
 #### Keep a clone's imported agent setups synced (`--sync-imports`)
 
-If the source agent has run [`hermes import-agent`](./import-from-other-agents.md) (the `agent-importers` plugin), its `import-sync.json` records which external Claude Code / Codex / Cursor trees it imported. `--clone` leaves that manifest behind, so the clone gets a one-off copy of those skills and memories and stops there. Add `--sync-imports` to carry the manifest over:
+If the source agent has run [`hermes import-agent`](./import-from-other-agents.md) (the `agent-importers` plugin), its `import-sync.json` records which external Vendorb Code / Codex / Cursor trees it imported. `--clone` leaves that manifest behind, so the clone gets a one-off copy of those skills and memories and stops there. Add `--sync-imports` to carry the manifest over:
 
 ```bash
 hermes profile create work --clone --sync-imports
-hermes -p work import-agent --sync        # pulls changes from the same ~/.claude / ~/.codex / ~/.cursor
+hermes -p work import-agent --sync        # pulls changes from the same ~/.vendorb / ~/.codex / ~/.cursor
 ```
 
 This is explicit, opt-in and one-directional, and it links the clone to the **external agent trees only** — never to the source agent. Both agents stay independent islands: editing the source's `config.yaml`, `SOUL.md` or skills afterwards never reaches the clone. `--clone-all` copies the manifest as part of the full copy.
@@ -109,7 +109,7 @@ hermes profile create backup --clone-all
 Copies **everything** — config, API keys, personality, all memories, skills, plugins. A complete working snapshot. Per-agent history is excluded (session history, `state.db`, `backups/`, `state-snapshots/`, `checkpoints/`) — these belong to the source agent and can reach tens of GB. When cloning from the default agent, the local-model runtime trees (`models/`, `runtimes/`, `node/` — downloaded weights and managed binaries, re-fetched on demand) are skipped too, as `hermes backup` already does, along with the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). Same-named folders inside a skill or a named agent are still copied. **Cron jobs are not cloned** either: they are scheduled work bound to the source agent and its delivery channel, and a clone that inherited them would run every job twice (two gateways, same job ids). The new agent starts with an empty `cron/`. For a full backup including history and cron jobs, use `hermes profile export` or `hermes backup` instead.
 
 :::note[OAuth logins are shared, not copied]
-Anthropic (Claude Pro/Max), OpenAI Codex, xAI OAuth, and Nous Portal logins use **single-use refresh tokens** — a copy of one is not a second credential, it is the same credential with two owners, and the first agent to refresh it revokes it for every other copy. `--clone-all` (and a logins copy made by `--isolated-auth` or from a named agent) therefore drops those OAuth rows from the copy. The new agent keeps reading the login from the root `~/.hermes/auth.json` unless the copy's saved logins (`auth.json`) kept another credential for that provider (a stored API key, or for Nous an agent key), which it uses instead. A key in the agent's `.env` does not shadow the root login. A token refresh performed inside any agent is written back to root, so all agents stay signed in. Static API keys are copied as usual. To give an agent its own separate OAuth login, run `hermes -p <name> auth add <provider>` inside it. That login is saved in the agent's own `auth.json`, also when root has no login for the provider yet, and from then on the agent uses it instead of the root login; root's `auth.json` is not changed. If the login cannot be saved, the command fails with an error instead of printing `Added`.
+Vendora (Vendorb Pro/Max), Vendorac, vendorf OAuth, and Nous Portal logins use **single-use refresh tokens** — a copy of one is not a second credential, it is the same credential with two owners, and the first agent to refresh it revokes it for every other copy. `--clone-all` (and a logins copy made by `--isolated-auth` or from a named agent) therefore drops those OAuth rows from the copy. The new agent keeps reading the login from the root `~/.hermes/auth.json` unless the copy's saved logins (`auth.json`) kept another credential for that provider (a stored API key, or for Nous an agent key), which it uses instead. A key in the agent's `.env` does not shadow the root login. A token refresh performed inside any agent is written back to root, so all agents stay signed in. Static API keys are copied as usual. To give an agent its own separate OAuth login, run `hermes -p <name> auth add <provider>` inside it. That login is saved in the agent's own `auth.json`, also when root has no login for the provider yet, and from then on the agent uses it instead of the root login; root's `auth.json` is not changed. If the login cannot be saved, the command fails with an error instead of printing `Added`.
 :::
 
 ### Clone from a specific agent [#clone-from-a-specific-profile]
@@ -157,7 +157,7 @@ before they bite.
 
 - every key an adapter declares (tokens, app/client ids, allowlists, allow-all switches, home
   channels) and every key under its `<PLATFORM>_` prefix, including historical aliases
-  (`WECOM_*`, `SMS_*`/`TWILIO_*`, `QQ_*`, `HASS_*`, `EMAIL_*`);
+  (`VENDORBA_*`, `SMS_*`/`TWILIO_*`, `QQ_*`, `HASS_*`, `EMAIL_*`);
 - gateway-wide channel policy `GATEWAY_ALLOW_ALL_USERS` / `GATEWAY_ALLOWED_USERS` and the
   relay enrollment identity `GATEWAY_RELAY_ID` / `GATEWAY_RELAY_SECRET` / `GATEWAY_RELAY_DELIVERY_KEY`;
 - for `--clone-all`, per-bot state files **and directories** (`platforms/`, pairing ledgers,
@@ -192,7 +192,7 @@ coder setup                   # configure coder's settings
 coder gateway start           # start coder's gateway
 coder doctor                  # check coder's health
 coder skills list             # list coder's skills
-coder config set model.default anthropic/claude-sonnet-4
+coder config set model.default vendora/vendorb-sonnet-4
 ```
 
 The alias works with every hermes subcommand — it's just `hermes -p <name>` under the hood.
@@ -306,7 +306,7 @@ Each agent has its own:
 - **`SOUL.md`** — personality and instructions
 
 ```bash
-coder config set model.default anthropic/claude-sonnet-4
+coder config set model.default vendora/vendorb-sonnet-4
 echo "You are a focused coding assistant." > ~/.hermes/profiles/coder/SOUL.md
 ```
 
@@ -425,7 +425,7 @@ This means two things that are easy to mix up:
   data.
 - `HOME` is the operating-system/user home that external CLIs expect. On host
   installs, Hermes keeps it as the real user home by default so tools like
-  `git`, `ssh`, `gh`, `az`, `npm`, Claude Code, and Codex find the same
+  `git`, `ssh`, `gh`, `az`, `npm`, Vendorb Code, and Codex find the same
   credentials they use in your normal shell.
 
 The tradeoff is that host agents share normal user-level CLI state by default.
@@ -433,7 +433,7 @@ If you need separate CLI identities per agent, set `terminal.home_mode:
 profile` in that agent's `config.yaml`. In that mode Hermes launches tool
 subprocesses with `HOME={HERMES_HOME}/home`; you then need to initialize or link
 the agent-specific `~/.ssh`, `~/.gitconfig`, `~/.config/gh`, cloud CLI auth,
-Claude/Codex auth, npm state, and similar files inside that agent home.
+Vendorb/Codex auth, npm state, and similar files inside that agent home.
 
 Hermes also exposes `HERMES_REAL_HOME` to subprocesses so scripts can still find
 the actual account home when `home_mode: profile` is active.

@@ -38,7 +38,7 @@ def process_agent(monkeypatch):
         "base_url='process://patience.fixture', supports_streaming=True))\n")
     profile = get_provider_profile(PROVIDER)
     monkeypatch.setattr(profile, "create_client", lambda **kwargs: object())
-    return AIAgent(provider=PROVIDER, model="claude-opus-5-5[1m]", api_key="fixture", base_url=profile.base_url,
+    return AIAgent(provider=PROVIDER, model="vendorb-opus-5-5[1m]", api_key="fixture", base_url=profile.base_url,
                    enabled_toolsets=[], quiet_mode=True, skip_context_files=True, skip_memory=True)
 
 
@@ -62,11 +62,11 @@ def test_external_process_stall_budget_is_one_explicit_deadline(process_agent):
     """A ~325K-token request to a child process: unset, the request timeout bounds a buffered call and the 900s
     local ceiling bounds a stream, the same for every model (opus was cut at 240s while haiku waited without
     limit). An explicit value is the operator's deadline on both paths; 180 is not mistaken for the unset default."""
-    for model in ("claude-opus-5-5[1m]", "claude-sonnet-5-5", "claude-haiku-5-5"):
+    for model in ("vendorb-opus-5-5[1m]", "vendorb-sonnet-5-5", "vendorb-haiku-5-5"):
         assert _budgets(process_agent, model) == (1800.0, 900.0), model
     for seconds in (180, 1200):
         _write_config(f"providers:\n  {PROVIDER}:\n    stale_timeout_seconds: {seconds}\n")
-        assert _budgets(process_agent, "claude-haiku-5-5") == (float(seconds), float(seconds)), seconds
+        assert _budgets(process_agent, "vendorb-haiku-5-5") == (float(seconds), float(seconds)), seconds
 
 
 _DEAF_AFTER_SESSION = """import json, sys, time
@@ -97,7 +97,7 @@ def test_buffered_call_to_a_child_that_stops_reading_times_out(process_agent, mo
     monkeypatch.setattr(get_provider_profile(PROVIDER), "create_client", lambda **kwargs: _DeafClient(
         command=sys.executable, args=[str(server)], acp_cwd=str(tmp_path)))
     _write_config(f"providers:\n  {PROVIDER}:\n    request_timeout_seconds: 2\n")
-    process_agent.model = "claude-haiku-5-5"
+    process_agent.model = "vendorb-haiku-5-5"
     outcome = {}
 
     def call():

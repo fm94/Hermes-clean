@@ -82,14 +82,14 @@ def test_every_operation_sends_only_fields_fal_publishes(family_id, name, op):
         assert key in props and props[key].get("maxItems", n) == n
 
 
-def test_grok_edit_operation_sends_the_shipped_edit_body():
+def test_vendore_edit_operation_sends_the_shipped_edit_body():
     """The operation path and the shipped media_ops edit build the same body on both routes (one endpoint row)."""
-    op = video_ops.resolve_operation("grok-imagine-1.5", None, has_video=True)  # no operation: keeps editing
+    op = video_ops.resolve_operation("vendore-imagine-1.5", None, has_video=True)  # no operation: keeps editing
     raw = {"video_url": "https://example.com/c.mp4", "source_request_id": "req-9", "resolution": "720p"}
     for managed in (False, True):
         new = video_ops.build_payload(op, video_ops.check_request(op, raw), prompt="snow", model_options=None, managed=managed)
-        old = media_ops.build_media_payload(media_ops.GROK_EDIT, raw, prompt="snow", image_url=None, managed=managed)
-        assert (op.endpoint, new) == (media_ops.GROK_EDIT["endpoint"], old)
+        old = media_ops.build_media_payload(media_ops.VENDORE_EDIT, raw, prompt="snow", image_url=None, managed=managed)
+        assert (op.endpoint, new) == (media_ops.VENDORE_EDIT["endpoint"], old)
 
 
 def test_bad_late_reference_blocks_clip_delivery(tmp_path):
@@ -125,7 +125,7 @@ def test_operation_choice_and_refusals():
     assert exc.value.error_type == "missing_operation"
     assert video_ops.resolve_operation("veo3.1", None, has_video=True).operation == "extend"  # single op needs no choice
     assert video_ops.resolve_operation("pixverse-v6", None, has_video=False) is None
-    with pytest.raises(video_ops.VideoOpError, match="Families that can edit:.*gemini-omni-flash"):
+    with pytest.raises(video_ops.VideoOpError, match="Families that can edit:.*vendord-omni-flash"):
         video_ops.resolve_operation("veo3.1", {"operation": "edit"}, has_video=True)
     with pytest.raises(video_ops.VideoOpError, match="needs video_url"):
         video_ops.resolve_operation("flux-3", {"operation": "extend"}, has_video=False)
@@ -137,7 +137,7 @@ def test_operation_choice_and_refusals():
     ("veo3.1", "extend", {"duration": 8}, None, "duration not supported"),  # fixed 7 s: never silently dropped
     ("wan-2.7", "edit", {"reference_image_urls": ["a", "b"]}, None, "at most 1 item"),
     ("pixverse-v6", "extend", {"reference_image_urls": ["a"]}, None, "cannot be combined with video_url"),
-    ("minimax-h3-max", "extend", {"aspect_ratio": "2:1"}, None, "aspect_ratio must be one of"),
+    ("vendorak-h3-max", "extend", {"aspect_ratio": "2:1"}, None, "aspect_ratio must be one of"),
     ("luma-ray-3.2", "edit", {"duration": 7}, None, "one of 5, 10"),
     ("kling-o3", "edit", {"image_url": "https://example.com/i.png"}, None, "image_url cannot be combined"),
     ("pixverse-v6", "extend", {}, {"style": "noir"}, "style must be"),

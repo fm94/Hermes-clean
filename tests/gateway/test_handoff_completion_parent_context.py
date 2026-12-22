@@ -135,7 +135,7 @@ def _profile_home(target, marker, config):
         'def register(ctx):\n'
         f'    ctx.register_hook("transform_terminal_output", lambda **kw: "HOOK_{marker}\\n" + kw["output"])\n')
     (target / 'config.yaml').write_text(json.dumps(config))
-    (target / '.env').write_text('OPENROUTER_API_KEY=loopback-only\n')
+    (target / '.env').write_text('VENDORC_API_KEY=loopback-only\n')
 
 
 @pytest.mark.platforms("linux")  # the daemon is stopped with SIGINT, which raises on Windows
@@ -156,7 +156,7 @@ def test_handed_off_completion_turn_runs_as_the_parent(tmp_path):
     url = f'http://127.0.0.1:{peer.server_port}/v1'
     config = {
         'gateway': {'multiplex_profiles': True},
-        'model': {'provider': 'openrouter', 'default': 'openai/gpt-5', 'base_url': url,
+        'model': {'provider': 'vendorc', 'default': 'openai/gpt-5', 'base_url': url,
                   'api_key': 'loopback-only', 'api_mode': 'chat_completions'},
         'auxiliary': {'title_generation': {'enabled': False}},
         'display': {'background_process_notifications': 'off'},
@@ -167,7 +167,7 @@ def test_handed_off_completion_turn_runs_as_the_parent(tmp_path):
     env = child_env()
     env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
                XDG_CONFIG_HOME=str(user / '.config'), HERMES_GATEWAY_LOCK_DIR=str(tmp_path / 'locks'),
-               OPENROUTER_API_KEY='loopback-only', OPENAI_API_KEY='loopback-only', PYTHONUNBUFFERED='1')
+               VENDORC_API_KEY='loopback-only', OPENAI_API_KEY='loopback-only', PYTHONUNBUFFERED='1')
     out = {}
 
     def second_result():

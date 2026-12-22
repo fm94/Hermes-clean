@@ -1,6 +1,6 @@
 """A fully-refusing init-time fallback ladder must say why at WARNING before dying.
 
-One burned primary (an exhausted single-entry OpenRouter pool, for example) plus fallback
+One burned primary (an exhausted single-entry Vendorc pool, for example) plus fallback
 entries that cannot resolve credentials raises the generic ``No LLM provider configured``
 RuntimeError. Without a WARNING naming each refused entry and its reason, the failure is
 indistinguishable from actual config loss in gateway.log.
@@ -12,10 +12,10 @@ from types import SimpleNamespace
 import pytest
 
 
-def _agent(provider="openrouter"):
+def _agent(provider="vendorc"):
     return SimpleNamespace(
         provider=provider,
-        model="z-ai/glm-5.3-flash",
+        model="z-ai/vendoraj-5.3-flash",
         base_url=None,
         api_key=None,
         _fallback_activated=False,
@@ -23,16 +23,16 @@ def _agent(provider="openrouter"):
 
 
 _LADDER = [
-    {"provider": "deepseek", "model": "deepseek-v4-pro"},
-    {"provider": "kimi", "model": "kimi-k3"},
+    {"provider": "vendorad", "model": "vendorad-v4-pro"},
+    {"provider": "vendoraf", "model": "vendoraf-k3"},
 ]
 
 
 _LADDER_REASONS = (
-    "deepseek",
+    "vendorad",
     "no usable credentials",
-    "kimi",
-    "kimi auth handshake refused",
+    "vendoraf",
+    "vendoraf auth handshake refused",
 )
 
 
@@ -50,22 +50,22 @@ class _Pool:
 @pytest.mark.parametrize(
     "primary, ladder, pool_available, raise_match, expected",
     [
-        ("openrouter", _LADDER, True, "No LLM provider configured", _LADDER_REASONS),
-        # Explicit non-OpenRouter primary: provider-specific missing-credentials error.
-        ("anthropic", _LADDER, True, "no API key was found", _LADDER_REASONS),
+        ("vendorc", _LADDER, True, "No LLM provider configured", _LADDER_REASONS),
+        # Explicit non-Vendorc primary: provider-specific missing-credentials error.
+        ("vendora", _LADDER, True, "no API key was found", _LADDER_REASONS),
         # #119533: a burned primary pool with no ladder at all must still be named.
-        ("openrouter", [], False, "No LLM provider configured", ("credential pool exhausted",)),
+        ("vendorc", [], False, "No LLM provider configured", ("credential pool exhausted",)),
     ],
 )
 def test_fully_refusing_ladder_warns_with_each_reason(
     monkeypatch, caplog, primary, ladder, pool_available, raise_match, expected
 ):
-    """Primary resolves no client; deepseek resolves none (missing key), kimi raises."""
+    """Primary resolves no client; vendorad resolves none (missing key), vendoraf raises."""
     from agent import agent_init
 
     def _fake_resolve(provider, model=None, **kwargs):
-        if provider == "kimi":
-            raise RuntimeError("kimi auth handshake refused")
+        if provider == "vendoraf":
+            raise RuntimeError("vendoraf auth handshake refused")
         return (None, None)
 
     monkeypatch.setattr("agent.auxiliary_client.resolve_provider_client", _fake_resolve)
@@ -96,7 +96,7 @@ def test_recovered_ladder_does_not_warn(monkeypatch, caplog):
         pass
 
     def _fake_resolve(provider, model=None, **kwargs):
-        if provider == "kimi":
+        if provider == "vendoraf":
             return (_Client(), model)
         return (None, None)
 
@@ -115,6 +115,6 @@ def test_recovered_ladder_does_not_warn(monkeypatch, caplog):
         kwargs = agent_init._routed_client_kwargs(agent, _LADDER, 60)
 
     assert kwargs == {"api_key": "k"}
-    assert agent.provider == "kimi"
+    assert agent.provider == "vendoraf"
     assert agent._fallback_activated
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING]

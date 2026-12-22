@@ -141,20 +141,20 @@ def test_external_process_status_resolves_relative_configured_path_from_cwd(
 
 
 @pytest.mark.platforms("posix")
-@pytest.mark.parametrize("preferred", ["claude-prefix", "user-local", "path", "explicit"])
-def test_external_process_claude_resolution_preserves_precedence(
+@pytest.mark.parametrize("preferred", ["vendorb-prefix", "user-local", "path", "explicit"])
+def test_external_process_vendorb_resolution_preserves_precedence(
     tmp_path, monkeypatch, acme_acp, preferred
 ):
-    """Generic discovery must retain Claude's extra prefixes and command precedence."""
+    """Generic discovery must retain Vendorb's extra prefixes and command precedence."""
     candidates = {}
     for name, directory in (
-        ("claude-prefix", tmp_path / ".claude" / "local"),
+        ("vendorb-prefix", tmp_path / ".vendorb" / "local"),
         ("user-local", tmp_path / ".local" / "bin"),
         ("path", tmp_path / "backend-bin"),
         ("explicit", tmp_path / "configured-bin"),
     ):
         directory.mkdir(parents=True)
-        executable = directory / "claude"
+        executable = directory / "vendorb"
         executable.write_text("", encoding="utf-8")
         executable.chmod(0o755)
         candidates[name] = executable
@@ -164,7 +164,7 @@ def test_external_process_claude_resolution_preserves_precedence(
     monkeypatch.setenv("PATH", str(tmp_path / "backend-bin"))
     monkeypatch.setenv(
         "HERMES_ACME_ACP_COMMAND",
-        str(candidates[preferred]) if preferred == "explicit" else "claude",
+        str(candidates[preferred]) if preferred == "explicit" else "vendorb",
     )
 
     status = get_external_process_provider_status("acme-acp")
@@ -177,7 +177,7 @@ def test_external_process_claude_resolution_preserves_precedence(
 def test_external_process_status_rejects_wrong_auth_type():
     # A provider that exists but is not external_process must be refused —
     # the generic dispatcher relies on this guard.
-    assert get_external_process_provider_status("openrouter") == {"configured": False}
+    assert get_external_process_provider_status("vendorc") == {"configured": False}
     assert get_external_process_provider_status("no-such-provider") == {"configured": False}
 
 
@@ -197,7 +197,7 @@ def test_auth_verified_false_without_evidence(tmp_path, monkeypatch, acme_acp):
 
 def test_explicit_filter_keeps_signed_in_external_process_row(tmp_path, monkeypatch, acme_acp):
     # A verified CLI login leaves no trace in active_provider/config/env —
-    # the explicit-only desktop filter must treat it like the Anthropic OAuth
+    # the explicit-only desktop filter must treat it like the Vendora OAuth
     # carve-out and keep the row.
     from hermes_cli.inventory import _filter_explicit_provider_rows
 

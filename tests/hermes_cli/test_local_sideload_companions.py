@@ -24,8 +24,8 @@ GIB = 1 << 30
 UNIFIED_128 = HardwareBudget(usable_vram_bytes=int(128 * GIB * 0.8), total_device_bytes=128 * GIB,
                              ram_available_bytes=0, uma=True)
 
-MODEL = "Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf"
-PROJECTOR = "mmproj-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf"
+MODEL = "Vendorag3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf"
+PROJECTOR = "mmproj-Vendorag3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf"
 
 _BUILD = QuantVariant(quant="Q4_K_M", files=(AssetFile("m/Shape-Q4_K_M.gguf", 20 * GIB),))
 _SHAPE = CatalogEntry(
@@ -60,7 +60,7 @@ def _write_gguf(path, metadata: dict):
 
 
 def _model(path, width):
-    return _write_gguf(path, {"general.architecture": "qwen35", "qwen35.embedding_length": width})
+    return _write_gguf(path, {"general.architecture": "vendorag35", "vendorag35.embedding_length": width})
 
 
 def _projector(path, width):
@@ -77,7 +77,7 @@ def _touch(path, size=0):
 def test_a_companion_beside_the_models_is_not_listed_as_a_model(sideloaded):
     _touch(sideloaded / MODEL)
     _touch(sideloaded / PROJECTOR)
-    _touch(sideloaded / "mtp-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf")
+    _touch(sideloaded / "mtp-Vendorag3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf")
 
     assert [p.name for p in bootstrap.staged_in(sideloaded)] == [MODEL]
 
@@ -120,7 +120,7 @@ def test_a_declared_projector_survives_every_regeneration(sideloaded, tmp_path):
 def test_an_mtp_head_beside_a_sideloaded_model_turns_mtp_on(sideloaded):
     gguf = _touch(sideloaded / MODEL)
     before = presets.preset_for_model(gguf, UNIFIED_128, set())
-    head = _touch(sideloaded / "mtp-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf")
+    head = _touch(sideloaded / "mtp-Vendorag3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf")
 
     after = presets.preset_for_model(gguf, UNIFIED_128, set())
 
@@ -131,7 +131,7 @@ def test_an_mtp_head_beside_a_sideloaded_model_turns_mtp_on(sideloaded):
 
 
 def test_add_model_file_declares_the_companions_beside_the_original(sideloaded, tmp_path):
-    src_dir = tmp_path / "downloads" / "qwen"
+    src_dir = tmp_path / "downloads" / "vendorag"
     src = _touch(src_dir / MODEL)
     projector = _touch(src_dir / "mmproj-F16.gguf")
 
@@ -161,7 +161,7 @@ def test_browsing_picks_one_projector_and_head_for_the_chosen_model():
 @pytest.mark.parametrize("deleted, path, kept", [
     ("Zed", "Zed.mmproj-F16.gguf", True),          # fetched for Zed, but the file may be shared
     ("Orion", "Orion.custom.gguf", True),          # the user's own file
-    ("Qwen3.8-27B-UD-Q4_K_M", "mmproj-Qwen3.8-27B-BF16.gguf", False),  # a catalog delete, as on main
+    ("Vendorag3.8-27B-UD-Q4_K_M", "mmproj-Vendorag3.8-27B-BF16.gguf", False),  # a catalog delete, as on main
 ])
 def test_deleting_a_sideloaded_model_never_takes_a_companion_file(sideloaded, monkeypatch, deleted, path, kept):
     """A sideloaded model's delete drops its file and declaration only; a catalog delete is main's."""
@@ -169,14 +169,14 @@ def test_deleting_a_sideloaded_model_never_takes_a_companion_file(sideloaded, mo
 
     monkeypatch.setattr(local_models, "_refresh_runtime", lambda *a, **k: None)
     assets = bootstrap.assets_dir()
-    for name in ("Zed", "Orion", "Qwen3.8-27B-UD-Q4_K_M", "Custom"):
+    for name in ("Zed", "Orion", "Vendorag3.8-27B-UD-Q4_K_M", "Custom"):
         _touch(sideloaded / f"{name}.gguf")
-    for name in ("Zed.mmproj-F16.gguf", "Orion.custom.gguf", "mmproj-Qwen3.8-27B-BF16.gguf"):
+    for name in ("Zed.mmproj-F16.gguf", "Orion.custom.gguf", "mmproj-Vendorag3.8-27B-BF16.gguf"):
         _touch(assets / name)
     sideload.declare("Zed", "mmproj", "Zed.mmproj-F16.gguf")
     sideload.declare("Orion", "mmproj", "Orion.custom.gguf")
     sideload.declare("Custom", "mtp_head", "bad\0path")  # a hand edit no path can name: skipped, kept
-    sideload.declare("Qwen3.8-27B-UD-Q4_K_M", "mmproj", "hand-written.gguf")
+    sideload.declare("Vendorag3.8-27B-UD-Q4_K_M", "mmproj", "hand-written.gguf")
 
     asyncio.run(local_models.local_models_delete(deleted))
 

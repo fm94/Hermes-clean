@@ -265,7 +265,7 @@ def test_read_openai_version_from_hpkg_archive(tmp_path, monkeypatch):
 
     corrupt = tmp_path / "corrupt.hpkg"
     corrupt.write_bytes(b"not a zip archive")
-    other = _write_hpkg(tmp_path / "anthropic.hpkg", {"anthropic/__init__.py": b""})
+    other = _write_hpkg(tmp_path / "vendora.hpkg", {"vendora/__init__.py": b""})
     openai_hpkg = _write_hpkg(
         tmp_path / "openai.hpkg",
         {"openai/_version.py": b'\xef\xbb\xbf__version__ = "2.54.0"  # x-release-please-version\n'},
@@ -295,12 +295,12 @@ def test_read_openai_version_from_hpkg_archive(tmp_path, monkeypatch):
 def test_fast_version_reports_openai_sdk_from_hpkg_via_pth(tmp_path):
     site_dir = tmp_path / "site-packages"
     site_dir.mkdir()
-    _write_hpkg(site_dir / "anthropic.hpkg", {"anthropic/__init__.py": b""})
+    _write_hpkg(site_dir / "vendora.hpkg", {"vendora/__init__.py": b""})
     _write_hpkg(
         site_dir / "openai.hpkg",
         {"openai/_version.py": b'__version__ = "2.54.0"  # x-release-please-version\n'},
     )
-    (site_dir / "_hermes_hpkg.pth").write_text("anthropic.hpkg\nopenai.hpkg\n", encoding="utf-8")
+    (site_dir / "_hermes_hpkg.pth").write_text("vendora.hpkg\nopenai.hpkg\n", encoding="utf-8")
     home = tmp_path / ".hermes"
     home.mkdir()
 

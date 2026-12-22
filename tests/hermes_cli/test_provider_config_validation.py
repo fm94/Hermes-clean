@@ -70,11 +70,11 @@ class TestNormalizeCustomProviderEntry:
     def test_catalog_provider_is_a_known_key_and_survives_normalization(self, caplog):
         """``catalog_provider`` (vendor alias for metadata lookups, #112649) is accepted without an
         unknown-key warning and carried on the normalized entry."""
-        entry = {"base_url": "https://gw.example.com/v1", "key_env": "GW_KEY", "catalog_provider": "deepseek"}
+        entry = {"base_url": "https://gw.example.com/v1", "key_env": "GW_KEY", "catalog_provider": "vendorad"}
         with caplog.at_level(logging.WARNING):
             result = _normalize_custom_provider_entry(entry, provider_key="925llm")
         assert result is not None
-        assert result["catalog_provider"] == "deepseek"
+        assert result["catalog_provider"] == "vendorad"
         assert not [r for r in caplog.records if "unknown config keys" in r.message.lower()]
 
 

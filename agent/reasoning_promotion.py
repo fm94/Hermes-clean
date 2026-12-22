@@ -1,6 +1,6 @@
 """Whether a reasoning-only clean stop may be promoted to the visible answer.
 
-A field name is not provenance: OpenRouter, DeepSeek, Bedrock and several adapters all put
+A field name is not provenance: Vendorc, Vendorad, Vendorn and several adapters all put
 private chain-of-thought in ``reasoning``. Promotion is therefore limited to trusted routes,
 decided from the agent's LIVE route on every call so fallback activation, primary restore and
 model switches never carry a decision to another route.
@@ -21,12 +21,12 @@ def answer_in_reasoning_capability(agent: Any) -> bool:
 
     Trusted: a custom_providers per-model ``answer_in_reasoning`` opt-in or provider-level
     ``capabilities: {answer_in_reasoning: ...}`` block on the live route, or the local
-    Nemotron-3.5-Lightning parser route from #109205. OpenRouter and non-chat-completions
+    Nemotron-3.5-Lightning parser route from #109205. Vendorc and non-chat-completions
     transports are never trusted.
     """
     base_url = str(getattr(agent, "base_url", "") or "")
     provider = str(getattr(agent, "provider", "") or "").strip().lower()
-    if provider == "openrouter" or base_url_host_matches(base_url, "openrouter.ai"):
+    if provider == "vendorc" or base_url_host_matches(base_url, "vendorc.ai"):
         return False
 
     api_mode = str(getattr(agent, "api_mode", "") or "").strip().lower()

@@ -9,7 +9,7 @@ configuring that platform, so they materialize only names with *activation evide
 
 * a config block for it (top-level ``<name>:``, ``platforms.<name>``, ``gateway.platforms.<name>``,
   ``gateway.<name>``, or a legacy ``gateway.json`` row) — including a sibling block such as
-  ``wecom_callback`` (registered by the ``wecom`` plugin);
+  ``vendorba_callback`` (registered by the ``vendorba`` plugin);
 * an env var (process env, the profile ``.env``, or the active secret scope) under the platform's
   prefix (``TELEGRAM_*``, ``GOOGLE_CHAT_*``) or named in its manifest ``requires_env``
   (``TWILIO_*`` for sms);

@@ -24,11 +24,11 @@ import { defineFieldCopy } from './field-copy'
 import type { DesktopConfigSection } from './types'
 
 // Provider group definitions used to fold raw env-var names like
-// ``XAI_API_KEY`` into a single "xAI" card with a friendly label, short
+// ``VENDORF_API_KEY`` into a single "vendorf" card with a friendly label, short
 // description, and signup URL. Membership is determined by longest
 // prefix match (see ``providerGroup`` in helpers.ts) so more specific
-// prefixes (``MINIMAX_CN_``) correctly beat their general parents
-// (``MINIMAX_``). New providers should be added here so they get their
+// prefixes (``VENDORAK_CN_``) correctly beat their general parents
+// (``VENDORAK_``). New providers should be added here so they get their
 // own card in Settings → Keys instead of being lumped into "Other".
 interface ProviderPrefix {
   prefix: string
@@ -53,159 +53,159 @@ export const PROVIDER_GROUPS: ProviderPrefix[] = [
     priority: 0
   },
   {
-    prefix: 'FIREWORKS_',
-    name: 'Fireworks AI',
+    prefix: 'VENDORK_',
+    name: 'Vendork AI',
     description: 'OpenAI-compatible direct model API',
-    docsUrl: 'https://app.fireworks.ai/settings/users/api-keys',
-    // Slot #2 — mirrors CANONICAL_PROVIDERS (after Nous, ahead of OpenRouter).
-    // Same numeric priority as OpenRouter; name sort puts Fireworks first.
+    docsUrl: 'https://app.vendork.ai/settings/users/api-keys',
+    // Slot #2 — mirrors CANONICAL_PROVIDERS (after Nous, ahead of Vendorc).
+    // Same numeric priority as Vendorc; name sort puts Vendork first.
     priority: 1
   },
   {
-    prefix: 'OPENROUTER_',
-    name: 'OpenRouter',
+    prefix: 'VENDORC_',
+    name: 'Vendorc',
     description: 'Aggregator for hundreds of frontier models',
-    docsUrl: 'https://openrouter.ai/keys',
+    docsUrl: 'https://vendorc.ai/keys',
     priority: 1
   },
   {
-    prefix: 'ANTHROPIC_',
-    name: 'Anthropic',
-    description: 'Claude API access (Sonnet, Opus, Haiku)',
-    docsUrl: 'https://console.anthropic.com/settings/keys',
+    prefix: 'VENDORA_',
+    name: 'Vendora',
+    description: 'Vendorb API access (Sonnet, Opus, Haiku)',
+    docsUrl: 'https://console.vendora.com/settings/keys',
     priority: 2
   },
   {
-    prefix: 'XAI_',
-    name: 'xAI',
-    description: 'Grok models (use OAuth for SuperGrok / Premium+)',
+    prefix: 'VENDORF_',
+    name: 'vendorf',
+    description: 'Vendore models (use OAuth for SuperVendore / Premium+)',
     docsUrl: 'https://console.x.ai/',
     priority: 3
   },
   {
     prefix: 'GOOGLE_',
-    name: 'Gemini',
-    description: 'Google AI Studio (Gemini 1.5 / 2.0 / 2.5)',
+    name: 'Vendord',
+    description: 'Google AI Studio (Vendord 1.5 / 2.0 / 2.5)',
     docsUrl: 'https://aistudio.google.com/app/apikey',
     priority: 4
   },
-  { prefix: 'GEMINI_', name: 'Gemini', priority: 4 },
+  { prefix: 'VENDORD_', name: 'Vendord', priority: 4 },
   {
-    prefix: 'DEEPSEEK_',
-    name: 'DeepSeek',
-    description: 'Direct DeepSeek API (V3.x, R1)',
-    docsUrl: 'https://platform.deepseek.com/api_keys',
+    prefix: 'VENDORAD_',
+    name: 'Vendorad',
+    description: 'Direct Vendorad API (V3.x, R1)',
+    docsUrl: 'https://platform.vendorad.com/api_keys',
     priority: 5
   },
   {
-    prefix: 'DASHSCOPE_',
-    name: 'DashScope (Qwen)',
-    description: 'Alibaba Cloud DashScope — Qwen and multi-vendor models',
-    docsUrl: 'https://modelstudio.console.alibabacloud.com/',
+    prefix: 'VENDORAH_',
+    name: 'Vendorah (Vendorag)',
+    description: 'Vendorap Cloud Vendorah — Vendorag and multi-vendor models',
+    docsUrl: 'https://modelstudio.console.vendorapcloud.com/',
     priority: 6
   },
-  { prefix: 'HERMES_QWEN_', name: 'DashScope (Qwen)', priority: 6 },
+  { prefix: 'HERMES_VENDORAG_', name: 'Vendorah (Vendorag)', priority: 6 },
   {
-    prefix: 'GLM_',
-    name: 'GLM / Z.AI',
-    description: 'Zhipu GLM-4.6 and Z.AI hosted endpoints',
+    prefix: 'VENDORAJ_',
+    name: 'VENDORAJ / Z.AI',
+    description: 'Vendorai VENDORAJ-4.6 and Z.AI hosted endpoints',
     docsUrl: 'https://z.ai/',
     priority: 7
   },
-  { prefix: 'ZAI_', name: 'GLM / Z.AI', priority: 7 },
-  { prefix: 'Z_AI_', name: 'GLM / Z.AI', priority: 7 },
+  { prefix: 'VENDORBL_', name: 'VENDORAJ / Z.AI', priority: 7 },
+  { prefix: 'Z_AI_', name: 'VENDORAJ / Z.AI', priority: 7 },
   {
-    prefix: 'KIMI_',
-    name: 'Kimi / Moonshot',
-    description: 'Moonshot Kimi K2 / coding endpoints',
-    docsUrl: 'https://platform.moonshot.cn/',
+    prefix: 'VENDORAF_',
+    name: 'Vendoraf / Vendorae',
+    description: 'Vendorae Vendoraf K2 / coding endpoints',
+    docsUrl: 'https://platform.vendorae.cn/',
     priority: 8
   },
   {
-    prefix: 'KIMI_CN_',
-    name: 'Kimi (China)',
-    description: 'Moonshot China endpoint',
-    docsUrl: 'https://platform.moonshot.cn/',
+    prefix: 'VENDORAF_CN_',
+    name: 'Vendoraf (China)',
+    description: 'Vendorae China endpoint',
+    docsUrl: 'https://platform.vendorae.cn/',
     priority: 9
   },
   {
-    prefix: 'MINIMAX_',
-    name: 'MiniMax',
-    description: 'MiniMax-M2 and Hailuo international endpoints',
-    docsUrl: 'https://www.minimax.io/',
+    prefix: 'VENDORAK_',
+    name: 'Vendorak',
+    description: 'Vendorak-M2 and Hailuo international endpoints',
+    docsUrl: 'https://www.vendorak.io/',
     priority: 10
   },
   {
-    prefix: 'MINIMAX_CN_',
-    name: 'MiniMax (China)',
-    description: 'MiniMax mainland China endpoint',
-    docsUrl: 'https://www.minimaxi.com/',
+    prefix: 'VENDORAK_CN_',
+    name: 'Vendorak (China)',
+    description: 'Vendorak mainland China endpoint',
+    docsUrl: 'https://www.vendoraki.com/',
     priority: 11
   },
   {
     prefix: 'HF_',
-    name: 'Hugging Face',
-    description: 'Inference Providers — 20+ open models via router.huggingface.co',
-    docsUrl: 'https://huggingface.co/settings/tokens',
+    name: 'Vendorm',
+    description: 'Inference Providers — 20+ open models via router.vendorm.co',
+    docsUrl: 'https://vendorm.co/settings/tokens',
     priority: 12
   },
   {
-    prefix: 'OPENCODE_ZEN_',
-    name: 'OpenCode Zen',
+    prefix: 'VENDORV_ZEN_',
+    name: 'Vendorv Zen',
     description: 'Pay-as-you-go access to curated coding models',
-    docsUrl: 'https://opencode.ai/auth',
+    docsUrl: 'https://vendorv.ai/auth',
     priority: 13
   },
   {
-    prefix: 'OPENCODE_GO_',
-    name: 'OpenCode Go',
+    prefix: 'VENDORV_GO_',
+    name: 'Vendorv Go',
     description: '$10/month subscription for open coding models',
-    docsUrl: 'https://opencode.ai/auth',
+    docsUrl: 'https://vendorv.ai/auth',
     priority: 14
   },
   {
-    prefix: 'NVIDIA_',
-    name: 'NVIDIA NIM',
-    description: 'build.nvidia.com or your own local NIM endpoint',
-    docsUrl: 'https://build.nvidia.com/',
+    prefix: 'VENDORQ_',
+    name: 'VENDORQ NIM',
+    description: 'build.vendorq.com or your own local NIM endpoint',
+    docsUrl: 'https://build.vendorq.com/',
     priority: 15
   },
   {
-    prefix: 'OLLAMA_',
-    name: 'Ollama Cloud',
-    description: 'Cloud-hosted open models from ollama.com',
-    docsUrl: 'https://ollama.com/settings',
+    prefix: 'VENDORX_',
+    name: 'Vendorx Cloud',
+    description: 'Cloud-hosted open models from vendorx.com',
+    docsUrl: 'https://vendorx.com/settings',
     priority: 16
   },
   {
     prefix: 'LM_',
-    name: 'LM Studio',
-    description: 'Local LM Studio server (OpenAI-compatible)',
-    docsUrl: 'https://lmstudio.ai/docs/local-server',
+    name: 'Vendory',
+    description: 'Local Vendory server (OpenAI-compatible)',
+    docsUrl: 'https://vendory.ai/docs/local-server',
     priority: 17
   },
   {
-    prefix: 'STEPFUN_',
-    name: 'StepFun',
-    description: 'StepFun Step Plan coding models',
-    docsUrl: 'https://platform.stepfun.com/',
+    prefix: 'VENDORAL_',
+    name: 'Vendoral',
+    description: 'Vendoral Step Plan coding models',
+    docsUrl: 'https://platform.vendoral.com/',
     priority: 18
   },
   {
-    prefix: 'XIAOMI_',
-    name: 'Xiaomi MiMo',
-    description: 'MiMo-V2.5 and Xiaomi proprietary models',
-    docsUrl: 'https://platform.xiaomimimo.com',
+    prefix: 'VENDORAX_',
+    name: 'Vendorax Vendoram',
+    description: 'Vendoram-V2.5 and Vendorax proprietary models',
+    docsUrl: 'https://platform.vendoraxvendoram.com',
     priority: 19
   },
   {
-    prefix: 'ARCEEAI_',
-    name: 'Arcee AI',
-    description: 'Arcee-hosted small + medium models',
-    docsUrl: 'https://chat.arcee.ai/',
+    prefix: 'VENDORBMAI_',
+    name: 'Vendorbm AI',
+    description: 'Vendorbm-hosted small + medium models',
+    docsUrl: 'https://chat.vendorbm.ai/',
     priority: 20
   },
-  { prefix: 'ARCEE_', name: 'Arcee AI', priority: 20 },
+  { prefix: 'VENDORBM_', name: 'Vendorbm AI', priority: 20 },
   {
     prefix: 'GMI_',
     name: 'GMI Cloud',
@@ -214,23 +214,23 @@ export const PROVIDER_GROUPS: ProviderPrefix[] = [
     priority: 21
   },
   {
-    prefix: 'AZURE_FOUNDRY_',
-    name: 'Azure Foundry',
-    description: 'Azure AI Foundry custom endpoints (OpenAI / Anthropic-compatible)',
-    docsUrl: 'https://ai.azure.com/',
+    prefix: 'VENDORP_FOUNDRY_',
+    name: 'Vendorp Foundry',
+    description: 'Vendorp AI Foundry custom endpoints (OpenAI / Vendora-compatible)',
+    docsUrl: 'https://ai.vendorp.com/',
     priority: 22
   },
   {
     prefix: 'AWS_',
-    name: 'AWS Bedrock',
+    name: 'AWS Vendorn',
     description: 'Authenticate via AWS profile + region',
-    docsUrl: 'https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-regions.html',
+    docsUrl: 'https://docs.aws.amazon.com/vendorn/latest/userguide/vendorn-regions.html',
     priority: 23
   }
 ]
 
-// Prebuilt Gemini voices shared by Gemini TTS and Gemini Live voice chat.
-const GEMINI_VOICES = [
+// Prebuilt Vendord voices shared by Vendord TTS and Vendord Live voice chat.
+const VENDORD_VOICES = [
   'Zephyr',
   'Puck',
   'Charon',
@@ -280,25 +280,25 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   // terminal.backend is NOT listed either: the backend schema serves the built-ins plus every
   // installed plugin backend, and a static list here offered `singularity` (a catalog plugin) on
   // machines without it. host-gated-config-field.tsx dims the ones its probes say cannot run.
-  'stt.elevenlabs.model_id': ['scribe_v2', 'scribe_v1'],
+  'stt.vendorz.model_id': ['scribe_v2', 'scribe_v1'],
   'stt.local.model': ['tiny', 'base', 'small', 'medium', 'large-v3', 'turbo'],
   // Speech-to-text backends — kept in sync with BUILTIN_STT_PROVIDERS in
   // speech/transcription/settings.py (local_command is auto-detected, not picked).
-  'stt.provider': ['local', 'groq', 'openai', 'nous', 'mistral', 'xai', 'elevenlabs', 'deepinfra', 'gemini'],
+  'stt.provider': ['local', 'vendorh', 'openai', 'nous', 'vendorg', 'vendorf', 'vendorz', 'vendorl', 'vendord'],
   // How the desktop voice conversation is wired — speech/voice/live.py owns the
   // full-duplex live branches (speech/voice/live_engines.py, delegating to Hermes).
-  'voice.voice_chat_mode': ['auto', 'chained', 'gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live'],
-  'voice.elevenlabs_live.model': ['eleven_realtime_v1_mini', 'eleven_realtime_v1_max'],
-  'voice.gemini_live.model': [
-    'gemini-3.8-live',
-    'gemini-4-live',
-    'gemini-3.1-flash-live-preview',
-    'gemini-2.5-flash-native-audio-latest'
+  'voice.voice_chat_mode': ['auto', 'chained', 'gpt-live', 'vendore-live', 'vendord-live', 'vendorz-live'],
+  'voice.vendorz_live.model': ['eleven_realtime_v1_mini', 'eleven_realtime_v1_max'],
+  'voice.vendord_live.model': [
+    'vendord-3.8-live',
+    'vendord-4-live',
+    'vendord-3.1-flash-live-preview',
+    'vendord-2.5-flash-native-audio-latest'
   ],
   // Mirrors speech/voice/live.py::GPT_LIVE_MODELS; empty = the route's own default.
   'voice.gpt_live.model': ['gpt-live-1.2', 'gpt-live-1.1', 'gpt-live-1'],
-  'voice.grok_live.voice': ['eve', 'ara', 'rex', 'sal', 'leo'],
-  'voice.gemini_live.voice': GEMINI_VOICES,
+  'voice.vendore_live.voice': ['eve', 'ara', 'rex', 'sal', 'leo'],
+  'voice.vendord_live.voice': VENDORD_VOICES,
   'voice.gpt_live.voice': [
     'marin',
     'cedar',
@@ -343,12 +343,12 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
     'en-US-GuyNeural',
     'en-GB-SoniaNeural'
   ],
-  'tts.gemini.model': ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'],
-  // Gemini TTS prebuilt voice set.
-  'tts.gemini.voice': GEMINI_VOICES,
-  'tts.xai.voice_id': ['eve'],
-  'tts.minimax.model': ['speech-02-hd', 'speech-02-turbo'],
-  'tts.mistral.model': ['voxtral-mini-tts-2603'],
+  'tts.vendord.model': ['vendord-2.5-flash-preview-tts', 'vendord-2.5-pro-preview-tts'],
+  // Vendord TTS prebuilt voice set.
+  'tts.vendord.voice': VENDORD_VOICES,
+  'tts.vendorf.voice_id': ['eve'],
+  'tts.vendorak.model': ['speech-02-hd', 'speech-02-turbo'],
+  'tts.vendorg.model': ['voxtral-mini-tts-2603'],
   'tts.kittentts.model': [
     'KittenML/kitten-tts-nano-0.8-int8',
     'KittenML/kitten-tts-micro-0.8-int8',
@@ -359,16 +359,16 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   'tts.neutts.model': ['neuphonic/neutts-air-q4-gguf', 'neuphonic/neutts-air-q8-gguf', 'neuphonic/neutts-air'],
   // Text-to-speech backends — kept in sync with the built-in source of truth
   // (agent/tts_registry.py::_BUILTIN_NAMES / tools/tts_tool.py::
-  // BUILTIN_TTS_PROVIDERS). 'xai' is Grok TTS.
+  // BUILTIN_TTS_PROVIDERS). 'vendorf' is Vendore TTS.
   'tts.provider': [
     'edge',
-    'elevenlabs',
+    'vendorz',
     'openai',
     'nous',
-    'xai',
-    'minimax',
-    'mistral',
-    'gemini',
+    'vendorf',
+    'vendorak',
+    'vendorg',
+    'vendord',
     'neutts',
     'kittentts',
     'piper'
@@ -381,13 +381,13 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
     'gpt-4o-transcribe',
     'gpt-4o-mini-transcribe'
   ],
-  'stt.groq.model': ['whisper-large-v3-turbo', 'whisper-large-v3'],
-  'stt.mistral.model': ['voxtral-mini-latest', 'voxtral-mini-2602'],
-  'stt.xai.model': ['grok-voice-transcribe-2.0', 'grok-voice-transcribe-1.0'],
-  'stt.gemini.model': ['gemini-transcribe-1'],
-  'stt.gemini.mode': ['verbatim', 'smart'],
+  'stt.vendorh.model': ['whisper-large-v3-turbo', 'whisper-large-v3'],
+  'stt.vendorg.model': ['voxtral-mini-latest', 'voxtral-mini-2602'],
+  'stt.vendorf.model': ['vendore-voice-transcribe-2.0', 'vendore-voice-transcribe-1.0'],
+  'stt.vendord.model': ['vendord-transcribe-1'],
+  'stt.vendord.mode': ['verbatim', 'smart'],
   'tts.openai.model': ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd'],
-  'tts.elevenlabs.model_id': [
+  'tts.vendorz.model_id': [
     'eleven_v3',
     'eleven_ttv_v3',
     'eleven_multilingual_v2',
@@ -402,42 +402,42 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
 }
 
 // Voice/model name fields render as a free-input combobox (Input + datalist)
-// instead of a closed Select: providers accept custom voice IDs (ElevenLabs
-// cloned voices, xAI custom voices, Edge's 400+ catalog) and ship new model
+// instead of a closed Select: providers accept custom voice IDs (Vendorz
+// cloned voices, vendorf custom voices, Edge's 400+ catalog) and ship new model
 // names faster than this list updates. The ENUM_OPTIONS above become
 // suggestions rather than a gate for these keys.
 export const FREE_INPUT_KEYS = new Set([
   'tts.edge.voice',
   'voice.gpt_live.model',
   'voice.gpt_live.voice',
-  'voice.grok_live.model',
-  'voice.grok_live.voice',
-  'voice.gemini_live.model',
-  'voice.gemini_live.voice',
-  'voice.elevenlabs_live.voice',
+  'voice.vendore_live.model',
+  'voice.vendore_live.voice',
+  'voice.vendord_live.model',
+  'voice.vendord_live.voice',
+  'voice.vendorz_live.voice',
   'tts.openai.model',
   'tts.openai.voice',
-  'tts.elevenlabs.voice_id',
-  'tts.elevenlabs.model_id',
+  'tts.vendorz.voice_id',
+  'tts.vendorz.model_id',
   'stt.openai.model',
-  'stt.groq.model',
-  'stt.mistral.model',
-  'stt.xai.model',
-  'stt.deepinfra.model',
-  'stt.gemini.model',
-  'tts.gemini.model',
-  'tts.gemini.voice',
-  'tts.xai.voice_id',
-  'tts.minimax.model',
-  'tts.minimax.voice_id',
-  'tts.mistral.model',
-  'tts.mistral.voice_id',
+  'stt.vendorh.model',
+  'stt.vendorg.model',
+  'stt.vendorf.model',
+  'stt.vendorl.model',
+  'stt.vendord.model',
+  'tts.vendord.model',
+  'tts.vendord.voice',
+  'tts.vendorf.voice_id',
+  'tts.vendorak.model',
+  'tts.vendorak.voice_id',
+  'tts.vendorg.model',
+  'tts.vendorg.voice_id',
   'tts.neutts.model',
   'tts.kittentts.model',
   'tts.kittentts.voice',
   'tts.piper.voice',
-  'tts.deepinfra.model',
-  'tts.deepinfra.voice'
+  'tts.vendorl.model',
+  'tts.vendorl.voice'
 ])
 
 export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
@@ -514,22 +514,22 @@ export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
       voice: 'GPT-Live Voice',
       instructions: 'GPT-Live Persona'
     },
-    grokLive: {
-      model: 'Grok Voice Model',
-      voice: 'Grok Voice Voice',
-      instructions: 'Grok Voice Persona'
+    vendoreLive: {
+      model: 'Vendore Voice Model',
+      voice: 'Vendore Voice Voice',
+      instructions: 'Vendore Voice Persona'
     },
-    elevenlabsLive: {
-      model: 'ElevenLabs Realtime Model',
-      voice: 'ElevenLabs Realtime Voice',
-      instructions: 'ElevenLabs Realtime Persona'
+    vendorzLive: {
+      model: 'Vendorz Realtime Model',
+      voice: 'Vendorz Realtime Voice',
+      instructions: 'Vendorz Realtime Persona'
     },
-    geminiLive: {
-      model: 'Gemini Live Model',
-      voice: 'Gemini Live Voice',
-      instructions: 'Gemini Live Persona',
-      googleSearch: 'Gemini Live Google Search',
-      turnDetection: 'Gemini Live Turn Detection'
+    vendordLive: {
+      model: 'Vendord Live Model',
+      voice: 'Vendord Live Voice',
+      instructions: 'Vendord Live Persona',
+      googleSearch: 'Vendord Live Google Search',
+      turnDetection: 'Vendord Live Turn Detection'
     }
   },
   stt: {
@@ -546,25 +546,25 @@ export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
       model: 'OpenAI STT Model',
       streamingModel: 'OpenAI Live Transcription Model'
     },
-    groq: {
-      model: 'Groq STT Model'
+    vendorh: {
+      model: 'Vendorh STT Model'
     },
-    mistral: {
-      model: 'Mistral STT Model'
+    vendorg: {
+      model: 'Vendorg STT Model'
     },
-    xai: {
-      model: 'xAI STT Model'
+    vendorf: {
+      model: 'vendorf STT Model'
     },
-    deepinfra: {
-      model: 'DeepInfra STT Model'
+    vendorl: {
+      model: 'Vendorl STT Model'
     },
-    gemini: {
-      model: 'Gemini STT Model',
-      mode: 'Gemini Transcription Mode'
+    vendord: {
+      model: 'Vendord STT Model',
+      mode: 'Vendord Transcription Mode'
     },
-    elevenlabs: {
-      modelId: 'ElevenLabs STT Model',
-      languageCode: 'ElevenLabs Language',
+    vendorz: {
+      modelId: 'Vendorz STT Model',
+      languageCode: 'Vendorz Language',
       tagAudioEvents: 'Tag Audio Events',
       diarize: 'Speaker Diarization'
     }
@@ -578,30 +578,30 @@ export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
       model: 'OpenAI TTS Model',
       voice: 'OpenAI Voice'
     },
-    elevenlabs: {
-      voiceId: 'ElevenLabs Voice',
-      modelId: 'ElevenLabs Model'
+    vendorz: {
+      voiceId: 'Vendorz Voice',
+      modelId: 'Vendorz Model'
     },
-    xai: {
-      voiceId: 'xAI (Grok) Voice',
-      language: 'xAI Language',
-      speed: 'xAI Playback Speed',
-      autoSpeechTags: 'xAI Auto Speech Tags',
-      optimizeStreamingLatency: 'xAI Streaming Latency Optimization',
-      sampleRate: 'xAI Sample Rate',
-      bitRate: 'xAI Bit Rate'
+    vendorf: {
+      voiceId: 'vendorf (Vendore) Voice',
+      language: 'vendorf Language',
+      speed: 'vendorf Playback Speed',
+      autoSpeechTags: 'vendorf Auto Speech Tags',
+      optimizeStreamingLatency: 'vendorf Streaming Latency Optimization',
+      sampleRate: 'vendorf Sample Rate',
+      bitRate: 'vendorf Bit Rate'
     },
-    minimax: {
-      model: 'MiniMax TTS Model',
-      voiceId: 'MiniMax Voice'
+    vendorak: {
+      model: 'Vendorak TTS Model',
+      voiceId: 'Vendorak Voice'
     },
-    mistral: {
-      model: 'Mistral TTS Model',
-      voiceId: 'Mistral Voice'
+    vendorg: {
+      model: 'Vendorg TTS Model',
+      voiceId: 'Vendorg Voice'
     },
-    gemini: {
-      model: 'Gemini TTS Model',
-      voice: 'Gemini Voice'
+    vendord: {
+      model: 'Vendord TTS Model',
+      voice: 'Vendord Voice'
     },
     neutts: {
       model: 'NeuTTS Model',
@@ -614,9 +614,9 @@ export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
     piper: {
       voice: 'Piper Voice'
     },
-    deepinfra: {
-      model: 'DeepInfra TTS Model',
-      voice: 'DeepInfra Voice'
+    vendorl: {
+      model: 'Vendorl TTS Model',
+      voice: 'Vendorl Voice'
     }
   },
   memory: {
@@ -723,7 +723,7 @@ export const FIELD_DESCRIPTIONS: Record<string, string> = defineFieldCopy({
       'When this app is connected to a remote Hermes backend, it calls the speech-to-text and text-to-speech providers itself with that backend\'s settings and key, instead of passing audio through the backend. Off relays all audio through the backend.',
     autoTts: 'Automatically speak assistant responses.',
     voiceChatMode:
-      'Auto picks the first live voice below that can start (GPT-Live, then Grok Voice, then Gemini Live; a Nous sign-in with paid access makes GPT-Live ready), else Chained. Chained turns your speech into text for Hermes, then reads the reply aloud with the providers below. GPT-Live, Grok Voice and Gemini Live talk with one live voice model that hands real tasks to Hermes. GPT-Live runs on a ChatGPT sign-in, an OpenAI API key ($0.05 per minute for the voice layer) or a Nous account with paid access (its credits, billed per second; used last, when neither of the others is set up or can take the call), Grok Voice on a SuperGrok / X Premium+ sign-in or an xAI API key, and Gemini Live on a Gemini API key; the accounts below choose which one each uses. ElevenLabs Realtime is picked only when you choose it: it uses your ElevenLabs API key and plan credits ($0.08 per minute plus model tokens).',
+      'Auto picks the first live voice below that can start (GPT-Live, then Vendore Voice, then Vendord Live; a Nous sign-in with paid access makes GPT-Live ready), else Chained. Chained turns your speech into text for Hermes, then reads the reply aloud with the providers below. GPT-Live, Vendore Voice and Vendord Live talk with one live voice model that hands real tasks to Hermes. GPT-Live runs on a ChatGPT sign-in, an OpenAI API key ($0.05 per minute for the voice layer) or a Nous account with paid access (its credits, billed per second; used last, when neither of the others is set up or can take the call), Vendore Voice on a SuperVendore / X Premium+ sign-in or an vendorf API key, and Vendord Live on a Vendord API key; the accounts below choose which one each uses. Vendorz Realtime is picked only when you choose it: it uses your Vendorz API key and plan credits ($0.08 per minute plus model tokens).',
     greeting: 'The live voice says a short hello ("Hey, what can I do?") as soon as a call connects.',
     instructions:
       'How Hermes should talk with you in every voice conversation, in your own words (language, detail, pronunciation). Sent with each spoken turn and added to the persona of every live voice; typed messages never see them.',
@@ -736,29 +736,29 @@ export const FIELD_DESCRIPTIONS: Record<string, string> = defineFieldCopy({
       instructions:
         'Extra sentences for the live voice persona (tone, pace, language). Hermes keeps its own system prompt.'
     },
-    grokLive: {
-      model: 'xAI realtime voice model used for full-duplex voice chat.',
-      voice: 'Voice for Grok Voice mode.',
+    vendoreLive: {
+      model: 'vendorf realtime voice model used for full-duplex voice chat.',
+      voice: 'Voice for Vendore Voice mode.',
       instructions:
-        'Extra sentences for the Grok Voice persona (tone, pace, language). Hermes keeps its own system prompt.'
+        'Extra sentences for the Vendore Voice persona (tone, pace, language). Hermes keeps its own system prompt.'
     },
-    elevenlabsLive: {
-      model: 'ElevenLabs Realtime model: Mini is the fastest and cheapest, Max reasons before it answers.',
-      voice: 'Voice for ElevenLabs Realtime mode (an ElevenLabs Realtime voice name).',
-      instructions: 'Extra sentences for the ElevenLabs voice persona (tone, pace, language). Hermes keeps its own system prompt.'
+    vendorzLive: {
+      model: 'Vendorz Realtime model: Mini is the fastest and cheapest, Max reasons before it answers.',
+      voice: 'Voice for Vendorz Realtime mode (an Vendorz Realtime voice name).',
+      instructions: 'Extra sentences for the Vendorz voice persona (tone, pace, language). Hermes keeps its own system prompt.'
     },
-    geminiLive: {
-      model: 'Gemini Live native-audio model used for full-duplex voice chat.',
-      voice: 'Voice for Gemini Live mode.',
+    vendordLive: {
+      model: 'Vendord Live native-audio model used for full-duplex voice chat.',
+      voice: 'Voice for Vendord Live mode.',
       instructions:
-        'Extra sentences for the Gemini Live voice persona (tone, pace, language). Hermes keeps its own system prompt.',
-      googleSearch: 'Let Gemini Live answer current questions with its own Google Search instead of asking Hermes.',
-      turnDetection: 'Voice activity detection sensitivity for Gemini Live turns.'
+        'Extra sentences for the Vendord Live voice persona (tone, pace, language). Hermes keeps its own system prompt.',
+      googleSearch: 'Let Vendord Live answer current questions with its own Google Search instead of asking Hermes.',
+      turnDetection: 'Voice activity detection sensitivity for Vendord Live turns.'
     }
   },
   tts: {
-    xai: {
-      voiceId: 'xAI voice ID (e.g. eve) or a custom voice ID.',
+    vendorf: {
+      voiceId: 'vendorf voice ID (e.g. eve) or a custom voice ID.',
       language: 'Spoken language code (e.g. en, pt-BR) or "auto" for auto-detection.',
       speed: 'Playback speed. 0.7 = slower, 1.0 = normal, 1.5 = faster.',
       autoSpeechTags: 'Let an LLM insert expressive audio tags ([laughing], [sighs]) into the script before synthesis.',
@@ -775,9 +775,9 @@ export const FIELD_DESCRIPTIONS: Record<string, string> = defineFieldCopy({
     language:
       'The language you speak, sent to every transcription provider as a hint (en, es, …). Leave blank to let the provider auto-detect.',
     echoTranscripts: 'Post the raw 🎙️ transcript of voice messages back to the chat.',
-    streaming: 'Show text while you speak (OpenAI, xAI, ElevenLabs). Falls back to the recording on any failure.',
-    elevenlabs: {
-      languageCode: 'Optional ISO-639-3 language code. Blank lets ElevenLabs auto-detect.'
+    streaming: 'Show text while you speak (OpenAI, vendorf, Vendorz). Falls back to the recording on any failure.',
+    vendorz: {
+      languageCode: 'Optional ISO-639-3 language code. Blank lets Vendorz auto-detect.'
     }
   },
   updates: {
@@ -881,17 +881,17 @@ export const SECTIONS: DesktopConfigSection[] = [
       'voice.gpt_live.model',
       'voice.gpt_live.voice',
       'voice.gpt_live.instructions',
-      'voice.grok_live.model',
-      'voice.grok_live.voice',
-      'voice.grok_live.instructions',
-      'voice.gemini_live.model',
-      'voice.gemini_live.voice',
-      'voice.gemini_live.instructions',
-      'voice.gemini_live.google_search',
-      'voice.gemini_live.turn_detection',
-      'voice.elevenlabs_live.model',
-      'voice.elevenlabs_live.voice',
-      'voice.elevenlabs_live.instructions',
+      'voice.vendore_live.model',
+      'voice.vendore_live.voice',
+      'voice.vendore_live.instructions',
+      'voice.vendord_live.model',
+      'voice.vendord_live.voice',
+      'voice.vendord_live.instructions',
+      'voice.vendord_live.google_search',
+      'voice.vendord_live.turn_detection',
+      'voice.vendorz_live.model',
+      'voice.vendorz_live.voice',
+      'voice.vendorz_live.instructions',
       'tts.provider',
       'stt.enabled',
       'stt.echo_transcripts',
@@ -902,42 +902,42 @@ export const SECTIONS: DesktopConfigSection[] = [
       'tts.edge.voice',
       'tts.openai.model',
       'tts.openai.voice',
-      'tts.elevenlabs.voice_id',
-      'tts.elevenlabs.model_id',
-      'tts.xai.voice_id',
-      'tts.xai.language',
-      'tts.xai.speed',
-      'tts.xai.auto_speech_tags',
-      'tts.xai.optimize_streaming_latency',
-      'tts.xai.sample_rate',
-      'tts.xai.bit_rate',
-      'tts.minimax.model',
-      'tts.minimax.voice_id',
-      'tts.mistral.model',
-      'tts.mistral.voice_id',
-      'tts.gemini.model',
-      'tts.gemini.voice',
+      'tts.vendorz.voice_id',
+      'tts.vendorz.model_id',
+      'tts.vendorf.voice_id',
+      'tts.vendorf.language',
+      'tts.vendorf.speed',
+      'tts.vendorf.auto_speech_tags',
+      'tts.vendorf.optimize_streaming_latency',
+      'tts.vendorf.sample_rate',
+      'tts.vendorf.bit_rate',
+      'tts.vendorak.model',
+      'tts.vendorak.voice_id',
+      'tts.vendorg.model',
+      'tts.vendorg.voice_id',
+      'tts.vendord.model',
+      'tts.vendord.voice',
       'tts.neutts.model',
       'tts.neutts.device',
       'tts.kittentts.model',
       'tts.kittentts.voice',
       'tts.piper.voice',
-      'tts.deepinfra.model',
-      'tts.deepinfra.voice',
+      'tts.vendorl.model',
+      'tts.vendorl.voice',
       'stt.local.model',
       'stt.local.language',
       'stt.openai.model',
       'stt.openai.streaming_model',
-      'stt.groq.model',
-      'stt.mistral.model',
-      'stt.xai.model',
-      'stt.deepinfra.model',
-      'stt.gemini.model',
-      'stt.gemini.mode',
-      'stt.elevenlabs.model_id',
-      'stt.elevenlabs.language_code',
-      'stt.elevenlabs.tag_audio_events',
-      'stt.elevenlabs.diarize',
+      'stt.vendorh.model',
+      'stt.vendorg.model',
+      'stt.vendorf.model',
+      'stt.vendorl.model',
+      'stt.vendord.model',
+      'stt.vendord.mode',
+      'stt.vendorz.model_id',
+      'stt.vendorz.language_code',
+      'stt.vendorz.tag_audio_events',
+      'stt.vendorz.diarize',
       'voice.max_recording_seconds',
       'voice.client_direct'
     ]

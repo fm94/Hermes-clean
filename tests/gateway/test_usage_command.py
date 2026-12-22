@@ -11,8 +11,8 @@ def _make_mock_agent(**overrides):
     """Create a mock AIAgent with realistic session counters."""
     agent = MagicMock()
     defaults = {
-        "model": "anthropic/claude-sonnet-4.6",
-        "provider": "openrouter",
+        "model": "vendora/vendorb-sonnet-4.6",
+        "provider": "vendorc",
         "base_url": None,
         "session_total_tokens": 50_000,
         "session_api_calls": 5,
@@ -88,7 +88,7 @@ class TestUsageCachedAgent:
         with patch("agent.rate_limit_tracker.format_rate_limit_compact", return_value="RPM: 50/60"):
             result = await runner._handle_usage_command(event)
 
-        assert "claude-sonnet-4.6" in result
+        assert "vendorb-sonnet-4.6" in result
         assert "35,000" in result  # input tokens
         assert "10,000" in result  # output tokens
         assert "50,000" in result  # total
@@ -120,7 +120,7 @@ class TestUsageAccountSection:
     async def test_usage_command_uses_persisted_provider_when_agent_not_running(self, monkeypatch):
         runner = _make_runner(SK)
         runner.session_store.persistence = _handle(session=SimpleNamespace(
-            billing_provider="openai-codex",
+            billing_provider="vendorac",
             billing_base_url="https://chatgpt.com/backend-api/codex",
         ))
         session_entry = MagicMock()
@@ -149,7 +149,7 @@ class TestUsageAccountSection:
             "gateway.slash_commands_status.render_account_usage_lines",
             lambda snapshot, markdown=False: [
                 "📈 **Account limits**",
-                "Provider: openai-codex (Pro)",
+                "Provider: vendorac (Pro)",
             ],
         )
         # The credits block routes through the shared nous_credits_lines() helper;
@@ -159,7 +159,7 @@ class TestUsageAccountSection:
         event = MagicMock()
         result = await runner._handle_usage_command(event)
 
-        account_call = next(c for c in calls if c["args"] == ("openai-codex",))
+        account_call = next(c for c in calls if c["args"] == ("vendorac",))
         assert account_call["kwargs"]["base_url"] == "https://chatgpt.com/backend-api/codex"
         assert "📈 **Account limits**" in result
 
@@ -182,21 +182,21 @@ class TestUsageAccountSection:
 
         monkeypatch.setattr("gateway.run.asyncio.to_thread", _fake_to_thread)
         # The route the session's first turn resolves (a profile on Codex).
-        runner._resolve_session_agent_runtime = lambda **kw: ("gpt-5.5", {"provider": "openai-codex"})
+        runner._resolve_session_agent_runtime = lambda **kw: ("gpt-5.5", {"provider": "vendorac"})
         monkeypatch.setattr(
             "gateway.slash_commands_status.fetch_account_usage",
             lambda provider, base_url=None, api_key=None: object(),
         )
         monkeypatch.setattr(
             "gateway.slash_commands_status.render_account_usage_lines",
-            lambda snapshot, markdown=False: ["📈 **Account limits**", "Provider: openai-codex (Plus)",
+            lambda snapshot, markdown=False: ["📈 **Account limits**", "Provider: vendorac (Plus)",
                                               "Weekly: 91% remaining (9% used)"],
         )
         monkeypatch.setattr("agent.account_usage_nous.nous_credits_lines", lambda **_kw: [])
 
         result = await runner._handle_usage_command(MagicMock())
 
-        assert any(c["args"] == ("openai-codex",) for c in calls)
+        assert any(c["args"] == ("vendorac",) for c in calls)
         assert "📈 **Account limits**" in result and "Weekly: 91% remaining" in result
 
     @pytest.mark.asyncio
@@ -208,9 +208,9 @@ class TestUsageAccountSection:
                 billing_base_url="https://inference-api.nousresearch.com/v1/",
             ),
             route=SimpleNamespace(route=SimpleNamespace(
-                model="z-ai/glm-5.2",
-                billing_provider="nvidia",
-                billing_base_url="https://integrate.api.nvidia.com/v1/",
+                model="z-ai/vendoraj-5.2",
+                billing_provider="vendorq",
+                billing_base_url="https://integrate.api.vendorq.com/v1/",
                 billing_mode=None,
             ), api_call_count=0),
         )
@@ -236,8 +236,8 @@ class TestUsageAccountSection:
 
         await runner._handle_usage_command(MagicMock())
 
-        account_call = next(c for c in calls if c["args"] == ("nvidia",))
-        assert account_call["kwargs"]["base_url"] == "https://integrate.api.nvidia.com/v1/"
+        account_call = next(c for c in calls if c["args"] == ("vendorq",))
+        assert account_call["kwargs"]["base_url"] == "https://integrate.api.vendorq.com/v1/"
 
 
 class TestUsageReset:
@@ -250,7 +250,7 @@ class TestUsageReset:
 
     @pytest.mark.asyncio
     async def test_reset_dispatches_redeem_for_codex_agent(self, monkeypatch):
-        agent = _make_mock_agent(provider="openai-codex",
+        agent = _make_mock_agent(provider="vendorac",
                                  base_url="https://chatgpt.com/backend-api/codex",
                                  api_key="tok")
         runner = _make_runner(SK, cached_agent=agent)
@@ -296,7 +296,7 @@ class TestUsageContextBreakdown:
             "context_max": 200000,
             "context_percent": 5,
             "context_used": 30000,
-            "model": "anthropic/claude-sonnet-4.6",
+            "model": "vendora/vendorb-sonnet-4.6",
         }
 
         with patch("agent.rate_limit_tracker.format_rate_limit_compact", return_value="RPM: 50/60"), \
@@ -377,7 +377,7 @@ def _private_usage_runner(monkeypatch, tmp_path, chat_type, *, admin=True, snaps
     from gateway.config import GatewayConfig, Platform, PlatformConfig
 
     runner = _make_runner(SK, cached_agent=_make_mock_agent(
-        provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex", api_key="tok"))
+        provider="vendorac", base_url="https://chatgpt.com/backend-api/codex", api_key="tok"))
     runner._profile_scope_for_source = lambda source: nullcontext()
     monkeypatch.setattr("agent.rate_limit_tracker.format_rate_limit_compact", lambda state: "RPM: 50/60")
     (tmp_path / "config.yaml").write_text(config_text, encoding="utf-8")
@@ -394,7 +394,7 @@ def _private_usage_runner(monkeypatch, tmp_path, chat_type, *, admin=True, snaps
                         lambda provider, base_url=None, api_key=None: fetched.append(provider) or (
                             object() if snapshot else None))
     monkeypatch.setattr("gateway.slash_commands_status.render_account_usage_lines",
-                        lambda snap, markdown=False: ["Plan: Plus (source: openai-codex)", "Weekly resets in 3d"])
+                        lambda snap, markdown=False: ["Plan: Plus (source: vendorac)", "Weekly resets in 3d"])
     monkeypatch.setattr("agent.account_usage_nous.nous_usage_lines",
                         lambda **_kw: fetched.append("nous") or ["Nous credits: $12.00"])
     redeemed = []
@@ -435,12 +435,12 @@ async def test_private_account_usage_withholds_account_detail_outside_a_private_
 async def test_private_account_usage_shows_owner_detail_and_marks_missing_data_unknown(monkeypatch, tmp_path):
     runner, event, _, _ = _private_usage_runner(monkeypatch, tmp_path, "dm")
     result = await runner._handle_usage_command(event())
-    assert "Plan: Plus (source: openai-codex)" in result and "Nous credits: $12.00" in result
+    assert "Plan: Plus (source: vendorac)" in result and "Nous credits: $12.00" in result
     assert "RPM: 50/60" in result and "direct message" not in result
 
     runner, event, _, _ = _private_usage_runner(monkeypatch, tmp_path, "dm", snapshot=False)
     result = await runner._handle_usage_command(event())
-    assert "unknown" in result.lower() and "openai-codex" in result
+    assert "unknown" in result.lower() and "vendorac" in result
 
 
 @pytest.mark.asyncio

@@ -58,7 +58,7 @@ mcporter call <server.tool> key=value
 
 ## 发现 MCP 服务器
 
-mcporter 会自动发现机器上其他 MCP 客户端（Claude Desktop、Cursor 等）已配置的服务器。如需查找新服务器，可浏览 [mcpfinder.dev](https://mcpfinder.dev) 或 [mcp.so](https://mcp.so) 等注册表，然后以临时方式连接：
+mcporter 会自动发现机器上其他 MCP 客户端（Vendorb Desktop、Cursor 等）已配置的服务器。如需查找新服务器，可浏览 [mcpfinder.dev](https://mcpfinder.dev) 或 [mcp.so](https://mcp.so) 等注册表，然后以临时方式连接：
 
 ```bash
 # 通过 URL 连接任意 MCP 服务器（无需配置）

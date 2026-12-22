@@ -157,7 +157,7 @@ async def _hand_over_turn_marker(authority, admission_id, event):
 
 
 def _hand_back_delivery_choice(event, adopter):
-    """The turn decided how its reply goes out on the restored copy it ran (a Grok Voice hand-off
+    """The turn decided how its reply goes out on the restored copy it ran (a Vendore Voice hand-off
     the voice model already spoke: ``run_turn_persistence``); the waiting adapter sends from its
     own event, so that choice moves to it, or the answer posts to the text channel as well."""
     if event.voice_reply_consumed:
@@ -657,7 +657,7 @@ async def deliver_response(adapter, event, session_key, response):
     text, ttl = adapter._unwrap_ephemeral(response)
     if not text:
         return True
-    # A Grok Voice hand-off the voice model already spoke: its text stays out of the channel unless
+    # A Vendore Voice hand-off the voice model already spoke: its text stays out of the channel unless
     # mirrored, attachments still go (``_process_message_background``'s rule).
     voice_only = event.voice_reply_consumed and not event.voice_text_mirror
     results = []

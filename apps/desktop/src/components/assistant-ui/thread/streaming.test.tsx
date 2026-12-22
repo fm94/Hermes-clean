@@ -438,7 +438,7 @@ function GroupedReasoningHarness() {
 
 function DismissibleErrorHarness({ onDismissError }: { onDismissError: (messageId: string) => void }) {
   const runtime = useExternalStoreRuntime<ThreadMessage>({
-    messages: [assistantErrorMessage('OpenRouter rejected the request (403).')],
+    messages: [assistantErrorMessage('Vendorc rejected the request (403).')],
     isRunning: false,
     onNew: async () => {}
   })
@@ -559,13 +559,13 @@ describe('assistant-ui streaming renderer', () => {
   })
 
   it('renders assistant provider errors inline', () => {
-    render(<MessageHarness message={assistantErrorMessage('OpenRouter rejected the request (403).')} />)
+    render(<MessageHarness message={assistantErrorMessage('Vendorc rejected the request (403).')} />)
 
-    expect(screen.getByRole('alert').textContent).toContain('OpenRouter rejected the request (403).')
+    expect(screen.getByRole('alert').textContent).toContain('Vendorc rejected the request (403).')
   })
 
   it('omits the dismiss control when no onDismissError handler is supplied', () => {
-    render(<MessageHarness message={assistantErrorMessage('OpenRouter rejected the request (403).')} />)
+    render(<MessageHarness message={assistantErrorMessage('Vendorc rejected the request (403).')} />)
 
     expect(screen.queryByRole('button', { name: 'Dismiss error' })).toBeNull()
   })

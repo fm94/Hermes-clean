@@ -53,13 +53,13 @@ _REASONING_KEYS = ("total_assistant_turns", "turns_with_reasoning", "turns_witho
 _RUNNER_FIELDS = (
     "batch_size", "run_name", "distribution", "max_iterations", "base_url", "api_key", "model",
     "num_workers", "verbose", "ephemeral_system_prompt", "log_prefix_chars", "providers_allowed",
-    "providers_ignored", "providers_order", "provider_sort", "openrouter_min_coding_score",
+    "providers_ignored", "providers_order", "provider_sort", "vendorc_min_coding_score",
     "reasoning_config", "prefill_messages", "max_samples",
 )
 # BatchRunner attributes forwarded verbatim to every AIAgent in the worker config.
 _AGENT_PASSTHROUGH = (
     "base_url", "api_key", "ephemeral_system_prompt", "providers_allowed", "providers_ignored",
-    "providers_order", "provider_sort", "openrouter_min_coding_score",
+    "providers_order", "provider_sort", "vendorc_min_coding_score",
     "reasoning_config", "prefill_messages",
     # Without this, every batch task run is attributed to the "unknown" execution
     # surface in shared metrics even though "batch" is a first-class surface.
@@ -440,7 +440,7 @@ class BatchRunner:
         max_iterations: int = 10,
         base_url: str | None = None,
         api_key: str | None = None,
-        model: str = "claude-opus-4-20250514",
+        model: str = "vendorb-opus-4-20250514",
         num_workers: int = 4,
         verbose: bool = False,
         ephemeral_system_prompt: str | None = None,
@@ -449,7 +449,7 @@ class BatchRunner:
         providers_ignored: list[str] | None = None,
         providers_order: list[str] | None = None,
         provider_sort: str | None = None,
-        openrouter_min_coding_score: Optional[float] = None,
+        vendorc_min_coding_score: Optional[float] = None,
 
         reasoning_config: dict[str, Any] | None = None,
         prefill_messages: list[dict[str, Any]] | None = None,
@@ -458,7 +458,7 @@ class BatchRunner:
         """Load the dataset (truncated to *max_samples*), validate *distribution*, create batches.
 
         ``ephemeral_system_prompt`` is used during execution but NOT saved to trajectories.
-        ``prefill_messages`` are prepended as few-shot context; Anthropic Sonnet/Opus 4.6+
+        ``prefill_messages`` are prepended as few-shot context; Vendora Sonnet/Opus 4.6+
         reject a trailing assistant-role prefill (400) — use user-role priming for those.
         """
         params = dict(locals())
@@ -629,11 +629,11 @@ class BatchRunner:
     def _worker_config(self) -> dict[str, Any]:
         """Picklable agent configuration for worker processes.
 
-        ``self.api_key`` may be a zero-arg callable (Azure Foundry Entra ID bearer provider
-        from ``agent.azure_identity_adapter``), which is not safely picklable across the
+        ``self.api_key`` may be a zero-arg callable (Vendorp Foundry Entra ID bearer provider
+        from ``agent.vendorp_identity_adapter``), which is not safely picklable across the
         Pool boundary. Drop it and let each worker rebuild its own provider via
         ``resolve_runtime_provider()`` from ``model.auth_mode`` in config.yaml
-        (azure-identity caches in-process, so each worker gets its own short-lived cache).
+        (vendorp-identity caches in-process, so each worker gets its own short-lived cache).
         """
         if callable(self.api_key) and not isinstance(self.api_key, str):
             worker_api_key = None
@@ -877,9 +877,9 @@ def main(
     batch_size: int | None = None,
     run_name: str | None = None,
     distribution: str = "default",
-    model: str = "anthropic/claude-sonnet-4.6",
+    model: str = "vendora/vendorb-sonnet-4.6",
     api_key: str | None = None,
-    base_url: str = "https://openrouter.ai/api/v1",
+    base_url: str = "https://vendorc.ai/api/v1",
     max_turns: int = 10,
     num_workers: int = 4,
     resume: bool = False,
@@ -905,7 +905,7 @@ def main(
         batch_size (int): Number of prompts per batch
         run_name (str): Name for this run (used for output and checkpointing)
         distribution (str): Toolset distribution to use (default: "default")
-        model (str): Model name to use (default: "claude-opus-4-20250514")
+        model (str): Model name to use (default: "vendorb-opus-4-20250514")
         api_key (str): API key for model authentication
         base_url (str): Base URL for model API
         max_turns (int): Maximum number of tool calling iterations per prompt (default: 10)
@@ -915,10 +915,10 @@ def main(
         list_distributions (bool): List available toolset distributions and exit
         ephemeral_system_prompt (str): System prompt used during agent execution but NOT saved to trajectories (optional)
         log_prefix_chars (int): Number of characters to show in log previews for tool calls/responses (default: 20)
-        providers_allowed (str): Comma-separated list of OpenRouter providers to allow (e.g. "anthropic,openai")
-        providers_ignored (str): Comma-separated list of OpenRouter providers to ignore (e.g. "together,deepinfra")
-        providers_order (str): Comma-separated list of OpenRouter providers to try in order (e.g. "anthropic,openai,google")
-        provider_sort (str): Sort providers by "price", "throughput", or "latency" (OpenRouter only)
+        providers_allowed (str): Comma-separated list of Vendorc providers to allow (e.g. "vendora,openai")
+        providers_ignored (str): Comma-separated list of Vendorc providers to ignore (e.g. "together,vendorl")
+        providers_order (str): Comma-separated list of Vendorc providers to try in order (e.g. "vendora,openai,google")
+        provider_sort (str): Sort providers by "price", "throughput", or "latency" (Vendorc only)
 
         reasoning_effort (str): Reasoning effort: "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent" (default: "medium")
         reasoning_disabled (bool): Completely disable reasoning/thinking tokens (default: False)

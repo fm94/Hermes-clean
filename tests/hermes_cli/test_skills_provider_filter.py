@@ -25,7 +25,7 @@ def catalog(request, monkeypatch):
     # All match the same query, but the requested provider sits beyond the
     # default per-source search window. Neither source's search is mocked.
     others = [entry("openai/skills", "OpenAI", f"gpu-other-{i}") for i in range(60)]
-    wanted = [entry("NVIDIA/skills", "NVIDIA", f"gpu-target-{i}") for i in range(3)]
+    wanted = [entry("VENDORQ/skills", "VENDORQ", f"gpu-target-{i}") for i in range(3)]
     auth = GitHubAuth()
     if request.param == "index":
         path = _hermes_index_cache_file()
@@ -37,7 +37,7 @@ def catalog(request, monkeypatch):
         for tap in source.taps:
             key = _tap_cache_key(tap["repo"], tap.get("path", ""), tap.get("bucket"))
             label = github_provider_for(tap["repo"])
-            entries = others if label == "OpenAI" else wanted if label == "NVIDIA" else []
+            entries = others if label == "OpenAI" else wanted if label == "VENDORQ" else []
             _cache_metas(key, entries)
     monkeypatch.setattr(cli_hub, "_sources", lambda: [source])
     return source, others, wanted
@@ -50,7 +50,7 @@ def test_cli_provider_search_finds_matches_beyond_global_window(catalog, capsys)
 
     for query in ("gpu", ""):
         args = parser.parse_args([
-            "skills", "search", query, "--source", "nvidia", "--limit", "2", "--json",
+            "skills", "search", query, "--source", "vendorq", "--limit", "2", "--json",
         ])
         args.func(args)
         result = json.loads(capsys.readouterr().out)
@@ -59,7 +59,7 @@ def test_cli_provider_search_finds_matches_beyond_global_window(catalog, capsys)
     # Filtering one call must not mutate the cached catalog for later searches.
     assert [m.identifier for m in source.search("gpu", limit=2)] == [m.identifier for m in others[:2]]
 
-    args = parser.parse_args(["skills", "search", "gpu", "--source", "anthropic", "--json"])
+    args = parser.parse_args(["skills", "search", "gpu", "--source", "vendora", "--json"])
     args.func(args)
     assert json.loads(capsys.readouterr().out) == []
 
@@ -67,7 +67,7 @@ def test_cli_provider_search_finds_matches_beyond_global_window(catalog, capsys)
 def test_parallel_provider_search_applies_per_source_limit_after_filter(catalog):
     source, _, wanted = catalog
     results, counts, timed_out = parallel_search_sources(
-        [source], query="gpu", source_filter=" NVIDIA ",
+        [source], query="gpu", source_filter=" VENDORQ ",
         per_source_limits={source.source_id(): 2},
     )
     assert [m.identifier for m in results] == [m.identifier for m in wanted[:2]]

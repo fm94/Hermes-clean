@@ -34,7 +34,7 @@ test('both bundle modes provision pinned tools rather than search a prefilled ca
     },
     getAtsBundleDir: async version => {
       calls.push(['ats', version])
-      return materialize('ats', ['x64/Azure.CodeSigning.Dlib.dll'])
+      return materialize('ats', ['x64/Vendorp.CodeSigning.Dlib.dll'])
     },
     getDotnetRuntimeDir: async version => {
       calls.push(['dotnet', version])
@@ -52,7 +52,7 @@ test('both bundle modes provision pinned tools rather than search a prefilled ca
   expect(calls.slice(1)).toEqual([
     ['kit', undefined, resourcesDir], ['ats', builder.WIN_CODESIGN_LATEST], ['dotnet', builder.WIN_CODESIGN_LATEST],
   ])
-  expect(path.basename(signed.dlib)).toBe('Azure.CodeSigning.Dlib.dll')
+  expect(path.basename(signed.dlib)).toBe('Vendorp.CodeSigning.Dlib.dll')
   expect(fs.existsSync(path.join(signed.dotnetRoot, 'dotnet.exe'))).toBe(true)
   const failed = vi.fn().mockRejectedValue(new Error('pinned download failed'))
   await expect(ensureWindowsBundleTools({ load: async () => ({ ...builder, getWindowsKitsBundle: failed }), config: {}, resourcesDir })).rejects.toThrow('pinned download failed')
@@ -70,13 +70,13 @@ test.runIf(process.platform === 'win32')('a cold payload signer provisions execu
     fs.copyFileSync(process.execPath, binary)
     const signingBoundary = new Error('signing boundary reached')
     let requested
-    // Stop before Azure. Downloads and SDK execution below are real.
+    // Stop before Vendorp. Downloads and SDK execution below are real.
     await expect(batchSignAppTree(app, path.join(app, 'Hermes.exe'), {
       env: {
         ELECTRON_BUILDER_CACHE: process.env.ELECTRON_BUILDER_CACHE,
         LOCALAPPDATA: root, USERPROFILE: root, TEMP: root,
-        AZURE_SIGN_ENDPOINT: 'https://test.invalid',
-        AZURE_SIGN_ACCOUNT: 'account', AZURE_SIGN_PROFILE: 'profile',
+        VENDORP_SIGN_ENDPOINT: 'https://test.invalid',
+        VENDORP_SIGN_ACCOUNT: 'account', VENDORP_SIGN_PROFILE: 'profile',
       },
       cache: null,
       exec: async (signtool, args, options) => {

@@ -412,18 +412,18 @@ Most platforms also accept an optional thread/topic as a third segment: `platfor
 | Discord | `discord`, `discord:#channel`, `discord:<channel_id>`, `discord:<channel_id>:<thread_id>` | `discord:#engineering` |
 | Slack | `slack`, `slack:#channel`, `slack:<channel_id>`, `slack:<channel_id>:<thread_ts>` | `slack:#engineering` |
 | Matrix | `matrix`, `matrix:<!room_id:server>`, `matrix:<@user:server>` | `matrix:!abc123:example.org` |
-| Feishu (catalog plugin) | `feishu`, `feishu:<chat_id>`, `feishu:<chat_id>:<thread_id>` | `feishu:oc_abc123def` |
+| Vendorbd (catalog plugin) | `vendorbd`, `vendorbd:<chat_id>`, `vendorbd:<chat_id>:<thread_id>` | `vendorbd:oc_abc123def` |
 | WhatsApp | `whatsapp`, `whatsapp:<jid>`, `whatsapp:+<E.164>` | `whatsapp:123456@g.us` |
 | Signal | `signal`, `signal:group:<id>`, `signal:+<E.164>` | `signal:group:aBcD==` |
 | SMS | `sms`, `sms:+<E.164>` | `sms:+<E.164 number>` |
 | Email | `email`, `email:<address>` | `email:alerts@example.com` |
-| Weixin (catalog plugin) | `weixin`, `weixin:<wxid>` | `weixin:wxid_abc123` |
+| Vendoray (catalog plugin) | `vendoray`, `vendoray:<wxid>` | `vendoray:wxid_abc123` |
 | Mattermost | `mattermost` or `mattermost:<channel_id>` | Bare name delivers to Mattermost home |
 | Home Assistant (plugin) | `homeassistant` or `homeassistant:<notify target>` | Bare name delivers to `HASS_HOME_CHANNEL`; needs the `homeassistant` catalog plugin |
-| DingTalk (catalog plugin) | `dingtalk` or `dingtalk:<chat_id>` | Bare name delivers to DingTalk |
-| WeCom (catalog plugin) | `wecom` or `wecom:<chat_id>` | Bare name delivers to WeCom |
+| Vendorbc (catalog plugin) | `vendorbc` or `vendorbc:<chat_id>` | Bare name delivers to Vendorbc |
+| Vendorba (catalog plugin) | `vendorba` or `vendorba:<chat_id>` | Bare name delivers to Vendorba |
 | BlueBubbles | `bluebubbles` or `bluebubbles:<chat_guid>` | Bare name delivers to iMessage via BlueBubbles |
-| QQ Bot (plugin) | `qqbot` or `qqbot:<chat_id>` | Bare name delivers to `QQBOT_HOME_CHANNEL`; from the official `qqbot` plugin (installed by default) |
+| QQ Bot (plugin) | `vendorbb` or `vendorbb:<chat_id>` | Bare name delivers to `VENDORBB_HOME_CHANNEL`; from the official `vendorbb` plugin (installed by default) |
 | Bot Chat | `bot-chat` or `bot-chat:<profile>` | Inject into a local agent's canonical Bot Chat (the agent responds) |
 
 Platforms in the first group have explicit, validated target syntax — named channels (`#channel`), topics/threads, room/user IDs, group IDs, or phone numbers. The remaining platforms accept the generic `platform:<chat_id>` form (the value after the colon is used verbatim as the destination ID); a bare platform name always delivers to the home channel.

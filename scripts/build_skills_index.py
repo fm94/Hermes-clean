@@ -208,7 +208,7 @@ def batch_resolve_paths(skills: list, auth: GitHubAuth) -> list:
         # The client installs a single-skill repo whose only SKILL.md sits at the root or in a
         # generic dir whatever the slug (GitHubSource._find_skill_in_repo_tree / _find_repo_root_skill).
         lone_skill = (f"{repo}/{skill_dirs[0]}"
-                      if skill_dirs in ([""], ["skills"], [".agents/skills"], [".claude/skills"]) else None)
+                      if skill_dirs in ([""], ["skills"], [".agents/skills"], [".vendorb/skills"]) else None)
 
         count = 0
         probes_left = MAX_TRUNCATED_TREE_PROBES

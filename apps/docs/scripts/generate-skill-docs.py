@@ -326,8 +326,8 @@ def page_output_path(meta: dict[str, Any]) -> Path:
 # Marketing comparison pages that exist for a skill's product, keyed by the
 # skill's source slug. These render as a cross-link on the generated doc page.
 COMPARE_LINKS = {
-    "opencode": "OpenCode",
-    "claude-code": "Claude Code",
+    "vendorv": "Vendorv",
+    "vendorb-code": "Vendorb Code",
     "codex": "Codex",
 }
 

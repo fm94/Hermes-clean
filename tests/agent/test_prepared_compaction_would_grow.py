@@ -25,9 +25,9 @@ def _agent(db, session_id: str):
     from run_agent import AIAgent
 
     Path(os.environ["HERMES_HOME"], "config.yaml").write_text("compression:\n  prepare_ahead: true\n", encoding="utf-8")
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=db, session_id=session_id, skip_context_files=True, skip_memory=True,
         )
     agent._compression_feasibility_checked = True

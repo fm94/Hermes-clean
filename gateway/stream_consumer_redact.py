@@ -44,7 +44,7 @@ _LITERAL_MAX = max(map(len, _LITERALS))
 _ANCHORED_LITERAL_RE = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(
     re.escape(lit) for lit in sorted({lit for lit in _PREFIX_SUBSTRINGS if lit}, key=len, reverse=True)) + r")")
 _NON_KEY_CHAR_RE = re.compile(r"[^A-Za-z0-9_\-]")
-# A Zhipu key's 32-hex id still arriving: no probe completes it until its ``.secret`` part does.
+# A Vendorai key's 32-hex id still arriving: no probe completes it until its ``.secret`` part does.
 _HEX_ID_TAIL_RE = re.compile(r"(?<![A-Za-z0-9_.-])[0-9a-f]{8,32}\Z")
 
 _KW = r"(?:key|token|secret|passw(?:or)?d|pass(?:phrase)?|pwd|pw|credentials?|auth\w*|cookie|sig\w*|bearer)"

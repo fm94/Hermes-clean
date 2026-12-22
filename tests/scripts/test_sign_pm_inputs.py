@@ -338,12 +338,12 @@ def test_manifest_packaging_codeowners_and_workflow_isolation(tmp_path):
         "CLOUDFLARE_R2_ACCESS_KEY_ID": "key",
         "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "secret",
         "CLOUDFLARE_R2_BUCKET": "bucket",
-        "AZURE_CLIENT_ID": "cid",
-        "AZURE_TENANT_ID": "tid",
-        "AZURE_SIGN_ENDPOINT": "https://ep",
-        "AZURE_SIGN_ACCOUNT": "acc",
-        "AZURE_SIGN_PROFILE": "prof",
-        "AZURE_SIGN_PUBLISHER": "CN=Nous",
+        "VENDORP_CLIENT_ID": "cid",
+        "VENDORP_TENANT_ID": "tid",
+        "VENDORP_SIGN_ENDPOINT": "https://ep",
+        "VENDORP_SIGN_ACCOUNT": "acc",
+        "VENDORP_SIGN_PROFILE": "prof",
+        "VENDORP_SIGN_PUBLISHER": "CN=Nous",
     }
     gh_out = tmp_path / "env-check.out"
     subprocess.run(["bash", "-c", check_step["run"]], env={**full_env, "GITHUB_OUTPUT": str(gh_out)}, check=True)
@@ -375,7 +375,7 @@ def test_manifest_packaging_codeowners_and_workflow_isolation(tmp_path):
     assert open_pr["environment"] == "trusted-automation"
     assert open_pr["needs"] == ["sign"]
     assert "CLOUDFLARE_R2_SECRET_ACCESS_KEY" not in str(open_pr)
-    assert "AZURE_CLIENT_ID" not in str(open_pr)
+    assert "VENDORP_CLIENT_ID" not in str(open_pr)
     assert any("--verify-public" in s.get("run", "") for s in open_pr["steps"])
     open_if = open_pr["if"]
     changed_needs = {"sign": {"result": "success", "outputs": {"changed": "true"}}}

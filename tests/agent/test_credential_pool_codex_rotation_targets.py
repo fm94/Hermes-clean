@@ -46,10 +46,10 @@ def load(tmp_path, monkeypatch):
     def _load(rows: list[dict]):
         home = tmp_path / "hermes"
         home.mkdir(exist_ok=True)
-        (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": rows}}), encoding="utf-8")
+        (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": rows}}), encoding="utf-8")
         monkeypatch.setenv("HERMES_HOME", str(home))
         from agent.credential_pool import load_pool
-        return load_pool("openai-codex")
+        return load_pool("vendorac")
 
     yield _load
     auth_mod._codex_quota_probe_cache.clear()
@@ -115,19 +115,19 @@ def test_unmatched_401_rotation_refreshes_an_expired_codex_token(load, monkeypat
     assert not auth_codex._codex_access_token_is_expiring(nxt.access_token, 0)
 
 
-def test_a_429_rotation_onto_an_expired_anthropic_login_never_holds_the_pool_lock_across_a_post(tmp_path, monkeypatch):
-    """Only Codex/xAI refresh POSTs release the pool lock; an Anthropic one in a rotation stalled every session."""
-    from agent import anthropic_credentials
+def test_a_429_rotation_onto_an_expired_vendora_login_never_holds_the_pool_lock_across_a_post(tmp_path, monkeypatch):
+    """Only Codex/vendorf refresh POSTs release the pool lock; an Vendora one in a rotation stalled every session."""
+    from agent import vendora_credentials
 
     home = tmp_path / "hermes"
     home.mkdir()
     rows = [{"id": rid, "label": rid, "auth_type": "oauth", "priority": prio, "source": "manual:dashboard_pkce",
              "access_token": f"sk-ant-oat01-{rid}", "refresh_token": f"rt-{rid}",
              "expires_at_ms": int((time.time() + exp) * 1000)} for rid, exp, prio in (("ok", 3600, 0), ("old", -60, 1))]
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": rows}}), encoding="utf-8")
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendora": rows}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     from agent.credential_pool import load_pool
-    pool, lock_free = load_pool("anthropic"), []
+    pool, lock_free = load_pool("vendora"), []
 
     def take_and_release():
         if pool._lock.acquire(timeout=2):
@@ -143,7 +143,7 @@ def test_a_429_rotation_onto_an_expired_anthropic_login_never_holds_the_pool_loc
         return {"access_token": "sk-ant-oat01-new", "refresh_token": refresh_token + "-next",
                 "expires_at_ms": int((time.time() + 3600) * 1000)}
 
-    monkeypatch.setattr(anthropic_credentials, "refresh_anthropic_oauth_pure", refresh)
+    monkeypatch.setattr(vendora_credentials, "refresh_vendora_oauth_pure", refresh)
 
     nxt = pool.mark_exhausted_and_rotate(status_code=429, credential_id="ok")
 
@@ -173,7 +173,7 @@ def test_overlapping_rotations_refresh_the_replacement_login_once(load, monkeypa
 
     def single_use_refresh(access_token, refresh_token, **_kw):
         if refresh_token in posts:
-            raise auth_mod.AuthError("refresh_token_reused", provider="openai-codex",
+            raise auth_mod.AuthError("refresh_token_reused", provider="vendorac",
                                      code="codex_refresh_failed", relogin_required=True)
         posts.append(refresh_token)
         if len(posts) == 1:

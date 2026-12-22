@@ -124,7 +124,7 @@ def _draft_fits(path: Path, profile, budget: HardwareBudget, window: int, overhe
 
 # The draft model's own context beside the target's: its KV and compute buffers. Without it the
 # price below still covered every measured server (b11671, -ub 2048, one slot) by 0.2 GiB
-# (Nemotron 3.5 Bolt) to 2.7 GiB (Qwen3.8 27B); this keeps the thinnest case clear.
+# (Nemotron 3.5 Bolt) to 2.7 GiB (Vendorag3.8 27B); this keeps the thinnest case clear.
 _DRAFT_CONTEXT_BYTES = 512 << 20
 
 

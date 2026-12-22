@@ -61,12 +61,12 @@ def _history(*, large_chars: int = 24_000) -> list[dict]:
     return messages
 
 def _build_agent(store, session_id: str, *, platform: str = "telegram"):
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         return AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             session_db=store,

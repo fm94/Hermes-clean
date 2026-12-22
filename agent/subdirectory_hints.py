@@ -1,5 +1,5 @@
 """Progressive subdirectory hint discovery: as the agent navigates into
-subdirectories via tool calls, load project context files (AGENTS.md, CLAUDE.md,
+subdirectories via tool calls, load project context files (AGENTS.md, VENDORB.md,
 .cursorrules) from them and append to the tool result — context arrives without
 touching the system prompt (prompt caching preserved). Complements the startup
 CWD-only loading in ``prompt_builder.py``."""
@@ -17,9 +17,9 @@ from agent.search_policy import SEARCH_PRUNE_DIR_NAMES
 logger = logging.getLogger(__name__)
 
 # Same filenames as prompt_builder.py, in priority order (first match wins per dir).
-_HINT_FILENAMES = ["AGENTS.override.md", "AGENTS.md", "agents.md", "CLAUDE.md", "claude.md", ".cursorrules"]
+_HINT_FILENAMES = ["AGENTS.override.md", "AGENTS.md", "agents.md", "VENDORB.md", "vendorb.md", ".cursorrules"]
 # Per-file ceiling for on-demand subdirectory hints. 32 KiB matches Codex's `project_doc_max_bytes` default
-# (Claude Code and Cursor apply none); it is a guard against a stray huge CLAUDE.md in a vendored tree, not a
+# (Vendorb Code and Cursor apply none); it is a guard against a stray huge VENDORB.md in a vendored tree, not a
 # target — keep area AGENTS.md files well under it (~8k) because this text lands in a tool result on the first
 # touch of that directory. Over the ceiling: head+tail kept, marker with the path so the agent can read_file it,
 # and a WARNING in the log (the old 8k silent tail-chop cut apps/desktop/AGENTS.md for months unnoticed).
@@ -154,7 +154,7 @@ class SubdirectoryHintTracker:
 
     def __init__(self, working_dir: Optional[str] = None, *, enabled: bool = True):
         # ``enabled=False`` mirrors ``skip_context_files``: a session that opted out of
-        # AGENTS.md/CLAUDE.md injection at startup must not get the same files spliced into
+        # AGENTS.md/VENDORB.md injection at startup must not get the same files spliced into
         # tool results later — cron jobs relaying exact stdout leaked them to chat (#9441).
         from tools.context import host_feature_enabled
         if not host_feature_enabled("subdirectory_hints"):
@@ -167,7 +167,7 @@ class SubdirectoryHintTracker:
         # $HOME is not a project (#76902): the packaged Desktop app with no default project
         # dir configured resolves its cwd (and TERMINAL_CWD) to home, and the containment
         # check is then vacuously true for the whole home subtree — every AGENTS.md /
-        # CLAUDE.md / .cursorrules under ~ would be injected on tool calls. Hint discovery
+        # VENDORB.md / .cursorrules under ~ would be injected on tool calls. Hint discovery
         # runs only inside a real project workspace; a home cwd only resumes when the
         # session adopts a real project (see ``rebind_working_dir``).
         self._home_is_working_dir = _is_home_like_working_dir(self.working_dir)
@@ -270,7 +270,7 @@ class SubdirectoryHintTracker:
 
     def _within_working_dir(self, path: Path) -> bool:
         """Reject paths outside the working-dir tree: loading ~/.codex/AGENTS.md
-        or ~/.claude/CLAUDE.md would mix another agent's instructions into this
+        or ~/.vendorb/VENDORB.md would mix another agent's instructions into this
         session. Falls back to an ancestor check when ``is_relative_to`` fails."""
         try:
             return path.is_relative_to(self.working_dir)

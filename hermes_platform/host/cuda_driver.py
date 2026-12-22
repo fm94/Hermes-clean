@@ -1,4 +1,4 @@
-"""The NVIDIA driver's CUDA version and each GPU's compute capability, read from the driver.
+"""The VENDORQ driver's CUDA version and each GPU's compute capability, read from the driver.
 
 A CUDA program carries device code for some GPU architectures and PTX for the rest. The driver
 compiles PTX when the program loads, and refuses PTX from a toolkit newer than itself, so whether
@@ -27,7 +27,7 @@ def _library():
 
 @functools.cache
 def cuda_driver_version() -> tuple[int, int] | None:
-    """The newest CUDA version the installed NVIDIA driver supports as (major, minor), or None
+    """The newest CUDA version the installed VENDORQ driver supports as (major, minor), or None
     when no driver answers. The driver reports it without being initialised."""
     cuda = _library()
     encoded = ctypes.c_int()

@@ -34,7 +34,7 @@ def _fork_site(site):
         from agent.subagents import spawn as delegate_tool
 
         parent = SimpleNamespace(
-            model="m", provider="openrouter", api_key="k", base_url="https://openrouter.ai/api/v1",
+            model="m", provider="vendorc", api_key="k", base_url="https://vendorc.ai/api/v1",
             api_mode="chat_completions", session_id="parent", enabled_toolsets=None, disabled_toolsets=None,
             request_overrides={}, prefill_messages=None, _delegate_depth=0,
         )
@@ -156,7 +156,7 @@ def _build_agent_with_recording_provider(seen, builtin_memory=False, **extra):
     ):
         from run_agent import AIAgent
 
-        return AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        return AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                        skip_context_files=True, skip_memory=False, **extra)
 
 

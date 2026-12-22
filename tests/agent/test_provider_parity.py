@@ -62,7 +62,7 @@ def _reset_auxiliary_provider_state():
     _reset_aux_unhealthy_cache()
 
 
-def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="https://openrouter.ai/api/v1", model=None):
+def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="https://vendorc.ai/api/v1", model=None):
     monkeypatch.setattr("tools.schemas.get_tool_definitions", lambda **kw: _tool_defs("web_search", "terminal"))
     monkeypatch.setattr("tools.schemas.check_toolset_requirements", dict)
     monkeypatch.setattr("agent.process_bootstrap.OpenAI", _FakeOpenAI)
@@ -85,11 +85,11 @@ def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="ht
 
 # ── _build_api_kwargs tests ─────────────────────────────────────────────────
 
-class TestBuildApiKwargsOpenRouter:
+class TestBuildApiKwargsVendorc:
 
     def test_includes_reasoning_in_extra_body(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
-        agent.model = "anthropic/claude-sonnet-4-20250514"
+        agent = _make_agent(monkeypatch, "vendorc")
+        agent.model = "vendora/vendorb-sonnet-4-20250514"
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
         extra = kwargs.get("extra_body", {})
@@ -98,7 +98,7 @@ class TestBuildApiKwargsOpenRouter:
 
 
     def test_no_responses_api_fields(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
         assert "input" not in kwargs
@@ -106,7 +106,7 @@ class TestBuildApiKwargsOpenRouter:
         assert "store" not in kwargs
 
     def test_strips_codex_only_tool_call_fields_from_chat_messages(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         messages = [
             {"role": "user", "content": "hi"},
             {
@@ -137,9 +137,9 @@ class TestBuildApiKwargsOpenRouter:
         assert "codex_reasoning_items" not in assistant_msg
         assert tool_call["id"] == "call_123"
         assert tool_call["function"]["name"] == "terminal"
-        # extra_content (Gemini thought_signature) is stripped for non-Gemini
-        # targets — strict providers like Fireworks 400 on it. The agent here
-        # is not a Gemini model, so it must be dropped.
+        # extra_content (Vendord thought_signature) is stripped for non-Vendord
+        # targets — strict providers like Vendork 400 on it. The agent here
+        # is not a Vendord model, so it must be dropped.
         assert "extra_content" not in tool_call
         assert "call_id" not in tool_call
         assert "response_item_id" not in tool_call
@@ -151,11 +151,11 @@ class TestBuildApiKwargsOpenRouter:
         assert "codex_reasoning_items" in messages[1]
         assert messages[1]["tool_calls"][0]["extra_content"] == {"thought_signature": "opaque"}
 
-    def test_keeps_extra_content_for_gemini_target(self, monkeypatch):
-        """Gemini-family targets must keep extra_content (thought_signature) —
-        Gemini 3 thinking models 400 without it replayed on the next turn.
+    def test_keeps_extra_content_for_vendord_target(self, monkeypatch):
+        """Vendord-family targets must keep extra_content (thought_signature) —
+        Vendord 3 thinking models 400 without it replayed on the next turn.
         """
-        agent = _make_agent(monkeypatch, "openrouter", model="google/gemini-3-pro-preview")
+        agent = _make_agent(monkeypatch, "vendorc", model="google/vendord-3-pro-preview")
         messages = [
             {"role": "user", "content": "hi"},
             {
@@ -189,14 +189,14 @@ class TestBuildApiKwargsOpenRouter:
             "google": {"thought_signature": "opaque"}
         }
 
-    def test_gemini_image_request_drops_corrupted_thought_signature(self, monkeypatch):
-        """An empty Gemini signature must not be replayed with an image request.
+    def test_vendord_image_request_drops_corrupted_thought_signature(self, monkeypatch):
+        """An empty Vendord signature must not be replayed with an image request.
 
-        OpenRouter can return a signature container without the actual signature.
+        Vendorc can return a signature container without the actual signature.
         Google rejects that request as a corrupted thought signature instead of
         processing the image.
         """
-        agent = _make_agent(monkeypatch, "openrouter", model="google/gemini-3.8-flash")
+        agent = _make_agent(monkeypatch, "vendorc", model="google/vendord-3.8-flash")
         messages = [
             {"role": "user", "content": "use a tool first"},
             {
@@ -223,9 +223,9 @@ class TestBuildApiKwargsOpenRouter:
             "google": {"thought_signature": ""}
         }
 
-    def test_gemini_image_request_keeps_nonempty_thought_signature(self, monkeypatch):
+    def test_vendord_image_request_keeps_nonempty_thought_signature(self, monkeypatch):
         """A valid signature remains available for the required tool-call replay."""
-        agent = _make_agent(monkeypatch, "openrouter", model="google/gemini-3.8-flash")
+        agent = _make_agent(monkeypatch, "vendorc", model="google/vendord-3.8-flash")
         messages = [
             {"role": "user", "content": "use a tool first"},
             {
@@ -251,12 +251,12 @@ class TestBuildApiKwargsOpenRouter:
             "google": {"thought_signature": "signed-call"}
         }
 
-    def test_gemini_native_passes_base_url_for_top_level_thinking_config(self, monkeypatch):
+    def test_vendord_native_passes_base_url_for_top_level_thinking_config(self, monkeypatch):
         agent = _make_agent(
             monkeypatch,
-            "gemini",
+            "vendord",
             base_url="https://generativelanguage.googleapis.com/v1beta",
-            model="gemini-3-flash-preview",
+            model="vendord-3-flash-preview",
         )
         agent.reasoning_config = {"enabled": True, "effort": "high"}
         kwargs = agent._build_api_kwargs([{"role": "user", "content": "hi"}])
@@ -281,7 +281,7 @@ class TestDeveloperRoleSwap:
         "openai/codex-mini",
     ])
     def test_gpt5_codex_get_developer_role(self, monkeypatch, model):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         agent.model = model
         messages = [
             {"role": "system", "content": "You are helpful."},
@@ -301,7 +301,7 @@ class TestBuildApiKwargsChatCompletionsServiceTier:
     """service_tier via request_overrides works on the chat_completions path."""
 
     def test_includes_service_tier_via_request_overrides(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         agent.model = "gpt-4.1"
         agent.request_overrides = {"service_tier": "priority"}
         messages = [{"role": "user", "content": "hi"}]
@@ -311,17 +311,17 @@ class TestBuildApiKwargsChatCompletionsServiceTier:
 
 
 
-class TestBuildApiKwargsKimiNoTemperatureOverride:
-    def test_kimi_for_coding_omits_temperature(self, monkeypatch):
-        """Temperature should NOT be set client-side for Kimi models.
+class TestBuildApiKwargsVendorafNoTemperatureOverride:
+    def test_vendoraf_for_coding_omits_temperature(self, monkeypatch):
+        """Temperature should NOT be set client-side for Vendoraf models.
 
-        The Kimi gateway selects the correct temperature server-side.
+        The Vendoraf gateway selects the correct temperature server-side.
         """
         agent = _make_agent(
             monkeypatch,
-            "kimi-coding",
-            base_url="https://api.kimi.com/coding/v1",
-            model="kimi-for-coding",
+            "vendoraf-coding",
+            base_url="https://api.vendoraf.com/coding/v1",
+            model="vendoraf-for-coding",
         )
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
@@ -375,7 +375,7 @@ class TestBuildApiKwargsNousPortal:
         assert kwargs["messages"][-1] == tool
 
     def test_connector_data_use_is_not_sent_to_other_providers(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         messages = [{"role": "user", "content": "hi"},
                     {"role": "assistant", "content": "", "tool_calls": [
                         {"id": "c1", "type": "function", "function": {"name": "tool_call", "arguments": "{}"}}]},
@@ -437,11 +437,11 @@ class TestBuildApiKwargsNousPortal:
 class TestBuildApiKwargsCustomEndpoint:
 
 
-    def test_fireworks_tool_call_payload_strips_codex_only_fields(self, monkeypatch):
+    def test_vendork_tool_call_payload_strips_codex_only_fields(self, monkeypatch):
         agent = _make_agent(
             monkeypatch,
             "custom",
-            base_url="https://api.fireworks.ai/inference/v1",
+            base_url="https://api.vendork.ai/inference/v1",
         )
         messages = [
             {"role": "user", "content": "hi"},
@@ -488,7 +488,7 @@ class TestBuildApiKwargsCustomEndpoint:
 
 class TestBuildApiKwargsCodex:
     def test_uses_responses_api_format(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openai-codex", api_mode="codex_responses",
+        agent = _make_agent(monkeypatch, "vendorac", api_mode="codex_responses",
                             base_url="https://chatgpt.com/backend-api/codex")
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
@@ -499,7 +499,7 @@ class TestBuildApiKwargsCodex:
 
 
     def test_includes_service_tier_via_request_overrides(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openai-codex", api_mode="codex_responses",
+        agent = _make_agent(monkeypatch, "vendorac", api_mode="codex_responses",
                             base_url="https://chatgpt.com/backend-api/codex")
         agent.model = "gpt-5.4"
         agent.service_tier = "priority"
@@ -511,7 +511,7 @@ class TestBuildApiKwargsCodex:
 
 
     def test_tools_converted_to_responses_format(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openai-codex", api_mode="codex_responses",
+        agent = _make_agent(monkeypatch, "vendorac", api_mode="codex_responses",
                             base_url="https://chatgpt.com/backend-api/codex")
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
@@ -715,13 +715,13 @@ class TestChatMessagesToResponsesInputMessageItems:
 
 
 
-# ── Chat completions response handling (OpenRouter/Nous) ─────────────────────
+# ── Chat completions response handling (Vendorc/Nous) ─────────────────────
 
 class TestBuildAssistantMessage:
     """Verify _build_assistant_message works for all provider response formats."""
 
-    def test_openrouter_reasoning_fields(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+    def test_vendorc_reasoning_fields(self, monkeypatch):
+        agent = _make_agent(monkeypatch, "vendorc")
         msg = SimpleNamespace(
             content="answer",
             tool_calls=None,
@@ -734,10 +734,10 @@ class TestBuildAssistantMessage:
         assert result["reasoning"] == "I thought about it"
         assert "codex_reasoning_items" not in result
 
-    def test_openrouter_reasoning_details_preserved_unmodified(self, monkeypatch):
+    def test_vendorc_reasoning_details_preserved_unmodified(self, monkeypatch):
         """reasoning_details must be passed back exactly as received for
-        multi-turn continuity (OpenRouter, Anthropic, OpenAI all need this)."""
-        agent = _make_agent(monkeypatch, "openrouter")
+        multi-turn continuity (Vendorc, Vendora, OpenAI all need this)."""
+        agent = _make_agent(monkeypatch, "vendorc")
         original_detail = {
             "type": "thinking",
             "thinking": "deep thoughts here",
@@ -761,7 +761,7 @@ class TestBuildAssistantMessage:
         assert stored["thinking"] == "deep thoughts here"
 
     def test_codex_preserves_encrypted_reasoning(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openai-codex", api_mode="codex_responses",
+        agent = _make_agent(monkeypatch, "vendorac", api_mode="codex_responses",
                             base_url="https://chatgpt.com/backend-api/codex")
         msg = SimpleNamespace(
             content="result",
@@ -785,16 +785,16 @@ class TestBuildAssistantMessage:
 class TestAuxiliaryClientProviderPriority:
     """Verify auxiliary client resolution doesn't break for any provider."""
 
-    def test_openrouter_always_wins(self, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-        from agent.auxiliary_client import _OPENROUTER_MODEL, get_text_auxiliary_client
+    def test_vendorc_always_wins(self, monkeypatch):
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
+        from agent.auxiliary_client import _VENDORC_MODEL, get_text_auxiliary_client
         with patch("agent.auxiliary_client.OpenAI") as mock:
             _client, model = get_text_auxiliary_client()
-        assert model == _OPENROUTER_MODEL
-        assert "openrouter" in str(mock.call_args.kwargs["base_url"]).lower()
+        assert model == _VENDORC_MODEL
+        assert "vendorc" in str(mock.call_args.kwargs["base_url"]).lower()
 
-    def test_nous_when_no_openrouter(self, monkeypatch):
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    def test_nous_when_no_vendorc(self, monkeypatch):
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         from agent.auxiliary_client import _NOUS_MODEL, get_text_auxiliary_client
         nous_auth = {
             "access_token": _fake_invoke_jwt(),
@@ -807,13 +807,13 @@ class TestAuxiliaryClientProviderPriority:
         assert model == _NOUS_MODEL
 
     def test_custom_endpoint_when_no_nous(self, monkeypatch):
-        """Custom endpoint is used when no OpenRouter/Nous keys are available.
+        """Custom endpoint is used when no Vendorc/Nous keys are available.
 
         Since the March 2026 config refactor, OPENAI_BASE_URL env var is no
         longer consulted — base_url comes from config.yaml via
         resolve_runtime_provider.  Mock _resolve_custom_runtime directly.
         """
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         monkeypatch.setenv("OPENAI_API_KEY", "local-key")
         from agent.auxiliary_client import get_text_auxiliary_client
         with patch("agent.auxiliary_client._read_nous_auth", return_value=None), \
@@ -832,7 +832,7 @@ class TestAuxiliaryClientProviderPriority:
         the list.  When nothing else is available, ``get_text_auxiliary_client``
         now returns (None, None) rather than guessing a Codex model.
         """
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         from agent.auxiliary_client import get_text_auxiliary_client
@@ -851,7 +851,7 @@ class TestProviderRouting:
     """Verify provider_routing config flows into extra_body.provider."""
 
     def test_sort_throughput(self, monkeypatch):
-        agent = _make_agent(monkeypatch, "openrouter")
+        agent = _make_agent(monkeypatch, "vendorc")
         agent.provider_sort = "throughput"
         kwargs = agent._build_api_kwargs([{"role": "user", "content": "hi"}])
         assert kwargs["extra_body"]["provider"]["sort"] == "throughput"

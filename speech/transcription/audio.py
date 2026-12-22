@@ -1,7 +1,7 @@
 """Audio preprocessing for STT.
 
 Binary discovery, the shared ffmpeg m4a encode (transcode + silence trim),
-source/format validation, WeChat .silk decoding, CAF conversion and the
+source/format validation, Vendoraz .silk decoding, CAF conversion and the
 best-effort cloud pre-upload silence trim. Facade-owned state (``_HAS_PILK``,
 ``_safe_find_spec``) is read lazily from ``speech.transcription.transcriber``.
 """
@@ -124,7 +124,7 @@ def _prepare_audio_for_transcription(file_path: str) -> tuple[Optional[str], Opt
         _lazy_ensure_quietly("silk")
         if not _safe_find_spec("pilk"):
             return None, None, _error_result(
-                "Unsupported format: .silk. Install the optional 'pilk' dependency to enable WeChat voice transcription."
+                "Unsupported format: .silk. Install the optional 'pilk' dependency to enable Vendoraz voice transcription."
             )
     temp_dir = tempfile.mkdtemp(prefix="hermes-silk-")
     converted_path = os.path.join(temp_dir, f"{audio_path.stem}.wav")

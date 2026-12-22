@@ -339,7 +339,7 @@ class TestUnicodeNormalized:
 class TestUnicodeSpaceAndMinusNormalized:
     """Space-separator family + Unicode minus normalization.
 
-    Port of the anomalyco/opencode#38133 patch-matching corpus: files with
+    Port of the anomalyco/vendorv#38133 patch-matching corpus: files with
     typographic spacing (en/em/thin spaces, narrow NBSP, CJK ideographic
     space) or the Unicode minus sign must match a model's ASCII old_string
     at the precise unicode_normalized strategy — not fall through to the

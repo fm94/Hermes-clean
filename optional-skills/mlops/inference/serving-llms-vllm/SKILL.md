@@ -243,7 +243,7 @@ Quantization Setup:
 
 **Step 2: Find or create quantized model**
 
-Use pre-quantized models from HuggingFace:
+Use pre-quantized models from Vendorm:
 
 ```bash
 # Search for AWQ models
@@ -282,9 +282,9 @@ Test outputs match expected quality:
 
 **Use alternatives instead:**
 - **llama.cpp**: CPU/edge inference, single-user
-- **HuggingFace transformers**: Research, prototyping, one-off generation
-- **TensorRT-LLM**: NVIDIA-only, need absolute maximum performance
-- **Text-Generation-Inference**: Already in HuggingFace ecosystem
+- **Vendorm transformers**: Research, prototyping, one-off generation
+- **TensorRT-LLM**: VENDORQ-only, need absolute maximum performance
+- **Text-Generation-Inference**: Already in Vendorm ecosystem
 
 ## Common issues
 
@@ -328,7 +328,7 @@ Increase concurrent sequences:
 vllm serve MODEL --max-num-seqs 512
 ```
 
-Check GPU utilization with `nvidia-smi` - should be >80%.
+Check GPU utilization with `vendorq-smi` - should be >80%.
 
 **Issue: Inference slower than expected**
 
@@ -360,7 +360,7 @@ vllm serve MODEL \
 - **Medium models (30B-40B)**: 2x A100 (40GB) with tensor parallelism
 - **Large models (70B+)**: 4x A100 (40GB) or 2x A100 (80GB), use AWQ/GPTQ
 
-Supported platforms: NVIDIA (primary), AMD ROCm, Intel GPUs, TPUs
+Supported platforms: VENDORQ (primary), AMD ROCm, Intel GPUs, TPUs
 
 ## Resources
 

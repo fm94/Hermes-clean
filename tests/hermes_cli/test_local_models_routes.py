@@ -100,7 +100,7 @@ def test_named_catalog_and_setup_use_the_same_engine_budget(client, recovery_pro
         return HardwareBudget(size, size, 0)
 
     monkeypatch.setattr(lm.hardware, "probe_budget", budget)
-    monkeypatch.setattr(lm, "_nvidia_smi_facts", dict)
+    monkeypatch.setattr(lm, "_vendorq_smi_facts", dict)
     monkeypatch.setattr(lm, "_engine_too_old", lambda minimum: False)
     monkeypatch.setattr(lm, "_run_download_plan", lambda *args: None)
     monkeypatch.setattr(lm.bootstrap, "refresh_local_runtime", lambda: False)
@@ -220,7 +220,7 @@ def test_hardware_plain_facts(client):
     assert isinstance(data["uma"], bool)
     assert data["ram_total_bytes"] > 0
     assert data["vram_total_bytes"] >= 0
-    # GPU fields are None-able (non-NVIDIA machines) but must exist.
+    # GPU fields are None-able (non-VENDORQ machines) but must exist.
     assert "gpu_name" in data and "gpu_util_percent" in data and "vram_used_bytes" in data
 
 
@@ -234,8 +234,8 @@ def test_hardware_on_the_cpu_engine_reads_like_a_machine_without_a_gpu(client, m
                             uma=True, cpu_engine=True)
     monkeypatch.setattr(hardware, "probe_budget", lambda **_: budget)
     monkeypatch.setattr(hardware, "_ram_bytes", lambda: (64 * gib, 50 * gib))
-    monkeypatch.setattr(hardware, "_cached_nvidia_gpu_query", lambda *_, **__: {
-        "gpu_name": "NVIDIA RTX PRO 6000", "gpu_util_percent": 7, "used_bytes": 80 * gib,
+    monkeypatch.setattr(hardware, "_cached_vendorq_gpu_query", lambda *_, **__: {
+        "gpu_name": "VENDORQ RTX PRO 6000", "gpu_util_percent": 7, "used_bytes": 80 * gib,
         "total_bytes": 96 * gib, "free_bytes": 16 * gib})
 
     data = client.get("/api/local-models/hardware").json()
@@ -263,8 +263,8 @@ def test_catalog_prices_every_entry_for_this_machine(client):
 
 
 @pytest.mark.parametrize("backend, expected", [
-    ("auto", "qwen3.8-27b"), ("cuda", "qwen3.8-27b"),
-    ("vulkan", "qwen3.6-35b-a3b"), ("cpu", "qwen3.6-35b-a3b"),
+    ("auto", "vendorag3.8-27b"), ("cuda", "vendorag3.8-27b"),
+    ("vulkan", "vendorag3.6-35b-a3b"), ("cpu", "vendorag3.6-35b-a3b"),
 ])
 def test_calibrated_catalog_and_quickstart_respect_backend(client, monkeypatch, backend, expected):
     from hermes_cli.local_runtime import binaries, bootstrap, catalog, hardware
@@ -272,7 +272,7 @@ def test_calibrated_catalog_and_quickstart_respect_backend(client, monkeypatch, 
     from hermes_cli.web_routers import local_models
 
     budget = HardwareBudget(int(48 * (1 << 30) * .8), 48 << 30, 0, uma=True,
-                            gpu_name="NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)", platform="win32")
+                            gpu_name="VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)", platform="win32")
     monkeypatch.setattr(hardware, "probe_budget", lambda **kw: budget)
     monkeypatch.setattr(catalog, "refresh_catalog_soon", lambda: None)
     monkeypatch.setattr(bootstrap, "staged_model_ids", lambda: set())
@@ -290,8 +290,8 @@ def test_calibrated_catalog_and_quickstart_respect_backend(client, monkeypatch, 
     chosen = [row["id"] for row in response.json()["models"] if row["recommended"]]
     assert chosen == [expected]
     assert local_models._quickstart_target(local_models.QuickstartBody(), budget)[0].id == expected
-    explicit = local_models.QuickstartBody(model_id="qwen3.8-27b")
-    assert local_models._quickstart_target(explicit, budget)[0].id == "qwen3.8-27b"
+    explicit = local_models.QuickstartBody(model_id="vendorag3.8-27b")
+    assert local_models._quickstart_target(explicit, budget)[0].id == "vendorag3.8-27b"
 
 
 def test_quickstart_falls_back_past_entries_that_are_never_recommended(monkeypatch):
@@ -305,7 +305,7 @@ def test_quickstart_falls_back_past_entries_that_are_never_recommended(monkeypat
 
     budget = HardwareBudget(44 << 30, 48 << 30, 64 << 30, uma=False)
     bolt = catalog.catalog_by_id()["nemotron-3.5-bolt-74b-a9b"]
-    the_27b = catalog.catalog_by_id()["qwen3.8-27b"]
+    the_27b = catalog.catalog_by_id()["vendorag3.8-27b"]
     real_select = catalog.select_variant
     monkeypatch.setattr(local_models, "_engine_too_old", lambda min_engine: False)
     monkeypatch.setattr(catalog, "recommended_entry", lambda *a, **kw: (the_27b, "best-quality-resident"))

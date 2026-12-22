@@ -230,7 +230,7 @@ export function getEnvVars(profile?: ProfileScope): Promise<Record<string, EnvVa
 }
 
 // `providerSetup`: the caller is connecting a model provider, so shared metrics count the save as a
-// provider setup even when a tool panel uses the same key (Gemini, xAI...).
+// provider setup even when a tool panel uses the same key (Vendord, vendorf...).
 export function setEnvVar(
   key: string,
   value: string,

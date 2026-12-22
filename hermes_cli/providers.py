@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 class HermesOverlay:
     """Hermes-specific provider metadata layered on top of models.dev."""
 
-    transport: str = "openai_chat"        # openai_chat | anthropic_messages | codex_responses
+    transport: str = "openai_chat"        # openai_chat | vendora_messages | codex_responses
     is_aggregator: bool = False
     auth_type: str = "api_key"            # api_key | oauth_device_code | oauth_external | external_process
     extra_env_vars: tuple[str, ...] = ()  # env vars models.dev doesn't list
@@ -27,69 +27,69 @@ class HermesOverlay:
 
 HERMES_OVERLAYS: dict[str, HermesOverlay] = {
     "moa": HermesOverlay(auth_type="virtual", base_url_override="moa://local"),
-    "openrouter": HermesOverlay(is_aggregator=True, base_url_env_var="OPENROUTER_BASE_URL"),
+    "vendorc": HermesOverlay(is_aggregator=True, base_url_env_var="VENDORC_BASE_URL"),
     "nous": HermesOverlay(auth_type="oauth_device_code", base_url_override="https://inference-api.nousresearch.com/v1"),
-    "openai-codex": HermesOverlay(transport="codex_responses", auth_type="oauth_external",
+    "vendorac": HermesOverlay(transport="codex_responses", auth_type="oauth_external",
                                   base_url_override="https://chatgpt.com/backend-api/codex"),
     "openai-api": HermesOverlay(transport="codex_responses", base_url_override="https://api.openai.com/v1",
                                 base_url_env_var="OPENAI_BASE_URL"),
-    "xai-oauth": HermesOverlay(transport="codex_responses", auth_type="oauth_external",
-                               base_url_override="https://cli-chat-proxy.grok.com/v1", base_url_env_var="XAI_BASE_URL"),
-    "qwen-oauth": HermesOverlay(auth_type="oauth_external", base_url_override="https://portal.qwen.ai/v1",
-                                base_url_env_var="HERMES_QWEN_BASE_URL"),
-    "lmstudio": HermesOverlay(extra_env_vars=("LM_API_KEY",), base_url_override="http://127.0.0.1:1234/v1",
+    "vendorf-oauth": HermesOverlay(transport="codex_responses", auth_type="oauth_external",
+                               base_url_override="https://cli-chat-proxy.vendore.com/v1", base_url_env_var="VENDORF_BASE_URL"),
+    "vendorag-oauth": HermesOverlay(auth_type="oauth_external", base_url_override="https://portal.vendorag.ai/v1",
+                                base_url_env_var="HERMES_VENDORAG_BASE_URL"),
+    "vendory": HermesOverlay(extra_env_vars=("LM_API_KEY",), base_url_override="http://127.0.0.1:1234/v1",
                               base_url_env_var="LM_BASE_URL"),
-    "anthropic": HermesOverlay(transport="anthropic_messages", extra_env_vars=("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")),
-    "zai": HermesOverlay(extra_env_vars=("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"), base_url_env_var="GLM_BASE_URL"),
-    "kimi-for-coding": HermesOverlay(base_url_env_var="KIMI_BASE_URL"),
-    "stepfun": HermesOverlay(extra_env_vars=("STEPFUN_API_KEY",),
-                             base_url_override="https://api.stepfun.ai/step_plan/v1",
-                             base_url_env_var="STEPFUN_BASE_URL"),
-    "minimax": HermesOverlay(transport="anthropic_messages", base_url_env_var="MINIMAX_BASE_URL"),
-    "minimax-oauth": HermesOverlay(transport="anthropic_messages", auth_type="oauth_external",
-                                   base_url_override="https://api.minimax.io/anthropic"),
-    "minimax-cn": HermesOverlay(transport="anthropic_messages", base_url_env_var="MINIMAX_CN_BASE_URL"),
-    "deepseek": HermesOverlay(base_url_env_var="DEEPSEEK_BASE_URL"),
-    "alibaba": HermesOverlay(base_url_env_var="DASHSCOPE_BASE_URL"),
-    "alibaba-coding-plan": HermesOverlay(base_url_env_var="ALIBABA_CODING_PLAN_BASE_URL"),
+    "vendora": HermesOverlay(transport="vendora_messages", extra_env_vars=("VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN")),
+    "vendorbl": HermesOverlay(extra_env_vars=("VENDORAJ_API_KEY", "VENDORBL_API_KEY", "Z_AI_API_KEY"), base_url_env_var="VENDORAJ_BASE_URL"),
+    "vendoraf-for-coding": HermesOverlay(base_url_env_var="VENDORAF_BASE_URL"),
+    "vendoral": HermesOverlay(extra_env_vars=("VENDORAL_API_KEY",),
+                             base_url_override="https://api.vendoral.ai/step_plan/v1",
+                             base_url_env_var="VENDORAL_BASE_URL"),
+    "vendorak": HermesOverlay(transport="vendora_messages", base_url_env_var="VENDORAK_BASE_URL"),
+    "vendorak-oauth": HermesOverlay(transport="vendora_messages", auth_type="oauth_external",
+                                   base_url_override="https://api.vendorak.io/vendora"),
+    "vendorak-cn": HermesOverlay(transport="vendora_messages", base_url_env_var="VENDORAK_CN_BASE_URL"),
+    "vendorad": HermesOverlay(base_url_env_var="VENDORAD_BASE_URL"),
+    "vendorap": HermesOverlay(base_url_env_var="VENDORAH_BASE_URL"),
+    "vendorap-coding-plan": HermesOverlay(base_url_env_var="VENDORAP_CODING_PLAN_BASE_URL"),
     "vercel": HermesOverlay(is_aggregator=True),
-    "opencode": HermesOverlay(is_aggregator=True, base_url_env_var="OPENCODE_ZEN_BASE_URL"),
-    "opencode-go": HermesOverlay(is_aggregator=True, base_url_env_var="OPENCODE_GO_BASE_URL"),
-    "kilo": HermesOverlay(is_aggregator=True, base_url_env_var="KILOCODE_BASE_URL"),
-    "huggingface": HermesOverlay(is_aggregator=True, base_url_env_var="HF_BASE_URL"),
-    "novita": HermesOverlay(is_aggregator=True, base_url_env_var="NOVITA_BASE_URL"),
-    "xai": HermesOverlay(transport="codex_responses", base_url_override="https://api.x.ai/v1", base_url_env_var="XAI_BASE_URL"),
-    "nvidia": HermesOverlay(base_url_override="https://integrate.api.nvidia.com/v1", base_url_env_var="NVIDIA_BASE_URL"),
-    "xiaomi": HermesOverlay(base_url_env_var="XIAOMI_BASE_URL"),
-    "tencent-tokenhub": HermesOverlay(base_url_env_var="TOKENHUB_BASE_URL"),
-    "tencent-tokenplan": HermesOverlay(transport="anthropic_messages",
-                                       base_url_override="https://api.lkeap.cloud.tencent.com/plan/anthropic",
+    "vendorv": HermesOverlay(is_aggregator=True, base_url_env_var="VENDORV_ZEN_BASE_URL"),
+    "vendorv-go": HermesOverlay(is_aggregator=True, base_url_env_var="VENDORV_GO_BASE_URL"),
+    "kilo": HermesOverlay(is_aggregator=True, base_url_env_var="VENDORU_BASE_URL"),
+    "vendorm": HermesOverlay(is_aggregator=True, base_url_env_var="HF_BASE_URL"),
+    "vendorr": HermesOverlay(is_aggregator=True, base_url_env_var="VENDORR_BASE_URL"),
+    "vendorf": HermesOverlay(transport="codex_responses", base_url_override="https://api.x.ai/v1", base_url_env_var="VENDORF_BASE_URL"),
+    "vendorq": HermesOverlay(base_url_override="https://integrate.api.vendorq.com/v1", base_url_env_var="VENDORQ_BASE_URL"),
+    "vendorax": HermesOverlay(base_url_env_var="VENDORAX_BASE_URL"),
+    "vendoraq-tokenhub": HermesOverlay(base_url_env_var="TOKENHUB_BASE_URL"),
+    "vendoraq-tokenplan": HermesOverlay(transport="vendora_messages",
+                                       base_url_override="https://api.lkeap.cloud.vendoraq.com/plan/vendora",
                                        base_url_env_var="TOKENPLAN_BASE_URL"),
-    "arcee": HermesOverlay(base_url_override="https://api.arcee.ai/api/v1", base_url_env_var="ARCEE_BASE_URL"),
-    # models.dev lists CommandCode under CMD_API_KEY; the plugin profile and docs use COMMANDCODE_API_KEY.
-    "commandcode": HermesOverlay(extra_env_vars=("COMMANDCODE_API_KEY",),
-                                 base_url_override="https://api.commandcode.ai/provider/v1",
-                                 base_url_env_var="COMMANDCODE_BASE_URL"),
+    "vendorbm": HermesOverlay(base_url_override="https://api.vendorbm.ai/api/v1", base_url_env_var="VENDORBM_BASE_URL"),
+    # models.dev lists Vendorbn under CMD_API_KEY; the plugin profile and docs use VENDORBN_API_KEY.
+    "vendorbn": HermesOverlay(extra_env_vars=("VENDORBN_API_KEY",),
+                                 base_url_override="https://api.vendorbn.ai/provider/v1",
+                                 base_url_env_var="VENDORBN_BASE_URL"),
     "gmi": HermesOverlay(extra_env_vars=("GMI_API_KEY",), base_url_override="https://api.gmi-serving.com/v1",
                          base_url_env_var="GMI_BASE_URL"),
-    "fireworks": HermesOverlay(extra_env_vars=("FIREWORKS_API_KEY",),
-                               base_url_override="https://api.fireworks.ai/inference/v1"),
+    "vendork": HermesOverlay(extra_env_vars=("VENDORK_API_KEY",),
+                               base_url_override="https://api.vendork.ai/inference/v1"),
     "actual": HermesOverlay(transport="chat_completions", extra_env_vars=("ACTUAL_API_KEY",),
                             base_url_override="https://api.actual.inc/v1", base_url_env_var="ACTUAL_BASE_URL"),
-    "upstage": HermesOverlay(extra_env_vars=("UPSTAGE_API_KEY",), base_url_override="https://api.upstage.ai/v1",
-                             base_url_env_var="UPSTAGE_BASE_URL"),
-    "nebius-token-factory": HermesOverlay(extra_env_vars=("NEBIUS_API_KEY", "NEBIUS_TOKEN_FACTORY_API_KEY"),
-                                          base_url_override="https://api.tokenfactory.nebius.com/v1",
-                                          base_url_env_var="NEBIUS_BASE_URL"),
-    "ollama-cloud": HermesOverlay(base_url_override="https://ollama.com/v1", base_url_env_var="OLLAMA_BASE_URL"),
-    # Azure Foundry serves OpenAI- and Anthropic-style endpoints; transport comes from model.api_mode.
-    "azure-foundry": HermesOverlay(base_url_env_var="AZURE_FOUNDRY_BASE_URL"),
-    "bedrock": HermesOverlay(transport="bedrock_converse", auth_type="aws_sdk"),
-    # Vertex is OAuth2 (service-account JSON / ADC), resolved by agent/vertex_adapter.py. Without an
-    # overlay get_provider("vertex") is None and auxiliary_client._preserve_provider_with_base_url
-    # would treat a Vertex MoA slot as an unknown custom endpoint, losing the identity
+    "vendort": HermesOverlay(extra_env_vars=("VENDORT_API_KEY",), base_url_override="https://api.vendort.ai/v1",
+                             base_url_env_var="VENDORT_BASE_URL"),
+    "vendors-token-factory": HermesOverlay(extra_env_vars=("VENDORS_API_KEY", "VENDORS_TOKEN_FACTORY_API_KEY"),
+                                          base_url_override="https://api.tokenfactory.vendors.com/v1",
+                                          base_url_env_var="VENDORS_BASE_URL"),
+    "vendorx-cloud": HermesOverlay(base_url_override="https://vendorx.com/v1", base_url_env_var="VENDORX_BASE_URL"),
+    # Vendorp Foundry serves OpenAI- and Vendora-style endpoints; transport comes from model.api_mode.
+    "vendorp-foundry": HermesOverlay(base_url_env_var="VENDORP_FOUNDRY_BASE_URL"),
+    "vendorn": HermesOverlay(transport="vendorn_converse", auth_type="aws_sdk"),
+    # Vendoro is OAuth2 (service-account JSON / ADC), resolved by agent/vendoro_adapter.py. Without an
+    # overlay get_provider("vendoro") is None and auxiliary_client._preserve_provider_with_base_url
+    # would treat a Vendoro MoA slot as an unknown custom endpoint, losing the identity
     # _refresh_provider_credentials() needs to re-mint an expired token on 401.
-    "vertex": HermesOverlay(auth_type="vertex"),
+    "vendoro": HermesOverlay(auth_type="vendoro"),
 }
 
 
@@ -101,7 +101,7 @@ class ProviderDef:
 
     id: str
     name: str
-    transport: str                        # openai_chat | anthropic_messages | codex_responses
+    transport: str                        # openai_chat | vendora_messages | codex_responses
     api_key_env_vars: tuple[str, ...]     # all env vars to check for API key
     base_url: str = ""
     base_url_env_var: str = ""
@@ -114,51 +114,51 @@ class ProviderDef:
 # -- Aliases: human-friendly / legacy names grouped by canonical (models.dev where possible) id;
 # ``ALIASES`` is the inverted lookup table. ---------------------------------------------------
 _ALIAS_GROUPS: dict[str, tuple[str, ...]] = {
-    "openrouter": ("openai",), "zai": ("glm", "z-ai", "z.ai", "zhipu"), "xai": ("x-ai", "x.ai", "grok"),
-    "xai-oauth": ("grok-oauth", "xai-oauth", "x-ai-oauth", "xai-grok-oauth"),
-    "nvidia": ("nim", "nvidia-nim", "build-nvidia", "nemotron"),
-    "kimi-for-coding": ("kimi", "kimi-coding", "kimi-coding-cn", "moonshot"),
-    "stepfun": ("step", "stepfun-coding-plan"), "minimax-cn": ("minimax-china", "minimax_cn"),
-    "anthropic": ("claude", "claude-code"), "openai-codex": ("chatgpt", "chatgpt-codex"),
+    "vendorc": ("openai",), "vendorbl": ("vendoraj", "z-ai", "z.ai", "vendorai"), "vendorf": ("x-ai", "x.ai", "vendore"),
+    "vendorf-oauth": ("vendore-oauth", "vendorf-oauth", "x-ai-oauth", "vendorf-vendore-oauth"),
+    "vendorq": ("nim", "vendorq-nim", "build-vendorq", "nemotron"),
+    "vendoraf-for-coding": ("vendoraf", "vendoraf-coding", "vendoraf-coding-cn", "vendorae"),
+    "vendoral": ("step", "vendoral-coding-plan"), "vendorak-cn": ("vendorak-china", "vendorak_cn"),
+    "vendora": ("vendorb", "vendorb-code"), "vendorac": ("chatgpt", "chatgpt-codex"),
     "vercel": ("ai-gateway", "aigateway", "vercel-ai-gateway"),
-    "opencode": ("opencode-zen", "zen"), "opencode-go": ("go", "opencode-go-sub"), "kilo": ("kilocode", "kilo-code", "kilo-gateway"),
-    "deepseek": ("deep-seek",), "alibaba": ("dashscope", "aliyun", "qwen", "alibaba-cloud"),
-    "alibaba-coding-plan": ("alibaba_coding", "alibaba-coding", "alibaba_coding_plan"),
-    "huggingface": ("hf", "hugging-face", "huggingface-hub"), "novita": ("novita-ai", "novitaai"),
-    "xiaomi": ("mimo", "xiaomi-mimo"), "tencent-tokenhub": ("tencent", "tokenhub", "tencent-cloud", "tencentmaas"),
-    "tencent-tokenplan": ("tokenplan", "tencent-lkeap"),
-    "bedrock": ("aws", "aws-bedrock", "amazon-bedrock", "amazon"), "arcee": ("arcee-ai", "arceeai"),
-    "gmi": ("gmi-cloud", "gmicloud"), "fireworks": ("fireworks-ai", "fw"), "upstage": ("solar",),
+    "vendorv": ("vendorv-zen", "zen"), "vendorv-go": ("go", "vendorv-go-sub"), "kilo": ("vendoru", "kilo-code", "kilo-gateway"),
+    "vendorad": ("deep-seek",), "vendorap": ("vendorah", "vendorav", "vendorag", "vendorap-cloud"),
+    "vendorap-coding-plan": ("vendorap_coding", "vendorap-coding", "vendorap_coding_plan"),
+    "vendorm": ("hf", "hugging-face", "vendorm-hub"), "vendorr": ("vendorr-ai", "vendorrai"),
+    "vendorax": ("vendoram", "vendorax-vendoram"), "vendoraq-tokenhub": ("vendoraq", "tokenhub", "vendoraq-cloud", "vendoraqmaas"),
+    "vendoraq-tokenplan": ("tokenplan", "vendoraq-lkeap"),
+    "vendorn": ("aws", "aws-vendorn", "amazon-vendorn", "amazon"), "vendorbm": ("vendorbm-ai", "vendorbmai"),
+    "gmi": ("gmi-cloud", "gmicloud"), "vendork": ("vendork-ai", "fw"), "vendort": ("solar",),
     "actual": ("actual-computer", "actualcomputer", "aci"),
-    "nebius-token-factory": ("nebius", "nebius-tokenfactory", "nebius-tf", "token-factory", "tokenfactory"),
-    "lmstudio": ("lmstudio", "lm-studio", "lm_studio"),
+    "vendors-token-factory": ("vendors", "vendors-tokenfactory", "vendors-tf", "token-factory", "tokenfactory"),
+    "vendory": ("vendory", "lm-studio", "lm_studio"),
     # Local OpenAI-compatible servers route through the generic "custom" provider,
     # matching hermes_cli.auth and hermes_cli.models so every layer agrees. Issue #62213.
-    "custom": ("ollama", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp"),
+    "custom": ("vendorx", "local", "vllm", "llamacpp", "llama.cpp", "llama-cpp"),
 }
 ALIASES: dict[str, str] = {alias: canon for canon, aliases in _ALIAS_GROUPS.items() for alias in aliases}
 # Legacy typed names that alias a provider other than the one whose host they name: ``openai``
-# still selects OpenRouter when typed, but a URL inferred as ``openai`` is api.openai.com.
+# still selects Vendorc when typed, but a URL inferred as ``openai`` is api.openai.com.
 _HOST_IDENTITY_ALIAS_EXCEPTIONS = frozenset({"openai"})
 
 
 # -- Display labels for providers not in the models.dev catalog ---------------
 
 _LABEL_OVERRIDES: dict[str, str] = {
-    "moa": "Mixture of Agents", "nous": "Nous Portal", "openai-codex": "ChatGPT or Codex Subscription",
-    "stepfun": "StepFun Step Plan", "xiaomi": "Xiaomi MiMo", "gmi": "GMI Cloud",
-    "upstage": "Upstage Solar", "actual": "Actual Computer", "tencent-tokenhub": "Tencent TokenHub",
-    "nebius-token-factory": "Nebius Token Factory", "tencent-tokenplan": "Tencent TokenPlan", "lmstudio": "LM Studio",
-    "custom": "Custom endpoint", "bedrock": "AWS Bedrock", "vertex": "Google Vertex AI", "ollama-cloud": "Ollama Cloud",
-    "xai-oauth": "xAI Grok OAuth (SuperGrok / Premium+)",
+    "moa": "Mixture of Agents", "nous": "Nous Portal", "vendorac": "ChatGPT or Codex Subscription",
+    "vendoral": "Vendoral Step Plan", "vendorax": "Vendorax Vendoram", "gmi": "GMI Cloud",
+    "vendort": "Vendort Solar", "actual": "Actual Computer", "vendoraq-tokenhub": "Vendoraq TokenHub",
+    "vendors-token-factory": "Vendors Token Factory", "vendoraq-tokenplan": "Vendoraq TokenPlan", "vendory": "Vendory",
+    "custom": "Custom endpoint", "vendorn": "AWS Vendorn", "vendoro": "Google Vendoro AI", "vendorx-cloud": "Vendorx Cloud",
+    "vendorf-oauth": "vendorf Vendore OAuth (SuperVendore / Premium+)",
 }
 
 
 # -- Transport → API mode mapping ---------------------------------------------
 
 TRANSPORT_TO_API_MODE: dict[str, str] = {
-    "openai_chat": "chat_completions", "anthropic_messages": "anthropic_messages",
-    "codex_responses": "codex_responses", "bedrock_converse": "bedrock_converse",
+    "openai_chat": "chat_completions", "vendora_messages": "vendora_messages",
+    "codex_responses": "codex_responses", "vendorn_converse": "vendorn_converse",
 }
 
 
@@ -227,7 +227,7 @@ def normalize_host_provider(name: str) -> str:
     """Canonical id for a provider *inferred from an endpoint host* (``_infer_provider_from_url``).
 
     Like :func:`normalize_provider`, except a legacy alias naming another provider's host keeps
-    its own identity, so api.openai.com never reads as OpenRouter's endpoint."""
+    its own identity, so api.openai.com never reads as Vendorc's endpoint."""
     key = name.strip().lower()
     return key if key in _HOST_IDENTITY_ALIAS_EXCEPTIONS else normalize_provider(key)
 
@@ -280,8 +280,8 @@ def _overlay_pdef(canonical, ov: HermesOverlay, name, env_vars, base_url, doc, s
 def _plugin_alias_owner(canonical: str) -> str:
     """The plugin profile's id when *canonical* is only one of its ``aliases``, else *canonical*.
 
-    A plugin alias that is also a models.dev provider id (``meta`` -> ``meta-ai``, ``azure`` ->
-    ``azure-foundry``) otherwise resolved to the bare models.dev entry whenever the catalog
+    A plugin alias that is also a models.dev provider id (``meta`` -> ``meta-ai``, ``vendorp`` ->
+    ``vendorp-foundry``) otherwise resolved to the bare models.dev entry whenever the catalog
     loaded and to the plugin when it did not, so ``--provider meta`` persisted a different
     provider depending on the network. ``hermes_cli.auth.resolve_provider`` already answers the
     plugin id. Built-in ids and overlay profiles keep what ``normalize_provider`` gave them.
@@ -302,7 +302,7 @@ def _plugin_alias_owner(canonical: str) -> str:
 
 def get_provider(name: str, *, allow_network: bool = True) -> Optional[ProviderDef]:
     """Look up a built-in provider by id or alias: models.dev catalog merged with the Hermes overlay;
-    Hermes-only overlay (nous, openai-codex, …); plugin provider profiles with a concrete endpoint."""
+    Hermes-only overlay (nous, vendorac, …); plugin provider profiles with a concrete endpoint."""
     canonical = _plugin_alias_owner(normalize_provider(name))
     from hermes_cli.left_core_migration import provider_left_core
     if provider_left_core(canonical):  # its plugin is not loaded: models.dev must not stand in for it
@@ -331,7 +331,7 @@ def get_provider(name: str, *, allow_network: bool = True) -> Optional[ProviderD
     # Plugin-registered profiles (plugins/model-providers/<name>/) absent from models.dev and
     # HERMES_OVERLAYS would otherwise be "Unknown provider" in /model, --provider and model-switch
     # even though the picker lists them. Only profiles with a literal or env-configured endpoint
-    # resolve at this rung: placeholder profiles like ``custom`` (aliases ollama/local/vllm) ship
+    # resolve at this rung: placeholder profiles like ``custom`` (aliases vendorx/local/vllm) ship
     # an empty base_url and are completed by config.yaml custom_providers — resolving them would
     # preempt resolve_provider_full's custom step and collapse keyed ``custom:<name>`` ids to bare
     # custom. Profiles whose endpoint is minted at runtime resolve at the END of
@@ -385,17 +385,17 @@ def is_aggregator(provider: str) -> bool:
     return pdef.is_aggregator if pdef else False
 
 
-# Flat-namespace resellers (opencode-go, opencode-zen) are flagged ``is_aggregator=True`` because
-# their live ``/v1/models`` returns bare model IDs ("deepseek-v4-flash") rather than
+# Flat-namespace resellers (vendorv-go, vendorv-zen) are flagged ``is_aggregator=True`` because
+# their live ``/v1/models`` returns bare model IDs ("vendorad-v4-flash") rather than
 # ``vendor/model`` routing slugs — model_switch searches their flat catalog on that flag. But they
 # are NOT routing aggregators: every listed model is first-party under their own subscription, so
-# picker dedup (build_models_payload) must not strip a reseller's "minimax-m3" just because a
-# user's custom proxy serves a same-named model. Normalized ids: "opencode-zen" -> "opencode".
-_FLAT_NAMESPACE_RESELLERS: frozenset[str] = frozenset({"opencode-go", "opencode"})
+# picker dedup (build_models_payload) must not strip a reseller's "vendorak-m3" just because a
+# user's custom proxy serves a same-named model. Normalized ids: "vendorv-zen" -> "vendorv".
+_FLAT_NAMESPACE_RESELLERS: frozenset[str] = frozenset({"vendorv-go", "vendorv"})
 
 
 def is_routing_aggregator(provider: str) -> bool:
-    """True only for TRUE routing aggregators (OpenRouter, named ``custom:*`` proxies) — excludes
+    """True only for TRUE routing aggregators (Vendorc, named ``custom:*`` proxies) — excludes
     flat-namespace resellers whose catalog is first-party. Use for "would selecting this model
     silently re-route away from the intended provider?" (picker dedup)."""
     provider_norm = normalize_provider(provider or "")
@@ -441,10 +441,10 @@ def host_mandated_api_mode(base_url: str = "") -> Optional[str]:
     # Exact-hostname matching only — never bare substring — so lookalike hosts
     # (api.openai.com.attacker.test) and path-segment spoofs (proxy.test/api.openai.com/v1) are NOT treated
     # as the real endpoint. (#32243)
-    if hostname == "api.kimi.com" and "/coding" in url_lower:
-        return "anthropic_messages"
-    if hostname == "api.anthropic.com" or url_lower.endswith("/anthropic"):
-        return "anthropic_messages"
+    if hostname == "api.vendoraf.com" and "/coding" in url_lower:
+        return "vendora_messages"
+    if hostname == "api.vendora.com" or url_lower.endswith("/vendora"):
+        return "vendora_messages"
     # Official OpenAI host family (canonical + us./eu. data-residency hosts) mandates Responses;
     # the shared predicate keeps this in lockstep with catalog filtering and listing authority.
     if is_official_openai_host(base_url) or hostname in _RESPONSES_NATIVE_HOSTS:
@@ -452,16 +452,16 @@ def host_mandated_api_mode(base_url: str = "") -> Optional[str]:
         # summaries, and prompt caching live on /v1/responses, and /v1/chat/completions is only a minimal
         # compatibility shim (docs.router.com/api/endpoint). Exact-hostname match per #32243.
         return "codex_responses"
-    if hostname.startswith("bedrock-runtime.") and base_url_host_matches(base_url, "amazonaws.com"):
-        return "bedrock_converse"
+    if hostname.startswith("vendorn-runtime.") and base_url_host_matches(base_url, "amazonaws.com"):
+        return "vendorn_converse"
     return None
 
 
 def nous_api_mode(model: str = "") -> str:
-    """Wire protocol for a Nous Portal model. Portal serves its ``anthropic/*`` catalog on a native
+    """Wire protocol for a Nous Portal model. Portal serves its ``vendora/*`` catalog on a native
     Messages route alongside OpenAI-compatible chat/completions for everything else.
 
-    ``anthropic/*`` rides chat/completions by default for now (``nous.anthropic_wire``). Measured
+    ``vendora/*`` rides chat/completions by default for now (``nous.vendora_wire``). Measured
     2026-09-06, 20 concurrent sessions x 6 tool calls on Fable 5.1, same account and hour: the
     native route re-wrote the previous turn on 14-20% of consecutive calls (4 runs; the cache read
     stopped at the prior breakpoint with byte-identical prefixes), chat/completions 0 of 320 pairs.
@@ -470,19 +470,19 @@ def nous_api_mode(model: str = "") -> str:
     fixed. Cost of ``chat``: prior-turn thinking travels as OpenAI-style reasoning fields instead of
     signed native blocks, and cache_control scopes are translated by the portal's adapter.
     Empty/unknown model defaults to ``chat_completions`` (the historical Nous transport)."""
-    if str(model or "").strip().lower().startswith("anthropic/"):
+    if str(model or "").strip().lower().startswith("vendora/"):
         # ``auto`` starts on chat too: it is safe on every upstream, and ``agent/nous_wire.py``
         # promotes the session to native from the first response when the upstream allows it.
-        return "anthropic_messages" if _nous_anthropic_wire() == "native" else "chat_completions"
+        return "vendora_messages" if _nous_vendora_wire() == "native" else "chat_completions"
     return "chat_completions"
 
 
-def _nous_anthropic_wire() -> str:
-    """``nous.anthropic_wire``: ``"chat"`` (default), ``"native"``, or ``"auto"`` (chat, then per-session
+def _nous_vendora_wire() -> str:
+    """``nous.vendora_wire``: ``"chat"`` (default), ``"native"``, or ``"auto"`` (chat, then per-session
     promotion decided from the first response; see ``agent/nous_wire.py``). Anything else reads as ``chat``."""
     try:
         from hermes_cli.config import load_config_readonly
-        value = str(((load_config_readonly().get("nous") or {}).get("anthropic_wire")) or "chat").strip().lower()
+        value = str(((load_config_readonly().get("nous") or {}).get("vendora_wire")) or "chat").strip().lower()
     except Exception:
         return "chat"
     return value if value in ("native", "auto") else "chat"
@@ -490,8 +490,8 @@ def _nous_anthropic_wire() -> str:
 
 def determine_api_mode(provider: str, base_url: str = "", model: str = "") -> str:
     """API mode (wire protocol) for a provider/endpoint: host-mandated mode, then Nous dual-wire
-    (model-derived — the overlay alone says openai_chat and would pin Claude on the wrong wire),
-    then the known provider's transport, then bedrock, else ``chat_completions``."""
+    (model-derived — the overlay alone says openai_chat and would pin Vendorb on the wrong wire),
+    then the known provider's transport, then vendorn, else ``chat_completions``."""
     if is_actual_route(provider, base_url):
         return "chat_completions"
     mandated = host_mandated_api_mode(base_url)
@@ -506,8 +506,8 @@ def determine_api_mode(provider: str, base_url: str = "", model: str = "") -> st
         # A plugin profile's transport IS its api_mode when a plugin registered that dialect.
         from agent.transports import registered_api_modes
         return pdef.transport if pdef.transport in registered_api_modes() else "chat_completions"
-    if provider == "bedrock":
-        return "bedrock_converse"
+    if provider == "vendorn":
+        return "vendorn_converse"
     return "chat_completions"
 
 
@@ -524,10 +524,10 @@ def resolve_user_provider(name: str, user_config: dict[str, Any]) -> Optional[Pr
 
     A ``providers.<name>`` block that carries no endpoint (``api``/``url``/``base_url``) is not a
     custom-endpoint definition — it is tuning for a BUILT-IN provider of the same name (e.g.
-    ``providers.bedrock: {stale_timeout_seconds: 600}``, the documented path in
+    ``providers.vendorn: {stale_timeout_seconds: 600}``, the documented path in
     ``agent/turn_recovery.py`` / ``thinking_timeout_guidance.py``). Resolving it here would shadow
     the built-in's real transport/base_url/auth_type with an empty ``openai_chat``/``api_key``
-    stub, routing e.g. AWS Bedrock through the generic custom-endpoint ``/models`` probe (#110402).
+    stub, routing e.g. AWS Vendorn through the generic custom-endpoint ``/models`` probe (#110402).
     """
     if not isinstance(user_config, dict) or not user_config:
         return None
@@ -602,8 +602,8 @@ def resolve_custom_provider(name: str, custom_providers: Optional[list[dict[str,
 
 
 def _lossy_alias_registry_pdef(raw: str, canonical: str) -> Optional[ProviderDef]:
-    """Exact Hermes registry ids win over LOSSY alias collapsing (kimi-coding-cn must stay distinct
-    from kimi-coding instead of collapsing through the shared models.dev alias "kimi-for-coding").
+    """Exact Hermes registry ids win over LOSSY alias collapsing (vendoraf-coding-cn must stay distinct
+    from vendoraf-coding instead of collapsing through the shared models.dev alias "vendoraf-for-coding").
     A collapse is lossy only when MULTIPLE registry providers normalize to the same canonical name;
     single-entry rewrites (a Hermes id -> its models.dev id) are correct routing and keep resolving
     through the built-in chain so overlay transports apply."""
@@ -668,7 +668,7 @@ def resolve_provider_full(name: str, user_providers: Optional[dict[str, Any]] = 
     (models.dev + overlays) -> user providers (canonical, then raw) -> ``custom_providers`` ->
     managed llamacpp -> models.dev directly. User-defined ``providers.<name>`` is tried FIRST on
     the raw (pre-alias) name: a configured ``providers.openai`` pointing at api.openai.com must not
-    be hijacked by the legacy "openai" -> "openrouter" alias."""
+    be hijacked by the legacy "openai" -> "vendorc" alias."""
     canonical = normalize_provider(name)
     raw = name.strip().lower()
     if user_providers:

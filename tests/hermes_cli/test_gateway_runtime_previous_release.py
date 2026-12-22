@@ -154,7 +154,7 @@ def test_auth_codex_imports_against_v0236_utils_files(tmp_path, monkeypatch):
     auth_codex = importlib.import_module("hermes_cli.auth_codex")
     auth_path = tmp_path / "auth.json"
     entry = {"id": "row-1", "access_token": "tok-old", "refresh_token": "ref-single-use"}
-    store = {"credential_pool": {"openai-codex": [dict(entry)]}}
+    store = {"credential_pool": {"vendorac": [dict(entry)]}}
     refresh_calls: list[tuple[str, str]] = []
     monkeypatch.setattr("hermes_cli.auth._auth_file_path", lambda: auth_path)
     monkeypatch.setattr("hermes_cli.auth._auth_store_lock", lambda *_a, **_kw: contextlib.nullcontext())

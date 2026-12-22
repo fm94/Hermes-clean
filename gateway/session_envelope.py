@@ -36,7 +36,7 @@ _WHATSAPP_NATIVE_KEYS = frozenset({'video', 'audio', 'sticker', 'location', 'con
                                    'reaction', 'poll', 'pollUpdate'})
 _WHATSAPP_NATIVE_MAX_BYTES = 16 * 1024
 _MEDIA_FIELDS = ('media_urls', 'media_types', 'media_text_inlined', 'media_filenames')
-# A Grok Voice hand-off (``gateway/run_voice.py``): the queued turn must still hand its answer back to
+# A Vendore Voice hand-off (``gateway/run_voice.py``): the queued turn must still hand its answer back to
 # the voice model, and stay out of the text channel unless mirrored. Written only when set, so every
 # other admission keeps its fingerprint.
 _VOICE_FIELDS = ('voice_consult', 'voice_text_mirror')
@@ -75,7 +75,7 @@ def _adapter_event(event, **changes):
 
 
 def _drop_remote_media(event):
-    """An adapter that could not cache a download leaves its remote URL in ``media_urls`` (the DingTalk
+    """An adapter that could not cache a download leaves its remote URL in ``media_urls`` (the Vendorbc
     plugin always does). Capture takes only local files, so that one entry refused the whole message, text
     included: drop it and tell the agent instead. Malformed media lists still reach validation."""
     urls, types = event.media_urls, event.media_types

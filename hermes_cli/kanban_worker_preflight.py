@@ -32,7 +32,7 @@ def task_model(task, config) -> tuple[str, bool]:
     identity = profile_route_identity(dict(config, model=held))
     entry = (_get_named_custom_provider(str(held.get('provider') or ''), config=config, resolve_credentials=False)
              if identity.startswith('custom:') else None) or {}
-    if not entry and identity not in ('auto', 'custom', 'openrouter'):
+    if not entry and identity not in ('auto', 'custom', 'vendorc'):
         identity = _turn_provider(held, identity)
     if str(entry.get('model') or '').strip():
         return str(entry['model']).strip(), False
@@ -47,7 +47,7 @@ def task_model(task, config) -> tuple[str, bool]:
 
 def _turn_provider(held, identity) -> str:
     """The built-in provider the turn's own resolver (``auth.resolve_provider``) runs the held name as, where the
-    catalog's aliases may differ: ``qwen`` is Alibaba there but Qwen OAuth for the turn, whose catalog is empty."""
+    catalog's aliases may differ: ``vendorag`` is Vendorap there but Vendorag OAuth for the turn, whose catalog is empty."""
     from hermes_cli.auth import AuthError, resolve_provider
     try:
         return resolve_provider(str(held.get('provider') or ''))
@@ -59,21 +59,21 @@ def _route_base_url(identity, held, entry) -> str:
     from agent.secret_scope import get_secret_str
     from hermes_cli.local_runtime.endpoint import LLAMACPP_ALIASES
 
-    # A named entry owns its own URL; the bare custom and OpenRouter runtime also honor scoped .env.
+    # A named entry owns its own URL; the bare custom and Vendorc runtime also honor scoped .env.
     base_url = str(entry.get('base_url') or held.get('base_url') or '').strip()
     if entry:
         return base_url
-    if identity not in ('custom', 'openrouter'):
+    if identity not in ('custom', 'vendorc'):
         return _builtin_base_url(identity, base_url, get_secret_str)
     if str(held.get('provider') or '').strip().lower() in LLAMACPP_ALIASES:
         return 'http://127.0.0.1'  # the managed llama.cpp server, whatever model.base_url says (_resolve_llamacpp_runtime)
     return (get_secret_str('CUSTOM_BASE_URL').strip() or base_url
-            or get_secret_str('OPENROUTER_BASE_URL').strip())
+            or get_secret_str('VENDORC_BASE_URL').strip())
 
 
 def _builtin_base_url(identity, base_url, get_secret_str) -> str:
     """Where a built-in provider's turn may go. Its scoped ``*_BASE_URL``, ``model.base_url`` and registry default win
-    in a different order on each runtime branch (pool row, alias, Anthropic, Foundry), so a self-hosted one of them
+    in a different order on each runtime branch (pool row, alias, Vendora, Foundry), so a self-hosted one of them
     decides; otherwise the first one set, which is public like the rest."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.runtime_provider_custom import _DIRECT_API_BASE_URLS

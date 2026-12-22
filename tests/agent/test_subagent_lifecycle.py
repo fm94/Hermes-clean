@@ -255,7 +255,7 @@ def routing_lifecycle(lifecycle, monkeypatch):
     build = Mock(wraps=_build_child_agent)
     config = Mock(return_value={})
     resolve = Mock(return_value={
-        "provider": "openrouter", "model": "runtime-model",
+        "provider": "vendorc", "model": "runtime-model",
         "base_url": "https://route.example/v1", "api_key": "fixture-key",
         "api_mode": "chat_completions", "request_overrides": {"temperature": 0.2},
     })
@@ -267,19 +267,19 @@ def routing_lifecycle(lifecycle, monkeypatch):
 
 def test_routing_delegation_provider_bundle(routing_lifecycle):
     service, build, config, resolve = routing_lifecycle
-    config.return_value = {"provider": "openrouter", "model": "delegated-model"}
+    config.return_value = {"provider": "vendorc", "model": "delegated-model"}
     handle = service.launch(SubagentLaunchRequest(goal="route"))
     assert service.wait(handle, timeout_seconds=2).state is SubagentState.SUCCEEDED
     kwargs = build.call_args.kwargs
     assert kwargs["model"] == "delegated-model"
-    assert kwargs["override_provider"] == "openrouter"
+    assert kwargs["override_provider"] == "vendorc"
     assert kwargs["override_base_url"] == "https://route.example/v1"
     assert kwargs["override_api_key"] == "fixture-key"
     assert kwargs["override_api_mode"] == "chat_completions"
     assert kwargs["override_request_overrides"] == {"temperature": 0.2}
     assert kwargs["override_acp_command"] is None
     assert kwargs["override_acp_args"] == []
-    resolve.assert_called_once_with(requested="openrouter", target_model="delegated-model", explicit_api_key=None, explicit_base_url=None)
+    resolve.assert_called_once_with(requested="vendorc", target_model="delegated-model", explicit_api_key=None, explicit_base_url=None)
     handle = service.launch(SubagentLaunchRequest(goal="route", model="request-model"))
     assert service.wait(handle, timeout_seconds=2).state is SubagentState.SUCCEEDED
     assert build.call_args.kwargs["model"] == "request-model"
@@ -293,26 +293,26 @@ def test_routing_request_provider_wins_without_mixing_bundles(routing_lifecycle,
     config.return_value = {
         "provider": "nous", "model": "delegated-model",
         "base_url": "https://delegation.example/v1", "api_key": "delegation-fixture-key",
-        "api_mode": "anthropic_messages", "command": "delegation-command",
+        "api_mode": "vendora_messages", "command": "delegation-command",
         "request_overrides": {"temperature": 0.9},
     }
-    request = SubagentLaunchRequest(goal="route", provider="openrouter", model="m")
+    request = SubagentLaunchRequest(goal="route", provider="vendorc", model="m")
     request = decode(encode(request)) if wire else request
     if wire:
-        assert request["provider"] == "openrouter"
+        assert request["provider"] == "vendorc"
     handle = service.launch(request)
     assert service.wait(handle, timeout_seconds=2).state is SubagentState.SUCCEEDED
     kwargs = build.call_args.kwargs
     assert kwargs["model"] == "m"
-    assert kwargs["override_provider"] == "openrouter"
+    assert kwargs["override_provider"] == "vendorc"
     assert kwargs["override_base_url"] == "https://route.example/v1"
     assert kwargs["override_api_key"] == "fixture-key"
     assert kwargs["override_api_mode"] == "chat_completions"
     assert kwargs["override_request_overrides"] == {"temperature": 0.2}
     assert kwargs["override_acp_command"] is None
     assert kwargs["override_acp_args"] == []
-    assert kwargs["routing_cfg"] == {"provider": "openrouter", "model": "m"}
-    resolve.assert_called_once_with(requested="openrouter", target_model="m", explicit_api_key=None, explicit_base_url=None)
+    assert kwargs["routing_cfg"] == {"provider": "vendorc", "model": "m"}
+    resolve.assert_called_once_with(requested="vendorc", target_model="m", explicit_api_key=None, explicit_base_url=None)
 
 
 @pytest.mark.parametrize("per_launch", [False, True])

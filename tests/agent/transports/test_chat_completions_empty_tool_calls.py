@@ -1,6 +1,6 @@
 """Tests for empty / null ``tool_calls`` stripping in ChatCompletionsTransport.
 
-Strict OpenAI-compatible providers (onerouter / Qwen, DeepSeek v4) reject an
+Strict OpenAI-compatible providers (onerouter / Vendorag, Vendorad v4) reject an
 assistant message carrying ``tool_calls: []`` (or ``null``) with HTTP 400
 "Empty tool_calls is not supported in message."  The pre-API sanitizer in
 ``agent_runtime_helpers.sanitize_api_messages`` already drops these on the

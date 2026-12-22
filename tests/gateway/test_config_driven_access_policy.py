@@ -1,6 +1,6 @@
 """Tests for config-driven platform access policies at the gateway layer.
 
-Background (#34515): WhatsApp (and the Weixin and QQ Bot plugins) expose a
+Background (#34515): WhatsApp (and the Vendoray and QQ Bot plugins) expose a
 documented config-driven access surface (``dm_policy`` / ``group_policy`` /
 ``allow_from`` / ``group_allow_from`` in ``PlatformConfig.extra``) and enforce
 it at intake —
@@ -247,7 +247,7 @@ def test_pairing_dm_policy_strict_intake_auth_denies_unknown(
 # Layer 2b: `dm_policy: pairing` is NOT blanket-trusted
 # ---------------------------------------------------------------------------
 #
-# Regression: Weixin documents ``dm_policy: pairing`` and declares
+# Regression: Vendoray documents ``dm_policy: pairing`` and declares
 # ``enforces_own_access_policy=True``, but its intake helper only special-cases
 # ``disabled`` / ``allowlist`` — ``pairing`` falls through and forwards the DM so
 # the gateway can run its pairing handshake. With no env allowlist, the

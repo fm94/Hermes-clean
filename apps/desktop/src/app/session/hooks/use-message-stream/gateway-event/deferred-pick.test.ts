@@ -46,7 +46,7 @@ describe('handleDeferredPickEvent', () => {
 
   it.each(['Revoked', undefined])('reconnects the refused provider on a deferred pick with detail %s', detail => {
     const { ctx } = context({ operation: 'model', status: 'refused', reason: 'provider_reauth_required',
-      detail, field: 'nous', provider: 'openrouter' },
+      detail, field: 'nous', provider: 'vendorc' },
     { event: { connectionId: 'remote', profile: 'beta', type: 'session.updated' } })
     handleDeferredPickEvent(ctx)
     const toast = notify.mock.lastCall?.[0]
@@ -65,13 +65,13 @@ describe('handleDeferredPickEvent', () => {
     setCurrentModelTransient('picked')
     setCurrentProviderTransient('custom')
 
-    const { ctx, states } = context({ model: 'frozen', operation: 'model', provider: 'openrouter',
+    const { ctx, states } = context({ model: 'frozen', operation: 'model', provider: 'vendorc',
       reason: 'model_resolution_failed', session_id: 's', status: 'refused', target_model: 'picked' })
 
     expect(handleDeferredPickEvent(ctx)).toBe(true)
     expect(notifyError).toHaveBeenCalledWith(expect.objectContaining({ message: 'model_resolution_failed' }), 'Model switch failed')
-    expect(states.s).toMatchObject({ model: 'frozen', provider: 'openrouter' })
-    expect([$currentModel.get(), $currentProvider.get()]).toEqual(['frozen', 'openrouter'])
+    expect(states.s).toMatchObject({ model: 'frozen', provider: 'vendorc' })
+    expect([$currentModel.get(), $currentProvider.get()]).toEqual(['frozen', 'vendorc'])
   })
 
   it('asks for a guarded next-turn pick instead of dropping it', () => {
@@ -93,15 +93,15 @@ describe('handleDeferredPickEvent', () => {
     setCurrentProviderTransient('custom')
     surfaceModelSwitchConfirm.mockResolvedValueOnce(false)
 
-    const { ctx, states } = context({ committed_model: 'frozen', committed_provider: 'openrouter', confirm: 'token',
+    const { ctx, states } = context({ committed_model: 'frozen', committed_provider: 'vendorc', confirm: 'token',
       operation: 'model', payload: { model: 'guarded', provider: 'custom' }, session_id: 's',
       status: 'confirmation_required', target_model: 'guarded' })
 
     states.s = { model: 'guarded', provider: 'custom' }
     expect(handleDeferredPickEvent(ctx)).toBe(true)
     await vi.waitFor(() => expect($currentModel.get()).toBe('frozen'))
-    expect($currentProvider.get()).toBe('openrouter')
-    expect(states.s).toMatchObject({ model: 'frozen', provider: 'openrouter' })
+    expect($currentProvider.get()).toBe('vendorc')
+    expect(states.s).toMatchObject({ model: 'frozen', provider: 'vendorc' })
   })
 
   it('a decline never rewinds a newer pick or another session', async () => {
@@ -123,7 +123,7 @@ describe('handleDeferredPickEvent', () => {
     setCurrentModelTransient('picked')
     setCurrentProviderTransient('custom')
 
-    const { ctx, states } = context({ model: 'other-profile-model', operation: 'model', provider: 'openrouter',
+    const { ctx, states } = context({ model: 'other-profile-model', operation: 'model', provider: 'vendorc',
       reason: 'model_resolution_failed', session_id: 's', status: 'refused', target_model: 'picked' },
     { event: { payload: {}, profile: 'other', session_id: 's', type: 'session.updated' }, fromActiveSource: () => false })
 

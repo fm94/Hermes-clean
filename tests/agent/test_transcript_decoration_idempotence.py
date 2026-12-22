@@ -1,9 +1,9 @@
 """Idempotence law for transcript decoration passes: f(f(x)) == f(x).
 
-Pins bug #90971 (fixed in PR #91350): ``apply_anthropic_cache_control`` was
+Pins bug #90971 (fixed in PR #91350): ``apply_vendora_cache_control`` was
 non-idempotent on pre-decorated input — the negative-slice / tool-budget
 interplay stacked a fifth ``cache_control`` marker onto messages a prior
-pass had already decorated, reproducing Anthropic's ``cache_control can only
+pass had already decorated, reproducing Vendora's ``cache_control can only
 be specified up to 4 times`` HTTP 400 mid-conversation.
 
 Behavior contracts pinned here (complementing, not duplicating,
@@ -13,7 +13,7 @@ layout convergence and caller non-mutation):
 1. IDEMPOTENCE — for every realistic transcript shape x, the serialized form
    of f(f(x)) is byte-identical to f(x).
 2. BUDGET — the total decoration count after any number of passes never
-   exceeds Anthropic's 4-breakpoint budget.
+   exceeds Vendora's 4-breakpoint budget.
 
 Shapes include the #90971 regression input (already-decorated transcripts)
 plus dict-content and list-content messages, tool blocks, and mixed forms.
@@ -26,11 +26,11 @@ import pytest
 
 from agent.prompt_caching import (
     _count_cache_markers,
-    apply_anthropic_cache_control,
+    apply_vendora_cache_control,
 )
 
 MARKER = {"type": "ephemeral"}
-BUDGET = 4  # Anthropic's hard cap on cache_control breakpoints
+BUDGET = 4  # Vendora's hard cap on cache_control breakpoints
 
 
 def _canon(messages):
@@ -129,7 +129,7 @@ SHAPES = [
 VARIANTS = [
     pytest.param({}, id="default"),
     pytest.param({"static_system_prefix": "STATIC_PREFIX"}, id="split-system"),
-    pytest.param({"native_anthropic": True}, id="native-anthropic"),
+    pytest.param({"native_vendora": True}, id="native-vendora"),
     pytest.param({"cache_ttl": "1h",
                   "static_system_prefix": "STATIC_PREFIX"}, id="1h-ttl"),
 ]
@@ -141,8 +141,8 @@ class TestDecorationIdempotenceLaw:
     @pytest.mark.parametrize("kwargs", VARIANTS)
     @pytest.mark.parametrize("make", SHAPES)
     def test_double_apply_is_byte_identical(self, make, kwargs):
-        once = apply_anthropic_cache_control(make(), **kwargs)
-        twice = apply_anthropic_cache_control(
+        once = apply_vendora_cache_control(make(), **kwargs)
+        twice = apply_vendora_cache_control(
             copy.deepcopy(once), **kwargs)
         assert _canon(twice) == _canon(once), (
             "decoration pass is not idempotent: f(f(x)) != f(x)"
@@ -151,11 +151,11 @@ class TestDecorationIdempotenceLaw:
     @pytest.mark.parametrize("kwargs", VARIANTS)
     @pytest.mark.parametrize("make", SHAPES)
     def test_budget_never_exceeded_across_passes(self, make, kwargs):
-        """No pass — first, second, or fifth — may exceed Anthropic's
+        """No pass — first, second, or fifth — may exceed Vendora's
         4-breakpoint budget, even when the input was already decorated."""
         msgs = make()
         for round_no in range(1, 6):
-            msgs = apply_anthropic_cache_control(msgs, **kwargs)
+            msgs = apply_vendora_cache_control(msgs, **kwargs)
             count = _count_cache_markers(msgs, [])
             assert count <= BUDGET, (
                 f"round {round_no}: {count} cache_control markers exceed the "
@@ -167,7 +167,7 @@ class TestDecorationIdempotenceLaw:
         markers PLUS fresh ones. Every marker in the output is one the
         current pass placed — total exactly within budget, and no message
         carries more than one marker at both levels."""
-        out = apply_anthropic_cache_control(
+        out = apply_vendora_cache_control(
             _predecorated_transcript(), static_system_prefix="STATIC_PREFIX")
         assert _count_cache_markers(out, []) <= BUDGET
         for msg in out:

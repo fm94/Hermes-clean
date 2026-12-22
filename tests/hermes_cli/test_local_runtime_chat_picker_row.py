@@ -33,7 +33,7 @@ def test_chat_picker_lists_the_same_local_row_as_the_desktop_payload(hermes_home
     from hermes_cli.inventory import build_models_payload, load_picker_context
     from hermes_cli.providers import resolve_provider_full
 
-    _stage(hermes_home, "Qwen3-4B-Instruct-2507-UD-Q8_K_XL", "Local-Model-X")
+    _stage(hermes_home, "Vendorag3-4B-Instruct-2507-UD-Q8_K_XL", "Local-Model-X")
     rows = {r["slug"]: r for r in _picker()}
     assert "llamacpp" in rows, f"chat picker omitted the local runtime row: {sorted(rows)}"
     desktop = {r["slug"]: r for r in build_models_payload(

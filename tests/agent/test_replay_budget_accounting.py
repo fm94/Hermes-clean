@@ -2,8 +2,8 @@
 
 Generic thinking fields (``reasoning`` / ``reasoning_content`` + the
 ``reasoning_details`` text charge) are replayed for at most the NEWEST
-assistant turn on every transport — Anthropic strips all-but-newest at
-convert time, Bedrock never replays thinking, strict chat-completions
+assistant turn on every transport — Vendora strips all-but-newest at
+convert time, Vendorn never replays thinking, strict chat-completions
 providers reject or one-space-pad the field. Charging them on every message
 spent 19-24% of the tail budget on bytes that never reach the wire.
 
@@ -129,7 +129,7 @@ class TestTailCutBehavior:
         from agent.context_compressor import ContextCompressor
 
         cc = ContextCompressor(
-            model="claude-opus-5",
+            model="vendorb-opus-5",
             quiet_mode=True,
             config_context_length=200_000,
         )

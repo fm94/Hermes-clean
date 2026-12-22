@@ -102,8 +102,8 @@ def merge_endpoint_seed(dst_cfg: dict, seed: dict, *, claimed: frozenset[str] | 
     different skip rules (URL validation, ``enabled``, keyed-first), so only removing every
     same-identity entry guarantees each of them lands on the inherited endpoint. A URL-less tuning
     seed (``providers.custom``) claims no identity and replaces only its own key. Dropped entries
-    include URL-less or disabled ones sharing a name (e.g. ``providers.openrouter`` tuning under a
-    custom endpoint named OpenRouter); this only runs for a new profile without a model.
+    include URL-less or disabled ones sharing a name (e.g. ``providers.vendorc`` tuning under a
+    custom endpoint named Vendorc); this only runs for a new profile without a model.
 
     *claimed*: identities captured in the source scope (:func:`prepare_inherited_endpoint_seed`);
     the seed is then never re-resolved here, where a different .env could hide a collision."""

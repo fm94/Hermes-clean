@@ -1,7 +1,7 @@
 """Media-input operations for the FAL video backend: edit a source clip (``video_url``) and
 drive a talking avatar from speech (``audio_url`` + ``image_url``).
 
-A family opts in with ``video_input`` / ``audio_input`` specs (see ``GROK_EDIT`` / ``INFINITALK``).
+A family opts in with ``video_input`` / ``audio_input`` specs (see ``VENDORE_EDIT`` / ``INFINITALK``).
 Each spec names its endpoint, the tool params it honours and their bounds; the tool layer reads
 the same spec through ``capabilities()`` to advertise and refuse params, and this module builds
 the strict payload the endpoint (and the Nous gateway's per-endpoint schema) accepts.
@@ -21,10 +21,10 @@ from agent.video_gen_provider import prepare_media_batch
 
 logger = logging.getLogger(__name__)
 
-# xai/grok-imagine-video/edit-video: FAL resizes the source to <= 854x480 and truncates it to
+# vendorf/vendore-imagine-video/edit-video: FAL resizes the source to <= 854x480 and truncates it to
 # 8 s; output follows the source's length. Schema: prompt + video_url required, resolution enum.
-GROK_EDIT: dict[str, Any] = {
-    "kind": "video", "operation": "edit", "endpoint": "xai/grok-imagine-video/edit-video",
+VENDORE_EDIT: dict[str, Any] = {
+    "kind": "video", "operation": "edit", "endpoint": "vendorf/vendore-imagine-video/edit-video",
     "params": ("resolution",), "resolutions": ("auto", "480p", "720p"), "default_resolution": "auto", "max_source_seconds": 8,
     "note": ("edit a clip: pass `video_url` (the first 8 s are used, resized to 480p) and describe the edit in `prompt`; "
              "the output keeps the source's length and framing"),

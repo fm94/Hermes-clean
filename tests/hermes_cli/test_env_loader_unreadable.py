@@ -125,10 +125,10 @@ def test_reload_keeps_known_keys_when_user_env_is_unreadable(monkeypatch):
 def test_reload_still_removes_keys_a_readable_env_dropped(monkeypatch):
     from hermes_cli.config import get_env_path, reload_env
 
-    get_env_path().write_text("ANTHROPIC_API_KEY=from-file\n", encoding="utf-8")
+    get_env_path().write_text("VENDORA_API_KEY=from-file\n", encoding="utf-8")
     monkeypatch.setenv("OPENAI_API_KEY", "stale")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "stale")
+    monkeypatch.setenv("VENDORA_API_KEY", "stale")
 
     assert reload_env() == 2
     assert "OPENAI_API_KEY" not in os.environ
-    assert os.environ["ANTHROPIC_API_KEY"] == "from-file"
+    assert os.environ["VENDORA_API_KEY"] == "from-file"

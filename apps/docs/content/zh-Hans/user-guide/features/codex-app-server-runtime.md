@@ -5,7 +5,7 @@ sidebar_label: Codex App-Server 运行时
 
 # Codex App-Server 运行时
 
-Hermes 可以选择将 `openai/*` 和 `openai-codex/*` 的轮次交由 [Codex CLI app-server](https://github.com/openai/codex) 处理，而不是运行自己的工具循环。启用后，终端命令、文件编辑、沙箱隔离以及 MCP 工具调用均在 Codex 的运行时内执行——Hermes 成为其外层 shell（会话数据库、斜杠命令、gateway、记忆与技能审查）。
+Hermes 可以选择将 `openai/*` 和 `vendorac/*` 的轮次交由 [Codex CLI app-server](https://github.com/openai/codex) 处理，而不是运行自己的工具循环。启用后，终端命令、文件编辑、沙箱隔离以及 MCP 工具调用均在 Codex 的运行时内执行——Hermes 成为其外层 shell（会话数据库、斜杠命令、gateway、记忆与技能审查）。
 
 此功能**仅限手动启用**。除非你主动切换该标志，否则 Hermes 的默认行为不变。Hermes 不会自动将你路由到此运行时。
 
@@ -29,7 +29,7 @@ Hermes 可以选择将 `openai/*` 和 `openai-codex/*` 的轮次交由 [Codex CL
 - **`apply_patch`** — 以 Codex 的 patch 格式应用结构化的多文件差异。模型将此工具用于非简单的代码编辑（添加函数、跨文件重构）；单次写入仍可使用 shell heredoc。
 - **`update_plan`** — Codex 的内部待办/计划跟踪器。等同于 Hermes 的 `todo` 工具，但完全在 Codex 运行时内部管理。
 - **`view_image`** — 将本地图像文件加载到对话中，使模型能够查看它。
-- **`web_search`** — 配置后 Codex 拥有自己的内置网络搜索。Hermes 也通过下方的回调暴露 `web_search`（基于 Firecrawl）；模型会选择其偏好的那个。
+- **`web_search`** — 配置后 Codex 拥有自己的内置网络搜索。Hermes 也通过下方的回调暴露 `web_search`（基于 Vendoraa）；模型会选择其偏好的那个。
 
 因此，**任何你通过终端完成的操作——读/写/搜索/查找/运行——Codex 都能原生处理**。沙箱配置文件（启用运行时时默认为 `:workspace`）控制可写范围。
 
@@ -55,7 +55,7 @@ Hermes 可以选择将 `openai/*` 和 `openai-codex/*` 的轮次交由 [Codex CL
 
 Hermes 将自身注册为 MCP server，以便 Codex 能够回调获取 Codex 自身未内置的工具。通过回调可用的工具：
 
-- **`web_search`** / **`web_extract`** — 基于 Firecrawl；对于结构化内容，通常比直接抓取更干净。
+- **`web_search`** / **`web_extract`** — 基于 Vendoraa；对于结构化内容，通常比直接抓取更干净。
 - **`vision_analyze`** — 调用独立的视觉模型检查图像（与 Codex 的 `view_image` 不同，后者是将图像加载到对话中）。
 - **`image_generate`** — 通过 Hermes 的 image_gen 插件链生成图像。
 - **`skill_view` / `skills_list`** — 读取 Hermes 的技能库。
@@ -116,7 +116,7 @@ Kanban 工具通过分发器设置的 `HERMES_KANBAN_TASK` 环境变量进行访
 | Codex `update_plan`（运行时内待办） | — | 是（Codex 内置） |
 | Codex `view_image`（将图像加载到对话） | — | 是（Codex 内置） |
 | Codex 沙箱（seatbelt/landlock，配置文件） | — | 是（Codex 内置） |
-| ChatGPT 订阅认证 | — | 是（通过 `openai-codex` 提供商） |
+| ChatGPT 订阅认证 | — | 是（通过 `vendorac` 提供商） |
 | 原生 Codex 插件（Linear、GitHub 等） | — | 是（自动迁移） |
 | 用户 MCP server | 是 | 是（自动迁移到 Codex） |
 | 记忆 + 技能审查（后台） | 是 | 是（通过事件投影） |
@@ -196,7 +196,7 @@ Hermes 的后台自我改进在计数器达到阈值时触发：
 | 技能触发（`_iters_since_skill >= _skill_nudge_interval`） | 在循环结束后计算 | 在 Codex 轮次结束后计算 |
 | `_spawn_background_review(messages_snapshot=..., review_memory=..., review_skills=...)` | 任一触发器触发时调用 | 任一触发器触发时以相同方式调用 |
 
-一个细节：审查分叉本身需要调用 Hermes 的 agent 循环工具（`memory`、`skill_manage`），这需要 Hermes 自身的分发。因此，当父 agent 处于 `codex_app_server` 时，审查分叉会**降级为 `codex_responses`**——相同的 OAuth 凭据，相同的 `openai-codex` 提供商，但直接与 OpenAI 的 Responses API 通信，使 Hermes 拥有循环控制权，agent 循环工具得以正常工作。这对用户不可见。
+一个细节：审查分叉本身需要调用 Hermes 的 agent 循环工具（`memory`、`skill_manage`），这需要 Hermes 自身的分发。因此，当父 agent 处于 `codex_app_server` 时，审查分叉会**降级为 `codex_responses`**——相同的 OAuth 凭据，相同的 `vendorac` 提供商，但直接与 OpenAI 的 Responses API 通信，使 Hermes 拥有循环控制权，agent 循环工具得以正常工作。这对用户不可见。
 
 最终效果：启用 Codex 运行时后，你的记忆 + 技能提示计数器与之前完全一样持续触发。
 
@@ -241,7 +241,7 @@ default_permissions = ":read-only"
 
 ## 辅助任务与 ChatGPT 订阅 token 消耗
 
-当此运行时与 `openai-codex` 提供商一起开启时，**辅助任务（标题生成、上下文压缩、视觉自动检测、后台自我改进审查分叉）默认也会通过你的 ChatGPT 订阅流转**，因为 Hermes 的辅助客户端在没有设置每任务覆盖时使用主提供商/模型。
+当此运行时与 `vendorac` 提供商一起开启时，**辅助任务（标题生成、上下文压缩、视觉自动检测、后台自我改进审查分叉）默认也会通过你的 ChatGPT 订阅流转**，因为 Hermes 的辅助客户端在没有设置每任务覆盖时使用主提供商/模型。
 
 这并非 `codex_app_server` 特有——现有的 `codex_responses` 路径也是如此——但在这里更为明显，因为你是在明确选择订阅计费。
 
@@ -250,17 +250,17 @@ default_permissions = ":read-only"
 ```yaml
 auxiliary:
   title_generation:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
   compression:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
   vision:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
   goal_judge:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
 ```
 
 自我改进审查分叉通过 `_current_main_runtime()` 继承主运行时，Hermes 会自动将其从 `codex_app_server` 降级为 `codex_responses`（以便分叉能够实际调用 `memory` 和 `skill_manage`——Hermes 自身的 agent 循环工具）。除非你已将辅助任务路由到其他地方，否则该分叉仍使用你的订阅认证。
@@ -381,7 +381,7 @@ tool_timeout_sec = 600.0
 - 拒绝/取消路径
 - 开关切换循环
 - 记忆和技能提示计数器（已通过集成测试实时验证）
-- 通过 Codex 使用 Hermes web_search（已实时验证："OpenAI Codex CLI – Getting Started" 端到端返回结果）
+- 通过 Codex 使用 Hermes web_search（已实时验证："Vendorac CLI – Getting Started" 端到端返回结果）
 
 已知限制：
 

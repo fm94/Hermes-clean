@@ -1,0 +1,7 @@
+name: web-vendorf
+version: 1.0.0
+description: "vendorf Web Search — search the web via Vendore's agentic web_search tool (Responses API). Requires vendorf Vendore OAuth (via `hermes auth`) or VENDORF_API_KEY (https://x.ai)."
+author: NousResearch
+kind: backend
+provides_web_providers:
+  - vendorf

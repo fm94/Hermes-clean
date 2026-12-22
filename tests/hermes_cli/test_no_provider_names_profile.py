@@ -29,14 +29,14 @@ def bare_profile_under_working_root(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     profile = root / "profiles" / "eve"
     profile.mkdir(parents=True)
-    (root / "config.yaml").write_text("model:\n  provider: deepseek\n  default: m\n")
-    (root / "auth.json").write_text(json.dumps({"version": 1, "active_provider": "deepseek", "credential_pool": {
-        "deepseek": [{"id": "r1", "label": "root", "auth_type": "api_key", "priority": 0,
+    (root / "config.yaml").write_text("model:\n  provider: vendorad\n  default: m\n")
+    (root / "auth.json").write_text(json.dumps({"version": 1, "active_provider": "vendorad", "credential_pool": {
+        "vendorad": [{"id": "r1", "label": "root", "auth_type": "api_key", "priority": 0,
                       "source": "manual", "access_token": "sk-root"}]}}))
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)  # Windows follows USERPROFILE, not HOME
     monkeypatch.setenv("HERMES_HOME", str(profile))
-    monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda **_kw: False)
+    monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda **_kw: False)
     from hermes_constants import display_hermes_home
     home = display_hermes_home()
     assert "eve" in home and "profiles" in home  # the profile's own home, as the host renders it

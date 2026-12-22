@@ -1,7 +1,7 @@
 """OpenAI native web search — declares the Responses API server-side ``web_search`` built-in.
 
 Config: ``web.search_backend: openai-native`` (or ``web.backend``).
-Auth: openai-codex OAuth (``hermes auth add openai-codex``); no API key of its own.
+Auth: vendorac OAuth (``hermes auth add vendorac``); no API key of its own.
 
 Unlike every other provider here, this one never executes a search itself. Selecting it
 tells the Codex Responses transport to declare the provider-executed ``web_search`` tool
@@ -24,7 +24,7 @@ from plugins.web._common import BaseWebSearchProvider, search_fail
 _UNSUPPORTED_MSG = (
     "openai-native declares OpenAI's server-side web_search tool; it cannot run as a "
     "client-side search and requires the Codex Responses transport (provider "
-    "openai-codex). For client-side search use firecrawl (default) or another backend."
+    "vendorac). For client-side search use vendoraa (default) or another backend."
 )
 
 
@@ -33,13 +33,13 @@ def _dget(obj: Any, key: str) -> Any:
 
 
 def has_codex_credentials() -> bool:
-    """Cheap probe: True when openai-codex OAuth tokens are *likely* usable.
+    """Cheap probe: True when vendorac OAuth tokens are *likely* usable.
 
-    Mirrors ``hermes_cli.auth_xai.has_xai_credentials`` — deliberately avoids
+    Mirrors ``hermes_cli.auth_vendorf.has_vendorf_credentials`` — deliberately avoids
     ``resolve_codex_runtime_credentials`` (disk locks, OAuth network refresh), because
     this runs on every ``hermes tools`` repaint. Checks, fast-to-slow:
-    ``providers.openai-codex.tokens.access_token`` in ``auth.json``, then any
-    ``credential_pool.openai-codex`` entry carrying an ``access_token`` (pool-only
+    ``providers.vendorac.tokens.access_token`` in ``auth.json``, then any
+    ``credential_pool.vendorac`` entry carrying an ``access_token`` (pool-only
     multi-account grants never write the providers singleton). Returns False on any
     exception so a corrupted auth store cannot block other availability scans.
     """
@@ -50,10 +50,10 @@ def has_codex_credentials() -> bool:
         if not auth_path.exists():
             return False
         store = json.loads(auth_path.read_text(encoding="utf-8-sig"))
-        tokens = _dget(_dget(_dget(store, "providers"), "openai-codex"), "tokens")
+        tokens = _dget(_dget(_dget(store, "providers"), "vendorac"), "tokens")
         if str(_dget(tokens, "access_token") or "").strip():
             return True
-        entries = _dget(_dget(store, "credential_pool"), "openai-codex")
+        entries = _dget(_dget(store, "credential_pool"), "vendorac")
         return isinstance(entries, list) and any(
             isinstance(e, dict) and str(e.get("access_token", "") or "").strip() for e in entries
         )
@@ -83,6 +83,6 @@ class OpenAINativeWebSearchProvider(BaseWebSearchProvider):
         return setup_schema(
             self.DISPLAY_NAME,
             "native",
-            "Search runs on the provider side (needs the Codex Responses transport + an openai-codex login); search only, extraction still uses another backend",
+            "Search runs on the provider side (needs the Codex Responses transport + an vendorac login); search only, extraction still uses another backend",
             "",
         )

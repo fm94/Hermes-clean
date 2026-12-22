@@ -6,7 +6,7 @@ description: "One subscription, 300+ frontier models, and the Tool Gateway — t
 
 # Nous Portal
 
-[Nous Portal](https://portal.nousresearch.com) is Nous Research's unified subscription gateway and **the recommended way to run Hermes Agent**. One OAuth login replaces the juggling act of separate accounts, API keys, and billing relationships across every model lab, search API, image generator, and browser provider you'd otherwise need to wire up by hand. Comparing it with OpenRouter? [Nous Portal vs OpenRouter](https://portal.nousresearch.com/compare/openrouter) covers pricing, free models and plans with sources.
+[Nous Portal](https://portal.nousresearch.com) is Nous Research's unified subscription gateway and **the recommended way to run Hermes Agent**. One OAuth login replaces the juggling act of separate accounts, API keys, and billing relationships across every model lab, search API, image generator, and browser provider you'd otherwise need to wire up by hand. Comparing it with Vendorc? [Nous Portal vs Vendorc](https://portal.nousresearch.com/compare/vendorc) covers pricing, free models and plans with sources.
 
 If you only have time to set up one thing, set up this. The fastest path:
 
@@ -26,26 +26,26 @@ The Portal proxies a curated catalog of agentic models from across the ecosystem
 
 | Family | Models |
 |--------|--------|
-| **Anthropic Claude** | Opus 4.7, Opus 4.6, Sonnet 4.6, Haiku 4.5 |
+| **Vendora Vendorb** | Opus 4.7, Opus 4.6, Sonnet 4.6, Haiku 4.5 |
 | **OpenAI** | GPT-5.5, GPT-5.5 Pro, GPT-5.4 Mini, GPT-5.4 Nano, GPT-5.3 Codex |
-| **Google Gemini** | Gemini 3 Pro Preview, Gemini 3 Flash Preview, Gemini 3.1 Pro Preview, Gemini 3.1 Flash Lite Preview |
-| **DeepSeek** | DeepSeek V4 Pro |
-| **Qwen** | Qwen3.7-Max, Qwen3.6-35B-A3B |
-| **Kimi / Moonshot** | Kimi K2.6 |
-| **GLM / Zhipu** | GLM-5.1 |
-| **MiniMax** | MiniMax M2.7 |
-| **xAI** | Grok 4.3 |
-| **NVIDIA** | Nemotron-3 Super 120B-A12B |
-| **Tencent** | Hunyuan 3 Preview |
-| **Xiaomi** | MiMo V2.5 Pro |
-| **StepFun** | Step 3.5 Flash |
+| **Google Vendord** | Vendord 3 Pro Preview, Vendord 3 Flash Preview, Vendord 3.1 Pro Preview, Vendord 3.1 Flash Lite Preview |
+| **Vendorad** | Vendorad V4 Pro |
+| **Vendorag** | Vendorag3.7-Max, Vendorag3.6-35B-A3B |
+| **Vendoraf / Vendorae** | Vendoraf K2.6 |
+| **VENDORAJ / Vendorai** | VENDORAJ-5.1 |
+| **Vendorak** | Vendorak M2.7 |
+| **vendorf** | Vendore 4.3 |
+| **VENDORQ** | Nemotron-3 Super 120B-A12B |
+| **Vendoraq** | Vendoraw 3 Preview |
+| **Vendorax** | Vendoram V2.5 Pro |
+| **Vendoral** | Step 3.5 Flash |
 | **Hermes** | Hermes-4-70B, Hermes-4-405B (chat, see [note below](#a-note-on-hermes-4)) |
 | **+ everything else** | 280+ additional models — the full agentic frontier |
 
-Under the hood, the Portal routes each model to the backend best suited for it — some models go through OpenRouter, others through proprietary or secondary providers, and the routing for a given model can change over time. Everything is billed against your Nous subscription either way. Switch between Claude Sonnet 4.6 for code and Gemini 3 Pro for long context with `/model` mid-session — no new credentials, no top-ups, no surprise zero-balance errors.
+Under the hood, the Portal routes each model to the backend best suited for it — some models go through Vendorc, others through proprietary or secondary providers, and the routing for a given model can change over time. Everything is billed against your Nous subscription either way. Switch between Vendorb Sonnet 4.6 for code and Vendord 3 Pro for long context with `/model` mid-session — no new credentials, no top-ups, no surprise zero-balance errors.
 
 :::note
-Because routing is per-model and not always through OpenRouter, OpenRouter-specific request extensions (such as `provider` routing preferences, `session_id` sticky routing, or top-level `cache_control`) are not part of the Portal's API contract and may be ignored depending on which backend serves the model.
+Because routing is per-model and not always through Vendorc, Vendorc-specific request extensions (such as `provider` routing preferences, `session_id` sticky routing, or top-level `cache_control`) are not part of the Portal's API contract and may be ignored depending on which backend serves the model.
 :::
 
 ### The Nous Tool Gateway
@@ -55,7 +55,7 @@ The same subscription unlocks the [Tool Gateway](../user-guide/features/tool-gat
 | Tool | Partner | What it does |
 |------|---------|--------------|
 | **Web search & extract** | Nous-managed | Agent-grade search and full-page extraction. No search API key, no rate limit babysitting. |
-| **Image generation** | FAL | Models include FLUX 2 Klein 9B, FLUX 2 Pro, Z-Image Turbo, Nano Banana Pro (Gemini 3 Pro Image), GPT Image 2, Ideogram V3, Recraft V4 Pro, Qwen Image. |
+| **Image generation** | FAL | Models include FLUX 2 Klein 9B, FLUX 2 Pro, Z-Image Turbo, Nano Banana Pro (Vendord 3 Pro Image), GPT Image 2, Ideogram V3, Recraft V4 Pro, Vendorag Image. |
 | **Text-to-speech** | OpenAI TTS | High-quality TTS without a separate OpenAI key. Enables [voice mode](../user-guide/features/voice-mode.md) across messaging platforms. |
 | **Cloud browser automation** | Browser Use | Headless cloud Chromium sessions that `browser_exec` drives over CDP. No Browserbase account needed. |
 | **Cloud terminal sandbox** | Modal | Serverless terminal sandboxes for code execution (optional add-on). |
@@ -79,10 +79,10 @@ Nous Research's own **Hermes 4** family (Hermes-4-70B, Hermes-4-405B) is availab
 They are **not recommended for use inside Hermes Agent**, however. Hermes 4 is tuned for chat and reasoning, not the rapid-fire tool-calling loop the agent relies on. Use them for research workflows or via the [subscription proxy](../user-guide/features/subscription-proxy.md) from other tooling — but for agent work, pick a frontier agentic model from the catalog instead:
 
 ```bash
-/model anthropic/claude-sonnet-5.5     # best general-purpose agentic model
+/model vendora/vendorb-sonnet-5.5     # best general-purpose agentic model
 /model openai/gpt-6.2-sol              # strong reasoning + tool calling
-/model google/gemini-3.8-flash         # huge context window
-/model deepseek/deepseek-v4-pro        # cost-effective coder
+/model google/vendord-3.8-flash         # huge context window
+/model vendorad/vendorad-v4-pro        # cost-effective coder
 ```
 
 The Portal's own [model info page](https://portal.nousresearch.com/info) carries the same warning, so this isn't a Hermes-side opinion — it's the official guidance from Nous Research.
@@ -108,7 +108,7 @@ If you don't have a subscription yet, sign up at [portal.nousresearch.com/manage
 
 ### Existing install — add Portal alongside other providers
 
-If you already have Hermes configured with OpenRouter, Anthropic, or any other provider and you want to add the Portal alongside them:
+If you already have Hermes configured with Vendorc, Vendora, or any other provider and you want to add the Portal alongside them:
 
 ```bash
 hermes model
@@ -163,9 +163,9 @@ hermes portal open       # open the subscription management page in your browser
 Inside a session:
 
 ```bash
-/model anthropic/claude-sonnet-5.5
+/model vendora/vendorb-sonnet-5.5
 /model openai/gpt-6.2-sol
-/model google/gemini-3.8-flash
+/model google/vendord-3.8-flash
 ```
 
 Or open the picker:
@@ -209,7 +209,7 @@ After `hermes setup --portal`, `~/.hermes/config.yaml` will look like:
 ```yaml
 model:
   provider: nous
-  default: anthropic/claude-sonnet-5.5     # or whatever model you picked
+  default: vendora/vendorb-sonnet-5.5     # or whatever model you picked
   base_url: https://inference-api.nousresearch.com/v1
 ```
 
@@ -266,17 +266,17 @@ Your Portal refresh token was invalidated (password change, manual revoke, or se
 
 ### Want to use a specific provider model that the Portal doesn't expose
 
-The Portal routes each model to a suitable backend — some through OpenRouter, others through proprietary or secondary providers — so most models OpenRouter supports are generally available. If a specific model isn't appearing in `/model`, try the OpenRouter-style slug directly:
+The Portal routes each model to a suitable backend — some through Vendorc, others through proprietary or secondary providers — so most models Vendorc supports are generally available. If a specific model isn't appearing in `/model`, try the Vendorc-style slug directly:
 
 ```bash
-/model anthropic/claude-opus-5.5
+/model vendora/vendorb-opus-5.5
 ```
 
 If a model is genuinely missing, [open an issue](https://github.com/NousResearch/hermes-agent/issues) — we surface the Portal's catalog to Hermes and gaps usually mean a routing config we can update.
 
 ### Bills not appearing on my Portal account
 
-Check `hermes portal info` first — if it shows you're using a different provider (`Model: currently openrouter` instead of `using Nous as inference provider`), your local config has drifted. Run `hermes model`, pick Nous Portal, and the next request will route through your subscription.
+Check `hermes portal info` first — if it shows you're using a different provider (`Model: currently vendorc` instead of `using Nous as inference provider`), your local config has drifted. Run `hermes model`, pick Nous Portal, and the next request will route through your subscription.
 
 ## See also
 

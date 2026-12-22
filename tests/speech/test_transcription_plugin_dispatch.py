@@ -88,16 +88,16 @@ def sample_audio_file(tmp_path):
 
 class TestPluginDispatch:
     def test_registered_plugin_called(self):
-        provider = _FakeProvider(name="openrouter")
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
 
         result = transcription_tools._dispatch_to_plugin_provider(
-            "/tmp/audio.mp3", "openrouter",
+            "/tmp/audio.mp3", "vendorc",
         )
         assert result is not None
         assert result["success"] is True
         assert result["transcript"] == "fake transcript"
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
         assert provider.last_call is not None
         assert provider.last_call["file_path"] == "/tmp/audio.mp3"
 
@@ -114,16 +114,16 @@ class TestPluginDispatch:
         """If a plugin forgets to set ``provider`` in its result, the
         dispatcher stamps it from the registered name."""
         provider = _FakeProvider(
-            name="openrouter",
+            name="vendorc",
             result={"success": True, "transcript": "hi"},  # no provider key
         )
         transcription_registry.register_provider(provider)
 
         result = transcription_tools._dispatch_to_plugin_provider(
-            "/tmp/audio.mp3", "openrouter",
+            "/tmp/audio.mp3", "vendorc",
         )
         assert result is not None
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
 
 
 # ---------------------------------------------------------------------------
@@ -141,39 +141,39 @@ class TestTranscribeAudioE2E:
 
     def test_unknown_name_with_plugin_dispatches(self, sample_audio_file):
         from unittest.mock import patch
-        provider = _FakeProvider(name="openrouter")
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
 
-        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "openrouter"}), \
+        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "vendorc"}), \
              patch("speech.transcription.transcriber.is_stt_enabled", return_value=True), \
-             patch("speech.transcription.transcriber._get_provider", return_value="openrouter"):
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorc"):
             result = transcription_tools.transcribe_audio(sample_audio_file)
 
         assert result["success"] is True
         assert result["transcript"] == "fake transcript"
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
 
 
     def test_builtin_name_does_not_consult_plugin_registry(self, sample_audio_file):
         """Even if a plugin's name collides with a built-in (which the
         registry blocks, but defense in depth matters), transcribe_audio
-        with provider='groq' goes through the legacy elif chain, never
+        with provider='vendorh' goes through the legacy elif chain, never
         the plugin dispatcher."""
         from unittest.mock import patch
-        # Register a plugin that WOULD respond to 'openrouter' — but
-        # we're asking for 'groq', so it shouldn't be called.
-        provider = _FakeProvider(name="openrouter")
+        # Register a plugin that WOULD respond to 'vendorc' — but
+        # we're asking for 'vendorh', so it shouldn't be called.
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
 
-        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "groq"}), \
-             patch("speech.transcription.transcriber._get_provider", return_value="groq"), \
-             patch("speech.transcription.transcriber._transcribe_groq",
-                   return_value={"success": True, "transcript": "from groq", "provider": "groq"}) as mock_groq:
+        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "vendorh"}), \
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorh"), \
+             patch("speech.transcription.transcriber._transcribe_vendorh",
+                   return_value={"success": True, "transcript": "from vendorh", "provider": "vendorh"}) as mock_vendorh:
             result = transcription_tools.transcribe_audio(sample_audio_file)
 
-        assert result["provider"] == "groq"
-        assert result["transcript"] == "from groq"
-        mock_groq.assert_called_once()
+        assert result["provider"] == "vendorh"
+        assert result["transcript"] == "from vendorh"
+        mock_vendorh.assert_called_once()
         # Plugin was never called
         assert provider.last_call is None
 
@@ -181,7 +181,7 @@ class TestTranscribeAudioE2E:
         """Over the upload cap with no way to fit it (ffmpeg missing) -> refused, plugin untouched."""
         from unittest.mock import patch
 
-        provider = _FakeProvider(name="openrouter")
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
         audio_path = tmp_path / "oversized.mp3"
         with audio_path.open("wb") as audio_file:
@@ -189,9 +189,9 @@ class TestTranscribeAudioE2E:
             audio_file.seek(MAX_FILE_SIZE)
             audio_file.write(b"\0")
 
-        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "openrouter"}), \
+        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "vendorc"}), \
              patch("speech.transcription.transcriber.is_stt_enabled", return_value=True), \
-             patch("speech.transcription.transcriber._get_provider", return_value="openrouter"), \
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorc"), \
              patch("speech.transcription.chunking._find_ffmpeg_binary", return_value=None):
             result = transcription_tools.transcribe_audio(str(audio_path))
 
@@ -216,11 +216,11 @@ class TestAvailabilityGate:
     """
 
     def test_unavailable_plugin_returns_envelope_not_none(self):
-        provider = _FakeProvider(name="openrouter", available=False)
+        provider = _FakeProvider(name="vendorc", available=False)
         transcription_registry.register_provider(provider)
 
         result = transcription_tools._dispatch_to_plugin_provider(
-            "/tmp/audio.mp3", "openrouter",
+            "/tmp/audio.mp3", "vendorc",
         )
         assert result is not None, (
             "Unavailable plugin must return an envelope, not None — "
@@ -228,24 +228,24 @@ class TestAvailabilityGate:
             "even though the user explicitly opted into this plugin."
         )
         assert result["success"] is False
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
         assert "not available" in result["error"]
         # Plugin's transcribe MUST NOT have been called
         assert provider.last_call is None
 
 
     def test_unavailable_plugin_at_transcribe_audio_level(self, sample_audio_file):
-        """End-to-end: ``stt.provider: openrouter`` + plugin reports
+        """End-to-end: ``stt.provider: vendorc`` + plugin reports
         unavailable → ``transcribe_audio`` returns the unavailability
         envelope, NOT the generic "No STT provider available" message.
         """
         from unittest.mock import patch
-        provider = _FakeProvider(name="openrouter", available=False)
+        provider = _FakeProvider(name="vendorc", available=False)
         transcription_registry.register_provider(provider)
 
-        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "openrouter"}), \
+        with patch("speech.transcription.transcriber._load_stt_config", return_value={"provider": "vendorc"}), \
              patch("speech.transcription.transcriber.is_stt_enabled", return_value=True), \
-             patch("speech.transcription.transcriber._get_provider", return_value="openrouter"):
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorc"):
             result = transcription_tools.transcribe_audio(sample_audio_file)
 
         assert result["success"] is False
@@ -253,7 +253,7 @@ class TestAvailabilityGate:
         # "No STT provider available" auto-detect-failure message.
         assert "not available" in result["error"]
         assert "No STT provider available" not in result["error"]
-        assert result["provider"] == "openrouter"
+        assert result["provider"] == "vendorc"
 
 
 # ---------------------------------------------------------------------------
@@ -268,19 +268,19 @@ class TestLanguageForwardingFromConfig:
     """
 
     def test_language_read_from_provider_namespaced_config(self, sample_audio_file):
-        """``stt.openrouter.language: ja`` reaches the plugin's
+        """``stt.vendorc.language: ja`` reaches the plugin's
         transcribe() call as language='ja'."""
         from unittest.mock import patch
-        provider = _FakeProvider(name="openrouter")
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
 
         stt_config = {
-            "provider": "openrouter",
-            "openrouter": {"language": "ja"},
+            "provider": "vendorc",
+            "vendorc": {"language": "ja"},
         }
         with patch("speech.transcription.transcriber._load_stt_config", return_value=stt_config), \
              patch("speech.transcription.transcriber.is_stt_enabled", return_value=True), \
-             patch("speech.transcription.transcriber._get_provider", return_value="openrouter"):
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorc"):
             transcription_tools.transcribe_audio(sample_audio_file)
 
         assert provider.last_call is not None
@@ -288,17 +288,17 @@ class TestLanguageForwardingFromConfig:
 
 
     def test_non_dict_provider_namespace_does_not_crash(self, sample_audio_file):
-        """If someone accidentally writes ``stt.openrouter: "foo"`` (a
+        """If someone accidentally writes ``stt.vendorc: "foo"`` (a
         string instead of a dict), we should not crash — treat as
         empty config."""
         from unittest.mock import patch
-        provider = _FakeProvider(name="openrouter")
+        provider = _FakeProvider(name="vendorc")
         transcription_registry.register_provider(provider)
 
-        stt_config = {"provider": "openrouter", "openrouter": "garbage"}
+        stt_config = {"provider": "vendorc", "vendorc": "garbage"}
         with patch("speech.transcription.transcriber._load_stt_config", return_value=stt_config), \
              patch("speech.transcription.transcriber.is_stt_enabled", return_value=True), \
-             patch("speech.transcription.transcriber._get_provider", return_value="openrouter"):
+             patch("speech.transcription.transcriber._get_provider", return_value="vendorc"):
             result = transcription_tools.transcribe_audio(sample_audio_file)
 
         # Should still dispatch successfully (config is just ignored)

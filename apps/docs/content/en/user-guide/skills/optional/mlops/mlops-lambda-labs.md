@@ -122,7 +122,7 @@ All instances come with Lambda Stack pre-installed:
 ```bash
 # Included software
 - Ubuntu 22.04 LTS
-- NVIDIA drivers (latest)
+- VENDORQ drivers (latest)
 - CUDA 12.x
 - cuDNN 8.x
 - NCCL (for multi-GPU)
@@ -136,7 +136,7 @@ All instances come with Lambda Stack pre-installed:
 
 ```bash
 # Check GPU
-nvidia-smi
+vendorq-smi
 
 # Check PyTorch
 python -c "import torch; print(torch.cuda.is_available())"
@@ -435,8 +435,8 @@ torch.save({
 ### Overview
 
 High-performance Slurm clusters with:
-- 16-512 NVIDIA H100 or B200 GPUs
-- NVIDIA Quantum-2 400 Gb/s InfiniBand
+- 16-512 VENDORQ H100 or B200 GPUs
+- VENDORQ Quantum-2 400 Gb/s InfiniBand
 - GPUDirect RDMA at 3200 Gb/s
 - Pre-installed distributed ML stack
 

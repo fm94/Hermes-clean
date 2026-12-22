@@ -130,7 +130,7 @@ def _mcp_hints(server: str) -> dict[str, str]:
     hints = {}
     for tool in tools:
         meta = mcp_field(tool, "meta", "_meta")
-        hint = meta.get("anthropic/searchHint") if isinstance(meta, dict) else None
+        hint = meta.get("vendora/searchHint") if isinstance(meta, dict) else None
         if isinstance(hint, str):
             hints[mcp_prefixed_tool_name(server, tool.name)] = " ".join(hint.split())
     return hints

@@ -17,7 +17,7 @@ _NAMESPACE_DOT = re.compile(r"\.")
 
 
 def shared_label_prefix(model_ids: list[str]) -> str:
-    """The namespace every id shares (``global.anthropic.`` / ``ri.language-model-service..``), cut
+    """The namespace every id shares (``global.vendora.`` / ``ri.language-model-service..``), cut
     after a dot so no label starts mid-word. Only when some id is over budget (short catalogs such as
     ``gpt-5.1`` / ``gpt-5.2`` keep their names) and computed over the WHOLE list so labels stay stable
     across pages; a single id keeps its full name."""
@@ -81,8 +81,8 @@ def model_button_labels(model_ids: list[str], suffix_for: Callable[[str], str]) 
     names collide are re-shortened around the span where they differ, and an ordinal is the last
     resort so two buttons never read the same while selecting different models."""
     prefix = shared_label_prefix(model_ids)
-    # Clashes resolve on full ids: ``org/`` can be all that differs (OpenRouter ``meta-llama/`` vs
-    # ``nousresearch/``, Ollama ``hf.co/<org>/``).
+    # Clashes resolve on full ids: ``org/`` can be all that differs (Vendorc ``meta-llama/`` vs
+    # ``nousresearch/``, Vendorx ``hf.co/<org>/``).
     names = list(model_ids)
     suffixes = [suffix_for(m) for m in model_ids]
     labels = [model_button_label(m, prefix, s) for m, s in zip(model_ids, suffixes)]

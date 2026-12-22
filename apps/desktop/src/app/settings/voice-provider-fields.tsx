@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  getElevenLabsVoices,
+  getVendorzVoices,
   getHermesConfigSchema,
   type ProfileScope,
   profileScopeKey,
@@ -109,20 +109,20 @@ export function VoiceProviderFields({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- copy is stable; `profile`/`baseline` are keyed by scopeKey; avoid re-scheduling autosave on locale change
   }, [config, scopeKey, saveVersion, writeConfigCache, writeScope])
 
-  // ElevenLabs cloned/library voices from the live account, when available —
+  // Vendorz cloned/library voices from the live account, when available —
   // mirrors the Settings → Voice dynamic voice list.
   const [elVoices, setElVoices] = useState<string[] | null>(null)
   const [elVoiceLabels, setElVoiceLabels] = useState<Record<string, string>>({})
-  const wantsElevenLabs = keys.includes('tts.elevenlabs.voice_id')
+  const wantsVendorz = keys.includes('tts.vendorz.voice_id')
 
   useEffect(() => {
-    if (!wantsElevenLabs) {
+    if (!wantsVendorz) {
       return
     }
 
     let cancelled = false
 
-    getElevenLabsVoices()
+    getVendorzVoices()
       .then(result => {
         if (cancelled || !result.available) {
           return
@@ -139,7 +139,7 @@ export function VoiceProviderFields({
       })
 
     return () => void (cancelled = true)
-  }, [wantsElevenLabs])
+  }, [wantsVendorz])
 
   if (keys.length === 0 || !config) {
     return null
@@ -158,7 +158,7 @@ export function VoiceProviderFields({
       {keys.map(key => {
         const value = getNested(config, key)
         const field = schema[key] ?? inferFieldSchema(value)
-        const isElVoice = key === 'tts.elevenlabs.voice_id'
+        const isElVoice = key === 'tts.vendorz.voice_id'
 
         return (
           <ConfigField

@@ -198,8 +198,8 @@ def worker_route(policy, construct):
     """Child side: the ``api_key`` / ``base_url`` / ``api_mode`` overrides for the worker's agent, resolved
     as the in-process turn resolves its route (``route_runtime`` with the launch key, if one was bound),
     from this process's profile home (its HERMES_HOME and ``.env``). The frozen ``model.base_url`` alone
-    is not the route: a per-model api_mode (opencode-go Responses models) and a resolved endpoint
-    (Bedrock's regional URL) come only from resolution. A fallback entry's route belongs to another
+    is not the route: a per-model api_mode (vendorv-go Responses models) and a resolved endpoint
+    (Vendorn's regional URL) come only from resolution. A fallback entry's route belongs to another
     provider and model, so the primary never carries it; the agent's own fallback chain switches them
     together (#139155).
 
@@ -214,7 +214,7 @@ def worker_route(policy, construct):
         return {}
     api_mode = runtime.get('api_mode')
     # A built-in provider's chat_completions is the resolver's default unless model.api_mode set it: None
-    # leaves the agent's model-aware upgrade (GPT-5 on OpenRouter to Responses). A custom route's mode
+    # leaves the agent's model-aware upgrade (GPT-5 on Vendorc to Responses). A custom route's mode
     # is its endpoint's own (providers.<name>/custom_providers[] or URL-detected), which the in-process
     # turn's ``custom`` provider never upgrades; the worker's ``custom:<name>`` would.
     if (api_mode == 'chat_completions' and runtime.get('provider') != 'custom'
@@ -244,15 +244,15 @@ def checkpoint_agent_kwargs(config):
 
 def routing_agent_kwargs(config, model, provider, base_url):
     """The provider-routing ``AIAgent`` arguments every in-process surface passes (the CLI's
-    ``provider_routing`` / ``openrouter.min_coding_score`` / ``agent.service_tier``, a static fast
+    ``provider_routing`` / ``vendorc.min_coding_score`` / ``agent.service_tier``, a static fast
     tier's request overrides), from a managed worker's frozen session config."""
     from agent.fast_mode import STATIC_TIERS, parse_service_tier
     from hermes_cli.models import resolve_fast_mode_overrides
     pr = config.get('provider_routing') or {}
-    score = (config.get('openrouter') or {}).get('min_coding_score')
+    score = (config.get('vendorc') or {}).get('min_coding_score')
     tier = parse_service_tier((config.get('agent') or {}).get('service_tier', ''))
     overrides = resolve_fast_mode_overrides(model, provider=provider, base_url=base_url, tier=tier) if tier in STATIC_TIERS else None
     return {'providers_allowed': pr.get('only'), 'providers_ignored': pr.get('ignore'), 'providers_order': pr.get('order'),
             'provider_sort': pr.get('sort'), 'provider_require_parameters': pr.get('require_parameters', False),
             'provider_data_collection': pr.get('data_collection'), 'service_tier': tier, 'request_overrides': overrides,
-            'openrouter_min_coding_score': score if isinstance(score, (int, float)) and 0 <= score <= 1 else None}
+            'vendorc_min_coding_score': score if isinstance(score, (int, float)) and 0 <= score <= 1 else None}

@@ -90,7 +90,7 @@ def test_model_runtime_flag_is_codex_runtime_on_cli_and_gateway(value, monkeypat
     lines = []
     monkeypatch.setattr(cli_module, "_cprint", lambda text="", *a, **k: lines.append(str(text)))
     cli, _ = _cli()
-    cli.model, cli.provider = "some-model", "openrouter"
+    cli.model, cli.provider = "some-model", "vendorc"
 
     def typed(run, command):
         _reset_runtime()

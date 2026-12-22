@@ -4,7 +4,7 @@
 but the retry/backoff/error interrupt aborts in ``conversation_loop`` ``return``
 early and never reach it — so they persisted a raw ``tool`` tail. The next user
 message then lands as ``... tool → user``, the role-alternation violation that
-makes strict providers (Gemini, Claude) hallucinate a continuation and ignore
+makes strict providers (Vendord, Vendorb) hallucinate a continuation and ignore
 prior context (what the user perceives as "lost context").
 
 The fix routes every interrupt abort through this one shared helper. These tests

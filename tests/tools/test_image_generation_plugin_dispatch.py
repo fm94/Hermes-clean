@@ -122,11 +122,11 @@ class TestPluginDispatch:
         assert fal_calls[0]["upscale"] is True
         assert ig.UPSCALER_MODEL in result["note"] and "Krea Enhance" in result["note"]
 
-    def test_deepinfra_key_alone_does_not_select_image_backend(self, monkeypatch):
-        """DeepInfra chat credentials do not imply consent to image billing."""
+    def test_vendorl_key_alone_does_not_select_image_backend(self, monkeypatch):
+        """Vendorl chat credentials do not imply consent to image billing."""
         from tools import image_generation_tool
 
-        monkeypatch.setenv("DEEPINFRA_API_KEY", "«redacted:sk-…»")
+        monkeypatch.setenv("VENDORL_API_KEY", "«redacted:sk-…»")
         monkeypatch.delenv("FAL_KEY", raising=False)
         monkeypatch.setattr(image_generation_tool, "_read_configured_image_provider", lambda: None)
         assert image_generation_tool._dispatch_to_plugin_provider("a cat", "square") is None

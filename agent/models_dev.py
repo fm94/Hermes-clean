@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from utils import atomic_json_write, atomic_write_text
 
-from hermes_constants import openrouter_variant_base
+from hermes_constants import vendorc_variant_base
 
 import requests
 
@@ -45,7 +45,7 @@ class ModelInfo:
     id: str
     name: str
     family: str
-    provider_id: str        # models.dev provider ID (e.g. "anthropic")
+    provider_id: str        # models.dev provider ID (e.g. "vendora")
     # Capabilities
     reasoning: bool = False
     tool_call: bool = False
@@ -111,26 +111,26 @@ class ModelCapabilities:
 
 # Hermes provider names → models.dev provider IDs
 PROVIDER_TO_MODELS_DEV: dict[str, str] = {
-    "openrouter": "openrouter", "novita": "novita-ai", "anthropic": "anthropic",
-    "openai": "openai", "openai-api": "openai", "openai-codex": "openai", "zai": "zai",
-    "kimi": "kimi-for-coding", "kimi-coding": "kimi-for-coding",
-    "moonshot": "kimi-for-coding", "stepfun": "stepfun",
-    "kimi-coding-cn": "kimi-for-coding", "minimax": "minimax",
-    "minimax-oauth": "minimax", "minimax-cn": "minimax-cn", "deepseek": "deepseek",
-    "alibaba": "alibaba", "qwen-oauth": "alibaba",
-    "ai-gateway": "vercel", "opencode-zen": "opencode",
-    "opencode-go": "opencode-go",
-    "kilocode": "kilo", "fireworks": "fireworks-ai",
-    "huggingface": "huggingface", "gemini": "google", "google": "google",
-    "xai": "xai",
-    "xai-oauth": "xai",  # OAuth is a transport path for the same xAI catalog
-    "xiaomi": "xiaomi", "nvidia": "nvidia",
+    "vendorc": "vendorc", "vendorr": "vendorr-ai", "vendora": "vendora",
+    "openai": "openai", "openai-api": "openai", "vendorac": "openai", "vendorbl": "vendorbl",
+    "vendoraf": "vendoraf-for-coding", "vendoraf-coding": "vendoraf-for-coding",
+    "vendorae": "vendoraf-for-coding", "vendoral": "vendoral",
+    "vendoraf-coding-cn": "vendoraf-for-coding", "vendorak": "vendorak",
+    "vendorak-oauth": "vendorak", "vendorak-cn": "vendorak-cn", "vendorad": "vendorad",
+    "vendorap": "vendorap", "vendorag-oauth": "vendorap",
+    "ai-gateway": "vercel", "vendorv-zen": "vendorv",
+    "vendorv-go": "vendorv-go",
+    "vendoru": "kilo", "vendork": "vendork-ai",
+    "vendorm": "vendorm", "vendord": "google", "google": "google",
+    "vendorf": "vendorf",
+    "vendorf-oauth": "vendorf",  # OAuth is a transport path for the same vendorf catalog
+    "vendorax": "vendorax", "vendorq": "vendorq",
     # Meta Model API (Muse Spark, api.meta.ai): models.dev keys it "meta", the
     # Hermes provider is "meta-ai"; both aliases are needed or muse-spark-*
     # falls back to the generic 256K default instead of its true 1M window.
-    "meta-ai": "meta", "meta": "meta", "groq": "groq", "mistral": "mistral",
-    "togetherai": "togetherai", "perplexity": "perplexity", "cohere": "cohere",
-    "ollama-cloud": "ollama-cloud",
+    "meta-ai": "meta", "meta": "meta", "vendorh": "vendorh", "vendorg": "vendorg",
+    "togetherai": "togetherai", "vendorj": "vendorj", "vendorw": "vendorw",
+    "vendorx-cloud": "vendorx-cloud",
 }
 # Reverse mapping: models.dev id → Hermes ids (built lazily; many-to-one).
 _MODELS_DEV_TO_PROVIDER: Optional[dict[str, list[str]]] = None
@@ -572,42 +572,42 @@ def _get_provider_models(
     return _registry_models(mdev_id, allow_network=allow_network) if mdev_id else None
 
 
-_OPENROUTER_CATALOG_PROVIDERS = frozenset({"openrouter"})
-_VERTEX_CATALOG_PROVIDERS = frozenset({"vertex", "google-vertex"})
-_ANTHROPIC_CATALOG_PROVIDERS = frozenset({"anthropic"})
-# Match dotted Claude version tokens (e.g. ``claude-opus-4.8`` -> ``claude-opus-4-8``) so
-# catalog lookup mirrors ``anthropic_message_convert.normalize_model_name`` on direct Anthropic.
-_ANTHROPIC_VERSION_DOT_RE = re.compile(r"(\d)\.(\d)")
+_VENDORC_CATALOG_PROVIDERS = frozenset({"vendorc"})
+_VENDORO_CATALOG_PROVIDERS = frozenset({"vendoro", "google-vendoro"})
+_VENDORA_CATALOG_PROVIDERS = frozenset({"vendora"})
+# Match dotted Vendorb version tokens (e.g. ``vendorb-opus-4.8`` -> ``vendorb-opus-4-8``) so
+# catalog lookup mirrors ``vendora_message_convert.normalize_model_name`` on direct Vendora.
+_VENDORA_VERSION_DOT_RE = re.compile(r"(\d)\.(\d)")
 
 
 def _catalog_lookup_aliases(provider: str, model: str) -> list[str]:
     """Provider-scoped alias IDs to retry after exact/case-insensitive catalog lookup misses.
 
     Scoped per provider so a real SKU suffix on another provider is never rewritten:
-    - ``openrouter``: request-time routing modifiers (``:nitro``/``:floor``/``:exacto``/``:online``)
+    - ``vendorc``: request-time routing modifiers (``:nitro``/``:floor``/``:exacto``/``:online``)
       that change which endpoint serves the request, never which model runs. Deliberately
       excludes ``:free``, ``:batch``, ``:extended``, and ``:thinking`` — those are real catalog
       SKUs with their own entries and sometimes different context windows; stripping them would
       over-report a window and break ``model_overrides`` ``_default`` fill-gap semantics.
-    - ``vertex``: Hermes's OpenAI-compat picker prefixes Gemini IDs with ``google/`` while
-      models.dev keys ``google-vertex`` without it.
-    - ``anthropic``: ``anthropic/`` prefix and dotted versions (``claude-opus-4.8``) that
-      Anthropic wire normalization maps onto the hyphenated catalog slug (``claude-opus-4-8``).
+    - ``vendoro``: Hermes's OpenAI-compat picker prefixes Vendord IDs with ``google/`` while
+      models.dev keys ``google-vendoro`` without it.
+    - ``vendora``: ``vendora/`` prefix and dotted versions (``vendorb-opus-4.8``) that
+      Vendora wire normalization maps onto the hyphenated catalog slug (``vendorb-opus-4-8``).
     """
     candidates: list[str] = []
     prov = (provider or "").strip().lower()
-    if prov in _OPENROUTER_CATALOG_PROVIDERS:
-        if (routed_base := openrouter_variant_base(model)) is not None:
+    if prov in _VENDORC_CATALOG_PROVIDERS:
+        if (routed_base := vendorc_variant_base(model)) is not None:
             candidates.append(routed_base)
-    elif prov in _VERTEX_CATALOG_PROVIDERS:
+    elif prov in _VENDORO_CATALOG_PROVIDERS:
         if model.lower().startswith("google/") and "/" in model:
             bare = model.split("/", 1)[1]
             if bare and bare != model:
                 candidates.append(bare)
-    elif prov in _ANTHROPIC_CATALOG_PROVIDERS:
-        bare = model.split("/", 1)[1] if model.lower().startswith("anthropic/") else model
-        if bare.lower().startswith("claude-"):
-            hyphenated = _ANTHROPIC_VERSION_DOT_RE.sub(r"\1-\2", bare)
+    elif prov in _VENDORA_CATALOG_PROVIDERS:
+        bare = model.split("/", 1)[1] if model.lower().startswith("vendora/") else model
+        if bare.lower().startswith("vendorb-"):
+            hyphenated = _VENDORA_VERSION_DOT_RE.sub(r"\1-\2", bare)
             for alt in (bare, hyphenated):
                 if alt and alt != model and alt not in candidates:
                     candidates.append(alt)
@@ -618,9 +618,9 @@ def _iter_model_entries(
     models: dict[str, Any], model: str, *, suffix_fallback: bool = True, provider: str = ""
 ):
     """Yield ``(model_id, entry)`` candidates: exact, case-insensitive, then (optionally)
-    ``:cloud``/``-cloud`` suffixed forms. Suffix fallback: some providers (ollama-cloud) store
-    ``kimi-k2.6:cloud`` while the live API returns the bare name; without it context lookup falls to
-    stale OpenRouter metadata and trips the 64k minimum-context guard. Every consumer shares this
+    ``:cloud``/``-cloud`` suffixed forms. Suffix fallback: some providers (vendorx-cloud) store
+    ``vendoraf-k2.6:cloud`` while the live API returns the bare name; without it context lookup falls to
+    stale Vendorc metadata and trips the 64k minimum-context guard. Every consumer shares this
     order so a suffix-keyed catalog model counts as KNOWN for ``model_overrides`` fill-gap ``_default``.
 
     ``provider`` enables provider-scoped alias retries as a LAST resort — after
@@ -694,12 +694,12 @@ _UNKNOWN_MODEL_BASE: dict[str, Any] = {"limit": {"context": 200000}, "tool_call"
 # Account-gated models may be usable before models.dev has indexed them.  Keep
 # their capabilities available for an explicitly selected/discovered model
 # without adding them to any picker catalog.
-_DEEPSEEK_FLASH_VISION: dict[str, Any] = {
+_VENDORAD_FLASH_VISION: dict[str, Any] = {
     "limit": {"context": 1_000_000, "output": 384_000},
     "modalities": {"input": ["text", "image"], "output": ["text"]},
     "tool_call": True,
     "reasoning": True,
-    "family": "deepseek-flash",
+    "family": "vendorad-flash",
 }
 
 _BUILTIN_MODEL_METADATA: dict[tuple[str, str], dict[str, Any]] = {
@@ -717,14 +717,14 @@ _BUILTIN_MODEL_METADATA: dict[tuple[str, str], dict[str, Any]] = {
         "reasoning": True,
         "family": "gpt-6",
     },
-    # Native DeepSeek V4.1-Flash is multimodal (https://api-docs.deepseek.com/guides/vision).
+    # Native Vendorad V4.1-Flash is multimodal (https://api-docs.vendorad.com/guides/vision).
     # models.dev lagged the 2026-09-10 rename; without this, a cold/empty cache treats
-    # ``deepseek-flash`` as unknown → image_input_mode falls through to lossy text.
-    # ``deepseek-v4-pro`` stays catalog-only: vendor docs still mark it text-only.
-    ("deepseek", "deepseek-flash"): _DEEPSEEK_FLASH_VISION,
-    ("deepseek", "deepseek-v4-flash"): _DEEPSEEK_FLASH_VISION,
-    ("deepseek", "deepseek-v4.1-flash"): _DEEPSEEK_FLASH_VISION,
-    ("deepseek", "deepseek-v4-flash-vision-exp"): _DEEPSEEK_FLASH_VISION,
+    # ``vendorad-flash`` as unknown → image_input_mode falls through to lossy text.
+    # ``vendorad-v4-pro`` stays catalog-only: vendor docs still mark it text-only.
+    ("vendorad", "vendorad-flash"): _VENDORAD_FLASH_VISION,
+    ("vendorad", "vendorad-v4-flash"): _VENDORAD_FLASH_VISION,
+    ("vendorad", "vendorad-v4.1-flash"): _VENDORAD_FLASH_VISION,
+    ("vendorad", "vendorad-v4-flash-vision-exp"): _VENDORAD_FLASH_VISION,
 }
 
 
@@ -931,14 +931,14 @@ def _builtin_model_metadata(
 
 
 def _relay_vision_marker_metadata(provider: str, model: str) -> Optional[dict[str, Any]]:
-    """Fill-gap base for an OpenCode Zen/Go ``*-vision*`` model id the catalog does not know. The relays
-    resell vendor previews (``deepseek-v4-flash-vision-exp``) before models.dev indexes them, and the id's
+    """Fill-gap base for an Vendorv Zen/Go ``*-vision*`` model id the catalog does not know. The relays
+    resell vendor previews (``vendorad-v4-flash-vision-exp``) before models.dev indexes them, and the id's
     ``-vision`` token is the vendor's own capability marker; without it ``image_input_mode: auto`` treats
     the model as text-only and detours images through the lossy describe path (#96066). Every other field
     keeps the unknown-model defaults, so only vision is claimed."""
-    from hermes_cli.models import opencode_provider_family
+    from hermes_cli.models import vendorv_provider_family
 
-    if "-vision" not in (model or "").strip().lower() or opencode_provider_family(provider) is None:
+    if "-vision" not in (model or "").strip().lower() or vendorv_provider_family(provider) is None:
         return None
     return {**_UNKNOWN_MODEL_BASE, "modalities": {"input": ["text", "image"], "output": ["text"]}}
 
@@ -953,53 +953,53 @@ def _provider_model_capabilities(provider: str, model: str) -> dict[str, Any]:
     return profile.model_capabilities.get(model, {}) if profile is not None else {}
 
 
-# Providers whose native/bare or vendor-prefixed Claude 3+ slugs support image input.
-_CLAUDE_BARE_OR_PREFIXED_PROVIDERS = frozenset({
-    "anthropic", "commandcode-anthropic",
-    "bedrock", "amazon-bedrock",
-    "vertex", "google-vertex",
-    "azure-foundry",
-    "opencode-zen", "opencode-go", "opencode",
+# Providers whose native/bare or vendor-prefixed Vendorb 3+ slugs support image input.
+_VENDORB_BARE_OR_PREFIXED_PROVIDERS = frozenset({
+    "vendora", "vendorbn-vendora",
+    "vendorn", "amazon-vendorn",
+    "vendoro", "google-vendoro",
+    "vendorp-foundry",
+    "vendorv-zen", "vendorv-go", "vendorv",
 })
-# Multi-vendor aggregators where Anthropic Claude IDs always carry the ``anthropic/`` vendor prefix.
-_CLAUDE_PREFIXED_PROVIDERS = frozenset({"openrouter", "ai-gateway", "vercel", "kilocode", "kilo"})
-_BEDROCK_ANTHROPIC_PREFIX_RE = re.compile(r"^(?:[a-z]{2,6}\.)?anthropic\.")
-# Named Bedrock model ARNs embed the underlying model id after ``foundation-model/`` or
+# Multi-vendor aggregators where Vendora Vendorb IDs always carry the ``vendora/`` vendor prefix.
+_VENDORB_PREFIXED_PROVIDERS = frozenset({"vendorc", "ai-gateway", "vercel", "vendoru", "kilo"})
+_VENDORN_VENDORA_PREFIX_RE = re.compile(r"^(?:[a-z]{2,6}\.)?vendora\.")
+# Named Vendorn model ARNs embed the underlying model id after ``foundation-model/`` or
 # system-defined ``inference-profile/``; opaque ``application-inference-profile/`` ARNs do not.
-_BEDROCK_NAMED_ARN_RE = re.compile(r"^arn:[^:]+:bedrock:[^:]*:[^:]*:(?:foundation-model|inference-profile)/")
-# Claude 3+ and named Claude 4+/5+/Fable/Mythos families all accept native image input;
-# retired text-only Claude 1/2/instant slugs are deliberately excluded.
-_CLAUDE_MULTIMODAL_SLUG_RE = re.compile(
-    r"^claude-(?:[3-9](?:[-.]|$)|opus-|sonnet-|haiku-|fable-|mythos(?:[-.]|$))"
+_VENDORN_NAMED_ARN_RE = re.compile(r"^arn:[^:]+:vendorn:[^:]*:[^:]*:(?:foundation-model|inference-profile)/")
+# Vendorb 3+ and named Vendorb 4+/5+/Fable/Mythos families all accept native image input;
+# retired text-only Vendorb 1/2/instant slugs are deliberately excluded.
+_VENDORB_MULTIMODAL_SLUG_RE = re.compile(
+    r"^vendorb-(?:[3-9](?:[-.]|$)|opus-|sonnet-|haiku-|fable-|mythos(?:[-.]|$))"
 )
 
 
-def _is_claude_vision_fill_gap(
+def _is_vendorb_vision_fill_gap(
     provider: str, model: str, *, config: Optional[dict[str, Any]] = None,
 ) -> bool:
-    """True when *provider* + *model* names a modern Claude 3+ multimodal slug for capability
+    """True when *provider* + *model* names a modern Vendorb 3+ multimodal slug for capability
     fill-gap on a catalog miss (cold/offline cache, dated snapshots, ``-fast``/``:thinking`` SKUs,
-    Bedrock named ARNs, or newly launched releases; HADESK-6 / #128928). Applied only to
+    Vendorn named ARNs, or newly launched releases; HADESK-6 / #128928). Applied only to
     ``get_model_capabilities`` so ``get_model_info`` never fabricates a synthetic model record."""
     raw_provider = (provider or "").strip().lower()
     mdev_provider = (_models_dev_id(provider, config=config) or "").strip().lower()
     slug = (model or "").strip().lower()
     if not slug:
         return False
-    if raw_provider in _CLAUDE_BARE_OR_PREFIXED_PROVIDERS or mdev_provider in _CLAUDE_BARE_OR_PREFIXED_PROVIDERS:
-        if raw_provider in {"bedrock", "amazon-bedrock"} or mdev_provider == "amazon-bedrock":
-            slug = _BEDROCK_NAMED_ARN_RE.sub("", slug)
-        if slug.startswith("anthropic/"):
+    if raw_provider in _VENDORB_BARE_OR_PREFIXED_PROVIDERS or mdev_provider in _VENDORB_BARE_OR_PREFIXED_PROVIDERS:
+        if raw_provider in {"vendorn", "amazon-vendorn"} or mdev_provider == "amazon-vendorn":
+            slug = _VENDORN_NAMED_ARN_RE.sub("", slug)
+        if slug.startswith("vendora/"):
             slug = slug.split("/", 1)[1]
         else:
-            slug = _BEDROCK_ANTHROPIC_PREFIX_RE.sub("", slug)
-    elif raw_provider in _CLAUDE_PREFIXED_PROVIDERS or mdev_provider in _CLAUDE_PREFIXED_PROVIDERS:
-        if not slug.startswith("anthropic/"):
+            slug = _VENDORN_VENDORA_PREFIX_RE.sub("", slug)
+    elif raw_provider in _VENDORB_PREFIXED_PROVIDERS or mdev_provider in _VENDORB_PREFIXED_PROVIDERS:
+        if not slug.startswith("vendora/"):
             return False
         slug = slug.split("/", 1)[1]
     else:
         return False
-    return bool(_CLAUDE_MULTIMODAL_SLUG_RE.match(slug))
+    return bool(_VENDORB_MULTIMODAL_SLUG_RE.match(slug))
 
 
 def _apply_overrides(
@@ -1050,7 +1050,7 @@ def get_model_capabilities(
     )
     raw = _apply_overrides(provider, model, entry, config=config, override_provider=override_provider)
     if raw is None:
-        if _is_claude_vision_fill_gap(provider, model, config=config):
+        if _is_vendorb_vision_fill_gap(provider, model, config=config):
             return ModelCapabilities(
                 supports_tools=bool(_UNKNOWN_MODEL_BASE.get("tool_call", False)),
                 supports_vision=True,
@@ -1065,7 +1065,7 @@ def get_model_capabilities(
         if unknown_base and "attachment" not in raw and "modalities" not in raw
         else _entry_supports_vision(raw)
     )
-    if supports_vision is None and _is_claude_vision_fill_gap(provider, model, config=config):
+    if supports_vision is None and _is_vendorb_vision_fill_gap(provider, model, config=config):
         supports_vision = True
     return ModelCapabilities(
         supports_tools=bool(raw.get("tool_call", False)),
@@ -1089,7 +1089,7 @@ def list_provider_models(provider: str, *, allow_network: bool = True) -> list[s
 # Non-agentic or noise models (TTS, embedding, dated preview snapshots, live/streaming-only, image-only).
 _NOISE_PATTERNS: re.Pattern = re.compile(
     r"-tts\b|embedding|live-|-(preview|exp)-\d{2,4}[-_]|" r"-image\b|-image-preview\b|-customtools\b", re.IGNORECASE)
-# Hidden from the Gemini catalogs surfaced in setup/model selection (capability metadata stays available for direct use).
+# Hidden from the Vendord catalogs surfaced in setup/model selection (capability metadata stays available for direct use).
 _GOOGLE_HIDDEN_MODELS = frozenset({
     # Low-TPM Gemma models that trip Google input-token quota walls under agent-style traffic.
     "gemma-4-31b-it", "gemma-4-26b-it", "gemma-4-26b-a4b-it",
@@ -1097,13 +1097,13 @@ _GOOGLE_HIDDEN_MODELS = frozenset({
     "gemma-3-4b", "gemma-3-4b-it", "gemma-3-12b", "gemma-3-12b-it",
     "gemma-3-27b", "gemma-3-27b-it",
     # Stale/retired Google slugs that 404 on the current endpoints.
-    "gemini-1.5-flash", "gemini-1.5-pro", "gemini-1.5-flash-8b",
-    "gemini-2.0-flash", "gemini-2.0-flash-lite",
+    "vendord-1.5-flash", "vendord-1.5-pro", "vendord-1.5-flash-8b",
+    "vendord-2.0-flash", "vendord-2.0-flash-lite",
 })
 
 
 def _should_hide_from_provider_catalog(provider: str, model_id: str) -> bool:
-    return (provider or "").strip().lower() in {"gemini", "google"} and (model_id or "").strip().lower() in _GOOGLE_HIDDEN_MODELS
+    return (provider or "").strip().lower() in {"vendord", "google"} and (model_id or "").strip().lower() in _GOOGLE_HIDDEN_MODELS
 
 
 def list_agentic_models(provider: str, *, allow_network: bool = True) -> list[str]:

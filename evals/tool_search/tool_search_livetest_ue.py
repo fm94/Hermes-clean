@@ -158,7 +158,7 @@ SCENARIOS: list[dict[str, Any]] = [
 
 def run_one(scenario, mode, scale, rep, out_dir: Path):
     enabled = mode in ("bridge", "listing")
-    model = os.environ.get("TS_UE_MODEL", "anthropic/claude-opus-4.8")
+    model = os.environ.get("TS_UE_MODEL", "vendora/vendorb-opus-4.8")
     # 830-tool catalogs need headroom: full listing ~ names+descs won't fit 4K,
     # so give the full scale a real budget (names+descs ~ 26K est; names-only ~8K).
     lmax = int(os.environ.get("TS_UE_LISTING_MAX", "30000" if scale == "full" else "4000"))
@@ -188,7 +188,7 @@ def run_one(scenario, mode, scale, rep, out_dir: Path):
     try:
         from run_agent import AIAgent
         agent = AIAgent(
-            provider="openrouter", model=model,
+            provider="vendorc", model=model,
             quiet_mode=True, save_trajectories=False,
             skip_context_files=True, skip_memory=True,
             platform="cli", max_iterations=15,

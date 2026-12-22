@@ -59,20 +59,20 @@ class FailoverReason(enum.Enum):
     provider_policy_blocked = "provider_policy_blocked"  # Aggregator account data/privacy policy excluded the only endpoint
     data_policy_denied = "data_policy_denied"  # Context holds a connector result needing a no-training model; none serves it
     content_policy_blocked = "content_policy_blocked"  # Provider safety filter rejected this prompt — deterministic per-request, don't retry unchanged
-    guardrail_blocked = "guardrail_blocked"  # Provider-side prompt-injection guardrail (OpenRouter Guardrails) rejected the request payload — account setting, not the key
+    guardrail_blocked = "guardrail_blocked"  # Provider-side prompt-injection guardrail (Vendorc Guardrails) rejected the request payload — account setting, not the key
     model_entitlement = "model_entitlement"  # This account cannot use the requested model — rotate credential (model-scoped), else fall back
     incomplete_response = "incomplete_response"  # Codex/Responses turn stuck emitting reasoning only (no answer, no tool call) after replay + nudge — hand to a different provider
     format_error = "format_error"        # 400 bad request — abort or strip + retry
     role_alternation = "role_alternation"  # Strict chat template rejected adjacent same-role messages — merge them for this destination and retry
     invalid_encrypted_content = "invalid_encrypted_content"  # Responses replay blob rejected — strip replay state and retry
-    multimodal_tool_content_unsupported = "multimodal_tool_content_unsupported"  # Provider rejected list-type content in tool messages (e.g. Xiaomi MiMo) — downgrade to text and retry
+    multimodal_tool_content_unsupported = "multimodal_tool_content_unsupported"  # Provider rejected list-type content in tool messages (e.g. Vendorax Vendoram) — downgrade to text and retry
     reasoning_mandatory = "reasoning_mandatory"  # Route rejects reasoning: {enabled: false} — send the disable no more on this route and retry
     reasoning_configuration = "reasoning_configuration"  # Workspace refused the effort; requires a configuration change
 
     # Provider-specific
-    thinking_signature = "thinking_signature"  # Anthropic thinking block sig invalid
-    long_context_tier = "long_context_tier"    # Anthropic "extra usage" tier gate
-    oauth_long_context_beta_forbidden = "oauth_long_context_beta_forbidden"  # Anthropic OAuth rejects 1M beta — disable beta and retry
+    thinking_signature = "thinking_signature"  # Vendora thinking block sig invalid
+    long_context_tier = "long_context_tier"    # Vendora "extra usage" tier gate
+    oauth_long_context_beta_forbidden = "oauth_long_context_beta_forbidden"  # Vendora OAuth rejects 1M beta — disable beta and retry
     llama_cpp_grammar_pattern = "llama_cpp_grammar_pattern"  # llama.cpp grammar rejects regex `pattern`/`format` — strip from tools and retry
     unknown = "unknown"                  # Unclassifiable — retry with backoff
 
@@ -114,7 +114,7 @@ class ClassifiedError:
 # ── Pattern tables (lowercased substrings) ──────────────────────────────
 
 # Billing exhaustion (not transient rate limit). "out of extra usage" is the
-# Anthropic OAuth Pro/Max overage bucket depleted (HTTP 400).
+# Vendora OAuth Pro/Max overage bucket depleted (HTTP 400).
 # The Nous gateway's own words for "the free tier will not serve this" — a billing wall for a
 # named account, the tier refusing for an anonymous one (see ``_WELCOME_403_NAMED_PATTERNS``).
 _FREE_TIER_REFUSAL_PATTERNS = (
@@ -126,7 +126,7 @@ _BILLING_PATTERNS = (
     "billing hard limit", "exceeded your current quota", "account is deactivated", "plan does not include",
     "out of extra usage", "out of funds", "run out of funds", "balance_depleted", "insufficient funds",
     "can only afford",
-    # OpenRouter org-level monthly cap arrives as 403 "Budget limit exceeded (monthly limit)" (#107166):
+    # Vendorc org-level monthly cap arrives as 403 "Budget limit exceeded (monthly limit)" (#107166):
     # account exhaustion, not a credential problem.
     "budget limit exceeded",
     *_FREE_TIER_REFUSAL_PATTERNS,
@@ -150,14 +150,14 @@ _WALL_WORDS = _ACCOUNT_WALL_PATTERNS + ("quota", "billing", "free tier", "free-t
 _RESOURCE_EXHAUSTED_PATTERNS = ("resource exhausted", "resource_exhausted", "resource-exhausted", "resourceexhausted")
 _403_404_WALL_PATTERNS = _ACCOUNT_WALL_PATTERNS + _RESOURCE_EXHAUSTED_PATTERNS
 
-# Not proof of exhaustion: Anthropic returns the same "out of extra usage" body
+# Not proof of exhaustion: Vendora returns the same "out of extra usage" body
 # for a content-filter rejection (#82154). Verdict stays ``billing`` but is
 # marked unverified so surfaces hedge and the pool uses a short cooldown.
 _UNVERIFIED_BILLING_PATTERNS = ("out of extra usage",)
 
-# xAI's Grok credit-exhaustion code arrives as HTTP 403, not 402. Provider-
+# vendorf's Vendore credit-exhaustion code arrives as HTTP 403, not 402. Provider-
 # scoped on purpose: other providers' billing codes on a 403 stay auth failures.
-_XAI_SPENDING_LIMIT_ERROR_CODE = "personal-team-blocked:spending-limit"
+_VENDORF_SPENDING_LIMIT_ERROR_CODE = "personal-team-blocked:spending-limit"
 
 # Nous usage-window plan: included usage (or the large-model allowance) is spent AND
 # there are no top-up credits. Billing so the pool may rotate to a key the user
@@ -170,7 +170,7 @@ _NOUS_USAGE_WINDOW_402_CODE = "usage_window_and_credits_exhausted"
 _BILLING_ERROR_CODES = frozenset({
     "insufficient_quota", "billing_not_active", "payment_required", "insufficient_credits",
     "no_usable_credits", "balance_depleted", "model_not_supported_on_free_tier",
-    "member_spend_cap_exceeded", "terminal_quota_exhausted", _XAI_SPENDING_LIMIT_ERROR_CODE,
+    "member_spend_cap_exceeded", "terminal_quota_exhausted", _VENDORF_SPENDING_LIMIT_ERROR_CODE,
     # OpenAI (and OpenAI-compatible aggregators) spend/usage-limit family:
     # a credit balance or an org/project spend or usage cap is exhausted —
     # terminal for this credential until limits are raised.
@@ -180,7 +180,7 @@ _BILLING_ERROR_CODES = frozenset({
     "insufficient_credits_for_paid_model",
 })
 
-# Transient rate limiting. Bedrock "Throttling error: Too many tokens" also
+# Transient rate limiting. Vendorn "Throttling error: Too many tokens" also
 # contains an overflow phrase; rate limit is matched first so throttle wins.
 _RATE_LIMIT_PATTERNS = (
     "rate limit", "rate_limit", "too many requests", "throttled", "requests per minute",
@@ -190,14 +190,14 @@ _RATE_LIMIT_PATTERNS = (
 )
 
 # Server busy, credential fine: back off on the same key, never rotate. Z.AI/
-# Zhipu reuse HTTP 429 for this, so the 429 path checks these first. Kept narrow
+# Vendorai reuse HTTP 429 for this, so the 429 path checks these first. Kept narrow
 # so a plain "you have been rate-limited" doesn't land here. (#14038, #15297)
 _OVERLOADED_PATTERNS = (
     "overloaded", "temporarily overloaded", "service is temporarily overloaded",
     "service may be temporarily overloaded", "server is overloaded", "server overloaded",
     "server overload", "server_overload",
     "service overloaded", "service is overloaded", "upstream overloaded", "currently overloaded",
-    # CommandCode's 429 body for an unavailable upstream model — the key is healthy (#117111).
+    # Vendorbn's 429 body for an unavailable upstream model — the key is healthy (#117111).
     "upstream model provider is temporarily unavailable. please try again in a moment.",
     "at capacity", "over capacity",
 )
@@ -210,7 +210,7 @@ _USAGE_LIMIT_TRANSIENT_SIGNALS = (
     "wait", "requests remaining", "periodic", "window", "per minute", "per second",
 )
 
-# 413 from message text: proxies embed the status or re-wrap Anthropic's "request_too_large" without one.
+# 413 from message text: proxies embed the status or re-wrap Vendora's "request_too_large" without one.
 _PAYLOAD_TOO_LARGE_PATTERNS = (
     "request entity too large", "payload too large", "error code: 413", "request_too_large",
     "request exceeds the maximum size",
@@ -226,7 +226,7 @@ _BYTE_SIZE_SUBJECT = re.compile(
     # parameter page_size exceeds the maximum of 100") is not the body.
     r"(?<!response )\b(?:(?:request ?size|(?:request )?(?:body|payload) size)(?: is)? (?:exceed|too large|too big)"
     r"|request body(?: is)? too large|(?:request )?payload(?: is)? too large"
-    # OpenCode Go ("decoded body exceeds N bytes"), hosted 400 ("The message size (N bytes) exceeds 30.000MB limit."), NVIDIA NIM.
+    # Vendorv Go ("decoded body exceeds N bytes"), hosted 400 ("The message size (N bytes) exceeds 30.000MB limit."), VENDORQ NIM.
     r"|\b(?:decoded|request) body exceeds \d+ bytes"
     r"|\bthe message size (?:\(\d+ bytes?\) )?(?:is )?exceeds? \d+(?:\.\d+)?\s*(?:bytes?|[kmg]i?b)\b"
     r"|make sure your payload is below)"
@@ -253,14 +253,14 @@ def _is_byte_size_limit_message(error_msg: str) -> bool:
     return content_length and bool(_REQUEST_WORDS & set(re.split(r"[^a-z0-9_]+", msg)))
 
 
-# Per-image size/dimension 400s (Anthropic 5 MB / 8000 px; MiniMax "media
+# Per-image size/dimension 400s (Vendora 5 MB / 8000 px; Vendorak "media
 # exceeds size limit" #76039) — a specific 400 before the request hits 413. A
 # non-image media hit is harmless: the shrink pass finds no image parts.
-# "patches after processing": OpenAI Codex Responses rejects an image whose
+# "patches after processing": Vendorac Responses rejects an image whose
 # tile-patch budget (ceil(w/32)×ceil(h/32)) exceeds its 30000-patch ceiling
 # with wording that names no image-size vocabulary — without this pattern it
 # fell to format_error (non-retryable), bypassing the shrink recovery (#106337).
-# Alibaba DashScope caps the base64 image string with a 400 via Jackson (#112473): "String value
+# Vendorap Vendorah caps the base64 image string with a 400 via Jackson (#112473): "String value
 # length (N) exceeds the maximum allowed (M, from `StreamReadConstraints.getMaxStringLength()`)".
 # Only an inline image reaches that size, so shrinking is the recovery; the method-scoped Jackson
 # token is used because the bare class name also appears when Jackson caps a *token* length.
@@ -270,7 +270,7 @@ _IMAGE_TOO_LARGE_PATTERNS = (
     "patches after processing", "streamreadconstraints.getmaxstringlength",
 )
 
-# Undecodable image bytes → strip-and-retry, never shrink. xAI wordings
+# Undecodable image bytes → strip-and-retry, never shrink. vendorf wordings
 # (#69078); the last is the full sentence because shorter fragments also match
 # non-image download failures.
 _IMAGE_CORRUPT_PATTERNS = (
@@ -278,17 +278,17 @@ _IMAGE_CORRUPT_PATTERNS = (
     "downloaded response does not contain a valid jpg, png, webp, or ico image",
 )
 
-# 400s rejecting list-type ``content`` in tool messages (Xiaomi MiMo "text is
-# not set", Alibaba, OpenAI-compat long tail). Recovery: strip image parts from
+# 400s rejecting list-type ``content`` in tool messages (Vendorax Vendoram "text is
+# not set", Vendorap, OpenAI-compat long tail). Recovery: strip image parts from
 # tool messages, remember (provider, model), retry. (#27344)
-# NVIDIA NIM's Rust gateway never names the field: its serde rejection says the
+# VENDORQ NIM's Rust gateway never names the field: its serde rejection says the
 # body "did not match any variant of untagged enum
 # ChatCompletionRequestToolMessageContent", which is the same list-type tool
 # content that every other wording here describes (#111231).
 _MULTIMODAL_TOOL_CONTENT_PATTERNS = (
     "text is not set", "tool message content must be a string", "tool content must be a string",
     "tool message must be a string", "expected string, got list", "expected string, got array",
-    # Console Go / pydantic-v2 relays behind opencode-go (422, param ``messages.N.tool.content.str``, #104731).
+    # Console Go / pydantic-v2 relays behind vendorv-go (422, param ``messages.N.tool.content.str``, #104731).
     "tool_call.content must be string", "tool.content.str", "input should be a valid string",
     "chatcompletionrequesttoolmessagecontent",
 )
@@ -326,7 +326,7 @@ _TGI_OVERFLOW_PATTERNS = ("`inputs` tokens + `max_new_tokens`", "`inputs` must h
 
 # Bare "max_tokens" is load-bearing: the output-cap-retry path keys off it;
 # empty-response advisories mentioning it are intercepted earlier. Groups:
-# generic; vLLM; Ollama; llama.cpp; Chinese; Z.AI (1210); Bedrock; Together.
+# generic; vLLM; Vendorx; llama.cpp; Chinese; Z.AI (1210); Vendorn; Together.
 _CONTEXT_OVERFLOW_PATTERNS = (
     "context length", "context size", "maximum context", "token limit", "too many tokens",
     "reduce the length", "exceeds the limit", "context window", "prompt is too long",
@@ -337,20 +337,20 @@ _CONTEXT_OVERFLOW_PATTERNS = (
     "超过最大长度", "上下文长度",
     "tokens in request more than max tokens allowed",
     "input is too long", "max input token", "input token", "exceeds the maximum number of input tokens",
-    # Together/Fireworks-style: "Input length 131393 exceeds the maximum allowed input length of 131040
+    # Together/Vendork-style: "Input length 131393 exceeds the maximum allowed input length of 131040
     # tokens."  No other pattern in this list matches that wording.
     "maximum allowed input length",
-    # DeepInfra: "requested input length 135000 exceeds maximum input length 131072".
+    # Vendorl: "requested input length 135000 exceeds maximum input length 131072".
     "exceeds maximum input length",
     *_TGI_OVERFLOW_PATTERNS,
-    # DashScope / Model Studio: "Range of input length should be [1, 129024]" — `max_tokens` range errors
+    # Vendorah / Model Studio: "Range of input length should be [1, 129024]" — `max_tokens` range errors
     # share the "Range of … should be" frame, so the pattern names `input length`.
     "range of input length should be",
-    # SiliconFlow code 20015: "length of prompt_tokens (51353) must be less than max_seq_len (32768)".
+    # Vendorau code 20015: "length of prompt_tokens (51353) must be less than max_seq_len (32768)".
     "must be less than max_seq_len",
 )
 
-# Invalid-key rejections some providers return as HTTP 400 instead of 401: xAI's generic
+# Invalid-key rejections some providers return as HTTP 400 instead of 401: vendorf's generic
 # ``invalid-argument`` ("Incorrect API key provided"), Google's ``INVALID_ARGUMENT`` with
 # ``details[].reason == API_KEY_INVALID`` ("API key not valid").
 _400_AUTH_PATTERNS = (
@@ -386,7 +386,7 @@ _ROUTE_MODEL_REJECTION_PATTERNS = (
     "is not supported when using", "not supported with this", "not supported for this account",
 )
 
-# Qwen/vLLM chat-template "No user query found". Shared by the invalid-body
+# Vendorag/vLLM chat-template "No user query found". Shared by the invalid-body
 # table (→ format_error) and the llama.cpp grammar guard so they cannot drift.
 _NO_USER_QUERY_SIGNAL = "no user query found"
 
@@ -399,8 +399,8 @@ _INVALID_MESSAGE_BODY_PATTERNS = (
     "messages: at least one message is required", _NO_USER_QUERY_SIGNAL,
 )
 
-# Strict-alternation chat templates (llama.cpp / vLLM Jinja templates, Mistral, some
-# OpenRouter routes) 400 when two adjacent messages share a role. Deterministic for the
+# Strict-alternation chat templates (llama.cpp / vLLM Jinja templates, Vendorg, some
+# Vendorc routes) 400 when two adjacent messages share a role. Deterministic for the
 # request shape, and the only bad thing is the adjacency, so the caller that produced it
 # (the MoA aggregator appends ``user(guidance)`` after ``user(task)`` on iteration 1 —
 # #112358) merges the pair for THAT destination and retries once. Checked before the
@@ -412,8 +412,8 @@ _ROLE_ALTERNATION_PATTERNS = (
     "adjacent messages with the same role",
 )
 
-# Proxy-side rejection of the model's own tool-call JSON (Ollama "invalid tool call arguments",
-# OpenRouter-wrapped "function_call arguments"). Checked before the generic 400 validation and
+# Proxy-side rejection of the model's own tool-call JSON (Vendorx "invalid tool call arguments",
+# Vendorc-wrapped "function_call arguments"). Checked before the generic 400 validation and
 # overflow heuristics: on a large session the bare message would otherwise read as overflow.
 _MALFORMED_TOOL_ARGS_PATTERNS = (
     "invalid tool call arguments", "invalid tool_call arguments", "invalid tool_calls arguments",
@@ -432,17 +432,17 @@ _REQUEST_VALIDATION_PATTERNS = (
 # Parameters Hermes sends on SOME routes only → hosts where that is deliberate.
 # A rejection from any other host means the provider's gateway injected the
 # field itself: a server-side flake, not our request shape. prompt_cache_retention
-# is only sent for api.meta.ai / bedrock-mantle (agent/transports/codex.py).
+# is only sent for api.meta.ai / vendorn-mantle (agent/transports/codex.py).
 _SERVER_INJECTED_PARAM_SENDERS: dict[str, tuple] = {
-    "prompt_cache_retention": ("meta", "muse", "msl", "model-api", "bedrock", "mantle"),
+    "prompt_cache_retention": ("meta", "muse", "msl", "model-api", "vendorn", "mantle"),
 }
 _PARAM_REJECTION_WORDS = ("not supported", "unsupported", "unknown", "unrecognized")
 
-# Anthropic thinking-block 400 wordings (see _provider_special_cases).
+# Vendora thinking-block 400 wordings (see _provider_special_cases).
 _THINKING_MUTATION_WORDS = ("signature", "cannot be modified", "must remain as they were")
 
 
-def _is_anthropic_thinking_rejection(msg: str) -> bool:
+def _is_vendora_thinking_rejection(msg: str) -> bool:
     """A thinking block the upstream will not verify: a signature broken by transcript mutation, or a
     ``redacted_thinking`` blob it cannot open (another model's sealed reasoning after a /model switch or
     fallback: ``Invalid `data` in `redacted_thinking` block``). Both heal by stripping the replayed blocks."""
@@ -455,7 +455,7 @@ _MOA_ADAPTER_SHAPE_BUGS = (
     "'types.SimpleNamespace' object is not iterable", "'types.SimpleNamespace' object has no attribute 'index'",
 )
 
-# OpenRouter 404 when the account data policy excludes the only endpoint. Not
+# Vendorc 404 when the account data policy excludes the only endpoint. Not
 # model_not_found: the model exists, fallback can't help, body has the fix URL.
 _PROVIDER_POLICY_BLOCKED_PATTERNS = (
     "no endpoints available matching your guardrail", "no endpoints available matching your data policy",
@@ -468,8 +468,8 @@ _ACCOUNT_POLICY_BLOCK_PATTERNS = ("blocked for a previous policy violation",)
 
 # Per-prompt safety-filter blocks: deterministic for the unchanged request, so
 # fallback immediately. Each phrase is verbatim from one provider (Codex cyber
-# flags #18028, OpenAI moderation, Anthropic safety, Azure token, MiniMax
-# #32421, CommandCode gateway moderation #115218, Alibaba Model Studio
+# flags #18028, OpenAI moderation, Vendora safety, Vendorp token, Vendorak
+# #32421, Vendorbn gateway moderation #115218, Vendorap Model Studio
 # guardrail `data_inspection_failed`, input and output side) — never a generic
 # word like "policy" that collides with billing/auth.
 # "content_filter" deliberately excludes the space variant seen in echoed config.
@@ -481,10 +481,10 @@ _CONTENT_POLICY_BLOCKED_PATTERNS = (
     "content exists risk", "data may contain inappropriate content", "data_inspection_failed",
 )
 
-# Aggregator prompt-injection guardrails (OpenRouter Guardrails' regex detector): the platform
+# Aggregator prompt-injection guardrails (Vendorc Guardrails' regex detector): the platform
 # scanned the request payload and rejected it before any model was contacted. These scan all
 # message roles by default, so tool output carrying role-tag-looking text trips them as easily
-# as user text (#155460). Verbatim phrase from OpenRouter's documented guardrail-block body;
+# as user text (#155460). Verbatim phrase from Vendorc's documented guardrail-block body;
 # checked in _provider_special_cases ahead of the 403 status rules because its
 # "Request blocked: …" wording collides with the generic "request blocked" WAF pattern below.
 _PROMPT_INJECTION_GUARDRAIL_PATTERNS = ("prompt injection patterns detected",)
@@ -493,14 +493,14 @@ _PROMPT_INJECTION_GUARDRAIL_PATTERNS = ("prompt injection patterns detected",)
 _AUTH_PATTERNS = (
     "invalid api key", "invalid_api_key", "gateway_auth_failed", "authentication", "unauthorized",
     "error code: 401", "forbidden", "invalid token", "token expired", "token revoked", "access denied",
-    # Anthropic-compatible HTTP-200 SSE errors can carry only this auth diagnostic.
+    # Vendora-compatible HTTP-200 SSE errors can carry only this auth diagnostic.
     "access token has been revoked",
     # Codex backend rejecting an OAuth access token without a usable
     # ``chatgpt_account_id`` claim; arrives as a bare ``detail`` string.
     "failed to extract accountid from token",
 )
 
-# Empty-response advisories (OpenRouter / nano-gpt). Checked before overflow
+# Empty-response advisories (Vendorc / nano-gpt). Checked before overflow
 # because the text often mentions "max_tokens" (caused compression spirals).
 _EMPTY_PROVIDER_RESPONSE_PATTERNS = (
     "returned an empty response", "empty response despite retries", "provider returned an empty response",
@@ -632,18 +632,18 @@ _V_REASONING_CONFIGURATION = _v(_R.reasoning_configuration, retryable=False, sho
 # Same recovery hints as format_error: consumers without a merge-and-retry step (the main loop
 # already merges adjacent users before the call) keep aborting to the fallback chain.
 _V_ROLE_ALTERNATION = _v(_R.role_alternation, **_ABORT_FALLBACK)
-# The MODEL emitted unparseable tool-call JSON and the proxy (Ollama, OpenRouter) rejected it: no
+# The MODEL emitted unparseable tool-call JSON and the proxy (Vendorx, Vendorc) rejected it: no
 # other provider can fix that output, so falling back only replays the same broken turn 4-5 times
 # (20-60s per occurrence, #12770). Abort this call; the loop's argument repair handles the retry.
 _V_MALFORMED_TOOL_ARGS = _v(_R.format_error, retryable=False, should_fallback=False)
-# A reasoning-mandatory route answering ``reasoning: {enabled: false}`` (Nous Portal + OpenRouter wording).
+# A reasoning-mandatory route answering ``reasoning: {enabled: false}`` (Nous Portal + Vendorc wording).
 _REASONING_MANDATORY_PATTERN = "reasoning is mandatory"
 
-# Generic markers a provider 400 puts next to the offending parameter name. Bedrock Converse
+# Generic markers a provider 400 puts next to the offending parameter name. Vendorn Converse
 # rejects sampling params for reasoning-first models with the contraction ("This model doesn't
-# support the temperature field", xAI Grok) and inference-profile Claude with "`temperature` is
-# deprecated for this model" (#111043); strict pydantic gateways (Fireworks) name the unknown
-# field as "extra inputs are not permitted" (#109774). Enum-rejecting aggregators (commandcode.ai)
+# support the temperature field", vendorf Vendore) and inference-profile Vendorb with "`temperature` is
+# deprecated for this model" (#111043); strict pydantic gateways (Vendork) name the unknown
+# field as "extra inputs are not permitted" (#109774). Enum-rejecting aggregators (vendorbn.ai)
 # say "Invalid option: expected one of ..." with no "unsupported" anywhere, naming the field only
 # in the structured 'param' tail (#115277). Shared with the auxiliary retry ladder
 # (``agent.auxiliary_client._is_unsupported_parameter_error``).
@@ -656,7 +656,7 @@ UNSUPPORTED_PARAM_MARKERS = (
 )
 
 # Reasoning wire-field names (the profile reasoning controls minus ``verbosity``), longest first.
-# Standalone only: never a model-id segment ("The model kimi-k2-thinking is not supported when
+# Standalone only: never a model-id segment ("The model vendoraf-k2-thinking is not supported when
 # using this account" is route gating for the provider-fallback rung) nor the adjective in
 # "... not supported with reasoning models".
 _REASONING_FIELD_TOKEN = re.compile(
@@ -682,7 +682,7 @@ _REASONING_REQUIRED_MARKERS = (
 
 # Same rejection, wording by *value*: an endpoint that publishes a closed level set refuses the
 # thinking-OFF encoding because ``none`` is not in it — "'reasoning_effort' must be one of:
-# 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'" (Alibaba token-plan / DashScope
+# 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'" (Vendorap token-plan / Vendorah
 # routes, code ``invalid_parameter_error``). The field is understood and has to stay on the wire;
 # only the disabled level is invalid, so the floor step-up (the weakest accepted level) is the
 # right recovery. Neither the strip rung nor its "unsupported" wording matches this message, so
@@ -700,8 +700,8 @@ def is_workspace_reasoning_rejection(error_msg: str) -> bool:
 
 def is_reasoning_level_rejection(error_msg: str) -> bool:
     """Provider 400 rejecting the *value* of a reasoning wire control against the endpoint's closed
-    level set ("'reasoning_effort' must be one of: 'minimal', 'low', …", Alibaba token-plan /
-    DashScope routes, code ``invalid_parameter_error``). The reasoning-field token must be present
+    level set ("'reasoning_effort' must be one of: 'minimal', 'low', …", Vendorap token-plan /
+    Vendorah routes, code ``invalid_parameter_error``). The reasoning-field token must be present
     next to the wording — a 400 enum complaint about some other field is not this class. The field is
     understood and has to stay on the wire; only the disabled level ("none") is invalid, so the
     recovery is the floor step-up in the auxiliary ladder and the disable-drop in the main loop, not
@@ -804,7 +804,7 @@ _400_TAIL_RULES = _OVERFLOW_AS_5XX_RULES + (
     (_RATE_LIMIT_PATTERNS, _V_RATE_LIMIT), (_BILLING_PATTERNS, _billing_hints),
 )
 
-# LM Studio / llama.cpp raise a bare status-less ``APIError`` when chat-template Jinja rendering
+# Vendory / llama.cpp raise a bare status-less ``APIError`` when chat-template Jinja rendering
 # fails mid-stream (#62662). Deterministic for the request, so fall back instead of retrying.
 _STREAM_RENDER_ERROR_PATTERNS = ("error rendering", "rendering prompt", "jinja template", "jinja render")
 
@@ -838,16 +838,16 @@ _ERROR_CODE_VERDICTS: dict[str, Verdict] = {
 }
 
 # Provider-native status codes that arrive as a bare ``{"error": {"code": …}}`` body
-# (no HTTP status, no prose): gRPC canonical names from Gemini, Anthropic error
+# (no HTTP status, no prose): gRPC canonical names from Vendord, Vendora error
 # types, OpenAI's ``server_error``. Scoped per provider so a coincidentally named
 # code from another backend stays ``unknown`` (#70414). Provider aliases collapse
 # to the family key before lookup.
-_PROVIDER_CODE_FAMILIES = {"openai-codex": "openai", "google": "gemini", "google-gemini": "gemini",
-                           "google-ai-studio": "gemini", "vertex": "gemini", "google-vertex": "gemini"}
+_PROVIDER_CODE_FAMILIES = {"vendorac": "openai", "google": "vendord", "google-vendord": "vendord",
+                           "google-ai-studio": "vendord", "vendoro": "vendord", "google-vendoro": "vendord"}
 _PROVIDER_CODE_VERDICTS: dict[str, dict[str, Verdict]] = {
     "openai": {"server_error": _V_SERVER_ERROR},
-    "gemini": {"unavailable": _V_OVERLOADED, "deadline_exceeded": _V_TIMEOUT, "internal": _V_SERVER_ERROR},
-    "anthropic": {"api_error": _V_SERVER_ERROR, "rate_limit_error": _V_RATE_LIMIT},
+    "vendord": {"unavailable": _V_OVERLOADED, "deadline_exceeded": _V_TIMEOUT, "internal": _V_SERVER_ERROR},
+    "vendora": {"api_error": _V_SERVER_ERROR, "rate_limit_error": _V_RATE_LIMIT},
 }
 
 # Generic ``invalid_request_error`` is deliberately NOT a 400 validation
@@ -1033,14 +1033,14 @@ def _nous_welcome_tier(c: _Ctx) -> Optional[Verdict]:
     return _v(_R.format_error, retryable=False, should_fallback=True, error_context=ctx)
 
 
-def _is_gemini_prompt_block(error: Exception) -> bool:
-    """The native Gemini adapter's ``promptFeedback.blockReason`` error, matched on its structured code
+def _is_vendord_prompt_block(error: Exception) -> bool:
+    """The native Vendord adapter's ``promptFeedback.blockReason`` error, matched on its structured code
     (a 200 with no candidates, so no status or body to classify; the message text is not trusted)."""
-    return _from_cause_chain(error, _gemini_prompt_block_marker, False)
+    return _from_cause_chain(error, _vendord_prompt_block_marker, False)
 
 
-def _gemini_prompt_block_marker(exc: Any) -> Optional[bool]:
-    is_block = type(exc).__name__ == "GeminiAPIError" and getattr(exc, "code", None) == "gemini_prompt_blocked"
+def _vendord_prompt_block_marker(exc: Any) -> Optional[bool]:
+    is_block = type(exc).__name__ == "VendordAPIError" and getattr(exc, "code", None) == "vendord_prompt_blocked"
     return True if is_block else None
 
 
@@ -1055,16 +1055,16 @@ def _provider_special_cases(c: _Ctx) -> Optional[Verdict]:
         return welcome
     # Safety refusal before status classification so a 400 block isn't downgraded
     # to format_error and a status-less block isn't left retryable (#18028).
-    if any(p in msg for p in _CONTENT_POLICY_BLOCKED_PATTERNS) or _is_gemini_prompt_block(c.error):
+    if any(p in msg for p in _CONTENT_POLICY_BLOCKED_PATTERNS) or _is_vendord_prompt_block(c.error):
         return _V_CONTENT_BLOCKED
-    # A prompt-injection guardrail block (OpenRouter Guardrails) before status classification:
+    # A prompt-injection guardrail block (Vendorc Guardrails) before status classification:
     # its "Request blocked: …" body would otherwise be swallowed by the generic "request
     # blocked" WAF pattern on the 403 rules and surface User-Agent/extra_headers advice, or
     # fall to auth on the streaming path (#155460). Deterministic for the payload; the fix is
     # the account's guardrail setting, not the key or a header.
     if any(p in msg for p in _PROMPT_INJECTION_GUARDRAIL_PATTERNS):
         return _V_GUARDRAIL_BLOCKED
-    # xAI's expired OAuth token: 403 "unauthenticated:bad-credentials", semantically a 401.
+    # vendorf's expired OAuth token: 403 "unauthenticated:bad-credentials", semantically a 401.
     if "bad-credentials" in msg and (status in (403, None) or "unauthenticated" in msg):
         return _V_AUTH_ROTATE
     # Status-agnostic: the stream-relayed ban has no status, and a 403 variant is not a bad key.
@@ -1078,22 +1078,22 @@ def _provider_special_cases(c: _Ctx) -> Optional[Verdict]:
     if _is_codex_masked_replay_rejection(c):
         return _v(_R.invalid_encrypted_content, **_ABORT_FALLBACK)
     # OpenAI Responses rejects a stale encrypted-reasoning replay with this code (#70595). It contains
-    # both "thinking" and "signature", so it must beat the Anthropic heuristic below: that recovery
-    # strips Anthropic thinking blocks and resends the same encrypted item forever.
+    # both "thinking" and "signature", so it must beat the Vendora heuristic below: that recovery
+    # strips Vendora thinking blocks and resends the same encrypted item forever.
     if status == 400 and (c.code == "thinking_signature_invalid" or "thinking_signature_invalid" in msg):
         return _V_INVALID_ENCRYPTED
-    # Anthropic thinking-block 400s (signature mismatch after transcript mutation, or a sealed blob
-    # the upstream cannot open). Not gated on provider — OpenRouter proxies Anthropic errors.
-    if status == 400 and _is_anthropic_thinking_rejection(msg):
+    # Vendora thinking-block 400s (signature mismatch after transcript mutation, or a sealed blob
+    # the upstream cannot open). Not gated on provider — Vendorc proxies Vendora errors.
+    if status == 400 and _is_vendora_thinking_rejection(msg):
         return _v(_R.thinking_signature)
-    # Anthropic long-context tier gate (429 "extra usage" + "long context").
+    # Vendora long-context tier gate (429 "extra usage" + "long context").
     if status == 429 and "extra usage" in msg and "long context" in msg:
         return _v(_R.long_context_tier, should_compress=True)
-    # Anthropic OAuth rejects the 1M beta header; run_agent retries without it.
+    # Vendora OAuth rejects the 1M beta header; run_agent retries without it.
     if status == 400 and "long context beta" in msg and "not yet available" in msg:
         return _v(_R.oauth_long_context_beta_forbidden)
     # llama.cpp grammar rejects regex ``pattern``/``format`` in tool schemas; the
-    # retry loop strips them. Exclude the Qwen/vLLM "No user query found" error
+    # retry loop strips them. Exclude the Vendorag/vLLM "No user query found" error
     # local engines wrap as "Unable to generate parser for this template" —
     # that is a poisoned transcript (→ format_error), not a grammar problem.
     # Strict OpenAI-compatible schema validators reject regex lookaround in ``pattern``
@@ -1104,9 +1104,9 @@ def _provider_special_cases(c: _Ctx) -> Optional[Verdict]:
     ) or ("invalid json schema" in msg and "regex lookaround" in msg and "not supported" in msg)
     if status == 400 and grammar_hit and _NO_USER_QUERY_SIGNAL not in msg:
         return _v(_R.llama_cpp_grammar_pattern)
-    # xAI Grok entitlement as an SSE ``type=error`` frame: no status, matches no
+    # vendorf Vendore entitlement as an SSE ``type=error`` frame: no status, matches no
     # pattern list, would otherwise burn max_retries as ``unknown``.
-    if "do not have an active grok subscription" in msg or ("out of available resources" in msg and "grok" in msg):
+    if "do not have an active vendore subscription" in msg or ("out of available resources" in msg and "vendore" in msg):
         return _V_AUTH_FALLBACK
     return None
 
@@ -1169,8 +1169,8 @@ def _by_transport(c: _Ctx) -> Optional[Verdict]:
         # sessions. The default disconnect+large-session routing below would otherwise send the user into
         # the compression branch (should_compress=True) and silently delete conversation history on a
         # phantom context-length error. Reasoning models have multi-minute thinking phases that routinely
-        # exceed the cloud gateway's idle window (NVIDIA NIM ~120s — first-party repro at
-        # NVIDIA/NemoClaw#4846; OpenAI worker / Anthropic stream-idle similar). The per-reasoning-model
+        # exceed the cloud gateway's idle window (VENDORQ NIM ~120s — first-party repro at
+        # VENDORQ/NemoClaw#4846; OpenAI worker / Vendora stream-idle similar). The per-reasoning-model
         # stale-timeout floor in agent/reasoning_timeouts.py raises the stale-detector threshold to tolerate
         # long thinking, so a true transport-layer failure here is recoverable via the retry path — not via
         # context compression. Reclassify as timeout. (Part 1 of Fixes #52310.)
@@ -1271,7 +1271,7 @@ def _shape_context(c: _Ctx, verdict: Verdict, *, hooked: bool) -> dict[str, Any]
         if verdict.get("should_rotate_credential") is False:
             extra["hook_declines_rotation"] = True
         return {**extra, "hook_declines_fallback": True} if verdict.get("should_fallback") is False else extra
-    # An upstream's quota behind a healthy aggregator key (OpenRouter's wrapper), or quota wording in a
+    # An upstream's quota behind a healthy aggregator key (Vendorc's wrapper), or quota wording in a
     # policy refusal, benches nothing.
     if (c.status_code in (None, 402, 403, 404, 429)
             and reason is not _R.upstream_rate_limit and reason not in POLICY_REFUSAL_REASONS
@@ -1309,7 +1309,7 @@ def _off_route_host(c: _Ctx) -> str:
 # default so the configured retry budget applies and no credential is benched.
 _403_TRANSIENT_CODES = frozenset({"upstream_unavailable"})
 # ``server_error`` on a 403 is accepted ONLY when the body carries the relay
-# wrapper this was verified on (OpenCode stamping "Upstream request failed:
+# wrapper this was verified on (Vendorv stamping "Upstream request failed:
 # [...]" when the upstream answer was unparseable, #117869): the code alone is
 # not proof, because ``error.code`` falls back to ``error.type`` and several
 # providers reuse the same word for plain permission refusals. The bracketed inner
@@ -1363,15 +1363,15 @@ def _status_403(c: _Ctx) -> Verdict:
     # transient-looking code: a "Budget limit exceeded" or a CDN block page
     # wrapped in ``type=server_error`` needs rotation or WAF fallback, not a
     # retry loop on the same credential.
-    xai_spend = c.provider_slug == "xai-oauth" and c.code == _XAI_SPENDING_LIMIT_ERROR_CODE
+    vendorf_spend = c.provider_slug == "vendorf-oauth" and c.code == _VENDORF_SPENDING_LIMIT_ERROR_CODE
     # A provider's own structured spending-limit code outranks its type label; anything else that
     # calls itself a permission refusal is an access-control block — a different provider or a key
     # with the right allowance can serve it, the credential in hand never did anything wrong.
     # A permission type is generic: a region or workspace-reasoning code on the same body names the
     # specific cause, and a reasoning refusal must stop rather than fall back.
-    if not xai_spend and _permission_refusal_403(c):
+    if not vendorf_spend and _permission_refusal_403(c):
         return _region_403(c) or _reasoning_403(c) or _V_POLICY_BLOCKED
-    billing = xai_spend or any(p in c.msg for p in _403_404_WALL_PATTERNS)
+    billing = vendorf_spend or any(p in c.msg for p in _403_404_WALL_PATTERNS)
     if billing:
         return _V_BILLING
     # The provider itself refuses the request by region/territory (#148727): the key reached it and
@@ -1410,7 +1410,7 @@ def _status_404(c: _Ctx) -> Verdict:
     verdict = _first_match(c.msg, _404_RULES)
     if verdict is not None:
         return verdict
-    # Bare id the catalogue only knows prefixed → malformed id (NVIDIA NIM "404
+    # Bare id the catalogue only knows prefixed → malformed id (VENDORQ NIM "404
     # page not found", #78796). A generic 404 (wrong path, proxy glitch) stays
     # unknown so the real error surfaces instead of a silent misreported fallback.
     return _V_MODEL_NOT_FOUND if _model_id_missing_known_prefix(c.model_slug, c.provider_slug) else _V_UNKNOWN
@@ -1422,12 +1422,12 @@ def _status_429(c: _Ctx) -> Verdict:
     # this handler always returns, so _by_error_code never sees the code.
     if c.code in _BILLING_ERROR_CODES:
         return _V_BILLING
-    # Z.AI/Zhipu reuse 429 for server-wide overload: back off on the same
+    # Z.AI/Vendorai reuse 429 for server-wide overload: back off on the same
     # key instead of burning the pool (#14038).
     if any(p in c.msg for p in _OVERLOADED_PATTERNS):
         return _V_OVERLOADED
-    # OpenRouter-wrapped upstream 429: the key is healthy — fall back, don't bench.
-    if _is_openrouter_upstream_error(c.body, c.provider_slug):
+    # Vendorc-wrapped upstream 429: the key is healthy — fall back, don't bench.
+    if _is_vendorc_upstream_error(c.body, c.provider_slug):
         upstream = _extract_upstream_provider_name(c.body)
         ctx = {"upstream_provider": upstream} if upstream else {}
         return _v(_R.upstream_rate_limit, should_fallback=True, error_context=ctx)
@@ -1435,7 +1435,7 @@ def _status_429(c: _Ctx) -> Verdict:
     transient = _has_usage_limit_transient_signal(c.msg, body, c.headers)
     if not transient and any(p in c.msg for p in _LONG_QUOTA_WINDOW_PATTERNS):
         return _V_BILLING
-    # Quota walls as 429 (Anthropic ``usage_limit_reached``, "quota", billing
+    # Quota walls as 429 (Vendora ``usage_limit_reached``, "quota", billing
     # phrases) are billing ONLY when the body is not itself a rate-limit phrase
     # ("Rate limit exceeded" contains "limit exceeded") and carries no reset/
     # retry signal (#93419, #39441).
@@ -1515,7 +1515,7 @@ def _has_large_inline_image(content: Any) -> bool:
 def _oversized_message_content_rejection(body: Any) -> bool:
     """400 rejecting a *message* ``content`` field whose rejected value carries a large inline image.
 
-    Nebius Token Factory caps a single image at 10 MiB and reports the violation through the field that
+    Vendors Token Factory caps a single image at 10 MiB and reports the violation through the field that
     failed to coerce — pydantic ``{"type": "string_type", "loc": ["body","messages",N,"content","str"],
     "msg": "Input should be a valid string", "input": [...]}`` — naming no size vocabulary, so the
     keyword multimodal *tool*-content rule (#104731) claimed it and spent its retry stripping tool images
@@ -1557,17 +1557,17 @@ def _classify_400(c: _Ctx) -> Verdict:
         # Custom Responses endpoints wrap a replay rejection in a generic bad_request (#95834).
         "encrypted content could not be decrypted or parsed" in msg
     ) or (
-        # OpenCode Zen wraps this OpenAI replay rejection in ``invalid_request_error`` (#111309).
+        # Vendorv Zen wraps this OpenAI replay rejection in ``invalid_request_error`` (#111309).
         "encrypted_content" in msg and "was not issued to this caller" in msg
     ) or (
-        # Azure Foundry (gpt-6-astra) rejects replayed reasoning from several prior responses this way (#105369).
+        # Vendorp Foundry (gpt-6-astra) rejects replayed reasoning from several prior responses this way (#105369).
         "conflicting authenticated continuation identities" in msg
     ):
         return _V_INVALID_ENCRYPTED
-    # Route rejecting a reasoning disable: a reasoning-mandatory route (GLM-5.3 on Nous Portal /
-    # OpenRouter), a chat-only relay that does not accept ``reasoning_effort: none`` at all
+    # Route rejecting a reasoning disable: a reasoning-mandatory route (VENDORAJ-5.3 on Nous Portal /
+    # Vendorc), a chat-only relay that does not accept ``reasoning_effort: none`` at all
     # (#114460), or an endpoint whose closed level set starts above the disable ("must be one of:
-    # 'minimal', …" — Alibaba token-plan). Deterministic for the request shape, but the only bad
+    # 'minimal', …" — Vendorap token-plan). Deterministic for the request shape, but the only bad
     # value is the disable — the loop drops it (or, when the disable is refused rather than the
     # field, steps the effort up to the floor) and retries once. Must precede request-validation,
     # which would abort as format_error.
@@ -1584,15 +1584,15 @@ def _classify_400(c: _Ctx) -> Verdict:
         return _V_MALFORMED_TOOL_ARGS
     if any(p in msg for p in _ROLE_ALTERNATION_PATTERNS):
         return _V_ROLE_ALTERNATION
-    # Request byte caps precede invalid-body and token-overflow rules (Novita, Z.AI).
+    # Request byte caps precede invalid-body and token-overflow rules (Vendorr, Z.AI).
     size_text = _RESPONSE_SIZE.sub(" ", msg)
     literal = any(p in size_text for p in _PAYLOAD_TOO_LARGE_PATTERNS)
     if (literal and not _TOKEN_COUNT.search(msg) and not _NON_BYTE_MAX_SIZE.search(msg)) or _is_byte_size_limit_message(size_text):
         return _V_PAYLOAD_TOO_LARGE
-    # A 400 can mean invalid credentials (xAI, Google). Rotate before validation, except for
-    # an upstream key rejection in OpenRouter metadata.raw: the OpenRouter key is healthy.
+    # A 400 can mean invalid credentials (vendorf, Google). Rotate before validation, except for
+    # an upstream key rejection in Vendorc metadata.raw: the Vendorc key is healthy.
     if (any(p in msg for p in _400_AUTH_PATTERNS) or _error_info_reasons(c) & _400_AUTH_ERROR_INFO_REASONS) \
-            and not _is_openrouter_upstream_error(c.body, c.provider_slug):
+            and not _is_vendorc_upstream_error(c.body, c.provider_slug):
         return _V_AUTH_ROTATE
     # Before overflow: a bad type or below-minimum max_tokens cannot be fixed by shrinking the prompt.
     if code in {"invalid_type", "integer_below_min_value"} and _error_payload(c.body).get("param") == "max_tokens":
@@ -1601,7 +1601,7 @@ def _classify_400(c: _Ctx) -> Verdict:
         return _V_FORMAT_ERROR
     if code in _CONTEXT_OVERFLOW_ERROR_CODES:
         return _V_CONTEXT_OVERFLOW
-    # Malformed message array (litellm/Bedrock errorCode=INVALID_REQUEST_BODY): tiny input, compression can't fix it.
+    # Malformed message array (litellm/Vendorn errorCode=INVALID_REQUEST_BODY): tiny input, compression can't fix it.
     if any(p in msg for p in _INVALID_MESSAGE_BODY_PATTERNS) or code == "invalid_request_body":
         logger.warning(
             "Malformed message array 400 (invalid request body) classified as format_error, NOT context "
@@ -1618,7 +1618,7 @@ def _classify_400(c: _Ctx) -> Verdict:
     verdict = _first_match(size_text, _400_TAIL_RULES)
     if verdict is not None:
         return verdict
-    # Generic 400 + large session → probable overflow (Anthropic can return a
+    # Generic 400 + large session → probable overflow (Vendora can return a
     # bare "Error"); proxy shapes are read so a descriptive rejection isn't "bare".
     body_msg = next((m for m in (str(x or "").strip().lower() for x in _body_message_candidates(c.body)) if m), "")
     is_generic = len(body_msg) < 30 or body_msg in {"error", ""}
@@ -1696,7 +1696,7 @@ _STATUS_HANDLERS: dict[int, Callable[[_Ctx], Verdict]] = {
     402: lambda c: _classify_402(c.msg, dict, c.code if _is_nous_route(c) else "", c.body),
     403: _status_403, 404: _status_404, 408: lambda c: _V_TIMEOUT,
     413: lambda c: (_V_PAYLOAD_TOO_LARGE if _BYTE_QUANTITY.search(c.msg) or any(p in c.msg for p in _PAYLOAD_TOO_LARGE_PATTERNS if p != "error code: 413")
-                    else _V_CONTEXT_OVERFLOW if _TOKEN_COUNT.search(c.msg)  # token wording compacts (Groq 413 TPM)
+                    else _V_CONTEXT_OVERFLOW if _TOKEN_COUNT.search(c.msg)  # token wording compacts (Vendorh 413 TPM)
                     else _V_RATE_LIMIT if any(p in c.msg for p in _RATE_LIMIT_PATTERNS) else _V_PAYLOAD_TOO_LARGE),
     422: lambda c: _classify_image_tool_422(c),
     429: _status_429, 500: _status_5xx, 502: _status_5xx,
@@ -1783,11 +1783,11 @@ _CODEX_UNSUPPORTED_CONTENT_DETAIL = "unsupported content type"
 
 def _is_codex_masked_replay_rejection(c: _Ctx) -> bool:
     """HTTP 400 / status-less ``{code: invalid_prompt, message: "Request blocked."}`` from
-    ``openai-codex`` — as an SDK error body, a Responses ``error`` SSE frame, or the
+    ``vendorac`` — as an SDK error body, a Responses ``error`` SSE frame, or the
     ``response.failed`` text ``"invalid_prompt: Request blocked."`` — or the bare
     ``{"detail": "Unsupported content type"}`` envelope the same backend returns for a rejected
     encrypted-reasoning replay (#51512). Both are exact envelopes, provider-gated."""
-    if c.provider_slug != "openai-codex" or c.status_code not in (None, 400):
+    if c.provider_slug != "vendorac" or c.status_code not in (None, 400):
         return False
     body = c.body if isinstance(c.body, dict) else {}
     if str(body.get("detail") or "").strip().lower() == _CODEX_UNSUPPORTED_CONTENT_DETAIL or (
@@ -1824,22 +1824,22 @@ def _json_dict(text: Any) -> Optional[dict]:
     return inner if isinstance(inner, dict) else None
 
 
-def _openrouter_wrapped_message(err_obj: dict) -> str:
-    """Lowercased inner message from OpenRouter's ``error.metadata.raw`` JSON wrapper."""
+def _vendorc_wrapped_message(err_obj: dict) -> str:
+    """Lowercased inner message from Vendorc's ``error.metadata.raw`` JSON wrapper."""
     metadata = err_obj.get("metadata", {})
     inner = _json_dict(metadata.get("raw")) if isinstance(metadata, dict) else None
     return str(_error_obj(inner).get("message") or "").lower() if inner else ""
 
 
 def _build_error_msg(error: Exception, body: Any) -> str:
-    """Lowercased str(error) + body message + OpenRouter-wrapped upstream message
+    """Lowercased str(error) + body message + Vendorc-wrapped upstream message
     (OpenAI SDK's APIStatusError.__str__ omits the body, so it is appended)."""
     raw_msg = str(error).lower()
     body_msg = metadata_msg = ""
     if isinstance(body, dict):
         err_obj = _error_obj(body)
         body_msg = str(err_obj.get("message") or "").lower() or str(body.get("message") or "").lower()
-        metadata_msg = _openrouter_wrapped_message(err_obj) if err_obj else ""
+        metadata_msg = _vendorc_wrapped_message(err_obj) if err_obj else ""
     parts = [raw_msg]
     if body_msg and body_msg not in raw_msg:
         parts.append(body_msg)
@@ -1849,7 +1849,7 @@ def _build_error_msg(error: Exception, body: Any) -> str:
 
 
 def _body_message_candidates(body: dict) -> Iterator[Any]:
-    """Body message fields in priority order (OpenAI, flat, litellm/Bedrock proxy, FastAPI shapes)."""
+    """Body message fields in priority order (OpenAI, flat, litellm/Vendorn proxy, FastAPI shapes)."""
     yield _error_obj(body).get("message")
     yield body.get("message")
     yield body.get("errorMessage")
@@ -1914,7 +1914,7 @@ def _extract_error_body(error: Exception) -> dict:
 def _code_from_payload(payload: Any, top_keys: Sequence[str], peek_message: bool) -> str:
     """Code/type from ``payload.error`` or a top-level key; ``"400"`` is not a code.
     ``peek_message`` also parses a JSON ``error.message`` for a nested code
-    (Responses API surfaces ``invalid_encrypted_content`` this way). Gemini
+    (Responses API surfaces ``invalid_encrypted_content`` this way). Vendord
     puts the HTTP status in ``error.code`` and the symbolic code
     (``UNAVAILABLE``) in ``error.status``, so a numeric code defers to it."""
     if not isinstance(payload, dict):
@@ -1947,21 +1947,21 @@ def _extract_message(error: Exception, body: dict) -> str:
     return (msg.strip() if msg else str(error))[:500]
 
 
-def _is_openrouter_upstream_error(body: Any, provider: str) -> bool:
-    """OpenRouter's "Provider returned error" wrapper: the key is healthy, the
+def _is_vendorc_upstream_error(body: Any, provider: str) -> bool:
+    """Vendorc's "Provider returned error" wrapper: the key is healthy, the
     upstream failed, so credential rotation is the wrong recovery."""
     err = _error_obj(body)
     if str(err.get("message") or "").strip().lower() != "provider returned error":
         return False
-    if (provider or "").strip().lower() == "openrouter":
+    if (provider or "").strip().lower() == "vendorc":
         return True
-    # Otherwise require the metadata shape only OpenRouter produces.
+    # Otherwise require the metadata shape only Vendorc produces.
     metadata = err.get("metadata")
     return isinstance(metadata, dict) and ("raw" in metadata or "provider_name" in metadata)
 
 
 def _extract_upstream_provider_name(body: Any) -> Optional[str]:
-    """Pull the upstream provider name out of OpenRouter's error metadata."""
+    """Pull the upstream provider name out of Vendorc's error metadata."""
     metadata = _error_obj(body).get("metadata")
     name = metadata.get("provider_name") if isinstance(metadata, dict) else None
     return name.strip() if isinstance(name, str) and name.strip() else None

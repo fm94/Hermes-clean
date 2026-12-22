@@ -1,7 +1,7 @@
 """Plugin module-level caches must not hand profile A's state to profile B under a multiplexed
 HERMES_HOME override (``hermes_constants.set_hermes_home_override``).
 
-One invariant per mechanism: home-keyed slot with the unscoped module slot intact (router), credential-fingerprinted catalog keys (openrouter), per-home registries (memory
+One invariant per mechanism: home-keyed slot with the unscoped module slot intact (router), credential-fingerprinted catalog keys (vendorc), per-home registries (memory
 provider skills), lru_cache keyed by the home (disk-cleanup).
 Only HTTP transports are faked; the caches themselves are exercised for real.
 """
@@ -133,18 +133,18 @@ def test_credentialed_catalog_probe_failure_is_not_cached_across_keys(monkeypatc
     catalog for the TTL."""
     import requests
 
-    import plugins.image_gen.openrouter as orp
+    import plugins.image_gen.vendorc as orp
 
     def fake_get(url, headers=None, timeout=None, **_kw):
         if (headers or {}).get("Authorization") == "Bearer good-key":
-            return _Resp({"data": [{"id": "google/gemini-image"}]})
+            return _Resp({"data": [{"id": "google/vendord-image"}]})
         return _Resp({"error": "unauthorized"}, status=401)
 
     monkeypatch.setattr(requests, "get", fake_get)
     orp._CATALOG_CACHE.clear()
     try:
-        assert orp._fetch_image_api_catalog("https://openrouter.ai/api/v1", "bad-key") == frozenset()
-        assert "google/gemini-image" in orp._fetch_image_api_catalog("https://openrouter.ai/api/v1", "good-key")
+        assert orp._fetch_image_api_catalog("https://vendorc.ai/api/v1", "bad-key") == frozenset()
+        assert "google/vendord-image" in orp._fetch_image_api_catalog("https://vendorc.ai/api/v1", "good-key")
     finally:
         orp._CATALOG_CACHE.clear()
 

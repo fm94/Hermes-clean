@@ -31,7 +31,7 @@ _ACLOSE_TIMEOUT = 10.0
 _RELAY_PROTOCOL_BY_API_MODE = {
     "chat_completions": ("openai.chat_completions", "OpenAIChatCodec"),
     "codex_responses": ("openai.responses", "OpenAIResponsesCodec"),
-    "anthropic_messages": ("anthropic.messages", "AnthropicMessagesCodec"),
+    "vendora_messages": ("vendora.messages", "VendoraMessagesCodec"),
 }
 
 
@@ -248,7 +248,7 @@ def stream_current(
     the lazy pipeline: a genuine first chunk is buffered, but provider latency and pre-first-yield
     errors may surface before this returns.
 
-    AnthropicAuxiliaryClient and other shims that ignore ``stream=True``), unwrap and return the completed
+    VendoraAuxiliaryClient and other shims that ignore ``stream=True``), unwrap and return the completed
     response directly. This mirrors the pre-Relay behavior where ``call_llm(stream=True)`` returned the raw
     response and the consumer's own ``hasattr(stream, "choices")`` check handled it (#11732, #55933) —
     without the unwrap the response stays trapped as ``final_response`` on the inner ManagedLlmStream and
@@ -615,11 +615,11 @@ class ManagedLlmStream(Iterator[Any]):
 stream = ManagedLlmStream
 
 
-_ANTHROPIC_APPEND_DELTAS = {"text_delta": "text", "thinking_delta": "thinking", "signature_delta": "signature"}
+_VENDORA_APPEND_DELTAS = {"text_delta": "text", "thinking_delta": "thinking", "signature_delta": "signature"}
 
 
-class AnthropicStreamAccumulator:
-    """Rebuild an Anthropic Message from post-intercept SSE events."""
+class VendoraStreamAccumulator:
+    """Rebuild an Vendora Message from post-intercept SSE events."""
 
     def __init__(self) -> None:
         self._message: dict[str, Any] = {}
@@ -648,7 +648,7 @@ class AnthropicStreamAccumulator:
             return
         block = self._blocks.setdefault(index, {})
         delta_type = delta.get("type")
-        field = _ANTHROPIC_APPEND_DELTAS.get(delta_type)
+        field = _VENDORA_APPEND_DELTAS.get(delta_type)
         if field is not None:
             block[field] = str(block.get(field) or "") + str(delta.get(field) or "")
         elif delta_type == "input_json_delta":

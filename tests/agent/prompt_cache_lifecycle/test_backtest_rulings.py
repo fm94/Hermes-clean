@@ -1,7 +1,7 @@
 """Teknium's rulings after the backtest on his real usage, one invariant each.
 
 1. A keep-alive miss served by another upstream than the one that cached the prefix (Nous serves one
-   Claude model from ``chatcmpl-*`` and ``gen-*`` upstreams), or one that still read the stable system
+   Vendorb model from ``chatcmpl-*`` and ``gen-*`` upstreams), or one that still read the stable system
    prefix, does not end warming; real misses end it only on the second in a row.
 2. Under ``cache_ttl: auto`` a person's chat sends 5m markers until its 5m entry first expires and 1h
    from that request on, for the rest of the session; the tier never changes while the 5m entry is
@@ -33,7 +33,7 @@ class _Usage:
 
 
 class _Client:
-    """Anthropic-shaped double answering each keep-alive with the next ``(id, read, write)``."""
+    """Vendora-shaped double answering each keep-alive with the next ``(id, read, write)``."""
 
     def __init__(self, replies):
         self.calls, self.replies = [], list(replies)
@@ -82,9 +82,9 @@ def _setup(monkeypatch, tmp_path):
 
 def _chat(client=None, **over):
     agent = SimpleNamespace(
-        api_mode="anthropic_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
-        _interrupt_requested=False, _anthropic_client=client, model="claude-opus-4-7",
-        provider="anthropic", base_url="https://api.anthropic.com", api_key="", session_api_calls=7,
+        api_mode="vendora_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
+        _interrupt_requested=False, _vendora_client=client, model="vendorb-opus-4-7",
+        provider="vendora", base_url="https://api.vendora.com", api_key="", session_api_calls=7,
         session_prompt_tokens=0, session_completion_tokens=0, session_total_tokens=0, session_input_tokens=0,
         session_output_tokens=0, session_cache_read_tokens=0, session_cache_write_tokens=0, session_reasoning_tokens=0,
         session_estimated_cost_usd=0.0, _session_db=None, session_id="s", log_prefix="", platform="cli",
@@ -101,7 +101,7 @@ def _chat(client=None, **over):
 
 def _request(ttl="1h"):
     mark = {"type": "ephemeral", "ttl": ttl} if ttl == "1h" else {"type": "ephemeral"}
-    return {"model": "claude-opus-4-7", "max_tokens": 8192, "stream": True,
+    return {"model": "vendorb-opus-4-7", "max_tokens": 8192, "stream": True,
             "system": [{"type": "text", "text": "You are Hermes. " * 400, "cache_control": mark}],
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": mark}]}]}
 
@@ -166,9 +166,9 @@ def _auto_chat(**over):
 
 
 def _markers(agent):
-    from agent.prompt_caching import apply_anthropic_cache_control
+    from agent.prompt_caching import apply_vendora_cache_control
 
-    msgs = apply_anthropic_cache_control([{"role": "system", "content": "sys"}, {"role": "user", "content": "q"}],
+    msgs = apply_vendora_cache_control([{"role": "system", "content": "sys"}, {"role": "user", "content": "q"}],
                                          cache_ttl=agent._cache_ttl)
     return {part["cache_control"].get("ttl", "5m") for m in msgs for part in m["content"]
             if isinstance(part, dict) and "cache_control" in part}
@@ -236,21 +236,21 @@ def test_3_a_downgrade_needs_two_sessions_no_upstream_switch_and_never_undercuts
     monkeypatch.setattr(routes.time, "time", lambda: 1_000_000.0)
     rule = lambda m: routes.rule_for("nous", _NOUS, m, True, tier_s=3600)
 
-    _obs("claude-a", read=20_000, gap=10, session="one")
+    _obs("vendorb-a", read=20_000, gap=10, session="one")
     for gap in (40, 46):  # one chat's routing streak
-        _obs("claude-a", gap=gap, session="one")
-    assert rule("claude-a") is None, "two misses from ONE session downgraded the route"
-    _obs("claude-a", gap=50, session="two")
-    assert rule("claude-a") == "short-lived"
+        _obs("vendorb-a", gap=gap, session="one")
+    assert rule("vendorb-a") is None, "two misses from ONE session downgraded the route"
+    _obs("vendorb-a", gap=50, session="two")
+    assert rule("vendorb-a") == "short-lived"
 
-    _obs("claude-b", read=20_000, gap=1_800, session="one")  # a hit after a 30-minute gap
+    _obs("vendorb-b", read=20_000, gap=1_800, session="one")  # a hit after a 30-minute gap
     for i in range(10):  # later hits that re-wrote a big tail: the recent hit gaps no longer show 1_800
-        _obs("claude-b", read=20_000, write=15_000, gap=5, session=f"h{i}")
+        _obs("vendorb-b", read=20_000, write=15_000, gap=5, session=f"h{i}")
     for session in ("x", "y"):
-        _obs("claude-b", gap=600, session=session)
-    assert rule("claude-b") is None, "learned a lifetime shorter than a hit it saw"
+        _obs("vendorb-b", gap=600, session=session)
+    assert rule("vendorb-b") is None, "learned a lifetime shorter than a hit it saw"
 
-    agent = SimpleNamespace(provider="nous", base_url=_NOUS, model="claude-c", api_mode="chat_completions",
+    agent = SimpleNamespace(provider="nous", base_url=_NOUS, model="vendorb-c", api_mode="chat_completions",
                             session_id="s", _session_db=None, _prompt_cache_clock_restored=True,
                             context_compressor=SimpleNamespace(compression_count=0))
     for session in ("p", "q"):  # each chat: cached on one upstream, the next reply from the other
@@ -259,4 +259,4 @@ def test_3_a_downgrade_needs_two_sessions_no_upstream_switch_and_never_undercuts
             agent._prompt_cache_attempt = {"sent_at": at, "marker_ttl": "1h"}
             record_cache_response(agent, CanonicalUsage(input_tokens=3, cache_write_tokens=6013), model=agent.model,
                                   provider="nous", base_url=_NOUS, api_mode="chat_completions", upstream=upstream)
-    assert rule("claude-c") is None, "an upstream switch was learned as a miss"
+    assert rule("vendorb-c") is None, "an upstream switch was learned as a miss"

@@ -41,7 +41,7 @@ from agent.reasoning_effort import clamp_config_to_levels
 from agent.turn_context import substitute_api_content
 from agent.wire_projection import project_tool_calls
 from agent.request_compat import apply_stream_policy, request_compat_inputs, resolve_request_compat
-# Never fingerprint a remote endpoint: Ollama-compat routes misidentify and 401 without a key (#89863).
+# Never fingerprint a remote endpoint: Vendorx-compat routes misidentify and 401 without a key (#89863).
 from agent.model_metadata import is_local_endpoint
 from agent.audio_eviction_policy import prepare_audio_for_route
 from agent.process_transport import waits_like_local
@@ -64,7 +64,7 @@ from utils import base_url_host_matches, base_url_hostname, env_float, env_int
 from session_rules.turns import _IMAGE_PART_TYPES
 
 logger = logging.getLogger(__name__)
-_OPENROUTER_PROVIDER_SORT_VALUES = {"throughput", "latency", "price"}
+_VENDORC_PROVIDER_SORT_VALUES = {"throughput", "latency", "price"}
 _PROVIDER_STREAM_ERROR_FINISH_REASONS = {"error", "error_finish"}
 _PROVIDER_STREAM_SSE_FIELDS = {"event", "data", "id", "retry"}
 _PROVIDER_STREAM_ERROR_TEXT_LIMIT = 4096
@@ -413,12 +413,12 @@ def estimate_request_context_tokens(api_payload: Any) -> int:
     return sum(_chars(value) for value in api_payload.values()) // 4
 
 
-def _is_openai_codex_backend(agent) -> bool:
+def _is_vendorac_backend(agent) -> bool:
     return classify_responses_route(agent).is_codex_backend
 
 
-def openai_codex_stale_timeout_floor(est_tokens: int) -> float:
-    """Minimum wall-clock stale timeout for openai-codex by estimated context:
+def vendorac_stale_timeout_floor(est_tokens: int) -> float:
+    """Minimum wall-clock stale timeout for vendorac by estimated context:
     subscription-backed Codex can spend minutes in admission/prefill on
     gateway-scale payloads, so the generic default would abort healthy calls.
     The floor engages above 10k estimated tokens."""
@@ -428,30 +428,30 @@ def openai_codex_stale_timeout_floor(est_tokens: int) -> float:
     return 0.0
 
 
-def _bound_openai_codex_stale_timeout(stale_timeout: float, est_tokens: int) -> float:
-    """Apply the openai-codex stale bounds: raise to ``openai_codex_stale_timeout_floor``
+def _bound_vendorac_stale_timeout(stale_timeout: float, est_tokens: int) -> float:
+    """Apply the vendorac stale bounds: raise to ``vendorac_stale_timeout_floor``
     so healthy gateway-scale requests aren't aborted mid-prefill, then clamp to the flat
     HERMES_CODEX_HARD_TIMEOUT_SECONDS ceiling (#64507, default 1500s — above the max
     floor, a backstop for a request that emits SOME events then wedges; 0 disables).
     Shared by the worker watchdogs and the inline cron path (#69734)."""
-    floor = openai_codex_stale_timeout_floor(est_tokens)
+    floor = vendorac_stale_timeout_floor(est_tokens)
     if floor:
         stale_timeout = max(stale_timeout, floor)
     hard_timeout = env_float("HERMES_CODEX_HARD_TIMEOUT_SECONDS", 1500.0)
     return min(stale_timeout, hard_timeout) if hard_timeout > 0 else stale_timeout
 
 
-def _validated_openrouter_provider_sort(raw_sort: Any) -> Optional[str]:
-    """Return a normalized OpenRouter provider.sort value or None."""
+def _validated_vendorc_provider_sort(raw_sort: Any) -> Optional[str]:
+    """Return a normalized Vendorc provider.sort value or None."""
     if not isinstance(raw_sort, str):
         return None
     sort_value = raw_sort.strip().lower()
     if not sort_value:
         return None
-    if sort_value in _OPENROUTER_PROVIDER_SORT_VALUES:
+    if sort_value in _VENDORC_PROVIDER_SORT_VALUES:
         return sort_value
-    logger.warning("Ignoring invalid OpenRouter provider.sort value %r (allowed: %s)", raw_sort,
-        ", ".join(sorted(_OPENROUTER_PROVIDER_SORT_VALUES)))
+    logger.warning("Ignoring invalid Vendorc provider.sort value %r (allowed: %s)", raw_sort,
+        ", ".join(sorted(_VENDORC_PROVIDER_SORT_VALUES)))
     return None
 
 
@@ -471,7 +471,7 @@ def _provider_preferences_for_agent(agent) -> dict[str, Any]:
         _pr = load_config_readonly().get("provider_routing")
         per_model = resolve_per_model_provider_routing(agent.model, (_pr or {}).get("models") if isinstance(_pr, dict) else None)
     merged = {**flat, **{k: v for k, v in per_model.items() if k in flat}}
-    merged["sort"] = _validated_openrouter_provider_sort(merged["sort"])
+    merged["sort"] = _validated_vendorc_provider_sort(merged["sort"])
     merged["require_parameters"] = True if merged["require_parameters"] else None
     return {key: value for key, value in merged.items() if value}
 
@@ -487,22 +487,22 @@ def _prompt_cache_scope_for_agent(agent) -> str | None:
         return None
 
 
-def _merge_nous_portal_messages_extra_body(agent, anthropic_kwargs: dict, api_messages: list) -> dict:
+def _merge_nous_portal_messages_extra_body(agent, vendora_kwargs: dict, api_messages: list) -> dict:
     """The Nous profile body on the Messages wire (the profile hook never reaches it); no ``provider_preferences`` (Portal 400s)."""
     if getattr(agent, "provider", None) not in {"nous", "nous-portal", "nousresearch"}:
-        return anthropic_kwargs
+        return vendora_kwargs
     data_use = data_use_requirement(api_messages)
     try:
         from providers import get_provider_profile
         nous_profile = get_provider_profile("nous")
         if nous_profile is not None:
-            anthropic_kwargs.setdefault("extra_body", {}).update(nous_profile.build_extra_body(
+            vendora_kwargs.setdefault("extra_body", {}).update(nous_profile.build_extra_body(
                 session_id=getattr(agent, "session_id", None), data_use=data_use))
     except Exception as exc:
         if data_use:
             raise
         logger.debug("Nous Portal extra_body merge failed: %s", exc)
-    return anthropic_kwargs
+    return vendora_kwargs
 
 
 def _estimate_chunk_bytes(chunk: Any) -> int:
@@ -648,20 +648,20 @@ def _scale_stale_timeout_for_context(base: float, est_tokens: int) -> float:
 
 def _cloud_stale_timeout(base: float, api_kwargs: dict) -> float:
     """Cloud stale-stream patience: ``base`` scaled for context size, then floored for
-    known reasoning models. ``model`` (OpenAI/Anthropic) wins over ``modelId`` (Bedrock);
-    Bedrock's dotted, region-prefixed profile id can't match the floor's slug regex
+    known reasoning models. ``model`` (OpenAI/Vendora) wins over ``modelId`` (Vendorn);
+    Vendorn's dotted, region-prefixed profile id can't match the floor's slug regex
     directly, so it is normalized as a fallback."""
     from agent.reasoning_timeouts import get_reasoning_stale_timeout_floor
     timeout = _scale_stale_timeout_for_context(base, estimate_request_context_tokens(api_kwargs))
     floor = get_reasoning_stale_timeout_floor(api_kwargs.get("model") or api_kwargs.get("modelId") or "")
     if floor is None and api_kwargs.get("modelId"):
-        floor = _bedrock_reasoning_stale_floor(api_kwargs["modelId"])
+        floor = _vendorn_reasoning_stale_floor(api_kwargs["modelId"])
     return timeout if floor is None else max(timeout, floor)
 
 
 def _derive_stream_stale_timeout(agent, api_kwargs: dict) -> float:
-    """Stale-stream patience for a provider that is never a local endpoint (Bedrock):
-    the OpenAI/Anthropic stale detector's budget minus its local branch."""
+    """Stale-stream patience for a provider that is never a local endpoint (Vendorn):
+    the OpenAI/Vendora stale detector's budget minus its local branch."""
     return _cloud_stale_timeout_for(agent, api_kwargs)
 
 
@@ -690,13 +690,13 @@ def _cloud_stale_timeout_for(agent, api_kwargs: dict) -> float:
     return timeout if explicit_env else cap_to_run_budget(agent, timeout)
 
 
-def _bedrock_reasoning_stale_floor(model_id: object) -> float | None:
-    """Map a Bedrock inference-profile id to its reasoning stale-timeout floor.
+def _vendorn_reasoning_stale_floor(model_id: object) -> float | None:
+    """Map a Vendorn inference-profile id to its reasoning stale-timeout floor.
 
-    ``us.anthropic.claude-opus-4-6-v1:0`` -> strip the region prefix, then try the
-    segment after the provider namespace (``claude-opus-4-6-v1:0``) and the id with
-    the provider dot dashed (``deepseek-r1-v1:0``). The floor table mixes dashed
-    and dotted versions while Bedrock always dashes, so each candidate is also
+    ``us.vendora.vendorb-opus-4-6-v1:0`` -> strip the region prefix, then try the
+    segment after the provider namespace (``vendorb-opus-4-6-v1:0``) and the id with
+    the provider dot dashed (``vendorad-r1-v1:0``). The floor table mixes dashed
+    and dotted versions while Vendorn always dashes, so each candidate is also
     tried with digit-dash-digit <-> digit-dot-digit swapped (version separators
     only). First non-None wins; None for unknown models.
     """
@@ -710,26 +710,26 @@ def _bedrock_reasoning_stale_floor(model_id: object) -> float | None:
             break
     base_candidates = [name]
     if "." in name:
-        base_candidates.append(name.rsplit(".", 1)[1])   # claude-opus-4-6-v1:0
-        base_candidates.append(name.replace(".", "-", 1))  # deepseek-r1-v1:0
+        base_candidates.append(name.rsplit(".", 1)[1])   # vendorb-opus-4-6-v1:0
+        base_candidates.append(name.replace(".", "-", 1))  # vendorad-r1-v1:0
     candidates = dict.fromkeys(
         form for cand in base_candidates
         for form in (cand, re.sub(r"(?<=\d)-(?=\d)", ".", cand), re.sub(r"(?<=\d)\.(?=\d)", "-", cand)))
     return next((f for f in map(get_reasoning_stale_timeout_floor, candidates) if f is not None), None)
 
 
-def _bedrock_converse_call(api_kwargs: dict, *, stream: bool, on_stream_denied=None):
+def _vendorn_converse_call(api_kwargs: dict, *, stream: bool, on_stream_denied=None):
     """Pop the Hermes routing keys and call ``converse`` / ``converse_stream`` (boto3 directly) with the
     adapter's shared recovery: a cachePoint rejection (Nova: toolConfig.tools, #97281) or a replayed sealed
     reasoning rejection resends once without the offending blocks inside the same attempt; a streaming IAM
     denial hands off to ``on_stream_denied(client, kwargs, exc)``; a stale connection evicts the cached
     client so the outer retry builds a fresh pool. Streaming returns the event stream; else a SimpleNamespace."""
-    from agent.bedrock_adapter import (_get_bedrock_runtime_client, invalidate_runtime_client,
+    from agent.vendorn_adapter import (_get_vendorn_runtime_client, invalidate_runtime_client,
         is_stale_connection_error, is_streaming_access_denied_error, normalize_converse_response,
         recover_from_cache_point_rejection, recover_from_redacted_reasoning_rejection)
-    region = api_kwargs.pop("__bedrock_region__", "us-east-1")
-    api_kwargs.pop("__bedrock_converse__", None)
-    client = _get_bedrock_runtime_client(region, api_kwargs.get("modelId"))  # the active model's timeout
+    region = api_kwargs.pop("__vendorn_region__", "us-east-1")
+    api_kwargs.pop("__vendorn_converse__", None)
+    client = _get_vendorn_runtime_client(region, api_kwargs.get("modelId"))  # the active model's timeout
     method = client.converse_stream if stream else client.converse
     finish = (lambda raw: raw.get("stream", [])) if stream else normalize_converse_response
     try:
@@ -751,20 +751,20 @@ def _dispatch_nonstreaming_api_request(agent, api_kwargs: dict, *, make_client):
     """Run one non-streaming LLM request for the active api_mode and return it.
 
     Shared by ``interruptible_api_call`` and ``direct_api_call``. ``make_client(reason,
-    kind=...)`` builds the per-request client (``"openai"`` / ``"anthropic_messages"``)
-    so callers can register it with their abort/close machinery; bedrock / MoA
+    kind=...)`` builds the per-request client (``"openai"`` / ``"vendora_messages"``)
+    so callers can register it with their abort/close machinery; vendorn / MoA
     manage their own clients. Interrupt/abort/close semantics stay in callers.
     """
     if agent.api_mode == "codex_responses":
         return agent._run_codex_stream(api_kwargs, client=make_client("codex_stream_request"),
             on_first_delta=getattr(agent, "_codex_on_first_delta", None))
-    if agent.api_mode == "anthropic_messages":
+    if agent.api_mode == "vendora_messages":
         # Request-local client so the stale/interrupt watchdog aborts sockets
         # from the stranger thread while the worker owns the SDK close (#67142).
-        request_client = make_client("anthropic_messages_request", kind="anthropic_messages")
-        return agent._anthropic_messages_create(api_kwargs, client=request_client)
-    if agent.api_mode == "bedrock_converse":
-        return _bedrock_converse_call(api_kwargs, stream=False)
+        request_client = make_client("vendora_messages_request", kind="vendora_messages")
+        return agent._vendora_messages_create(api_kwargs, client=request_client)
+    if agent.api_mode == "vendorn_converse":
+        return _vendorn_converse_call(api_kwargs, stream=False)
     if agent.provider == "moa":
         # MoA is a virtual provider backed by the in-process MoAClient facade — never
         # rebuild a request-local client from the virtual metadata. After a client
@@ -795,11 +795,11 @@ def should_use_direct_api_call(agent) -> bool:
     Responses (#69734): both Codex paths (non-stream, and streaming via
     ``_stream_codex_passthrough`` -> ``_interruptible_api_call``) reach
     ``direct_api_call``, whose client comes from ``make_client`` so the inline stale
-    watchdog can abort it; the stale budget keeps the openai-codex floor/hard cap.
+    watchdog can abort it; the stale budget keeps the vendorac floor/hard cap.
     Trade-off: the worker-only Codex TTFB/progress/idle watchdogs don't run inline, so
     a Codex call that never sends a first byte waits the full wall-clock stale budget
     (600-1200s on large contexts) instead of the ~120s TTFB cutoff. Delegated children
-    and Native/Bedrock/MoA keep their workers: cancellation and client ownership differ.
+    and Native/Vendorn/MoA keep their workers: cancellation and client ownership differ.
     """
     api_mode = getattr(agent, "api_mode", None)
     if getattr(agent, "provider", None) == "moa":
@@ -824,7 +824,7 @@ _DIRECT_API_ACTIVITY_HEARTBEAT_SECONDS = 15.0
 
 def _resolve_direct_stale_timeout(agent, api_kwargs: dict) -> float:
     """Stale budget for the inline call via ``agent._compute_non_stream_stale_timeout``,
-    plus the same openai-codex floor/hard cap the worker path applies (inline cron Codex,
+    plus the same vendorac floor/hard cap the worker path applies (inline cron Codex,
     #69734). A non-numeric result (stub agent) leaves the watchdog disarmed; a resolver
     that *raises* propagates — swallowing into ``inf`` would reinstate the hang."""
     resolver = getattr(agent, "_compute_non_stream_stale_timeout", None)
@@ -833,7 +833,7 @@ def _resolve_direct_stale_timeout(agent, api_kwargs: dict) -> float:
         return float("inf")
     base_url = getattr(agent, "base_url", None)
     if getattr(agent, "api_mode", None) == "codex_responses" and not (base_url and is_local_endpoint(base_url)):
-        return _bound_openai_codex_stale_timeout(float(value), estimate_request_context_tokens(api_kwargs))
+        return _bound_vendorac_stale_timeout(float(value), estimate_request_context_tokens(api_kwargs))
     return float(value)
 
 
@@ -1033,7 +1033,7 @@ class _RequestClientRegistry:
     """Per-request client / stream-handle registry shared by the request worker
     and the stranger threads (interrupt loop, stale detector) that may abort it.
 
-    ``kind`` (``"openai"`` / ``"anthropic_messages"`` / ``"stream"``) routes
+    ``kind`` (``"openai"`` / ``"vendora_messages"`` / ``"stream"``) routes
     :meth:`close_once` (#67142). ``"stream"`` registers a stream handle: under the
     MoA facade the singleton client has no per-request sockets, so interrupts
     must close the stream object itself (#57354).
@@ -1090,7 +1090,7 @@ class _RequestClientRegistry:
                 and owner_tid != threading.get_ident()
             )
             if stranger_thread:
-                abort = (self.agent._abort_request_anthropic_client if request_kind == "anthropic_messages"
+                abort = (self.agent._abort_request_vendora_client if request_kind == "vendora_messages"
                          else self.agent._abort_request_openai_client)
                 abort(request_client, reason=reason)
                 return
@@ -1100,8 +1100,8 @@ class _RequestClientRegistry:
             return
         if request_kind == "stream":
             self._close_stream_handle(request_client, reason)
-        elif request_kind == "anthropic_messages":
-            self.agent._close_request_anthropic_client(request_client, reason=reason)
+        elif request_kind == "vendora_messages":
+            self.agent._close_request_vendora_client(request_client, reason=reason)
         else:
             self.agent._close_request_openai_client(request_client, reason=reason)
 
@@ -1157,7 +1157,7 @@ def _resolve_nonstream_watchdogs(agent, api_kwargs: dict) -> _NonStreamWatchdogs
     credentials / fall back. Codex adds two failure modes: accepting the connection
     but never emitting an event (no-event TTFB cutoff; a reconnect succeeds in ~2s)
     and stalling after substantive model progress begins (event-idle gap; any parsed SSE
-    event remains transport activity). Only the implicit official OpenAI Codex policy
+    event remains transport activity). Only the implicit official Vendorac policy
     for large contexts defers arming until progress; small requests, compatible backends,
     and explicit overrides retain the legacy first-event semantics. Tunables:
     HERMES_CODEX_TTFB_TIMEOUT_SECONDS,
@@ -1169,7 +1169,7 @@ def _resolve_nonstream_watchdogs(agent, api_kwargs: dict) -> _NonStreamWatchdogs
     # run-budget cap still bounds it; here the floor only raises the TTFB/idle implicit defaults.
     stale_timeout = agent._compute_non_stream_stale_timeout(api_kwargs)
     codex = agent.api_mode == "codex_responses"
-    openai_codex_backend = _is_openai_codex_backend(agent)
+    vendorac_backend = _is_vendorac_backend(agent)
     est_tokens = estimate_request_context_tokens(api_kwargs)
     effort_floor = _high_effort_silence_floor(agent) if codex else 0.0
     codex_floor = 0.0
@@ -1178,8 +1178,8 @@ def _resolve_nonstream_watchdogs(agent, api_kwargs: dict) -> _NonStreamWatchdogs
     base_url = getattr(agent, "base_url", None)
     local = bool(base_url) and is_local_endpoint(base_url)
     if codex and not local:
-        codex_floor = openai_codex_stale_timeout_floor(est_tokens)
-        stale_timeout = _bound_openai_codex_stale_timeout(stale_timeout, est_tokens)
+        codex_floor = vendorac_stale_timeout_floor(est_tokens)
+        stale_timeout = _bound_vendorac_stale_timeout(stale_timeout, est_tokens)
 
     idle_default = max(effort_floor, next(
         (default for threshold, default in ((100_000, 180.0), (50_000, 120.0), (10_000, 60.0)) if est_tokens > threshold),
@@ -1229,7 +1229,7 @@ def _resolve_nonstream_watchdogs(agent, api_kwargs: dict) -> _NonStreamWatchdogs
     # default for unset AND unparseable values, so both count as implicit.
     idle_explicit = env_float("HERMES_CODEX_EVENT_STALE_TIMEOUT_SECONDS", -1.0) != -1.0
     idle_timeout = env_float("HERMES_CODEX_EVENT_STALE_TIMEOUT_SECONDS", idle_default)
-    progress_gated = codex and openai_codex_backend and codex_floor > 0 and not idle_explicit
+    progress_gated = codex and vendorac_backend and codex_floor > 0 and not idle_explicit
     return _NonStreamWatchdogs(stale_timeout=stale_timeout, codex=codex, est_tokens=est_tokens,
         ttfb_enabled=ttfb_enabled, ttfb_timeout=ttfb_timeout, idle_enabled=codex and idle_timeout > 0,
         idle_timeout=idle_timeout, idle_requires_progress=progress_gated,
@@ -1271,7 +1271,7 @@ def _consume_ephemeral_reasoning_off(agent) -> bool:
     prior reasoning, so thinking ON would re-burn the budget. When True the caller
     overrides the wire reasoning_config with ``{"enabled": False, "effort": "none"}``
     for exactly the next call. Prompt-cache cost is bounded to ONE cold prefix write
-    on config-sensitive providers (Anthropic, OpenAI) — far cheaper than four futile
+    on config-sensitive providers (Vendora, OpenAI) — far cheaper than four futile
     full-budget continuations.
     """
     consumed = bool(getattr(agent, "_ephemeral_reasoning_off", False))
@@ -1330,29 +1330,29 @@ def _reasoning_config_for_wire(agent):
     return cfg
 
 
-def _alias_tool_search_bridge_for_xai(agent, transport, tools_for_api):
-    """xAI chat-completions reserves ``tool_search`` and 400s when the bridge declares
+def _alias_tool_search_bridge_for_vendorf(agent, transport, tools_for_api):
+    """vendorf chat-completions reserves ``tool_search`` and 400s when the bridge declares
     it (#95003): rename the wire declaration; ``normalize_response`` maps calls back
     via the transport's ``_last_wire_aliases`` (reset here so a stale map can't
     reverse-map a name this request never aliased). Deep-copy first (#27907)."""
     if transport is not None and hasattr(transport, "_last_wire_aliases"):
         transport._last_wire_aliases = {}
-    is_xai_chat = agent.provider in {"xai", "xai-oauth"} or agent._base_url_hostname == "api.x.ai"
-    if not (is_xai_chat and tools_for_api):
+    is_vendorf_chat = agent.provider in {"vendorf", "vendorf-oauth"} or agent._base_url_hostname == "api.x.ai"
+    if not (is_vendorf_chat and tools_for_api):
         return tools_for_api
     try:
-        import copy as _copy_xai
-        from agent.transports.chat_completions import _rename_tool_search_bridge_for_xai
+        import copy as _copy_vendorf
+        from agent.transports.chat_completions import _rename_tool_search_bridge_for_vendorf
         has_bridge = any(
             (t.get("function") or {}).get("name") == "tool_search" for t in tools_for_api if isinstance(t, dict)
         )
         if has_bridge:
-            tools_for_api = _copy_xai.deepcopy(tools_for_api)
-            tools_for_api, alias_map = _rename_tool_search_bridge_for_xai(tools_for_api)
+            tools_for_api = _copy_vendorf.deepcopy(tools_for_api)
+            tools_for_api, alias_map = _rename_tool_search_bridge_for_vendorf(tools_for_api)
             if transport is not None:
                 transport._last_wire_aliases = alias_map
     except Exception as exc:
-        logger.warning("%s⚠️ Failed to alias tool_search bridge for xAI: %s", getattr(agent, "log_prefix", ""), exc)
+        logger.warning("%s⚠️ Failed to alias tool_search bridge for vendorf: %s", getattr(agent, "log_prefix", ""), exc)
     return tools_for_api
 
 
@@ -1364,37 +1364,37 @@ def _consume_ephemeral_max_output(agent):
     return ephemeral_out
 
 
-def _build_anthropic_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides):
+def _build_vendora_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides):
     ctx_len = getattr(agent, "context_compressor", None)
     ephemeral_out = _consume_ephemeral_max_output(agent)
-    anthropic_kwargs = agent._get_transport().build_kwargs(model=agent.model,
-        messages=agent._prepare_anthropic_messages_for_api(api_messages), tools=tools_for_api,
+    vendora_kwargs = agent._get_transport().build_kwargs(model=agent.model,
+        messages=agent._prepare_vendora_messages_for_api(api_messages), tools=tools_for_api,
         max_tokens=ephemeral_out if ephemeral_out is not None else agent.max_tokens,
-        reasoning_config=reasoning_config, is_oauth=agent._is_anthropic_oauth,
-        preserve_dots=agent._anthropic_preserve_dots(),
+        reasoning_config=reasoning_config, is_oauth=agent._is_vendora_oauth,
+        preserve_dots=agent._vendora_preserve_dots(),
         context_length=ctx_len.context_length if ctx_len else None,
-        base_url=getattr(agent, "_anthropic_base_url", None),
+        base_url=getattr(agent, "_vendora_base_url", None),
         fast_mode=request_overrides.get("speed") == "fast",
         drop_context_1m_beta=bool(getattr(agent, "_oauth_1m_beta_disabled", False)))
     # Portal reads ``tags`` / ``session_id`` on its Messages route too, but the profile hook
     # is only consulted by the OpenAI-wire transport — merge here to keep sticky routing.
-    return _merge_nous_portal_messages_extra_body(agent, anthropic_kwargs, api_messages)
+    return _merge_nous_portal_messages_extra_body(agent, vendora_kwargs, api_messages)
 
 
-def _build_bedrock_kwargs(agent, api_messages, tools_for_api, reasoning_config):
+def _build_vendorn_kwargs(agent, api_messages, tools_for_api, reasoning_config):
     ephemeral_out = _consume_ephemeral_max_output(agent)  # one-shot truncation-retry cap, as on every other wire
     return agent._get_transport().build_kwargs(model=agent.model, messages=prepare_audio_for_route(agent, api_messages), tools=tools_for_api,
-        max_tokens=ephemeral_out if ephemeral_out is not None else agent.max_tokens, region=getattr(agent, "_bedrock_region", None)
-        or "us-east-1", guardrail_config=getattr(agent, "_bedrock_guardrail_config", None), reasoning_config=reasoning_config)
+        max_tokens=ephemeral_out if ephemeral_out is not None else agent.max_tokens, region=getattr(agent, "_vendorn_region", None)
+        or "us-east-1", guardrail_config=getattr(agent, "_vendorn_guardrail_config", None), reasoning_config=reasoning_config)
 
 
 def _build_codex_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides, cache_scope_id):
     from agent.native_compaction import native_compaction_context_management
-    is_codex_backend, is_xai_responses, endpoint = classify_responses_route(agent)
+    is_codex_backend, is_vendorf_responses, endpoint = classify_responses_route(agent)
     context_management = native_compaction_context_management(agent, is_codex_backend=is_codex_backend,
-        is_xai_responses=is_xai_responses, endpoint=endpoint)
-    # xAI's /responses 400s on ``pattern``/``format`` keywords and ``enum`` values containing ``/`` (#27197).
-    if is_xai_responses:  # Copy first: tools_for_api aliases agent.tools (#27907).
+        is_vendorf_responses=is_vendorf_responses, endpoint=endpoint)
+    # vendorf's /responses 400s on ``pattern``/``format`` keywords and ``enum`` values containing ``/`` (#27197).
+    if is_vendorf_responses:  # Copy first: tools_for_api aliases agent.tools (#27907).
         try:
             import copy as _copy
             from tools.schema_sanitizer import strip_pattern_and_format, strip_slash_enum
@@ -1402,7 +1402,7 @@ def _build_codex_kwargs(agent, api_messages, tools_for_api, reasoning_config, re
             tools_for_api, _ = strip_pattern_and_format(tools_for_api)
             tools_for_api, _ = strip_slash_enum(tools_for_api)
         except Exception as exc:
-            logger.warning("%s⚠️ Failed to sanitize tool schemas for xAI: %s", getattr(agent, "log_prefix", ""), exc)
+            logger.warning("%s⚠️ Failed to sanitize tool schemas for vendorf: %s", getattr(agent, "log_prefix", ""), exc)
     ephemeral_out = _consume_ephemeral_max_output(agent)
     kwargs = agent._get_transport().build_kwargs(model=agent.model,
         messages=agent._prepare_messages_for_non_vision_model(api_messages), tools=tools_for_api,
@@ -1410,7 +1410,7 @@ def _build_codex_kwargs(agent, api_messages, tools_for_api, reasoning_config, re
         cache_scope_id=cache_scope_id, base_url=agent.base_url, provider=getattr(agent, "provider", None),
         max_tokens=ephemeral_out if ephemeral_out is not None else agent.max_tokens,
         timeout=agent._resolved_api_call_timeout(), request_overrides=request_overrides,
-        is_codex_backend=is_codex_backend, is_xai_responses=is_xai_responses,
+        is_codex_backend=is_codex_backend, is_vendorf_responses=is_vendorf_responses,
         profile_reasoning=agent._endpoint_reasoning_payload() if endpoint.profile_reasoning else None,
         replay_encrypted_reasoning=bool(getattr(agent, "_codex_reasoning_replay_enabled", True)),
         context_management=context_management, text_verbosity=getattr(agent, "text_verbosity", None))
@@ -1419,17 +1419,17 @@ def _build_codex_kwargs(agent, api_messages, tools_for_api, reasoning_config, re
 
 def _build_chat_completions_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides, cache_scope_id):
     transport = agent._get_transport()
-    tools_for_api = _alias_tool_search_bridge_for_xai(agent, transport, tools_for_api)
+    tools_for_api = _alias_tool_search_bridge_for_vendorf(agent, transport, tools_for_api)
 
-    _is_qwen = agent._is_qwen_portal()
-    _is_or = agent._is_openrouter_url()
+    _is_vendorag = agent._is_vendorag_portal()
+    _is_or = agent._is_vendorc_url()
     _host = agent._base_url_lower
-    _is_lmstudio = (agent.provider or "").strip().lower() == "lmstudio"
+    _is_vendory = (agent.provider or "").strip().lower() == "vendory"
     _profile_endpoint = agent._reasoning_endpoint_profile() is not None
 
     _prefs = _provider_preferences_for_agent(agent)
 
-    _qwen_meta = {"sessionId": agent.session_id or "hermes", "promptId": str(uuid.uuid4())} if _is_qwen else None
+    _vendorag_meta = {"sessionId": agent.session_id or "hermes", "promptId": str(uuid.uuid4())} if _is_vendorag else None
     _profile = None
     with contextlib.suppress(Exception):
         from providers import get_provider_profile
@@ -1446,11 +1446,11 @@ def _build_chat_completions_kwargs(agent, api_messages, tools_for_api, reasoning
         max_tokens=agent.max_tokens, ephemeral_max_output_tokens=_ephemeral_out,
         max_tokens_param_fn=agent._max_tokens_param, reasoning_config=reasoning_config,
         request_overrides=request_overrides, session_id=getattr(agent, "session_id", None),
-        cache_scope_id=cache_scope_id, ollama_num_ctx=agent._ollama_num_ctx,
-        provider_preferences=_prefs or None, openrouter_min_coding_score=agent.openrouter_min_coding_score,
+        cache_scope_id=cache_scope_id, vendorx_num_ctx=agent._vendorx_num_ctx,
+        provider_preferences=_prefs or None, vendorc_min_coding_score=agent.vendorc_min_coding_score,
         supports_reasoning=agent._supports_reasoning_extra_body(),
-        lmstudio_reasoning_options=agent._lmstudio_reasoning_options_cached() if _is_lmstudio else None,
-        qwen_session_metadata=_qwen_meta)
+        vendory_reasoning_options=agent._vendory_reasoning_options_cached() if _is_vendory else None,
+        vendorag_session_metadata=_vendorag_meta)
     if _profile:
         # Profiles handle per-provider quirks via hooks fed the context above.
         return transport.build_kwargs(provider_profile=_profile, **_common)
@@ -1459,9 +1459,9 @@ def _build_chat_completions_kwargs(agent, api_messages, tools_for_api, reasoning
     return transport.build_kwargs(
         **_common,
         model_lower=(agent.model or "").lower(),
-        is_openrouter=_is_or,
-        is_kimi=any(base_url_host_matches(agent.base_url, h) for h in ("api.kimi.com", "moonshot.ai", "moonshot.cn")),
-        is_tokenhub=base_url_host_matches(_host, "tokenhub.tencentmaas.com"),
+        is_vendorc=_is_or,
+        is_vendoraf=any(base_url_host_matches(agent.base_url, h) for h in ("api.vendoraf.com", "vendorae.ai", "vendorae.cn")),
+        is_tokenhub=base_url_host_matches(_host, "tokenhub.vendoraqmaas.com"),
         profile_endpoint=_profile_endpoint, endpoint_reasoning=agent._endpoint_reasoning_payload() if _profile_endpoint else None,
         provider_name=agent.provider,
     )
@@ -1470,12 +1470,12 @@ def _build_chat_completions_kwargs(agent, api_messages, tools_for_api, reasoning
 def build_api_kwargs(agent, api_messages: list, tools_for_api: list | None = None) -> dict:
     """Build the keyword arguments dict for the active API mode.
 
-    Wraps the per-api_mode builder so the conversation-affinity headers (OpenCode's
-    ``x-opencode-session``, a custom provider's opt-in ``session_affinity_header``) ride on
+    Wraps the per-api_mode builder so the conversation-affinity headers (Vendorv's
+    ``x-vendorv-session``, a custom provider's opt-in ``session_affinity_header``) ride on
     every request regardless of transport (chat_completions / codex_responses /
-    anthropic_messages). No-op for every other provider.
+    vendora_messages). No-op for every other provider.
     """
-    from agent.opencode_affinity import merge_session_affinity_headers
+    from agent.vendorv_affinity import merge_session_affinity_headers
 
     kwargs = _build_api_kwargs_for_mode(agent, api_messages, tools_for_api)
     return merge_session_affinity_headers(
@@ -1495,12 +1495,12 @@ def _build_api_kwargs_for_mode(agent, api_messages: list, tools_for_api: list | 
     # The one place request_overrides are consumed: static /fast values are already pinned
     # in agent.request_overrides; auto/cold windows layer the fast override per request.
     request_overrides = effective_request_overrides(agent)
-    if agent.api_mode == "anthropic_messages":
-        return _build_anthropic_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides)
-    if agent.api_mode == "bedrock_converse":
-        return _build_bedrock_kwargs(agent, api_messages, tools_for_api, reasoning_config)
+    if agent.api_mode == "vendora_messages":
+        return _build_vendora_kwargs(agent, api_messages, tools_for_api, reasoning_config, request_overrides)
+    if agent.api_mode == "vendorn_converse":
+        return _build_vendorn_kwargs(agent, api_messages, tools_for_api, reasoning_config)
     # Rotation-stable logical cache scope shared by every OpenAI-wire branch
-    # (memoized on the agent); anthropic/bedrock above don't use it.
+    # (memoized on the agent); vendora/vendorn above don't use it.
     cache_scope_id = _prompt_cache_scope_for_agent(agent)
     builder = _build_codex_kwargs if agent.api_mode == "codex_responses" else _build_chat_completions_kwargs
     return builder(agent, api_messages, tools_for_api, reasoning_config, request_overrides, cache_scope_id)
@@ -1540,7 +1540,7 @@ def _assistant_reasoning_text(agent, assistant_message) -> Optional[str]:
 
 
 def _assistant_content_for_storage(agent, assistant_message):
-    # Sanitize surrogates (Kimi/GLM via Ollama emit code points that crash json.dumps),
+    # Sanitize surrogates (Vendoraf/VENDORAJ via Vendorx emit code points that crash json.dumps),
     # strip inline <think> tags at the storage boundary (they leaked to platforms and
     # polluted titles), then redact inlined credentials before the message enters
     # history / state.db / gateway delivery (no-op with HERMES_REDACT_SECRETS off).
@@ -1589,12 +1589,12 @@ def _assistant_tool_call_dict(agent, tool_call, index: int) -> dict:
     # which this pass ever touched. Keeping secrets out of the replayable store is a separate
     # tokenization/vault concern, not something arg-redaction can deliver without breaking replay.
     # Storage-time redaction remains governed by the `security.redact_secrets` toggle. (#19798 introduced
-    # this; #43083 removed it.) Preserve extra_content (e.g. Gemini thought_signature) so it is sent back on
-    # subsequent API calls. Without this, Gemini 3 thinking models reject the request with a 400 error.
+    # this; #43083 removed it.) Preserve extra_content (e.g. Vendord thought_signature) so it is sent back on
+    # subsequent API calls. Without this, Vendord 3 thinking models reject the request with a 400 error.
     extra = getattr(tool_call, "extra_content", None)
     if extra is not None:
         tc_dict["extra_content"] = _dump_if_model(extra)
-    # Some gateways sign Gemini 3 calls inside ``function`` (replayed only where the endpoint profile asks).
+    # Some gateways sign Vendord 3 calls inside ``function`` (replayed only where the endpoint profile asks).
     from agent.reasoning_carriers import field
     fn_sig = field(tool_call, "thought_signature") or getattr(tool_call.function, "thought_signature", None)
     if isinstance(fn_sig, str) and fn_sig:
@@ -1622,11 +1622,11 @@ def build_assistant_message(agent, assistant_message, finish_reason: str) -> dic
     if raw_reasoning_content is not None:
         msg["reasoning_content"] = _sanitize_surrogates(raw_reasoning_content)
     elif assistant_tool_calls and agent._needs_thinking_reasoning_pad():
-        # DeepSeek v4 / Kimi thinking modes 400 on a replayed tool-call message without
+        # Vendorad v4 / Vendoraf thinking modes 400 on a replayed tool-call message without
         # reasoning_content; pad with a single space (empty string is rejected too).
         # Without it, replaying the persisted message causes HTTP 400 ("The reasoning_content in the
         # thinking mode must be passed back to the API"). Include streamed reasoning text when captured;
-        # otherwise pad with a single space — DeepSeek V4 Pro tightened validation and rejects empty string
+        # otherwise pad with a single space — Vendorad V4 Pro tightened validation and rejects empty string
         # ("The reasoning content in the thinking mode must be passed back to the API"). A space satisfies
         # non-empty checks everywhere without leaking fabricated reasoning. Refs #15250, #17400, #17341.
         msg["reasoning_content"] = reasoning_text or " "
@@ -1636,16 +1636,16 @@ def build_assistant_message(agent, assistant_message, finish_reason: str) -> dic
         # Promote ONLY when nothing set the field: SDK reasoning_content and the
         # tool-call pad win, and reasoning-less turns leave the field absent so
         # the replay-time leak guard and promotion tiers still apply.
-        # Additive fallback (refs #16844, #16884). Streaming-only providers (glm, MiniMax, gpt-5.x via aigw,
-        # Anthropic via openai-compat shims) accumulate reasoning through ``delta.reasoning_content`` chunks
+        # Additive fallback (refs #16844, #16884). Streaming-only providers (vendoraj, Vendorak, gpt-5.x via aigw,
+        # Vendora via openai-compat shims) accumulate reasoning through ``delta.reasoning_content`` chunks
         # but never land it on the message object as a top-level attribute, so neither branch above fires
         # and the chain-of-thought is stored only under the internal ``reasoning`` key. When the user later
-        # replays that history through a DeepSeek-v4 / Kimi thinking model, the missing
+        # replays that history through a Vendorad-v4 / Vendoraf thinking model, the missing
         # ``reasoning_content`` causes HTTP 400 ("The reasoning_content in the thinking mode must be passed
         # back to the API."). Promote the already-sanitized streamed ``reasoning_text`` to
         # ``reasoning_content`` at write time, but ONLY when no prior branch already set it AND we actually
         # captured reasoning text. This preserves every existing behavior: - SDK-exposed
-        # ``reasoning_content`` (OpenAI/Moonshot/DeepSeek SDK) still wins.
+        # ``reasoning_content`` (OpenAI/Vendorae/Vendorad SDK) still wins.
         msg["reasoning_content"] = reasoning_text
 
     if getattr(assistant_message, "reasoning_details", None):
@@ -1663,11 +1663,11 @@ def build_assistant_message(agent, assistant_message, finish_reason: str) -> dic
     redact_reasoning_fields(msg)  # storage boundary, as for content (#43666)
 
     # Provider-native carriers replayed verbatim on later turns:
-    # anthropic_content_blocks keeps interleaved thinking + tool_use order
+    # vendora_content_blocks keeps interleaved thinking + tool_use order
     # (reconstruction reorders signed blocks -> HTTP 400); codex_* items are
     # the encrypted reasoning / exact message items Responses prefix caching
     # needs.
-    for attr in ("anthropic_content_blocks", "bedrock_content_blocks", "codex_reasoning_items", "codex_message_items"):
+    for attr in ("vendora_content_blocks", "vendorn_content_blocks", "codex_reasoning_items", "codex_message_items"):
         value = getattr(assistant_message, attr, None)
         if value:
             msg[attr] = value
@@ -1697,7 +1697,7 @@ def build_assistant_message(agent, assistant_message, finish_reason: str) -> dic
 
     from agent.reasoning_carriers import carrier_record
     if record := carrier_record(assistant_message):
-        # Gemini text-turn signature / profile-declared reasoning carriers: top-level for the live
+        # Vendord text-turn signature / profile-declared reasoning carriers: top-level for the live
         # history, a private reasoning_details record for persistence (reasoning_carriers.py).
         msg.update({k: v for k, v in record.items() if k != "type"})
         msg["reasoning_details"] = [*msg.get("reasoning_details", ()), record]
@@ -1744,18 +1744,18 @@ def _fallback_entry_unavailable_without_network(agent, fb: dict) -> Optional[str
     return None if has_token else "nous_token_missing"
 
 
-def _is_anthropic_wire_url(url: str) -> bool:
-    """Same Messages-only host match as determine_api_mode() / _detect_api_mode_for_url(): api.anthropic.com,
-    a /anthropic suffix, or Kimi Code's api.kimi.com/coding (its /chat/completions 404s — #77256)."""
+def _is_vendora_wire_url(url: str) -> bool:
+    """Same Messages-only host match as determine_api_mode() / _detect_api_mode_for_url(): api.vendora.com,
+    a /vendora suffix, or Vendoraf Code's api.vendoraf.com/coding (its /chat/completions 404s — #77256)."""
     from hermes_cli.providers import host_mandated_api_mode
-    return host_mandated_api_mode(url) == "anthropic_messages"
+    return host_mandated_api_mode(url) == "vendora_messages"
 
 
 def _fallback_api_mode_hint(fb: dict, fb_provider: str, fb_base_url_hint: Optional[str]) -> tuple[bool, str]:
     """(explicit, api_mode) for a fallback entry from its ORIGINAL base_url: resolve_provider_client()
-    rewrites a dual-surface /anthropic base to /v1, losing the Anthropic wire signal. An explicit
+    rewrites a dual-surface /vendora base to /v1, losing the Vendora wire signal. An explicit
     ``api_mode`` always wins (even "chat_completions") and suppresses later re-detection;
-    ``provider: anthropic`` without a base_url still resolves to anthropic_messages."""
+    ``provider: vendora`` without a base_url still resolves to vendora_messages."""
     from hermes_cli.runtime_provider import _get_named_custom_provider, _parse_api_mode
     # Entries accept the same ``api_mode`` / ``transport`` spellings as ``providers.<name>``.
     explicit = _parse_api_mode(fb.get("api_mode") or fb.get("transport"))
@@ -1763,45 +1763,45 @@ def _fallback_api_mode_hint(fb: dict, fb_provider: str, fb_base_url_hint: Option
         return True, explicit
     # A named ``providers.<name>`` block declares its wire once (``api_mode``/``transport``); a
     # fallback entry naming that provider inherits it instead of being re-detected from the host
-    # (#33062, #81932: an Anthropic-Messages or Responses-only relay on a plain host was downgraded
+    # (#33062, #81932: an Vendora-Messages or Responses-only relay on a plain host was downgraded
     # to chat_completions while resolve_provider_client had already built the declared client).
     if fb_provider and fb_provider not in {"custom", "moa"}:
         declared = (_get_named_custom_provider(fb_provider) or {}).get("api_mode")
         if declared:
             return True, declared
-    if fb_provider == "anthropic" or (fb_base_url_hint and _is_anthropic_wire_url(fb_base_url_hint)):
-        return False, "anthropic_messages"
+    if fb_provider == "vendora" or (fb_base_url_hint and _is_vendora_wire_url(fb_base_url_hint)):
+        return False, "vendora_messages"
     return False, "chat_completions"
 
 
 def _fallback_api_mode_resolved(agent, fb_provider: str, fb_model: str, fb_base_url: str) -> str:
     """Re-detect api_mode from provider / resolved base URL / model when the hint pass
     landed on the chat_completions default (never called for an explicit api_mode)."""
-    from hermes_cli.runtime_provider_custom import _opencode_family_for_custom, is_builtin_xai_route
-    if fb_provider == "openai-codex" or is_builtin_xai_route(fb_provider):  # agent_init pins these to Responses (#54671)
+    from hermes_cli.runtime_provider_custom import _vendorv_family_for_custom, is_builtin_vendorf_route
+    if fb_provider == "vendorac" or is_builtin_vendorf_route(fb_provider):  # agent_init pins these to Responses (#54671)
         return "codex_responses"
-    from hermes_cli.models import opencode_model_api_mode
-    opencode_family = _opencode_family_for_custom(fb_provider, fb_base_url)
-    if opencode_family is not None:
-        # OpenCode Zen/Go/free serve Responses-only (muse-spark, gpt-*, grok-*), anthropic_messages
-        # (minimax, qwen) and chat_completions models behind one provider; the primary /model path
+    from hermes_cli.models import vendorv_model_api_mode
+    vendorv_family = _vendorv_family_for_custom(fb_provider, fb_base_url)
+    if vendorv_family is not None:
+        # Vendorv Zen/Go/free serve Responses-only (muse-spark, gpt-*, vendore-*), vendora_messages
+        # (vendorak, vendorag) and chat_completions models behind one provider; the primary /model path
         # already re-derives per model — the fallback wire must agree (#102148).
-        return opencode_model_api_mode(opencode_family, fb_model)
+        return vendorv_model_api_mode(vendorv_family, fb_model)
     if fb_provider in {"nous", "nous-portal", "nousresearch"}:
-        # Portal is dual-wire: anthropic/* must land on /v1/messages (the swap rebuilds the native client).
+        # Portal is dual-wire: vendora/* must land on /v1/messages (the swap rebuilds the native client).
         from hermes_cli.providers import nous_api_mode
         return nous_api_mode(fb_model)
-    if _is_anthropic_wire_url(fb_base_url):
-        # Named custom providers (cron-anthropic) resolve base_url from config; the hint pass never saw it.
-        return "anthropic_messages"
-    if agent._is_azure_openai_url(fb_base_url):
-        return "chat_completions"  # Azure serves gpt-5.x on /chat/completions — no Responses API.
+    if _is_vendora_wire_url(fb_base_url):
+        # Named custom providers (cron-vendora) resolve base_url from config; the hint pass never saw it.
+        return "vendora_messages"
+    if agent._is_vendorp_openai_url(fb_base_url):
+        return "chat_completions"  # Vendorp serves gpt-5.x on /chat/completions — no Responses API.
     # Per-model provider exceptions stay inside the requires-responses predicate.
     if agent._is_direct_openai_url(fb_base_url) or agent._provider_model_requires_responses_api(fb_model, provider=fb_provider):
         return "codex_responses"
     host = base_url_hostname(fb_base_url)
-    if fb_provider == "bedrock" or (host.startswith("bedrock-runtime.") and base_url_host_matches(fb_base_url, "amazonaws.com")):
-        return "bedrock_converse"
+    if fb_provider == "vendorn" or (host.startswith("vendorn-runtime.") and base_url_host_matches(fb_base_url, "amazonaws.com")):
+        return "vendorn_converse"
     return "chat_completions"
 
 
@@ -2016,7 +2016,7 @@ def try_activate_fallback(agent, reason: FailoverReason | None = None, reset_at=
             _reset_stale_streak(agent)
             from agent.native_compaction import resolve_native_compaction_capabilities
             agent.runtime_capabilities = resolve_native_compaction_capabilities(
-                model=agent.model, base_url=agent.base_url, provider=fb_provider, is_codex_backend=fb_provider == "openai-codex")
+                model=agent.model, base_url=agent.base_url, provider=fb_provider, is_codex_backend=fb_provider == "vendorac")
             return True
         except Exception as e:
             if fb_provider == "nous":
@@ -2025,8 +2025,8 @@ def try_activate_fallback(agent, reason: FailoverReason | None = None, reset_at=
             continue  # try next in chain
 
 
-# Keys outside the Chat Completions schema that strict gateways (Fireworks-backed OpenCode
-# Go, Mistral, Moonshot/Kimi) reject with 422. The transport's convert_messages() drops them
+# Keys outside the Chat Completions schema that strict gateways (Vendork-backed Vendorv
+# Go, Vendorg, Vendorae/Vendoraf) reject with 422. The transport's convert_messages() drops them
 # in the main loop; the summary path calls chat.completions.create() directly, so mirror it.
 # tool_name is SQLite FTS bookkeeping; timestamp (gateway replay rows, stale-confirmation expiry) is the #47868 422.
 _SUMMARY_FOREIGN_MESSAGE_KEYS = PERSISTENCE_ONLY_MESSAGE_FIELDS | {"reasoning", "finish_reason", "tool_name",
@@ -2038,7 +2038,7 @@ def _iteration_summary_api_messages(agent, messages: list) -> list:
     """Wire-ready messages for the summary call, mirroring the main loop's api_messages build
     (sidecar substitution, tool-call repair, thinking-only drop, underscore-key sweep).
 
-    ``reasoning_details`` is kept: the anthropic_messages converter rebuilds signed thinking
+    ``reasoning_details`` is kept: the vendora_messages converter rebuilds signed thinking
     blocks from it, and the chat-completions transport already drops it on the wire for routes
     that do not replay it (``_chat_summary_attempt`` -> ``_build_api_kwargs``)."""
     api_messages = []
@@ -2067,7 +2067,7 @@ def _iteration_summary_api_messages(agent, messages: list) -> list:
         api_messages.insert((1 if effective_system else 0) + idx, pfm.copy())
 
     from agent.conversation_compression_image_shrink import apply_cached_image_shrinks
-    from agent.anthropic_thinking_replay import apply_rejected_thinking_suppression
+    from agent.vendora_thinking_replay import apply_rejected_thinking_suppression
     apply_cached_image_shrinks(agent, api_messages)  # same 413-shrunk image prefix as the main loop
     apply_rejected_thinking_suppression(agent, api_messages)  # the main loop's durable suppression
     # Compression/resume can orphan a tool result whose parent tool_call was summarized away.
@@ -2081,7 +2081,7 @@ def _iteration_summary_api_messages(agent, messages: list) -> list:
     # Safe on the shallow row copies: the strip rebinds the row's ``content``, never the
     # nested list shared with history.
     strip_images_for_rejecting_model(agent, api_messages)
-    # Thinking-only assistant turns 400 on Anthropic-family providers; _thinking_prefill must survive until here.
+    # Thinking-only assistant turns 400 on Vendora-family providers; _thinking_prefill must survive until here.
     api_messages = agent._drop_thinking_only_and_merge_users(api_messages)
     for api_msg in api_messages:  # underscore scaffolding: the transport's sweeper is bypassed here
         if isinstance(api_msg, dict):
@@ -2143,7 +2143,7 @@ def _codex_summary_attempt(agent, api_messages: list, api_request_id: str):
 
 
 def _planned_summary_attempt(agent, api_messages: list, api_request_id: str):
-    # Keep tools and tool_choice: changing them invalidates the cached prefix (Anthropic, SGLang)
+    # Keep tools and tool_choice: changing them invalidates the cached prefix (Vendora, SGLang)
     # and can break signed thinking. Build once so an empty-summary retry sends the exact same request.
     from agent.turn_api_request import build_planned_kwargs
     from agent.conversation_loop import _moa_client_consumes_prepared_request, _redecorate_prompt_cache_for_provider
@@ -2155,7 +2155,7 @@ def _planned_summary_attempt(agent, api_messages: list, api_request_id: str):
     summary_kwargs = build_planned_kwargs(agent, api_messages, tools)
     if prepared is not None and _moa_client_consumes_prepared_request(agent.client):
         summary_kwargs["_moa_prepared_request"] = prepared
-    normalize_kwargs = {"strip_tool_prefix": agent._is_anthropic_oauth} if agent.api_mode == "anthropic_messages" else {}
+    normalize_kwargs = {"strip_tool_prefix": agent._is_vendora_oauth} if agent.api_mode == "vendora_messages" else {}
 
     def _attempt(retry_count: int) -> str:
         # Use the ordinary request-local lifecycle: a summary can be interrupted
@@ -2260,8 +2260,8 @@ def _build_partial_stream_stub(role, full_content, full_reasoning, model_name, u
     would grow every later request into the same overflow (#106260); the loop
     treats the marker as terminal and ends the turn via the recovery contract.
 
-    ``api_mode="anthropic_messages"`` returns a Messages-shaped stub (``content``
-    block list + ``stop_reason="max_tokens"``) so AnthropicTransport validates it
+    ``api_mode="vendora_messages"`` returns a Messages-shaped stub (``content``
+    block list + ``stop_reason="max_tokens"``) so VendoraTransport validates it
     and the loop continues instead of entering the invalid-response retry ladder
     (#45908). Empty content keeps one empty text block: validate_response rejects
     an empty list for ``max_tokens``.
@@ -2272,7 +2272,7 @@ def _build_partial_stream_stub(role, full_content, full_reasoning, model_name, u
     real transport exception keeps False so the loop can word the two failure
     modes differently (#102766).
     """
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         return SimpleNamespace(
             id=PARTIAL_STREAM_STUB_ID,
             type="message",
@@ -2302,7 +2302,7 @@ def _build_partial_stream_stub(role, full_content, full_reasoning, model_name, u
     )
 
 
-# SSE error events from proxies (OpenRouter's {"error":{"message":"Network
+# SSE error events from proxies (Vendorc's {"error":{"message":"Network
 # connection lost."}}) surface as SDK APIError without a status_code (unlike
 # APIStatusError). They mean the upstream stream died: retry with a fresh
 # connection like an httpx drop.
@@ -2313,7 +2313,7 @@ _SSE_CONN_PHRASES = ("connection lost", "connection reset", "connection closed",
 
 def _rejects_stream_options(exc: BaseException) -> bool:
     """A 400/422 whose body names ``stream_options`` as an unknown/extra field: strict
-    OpenAI-compatible endpoints (Azure AI Foundry MaaS, Pydantic ``extra_forbidden``) reject
+    OpenAI-compatible endpoints (Vendorp AI Foundry MaaS, Pydantic ``extra_forbidden``) reject
     the usage extension outright (#9705). Distinct from "stream not supported", which turns
     streaming off on this route (``_disable_streaming`` is a route verdict)."""
     if getattr(exc, "status_code", None) not in (400, 422):
@@ -2335,11 +2335,11 @@ def _wait_stream_retry_backoff(agent, delay: float) -> None:
         time.sleep(min(0.1, remaining))
 
 
-def _anthropic_connection_error_types() -> tuple:
-    # An Anthropic error instance implies the SDK is already imported; never import
+def _vendora_connection_error_types() -> tuple:
+    # An Vendora error instance implies the SDK is already imported; never import
     # (or lazy-install) it from inside an error handler.
-    anthropic = sys.modules.get("anthropic")
-    return (anthropic.APIConnectionError,) if anthropic is not None else ()
+    vendora = sys.modules.get("vendora")
+    return (vendora.APIConnectionError,) if vendora is not None else ()
 
 
 def _is_sse_connection_error(exc: BaseException) -> bool:
@@ -2411,20 +2411,20 @@ def _stream_codex_passthrough(agent, api_kwargs: dict, on_first_delta):
         agent._codex_on_first_delta = None
 
 
-def _finalize_bedrock_relay_events(events):
-    """Relay finalizer for Bedrock: a stream without messageStop has no complete
+def _finalize_vendorn_relay_events(events):
+    """Relay finalizer for Vendorn: a stream without messageStop has no complete
     response to record, so return None and let the live consumer raise (#109988)."""
-    from agent.bedrock_adapter import stream_converse_with_callbacks
+    from agent.vendorn_adapter import stream_converse_with_callbacks
     try:
         return stream_converse_with_callbacks({"stream": list(events)})
     except EmptyStreamError:
         return None
 
 
-class _BedrockStream:
-    """Bedrock Converse streaming: boto3 ``converse_stream()`` on a worker thread
+class _VendornStream:
+    """Vendorn Converse streaming: boto3 ``converse_stream()`` on a worker thread
     with real-time delta callbacks, polled by an interrupt / stale-event watchdog
-    (same UX as the Anthropic and chat_completions streams)."""
+    (same UX as the Vendora and chat_completions streams)."""
 
     def __init__(self, agent, api_kwargs: dict, on_first_delta):
         self.agent = agent
@@ -2439,8 +2439,8 @@ class _BedrockStream:
         self.last_event = self.started_at
         # Read (not popped): the worker's own pop inside _open_stream must
         # still resolve the same region.
-        self.region = api_kwargs.get("__bedrock_region__", "us-east-1")
-        # Same patience budget as the OpenAI/Anthropic stale detector.
+        self.region = api_kwargs.get("__vendorn_region__", "us-east-1")
+        # Same patience budget as the OpenAI/Vendora stale detector.
         self.stale_timeout = _derive_stream_stale_timeout(agent, api_kwargs)
 
     def _model(self) -> str:
@@ -2461,17 +2461,17 @@ class _BedrockStream:
         return _on
 
     def _open_stream(self, next_api_kwargs: dict[str, Any]):
-        return api_timed_open(self.agent, _bedrock_converse_call, dict(next_api_kwargs), stream=True, on_stream_denied=self._fall_back_to_converse)
+        return api_timed_open(self.agent, _vendorn_converse_call, dict(next_api_kwargs), stream=True, on_stream_denied=self._fall_back_to_converse)
 
     def _fall_back_to_converse(self, client, final_kwargs: dict, exc: Exception):
         # InvokeModel-only IAM policies cannot stream; fall back inside the same Relay
         # attempt (one lifecycle boundary).
-        from agent.bedrock_adapter import normalize_converse_response
+        from agent.vendorn_adapter import normalize_converse_response
         self.agent._disable_streaming = True
-        self.agent._safe_print("\n⚠  AWS IAM denied bedrock:InvokeModelWithResponseStream — "
+        self.agent._safe_print("\n⚠  AWS IAM denied vendorn:InvokeModelWithResponseStream — "
             "falling back to non-streaming InvokeModel.\n"
             "   Grant that action to restore streaming output.\n", diagnostic=True)
-        logger.info("bedrock: converse_stream denied by IAM (%s) — "
+        logger.info("vendorn: converse_stream denied by IAM (%s) — "
             "using non-streaming converse() on this route.", type(exc).__name__)
         return normalize_converse_response(client.converse(**final_kwargs))
 
@@ -2480,7 +2480,7 @@ class _BedrockStream:
         stream = None
         try:
             from agent import relay_llm
-            from agent.bedrock_adapter import stream_converse_with_callbacks
+            from agent.vendorn_adapter import stream_converse_with_callbacks
             intercepted_events = []
             writer_token = {"value": None}
 
@@ -2503,8 +2503,8 @@ class _BedrockStream:
                 plugin_reasoning_observer = False
 
             stream = relay_llm.stream(dict(self.api_kwargs), self._open_stream,
-                **_relay_stream_identity(agent, "bedrock"),
-                finalizer=lambda: _finalize_bedrock_relay_events(intercepted_events),
+                **_relay_stream_identity(agent, "vendorn"),
+                finalizer=lambda: _finalize_vendorn_relay_events(intercepted_events),
                 on_stream_created=_stream_created, on_chunk=intercepted_events.append,
                 chunk_adapter=lambda chunk: chunk, accept_chunk=_accept_event,
                 completed_response_predicate=lambda response: bool(getattr(response, "choices", None)),
@@ -2536,33 +2536,33 @@ class _BedrockStream:
             self.agent, time.time() - self.started_at, response_started=self.response_started)
         if worker is not None:
             # Let the worker unwind Relay scopes before raising (#81521).
-            _join_worker_for_relay_teardown(worker, label="Bedrock streaming")
+            _join_worker_for_relay_teardown(worker, label="Vendorn streaming")
         raise InterruptedError(message)
 
     def _on_stale(self, stale_elapsed: float) -> None:
         """No event past the stale timeout = wedged stream (the worker would
         block in the event loop forever)."""
         agent = self.agent
-        logger.warning("Bedrock stream stale for %.0fs (threshold %.0fs) — no events "
+        logger.warning("Vendorn stream stale for %.0fs (threshold %.0fs) — no events "
             "received. region=%s model=%s. Aborting call.", stale_elapsed, self.stale_timeout, self.region,
             self._model())
-        agent._buffer_diagnostic_status(f"⚠️ No events from Bedrock for {int(stale_elapsed)}s (model: {self._model()}). Aborting...")
+        agent._buffer_diagnostic_status(f"⚠️ No events from Vendorn for {int(stale_elapsed)}s (model: {self._model()}). Aborting...")
         _bump_stale_streak(agent)
         # Evict the region's cached client so the NEXT call gets a fresh pool.
         # This does NOT abort the in-flight botocore EventStream (no external
         # cancellation exists); the daemon worker keeps reading until its
         # socket errors, so THIS call ends via the TimeoutError below.
         try:
-            from agent.bedrock_adapter import invalidate_runtime_client
+            from agent.vendorn_adapter import invalidate_runtime_client
             invalidate_runtime_client(self.region)
         except Exception as _inval_exc:
-            logger.debug("bedrock: stale client eviction failed: %s", _inval_exc)
+            logger.debug("vendorn: stale client eviction failed: %s", _inval_exc)
         self.last_event = time.time()
         # Raises RuntimeError past HERMES_STREAM_STALE_GIVEUP; otherwise end
         # THIS call with a TimeoutError and let the streak carry forward.
         _check_stale_giveup(agent)
         self.result["error"] = TimeoutError(
-            f"Bedrock stream produced no events for {int(stale_elapsed)}s (threshold {int(self.stale_timeout)}s) "
+            f"Vendorn stream produced no events for {int(stale_elapsed)}s (threshold {int(self.stale_timeout)}s) "
             f"— aborting stalled stream so the retry/fallback path can recover.")
 
     def _poll(self):
@@ -2570,14 +2570,14 @@ class _BedrockStream:
         t.start()
         while t.is_alive():
             t.join(timeout=0.3)
-            self._raise_if_interrupted("Agent interrupted during Bedrock API call", worker=t)
+            self._raise_if_interrupted("Agent interrupted during Vendorn API call", worker=t)
             stale_elapsed = time.time() - self.last_event
             if stale_elapsed > self.stale_timeout:
                 self._on_stale(stale_elapsed)
                 break
-        # The Bedrock callback returns a PARTIAL response on interrupt without raising
+        # The Vendorn callback returns a PARTIAL response on interrupt without raising
         # (on_interrupt_check), so the in-loop raise may never fire. Re-check (#59999 area).
-        self._raise_if_interrupted("Agent interrupted during Bedrock API call (post-worker)")
+        self._raise_if_interrupted("Agent interrupted during Vendorn API call (post-worker)")
         if self.result["error"] is not None:
             raise self.result["error"]
         # Success clears the cross-turn breaker (#58962).
@@ -2587,13 +2587,13 @@ class _BedrockStream:
 
     def run(self):
         # Cross-turn stale-stream circuit breaker (#58962), as on the OpenAI/
-        # Anthropic path.
+        # Vendora path.
         _check_stale_giveup(self.agent)
         return _with_stream_emitters(self.agent, self._poll)
 
 
 class _StreamingCall(StreamingWaitMonitor):
-    """One streaming request on the chat_completions / anthropic_messages wire.
+    """One streaming request on the chat_completions / vendora_messages wire.
     State shared between the request worker and the poll-loop monitor (heartbeat,
     stale kill, interrupt abort) lives on the instance, mutated from both threads."""
 
@@ -2774,7 +2774,7 @@ class _StreamingCall(StreamingWaitMonitor):
         if response_id is None and isinstance(getattr(chunk, "id", None), str) and chunk.id:
             response_id = chunk.id
         if upstream_provider is None and isinstance(getattr(chunk, "provider", None), str) and chunk.provider:
-            upstream_provider = chunk.provider  # OpenRouter stamps who served
+            upstream_provider = chunk.provider  # Vendorc stamps who served
             diag["serving_provider"] = upstream_provider.strip()[:64]  # attribute a mid-stream drop (#90216)
         return model_name, response_id, upstream_provider
 
@@ -2810,7 +2810,7 @@ class _StreamingCall(StreamingWaitMonitor):
     @staticmethod
     def _choiceless_chunk(chunk, finish_reason):
         """Chunk with empty ``choices`` -> ``(usage, finish_reason)``. Raises
-        ProviderStreamError for providers (DeepInfra) that send validation errors
+        ProviderStreamError for providers (Vendorl) that send validation errors
         as in-stream chunks (choices=None + error_type/error_message), which
         would otherwise surface as a misleading EmptyStreamError plus retries."""
         usage = chunk.usage if hasattr(chunk, "usage") and chunk.usage else None  # final usage chunk
@@ -2849,7 +2849,7 @@ class _StreamingCall(StreamingWaitMonitor):
         self.agent._capture_credits(response)
         self.agent._capture_nous_model_switch(response)
         self.agent._stream_diag_capture_response(self.clients.diag, response)
-        self.agent._check_openrouter_cache_status(response)
+        self.agent._check_vendorc_cache_status(response)
         self._writer_token = claim_stream_writer(self.agent)
         self._reabort_if_cancelled(response)
 
@@ -2866,9 +2866,9 @@ class _StreamingCall(StreamingWaitMonitor):
             return
         self._shutdown_stale_attempt_socket(response)
         if self._attempt_request_client is not None:
-            # Kind-aware: the anthropic_messages wire (incl. anthropic-compatible custom endpoints)
-            # runs on a request-local Anthropic client with its own slot sweep.
-            abort = (self.agent._abort_request_anthropic_client if self.agent.api_mode == "anthropic_messages"
+            # Kind-aware: the vendora_messages wire (incl. vendora-compatible custom endpoints)
+            # runs on a request-local Vendora client with its own slot sweep.
+            abort = (self.agent._abort_request_vendora_client if self.agent.api_mode == "vendora_messages"
                      else self.agent._abort_request_openai_client)
             abort(self._attempt_request_client, reason="cancelled_attempt_late_connect")
 
@@ -2920,7 +2920,7 @@ class _StreamingCall(StreamingWaitMonitor):
         # ``delta.content`` stays empty, so an un-accumulated refusal looks like an empty
         # stream and burns the empty-response retries (the non-streaming fix is #46013).
         refusal_parts: list[str] = []
-        reasoning_details: list = []  # OpenRouter replay data (signatures, encrypted blocks)
+        reasoning_details: list = []  # Vendorc replay data (signatures, encrypted blocks)
         pending_text_parts: list[str] = []
         from agent.chat_completion_helpers_tool_calls import _ToolCallAccumulator
         tool_calls = _ToolCallAccumulator()
@@ -3009,7 +3009,7 @@ class _StreamingCall(StreamingWaitMonitor):
             # whose deltas carry only this field otherwise trips the empty-stream guard (#56516).
             if reasoning_text is None and isinstance(getattr(delta, "model_extra", None), dict):
                 reasoning_text = delta.model_extra.get("reasoning_content") or delta.model_extra.get("reasoning")
-            # Text (list-of-blocks flattened once); Vertex/Google thought-flagged content joins the reasoning.
+            # Text (list-of-blocks flattened once); Vendoro/Google thought-flagged content joins the reasoning.
             delta_content, reasoning_text = route_google_thought(delta, getattr(delta, "content", None), reasoning_text)
             # A profile-declared text carrier doubles as the readable reasoning.
             reasoning_text = carriers.feed(delta, reasoning_text)
@@ -3154,7 +3154,7 @@ class _StreamingCall(StreamingWaitMonitor):
                     if finish_reason is None:
                         has_truncated_tool_args = True
                     else:
-                        # Repair before flagging (GLM via Ollama); "{}" = unrepairable.
+                        # Repair before flagging (VENDORAJ via Vendorx); "{}" = unrepairable.
                         repaired = _repair_tool_call_arguments(arguments, tc["function"]["name"] or "?")
                         if repaired != "{}":
                             arguments = repaired
@@ -3189,7 +3189,7 @@ class _StreamingCall(StreamingWaitMonitor):
         full_content = "".join(content_parts) or None
         full_reasoning = "".join(reasoning_parts) or None
         if not full_reasoning and full_content:
-            # Inline-reasoning providers (MiniMax-M3 streams <think>…</think> in content) send no
+            # Inline-reasoning providers (Vendorak-M3 streams <think>…</think> in content) send no
             # reasoning delta; fill the structured field from the raw content (#89647).
             from agent.agent_runtime_helpers import extract_reasoning
 
@@ -3243,10 +3243,10 @@ class _StreamingCall(StreamingWaitMonitor):
             flush_pending()
         return response
 
-    # ── anthropic_messages wire ─────────────────────────────────────────
+    # ── vendora_messages wire ─────────────────────────────────────────
 
     @staticmethod
-    def _check_anthropic_message(message, *, tool_drop: bool = True):
+    def _check_vendora_message(message, *, tool_drop: bool = True):
         """Raise EmptyStreamError for a message the stream never completed: no
         content and no stop_reason (eventless -> retry), or with ``tool_drop`` a
         ``tool_use`` block and no stop_reason — the SSE closed mid tool call and
@@ -3263,8 +3263,8 @@ class _StreamingCall(StreamingWaitMonitor):
                 "treating as a mid-tool-call stream drop (#80498).")
         return message
 
-    def _call_anthropic(self, request_client):
-        """Stream an Anthropic Messages API response; fires delta callbacks but
+    def _call_vendora(self, request_client):
+        """Stream an Vendora Messages API response; fires delta callbacks but
         returns the native Message from get_final_message(). Runs on the
         per-request ``request_client`` so the watchdog can abort this socket
         without closing the shared client mid-flight."""
@@ -3282,16 +3282,16 @@ class _StreamingCall(StreamingWaitMonitor):
         runaway = None
 
         from agent import relay_llm
-        from agent.anthropic_adapter import normalize_stream_usage, sanitize_anthropic_kwargs
-        accumulator = relay_llm.AnthropicStreamAccumulator()
+        from agent.vendora_adapter import normalize_stream_usage, sanitize_vendora_kwargs
+        accumulator = relay_llm.VendoraStreamAccumulator()
 
-        def _open_anthropic_stream(next_api_kwargs: dict[str, Any]):
+        def _open_vendora_stream(next_api_kwargs: dict[str, Any]):
             final_kwargs = dict(next_api_kwargs)
-            sanitize_anthropic_kwargs(final_kwargs, log_prefix=getattr(self.agent, "log_prefix", ""))
+            sanitize_vendora_kwargs(final_kwargs, log_prefix=getattr(self.agent, "log_prefix", ""))
             manager = _stream_context["manager"] = request_client.messages.stream(**final_kwargs)
             return normalize_stream_usage(api_timed_open(self.agent, manager.__enter__))  # sends on __enter__
 
-        def _anthropic_stream_created(raw_stream: Any) -> None:
+        def _vendora_stream_created(raw_stream: Any) -> None:
             _stream_context["stream"] = raw_stream
             # Same wiring as the chat_completions wire: MessageStream exposes the httpx response,
             # so the interrupt/stale abort can shut down THIS attempt's socket (#98974).
@@ -3301,11 +3301,11 @@ class _StreamingCall(StreamingWaitMonitor):
             self._writer_token = claim_stream_writer(self.agent)
             self._reabort_if_cancelled(response)
 
-        stream = self._set_managed_stream(relay_llm.stream(self.api_kwargs, _open_anthropic_stream,
-            **_relay_stream_identity(self.agent, "anthropic"), finalizer=accumulator.finalize,
-            on_stream_created=_anthropic_stream_created, on_chunk=accumulator.observe,
-            accept_chunk=lambda _event: self._writer_still_current("Anthropic streaming"),
-            metadata=_relay_stream_metadata(self.agent, "anthropic_messages"), defer_logical_completion=True))
+        stream = self._set_managed_stream(relay_llm.stream(self.api_kwargs, _open_vendora_stream,
+            **_relay_stream_identity(self.agent, "vendora"), finalizer=accumulator.finalize,
+            on_stream_created=_vendora_stream_created, on_chunk=accumulator.observe,
+            accept_chunk=lambda _event: self._writer_still_current("Vendora streaming"),
+            metadata=_relay_stream_metadata(self.agent, "vendora_messages"), defer_logical_completion=True))
         try:
             for event in stream:
                 saw_stream_event = True
@@ -3345,7 +3345,7 @@ class _StreamingCall(StreamingWaitMonitor):
             if not self.agent._interrupt_requested and raw_stream is not None and not runaway:
                 if not saw_message_stop:
                     raise EmptyStreamError(
-                        "Anthropic Messages stream ended before message_stop (possible upstream stream drop)."
+                        "Vendora Messages stream ended before message_stop (possible upstream stream drop)."
                         if saw_stream_event else
                         "Provider returned an empty stream with no events (possible upstream error or malformed event stream).")
                 base_final_message = raw_stream.get_final_message()
@@ -3372,10 +3372,10 @@ class _StreamingCall(StreamingWaitMonitor):
             message._runaway_repetition = True  # same hand-off as the chat_completions wire
             return message
         if base_final_message is not None:
-            self._check_anthropic_message(base_final_message, tool_drop=False)
+            self._check_vendora_message(base_final_message, tool_drop=False)
             if not stream.output_modified:
-                return self._check_anthropic_message(base_final_message)
-        return self._check_anthropic_message(accumulator.response(base_final_message))
+                return self._check_vendora_message(base_final_message)
+        return self._check_vendora_message(accumulator.response(base_final_message))
 
     # ── retry loop ──────────────────────────────────────────────────────
 
@@ -3386,8 +3386,8 @@ class _StreamingCall(StreamingWaitMonitor):
         self.agent._emit_stream_drop(
             error=e, attempt=attempt + 1, max_attempts=max_retries + 1, mid_tool_call=mid_tool_call, diag=self.clients.diag)
         if self.agent._is_provider_stream_parse_error(e):
-            from agent.anthropic_adapter import buffer_anthropic_tool_input
-            buffer_anthropic_tool_input(self.api_kwargs, getattr(self.agent, "_anthropic_base_url", None))
+            from agent.vendora_adapter import buffer_vendora_tool_input
+            buffer_vendora_tool_input(self.api_kwargs, getattr(self.agent, "_vendora_base_url", None))
         self._cancel_current_stream_attempt(reason)
         self.clients.close_once(reason)
         # Exponential backoff between stream-level reconnects (back-to-back retries
@@ -3402,7 +3402,7 @@ class _StreamingCall(StreamingWaitMonitor):
     def _maybe_disable_streaming(self, e) -> None:
         """Flip to non-streaming for failures streaming itself cannot survive, or that
         re-streaming can only repeat: the provider rejecting streams outright,
-        AnthropicBedrock IAM lacking InvokeModelWithResponseStream, a custom anthropic_messages
+        VendoraVendorn IAM lacking InvokeModelWithResponseStream, a custom vendora_messages
         provider emitting SSE events out of order (#72833), or a gateway answering
         with contentless SSE keepalive frames (a degraded gateway answers every
         streaming request that way, so the retry must change channel to make progress).
@@ -3422,29 +3422,29 @@ class _StreamingCall(StreamingWaitMonitor):
                 "⚠️ Provider stream returned an empty keepalive frame — retrying this turn "
                 "without streaming (streaming stays off on this route).")
             return
-        from agent.anthropic_adapter import _is_stream_unavailable_error
+        from agent.vendora_adapter import _is_stream_unavailable_error
         if not _is_stream_unavailable_error(e):
             return
         _err_lower = str(e).lower()
         _is_stream_unsupported = "stream" in _err_lower and "not supported" in _err_lower
         if "unexpected event order" in _err_lower and not _is_stream_unsupported:
-            # Custom anthropic_messages SSE out of order (#72833): re-streaming repeats it.
-            # Bedrock keeps turn_recovery's sticky Converse switch instead.
-            if self.agent.api_mode != "anthropic_messages" or self.agent.provider == "bedrock":
+            # Custom vendora_messages SSE out of order (#72833): re-streaming repeats it.
+            # Vendorn keeps turn_recovery's sticky Converse switch instead.
+            if self.agent.api_mode != "vendora_messages" or self.agent.provider == "vendorn":
                 return
             self.agent._disable_streaming = True
             self.agent._safe_print(
-                "\n⚠  Provider sent Anthropic stream events out of order. Switching to non-streaming.\n",
+                "\n⚠  Provider sent Vendora stream events out of order. Switching to non-streaming.\n",
                 diagnostic=True,
             )
             return
-        # Remaining matches: stream rejected outright, or Bedrock IAM stream denial.
+        # Remaining matches: stream rejected outright, or Vendorn IAM stream denial.
         self.agent._disable_streaming = True
         self.agent._safe_print(
             "\n⚠  Streaming is not supported for this model/provider. Switching to non-streaming.\n"
             "   To avoid this delay, set display.streaming: false in config.yaml\n"
             if _is_stream_unsupported else
-            "\n⚠  AWS IAM denied bedrock:InvokeModelWithResponseStream. Switching to non-streaming.\n"
+            "\n⚠  AWS IAM denied vendorn:InvokeModelWithResponseStream. Switching to non-streaming.\n"
             "   Grant that action to restore streaming output.\n",
             diagnostic=True,
         )
@@ -3462,10 +3462,10 @@ class _StreamingCall(StreamingWaitMonitor):
         e = self._as_lifetime_error(e)  # a cap kill: transient, and its copy names the setting
         _is_timeout = isinstance(e, (_httpx.ReadTimeout, _httpx.ConnectTimeout, _httpx.PoolTimeout, StreamLifetimeExceeded))
         # ReadError: abort/reset mid-body (stale-kill shutdown under a parked reader, ECONNRESET) — retry loop owns it.
-        # anthropic.APIConnectionError: the Anthropic SDK wraps connect/read drops
+        # vendora.APIConnectionError: the Vendora SDK wraps connect/read drops
         # (incl. stale-kill aborts) in its own type, not httpx's.
         _is_conn_err = isinstance(e, (_httpx.ConnectError, _httpx.ReadError, _httpx.RemoteProtocolError, ConnectionError,
-                                      *_anthropic_connection_error_types()))
+                                      *_vendora_connection_error_types()))
         _is_stream_parse_err = self.agent._is_provider_stream_parse_error(e)
         _is_empty_stream = isinstance(e, EmptyStreamError)
         _is_sse_conn_err = not _is_timeout and not _is_conn_err and _is_sse_connection_error(e)
@@ -3598,12 +3598,12 @@ class _StreamingCall(StreamingWaitMonitor):
         return True
 
     def _call_wire(self, stream_attempt_id: int):
-        if self.agent.api_mode != "anthropic_messages":
+        if self.agent.api_mode != "vendora_messages":
             return self._call_chat_completions(stream_attempt_id)
         # Per-request client so the watchdog aborts its socket, not the shared one.
         request_client = self.clients.set_client(
-            self.agent._create_request_anthropic_client(reason="anthropic_stream_request"), kind="anthropic_messages")
-        return self._call_anthropic(request_client)
+            self.agent._create_request_vendora_client(reason="vendora_stream_request"), kind="vendora_messages")
+        return self._call_vendora(request_client)
 
     def _call(self):
         _max_stream_retries = env_int("HERMES_STREAM_RETRIES", 2)
@@ -3734,7 +3734,7 @@ class _StreamingCall(StreamingWaitMonitor):
         _killed_response = self._attempt_stream_response
         with contextlib.suppress(Exception):
             self._cancel_current_stream_attempt("stream_interrupt_abort")
-            # Kind-aware: only the request-local socket; the shared _anthropic_client is never closed here.
+            # Kind-aware: only the request-local socket; the shared _vendora_client is never closed here.
             self.clients.close_once("stream_interrupt_abort")
         self._shutdown_stale_attempt_socket(_killed_response)
         # Let the worker unwind Relay-managed scopes first; raising first lets
@@ -3872,8 +3872,8 @@ def interruptible_streaming_api_call(agent, api_kwargs: dict, *, on_first_delta=
         raise InterruptedError("Agent interrupted before streaming API call")
     if agent.api_mode == "codex_responses":
         return _stream_codex_passthrough(agent, api_kwargs, on_first_delta)
-    if agent.api_mode == "bedrock_converse":
-        return _BedrockStream(agent, api_kwargs, on_first_delta).run()
+    if agent.api_mode == "vendorn_converse":
+        return _VendornStream(agent, api_kwargs, on_first_delta).run()
     # Cross-turn stale-stream circuit breaker (see ``_stale_streak()``).
     _check_stale_giveup(agent)
     return _StreamingCall(agent, api_kwargs, on_first_delta).run()

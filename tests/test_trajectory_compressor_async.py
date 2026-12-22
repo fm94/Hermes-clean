@@ -54,12 +54,12 @@ class TestAsyncClientLazyCreation:
 
 
 @pytest.mark.asyncio
-async def test_generate_summary_async_kimi_omits_temperature():
-    """Kimi models should have temperature omitted — server manages it."""
+async def test_generate_summary_async_vendoraf_omits_temperature():
+    """Vendoraf models should have temperature omitted — server manages it."""
     from trajectory_compressor import CompressionConfig, TrajectoryCompressor, TrajectoryMetrics
 
     config = CompressionConfig(
-        summarization_model="kimi-for-coding",
+        summarization_model="vendoraf-for-coding",
         temperature=0.3,
         summary_target_tokens=100,
         max_retries=1,

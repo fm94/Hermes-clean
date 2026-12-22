@@ -148,53 +148,53 @@ def test_provider_override_drops_the_previous_providers_route(tmp_path):
     host (#138843). An explicit base_url is applied after the drop, and a same-provider
     re-pick keeps what it carried."""
     from gateway.session_policy import build_policy
-    cfg = {'model': {'default': 'deepseek-chat', 'provider': 'deepseek',
-                     'base_url': 'https://api.deepseek.com/v1', 'api_mode': 'chat_completions',
-                     'key_env': 'HERMES_CUSTOM_QWENAI_API_KEY'}}
-    policy = build_policy(dict(cwd=str(tmp_path), model='mimo-v2.6-flash', provider='xiaomi'), cfg)
-    assert policy.config()['model'] == {'default': 'deepseek-chat', 'provider': 'xiaomi'}
+    cfg = {'model': {'default': 'vendorad-chat', 'provider': 'vendorad',
+                     'base_url': 'https://api.vendorad.com/v1', 'api_mode': 'chat_completions',
+                     'key_env': 'HERMES_CUSTOM_VENDORAGAI_API_KEY'}}
+    policy = build_policy(dict(cwd=str(tmp_path), model='vendoram-v2.6-flash', provider='vendorax'), cfg)
+    assert policy.config()['model'] == {'default': 'vendorad-chat', 'provider': 'vendorax'}
     # A provider change plus an explicit URL still drops the replaced provider's wire protocol
     # and credential pointer — only the pinned endpoint comes back.
-    explicit = build_policy(dict(cwd=str(tmp_path), model='m', provider='xiaomi',
+    explicit = build_policy(dict(cwd=str(tmp_path), model='m', provider='vendorax',
                                  base_url='https://proxy.example/v1'), cfg)
-    assert explicit.config()['model'] == {'default': 'deepseek-chat', 'provider': 'xiaomi',
+    assert explicit.config()['model'] == {'default': 'vendorad-chat', 'provider': 'vendorax',
                                           'base_url': 'https://proxy.example/v1'}
-    same = build_policy(dict(cwd=str(tmp_path), model='deepseek-r2', provider='deepseek'), cfg)
-    assert same.config()['model']['base_url'] == 'https://api.deepseek.com/v1'
+    same = build_policy(dict(cwd=str(tmp_path), model='vendorad-r2', provider='vendorad'), cfg)
+    assert same.config()['model']['base_url'] == 'https://api.vendorad.com/v1'
     # A profile without a recorded provider still leaves its endpoint behind for the pick to replace.
-    unrecorded = build_policy(dict(cwd=str(tmp_path), provider='xiaomi'),
-                              {'model': {'default': 'm', 'base_url': 'https://api.deepseek.com/v1',
+    unrecorded = build_policy(dict(cwd=str(tmp_path), provider='vendorax'),
+                              {'model': {'default': 'm', 'base_url': 'https://api.vendorad.com/v1',
                                          'api_key': 'sk-inline'}})
-    assert unrecorded.config()['model'] == {'default': 'm', 'provider': 'xiaomi'}
+    assert unrecorded.config()['model'] == {'default': 'm', 'provider': 'vendorax'}
 
 
 def test_provider_change_drops_the_old_providers_context_window(tmp_path):
     """The profile's context_length was sized for its own model: a pick to another provider must
     not pin that window on the new model, while a same-route alias pick keeps it."""
     from gateway.session_policy import build_policy
-    cfg = {'model': {'default': 'qwen', 'provider': 'custom', 'base_url': 'http://localhost:1234/v1',
+    cfg = {'model': {'default': 'vendorag', 'provider': 'custom', 'base_url': 'http://localhost:1234/v1',
                      'context_length': 8192}}
-    moved = build_policy(dict(cwd=str(tmp_path), model='claude-opus-4.6', provider='anthropic'), cfg)
+    moved = build_policy(dict(cwd=str(tmp_path), model='vendorb-opus-4.6', provider='vendora'), cfg)
     assert 'context_length' not in moved.config()['model']
-    alias = build_policy(dict(cwd=str(tmp_path), model='qwen', provider='vllm'), cfg)
+    alias = build_policy(dict(cwd=str(tmp_path), model='vendorag', provider='vllm'), cfg)
     assert alias.config()['model']['context_length'] == 8192
 
 def test_provider_pick_over_auto_template_sends_its_key_to_its_own_endpoint(tmp_path, monkeypatch):
-    """#139018: the install template (`provider: auto` + OpenRouter base_url) plus a Desktop
-    provider pick resolved the picked provider against openrouter.ai, so its key went to
-    OpenRouter (401). The frozen route must resolve to the picked provider's own endpoint."""
+    """#139018: the install template (`provider: auto` + Vendorc base_url) plus a Desktop
+    provider pick resolved the picked provider against vendorc.ai, so its key went to
+    Vendorc (401). The frozen route must resolve to the picked provider's own endpoint."""
     from gateway.session_policy import build_policy
     from hermes_cli.runtime_provider import frozen_runtime_config, resolve_runtime_provider
-    monkeypatch.setenv('DEEPSEEK_API_KEY', 'sk-deepseek')
-    monkeypatch.setenv('OPENROUTER_API_KEY', 'sk-openrouter')
-    cfg = {'model': {'default': 'anthropic/claude-opus-4.6', 'provider': 'auto',
-                     'base_url': 'https://openrouter.ai/api/v1'}}
-    policy = build_policy(dict(cwd=str(tmp_path), source='gui', model='deepseek-flash', provider='deepseek'), cfg)
+    monkeypatch.setenv('VENDORAD_API_KEY', 'sk-vendorad')
+    monkeypatch.setenv('VENDORC_API_KEY', 'sk-vendorc')
+    cfg = {'model': {'default': 'vendora/vendorb-opus-4.6', 'provider': 'auto',
+                     'base_url': 'https://vendorc.ai/api/v1'}}
+    policy = build_policy(dict(cwd=str(tmp_path), source='gui', model='vendorad-flash', provider='vendorad'), cfg)
     with frozen_runtime_config(policy.config()):
-        runtime = resolve_runtime_provider(requested='deepseek', target_model='deepseek-flash')
-    assert (runtime['provider'], runtime['api_key']) == ('deepseek', 'sk-deepseek')
-    assert 'openrouter.ai' not in runtime['base_url']
-    assert runtime['base_url'].startswith('https://api.deepseek.com/')
+        runtime = resolve_runtime_provider(requested='vendorad', target_model='vendorad-flash')
+    assert (runtime['provider'], runtime['api_key']) == ('vendorad', 'sk-vendorad')
+    assert 'vendorc.ai' not in runtime['base_url']
+    assert runtime['base_url'].startswith('https://api.vendorad.com/')
 
 
 def test_provider_alias_pick_keeps_the_profiles_endpoint(tmp_path, monkeypatch):
@@ -205,11 +205,11 @@ def test_provider_alias_pick_keeps_the_profiles_endpoint(tmp_path, monkeypatch):
     for var in ('CUSTOM_BASE_URL', 'OPENAI_BASE_URL'):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv('LOCAL_LLM_KEY', 'sk-local')
-    cfg = {'model': {'default': 'qwen', 'provider': 'custom',
+    cfg = {'model': {'default': 'vendorag', 'provider': 'custom',
                      'base_url': 'http://localhost:1234/v1', 'key_env': 'LOCAL_LLM_KEY'}}
-    policy = build_policy(dict(cwd=str(tmp_path), model='qwen', provider='vllm'), cfg)
+    policy = build_policy(dict(cwd=str(tmp_path), model='vendorag', provider='vllm'), cfg)
     with frozen_runtime_config(policy.config()):
-        runtime = resolve_runtime_provider(requested='vllm', target_model='qwen')
+        runtime = resolve_runtime_provider(requested='vllm', target_model='vendorag')
     assert (runtime['base_url'], runtime['api_key']) == ('http://localhost:1234/v1', 'sk-local')
 
 
@@ -224,61 +224,61 @@ def test_custom_pick_over_unrecorded_or_auto_profile_keeps_its_endpoint(tmp_path
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv('LOCAL_KEY', 'sk-local')
     for held in ({}, {'provider': 'auto'}):
-        cfg = {'model': {'default': 'qwen', 'base_url': 'http://localhost:1234/v1', 'key_env': 'LOCAL_KEY', **held}}
-        policy = build_policy(dict(cwd=str(tmp_path), model='qwen', provider='custom'), cfg)
+        cfg = {'model': {'default': 'vendorag', 'base_url': 'http://localhost:1234/v1', 'key_env': 'LOCAL_KEY', **held}}
+        policy = build_policy(dict(cwd=str(tmp_path), model='vendorag', provider='custom'), cfg)
         assert policy.config()['model']['key_env'] == 'LOCAL_KEY', held
         with frozen_runtime_config(policy.config()):
-            runtime = resolve_runtime_provider(requested='custom', target_model='qwen')
+            runtime = resolve_runtime_provider(requested='custom', target_model='vendorag')
         assert (runtime['provider'], runtime['base_url'], runtime['api_key']) == \
             ('custom', 'http://localhost:1234/v1', 'sk-local'), held
 
 
 def test_provider_alias_spelling_and_auto_pick_keep_the_profiles_route(tmp_path, monkeypatch):
-    """`deepinfra` and `deep-infra` are one provider, and an explicit `auto` pick (the thin-client
+    """`vendorl` and `deep-infra` are one provider, and an explicit `auto` pick (the thin-client
     sentinel) means "the profile's route": neither drops the configured proxy and wire mode."""
     from gateway.session_policy import build_policy
     from hermes_cli.runtime_provider import frozen_runtime_config, resolve_runtime_provider
     for var in ('CUSTOM_BASE_URL', 'OPENAI_BASE_URL'):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv('DEEPINFRA_API_KEY', 'sk-deepinfra')
-    for held, picked in (('deepinfra', 'deep-infra'), ('deep-infra', 'deepinfra')):
+    monkeypatch.setenv('VENDORL_API_KEY', 'sk-vendorl')
+    for held, picked in (('vendorl', 'deep-infra'), ('deep-infra', 'vendorl')):
         cfg = {'model': {'default': 'm', 'provider': held, 'base_url': 'http://localhost:4321/v1',
                          'api_mode': 'chat_completions'}}
         model = build_policy(dict(cwd=str(tmp_path), model='m', provider=picked), cfg).config()['model']
         assert (model['base_url'], model['api_mode']) == ('http://localhost:4321/v1', 'chat_completions'), picked
     monkeypatch.setenv('LOCAL_KEY', 'sk-local')
-    cfg = {'model': {'default': 'qwen', 'provider': 'custom', 'base_url': 'http://localhost:1234/v1',
+    cfg = {'model': {'default': 'vendorag', 'provider': 'custom', 'base_url': 'http://localhost:1234/v1',
                      'key_env': 'LOCAL_KEY'}}
-    monkeypatch.delenv('DEEPINFRA_API_KEY')
-    policy = build_policy(dict(cwd=str(tmp_path), model='qwen', provider='auto'), cfg)
+    monkeypatch.delenv('VENDORL_API_KEY')
+    policy = build_policy(dict(cwd=str(tmp_path), model='vendorag', provider='auto'), cfg)
     assert policy.config()['model']['provider'] == 'custom'
     with frozen_runtime_config(policy.config()):
-        runtime = resolve_runtime_provider(target_model='qwen')
+        runtime = resolve_runtime_provider(target_model='vendorag')
     assert (runtime['provider'], runtime['base_url'], runtime['api_key']) == \
         ('custom', 'http://localhost:1234/v1', 'sk-local')
 
 
 def test_bare_pick_of_a_shadowed_custom_entry_keeps_the_profiles_route(tmp_path, monkeypatch):
-    """#140107: an entry named like a canonical built-in (`providers: deepseek`, or the legacy
+    """#140107: an entry named like a canonical built-in (`providers: vendorad`, or the legacy
     list) is shadowed by the built-in in raw provider resolution, so a Desktop pick of its row
     arrives as the entry's bare key. Freezing that spelling pins the session to the built-in —
     a different provider than the row the user picked — and drops the entry's endpoint and key
     pointer with it. The entry's own alias set is what says the pick is the same route."""
     from gateway.session_policy import build_policy
-    for var in ('DEEPSEEK_API_KEY', 'OPENAI_API_KEY'):
+    for var in ('VENDORAD_API_KEY', 'OPENAI_API_KEY'):
         monkeypatch.delenv(var, raising=False)
-    new_style = {'providers': {'deepseek': {'name': 'deepseek', 'api': 'https://api.deepseek.com',
-                                            'key_env': 'DEEPSEEK_ENTRY_KEY', 'transport': 'chat_completions',
-                                            'default_model': 'deepseek-flash'}}}
-    legacy = {'custom_providers': [{'name': 'deepseek', 'base_url': 'https://api.deepseek.com',
-                                    'key_env': 'DEEPSEEK_ENTRY_KEY', 'model': 'deepseek-flash'}]}
+    new_style = {'providers': {'vendorad': {'name': 'vendorad', 'api': 'https://api.vendorad.com',
+                                            'key_env': 'VENDORAD_ENTRY_KEY', 'transport': 'chat_completions',
+                                            'default_model': 'vendorad-flash'}}}
+    legacy = {'custom_providers': [{'name': 'vendorad', 'base_url': 'https://api.vendorad.com',
+                                    'key_env': 'VENDORAD_ENTRY_KEY', 'model': 'vendorad-flash'}]}
     for extra in (new_style, legacy):
-        cfg = {**extra, 'model': {'default': 'deepseek-flash', 'provider': 'custom:deepseek',
-                                  'base_url': 'https://api.deepseek.com', 'key_env': 'DEEPSEEK_ENTRY_KEY'}}
-        model = build_policy(dict(cwd=str(tmp_path), model='deepseek-flash', provider='deepseek'), cfg).config()['model']
-        assert model['provider'] == 'custom:deepseek', extra
-        assert model['base_url'] == 'https://api.deepseek.com', extra
-        assert model['key_env'] == 'DEEPSEEK_ENTRY_KEY', extra
+        cfg = {**extra, 'model': {'default': 'vendorad-flash', 'provider': 'custom:vendorad',
+                                  'base_url': 'https://api.vendorad.com', 'key_env': 'VENDORAD_ENTRY_KEY'}}
+        model = build_policy(dict(cwd=str(tmp_path), model='vendorad-flash', provider='vendorad'), cfg).config()['model']
+        assert model['provider'] == 'custom:vendorad', extra
+        assert model['base_url'] == 'https://api.vendorad.com', extra
+        assert model['key_env'] == 'VENDORAD_ENTRY_KEY', extra
 
 
 def test_unlimited_max_turns_spellings_create_an_uncapped_session(tmp_path):

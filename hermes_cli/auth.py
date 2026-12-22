@@ -6,7 +6,7 @@
   only I/O primitives (cross-process flock, atomic 0o600 writes).
 - ``resolve_provider()`` picks the active provider via the documented priority chain.
 - ``OAUTH_PROVIDER_FLOWS`` maps each OAuth provider to its resolver/status builder; the flows live in
-  ``auth_nous``/``auth_codex``/``auth_xai``/``auth_qwen``/``auth_minimax``/``auth_openrouter`` and are
+  ``auth_nous``/``auth_codex``/``auth_vendorf``/``auth_vendorag``/``auth_vendorak``/``auth_vendorc`` and are
   re-imported here so ``hermes_cli.auth.<name>`` stays the public/patchable surface."""
 
 from __future__ import annotations
@@ -32,13 +32,13 @@ from urllib.parse import urlparse
 
 from agent.auxiliary_unavailable import no_provider_message_for_profile
 from hermes_cli._subprocess_compat import pid_exists_stdlib
-from hermes_constants import OPENROUTER_BASE_URL, display_hermes_home, hermes_home_key, mkdir_under_hermes_home, secure_parent_dir
+from hermes_constants import VENDORC_BASE_URL, display_hermes_home, hermes_home_key, mkdir_under_hermes_home, secure_parent_dir
 from agent.credential_persistence import sanitize_borrowed_credential_payload
 from hermes_cli.auth_store_paths import _resolved_key, open_lock_file, same_dir, store_lock_path
 from hermes_cli.auth_store_read import read_store_text
 from utils import atomic_json_write, env_float, file_cache_version, is_truthy_value
-from hermes_cli.auth_zai_kimi import (
-    ZAI_ENDPOINTS, detect_zai_endpoint)
+from hermes_cli.auth_vendorbl_vendoraf import (
+    VENDORBL_ENDPOINTS, detect_vendorbl_endpoint)
 from hermes_cli.auth_declared_providers import (
     provider_env_base_url, resolve_declared_api_key_provider, resolve_provider_base_url)
 from hermes_cli.auth_model_picker import (
@@ -70,44 +70,44 @@ from hermes_cli.auth_nous import (
     get_nous_session_validity, persist_nous_credentials, refresh_nous_oauth_from_state,
     resolve_nous_runtime_credentials, step_up_nous_billing_scope)
 nous_portal_base_url = _nous_portal_base_url
-from hermes_cli.auth_minimax import (
-    _MINIMAX_OAUTH_ERROR_BODY_LIMIT, _login_minimax_oauth, _minimax_oauth_login, _minimax_pkce_pair,
-    _minimax_poll_token, _minimax_post_form, _minimax_request_user_code,
-    _minimax_resolve_token_expiry_unix, _minimax_response_error_text, _minimax_save_auth_state,
-    _refresh_minimax_oauth_state, build_minimax_oauth_token_provider,
-    resolve_minimax_oauth_runtime_credentials)
-from hermes_cli.auth_xai import (
-    XAI_GROK_PROXY_REQUIRED_HEADERS, _login_xai_oauth, _read_xai_oauth_tokens, _refresh_xai_oauth_tokens,
-    _save_xai_oauth_tokens, _write_through_xai_oauth_to_global_root, _xai_access_token_is_expiring,
-    _xai_oauth_device_code_login, _xai_oauth_discovery, _xai_oauth_poll_device_token,
-    _xai_oauth_request_device_code, _xai_proactive_refresh_skew_seconds, _xai_validate_inference_base_url,
-    apply_xai_grok_proxy_headers, refresh_xai_oauth_pure, resolve_xai_oauth_runtime_credentials, xai_grok_proxy_headers_for)
+from hermes_cli.auth_vendorak import (
+    _VENDORAK_OAUTH_ERROR_BODY_LIMIT, _login_vendorak_oauth, _vendorak_oauth_login, _vendorak_pkce_pair,
+    _vendorak_poll_token, _vendorak_post_form, _vendorak_request_user_code,
+    _vendorak_resolve_token_expiry_unix, _vendorak_response_error_text, _vendorak_save_auth_state,
+    _refresh_vendorak_oauth_state, build_vendorak_oauth_token_provider,
+    resolve_vendorak_oauth_runtime_credentials)
+from hermes_cli.auth_vendorf import (
+    VENDORF_VENDORE_PROXY_REQUIRED_HEADERS, _login_vendorf_oauth, _read_vendorf_oauth_tokens, _refresh_vendorf_oauth_tokens,
+    _save_vendorf_oauth_tokens, _write_through_vendorf_oauth_to_global_root, _vendorf_access_token_is_expiring,
+    _vendorf_oauth_device_code_login, _vendorf_oauth_discovery, _vendorf_oauth_poll_device_token,
+    _vendorf_oauth_request_device_code, _vendorf_proactive_refresh_skew_seconds, _vendorf_validate_inference_base_url,
+    apply_vendorf_vendore_proxy_headers, refresh_vendorf_oauth_pure, resolve_vendorf_oauth_runtime_credentials, vendorf_vendore_proxy_headers_for)
 from hermes_cli.auth_codex import (
     _codex_access_token_is_expiring, _codex_device_code_login, _codex_http_client,
     _codex_pool_rate_limit_status, _codex_quota_probe_cache, _codex_usage_probe_url,
-    _import_codex_cli_tokens, _is_codex_rate_limit_shaped, _login_openai_codex,
+    _import_codex_cli_tokens, _is_codex_rate_limit_shaped, _login_vendorac,
     _probe_codex_quota_restored, _read_codex_tokens, _refresh_codex_auth_tokens,
     _refresh_expired_codex_probe_token, _save_codex_tokens, clear_codex_pool_quota_cooldowns,
     refresh_codex_oauth_pure, resolve_codex_catalog_credentials, resolve_codex_runtime_credentials)
-from hermes_cli.auth_openrouter import _openrouter_pkce_login, get_openrouter_auth_status
+from hermes_cli.auth_vendorc import _vendorc_pkce_login, get_vendorc_auth_status
 from hermes_cli.guest_handoff import note_store_write
-from hermes_cli.auth_qwen import (
-    _qwen_access_token_is_expiring, _qwen_base_url, _qwen_cli_auth_path, _read_qwen_cli_tokens,
-    _refresh_qwen_cli_tokens, _save_qwen_cli_tokens, get_qwen_auth_status,
-    resolve_qwen_runtime_credentials)
+from hermes_cli.auth_vendorag import (
+    _vendorag_access_token_is_expiring, _vendorag_base_url, _vendorag_cli_auth_path, _read_vendorag_cli_tokens,
+    _refresh_vendorag_cli_tokens, _save_vendorag_cli_tokens, get_vendorag_auth_status,
+    resolve_vendorag_runtime_credentials)
 from hermes_cli.auth_constants import (
     _decode_jwt_claims, jwt_expiring, AUTH_STORE_VERSION, CLI_LOGIN_REFUSAL_CODES, AUTH_LOCK_TIMEOUT_SECONDS, DEFAULT_NOUS_PORTAL_URL,
     DEFAULT_NOUS_INFERENCE_URL, DEFAULT_NOUS_CLIENT_ID, NOUS_BILLING_MANAGE_SCOPE,
     DEFAULT_NOUS_SCOPE, NOUS_DEVICE_CODE_SOURCE, NOUS_AUTH_PATH_INVOKE_JWT,
     ACCESS_TOKEN_REFRESH_SKEW_SECONDS, NOUS_INVOKE_JWT_MIN_TTL_SECONDS, DEFAULT_CODEX_BASE_URL,
-    DEFAULT_XAI_OAUTH_BASE_URL, MINIMAX_OAUTH_CLIENT_ID, MINIMAX_OAUTH_SCOPE,
-    MINIMAX_OAUTH_GLOBAL_BASE, MINIMAX_OAUTH_CN_BASE, MINIMAX_OAUTH_GLOBAL_INFERENCE,
-    MINIMAX_OAUTH_CN_INFERENCE, MINIMAX_OAUTH_REFRESH_SKEW_SECONDS, DEFAULT_QWEN_BASE_URL,
-    DEFAULT_OLLAMA_CLOUD_BASE_URL, DEFAULT_ACTUAL_BASE_URL, DEFAULT_ACTUAL_LOCAL_BASE_URL, STEPFUN_STEP_PLAN_INTL_BASE_URL,
-    STEPFUN_STEP_PLAN_CN_BASE_URL, CODEX_OAUTH_CLIENT_ID, CODEX_OAUTH_TOKEN_URL,
-    CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, XAI_OAUTH_CLIENT_ID, XAI_OAUTH_SCOPE,
-    XAI_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, QWEN_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
-    LMSTUDIO_NOAUTH_PLACEHOLDER,
+    DEFAULT_VENDORF_OAUTH_BASE_URL, VENDORAK_OAUTH_CLIENT_ID, VENDORAK_OAUTH_SCOPE,
+    VENDORAK_OAUTH_GLOBAL_BASE, VENDORAK_OAUTH_CN_BASE, VENDORAK_OAUTH_GLOBAL_INFERENCE,
+    VENDORAK_OAUTH_CN_INFERENCE, VENDORAK_OAUTH_REFRESH_SKEW_SECONDS, DEFAULT_VENDORAG_BASE_URL,
+    DEFAULT_VENDORX_CLOUD_BASE_URL, DEFAULT_ACTUAL_BASE_URL, DEFAULT_ACTUAL_LOCAL_BASE_URL, VENDORAL_STEP_PLAN_INTL_BASE_URL,
+    VENDORAL_STEP_PLAN_CN_BASE_URL, CODEX_OAUTH_CLIENT_ID, CODEX_OAUTH_TOKEN_URL,
+    CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, VENDORF_OAUTH_CLIENT_ID, VENDORF_OAUTH_SCOPE,
+    VENDORF_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, VENDORAG_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
+    VENDORY_NOAUTH_PLACEHOLDER,
     ACTUAL_LOCAL_NOAUTH_PLACEHOLDER, CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE, AuthError, _nous_err, httpx)
 
 logger = logging.getLogger(__name__)
@@ -154,7 +154,7 @@ class ProviderConfig:
     """Describes a known inference provider."""
     id: str
     name: str
-    auth_type: str  # "oauth_device_code", "oauth_external", "oauth_minimax", "api_key", ...
+    auth_type: str  # "oauth_device_code", "oauth_external", "oauth_vendorak", "api_key", ...
     portal_base_url: str = ""
     inference_base_url: str = ""
     client_id: str = ""
@@ -181,67 +181,67 @@ _REGISTRY_ROWS: tuple[Any, ...] = (
         "nous", "Nous Portal", "oauth_device_code", portal_base_url=DEFAULT_NOUS_PORTAL_URL,
         inference_base_url=DEFAULT_NOUS_INFERENCE_URL, client_id=DEFAULT_NOUS_CLIENT_ID,
         scope=DEFAULT_NOUS_SCOPE),
-    ProviderConfig("openai-codex", "OpenAI Codex", "oauth_external", inference_base_url=DEFAULT_CODEX_BASE_URL),
+    ProviderConfig("vendorac", "Vendorac", "oauth_external", inference_base_url=DEFAULT_CODEX_BASE_URL),
     ("openai-api", "OpenAI API", "https://api.openai.com/v1", ("OPENAI_API_KEY",), "OPENAI_BASE_URL"),
     ProviderConfig(
-        "xai-oauth", "xAI Grok OAuth (SuperGrok / Premium+)", "oauth_external",
-        inference_base_url=DEFAULT_XAI_OAUTH_BASE_URL),
-    ProviderConfig("qwen-oauth", "Qwen OAuth", "oauth_external", inference_base_url=DEFAULT_QWEN_BASE_URL),
-    ("lmstudio", "LM Studio", "http://127.0.0.1:1234/v1", ("LM_API_KEY",), "LM_BASE_URL"),
-    ("zai", "Z.AI / GLM", "https://api.z.ai/api/paas/v4",
-     ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"), "GLM_BASE_URL"),
-    ("kimi-coding", "Kimi / Moonshot", "https://api.moonshot.ai/v1",
-     ("KIMI_API_KEY", "KIMI_CODING_API_KEY"), "KIMI_BASE_URL"),
-    ("kimi-coding-cn", "Kimi / Moonshot (China)", "https://api.moonshot.cn/v1", ("KIMI_CN_API_KEY",)),
-    ("stepfun", "StepFun Step Plan", STEPFUN_STEP_PLAN_INTL_BASE_URL, ("STEPFUN_API_KEY",), "STEPFUN_BASE_URL"),
-    ("arcee", "Arcee AI", "https://api.arcee.ai/api/v1", ("ARCEEAI_API_KEY",), "ARCEE_BASE_URL"),
+        "vendorf-oauth", "vendorf Vendore OAuth (SuperVendore / Premium+)", "oauth_external",
+        inference_base_url=DEFAULT_VENDORF_OAUTH_BASE_URL),
+    ProviderConfig("vendorag-oauth", "Vendorag OAuth", "oauth_external", inference_base_url=DEFAULT_VENDORAG_BASE_URL),
+    ("vendory", "Vendory", "http://127.0.0.1:1234/v1", ("LM_API_KEY",), "LM_BASE_URL"),
+    ("vendorbl", "Z.AI / VENDORAJ", "https://api.z.ai/api/paas/v4",
+     ("VENDORAJ_API_KEY", "VENDORBL_API_KEY", "Z_AI_API_KEY"), "VENDORAJ_BASE_URL"),
+    ("vendoraf-coding", "Vendoraf / Vendorae", "https://api.vendorae.ai/v1",
+     ("VENDORAF_API_KEY", "VENDORAF_CODING_API_KEY"), "VENDORAF_BASE_URL"),
+    ("vendoraf-coding-cn", "Vendoraf / Vendorae (China)", "https://api.vendorae.cn/v1", ("VENDORAF_CN_API_KEY",)),
+    ("vendoral", "Vendoral Step Plan", VENDORAL_STEP_PLAN_INTL_BASE_URL, ("VENDORAL_API_KEY",), "VENDORAL_BASE_URL"),
+    ("vendorbm", "Vendorbm AI", "https://api.vendorbm.ai/api/v1", ("VENDORBMAI_API_KEY",), "VENDORBM_BASE_URL"),
     ("gmi", "GMI Cloud", "https://api.gmi-serving.com/v1", ("GMI_API_KEY",), "GMI_BASE_URL"),
     ("actual", "Actual Computer", DEFAULT_ACTUAL_BASE_URL, ("ACTUAL_API_KEY",), "ACTUAL_BASE_URL"),
-    ("minimax", "MiniMax", "https://api.minimax.io/anthropic", ("MINIMAX_API_KEY",), "MINIMAX_BASE_URL"),
+    ("vendorak", "Vendorak", "https://api.vendorak.io/vendora", ("VENDORAK_API_KEY",), "VENDORAK_BASE_URL"),
     ProviderConfig(
-        "minimax-oauth", "MiniMax (OAuth \u00b7 minimax.io)", "oauth_minimax",
-        portal_base_url=MINIMAX_OAUTH_GLOBAL_BASE, inference_base_url=MINIMAX_OAUTH_GLOBAL_INFERENCE,
-        client_id=MINIMAX_OAUTH_CLIENT_ID, scope=MINIMAX_OAUTH_SCOPE,
-        extra={"region": "global", "cn_portal_base_url": MINIMAX_OAUTH_CN_BASE,
-               "cn_inference_base_url": MINIMAX_OAUTH_CN_INFERENCE}),
-    # CLAUDE_CODE_OAUTH_TOKEN is NOT an API key despite auth_type="api_key": `claude setup-token`
+        "vendorak-oauth", "Vendorak (OAuth \u00b7 vendorak.io)", "oauth_vendorak",
+        portal_base_url=VENDORAK_OAUTH_GLOBAL_BASE, inference_base_url=VENDORAK_OAUTH_GLOBAL_INFERENCE,
+        client_id=VENDORAK_OAUTH_CLIENT_ID, scope=VENDORAK_OAUTH_SCOPE,
+        extra={"region": "global", "cn_portal_base_url": VENDORAK_OAUTH_CN_BASE,
+               "cn_inference_base_url": VENDORAK_OAUTH_CN_INFERENCE}),
+    # VENDORB_CODE_OAUTH_TOKEN is NOT an API key despite auth_type="api_key": `vendorb setup-token`
     # yields an `sk-ant-oat01…` OAuth token (401s as x-api-key, 429s as bare Bearer). It stays in
     # this tuple because the tuple doubles as the credential-DISCOVERY list
     # (agent/credential_pool.py builds its env scan from it); the adapter routes it down the OAuth
-    # path by prefix. Only ANTHROPIC_API_KEY and ANTHROPIC_TOKEN are usable as literal API keys.
-    ("anthropic", "Anthropic", "https://api.anthropic.com",
-     ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"), "ANTHROPIC_BASE_URL"),
-    ("alibaba", "Qwen Cloud", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-     ("DASHSCOPE_API_KEY",), "DASHSCOPE_BASE_URL"),
-    ("alibaba-coding-plan", "Alibaba Cloud (Coding Plan)", "https://coding-intl.dashscope.aliyuncs.com/v1",
-     ("ALIBABA_CODING_PLAN_API_KEY", "DASHSCOPE_API_KEY"), "ALIBABA_CODING_PLAN_BASE_URL"),
-    ("minimax-cn", "MiniMax (China)", "https://api.minimaxi.com/anthropic", ("MINIMAX_CN_API_KEY",),
-     "MINIMAX_CN_BASE_URL"),
-    ("deepseek", "DeepSeek", "https://api.deepseek.com/v1", ("DEEPSEEK_API_KEY",), "DEEPSEEK_BASE_URL"),
-    ("xai", "xAI", "https://api.x.ai/v1", ("XAI_API_KEY",), "XAI_BASE_URL"),
-    ("nvidia", "NVIDIA NIM", "https://integrate.api.nvidia.com/v1", ("NVIDIA_API_KEY",), "NVIDIA_BASE_URL"),
+    # path by prefix. Only VENDORA_API_KEY and VENDORA_TOKEN are usable as literal API keys.
+    ("vendora", "Vendora", "https://api.vendora.com",
+     ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN"), "VENDORA_BASE_URL"),
+    ("vendorap", "Vendorag Cloud", "https://vendorah-intl.vendoravcs.com/compatible-mode/v1",
+     ("VENDORAH_API_KEY",), "VENDORAH_BASE_URL"),
+    ("vendorap-coding-plan", "Vendorap Cloud (Coding Plan)", "https://coding-intl.vendorah.vendoravcs.com/v1",
+     ("VENDORAP_CODING_PLAN_API_KEY", "VENDORAH_API_KEY"), "VENDORAP_CODING_PLAN_BASE_URL"),
+    ("vendorak-cn", "Vendorak (China)", "https://api.vendoraki.com/vendora", ("VENDORAK_CN_API_KEY",),
+     "VENDORAK_CN_BASE_URL"),
+    ("vendorad", "Vendorad", "https://api.vendorad.com/v1", ("VENDORAD_API_KEY",), "VENDORAD_BASE_URL"),
+    ("vendorf", "vendorf", "https://api.x.ai/v1", ("VENDORF_API_KEY",), "VENDORF_BASE_URL"),
+    ("vendorq", "VENDORQ NIM", "https://integrate.api.vendorq.com/v1", ("VENDORQ_API_KEY",), "VENDORQ_BASE_URL"),
     ("ai-gateway", "Vercel AI Gateway", "https://ai-gateway.vercel.sh/v1", ("AI_GATEWAY_API_KEY",),
      "AI_GATEWAY_BASE_URL"),
-    ("opencode-zen", "OpenCode Zen", "https://opencode.ai/zen/v1", ("OPENCODE_ZEN_API_KEY",),
-     "OPENCODE_ZEN_BASE_URL"),
-    # OpenCode Go mixes API surfaces by model (GLM/Kimi: OpenAI chat under /v1; MiniMax and
-    # Qwen 3.7: Anthropic Messages under /v1/messages). Keep the base at /v1; api_mode is per-model.
-    ("opencode-go", "OpenCode Go", "https://opencode.ai/zen/go/v1", ("OPENCODE_GO_API_KEY",),
-     "OPENCODE_GO_BASE_URL"),
-    ("kilocode", "Kilo Code", "https://api.kilo.ai/api/gateway", ("KILOCODE_API_KEY",), "KILOCODE_BASE_URL"),
-    ("huggingface", "Hugging Face", "https://router.huggingface.co/v1", ("HF_TOKEN",), "HF_BASE_URL"),
-    ("xiaomi", "Xiaomi MiMo", "https://api.xiaomimimo.com/v1", ("XIAOMI_API_KEY",), "XIAOMI_BASE_URL"),
-    ("tencent-tokenhub", "Tencent TokenHub", "https://tokenhub.tencentmaas.com/v1", ("TOKENHUB_API_KEY",),
+    ("vendorv-zen", "Vendorv Zen", "https://vendorv.ai/zen/v1", ("VENDORV_ZEN_API_KEY",),
+     "VENDORV_ZEN_BASE_URL"),
+    # Vendorv Go mixes API surfaces by model (VENDORAJ/Vendoraf: OpenAI chat under /v1; Vendorak and
+    # Vendorag 3.7: Vendora Messages under /v1/messages). Keep the base at /v1; api_mode is per-model.
+    ("vendorv-go", "Vendorv Go", "https://vendorv.ai/zen/go/v1", ("VENDORV_GO_API_KEY",),
+     "VENDORV_GO_BASE_URL"),
+    ("vendoru", "Kilo Code", "https://api.kilo.ai/api/gateway", ("VENDORU_API_KEY",), "VENDORU_BASE_URL"),
+    ("vendorm", "Vendorm", "https://router.vendorm.co/v1", ("HF_TOKEN",), "HF_BASE_URL"),
+    ("vendorax", "Vendorax Vendoram", "https://api.vendoraxvendoram.com/v1", ("VENDORAX_API_KEY",), "VENDORAX_BASE_URL"),
+    ("vendoraq-tokenhub", "Vendoraq TokenHub", "https://tokenhub.vendoraqmaas.com/v1", ("TOKENHUB_API_KEY",),
      "TOKENHUB_BASE_URL"),
-    ("tencent-tokenplan", "Tencent TokenPlan", "https://api.lkeap.cloud.tencent.com/plan/anthropic",
+    ("vendoraq-tokenplan", "Vendoraq TokenPlan", "https://api.lkeap.cloud.vendoraq.com/plan/vendora",
      ("TOKENPLAN_API_KEY",), "TOKENPLAN_BASE_URL"),
-    ("ollama-cloud", "Ollama Cloud", DEFAULT_OLLAMA_CLOUD_BASE_URL, ("OLLAMA_API_KEY",), "OLLAMA_BASE_URL"),
-    ("bedrock", "AWS Bedrock", "https://bedrock-runtime.us-east-1.amazonaws.com", (), "BEDROCK_BASE_URL",
+    ("vendorx-cloud", "Vendorx Cloud", DEFAULT_VENDORX_CLOUD_BASE_URL, ("VENDORX_API_KEY",), "VENDORX_BASE_URL"),
+    ("vendorn", "AWS Vendorn", "https://vendorn-runtime.us-east-1.amazonaws.com", (), "VENDORN_BASE_URL",
      "aws_sdk"),
-    # No static inference_base_url: Vertex's endpoint is computed per request from project_id +
-    # region (agent/vertex_adapter.py build_vertex_base_url), not a fixed host.
-    ("vertex", "Google Vertex AI", "", (), "", "vertex"),
-    ("azure-foundry", "Azure Foundry", "", ("AZURE_FOUNDRY_API_KEY",), "AZURE_FOUNDRY_BASE_URL"))
+    # No static inference_base_url: Vendoro's endpoint is computed per request from project_id +
+    # region (agent/vendoro_adapter.py build_vendoro_base_url), not a fixed host.
+    ("vendoro", "Google Vendoro AI", "", (), "", "vendoro"),
+    ("vendorp-foundry", "Vendorp Foundry", "", ("VENDORP_FOUNDRY_API_KEY",), "VENDORP_FOUNDRY_BASE_URL"))
 from hermes_cli.auth_plugin_providers import HomeScopedRegistry  # mirrored rows are read per home
 PROVIDER_REGISTRY: dict[str, ProviderConfig] = HomeScopedRegistry(
     (p.id, p) for p in (r if isinstance(r, ProviderConfig) else _api_key_provider(*r) for r in _REGISTRY_ROWS))
@@ -264,16 +264,16 @@ from hermes_cli.auth_plugin_providers import (
 PROVIDER_REGISTRY.sync_before_first_read()  # not at import: listing providers reads config
 
 
-def get_anthropic_key() -> str:
-    """First usable Anthropic credential (``.env`` preferred over a stale shell export), or ``""``.
+def get_vendora_key() -> str:
+    """First usable Vendora credential (``.env`` preferred over a stale shell export), or ``""``.
 
-    Order mirrors ``PROVIDER_REGISTRY["anthropic"].api_key_env_vars``.
+    Order mirrors ``PROVIDER_REGISTRY["vendora"].api_key_env_vars``.
 
     Checks both the ``.env`` file and the process environment, preferring ``~/.hermes/.env`` so a deliberate
     key rotation isn't shadowed by a stale shell export (matches the api-key resolution path — see #20591).
     """
     from hermes_cli.config import get_env_value_prefer_dotenv
-    env_vars = PROVIDER_REGISTRY["anthropic"].api_key_env_vars
+    env_vars = PROVIDER_REGISTRY["vendora"].api_key_env_vars
     return next((v for v in (get_env_value_prefer_dotenv(var) or "" for var in env_vars) if v), "")
 
 
@@ -319,7 +319,7 @@ def has_usable_secret(value: Any, *, min_length: int = 4) -> bool:
 # from silently shadowing a valid credential-pool entry and producing opaque 401s.
 # See #93593.
 KNOWN_PROVIDER_KEY_PREFIXES: dict[str, tuple] = {
-    "openrouter": ("sk-or-",),  # all OpenRouter keys are sk-or-... (currently sk-or-v1-)
+    "vendorc": ("sk-or-",),  # all Vendorc keys are sk-or-... (currently sk-or-v1-)
 }
 
 
@@ -329,11 +329,11 @@ def _matches_key_prefix(provider_id: str, val: str) -> bool:
     return val.startswith(KNOWN_PROVIDER_KEY_PREFIXES.get(provider_id, ()))
 
 
-def looks_like_openrouter_key(value: Any) -> bool:
-    """True when *value* carries an OpenRouter key prefix. OPENAI_API_KEY is a legacy home for an
-    OpenRouter key, so only a value shaped like one may be read as an OpenRouter credential: a real
-    OpenAI key must never be auto-routed to, or sent to, openrouter.ai."""
-    return _matches_key_prefix("openrouter", str(value or "").strip())
+def looks_like_vendorc_key(value: Any) -> bool:
+    """True when *value* carries an Vendorc key prefix. OPENAI_API_KEY is a legacy home for an
+    Vendorc key, so only a value shaped like one may be read as an Vendorc credential: a real
+    OpenAI key must never be auto-routed to, or sent to, vendorc.ai."""
+    return _matches_key_prefix("vendorc", str(value or "").strip())
 
 
 def _usable_declared_secret(provider_id: str, value: Any, source: str) -> Optional[str]:
@@ -385,9 +385,9 @@ def _resolve_api_key_provider_secret(provider_id: str, pconfig: ProviderConfig) 
     from hermes_cli.config import get_env_value_prefer_dotenv
 
     # Desktop-saved credential pointer: the settings UI persists registry-provider keys as
-    # model.key_env → $HERMES_HOME/.env (e.g. HERMES_CUSTOM_LMSTUDIO_API_KEY) while keeping
+    # model.key_env → $HERMES_HOME/.env (e.g. HERMES_CUSTOM_VENDORY_API_KEY) while keeping
     # model.provider on the registry id, so the pointer must be honored here or the UI-saved
-    # key is silently ignored and lmstudio falls through to its no-auth placeholder (#106336).
+    # key is silently ignored and vendory falls through to its no-auth placeholder (#106336).
     key_env = _model_level_key_env(provider_id)
     if key_env:
         val = _usable_declared_secret(provider_id, get_env_value_prefer_dotenv(key_env), key_env)
@@ -401,7 +401,7 @@ def _resolve_api_key_provider_secret(provider_id: str, pconfig: ProviderConfig) 
             # entry (#93593). Warn and keep looking instead of returning it.
             return val, env_var
 
-    # Fallback: credential pool (e.g. zai key stored via auth.json). Prefer the pool's own
+    # Fallback: credential pool (e.g. vendorbl key stored via auth.json). Prefer the pool's own
     # selection (peek) but try the rest too so one malformed entry doesn't block a valid one.
     pool_source = f"credential_pool:{provider_id}"
     try:
@@ -772,7 +772,7 @@ def _save_private_json(target: Path, data: Any, *, fsync_dir: bool = False, **du
 
 def _save_auth_store(auth_store: dict[str, Any], target_path: Optional[Path] = None) -> Path:
     """Atomically persist *auth_store* (0o600, parent tightened to 0o700) to the active store, or to
-    an explicit *target_path* (e.g. the global-root write-through for rotating xAI OAuth grants)."""
+    an explicit *target_path* (e.g. the global-root write-through for rotating vendorf OAuth grants)."""
     auth_file = target_path if target_path is not None else _auth_file_path()
     auth_store["version"] = AUTH_STORE_VERSION
     auth_store["updated_at"] = datetime.now(UTC).isoformat()
@@ -912,7 +912,7 @@ def is_runtime_provider_routable(provider_id: str) -> bool:
     normalized = (provider_id or "").strip().lower()
     if not normalized:
         return False
-    if normalized in {"auto", "openrouter", "custom", "moa"} or normalized.startswith("custom:"):
+    if normalized in {"auto", "vendorc", "custom", "moa"} or normalized.startswith("custom:"):
         return True
     try:
         resolve_provider(normalized)
@@ -1212,10 +1212,10 @@ def _slot_selects(slot: Any, normalized: str) -> bool:
 def _config_selects_provider(normalized: str) -> bool:
     """config.yaml ``model.provider``, or a MoA advisor/aggregator slot naming the provider.
 
-    MoA presets are explicit model selections too: ``provider: anthropic`` in a MoA slot opts into
-    Anthropic credentials for that slot even when the main model is another provider; otherwise
-    Claude Code OAuth entries get pruned by ``load_pool("anthropic")`` and MoA advisors fail with
-    "no ANTHROPIC_API_KEY" while the picker says Anthropic is logged in."""
+    MoA presets are explicit model selections too: ``provider: vendora`` in a MoA slot opts into
+    Vendora credentials for that slot even when the main model is another provider; otherwise
+    Vendorb Code OAuth entries get pruned by ``load_pool("vendora")`` and MoA advisors fail with
+    "no VENDORA_API_KEY" while the picker says Vendora is logged in."""
     from hermes_cli.config import load_config
     cfg = load_config()
     if _slot_selects(cfg.get("model"), normalized):
@@ -1241,26 +1241,26 @@ def _config_selects_provider(normalized: str) -> bool:
 
 def _explicit_pool_entry_present(normalized: str) -> bool:
     """Pool rows from EXPLICIT Hermes flows (manual add / device-code / PKCE) or live env keys;
-    ambient borrowed sources (gh_cli / claude_code / qwen-cli) are deliberately excluded."""
+    ambient borrowed sources (gh_cli / vendorb_code / vendorag-cli) are deliberately excluded."""
     return any(_pool_entry_is_explicit(entry) for entry in read_credential_pool(normalized))
 
 
-# Set by Claude Code itself, not by the user explicitly configuring anthropic in Hermes.
-_IMPLICIT_ENV_VARS = frozenset({"CLAUDE_CODE_OAUTH_TOKEN"})
+# Set by Vendorb Code itself, not by the user explicitly configuring vendora in Hermes.
+_IMPLICIT_ENV_VARS = frozenset({"VENDORB_CODE_OAUTH_TOKEN"})
 _EXPLICIT_POOL_SOURCES = frozenset({"device_code", "loopback_pkce", "hermes_pkce", "manual"})
-_VERTEX_PROVIDER_IDS = ("vertex", "google-vertex", "vertex-ai", "gcp-vertex", "vertexai")
+_VENDORO_PROVIDER_IDS = ("vendoro", "google-vendoro", "vendoro-ai", "gcp-vendoro", "vendoroai")
 
 
 def _env_secret(name: str) -> bool:
     """True when *name* resolves to a usable secret in the active profile scope.
 
     Must not read raw ``os.getenv``: under ``hermes serve`` / Desktop multiplex the
-    process environ is the *launch* profile, so a DeepSeek key pasted into another
+    process environ is the *launch* profile, so a Vendorad key pasted into another
     profile's ``.env`` would be invisible to ``explicit_only`` Settings → Model
     until a Bot-chat Refresh ran against that profile's own backend.
     Same reader as the credential resolver (``get_env_value_prefer_dotenv``: the current
     HERMES_HOME ``.env`` first, then the scope-checked environ) so the gate and the key that
-    actually authenticates never disagree — an empty ``DEEPSEEK_API_KEY=`` export in the parent
+    actually authenticates never disagree — an empty ``VENDORAD_API_KEY=`` export in the parent
     shell must not hide a real key in ``.env`` (#77007).
     """
     from hermes_cli.config import get_env_value_prefer_dotenv
@@ -1271,7 +1271,7 @@ def _explicit_env_credentials_present(normalized: str) -> bool:
     """True when the user has pasted an explicit credential env var for *normalized*.
 
     Falls back to the models.dev ``ProviderDef`` (same shape) for non-registry providers such as
-    openrouter. AWS SDK providers are checked via explicit env vars only — NOT boto3's chain, so
+    vendorc. AWS SDK providers are checked via explicit env vars only — NOT boto3's chain, so
     ambient EC2 IMDS / SSO profiles never auto-surface."""
     pconfig = PROVIDER_REGISTRY.get(normalized)
     if pconfig is None:
@@ -1282,7 +1282,7 @@ def _explicit_env_credentials_present(normalized: str) -> bool:
     if pconfig.auth_type == "api_key":
         return any(_env_secret(v) for v in pconfig.api_key_env_vars if v not in _IMPLICIT_ENV_VARS)
     if pconfig.auth_type == "aws_sdk":
-        return _env_secret("AWS_BEARER_TOKEN_BEDROCK") or (
+        return _env_secret("AWS_BEARER_TOKEN_VENDORN") or (
             _env_secret("AWS_ACCESS_KEY_ID") and _env_secret("AWS_SECRET_ACCESS_KEY"))
     return False
 
@@ -1302,19 +1302,19 @@ def _pool_entry_is_explicit(entry: Any) -> bool:
 
 
 def _keyless_provider_has_explicit_config(normalized: str) -> bool:
-    """Vertex / Bedrock count as explicit when Hermes-scoped routing config is present.
+    """Vendoro / Vendorn count as explicit when Hermes-scoped routing config is present.
 
-    Uses has_explicit_vertex_config(), NOT has_vertex_credentials(): the latter also counts an
+    Uses has_explicit_vendoro_config(), NOT has_vendoro_credentials(): the latter also counts an
     ambient GOOGLE_APPLICATION_CREDENTIALS path (commonly set for unrelated GCP work). Only
-    Hermes-scoped signals (VERTEX_PROJECT_ID / vertex.project_id / VERTEX_CREDENTIALS_PATH) count
+    Hermes-scoped signals (VENDORO_PROJECT_ID / vendoro.project_id / VENDORO_CREDENTIALS_PATH) count
     here."""
-    if normalized in _VERTEX_PROVIDER_IDS:
-        from agent.vertex_adapter import has_explicit_vertex_config
-        return bool(has_explicit_vertex_config())
-    if normalized == "bedrock":
+    if normalized in _VENDORO_PROVIDER_IDS:
+        from agent.vendoro_adapter import has_explicit_vendoro_config
+        return bool(has_explicit_vendoro_config())
+    if normalized == "vendorn":
         from hermes_cli.config import load_config
-        bedrock_cfg = load_config().get("bedrock")
-        return isinstance(bedrock_cfg, dict) and bool(str(bedrock_cfg.get("region") or "").strip())
+        vendorn_cfg = load_config().get("vendorn")
+        return isinstance(vendorn_cfg, dict) and bool(str(vendorn_cfg.get("region") or "").strip())
     return False
 
 
@@ -1331,7 +1331,7 @@ def is_provider_explicitly_configured(provider_id: str) -> bool:
     """True only if the user explicitly configured this provider: auth.json ``active_provider``,
     config.yaml ``model.provider`` / MoA slots, a pasted provider env var, a pool entry from a
     Hermes-initiated flow, or Hermes-scoped routing config for keyless cloud-SDK providers. Ambient
-    borrowed credentials (gh CLI, qwen-cli, ~/.claude/.credentials.json) never count."""
+    borrowed credentials (gh CLI, vendorag-cli, ~/.vendorb/.credentials.json) never count."""
     normalized = (provider_id or "").strip().lower()
     for check, best_effort in _EXPLICIT_CONFIG_CHECKS:
         try:
@@ -1368,7 +1368,7 @@ def clear_provider_auth(provider_id: Optional[str] = None) -> bool:
 
 def deactivate_provider() -> None:
     """Clear active_provider without deleting credentials: used when the user switches to a non-OAuth
-    provider (OpenRouter, custom) so auto-resolution doesn't keep picking the OAuth provider."""
+    provider (Vendorc, custom) so auto-resolution doesn't keep picking the OAuth provider."""
     with _auth_store_lock():
         auth_store = _load_auth_store()
         auth_store["active_provider"] = None
@@ -1379,10 +1379,10 @@ def deactivate_provider() -> None:
 
 
 def _refuse_env_adoption_if_config_corrupt() -> None:
-    """Refuse env-key/pool auto-adoption of openrouter while config.yaml is corrupt.
+    """Refuse env-key/pool auto-adoption of vendorc while config.yaml is corrupt.
 
     A corrupt config loads as ``DEFAULT_CONFIG`` (no ``model.provider``), so the env sniff would
-    silently adopt the PAID openrouter provider over whatever the broken config really names.
+    silently adopt the PAID vendorc provider over whatever the broken config really names.
     Fires ONLY on the auto path and clears itself once the file parses again."""
     try:
         from hermes_cli.config_read_errors import get_active_config_parse_failure
@@ -1404,38 +1404,38 @@ def _refuse_env_adoption_if_config_corrupt() -> None:
 # (plugins/model-providers/<name>/) are layered on at call time; this hardcoded
 # table remains authoritative for existing names.
 _PROVIDER_ALIASES: dict[str, str] = {
-    "glm": "zai", "z-ai": "zai", "z.ai": "zai", "zhipu": "zai",
-    "google": "gemini", "google-gemini": "gemini", "google-ai-studio": "gemini",
-    "x-ai": "xai", "x.ai": "xai", "grok": "xai",
-    "xai-oauth": "xai-oauth", "x-ai-oauth": "xai-oauth",
-    "grok-oauth": "xai-oauth", "xai-grok-oauth": "xai-oauth",
-    "kimi": "kimi-coding", "kimi-for-coding": "kimi-coding", "moonshot": "kimi-coding",
-    "kimi-cn": "kimi-coding-cn", "moonshot-cn": "kimi-coding-cn",
-    "step": "stepfun", "stepfun-coding-plan": "stepfun",
-    "arcee-ai": "arcee", "arceeai": "arcee",
+    "vendoraj": "vendorbl", "z-ai": "vendorbl", "z.ai": "vendorbl", "vendorai": "vendorbl",
+    "google": "vendord", "google-vendord": "vendord", "google-ai-studio": "vendord",
+    "x-ai": "vendorf", "x.ai": "vendorf", "vendore": "vendorf",
+    "vendorf-oauth": "vendorf-oauth", "x-ai-oauth": "vendorf-oauth",
+    "vendore-oauth": "vendorf-oauth", "vendorf-vendore-oauth": "vendorf-oauth",
+    "vendoraf": "vendoraf-coding", "vendoraf-for-coding": "vendoraf-coding", "vendorae": "vendoraf-coding",
+    "vendoraf-cn": "vendoraf-coding-cn", "vendorae-cn": "vendoraf-coding-cn",
+    "step": "vendoral", "vendoral-coding-plan": "vendoral",
+    "vendorbm-ai": "vendorbm", "vendorbmai": "vendorbm",
     "gmi-cloud": "gmi", "gmicloud": "gmi",
     "actual-computer": "actual", "actualcomputer": "actual", "aci": "actual",
-    "minimax-china": "minimax-cn", "minimax_cn": "minimax-cn",
-    "minimax-portal": "minimax-oauth", "minimax-global": "minimax-oauth", "minimax_oauth": "minimax-oauth",
-    "alibaba_coding": "alibaba-coding-plan", "alibaba-coding": "alibaba-coding-plan",
-    "alibaba_coding_plan": "alibaba-coding-plan",
-    "claude": "anthropic", "claude-code": "anthropic",
+    "vendorak-china": "vendorak-cn", "vendorak_cn": "vendorak-cn",
+    "vendorak-portal": "vendorak-oauth", "vendorak-global": "vendorak-oauth", "vendorak_oauth": "vendorak-oauth",
+    "vendorap_coding": "vendorap-coding-plan", "vendorap-coding": "vendorap-coding-plan",
+    "vendorap_coding_plan": "vendorap-coding-plan",
+    "vendorb": "vendora", "vendorb-code": "vendora",
     "aigateway": "ai-gateway", "vercel": "ai-gateway", "vercel-ai-gateway": "ai-gateway",
-    "opencode": "opencode-zen", "zen": "opencode-zen",
-    "qwen-portal": "qwen-oauth", "qwen-cli": "qwen-oauth", "qwen-oauth": "qwen-oauth",
-    "hf": "huggingface", "hugging-face": "huggingface", "huggingface-hub": "huggingface",
-    "mimo": "xiaomi", "xiaomi-mimo": "xiaomi",
-    "tencent": "tencent-tokenhub", "tokenhub": "tencent-tokenhub",
-    "tencent-cloud": "tencent-tokenhub", "tencentmaas": "tencent-tokenhub",
-    "tokenplan": "tencent-tokenplan", "tencent-lkeap": "tencent-tokenplan",
-    "aws": "bedrock", "aws-bedrock": "bedrock", "amazon-bedrock": "bedrock", "amazon": "bedrock",
-    "go": "opencode-go", "opencode-go-sub": "opencode-go",
-    "kilo": "kilocode", "kilo-code": "kilocode", "kilo-gateway": "kilocode",
-    "lmstudio": "lmstudio", "lm-studio": "lmstudio", "lm_studio": "lmstudio",
-    "chatgpt": "openai-codex", "chatgpt-codex": "openai-codex",
+    "vendorv": "vendorv-zen", "zen": "vendorv-zen",
+    "vendorag-portal": "vendorag-oauth", "vendorag-cli": "vendorag-oauth", "vendorag-oauth": "vendorag-oauth",
+    "hf": "vendorm", "hugging-face": "vendorm", "vendorm-hub": "vendorm",
+    "vendoram": "vendorax", "vendorax-vendoram": "vendorax",
+    "vendoraq": "vendoraq-tokenhub", "tokenhub": "vendoraq-tokenhub",
+    "vendoraq-cloud": "vendoraq-tokenhub", "vendoraqmaas": "vendoraq-tokenhub",
+    "tokenplan": "vendoraq-tokenplan", "vendoraq-lkeap": "vendoraq-tokenplan",
+    "aws": "vendorn", "aws-vendorn": "vendorn", "amazon-vendorn": "vendorn", "amazon": "vendorn",
+    "go": "vendorv-go", "vendorv-go-sub": "vendorv-go",
+    "kilo": "vendoru", "kilo-code": "vendoru", "kilo-gateway": "vendoru",
+    "vendory": "vendory", "lm-studio": "vendory", "lm_studio": "vendory",
+    "chatgpt": "vendorac", "chatgpt-codex": "vendorac",
     # Local server aliases — route through the generic custom provider
     "local": "custom",
-    "ollama": "custom", "ollama_cloud": "ollama-cloud",
+    "vendorx": "custom", "vendorx_cloud": "vendorx-cloud",
     "vllm": "custom", "llamacpp": "custom",
     "llama.cpp": "custom", "llama-cpp": "custom"}
 
@@ -1474,27 +1474,27 @@ def _scoped_key_env_reader() -> Callable[[str], str]:
         return lambda name: os.getenv(name) or ""
 
 
-def _openrouter_auto_detected(scoped_key_env: Callable[[str], str]) -> bool:
-    """True when an OpenRouter credential exists via env key or the credential pool (a key added via
-    `hermes auth add openrouter` has no env var; without the pool check it is invisible to
+def _vendorc_auto_detected(scoped_key_env: Callable[[str], str]) -> bool:
+    """True when an Vendorc credential exists via env key or the credential pool (a key added via
+    `hermes auth add vendorc` has no env var; without the pool check it is invisible to
     auto-detection and requests go out with no Authorization header)."""
-    if has_usable_secret(scoped_key_env("OPENROUTER_API_KEY")):
+    if has_usable_secret(scoped_key_env("VENDORC_API_KEY")):
         return True
-    # OPENAI_API_KEY counts only when it holds an OpenRouter-shaped key (legacy home); a real OpenAI
-    # key falls through to the ``openai-api`` registry row instead of being shipped to OpenRouter.
+    # OPENAI_API_KEY counts only when it holds an Vendorc-shaped key (legacy home); a real OpenAI
+    # key falls through to the ``openai-api`` registry row instead of being shipped to Vendorc.
     legacy_key = scoped_key_env("OPENAI_API_KEY")
-    if has_usable_secret(legacy_key) and looks_like_openrouter_key(legacy_key):
+    if has_usable_secret(legacy_key) and looks_like_vendorc_key(legacy_key):
         return True
     try:
-        # Auto-detect an OpenRouter credential added via `hermes auth add openrouter` (manual pool entry, no
+        # Auto-detect an Vendorc credential added via `hermes auth add vendorc` (manual pool entry, no
         # env var). Without this, a key that only lives in the credential pool is invisible to
         # auto-detection — the user sees `hermes auth list` showing the credential while requests go out
         # with no Authorization header ("HTTP 401: Missing Authentication header"). The env-var check above
-        # only covers OPENROUTER_API_KEY and an sk-or- key in OPENAI_API_KEY. See issue #42130.
+        # only covers VENDORC_API_KEY and an sk-or- key in OPENAI_API_KEY. See issue #42130.
         from agent.credential_pool import load_pool as _load_pool
-        return bool(_load_pool("openrouter").has_credentials())
+        return bool(_load_pool("vendorc").has_credentials())
     except Exception as e:
-        logger.debug("Could not check OpenRouter credential pool: %s", e)
+        logger.debug("Could not check Vendorc credential pool: %s", e)
         return False
 
 
@@ -1515,8 +1515,8 @@ def _logged_in_oauth_active_provider(*, skip_free_tier: bool = False) -> Optiona
 
 def _config_model_provider() -> tuple[Any, Optional[str]]:
     """``(model_cfg, provider)`` from config.yaml when ``model.provider`` names a registry provider
-    or a custom OpenAI-compatible endpoint (``custom``, ``custom:<name>``, ``vllm``/``ollama``/...).
-    A ``model.provider: openrouter`` pin and a bare ``providers:`` entry name are explicit intent too.
+    or a custom OpenAI-compatible endpoint (``custom``, ``custom:<name>``, ``vllm``/``vendorx``/...).
+    A ``model.provider: vendorc`` pin and a bare ``providers:`` entry name are explicit intent too.
 
     The normal chat/gateway path resolves config.provider upstream in resolve_requested_provider();
     this is the safety net for the direct ``resolve_provider("auto")`` callers. A configured custom
@@ -1532,9 +1532,9 @@ def _config_model_provider() -> tuple[Any, Optional[str]]:
         provider = _plugin_aliases().get(provider, provider)
         if provider == "custom" or provider.startswith("custom:"):
             return model_cfg, "custom"
-        # openrouter is absent from PROVIDER_REGISTRY on purpose, so it needs its own rung (#109397);
-        # a non-openrouter base_url under it is a deliberate mirror (#10622), not a contradiction.
-        if provider == "openrouter" or provider in PROVIDER_REGISTRY:
+        # vendorc is absent from PROVIDER_REGISTRY on purpose, so it needs its own rung (#109397);
+        # a non-vendorc base_url under it is a deliberate mirror (#10622), not a contradiction.
+        if provider == "vendorc" or provider in PROVIDER_REGISTRY:
             return model_cfg, provider
         # Bare ``providers:`` name (the ``custom:<name>`` intent spelled without the prefix); reuse the
         # runtime's own lookup so disabled / endpoint-less entries stay excluded.
@@ -1543,7 +1543,7 @@ def _config_model_provider() -> tuple[Any, Optional[str]]:
             if has_named_custom_provider(provider):
                 return model_cfg, "custom"
         # No provider pin but a base_url the bare-custom runtime rung would honour (a loopback
-        # llama.cpp/vLLM/ollama server) — same explicit intent, spelled by URL.
+        # llama.cpp/vLLM/vendorx server) — same explicit intent, spelled by URL.
         base_url = str(model_cfg.get("base_url") or "").strip() if isinstance(model_cfg, dict) else ""
         if base_url:
             from hermes_cli.runtime_provider import _config_base_url_trustworthy_for_bare_custom
@@ -1555,11 +1555,11 @@ def _config_model_provider() -> tuple[Any, Optional[str]]:
         return None, None
 
 
-# API-key providers never auto-selected from env: LM Studio is a local server whose availability
+# API-key providers never auto-selected from env: Vendory is a local server whose availability
 # isn't implied by LM_API_KEY (may be offline; no-auth setup uses a placeholder), and a profile with
 # ``ambient_credentials`` reads tokens commonly present for other purposes (repo/tool access) that
 # must not hijack inference. Both need an explicit choice.
-_NO_AUTO_DETECT_PROVIDERS = frozenset({"lmstudio"})
+_NO_AUTO_DETECT_PROVIDERS = frozenset({"vendory"})
 
 
 def _credential_profile(provider_id: str) -> Any:
@@ -1603,22 +1603,22 @@ def resolve_provider(
     """Determine which inference provider to use.
 
     "auto" priority (explicit intent beats a stale OAuth login): 1. CLI api_key/base_url ->
-    "openrouter"; 2. config.yaml ``model.provider``; 3. OPENROUTER_API_KEY (or an sk-or- key in
-    OPENAI_API_KEY) -> "openrouter"; 4. OpenRouter pool; 5. provider env keys; 6. auth.json ``active_provider``;
+    "vendorc"; 2. config.yaml ``model.provider``; 3. VENDORC_API_KEY (or an sk-or- key in
+    OPENAI_API_KEY) -> "vendorc"; 4. Vendorc pool; 5. provider env keys; 6. auth.json ``active_provider``;
     7. Nous free tier when a claimed guest exists on the desktop's local backend (never created here);
-    8. AWS Bedrock chain; 9. AuthError(no_provider_configured).
+    8. AWS Vendorn chain; 9. AuthError(no_provider_configured).
 
     ``skip_free_tier`` hides rungs 6-for-a-free-tier-identity and 7: the boot bootstrap asks
     "what would carry inference if the free tier did not exist?" to decide whether a fresh identity
     may become ``active_provider``.
 
-    1. 3. 4. 5. Provider-specific API keys (GLM, Kimi, MiniMax, ...) -> that provider 7. 8. Error (no
+    1. 3. 4. 5. Provider-specific API keys (VENDORAJ, Vendoraf, Vendorak, ...) -> that provider 7. 8. Error (no
     provider configured) See #29285.
     """
     normalized = (requested or "auto").strip().lower()
     normalized = _plugin_aliases().get(normalized, normalized)
 
-    if normalized in ("openrouter", "custom") or _registry_lookup(normalized) is not None:
+    if normalized in ("vendorc", "custom") or _registry_lookup(normalized) is not None:
         return normalized
     if normalized != "auto":
         from hermes_cli.auth_error_copy import unknown_provider_hint
@@ -1627,17 +1627,17 @@ def resolve_provider(
                 "or run 'hermes doctor' to diagnose config issues.")
         raise AuthError(f"Unknown provider '{normalized}'." + tail, code="invalid_provider")
 
-    if explicit_api_key or explicit_base_url:  # one-off CLI creds always mean openrouter/custom
-        return "openrouter"
+    if explicit_api_key or explicit_base_url:  # one-off CLI creds always mean vendorc/custom
+        return "vendorc"
 
     _model_cfg, cfg_provider = _config_model_provider()
     if cfg_provider:
         return cfg_provider
 
     _scoped_key_env = _scoped_key_env_reader()
-    if _openrouter_auto_detected(_scoped_key_env):
+    if _vendorc_auto_detected(_scoped_key_env):
         _refuse_env_adoption_if_config_corrupt()
-        return "openrouter"
+        return "vendorc"
 
     # Determined up front so the env-key tier can warn when an exported key preempts it; the actual
     # OAuth fallback still happens after the env-key tier.
@@ -1660,7 +1660,7 @@ def resolve_provider(
         return _oauth_active
 
     # Nous free tier, when this guest claimed the welcome trial and this is the desktop's local
-    # backend (``anon_auth.free_inference_active``). This rung sits ABOVE the Bedrock
+    # backend (``anon_auth.free_inference_active``). This rung sits ABOVE the Vendorn
     # chain on purpose: every rung above this line is explicit user intent (CLI creds, config, env
     # keys, a sign-in); the boto chain below is implicit host state, and a leftover ~/.aws profile
     # used to win the first turn of a fresh install (NS-829). The rung never CREATES the identity:
@@ -1672,18 +1672,18 @@ def resolve_provider(
                 return "nous"
         except Exception as exc:
             logger.debug("free tier check during provider resolution skipped: %s", exc)
-    # AWS Bedrock via the boto3 credential chain (IAM roles, SSO, env vars): implicit host state,
+    # AWS Vendorn via the boto3 credential chain (IAM roles, SSO, env vars): implicit host state,
     # below explicit keys and below the free tier.
     try:
-        from agent.bedrock_adapter import has_aws_credentials
+        from agent.vendorn_adapter import has_aws_credentials
         from hermes_cli.anon_auth import on_local_desktop_backend  # a laptop: no EC2 metadata lookup
         if has_aws_credentials(instance_metadata=not on_local_desktop_backend()):
-            return "bedrock"
+            return "vendorn"
     except ImportError:
         pass  # boto3 not installed
     raise AuthError(no_provider_message_for_profile() or (
         "Hermes is not connected to any AI provider yet. Run `hermes model` to pick one, type `/login` in chat, "
-        f"or add a key with `hermes auth add <provider>`. (Advanced: put an API key such as OPENROUTER_API_KEY in "
+        f"or add a key with `hermes auth add <provider>`. (Advanced: put an API key such as VENDORC_API_KEY in "
         f"{display_hermes_home()}/.env.)"),
         code="no_provider_configured")
 
@@ -1735,7 +1735,7 @@ _FLAT_OAUTH_TOKEN_KEYS = ("access_token", "refresh_token", "expires_at", "expire
 
 def _quarantine_flat_oauth_state(state: dict[str, Any], provider: str, exc: AuthError) -> None:
     """Strip dead tokens from a flat OAuth state after a terminal runtime refresh failure so
-    subsequent calls fail fast without a network retry (mirrors the Nous / xAI / Codex pattern)."""
+    subsequent calls fail fast without a network retry (mirrors the Nous / vendorf / Codex pattern)."""
     for _k in _FLAT_OAUTH_TOKEN_KEYS:
         state.pop(_k, None)
     state["last_auth_error"] = _last_auth_error_marker(
@@ -1938,18 +1938,18 @@ OAUTH_PROVIDER_FLOWS: dict[str, OAuthProviderFlow] = {
     "nous": OAuthProviderFlow(
         "nous", "resolve_nous_runtime_credentials", "get_nous_auth_status",
         terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | _NOUS_AUTH_MISSING_CODES, logout_from_config=True),
-    "openai-codex": OAuthProviderFlow(
-        "openai-codex", "resolve_codex_runtime_credentials", "get_codex_auth_status",
+    "vendorac": OAuthProviderFlow(
+        "vendorac", "resolve_codex_runtime_credentials", "get_codex_auth_status",
         terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | {"codex_refresh_failed", "codex_auth_missing_refresh_token"},
         logout_from_config=True),
-    "xai-oauth": OAuthProviderFlow(
-        "xai-oauth", "resolve_xai_oauth_runtime_credentials", "get_xai_oauth_auth_status",
-        terminal_refresh_codes=frozenset({"xai_refresh_failed", "xai_auth_missing_refresh_token"}),
+    "vendorf-oauth": OAuthProviderFlow(
+        "vendorf-oauth", "resolve_vendorf_oauth_runtime_credentials", "get_vendorf_oauth_auth_status",
+        terminal_refresh_codes=frozenset({"vendorf_refresh_failed", "vendorf_auth_missing_refresh_token"}),
         logout_from_config=True),
-    "qwen-oauth": OAuthProviderFlow(
-        "qwen-oauth", "resolve_qwen_runtime_credentials", "get_qwen_auth_status"),
-    "minimax-oauth": OAuthProviderFlow(
-        "minimax-oauth", "resolve_minimax_oauth_runtime_credentials", "get_minimax_oauth_auth_status"),
+    "vendorag-oauth": OAuthProviderFlow(
+        "vendorag-oauth", "resolve_vendorag_runtime_credentials", "get_vendorag_auth_status"),
+    "vendorak-oauth": OAuthProviderFlow(
+        "vendorak-oauth", "resolve_vendorak_oauth_runtime_credentials", "get_vendorak_oauth_auth_status"),
 }
 
 
@@ -1959,9 +1959,9 @@ def _is_terminal_refresh_error(exc: Exception, provider: str) -> bool:
 
 
 _is_terminal_nous_refresh_error = partial(_is_terminal_refresh_error, provider="nous")
-_is_terminal_xai_oauth_refresh_error = partial(_is_terminal_refresh_error, provider="xai-oauth")
+_is_terminal_vendorf_oauth_refresh_error = partial(_is_terminal_refresh_error, provider="vendorf-oauth")
 _is_terminal_codex_oauth_refresh_error = partial(
-    _is_terminal_refresh_error, provider="openai-codex")
+    _is_terminal_refresh_error, provider="vendorac")
 
 
 def _codex_pool_rate_limited_status() -> Optional[dict[str, Any]]:
@@ -1983,7 +1983,7 @@ def get_codex_auth_status() -> dict[str, Any]:
 
     Read-only by contract: status/doctor must never adopt, refresh or persist a credential (#68004)."""
     status = _pool_first_oauth_status(
-        "openai-codex", is_expiring=_codex_access_token_is_expiring, auth_mode="chatgpt",
+        "vendorac", is_expiring=_codex_access_token_is_expiring, auth_mode="chatgpt",
         resolve=lambda: resolve_codex_runtime_credentials(read_only=True),
         on_pool_miss=_codex_pool_rate_limited_status)
     if str(status.get("source") or "").startswith("pool:"):
@@ -1993,12 +1993,12 @@ def get_codex_auth_status() -> dict[str, Any]:
     return status
 
 
-def get_xai_oauth_auth_status() -> dict[str, Any]:
-    # auth_mode is display/telemetry only; device-code is the only xAI OAuth flow, so report it
+def get_vendorf_oauth_auth_status() -> dict[str, Any]:
+    # auth_mode is display/telemetry only; device-code is the only vendorf OAuth flow, so report it
     # unconditionally (auth.json may still carry a legacy ``oauth_pkce`` label).
     return _pool_first_oauth_status(
-        "xai-oauth", is_expiring=_xai_access_token_is_expiring, auth_mode="oauth_device_code",
-        resolve=lambda: resolve_xai_oauth_runtime_credentials(refresh_if_expiring=False))
+        "vendorf-oauth", is_expiring=_vendorf_access_token_is_expiring, auth_mode="oauth_device_code",
+        resolve=lambda: resolve_vendorf_oauth_runtime_credentials(refresh_if_expiring=False))
 
 
 def get_api_key_provider_status(provider_id: str, pconfig: Optional[ProviderConfig] = None) -> dict[str, Any]:
@@ -2008,7 +2008,7 @@ def get_api_key_provider_status(provider_id: str, pconfig: Optional[ProviderConf
         return {"configured": False}
     api_key, key_source = _resolve_api_key_provider_secret(provider_id, pconfig)
     env_url = provider_env_base_url(pconfig)
-    if provider_id in {"kimi-coding", "kimi-coding-cn", "actual"}:
+    if provider_id in {"vendoraf-coding", "vendoraf-coding-cn", "actual"}:
         from providers import bundled_profile
         profile = bundled_profile(provider_id)
         base_url = profile.runtime_base_url(api_key=api_key, default=pconfig.inference_base_url, env_url=env_url) if profile else None
@@ -2082,16 +2082,16 @@ def get_external_process_provider_status(provider_id: str) -> dict[str, Any]:
 
 
 def _get_aws_sdk_auth_status(target: str) -> dict[str, Any]:
-    """AWS SDK providers (Bedrock) — check via boto3 credential chain."""
+    """AWS SDK providers (Vendorn) — check via boto3 credential chain."""
     try:
-        from agent.bedrock_adapter import has_aws_credentials
+        from agent.vendorn_adapter import has_aws_credentials
         return {"logged_in": has_aws_credentials(), "provider": target}
     except ImportError:
         return {"logged_in": False, "provider": target, "error": "boto3 not installed"}
 
 
 def get_auth_status(provider_id: Optional[str] = None) -> dict[str, Any]:
-    """Generic auth status dispatcher: bespoke builders (``OAUTH_PROVIDER_FLOWS`` plus Azure
+    """Generic auth status dispatcher: bespoke builders (``OAUTH_PROVIDER_FLOWS`` plus Vendorp
     Foundry) first, then the registry ``auth_type`` so a whole provider class (e.g. every
     external-process ACP backend) gets a real status. Builders are looked up by NAME at call time so
     tests that patch ``hermes_cli.auth.get_*_auth_status`` still apply."""
@@ -2111,7 +2111,7 @@ def get_auth_status(provider_id: Optional[str] = None) -> dict[str, Any]:
 # auth_type-keyed fallbacks below.
 _BESPOKE_STATUS_FUNCTIONS: dict[str, str] = {
     **{pid: flow.status_fn for pid, flow in OAUTH_PROVIDER_FLOWS.items()},
-    "azure-foundry": "_get_azure_foundry_auth_status", "openrouter": "get_openrouter_auth_status"}
+    "vendorp-foundry": "_get_vendorp_foundry_auth_status", "vendorc": "get_vendorc_auth_status"}
 _STATUS_BY_AUTH_TYPE: dict[str, str] = {
     "external_process": "get_external_process_provider_status",
     "api_key": "get_api_key_provider_status",
@@ -2121,13 +2121,13 @@ _STATUS_BY_AUTH_TYPE: dict[str, str] = {
     "oauth_external": "get_plugin_oauth_auth_status"}
 
 
-def _get_azure_foundry_auth_status() -> dict[str, Any]:
-    """Structural auth status for Azure Foundry.
+def _get_vendorp_foundry_auth_status() -> dict[str, Any]:
+    """Structural auth status for Vendorp Foundry.
 
-    ``entra_id``: ``azure-identity`` importable — never invokes the Entra credential chain (keeps
+    ``entra_id``: ``vendorp-identity`` importable — never invokes the Entra credential chain (keeps
     CLI startup flat; ``hermes doctor`` runs the live probe). ``api_key`` (default): usable
-    ``AZURE_FOUNDRY_API_KEY``."""
-    info: dict[str, Any] = {"provider": "azure-foundry"}
+    ``VENDORP_FOUNDRY_API_KEY``."""
+    info: dict[str, Any] = {"provider": "vendorp-foundry"}
     try:
         from hermes_cli.config import load_config, get_env_value_prefer_dotenv
         cfg = load_config()
@@ -2142,30 +2142,30 @@ def _get_azure_foundry_auth_status() -> dict[str, Any]:
 
     if auth_mode == "entra_id":
         try:
-            from agent.azure_identity_adapter import (
-                EntraIdentityConfig, SCOPE_AI_AZURE_DEFAULT, has_azure_identity_installed)
-            installed = has_azure_identity_installed()
+            from agent.vendorp_identity_adapter import (
+                EntraIdentityConfig, SCOPE_AI_VENDORP_DEFAULT, has_vendorp_identity_installed)
+            installed = has_vendorp_identity_installed()
             entra_cfg = model_cfg["entra"] if isinstance(model_cfg.get("entra"), dict) else {}
-            identity_config = EntraIdentityConfig.from_dict(entra_cfg, default_scope=SCOPE_AI_AZURE_DEFAULT)
+            identity_config = EntraIdentityConfig.from_dict(entra_cfg, default_scope=SCOPE_AI_VENDORP_DEFAULT)
             info.update(
-                azure_identity_installed=installed, scope=identity_config.scope, credential_probe="not_run",
+                vendorp_identity_installed=installed, scope=identity_config.scope, credential_probe="not_run",
                 credential_verified=False, logged_in=bool(installed),
                 hint=(
-                    "azure-identity is installed; live credential validation "
+                    "vendorp-identity is installed; live credential validation "
                     "is skipped here. Run `hermes doctor` to verify token acquisition."
                 ) if installed else (
-                    "azure-identity not installed. From the Hermes environment, run: "
-                    f"{install_hint('azure-identity')}. "
+                    "vendorp-identity not installed. From the Hermes environment, run: "
+                    f"{install_hint('vendorp-identity')}. "
                     "Then restart Hermes."))
         except Exception as exc:
             info["logged_in"] = False
-            info["error"] = f"azure-identity check failed: {exc}"
+            info["error"] = f"vendorp-identity check failed: {exc}"
         return info
 
     try:
-        api_key = get_env_value_prefer_dotenv("AZURE_FOUNDRY_API_KEY") or ""
+        api_key = get_env_value_prefer_dotenv("VENDORP_FOUNDRY_API_KEY") or ""
     except Exception:
-        api_key = os.getenv("AZURE_FOUNDRY_API_KEY", "")
+        api_key = os.getenv("VENDORP_FOUNDRY_API_KEY", "")
     info["logged_in"] = has_usable_secret(api_key)
     return info
 
@@ -2181,10 +2181,10 @@ def resolve_api_key_provider_credentials(provider_id: str) -> dict[str, Any]:
             provider=provider_id, code="invalid_provider")
 
     api_key, key_source = _resolve_api_key_provider_secret(provider_id, pconfig)
-    # No-auth LM Studio: a placeholder so runtime / auxiliary_client see the local server as
+    # No-auth Vendory: a placeholder so runtime / auxiliary_client see the local server as
     # configured. doctor still reports unconfigured because the status path uses the raw secret.
-    if not api_key and provider_id == "lmstudio":
-        api_key = LMSTUDIO_NOAUTH_PLACEHOLDER
+    if not api_key and provider_id == "vendory":
+        api_key = VENDORY_NOAUTH_PLACEHOLDER
         key_source = key_source or "default"
 
     env_url = provider_env_base_url(pconfig)
@@ -2234,7 +2234,7 @@ def _update_config_for_provider(
 
     *default_model*, when given, is written as ``model.default`` in the same step so the gateway
     (which re-reads config per message) can't pick up the new provider before model selection
-    finishes and send an OpenRouter-style ``vendor/model`` name to a direct API. *clear_default*
+    finishes and send an Vendorc-style ``vendor/model`` name to a direct API. *clear_default*
     removes ``model.default`` in that same write, for a caller that has no model to offer and must
     not leave the previous provider's model paired with the new host."""
     config_path = get_config_path()
@@ -2262,7 +2262,7 @@ def _update_config_for_provider(
     from hermes_cli.config import clear_model_endpoint_credentials
     clear_model_endpoint_credentials(model_cfg)
 
-    # An OpenRouter-formatted default like "anthropic/claude-opus-4.6" fails on direct-API
+    # An Vendorc-formatted default like "vendora/vendorb-opus-4.6" fails on direct-API
     # providers.
     if default_model:
         cur_default = model_cfg.get("default", "")
@@ -2294,7 +2294,7 @@ def _should_reset_config_provider_on_logout(provider_id: Optional[str]) -> bool:
 
 def _logout_default_provider_from_config() -> Optional[str]:
     """Fallback logout target when auth.json has no active provider but config.yaml still selects an
-    OAuth provider (e.g. openai-codex) — otherwise logout said "No provider is currently logged in"
+    OAuth provider (e.g. vendorac) — otherwise logout said "No provider is currently logged in"
     and never reset model.provider."""
     provider = _get_config_provider()
     flow = OAUTH_PROVIDER_FLOWS.get(provider or "")
@@ -2314,7 +2314,7 @@ def _reset_config_provider() -> Path:
     if isinstance(model, dict):
         model["provider"] = "auto"
         if "base_url" in model:
-            model["base_url"] = OPENROUTER_BASE_URL
+            model["base_url"] = VENDORC_BASE_URL
     atomic_config_replace(config_path, config)
     return config_path
 
@@ -2326,17 +2326,17 @@ def login_command(args) -> None:
     raise SystemExit(0)
 
 
-def get_minimax_oauth_auth_status() -> dict[str, Any]:
-    """Return auth status dict for MiniMax OAuth provider."""
-    state = get_provider_auth_state("minimax-oauth")
+def get_vendorak_oauth_auth_status() -> dict[str, Any]:
+    """Return auth status dict for Vendorak OAuth provider."""
+    state = get_provider_auth_state("vendorak-oauth")
     if not state or not state.get("access_token"):
-        return {"logged_in": False, "provider": "minimax-oauth"}
+        return {"logged_in": False, "provider": "vendorak-oauth"}
     try:
         token_valid = datetime.fromisoformat(state.get("expires_at", "")).timestamp() > time.time()
     except Exception:
         token_valid = True  # access_token is known non-empty here
     return {
-        "logged_in": token_valid, "provider": "minimax-oauth",
+        "logged_in": token_valid, "provider": "vendorak-oauth",
         "region": state.get("region", "global"), "expires_at": state.get("expires_at")}
 
 
@@ -2370,7 +2370,7 @@ def logout_command(args) -> None:
     print(f"Logged out of {provider_name}.")
     if not should_reset_config:
         print("Model provider configuration was unchanged.")
-    elif os.getenv("OPENROUTER_API_KEY"):
-        print("Hermes will use OpenRouter for inference.")
+    elif os.getenv("VENDORC_API_KEY"):
+        print("Hermes will use Vendorc for inference.")
     else:
         print("Run `hermes model` or configure an API key to use Hermes.")

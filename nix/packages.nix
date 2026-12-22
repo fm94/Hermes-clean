@@ -54,15 +54,15 @@
       # `.override { extraDependencyGroups = ...; }` adds to them.
       full = minimal.override {
         defaultDependencyGroups = [
-          "anthropic"
-          "azure-identity"
-          "bedrock"
+          "vendora"
+          "vendorp-identity"
+          "vendorn"
           "daytona"
           "edge-tts"
           "exa"
           "fal"
-          "feishu"
-          "firecrawl"
+          "vendorbd"
+          "vendoraa"
           "messaging"
           "modal"
           "parallel-web"

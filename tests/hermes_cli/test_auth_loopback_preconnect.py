@@ -1,4 +1,4 @@
-"""Provider logins (Codex browser, OpenRouter, PKCE plugins) share one loopback listener; an idle
+"""Provider logins (Codex browser, Vendorc, PKCE plugins) share one loopback listener; an idle
 browser preconnect accepted ahead of the redirect must not hold the authorization code."""
 import socket
 import threading

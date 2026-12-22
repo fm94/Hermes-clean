@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 
-def _resolve(config, *, provider="ollama", model="qwen3:8b", requested_model=None):
+def _resolve(config, *, provider="vendorx", model="vendorag3:8b", requested_model=None):
     from agent.auxiliary_client import resolve_compression_fast_lane
 
     with patch(
@@ -22,8 +22,8 @@ def _resolve(config, *, provider="ollama", model="qwen3:8b", requested_model=Non
 def test_explicit_non_reasoning_compression_route_is_certified():
     lane = _resolve(
         {
-            "provider": "ollama",
-            "model": "qwen3:8b",
+            "provider": "vendorx",
+            "model": "vendorag3:8b",
             "reasoning_effort": "none",
             "max_output_tokens": 1400,
         }
@@ -35,11 +35,11 @@ def test_explicit_non_reasoning_compression_route_is_certified():
 
 def test_inherited_auto_or_uncertified_compression_routes_remain_uncapped():
     inherited = _resolve({"provider": "auto", "model": "", "reasoning_effort": "none", "max_output_tokens": 1400})
-    unknown = _resolve({"provider": "ollama", "model": "qwen3:8b", "max_output_tokens": 1400})
+    unknown = _resolve({"provider": "vendorx", "model": "vendorag3:8b", "max_output_tokens": 1400})
     reasoning = _resolve(
         {
-            "provider": "ollama",
-            "model": "qwen3:8b",
+            "provider": "vendorx",
+            "model": "vendorag3:8b",
             "reasoning_effort": "low",
             "max_output_tokens": 1400,
         }
@@ -54,8 +54,8 @@ def test_inherited_reasoning_control_is_preserved_without_enabling_a_cap():
     from agent.auxiliary_client import _get_task_extra_body
 
     certified = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": 1400,
     }
@@ -78,23 +78,23 @@ def test_inherited_reasoning_control_is_preserved_without_enabling_a_cap():
 
 def test_summary_model_override_is_certified_against_the_effective_model():
     config = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": 1400,
     }
 
     override = _resolve(
         config,
-        provider="ollama",
-        model="qwen3:14b",
-        requested_model="qwen3:14b",
+        provider="vendorx",
+        model="vendorag3:14b",
+        requested_model="vendorag3:14b",
     )
     drifted = _resolve(
         config,
-        provider="ollama",
+        provider="vendorx",
         model="server-selected-model",
-        requested_model="qwen3:14b",
+        requested_model="vendorag3:14b",
     )
 
     assert override.certified_non_reasoning is True
@@ -120,7 +120,7 @@ def test_compression_latency_records_delayed_first_provider_chunk():
         time.sleep(0.02)
         yield SimpleNamespace(
             id="chunk-1",
-            model="qwen3:8b",
+            model="vendorag3:8b",
             usage=None,
             choices=[
                 SimpleNamespace(
@@ -133,7 +133,7 @@ def test_compression_latency_records_delayed_first_provider_chunk():
     def _resolve_client(*_args, **_kwargs):
         # Pre-dispatch liveness must not count as provider response progress.
         _notify_aux_progress()
-        return client, "qwen3:8b"
+        return client, "vendorag3:8b"
 
     client.chat.completions.create.side_effect = lambda **_kwargs: _chunks()
 
@@ -159,8 +159,8 @@ def test_certified_fast_lane_ignores_legacy_cap_and_preserves_reasoning():
     from agent.auxiliary_client import call_llm
 
     config = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": 1400,
     }
@@ -171,7 +171,7 @@ def test_certified_fast_lane_ignores_legacy_cap_and_preserves_reasoning():
 
     with (
         patch("agent.auxiliary_client._get_auxiliary_task_config", return_value=config),
-        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "qwen3:8b")),
+        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "vendorag3:8b")),
         patch("agent.auxiliary_client._validate_llm_response", return_value=response),
     ):
         assert call_llm(
@@ -181,7 +181,7 @@ def test_certified_fast_lane_ignores_legacy_cap_and_preserves_reasoning():
 
     request = client.chat.completions.create.call_args.kwargs
     assert "max_tokens" not in request
-    # Task-level ``none`` reaches the wire in the Ollama profile's native disable shape
+    # Task-level ``none`` reaches the wire in the Vendorx profile's native disable shape
     # (top-level reasoning_effort + think=False), not as a pass-through extra_body.reasoning.
     assert request["reasoning_effort"] == "none"
     assert request["extra_body"]["think"] is False
@@ -192,8 +192,8 @@ def test_uncertified_effective_primary_route_does_not_receive_fast_cap():
     from agent.auxiliary_client import call_llm
 
     config = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": 1400,
     }
@@ -225,8 +225,8 @@ def test_legacy_boolean_cap_does_not_bypass_route_certification():
     from agent.auxiliary_client import call_llm
 
     config = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": True,
     }
@@ -254,15 +254,15 @@ def test_legacy_boolean_cap_does_not_bypass_route_certification():
     assert "reasoning" not in request.get("extra_body", {})
 
 
-def test_bedrock_converse_ttfp_waits_for_the_nonstreaming_response():
-    from agent.auxiliary_client import BedrockAuxiliaryClient, call_llm
+def test_vendorn_converse_ttfp_waits_for_the_nonstreaming_response():
+    from agent.auxiliary_client import VendornAuxiliaryClient, call_llm
 
     config = {
         "provider": "auto",
         "model": "",
         "max_output_tokens": 0,
     }
-    client = BedrockAuxiliaryClient("us-east-1", "amazon.nova-lite-v1:0")
+    client = VendornAuxiliaryClient("us-east-1", "amazon.nova-lite-v1:0")
     response = SimpleNamespace(
         choices=[
             SimpleNamespace(
@@ -284,7 +284,7 @@ def test_bedrock_converse_ttfp_waits_for_the_nonstreaming_response():
             "agent.auxiliary_client._get_cached_client",
             return_value=(client, "amazon.nova-lite-v1:0"),
         ),
-        patch("agent.bedrock_adapter.call_converse", side_effect=_delayed_converse),
+        patch("agent.vendorn_adapter.call_converse", side_effect=_delayed_converse),
     ):
         assert call_llm(
             task="compression",
@@ -301,8 +301,8 @@ def test_summary_model_override_cap_uses_the_actual_primary_request():
     from agent.auxiliary_client import call_llm
 
     config = {
-        "provider": "ollama",
-        "model": "qwen3:8b",
+        "provider": "vendorx",
+        "model": "vendorag3:8b",
         "reasoning_effort": "none",
         "max_output_tokens": 1400,
     }
@@ -313,17 +313,17 @@ def test_summary_model_override_cap_uses_the_actual_primary_request():
 
     with (
         patch("agent.auxiliary_client._get_auxiliary_task_config", return_value=config),
-        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "qwen3:14b")),
+        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "vendorag3:14b")),
         patch("agent.auxiliary_client._validate_llm_response", return_value=response),
     ):
         assert call_llm(
             task="compression",
-            model="qwen3:14b",
+            model="vendorag3:14b",
             messages=[{"role": "user", "content": "summary request"}],
         ) is response
 
     request = client.chat.completions.create.call_args.kwargs
-    assert request["model"] == "qwen3:14b"
+    assert request["model"] == "vendorag3:14b"
     assert "max_tokens" not in request
 
 
@@ -335,8 +335,8 @@ def test_fallback_reasoning_requires_independent_route_certification():
     def _request_for(entry):
         config = {
             "fallback_chain": [entry],
-            "provider": "ollama",
-            "model": "qwen3:8b",
+            "provider": "vendorx",
+            "model": "vendorag3:8b",
             "reasoning_effort": "none",
             "max_output_tokens": 1400,
         }
@@ -349,8 +349,8 @@ def test_fallback_reasoning_requires_independent_route_certification():
         ):
             assert _call_fallback_candidate_sync(
                 client,
-                "qwen3:14b",
-                "fallback_chain[0](ollama)",
+                "vendorag3:14b",
+                "fallback_chain[0](vendorx)",
                 task="compression",
                 messages=[{"role": "user", "content": "summary request"}],
                 temperature=None,
@@ -362,11 +362,11 @@ def test_fallback_reasoning_requires_independent_route_certification():
             ) is response
         return client.chat.completions.create.call_args.kwargs
 
-    uncertified = _request_for({"provider": "ollama", "model": "qwen3:14b"})
+    uncertified = _request_for({"provider": "vendorx", "model": "vendorag3:14b"})
     certified = _request_for(
         {
-            "provider": "ollama",
-            "model": "qwen3:14b",
+            "provider": "vendorx",
+            "model": "vendorag3:14b",
             "reasoning_effort": "none",
             "max_output_tokens": 900,
         }
@@ -377,7 +377,7 @@ def test_fallback_reasoning_requires_independent_route_certification():
     assert "reasoning" not in uncertified.get("extra_body", {})
     assert "think" not in uncertified.get("extra_body", {})
     assert "max_tokens" not in certified
-    # Ollama's native disable shape (top-level reasoning_effort + think=False) replaces the
+    # Vendorx's native disable shape (top-level reasoning_effort + think=False) replaces the
     # pass-through ``extra_body.reasoning`` the certified route used to forward.
     assert certified["reasoning_effort"] == "none"
     assert certified["extra_body"]["think"] is False
@@ -391,7 +391,7 @@ def test_reasoning_effort_aliases_certify_like_none():
     "false"/"disabled"/YAML False exactly like "none"; the certification
     predicate must agree or those users silently lose the fast lane.
     """
-    base = {"provider": "ollama", "model": "qwen3:8b", "max_output_tokens": 1400}
+    base = {"provider": "vendorx", "model": "vendorag3:8b", "max_output_tokens": 1400}
 
     for alias in ("none", "false", "disabled", False):
         lane = _resolve({**base, "reasoning_effort": alias})
@@ -448,7 +448,7 @@ def test_explicit_caller_max_tokens_keeps_provider_quirk_handling():
     """An explicit caller cap must NOT be force-injected as a wire param.
 
     _build_call_kwargs deliberately omits max_tokens for most
-    OpenAI-compatible providers (ZAI vision 400s on it; GPT-5/Copilot need
+    OpenAI-compatible providers (VENDORBL vision 400s on it; GPT-5/Copilot need
     max_completion_tokens). Only a cap the certified lane itself produced may
     bypass that handling. Before this guard, a caller-passed max_tokens on
     the compression task flowed through _compression_fast_lane_controls as a
@@ -465,7 +465,7 @@ def test_explicit_caller_max_tokens_keeps_provider_quirk_handling():
 
     with (
         patch("agent.auxiliary_client._get_auxiliary_task_config", return_value=config),
-        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "qwen3:8b")),
+        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "vendorag3:8b")),
         patch("agent.auxiliary_client._validate_llm_response", return_value=response),
     ):
         assert call_llm(

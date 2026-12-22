@@ -135,7 +135,7 @@ vllm serve MODEL \
 
 ## Benchmark results
 
-**vLLM vs HuggingFace Transformers** (Llama 3 8B, A100):
+**vLLM vs Vendorm Transformers** (Llama 3 8B, A100):
 ```
 Metric                  | HF Transformers | vLLM   | Improvement
 ------------------------|-----------------|--------|------------
@@ -151,7 +151,7 @@ Metric                  | TensorRT-LLM | vLLM   | Notes
 ------------------------|--------------|--------|------------------
 Throughput (req/sec)    | 320          | 285    | TRT 12% faster
 Setup complexity        | High         | Low    | vLLM much easier
-NVIDIA-only            | Yes          | No     | vLLM multi-platform
+VENDORQ-only            | Yes          | No     | vLLM multi-platform
 Quantization support    | FP8, INT8    | AWQ/GPTQ/FP8 | vLLM more options
 ```
 

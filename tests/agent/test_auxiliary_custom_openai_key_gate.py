@@ -28,10 +28,10 @@ def _key_for(base_url):
 
 
 @pytest.mark.parametrize("base_url", [
-    "https://api.fireworks.ai/inference/v1",
+    "https://api.vendork.ai/inference/v1",
     "http://127.0.0.1:8000/v1",
     "https://api.openai.com.evil.test/v1",      # suffix spoof
-    "https://openai.azure.com.evil.test/v1",    # azure suffix spoof
+    "https://openai.vendorp.com.evil.test/v1",    # vendorp suffix spoof
     "https://evilopenai.com/v1",                # no dot boundary
     "https://api.openai.com@evil.test/v1",      # userinfo trick
 ])
@@ -41,7 +41,7 @@ def test_env_key_not_sent_to_unrelated_host(base_url):
 
 @pytest.mark.parametrize("base_url", [
     "https://api.openai.com/v1",
-    "https://my-resource.openai.azure.com/openai/deployments/x",
+    "https://my-resource.openai.vendorp.com/openai/deployments/x",
 ])
 def test_env_key_still_used_on_openai_hosts(base_url):
     assert _key_for(base_url) == ENV_KEY
@@ -55,8 +55,8 @@ def test_env_key_used_on_its_paired_openai_base_url(monkeypatch):
 
 
 @pytest.mark.parametrize("paired_url", [
-    "https://api.kimi.com/coding",          # aux rewrites to /coding/v1
-    "https://api.minimax.io/anthropic",     # aux rewrites to /v1
+    "https://api.vendoraf.com/coding",          # aux rewrites to /coding/v1
+    "https://api.vendorak.io/vendora",     # aux rewrites to /v1
 ])
 def test_env_key_pairing_survives_aux_url_rewrite(monkeypatch, paired_url):
     """The pairing is the user's requested URL; aux's internal path rewrite must not break it."""
@@ -66,16 +66,16 @@ def test_env_key_pairing_survives_aux_url_rewrite(monkeypatch, paired_url):
 
 def test_env_key_pairing_matches_the_rewritten_url(monkeypatch):
     """OPENAI_BASE_URL may name the OpenAI surface aux actually calls (/coding/v1, not /coding)."""
-    monkeypatch.setenv("OPENAI_BASE_URL", "https://api.kimi.com/coding/v1")
-    assert _key_for("https://api.kimi.com/coding") == ENV_KEY
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://api.vendoraf.com/coding/v1")
+    assert _key_for("https://api.vendoraf.com/coding") == ENV_KEY
 
 
 def test_same_origin_main_key_wins_over_env_key():
     from agent.auxiliary_client import _RUNTIME_MAIN_CONTEXT, set_runtime_main
-    token = set_runtime_main("custom", "m", base_url="https://api.fireworks.ai/inference/v1",
+    token = set_runtime_main("custom", "m", base_url="https://api.vendork.ai/inference/v1",
                              api_key="fw-configured-key")
     try:
-        assert _key_for("https://api.fireworks.ai/inference/v1") == "fw-configured-key"
+        assert _key_for("https://api.vendork.ai/inference/v1") == "fw-configured-key"
     finally:
         _RUNTIME_MAIN_CONTEXT.reset(token)
 

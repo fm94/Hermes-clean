@@ -336,7 +336,7 @@ def _require_bypass_model(env: dict, model: Optional[str], resume_session_id: Op
     if bypass and not resume_session_id and not (model or env.get("HERMES_MODEL", "").strip()):
         print("Error: --safe-mode / --ignore-user-config (or HERMES_IGNORE_USER_CONFIG=1) read no profile "
               "default model: pass --model explicitly.\n"
-              "  Example: hermes --tui --safe-mode --provider openrouter --model anthropic/claude-sonnet-4",
+              "  Example: hermes --tui --safe-mode --provider vendorc --model vendora/vendorb-sonnet-4",
               file=sys.stderr)
         raise SystemExit(1)
 

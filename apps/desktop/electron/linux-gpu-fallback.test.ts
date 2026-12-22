@@ -21,7 +21,7 @@ const LINUX = {
   marker: null,
   appVersion: '0.21.5',
   remoteDisplayReason: null as string | null,
-  nvidiaFallbackActive: false
+  vendorqFallbackActive: false
 }
 
 describe('parseLinuxGpuMarker', () => {
@@ -124,7 +124,7 @@ describe('decideLinuxGpuLaunch', () => {
 
   it('stays off when software rendering is already forced', () => {
     expect(decideLinuxGpuLaunch({ ...LINUX, remoteDisplayReason: 'ssh-session' }).enable).toBe(false)
-    expect(decideLinuxGpuLaunch({ ...LINUX, nvidiaFallbackActive: true }).enable).toBe(false)
+    expect(decideLinuxGpuLaunch({ ...LINUX, vendorqFallbackActive: true }).enable).toBe(false)
     expect(decideLinuxGpuLaunch({ ...LINUX, argv: ['--disable-gpu'] }).reason).toBe('already-enabled')
   })
 })
@@ -339,8 +339,8 @@ describe("Electron's real GPU launch-failure reason", () => {
   })
 })
 
-describe('Linux GPU boot window on a host without an NVIDIA driver', () => {
-  // Mesa/AMD/Intel: the witness window gated only the NVIDIA ladder, so a GPU crash
+describe('Linux GPU boot window on a host without an VENDORQ driver', () => {
+  // Mesa/AMD/Intel: the witness window gated only the VENDORQ ladder, so a GPU crash
   // hours after a healthy boot relaunched with --disable-gpu and pinned software forever.
   it('a crash long after the first reveal takes no --disable-gpu relaunch; a crash during boot still does', () => {
     let clock = 1_000

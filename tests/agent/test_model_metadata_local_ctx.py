@@ -33,8 +33,8 @@ def _clear_local_ctx_probe_cache(monkeypatch):
 # _query_local_context_length — unit tests with mocked httpx
 # ---------------------------------------------------------------------------
 
-class TestQueryLocalContextLengthOllama:
-    """_query_local_context_length with server_type == 'ollama'."""
+class TestQueryLocalContextLengthVendorx:
+    """_query_local_context_length with server_type == 'vendorx'."""
 
     def _make_resp(self, status_code, body):
         resp = MagicMock()
@@ -43,7 +43,7 @@ class TestQueryLocalContextLengthOllama:
         return resp
 
 
-    def test_ollama_parameters_num_ctx(self):
+    def test_vendorx_parameters_num_ctx(self):
         """Falls back to num_ctx in parameters string when model_info lacks context_length."""
         from agent.model_metadata import _query_local_context_length
 
@@ -59,14 +59,14 @@ class TestQueryLocalContextLengthOllama:
         client_mock.post.return_value = show_resp
         client_mock.get.return_value = models_resp
 
-        with patch("agent.model_metadata.detect_local_server_type", return_value="ollama"), \
+        with patch("agent.model_metadata.detect_local_server_type", return_value="vendorx"), \
              patch("httpx.Client", return_value=client_mock):
             result = _query_local_context_length("some-model", "http://localhost:11434/v1")
 
         assert result == 32768
 
 
-    def test_ollama_show_404_falls_through(self):
+    def test_vendorx_show_404_falls_through(self):
         """When /api/show returns 404, falls through to /v1/models/{model}."""
         from agent.model_metadata import _query_local_context_length
 
@@ -79,7 +79,7 @@ class TestQueryLocalContextLengthOllama:
         client_mock.post.return_value = show_resp
         client_mock.get.return_value = model_detail_resp
 
-        with patch("agent.model_metadata.detect_local_server_type", return_value="ollama"), \
+        with patch("agent.model_metadata.detect_local_server_type", return_value="vendorx"), \
              patch("httpx.Client", return_value=client_mock):
             result = _query_local_context_length("some-model", "http://localhost:11434/v1")
 
@@ -136,7 +136,7 @@ class TestQueryLocalContextLengthVllm:
         resolve to the context window.
 
         An OpenAI-compatible ``/v1/models/{id}`` passthrough (LiteLLM, an
-        Anthropic-compat shim, a cloud proxy) returns ``max_input_tokens`` —
+        Vendora-compat shim, a cloud proxy) returns ``max_input_tokens`` —
         the context window — alongside ``max_tokens``, the max *output*
         tokens.  Reading ``max_tokens`` collapses a 1M-context model to its
         128K output cap and drives premature auto-compaction.
@@ -282,14 +282,14 @@ class TestQueryLocalContextLengthModelsList:
         single model whose id (a GGUF path) doesn't match the configured name.
 
         The sole model should be accepted and meta.n_ctx read, instead of
-        returning None and falling back to a family default (e.g. qwen=131072).
+        returning None and falling back to a family default (e.g. vendorag=131072).
         """
         from agent.model_metadata import _query_local_context_length
 
         list_resp = self._make_resp(200, {
             "data": [
                 {
-                    "id": "/app/models/qwen3.6-35b.gguf",
+                    "id": "/app/models/vendorag3.6-35b.gguf",
                     "meta": {"n_ctx": 256000, "n_ctx_train": 262144},
                 }
             ]
@@ -308,7 +308,7 @@ class TestQueryLocalContextLengthModelsList:
 
         with patch("agent.model_metadata.detect_local_server_type", return_value=None), \
              patch("httpx.Client", return_value=client_mock):
-            result = _query_local_context_length("qwen3.6-35b", "http://localhost:8080")
+            result = _query_local_context_length("vendorag3.6-35b", "http://localhost:8080")
 
         assert result == 256000
 
@@ -341,7 +341,7 @@ class TestQueryLocalContextLengthModelsList:
 
 
 class TestContextLengthFromModelPayload:
-    """Anthropic / Anthropic-proxy model objects expose max_input_tokens
+    """Vendora / Vendora-proxy model objects expose max_input_tokens
     (context window) and max_tokens (max OUTPUT). The local probe must not
     treat max_tokens as the context window."""
 
@@ -366,9 +366,9 @@ class TestContextLengthFromModelPayload:
         assert _context_length_from_model_payload(None) is None  # type: ignore[arg-type]
 
 
-class TestQueryLocalContextLengthAnthropicProxy:
-    """Local Anthropic-compatible reverse proxies (e.g. 127.0.0.1:47821)
-    return Anthropic-shaped /v1/models entries. The probe must read
+class TestQueryLocalContextLengthVendoraProxy:
+    """Local Vendora-compatible reverse proxies (e.g. 127.0.0.1:47821)
+    return Vendora-shaped /v1/models entries. The probe must read
     max_input_tokens, not max_tokens."""
 
     def _make_resp(self, status_code, body):
@@ -384,14 +384,14 @@ class TestQueryLocalContextLengthAnthropicProxy:
             "data": [
                 {
                     "type": "model",
-                    "id": "claude-fable-5",
-                    "display_name": "Claude Fable 5",
+                    "id": "vendorb-fable-5",
+                    "display_name": "Vendorb Fable 5",
                     "max_input_tokens": 1_000_000,
                     "max_tokens": 128_000,
                 },
                 {
                     "type": "model",
-                    "id": "claude-haiku-4-5-20251001",
+                    "id": "vendorb-haiku-4-5-20251001",
                     "max_input_tokens": 200_000,
                     "max_tokens": 64_000,
                 },
@@ -411,12 +411,12 @@ class TestQueryLocalContextLengthAnthropicProxy:
         with patch("agent.model_metadata.detect_local_server_type", return_value=None), \
              patch("httpx.Client", return_value=client_mock):
             result = _query_local_context_length(
-                "claude-fable-5", "http://127.0.0.1:47821"
+                "vendorb-fable-5", "http://127.0.0.1:47821"
             )
 
         assert result == 1_000_000, (
             f"Expected max_input_tokens (1M), got {result}. "
-            "If Hermes uses Anthropic max_tokens (128k), compression fires ~8x early."
+            "If Hermes uses Vendora max_tokens (128k), compression fires ~8x early."
         )
 
     def test_model_detail_prefers_max_input_tokens(self):
@@ -424,7 +424,7 @@ class TestQueryLocalContextLengthAnthropicProxy:
 
         detail_resp = self._make_resp(200, {
             "type": "model",
-            "id": "claude-fable-5",
+            "id": "vendorb-fable-5",
             "max_input_tokens": 1_000_000,
             "max_tokens": 128_000,
         })
@@ -438,14 +438,14 @@ class TestQueryLocalContextLengthAnthropicProxy:
         with patch("agent.model_metadata.detect_local_server_type", return_value="vllm"), \
              patch("httpx.Client", return_value=client_mock):
             result = _query_local_context_length(
-                "claude-fable-5", "http://127.0.0.1:47821/v1"
+                "vendorb-fable-5", "http://127.0.0.1:47821/v1"
             )
 
         assert result == 1_000_000
 
 
-class TestQueryLocalContextLengthLmStudio:
-    """_query_local_context_length with LM Studio native /api/v1/models response."""
+class TestQueryLocalContextLengthVendory:
+    """_query_local_context_length with Vendory native /api/v1/models response."""
 
     def _make_resp(self, status_code, body):
         resp = MagicMock()
@@ -473,14 +473,14 @@ class TestQueryLocalContextLengthLmStudio:
         client_mock.get.side_effect = get_side_effect
         return client_mock
 
-    def test_lmstudio_exact_key_match(self):
+    def test_vendory_exact_key_match(self):
         """Resolves loaded ctx when key matches exactly."""
         from agent.model_metadata import _query_local_context_length
 
         native_resp = self._make_resp(200, {
             "models": [
-                {"key": "nvidia/nvidia-nemotron-super-49b-v1",
-                 "id": "nvidia/nvidia-nemotron-super-49b-v1",
+                {"key": "vendorq/vendorq-nemotron-super-49b-v1",
+                 "id": "vendorq/vendorq-nemotron-super-49b-v1",
                  "max_context_length": 1_048_576,
                  "loaded_instances": [{"config": {"context_length": 131072}}]},
             ]
@@ -494,7 +494,7 @@ class TestQueryLocalContextLengthLmStudio:
         with patch("agent.model_metadata.detect_local_server_type", return_value="lm-studio"), \
              patch("httpx.Client", return_value=client_mock):
             result = _query_local_context_length(
-                "nvidia/nvidia-nemotron-super-49b-v1", "http://192.168.1.22:1234/v1"
+                "vendorq/vendorq-nemotron-super-49b-v1", "http://192.168.1.22:1234/v1"
             )
 
         assert result == 131072
@@ -503,7 +503,7 @@ class TestQueryLocalContextLengthLmStudio:
 
 
 
-    def test_lmstudio_native_api_base_url_is_not_doubled(self):
+    def test_vendory_native_api_base_url_is_not_doubled(self):
         from agent.model_metadata import _query_local_context_length
 
         native_resp = self._make_resp(200, {
@@ -611,8 +611,8 @@ class TestDetectLocalServerTypeLocalhostIPv4:
 
 
 
-class TestFetchEndpointModelMetadataLmStudio:
-    """fetch_endpoint_model_metadata should use LM Studio's native models endpoint."""
+class TestFetchEndpointModelMetadataVendory:
+    """fetch_endpoint_model_metadata should use Vendory's native models endpoint."""
 
     def _make_resp(self, body):
         resp = MagicMock()
@@ -627,8 +627,8 @@ class TestFetchEndpointModelMetadataLmStudio:
             {
                 "models": [
                     {
-                        "key": "lmstudio-community/Qwen3.5-27B-GGUF/Qwen3.5-27B-Q8_0.gguf",
-                        "id": "lmstudio-community/Qwen3.5-27B-GGUF/Qwen3.5-27B-Q8_0.gguf",
+                        "key": "vendory-community/Vendorag3.5-27B-GGUF/Vendorag3.5-27B-Q8_0.gguf",
+                        "id": "vendory-community/Vendorag3.5-27B-GGUF/Vendorag3.5-27B-Q8_0.gguf",
                         "max_context_length": 1_048_576,
                         "loaded_instances": [
                             {"config": {"context_length": 131072}}
@@ -651,8 +651,8 @@ class TestFetchEndpointModelMetadataLmStudio:
         assert mock_get.call_args.kwargs["headers"] == {
             "Authorization": "Bearer lm-token"
         }
-        assert result["lmstudio-community/Qwen3.5-27B-GGUF/Qwen3.5-27B-Q8_0.gguf"]["context_length"] == 131072
-        assert result["Qwen3.5-27B-GGUF/Qwen3.5-27B-Q8_0.gguf"]["context_length"] == 131072
+        assert result["vendory-community/Vendorag3.5-27B-GGUF/Vendorag3.5-27B-Q8_0.gguf"]["context_length"] == 131072
+        assert result["Vendorag3.5-27B-GGUF/Vendorag3.5-27B-Q8_0.gguf"]["context_length"] == 131072
 
     def test_native_api_base_url_is_not_doubled(self):
         from agent.model_metadata import fetch_endpoint_model_metadata
@@ -783,7 +783,7 @@ class TestGetModelContextLengthLocalFallback:
         with patch("agent.model_metadata.get_cached_context_length", return_value=131072), \
              patch("agent.model_metadata.fetch_endpoint_model_metadata", return_value={}), \
              patch("agent.model_metadata.fetch_model_metadata", return_value={}), \
-             patch("agent.model_metadata._query_ollama_api_show", return_value=None), \
+             patch("agent.model_metadata._query_vendorx_api_show", return_value=None), \
              patch("agent.model_metadata._is_custom_endpoint", return_value=False), \
              patch("agent.model_metadata.is_local_endpoint", return_value=True), \
              patch("agent.model_metadata._query_local_context_length", return_value=32768), \
@@ -850,7 +850,7 @@ class TestLocalContextProbeTTLCache:
         client_mock.post.return_value = show_resp
         client_mock.get.return_value = models_resp
 
-        with patch("agent.model_metadata.detect_local_server_type", return_value="ollama") as detect, \
+        with patch("agent.model_metadata.detect_local_server_type", return_value="vendorx") as detect, \
              patch("httpx.Client", return_value=client_mock):
             first = _query_local_context_length("m", "http://localhost:11434/v1")
             second = _query_local_context_length("m", "http://localhost:11434/v1")
@@ -871,7 +871,7 @@ class TestLocalContextProbeTTLCache:
         client_mock.post.return_value = show_resp
         client_mock.get.return_value = models_resp
 
-        with patch("agent.model_metadata.detect_local_server_type", return_value="ollama") as detect, \
+        with patch("agent.model_metadata.detect_local_server_type", return_value="vendorx") as detect, \
              patch("httpx.Client", return_value=client_mock):
             _query_local_context_length("m1", "http://localhost:11434/v1")
             _query_local_context_length("m2", "http://localhost:11434/v1")
@@ -907,7 +907,7 @@ class TestQueryLocalContextLengthMaxTokensNotContext:
     """Regression: `max_tokens` (an output-completion cap) must NOT be treated
     as a context length.
 
-    OpenAI-compatible gateways (e.g. TokenHub serving DeepSeek V4 Flash)
+    OpenAI-compatible gateways (e.g. TokenHub serving Vendorad V4 Flash)
     advertise a real context window via `context_size` / `max_input_tokens`
     while also carrying a smaller `max_tokens` output cap. The probe used to
     fall through to `max_tokens`, mis-detecting a 1M-window model as 393K.
@@ -972,7 +972,7 @@ class TestReconcileSelfHealsPoisonedCache:
     def test_poisoned_cache_entry_rewritten_upward(self):
         from agent.model_metadata import _reconcile_local_cached_context_length
 
-        model = "deepseek-v4-flash"
+        model = "vendorad-v4-flash"
         base = "http://127.0.0.1:8080/v1"
         poisoned = 393216      # old probe read the max_tokens output cap
         real_window = 1048576  # context_size the fixed probe now reports
@@ -1000,7 +1000,7 @@ class TestReconcileSelfHealsPoisonedCache:
         list_resp = self._make_resp(200, {
             "data": [
                 {
-                    "id": "deepseek-v4-flash",
+                    "id": "vendorad-v4-flash",
                     "context_size": 1048576,
                     "max_tokens": 393216,
                 }
@@ -1023,18 +1023,18 @@ class TestReconcileSelfHealsPoisonedCache:
              patch("agent.model_metadata._invalidate_cached_context_length") as mock_invalidate, \
              patch("agent.model_metadata.save_context_length") as mock_save:
             result = _reconcile_local_cached_context_length(
-                "deepseek-v4-flash", "http://127.0.0.1:8080/v1", 393216
+                "vendorad-v4-flash", "http://127.0.0.1:8080/v1", 393216
             )
 
         assert result == 1048576
         mock_invalidate.assert_called_once()
         mock_save.assert_called_once_with(
-            "deepseek-v4-flash", "http://127.0.0.1:8080/v1", 1048576
+            "vendorad-v4-flash", "http://127.0.0.1:8080/v1", 1048576
         )
 
 
 class TestDetectLocalServerTypeSkipsHostedProviders:
-    """Hosted provider hosts must never receive the Ollama/LM Studio/llama.cpp/vLLM discovery waterfall
+    """Hosted provider hosts must never receive the Vendorx/Vendory/llama.cpp/vLLM discovery waterfall
     (#61421: /api/tags, /v1/props, /version 404s on api.openai.com polluted egress logs)."""
 
     @pytest.mark.parametrize(
@@ -1042,7 +1042,7 @@ class TestDetectLocalServerTypeSkipsHostedProviders:
         [
             ("https://api.openai.com/v1", 0),
             ("https://api.openai.com./v1", 0),  # trailing-dot FQDN must not bypass the guard
-            ("https://api.anthropic.com", 0),
+            ("https://api.vendora.com", 0),
             ("http://127.0.0.1:11434/v1", 5),  # control: local endpoints still get the full waterfall
             ("http://my-box:8080/v1", 5),  # unqualified LAN hostname is local by definition
         ],

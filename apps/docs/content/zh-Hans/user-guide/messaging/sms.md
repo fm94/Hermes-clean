@@ -80,8 +80,8 @@ Twilio 需要知道将传入消息发送到哪里。在 [Twilio 控制台](https
 # 使用 cloudflared
 cloudflared tunnel --url http://localhost:8080
 
-# 使用 ngrok
-ngrok http 8080
+# 使用 nvendore
+nvendore http 8080
 ```
 
 将生成的公网 URL 设置为你的 Twilio webhook。

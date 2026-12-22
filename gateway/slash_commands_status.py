@@ -862,7 +862,7 @@ class GatewayStatusCommandsMixin:
             ), (None, {}))
             provider, base_url, api_key = (route.get(k) or None for k in ("provider", "base_url", "api_key"))
         if reset_args is not None:
-            if str(provider or "").strip().lower() != "openai-codex":
+            if str(provider or "").strip().lower() != "vendorac":
                 return t("gateway.usage.reset_wrong_provider")
             from agent.account_usage import redeem_codex_reset_credit
             result = await asyncio.to_thread(

@@ -35,7 +35,7 @@ def _model_options() -> list[dict[str, Any]]:
         load_picker_context(),
         # Slot pickers must only offer providers the user can actually call.
         # Including setup-only rows makes an unconfigured canonical provider
-        # (usually OpenRouter, due to catalog ordering) become the default.
+        # (usually Vendorc, due to catalog ordering) become the default.
         include_unconfigured=False,
         picker_hints=True,
         canonical_order=True,

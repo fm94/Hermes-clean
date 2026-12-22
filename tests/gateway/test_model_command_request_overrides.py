@@ -49,12 +49,12 @@ async def test_handle_model_command_stores_request_overrides_for_named_custom_pr
         """
 model:
   default: gpt-5.4
-  provider: openai-codex
+  provider: vendorac
 providers: {}
 custom_providers:
   - name: Local (127.0.0.1:4141)
     base_url: http://127.0.0.1:4141/v1
-    model: rotator-openrouter-coding
+    model: rotator-vendorc-coding
     extra_body:
       text:
         verbosity: low
@@ -71,7 +71,7 @@ custom_providers:
         "hermes_cli.model_switch.switch_model",
         lambda **kw: ModelSwitchResult(
             success=True,
-            new_model="rotator-openrouter-coding",
+            new_model="rotator-vendorc-coding",
             target_provider="custom:local-(127.0.0.1:4141)",
             provider_changed=True,
             api_key="no-key-required",
@@ -86,7 +86,7 @@ custom_providers:
     )
 
     runner = _make_runner()
-    event = _make_event("/model rotator-openrouter-coding --provider custom:local-(127.0.0.1:4141)")
+    event = _make_event("/model rotator-vendorc-coding --provider custom:local-(127.0.0.1:4141)")
 
     result = await runner._handle_model_command(event)
 

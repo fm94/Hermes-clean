@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hermes_cli.models_local import LMStudioLoadResult
+from hermes_cli.models_local import VendoryLoadResult
 from run_agent import AIAgent
 from hermes_cli.route_identity import normalize_route_base_url
 from agent.context_compressor import ContextCompressor
@@ -72,8 +72,8 @@ def _make_agent_with_compressor(config_context_length=None) -> AIAgent:
 
     # Primary model settings
     agent.model = "primary-model"
-    agent.provider = "openrouter"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.api_key = "sk-primary"
     agent.api_mode = "chat_completions"
     agent.client = MagicMock()
@@ -86,9 +86,9 @@ def _make_agent_with_compressor(config_context_length=None) -> AIAgent:
     compressor = ContextCompressor(
         model="primary-model",
         threshold_percent=0.50,
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_key="sk-primary",
-        provider="openrouter",
+        provider="vendorc",
         quiet_mode=True,
         config_context_length=config_context_length,
     )
@@ -109,7 +109,7 @@ def test_switch_model_clears_previous_config_context_length(mock_ctx_len):
     assert agent.context_compressor.context_length == 32_768  # From config override
 
     # Switch model
-    agent.switch_model("new-model", "openrouter", api_key="sk-new", base_url="https://openrouter.ai/api/v1")
+    agent.switch_model("new-model", "vendorc", api_key="sk-new", base_url="https://vendorc.ai/api/v1")
 
     # Verify the old config override is not passed to the new model.
     mock_ctx_len.assert_called_once()
@@ -157,9 +157,9 @@ def test_switch_model_reapplies_checked_auxiliary_compression_limit():
     ):
         agent.switch_model(
             "larger-main-model",
-            "openrouter",
+            "vendorc",
             api_key="sk-new",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
         )
 
     assert agent.context_compressor.context_length == 400_000
@@ -167,8 +167,8 @@ def test_switch_model_reapplies_checked_auxiliary_compression_limit():
     assert agent._compression_feasibility_checked is True
     # A same-runtime window correction (overflow-reported limit) keeps the aux ceiling.
     agent.context_compressor.update_model(
-        model="larger-main-model", context_length=1_000_000, base_url="https://openrouter.ai/api/v1",
-        api_key="sk-new", provider="openrouter", api_mode="chat_completions",
+        model="larger-main-model", context_length=1_000_000, base_url="https://vendorc.ai/api/v1",
+        api_key="sk-new", provider="vendorc", api_mode="chat_completions",
     )
     assert agent.context_compressor.threshold_tokens == 80_000
     # Switching to a runtime whose aux fits restores the main-model trigger (no one-way ratchet).
@@ -177,7 +177,7 @@ def test_switch_model_reapplies_checked_auxiliary_compression_limit():
         patch("agent.auxiliary_client.get_text_auxiliary_client", return_value=(aux_client, "auxiliary-model")),
     ):
         agent.switch_model(
-            "other-main-model", "openrouter", api_key="sk-new", base_url="https://openrouter.ai/api/v1",
+            "other-main-model", "vendorc", api_key="sk-new", base_url="https://vendorc.ai/api/v1",
         )
     assert agent.context_compressor.threshold_tokens == 300_000
 
@@ -200,9 +200,9 @@ def test_switch_model_omitted_base_url_preserves_direct_openai_capability():
 
 def test_cross_provider_switch_to_default_openai_preserves_native_capability():
     agent = _make_agent_with_compressor(config_context_length=None)
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent.model = "gpt-5.5"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.runtime_capabilities = {"native_compaction": False}
     agent._create_openai_client = lambda *_args, **_kwargs: MagicMock()
 
@@ -217,23 +217,23 @@ def test_direct_start_model_override_does_not_inherit_profile_context_length():
     """A CLI ``--model`` startup override must not inherit another model's window."""
     cfg = {
         "model": {
-            "default": "kimi-k3",
-            "provider": "custom:kimi-coding-1m",
-            "base_url": "https://api.kimi.com/coding",
+            "default": "vendoraf-k3",
+            "provider": "custom:vendoraf-coding-1m",
+            "base_url": "https://api.vendoraf.com/coding",
             "context_length": 1_048_576,
         },
         "custom_providers": [
             {
-                "name": "kimi-coding-1m",
-                "base_url": "https://api.kimi.com/coding",
-                "models": {"kimi-k3": {"context_length": 1_048_576}},
+                "name": "vendoraf-coding-1m",
+                "base_url": "https://api.vendoraf.com/coding",
+                "models": {"vendoraf-k3": {"context_length": 1_048_576}},
             }
         ],
     }
     agent = _make_direct_start_agent(
         cfg,
         model="gpt-5.6-sol",
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
     )
 
@@ -246,7 +246,7 @@ def test_direct_start_preserves_context_for_normalized_default_model_alias():
     cfg = {
         "model": {
             "default": "openai/gpt-5.6-sol",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "context_length": 272_000,
         }
@@ -255,7 +255,7 @@ def test_direct_start_preserves_context_for_normalized_default_model_alias():
     agent = _make_direct_start_agent(
         cfg,
         model="gpt-5.6-sol",
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
     )
 
@@ -325,7 +325,7 @@ def test_direct_start_preserves_context_for_normalized_default_model_alias():
 
 
 
-def test_lmstudio_switch_uses_destination_context_and_verified_runtime(monkeypatch):
+def test_vendory_switch_uses_destination_context_and_verified_runtime(monkeypatch):
     agent = _make_agent_with_compressor(config_context_length=32_768)
     calls = []
 
@@ -333,28 +333,28 @@ def test_lmstudio_switch_uses_destination_context_and_verified_runtime(monkeypat
         return {}
 
     def fake_compatible(_cfg):
-        return [{"name": "lmstudio", "base_url": "http://127.0.0.1:1234/v1"}]
+        return [{"name": "vendory", "base_url": "http://127.0.0.1:1234/v1"}]
 
     def fake_provider_context(*, model, base_url, custom_providers):
-        assert model == "lmstudio/new-model"
+        assert model == "vendory/new-model"
         assert base_url == "http://127.0.0.1:1234/v1"
         return 120_000
 
-    def fake_lmstudio_load(self, config_context_length=None):
+    def fake_vendory_load(self, config_context_length=None):
         calls.append(config_context_length)
-        return LMStudioLoadResult(100_000)
+        return VendoryLoadResult(100_000)
 
     monkeypatch.setattr("hermes_cli.config.load_config", fake_load_config)
 
     monkeypatch.setattr("hermes_cli.config.load_config_readonly", fake_load_config)
     monkeypatch.setattr("hermes_cli.config.get_compatible_custom_providers", fake_compatible)
     monkeypatch.setattr("hermes_cli.config.get_custom_provider_context_length", fake_provider_context)
-    monkeypatch.setattr(AIAgent, "_ensure_lmstudio_runtime_loaded", fake_lmstudio_load)
+    monkeypatch.setattr(AIAgent, "_ensure_vendory_runtime_loaded", fake_vendory_load)
 
     with patch("agent.model_metadata.get_model_context_length", return_value=100_000) as mock_ctx_len:
         agent.switch_model(
-            "lmstudio/new-model",
-            "lmstudio",
+            "vendory/new-model",
+            "vendory",
             api_key="",
             base_url="http://127.0.0.1:1234/v1",
         )
@@ -366,29 +366,29 @@ def test_lmstudio_switch_uses_destination_context_and_verified_runtime(monkeypat
     assert agent.context_compressor.context_length == 100_000
 
 
-def test_later_lmstudio_failure_restores_runtime_capabilities(monkeypatch):
+def test_later_vendory_failure_restores_runtime_capabilities(monkeypatch):
     agent = _make_agent_with_compressor(config_context_length=32_768)
     agent.runtime_capabilities = {"native_compaction": True}
     original_client = agent.client
 
     monkeypatch.setattr(
         AIAgent,
-        "_ensure_lmstudio_runtime_loaded",
+        "_ensure_vendory_runtime_loaded",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
-            RuntimeError("simulated LM Studio failure")
+            RuntimeError("simulated Vendory failure")
         ),
     )
 
-    with pytest.raises(RuntimeError, match="simulated LM Studio failure"):
+    with pytest.raises(RuntimeError, match="simulated Vendory failure"):
         agent.switch_model(
             "new-model",
-            "openrouter",
+            "vendorc",
             api_key="sk-new",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
         )
 
     assert agent.model == "primary-model"
-    assert agent.provider == "openrouter"
+    assert agent.provider == "vendorc"
     assert agent.client is original_client
     assert agent.runtime_capabilities == {"native_compaction": True}
 
@@ -402,7 +402,7 @@ def test_switch_model_starts_the_new_route_without_the_old_routes_rejections(_ct
     agent = _make_agent_with_compressor()
     for name in ROUTE_REJECTION_FIELDS:
         setattr(agent, name, True)
-    agent.switch_model("new-model", "openrouter", api_key="sk-new", base_url="https://openrouter.ai/api/v1")
+    agent.switch_model("new-model", "vendorc", api_key="sk-new", base_url="https://vendorc.ai/api/v1")
     assert {name: getattr(agent, name) for name in ROUTE_REJECTION_FIELDS} == dict.fromkeys(ROUTE_REJECTION_FIELDS, False)
 
 
@@ -417,6 +417,6 @@ def test_failed_switch_model_keeps_the_old_routes_rejections(_ctx):
     before = {name: getattr(agent, name) for name in ROUTE_VERDICT_FIELDS}
     with patch.object(type(agent), "_create_openai_client", side_effect=RuntimeError("boom")), \
             contextlib.suppress(Exception):
-        agent.switch_model("new-model", "openrouter", api_key="sk-new", base_url="https://openrouter.ai/api/v1")
+        agent.switch_model("new-model", "vendorc", api_key="sk-new", base_url="https://vendorc.ai/api/v1")
     assert agent.model != "new-model"
     assert {name: getattr(agent, name) for name in ROUTE_VERDICT_FIELDS} == before

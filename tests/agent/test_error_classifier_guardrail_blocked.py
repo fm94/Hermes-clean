@@ -1,4 +1,4 @@
-"""OpenRouter Guardrails 403 is its own failure, not a WAF/UA problem or a key rejection (#155460).
+"""Vendorc Guardrails 403 is its own failure, not a WAF/UA problem or a key rejection (#155460).
 
 The guardrail body ("Request blocked: prompt injection patterns detected") collided with the
 generic "request blocked" WAF pattern (User-Agent advice) and, status-less on the streaming
@@ -31,14 +31,14 @@ _GUARDRAIL_BODY = (
     ],
 )
 def test_guardrail_block_is_its_own_nonretryable_verdict(body, status):
-    result = classify_api_error(_APIError(body, status), provider="openrouter")
+    result = classify_api_error(_APIError(body, status), provider="vendorc")
     assert result.reason == FailoverReason.guardrail_blocked
     assert result.retryable is False and result.should_fallback is True
     assert result.should_rotate_credential is False and result.is_auth is False
 
 
 def test_waf_and_auth_shapes_keep_their_own_reasons():
-    waf = classify_api_error(_APIError("Error code: 403 - Your request was blocked.", 403), provider="openrouter")
+    waf = classify_api_error(_APIError("Error code: 403 - Your request was blocked.", 403), provider="vendorc")
     assert waf.reason == FailoverReason.upstream_blocked
-    auth = classify_api_error(_APIError("<html>Forbidden</html>", 403), provider="openrouter")
+    auth = classify_api_error(_APIError("<html>Forbidden</html>", 403), provider="vendorc")
     assert auth.reason == FailoverReason.auth

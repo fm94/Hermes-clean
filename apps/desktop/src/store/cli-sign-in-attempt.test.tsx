@@ -20,8 +20,8 @@ import type { CliLoginAccount } from '@/types/hermes'
 vi.mock('@/store/confirm', () => ({ confirm: async () => true }))
 
 const ctx: OnboardingContext = { requestGateway: async () => undefined as never }
-const claude = {
-  ...makeOAuthProvider('claude-cli', 'Claude'),
+const vendorb = {
+  ...makeOAuthProvider('vendorb-cli', 'Vendorb'),
   cli_login: { accounts: true },
   flow: 'external' as const
 }
@@ -47,7 +47,7 @@ function fakeBackend() {
   const reads: Deferred<{ accounts: CliLoginAccount[]; provider: string }>[] = []
 
   const api = async ({ body, method, path }: { body?: { account?: string }; method?: string; path: string }) => {
-    if (path.endsWith('/claude-cli/start')) {
+    if (path.endsWith('/vendorb-cli/start')) {
       const id = `s${started.length + 1}`
       started.push({ account: body?.account ?? 'primary', id })
 
@@ -77,7 +77,7 @@ function fakeBackend() {
       return { ok: true }
     }
 
-    if (path.endsWith('/claude-cli/accounts')) {
+    if (path.endsWith('/vendorb-cli/accounts')) {
       const read = deferred<{ accounts: CliLoginAccount[]; provider: string }>()
       reads.push(read)
 
@@ -112,15 +112,15 @@ type Step = 'add_provider' | 'close' | 'poll_error' | 'retry' | `settings:${stri
 const STEPS: Record<string, (arg: string) => Promise<null | string | undefined>> = {
   // Settings → "Add another account" / "Sign in again": the overlay then auto-starts that provider.
   settings: async account => {
-    startManualProviderOAuth('claude-cli', undefined, account)
-    await startProviderOAuth(claude, ctx)
+    startManualProviderOAuth('vendorb-cli', undefined, account)
+    await startProviderOAuth(vendorb, ctx)
 
     return account
   },
   // The model picker's "Add provider", then the user picks the CLI provider: this profile's own login.
   add_provider: async () => {
     startManualOnboarding(null)
-    await startProviderOAuth(claude, ctx)
+    await startProviderOAuth(vendorb, ctx)
 
     return null
   },
@@ -133,7 +133,7 @@ const STEPS: Record<string, (arg: string) => Promise<null | string | undefined>>
     return undefined
   },
   retry: async () => {
-    await retryFailedSignIn(claude, ctx)
+    await retryFailedSignIn(vendorb, ctx)
 
     return undefined
   },
@@ -168,7 +168,7 @@ async function drive(steps: Step[]) {
 
 describe('one CLI sign-in attempt', () => {
   it('keeps the newer CLI running when a missing provider retry finishes refreshing', async () => {
-    const missing = { ...claude, id: 'other-cli', cli_missing: 'Install the other CLI' }
+    const missing = { ...vendorb, id: 'other-cli', cli_missing: 'Install the other CLI' }
     await startProviderOAuth(missing, ctx)
     const refresh = deferred<void>()
     const api = vi.fn(backend.api).mockImplementationOnce(async () => {
@@ -184,7 +184,7 @@ describe('one CLI sign-in attempt', () => {
     await retry
 
     expect(backend.cancelled.has(session.id)).toBe(false)
-    expect($desktopOnboarding.get().flow).toMatchObject({ provider: claude, status: 'cli_login' })
+    expect($desktopOnboarding.get().flow).toMatchObject({ provider: vendorb, status: 'cli_login' })
   })
 
   it.each<[string, Step[]]>([
@@ -198,7 +198,7 @@ describe('one CLI sign-in attempt', () => {
   ])('%s: no CLI is left running and each one signs in the account picked for it', async (_name, steps) => {
     // "close before the overlay starts it": the Settings click records the account, then setup is dismissed.
     if (steps[0] === 'close') {
-      startManualProviderOAuth('claude-cli', undefined, 'acc001')
+      startManualProviderOAuth('vendorb-cli', undefined, 'acc001')
     }
 
     const expected = await drive(steps)
@@ -228,14 +228,14 @@ describe('the account list', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
       <QueryClientProvider client={client}>
-        <CliLoginAccounts provider={claude} />
+        <CliLoginAccounts provider={vendorb} />
       </QueryClientProvider>
     )
 
     await waitFor(() => expect(backend.reads.length).toBe(1))
     // The first read answers with two accounts; the user removes one, which reads again.
     await act(async () =>
-      backend.reads[0].resolve({ accounts: [row('a', 'Work'), row('b', 'Home')], provider: 'claude-cli' })
+      backend.reads[0].resolve({ accounts: [row('a', 'Work'), row('b', 'Home')], provider: 'vendorb-cli' })
     )
     await screen.findByText('Home')
     // A sign-in overlay opened and closed (a re-read), and while that read is out the user removes Home (another).
@@ -246,9 +246,9 @@ describe('the account list', () => {
     await waitFor(() => expect(backend.reads.length).toBe(3))
 
     // The newest read (after the remove) lands first; the older one lands after it, still holding Home.
-    await act(async () => backend.reads[2].resolve({ accounts: [row('a', 'Work')], provider: 'claude-cli' }))
+    await act(async () => backend.reads[2].resolve({ accounts: [row('a', 'Work')], provider: 'vendorb-cli' }))
     await act(async () =>
-      backend.reads[1].resolve({ accounts: [row('a', 'Work'), row('b', 'Home')], provider: 'claude-cli' })
+      backend.reads[1].resolve({ accounts: [row('a', 'Work'), row('b', 'Home')], provider: 'vendorb-cli' })
     )
 
     await waitFor(() => expect(screen.getByText('Work')).toBeTruthy())

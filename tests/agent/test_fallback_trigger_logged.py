@@ -18,7 +18,7 @@ from agent.turn_retry_state import TurnRetryState
 def _agent(switches: bool) -> MagicMock:
     agent = MagicMock()
     agent.log_prefix, agent.quiet_mode, agent.api_mode = "", True, "chat_completions"
-    agent.provider, agent.model = "nous", "anthropic/claude-opus-5.5"
+    agent.provider, agent.model = "nous", "vendora/vendorb-opus-5.5"
     agent._fallback_chain, agent._fallback_index = [{"provider": "custom", "model": "fb"}], 0
     agent._try_activate_fallback.return_value = switches
     return agent

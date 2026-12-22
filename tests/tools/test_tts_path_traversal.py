@@ -43,7 +43,7 @@ def test_output_path_rejects_hermes_oauth_store(tmp_path, monkeypatch):
     monkeypatch.setattr(file_safety, "_hermes_home_path", lambda: hermes_home)
     monkeypatch.setattr(file_safety, "_hermes_root_path", lambda: hermes_home)
 
-    target = hermes_home / ".anthropic_oauth.json"
+    target = hermes_home / ".vendora_oauth.json"
     result = json.loads(text_to_speech_tool(
         text="hello",
         output_path=str(target),

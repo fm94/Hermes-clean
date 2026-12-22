@@ -13,7 +13,7 @@ description: "AIAgent 执行流程、API 模式、工具、回调及回退行为
 `AIAgent` 负责：
 
 - 通过 `prompt_builder.py` 组装有效的系统 prompt 和工具 schema
-- 选择正确的 provider/API 模式（`chat_completions`、`codex_responses`、`anthropic_messages`）
+- 选择正确的 provider/API 模式（`chat_completions`、`codex_responses`、`vendora_messages`）
 - 发起支持取消操作的可中断模型调用
 - 执行工具调用（顺序执行或通过线程池并发执行）
 - 以 OpenAI 消息格式维护对话历史
@@ -44,18 +44,18 @@ Hermes 支持五种 API 执行模式，通过 provider 选择、显式参数和 
 
 | API 模式 | 用途 | 客户端类型 |
 |----------|------|-----------|
-| `chat_completions` | 兼容 OpenAI 的端点（OpenRouter、自定义及大多数 provider） | `openai.OpenAI` |
-| `codex_responses` | OpenAI Codex / Responses API | `openai.OpenAI`（使用 Responses 格式） |
-| `anthropic_messages` | 原生 Anthropic Messages API | 通过适配器使用 `anthropic.Anthropic` |
-| `bedrock_converse` | AWS Bedrock Converse API | 通过 `agent/bedrock_adapter.py` 使用 `boto3` Bedrock runtime 客户端 |
+| `chat_completions` | 兼容 OpenAI 的端点（Vendorc、自定义及大多数 provider） | `openai.OpenAI` |
+| `codex_responses` | Vendorac / Responses API | `openai.OpenAI`（使用 Responses 格式） |
+| `vendora_messages` | 原生 Vendora Messages API | 通过适配器使用 `vendora.Vendora` |
+| `vendorn_converse` | AWS Vendorn Converse API | 通过 `agent/vendorn_adapter.py` 使用 `boto3` Vendorn runtime 客户端 |
 | `codex_app_server` | Codex app-server（基于 stdio 的 JSON-RPC） | `agent/transports/codex_app_server.py` |
 
 模式决定了消息的格式化方式、工具调用的结构、响应的解析方式，以及缓存/流式传输的工作方式。所有模式在 API 调用前后均收敛到相同的内部消息格式（OpenAI 风格的 `role`/`content`/`tool_calls` dict）。
 
 **模式解析顺序：**
 1. 显式 `api_mode` 构造函数参数（最高优先级）
-2. Provider 特定检测（例如 `anthropic` provider → `anthropic_messages`）
-3. Base URL 启发式规则（例如 `api.anthropic.com` → `anthropic_messages`）
+2. Provider 特定检测（例如 `vendora` provider → `vendora_messages`）
+3. Base URL 启发式规则（例如 `api.vendora.com` → `vendora_messages`）
 4. 默认：`chat_completions`
 
 ## 单轮生命周期
@@ -71,9 +71,9 @@ run_conversation()
   5. 从对话历史构建 API 消息
      - chat_completions：直接使用 OpenAI 格式
      - codex_responses：转换为 Responses API 输入项
-     - anthropic_messages：通过 anthropic_adapter.py 转换
+     - vendora_messages：通过 vendora_adapter.py 转换
   6. 注入临时 prompt 层（预算警告、上下文压力提示）
-  7. 若使用 Anthropic，应用 prompt 缓存标记
+  7. 若使用 Vendora，应用 prompt 缓存标记
   8. 发起可中断的 API 调用（_interruptible_api_call）
   9. 解析响应：
      - 若有 tool_calls：执行工具，追加结果，回到步骤 5
@@ -228,7 +228,7 @@ agent 通过 `IterationBudget` 追踪迭代次数：
 | `agent/prompt_builder.py` | 从内存、技能、上下文文件和个性组装系统 prompt |
 | `agent/context_engine.py` | ContextEngine ABC——可插拔的上下文管理 |
 | `agent/context_compressor.py` | 默认引擎——有损摘要算法 |
-| `agent/prompt_caching.py` | Anthropic prompt 缓存标记和缓存指标 |
+| `agent/prompt_caching.py` | Vendora prompt 缓存标记和缓存指标 |
 | `agent/auxiliary_client.py` | 用于辅助任务的辅助 LLM 客户端（视觉、摘要） |
 | `tools/schemas.py`, `tools/calls.py` | 工具 schema 集合，`handle_function_call()` 分发 |
 

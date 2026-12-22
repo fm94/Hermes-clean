@@ -32,13 +32,13 @@ class TestSwitchModelReasoningOverride:
         agent._transport_cache = {}
         agent.context_compressor = None
         agent._cached_system_prompt = None
-        agent._anthropic_api_key = ""
-        agent._anthropic_base_url = None
-        agent._is_anthropic_oauth = False
-        agent._anthropic_prompt_cache_policy = MagicMock(
+        agent._vendora_api_key = ""
+        agent._vendora_base_url = None
+        agent._is_vendora_oauth = False
+        agent._vendora_prompt_cache_policy = MagicMock(
             return_value=(False, False)
         )
-        agent._ensure_lmstudio_runtime_loaded = MagicMock()
+        agent._ensure_vendory_runtime_loaded = MagicMock()
         agent._create_openai_client = MagicMock(return_value=MagicMock())
         return agent
 
@@ -51,25 +51,25 @@ class TestSwitchModelReasoningOverride:
 
         agent = MagicMock()
         agent._primary_runtime = {
-            "model": "claude-opus-4.5",
-            "provider": "anthropic",
-            "base_url": "https://api.anthropic.com",
-            "api_mode": "anthropic_messages",
+            "model": "vendorb-opus-4.5",
+            "provider": "vendora",
+            "base_url": "https://api.vendora.com",
+            "api_mode": "vendora_messages",
             "api_key": "key",
             "client_kwargs": {},
             "use_prompt_caching": True,
             "use_native_cache_layout": False,
             "reasoning_config": {"enabled": True, "effort": "xhigh"},
-            "compressor_model": "claude-opus-4.5",
+            "compressor_model": "vendorb-opus-4.5",
             "compressor_base_url": "",
             "compressor_api_key": "",
             "compressor_provider": "",
             "compressor_context_length": 0,
             "compressor_api_mode": "",
             "compressor_threshold_tokens": 0,
-            "anthropic_api_key": "key",
-            "anthropic_base_url": "https://api.anthropic.com",
-            "is_anthropic_oauth": False,
+            "vendora_api_key": "key",
+            "vendora_base_url": "https://api.vendora.com",
+            "is_vendora_oauth": False,
         }
         agent._fallback_activated = True
         agent._fallback_index = 0
@@ -84,9 +84,9 @@ class TestSwitchModelReasoningOverride:
         agent.context_compressor = MagicMock()
         agent.base_url = ""
         # Mock the methods restore_primary_runtime calls
-        agent._anthropic_prompt_cache_policy = MagicMock(return_value=(True, False))
+        agent._vendora_prompt_cache_policy = MagicMock(return_value=(True, False))
         agent._create_openai_client = MagicMock(return_value=MagicMock())
-        agent._ensure_lmstudio_runtime_loaded = MagicMock()
+        agent._ensure_vendory_runtime_loaded = MagicMock()
 
         result = restore_primary_runtime(agent)
         assert result is True

@@ -20,7 +20,7 @@ vi.mock('@/hermes', async importOriginal => ({
   getGlobalModelOptions: async () => ({
     providers: [
       { free_tier: false, models: ['gpt-5.6-terra'], name: 'OpenAI OAuth (ChatGPT)', slug: 'openai' },
-      { models: ['deepseek/deepseek-v4-flash-0731'], name: 'Nous Portal', slug: 'nous' }
+      { models: ['vendorad/vendorad-v4-flash-0731'], name: 'Nous Portal', slug: 'nous' }
     ]
   })
 }))
@@ -36,7 +36,7 @@ vi.mock('@/components/model-picker', () => ({
     open: boolean
   }) =>
     open ? (
-      <button onClick={() => onSelect({ model: 'deepseek/deepseek-v4-flash-0731', provider: 'nous' })} type="button">
+      <button onClick={() => onSelect({ model: 'vendorad/vendorad-v4-flash-0731', provider: 'nous' })} type="button">
         pick-nous-model
       </button>
     ) : null
@@ -95,7 +95,7 @@ describe('ConfirmingModelPanel model pick', () => {
           calls.push({ body, path })
 
           if (path === '/api/model/set') {
-            return { ok: true, provider: 'nous', model: 'deepseek/deepseek-v4-flash-0731' }
+            return { ok: true, provider: 'nous', model: 'vendorad/vendorad-v4-flash-0731' }
           }
 
           throw new Error(`unexpected api path: ${path}`)
@@ -109,7 +109,7 @@ describe('ConfirmingModelPanel model pick', () => {
     // relabel below reads the picked provider's name from that catalog.
     await screen.findByText('Pro')
 
-    // The user signed in with OpenAI OAuth; the picker offers a deepseek
+    // The user signed in with OpenAI OAuth; the picker offers a vendorad
     // model that only Nous Portal serves.
     fireEvent.click(screen.getByRole('button', { name: 'Change' }))
     fireEvent.click(await screen.findByRole('button', { name: 'pick-nous-model' }))
@@ -119,7 +119,7 @@ describe('ConfirmingModelPanel model pick', () => {
     expect(calls.find(c => c.path === '/api/model/set')?.body).toMatchObject({
       scope: 'main',
       provider: 'nous',
-      model: 'deepseek/deepseek-v4-flash-0731'
+      model: 'vendorad/vendorad-v4-flash-0731'
     })
 
     const flow = $desktopOnboarding.get().flow
@@ -154,7 +154,7 @@ describe('ConfirmingModelPanel sign-in result', () => {
 })
 
 describe('external CLI sign-in step', () => {
-  const longCommand = '/Users/someone/.nvm/current/bin/claude auth login'
+  const longCommand = '/Users/someone/.nvm/current/bin/vendorb auth login'
 
   beforeEach(() => {
     $desktopOnboarding.set({
@@ -165,8 +165,8 @@ describe('external CLI sign-in step', () => {
           cli_command: longCommand,
           docs_url: '',
           flow: 'external',
-          id: 'claude-subscription-directsdk-experimental',
-          name: 'Claude Subscription DirectSDK (Experimental)',
+          id: 'vendorb-subscription-directsdk-experimental',
+          name: 'Vendorb Subscription DirectSDK (Experimental)',
           status: { logged_in: false }
         },
         status: 'external_pending'
@@ -188,8 +188,8 @@ describe('external CLI sign-in step', () => {
   })
 })
 
-describe('discontinued Qwen OAuth sign-in step', () => {
-  it('says the login was discontinued and to pick an API-key Qwen provider, not that it signs in itself', () => {
+describe('discontinued Vendorag OAuth sign-in step', () => {
+  it('says the login was discontinued and to pick an API-key Vendorag provider, not that it signs in itself', () => {
     $desktopOnboarding.set({
       ...confirmingModelState(),
       flow: {
@@ -199,8 +199,8 @@ describe('discontinued Qwen OAuth sign-in step', () => {
           completion: 'saved_model',
           docs_url: '',
           flow: 'external',
-          id: 'qwen-oauth',
-          name: 'Qwen (legacy Qwen CLI login, discontinued)',
+          id: 'vendorag-oauth',
+          name: 'Vendorag (legacy Vendorag CLI login, discontinued)',
           status: { logged_in: false }
         },
         status: 'external_pending'
@@ -209,8 +209,8 @@ describe('discontinued Qwen OAuth sign-in step', () => {
 
     render(<Harness />)
 
-    expect(screen.getByText(/Qwen OAuth sign-in was discontinued/)).toBeTruthy()
-    expect(screen.getByText(/pick an API-key Qwen provider/)).toBeTruthy()
+    expect(screen.getByText(/Vendorag OAuth sign-in was discontinued/)).toBeTruthy()
+    expect(screen.getByText(/pick an API-key Vendorag provider/)).toBeTruthy()
     expect(screen.queryByText(/signs in through its own CLI/)).toBeNull()
   })
 })
@@ -218,8 +218,8 @@ describe('discontinued Qwen OAuth sign-in step', () => {
 describe('a failed CLI account sign-in', () => {
   it('Try again signs the same account in again, never the profile\'s own login', async () => {
     const starts: unknown[] = []
-    const claude = {
-      ...makeOAuthProvider('claude-cli', 'Claude'),
+    const vendorb = {
+      ...makeOAuthProvider('vendorb-cli', 'Vendorb'),
       cli_login: { accounts: true },
       flow: 'external' as const
     }
@@ -243,7 +243,7 @@ describe('a failed CLI account sign-in', () => {
       }
     })
 
-    await startCliSignIn(claude, ctx, 'acc001')
+    await startCliSignIn(vendorb, ctx, 'acc001')
     await waitFor(() => expect($desktopOnboarding.get().flow.status).toBe('error'))
     render(<Harness />)
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))

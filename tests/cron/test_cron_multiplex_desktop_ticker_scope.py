@@ -176,10 +176,10 @@ def test_a_routed_profile_fire_runs_under_multiplex_semantics_for_exactly_its_sc
     launch, routed = tmp_path / "launch", tmp_path / "launch" / "profiles" / "ops"
     for home in (launch, routed):
         (home / "cron").mkdir(parents=True)
-    (launch / ".env").write_text("XAI_API_KEY=launch-key\nDISCORD_BOT_TOKEN=launch-bot\n", encoding="utf-8")
-    (routed / ".env").write_text("XAI_API_KEY=routed-key\nROUTED_ONLY=routed-only\n", encoding="utf-8")
+    (launch / ".env").write_text("VENDORF_API_KEY=launch-key\nDISCORD_BOT_TOKEN=launch-bot\n", encoding="utf-8")
+    (routed / ".env").write_text("VENDORF_API_KEY=routed-key\nROUTED_ONLY=routed-only\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(launch))
-    monkeypatch.setenv("XAI_API_KEY", "launch-key")
+    monkeypatch.setenv("VENDORF_API_KEY", "launch-key")
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "launch-bot")
     monkeypatch.delenv("ROUTED_ONLY", raising=False)
     secret_scope.set_multiplex_active(False)  # the desktop backend never sets the process flag
@@ -196,7 +196,7 @@ def test_a_routed_profile_fire_runs_under_multiplex_semantics_for_exactly_its_sc
             assert secret_scope.is_multiplex_active() is True
             # The job's per-run dotenv reload, exactly as cron/scheduler does it: hydrate-only.
             assert load_hermes_dotenv(hermes_home=routed, load_external_secrets=False) == []
-            assert secret_scope.get_secret("XAI_API_KEY") == "routed-key"
+            assert secret_scope.get_secret("VENDORF_API_KEY") == "routed-key"
             assert secret_scope.get_secret("DISCORD_BOT_TOKEN") is None  # never the launch bot
         finally:
             scheduler._reset_fire_secret_scope(tokens)

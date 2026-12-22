@@ -43,8 +43,8 @@ def test_real_spawn_path_child_starts_interrupted(tmp_path, monkeypatch):
     cfg = {"max_spawn_depth": 3}
     monkeypatch.setattr("agent.subagents.config._load_config", lambda: cfg)
     monkeypatch.setattr(dtc, "_load_config", lambda: cfg)
-    kw = dict(api_key="k", base_url="https://openrouter.ai/api/v1", provider="openrouter",
-              api_mode="chat_completions", model="anthropic/claude-sonnet-4.6", platform="cli", quiet_mode=True,
+    kw = dict(api_key="k", base_url="https://vendorc.ai/api/v1", provider="vendorc",
+              api_mode="chat_completions", model="vendora/vendorb-sonnet-4.6", platform="cli", quiet_mode=True,
               skip_context_files=True, skip_memory=True, save_trajectories=False, enabled_toolsets=["file"])
     parent = AIAgent(session_id="p", **kw)
     mid = dt._build_child_agent(task_index=0, goal="mid", context=None, toolsets=["file"], model=None,

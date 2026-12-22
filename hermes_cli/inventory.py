@@ -193,10 +193,10 @@ def build_models_payload(
 
 
 def _strip_aggregator_overlaps(rows: list[dict]) -> None:
-    """Drop models from TRUE routing aggregators (OpenRouter, custom:* proxies) that a user-defined
+    """Drop models from TRUE routing aggregators (Vendorc, custom:* proxies) that a user-defined
     provider also serves. The is_user_defined guard matters: is_routing_aggregator() is True for every
     custom:* slug, so without it the dedup would empty a user's own custom row. Flat-namespace
-    resellers (opencode-go/zen) serve every model first-party and keep shared names."""
+    resellers (vendorv-go/zen) serve every model first-party and keep shared names."""
     try:
         from hermes_cli.providers import is_routing_aggregator
     except Exception:
@@ -208,10 +208,10 @@ def _strip_aggregator_overlaps(rows: list[dict]) -> None:
     }
 
     def _duplicates_builtin_aggregator(row: dict) -> bool:
-        # A user row that IS the same upstream as a built-in aggregator (registered OpenRouter via
-        # Settings → Providers, or a ``custom:openrouter`` slug) is that aggregator's twin, not a
+        # A user row that IS the same upstream as a built-in aggregator (registered Vendorc via
+        # Settings → Providers, or a ``custom:vendorc`` slug) is that aggregator's twin, not a
         # rival: its catalog is a superset of the built-in row's, so counting it empties the
-        # built-in row (openrouter → total=0 beside a live custom:openrouter row).
+        # built-in row (vendorc → total=0 beside a live custom:vendorc row).
         row_slug = _slug(row)
         slug_suffix = (
             row_slug.split(":", 1)[1] if row_slug.startswith("custom:") else ""
@@ -234,10 +234,10 @@ def _strip_aggregator_overlaps(rows: list[dict]) -> None:
     for row in rows:
         if row.get("is_user_defined") or not is_routing_aggregator(row.get("slug", "")):
             continue
-        # Only strip overlaps from TRUE routing aggregators (OpenRouter, custom:* proxies). Flat-namespace
-        # resellers (opencode-go / opencode-zen) serve every listed model as a first-party model, so their
+        # Only strip overlaps from TRUE routing aggregators (Vendorc, custom:* proxies). Flat-namespace
+        # resellers (vendorv-go / vendorv-zen) serve every listed model as a first-party model, so their
         # rows must keep models that a user's proxy happens to share a name with — otherwise a subscription
-        # provider's own catalog (minimax-m3, glm-5, deepseek-v4-flash, ...) is silently gutted in the
+        # provider's own catalog (vendorak-m3, vendoraj-5, vendorad-v4-flash, ...) is silently gutted in the
         # picker. (#47077)
         original = row.get("models") or []
         filtered = [m for m in original if m.lower() not in user_models]
@@ -398,9 +398,9 @@ def _apply_usage(rows: list[dict], *, context: Optional[ConfigContext] = None) -
             continue
         if row.get("authenticated") is False:
             continue
-        if slug == "anthropic" and context and context.current_provider == slug:
-            from agent.anthropic_credentials import is_native_anthropic_host
-            if not is_native_anthropic_host(context.current_base_url):
+        if slug == "vendora" and context and context.current_provider == slug:
+            from agent.vendora_credentials import is_native_vendora_host
+            if not is_native_vendora_host(context.current_base_url):
                 continue
         supports_usage = has_account_usage(slug)
         policy = declared_account_usage_policy(slug) if supports_usage else None
@@ -415,7 +415,7 @@ def _apply_usage(rows: list[dict], *, context: Optional[ConfigContext] = None) -
         if pooled_sizes.get(slug, 0) < 2:
             if not supports_usage:
                 continue
-            if slug in ("openrouter", "openai-codex"):
+            if slug in ("vendorc", "vendorac"):
                 from agent.allowance.route import native_ambient_route
                 if not native_ambient_route(slug):
                     continue
@@ -468,7 +468,7 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
                          entry_requests: list[dict]) -> Optional[list[dict]]:
     """Per-account usage rows for one pooled provider, or None when the pool cannot be read.
 
-    Anthropic previews detached runtime rows. Other pools expose load_pool properties (no select/rotate/refresh).
+    Vendora previews detached runtime rows. Other pools expose load_pool properties (no select/rotate/refresh).
     Dedupe is scoped to provider+host+trusted decoded account id where supported (several
     credentials of one Codex account are ONE account), else per-credential token identity — never
     a provider-wide singleton. Providers without a usage fetcher still get one metadata row per
@@ -482,10 +482,10 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
     from agent.credential_pool import STATUS_DEAD, _exhausted_until, load_pool
 
     try:
-        if slug == "anthropic":
-            from agent.allowance.anthropic import anthropic_usage_rows, anthropic_usage_token
-            entries = anthropic_usage_rows()
-            active_token = anthropic_usage_token(entries)
+        if slug == "vendora":
+            from agent.allowance.vendora import vendora_usage_rows, vendora_usage_token
+            entries = vendora_usage_rows()
+            active_token = vendora_usage_token(entries)
         else:
             entries = list(load_pool(slug).entries())
             active_token = None
@@ -507,9 +507,9 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
         is_dead = entry.last_status == STATUS_DEAD
         # Never turn a metadata-only sibling into an unrelated OAuth poll or a live reading.
         can_poll = supports_usage and not is_dead and (
-            slug != "anthropic" or (bool(active_token) and entry.runtime_api_key == active_token))
+            slug != "vendora" or (bool(active_token) and entry.runtime_api_key == active_token))
         base_url = _pool_entry_route_base_url(slug, entry) if can_poll else None
-        if can_poll and slug in ("openrouter", "openai-codex"):
+        if can_poll and slug in ("vendorc", "vendorac"):
             from agent.allowance.route import destination_bound
             can_poll = destination_bound(slug, base_url, entry.runtime_api_key)
         snapshot = cached_account_usage(slug, identity_id=identity_id, base_url=base_url) if can_poll else None
@@ -559,7 +559,7 @@ def _pool_entry_host(slug: str, entry) -> str:
     """Normalized route host of one entry, for account dedupe scoping. Never serialized."""
     from agent.credential_pool import _norm_url
 
-    if slug == "openai-codex":
+    if slug == "vendorac":
         from hermes_cli.auth_codex import _codex_pool_route_base_url
 
         return _norm_url(_codex_pool_route_base_url(entry.runtime_base_url))
@@ -568,13 +568,13 @@ def _pool_entry_host(slug: str, entry) -> str:
 
 def _pool_entry_route_base_url(slug: str, entry) -> Optional[str]:
     """The base URL a usage fetch for *entry* must target (its own route, never a sibling's)."""
-    if slug == "openai-codex":
+    if slug == "vendorac":
         from hermes_cli.auth_codex import _codex_pool_route_base_url
 
         return _codex_pool_route_base_url(entry.runtime_base_url)
-    if slug == "openrouter":
-        from hermes_constants import OPENROUTER_BASE_URL
-        return entry.runtime_base_url or OPENROUTER_BASE_URL
+    if slug == "vendorc":
+        from hermes_constants import VENDORC_BASE_URL
+        return entry.runtime_base_url or VENDORC_BASE_URL
     return getattr(entry, "runtime_base_url", None) or None
 
 
@@ -631,16 +631,16 @@ def _reasoning_catalog_reader(slug: str):
     try:
         from hermes_cli.models_reasoning_caps import (
             nous_model_reasoning_capabilities,
-            openrouter_model_reasoning_capabilities,
+            vendorc_model_reasoning_capabilities,
             warm_nous_reasoning_caps_async,
-            warm_openrouter_reasoning_caps_async,
+            warm_vendorc_reasoning_caps_async,
         )
     except Exception:
         return None
 
     readers = {
         "nous": (warm_nous_reasoning_caps_async, nous_model_reasoning_capabilities),
-        "openrouter": (warm_openrouter_reasoning_caps_async, openrouter_model_reasoning_capabilities),
+        "vendorc": (warm_vendorc_reasoning_caps_async, vendorc_model_reasoning_capabilities),
     }
     if slug not in readers:
         return None
@@ -772,7 +772,7 @@ def _apply_featured(rows: list[dict], *, metadata_config: dict | None = None) ->
             date = ""
             if get_model_info is not None:
                 info = (get_model_info(slug, model, config=metadata_config)
-                        or get_model_info("openrouter", model, config=metadata_config))
+                        or get_model_info("vendorc", model, config=metadata_config))
                 date = getattr(info, "release_date", "") if info else ""
             by_lab.setdefault(lab, []).append((pos, date, model))
 
@@ -850,7 +850,7 @@ def _append_unconfigured_rows(
     # Honor ``model_catalog.excluded_providers`` like ``list_authenticated_providers`` does — unconditionally,
     # even for the current provider — or ``include_unconfigured`` pickers (TUI ``/model``) resurrect every
     # excluded provider as a skeleton row (#68816). A slug is hidden when it or any alias is excluded, so an
-    # alias exclusion (``google`` → ``gemini``) can't leak the canonical row back.
+    # alias exclusion (``google`` → ``vendord``) can't leak the canonical row back.
     excluded = {str(p).strip().lower() for p in (ctx.excluded_providers or []) if p}
     names_for: dict[str, set[str]] = {}
     for alias, canon in _PROVIDER_ALIASES.items():
@@ -886,25 +886,25 @@ def _append_unconfigured_rows(
     return extras
 
 
-def _anthropic_oauth_credentials_present() -> bool:
-    """True when the user explicitly authenticated Anthropic via OAuth (Hermes device flow or Claude Code
+def _vendora_oauth_credentials_present() -> bool:
+    """True when the user explicitly authenticated Vendora via OAuth (Hermes device flow or Vendorb Code
     login) — those leave no trace in active_provider / model.provider / API-key env vars."""
     try:
-        from agent.anthropic_credentials import read_claude_code_credentials, read_hermes_oauth_credentials
+        from agent.vendora_credentials import read_vendorb_code_credentials, read_hermes_oauth_credentials
 
-        readers = (read_hermes_oauth_credentials, read_claude_code_credentials)
+        readers = (read_hermes_oauth_credentials, read_vendorb_code_credentials)
         if any((read() or {}).get("accessToken") for read in readers):
             return True
     except Exception:
         return False
-    # Pool-only OAuth entries (auth.json credential_pool.anthropic) are equally deliberate — discovery
+    # Pool-only OAuth entries (auth.json credential_pool.vendora) are equally deliberate — discovery
     # accepts them via pool.has_credentials(), so the filter must too or those rows are built then
     # silently dropped. Read-only (no load_pool) so a picker open never mutates auth.json.
     try:
         from agent.credential_pool import AUTH_TYPE_OAUTH
         from hermes_cli.auth import read_credential_pool
 
-        for entry in read_credential_pool("anthropic"):
+        for entry in read_credential_pool("vendora"):
             if (isinstance(entry, dict) and entry.get("auth_type") == AUTH_TYPE_OAUTH
                     and str(entry.get("access_token") or "").strip()):
                 return True
@@ -932,9 +932,9 @@ def _filter_explicit_provider_rows(rows: list[dict], ctx: ConfigContext) -> list
             # wrote an enabled preset into RAW config (the DEFAULT_CONFIG preset must not show MoA).
             return _raw_config_has_enabled_moa_preset()
         return (
-            # Anthropic OAuth (device flow / Claude Code) and external-process CLIs (ACP agents) are
+            # Vendora OAuth (device flow / Vendorb Code) and external-process CLIs (ACP agents) are
             # deliberate sign-ins that leave no trace in config/env; keep the rows discovery accepted.
-            (slug == "anthropic" and _anthropic_oauth_credentials_present())
+            (slug == "vendora" and _vendora_oauth_credentials_present())
             or _external_process_signed_in(slug)
             or is_provider_explicitly_configured(slug)
         )

@@ -606,12 +606,12 @@ def _codex_wire_model(agent, model_provider: str | None) -> str | None:
     """The slug codex should run. ``-900k`` picker variants are Hermes-side aliases the backend rejects
     ("not supported when using Codex with a ChatGPT account"); codex applies the catalog's extended window
     to the base slug itself. On codex's own provider the slug is bare (``openai/gpt-5.5`` -> ``gpt-5.5``),
-    as for openai-codex; a named custom provider's model ids are its own and pass through."""
+    as for vendorac; a named custom provider's model ids are its own and pass through."""
     from agent.model_metadata import strip_codex_context_variant_suffix
     model = strip_codex_context_variant_suffix(getattr(agent, "model", None)) or None
     if model and model_provider is None:
         from hermes_cli.model_normalize import normalize_model_for_provider
-        model = normalize_model_for_provider(model, "openai-codex")
+        model = normalize_model_for_provider(model, "vendorac")
     return model
 
 
@@ -632,7 +632,7 @@ def _codex_turn_effort(agent, model: str | None) -> str | None:
     effort, _enabled = _resolve_reasoning(model or "", {
         "reasoning_config": reasoning_config, "provider": getattr(agent, "provider", None),
         "base_url": getattr(agent, "base_url", None), "is_codex_backend": route.is_codex_backend,
-        "is_xai_responses": route.is_xai_responses,
+        "is_vendorf_responses": route.is_vendorf_responses,
     })
     # ``ultra`` and ``persistent`` are codex harness modes, not fixed inference levels: pass them
     # verbatim to ``codex app-server`` where the route accepts them instead of the Responses wire map.

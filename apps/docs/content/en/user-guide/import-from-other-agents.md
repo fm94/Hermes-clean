@@ -1,18 +1,18 @@
 ---
 sidebar_position: 9
 title: "Import from Other Agents"
-description: "One-command import of an OpenClaw (~/.openclaw), Claude Code (~/.claude), OpenAI Codex CLI (~/.codex), Cursor (~/.cursor), Grok Bot or OpenBot setup into Hermes — instructions, rules, allowlists, MCP servers, skills, memories and Grok Bot / OpenBot routines."
+description: "One-command import of an OpenClaw (~/.openclaw), Vendorb Code (~/.vendorb), Vendorac CLI (~/.codex), Cursor (~/.cursor), Vendore Bot or OpenBot setup into Hermes — instructions, rules, allowlists, MCP servers, skills, memories and Vendore Bot / OpenBot routines."
 ---
 
 # Import from Other Agents
 
-`hermes import-agent` imports your existing **OpenClaw**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Grok Bot** or **OpenBot** setup into Hermes with one command. You always see a per-item plan before anything is written, and `--dry-run` never touches disk.
+`hermes import-agent` imports your existing **OpenClaw**, **Vendorb Code**, **Vendorac CLI**, **Cursor**, **Vendore Bot** or **OpenBot** setup into Hermes with one command. You always see a per-item plan before anything is written, and `--dry-run` never touches disk.
 
 The command comes from the official **`agent-importers` plugin** from the [plugin catalog](./features/plugins.md), maintained by Nous Research in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/agent-importers).
 
 ## The easy way: `hermes setup`
 
-On a fresh install, `hermes setup` checks for `~/.openclaw` (or legacy `~/.clawdbot` / `~/.moltbot`), `~/.claude`, `~/.codex`, `~/.cursor` and the Grok Bot desktop app (or a `grok-bot-export*` file in `~/Downloads`) and OpenBot before anything else. When it finds one it asks **"Import your setup from Claude Code?"** (naming what it found); with several found you then pick which from a checklist, all checked. Say yes and setup installs the `agent-importers` plugin from the catalog, unless you already have it, and runs the import below for each pick, preview and confirmation included. For OpenClaw it passes `--migrate-secrets`, as Hermes' old built-in OpenClaw step did, so your API keys and bot tokens come over and the provider and messaging sections that follow are already filled in. If the import brought a model along with its key, the first choice of "How do you want to power Hermes?" keeps it (the default). Say no, or have none of these folders, and nothing is installed. Already set up? Run `hermes migrate` for the same offer, `hermes migrate <agent>` (`openclaw`, `claude-code`, `codex`, `cursor`, `grok-bot`, `openbot`) to import from one agent, installing the plugin when it is missing, or use the commands below.
+On a fresh install, `hermes setup` checks for `~/.openclaw` (or legacy `~/.clawdbot` / `~/.moltbot`), `~/.vendorb`, `~/.codex`, `~/.cursor` and the Vendore Bot desktop app (or a `vendore-bot-export*` file in `~/Downloads`) and OpenBot before anything else. When it finds one it asks **"Import your setup from Vendorb Code?"** (naming what it found); with several found you then pick which from a checklist, all checked. Say yes and setup installs the `agent-importers` plugin from the catalog, unless you already have it, and runs the import below for each pick, preview and confirmation included. For OpenClaw it passes `--migrate-secrets`, as Hermes' old built-in OpenClaw step did, so your API keys and bot tokens come over and the provider and messaging sections that follow are already filled in. If the import brought a model along with its key, the first choice of "How do you want to power Hermes?" keeps it (the default). Say no, or have none of these folders, and nothing is installed. Already set up? Run `hermes migrate` for the same offer, `hermes migrate <agent>` (`openclaw`, `vendorb-code`, `codex`, `cursor`, `vendore-bot`, `openbot`) to import from one agent, installing the plugin when it is missing, or use the commands below.
 
 ## By hand
 
@@ -23,14 +23,14 @@ hermes plugins install agent-importers
 ```
 
 ```bash
-hermes import-agent                    # auto-detect ~/.openclaw, ~/.claude, ~/.codex or ~/.cursor
+hermes import-agent                    # auto-detect ~/.openclaw, ~/.vendorb, ~/.codex or ~/.cursor
 hermes import-agent openclaw           # import from ~/.openclaw (see the OpenClaw guide)
-hermes import-agent claude-code        # import from ~/.claude
+hermes import-agent vendorb-code        # import from ~/.vendorb
 hermes import-agent codex              # import from ~/.codex
 hermes import-agent cursor             # import from ~/.cursor
-hermes import-agent claude-code --dry-run          # preview only
+hermes import-agent vendorb-code --dry-run          # preview only
 hermes import-agent codex --source /path/to/.codex # custom location
-hermes import-agent claude-code --overwrite --yes  # replace conflicts, skip prompts
+hermes import-agent vendorb-code --overwrite --yes  # replace conflicts, skip prompts
 ```
 
 ## What gets imported
@@ -39,18 +39,18 @@ hermes import-agent claude-code --overwrite --yes  # replace conflicts, skip pro
 
 OpenClaw has its own guide, **[Migrate from OpenClaw](../guides/migrate-from-openclaw.md)**, with the full mapping (persona, memory, skills, model providers, messaging platforms, agent behaviour, MCP servers and more), the `--preset`, `--migrate-secrets`, `--workspace-target` and `--skill-conflict` flags, the pre-migration backup and `hermes claw cleanup`. The older spelling `hermes claw migrate` still works and runs the same import.
 
-### Claude Code (`~/.claude`)
+### Vendorb Code (`~/.vendorb`)
 
-| Claude Code | Hermes |
+| Vendorb Code | Hermes |
 |---|---|
-| `CLAUDE.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `VENDORB.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
 | `settings.json` → `permissions.allow` (`Bash(...)` rules) | `command_allowlist` in `config.yaml` |
 | `settings.json` → `permissions.deny` (`Bash(...)` rules) | `approvals.deny` in `config.yaml` |
-| `mcpServers` (from `~/.claude.json` and `settings.json`) | `mcp_servers` in `config.yaml` |
-| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/claude-code-imports/<name>/` |
+| `mcpServers` (from `~/.vendorb.json` and `settings.json`) | `mcp_servers` in `config.yaml` |
+| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/vendorb-code-imports/<name>/` |
 | `commands/*.md` (slash commands) | Skipped with a note — convert them into skills |
 
-Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`Bash` permission rules (`Read(...)`, `WebFetch`, ...) gate Claude-specific tools and are reported as unmapped rather than imported.
+Vendorb's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`Bash` permission rules (`Read(...)`, `WebFetch`, ...) gate Vendorb-specific tools and are reported as unmapped rather than imported.
 
 ### Codex CLI (`~/.codex`)
 
@@ -72,20 +72,20 @@ Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`
 
 `.mdc` frontmatter (`description`, `globs`, `alwaysApply`) is routing metadata for Cursor's rule engine and is stripped; only the rule body is imported. A skill is the folder holding `SKILL.md`, so `skills/shipping/land-it/` imports as `cursor-imports/land-it/`; two skills with the same name in different folders are reported as a conflict.
 
-### Grok Bot
+### Vendore Bot
 
-Grok Bot keeps your Bots, routines and skills in its cloud account and has no export button, so each Bot exports itself. Run `hermes migrate grok-bot` (or `hermes import-agent grok-bot`): with no export yet it prints a message to paste into a Bot's chat. The Bot writes `grok-bot-export.json` (or replies with one JSON block) without changing anything; download it and run `hermes import-agent grok-bot --source <file>`. Files saved as `~/Downloads/grok-bot-export*` are found without `--source`. Repeat per Bot, into the Hermes agent that should own its work (`hermes -p <profile> ...`).
+Vendore Bot keeps your Bots, routines and skills in its cloud account and has no export button, so each Bot exports itself. Run `hermes migrate vendore-bot` (or `hermes import-agent vendore-bot`): with no export yet it prints a message to paste into a Bot's chat. The Bot writes `vendore-bot-export.json` (or replies with one JSON block) without changing anything; download it and run `hermes import-agent vendore-bot --source <file>`. Files saved as `~/Downloads/vendore-bot-export*` are found without `--source`. Repeat per Bot, into the Hermes agent that should own its work (`hermes -p <profile> ...`).
 
-| Grok Bot | Hermes |
+| Vendore Bot | Hermes |
 |---|---|
 | Routine on a schedule | [Cron job](./features/cron.md) `<Bot>: <routine>` with the same schedule, time zone and skills, created **paused** |
-| Routine on an event (Slack, GitHub, email, webhook, ...) | Its instruction and trigger saved to `grok-bot-import/<bot>-event-routines.md` to rebuild |
-| Skills | `skills/grok-bot-imports/<name>/` |
+| Routine on an event (Slack, GitHub, email, webhook, ...) | Its instruction and trigger saved to `vendore-bot-import/<bot>-event-routines.md` to rebuild |
+| Skills | `skills/vendore-bot-imports/<name>/` |
 | What the Bot remembers / facts about you | `memories/MEMORY.md` / `memories/USER.md` |
 | The Bot's role | `SOUL.md` while it still holds Hermes' default, else memory entries |
 | Apps with a remote MCP URL | `mcp_servers` in `config.yaml` |
 
-Routines arrive paused so they don't run twice while the Grok copy is still on: turn it off in Grok Bot, then `hermes cron resume <id>` (the import prints each id), or pass `--activate-routines`. Point a job's output somewhere with `hermes cron edit <id> --deliver telegram`. An export carrying credential-looking keys is refused, and token-shaped text is redacted.
+Routines arrive paused so they don't run twice while the Vendore copy is still on: turn it off in Vendore Bot, then `hermes cron resume <id>` (the import prints each id), or pass `--activate-routines`. Point a job's output somewhere with `hermes cron edit <id> --deliver telegram`. An export carrying credential-looking keys is refused, and token-shaped text is redacted.
 
 ### OpenBot
 
@@ -93,7 +93,7 @@ Routines arrive paused so they don't run twice while the Grok copy is still on: 
 
 ## What is never imported
 
-**API keys and credentials.** (OpenClaw is the one exception: its allowlisted API keys and bot tokens come over only when you pass `--migrate-secrets`.) Credential files (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.cursor/cli-config.json`) are never read, and MCP server environment variables or headers with secret-looking names (`*_TOKEN`, `*_API_KEY`, `Authorization`, ...) are stripped and listed in the report so you can re-add them deliberately. Run `hermes setup` to configure providers, or add secrets to `~/.hermes/.env`.
+**API keys and credentials.** (OpenClaw is the one exception: its allowlisted API keys and bot tokens come over only when you pass `--migrate-secrets`.) Credential files (`~/.vendorb/.credentials.json`, `~/.codex/auth.json`, `~/.cursor/cli-config.json`) are never read, and MCP server environment variables or headers with secret-looking names (`*_TOKEN`, `*_API_KEY`, `Authorization`, ...) are stripped and listed in the report so you can re-add them deliberately. Run `hermes setup` to configure providers, or add secrets to `~/.hermes/.env`.
 
 ## Behavior notes
 
@@ -104,7 +104,7 @@ Routines arrive paused so they don't run twice while the Grok copy is still on: 
 
 ## Keeping imports in sync
 
-Every successful Claude Code, Codex CLI or Cursor import registers its source (and the digest of everything it read) in `~/.hermes/import-sync.json`. When the other agent's setup changes later — new skills, edited `CLAUDE.md`/`AGENTS.md`, added MCP servers — pull the changes in with:
+Every successful Vendorb Code, Codex CLI or Cursor import registers its source (and the digest of everything it read) in `~/.hermes/import-sync.json`. When the other agent's setup changes later — new skills, edited `VENDORB.md`/`AGENTS.md`, added MCP servers — pull the changes in with:
 
 ```bash
 hermes import-agent --sync            # re-import every changed source
@@ -116,7 +116,7 @@ Sync is prompt-free and cheap: sources whose files are unchanged are skipped by 
 - **Memory and config merges stay deduplicating** — a sync never duplicates entries or patterns you already have.
 - **Skills previously imported by `import-agent` are refreshed in place** when the source copy changes.
 - **Skills you created or modified under the import category yourself are never clobbered** — they keep normal conflict semantics (use `--overwrite` on a manual run to force).
-- **Credential files never trigger a sync** — token refreshes in `~/.claude/.credentials.json` or `~/.codex/auth.json` are ignored by the digest, and secrets are still stripped from anything imported.
+- **Credential files never trigger a sync** — token refreshes in `~/.vendorb/.credentials.json` or `~/.codex/auth.json` are ignored by the digest, and secrets are still stripped from anything imported.
 
 This mirrors ChatGPT Work's *Settings > Import* automatic updates, adapted to an explicit, inspectable command instead of a background service.
 

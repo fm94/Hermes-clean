@@ -119,14 +119,14 @@ describe('settings search index', () => {
     const entries = buildCredentialSearchEntries(
       {
         BRAVE_SEARCH_API_KEY: envVar('tool', { description: 'Search public web pages.' }),
-        FIRECRAWL_API_KEY: envVar('tool', { description: 'Extract public web pages.' })
+        VENDORAA_API_KEY: envVar('tool', { description: 'Extract public web pages.' })
       },
       { custom: 'Custom', settings: 'Settings', tools: 'Tools' },
       { custom: SlidersHorizontal, settings: Settings2, tools: Wrench }
     )
 
     expect(filterSettingsSearchEntries(entries, 'brave tools')[0]?.id).toBe('credential:BRAVE_SEARCH_API_KEY')
-    expect(filterSettingsSearchEntries(entries, 'firecrawl extract')[0]?.id).toBe('credential:FIRECRAWL_API_KEY')
+    expect(filterSettingsSearchEntries(entries, 'vendoraa extract')[0]?.id).toBe('credential:VENDORAA_API_KEY')
     expect(filterSettingsSearchEntries(entries, 'brave extract')).toEqual([])
   })
 })

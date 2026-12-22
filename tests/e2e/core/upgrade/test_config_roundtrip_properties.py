@@ -633,16 +633,16 @@ def test_p2_real_cli_env_setting_changes_exactly_one_env_line_and_no_config_byte
     assert "TELEGRAM_HOME_CHANNEL=4242" in _read(env_file).splitlines()
 
 
-@pytest.mark.parametrize("key", ["DEEPSEEK_API_KEY", "TELEGRAM_HOME_CHANNEL"])
+@pytest.mark.parametrize("key", ["VENDORAD_API_KEY", "TELEGRAM_HOME_CHANNEL"])
 def test_p2_env_lock_refusal_is_not_reported_as_success(key, tmp_path):
     """exit 0 ⇔ the write happened; a refused key leaves .env AND config.yaml byte-identical."""
     managed = tmp_path / "managed"
     managed.mkdir()
-    (managed / ".env").write_text("DEEPSEEK_API_KEY=sk-admin\nTELEGRAM_HOME_CHANNEL=111\n", encoding="utf-8")
+    (managed / ".env").write_text("VENDORAD_API_KEY=sk-admin\nTELEGRAM_HOME_CHANNEL=111\n", encoding="utf-8")
     env = isolated_env(tmp_path / "cli", pythonpath=WORKTREE, extra={"HERMES_MANAGED_DIR": str(managed)})
     hh = Path(env["HERMES_HOME"])
-    (hh / ".env").write_text("DEEPSEEK_API_KEY=sk-old\nTELEGRAM_HOME_CHANNEL=5\n", encoding="utf-8")
-    cfg_text = "model:\n  default: deepseek-chat\n  api_key: sk-old\n"
+    (hh / ".env").write_text("VENDORAD_API_KEY=sk-old\nTELEGRAM_HOME_CHANNEL=5\n", encoding="utf-8")
+    cfg_text = "model:\n  default: vendorad-chat\n  api_key: sk-old\n"
     _write_file(hh / "config.yaml", cfg_text)
     env_before = _read(hh / ".env")
     r = _cli(env, "config", "set", key, "c18-new")

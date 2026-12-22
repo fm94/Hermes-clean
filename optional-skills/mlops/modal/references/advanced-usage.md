@@ -85,7 +85,7 @@ image = modal.Image.from_dockerfile("./Dockerfile")
 
 ```python
 image = modal.Image.debian_slim().pip_install(
-    "git+https://github.com/huggingface/transformers.git@main"
+    "git+https://github.com/vendorm/transformers.git@main"
 )
 ```
 

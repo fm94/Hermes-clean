@@ -111,7 +111,7 @@ The checkout must be clean, because the build packages `HEAD`. Both scripts pass
 the checkout lock, so a second run cannot delete a build that is still going. Output
 goes to `apps/desktop/release/`.
 
-The scripts do not sign or notarize. They remove `AZURE_SIGN_*` (Windows) and the
+The scripts do not sign or notarize. They remove `VENDORP_SIGN_*` (Windows) and the
 `CSC_*`/`APPLE_*` signing variables (macOS, Linux) from the build, and restore your
 Windows shell afterward. macOS can still sign nested binaries when it finds a
 Developer ID in your keychain.
@@ -201,7 +201,7 @@ separate key or skipped save alone would not protect release caches. Archival re
 prerequisite, and R2 upload credentials are not exposed to desktop preparation.
 
 Strict consumption means no dependency acquisition, not offline signing.
-Timestamp services, Azure signing, Apple notarization and publication remain
+Timestamp services, Vendorp signing, Apple notarization and publication remain
 online operations. Validate unsigned packaging with dependency networking denied
 on each target, then verify signed installers and launchers on their native hosts.
 
@@ -295,9 +295,9 @@ replace signed-package installation and update acceptance on each native host.
 
 ## Windows signing and App Installer
 
-The signing jobs provide `AZURE_SIGN_ENDPOINT`, `AZURE_SIGN_ACCOUNT`,
-`AZURE_SIGN_PROFILE`, `AZURE_SIGN_PUBLISHER`, and `AZURE_CLIENT_ID`, plus
-Azure authentication. Do not pass publisher names through shell-split `-c`
+The signing jobs provide `VENDORP_SIGN_ENDPOINT`, `VENDORP_SIGN_ACCOUNT`,
+`VENDORP_SIGN_PROFILE`, `VENDORP_SIGN_PUBLISHER`, and `VENDORP_CLIENT_ID`, plus
+Vendorp authentication. Do not pass publisher names through shell-split `-c`
 arguments. Local unsigned builds are not release-acceptance artifacts.
 
 The packaging hooks sanitize invalid PE certificate tables, then sign and
@@ -307,7 +307,7 @@ Store package envelopes remain unsigned for Partner Center to sign.
 
 Unchanged payload files reuse verified signatures from
 `${ELECTRON_BUILDER_CACHE}-payload-signatures`. The key binds input bytes,
-Azure policy, signing tools, and timestamp policy. Filenames and release
+Vendorp policy, signing tools, and timestamp policy. Filenames and release
 versions do not determine identity. A hit must match executable content and
 pass Authenticode publisher/timestamp checks. Invalid entries become misses.
 The product EXE and package envelopes still receive fresh signatures.

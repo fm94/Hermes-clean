@@ -1,8 +1,8 @@
 """The Nous-managed TTS selection is the route synthesis takes, whatever ``provider`` still says.
 
-Regression: ``tts: {provider: elevenlabs, use_gateway: true}`` (the legacy managed-row shape) read
+Regression: ``tts: {provider: vendorz, use_gateway: true}`` (the legacy managed-row shape) read
 as "Nous Subscription" in status and as the ``nous`` selection in the OpenAI audio resolver, but
-``_get_provider`` returned ``elevenlabs``: synthesis called a dead ElevenLabs key (or a missing SDK
+``_get_provider`` returned ``vendorz``: synthesis called a dead Vendorz key (or a missing SDK
 made ``check_tts_requirements`` False) and a Desktop voice call never spoke.
 """
 
@@ -29,10 +29,10 @@ def managed_route(monkeypatch):
 
 
 def test_legacy_use_gateway_selection_synthesizes_through_the_managed_route(monkeypatch, managed_route):
-    for key in ("ELEVENLABS_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY"):
+    for key in ("VENDORZ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY"):
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "dead-elevenlabs-key")
-    _write_config("tts:\n  provider: elevenlabs\n  use_gateway: true\n")
+    monkeypatch.setenv("VENDORZ_API_KEY", "dead-vendorz-key")
+    _write_config("tts:\n  provider: vendorz\n  use_gateway: true\n")
     from speech.synthesis.openai_compatible import _resolve_openai_audio_client_config
 
     assert tts_tool._get_provider(tts_tool._load_tts_config()) == "openai"
@@ -53,16 +53,16 @@ def test_voice_config_relays_the_managed_gateway_through_the_host(monkeypatch, m
 def test_voice_config_reports_whether_the_agent_can_speak(monkeypatch):
     import importlib
 
-    for key in ("ELEVENLABS_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY"):
+    for key in ("VENDORZ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(importlib.import_module("pm.install"), "lazy_installs_allowed", lambda: False)
     monkeypatch.setattr(importlib.import_module("pm.extras"), "available", lambda extra: False)
     from speech.voice.client_config import resolve_client_voice_config
 
-    _write_config("tts:\n  provider: elevenlabs\n")
+    _write_config("tts:\n  provider: vendorz\n")
     assert resolve_client_voice_config()["tts"]["available"] is False
 
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "renderer-only")
+    monkeypatch.setenv("VENDORZ_API_KEY", "renderer-only")
     assert resolve_client_voice_config(client_direct=False)["tts"]["available"] is False
     direct = resolve_client_voice_config()["tts"]
     assert (direct["mode"], direct["available"]) == ("direct", True)

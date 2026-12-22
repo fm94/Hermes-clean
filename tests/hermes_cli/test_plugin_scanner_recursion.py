@@ -121,7 +121,7 @@ class TestForeignHarnessManifestDirs:
         self, tmp_path, monkeypatch, caplog
     ):
         """Multi-harness plugin repos (e.g. obra/superpowers) ship one
-        ``plugin.json`` per OTHER agent harness inside ``.claude-plugin/``,
+        ``plugin.json`` per OTHER agent harness inside ``.vendorb-plugin/``,
         ``.codex-plugin/`` etc. Those manifests can never satisfy the Agent
         Plugins v1 schema, so scanning them warned on every discovery pass.
         They must be skipped silently; the plugin's real Hermes manifest
@@ -140,11 +140,11 @@ class TestForeignHarnessManifestDirs:
             )
         )
         for harness in (
-            ".claude-plugin",
+            ".vendorb-plugin",
             ".codex-plugin",
             ".cursor-plugin",
             ".devin-plugin",
-            ".kimi-plugin",
+            ".vendoraf-plugin",
         ):
             harness_dir = sp / harness
             harness_dir.mkdir(parents=True)

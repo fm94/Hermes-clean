@@ -176,7 +176,7 @@ def test_opted_out_start_purges_markers_left_while_opted_in(marks, monkeypatch):
             marks.home / "telemetry" / "shared_metrics" / "desktop_onboarding" / "provider.completed"]  # CLI opt-out
     for marker in left:
         marker.parent.mkdir(parents=True)
-        marker.write_text(json.dumps({"pid": 1, "started_at": 0, "surface": "tui", "provider": "xai", "state": "running"}))
+        marker.write_text(json.dumps({"pid": 1, "started_at": 0, "surface": "tui", "provider": "vendorf", "state": "running"}))
     monkeypatch.setattr(process_metrics, "_STATE", {})
     marks.policy["on"] = False
     process_metrics.begin_process("cli")

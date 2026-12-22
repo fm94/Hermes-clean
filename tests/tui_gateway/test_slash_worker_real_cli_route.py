@@ -21,7 +21,7 @@ def test_fast_ultrafast_checks_the_session_endpoint(monkeypatch):
     import agent.codex_service_tiers as tiers
 
     monkeypatch.setitem(cli_mod.CLI_CONFIG, "model", {
-        "default": "claude-sonnet-5.5", "provider": "claude-subscription", "base_url": "process://claude-subscription"})
+        "default": "vendorb-sonnet-5.5", "provider": "vendorb-subscription", "base_url": "process://vendorb-subscription"})
     asked, seen = [], {}
     monkeypatch.setattr(tiers, "codex_account_offers_tier",
                         lambda model, tier, *, base_url=None, access_token=None: asked.append(base_url) or True)
@@ -32,7 +32,7 @@ def test_fast_ultrafast_checks_the_session_endpoint(monkeypatch):
     out = io.StringIO()
     monkeypatch.setattr(sw.sys, "stdout", out)
     monkeypatch.setattr(sys, "argv", ["slash_worker", "--session-key", "s", "--model", "gpt-6-astra",
-                                      "--provider", "openai-codex", "--base-url", CODEX_URL])
+                                      "--provider", "vendorac", "--base-url", CODEX_URL])
 
     sw.main()
 

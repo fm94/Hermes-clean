@@ -1,7 +1,7 @@
 """Tests for Nous Portal reasoning-capability metadata.
 
-The Portal serves OpenRouter's catalog schema, so it reuses
-``parse_openrouter_reasoning_capabilities`` and the same cache-only tri-state
+The Portal serves Vendorc's catalog schema, so it reuses
+``parse_vendorc_reasoning_capabilities`` and the same cache-only tri-state
 contract. What is Portal-specific: it 403s a catalog read that arrives
 without a User-Agent, and its ``reasoning.mandatory`` flag is what decides
 whether a disable can be sent at all.
@@ -26,9 +26,9 @@ def _mock_response(body: bytes):
 
 _CATALOG = (
     b'{"data": ['
-    b'{"id": "deepseek/deepseek-v4-pro", "supported_parameters": ["reasoning", "tools"],'
+    b'{"id": "vendorad/vendorad-v4-pro", "supported_parameters": ["reasoning", "tools"],'
     b' "reasoning": {"mandatory": false, "supported_efforts": ["xhigh", "high"]}},'
-    b'{"id": "arcee-ai/trinity-large-thinking", "supported_parameters": ["reasoning"],'
+    b'{"id": "vendorbm-ai/trinity-large-thinking", "supported_parameters": ["reasoning"],'
     b' "reasoning": {"mandatory": true}}'
     b']}'
 )
@@ -57,13 +57,13 @@ class TestNousModelReasoningCapabilities:
             lambda req, *, timeout: _mock_response(_CATALOG),
         )
         optional = nous_model_reasoning_capabilities(
-            "deepseek/deepseek-v4-pro", allow_fetch=True
+            "vendorad/vendorad-v4-pro", allow_fetch=True
         )
         assert optional["supports_reasoning"] is True
         assert optional["mandatory"] is False
         assert optional["supported_efforts"] == ["xhigh", "high"]
 
-        mandatory = nous_model_reasoning_capabilities("arcee-ai/trinity-large-thinking")
+        mandatory = nous_model_reasoning_capabilities("vendorbm-ai/trinity-large-thinking")
         assert mandatory["mandatory"] is True
 
     def test_catalog_read_sends_user_agent(self, cold_cache, monkeypatch):
@@ -77,7 +77,7 @@ class TestNousModelReasoningCapabilities:
             return _mock_response(_CATALOG)
 
         monkeypatch.setattr(cold_cache, "_urlopen_model_catalog_request", _capture)
-        nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro", allow_fetch=True)
+        nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro", allow_fetch=True)
 
         # urllib title-cases header names.
         assert seen[0].get_header("User-agent")
@@ -118,7 +118,7 @@ class TestNousModelReasoningCapabilities:
             raise AssertionError("hot path must not fetch")
 
         monkeypatch.setattr(cold_cache, "_urlopen_model_catalog_request", _boom)
-        assert nous_model_reasoning_capabilities("deepseek/deepseek-v4-pro") is None
+        assert nous_model_reasoning_capabilities("vendorad/vendorad-v4-pro") is None
 
     def test_unreachable_catalog_rate_limits_refetch(self, cold_cache, monkeypatch):
         from hermes_cli.models_reasoning_caps import nous_model_reasoning_capabilities
@@ -135,17 +135,17 @@ class TestNousModelReasoningCapabilities:
         # Second call inside the failure TTL must not re-fetch.
         assert calls["n"] == 1
 
-    def test_openrouter_cache_is_independent(self, cold_cache, monkeypatch):
-        """Two catalogs, two caches — a Portal fetch must not answer for OpenRouter."""
-        from hermes_cli.models_reasoning_caps import nous_model_reasoning_capabilities, openrouter_model_reasoning_capabilities
+    def test_vendorc_cache_is_independent(self, cold_cache, monkeypatch):
+        """Two catalogs, two caches — a Portal fetch must not answer for Vendorc."""
+        from hermes_cli.models_reasoning_caps import nous_model_reasoning_capabilities, vendorc_model_reasoning_capabilities
 
-        monkeypatch.setattr(cold_cache, "_openrouter_reasoning_caps_cache", None)
-        monkeypatch.setattr(cold_cache, "_openrouter_reasoning_caps_failed_at", None)
+        monkeypatch.setattr(cold_cache, "_vendorc_reasoning_caps_cache", None)
+        monkeypatch.setattr(cold_cache, "_vendorc_reasoning_caps_failed_at", None)
         monkeypatch.setattr(
             cold_cache, "_urlopen_model_catalog_request",
             lambda req, *, timeout: _mock_response(_CATALOG),
         )
         assert nous_model_reasoning_capabilities(
-            "deepseek/deepseek-v4-pro", allow_fetch=True
+            "vendorad/vendorad-v4-pro", allow_fetch=True
         ) is not None
-        assert openrouter_model_reasoning_capabilities("deepseek/deepseek-v4-pro") is None
+        assert vendorc_model_reasoning_capabilities("vendorad/vendorad-v4-pro") is None

@@ -516,11 +516,11 @@ def test_install_notice_and_repin_delta_name_the_oauth_entry(idp, tmp_path):
 
 def test_the_notice_command_finds_a_plugin_whose_name_differs_from_its_directory(idp, api):
     allowed, _ = api
-    plugin = _plugin("voice-dir", oauth=[_entry(idp)], display="gemini-voice")
+    plugin = _plugin("voice-dir", oauth=[_entry(idp)], display="vendord-voice")
     manifest = json.loads((_home() / "plugins" / "voice-dir" / "plugin.yaml").read_text(encoding="utf-8-sig"))
-    assert "hermes auth add gemini-voice:google" in ppr.requires_auth_notice(manifest)
+    assert "hermes auth add vendord-voice:google" in ppr.requires_auth_notice(manifest)
 
-    assert _auth("add", "gemini-voice:google") is True
+    assert _auth("add", "vendord-voice:google") is True
     assert _grant("voice-dir:google")["refresh_token"] in idp.refresh_tokens
     assert plugin.call("google", allowed.url).status == 200
 
@@ -609,9 +609,9 @@ def test_revoked_grant_keeps_no_tokens_and_uninstall_drops_the_grant(idp, api):
     manifest.write_text(good, encoding="utf-8")
 
     # Uninstall drops the grant, also when the manifest name differs from the directory it is stored under.
-    _plugin("voice-dir", oauth=[_entry(idp)], display="gemini-voice")
-    assert _auth("add", "gemini-voice:google") is True and _grant("voice-dir:google")
-    _remove_user_plugin(_home() / "plugins", "gemini-voice", _home() / "plugins" / "voice-dir")
+    _plugin("voice-dir", oauth=[_entry(idp)], display="vendord-voice")
+    assert _auth("add", "vendord-voice:google") is True and _grant("voice-dir:google")
+    _remove_user_plugin(_home() / "plugins", "vendord-voice", _home() / "plugins" / "voice-dir")
     assert _grant("voice-dir:google") is None  # a later plugin under that key does not inherit the sign-in
 
 

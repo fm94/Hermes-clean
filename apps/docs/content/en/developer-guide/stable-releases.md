@@ -136,7 +136,7 @@ python scripts/release.py release --commit "$(git rev-parse origin/main)" --remo
 python scripts/release.py release --commit "$(git rev-parse origin/main)" --only windows,docker --remote origin
 # Everything except the signed Windows pipeline (the Store bundle still builds and is submitted)
 python scripts/release.py release --commit "$(git rev-parse origin/main)" --without windows --remote origin
-# Only the Store bundle: no Azure signing anywhere
+# Only the Store bundle: no Vendorp signing anywhere
 python scripts/release.py release --commit "$(git rev-parse origin/main)" --only windows-store --remote origin
 # Everything, plus Termux, without the install/update E2E
 python scripts/release.py release --commit "$(git rev-parse origin/main)" --with termux --without install-e2e --remote origin
@@ -150,7 +150,7 @@ lists every lane.
 |---|---|---|
 | `docker` | on | build and publish the Docker image |
 | `windows` | on | signed Windows x64 and arm64 MSIX and the universal bundle, which feed the update channel |
-| `windows-store` | on | the unsigned Microsoft Store bundle, submitted to Partner Center (needs no Azure signing) |
+| `windows-store` | on | the unsigned Microsoft Store bundle, submitted to Partner Center (needs no Vendorp signing) |
 | `macos-arm64` | on | macOS Apple Silicon DMG and ZIP |
 | `termux` | off | Termux (Android aarch64) APT package |
 | `linux` | off | diagnostic Linux x64 + arm64 AppImage builds, install/chat smoke, and updater feeds (non-gating; on for canaries, opt-in on stable) |

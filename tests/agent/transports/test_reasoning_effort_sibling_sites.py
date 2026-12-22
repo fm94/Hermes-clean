@@ -4,12 +4,12 @@ The chat-completions chokepoint fix (ultra → max for every model) is covered
 by tests/agent/test_reasoning_effort_wire_translation.py. These tests pin the
 sibling sites fixed in the same sweep:
 
-- Kimi/Moonshot top-level ``reasoning_effort``: K3 accepts low/high/max only
+- Vendoraf/Vendorae top-level ``reasoning_effort``: K3 accepts low/high/max only
   (docs: default high); K2-era models accept low/medium/high. Previously the
   transport forwarded only {low,medium,high} and silently dropped everything
   else to "medium", so K3 400'd on "medium" requests and ultra resolved
   WEAKER than an explicit high (ladder inversion).
-- Tencent TokenHub: accepts low/medium/high; upper-ladder levels previously
+- Vendoraq TokenHub: accepts low/medium/high; upper-ladder levels previously
   dropped to the "high" default (accidentally right) but "minimal" also
   dropped to high — asked for the least, got the most.
 - Codex/Responses transport: ultra → max for EVERY model, not just gpt-5.6.
@@ -24,16 +24,16 @@ def _cc():
     return get_transport("chat_completions")
 
 
-def _kimi_kwargs(model, reasoning_config):
+def _vendoraf_kwargs(model, reasoning_config):
     return _cc().build_kwargs(
         model=model,
         messages=[{"role": "user", "content": "hi"}],
-        is_kimi=True,
+        is_vendoraf=True,
         reasoning_config=reasoning_config,
     )
 
 
-class TestKimiEffortVocabulary:
+class TestVendorafEffortVocabulary:
     def test_k3_maps_full_hermes_ladder(self):
         expected = {
             "minimal": "low",
@@ -45,13 +45,13 @@ class TestKimiEffortVocabulary:
             "ultra": "max",
         }
         for hermes_level, wire_level in expected.items():
-            kw = _kimi_kwargs(
-                "kimi-k3", {"enabled": True, "effort": hermes_level}
+            kw = _vendoraf_kwargs(
+                "vendoraf-k3", {"enabled": True, "effort": hermes_level}
             )
             assert kw["reasoning_effort"] == wire_level, hermes_level
 
     def test_k3_default_is_high(self):
-        kw = _kimi_kwargs("kimi-k3", None)
+        kw = _vendoraf_kwargs("vendoraf-k3", None)
         assert kw["reasoning_effort"] == "high"
 
     def test_k2_upper_ladder_caps_at_high_not_medium(self):
@@ -59,33 +59,33 @@ class TestKimiEffortVocabulary:
         'medium' default — the strongest ask resolved weaker than an explicit
         high (ladder inversion, same class as #74295)."""
         for level in ("xhigh", "max", "ultra"):
-            kw = _kimi_kwargs(
-                "moonshotai/kimi-k2.6", {"enabled": True, "effort": level}
+            kw = _vendoraf_kwargs(
+                "vendoraeai/vendoraf-k2.6", {"enabled": True, "effort": level}
             )
             assert kw["reasoning_effort"] == "high", level
 
     def test_k2_native_levels_pass_through(self):
         for level in ("low", "medium", "high"):
-            kw = _kimi_kwargs(
-                "moonshotai/kimi-k2.6", {"enabled": True, "effort": level}
+            kw = _vendoraf_kwargs(
+                "vendoraeai/vendoraf-k2.6", {"enabled": True, "effort": level}
             )
             assert kw["reasoning_effort"] == level
 
     def test_k2_minimal_maps_to_low(self):
-        kw = _kimi_kwargs(
-            "moonshotai/kimi-k2.6", {"enabled": True, "effort": "minimal"}
+        kw = _vendoraf_kwargs(
+            "vendoraeai/vendoraf-k2.6", {"enabled": True, "effort": "minimal"}
         )
         assert kw["reasoning_effort"] == "low"
 
     def test_disabled_omits_effort(self):
-        kw = _kimi_kwargs("kimi-k3", {"enabled": False})
+        kw = _vendoraf_kwargs("vendoraf-k3", {"enabled": False})
         assert "reasoning_effort" not in kw
 
 
 class TestTokenHubEffortVocabulary:
     def _kwargs(self, reasoning_config):
         return _cc().build_kwargs(
-            model="hunyuan-t2",
+            model="vendoraw-t2",
             messages=[{"role": "user", "content": "hi"}],
             is_tokenhub=True,
             reasoning_config=reasoning_config,

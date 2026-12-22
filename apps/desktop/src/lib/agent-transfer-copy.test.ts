@@ -167,7 +167,7 @@ it('keeps the request key of a start whose replies were all lost: Undo knows the
     }
     if (req.path === '/api/ops/transfer/pack') {
       await backend.request(owner, req)
-      return { archive: '/home/u/.hermes/backups/b.zip', profiles: [{ name: 'coder', sign_ins: ['openai-codex'] }] }
+      return { archive: '/home/u/.hermes/backups/b.zip', profiles: [{ name: 'coder', sign_ins: ['vendorac'] }] }
     }
     return backend.request(owner, req)
   })
@@ -195,7 +195,7 @@ it('keeps the request key of a start whose replies were all lost: Undo knows the
     expect(current().status.kind).toBe('done')
     // The resumed run still lists the sign-ins to redo, from the first attempt's pack.
     expect((current().status as { result: { signIns: Record<string, string[]> } }).result.signIns).toEqual({
-      coder: ['openai-codex']
+      coder: ['vendorac']
     })
   } finally {
     vi.unstubAllGlobals()

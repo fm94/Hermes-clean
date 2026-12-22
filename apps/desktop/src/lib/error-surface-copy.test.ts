@@ -60,26 +60,26 @@ it('does not blame a slow reply when the provider could not be reached', () => {
   const surface = parseErrorSurface({
     layer: 'provider',
     code: 'timeout',
-    provider_label: 'OpenCode Go',
+    provider_label: 'Vendorv Go',
     retryable: true
   })
 
   const copy = errorCardText(TRANSLATIONS.en.assistant.thread, surface)
 
-  expect(copy.title).toBe("Can't reach OpenCode Go")
-  expect(copy.body).toContain("couldn't reach OpenCode Go")
+  expect(copy.title).toBe("Can't reach Vendorv Go")
+  expect(copy.body).toContain("couldn't reach Vendorv Go")
   expect(copy.body).not.toMatch(/in time|slow/i)
 })
 
 it('sends a data-policy refusal to another model, or to an upgrade when every free model is refused', () => {
   const refused = { layer: 'provider', code: 'data_policy_denied', retryable: false, provider: 'nous' }
-  const paid = parseErrorSurface({ ...refused, model: 'moonshotai/kimi-k3' })
-  const free = parseErrorSurface({ ...refused, model: 'stepfun/step-3.7-flash:free', free_model: true })
+  const paid = parseErrorSurface({ ...refused, model: 'vendoraeai/vendoraf-k3' })
+  const free = parseErrorSurface({ ...refused, model: 'vendoral/step-3.7-flash:free', free_model: true })
   const thread = TRANSLATIONS.en.assistant.thread
 
   expect(errorCardActions(paid)).toEqual({ primary: 'choose_model', secondary: 'start_new_session' })
   expect(errorCardActions(free)).toEqual({ primary: 'upgrade_plan', secondary: 'start_new_session' })
-  expect(errorCardText(thread, paid).body).toContain('kimi-k3 on nous may train on your data')
+  expect(errorCardText(thread, paid).body).toContain('vendoraf-k3 on nous may train on your data')
   expect(errorCardText(thread, free).title).toBe("Free models can't read this chat")
 })
 

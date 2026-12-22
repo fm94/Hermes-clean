@@ -102,7 +102,7 @@ def portal(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", PORTAL)
     monkeypatch.setenv("HERMES_ANON_API_SECRET", "test-secret")
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-store"))
-    for var in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "NOUS_API_KEY"):
+    for var in ("VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY", "NOUS_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     from hermes_cli import auth_nous
 
@@ -201,7 +201,7 @@ class TestUpgrade:
         assert len(portal.claims) == 1
 
 
-FREE_PICK = "upstage/solar-pro4:free"
+FREE_PICK = "vendort/solar-pro4:free"
 
 
 @pytest.fixture
@@ -244,7 +244,7 @@ class TestSignInCompletionSettlesTheModel:
 
     def test_config_on_the_users_own_model_is_left_alone(self, portal, free_account, capsys):
         anon_auth.ensure_portal_identity(explicit=True)
-        own = {"provider": "openrouter", "default": "anthropic/claude-sonnet-4"}
+        own = {"provider": "vendorc", "default": "vendora/vendorb-sonnet-4"}
         _write_model_config(own)
         assert anon_auth.upgrade_guest(_args()) == 0
         assert {k: _model_config().get(k) for k in own} == own

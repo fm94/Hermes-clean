@@ -34,11 +34,11 @@ it('keeps the card while the session still runs on the route that failed, and re
   // Same route: the card is the way forward.
   expect(retireSupersededErrorCards(messages, { model: 'gpt-astra', provider: 'openai-api' })).toBe(messages)
   // Same model on another provider (the subscription route), or another model: the card is history.
-  expect(cards(retireSupersededErrorCards(messages, { model: 'gpt-astra', provider: 'openai-codex' }))).toEqual([])
+  expect(cards(retireSupersededErrorCards(messages, { model: 'gpt-astra', provider: 'vendorac' }))).toEqual([])
   expect(cards(retireSupersededErrorCards(messages, { model: 'other', provider: 'openai-api' }))).toEqual([])
   // A failure that is not the provider's (the disk filled) stays: another route fixes nothing.
   const disk = [user('u1', 1), failed('a1', { ...keyRejected, code: 'disk_full', layer: 'disk' })]
-  expect(retireSupersededErrorCards(disk, { model: 'other', provider: 'openai-codex' })).toBe(disk)
+  expect(retireSupersededErrorCards(disk, { model: 'other', provider: 'vendorac' })).toBe(disk)
   // Bare `custom` names no route (the session reports the named endpoint), so only the model decides.
   const custom = [user('u1', 1), failed('a1', { ...keyRejected, provider: 'custom' })]
   expect(retireSupersededErrorCards(custom, { model: 'gpt-astra', provider: 'custom:mock' })).toBe(custom)
@@ -102,8 +102,8 @@ it('over every page of every transcript, a card retires on its own route only wh
 })
 
 it('turns a card a later reply got past into a resolved history line, and keeps any card after the newest reply live', () => {
-  const route = { model: 'gpt-astra', provider: 'openai-codex' }
-  const busy: ErrorSurface = { code: 'rate_limit', layer: 'provider', provider: 'openai-codex', retryable: true }
+  const route = { model: 'gpt-astra', provider: 'vendorac' }
+  const busy: ErrorSurface = { code: 'rate_limit', layer: 'provider', provider: 'vendorac', retryable: true }
   // The same turn recovered (or a hidden wake answered) after the limit: no later visible prompt.
   const recovered = [user('u1', 1), failed('a1', busy), reply('a2')]
   const painted = retireSupersededErrorCards(recovered, route)

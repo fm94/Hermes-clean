@@ -78,7 +78,7 @@ describe('KeysSettings', () => {
   it('lists tools and excludes settings / channel-managed credentials', async () => {
     getEnvVars.mockResolvedValue({
       BRAVE_SEARCH_API_KEY: envVar('tool', { description: 'Search the web with Brave.' }),
-      FIRECRAWL_API_KEY: envVar('tool', { description: 'Crawl and extract websites.' }),
+      VENDORAA_API_KEY: envVar('tool', { description: 'Crawl and extract websites.' }),
       GATEWAY_PROXY: envVar('setting', { description: 'Gateway reverse proxy.' }),
       TELEGRAM_BOT_TOKEN: envVar('messaging', {
         channel_managed: true,
@@ -89,7 +89,7 @@ describe('KeysSettings', () => {
     await renderKeysSettings('tools')
 
     expect(screen.getByText('BRAVE SEARCH')).toBeTruthy()
-    expect(screen.getByText('FIRECRAWL')).toBeTruthy()
+    expect(screen.getByText('VENDORAA')).toBeTruthy()
     expect(screen.queryByText('GATEWAY PROXY')).toBeNull()
     expect(screen.queryByText('TELEGRAM BOT')).toBeNull()
     expect(screen.queryByRole('combobox')).toBeNull()
@@ -117,13 +117,13 @@ describe('KeysSettings', () => {
   it('expands and highlights a deep-linked credential card', async () => {
     getEnvVars.mockResolvedValue({
       BRAVE_SEARCH_API_KEY: envVar('tool', { description: 'Search the web with Brave.' }),
-      FIRECRAWL_API_KEY: envVar('tool', { description: 'Crawl and extract websites.' })
+      VENDORAA_API_KEY: envVar('tool', { description: 'Crawl and extract websites.' })
     })
 
     render(
       <MemoryRouter initialEntries={['/settings?tab=keys']}>
         <KeysSettings view="tools" />
-        <DeepLinkButton target="FIRECRAWL_API_KEY" />
+        <DeepLinkButton target="VENDORAA_API_KEY" />
       </MemoryRouter>
     )
 
@@ -131,7 +131,7 @@ describe('KeysSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open key' }))
 
     await waitFor(() => {
-      const target = globalThis.document.getElementById('credential-key-FIRECRAWL_API_KEY')
+      const target = globalThis.document.getElementById('credential-key-VENDORAA_API_KEY')
       expect(target?.classList).toContain('setting-field-highlight')
     })
     expect(screen.getByText('Crawl and extract websites.')).toBeTruthy()

@@ -17,9 +17,9 @@ def _make_agent(skip_background_review: bool = False) -> AIAgent:
     """Construct a minimally-configured AIAgent for unit testing."""
     return AIAgent(
         model="openai/gpt-4o-mini",
-        provider="openrouter",
+        provider="vendorc",
         api_key="sk-dummy",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

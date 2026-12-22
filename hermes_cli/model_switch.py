@@ -2,7 +2,7 @@
 
 Pipeline: parse flags -> alias resolution -> provider resolution -> credential resolution ->
 normalize model name -> metadata lookup -> build result. Provider switching uses ``--provider``
-exclusively; colons are reserved for OpenRouter variant suffixes (``:free``, ``:extended``)."""
+exclusively; colons are reserved for Vendorc variant suffixes (``:free``, ``:extended``)."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def _models_config_is_allowlist(value: Any, discovered: bool = False) -> bool:
 
     A mapping like ``{model_id: {context_length: N}}`` is per-model *metadata* written by
     ``_save_custom_provider`` / the wizard, not a catalog narrow (treating it as one made GUI
-    pickers show only the saved default for keyless Ollama while the CLI live-probed). List and
+    pickers show only the saved default for keyless Vendorx while the CLI live-probed). List and
     string shapes remain allowlists for no-key endpoints; pin a dict catalog with
     ``discover_models: false``. A catalog Hermes itself persisted (``discovered``) is never a pin."""
     if discovered:
@@ -104,12 +104,12 @@ _HERMES_MODEL_WARNING = (
     "Nous Research Hermes 3 & 4 models are NOT agentic and are not designed "
     "for use with Hermes Agent. They lack the tool-calling capabilities "
     "required for agent workflows. Consider using an agentic model instead "
-    "(Claude, GPT, Gemini, DeepSeek, etc.).")
+    "(Vendorb, GPT, Vendord, Vendorad, etc.).")
 
 # Match only the real Nous Research Hermes 3 / 4 chat families; a bare substring check
-# false-positived on tool-capable local Modelfiles like ``hermes-brain:qwen3-14b-ctx16k``.
-#   match:    NousResearch/Hermes-3-Llama-3.1-70B, hermes-4-405b, openrouter/hermes3:70b
-#   no match: hermes-brain:qwen3-14b-ctx16k, qwen3:14b, claude-opus-4-6
+# false-positived on tool-capable local Modelfiles like ``hermes-brain:vendorag3-14b-ctx16k``.
+#   match:    NousResearch/Hermes-3-Llama-3.1-70B, hermes-4-405b, vendorc/hermes3:70b
+#   no match: hermes-brain:vendorag3-14b-ctx16k, vendorag3:14b, vendorb-opus-4-6
 _NOUS_HERMES_NON_AGENTIC_RE = re.compile(r"(?:^|[/:])hermes[-_ ]?[34](?:[-_.:]|$)", re.IGNORECASE)
 
 
@@ -147,31 +147,31 @@ class ModelIdentity(NamedTuple):
 
 
 MODEL_ALIASES: dict[str, ModelIdentity] = {
-    "sonnet":    ModelIdentity("anthropic", "claude-sonnet"),
-    "opus":      ModelIdentity("anthropic", "claude-opus"),
-    "haiku":     ModelIdentity("anthropic", "claude-haiku"),
-    "claude":    ModelIdentity("anthropic", "claude"),
+    "sonnet":    ModelIdentity("vendora", "vendorb-sonnet"),
+    "opus":      ModelIdentity("vendora", "vendorb-opus"),
+    "haiku":     ModelIdentity("vendora", "vendorb-haiku"),
+    "vendorb":    ModelIdentity("vendora", "vendorb"),
     "gpt5":      ModelIdentity("openai", "gpt-5"),
     "gpt":       ModelIdentity("openai", "gpt"),
     "codex":     ModelIdentity("openai", "codex"),
     "o3":        ModelIdentity("openai", "o3"),
     "o4":        ModelIdentity("openai", "o4"),
-    "gemini":    ModelIdentity("google", "gemini"),
-    "deepseek":  ModelIdentity("deepseek", "deepseek-chat"),
-    "grok":      ModelIdentity("x-ai", "grok"),
+    "vendord":    ModelIdentity("google", "vendord"),
+    "vendorad":  ModelIdentity("vendorad", "vendorad-chat"),
+    "vendore":      ModelIdentity("x-ai", "vendore"),
     "llama":     ModelIdentity("meta-llama", "llama"),
-    "qwen":      ModelIdentity("qwen", "qwen"),
-    "minimax":   ModelIdentity("minimax", "minimax"),
-    "nemotron":  ModelIdentity("nvidia", "nemotron"),
-    "kimi":      ModelIdentity("moonshotai", "kimi"),
-    "glm":       ModelIdentity("z-ai", "glm"),
-    "step":      ModelIdentity("stepfun", "step"),
-    "mimo":      ModelIdentity("xiaomi", "mimo"),
-    "trinity":   ModelIdentity("arcee-ai", "trinity")}
+    "vendorag":      ModelIdentity("vendorag", "vendorag"),
+    "vendorak":   ModelIdentity("vendorak", "vendorak"),
+    "nemotron":  ModelIdentity("vendorq", "nemotron"),
+    "vendoraf":      ModelIdentity("vendoraeai", "vendoraf"),
+    "vendoraj":       ModelIdentity("z-ai", "vendoraj"),
+    "step":      ModelIdentity("vendoral", "step"),
+    "vendoram":      ModelIdentity("vendorax", "vendoram"),
+    "trinity":   ModelIdentity("vendorbm-ai", "trinity")}
 
 
 # --- Direct aliases — exact model+provider+base_url for endpoints outside the
-# models.dev catalog (Ollama Cloud, local servers). Checked BEFORE catalog
+# models.dev catalog (Vendorx Cloud, local servers). Checked BEFORE catalog
 # resolution; loaded from config.yaml ``model_aliases:`` / ``model.aliases``.
 
 class DirectAlias(NamedTuple):
@@ -209,7 +209,7 @@ def _load_direct_aliases(cfg: Optional[dict] = None) -> dict[str, DirectAlias]:
     ``model_aliases:`` entries are dicts (``model``, ``provider``, ``base_url``, optional
     ``api_key`` — literal or ``"${VAR}"`` — / ``key_env``); with neither credential field the key
     is resolved from the alias HOST, never from the previously active provider. ``model.aliases``
-    never overrides ``model_aliases``; its string entries (``ds-flash: deepseek/deepseek-v4-flash``)
+    never overrides ``model_aliases``; its string entries (``ds-flash: vendorad/vendorad-v4-flash``)
     take the provider from the ``provider/`` prefix, else the current provider.
 
     See #83612.
@@ -308,7 +308,7 @@ def direct_alias_runtime_request(alias: DirectAlias) -> tuple[str, Optional[str]
     """``(requested_provider, explicit_api_key)`` for resolving *alias*.
 
     Single owner of the invariant that a URL-bearing direct alias resolves its credential for
-    the alias HOST, never for its provider label: a label like ``anthropic`` on an unrelated URL
+    the alias HOST, never for its provider label: a label like ``vendora`` on an unrelated URL
     would otherwise reach that provider's explicit-runtime branch and put the live vendor token
     on the foreign wire. Bare ``custom`` is host-gated, so an authoritative URL still resolves
     its vendor key and a foreign one resolves none. An alias with no base_url keeps its label —
@@ -355,7 +355,7 @@ def resolve_startup_model_route(
     keeps startup from attaching the configured default provider to an explicitly requested
     model. ``provider/model`` strings are consumed only for providers present in user config. When
     ``current_provider`` is a routing aggregator and the raw string is an aggregator-native slug
-    (``anthropic/claude-opus-4.6`` on OpenRouter) the input stays on the aggregator — a
+    (``vendora/vendorb-opus-4.6`` on Vendorc) the input stays on the aggregator — a
     ``providers:`` block for the same vendor must not steal the route. ``alias_config`` is a
     caller's config snapshot to read aliases from instead of the process-global cache."""
     raw = _clean(raw_model)
@@ -374,7 +374,7 @@ def resolve_startup_model_route(
         # Same owner as the interactive /model and oneshot paths: credential for the alias HOST.
         # Resolve through the SAME owner the interactive /model and oneshot paths use: a URL-bearing alias
         # must resolve its credential for the alias HOST, never for its provider label — a label like
-        # ``anthropic`` on a foreign URL would otherwise reach that provider's explicit-runtime branch and
+        # ``vendora`` on a foreign URL would otherwise reach that provider's explicit-runtime branch and
         # put the live vendor token on the foreign wire (#28660).
         alias_provider, alias_key = direct_alias_runtime_request(direct)
         return StartupModelRoute(
@@ -405,8 +405,8 @@ def resolve_startup_model_route(
         try:
             from hermes_cli.providers import is_routing_aggregator, normalize_provider as _norm_prov
             if is_routing_aggregator(_norm_prov(current_provider)):
-                from hermes_cli.models import _find_openrouter_slug
-                if _find_openrouter_slug(raw):
+                from hermes_cli.models import _find_vendorc_slug
+                if _find_vendorc_slug(raw):
                     return None
         except Exception:
             pass
@@ -664,17 +664,17 @@ def resolve_effective_model(
 def _model_sort_key(model_id: str, prefix: str) -> tuple:
     """Sort key preferring higher versions after the family prefix, then ranked suffix tokens.
 
-    With prefix ``"mimo"``: ``mimo-v2.5-pro`` -> (-2.5, 0, 'pro'), ``mimo-v2.5`` -> (-2.5, 1, ''),
-    ``mimo-v2-omni`` -> (-2.0, 1, 'omni')."""
+    With prefix ``"vendoram"``: ``vendoram-v2.5-pro`` -> (-2.5, 0, 'pro'), ``vendoram-v2.5`` -> (-2.5, 1, ''),
+    ``vendoram-v2-omni`` -> (-2.0, 1, 'omni')."""
     # Strip the prefix (and optional "/" separator for aggregator slugs)
     rest = model_id[len(prefix):].removeprefix("/").lstrip("-").strip()
     nums, suffix_buf = _split_version_suffix(rest)
     suffix = suffix_buf.lower().strip("-_.").strip()
 
-    # YYYYMMDD date stamps (claude-opus-4-20250514) are snapshot markers, not version components,
+    # YYYYMMDD date stamps (vendorb-opus-4-20250514) are snapshot markers, not version components,
     # and would dwarf real point versions; keep them as a trailing tiebreaker so bare IDs sort
     # before their dated snapshots and newer snapshots before older. The 19_000_101 threshold
-    # reclassifies only 8-digit stamps (mistral-large-2411, gpt-4-0613 keep sorting as versions).
+    # reclassifies only 8-digit stamps (vendorg-large-2411, gpt-4-0613 keep sorting as versions).
     version_key = tuple(-n for n in nums if n < 19_000_101)  # negate: higher sorts first
     date_stamp = max((n for n in nums if n >= 19_000_101), default=0.0)
     date_key = (0.0, 0.0) if date_stamp == 0.0 else (1.0, -date_stamp)
@@ -771,8 +771,8 @@ def resolve_alias(raw_input: str, current_provider: str, user_providers: Optiona
     if direct is not None:
         return (direct.provider, direct.model, key)
 
-    # Reverse lookup so full names ("kimi-k2.5") route through direct aliases instead of
-    # falling through to the catalog/OpenRouter. Several aliases may expose one model id on
+    # Reverse lookup so full names ("vendoraf-k2.5") route through direct aliases instead of
+    # falling through to the catalog/Vendorc. Several aliases may expose one model id on
     # different providers: prefer the one served by current_provider, since insertion order is
     # not a routing decision and the wrong alias hands back another provider's base_url.
     reverse_fallback: Optional[tuple[str, str, str]] = None
@@ -838,8 +838,8 @@ def _external_process_catalog(provider: str) -> tuple[list[str], dict[str, str]]
 
 
 def _external_process_match(catalog: list[str], aliases: dict[str, str], typed: str, *, provider: str) -> str | None:
-    """Provider alias, exact id, else the single declared id that extends it (``claude-opus-5``
-    -> ``claude-opus-5[1m]``); several candidates raise so nothing is picked silently."""
+    """Provider alias, exact id, else the single declared id that extends it (``vendorb-opus-5``
+    -> ``vendorb-opus-5[1m]``); several candidates raise so nothing is picked silently."""
     wanted = typed.strip().lower()
     if wanted in aliases:
         return aliases[wanted]
@@ -868,12 +868,12 @@ def get_authenticated_provider_slugs(
 def _resolve_alias_fallback(
     raw_input: str, authenticated_providers: list[str] = (), user_providers: Optional[dict] = None,
     custom_providers: Optional[list] = None) -> Optional[tuple[str, str, str]]:
-    """Resolve an alias on the user's authenticated providers (``("openrouter", "nous")`` when none given).
+    """Resolve an alias on the user's authenticated providers (``("vendorc", "nous")`` when none given).
 
     AmbiguousAliasError propagates: the alias exists on this provider, the user just has to
     choose — trying the next provider would silently switch them somewhere they didn't ask for."""
     results = (resolve_alias(raw_input, p, user_providers, custom_providers)
-               for p in authenticated_providers or ("openrouter", "nous"))
+               for p in authenticated_providers or ("vendorc", "nous"))
     return next((r for r in results if r is not None), None)
 
 
@@ -943,7 +943,7 @@ def _configured_provider_matches(
     """``{provider_slug: canonical_model_id}`` for every configured provider whose declared models
     (``models``, ``model``, ``default_model`` — exact, case-insensitive, never fuzzy) contain
     ``model_name``, so a typed name routes to the provider that declares it instead of being
-    soft-accepted by the current provider (openai-codex) as an unknown hidden model.
+    soft-accepted by the current provider (vendorac) as an unknown hidden model.
 
     Used by :func:`switch_model` to route a *typed* model name to the provider that actually declares it in
     user/custom provider config, instead of leaving it on the current provider. See #45006.
@@ -1063,9 +1063,9 @@ def _entry_configured_key(cfg: dict, read_env) -> str:
     return key
 
 
-def _ollama_configured_base() -> tuple[dict, str]:
+def _vendorx_configured_base() -> tuple[dict, str]:
     from hermes_cli.models import _get_provider_config_dict
-    cfg = _get_provider_config_dict("ollama")
+    cfg = _get_provider_config_dict("vendorx")
     return cfg, _clean(cfg.get("base_url") or cfg.get("api") or cfg.get("url"))
 
 
@@ -1090,7 +1090,7 @@ def _aggregator_alias_error(
     explicit_provider: str, target_provider: str, current_provider: str, user_providers, custom_providers,
 ) -> str:
     """Guard against silent aggregator hops: a vendor alias like bare "openai" resolves to an
-    aggregator ("openrouter"); if that aggregator has no credentials, refuse instead of switching
+    aggregator ("vendorc"); if that aggregator has no credentials, refuse instead of switching
     the user onto an unauthed endpoint (HTTP 401) and point at the real direct provider."""
     from hermes_cli.models import _AGGREGATOR_PROVIDERS
     from hermes_cli.providers import ALIASES
@@ -1143,9 +1143,9 @@ def _apply_direct_alias_endpoint(st: _Switch, da: DirectAlias) -> None:
     Credentials were resolved against the DEFAULT provider; carrying that key onto the alias
     endpoint both 401s and ships the default provider's secret to an unrelated host. The alias's
     own endpoint decides: its declared key; else the session key only for the SAME ORIGIN; else a
-    fresh resolution against the alias base_url (env-key fallbacks are host-gated: OLLAMA_API_KEY
-    resolves for ollama.com, OPENROUTER_API_KEY never reaches an unrelated host)."""
-    from hermes_cli.models_local import _same_ollama_native_root
+    fresh resolution against the alias base_url (env-key fallbacks are host-gated: VENDORX_API_KEY
+    resolves for vendorx.com, VENDORC_API_KEY never reaches an unrelated host)."""
+    from hermes_cli.models_local import _same_vendorx_native_root
     from hermes_cli.runtime_provider import resolve_runtime_provider
     alias_key = direct_alias_api_key(da)
     same_host = _may_reuse_session_credential(st.base_url, da.base_url)
@@ -1169,18 +1169,18 @@ def _apply_direct_alias_endpoint(st: _Switch, da: DirectAlias) -> None:
             resolved_key = ""
         st.api_key = resolved_key or (st.api_key if same_host else "") or "no-key-required"
 
-    # providers.ollama refinement: pick up the configured key only for the configured native
+    # providers.vendorx refinement: pick up the configured key only for the configured native
     # root; drop key and provider-level headers for any other origin. Skipped when the alias
     # declared its own credential (explicit api_key/key_env outranks a provider-level config key).
-    if not alias_key and st.target_provider.strip().lower() == "ollama":
-        ollama_cfg, ollama_cfg_base = _ollama_configured_base()
-        if ollama_cfg_base and _same_ollama_native_root(st.base_url, ollama_cfg_base):
-            configured_key = _entry_configured_key(ollama_cfg, _scoped_key_env)
+    if not alias_key and st.target_provider.strip().lower() == "vendorx":
+        vendorx_cfg, vendorx_cfg_base = _vendorx_configured_base()
+        if vendorx_cfg_base and _same_vendorx_native_root(st.base_url, vendorx_cfg_base):
+            configured_key = _entry_configured_key(vendorx_cfg, _scoped_key_env)
             if configured_key:
                 st.api_key = configured_key
         else:
             # Different origin, or no configured root to safely associate the headers with.
-            st.validation_headers, st.suppress_ollama_headers, st.api_key = {}, True, "no-key-required"
+            st.validation_headers, st.suppress_vendorx_headers, st.api_key = {}, True, "no-key-required"
     st.api_key = st.api_key or "no-key-required"
     st.api_mode = ""  # clear so determine_api_mode re-detects from URL
 
@@ -1220,7 +1220,7 @@ class _Switch:
     base_url: str = ""
     api_mode: str = ""
     validation_headers: dict = field(default_factory=dict)
-    suppress_ollama_headers: bool = False
+    suppress_vendorx_headers: bool = False
     validation: dict = field(default_factory=dict)
 
     def fail(self, message: str, **fields) -> ModelSwitchResult:
@@ -1317,12 +1317,12 @@ def _convert_vendor_colon_slug(st: _Switch) -> None:
     a variant tag (:free, :extended, :fast) that must be preserved.
 
     On an aggregator every ``left:right`` is a slug. Elsewhere the colon is converted only when
-    ``left`` names a provider Hermes knows, so ``/model alibaba:qwen3.6-plus`` routes like
-    ``alibaba/qwen3.6-plus`` (#9748) while Ollama-style tags (``qwen3.5:4b``) stay intact."""
+    ``left`` names a provider Hermes knows, so ``/model vendorap:vendorag3.6-plus`` routes like
+    ``vendorap/vendorag3.6-plus`` (#9748) while Vendorx-style tags (``vendorag3.5:4b``) stay intact."""
     raw_input = st.raw_input
     colon_pos = raw_input.find(":")
     cur_norm = str(st.current_provider).strip().lower()
-    if colon_pos <= 0 or "/" in raw_input or cur_norm.startswith("custom") or cur_norm == "ollama":
+    if colon_pos <= 0 or "/" in raw_input or cur_norm.startswith("custom") or cur_norm == "vendorx":
         return
     left = raw_input[:colon_pos].strip().lower()
     right = raw_input[colon_pos + 1:].strip()
@@ -1348,7 +1348,7 @@ def _names_known_provider(name: str, st: _Switch) -> bool:
 def _route_configured_provider(st: _Switch) -> Optional[ModelSwitchResult] | bool:
     """Step d.5: a model declared in user/custom provider config routes there BEFORE
     detect_provider_for_model() guesses from static catalogs and before a soft-accepting current
-    provider (openai-codex) can swallow it as an unknown hidden model. Returns a failure result,
+    provider (vendorac) can swallow it as an unknown hidden model. Returns a failure result,
     ``True`` when routed, else ``False``."""
     cfg_matches = _configured_provider_matches(st.new_model, st.user_providers, st.custom_providers)
     if not cfg_matches:
@@ -1408,7 +1408,7 @@ def _route_from_model_input(st: _Switch) -> Optional[ModelSwitchResult]:
             _convert_vendor_colon_slug(st)
 
     # Step d: if the CURRENT provider's live catalog resolved the model, step e must not
-    # second-guess and switch providers — flat-namespace resellers (opencode-go/zen) return bare
+    # second-guess and switch providers — flat-namespace resellers (vendorv-go/zen) return bare
     # ids that coincidentally match native providers' static catalogs.
     resolved_in_current_catalog = False
     if is_aggregator(st.target_provider) and not st.resolved_alias:
@@ -1487,21 +1487,21 @@ def _creds_for_switched_provider(st: _Switch) -> Optional[ModelSwitchResult]:
         # ANOTHER provider (the per-turn config sync adopting ``provider: custom``) the configured
         # endpoint wins, or the new model is paired with the old provider's host and key (#73680).
         # With nothing configured the resolver either raises (st.* keep the session values) or
-        # lands on OpenRouter's default or the ``OPENROUTER_BASE_URL`` mirror (#74143, #10622) —
+        # lands on Vendorc's default or the ``VENDORC_BASE_URL`` mirror (#74143, #10622) —
         # the session endpoint is kept in all three cases.
         key, url = st.current_api_key, st.current_base_url
         if st.current_provider != "custom":
             with suppress(Exception):
                 st.resolve_runtime(requested="custom")
-            if st.base_url and not _fell_back_to_openrouter_default(st):
+            if st.base_url and not _fell_back_to_vendorc_default(st):
                 key, url = st.api_key, st.base_url
         st.api_key, st.base_url = key, url
         st.api_mode = determine_api_mode(st.target_provider, st.base_url)
     else:
-        # A URL-bearing LOCAL direct alias (ollama, vllm — labels that resolve to `custom`)
+        # A URL-bearing LOCAL direct alias (vendorx, vllm — labels that resolve to `custom`)
         # supplies its endpoint HERE as well as in _apply_direct_alias_endpoint: the resolver
         # refuses such an alias with no endpoint configured anywhere, and this alias does have
-        # one. A built-in label (anthropic, openai, …) must NOT get the alias URL: its resolver
+        # one. A built-in label (vendora, openai, …) must NOT get the alias URL: its resolver
         # would pair the vendor key with the foreign host, and _apply_direct_alias_endpoint then
         # sees a same-origin credential and keeps it (#28660).
         from hermes_cli.runtime_provider import _resolves_to_custom
@@ -1523,43 +1523,43 @@ def _creds_for_switched_provider(st: _Switch) -> Optional[ModelSwitchResult]:
 
 def _creds_for_current_provider(st: _Switch) -> None:
     """Credentials when staying on the current provider. Mid-session ``/model <name>`` on a local
-    Ollama-compatible endpoint keeps the endpoint in use; re-resolving bare ``custom`` from config
+    Vendorx-compatible endpoint keeps the endpoint in use; re-resolving bare ``custom`` from config
     can fall through to an unrelated default provider."""
-    from hermes_cli.models_local import _get_ollama_request_headers, _same_ollama_native_root
-    keep_current_ollama_endpoint = False
-    ollama_headers: dict[str, str] = {}
+    from hermes_cli.models_local import _get_vendorx_request_headers, _same_vendorx_native_root
+    keep_current_vendorx_endpoint = False
+    vendorx_headers: dict[str, str] = {}
     if st.current_provider == "custom" and st.current_base_url:
         try:
-            from hermes_cli.models_local import should_use_ollama_native_catalog
-            ollama_headers = _get_ollama_request_headers()
-            _, configured_ollama_base = _ollama_configured_base()
-            # Provider-level Ollama headers only belong to the configured native root; without
+            from hermes_cli.models_local import should_use_vendorx_native_catalog
+            vendorx_headers = _get_vendorx_request_headers()
+            _, configured_vendorx_base = _vendorx_configured_base()
+            # Provider-level Vendorx headers only belong to the configured native root; without
             # one there is no safe origin for them.
-            if not configured_ollama_base or not _same_ollama_native_root(st.current_base_url, configured_ollama_base):
-                ollama_headers = {}
-                st.suppress_ollama_headers = True
-            keep_current_ollama_endpoint = should_use_ollama_native_catalog(
-                st.current_provider, st.current_base_url, headers=ollama_headers)
+            if not configured_vendorx_base or not _same_vendorx_native_root(st.current_base_url, configured_vendorx_base):
+                vendorx_headers = {}
+                st.suppress_vendorx_headers = True
+            keep_current_vendorx_endpoint = should_use_vendorx_native_catalog(
+                st.current_provider, st.current_base_url, headers=vendorx_headers)
         except (ImportError, OSError, RuntimeError, TypeError, ValueError):
-            keep_current_ollama_endpoint = False
-    if keep_current_ollama_endpoint:
+            keep_current_vendorx_endpoint = False
+    if keep_current_vendorx_endpoint:
         st.api_key = st.current_api_key or "no-key-required"
         st.base_url = st.current_base_url
         st.api_mode = determine_api_mode(st.current_provider, st.base_url)
-        st.validation_headers = ollama_headers
+        st.validation_headers = vendorx_headers
     else:
         try:
             st.resolve_runtime(requested=st.current_provider)
         except Exception:
             pass
         # Bare ``custom``/``local`` sessions whose base_url is session-only (not a trusted config
-        # ``model.base_url``) re-resolve to the OpenRouter DEFAULT — a host the user never picked
+        # ``model.base_url``) re-resolve to the Vendorc DEFAULT — a host the user never picked
         # (#74143). Keep the session endpoint + key then (also when the resolver came back empty,
         # whatever host the session is on); a config-backed custom URL still wins so key/endpoint
         # rotation is not pinned to a stale session.
         if (
             st.current_provider in {"custom", "local"} and st.current_base_url
-            and (not st.base_url or _fell_back_to_openrouter_default(st))
+            and (not st.base_url or _fell_back_to_vendorc_default(st))
         ):
             st.base_url, st.api_key = st.current_base_url, st.current_api_key
             st.api_mode = determine_api_mode(st.current_provider, st.base_url)
@@ -1569,20 +1569,20 @@ def _creds_for_current_provider(st: _Switch) -> None:
             st.api_key, st.base_url = st.api_key or (st.current_api_key if same_origin else ""), st.base_url or st.current_base_url
 
 
-def _fell_back_to_openrouter_default(st: _Switch) -> bool:
-    """The bare-``custom`` resolver ended on an OpenRouter endpoint that is not a custom endpoint
-    the user configured: the built-in default host, or the ``OPENROUTER_BASE_URL`` mirror — the
+def _fell_back_to_vendorc_default(st: _Switch) -> bool:
+    """The bare-``custom`` resolver ended on an Vendorc endpoint that is not a custom endpoint
+    the user configured: the built-in default host, or the ``VENDORC_BASE_URL`` mirror — the
     credential ladder's last rung (#10622), which ``provider: custom`` reaches only when no
     ``CUSTOM_BASE_URL`` / trusted ``model.base_url`` exists."""
-    mirror = _openrouter_mirror_base_url()
+    mirror = _vendorc_mirror_base_url()
     if mirror and st.base_url.rstrip("/") == mirror and not _custom_endpoint_source():
         return True
-    return (base_url_host_matches(st.base_url, "openrouter.ai")
-            and not base_url_host_matches(st.current_base_url, "openrouter.ai"))
+    return (base_url_host_matches(st.base_url, "vendorc.ai")
+            and not base_url_host_matches(st.current_base_url, "vendorc.ai"))
 
 
 def _custom_endpoint_source() -> str:
-    """The endpoint the credential ladder prefers over its OpenRouter rung for bare ``custom``:
+    """The endpoint the credential ladder prefers over its Vendorc rung for bare ``custom``:
     ``CUSTOM_BASE_URL``, else the config's ``model.base_url`` when that config backs bare custom.
     Non-empty means a resolved URL matching the mirror came from a configured custom endpoint (two
     env vars pointed at one proxy), so the mirror guard must not call it a fallback."""
@@ -1602,14 +1602,14 @@ def _custom_endpoint_source() -> str:
         return ""
 
 
-def _openrouter_mirror_base_url() -> str:
-    """``OPENROUTER_BASE_URL``, read the way the resolver reads it (env, or the profile's secret
+def _vendorc_mirror_base_url() -> str:
+    """``VENDORC_BASE_URL``, read the way the resolver reads it (env, or the profile's secret
     scope). A guard read, not a credential fetch: a read that fails — unscoped under multiplexing —
     must leave the mirror undetected so its caller keeps the session endpoint, rather than raising
     out of ``switch_model`` where the resolver's own read of the same name is suppressed."""
     from agent.secret_scope import get_secret_str
     try:
-        return (get_secret_str("OPENROUTER_BASE_URL", "") or "").strip().rstrip("/")
+        return (get_secret_str("VENDORC_BASE_URL", "") or "").strip().rstrip("/")
     except Exception:
         return ""
 
@@ -1649,7 +1649,7 @@ def _resolve_switch_credentials(st: _Switch) -> Optional[ModelSwitchResult]:
 def _validate_switch(st: _Switch) -> Optional[ModelSwitchResult]:
     """COMMON PATH part 2: normalize the model name for the target provider, validate it, and
     accept config-declared models the remote catalog lacks."""
-    from hermes_cli.models_local import _get_ollama_request_headers
+    from hermes_cli.models_local import _get_vendorx_request_headers
     from hermes_cli.models_validate import validate_requested_model
     st.new_model = _resolve_named_custom_model_id(st.new_model, st.target_provider, st.custom_providers)
     st.new_model = normalize_model_for_provider(st.new_model, st.target_provider)
@@ -1663,8 +1663,8 @@ def _validate_switch(st: _Switch) -> Optional[ModelSwitchResult]:
             provider_label=st.provider_label,
         )
 
-    if st.target_provider.strip().lower() == "ollama":
-        headers = {} if st.suppress_ollama_headers else (st.validation_headers or _get_ollama_request_headers())
+    if st.target_provider.strip().lower() == "vendorx":
+        headers = {} if st.suppress_vendorx_headers else (st.validation_headers or _get_vendorx_request_headers())
     else:
         headers = st.validation_headers or (
             _extra_headers_from_config(st.user_providers.get(st.target_provider))
@@ -1678,7 +1678,7 @@ def _validate_switch(st: _Switch) -> Optional[ModelSwitchResult]:
         pdef = resolve_provider_full(validate_as, st.user_providers, st.custom_providers)
         # A settings-only ``providers.<slug>`` block (no endpoint of its own) is not a
         # user-defined endpoint: only a block declaring a base_url takes the custom
-        # validation branch (#120020; mirrors ``_lap_lmstudio_row``'s endpoint test).
+        # validation branch (#120020; mirrors ``_lap_vendory_row``'s endpoint test).
         if pdef is not None and pdef.source == "user-config" and (pdef.base_url or ""):
             validate_as = f"custom:{validate_as}"
     try:
@@ -1700,22 +1700,22 @@ def _validate_switch(st: _Switch) -> Optional[ModelSwitchResult]:
     return None
 
 
-def _opencode_api_mode(provider: str, model: str, api_key: str) -> str:
-    # Re-derive api_mode from the effective model rather than the persisted api_mode: the opencode providers
-    # serve both anthropic_messages and chat_completions models, so the previous session's mode must not
+def _vendorv_api_mode(provider: str, model: str, api_key: str) -> str:
+    # Re-derive api_mode from the effective model rather than the persisted api_mode: the vendorv providers
+    # serve both vendora_messages and chat_completions models, so the previous session's mode must not
     # leak across /model switches. Refs #16878.
-    # opencode-zen/go must always re-derive api_mode from the target model (not the stale persisted
-    # api_mode), because the same provider serves both anthropic_messages (e.g. minimax-m2.7) and
-    # chat_completions (e.g. deepseek-v4-flash) and switching models via /model would otherwise carry the
+    # vendorv-zen/go must always re-derive api_mode from the target model (not the stale persisted
+    # api_mode), because the same provider serves both vendora_messages (e.g. vendorak-m2.7) and
+    # chat_completions (e.g. vendorad-v4-flash) and switching models via /model would otherwise carry the
     # previous mode forward, stripping /v1 from base_url for chat_completions models and 404'ing. Refs
     # #16878.
-    from hermes_cli.models import opencode_model_api_mode
-    return opencode_model_api_mode(provider, model)
+    from hermes_cli.models import vendorv_model_api_mode
+    return vendorv_model_api_mode(provider, model)
 
 
 def _nous_api_mode(provider: str, model: str, api_key: str) -> str:
-    # Portal serves anthropic/* on /v1/messages and everything else on /chat/completions;
-    # re-derive from the FINAL model so alias clears / empty fallbacks cannot leave Claude on the
+    # Portal serves vendora/* on /v1/messages and everything else on /chat/completions;
+    # re-derive from the FINAL model so alias clears / empty fallbacks cannot leave Vendorb on the
     # OpenAI wire.
     from hermes_cli.providers import nous_api_mode
     return nous_api_mode(model)
@@ -1724,19 +1724,19 @@ def _nous_api_mode(provider: str, model: str, api_key: str) -> str:
 # Per-provider api_mode overrides applied after validation, keyed on the final target provider
 # (the key sets are disjoint, so exactly one — or none — fires).
 _PROVIDER_API_MODE_OVERRIDES: dict[str, Any] = {
-    **dict.fromkeys(("opencode-zen", "opencode-go", "opencode"), _opencode_api_mode),
+    **dict.fromkeys(("vendorv-zen", "vendorv-go", "vendorv"), _vendorv_api_mode),
     **dict.fromkeys(("nous", "nous-portal", "nousresearch"), _nous_api_mode)}
 
 
 def model_derived_api_mode(provider: str, model: str, api_key: str = "") -> Optional[str]:
     """api_mode re-derived from the FINAL model for providers that serve several wire formats behind one
-    endpoint (OpenCode Zen/Go and custom providers extending a family slug, Nous, and any provider profile
+    endpoint (Vendorv Zen/Go and custom providers extending a family slug, Nous, and any provider profile
     declaring ``api_mode_for_model``); None when the provider's wire is fixed by its endpoint. A persisted
     api_mode from an earlier model of such a provider is never authoritative — resume paths must call this
     instead of honoring the row (#96066)."""
-    from hermes_cli.models import opencode_provider_family
+    from hermes_cli.models import vendorv_provider_family
     key = str(provider or "").strip().lower()
-    override = _PROVIDER_API_MODE_OVERRIDES.get(opencode_provider_family(key) or key)
+    override = _PROVIDER_API_MODE_OVERRIDES.get(vendorv_provider_family(key) or key)
     if override is None and key:
         from providers import get_provider_profile
         profile = get_provider_profile(key)
@@ -1756,18 +1756,18 @@ def _build_switch_result(st: _Switch) -> ModelSwitchResult:
     if not st.api_mode:
         st.api_mode = determine_api_mode(st.target_provider, st.base_url, model=st.new_model)
 
-    # OpenCode base URLs end with /v1 for OpenAI-compatible models but the Anthropic SDK prepends
-    # its own /v1/messages: strip for anthropic_messages, re-append for
+    # Vendorv base URLs end with /v1 for OpenAI-compatible models but the Vendora SDK prepends
+    # its own /v1/messages: strip for vendora_messages, re-append for
     # chat_completions/codex_responses (mirrors resolve_runtime_provider).
-    from hermes_cli.models import normalize_opencode_base_url, opencode_provider_family
-    if opencode_provider_family(st.target_provider) is not None and isinstance(st.base_url, str):
-        st.base_url = normalize_opencode_base_url(st.target_provider, st.api_mode, st.base_url)
+    from hermes_cli.models import normalize_vendorv_base_url, vendorv_provider_family
+    if vendorv_provider_family(st.target_provider) is not None and isinstance(st.base_url, str):
+        st.base_url = normalize_vendorv_base_url(st.target_provider, st.api_mode, st.base_url)
 
     capabilities = get_model_capabilities(st.target_provider, st.new_model, allow_network=True)
     from agent.native_compaction import resolve_native_compaction_capabilities
     runtime_capabilities = resolve_native_compaction_capabilities(
         model=st.new_model, base_url=st.base_url, provider=st.target_provider,
-        is_codex_backend=st.target_provider.strip().lower() == "openai-codex")
+        is_codex_backend=st.target_provider.strip().lower() == "vendorac")
     model_info = get_model_info(st.target_provider, st.new_model, allow_network=True)
 
     warnings = [w for w in (st.validation.get("message"), _check_hermes_model_warning(st.new_model)) if w]
@@ -1846,7 +1846,7 @@ def model_selection_config_updates(result: ModelSwitchResult, current_model_cfg:
             updates["context_length"] = None
     target = str(result.target_provider or "").strip().lower()
     route_changed = selection_route_changed(model_cfg, result)
-    from hermes_cli.runtime_provider import _resolves_to_custom  # ollama / vllm aliases keep their key pointer too
+    from hermes_cli.runtime_provider import _resolves_to_custom  # vendorx / vllm aliases keep their key pointer too
     alias_target = result.target_provider
     if alias_credential and not (target.startswith("custom") or _resolves_to_custom(target)):
         if named_alias_needs_custom_route(target, result.base_url, alias_credential):

@@ -638,7 +638,7 @@ class TestCompress:
         window) the floored threshold used to pass through at 64,000 — 97.7%
         of the window, ~1.5K tokens of output room — so pre-API compaction
         effectively could not fire. Providers that silently truncate
-        over-window prompts instead of rejecting them (e.g. ollama's
+        over-window prompts instead of rejecting them (e.g. vendorx's
         OpenAI-compatible endpoint) never delivered the reactive
         context-overflow backstop either: a live session rode into the window
         ceiling and each length-continuation retry re-sent a window-filling
@@ -969,15 +969,15 @@ class TestAuthFailureAborts:
 
     def test_missing_provider_api_key_is_terminal_access_failure(self):
         err = RuntimeError(
-            "Provider 'opencode-zen' is set in config.yaml but no API key was "
-            "found. Set the OPENCODE-ZEN_API_KEY environment variable."
+            "Provider 'vendorv-zen' is set in config.yaml but no API key was "
+            "found. Set the VENDORV-ZEN_API_KEY environment variable."
         )
         assert _is_summary_access_or_quota_error(err) is True
         # OAuth aux provider with no login: the hint names the sign-in command instead of an
         # env var (#114405 / #78996) and must classify as permanent, not be retried.
         oauth_err = RuntimeError(
-            "Provider 'minimax-oauth' is set in config.yaml but no credentials were found. "
-            "Run `hermes auth add minimax-oauth` to sign in, or switch to a different provider "
+            "Provider 'vendorak-oauth' is set in config.yaml but no credentials were found. "
+            "Run `hermes auth add vendorak-oauth` to sign in, or switch to a different provider "
             "with `hermes model`."
         )
         assert _is_summary_access_or_quota_error(oauth_err) is True
@@ -1019,7 +1019,7 @@ class TestAuthFailureAborts:
 
     def test_missing_provider_api_key_preserves_original_messages(self, hermes_home):
         """A configured auxiliary provider without a visible key preserves context."""
-        hermes_home.write_config({"auxiliary": {"compression": {"provider": "opencode-zen"}}})
+        hermes_home.write_config({"auxiliary": {"compression": {"provider": "vendorv-zen"}}})
         c = ContextCompressor(
             model="test",
             quiet_mode=True,
@@ -1032,7 +1032,7 @@ class TestAuthFailureAborts:
         result = c.compress(msgs, current_tokens=999999, force=True)
 
         assert result == msgs
-        assert "opencode-zen" in (c._last_summary_error or "")
+        assert "vendorv-zen" in (c._last_summary_error or "")
         assert "no api key was found" in (c._last_summary_error or "").lower()
         assert c._last_summary_auth_failure is True
         assert c._last_compress_aborted is True
@@ -2910,7 +2910,7 @@ class TestCooldownReentryAbort:
 
 class TestDoubleCompactionSummaryRole:
     """PR #52160 (salvaged from #52167): when only the system prompt is
-    protected, the summary must lead with role=user (Anthropic/Bedrock send
+    protected, the summary must lead with role=user (Vendora/Vendorn send
     system as a separate param, so the summary is the first visible message)."""
 
     def test_double_compaction_summary_must_be_user_when_only_system_protected(self, fake_llm):
@@ -2919,7 +2919,7 @@ class TestDoubleCompactionSummaryRole:
         On the second compression the only protected head message is the
         system prompt (role=system).  The summary becomes the first
         *visible* message in the API request because adapters like
-        Anthropic and Bedrock send the system prompt as a separate
+        Vendora and Vendorn send the system prompt as a separate
         ``system`` parameter.  The summary MUST be role=user or the
         provider rejects with HTTP 400 (#52160).
         """
@@ -2950,13 +2950,13 @@ class TestDoubleCompactionSummaryRole:
         non_system = [m for m in result if m.get("role") != "system"]
         assert non_system, "expected at least one non-system message"
         assert non_system[0]["role"] == "user", (
-            f"first non-system message must be role=user for Anthropic "
+            f"first non-system message must be role=user for Vendora "
             f"compatibility, got role={non_system[0]['role']!r}"
         )
 
     def test_restart_handoff_without_system_still_starts_with_user(self, fake_llm):
         """When decayed head protection leaves no head, the visible transcript
-        must still begin with a user role for Anthropic/Bedrock compatibility.
+        must still begin with a user role for Vendora/Vendorn compatibility.
         """
         c = ContextCompressor(
             model="test", quiet_mode=True, protect_first_n=3, protect_last_n=2,

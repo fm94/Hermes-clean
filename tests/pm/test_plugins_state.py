@@ -202,7 +202,7 @@ def _moved_keys():
 
 @pytest.mark.parametrize(("plugin", "key"), _moved_keys(), ids=[key for _p, key in _moved_keys()])
 def test_a_core_era_key_selects_the_catalog_copy_for_its_dependencies(homes, plugin, key):
-    """``plugins.enabled`` naming a plugin by the bundled key it had in core (``platforms/qqbot``) loads the
+    """``plugins.enabled`` naming a plugin by the bundled key it had in core (``platforms/vendorbb``) loads the
     catalog copy (``plugins_discovery.gate_manifest``), so its Python dependencies join the workspace too:
     a tree the default pass keeps for that enable is never left without them."""
     from pm.workspace import enabled_member_dirs

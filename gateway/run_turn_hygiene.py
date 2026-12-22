@@ -95,7 +95,7 @@ class GatewayTurnHygieneMixin:
 
     def _hygiene_default_settings(self):
         return self._HygieneSettings(
-            model="anthropic/claude-sonnet-4.6", threshold_pct=0.85, compression_enabled=True,
+            model="vendora/vendorb-sonnet-4.6", threshold_pct=0.85, compression_enabled=True,
             hard_msg_limit=5000, timeout_seconds=30.0, total_ceiling_seconds=600.0,
             max_turn_hold_seconds=10.0, failure_cooldown_seconds=300.0, config_context_length=None,
             provider=None, base_url=None, api_key=None, data={},

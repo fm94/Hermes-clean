@@ -13,30 +13,30 @@ from pathlib import Path
 import agent.secret_scope as ss
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
-_PLAN_URL = "https://token-plan-cn.xiaomimimo.com/v1"
+_PLAN_URL = "https://token-plan-cn.vendoraxvendoram.com/v1"
 
 
 def _profile(tmp_path: Path) -> Path:
     home = tmp_path / "profile"
     home.mkdir()
-    (home / "config.yaml").write_text(json.dumps({"model": {"provider": "xiaomi", "default": "mimo-v2.5"}}),
+    (home / "config.yaml").write_text(json.dumps({"model": {"provider": "vendorax", "default": "vendoram-v2.5"}}),
                                       encoding="utf-8")
-    (home / ".env").write_text(f"XIAOMI_API_KEY=sk-profile-key\nXIAOMI_BASE_URL={_PLAN_URL}\n", encoding="utf-8")
+    (home / ".env").write_text(f"VENDORAX_API_KEY=sk-profile-key\nVENDORAX_BASE_URL={_PLAN_URL}\n", encoding="utf-8")
     return home
 
 
 def test_multiplexed_profile_credentials_use_its_scoped_base_url(tmp_path, monkeypatch):
     from hermes_cli.auth import resolve_api_key_provider_credentials
 
-    monkeypatch.delenv("XIAOMI_API_KEY", raising=False)
-    monkeypatch.delenv("XIAOMI_BASE_URL", raising=False)
+    monkeypatch.delenv("VENDORAX_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAX_BASE_URL", raising=False)
     home = _profile(tmp_path)
     ss.set_multiplex_active(True)
     home_token = set_hermes_home_override(str(home))
     try:
         scope_token = ss.set_secret_scope(ss.build_profile_secret_scope(home))
         try:
-            creds = resolve_api_key_provider_credentials("xiaomi")
+            creds = resolve_api_key_provider_credentials("vendorax")
         finally:
             ss.reset_secret_scope(scope_token)
     finally:
@@ -48,11 +48,11 @@ def test_multiplexed_profile_credentials_use_its_scoped_base_url(tmp_path, monke
 def test_runtime_with_explicit_key_uses_dotenv_base_url(tmp_path, monkeypatch):
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
-    monkeypatch.delenv("XIAOMI_API_KEY", raising=False)
-    monkeypatch.delenv("XIAOMI_BASE_URL", raising=False)
+    monkeypatch.delenv("VENDORAX_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAX_BASE_URL", raising=False)
     home_token = set_hermes_home_override(str(_profile(tmp_path)))
     try:
-        runtime = resolve_runtime_provider(requested="xiaomi", explicit_api_key="sk-launch-key")
+        runtime = resolve_runtime_provider(requested="vendorax", explicit_api_key="sk-launch-key")
     finally:
         reset_hermes_home_override(home_token)
-    assert (runtime["provider"], runtime["base_url"]) == ("xiaomi", _PLAN_URL)
+    assert (runtime["provider"], runtime["base_url"]) == ("vendorax", _PLAN_URL)

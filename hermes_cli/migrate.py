@@ -1,8 +1,8 @@
 """CLI handlers for ``hermes migrate ...``.
 
 ``hermes migrate`` (bare) and ``hermes migrate <agent>`` move a user over from another agent through
-the agent-importers plugin; ``hermes migrate xai`` diagnoses and (with --apply) rewrites references to
-xAI models retired on May 15, 2026.
+the agent-importers plugin; ``hermes migrate vendorf`` diagnoses and (with --apply) rewrites references to
+vendorf models retired on May 15, 2026.
 """
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ from hermes_cli.config import load_config
 
 def cmd_migrate(args: Any) -> int:
     """Dispatcher for ``hermes migrate <subtype>``."""
-    if getattr(args, "migrate_type", None) == "xai":
-        return cmd_migrate_xai(args)
+    if getattr(args, "migrate_type", None) == "vendorf":
+        return cmd_migrate_vendorf(args)
     if getattr(args, "migrate_type", None) is None:
         from hermes_cli.config import get_hermes_home
         from hermes_cli.setup_agent_import import migrate_from_agents
         return migrate_from_agents(get_hermes_home())
 
-    print("usage: hermes migrate [<agent> | xai [--apply] [--no-backup]]", file=sys.stderr)
+    print("usage: hermes migrate [<agent> | vendorf [--apply] [--no-backup]]", file=sys.stderr)
     return 2
 
 
@@ -50,25 +50,25 @@ def _fail(message: str) -> int:
     return 1
 
 
-def cmd_migrate_xai(args: Any) -> int:
-    """Run xAI May-15 model migration in dry-run or apply mode."""
+def cmd_migrate_vendorf(args: Any) -> int:
+    """Run vendorf May-15 model migration in dry-run or apply mode."""
     from hermes_cli.config_backend import config_exists
-    from hermes_cli.xai_retirement import (
-        MIGRATION_GUIDE_URL, RETIREMENT_DATE, apply_migration, find_retired_xai_refs, format_issue)
+    from hermes_cli.vendorf_retirement import (
+        MIGRATION_GUIDE_URL, RETIREMENT_DATE, apply_migration, find_retired_vendorf_refs, format_issue)
 
     apply = bool(getattr(args, "apply", False))
     no_backup = bool(getattr(args, "no_backup", False))
-    issues = find_retired_xai_refs(load_config())
+    issues = find_retired_vendorf_refs(load_config())
 
     print()
-    print(color(f"◆ xAI Model Retirement Migration ({RETIREMENT_DATE})", Colors.CYAN, Colors.BOLD))
+    print(color(f"◆ vendorf Model Retirement Migration ({RETIREMENT_DATE})", Colors.CYAN, Colors.BOLD))
     print()
 
     if not issues:
-        print(f"  {color('✓', Colors.GREEN)} No retired xAI models in config — nothing to migrate.")
+        print(f"  {color('✓', Colors.GREEN)} No retired vendorf models in config — nothing to migrate.")
         return 0
 
-    print(f"  Found {len(issues)} retired xAI model reference(s):")
+    print(f"  Found {len(issues)} retired vendorf model reference(s):")
     print()
     for issue in issues:
         print(f"    {color('⚠', Colors.YELLOW)} {format_issue(issue)}")
@@ -81,7 +81,7 @@ def cmd_migrate_xai(args: Any) -> int:
     if not apply:
         print(color("Dry-run mode — no changes written.", Colors.DIM))
         print(color(
-            "Re-run with `hermes migrate xai --apply` to rewrite "
+            "Re-run with `hermes migrate vendorf --apply` to rewrite "
             f"{config_path} in-place (backup created automatically).",
             Colors.DIM))
         return 0
@@ -104,7 +104,7 @@ def cmd_migrate_xai(args: Any) -> int:
         f"  {color('✓', Colors.GREEN)} Updated {len(result.issues_resolved)} "
         f"slot(s) in {result.file_path}")
     print()
-    print(color("Run `hermes doctor` to confirm no retired xAI models remain.", Colors.DIM))
+    print(color("Run `hermes doctor` to confirm no retired vendorf models remain.", Colors.DIM))
     return 0
 
 

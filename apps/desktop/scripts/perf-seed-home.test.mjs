@@ -30,7 +30,7 @@ describe('isolated perf home seeding', () => {
       withPlatformsDisabled(
         `
 model:
-  provider: openai-codex
+  provider: vendorac
 discord:
   require_mention: true
 telegram:
@@ -64,7 +64,7 @@ platforms:
     expect(config.telegram).toEqual({ enabled: false, require_mention: true })
     expect(config.gateway.photon.enabled).toBe(false)
     expect(config.gateway.streaming.enabled).toBe(true)
-    expect(config.model.provider).toBe('openai-codex')
+    expect(config.model.provider).toBe('vendorac')
   })
 
   it('preserves model and auth scalar values for YAML 1.1 and 1.2 consumers', () => {
@@ -129,7 +129,7 @@ platforms:
   })
 
   it('leaves a genuine merge key untagged in a config that declares YAML 1.2', () => {
-    const source = '%YAML 1.2\n---\ndefaults: &defaults {provider: openai-codex}\nmodel: {<<: *defaults}\n'
+    const source = '%YAML 1.2\n---\ndefaults: &defaults {provider: vendorac}\nmodel: {<<: *defaults}\n'
 
     expect(withPlatformsDisabled(source, ['telegram'])).toContain('model: { <<: *defaults }')
   })

@@ -37,7 +37,7 @@ def _make_agent(*, stale_timeout, platform="cron"):
     agent = MagicMock()
     agent.platform = platform
     agent.api_mode = "chat_completions"
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent._interrupt_requested = False
     agent._consecutive_stale_streams = 0
     agent._touch_activity = MagicMock()
@@ -82,16 +82,16 @@ def test_stalled_inline_call_is_aborted_and_raises_retryable_timeout():
     assert "no response" in str(excinfo.value)
 
 
-def test_inline_cron_openai_codex_keeps_large_context_stale_floor(monkeypatch):
+def test_inline_cron_vendorac_keeps_large_context_stale_floor(monkeypatch):
     """#69734: cron Codex runs inline, so the inline stale budget must keep the
-    openai-codex large-context floor the worker path applied — else a healthy
+    vendorac large-context floor the worker path applied — else a healthy
     >10k-token cron turn is killed at the 90s default."""
     from agent.chat_completion_helpers import _resolve_direct_stale_timeout, should_use_direct_api_call
 
     for key in ("HERMES_API_CALL_STALE_TIMEOUT", "HERMES_STREAM_STALE_TIMEOUT", "HERMES_CODEX_HARD_TIMEOUT_SECONDS"):
         monkeypatch.delenv(key, raising=False)
     agent = run_agent.AIAgent(
-        model="gpt-5.5", provider="openai-codex", api_mode="codex_responses",
+        model="gpt-5.5", provider="vendorac", api_mode="codex_responses",
         base_url="https://chatgpt.com/backend-api/codex", api_key="x", quiet_mode=True,
         skip_context_files=True, skip_memory=True, platform="cron",
     )
@@ -225,8 +225,8 @@ def _build_cron_agent(monkeypatch):
     agent = run_agent.AIAgent.__new__(run_agent.AIAgent)
     agent.platform = "cron"
     agent.api_mode = "chat_completions"
-    agent.provider = "openrouter"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent._base_url = agent.base_url
     agent.model = "some/model"
     agent.log_prefix = ""

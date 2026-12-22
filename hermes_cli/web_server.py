@@ -776,7 +776,7 @@ def _spawn_gateway_restart(profile: Optional[str] = None, *, interrupt: bool = F
     return proc, False
 
 
-# Collapses repeated identical ElevenLabs voice-list failures (the desktop
+# Collapses repeated identical Vendorz voice-list failures (the desktop
 # re-polls on every settings focus) to one log line; re-arms on success or a
 # changed signature.
 _voice_list_last_error: Optional[str] = None

@@ -42,7 +42,7 @@ def test_stale_model_save_key_refuses_instead_of_writing(tmp_path, monkeypatch):
     monkeypatch.setattr(code_skew, "detect_code_skew", lambda: ("abc1234567", "def4567890"))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    resp = _call("model.save_key", {"slug": "zai", "api_key": "sk-canary"})
+    resp = _call("model.save_key", {"slug": "vendorbl", "api_key": "sk-canary"})
     assert resp.get("error") is not None, resp
     assert resp["error"]["code"] == 5098
     # The stale process never touches the key store.

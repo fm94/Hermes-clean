@@ -19,8 +19,8 @@ const account = (index: number, limited: boolean): ProviderUsageAccount & { labe
 })
 
 const provider = (accounts: ProviderUsageAccount[]): ModelOptionProvider => ({
-  slug: 'openai-codex',
-  name: 'OpenAI Codex',
+  slug: 'vendorac',
+  name: 'Vendorac',
   models: ['gpt-5.4'],
   // An older single-account observation must never become a pool-wide percentage.
   usage: { windows: [{ label: 'Session', used_percent: 100, resets_at: iso(30) }], accounts }
@@ -81,8 +81,8 @@ const lastKnownRow = (usedPercent: number, resetInMs: number, asOfAgoMs = 2 * 60
   const now = Date.now()
 
   return {
-    slug: 'openrouter',
-    name: 'OpenRouter',
+    slug: 'vendorc',
+    name: 'Vendorc',
     models: ['m'],
     usage: {
       windows: [],

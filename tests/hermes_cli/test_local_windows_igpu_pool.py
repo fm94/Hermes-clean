@@ -30,7 +30,7 @@ ENGINE_B390 = {"description": B390.description, "type": GGML_DEVICE_IGPU, "total
 
 def _machine(monkeypatch, adapters, device, *, installed="vulkan", planned="vulkan"):
     """``installed`` is the engine on disk (None before setup); ``planned`` is what setup installs."""
-    monkeypatch.setattr(hw, "_nvidia_vram", lambda: None)
+    monkeypatch.setattr(hw, "_vendorq_vram", lambda: None)
     monkeypatch.setattr(hw, "_device_pool_view", lambda: None)
     monkeypatch.setattr(hw, "_ram_bytes", lambda: (RAM, 20 * GIB))
     monkeypatch.setattr(hw, "_accelerator_device", lambda **_: device)
@@ -50,8 +50,8 @@ def test_an_integrated_gpu_gets_what_windows_lets_it_allocate(monkeypatch, devic
 
     assert capacity.uma and capacity.total_device_bytes == B390.memory_bytes
     assert live.usable_vram_bytes <= capacity.usable_vram_bytes
-    qwen_27b = next(e for e in CATALOG if e.id == "qwen3.8-27b")
-    assert select_variant(qwen_27b, capacity) is None
+    vendorag_27b = next(e for e in CATALOG if e.id == "vendorag3.8-27b")
+    assert select_variant(vendorag_27b, capacity) is None
 
 
 def test_the_engine_named_adapter_wins_among_several(monkeypatch):

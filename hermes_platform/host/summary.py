@@ -134,8 +134,8 @@ def _locale() -> str:
 # --- the summary ----------------------------------------------------------------------
 
 
-def _machine_kind(os_family: str, nvidia: str | None) -> str:
-    if nvidia in ("rtx_spark", "dgx_spark"):
+def _machine_kind(os_family: str, vendorq: str | None) -> str:
+    if vendorq in ("rtx_spark", "dgx_spark"):
         return "Spark"
     return {"darwin": "Mac", "win32": "PC"}.get(os_family, "computer")
 
@@ -161,7 +161,7 @@ def summary() -> dict:
     ``locale`` and ``full_name`` are None when the OS has none to give."""
     os_family, arch, gpu, cpu = host.os_family(), host.native_arch(), host.gpu_class(), host.cpu_model()
     ram = host.ram_total_bytes()
-    nvidia = products.nvidia_platform()
+    vendorq = products.vendorq_platform()
     machine = {
         "os_family": os_family,
         "os_release": _os_release(os_family),
@@ -175,9 +175,9 @@ def summary() -> dict:
     }
     return {
         "machine": {key: value for key, value in machine.items() if value not in (None, "")},
-        "machine_kind": _machine_kind(os_family, nvidia),
-        "has_nvidia_gpu": gpu == "nvidia",
-        "nvidia_platform": nvidia,
+        "machine_kind": _machine_kind(os_family, vendorq),
+        "has_vendorq_gpu": gpu == "vendorq",
+        "vendorq_platform": vendorq,
         "locale": _locale() or None,
         "full_name": full_name_from(*_account()),
     }

@@ -73,7 +73,7 @@ assert not any(k for k in os.environ if "API_KEY" in k or "TOKEN" in k or "SECRE
 base_url = f"http://127.0.0.1:{server.server_port}/v1"
 models = {
     "my-vllm-model": {"context_length": 204800, "reasoning_format": "vllm"},
-    "glm-5.3": {"context_length": 180000, "reasoning_format": "zai"},
+    "vendoraj-5.3": {"context_length": 180000, "reasoning_format": "vendorbl"},
     "no-reasoning-model": {"context_length": 131072, "reasoning_format": "none"},
     "undeclared-model": {"context_length": 131072},
 }

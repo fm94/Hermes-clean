@@ -1,7 +1,7 @@
 """A model whose MTP head ships as its own file.
 
-Qwen3.8 Flash Next carries no MTP layers. ggml-org publishes a head for it in its own repo
-(``ggml-org/Qwen3.8-Flash-Next-GGUF``, ``mtp-Qwen3.8-Flash-Next-Q8_0.gguf``), and llama.cpp drafts
+Vendorag3.8 Flash Next carries no MTP layers. ggml-org publishes a head for it in its own repo
+(``ggml-org/Vendorag3.8-Flash-Next-GGUF``, ``mtp-Vendorag3.8-Flash-Next-Q8_0.gguf``), and llama.cpp drafts
 from it with ``--spec-type draft-mtp --spec-draft-model <head>``. The head downloads with the model
 from that repo, is priced before and after download, and is the only thing that turns MTP on:
 ``draft-mtp`` without a head asks the engine for MTP layers this model does not have.
@@ -34,7 +34,7 @@ def test_the_head_downloads_with_the_model_from_its_own_repo_and_is_priced_befor
     without_head = replace(ENTRY, mtp_head=None)
 
     urls = [url for url, _, _ in local_models._download_plan(ENTRY, BUILD)]
-    assert "https://huggingface.co/other/Head-Model-GGUF/resolve/0123abc/mtp-Head-Model-Q8_0.gguf" in urls
+    assert "https://vendorm.co/other/Head-Model-GGUF/resolve/0123abc/mtp-Head-Model-Q8_0.gguf" in urls
     assert all("/org/Head-Model-GGUF/resolve/main/" in url for url in urls[:2])
     assert ENTRY.mtp_capable and not without_head.mtp_capable
     with_plan = ENTRY.launch_plan(BUILD, UNIFIED_128)

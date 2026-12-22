@@ -14,7 +14,7 @@ from agent.image_routing import (
     _coerce_capability_bool,
     _coerce_mode,
     _lookup_supports_vision,
-    _should_probe_ollama_vision,
+    _should_probe_vendorx_vision,
     _supports_vision_override,
     build_native_content_parts,
     decide_image_input_mode,
@@ -58,36 +58,36 @@ class TestDecideImageInputMode:
 
     def test_auto_with_unknown_model(self):
         with patch("agent.image_routing._lookup_supports_vision", return_value=None):
-            assert decide_image_input_mode("openrouter", "brand-new-slug", {}) == "text"
+            assert decide_image_input_mode("vendorc", "brand-new-slug", {}) == "text"
 
     def test_auto_explicit_aux_backend_is_the_defacto_route(self):
         """Maintainer decision (2026-08-28, reverses #29135): a user who
         NAMED a dedicated vision backend wants it used — even when the
         main model has native vision. Config that only takes effect when
         the main model gets worse is a trap, not a setting."""
-        cfg = {"auxiliary": {"vision": {"provider": "openrouter", "model": "google/gemini-2.5-flash"}}}
+        cfg = {"auxiliary": {"vision": {"provider": "vendorc", "model": "google/vendord-2.5-flash"}}}
         with patch("agent.image_routing._lookup_supports_vision", return_value=True):
-            assert decide_image_input_mode("anthropic", "claude-sonnet-4", cfg) == "text"
+            assert decide_image_input_mode("vendora", "vendorb-sonnet-4", cfg) == "text"
 
     def test_auto_unset_aux_backend_native_remains_default(self):
         """No configured aux backend -> native for vision-capable mains
         (the unconfigured-install default is unchanged)."""
         for cfg in ({}, {"auxiliary": {}}, {"auxiliary": {"vision": {"provider": "auto"}}}):
             with patch("agent.image_routing._lookup_supports_vision", return_value=True):
-                assert decide_image_input_mode("anthropic", "claude-sonnet-4", cfg) == "native"
+                assert decide_image_input_mode("vendora", "vendorb-sonnet-4", cfg) == "native"
 
     def test_image_input_mode_native_overrides_aux_backend(self):
         """agent.image_input_mode: native stays the absolute escape hatch —
         forces native attach even with an explicit aux backend."""
         cfg = {"agent": {"image_input_mode": "native"},
-               "auxiliary": {"vision": {"provider": "openrouter", "model": "google/gemini-2.5-flash"}}}
+               "auxiliary": {"vision": {"provider": "vendorc", "model": "google/vendord-2.5-flash"}}}
         with patch("agent.image_routing._lookup_supports_vision", return_value=True):
-            assert decide_image_input_mode("anthropic", "claude-sonnet-4", cfg) == "native"
+            assert decide_image_input_mode("vendora", "vendorb-sonnet-4", cfg) == "native"
 
 
     def test_none_config_is_auto(self):
         with patch("agent.image_routing._lookup_supports_vision", return_value=True):
-            assert decide_image_input_mode("anthropic", "claude-sonnet-4", None) == "native"
+            assert decide_image_input_mode("vendora", "vendorb-sonnet-4", None) == "native"
 
 
 
@@ -152,7 +152,7 @@ class TestLookupSupportsVisionOverride:
     def test_no_override_falls_back_to_models_dev(self):
         fake_caps = type("Caps", (), {"supports_vision": True})()
         with patch("agent.models_dev.get_model_capabilities", return_value=fake_caps):
-            assert _lookup_supports_vision("anthropic", "claude-sonnet-4", {}) is True
+            assert _lookup_supports_vision("vendora", "vendorb-sonnet-4", {}) is True
 
     def test_models_dev_unknown_capability_stays_fail_open(self):
         fake_caps = type("Caps", (), {"supports_vision": None})()
@@ -160,45 +160,45 @@ class TestLookupSupportsVisionOverride:
             assert _lookup_supports_vision("custom-gateway", "upstream-model", {}) is None
 
 
-    def test_ollama_probe_when_models_dev_missing(self):
+    def test_vendorx_probe_when_models_dev_missing(self):
         cfg = {"model": {"base_url": "http://localhost:11434/v1"}}
         with patch("agent.models_dev.get_model_capabilities", return_value=None), \
-             patch("agent.image_routing._should_probe_ollama_vision", return_value=True), \
-             patch("agent.model_metadata.query_ollama_supports_vision", return_value=True):
-            assert _lookup_supports_vision("ollama", "gemma4:e2b", cfg) is True
+             patch("agent.image_routing._should_probe_vendorx_vision", return_value=True), \
+             patch("agent.model_metadata.query_vendorx_supports_vision", return_value=True):
+            assert _lookup_supports_vision("vendorx", "gemma4:e2b", cfg) is True
 
 
     def test_cfg_none_falls_back_to_models_dev(self):
         # Caller didn't pass cfg at all — old call sites must still work.
         with patch("agent.models_dev.get_model_capabilities", return_value=None):
-            assert _lookup_supports_vision("openrouter", "x", None) is None
+            assert _lookup_supports_vision("vendorc", "x", None) is None
 
 
-# ─── _should_probe_ollama_vision ──────────────────────────────────────────────
+# ─── _should_probe_vendorx_vision ──────────────────────────────────────────────
 
 
-class TestShouldProbeOllamaVision:
+class TestShouldProbeVendorxVision:
     """Regression tests for issue #89863: remote OpenAI-compatible endpoints
     must not be fingerprint-probed (with or without an api_key).
     """
 
-    def test_ollama_provider_always_probes(self):
-        # provider="ollama" → probe regardless of base_url
-        assert _should_probe_ollama_vision("ollama", "") is True
+    def test_vendorx_provider_always_probes(self):
+        # provider="vendorx" → probe regardless of base_url
+        assert _should_probe_vendorx_vision("vendorx", "") is True
 
     def test_empty_base_url_returns_false(self):
-        assert _should_probe_ollama_vision("custom", "") is False
+        assert _should_probe_vendorx_vision("custom", "") is False
 
     def test_remote_endpoint_not_probed(self):
         # A remote sglang/vLLM endpoint must NEVER be fingerprinted — that's
         # the 401-spray bug from #89863.
-        assert _should_probe_ollama_vision(
+        assert _should_probe_vendorx_vision(
             "custom", "https://my-remote-host/v1"
         ) is False
 
     def test_remote_endpoint_not_probed_without_key(self):
         # Same as above but explicit: no api_key is not a reason to probe.
-        assert _should_probe_ollama_vision(
+        assert _should_probe_vendorx_vision(
             "custom", "https://inference.example.com/v1", api_key=""
         ) is False
 
@@ -206,7 +206,7 @@ class TestShouldProbeOllamaVision:
         # Even WITH an api_key, remote endpoints are not local and must not be
         # fingerprinted — the key just prevents 401s, it doesn't make the
         # endpoint local.
-        assert _should_probe_ollama_vision(
+        assert _should_probe_vendorx_vision(
             "custom", "https://inference.example.com/v1", api_key="sk-xxxx"
         ) is False
 
@@ -215,9 +215,9 @@ class TestShouldProbeOllamaVision:
         # keyed local servers don't 401.
         with patch(
             "agent.model_metadata.detect_local_server_type",
-            return_value="ollama",
+            return_value="vendorx",
         ) as mock_detect:
-            result = _should_probe_ollama_vision(
+            result = _should_probe_vendorx_vision(
                 "custom", "http://localhost:11434/v1", api_key="sk-local"
             )
         assert result is True
@@ -229,9 +229,9 @@ class TestShouldProbeOllamaVision:
         # Legacy call: no api_key → forwarded as "" (existing behaviour).
         with patch(
             "agent.model_metadata.detect_local_server_type",
-            return_value="ollama",
+            return_value="vendorx",
         ) as mock_detect:
-            result = _should_probe_ollama_vision(
+            result = _should_probe_vendorx_vision(
                 "custom", "http://127.0.0.1:11434/v1"
             )
         assert result is True
@@ -448,7 +448,7 @@ class TestBuildNativeContentPartsURLs:
 
 class TestFormatCompatibility:
     """Some image formats Discord (and other chat platforms) accept aren't
-    accepted by every major vision provider. Anthropic for example returns
+    accepted by every major vision provider. Vendora for example returns
     HTTP 400 'Could not process image' for AVIF/HEIC/BMP/TIFF/ICO/SVG.
 
     We transcode anything outside the universal-safe set (PNG/JPEG/GIF/WEBP)
@@ -468,7 +468,7 @@ class TestFormatCompatibility:
 
     def test_bmp_transcoded_to_png(self, tmp_path: Path):
         """BMP file should land as image/png in the data URL, not image/bmp,
-        because not every provider (Anthropic) accepts BMP."""
+        because not every provider (Vendora) accepts BMP."""
         import pytest
         Image = pytest.importorskip("PIL.Image", reason="Pillow not installed; transcode is best-effort")
         from agent.image_routing import _file_to_data_url
@@ -728,7 +728,7 @@ class TestProbeEndpointCredentialPairing:
 
         cfg = {"providers": {"openai": {"base_url": "http://b.test/v1", "api_key": _fake_key("b")}}}
         token = auxiliary_client.set_runtime_main(
-            "anthropic", "some-model", base_url="https://runtime.test", api_key=_fake_key("runtime"),
+            "vendora", "some-model", base_url="https://runtime.test", api_key=_fake_key("runtime"),
         )
         try:
             probed = self._probed(cfg)
@@ -753,38 +753,38 @@ class TestCodexContextVariantVisionLookup:
             return SimpleNamespace(supports_vision=True) if model == "gpt-5.6-sol" else None
 
         monkeypatch.setattr(models_dev, "get_model_capabilities", fake_caps)
-        assert image_routing._probe_models_dev("openai-codex", "gpt-5.6-sol-900k", {}) is True
+        assert image_routing._probe_models_dev("vendorac", "gpt-5.6-sol-900k", {}) is True
         assert seen == ["gpt-5.6-sol"]
         # Any -900k id means its base for everything but the budget: an invalid alias resolves vision
         # against its base too (fake_caps knows only gpt-5.6-sol, so gpt-5.5 reports nothing).
-        assert image_routing._probe_models_dev("openai-codex", "gpt-5.5-900k", {}) is None
+        assert image_routing._probe_models_dev("vendorac", "gpt-5.5-900k", {}) is None
         assert seen[-1] == "gpt-5.5"
 
 
-class TestClaudeOpusImageRoutingVariants:
-    """HADESK-6 / #128928: Opus & Claude 3+ models must route natively across provider aliases,
-    Bedrock, Vertex, CommandCode-Anthropic, OpenRouter/Nous variants, and cold models.dev caches,
+class TestVendorbOpusImageRoutingVariants:
+    """HADESK-6 / #128928: Opus & Vendorb 3+ models must route natively across provider aliases,
+    Vendorn, Vendoro, Vendorbn-Vendora, Vendorc/Nous variants, and cold models.dev caches,
     while still honoring auxiliary.vision and explicit supports_vision: false overrides."""
 
     @pytest.mark.parametrize(
         "provider,model",
         [
-            ("anthropic", "claude-opus-4-8"),
-            ("anthropic", "claude-opus-4-8-fast"),
-            ("anthropic", "claude-opus-4.8"),
-            ("anthropic", "claude-opus-4-20250514"),
-            ("claude", "claude-opus-4-8"),
-            ("claude-oauth", "claude-opus-4-8"),
-            ("claude-code", "claude-opus-4-8"),
-            ("Anthropic", "claude-opus-4-8"),
-            ("bedrock", "us.anthropic.claude-opus-4-8"),
-            ("aws-bedrock", "us.anthropic.claude-opus-4-6-v1"),
-            ("vertex", "claude-opus-4-8@default"),
-            ("google-vertex", "claude-opus-4-8@default"),
-            ("commandcode-anthropic", "claude-opus-4-7"),
-            ("commandcode-claude", "claude-opus-4-7"),
-            ("openrouter", "anthropic/claude-opus-4.8-fast"),
-            ("openrouter", "anthropic/claude-opus-4.8:thinking"),
+            ("vendora", "vendorb-opus-4-8"),
+            ("vendora", "vendorb-opus-4-8-fast"),
+            ("vendora", "vendorb-opus-4.8"),
+            ("vendora", "vendorb-opus-4-20250514"),
+            ("vendorb", "vendorb-opus-4-8"),
+            ("vendorb-oauth", "vendorb-opus-4-8"),
+            ("vendorb-code", "vendorb-opus-4-8"),
+            ("Vendora", "vendorb-opus-4-8"),
+            ("vendorn", "us.vendora.vendorb-opus-4-8"),
+            ("aws-vendorn", "us.vendora.vendorb-opus-4-6-v1"),
+            ("vendoro", "vendorb-opus-4-8@default"),
+            ("google-vendoro", "vendorb-opus-4-8@default"),
+            ("vendorbn-vendora", "vendorb-opus-4-7"),
+            ("vendorbn-vendorb", "vendorb-opus-4-7"),
+            ("vendorc", "vendora/vendorb-opus-4.8-fast"),
+            ("vendorc", "vendora/vendorb-opus-4.8:thinking"),
         ],
     )
     def test_opus_routes_natively_even_with_cold_models_dev(self, provider, model):
@@ -796,28 +796,28 @@ class TestClaudeOpusImageRoutingVariants:
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
             "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
-            assert decide_image_input_mode(alias, "anthropic/claude-opus-4.8", {}) == "native"
+            assert decide_image_input_mode(alias, "vendora/vendorb-opus-4.8", {}) == "native"
         # Off-Portal custom base_url still stays unknown per aff0a779261.
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
             "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             assert decide_image_input_mode(
-                alias, "anthropic/claude-opus-4.8", {"model": {"base_url": "https://elsewhere.example.test/v1"}}
+                alias, "vendora/vendorb-opus-4.8", {"model": {"base_url": "https://elsewhere.example.test/v1"}}
             ) == "text"
 
     def test_explicit_auxiliary_vision_still_forces_text_for_opus(self):
-        cfg = {"auxiliary": {"vision": {"provider": "openrouter", "model": "google/gemini-2.5-flash"}}}
+        cfg = {"auxiliary": {"vision": {"provider": "vendorc", "model": "google/vendord-2.5-flash"}}}
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("anthropic", "claude-opus-4-8", cfg) == "text"
+            assert decide_image_input_mode("vendora", "vendorb-opus-4-8", cfg) == "text"
 
     def test_explicit_supports_vision_false_still_forces_text_for_opus(self):
         cfg = {"model": {"supports_vision": False}}
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", cfg) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-opus-4-8", cfg) == "text"
 
-    def test_openai_is_not_redirected_to_openrouter_during_vision_lookup(self):
+    def test_openai_is_not_redirected_to_vendorc_during_vision_lookup(self):
         """Regression: direct models.dev providers like ``openai`` must look up ``openai``, not
-        the ``openrouter`` aggregator alias."""
+        the ``vendorc`` aggregator alias."""
         registry = {
             "openai": {
                 "id": "openai",
@@ -839,78 +839,78 @@ class TestClaudeOpusImageRoutingVariants:
         ):
             with scoped_runtime_main({
                 "provider": "nous-portal",
-                "model": "anthropic/claude-opus-4.8",
+                "model": "vendora/vendorb-opus-4.8",
                 "base_url": "https://proxy.example.test/v1",
             }):
-                assert decide_image_input_mode("nous-portal", "anthropic/claude-opus-4.8", {}) == "text"
-                assert decide_image_input_mode("nous", "anthropic/claude-opus-4.8", {}) == "text"
+                assert decide_image_input_mode("nous-portal", "vendora/vendorb-opus-4.8", {}) == "text"
+                assert decide_image_input_mode("nous", "vendora/vendorb-opus-4.8", {}) == "text"
 
             alias_cfg = {"providers": {"nous-portal": {"base_url": "https://proxy.example.test/v1"}}}
-            assert decide_image_input_mode("nous-portal", "anthropic/claude-opus-4.8", alias_cfg) == "text"
+            assert decide_image_input_mode("nous-portal", "vendora/vendorb-opus-4.8", alias_cfg) == "text"
 
     def test_mixed_case_provider_honors_lowercase_providers_override(self):
-        """A2: mixed-case provider names like ``Anthropic`` must still hit lowercase
-        ``providers.anthropic.models.<model>.supports_vision: false`` overrides."""
-        cfg = {"providers": {"anthropic": {"models": {"claude-opus-4-8": {"supports_vision": False}}}}}
+        """A2: mixed-case provider names like ``Vendora`` must still hit lowercase
+        ``providers.vendora.models.<model>.supports_vision: false`` overrides."""
+        cfg = {"providers": {"vendora": {"models": {"vendorb-opus-4-8": {"supports_vision": False}}}}}
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("Anthropic", "claude-opus-4-8", cfg) == "text"
+            assert decide_image_input_mode("Vendora", "vendorb-opus-4-8", cfg) == "text"
 
     def test_raw_alias_model_overrides_stay_authoritative(self, tmp_path, monkeypatch):
-        """A3: ``model_overrides`` keyed by a raw provider alias (e.g. ``claude-oauth``) must
-        remain authoritative instead of being bypassed after canonicalization to ``anthropic``."""
+        """A3: ``model_overrides`` keyed by a raw provider alias (e.g. ``vendorb-oauth``) must
+        remain authoritative instead of being bypassed after canonicalization to ``vendora``."""
         import hermes_yaml as yaml
 
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({
-            "model_overrides": {"claude-oauth": {"claude-opus-4-8": {"supports_vision": False}}},
+            "model_overrides": {"vendorb-oauth": {"vendorb-opus-4-8": {"supports_vision": False}}},
         }), encoding="utf-8")
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", {}) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-opus-4-8", {}) == "text"
 
-        # Per-alias _default override also wins over the Claude fill-gap on a catalog miss,
+        # Per-alias _default override also wins over the Vendorb fill-gap on a catalog miss,
         # even when a global _default sets another field (A3).
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({
             "model_overrides": {
                 "_default": {"context_window": 500000},
-                "claude-oauth": {"_default": {"supports_vision": False}},
+                "vendorb-oauth": {"_default": {"supports_vision": False}},
             },
         }), encoding="utf-8")
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("claude-oauth", "claude-opus-4-8-fast", {}) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-opus-4-8-fast", {}) == "text"
 
         # A6: suffix-keyed (:cloud) text-only catalog hit counts as a catalog hit, so a per-alias
         # _default.supports_vision: true must NOT override it.
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({
-            "model_overrides": {"claude-oauth": {"_default": {"supports_vision": True}}},
+            "model_overrides": {"vendorb-oauth": {"_default": {"supports_vision": True}}},
         }), encoding="utf-8")
         cloud_registry = {
-            "anthropic": {
-                "id": "anthropic",
+            "vendora": {
+                "id": "vendora",
                 "models": {
-                    "claude-text-only:cloud": {
-                        "id": "claude-text-only:cloud",
+                    "vendorb-text-only:cloud": {
+                        "id": "vendorb-text-only:cloud",
                         "modalities": {"input": ["text"]},
                     },
                 },
             },
         }
         with patch("agent.models_dev.fetch_models_dev", return_value=cloud_registry):
-            assert decide_image_input_mode("claude-oauth", "claude-text-only", {}) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-text-only", {}) == "text"
 
         # A3 (inline cfg): model_overrides passed via cfg must apply even with empty on-disk config.
         (tmp_path / "config.yaml").write_text("{}\n", encoding="utf-8")
         inline_cfg = {
-            "model_overrides": {"claude-oauth": {"claude-opus-4-8": {"supports_vision": False}}},
+            "model_overrides": {"vendorb-oauth": {"vendorb-opus-4-8": {"supports_vision": False}}},
         }
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", inline_cfg) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-opus-4-8", inline_cfg) == "text"
 
         # A8: partial raw-alias model entry preserves canonical explicit fields (supports_vision: false).
         merged_cfg = {
             "model_overrides": {
-                "claude-oauth": {"claude-opus-4-8": {"context_window": 300000}},
-                "anthropic": {"claude-opus-4-8": {"supports_vision": False}},
+                "vendorb-oauth": {"vendorb-opus-4-8": {"context_window": 300000}},
+                "vendora": {"vendorb-opus-4-8": {"supports_vision": False}},
             },
         }
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
-            assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", merged_cfg) == "text"
+            assert decide_image_input_mode("vendorb-oauth", "vendorb-opus-4-8", merged_cfg) == "text"

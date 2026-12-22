@@ -50,10 +50,10 @@ def _dead_pid() -> int:
 
 def test_only_a_disabled_shipped_builtin_is_reported(monkeypatch):
     monkeypatch.setattr("tools.skill_provenance.is_background_review", lambda: False)
-    route = {"model": "m", "provider": "openrouter"}
+    route = {"model": "m", "provider": "vendorc"}
     agent = SimpleNamespace(_delegate_depth=0)
     fields = signals.tool_unavailable_fields(agent, "browser_exec", "unknown_tool", route)
-    assert fields == {"model": "m", "provider": "openrouter", "tool_name": "browser_exec"}
+    assert fields == {"model": "m", "provider": "vendorc", "tool_name": "browser_exec"}
     assert contract.counter_dimensions_are_valid(contract.TOOL_UNAVAILABLE_METRIC, fields)
     # Not shipped (plugin/MCP/hallucinated): stays v4 unknown_tool only.
     assert signals.tool_unavailable_fields(agent, "mcp_github_search", "unknown_tool", route) is None
@@ -65,7 +65,7 @@ def test_only_a_disabled_shipped_builtin_is_reported(monkeypatch):
 
 def test_deferred_builtins_and_cron_narrowing_are_not_unavailable(monkeypatch):
     monkeypatch.setattr("tools.skill_provenance.is_background_review", lambda: False)
-    route = {"model": "m", "provider": "openrouter"}
+    route = {"model": "m", "provider": "vendorc"}
     agent = SimpleNamespace(_delegate_depth=0, enabled_toolsets=None, disabled_toolsets=None)
     # Enabled but behind tool_search (reachable via tool_call): not "disabled in this session".
     assert signals.tool_unavailable_fields(agent, "session_search", "unknown_tool", route) is None
@@ -81,13 +81,13 @@ def test_turn_validation_reports_disabled_builtin_once_and_unknown_names_never(m
     from hermes_cli.observability.shared_metrics_model import record_tool_call_quality
 
     monkeypatch.setattr("tools.skill_provenance.is_background_review", lambda: False)
-    agent = SimpleNamespace(provider="openrouter", model="anthropic/claude-sonnet-4", valid_tool_names={"memory"},
+    agent = SimpleNamespace(provider="vendorc", model="vendora/vendorb-sonnet-4", valid_tool_names={"memory"},
                             tools=[], _delegate_depth=0)
     calls = [SimpleNamespace(function=SimpleNamespace(name=n, arguments="{}"))
              for n in ("browser_exec", "memory", "my_plugin_tool")]
     record_tool_call_quality(agent, calls, set())
     unavailable = [d for m, d in marks.rows if m == contract.TOOL_UNAVAILABLE_MARK]
-    assert unavailable == [{"model": unavailable[0]["model"], "provider": "openrouter", "tool_name": "browser_exec"}]
+    assert unavailable == [{"model": unavailable[0]["model"], "provider": "vendorc", "tool_name": "browser_exec"}]
     assert contract.counter_dimensions_are_valid(contract.TOOL_UNAVAILABLE_METRIC, unavailable[0])
 
 
@@ -163,12 +163,12 @@ def test_feature_used_mark_projection_and_disabled_gate(marks):
 # ---- provider setup ----
 
 def test_started_then_completed_once_and_marker_cleared(marks):
-    flow = setup_metrics.begin_provider_setup("cli_model", "openrouter")
+    flow = setup_metrics.begin_provider_setup("cli_model", "vendorc")
     assert flow is not None and flow.marker.exists()
     setup_metrics.finish_provider_setup(flow, "completed")
     setup_metrics.finish_provider_setup(flow, "failed", "auth")  # already ended
     assert _setup_rows(marks.rows) == [
-        ("cli_model", "openrouter", "started", "none"), ("cli_model", "openrouter", "completed", "none")]
+        ("cli_model", "vendorc", "started", "none"), ("cli_model", "vendorc", "completed", "none")]
     assert not list(setup_metrics.markers_dir(marks.home).iterdir())
 
 
@@ -179,7 +179,7 @@ def test_custom_endpoint_reads_custom_and_no_raw_values(marks):
 
 def test_disabled_collection_writes_nothing(marks):
     marks.policy["on"] = False
-    assert setup_metrics.begin_provider_setup("cli_setup", "openrouter") is None
+    assert setup_metrics.begin_provider_setup("cli_setup", "vendorc") is None
     assert marks.rows == [] and not setup_metrics.markers_dir(marks.home).exists()
 
 
@@ -190,53 +190,53 @@ def test_dead_or_stale_marker_is_abandoned_at_the_next_start_and_live_waits(mark
     directory.mkdir(parents=True)
     now = time.time()
     (directory / "cli_setup-1-1.json").write_text(json.dumps(
-        {"pid": _dead_pid(), "start_time": None, "started_at": now, "surface": "cli_setup", "provider": "anthropic"}))
+        {"pid": _dead_pid(), "start_time": None, "started_at": now, "surface": "cli_setup", "provider": "vendora"}))
     parent = os.getppid()
     live = directory / f"tui-{parent}-2.json"
     live.write_text(json.dumps({"pid": parent, "start_time": get_process_start_time(parent), "started_at": now,
                                 "surface": "tui", "provider": "nous"}))
     (directory / f"dashboard-{parent}-3.json").write_text(json.dumps(
         {"pid": parent, "start_time": get_process_start_time(parent), "started_at": now - 2 * setup_metrics.STALE_AFTER_S,
-         "surface": "dashboard", "provider": "xai"}))
+         "surface": "dashboard", "provider": "vendorf"}))
 
-    flow = setup_metrics.begin_provider_setup("cli_setup", "openrouter")
+    flow = setup_metrics.begin_provider_setup("cli_setup", "vendorc")
     setup_metrics.report_abandoned_setups(marks.home)
     rows = _setup_rows(marks.rows)
     assert sorted(r for r in rows if r[2] == "abandoned") == [
-        ("cli_setup", "anthropic", "abandoned", "none"), ("dashboard", "xai", "abandoned", "none")]
+        ("cli_setup", "vendora", "abandoned", "none"), ("dashboard", "vendorf", "abandoned", "none")]
     assert live.exists() and flow.marker.exists()
 
 
 def test_cli_flow_classifies_landed_backed_out_failed_and_raised(marks, monkeypatch):
-    route = {"v": ("openrouter", "a", None)}
+    route = {"v": ("vendorc", "a", None)}
     monkeypatch.setattr(setup_metrics, "_model_route", lambda: route["v"])
 
-    with setup_metrics.cli_provider_setup("openrouter"):  # no entry-point surface: untracked
+    with setup_metrics.cli_provider_setup("vendorc"):  # no entry-point surface: untracked
         pass
     assert marks.rows == []
 
     with setup_metrics.provider_setup_surface("cli_setup"):
-        with setup_metrics.cli_provider_setup("anthropic"):
+        with setup_metrics.cli_provider_setup("vendora"):
             setup_metrics.note_provider_setup_saved()
-        with setup_metrics.cli_provider_setup("anthropic"):
+        with setup_metrics.cli_provider_setup("vendora"):
             pass  # returned without saving: backed out
         with setup_metrics.cli_provider_setup("nous"):
             setup_metrics.note_provider_setup_failure("no_models")
-        with setup_metrics.cli_provider_setup("deepseek"):
-            route["v"] = ("deepseek", "d", None)  # route changed without the save helper
+        with setup_metrics.cli_provider_setup("vendorad"):
+            route["v"] = ("vendorad", "d", None)  # route changed without the save helper
         with pytest.raises(KeyboardInterrupt):
-            with setup_metrics.cli_provider_setup("xai"):
+            with setup_metrics.cli_provider_setup("vendorf"):
                 raise KeyboardInterrupt
         with pytest.raises(ConnectionError):
-            with setup_metrics.cli_provider_setup("xai"):
+            with setup_metrics.cli_provider_setup("vendorf"):
                 raise ConnectionError("down")
         with setup_metrics.cli_provider_setup("remove-custom"):
             pass
     ends = [r for r in _setup_rows(marks.rows) if r[2] != "started"]
     assert ends == [
-        ("cli_setup", "anthropic", "completed", "none"), ("cli_setup", "anthropic", "abandoned", "none"),
-        ("cli_setup", "nous", "failed", "no_models"), ("cli_setup", "deepseek", "completed", "none"),
-        ("cli_setup", "xai", "abandoned", "none"), ("cli_setup", "xai", "failed", "network"),
+        ("cli_setup", "vendora", "completed", "none"), ("cli_setup", "vendora", "abandoned", "none"),
+        ("cli_setup", "nous", "failed", "no_models"), ("cli_setup", "vendorad", "completed", "none"),
+        ("cli_setup", "vendorf", "abandoned", "none"), ("cli_setup", "vendorf", "failed", "network"),
     ]
     setup_metrics.note_provider_setup_saved()  # outside a flow: inert
 
@@ -244,7 +244,7 @@ def test_cli_flow_classifies_landed_backed_out_failed_and_raised(marks, monkeypa
 def test_cli_setup_navigation_esc_cancels_and_back_resumes_one_flow(marks, monkeypatch):
     from hermes_cli.setup import _SetupCancelled, _SetupGoBack
 
-    monkeypatch.setattr(setup_metrics, "_model_route", lambda: ("openrouter", "a", None))
+    monkeypatch.setattr(setup_metrics, "_model_route", lambda: ("vendorc", "a", None))
 
     def attempt(provider, exc=None):
         with setup_metrics.cli_provider_setup(provider):
@@ -254,24 +254,24 @@ def test_cli_setup_navigation_esc_cancels_and_back_resumes_one_flow(marks, monke
 
     with setup_metrics.provider_setup_surface("cli_model"):
         with pytest.raises(_SetupCancelled):
-            attempt("xai", _SetupCancelled())  # Esc
+            attempt("vendorf", _SetupCancelled())  # Esc
         with pytest.raises(_SetupGoBack):
-            attempt("anthropic", _SetupGoBack(1))  # Back to the provider menu, then the same provider
-        attempt("anthropic")
+            attempt("vendora", _SetupGoBack(1))  # Back to the provider menu, then the same provider
+        attempt("vendora")
         with pytest.raises(_SetupGoBack):
             attempt("nous", _SetupGoBack(1))  # Back, then another provider
-        attempt("deepseek")
+        attempt("vendorad")
     with pytest.raises(_SetupGoBack):  # a wizard section replay keeps the flow open across the surface
         with setup_metrics.provider_setup_surface("cli_setup"):
-            attempt("xai", _SetupGoBack(0))
+            attempt("vendorf", _SetupGoBack(0))
     with setup_metrics.provider_setup_surface("cli_setup"):
         pass  # ...and leaving the entry point without resuming it ends it
     assert _setup_rows(marks.rows) == [
-        ("cli_model", "xai", "started", "none"), ("cli_model", "xai", "abandoned", "none"),
-        ("cli_model", "anthropic", "started", "none"), ("cli_model", "anthropic", "completed", "none"),
+        ("cli_model", "vendorf", "started", "none"), ("cli_model", "vendorf", "abandoned", "none"),
+        ("cli_model", "vendora", "started", "none"), ("cli_model", "vendora", "completed", "none"),
         ("cli_model", "nous", "started", "none"), ("cli_model", "nous", "abandoned", "none"),
-        ("cli_model", "deepseek", "started", "none"), ("cli_model", "deepseek", "completed", "none"),
-        ("cli_setup", "xai", "started", "none"), ("cli_setup", "xai", "abandoned", "none"),
+        ("cli_model", "vendorad", "started", "none"), ("cli_model", "vendorad", "completed", "none"),
+        ("cli_setup", "vendorf", "started", "none"), ("cli_setup", "vendorf", "abandoned", "none"),
     ]
 
 
@@ -298,7 +298,7 @@ def test_cancel_or_lapsed_code_is_never_a_failure_and_poller_errors_keep_their_c
     poller's exception keeps its closed class instead of the bare session ``error`` -> ``other``."""
     import httpx
 
-    from hermes_cli.auth_constants import _codex_err, _xai_err
+    from hermes_cli.auth_constants import _codex_err, _vendorf_err
     from hermes_cli.auth_device_flow import _poll_for_token
     from hermes_cli.auth_error_copy import device_flow_error
     from hermes_cli.web_server_oauth import _oauth_poller, _oauth_sessions
@@ -307,7 +307,7 @@ def test_cancel_or_lapsed_code_is_never_a_failure_and_poller_errors_keep_their_c
     with setup_metrics.provider_setup_surface("cli_model"):  # CLI: Ctrl-C mid sign-in
         with pytest.raises(KeyboardInterrupt), setup_metrics.cli_provider_setup("nous"):
             raise KeyboardInterrupt
-    flow = setup_metrics.begin_oauth_setup("openai-codex", None)  # web start route: cancelled pre-response
+    flow = setup_metrics.begin_oauth_setup("vendorac", None)  # web start route: cancelled pre-response
     setup_metrics.finish_provider_setup(flow, "failed", setup_metrics.setup_failure_class(KeyboardInterrupt()))
 
     class Pending:  # the real Nous poll loop running out of time on authorization_pending
@@ -318,12 +318,12 @@ def test_cancel_or_lapsed_code_is_never_a_failure_and_poller_errors_keep_their_c
 
     with pytest.raises(TimeoutError) as lapsed:
         _poll_for_token(SimpleNamespace(post=lambda *a, **k: Pending()), "https://p", "c", "d", 0, 1)
-    dropped = _xai_err("xAI OIDC discovery failed", "xai_discovery_failed")
+    dropped = _vendorf_err("vendorf OIDC discovery failed", "vendorf_discovery_failed")
     dropped.__cause__ = httpx.ConnectError("down")
     for provider, exc in [
-        ("nous", lapsed.value), ("xai-oauth", _xai_err("Timed out", "device_code_timeout")),
-        ("openai-codex", _codex_err("Login timed out after 15 minutes.", "device_code_timeout")),
-        ("nous", device_flow_error("access_denied", "declined")), ("xai-oauth", dropped),
+        ("nous", lapsed.value), ("vendorf-oauth", _vendorf_err("Timed out", "device_code_timeout")),
+        ("vendorac", _codex_err("Login timed out after 15 minutes.", "device_code_timeout")),
+        ("nous", device_flow_error("access_denied", "declined")), ("vendorf-oauth", dropped),
         ("nous", device_flow_error("invalid_client", "nope")),
     ]:
         sess = {"status": "pending", "profile": None}
@@ -338,10 +338,10 @@ def test_cancel_or_lapsed_code_is_never_a_failure_and_poller_errors_keep_their_c
         setup_metrics.settle_oauth_setup(sess)
     _oauth_sessions.pop("probe", None)
     assert [r for r in _setup_rows(marks.rows) if r[2] != "started"] == [
-        ("cli_model", "nous", "abandoned", "none"), ("desktop", "openai-codex", "abandoned", "none"),
-        ("desktop", "nous", "abandoned", "none"), ("desktop", "xai-oauth", "abandoned", "none"),
-        ("desktop", "openai-codex", "abandoned", "none"), ("desktop", "nous", "abandoned", "none"),
-        ("desktop", "xai-oauth", "failed", "network"), ("desktop", "nous", "failed", "auth"),
+        ("cli_model", "nous", "abandoned", "none"), ("desktop", "vendorac", "abandoned", "none"),
+        ("desktop", "nous", "abandoned", "none"), ("desktop", "vendorf-oauth", "abandoned", "none"),
+        ("desktop", "vendorac", "abandoned", "none"), ("desktop", "nous", "abandoned", "none"),
+        ("desktop", "vendorf-oauth", "failed", "network"), ("desktop", "nous", "failed", "auth"),
     ]
 
 
@@ -361,14 +361,14 @@ def _poll(provider, status, body):
     """The real device-code poll loop on a fake clock (each sleep advances it)."""
     def run(monkeypatch):
         from hermes_cli import auth_device_flow
-        from hermes_cli.auth_xai import _xai_oauth_poll_device_token
+        from hermes_cli.auth_vendorf import _vendorf_oauth_poll_device_token
 
         clock = [0.0]
         fake_time = SimpleNamespace(monotonic=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + max(s, 1)))
         monkeypatch.setattr(auth_device_flow, "time", fake_time)
         if provider == "nous":
             return auth_device_flow._poll_for_token(_wire(status, body), "https://p", "c", "d", 30, 1)
-        return _xai_oauth_poll_device_token(
+        return _vendorf_oauth_poll_device_token(
             _wire(status, body), token_endpoint="https://x/token", device_code="d", expires_in=30, poll_interval=1)
     return run
 
@@ -419,15 +419,15 @@ def _codex_start(status, body):
 @pytest.mark.parametrize("producer, ending", [
     (_poll("nous", 400, {"error": "authorization_pending"}), ("abandoned", "none")),  # code left unapproved
     (_poll("nous", 503, "<html>503 unavailable</html>"), ("failed", "network")),  # outage until it ran out
-    (_poll("xai", 400, {"error": "access_denied"}), ("abandoned", "none")),  # consent declined
-    (_poll("xai", 400, {"error": "expired_token"}), ("abandoned", "none")),  # the server let the code lapse
-    (_poll("xai", 400, {"error": "invalid_client"}), ("failed", "auth")),
+    (_poll("vendorf", 400, {"error": "access_denied"}), ("abandoned", "none")),  # consent declined
+    (_poll("vendorf", 400, {"error": "expired_token"}), ("abandoned", "none")),  # the server let the code lapse
+    (_poll("vendorf", 400, {"error": "invalid_client"}), ("failed", "auth")),
     (_codex_start(401, {"error": "invalid_client"}), ("failed", "auth")),
     (_codex_start(0, ConnectionRefusedError("down")), ("failed", "network")),
     (_codex_start(503, "<html>503</html>"), ("failed", "network")),
     (_guest_sign_in(400, {"error": "authorization_pending"}), ("abandoned", "none")),
     (_guest_sign_in(503, "<html>503 unavailable</html>"), ("failed", "network")),
-], ids=["nous-pending", "nous-503", "xai-denied", "xai-expired", "xai-refused", "codex-401", "codex-down",
+], ids=["nous-pending", "nous-503", "vendorf-denied", "vendorf-expired", "vendorf-refused", "codex-401", "codex-down",
         "codex-503", "guest-pending", "guest-503"])
 def test_wire_failures_keep_the_producers_class_to_the_recorded_end(marks, monkeypatch, producer, ending):
     """Real poll loops / start route / free-tier sign-in against wire responses: a lapse or a decline
@@ -451,16 +451,16 @@ def test_wire_failures_keep_the_producers_class_to_the_recorded_end(marks, monke
 def test_pending_oauth_session_does_not_settle(marks, monkeypatch):
     monkeypatch.setattr(setup_metrics, "web_setup_surface", lambda: "dashboard")
     sess = {"status": "pending"}
-    setup_metrics.attach_oauth_setup(sess, setup_metrics.begin_oauth_setup("xai", None))
+    setup_metrics.attach_oauth_setup(sess, setup_metrics.begin_oauth_setup("vendorf", None))
     setup_metrics.settle_oauth_setup(sess)
     assert [r[2] for r in _setup_rows(marks.rows)] == ["started"]
 
 
 def test_api_key_env_maps_to_provider_only():
-    assert setup_metrics.provider_for_api_key_env("OPENROUTER_API_KEY") == "openrouter"
+    assert setup_metrics.provider_for_api_key_env("VENDORC_API_KEY") == "vendorc"
     assert setup_metrics.provider_for_api_key_env("GITHUB_TOKEN_FOR_TOOLS_XYZ") is None
-    # Ecosystem tokens and keys a tool panel also asks for (xAI web search, Gemini TTS) are not a provider connection.
-    for shared in ("GITHUB_TOKEN", "GH_TOKEN", "HF_TOKEN", "GEMINI_API_KEY", "XAI_API_KEY"):
+    # Ecosystem tokens and keys a tool panel also asks for (vendorf web search, Vendord TTS) are not a provider connection.
+    for shared in ("GITHUB_TOKEN", "GH_TOKEN", "HF_TOKEN", "VENDORD_API_KEY", "VENDORF_API_KEY"):
         assert setup_metrics.provider_for_api_key_env(shared) is None
 
 
@@ -472,16 +472,16 @@ def test_web_forms_count_only_a_new_provider_key_or_endpoint(marks, monkeypatch)
     monkeypatch.setattr(setup_metrics, "record_provider_setup_done", lambda _s, provider, **_k: done.append(provider))
     monkeypatch.setattr(setup_metrics, "web_setup_surface", lambda: "dashboard")
     marks.home.mkdir(parents=True, exist_ok=True)
-    for key, value in (("OPENROUTER_API_KEY", "sk-or-a"), ("OPENROUTER_API_KEY", "sk-or-a"),  # re-save
-                       ("OPENROUTER_API_KEY", ""), ("OPENROUTER_API_KEY", "sk-or-b"),  # clear, then a new key
+    for key, value in (("VENDORC_API_KEY", "sk-or-a"), ("VENDORC_API_KEY", "sk-or-a"),  # re-save
+                       ("VENDORC_API_KEY", ""), ("VENDORC_API_KEY", "sk-or-b"),  # clear, then a new key
                        ("GITHUB_TOKEN", "ghp_" + "b" * 36)):
         config_env._save_env_credential(key, value)
-    config_env._save_env_credential("XAI_API_KEY", "xai-a")  # Keys page: could be a tool's key
-    config_env._save_env_credential("XAI_API_KEY", "xai-b", provider_setup=True)  # a provider-connection form
+    config_env._save_env_credential("VENDORF_API_KEY", "vendorf-a")  # Keys page: could be a tool's key
+    config_env._save_env_credential("VENDORF_API_KEY", "vendorf-b", provider_setup=True)  # a provider-connection form
     body = {"name": "Acme LLM", "base_url": "http://10.0.0.5:8080/v1", "model": "acme-70b"}
     endpoint = config_env.upsert_custom_endpoint(CustomEndpointUpdate(**body))["id"]
     config_env.upsert_custom_endpoint(CustomEndpointUpdate(id=endpoint, **{**body, "model": "acme-70b-v2"}))
-    assert done == ["openrouter", "openrouter", "xai", "custom"]
+    assert done == ["vendorc", "vendorc", "vendorf", "custom"]
 
 
 # ---- feature disabled ----
@@ -625,7 +625,7 @@ def test_off_thread_setup_records_in_the_owning_profile(marks, tmp_path, monkeyp
         seen.append(str(__import__("hermes_constants").get_hermes_home())), len(rows))[1])
     home_a, home_b = tmp_path / "a", tmp_path / "b"
     for home in (home_a, home_b, home_a):
-        flow = setup_metrics.begin_provider_setup("dashboard", "xai", hermes_home=home)
+        flow = setup_metrics.begin_provider_setup("dashboard", "vendorf", hermes_home=home)
         assert flow.marker.parent == setup_metrics.markers_dir(home)
         setup_metrics.finish_provider_setup(flow, "completed")
     assert seen == [str(h) for h in (home_a, home_a, home_b, home_b, home_a, home_a)]

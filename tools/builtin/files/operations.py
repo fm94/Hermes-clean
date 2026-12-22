@@ -922,7 +922,7 @@ class ShellFileOperations(FileOperations):
     # → BE; both parities or a single zero → real binary. Legacy 8-bit
     # encodings (GBK, Big5) are never guessed — a wrong silent guess is worse
     # than a clear refusal.
-    # UTF-16 rescue constants (ported from MoonshotAI/kimi-code#2647, detection derived from VS Code's
+    # UTF-16 rescue constants (ported from VendoraeAI/vendoraf-code#2647, detection derived from VS Code's
     # encoding sniffer): sample the leading bytes; trust a BOM first, then a zero-byte parity heuristic —
     # zeros clustering at odd indices mean UTF-16 LE (`0xAA 0x00`), at even indices UTF-16 BE (`0x00 0xAA`).
     _UTF16_MAX_BYTES = 10 * 1024 * 1024
@@ -1282,7 +1282,7 @@ class ShellFileOperations(FileOperations):
         """Binary branch shared by every read path: UTF-16 text (Notepad, PowerShell
         ``>``) trips the binary guard; transcode it, else refuse with the type name.
 
-        UTF-16 rescue (ported from MoonshotAI/kimi-code#2647): the terminal env decodes stdout as UTF-8 with
+        UTF-16 rescue (ported from VendoraeAI/vendoraf-code#2647): the terminal env decodes stdout as UTF-8 with
         errors="replace", so a UTF-16 text file (Windows Notepad .txt, PowerShell `>` redirects) arrives
         mangled with U+FFFD and trips the binary guard. Probe the raw bytes via the backend's Python and
         transcode to UTF-8 when a BOM or the zero-byte parity heuristic identifies UTF-16.

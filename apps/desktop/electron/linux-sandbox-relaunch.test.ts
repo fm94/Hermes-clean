@@ -14,7 +14,7 @@ import {
   readLinuxGpuMarker,
   writeLinuxGpuMarker
 } from './linux-gpu-fallback'
-import { createNvidiaEglRecovery } from './linux-nvidia-egl-recovery'
+import { createVendorqEglRecovery } from './linux-vendorq-egl-recovery'
 import { linuxNoSandboxRelaunch } from './linux-sandbox-relaunch'
 
 vi.mock('node:child_process', async importOriginal => {
@@ -87,15 +87,15 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     ).toBeNull()
   })
 
-  // main.ts wires the NVIDIA recovery's cleanExit in: the restart happens after
-  // createNvidiaEglRecovery wrote its `booting` witness, and the next launch
+  // main.ts wires the VENDORQ recovery's cleanExit in: the restart happens after
+  // createVendorqEglRecovery wrote its `booting` witness, and the next launch
   // must not read that deliberate exit as a GPU abort mid-boot.
   it.skipIf(process.platform !== 'linux')('restarts without leaving the next launch a GPU-abort witness', async () => {
     const saved = { ...process.env }
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-sandbox-relaunch-gpu-'))
 
     const launch = () =>
-      createNvidiaEglRecovery({
+      createVendorqEglRecovery({
         bootWindow: createLinuxGpuBootWindow({ platform: 'linux' }),
         userData,
         driverMajor: 600,
@@ -149,7 +149,7 @@ describe('Linux runtime --no-sandbox relaunch', () => {
           marker: readLinuxGpuMarker(userData),
           appVersion: '2.0.0',
           remoteDisplayReason: null,
-          nvidiaFallbackActive: false
+          vendorqFallbackActive: false
         })
 
         writeLinuxGpuMarker(userData, decision.nextMarker)

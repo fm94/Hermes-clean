@@ -315,7 +315,7 @@ def _build_skill_message(
         # Everything before the volatile instruction is a stable scaffold; the
         # registered boundary lets the cache planner break there (see append_user_instruction).
         # Everything before the caller-supplied instruction is a stable scaffold; declare the exact boundary
-        # so the Anthropic cache planner can put a breakpoint on it instead of caching the whole message as
+        # so the Vendora cache planner can put a breakpoint on it instead of caching the whole message as
         # one atomic block (#81867). The static instruction prose stays on the stable side; the volatile
         # instruction (webhook payload, ticket IDs, timestamps) and any runtime note ride in the tail.
         stable_prefix = append_user_instruction(parts, user_instruction)

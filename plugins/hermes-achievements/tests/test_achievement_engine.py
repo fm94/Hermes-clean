@@ -132,9 +132,9 @@ class AchievementEngineTests(unittest.TestCase):
 
     def test_model_provider_metrics_are_aggregated(self):
         sessions = [
-            {"model_names": {"openai/gpt-5", "anthropic/claude-sonnet-4"}},
-            {"model_names": {"google/gemini-pro", "mistral/large"}},
-            {"model_names": {"qwen/qwen3"}},
+            {"model_names": {"openai/gpt-5", "vendora/vendorb-sonnet-4"}},
+            {"model_names": {"google/vendord-pro", "vendorg/large"}},
+            {"model_names": {"vendorag/vendorag3"}},
         ]
 
         aggregate = plugin_api.aggregate_stats(sessions)
@@ -160,7 +160,7 @@ class AchievementEngineTests(unittest.TestCase):
         ])
         aggregate_local_chat = plugin_api.aggregate_stats([
             {"model_names": {"openai/gpt-5"}},
-            {"model_names": {"ollama/llama3"}},
+            {"model_names": {"vendorx/llama3"}},
         ])
         definition = next(a for a in plugin_api.ACHIEVEMENTS if a["id"] == "open_weights_pilgrim")
 

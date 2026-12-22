@@ -1,7 +1,7 @@
 import { cutMicFrames, openUncancelled } from './voice-talk-over'
 
 /**
- * The microphone of the Realtime socket engines (Grok Voice, ElevenLabs), cut into ~100 ms frames.
+ * The microphone of the Realtime socket engines (Vendore Voice, Vendorz), cut into ~100 ms frames.
  * The call sends the uncancelled capture whenever `EchoRoute` (voice-talk-over) finds no echo path,
  * so a barge-in reaches the server from its first word.
  */

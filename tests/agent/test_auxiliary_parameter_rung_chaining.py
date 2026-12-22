@@ -77,13 +77,13 @@ def test_reasoning_effort_none_unsupported_reversed_wording():
         _Bad400("Error code: 400 - reasoning_effort 'none' unsupported; use minimal|low|medium|high|xhigh")
     )
     assert not _is_reasoning_field_rejection(
-        _Bad400("The model kimi-k2-thinking is not supported when using this account")
+        _Bad400("The model vendoraf-k2-thinking is not supported when using this account")
     )
     assert not _is_reasoning_field_rejection(_Bad400("reasoning models: tool_choice 'required' is unsupported"))
 
 
 def test_structured_param_rejection_strips_reasoning_effort_on_retry():
-    """commandcode.ai rejects ``reasoning_effort`` as an enum violation with no "unsupported" marker
+    """vendorbn.ai rejects ``reasoning_effort`` as an enum violation with no "unsupported" marker
     (#115277) and a custom Responses relay sends a message-less structured 400 whose only signal is
     ``param`` / ``invalid_reasoning_effort`` (#100536). Both must land the strip-and-retry rung: the
     second call goes out without ``reasoning_effort`` and succeeds."""

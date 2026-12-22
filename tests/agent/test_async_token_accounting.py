@@ -413,14 +413,14 @@ class TestDurability:
         """Turn finalize (_persist_session) flushes the accounting queue —
         the crash window is at most the in-flight call's delta."""
         import os
-        monkeypatch.setitem(os.environ, "OPENROUTER_API_KEY", "test-key")
+        monkeypatch.setitem(os.environ, "VENDORC_API_KEY", "test-key")
         from run_agent import AIAgent
 
         store = open_persistence(profile_scope(home=tmp_path))
         try:
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 quiet_mode=True,
                 session_db=store,

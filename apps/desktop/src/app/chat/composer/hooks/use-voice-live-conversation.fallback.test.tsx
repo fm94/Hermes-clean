@@ -31,9 +31,9 @@ vi.mock('@/lib/voice-live-engines', () => {
 
   return {
     LIVE_ENGINES: {
-      'gemini-live': engine('gemini-live'),
+      'vendord-live': engine('vendord-live'),
       'gpt-live': engine('gpt-live'),
-      'grok-live': engine('grok-live')
+      'vendore-live': engine('vendore-live')
     }
   }
 })
@@ -51,9 +51,9 @@ const ready = { available: true, model: '', reason: null, source: null, voice: '
 
 const STATUS: VoiceLiveStatus = {
   ...ready,
-  engines: { 'gemini-live': ready, 'gpt-live': { ...ready, available: false }, 'grok-live': ready },
+  engines: { 'vendord-live': ready, 'gpt-live': { ...ready, available: false }, 'vendore-live': ready },
   greeting: false,
-  mode: 'grok-live',
+  mode: 'vendore-live',
   selected: 'auto'
 }
 
@@ -81,14 +81,14 @@ function mountLive(mode: LiveEngineMode, onStartFailed: (error: unknown, mode: L
 
 describe('useVoiceLiveConversation — Auto falls back when an engine refuses', () => {
   it('moves the call to the next engine with a credential and reports no start failure', async () => {
-    engines.refused.add('grok-live')
+    engines.refused.add('vendore-live')
     const refused: LiveEngineMode[] = []
     let rerender: (props: { engine: LiveEngineMode }) => void = () => undefined
 
-    const live = mountLive('grok-live', (_error, mode) => {
+    const live = mountLive('vendore-live', (_error, mode) => {
       refused.push(mode)
       const next = autoFallbackMode(STATUS, refused)
-      expect(next).toBe('gemini-live')
+      expect(next).toBe('vendord-live')
       rerender({ engine: next as LiveEngineMode })
 
       return true
@@ -100,34 +100,34 @@ describe('useVoiceLiveConversation — Auto falls back when an engine refuses', 
       await live.hook.result.current.start()
     })
 
-    await waitFor(() => expect(engines.started).toEqual(['grok-live', 'gemini-live']))
+    await waitFor(() => expect(engines.started).toEqual(['vendore-live', 'vendord-live']))
     expect(notifyError).not.toHaveBeenCalled()
     expect(live.onFatalError).not.toHaveBeenCalled()
     // Every engine with a credential refused: Auto ends on chained, never on a dead call.
-    expect(autoFallbackMode(STATUS, ['grok-live', 'gemini-live'])).toBe('chained')
+    expect(autoFallbackMode(STATUS, ['vendore-live', 'vendord-live'])).toBe('chained')
   })
 
-  it('retries only the backend Auto candidates, and never ElevenLabs on an older gateway', () => {
-    const status = parseVoiceLiveStatus({ ...STATUS, auto_candidates: ['grok-live'] })
+  it('retries only the backend Auto candidates, and never Vendorz on an older gateway', () => {
+    const status = parseVoiceLiveStatus({ ...STATUS, auto_candidates: ['vendore-live'] })
 
-    expect(autoFallbackMode(status, ['grok-live'])).toBe('chained')
+    expect(autoFallbackMode(status, ['vendore-live'])).toBe('chained')
     expect(autoFallbackMode(parseVoiceLiveStatus({ ...STATUS, auto_candidates: [] }), [])).toBe('chained')
 
-    const legacy = parseVoiceLiveStatus({ ...STATUS, engines: { ...STATUS.engines, 'elevenlabs-live': ready } })
+    const legacy = parseVoiceLiveStatus({ ...STATUS, engines: { ...STATUS.engines, 'vendorz-live': ready } })
 
-    expect(autoFallbackMode(legacy, ['grok-live', 'gemini-live'])).toBe('chained')
+    expect(autoFallbackMode(legacy, ['vendore-live', 'vendord-live'])).toBe('chained')
   })
 
   it('still fails loudly for an engine the user chose', async () => {
-    engines.refused.add('grok-live')
-    const live = mountLive('grok-live', () => false)
+    engines.refused.add('vendore-live')
+    const live = mountLive('vendore-live', () => false)
 
     await act(async () => {
       await live.hook.result.current.start()
     })
 
     await waitFor(() => expect(live.onFatalError).toHaveBeenCalledTimes(1))
-    expect(vi.mocked(notifyError).mock.calls[0][0]).toEqual(new Error('grok-live session creation failed (401)'))
-    expect(engines.started).toEqual(['grok-live'])
+    expect(vi.mocked(notifyError).mock.calls[0][0]).toEqual(new Error('vendore-live session creation failed (401)'))
+    expect(engines.started).toEqual(['vendore-live'])
   })
 })

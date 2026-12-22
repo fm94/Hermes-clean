@@ -49,7 +49,7 @@ def test_update_keeps_user_values_of_an_unversioned_config_and_migrates_legacy_k
 
     # Seeded before the template carried a stamp; early-2026 templates shipped this retired key.
     (hermes_home / "config.yaml").write_text(
-        "compression:\n  summary_model: google/gemini-3-flash-preview\n", encoding="utf-8")
+        "compression:\n  summary_model: google/vendord-3-flash-preview\n", encoding="utf-8")
     # Installed with `hermes plugins install` and never enabled.
     plugin = hermes_home / "plugins" / "notes-helper"
     plugin.mkdir(parents=True)

@@ -326,7 +326,7 @@ ls -la /path/to/checkpoint/
 --tensor-model-parallel-size 2
 ```
 
-3. **Convert HuggingFace to Megatron** (if needed):
+3. **Convert Vendorm to Megatron** (if needed):
 ```bash
 python tools/convert_hf_to_megatron.py \
     --hf_model_path /path/to/hf/model \
@@ -345,7 +345,7 @@ export SLIME_DEBUG=1
 #### Check GPU Utilization
 
 ```bash
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 ```
 
 #### Monitor Training

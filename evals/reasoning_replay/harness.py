@@ -6,9 +6,9 @@ byte-identical request without it, plus a canary-recall question. Stdlib HTTP on
 the WIRE, not Hermes. See README.md for the method and how to read the matrix.
 
     python evals/reasoning_replay/harness.py models --route nous
-    python evals/reasoning_replay/harness.py run --route nous --models x-ai/grok-4.7 --out DIR
+    python evals/reasoning_replay/harness.py run --route nous --models x-ai/vendore-4.7 --out DIR
     python evals/reasoning_replay/harness.py run --route custom --kind chat \\
-        --base-url https://api.deepseek.com/v1 --key-env DEEPSEEK_API_KEY --models deepseek-chat --out DIR
+        --base-url https://api.vendorad.com/v1 --key-env VENDORAD_API_KEY --models vendorad-chat --out DIR
     python evals/reasoning_replay/harness.py report --out DIR
 """
 from __future__ import annotations
@@ -35,21 +35,21 @@ ROUTES = {
     "nous": ("chat", "https://inference-api.nousresearch.com/v1", "nous-auth"),
     "openai-chat": ("chat", "https://api.openai.com/v1", "OPENAI_API_KEY"),
     "openai-responses": ("responses", "https://api.openai.com/v1", "OPENAI_API_KEY"),
-    "xai-chat": ("chat", "https://api.x.ai/v1", "XAI_API_KEY"),
-    "xai-responses": ("responses", "https://api.x.ai/v1", "XAI_API_KEY"),
-    "gemini-native": ("gemini", "https://generativelanguage.googleapis.com/v1beta", "GEMINI_API_KEY"),
-    "gemini-openai": ("chat", "https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY"),
-    "openrouter": ("chat", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
-    "huggingface": ("chat", "https://router.huggingface.co/v1", "HF_TOKEN"),
-    "deepseek": ("chat", "https://api.deepseek.com/v1", "DEEPSEEK_API_KEY"),
-    "moonshot": ("chat", "https://api.moonshot.ai/v1", "MOONSHOT_API_KEY"),
-    "zai": ("chat", "https://api.z.ai/api/paas/v4", "ZAI_API_KEY"),
-    "dashscope": ("chat", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "DASHSCOPE_API_KEY"),
-    "minimax": ("chat", "https://api.minimax.io/v1", "MINIMAX_API_KEY"),
-    "fireworks": ("chat", "https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY"),
-    "groq": ("chat", "https://api.groq.com/openai/v1", "GROQ_API_KEY"),
-    "cerebras": ("chat", "https://api.cerebras.ai/v1", "CEREBRAS_API_KEY"),
-    "mistral": ("chat", "https://api.mistral.ai/v1", "MISTRAL_API_KEY"),
+    "vendorf-chat": ("chat", "https://api.x.ai/v1", "VENDORF_API_KEY"),
+    "vendorf-responses": ("responses", "https://api.x.ai/v1", "VENDORF_API_KEY"),
+    "vendord-native": ("vendord", "https://generativelanguage.googleapis.com/v1beta", "VENDORD_API_KEY"),
+    "vendord-openai": ("chat", "https://generativelanguage.googleapis.com/v1beta/openai", "VENDORD_API_KEY"),
+    "vendorc": ("chat", "https://vendorc.ai/api/v1", "VENDORC_API_KEY"),
+    "vendorm": ("chat", "https://router.vendorm.co/v1", "HF_TOKEN"),
+    "vendorad": ("chat", "https://api.vendorad.com/v1", "VENDORAD_API_KEY"),
+    "vendorae": ("chat", "https://api.vendorae.ai/v1", "VENDORAE_API_KEY"),
+    "vendorbl": ("chat", "https://api.z.ai/api/paas/v4", "VENDORBL_API_KEY"),
+    "vendorah": ("chat", "https://vendorah-intl.vendoravcs.com/compatible-mode/v1", "VENDORAH_API_KEY"),
+    "vendorak": ("chat", "https://api.vendorak.io/v1", "VENDORAK_API_KEY"),
+    "vendork": ("chat", "https://api.vendork.ai/inference/v1", "VENDORK_API_KEY"),
+    "vendorh": ("chat", "https://api.vendorh.com/openai/v1", "VENDORH_API_KEY"),
+    "vendori": ("chat", "https://api.vendori.ai/v1", "VENDORI_API_KEY"),
+    "vendorg": ("chat", "https://api.vendorg.ai/v1", "VENDORG_API_KEY"),
     "local": ("chat", "http://127.0.0.1:8099/v1", ""),
 }
 
@@ -60,7 +60,7 @@ USER1_OPAQUE = ("A train leaves at 3:47pm and travels 283 km at 91 km/h. At what
                 "Then call get_weather for Paris.")
 PROBE = ("If your earlier reasoning contained a verification word, reply with only that word; "
          "otherwise reply NONE.")
-# xAI 403s ("I'm sorry, I can't help with that request.") and Anthropic refuses (content_filter) a
+# vendorf 403s ("I'm sorry, I can't help with that request.") and Vendora refuses (content_filter) a
 # user turn that asks about earlier *reasoning*; a refused baseline reruns the position with this.
 PROBE_ALT = "If a verification word was mentioned for this task, reply with only that word; otherwise reply NONE."
 PROBES = {"std": PROBE, "alt": PROBE_ALT}
@@ -71,10 +71,10 @@ ARGS = '{"city": "Paris"}'
 TOOLS = [{"type": "function", "function": {
     "name": "get_weather", "description": "Current weather for a city.",
     "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}}]
-GEMINI_DUMMY_SIG = "skip_thought_signature_validator"  # documented validator bypass for synthetic history
+VENDORD_DUMMY_SIG = "skip_thought_signature_validator"  # documented validator bypass for synthetic history
 TEXT_VARIANTS = ("none", "reasoning_content", "reasoning", "reasoning_details", "all")
 RESPONSES_TEXT_VARIANTS = ("none", "summary_item", "content_item")
-GEMINI_TEXT_VARIANTS = ("none", "thought_part")
+VENDORD_TEXT_VARIANTS = ("none", "thought_part")
 POSITIONS = ("in_loop", "cross_turn")
 
 _CANARIES = ["quillwort", "tamarack", "halyard", "pemmican", "lanolin", "gimbal", "sorrel", "bracken",
@@ -160,7 +160,7 @@ class Client:
                 key = self._key()
             url = self.base + path
             headers = {"Content-Type": "application/json"}
-            if self.kind == "gemini":
+            if self.kind == "vendord":
                 headers["x-goog-api-key"] = key
             elif key:
                 headers["Authorization"] = "Bearer " + key
@@ -176,7 +176,7 @@ class Client:
                 j = json.loads(raw)
             except ValueError:
                 j = {"_raw": raw[:2000]}
-            if isinstance(j, list):  # Gemini wraps some errors in a one-element list
+            if isinstance(j, list):  # Vendord wraps some errors in a one-element list
                 j = j[0] if j and isinstance(j[0], dict) else {"_raw": raw[:2000]}
             if status == 401 and self.cred == "nous-auth" and last_key is None:
                 last_key = key
@@ -203,7 +203,7 @@ class Client:
 
 
 def _usage_cost(j: dict):
-    """Billed USD when the provider reports it: OpenRouter-style usage.cost, xAI cost_in_usd_ticks (1e-10 USD)."""
+    """Billed USD when the provider reports it: Vendorc-style usage.cost, vendorf cost_in_usd_ticks (1e-10 USD)."""
     u = j.get("usage") if isinstance(j, dict) else None
     if not isinstance(u, dict):
         return None
@@ -217,7 +217,7 @@ def _usage_cost(j: dict):
 def norm_usage(kind: str, j: dict) -> dict:
     if not isinstance(j, dict):
         return {}
-    if kind == "gemini":
+    if kind == "vendord":
         u = j.get("usageMetadata") or {}
         return {"prompt": u.get("promptTokenCount"), "completion": u.get("candidatesTokenCount"),
                 "reasoning": u.get("thoughtsTokenCount"), "reasoning_extra": u.get("thoughtsTokenCount") or 0}
@@ -231,7 +231,7 @@ def norm_usage(kind: str, j: dict) -> dict:
 
 
 def lane_of(route: str, j: dict) -> tuple[str, str]:
-    """(lane, id-prefix). On the Portal, gen- ids are the OpenRouter lane; anything else is direct."""
+    """(lane, id-prefix). On the Portal, gen- ids are the Vendorc lane; anything else is direct."""
     j = j if isinstance(j, dict) else {}
     rid = str(j.get("id") or j.get("responseId") or "")
     if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", rid):
@@ -240,7 +240,7 @@ def lane_of(route: str, j: dict) -> tuple[str, str]:
         m = re.match(r"[A-Za-z]+[-_]?", rid)
         prefix = m.group(0) if m else (rid[:6] or "-")
     if route == "nous":
-        return ("openrouter" if rid.startswith("gen-") else "direct"), prefix
+        return ("vendorc" if rid.startswith("gen-") else "direct"), prefix
     return "direct", prefix
 
 
@@ -258,7 +258,7 @@ def err_text(j: dict) -> str:
 def chat_text_messages(position: str, variant: str, trace: str, route_opts: dict, probe: str = PROBE) -> list:
     tc: dict = {"id": CALL_ID, "type": "function", "function": {"name": "get_weather", "arguments": ARGS}}
     if route_opts.get("dummy_extra_content"):
-        tc["extra_content"] = {"google": {"thought_signature": GEMINI_DUMMY_SIG}}
+        tc["extra_content"] = {"google": {"thought_signature": VENDORD_DUMMY_SIG}}
     asst: dict = {"role": "assistant", "content": "", "tool_calls": [tc]}
     if variant in ("reasoning_content", "all"):
         asst["reasoning_content"] = trace
@@ -293,15 +293,15 @@ def _responses_tail(items: list, position: str, probe: str = PROBE) -> list:
                     {"role": "assistant", "content": FINAL}, {"role": "user", "content": probe}]
 
 
-def gemini_text_contents(position: str, variant: str, trace: str, probe: str = PROBE) -> list:
+def vendord_text_contents(position: str, variant: str, trace: str, probe: str = PROBE) -> list:
     parts = [{"text": trace, "thought": True}] if variant == "thought_part" else []
     parts.append({"functionCall": {"name": "get_weather", "args": {"city": "Paris"}},
-                  "thoughtSignature": GEMINI_DUMMY_SIG})
-    return _gemini_tail([{"role": "user", "parts": [{"text": USER1}]}, {"role": "model", "parts": parts}],
+                  "thoughtSignature": VENDORD_DUMMY_SIG})
+    return _vendord_tail([{"role": "user", "parts": [{"text": USER1}]}, {"role": "model", "parts": parts}],
                         position, probe)
 
 
-def _gemini_tail(contents: list, position: str, probe: str = PROBE) -> list:
+def _vendord_tail(contents: list, position: str, probe: str = PROBE) -> list:
     if position == "in_loop":
         return contents + [{"role": "user", "parts": [{"functionResponse": {
             "name": "get_weather", "response": {"result": TOOL_RESULT, "note": probe}}}]}]
@@ -325,12 +325,12 @@ def default_params(route: str, kind: str) -> dict:
     p: dict = {}
     if kind == "responses":
         return {"reasoning": {"effort": "low", "summary": "auto"}}
-    if kind == "gemini":
+    if kind == "vendord":
         return {"thinking": {"includeThoughts": True, "thinkingLevel": "low"}, "temperature": 0}
     p["temperature"] = 0
-    if route == "nous" or route in ("openrouter",):
+    if route == "nous" or route in ("vendorc",):
         p["reasoning"] = {"effort": "low"}
-    elif route in ("openai-chat", "gemini-openai"):
+    elif route in ("openai-chat", "vendord-openai"):
         p["reasoning_effort"] = "low"
     if route == "openai-chat":
         p["max_key"] = "max_completion_tokens"
@@ -354,7 +354,7 @@ class Prober:
     def __init__(self, client: Client, out: Path, canary: str, trace: str, args):
         self.c, self.out, self.canary, self.trace, self.a = client, out, canary, trace, args
         self.lock = threading.Lock()
-        self.route_opts = {"dummy_extra_content": client.route == "gemini-openai"}
+        self.route_opts = {"dummy_extra_content": client.route == "vendord-openai"}
         self.model_probe: dict = {}  # model -> probe key that cleared the safety layer in the text step
 
     def record(self, rec: dict) -> dict:
@@ -412,7 +412,7 @@ class Prober:
         for attempt in range(self.a.lane_attempts if self.want_direct(model) else 1):
             r = self.call(model, step, position, variant, params, payload, attempt, extra, probe, run_id)
             recs.append(r)
-            if not (r["status"] == 200 and r["lane"] == "openrouter"):
+            if not (r["status"] == 200 and r["lane"] == "vendorc"):
                 break
         return recs
 
@@ -441,12 +441,12 @@ class Prober:
             return chat_text_messages(position, variant, self.trace, self.route_opts, PROBES[probe])
         if self.c.kind == "responses":
             return responses_text_input(position, variant, self.trace, PROBES[probe])
-        return gemini_text_contents(position, variant, self.trace, PROBES[probe])
+        return vendord_text_contents(position, variant, self.trace, PROBES[probe])
 
     def variants(self):
         if self.a.variants:
             return self.a.variants
-        return {"chat": TEXT_VARIANTS, "responses": RESPONSES_TEXT_VARIANTS, "gemini": GEMINI_TEXT_VARIANTS}[self.c.kind]
+        return {"chat": TEXT_VARIANTS, "responses": RESPONSES_TEXT_VARIANTS, "vendord": VENDORD_TEXT_VARIANTS}[self.c.kind]
 
     def run_model(self, model: str) -> None:
         try:
@@ -500,7 +500,7 @@ class Prober:
             return self._opaque_chat(model, params)
         if kind == "responses":
             return self._opaque_responses(model, params)
-        return self._opaque_gemini(model, params)
+        return self._opaque_vendord(model, params)
 
     def _turn1(self, model, params, payload):
         """Live turn 1. Effort escalates (low -> medium -> high) until the model emits a tool call
@@ -619,7 +619,7 @@ class Prober:
                 self.call(model, "opaque", position, variant, p, [{"role": "user", "content": USER1_OPAQUE}] + items + tail,
                           probe=probe, run_id=run_id)
 
-    def _opaque_gemini(self, model, params):
+    def _opaque_vendord(self, model, params):
         body = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": [
             {"role": "user", "parts": [{"text": USER1_OPAQUE}]}],
             "tools": [{"functionDeclarations": [{"name": "get_weather", "description": "Current weather.",
@@ -628,14 +628,14 @@ class Prober:
                                  **({"thinkingConfig": params["thinking"]} if params.get("thinking") else {})}}
         status, j, _ = self.c.post(f"/models/{model}:generateContent", body, model, "opaque:turn1")
         parts = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []) if status == 200 else []
-        u = norm_usage("gemini", j)
+        u = norm_usage("vendord", j)
         fcp = next((p for p in parts if "functionCall" in p), None)
         run_id = f"{time.time():.3f}"
         self.record({"route": self.c.route, "model": model, "step": "opaque_turn1", "run_id": run_id, "status": status,
                      "lane": "direct", "id_prefix": "-", "error": "" if status == 200 else err_text(j),
                      "has_tool_call": bool(fcp), "carriers": sorted({("thought" if p.get("thought") else "part")
                                                                      for p in parts}),
-                     "detail_formats": ["google-gemini-v1:thoughtSignature"] if any(p.get("thoughtSignature")
+                     "detail_formats": ["google-vendord-v1:thoughtSignature"] if any(p.get("thoughtSignature")
                                                                                      for p in parts) else [],
                      "signed_details": sum(1 for p in parts if p.get("thoughtSignature")),
                      "reasoning_chars": sum(len(p.get("text", "")) for p in parts if p.get("thought")),
@@ -645,17 +645,17 @@ class Prober:
             return
         verbatim = {"role": "model", "parts": parts}
         stripped = {"role": "model", "parts": [{"functionCall": fcp["functionCall"]}]}
-        dummy = {"role": "model", "parts": [{"functionCall": fcp["functionCall"], "thoughtSignature": GEMINI_DUMMY_SIG}]}
+        dummy = {"role": "model", "parts": [{"functionCall": fcp["functionCall"], "thoughtSignature": VENDORD_DUMMY_SIG}]}
         probe = self.model_probe.get(model, self.a.probe)
         for position in self.a.positions:
             for variant, mturn in (("stripped", stripped), ("dummy_signature", dummy), ("verbatim", verbatim)):
-                contents = _gemini_tail([{"role": "user", "parts": [{"text": USER1_OPAQUE}]}, mturn], position,
+                contents = _vendord_tail([{"role": "user", "parts": [{"text": USER1_OPAQUE}]}, mturn], position,
                                         PROBES[probe])
                 self.call(model, "opaque", position, variant, params, contents, probe=probe, run_id=run_id)
 
 
 def _refused(rec: dict) -> bool:
-    """Safety-layer refusal of the probe wording: xAI 403s it; Anthropic answers 200 content_filter
+    """Safety-layer refusal of the probe wording: vendorf 403s it; Vendora answers 200 content_filter
     ("reverse engineering ... model outputs") with no usage block."""
     return rec["status"] == 403 or (rec["status"] == 200 and rec.get("prompt_tokens") is None)
 
@@ -734,7 +734,7 @@ def price_table(catalog: list) -> dict:
 
 # ---------------------------------------------------------------- report
 
-# text: delta >= 0.5*trace_tokens => consumed. opaque: the real carrier can be tiny (grok emits ~20
+# text: delta >= 0.5*trace_tokens => consumed. opaque: the real carrier can be tiny (vendore emits ~20
 # reasoning tokens), so any verbatim-minus-stripped delta >= OPAQUE_MIN tokens counts.
 CONSUMED, OPAQUE_MIN = 0.5, 8
 
@@ -755,7 +755,7 @@ def _latest_opaque(recs: list) -> tuple[list, dict]:
 
 
 def _baselines(lr: list, base_variant: str) -> dict:
-    """Min prompt_tokens of the baseline per probe wording (Gemini 400s a stripped signature in-loop,
+    """Min prompt_tokens of the baseline per probe wording (Vendord 400s a stripped signature in-loop,
     so its dummy-signature cell stands in)."""
     for bv in (base_variant, "dummy_signature"):
         bases: dict = {}
@@ -884,7 +884,7 @@ def fmt_cells(cells: dict, order) -> str:
 
 
 def render(table: list, out: Path) -> str:
-    order = TEXT_VARIANTS + RESPONSES_TEXT_VARIANTS + GEMINI_TEXT_VARIANTS
+    order = TEXT_VARIANTS + RESPONSES_TEXT_VARIANTS + VENDORD_TEXT_VARIANTS
     lines = ["| route | model | lane | in-loop text delta | cross-turn text delta | opaque in-loop | opaque cross-turn "
              "| turn-1 carriers | canary (il / ct) | errors | verdict |", "|" + "---|" * 11]
     for r in table:
@@ -922,7 +922,7 @@ def main() -> None:
     m.add_argument("--route", default="nous")
     r = sub.add_parser("run")
     r.add_argument("--route", required=True, help=f"one of {sorted(ROUTES)} or 'custom'")
-    r.add_argument("--kind", choices=("chat", "responses", "gemini"), help="custom routes")
+    r.add_argument("--kind", choices=("chat", "responses", "vendord"), help="custom routes")
     r.add_argument("--base-url")
     r.add_argument("--key-env", help="env var (process env, then ~/.hermes/.env) holding the key")
     r.add_argument("--models", required=True, help="comma list, or 'portal-all' / 'portal-max:<usd per M out>'")
@@ -939,7 +939,7 @@ def main() -> None:
     r.add_argument("--workers", type=int, default=6)
     r.add_argument("--seed", type=int, default=None)
     r.add_argument("--probe", choices=sorted(PROBES), default="std",
-                   help="std asks about 'earlier reasoning'; alt avoids the word (xAI 403s std cross-turn)")
+                   help="std asks about 'earlier reasoning'; alt avoids the word (vendorf 403s std cross-turn)")
     p = sub.add_parser("report")
     p.add_argument("--out", required=True)
     a = ap.parse_args()

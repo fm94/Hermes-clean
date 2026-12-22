@@ -24,7 +24,7 @@ def test_import_allocates_ids_without_replacing_concurrent_rows(monkeypatch, kin
     scope = profile_scope("import-publication")
     backend.open(scope).sessions.create(NewSession("existing", "cli"))
     original_id = backend.open(scope).messages.append("existing", NewMessage("user", "original", timestamp=NOW))
-    origin = ForeignOrigin("claude", "/history", "foreign")
+    origin = ForeignOrigin("vendorb", "/history", "foreign")
     entered, release, attempted, completed = (threading.Event() for _ in range(4))
     original = maintenance._imported_message
 

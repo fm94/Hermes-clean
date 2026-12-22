@@ -22,7 +22,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
-@pytest.mark.parametrize("argv", [["import-agent", "claude-code", "--dry-run"], ["claw", "migrate", "--dry-run"]])
+@pytest.mark.parametrize("argv", [["import-agent", "vendorb-code", "--dry-run"], ["claw", "migrate", "--dry-run"]])
 def test_old_spelling_without_the_plugin_names_the_install(argv, tmp_path, monkeypatch, capsys):
     home = tmp_path / ".hermes"
     home.mkdir()

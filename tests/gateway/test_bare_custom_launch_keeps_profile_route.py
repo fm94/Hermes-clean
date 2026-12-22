@@ -20,9 +20,9 @@ def _launch(tmp_path, config, launch_key=None, **pick):
     return frozen['model'], runtime
 
 
-BARE_LOCAL = {'model': {'provider': 'custom', 'base_url': LOCAL, 'default': 'qwen3-32b', 'key_env': 'LOCAL_KEY',
+BARE_LOCAL = {'model': {'provider': 'custom', 'base_url': LOCAL, 'default': 'vendorag3-32b', 'key_env': 'LOCAL_KEY',
                         'context_length': 32768},
-              'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['qwen3-32b']}}}
+              'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['vendorag3-32b']}}}
 
 
 @pytest.fixture(autouse=True)
@@ -33,9 +33,9 @@ def keys(monkeypatch):
 
 
 @pytest.mark.parametrize('pick, key', [
-    ({'model': 'qwen3-32b'}, 'local-key'),                             # --provider custom -m / a Desktop pick
-    ({'model': 'qwen3-32b', 'base_url': LOCAL}, 'local-key'),          # ... with the profile's own --base-url
-    ({'model': 'qwen3-32b', 'launch_key': 'sk-launch'}, 'sk-launch'),  # ... with --api-key
+    ({'model': 'vendorag3-32b'}, 'local-key'),                             # --provider custom -m / a Desktop pick
+    ({'model': 'vendorag3-32b', 'base_url': LOCAL}, 'local-key'),          # ... with the profile's own --base-url
+    ({'model': 'vendorag3-32b', 'launch_key': 'sk-launch'}, 'sk-launch'),  # ... with --api-key
 ], ids=['no-url', 'own-url', 'launch-key'])
 def test_a_bare_custom_pick_on_a_bare_custom_profile_stays_on_its_endpoint(tmp_path, pick, key):
     model_cfg, runtime = _launch(tmp_path, BARE_LOCAL, **pick)
@@ -45,8 +45,8 @@ def test_a_bare_custom_pick_on_a_bare_custom_profile_stays_on_its_endpoint(tmp_p
 
 @pytest.mark.parametrize('pick', [{}, {'base_url': LOCAL}], ids=['no-url', 'own-url'])
 def test_an_entry_on_the_profiles_own_url_does_not_take_over_its_pins(tmp_path, pick):
-    config = {**BARE_LOCAL, 'providers': {'box': {'api': LOCAL, 'key_env': 'RELAY_KEY', 'default_model': 'qwen3-32b'}}}
-    model_cfg, runtime = _launch(tmp_path, config, model='qwen3-32b', **pick)
+    config = {**BARE_LOCAL, 'providers': {'box': {'api': LOCAL, 'key_env': 'RELAY_KEY', 'default_model': 'vendorag3-32b'}}}
+    model_cfg, runtime = _launch(tmp_path, config, model='vendorag3-32b', **pick)
     assert (runtime['api_key'], model_cfg.get('context_length')) == ('local-key', 32768)
 
 
@@ -56,19 +56,19 @@ def test_a_model_only_another_entry_lists_leaves_the_profiles_endpoint(tmp_path)
     assert (runtime['base_url'].rstrip('/'), runtime['api_key']) == (RELAY, 'relay-key')
 
 
-ENDPOINTLESS = {'model': {'provider': 'custom', 'default': 'qwen3-32b'},
-                'providers': {'box': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'models': ['qwen3-32b']}}}
+ENDPOINTLESS = {'model': {'provider': 'custom', 'default': 'vendorag3-32b'},
+                'providers': {'box': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'models': ['vendorag3-32b']}}}
 
 
 def test_an_endpointless_bare_custom_profile_still_finds_the_entry_serving_the_model(tmp_path):
-    _cfg, runtime = _launch(tmp_path, ENDPOINTLESS, model='qwen3-32b')
+    _cfg, runtime = _launch(tmp_path, ENDPOINTLESS, model='vendorag3-32b')
     assert (runtime['base_url'].rstrip('/'), runtime['api_key']) == (LOCAL, 'local-key')
 
 
 def test_a_launch_key_on_an_endpointless_bare_custom_profile_gets_the_model_only_refusal(tmp_path):
     from persistence.core.errors import AuthorityRefusal
     with pytest.raises(AuthorityRefusal) as refused:
-        _launch(tmp_path, ENDPOINTLESS, 'sk-launch', model='qwen3-32b')
+        _launch(tmp_path, ENDPOINTLESS, 'sk-launch', model='vendorag3-32b')
     assert (refused.value.reason, refused.value.field) == ('invalid_params', 'api_key')
 
 
@@ -88,33 +88,33 @@ def test_a_shadowed_legacy_entry_does_not_win_the_profile_preference(tmp_path, p
 
 
 def test_an_endpointless_providers_block_does_not_hide_the_legacy_entry_of_that_name(tmp_path):
-    config = {'model': {'provider': 'openrouter', 'default': 'anthropic/claude-sonnet-4'},
+    config = {'model': {'provider': 'vendorc', 'default': 'vendora/vendorb-sonnet-4'},
               # Tuning only: runtime resolution skips it and runs the legacy entry.
-              'providers': {'bedrock': {'stale_timeout_seconds': 600}},
-              'custom_providers': [{'name': 'bedrock', 'base_url': RELAY, 'model': 'relay-only', 'key_env': 'RELAY_KEY'}]}
+              'providers': {'vendorn': {'stale_timeout_seconds': 600}},
+              'custom_providers': [{'name': 'vendorn', 'base_url': RELAY, 'model': 'relay-only', 'key_env': 'RELAY_KEY'}]}
     _cfg, runtime = _launch(tmp_path, config, model='relay-only')
     assert (runtime['base_url'].rstrip('/'), runtime['api_key']) == (RELAY, 'relay-key')
 
 
 def test_a_bare_custom_pick_naming_another_endpoint_uses_that_entrys_own_key(tmp_path):
-    _cfg, runtime = _launch(tmp_path, BARE_LOCAL, model='qwen3-32b', base_url=RELAY)
+    _cfg, runtime = _launch(tmp_path, BARE_LOCAL, model='vendorag3-32b', base_url=RELAY)
     assert (runtime['base_url'].rstrip('/'), runtime['api_key']) == (RELAY, 'relay-key')
 
 
 def test_a_named_profile_keeps_its_entry_when_it_serves_the_model(tmp_path):
-    config = {'model': {'provider': 'custom:local', 'default': 'qwen3-32b'},
-              'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['qwen3-32b']},
-                            'local': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'default_model': 'qwen3-32b'}}}
-    _cfg, runtime = _launch(tmp_path, config, model='qwen3-32b')
+    config = {'model': {'provider': 'custom:local', 'default': 'vendorag3-32b'},
+              'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['vendorag3-32b']},
+                            'local': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'default_model': 'vendorag3-32b'}}}
+    _cfg, runtime = _launch(tmp_path, config, model='vendorag3-32b')
     assert (runtime['base_url'].rstrip('/'), runtime['api_key']) == (LOCAL, 'local-key')
 
 
 def test_a_launch_key_is_refused_for_an_entry_only_the_model_chose(tmp_path):
     """Only another entry lists the model: the gateway would guess its host, so the user's key is not sent there."""
     from persistence.core.errors import AuthorityRefusal
-    config = {'model': {'provider': 'custom:local', 'default': 'qwen3-32b'},
+    config = {'model': {'provider': 'custom:local', 'default': 'vendorag3-32b'},
               'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['relay-only']},
-                            'local': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'default_model': 'qwen3-32b'}}}
+                            'local': {'api': LOCAL, 'key_env': 'LOCAL_KEY', 'default_model': 'vendorag3-32b'}}}
     with pytest.raises(AuthorityRefusal) as refused:
         _launch(tmp_path, config, model='relay-only', launch_key='sk-launch')
     assert (refused.value.reason, refused.value.field) == ('invalid_params', 'api_key')
@@ -134,7 +134,7 @@ def test_a_kanban_custom_provider_override_stays_on_the_profiles_endpoint(tmp_pa
     kb.create_board('owned')
     with closing(connect(board='owned')) as conn:
         task_id = kb.create_task(conn, title='t', assignee='default', workspace_kind='dir',
-                                 workspace_path=str(tmp_path), model_override='qwen3-32b', provider_override='custom')
+                                 workspace_path=str(tmp_path), model_override='vendorag3-32b', provider_override='custom')
         kb.recompute_ready(conn)
         task = kb.claim_task(conn, task_id)
     connection = SimpleNamespace(authority=SimpleNamespace(profile_id=str(tmp_path)), native_owner=True,
@@ -161,10 +161,10 @@ async def test_a_session_create_with_a_bare_custom_pick_stays_on_the_profiles_en
     runner._peek_session_state = lambda key: None
     try:
         response = await owner.dispatch({'id': 'c', 'method': 'session.create', 'params': dict(
-            request_id='c', source='cli', cwd=str(home), toolsets=[], provider='custom', model='qwen3-32b')})
+            request_id='c', source='cli', cwd=str(home), toolsets=[], provider='custom', model='vendorag3-32b')})
         assert 'result' in response, response
         live = authority.sessions[response['result']['session_id']]
-        assert _route(runner, live) == ('qwen3-32b', LOCAL, 'local-key')
+        assert _route(runner, live) == ('vendorag3-32b', LOCAL, 'local-key')
     finally:
         await owner.close()
         store.close_all_db_handles()
@@ -182,7 +182,7 @@ async def test_adopting_a_legacy_custom_row_recovers_the_entry_serving_its_model
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(run, '_hermes_home', home)
     (home / 'config.yaml').write_text(json.dumps({
-        'model': {'provider': 'custom', 'base_url': LOCAL, 'default': 'qwen3-32b', 'key_env': 'LOCAL_KEY'},
+        'model': {'provider': 'custom', 'base_url': LOCAL, 'default': 'vendorag3-32b', 'key_env': 'LOCAL_KEY'},
         'providers': {'relay': {'api': RELAY, 'key_env': 'RELAY_KEY', 'models': ['saved-model']}}}))
     store, runner, authority, owner = _owner(home)
     runner._peek_session_state = lambda key: None

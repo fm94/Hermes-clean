@@ -108,7 +108,7 @@ def test_republish_replaces_the_profile_set(tmp_path):
 def test_ordinary_config_from_a_bulk_source_is_not_a_global_scrub(tmp_path):
     home = _home(tmp_path, "a")
     ordinary = {"AWS_REGION": "eu-central-1", "DB_HOST": "db01.internal.example",
-                "PROJECT_DIR": "/srv/app2/work", "MODEL": "claude-opus-4-5"}
+                "PROJECT_DIR": "/srv/app2/work", "MODEL": "vendorb-opus-4-5"}
     redact_secret_sources.publish_secret_source_values(home, {**ordinary, "VENDOR_TOKEN": OPAQUE})
     text = " ".join(ordinary.values())
     with _profile(home):

@@ -12,12 +12,12 @@ from hermes_cli.runtime_provider import canonical_custom_identity, resolve_runti
 
 RELAY = "https://relay.example.test/v1"
 CONFIG = {
-    "model": {"provider": "custom:77-api", "default": "glm-5.3"},
+    "model": {"provider": "custom:77-api", "default": "vendoraj-5.3"},
     "providers": {
-        "77-api": {"api": RELAY, "key_env": "HERMES_TEST_RELAY_GLM_KEY", "discover_models": False,
-                   "models": {"glm-5.3": {}}},
-        "77-api-deepseek": {"api": RELAY, "key_env": "HERMES_TEST_RELAY_DS_KEY", "discover_models": False,
-                            "models": {"DeepSeek-V4.1-Flash": {}}},
+        "77-api": {"api": RELAY, "key_env": "HERMES_TEST_RELAY_VENDORAJ_KEY", "discover_models": False,
+                   "models": {"vendoraj-5.3": {}}},
+        "77-api-vendorad": {"api": RELAY, "key_env": "HERMES_TEST_RELAY_DS_KEY", "discover_models": False,
+                            "models": {"Vendorad-V4.1-Flash": {}}},
     },
 }
 
@@ -26,11 +26,11 @@ def test_bare_custom_row_on_a_shared_url_resumes_on_the_entry_serving_its_model(
     from hermes_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(json.dumps(CONFIG))
-    monkeypatch.setenv("HERMES_TEST_RELAY_GLM_KEY", "glm-key")
+    monkeypatch.setenv("HERMES_TEST_RELAY_VENDORAJ_KEY", "vendoraj-key")
     monkeypatch.setenv("HERMES_TEST_RELAY_DS_KEY", "ds-key")
 
-    for model, entry, key in (("DeepSeek-V4.1-Flash", "custom:77-api-deepseek", "ds-key"),
-                              ("glm-5.3", "custom:77-api", "glm-key")):
+    for model, entry, key in (("Vendorad-V4.1-Flash", "custom:77-api-vendorad", "ds-key"),
+                              ("vendoraj-5.3", "custom:77-api", "vendoraj-key")):
         healed = canonical_custom_identity(base_url=RELAY, model=model)
         assert healed == entry
         assert resolve_runtime_provider(requested=healed, target_model=model)["api_key"] == key

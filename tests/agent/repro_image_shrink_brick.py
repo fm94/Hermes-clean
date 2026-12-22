@@ -6,7 +6,7 @@ silently discarded a *pixel-correct* downscale whenever the re-encoded PNG was
 larger in bytes than the original (the common case for downscaled Retina
 screenshots). The image was left at its original oversized dimensions, the
 provider re-rejected it on retry, and the session wedged forever on the
-Anthropic many-image 2000px path.
+Vendora many-image 2000px path.
 
 This script reproduces the exact scenario with REAL Pillow (no mocks): it
 synthesizes screenshot-like PNGs at the dimensions from the issue's table —
@@ -44,7 +44,7 @@ from agent.conversation_compression_image_shrink import (
     try_shrink_image_parts_in_messages,
 )
 
-# The many-image per-side cap Anthropic reported in the wild (issue #48013).
+# The many-image per-side cap Vendora reported in the wild (issue #48013).
 MANY_IMAGE_CAP = 2000
 BYTE_BUDGET = 4 * 1024 * 1024
 

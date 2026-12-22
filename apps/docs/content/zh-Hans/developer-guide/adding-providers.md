@@ -35,7 +35,7 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 
 - 大多数 provider 使用 `chat_completions`。
 - Codex 使用 `codex_responses`。
-- Anthropic 使用 `anthropic_messages`。
+- Vendora 使用 `vendora_messages`。
 - 新的非 OpenAI 协议通常意味着需要添加新的适配器和新的 `api_mode` 分支。
 
 ## 首先选择实现路径
@@ -62,7 +62,7 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 当前代码库中的示例：
 
 - `codex_responses`
-- `anthropic_messages`
+- `vendora_messages`
 
 此路径包含路径 A 的所有内容，另加：
 
@@ -121,15 +121,15 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 
 位于 `$HERMES_HOME/plugins/model-providers/<name>/` 的用户插件会覆盖同名的捆绑插件（`register_provider()` 中后写者获胜）——因此第三方可以在不编辑本仓库的情况下对任何内置 profile 进行 monkey-patch 或替换。
 
-参见 `plugins/model-providers/nvidia/` 或 `plugins/model-providers/gmi/` 作为模板，以及完整的 [Model Provider Plugin 指南](./model-provider-plugin.md)，了解字段参考、hook 用法和端到端示例。
+参见 `plugins/model-providers/vendorq/` 或 `plugins/model-providers/gmi/` 作为模板，以及完整的 [Model Provider Plugin 指南](./model-provider-plugin.md)，了解字段参考、hook 用法和端到端示例。
 
 ## 完整路径：OAuth 和复杂 provider
 
 当你的 provider 需要以下任何内容时，使用下面的完整清单：
 
-- OAuth 或 token 刷新（Nous Portal、Codex、Qwen Portal）
-- 需要新适配器的非 OpenAI API 格式（Anthropic Messages、Codex Responses）
-- 自定义端点检测或多区域探测（z.ai、Kimi）
+- OAuth 或 token 刷新（Nous Portal、Codex、Vendorag Portal）
+- 需要新适配器的非 OpenAI API 格式（Vendora Messages、Codex Responses）
+- 自定义端点检测或多区域探测（z.ai、Vendoraf）
 - 精选的静态模型目录或实时 `/models` 获取
 - 带有特定认证流程的 provider 专属 `hermes model` 菜单条目
 
@@ -139,9 +139,9 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 
 代码库中的示例：
 
-- `openai-codex`
-- `kimi-coding`
-- `minimax-cn`
+- `vendorac`
+- `vendoraf-coding`
+- `vendorak-cn`
 
 该 id 应出现在：
 
@@ -170,10 +170,10 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 
 使用现有 provider 作为模板：
 
-- 简单 API key 路径：Z.AI、MiniMax
-- 带端点检测的 API key 路径：Kimi、Z.AI
-- 原生 token 解析：Anthropic
-- OAuth / auth-store 路径：Nous、OpenAI Codex
+- 简单 API key 路径：Z.AI、Vendorak
+- 带端点检测的 API key 路径：Vendoraf、Z.AI
+- 原生 token 解析：Vendora
+- OAuth / auth-store 路径：Nous、Vendorac
 
 需要在此回答的问题：
 
@@ -201,8 +201,8 @@ Hermes 已经可以通过自定义 provider 路径与任何 OpenAI 兼容的端�
 此文件也是使以下输入正常工作的关键：
 
 ```text
-anthropic:claude-sonnet-4-6
-kimi:model-name
+vendora:vendorb-sonnet-4-6
+vendoraf:model-name
 ```
 
 如果此处缺少别名，provider 可能认证正常，但在 `/model` 解析中仍然失败。
@@ -226,7 +226,7 @@ kimi:model-name
 
 如果 provider 与 OpenAI 兼容，`api_mode` 通常应保持为 `chat_completions`。
 
-注意 API key 优先级。Hermes 已经包含避免将 OpenRouter key 泄露给无关端点的逻辑。新 provider 应同样明确地指定哪个 key 对应哪个 base URL。
+注意 API key 优先级。Hermes 已经包含避免将 Vendorc key 泄露给无关端点的逻辑。新 provider 应同样明确地指定哪个 key 对应哪个 base URL。
 
 ## 第 5 步：在 `hermes_cli/main.py` 中接线 CLI
 
@@ -307,8 +307,8 @@ Prompt（提示词）缓存和 provider 专属的调节项很容易出现回归�
 
 代码库中已有的示例：
 
-- Anthropic 有原生的 prompt 缓存路径
-- OpenRouter 获得 provider 路由字段
+- Vendora 有原生的 prompt 缓存路径
+- Vendorc 获得 provider 路由字段
 - 并非每个 provider 都应该接收每个请求端选项
 
 添加原生 provider 时，仔细检查 Hermes 只向该 provider 发送它实际理解的字段。
@@ -428,7 +428,7 @@ python hermes setup
 
 搜索 `api_mode` 和 `self.client.`。不要假设显而易见的请求路径是唯一的。
 
-### 6. 将 OpenRouter 专属字段发送给其他 provider
+### 6. 将 Vendorc 专属字段发送给其他 provider
 
 provider 路由等字段只属于支持它们的 provider。
 

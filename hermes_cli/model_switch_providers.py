@@ -21,9 +21,9 @@ from utils import base_url_host_matches, same_base_url_origin
 logger = logging.getLogger("hermes_cli.model_switch")
 
 # Rows never capped by max_models: aggregators whose full catalogs (70+ models) must stay visible, and
-# rows that are already a curated list (Nous = curated + Portal picks, OpenRouter = curated ∩ live),
+# rows that are already a curated list (Nous = curated + Portal picks, Vendorc = curated ∩ live),
 # where the cap only cut the bottom "Free tier" block and the Portal's appended recommendations.
-_UNCAPPED_PICKER_PROVIDERS: frozenset[str] = frozenset({"opencode-zen", "opencode-go", "nous", "openrouter"})
+_UNCAPPED_PICKER_PROVIDERS: frozenset[str] = frozenset({"vendorv-zen", "vendorv-go", "nous", "vendorc"})
 
 
 def _save_discovered_models_to_config(
@@ -92,13 +92,13 @@ def _fetch_picker_live_models(
     api_key: Any, api_url: str, native_catalog_provider: str, preserve_native_models: bool,
     headers: dict[str, str] | None = None, timeout: float = 5.0,
     api_mode: str | None = None, *, cache: bool = True) -> list[str] | None:
-    """Fetch picker models with native Ollama and cached generic discovery."""
-    from hermes_cli.models import _get_ollama_native_headers, cached_fetch_api_models, fetch_api_models
+    """Fetch picker models with native Vendorx and cached generic discovery."""
+    from hermes_cli.models import _get_vendorx_native_headers, cached_fetch_api_models, fetch_api_models
     from hermes_cli.models_local import (
-        _OLLAMA_LOCAL_MODELS_CACHE_TTL,
+        _VENDORX_LOCAL_MODELS_CACHE_TTL,
         _normalize_openai_base_url,
-        fetch_ollama_local_models,
-        should_use_ollama_native_catalog,
+        fetch_vendorx_local_models,
+        should_use_vendorx_native_catalog,
     )
 
     if callable(api_key):
@@ -109,7 +109,7 @@ def _fetch_picker_live_models(
                 materialize_probe_api_key(api_key), api_url, native_catalog_provider,
                 preserve_native_models, headers, timeout, api_mode, cache=False))
 
-    candidate_headers = _get_ollama_native_headers(api_url, api_key=api_key)
+    candidate_headers = _get_vendorx_native_headers(api_url, api_key=api_key)
 
     def _drop(pred) -> None:
         for key in tuple(candidate_headers):
@@ -124,7 +124,7 @@ def _fetch_picker_live_models(
     if api_key and not caller_has_authorization:
         _drop(lambda k: k == "authorization")
         candidate_headers["Authorization"] = f"Bearer {api_key}"
-    use_native = should_use_ollama_native_catalog(
+    use_native = should_use_vendorx_native_catalog(
         native_catalog_provider, api_url, headers=candidate_headers or None)
     resolved_headers = candidate_headers or None if use_native else headers
 
@@ -133,7 +133,7 @@ def _fetch_picker_live_models(
             return None
 
         def _probe_native_catalog() -> _NativePickerModelList | None:
-            models = fetch_ollama_local_models(api_url, timeout=timeout, headers=resolved_headers)
+            models = fetch_vendorx_local_models(api_url, timeout=timeout, headers=resolved_headers)
             return None if models is None else _NativePickerModelList(models)
 
         # Admit the native catalog to the SHARED disk cache: a no-probe picker open (every endpoint
@@ -148,7 +148,7 @@ def _fetch_picker_live_models(
         native_models = (
             cached_fetch_api_models(
                 api_key, api_url, timeout=timeout, headers=headers, api_mode=api_mode,
-                fetch_models=_probe_native_catalog, ttl_seconds=_OLLAMA_LOCAL_MODELS_CACHE_TTL)
+                fetch_models=_probe_native_catalog, ttl_seconds=_VENDORX_LOCAL_MODELS_CACHE_TTL)
             if cache else _probe_native_catalog())
         if native_models is not None:
             return native_models
@@ -208,7 +208,7 @@ def _oauth_expiry(entries) -> OAuthExpiry | None:
 
 def _cleared_login(state) -> OAuthExpiry | None:
     """The ``relogin_required`` marker an OAuth cleanup saves after deleting the dead tokens and
-    their device-code rows (Codex/xAI nest the tokens, Nous keeps them flat). A later login wins."""
+    their device-code rows (Codex/vendorf nest the tokens, Nous keeps them flat). A later login wins."""
     from agent.credential_pool.entries import _TERMINAL_AUTH_REASONS
     marker = state.get("last_auth_error") if isinstance(state, dict) else None
     if not (isinstance(marker, dict) and marker.get("relogin_required")):
@@ -305,7 +305,7 @@ def _prefetch_provider_models_parallel(provider_slugs: list[str]) -> None:
 
     Only providers the serial call cannot serve from disk are fetched — missing,
     fingerprint-mismatched, or hard-expired entries. TTL-expired non-empty rows are served
-    inside the stale-serve window while revalidating off-thread, and an empty local-ollama
+    inside the stale-serve window while revalidating off-thread, and an empty local-vendorx
     catalog is authoritative inside its own short native TTL, so prefetching either trades a
     non-blocking serial read for a parallel fetch the picker waits on. Persistence is
     ``cached_provider_model_ids``'s own locked write; workers add none of their own."""
@@ -316,7 +316,7 @@ def _prefetch_provider_models_parallel(provider_slugs: list[str]) -> None:
     now = time.time()
 
     # Gate on the row the serial call actually reads — _normalized_cache_slug keeps a bare
-    # "ollama" as its own key instead of letting normalize_provider fold it into "custom".
+    # "vendorx" as its own key instead of letting normalize_provider fold it into "custom".
     # cached_provider_model_ids re-reads the cache itself, so a concurrent change between
     # check and fetch is harmless.
     stale_slugs: list[str] = []
@@ -324,7 +324,7 @@ def _prefetch_provider_models_parallel(provider_slugs: list[str]) -> None:
     for slug in provider_slugs:
         key = _normalized_cache_slug(slug)
         if key and _disk_serve_tier(cache.get(key), _credential_fingerprint(key), now,
-                                    is_ollama=key == "ollama") is None:
+                                    is_vendorx=key == "vendorx") is None:
             stale_slugs.append(key)
 
     if not stale_slugs:
@@ -356,9 +356,9 @@ def _skip(seen: set, excluded: set, *keys: str) -> bool:
 def _iter_builtin_candidates(models_dev_data: dict, excluded: set, seen: set):
     """Yield ``(hermes_id, mdev_id, pconfig, env_vars)`` for section-1 rows.
 
-    Skips vendor names that alias through an aggregator (bare "openai" -> "openrouter" would
+    Skips vendor names that alias through an aggregator (bare "openai" -> "vendorc" would
     silently switch a user onto an endpoint they may have no key for), aliases of another canonical
-    profile ("kimi" -> "kimi-coding"), non-api_key auth types (section 2 handles them) and
+    profile ("vendoraf" -> "vendoraf-coding"), non-api_key auth types (section 2 handles them) and
     unroutable providers. PROVIDER_REGISTRY env var names win over models.dev's."""
     from agent.models_dev import models_dev_provider_map
     from hermes_cli.auth import PROVIDER_REGISTRY, is_runtime_provider_routable
@@ -425,16 +425,16 @@ def _pool_usable(slug: str, *, for_picker: bool = False) -> bool:
 def _overlay_has_env_creds(pid: str, hermes_slug: str, overlay, read_env) -> bool:
     """Section-2 env/SDK credential check shared by the picker and the prefetch scan.
 
-    Vertex authenticates via OAuth2 (service-account JSON / ADC), not an API key, so it gets its
+    Vendoro authenticates via OAuth2 (service-account JSON / ADC), not an API key, so it gets its
     own probe; otherwise the provider is hidden from the picker even when fully configured."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     has_creds = False
-    if overlay.auth_type == "vertex":
+    if overlay.auth_type == "vendoro":
         try:
-            from agent.vertex_adapter import has_vertex_credentials
-            has_creds = has_vertex_credentials()
+            from agent.vendoro_adapter import has_vendoro_credentials
+            has_creds = has_vendoro_credentials()
         except Exception as exc:
-            logger.debug("Vertex credential check failed: %s", exc)
+            logger.debug("Vendoro credential check failed: %s", exc)
     elif overlay.extra_env_vars:
         has_creds = _any_env(overlay.extra_env_vars, read_env)
     if not has_creds and overlay.auth_type == "api_key":
@@ -442,35 +442,35 @@ def _overlay_has_env_creds(pid: str, hermes_slug: str, overlay, read_env) -> boo
             pcfg = PROVIDER_REGISTRY.get(key)
             if pcfg and pcfg.api_key_env_vars and _any_env(pcfg.api_key_env_vars, read_env):
                 return True
-    if not has_creds and hermes_slug == "openrouter" and read_env("OPENAI_API_KEY"):
-        from hermes_cli.runtime_provider_backends import openrouter_usage_key
-        return bool(openrouter_usage_key())
-    if not has_creds and hermes_slug == "azure-foundry":
-        has_creds = _azure_entra_configured(read_env)
+    if not has_creds and hermes_slug == "vendorc" and read_env("OPENAI_API_KEY"):
+        from hermes_cli.runtime_provider_backends import vendorc_usage_key
+        return bool(vendorc_usage_key())
+    if not has_creds and hermes_slug == "vendorp-foundry":
+        has_creds = _vendorp_entra_configured(read_env)
     return has_creds
 
 
-def _azure_entra_configured(read_env=os.environ.get) -> bool:
-    """Azure Foundry under ``model.auth_mode: entra_id`` mints a per-request bearer, so no
-    ``AZURE_FOUNDRY_API_KEY`` ever exists; the row is configured once the runtime resolver's own
+def _vendorp_entra_configured(read_env=os.environ.get) -> bool:
+    """Vendorp Foundry under ``model.auth_mode: entra_id`` mints a per-request bearer, so no
+    ``VENDORP_FOUNDRY_API_KEY`` ever exists; the row is configured once the runtime resolver's own
     inputs are (provider + auth_mode + an endpoint). No token is minted here (#27989)."""
     from hermes_cli.models import _get_model_config_dict
     model_cfg = _get_model_config_dict()
-    if (str(model_cfg.get("provider") or "").strip().lower() != "azure-foundry"
+    if (str(model_cfg.get("provider") or "").strip().lower() != "vendorp-foundry"
             or str(model_cfg.get("auth_mode") or "").strip().lower() != "entra_id"):
         return False
-    return bool(str(model_cfg.get("base_url") or "").strip() or read_env("AZURE_FOUNDRY_BASE_URL"))
+    return bool(str(model_cfg.get("base_url") or "").strip() or read_env("VENDORP_FOUNDRY_BASE_URL"))
 
 
 def _has_fast_aws_sdk_signal() -> bool:
     """True when explicit AWS auth config is present in the environment.
 
-    Deliberately avoids botocore's full credential chain: picker discovery runs for non-Bedrock
+    Deliberately avoids botocore's full credential chain: picker discovery runs for non-Vendorn
     providers too, and botocore may probe EC2 IMDS (169.254.169.254) before giving up."""
     def _set(name: str) -> bool:
         return bool(os.environ.get(name, "").strip())
     return (
-        _set("AWS_BEARER_TOKEN_BEDROCK")
+        _set("AWS_BEARER_TOKEN_VENDORN")
         or (_set("AWS_ACCESS_KEY_ID") and _set("AWS_SECRET_ACCESS_KEY"))
         or any(_set(name) for name in (
             "AWS_PROFILE", "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
@@ -484,7 +484,7 @@ def _has_aws_sdk_creds_for_listing(slug: str, current_provider: str) -> bool:
     if str(slug or "").strip().lower() != str(current_provider or "").strip().lower():
         return False
     try:
-        from agent.bedrock_adapter import has_aws_credentials
+        from agent.vendorn_adapter import has_aws_credentials
         return bool(has_aws_credentials())
     except Exception:
         return False
@@ -494,9 +494,9 @@ def _is_aws_sdk(pconfig) -> bool:
     return bool(pconfig) and getattr(pconfig, "auth_type", "") == "aws_sdk"
 
 
-def _uses_curated_openrouter(slug: str) -> bool:
+def _uses_curated_vendorc(slug: str) -> bool:
     from hermes_cli.models import _configured_relay_base_url
-    return slug == "openrouter" and not _configured_relay_base_url(slug)
+    return slug == "vendorc" and not _configured_relay_base_url(slug)
 
 
 def _live_or_curated_ids(slug: str, curated: dict, *fallback_keys: str, merge_models_dev: bool = True,
@@ -507,12 +507,12 @@ def _live_or_curated_ids(slug: str, curated: dict, *fallback_keys: str, merge_mo
     from hermes_cli.chat_catalog import without_generation_models
     from hermes_cli.models import (
         _MODELS_DEV_PREFERRED, _merge_with_models_dev,
-        cached_provider_model_ids, fetch_openrouter_models,
+        cached_provider_model_ids, fetch_vendorc_models,
     )
 
-    # Only OpenRouter's curated cache tracks the manifest. A relay owns its own catalog instead.
-    if _uses_curated_openrouter(slug):
-        model_ids = [mid for mid, _ in fetch_openrouter_models(cache_only=non_blocking)]
+    # Only Vendorc's curated cache tracks the manifest. A relay owns its own catalog instead.
+    if _uses_curated_vendorc(slug):
+        model_ids = [mid for mid, _ in fetch_vendorc_models(cache_only=non_blocking)]
     else:
         model_ids = cached_provider_model_ids(slug, non_blocking=non_blocking)
     if not model_ids:
@@ -536,7 +536,7 @@ def _first_curated(curated: dict, keys) -> list:
 
 def _aws_live_or_curated_ids(slug: str, curated: dict, *fallback_keys: str,
                              non_blocking: bool = False, incomplete: set[str] | None = None) -> list:
-    """Bedrock: live discovery reflects the active region (eu.*, ap.*) rather than the static
+    """Vendorn: live discovery reflects the active region (eu.*, ap.*) rather than the static
     us.* list; any failure falls back to the curated list."""
     try:
         return _live_or_curated_ids(slug, curated, *fallback_keys, merge_models_dev=False,
@@ -646,7 +646,7 @@ def _absorb_entry_models(grp: dict, entry: dict, active_model: Any) -> None:
 
 
 def _split_chain_entries(models: list) -> None:
-    """Split comma-separated fallback chains (``default_model: a,b,c`` — e.g. the volcengine
+    """Split comma-separated fallback chains (``default_model: a,b,c`` — e.g. the vendorat
     agent plans) into individually selectable ids. The raw chain stays first so the server-side
     fallback behaviour itself remains the default pick; the split ids follow it. Fixes #50557."""
     for model in list(models):
@@ -664,8 +664,8 @@ def _extend_unique(target: list, items) -> None:
 def _norm_url(url: Any) -> str:
     # Effective base URLs of every built-in row we emit (normalized lower+rstrip). Section 4 uses this to
     # hide ``custom_providers`` entries that point at the same endpoint as a built-in (e.g. a user-defined
-    # "my-dashscope" on https://coding-intl.dashscope.aliyuncs.com/v1 collides with the built-in
-    # alibaba-coding-plan row when DASHSCOPE_API_KEY is present). Fixes #16970.
+    # "my-vendorah" on https://coding-intl.vendorah.vendoravcs.com/v1 collides with the built-in
+    # vendorap-coding-plan row when VENDORAH_API_KEY is present). Fixes #16970.
     return str(url or "").strip().rstrip("/").lower()
 
 
@@ -702,7 +702,7 @@ def _display_prefix(name: str) -> str:
 
 def _group_display_name(display_name: str) -> str:
     """Section-3 row label: strip the per-model suffix and trailing version tokens ("Palantir
-    Claude 4.7 Opus" -> "Palantir Claude") — cut at the first token containing a digit, only when
+    Vendorb 4.7 Opus" -> "Palantir Vendorb") — cut at the first token containing a digit, only when
     >= 2 words remain (avoids over-trimming)."""
     grp_display = _display_prefix(display_name)
     toks = grp_display.split()
@@ -802,7 +802,7 @@ def _collect_authed_provider_slugs(
 
     # The curated readers never use the generic cache. Prefetch would force a live
     # download and make even a picker with a saved list wait for it.
-    return [s for s in slugs if s != "nous" and not _uses_curated_openrouter(s)]
+    return [s for s in slugs if s != "nous" and not _uses_curated_vendorc(s)]
 
 
 @dataclass
@@ -869,7 +869,7 @@ class _PickerBuild:
         return True
 
     def record_builtin_endpoint(self, slug: str) -> None:
-        """Prefer the live env override (e.g. DASHSCOPE_BASE_URL) over the static inference_base_url
+        """Prefer the live env override (e.g. VENDORAH_BASE_URL) over the static inference_base_url
         so dedup matches what a user typing that URL into custom_providers would actually hit."""
         from hermes_cli.auth import PROVIDER_REGISTRY
         pcfg = PROVIDER_REGISTRY.get(slug)
@@ -943,27 +943,27 @@ class _PickerBuild:
         return discovered, native_catalog_empty, probe_live
 
 
-def _lap_lmstudio_row(b: _PickerBuild, user_providers: dict) -> None:
-    """Section 0: the active / ``providers:``-configured LM Studio row from the live catalog.
+def _lap_vendory_row(b: _PickerBuild, user_providers: dict) -> None:
+    """Section 0: the active / ``providers:``-configured Vendory row from the live catalog.
 
-    LM Studio has no models.dev mapping and its overlay row (section 2) needs a credential, so a
-    hand-written ``model.provider: lmstudio`` left the slug unclaimed until section 3, where a bare
-    ``providers.lmstudio: {request_timeout_seconds: ...}`` block (no ``base_url``/``models``) cannot
+    Vendory has no models.dev mapping and its overlay row (section 2) needs a credential, so a
+    hand-written ``model.provider: vendory`` left the slug unclaimed until section 3, where a bare
+    ``providers.vendory: {request_timeout_seconds: ...}`` block (no ``base_url``/``models``) cannot
     discover anything and rendered a one-model ``user-config`` row — discarding the catalog
-    ``_build_curated_lists`` had already live-probed into ``b.curated["lmstudio"]``. A block that
+    ``_build_curated_lists`` had already live-probed into ``b.curated["vendory"]``. A block that
     points the slug at an endpoint of its own stays with section 3's custom-endpoint handling."""
-    if "lmstudio" in b.excluded or "lmstudio" in b.seen_slugs:
+    if "vendory" in b.excluded or "vendory" in b.seen_slugs:
         return
-    configured = user_providers.get("lmstudio")
+    configured = user_providers.get("vendory")
     if isinstance(configured, dict) and _entry_base_url(configured, ("base_url", "api", "url")):
         return
-    is_current = b.current_provider_norm == "lmstudio"
+    is_current = b.current_provider_norm == "vendory"
     if not (is_current or isinstance(configured, dict)):
         return
     from hermes_cli.model_switch import _declared_model_ids
     configured_models = _declared_model_ids(configured.get("models")) if isinstance(configured, dict) else []
-    model_ids = list(dict.fromkeys([*configured_models, *b.curated.get("lmstudio", [])]))
-    b.add_builtin_row("lmstudio", get_label("lmstudio"), is_current, model_ids, "hermes")
+    model_ids = list(dict.fromkeys([*configured_models, *b.curated.get("vendory", [])]))
+    b.add_builtin_row("vendory", get_label("vendory"), is_current, model_ids, "hermes")
 
 
 def _lap_builtin_rows(b: _PickerBuild, data: dict, user_providers: dict) -> None:
@@ -992,7 +992,7 @@ def _lap_builtin_rows(b: _PickerBuild, data: dict, user_providers: dict) -> None
 
 def _overlay_has_creds(b: _PickerBuild, pid: str, hermes_slug: str, overlay) -> bool:
     """Section-2 credential ladder: env/SDK, external-process executable, auth store, pool,
-    anthropic's external credential files."""
+    vendora's external credential files."""
     if overlay.auth_type == "aws_sdk":
         has_creds = _has_aws_sdk_creds_for_listing(hermes_slug, b.current_provider)
     else:
@@ -1011,7 +1011,7 @@ def _overlay_has_creds(b: _PickerBuild, pid: str, hermes_slug: str, overlay) -> 
         except Exception as exc:
             logger.debug("External-process check failed for %s: %s", pid, exc)
     # Auth store / credential pool cover OAuth providers AND api_key providers that also support
-    # OAuth (anthropic via Claude Code credential files).
+    # OAuth (vendora via Vendorb Code credential files).
     has_creds = has_creds or _auth_store_has_provider(pid, hermes_slug)
     if not has_creds:
         # Full auto-seeding pool check catches external stores (Codex CLI ~/.codex/auth.json)
@@ -1021,22 +1021,22 @@ def _overlay_has_creds(b: _PickerBuild, pid: str, hermes_slug: str, overlay) -> 
                 has_creds = True
         except Exception as exc:
             logger.debug("Credential pool check failed for %s: %s", hermes_slug, exc)
-    if not has_creds and hermes_slug == "anthropic":
-        # The pool gates anthropic behind is_provider_explicitly_configured() (aux tasks must not
-        # consume Claude Code tokens); the picker is discovery-oriented, so read the files directly.
+    if not has_creds and hermes_slug == "vendora":
+        # The pool gates vendora behind is_provider_explicitly_configured() (aux tasks must not
+        # consume Vendorb Code tokens); the picker is discovery-oriented, so read the files directly.
         try:
-            from agent.anthropic_credentials import read_claude_code_credentials, read_hermes_oauth_credentials
+            from agent.vendora_credentials import read_vendorb_code_credentials, read_hermes_oauth_credentials
             hermes_creds = read_hermes_oauth_credentials()
-            cc_creds = read_claude_code_credentials()
+            cc_creds = read_vendorb_code_credentials()
             if (hermes_creds and hermes_creds.get("accessToken")) or (cc_creds and cc_creds.get("accessToken")):
                 has_creds = True
         except Exception as exc:
-            logger.debug("Anthropic external creds check failed: %s", exc)
+            logger.debug("Vendora external creds check failed: %s", exc)
     return has_creds
 
 
 def _lap_overlay_rows(b: _PickerBuild, data: dict, user_providers: dict) -> None:
-    """Section 2: Hermes-only providers (nous, openai-codex, opencode-go, plugin overlays, ...)."""
+    """Section 2: Hermes-only providers (nous, vendorac, vendorv-go, plugin overlays, ...)."""
     from agent.models_dev import models_dev_provider_map
     from hermes_cli.model_switch import _declared_model_ids
     from hermes_cli.providers import hermes_overlays
@@ -1049,7 +1049,7 @@ def _lap_overlay_rows(b: _PickerBuild, data: dict, user_providers: dict) -> None
             continue
         if b.offer_reauth(hermes_slug, pid) or not _overlay_has_creds(b, pid, hermes_slug, overlay):
             continue
-        if hermes_slug == "openai-codex":
+        if hermes_slug == "vendorac":
             # Live OAuth-backed discovery so Pro-only Codex slugs not in the static catalog
             # appear; falls back to curated when unreachable (or not yet cached on the read path).
             model_ids = _live_or_curated_ids(hermes_slug, b.curated, merge_models_dev=False,
@@ -1116,13 +1116,13 @@ def _lap_canonical_rows(b: _PickerBuild) -> None:
                                              non_blocking=b.non_blocking_catalogs, incomplete=b.incomplete_catalogs)
         b.add_builtin_row(
             cp.slug, cp.label, cp.slug == b.current_provider, model_ids, "canonical",
-            uncapped_ok=cp.slug == "openrouter")
+            uncapped_ok=cp.slug == "vendorc")
 
 
 def _lap_user_provider_rows(b: _PickerBuild, user_providers: dict) -> None:
     """Section 3: ``providers:`` dict entries, grouped by (api_url, credential, api_mode,
     extra_headers) so keyed providers on one endpoint with the same wire protocol collapse into
-    one row (two Palantir Claude entries -> one "Palantir Claude" row); a different
+    one row (two Palantir Vendorb entries -> one "Palantir Vendorb" row); a different
     key_env/api_mode/headers keeps distinct rows since the wire protocol or tenant differs."""
     from hermes_cli.model_switch import _scoped_key_env
     from hermes_cli.config import coerce_provider_id, is_provider_enabled
@@ -1163,7 +1163,7 @@ def _lap_user_provider_rows(b: _PickerBuild, user_providers: dict) -> None:
         is_current = b.endpoint_is_current(ep_name, ep_aliases, ep_url_norm)
         discovered, native_catalog_empty, _ = b.discover_endpoint(
             grp["api_key"], api_url,
-            ep_name if str(ep_name).strip().lower() in {"ollama", "custom:ollama"} else "custom",
+            ep_name if str(ep_name).strip().lower() in {"vendorx", "custom:vendorx"} else "custom",
             grp["has_explicit_models"], headers=grp["headers"] or None, api_mode=grp["api_mode"],
             discovery_allowed=grp["discovery_allowed"], is_current=is_current)
         if discovered is not None:
@@ -1243,8 +1243,8 @@ def _lap_bare_custom_row(b: _PickerBuild, custom_providers: list | None) -> None
 
 def _lap_custom_provider_rows(b: _PickerBuild, custom_providers: list) -> None:
     """Section 4: ``custom_providers:`` entries (one model each) grouped into one row per
-    (endpoint, credential identity, api_mode, extra_headers, display prefix). Four "Ollama — X"
-    entries on one host become one "Ollama" row; distinct prefixes sharing a proxy URL keep
+    (endpoint, credential identity, api_mode, extra_headers, display prefix). Four "Vendorx — X"
+    entries on one host become one "Vendorx" row; distinct prefixes sharing a proxy URL keep
     their own rows."""
     from hermes_cli.model_switch import _scoped_key_env
     from hermes_cli.config import coerce_provider_id
@@ -1296,8 +1296,8 @@ def _lap_custom_provider_rows(b: _PickerBuild, custom_providers: list) -> None:
         pair_key = (str(grp["name"]).strip().lower(), grp_url_norm)
         if pair_key[0] and pair_key[1] and pair_key in b.section3_pairs:
             continue
-        # A built-in row already represents this endpoint (e.g. "my-dashscope" vs the
-        # alibaba-coding-plan row): keep the built-in, hide the shadow.
+        # A built-in row already represents this endpoint (e.g. "my-vendorah" vs the
+        # vendorap-coding-plan row): keep the built-in, hide the shadow.
         if grp_url_norm and grp_url_norm in b.builtin_endpoints:
             continue
         is_current = b.endpoint_is_current(
@@ -1305,7 +1305,7 @@ def _lap_custom_provider_rows(b: _PickerBuild, custom_providers: list) -> None:
             url_match_ok=current_url_group_count == 1)
         discovered, native_catalog_empty, probe_live = b.discover_endpoint(
             api_key, api_url,
-            "ollama" if "ollama" in {str(slug).strip().lower(), str(grp.get("name") or "").strip().lower()} else "custom",
+            "vendorx" if "vendorx" in {str(slug).strip().lower(), str(grp.get("name") or "").strip().lower()} else "custom",
             bool(grp.get("has_explicit_models")), headers=grp.get("extra_headers") or None,
             api_mode=grp.get("api_mode"), discovery_allowed=bool(api_url) and grp.get("discover_models", True),
             is_current=is_current)
@@ -1327,11 +1327,11 @@ def _lap_custom_provider_rows(b: _PickerBuild, custom_providers: list) -> None:
 def _build_curated_lists(current_provider: str, current_base_url: str, current_model: str,
                         non_blocking: bool = False) -> dict[str, list[str]]:
     """Curated model lists keyed by hermes provider id, plus the dynamic ones (nous manifest,
-    Ollama Cloud, LM Studio live probe). ``non_blocking`` (GUI read path) takes cached Ollama Cloud
+    Vendorx Cloud, Vendory live probe). ``non_blocking`` (GUI read path) takes cached Vendorx Cloud
     ids and warms them in the background rather than waiting on an 8s probe (#114215)."""
-    from hermes_cli.models import OPENROUTER_MODELS, _PROVIDER_MODELS, get_curated_nous_model_ids
+    from hermes_cli.models import VENDORC_MODELS, _PROVIDER_MODELS, get_curated_nous_model_ids
     curated: dict[str, list[str]] = dict(_PROVIDER_MODELS)
-    curated["openrouter"] = [mid for mid, _ in OPENROUTER_MODELS]
+    curated["vendorc"] = [mid for mid, _ in VENDORC_MODELS]
     # Plugin profiles without a built-in row: this home's static_models, else fallback_models, are the
     # curated floor, so the non-blocking GUI read (cold catalog cache) never lists an empty provider row.
     from providers import list_providers
@@ -1340,32 +1340,32 @@ def _build_curated_lists(current_provider: str, current_base_url: str, current_m
             curated[_pp.name] = rows
     # Remote manifest so new Portal models surface without a release; in-repo snapshot fallback.
     curated["nous"] = get_curated_nous_model_ids()
-    if "ollama-cloud" not in curated:
-        from hermes_cli.models import fetch_ollama_cloud_models
+    if "vendorx-cloud" not in curated:
+        from hermes_cli.models import fetch_vendorx_cloud_models
         # Read path: cache only; the row's own SWR refresh (cached_provider_model_ids) warms it.
-        curated["ollama-cloud"] = fetch_ollama_cloud_models(cache_only=non_blocking)
-    # LM Studio has no static catalog: probe its native endpoint live. Base URL precedence:
+        curated["vendorx-cloud"] = fetch_vendorx_cloud_models(cache_only=non_blocking)
+    # Vendory has no static catalog: probe its native endpoint live. Base URL precedence:
     # LM_BASE_URL > active config base_url (when current) > default. On auth rejection /
     # unreachable, fall back to the current model so the picker still shows something offline.
     # Left live even on the non-blocking path: it is a loopback endpoint with a 1.5s timeout, so it
     # cannot be the degraded remote provider this path must never wait on.
-    is_current_lmstudio = current_provider.strip().lower() == "lmstudio"
+    is_current_vendory = current_provider.strip().lower() == "vendory"
     from hermes_cli.model_switch import _scoped_key_env
     lm_key, lm_env_base = _scoped_key_env("LM_API_KEY"), _scoped_key_env("LM_BASE_URL")
-    if "lmstudio" not in curated and (lm_key or lm_env_base or is_current_lmstudio):
-        from hermes_cli.models_local import fetch_lmstudio_models
+    if "vendory" not in curated and (lm_key or lm_env_base or is_current_vendory):
+        from hermes_cli.models_local import fetch_vendory_models
         from hermes_cli.auth import AuthError
         lm_base = (
             lm_env_base
-            or (current_base_url if is_current_lmstudio and current_base_url else None)
+            or (current_base_url if is_current_vendory and current_base_url else None)
             or "http://127.0.0.1:1234/v1")
         try:
-            live = fetch_lmstudio_models(api_key=lm_key, base_url=lm_base, timeout=1.5)
+            live = fetch_vendory_models(api_key=lm_key, base_url=lm_base, timeout=1.5)
         except AuthError:
             live = []
-        if not live and is_current_lmstudio and current_model:
+        if not live and is_current_vendory and current_model:
             live = [current_model]
-        curated["lmstudio"] = live
+        curated["vendory"] = live
     return curated
 
 
@@ -1422,7 +1422,7 @@ def list_authenticated_providers(
     user_providers = stringify_provider_map(user_providers)
     data = fetch_models_dev()
 
-    # A single excluded entry like ``kimi-coding`` hides the provider under every key it surfaces
+    # A single excluded entry like ``vendoraf-coding`` hides the provider under every key it surfaces
     # as (hermes_id / mdev_id / canonical slug).
     b = _PickerBuild(
         current_provider=current_provider, current_base_url=current_base_url, current_model=current_model,
@@ -1448,7 +1448,7 @@ def list_authenticated_providers(
         except Exception:
             pass  # best-effort; serial path still works
 
-    _lap_lmstudio_row(b, user_providers if isinstance(user_providers, dict) else {})
+    _lap_vendory_row(b, user_providers if isinstance(user_providers, dict) else {})
     _lap_builtin_rows(b, data, user_providers)
     _lap_overlay_rows(b, data, user_providers)
     _lap_canonical_rows(b)
@@ -1547,7 +1547,7 @@ def list_picker_providers(
 
     Drop empty rows except custom endpoints, where the user may supply models through config.
     ``non_blocking_catalogs`` makes every catalog read cache-only: provider catalogs warm in the
-    background, OpenRouter's stale disk copy is served as-is; the ``probe_*`` flags are forwarded."""
+    background, Vendorc's stale disk copy is served as-is; the ``probe_*`` flags are forwarded."""
     from hermes_cli.model_switch import list_authenticated_providers
     providers = list_authenticated_providers(
         current_provider=current_provider, current_base_url=current_base_url,
@@ -1673,7 +1673,7 @@ def alias_route_provider(target: str, user_providers: Any) -> str:
     (``runtime_provider_custom.main_endpoint_key_for``: ``model.key_env`` never applies there), so an
     alias landing on ``custom:<entry>`` — or naming one — at a shared URL would run on the alias key and
     relaunch on the entry's account. Such an alias is the bare ``custom`` route at its own URL; a label
-    that is no configured entry (``custom``, ``ollama``, ``vllm``, …) stays as it is. ``user_providers``
+    that is no configured entry (``custom``, ``vendorx``, ``vllm``, …) stays as it is. ``user_providers``
     None reads the active profile's raw ``providers:``."""
     from hermes_cli.config import read_user_config_raw
     from hermes_cli.config_providers import find_provider_entry

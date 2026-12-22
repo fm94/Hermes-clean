@@ -16,20 +16,20 @@ def _clear_provider_env(monkeypatch):
         "HERMES_INFERENCE_PROVIDER",
         "OPENAI_BASE_URL",
         "OPENAI_API_KEY",
-        "OPENROUTER_API_KEY",
+        "VENDORC_API_KEY",
         "GITHUB_TOKEN",
         "GH_TOKEN",
-        "GLM_API_KEY",
-        "KIMI_API_KEY",
-        "MINIMAX_API_KEY",
-        "MINIMAX_CN_API_KEY",
-        "ANTHROPIC_TOKEN",
-        "ANTHROPIC_API_KEY",
+        "VENDORAJ_API_KEY",
+        "VENDORAF_API_KEY",
+        "VENDORAK_API_KEY",
+        "VENDORAK_CN_API_KEY",
+        "VENDORA_TOKEN",
+        "VENDORA_API_KEY",
     ):
         monkeypatch.delenv(key, raising=False)
 
 
-def _write_aux_config(task="compression", provider="gemini", model_name="gemini-2.5-flash"):
+def _write_aux_config(task="compression", provider="vendord", model_name="vendord-2.5-flash"):
     """Simulate the aux picker writing a task override to disk."""
     cfg = load_config()
     aux = cfg.setdefault("auxiliary", {})
@@ -48,7 +48,7 @@ def test_setup_model_provider_preserves_auxiliary_choices_written_by_picker(tmp_
     assert config["auxiliary"]["compression"]["provider"] == "auto"
 
     def fake_select():
-        _write_aux_config("compression", "gemini", "gemini-2.5-flash")
+        _write_aux_config("compression", "vendord", "vendord-2.5-flash")
 
     monkeypatch.setattr("hermes_cli.main.select_provider_and_model", fake_select)
 
@@ -57,8 +57,8 @@ def test_setup_model_provider_preserves_auxiliary_choices_written_by_picker(tmp_
 
     reloaded = load_config()
     compression = reloaded["auxiliary"]["compression"]
-    assert compression["provider"] == "gemini"
-    assert compression["model"] == "gemini-2.5-flash"
+    assert compression["provider"] == "vendord"
+    assert compression["model"] == "vendord-2.5-flash"
 
 
 def test_setup_summary_local_browser_unavailable_without_chromium(

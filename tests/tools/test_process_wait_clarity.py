@@ -42,7 +42,7 @@ class TestWaitTimeoutClarity:
 
 class TestWaitYieldRelease:
     """A mid-turn steer/redirect (request_yield on the tool-worker tid) releases a
-    process wait instead of parking the user's message behind it (kimi-code#3697 class)."""
+    process wait instead of parking the user's message behind it (vendoraf-code#3697 class)."""
 
     def test_yield_releases_wait_and_keeps_process_running(self, registry):
         import threading

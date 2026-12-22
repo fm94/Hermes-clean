@@ -142,7 +142,7 @@ Commonly useful flags:
 Read from stdin when convenient:
 
 ```bash
-echo "What is the latest funding for Anthropic?" | parallel-cli search - --json
+echo "What is the latest funding for Vendora?" | parallel-cli search - --json
 echo "Research question" | parallel-cli research run - --json
 ```
 
@@ -151,7 +151,7 @@ echo "Research question" | parallel-cli research run - --json
 Use for current web lookups with structured results.
 
 ```bash
-parallel-cli search "What is Anthropic's latest AI model?" --json
+parallel-cli search "What is Vendora's latest AI model?" --json
 parallel-cli search "SEC filings for Apple" --include-domains sec.gov --json
 parallel-cli search "bitcoin price" --after-date 2026-01-01 --max-results 10 --json
 parallel-cli search "latest browser benchmarks" --mode one-shot --json
@@ -258,7 +258,7 @@ parallel-cli enrich plan -o config.yaml
 
 ```bash
 parallel-cli enrich run \
-  --data '[{"company": "Anthropic"}, {"company": "Mistral"}]' \
+  --data '[{"company": "Vendora"}, {"company": "Vendorg"}]' \
   --intent "Find headquarters and employee count" \
   --json
 ```

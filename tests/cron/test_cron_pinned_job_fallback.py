@@ -64,12 +64,12 @@ def _run_owned_job(job, tmp_path):
 _CONFIG = (
     "model:\n"
     "  default: gpt-5.6-sol\n"
-    "  provider: openai-codex\n"
+    "  provider: vendorac\n"
     "fallback_providers:\n"
-    "  - provider: openrouter\n"
-    "    model: z-ai/glm-5.2\n"
+    "  - provider: vendorc\n"
+    "    model: z-ai/vendoraj-5.2\n"
 )
-_CHAIN = [{"provider": "openrouter", "model": "z-ai/glm-5.2"}]
+_CHAIN = [{"provider": "vendorc", "model": "z-ai/vendoraj-5.2"}]
 
 
 def _runtime(provider):
@@ -85,11 +85,11 @@ def _run(tmp_path, job, *, primary_error=None):
 
     def resolve(**kwargs):
         requested.append(kwargs.get("requested"))
-        if kwargs.get("requested") == "openrouter":
-            return _runtime("openrouter")
+        if kwargs.get("requested") == "vendorc":
+            return _runtime("vendorc")
         if primary_error is not None:
             raise primary_error
-        return _runtime(kwargs.get("requested") or "openai-codex")
+        return _runtime(kwargs.get("requested") or "vendorac")
 
     with patch("cron.scheduler._hermes_home", tmp_path), \
          patch("cron.scheduler._get_hermes_home", return_value=tmp_path), \
@@ -111,9 +111,9 @@ def _job(**pin):
 
 
 PINS = [
-    pytest.param({"provider": "anthropic", "model": "claude-sonnet-5"}, id="provider+model"),
-    pytest.param({"model": "claude-sonnet-5"}, id="model-only"),
-    pytest.param({"provider": "anthropic"}, id="provider-only"),
+    pytest.param({"provider": "vendora", "model": "vendorb-sonnet-5"}, id="provider+model"),
+    pytest.param({"model": "vendorb-sonnet-5"}, id="model-only"),
+    pytest.param({"provider": "vendora"}, id="provider-only"),
     pytest.param({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1", "model": "local"},
                  id="endpoint"),
 ]
@@ -125,7 +125,7 @@ def test_pinned_job_primary_auth_failure_does_not_land_on_the_global_chain(tmp_p
         tmp_path, _job(**pin), primary_error=AuthError("No credentials stored"))
     assert success is False
     assert "No credentials stored" in (error or "")
-    assert "openrouter" not in requested
+    assert "vendorc" not in requested
     assert agent_kwargs == {}  # the job failed; nothing ran on a substituted route
 
 
@@ -133,10 +133,10 @@ def test_pinned_job_dns_blip_does_not_land_on_the_global_chain(tmp_path):
     import httpx
 
     success, _error, requested, agent_kwargs = _run(
-        tmp_path, _job(provider="xai-oauth", model="grok-4.5"),
+        tmp_path, _job(provider="vendorf-oauth", model="vendore-4.5"),
         primary_error=httpx.ConnectError("[Errno 8] nodename nor servname provided, or not known"))
     assert success is False
-    assert set(requested) == {"xai-oauth"}  # preflight probe + real resolve; no chain entry
+    assert set(requested) == {"vendorf-oauth"}  # preflight probe + real resolve; no chain entry
     assert agent_kwargs == {}
 
 
@@ -157,13 +157,13 @@ def test_resolve_job_runtime_walks_the_chain_for_an_unpinned_job():
                         model_cfg={}, cron_default_provider="")
 
     def resolve(**kwargs):
-        if kwargs.get("requested") == "openrouter":
-            return _runtime("openrouter")
+        if kwargs.get("requested") == "vendorc":
+            return _runtime("vendorc")
         raise AuthError("No credentials stored")
 
     with patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=resolve):
         runtime, model = _resolve_job_runtime(_job(), "free-job", jc)
-    assert (runtime["provider"], model) == ("openrouter", "z-ai/glm-5.2")
+    assert (runtime["provider"], model) == ("vendorc", "z-ai/vendoraj-5.2")
 
 
 @pytest.mark.parametrize("pin", PINS)
@@ -177,8 +177,8 @@ def test_unpinned_job_still_walks_the_global_chain_at_resolve_time(tmp_path):
     success, error, requested, agent_kwargs = _run(
         tmp_path, _job(), primary_error=AuthError("No Codex credentials stored"))
     assert (success, error) == (True, None)
-    assert requested == [None, "openrouter"]
-    assert (agent_kwargs["provider"], agent_kwargs["model"]) == ("openrouter", "z-ai/glm-5.2")
+    assert requested == [None, "vendorc"]
+    assert (agent_kwargs["provider"], agent_kwargs["model"]) == ("vendorc", "z-ai/vendoraj-5.2")
 
 
 def test_unpinned_job_agent_inherits_the_global_chain_mid_run(tmp_path):
@@ -190,7 +190,7 @@ def test_unpinned_job_agent_inherits_the_global_chain_mid_run(tmp_path):
 def test_legacy_snapshot_keys_are_not_a_pin(tmp_path):
     """Records written before jobs followed the main model carry *_snapshot keys; they follow the
     main model now, so they keep the chain too."""
-    job = _job(provider_snapshot="openai-codex", model_snapshot="gpt-5.6-sol")
+    job = _job(provider_snapshot="vendorac", model_snapshot="gpt-5.6-sol")
     success, error, _requested, agent_kwargs = _run(tmp_path, job)
     assert (success, error) == (True, None)
     assert agent_kwargs["fallback_model"] == _CHAIN
@@ -202,16 +202,16 @@ def test_pinned_job_same_provider_credential_pool_still_loads(tmp_path):
     pool.has_credentials.return_value = True
     with patch("agent.credential_pool.load_pool", return_value=pool) as load_pool:
         success, error, _requested, agent_kwargs = _run(
-            tmp_path, _job(provider="anthropic", model="claude-sonnet-5"))
+            tmp_path, _job(provider="vendora", model="vendorb-sonnet-5"))
     assert (success, error) == (True, None)
-    load_pool.assert_called_once_with("anthropic")
+    load_pool.assert_called_once_with("vendora")
     assert agent_kwargs["credential_pool"] is pool
     assert agent_kwargs["fallback_model"] is None
 
 
 def test_pinned_job_failure_notice_does_not_promise_a_backup(monkeypatch):
     monkeypatch.setattr(scheduler, "load_config", lambda: {"fallback_providers": list(_CHAIN)})
-    phrase = scheduler._fallback_chain_phrase(_job(provider="anthropic", model="claude-sonnet-5"))
+    phrase = scheduler._fallback_chain_phrase(_job(provider="vendora", model="vendorb-sonnet-5"))
     assert "pinned" in phrase and "--unpin" in phrase
     assert "succeeded" not in phrase
     assert scheduler._fallback_chain_phrase(_job()) == "No backup provider succeeded either."

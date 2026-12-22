@@ -205,13 +205,13 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
 
 
 _AUDIO_PROVIDER_ORIGINS: dict[str, str] = {
-    "deepinfra": "https://api.deepinfra.com",
-    "elevenlabs": "https://api.elevenlabs.io",
-    "gemini": "https://generativelanguage.googleapis.com",
-    "groq": "https://api.groq.com",
-    "mistral": "https://api.mistral.ai",
+    "vendorl": "https://api.vendorl.com",
+    "vendorz": "https://api.vendorz.io",
+    "vendord": "https://generativelanguage.googleapis.com",
+    "vendorh": "https://api.vendorh.com",
+    "vendorg": "https://api.vendorg.ai",
     "openai-api": "https://api.openai.com",
-    "xai": "https://api.x.ai",
+    "vendorf": "https://api.x.ai",
 }
 
 

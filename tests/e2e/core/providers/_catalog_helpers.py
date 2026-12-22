@@ -5,7 +5,7 @@ The provider list is NEVER hardcoded: :func:`discover_catalog` runs the real plu
 ``plugins/model-providers/`` joins every matrix automatically. Each row is driven through the
 real ``python -m hermes_cli.main`` in a hermetic HOME against
 :class:`tests.fakes.providers.catalog_fake.CatalogFake`, redirected the way the product documents
-(``model.provider`` + ``model.base_url`` in config.yaml; ``/anthropic`` path for the Anthropic
+(``model.provider`` + ``model.base_url`` in config.yaml; ``/vendora`` path for the Vendora
 Messages dialect). Every other provider's key is present as a decoy, and all non-loopback egress
 goes through the fake's sentinel proxy, so a credential sent to the wrong host is observable.
 """
@@ -37,31 +37,31 @@ from tests.fakes.providers.catalog_fake import USAGE_IN, USAGE_OUT, CatalogFake,
 REPO_ROOT = Path(__file__).resolve().parents[4]
 # Hard bound per child. A row that talks to its vendor host instead of the fake ends on its own:
 # the sentinel refuses the CONNECT at once and ``auto_recovery_cycles: 0`` (see ``write_home``)
-# stops the retry ladder (xai: 7 refused CONNECTs, rc 2 after ~18 s). No earlier wall-clock
+# stops the retry ladder (vendorf: 7 refused CONNECTs, rc 2 after ~18 s). No earlier wall-clock
 # "vendor CONNECT then silence" kill: healthy rows CONNECT their own vendor host during startup
-# (deepinfra's catalog fetch) and then do seconds of CPU-bound init before the first inference,
-# which a loaded CI runner stretches past any fixed grace (it killed a healthy deepinfra turn).
+# (vendorl's catalog fetch) and then do seconds of CPU-bound init before the first inference,
+# which a loaded CI runner stretches past any fixed grace (it killed a healthy vendorl turn).
 TURN_TIMEOUT = 75.0
 SHARDS = 3
 FINAL = "CATALOG-TURN-COMPLETE"
 
 # Wire dialect the fake must see for each transport the runtime can resolve. A transport missing
 # here FAILS the matrix row (teach CatalogFake the dialect); it never becomes a skip.
-DIALECT_OF_API_MODE = {"chat_completions": "chat", "anthropic_messages": "anthropic", "codex_responses": "responses"}
-# Header that must carry the key, per dialect (Anthropic Messages = x-api-key; OpenAI wire = Bearer).
-AUTH_HEADER_OF_DIALECT = {"chat": "authorization", "responses": "authorization", "anthropic": "x-api-key"}
-# Where the documented base-URL override points, per dialect (Anthropic needs a ``/anthropic``
-# path: the product only trusts an Anthropic-protocol override that looks like one).
-URL_SUFFIX_OF_DIALECT = {"chat": "/v1", "responses": "/v1", "anthropic": "/anthropic"}
-# Inference endpoint appended to the configured base URL, per dialect (the Anthropic SDK appends
+DIALECT_OF_API_MODE = {"chat_completions": "chat", "vendora_messages": "vendora", "codex_responses": "responses"}
+# Header that must carry the key, per dialect (Vendora Messages = x-api-key; OpenAI wire = Bearer).
+AUTH_HEADER_OF_DIALECT = {"chat": "authorization", "responses": "authorization", "vendora": "x-api-key"}
+# Where the documented base-URL override points, per dialect (Vendora needs a ``/vendora``
+# path: the product only trusts an Vendora-protocol override that looks like one).
+URL_SUFFIX_OF_DIALECT = {"chat": "/v1", "responses": "/v1", "vendora": "/vendora"}
+# Inference endpoint appended to the configured base URL, per dialect (the Vendora SDK appends
 # ``/v1/messages`` to an unversioned base; the OpenAI SDK appends to a ``/v1`` base).
-ENDPOINT_OF_DIALECT = {"chat": "/chat/completions", "responses": "/responses", "anthropic": "/v1/messages"}
+ENDPOINT_OF_DIALECT = {"chat": "/chat/completions", "responses": "/responses", "vendora": "/v1/messages"}
 
 # The ONLY reasons a discovered provider may leave the matrix: auth types whose transport cannot
 # be pointed at a loopback HTTP fake by config/env alone, and named keyless providers.
 UNREDIRECTABLE_AUTH = {
-    "aws_sdk": "AWS SigV4 via boto3 default chain; no HTTP fake for bedrock-runtime in this lane",
-    "vertex": "Google ADC/OAuth2 token minting is required before any request",
+    "aws_sdk": "AWS SigV4 via boto3 default chain; no HTTP fake for vendorn-runtime in this lane",
+    "vendoro": "Google ADC/OAuth2 token minting is required before any request",
     "external_process": "speaks ACP to a local vendor CLI subprocess, not HTTP",
     "copilot": "the GitHub token exchange URL is hardcoded (api.github.com/copilot_internal/v2/token)",
     "oauth_device_code": "login + refresh covered by test_catalog_oauth.py",
@@ -139,13 +139,13 @@ class Row:
         out = {p + ENDPOINT_OF_DIALECT[self.dialect]: self.dialect}
         if self.dialect == "responses" or self.host_mandated:
             out[p + ENDPOINT_OF_DIALECT["chat"]] = "chat"
-        # Listing: ``/models`` under the configured base; under the Anthropic override also the
-        # Anthropic API's own ``/v1/models`` (the SDK's versioned path).
+        # Listing: ``/models`` under the configured base; under the Vendora override also the
+        # Vendora API's own ``/v1/models`` (the SDK's versioned path).
         out[p + "/models"] = "listing"
-        if self.dialect == "anthropic":
+        if self.dialect == "vendora":
             out[p + "/v1/models"] = "listing"
-        if self.name == "lmstudio":
-            # LM Studio validates and lists through its NATIVE ``/api/v1/models`` at the server root.
+        if self.name == "vendory":
+            # Vendory validates and lists through its NATIVE ``/api/v1/models`` at the server root.
             out[f"/{self.name}/api/v1/models"] = "listing"
         return out
 
@@ -245,7 +245,7 @@ def write_home(root: Path, model: dict[str, Any], extra_cfg: dict[str, Any] | No
            # auto_recovery_cycles: 0 — the documented post-exhaustion ladder (15/30/60/60/60 s) would
            # otherwise park a transport-failed turn for minutes; one bounded attempt is the contract here.
            "agent": {"api_max_retries": 1, "auto_recovery_cycles": 0}, "updates": {"check": False},
-           # The gateway's periodic model-catalog refresh fetches catalog, OpenRouter and Nous hosts
+           # The gateway's periodic model-catalog refresh fetches catalog, Vendorc and Nous hosts
            # on its own clock; a slow turn overlapping it reads as foreign-provider egress.
            "model_catalog": {"enabled": False},
            **(extra_cfg or {})}
@@ -377,9 +377,9 @@ def evaluate(t: TurnResult, catalog: list[Row]) -> dict[str, bool]:
 # Open bugs per provider row: the listed cells may be red ONLY while the gated message carries the
 # bug's own signature; any other red cell fails the row, and a fixed bug simply passes.
 MATRIX_KNOWN: dict[str, Known] = {
-    "xai": Known(
+    "vendorf": Known(
         pattern=r"fake_inference=0 egress=\[[^\]]*'api\.x\.ai:443'",
-        reason="#121347 xai ignores model.base_url; request + key go to api.x.ai",
+        reason="#121347 vendorf ignores model.base_url; request + key go to api.x.ai",
         cells=frozenset({"turn_completed", "reached_own_endpoint", "dialect_matches_transport", "tool_round_trip",
                          "own_key_in_auth_header", "usage_matches_wire"})),
 }

@@ -367,12 +367,12 @@ class TestCuaCaptureImageDimensions:
         assert _image_dimensions_from_bytes(raw_png) == (1, 1)
 
 # ---------------------------------------------------------------------------
-# Anthropic adapter: multimodal tool-result conversion
+# Vendora adapter: multimodal tool-result conversion
 # ---------------------------------------------------------------------------
 
-class TestAnthropicAdapterMultimodal:
+class TestVendoraAdapterMultimodal:
     def test_multimodal_envelope_becomes_tool_result_with_image_block(self):
-        from agent.anthropic_message_convert import convert_messages_to_anthropic
+        from agent.vendora_message_convert import convert_messages_to_vendora
 
         fake_png = "iVBORw0KGgo="
         messages = [
@@ -400,8 +400,8 @@ class TestAnthropicAdapterMultimodal:
                 },
             },
         ]
-        _, anthropic_msgs = convert_messages_to_anthropic(messages)
-        tool_result_msgs = [m for m in anthropic_msgs if m["role"] == "user"
+        _, vendora_msgs = convert_messages_to_vendora(messages)
+        tool_result_msgs = [m for m in vendora_msgs if m["role"] == "user"
                             and isinstance(m["content"], list)
                             and any(b.get("type") == "tool_result" for b in m["content"])]
         assert tool_result_msgs, "expected a tool_result user message"
@@ -412,7 +412,7 @@ class TestAnthropicAdapterMultimodal:
 
     def test_old_screenshots_are_evicted_beyond_max_keep(self):
         """Image blocks in old tool_results get replaced with placeholders."""
-        from agent.anthropic_message_convert import convert_messages_to_anthropic
+        from agent.vendora_message_convert import convert_messages_to_vendora
 
         fake_png = "iVBORw0KGgo="
 
@@ -449,11 +449,11 @@ class TestAnthropicAdapterMultimodal:
             messages.append(_mm_tool(f"call_{i}"))
         messages.append({"role": "assistant", "content": "done"})
 
-        _, anthropic_msgs = convert_messages_to_anthropic(messages)
+        _, vendora_msgs = convert_messages_to_vendora(messages)
 
         # One batch retires; everything newer keeps its image payload.
         tool_results = []
-        for m in anthropic_msgs:
+        for m in vendora_msgs:
             if m["role"] != "user" or not isinstance(m["content"], list):
                 continue
             for b in m["content"]:
@@ -481,7 +481,7 @@ class TestAnthropicAdapterMultimodal:
     def test_parallel_batch_retires_the_oldest_siblings_first(self):
         """Sibling tool_results in one user message are oldest-first; eviction must not
         retire the newest of them (#103217)."""
-        from agent.anthropic_message_convert import _evict_old_screenshots
+        from agent.vendora_message_convert import _evict_old_screenshots
         from agent.image_eviction_policy import IMAGE_EVICTION_BATCH, OUTBOUND_IMAGE_LIMIT
 
         img = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A"}}
@@ -507,7 +507,7 @@ class TestAnthropicAdapterMultimodal:
         a floor of three counted in carriers would retire nothing and ship a request the
         API rejects. With no reserved uploads the breach is fixable, so it must be fixed.
         """
-        from agent.anthropic_message_convert import _evict_old_screenshots
+        from agent.vendora_message_convert import _evict_old_screenshots
         from agent.image_eviction_policy import OUTBOUND_IMAGE_LIMIT
 
         img = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A"}}
@@ -524,7 +524,7 @@ class TestAnthropicAdapterMultimodal:
     def test_a_batch_that_would_blind_the_model_stops_at_the_floor(self):
         """Fifteen reserved uploads plus six one-frame tool_results: one eight-wide batch would
         retire every frame although keeping the newest three already clears the ceiling."""
-        from agent.anthropic_message_convert import _evict_old_screenshots
+        from agent.vendora_message_convert import _evict_old_screenshots
         from agent.image_eviction_policy import OUTBOUND_IMAGE_LIMIT
 
         img = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A"}}
@@ -543,12 +543,12 @@ class TestAnthropicAdapterMultimodal:
     def test_eviction_frontier_holds_between_batch_advances(self):
         """Screenshot eviction must not rewrite a new block on every capture.
 
-        The Anthropic prompt cache keys on an exact byte prefix. A frontier that
+        The Vendora prompt cache keys on an exact byte prefix. A frontier that
         advances one block per screenshot edits an already-cached block every turn,
         forcing a full-prefix re-write that costs far more than the image tokens it
         reclaims.
         """
-        from agent.anthropic_message_convert import convert_messages_to_anthropic
+        from agent.vendora_message_convert import convert_messages_to_vendora
         from agent.image_eviction_policy import IMAGE_EVICTION_BATCH, OUTBOUND_IMAGE_LIMIT
 
         fake_png = "iVBORw0KGgo="
@@ -577,7 +577,7 @@ class TestAnthropicAdapterMultimodal:
                         "text_summary": f"cap {i}",
                     },
                 })
-            _, out = convert_messages_to_anthropic(messages)
+            _, out = convert_messages_to_vendora(messages)
             return sum(
                 1
                 for m in out
@@ -1465,7 +1465,7 @@ class TestCuaEnvironmentScrubbing:
         async def drive_lifecycle():
             test_env = {
                 "OPENAI_API_KEY": "sk-secret",         # blocked
-                "ANTHROPIC_API_KEY": "sk-ant-secret",  # blocked
+                "VENDORA_API_KEY": "sk-ant-secret",  # blocked
                 "PATH": "/usr/bin:/bin",               # safe
                 "HOME": "/home/user",                  # safe
                 "SAFE_VAR": "allowed",                 # safe
@@ -1530,8 +1530,8 @@ class TestCuaEnvironmentScrubbing:
         # Blocked credentials must NOT have been passed to the subprocess.
         assert "OPENAI_API_KEY" not in captured_env, \
             "OPENAI_API_KEY should be stripped from cua-driver subprocess"
-        assert "ANTHROPIC_API_KEY" not in captured_env, \
-            "ANTHROPIC_API_KEY should be stripped from cua-driver subprocess"
+        assert "VENDORA_API_KEY" not in captured_env, \
+            "VENDORA_API_KEY should be stripped from cua-driver subprocess"
         # At least one safe var must survive the scrub.
         assert "PATH" in captured_env or "SAFE_VAR" in captured_env, \
             "At least one safe environment variable should be preserved"

@@ -21,8 +21,8 @@ Free tier: 60-minute tunnels, random subdomain, no signup. Pro tier ($3/mo) is a
 
 - User asks to "expose this locally", "share my dev server", "make this URL public", "tunnel port N", "get a public URL for a webhook"
 - Need to receive a webhook callback during a local task (Stripe, GitHub, Discord, AgentMail)
-- Sharing a one-off HTTP demo (MCP server, Ollama/vLLM endpoint, dashboard) with a remote party
-- The host has SSH but no `cloudflared` / `ngrok` binary, and installing one would be overkill
+- Sharing a one-off HTTP demo (MCP server, Vendorx/vLLM endpoint, dashboard) with a remote party
+- The host has SSH but no `cloudflared` / `nvendore` binary, and installing one would be overkill
 
 If the host already has `cloudflared` configured, prefer the `cloudflared-quick-tunnel` skill — Cloudflare quick tunnels don't expire after 60 minutes.
 
@@ -223,7 +223,7 @@ Hand `$URL` to the service that needs to call you. Teardown: `kill $(cat ~/.herm
 
 ### Recipe 2 — Expose an MCP server over HTTP/SSE
 
-Use when a remote MCP client (Claude Desktop on another machine, a teammate's editor, etc.) needs to reach an MCP server running on the local box. Only works for MCP servers that speak HTTP transport — stdio-mode servers can't be tunneled.
+Use when a remote MCP client (Vendorb Desktop on another machine, a teammate's editor, etc.) needs to reach an MCP server running on the local box. Only works for MCP servers that speak HTTP transport — stdio-mode servers can't be tunneled.
 
 ```bash
 # 1. Start the MCP server in HTTP mode (example: a FastMCP server on port 8765)
@@ -246,12 +246,12 @@ echo "Bearer token: $TOKEN"
 
 The remote client connects to `$URL` with `Authorization: Bearer $TOKEN`. Hermes' own native MCP client config: `{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}`.
 
-### Recipe 3 — Expose a local LLM endpoint (Ollama / vLLM / llama.cpp)
+### Recipe 3 — Expose a local LLM endpoint (Vendorx / vLLM / llama.cpp)
 
-Share a local model with a remote caller (another agent, a phone, a teammate). Ollama listens on `:11434`, vLLM and llama.cpp typically on `:8000`.
+Share a local model with a remote caller (another agent, a phone, a teammate). Vendorx listens on `:11434`, vLLM and llama.cpp typically on `:8000`.
 
 ```bash
-# Pre-req: the model server is already running on 127.0.0.1:11434 (Ollama default)
+# Pre-req: the model server is already running on 127.0.0.1:11434 (Vendorx default)
 TOKEN=$(openssl rand -hex 16)
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ServerAliveInterval=30 \

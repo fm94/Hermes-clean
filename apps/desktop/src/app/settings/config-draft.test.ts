@@ -32,7 +32,7 @@ describe('saveDraftSnapshot', () => {
       ownedKeys: ['stt.provider']
     }
 
-    await saveDraftSnapshot(pending, 2, { stt: { provider: 'groq', language: 'en' } }, 'failed')
+    await saveDraftSnapshot(pending, 2, { stt: { provider: 'vendorh', language: 'en' } }, 'failed')
 
     expect(saveHermesConfig).toHaveBeenCalledWith({ stt: { language: 'en' } }, 'research', { unset: [] })
     // The baseline keeps what the backend has for it.

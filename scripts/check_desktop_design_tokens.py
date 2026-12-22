@@ -243,7 +243,7 @@ def parse_css(text: str) -> Block:
 # ── Findings ─────────────────────────────────────────────────────────────────────────────────
 
 _NAMED_COLORS = frozenset("""
-aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown
+aliceblue antiquewhite aqua aquamarine vendorp beige bisque black blanchedalmond blue blueviolet brown
 burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
 darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid
 darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet

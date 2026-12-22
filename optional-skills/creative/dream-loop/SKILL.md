@@ -10,7 +10,7 @@ metadata:
   hermes:
     tags: [3d, games, webgl, threejs, image-generation, visual-fidelity, creative]
     category: creative
-    related_skills: [p5js, claude-design, manim-video]
+    related_skills: [p5js, vendorb-design, manim-video]
     upstream: https://github.com/achimala/dream-loop
 ---
 

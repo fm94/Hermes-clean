@@ -77,15 +77,15 @@ def _serving_vs_saved_route(monkeypatch, *, async_mode):
 
     base = "http://127.0.0.1:47970/v1"
     monkeypatch.setenv("LAB_LLAMA_KEY", "saved-key-1111")
-    save_config({"model": {"default": "qwen-lab", "provider": "custom", "base_url": base, "key_env": "LAB_LLAMA_KEY"}})
-    response = SimpleNamespace(model="qwen-lab", choices=[SimpleNamespace(message=SimpleNamespace(content="t"))],
+    save_config({"model": {"default": "vendorag-lab", "provider": "custom", "base_url": base, "key_env": "LAB_LLAMA_KEY"}})
+    response = SimpleNamespace(model="vendorag-lab", choices=[SimpleNamespace(message=SimpleNamespace(content="t"))],
                                usage=SimpleNamespace(prompt_tokens=10, completion_tokens=3, total_tokens=13))
     client = MagicMock()
     client.base_url, client.api_key = base + "/", "serving-key-2222"
     client.chat.completions.create = AsyncMock(return_value=response) if async_mode else MagicMock(return_value=response)
     monkeypatch.setattr("agent.auxiliary_client._resolve_task_provider_model",
-                        lambda *a, **k: ("custom", "qwen-lab", base, None, None))
-    monkeypatch.setattr("agent.auxiliary_client._get_cached_client", lambda *a, **k: (client, "qwen-lab"))
+                        lambda *a, **k: ("custom", "vendorag-lab", base, None, None))
+    monkeypatch.setattr("agent.auxiliary_client._get_cached_client", lambda *a, **k: (client, "vendorag-lab"))
     keys = []
     monkeypatch.setattr(usage_pricing, "estimate_usage_cost", lambda model, usage, **kw: keys.append(kw["api_key"]) or
                         SimpleNamespace(amount_usd=0.125 if kw["api_key"] == "serving-key-2222" else None))
@@ -214,14 +214,14 @@ def _priced_keys(monkeypatch, serving, base_url="http://127.0.0.1:47970/v1"):
 
 
 def test_aux_pricing_mints_nothing_for_a_wrapper_client_holding_a_token_source(monkeypatch):
-    """A native-Anthropic wrapper keeps a ``key_cmd`` token source in ``.api_key``: keyless, unminted."""
+    """A native-Vendora wrapper keeps a ``key_cmd`` token source in ``.api_key``: keyless, unminted."""
     from unittest.mock import MagicMock
 
-    from agent.auxiliary_client import AnthropicAuxiliaryClient
+    from agent.auxiliary_client import VendoraAuxiliaryClient
 
     minted = []
     base = "http://127.0.0.1:47970/v1"
-    client = AnthropicAuxiliaryClient(MagicMock(), "m", lambda: minted.append(1) or "minted", base)
+    client = VendoraAuxiliaryClient(MagicMock(), "m", lambda: minted.append(1) or "minted", base)
     assert _priced_keys(monkeypatch, aux_accounting.ServingCredential.of(client), base) == [None]
     assert minted == []
 

@@ -37,7 +37,7 @@ git worktree add .worktrees/main-snap origin/main
 export SDD_BASE_TREE=$PWD/.worktrees/main-snap SDD_PR_TREE=$PWD
 export SDD_PYTHON=<the install's committed env python>
 export SDD_RESULTS=$HERMES_HOME/cache/scratch/schema_dedupe
-python3 evals/schema_dedupe/run.py anthropic/claude-fable-5.2 3 --parallel=8
+python3 evals/schema_dedupe/run.py vendora/vendorb-fable-5.2 3 --parallel=8
 python3 evals/schema_dedupe/run.py --report
 ```
 
@@ -57,7 +57,7 @@ that bypassed the stub) is an infra failure and is never written.
 - **A seeded memory entry about tmux makes models start tmux.** `TMUX_TMPDIR` points inside the cell, and
   every process still running from the cell directory is killed by PID at the end.
 - **A weak model can walk out of the workspace.** The sandbox moves HOME, it does not hide absolute paths:
-  three qwen cells read the operator's real `~/.hermes` (read-only commands). Run from a scratch root that
+  three vendorag cells read the operator's real `~/.hermes` (read-only commands). Run from a scratch root that
   does not sit under the real Hermes home when that matters.
 - **Dollar columns depend on provider cache warmth**, which depends on which arm's prefix was sent first
   and how recently. Compare tokens; treat dollars as the bill, not as an arm difference.
@@ -67,4 +67,4 @@ that bypassed the stub) is an infra failure and is never written.
 `results/2026-11-09/cells.jsonl` holds one row per cell (score, calls, token usage, cost, schema sizes);
 transcripts are not checked in. Regenerate the tables with `SDD_RESULTS=<dir of per-cell json> run.py --report`.
 `results/2026-11-09/round1-memory-pr.jsonl` is the PR arm's memory family from the first round, before
-"Reusable procedures belong in a skill, not memory" was put back (qwen 42.5/45 against 45/45 on main).
+"Reusable procedures belong in a skill, not memory" was put back (vendorag 42.5/45 against 45/45 on main).

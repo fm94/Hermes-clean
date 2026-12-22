@@ -303,7 +303,7 @@ def test_capture_output_surfaces_string_exit_code_as_command_error():
 
 def test_execute_handler_string_exit_returns_error_not_crash(_isolate_hermes_home):
     result = HermesConsoleEngine().execute(
-        "auth remove openrouter __no_such_credential__", confirmed=True
+        "auth remove vendorc __no_such_credential__", confirmed=True
     )
 
     assert result.status == "error"

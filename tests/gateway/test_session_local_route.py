@@ -141,12 +141,12 @@ def test_trial_pick_rejects_shadowed_vendor_and_paid_auto(tmp_path, monkeypatch)
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(anon_auth, "free_tier_route", lambda: True)
     monkeypatch.setattr(auth, "is_provider_explicitly_configured", lambda slug: True)
-    cached = [{"slug": "deepseek", "models": ["vendor-only"], "is_user_defined": False}]
+    cached = [{"slug": "vendorad", "models": ["vendor-only"], "is_user_defined": False}]
     monkeypatch.setattr(model_switch, "list_authenticated_providers", lambda **kw: cached)
     relay = {"base_url": "http://127.0.0.1:11434/v1", "models": ["relay-only"], "discover_models": False}
     pick = {"model": "vendor-only"}
-    assert trial_pick_provider(pick, {}) == "deepseek"
-    assert trial_pick_provider(pick, {"providers": {"deepseek": relay}}) is None
+    assert trial_pick_provider(pick, {}) == "vendorad"
+    assert trial_pick_provider(pick, {"providers": {"vendorad": relay}}) is None
     paid = SimpleNamespace(runtime_base_url="https://inference-api.nousresearch.com/v1")
     monkeypatch.setattr(runtime_provider, "choose_pool_key", lambda *a, **kw: SimpleNamespace(entry=paid))
     for params in (pick, {**pick, "provider": "auto"}):
@@ -159,5 +159,5 @@ def test_auto_is_an_omitted_provider_when_resolving_an_alias(home):
     cfg = {"model_aliases": {"myalias": alias}}
     for params in ({"model": "myalias"}, {"model": "myalias", "provider": "auto"}):
         assert resolve_launch_route(params, cfg) == alias
-    override = resolve_launch_route({"model": "myalias", "provider": "openrouter"}, cfg)
-    assert override == {**alias, "provider": "openrouter"}
+    override = resolve_launch_route({"model": "myalias", "provider": "vendorc"}, cfg)
+    assert override == {**alias, "provider": "vendorc"}

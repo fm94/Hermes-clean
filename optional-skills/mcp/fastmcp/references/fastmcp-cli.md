@@ -69,15 +69,15 @@ Find named servers already configured in local MCP-aware tools:
 fastmcp discover
 ```
 
-FastMCP documents name-based resolution for Claude Desktop, Claude Code, Cursor, Gemini, Goose, and `./mcp.json`.
+FastMCP documents name-based resolution for Vendorb Desktop, Vendorb Code, Cursor, Vendord, Goose, and `./mcp.json`.
 
 ## Install into MCP Clients
 
 Register a server with common clients:
 
 ```bash
-fastmcp install claude-code server.py
-fastmcp install claude-desktop server.py
+fastmcp install vendorb-code server.py
+fastmcp install vendorb-desktop server.py
 fastmcp install cursor server.py -e .
 ```
 

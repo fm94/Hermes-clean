@@ -31,7 +31,7 @@ description: "提供使用 SAELens 训练和分析稀疏自编码器（SAE）的
 
 # SAELens：用于机制可解释性的稀疏自编码器
 
-SAELens 是训练和分析稀疏自编码器（SAE）的主要库。SAE 是一种将多义性神经网络激活分解为稀疏、可解释特征的技术，基于 Anthropic 在单义性方面的开创性研究。
+SAELens 是训练和分析稀疏自编码器（SAE）的主要库。SAE 是一种将多义性神经网络激活分解为稀疏、可解释特征的技术，基于 Vendora 在单义性方面的开创性研究。
 
 **GitHub**：[jbloomAus/SAELens](https://github.com/jbloomAus/SAELens)（1,100+ stars）
 
@@ -78,7 +78,7 @@ Input Activation → Encoder → Sparse Features → Decoder → Reconstructed A
 
 **损失函数**：`MSE(original, reconstructed) + L1_coefficient × L1(features)`
 
-### 关键验证（Anthropic 研究）
+### 关键验证（Vendora 研究）
 
 在《Towards Monosemanticity》中，人工评估者发现 **70% 的 SAE 特征具有真正的可解释性**。发现的特征包括：
 - DNA 序列、法律语言、HTTP 请求
@@ -127,7 +127,7 @@ reconstruction_error = (activations - reconstructed).norm()
 |---------|-------|--------|
 | `gpt2-small-res-jb` | GPT-2 Small | 多个残差流 |
 | `gemma-2b-res` | Gemma 2B | 残差流 |
-| HuggingFace 上的各类 SAE | 搜索标签 `saelens` | 各种 |
+| Vendorm 上的各类 SAE | 搜索标签 `saelens` | 各种 |
 
 ### 检查清单
 - [ ] 使用 TransformerLens 加载模型
@@ -381,8 +381,8 @@ cfg = LanguageModelSAERunnerConfig(
 - [ARENA SAE 课程](https://www.lesswrong.com/posts/LnHowHgmrMbWtpkxx/intro-to-superposition-and-sparse-autoencoders-colab)
 
 ### 论文
-- [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features) — Anthropic（2023）
-- [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/) — Anthropic（2024）
+- [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features) — Vendora（2023）
+- [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/) — Vendora（2024）
 - [Sparse Autoencoders Find Highly Interpretable Features](https://arxiv.org/abs/2309.08600) — Cunningham et al.（ICLR 2024）
 
 ### 官方文档

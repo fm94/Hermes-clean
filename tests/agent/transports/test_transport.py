@@ -1,4 +1,4 @@
-"""Tests for the transport ABC, registry, and AnthropicTransport."""
+"""Tests for the transport ABC, registry, and VendoraTransport."""
 
 import pytest
 from types import SimpleNamespace
@@ -18,14 +18,14 @@ class TestTransportRegistry:
         assert get_transport("nonexistent_mode") is None
 
 
-# ── AnthropicTransport tests ────────────────────────────────────────────
+# ── VendoraTransport tests ────────────────────────────────────────────
 
-class TestAnthropicTransport:
+class TestVendoraTransport:
 
     @pytest.fixture
     def transport(self):
-        import agent.transports.anthropic
-        return get_transport("anthropic_messages")
+        import agent.transports.vendora
+        return get_transport("vendora_messages")
 
 
     def test_convert_tools_simple(self, transport):
@@ -59,7 +59,7 @@ class TestAnthropicTransport:
             content=[SimpleNamespace(type="text", text="Hello world")],
             stop_reason="end_turn",
             usage=SimpleNamespace(input_tokens=10, output_tokens=5),
-            model="claude-sonnet-4-6",
+            model="vendorb-sonnet-4-6",
         )
         nr = transport.normalize_response(r)
         assert isinstance(nr, NormalizedResponse)
@@ -71,14 +71,14 @@ class TestAnthropicTransport:
         """stop_reason=refusal maps to content_filter and carries the message's stop_details (the
         SDK exposes it only as an extra field); a plain end_turn adds no stop_details key."""
         refusal = SimpleNamespace(
-            content=[], stop_reason="refusal", usage=None, model="claude",
+            content=[], stop_reason="refusal", usage=None, model="vendorb",
             stop_details={"type": "refusal", "category": "general_harms", "explanation": "classifier halt"},
         )
         nr = transport.normalize_response(refusal)
         assert nr.finish_reason == "content_filter"
         assert nr.provider_data["stop_details"]["explanation"] == "classifier halt"
         plain = transport.normalize_response(
-            SimpleNamespace(content=[SimpleNamespace(type="text", text="ok")], stop_reason="end_turn", usage=None, model="claude"))
+            SimpleNamespace(content=[SimpleNamespace(type="text", text="ok")], stop_reason="end_turn", usage=None, model="vendorb"))
         assert "stop_details" not in (plain.provider_data or {})
 
     def test_streamed_refusal_stop_details_reach_provider_data(self, transport, monkeypatch):
@@ -88,7 +88,7 @@ class TestAnthropicTransport:
         from unittest.mock import MagicMock
 
         from agent import relay_llm
-        from agent.anthropic_adapter import _stream_final_message
+        from agent.vendora_adapter import _stream_final_message
 
         details = {"type": "refusal", "category": "general_harms", "explanation": "classifier halt"}
         delta_event = SimpleNamespace(type="message_delta", delta=SimpleNamespace(stop_reason="refusal", stop_details=details))
@@ -103,9 +103,9 @@ class TestAnthropicTransport:
             return cm
 
         def _snapshot():  # what get_final_message returns: no stop_details attribute at all
-            return SimpleNamespace(content=[], stop_reason="refusal", usage=None, model="claude")
+            return SimpleNamespace(content=[], stop_reason="refusal", usage=None, model="vendorb")
 
-        aux = _stream_final_message(lambda **_: _stream_cm(_snapshot()), {"model": "claude"}, "", None, None)
+        aux = _stream_final_message(lambda **_: _stream_cm(_snapshot()), {"model": "vendorb"}, "", None, None)
         assert transport.normalize_response(aux).provider_data["stop_details"] == details
 
         from run_agent import AIAgent
@@ -120,14 +120,14 @@ class TestAnthropicTransport:
             self._stream = (chunk for chunk in raw if self._on_chunk(relay_llm._jsonable(chunk)) or True)
 
         monkeypatch.setattr(relay_llm.ManagedLlmStream, "_start_unmanaged", _start_feeding)
-        agent = AIAgent(api_key="k", base_url="https://example.com/v1", model="claude", quiet_mode=True,
+        agent = AIAgent(api_key="k", base_url="https://example.com/v1", model="vendorb", quiet_mode=True,
                         skip_context_files=True, skip_memory=True)
-        agent.api_mode = "anthropic_messages"
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_api_key = "k"
-        agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
-        agent._anthropic_client.messages.stream = MagicMock(return_value=_stream_cm(_snapshot()))
-        main = agent._interruptible_streaming_api_call({"model": "claude"})
+        agent.api_mode = "vendora_messages"
+        agent._vendora_client = MagicMock()
+        agent._vendora_api_key = "k"
+        agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
+        agent._vendora_client.messages.stream = MagicMock(return_value=_stream_cm(_snapshot()))
+        main = agent._interruptible_streaming_api_call({"model": "vendorb"})
         assert transport.normalize_response(main).provider_data["stop_details"] == details
 
     def test_normalize_response_tool_calls(self, transport):
@@ -143,7 +143,7 @@ class TestAnthropicTransport:
             ],
             stop_reason="tool_use",
             usage=SimpleNamespace(input_tokens=10, output_tokens=20),
-            model="claude-sonnet-4-6",
+            model="vendorb-sonnet-4-6",
         )
         nr = transport.normalize_response(r)
         assert nr.finish_reason == "tool_calls"

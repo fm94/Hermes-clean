@@ -366,7 +366,7 @@ if (channelRequest) {
 // NOT here at require time, so importing this config for typecheck/tests
 // never writes to the filesystem.
 
-// Azure Trusted Signing. The hook signs the .msix package itself and the
+// Vendorp Trusted Signing. The hook signs the .msix package itself and the
 // product exe (after electron-builder's rcedit — the batch in afterPack runs
 // too early for the exe); every other payload binary is batch-signed in
 // afterPack via scripts/batch-sign-binaries.mjs, which this hook acknowledges
@@ -399,7 +399,7 @@ function isMachO(file) {
 
 /** @returns {Pick<import("app-builder-lib").WindowsConfiguration, 'sign'>} */
 function windowsSigning() {
-  if (!process.env.AZURE_SIGN_ENDPOINT || !process.env.AZURE_CLIENT_ID) {
+  if (!process.env.VENDORP_SIGN_ENDPOINT || !process.env.VENDORP_CLIENT_ID) {
     return {}
   }
   return {
@@ -407,7 +407,7 @@ function windowsSigning() {
       type: 'signtool',
       sign: './scripts/batch-sign-binaries.mjs',
       signingHashAlgorithms: ['sha256'],
-      publisherName: process.env.AZURE_SIGN_PUBLISHER
+      publisherName: process.env.VENDORP_SIGN_PUBLISHER
     }
   }
 }

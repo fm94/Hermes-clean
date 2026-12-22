@@ -60,7 +60,7 @@ class TestSkillsShGroupings:
     A tap can ship a repo-root ``skills.sh.json`` declaring category
     groupings; we flatten it to {skill_name: title} and stamp the title onto
     each SkillMeta's ``extra["category"]``. This is the generic cross-ecosystem
-    mechanism behind NVIDIA-style categorization — not NVIDIA-specific.
+    mechanism behind VENDORQ-style categorization — not VENDORQ-specific.
     """
 
     def test_parse_basic_groupings(self):
@@ -102,7 +102,7 @@ class TestSkillsShGroupings:
         src = GitHubSource(auth=MagicMock())
         meta = SkillMeta(
             name="cuopt-developer", description="d", source="github",
-            identifier="NVIDIA/skills/skills/cuopt-developer", trust_level="trusted",
+            identifier="VENDORQ/skills/skills/cuopt-developer", trust_level="trusted",
         )
         resp = MagicMock(status_code=200)
         resp.json.return_value = [{"type": "dir", "name": "cuopt-developer"}]
@@ -112,7 +112,7 @@ class TestSkillsShGroupings:
                           return_value={"cuopt-developer": "Decision Optimization"}), \
              patch.object(src, "inspect", return_value=meta), \
              patch.object(src, "_github_get", return_value=resp):
-            skills = src._list_skills_in_repo("NVIDIA/skills", "skills/", "science")
+            skills = src._list_skills_in_repo("VENDORQ/skills", "skills/", "science")
 
         assert skills[0].extra["category"] == "Decision Optimization"
 
@@ -358,7 +358,7 @@ class TestFindSkillInRepoTree:
 
         def _side_effect(url, **kwargs):
             resp = MagicMock()
-            if url.endswith("/davila7/claude-code-templates"):
+            if url.endswith("/davila7/vendorb-code-templates"):
                 resp.status_code = 200
                 resp.json = lambda: {"default_branch": "main"}
             elif "/git/trees/main" in url:
@@ -370,8 +370,8 @@ class TestFindSkillInRepoTree:
 
         mock_get.side_effect = _side_effect
 
-        result = self._source()._find_skill_in_repo_tree("davila7/claude-code-templates", "senior-backend")
-        assert result == "davila7/claude-code-templates/cli-tool/components/skills/development/senior-backend"
+        result = self._source()._find_skill_in_repo_tree("davila7/vendorb-code-templates", "senior-backend")
+        assert result == "davila7/vendorb-code-templates/cli-tool/components/skills/development/senior-backend"
 
     @patch("tools.skills_hub._ssrf_safe_http_get")
     def test_returns_none_when_repo_api_fails(self, mock_get):
@@ -880,15 +880,15 @@ class TestGithubProviderLabeling:
         gs = GitHubSource(auth=GitHubAuth())
         skill_md = (
             "---\nname: accelerated-computing-cudf\n"
-            "description: NVIDIA cuDF GPU DataFrames.\n---\n# body\n"
+            "description: VENDORQ cuDF GPU DataFrames.\n---\n# body\n"
         )
         gs._fetch_file_content = lambda repo, path: skill_md
-        meta = gs.inspect("NVIDIA/skills/skills/accelerated-computing-cudf")
+        meta = gs.inspect("VENDORQ/skills/skills/accelerated-computing-cudf")
         assert meta is not None
         # source stays "github" (no churn to dedup/floor/skip logic) ...
         assert meta.source == "github"
         # ... but the per-tap provider label rides along in extra
-        assert meta.extra.get("provider") == "NVIDIA"
+        assert meta.extra.get("provider") == "VENDORQ"
 
 def _make_index_source(skills):
     """Build a HermesIndexSource pre-loaded with a fixed skill list."""
@@ -900,7 +900,7 @@ def _make_index_source(skills):
 
 class TestHermesIndexSearch:
     def test_search_matches_identifier_and_provider(self):
-        # NVIDIA skill whose name/description does NOT contain "nvidia" — only
+        # VENDORQ skill whose name/description does NOT contain "vendorq" — only
         # the identifier and the provider label do. The old substring-only
         # search over name/description/tags would miss it entirely.
         skills = [
@@ -908,9 +908,9 @@ class TestHermesIndexSearch:
                 "name": "accelerated-computing-cudf",
                 "description": "GPU DataFrames.",
                 "source": "github",
-                "identifier": "NVIDIA/skills/skills/accelerated-computing-cudf",
+                "identifier": "VENDORQ/skills/skills/accelerated-computing-cudf",
                 "tags": [],
-                "extra": {"provider": "NVIDIA"},
+                "extra": {"provider": "VENDORQ"},
             },
             {
                 "name": "unrelated",
@@ -921,24 +921,24 @@ class TestHermesIndexSearch:
             },
         ]
         src = _make_index_source(skills)
-        hits = src.search("nvidia", limit=25)
+        hits = src.search("vendorq", limit=25)
         ids = [h.identifier for h in hits]
-        assert "NVIDIA/skills/skills/accelerated-computing-cudf" in ids
+        assert "VENDORQ/skills/skills/accelerated-computing-cudf" in ids
         assert "clawhub/unrelated" not in ids
 
 class TestProviderFilter:
     def test_filter_results_by_provider_narrows_exactly(self):
         from tools.skills_hub_github import _filter_results_by_provider
         results = [
-            SkillMeta(name="a", description="", source="github", identifier="NVIDIA/skills/a",
-                      trust_level="trusted", extra={"provider": "NVIDIA"}),
+            SkillMeta(name="a", description="", source="github", identifier="VENDORQ/skills/a",
+                      trust_level="trusted", extra={"provider": "VENDORQ"}),
             SkillMeta(name="b", description="", source="github", identifier="openai/skills/b",
                       trust_level="trusted", extra={"provider": "OpenAI"}),
             SkillMeta(name="c", description="", source="official", identifier="official/c",
                       trust_level="builtin"),
         ]
-        nv = _filter_results_by_provider(results, "nvidia")
-        assert [r.identifier for r in nv] == ["NVIDIA/skills/a"]
+        nv = _filter_results_by_provider(results, "vendorq")
+        assert [r.identifier for r in nv] == ["VENDORQ/skills/a"]
         oai = _filter_results_by_provider(results, "openai")
         assert [r.identifier for r in oai] == ["openai/skills/b"]
 
@@ -947,16 +947,16 @@ class TestProviderFilter:
         # exclude every source and return nothing). It selects sources like
         # "all", then narrows the merged results by provider.
         nv = SkillMeta(name="cuda", description="gpu", source="github",
-                       identifier="NVIDIA/skills/cuda", trust_level="trusted",
-                       extra={"provider": "NVIDIA"})
+                       identifier="VENDORQ/skills/cuda", trust_level="trusted",
+                       extra={"provider": "VENDORQ"})
         other = SkillMeta(name="cuda-clone", description="gpu", source="clawhub",
                           identifier="clawhub/cuda-clone", trust_level="community")
         src = MagicMock()
         src.source_id.return_value = "hermes-index"
         src.is_available = True
         src.search.return_value = [nv, other]
-        results = unified_search("cuda", [src], source_filter="nvidia", limit=25)
-        assert [r.identifier for r in results] == ["NVIDIA/skills/cuda"]
+        results = unified_search("cuda", [src], source_filter="vendorq", limit=25)
+        assert [r.identifier for r in results] == ["VENDORQ/skills/cuda"]
 
 # ---------------------------------------------------------------------------
 # append_audit_log
@@ -1961,14 +1961,14 @@ class TestIndexMissFallback:
         assert skills_sh.calls == 0 and github.calls == 0
 
     def test_provider_filter_miss_skips_registries_without_provider_data(self):
-        # `--source nvidia` selects like "all"; the fallback registries carry no
+        # `--source vendorq` selects like "all"; the fallback registries carry no
         # extra.provider so re-asking them is guaranteed-empty and only burns budget.
         index, skills_sh, github = self._sources([])
         clawhub = _FakeSource("clawhub", sleep=5)
 
         started = time.monotonic()
         results, source_counts, timed_out = parallel_search_sources(
-            [index, skills_sh, clawhub, github], query="foo", source_filter="nvidia", overall_timeout=5.0)
+            [index, skills_sh, clawhub, github], query="foo", source_filter="vendorq", overall_timeout=5.0)
 
         assert time.monotonic() - started < 1.0
         assert results == [] and timed_out == []

@@ -35,7 +35,7 @@ def _reset_sources():
 
 
 def test_get_secret_source_returns_none_for_untracked_var():
-    assert env_loader.get_secret_source("ANTHROPIC_API_KEY") is None
+    assert env_loader.get_secret_source("VENDORA_API_KEY") is None
 
 
 
@@ -47,24 +47,24 @@ def test_get_secret_source_values_returns_home_snapshot_copy(tmp_path):
     home_b.mkdir()
 
     env_loader._SECRET_SOURCE_VALUES_BY_HOME[hermes_home_key(home_a)] = {
-        "ANTHROPIC_API_KEY": "sk-profile-a"
+        "VENDORA_API_KEY": "sk-profile-a"
     }
 
     snapshot = env_loader.get_secret_source_values(home_a)
     assert snapshot == {
-        "ANTHROPIC_API_KEY": "sk-profile-a"
+        "VENDORA_API_KEY": "sk-profile-a"
     }
     assert env_loader.get_secret_source_values(home_b) == {}
-    snapshot["ANTHROPIC_API_KEY"] = "mutated"
+    snapshot["VENDORA_API_KEY"] = "mutated"
     assert env_loader.get_secret_source_values(home_a) == {
-        "ANTHROPIC_API_KEY": "sk-profile-a"
+        "VENDORA_API_KEY": "sk-profile-a"
     }
 
 
 def test_format_secret_source_suffix_empty_for_untracked():
     # Credentials from .env or the shell shouldn't add noise — the
     # implicit case stays unlabeled.
-    assert env_loader.format_secret_source_suffix("ANTHROPIC_API_KEY") == ""
+    assert env_loader.format_secret_source_suffix("VENDORA_API_KEY") == ""
 
 
 
@@ -79,7 +79,7 @@ def test_apply_external_secret_sources_records_bitwarden_origin(tmp_path, monkey
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "0.test-token")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
         "secrets:\n"
@@ -97,7 +97,7 @@ def test_apply_external_secret_sources_records_bitwarden_origin(tmp_path, monkey
     monkeypatch.setattr(
         bw_module,
         "fetch_bitwarden_secrets",
-        lambda **_kw: ({"ANTHROPIC_API_KEY": "sk-ant-test"}, []),
+        lambda **_kw: ({"VENDORA_API_KEY": "sk-ant-test"}, []),
     )
 
     from agent.secret_sources import registry as reg_module
@@ -106,9 +106,9 @@ def test_apply_external_secret_sources_records_bitwarden_origin(tmp_path, monkey
 
     env_loader._apply_external_secret_sources(tmp_path)
 
-    assert env_loader.get_secret_source("ANTHROPIC_API_KEY") == "bitwarden"
+    assert env_loader.get_secret_source("VENDORA_API_KEY") == "bitwarden"
     assert (
-        env_loader.format_secret_source_suffix("ANTHROPIC_API_KEY")
+        env_loader.format_secret_source_suffix("VENDORA_API_KEY")
         == " (from Bitwarden)"
     )
 
@@ -118,7 +118,7 @@ def test_cold_profile_bitwarden_uses_profile_bootstrap_without_global_env(
 ):
     """Real Bitwarden adapter reads its token from the profile-local view."""
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     (tmp_path / ".env").write_text(
         "BWS_ACCESS_TOKEN=profile-bootstrap\n", encoding="utf-8"
     )
@@ -139,17 +139,17 @@ def test_cold_profile_bitwarden_uses_profile_bootstrap_without_global_env(
 
     def _fake_fetch(**kwargs):
         captured.update(kwargs)
-        return {"ANTHROPIC_API_KEY": "profile-provider-key"}, []
+        return {"VENDORA_API_KEY": "profile-provider-key"}, []
 
     monkeypatch.setattr(bw_module, "fetch_bitwarden_secrets", _fake_fetch)
     reg_module._reset_registry_for_tests()
 
     assert env_loader.hydrate_profile_secret_sources(tmp_path) == {
-        "ANTHROPIC_API_KEY": "profile-provider-key"
+        "VENDORA_API_KEY": "profile-provider-key"
     }
     assert captured["access_token"] == "profile-bootstrap"
     assert os.environ.get("BWS_ACCESS_TOKEN") is None
-    assert os.environ.get("ANTHROPIC_API_KEY") is None
+    assert os.environ.get("VENDORA_API_KEY") is None
 
 
 def test_single_profile_scoped_load_keeps_override_behavior(tmp_path, monkeypatch):
@@ -195,7 +195,7 @@ def test_multiplex_dotenv_load_hydrates_sources_without_global_env(
     )
 
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     (tmp_path / ".env").write_text(
         "BWS_ACCESS_TOKEN=profile-bootstrap\n", encoding="utf-8"
     )
@@ -211,7 +211,7 @@ def test_multiplex_dotenv_load_hydrates_sources_without_global_env(
     monkeypatch.setattr(
         bw_module,
         "fetch_bitwarden_secrets",
-        lambda **_kw: ({"ANTHROPIC_API_KEY": "profile-provider-key"}, []),
+        lambda **_kw: ({"VENDORA_API_KEY": "profile-provider-key"}, []),
     )
     reg_module._reset_registry_for_tests()
 
@@ -225,10 +225,10 @@ def test_multiplex_dotenv_load_hydrates_sources_without_global_env(
         reset_hermes_home_override(home_token)
 
     assert env_loader.get_secret_source_values(tmp_path) == {
-        "ANTHROPIC_API_KEY": "profile-provider-key"
+        "VENDORA_API_KEY": "profile-provider-key"
     }
     assert os.environ.get("BWS_ACCESS_TOKEN") is None
-    assert os.environ.get("ANTHROPIC_API_KEY") is None
+    assert os.environ.get("VENDORA_API_KEY") is None
 
 
 def test_cold_profile_hydration_seeds_op_env_bootstrap(tmp_path, monkeypatch):
@@ -420,7 +420,7 @@ def test_apply_external_secret_sources_noop_when_disabled(tmp_path, monkeypatch)
 
     env_loader._apply_external_secret_sources(tmp_path)
 
-    assert env_loader.get_secret_source("ANTHROPIC_API_KEY") is None
+    assert env_loader.get_secret_source("VENDORA_API_KEY") is None
 
 
 def test_apply_external_secret_sources_dedupes_within_process(tmp_path, monkeypatch):
@@ -434,7 +434,7 @@ def test_apply_external_secret_sources_dedupes_within_process(tmp_path, monkeypa
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "0.test-token")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
         "secrets:\n"
@@ -448,7 +448,7 @@ def test_apply_external_secret_sources_dedupes_within_process(tmp_path, monkeypa
     call_count = {"n": 0}
     def _fake_fetch(**_kwargs):
         call_count["n"] += 1
-        return {"ANTHROPIC_API_KEY": "sk-ant-test"}, []
+        return {"VENDORA_API_KEY": "sk-ant-test"}, []
 
     import agent.secret_sources.bitwarden as bw_module
     monkeypatch.setattr(bw_module, "find_bws", lambda **_kw: Path("/fake/bws"))
@@ -470,9 +470,9 @@ def test_apply_external_secret_sources_dedupes_within_process(tmp_path, monkeypa
     )
 
     # Source tracking still works after dedup.
-    assert env_loader.get_secret_source("ANTHROPIC_API_KEY") == "bitwarden"
+    assert env_loader.get_secret_source("VENDORA_API_KEY") == "bitwarden"
     assert env_loader.get_secret_source_values(tmp_path) == {
-        "ANTHROPIC_API_KEY": "sk-ant-test"
+        "VENDORA_API_KEY": "sk-ant-test"
     }
 
     # reset_secret_source_cache() forces a fresh pull on the next call.
@@ -599,13 +599,13 @@ def test_apply_external_secret_sources_records_onepassword_origin(tmp_path, monk
     ``_SECRET_SOURCES`` labeled ``onepassword``."""
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     (tmp_path / "config.yaml").write_text(
         "secrets:\n"
         "  onepassword:\n"
         "    enabled: true\n"
         "    env:\n"
-        "      ANTHROPIC_API_KEY: 'op://Private/Anthropic/credential'\n",
+        "      VENDORA_API_KEY: 'op://Private/Vendora/credential'\n",
         encoding="utf-8",
     )
 
@@ -615,7 +615,7 @@ def test_apply_external_secret_sources_records_onepassword_origin(tmp_path, monk
     monkeypatch.setattr(
         op_module,
         "fetch_onepassword_secrets",
-        lambda **_kw: ({"ANTHROPIC_API_KEY": "sk-ant-test"}, []),
+        lambda **_kw: ({"VENDORA_API_KEY": "sk-ant-test"}, []),
     )
 
     from agent.secret_sources import registry as reg_module
@@ -624,9 +624,9 @@ def test_apply_external_secret_sources_records_onepassword_origin(tmp_path, monk
 
     env_loader._apply_external_secret_sources(tmp_path)
 
-    assert env_loader.get_secret_source("ANTHROPIC_API_KEY") == "onepassword"
+    assert env_loader.get_secret_source("VENDORA_API_KEY") == "onepassword"
     assert (
-        env_loader.format_secret_source_suffix("ANTHROPIC_API_KEY")
+        env_loader.format_secret_source_suffix("VENDORA_API_KEY")
         == " (from 1Password)"
     )
 
@@ -696,7 +696,7 @@ def _fresh_registry():
 
 
 def _register_fake_bulk_source(value_for_home):
-    """One bulk source supplying GLM_API_KEY, resolved per home."""
+    """One bulk source supplying VENDORAJ_API_KEY, resolved per home."""
     from agent.secret_sources import registry as reg_module
     from agent.secret_sources.base import FetchResult, SecretSource
 
@@ -707,7 +707,7 @@ def _register_fake_bulk_source(value_for_home):
 
         def fetch(self, cfg, home_path):
             result = FetchResult()
-            result.secrets = {"GLM_API_KEY": value_for_home(Path(home_path))}
+            result.secrets = {"VENDORAJ_API_KEY": value_for_home(Path(home_path))}
             return result
 
     reg_module.register_source(_Fake(), replace=True)
@@ -724,19 +724,19 @@ def test_env_shadowed_reapply_keeps_home_snapshot(tmp_path, monkeypatch, _fresh_
     home.mkdir()
     (home / "config.yaml").write_text("secrets:\n  fakebulk:\n    enabled: true\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("GLM_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAJ_API_KEY", raising=False)
     _register_fake_bulk_source(lambda _home: "vault-value")
 
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert env_loader.get_secret_source_values(home) == {"GLM_API_KEY": "vault-value"}
+    assert env_loader.get_secret_source_values(home) == {"VENDORAJ_API_KEY": "vault-value"}
 
     # cron per-fire / plugin-discovery re-pull: reset + reload with the key now shadowing itself.
     env_loader.reset_secret_source_cache()
     env_loader.load_hermes_dotenv(hermes_home=home)
 
     assert hermes_home_key(home) in env_loader._APPLIED_HOMES
-    assert env_loader.hydrate_profile_secret_sources(home) == {"GLM_API_KEY": "vault-value"}
-    assert build_profile_secret_scope(home)["GLM_API_KEY"] == "vault-value"
+    assert env_loader.hydrate_profile_secret_sources(home) == {"VENDORAJ_API_KEY": "vault-value"}
+    assert build_profile_secret_scope(home)["VENDORAJ_API_KEY"] == "vault-value"
 
 
 def test_home_scoped_reset_preserves_sibling_snapshot(tmp_path, monkeypatch, _fresh_registry):
@@ -748,14 +748,14 @@ def test_home_scoped_reset_preserves_sibling_snapshot(tmp_path, monkeypatch, _fr
     for h in (home, sibling):
         (h / "config.yaml").write_text("secrets:\n  fakebulk:\n    enabled: true\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("GLM_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAJ_API_KEY", raising=False)
     _register_fake_bulk_source(lambda h: f"vault-{h.name}")
 
     env_loader.load_hermes_dotenv(hermes_home=home)
-    assert env_loader.hydrate_profile_secret_sources(sibling) == {"GLM_API_KEY": "vault-b"}
+    assert env_loader.hydrate_profile_secret_sources(sibling) == {"VENDORAJ_API_KEY": "vault-b"}
 
     env_loader.reset_secret_source_cache(home)
 
     assert env_loader.get_secret_source_values(home) == {}
-    assert env_loader.get_secret_source_values(sibling) == {"GLM_API_KEY": "vault-b"}
+    assert env_loader.get_secret_source_values(sibling) == {"VENDORAJ_API_KEY": "vault-b"}
     assert hermes_home_key(sibling) in env_loader._APPLIED_HOMES

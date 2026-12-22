@@ -22,7 +22,7 @@ def _openai_stream() -> bytes:
     return "".join(f"data: {json.dumps(c)}\n\n" for c in chunks).encode() + b"data: [DONE]\n\n"
 
 
-def _anthropic_stream() -> bytes:
+def _vendora_stream() -> bytes:
     start = {"id": "msg_1", "type": "message", "role": "assistant", "model": "m", "content": [],
              "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 0}}
     events = [("message_start", {"type": "message_start", "message": start}),
@@ -48,7 +48,7 @@ class _Fallback(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
-        body = _anthropic_stream() if self.path.endswith("/messages") else _openai_stream()
+        body = _vendora_stream() if self.path.endswith("/messages") else _openai_stream()
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Content-Length", str(len(body)))
@@ -99,9 +99,9 @@ def _agent(provider, fallback_model):
 
 @pytest.mark.parametrize("api_mode, path, endpoint", [
     ("chat_completions", "completions", "/v1"),
-    # The reviewer's case on #157775: an Anthropic-wire rung needs the native client (and its key in
+    # The reviewer's case on #157775: an Vendora-wire rung needs the native client (and its key in
     # the primary-runtime snapshot), not an OpenAI client on the rung's URL.
-    ("anthropic_messages", "messages", "/anthropic"),
+    ("vendora_messages", "messages", "/vendora"),
 ])
 def test_a_primary_whose_client_cannot_be_built_answers_from_the_fallback(
         broken_process_provider, fallback_url, api_mode, path, endpoint):
@@ -123,14 +123,14 @@ def test_a_primary_whose_client_cannot_be_built_answers_from_the_fallback(
 
 def test_a_rung_that_resolves_but_cannot_build_is_skipped_for_the_next(
         broken_process_provider, fallback_url, monkeypatch):
-    """An Anthropic-wire rung whose SDK is missing resolves, then fails building its native client: the
+    """An Vendora-wire rung whose SDK is missing resolves, then fails building its native client: the
     next rung answers instead of the whole startup failing."""
-    import agent.anthropic_adapter as adapter
+    import agent.vendora_adapter as adapter
 
-    monkeypatch.setattr(adapter, "_anthropic_sdk", None)  # the SDK is not installed
+    monkeypatch.setattr(adapter, "_vendora_sdk", None)  # the SDK is not installed
     agent = _agent(broken_process_provider, [
-        {"provider": "custom", "model": "anthropic-rung", "base_url": fallback_url + "/anthropic",
-         "api_key": "fb-key", "api_mode": "anthropic_messages"},
+        {"provider": "custom", "model": "vendora-rung", "base_url": fallback_url + "/vendora",
+         "api_key": "fb-key", "api_mode": "vendora_messages"},
         {"provider": "custom", "model": "fallback-model", "base_url": fallback_url + "/v1",
          "api_key": "fb-key", "api_mode": "chat_completions"}])
 

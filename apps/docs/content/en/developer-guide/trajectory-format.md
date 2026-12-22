@@ -31,7 +31,7 @@ Each line in the file is a self-contained JSON object. There are two variants:
 {
   "conversations": [ ... ],
   "timestamp": "2026-03-30T14:22:31.456789",
-  "model": "anthropic/claude-sonnet-4.6",
+  "model": "vendora/vendorb-sonnet-4.6",
   "completed": true
 }
 ```
@@ -62,7 +62,7 @@ Each line in the file is a self-contained JSON object. There are two variants:
 
 The `tool_stats` and `tool_error_counts` dictionaries are normalized to include
 ALL possible tools (from `tools.schemas.get_all_tool_names()`) with zero defaults,
-ensuring consistent schema across entries for HuggingFace dataset loading.
+ensuring consistent schema across entries for Vendorm dataset loading.
 
 
 ## Conversations Array (ShareGPT Format)
@@ -103,7 +103,7 @@ The `conversations` array uses ShareGPT role conventions:
     }
   ],
   "timestamp": "2026-03-30T14:22:31.456789",
-  "model": "anthropic/claude-sonnet-4.6",
+  "model": "vendora/vendorb-sonnet-4.6",
   "completed": true
 }
 ```
@@ -117,7 +117,7 @@ The trajectory converter normalizes ALL reasoning into `<think>` tags, regardles
 of how the model originally produced it:
 
 1. **Native thinking tokens** (`msg["reasoning"]` field from providers like
-   Anthropic, OpenAI o-series): Wrapped as `<think>\n{reasoning}\n</think>\n`
+   Vendora, OpenAI o-series): Wrapped as `<think>\n{reasoning}\n</think>\n`
    and prepended before the content.
 
 2. **REASONING_SCRATCHPAD XML** (when native thinking is disabled and the model
@@ -201,7 +201,7 @@ successful = [e for e in load_trajectories("trajectory_samples.jsonl")
 training_data = [e["conversations"] for e in successful]
 ```
 
-### Loading for HuggingFace Datasets
+### Loading for Vendorm Datasets
 
 ```python
 from datasets import load_dataset

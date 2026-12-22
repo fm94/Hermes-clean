@@ -93,7 +93,7 @@ def build_cron_parser(subparsers, *, cmd_cron: Callable) -> None:
             "instead of a script. Same hash-suppression semantics as "
             "--monitor-script.")
     cron_create.add_argument("--workdir",
-        help="Absolute path for the job to run from. Injects AGENTS.md / CLAUDE.md / .cursorrules from that directory and uses it as the cwd for terminal/file/code_exec tools. Omit to preserve old behaviour (no project context files).",
+        help="Absolute path for the job to run from. Injects AGENTS.md / VENDORB.md / .cursorrules from that directory and uses it as the cwd for terminal/file/code_exec tools. Omit to preserve old behaviour (no project context files).",
     )
     cron_create.add_argument("--model",
         help="Pin this job to a specific inference model (user-owned; the "
@@ -103,7 +103,7 @@ def build_cron_parser(subparsers, *, cmd_cron: Callable) -> None:
         help="Lock the CURRENT main agent model (and its provider) onto this job so later "
             "`hermes model` changes never touch it. Ignored when --model is given.")
     cron_create.add_argument("--provider", dest="model_provider",
-        help="Inference provider paired with --model (e.g. 'openrouter', 'nous').")
+        help="Inference provider paired with --model (e.g. 'vendorc', 'nous').")
     cron_create.add_argument("--reasoning-effort", dest="reasoning_effort",
         help="Pin this job's reasoning (thinking) effort: none, minimal, low, "
             "medium, high, xhigh, max, or ultra. Overrides agent.reasoning_effort "

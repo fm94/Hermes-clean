@@ -350,8 +350,8 @@ export const zhHantCommandCenter = {
       MATTERMOST_ALLOW_ALL_USERS: { label: '允許所有 Mattermost 使用者' },
       MATTERMOST_HOME_CHANNEL: { label: '主頻道' },
       QQ_ALLOW_ALL_USERS: { label: '允許所有 QQ 使用者' },
-      QQBOT_HOME_CHANNEL: { label: 'QQ 主頻道', help: 'cron 傳遞的預設頻道或群組。' },
-      QQBOT_HOME_CHANNEL_NAME: { label: 'QQ 主頻道名稱' },
+      VENDORBB_HOME_CHANNEL: { label: 'QQ 主頻道', help: 'cron 傳遞的預設頻道或群組。' },
+      VENDORBB_HOME_CHANNEL_NAME: { label: 'QQ 主頻道名稱' },
       SLACK_BOT_TOKEN: {
         label: 'Slack bot Token',
         help: '安裝 Slack 應用程式後，在 OAuth & Permissions 中找到 bot Token。',

@@ -357,7 +357,7 @@ def test_probe_api_models_drops_custom_credentials_on_wire():
     assert "x-custom-auth" not in headers
 
 
-class _LmStudioSourceHandler(BaseHTTPRequestHandler):
+class _VendorySourceHandler(BaseHTTPRequestHandler):
     redirect_to = ""
 
     def do_POST(self):
@@ -370,12 +370,12 @@ class _LmStudioSourceHandler(BaseHTTPRequestHandler):
         pass
 
 
-def test_anthropic_profile_drops_x_api_key_on_redirect(monkeypatch):
+def test_vendora_profile_drops_x_api_key_on_redirect(monkeypatch):
     import importlib
 
-    AnthropicProfile = importlib.import_module(
-        "plugins.model-providers.anthropic"
-    ).AnthropicProfile
+    VendoraProfile = importlib.import_module(
+        "plugins.model-providers.vendora"
+    ).VendoraProfile
 
     source = _server()
     sink = _server()
@@ -385,15 +385,15 @@ def test_anthropic_profile_drops_x_api_key_on_redirect(monkeypatch):
 
     original_request = urllib.request.Request
 
-    def local_anthropic_request(url, *args, **kwargs):
-        if url.startswith("https://api.anthropic.com/v1/models"):
+    def local_vendora_request(url, *args, **kwargs):
+        if url.startswith("https://api.vendora.com/v1/models"):
             url = f"http://127.0.0.1:{source.server_port}/redirect"
         return original_request(url, *args, **kwargs)
 
-    monkeypatch.setattr(urllib.request, "Request", local_anthropic_request)
+    monkeypatch.setattr(urllib.request, "Request", local_vendora_request)
     try:
-        result = AnthropicProfile(name="anthropic").fetch_models(
-            api_key="anthropic-secret", timeout=3
+        result = VendoraProfile(name="vendora").fetch_models(
+            api_key="vendora-secret", timeout=3
         )
     finally:
         source.shutdown()
@@ -405,8 +405,8 @@ def test_anthropic_profile_drops_x_api_key_on_redirect(monkeypatch):
     assert headers["accept"] == "application/json"
 
 
-def test_azure_catalog_probe_drops_api_key_and_bearer_on_redirect():
-    from hermes_cli import azure_detect
+def test_vendorp_catalog_probe_drops_api_key_and_bearer_on_redirect():
+    from hermes_cli import vendorp_detect
 
     source = _server()
     sink = _server()
@@ -414,8 +414,8 @@ def test_azure_catalog_probe_drops_api_key_and_bearer_on_redirect():
     _RecordingHandler.redirect_status = 302
     _RecordingHandler.redirect_to = f"http://localhost:{sink.server_port}/sink"
     try:
-        status, body = azure_detect._http_get_json(
-            f"http://127.0.0.1:{source.server_port}/redirect", "azure-secret", timeout=3
+        status, body = vendorp_detect._http_get_json(
+            f"http://127.0.0.1:{source.server_port}/redirect", "vendorp-secret", timeout=3
         )
     finally:
         source.shutdown()
@@ -428,17 +428,17 @@ def test_azure_catalog_probe_drops_api_key_and_bearer_on_redirect():
     assert "api-key" not in headers
 
 
-def test_azure_anthropic_probe_drops_api_key_and_bearer_on_redirect():
-    from hermes_cli import azure_detect
+def test_vendorp_vendora_probe_drops_api_key_and_bearer_on_redirect():
+    from hermes_cli import vendorp_detect
 
     sink = _server()
-    source = ThreadingHTTPServer(("127.0.0.1", 0), _LmStudioSourceHandler)
+    source = ThreadingHTTPServer(("127.0.0.1", 0), _VendorySourceHandler)
     Thread(target=source.serve_forever, daemon=True).start()
     _RecordingHandler.requests = []
-    _LmStudioSourceHandler.redirect_to = f"http://localhost:{sink.server_port}/sink"
+    _VendorySourceHandler.redirect_to = f"http://localhost:{sink.server_port}/sink"
     try:
-        azure_detect._probe_anthropic_messages(
-            f"http://127.0.0.1:{source.server_port}", "azure-secret"
+        vendorp_detect._probe_vendora_messages(
+            f"http://127.0.0.1:{source.server_port}", "vendorp-secret"
         )
     finally:
         source.shutdown()

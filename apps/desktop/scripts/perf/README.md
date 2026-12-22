@@ -64,7 +64,7 @@ so it skips onboarding, with every messaging platform written back as
 without changing unrelated YAML scalar values. Its gateway must never open a second
 Telegram/Discord/iMessage connection: a platform sidecar on a fixed port would
 reap the live gateway's and steal inbound messages. The first Electron spawn uses
-Desktop's normal display selector, including NVIDIA, X11 overrides and forwarded
+Desktop's normal display selector, including VENDORQ, X11 overrides and forwarded
 displays, so a platform-selection relaunch cannot contend for the CDP port.
 
 ## Scenarios

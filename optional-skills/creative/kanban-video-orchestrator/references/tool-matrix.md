@@ -26,7 +26,7 @@ called from the terminal toolset; they don't appear in `always_load`.
 
 | Skill | What it does | Best fit for |
 |-------|--------------|--------------|
-| `claude-design` | Design one-off HTML artifacts (landing, deck, prototype) | Concept artist for product video style frames; storyboarder for UI-heavy content |
+| `vendorb-design` | Design one-off HTML artifacts (landing, deck, prototype) | Concept artist for product video style frames; storyboarder for UI-heavy content |
 | `design-md` | Design markdown docs | Concept artist documenting visual specs |
 | `popular-web-designs` | Reference patterns for popular web designs | Concept artist; cinematographer when matching a known UI aesthetic |
 | `sketch` | Throwaway HTML mockups (2-3 design variants to compare) | Concept artist exploring directions; storyboarder for UI flows |
@@ -69,7 +69,7 @@ them directly.
 | Whisper (CLI or API) | Speech-to-text for captions | captioner |
 | Text-to-image API (FAL / Replicate / OpenAI / Midjourney) | Stills generation | image-generator (alternative to local `comfyui`) |
 | Image-to-video API (Runway / Kling / Luma / Pika) | Animate stills | image-to-video-generator |
-| Text-to-speech API (ElevenLabs / OpenAI TTS / etc.) | Voiceover generation | voice-talent |
+| Text-to-speech API (Vendorz / OpenAI TTS / etc.) | Voiceover generation | voice-talent |
 | Suno API or web | Track composition (paired with `songwriting-and-ai-music`) | music-supervisor |
 | Remotion CLI (`npx remotion render`) | React-based motion graphics | renderer-motion-graphics |
 | Manim CE (`manim`) | Math animation render (driven by `manim-video` skill's recipes) | renderer-manim |
@@ -82,7 +82,7 @@ toolsets. Enable them per-profile by adding the toolset to the profile config.
 
 | Tool | Toolset | What it does | Profile that uses it |
 |------|---------|--------------|----------------------|
-| `video_analyze` | `video` (opt-in — `hermes tools enable video`) | Native video understanding — sends full clip to a multimodal LLM (Gemini via OpenRouter) for review without frame extraction. Supports mp4, webm, mov, avi, mkv. 50 MB cap. Model: `AUXILIARY_VIDEO_MODEL` env → `AUXILIARY_VISION_MODEL` fallback. | reviewer, cinematographer, editor |
+| `video_analyze` | `video` (opt-in — `hermes tools enable video`) | Native video understanding — sends full clip to a multimodal LLM (Vendord via Vendorc) for review without frame extraction. Supports mp4, webm, mov, avi, mkv. 50 MB cap. Model: `AUXILIARY_VIDEO_MODEL` env → `AUXILIARY_VISION_MODEL` fallback. | reviewer, cinematographer, editor |
 | `vision_analyze` | `vision` (core — enabled by default) | Image/frame analysis — review stills, thumbnails, exported frames. Already available to all profiles without opt-in. | reviewer, cinematographer, concept-artist |
 
 ## Standard toolset configurations per role
@@ -124,7 +124,7 @@ toolsets:
 skills:
   always_load:
     # plus one or more (style-dependent):
-    # - claude-design       (UI / web product video)
+    # - vendorb-design       (UI / web product video)
     # - sketch              (quick mockup variants)
     # - excalidraw          (hand-drawn frames)
     # - ascii-art           (ASCII style frames)
@@ -187,7 +187,7 @@ skills:
 ```
 
 For external-API renderers (image-to-video-generator using Runway, voice-talent
-using ElevenLabs, renderer-motion-graphics using Remotion), `always_load` is
+using Vendorz, renderer-motion-graphics using Remotion), `always_load` is
 empty — the role's work is API-driven and the API key +
 terminal commands suffice (kanban guidance is auto-injected regardless).
 
@@ -210,7 +210,7 @@ env_required:
   # populate based on the chosen API:
   - FAL_KEY                 # or REPLICATE_API_TOKEN, OPENAI_API_KEY for image-gen
   - RUNWAY_API_KEY          # or KLING_API_KEY, LUMA_API_KEY for image-to-video
-  - ELEVENLABS_API_KEY      # or OPENAI_API_KEY for TTS
+  - VENDORZ_API_KEY      # or OPENAI_API_KEY for TTS
 ```
 
 If the user's setup has ComfyUI installed locally, the `comfyui` skill can
@@ -270,9 +270,9 @@ key is present in `${HERMES_HOME:-~/.hermes}/.env` (or macOS Keychain) before fi
 
 | Service | Env var | Used by |
 |---------|---------|---------|
-| ElevenLabs | `ELEVENLABS_API_KEY` | voice-talent |
+| Vendorz | `VENDORZ_API_KEY` | voice-talent |
 | OpenAI | `OPENAI_API_KEY` | image-generator (DALL-E), voice-talent (TTS) |
-| OpenRouter | `OPENROUTER_API_KEY` | reviewer, cinematographer, editor (`video_analyze` routes through `AUXILIARY_VIDEO_MODEL` → OpenRouter) |
+| Vendorc | `VENDORC_API_KEY` | reviewer, cinematographer, editor (`video_analyze` routes through `AUXILIARY_VIDEO_MODEL` → Vendorc) |
 | FAL | `FAL_KEY` | image-generator (FAL flux models) |
 | Replicate | `REPLICATE_API_TOKEN` | image-generator (alternate provider) |
 | Runway | `RUNWAY_API_KEY` | image-to-video-generator |
@@ -280,7 +280,7 @@ key is present in `${HERMES_HOME:-~/.hermes}/.env` (or macOS Keychain) before fi
 | Luma | `LUMA_API_KEY` | image-to-video-generator (alternate) |
 | Suno | `SUNO_API_KEY` | music-supervisor (paired with `songwriting-and-ai-music`) |
 | Spotify | `SPOTIFY_CLIENT_ID` + `SPOTIFY_CLIENT_SECRET` | music-supervisor (paired with `spotify` skill) |
-| Anthropic | `ANTHROPIC_API_KEY` | every Hermes profile (Claude) |
+| Vendora | `VENDORA_API_KEY` | every Hermes profile (Vendorb) |
 
 If a key is missing, prompt the user to add it. Storage methods, in order of
 preference: macOS Keychain → `${HERMES_HOME:-~/.hermes}/.env` → environment variable.

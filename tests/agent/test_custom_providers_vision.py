@@ -25,9 +25,9 @@ class TestCustomProvidersVisionOverride:
         cfg = {
             "custom_providers": [
                 {
-                    "name": "9router-anthropic",
+                    "name": "9router-vendora",
                     "models": {
-                        "mimoanth/mimo-v2.5": {
+                        "vendoramanth/vendoram-v2.5": {
                             "supports_vision": True,
                         }
                     }
@@ -35,7 +35,7 @@ class TestCustomProvidersVisionOverride:
             ]
         }
         result = _supports_vision_override(
-            cfg, "9router-anthropic", "mimoanth/mimo-v2.5"
+            cfg, "9router-vendora", "vendoramanth/vendoram-v2.5"
         )
         assert result is True
 

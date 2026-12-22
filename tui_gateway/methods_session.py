@@ -1376,7 +1376,7 @@ def _(rid, params: dict, session: dict) -> dict:
         from agent.context_file_sources import context_file_sources_for_agent
         with _session_profile_runtime_scope(session):
             payload = compute_session_context_breakdown(agent, history)
-            # Structured per-file rows so the Desktop popover can explain "why is my CLAUDE.md ignored?".
+            # Structured per-file rows so the Desktop popover can explain "why is my VENDORB.md ignored?".
             payload["context_files"] = context_file_sources_for_agent(agent)
         return _ok(rid, payload)
     except Exception as exc:

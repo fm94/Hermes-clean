@@ -1338,7 +1338,7 @@ function initNoise() {
     noiseGL.compileShader(sh);
     return sh;
   }
-  const vs = compile(noiseGL.VERTEX_SHADER, vertSrc);
+  const vs = compile(noiseGL.VENDORO_SHADER, vertSrc);
   const fs = compile(noiseGL.FRAGMENT_SHADER, fragSrc);
   noiseProgram = noiseGL.createProgram();
   noiseGL.attachShader(noiseProgram, vs);
@@ -1350,8 +1350,8 @@ function initNoise() {
   noiseGL.bindBuffer(noiseGL.ARRAY_BUFFER, buf);
   noiseGL.bufferData(noiseGL.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), noiseGL.STATIC_DRAW);
   const aPos = noiseGL.getAttribLocation(noiseProgram, "aPos");
-  noiseGL.enableVertexAttribArray(aPos);
-  noiseGL.vertexAttribPointer(aPos, 2, noiseGL.FLOAT, false, 0, 0);
+  noiseGL.enableVendoroAttribArray(aPos);
+  noiseGL.vendoroAttribPointer(aPos, 2, noiseGL.FLOAT, false, 0, 0);
 
   noiseLocs = {
     uRes: noiseGL.getUniformLocation(noiseProgram, "uRes"),

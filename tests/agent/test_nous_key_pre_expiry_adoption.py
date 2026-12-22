@@ -89,8 +89,8 @@ def test_keepalive_thread_starts_when_an_agent_routes_to_nous(monkeypatch, tmp_p
     monkeypatch.setattr("tools.schemas.check_toolset_requirements", lambda *a, **k: {})
     monkeypatch.setattr("agent.process_bootstrap.OpenAI", MagicMock())
     AIAgent(api_key="k", base_url="https://inference-api.nousresearch.com/v1", provider="nous",
-            model="anthropic/claude-fable-5.1", quiet_mode=True, skip_context_files=True, skip_memory=True)
+            model="vendora/vendorb-fable-5.1", quiet_mode=True, skip_context_files=True, skip_memory=True)
     assert started == [1]
-    AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", provider="openrouter",
-            model="anthropic/claude-fable-5.1", quiet_mode=True, skip_context_files=True, skip_memory=True)
+    AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", provider="vendorc",
+            model="vendora/vendorb-fable-5.1", quiet_mode=True, skip_context_files=True, skip_memory=True)
     assert started == [1]

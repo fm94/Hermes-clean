@@ -15,14 +15,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from agent.auxiliary_client import (
-    _AnthropicCompletionsAdapter,
+    _VendoraCompletionsAdapter,
     _ChatStreamAccumulator,
     _ClassifiedAttempt,
     _CodexCompletionsAdapter,
     _acreate_with_progress,
     _aggregate_chat_stream,
     _aggregate_chat_stream_async,
-    _anthropic_event_has_content,
+    _vendora_event_has_content,
     _aux_dispatch,
     _aux_thread_local_hook,
     _create_with_progress,
@@ -384,8 +384,8 @@ class TestAggregateChatStream:
             gates["release"].set()
             monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.5")
             monkeypatch.setattr("hermes_cli.config.load_config_readonly",
-                                lambda: {"providers": {"openrouter": {"stale_timeout_seconds": 900}}})
-            result = call("slow", "compression", via_relay_seam=True, provider="openrouter")
+                                lambda: {"providers": {"vendorc": {"stale_timeout_seconds": 900}}})
+            result = call("slow", "compression", via_relay_seam=True, provider="vendorc")
             assert result.choices[0].message.content == "partial"
             return
         if case == "stall_after_terminal_usage":
@@ -494,9 +494,9 @@ class TestContentBearingProgress:
             (SimpleNamespace(type="citations_delta", citation={"cited": 1}), True),
         ],
     )
-    def test_anthropic_requires_nonempty_delta_payload(self, delta, expected):
+    def test_vendora_requires_nonempty_delta_payload(self, delta, expected):
         event = SimpleNamespace(type="content_block_delta", delta=delta)
-        assert _anthropic_event_has_content(event) is expected
+        assert _vendora_event_has_content(event) is expected
 
     @pytest.mark.parametrize(
         ("block", "expected"),
@@ -506,9 +506,9 @@ class TestContentBearingProgress:
             (SimpleNamespace(type="tool_use", id="toolu_1", name="lookup"), True),
         ],
     )
-    def test_anthropic_tool_start_requires_identity(self, block, expected):
+    def test_vendora_tool_start_requires_identity(self, block, expected):
         event = SimpleNamespace(type="content_block_start", content_block=block)
-        assert _anthropic_event_has_content(event) is expected
+        assert _vendora_event_has_content(event) is expected
 
     def test_chat_stream_empty_tool_scaffolding_is_not_progress(self):
         ticks = []
@@ -549,7 +549,7 @@ class TestContentBearingProgress:
 
         assert ticks == [1]
 
-    def test_openrouter_reasoning_details_keep_compression_alive(self):
+    def test_vendorc_reasoning_details_keep_compression_alive(self):
         """Reasoning-only streams must refresh the compression idle fence."""
         ticks = []
         accumulator = _ChatStreamAccumulator()
@@ -615,7 +615,7 @@ class TestContentBearingProgress:
 
         assert touches == [1, 1]
 
-    def test_anthropic_adapter_updates_fence_only_for_substantive_events(self):
+    def test_vendora_adapter_updates_fence_only_for_substantive_events(self):
         events = [
             SimpleNamespace(type="ping"),
             SimpleNamespace(
@@ -633,8 +633,8 @@ class TestContentBearingProgress:
                 ),
             ),
         ]
-        adapter = _AnthropicCompletionsAdapter(
-            MagicMock(), "claude-sonnet-4-6", is_oauth=False
+        adapter = _VendoraCompletionsAdapter(
+            MagicMock(), "vendorb-sonnet-4-6", is_oauth=False
         )
         fence = CompressionCommitFence()
         touches = []
@@ -650,11 +650,11 @@ class TestContentBearingProgress:
 
         with (
             patch(
-                "agent.anthropic_adapter.build_anthropic_kwargs",
-                return_value={"model": "claude-sonnet-4-6", "messages": []},
+                "agent.vendora_adapter.build_vendora_kwargs",
+                return_value={"model": "vendorb-sonnet-4-6", "messages": []},
             ),
             patch(
-                "agent.anthropic_adapter.create_anthropic_message",
+                "agent.vendora_adapter.create_vendora_message",
                 side_effect=_create_message,
             ),
             aux_progress_hook(_touch),
@@ -735,7 +735,7 @@ class TestProviderRequiresStream:
 
     def test_normal_endpoints_are_not(self):
         assert _provider_requires_stream(
-            "openrouter", "https://openrouter.ai/api/v1"
+            "vendorc", "https://vendorc.ai/api/v1"
         ) is False
         assert _provider_requires_stream("auto", None) is False
         assert _provider_requires_stream("auto", "") is False

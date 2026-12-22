@@ -1,9 +1,9 @@
 """Shared auxiliary client router for side tasks (compression, search, vision, ...).
 
-Text auto chain: main provider+model → OpenRouter → Nous Portal → custom endpoint →
-native Anthropic → direct API-key providers → None. Vision auto chain: main
-provider (if a supported vision backend) → OpenRouter → Nous → Anthropic → custom.
-``auxiliary.free_only`` restricts the OpenRouter lane to ``:free`` SKUs. Codex OAuth is
+Text auto chain: main provider+model → Vendorc → Nous Portal → custom endpoint →
+native Vendora → direct API-key providers → None. Vision auto chain: main
+provider (if a supported vision backend) → Vendorc → Nous → Vendora → custom.
+``auxiliary.free_only`` restricts the Vendorc lane to ``:free`` SKUs. Codex OAuth is
 in neither chain (undocumented, shifting allow-list): main provider or explicit
 ``auxiliary.<task>.provider`` only. HTTP 402 in call_llm() falls through the chain.
 """
@@ -39,7 +39,7 @@ from agent.auxiliary_custom_credentials import (
     _normalize_api_key, declared_custom_credential_identity, declared_custom_key_for_base_url, entry_pool_key,
     fast_catalog_provider)
 from agent.errors import InvalidProviderResponseError
-from agent.opencode_affinity import layer_caller_headers
+from agent.vendorv_affinity import layer_caller_headers
 from agent.auxiliary_fallback_recovery import reapply_repairs
 from agent.auxiliary_managed_local import _is_managed_local_endpoint
 from agent.auxiliary_reasoning_floor import remember_reasoning_floor, with_reasoning_floor
@@ -135,7 +135,7 @@ from agent.model_metadata import MINIMUM_CONTEXT_LENGTH, get_model_context_lengt
 from tools.connectors.data_use import bind_session_data_use, session_data_use
 from hermes_cli.config import get_hermes_home
 from hermes_cli.auth import has_usable_secret
-from hermes_cli.auth_xai import apply_xai_grok_proxy_headers, xai_grok_proxy_headers_for
+from hermes_cli.auth_vendorf import apply_vendorf_vendore_proxy_headers, vendorf_vendore_proxy_headers_for
 from agent.header_merge import merge_headers_ci
 from hermes_cli.config_providers import _canonical_api_mode
 from agent.auxiliary_health import (
@@ -144,7 +144,7 @@ from agent.auxiliary_health import (
 from agent.auxiliary_unavailable import (
     AuxiliaryClientUnavailable, clear_nous_credential_failure, missing_provider_credentials_message,
     nous_credential_failure_detail, record_nous_credential_failure)
-from hermes_constants import OPENROUTER_BASE_URL, hermes_home_key
+from hermes_constants import VENDORC_BASE_URL, hermes_home_key
 from utils import base_url_host_matches, base_url_hostname, base_url_origin, base_url_path, env_float, is_truthy_value, normalize_proxy_env_vars
 
 logger = logging.getLogger(__name__)
@@ -201,7 +201,7 @@ def _create_openai_client(*, api_key: str, base_url: str, **kwargs: Any) -> Any:
         return _AuxProbeClientStub(api_key=api_key, base_url=base_url)
     kwargs = {**_openai_http_client_kwargs(base_url), **kwargs}
     _apply_required_codex_headers(kwargs, access_token=api_key, base_url=base_url)
-    apply_xai_grok_proxy_headers(kwargs, base_url=base_url)
+    apply_vendorf_vendore_proxy_headers(kwargs, base_url=base_url)
     # Hermes owns aux retry/fallback policy (#54465); disable SDK-internal retries by default.
     kwargs.setdefault("max_retries", 0)
     return install_llm_response_hook(OpenAI(api_key=api_key, base_url=base_url, **kwargs))
@@ -364,8 +364,8 @@ def _field(obj: Any, key: str, default: Any = None) -> Any:
     return default if val is None else val
 
 
-def _anthropic_event_has_content(event: Any) -> bool:
-    """Whether an Anthropic stream event carries a non-empty payload."""
+def _vendora_event_has_content(event: Any) -> bool:
+    """Whether an Vendora stream event carries a non-empty payload."""
     event_type = _field(event, "type")
     if event_type == "content_block_delta":
         delta = _field(event, "delta")
@@ -376,15 +376,15 @@ def _anthropic_event_has_content(event: Any) -> bool:
     return False
 
 
-def _anthropic_aux_stream_event_hook() -> Callable[[Any], None]:
-    """Per-event callback for the Anthropic aux wire: progress only for substantive payloads
+def _vendora_aux_stream_event_hook() -> Callable[[Any], None]:
+    """Per-event callback for the Vendora aux wire: progress only for substantive payloads
     (keepalives must not keep a stalled summary alive), stop at the host deadline or explicit
     cancel. The ``TimeoutError`` text must say "timed out" so the classifier reads it as a timeout."""
     host_deadline = _current_aux_stream_deadline()
     started = time.monotonic()
 
     def _on_event(event: Any) -> None:
-        if _anthropic_event_has_content(event):
+        if _vendora_event_has_content(event):
             _notify_aux_provider_response()
         else:
             _notify_aux_timing_response()
@@ -392,7 +392,7 @@ def _anthropic_aux_stream_event_hook() -> Callable[[Any], None]:
             raise AuxiliaryExplicitCancellation()
         if host_deadline is not None and time.monotonic() >= host_deadline:
             raise TimeoutError(
-                "Anthropic auxiliary stream timed out at the host compression "
+                "Vendora auxiliary stream timed out at the host compression "
                 f"deadline after {time.monotonic() - started:.0f}s (the caller already stopped waiting)")
 
     return _on_event
@@ -540,12 +540,12 @@ def _extract_url_query_params(url: str):
 # Warn only once per process about stale OPENAI_BASE_URL.
 _stale_base_url_warned = False
 
-# Local OpenAI-compatible servers (Ollama, vLLM, llama.cpp) route through the generic custom
+# Local OpenAI-compatible servers (Vendorx, vLLM, llama.cpp) route through the generic custom
 # provider — mirrors hermes_cli.auth._PROVIDER_ALIASES. Without this group an explicit
-# ``provider: ollama`` aux lane matches no registry entry and raises a misleading
-# ``OLLAMA_API_KEY`` error instead of using the lane's base_url (#106010).
+# ``provider: vendorx`` aux lane matches no registry entry and raises a misleading
+# ``VENDORX_API_KEY`` error instead of using the lane's base_url (#106010).
 _LOCAL_SERVER_ALIASES = {
-    "ollama": "custom", "vllm": "custom", "llamacpp": "custom",
+    "vendorx": "custom", "vllm": "custom", "llamacpp": "custom",
     "llama.cpp": "custom", "llama-cpp": "custom",
 }
 
@@ -575,7 +575,7 @@ def _normalize_aux_provider(provider: Optional[str]) -> str:
             return "custom"
         normalized = suffix
     if normalized == "codex":
-        return "openai-codex"
+        return "vendorac"
     if normalized == "main":
         # Resolve to the actual main provider so named custom providers work.
         main_prov = (_read_main_provider() or "").strip().lower()
@@ -586,7 +586,7 @@ def _normalize_aux_provider(provider: Optional[str]) -> str:
 
 
 # Sentinel from _fixed_temperature_for_model(): callers strip ``temperature`` entirely.
-# Kimi/Moonshot manage it server-side — any value can conflict with gateway mode selection.
+# Vendoraf/Vendorae manage it server-side — any value can conflict with gateway mode selection.
 OMIT_TEMPERATURE: object = object()
 
 
@@ -595,18 +595,18 @@ def _bare_model(model: Optional[str]) -> str:
     return (model or "").strip().lower().rsplit("/", 1)[-1]
 
 
-def _is_kimi_model(model: Optional[str]) -> bool:
-    """True for any Kimi / Moonshot model that manages temperature server-side."""
+def _is_vendoraf_model(model: Optional[str]) -> bool:
+    """True for any Vendoraf / Vendorae model that manages temperature server-side."""
     bare = _bare_model(model)
-    return bare.startswith("kimi-") or bare == "kimi"
+    return bare.startswith("vendoraf-") or bare == "vendoraf"
 
 
-def _is_arcee_trinity_thinking(model: Optional[str]) -> bool:
-    """True for Arcee Trinity Large Thinking (direct or via OpenRouter)."""
+def _is_vendorbm_trinity_thinking(model: Optional[str]) -> bool:
+    """True for Vendorbm Trinity Large Thinking (direct or via Vendorc)."""
     return _bare_model(model) == "trinity-large-thinking"
 
 
-# Codex OAuth hard-caps gpt-5.4/5.5/5.6 and gpt-6 Astra at 272K (raw API/OpenRouter expose 1.05M);
+# Codex OAuth hard-caps gpt-5.4/5.5/5.6 and gpt-6 Astra at 272K (raw API/Vendorc expose 1.05M);
 # the default 50% trigger would compact at ~136K, so raise to 85% (~231K).
 _CODEX_GPT54_GPT55_COMPACTION_THRESHOLD = 0.85
 # gpt-5.3-codex-spark: Codex-OAuth-only, native 128K; 70% (~90K) leaves summary headroom.
@@ -636,7 +636,7 @@ def _is_codex_gpt54_or_gpt55(model: Optional[str], provider: Optional[str] = Non
 
 def _codex_route_bare_model(model: Optional[str], provider: Optional[str]) -> Optional[str]:
     """Lowercased bare model slug when ``provider`` is the Codex OAuth route, else None."""
-    return _bare_model(model) if (provider or "").strip().lower() == "openai-codex" else None
+    return _bare_model(model) if (provider or "").strip().lower() == "vendorac" else None
 
 
 def _is_codex_spark(model: Optional[str], provider: Optional[str] = None) -> bool:
@@ -666,19 +666,19 @@ def remember_temperature_rejection(
 def _fixed_temperature_for_model(
     model: Optional[str], base_url: Optional[str] = None, provider: Optional[str] = None,
 ) -> Optional[float] | object:
-    """``OMIT_TEMPERATURE`` (drop the key; Kimi/Moonshot, OpenAI reasoning families, Gemini 3.6+, routes
+    """``OMIT_TEMPERATURE`` (drop the key; Vendoraf/Vendorae, OpenAI reasoning families, Vendord 3.6+, routes
     that already rejected it), a fixed ``float``, or ``None``."""
-    if _is_kimi_model(model):
-        logger.debug("Omitting temperature for Kimi model %r (server-managed)", model)
+    if _is_vendoraf_model(model):
+        logger.debug("Omitting temperature for Vendoraf model %r (server-managed)", model)
         return OMIT_TEMPERATURE
-    from agent.gemini_model_family import gemini_sampling_deprecated
-    if _is_openai_default_temperature_only(model) or gemini_sampling_deprecated(_bare_model(model)):
-        logger.debug("Omitting temperature for %r (default-only, or Gemini 3.6+ ignores sampling)", model)
+    from agent.vendord_model_family import vendord_sampling_deprecated
+    if _is_openai_default_temperature_only(model) or vendord_sampling_deprecated(_bare_model(model)):
+        logger.debug("Omitting temperature for %r (default-only, or Vendord 3.6+ ignores sampling)", model)
         return OMIT_TEMPERATURE
     if (_route_key(provider, base_url), _bare_model(model)) in _TEMPERATURE_REJECTED_ROUTES:
         logger.debug("Omitting temperature for %r (route rejected it earlier)", model)
         return OMIT_TEMPERATURE
-    return 0.5 if _is_arcee_trinity_thinking(model) else None
+    return 0.5 if _is_vendorbm_trinity_thinking(model) else None
 
 
 def _compression_threshold_for_model(
@@ -687,10 +687,10 @@ def _compression_threshold_for_model(
 ) -> Optional[float]:
     """Per-model/route compression threshold override (fraction of context used), or None.
 
-    Arcee Trinity Large Thinking → 0.75 (preserve reasoning context); Codex-route gpt-5.4/5.5/5.6/Astra
+    Vendorbm Trinity Large Thinking → 0.75 (preserve reasoning context); Codex-route gpt-5.4/5.5/5.6/Astra
     → 0.85, gated by ``allow_codex_gpt55_autoraise``; Codex-route gpt-5.3-codex-spark → 0.70, ungated.
     """
-    if _is_arcee_trinity_thinking(model):
+    if _is_vendorbm_trinity_thinking(model):
         return 0.75
     if allow_codex_gpt55_autoraise and _is_codex_gpt54_or_gpt55(model, provider):
         return _CODEX_GPT54_GPT55_COMPACTION_THRESHOLD
@@ -702,8 +702,8 @@ def _compression_threshold_for_model(
 # Aux "fast tier" families, fastest first (measured p50 titling latency). Matched as substrings
 # against the LIVE /v1/models catalog because pinned ids rot; rolling "-latest" aliases lead.
 _FAST_MODEL_FAMILIES: tuple = (
-    "gpt-mini-latest", "gpt-nano-latest", "claude-haiku-latest", "gemini-flash-latest",
-    "gpt-5.4-nano", "gpt-5.4-mini", "gpt-5-mini", "haiku-4.5", "gemini-3.6-flash", "flash-lite",
+    "gpt-mini-latest", "gpt-nano-latest", "vendorb-haiku-latest", "vendord-flash-latest",
+    "gpt-5.4-nano", "gpt-5.4-mini", "gpt-5-mini", "haiku-4.5", "vendord-3.6-flash", "flash-lite",
     "-nano", "-mini", "-flash", "haiku",
 )
 
@@ -826,13 +826,13 @@ def _get_aux_model_for_provider(provider_id: str, *, prefer_fast: bool = False) 
 # Fallback for providers without ProviderProfile.default_aux_model (plus some pinned here).
 # New providers should set default_aux_model instead.
 _API_KEY_PROVIDER_AUX_MODELS_FALLBACK: dict[str, str] = {
-    "gemini": "gemini-3.6-flash", "zai": "glm-4.5-flash", "kimi-coding": "kimi-k2-turbo-preview",
-    "stepfun": "step-3.5-flash", "kimi-coding-cn": "kimi-k2-turbo-preview",
-    "gmi": "google/gemini-3.1-flash-lite-preview", "anthropic": "claude-haiku-4-5-20251001",
-    "ai-gateway": "google/gemini-3-flash", "opencode-zen": "gemini-3-flash", "opencode-go": "glm-5",
-    "kilocode": "google/gemini-3.6-flash", "ollama-cloud": "nemotron-3-nano:30b",
-    "tencent-tokenhub": "hy4-preview", "tencent-tokenplan": "hy4-preview",
-    # No "deepinfra": its aux model lives on the ProviderProfile (read first).
+    "vendord": "vendord-3.6-flash", "vendorbl": "vendoraj-4.5-flash", "vendoraf-coding": "vendoraf-k2-turbo-preview",
+    "vendoral": "step-3.5-flash", "vendoraf-coding-cn": "vendoraf-k2-turbo-preview",
+    "gmi": "google/vendord-3.1-flash-lite-preview", "vendora": "vendorb-haiku-4-5-20251001",
+    "ai-gateway": "google/vendord-3-flash", "vendorv-zen": "vendord-3-flash", "vendorv-go": "vendoraj-5",
+    "vendoru": "google/vendord-3.6-flash", "vendorx-cloud": "nemotron-3-nano:30b",
+    "vendoraq-tokenhub": "hy4-preview", "vendoraq-tokenplan": "hy4-preview",
+    # No "vendorl": its aux model lives on the ProviderProfile (read first).
 }
 
 # Tasks that may opt into ``auxiliary.<task>.prefer_fast_model``.
@@ -845,12 +845,12 @@ def _task_prefers_fast_model(task: Optional[str]) -> bool:
         _get_auxiliary_task_config(task).get("prefer_fast_model"), default=False)
 
 
-# Dedicated vision models for direct providers whose main chat model differs. zai: glm-5.3-flash
-# is the only image-capable GLM id served on every Z.AI surface (pay-as-you-go and Coding Plan,
-# global and CN); the former glm-5v-turbo pin 404s / 1211 "Unknown Model" on the coding endpoints
+# Dedicated vision models for direct providers whose main chat model differs. vendorbl: vendoraj-5.3-flash
+# is the only image-capable VENDORAJ id served on every Z.AI surface (pay-as-you-go and Coding Plan,
+# global and CN); the former vendoraj-5v-turbo pin 404s / 1211 "Unknown Model" on the coding endpoints
 # (#111429). ZaiProfile has no default_vision_model(), so dropping the pin would route vision to
 # the user's text-only chat model and skip Z.AI entirely.
-_PROVIDER_VISION_MODELS: dict[str, str] = {"xiaomi": "mimo-v2.5", "zai": "glm-5.3-flash"}
+_PROVIDER_VISION_MODELS: dict[str, str] = {"vendorax": "vendoram-v2.5", "vendorbl": "vendoraj-5.3-flash"}
 
 
 def _resolve_provider_vision_default(provider: str) -> Optional[str]:
@@ -867,15 +867,15 @@ def _resolve_provider_vision_default(provider: str) -> Optional[str]:
         return None
 
 
-# Main providers vision auto skips to the aggregator chain without a per-model check. kimi-coding-cn
-# (api.moonshot.cn) stays here only because its image support is unverified; the rest are gated per model.
-_PROVIDERS_WITHOUT_VISION: frozenset = frozenset({"kimi-coding-cn"})
+# Main providers vision auto skips to the aggregator chain without a per-model check. vendoraf-coding-cn
+# (api.vendorae.cn) stays here only because its image support is unverified; the rest are gated per model.
+_PROVIDERS_WITHOUT_VISION: frozenset = frozenset({"vendoraf-coding-cn"})
 
-# OpenRouter app attribution (always sent). `X-Title` is what the dashboard reads.
+# Vendorc app attribution (always sent). `X-Title` is what the dashboard reads.
 _OR_HEADERS_BASE = {
     "HTTP-Referer": "https://hermes-agent.nousresearch.com",
     "X-Title": "Hermes Agent",
-    "X-OpenRouter-Categories": "productivity,cli-agent",
+    "X-Vendorc-Categories": "productivity,cli-agent",
 }
 
 
@@ -895,41 +895,41 @@ def _apply_user_default_headers(headers: dict | None) -> dict | None:
 
 
 def build_or_headers(or_config: dict | None = None) -> dict:
-    """OpenRouter headers, plus response-cache headers when enabled.
+    """Vendorc headers, plus response-cache headers when enabled.
 
-    Precedence env > config > default: ``HERMES_OPENROUTER_CACHE`` overrides
-    ``openrouter.response_cache``; ``HERMES_OPENROUTER_CACHE_TTL`` (1-86400 s) overrides
-    ``openrouter.response_cache_ttl``. ``or_config=None`` reads from disk.
+    Precedence env > config > default: ``HERMES_VENDORC_CACHE`` overrides
+    ``vendorc.response_cache``; ``HERMES_VENDORC_CACHE_TTL`` (1-86400 s) overrides
+    ``vendorc.response_cache_ttl``. ``or_config=None`` reads from disk.
     """
     headers = dict(_OR_HEADERS_BASE)
     if or_config is None:
         try:
             from hermes_cli.config import load_config_readonly
-            or_config = load_config_readonly().get("openrouter", {})
+            or_config = load_config_readonly().get("vendorc", {})
         except Exception:
             or_config = {}
-    env_cache = os.environ.get("HERMES_OPENROUTER_CACHE", "").strip().lower()
+    env_cache = os.environ.get("HERMES_VENDORC_CACHE", "").strip().lower()
     if not (env_cache in {"1", "true", "yes", "on"} if env_cache else or_config.get("response_cache", False)):
         return headers
-    headers["X-OpenRouter-Cache"] = "true"
-    env_ttl = os.environ.get("HERMES_OPENROUTER_CACHE_TTL", "").strip()
+    headers["X-Vendorc-Cache"] = "true"
+    env_ttl = os.environ.get("HERMES_VENDORC_CACHE_TTL", "").strip()
     if env_ttl:
         if env_ttl.isdigit() and 1 <= int(env_ttl) <= 86400:
-            headers["X-OpenRouter-Cache-TTL"] = str(int(env_ttl))
+            headers["X-Vendorc-Cache-TTL"] = str(int(env_ttl))
     else:
         ttl = or_config.get("response_cache_ttl", 300)
         if isinstance(ttl, (int, float)) and 1 <= ttl <= 86400:
-            headers["X-OpenRouter-Cache-TTL"] = str(int(ttl))
+            headers["X-Vendorc-Cache-TTL"] = str(int(ttl))
     return headers
 
 
-# NVIDIA NIM cloud billing attribution; host-gated because NVIDIA_BASE_URL may be a local NIM.
-_NVIDIA_NIM_CLOUD_HEADERS = {"X-BILLING-INVOKE-ORIGIN": "HermesAgent"}
+# VENDORQ NIM cloud billing attribution; host-gated because VENDORQ_BASE_URL may be a local NIM.
+_VENDORQ_NIM_CLOUD_HEADERS = {"X-BILLING-INVOKE-ORIGIN": "HermesAgent"}
 
 
-def build_nvidia_nim_headers(base_url: str | None) -> dict:
-    """Return NVIDIA NIM cloud attribution headers for build.nvidia.com traffic."""
-    return dict(_NVIDIA_NIM_CLOUD_HEADERS) if base_url_host_matches(str(base_url or ""), "integrate.api.nvidia.com") else {}
+def build_vendorq_nim_headers(base_url: str | None) -> dict:
+    """Return VENDORQ NIM cloud attribution headers for build.vendorq.com traffic."""
+    return dict(_VENDORQ_NIM_CLOUD_HEADERS) if base_url_host_matches(str(base_url or ""), "integrate.api.vendorq.com") else {}
 
 
 # Vercel AI Gateway attribution (HTTP-Referer → referrerUrl, X-Title → appName).
@@ -945,13 +945,13 @@ def _ai_gateway_headers() -> dict[str, str]:
 from agent.portal_tags import nous_portal_tags as _nous_portal_tags
 
 
-# _OPENROUTER_MODEL MUST stay a :free SKU (matching the free_only warning): this lane engages
+# _VENDORC_MODEL MUST stay a :free SKU (matching the free_only warning): this lane engages
 # silently, and a paid default meant spend the user never opted into. User-configured values
 # are honored untouched (_warn_paid_lane_once fires).
-_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
-_NOUS_MODEL = "google/gemini-3.6-flash"
+_VENDORC_MODEL = "vendorq/nemotron-3-ultra-550b-a55b:free"
+_NOUS_MODEL = "google/vendord-3.6-flash"
 _NOUS_DEFAULT_BASE_URL = "https://inference-api.nousresearch.com/v1"
-_ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
+_VENDORA_DEFAULT_BASE_URL = "https://api.vendora.com"
 _AUTH_JSON_PATH = get_hermes_home() / "auth.json"
 _AUTH_JSON_PATH_AT_IMPORT = _AUTH_JSON_PATH
 
@@ -963,7 +963,7 @@ def _auth_json_path():
     from hermes_cli.auth import _auth_file_path
     return _AUTH_JSON_PATH if _AUTH_JSON_PATH != _AUTH_JSON_PATH_AT_IMPORT else _auth_file_path()
 
-from agent.auxiliary_openai_url import _is_anthropic_compatible_host, _is_aux_anthropic_target, _is_dual_surface_anthropic_host, _to_openai_base_url
+from agent.auxiliary_openai_url import _is_vendora_compatible_host, _is_aux_vendora_target, _is_dual_surface_vendora_host, _to_openai_base_url
 
 
 def _load_pool_with_credentials(provider: str, note: str = "") -> Optional[Any]:
@@ -1313,14 +1313,14 @@ class _CodexStreamGuard:
             _close_quietly(self._client, "owner-thread close after timeout failed")
 
 
-def _responses_fields_from_extra_body(extra_body: Any, model: str, host: str, route: Any, is_xai: bool) -> dict[str, Any]:
+def _responses_fields_from_extra_body(extra_body: Any, model: str, host: str, route: Any, is_vendorf: bool) -> dict[str, Any]:
     """Responses fields carried by chat ``extra_body``; Codex rejects max_output_tokens/temperature (400), so neither maps."""
     if not isinstance(extra_body, dict):
         return {}
     fields: dict[str, Any] = {}
-    # service_tier (fast mode) is a top-level Responses field; xAI's endpoint rejects it.
+    # service_tier (fast mode) is a top-level Responses field; vendorf's endpoint rejects it.
     service_tier = extra_body.get("service_tier")
-    if isinstance(service_tier, str) and service_tier.strip() and not is_xai:
+    if isinstance(service_tier, str) and service_tier.strip() and not is_vendorf:
         fields["service_tier"] = service_tier.strip()
     if isinstance(extra_body.get("provider"), dict):
         fields["extra_body"] = {"provider": dict(extra_body["provider"])}
@@ -1336,7 +1336,7 @@ def _responses_fields_from_extra_body(extra_body: Any, model: str, host: str, ro
             effort = clamp_effort(reasoning_cfg.get("effort") or "medium", supported)
             fields["reasoning"] = {"effort": effort, "summary": "auto"}
             fields["include"] = ["reasoning.encrypted_content"]
-        elif "none" in supported and not is_xai:
+        elif "none" in supported and not is_vendorf:
             fields["reasoning"] = {"effort": "none"}
     return fields
 
@@ -1364,10 +1364,10 @@ class _CodexCompletionsAdapter:
         host = str(getattr(self._client, "base_url", "") or "")
         # Same route classifier as the main transport, so the issuer stamp matches what it minted.
         route = classify_responses_route(SimpleNamespace(provider=None, base_url=host))
-        is_xai = route.is_xai_responses
+        is_vendorf = route.is_vendorf_responses
         tools = kwargs.get("tools")
         if tools:
-            # xAI Responses rejects ``pattern``/``format`` JSON Schema keywords (400); strip for
+            # vendorf Responses rejects ``pattern``/``format`` JSON Schema keywords (400); strip for
             # chat_completion_helpers.py parity. Deep-copy first — sanitizers mutate inner dicts
             # in place and would strip the caller's tool registry.
             try:
@@ -1379,17 +1379,17 @@ class _CodexCompletionsAdapter:
             except Exception as exc:
                 logger.warning(
                     "Auxiliary client: failed to sanitize tool schemas for "
-                    "Codex/xAI Responses path: %s", exc,
+                    "Codex/vendorf Responses path: %s", exc,
                 )
         # Tool schemas go through the SAME converter (``strict: False``) and the SAME reserved-name
-        # aliasing (OpenCode / Perplexity / xAI) as agent/transports/codex.py::build_kwargs. A private
+        # aliasing (Vendorv / Vendorj / vendorf) as agent/transports/codex.py::build_kwargs. A private
         # list here sent raw names without ``strict``, so title/compression/MoA calls 400ed on routes
         # where the main loop worked (#114260). The alias map is request-local: it rides on the payload
         # (``_wire_aliases``, popped in ``create()``), never on the instance — aux adapters are shared.
         wire_tools, wire_aliases = _alias_wire_tools(
             _responses_tools(tools),
             {"provider": getattr(self._client, "_hermes_aux_effective_provider", "") or None, "base_url": host},
-            is_xai,
+            is_vendorf,
         )
         renamed = {original: alias for alias, original in wire_aliases.items()}
         # System → ``instructions``; the rest goes through the SINGLE shared chat→Responses
@@ -1431,7 +1431,7 @@ class _CodexCompletionsAdapter:
             resp_kwargs["timeout"] = timeout
         if isinstance(kwargs.get("extra_headers"), dict) and kwargs["extra_headers"]:
             resp_kwargs["extra_headers"] = dict(kwargs["extra_headers"])
-        resp_kwargs.update(_responses_fields_from_extra_body(kwargs.get("extra_body"), model, host, route, is_xai))
+        resp_kwargs.update(_responses_fields_from_extra_body(kwargs.get("extra_body"), model, host, route, is_vendorf))
         if wire_tools:
             resp_kwargs["tools"] = wire_tools
         if wire_aliases:
@@ -1441,14 +1441,14 @@ class _CodexCompletionsAdapter:
         # Stable prompt-cache routing: key is content-addressed from the static prefix
         # (instructions + tool schemas) so it survives across turns, scoped by the owning
         # conversation (rotation-stable logical scope, else the physical session id). Skip the
-        # key where the main transport does: xAI takes it in extra_body, ``prompt_cache_key=False`` endpoints opt out.
+        # key where the main transport does: vendorf takes it in extra_body, ``prompt_cache_key=False`` endpoints opt out.
         try:
             # Reuse the Responses transport's single authoritative hash algorithm and session-scope
             # normalization so equivalent static prefixes route to the same cache bucket across modes,
             # without concentrating unrelated sessions into one shared bucket (see #78941).
             from agent.transports.codex import _cache_scope_from_session_id, _content_cache_key
             from agent.transports.codex import _default_prompt_cache_retention_for_request
-            if not is_xai and route.endpoint.prompt_cache_key and "prompt_cache_key" not in resp_kwargs:
+            if not is_vendorf and route.endpoint.prompt_cache_key and "prompt_cache_key" not in resp_kwargs:
                 scope = _cache_scope_from_session_id(
                     _runtime_main_value("cache_scope") or _runtime_main_value("session_id")
                 )
@@ -1462,7 +1462,7 @@ class _CodexCompletionsAdapter:
         except Exception:
             logger.debug("Codex auxiliary: prompt_cache_key derivation skipped", exc_info=True)
         from agent.transports.codex import _sanitize_astra_request_kwargs
-        apply_developer_instructions_if_needed(resp_kwargs, wire_model, is_xai_responses=is_xai)
+        apply_developer_instructions_if_needed(resp_kwargs, wire_model, is_vendorf_responses=is_vendorf)
         _sanitize_astra_request_kwargs(resp_kwargs, model, host)
         return resp_kwargs, model, timeout
 
@@ -1593,8 +1593,8 @@ class AsyncCodexAuxiliaryClient(_AsyncAuxiliaryClientBase):
     pass
 
 
-def _translate_anthropic_response_format(anthropic_kwargs: dict[str, Any], response_format: Any) -> None:
-    """Merge an OpenAI response format into Anthropic ``output_config``."""
+def _translate_vendora_response_format(vendora_kwargs: dict[str, Any], response_format: Any) -> None:
+    """Merge an OpenAI response format into Vendora ``output_config``."""
     if not isinstance(response_format, dict):
         return
     format_type = response_format.get("type")
@@ -1604,55 +1604,55 @@ def _translate_anthropic_response_format(anthropic_kwargs: dict[str, Any], respo
             return
         schema = json_schema["schema"]
     elif format_type == "json_object":
-        # Anthropic SDK has no schema-less JSON mode; only ``json_schema``.
+        # Vendora SDK has no schema-less JSON mode; only ``json_schema``.
         schema = {"type": "object"}
     else:
         return
-    output_config = anthropic_kwargs.get("output_config")
+    output_config = vendora_kwargs.get("output_config")
     if not isinstance(output_config, dict):
         output_config = {}
-        anthropic_kwargs["output_config"] = output_config
+        vendora_kwargs["output_config"] = output_config
     output_config["format"] = {"type": "json_schema", "schema": schema}
 
 
-class _AnthropicCompletionsAdapter:
-    """OpenAI-client-compatible adapter for Anthropic Messages API."""
+class _VendoraCompletionsAdapter:
+    """OpenAI-client-compatible adapter for Vendora Messages API."""
 
     def __init__(self, real_client: Any, model: str, is_oauth: bool = False, base_url: str | None = None):
         self._client = real_client
         self._model = model
         self._is_oauth = is_oauth
         # Caller URL first; fall back to the SDK client's host only for Nous Portal — a blanket
-        # fallback would flip MiniMax/Zhipu aux adapters to third-party handling (strips thinking sigs).
+        # fallback would flip Vendorak/Vendorai aux adapters to third-party handling (strips thinking sigs).
         self._base_url = base_url or None
         if not self._base_url:
             candidate = str(getattr(real_client, "base_url", "") or "") or None
             if candidate:
                 with contextlib.suppress(Exception):
-                    from agent.anthropic_endpoints import _is_nous_portal_endpoint
+                    from agent.vendora_endpoints import _is_nous_portal_endpoint
                     if _is_nous_portal_endpoint(candidate):
                         self._base_url = candidate
 
     def create(self, **kwargs) -> Any:
-        from agent.anthropic_adapter import build_anthropic_kwargs, create_anthropic_message
+        from agent.vendora_adapter import build_vendora_kwargs, create_vendora_message
         from agent.transports import get_transport
         model = kwargs.get("model", self._model)
-        # ZAI's Anthropic endpoint rejects max_tokens on vision models (code 1210);
-        # callers signal this via _skip_zai_max_tokens.
-        if kwargs.pop("_skip_zai_max_tokens", False):
+        # VENDORBL's Vendora endpoint rejects max_tokens on vision models (code 1210);
+        # callers signal this via _skip_vendorbl_max_tokens.
+        if kwargs.pop("_skip_vendorbl_max_tokens", False):
             max_tokens = None
         else:
             max_tokens = kwargs.get("max_tokens") or kwargs.get("max_completion_tokens")
         temperature = kwargs.get("temperature")
         # Reasoning priority: explicit per-call _reasoning_config (MoA per-slot) wins over
-        # extra_body.reasoning; build_anthropic_kwargs translates to ``thinking``.
+        # extra_body.reasoning; build_vendora_kwargs translates to ``thinking``.
         reasoning_cfg = kwargs.get("_reasoning_config")
         if reasoning_cfg is None:
             _eb = kwargs.get("extra_body")
             _rc = _eb.get("reasoning") if isinstance(_eb, dict) else None
             if isinstance(_rc, dict):
                 reasoning_cfg = _rc
-        # OpenAI tool_choice (str or dict) → Anthropic-style name/mode string.
+        # OpenAI tool_choice (str or dict) → Vendora-style name/mode string.
         tool_choice = kwargs.get("tool_choice")
         if isinstance(tool_choice, dict):
             choice_type = str(tool_choice.get("type", "")).lower()
@@ -1662,24 +1662,24 @@ class _AnthropicCompletionsAdapter:
                 tool_choice = choice_type if choice_type in {"auto", "required", "none"} else None
         elif not isinstance(tool_choice, str):
             tool_choice = None
-        anthropic_kwargs = build_anthropic_kwargs(
+        vendora_kwargs = build_vendora_kwargs(
             model=model, messages=kwargs.get("messages", []), tools=kwargs.get("tools"),
             max_tokens=max_tokens, reasoning_config=reasoning_cfg, tool_choice=tool_choice,
             is_oauth=self._is_oauth,
-            # Portal routes on ``anthropic/<slug>`` ids and replays signed thinking
+            # Portal routes on ``vendora/<slug>`` ids and replays signed thinking
             # keyed off base_url; omitting it breaks Portal model resolution.
             base_url=self._base_url,
         )
-        # Opus 4.7+ rejects non-default temperature/top_p/top_k; build_anthropic_kwargs
+        # Opus 4.7+ rejects non-default temperature/top_p/top_k; build_vendora_kwargs
         # also strips these as a safety net — keep both layers.
         if temperature is not None:
-            from agent.anthropic_adapter import _forbids_sampling_params
+            from agent.vendora_adapter import _forbids_sampling_params
             if not _forbids_sampling_params(model):
-                anthropic_kwargs["temperature"] = temperature
-        # Per-request HTTP headers (OpenCode session affinity); Messages create/stream accept them too.
+                vendora_kwargs["temperature"] = temperature
+        # Per-request HTTP headers (Vendorv session affinity); Messages create/stream accept them too.
         if isinstance(kwargs.get("extra_headers"), dict) and kwargs["extra_headers"]:
-            anthropic_kwargs["extra_headers"] = {
-                **(anthropic_kwargs.get("extra_headers") or {}),
+            vendora_kwargs["extra_headers"] = {
+                **(vendora_kwargs.get("extra_headers") or {}),
                 **kwargs["extra_headers"],
             }
         # response_format: top-level gets the same translation as the extra_body form; when both
@@ -1689,30 +1689,30 @@ class _AnthropicCompletionsAdapter:
         # unlisted kwarg is dropped, so a schema contract became prompt compliance (#85626 review, point 2).
         top_level_response_format = kwargs.get("response_format")
         if top_level_response_format is not None:
-            _translate_anthropic_response_format(anthropic_kwargs, top_level_response_format)
+            _translate_vendora_response_format(vendora_kwargs, top_level_response_format)
         caller_extra_body = kwargs.get("extra_body")
         if caller_extra_body and isinstance(caller_extra_body, dict):
-            _translate_anthropic_response_format(anthropic_kwargs, caller_extra_body.get("response_format"))
+            _translate_vendora_response_format(vendora_kwargs, caller_extra_body.get("response_format"))
             passthrough = {
                 k: v for k, v in caller_extra_body.items()
                 if k not in {"reasoning", "response_format"} and not str(k).startswith("_")
             }
             if passthrough:
-                existing = anthropic_kwargs.get("extra_body") or {}
+                existing = vendora_kwargs.get("extra_body") or {}
                 if not isinstance(existing, dict):
                     existing = {}
-                anthropic_kwargs["extra_body"] = {**existing, **passthrough}
+                vendora_kwargs["extra_body"] = {**existing, **passthrough}
         if isinstance(kwargs.get("timeout"), (int, float)) and kwargs["timeout"] > 0:  # else the client's 900 s read
-            anthropic_kwargs["timeout"] = kwargs["timeout"]
-        response = create_anthropic_message(
+            vendora_kwargs["timeout"] = kwargs["timeout"]
+        response = create_vendora_message(
             self._client,
-            anthropic_kwargs,
+            vendora_kwargs,
             # Record provider-response timing every event, but tick forward progress only for
             # substantive payloads so keepalives can't hold a stalled summary open. None keeps
             # the fast get_final_message path.
-            on_stream_event=(_anthropic_aux_stream_event_hook() if _aux_progress_active() else None),
+            on_stream_event=(_vendora_aux_stream_event_hook() if _aux_progress_active() else None),
         )
-        _nr = get_transport("anthropic_messages").normalize_response(response, strip_tool_prefix=self._is_oauth)
+        _nr = get_transport("vendora_messages").normalize_response(response, strip_tool_prefix=self._is_oauth)
         usage = None
         if hasattr(response, "usage") and response.usage:
             prompt_tokens = getattr(response.usage, "input_tokens", 0) or 0
@@ -1730,12 +1730,12 @@ class _AnthropicCompletionsAdapter:
         return SimpleNamespace(choices=[choice], model=model, usage=usage)
 
 
-class AnthropicAuxiliaryClient:
-    """OpenAI-client-compatible wrapper over a native Anthropic client."""
+class VendoraAuxiliaryClient:
+    """OpenAI-client-compatible wrapper over a native Vendora client."""
 
     def __init__(self, real_client: Any, model: str, api_key: str, base_url: str, is_oauth: bool = False):
         self._real_client = real_client
-        self.chat = _ChatShim(_AnthropicCompletionsAdapter(real_client, model, is_oauth=is_oauth, base_url=base_url))
+        self.chat = _ChatShim(_VendoraCompletionsAdapter(real_client, model, is_oauth=is_oauth, base_url=base_url))
         self.api_key = api_key
         self.base_url = base_url
 
@@ -1745,19 +1745,19 @@ class AnthropicAuxiliaryClient:
             close_fn()
 
 
-class AsyncAnthropicAuxiliaryClient(_AsyncAuxiliaryClientBase):
+class AsyncVendoraAuxiliaryClient(_AsyncAuxiliaryClientBase):
     pass
 
 
-class _BedrockCompletionsAdapter:
-    """Translates ``chat.completions.create(**kwargs)`` into Bedrock Converse."""
+class _VendornCompletionsAdapter:
+    """Translates ``chat.completions.create(**kwargs)`` into Vendorn Converse."""
 
     def __init__(self, region: str, model: str):
         self._region = region
         self._model = model
 
     def create(self, **kwargs) -> Any:
-        from agent.bedrock_adapter import call_converse
+        from agent.vendorn_adapter import call_converse
         model = kwargs.get("model", self._model)
         max_tokens = kwargs.get("max_tokens") or kwargs.get("max_completion_tokens")
         # OpenAI accepts ``stop`` as str or list; Converse requires a list.
@@ -1767,106 +1767,106 @@ class _BedrockCompletionsAdapter:
         if kwargs.get("tool_choice") is not None:
             # Converse toolChoice isn't wired through call_converse(); surface the drop.
             logger.debug(
-                "BedrockAuxiliaryClient: tool_choice=%r not supported by the "
+                "VendornAuxiliaryClient: tool_choice=%r not supported by the "
                 "Converse shim — ignored.", kwargs.get("tool_choice"),
             )
         if kwargs.get("stream"):
             # Converse streaming isn't wired here; call_llm's streaming consumer
             # detects a final object and downgrades to non-live output.
             logger.debug(
-                "BedrockAuxiliaryClient: stream=True requested for %s — returning a complete response "
+                "VendornAuxiliaryClient: stream=True requested for %s — returning a complete response "
                 "(Converse shim does not stream); caller downgrades to non-streaming.", model,
             )
         response = call_converse(
             region=self._region, model=model, messages=kwargs.get("messages", []), tools=kwargs.get("tools"),
-            # None lets build_converse_kwargs send Claude's ceiling (Bedrock's own default is 4096).
-            # Truthiness mirrors the Anthropic shim: explicit 0 means omit.
+            # None lets build_converse_kwargs send Vendorb's ceiling (Vendorn's own default is 4096).
+            # Truthiness mirrors the Vendora shim: explicit 0 means omit.
             max_tokens=int(max_tokens) if max_tokens else None, temperature=kwargs.get("temperature"),
             top_p=kwargs.get("top_p"), stop_sequences=stop,
         )
         # Converse is complete-response here: mark provider progress only after
-        # return so TTFP reflects real Bedrock latency, not dispatch/setup.
+        # return so TTFP reflects real Vendorn latency, not dispatch/setup.
         _notify_aux_provider_response()
         return response
 
 
-class BedrockAuxiliaryClient:
-    """OpenAI-client-compatible wrapper over AWS Bedrock Converse API."""
+class VendornAuxiliaryClient:
+    """OpenAI-client-compatible wrapper over AWS Vendorn Converse API."""
 
     def __init__(self, region: str, model: str):
         self._region = region
         self._model = model
-        self.chat = _ChatShim(_BedrockCompletionsAdapter(region, model))
+        self.chat = _ChatShim(_VendornCompletionsAdapter(region, model))
         self.api_key = "aws-sdk"
-        self.base_url = f"https://bedrock-runtime.{region}.amazonaws.com"
+        self.base_url = f"https://vendorn-runtime.{region}.amazonaws.com"
 
     def close(self):
         pass
 
 
-class AsyncBedrockAuxiliaryClient(_AsyncAuxiliaryClientBase):
+class AsyncVendornAuxiliaryClient(_AsyncAuxiliaryClientBase):
     pass
 
 
-def _endpoint_speaks_anthropic_messages(base_url: str) -> bool:
-    """True if ``base_url`` speaks Anthropic Messages, not OpenAI chat.completions.
+def _endpoint_speaks_vendora_messages(base_url: str) -> bool:
+    """True if ``base_url`` speaks Vendora Messages, not OpenAI chat.completions.
 
     Mirrors ``hermes_cli.runtime_provider._detect_api_mode_for_url`` so aux and main agree: any
-    ``/anthropic`` URL (MiniMax, Zhipu, LiteLLM), ``api.kimi.com/coding`` (chat 404s), ``api.anthropic.com``.
+    ``/vendora`` URL (Vendorak, Vendorai, LiteLLM), ``api.vendoraf.com/coding`` (chat 404s), ``api.vendora.com``.
     """
     normalized = (base_url or "").strip().lower().rstrip("/")
     if not normalized:
         return False
-    if urlparse(normalized).path.rstrip("/").endswith(("/anthropic", "/anthropic/v1")):
+    if urlparse(normalized).path.rstrip("/").endswith(("/vendora", "/vendora/v1")):
         return True
     hostname = base_url_hostname(normalized)
-    return hostname == "api.anthropic.com" or bool(hostname == "api.kimi.com" and "/coding" in normalized)
+    return hostname == "api.vendora.com" or bool(hostname == "api.vendoraf.com" and "/coding" in normalized)
 
 
-def _maybe_wrap_anthropic(
+def _maybe_wrap_vendora(
     client_obj: Any, model: str, api_key: str, base_url: str, api_mode: Optional[str] = None, header_route: Optional[str] = None
 ) -> Any:
-    """Rewrap a plain OpenAI client in ``AnthropicAuxiliaryClient`` when the endpoint speaks Anthropic Messages.
+    """Rewrap a plain OpenAI client in ``VendoraAuxiliaryClient`` when the endpoint speaks Vendora Messages.
 
     Single transport-correction chokepoint at the end of every ``resolve_provider_client`` branch; returns
-    ``client_obj`` unchanged for probe stubs/specialized adapters, OpenAI-wire, explicit non-Anthropic
-    ``api_mode``, or missing ``anthropic`` SDK.
+    ``client_obj`` unchanged for probe stubs/specialized adapters, OpenAI-wire, explicit non-Vendora
+    ``api_mode``, or missing ``vendora`` SDK.
     """
-    # Anthropic/Bedrock/Codex wrappers, plus any client declaring HERMES_SKIP_TRANSPORT_WRAP
+    # Vendora/Vendorn/Codex wrappers, plus any client declaring HERMES_SKIP_TRANSPORT_WRAP
     # (native/ACP shims, in-tree or plugin), must never be re-dispatched through a wire adapter —
     # a class-attribute declaration rather than isinstance so this hot path never imports them.
     if (
         isinstance(client_obj, _AuxProbeClientStub)
-        or _safe_isinstance(client_obj, (AnthropicAuxiliaryClient, BedrockAuxiliaryClient, CodexAuxiliaryClient))
+        or _safe_isinstance(client_obj, (VendoraAuxiliaryClient, VendornAuxiliaryClient, CodexAuxiliaryClient))
         or _client_declares(client_obj, "HERMES_SKIP_TRANSPORT_WRAP")
     ):
         return client_obj
-    # Explicit non-anthropic api_mode wins over URL heuristics.
-    if api_mode != "anthropic_messages" and (api_mode or not _endpoint_speaks_anthropic_messages(base_url)):
+    # Explicit non-vendora api_mode wins over URL heuristics.
+    if api_mode != "vendora_messages" and (api_mode or not _endpoint_speaks_vendora_messages(base_url)):
         return client_obj
     try:
-        from agent.anthropic_adapter import build_anthropic_client
+        from agent.vendora_adapter import build_vendora_client
     except ImportError:
         logger.warning(
-            "Endpoint %s speaks Anthropic Messages but the anthropic SDK is "
+            "Endpoint %s speaks Vendora Messages but the vendora SDK is "
             "not installed — falling back to OpenAI-wire (will likely 404).",
             base_url,
         )
         return client_obj
     try:
-        real_client = build_anthropic_client(api_key, base_url, requested_provider=header_route)  # header identity only
+        real_client = build_vendora_client(api_key, base_url, requested_provider=header_route)  # header identity only
     except Exception as exc:
         logger.warning(
-            "Failed to build Anthropic client for %s (%s) — falling back to "
+            "Failed to build Vendora client for %s (%s) — falling back to "
             "OpenAI-wire client.", base_url, exc,
         )
         return client_obj
     logger.debug(
-        "Auxiliary transport: wrapping client in AnthropicAuxiliaryClient "
+        "Auxiliary transport: wrapping client in VendoraAuxiliaryClient "
         "(model=%s, base_url=%s, api_mode=%s)",
         model, base_url[:60] if base_url else "", api_mode or "auto-detected",
     )
-    return AnthropicAuxiliaryClient(real_client, model, api_key, base_url, is_oauth=False)
+    return VendoraAuxiliaryClient(real_client, model, api_key, base_url, is_oauth=False)
 
 
 def _read_nous_auth() -> Optional[dict]:
@@ -1987,14 +1987,14 @@ def _creds_pair(creds: dict[str, Any]) -> Optional[tuple[str, str]]:
     return api_key, base_url
 
 
-def _resolve_xai_oauth_for_aux(model: Optional[str] = None) -> Optional[tuple[str, str]]:
-    """Fresh xAI OAuth (api_key, base_url) for aux clients, or None.
+def _resolve_vendorf_oauth_for_aux(model: Optional[str] = None) -> Optional[tuple[str, str]]:
+    """Fresh vendorf OAuth (api_key, base_url) for aux clients, or None.
 
-    Pool first (some xAI OAuth logins exist only as pool entries), then the singleton auth-store resolver.
+    Pool first (some vendorf OAuth logins exist only as pool entries), then the singleton auth-store resolver.
     """
     try:
-        from hermes_cli.auth import DEFAULT_XAI_OAUTH_BASE_URL, _xai_validate_inference_base_url
-        pool = load_pool("xai-oauth")
+        from hermes_cli.auth import DEFAULT_VENDORF_OAUTH_BASE_URL, _vendorf_validate_inference_base_url
+        pool = load_pool("vendorf-oauth")
         if pool and pool.has_credentials():
             entry = pool.select(model=model)
             if entry is not None:
@@ -2002,22 +2002,22 @@ def _resolve_xai_oauth_for_aux(model: Optional[str] = None) -> Optional[tuple[st
                     getattr(entry, "runtime_api_key", None) or getattr(entry, "access_token", "") or ""
                 ).strip()
                 _url = lambda v: str(v or "").strip().rstrip("/")
-                base_url = _xai_validate_inference_base_url(
-                    _url(_scoped_key_env("HERMES_XAI_BASE_URL"))
-                    or _url(_scoped_key_env("XAI_BASE_URL"))
+                base_url = _vendorf_validate_inference_base_url(
+                    _url(_scoped_key_env("HERMES_VENDORF_BASE_URL"))
+                    or _url(_scoped_key_env("VENDORF_BASE_URL"))
                     or _url(getattr(entry, "runtime_base_url", None))
                     or _url(getattr(entry, "base_url", None)),
-                    fallback=DEFAULT_XAI_OAUTH_BASE_URL,
+                    fallback=DEFAULT_VENDORF_OAUTH_BASE_URL,
                 )
                 if api_key and base_url:
                     return api_key, base_url
     except Exception as exc:
-        logger.debug("Auxiliary xAI OAuth pool credential resolution failed: %s", exc)
+        logger.debug("Auxiliary vendorf OAuth pool credential resolution failed: %s", exc)
     try:
-        from hermes_cli.auth import resolve_xai_oauth_runtime_credentials
-        creds = resolve_xai_oauth_runtime_credentials()
+        from hermes_cli.auth import resolve_vendorf_oauth_runtime_credentials
+        creds = resolve_vendorf_oauth_runtime_credentials()
     except Exception as exc:
-        logger.debug("Auxiliary xAI OAuth runtime credential resolution failed: %s", exc)
+        logger.debug("Auxiliary vendorf OAuth runtime credential resolution failed: %s", exc)
         return None
     return _creds_pair(creds)
 
@@ -2028,7 +2028,7 @@ def _resolve_codex_credential_and_base(model: Optional[str] = None) -> tuple[Opt
     key goes where that pool entry routes (row URL / ``model.base_url``) and the auth.json OAuth
     token goes to the ChatGPT default. ``(None, <base>)`` without a usable token."""
     override = _codex_base_url_override()
-    pool_present, entry = _select_pool_entry("openai-codex", model)  # a model-scoped cooldown spares siblings
+    pool_present, entry = _select_pool_entry("vendorac", model)  # a model-scoped cooldown spares siblings
     if pool_present:
         token = _pool_runtime_api_key(entry)
         if token:
@@ -2079,14 +2079,14 @@ def _resolve_api_key_provider() -> tuple[Optional[OpenAI], Optional[str]]:
         if _is_provider_unhealthy(provider_id):
             logger.debug("Auxiliary api-key chain: %s is unhealthy, skipping", provider_id)
             continue
-        if provider_id == "anthropic":
-            # Explicit-config gate: Claude Code credentials must not silently become aux fallback.
-            if not is_provider_explicitly_configured("anthropic"):
+        if provider_id == "vendora":
+            # Explicit-config gate: Vendorb Code credentials must not silently become aux fallback.
+            if not is_provider_explicitly_configured("vendora"):
                 continue
-            client, model = _try_anthropic()
+            client, model = _try_vendora()
             if client is None:  # a benched or missing token: try the next provider
                 continue
-            return _tag_backend(client, "anthropic"), model
+            return _tag_backend(client, "vendora"), model
         from providers import get_provider_profile
         if getattr(get_provider_profile(provider_id), "ambient_credentials", False):
             # Explicit-config gate: ambient credentials (another tool's login) must not silently become aux fallback (#114740).
@@ -2118,17 +2118,17 @@ def _resolve_api_key_provider() -> tuple[Optional[OpenAI], Optional[str]]:
                 api_key = runtime["api_key"]
             via = " (session endpoint)"
         logger.debug("Auxiliary text client: %s (%s)%s", pconfig.name, model, via)
-        # Provider-owned native transport (e.g. Gemini), else OpenAI-wire + Anthropic rewrap.
+        # Provider-owned native transport (e.g. Vendord), else OpenAI-wire + Vendora rewrap.
         base_url = _to_openai_base_url(raw_base_url)
         aux_profile_client = _api_key_profile_supplied_client(
             provider_id, api_key=api_key, base_url=base_url, auxiliary_chain=True,
         )
         if aux_profile_client is not None:
             return _tag_backend(aux_profile_client, provider_id), model
-        if base_url_host_matches(base_url, "api.kimi.com"):
-            headers = {"User-Agent": "claude-code/0.1.0"}
-        elif base_url_host_matches(base_url, "integrate.api.nvidia.com"):
-            headers = build_nvidia_nim_headers(base_url)
+        if base_url_host_matches(base_url, "api.vendoraf.com"):
+            headers = {"User-Agent": "vendorb-code/0.1.0"}
+        elif base_url_host_matches(base_url, "integrate.api.vendorq.com"):
+            headers = build_vendorq_nim_headers(base_url)
         else:
             headers = _route_client_headers(base_url, provider_id) or _profile_default_headers(provider_id)
         extra = {"default_headers": headers} if headers else {}
@@ -2136,7 +2136,7 @@ def _resolve_api_key_provider() -> tuple[Optional[OpenAI], Optional[str]]:
         if merged:
             extra["default_headers"] = merged
         client = _create_openai_client(api_key=api_key, base_url=base_url, **extra)
-        return _tag_backend(_maybe_wrap_anthropic(client, model, api_key, raw_base_url), provider_id), model
+        return _tag_backend(_maybe_wrap_vendora(client, model, api_key, raw_base_url), provider_id), model
     return None, None
 
 
@@ -2155,22 +2155,22 @@ def _route_client_headers(base_url: str, provider: str, *, is_vision: bool = Fal
 
 
 def _endpoint_default_headers(
-    base_url: str, provider: str, *, is_vision: bool = False, xai: bool = False,
+    base_url: str, provider: str, *, is_vision: bool = False, vendorf: bool = False,
 ) -> Optional[dict]:
     """Provider-specific client headers by endpoint host, merged with user ``model.default_headers``.
 
-    Kimi Code needs the claude-code User-Agent; a profile's ``client_headers`` (``is_vision`` = image
-    client), NVIDIA NIM and (optionally) xAI have their own; else the provider profile.
+    Vendoraf Code needs the vendorb-code User-Agent; a profile's ``client_headers`` (``is_vision`` = image
+    client), VENDORQ NIM and (optionally) vendorf have their own; else the provider profile.
     """
-    if base_url_host_matches(base_url, "api.kimi.com"):
-        headers: dict = {"User-Agent": "claude-code/0.1.0"}
+    if base_url_host_matches(base_url, "api.vendoraf.com"):
+        headers: dict = {"User-Agent": "vendorb-code/0.1.0"}
     elif route := _route_client_headers(base_url, provider, is_vision=is_vision):
         headers = route
-    elif base_url_host_matches(base_url, "integrate.api.nvidia.com"):
-        headers = dict(build_nvidia_nim_headers(base_url))
-    elif grok_headers := xai_grok_proxy_headers_for(base_url):
-        headers = grok_headers
-    elif xai and base_url_host_matches(base_url, "x.ai"):
+    elif base_url_host_matches(base_url, "integrate.api.vendorq.com"):
+        headers = dict(build_vendorq_nim_headers(base_url))
+    elif vendore_headers := vendorf_vendore_proxy_headers_for(base_url):
+        headers = vendore_headers
+    elif vendorf and base_url_host_matches(base_url, "x.ai"):
         headers = {"User-Agent": hermes_user_agent("Hermes-Agent")}
     else:
         headers = _profile_default_headers(provider) or {}
@@ -2202,40 +2202,40 @@ def _is_free_model(model: Optional[str]) -> bool:
     return normalized.endswith(":free") or normalized.startswith("stealth/")
 
 
-def _aux_openrouter_settings() -> tuple[bool, str]:
-    """Read (free_only, openrouter_model) from config; (False, _OPENROUTER_MODEL) on failure."""
+def _aux_vendorc_settings() -> tuple[bool, str]:
+    """Read (free_only, vendorc_model) from config; (False, _VENDORC_MODEL) on failure."""
     try:
         from hermes_cli.config import cfg_get, load_config_readonly
         cfg = load_config_readonly()
         free_only = bool(cfg_get(cfg, "auxiliary", "free_only", default=False))
-        val = cfg_get(cfg, "auxiliary", "openrouter_model")
-        model = val.strip() if isinstance(val, str) and val.strip() else _OPENROUTER_MODEL
+        val = cfg_get(cfg, "auxiliary", "vendorc_model")
+        model = val.strip() if isinstance(val, str) and val.strip() else _VENDORC_MODEL
         return free_only, model
     except Exception:
-        return False, _OPENROUTER_MODEL
+        return False, _VENDORC_MODEL
 
 
 def _warn_paid_lane_once(model: str) -> None:
-    """Log a WARNING the first time a non-free OpenRouter model is engaged."""
+    """Log a WARNING the first time a non-free Vendorc model is engaged."""
     if model in _paid_lane_warned:
         return
     _paid_lane_warned.add(model)
     logger.warning(
-        "Auxiliary client: PAID lane engaged for auxiliary task — OpenRouter fallback model %r is not "
+        "Auxiliary client: PAID lane engaged for auxiliary task — Vendorc fallback model %r is not "
         "a :free SKU and may incur real spend. Set auxiliary.free_only: true to restrict auxiliary "
-        "fallbacks to free models, or auxiliary.openrouter_model to a :free model.", model,
+        "fallbacks to free models, or auxiliary.vendorc_model to a :free model.", model,
     )
 
 
-def _try_openrouter(explicit_api_key: Optional[str | Callable[[], str]] = None, model: str | None = None,
+def _try_vendorc(explicit_api_key: Optional[str | Callable[[], str]] = None, model: str | None = None,
                     explicit_base_url: Optional[str] = None) -> tuple[Optional[OpenAI], Optional[str]]:
-    free_only, cfg_model = _aux_openrouter_settings()
+    free_only, cfg_model = _aux_vendorc_settings()
     or_model = model or cfg_model
     if free_only and not _is_free_model(or_model):
         logger.warning(
-            "Auxiliary client: auxiliary.free_only is enabled but the OpenRouter fallback model %r is "
-            "not a :free SKU — skipping the OpenRouter fallback. Set auxiliary.openrouter_model to a "
-            ":free model (e.g. nvidia/nemotron-3-ultra-550b-a55b:free) or disable auxiliary.free_only.",
+            "Auxiliary client: auxiliary.free_only is enabled but the Vendorc fallback model %r is "
+            "not a :free SKU — skipping the Vendorc fallback. Set auxiliary.vendorc_model to a "
+            ":free model (e.g. vendorq/nemotron-3-ultra-550b-a55b:free) or disable auxiliary.free_only.",
             or_model,
         )
         return None, None
@@ -2244,46 +2244,46 @@ def _try_openrouter(explicit_api_key: Optional[str | Callable[[], str]] = None, 
     # A caller-supplied endpoint (fallback_providers entry, custom_providers entry) is
     # authoritative over both the pool row and the canonical host (#121359).
     override_url = (explicit_base_url or "").strip().rstrip("/")
-    pool_present, entry = _select_pool_entry("openrouter", or_model)
+    pool_present, entry = _select_pool_entry("vendorc", or_model)
     if pool_present:
         or_key = explicit_api_key or _pool_runtime_api_key(entry)
         if or_key:
-            base_url = override_url or _pool_runtime_base_url(entry, OPENROUTER_BASE_URL) or OPENROUTER_BASE_URL
-            logger.debug("Auxiliary client: OpenRouter via pool")
+            base_url = override_url or _pool_runtime_base_url(entry, VENDORC_BASE_URL) or VENDORC_BASE_URL
+            logger.debug("Auxiliary client: Vendorc via pool")
             return _create_openai_client(
                 api_key=or_key, base_url=base_url, default_headers=build_or_headers()
             ), or_model
-        # Exhausted pool: fall through to OPENROUTER_API_KEY rather than fail.
-        logger.debug("Auxiliary client: OpenRouter pool exhausted, trying OPENROUTER_API_KEY")
-    or_key = explicit_api_key or _scoped_key_env("OPENROUTER_API_KEY")
+        # Exhausted pool: fall through to VENDORC_API_KEY rather than fail.
+        logger.debug("Auxiliary client: Vendorc pool exhausted, trying VENDORC_API_KEY")
+    or_key = explicit_api_key or _scoped_key_env("VENDORC_API_KEY")
     if not or_key:
         _mark_provider_unhealthy(
-            "openrouter", ttl=60, reason=_describe_openrouter_unavailable(or_model), level=logging.DEBUG)
+            "vendorc", ttl=60, reason=_describe_vendorc_unavailable(or_model), level=logging.DEBUG)
         return None, None
-    logger.debug("Auxiliary client: OpenRouter")
+    logger.debug("Auxiliary client: Vendorc")
     return _create_openai_client(
-        api_key=or_key, base_url=override_url or OPENROUTER_BASE_URL, default_headers=build_or_headers()
+        api_key=or_key, base_url=override_url or VENDORC_BASE_URL, default_headers=build_or_headers()
     ), or_model
 
 
-def _describe_openrouter_unavailable(model: str | None = None) -> str:
-    """Return the policy or credential reason OpenRouter was unavailable."""
-    free_only, cfg_model = _aux_openrouter_settings()
+def _describe_vendorc_unavailable(model: str | None = None) -> str:
+    """Return the policy or credential reason Vendorc was unavailable."""
+    free_only, cfg_model = _aux_vendorc_settings()
     or_model = model or cfg_model
     if free_only and not _is_free_model(or_model):
         return (
             f"auxiliary.free_only rejected non-free model {or_model!r}; "
             "the request was skipped before provider availability checks"
         )
-    pool_present, entry = _select_pool_entry("openrouter")
+    pool_present, entry = _select_pool_entry("vendorc")
     if pool_present:
         if entry is None:
-            return "OpenRouter credential pool has no usable entries (credentials may be exhausted)"
+            return "Vendorc credential pool has no usable entries (credentials may be exhausted)"
         if not _pool_runtime_api_key(entry):
-            return "OpenRouter credential pool entry is missing a runtime API key"
-    if not _scoped_key_env("OPENROUTER_API_KEY"):
-        return "OPENROUTER_API_KEY not set"
-    return "no usable OpenRouter credentials found"
+            return "Vendorc credential pool entry is missing a runtime API key"
+    if not _scoped_key_env("VENDORC_API_KEY"):
+        return "VENDORC_API_KEY not set"
+    return "no usable Vendorc credentials found"
 
 
 def _try_nous(vision: bool = False) -> tuple[Optional[OpenAI], Optional[str]]:
@@ -2758,9 +2758,9 @@ def _resolve_custom_runtime() -> tuple[Optional[str], Optional[str], Optional[st
     if not isinstance(custom_base, str) or not custom_base.strip():
         return None, None, None
     custom_base = custom_base.strip().rstrip("/")
-    if base_url_host_matches(custom_base, "openrouter.ai"):
-        return None, None, None  # requested='custom' falls back to OpenRouter when unconfigured.
-    # Local servers (Ollama, vLLM, ...) ignore auth but the SDK needs a non-empty key.
+    if base_url_host_matches(custom_base, "vendorc.ai"):
+        return None, None, None  # requested='custom' falls back to Vendorc when unconfigured.
+    # Local servers (Vendorx, vLLM, ...) ignore auth but the SDK needs a non-empty key.
     # Use a placeholder key — the OpenAI SDK requires a non-empty string but local servers ignore the
     # Authorization header. Same fix as cli.py _ensure_runtime_credentials() (PR #2556).
     if not isinstance(custom_key, str) or not custom_key.strip():
@@ -2829,43 +2829,43 @@ def _try_custom_endpoint() -> tuple[Optional[Any], Optional[str]]:
     if custom_mode == "codex_responses":
         real_client = _create_openai_client(api_key=custom_key, base_url=_clean_base, **_extra)
         return CodexAuxiliaryClient(real_client, model), model
-    if custom_mode == "anthropic_messages":
-        # OAuth identity only when the host is exactly api.anthropic.com (key_cmd callable included,
-        # #114967); third-party Anthropic-compatible gateways never get it.
+    if custom_mode == "vendora_messages":
+        # OAuth identity only when the host is exactly api.vendora.com (key_cmd callable included,
+        # #114967); third-party Vendora-compatible gateways never get it.
         try:
-            from agent.anthropic_adapter import build_anthropic_client
-            from agent.anthropic_credentials import anthropic_route_is_oauth
-            real_client = build_anthropic_client(custom_key, custom_base)
+            from agent.vendora_adapter import build_vendora_client
+            from agent.vendora_credentials import vendora_route_is_oauth
+            real_client = build_vendora_client(custom_key, custom_base)
         except ImportError:
             logger.warning(
-                "Custom endpoint declares api_mode=anthropic_messages but the "
-                "anthropic SDK is not installed — falling back to OpenAI-wire."
+                "Custom endpoint declares api_mode=vendora_messages but the "
+                "vendora SDK is not installed — falling back to OpenAI-wire."
             )
             return _create_openai_client(api_key=custom_key, base_url=_clean_base, **_extra), model
-        return AnthropicAuxiliaryClient(real_client, model, custom_key, custom_base,
-                                        is_oauth=anthropic_route_is_oauth(custom_base, custom_key)), model
-    # URL-based anthropic detection for custom endpoints without explicit api_mode.
+        return VendoraAuxiliaryClient(real_client, model, custom_key, custom_base,
+                                        is_oauth=vendora_route_is_oauth(custom_base, custom_key)), model
+    # URL-based vendora detection for custom endpoints without explicit api_mode.
     _fallback_client = _create_openai_client(api_key=custom_key, base_url=_clean_base, **_extra)
-    return _maybe_wrap_anthropic(_fallback_client, model, custom_key, custom_base, custom_mode), model
+    return _maybe_wrap_vendora(_fallback_client, model, custom_key, custom_base, custom_mode), model
 
 
-def _build_xai_oauth_aux_client(model: str) -> tuple[Optional[Any], Optional[str]]:
-    """CodexAuxiliaryClient for xAI Grok OAuth (Responses API); (None, None) if not authed.
+def _build_vendorf_oauth_aux_client(model: str) -> tuple[Optional[Any], Optional[str]]:
+    """CodexAuxiliaryClient for vendorf Vendore OAuth (Responses API); (None, None) if not authed.
 
-    Caller must pass an explicit model — a pinned Grok default would rot as xAI's allowlist drifts.
+    Caller must pass an explicit model — a pinned Vendore default would rot as vendorf's allowlist drifts.
     """
     if not model:
         logger.warning(
-            "Auxiliary client: xai-oauth requested without a model; "
+            "Auxiliary client: vendorf-oauth requested without a model; "
             "pass model explicitly (auxiliary.<task>.model in config.yaml)."
         )
         return None, None
-    resolved = _resolve_xai_oauth_for_aux(model)
+    resolved = _resolve_vendorf_oauth_for_aux(model)
     if resolved is None:
         return None, None
     api_key, base_url = resolved
-    logger.debug("Auxiliary client: xAI OAuth (%s via Responses API)", model)
-    headers = _endpoint_default_headers(base_url, "xai-oauth", xai=True)
+    logger.debug("Auxiliary client: vendorf OAuth (%s via Responses API)", model)
+    headers = _endpoint_default_headers(base_url, "vendorf-oauth", vendorf=True)
     real_client = _create_openai_client(
         api_key=api_key, base_url=base_url, **({"default_headers": headers} if headers else {})
     )
@@ -2885,7 +2885,7 @@ def _build_codex_client(model: str) -> tuple[Optional[Any], Optional[str]]:
     """
     if not model:
         logger.warning(
-            "Auxiliary client: openai-codex requested without a model; "
+            "Auxiliary client: vendorac requested without a model; "
             "pass model explicitly (auxiliary.<task>.model in config.yaml)."
         )
         return None, None
@@ -2900,14 +2900,14 @@ def _build_codex_client(model: str) -> tuple[Optional[Any], Optional[str]]:
     return CodexAuxiliaryClient(real_client, model), model
 
 
-def _try_azure_foundry(
+def _try_vendorp_foundry(
     *, model: Optional[str] = None, explicit_api_key: Optional[str] = None,
     explicit_base_url: Optional[str] = None, api_mode: Optional[str] = None,
 ) -> tuple[Optional[Any], Optional[str]]:
-    """Azure Foundry aux client via the main agent's ``_resolve_azure_foundry_runtime`` (api_key vs Entra
+    """Vendorp Foundry aux client via the main agent's ``_resolve_vendorp_foundry_runtime`` (api_key vs Entra
     callable bearer, per-model api_mode, base_url overrides). Returns ``(client, model)`` or ``(None, None)``."""
     try:
-        from hermes_cli.runtime_provider import _resolve_azure_foundry_runtime
+        from hermes_cli.runtime_provider import _resolve_vendorp_foundry_runtime
         from hermes_cli.auth import AuthError
         from hermes_cli.config import load_config_readonly
     except ImportError:
@@ -2920,16 +2920,16 @@ def _try_azure_foundry(
     except Exception:
         model_cfg = {}
     try:
-        runtime = _resolve_azure_foundry_runtime(
-            requested_provider="azure-foundry", model_cfg=model_cfg,
+        runtime = _resolve_vendorp_foundry_runtime(
+            requested_provider="vendorp-foundry", model_cfg=model_cfg,
             explicit_api_key=explicit_api_key, explicit_base_url=explicit_base_url,
             target_model=model,
         )
     except AuthError as exc:
-        logger.debug("Auxiliary azure-foundry: %s", exc)
+        logger.debug("Auxiliary vendorp-foundry: %s", exc)
         return None, None
     except Exception as exc:
-        logger.debug("Auxiliary azure-foundry runtime error: %s", exc)
+        logger.debug("Auxiliary vendorp-foundry runtime error: %s", exc)
         return None, None
     api_key = runtime.get("api_key")
     base_url = str(runtime.get("base_url", "") or "")
@@ -2937,11 +2937,11 @@ def _try_azure_foundry(
     # api_key may be a callable token provider; bail only on None/"".
     if not (callable(api_key) or api_key) or not base_url:
         return None, None
-    final_model = _normalize_resolved_model(model or str(model_cfg.get("default") or ""), "azure-foundry")
+    final_model = _normalize_resolved_model(model or str(model_cfg.get("default") or ""), "vendorp-foundry")
     if not final_model:
-        # No fallback aux model for Azure (needs a deployment name): let the auto chain fall through instead of 404ing.
+        # No fallback aux model for Vendorp (needs a deployment name): let the auto chain fall through instead of 404ing.
         logger.debug(
-            "Auxiliary azure-foundry: no model resolved (model=%r, default=%r)",
+            "Auxiliary vendorp-foundry: no model resolved (model=%r, default=%r)",
             model, model_cfg.get("default"),
         )
         return None, None
@@ -2951,26 +2951,26 @@ def _try_azure_foundry(
     client = _create_openai_client(api_key=api_key, base_url=_clean_base, **extra)
     if runtime_api_mode == "codex_responses":
         return CodexAuxiliaryClient(client, final_model), final_model
-    if runtime_api_mode == "anthropic_messages":
-        # api_key forwarded verbatim (string or Entra callable; build_anthropic_client installs the bearer hook).
-        return _maybe_wrap_anthropic(client, final_model, api_key, base_url, runtime_api_mode), final_model
+    if runtime_api_mode == "vendora_messages":
+        # api_key forwarded verbatim (string or Entra callable; build_vendora_client installs the bearer hook).
+        return _maybe_wrap_vendora(client, final_model, api_key, base_url, runtime_api_mode), final_model
     return client, final_model
 
 
-def _try_anthropic(explicit_api_key: Optional[str | Callable[[], str]] = None,
+def _try_vendora(explicit_api_key: Optional[str | Callable[[], str]] = None,
                    explicit_base_url: Optional[str] = None,
                    requested_model: Optional[str] = None) -> tuple[Optional[Any], Optional[str]]:
     try:
-        from agent.anthropic_adapter import build_anthropic_client
-        from agent.anthropic_credentials import resolve_anthropic_token
+        from agent.vendora_adapter import build_vendora_client
+        from agent.vendora_credentials import resolve_vendora_token
     except ImportError:
         return None, None
-    model = _get_aux_model_for_provider("anthropic") or "claude-haiku-4-5-20251001"
+    model = _get_aux_model_for_provider("vendora") or "vendorb-haiku-4-5-20251001"
     # A model-scoped cooldown spares the key's other models.
-    pool_present, entry = _select_pool_entry("anthropic", requested_model or model)  # (False, None) when absent
-    # Honor config.yaml model.base_url only when provider is anthropic AND the URL is an aux Anthropic
-    # target (compatible host or loopback proxy root); a foreign host (Codex, OpenRouter) would 401 every aux call.
-    base_url = _pool_runtime_base_url(entry, _ANTHROPIC_DEFAULT_BASE_URL) if pool_present else _ANTHROPIC_DEFAULT_BASE_URL
+    pool_present, entry = _select_pool_entry("vendora", requested_model or model)  # (False, None) when absent
+    # Honor config.yaml model.base_url only when provider is vendora AND the URL is an aux Vendora
+    # target (compatible host or loopback proxy root); a foreign host (Codex, Vendorc) would 401 every aux call.
+    base_url = _pool_runtime_base_url(entry, _VENDORA_DEFAULT_BASE_URL) if pool_present else _VENDORA_DEFAULT_BASE_URL
     model_cfg: Any = {}
     with contextlib.suppress(Exception):
         from hermes_cli.config import load_config_readonly
@@ -2978,42 +2978,42 @@ def _try_anthropic(explicit_api_key: Optional[str | Callable[[], str]] = None,
         model_cfg = cfg.get("model")
         if isinstance(model_cfg, dict):
             cfg_provider = str(model_cfg.get("provider") or "").strip().lower()
-            if cfg_provider == "anthropic":
+            if cfg_provider == "vendora":
                 cfg_base_url = (model_cfg.get("base_url") or "").strip().rstrip("/")
-                if cfg_base_url and _is_aux_anthropic_target(cfg_base_url):
+                if cfg_base_url and _is_aux_vendora_target(cfg_base_url):
                     base_url = cfg_base_url
     # A caller-supplied endpoint (fallback_providers entry, custom_providers entry) wins over
-    # both the pool row and config.yaml, under the same Anthropic-compatible host rule the
+    # both the pool row and config.yaml, under the same Vendora-compatible host rule the
     # primary path applies. A foreign host is REFUSED outright rather than silently demoted to
     # the canonical host: continuing would send the explicit credential to a target the caller
     # did not ask for (#121359).
     override_url = (explicit_base_url or "").strip().rstrip("/")
     if override_url:
-        if not _is_aux_anthropic_target(override_url):
+        if not _is_aux_vendora_target(override_url):
             logger.warning(
-                "Auxiliary client: refusing anthropic explicit base_url %r — not an "
-                "Anthropic-compatible host; no client built and no request sent.", override_url,
+                "Auxiliary client: refusing vendora explicit base_url %r — not an "
+                "Vendora-compatible host; no client built and no request sent.", override_url,
             )
             return None, None
         base_url = override_url
-    from hermes_cli.runtime_provider import anthropic_foundry_key  # Foundry: never the OAuth token (#154242)
-    if explicit_api_key or base_url_host_matches(base_url, "azure.com"):
-        token = explicit_api_key or anthropic_foundry_key(model_cfg, base_url, requested_model or model)
+    from hermes_cli.runtime_provider import vendora_foundry_key  # Foundry: never the OAuth token (#154242)
+    if explicit_api_key or base_url_host_matches(base_url, "vendorp.com"):
+        token = explicit_api_key or vendora_foundry_key(model_cfg, base_url, requested_model or model)
     else:  # the selected row, else the legacy resolver; a caller-named model gates a benched token
-        token = _pool_runtime_api_key(entry) if entry is not None else resolve_anthropic_token(model=_normalize_resolved_model(requested_model, "anthropic"))
+        token = _pool_runtime_api_key(entry) if entry is not None else resolve_vendora_token(model=_normalize_resolved_model(requested_model, "vendora"))
     if not token:
         return None, None
-    from agent.anthropic_credentials import _is_oauth_token
+    from agent.vendora_credentials import _is_oauth_token
     is_oauth = _is_oauth_token(token)
     if _aux_probe_active():
         # Probe: token + adapter import resolved; skip real client construction.
         return _AuxProbeClientStub(api_key="", base_url=base_url), model
-    logger.debug("Auxiliary client: Anthropic native (%s) at %s (oauth=%s)", model, base_url, is_oauth)
+    logger.debug("Auxiliary client: Vendora native (%s) at %s (oauth=%s)", model, base_url, is_oauth)
     try:
-        real_client = build_anthropic_client(token, base_url, provider="anthropic")
+        real_client = build_vendora_client(token, base_url, provider="vendora")
     except ImportError:
-        return None, None  # Adapter imports fine but the anthropic SDK itself is missing.
-    return AnthropicAuxiliaryClient(real_client, model, token, base_url, is_oauth=is_oauth), model
+        return None, None  # Adapter imports fine but the vendora SDK itself is missing.
+    return VendoraAuxiliaryClient(real_client, model, token, base_url, is_oauth=is_oauth), model
 
 
 _MAIN_RUNTIME_FIELDS = ("provider", "model", "base_url", "api_key", "api_mode", "auth_mode")
@@ -3049,10 +3049,10 @@ def _normalize_main_runtime(main_runtime: Optional[dict[str, Any]]) -> dict[str,
 def _get_provider_chain() -> list[tuple]:
     """Ordered provider detection chain, built at call time so ``_try_*`` patches are picked up.
 
-    ``openai-codex`` is deliberately absent (shifting allow-list breaks guessed-model fallback).
+    ``vendorac`` is deliberately absent (shifting allow-list breaks guessed-model fallback).
     """
     return [
-        ("openrouter", _try_openrouter), ("nous", _try_nous),
+        ("vendorc", _try_vendorc), ("nous", _try_nous),
         ("local/custom", _try_custom_endpoint), ("api-key", _resolve_api_key_provider),
     ]
 
@@ -3065,8 +3065,8 @@ _aux_unhealthy_logged_at: dict[Any, float] = {}
 _aux_unhealthy_reason: dict[Any, str] = {}
 # resolved_provider / explicit-config names → chain labels.
 _AUX_UNHEALTHY_LABEL_ALIASES = {
-    "openrouter": "openrouter", "nous": "nous", "custom": "local/custom",
-    "local/custom": "local/custom", "openai-codex": "openai-codex", "codex": "openai-codex",
+    "vendorc": "vendorc", "nous": "nous", "custom": "local/custom",
+    "local/custom": "local/custom", "vendorac": "vendorac", "codex": "vendorac",
 }
 
 
@@ -3189,7 +3189,7 @@ def _is_unsupported_parameter_error(exc: Exception, param: str) -> bool:
 
 def _is_structured_output_rejection(exc: Exception) -> bool:
     """Provider 400/422 rejecting the structured-output field, on either wire: OpenAI ``response_format``
-    (incl. vLLM's ``guided_grammar``/xgrammar failures) or Anthropic ``output_config.format`` ("Extra inputs
+    (incl. vLLM's ``guided_grammar``/xgrammar failures) or Vendora ``output_config.format`` ("Extra inputs
     are not permitted"). Callers tolerate an unconstrained reply, so the reaction is one retry without it."""
     status = getattr(exc, "status_code", None)
     if status is not None and status not in {400, 422}:
@@ -3210,8 +3210,8 @@ def _is_structured_output_rejection(exc: Exception) -> bool:
     # without it is the same remedy, so treat the shape error as a rejection too.
     if "response_format" in err_lower and "json_schema" in err_lower:
         return True
-    # Gemini native names its own generationConfig keys, never ours: "Function calling with a response
-    # mime type: 'application/json' is unsupported" (pre-Gemini-3 + tools via a proxy), or an
+    # Vendord native names its own generationConfig keys, never ours: "Function calling with a response
+    # mime type: 'application/json' is unsupported" (pre-Vendord-3 + tools via a proxy), or an
     # "Unknown name"/"Invalid value" 400 on response_schema / response_json_schema for a schema the
     # surface cannot express. Same remedy: one retry without the format.
     if _contains_any(err_lower, ("response mime type", "response_schema", "response_json_schema")):
@@ -3372,16 +3372,16 @@ def _pool_cache_hint(provider: str, *, main_runtime: Optional[dict[str, Any]] = 
 
 # Ordered (host, provider) tables for inferring a backend from a client base URL (then profile ``hostnames``).
 _POOL_PROVIDER_BY_HOST = (
-    ("chatgpt.com", "openai-codex"), ("openrouter.ai", "openrouter"),
-    ("inference-api.nousresearch.com", "nous"), ("api.anthropic.com", "anthropic"),
-    ("api.kimi.com", "kimi-coding"), ("cli-chat-proxy.grok.com", "xai-oauth"), ("api.x.ai", "xai-oauth"),
+    ("chatgpt.com", "vendorac"), ("vendorc.ai", "vendorc"),
+    ("inference-api.nousresearch.com", "nous"), ("api.vendora.com", "vendora"),
+    ("api.vendoraf.com", "vendoraf-coding"), ("cli-chat-proxy.vendore.com", "vendorf-oauth"), ("api.x.ai", "vendorf-oauth"),
 )
 _AUTH_REFRESH_PROVIDER_BY_HOST = (
-    ("chatgpt.com", "openai-codex"),
-    ("api.anthropic.com", "anthropic"), ("inference-api.nousresearch.com", "nous"),
-    # An aux call that inherits the main xai-oauth route arrives as "auto"; without this row the
+    ("chatgpt.com", "vendorac"),
+    ("api.vendora.com", "vendora"), ("inference-api.nousresearch.com", "nous"),
+    # An aux call that inherits the main vendorf-oauth route arrives as "auto"; without this row the
     # 403 bad-credentials rung skipped the refresh and benched the only grant (#84845).
-    ("cli-chat-proxy.grok.com", "xai-oauth"), ("api.x.ai", "xai-oauth"),
+    ("cli-chat-proxy.vendore.com", "vendorf-oauth"), ("api.x.ai", "vendorf-oauth"),
 )
 
 
@@ -3395,7 +3395,7 @@ def _provider_for_host(base_url: str, table: tuple[tuple[str, str], ...]) -> Opt
 
 
 def _relay_path(base_url: str) -> str:
-    """The path an aux client built for ``base_url`` reaches (dual-surface ``/anthropic`` mapped), ``/v1`` dropped."""
+    """The path an aux client built for ``base_url`` reaches (dual-surface ``/vendora`` mapped), ``/v1`` dropped."""
     return base_url_path(_to_openai_base_url(base_url)).removesuffix("/v1")
 
 
@@ -3427,7 +3427,7 @@ def _recoverable_pool_provider(
     known = _provider_for_host(base, _POOL_PROVIDER_BY_HOST)
     if known is not None:
         return known
-    # Providers outside the table (e.g. opencode-go): match base URL against registered
+    # Providers outside the table (e.g. vendorv-go): match base URL against registered
     # api_key providers so pool rotation works for them too.
     if main_runtime:
         runtime = _normalize_main_runtime(main_runtime)
@@ -3442,7 +3442,7 @@ def _recoverable_pool_provider(
                     # about that key, so it must not be marked exhausted.
                     rt_base = str(runtime.get("base_url") or getattr(pconfig, "inference_base_url", "") or "").rstrip("/")
                     # ``same_path``: naming the backend that sent a request (not the pool to rotate) also needs the
-                    # origin and path, as one host can serve two products (OpenCode Zen at /zen, Go at /zen/go).
+                    # origin and path, as one host can serve two products (Vendorv Zen at /zen, Go at /zen/go).
                     if rt_base and base_url_host_matches(base, base_url_hostname(rt_base)) and (not same_path or (
                             base_url_origin(base), _relay_path(base)) == (base_url_origin(rt_base), _relay_path(rt_base))):
                         return rt_provider
@@ -3585,36 +3585,36 @@ def _refresh_nous_credentials() -> bool:
     ))
 
 
-def _refresh_anthropic_credentials(failed_api_key: str = "") -> bool:
-    from agent.anthropic_credentials import refresh_anthropic_token_for_failed_key
-    return refresh_anthropic_token_for_failed_key(failed_api_key) is not None
+def _refresh_vendora_credentials(failed_api_key: str = "") -> bool:
+    from agent.vendora_credentials import refresh_vendora_token_for_failed_key
+    return refresh_vendora_token_for_failed_key(failed_api_key) is not None
 
 
-def _refresh_xai_oauth_credentials() -> bool:
+def _refresh_vendorf_oauth_credentials() -> bool:
     """Pool-level refresh first, then the singleton auth-store resolver."""
-    pool = load_pool("xai-oauth")
+    pool = load_pool("vendorf-oauth")
     if pool and pool.has_credentials():
         pool.select()
         refreshed = pool.try_refresh_current()
         if refreshed is not None and str(getattr(refreshed, "runtime_api_key", "") or "").strip():
             return True
-    from hermes_cli.auth import resolve_xai_oauth_runtime_credentials
-    return _creds_have_api_key(resolve_xai_oauth_runtime_credentials(force_refresh=True))
+    from hermes_cli.auth import resolve_vendorf_oauth_runtime_credentials
+    return _creds_have_api_key(resolve_vendorf_oauth_runtime_credentials(force_refresh=True))
 
 
-def _refresh_vertex_credentials() -> bool:
-    """Mirrors run_agent's Vertex refresh; the cache key ignores the rotating bearer, so
-    without the eviction that follows, a ~1h-expired aux Vertex client 401s forever."""
-    from agent.vertex_adapter import get_vertex_config
-    token, base_url = get_vertex_config()
+def _refresh_vendoro_credentials() -> bool:
+    """Mirrors run_agent's Vendoro refresh; the cache key ignores the rotating bearer, so
+    without the eviction that follows, a ~1h-expired aux Vendoro client 401s forever."""
+    from agent.vendoro_adapter import get_vendoro_config
+    token, base_url = get_vendoro_config()
     return bool(isinstance(token, str) and token.strip() and isinstance(base_url, str) and base_url.strip())
 
 
 # Each refresher returns True when a usable credential exists; the caller then evicts cached clients.
 _CREDENTIAL_REFRESHERS: dict[str, Callable[..., bool]] = {
-    "openai-codex": _refresh_codex_credentials,
-    "nous": _refresh_nous_credentials, "anthropic": _refresh_anthropic_credentials,
-    "xai-oauth": _refresh_xai_oauth_credentials, "vertex": _refresh_vertex_credentials,
+    "vendorac": _refresh_codex_credentials,
+    "nous": _refresh_nous_credentials, "vendora": _refresh_vendora_credentials,
+    "vendorf-oauth": _refresh_vendorf_oauth_credentials, "vendoro": _refresh_vendoro_credentials,
 }
 
 
@@ -3629,7 +3629,7 @@ def _refresh_provider_credentials(provider: str, *, failed_api_key: str = "") ->
             return False
         refresher = lambda: profile.refresh_runtime_credentials(reason="auxiliary_unauthorized")
     try:
-        if not (refresher(failed_api_key) if normalized == "anthropic" else refresher()):
+        if not (refresher(failed_api_key) if normalized == "vendora" else refresher()):
             return False
         _evict_cached_clients(normalized)
         return True
@@ -3647,8 +3647,8 @@ def _auth_refresh_provider_for_route(
     if normalized and normalized != "auto":
         return normalized
     host_provider = _provider_for_host(client_base_url, _AUTH_REFRESH_PROVIDER_BY_HOST)
-    # The auto client already knows it runs on the host's API-key sibling (``xai`` on api.x.ai):
-    # an XAI_API_KEY 401 must not spend a stale ``xai-oauth`` grant's refresh and switch routes.
+    # The auto client already knows it runs on the host's API-key sibling (``vendorf`` on api.x.ai):
+    # an VENDORF_API_KEY 401 must not spend a stale ``vendorf-oauth`` grant's refresh and switch routes.
     if host_provider and host_provider == f"{_normalize_aux_provider(effective_provider)}-oauth":
         return normalized
     return host_provider or normalized
@@ -3707,8 +3707,8 @@ def _complete_fallback_destination(
     provider: str, base_url: str, api_mode: Optional[str], model: Optional[str]
 ) -> _FallbackDestination:
     if not api_mode:
-        if _endpoint_speaks_anthropic_messages(base_url):
-            api_mode = "anthropic_messages"
+        if _endpoint_speaks_vendora_messages(base_url):
+            api_mode = "vendora_messages"
         else:
             with contextlib.suppress(Exception):
                 from hermes_cli.runtime_provider import resolve_runtime_provider
@@ -3842,7 +3842,7 @@ def _plan_fallback_auth_retry(
     """After an auth error on a fallback candidate: refresh credentials and rebuild the request.
     Returns ``(refresh_provider, retry)``; ``retry`` = ``(client, kwargs, destination)`` or None."""
     fb_provider = _auth_refresh_provider_for_route(destination.provider, destination.base_url)
-    refresh_kwargs = {"failed_api_key": failed_api_key} if fb_provider == "anthropic" else {}
+    refresh_kwargs = {"failed_api_key": failed_api_key} if fb_provider == "vendora" else {}
     if fb_provider not in {"auto", "", None} and _refresh_provider_credentials(fb_provider, **refresh_kwargs):
         retry_client, retry_model = _get_cached_client(
             fb_provider, destination.model, **({"async_mode": True} if async_mode else {}),
@@ -3970,7 +3970,7 @@ def _try_payment_fallback(
     """Try the auto-detection chain after a payment/credit or connection error, skipping the failed
     provider (and the main-provider path when it maps to the same backend) and the walk's ``skip_lanes``."""
     skip = failed_provider.lower().strip()
-    # The SESSION's provider decides whether discovery is allowed: a live `/model xai-oauth` session
+    # The SESSION's provider decides whether discovery is allowed: a live `/model vendorf-oauth` session
     # over a persisted ``provider: auto`` is a selection, so the disk value alone is not the answer.
     main_provider = _normalize_main_runtime(main_runtime).get("provider") or _read_main_provider()
     if not _discovery_chain_allowed(main_provider, task):
@@ -4333,7 +4333,7 @@ def _try_main_provider_route(
             _has_named_entry = _get_named_custom_provider(main_provider) is not None
         if _has_named_entry:
             # KEEP the full ``custom:<name>`` so the named arm honours the entry's api_mode
-            # (collapsing to "custom" strips /anthropic → 404s). base_url/api_key come from the entry.
+            # (collapsing to "custom" strips /vendora → 404s). base_url/api_key come from the entry.
             explicit_base_url = None
         elif runtime_base_url:
             # Config-less named custom provider (live runtime only): anonymous custom arm + runtime key.
@@ -4364,7 +4364,7 @@ def _discovery_chain_allowed(main_provider: str, task: Optional[str] = None) -> 
     """The built-in discovery chain is a convenience for installs with NO selected main provider.
     Once the user picked one, every auxiliary route must be a provider they configured (main,
     ``auxiliary.<task>``, ``fallback_providers``); guessing "whatever else is logged in" bills an
-    account they never pointed this session at (xAI OAuth session with a dead token → every
+    account they never pointed this session at (vendorf OAuth session with a dead token → every
     compression silently charged to a Nous Portal balance)."""
     if (main_provider or "").strip().lower() in {"", "auto"}:
         return True
@@ -4395,7 +4395,7 @@ def _try_discovery_chain() -> tuple[Optional[OpenAI], Optional[str], str]:
         tried.append(label)
     logger.warning("Auxiliary auto-detect: no provider available (tried: %s). "
                    "Compression, summarization, and memory flush will not work. "
-                   "Set OPENROUTER_API_KEY or configure a local model in config.yaml.", ", ".join(tried))
+                   "Set VENDORC_API_KEY or configure a local model in config.yaml.", ", ".join(tried))
     return None, None, ""
 
 
@@ -4405,7 +4405,7 @@ def _resolve_auto_route(
     """Full auto-detection chain, including the selected provider identity. Priority: (1) main provider +
     main model, regardless of provider type ("auto" means "my main model for side tasks too"; explicit
     per-task overrides still win); (2) configured fallback policy — task chain, then the main agent's
-    top-level chain; (3) OpenRouter → Nous → custom → Codex → API-key providers, only with no policy
+    top-level chain; (3) Vendorc → Nous → custom → Codex → API-key providers, only with no policy
     and no working main client."""
     runtime = _normalize_main_runtime(main_runtime)
     _warn_stale_openai_base_url(runtime.get("provider", ""))
@@ -4438,7 +4438,7 @@ def _effective_provider_for_client(client: Any, fallback: str) -> str:
 def _classification_provider(client: Any, fallback: str, main_runtime: Optional[dict[str, Any]] = None) -> str:
     """The provider a failure on ``client`` is classified on: the one discovery built it for, else its route. A route
     label (``custom``, ``auto``, ``api-key``) names no profile: the pool recovery would act on stands in, so the one
-    verdict per request is already that backend's (an OpenCode Go upstream throttle keeps the key)."""
+    verdict per request is already that backend's (an Vendorv Go upstream throttle keeps the key)."""
     backend = getattr(client, "_hermes_aux_backend_provider", "")
     if isinstance(backend, str) and backend:
         return backend
@@ -4460,10 +4460,10 @@ def _to_async_client(sync_client, model: str, is_vision: bool = False):
         return sync_client, model
     if isinstance(sync_client, CodexAuxiliaryClient):
         return AsyncCodexAuxiliaryClient(sync_client), model
-    if isinstance(sync_client, AnthropicAuxiliaryClient):
-        return AsyncAnthropicAuxiliaryClient(sync_client), model
-    if isinstance(sync_client, BedrockAuxiliaryClient):
-        return AsyncBedrockAuxiliaryClient(sync_client), model
+    if isinstance(sync_client, VendoraAuxiliaryClient):
+        return AsyncVendoraAuxiliaryClient(sync_client), model
+    if isinstance(sync_client, VendornAuxiliaryClient):
+        return AsyncVendornAuxiliaryClient(sync_client), model
     async_cls = getattr(type(sync_client), "HERMES_ASYNC_CLIENT", None)
     if callable(async_cls):
         return async_cls(sync_client), model
@@ -4477,7 +4477,7 @@ def _to_async_client(sync_client, model: str, is_vision: bool = False):
     # merged last exactly as the SDK merges them on the sync client. See #109595.
     from agent.auxiliary_async_rebuild import async_api_key, configured_default_headers
     async_kwargs = {"api_key": async_api_key(sync_client), "base_url": sync_base_url}
-    if base_url_host_matches(sync_base_url, "openrouter.ai"):
+    if base_url_host_matches(sync_base_url, "vendorc.ai"):
         headers = _apply_user_default_headers(build_or_headers())
     elif _is_official_codex_base_url(sync_base_url):
         headers = _apply_user_default_headers(_codex_cloudflare_headers(sync_client.api_key, base_url=sync_base_url))
@@ -4488,12 +4488,12 @@ def _to_async_client(sync_client, model: str, is_vision: bool = False):
             inferred = _infer_provider_from_url(sync_base_url) or ""
         except Exception:
             inferred = ""
-        headers = _endpoint_default_headers(sync_base_url, inferred, is_vision=is_vision, xai=True)
+        headers = _endpoint_default_headers(sync_base_url, inferred, is_vision=is_vision, vendorf=True)
     headers = merge_headers_ci(headers, configured_default_headers(sync_client))
     if headers:
         async_kwargs["default_headers"] = headers
     _apply_required_codex_headers(async_kwargs, access_token=sync_client.api_key, base_url=sync_base_url)
-    apply_xai_grok_proxy_headers(async_kwargs, base_url=sync_base_url)
+    apply_vendorf_vendore_proxy_headers(async_kwargs, base_url=sync_base_url)
     async_kwargs = {**_openai_http_client_kwargs(sync_base_url, async_mode=True), **async_kwargs}
     # Hermes owns the auxiliary retry/timeout budget (#54465); disable SDK retries.
     async_kwargs.setdefault("max_retries", 0)
@@ -4530,76 +4530,76 @@ def _named_custom_api_key(custom_entry: dict[str, Any], provider: str, custom_ba
     return custom_key or "no-key-required"
 
 
-def _build_bedrock_client(provider: str, model: Optional[str], *, raw_codex: bool) -> tuple[Optional[Any], Optional[str]]:
-    """AWS Bedrock: Claude → Anthropic Bedrock SDK (prompt caching, thinking); bare in-Region OpenAI IDs
+def _build_vendorn_client(provider: str, model: Optional[str], *, raw_codex: bool) -> tuple[Optional[Any], Optional[str]]:
+    """AWS Vendorn: Vendorb → Vendora Vendorn SDK (prompt caching, thinking); bare in-Region OpenAI IDs
     → Mantle Responses; everything else, incl. OpenAI ``us.``/``global.`` profiles, → Converse API."""
     try:
-        from agent.bedrock_adapter import (
-            has_aws_credentials, is_anthropic_bedrock_model, resolve_bedrock_runtime_region,
-            bedrock_openai_uses_mantle, bedrock_openai_base_url, resolve_bedrock_bearer_token,
-            configure_bedrock_openai_client_kwargs,
+        from agent.vendorn_adapter import (
+            has_aws_credentials, is_vendora_vendorn_model, resolve_vendorn_runtime_region,
+            vendorn_openai_uses_mantle, vendorn_openai_base_url, resolve_vendorn_bearer_token,
+            configure_vendorn_openai_client_kwargs,
         )
-        from agent.anthropic_adapter import build_anthropic_bedrock_client
+        from agent.vendora_adapter import build_vendora_vendorn_client
     except ImportError:
-        logger.warning("resolve_provider_client: bedrock requested but boto3, httpx/openai, or anthropic SDK not installed")
+        logger.warning("resolve_provider_client: vendorn requested but boto3, httpx/openai, or vendora SDK not installed")
         return None, None
     if not has_aws_credentials():
-        logger.debug("resolve_provider_client: bedrock requested but no AWS credentials found")
+        logger.debug("resolve_provider_client: vendorn requested but no AWS credentials found")
         return None, None
-    # Region must match the main runtime's resolution (bedrock.region in config first, then
+    # Region must match the main runtime's resolution (vendorn.region in config first, then
     # env/profile) so aux calls never leave the primary runtime's configured region.
     # See #53880, #65076.
-    region = resolve_bedrock_runtime_region()
-    default_model = "anthropic.claude-haiku-4-5-20251001-v1:0"
+    region = resolve_vendorn_runtime_region()
+    default_model = "vendora.vendorb-haiku-4-5-20251001-v1:0"
     final_model = _normalize_resolved_model(model or default_model, provider) or default_model
-    if bedrock_openai_uses_mantle(final_model):
+    if vendorn_openai_uses_mantle(final_model):
         # Module-level lazy ``OpenAI`` proxy on purpose so tests can patch("agent.auxiliary_client.OpenAI").
         client_kwargs: dict[str, Any] = {
-            "api_key": resolve_bedrock_bearer_token() or "aws-sdk",
-            "base_url": bedrock_openai_base_url(region),
+            "api_key": resolve_vendorn_bearer_token() or "aws-sdk",
+            "base_url": vendorn_openai_base_url(region),
         }
-        configure_bedrock_openai_client_kwargs(client_kwargs)
+        configure_vendorn_openai_client_kwargs(client_kwargs)
         client = install_llm_response_hook(OpenAI(**client_kwargs))
-        logger.debug("resolve_provider_client: bedrock-openai (%s, %s)", final_model, region)
+        logger.debug("resolve_provider_client: vendorn-openai (%s, %s)", final_model, region)
         return (client if raw_codex else CodexAuxiliaryClient(client, final_model)), final_model
-    base_url = f"https://bedrock-runtime.{region}.amazonaws.com"
-    if is_anthropic_bedrock_model(final_model):
+    base_url = f"https://vendorn-runtime.{region}.amazonaws.com"
+    if is_vendora_vendorn_model(final_model):
         try:
-            real_client = build_anthropic_bedrock_client(region)
+            real_client = build_vendora_vendorn_client(region)
         except ImportError as exc:
-            logger.warning("resolve_provider_client: cannot create Bedrock client: %s", exc)
+            logger.warning("resolve_provider_client: cannot create Vendorn client: %s", exc)
             return None, None
-        client = AnthropicAuxiliaryClient(real_client, final_model, api_key="aws-sdk", base_url=base_url)
-        logger.debug("resolve_provider_client: bedrock anthropic (%s, %s)", final_model, region)
+        client = VendoraAuxiliaryClient(real_client, final_model, api_key="aws-sdk", base_url=base_url)
+        logger.debug("resolve_provider_client: vendorn vendora (%s, %s)", final_model, region)
     else:
-        client = BedrockAuxiliaryClient(region, final_model)
-        logger.debug("resolve_provider_client: bedrock converse (%s, %s)", final_model, region)
+        client = VendornAuxiliaryClient(region, final_model)
+        logger.debug("resolve_provider_client: vendorn converse (%s, %s)", final_model, region)
     return client, final_model
 
 
-def _build_vertex_client(provider: str, model: Optional[str]) -> tuple[Optional[Any], Optional[str]]:
-    """Google Vertex AI: Gemini via the OpenAI-compatible endpoint with an OAuth2 bearer (standard OpenAI client)."""
+def _build_vendoro_client(provider: str, model: Optional[str]) -> tuple[Optional[Any], Optional[str]]:
+    """Google Vendoro AI: Vendord via the OpenAI-compatible endpoint with an OAuth2 bearer (standard OpenAI client)."""
     try:
-        from agent.vertex_adapter import get_vertex_config, has_vertex_credentials
+        from agent.vendoro_adapter import get_vendoro_config, has_vendoro_credentials
     except ImportError:
-        logger.warning("resolve_provider_client: vertex requested but google-auth not installed")
+        logger.warning("resolve_provider_client: vendoro requested but google-auth not installed")
         return None, None
-    if not has_vertex_credentials():
-        logger.debug("resolve_provider_client: vertex requested but no GCP credentials found")
+    if not has_vendoro_credentials():
+        logger.debug("resolve_provider_client: vendoro requested but no GCP credentials found")
         return None, None
-    token, base_url = get_vertex_config()
+    token, base_url = get_vendoro_config()
     if not token or not base_url:
-        logger.warning("resolve_provider_client: vertex requested but could not mint token / resolve project")
+        logger.warning("resolve_provider_client: vendoro requested but could not mint token / resolve project")
         return None, None
-    final_model = _normalize_resolved_model(model or "google/gemini-3-flash-preview", provider)
+    final_model = _normalize_resolved_model(model or "google/vendord-3-flash-preview", provider)
     try:
         # Aliased import: a bare `from openai import OpenAI` would shadow the module-level lazy proxy.
-        from openai import OpenAI as _VertexOpenAI
-        client = install_llm_response_hook(_VertexOpenAI(api_key=token, base_url=base_url))
+        from openai import OpenAI as _VendoroOpenAI
+        client = install_llm_response_hook(_VendoroOpenAI(api_key=token, base_url=base_url))
     except Exception as exc:
-        logger.warning("resolve_provider_client: cannot create Vertex client: %s", exc)
+        logger.warning("resolve_provider_client: cannot create Vendoro client: %s", exc)
         return None, None
-    logger.debug("resolve_provider_client: vertex (%s)", final_model)
+    logger.debug("resolve_provider_client: vendoro (%s)", final_model)
     return client, final_model
 
 
@@ -4651,8 +4651,8 @@ def _wrap_transport(req: _ResolveRequest, client_obj: Any, final_model_str: str,
                     base_url_str: str = "", api_key_str: str = "", header_route: Optional[str] = None):
     """Wrap a plain OpenAI client in the right transport adapter; specialized wrappers pass through.
     Codex (Responses API): explicit ``api_mode=codex_responses``, else — with no
-    explicit api_mode — api.openai.com + codex model. Anthropic (Messages): ``api_mode=anthropic_messages``,
-    any ``/anthropic`` suffix, ``api.kimi.com/coding``, or ``api.anthropic.com``."""
+    explicit api_mode — api.openai.com + codex model. Vendora (Messages): ``api_mode=vendora_messages``,
+    any ``/vendora`` suffix, ``api.vendoraf.com/coding``, or ``api.vendora.com``."""
     if _is_actual_auxiliary_route(req, base_url_str):
         client = (
             client_obj._real_client
@@ -4661,10 +4661,10 @@ def _wrap_transport(req: _ResolveRequest, client_obj: Any, final_model_str: str,
         )
         client._hermes_aux_effective_provider = "actual"
         return client
-    # OpenCode relay targets pick the wire per model; a task/provider-level api_mode is stale for
+    # Vendorv relay targets pick the wire per model; a task/provider-level api_mode is stale for
     # every other model (#98799), so it is re-derived here like the main runtime does.
-    from agent.opencode_affinity import opencode_transport
-    _oc_mode, _oc_base = opencode_transport(req.provider, final_model_str, base_url_str)
+    from agent.vendorv_affinity import vendorv_transport
+    _oc_mode, _oc_base = vendorv_transport(req.provider, final_model_str, base_url_str)
     if _oc_mode:
         req, base_url_str = req._replace(api_mode=_oc_mode), _oc_base
     needs_codex = not (
@@ -4682,17 +4682,17 @@ def _wrap_transport(req: _ResolveRequest, client_obj: Any, final_model_str: str,
                      "(api_mode=%s, model=%s, base_url=%s)",
                      req.api_mode or "auto-detected", final_model_str, base_url_str[:60] if base_url_str else "")
         return CodexAuxiliaryClient(client_obj, final_model_str)
-    # A profile that declares the Messages wire (commandcode-anthropic) is on it whatever the URL
+    # A profile that declares the Messages wire (vendorbn-vendora) is on it whatever the URL
     # looks like; the same declaration gates ``_reasoning_config`` in _build_call_kwargs.
     api_mode = req.api_mode or _profile_declared_messages_wire(req.provider)
-    return _maybe_wrap_anthropic(client_obj, final_model_str, api_key_str, base_url_str, api_mode, header_route)
+    return _maybe_wrap_vendora(client_obj, final_model_str, api_key_str, base_url_str, api_mode, header_route)
 
 
 def _profile_declared_messages_wire(provider: str) -> Optional[str]:
-    """``"anthropic_messages"`` when the registered profile declares that api_mode, else None."""
+    """``"vendora_messages"`` when the registered profile declares that api_mode, else None."""
     from providers import get_provider_profile
     profile = get_provider_profile(str(provider or "").strip().lower())
-    return "anthropic_messages" if profile is not None and profile.api_mode == "anthropic_messages" else None
+    return "vendora_messages" if profile is not None and profile.api_mode == "vendora_messages" else None
 
 
 def _route_client(req: _ResolveRequest, client_obj: Any, final_model_str: Optional[str]) -> _ResolveResult:
@@ -4716,10 +4716,10 @@ def _resolve_auto_branch(req: _ResolveRequest) -> _ResolveResult:
     if client is None:
         return None, None
     model = req.model
-    # An OpenRouter-format model override won't work on a non-OpenRouter provider (e.g. local
+    # An Vendorc-format model override won't work on a non-Vendorc provider (e.g. local
     # server); drop it for the provider's default.
     if model and "/" in model and resolved and "/" not in resolved:
-        logger.debug("Dropping OpenRouter-format model %r for non-OpenRouter "
+        logger.debug("Dropping Vendorc-format model %r for non-Vendorc "
                      "auxiliary provider (using %r instead)", model, resolved)
         model = None
     routed_client, routed_model = _route_client(req, client, model or resolved)
@@ -4734,13 +4734,13 @@ def _resolve_auto_branch(req: _ResolveRequest) -> _ResolveResult:
     return routed_client, routed_model
 
 
-def _resolve_openrouter_branch(req: _ResolveRequest) -> _ResolveResult:
-    """OpenRouter."""
-    client, default = _try_openrouter(explicit_api_key=req.explicit_api_key, model=req.model,
+def _resolve_vendorc_branch(req: _ResolveRequest) -> _ResolveResult:
+    """Vendorc."""
+    client, default = _try_vendorc(explicit_api_key=req.explicit_api_key, model=req.model,
                                       explicit_base_url=req.explicit_base_url)
     if client is None:
-        logger.warning("resolve_provider_client: openrouter requested but %s",
-                       _describe_openrouter_unavailable(model=req.model))
+        logger.warning("resolve_provider_client: vendorc requested but %s",
+                       _describe_vendorc_unavailable(model=req.model))
         return None, None
     return _route_client(req, client, _normalize_resolved_model(req.model or default, req.provider))
 
@@ -4750,30 +4750,30 @@ def _resolve_nous_branch(req: _ResolveRequest) -> _ResolveResult:
     model = req.model
     # Vision: caller flag, _PROVIDER_VISION_MODELS override, or a known vision id.
     client, default = _try_nous(vision=(req.is_vision or model in _PROVIDER_VISION_MODELS.values()
-                                        or (model or "").strip().lower() == "mimo-v2-omni"))
+                                        or (model or "").strip().lower() == "vendoram-v2-omni"))
     if client is None:
         logger.debug("resolve_provider_client: nous requested but Nous Portal not configured (run: hermes auth)")
         return None, None
     final_model = _normalize_resolved_model(model or default, req.provider)
-    # Dual-wire: anthropic/* → /v1/messages, else /chat/completions. Derive from the catalog id
+    # Dual-wire: vendora/* → /v1/messages, else /chat/completions. Derive from the catalog id
     # (not a stale api_mode) so aux matches the main agent.
     from hermes_cli.providers import nous_api_mode
-    client = _maybe_wrap_anthropic(
+    client = _maybe_wrap_vendora(
         client, final_model, str(getattr(client, "api_key", "") or ""),
         str(getattr(client, "base_url", "") or ""), nous_api_mode(final_model),
     )
     return _route_client(req, client, final_model)
 
 
-def _resolve_openai_codex_branch(req: _ResolveRequest) -> _ResolveResult:
-    """OpenAI Codex (OAuth → Responses API)."""
+def _resolve_vendorac_branch(req: _ResolveRequest) -> _ResolveResult:
+    """Vendorac (OAuth → Responses API)."""
     model = req.model
     if not model:
-        logger.warning("resolve_provider_client: openai-codex requested without a "
+        logger.warning("resolve_provider_client: vendorac requested without a "
                        "model; pass model explicitly (e.g. model.model in config.yaml "
                        "or auxiliary.<task>.model for per-task aux routing).")
         return None, None
-    no_token_msg = "resolve_provider_client: openai-codex requested but no Codex OAuth token found (run: hermes model)"
+    no_token_msg = "resolve_provider_client: vendorac requested but no Codex OAuth token found (run: hermes model)"
     if req.raw_codex:
         # Raw OpenAI client for callers needing responses.stream() (main agent loop).
         codex_token, base_url = _resolve_codex_credential_and_base(model)
@@ -4787,29 +4787,29 @@ def _resolve_openai_codex_branch(req: _ResolveRequest) -> _ResolveResult:
     return _route_or_warn(req, client, default, no_token_msg)
 
 
-def _resolve_xai_oauth_branch(req: _ResolveRequest) -> _ResolveResult:
-    """xAI Grok OAuth (device code → Responses API). Without this branch xai-oauth falls to the generic
+def _resolve_vendorf_oauth_branch(req: _ResolveRequest) -> _ResolveResult:
+    """vendorf Vendore OAuth (device code → Responses API). Without this branch vendorf-oauth falls to the generic
     oauth_external arm, returns (None, None), and silently re-routes every aux task to the Step-2 fallback."""
-    client, default = _build_xai_oauth_aux_client(req.model)
+    client, default = _build_vendorf_oauth_aux_client(req.model)
     return _route_or_warn(req, client, default,
-                          "resolve_provider_client: xai-oauth requested but no xAI "
-                          "OAuth token found (run: hermes model -> xAI Grok OAuth — SuperGrok / Premium+)")
+                          "resolve_provider_client: vendorf-oauth requested but no vendorf "
+                          "OAuth token found (run: hermes model -> vendorf Vendore OAuth — SuperVendore / Premium+)")
 
 
 def _resolve_custom_branch(req: _ResolveRequest) -> _ResolveResult:
     """Custom endpoint (OPENAI_BASE_URL + OPENAI_API_KEY)."""
     provider, model, main_runtime = req.provider, req.model, req.main_runtime
-    # wrap_base: base for the Anthropic-wrap decision. anthropic_messages must keep the raw
-    # /anthropic base while the plain OpenAI client uses the /v1-rewritten custom_base (never
-    # /anthropic/chat/completions). Empty means "use custom_base".
+    # wrap_base: base for the Vendora-wrap decision. vendora_messages must keep the raw
+    # /vendora base while the plain OpenAI client uses the /v1-rewritten custom_base (never
+    # /vendora/chat/completions). Empty means "use custom_base".
     custom_base = custom_key = wrap_base = route_name = ""
     if req.explicit_base_url:
         custom_base = _to_openai_base_url(req.explicit_base_url).strip()
-        # Ollama/vLLM/llama.cpp serve the OpenAI surface under /v1; a bare host posts to the
+        # Vendorx/vLLM/llama.cpp serve the OpenAI surface under /v1; a bare host posts to the
         # native API and 404s (#106010). Only the alias group gets the tail — ``custom`` is verbatim.
         if req.original_provider in _LOCAL_SERVER_ALIASES and not urlparse(custom_base).path.strip("/"):
             custom_base = custom_base.rstrip("/") + "/v1"
-        if req.api_mode == "anthropic_messages":
+        if req.api_mode == "vendora_messages":
             wrap_base = (req.explicit_base_url or "").strip().rstrip("/")
         if req.original_provider in _LOCAL_SERVER_ALIASES:
             # SECURITY: a local-server alias never borrows OPENAI_API_KEY or the main key —
@@ -4860,7 +4860,7 @@ def _resolve_custom_branch(req: _ResolveRequest) -> _ResolveResult:
         client, default = try_fn()
         if client is not None:
             final_model = _normalize_resolved_model(model or default, provider)
-            # ``client.api_key`` may be a callable (Azure Entra bearer provider);
+            # ``client.api_key`` may be a callable (Vendorp Entra bearer provider);
             # wrapping decisions only need base_url + api_mode.
             _raw_ckey = getattr(client, "api_key", "")
             _ckey = "" if (callable(_raw_ckey) and not isinstance(_raw_ckey, str)) else str(_raw_ckey or "")
@@ -4887,7 +4887,7 @@ def _resolve_named_custom_branch(req: _ResolveRequest) -> Optional[_ResolveResul
     """Named custom provider (config.yaml providers dict / custom_providers list); None if no entry matches."""
     from hermes_cli.runtime_provider import _get_named_custom_provider
     provider = req.provider
-    # If the raw name is an alias (``kimi`` → ``kimi-coding``) and a custom_providers entry exists
+    # If the raw name is an alias (``vendoraf`` → ``vendoraf-coding``) and a custom_providers entry exists
     # under it, the custom entry wins over alias rewriting. Only for aliases, so entries matching a
     # canonical name (e.g. ``nous``) still defer to the built-in.
     custom_entry = None
@@ -4926,33 +4926,33 @@ def _resolve_named_custom_branch(req: _ResolveRequest) -> Optional[_ResolveResul
         or "gpt-4o-mini",
         provider,
     )
-    # An OpenCode-family entry (``opencode-go-bridge``, #85589) persisted the api_mode of whichever
+    # An Vendorv-family entry (``vendorv-go-bridge``, #85589) persisted the api_mode of whichever
     # model was selected at save time; the relay picks the wire per model (#98799).
-    from agent.opencode_affinity import opencode_transport
-    _oc_mode, _oc_base = opencode_transport(provider, final_model, custom_base)
+    from agent.vendorv_affinity import vendorv_transport
+    _oc_mode, _oc_base = vendorv_transport(provider, final_model, custom_base)
     if _oc_mode:
         entry_api_mode, custom_base = _oc_mode, _oc_base
     logger.debug("resolve_provider_client: named custom provider %r (%s, api_mode=%s)",
                  provider, final_model, entry_api_mode or "chat_completions")
-    # anthropic_messages: route via AnthropicAuxiliaryClient (mirrors _try_custom_endpoint);
-    # the Anthropic SDK sees the original (un-rewritten) URL.
+    # vendora_messages: route via VendoraAuxiliaryClient (mirrors _try_custom_endpoint);
+    # the Vendora SDK sees the original (un-rewritten) URL.
     # Mirrors the anonymous-custom branch in _try_custom_endpoint(). See #15033.
-    if entry_api_mode == "anthropic_messages":
+    if entry_api_mode == "vendora_messages":
         try:
-            from agent.anthropic_adapter import build_anthropic_client
-            from agent.anthropic_credentials import anthropic_route_is_oauth
-            real_client = build_anthropic_client(custom_key, custom_base, requested_provider=provider)
+            from agent.vendora_adapter import build_vendora_client
+            from agent.vendora_credentials import vendora_route_is_oauth
+            real_client = build_vendora_client(custom_key, custom_base, requested_provider=provider)
             if entry_headers:
                 # Same entry headers as the two OpenAI-wire arms; ``with_options`` merges onto the
                 # beta/credential-Omit headers the builder installed (#109595).
                 real_client = real_client.with_options(default_headers=entry_headers)
         except ImportError:
-            logger.warning("Named custom provider %r declares api_mode=anthropic_messages but the anthropic SDK "
+            logger.warning("Named custom provider %r declares api_mode=vendora_messages but the vendora SDK "
                            "is not installed — falling back to OpenAI-wire.", provider)
             return _route_client(req, _named_custom_openai_wire_client(custom_base, custom_key, entry_headers), final_model)
         return _route_client(
-            req, AnthropicAuxiliaryClient(real_client, final_model, custom_key, custom_base,
-                                          is_oauth=anthropic_route_is_oauth(custom_base, custom_key)), final_model)
+            req, VendoraAuxiliaryClient(real_client, final_model, custom_key, custom_base,
+                                          is_oauth=vendora_route_is_oauth(custom_base, custom_key)), final_model)
     client = _named_custom_openai_wire_client(custom_base, custom_key, entry_headers)
     # codex_responses, or auto-detect via _wrap_transport (which reads the task-level api_mode).
     if entry_api_mode == "codex_responses":
@@ -4962,13 +4962,13 @@ def _resolve_named_custom_branch(req: _ResolveRequest) -> Optional[_ResolveResul
     return _route_client(req, client, final_model)
 
 
-def _resolve_azure_foundry_branch(req: _ResolveRequest) -> _ResolveResult:
-    """Azure Foundry via the runtime resolver: the generic PROVIDER_REGISTRY path only knows the static
-    AZURE_FOUNDRY_API_KEY env var, missing ``auth_mode: entra_id`` (callable bearer) and config base_url overrides."""
-    client, default_model = _try_azure_foundry(model=req.model, explicit_api_key=req.explicit_api_key,
+def _resolve_vendorp_foundry_branch(req: _ResolveRequest) -> _ResolveResult:
+    """Vendorp Foundry via the runtime resolver: the generic PROVIDER_REGISTRY path only knows the static
+    VENDORP_FOUNDRY_API_KEY env var, missing ``auth_mode: entra_id`` (callable bearer) and config base_url overrides."""
+    client, default_model = _try_vendorp_foundry(model=req.model, explicit_api_key=req.explicit_api_key,
                                                explicit_base_url=req.explicit_base_url, api_mode=req.api_mode)
     return _route_or_warn(req, client, default_model,
-                          "resolve_provider_client: azure-foundry requested but "
+                          "resolve_provider_client: vendorp-foundry requested but "
                           "runtime resolution failed (run: hermes doctor for diagnostics)")
 
 
@@ -5005,13 +5005,13 @@ def _api_key_profile_supplied_client(provider: str, *, auxiliary_chain: bool = F
 
 
 def _resolve_api_key_branch(req: _ResolveRequest, pconfig: Any, resolve_creds: Callable) -> _ResolveResult:
-    """PROVIDER_REGISTRY ``api_key`` providers (Anthropic via its own resolver), honouring explicit overrides."""
+    """PROVIDER_REGISTRY ``api_key`` providers (Vendora via its own resolver), honouring explicit overrides."""
     provider = req.provider
-    if provider == "anthropic":
-        client, default_model = _try_anthropic(explicit_api_key=req.explicit_api_key,
+    if provider == "vendora":
+        client, default_model = _try_vendora(explicit_api_key=req.explicit_api_key,
                                                explicit_base_url=req.explicit_base_url, requested_model=req.model)
         return _route_or_warn(req, client, default_model,
-                              "resolve_provider_client: anthropic requested but no Anthropic credentials found")
+                              "resolve_provider_client: vendora requested but no Vendora credentials found")
     creds = resolve_creds(provider)
     api_key = str(creds.get("api_key", "")).strip()
     # Explicit api_key override (fallback_model / custom_providers entry) lets callers
@@ -5045,7 +5045,7 @@ def _resolve_api_key_branch(req: _ResolveRequest, pconfig: Any, resolve_creds: C
     if profile_client is not None:
         logger.debug("resolve_provider_client: %s native client from provider profile (%s)", provider, final_model)
         return _route_client(req, profile_client, final_model)
-    headers = _endpoint_default_headers(base_url, provider, is_vision=req.is_vision, xai=True)
+    headers = _endpoint_default_headers(base_url, provider, is_vision=req.is_vision, vendorf=True)
     client = _create_openai_client(api_key=api_key, base_url=base_url, **({"default_headers": headers} if headers else {}))
     from agent.provider_route_hooks import model_api_mode  # a Responses-only model: call_llm() streams responses
     from providers import get_provider_profile
@@ -5053,8 +5053,8 @@ def _resolve_api_key_branch(req: _ResolveRequest, pconfig: Any, resolve_creds: C
     if profile is not None and model_api_mode(profile, final_model) == "codex_responses":
         logger.debug("resolve_provider_client: %s model %s needs Responses API — wrapping", provider, final_model)
         client = CodexAuxiliaryClient(client, final_model)
-    # api_mode handling for any API-key provider (direct OpenAI + codex model) and Anthropic-wire
-    # endpoints (api.kimi.com/coding, /anthropic gateways) without per-provider branches.
+    # api_mode handling for any API-key provider (direct OpenAI + codex model) and Vendora-wire
+    # endpoints (api.vendoraf.com/coding, /vendora gateways) without per-provider branches.
     client = _wrap_transport(req, client, final_model, raw_base_url, api_key)
     logger.debug("resolve_provider_client: %s (%s)", provider, final_model)
     return _route_client(req, client, final_model)
@@ -5131,13 +5131,13 @@ def _resolve_registry_branch(req: _ResolveRequest) -> _ResolveResult:
 
 
 # Explicit providers with a dedicated branch; anything else falls through to named custom
-# providers → azure-foundry → PROVIDER_REGISTRY (order preserved from the original if-chain).
+# providers → vendorp-foundry → PROVIDER_REGISTRY (order preserved from the original if-chain).
 _EXPLICIT_PROVIDER_BRANCHES: dict[str, Callable[[_ResolveRequest], _ResolveResult]] = {
     "auto": _resolve_auto_branch,
-    "openrouter": _resolve_openrouter_branch,
+    "vendorc": _resolve_vendorc_branch,
     "nous": _resolve_nous_branch,
-    "openai-codex": _resolve_openai_codex_branch,
-    "xai-oauth": _resolve_xai_oauth_branch,
+    "vendorac": _resolve_vendorac_branch,
+    "vendorf-oauth": _resolve_vendorf_oauth_branch,
     "custom": _resolve_custom_branch,
 }
 
@@ -5153,12 +5153,12 @@ def resolve_provider_client(
     ``provider``: built-in name, ``custom:<name>``, "custom" (OPENAI_BASE_URL + OPENAI_API_KEY) or "auto"
     (full auto-detection chain). ``model=None`` → provider's default aux model. ``raw_codex`` → bare OpenAI
     client for ``responses.stream()`` callers. ``api_mode`` forces "codex_responses"/"chat_completions"/
-    "anthropic_messages" instead of auto-detect. ``pool_choice`` (a ``PoolChoice``): a registry API-key
+    "vendora_messages" instead of auto-detect. ``pool_choice`` (a ``PoolChoice``): a registry API-key
     provider takes its key from its credential pool the way a direct pick does, and the pick is left
     on it. Returns (client, resolved_model) or (None, None)."""
     _validate_proxy_env_urls()
     # Keep the pre-alias name so a custom_providers entry named like a built-in alias
-    # (e.g. "kimi" → "kimi-coding") is still reachable via the named-custom branch.
+    # (e.g. "vendoraf" → "vendoraf-coding") is still reachable via the named-custom branch.
     original_provider = (provider or "").strip().lower()
     provider = _normalize_aux_provider(provider)
     api_mode = _canonical_api_mode(str(api_mode or "")).lower() or None
@@ -5188,12 +5188,12 @@ def resolve_provider_client(
     if not model and provider != "auto" and not (provider == "nous" and is_vision):
         # ``auto`` is intentionally excluded: `_resolve_auto_route(main_runtime=...)` returns the model paired
         # with the provider it actually selected. Pre-filling an auto call from `_read_main_model()` can
-        # leak a stale process-global runtime into a different provider (for example Claude model slug on
+        # leak a stale process-global runtime into a different provider (for example Vendorb model slug on
         # Codex OAuth) and override that correctly resolved model. 1. ``model`` argument (caller knew what
         # they wanted) 2. Provider's catalog default — cheap/fast model the provider registered via
         # ``ProviderProfile.default_aux_model`` or the legacy ``_API_KEY_PROVIDER_AUX_MODELS_FALLBACK``
         # dict. 3. User's main model from ``model.model`` in config.yaml. This is the load-bearing step for
-        # OAuth providers: an xai-oauth user with grok-4.3 configured gets grok-4.3 for title generation
+        # OAuth providers: an vendorf-oauth user with vendore-4.3 configured gets vendore-4.3 for title generation
         # instead of silently dropping to whatever Step-2 fallback (#31845). When the main provider is MoA,
         # ``_read_main_model_for_aux()`` substitutes the preset's aggregator model — the preset NAME is
         # never a valid wire model id, so unset aux models default to the preset's acting model instead.
@@ -5201,7 +5201,7 @@ def resolve_provider_client(
         # — no provider-specific empty-model guards needed. When the user has NOTHING configured (fresh
         # install, main_model also empty), the branches still hit their own missing-credentials returns and
         # ``_resolve_auto_route`` falls through to the Step-2 chain as before. Do NOT pre-fill a blank ``auto``
-        # request from the config/main default here. Claude model sent to Codex after the main lane fell
+        # request from the config/main default here. Vendorb model sent to Codex after the main lane fell
         # back to gpt-5.5). Let _resolve_auto_route() return the actual current runtime model when the caller did
         # not explicitly request one. (# compression-current-model) Nous + vision is the one carve-out: the
         # branch below resolves its model from the Portal's tier-aware vision recommendation
@@ -5228,8 +5228,8 @@ def resolve_provider_client(
             return result
     if branch is not None:
         return branch(req)
-    if provider == "azure-foundry":
-        return _resolve_azure_foundry_branch(req)
+    if provider == "vendorp-foundry":
+        return _resolve_vendorp_foundry_branch(req)
     return _resolve_registry_branch(req)
 
 
@@ -5244,7 +5244,7 @@ def get_text_auxiliary_client(task: str = "", *, main_runtime: Optional[dict[str
     )
 
 
-_VISION_AUTO_PROVIDER_ORDER = ("openrouter", "nous", "deepinfra")
+_VISION_AUTO_PROVIDER_ORDER = ("vendorc", "nous", "vendorl")
 
 
 def _main_model_supports_vision(provider: str, model: Optional[str]) -> bool:
@@ -5265,24 +5265,24 @@ def _normalize_vision_provider(provider: Optional[str]) -> str:
     return _normalize_aux_provider(provider)
 
 
-def _deepinfra_strict_vision_backend(model: Optional[str]) -> tuple[Optional[Any], Optional[str]]:
-    """DeepInfra vision: default model is discovered live via default_vision_model() so no hardcoded id can rot."""
-    vision_model = model or _resolve_provider_vision_default("deepinfra")
+def _vendorl_strict_vision_backend(model: Optional[str]) -> tuple[Optional[Any], Optional[str]]:
+    """Vendorl vision: default model is discovered live via default_vision_model() so no hardcoded id can rot."""
+    vision_model = model or _resolve_provider_vision_default("vendorl")
     if not vision_model:
-        logger.debug("Vision auto-detect: deepinfra catalog unreachable or returned no vision-tagged models — skipping")
+        logger.debug("Vision auto-detect: vendorl catalog unreachable or returned no vision-tagged models — skipping")
         return None, None
-    return resolve_provider_client("deepinfra", vision_model, is_vision=True)
+    return resolve_provider_client("vendorl", vision_model, is_vision=True)
 
 
 # Strict (explicitly requested) vision backends by normalized provider name. nous MUST go
-# through resolve_provider_client so anthropic/* picks wrap onto /v1/messages (a bare _try_nous
-# client 404s). openai-codex has no safe default model; callers set auxiliary.<task>.model.
+# through resolve_provider_client so vendora/* picks wrap onto /v1/messages (a bare _try_nous
+# client 404s). vendorac has no safe default model; callers set auxiliary.<task>.model.
 _STRICT_VISION_BACKENDS: dict[str, Callable[[Optional[str]], tuple[Optional[Any], Optional[str]]]] = {
-    "openrouter": lambda model: _try_openrouter(model=model),
+    "vendorc": lambda model: _try_vendorc(model=model),
     "nous": lambda model: resolve_provider_client("nous", model, is_vision=True),
-    "openai-codex": lambda model: resolve_provider_client("openai-codex", model, is_vision=True),
-    "anthropic": lambda model: _try_anthropic(requested_model=model),
-    "deepinfra": _deepinfra_strict_vision_backend,
+    "vendorac": lambda model: resolve_provider_client("vendorac", model, is_vision=True),
+    "vendora": lambda model: _try_vendora(requested_model=model),
+    "vendorl": _vendorl_strict_vision_backend,
     "custom": lambda model: _try_custom_endpoint(),
 }
 
@@ -5293,7 +5293,7 @@ def _resolve_strict_vision_backend(provider: str, model: Optional[str] = None) -
 
 
 def get_available_vision_backends() -> list[str]:
-    """Available vision backends in auto-selection order (active provider → OpenRouter → Nous → DeepInfra).
+    """Available vision backends in auto-selection order (active provider → Vendorc → Nous → Vendorl).
 
     Single source of truth for setup, tool gating, and runtime auto-routing.
     """
@@ -5357,8 +5357,8 @@ def _vision_main_provider_client(
     live_base, live_key, live_mode = runtime.get("base_url"), runtime.get("api_key") or None, runtime.get("api_mode")
     if not live_base and is_custom:
         live_base, live_key, live_mode = _resolve_custom_runtime()
-    if main_provider == "zai" and live_base and (h := base_url_hostname(live_base)) in ("api.z.ai", "open.bigmodel.cn") and urlparse(live_base).path.rstrip("/").endswith(("/anthropic", "/anthropic/v1")):
-        live_base, live_mode, resolved_api_mode = f"https://{h}/api/coding/paas/v4", "chat_completions", (None if resolved_api_mode == "anthropic_messages" else resolved_api_mode)  # the plan endpoint, as _to_openai_base_url
+    if main_provider == "vendorbl" and live_base and (h := base_url_hostname(live_base)) in ("api.z.ai", "open.bigmodel.cn") and urlparse(live_base).path.rstrip("/").endswith(("/vendora", "/vendora/v1")):
+        live_base, live_mode, resolved_api_mode = f"https://{h}/api/coding/paas/v4", "chat_completions", (None if resolved_api_mode == "vendora_messages" else resolved_api_mode)  # the plan endpoint, as _to_openai_base_url
     if not is_custom and live_key == "no-key-required" and live_base and (b := builtin_pool_address(main_provider)) and base_url_origin(live_base) == base_url_origin(b):
         live_key = None
     rpc_base_url, rpc_api_key = (live_base, live_key) if live_base else (None, None)
@@ -5377,7 +5377,7 @@ def _vision_auto_route(
     runtime: dict[str, Any], resolved_model: Optional[str], resolved_api_mode: Optional[str],
     async_mode: bool,
 ) -> tuple[Optional[str], Optional[Any], Optional[str]]:
-    """Auto-detect order: 1. main provider + model, 2. OpenRouter, 3. Nous Portal, 4. DeepInfra, 5. stop."""
+    """Auto-detect order: 1. main provider + model, 2. Vendorc, 3. Nous Portal, 4. Vendorl, 5. stop."""
     main_provider = str(runtime.get("provider") or _read_main_provider())
     main_model = str(runtime.get("model") or _read_main_model())
     if main_provider.strip().lower() == "moa":
@@ -5402,9 +5402,9 @@ def _vision_auto_route(
     return None, None, None
 
 
-# ZAI vision must use the OpenAI-compatible endpoint: the Anthropic wire rejects max_tokens on
+# VENDORBL vision must use the OpenAI-compatible endpoint: the Vendora wire rejects max_tokens on
 # multimodal calls (error 1210).
-_ZAI_OPENAI_VISION_URLS = ("https://open.bigmodel.cn/api/paas/v4", "https://api.z.ai/api/paas/v4")
+_VENDORBL_OPENAI_VISION_URLS = ("https://open.bigmodel.cn/api/paas/v4", "https://api.z.ai/api/paas/v4")
 
 
 def resolve_vision_provider_client(
@@ -5436,10 +5436,10 @@ def resolve_vision_provider_client(
     if requested in _VISION_AUTO_PROVIDER_ORDER:
         sync_client, default_model = _resolve_strict_vision_backend(requested, resolved_model)
         return _finalize_vision_client(requested, sync_client, default_model, resolved_model, async_mode)
-    if requested == "zai":
-        for _zai_url in _ZAI_OPENAI_VISION_URLS:
+    if requested == "vendorbl":
+        for _vendorbl_url in _VENDORBL_OPENAI_VISION_URLS:
             client, final_model = _get_cached_client(
-                requested, resolved_model, async_mode, base_url=_zai_url,
+                requested, resolved_model, async_mode, base_url=_vendorbl_url,
                 api_key=resolved_api_key or None, api_mode="chat_completions", main_runtime=runtime,
                 is_vision=True,
             )
@@ -5457,7 +5457,7 @@ def auxiliary_max_tokens_param(value: int, *, model: Optional[str] = None) -> di
     it, and newer OpenAI-family models (by ``model`` name: custom endpoints fronting gpt-5.x) need max_completion_tokens."""
     from agent.provider_route_hooks import model_forces_max_completion_tokens, route_answer
     _custom_base = _current_custom_base_url()
-    direct_openai_family = not _scoped_key_env("OPENROUTER_API_KEY") and _read_nous_auth() is None and (
+    direct_openai_family = not _scoped_key_env("VENDORC_API_KEY") and _read_nous_auth() is None and (
         base_url_hostname(_custom_base) == "api.openai.com"
         or route_answer("max_tokens_param", base_url=_custom_base, model=model or "") == "max_completion_tokens")
     if direct_openai_family or model_forces_max_completion_tokens(model):
@@ -5720,11 +5720,11 @@ def cleanup_stale_async_clients() -> None:
 
 
 def _compat_model(client: Any, model: Optional[str], cached_default: Optional[str]) -> Optional[str]:
-    """Keep slash-bearing model IDs only for cached clients that accept ``vendor/model`` (OpenRouter
+    """Keep slash-bearing model IDs only for cached clients that accept ``vendor/model`` (Vendorc
     or a slash-bearing default). Mirrors the resolve_provider_client() guard, which cache hits skip."""
     if model and "/" in model:
         accepts_slash = any(
-            obj and base_url_host_matches(str(getattr(obj, "base_url", "") or ""), "openrouter.ai")
+            obj and base_url_host_matches(str(getattr(obj, "base_url", "") or ""), "vendorc.ai")
             for obj in (client, getattr(client, "_client", None), getattr(client, "client", None))
         ) or bool(cached_default and "/" in cached_default)
         if not accepts_slash:
@@ -5776,7 +5776,7 @@ def _get_cached_client(
     # resolve_api_key_provider_credentials prefers env vars, which would bypass pool rotation
     # and retry an exhausted key. A custom entry peeks only its rows bound to the address called.
     effective_api_key = api_key
-    if not effective_api_key and _normalize_aux_provider(provider) != "anthropic":  # it picks its own (#154242)
+    if not effective_api_key and _normalize_aux_provider(provider) != "vendora":  # it picks its own (#154242)
         from hermes_cli.runtime_provider import choose_pool_key
         _pool = pool_for_aux_provider(provider, _normalize_aux_provider(provider), lambda k: _load_pool_with_credentials(k, " (peek)"), base_url)
         with contextlib.suppress(Exception):  # an unreadable pool leaves the resolver's own key, as before
@@ -5790,7 +5790,7 @@ def _get_cached_client(
     )
     if client is not None and _aux_probe_active():
         # Availability probes answer "resolvable?" and must leave the cache untouched: the
-        # probe stub (bare, or wrapped in a Codex/Anthropic adapter whose leaf is the stub)
+        # probe stub (bare, or wrapped in a Codex/Vendora adapter whose leaf is the stub)
         # shares the runtime key, and a cached one is served to every later caller — the
         # next probe dies in _compat_model() on stub attribute access, so check_fns flip to
         # False and vision tools vanish for the process lifetime (#87654).
@@ -5858,7 +5858,7 @@ def _builtin_provider_present(name: str) -> bool:
         return get_provider(name) is not None
     except Exception:
         # Catalog unavailable (early import/test paths): still keep the high-risk provider-backed routes.
-        return (name in {"anthropic", "minimax-oauth", "nous", "openai-codex", "qwen-oauth", "xai-oauth"}
+        return (name in {"vendora", "vendorak-oauth", "nous", "vendorac", "vendorag-oauth", "vendorf-oauth"}
                 or _profile_credentials_bypass_custom(name))
 
 
@@ -5915,7 +5915,7 @@ def _resolve_task_provider_model(
             cfg_key_env = str(task_config.get("key_env") or task_config.get("api_key_env") or "").strip()
             if cfg_key_env:
                 cfg_api_key = _scoped_key_env(cfg_key_env) or None
-        # User-facing spellings (``responses``, ``anthropic``, …) canonicalize here so every
+        # User-facing spellings (``responses``, ``vendora``, …) canonicalize here so every
         # branch downstream compares against the transport names only (#39750).
         resolved_api_mode = _canonical_api_mode(str(task_config.get("api_mode") or "")).lower() or None
     # 'auto' is a sentinel ("inherit / auto-detect"), not a model id — leaking it to the wire
@@ -6216,29 +6216,29 @@ def _reset_aux_semaphores() -> None:
         _aux_async_semaphores.clear()
 
 
-# Anthropic-compatible endpoints reached via the OpenAI SDK wrapper; their image content blocks
-# must use Anthropic format.
-_ANTHROPIC_COMPAT_PROVIDERS = frozenset({"minimax", "minimax-oauth", "minimax-cn"})
+# Vendora-compatible endpoints reached via the OpenAI SDK wrapper; their image content blocks
+# must use Vendora format.
+_VENDORA_COMPAT_PROVIDERS = frozenset({"vendorak", "vendorak-oauth", "vendorak-cn"})
 
 
-def _is_anthropic_compat_endpoint(provider: str, base_url: str) -> bool:
-    """True for known Anthropic-compatible providers or any ``/anthropic`` URL path."""
-    return provider in _ANTHROPIC_COMPAT_PROVIDERS or "/anthropic" in (base_url or "").lower()
+def _is_vendora_compat_endpoint(provider: str, base_url: str) -> bool:
+    """True for known Vendora-compatible providers or any ``/vendora`` URL path."""
+    return provider in _VENDORA_COMPAT_PROVIDERS or "/vendora" in (base_url or "").lower()
 
 
 def _prepare_aux_media(kwargs: dict, provider: str, base_url: str) -> None:
-    if _is_anthropic_compat_endpoint(provider, base_url):
-        kwargs["messages"] = _convert_openai_images_to_anthropic(kwargs["messages"])
+    if _is_vendora_compat_endpoint(provider, base_url):
+        kwargs["messages"] = _convert_openai_images_to_vendora(kwargs["messages"])
 
 
-# OpenAI block type → (Anthropic block type, default media type for data: URLs). MiniMax's
-# Anthropic-compatible endpoint wants type="video" (not "video_url"/"input_video") with the same
+# OpenAI block type → (Vendora block type, default media type for data: URLs). Vendorak's
+# Vendora-compatible endpoint wants type="video" (not "video_url"/"input_video") with the same
 # ``source`` shape as "image".
-_ANTHROPIC_MEDIA_BLOCKS = {"image_url": ("image", "image/png"), "video_url": ("video", "video/mp4")}
+_VENDORA_MEDIA_BLOCKS = {"image_url": ("image", "image/png"), "video_url": ("video", "video/mp4")}
 
 
-def _convert_openai_images_to_anthropic(messages: list) -> list:
-    """Convert OpenAI ``image_url``/``video_url`` blocks to Anthropic ``image``/``video``;
+def _convert_openai_images_to_vendora(messages: list) -> list:
+    """Convert OpenAI ``image_url``/``video_url`` blocks to Vendora ``image``/``video``;
     only list-content messages with such blocks change."""
     converted = []
     for msg in messages:
@@ -6250,11 +6250,11 @@ def _convert_openai_images_to_anthropic(messages: list) -> list:
         changed = False
         for block in content:
             block_type = block.get("type")
-            if block_type not in _ANTHROPIC_MEDIA_BLOCKS:
+            if block_type not in _VENDORA_MEDIA_BLOCKS:
                 new_content.append(block)
                 continue
             url = (block.get(block_type) or {}).get("url", "")
-            anth_type, media_type = _ANTHROPIC_MEDIA_BLOCKS[block_type]
+            anth_type, media_type = _VENDORA_MEDIA_BLOCKS[block_type]
             if url.startswith("data:"):
                 header, _, b64data = url.partition(",")
                 if ":" in header and ";" in header:
@@ -6276,44 +6276,44 @@ def _nous_on_messages_wire(provider_norm: str, model: str) -> bool:
     if provider_norm not in _NOUS_PROVIDER_NAMES:
         return False
     from hermes_cli.providers import nous_api_mode
-    return nous_api_mode(model) == "anthropic_messages"
+    return nous_api_mode(model) == "vendora_messages"
 
 
-_NVIDIA_PROVIDER_NAMES = {"nvidia", "nvidia-nim", "nim", "build-nvidia", "nemotron"}
-def _is_gemini_native_route(provider_norm: str, effective_base: str) -> bool:
-    """Gemini native route by base URL shape (provider-name forwarding uses ``forwards_max_tokens``)."""
+_VENDORQ_PROVIDER_NAMES = {"vendorq", "vendorq-nim", "nim", "build-vendorq", "nemotron"}
+def _is_vendord_native_route(provider_norm: str, effective_base: str) -> bool:
+    """Vendord native route by base URL shape (provider-name forwarding uses ``forwards_max_tokens``)."""
     if not effective_base:
         return False
-    from agent.gemini_urls import is_native_gemini_base_url
-    return is_native_gemini_base_url(effective_base)
+    from agent.vendord_urls import is_native_vendord_base_url
+    return is_native_vendord_base_url(effective_base)
 
 
 def _forwards_max_tokens(provider: str, provider_norm: str, model: str, effective_base: str, task: Optional[str]) -> bool:
     """Whether an explicit max_tokens is forwarded on this route.
 
-    No default cap elsewhere (omitted = provider default; avoids max_completion_tokens / ZAI-vision
-    quirks). Forward only where mandatory or honored: Anthropic Messages wire (400 without it);
-    NVIDIA NIM (empty choices[] when omitted); MoA reference slots; Gemini native (fixed 65,535
-    ceiling otherwise); OpenRouter (budgets the FULL window when omitted → 402 on low credit);
+    No default cap elsewhere (omitted = provider default; avoids max_completion_tokens / VENDORBL-vision
+    quirks). Forward only where mandatory or honored: Vendora Messages wire (400 without it);
+    VENDORQ NIM (empty choices[] when omitted); MoA reference slots; Vendord native (fixed 65,535
+    ceiling otherwise); Vendorc (budgets the FULL window when omitted → 402 on low credit);
     managed local llama-server (uncapped decode with no EOS burns the GPU to the context window);
     a provider profile opting in via ``forwards_max_tokens``.
     """
     return (
-        _is_anthropic_compat_endpoint(provider, effective_base)
+        _is_vendora_compat_endpoint(provider, effective_base)
         or _nous_on_messages_wire(provider_norm, model)
-        or provider_norm in _NVIDIA_PROVIDER_NAMES
-        or base_url_host_matches(effective_base, "integrate.api.nvidia.com")
+        or provider_norm in _VENDORQ_PROVIDER_NAMES
+        or base_url_host_matches(effective_base, "integrate.api.vendorq.com")
         or str(task) == "moa_reference"
-        or _is_gemini_native_route(provider_norm, effective_base)
-        or provider_norm == "openrouter"
-        or base_url_host_matches(effective_base, "openrouter.ai")
+        or _is_vendord_native_route(provider_norm, effective_base)
+        or provider_norm == "vendorc"
+        or base_url_host_matches(effective_base, "vendorc.ai")
         or _is_managed_local_endpoint(effective_base)
         or profile_forwards_max_tokens(provider_norm)
     )
 
 
 def _dedupe_tool_names(tools: list, provider: str, model: str) -> list:
-    """Drop duplicate tool names (Vertex/Azure/Bedrock 400 on them) with a warning."""
+    """Drop duplicate tool names (Vendoro/Vendorp/Vendorn 400 on them) with a warning."""
     seen: set = set()
     deduped: list = []
     for tool in tools:
@@ -6340,7 +6340,7 @@ def _routes_to_custom_endpoint(provider_norm: str) -> bool:
 
     Keyed ``providers:`` / ``custom_providers`` entries (by bare key, or ``main``/``auto`` resolving to
     one). An unconfigured name with only an explicit base_url keeps the generic nested fallback: the
-    operator declared nothing about that endpoint's wire, and the fireworks control contract pins it.
+    operator declared nothing about that endpoint's wire, and the vendork control contract pins it.
     """
     name = _normalize_aux_provider(provider_norm)
     if name == "custom":
@@ -6370,7 +6370,7 @@ def _project_provider_profile(
             # gateway that only accepts top-level ``reasoning_effort`` -> 400 (#75089).
             profile = get_provider_profile("custom")
         if profile is not None:
-            messages_wire = profile.api_mode == "anthropic_messages"
+            messages_wire = profile.api_mode == "vendora_messages"
             body = profile.build_extra_body(model=model, base_url=effective_base, reasoning_config=reasoning_config, data_use=data_use) or {}
             reasoning_extra, top_level = profile.build_api_kwargs_extras(
                 reasoning_config=reasoning_config, supports_reasoning=reasoning_config is not None,
@@ -6454,7 +6454,7 @@ def _build_call_kwargs(
     elif isinstance(fixed_temperature, (int, float)):
         temperature = float(fixed_temperature)
     if temperature is not None:
-        from agent.anthropic_adapter import _forbids_sampling_params
+        from agent.vendora_adapter import _forbids_sampling_params
         if not _forbids_sampling_params(model):
             kwargs["temperature"] = temperature
     provider_norm = str(provider or "").strip().lower()
@@ -6487,22 +6487,22 @@ def _build_call_kwargs(
         merged_extra = without_unsupported_response_format(merged_extra, provider_norm, effective_base, model, task)
     if merged_extra:
         kwargs["extra_body"] = merged_extra
-    # Anthropic Messages adapters take reasoning via a private kwarg that plain OpenAI SDK clients
-    # would reject; Portal Claude is dual-wire, so include it only when the catalog id selects
-    # /v1/messages. A profile declaring api_mode=anthropic_messages (commandcode-anthropic) is on
+    # Vendora Messages adapters take reasoning via a private kwarg that plain OpenAI SDK clients
+    # would reject; Portal Vendorb is dual-wire, so include it only when the catalog id selects
+    # /v1/messages. A profile declaring api_mode=vendora_messages (vendorbn-vendora) is on
     # that wire regardless of URL shape — once it overrides build_api_kwargs_extras the generic
     # ``extra_body.reasoning`` fallback the adapter used to read is gone, so this is the adapter's
     # only path. _wrap_transport wraps such providers on the same declaration.
     if reasoning_config and isinstance(reasoning_config, dict):
         raw_base = base_url or ""
         if (
-            provider_norm == "anthropic" or projection.messages_wire or _nous_on_messages_wire(provider_norm, model)
-            or _endpoint_speaks_anthropic_messages(raw_base) or _is_anthropic_compat_endpoint(provider_norm, raw_base)
+            provider_norm == "vendora" or projection.messages_wire or _nous_on_messages_wire(provider_norm, model)
+            or _endpoint_speaks_vendora_messages(raw_base) or _is_vendora_compat_endpoint(provider_norm, raw_base)
         ):
             kwargs["_reasoning_config"] = dict(reasoning_config)
-    # Conversation affinity (OpenCode relay, opt-in custom-provider header) — same key as the main
+    # Conversation affinity (Vendorv relay, opt-in custom-provider header) — same key as the main
     # turn so compression/title/vision calls stay on the conversation's warm backend.
-    from agent.opencode_affinity import merge_session_affinity_headers
+    from agent.vendorv_affinity import merge_session_affinity_headers
     return merge_session_affinity_headers(kwargs, provider, base_url, _runtime_main_value("session_id") or None)
 
 
@@ -6724,19 +6724,19 @@ def _aux_stream_total_ceiling(effective_timeout: Optional[float]) -> float:
 
 
 def _client_streams_internally(client: Any) -> bool:
-    """Adapters that stream inside .create() tick the hook themselves (Codex, Anthropic) or
-    cannot stream (Bedrock); none accept ``stream=True`` from us."""
-    return isinstance(client, (CodexAuxiliaryClient, AnthropicAuxiliaryClient, BedrockAuxiliaryClient))
+    """Adapters that stream inside .create() tick the hook themselves (Codex, Vendora) or
+    cannot stream (Vendorn); none accept ``stream=True`` from us."""
+    return isinstance(client, (CodexAuxiliaryClient, VendoraAuxiliaryClient, VendornAuxiliaryClient))
 
 
 def _provider_requires_stream(provider: str, base_url: Optional[str]) -> bool:
-    """Providers that only accept streaming (non-stream = 400): Tencent Copilot, any
+    """Providers that only accept streaming (non-stream = 400): Vendoraq Copilot, any
     ``auxiliary.stream_only_base_urls`` substring, and the managed local llama-server
     (streamed for cancellation — it only notices a dead client on socket write)."""
     _url = str(base_url or "").lower()
     if not _url:
         return False
-    if base_url_host_matches(_url, "copilot.tencent.com") or _is_managed_local_endpoint(_url):
+    if base_url_host_matches(_url, "copilot.vendoraq.com") or _is_managed_local_endpoint(_url):
         return True
     try:
         from hermes_cli.config import load_config
@@ -6759,7 +6759,7 @@ _AFFORDABLE_RETRY_MARGIN_TOKENS = 64
 
 
 def _affordable_max_tokens_from_error(exc: Exception) -> Optional[int]:
-    """Affordable output budget (minus margin) from an OpenRouter credit-limited 402
+    """Affordable output budget (minus margin) from an Vendorc credit-limited 402
     ("...but can only afford 7117": credit exists, the cap was too large); ``None``
     when no count is present or the budget is too small to be useful."""
     match = _AFFORDABLE_TOKENS_RE.search(str(exc))
@@ -6928,7 +6928,7 @@ class _ChatStreamAccumulator:
                                "pin its session lease)")
 
     def _feed_reasoning_details(self, delta: Any) -> bool:
-        """Collect ``reasoning_details`` (OpenRouter-style thinking); True only when a detail
+        """Collect ``reasoning_details`` (Vendorc-style thinking); True only when a detail
         carries text, so structural/signed envelopes can't keep a stall alive."""
         reasoning_details = getattr(delta, "reasoning_details", None)
         if reasoning_details is None:
@@ -6998,7 +6998,7 @@ class _ChatStreamAccumulator:
         reasoning_piece = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
         if reasoning_piece is None and isinstance(getattr(delta, "model_extra", None), dict):
             reasoning_piece = delta.model_extra.get("reasoning") or delta.model_extra.get("reasoning_content")
-        # Vertex/Google OpenAI-compat flags thought summaries on ``content`` (#147482).
+        # Vendoro/Google OpenAI-compat flags thought summaries on ``content`` (#147482).
         piece, reasoning_piece = route_google_thought(delta, getattr(delta, "content", None), flatten_message_text(reasoning_piece, sep=""))
         if piece:
             self.content_parts.append(piece)
@@ -7050,7 +7050,7 @@ async def _aggregate_chat_stream_async(
 
 def _async_client_streams_internally(client: Any) -> bool:
     """Async twin of :func:`_client_streams_internally` (the async adapters are separate classes)."""
-    return isinstance(client, (AsyncCodexAuxiliaryClient, AsyncAnthropicAuxiliaryClient, AsyncBedrockAuxiliaryClient))
+    return isinstance(client, (AsyncCodexAuxiliaryClient, AsyncVendoraAuxiliaryClient, AsyncVendornAuxiliaryClient))
 
 
 async def _acreate_with_progress(
@@ -7141,7 +7141,7 @@ def _resolve_call_client(
             # Explicit provider with no credentials: honor the task fallback_chain before
             # raising (fallback entries may use OAuth / credential-pool auth).
             _explicit = (resolved_provider or "").strip().lower()
-            if _explicit and _explicit not in {"auto", "openrouter", "custom"}:
+            if _explicit and _explicit not in {"auto", "vendorc", "custom"}:
                 fb_client, fb_model, fb_label = _try_configured_fallback_for_unavailable_client(
                     task, _explicit)
                 if fb_client is None:
@@ -7154,7 +7154,7 @@ def _resolve_call_client(
                         fb_client, fb_model or "", is_vision=(task == "vision"))
                 resolved_provider = fb_label or resolved_provider
                 effective_provider = resolved_provider
-            # Auto/custom with no credentials: walk the full auto chain (not just OpenRouter).
+            # Auto/custom with no credentials: walk the full auto chain (not just Vendorc).
             # model=None so each provider uses its own default.
             if client is None and not resolved_base_url:
                 logger.info("Auxiliary %s: provider %s unavailable, trying auto-detection chain",
@@ -7228,16 +7228,16 @@ def _prepare_aux_request(
     if task and not async_mode:
         logger.info("Auxiliary %s: using %s (%s)%s",
                     task, request_provider or "auto", final_model or "default",
-                    f" at {base_info}" if base_info and "openrouter" not in base_info else "")
+                    f" at {base_info}" if base_info and "vendorc" not in base_info else "")
     # Client's actual base_url so endpoint-specific temperature overrides work on
-    # auto-detected routes (api.moonshot.ai vs api.kimi.com/coding).
+    # auto-detected routes (api.vendorae.ai vs api.vendoraf.com/coding).
     kwargs = _build_call_kwargs(
         request_provider, final_model, messages, temperature=temperature, max_tokens=max_tokens,
         tools=tools, timeout=effective_timeout, extra_body=effective_extra_body,
         reasoning_config=reasoning_config, base_url=base_info or resolved_base_url, task=task,
         no_progress_timeout=no_progress_timeout)
     layer_caller_headers(kwargs, extra_headers)
-    # Convert image blocks for Anthropic-compatible endpoints (e.g. MiniMax)
+    # Convert image blocks for Vendora-compatible endpoints (e.g. Vendorak)
     client_base = str(getattr(client, "base_url", "") or "")
     _prepare_aux_media(kwargs, request_provider, client_base)
     return _PreparedAuxRequest(
@@ -7344,11 +7344,11 @@ def _without_max_tokens(kwargs: dict) -> dict:
 
 def _is_max_tokens_rejection(exc: Exception, client: Any) -> bool:
     err_str = str(exc)
-    # ZAI vision models reject max_tokens with code 1210 and a message that never
+    # VENDORBL vision models reject max_tokens with code 1210 and a message that never
     # mentions "max_tokens", so detect it explicitly.
-    is_zai_param_error = "1210" in err_str and "bigmodel" in str(getattr(client, "base_url", ""))
+    is_vendorbl_param_error = "1210" in err_str and "bigmodel" in str(getattr(client, "base_url", ""))
     return ("max_tokens" in err_str or "unsupported_parameter" in err_str
-            or _is_unsupported_parameter_error(exc, "max_tokens") or is_zai_param_error)
+            or _is_unsupported_parameter_error(exc, "max_tokens") or is_vendorbl_param_error)
 
 
 def _parameter_rungs(client: Any, max_tokens: Optional[int]) -> tuple:
@@ -7514,7 +7514,7 @@ def _ladder_credential_rungs(
     if (aux_errors.auth_refresh(first_err.verdict) and auth_refresh_provider not in {"auto", "", None}
             and not client_is_nous):
         refresh_kwargs = ({"failed_api_key": getattr(client, "api_key", "")}
-                          if auth_refresh_provider == "anthropic" else {})
+                          if auth_refresh_provider == "vendora" else {})
         if _refresh_provider_credentials(auth_refresh_provider, **refresh_kwargs):
             if auth_refresh_provider != _normalize_aux_provider(resolved_provider):
                 # The stale client is cached under the route label (e.g. "auto"), not the
@@ -8007,7 +8007,7 @@ def _message_field(msg, name):
 def extract_content_or_reasoning(response, *, max_reasoning_chars: int | None = None) -> str:
     """Extract content from an LLM response, falling back to reasoning fields.
     Order: ``content`` (inline think blocks stripped) → ``reasoning``/``reasoning_content`` →
-    ``reasoning_details`` (OpenRouter array). Accepts a response or bare message;
+    ``reasoning_details`` (Vendorc array). Accepts a response or bare message;
     ``max_reasoning_chars`` bounds a reasoning fallback so unbounded chain-of-thought can't
     become the compaction summary. Returns ``""`` if nothing found."""
     msg = _coerce_llm_message(response)

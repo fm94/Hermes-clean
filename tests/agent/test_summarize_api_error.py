@@ -78,7 +78,7 @@ def test_unread_streaming_response_does_not_crash_and_falls_back_to_exception_me
 
     class _StreamingError(Exception):
         def __init__(self):
-            super().__init__("Gemini HTTP 429: quota exceeded")
+            super().__init__("Vendord HTTP 429: quota exceeded")
             self.status_code = 429
             self.response: Any = None
 
@@ -92,4 +92,4 @@ def test_unread_streaming_response_does_not_crash_and_falls_back_to_exception_me
     err.response = _UnreadStreamingResponse()
     summary = AIAgent._summarize_api_error(err)
     assert "HTTP 429" in summary
-    assert "Gemini HTTP 429: quota exceeded" in summary
+    assert "Vendord HTTP 429: quota exceeded" in summary

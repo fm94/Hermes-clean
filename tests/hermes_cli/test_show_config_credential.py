@@ -1,8 +1,8 @@
 """Regression test: /config must show the LIVE agent credential.
 
 HermesCLI.__init__ seeds ``self.api_key`` from OPENAI_API_KEY /
-OPENROUTER_API_KEY env vars before provider resolution runs. On any
-non-OpenAI provider (Nous, Anthropic, ...) the constructor value is a
+VENDORC_API_KEY env vars before provider resolution runs. On any
+non-OpenAI provider (Nous, Vendora, ...) the constructor value is a
 different vendor's key than the one actually used for requests, so
 ``/config`` displayed e.g. an ``sk-proj-...`` OpenAI key next to a Nous
 base URL. ``show_config`` must prefer ``self.agent.api_key`` when an

@@ -604,7 +604,7 @@ class TestValidateConfigKey:
         "agent.max_turns",
         "discord.gateway_restart_notification",
         "mcp_servers.foo.command",
-        "providers.openrouter.api_key",
+        "providers.vendorc.api_key",
         "gateway.platforms.my_platform.extra.token",
         # _EXTRA_KNOWN_ROOT_KEYS: read by the runtime (setup wizard / tools_config save flow)
         # but absent from DEFAULT_CONFIG; they used to trip the false "not a recognized config
@@ -710,11 +710,11 @@ class TestMappingGuard:
                 "base_url": "https://api.example.com/v1",
             }
         })
-        set_config_value("model", "claude-sonnet-4-20250514")
+        set_config_value("model", "vendorb-sonnet-4-20250514")
         config_text = _read_config(_isolated_hermes_home)
         import hermes_yaml as _yaml
         parsed = _yaml.safe_load(config_text)
-        assert parsed["model"]["default"] == "claude-sonnet-4-20250514"
+        assert parsed["model"]["default"] == "vendorb-sonnet-4-20250514"
         assert parsed["model"]["provider"] == "openai-api"
         assert parsed["model"]["context_length"] == 128_000
         assert parsed["model"]["base_url"] == "https://api.example.com/v1"
@@ -725,8 +725,8 @@ class TestMappingGuard:
         assert "gpt-5.6-sol" in _read_config(_isolated_hermes_home)
 
     @pytest.mark.parametrize("start, literal", [
-        ({"model": {"default": "glm-5.3-flash", "provider": "zai"}},
-         '{"provider": "openai-codex", "default": "gpt-6.1-sol"}'),
+        ({"model": {"default": "vendoraj-5.3-flash", "provider": "vendorbl"}},
+         '{"provider": "vendorac", "default": "gpt-6.1-sol"}'),
         ({}, "[a, b]"),
         ({"model": "gpt-4o"}, "[a, b]"),
     ])
@@ -755,11 +755,11 @@ class TestMappingGuard:
             }
         })
         set_config_value(
-            "model", '{"provider": "openrouter", "default": "z-ai/glm-5.3-flash"}', force=True)
+            "model", '{"provider": "vendorc", "default": "z-ai/vendoraj-5.3-flash"}', force=True)
         parsed = yaml.safe_load(_read_config(_isolated_hermes_home))
         assert parsed["model"] == {
-            "provider": "openrouter",
-            "default": "z-ai/glm-5.3-flash",
+            "provider": "vendorc",
+            "default": "z-ai/vendoraj-5.3-flash",
         }
 
     def test_non_model_mapping_is_refused(self, _isolated_hermes_home):
@@ -796,10 +796,10 @@ class TestMappingGuard:
                 "provider": "openai-api",
             }
         })
-        set_config_value("model.default", "claude-opus-4")
+        set_config_value("model.default", "vendorb-opus-4")
         import hermes_yaml as _yaml
         parsed = _yaml.safe_load(_read_config(_isolated_hermes_home))
-        assert parsed["model"]["default"] == "claude-opus-4"
+        assert parsed["model"]["default"] == "vendorb-opus-4"
         assert parsed["model"]["provider"] == "openai-api"
 
     def test_model_force_overwrites_entire_section(self, _isolated_hermes_home):
@@ -811,10 +811,10 @@ class TestMappingGuard:
                 "context_length": 128_000,
             }
         })
-        set_config_value("model", "claude-opus-4", force=True)
+        set_config_value("model", "vendorb-opus-4", force=True)
         import hermes_yaml as _yaml
         parsed = _yaml.safe_load(_read_config(_isolated_hermes_home))
-        assert parsed["model"] == "claude-opus-4"
+        assert parsed["model"] == "vendorb-opus-4"
 
 
 class TestScalarModelSubKeyPreservation:
@@ -837,12 +837,12 @@ class TestScalarModelSubKeyPreservation:
         """model.api_key must also preserve the existing scalar model id."""
         import hermes_yaml as yaml
 
-        set_config_value("model", "claude-sonnet")
+        set_config_value("model", "vendorb-sonnet")
         set_config_value("model.api_key", "sk-test")
 
         raw = _read_config(_isolated_hermes_home)
         parsed = yaml.safe_load(raw)
-        assert parsed["model"]["default"] == "claude-sonnet"
+        assert parsed["model"]["default"] == "vendorb-sonnet"
         assert parsed["model"]["api_key"] == "${HERMES_MODEL_API_KEY}"
 
 class TestMalformedYAMLConfigPreservation:
@@ -890,9 +890,9 @@ class TestMalformedYAMLConfigPreservation:
 class TestLiteralDotKeyEscaping:
     """``hermes config set/unset/get`` must not split a key segment on a
     literal dot.  Provider names routinely embed version numbers
-    (``qwen3.5-397b-wafer``), and before the backslash-escape (#84064)
-    ``providers.qwen3.5-397b-wafer.api_key`` silently created a bogus nested
-    ``qwen3`` -> ``5-397b-wafer`` structure while reporting success.
+    (``vendorag3.5-397b-wafer``), and before the backslash-escape (#84064)
+    ``providers.vendorag3.5-397b-wafer.api_key`` silently created a bogus nested
+    ``vendorag3`` -> ``5-397b-wafer`` structure while reporting success.
     """
 
     def _write_config(self, tmp_path, data: dict):
@@ -902,10 +902,10 @@ class TestLiteralDotKeyEscaping:
     def test_split_key_path_escaped_dot(self):
         from hermes_cli.config import _split_key_path
 
-        assert _split_key_path("providers.qwen3\\.5-397b.api_key") == [
-            "providers", "qwen3.5-397b", "api_key",
+        assert _split_key_path("providers.vendorag3\\.5-397b.api_key") == [
+            "providers", "vendorag3.5-397b", "api_key",
         ]
-        assert _split_key_path("qwen3\\.5") == ["qwen3.5"]
+        assert _split_key_path("vendorag3\\.5") == ["vendorag3.5"]
         assert _split_key_path("a\\.b\\.c") == ["a.b.c"]
         # Unescaped keys keep plain dot-splitting semantics.
         assert _split_key_path("terminal.backend") == ["terminal", "backend"]
@@ -916,55 +916,55 @@ class TestLiteralDotKeyEscaping:
     def test_set_preserves_literal_dot_in_provider_key(self, _isolated_hermes_home, capsys):
         self._write_config(_isolated_hermes_home, {
             "providers": {
-                "qwen3.5-397b-wafer-non-zdr": {"api": "https://pass.wafer.ai/v1"},
-                "openrouter": {"api_key": "or-keep"},
+                "vendorag3.5-397b-wafer-non-zdr": {"api": "https://pass.wafer.ai/v1"},
+                "vendorc": {"api_key": "or-keep"},
             }
         })
 
         set_config_value(
-            "providers.qwen3\\.5-397b-wafer-non-zdr.extra_headers",
+            "providers.vendorag3\\.5-397b-wafer-non-zdr.extra_headers",
             '{"Wafer-ZDR": "required"}',
         )
 
         import hermes_yaml as yaml
         saved = yaml.safe_load(_read_config(_isolated_hermes_home))
         providers = saved["providers"]
-        # No bogus ``qwen3`` nesting was created; the existing entry was updated.
-        assert "qwen3" not in providers
-        target = providers["qwen3.5-397b-wafer-non-zdr"]
+        # No bogus ``vendorag3`` nesting was created; the existing entry was updated.
+        assert "vendorag3" not in providers
+        target = providers["vendorag3.5-397b-wafer-non-zdr"]
         assert target["api"] == "https://pass.wafer.ai/v1"
         # Current main coerces structured-looking values to real mappings
         # (_looks_structured_value), so the JSON string lands as a dict.
         assert target["extra_headers"] == {"Wafer-ZDR": "required"}
         # Sibling provider untouched.
-        assert providers["openrouter"] == {"api_key": "or-keep"}
+        assert providers["vendorc"] == {"api_key": "or-keep"}
         # Escaped key is schema-known (providers.* is an open dict) — no warning.
         assert "not a recognized config key" not in capsys.readouterr().out
 
     def test_unset_removes_literal_dot_provider_key(self, _isolated_hermes_home, capsys):
         self._write_config(_isolated_hermes_home, {
             "providers": {
-                "qwen3.5-397b-wafer-non-zdr": {"api": "https://pass.wafer.ai/v1"},
-                "openrouter": {"api_key": "or-keep"},
+                "vendorag3.5-397b-wafer-non-zdr": {"api": "https://pass.wafer.ai/v1"},
+                "vendorc": {"api_key": "or-keep"},
             }
         })
 
         args = argparse.Namespace(
             config_command="unset",
-            key="providers.qwen3\\.5-397b-wafer-non-zdr",
+            key="providers.vendorag3\\.5-397b-wafer-non-zdr",
         )
         config_command(args)
 
         import hermes_yaml as yaml
         saved = yaml.safe_load(_read_config(_isolated_hermes_home))
-        assert "qwen3.5-397b-wafer-non-zdr" not in saved["providers"]
-        assert saved["providers"]["openrouter"] == {"api_key": "or-keep"}
-        assert "Unset providers.qwen3\\.5-397b-wafer-non-zdr" in capsys.readouterr().out
+        assert "vendorag3.5-397b-wafer-non-zdr" not in saved["providers"]
+        assert saved["providers"]["vendorc"] == {"api_key": "or-keep"}
+        assert "Unset providers.vendorag3\\.5-397b-wafer-non-zdr" in capsys.readouterr().out
 
     def test_unset_nested_field_under_literal_dot_key(self, _isolated_hermes_home, capsys):
         self._write_config(_isolated_hermes_home, {
             "providers": {
-                "qwen3.5-397b-wafer-non-zdr": {
+                "vendorag3.5-397b-wafer-non-zdr": {
                     "api": "https://pass.wafer.ai/v1",
                     "extra_headers": '{"K": "V"}',
                 },
@@ -973,24 +973,24 @@ class TestLiteralDotKeyEscaping:
 
         args = argparse.Namespace(
             config_command="unset",
-            key="providers.qwen3\\.5-397b-wafer-non-zdr.extra_headers",
+            key="providers.vendorag3\\.5-397b-wafer-non-zdr.extra_headers",
         )
         config_command(args)
 
         import hermes_yaml as yaml
         saved = yaml.safe_load(_read_config(_isolated_hermes_home))
-        target = saved["providers"]["qwen3.5-397b-wafer-non-zdr"]
+        target = saved["providers"]["vendorag3.5-397b-wafer-non-zdr"]
         assert "extra_headers" not in target
         assert target["api"] == "https://pass.wafer.ai/v1"
 
     def test_get_reads_literal_dot_provider_key(self, _isolated_hermes_home, capsys):
         self._write_config(_isolated_hermes_home, {
-            "providers": {"qwen3.5-397b": {"api": "https://pass.wafer.ai/v1"}},
+            "providers": {"vendorag3.5-397b": {"api": "https://pass.wafer.ai/v1"}},
         })
 
         args = argparse.Namespace(
             config_command="get",
-            key="providers.qwen3\\.5-397b.api",
+            key="providers.vendorag3\\.5-397b.api",
             json=False,
         )
         config_command(args)
@@ -1014,13 +1014,13 @@ class TestConfigGetRedaction:
 
     def _seed(self, home, monkeypatch):
         (home / "config.yaml").write_text(
-            "providers:\n  gemini:\n    api_key: " + self.SECRET + "\n"
+            "providers:\n  vendord:\n    api_key: " + self.SECRET + "\n"
             "mcp_servers:\n  s:\n    env:\n      MY_API_KEY: ${MY_API_KEY}\n    url: https://x.example\n",
             encoding="utf-8")
-        (home / ".env").write_text("GEMINI_API_KEY=" + self.SECRET + "\n", encoding="utf-8")
+        (home / ".env").write_text("VENDORD_API_KEY=" + self.SECRET + "\n", encoding="utf-8")
         monkeypatch.setenv("MY_API_KEY", self.SECRET)
 
-    @pytest.mark.parametrize("key", ["providers", "providers.gemini.api_key", "GEMINI_API_KEY",
+    @pytest.mark.parametrize("key", ["providers", "providers.vendord.api_key", "VENDORD_API_KEY",
                                      "mcp_servers.s.env.MY_API_KEY"])
     def test_config_get_masks_every_credential_path(self, _isolated_hermes_home, capsys, monkeypatch, key):
         self._seed(_isolated_hermes_home, monkeypatch)
@@ -1032,13 +1032,13 @@ class TestConfigGetRedaction:
         # Still identifies the key (mask keeps head/tail) and non-secret siblings stay readable.
         assert self.SECRET[:4] in out
         if key == "providers":
-            assert "gemini" in out
+            assert "vendord" in out
 
     def test_config_get_raw_prints_the_real_value(self, _isolated_hermes_home, capsys, monkeypatch):
         self._seed(_isolated_hermes_home, monkeypatch)
         from hermes_cli.config import get_config_value
 
-        get_config_value("providers.gemini.api_key", raw=True)
+        get_config_value("providers.vendord.api_key", raw=True)
         assert capsys.readouterr().out.strip() == self.SECRET
 
     @pytest.mark.parametrize("key, env_line, yaml_line, masked", [
@@ -1145,29 +1145,29 @@ class TestProviderSwitchClearsBaseUrl:
             "custom_providers": [{"name": "mylab", "base_url": "http://10.0.0.5:8000/v1", "api_key": "k"}]}))
 
     @pytest.mark.parametrize("target, seed_route", [
-        ("anthropic", ROUTE),                    # the reporter's switch: both route keys are stale
+        ("vendora", ROUTE),                    # the reporter's switch: both route keys are stale
         ("mylab", ROUTE),                        # named custom entry has its own endpoint
-        ("anthropic", {"api_mode": "codex_responses"}),  # wire mode alone is old-route state
+        ("vendora", {"api_mode": "codex_responses"}),  # wire mode alone is old-route state
     ])
     def test_switching_provider_clears_foreign_route(self, _isolated_hermes_home, capsys, target, seed_route):
-        self._seed(_isolated_hermes_home, {"provider": "opencode-go", "default": "gpt-5.3-codex", **seed_route})
+        self._seed(_isolated_hermes_home, {"provider": "vendorv-go", "default": "gpt-5.3-codex", **seed_route})
         set_config_value("model.provider", target)
         model = yaml.safe_load(_read_config(_isolated_hermes_home))["model"]
         assert model == {"provider": target, "default": "gpt-5.3-codex"}
         out = capsys.readouterr().out
-        assert "Cleared" in out and "opencode-go" in out
+        assert "Cleared" in out and "vendorv-go" in out
         for key, value in seed_route.items():
             assert f"model.{key} ({value})" in out
 
     @pytest.mark.parametrize("key, target, seed", [
-        ("model.default", "gpt-5", {"provider": "opencode-go", **ROUTE}),          # not a provider switch
-        ("model.provider", "opencode-go", {"provider": "opencode-go", **ROUTE}),   # same provider: no-op
-        ("model.provider", "openai-codex", {"provider": "opencode-go", **ROUTE}),  # route IS the target's
+        ("model.default", "gpt-5", {"provider": "vendorv-go", **ROUTE}),          # not a provider switch
+        ("model.provider", "vendorv-go", {"provider": "vendorv-go", **ROUTE}),   # same provider: no-op
+        ("model.provider", "vendorac", {"provider": "vendorv-go", **ROUTE}),  # route IS the target's
         ("model.provider", "mylab", {"provider": "openai", "base_url": "http://10.0.0.5:8000/v1"}),
         ("model.provider", "custom", {"provider": "openai", "base_url": "https://api.openai.com/v1"}),
         # Typed ``openai`` runs as direct OpenAI, so api.openai.com is its own route.
         ("model.provider", "openai", {"provider": "openai-api", "base_url": "https://api.openai.com/v1"}),
-        ("model.provider", "anthropic", {"provider": "opencode-go", "base_url": "http://proxy.internal:8080/v1"}),
+        ("model.provider", "vendora", {"provider": "vendorv-go", "base_url": "http://proxy.internal:8080/v1"}),
     ])
     def test_route_that_belongs_to_target_is_kept(self, _isolated_hermes_home, capsys, key, target, seed):
         self._seed(_isolated_hermes_home, {**seed, "default": "m"})
@@ -1192,7 +1192,7 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
             {"model": {"provider": "openai"}, "auxiliary": aux}))
 
     def test_switch_drops_stale_aux_route(self, _isolated_hermes_home, capsys):
-        target = "anthropic"
+        target = "vendora"
         self._seed(_isolated_hermes_home, {"vision": {
             "provider": "openai-api", "base_url": "https://api.openai.com/v1",
             "api_mode": "chat_completions"}})
@@ -1205,11 +1205,11 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
 
     def test_route_owned_by_target_is_kept(self, _isolated_hermes_home, capsys):
         self._seed(_isolated_hermes_home, {"vision": {
-            "provider": "opencode-go", "base_url": "https://chatgpt.com/backend-api/codex",
+            "provider": "vendorv-go", "base_url": "https://chatgpt.com/backend-api/codex",
             "api_mode": "codex_responses"}})
-        set_config_value("auxiliary.vision.provider", "openai-codex")
+        set_config_value("auxiliary.vision.provider", "vendorac")
         vision = yaml.safe_load(_read_config(_isolated_hermes_home))["auxiliary"]["vision"]
-        assert vision == {"provider": "openai-codex",
+        assert vision == {"provider": "vendorac",
                           "base_url": "https://chatgpt.com/backend-api/codex",
                           "api_mode": "codex_responses"}
         out = capsys.readouterr().out
@@ -1221,9 +1221,9 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
         self._seed(_isolated_hermes_home, {"vision": {
             "provider": "openai-api", "base_url": "https://api.openai.com/v1",
             "api_key": "sk-openai-old", "key_env": "OLD_KEY"}})
-        set_config_value("auxiliary.vision.provider", "anthropic")
+        set_config_value("auxiliary.vision.provider", "vendora")
         vision = yaml.safe_load(_read_config(_isolated_hermes_home))["auxiliary"]["vision"]
-        assert vision == {"provider": "anthropic"}
+        assert vision == {"provider": "vendora"}
         assert "auxiliary.vision.api_key" in capsys.readouterr().out
 
     def test_key_set_before_first_provider_is_kept(self, _isolated_hermes_home):
@@ -1231,9 +1231,9 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
         # The key itself lives in .env; config.yaml keeps its reference (#77471).
         self._seed(_isolated_hermes_home, {"vision": {"provider": "auto"}})
         set_config_value("auxiliary.vision.api_key", "sk-new")
-        set_config_value("auxiliary.vision.provider", "anthropic")
+        set_config_value("auxiliary.vision.provider", "vendora")
         vision = yaml.safe_load(_read_config(_isolated_hermes_home))["auxiliary"]["vision"]
-        assert vision == {"provider": "anthropic", "api_key": "${AUXILIARY_VISION_API_KEY}"}
+        assert vision == {"provider": "vendora", "api_key": "${AUXILIARY_VISION_API_KEY}"}
         assert "AUXILIARY_VISION_API_KEY=sk-new" in _read_env(_isolated_hermes_home)
 
     # llm.example.com: unknown host, kept with a warning; api.openai.com: dropped, "Cleared" notice.
@@ -1241,7 +1241,7 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
     def test_notice_masks_url_credentials(self, _isolated_hermes_home, capsys, host):
         self._seed(_isolated_hermes_home, {"vision": {
             "provider": "custom", "base_url": f"https://bob:hunter2secret@{host}/v1"}})
-        set_config_value("auxiliary.vision.provider", "anthropic")
+        set_config_value("auxiliary.vision.provider", "vendora")
         out = capsys.readouterr().out
         assert "auxiliary.vision.base_url" in out and "hunter2secret" not in out
 
@@ -1250,13 +1250,13 @@ class TestAuxiliaryProviderSwitchClearsStaleRoute:
         # drops that base_url, the key belongs to the dropped endpoint, not the provider being set.
         self._seed(_isolated_hermes_home, {"vision": {
             "provider": "auto", "base_url": "https://api.openai.com/v1", "api_key": "sk-old"}})
-        set_config_value("auxiliary.vision.provider", "anthropic")
+        set_config_value("auxiliary.vision.provider", "vendora")
         vision = yaml.safe_load(_read_config(_isolated_hermes_home))["auxiliary"]["vision"]
-        assert vision == {"provider": "anthropic"}
+        assert vision == {"provider": "vendora"}
 
     def test_kept_route_keeps_its_key(self, _isolated_hermes_home):
         self._seed(_isolated_hermes_home, {"vision": {
-            "provider": "opencode-go", "base_url": "https://chatgpt.com/backend-api/codex", "key_env": "CODEX_KEY"}})
-        set_config_value("auxiliary.vision.provider", "openai-codex")
+            "provider": "vendorv-go", "base_url": "https://chatgpt.com/backend-api/codex", "key_env": "CODEX_KEY"}})
+        set_config_value("auxiliary.vision.provider", "vendorac")
         vision = yaml.safe_load(_read_config(_isolated_hermes_home))["auxiliary"]["vision"]
         assert vision["key_env"] == "CODEX_KEY"

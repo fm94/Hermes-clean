@@ -1,6 +1,6 @@
 """A streaming worker that stale kills cannot unwind must not stall the turn forever.
 
-Incident: the monitor killed the same Anthropic stream attempt every stale window for
+Incident: the monitor killed the same Vendora stream attempt every stale window for
 hours. The worker never unwound (parked outside the socket read, so the socket
 shutdown could not wake it), ``_count_stale_attempt`` counts each attempt once so the
 stale streak stayed at 1, ``_check_stale_giveup`` only runs before a call, and only
@@ -23,15 +23,15 @@ from agent import chat_completion_stream_monitor as monitor
 _ABANDONED = "request abandoned"
 
 
-def _anthropic_agent():
+def _vendora_agent():
     from run_agent import AIAgent
 
-    agent = AIAgent(api_key="test-key", base_url="https://example.com/v1", model="claude-opus-4-7",
+    agent = AIAgent(api_key="test-key", base_url="https://example.com/v1", model="vendorb-opus-4-7",
                     quiet_mode=True, skip_context_files=True, skip_memory=True)
-    agent.api_mode = "anthropic_messages"
-    agent._anthropic_client = MagicMock()
-    agent._anthropic_api_key = "test-anthropic-key"
-    agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+    agent.api_mode = "vendora_messages"
+    agent._vendora_client = MagicMock()
+    agent._vendora_api_key = "test-vendora-key"
+    agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
     agent._consecutive_stale_streams = 0
     return agent
 
@@ -67,19 +67,19 @@ def _log_count(caplog, needle):
 
 @pytest.fixture()
 def wedged(monkeypatch):
-    """An Anthropic stream whose worker blocks on an Event that neither the client abort
+    """An Vendora stream whose worker blocks on an Event that neither the client abort
     nor the socket shutdown can set: a worker parked outside the socket read."""
     monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.3")
     monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
-    agent = _anthropic_agent()
-    agent._abort_request_anthropic_client = lambda client, reason=None: None
+    agent = _vendora_agent()
+    agent._abort_request_vendora_client = lambda client, reason=None: None
     release = threading.Event()
 
     def _events():
         release.wait(timeout=30.0)
         yield SimpleNamespace(type="message_stop")
 
-    agent._anthropic_client.messages.stream.side_effect = _stream_of(_events)
+    agent._vendora_client.messages.stream.side_effect = _stream_of(_events)
     yield agent
     release.set()  # let the abandoned daemon worker finish
 
@@ -110,9 +110,9 @@ def test_worker_that_unwinds_after_a_kill_still_retries(monkeypatch, caplog):
     monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.3")
     monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
     monkeypatch.setenv("HERMES_STREAM_RETRIES", "2")
-    agent = _anthropic_agent()
+    agent = _vendora_agent()
     unblock = threading.Event()
-    agent._abort_request_anthropic_client = lambda client, reason=None: unblock.set()
+    agent._abort_request_vendora_client = lambda client, reason=None: unblock.set()
     opened = []
 
     def _events():
@@ -122,7 +122,7 @@ def test_worker_that_unwinds_after_a_kill_still_retries(monkeypatch, caplog):
         raise httpx.RemoteProtocolError("peer closed connection without sending complete message body")
         yield  # pragma: no cover - generator marker
 
-    agent._anthropic_client.messages.stream.side_effect = _stream_of(_events)
+    agent._vendora_client.messages.stream.side_effect = _stream_of(_events)
     with caplog.at_level("WARNING"):
         caller, outcome = _call_in_thread(agent)
         caller.join(timeout=15.0)
@@ -153,8 +153,8 @@ def test_abandon_after_invisible_deltas_retries_instead_of_an_empty_stub(monkeyp
     delivered, so the abandon must surface as a retryable error, not an empty partial stub."""
     monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.3")
     monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
-    agent = _anthropic_agent()
-    agent._abort_request_anthropic_client = lambda client, reason=None: None
+    agent = _vendora_agent()
+    agent._abort_request_vendora_client = lambda client, reason=None: None
     release = threading.Event()
 
     def _events():
@@ -165,7 +165,7 @@ def test_abandon_after_invisible_deltas_retries_instead_of_an_empty_stub(monkeyp
         release.wait(timeout=30.0)
         yield SimpleNamespace(type="message_stop")
 
-    agent._anthropic_client.messages.stream.side_effect = _stream_of(_events)
+    agent._vendora_client.messages.stream.side_effect = _stream_of(_events)
     try:
         caller, outcome = _call_in_thread(agent)
         caller.join(timeout=10.0)
@@ -230,8 +230,8 @@ def test_abandon_after_visible_text_returns_a_stub_classified_as_the_abandon(mon
     and the stub is classified from the abandon error, not from whatever the worker left."""
     monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.3")
     monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "5")
-    agent = _anthropic_agent()
-    agent._abort_request_anthropic_client = lambda client, reason=None: None
+    agent = _vendora_agent()
+    agent._abort_request_vendora_client = lambda client, reason=None: None
     agent._current_streamed_assistant_text = "Hello there"
     monkeypatch.setattr(helpers._StreamingCall, "_visible_text_delivered", lambda self: True)
     classified = []
@@ -250,7 +250,7 @@ def test_abandon_after_visible_text_returns_a_stub_classified_as_the_abandon(mon
         release.wait(timeout=30.0)
         yield SimpleNamespace(type="message_stop")
 
-    agent._anthropic_client.messages.stream.side_effect = _stream_of(_events)
+    agent._vendora_client.messages.stream.side_effect = _stream_of(_events)
     try:
         caller, outcome = _call_in_thread(agent)
         caller.join(timeout=10.0)

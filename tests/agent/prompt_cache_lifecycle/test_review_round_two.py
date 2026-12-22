@@ -41,7 +41,7 @@ def test_a_managed_local_model_goes_cold_after_its_unload_and_a_users_own_server
     from hermes_cli.local_runtime import growth
 
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: managed and base_url == _LOCAL)
-    agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="qwen3.8-27b", api_mode="chat_completions",
+    agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="vendorag3.8-27b", api_mode="chat_completions",
                             session_id="s", _session_db=None, _prompt_cache_clock_restored=True,
                             context_compressor=SimpleNamespace(compression_count=0))
     t0 = 1_000_000.0
@@ -63,7 +63,7 @@ def test_a_managed_local_models_unload_is_counted_from_when_its_reply_finished(m
     from hermes_cli.local_runtime import growth
 
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: base_url == _LOCAL)
-    agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="qwen3.8-27b", api_mode="chat_completions",
+    agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="vendorag3.8-27b", api_mode="chat_completions",
                             session_id="s", _session_db=None, _prompt_cache_clock_restored=True,
                             context_compressor=SimpleNamespace(compression_count=0))
     t0 = 1_000_000.0
@@ -100,10 +100,10 @@ def test_a_malformed_route_store_entry_is_dropped_never_raised(tmp_path, monkeyp
 def test_two_local_servers_on_one_host_learn_separately(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     for session in ("a", "b"):  # llama.cpp on :8080 never reads back, twice
-        routes.observe(provider="custom", base_url="http://127.0.0.1:8080/v1", model="qwen", explicit=False,
+        routes.observe(provider="custom", base_url="http://127.0.0.1:8080/v1", model="vendorag", explicit=False,
                        read=0, write=0, gap_s=10, tier_s=1800, now=1e6, session_id=session)
-    assert routes.rule_for("custom", "http://127.0.0.1:8080/v1", "qwen", False, now=1e6) == "no-cache"
-    assert routes.rule_for("custom", "http://127.0.0.1:11434/v1", "qwen", False, now=1e6) is None
+    assert routes.rule_for("custom", "http://127.0.0.1:8080/v1", "vendorag", False, now=1e6) == "no-cache"
+    assert routes.rule_for("custom", "http://127.0.0.1:11434/v1", "vendorag", False, now=1e6) is None
 
 
 # ── warmer: late miss, compaction hand-off ──────────────────────────────────────────────────────────
@@ -186,13 +186,13 @@ def _retried_miss_run(monkeypatch):
 
     client = _CC()
     agent = _chat(api_mode="chat_completions", client=client, provider="custom", base_url="https://gw.example/v1",
-                  model="deepseek-v4")
+                  model="vendorad-v4")
     agent.client = client
     t0 = time.time() - 1000  # the cached reply landed ~17 min ago: the 30m window is still guaranteed
     agent._prompt_cache_attempt = {"sent_at": t0, "marker_ttl": None}
     record_cache_response(agent, CanonicalUsage(input_tokens=50, cache_read_tokens=120_000), model=agent.model,
                           provider=agent.provider, base_url=agent.base_url, api_mode="chat_completions")
-    request = {"model": "deepseek-v4", "max_tokens": 100, "messages": [{"role": "user", "content": "hi"}]}
+    request = {"model": "vendorad-v4", "max_tokens": 100, "messages": [{"role": "user", "content": "hi"}]}
     response = SimpleNamespace(id="chatcmpl-0", usage=SimpleNamespace(
         prompt_tokens=120_050, completion_tokens=5, total_tokens=120_055,
         prompt_tokens_details=SimpleNamespace(cached_tokens=120_000)))

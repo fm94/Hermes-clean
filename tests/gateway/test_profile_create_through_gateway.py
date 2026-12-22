@@ -135,7 +135,7 @@ def test_a_terminal_on_a_served_profile_creates_from_that_profile(tmp_path):
     with multiplex_daemon(tmp_path, profiles=("work",)) as (home, _descriptor, _env):
         user = tmp_path / "user"
         work = home / "profiles" / "work"
-        (work / ".env").write_text("OPENROUTER_API_KEY=sk-or-work\n")
+        (work / ".env").write_text("VENDORC_API_KEY=sk-or-work\n")
         (work / "SOUL.md").write_text("work's soul\n")
         fresh = _create_on_profile(home, user, "work", "fresh")
         assert fresh.returncode == 0, fresh.stdout + fresh.stderr
@@ -156,7 +156,7 @@ def test_a_url_terminal_on_work_clones_the_gateways_work_not_its_launch_profile(
     with multiplex_daemon(tmp_path, profiles=("work",), env=token) as (home, descriptor, _env):
         user = tmp_path / "user"
         work = home / "profiles" / "work"
-        (work / ".env").write_text("OPENROUTER_API_KEY=sk-or-gateway-work\n")
+        (work / ".env").write_text("VENDORC_API_KEY=sk-or-gateway-work\n")
         (work / "SOUL.md").write_text("the gateway's work soul\n")
         (home / "SOUL.md").write_text("the launch profile's soul\n")
         terminal_home = tmp_path / "terminal-home"

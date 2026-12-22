@@ -728,9 +728,9 @@ def _named_steps(gw, monkeypatch, answers, running, fresh):
         assert gw.ask_named()["pending"] is True
         monkeypatch.setattr(reconcile, "_VERB_WAIT_SECS", 30.0)
     return {
-        "edit_b": lambda: gw.edit(f"START_{next(fresh, 'WEIXIN')}=1", "b"),
+        "edit_b": lambda: gw.edit(f"START_{next(fresh, 'VENDORAY')}=1", "b"),
         "install_b": lambda: (gw.edit(f"INSTALL_b{len(gw.named_installed)}x{next(secrets)}=1", "b"),
-                              gw.edit(f"START_{next(fresh, 'WEIXIN')}=1", "b")),
+                              gw.edit(f"START_{next(fresh, 'VENDORAY')}=1", "b")),
         "secret_b": lambda: gw.edit(f"SECRET={next(secrets)}", "b"),
         "scan_b": lambda: gw.named_background("scan_b").result(60),
         "rescan_b": lambda: gw.named_background("rescan_b").result(60),
@@ -803,7 +803,7 @@ def test_racing_named_and_launch_reconciles_report_each_change_once(tmp_path, mo
             answers.append(answer)
     ops = {
         "edit": lambda step: gw.edit(f"START_{next(fresh, 'SMS')}=1"),
-        "edit_b": lambda step: gw.edit(f"START_{next(named_fresh, 'WEIXIN')}=1", "b"),
+        "edit_b": lambda step: gw.edit(f"START_{next(named_fresh, 'VENDORAY')}=1", "b"),
         "install_b": lambda step: gw.edit(f"INSTALL_{seed}b{step}=1", "b"),
         "secret_b": lambda step: gw.edit(f"SECRET={next(secrets)}", "b"),
         "plugin": lambda step: running.append(gw.background("plugin")),

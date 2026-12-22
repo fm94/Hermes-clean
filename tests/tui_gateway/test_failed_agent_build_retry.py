@@ -109,7 +109,7 @@ def test_failed_build_is_logged_with_the_profile_home(tmp_path, monkeypatch, cap
     session.pop("agent_build_started")
 
     def unknown_provider(*_a, **_k):
-        raise ValueError("Unknown provider 'claude-subscription-directsdk-experimental'")
+        raise ValueError("Unknown provider 'vendorb-subscription-directsdk-experimental'")
 
     monkeypatch.setattr(server, "_make_agent", unknown_provider)
     monkeypatch.setattr(server, "_bind_build_profile_scopes", lambda _home: None)

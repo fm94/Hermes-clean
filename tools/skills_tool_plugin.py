@@ -12,7 +12,7 @@ from tools.skills_tool_setup import SkillReadinessStatus
 
 logger = logging.getLogger("tools.skills_tool")
 
-MAX_NAME_LENGTH = 64  # Anthropic-recommended progressive-disclosure limits
+MAX_NAME_LENGTH = 64  # Vendora-recommended progressive-disclosure limits
 MAX_DESCRIPTION_LENGTH = 1024
 _INJECTION_PATTERNS: list = [  # shared by local-skill and plugin-skill paths
     "ignore previous instructions", "ignore all previous", "you are now",

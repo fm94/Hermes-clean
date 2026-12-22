@@ -5,7 +5,7 @@ which does not serve the row's model: every turn 404ed. The heal must find the e
 row, leave a row on the main slot's own model alone, and let the entry resolve its current endpoint.
 """
 
-from tests.tui_gateway.test_custom_provider_session_persistence import MIMO_KEY, MIMO_URL, _make_agent_with_override
+from tests.tui_gateway.test_custom_provider_session_persistence import VENDORAM_KEY, VENDORAM_URL, _make_agent_with_override
 
 A, B = "https://a.example/v1", "https://b.example/v1"
 
@@ -33,16 +33,16 @@ class TestEmptyProviderHealsFromModel:
         config = {
             "custom_providers": [
                 {
-                    "name": "mimo-v2.5-pro",
-                    "base_url": MIMO_URL,
-                    "api_key": MIMO_KEY,
+                    "name": "vendoram-v2.5-pro",
+                    "base_url": VENDORAM_URL,
+                    "api_key": VENDORAM_KEY,
                     "api_mode": "chat_completions",
-                    "models": {"mimo-v2.5-pro": {}},
+                    "models": {"vendoram-v2.5-pro": {}},
                 }
             ]
         }
         override = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "provider": None,
             "base_url": None,
             "api_mode": None,
@@ -50,8 +50,8 @@ class TestEmptyProviderHealsFromModel:
 
         kwargs = _make_agent_with_override(override, monkeypatch, config)
 
-        assert kwargs["base_url"] == MIMO_URL
-        assert kwargs["api_key"] == MIMO_KEY
+        assert kwargs["base_url"] == VENDORAM_URL
+        assert kwargs["api_key"] == VENDORAM_KEY
 
     def test_empty_provider_pins_owning_entry_not_main_slot(self, monkeypatch):
         # The #132648 shape: the main slot is entry-a, but the resumed row names
@@ -93,7 +93,7 @@ def test_an_empty_provider_row_resumes_on_its_entrys_own_route_unless_the_main_s
     """The row's URL and wire may be stamps from turns that already went to the main slot (entry-a lists no
     models, so only the declared model identifies the entry), or the entry may have moved since."""
     config = _config(_entry("entry-a", A, "sk-a"), _entry("entry-b", B, "sk-b", "model-b"))
-    for saved_url, saved_mode in ((A, "anthropic_messages"), ("https://retired.example/v1", None)):
+    for saved_url, saved_mode in ((A, "vendora_messages"), ("https://retired.example/v1", None)):
         override = {"model": "model-b", "provider": None, "base_url": saved_url, "api_mode": saved_mode}
 
         kwargs = _make_agent_with_override(override, monkeypatch, config, model_cfg=config["model"])

@@ -54,10 +54,10 @@ def _make_completions_with_pending(streamed: bool, inline_output):
     mc._pending_trace = {
         "preset": "closed",
         "reference_outputs": [],  # references not under test here
-        "aggregator_label": "openrouter:anthropic/claude-opus-4.8",
+        "aggregator_label": "vendorc:vendora/vendorb-opus-4.8",
         "aggregator_slot": {
-            "model": "anthropic/claude-opus-4.8",
-            "provider": "openrouter",
+            "model": "vendora/vendorb-opus-4.8",
+            "provider": "vendorc",
         },
         "aggregator_temperature": 0.4,
         "aggregator_input_messages": [

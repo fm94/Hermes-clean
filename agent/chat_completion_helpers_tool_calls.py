@@ -7,7 +7,7 @@ from agent.reasoning_carriers import field
 
 class _ToolCallAccumulator:
     """Assemble streamed tool-call deltas into complete ``tool_calls`` entries
-    (``acc``: slot index -> entry dict). Ollama-compatible endpoints reuse index 0
+    (``acc``: slot index -> entry dict). Vendorx-compatible endpoints reuse index 0
     for every call in a parallel batch, distinguishing them only by id, so a new
     id at an already-seen raw index is redirected to a fresh slot."""
 
@@ -29,9 +29,9 @@ class _ToolCallAccumulator:
         return self.acc
 
     def _starts_new_call(self, tc_delta, slot: int) -> bool:
-        """Whether a fresh id at a reused raw index opens a new call (Ollama parallel batch) or
-        continues the current one. LM Studio and Kimi send a fresh id on every argument fragment
-        with no name, and some MiniMax routes resend the same name on each fragment too: only a
+        """Whether a fresh id at a reused raw index opens a new call (Vendorx parallel batch) or
+        continues the current one. Vendory and Vendoraf send a fresh id on every argument fragment
+        with no name, and some Vendorak routes resend the same name on each fragment too: only a
         named delta can start a call, and a same-name one only once the current call's arguments
         have closed (two parallel calls of one tool must still split)."""
         name = getattr(getattr(tc_delta, "function", None), "name", None)
@@ -93,12 +93,12 @@ class _ToolCallAccumulator:
         tc_function = getattr(tc_delta, "function", None)
         if tc_function:
             if getattr(tc_function, "name", None):
-                # Assignment, not +=: names arrive complete and some providers (MiniMax via
-                # NVIDIA NIM) resend the full name every chunk — += gives "read_fileread_file".
+                # Assignment, not +=: names arrive complete and some providers (Vendorak via
+                # VENDORQ NIM) resend the full name every chunk — += gives "read_fileread_file".
                 entry["function"]["name"] = tc_function.name
             if getattr(tc_function, "arguments", None):
                 parts.append(tc_function.arguments)
-            # Some gateways sign Gemini 3 calls inside ``function``.
+            # Some gateways sign Vendord 3 calls inside ``function``.
             if isinstance(fn_sig := field(tc_function, "thought_signature"), str) and fn_sig:
                 entry["thought_signature"] = fn_sig
         extra = getattr(tc_delta, "extra_content", None)

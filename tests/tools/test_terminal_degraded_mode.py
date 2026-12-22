@@ -8,7 +8,7 @@ failures and must stay untouched.  ``terminal.degraded_mode: fail``
 preserves the historical raise/traceback behavior for anyone relying
 on it.
 
-Inspired by: Claude Cowork degraded-backend behavior (idea-level,
+Inspired by: Vendorb Cowork degraded-backend behavior (idea-level,
 docs-only evidence).
 """
 

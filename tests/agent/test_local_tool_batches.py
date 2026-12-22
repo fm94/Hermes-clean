@@ -212,14 +212,14 @@ def test_expansion_preserves_connector_batches_and_rejects_bad_envelopes():
     assert call.function.arguments == original
     assert [c.id for c in expand_local_tool_batches([call])] == [c.id for c in expanded]
     thinking = {"type": "thinking", "thinking": "opaque", "signature": "signed"}
-    bedrock_thinking = {"reasoningContent": {"reasoningText": {"text": "opaque", "signature": "signed"}}}
+    vendorn_thinking = {"reasoningContent": {"reasoningText": {"text": "opaque", "signature": "signed"}}}
     provider_data = {
-        "anthropic_content_blocks": [thinking, {"type": "tool_use", "id": "batch",
+        "vendora_content_blocks": [thinking, {"type": "tool_use", "id": "batch",
             "name": "tool_call", "input": json.loads(original)}],
-        "bedrock_content_blocks": [bedrock_thinking, {"toolUse": {"toolUseId": "batch",
+        "vendorn_content_blocks": [vendorn_thinking, {"toolUse": {"toolUseId": "batch",
             "name": "tool_call", "input": json.loads(original)}}],
     }
-    signed = copy.deepcopy((thinking, bedrock_thinking))
+    signed = copy.deepcopy((thinking, vendorn_thinking))
     expanded = expand_local_tool_batches([call], provider_data=provider_data)
     # The children and both replay formats can agree on the same wrong value.
     assert len(expanded) == 2
@@ -227,16 +227,16 @@ def test_expansion_preserves_connector_batches_and_rejects_bad_envelopes():
     # Native replay keeps the IDs the plain expansion minted; children never share one.
     assert [c.id for c in expanded] == [c.id for c in expand_local_tool_batches([call])]
     assert len({c.id for c in expanded}) == len(expanded)
-    assert len(provider_data["anthropic_content_blocks"]) == len(provider_data["bedrock_content_blocks"]) == 3
-    assert (thinking, bedrock_thinking) == signed
-    assert provider_data["anthropic_content_blocks"][0] is thinking
-    assert provider_data["bedrock_content_blocks"][0] is bedrock_thinking
+    assert len(provider_data["vendora_content_blocks"]) == len(provider_data["vendorn_content_blocks"]) == 3
+    assert (thinking, vendorn_thinking) == signed
+    assert provider_data["vendora_content_blocks"][0] is thinking
+    assert provider_data["vendorn_content_blocks"][0] is vendorn_thinking
     for index, (child, entry) in enumerate(zip(expanded, (local, remote)), 1):
-        anthropic = provider_data["anthropic_content_blocks"][index]
-        bedrock = provider_data["bedrock_content_blocks"][index]["toolUse"]
-        assert anthropic["id"] == bedrock["toolUseId"] == child.id
-        assert anthropic["name"] == bedrock["name"] == child.function.name == "tool_call"
-        assert anthropic["input"] == bedrock["input"] == json.loads(child.function.arguments) == {"calls": [entry]}
+        vendora = provider_data["vendora_content_blocks"][index]
+        vendorn = provider_data["vendorn_content_blocks"][index]["toolUse"]
+        assert vendora["id"] == vendorn["toolUseId"] == child.id
+        assert vendora["name"] == vendorn["name"] == child.function.name == "tool_call"
+        assert vendora["input"] == vendorn["input"] == json.loads(child.function.arguments) == {"calls": [entry]}
 
 
 def test_expansion_keeps_native_blocks_paired_when_a_sibling_is_renamed():
@@ -252,11 +252,11 @@ def test_expansion_keeps_native_blocks_paired_when_a_sibling_is_renamed():
     sibling = SimpleNamespace(id=child_id, type="function",
                               function=SimpleNamespace(name="read_file", arguments='{"path": "x"}'))
     signed = {"type": "thinking", "thinking": "opaque", "signature": "signed"}
-    data = {"anthropic_content_blocks": [signed,
+    data = {"vendora_content_blocks": [signed,
             {"type": "tool_use", "id": "batch", "name": "tool_call", "input": json.loads(batch.function.arguments)},
             {"type": "tool_use", "id": child_id, "name": "read_file", "input": {"path": "x"}}]}
     expanded = expand_local_tool_batches([batch, sibling], provider_data=data)
     ids = [c.id for c in expanded]
     assert len(set(ids)) == 3
-    assert [b["id"] for b in data["anthropic_content_blocks"][1:]] == ids
-    assert data["anthropic_content_blocks"][0] is signed
+    assert [b["id"] for b in data["vendora_content_blocks"][1:]] == ids
+    assert data["vendora_content_blocks"][0] is signed

@@ -633,8 +633,8 @@ describe('useSessionStateCache — per-session timers', () => {
         state => ({
           ...state,
           fast: true,
-          model: 'anthropic/claude-opus-4.8',
-          provider: 'anthropic',
+          model: 'vendora/vendorb-opus-4.8',
+          provider: 'vendora',
           reasoningEffort: 'high',
           serviceTier: 'priority'
         }),
@@ -656,8 +656,8 @@ describe('useSessionStateCache — per-session timers', () => {
       cache.syncSessionStateToView('bg-runtime', bgState!)
     })
 
-    expect($currentModel.get()).toBe('anthropic/claude-opus-4.8')
-    expect($currentProvider.get()).toBe('anthropic')
+    expect($currentModel.get()).toBe('vendora/vendorb-opus-4.8')
+    expect($currentProvider.get()).toBe('vendora')
     expect($currentReasoningEffort.get()).toBe('high')
     expect($currentServiceTier.get()).toBe('priority')
     expect($currentFastMode.get()).toBe(true)
@@ -699,9 +699,9 @@ describe('useSessionStateCache — per-session timers', () => {
   it('mirrors runtime model/provider into the view without persisting over the composer selection (#102793)', () => {
     // A real user pick: persisted to localStorage, the same as picking a
     // provider in the model menu.
-    setCurrentModel('claude-opus-5')
-    setCurrentProvider('anthropic')
-    expect(window.localStorage.getItem('hermes.desktop.composer.provider')).toBe('anthropic')
+    setCurrentModel('vendorb-opus-5')
+    setCurrentProvider('vendora')
+    expect(window.localStorage.getItem('hermes.desktop.composer.provider')).toBe('vendora')
 
     let cache!: Cache
 
@@ -712,7 +712,7 @@ describe('useSessionStateCache — per-session timers', () => {
     act(() => {
       cache.updateSessionState(
         'fg-runtime',
-        state => ({ ...state, model: 'claude-opus-5', provider: 'custom' }),
+        state => ({ ...state, model: 'vendorb-opus-5', provider: 'custom' }),
         'fg-stored'
       )
     })
@@ -721,7 +721,7 @@ describe('useSessionStateCache — per-session timers', () => {
     expect($currentProvider.get()).toBe('custom')
     // ...but the user's persisted composer selection must survive the
     // heartbeat, so a fresh chat still follows it instead of `custom`.
-    expect(window.localStorage.getItem('hermes.desktop.composer.provider')).toBe('anthropic')
+    expect(window.localStorage.getItem('hermes.desktop.composer.provider')).toBe('vendora')
   })
 })
 
@@ -931,7 +931,7 @@ describe('useSessionStateCache — cross-thread error isolation', () => {
     })
 
     // A local error lands in the view (e.g. failAssistantMessage wrote it).
-    $messages.set([userMessage('user-a', 'do the thing'), assistantError('assistant-a-error', 'OpenRouter 403')])
+    $messages.set([userMessage('user-a', 'do the thing'), assistantError('assistant-a-error', 'Vendorc 403')])
 
     // A later same-session heartbeat carries cached state that lost the error.
     act(() => {
@@ -942,7 +942,7 @@ describe('useSessionStateCache — cross-thread error isolation', () => {
       }))
     })
 
-    expect($messages.get().some(message => message.error === 'OpenRouter 403')).toBe(true)
+    expect($messages.get().some(message => message.error === 'Vendorc 403')).toBe(true)
   })
 
   it('keeps a view-only assistant error when the next reply starts streaming', () => {

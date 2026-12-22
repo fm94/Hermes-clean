@@ -56,7 +56,7 @@ def test_plugin_engine_gets_context_length_on_init():
 
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -93,7 +93,7 @@ def test_active_context_engine_tools_survive_explicit_platform_toolsets():
 
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             enabled_toolsets=sorted(enabled_toolsets),
             quiet_mode=True,
             skip_context_files=True,
@@ -110,7 +110,7 @@ def test_active_context_engine_tools_survive_explicit_platform_toolsets():
 def _codex_agent_kwargs():
     return dict(
         model="gpt-5.5",
-        provider="openai-codex",
+        provider="vendorac",
         api_key="test-key-1234567890",
         base_url="https://chatgpt.com/backend-api/codex",
         quiet_mode=True,

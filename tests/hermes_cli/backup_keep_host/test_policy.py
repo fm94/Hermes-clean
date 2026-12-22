@@ -25,10 +25,10 @@ def test_keep_host_replaces_the_agent_but_keeps_its_nous_signin_and_platform_set
     for key in ("model", "nous", "cron", "dashboard"):
         assert cfg[key] == host_cfg[key]
     env = dict(line.split("=", 1) for line in (dst / ".env").read_text().split())
-    assert env == {"OPENROUTER_API_KEY": "SRC-OR", "TELEGRAM_BOT_TOKEN": "SRC-TG",
+    assert env == {"VENDORC_API_KEY": "SRC-OR", "TELEGRAM_BOT_TOKEN": "SRC-TG",
                    "NOUS_API_KEY": "DST-NOUS", "API_SERVER_KEY": "DST-API"}
     auth = json.loads((dst / "auth.json").read_text())
-    assert auth["providers"]["anthropic"] == {"access_token": "SRC-ANT"}
+    assert auth["providers"]["vendora"] == {"access_token": "SRC-ANT"}
     assert auth["providers"]["nous"] == {"access_token": "DST-NOUS", "refresh_token": "DST-NOUS-RT"}
     assert auth["active_provider"] == "nous"
     assert "SRC-NOUS" not in (dst / "auth.json").read_text() + (dst / ".env").read_text()
@@ -38,10 +38,10 @@ def test_keep_host_only_merges_the_root_home(homes, monkeypatch):
     """The host set up the root home only: a profile it never had and a skill's own config.yaml
     arrive whole, while a profile's Nous tokens still never land."""
     src, dst, tmp = homes
-    _write(src, "profiles/writer/config.yaml", "model:\n  provider: anthropic\ntts:\n  provider: elevenlabs\n")
-    _write(src, "profiles/writer/.env", "ANTHROPIC_API_KEY=SRC-ANT\nHERMES_MAX_ITERATIONS=200\n")
+    _write(src, "profiles/writer/config.yaml", "model:\n  provider: vendora\ntts:\n  provider: vendorz\n")
+    _write(src, "profiles/writer/.env", "VENDORA_API_KEY=SRC-ANT\nHERMES_MAX_ITERATIONS=200\n")
     _write(src, "profiles/writer/auth.json", json.dumps({"version": 1, "providers": {
-        "nous": {"access_token": "SRC-NOUS-P"}, "anthropic": {"access_token": "SRC-ANT-P"}}}))
+        "nous": {"access_token": "SRC-NOUS-P"}, "vendora": {"access_token": "SRC-ANT-P"}}}))
     _write(src, "skills/tool/templates/config.yaml", "model: gpt-x\nweb: true\n")
     _write(src, "skills/tool/auth.json", '{"providers": {"nous": {}}}')
 
@@ -52,7 +52,7 @@ def test_keep_host_only_merges_the_root_home(homes, monkeypatch):
     assert (dst / "skills/tool/templates/config.yaml").read_text() == "model: gpt-x\nweb: true\n"
     assert (dst / "skills/tool/auth.json").read_text() == '{"providers": {"nous": {}}}'
     profile_auth = json.loads((dst / "profiles/writer/auth.json").read_text())["providers"]
-    assert profile_auth == {"anthropic": {"access_token": "SRC-ANT-P"}}
+    assert profile_auth == {"vendora": {"access_token": "SRC-ANT-P"}}
 
 
 @pytest.mark.parametrize("member", ["../escaped/auth.json", "/abs/auth.json", "profiles/../auth.json"])
@@ -95,7 +95,7 @@ def test_keep_host_clears_logins_the_backup_does_not_carry(homes, monkeypatch):
     (src / "auth.json").unlink()
     (src / ".env").unlink()
     store = json.loads((dst / "auth.json").read_text())
-    store["providers"]["openai-codex"] = {"tokens": {"access_token": "DST-CODEX"}}
+    store["providers"]["vendorac"] = {"tokens": {"access_token": "DST-CODEX"}}
     (dst / "auth.json").write_text(json.dumps(store))
 
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True)
@@ -109,7 +109,7 @@ def test_keep_host_keeps_the_backups_config_comments(homes, monkeypatch):
     """The merged config.yaml is the backup's own document, comments included, with the host's
     sections written into it."""
     src, dst, tmp = homes
-    _write(src, "config.yaml", "# my agent\nmodel:\n  provider: openrouter\ndisplay:\n  skin: ares  # dark\n")
+    _write(src, "config.yaml", "# my agent\nmodel:\n  provider: vendorc\ndisplay:\n  skin: ares  # dark\n")
 
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True)
 
@@ -129,7 +129,7 @@ def test_a_transfer_leaves_what_no_backup_carries_when_home_is_the_hermes_home(h
         _write(dst, rel, text)
     _write(dst, "sessions/cloud.json", "{}\n")
     _write(dst, "skills/cloud-only/.hidden", "x\n")  # only the root's dot-entries are HOME's
-    for hermes_dotfile in (".op.env", ".anthropic_oauth.json"):  # Hermes' own: replaced as usual
+    for hermes_dotfile in (".op.env", ".vendora_oauth.json"):  # Hermes' own: replaced as usual
         _write(dst, hermes_dotfile, "stale login\n")
     _write(src, "plugins/mine/plugin.yaml", "name: mine\n")
 
@@ -137,7 +137,7 @@ def test_a_transfer_leaves_what_no_backup_carries_when_home_is_the_hermes_home(h
 
     assert {rel: (dst / rel).read_text() for rel in kept} == kept
     assert not (dst / "skills/cloud-only").exists() and not (dst / "sessions/cloud.json").exists()
-    assert not (dst / ".op.env").exists() and not (dst / ".anthropic_oauth.json").exists()
+    assert not (dst / ".op.env").exists() and not (dst / ".vendora_oauth.json").exists()
     _import(monkeypatch, dst, _undo_point(dst), keep_host=True)
     assert not (dst / "plugins/mine").exists() and {rel: (dst / rel).read_text() for rel in kept} == kept
 
@@ -146,7 +146,7 @@ def test_plain_import_is_unchanged(homes, monkeypatch):
     """Without --keep-host the archive's own Nous sign-in and config win, as before."""
     src, dst, tmp = homes
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"))
-    assert _yaml(dst / "config.yaml")["model"]["provider"] == "openrouter"
+    assert _yaml(dst / "config.yaml")["model"]["provider"] == "vendorc"
     assert "NOUS_API_KEY=SRC-NOUS" in (dst / ".env").read_text()
     assert (dst / "skills/cloud-only/SKILL.md").exists()  # a plain import never removes files
     assert not (dst / "backups").exists() or not list((dst / "backups").glob("pre-transfer-*"))

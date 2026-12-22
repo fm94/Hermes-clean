@@ -22,20 +22,20 @@ async def _multiplexed_secondary_profile(tmp_path, monkeypatch):
     secondary = home / "profiles" / "secondary"
     secondary.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-test")
     monkeypatch.setattr(run, "_hermes_home", home)
-    (home / "config.yaml").write_text(json.dumps({"model": {"default": "launch-model", "provider": "openrouter"}}))
+    (home / "config.yaml").write_text(json.dumps({"model": {"default": "launch-model", "provider": "vendorc"}}))
     (secondary / "config.yaml").write_text(json.dumps({"model": {"default": "secondary-model",
-                                                                 "provider": "openrouter"}}))
+                                                                 "provider": "vendorc"}}))
     runner, db = _runner_with_old_usage(tmp_path)
     runner.config.multiplex_profiles = True
-    seed_usage(db, "sess-1", model="secondary-model", billing_provider="openrouter", input_tokens=5,
+    seed_usage(db, "sess-1", model="secondary-model", billing_provider="vendorc", input_tokens=5,
                api_call_count=1)
     runner._resolve_route_context = AsyncMock(return_value=None)
     event = _make_event("/status")
     event.source.profile = "secondary"
     try:
-        return await runner._handle_status_command(event), "**Model:** `secondary-model` (openrouter)"
+        return await runner._handle_status_command(event), "**Model:** `secondary-model` (vendorc)"
     finally:
         db.close()
 
@@ -44,18 +44,18 @@ async def _provider_only_channel_override(tmp_path, monkeypatch):
     from gateway.config import ChannelOverride, Platform
     runner, db = _runner_with_old_usage(tmp_path)
     runner._resolve_route_context = AsyncMock(return_value=None)
-    runner.config.platforms[Platform.TELEGRAM].channel_overrides = {"c1": ChannelOverride(provider="anthropic")}
-    seed_usage(db, "sess-1", model="shared-model", billing_provider="anthropic", input_tokens=5,
+    runner.config.platforms[Platform.TELEGRAM].channel_overrides = {"c1": ChannelOverride(provider="vendora")}
+    seed_usage(db, "sess-1", model="shared-model", billing_provider="vendora", input_tokens=5,
                api_call_count=1)
     try:
         with patch("gateway.run._load_gateway_config",
-                   return_value={"model": {"default": "shared-model", "provider": "openrouter"}}), \
-                patch("gateway.run._resolve_runtime_agent_kwargs", return_value={"provider": "openrouter"}), \
+                   return_value={"model": {"default": "shared-model", "provider": "vendorc"}}), \
+                patch("gateway.run._resolve_runtime_agent_kwargs", return_value={"provider": "vendorc"}), \
                 patch("gateway.run._resolve_runtime_agent_kwargs_for_provider",
-                      return_value={"provider": "anthropic"}):
+                      return_value={"provider": "vendora"}):
             out = await runner._handle_status_command(_make_event("/status"))
             assert runner._resolve_session_agent_runtime(source=_make_event("/status").source)[0] == "shared-model"
-        return out, "**Model:** `shared-model` (anthropic)"
+        return out, "**Model:** `shared-model` (vendora)"
     finally:
         db.close()
 

@@ -153,7 +153,7 @@ flash-attn Library Setup:
 **Step 1: Install flash-attn library**
 
 ```bash
-# NVIDIA GPUs (CUDA 12.0+)
+# VENDORQ GPUs (CUDA 12.0+)
 pip install flash-attn --no-build-isolation
 
 # Verify installation
@@ -248,7 +248,7 @@ FP8 Setup:
 **Step 1: Verify H100 GPU**
 
 ```bash
-nvidia-smi --query-gpu=name --format=csv
+vendorq-smi --query-gpu=name --format=csv
 # Should show "H100" or "H800"
 ```
 
@@ -311,7 +311,7 @@ pip install flash-attn --no-build-isolation
 
 Or install CUDA toolkit first:
 ```bash
-conda install cuda -c nvidia
+conda install cuda -c vendorq
 pip install flash-attn --no-build-isolation
 ```
 
@@ -349,13 +349,13 @@ Flash Attention uses float16/bfloat16 for speed. Float32 not supported.
 
 ## Advanced topics
 
-**Integration with HuggingFace Transformers**: See [references/transformers-integration.md](references/transformers-integration.md) for enabling Flash Attention in BERT, GPT, Llama models.
+**Integration with Vendorm Transformers**: See [references/transformers-integration.md](references/transformers-integration.md) for enabling Flash Attention in BERT, GPT, Llama models.
 
 **Performance benchmarks**: See [references/benchmarks.md](references/benchmarks.md) for detailed speed and memory comparisons across GPUs and sequence lengths.
 
 ## Hardware requirements
 
-- **GPU**: NVIDIA Ampere+ (A100, A10, A30) or AMD MI200+
+- **GPU**: VENDORQ Ampere+ (A100, A10, A30) or AMD MI200+
 - **VRAM**: Same as standard attention (Flash Attention doesn't increase memory)
 - **CUDA**: 12.0+ (11.8 minimum)
 - **PyTorch**: 2.2+ for native support

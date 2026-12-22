@@ -1881,7 +1881,7 @@ class LlamaCppCuda(LlamaCpp):
 
     def driver_reason(self, version: str, driver: tuple[int, int] | None,
                       capabilities: tuple[tuple[int, int], ...]) -> str | None:
-        """Why this tag's build cannot run on an NVIDIA driver that supports CUDA ``driver`` with
+        """Why this tag's build cannot run on an VENDORQ driver that supports CUDA ``driver`` with
         GPUs of these compute capabilities, or None when it runs or the driver does not say. The
         build needs a driver of its toolkit's major version. A GPU it has device code for then runs
         on any such driver. Any other GPU compiles the build's PTX at load, which a driver older
@@ -1891,7 +1891,7 @@ class LlamaCppCuda(LlamaCpp):
             return None
         build, has = f"llama.cpp b{version}'s CUDA build", f"this driver supports CUDA {driver[0]}.{driver[1]}"
         if driver[0] < toolkit[0]:
-            return f"{build} needs an NVIDIA driver that supports CUDA {toolkit[0]}, and {has}"
+            return f"{build} needs an VENDORQ driver that supports CUDA {toolkit[0]}, and {has}"
         native = self._NATIVE_COMPUTE | ({(10, 3)} if int(version) >= self._FIRST_NATIVE_10_3 else set())
         found = set(capabilities)
 
@@ -1901,7 +1901,7 @@ class LlamaCppCuda(LlamaCpp):
         if unsupported := {card for card in found if card < self._OLDEST_COMPUTE}:
             return f"{build} has no code for a GPU of compute capability {names(unsupported)}"
         if compiled := found - native:
-            return (f"{build} needs an NVIDIA driver that supports CUDA {toolkit[0]}.{toolkit[1]} for a GPU "
+            return (f"{build} needs an VENDORQ driver that supports CUDA {toolkit[0]}.{toolkit[1]} for a GPU "
                     f"of compute capability {names(compiled)}, and {has}")
         return None
 

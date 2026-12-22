@@ -31,7 +31,7 @@ and tool calls.
 
 Hermes installs the platform-specific `nemo-relay` native wheel from the
 bounded `>=1.0,<2` dependency range. The published package is built from
-the [NVIDIA NeMo Relay repository](https://github.com/NVIDIA/NeMo-Relay).
+the [VENDORQ NeMo Relay repository](https://github.com/VENDORQ/NeMo-Relay).
 Unsupported platforms use the explicit no-op runtime described above rather
 than downloading a different implementation.
 
@@ -39,10 +39,10 @@ Relay 0.10 introduced observability configuration `version = 4`. Custom Python
 LLM execution intercepts receive `(name, request, context, next_call)`; the
 context exposes the selected request codec and, for non-streaming execution,
 the response codec. Native plugins must be rebuilt for Relay 1.0's `v1.0`
-native contract. Workers must use the `nvidia.nemo.relay.worker.v1` protocol
+native contract. Workers must use the `vendorq.nemo.relay.worker.v1` protocol
 and a compatible SDK.
 See the [Relay 1.0 upgrade checklist](../integrations/nemo-relay.md#upgrade-from-relay-011)
-for plugin, cache, and pricing changes, and Relay's [migration guide](https://docs.nvidia.com/nemo/relay/v1.0.0/about-nemo-relay/migration-guides)
+for plugin, cache, and pricing changes, and Relay's [migration guide](https://docs.vendorq.com/nemo/relay/v1.0.0/about-nemo-relay/migration-guides)
 for the complete requirements.
 
 Relay 0.10 also starts OpenTelemetry export on its own when an active Relay
@@ -292,7 +292,7 @@ Hermes sends an empty `LLMRequest` into the metrics-owned lifecycle. This does
 not describe the separate managed-execution call through the native runtime
 documented above. The terminal metrics event contains the model identifier and
 provider route that Hermes used for the logical call, such as
-`nvidia/nemotron-3-ultra-550b-a55b` through `openrouter`. These identifiers are
+`vendorq/nemotron-3-ultra-550b-a55b` through `vendorc`. These identifiers are
 lowercased and structurally bounded, but they are not normalized through a
 checked-in model catalog. Pricing and model-family classification belong to
 the metrics backend. Prompts, responses, endpoints, error text, session IDs,
@@ -332,13 +332,13 @@ snapshot reports a configured `auto` provider as `auto`, not `custom`.
 `hermes.model_attempt.count` {`provider`, `model`,
 `route_class`, `provider_kind`, `call_role`, `outcome`, `error_class`} has one
 row per physical provider attempt, scored on the route that attempt used: three
-OpenRouter 429s then an Anthropic success give three failed OpenRouter
-attempts plus one successful Anthropic attempt, while the logical route row
+Vendorc 429s then an Vendora success give three failed Vendorc
+attempts plus one successful Vendora attempt, while the logical route row
 stays one success. `provider_kind` (`shipped`, `custom`, `local`,
 `unresolved`) tells apart what `provider=custom` hides without naming it.
 Provider spellings Hermes resolves to one provider (`nous-portal`,
 `nousresearch`) export as `nous`. Owner-named model ids (`ft:` fine-tunes,
-`:ft-`/`/ft-` suffixes, `accounts/<id>/` paths, Bedrock custom or provisioned
+`:ft-`/`/ft-` suffixes, `accounts/<id>/` paths, Vendorn custom or provisioned
 models) export as `custom` unless a public catalog lists them. Legacy shapes:
 route rows without `route_class` (and the older shapes listed above) and token
 rows without `route_class` still validate and drain.
@@ -486,13 +486,13 @@ offline (no network call, no subprocess):
   revision and under 7 days old; otherwise `unknown`.
 - `ram_bucket` (`lt_8g` … `gte_128g`, `unknown`): installed memory rounded to its
   nominal size (the OS total scaled by 1.1 for firmware reservations).
-- `gpu_class` (`nvidia`, `amd`, `intel`, `apple_silicon`, `none`, `unknown`): the
-  highest-priority GPU vendor from `/proc/driver/nvidia` or DRM PCI vendor ids on
+- `gpu_class` (`vendorq`, `amd`, `intel`, `apple_silicon`, `none`, `unknown`): the
+  highest-priority GPU vendor from `/proc/driver/vendorq` or DRM PCI vendor ids on
   Linux, the display-adapter registry class on Windows, native arm64 on macOS.
   Never a model name, driver version or VRAM size.
 - `local_model_provider_used` (`yes`/`no`): whether the main model or any
   auxiliary task runs on a local or self-hosted server (a local provider id such
-  as Ollama/LM Studio/llama.cpp, or a loopback/private-network base URL). The
+  as Vendorx/Vendory/llama.cpp, or a loopback/private-network base URL). The
   URL itself stays local.
 - `compression_prepare_ahead` (`on`/`off`): whether the agent's config turns on
   `compression.prepare_ahead` (prepared compaction), read with the same truthiness
@@ -870,12 +870,12 @@ Provider and model follow the model-route rules: a provider Hermes ships (built 
 an in-tree `plugins/model-providers/` profile or a public models.dev id) and its
 model id; custom endpoints, provider plugins installed under
 `$HERMES_HOME/plugins/model-providers/` or from pip (names and aliases included),
-the local-server aliases of `custom` (`ollama`, `local`, `vllm`, `llamacpp`,
+the local-server aliases of `custom` (`vendorx`, `local`, `vllm`, `llamacpp`,
 `llama-cpp`, `llama.cpp`) and loopback servers read `custom`. A shipped provider
-whose endpoint is a loopback server (`lmstudio`, under any of its aliases) keeps its
+whose endpoint is a loopback server (`vendory`, under any of its aliases) keeps its
 name, but its model reads `custom`. A model whose provider is unknown, or whose id is a URL, a file path or a
 network address (`host:port`, an IP address, `localhost`) or an AWS ARN (it carries the account
-id), reads `custom`. On Azure providers the model id is a deployment name its owner
+id), reads `custom`. On Vendorp providers the model id is a deployment name its owner
 chose, so it passes only when it is a public model id (Hermes' model catalogs or
 the local models.dev cache, e.g. `gpt-4o`); `acme-legal-prod` reads `custom`. The local
 subscriber re-runs these rules on the provider/model fields of every mark and drops a
@@ -992,7 +992,7 @@ gateway served reads `0`; rows recorded before the field existed omit it.
 | Metric | Dimensions | Question it answers |
 |---|---|---|
 | `hermes.tool_unavailable.count` | provider, model, tool name (shipped built-ins only) | Which toolsets should be on by default: the model called a tool Hermes ships that this session did not enable. Any other unknown name (plugin, MCP, hallucinated) stays a `model_tool_quality` `unknown_tool` issue only. A built-in the session enabled but deferred behind `tool_search` (reachable through `tool_call`) is not unavailable. Background reviews, delegated children and cron jobs, whose toolsets are narrowed on purpose, are excluded. |
-| `hermes.provider_setup.count` | provider (catalog name; custom endpoints read `custom`), surface (`cli_setup`, `cli_model`, `tui`, `desktop`, `dashboard`), event (`started`, `completed`, `failed`, `abandoned`), failure class (`auth`, `network`, `no_models`, `other`; `none` unless failed; `cancelled` is no longer recorded, a cancel is `abandoned`) | Where connecting a provider breaks down. `started` counts once a provider is picked; the flow's end is recorded by the surface that ran it. A flow the user walked away from is `abandoned`, never `failed`: Esc or Ctrl-C in the CLI pickers, Cancel/Back on a Desktop or dashboard sign-in, consent declined on the provider's page, and a sign-in code left to expire (any provider). Back (Left arrow) in the CLI keeps the flow open, so picking the same provider again continues it (one `started`), while picking another provider or leaving the command ends it `abandoned`. A flow nobody finished leaves a local marker that the next setup start or Hermes start in the agent reports as `abandoned` (its process is gone, or it has been pending over an hour). A Desktop/dashboard sign-in that dies mid-poll keeps the class of the error that ended it (`network` for a dropped connection, `auth` for a refusal), not a bare `other`. A new or changed provider API key saved from a form (TUI/Desktop/dashboard) and a newly added custom endpoint start and complete in one action; clearing a key, re-saving the same key, editing an existing endpoint, ecosystem tokens (`GITHUB_TOKEN`, `GH_TOKEN`, `HF_TOKEN`) and keys a tool's settings panel also asks for (e.g. `GEMINI_API_KEY`, `XAI_API_KEY`, `DEEPINFRA_API_KEY`) are not counted from the generic key form (the Desktop's onboarding and model settings mark their saves as a provider connection, so those count). Never a key, token, base URL or error text. Leaving the provider picker before choosing one is not counted. |
+| `hermes.provider_setup.count` | provider (catalog name; custom endpoints read `custom`), surface (`cli_setup`, `cli_model`, `tui`, `desktop`, `dashboard`), event (`started`, `completed`, `failed`, `abandoned`), failure class (`auth`, `network`, `no_models`, `other`; `none` unless failed; `cancelled` is no longer recorded, a cancel is `abandoned`) | Where connecting a provider breaks down. `started` counts once a provider is picked; the flow's end is recorded by the surface that ran it. A flow the user walked away from is `abandoned`, never `failed`: Esc or Ctrl-C in the CLI pickers, Cancel/Back on a Desktop or dashboard sign-in, consent declined on the provider's page, and a sign-in code left to expire (any provider). Back (Left arrow) in the CLI keeps the flow open, so picking the same provider again continues it (one `started`), while picking another provider or leaving the command ends it `abandoned`. A flow nobody finished leaves a local marker that the next setup start or Hermes start in the agent reports as `abandoned` (its process is gone, or it has been pending over an hour). A Desktop/dashboard sign-in that dies mid-poll keeps the class of the error that ended it (`network` for a dropped connection, `auth` for a refusal), not a bare `other`. A new or changed provider API key saved from a form (TUI/Desktop/dashboard) and a newly added custom endpoint start and complete in one action; clearing a key, re-saving the same key, editing an existing endpoint, ecosystem tokens (`GITHUB_TOKEN`, `GH_TOKEN`, `HF_TOKEN`) and keys a tool's settings panel also asks for (e.g. `VENDORD_API_KEY`, `VENDORF_API_KEY`, `VENDORL_API_KEY`) are not counted from the generic key form (the Desktop's onboarding and model settings mark their saves as a provider connection, so those count). Never a key, token, base URL or error text. Leaving the provider picker before choosing one is not counted. |
 | `hermes.feature_adoption.count` | feature (`memory`, `skills_created`, `delegation`, `cron`, `gateway_platform`, `desktop`, `tui`, `mcp`, `plugins`, `browser`, `voice`, `kanban`, `projects`, `bot_mode`, `curator`), days since install (`same_day`, `1d_to_7d`, `7d_to_30d`, `30d_to_90d`, `gte_90d`, `unknown`) | How long after install each major feature is first really used. Once per feature per install, latched in the local database, derived from the counters above (a foreground memory write, a skill created at the user's request (not by Hermes' background review), a successful MCP/plugin/browser/TTS/kanban tool call, a Desktop/TUI/gateway task, a cron run, a manual curator run; the scheduled curator pass does not count) plus direct first-use reports for Agents view messages and project creation. The age is the owning agent's (its first session). |
 | `hermes.feature_disabled.count` | kind (`toolset`, `skill`, `plugin`, `platform`, `setting`, `memory`, `curator`, `compression`), name, surface (`cli_tools`, `cli_config`, `cli_slash`, `tui`, `desktop`, `dashboard`), event (`disabled`, `re_enabled`) | What users turn off. Diffed at the config write itself: a default-on toolset removed, a skill or plugin added to its disabled list, a default-`true` setting set false (and each moved back). Names are public only when shipped — toolset key, bundled/catalog skill, bundled/catalog plugin (messaging-platform plugins report as `platform`), `DEFAULT_CONFIG` key path (never a value) — else `custom`. Uninstalling a catalog skill counts as `disabled`. Only user entry points record (`hermes tools` / `config` / `skills` / `plugins`, chat slash commands, TUI/Desktop, dashboard); setup and migrations do not, even when a migration runs inside one of them (`hermes config migrate`, an agent created from the dashboard). A setting whose value is a `${VAR}` template is not compared. The diff and the record run on a background thread after the write, outside every config lock. At most once per (kind, name, event) per day. |
 | `hermes.config.off_default` | setting (a shipped `DEFAULT_CONFIG` key path), origin (`custom`, `former_default`) | Which settings to keep, hide or remove: with the daily install snapshot, one row per shipped setting the agent's own `config.yaml` holds at a non-default value, wherever it was changed (CLI, `hermes config set`, a hand edit, Desktop, setup). Only the key path leaves, never the value; the contract refuses any `setting` that is not a shipped path. Two things do imply a value: for an on/off setting the path does (it is the non-default one), and `origin=former_default` says the value is one an older Hermes shipped or seeded there (for a path with a single former value, that value). Both are named in the consent copy. A user-named entry under a shipped empty section (a custom provider, a personality) reports as that section's path (`providers`, `personalities`); keys Hermes does not ship (MCP servers included) are skipped. Not reported: a value equal to the default as the runtime reads it (`"yes"`/`1` for `true`, `""` for `null`), a `${VAR}` template, bookkeeping Hermes writes itself (`onboarding`, `monitoring.install_id`) and the `telemetry` section. `origin` is `former_default` when the value is one Hermes itself once wrote there (`hermes_cli/data/former_config_defaults.json`, from `scripts/gen_former_config_defaults.py`: the defaults `save_config` dumped into the file before it stopped materialising them, and the values `cli-config.yaml.example` seeds), since such a row may be an untouched old file; anything else is `custom`. Its installs per day divided by `hermes.install.snapshot` installs is the share of active agents that changed the setting. At most once per (setting, origin) per day, at most 200 rows. |

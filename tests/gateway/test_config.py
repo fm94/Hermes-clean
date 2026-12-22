@@ -172,24 +172,24 @@ class TestPlatformConfigRoundtrip:
             enabled=True,
             channel_overrides={
                 "1234567890": ChannelOverride(
-                    model="openrouter/healer-alpha",
-                    provider="openrouter",
+                    model="vendorc/healer-alpha",
+                    provider="vendorc",
                     system_prompt="You are a daily news summarizer.",
                 ),
                 "9876543210": ChannelOverride(
-                    model="anthropic/claude-opus-4.6",
-                    provider="anthropic",
+                    model="vendora/vendorb-opus-4.6",
+                    provider="vendora",
                     system_prompt="You are a coding assistant.",
                 ),
             },
         )
         d = pc.to_dict()
         assert "channel_overrides" in d
-        assert d["channel_overrides"]["1234567890"]["model"] == "openrouter/healer-alpha"
+        assert d["channel_overrides"]["1234567890"]["model"] == "vendorc/healer-alpha"
         assert d["channel_overrides"]["9876543210"]["system_prompt"] == "You are a coding assistant."
         restored = PlatformConfig.from_dict(d)
-        assert restored.channel_overrides["1234567890"].model == "openrouter/healer-alpha"
-        assert restored.channel_overrides["9876543210"].provider == "anthropic"
+        assert restored.channel_overrides["1234567890"].model == "vendorc/healer-alpha"
+        assert restored.channel_overrides["9876543210"].provider == "vendora"
 
 
 class TestChannelOverride:

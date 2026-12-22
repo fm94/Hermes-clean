@@ -18,8 +18,8 @@ class TestMultiplexInactiveBackwardCompat:
     """Default deployment: get_secret transparently reads os.environ."""
 
     def test_reads_environ(self, monkeypatch):
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
-        assert ss.get_secret("ANTHROPIC_API_KEY") == "sk-test"
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-test")
+        assert ss.get_secret("VENDORA_API_KEY") == "sk-test"
 
     def test_missing_returns_default(self, monkeypatch):
         monkeypatch.delenv("NOPE_KEY", raising=False)
@@ -36,10 +36,10 @@ class TestMultiplexActiveFailClosed:
     """Multiplex on: an unscoped secret read raises instead of leaking."""
 
     def test_unscoped_read_raises(self, monkeypatch):
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-leaky")
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-leaky")
         ss.set_multiplex_active(True)
         with pytest.raises(ss.UnscopedSecretError):
-            ss.get_secret("ANTHROPIC_API_KEY")
+            ss.get_secret("VENDORA_API_KEY")
 
 
     def test_scoped_missing_key_returns_default_not_environ(self, monkeypatch):
@@ -47,7 +47,7 @@ class TestMultiplexActiveFailClosed:
         # an absent scope key must NOT fall through to the (cross-profile) env.
         monkeypatch.setenv("OPENAI_API_KEY", "sk-other-profile")
         ss.set_multiplex_active(True)
-        token = ss.set_secret_scope({"ANTHROPIC_API_KEY": "sk-mine"})
+        token = ss.set_secret_scope({"VENDORA_API_KEY": "sk-mine"})
         try:
             assert ss.get_secret("OPENAI_API_KEY") is None
             assert ss.get_secret("OPENAI_API_KEY", "d") == "d"
@@ -65,10 +65,10 @@ class TestScopedSingleProfile:
     ``pass-cli run`` / ``op run`` wrappers) — those must keep resolving."""
 
     def test_scope_hit_wins_over_environ(self, monkeypatch):
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-from-environ")
-        token = ss.set_secret_scope({"ANTHROPIC_API_KEY": "sk-from-env-file"})
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-from-environ")
+        token = ss.set_secret_scope({"VENDORA_API_KEY": "sk-from-env-file"})
         try:
-            assert ss.get_secret("ANTHROPIC_API_KEY") == "sk-from-env-file"
+            assert ss.get_secret("VENDORA_API_KEY") == "sk-from-env-file"
         finally:
             ss.reset_secret_scope(token)
 
@@ -363,43 +363,43 @@ class TestEnvFileParsing:
         """
         env = tmp_path / ".env"
         env.write_bytes(
-            b"\xef\xbb\xbfANTHROPIC_API_KEY=sk-x\nOPENAI_API_KEY=sk-y\n"
+            b"\xef\xbb\xbfVENDORA_API_KEY=sk-x\nOPENAI_API_KEY=sk-y\n"
         )
         out = profile_env.load_env_file(env)
         assert out == {
-            "ANTHROPIC_API_KEY": "sk-x",
+            "VENDORA_API_KEY": "sk-x",
             "OPENAI_API_KEY": "sk-y",
         }
-        assert "\ufeffANTHROPIC_API_KEY" not in out
+        assert "\ufeffVENDORA_API_KEY" not in out
 
         scope = ss.build_profile_secret_scope(tmp_path)
         ss.set_multiplex_active(True)
         token = ss.set_secret_scope(scope)
         try:
-            assert ss.get_secret("ANTHROPIC_API_KEY") == "sk-x"
+            assert ss.get_secret("VENDORA_API_KEY") == "sk-x"
             assert ss.get_secret("OPENAI_API_KEY") == "sk-y"
         finally:
             ss.reset_secret_scope(token)
             ss.set_multiplex_active(False)
 
     def test_build_profile_secret_scope(self, tmp_path):
-        (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=sk-profile\n")
+        (tmp_path / ".env").write_text("VENDORA_API_KEY=sk-profile\n")
         assert ss.build_profile_secret_scope(tmp_path) == {
-            "ANTHROPIC_API_KEY": "sk-profile"
+            "VENDORA_API_KEY": "sk-profile"
         }
 
     def test_build_profile_secret_scope_includes_home_external_secrets(
         self, tmp_path, monkeypatch
     ):
-        (tmp_path / ".env").write_text("XIAOMI_API_KEY=placeholder\n")
+        (tmp_path / ".env").write_text("VENDORAX_API_KEY=placeholder\n")
         from hermes_cli import env_loader
 
         home_key = hermes_home_key(tmp_path)
         for snapshot in ("_SECRET_SOURCE_VALUES_BY_HOME", "_SECRET_SOURCE_RESTORE_BY_HOME"):  # override_existing
-            monkeypatch.setitem(getattr(env_loader, snapshot), home_key, {"XIAOMI_API_KEY": "sk-from-bitwarden"})
+            monkeypatch.setitem(getattr(env_loader, snapshot), home_key, {"VENDORAX_API_KEY": "sk-from-bitwarden"})
 
         assert ss.build_profile_secret_scope(tmp_path) == {
-            "XIAOMI_API_KEY": "sk-from-bitwarden"
+            "VENDORAX_API_KEY": "sk-from-bitwarden"
         }
 
     def test_build_profile_secret_scope_ignores_other_home_external_secrets(
@@ -414,7 +414,7 @@ class TestEnvFileParsing:
         monkeypatch.setitem(
             env_loader._SECRET_SOURCE_VALUES_BY_HOME,
             hermes_home_key(other),
-            {"XIAOMI_API_KEY": "sk-other-profile"},
+            {"VENDORAX_API_KEY": "sk-other-profile"},
         )
 
         assert ss.build_profile_secret_scope(profile) == {}

@@ -1,6 +1,6 @@
 """The config UI offers every TTS engine the runtime speaks with.
 
-``tts.provider`` lacked ``deepinfra``, a built-in engine, so no Settings screen built
+``tts.provider`` lacked ``vendorl``, a built-in engine, so no Settings screen built
 from the schema could pick it.
 """
 

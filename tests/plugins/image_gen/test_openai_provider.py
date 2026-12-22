@@ -358,7 +358,7 @@ class TestGenerate:
         """OpenAI URL response (if API ever returns one) is cached locally.
 
         Pre-fix this asserted the bare URL passed through; symmetric to the
-        xAI #26942 fix.  Even though gpt-image-2 returns b64 today, every
+        vendorf #26942 fix.  Even though gpt-image-2 returns b64 today, every
         ``image_gen`` provider must guarantee the gateway gets a stable
         file path so ephemeral signed URLs can't expire mid-flight.
         """

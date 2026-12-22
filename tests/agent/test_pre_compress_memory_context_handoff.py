@@ -12,9 +12,9 @@ def _make_agent(memory_manager, compressor):
 
     agent = AIAgent(
         api_key="test-key",
-        provider="openrouter",
+        provider="vendorc",
         api_mode="chat_completions",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         session_db=None,

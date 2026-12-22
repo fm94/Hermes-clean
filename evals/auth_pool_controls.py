@@ -56,16 +56,16 @@ def main():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     cases = [
-        ("target-reset", "openrouter", ["reset", "openrouter", "row1"], None),
-        ("all-reset", "openrouter", ["reset", "openrouter"], None),
-        ("ambiguous-reset", "openrouter", ["reset", "openrouter", "shared"], None),
-        ("priority", "openrouter", ["priority", "openrouter", "row1", "0"], None),
-        ("priority-clamp", "openrouter", ["priority", "openrouter", "row0", "99"], None),
-        ("priority-missing", "openrouter", ["priority", "openrouter", "missing", "0"], None),
-        ("add-priority", "openrouter", ["add", "openrouter", "--api-key", "fixture-new", "--label", "new", "--priority", "0"], None),
-        ("refresh-api-key", "openrouter", ["refresh", "openrouter", "row1"], None),
-        ("refresh-ambiguous", "openai-codex", ["refresh", "openai-codex"], None),
-        *[(f"refresh-{status}", "openai-codex", ["refresh", "openai-codex", "row1"], status)
+        ("target-reset", "vendorc", ["reset", "vendorc", "row1"], None),
+        ("all-reset", "vendorc", ["reset", "vendorc"], None),
+        ("ambiguous-reset", "vendorc", ["reset", "vendorc", "shared"], None),
+        ("priority", "vendorc", ["priority", "vendorc", "row1", "0"], None),
+        ("priority-clamp", "vendorc", ["priority", "vendorc", "row0", "99"], None),
+        ("priority-missing", "vendorc", ["priority", "vendorc", "missing", "0"], None),
+        ("add-priority", "vendorc", ["add", "vendorc", "--api-key", "fixture-new", "--label", "new", "--priority", "0"], None),
+        ("refresh-api-key", "vendorc", ["refresh", "vendorc", "row1"], None),
+        ("refresh-ambiguous", "vendorac", ["refresh", "vendorac"], None),
+        *[(f"refresh-{status}", "vendorac", ["refresh", "vendorac", "row1"], status)
           for status in (200, 503, 401)],
     ]
     cases.extend((name, "nous", ["refresh", "nous", target], None) for name, target in
@@ -79,8 +79,8 @@ def main():
                 home = Path(temp)
                 now = time.time()
                 rows = [dict(id=f"row{i}", label="shared" if name == "ambiguous-reset" else f"account{i}",
-                             source="manual:device_code" if provider == "openai-codex" else "manual",
-                             auth_type="oauth" if provider == "openai-codex" else "api_key",
+                             source="manual:device_code" if provider == "vendorac" else "manual",
+                             auth_type="oauth" if provider == "vendorac" else "api_key",
                              access_token=f"fixture-access-{i}", refresh_token=f"fixture-refresh-{i}",
                              priority=i, last_status="exhausted", last_status_at=now,
                              last_error_code=429, last_error_reset_at=now+3600) for i in range(2)]

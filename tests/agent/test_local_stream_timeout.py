@@ -1,6 +1,6 @@
 """Tests for local provider stream read timeout auto-detection.
 
-When a local LLM provider is detected (Ollama, llama.cpp, vLLM, etc.),
+When a local LLM provider is detected (Vendorx, llama.cpp, vLLM, etc.),
 the httpx stream read timeout should be automatically increased from the
 default 60s to HERMES_API_TIMEOUT (1800s) to avoid premature connection
 kills during long prefill phases.
@@ -32,8 +32,8 @@ class TestIsLocalEndpoint:
 
     @pytest.mark.parametrize("url", [
         "https://api.openai.com",
-        "https://openrouter.ai/api",
-        "https://api.anthropic.com",
+        "https://vendorc.ai/api",
+        "https://api.vendora.com",
         "https://evil.docker.internal.example.com",
     ])
     def test_remote_endpoints(self, url):

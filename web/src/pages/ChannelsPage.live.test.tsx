@@ -16,7 +16,7 @@ let container: HTMLDivElement;
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const qqCard: MessagingPlatform = {
-  id: "qqbot", name: "QQ Bot", description: "QQ Bot", docs_url: "", enabled: false,
+  id: "vendorbb", name: "QQ Bot", description: "QQ Bot", docs_url: "", enabled: false,
   configured: false, gateway_running: true, state: "not_configured", error_code: null,
   error_message: null, updated_at: null, home_channel: null, env_vars: [],
 };

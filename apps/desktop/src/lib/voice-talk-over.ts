@@ -12,7 +12,7 @@ import { resampleLinear } from './live-pcm'
  * trust, from the call itself.
  */
 
-/** ~100 ms per frame (xAI guidance for its appends; the talk-over timing below counts these). */
+/** ~100 ms per frame (vendorf guidance for its appends; the talk-over timing below counts these). */
 const MIC_FRAME_MS = 100
 /** int16 RMS below this is not speech (the canceller's comfort noise sits near 3). */
 const QUIET_RMS = 150

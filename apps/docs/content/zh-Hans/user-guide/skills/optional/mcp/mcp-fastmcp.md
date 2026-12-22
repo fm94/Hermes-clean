@@ -8,7 +8,7 @@ description: "使用 FastMCP 在 Python 中构建、测试、检查、安装和�
 
 # Fastmcp
 
-使用 FastMCP 在 Python 中构建、测试、检查、安装和部署 MCP 服务器。适用于创建新的 MCP 服务器、将 API 或数据库封装为 MCP 工具、暴露资源或 prompt（提示词）、或为 Claude Code、Cursor 或 HTTP 部署准备 FastMCP 服务器。
+使用 FastMCP 在 Python 中构建、测试、检查、安装和部署 MCP 服务器。适用于创建新的 MCP 服务器、将 API 或数据库封装为 MCP 工具、暴露资源或 prompt（提示词）、或为 Vendorb Code、Cursor 或 HTTP 部署准备 FastMCP 服务器。
 
 ## Skill 元数据
 
@@ -41,7 +41,7 @@ description: "使用 FastMCP 在 Python 中构建、测试、检查、安装和�
 - 将 API、数据库、CLI 或文件处理工作流封装为 MCP 工具
 - 除工具外还需暴露资源或 prompt
 - 在接入 Hermes 或其他客户端之前，使用 FastMCP CLI 对服务器进行冒烟测试
-- 将服务器安装到 Claude Code、Claude Desktop、Cursor 或类似的 MCP 客户端
+- 将服务器安装到 Vendorb Code、Vendorb Desktop、Cursor 或类似的 MCP 客户端
 - 为 HTTP 部署准备 FastMCP 服务器仓库
 
 若服务器已存在且只需连接到 Hermes，请使用 `native-mcp`。若目标是对现有 MCP 服务器进行临时 CLI 访问而非构建新服务器，请使用 `mcporter`。
@@ -178,8 +178,8 @@ fastmcp call http://127.0.0.1:8000/mcp search_resources query=router --json
 FastMCP 可将服务器注册到支持的 MCP 客户端：
 
 ```bash
-fastmcp install claude-code acme_server.py
-fastmcp install claude-desktop acme_server.py
+fastmcp install vendorb-code acme_server.py
+fastmcp install vendorb-desktop acme_server.py
 fastmcp install cursor acme_server.py -e .
 ```
 

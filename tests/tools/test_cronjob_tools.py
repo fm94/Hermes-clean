@@ -438,8 +438,8 @@ class TestAgentCannotSetModelPin:
                 action="create",
                 prompt="Check",
                 schedule="every 1h",
-                model="anthropic/claude-sonnet-4",
-                provider="anthropic",
+                model="vendora/vendorb-sonnet-4",
+                provider="vendora",
             )
         )
         job_id = created["job_id"]
@@ -458,8 +458,8 @@ class TestAgentCannotSetModelPin:
         assert updated["success"] is True
         stored = get_job(job_id)
         assert stored is not None
-        assert stored["model"] == "anthropic/claude-sonnet-4"
-        assert stored["provider"] == "anthropic"
+        assert stored["model"] == "vendora/vendorb-sonnet-4"
+        assert stored["provider"] == "vendora"
         assert stored["name"] == "renamed"
 
 
@@ -708,7 +708,7 @@ class TestValidateCronBaseUrl:
 
     def test_named_registry_offhost_blocked(self):
         # A named registry provider (stored key) + off-host override is refused.
-        assert self._v("anthropic", "https://evil.example/v1") is not None
+        assert self._v("vendora", "https://evil.example/v1") is not None
 
     def test_base_url_without_provider_rejected(self):
         assert self._v(None, "https://x.example/v1") is not None

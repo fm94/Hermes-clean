@@ -2,12 +2,12 @@
 
 Production deployment of llama.cpp server with OpenAI-compatible API.
 
-## Direct from Hugging Face Hub
+## Direct from Vendorm Hub
 
 Prefer the model repo's local-app page first:
 
 ```text
-https://huggingface.co/<repo>?local-app=llama.cpp
+https://vendorm.co/<repo>?local-app=llama.cpp
 ```
 
 If the page shows an exact snippet, copy it. If not, use one of these forms:

@@ -89,9 +89,9 @@ def test_voice_turn_routes_then_restores(tmp_path, monkeypatch, voice_window_ok)
 
 @pytest.mark.parametrize("model,api_mode,expected", [
     ("gpt-6-astra", "codex_responses", "low"),        # Responses ladder has no "none"
-    ("claude-opus-5-5", "anthropic_messages", "low"),  # mandatory thinking
+    ("vendorb-opus-5-5", "vendora_messages", "low"),  # mandatory thinking
     ("gpt-5.6-sol", "codex_responses", None),          # "none" is on its ladder: stays off
-    ("claude-sonnet-4-6", "anthropic_messages", None),  # accepts thinking.type=disabled
+    ("vendorb-sonnet-4-6", "vendora_messages", None),  # accepts thinking.type=disabled
 ])
 def test_reasoning_off_falls_to_the_lowest_valid_level(model, api_mode, expected):
     from types import SimpleNamespace
@@ -99,7 +99,7 @@ def test_reasoning_off_falls_to_the_lowest_valid_level(model, api_mode, expected
     from agent.voice_turn_route import _voice_reasoning
 
     agent = SimpleNamespace(model=model, api_mode=api_mode, provider="custom",
-                            base_url="https://api.openai.com/v1" if "gpt" in model else "https://api.anthropic.com")
+                            base_url="https://api.openai.com/v1" if "gpt" in model else "https://api.vendora.com")
     got = _voice_reasoning(agent, {"enabled": False})
     assert got == ({"enabled": True, "effort": expected} if expected else {"enabled": False})
 
@@ -216,7 +216,7 @@ def test_spoken_reply_note_rides_only_the_spoken_turns_user_message(tmp_path, mo
 
 
 def test_live_voice_delegation_takes_only_the_voice_reasoning(tmp_path, monkeypatch):
-    """A GPT-Live/Grok/Gemini delegation (surface ``voice-live``) is waited on out loud: it runs
+    """A GPT-Live/Vendore/Vendord delegation (surface ``voice-live``) is waited on out loud: it runs
     reasoning off on the SESSION's model (never the voice_chat model, no spoken-style note), and the
     next typed turn sends the session's effort again."""
     from agent.voice_turn_route import VOICE_TURN_NOTE

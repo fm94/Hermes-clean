@@ -22,11 +22,11 @@ hermes
 hermes chat -q "Hello"
 
 # 使用指定模型
-hermes chat --model "anthropic/claude-sonnet-4"
+hermes chat --model "vendora/vendorb-sonnet-4"
 
 # 使用指定提供商
 hermes chat --provider nous        # 使用 Nous Portal
-hermes chat --provider openrouter  # 强制使用 OpenRouter
+hermes chat --provider vendorc  # 强制使用 Vendorc
 
 # 使用指定工具集
 hermes chat --toolsets "web,terminal,skills"
@@ -59,7 +59,7 @@ hermes -w -z "Fix issue #123"     # 在 worktree 中以单次查询模式运行
 一个持久状态栏位于输入区域上方，实时更新：
 
 ```
- ☤ claude-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ $0.06 │ 15m
+ ☤ vendorb-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ $0.06 │ 15m
 ```
 
 | 元素 | 描述 |
@@ -154,7 +154,7 @@ quick_commands:
     command: systemctl status hermes-agent
   gpu:
     type: exec
-    command: nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
+    command: vendorq-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
   plat:
     type: alias
     target: /platforms list
@@ -378,7 +378,7 @@ compression:
 # 摘要模型在 auxiliary 下配置：
 auxiliary:
   compression:
-    model: ""  # 留空则使用主聊天模型（默认）。或指定一个廉价快速的模型，如 "google/gemini-3-flash-preview"。
+    model: ""  # 留空则使用主聊天模型（默认）。或指定一个廉价快速的模型，如 "google/vendord-3-flash-preview"。
 ```
 
 压缩触发时，中间轮次会被摘要，同时始终保留前 3 轮和后 20 轮。

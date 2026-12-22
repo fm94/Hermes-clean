@@ -79,16 +79,16 @@ async def test_new_command_only_clears_own_session():
         "api_mode": "openai",
     }
     runner._session_model_overrides[other_key] = {
-        "model": "claude-sonnet-4-6",
-        "provider": "anthropic",
+        "model": "vendorb-sonnet-4-6",
+        "provider": "vendora",
         "api_key": "***",
         "base_url": "",
-        "api_mode": "anthropic",
+        "api_mode": "vendora",
     }
     runner._session_state(session_key).conversation.reasoning_override = {"enabled": True, "effort": "high"}
     runner._session_state(other_key).conversation.reasoning_override = {"enabled": True, "effort": "low"}
     runner._pending_model_notes[session_key] = "[Note: switched to gpt-4o.]"
-    runner._pending_model_notes[other_key] = "[Note: switched to claude-sonnet-4-6.]"
+    runner._pending_model_notes[other_key] = "[Note: switched to vendorb-sonnet-4-6.]"
 
     await runner._handle_reset_command(_make_event("/new"))
 

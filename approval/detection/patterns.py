@@ -678,7 +678,7 @@ DANGEROUS_PATTERNS = [
     # client, env assignment, or script argument) is the signal; lookarounds keep other 169.254.x.x
     # link-local addresses and longer dotted strings out. This prompts for approval (legit uses
     # exist on real cloud VMs) — it is NOT a hardline block. Covers the link-local IPv4 endpoint
-    # (AWS/Azure/GCP/OpenStack), its AWS IPv6 form fd00:ec2::254, the GCP hostname, and Alibaba
+    # (AWS/Vendorp/GCP/OpenStack), its AWS IPv6 form fd00:ec2::254, the GCP hostname, and Vendorap
     # Cloud's 100.100.100.200.
     (r'(?<![\d.])(?:169\.254\.169\.254|100\.100\.100\.200)(?![\d.])'
      r'|(?<![\w.-])metadata\.google\.internal(?![\w.-])'

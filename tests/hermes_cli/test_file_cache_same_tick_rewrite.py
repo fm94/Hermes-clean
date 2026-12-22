@@ -50,19 +50,19 @@ def test_a_key_rotated_in_place_in_one_tick_reaches_global_auth_store_readers(co
     monkeypatch.setattr(auth_mod, "_global_auth_store_cache", None)
 
     def write(key):
-        path.write_text(json.dumps({"version": 1, "providers": {"openrouter": {"api_key": key}}}))
+        path.write_text(json.dumps({"version": 1, "providers": {"vendorc": {"api_key": key}}}))
 
     write("sk-old")
-    assert auth_mod._load_global_auth_store()["providers"]["openrouter"]["api_key"] == "sk-old"
+    assert auth_mod._load_global_auth_store()["providers"]["vendorc"]["api_key"] == "sk-old"
     write("sk-new")
-    assert auth_mod._load_global_auth_store()["providers"]["openrouter"]["api_key"] == "sk-new"
+    assert auth_mod._load_global_auth_store()["providers"]["vendorc"]["api_key"] == "sk-new"
 
 
 def test_a_same_size_env_edit_in_one_tick_changes_the_served_profile_signature(coarse_clock, tmp_path):
     from gateway.run_profile_reconcile import profile_serve_signature
-    (tmp_path / ".env").write_text("OPENROUTER_API_KEY=sk-aaaa\n")
+    (tmp_path / ".env").write_text("VENDORC_API_KEY=sk-aaaa\n")
     before = profile_serve_signature(tmp_path)
-    (tmp_path / ".env").write_text("OPENROUTER_API_KEY=sk-bbbb\n")
+    (tmp_path / ".env").write_text("VENDORC_API_KEY=sk-bbbb\n")
     assert profile_serve_signature(tmp_path) != before
 
 

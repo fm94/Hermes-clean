@@ -53,15 +53,15 @@ class TestRecordAuxiliaryUsage:
         create_session(db, "s1", source="cli")
         record_auxiliary_usage(
             db,
-            "s1", "vision", model="gemini-3-flash",
-            billing_provider="gemini", input_tokens=500, output_tokens=50,
+            "s1", "vision", model="vendord-3-flash",
+            billing_provider="vendord", input_tokens=500, output_tokens=50,
         )
         rows = _usage_rows(db, "s1")
         assert len(rows) == 1
         r = rows[0]
         assert r["task"] == "vision"
-        assert r["model"] == "gemini-3-flash"
-        assert r["billing_provider"] == "gemini"
+        assert r["model"] == "vendord-3-flash"
+        assert r["billing_provider"] == "vendord"
         assert r["input_tokens"] == 500
         assert r["output_tokens"] == 50
         assert r["api_call_count"] == 1
@@ -71,7 +71,7 @@ class TestRecordAuxiliaryUsage:
         for _ in range(3):
             record_auxiliary_usage(
                 db,
-                "s1", "compression", model="glm-5", input_tokens=1000, output_tokens=100,
+                "s1", "compression", model="vendoraj-5", input_tokens=1000, output_tokens=100,
             )
         rows = _usage_rows(db, "s1")
         assert len(rows) == 1
@@ -85,7 +85,7 @@ class TestRecordAuxiliaryUsage:
             db,
             "s1",
             "vision",
-            model="gemini-3-flash",
+            model="vendord-3-flash",
             input_tokens=10,
             output_tokens=1,
             api_call_count=None,
@@ -139,7 +139,7 @@ class TestSchemaMigrationV22:
         update_token_counts(
             db,
             "legacy", input_tokens=42, model="old-model",
-            billing_provider="openrouter", api_call_count=1,
+            billing_provider="vendorc", api_call_count=1,
         )
         db.close()
 
@@ -211,7 +211,7 @@ class TestAmbientAccountingContext:
         create_session(db, "s1", source="cli")
         token = set_accounting_context(_holder_store(db), "s1")
         try:
-            record_aux_usage(_mk_response(model="aux-m"), "vision", provider="gemini")
+            record_aux_usage(_mk_response(model="aux-m"), "vision", provider="vendord")
         finally:
             reset_accounting_context(token)
         rows = _usage_rows(db, "s1")
@@ -245,14 +245,14 @@ class TestAmbientAccountingContext:
 
         token = set_accounting_context(_holder_store(db), "via-store")
         try:
-            record_aux_usage(response, "vision", provider="gemini", base_url="https://g.invalid/v1")
+            record_aux_usage(response, "vision", provider="vendord", base_url="https://g.invalid/v1")
         finally:
             reset_accounting_context(token)
         store = MagicMock()
         with persistence_assembly.open_persistence(persistence_assembly.profile_scope(home=tmp_path)) as handle:
             token = set_accounting_context(store, "via-handle", persistence=handle)
             try:
-                record_aux_usage(response, "vision", provider="gemini", base_url="https://g.invalid/v1")
+                record_aux_usage(response, "vision", provider="vendord", base_url="https://g.invalid/v1")
             finally:
                 reset_accounting_context(token)
 
@@ -279,7 +279,7 @@ class TestAmbientAccountingContext:
         with open_persistence_reader(db.db_path) as reader:
             token = set_accounting_context(_holder_store(db), "s1", persistence=reader)
             try:
-                record_aux_usage(_mk_response(model="aux-m"), "vision", provider="gemini")
+                record_aux_usage(_mk_response(model="aux-m"), "vision", provider="vendord")
             finally:
                 reset_accounting_context(token)
         rows = _usage_rows(db, "s1")
@@ -317,14 +317,14 @@ class TestAmbientAccountingContext:
         create_session(db, "s1", source="cli")
         token = set_accounting_context(_holder_store(db), "s1")
         try:
-            out = _validate_llm_response(_mk_response(), "web_extract", provider="openrouter")
+            out = _validate_llm_response(_mk_response(), "web_extract", provider="vendorc")
         finally:
             reset_accounting_context(token)
         assert out is not None
         rows = _usage_rows(db, "s1")
         assert len(rows) == 1
         assert rows[0]["task"] == "web_extract"
-        assert rows[0]["billing_provider"] == "openrouter"
+        assert rows[0]["billing_provider"] == "vendorc"
 
 
 
@@ -341,7 +341,7 @@ class TestAnalyticsAuxRows:
         record_auxiliary_usage(
             db,
             "s1", "vision", model="vision-model",
-            billing_provider="gemini", input_tokens=300, output_tokens=30,
+            billing_provider="vendord", input_tokens=300, output_tokens=30,
         )
         record_auxiliary_usage(
             db,
@@ -386,12 +386,12 @@ class TestInsightsAuxTotals:
         )
         record_auxiliary_usage(
             db,
-            "s1", "compression", model="glm-5",
-            billing_provider="openrouter", input_tokens=5000, output_tokens=500,
+            "s1", "compression", model="vendoraj-5",
+            billing_provider="vendorc", input_tokens=5000, output_tokens=500,
         )
         report = InsightsEngine(db).generate(days=30)
         ov = report["overview"]
         assert ov["total_input_tokens"] == 6000
         assert ov["total_output_tokens"] == 600
         models = {m["model"] for m in report["models"]}
-        assert {"main-model", "glm-5"} <= models
+        assert {"main-model", "vendoraj-5"} <= models

@@ -36,8 +36,8 @@ logger = logging.getLogger("agent.credential_pool")
 # A refresh POST's result: the rotated entry, or None when the POST rotated nothing (the quota probe's refresh).
 _Rotated = TypeVar("_Rotated", "PooledCredential", "Optional[PooledCredential]")
 
-# Maps a row's stored base URL to the URL a client built from it calls (MiniMax rows store
-# ``/anthropic``; a chat-completions client calls the ``/v1`` sibling).
+# Maps a row's stored base URL to the URL a client built from it calls (Vendorak rows store
+# ``/vendora``; a chat-completions client calls the ``/v1`` sibling).
 AsCalled = Optional[Callable[[str], str]]
 
 
@@ -180,18 +180,18 @@ class CredentialPoolSelectionMixin:
 
         A single-use refresh POST spends the stored token; if the save then fails, every reader replays the spent one
         and the provider revokes the login. Probe every file the save targets (root's for a borrowed row, plus the
-        ``.anthropic_oauth.json`` a hermes_pkce rotation also commits: root's when borrowed, this home's otherwise) first.
-        claude_code commits to the external CLI's file and Nous refreshes through its own store path: not probed.
+        ``.vendora_oauth.json`` a hermes_pkce rotation also commits: root's when borrowed, this home's otherwise) first.
+        vendorb_code commits to the external CLI's file and Nous refreshes through its own store path: not probed.
         """
         from agent.credential_pool import _singleton_target_for_entry
         from hermes_cli import auth as auth_mod
         from hermes_cli.auth_oauth_grants import uses_single_use_refresh_grants
-        if self.provider == "nous" or entry.source == "claude_code" or not uses_single_use_refresh_grants(self.provider):
+        if self.provider == "nous" or entry.source == "vendorb_code" or not uses_single_use_refresh_grants(self.provider):
             return True
         root = borrowed_pool_root(self.provider)
         singleton = _singleton_target_for_entry(self, entry)
-        if singleton is None and self.provider == "anthropic" and entry.source == "hermes_pkce":
-            from agent.anthropic_credentials import _get_hermes_oauth_file
+        if singleton is None and self.provider == "vendora" and entry.source == "hermes_pkce":
+            from agent.vendora_credentials import _get_hermes_oauth_file
             singleton = _get_hermes_oauth_file()  # where _write_hermes_oauth_credentials writes with no target
         for target in (root or auth_mod._auth_file_path(), *([singleton] if singleton is not None else [])):
             try:
@@ -278,7 +278,7 @@ class CredentialPoolSelectionMixin:
         """A Codex row in a 429/quota-shaped cooldown, the only kind the early-reopen probe asks about."""
         from agent.credential_pool import STATUS_EXHAUSTED
         from hermes_cli import auth as auth_mod
-        return (self.provider == "openai-codex" and entry.last_status == STATUS_EXHAUSTED
+        return (self.provider == "vendorac" and entry.last_status == STATUS_EXHAUSTED
                 and auth_mod._is_codex_rate_limit_shaped(
                     entry.last_error_code, entry.last_error_reason, entry.last_error_message, entry.failure_reason))
 
@@ -465,7 +465,7 @@ class CredentialPoolSelectionMixin:
     ) -> Optional[PooledCredential]:
         """The entry a rotation hands out, never one in ``exclude_ids`` (the entries it moves away from).
 
-        A Codex/xAI entry whose access token is expiring is refreshed before it is returned (#142473), or the caller
+        A Codex/vendorf entry whose access token is expiring is refreshed before it is returned (#142473), or the caller
         retries an expired bearer and gives up; that POST runs outside the pool lock (``_post_outside_pool_lock``),
         and only the entry finally returned is counted as used. An entry whose refresh fails is skipped. Other
         providers' refreshes hold the pool lock across their POST, which would stall every session on this pool, so

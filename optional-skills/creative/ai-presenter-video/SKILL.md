@@ -45,9 +45,9 @@ the whisper/STT tooling, ffmpeg for everything deterministic).
   Shell variables do not persist between tool calls — re-paste the assignment
   (or the expanded path) in each terminal call that uses it.
 - **Capability mapping** — where the references say "a voice generation
-  capability", use `text_to_speech` (OpenAI/Edge/ElevenLabs per user config);
+  capability", use `text_to_speech` (OpenAI/Edge/Vendorz per user config);
   "presenter/avatar generation" → FAL image-to-video families (Kling, Wan,
-  MiniMax H3 etc.) through the configured video tooling, or an avatar/lipsync
+  Vendorak H3 etc.) through the configured video tooling, or an avatar/lipsync
   endpoint the user has access to; "word-timestamp ASR" → whisper via the STT
   tooling or `faster-whisper` in a venv; "deterministic compositor" → ffmpeg
   filtergraphs, or the `hyperframes` skill when installed (the editing

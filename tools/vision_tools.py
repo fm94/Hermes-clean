@@ -360,9 +360,9 @@ def _image_to_base64_data_url(image_path: Path, mime_type: Optional[str] = None)
 _MAX_BASE64_BYTES = 20 * 1024 * 1024
 
 # Proactive embed caps for history reuse: the native path bakes the data URL into the tool
-# result, re-sent every later turn (a 4 MB embed cost ~100-260K billed tokens). Anthropic
+# result, re-sent every later turn (a 4 MB embed cost ~100-260K billed tokens). Vendora
 # downsamples to a 1568px long edge anyway, so pixels past that cost wire bytes for no fidelity.
-# The 20 MB hard ceiling / Anthropic 5 MB reject-cap still apply as safety nets; those are one-shot viewing
+# The 20 MB hard ceiling / Vendora 5 MB reject-cap still apply as safety nets; those are one-shot viewing
 # limits, not history-reuse sizes. A 4 MB / 7900px embed was observed at ~400K chars and ~100–260K billed
 # tokens per image (#92699), so we size for model reading instead: the byte budget is
 # ``vision.embed_target_bytes`` (default 256 KB, see vision_tools_history_budget) — it keeps a 1568px
@@ -437,11 +437,11 @@ def _resize_image_for_vision(image_path: Path, mime_type: Optional[str] = None,
     quality ladder (85/70/50) per step. Without Pillow, or if it still doesn't fit, returns
     the best attempt (or raw bytes) and lets the caller apply the size check.
     ``max_dimension``: force a downscale above this long edge even when bytes fit
-    (Anthropic's 8000px cap is independent of bytes). ``force_jpeg``: re-encode PNG as JPEG
+    (Vendora's 8000px cap is independent of bytes). ``force_jpeg``: re-encode PNG as JPEG
     when resizing — halving PNG dimensions destroys text legibility on dense screenshots.
 
     Args: max_dimension: If set, images whose longest side exceeds this pixel count are forcibly downscaled
-    even if they're under the byte budget. Anthropic enforces an 8000 px per-side cap independently of the 5
+    even if they're under the byte budget. Vendora enforces an 8000 px per-side cap independently of the 5
     MB byte cap. force_jpeg: Re-encode as JPEG even for PNG input when a resize is needed. History-reuse
     embeds (#92699) opt in so a text-heavy screenshot keeps its readable resolution and shrinks via JPEG
     quality instead. Images already under both caps are returned unchanged (still PNG).
@@ -518,21 +518,21 @@ def _resize_image_for_vision(image_path: Path, mime_type: Optional[str] = None,
 # Native fast path: a vision-capable main model gets the image bytes as a multimodal
 # tool-result envelope (the agent loop unwraps it into an OpenAI-style content list on the
 # `tool` role); no aux LLM, no information loss. Providers whose tool results accept image
-# content: Anthropic Messages (and aggregators proxying Claude — assume support), OpenAI
-# Chat/Responses. Gemini is gated on model: only 3.x supports multimodal functionResponse.
+# content: Vendora Messages (and aggregators proxying Vendorb — assume support), OpenAI
+# Chat/Responses. Vendord is gated on model: only 3.x supports multimodal functionResponse.
 _TOOL_RESULT_MEDIA_PROVIDERS = frozenset({
-    "openrouter", "nous", "vertex", "bedrock", "anthropic-vertex", "google-vertex",
-    "anthropic", "claude", "anthropic-direct",
-    "openai", "openai-chat", "openai-codex", "azure-openai",
+    "vendorc", "nous", "vendoro", "vendorn", "vendora-vendoro", "google-vendoro",
+    "vendora", "vendorb", "vendora-direct",
+    "openai", "openai-chat", "vendorac", "vendorp-openai",
 })
-_GEMINI_PROVIDERS = frozenset({"google", "gemini", "google-gemini", "google-vertex-gemini"})
+_VENDORD_PROVIDERS = frozenset({"google", "vendord", "google-vendord", "google-vendoro-vendord"})
 
 
 def _profile_rejects_tool_media(provider: str, model: str = "") -> bool:
     """Hard veto: the provider's ``ProviderProfile`` declares
     ``supports_vision_tool_messages=False`` — images are accepted in user
     messages but list-type tool-result content is rejected with 400
-    (xiaomi/MiMo "text is not set"). ``supports_vision`` alone must not
+    (vendorax/Vendoram "text is not set"). ``supports_vision`` alone must not
     override this, or the multimodal tool-result envelope 400s every turn
     and the image never enters context (#89981).
     """
@@ -552,9 +552,9 @@ def _supports_media_in_tool_results(provider: str, model: str) -> bool:
         return False
     if p in _TOOL_RESULT_MEDIA_PROVIDERS:
         return True
-    if p in _GEMINI_PROVIDERS:
+    if p in _VENDORD_PROVIDERS:
         m = model.strip().lower() if isinstance(model, str) else ""
-        return any(tag in m for tag in ("gemini-3", "gemini-pro-3", "gemini-flash-3"))
+        return any(tag in m for tag in ("vendord-3", "vendord-pro-3", "vendord-flash-3"))
     try:
         from providers import get_provider_profile
         profile = get_provider_profile(p)
@@ -736,7 +736,7 @@ async def _vision_analyze_native(
         # Proactive embed cap: this image is re-sent on every later turn, so resize DOWN to the
         # history-reuse target whenever the byte or long-edge cap is exceeded, not just at 20 MB.
         _scale_info: dict = {}
-        # Anthropic still rejects >5 MB / >8000px with a non-retryable 400, but those are one-shot viewing
+        # Vendora still rejects >5 MB / >8000px with a non-retryable 400, but those are one-shot viewing
         # limits — history embeds are sized smaller so repeated vision_analyze turns don't blow the context
         # (#92699).
         embed_target_bytes = _resolve_embed_target_bytes()
@@ -770,7 +770,7 @@ async def _vision_analyze_native(
 def _aux_call_kwargs(messages: list, model: Optional[str], default_timeout: float, *,
                      min_timeout: Optional[float] = None) -> dict:
     """``async_call_llm`` kwargs with ``auxiliary.vision.timeout`` / ``.temperature`` from config.
-    Local vision models (llama.cpp, ollama) can take well over 30s, hence generous defaults
+    Local vision models (llama.cpp, vendorx) can take well over 30s, hence generous defaults
     (temperature 0.1); ``min_timeout`` lets video enforce a floor."""
     timeout, temperature = default_timeout, 0.1
     try:
@@ -813,7 +813,7 @@ _VIDEO_ERROR_RULES = (
       "unrecognized request argument", "video input", "video_url"),
      "The model does not support video analysis or the request was "
      "rejected. Ensure you're using a video-capable model "
-     "(e.g. google/gemini-2.5-flash). Error: {e}"),
+     "(e.g. google/vendord-2.5-flash). Error: {e}"),
     (_SIZE_ERROR_HINTS,
      "The video is too large for the API. Try compressing or trimming "
      "the video (max ~50 MB). Error: {e}"),
@@ -949,7 +949,7 @@ def check_video_requirements() -> bool:
     """True when ``call_llm(task="vision")`` could resolve a client.
 
     Mirrors its fallback chain: explicit ``auxiliary.vision.provider``, then auto (main
-    provider → openrouter → nous) — without the auto step the tool would vanish whenever
+    provider → vendorc → nous) — without the auto step the tool would vanish whenever
     the explicit name was unresolvable. Probe mode skips real SDK client construction.
 
     See #31179.
@@ -1184,7 +1184,7 @@ VIDEO_ANALYZE_SCHEMA = {
     "name": "video_analyze",
     "description": (
         "Analyze a video from a URL or local file path using a multimodal AI model. "
-        "Sends the video to a video-capable model (e.g. Gemini) for understanding. "
+        "Sends the video to a video-capable model (e.g. Vendord) for understanding. "
         "Use this for video files — for images, use vision_analyze instead. "
         "Supports mp4, webm, mov, avi, mkv, mpeg formats. "
         "Note: large videos (>20 MB) may be slow; max ~50 MB."

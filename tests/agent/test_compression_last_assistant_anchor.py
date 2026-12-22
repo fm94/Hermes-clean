@@ -119,12 +119,12 @@ def _seed(tmp_path, tail_rows, fold, follower):
     ]
     assert isinstance(messages[-2].get("_row_id"), int) and messages[-2].get("timestamp") is not None
 
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             platform="telegram",
             quiet_mode=True,

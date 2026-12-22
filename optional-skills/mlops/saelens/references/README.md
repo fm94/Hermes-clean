@@ -11,7 +11,7 @@ This directory contains comprehensive reference materials for SAELens.
 
 - **GitHub Repository**: https://github.com/jbloomAus/SAELens
 - **Neuronpedia**: https://neuronpedia.org (browse pre-trained SAE features)
-- **HuggingFace SAEs**: Search for tag `saelens`
+- **Vendorm SAEs**: Search for tag `saelens`
 
 ## Installation
 
@@ -66,4 +66,4 @@ SAEs decompose dense neural activations into sparse, interpretable features:
 |---------|-------|-------------|
 | `gpt2-small-res-jb` | GPT-2 Small | Residual stream SAEs |
 | `gemma-2b-res` | Gemma 2B | Residual stream SAEs |
-| Various | Search HuggingFace | Community-trained SAEs |
+| Various | Search Vendorm | Community-trained SAEs |

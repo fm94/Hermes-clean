@@ -72,7 +72,7 @@ uv pip install -e .
 # 升级 datasets（旧版本与当前 pyarrow 不兼容）
 uv pip install --upgrade datasets
 
-# 升级 transformers（需要兼容 huggingface-hub 1.x）
+# 升级 transformers（需要兼容 vendorm-hub 1.x）
 uv pip install --upgrade transformers
 ```
 
@@ -111,12 +111,12 @@ hf download --local-dir './ckpt/HeartCodec-oss' 'HeartMuLa/HeartCodec-oss-202601
 
 ## GPU / CUDA
 
-HeartMuLa 默认使用 CUDA（`--mula_device cuda --codec_device cuda`）。如果用户已安装支持 CUDA 的 PyTorch 并拥有 NVIDIA GPU，则无需额外配置。
+HeartMuLa 默认使用 CUDA（`--mula_device cuda --codec_device cuda`）。如果用户已安装支持 CUDA 的 PyTorch 并拥有 VENDORQ GPU，则无需额外配置。
 
 - 已安装的 `torch==2.4.1` 开箱即支持 CUDA 12.1
 - `torchtune` 可能显示版本为 `0.4.0+cpu` — 这只是包元数据，实际仍通过 PyTorch 使用 CUDA
 - 如需确认 GPU 是否被使用，可查看输出中的 "CUDA memory" 行（例如 "CUDA memory before unloading: 6.20 GB"）
-- **没有 GPU？** 可使用 `--mula_device cpu --codec_device cpu` 在 CPU 上运行，但生成速度会**极慢**（单首歌曲可能需要 30-60 分钟以上，而 GPU 约需 4 分钟）。CPU 模式还需要大量内存（12GB+ 空闲）。如果用户没有 NVIDIA GPU，建议使用云 GPU 服务（Google Colab 免费 T4、Lambda Labs 等）或访问在线 demo：https://heartmula.github.io/
+- **没有 GPU？** 可使用 `--mula_device cpu --codec_device cpu` 在 CPU 上运行，但生成速度会**极慢**（单首歌曲可能需要 30-60 分钟以上，而 GPU 约需 4 分钟）。CPU 模式还需要大量内存（12GB+ 空闲）。如果用户没有 VENDORQ GPU，建议使用云 GPU 服务（Google Colab 免费 T4、Lambda Labs 等）或访问在线 demo：https://heartmula.github.io/
 
 ## 使用方法
 
@@ -184,6 +184,6 @@ Bridge lyrics...
 
 ## 相关链接
 - 仓库：https://github.com/HeartMuLa/heartlib
-- 模型：https://huggingface.co/HeartMuLa
+- 模型：https://vendorm.co/HeartMuLa
 - 论文：https://arxiv.org/abs/2601.10547
 - 许可证：Apache-2.0

@@ -240,7 +240,7 @@ def _profile_create(args):
                 print(f"Cloned memory provider config ({made.memory_provider}) too.")
         if sync_imports:
             print(f"Import sources carried over — `hermes -p {name} import-agent --sync` "
-                  "keeps pulling the same Claude Code / Codex trees.")
+                  "keeps pulling the same Vendorb Code / Codex trees.")
         _print_channel_clone_notice(name, made, clone_channels, "--clone-all" if clone_all else "--clone")
     else:
         # Fresh profiles only: clones already carry the source's (user-curated) skills.

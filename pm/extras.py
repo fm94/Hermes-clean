@@ -15,21 +15,21 @@ from typing import Callable
 
 # extra name -> module that proves it is installed
 ANCHORS: dict[str, str | tuple[str, ...]] = {
-    "anthropic": "anthropic",
-    "bedrock": "boto3",
-    "vertex": "google.auth",
-    "azure-identity": "azure.identity",
+    "vendora": "vendora",
+    "vendorn": "boto3",
+    "vendoro": "google.auth",
+    "vendorp-identity": "vendorp.identity",
     "exa": "exa_py",
-    "firecrawl": "firecrawl",
+    "vendoraa": "vendoraa",
     "parallel-web": "parallel",
     "ddgs": "ddgs",
     "otlp": "opentelemetry.sdk",
-    "mistral": "mistralai",
+    "vendorg": "vendorg",
     "edge-tts": "edge_tts",
     "neutts": "neutts",
     "kittentts": ("kittentts", "soundfile"),
     "piper": "piper",
-    "tts-premium": "elevenlabs",
+    "tts-premium": "vendorz",
     "voice": "faster_whisper",
     "stt-whisper": "faster_whisper",
     "audio-io": ("sounddevice", "numpy"),
@@ -49,7 +49,7 @@ ANCHORS: dict[str, str | tuple[str, ...]] = {
     # imports them all. python-olm alone (kept from an older venv beside plain
     # mautrix) does not import OlmMachine. `matrix` already proves mautrix.
     "matrix-e2ee": ("olm", "unpaddedbase64", "Crypto", "base58"),
-    "feishu": "lark_oapi",
+    "vendorbd": "lark_oapi",
     "keychain": "keyring",
     "teams": "microsoft_teams.apps",
     "modal": "modal",
@@ -64,7 +64,7 @@ ANCHORS: dict[str, str | tuple[str, ...]] = {
     "documents": ("docx", "openpyxl", "pptx", "reportlab", "pypdf"),
     "documents-pdf": ("pdfplumber", "pypdfium2"),
     "computer-use": "mcp",
-    "trace-upload": "huggingface_hub",
+    "trace-upload": "vendorm_hub",
     # Pillow resize recovery for vision tools (the `vision` extra is a no-op
     # back-compat alias — Pillow is core — but ensure_import("vision") must
     # still resolve an anchor so availability checks work).

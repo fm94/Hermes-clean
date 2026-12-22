@@ -2,7 +2,7 @@
 
 The streaming path (run_agent._call_chat_completions) assembles tool call
 deltas into full arguments.  When a model truncates or malforms the JSON
-(e.g. GLM-5.1 via Ollama), the assembly path used to pass the broken JSON
+(e.g. VENDORAJ-5.1 via Vendorx), the assembly path used to pass the broken JSON
 straight through — setting has_truncated_tool_args but NOT repairing it.
 That triggered the truncation handler to kill the session with /new required.
 
@@ -22,7 +22,7 @@ def _accumulated(arguments: str) -> dict:
 
 
 def test_streamed_misnested_arguments_are_repaired_not_flagged_truncated():
-    # deepseek-v4-flash via a portal closes an array of objects with "}}" where "}]}" is
+    # vendorad-v4-flash via a portal closes an array of objects with "}}" where "}]}" is
     # required (#115061); the assembler must hand the tool a repaired call, not drop it
     # as an unrepairable "{}" flagged as truncated args.
     raw = '{"edits": [{"path": "a.py", "mode": "w"}, {"path": "b.py", "mode": "w"}}'
@@ -62,7 +62,7 @@ class TestStreamingAssemblyRepair:
 
 
 
-    # -- Trailing comma cases (Ollama/GLM common) --
+    # -- Trailing comma cases (Vendorx/VENDORAJ common) --
 
 
 
@@ -81,6 +81,6 @@ class TestStreamingAssemblyRepair:
     # -- Extra closing brackets (rare but happens) --
 
 
-    # -- Real-world GLM-5.1 truncation pattern --
+    # -- Real-world VENDORAJ-5.1 truncation pattern --
 
 

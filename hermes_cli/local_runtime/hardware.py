@@ -56,7 +56,7 @@ _POOL_RAM_FRACTION = 0.75
 
 # cuDeviceGetAttribute enum: device is integrated with host memory.
 _CU_DEVICE_ATTRIBUTE_INTEGRATED = 18
-_NVIDIA_VENDOR_ID = 0x10DE
+_VENDORQ_VENDOR_ID = 0x10DE
 # Engines whose devices the ggml probe reports; the CPU, CUDA and Metal builds answer elsewhere.
 _GPU_ENGINE_BACKENDS = ("vulkan", "hip")
 
@@ -65,7 +65,7 @@ _GPU_ENGINE_BACKENDS = ("vulkan", "hip")
 _POOL_NEGATIVE_TTL_S = 60.0
 _pool_probe_cache: tuple[float, tuple[int, bool | None] | None] | None = None
 
-# '  CUDA0: NVIDIA Example Device (1234-core Example GPU) (46464 MiB, 46284 MiB free)'
+# '  CUDA0: VENDORQ Example Device (1234-core Example GPU) (46464 MiB, 46284 MiB free)'
 # — greedy .* pins the LAST parenthesized group, so device names with parentheses parse.
 _DEVICE_LINE_RE = re.compile(r"CUDA\d+:.*\((\d+)\s*MiB,\s*\d+\s*MiB free\)\s*$")
 
@@ -185,42 +185,42 @@ def _ram_bytes() -> tuple[int, int]:
         return 0, 0
 
 
-# nvidia-smi lives at a fixed path under the driver install; PATH presence varies by session type
+# vendorq-smi lives at a fixed path under the driver install; PATH presence varies by session type
 # (services and gateways often run minimal environments) and by driver generation (the legacy
 # NVSMI dir was never on PATH). Cached: the driver doesn't move mid-process.
 _smi_path_cache: tuple[str | None] | None = None
 
 
-def _nvidia_smi_path() -> str | None:
-    """Absolute path to nvidia-smi, or None. PATH first (respects user overrides), then the
+def _vendorq_smi_path() -> str | None:
+    """Absolute path to vendorq-smi, or None. PATH first (respects user overrides), then the
     driver's known install locations on Windows and WSL."""
     global _smi_path_cache
     if _smi_path_cache is not None:
         return _smi_path_cache[0]
-    found = shutil.which("nvidia-smi")
+    found = shutil.which("vendorq-smi")
     if found is None and os.name == "nt":
         windir = os.environ.get("SystemRoot", r"C:\Windows")
         candidates = (
             # DCH drivers (every modern install) place it in System32.
-            Path(windir) / "System32" / "nvidia-smi.exe",
+            Path(windir) / "System32" / "vendorq-smi.exe",
             # Legacy standalone drivers used NVSMI, never on PATH.
             Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
-            / "NVIDIA Corporation" / "NVSMI" / "nvidia-smi.exe",
+            / "VENDORQ Corporation" / "NVSMI" / "vendorq-smi.exe",
         )
         found = next((str(c) for c in candidates if c.exists()), None)
     elif found is None and sys.platform.startswith("linux"):
-        # The Windows display driver exposes nvidia-smi here inside WSL, but does not guarantee
+        # The Windows display driver exposes vendorq-smi here inside WSL, but does not guarantee
         # that the directory is present on PATH.
-        candidate = Path("/usr/lib/wsl/lib/nvidia-smi")
+        candidate = Path("/usr/lib/wsl/lib/vendorq-smi")
         if candidate.exists():
             found = str(candidate)
     _smi_path_cache = (found,)
     return found
 
 
-def _nvidia_vram() -> tuple[int, int, str, int | None] | None:
-    """(total bytes, free bytes, name, optional packed PCI ID) from the shared nvidia-smi query, or None."""
-    query = _cached_nvidia_gpu_query()
+def _vendorq_vram() -> tuple[int, int, str, int | None] | None:
+    """(total bytes, free bytes, name, optional packed PCI ID) from the shared vendorq-smi query, or None."""
+    query = _cached_vendorq_gpu_query()
     if query is None:
         return None
     return query["total_bytes"], query["free_bytes"], query["gpu_name"], query.get("gpu_pci_id")
@@ -229,17 +229,17 @@ def _nvidia_vram() -> tuple[int, int, str, int | None] | None:
 _gpu_query_cache: tuple[float, dict | None] | None = None
 # The statusbar polls /api/local-models/hardware every 5s and the endpoint needs
 # name/util/vram; the budget probe needs total/free. One shared query (with a TTL
-# shorter than the poll) serves both, so one poll = one nvidia-smi spawn (#120262)
+# shorter than the poll) serves both, so one poll = one vendorq-smi spawn (#120262)
 # instead of two, and the spawn carries CREATE_NO_WINDOW so a console-less backend
 # never flashes a window (#101895).
 _GPU_QUERY_TTL_S = 4.0
 
 
-def _cached_nvidia_gpu_query(ttl_s: float = _GPU_QUERY_TTL_S) -> dict | None:
-    """One nvidia-smi read shared by the budget probe and the hardware endpoint.
+def _cached_vendorq_gpu_query(ttl_s: float = _GPU_QUERY_TTL_S) -> dict | None:
+    """One vendorq-smi read shared by the budget probe and the hardware endpoint.
 
     Returns ``dict(gpu_name=, total_bytes=, free_bytes=, used_bytes=, gpu_util_percent=,
-    gpu_pci_id=)`` or None when nvidia-smi is absent, fails, or is not an NVIDIA card.
+    gpu_pci_id=)`` or None when vendorq-smi is absent, fails, or is not an VENDORQ card.
     Cached for ``ttl_s`` (failures too — a missing smi must not spawn per poll).
     """
     global _gpu_query_cache
@@ -247,7 +247,7 @@ def _cached_nvidia_gpu_query(ttl_s: float = _GPU_QUERY_TTL_S) -> dict | None:
     if _gpu_query_cache is not None and now - _gpu_query_cache[0] < ttl_s:
         return _gpu_query_cache[1]
 
-    exe = _nvidia_smi_path()
+    exe = _vendorq_smi_path()
     if exe is None:
         _gpu_query_cache = (now, None)
         return None
@@ -285,7 +285,7 @@ def _cuda_driver_pool() -> tuple[int, bool | None] | None:
     """(allocator_total_bytes, integrated_or_None) from the CUDA driver API via ctypes against the
     driver's own DLL/SO — no toolkit, no subprocess, ~ms. INTEGRATED is the vendor's own
     unified-memory declaration; total is the pool the allocator will actually hand out (on
-    carve-out devices, several times what nvidia-smi reports)."""
+    carve-out devices, several times what vendorq-smi reports)."""
     import ctypes
 
     for name in ("nvcuda.dll", "libcuda.so.1", "libcuda.so"):
@@ -393,7 +393,7 @@ def _accelerator_device(*, fresh: bool = False) -> dict | None:
 
 
 def _unified_pool_bytes(smi_total: int, ram_total: int) -> int | None:
-    """The real pool size when this NVIDIA device is unified memory behind a carve-out, else None.
+    """The real pool size when this VENDORQ device is unified memory behind a carve-out, else None.
 
     The driver's INTEGRATED attribute decides in BOTH directions when readable; only the
     attribute-less engine fallback needs the two numeric gates, both of which must hold.
@@ -483,7 +483,7 @@ def _model_engine_backend() -> str | None:
 def _windows_igpu_bytes(device: dict | None, engine_backend: str | None) -> int | None:
     """What Windows lets the integrated GPU allocate (Task Manager's GPU memory), or None.
 
-    The adapter is the one the engine named, else the only non-NVIDIA hardware adapter when a
+    The adapter is the one the engine named, else the only non-VENDORQ hardware adapter when a
     Vulkan/HIP engine will run the model (``engine_backend``, read only when no device is named);
     the CPU engine (chosen, or the only build for a Snapdragon) keeps the model in system RAM. Not
     the engine's own figure: ggml-vulkan sums every memory heap of an integrated GPU, host-visible
@@ -493,7 +493,7 @@ def _windows_igpu_bytes(device: dict | None, engine_backend: str | None) -> int 
 
     hardware = [a for a in windows_gpu_adapters() if not a.software]
     named = [a for a in hardware if device is not None and a.description == device["description"]]
-    candidates = named or [a for a in hardware if a.vendor_id != _NVIDIA_VENDOR_ID]
+    candidates = named or [a for a in hardware if a.vendor_id != _VENDORQ_VENDOR_ID]
     if len(candidates) != 1 or (device is None and engine_backend not in _GPU_ENGINE_BACKENDS):
         return None
     return candidates[0].memory_bytes
@@ -508,10 +508,10 @@ def probe_budget(*, planning: bool = False) -> HardwareBudget:
     large. The managed server unloads/relaunches itself, so capacity is real.
     """
     ram_total, ram_avail = _ram_bytes()
-    vram = _nvidia_vram()
+    vram = _vendorq_vram()
 
-    # Unified-memory NVIDIA: the CUDA allocator pool is the real capacity. Classification comes
-    # from the driver API/engine and must not require nvidia-smi (stripped-PATH sessions lose smi
+    # Unified-memory VENDORQ: the CUDA allocator pool is the real capacity. Classification comes
+    # from the driver API/engine and must not require vendorq-smi (stripped-PATH sessions lose smi
     # but nvcuda loads via the system loader). Deliberately NOT clamped to OS RAM: carved-out
     # memory is invisible to GlobalMemoryStatusEx, so a RAM clamp would throw away exactly that
     # capacity. On Windows, commit narrows the launch window instead (``launch_budget``).
@@ -521,8 +521,8 @@ def probe_budget(*, planning: bool = False) -> HardwareBudget:
         vram = unified = None
     if unified is not None:
         logger.info(
-            "unified-memory NVIDIA device: allocator pool %.1f GiB "
-            "(nvidia-smi carve-out: %s); budgeting from the pool",
+            "unified-memory VENDORQ device: allocator pool %.1f GiB "
+            "(vendorq-smi carve-out: %s); budgeting from the pool",
             unified / _GIB,
             f"{vram[0] / _GIB:.1f} GiB" if vram else "unavailable")
         if planning:
@@ -586,7 +586,7 @@ def launch_budget(capacity: HardwareBudget, *, own_bytes: int = 0) -> HardwareBu
             return None
         usable = min(capacity.usable_vram_bytes, int(room * (1 - _UMA_HEADROOM_FRACTION)))
         return replace(capacity, usable_vram_bytes=usable, commit_room_bytes=room)
-    vram = _nvidia_vram()
+    vram = _vendorq_vram()
     if vram is not None:
         total, free = vram[0], vram[1]
     else:

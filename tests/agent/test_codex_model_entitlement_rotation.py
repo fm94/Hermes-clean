@@ -42,28 +42,28 @@ def pool(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     import hermes_constants
     hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
-    (root / "auth.json").write_text(json.dumps({"credential_pool": {"openai-codex": [
+    (root / "auth.json").write_text(json.dumps({"credential_pool": {"vendorac": [
         {"id": f"cred-{i}", "label": f"acct-{i}", "auth_type": "oauth", "priority": i, "source": "manual",
          "access_token": tok, "refresh_token": f"rt-{i}", "expires_at_ms": 4_000_000_000_000}
         for i, tok in enumerate(TOKENS)
     ]}}))
     from agent.credential_pool import load_pool
-    return load_pool("openai-codex")
+    return load_pool("vendorac")
 
 
 def test_entitlement_400_benches_only_that_model_and_rotates(pool):
-    verdict = classify_api_error(_entitlement_400(), provider="openai-codex", model=MODEL)
+    verdict = classify_api_error(_entitlement_400(), provider="vendorac", model=MODEL)
     assert verdict.reason == FailoverReason.model_entitlement
     assert verdict.should_rotate_credential and verdict.should_fallback and not verdict.retryable
 
-    generic = classify_api_error(_Err(400, {"detail": "Invalid request: bad field"}), provider="openai-codex", model=MODEL)
+    generic = classify_api_error(_Err(400, {"detail": "Invalid request: bad field"}), provider="vendorac", model=MODEL)
     assert generic.reason == FailoverReason.format_error and not generic.should_rotate_credential
 
     # Drive the production recovery entry point (turn recovery -> recover_with_credential_pool),
     # not the pool directly: the classifier verdict must reach the model-scoped bench.
     assert pool.select(model=MODEL).id == "cred-0"
     agent = types.SimpleNamespace(
-        provider="openai-codex", model=MODEL, base_url="https://chatgpt.com/backend-api/codex",
+        provider="vendorac", model=MODEL, base_url="https://chatgpt.com/backend-api/codex",
         api_key=TOKENS[0], _credential_pool=pool, _credential_pool_entry_id="cred-0",
         _swap_credential=MagicMock(return_value=True),
     )
@@ -85,7 +85,7 @@ def test_all_entries_rejecting_falls_back_to_session_marker(pool):
     from agent.fallback_cooldown import _is_entitlement_rejected, _mark_entitlement_rejected_model
 
     agent = types.SimpleNamespace(
-        provider="openai-codex", model=MODEL, _credential_pool=pool,
+        provider="vendorac", model=MODEL, _credential_pool=pool,
         _buffer_diagnostic_status=lambda *_a, **_k: None,
     )
     pool.mark_exhausted_and_rotate(
@@ -93,20 +93,20 @@ def test_all_entries_rejecting_falls_back_to_session_marker(pool):
     )
     # cred-1 is still eligible for the model: rotation owns the recovery, no session-wide marker.
     assert _mark_entitlement_rejected_model(agent, _entitlement_400()) is False
-    assert not _is_entitlement_rejected(agent, "openai-codex", MODEL)
+    assert not _is_entitlement_rejected(agent, "vendorac", MODEL)
 
     assert pool.mark_exhausted_and_rotate(
         status_code=400, api_key_hint=TOKENS[1], credential_id="cred-1", failure_reason="model_entitlement", model=MODEL,
     ) is None
     assert _mark_entitlement_rejected_model(agent, _entitlement_400()) is True
-    assert _is_entitlement_rejected(agent, "openai-codex", MODEL)
+    assert _is_entitlement_rejected(agent, "vendorac", MODEL)
 
 
 def test_a_plan_limit_benches_only_the_refused_model_until_its_reset(pool):
     """A usage-window 402 is this model's allowance, not the credential: every other model stays usable."""
     reset = time.time() + 3 * 3600
     agent = types.SimpleNamespace(
-        provider="openai-codex", model=MODEL, base_url="https://chatgpt.com/backend-api/codex",
+        provider="vendorac", model=MODEL, base_url="https://chatgpt.com/backend-api/codex",
         api_key=TOKENS[0], _credential_pool=pool, _credential_pool_entry_id="cred-0",
         _swap_credential=MagicMock(return_value=True),
     )

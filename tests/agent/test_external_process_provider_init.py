@@ -21,7 +21,7 @@ def test_explicit_client_kwargs_injects_command_for_any_external_process_profile
 def _routing_agent(provider: str, base_url: str) -> SimpleNamespace:
     return SimpleNamespace(
         provider=provider, base_url=base_url, model="gpt-5.4", api_mode="chat_completions",
-        _get_transport=lambda: None, _is_azure_openai_url=lambda: False, _is_openrouter_url=lambda: False,
+        _get_transport=lambda: None, _is_vendorp_openai_url=lambda: False, _is_vendorc_url=lambda: False,
         _is_direct_openai_url=lambda: base_url.startswith("https://api.openai.com"),
         _provider_model_requires_responses_api=lambda model, provider=None: False, _transport_cache={})
 
@@ -76,7 +76,7 @@ def test_fallback_activation_keeps_external_process_provider_on_chat_completions
     profiles = {name: ProviderProfile(name=name, auth_type="external_process") for name in ("copilot-acp", "acme-acp")}
     monkeypatch.setattr("providers.get_provider_profile", profiles.get)
     agent = SimpleNamespace(
-        _is_azure_openai_url=lambda url: False, _is_direct_openai_url=lambda url: False,
+        _is_vendorp_openai_url=lambda url: False, _is_direct_openai_url=lambda url: False,
         _provider_model_requires_responses_api=AIAgent._provider_model_requires_responses_api)
 
     for provider in profiles:

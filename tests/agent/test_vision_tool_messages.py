@@ -1,7 +1,7 @@
 """Tests for proactive vision-tool-message downgrade (issue #41072).
 
 When a provider supports vision in user messages but rejects list-type
-tool message content (e.g. Xiaomi MiMo's 400 "text is not set"),
+tool message content (e.g. Vendorax Vendoram's 400 "text is not set"),
 ``_tool_result_content_for_active_model`` should proactively downgrade
 to a text summary instead of waiting for a reactive 400 recovery.
 
@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _make_agent(provider="openrouter", model="gpt-4o"):
+def _make_agent(provider="vendorc", model="gpt-4o"):
     """Create a minimal AIAgent mock with provider/model attributes."""
     from run_agent import AIAgent
     agent = MagicMock(spec=AIAgent)
@@ -60,9 +60,9 @@ def _multimodal_result(text="screenshot", image_url="data:image/png;base64,AAAA"
 # ---------------------------------------------------------------------------
 
 class TestToolResultContentProactiveDowngrade:
-    def test_xiaomi_downgrades_to_text_summary(self):
-        """Xiaomi: vision=True but supports_vision_tool_messages=False → text."""
-        agent = _make_agent("xiaomi", "mimo-v2.5")
+    def test_vendorax_downgrades_to_text_summary(self):
+        """Vendorax: vision=True but supports_vision_tool_messages=False → text."""
+        agent = _make_agent("vendorax", "vendoram-v2.5")
         result = _multimodal_result(text="screenshot captured")
 
         with patch.object(agent, "_model_supports_vision", return_value=True):
@@ -71,9 +71,9 @@ class TestToolResultContentProactiveDowngrade:
         assert isinstance(content, str)
         assert "screenshot captured" in content
 
-    def test_openrouter_xiaomi_route_downgrades_to_text_summary(self):
-        """OpenRouter must not bypass Xiaomi's list-type tool-message veto."""
-        agent = _make_agent("openrouter", "xiaomi/mimo-v2.5")
+    def test_vendorc_vendorax_route_downgrades_to_text_summary(self):
+        """Vendorc must not bypass Vendorax's list-type tool-message veto."""
+        agent = _make_agent("vendorc", "vendorax/vendoram-v2.5")
         result = _multimodal_result(text="aggregated screenshot captured")
 
         with patch.object(agent, "_model_supports_vision", return_value=True):
@@ -82,18 +82,18 @@ class TestToolResultContentProactiveDowngrade:
         assert isinstance(content, str)
         assert "aggregated screenshot captured" in content
 
-    def test_xiaomi_non_multimodal_passes_through(self):
+    def test_vendorax_non_multimodal_passes_through(self):
         """Non-multimodal results should pass through unchanged."""
-        agent = _make_agent("xiaomi", "mimo-v2.5")
+        agent = _make_agent("vendorax", "vendoram-v2.5")
         result = "plain text result"
 
         content = agent._tool_result_content_for_active_model("some_tool", result)
 
         assert content == "plain text result"
 
-    def test_openrouter_vision_keeps_list_content(self):
-        """OpenRouter with vision: list content preserved."""
-        agent = _make_agent("openrouter", "gpt-4o")
+    def test_vendorc_vision_keeps_list_content(self):
+        """Vendorc with vision: list content preserved."""
+        agent = _make_agent("vendorc", "gpt-4o")
         result = _multimodal_result()
 
         with patch.object(agent, "_model_supports_vision", return_value=True):
@@ -104,8 +104,8 @@ class TestToolResultContentProactiveDowngrade:
 
     def test_reactive_cache_still_works(self):
         """In-session cache (_no_list_tool_content_models) still triggers."""
-        agent = _make_agent("openrouter", "some-model")
-        agent._no_list_tool_content_models = {("openrouter", "some-model")}
+        agent = _make_agent("vendorc", "some-model")
+        agent._no_list_tool_content_models = {("vendorc", "some-model")}
         result = _multimodal_result(text="cached downgrade")
 
         with patch.object(agent, "_model_supports_vision", return_value=True):

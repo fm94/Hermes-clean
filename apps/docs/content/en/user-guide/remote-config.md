@@ -83,7 +83,7 @@ exits with an error rather than read a local file.
   `.env` or a secret source and set the reference:
 
   ```bash
-  hermes config set model.api_key '${OPENROUTER_API_KEY}'
+  hermes config set model.api_key '${VENDORC_API_KEY}'
   ```
 
 - **`secrets:` comes from the plane** like any other key, so administrators can
@@ -119,7 +119,7 @@ These commands copy or edit `config.yaml` and are refused in remote mode:
 - `hermes backup`, `hermes import`, and snapshot restore
 - starting the gateway module directly with a config file
   (`python -m gateway.run --config <file>`)
-- `hermes migrate xai --apply`
+- `hermes migrate vendorf --apply`
 
 `hermes doctor` reports the backend instead of the file: the plane URL, the
 agent, the agent level's version, the number of locks, and when the config

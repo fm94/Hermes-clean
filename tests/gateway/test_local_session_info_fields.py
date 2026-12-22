@@ -178,13 +178,13 @@ async def test_idle_policy_mutation_publishes_stamped_session_info_with_provider
 
     monkeypatch.chdir(tmp_path)
     store, _runner, authority, owner = _owner(
-        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'openrouter'}},
+        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'vendorc'}},
     )
 
     async def prepare(auth, live, payload, prepared):
         old = restore_policy(prepared['snapshot']['receipt']['policy'])
         config = old.config()
-        config['model'] = {'default': 'switched-model', 'provider': 'claude-code'}
+        config['model'] = {'default': 'switched-model', 'provider': 'vendorb-code'}
         return {
             **prepared,
             'policy': asdict(replace(old, model='switched-model', config_json=json.dumps(config))),
@@ -203,9 +203,9 @@ async def test_idle_policy_mutation_publishes_stamped_session_info_with_provider
             ref,
             {
                 'session_id': ref.session_id,
-                'request_id': 'pick-claude',
+                'request_id': 'pick-vendorb',
                 'operation': 'model',
-                'payload': {'model': 'switched-model', 'provider': 'claude-code'},
+                'payload': {'model': 'switched-model', 'provider': 'vendorb-code'},
                 'expected_revision': handle.revision,
                 'expected_generation': handle.execution_generation,
             },
@@ -217,7 +217,7 @@ async def test_idle_policy_mutation_publishes_stamped_session_info_with_provider
         ]
         assert events
         payload = events[-1]['payload']
-        assert payload['provider'] == 'claude-code'
+        assert payload['provider'] == 'vendorb-code'
         assert payload['execution_generation'] == receipt['execution_generation']
         assert payload['revision'] == receipt['revision']
         assert 'authority_epoch' not in payload
@@ -238,7 +238,7 @@ async def test_sibling_idle_publishers_stamp_generation_and_revision(tmp_path, m
 
     monkeypatch.chdir(tmp_path)
     store, runner, authority, owner = _owner(
-        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'openrouter'}},
+        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'vendorc'}},
     )
     try:
         created = await owner.dispatch({'id': 'c1', 'method': 'session.create', 'params': {
@@ -253,7 +253,7 @@ async def test_sibling_idle_publishers_stamp_generation_and_revision(tmp_path, m
             if e.get('type') == 'session.info' and e.get('payload', {}).get('model') == 'base-model'
         ]
         assert refresh_events
-        assert refresh_events[-1]['provider'] == 'openrouter'
+        assert refresh_events[-1]['provider'] == 'vendorc'
         assert refresh_events[-1]['execution_generation'] == handle.execution_generation
         assert refresh_events[-1]['revision'] == handle.revision
 
@@ -295,7 +295,7 @@ async def test_messaging_chat_pick_publishes_stamped_session_info_with_provider(
     (msg_home / 'config.yaml').write_text(
         'model:\n'
         '  default: base-model\n'
-        '  provider: openrouter\n'
+        '  provider: vendorc\n'
     )
     runner = GatewayRunner(GatewayConfig())
     authority = await initialize_session_authority(runner, profile_id=str(msg_home), instance_id='owner')
@@ -328,7 +328,7 @@ async def test_messaging_chat_pick_publishes_stamped_session_info_with_provider(
             if e.get('type') == 'session.info' and 'model' in e.get('payload', {})
         ]
         assert msg_events
-        assert msg_events[-1]['provider'] == 'openrouter'
+        assert msg_events[-1]['provider'] == 'vendorc'
         assert msg_events[-1]['execution_generation'] == receipt['execution_generation']
         assert msg_events[-1]['revision'] == receipt['revision']
     finally:
@@ -355,13 +355,13 @@ async def test_title_republish_racing_a_model_pick_never_repaints_the_old_model(
 
     monkeypatch.chdir(tmp_path)
     store, runner, authority, owner = _owner(
-        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'openrouter'}},
+        tmp_path / 'owner', monkeypatch, {'model': {'default': 'base-model', 'provider': 'vendorc'}},
     )
 
     async def prepare(auth, live, payload, prepared):
         old = restore_policy(prepared['snapshot']['receipt']['policy'])
         config = old.config()
-        config['model'] = {'default': 'switched-model', 'provider': 'claude-code'}
+        config['model'] = {'default': 'switched-model', 'provider': 'vendorb-code'}
         return {**prepared, 'policy': asdict(replace(old, model='switched-model', config_json=json.dumps(config)))}
 
     monkeypatch.setattr('gateway.session_mutation_model.prepare_model', prepare)
@@ -396,8 +396,8 @@ async def test_title_republish_racing_a_model_pick_never_repaints_the_old_model(
         titler.start()
         assert await asyncio.to_thread(built.wait, 10)
         await session_mutations.mutate_session(authority, owner.actor, ref, {
-            'session_id': ref.session_id, 'request_id': 'pick-claude', 'operation': 'model',
-            'payload': {'model': 'switched-model', 'provider': 'claude-code'},
+            'session_id': ref.session_id, 'request_id': 'pick-vendorb', 'operation': 'model',
+            'payload': {'model': 'switched-model', 'provider': 'vendorb-code'},
             'expected_revision': handle.revision, 'expected_generation': handle.execution_generation,
         })
         release.set()

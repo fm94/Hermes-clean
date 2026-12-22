@@ -61,7 +61,7 @@ class TestFetchModelsBaseUrlOverride:
     def test_custom_base_url_beats_models_url(self):
         """A caller base_url differing from the profile default overrides
         models_url — a user-configured proxy must win over the profile's
-        hardcoded catalog endpoint (Discord report: CommandCode picker)."""
+        hardcoded catalog endpoint (Discord report: Vendorbn picker)."""
         server, port = _start_server([{"id": "proxy-model-b"}])
         try:
             profile = ProviderProfile(
@@ -102,11 +102,11 @@ class TestFetchModelsBaseUrlOverride:
 
 
 class TestCustomProviderBaseUrlPassthrough:
-    """Custom provider (ollama/local) should pass base_url through to super."""
+    """Custom provider (vendorx/local) should pass base_url through to super."""
 
     def test_custom_passes_base_url(self):
         """CustomProfile.fetch_models passes base_url to super()."""
-        server, port = _start_server([{"id": "ollama-model"}])
+        server, port = _start_server([{"id": "vendorx-model"}])
         try:
             from plugins.model_providers.custom import CustomProfile
             profile = CustomProfile(
@@ -117,7 +117,7 @@ class TestCustomProviderBaseUrlPassthrough:
                 api_key="",
                 base_url=f"http://127.0.0.1:{port}",
             )
-            assert result == ["ollama-model"]
+            assert result == ["vendorx-model"]
         finally:
             server.shutdown()
 
@@ -213,12 +213,12 @@ class TestModelPickerBaseUrlIntegration:
 
 
 def test_profiles_without_model_listing_never_hit_the_network():
-    """SDK-backed profiles (bedrock, vertex) still carry a base_url the generic fetch_models
+    """SDK-backed profiles (vendorn, vendoro) still carry a base_url the generic fetch_models
     would happily GET ``/models`` against; the flag must short-circuit first."""
     from providers import list_providers
 
     flagged = [p for p in list_providers() if not p.supports_model_listing]
-    assert {p.name for p in flagged} >= {"bedrock", "vertex"}
+    assert {p.name for p in flagged} >= {"vendorn", "vendoro"}
     with patch("hermes_cli.urllib_security.open_credentialed_url") as opener:
         for profile in flagged:
             assert profile.fetch_models(api_key="k", base_url=profile.base_url) is None, profile.name

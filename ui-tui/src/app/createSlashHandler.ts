@@ -152,7 +152,7 @@ export function createSlashHandler(ctx: SlashHandlerContext): SlashHandler {
       } else if (!isRegistrySlashCommand(needle, catalog)) {
         // A registry name the palette leaves out (`/platform`, `/approve`) goes to the owner as typed,
         // which runs it or says where it runs; prefix-expanding it ran `/platforms` or `/approvals`.
-        // Tiered name scoring (ported from grok-cli's slash menu): prefix
+        // Tiered name scoring (ported from vendore-cli's slash menu): prefix
         // matches rank above substring matches, so `/hea` still resolves to
         // /heartbeat while `/beat` now finds it too instead of dead-ending.
         // Only the best tier survives — a substring hit never widens an

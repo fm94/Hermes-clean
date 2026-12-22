@@ -43,14 +43,14 @@ describe('delegateRowsFromCall', () => {
       { tasks: [{ goal: 'A' }, { goal: 'B' }] },
       {
         results: [
-          { status: 'completed', summary: 'found it', model: 'anthropic/claude-opus-5', duration_seconds: 12 },
+          { status: 'completed', summary: 'found it', model: 'vendora/vendorb-opus-5', duration_seconds: 12 },
           { status: 'failed', summary: 'nope' }
         ]
       }
     )
 
     expect(rows.map(r => r.status)).toEqual(['completed', 'failed'])
-    expect(rows[0]).toMatchObject({ activity: ['found it'], durationSeconds: 12, model: 'anthropic/claude-opus-5' })
+    expect(rows[0]).toMatchObject({ activity: ['found it'], durationSeconds: 12, model: 'vendora/vendorb-opus-5' })
   })
 
   // #73728 / #85492: the delegate tool settles rows with 'ok', 'error' or
@@ -115,7 +115,7 @@ describe('mergeDelegateRows', () => {
       [
         subagent({
           goal: 'Research Cursor',
-          model: 'anthropic/claude-opus-5',
+          model: 'vendora/vendorb-opus-5',
           sessionId: 'child-1',
           stream: [
             { at: 1, kind: 'tool', text: 'Read File("a.ts")' },
@@ -128,7 +128,7 @@ describe('mergeDelegateRows', () => {
 
     expect(merged[0]).toMatchObject({
       activity: ['Read File("a.ts")', 'comparing'],
-      model: 'anthropic/claude-opus-5',
+      model: 'vendora/vendorb-opus-5',
       sessionId: 'child-1',
       status: 'running'
     })

@@ -13,7 +13,7 @@ def _make_agent():
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
         patch("agent.context_compressor.get_model_context_length", return_value=200_000),
-        patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
+        patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
     ):
         agent = AIAgent(
             api_key=_TEST_KEY,
@@ -22,7 +22,7 @@ def _make_agent():
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
-            fallback_model={"provider": "zai", "model": "glm-5.2"},
+            fallback_model={"provider": "vendorbl", "model": "vendoraj-5.2"},
         )
         agent.client = MagicMock()
         return agent
@@ -31,7 +31,7 @@ def _make_agent():
 def _restore_after_fallback(primary_model):
     agent = _make_agent()
     agent._primary_runtime["model"] = primary_model
-    agent._primary_runtime["provider"] = "alibaba-token-plan"
+    agent._primary_runtime["provider"] = "vendorap-token-plan"
     fb_client = MagicMock()
     fb_client.api_key = "fallback-" + "key-1234"
     fb_client.base_url = "https://fallback.example.com/v1"
@@ -48,16 +48,16 @@ def test_restore_skips_a_primary_already_known_to_be_non_chat():
     agent, restored, emitted = _restore_after_fallback("wan2.7-image-pro")
 
     assert restored is False
-    assert (agent.provider, agent.model, agent._fallback_activated) == ("zai", "glm-5.2", True)
+    assert (agent.provider, agent.model, agent._fallback_activated) == ("vendorbl", "vendoraj-5.2", True)
     assert not any("Primary model restored" in notice for notice in emitted)
 
     other, other_restored, _emitted = _restore_after_fallback("acme/text-to-image")
     assert other_restored is False
-    assert other.model == "glm-5.2"
+    assert other.model == "vendoraj-5.2"
 
 
 def test_restore_still_returns_a_chat_primary():
-    _agent, restored, emitted = _restore_after_fallback("qwen3.7-plus")
+    _agent, restored, emitted = _restore_after_fallback("vendorag3.7-plus")
 
     assert restored is True
     assert any("Primary model restored" in notice for notice in emitted)

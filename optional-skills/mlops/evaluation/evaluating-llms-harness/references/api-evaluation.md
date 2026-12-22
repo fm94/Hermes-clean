@@ -1,12 +1,12 @@
 # API Evaluation
 
-Guide to evaluating OpenAI, Anthropic, and other API-based language models.
+Guide to evaluating OpenAI, Vendora, and other API-based language models.
 
 ## Overview
 
 The lm-evaluation-harness supports evaluating API-based models through a unified `TemplateAPI` interface. This allows benchmarking of:
 - OpenAI models (GPT-4, GPT-3.5, etc.)
-- Anthropic models (Claude 3, Claude 2, etc.)
+- Vendora models (Vendorb 3, Vendorb 2, etc.)
 - Local OpenAI-compatible APIs
 - Custom API endpoints
 
@@ -22,11 +22,11 @@ The lm-evaluation-harness supports evaluating API-based models through a unified
 |----------|------------|---------------|----------|
 | OpenAI (completions) | `openai-completions` | All | ✅ Yes |
 | OpenAI (chat) | `openai-chat-completions` | `generate_until` only | ❌ No |
-| Anthropic (completions) | `anthropic-completions` | All | ❌ No |
-| Anthropic (chat) | `anthropic-chat` | `generate_until` only | ❌ No |
+| Vendora (completions) | `vendora-completions` | All | ❌ No |
+| Vendora (chat) | `vendora-chat` | `generate_until` only | ❌ No |
 | Local (OpenAI-compatible) | `local-completions` | Depends on server | Varies |
 
-**Note**: Models without logprobs can only be evaluated on generation tasks, not perplexity or loglikelihood tasks.
+**Note**: Models without logprobs can only be evaluated on generation tasks, not vendorj or loglikelihood tasks.
 
 ## OpenAI Models
 
@@ -69,7 +69,7 @@ lm_eval --model openai-chat-completions \
 - `loglikelihood`: ❌ (no logprobs)
 - `loglikelihood_rolling`: ❌
 
-**Important**: Chat models don't provide logprobs, so they can only be used with generation tasks (MMLU, GSM8K, HumanEval), not perplexity tasks.
+**Important**: Chat models don't provide logprobs, so they can only be used with generation tasks (MMLU, GSM8K, HumanEval), not vendorj tasks.
 
 ### Configuration Options
 
@@ -91,7 +91,7 @@ lm_eval --model openai-chat-completions \
 - `max_retries`: Retry failed requests (default: 3)
 - `timeout`: Request timeout in seconds (default: 60)
 - `tokenizer`: Tokenizer to use (default: matches model)
-- `tokenizer_backend`: `"tiktoken"` or `"huggingface"`
+- `tokenizer_backend`: `"tiktoken"` or `"vendorm"`
 
 ### Cost Management
 
@@ -113,44 +113,44 @@ print(f"Estimated cost: ${total_cost:.2f}")
 - Set `max_gen_toks` to minimum needed
 - Use `num_fewshot=0` for zero-shot when possible
 
-## Anthropic Models
+## Vendora Models
 
 ### Setup
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+export VENDORA_API_KEY=sk-ant-...
 ```
 
 ### Completion Models (Legacy)
 
 ```bash
-lm_eval --model anthropic-completions \
-  --model_args model=claude-2.1 \
+lm_eval --model vendora-completions \
+  --model_args model=vendorb-2.1 \
   --tasks lambada_openai,hellaswag \
   --batch_size auto
 ```
 
 ### Chat Models (Recommended)
 
-**Available models**: `claude-3-5-sonnet-20241022`, `claude-3-opus-20240229`, `claude-3-sonnet-20240229`, `claude-3-haiku-20240307`
+**Available models**: `vendorb-3-5-sonnet-20241022`, `vendorb-3-opus-20240229`, `vendorb-3-sonnet-20240229`, `vendorb-3-haiku-20240307`
 
 ```bash
-lm_eval --model anthropic-chat \
-  --model_args model=claude-3-5-sonnet-20241022 \
+lm_eval --model vendora-chat \
+  --model_args model=vendorb-3-5-sonnet-20241022 \
   --tasks mmlu,gsm8k,humaneval \
   --num_fewshot 5 \
   --batch_size auto
 ```
 
-**Aliases**: `anthropic-chat-completions` (same as `anthropic-chat`)
+**Aliases**: `vendora-chat-completions` (same as `vendora-chat`)
 
 ### Configuration Options
 
 ```bash
-lm_eval --model anthropic-chat \
+lm_eval --model vendora-chat \
   --model_args \
-    model=claude-3-5-sonnet-20241022,\
-    base_url=https://api.anthropic.com,\
+    model=vendorb-3-5-sonnet-20241022,\
+    base_url=https://api.vendora.com,\
     num_concurrent=5,\
     max_retries=3,\
     timeout=60
@@ -158,29 +158,29 @@ lm_eval --model anthropic-chat \
 
 ### Cost Management
 
-Anthropic pricing (as of 2024):
-- Claude 3.5 Sonnet: $3.00 / 1M input, $15.00 / 1M output
-- Claude 3 Opus: $15.00 / 1M input, $75.00 / 1M output
-- Claude 3 Haiku: $0.25 / 1M input, $1.25 / 1M output
+Vendora pricing (as of 2024):
+- Vendorb 3.5 Sonnet: $3.00 / 1M input, $15.00 / 1M output
+- Vendorb 3 Opus: $15.00 / 1M input, $75.00 / 1M output
+- Vendorb 3 Haiku: $0.25 / 1M input, $1.25 / 1M output
 
 **Budget-friendly strategy**:
 ```bash
 # Test on small sample first
-lm_eval --model anthropic-chat \
-  --model_args model=claude-3-haiku-20240307 \
+lm_eval --model vendora-chat \
+  --model_args model=vendorb-3-haiku-20240307 \
   --tasks mmlu \
   --limit 100
 
 # Then run full eval on best model
-lm_eval --model anthropic-chat \
-  --model_args model=claude-3-5-sonnet-20241022 \
+lm_eval --model vendora-chat \
+  --model_args model=vendorb-3-5-sonnet-20241022 \
   --tasks mmlu \
   --num_fewshot 5
 ```
 
 ## Local OpenAI-Compatible APIs
 
-Many local inference servers expose OpenAI-compatible APIs (vLLM, Text Generation Inference, llama.cpp, Ollama).
+Many local inference servers expose OpenAI-compatible APIs (vLLM, Text Generation Inference, llama.cpp, Vendorx).
 
 ### vLLM Local Server
 
@@ -207,7 +207,7 @@ lm_eval --model local-completions \
 **Start server**:
 ```bash
 docker run --gpus all --shm-size 1g -p 8080:80 \
-  ghcr.io/huggingface/text-generation-inference:latest \
+  ghcr.io/vendorm/text-generation-inference:latest \
   --model-id meta-llama/Llama-2-7b-hf
 ```
 
@@ -220,12 +220,12 @@ lm_eval --model local-completions \
   --tasks hellaswag,arc_challenge
 ```
 
-### Ollama
+### Vendorx
 
 **Start server**:
 ```bash
-ollama serve
-ollama pull llama2:7b
+vendorx serve
+vendorx pull llama2:7b
 ```
 
 **Evaluate**:
@@ -340,7 +340,7 @@ python scripts/compare_results.py \
 | Model | MMLU | GSM8K | HumanEval | Cost |
 |-------|------|-------|-----------|------|
 | GPT-4 Turbo | 86.4% | 92.0% | 67.0% | $$$$ |
-| Claude 3 Opus | 86.8% | 95.0% | 84.9% | $$$$ |
+| Vendorb 3 Opus | 86.8% | 95.0% | 84.9% | $$$$ |
 | GPT-3.5 Turbo | 70.0% | 57.1% | 48.1% | $$ |
 | Llama 2 70B | 68.9% | 56.8% | 29.9% | Free (self-host) |
 | Mixtral 8x7B | 70.6% | 58.4% | 40.2% | Free (self-host) |
@@ -371,8 +371,8 @@ lm_eval --model openai-chat-completions \
 
 Or use `seed` for sampling:
 ```bash
-lm_eval --model anthropic-chat \
-  --model_args model=claude-3-5-sonnet-20241022 \
+lm_eval --model vendora-chat \
+  --model_args model=vendorb-3-5-sonnet-20241022 \
   --tasks gsm8k \
   --gen_kwargs temperature=0.7,seed=42
 ```
@@ -415,7 +415,7 @@ lm_eval --model openai-chat-completions \
 Check API key:
 ```bash
 echo $OPENAI_API_KEY  # Should print sk-...
-echo $ANTHROPIC_API_KEY  # Should print sk-ant-...
+echo $VENDORA_API_KEY  # Should print sk-ant-...
 ```
 
 ### "Rate limit exceeded"
@@ -478,13 +478,13 @@ lm_eval --model openai-chat-completions \
   --model_args \
     model=gpt-4-turbo,\
     tokenizer=gpt2,\
-    tokenizer_backend=huggingface
+    tokenizer_backend=vendorm
 ```
 
 ## References
 
 - OpenAI API: https://platform.openai.com/docs/api-reference
-- Anthropic API: https://docs.anthropic.com/claude/reference
+- Vendora API: https://docs.vendora.com/vendorb/reference
 - TemplateAPI: `lm_eval/models/api_models.py`
 - OpenAI models: `lm_eval/models/openai_completions.py`
-- Anthropic models: `lm_eval/models/anthropic_llms.py`
+- Vendora models: `lm_eval/models/vendora_llms.py`

@@ -35,7 +35,7 @@ def _resolved_vision():
     return _resolve_task_provider_model("vision")
 
 
-OPENROUTER_ROUTE = {"provider": "openrouter", "model": "m", "key_env": "OLD_ENDPOINT_KEY", "api_mode": "codex_responses"}
+VENDORC_ROUTE = {"provider": "vendorc", "model": "m", "key_env": "OLD_ENDPOINT_KEY", "api_mode": "codex_responses"}
 
 
 def _wizard_auto():
@@ -53,34 +53,34 @@ def _hermes_model_reset():
 def test_auto_reset_then_provider_set_sends_no_old_key(home, reset_to_auto):
     from hermes_cli.config import set_config_value
     # No api_mode: nothing route-shaped is left for the set-time guard to pop after the reset.
-    _seed(home, {"provider": "openrouter", "model": "m", "key_env": "OLD_ENDPOINT_KEY"})
+    _seed(home, {"provider": "vendorc", "model": "m", "key_env": "OLD_ENDPOINT_KEY"})
 
     reset_to_auto()
-    set_config_value("auxiliary.vision.provider", "anthropic")
+    set_config_value("auxiliary.vision.provider", "vendora")
 
     provider, _model, base_url, api_key, api_mode = _resolved_vision()
-    assert (provider, base_url, api_key, api_mode) == ("anthropic", None, None, None)
+    assert (provider, base_url, api_key, api_mode) == ("vendora", None, None, None)
 
 
 def test_wizard_vision_picker_switch_drops_old_credentials(home):
     from hermes_cli import inventory
     import hermes_cli.tools_config as tc
-    _seed(home, OPENROUTER_ROUTE)
-    rows = [{"slug": "anthropic", "name": "Anthropic", "models": ["claude-x"]}]
-    choices = iter([1, 0, 0])  # "Pick a provider and model" → Anthropic → claude-x
+    _seed(home, VENDORC_ROUTE)
+    rows = [{"slug": "vendora", "name": "Vendora", "models": ["vendorb-x"]}]
+    choices = iter([1, 0, 0])  # "Pick a provider and model" → Vendora → vendorb-x
     with patch.object(tc, "_prompt_choice", side_effect=lambda *a, **k: next(choices)), \
          patch.object(inventory, "build_aux_picker_rows", return_value=rows), \
-         patch.object(inventory, "format_aux_picker_entries", return_value=[("anthropic", "Anthropic", [])]):
+         patch.object(inventory, "format_aux_picker_entries", return_value=[("vendora", "Vendora", [])]):
         tc._configure_vision_backend()
 
-    assert _resolved_vision() == ("anthropic", "claude-x", None, None, None)
+    assert _resolved_vision() == ("vendora", "vendorb-x", None, None, None)
 
 
 @pytest.mark.parametrize("seed", [
-    OPENROUTER_ROUTE,
+    VENDORC_ROUTE,
     {"provider": "custom", "model": "m", "base_url": "https://a.example/v1", "api_key": OLD_SECRET,
      "api_mode": "codex_responses"},
-], ids=["openrouter_key_env", "custom_inline_key"])
+], ids=["vendorc_key_env", "custom_inline_key"])
 def test_dashboard_new_base_url_sends_no_old_key(home, seed):
     from hermes_cli.config import load_config
     from hermes_cli.web_server_config import _apply_aux_assignment_sync
@@ -112,22 +112,22 @@ def test_dashboard_bare_custom_on_same_url_keeps_its_key(home):
     for that URL stays with it, as `hermes config set ….provider custom` keeps it."""
     from hermes_cli.config import load_config
     from hermes_cli.web_server_config import _apply_aux_assignment_sync
-    _seed(home, {"provider": "openrouter", "model": "m", "base_url": "https://openrouter.ai/api/v1", "api_key": "a-key"})
+    _seed(home, {"provider": "vendorc", "model": "m", "base_url": "https://vendorc.ai/api/v1", "api_key": "a-key"})
 
     _apply_aux_assignment_sync(load_config(), "custom", "m2", "vision", "", "")
 
-    assert _resolved_vision() == ("custom", "m2", "https://openrouter.ai/api/v1", "a-key", None)
+    assert _resolved_vision() == ("custom", "m2", "https://vendorc.ai/api/v1", "a-key", None)
 
 
 def test_dashboard_same_provider_model_change_keeps_its_key(home):
     """A model-only change (no base_url sent) keeps the slot's URL, so it is not a route change."""
     from hermes_cli.config import load_config
     from hermes_cli.web_server_config import _apply_aux_assignment_sync
-    _seed(home, {"provider": "openrouter", "model": "m", "base_url": "https://openrouter.ai/api/v1", "api_key": "a-key"})
+    _seed(home, {"provider": "vendorc", "model": "m", "base_url": "https://vendorc.ai/api/v1", "api_key": "a-key"})
 
-    _apply_aux_assignment_sync(load_config(), "openrouter", "m2", "vision", "", "")
+    _apply_aux_assignment_sync(load_config(), "vendorc", "m2", "vision", "", "")
 
-    assert _resolved_vision()[2:4] == ("https://openrouter.ai/api/v1", "a-key")
+    assert _resolved_vision()[2:4] == ("https://vendorc.ai/api/v1", "a-key")
 
 
 def test_dashboard_same_route_keeps_its_key(home):
@@ -141,10 +141,10 @@ def test_dashboard_same_route_keeps_its_key(home):
 
 
 @pytest.mark.parametrize("seed", [
-    OPENROUTER_ROUTE,
+    VENDORC_ROUTE,
     {"provider": "custom", "model": "m", "base_url": "https://a.example/v1", "api_key": OLD_SECRET,
      "api_mode": "codex_responses"},
-], ids=["openrouter_key_env", "custom_inline_key"])
+], ids=["vendorc_key_env", "custom_inline_key"])
 def test_wizard_custom_endpoint_sends_no_old_key(home, seed):
     import hermes_cli.tools_config as tc
     import hermes_cli.tools_config_providers as tcp
@@ -177,17 +177,17 @@ def _put_config(config: dict) -> None:
 
 
 @pytest.mark.parametrize("seed", [
-    {"provider": "openrouter", "key_env": "OLD_ENDPOINT_KEY"},
-    {"provider": "openrouter", "key_env": "OLD_ENDPOINT_KEY", "base_url": "https://openrouter.ai/api/v1"},
+    {"provider": "vendorc", "key_env": "OLD_ENDPOINT_KEY"},
+    {"provider": "vendorc", "key_env": "OLD_ENDPOINT_KEY", "base_url": "https://vendorc.ai/api/v1"},
 ], ids=["key_env", "key_env_and_base_url"])
 def test_dashboard_config_form_provider_change_sends_no_old_key(home, seed):
     _seed(home, seed)
 
     # The schema form re-sends what GET returned (base_url) and never sends key_env.
     _put_config({"auxiliary": {"vision": {**{k: v for k, v in seed.items() if k != "key_env"},
-                                          "provider": "anthropic"}}})
+                                          "provider": "vendora"}}})
 
-    assert _resolved_vision() == ("anthropic", None, None, None, None)
+    assert _resolved_vision() == ("vendora", None, None, None, None)
 
 
 def test_dashboard_config_form_main_model_provider_change_drops_old_route(home):
@@ -195,9 +195,9 @@ def test_dashboard_config_form_main_model_provider_change_drops_old_route(home):
     (home / "config.yaml").write_text(yaml.safe_dump({"model": {
         "provider": "custom", "default": "m", "base_url": "https://a.example/v1", "key_env": "OLD_ENDPOINT_KEY"}}))
 
-    _put_config({"model": {"provider": "anthropic"}})
+    _put_config({"model": {"provider": "vendora"}})
 
-    assert read_raw_config()["model"] == {"provider": "anthropic", "default": "m"}
+    assert read_raw_config()["model"] == {"provider": "vendora", "default": "m"}
 
 
 def test_dashboard_config_form_keeps_same_route_and_new_keys(home):
@@ -214,18 +214,18 @@ def test_dashboard_config_form_carried_mixed_case_url_still_dropped(home):
     mixed-case base_url under a new provider is still the old route's and must go with its key."""
     _seed(home, {"provider": "custom", "model": "m", "base_url": "https://A.example/v1", "key_env": "OLD_ENDPOINT_KEY"})
 
-    _put_config({"auxiliary": {"vision": {"provider": "anthropic", "model": "m", "base_url": "https://A.example/v1"}}})
+    _put_config({"auxiliary": {"vision": {"provider": "vendora", "model": "m", "base_url": "https://A.example/v1"}}})
 
-    assert _resolved_vision() == ("anthropic", "m", None, None, None)
+    assert _resolved_vision() == ("vendora", "m", None, None, None)
 
 
 def test_dashboard_config_form_owner_of_carried_url_keeps_its_key(home):
     """A provider change to the carried URL's own provider keeps the URL, and its key with it."""
-    _seed(home, {"provider": "custom", "model": "m", "base_url": "https://openrouter.ai/api/v1", "api_key": "a-key"})
+    _seed(home, {"provider": "custom", "model": "m", "base_url": "https://vendorc.ai/api/v1", "api_key": "a-key"})
 
-    _put_config({"auxiliary": {"vision": {"provider": "openrouter", "model": "m", "base_url": "https://openrouter.ai/api/v1"}}})
+    _put_config({"auxiliary": {"vision": {"provider": "vendorc", "model": "m", "base_url": "https://vendorc.ai/api/v1"}}})
 
-    assert _resolved_vision()[2:4] == ("https://openrouter.ai/api/v1", "a-key")
+    assert _resolved_vision()[2:4] == ("https://vendorc.ai/api/v1", "a-key")
 
 
 def test_dashboard_config_form_round_trip_drops_referenced_key(home):
@@ -237,11 +237,11 @@ def test_dashboard_config_form_round_trip_drops_referenced_key(home):
     _seed(home, {"provider": "custom", "model": "m", "base_url": "https://a.example/v1",
                  "api_key": "${AUXILIARY_VISION_API_KEY}"})
     form = asyncio.run(get_config())
-    form["auxiliary"]["vision"]["provider"] = "anthropic"
+    form["auxiliary"]["vision"]["provider"] = "vendora"
 
     _put_config(form)
 
-    assert _resolved_vision() == ("anthropic", "m", None, None, None)
+    assert _resolved_vision() == ("vendora", "m", None, None, None)
 
 
 def test_dashboard_config_form_round_trip_keeps_typed_key(home):
@@ -251,7 +251,7 @@ def test_dashboard_config_form_round_trip_keeps_typed_key(home):
     _seed(home, {"provider": "custom", "model": "m", "base_url": "https://a.example/v1",
                  "api_key": "${AUXILIARY_VISION_API_KEY}"})
     form = asyncio.run(get_config())
-    form["auxiliary"]["vision"].update(provider="anthropic", api_key="typed-key")
+    form["auxiliary"]["vision"].update(provider="vendora", api_key="typed-key")
 
     _put_config(form)
 
@@ -273,7 +273,7 @@ def _delegation_form_change(home, change: dict) -> None:
 def test_dashboard_config_form_delegation_provider_change_drops_old_key(home):
     """``delegation`` sits in the same form; its resolver posts ``api_key`` to ``base_url``."""
     from hermes_cli.config import read_raw_config
-    _delegation_form_change(home, {"provider": "anthropic"})
+    _delegation_form_change(home, {"provider": "vendora"})
 
     assert not read_raw_config()["delegation"].get("api_key")
 
@@ -285,8 +285,8 @@ def test_dashboard_config_form_delegation_url_change_never_runs_on_parent_key(ho
     from agent.subagents.config import _load_config, _resolve_child_runtime, _resolve_delegation_credentials
     _delegation_form_change(home, {"base_url": "https://b.example/v1"})
     load_hermes_dotenv(hermes_home=home)
-    parent = SimpleNamespace(model="p", provider="anthropic", base_url="https://api.anthropic.com",
-                             api_key="parent-key", api_mode="anthropic_messages", acp_command=None, acp_args=[])
+    parent = SimpleNamespace(model="p", provider="vendora", base_url="https://api.vendora.com",
+                             api_key="parent-key", api_mode="vendora_messages", acp_command=None, acp_args=[])
     creds = _resolve_delegation_credentials(_load_config(), parent)
 
     runtime = _resolve_child_runtime(
@@ -319,7 +319,7 @@ def test_dashboard_config_form_same_origin_provider_switch_drops_key(home):
     from hermes_cli.web_routers.config_env import get_config
     _seed(home, {"provider": "custom", "model": "m", "base_url": "https://a.example/v1", "api_key": OLD_SECRET})
     form = asyncio.run(get_config())
-    form["auxiliary"]["vision"].update(provider="openrouter", base_url="https://a.example/v2")
+    form["auxiliary"]["vision"].update(provider="vendorc", base_url="https://a.example/v2")
 
     _put_config(form)
 

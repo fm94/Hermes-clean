@@ -150,7 +150,7 @@ export class LiveVoiceCaptions {
   }
 
   /** The vendor's cumulative live hypothesis of what the user is saying, before its transcript
-   *  (Grok's `input_audio_transcription.updated`). Display only: the next `userSaid` replaces it. */
+   *  (Vendore's `input_audio_transcription.updated`). Display only: the next `userSaid` replaces it. */
   userHearing(text: string): void {
     this.hearing = text
     this.publishInterim()

@@ -213,14 +213,14 @@ class TestCheckTtsRequirementsPiper:
         # Drop every other provider so we can isolate the piper signal.
         monkeypatch.setattr(tts_tool, "_load_tts_config", lambda: {"provider": "piper"})
         monkeypatch.setattr(tts_tool, "_import_edge_tts", lambda: (_ for _ in ()).throw(ImportError()))
-        monkeypatch.setattr(tts_tool, "_import_elevenlabs", lambda: (_ for _ in ()).throw(ImportError()))
+        monkeypatch.setattr(tts_tool, "_import_vendorz", lambda: (_ for _ in ()).throw(ImportError()))
         monkeypatch.setattr(tts_tool, "_import_openai_client", lambda: (_ for _ in ()).throw(ImportError()))
-        monkeypatch.setattr(tts_tool, "_import_mistral_client", lambda: (_ for _ in ()).throw(ImportError()))
+        monkeypatch.setattr(tts_tool, "_import_vendorg_client", lambda: (_ for _ in ()).throw(ImportError()))
         monkeypatch.setattr(tts_tool, "_check_neutts_available", lambda: False)
         monkeypatch.setattr(tts_tool, "_check_kittentts_available", lambda: False)
         monkeypatch.setattr(tts_tool, "_has_openai_audio_backend", lambda: False)
-        for env in ("MINIMAX_API_KEY", "XAI_API_KEY", "GEMINI_API_KEY",
-                    "GOOGLE_API_KEY", "MISTRAL_API_KEY", "ELEVENLABS_API_KEY"):
+        for env in ("VENDORAK_API_KEY", "VENDORF_API_KEY", "VENDORD_API_KEY",
+                    "GOOGLE_API_KEY", "VENDORG_API_KEY", "VENDORZ_API_KEY"):
             monkeypatch.delenv(env, raising=False)
 
         # Now toggle the piper check on and off.

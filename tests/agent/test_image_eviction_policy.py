@@ -1,7 +1,7 @@
 """Arithmetic contract of the shared send-path image-eviction policy (#113517).
 
 Both outbound passes (``context_compressor.evict_stale_outbound_tool_images`` and
-``anthropic_message_convert._evict_old_screenshots``) translate their message shapes into
+``vendora_message_convert._evict_old_screenshots``) translate their message shapes into
 ``(carrier blocks newest-first, reserved)`` and call this one function; the shape tests in
 ``test_outbound_stale_vision.py`` / ``test_computer_use.py`` cover the translation, this file
 covers the numbers once.
@@ -13,7 +13,7 @@ import base64
 
 import pytest
 
-from agent.anthropic_message_convert import _evict_old_screenshots
+from agent.vendora_message_convert import _evict_old_screenshots
 from agent.context_compressor import evict_stale_outbound_tool_images
 from agent.image_eviction_policy import (
     IMAGE_EVICTION_BATCH,
@@ -26,7 +26,7 @@ import itertools
 
 MB = 1_000_000
 
-# Anthropic's >20-images stricter per-side cap in px. Kept as a literal, not an import, so the
+# Vendora's >20-images stricter per-side cap in px. Kept as a literal, not an import, so the
 # two invariants below still run (and fail) against the pre-change policy module.
 MANY_IMAGE_CAP_PX = 2000
 
@@ -60,7 +60,7 @@ def _screenshot_tool_messages(n: int, url: str) -> list[dict]:
 
 
 def _wire_tool_results(n: int, url: str) -> list[dict]:
-    """``n`` Anthropic wire user-turns, each carrying one image ``tool_result``."""
+    """``n`` Vendora wire user-turns, each carrying one image ``tool_result``."""
     data = url.split(",", 1)[1]
     result: list[dict] = [{"role": "user", "content": [{"type": "text", "text": "start"}]}]
     for i in range(n):
@@ -135,7 +135,7 @@ def test_retire_count(blocks, reserved, sizes, reserved_bytes, expected):
 @pytest.mark.parametrize("n", [OUTBOUND_IMAGE_LIMIT + 1, 30])
 def test_pre_shrunk_screenshots_do_not_trip_the_many_image_trigger(n):
     """Invariant 1 (#133999): a request whose images are all within the many-image per-side cap
-    crosses no Anthropic constraint at image #21, so no prefix may be rewritten.
+    crosses no Vendora constraint at image #21, so no prefix may be rewritten.
 
     Hermes embeds its own tool images at 1568 px (vision_analyze / browser) and 1456 px
     (computer_use), i.e. comfortably under the 2000 px cap the >20 rule would tighten. Retiring a
@@ -188,9 +188,9 @@ def test_one_oversized_image_keeps_the_strict_trigger(odd):
 
 
 def test_wire_pass_enforces_the_byte_budget_below_the_block_ceiling():
-    """The aux/MoA Anthropic path reaches the wire pass alone, and that pass used to have no
+    """The aux/MoA Vendora path reaches the wire pass alone, and that pass used to have no
     request-size guard: 10 image blocks is half the block ceiling, but 30 MB of base64 is over
-    Anthropic's 32 MB Messages limit once text and JSON framing are added. Byte pressure must
+    Vendora's 32 MB Messages limit once text and JSON framing are added. Byte pressure must
     retire carriers even while the block count is comfortably fine."""
     big = "Q" * (3 * MB)  # ~2.2 MB decoded per image, unreadable header -> strict trigger
     result: list[dict] = [
@@ -288,7 +288,7 @@ def test_a_small_new_screenshot_never_restores_retired_ones():
     """#133999 review: appending a small screenshot after large ones widened the byte-derived
     quantum, so the retire count fell (8 -> 5) and three retired screenshots came back inside
     already-sent history. Retirement must only grow as the conversation does, on both passes."""
-    from agent.anthropic_adapter import build_anthropic_kwargs
+    from agent.vendora_adapter import build_vendora_kwargs
 
     def retired(sizes: list[int]) -> tuple[set[str], set[str]]:
         rows = _mixed_tool_history(sizes, uploads=OUTBOUND_IMAGE_LIMIT + 1)
@@ -296,7 +296,7 @@ def test_a_small_new_screenshot_never_restores_retired_ones():
         evict_stale_outbound_tool_images(outbound)
         kept = {m["tool_call_id"] for m in outbound if m["role"] == "tool"
                 and any(p.get("type") == "image_url" for p in m["content"])}
-        wire = build_anthropic_kwargs(model="claude-sonnet-4-5", messages=rows, tools=None,
+        wire = build_vendora_kwargs(model="vendorb-sonnet-4-5", messages=rows, tools=None,
                                       max_tokens=None, reasoning_config=None)["messages"]
         wire_kept = {b["tool_use_id"] for m in wire if isinstance(m["content"], list) for b in m["content"]
                      if b.get("type") == "tool_result" and isinstance(b.get("content"), list)
@@ -320,8 +320,8 @@ def test_retirement_is_latched_when_an_upload_leaves_the_request(tmp_path, monke
     from run_agent import AIAgent
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    agent = AIAgent(api_key="k", base_url="https://api.anthropic.com", provider="anthropic",
-                    model="claude-sonnet-4-5", quiet_mode=True, skip_context_files=True, skip_memory=True)
+    agent = AIAgent(api_key="k", base_url="https://api.vendora.com", provider="vendora",
+                    model="vendorb-sonnet-4-5", quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent._cached_system_prompt = "SYS"
     shrunk, oversized = _png_data_url(1568, 882), _png_data_url(MANY_IMAGE_CAP_PX + 400, 8)
     tools = [m for i in range(OUTBOUND_IMAGE_LIMIT) for m in (

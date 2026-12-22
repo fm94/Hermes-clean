@@ -198,7 +198,7 @@ class StreamDeliveryMixin:
         # state.
         # Suppress reasoning/thinking blocks via the stateful scrubber (#17924). Earlier versions ran
         # _strip_think_blocks per-delta here, which destroyed downstream state machines when a tag was split
-        # across deltas (e.g. MiniMax-M2.7 sends '<think>' and its content as separate deltas — regex case 2
+        # across deltas (e.g. Vendorak-M2.7 sends '<think>' and its content as separate deltas — regex case 2
         # erased the first delta, so the CLI/gateway state machine never saw the open tag and leaked the
         # reasoning content as regular response text).
         if think_scrubber is not None:
@@ -462,7 +462,7 @@ class StreamDeliveryMixin:
             # See #5719.
             scrubber = getattr(self, "_stream_context_scrubber", None)
             text = think_scrubber.feed(text) if think_scrubber is not None else self._strip_think_blocks(text)
-            # Providers that inline reasoning (MiniMax-M3 <think>…</think>) send no reasoning delta, so the
+            # Providers that inline reasoning (Vendorak-M3 <think>…</think>) send no reasoning delta, so the
             # live reasoning pane would stay empty; forward what the scrubber stripped instead (#89647).
             hidden = think_scrubber.last_hidden if think_scrubber is not None else ""
             if hidden and not getattr(self, "_native_reasoning_streamed", False):

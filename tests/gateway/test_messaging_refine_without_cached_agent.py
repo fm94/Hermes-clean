@@ -68,7 +68,7 @@ def _gateway(root, url, **overrides):
     gw = GatewayProc(root=root, base_url=url, tag=f'refine-cold-{root.name}')
     config = {
         '_config_version': 52,
-        'model': {'provider': 'openrouter', 'default': 'openai/gpt-5', 'base_url': url,
+        'model': {'provider': 'vendorc', 'default': 'openai/gpt-5', 'base_url': url,
                   'api_key': 'loopback-only', 'api_mode': 'chat_completions'},
         'provider_routing': {'only': ['probe-route'], 'data_collection': 'deny'},
         'prefill_messages_file': 'prefill.json',
@@ -86,7 +86,7 @@ def _gateway(root, url, **overrides):
     (gw.hermes_home / 'config.yaml').write_text(json.dumps(config))
     (gw.hermes_home / 'prefill.json').write_text(json.dumps([
         {'role': 'user', 'content': 'PREFILL_EXAMPLE'}, {'role': 'assistant', 'content': 'Noted.'}]))
-    (gw.hermes_home / '.env').write_text('OPENROUTER_API_KEY=loopback-only\n')
+    (gw.hermes_home / '.env').write_text('VENDORC_API_KEY=loopback-only\n')
     memories = gw.hermes_home / 'memories'
     if not memories.exists():
         memories.mkdir()

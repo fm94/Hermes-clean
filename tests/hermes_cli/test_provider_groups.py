@@ -27,21 +27,21 @@ def test_reverse_index_matches_groups():
     for gid, (_label, _desc, members) in PROVIDER_GROUPS.items():
         for m in members:
             assert provider_group_for_slug(m) == gid
-    assert provider_group_for_slug("openrouter") == ""
+    assert provider_group_for_slug("vendorc") == ""
     assert provider_group_for_slug("") == ""
 
 
 
 
 def test_multi_member_group_folds_to_one_row():
-    rows = group_providers(["minimax", "minimax-oauth", "minimax-cn"])
+    rows = group_providers(["vendorak", "vendorak-oauth", "vendorak-cn"])
     assert len(rows) == 1
     row = rows[0]
     assert row["kind"] == "group"
-    assert row["group_id"] == "minimax"
-    assert row["members"] == ["minimax", "minimax-oauth", "minimax-cn"]
+    assert row["group_id"] == "vendorak"
+    assert row["members"] == ["vendorak", "vendorak-oauth", "vendorak-cn"]
     # group rows carry the short top-level description from PROVIDER_GROUPS
-    assert row["description"] == PROVIDER_GROUPS["minimax"][1]
+    assert row["description"] == PROVIDER_GROUPS["vendorak"][1]
     assert row["description"]
 
 

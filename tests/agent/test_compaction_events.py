@@ -224,7 +224,7 @@ def test_gate_blocked_attempt_publishes_exactly_one_blocked_attempt_mark(publish
 def _codex_agent(result, auto_mode):
     agent = SimpleNamespace(
         api_mode="codex_app_server", codex_app_server_auto_compaction=auto_mode, session_id="codex-session",
-        platform="cli", model="gpt-test", provider="openai-codex", _cached_system_prompt="cached prompt",
+        platform="cli", model="gpt-test", provider="vendorac", _cached_system_prompt="cached prompt",
         _codex_session=SimpleNamespace(compact_thread=lambda: result, close=lambda: None),
         _compression_activity_heartbeat_interval=0.1,
         context_compressor=SimpleNamespace(
@@ -405,9 +405,9 @@ def test_rotation_publishes_after_the_split_with_the_attempts_own_session(publis
     telemetry; the record is still built from this attempt's telemetry and names the session it started in."""
     from run_agent import AIAgent
 
-    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=storage_handle(Path(tmpdir)), session_id="rotating-session",
             skip_context_files=True, skip_memory=True,
         )
@@ -431,11 +431,11 @@ def test_a_split_that_fails_after_rewriting_history_is_still_a_compaction(publis
     sees the compacted history next, so Relay must reset freshness, and the record says what failed."""
     from run_agent import AIAgent
 
-    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         db = storage_handle(Path(tmpdir))
         seed_session(db, "in-place-session", "cli", model="test/model")
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=db, session_id="in-place-session", skip_context_files=True, skip_memory=True,
         )
         agent.compression_in_place = True
@@ -468,11 +468,11 @@ def test_an_in_place_engine_whose_split_fails_after_the_archive_is_still_a_compa
         msgs[:] = [msgs[0], {"role": "assistant", "content": "SANITIZED SUMMARY"}, msgs[-1]]
         return msgs
 
-    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with tempfile.TemporaryDirectory() as tmpdir, patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         db = storage_handle(Path(tmpdir))
         seed_session(db, "in-place-engine", "cli", model="test/model")
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=db, session_id="in-place-engine", skip_context_files=True, skip_memory=True,
         )
         agent.compression_in_place = True

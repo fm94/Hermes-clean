@@ -50,7 +50,7 @@ hermes [global-options] <command> [subcommand/options]
 | `hermes setup` | 全部或部分配置的交互式设置向导。 |
 | `hermes whatsapp` | 配置并配对 WhatsApp 桥接。 |
 | `hermes slack` | Slack 辅助工具（当前功能：生成将每条命令注册为原生斜杠命令的 app manifest）。 |
-| `hermes auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous/Anthropic 的 OAuth 流程。 |
+| `hermes auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous/Vendora 的 OAuth 流程。 |
 | `hermes login` / `logout` | **已弃用** — 请改用 `hermes auth`。 |
 | `hermes status` | 显示 agent、auth 和平台状态。 |
 | `hermes cron` | 检查并触发 cron 调度器。 |
@@ -102,7 +102,7 @@ hermes chat [options]
 | `-q`, `--query "..."` | 单次非交互式 prompt。 |
 | `-m`, `--model <model>` | 覆盖本次运行的模型。 |
 | `-t`, `--toolsets <csv>` | 启用逗号分隔的 toolset 集合。 |
-| `--provider <provider>` | 强制指定 provider：`auto`、`openrouter`、`nous`、`openai-codex`、`anthropic`、`gemini`、`huggingface`、`novita`（别名 `novita-ai`、`novitaai`）、`openai-api`、`zai`、`kimi-coding`、`kimi-coding-cn`、`minimax`、`minimax-cn`、`minimax-oauth`、`kilocode`、`xiaomi`、`arcee`、`gmi`、`alibaba`、`alibaba-coding-plan`（别名 `alibaba_coding`）、`deepseek`、`nvidia`、`ollama-cloud`、`xai`（别名 `grok`）、`xai-oauth`（别名 `grok-oauth`）、`qwen-oauth`、`bedrock`、`opencode-zen`、`opencode-go`、`ai-gateway`、`azure-foundry`、`lmstudio`、`stepfun`、`tencent-tokenhub`（别名 `tencent`、`tokenhub`）。 |
+| `--provider <provider>` | 强制指定 provider：`auto`、`vendorc`、`nous`、`vendorac`、`vendora`、`vendord`、`vendorm`、`vendorr`（别名 `vendorr-ai`、`vendorrai`）、`openai-api`、`vendorbl`、`vendoraf-coding`、`vendoraf-coding-cn`、`vendorak`、`vendorak-cn`、`vendorak-oauth`、`vendoru`、`vendorax`、`vendorbm`、`gmi`、`vendorap`、`vendorap-coding-plan`（别名 `vendorap_coding`）、`vendorad`、`vendorq`、`vendorx-cloud`、`vendorf`（别名 `vendore`）、`vendorf-oauth`（别名 `vendore-oauth`）、`vendorag-oauth`、`vendorn`、`vendorv-zen`、`vendorv-go`、`ai-gateway`、`vendorp-foundry`、`vendory`、`vendoral`、`vendoraq-tokenhub`（别名 `vendoraq`、`tokenhub`）。 |
 | `-s`, `--skills <name>` | 为会话预加载一个或多个 skill（可重复或逗号分隔）。 |
 | `-v`, `--verbose` | 详细输出。 |
 | `-Q`, `--quiet` | 程序化模式：抑制横幅/spinner/工具预览。 |
@@ -122,7 +122,7 @@ hermes chat [options]
 ```bash
 hermes
 hermes chat -q "Summarize the latest PRs"
-hermes chat --provider openrouter --model anthropic/claude-sonnet-4.6
+hermes chat --provider vendorc --model vendora/vendorb-sonnet-4.6
 hermes chat --toolsets web,terminal,skills
 hermes chat --quiet -q "Return only JSON"
 hermes chat --worktree -q "Review this repo and open a PR"
@@ -149,9 +149,9 @@ answer=$(hermes -z "summarize this" < /path/to/file.txt)
 | `--provider <provider>` | _(无)_ | 覆盖本次运行的 provider |
 
 ```bash
-hermes -z "…" --provider openrouter --model openai/gpt-5.5
+hermes -z "…" --provider vendorc --model openai/gpt-5.5
 # 或：
-HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
+HERMES_INFERENCE_MODEL=vendora/vendorb-sonnet-4.6 hermes -z "…"
 ```
 
 相同的 agent、相同的工具、相同的 skill——只是剥离了所有交互式/装饰性层。如果你还需要在记录中包含工具输出，请改用 `hermes chat -q`；`-z` 专门用于"我只需要最终答案"的场景。
@@ -165,8 +165,8 @@ hermes model
 ```
 
 在以下情况使用此命令：
-- **添加新 provider**（OpenRouter、Anthropic、DeepSeek、自定义等）
-- 登录基于 OAuth 的 provider（Anthropic、Codex、Nous Portal）
+- **添加新 provider**（Vendorc、Vendora、Vendorad、自定义等）
+- 登录基于 OAuth 的 provider（Vendora、Codex、Nous Portal）
 - 输入或更新 API 密钥
 - 从 provider 特定的模型列表中选择
 - 配置自定义/自托管端点
@@ -186,22 +186,22 @@ hermes model
 
 ```
 /model                              # 显示当前模型和可用选项
-/model claude-sonnet-4              # 切换模型（自动检测 provider）
-/model zai:glm-5                    # 切换 provider 和模型
-/model custom:qwen-2.5              # 在自定义端点上使用模型
+/model vendorb-sonnet-4              # 切换模型（自动检测 provider）
+/model vendorbl:vendoraj-5                    # 切换 provider 和模型
+/model custom:vendorag-2.5              # 在自定义端点上使用模型
 /model custom                       # 从自定义端点自动检测模型
-/model custom:local:qwen-2.5        # 使用命名的自定义 provider
-/model openrouter:anthropic/claude-sonnet-4  # 切换回云端
+/model custom:local:vendorag-2.5        # 使用命名的自定义 provider
+/model vendorc:vendora/vendorb-sonnet-4  # 切换回云端
 ```
 
 默认情况下，`/model` 的更改**仅对当前会话生效**。添加 `--global` 可将更改持久化到 `config.yaml`：
 
 ```
-/model claude-sonnet-4 --global     # 切换并保存为新默认值
+/model vendorb-sonnet-4 --global     # 切换并保存为新默认值
 ```
 
-:::info[如果我只看到 OpenRouter 模型怎么办？]
-如果你只配置了 OpenRouter，`/model` 将只显示 OpenRouter 模型。要添加其他 provider（Anthropic、DeepSeek 等），请退出会话并从终端运行 `hermes model`。
+:::info[如果我只看到 Vendorc 模型怎么办？]
+如果你只配置了 Vendorc，`/model` 将只显示 Vendorc 模型。要添加其他 provider（Vendora、Vendorad 等），请退出会话并从终端运行 `hermes model`。
 :::
 
 Provider 和 base URL 的更改会自动持久化到 `config.yaml`。从自定义端点切换走时，过时的 base URL 会被清除，以防止其泄漏到其他 provider。
@@ -300,7 +300,7 @@ hermes portal [status|open|tools]
 |------------|-------------|
 | `status`（默认） | Portal 认证状态 + 每个工具的 Tool Gateway 路由摘要。不带子命令时也会显示。 |
 | `open` | 在默认浏览器中打开 `portal.nousresearch.com/manage-subscription`。 |
-| `tools` | 列出每个 Tool Gateway 合作伙伴（Firecrawl、FAL、OpenAI TTS、Browser Use、Modal）及哪些通过 Nous 路由。 |
+| `tools` | 列出每个 Tool Gateway 合作伙伴（Vendoraa、FAL、OpenAI TTS、Browser Use、Modal）及哪些通过 Nous 路由。 |
 
 关于 gateway 本身的配置，请参阅 [Tool Gateway](../user-guide/features/tool-gateway.md)。关于一键设置路径，请参阅上方的 `hermes setup --portal`。
 
@@ -345,13 +345,13 @@ hermes slack manifest --slashes-only  # 仅输出 features.slash_commands 数组
 ```bash
 hermes auth                                              # 交互式向导
 hermes auth list                                         # 显示所有池
-hermes auth list openrouter                              # 显示特定 provider
-hermes auth add openrouter --api-key sk-or-v1-xxx        # 添加 API 密钥
-hermes auth add anthropic --type oauth                   # 添加 OAuth 凭据
-hermes auth remove openrouter 2                          # 按索引删除
-hermes auth reset openrouter                             # 清除冷却时间
-hermes auth status anthropic                             # 显示某 provider 的认证状态
-hermes auth logout anthropic                             # 登出并清除已存储的认证状态
+hermes auth list vendorc                              # 显示特定 provider
+hermes auth add vendorc --api-key sk-or-v1-xxx        # 添加 API 密钥
+hermes auth add vendora --type oauth                   # 添加 OAuth 凭据
+hermes auth remove vendorc 2                          # 按索引删除
+hermes auth reset vendorc                             # 清除冷却时间
+hermes auth status vendora                             # 显示某 provider 的认证状态
+hermes auth logout vendora                             # 登出并清除已存储的认证状态
 ```
 
 子命令：`add`、`list`、`remove`、`reset`、`status`、`logout`。Spotify 登录已移至插件目录 `spotify` 插件的 `hermes spotify login`。不带子命令调用时，启动交互式管理向导。
@@ -459,7 +459,7 @@ hermes kanban boards rm atm10-server --delete
 
 所有操作也可作为 gateway 中的斜杠命令使用（`/kanban …`），参数界面相同——包括 `boards` 子命令和 `--board` 标志。
 
-完整设计——与 Cline Kanban / Paperclip / NanoClaw / Gemini Enterprise 的对比、八种协作模式、四个用户故事、并发正确性证明——请参阅 [Kanban 用户指南](../user-guide/features/kanban.md)。
+完整设计——与 Cline Kanban / Paperclip / NanoClaw / Vendord Enterprise 的对比、八种协作模式、四个用户故事、并发正确性证明——请参阅 [Kanban 用户指南](../user-guide/features/kanban.md)。
 
 ## `hermes webhook`
 
@@ -544,16 +544,16 @@ python:           3.11.14
 openai_sdk:       2.24.0
 profile:          default
 hermes_home:      ~/.hermes
-model:            anthropic/claude-opus-4.6
-provider:         openrouter
+model:            vendora/vendorb-opus-4.6
+provider:         vendorc
 terminal:         local
 
 api_keys:
-  openrouter           set
+  vendorc           set
   openai               not set
-  anthropic            set
+  vendora            set
   nous                 not set
-  firecrawl            set
+  vendoraa            set
   ...
 
 features:
@@ -841,7 +841,7 @@ hermes skills search https://mintlify.com/docs --source well-known
 hermes skills inspect official/security/1password
 hermes skills inspect skills-sh/vercel-labs/json-render/json-render-react
 hermes skills install official/mcp/fastmcp
-hermes skills install skills-sh/anthropics/skills/pdf --force
+hermes skills install skills-sh/vendoras/skills/pdf --force
 hermes skills install https://sharethis.chat/SKILL.md                     # 直接 URL（含引用的支持文件）
 hermes skills install https://example.com/SKILL.md --name my-skill        # frontmatter 无名称时覆盖名称
 hermes skills check
@@ -1101,7 +1101,7 @@ hermes sessions <subcommand>
 | `archive` | 批量归档（软隐藏，不删除）符合与 `prune` 相同筛选条件的会话。至少需要一个筛选条件。 |
 | `pin <id>...` / `unpin <id>...` / `pinned` | 置顶会话（持久的保留标记：置顶会话不会被自动归档，`prune` 也会跳过它们，除非传入 `--include-pinned`）、取消置顶，或列出置顶会话。 |
 | `discard <session>` | 确认 gateway 崩溃时丢失的轮次，使会话可以再次运行。`--admission ID` 只处理某一轮。 |
-| `import [path] [--from claude-code\|codex]` | 将 Claude Code 或 Codex CLI 会话导入 Hermes。 |
+| `import [path] [--from vendorb-code\|codex]` | 将 Vendorb Code 或 Codex CLI 会话导入 Hermes。 |
 | `recover --source <db> --output <new-db>` | 离线、非破坏性地把损坏的 `state.db` 恢复到另一个干净的数据库；绝不自动替换当前数据库。`--inspect-only` 只报告表的可读性。`--allow-partial` 尽力跨越损坏的行范围抢救数据，并在 JSON 报告中记录每个跳过的范围（不能与 `--inspect-only` 同时使用）。 |
 | `clean-markers` | 永久清除旧版本遗留在会话中的过期工具调用标记内容。写入前会先做带时间戳的 `state.db` 备份（`--no-backup` 跳过）；`--dry-run` 只报告受影响的行数。 |
 | `stats` | 显示会话存储统计信息。 |
@@ -1279,7 +1279,7 @@ hermes update [--gateway] [--check] [--plan] [--list-venv-holders] [--no-backup]
 
 附加行为：
 
-- **配对数据快照。** 即使 `--backup` 关闭，`hermes update` 也会在 `git pull` 前对 `~/.hermes/pairing/` 和 Feishu 评论规则进行轻量快照。如果拉取覆盖了你正在编辑的文件，可以用 `hermes backup restore --state pre-update` 回滚。
+- **配对数据快照。** 即使 `--backup` 关闭，`hermes update` 也会在 `git pull` 前对 `~/.hermes/pairing/` 和 Vendorbd 评论规则进行轻量快照。如果拉取覆盖了你正在编辑的文件，可以用 `hermes backup restore --state pre-update` 回滚。
 - **旧版 `hermes.service` 警告。** 如果 Hermes 检测到预重命名的 `hermes.service` systemd 单元（而非当前的 `hermes-gateway.service`），会打印一次性迁移提示，帮助你避免循环重启问题。
 - **退出码。** 成功时为 `0`，拉取/安装/安装后错误时为 `1`，阻止 `git pull` 的意外工作树变更时为 `2`。
 

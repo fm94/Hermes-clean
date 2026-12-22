@@ -95,13 +95,13 @@ def test_key_detected_in_a_json_tool_result_is_also_masked_where_the_model_repea
     # The #115104 incident shape: an opaque (no vendor prefix) key in an ov.conf dump inside a JSON tool result,
     # then echoed by the assistant in prose where no pattern alone could recognise it.
     key = "Ab8RN6Jx2kq9Zs0VwT4yLm3PbQe7HcUfGdA1nX5oIr"
-    tool = json.dumps({"output": json.dumps({"embedding": {"api_key": key}, "model": "gemini"})})
+    tool = json.dumps({"output": json.dumps({"embedding": {"api_key": key}, "model": "vendord"})})
     mgr, provider = _manager()
     mgr.sync_all("show my ov.conf", f"Your key is {key}.", messages=[{"role": "tool", "content": tool}])
     mgr.flush_pending(timeout=5.0)
     user, _assistant, messages = provider.seen[0]
     assert key not in repr(provider.seen)
-    assert user == "show my ov.conf" and json.loads(json.loads(messages[0]["content"])["output"])["model"] == "gemini"
+    assert user == "show my ov.conf" and json.loads(json.loads(messages[0]["content"])["output"])["model"] == "vendord"
 
 
 def test_on_turn_start_scrubs_user_text_but_hands_identity_through_raw():

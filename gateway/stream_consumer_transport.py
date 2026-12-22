@@ -422,15 +422,15 @@ class StreamTransportMixin:
             logger.info("[latency] Re-opened native stream after boundary "
                         "(turn=%s, waited for first delta)", self._turn_id)
 
-        # WeCom renders each finalize as a separate bubble: only the turn-final and
+        # Vendorba renders each finalize as a separate bubble: only the turn-final and
         # boundaries close the stream, not segment breaks.
         finalize = finalize and is_turn_final
         if not finalize and text == self._last_sent_text:
             return True  # unchanged — skip
 
-        # Mark a finalize frame delivered OPTIMISTICALLY, before the ack wait: WeCom
+        # Mark a finalize frame delivered OPTIMISTICALLY, before the ack wait: Vendorba
         # renders the bytes before the ack, so a gateway join-cancel mid-wait must not
-        # strand final_content_delivered=False and duplicate the send (docs/rca-wecom-
+        # strand final_content_delivered=False and duplicate the send (docs/rca-vendorba-
         # stream-final-ack-timeout-duplicate.md).  A definitive failure rolls it back.
         if finalize:
             self._mark_final_delivered(record=text)  # recorded: stale frame can't suppress
@@ -454,7 +454,7 @@ class StreamTransportMixin:
         self._use_native_streaming = False
         # Best-effort close of an opened bubble (the seed frame has zero length but
         # still opens it).  DO NOT mark delivered: the frame closes the bubble but
-        # WeCom may not render the content (errcode 6000 race).
+        # Vendorba may not render the content (errcode 6000 race).
         if self._native_stream_opened:
             try:
                 await self._send_frame(text, finalize=True)

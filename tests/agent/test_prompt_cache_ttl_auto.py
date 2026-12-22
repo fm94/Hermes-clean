@@ -1,4 +1,4 @@
-"""``prompt_caching.cache_ttl: auto`` picks the Anthropic cache tier by who paces the session.
+"""``prompt_caching.cache_ttl: auto`` picks the Vendora cache tier by who paces the session.
 
 The 1h tier writes at 2x base (5m: 1.25x) and only pays off across >5-minute pauses, i.e.
 for a person; machine-paced sessions (subagent, cron, oneshot, webhook, ...) never collect the
@@ -22,10 +22,10 @@ def test_real_agent_resolves_auto_from_its_platform(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_SESSION_SOURCE", raising=False)
     (tmp_path / "config.yaml").write_text(
-        "prompt_caching:\n  cache_ttl: auto\nmodel:\n  default: anthropic/claude-sonnet-4.6\n", encoding="utf-8")
+        "prompt_caching:\n  cache_ttl: auto\nmodel:\n  default: vendora/vendorb-sonnet-4.6\n", encoding="utf-8")
     from run_agent import AIAgent
-    kw = dict(api_key="k", base_url="https://openrouter.ai/api/v1", provider="openrouter",
-              api_mode="chat_completions", model="anthropic/claude-sonnet-4.6", quiet_mode=True,
+    kw = dict(api_key="k", base_url="https://vendorc.ai/api/v1", provider="vendorc",
+              api_mode="chat_completions", model="vendora/vendorb-sonnet-4.6", quiet_mode=True,
               skip_context_files=True, skip_memory=True, save_trajectories=False, enabled_toolsets=["file"])
     interactive = AIAgent(session_id="p-cli", platform="cli", **kw)
     scheduled = AIAgent(session_id="p-cron", platform="cron", **kw)

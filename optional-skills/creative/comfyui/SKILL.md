@@ -19,7 +19,7 @@ metadata:
       - flux
       - sd3
       - wan-video
-      - hunyuan-video
+      - vendoraw-video
       - creative
       - generative-ai
       - video-generation
@@ -73,7 +73,7 @@ SDXL inpaint, ESRGAN upscale, AnimateDiff video, Wan T2V. See
 - User wants to chain generative steps (txt2img → upscale → face restore)
 - User needs ControlNet, inpainting, img2img, or other advanced pipelines
 - User asks to manage ComfyUI queue, check models, or install custom nodes
-- User wants video/audio/3D generation via AnimateDiff, Hunyuan, Wan, AudioCraft, etc.
+- User wants video/audio/3D generation via AnimateDiff, Vendoraw, Wan, AudioCraft, etc.
 
 ## Architecture: Two Layers
 
@@ -249,7 +249,7 @@ Suggested script:
 >   zero setup. Requires an API key (paid subscription required to actually run
 >   workflows; free tier is read-only). Best if you don't have a capable GPU.
 > - **Local** — free, but your machine MUST meet the hardware requirements:
->   - NVIDIA GPU with **≥6 GB VRAM** (≥8 GB for SDXL, ≥12 GB for Flux/video), OR
+>   - VENDORQ GPU with **≥6 GB VRAM** (≥8 GB for SDXL, ≥12 GB for Flux/video), OR
 >   - AMD GPU with ROCm support (Linux), OR
 >   - Apple Silicon Mac (M1+) with **≥16 GB unified memory** (≥32 GB recommended).
 >   - Intel Macs and machines with no GPU will NOT work — use Cloud instead.
@@ -276,7 +276,7 @@ python scripts/hardware_check.py --json --check-pytorch
 | `marginal` | SD1.5 works; SDXL tight; Flux/video unlikely                  | Local OK for light workflows, else **Path A (Cloud)** |
 | `cloud`    | No usable GPU, <6 GB VRAM, <16 GB Apple unified, Intel Mac, Rosetta Python | **Switch to Cloud** unless user explicitly forces local |
 
-The script also surfaces `wsl: true` (WSL2 with NVIDIA passthrough) and
+The script also surfaces `wsl: true` (WSL2 with VENDORQ passthrough) and
 `rosetta: true` (x86_64 Python on Apple Silicon — must reinstall as ARM64).
 
 If verdict is `cloud` but the user wants local, do not proceed silently.
@@ -292,8 +292,8 @@ user has already told you their hardware:
 |-----------|------------------|
 | `verdict: cloud` from hardware check | **Path A: Comfy Cloud** |
 | No GPU / want to try without commitment | **Path A: Comfy Cloud** |
-| Windows + NVIDIA + non-technical | **Path B: ComfyUI Desktop** |
-| Windows + NVIDIA + technical | **Path C: Portable** or **Path D: comfy-cli** |
+| Windows + VENDORQ + non-technical | **Path B: ComfyUI Desktop** |
+| Windows + VENDORQ + technical | **Path C: Portable** or **Path D: comfy-cli** |
 | Linux + any GPU | **Path D: comfy-cli** (easiest) |
 | macOS + Apple Silicon | **Path B: Desktop** or **Path D: comfy-cli** |
 | Headless / server / CI / agents | **Path D: comfy-cli** |
@@ -346,7 +346,7 @@ required for `/api/prompt`, `/api/upload/*`, `/api/view`, etc.
 One-click installer for non-technical users. Currently Beta.
 
 **Docs:** https://docs.comfy.org/installation/desktop
-- **Windows (NVIDIA):** https://download.comfy.org/windows/nsis/x64
+- **Windows (VENDORQ):** https://download.comfy.org/windows/nsis/x64
 - **macOS (Apple Silicon):** https://comfy.org
 
 Linux is **not supported** for Desktop — use Path D.
@@ -358,7 +358,7 @@ Linux is **not supported** for Desktop — use Path D.
 **Docs:** https://docs.comfy.org/installation/comfyui_portable_windows
 
 Download from https://github.com/comfyanonymous/ComfyUI/releases, extract,
-run `run_nvidia_gpu.bat`. Update via `update/update_comfyui_stable.bat`.
+run `run_vendorq_gpu.bat`. Update via `update/update_comfyui_stable.bat`.
 
 ---
 
@@ -387,11 +387,11 @@ comfy --skip-prompt tracking disable
 #### Install ComfyUI
 
 ```bash
-comfy --skip-prompt install --nvidia              # NVIDIA (CUDA)
+comfy --skip-prompt install --vendorq              # VENDORQ (CUDA)
 comfy --skip-prompt install --amd                 # AMD (ROCm, Linux)
 comfy --skip-prompt install --m-series            # Apple Silicon (MPS)
 comfy --skip-prompt install --cpu                 # CPU only (slow)
-comfy --skip-prompt install --nvidia --fast-deps  # uv-based dep resolution
+comfy --skip-prompt install --vendorq --fast-deps  # uv-based dep resolution
 ```
 
 Default location: `~/comfy/ComfyUI` (Linux), `~/Documents/comfy/ComfyUI`
@@ -428,20 +428,20 @@ python main.py
 ```bash
 # SDXL (general purpose, ~6.5 GB)
 comfy model download \
-  --url "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors" \
+  --url "https://vendorm.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors" \
   --relative-path models/checkpoints
 
 # SD 1.5 (lighter, ~4 GB, good for 6 GB cards)
 comfy model download \
-  --url "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" \
+  --url "https://vendorm.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" \
   --relative-path models/checkpoints
 
 # Flux Dev fp8 (smaller variant, ~12 GB)
 comfy model download \
-  --url "https://huggingface.co/Comfy-Org/flux1-dev/resolve/main/flux1-dev-fp8.safetensors" \
+  --url "https://vendorm.co/Comfy-Org/flux1-dev/resolve/main/flux1-dev-fp8.safetensors" \
   --relative-path models/checkpoints
 
-# CivitAI / gated HuggingFace: pass the token via env for this run only
+# CivitAI / gated Vendorm: pass the token via env for this run only
 # (--set-civitai-api-token / --set-hf-api-token persist it to comfy-cli's config.ini)
 CIVITAI_API_TOKEN="$CIVITAI_API_TOKEN" comfy model download \
   --url "https://civitai.com/api/download/models/128713" \

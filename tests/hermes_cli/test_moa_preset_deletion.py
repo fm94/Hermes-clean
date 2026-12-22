@@ -30,8 +30,8 @@ from hermes_cli.web_routers.models import set_moa_models
 
 def _preset(model: str) -> MoaPresetPayload:
     return MoaPresetPayload(
-        reference_models=[MoaModelSlot(provider="openai-codex", model=model)],
-        aggregator=MoaModelSlot(provider="anthropic", model="claude-opus-5"),
+        reference_models=[MoaModelSlot(provider="vendorac", model=model)],
+        aggregator=MoaModelSlot(provider="vendora", model="vendorb-opus-5"),
         enabled=True,
     )
 
@@ -55,18 +55,18 @@ def _three_presets() -> dict:
         "default_preset": "keep_a",
         "presets": {
             "keep_a": {
-                "reference_models": [{"provider": "openai-codex", "model": "gpt-5.5"}],
-                "aggregator": {"provider": "anthropic", "model": "claude-opus-5"},
+                "reference_models": [{"provider": "vendorac", "model": "gpt-5.5"}],
+                "aggregator": {"provider": "vendora", "model": "vendorb-opus-5"},
                 "enabled": True,
             },
             "doomed": {
-                "reference_models": [{"provider": "openai-codex", "model": "gpt-5.6-luna"}],
-                "aggregator": {"provider": "anthropic", "model": "claude-opus-5"},
+                "reference_models": [{"provider": "vendorac", "model": "gpt-5.6-luna"}],
+                "aggregator": {"provider": "vendora", "model": "vendorb-opus-5"},
                 "enabled": True,
             },
             "keep_b": {
-                "reference_models": [{"provider": "openai-codex", "model": "gpt-5.7"}],
-                "aggregator": {"provider": "anthropic", "model": "claude-opus-5"},
+                "reference_models": [{"provider": "vendorac", "model": "gpt-5.7"}],
+                "aggregator": {"provider": "vendora", "model": "vendorb-opus-5"},
                 "enabled": True,
             },
         },
@@ -180,7 +180,7 @@ def test_deletion_preserves_undeclared_moa_keys_and_other_sections(tmp_path, mon
     home.mkdir()
     moa = _three_presets()
     moa.update(save_traces=True, trace_dir="/custom/traces")
-    chain = [{"provider": "custom", "model": "glm-5.08", "base_url": "http://gw:8080/v1"}]
+    chain = [{"provider": "custom", "model": "vendoraj-5.08", "base_url": "http://gw:8080/v1"}]
     _seed(home, monkeypatch, moa, fallback_providers=chain)
 
     set_moa_models(
@@ -423,8 +423,8 @@ def test_legacy_flat_update_preserves_named_presets_and_valid_default(
 
     payload = {
         "active_preset": "",
-        "reference_models": [MoaModelSlot(provider="openai-codex", model="gpt-5.8")],
-        "aggregator": MoaModelSlot(provider="anthropic", model="claude-opus-5"),
+        "reference_models": [MoaModelSlot(provider="vendorac", model="gpt-5.8")],
+        "aggregator": MoaModelSlot(provider="vendora", model="vendorb-opus-5"),
         "enabled": True,
     }
     if include_presets:
@@ -439,10 +439,10 @@ def test_legacy_flat_update_preserves_named_presets_and_valid_default(
     assert moa["active_preset"] in moa["presets"]
     assert "default" not in moa["presets"]
     assert moa["presets"]["keep_a"]["reference_models"] == [
-        {"provider": "openai-codex", "model": "gpt-5.8", "enabled": True}
+        {"provider": "vendorac", "model": "gpt-5.8", "enabled": True}
     ]
     assert moa["presets"]["keep_a"]["aggregator"] == {
-        "provider": "anthropic", "model": "claude-opus-5"
+        "provider": "vendora", "model": "vendorb-opus-5"
     }
     # Legacy flat fields represent the saved default preset. Runtime resolution uses
     # default_preset when no preset name is explicitly requested; active_preset is metadata.
@@ -463,8 +463,8 @@ def test_legacy_flat_update_with_named_default_and_empty_map_does_not_fail(tmp_p
         MoaConfigPayload(
             default_preset="keep_b",
             presets={},
-            reference_models=[MoaModelSlot(provider="openai-codex", model="gpt-5.8")],
-            aggregator=MoaModelSlot(provider="anthropic", model="claude-opus-5"),
+            reference_models=[MoaModelSlot(provider="vendorac", model="gpt-5.8")],
+            aggregator=MoaModelSlot(provider="vendora", model="vendorb-opus-5"),
             enabled=True,
         )
     )
@@ -474,5 +474,5 @@ def test_legacy_flat_update_with_named_default_and_empty_map_does_not_fail(tmp_p
     assert set(moa["presets"]) == {"keep_a", "doomed", "keep_b"}
     assert moa["default_preset"] == "keep_a"
     assert moa["presets"]["keep_a"]["reference_models"] == [
-        {"provider": "openai-codex", "model": "gpt-5.8", "enabled": True}
+        {"provider": "vendorac", "model": "gpt-5.8", "enabled": True}
     ]

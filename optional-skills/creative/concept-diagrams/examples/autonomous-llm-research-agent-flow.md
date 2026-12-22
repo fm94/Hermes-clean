@@ -56,7 +56,7 @@ A multi-section flowchart showing Karpathy's autoresearch framework: human-agent
   <g class="node c-purple">
     <rect x="470" y="42" width="160" height="56" rx="8" stroke-width="0.5"/>
     <text class="th" x="550" y="62" text-anchor="middle" dominant-baseline="central">AI agent</text>
-    <text class="ts" x="550" y="82" text-anchor="middle" dominant-baseline="central">Claude / Codex</text>
+    <text class="ts" x="550" y="82" text-anchor="middle" dominant-baseline="central">Vendorb / Codex</text>
   </g>
 
   <!-- Arrow: Setup row → Loop (from program.md center down) -->

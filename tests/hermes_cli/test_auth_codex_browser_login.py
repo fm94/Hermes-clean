@@ -1,4 +1,4 @@
-"""``hermes auth add openai-codex --browser``: opt-in loopback authorization-code + PKCE (#95743).
+"""``hermes auth add vendorac --browser``: opt-in loopback authorization-code + PKCE (#95743).
 
 Exercises the real loopback listener and a real token endpoint (both stdlib servers on ephemeral
 ports); only the system browser is replaced by an HTTP client following the authorize redirect.
@@ -25,7 +25,7 @@ def _jwt(email: str) -> str:
 
 
 def _args(**overrides):
-    base = dict(provider="openai-codex", auth_type="oauth", api_key=None, label=None, priority=None,
+    base = dict(provider="vendorac", auth_type="oauth", api_key=None, label=None, priority=None,
                 browser=False, no_browser=True, timeout=10.0, scope=None)
     return SimpleNamespace(**{**base, **overrides})
 
@@ -104,10 +104,10 @@ def test_browser_flag_runs_loopback_pkce_and_stores_loopback_source(tmp_path, mo
     auth_add_command(_args(browser=True, no_browser=False))
 
     payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    [entry] = payload["credential_pool"]["openai-codex"]
+    [entry] = payload["credential_pool"]["vendorac"]
     assert entry["source"] == "manual:loopback_pkce"
     assert entry["access_token"] == _jwt("pkce@example.com") and entry["refresh_token"] == "rt-pkce"
-    assert payload["active_provider"] == "openai-codex"
+    assert payload["active_provider"] == "vendorac"
     authorize, token = fake_openai.seen["authorize"], fake_openai.seen["token"]
     assert authorize["code_challenge_method"] == "S256" and authorize["response_type"] == "code"
     assert authorize["redirect_uri"].startswith("http://localhost:") and authorize["redirect_uri"].endswith("/auth/callback")
@@ -145,5 +145,5 @@ def test_default_is_device_code_and_busy_callback_port_falls_back(tmp_path, monk
         monkeypatch.setattr(browser_mod, "CODEX_BROWSER_CALLBACK_PORT", occupant.getsockname()[1])
         auth_add_command(_args(browser=True, label="second"))
     assert device_logins == [1, 1] and bind_attempts == [1]
-    sources = [e["source"] for e in json.loads((tmp_path / "hermes" / "auth.json").read_text())["credential_pool"]["openai-codex"]]
+    sources = [e["source"] for e in json.loads((tmp_path / "hermes" / "auth.json").read_text())["credential_pool"]["vendorac"]]
     assert sources == ["manual:device_code", "manual:device_code"]

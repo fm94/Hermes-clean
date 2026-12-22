@@ -229,7 +229,7 @@ def test_pack_pilot_site_packages_packs_passive_marker_sdks_and_rejects_data_fil
     site = tmp_path / "site-packages"
     for pkg_name, version, passive in (
         ("openai", "2.54.0", ("py.typed", "lib/.keep", "resources/api.md")),
-        ("anthropic", "0.125.0", ("py.typed", "lib/foundry.md")),
+        ("vendora", "0.125.0", ("py.typed", "lib/foundry.md")),
         ("cdp_use", "1.4.5", ("py.typed",)),
     ):
         pkg = site / pkg_name
@@ -254,9 +254,9 @@ def test_pack_pilot_site_packages_packs_passive_marker_sdks_and_rejects_data_fil
         )
 
     packed = hpkg_packages.pack_pilot_site_packages(site, Path(sys.executable))
-    assert [entry["package"] for entry in packed] == ["openai", "anthropic", "cdp_use"]
+    assert [entry["package"] for entry in packed] == ["openai", "vendora", "cdp_use"]
     assert (site / hpkg_packages.HPKG_PTH_NAME).read_text(encoding="utf-8") == (
-        "anthropic.hpkg\ncdp_use.hpkg\nopenai.hpkg\n"
+        "vendora.hpkg\ncdp_use.hpkg\nopenai.hpkg\n"
     )
     with zipfile.ZipFile(site / "openai.hpkg") as zf:
         names = set(zf.namelist())
@@ -276,41 +276,41 @@ def test_pack_pilot_site_packages_packs_passive_marker_sdks_and_rejects_data_fil
 
 
 def test_pack_site_package_hpkg_verifies_pep420_namespace_packages(tmp_path: Path):
-    """PEP 420 namespace packages (such as mistralai 2.x, which has no top-level __init__.py)
+    """PEP 420 namespace packages (such as vendorg 2.x, which has no top-level __init__.py)
     import via NamespaceLoader at the root and zipimporter on their concrete subpackages."""
     from scripts.bundles import hpkg_packages
 
     site = tmp_path / "site-packages"
-    sub = site / "mistralai" / "client"
+    sub = site / "vendorg" / "client"
     sub.mkdir(parents=True)
-    (sub / "__init__.py").write_text('"""Synthetic mistralai.client."""\nCLIENT_OK = True\n', encoding="utf-8")
+    (sub / "__init__.py").write_text('"""Synthetic vendorg.client."""\nCLIENT_OK = True\n', encoding="utf-8")
     (sub / "py.typed").write_text("", encoding="utf-8")
-    dist = site / "mistralai-2.10.1.dist-info"
+    dist = site / "vendorg-2.10.1.dist-info"
     dist.mkdir()
     (dist / "METADATA").write_text(
-        "Metadata-Version: 2.1\nName: mistralai\nVersion: 2.10.1\n", encoding="utf-8"
+        "Metadata-Version: 2.1\nName: vendorg\nVersion: 2.10.1\n", encoding="utf-8"
     )
     subprocess.run(
         [sys.executable, "-I", "-m", "compileall", "-q", "-f",
-         "--invalidation-mode", "unchecked-hash", str(site / "mistralai")],
+         "--invalidation-mode", "unchecked-hash", str(site / "vendorg")],
         check=True,
     )
 
-    result = hpkg_packages.pack_site_package_hpkg(site, "mistralai", Path(sys.executable))
+    result = hpkg_packages.pack_site_package_hpkg(site, "vendorg", Path(sys.executable))
     assert result is not None
-    assert (site / "mistralai.hpkg").is_file()
-    assert not (site / "mistralai").exists()
+    assert (site / "vendorg.hpkg").is_file()
+    assert not (site / "vendorg").exists()
 
     probe = (
         "import importlib.metadata, inspect, site, sys\n"
         "site.addsitedir(sys.argv[1])\n"
-        "import mistralai, mistralai.client\n"
-        "assert type(mistralai.__loader__).__name__ == 'NamespaceLoader', mistralai.__loader__\n"
-        "assert any('mistralai.hpkg' in str(p) for p in mistralai.__path__), list(mistralai.__path__)\n"
-        "assert type(mistralai.client.__loader__).__name__ == 'zipimporter', mistralai.client.__loader__\n"
-        "assert mistralai.client.CLIENT_OK is True\n"
-        "assert importlib.metadata.version('mistralai') == '2.10.1'\n"
-        "assert 'Synthetic mistralai.client' in inspect.getsource(mistralai.client)\n"
+        "import vendorg, vendorg.client\n"
+        "assert type(vendorg.__loader__).__name__ == 'NamespaceLoader', vendorg.__loader__\n"
+        "assert any('vendorg.hpkg' in str(p) for p in vendorg.__path__), list(vendorg.__path__)\n"
+        "assert type(vendorg.client.__loader__).__name__ == 'zipimporter', vendorg.client.__loader__\n"
+        "assert vendorg.client.CLIENT_OK is True\n"
+        "assert importlib.metadata.version('vendorg') == '2.10.1'\n"
+        "assert 'Synthetic vendorg.client' in inspect.getsource(vendorg.client)\n"
     )
     proc = subprocess.run([sys.executable, "-I", "-S", "-c", probe, str(site)], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stdout + proc.stderr

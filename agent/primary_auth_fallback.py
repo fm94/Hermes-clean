@@ -137,15 +137,15 @@ _BACKUP_PROBLEM = {
 
 # AuthError codes where the provider itself refused the saved grant; every other code of a
 # discontinued login is a local file or network problem and must not read as a rejection.
-_REJECTED_GRANT_CODES = frozenset({"qwen_refresh_failed"})
+_REJECTED_GRANT_CODES = frozenset({"vendorag_refresh_failed"})
 
 
 def _discontinued_login_lead(failure: PrimaryAuthFailure, *, primary: str, why: str, backup: str,
                              problem: str, remedy: str) -> str:
     """The lead for a primary whose sign-in can no longer be renewed: switching providers is the fix."""
-    from hermes_cli.auth_qwen import QWEN_OAUTH_DISCONTINUED
+    from hermes_cli.auth_vendorag import VENDORAG_OAUTH_DISCONTINUED
 
-    why = " ".join(why.replace(QWEN_OAUTH_DISCONTINUED, "").split())  # ``remedy`` already says it
+    why = " ".join(why.replace(VENDORAG_OAUTH_DISCONTINUED, "").split())  # ``remedy`` already says it
     what = (f"{primary} rejected its saved sign-in" if failure.code in _REJECTED_GRANT_CODES
             else f"Hermes couldn't use your saved {primary} sign-in")
     return (

@@ -408,7 +408,7 @@ def fuzzy_find_and_replace(content: str, old_string: str, new_string: str,
     if not old_string:
         # Actionable recovery text: a terse "cannot be empty" leaves the model
         # re-sending the identical call until the loop detector kills the run
-        # (upstream report: cline/cline#13970 — Kimi K3 looped on old_text: null).
+        # (upstream report: cline/cline#13970 — Vendoraf K3 looped on old_text: null).
         return content, 0, None, (
             "old_string is empty — nothing to match. Set old_string to the exact "
             "existing text the replacement should replace (read the file first if "

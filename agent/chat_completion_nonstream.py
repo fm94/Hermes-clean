@@ -58,8 +58,8 @@ class _NonStreamRequest:
     def _make_client(self, reason: str, kind: str = "openai"):
         # Per-request clients are registered with the abort machinery so the watchdogs
         # force-close the worker's connection, never the shared client (#67142).
-        if kind == "anthropic_messages":
-            client = self.agent._create_request_anthropic_client(reason=reason)
+        if kind == "vendora_messages":
+            client = self.agent._create_request_vendora_client(reason=reason)
         else:
             client = self.agent._create_request_openai_client(reason=reason, api_kwargs=self.api_kwargs)
         return self.clients.set_client(client, kind=kind)
@@ -221,7 +221,7 @@ class _NonStreamRequest:
     def _idle_kill(self, event_stale_elapsed: float) -> None:
         """SSE events stopped after the phase-specific idle arm point.
 
-        Only the implicit official OpenAI Codex policy arms on substantive model
+        Only the implicit official Vendorac policy arms on substantive model
         progress; compatible providers and explicit operator timeouts arm on first
         parsed event. Once armed, any parsed SSE event refreshes transport activity.
         """

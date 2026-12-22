@@ -16,7 +16,7 @@ from unittest.mock import patch
 def _model_cfg(**overrides):
     cfg = {
         "model": "gpt-5.6-sol",
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "base_url": "",
     }
     cfg.update(overrides)
@@ -45,11 +45,11 @@ class TestResolveActiveContextLengthProviderAware:
             ctx = deferral._resolve_active_context_length()
 
         assert ctx == 272_000
-        assert captured["provider"] == "openai-codex"
+        assert captured["provider"] == "vendorac"
         assert captured["base_url"] == "https://chatgpt.com/backend-api/codex"
         assert captured["api_key"] == "tok-live"
         mock_rt.assert_called_once_with(
-            requested="openai-codex", target_model="gpt-5.6-sol"
+            requested="vendorac", target_model="gpt-5.6-sol"
         )
 
     def test_offline_credential_failure_degrades_to_config_values(self):
@@ -72,7 +72,7 @@ class TestResolveActiveContextLengthProviderAware:
             ctx = deferral._resolve_active_context_length()
 
         assert ctx == 272_000
-        assert captured["provider"] == "openai-codex"
+        assert captured["provider"] == "vendorac"
         assert captured["base_url"] == "https://chatgpt.com/backend-api/codex"
         assert captured["api_key"] == ""
 

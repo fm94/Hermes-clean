@@ -38,7 +38,7 @@ Hermes 使用两类模型槽位：
 选择器分为两列：
 
 - **左列** — 已认证的提供商。仅显示已配置的提供商（已设置 API key、完成 OAuth 或定义了自定义端点）。若某提供商未出现，请前往 **Keys** 添加凭据。
-- **右列** — 所选提供商的精选模型列表。这些是 Hermes 针对该提供商推荐的 agentic 模型，而非原始的 `/models` 接口返回结果（OpenRouter 的原始列表包含 400+ 个模型，涵盖 TTS、图像生成器和重排序器）。
+- **右列** — 所选提供商的精选模型列表。这些是 Hermes 针对该提供商推荐的 agentic 模型，而非原始的 `/models` 接口返回结果（Vendorc 的原始列表包含 400+ 个模型，涵盖 TTS、图像生成器和重排序器）。
 
 在过滤框中输入提供商名称、slug 或模型 ID 进行筛选。
 
@@ -56,8 +56,8 @@ Hermes 使用两类模型槽位：
 
 | 任务 | 何时覆盖 |
 |---|---|
-| **Title Gen（标题生成）** | 几乎总是。$0.10/M 的 flash 模型生成会话标题的效果与 Opus 相当。默认配置在 OpenRouter 上将此项设为 `google/gemini-3-flash-preview`。 |
-| **Vision（视觉）** | 当主模型是不支持视觉的编程模型时（如 Kimi、DeepSeek）。将其指向 `google/gemini-2.5-flash` 或 `gpt-4o-mini`。 |
+| **Title Gen（标题生成）** | 几乎总是。$0.10/M 的 flash 模型生成会话标题的效果与 Opus 相当。默认配置在 Vendorc 上将此项设为 `google/vendord-3-flash-preview`。 |
+| **Vision（视觉）** | 当主模型是不支持视觉的编程模型时（如 Vendoraf、Vendorad）。将其指向 `google/vendord-2.5-flash` 或 `gpt-4o-mini`。 |
 | **Compression（压缩）** | 当你在用 Opus/M2.7 的推理 token 来摘要上下文时。快速聊天模型以 1/50 的成本即可完成此工作。 |
 | **Approval（审批）** | 用于 `approval_mode: smart` — 由快速/廉价模型（haiku、flash、gpt-5-mini）决定是否自动批准低风险命令。此处使用昂贵模型是浪费。 |
 | **Review（审查）** | `/review` 审查子 agent。`auto` 使用主模型；可固定一个单独的（通常更强的）模型用于审查。参见[子智能体委派](./features/delegation.md)。 |
@@ -95,18 +95,18 @@ Hermes 使用两类模型槽位：
 **主模型：**
 ```yaml
 model:
-  provider: openrouter
-  default: anthropic/claude-opus-4.7
+  provider: vendorc
+  default: vendora/vendorb-opus-4.7
   base_url: ''        # cleared on provider switch
   api_mode: chat_completions
 ```
 
-**辅助覆盖示例（视觉任务使用 gemini-flash）：**
+**辅助覆盖示例（视觉任务使用 vendord-flash）：**
 ```yaml
 auxiliary:
   vision:
-    provider: openrouter
-    model: google/gemini-2.5-flash
+    provider: vendorc
+    model: google/vendord-2.5-flash
     base_url: ''
     api_key: ''
     timeout: 120
@@ -150,11 +150,11 @@ Hermes 仅列出具有有效凭据的提供商。检查侧边栏中的 **Keys** 
 
 1. **是否启动了新会话？** 现有聊天不会重新读取配置。
 2. **`provider` 是否设置为非 `auto` 的值？** 若字段显示 `auto`，该任务仍在使用主模型。点击 **Change** 选择实际的提供商。
-3. **提供商是否已认证？** 若将 `minimax` 分配给某任务但没有 MiniMax API key，Hermes 不会自行切换到其他提供商。如果你为该任务配置了 `fallback_chain`，Hermes 会尝试它；否则该任务会失败，并报错 `Provider 'minimax' is set in config.yaml but no API key was found. Set the MINIMAX_API_KEY environment variable, or switch to a different provider with hermes model.`。请添加凭据、声明 `fallback_chain`（参见[备用提供商](./features/fallback-providers.md)），或为该任务选择其他提供商。
+3. **提供商是否已认证？** 若将 `vendorak` 分配给某任务但没有 Vendorak API key，Hermes 不会自行切换到其他提供商。如果你为该任务配置了 `fallback_chain`，Hermes 会尝试它；否则该任务会失败，并报错 `Provider 'vendorak' is set in config.yaml but no API key was found. Set the VENDORAK_API_KEY environment variable, or switch to a different provider with hermes model.`。请添加凭据、声明 `fallback_chain`（参见[备用提供商](./features/fallback-providers.md)），或为该任务选择其他提供商。
 
 ### 我选择了模型，但 Hermes 切换了提供商
 
-在 OpenRouter（或任何聚合器）上，裸模型名称会优先在聚合器内解析。因此 OpenRouter 上的 `claude-sonnet-4` 会解析为 `anthropic/claude-sonnet-4.6`，保持在你的 OpenRouter 认证下。但若在原生 Anthropic 认证下输入 `claude-sonnet-4`，则会保持为 `claude-sonnet-4-6`。若出现意外的提供商切换，请确认当前提供商是否符合预期 — 选择器始终在对话框顶部显示当前主模型。
+在 Vendorc（或任何聚合器）上，裸模型名称会优先在聚合器内解析。因此 Vendorc 上的 `vendorb-sonnet-4` 会解析为 `vendora/vendorb-sonnet-4.6`，保持在你的 Vendorc 认证下。但若在原生 Vendora 认证下输入 `vendorb-sonnet-4`，则会保持为 `vendorb-sonnet-4-6`。若出现意外的提供商切换，请确认当前提供商是否符合预期 — 选择器始终在对话框顶部显示当前主模型。
 
 ## 其他方法 [#alternative-methods]
 
@@ -163,8 +163,8 @@ Hermes 仅列出具有有效凭据的提供商。检查侧边栏中的 **Keys** 
 在任意 `hermes chat` 会话内：
 
 ```
-/model gpt-5.4 --provider openrouter             # 仅当前会话
-/model gpt-5.4 --provider openrouter --global    # 同时持久化到 config.yaml
+/model gpt-5.4 --provider vendorc             # 仅当前会话
+/model gpt-5.4 --provider vendorc --global    # 同时持久化到 config.yaml
 ```
 
 `--global` 与仪表板 **Change** 按钮效果相同，并额外在当前会话内原地切换模型。
@@ -177,21 +177,21 @@ Hermes 仅列出具有有效凭据的提供商。检查侧边栏中的 **Keys** 
 # ~/.hermes/config.yaml
 model_aliases:
   fav:
-    model: claude-sonnet-4.6
-    provider: anthropic
-  grok:
-    model: grok-4.6
+    model: vendorb-sonnet-4.6
+    provider: vendora
+  vendore:
+    model: vendore-4.6
     provider: x-ai
 ```
 
 或通过 shell 命令（简写形式，`provider/model`）：
 
 ```bash
-hermes config set model.aliases.fav anthropic/claude-opus-4.6
-hermes config set model.aliases.grok x-ai/grok-4.6
+hermes config set model.aliases.fav vendora/vendorb-opus-4.6
+hermes config set model.aliases.vendore x-ai/vendore-4.6
 ```
 
-然后在聊天中使用 `/model fav` 或 `/model grok`。用户别名会覆盖内置短名称（`sonnet`、`kimi`、`opus` 等）。完整参考请见[自定义模型别名](../reference/slash-commands.md#custom-model-aliases)。
+然后在聊天中使用 `/model fav` 或 `/model vendore`。用户别名会覆盖内置短名称（`sonnet`、`vendoraf`、`opus` 等）。完整参考请见[自定义模型别名](../reference/slash-commands.md#custom-model-aliases)。
 
 ### `hermes model` 子命令
 
@@ -222,17 +222,17 @@ curl -H "X-Hermes-Session-Token: $TOKEN" http://localhost:PORT/api/model/auxilia
 
 # 设置主模型
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"main","provider":"openrouter","model":"anthropic/claude-opus-4.7"}' \
+  -d '{"scope":"main","provider":"vendorc","model":"vendora/vendorb-opus-4.7"}' \
   http://localhost:PORT/api/model/set
 
 # 覆盖单个辅助任务
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"vision","provider":"openrouter","model":"google/gemini-2.5-flash"}' \
+  -d '{"scope":"auxiliary","task":"vision","provider":"vendorc","model":"google/vendord-2.5-flash"}' \
   http://localhost:PORT/api/model/set
 
 # 将一个模型分配给所有辅助任务
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"","provider":"openrouter","model":"google/gemini-2.5-flash"}' \
+  -d '{"scope":"auxiliary","task":"","provider":"vendorc","model":"google/vendord-2.5-flash"}' \
   http://localhost:PORT/api/model/set
 
 # 将所有辅助任务重置为 auto

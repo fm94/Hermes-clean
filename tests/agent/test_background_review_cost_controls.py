@@ -26,7 +26,7 @@ def _msg(role, content, tool_calls=None):
 # ---------------------------------------------------------------------------
 
 class _FakeAgent:
-    def __init__(self, provider="openai-codex", model="gpt-5.5"):
+    def __init__(self, provider="vendorac", model="gpt-5.5"):
         self.provider = provider
         self.model = model
         self._credential_pool: Any = None
@@ -47,7 +47,7 @@ def test_routing_auto_inherits_parent_and_downgrades_codex_app_server():
     with patch("hermes_cli.config.load_config", return_value=cfg), patch("hermes_cli.config.load_config_readonly", return_value=cfg):
         rt = br._resolve_review_runtime(agent)
     assert rt["routed"] is False
-    assert rt["provider"] == "openai-codex"
+    assert rt["provider"] == "vendorac"
     assert rt["model"] == "gpt-5.5"
     assert rt["api_mode"] == "codex_responses"  # downgraded so agent-loop tools dispatch
 
@@ -55,11 +55,11 @@ def test_routing_auto_inherits_parent_and_downgrades_codex_app_server():
 def test_routing_to_different_model_marks_routed_and_resolves_credentials():
     agent = _FakeAgent()
     cfg = {"auxiliary": {"background_review": {
-        "provider": "openrouter", "model": "google/gemini-3-flash-preview",
+        "provider": "vendorc", "model": "google/vendord-3-flash-preview",
     }}}
     fake_rp = {
-        "provider": "openrouter", "api_key": "or-key",
-        "base_url": "https://openrouter.ai/api/v1", "api_mode": "chat_completions",
+        "provider": "vendorc", "api_key": "or-key",
+        "base_url": "https://vendorc.ai/api/v1", "api_mode": "chat_completions",
         "credential_pool": "routed-pool",
         "request_overrides": {"extra_body": {"store": False}},
         "max_output_tokens": 2048,
@@ -68,8 +68,8 @@ def test_routing_to_different_model_marks_routed_and_resolves_credentials():
          patch("hermes_cli.runtime_provider.resolve_runtime_provider", return_value=fake_rp):
         rt = br._resolve_review_runtime(agent)
     assert rt["routed"] is True
-    assert rt["provider"] == "openrouter"
-    assert rt["model"] == "google/gemini-3-flash-preview"
+    assert rt["provider"] == "vendorc"
+    assert rt["model"] == "google/vendord-3-flash-preview"
     assert rt["api_key"] == "or-key"
     assert rt["credential_pool"] == "routed-pool"
     assert rt["request_overrides"] == {"extra_body": {"store": False}}
@@ -89,9 +89,9 @@ def test_unrouted_runtime_keeps_parent_pool_and_overrides():
 
 
 def test_routing_same_model_as_parent_is_not_routed():
-    agent = _FakeAgent(provider="openrouter", model="anthropic/claude-opus-4.8")
+    agent = _FakeAgent(provider="vendorc", model="vendora/vendorb-opus-4.8")
     cfg = {"auxiliary": {"background_review": {
-        "provider": "openrouter", "model": "anthropic/claude-opus-4.8",
+        "provider": "vendorc", "model": "vendora/vendorb-opus-4.8",
     }}}
     with patch("hermes_cli.config.load_config", return_value=cfg), patch("hermes_cli.config.load_config_readonly", return_value=cfg):
         rt = br._resolve_review_runtime(agent)
@@ -101,14 +101,14 @@ def test_routing_same_model_as_parent_is_not_routed():
 def test_routing_resolution_failure_falls_back_to_parent():
     agent = _FakeAgent()
     cfg = {"auxiliary": {"background_review": {
-        "provider": "openrouter", "model": "google/gemini-3-flash-preview",
+        "provider": "vendorc", "model": "google/vendord-3-flash-preview",
     }}}
     with patch("hermes_cli.config.load_config", return_value=cfg), patch("hermes_cli.config.load_config_readonly", return_value=cfg), \
          patch("hermes_cli.runtime_provider.resolve_runtime_provider",
                side_effect=RuntimeError("boom")):
         rt = br._resolve_review_runtime(agent)
     assert rt["routed"] is False
-    assert rt["provider"] == "openai-codex"
+    assert rt["provider"] == "vendorac"
 
 
 # ---------------------------------------------------------------------------

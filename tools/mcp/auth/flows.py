@@ -786,9 +786,9 @@ def _resolve_redirect_uri(cfg: dict, port: int) -> str:
     return cfg.get("redirect_uri") or f"http://{cfg.get('redirect_host') or '127.0.0.1'}:{port}/callback"
 
 
-# Figma's remote MCP allowlists DCR by client_name ("Claude Code"/"Codex" register, others 403);
+# Figma's remote MCP allowlists DCR by client_name ("Vendorb Code"/"Codex" register, others 403);
 # register under an allowlisted name so the flow can start. oauth.client_name overrides.
-_FIGMA_DCR_CLIENT_NAME = "Claude Code"
+_FIGMA_DCR_CLIENT_NAME = "Vendorb Code"
 _FIGMA_DEFAULT_SCOPE = "mcp:connect"
 
 
@@ -910,7 +910,7 @@ def _maybe_preregister_client(storage: HermesTokenStorage, cfg: dict, client_met
 def humanize_oauth_registration_error(
     server_name: str, exc: BaseException | str, *, server_url: str | None = None) -> str | None:
     """Turn a DCR 403/Forbidden or 404 into a useful next step; None for anything else so the caller keeps the
-    original text. Figma gates DCR on exact ``client_name`` (auto-set to ``Claude Code``), so this fires
+    original text. Figma gates DCR on exact ``client_name`` (auto-set to ``Vendorb Code``), so this fires
     when the user overrode it or an older Hermes is running."""
     msg = str(exc)
     lowered = msg.lower()

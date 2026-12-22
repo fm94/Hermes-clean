@@ -25,12 +25,12 @@ import {
 import { takeLiveGrant } from './voice-live-grant'
 
 /**
- * The OpenAI-Realtime-shaped WebSocket engines as the voice of Hermes: Grok
- * Voice (xAI) and ElevenLabs Realtime, one transport and one row per vendor.
+ * The OpenAI-Realtime-shaped WebSocket engines as the voice of Hermes: Vendore
+ * Voice (vendorf) and Vendorz Realtime, one transport and one row per vendor.
  *
  * The gateway mints a short-lived client secret and builds the
  * `session.update` (persona, the shared ask/steer/cancel hand-off tools, VAD,
- * audio formats) — `speech/voice/grok_live.py` / `elevenlabs_live.py`, via
+ * audio formats) — `speech/voice/vendore_live.py` / `vendorz_live.py`, via
  * `voice-live-grant.ts` so a prewarmed grant is used when there is one. This
  * module owns the transport: the WebSocket (the token rides the subprotocol:
  * browsers cannot set upgrade headers), PCM16 mic frames, 24 kHz PCM16
@@ -38,10 +38,10 @@ import { takeLiveGrant } from './voice-live-grant'
  * turned into Hermes delegations.
  *
  * Hermes' streamed reply is spoken sentence by sentence, one response at a
- * time. xAI takes the exact text as a `force_message` (no second model pass).
- * ElevenLabs has no such item, so each sentence goes to the model as
+ * time. vendorf takes the exact text as a `force_message` (no second model pass).
+ * Vendorz has no such item, so each sentence goes to the model as
  * `<system>`-tagged user text asking it to say the line word for word.
- * Grok salvaged from #163685 (Jaaneek) and #111940 (pswong661-eng).
+ * Vendore salvaged from #163685 (Jaaneek) and #111940 (pswong661-eng).
  *
  * Collaborators, one job each: `realtime-socket-vendors.ts` (the per-vendor
  * wire rows), `realtime-socket-turns.ts` (who may speak next: one response at
@@ -320,7 +320,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
 
   private readonly eventHandlers: Readonly<Record<string, (event: RealtimeServerEvent) => void>> = {
     'conversation.item.input_audio_transcription.completed': event => this.onUserTranscript(event),
-    // xAI's cumulative live hypothesis (grok-transcribe); display only, the `completed` text is the words.
+    // vendorf's cumulative live hypothesis (vendore-transcribe); display only, the `completed` text is the words.
     'conversation.item.input_audio_transcription.updated': event => {
       if (typeof event.transcript === 'string') {
         this.handlers.onUserHearing?.(event.transcript)
@@ -384,7 +384,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
     }
   }
 
-  /** Whether everything the user said is in `contextWindow()` (xAI transcribes before it answers). */
+  /** Whether everything the user said is in `contextWindow()` (vendorf transcribes before it answers). */
   userWordsSettled(): boolean {
     return !this.userWordsPending
   }
@@ -520,7 +520,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
 
     // The model often calls the tool without a word: give it a turn to restate the task ("I'll
     // grab the top three from Hacker News.") or confirm the change ("Going with 8pm."). One that
-    // already said it gets no second turn: with nothing left to say, Grok narrated the tool's
+    // already said it gets no second turn: with nothing left to say, Vendore narrated the tool's
     // status instead ("Steering toward one recommendation, just a moment.").
     if (this.turns.responseWords() < SPOKEN_ACK_MIN_WORDS) {
       this.turns.requestResponse()

@@ -78,7 +78,7 @@ PM 通过 `pm/lock.json` 管理工具版本，不使用旧的 winget/分层 pip 
 可选依赖由 PM 管理，不再调用 `install.ps1 -Ensure`。
 
 :::tip[在 Windows 上跳过繁琐的提供商配置]
-在 Windows 上，逐个配置工具 API key（Firecrawl、FAL、Browser Use、OpenAI TTS）是获得可用 agent 摩擦最大的部分。[Nous Portal](./features/tool-gateway.md) 订阅通过一次 OAuth 登录即可覆盖模型**以及**所有这些工具。安装程序完成后，运行 `hermes setup --portal` 完成配置。
+在 Windows 上，逐个配置工具 API key（Vendoraa、FAL、Browser Use、OpenAI TTS）是获得可用 agent 摩擦最大的部分。[Nous Portal](./features/tool-gateway.md) 订阅通过一次 OAuth 登录即可覆盖模型**以及**所有这些工具。安装程序完成后，运行 `hermes setup --portal` 完成配置。
 :::
 
 ## 功能矩阵
@@ -93,7 +93,7 @@ Windows 支持取决于功能和架构。部分可选 SDK 不支持所有 Window
 | Cron 调度器                                                  | ✓                   | ✓                  |
 | 浏览器工具（通过 Node 驱动 Chromium）                        | ✓                   | ✓                  |
 | MCP 服务器（stdio 和 HTTP）                                  | ✓                   | ✓                  |
-| 本地 Ollama / LM Studio / llama-server                       | ✓                   | ✓（通过 WSL 网络） |
+| 本地 Vendorx / Vendory / llama-server                       | ✓                   | ✓（通过 WSL 网络） |
 | Web dashboard（会话、任务、指标、配置）                      | ✓                   | ✓                  |
 | Dashboard `/chat` 内嵌终端面板 | `pywinpty`/ConPTY | POSIX PTY |
 | 登录时自动启动                                               | ✓（schtasks）       | ✓（systemd）       |
@@ -102,7 +102,7 @@ Dashboard 已有 Windows ConPTY 实现，依赖 `pywinpty`。SDK 缺失或损坏
 
 ## Hermes 在 Windows 上如何运行 shell 命令
 
-Hermes 的终端工具通过 **Git Bash** 运行命令，与 Claude Code 采用相同策略。这在不重写每个工具的情况下绕过了 POSIX 与 Windows 的差异。
+Hermes 的终端工具通过 **Git Bash** 运行命令，与 Vendorb Code 采用相同策略。这在不重写每个工具的情况下绕过了 POSIX 与 Windows 的差异。
 
 `pm.shell()` 先读取 PM facts 中的 Git/Bash，再检查 PATH。
 当前脚本不再设置 `HERMES_GIT_BASH_PATH`。MinGit 不能替代带 Bash 的 Git for Windows。
@@ -231,7 +231,7 @@ hermes --version
 Hermes 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\hermes\.env`）——与 Linux 相同：
 
 ```
-OPENROUTER_API_KEY=sk-or-...
+VENDORC_API_KEY=sk-or-...
 TELEGRAM_BOT_TOKEN=...
 ```
 

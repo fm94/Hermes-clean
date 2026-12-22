@@ -11,7 +11,7 @@ Open bugs are merge-order-safe, message-gated run-time xfails (``KNOWN`` +
 ``tests.e2e.core._pending_fixes.known_failure``): a cell XFAILs only while its gated assertion
 fails with that bug's signature, any other failure stays red, and a fixed bug simply passes.
 
-NOT COVERED (not redirectable to a loopback fake): openai-codex and qwen-oauth refresh (token URLs
+NOT COVERED (not redirectable to a loopback fake): vendorac and vendorag-oauth refresh (token URLs
 are module constants, no env/config override) and the Copilot token exchange (hardcoded
 api.github.com).
 """
@@ -120,9 +120,9 @@ def _nous_state(fake: OAuthFake, access: str, refresh: str, ttl_s: int) -> dict[
 
 
 OTHER_NOUS_ROW = "nous-manual-2"
-OPENROUTER_ROW = {"id": "or-1", "label": "openrouter-key", "auth_type": "api_key", "priority": 0,
+VENDORC_ROW = {"id": "or-1", "label": "vendorc-key", "auth_type": "api_key", "priority": 0,
                   "source": "manual", "access_token": "sk-or-oauth-e2e-untouched",
-                  "base_url": "https://openrouter.ai/api/v1"}
+                  "base_url": "https://vendorc.ai/api/v1"}
 
 
 def _nous_store(fake: OAuthFake, access: str, refresh: str, ttl_s: int) -> dict[str, Any]:
@@ -134,7 +134,7 @@ def _nous_store(fake: OAuthFake, access: str, refresh: str, ttl_s: int) -> dict[
             "credential_pool": {
                 "nous": [{**state, "id": "nous-dc-1", "label": "seed", "auth_type": "oauth", "priority": 0,
                           "source": "device_code"}, other],
-                "openrouter": [OPENROUTER_ROW]}}
+                "vendorc": [VENDORC_ROW]}}
 
 
 def _row(store: dict[str, Any], provider: str, row_id: str) -> dict[str, Any]:
@@ -144,7 +144,7 @@ def _row(store: dict[str, Any], provider: str, row_id: str) -> dict[str, Any]:
 
 
 def _assert_untouched(before: dict[str, Any], after: dict[str, Any]) -> None:
-    for provider, row_id in (("nous", OTHER_NOUS_ROW), ("openrouter", "or-1")):
+    for provider, row_id in (("nous", OTHER_NOUS_ROW), ("vendorc", "or-1")):
         want, got = _row(before, provider, row_id), _row(after, provider, row_id)
         for key in ("access_token", "refresh_token"):
             assert got.get(key) == want.get(key), (
@@ -183,7 +183,7 @@ def device_login(tmp_path_factory):
     root = tmp_path_factory.mktemp("nous-device")
     with CatalogFake() as sentinel, OAuthFake(device_interval=DEVICE_INTERVAL, poll_script=DEVICE_SCRIPT) as fake:
         home = Home(root, sentinel, "nous", "oauth-e2e/model")
-        seed = {"version": 1, "credential_pool": {"openrouter": [OPENROUTER_ROW]}}
+        seed = {"version": 1, "credential_pool": {"vendorc": [VENDORC_ROW]}}
         home.seed_auth(seed)
         proc = home.run(["auth", "add", "nous", "--type", "oauth", "--no-browser", "--portal-url", fake.origin],
                         extra_env={"NOUS_INFERENCE_BASE_URL": f"{fake.origin}/v1"}, timeout=90)
@@ -205,7 +205,7 @@ def test_nous_device_login_persists_tokens(device_login) -> None:
     assert state.get("access_token") == issued["access_token"], f"providers.nous access token not persisted\n{info}"
     pooled = [r.get("refresh_token") for r in store.get("credential_pool", {}).get("nous", [])]
     assert issued["refresh_token"] in pooled, f"credential_pool.nous missing the login: {pooled}\n{info}"
-    assert _row(store, "openrouter", "or-1")["access_token"] == OPENROUTER_ROW["access_token"], (
+    assert _row(store, "vendorc", "or-1")["access_token"] == VENDORC_ROW["access_token"], (
         "login clobbered an unrelated credential_pool row")
     assert not _vendor_egress(device_login["sentinel"]), f"login leaked egress: {_vendor_egress(device_login['sentinel'])}"
 
@@ -283,29 +283,29 @@ def test_nous_inference_401_refreshes_rotates_and_retries(tmp_path, sentinel) ->
         assert proc.returncode == 0 and fake.reply in proc.stdout, f"turn failed after refresh\n{info}"
 
 
-# --- MiniMax OAuth refresh -------------------------------------------------------------------
+# --- Vendorak OAuth refresh -------------------------------------------------------------------
 
 
-def test_minimax_oauth_expired_token_refreshes_and_persists(tmp_path, sentinel) -> None:
+def test_vendorak_oauth_expired_token_refreshes_and_persists(tmp_path, sentinel) -> None:
     with OAuthFake(valid_refresh={"rt-mm-seed"}, revoked={"mm-stale-access"}) as fake:
-        home = Home(tmp_path, sentinel, "minimax-oauth", "MiniMax-M2")
-        seed = {"version": 1, "active_provider": "minimax-oauth", "providers": {"minimax-oauth": {
-            "portal_base_url": fake.origin, "inference_base_url": f"{fake.origin}/anthropic",
+        home = Home(tmp_path, sentinel, "vendorak-oauth", "Vendorak-M2")
+        seed = {"version": 1, "active_provider": "vendorak-oauth", "providers": {"vendorak-oauth": {
+            "portal_base_url": fake.origin, "inference_base_url": f"{fake.origin}/vendora",
             "client_id": "oauth-e2e-client", "access_token": "mm-stale-access", "refresh_token": "rt-mm-seed",
             "expires_at": _iso(-60), "region": "global", "token_type": "Bearer", "scope": "group_id profile"}},
-            "credential_pool": {"openrouter": [OPENROUTER_ROW]}}
+            "credential_pool": {"vendorc": [VENDORC_ROW]}}
         home.seed_auth(seed)
-        proc = home.run(["-z", "Say hi", "--provider", "minimax-oauth", "-m", "MiniMax-M2"])
+        proc = home.run(["-z", "Say hi", "--provider", "vendorak-oauth", "-m", "Vendorak-M2"])
         info = _describe(proc, fake, sentinel)
-        assert proc.returncode == 0 and fake.reply in proc.stdout, f"MiniMax turn failed\n{info}"
+        assert proc.returncode == 0 and fake.reply in proc.stdout, f"Vendorak turn failed\n{info}"
         assert fake.refreshes() and fake.refreshes()[0].form.get("refresh_token") == "rt-mm-seed", (
-            f"MiniMax refresh did not redeem the stored refresh token\n{info}")
+            f"Vendorak refresh did not redeem the stored refresh token\n{info}")
         rotated = fake.issued[-1]
         bearers = {r.bearer for r in fake.inference()}
         assert bearers == {rotated["access_token"]}, f"inference used {bearers}, not the refreshed token\n{info}"
-        state = home.auth()["providers"]["minimax-oauth"]
+        state = home.auth()["providers"]["vendorak-oauth"]
         assert state.get("refresh_token") == rotated["refresh_token"], (
-            f"providers.minimax-oauth kept spent refresh token {state.get('refresh_token')!r}\n{info}")
-        assert state.get("access_token") == rotated["access_token"], f"MiniMax access token not persisted\n{info}"
-        assert _row(home.auth(), "openrouter", "or-1")["access_token"] == OPENROUTER_ROW["access_token"]
+            f"providers.vendorak-oauth kept spent refresh token {state.get('refresh_token')!r}\n{info}")
+        assert state.get("access_token") == rotated["access_token"], f"Vendorak access token not persisted\n{info}"
+        assert _row(home.auth(), "vendorc", "or-1")["access_token"] == VENDORC_ROW["access_token"]
         assert not _vendor_egress(sentinel), f"turn leaked egress: {_vendor_egress(sentinel)}"

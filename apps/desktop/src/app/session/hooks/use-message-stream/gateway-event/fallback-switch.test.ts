@@ -49,12 +49,12 @@ afterEach(() => {
 describe('desktop fallback switch', () => {
   it('shows a model fallback switch in the transcript', () => {
     const notice =
-      '⚠️ Model fallback: wan2.7-image-pro via alibaba-token-plan unavailable (bad request); using qwen3.8-max via alibaba-token-plan.'
+      '⚠️ Model fallback: wan2.7-image-pro via vendorap-token-plan unavailable (bad request); using vendorag3.8-max via vendorap-token-plan.'
 
     const { ctx, updateSessionState } = statusContext(notice)
 
     expect(handleStatusEvent(ctx)).toBe(true)
-    expect(systemText(updateSessionState)).toContain('qwen3.8-max')
+    expect(systemText(updateSessionState)).toContain('vendorag3.8-max')
     expect(systemText(updateSessionState)).toMatch(/fallback/i)
   })
 

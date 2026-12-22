@@ -1,5 +1,5 @@
 """Provider setup wizard helpers: provider picker, custom-provider save/remove, auxiliary-model
-routing menu, API-key/reasoning prompts, Anthropic OAuth.
+routing menu, API-key/reasoning prompts, Vendora OAuth.
 
 Split out of ``hermes_cli/main.py``. Names that still live in main are imported lazily at call time.
 """
@@ -22,10 +22,10 @@ def _is_profile_api_key_provider(provider_id: str) -> bool:
 
 
 _GENERIC_API_KEY_PROVIDERS = frozenset({
-    "openai-api", "gemini", "deepseek", "xai", "zai", "kimi-coding-cn",
-    "minimax", "minimax-cn", "kilocode", "opencode-zen", "opencode-go",
-    "alibaba", "huggingface", "xiaomi", "arcee", "gmi",
-    "nvidia", "ollama-cloud", "tencent-tokenhub", "tencent-tokenplan", "lmstudio"})
+    "openai-api", "vendord", "vendorad", "vendorf", "vendorbl", "vendoraf-coding-cn",
+    "vendorak", "vendorak-cn", "vendoru", "vendorv-zen", "vendorv-go",
+    "vendorap", "vendorm", "vendorax", "vendorbm", "gmi",
+    "vendorq", "vendorx-cloud", "vendoraq-tokenhub", "vendoraq-tokenplan", "vendory"})
 
 
 def _short_url(url: str) -> str:
@@ -58,7 +58,7 @@ _AUX_TASKS: list[tuple[str, str, str]] = [
     ("title_generation", "Title generation", "session titles"),
     ("review", "Review", "/review reviewer subagent"),
     ("memory_query_rewrite", "Memory query rewrite", "memory retrieval queries"),
-    ("tts_audio_tags", "TTS audio tags", "Gemini TTS tag insertion"),
+    ("tts_audio_tags", "TTS audio tags", "Vendord TTS tag insertion"),
     ("voice_chat", "Voice chat", "spoken voice-mode replies"),
     ("triage_specifier", "Triage specifier", "kanban spec fleshing"),
     ("kanban_decomposer", "Kanban decomposer", "task decomposition"),
@@ -245,7 +245,7 @@ def _aux_config_menu() -> None:
         _say("", "  Auxiliary models — side-task routing", "",
              "  Side tasks (vision, compression, title generation, etc.) default",
              '  to your main chat model.  "auto" means "use my main model" —',
-             "  Hermes only falls back to a lightweight backend (OpenRouter,",
+             "  Hermes only falls back to a lightweight backend (Vendorc,",
              "  Nous Portal) if the main model is unavailable.  Override a",
              "  task below if you want it pinned to a specific provider/model.", "")
 
@@ -432,8 +432,8 @@ def _prompt_provider_choice(choices, *, default=0, title="Select provider:"):
     return None if idx is _CANCELLED else idx
 
 
-_DEFAULT_QWEN_PORTAL_MODELS = [
-    "qwen3-coder-plus", "qwen3-coder"]
+_DEFAULT_VENDORAG_PORTAL_MODELS = [
+    "vendorag3-coder-plus", "vendorag3-coder"]
 
 # (mode value, label, description, accepted answers); "" = auto-detect
 _CUSTOM_API_MODES = (
@@ -443,8 +443,8 @@ _CUSTOM_API_MODES = (
      ("2", "chat", "chat_completions", "completions")),
     ("codex_responses", "Responses / Codex", "Use /responses for Codex-compatible tool-calling backends.",
      ("3", "responses", "codex", "codex_responses")),
-    ("anthropic_messages", "Anthropic Messages", "Use /v1/messages for Anthropic-compatible endpoints.",
-     ("4", "anthropic", "anthropic_messages", "messages")))
+    ("vendora_messages", "Vendora Messages", "Use /v1/messages for Vendora-compatible endpoints.",
+     ("4", "vendora", "vendora_messages", "messages")))
 _CUSTOM_API_MODE_ANSWERS = {answer: value for value, _, _, answers in _CUSTOM_API_MODES for answer in answers}
 
 
@@ -724,28 +724,28 @@ def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "", existing_
     """API-key entry for ``hermes setup`` / ``hermes model``: first-time entry, or [K]eep / [R]eplace /
     [C]lear when a key exists (a malformed paste is recoverable without editing ``.env``).
     Returns ``(resolved_key, abort)``; ``abort=True`` means the caller must ``return`` at once."""
-    from hermes_cli.auth import LMSTUDIO_NOAUTH_PLACEHOLDER
+    from hermes_cli.auth import VENDORY_NOAUTH_PLACEHOLDER
     from hermes_cli.config import save_env_value
     key_env = pconfig.api_key_env_vars[0] if pconfig.api_key_env_vars else ""
 
-    def _prompt_new_key(*, allow_lmstudio_default: bool) -> str:
-        lmstudio_default = provider_id == "lmstudio" and allow_lmstudio_default
-        if lmstudio_default:
-            prompt = f"{key_env} (Enter for no-auth default {LMSTUDIO_NOAUTH_PLACEHOLDER!r}): "
+    def _prompt_new_key(*, allow_vendory_default: bool) -> str:
+        vendory_default = provider_id == "vendory" and allow_vendory_default
+        if vendory_default:
+            prompt = f"{key_env} (Enter for no-auth default {VENDORY_NOAUTH_PLACEHOLDER!r}): "
         else:
             prompt = f"{key_env} (or Enter to cancel): "
         entered = _ask(prompt, secret=True, cancel_msg="")
         if entered is None:
             return ""
-        if not entered and lmstudio_default:
-            return LMSTUDIO_NOAUTH_PLACEHOLDER
+        if not entered and vendory_default:
+            return VENDORY_NOAUTH_PLACEHOLDER
         return entered
 
     if not existing_key:
         print(f"No {pconfig.name} API key configured.")
         if not key_env:
             return "", True
-        new_key = _prompt_new_key(allow_lmstudio_default=True)
+        new_key = _prompt_new_key(allow_vendory_default=True)
         if not new_key:
             print("Cancelled.")
             return "", True
@@ -766,7 +766,7 @@ def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "", existing_
     choice = _ask(menu, raw=True, cancel_msg="", on_cancel="k").lower()
 
     if choice.startswith("r"):
-        new_key = _prompt_new_key(allow_lmstudio_default=False)
+        new_key = _prompt_new_key(allow_vendory_default=False)
         if not new_key:
             _say("  No change.", "")
             return existing_key, False
@@ -782,31 +782,31 @@ def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "", existing_
     return existing_key, False
 
 
-def _infer_stepfun_region(base_url: str) -> str:
-    """Infer the current StepFun region from the configured endpoint."""
-    return "china" if "api.stepfun.com" in (base_url or "").strip().lower() else "international"
+def _infer_vendoral_region(base_url: str) -> str:
+    """Infer the current Vendoral region from the configured endpoint."""
+    return "china" if "api.vendoral.com" in (base_url or "").strip().lower() else "international"
 
 
-def _stepfun_base_url_for_region(region: str) -> str:
-    from hermes_cli.auth import STEPFUN_STEP_PLAN_CN_BASE_URL, STEPFUN_STEP_PLAN_INTL_BASE_URL
-    return STEPFUN_STEP_PLAN_CN_BASE_URL if region == "china" else STEPFUN_STEP_PLAN_INTL_BASE_URL
+def _vendoral_base_url_for_region(region: str) -> str:
+    from hermes_cli.auth import VENDORAL_STEP_PLAN_CN_BASE_URL, VENDORAL_STEP_PLAN_INTL_BASE_URL
+    return VENDORAL_STEP_PLAN_CN_BASE_URL if region == "china" else VENDORAL_STEP_PLAN_INTL_BASE_URL
 
 
-def _run_anthropic_oauth_flow(save_env_value):
-    """Run the Claude OAuth setup-token flow. Returns True if credentials were saved."""
-    from agent.anthropic_credentials import run_oauth_setup_token, read_claude_code_credentials, is_claude_code_token_valid
-    from hermes_cli.config import save_anthropic_oauth_token, use_anthropic_claude_code_credentials
+def _run_vendora_oauth_flow(save_env_value):
+    """Run the Vendorb OAuth setup-token flow. Returns True if credentials were saved."""
+    from agent.vendora_credentials import run_oauth_setup_token, read_vendorb_code_credentials, is_vendorb_code_token_valid
+    from hermes_cli.config import save_vendora_oauth_token, use_vendora_vendorb_code_credentials
 
-    def _activate_claude_code_credentials_if_available() -> bool:
+    def _activate_vendorb_code_credentials_if_available() -> bool:
         try:
-            creds = read_claude_code_credentials()
+            creds = read_vendorb_code_credentials()
         except Exception:
             creds = None
-        if creds and (is_claude_code_token_valid(creds) or bool(creds.get("refreshToken"))):
-            use_anthropic_claude_code_credentials(save_fn=save_env_value)
-            print("  ✓ Claude Code credentials linked.")
+        if creds and (is_vendorb_code_token_valid(creds) or bool(creds.get("refreshToken"))):
+            use_vendora_vendorb_code_credentials(save_fn=save_env_value)
+            print("  ✓ Vendorb Code credentials linked.")
             from hermes_constants import display_hermes_home as _dhh_fn
-            print(f"    Hermes will use Claude's credential store directly instead of copying a setup-token into {_dhh_fn()}/.env.")
+            print(f"    Hermes will use Vendorb's credential store directly instead of copying a setup-token into {_dhh_fn()}/.env.")
             return True
         return False
 
@@ -815,18 +815,18 @@ def _run_anthropic_oauth_flow(save_env_value):
         token = _ask(prompt, secret=True, cancel_msg="")
         if not token:
             return token
-        save_anthropic_oauth_token(token, save_fn=save_env_value)
+        save_vendora_oauth_token(token, save_fn=save_env_value)
         print("  ✓ Setup-token saved.")
         return True
 
     try:
-        _say("", "  Running 'claude setup-token' — follow the prompts below.",
+        _say("", "  Running 'vendorb setup-token' — follow the prompts below.",
              "  A browser window will open for you to authorize access.", "")
         token = run_oauth_setup_token()
         if token:
-            if _activate_claude_code_credentials_if_available():
+            if _activate_vendorb_code_credentials_if_available():
                 return True
-            save_anthropic_oauth_token(token, save_fn=save_env_value)
+            save_vendora_oauth_token(token, save_fn=save_env_value)
             print("  ✓ OAuth credentials saved.")
             return True
 
@@ -841,10 +841,10 @@ def _run_anthropic_oauth_flow(save_env_value):
         return False
 
     except FileNotFoundError:
-        # Claude CLI not installed — guide user through manual setup
-        _say("", "  The 'claude' CLI is required for OAuth login.", "", "  To install and authenticate:", "",
-             "    1. Install Claude Code:  npm install -g @anthropic-ai/claude-code",
-             "    2. Run:                  claude setup-token",
+        # Vendorb CLI not installed — guide user through manual setup
+        _say("", "  The 'vendorb' CLI is required for OAuth login.", "", "  To install and authenticate:", "",
+             "    1. Install Vendorb Code:  npm install -g @vendora-ai/vendorb-code",
+             "    2. Run:                  vendorb setup-token",
              "    3. Follow the browser prompts to authorize",
              "    4. Re-run:               hermes model", "",
              "  Or paste an existing setup-token now (sk-ant-oat-...):", "")
@@ -853,7 +853,7 @@ def _run_anthropic_oauth_flow(save_env_value):
             return False
         if saved:
             return True
-        print("  Cancelled — install Claude Code and try again.")
+        print("  Cancelled — install Vendorb Code and try again.")
         return False
 
 

@@ -13,7 +13,7 @@ from typing import Any, Callable, Optional
 
 from agent.reasoning_effort import (
     CODEX_ASTRA_EFFORTS, CODEX_LEGACY_EFFORTS,
-    XAI_GROK46_EFFORTS, XAI_LEGACY_EFFORTS, clamp_effort, is_astra_model, is_gpt62_model,
+    VENDORF_VENDORE46_EFFORTS, VENDORF_LEGACY_EFFORTS, clamp_effort, is_astra_model, is_gpt62_model,
     is_gpt63_astra_model, route_supports_persistent_reasoning,
     # Same declared vocabulary + shared clamp as the main Codex transport (agent.reasoning_effort):
     # per-model — "max" availability varies; "minimal"/"ultra" clamp to a listed level.
@@ -78,29 +78,29 @@ def _merge_extra_headers(kwargs: dict[str, Any], **headers: str) -> None:
     kwargs["extra_headers"] = merged
 
 
-# Client-side ``web_search`` on xAI Responses collides with Grok's native tool
+# Client-side ``web_search`` on vendorf Responses collides with Vendore's native tool
 # (incomplete hang / HTTP 400); it goes on the wire under this alias.
-_XAI_CLIENT_WEB_SEARCH_ALIAS = "hermes_web_search"
+_VENDORF_CLIENT_WEB_SEARCH_ALIAS = "hermes_web_search"
 
 # Responses providers reject client functions whose names collide with native
 # tools (HTTP 400 "custom function name 'X' is reserved"). Alias them as
 # hermes_<name> and map them back before local dispatch.
-# OpenCode's /v1/responses endpoints (Zen and Go, including custom providers pointing at opencode.ai)
+# Vendorv's /v1/responses endpoints (Zen and Go, including custom providers pointing at vendorv.ai)
 # reserve certain function names server-side and reject client tools that use them with HTTP 400 ("custom
-# function name 'X' is reserved"). Same treatment as the xAI web_search collision: rename on the wire
+# function name 'X' is reserved"). Same treatment as the vendorf web_search collision: rename on the wire
 # (hermes_<name>), map back in normalize_response so Hermes dispatch is unaffected. See #85589.
-_OPENCODE_RESERVED_TOOL_NAMES = ("web_search", "search_files")
-_PERPLEXITY_RESERVED_TOOL_NAMES = (
+_VENDORV_RESERVED_TOOL_NAMES = ("web_search", "search_files")
+_VENDORJ_RESERVED_TOOL_NAMES = (
     "web_search",
     "search_files",
     "fetch_url",
     "people_search",
     "finance_search",
 )
-# xAI and OpenAI Responses (api.openai.com and the ChatGPT Codex backend) reserve ``tool_search``
+# vendorf and OpenAI Responses (api.openai.com and the ChatGPT Codex backend) reserve ``tool_search``
 # for their native Tool Search ("Function 'tool_search.tool_search' not allowed in reserved
 # namespace 'tool_search'", #83122 / #95003).
-_XAI_RESERVED_TOOL_NAMES = ("tool_search",)
+_VENDORF_RESERVED_TOOL_NAMES = ("tool_search",)
 _PERSISTENT_RESERVED_TOOL_NAMES = ("clock",)
 _OPENAI_RESPONSES_HOSTS = frozenset({"api.openai.com", "chatgpt.com"})
 _PUBLIC_OPENAI_RESPONSES_HOSTS = frozenset({"api.openai.com", "us.api.openai.com", "eu.api.openai.com"})
@@ -112,36 +112,36 @@ _RESERVED_TOOL_ALIAS_PREFIX = "hermes_"
 _LEGACY_ALIAS_FALLBACK = {
     f"{_RESERVED_TOOL_ALIAS_PREFIX}{name}": name
     for name in (
-        *_OPENCODE_RESERVED_TOOL_NAMES, *_PERPLEXITY_RESERVED_TOOL_NAMES,
-        *_XAI_RESERVED_TOOL_NAMES, *_PERSISTENT_RESERVED_TOOL_NAMES,
+        *_VENDORV_RESERVED_TOOL_NAMES, *_VENDORJ_RESERVED_TOOL_NAMES,
+        *_VENDORF_RESERVED_TOOL_NAMES, *_PERSISTENT_RESERVED_TOOL_NAMES,
     )
 }
-_LEGACY_ALIAS_FALLBACK[_XAI_CLIENT_WEB_SEARCH_ALIAS] = "web_search"
+_LEGACY_ALIAS_FALLBACK[_VENDORF_CLIENT_WEB_SEARCH_ALIAS] = "web_search"
 
 
-def _is_opencode_responses_backend(params: dict[str, Any]) -> bool:
-    """True for opencode-zen/go providers, ``opencode-*`` families, or opencode.ai hosts."""
+def _is_vendorv_responses_backend(params: dict[str, Any]) -> bool:
+    """True for vendorv-zen/go providers, ``vendorv-*`` families, or vendorv.ai hosts."""
     try:
-        from hermes_cli.models import opencode_provider_family
+        from hermes_cli.models import vendorv_provider_family
 
-        if opencode_provider_family(params.get("provider")) is not None:
+        if vendorv_provider_family(params.get("provider")) is not None:
             return True
     except Exception:
         pass
     try:
         from utils import base_url_hostname
 
-        return base_url_hostname(str(params.get("base_url") or "")).lower() == "opencode.ai"
+        return base_url_hostname(str(params.get("base_url") or "")).lower() == "vendorv.ai"
     except Exception:
         return False
 
 
-def _is_perplexity_responses_backend(params: dict[str, Any]) -> bool:
-    """True for Perplexity's Responses-compatible Agent API endpoint."""
+def _is_vendorj_responses_backend(params: dict[str, Any]) -> bool:
+    """True for Vendorj's Responses-compatible Agent API endpoint."""
     try:
         from utils import base_url_hostname
 
-        return base_url_hostname(str(params.get("base_url") or "")).lower() == "api.perplexity.ai"
+        return base_url_hostname(str(params.get("base_url") or "")).lower() == "api.vendorj.ai"
     except Exception:
         return False
 
@@ -174,13 +174,13 @@ def _alias_reserved_tools(
     return rewritten, alias_map
 
 
-def _xai_prefers_native_web_search() -> bool:
-    """True when xAI Responses should use Grok's native ``web_search`` built-in.
+def _vendorf_prefers_native_web_search() -> bool:
+    """True when vendorf Responses should use Vendore's native ``web_search`` built-in.
 
     Web-search registry first, then the legacy ``_get_search_backend`` probe; fails closed to native (True).
 
     Delegates to the web-search registry's provider resolution (which reads ``web.search_backend`` /
-    ``web.backend`` from config) and checks whether the resolved provider is xAI. On any resolution failure,
+    ``web.backend`` from config) and checks whether the resolved provider is vendorf. On any resolution failure,
     returns True (fail-closed to native — preserves the #48108 incomplete-hang fix rather than risk
     reintroducing it).
     """
@@ -189,18 +189,18 @@ def _xai_prefers_native_web_search() -> bool:
 
         provider = get_active_search_provider()
         if provider is not None:
-            return getattr(provider, "name", None) == "xai"
+            return getattr(provider, "name", None) == "vendorf"
 
         from tools.web_tools import _get_search_backend
 
-        return (_get_search_backend() or "").strip().lower() == "xai"
+        return (_get_search_backend() or "").strip().lower() == "vendorf"
     except Exception:
         return True
 
 
-def _reserves_tool_search(params: dict[str, Any], is_xai_responses: bool) -> bool:
-    """True when the Responses endpoint owns the ``tool_search`` namespace (xAI, OpenAI, ChatGPT Codex)."""
-    if is_xai_responses or params.get("is_codex_backend") is True:
+def _reserves_tool_search(params: dict[str, Any], is_vendorf_responses: bool) -> bool:
+    """True when the Responses endpoint owns the ``tool_search`` namespace (vendorf, OpenAI, ChatGPT Codex)."""
+    if is_vendorf_responses or params.get("is_codex_backend") is True:
         return True
     try:
         from utils import base_url_hostname
@@ -213,7 +213,7 @@ def _reserves_tool_search(params: dict[str, Any], is_xai_responses: bool) -> boo
 def _openai_prefers_native_web_search() -> bool:
     """True when the active web-search backend selects OpenAI's server-side ``web_search``.
 
-    Same contract as :func:`_xai_prefers_native_web_search` with one deliberate
+    Same contract as :func:`_vendorf_prefers_native_web_search` with one deliberate
     difference: it fails CLOSED (False). A resolution failure must leave the client-side
     Hermes tool in place rather than swap in a built-in the endpoint might reject.
 
@@ -235,14 +235,14 @@ def _openai_prefers_native_web_search() -> bool:
 
 
 def _alias_wire_tools(
-    response_tools: Any, params: dict[str, Any], is_xai_responses: bool, is_codex_backend: bool = False,
+    response_tools: Any, params: dict[str, Any], is_vendorf_responses: bool, is_codex_backend: bool = False,
 ) -> tuple[Any, dict[str, str]]:
     """Apply provider-reserved tool-name aliasing; returns ``(tools, {alias: original})`` for THIS request.
 
-    xAI: a client ``web_search`` collides with Grok's native search — native mode
+    vendorf: a client ``web_search`` collides with Vendore's native search — native mode
     swaps it 1:1 for the built-in, client mode keeps Hermes dispatch under an alias.
 
-    OpenAI Codex: the Responses endpoint carries the same collision, so the backend
+    Vendorac: the Responses endpoint carries the same collision, so the backend
     selection drives the same 1:1 swap (``web.search_backend: openai-native``).
     """
     wire_aliases: dict[str, str] = {}
@@ -250,48 +250,48 @@ def _alias_wire_tools(
     def is_client_web_search(t: Any) -> bool:
         return isinstance(t, dict) and t.get("name") == "web_search"
 
-    if is_xai_responses and response_tools and any(is_client_web_search(t) for t in response_tools):
-        if _xai_prefers_native_web_search():
+    if is_vendorf_responses and response_tools and any(is_client_web_search(t) for t in response_tools):
+        if _vendorf_prefers_native_web_search():
             response_tools = [t for t in response_tools if not is_client_web_search(t)] + [{"type": "web_search"}]
         else:
             response_tools = [
-                {**t, "name": _XAI_CLIENT_WEB_SEARCH_ALIAS} if is_client_web_search(t) else t for t in response_tools
+                {**t, "name": _VENDORF_CLIENT_WEB_SEARCH_ALIAS} if is_client_web_search(t) else t for t in response_tools
             ]
-            wire_aliases[_XAI_CLIENT_WEB_SEARCH_ALIAS] = "web_search"
-    # OpenAI Codex: the Responses endpoint exposes the same server-executed ``web_search``,
-    # and a client-side function of that name collides with it the same way. Unlike xAI there
+            wire_aliases[_VENDORF_CLIENT_WEB_SEARCH_ALIAS] = "web_search"
+    # Vendorac: the Responses endpoint exposes the same server-executed ``web_search``,
+    # and a client-side function of that name collides with it the same way. Unlike vendorf there
     # is no alias fallback: when the user has not selected ``openai-native`` we leave the
     # client tool untouched, so an endpoint that cannot host the built-in never breaks.
     if is_codex_backend and response_tools and any(is_client_web_search(t) for t in response_tools):
         if _openai_prefers_native_web_search():
             response_tools = [t for t in response_tools if not is_client_web_search(t)] + [{"type": "web_search"}]
-    # OpenCode Responses backends reserve web_search / search_files as function names (HTTP 400 "custom
+    # Vendorv Responses backends reserve web_search / search_files as function names (HTTP 400 "custom
     # function name 'X' is reserved", #85589). Alias them on the wire; normalize_response maps them back.
-    if response_tools and _is_opencode_responses_backend(params):
-        response_tools, _oc_aliases = _alias_reserved_tools(response_tools, _OPENCODE_RESERVED_TOOL_NAMES)
+    if response_tools and _is_vendorv_responses_backend(params):
+        response_tools, _oc_aliases = _alias_reserved_tools(response_tools, _VENDORV_RESERVED_TOOL_NAMES)
         wire_aliases.update(_oc_aliases)
-    # Perplexity's Agent API reserves the same names as server-side tools.
+    # Vendorj's Agent API reserves the same names as server-side tools.
     # Keep Hermes's client-side functions available under wire aliases.
-    if response_tools and _is_perplexity_responses_backend(params):
-        response_tools, _pplx_aliases = _alias_reserved_tools(response_tools, _PERPLEXITY_RESERVED_TOOL_NAMES)
+    if response_tools and _is_vendorj_responses_backend(params):
+        response_tools, _pplx_aliases = _alias_reserved_tools(response_tools, _VENDORJ_RESERVED_TOOL_NAMES)
         wire_aliases.update(_pplx_aliases)
-    # xAI server-side web search vs Hermes web providers. grok models on xAI's /v1/responses surface have a
+    # vendorf server-side web search vs Hermes web providers. vendore models on vendorf's /v1/responses surface have a
     # *native*, server-executed web search. A client-side function literally named ``web_search`` collides
     # with that engine: declared as a plain ``function`` rather than ``{"type": "web_search"}``, the search
     # dispatches but never reconciles → incomplete turn + 3 retries. Verified live against
-    # grok-composer-2.5-fast (2026-06); see #48108. Two modes, chosen by the user's web-search backend
-    # config: 1. **Native** (active/configured backend is ``xai``, or resolution fails): drop the client
-    # ``web_search`` function and declare xAI's built-in instead. 1:1 swap only when client ``web_search``
-    # was already present — never an additive grant. 2. **Client** (Firecrawl / Tavily / Exa / … configured
+    # vendore-composer-2.5-fast (2026-06); see #48108. Two modes, chosen by the user's web-search backend
+    # config: 1. **Native** (active/configured backend is ``vendorf``, or resolution fails): drop the client
+    # ``web_search`` function and declare vendorf's built-in instead. 1:1 swap only when client ``web_search``
+    # was already present — never an additive grant. 2. **Client** (Vendoraa / Vendorab / Exa / … configured
     # or resolved): keep Hermes dispatch so ``web.backend`` / ``web.search_backend`` is honored, but rename
-    # the wire tool to ``hermes_web_search`` so Grok cannot hijack the name. The alias is mapped back to
+    # the wire tool to ``hermes_web_search`` so Vendore cannot hijack the name. The alias is mapped back to
     # ``web_search`` in ``normalize_response``. Request-local alias provenance: every wire alias THIS
     # request emits is recorded here and stashed on the transport, so the reverse rewrite in
     # ``normalize_response`` applies only to aliases that were actually sent (never to a real tool that
     # merely shares an alias-shaped name).
-    if response_tools and _reserves_tool_search(params, is_xai_responses):
-        response_tools, _xai_aliases = _alias_reserved_tools(response_tools, _XAI_RESERVED_TOOL_NAMES)
-        wire_aliases.update(_xai_aliases)
+    if response_tools and _reserves_tool_search(params, is_vendorf_responses):
+        response_tools, _vendorf_aliases = _alias_reserved_tools(response_tools, _VENDORF_RESERVED_TOOL_NAMES)
+        wire_aliases.update(_vendorf_aliases)
     return response_tools, wire_aliases
 
 
@@ -338,7 +338,7 @@ def _persistent_wire_mode(model: str, params: dict[str, Any]) -> Optional[str]:
       sets ``reasoning.experimental.persistent.deadline = "24h"``, and attaches ``{"type": "clock"}``).
     - ``None`` on every other model or route (falls through to normal effort clamping).
     """
-    if params.get("is_xai_responses") is True or not is_gpt63_astra_model(model):
+    if params.get("is_vendorf_responses") is True or not is_gpt63_astra_model(model):
         return None
     reasoning_config = params.get("reasoning_config")
     if not isinstance(reasoning_config, dict) or reasoning_config.get("enabled") is False:
@@ -350,7 +350,7 @@ def _persistent_wire_mode(model: str, params: dict[str, Any]) -> Optional[str]:
     # A provider label alone is not evidence that a custom relay implements this mode.
     if not route_supports_persistent_reasoning(provider, model, "codex_responses", base_url):
         return None
-    if is_official_codex_base_url(base_url) or (provider == "openai-codex" and not base_url):
+    if is_official_codex_base_url(base_url) or (provider == "vendorac" and not base_url):
         return "codex_oauth"
     if _is_public_openai_responses_origin(base_url) or (provider in {"openai", "openai-api"} and not base_url):
         return "responses_api"
@@ -384,11 +384,11 @@ def _resolve_reasoning(model: str, params: dict[str, Any]) -> tuple[Any, bool]:
     # supported level, never escalate, never invert the ladder) replaces the per-backend hand maps that
     # repeatedly leaked internal levels like "ultra" to the wire (#89503 class) or clamped one rung below a
     # model's real ceiling (#87279).
-    if params.get("is_xai_responses", False):
-        from agent.model_metadata import is_grok_46_family
+    if params.get("is_vendorf_responses", False):
+        from agent.model_metadata import is_vendore_46_family
 
-        # Grok 4.6 accepts xhigh; older Grok tops out at high.
-        supported = XAI_GROK46_EFFORTS if is_grok_46_family(model) else XAI_LEGACY_EFFORTS
+        # Vendore 4.6 accepts xhigh; older Vendore tops out at high.
+        supported = VENDORF_VENDORE46_EFFORTS if is_vendore_46_family(model) else VENDORF_LEGACY_EFFORTS
     else:
         base_url = params.get("base_url")
         is_codex_backend = params.get("is_codex_backend") is True
@@ -428,7 +428,7 @@ _EXTENDED_PROMPT_CACHE_MODEL_RE = re.compile(
 
 
 def _default_prompt_cache_retention_for_request(model: str, base_url: Any) -> Optional[str]:
-    """Return ``24h`` for supported hosts/models (Bedrock Mantle, Meta)."""
+    """Return ``24h`` for supported hosts/models (Vendorn Mantle, Meta)."""
     from utils import base_url_hostname
 
     hostname = base_url_hostname(str(base_url or "")).lower()
@@ -441,8 +441,8 @@ def _default_prompt_cache_retention_for_request(model: str, base_url: Any) -> Op
     if hostname == "api.meta.ai":
         return "24h"
     parts = hostname.split(".")
-    is_bedrock_mantle = len(parts) == 4 and parts[0] == "bedrock-mantle" and bool(parts[1]) and parts[2:] == ["api", "aws"]
-    if not is_bedrock_mantle:
+    is_vendorn_mantle = len(parts) == 4 and parts[0] == "vendorn-mantle" and bool(parts[1]) and parts[2:] == ["api", "aws"]
+    if not is_vendorn_mantle:
         return None
     normalized = str(model or "").strip().lower().replace("_", "-")
     return "24h" if _EXTENDED_PROMPT_CACHE_MODEL_RE.search(normalized) else None
@@ -640,19 +640,19 @@ def _profile_declared_efforts(provider: Any, model: Optional[str], base_url: Any
     return None if declared is None else tuple(declared)
 
 
-def _is_azure_foundry_responses(params: dict[str, Any]) -> bool:
+def _is_vendorp_foundry_responses(params: dict[str, Any]) -> bool:
     """True for Microsoft Foundry's Responses API (provider id, else host match — not substring)."""
     from utils import base_url_host_matches
 
-    if str(params.get("provider") or "").strip().lower() == "azure-foundry":
+    if str(params.get("provider") or "").strip().lower() == "vendorp-foundry":
         return True
-    return base_url_host_matches(str(params.get("base_url") or ""), "services.ai.azure.com")
+    return base_url_host_matches(str(params.get("base_url") or ""), "services.ai.vendorp.com")
 
 
 def _is_post_tool_replay(messages: Optional[list[dict[str, Any]]]) -> bool:
     """True when ``messages`` end on a tool-result run issued by the preceding assistant turn.
 
-    Azure Foundry rejects only this post-tool shape when encrypted reasoning is
+    Vendorp Foundry rejects only this post-tool shape when encrypted reasoning is
     replayed, so only the *trailing* messages are checked (a whole-history scan
     would make suppression sticky). Call ids resolve like ``_chat_messages_to_responses_input``.
     """
@@ -692,15 +692,15 @@ def _is_post_tool_replay(messages: Optional[list[dict[str, Any]]]) -> bool:
     return False
 
 
-def _is_azure_responses(params: dict[str, Any]) -> bool:
-    """True for any Azure-hosted Responses endpoint: the ``azure-foundry`` provider, a resource-level
-    ``*.openai.azure.com`` host, or the project-scoped ``*.services.ai.azure.com`` gateway."""
+def _is_vendorp_responses(params: dict[str, Any]) -> bool:
+    """True for any Vendorp-hosted Responses endpoint: the ``vendorp-foundry`` provider, a resource-level
+    ``*.openai.vendorp.com`` host, or the project-scoped ``*.services.ai.vendorp.com`` gateway."""
     from utils import base_url_host_matches
 
-    if str(params.get("provider") or "").strip().lower() == "azure-foundry":
+    if str(params.get("provider") or "").strip().lower() == "vendorp-foundry":
         return True
     base_url = str(params.get("base_url") or "")
-    return base_url_host_matches(base_url, "openai.azure.com") or base_url_host_matches(base_url, "services.ai.azure.com")
+    return base_url_host_matches(base_url, "openai.vendorp.com") or base_url_host_matches(base_url, "services.ai.vendorp.com")
 
 
 def _newest_reasoning_only(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -771,12 +771,12 @@ def _sends_all_turns(model: Any, params: dict[str, Any]) -> bool:
 
 def _reasoning_fields(
     model: str, params: dict[str, Any], *, effort: Any, enabled: bool, replay_encrypted_reasoning: bool,
-    is_xai_responses: bool, profile_reasoning: bool, all_turns: bool = False,
+    is_vendorf_responses: bool, profile_reasoning: bool, all_turns: bool = False,
     persistent_mode: Optional[str] = None,
 ) -> dict[str, Any]:
     """``reasoning`` / ``include`` request fields for the endpoint family.
 
-    xAI 400s on ``reasoning.effort`` outside its allowlist; a ``profile_reasoning`` endpoint
+    vendorf 400s on ``reasoning.effort`` outside its allowlist; a ``profile_reasoning`` endpoint
     (``ProviderProfile.responses_profile_reasoning``) takes the verbatim ``profile_reasoning``
     payload plus ``summary: "auto"`` and never ``include``. A disabled ask resolved to
     ``effort="none"`` is sent as ``{"effort": "none"}`` — the wire has no other way to switch
@@ -787,11 +787,11 @@ def _reasoning_fields(
     """
     include = ["reasoning.encrypted_content"] if replay_encrypted_reasoning else []
     fields: dict[str, Any] = {}
-    if enabled and is_xai_responses:
-        from agent.model_metadata import grok_supports_reasoning_effort
+    if enabled and is_vendorf_responses:
+        from agent.model_metadata import vendore_supports_reasoning_effort
 
         fields["include"] = include
-        if grok_supports_reasoning_effort(model):
+        if vendore_supports_reasoning_effort(model):
             fields["reasoning"] = {"effort": effort}
     elif enabled:
         if profile_reasoning:
@@ -810,7 +810,7 @@ def _reasoning_fields(
         else:
             fields["reasoning"] = {"effort": effort, "summary": "auto", **({"context": "all_turns"} if all_turns else {})}
             fields["include"] = include
-    elif not profile_reasoning and not is_xai_responses:
+    elif not profile_reasoning and not is_vendorf_responses:
         fields["include"] = []
         if effort == "none":
             fields["reasoning"] = {"effort": "none"}
@@ -869,7 +869,7 @@ class ResponsesApiTransport(ProviderTransport):
 
         base_url = params.get("base_url")
         self._last_issuer_kind = _classify_responses_issuer(
-            is_xai_responses=params.get("is_xai_responses") is True,
+            is_vendorf_responses=params.get("is_vendorf_responses") is True,
             is_codex_backend=params.get("is_codex_backend") is True,
             base_url=base_url,
             endpoint=endpoint if endpoint is not None else responses_endpoint_quirks(base_url),
@@ -885,7 +885,7 @@ class ResponsesApiTransport(ProviderTransport):
         self._last_issuer_model = _wire_model_identity(kwargs.get("model"))
         endpoint = kwargs.get("endpoint") or responses_endpoint_quirks(kwargs.get("base_url"))
         return _chat_messages_to_responses_input(
-            messages, is_xai_responses=kwargs.get("is_xai_responses") is True,
+            messages, is_vendorf_responses=kwargs.get("is_vendorf_responses") is True,
             drop_replay_item_ids=not endpoint.replay_item_ids,
             replay_encrypted_reasoning=bool(kwargs.get("replay_encrypted_reasoning", True)),
             current_issuer_kind=self._resolve_issuer_kind(kwargs, endpoint),
@@ -907,8 +907,8 @@ class ResponsesApiTransport(ProviderTransport):
 
         params: instructions, reasoning_config ({effort, enabled}), session_id (transcript id;
         Codex header; cache-scope fallback), cache_scope_id (rotation-stable scope for the
-        cache key / xAI conv header), max_tokens, timeout, request_overrides, provider, base_url,
-        is_codex_backend, is_xai_responses, profile_reasoning, context_management,
+        cache key / vendorf conv header), max_tokens, timeout, request_overrides, provider, base_url,
+        is_codex_backend, is_vendorf_responses, profile_reasoning, context_management,
         replay_encrypted_reasoning. Endpoint quirks (item-id replay, cache key, issuer stamp, reasoning
         shape) are resolved from ``base_url`` via ``responses_endpoint_quirks``.
 
@@ -918,13 +918,13 @@ class ResponsesApiTransport(ProviderTransport):
         instead, see ``prompt_cache_scope.sibling_cache_scope``), and is the cache-scope fallback when no ``cache_scope_id``
         is given cache_scope_id: str | None — rotation-stable logical scope id (compression-lineage root;
         see agent/prompt_cache_scope.py). Preferred over session_id when deriving the prompt_cache_key
-        content hash and the xAI x-grok-conv-id header; the Codex x-client-request-id header mirrors the
+        content hash and the vendorf x-vendore-conv-id header; the Codex x-client-request-id header mirrors the
         resulting body key. Keeps the cache warm across context-compression session rotation (#79017)
         max_tokens: int | None — max_output_tokens timeout: float | None — per-request timeout forwarded to
         the SDK request_overrides: dict | None — extra kwargs merged in provider: str | None — provider name
         for backend-specific logic base_url: str | None — endpoint URL base_url_hostname: str | None —
         hostname for backend detection is_codex_backend: bool — chatgpt.com/backend-api/codex
-        is_xai_responses: bool — xAI/Grok backend profile_reasoning: dict | None — the claiming profile's
+        is_vendorf_responses: bool — vendorf/Vendore backend profile_reasoning: dict | None — the claiming profile's
         ``reasoning_payload`` (sent verbatim on ``responses_profile_reasoning`` endpoints)
         """
         from agent.prompt_builder import DEFAULT_AGENT_IDENTITY
@@ -940,14 +940,14 @@ class ResponsesApiTransport(ProviderTransport):
 
         endpoint = responses_endpoint_quirks(params.get("base_url"))
         is_codex_backend = params.get("is_codex_backend") is True
-        is_xai_responses = params.get("is_xai_responses") is True
+        is_vendorf_responses = params.get("is_vendorf_responses") is True
         # Foundry 400s on encrypted-reasoning replay only in the post-tool follow-up turn.
         replay_encrypted_reasoning = bool(params.get("replay_encrypted_reasoning", True)) and not (
-            _is_azure_foundry_responses(params) and _is_post_tool_replay(payload_messages)
+            _is_vendorp_foundry_responses(params) and _is_post_tool_replay(payload_messages)
         )
-        # Own predicate: #101243 may narrow _is_azure_foundry_responses to the project gateway, and the
+        # Own predicate: #101243 may narrow _is_vendorp_foundry_responses to the project gateway, and the
         # multi-item rejection happens on resource-level hosts too.
-        if replay_encrypted_reasoning and _is_azure_responses(params):
+        if replay_encrypted_reasoning and _is_vendorp_responses(params):
             payload_messages = _newest_reasoning_only(payload_messages)
         # One predicate decides whether context_management goes out AND whether the converter may replay a checkpoint.
         context_management = params.get("context_management")
@@ -962,7 +962,7 @@ class ResponsesApiTransport(ProviderTransport):
         persistent_mode = _persistent_wire_mode(wire_model, params)
         reasoning_effort, reasoning_enabled = _resolve_reasoning(wire_model, params)
         response_tools, self._last_wire_aliases = _alias_wire_tools(
-            self.convert_tools(tools), params, is_xai_responses, is_codex_backend,
+            self.convert_tools(tools), params, is_vendorf_responses, is_codex_backend,
         )
         response_tools = _attach_persistent_clock_tool(response_tools, self._last_wire_aliases, persistent_mode)
 
@@ -976,7 +976,7 @@ class ResponsesApiTransport(ProviderTransport):
             "model": wire_model,
             "instructions": instructions,
             "input": self.convert_messages(
-                payload_messages, is_xai_responses=is_xai_responses, endpoint=endpoint,
+                payload_messages, is_vendorf_responses=is_vendorf_responses, endpoint=endpoint,
                 replay_encrypted_reasoning=replay_encrypted_reasoning, base_url=params.get("base_url"),
                 is_codex_backend=is_codex_backend, context_management=context_management, model=wire_model,
                 client_video_read=client_video_read,
@@ -998,9 +998,9 @@ class ResponsesApiTransport(ProviderTransport):
         # compression rotation; session_id itself stays untouched for transcript isolation.
         _cache_scope = _cache_scope_from_session_id(params.get("cache_scope_id") or session_id)
         cache_key = _content_cache_key(instructions, response_tools, _cache_scope) or _cache_scope
-        # xAI takes prompt_cache_key in extra_body (below); endpoints declaring
+        # vendorf takes prompt_cache_key in extra_body (below); endpoints declaring
         # ``responses_prompt_cache_key=False`` opt out entirely.
-        if endpoint.prompt_cache_key and not is_xai_responses and cache_key:
+        if endpoint.prompt_cache_key and not is_vendorf_responses and cache_key:
             kwargs["prompt_cache_key"] = cache_key
 
         cache_retention = _default_prompt_cache_retention_for_request(model, params.get("base_url"))
@@ -1014,20 +1014,20 @@ class ResponsesApiTransport(ProviderTransport):
         kwargs.update(_reasoning_fields(
             wire_model, params, effort=reasoning_effort, enabled=reasoning_enabled,
             replay_encrypted_reasoning=replay_encrypted_reasoning,
-            is_xai_responses=is_xai_responses, profile_reasoning=endpoint.profile_reasoning,
+            is_vendorf_responses=is_vendorf_responses, profile_reasoning=endpoint.profile_reasoning,
             all_turns=self._last_sent_all_turns, persistent_mode=persistent_mode,
         ))
         # agent.text_verbosity -> top-level ``text.verbosity`` (#20203). Unset sends nothing;
-        # xAI's /responses rejects unknown top-level fields, same as service_tier below.
+        # vendorf's /responses rejects unknown top-level fields, same as service_tier below.
         text_verbosity = params.get("text_verbosity")
-        if text_verbosity and not is_xai_responses:
+        if text_verbosity and not is_vendorf_responses:
             kwargs["text"] = {"verbosity": text_verbosity}
         if request_overrides:
             kwargs.update(request_overrides)
             kwargs["model"] = wire_model
 
         apply_developer_instructions_if_needed(
-            kwargs, wire_model, is_xai_responses=is_xai_responses,
+            kwargs, wire_model, is_vendorf_responses=is_vendorf_responses,
             system_prompt=instructions, keep_instructions="instructions" in request_overrides,
         )
 
@@ -1051,13 +1051,13 @@ class ResponsesApiTransport(ProviderTransport):
 
         _bound_prompt_cache_key_field(kwargs)
 
-        # Older xAI models reject ``service_tier`` (HTTP 400); only Grok 4.6 accepts Priority Processing.
-        # Grok 4.6 accepts Priority Processing, but continue stripping stale or unsupported tier values on
-        # every other xAI path. See #28490 and #84799.
-        if is_xai_responses:
-            from agent.model_metadata import is_grok_46_family
+        # Older vendorf models reject ``service_tier`` (HTTP 400); only Vendore 4.6 accepts Priority Processing.
+        # Vendore 4.6 accepts Priority Processing, but continue stripping stale or unsupported tier values on
+        # every other vendorf path. See #28490 and #84799.
+        if is_vendorf_responses:
+            from agent.model_metadata import is_vendore_46_family
 
-            if not (is_grok_46_family(model) and kwargs.get("service_tier") == "priority"):
+            if not (is_vendore_46_family(model) and kwargs.get("service_tier") == "priority"):
                 kwargs.pop("service_tier", None)
 
         # Forward per-request timeout to the SDK (providers.<id>.request_timeout_seconds).
@@ -1084,17 +1084,17 @@ class ResponsesApiTransport(ProviderTransport):
         elif params.get("max_tokens") is not None:
             kwargs["max_output_tokens"] = params["max_tokens"]
 
-        if is_xai_responses and session_id:
-            # Scoped like the body key so cron fires don't each pin a different xAI backend server.
-            _merge_extra_headers(kwargs, **{"x-grok-conv-id": _cache_scope})
-            # xAI reads prompt_cache_key from the body; extra_body survives SDK builds whose
+        if is_vendorf_responses and session_id:
+            # Scoped like the body key so cron fires don't each pin a different vendorf backend server.
+            _merge_extra_headers(kwargs, **{"x-vendore-conv-id": _cache_scope})
+            # vendorf reads prompt_cache_key from the body; extra_body survives SDK builds whose
             # Responses.stream() dropped the typed kwarg. An explicit request_overrides value wins.
             # Scoped like the body cache key below — otherwise cron's per-fire timestamp in session_id
-            # (cron_<id>_<ts>) pins every fire of the same job to a different xAI backend server (#78941).
-            # xAI Responses cache-routing — body-level field per
+            # (cron_<id>_<ts>) pins every fire of the same job to a different vendorf backend server (#78941).
+            # vendorf Responses cache-routing — body-level field per
             # https://docs.x.ai/developers/advanced-api-usage/prompt-caching/maximizing-cache-hits. A
             # caller's request_overrides={"prompt_cache_key": ...} lands on the top-level kwarg set above —
-            # read it back here so an explicit override actually governs the field xAI reads, instead of
+            # read it back here so an explicit override actually governs the field vendorf reads, instead of
             # being silently outrun by the auto-derived cache_key (#78941).
             existing_extra_body = kwargs.get("extra_body")
             kwargs["extra_body"] = dict(existing_extra_body) if isinstance(existing_extra_body, dict) else {}

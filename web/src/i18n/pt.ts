@@ -506,7 +506,7 @@ export const pt: Translations = {
     pasteCode: "Cole o código de autorização (com sufixo #state também é válido)",
     waitingAuth: "À espera que autorize no browser…",
     enterCodePrompt: "Foi aberto um novo separador. Introduza este código se for solicitado:",
-    pkceStep1: "Foi aberto um novo separador para claude.ai. Inicie sessão e clique em Authorize.",
+    pkceStep1: "Foi aberto um novo separador para vendorb.ai. Inicie sessão e clique em Authorize.",
     pkceStep2: "Copie o código de autorização mostrado após autorizar.",
     pkceStep3: "Cole-o abaixo e submeta.",
     flowLabels: {

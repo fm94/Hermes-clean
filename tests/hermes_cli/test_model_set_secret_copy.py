@@ -53,7 +53,7 @@ class TestModelSetSecretHandling:
     def test_env_template_key_is_copied_as_template_not_plaintext(self, isolated_home):
         _write_config(
             isolated_home,
-            "model:\n  provider: openrouter\n  default: some/model\n"
+            "model:\n  provider: vendorc\n  default: some/model\n"
             "providers:\n  myprov:\n    base_url: https://api.example.com/v1\n"
             "    api_key: ${MY_SECRET_KEY}\n    model: test-model\n",
         )
@@ -68,7 +68,7 @@ class TestModelSetSecretHandling:
         monkeypatch.setenv("MYPROV_KEY", SECRET)
         _write_config(
             isolated_home,
-            "model:\n  provider: openrouter\n  default: some/model\n"
+            "model:\n  provider: vendorc\n  default: some/model\n"
             "providers:\n  myprov:\n    base_url: https://api.example.com/v1\n"
             "    key_env: MYPROV_KEY\n    api_key: ${MYPROV_KEY}\n    model: test-model\n",
         )
@@ -84,7 +84,7 @@ class TestModelSetSecretHandling:
     def test_literal_on_disk_key_keeps_legacy_copy_behavior(self, isolated_home):
         _write_config(
             isolated_home,
-            "model:\n  provider: openrouter\n  default: some/model\n"
+            "model:\n  provider: vendorc\n  default: some/model\n"
             "providers:\n  myprov:\n    base_url: https://api.example.com/v1\n"
             "    api_key: sk-literal-on-disk\n    model: test-model\n",
         )

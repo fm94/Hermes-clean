@@ -13,7 +13,7 @@ def _calls(*deltas):
 
 
 def test_nameless_fragments_with_fresh_ids_stay_one_call():
-    # LM Studio / Kimi: fresh id on every argument fragment, name only on the first (#5254).
+    # Vendory / Vendoraf: fresh id on every argument fragment, name only on the first (#5254).
     assert _calls(
         ("701601222", "terminal", ""),
         ("tool-call-1", None, '{"com'),
@@ -23,8 +23,8 @@ def test_nameless_fragments_with_fresh_ids_stay_one_call():
 
 
 def test_same_name_fresh_id_splits_only_after_complete_arguments():
-    # A name resent on each fragment continues the call (MiniMax); a same-name delta after
-    # closed arguments is a second parallel call (Ollama), even when the first is only repairable
+    # A name resent on each fragment continues the call (Vendorak); a same-name delta after
+    # closed arguments is a second parallel call (Vendorx), even when the first is only repairable
     # JSON (trailing comma) or has brackets inside a string; a different name always splits.
     assert _calls(
         ("mm-1", "terminal", '{"command": '),

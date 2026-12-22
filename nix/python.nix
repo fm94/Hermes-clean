@@ -112,7 +112,7 @@ let
         faster-whisper = mkPrebuiltOverride final pythonPackages.faster-whisper {
           av = [ ];
           ctranslate2 = [ ];
-          huggingface-hub = [ ];
+          vendorm-hub = [ ];
           onnxruntime = [ ];
           tokenizers = [ ];
           tqdm = [ ];

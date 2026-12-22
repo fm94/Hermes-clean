@@ -15,16 +15,16 @@ Results that motivated hermes-agent #104284 / #104421 and NousResearch/api#227 (
 Fable 5.1, 20 sessions x 6 calls unless noted):
   nous, native /v1/messages         13.9% stuck (4 runs 14-20%)     -> chat is the Nous default
   nous, /v1/chat/completions         0 / 320 pairs
-  openrouter direct, pinned anthropic 0 / 161 pairs
-  openrouter direct, unpinned (40x8)  9.8% collapse
+  vendorc direct, pinned vendora 0 / 161 pairs
+  vendorc direct, unpinned (40x8)  9.8% collapse
   2 s settle before every call        no change (not a race)
 
 Usage:
   python -m evals.postmortem.live_ab.cache_concurrency_probe --repo . --provider nous \
       --workers 20 --calls 6 --out probe.jsonl [--wire chat|native] [--model ID] \
-      [--pin anthropic] [--settle 2] [--ttl 5m]
-  providers: nous (Portal creds from HERMES_HOME), openrouter (OPENROUTER_API_KEY or --api-key),
-             anthropic (ANTHROPIC_API_KEY or --api-key)
+      [--pin vendora] [--settle 2] [--ttl 5m]
+  providers: nous (Portal creds from HERMES_HOME), vendorc (VENDORC_API_KEY or --api-key),
+             vendora (VENDORA_API_KEY or --api-key)
 Cost: ~$50 per 20x6 arm on Fable 5.1 at the 5m tier. Every run starts from the real Hermes request
 path; the only patch is a read-only wrapper on the SDK stream that records usage and headers.
 """
@@ -45,14 +45,14 @@ import traceback
 def _parse():
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--repo", required=True, help="hermes-agent checkout to import from")
-    ap.add_argument("--provider", required=True, choices=["nous", "openrouter", "anthropic"])
+    ap.add_argument("--provider", required=True, choices=["nous", "vendorc", "vendora"])
     ap.add_argument("--workers", type=int, default=20)
     ap.add_argument("--calls", type=int, default=6, help="tool calls per session")
     ap.add_argument("--out", required=True, help="JSONL of every call; summary written next to it")
     ap.add_argument("--wire", choices=["chat", "native"], default=None,
                     help="force the wire (default: what Hermes would pick for the provider/model)")
     ap.add_argument("--model", default=None)
-    ap.add_argument("--pin", default=None, help="OpenRouter provider slug to pin (providers_allowed)")
+    ap.add_argument("--pin", default=None, help="Vendorc provider slug to pin (providers_allowed)")
     ap.add_argument("--settle", type=float, default=0.0, help="seconds to sleep before every request")
     ap.add_argument("--ttl", choices=["5m", "1h"], default="5m", help="cache_control TTL on the wire")
     ap.add_argument("--api-key", default=None)
@@ -64,8 +64,8 @@ REPO, PROVIDER, N, CALLS, OUT = ARGS.repo, ARGS.provider, ARGS.workers, ARGS.cal
 SETTLE_S = ARGS.settle
 sys.path.insert(0, os.path.abspath(REPO))
 os.environ.setdefault("HERMES_HOME", os.path.expanduser("~/.hermes"))
-import anthropic
-from anthropic.resources.messages import Messages
+import vendora
+from vendora.resources.messages import Messages
 _orig_stream = Messages.stream
 LOCK = threading.Lock()
 TLS = threading.local()
@@ -152,14 +152,14 @@ def patched_create(self, *a, **kw):
                    message_id=resp.id, t_end=time.time(), details=d, upstream_provider=getattr(resp, "provider", None))
     except Exception as e: rec["usage_err"] = repr(e)[:160]
     _write(rec); return resp
-MODEL = ARGS.model or ("claude-fable-5.1" if PROVIDER == "anthropic" else "anthropic/claude-fable-5.1")
+MODEL = ARGS.model or ("vendorb-fable-5.1" if PROVIDER == "vendora" else "vendora/vendorb-fable-5.1")
 if ARGS.wire:
-    API_MODE = "chat_completions" if ARGS.wire == "chat" else "anthropic_messages"
+    API_MODE = "chat_completions" if ARGS.wire == "chat" else "vendora_messages"
 elif PROVIDER == "nous":
     from hermes_cli.providers import nous_api_mode
     API_MODE = nous_api_mode(MODEL)
 else:
-    API_MODE = "chat_completions" if PROVIDER == "openrouter" else "anthropic_messages"
+    API_MODE = "chat_completions" if PROVIDER == "vendorc" else "vendora_messages"
 if API_MODE == "chat_completions": Completions.create = patched_create
 
 import agent.prompt_caching as _pc
@@ -167,14 +167,14 @@ _pc.effective_cache_ttl = lambda ttl, *, model="", provider="", auto=False: ARGS
 from run_agent import AIAgent
 import itertools
 def creds():
-    if PROVIDER == "openrouter":
-        key = ARGS.api_key or os.environ.get("OPENROUTER_API_KEY") or sys.exit("OPENROUTER_API_KEY or --api-key required")
+    if PROVIDER == "vendorc":
+        key = ARGS.api_key or os.environ.get("VENDORC_API_KEY") or sys.exit("VENDORC_API_KEY or --api-key required")
         # native wire: the SDK appends /v1/messages itself
-        base = "https://openrouter.ai/api" if ARGS.wire == "native" else "https://openrouter.ai/api/v1"
-        return dict(api_key=key, base_url=base, provider="openrouter")
-    if PROVIDER == "anthropic":
-        key = ARGS.api_key or os.environ.get("ANTHROPIC_API_KEY") or sys.exit("ANTHROPIC_API_KEY or --api-key required")
-        return dict(api_key=key, base_url="https://api.anthropic.com", provider="anthropic")
+        base = "https://vendorc.ai/api" if ARGS.wire == "native" else "https://vendorc.ai/api/v1"
+        return dict(api_key=key, base_url=base, provider="vendorc")
+    if PROVIDER == "vendora":
+        key = ARGS.api_key or os.environ.get("VENDORA_API_KEY") or sys.exit("VENDORA_API_KEY or --api-key required")
+        return dict(api_key=key, base_url="https://api.vendora.com", provider="vendora")
     from hermes_cli.auth_nous import resolve_nous_runtime_credentials
     c = resolve_nous_runtime_credentials()
     return dict(api_key=c["api_key"], base_url=c.get("base_url") or "https://inference-api.nousresearch.com/v1", provider="nous")
@@ -192,7 +192,7 @@ TASK = (f"You are testing a tool loop. In {WORKDIR} there are part0.txt..part5.t
 def worker(w):
     TLS.worker = w
     try:
-        extra = dict(providers_allowed=[ARGS.pin], provider_sort=None) if (ARGS.pin and PROVIDER == "openrouter") else {}
+        extra = dict(providers_allowed=[ARGS.pin], provider_sort=None) if (ARGS.pin and PROVIDER == "vendorc") else {}
         a = AIAgent(api_key=CRED["api_key"], base_url=CRED["base_url"], provider=CRED["provider"], **extra,
                     api_mode=API_MODE, model=MODEL, session_id=f"cacheprobe-{PROVIDER}-{ARGS.wire or API_MODE}-{N}-{w}",
                     platform="cli", quiet_mode=True, skip_context_files=True, skip_memory=True, save_trajectories=False,

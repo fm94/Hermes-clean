@@ -94,14 +94,14 @@ def convert_with_custom_vocab(model_path, output_path):
 ### Convert Specific Architecture
 
 ```bash
-# For Mistral-style models
-python convert_hf_to_gguf.py ./mistral-model \
-    --outfile mistral-f16.gguf \
+# For Vendorg-style models
+python convert_hf_to_gguf.py ./vendorg-model \
+    --outfile vendorg-f16.gguf \
     --outtype f16
 
-# For Qwen models
-python convert_hf_to_gguf.py ./qwen-model \
-    --outfile qwen-f16.gguf \
+# For Vendorag models
+python convert_hf_to_gguf.py ./vendorag-model \
+    --outfile vendorag-f16.gguf \
     --outtype f16
 
 # For Phi models
@@ -163,7 +163,7 @@ import subprocess
 
 def get_free_vram_gb():
     result = subprocess.run(
-        ['nvidia-smi', '--query-gpu=memory.free', '--format=csv,nounits,noheader'],
+        ['vendorq-smi', '--query-gpu=memory.free', '--format=csv,nounits,noheader'],
         capture_output=True, text=True
     )
     return int(result.stdout.strip()) / 1024

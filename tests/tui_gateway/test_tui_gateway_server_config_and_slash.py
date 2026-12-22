@@ -18,14 +18,14 @@ _stores_open_as = _base._stores_open_as
 
 def test_setup_runtime_check_rejects_empty_runtime_key(monkeypatch):
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
-    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("openrouter/test-model", None))
+    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("vendorc/test-model", None))
     # No pin anywhere (startup pin None, config model pin absent): the failure keeps naming the
     # resolved route's provider.
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {}})
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "",
             "source": "env/config",
         },
@@ -36,7 +36,7 @@ def test_setup_runtime_check_rejects_empty_runtime_key(monkeypatch):
     result = resp["result"]
     assert result["ok"] is False
     assert (result["provider"], result["model"], result["source"]) == (
-        "openrouter", "openrouter/test-model", "env/config"
+        "vendorc", "vendorc/test-model", "env/config"
     )
     assert result["error"]
 
@@ -47,12 +47,12 @@ def test_setup_runtime_check_failure_names_the_configured_pin_not_the_chain_tail
     boot), the runtime stops on the tail provider and the failure used to blame it — pointing
     the user at a provider they never pinned. The failure must name the pin."""
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
-    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("glm-5.3", None))
-    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "zai"}})
+    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("vendoraj-5.3", None))
+    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "vendorbl"}})
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
-            "provider": "openrouter",  # the chain tail that "resolved"
+            "provider": "vendorc",  # the chain tail that "resolved"
             "api_key": "",
             "source": "pool",
         },
@@ -62,20 +62,20 @@ def test_setup_runtime_check_failure_names_the_configured_pin_not_the_chain_tail
 
     result = resp["result"]
     assert result["ok"] is False
-    assert result["provider"] == "zai"
-    assert result["error"] == "No usable credentials found for zai."
-    assert "openrouter" not in result["error"]
+    assert result["provider"] == "vendorbl"
+    assert result["error"] == "No usable credentials found for vendorbl."
+    assert "vendorc" not in result["error"]
 
 
 def test_setup_runtime_check_failure_names_startup_env_pin(monkeypatch):
     """The startup env pin (HERMES_TUI_PROVIDER) outranks the config model pin."""
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
-    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("glm-5.3", "zai"))
+    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("vendoraj-5.3", "vendorbl"))
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "openai-api"}})
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "",
             "source": "pool",
         },
@@ -85,7 +85,7 @@ def test_setup_runtime_check_failure_names_startup_env_pin(monkeypatch):
 
     result = resp["result"]
     assert result["ok"] is False
-    assert result["error"] == "No usable credentials found for zai."
+    assert result["error"] == "No usable credentials found for vendorbl."
 
 
 def test_setup_runtime_check_allows_no_key_custom_runtime(monkeypatch):
@@ -105,13 +105,13 @@ def test_setup_runtime_check_allows_no_key_custom_runtime(monkeypatch):
     assert resp["result"]["provider"] == "custom"
 
 
-def test_setup_runtime_check_rejects_implicit_bedrock_when_unconfigured(monkeypatch):
+def test_setup_runtime_check_rejects_implicit_vendorn_when_unconfigured(monkeypatch):
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: False)
     monkeypatch.setattr(server, "_load_cfg", dict)
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
-            "provider": "bedrock",
+            "provider": "vendorn",
             "api_key": "aws-sdk",
             "source": "iam-role",
         },
@@ -120,7 +120,7 @@ def test_setup_runtime_check_rejects_implicit_bedrock_when_unconfigured(monkeypa
     resp = server.handle_request({"id": "1", "method": "setup.runtime_check", "params": {}})
 
     assert resp["result"]["ok"] is False
-    assert resp["result"]["provider"] == "bedrock"
+    assert resp["result"]["provider"] == "vendorn"
 
 
 def test_setup_runtime_check_honors_requested_provider(monkeypatch):
@@ -136,7 +136,7 @@ def test_setup_runtime_check_honors_requested_provider(monkeypatch):
                 "source": "portal",
             }
         return {
-            "provider": "anthropic",
+            "provider": "vendora",
             "api_key": "",
             "source": "config",
         }
@@ -154,7 +154,7 @@ def test_setup_runtime_check_honors_requested_provider(monkeypatch):
 
     default = server.handle_request({"id": "1", "method": "setup.runtime_check", "params": {}})
     assert default["result"]["ok"] is False
-    assert default["result"]["provider"] == "anthropic"
+    assert default["result"]["provider"] == "vendora"
 
 
 def test_setup_runtime_check_agrees_with_session_fallback_chain(monkeypatch):
@@ -163,42 +163,42 @@ def test_setup_runtime_check_agrees_with_session_fallback_chain(monkeypatch):
     so another provider's fallback cannot mask a failed connection."""
     from hermes_cli.auth import AuthError
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
-    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("claude-sonnet-4-5", None))
+    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("vendorb-sonnet-4-5", None))
     monkeypatch.setattr(server, "_load_fallback_model",
-                        lambda: [{"provider": "openrouter", "model": "openai/gpt-4.1-mini", "api_key": "sk-or-fb"}])
+                        lambda: [{"provider": "vendorc", "model": "openai/gpt-4.1-mini", "api_key": "sk-or-fb"}])
 
     def fake_resolve(*, requested=None, target_model=None, explicit_api_key=None, **_kw):
-        if requested == "openrouter":
-            return {"provider": "openrouter", "api_key": explicit_api_key, "source": "explicit"}
-        raise AuthError("No Anthropic credentials found.", provider="anthropic")
+        if requested == "vendorc":
+            return {"provider": "vendorc", "api_key": explicit_api_key, "source": "explicit"}
+        raise AuthError("No Vendora credentials found.", provider="vendora")
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
 
     default = server.handle_request({"id": "1", "method": "setup.runtime_check", "params": {}})
     assert default["result"]["ok"] is True
-    assert (default["result"]["provider"], default["result"]["model"]) == ("openrouter", "openai/gpt-4.1-mini")
+    assert (default["result"]["provider"], default["result"]["model"]) == ("vendorc", "openai/gpt-4.1-mini")
 
     strict = server.handle_request(
-        {"id": "2", "method": "setup.runtime_check", "params": {"provider": "anthropic"}})
+        {"id": "2", "method": "setup.runtime_check", "params": {"provider": "vendora"}})
     assert strict["result"]["ok"] is False
-    assert "Anthropic" in strict["result"]["error"]
+    assert "Vendora" in strict["result"]["error"]
 
 
 def test_setup_runtime_check_reports_target_model_on_credential_failure(monkeypatch):
     """#111775: the probe names the model session creation would use, never ``model: null``."""
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
-    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("z-ai/glm-5.2", None))
+    monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("z-ai/vendoraj-5.2", None))
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda *, requested=None, target_model=None: {
-            "provider": "zai", "api_key": "", "source": "env/config"
+            "provider": "vendorbl", "api_key": "", "source": "env/config"
         },
     )
 
     resp = server.handle_request({"id": "1", "method": "setup.runtime_check", "params": {}})
 
     assert resp["result"]["ok"] is False
-    assert resp["result"]["model"] == "z-ai/glm-5.2"
+    assert resp["result"]["model"] == "z-ai/vendoraj-5.2"
 
 
 def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypatch, tmp_path):
@@ -215,9 +215,9 @@ def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypa
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("gpt-5.3-codex", None))
 
     def resolve_codex(requested=None, **_kwargs):
-        assert requested == "openai-codex"
+        assert requested == "vendorac"
         return {
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_key": "codex-oauth-token",
             "base_url": secret_scope.get_secret("HERMES_CODEX_BASE_URL"),
             "source": "credential-pool",
@@ -227,14 +227,14 @@ def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypa
     secret_scope.set_multiplex_active(True)
     try:
         response = server.handle_request(
-            {"id": "1", "method": "setup.runtime_check", "params": {"provider": "openai-codex"}}
+            {"id": "1", "method": "setup.runtime_check", "params": {"provider": "vendorac"}}
         )
     finally:
         secret_scope.set_multiplex_active(False)
 
     assert response["result"] == {
         "ok": True,
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "model": "gpt-5.3-codex",
         "source": "credential-pool",
         "free_tier_route": False,
@@ -251,15 +251,15 @@ def test_setup_readiness_scopes_to_requested_profile(monkeypatch, tmp_path):
 
     bot_home = tmp_path / "profiles" / "bot"
     bot_home.mkdir(parents=True)
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-launch-profile-secret-0000")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-launch-profile-secret-0000")
     monkeypatch.setattr("hermes_cli.profiles.profile_exists", lambda name: name == "bot")
     monkeypatch.setattr(server, "_profile_home", lambda profile: bot_home if profile == "bot" else None)
     seen = {}
 
     def fake_resolve(requested=None, **kwargs):
         seen["home"] = Path(str(get_hermes_home())).resolve()
-        seen["secret"] = secret_scope.get_secret("OPENROUTER_API_KEY")
-        return {"provider": "openrouter", "api_key": seen["secret"] or "", "source": "env"}
+        seen["secret"] = secret_scope.get_secret("VENDORC_API_KEY")
+        return {"provider": "vendorc", "api_key": seen["secret"] or "", "source": "env"}
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
 
@@ -270,7 +270,7 @@ def test_setup_readiness_scopes_to_requested_profile(monkeypatch, tmp_path):
         )
         assert status["result"] == {"provider_configured": False, "profile": "bot"}
 
-        (bot_home / ".env").write_text("OPENROUTER_API_KEY=sk-or-bot-profile-secret-00001\n", encoding="utf-8")
+        (bot_home / ".env").write_text("VENDORC_API_KEY=sk-or-bot-profile-secret-00001\n", encoding="utf-8")
         status = server.handle_request(
             {"id": "2", "method": "setup.status", "params": {"profile": "bot"}}
         )
@@ -291,7 +291,7 @@ def test_setup_readiness_unknown_profile_never_answers_for_launch_profile(monkey
     monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
-        lambda requested=None, **kw: {"provider": "openrouter", "api_key": "sk-or-launch-0000000000", "source": "env"},
+        lambda requested=None, **kw: {"provider": "vendorc", "api_key": "sk-or-launch-0000000000", "source": "env"},
     )
     monkeypatch.setattr("hermes_cli.profiles.profile_exists", lambda name: False)
 
@@ -631,7 +631,7 @@ def test_config_set_model_waits_for_lazy_agent_before_switch(monkeypatch):
 
 def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch):
     class _Agent:
-        provider = "openrouter"
+        provider = "vendorc"
         model = "old/model"
         base_url = ""
         api_key = "sk-or"
@@ -643,9 +643,9 @@ def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch)
     result = types.SimpleNamespace(
         success=True,
         new_model="openai/gpt-5.5-pro",
-        target_provider="openrouter",
+        target_provider="vendorc",
         api_key="sk-or",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_mode="chat_completions",
         warning_message="",
         model_info=types.SimpleNamespace(
@@ -670,7 +670,7 @@ def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch)
             "params": {
                 "session_id": "sid",
                 "key": "model",
-                "value": "openai/gpt-5.5-pro --provider openrouter",
+                "value": "openai/gpt-5.5-pro --provider vendorc",
             },
         }
     )
@@ -685,7 +685,7 @@ def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch)
             "params": {
                 "session_id": "sid",
                 "key": "model",
-                "value": "openai/gpt-5.5-pro --provider openrouter",
+                "value": "openai/gpt-5.5-pro --provider vendorc",
                 "confirm_expensive_model": True,
             },
         }
@@ -700,7 +700,7 @@ def test_config_set_model_global_persists(monkeypatch):
     from hermes_cli.config import get_config_path, read_user_config_raw
 
     class _Agent:
-        provider = "openrouter"
+        provider = "vendorc"
         model = "old/model"
         base_url = ""
         api_key = "sk-old"
@@ -710,11 +710,11 @@ def test_config_set_model_global_persists(monkeypatch):
 
     result = types.SimpleNamespace(
         success=True,
-        new_model="anthropic/claude-sonnet-4.6",
-        target_provider="anthropic",
+        new_model="vendora/vendorb-sonnet-4.6",
+        target_provider="vendora",
         api_key="sk-new",
-        base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages",
+        base_url="https://api.vendora.com",
+        api_mode="vendora_messages",
         warning_message="",
     )
     switch = Mock(return_value=result)
@@ -733,17 +733,17 @@ def test_config_set_model_global_persists(monkeypatch):
             "params": {
                 "session_id": "sid",
                 "key": "model",
-                "value": "anthropic/claude-sonnet-4.6 --global",
+                "value": "vendora/vendorb-sonnet-4.6 --global",
             },
         }
     )
 
-    assert resp["result"]["value"] == "anthropic/claude-sonnet-4.6"
+    assert resp["result"]["value"] == "vendora/vendorb-sonnet-4.6"
     assert switch.call_args.kwargs["is_global"] is True
     saved_values = read_user_config_raw(config_path)["model"]
-    assert saved_values["default"] == "anthropic/claude-sonnet-4.6"
-    assert saved_values["provider"] == "anthropic"
-    assert saved_values["base_url"] == "https://api.anthropic.com"
+    assert saved_values["default"] == "vendora/vendorb-sonnet-4.6"
+    assert saved_values["provider"] == "vendora"
+    assert saved_values["base_url"] == "https://api.vendora.com"
     assert saved_values["model_slots"] == {"fast": "keep"}
 
 
@@ -752,7 +752,7 @@ def test_config_set_model_explicit_provider_skips_broken_default_init(monkeypatc
     session = _session()
     session["agent"] = None
     server._sessions["sid"] = session
-    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "broken/model", "provider": "openrouter"}})
+    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "broken/model", "provider": "vendorc"}})
     monkeypatch.setattr(server, "_start_agent_build", lambda *_args: seen.__setitem__("build", seen["build"] + 1))
     monkeypatch.setattr(server, "_wait_agent", lambda *_args: seen.__setitem__("wait", seen["wait"] + 1))
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
@@ -762,11 +762,11 @@ def test_config_set_model_explicit_provider_skips_broken_default_init(monkeypatc
         seen["requested"].append((requested, target_model))
         if requested is None:
             raise RuntimeError("broken default provider should not be initialized")
-        if requested == "anthropic":
+        if requested == "vendora":
             return {
-                "api_key": "sk-anthropic",
-                "api_mode": "anthropic_messages",
-                "base_url": "https://api.anthropic.com",
+                "api_key": "sk-vendora",
+                "api_mode": "vendora_messages",
+                "base_url": "https://api.vendora.com",
             }
         raise RuntimeError(f"unexpected provider {requested}")
 
@@ -780,17 +780,17 @@ def test_config_set_model_explicit_provider_skips_broken_default_init(monkeypatc
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "claude-sonnet-4.6 --provider anthropic",
+                    "value": "vendorb-sonnet-4.6 --provider vendora",
                 },
             }
         )
 
-        assert resp["result"]["value"] == "claude-sonnet-4-6"
+        assert resp["result"]["value"] == "vendorb-sonnet-4-6"
         assert seen["build"] == 0
         assert seen["wait"] == 0
-        assert seen["requested"] == [("anthropic", "claude-sonnet-4.6")]
-        assert session["model_override"]["provider"] == "anthropic"
-        assert session["model_override"]["model"] == "claude-sonnet-4-6"
+        assert seen["requested"] == [("vendora", "vendorb-sonnet-4.6")]
+        assert session["model_override"]["provider"] == "vendora"
+        assert session["model_override"]["model"] == "vendorb-sonnet-4-6"
     finally:
         server._sessions.pop("sid", None)
 
@@ -1075,15 +1075,15 @@ def test_config_set_model_explicit_provider_surfaces_selected_provider_errors(mo
     session = _session()
     session["agent"] = None
     server._sessions["sid"] = session
-    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "broken/model", "provider": "openrouter"}})
+    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "broken/model", "provider": "vendorc"}})
     monkeypatch.setattr(server, "_start_agent_build", lambda *_args: seen.__setitem__("build", seen["build"] + 1))
     monkeypatch.setattr(server, "_wait_agent", lambda *_args: seen.__setitem__("wait", seen["wait"] + 1))
 
     def fake_runtime_provider(*, requested=None, **_kwargs):
         if requested is None:
             raise RuntimeError("broken default provider should not be initialized")
-        if requested == "anthropic":
-            raise RuntimeError("missing anthropic API key")
+        if requested == "vendora":
+            raise RuntimeError("missing vendora API key")
         raise RuntimeError(f"unexpected provider {requested}")
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_runtime_provider)
@@ -1096,14 +1096,14 @@ def test_config_set_model_explicit_provider_surfaces_selected_provider_errors(mo
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "claude-sonnet-4.6 --provider anthropic",
+                    "value": "vendorb-sonnet-4.6 --provider vendora",
                 },
             }
         )
 
         assert resp["error"]["code"] == 5001
-        assert "anthropic" in resp["error"]["message"].lower()
-        assert "missing anthropic api key" in resp["error"]["message"].lower()
+        assert "vendora" in resp["error"]["message"].lower()
+        assert "missing vendora api key" in resp["error"]["message"].lower()
         assert seen["build"] == 0
         assert seen["wait"] == 0
     finally:
@@ -1122,7 +1122,7 @@ def test_config_set_model_does_not_leak_inference_provider_env(monkeypatch):
     """
 
     class _Agent:
-        provider = "openrouter"
+        provider = "vendorc"
         model = "old/model"
         base_url = ""
         api_key = "sk-or"
@@ -1132,17 +1132,17 @@ def test_config_set_model_does_not_leak_inference_provider_env(monkeypatch):
 
     result = types.SimpleNamespace(
         success=True,
-        new_model="claude-sonnet-4.6",
-        target_provider="anthropic",
+        new_model="vendorb-sonnet-4.6",
+        target_provider="vendora",
         api_key="sk-ant",
-        base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages",
+        base_url="https://api.vendora.com",
+        api_mode="vendora_messages",
         warning_message="",
     )
 
     session = _session(agent=_Agent())
     server._sessions["sid"] = session
-    monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "openrouter")
+    monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "vendorc")
     monkeypatch.setattr(
         "hermes_cli.model_switch.switch_model", lambda **_kwargs: result
     )
@@ -1157,16 +1157,16 @@ def test_config_set_model_does_not_leak_inference_provider_env(monkeypatch):
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "claude-sonnet-4.6 --provider anthropic",
+                    "value": "vendorb-sonnet-4.6 --provider vendora",
                 },
             }
         )
 
         # Shared process env is UNCHANGED (the contamination vector is gone).
-        assert os.environ["HERMES_INFERENCE_PROVIDER"] == "openrouter"
+        assert os.environ["HERMES_INFERENCE_PROVIDER"] == "vendorc"
         # The switch was recorded as a per-session override instead.
-        assert session["model_override"]["provider"] == "anthropic"
-        assert session["model_override"]["model"] == "claude-sonnet-4.6"
+        assert session["model_override"]["provider"] == "vendora"
+        assert session["model_override"]["model"] == "vendorb-sonnet-4.6"
     finally:
         server._sessions.clear()
 
@@ -1182,7 +1182,7 @@ def test_config_set_model_records_per_session_override_not_env(monkeypatch):
     """
 
     class _Agent:
-        provider = "openrouter"
+        provider = "vendorc"
         model = "old/model"
         base_url = ""
         api_key = "sk-or"
@@ -1192,7 +1192,7 @@ def test_config_set_model_records_per_session_override_not_env(monkeypatch):
 
     result = types.SimpleNamespace(
         success=True,
-        new_model="deepseek-v4-pro",
+        new_model="vendorad-v4-pro",
         target_provider="custom:xuanji",
         api_key="sk-xuanji",
         base_url="https://xuanji.example/v1",
@@ -1218,7 +1218,7 @@ def test_config_set_model_records_per_session_override_not_env(monkeypatch):
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "deepseek-v4-pro --provider custom:xuanji",
+                    "value": "vendorad-v4-pro --provider custom:xuanji",
                 },
             }
         )
@@ -1230,7 +1230,7 @@ def test_config_set_model_records_per_session_override_not_env(monkeypatch):
         # carried into the next /new rebuild by _make_agent.
         override = session["model_override"]
         assert override["provider"] == "custom:xuanji"
-        assert override["model"] == "deepseek-v4-pro"
+        assert override["model"] == "vendorad-v4-pro"
         assert override["base_url"] == "https://xuanji.example/v1"
         assert override["api_key"] == "sk-xuanji"
         assert override["api_mode"] == "chat_completions"
@@ -1248,11 +1248,11 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
 
     class Agent:
         model = "gpt-5.3-codex"
-        provider = "openai-codex"
+        provider = "vendorac"
         base_url = ""
         api_key = ""
         session_id = "sid"
-        _cached_system_prompt = "Model: gpt-5.3-codex\nProvider: openai-codex"
+        _cached_system_prompt = "Model: gpt-5.3-codex\nProvider: vendorac"
 
         def switch_model(self, **kwargs):
             self.model = kwargs["new_model"]
@@ -1294,7 +1294,7 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
         server, "_persistence_for", lambda store: contextlib.nullcontext(persistence if store is db else None))
     session = _session(agent=agent)
     server._sessions["sid"] = session
-    monkeypatch.setenv("HERMES_TUI_PROVIDER", "openai-codex")
+    monkeypatch.setenv("HERMES_TUI_PROVIDER", "vendorac")
     monkeypatch.delenv("HERMES_MODEL", raising=False)
     monkeypatch.delenv("HERMES_INFERENCE_MODEL", raising=False)
     monkeypatch.setattr(server, "_restart_slash_worker", lambda sid, session: None)
@@ -1303,11 +1303,11 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
     def fake_switch_model(**kwargs):
         return types.SimpleNamespace(
             success=True,
-            new_model="anthropic/claude-sonnet-4.6",
-            target_provider="anthropic",
+            new_model="vendora/vendorb-sonnet-4.6",
+            target_provider="vendora",
             api_key="key",
-            base_url="https://api.anthropic.com",
-            api_mode="anthropic_messages",
+            base_url="https://api.vendora.com",
+            api_mode="vendora_messages",
             warning_message="",
         )
 
@@ -1321,28 +1321,28 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "anthropic/claude-sonnet-4.6 --provider anthropic",
+                    "value": "vendora/vendorb-sonnet-4.6 --provider vendora",
                 },
             }
         )
 
-        assert resp["result"]["value"] == "anthropic/claude-sonnet-4.6"
+        assert resp["result"]["value"] == "vendora/vendorb-sonnet-4.6"
         # Agent switched in place...
-        assert agent.model == "anthropic/claude-sonnet-4.6"
-        assert agent.provider == "anthropic"
+        assert agent.model == "vendora/vendorb-sonnet-4.6"
+        assert agent.provider == "vendora"
         # ...override recorded on the session...
-        assert session["model_override"]["model"] == "anthropic/claude-sonnet-4.6"
-        assert session["model_override"]["provider"] == "anthropic"
+        assert session["model_override"]["model"] == "vendora/vendorb-sonnet-4.6"
+        assert session["model_override"]["provider"] == "vendora"
         # ...the persisted prompt snapshot tracks the new runtime identity too.
         # Without this, the next turn restored the old system prompt from the DB:
         # API calls went to the new model, but "what model are you?" still read
         # "Model: old/model" from the stored prompt.
         assert db.system_prompt == (
-            "Model: anthropic/claude-sonnet-4.6\nProvider: anthropic"
+            "Model: vendora/vendorb-sonnet-4.6\nProvider: vendora"
         )
         assert agent._cached_system_prompt == db.system_prompt
         assert session["history"][-1]["role"] == "user"
-        assert "changed to anthropic/claude-sonnet-4.6" in session["history"][-1]["content"]
+        assert "changed to vendora/vendorb-sonnet-4.6" in session["history"][-1]["content"]
         assert db.messages[-1] == {
             # The agent's own db handle belongs to the agent's live session id, not the gateway's
             # session_key — the same `getattr(agent, "session_id", None) or session_key` the sibling
@@ -1352,7 +1352,7 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
             "content": session["history"][-1]["content"],
         }
         # ...and the shared process env was NOT touched.
-        assert os.environ["HERMES_TUI_PROVIDER"] == "openai-codex"
+        assert os.environ["HERMES_TUI_PROVIDER"] == "vendorac"
         assert "HERMES_MODEL" not in os.environ
         assert "HERMES_INFERENCE_MODEL" not in os.environ
     finally:
@@ -1362,8 +1362,8 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
 def test_config_set_model_once_keeps_env_and_records_restore(monkeypatch):
     class Agent:
         model = "old/model"
-        provider = "openrouter"
-        base_url = "https://openrouter.ai/api/v1"
+        provider = "vendorc"
+        base_url = "https://vendorc.ai/api/v1"
         api_key = "sk-old"
         api_mode = "chat_completions"
 
@@ -1376,18 +1376,18 @@ def test_config_set_model_once_keeps_env_and_records_restore(monkeypatch):
 
     result = types.SimpleNamespace(
         success=True,
-        new_model="claude-sonnet-4.6",
-        target_provider="anthropic",
+        new_model="vendorb-sonnet-4.6",
+        target_provider="vendora",
         api_key="sk-ant",
-        base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages",
+        base_url="https://api.vendora.com",
+        api_mode="vendora_messages",
         warning_message="",
     )
     seen = {}
     agent = Agent()
     session = _session(agent=agent)
     server._sessions["sid"] = session
-    monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "openrouter")
+    monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "vendorc")
     monkeypatch.setenv("HERMES_MODEL", "old/model")
     monkeypatch.setattr(
         "hermes_cli.model_switch.switch_model",
@@ -1404,16 +1404,16 @@ def test_config_set_model_once_keeps_env_and_records_restore(monkeypatch):
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "claude-sonnet-4.6 --provider anthropic --once",
+                    "value": "vendorb-sonnet-4.6 --provider vendora --once",
                 },
             }
         )
 
         assert resp["result"]["scope"] == "once"
         assert seen["is_global"] is False
-        assert agent.model == "claude-sonnet-4.6"
+        assert agent.model == "vendorb-sonnet-4.6"
         assert session["one_turn_model_restore"]["model"] == "old/model"
-        assert os.environ["HERMES_INFERENCE_PROVIDER"] == "openrouter"
+        assert os.environ["HERMES_INFERENCE_PROVIDER"] == "vendorc"
         assert os.environ["HERMES_MODEL"] == "old/model"
     finally:
         server._sessions.clear()
@@ -1431,7 +1431,7 @@ def test_config_set_model_once_requires_live_session(monkeypatch):
             "method": "config.set",
             "params": {
                 "key": "model",
-                "value": "claude-sonnet-4.6 --provider anthropic --once",
+                "value": "vendorb-sonnet-4.6 --provider vendora --once",
             },
         }
     )
@@ -1453,7 +1453,7 @@ def test_config_set_model_sessionless_rejected(monkeypatch):
         raise AssertionError("_apply_model_switch must not run")
 
     monkeypatch.setattr(server, "_apply_model_switch", boom)
-    for value in ["some-model", "some-model --provider openai-codex --global"]:
+    for value in ["some-model", "some-model --provider vendorac --global"]:
         resp = server.handle_request({
             "id": "1", "method": "config.set",
             "params": {"key": "model", "value": value},
@@ -1485,11 +1485,11 @@ def test_config_set_model_live_session_still_applies_switch(monkeypatch):
             "params": {
                 "session_id": "sid",
                 "key": "model",
-                "value": "some-model --provider openai-codex --global",
+                "value": "some-model --provider vendorac --global",
             },
         })
         assert "error" not in resp
-        assert called["raw"] == ["some-model --provider openai-codex --global"]
+        assert called["raw"] == ["some-model --provider vendorac --global"]
     finally:
         server._sessions.pop("sid", None)
 
@@ -1497,10 +1497,10 @@ def test_config_set_model_live_session_still_applies_switch(monkeypatch):
 def test_config_set_model_session_switch_clears_pending_once_restore(monkeypatch):
     class Agent:
         model = "temp/model"
-        provider = "anthropic"
-        base_url = "https://api.anthropic.com"
+        provider = "vendora"
+        base_url = "https://api.vendora.com"
         api_key = "sk-temp"
-        api_mode = "anthropic_messages"
+        api_mode = "vendora_messages"
 
         def switch_model(self, **kwargs):
             self.model = kwargs["new_model"]
@@ -1512,9 +1512,9 @@ def test_config_set_model_session_switch_clears_pending_once_restore(monkeypatch
     result = types.SimpleNamespace(
         success=True,
         new_model="new/model",
-        target_provider="openrouter",
+        target_provider="vendorc",
         api_key="sk-new",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_mode="chat_completions",
         warning_message="",
     )
@@ -1533,7 +1533,7 @@ def test_config_set_model_session_switch_clears_pending_once_restore(monkeypatch
                 "params": {
                     "session_id": "sid",
                     "key": "model",
-                    "value": "new/model --provider openrouter --session",
+                    "value": "new/model --provider vendorc --session",
                 },
             }
         )
@@ -1547,10 +1547,10 @@ def test_config_set_model_session_switch_clears_pending_once_restore(monkeypatch
 def test_restore_agent_model_runtime_falls_back_to_switch_model():
     class Agent:
         model = "temp/model"
-        provider = "anthropic"
-        base_url = "https://api.anthropic.com"
+        provider = "vendora"
+        base_url = "https://api.vendora.com"
         api_key = "sk-temp"
-        api_mode = "anthropic_messages"
+        api_mode = "vendora_messages"
 
         def switch_model(self, **kwargs):
             self.model = kwargs["new_model"]
@@ -1565,16 +1565,16 @@ def test_restore_agent_model_runtime_falls_back_to_switch_model():
         agent,
         {
             "model": "old/model",
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "sk-old",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
         },
     )
 
     assert agent.model == "old/model"
-    assert agent.provider == "openrouter"
-    assert agent.base_url == "https://openrouter.ai/api/v1"
+    assert agent.provider == "vendorc"
+    assert agent.base_url == "https://vendorc.ai/api/v1"
 
 
 def test_config_set_personality_rejects_unknown_name(monkeypatch):

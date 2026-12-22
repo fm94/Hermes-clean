@@ -1,7 +1,7 @@
 """Tests for hermes_cli.partial_compress — the pure split/parse helpers
 behind ``/compress here [N]`` (boundary-aware "summarize up to here").
 
-Inspired by Claude Code's Rewind "Summarize up to here" action.
+Inspired by Vendorb Code's Rewind "Summarize up to here" action.
 """
 
 from hermes_cli.partial_compress import (

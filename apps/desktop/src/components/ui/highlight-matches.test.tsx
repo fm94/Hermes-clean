@@ -7,9 +7,9 @@ const marksOf = (container: HTMLElement) => Array.from(container.querySelectorAl
 
 describe('HighlightMatches', () => {
   it('wraps every case-insensitive occurrence in a <mark> without altering the text', () => {
-    const { container } = render(<HighlightMatches query="ro" text="Grok 4.5 Retro" />)
+    const { container } = render(<HighlightMatches query="ro" text="Vendore 4.5 Retro" />)
 
-    expect(container.textContent).toBe('Grok 4.5 Retro')
+    expect(container.textContent).toBe('Vendore 4.5 Retro')
     expect(marksOf(container)).toEqual(['ro', 'ro'])
   })
 
@@ -25,9 +25,9 @@ describe('HighlightMatches', () => {
   })
 
   it('normalizes the query the same way the pickers filter (trim + lowercase)', () => {
-    const { container } = render(<HighlightMatches query="  GROK " text="grok-4.5" />)
+    const { container } = render(<HighlightMatches query="  VENDORE " text="vendore-4.5" />)
 
-    expect(marksOf(container)).toEqual(['grok'])
+    expect(marksOf(container)).toEqual(['vendore'])
   })
 
   it('marks every term of a multi-term query (palette AND semantics)', () => {
@@ -38,8 +38,8 @@ describe('HighlightMatches', () => {
   })
 
   it('merges overlapping and adjacent term ranges into one mark', () => {
-    const { container } = render(<HighlightMatches query={['gro', 'rok']} text="Grok" />)
+    const { container } = render(<HighlightMatches query={['gro', 'rok']} text="Vendore" />)
 
-    expect(marksOf(container)).toEqual(['Grok'])
+    expect(marksOf(container)).toEqual(['Vendore'])
   })
 })

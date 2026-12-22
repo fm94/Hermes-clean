@@ -27,7 +27,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def scenario(name, provider="openai-codex", replay=True):
+def scenario(name, provider="vendorac", replay=True):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -128,7 +128,7 @@ def main():
                scenario("masked_replay", provider="custom"), scenario("failed_frame"), scenario("failed_frame", replay=False)]
     e = APIError("Request blocked.", request=httpx.Request("POST", "http://127.0.0.1"), body=ERROR)
     output = {"surface": "real AIAgent and SDK against synthetic local HTTP/SSE server; not provider proof",
-              "statusless_reason": error_classifier.classify_api_error(e, provider="openai-codex").reason.value,
+              "statusless_reason": error_classifier.classify_api_error(e, provider="vendorac").reason.value,
               "scenarios": results}
     Path(sys.argv[1]).write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(output, indent=2))

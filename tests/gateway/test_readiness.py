@@ -12,7 +12,7 @@ def test_collect_runtime_readiness_reports_healthy_local_runtime(tmp_path, monke
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "config.yaml").write_text(
-        "model:\n  provider: openrouter\n  model: test/model\n",
+        "model:\n  provider: vendorc\n  model: test/model\n",
         encoding="utf-8",
     )
     with sqlite3.connect(home / "state.db") as conn:

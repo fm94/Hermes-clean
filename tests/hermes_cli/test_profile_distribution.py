@@ -653,7 +653,7 @@ class TestUpdate:
         )
 
         # Bump source config
-        (staged / "config.yaml").write_text("model:\n  model: claude\n")
+        (staged / "config.yaml").write_text("model:\n  model: vendorb\n")
 
         update_distribution("t2", force_config=False)
         assert "gpt-5" in (plan.target_dir / "config.yaml").read_text()

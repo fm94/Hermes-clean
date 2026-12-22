@@ -387,7 +387,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
 
     def _setup_stream_consumer(self, platform_key):
         ctx = self._ctx
-        # A voice-only Grok Voice hand-off: its text must never reach the bound channel, not even
+        # A voice-only Vendore Voice hand-off: its text must never reach the bound channel, not even
         # as a streamed draft or commentary (the final send alone is too late to hold it back).
         if ctx.mute_notification_reply or getattr(ctx, "voice_consult_silent", False):
             return None, None, None, False
@@ -743,7 +743,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
     # ── blocking prompts from the agent thread (approval / clarify) ─────────────────────────
 
     def _close_native_stream_boundary(self, reason: str, placeholder: str | None = None, reopen: bool = False) -> bool:
-        """Native-streaming platforms (e.g. WeCom): an interrupting interaction (approval or clarify
+        """Native-streaming platforms (e.g. Vendorba): an interrupting interaction (approval or clarify
         prompt) must finalize the current stream first, or post-interaction output keeps updating the
         OLD bubble above the prompt. Runs on the agent thread; the consumer serializes via its queue."""
         sc = self._stream_consumer()
@@ -1023,7 +1023,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
                                    cmd, desc, getattr(adapter, "typed_command_prefix", "/"), why,
                                    audience=audience, **flags)
         try:
-            # Mark as approval prompt: WeCom routes it through the control lane and Telegram pushes it
+            # Mark as approval prompt: Vendorba routes it through the control lane and Telegram pushes it
             # in "important" mode (#132516). Never ``notify`` — A2A reads that as the turn-final reply.
             metadata = {**(ctx._status_thread_metadata or {}), "is_approval_prompt": True}
             fut = self._schedule(

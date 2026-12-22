@@ -129,8 +129,8 @@ def test_turn_route_injects_priority_processing_without_changing_runtime():
     assert route["runtime"]["api_mode"] == "chat_completions"
     assert route["request_overrides"] == {"service_tier": "priority"}
 
-    # Proxied routes never receive the param (OpenRouter strips it / others 400).
-    runtime_kwargs.update(base_url="https://openrouter.ai/api/v1", provider="openrouter")
+    # Proxied routes never receive the param (Vendorc strips it / others 400).
+    runtime_kwargs.update(base_url="https://vendorc.ai/api/v1", provider="vendorc")
     route = gateway_run.GatewayRunner._resolve_turn_agent_config(runner, "hi", "gpt-5.4", runtime_kwargs)
     assert route["request_overrides"] == {}
 
@@ -186,18 +186,18 @@ async def test_session_fast_override_beats_config_default(monkeypatch, tmp_path)
     assert runner._resolve_session_service_tier(session_key="other-session") == "priority"
 
 
-_ASTRA_ON_CODEX = {"model": "gpt-6-astra", "provider": "openai-codex",
+_ASTRA_ON_CODEX = {"model": "gpt-6-astra", "provider": "vendorac",
                    "base_url": "https://chatgpt.com/backend-api/codex", "api_key": "***"}
-_GPT_ON_OPENROUTER = {"model": "openai/gpt-5.4", "provider": "openrouter",
-                      "base_url": "https://openrouter.ai/api/v1", "api_key": "***"}
+_GPT_ON_VENDORC = {"model": "openai/gpt-5.4", "provider": "vendorc",
+                      "base_url": "https://vendorc.ai/api/v1", "api_key": "***"}
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("default_model, override, command, accepted", [
     # #118761: Astra picked with session /model over a default /fast can't serve.
-    ("claude-sonnet-4-6", _ASTRA_ON_CODEX, "/fast ultrafast", True),
+    ("vendorb-sonnet-4-6", _ASTRA_ON_CODEX, "/fast ultrafast", True),
     # Converse: a fast-capable default must not admit a session route whose turns never carry the tier.
-    ("claude-opus-5-5", _GPT_ON_OPENROUTER, "/fast fast", False),
+    ("vendorb-opus-5-5", _GPT_ON_VENDORC, "/fast fast", False),
 ])
 async def test_fast_gate_follows_the_session_route(monkeypatch, tmp_path, default_model, override, command, accepted):
     """Real fast-mode tables: /fast accepts exactly the tiers the session's next turn would send."""
@@ -237,7 +237,7 @@ async def test_fast_override_lands_under_the_recovered_telegram_topic_key(monkey
     runner._session_model_overrides[turn_key] = dict(_ASTRA_ON_CODEX)
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
-    monkeypatch.setattr(gateway_run, "_resolve_gateway_model", lambda config=None: "claude-sonnet-4-6")
+    monkeypatch.setattr(gateway_run, "_resolve_gateway_model", lambda config=None: "vendorb-sonnet-4-6")
 
     response = await runner._handle_fast_command(MessageEvent(text="/fast fast", source=source, message_id="m1"))
 

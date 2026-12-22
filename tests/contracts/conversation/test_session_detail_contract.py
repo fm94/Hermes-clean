@@ -56,7 +56,7 @@ def test_columns_read_what_each_owning_family_wrote(backend, scope_a):
     store_a.lineage.set_compression_ineffective_count(sid, 3)
     store_a.lineage.set_compression_overload_streak(sid, 4)
     store_a.lineage.set_compression_recovery_deadline(sid, until)
-    store_a.usage.set_billing_route(sid, provider="openrouter", base_url="https://or.example", billing_mode="api")
+    store_a.usage.set_billing_route(sid, provider="vendorc", base_url="https://or.example", billing_mode="api")
     [row] = _rows(backend, scope_a)
     c = row.session
     assert c.git_metadata_generation == int(generation)
@@ -69,7 +69,7 @@ def test_columns_read_what_each_owning_family_wrote(backend, scope_a):
     assert (c.compression_fallback_streak, c.compression_ineffective_count, c.compression_recovery_deadline) == (2, 3, until)
     assert c.compression_overload_streak == 4 == store_a.lineage.compression_overload_streak(sid)
     assert c.created_source == "telegram"
-    assert (c.billing_provider, c.billing_base_url, c.billing_mode) == ("openrouter", "https://or.example", "api")
+    assert (c.billing_provider, c.billing_base_url, c.billing_mode) == ("vendorc", "https://or.example", "api")
     # Typed, not stored integers or JSON text.
     assert isinstance(c.pinned, bool) and isinstance(c.archived, bool)
     assert isinstance(c.expiry_finalized, bool)

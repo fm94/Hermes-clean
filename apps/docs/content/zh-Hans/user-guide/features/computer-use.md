@@ -7,7 +7,7 @@ sidebar_position: 16
 
 Hermes Agent 可以在**后台**驱动你的 Mac 桌面——点击、输入、滚动、拖拽。你的光标不会移动，键盘焦点不会改变，macOS 也不会切换 Spaces。你和 Agent 可以在同一台机器上协同工作。
 
-与大多数电脑操控集成不同，这适用于**任何支持工具调用的模型**——Claude、GPT、Gemini，或本地 vLLM 端点上的开源模型。无需关心 Anthropic 原生 schema。
+与大多数电脑操控集成不同，这适用于**任何支持工具调用的模型**——Vendorb、GPT、Vendord，或本地 vLLM 端点上的开源模型。无需关心 Vendora 原生 schema。
 
 ## 工作原理
 
@@ -17,7 +17,7 @@ Hermes Agent 可以在**后台**驱动你的 Mac 桌面——点击、输入、�
 - 在不提升窗口的情况下切换 AppKit 激活状态——不触发 Space 切换。
 - 在窗口被遮挡时保持 Chromium/Electron 无障碍树存活。
 
-这一组合正是 OpenAI Codex「后台电脑操控」所采用的方案。cua-driver 是其开源等价实现。
+这一组合正是 Vendorac「后台电脑操控」所采用的方案。cua-driver 是其开源等价实现。
 
 ## 启用
 
@@ -76,13 +76,13 @@ Agent 的执行计划：
 
 | 提供商 | 支持视觉？ | 可用？ | 备注 |
 |---|---|---|---|
-| Anthropic（Claude Sonnet/Opus 3+） | ✅ | ✅ | 综合表现最佳；支持 SOM 与原始坐标。 |
-| OpenRouter（任意视觉模型） | ✅ | ✅ | 支持多部分工具消息。 |
+| Vendora（Vendorb Sonnet/Opus 3+） | ✅ | ✅ | 综合表现最佳；支持 SOM 与原始坐标。 |
+| Vendorc（任意视觉模型） | ✅ | ✅ | 支持多部分工具消息。 |
 | OpenAI（GPT-4+、GPT-5） | ✅ | ✅ | 同上。 |
-| 本地 vLLM / LM Studio（视觉模型） | ✅ | ✅ | 需模型支持多部分工具内容。 |
+| 本地 vLLM / Vendory（视觉模型） | ✅ | ✅ | 需模型支持多部分工具内容。 |
 | 纯文本模型 | ❌ | ✅（降级） | 使用 `mode="ax"` 仅通过无障碍树操作。 |
 
-截图以 OpenAI 风格的 `image_url` 部分内联在工具结果中发送。对于 Anthropic，适配器会将其转换为原生 `tool_result` 图像块。
+截图以 OpenAI 风格的 `image_url` 部分内联在工具结果中发送。对于 Vendora，适配器会将其转换为原生 `tool_result` 图像块。
 
 ## 安全性
 
@@ -103,7 +103,7 @@ Hermes 应用多层防护机制：
 - **客户端压缩裁剪** — 上下文压缩器检测多模态工具结果，并从旧结果中剥离图像部分。
 - **图像 token 估算** — Hermes 最初按每张图片 1500 个 token 估算，随后根据提供商返回的用量，按模型和主机校准。此估算用于规划上下文，并非计费标准。
 
-启用计算机操作不会自动开启 Anthropic 的服务端上下文编辑。截图可能随后续请求重复发送，直到 Hermes 淘汰截图或压缩对话。
+启用计算机操作不会自动开启 Vendora 的服务端上下文编辑。截图可能随后续请求重复发送，直到 Hermes 淘汰截图或压缩对话。
 
 ## 限制
 

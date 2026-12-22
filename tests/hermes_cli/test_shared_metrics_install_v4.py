@@ -176,7 +176,7 @@ def test_cli_first_rendered_prompt_records_once(marks, monkeypatch):
 # ---- install snapshot ----
 
 _FULL_V4 = {
-    "behind_bucket": "unknown", "gpu_class": "nvidia", "local_model_provider_used": "yes",
+    "behind_bucket": "unknown", "gpu_class": "vendorq", "local_model_provider_used": "yes",
     "ram_bucket": "16g_to_32g", "release_channel": "stable", "version_age_bucket": "lt_7d",
 }
 
@@ -184,7 +184,7 @@ _FULL_V4 = {
 def test_install_snapshot_accepts_v4_fields_and_rows_counted_before_them():
     legacy = {
         "cron_job_count_bucket": "0", "display_language": "en", "install_age_bucket": "lt_1h",
-        "main_provider": "openrouter", "mcp_server_count_bucket": "0", "memory_provider": "builtin",
+        "main_provider": "vendorc", "mcp_server_count_bucket": "0", "memory_provider": "builtin",
         "messaging_platform_count_bucket": "0", "plugin_count_bucket": "0", "profile_count_bucket": "1",
         "skill_count_bucket": "0", "terminal_backend": "local",
     }
@@ -219,8 +219,8 @@ def test_meminfo_total_is_parsed_in_bytes():
 
 
 @pytest.mark.parametrize(("vendors", "gpu"), [
-    (["0x8086", "0x10de"], "nvidia"), (["0x8086", "0x1002"], "amd"), (["0x8086"], "intel"),
-    (["0x1af4"], "none"), ([], "none"), (["10DE"], "nvidia"), ([""], "unknown"), (["", "0x10de"], "nvidia"),
+    (["0x8086", "0x10de"], "vendorq"), (["0x8086", "0x1002"], "amd"), (["0x8086"], "intel"),
+    (["0x1af4"], "none"), ([], "none"), (["10DE"], "vendorq"), ([""], "unknown"), (["", "0x10de"], "vendorq"),
 ])
 def test_gpu_vendor_priority_prefers_the_discrete_card(vendors, gpu):
     assert facts.classify_gpu_vendors(vendors) == gpu
@@ -308,12 +308,12 @@ def test_packaged_build_channel_is_its_baked_channel_not_its_branch(tmp_path, mo
 
 
 @pytest.mark.parametrize(("config", "used"), [
-    ({"model": {"provider": "openrouter", "default": "x"}}, "no"),
-    ({"model": {"provider": "ollama"}}, "yes"),
+    ({"model": {"provider": "vendorc", "default": "x"}}, "no"),
+    ({"model": {"provider": "vendorx"}}, "yes"),
     ({"model": {"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}}, "yes"),
     ({"model": {"provider": "custom", "base_url": "https://api.example.com/v1"}}, "no"),
-    ({"model": {"provider": "openrouter"}, "auxiliary": {"vision": {"provider": "lmstudio"}}}, "yes"),
-    ({"model": {"provider": "openrouter"}, "auxiliary": {"compression": {"provider": "auto", "base_url": "http://localhost:1"}}}, "no"),
+    ({"model": {"provider": "vendorc"}, "auxiliary": {"vision": {"provider": "vendory"}}}, "yes"),
+    ({"model": {"provider": "vendorc"}, "auxiliary": {"compression": {"provider": "auto", "base_url": "http://localhost:1"}}}, "no"),
     ({}, "no"),
 ])
 def test_local_model_use_covers_main_and_auxiliary_slots(config, used):
@@ -327,7 +327,7 @@ def test_local_model_use_covers_main_and_auxiliary_slots(config, used):
     ({"base_url": "https://api.example.com/v1", "api_key": "k", "model": "q"}, "no"),
 ])
 def test_local_model_use_sees_a_bare_auxiliary_endpoint(aux, used):
-    assert install.local_model_provider_used({"model": {"provider": "openrouter"}, "auxiliary": {"vision": aux}}) == used
+    assert install.local_model_provider_used({"model": {"provider": "vendorc"}, "auxiliary": {"vision": aux}}) == used
 
 
 @pytest.mark.parametrize(("base_url", "used"), [("http://127.0.0.1:8080/v1", "yes"), ("https://llm.example.com/v1", "no")])

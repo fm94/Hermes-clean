@@ -72,7 +72,7 @@ def test_substantive_tool_only_turn_invalidates_older_housekeeping_fallback():
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1/",
+            base_url="https://vendorc.ai/api/v1/",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -161,7 +161,7 @@ def test_bare_tool_marker_is_not_reused_as_final_response():
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1/",
+            base_url="https://vendorc.ai/api/v1/",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,

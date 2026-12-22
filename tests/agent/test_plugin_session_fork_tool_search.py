@@ -180,7 +180,7 @@ def test_probe_repro_a_plugin_tool_in_a_core_toolset_is_deferred_and_still_reach
     assert {"tool_call", "tool_describe", "tool_search"} <= set(assembled)
     assert {n for n in assembled if n.startswith("skill")}  # the core skills tools stay direct
     with patch("tools.schemas.check_toolset_requirements", return_value={}), patch("agent.process_bootstrap.OpenAI"):
-        parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
                          skip_context_files=True, skip_memory=True, enabled_toolsets=["skills"])
     parent._cached_system_prompt, parent._current_turn_id = "sys", "turn-1"
     assert _names(parent.tools) == assembled
@@ -225,7 +225,7 @@ def _dispatcher():
     from run_agent import AIAgent
 
     with patch("tools.schemas.check_toolset_requirements", return_value={}), patch("agent.process_bootstrap.OpenAI"):
-        agent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        agent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._review_input_token_budget = 1000
@@ -306,7 +306,7 @@ def test_real_fork_with_tool_search_calls_its_deferred_tool_through_tool_call(mo
         patch("agent.process_bootstrap.OpenAI", return_value=client),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                          quiet_mode=True, skip_context_files=True, skip_memory=True)
         parent._cached_system_prompt = "You are helpful."
         parent.skip_background_review = True

@@ -166,11 +166,11 @@ executes.
 
 A change-detector fails whenever data *expected to change* is updated — model catalogs,
 `_config_version`, enumeration counts, hardcoded model lists. It adds no coverage and taxes
-every routine update. Don't: `assert "gemini-2.5-pro" in _PROVIDER_MODELS["gemini"]`,
+every routine update. Don't: `assert "vendord-2.5-pro" in _PROVIDER_MODELS["vendord"]`,
 `assert DEFAULT_CONFIG["_config_version"] == 21`, `assert len(models) == 8`. Do: `assert
-"gemini" in _PROVIDER_MODELS and len(_PROVIDER_MODELS["gemini"]) >= 1` (plumbing works);
+"vendord" in _PROVIDER_MODELS and len(_PROVIDER_MODELS["vendord"]) >= 1` (plumbing works);
 `assert raw["_config_version"] == DEFAULT_CONFIG["_config_version"]` (migration reaches
-latest); `assert not (set(moonshot_models) & coding_plan_only_models)` (no leak); every
+latest); `assert not (set(vendorae_models) & coding_plan_only_models)` (no leak); every
 catalog model has a context-length entry (relationship). If it reads like a snapshot, delete
 it; if it reads like a contract between two pieces of data, keep it. Reviewers reject new
 change-detectors; authors convert them before re-review.

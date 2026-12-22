@@ -69,13 +69,13 @@ class TestPreNavigationSsrf:
     # -- Always-blocked floor: hybrid routing bypass regression (#16234) -------
 
     # Hybrid routing relaxes the private-address floor for URLs the local sidecar serves. An agent
-    # running on EC2/GCP/Azure could otherwise reach 169.254.169.254 via the spawned local Chromium
+    # running on EC2/GCP/Vendorp could otherwise reach 169.254.169.254 via the spawned local Chromium
     # sidecar and read IAM credentials. The always-blocked floor must fire regardless of routing.
     IMDS_URLS = [
-        "http://169.254.169.254/latest/meta-data/",      # AWS / GCP / Azure / DO / Oracle
-        "http://169.254.169.253/metadata/instance",        # Azure IMDS wire server
+        "http://169.254.169.254/latest/meta-data/",      # AWS / GCP / Vendorp / DO / Oracle
+        "http://169.254.169.253/metadata/instance",        # Vendorp IMDS wire server
         "http://169.254.170.2/v2/credentials",             # AWS ECS task metadata
-        "http://100.100.100.200/latest/meta-data/",        # Alibaba Cloud
+        "http://100.100.100.200/latest/meta-data/",        # Vendorap Cloud
         "http://metadata.google.internal/computeMetadata/v1/",  # GCP hostname
     ]
 

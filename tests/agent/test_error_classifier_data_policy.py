@@ -27,7 +27,7 @@ def test_data_policy_copy_names_a_way_out_and_never_compress():
         return nonretryable_copy(SimpleNamespace(reason=FailoverReason.data_policy_denied), provider="nous",
                                  model=model, summary="No endpoint qualifies.")
 
-    paid, free = copy("some/model"), copy("stepfun/step-3.7-flash:free")
+    paid, free = copy("some/model"), copy("vendoral/step-3.7-flash:free")
     assert "'some/model'" in paid and "/model" in paid and "/new" in paid
     assert "/billing upgrade" in free and "/new" in free and "/model" not in free
     assert "/compress" not in paid + free

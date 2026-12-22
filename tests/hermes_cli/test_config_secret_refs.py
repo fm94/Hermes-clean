@@ -89,7 +89,7 @@ def test_dashboard_main_custom_endpoint_stores_a_reference(home, monkeypatch):
     monkeypatch.setattr(
         "hermes_cli.models_validate.validate_requested_model",
         lambda *a, **k: {"accepted": True, "persist": True, "recognized": True, "message": None})
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x\n", encoding="utf-8")
 
     _apply_model_assignment_sync("main", "custom", "m", "", "https://llm.example.com:8443/v1", SECRET)
 
@@ -107,7 +107,7 @@ def test_dashboard_aux_slot_stores_a_reference(home):
     from hermes_cli.config import load_config
     from hermes_cli.web_server_config import _apply_model_assignment_sync
 
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x\n", encoding="utf-8")
 
     _apply_model_assignment_sync("auxiliary", "custom", "m", "vision", "https://llm.example.com/v1", SECRET)
 
@@ -233,7 +233,7 @@ def test_config_set_refuses_a_provider_key_another_endpoint_reads(home, monkeypa
     monkeypatch.setattr(
         "hermes_cli.models_validate.validate_requested_model",
         lambda *a, **k: {"accepted": True, "persist": True, "recognized": True, "message": None})
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x\n", encoding="utf-8")
     upsert_custom_endpoint(CustomEndpointUpdate(
         id="lab", name="lab", base_url="https://a.example/v1", model="m", api_key="KEY-A"))
     _apply_model_assignment_sync("main", "custom", "m", "", "https://a.example/v1", "KEY-A")
@@ -370,7 +370,7 @@ def test_clearing_an_endpoint_key_keeps_the_variable_the_main_model_reads(home, 
     monkeypatch.setattr(
         "hermes_cli.models_validate.validate_requested_model",
         lambda *a, **k: {"accepted": True, "persist": True, "recognized": True, "message": None})
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x\n", encoding="utf-8")
     endpoint = {"id": "lab", "name": "lab", "base_url": "https://lab.example/v1", "model": "m"}
     upsert_custom_endpoint(CustomEndpointUpdate(**endpoint, api_key="KEY-LAB"))
     _apply_model_assignment_sync("main", "custom", "m", "", "https://lab.example/v1", "KEY-MAIN")
@@ -395,7 +395,7 @@ def test_hermes_model_custom_flow_rotates_the_known_row_variable(home, monkeypat
     row_env = "HERMES_PROVIDER_LAB_0000ABCD_API_KEY"
     (home / ".env").write_text(f"{row_env}=KEY-OLD\n", encoding="utf-8")
     (home / "config.yaml").write_text(
-        "model:\n  provider: openrouter\n  default: x\n"
+        "model:\n  provider: vendorc\n  default: x\n"
         f"providers:\n  lab:\n    base_url: https://lab.example/v1\n    key_env: {row_env}\n"
         "auxiliary:\n  vision:\n    provider: custom\n    base_url: https://lab.example/v1\n"
         f"    api_key: ${{{row_env}}}\n", encoding="utf-8")
@@ -450,7 +450,7 @@ def _two_rows_on_one_legacy_variable(home, section="custom_providers"):
                              f"    key_env: {_LEGACY_SHARED}\n" for n in "ab"),
     }[section]
     (home / "config.yaml").write_text(
-        f"model:\n  provider: openrouter\n  default: x\n{section}:\n{rows}", encoding="utf-8")
+        f"model:\n  provider: vendorc\n  default: x\n{section}:\n{rows}", encoding="utf-8")
 
 
 def _assert_each_endpoint_resolves_its_own_key(home, monkeypatch, provider_a, provider_b):
@@ -529,16 +529,16 @@ def test_write_locked_env_refuses_an_aux_endpoint_key_without_a_traceback_or_a_5
     from hermes_cli.web_models import ModelAssignment
     from hermes_cli.web_routers.models import set_model_assignment
 
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x/y\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x/y\n", encoding="utf-8")
     monkeypatch.setattr(config, "env_write_refusal", lambda key, action: f"Cannot {action} {key}: managed")
-    answers = iter(["http://127.0.0.1:11434/v1", "qwen3:8b", SECRET])
+    answers = iter(["http://127.0.0.1:11434/v1", "vendorag3:8b", SECRET])
     monkeypatch.setattr(mps, "_ask", lambda *a, **k: next(answers))
     monkeypatch.setattr(mps, "_prompt_aux_reasoning_effort", lambda *a, **k: None)
 
     mps._aux_flow_custom_endpoint("compression", {})
 
     assert "  ✗ Cannot set AUXILIARY_COMPRESSION_API_KEY: managed" in capsys.readouterr().out
-    body = ModelAssignment(scope="auxiliary", task="vision", provider="custom", model="qwen3:8b",
+    body = ModelAssignment(scope="auxiliary", task="vision", provider="custom", model="vendorag3:8b",
                            base_url="http://127.0.0.1:11434/v1", api_key=SECRET, confirm_expensive_model=True)
     with pytest.raises(HTTPException) as refusal:
         asyncio.run(set_model_assignment(body))
@@ -554,9 +554,9 @@ def test_aux_save_of_a_reference_is_not_refused_by_the_key_lock(home, monkeypatc
     from hermes_cli.web_server_config import _apply_aux_assignment_sync
 
     monkeypatch.setattr(config, "env_write_refusal", lambda key, action: f"Cannot {action} {key}: managed")
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x/y\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x/y\n", encoding="utf-8")
 
-    _apply_aux_assignment_sync(config.load_config(), "custom", "qwen3:8b", "vision", "http://127.0.0.1:11434/v1",
+    _apply_aux_assignment_sync(config.load_config(), "custom", "vendorag3:8b", "vision", "http://127.0.0.1:11434/v1",
                                "${MY_AUX_KEY}")
 
     assert read_raw_config()["auxiliary"]["vision"]["api_key"] == "${MY_AUX_KEY}"
@@ -575,10 +575,10 @@ def test_all_tasks_aux_save_under_a_per_key_lock_writes_no_slot_key(home, monkey
     real = config.env_write_refusal
     monkeypatch.setattr(config, "env_write_refusal",
                         lambda key, action: f"Cannot {action} {key}: managed" if key == locked else real(key, action))
-    (home / "config.yaml").write_text("model:\n  provider: openrouter\n  default: x/y\n", encoding="utf-8")
+    (home / "config.yaml").write_text("model:\n  provider: vendorc\n  default: x/y\n", encoding="utf-8")
 
     with pytest.raises(HTTPException) as refusal:
-        _apply_aux_assignment_sync({}, "custom", "qwen3:8b", "", "http://127.0.0.1:11434/v1", SECRET)
+        _apply_aux_assignment_sync({}, "custom", "vendorag3:8b", "", "http://127.0.0.1:11434/v1", SECRET)
 
     assert refusal.value.status_code == 400 and locked in refusal.value.detail
     assert SECRET not in (home / ".env").read_text(encoding="utf-8")
@@ -599,7 +599,7 @@ def test_dashboard_save_moves_every_shared_legacy_name_of_the_endpoint(home, mon
     (home / ".env").write_text("".join(f"{n}=KEY-B\n" for n in names), encoding="utf-8")
     rows = "".join(f"- name: {e}{i}\n  base_url: https://gw.example{port}/{e}/v1\n  key_env: {n}\n"
                    for e in "ab" for i, (port, n) in enumerate(zip(("", ":443"), names), 1))
-    (home / "config.yaml").write_text(f"model:\n  provider: openrouter\n  default: x\ncustom_providers:\n{rows}",
+    (home / "config.yaml").write_text(f"model:\n  provider: vendorc\n  default: x\ncustom_providers:\n{rows}",
                                       encoding="utf-8")
 
     _apply_model_assignment_sync("main", "custom", "m", "", "https://gw.example/a/v1", "KEY-A")
@@ -621,7 +621,7 @@ def test_hermes_model_custom_flow_moves_every_shared_legacy_name_of_the_endpoint
     (home / ".env").write_text("".join(f"{n}=KEY-B\n" for n in names), encoding="utf-8")
     rows = "".join(f"  {e}{i}:\n    base_url: https://gw.example{port}/{e}/v1\n    key_env: {n}\n"
                    for e in "ab" for i, (port, n) in enumerate(zip(("", ":443"), names), 1))
-    (home / "config.yaml").write_text(f"model:\n  provider: openrouter\n  default: x\nproviders:\n{rows}",
+    (home / "config.yaml").write_text(f"model:\n  provider: vendorc\n  default: x\nproviders:\n{rows}",
                                       encoding="utf-8")
     answers = iter(["https://gw.example/a/v1", "", "gw"])
     monkeypatch.setattr(flow, "line_input", lambda _prompt="": next(answers))

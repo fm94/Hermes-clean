@@ -393,7 +393,7 @@ async def get_toolset_config(name: str, profile: Optional[str] = None):
                         "post_setup": prov.get("post_setup"),
                         "requires_nous_auth": bool(prov.get("requires_nous_auth")),
                         # Set on the "Nous Subscription" rows: the GUI tells the gateway row apart
-                        # from a BYOK row of the same vendor (both carry web_backend "firecrawl").
+                        # from a BYOK row of the same vendor (both carry web_backend "vendoraa").
                         "managed_nous_feature": prov.get("managed_nous_feature"),
                         "is_active": is_active,
                         # Server-side readiness: zero-env-var rows are NOT
@@ -402,7 +402,7 @@ async def get_toolset_config(name: str, profile: Optional[str] = None):
                         "status": provider_readiness_status(
                             prov, config, features=features, is_active=is_active)}
                     if prov.get("alt_env_vars"):
-                        # A credential the runtime also accepts instead of the row's sign-in (XAI_API_KEY).
+                        # A credential the runtime also accepts instead of the row's sign-in (VENDORF_API_KEY).
                         row["alt_env_vars"] = _env_rows(prov["alt_env_vars"])
                     if row["managed_nous_feature"] and row["status"] == "needs_auth":
                         # Signing in cannot fix a plan that does not include the feature, but only a
@@ -438,16 +438,16 @@ async def get_toolset_config(name: str, profile: Optional[str] = None):
             if name == "web":
                 # Resolve active backends exactly as the web_search/web_extract dispatchers do, so badges
                 # reflect what a call would hit now — plus whether that call rides the Nous Tool Gateway
-                # or the user's own key (the managed and BYOK Firecrawl rows share one backend name).
+                # or the user's own key (the managed and BYOK Vendoraa rows share one backend name).
                 try:
-                    from plugins.web.firecrawl.provider import is_managed_route
+                    from plugins.web.vendoraa.provider import is_managed_route
                     from tools.web_tools import _get_extract_backend, _get_search_backend, _managed_web_search
 
                     search_backend = _get_search_backend()
                     extract_backend = _get_extract_backend()
                     search_managed = _managed_web_search() or (
-                        search_backend == "firecrawl" and is_managed_route("search"))
-                    extract_managed = extract_backend == "firecrawl" and is_managed_route("extract")
+                        search_backend == "vendoraa" and is_managed_route("search"))
+                    extract_managed = extract_backend == "vendoraa" and is_managed_route("extract")
                 except Exception:
                     search_backend = extract_backend = None
                     search_managed = extract_managed = False
@@ -589,8 +589,8 @@ async def select_toolset_provider(
                         raise _bad_request(f"Provider {body.provider!r} has no web backend key")
                     if body.capability not in web_provider_capabilities(backend):
                         raise _bad_request(f"{body.provider} does not support {body.capability}")
-                    # The managed row's web_backend names the vendor serving it ("firecrawl"); writing that
-                    # would read as the user's OWN Firecrawl key. Its pin is "nous" (gateway route).
+                    # The managed row's web_backend names the vendor serving it ("vendoraa"); writing that
+                    # would read as the user's OWN Vendoraa key. Its pin is "nous" (gateway route).
                     from tools.tool_backend_helpers import NOUS_MANAGED_PROVIDER
 
                     web_cfg = _dict_section(config, "web")

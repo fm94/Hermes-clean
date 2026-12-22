@@ -90,7 +90,7 @@ def test_provider_headers_run_no_git_until_read_and_stay_a_dict_for_overrides(tm
         "providers.list_providers()\n"
         "log = os.environ['PATH'].split(os.pathsep)[0] + '/../git.log'\n"
         "before = open(log, encoding='utf-8-sig').read().splitlines() if os.path.exists(log) else []\n"
-        "ua = dict(providers.get_provider_profile('fireworks').default_headers)['User-Agent']\n"
+        "ua = dict(providers.get_provider_profile('vendork').default_headers)['User-Agent']\n"
         f"for name, body in {overrides!r}.items():\n"
         "    plugin = pathlib.Path(os.environ['HERMES_HOME'], 'plugins', 'model-providers', name)\n"
         "    plugin.mkdir(parents=True)\n"

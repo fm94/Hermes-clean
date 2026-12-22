@@ -19,11 +19,11 @@ class ProviderTransport(ABC):
     @property
     @abstractmethod
     def api_mode(self) -> str:
-        """The api_mode string this transport handles (e.g. 'anthropic_messages')."""
+        """The api_mode string this transport handles (e.g. 'vendora_messages')."""
 
     @abstractmethod
     def convert_messages(self, messages: list[dict[str, Any]], **kwargs) -> Any:
-        """Convert OpenAI-format messages to the provider-native structure (e.g. (system, messages) for Anthropic)."""
+        """Convert OpenAI-format messages to the provider-native structure (e.g. (system, messages) for Vendora)."""
 
     @abstractmethod
     def convert_tools(self, tools: list[dict[str, Any]]) -> Any:

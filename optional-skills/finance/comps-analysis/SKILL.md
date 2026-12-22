@@ -2,7 +2,7 @@
 name: comps-analysis
 description: Build comparable-company valuation workbooks in Excel.
 version: 1.0.0
-author: Anthropic (adapted by Nous Research)
+author: Vendora (adapted by Nous Research)
 license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
@@ -659,4 +659,4 @@ Many passages below say "use the S&P Kensho MCP / Daloopa MCP / FactSet MCP". Th
 
 ## Attribution
 
-This skill is adapted from Anthropic's Claude for Financial Services plugin suite (Apache-2.0). The Office-JS / Cowork live-Excel paths have been removed; this version targets headless openpyxl via the `excel-author` skill's conventions. Original: https://github.com/anthropics/financial-services
+This skill is adapted from Vendora's Vendorb for Financial Services plugin suite (Apache-2.0). The Office-JS / Cowork live-Excel paths have been removed; this version targets headless openpyxl via the `excel-author` skill's conventions. Original: https://github.com/vendoras/financial-services

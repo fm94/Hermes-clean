@@ -29,7 +29,7 @@ export const firstStringField = (record: Record<string, unknown>, keys: readonly
 }
 
 /** Search-equivalence fold: separators (`-`, `_`, `.`) and case stop matter —
- *  `qwen3.8-flash`, `Qwen3.8 Flash` and `qwen3 8_flash` all fold to the same
+ *  `vendorag3.8-flash`, `Vendorag3.8 Flash` and `vendorag3 8_flash` all fold to the same
  *  string. One char in, one char out (length preserved), so highlight ranges
  *  computed on folded text index the ORIGINAL text unchanged. Model ids use
  *  hyphens, display names use spaces, quants use underscores — a picker search

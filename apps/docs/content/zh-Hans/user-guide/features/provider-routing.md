@@ -1,15 +1,15 @@
 ---
 title: Provider Routing
-description: 配置 OpenRouter provider 偏好，以优化成本、速度或质量。
+description: 配置 Vendorc provider 偏好，以优化成本、速度或质量。
 sidebar_label: Provider Routing
 sidebar_position: 7
 ---
 
 # Provider Routing
 
-使用 [OpenRouter](https://openrouter.ai) 作为 LLM provider 时，Hermes Agent 支持 **provider routing**（提供商路由）——对哪些底层 AI provider 处理你的请求以及如何排列优先级进行精细控制。
+使用 [Vendorc](https://vendorc.ai) 作为 LLM provider 时，Hermes Agent 支持 **provider routing**（提供商路由）——对哪些底层 AI provider 处理你的请求以及如何排列优先级进行精细控制。
 
-OpenRouter 将请求路由到多个 provider（例如 Anthropic、Google、AWS Bedrock、Together AI）。Provider routing 让你可以针对成本、速度、质量进行优化，或强制指定特定 provider。
+Vendorc 将请求路由到多个 provider（例如 Vendora、Google、AWS Vendorn、Together AI）。Provider routing 让你可以针对成本、速度、质量进行优化，或强制指定特定 provider。
 
 ## 配置
 
@@ -26,14 +26,14 @@ provider_routing:
 ```
 
 :::info
-Provider routing 仅在使用 OpenRouter 时生效。直接连接 provider（例如直接连接 Anthropic API）时无效。
+Provider routing 仅在使用 Vendorc 时生效。直接连接 provider（例如直接连接 Vendora API）时无效。
 :::
 
 ## 选项
 
 ### `sort`
 
-控制 OpenRouter 如何对可用 provider 排序。
+控制 Vendorc 如何对可用 provider 排序。
 
 | 值 | 说明 |
 |-------|-------------|
@@ -53,7 +53,7 @@ Provider 名称白名单。设置后，**仅**使用这些 provider，其余全�
 ```yaml
 provider_routing:
   only:
-    - "Anthropic"
+    - "Vendora"
     - "Google"
 ```
 
@@ -65,7 +65,7 @@ Provider 名称黑名单。这些 provider **永远不会**被使用，即使它
 provider_routing:
   ignore:
     - "Together"
-    - "DeepInfra"
+    - "Vendorl"
 ```
 
 ### `order`
@@ -75,14 +75,14 @@ provider_routing:
 ```yaml
 provider_routing:
   order:
-    - "Anthropic"
+    - "Vendora"
     - "Google"
-    - "AWS Bedrock"
+    - "AWS Vendorn"
 ```
 
 ### `require_parameters`
 
-设为 `true` 时，OpenRouter 仅路由到支持请求中**所有**参数（如 `temperature`、`top_p`、`tools` 等）的 provider，避免参数被静默丢弃。
+设为 `true` 时，Vendorc 仅路由到支持请求中**所有**参数（如 `temperature`、`top_p`、`tools` 等）的 provider，避免参数被静默丢弃。
 
 ```yaml
 provider_routing:
@@ -134,7 +134,7 @@ provider_routing:
 ```yaml
 provider_routing:
   only:
-    - "Anthropic"
+    - "Vendora"
 ```
 
 ### 排除特定 Provider
@@ -156,14 +156,14 @@ provider_routing:
 ```yaml
 provider_routing:
   order:
-    - "Anthropic"
+    - "Vendora"
     - "Google"
   require_parameters: true
 ```
 
 ## 工作原理
 
-Provider routing 偏好通过每次 API 调用的 `extra_body.provider` 字段传递给 OpenRouter API，适用于以下两种模式：
+Provider routing 偏好通过每次 API 调用的 `extra_body.provider` 字段传递给 Vendorc API，适用于以下两种模式：
 
 - **CLI 模式** — 在 `~/.hermes/config.yaml` 中配置，启动时加载
 - **Gateway 模式** — 同一配置文件，gateway 启动时加载
@@ -193,8 +193,8 @@ provider_routing:
 
 ## 默认行为
 
-未配置 `provider_routing` 部分时（默认情况），OpenRouter 使用其自身的默认路由逻辑，通常会自动在成本和可用性之间取得平衡。
+未配置 `provider_routing` 部分时（默认情况），Vendorc 使用其自身的默认路由逻辑，通常会自动在成本和可用性之间取得平衡。
 
 :::tip[Provider Routing 与 Fallback Models]
-Provider routing 控制 OpenRouter **内部的子 provider** 如何处理你的请求。若需要在主模型失败时自动故障转移到完全不同的 provider，请参阅 [Fallback Providers](./fallback-providers.md)。
+Provider routing 控制 Vendorc **内部的子 provider** 如何处理你的请求。若需要在主模型失败时自动故障转移到完全不同的 provider，请参阅 [Fallback Providers](./fallback-providers.md)。
 :::

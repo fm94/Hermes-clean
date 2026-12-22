@@ -1,7 +1,7 @@
 """Tests for plugin video_gen providers in the tools picker.
 
 Covers the reconfigure path that previously failed to write
-``video_gen.provider`` when a user picked an xAI/etc. plugin backend
+``video_gen.provider`` when a user picked an vendorf/etc. plugin backend
 through Reconfigure tool → Video Generation. The first-time configure
 path already handled it; the reconfigure path forgot to mirror it.
 """
@@ -74,7 +74,7 @@ class TestReconfigureWritesProvider:
 
     Before the fix, _reconfigure_provider() handled image_gen_plugin_name
     in both the no-env-vars branch and the post-env-vars branch but
-    missed video_gen_plugin_name in both. Picking xAI via Reconfigure
+    missed video_gen_plugin_name in both. Picking vendorf via Reconfigure
     tool → Video Generation silently no-op'd: the env var was already
     set, the env-var loop ran (Enter to keep), and the function fell
     through without ever writing config["video_gen"]["provider"].
@@ -88,7 +88,7 @@ class TestReconfigureWritesProvider:
         from hermes_cli import tools_config, tools_config_providers
 
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        video_gen_registry.register_provider(_FakeVideoProvider("xai_fake"))
+        video_gen_registry.register_provider(_FakeVideoProvider("vendorf_fake"))
 
         # Picker prompts replaced — no TTY in tests.
         monkeypatch.setattr(tools_config, "_prompt_choice", lambda *a, **kw: 0)
@@ -99,20 +99,20 @@ class TestReconfigureWritesProvider:
         monkeypatch.setattr(
             tools_config_providers,
             "get_env_value",
-            lambda key: "sk-fake" if key == "XAI_FAKE_API_KEY" else "",
+            lambda key: "sk-fake" if key == "VENDORF_FAKE_API_KEY" else "",
         )
 
         config: dict = {}
         provider_row = {
-            "name": "xAI",
-            "env_vars": [{"key": "XAI_FAKE_API_KEY", "prompt": "xAI key"}],
-            "video_gen_plugin_name": "xai_fake",
+            "name": "vendorf",
+            "env_vars": [{"key": "VENDORF_FAKE_API_KEY", "prompt": "vendorf key"}],
+            "video_gen_plugin_name": "vendorf_fake",
         }
 
         tools_config._reconfigure_provider(provider_row, config)
 
-        assert config["video_gen"]["provider"] == "xai_fake"
-        assert config["video_gen"]["model"] == "xai_fake-video-v1"
+        assert config["video_gen"]["provider"] == "vendorf_fake"
+        assert config["video_gen"]["model"] == "vendorf_fake-video-v1"
         # Non-managed pick: no legacy use_gateway key is written.
         assert "use_gateway" not in config["video_gen"]
 
@@ -124,19 +124,19 @@ class TestPluginVideoProvidersRow:
         from hermes_cli import tools_config
 
         video_gen_registry.register_provider(_FakeVideoProvider(
-            "xai_video",
+            "vendorf_video",
             schema={
-                "name": "xAI Grok Imagine",
+                "name": "vendorf Vendore Imagine",
                 "badge": "paid",
-                "tag": "grok video",
+                "tag": "vendore video",
                 "env_vars": [],
-                "post_setup": "xai_grok",
+                "post_setup": "vendorf_vendore",
             },
         ))
 
         rows = tools_config._plugin_video_gen_providers()
-        match = next(r for r in rows if r.get("video_gen_plugin_name") == "xai_video")
-        assert match["post_setup"] == "xai_grok"
+        match = next(r for r in rows if r.get("video_gen_plugin_name") == "vendorf_video")
+        assert match["post_setup"] == "vendorf_vendore"
 
 
 class TestVideoPluginProviderActive:
@@ -145,22 +145,22 @@ class TestVideoPluginProviderActive:
     def test_active_when_video_gen_provider_matches(self):
         from hermes_cli import tools_config
 
-        config = {"video_gen": {"provider": "xai"}}
-        row = {"name": "xAI Grok Imagine", "video_gen_plugin_name": "xai"}
+        config = {"video_gen": {"provider": "vendorf"}}
+        row = {"name": "vendorf Vendore Imagine", "video_gen_plugin_name": "vendorf"}
 
         assert tools_config._is_provider_active(row, config) is True
 
 
     def test_detect_active_index_picks_video_plugin_match(self, monkeypatch):
-        """When xAI is the configured video_gen provider, the picker should
-        default to the xAI row even if FAL_KEY happens to be set in env.
+        """When vendorf is the configured video_gen provider, the picker should
+        default to the vendorf row even if FAL_KEY happens to be set in env.
 
         Regression: previously _detect_active_provider_index() saw
-        _is_provider_active(xai) return False (no video_gen branch),
-        skipped xAI (empty env_vars), and matched the FAL row via the
+        _is_provider_active(vendorf) return False (no video_gen branch),
+        skipped vendorf (empty env_vars), and matched the FAL row via the
         env-var fallback — so the picker visually defaulted to FAL even
-        though the user picked xAI. The xAI row uses empty env_vars
-        because authentication is handled via xAI Grok OAuth (post_setup
+        though the user picked vendorf. The vendorf row uses empty env_vars
+        because authentication is handled via vendorf Vendore OAuth (post_setup
         hook).
         """
         from hermes_cli import tools_config
@@ -171,9 +171,9 @@ class TestVideoPluginProviderActive:
             lambda key: "fal-key" if key == "FAL_KEY" else "",
         )
 
-        config = {"video_gen": {"provider": "xai"}}
+        config = {"video_gen": {"provider": "vendorf"}}
         providers = [
-            {"name": "xAI Grok Imagine", "env_vars": [], "video_gen_plugin_name": "xai"},
+            {"name": "vendorf Vendore Imagine", "env_vars": [], "video_gen_plugin_name": "vendorf"},
             {
                 "name": "FAL.ai",
                 "env_vars": [{"key": "FAL_KEY", "prompt": "FAL"}],

@@ -1,7 +1,7 @@
 """Stream diagnostics — per-attempt counters, exception chains, retry logging.
 
 When a streaming request dies mid-response these helpers record WHY (which CF
-edge / OpenRouter downstream served it, bytes+chunks before the drop, HTTP
+edge / Vendorc downstream served it, bytes+chunks before the drop, HTTP
 status, underlying httpx error class) to ``agent.log`` in full and to the
 user-facing status line compactly. ``run_agent`` keeps thin forwarders so
 existing call sites and tests patching ``run_agent.<helper>`` keep working.
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Lowercased upstream headers captured per attempt for post-hoc analysis.
 STREAM_DIAG_HEADERS = (
-    "cf-ray", "cf-cache-status", "x-openrouter-provider", "x-openrouter-model", "x-openrouter-id",
+    "cf-ray", "cf-cache-status", "x-vendorc-provider", "x-vendorc-model", "x-vendorc-id",
     "x-request-id", "x-vercel-id", "via", "server", "x-forwarded-for",
 )
 
@@ -62,7 +62,7 @@ def stream_diag_capture_response(agent: Any, diag: dict[str, Any], http_response
 
 
 # ── Request timing: one monotonic clock per attempt, shared by every streaming wire ─────────────
-# chat_completions, anthropic_messages and codex_responses stamp the same hops; the ``API call #N``
+# chat_completions, vendora_messages and codex_responses stamp the same hops; the ``API call #N``
 # line and the per-turn trace read them back. A dict per attempt, no I/O, no lock. The send and
 # headers hops are stamped on the attempt's own dict (``api_timed_open``), so a retired attempt's late
 # return cannot write a newer one's; chunk/output stamps read ``agent._api_timing`` only from paths
@@ -243,8 +243,8 @@ def bind_turn_trace(agent: Any) -> Optional[TurnTrace]:
     return trace if trace.owner() is agent else None
 
 
-# Stop/finish reasons meaning "the model declined": Anthropic ``refusal``, OpenAI-style ``content_filter``,
-# Bedrock ``content_filtered`` / ``guardrail_intervened``.
+# Stop/finish reasons meaning "the model declined": Vendora ``refusal``, OpenAI-style ``content_filter``,
+# Vendorn ``content_filtered`` / ``guardrail_intervened``.
 _REFUSAL_STOPS = frozenset({"refusal", "content_filter", "content_filtered", "guardrail_intervened"})
 
 
@@ -357,7 +357,7 @@ def log_stream_retry(
 
     The ``serving_provider`` field names the downstream that actually served the attempt (relays re-roll it
     per request and report it only in the chunk body), so a drop can be attributed to a provider even when
-    the response carried no ``x-openrouter-provider`` header."""
+    the response carried no ``x-vendorc-provider`` header."""
     try:
         try:
             _summary = agent._summarize_api_error(error)

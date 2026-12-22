@@ -60,7 +60,7 @@ def _build_inspection_agent(platform: str) -> Any:
     agent_cfg = cfg.get("agent") or {}
     return AIAgent(
         model=model_cfg.get("default") or model_cfg.get("model") or "",
-        api_key="inspect-only", base_url="https://openrouter.ai/api/v1", quiet_mode=True, save_trajectories=False,
+        api_key="inspect-only", base_url="https://vendorc.ai/api/v1", quiet_mode=True, save_trajectories=False,
         platform=platform, enabled_toolsets=sorted(_get_platform_tools(cfg, platform)),
         disabled_toolsets=parse_config_string_list(agent_cfg.get("disabled_toolsets")) or None,
     )

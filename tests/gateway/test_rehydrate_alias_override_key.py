@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 A, B = "https://gateway-a.example/v1", "https://gateway-b.example/v1"
-OPENROUTER = "https://openrouter.ai/api/v1"
+VENDORC = "https://vendorc.ai/api/v1"
 
 
 def _rehydrate(tmp_path, monkeypatch, config, persisted):
@@ -53,23 +53,23 @@ def test_rehydrated_custom_override_never_carries_the_profile_key_to_another_hos
 def test_rehydrated_profile_endpoint_keeps_the_ordinary_routes_api_mode(tmp_path, monkeypatch):
     monkeypatch.setenv("PROFILE_SECRET", "profile-key-a")
     config = {"model": {"default": "m", "provider": "custom", "base_url": A, "key_env": "PROFILE_SECRET",
-                        "api_mode": "anthropic_messages"}}
+                        "api_mode": "vendora_messages"}}
     override = _rehydrate(tmp_path, monkeypatch, config, {"model": "m", "provider": "custom", "base_url": A})
-    assert (override["api_mode"], override["api_key"]) == ("anthropic_messages", "profile-key-a")
+    assert (override["api_mode"], override["api_key"]) == ("vendora_messages", "profile-key-a")
 
 
-def test_rehydrated_openrouter_profile_endpoint_keeps_the_env_key_precedence(tmp_path, monkeypatch):
-    for var in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "OPENROUTER_BASE_URL"):
+def test_rehydrated_vendorc_profile_endpoint_keeps_the_env_key_precedence(tmp_path, monkeypatch):
+    for var in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "VENDORC_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("OPENROUTER_API_KEY", "openrouter-env-key")
-    config = {"model": {"default": "m", "provider": "custom", "base_url": OPENROUTER, "api_key": "own-inline-key"}}
-    override = _rehydrate(tmp_path, monkeypatch, config, {"model": "m", "provider": "custom", "base_url": OPENROUTER})
-    assert override["api_key"] == "openrouter-env-key"
+    monkeypatch.setenv("VENDORC_API_KEY", "vendorc-env-key")
+    config = {"model": {"default": "m", "provider": "custom", "base_url": VENDORC, "api_key": "own-inline-key"}}
+    override = _rehydrate(tmp_path, monkeypatch, config, {"model": "m", "provider": "custom", "base_url": VENDORC})
+    assert override["api_key"] == "vendorc-env-key"
 
 
 def test_rehydrated_alias_override_resolves_even_when_the_profile_route_has_no_credential(tmp_path, monkeypatch):
     """The profile runs a built-in with no key: its route refusing must not strand the saved endpoint."""
-    for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "OPENROUTER_BASE_URL"):
+    for var in ("OPENAI_API_KEY", "VENDORC_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "VENDORC_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     config = {"model": {"default": "m", "provider": "nous"},
               "model_aliases": {"al": {"model": "mb", "provider": "custom", "base_url": B}},
@@ -78,16 +78,16 @@ def test_rehydrated_alias_override_resolves_even_when_the_profile_route_has_no_c
     assert (override["base_url"].rstrip("/"), override["api_key"]) == (B, "entry-key-b")
 
 
-@pytest.mark.parametrize("persisted_url,expects_official", [(B, False), (OPENROUTER, True)])
+@pytest.mark.parametrize("persisted_url,expects_official", [(B, False), (VENDORC, True)])
 def test_rehydrated_named_provider_alias_on_foreign_host_never_takes_official_key(tmp_path, monkeypatch,
                                                                                     persisted_url, expects_official):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "openrouter-official-key")
-    config = {"model": {"default": "anthropic/claude-sonnet-4", "provider": "openrouter"},
-              "model_aliases": {"myproxy": {"model": "gpt-4o", "provider": "openrouter", "base_url": B}}}
+    monkeypatch.setenv("VENDORC_API_KEY", "vendorc-official-key")
+    config = {"model": {"default": "vendora/vendorb-sonnet-4", "provider": "vendorc"},
+              "model_aliases": {"myproxy": {"model": "gpt-4o", "provider": "vendorc", "base_url": B}}}
     override = _rehydrate(tmp_path, monkeypatch, config,
-                          {"model": "gpt-4o", "provider": "openrouter", "base_url": persisted_url})
+                          {"model": "gpt-4o", "provider": "vendorc", "base_url": persisted_url})
     assert override["base_url"].rstrip("/") == persisted_url
-    assert (override["api_key"] == "openrouter-official-key") is expects_official
+    assert (override["api_key"] == "vendorc-official-key") is expects_official
     if not expects_official:
         assert (override["api_key"], override["credential_pool"]) == ("no-key-required", None)
 

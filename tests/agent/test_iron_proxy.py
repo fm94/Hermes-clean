@@ -79,11 +79,11 @@ def test_management_token_path_is_single_authority(hermes_home):
 # ---------------------------------------------------------------------------
 
 
-def _sample_mapping(env_name: str = "OPENROUTER_API_KEY") -> ip.TokenMapping:
+def _sample_mapping(env_name: str = "VENDORC_API_KEY") -> ip.TokenMapping:
     return ip.TokenMapping(
         proxy_token=ip.mint_proxy_token("test"),
         real_env_name=env_name,
-        upstream_hosts=("openrouter.ai", "*.openrouter.ai"),
+        upstream_hosts=("vendorc.ai", "*.vendorc.ai"),
     )
 
 
@@ -98,7 +98,7 @@ def test_build_proxy_config_custom_allowed_hosts(tmp_path):
     domains = cfg["transforms"][0]["config"]["domains"]
     # Custom allowed_hosts wins as the base; mapping's hosts get appended.
     assert "custom-host.test" in domains
-    assert "openrouter.ai" in domains  # comes from the mapping
+    assert "vendorc.ai" in domains  # comes from the mapping
 
 
 # ---------------------------------------------------------------------------
@@ -217,14 +217,14 @@ def test_subprocess_env_strips_unrelated_secrets(hermes_home, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgres://very-private")
     monkeypatch.setenv("SLACK_BOT_TOKEN", "xoxb-very-secret")
     # Provider keys that ARE in load_mappings should propagate.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-real")
-    ip.write_mappings([_sample_mapping("OPENROUTER_API_KEY")])
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-real")
+    ip.write_mappings([_sample_mapping("VENDORC_API_KEY")])
 
     env = ip._build_proxy_subprocess_env()
     assert "MY_PRIVATE_TOKEN" not in env
     assert "DATABASE_URL" not in env
     assert "SLACK_BOT_TOKEN" not in env
-    assert env.get("OPENROUTER_API_KEY") == "sk-or-real"
+    assert env.get("VENDORC_API_KEY") == "sk-or-real"
 
 
 # ---------------------------------------------------------------------------
@@ -331,8 +331,8 @@ def test_proxy_state_dir_is_0o700(hermes_home):
 
 def test_mappings_roundtrip_preserves_headers_and_aliases(hermes_home):
     m = ip.TokenMapping(
-        proxy_token=ip.mint_proxy_token("gemini"),
-        real_env_name="GEMINI_API_KEY",
+        proxy_token=ip.mint_proxy_token("vendord"),
+        real_env_name="VENDORD_API_KEY",
         upstream_hosts=("generativelanguage.googleapis.com",),
         match_headers=("x-goog-api-key",),
         alias_env_names=("GOOGLE_API_KEY",),
@@ -474,7 +474,7 @@ def test_docker_egress_node_options_uses_sentinel(hermes_home, monkeypatch):
     ca = state / "ca.crt"
     ca.write_text("fake-ca")
     (state / "ca.key").write_text("fake-key")
-    mapping = _sample_mapping("OPENROUTER_API_KEY")
+    mapping = _sample_mapping("VENDORC_API_KEY")
     proxy_cfg = ip.build_proxy_config(
         mappings=[mapping], ca_cert=ca, ca_key=state / "ca.key", tunnel_port=9090,
     )
@@ -561,8 +561,8 @@ def test_partial_bitwarden_secrets_honor_allow_env_fallback(
     set proxy.allow_env_fallback — so the flag must actually work there
     (previously only the empty-token branch honored it)."""
 
-    ip.write_mappings([_sample_mapping("OPENROUTER_API_KEY")])
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-host-fallback")
+    ip.write_mappings([_sample_mapping("VENDORC_API_KEY")])
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-host-fallback")
 
     import agent.secret_sources.bitwarden as bw
     monkeypatch.setattr(
@@ -579,7 +579,7 @@ def test_partial_bitwarden_secrets_honor_allow_env_fallback(
         refresh_from_bitwarden=True, bitwarden_config=bw_cfg,
     )
     # Falls back to the host env value instead of raising.
-    assert env.get("OPENROUTER_API_KEY") == "sk-host-fallback"
+    assert env.get("VENDORC_API_KEY") == "sk-host-fallback"
 
 
 def test_partial_bitwarden_secrets_raise_without_fallback(
@@ -587,8 +587,8 @@ def test_partial_bitwarden_secrets_raise_without_fallback(
 ):
     """Strict default: missing BWS secrets raise."""
 
-    ip.write_mappings([_sample_mapping("OPENROUTER_API_KEY")])
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-host")
+    ip.write_mappings([_sample_mapping("VENDORC_API_KEY")])
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-host")
 
     import agent.secret_sources.bitwarden as bw
     monkeypatch.setattr(
@@ -609,8 +609,8 @@ def test_bitwarden_importerror_raise_without_fallback(
     """Strict default: ImportError on BWS module raises when
     allow_env_fallback is unset, matching the sibling branches."""
 
-    ip.write_mappings([_sample_mapping("OPENROUTER_API_KEY")])
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-host")
+    ip.write_mappings([_sample_mapping("VENDORC_API_KEY")])
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-host")
 
     # Simulate the BWS SDK not being installed.  The lazy import
     # ``from agent.secret_sources import bitwarden`` inside

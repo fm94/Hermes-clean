@@ -202,7 +202,7 @@ def _issue_lease_in_a_turn_scope():
     CALLER_SCOPED.set("turn scope")
     parent = _Parent(_persist_disabled=False, _cached_system_prompt="sys", _cached_system_prompt_static=None,
                      tools=[_tool("cw_offer"), _tool("cw_other")], session_id="sess", _current_turn_id="turn-1",
-                     model="m", provider="openrouter", base_url="https://openrouter.ai/api/v1",
+                     model="m", provider="vendorc", base_url="https://vendorc.ai/api/v1",
                      api_mode="chat_completions", reasoning_config=None)
     return parent, issue_side_question_token(parent, [], "turn-1")
 

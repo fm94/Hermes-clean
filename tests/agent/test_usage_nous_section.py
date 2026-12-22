@@ -1,7 +1,7 @@
 """``/usage`` shows the active provider's block, then the Nous balance whenever Nous is signed in.
 
-On a Claude session the Nous balance printed inside the Claude block with "/topup to add to your
-balance", which read as a Claude balance. Hiding it lost a balance the user holds, so the Nous
+On a Vendorb session the Nous balance printed inside the Vendorb block with "/topup to add to your
+balance", which read as a Vendorb balance. Hiding it lost a balance the user holds, so the Nous
 section now always follows a signed-in profile's provider block: off a Nous route it has its own
 heading, no top-up nudge, and is read with the stored token only (a /usage read never refreshes
 the Nous credential the session is not running on).

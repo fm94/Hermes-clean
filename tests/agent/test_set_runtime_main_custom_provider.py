@@ -32,14 +32,14 @@ class TestResolveAutoCustomEndToEnd:
         import agent.auxiliary_client as mod
 
         # Hermetic: no aggregator creds, no stale OPENAI_BASE_URL.
-        for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
+        for var in ("VENDORC_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "model:\n"
-            "  default: glm-5.1\n"
+            "  default: vendoraj-5.1\n"
             "  provider: 'custom:ephemeral'\n"
             "  base_url: ''\n"
         )
@@ -49,7 +49,7 @@ class TestResolveAutoCustomEndToEnd:
         try:
             mod.set_runtime_main(
                 "custom:ephemeral",
-                "glm-5.1",
+                "vendoraj-5.1",
                 base_url="https://ephemeral.live/v1",
                 api_key="sk-live",
             )
@@ -58,7 +58,7 @@ class TestResolveAutoCustomEndToEnd:
                 "config-less custom endpoint fell through to Step 2 — "
                 "the #34777 bug is back"
             )
-            assert resolved == "glm-5.1"
+            assert resolved == "vendoraj-5.1"
             base = self._client_base_url(client)
             assert base and base.rstrip("/") == "https://ephemeral.live/v1"
         finally:
@@ -71,20 +71,20 @@ class TestResolveAutoCustomEndToEnd:
         broke the named-custom branch and returned None here."""
         import agent.auxiliary_client as mod
 
-        for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
+        for var in ("VENDORC_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "model:\n"
-            "  default: glm-5.1\n"
+            "  default: vendoraj-5.1\n"
             "  provider: 'custom:openclaw'\n"
             "  base_url: ''\n"
             "custom_providers:\n"
             "  - name: openclaw\n"
             "    base_url: 'https://withcfg.example/v1'\n"
-            "    model: glm-5.1\n"
+            "    model: vendoraj-5.1\n"
             "    api_key: cfg-key\n"
         )
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -93,7 +93,7 @@ class TestResolveAutoCustomEndToEnd:
         # via the named-custom branch in resolve_provider_client.
         mod.clear_runtime_main()
         try:
-            mod.set_runtime_main("custom:openclaw", "glm-5.1")
+            mod.set_runtime_main("custom:openclaw", "vendoraj-5.1")
             client, _resolved = mod.resolve_provider_client("auto", None)
             assert client is not None
             base = self._client_base_url(client)
@@ -101,34 +101,34 @@ class TestResolveAutoCustomEndToEnd:
         finally:
             mod.clear_runtime_main()
 
-    def test_named_custom_anthropic_messages_keeps_full_name_and_url(
+    def test_named_custom_vendora_messages_keeps_full_name_and_url(
             self, tmp_path, monkeypatch):
         """PR #36043: a ``custom:<name>`` main provider whose config entry
-        declares ``api_mode: anthropic_messages`` must reach the
+        declares ``api_mode: vendora_messages`` must reach the
         named-custom-provider arm of resolve_provider_client — NOT the
         anonymous-custom arm, whose ``_to_openai_base_url`` rewrite strips a
-        trailing ``/anthropic`` into ``/v1`` and 404s against proxies like
-        Palantir Foundry's Anthropic surface.  The resulting client must be an
-        AnthropicAuxiliaryClient pointed at the ORIGINAL /anthropic URL."""
+        trailing ``/vendora`` into ``/v1`` and 404s against proxies like
+        Palantir Foundry's Vendora surface.  The resulting client must be an
+        VendoraAuxiliaryClient pointed at the ORIGINAL /vendora URL."""
         import agent.auxiliary_client as mod
 
-        for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
+        for var in ("VENDORC_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        proxy_base = "https://acme.palantirfoundry.com/api/v2/llm/proxy/anthropic"
+        proxy_base = "https://acme.palantirfoundry.com/api/v2/llm/proxy/vendora"
         (hermes_home / "config.yaml").write_text(
             "model:\n"
-            "  default: claude-4-6-opus\n"
+            "  default: vendorb-4-6-opus\n"
             "  provider: 'custom:palantir'\n"
             "  base_url: ''\n"
             "custom_providers:\n"
             "  - name: palantir\n"
             f"    base_url: '{proxy_base}'\n"
-            "    model: claude-4-6-opus\n"
+            "    model: vendorb-4-6-opus\n"
             "    api_key: foundry-token\n"
-            "    api_mode: anthropic_messages\n"
+            "    api_mode: vendora_messages\n"
         )
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -137,25 +137,25 @@ class TestResolveAutoCustomEndToEnd:
             # The live runtime carries the same base_url the main agent uses —
             # the regression collapsed the provider to bare "custom" whenever a
             # runtime base_url was present, which routed here through the
-            # OpenAI-wire /anthropic→/v1 rewrite.
+            # OpenAI-wire /vendora→/v1 rewrite.
             mod.set_runtime_main(
                 "custom:palantir",
-                "claude-4-6-opus",
+                "vendorb-4-6-opus",
                 base_url=proxy_base,
                 api_key="foundry-token",
-                api_mode="anthropic_messages",
+                api_mode="vendora_messages",
             )
             client, resolved = mod.resolve_provider_client("auto", None)
             assert client is not None, (
-                "custom:<name> with anthropic_messages entry resolved to None"
+                "custom:<name> with vendora_messages entry resolved to None"
             )
-            assert resolved == "claude-4-6-opus"
-            assert client.__class__.__name__ == "AnthropicAuxiliaryClient", (
-                f"expected AnthropicAuxiliaryClient, got {client.__class__.__name__}"
+            assert resolved == "vendorb-4-6-opus"
+            assert client.__class__.__name__ == "VendoraAuxiliaryClient", (
+                f"expected VendoraAuxiliaryClient, got {client.__class__.__name__}"
                 " — the custom:<name> main provider was collapsed to the"
                 " anonymous-custom OpenAI-wire arm (PR #36043 regression)"
             )
-            # The original /anthropic URL must survive — no /v1 rewrite.
+            # The original /vendora URL must survive — no /v1 rewrite.
             assert getattr(client, "base_url", "").rstrip("/") == proxy_base
         finally:
             mod.clear_runtime_main()

@@ -14,7 +14,7 @@ from persistence.conversation.messages import NewMessage
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session, seed_usage
 
-_OR = ("openrouter", "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.6")
+_OR = ("vendorc", "https://vendorc.ai/api/v1", "vendora/vendorb-sonnet-4.6")
 
 
 def _open(tmp_path):
@@ -38,8 +38,8 @@ def _save(db, session_id, event):
 
 
 def _event(route=_OR, **overrides):
-    fields = dict(route=route, destination=route, route_class="openrouter_claude", requested_ttl="1h", sent_at=1_000.0,
-                  read_tokens=0, write_tokens=4800, tier="1h", confidence="declared", reason="openrouter_honours_ttl",
+    fields = dict(route=route, destination=route, route_class="vendorc_vendorb", requested_ttl="1h", sent_at=1_000.0,
+                  read_tokens=0, write_tokens=4800, tier="1h", confidence="declared", reason="vendorc_honours_ttl",
                   coverage={"1h": 4_600.0}, guaranteed_until=4_600.0, estimated_until=4_600.0, session_id="s1",
                   generation=0)
     return CacheEvent(**{**fields, **overrides})
@@ -86,7 +86,7 @@ def test_a_resumed_session_reads_live_or_cold_before_any_agent_exists(tmp_path, 
                                                   generation=db.usage.prompt_cache_generation("s1"), saved_route=route)
 
         assert stored() == prompt_cache_warm_until(_resumed_agent(db, "s1")) == 4_600.0
-        assert stored((*_OR[:2], "anthropic/claude-opus-4.6")) == 0.0
+        assert stored((*_OR[:2], "vendora/vendorb-opus-4.6")) == 0.0
         db.messages.compact("s1", [NewMessage.from_live({"role": "user", "content": "[summary]"})])
         assert stored() == 0.0
     finally:

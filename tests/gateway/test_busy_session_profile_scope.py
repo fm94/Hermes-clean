@@ -51,7 +51,7 @@ def _runner(home):
     return runner
 
 
-def _feishu_event(user_id):
+def _vendorbd_event(user_id):
     from gateway.platforms.base import MessageEvent, MessageType
 
     source = SessionSource(
@@ -81,8 +81,8 @@ async def test_busy_handler_authorizes_against_secondary_profile_allowlist(mux_h
 
     handler = runner._make_profile_busy_session_handler("secondary")
 
-    authorized_event = _feishu_event("secondary-user")
+    authorized_event = _vendorbd_event("secondary-user")
     assert await handler(authorized_event, "sk") is True
 
-    intruder_event = _feishu_event("primary-user")
+    intruder_event = _vendorbd_event("primary-user")
     assert await handler(intruder_event, "sk") is False

@@ -588,28 +588,28 @@ def test_external_profiles_dir_honors_staging_and_in_flight_rules(home, tmp_path
             "name: langfuse\n",
         ),
         (
-            "left-core.installing-weixin",
-            "plugins:\n  enabled:\n    - weixin\n",
-            "weixin",
-            "name: weixin\n",
+            "left-core.installing-vendoray",
+            "plugins:\n  enabled:\n    - vendoray\n",
+            "vendoray",
+            "name: vendoray\n",
         ),
         (
-            "left-core.placed-weixin",
-            "plugins:\n  disabled: ['weixin']\n",
-            "weixin",
-            "name: weixin\n",
+            "left-core.placed-vendoray",
+            "plugins:\n  disabled: ['vendoray']\n",
+            "vendoray",
+            "name: vendoray\n",
         ),
         (
-            "default-plugins.installing-weixin",
-            "plugins:\n  enabled: [platforms/weixin]\n",
-            "weixin",
-            "name: weixin\n",
+            "default-plugins.installing-vendoray",
+            "plugins:\n  enabled: [platforms/vendoray]\n",
+            "vendoray",
+            "name: vendoray\n",
         ),
         (
-            "default-plugins.installing-weixin",
-            "plugins: {disabled: [\"weixin-custom\"]}\n",
-            "weixin",
-            "name: weixin-custom\n",
+            "default-plugins.installing-vendoray",
+            "plugins: {disabled: [\"vendoray-custom\"]}\n",
+            "vendoray",
+            "name: vendoray-custom\n",
         ),
         (
             "default-plugins.installing-hermes-mobile-app-connector",
@@ -618,10 +618,10 @@ def test_external_profiles_dir_honors_staging_and_in_flight_rules(home, tmp_path
             "name: hermes-mobile-app-connector\n",
         ),
         (
-            "left-core.placed-weixin",
-            "_left_core_installed: [weixin]\n",
-            "weixin",
-            "name: weixin\n",
+            "left-core.placed-vendoray",
+            "_left_core_installed: [vendoray]\n",
+            "vendoray",
+            "name: vendoray\n",
         ),
     ],
 )
@@ -690,8 +690,8 @@ def test_leftover_marker_fails_closed_when_config_yaml_is_malformed_or_runs_unde
 @pytest.mark.parametrize(
     "config_yaml",
     [
-        "  plugins:\n    disabled:\n      - weixin\n",
-        "plugins: {<<: {disabled: [weixin]}}\n",
+        "  plugins:\n    disabled:\n      - vendoray\n",
+        "plugins: {<<: {disabled: [vendoray]}}\n",
         "plugins:\n  <<: *defaults\n",
         "<<: *base\nplugins:\n  enabled: []\n",
         "model: [unterminated\n",
@@ -699,24 +699,24 @@ def test_leftover_marker_fails_closed_when_config_yaml_is_malformed_or_runs_unde
         "model: [}\n",
         'model: "unclosed\n',
         "agent:\n  tags: [unterminated\n",
-        "plugins:\n  disabled:\n    [weixin]\n",
-        "plugins:\n  {disabled: [weixin]}\n",
-        "_default_plugins_installed:\n  [weixin]\n",
+        "plugins:\n  disabled:\n    [vendoray]\n",
+        "plugins:\n  {disabled: [vendoray]}\n",
+        "_default_plugins_installed:\n  [vendoray]\n",
     ],
 )
 def test_config_yaml_edge_cases_indented_root_merge_keys_and_malformed_unrelated_keys_protect_plugin(
     home, config_yaml
 ):
     profile = home / "profiles" / "yaml-edge"
-    p_dir = profile / "plugins" / "weixin"
+    p_dir = profile / "plugins" / "vendoray"
     p_dir.mkdir(parents=True)
     (p_dir / "keep.txt").write_text("user data\n", encoding="utf-8")
     (profile / "cache").mkdir(parents=True)
-    (profile / "cache" / "default-plugins.installing-weixin").write_text("", encoding="utf-8")
+    (profile / "cache" / "default-plugins.installing-vendoray").write_text("", encoding="utf-8")
     (profile / "config.yaml").write_text(config_yaml, encoding="utf-8")
 
     snap = vpp.snapshot_home(str(home))
-    assert "profiles/yaml-edge/plugins/weixin/keep.txt" in snap["entries"]
+    assert "profiles/yaml-edge/plugins/vendoray/keep.txt" in snap["entries"]
 
 
 def test_manifest_apostrophe_and_malformed_manifest_protect_plugin_and_metadata(home):
@@ -764,7 +764,7 @@ def test_unrelated_indentless_sequence_in_config_yaml_still_allows_in_flight_exc
     (profile / "cache").mkdir(parents=True)
     (profile / "cache" / "default-plugins.installing-hermes-mobile-app-connector").write_text("", encoding="utf-8")
     (profile / "config.yaml").write_text(
-        "toolsets:\n- terminal\n- file\nmodel: anthropic/claude\n",
+        "toolsets:\n- terminal\n- file\nmodel: vendora/vendorb\n",
         encoding="utf-8",
     )
 

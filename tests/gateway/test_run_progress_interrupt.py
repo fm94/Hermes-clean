@@ -100,8 +100,8 @@ class InterruptedAgent:
         self.tool_progress_callback("tool.started", "web_search", "cognee hermes", {})
         self.tool_progress_callback("tool.started", "web_search", "McBee deer hunting", {})
         self.tool_progress_callback("tool.started", "web_search", "kuzu graph db", {})
-        self.tool_progress_callback("tool.started", "web_search", "moonshot kimi api", {})
-        self.tool_progress_callback("tool.started", "web_search", "platform.moonshot.cn", {})
+        self.tool_progress_callback("tool.started", "web_search", "vendorae vendoraf api", {})
+        self.tool_progress_callback("tool.started", "web_search", "platform.vendorae.cn", {})
         time.sleep(0.35)  # let the drain loop attempt to process the queue
         return {"final_response": "interrupted", "messages": [], "api_calls": 1}
 
@@ -241,8 +241,8 @@ async def test_progress_suppressed_when_agent_is_interrupted(monkeypatch, tmp_pa
         "cognee hermes",
         "McBee deer hunting",
         "kuzu graph db",
-        "moonshot kimi api",
-        "platform.moonshot.cn",
+        "vendorae vendoraf api",
+        "platform.vendorae.cn",
     ):
         assert leaked_query not in rendered, (
             f"event '{leaked_query}' leaked into the UI after interrupt — "

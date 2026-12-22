@@ -47,8 +47,8 @@ def assert_routing(problems: list[str], ctx: str) -> None:
 
 # Env that could route or authenticate a child Hermes outside the fake fleet.
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_BASE_URL", "_SECRET", "_ACCESS_KEY", "_KEY_ID")
-_STRIP_PREFIXES = ("HERMES_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_",
-                   "GEMINI", "PYTEST_", "NOUS_", "XAI_", "LLM_", "CUSTOM_")
+_STRIP_PREFIXES = ("HERMES_", "OPENAI", "VENDORA", "VENDORC", "AWS_", "VENDORP_", "GOOGLE_",
+                   "VENDORD", "PYTEST_", "NOUS_", "VENDORF_", "LLM_", "CUSTOM_")
 
 
 def hermetic_env(home: Path, hermes_home: Path | None = None, proxy: str | None = None) -> dict[str, str]:
@@ -201,7 +201,7 @@ class EgressTrap:
     """HTTP(S)_PROXY for the child: records every non-loopback destination and refuses it.
 
     The fleet is reached directly (NO_PROXY=loopback), so anything arriving here is traffic to a
-    host the scenario never configured -- e.g. a fall-through to the real OpenRouter/OpenAI API.
+    host the scenario never configured -- e.g. a fall-through to the real Vendorc/OpenAI API.
     """
 
     def __init__(self) -> None:
@@ -239,7 +239,7 @@ class EgressTrap:
 
 
 def inference_hosts() -> frozenset[str]:
-    """Hostnames of every inference API Hermes itself knows (its provider registry + OpenRouter).
+    """Hostnames of every inference API Hermes itself knows (its provider registry + Vendorc).
 
     Read from the product, never copied: a CONNECT to one of these from a scenario that
     configured only loopback hosts is a prompt leaving for a real provider.
@@ -247,9 +247,9 @@ def inference_hosts() -> frozenset[str]:
     from urllib.parse import urlparse
 
     from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_constants import OPENROUTER_BASE_URL
+    from hermes_constants import VENDORC_BASE_URL
 
-    urls = [getattr(p, "inference_base_url", "") or "" for p in PROVIDER_REGISTRY.values()] + [OPENROUTER_BASE_URL]
+    urls = [getattr(p, "inference_base_url", "") or "" for p in PROVIDER_REGISTRY.values()] + [VENDORC_BASE_URL]
     return frozenset(h for h in (urlparse(u).hostname for u in urls) if h and h not in {"127.0.0.1", "localhost"})
 
 

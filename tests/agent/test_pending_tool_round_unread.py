@@ -24,7 +24,7 @@ MAX_TOKENS = 32_000
 
 
 def _compressor() -> ContextCompressor:
-    comp = ContextCompressor(model="claude-opus-5-5", quiet_mode=True, config_context_length=CTX, max_tokens=MAX_TOKENS)
+    comp = ContextCompressor(model="vendorb-opus-5-5", quiet_mode=True, config_context_length=CTX, max_tokens=MAX_TOKENS)
     comp.context_length = CTX
     comp.max_tokens = MAX_TOKENS
     return comp

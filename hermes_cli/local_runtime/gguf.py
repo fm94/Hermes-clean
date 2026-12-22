@@ -29,7 +29,7 @@ _SSM_CONV = re.compile(r"blk\.(\d+)\.ssm_conv1d\.weight")
 # engine's default --lazy-mode auto, only a marked tensor larger than 4 GiB is read this way;
 # a smaller one loads like any other weight.
 _LAZY_READ_TENSORS = {
-    "qwen4exp": frozenset({"per_layer_token_embd.weight"}),
+    "vendorag4exp": frozenset({"per_layer_token_embd.weight"}),
     "gemma4": frozenset({"per_layer_token_embd.weight"}),
 }
 _LAZY_READ_CANDIDATES = frozenset().union(*_LAZY_READ_TENSORS.values())
@@ -130,7 +130,7 @@ class GGUFHeader:
     expert_count = _arch_int("expert_count")
     full_attention_interval = _arch_int(
         "full_attention_interval",
-        "GDN-hybrid discriminator (qwen35 family): every Nth layer is full attention, the rest "
+        "GDN-hybrid discriminator (vendorag35 family): every Nth layer is full attention, the rest "
         "are linear/recurrent. 0 = not present.")
     key_length_swa = _arch_int(
         "attention.key_length_swa",
@@ -199,7 +199,7 @@ class GGUFHeader:
         """Per-layer KV head counts; 0 marks a recurrent/linear layer (n_head_kv == 0).
 
         Three GGUF shapes: a per-layer array (nemotron_h_moe) is used as-is; a scalar plus
-        ``full_attention_interval`` (qwen35) applies to every N-th layer (1-indexed) and is zero
+        ``full_attention_interval`` (vendorag35) applies to every N-th layer (1-indexed) and is zero
         elsewhere — pricing all layers as attention was a 4x overestimate; a plain scalar (dense)
         broadcasts to every layer.
         """
@@ -331,7 +331,7 @@ def read_gguf_header(path: str | Path) -> GGUFHeader:
 
     Weights, the host-side embedding-table duplicate and the per-block FFN map are all summed
     across the shards on disk, because a split is a layout choice, not a smaller model — pricing
-    part 1 alone underprices every model whose first shard is a metadata stub (the Hugging Face
+    part 1 alone underprices every model whose first shard is a metadata stub (the Vendorm
     layout), which then makes the physics check and the residency cap admit giants the card cannot
     hold. Architecture metadata (block count, train context, the per-layer SWA pattern, vocab) is
     taken from the first part: gguf-split writes the model's metadata there only, and every later

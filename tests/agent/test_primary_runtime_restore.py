@@ -5,7 +5,7 @@ Verifies that:
 2. The fallback chain index resets so all fallbacks are available again
 3. Context compressor state is restored alongside the runtime
 4. Transient transport errors get one recovery cycle before fallback
-5. Recovery is skipped for aggregator providers (OpenRouter, Nous)
+5. Recovery is skipped for aggregator providers (Vendorc, Nous)
 6. Non-transport errors don't trigger recovery
 """
 
@@ -52,7 +52,7 @@ def _make_agent(
             "agent.context_compressor.get_model_context_length",
             return_value=200_000,
         ),
-        patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
+        patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
     ):
         agent = AIAgent(
             api_key="test-key-12345678",
@@ -68,7 +68,7 @@ def _make_agent(
         return agent
 
 
-def _mock_resolve(base_url="https://openrouter.ai/api/v1", api_key="fallback-key-1234"):
+def _mock_resolve(base_url="https://vendorc.ai/api/v1", api_key="fallback-key-1234"):
     """Helper to create a mock client for resolve_provider_client."""
     mock_client = MagicMock()
     mock_client.api_key = api_key
@@ -94,7 +94,7 @@ class TestRestorePrimaryRuntime:
 
     def test_reasoning_replay_verdict_does_not_follow_the_session_to_another_route(self):
         """#61552: a replay kill switch tripped on one route must not disable replay on the next."""
-        agent = _make_agent(fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"})
+        agent = _make_agent(fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"})
         tripped = (False, True)
 
         def verdict():
@@ -115,7 +115,7 @@ class TestRestorePrimaryRuntime:
         route's requests, and the primary gets its own verdicts back (not the fallback's) on restore."""
         from agent.route_verdicts import ROUTE_REJECTION_FIELDS
 
-        agent = _make_agent(fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"})
+        agent = _make_agent(fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"})
         primary = {name: i % 2 == 0 for i, name in enumerate(ROUTE_REJECTION_FIELDS)}
         for name, value in primary.items():
             setattr(agent, name, value)
@@ -136,7 +136,7 @@ class TestRestorePrimaryRuntime:
         """`/model --once` reuses restore with no provider fallback lifecycle."""
         agent = _make_agent()
         agent.model = "temporary-model"
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent._fallback_activated = True
         emitted = []
         agent._emit_status = emitted.append
@@ -149,7 +149,7 @@ class TestRestorePrimaryRuntime:
 
     def test_restore_retry_preserves_fallback_identity_after_partial_failure(self):
         agent = _make_agent(
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
         )
         agent.model = "primary-model"
         agent._primary_runtime["model"] = "primary-model"
@@ -176,14 +176,14 @@ class TestRestorePrimaryRuntime:
         # Exactly one restore notice, emitted only by the successful retry.
         assert len(emitted) == 1
         assert "primary-model" in emitted[0]
-        assert "anthropic/claude-sonnet-4" in emitted[0]
+        assert "vendora/vendorb-sonnet-4" in emitted[0]
 
     def test_resets_fallback_index(self):
         """After restore, the full fallback chain should be available again."""
         agent = _make_agent(
             fallback_model=[
-                {"provider": "openrouter", "model": "model-a"},
-                {"provider": "anthropic", "model": "model-b"},
+                {"provider": "vendorc", "model": "model-a"},
+                {"provider": "vendora", "model": "model-b"},
             ],
         )
         # Advance through the chain
@@ -200,7 +200,7 @@ class TestRestorePrimaryRuntime:
 
     def test_restores_compressor_state(self):
         agent = _make_agent(
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
         )
         original_ctx_len = agent.context_compressor.context_length
         original_threshold = agent.context_compressor.threshold_tokens
@@ -250,15 +250,15 @@ class TestRestorePrimaryRuntime:
         """Restore must not swap in a fallback provider credential for the primary runtime."""
 
         class _Entry:
-            provider = "openrouter"
+            provider = "vendorc"
             id = "fallback-entry"
             label = "fallback"
             runtime_api_key = "fallback-key"
-            runtime_base_url = "https://openrouter.ai/api/v1"
+            runtime_base_url = "https://vendorc.ai/api/v1"
             access_token = "fallback-key"
 
         class _Pool:
-            provider = "openrouter"
+            provider = "vendorc"
 
             def has_available(self, **_kwargs):
                 return True
@@ -269,7 +269,7 @@ class TestRestorePrimaryRuntime:
         agent = _make_agent(
             provider="custom",
             base_url="https://primary.example.com/v1",
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
         )
         original_base_url = agent.base_url
         mock_client = _mock_resolve()
@@ -291,44 +291,44 @@ class TestRestorePrimaryRuntime:
         provider's base_url via the restore-path pool reselect.
 
         Repro: primary is openai-api/gpt-5.5, a transient failure falls back to
-        deepseek and attaches deepseek's credential pool. On the next turn the
-        restore reselect must NOT swap in the deepseek entry — otherwise the
-        request goes out as model=gpt-5.5 to base_url=api.deepseek.com → 404.
+        vendorad and attaches vendorad's credential pool. On the next turn the
+        restore reselect must NOT swap in the vendorad entry — otherwise the
+        request goes out as model=gpt-5.5 to base_url=api.vendorad.com → 404.
         """
 
-        class _DeepseekEntry:
-            provider = "deepseek"
+        class _VendoradEntry:
+            provider = "vendorad"
             id = "dsk-1"
-            label = "deepseek-key"
-            runtime_api_key = "sk-deepseek-xxx"
-            runtime_base_url = "https://api.deepseek.com/v1"
-            base_url = "https://api.deepseek.com/v1"
-            access_token = "sk-deepseek-xxx"
+            label = "vendorad-key"
+            runtime_api_key = "sk-vendorad-xxx"
+            runtime_base_url = "https://api.vendorad.com/v1"
+            base_url = "https://api.vendorad.com/v1"
+            access_token = "sk-vendorad-xxx"
 
-        class _DeepseekPool:
-            provider = "deepseek"
+        class _VendoradPool:
+            provider = "vendorad"
 
             def has_available(self, **_kwargs):
                 return True
 
             def select(self, **_kwargs):
-                return _DeepseekEntry()
+                return _VendoradEntry()
 
         agent = _make_agent(
             provider="openai-api",
             base_url="https://api.openai.com/v1",
-            fallback_model={"provider": "deepseek", "model": "deepseek-v4-flash"},
+            fallback_model={"provider": "vendorad", "model": "vendorad-v4-flash"},
         )
         primary_base_url = agent.base_url
         primary_provider = agent.provider
-        mock_client = _mock_resolve(base_url="https://api.deepseek.com/v1")
+        mock_client = _mock_resolve(base_url="https://api.vendorad.com/v1")
         with patch(
             "agent.auxiliary_client.resolve_provider_client",
             return_value=(mock_client, None),
         ):
             agent._try_activate_fallback()
-        # Fallback attached deepseek's pool; simulate it surviving into the next turn.
-        agent._credential_pool = _DeepseekPool()
+        # Fallback attached vendorad's pool; simulate it surviving into the next turn.
+        agent._credential_pool = _VendoradPool()
         agent._swap_credential = MagicMock()
 
         primary_pool = MagicMock()
@@ -343,7 +343,7 @@ class TestRestorePrimaryRuntime:
         assert result is True
         assert agent.provider == primary_provider
         assert agent.base_url == primary_base_url
-        assert "deepseek" not in str(agent.base_url)
+        assert "vendorad" not in str(agent.base_url)
         assert agent._credential_pool is primary_pool
         load_pool.assert_called_once_with(primary_provider)
         agent._swap_credential.assert_not_called()
@@ -356,7 +356,7 @@ class TestRestorePrimaryRuntime:
         )
         agent._fallback_activated = True
         fallback_pool = MagicMock()
-        fallback_pool.provider = "deepseek"
+        fallback_pool.provider = "vendorad"
         agent._credential_pool = fallback_pool
 
         with (
@@ -412,19 +412,19 @@ class TestRestorePrimaryRuntime:
 
     def test_restore_reloads_named_custom_pool_by_scoped_key(self):
         class _Entry:
-            provider = "custom:gemini-display"
-            id = "gemini-key"
-            label = "gemini"
-            runtime_api_key = "gemini-key"
-            access_token = "gemini-key"
+            provider = "custom:vendord-display"
+            id = "vendord-key"
+            label = "vendord"
+            runtime_api_key = "vendord-key"
+            access_token = "vendord-key"
 
         primary_pool = MagicMock()
-        primary_pool.provider = "custom:gemini-display"
+        primary_pool.provider = "custom:vendord-display"
         primary_pool.has_available.return_value = True
         primary_pool.select.return_value = _Entry()
 
         fallback_pool = MagicMock()
-        fallback_pool.provider = "openrouter"
+        fallback_pool.provider = "vendorc"
         config = {
             "custom_providers": [
                 {
@@ -433,8 +433,8 @@ class TestRestorePrimaryRuntime:
                 }
             ],
             "providers": {
-                "gemini-no-filter": {
-                    "name": "Gemini Display",
+                "vendord-no-filter": {
+                    "name": "Vendord Display",
                     "api": "https://generativelanguage.googleapis.com/v1beta",
                 }
             },
@@ -442,7 +442,7 @@ class TestRestorePrimaryRuntime:
         # The session was built on this config: its snapshot records the entry as the owner.
         with patch("agent.credential_pool.providers._load_config_safe", return_value=config):
             agent = _make_agent(
-                provider="custom:gemini-no-filter",
+                provider="custom:vendord-no-filter",
                 base_url="https://generativelanguage.googleapis.com/v1beta",
             )
         agent._fallback_activated = True
@@ -458,24 +458,24 @@ class TestRestorePrimaryRuntime:
 
         assert result is True
         assert agent._credential_pool is primary_pool
-        load_pool.assert_called_once_with("gemini-no-filter")
+        load_pool.assert_called_once_with("vendord-no-filter")
         agent._swap_credential.assert_called_once_with(primary_pool.select.return_value)
 
     def test_restore_named_custom_pool_wrong_endpoint_fails_closed(self):
         pool = MagicMock()
-        pool.provider = "custom:gemini-no-filter"
+        pool.provider = "custom:vendord-no-filter"
         agent = _make_agent(
-            provider="gemini-no-filter",
+            provider="vendord-no-filter",
             base_url="https://fallback.example/v1",
         )
         agent._fallback_activated = True
         agent._credential_pool = pool
         agent._swap_credential = MagicMock()
         configured = [(
-            "gemini-no-filter",
+            "vendord-no-filter",
             {
-                "name": "Gemini No Filter",
-                "provider_key": "gemini-no-filter",
+                "name": "Vendord No Filter",
+                "provider_key": "vendord-no-filter",
                 "base_url": "https://generativelanguage.googleapis.com/v1beta",
             },
         )]
@@ -489,7 +489,7 @@ class TestRestorePrimaryRuntime:
 
         assert result is True
         assert agent._credential_pool is None
-        load_pool.assert_called_once_with("gemini-no-filter")
+        load_pool.assert_called_once_with("vendord-no-filter")
         agent._swap_credential.assert_not_called()
 
 
@@ -569,28 +569,28 @@ class TestTryRecoverPrimaryTransport:
 
 
 
-    def test_allowed_for_nous_anthropic_messages(self):
-        """Portal Claude holds a local Anthropic SDK client — rebuild it."""
+    def test_allowed_for_nous_vendora_messages(self):
+        """Portal Vendorb holds a local Vendora SDK client — rebuild it."""
         agent = _make_agent(
             provider="nous",
             base_url="https://inference-api.nousresearch.com/v1",
         )
-        agent.api_mode = "anthropic_messages"
-        agent.model = "anthropic/claude-opus-4.8"
+        agent.api_mode = "vendora_messages"
+        agent.model = "vendora/vendorb-opus-4.8"
         agent._primary_runtime.update({
-            "api_mode": "anthropic_messages",
-            "model": "anthropic/claude-opus-4.8",
+            "api_mode": "vendora_messages",
+            "model": "vendora/vendorb-opus-4.8",
             "provider": "nous",
-            "anthropic_api_key": "portal-jwt",
-            "anthropic_base_url": "https://inference-api.nousresearch.com/v1",
-            "is_anthropic_oauth": False,
+            "vendora_api_key": "portal-jwt",
+            "vendora_base_url": "https://inference-api.nousresearch.com/v1",
+            "is_vendora_oauth": False,
         })
         error = _make_transport_error("ReadTimeout")
-        rebuilt = MagicMock(name="anthropic-client")
+        rebuilt = MagicMock(name="vendora-client")
 
         with (
             patch(
-                "agent.anthropic_adapter.build_anthropic_client",
+                "agent.vendora_adapter.build_vendora_client",
                 return_value=rebuilt,
             ),
             patch("time.sleep"),
@@ -600,7 +600,7 @@ class TestTryRecoverPrimaryTransport:
             )
 
         assert result is True
-        assert agent._anthropic_client is rebuilt
+        assert agent._vendora_client is rebuilt
 
 
 
@@ -623,11 +623,11 @@ class TestTryRecoverPrimaryTransport:
     def test_recovery_after_a_pool_rotation_keeps_the_live_key(self):
         """A rotation since the snapshot moved the primary to key B; the rebuild must not send key A."""
         from agent.credential_pool import AUTH_TYPE_API_KEY, CredentialPool, PooledCredential
-        base_url = "https://api.deepseek.com/v1"
+        base_url = "https://api.vendorad.com/v1"
         rows = [{"id": n, "label": n, "auth_type": AUTH_TYPE_API_KEY, "source": "manual", "priority": i,
                  "access_token": f"sk-{n}-0123456789", "base_url": base_url} for i, n in enumerate(("a", "b"))]
-        pool = CredentialPool("deepseek", [PooledCredential.from_dict("deepseek", r) for r in rows])
-        agent = _make_agent(provider="deepseek", base_url=base_url)
+        pool = CredentialPool("vendorad", [PooledCredential.from_dict("vendorad", r) for r in rows])
+        agent = _make_agent(provider="vendorad", base_url=base_url)
         agent._primary_runtime["api_key"] = agent._client_kwargs["api_key"] = agent.api_key = "sk-a-0123456789"
         agent._primary_runtime["client_kwargs"]["api_key"] = "sk-a-0123456789"
         agent._credential_pool = pool
@@ -699,7 +699,7 @@ class TestTryRecoverPrimaryTransport:
             verdict = settle_unrecovered_error(
                 agent, api_error=_make_wrapped_transport_error(httpx.ConnectError), classified=classified,
                 _retry=retry, status_code=None, error_msg="Connection error.", is_context_length_error=False,
-                is_rate_limited=False, _is_zai_coding_overload=False, _provider="custom", _base="http://127.0.0.1:9/v1",
+                is_rate_limited=False, _is_vendorbl_coding_overload=False, _provider="custom", _base="http://127.0.0.1:9/v1",
                 _model="m", messages=[], api_messages=[], api_kwargs={}, active_system_prompt="",
                 conversation_history=None, approx_tokens=10, retry_count=3, max_retries=3, compression_attempts=0,
                 api_call_count=1,
@@ -736,7 +736,7 @@ class TestRestoreInRunConversation:
     def test_full_cycle_fallback_then_restore(self):
         """Simulate: turn 1 activates fallback, turn 2 restores primary."""
         agent = _make_agent(
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
             provider="custom",
         )
 
@@ -746,8 +746,8 @@ class TestRestoreInRunConversation:
             assert agent._try_activate_fallback() is True
 
         assert agent._fallback_activated is True
-        assert agent.model == "anthropic/claude-sonnet-4"
-        assert agent.provider == "openrouter"
+        assert agent.model == "vendora/vendorb-sonnet-4"
+        assert agent.provider == "vendorc"
         assert agent._fallback_index == 1
 
         # Turn 2: restore primary
@@ -770,7 +770,7 @@ class TestRateLimitCooldown:
     def test_restore_blocked_during_cooldown(self):
         """While _rate_limited_until is in the future, restore returns False."""
         agent = _make_agent(
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
         )
         mock_client = _mock_resolve()
         with patch("agent.auxiliary_client.resolve_provider_client", return_value=(mock_client, None)):
@@ -790,7 +790,7 @@ class TestRateLimitCooldown:
         """_try_activate_fallback with rate_limit reason sets _rate_limited_until."""
         from agent.error_classifier import FailoverReason
         agent = _make_agent(
-            fallback_model={"provider": "openrouter", "model": "anthropic/claude-sonnet-4"},
+            fallback_model={"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"},
         )
         before = time.monotonic()
         mock_client = _mock_resolve()
@@ -805,8 +805,8 @@ class TestRateLimitCooldown:
         from agent.error_classifier import FailoverReason
         agent = _make_agent(
             fallback_model=[
-                {"provider": "openrouter", "model": "model-a"},
-                {"provider": "anthropic", "model": "model-b"},
+                {"provider": "vendorc", "model": "model-a"},
+                {"provider": "vendora", "model": "model-b"},
             ],
         )
         mock_client = _mock_resolve()

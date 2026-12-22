@@ -13,7 +13,7 @@ def locked_home(tmp_path, monkeypatch):
     home = tmp_path / "hh"
     skills = home / "skills"
     for rel, display in (("ops/locked-skill", "locked-skill"), ("ops/free-skill", "free-skill"),
-                         ("training/accelerate", "huggingface-accelerate")):
+                         ("training/accelerate", "vendorm-accelerate")):
         (skills / rel / "scripts").mkdir(parents=True)
         (skills / rel / "SKILL.md").write_text(f"---\nname: {display}\ndescription: x\n---\nbody\n")
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -86,7 +86,7 @@ def test_lock_resolves_by_display_name_as_well_as_directory(locked_home):
     from tools import skill_usage
     from tools.skill_lock import is_locked_skill
     assert skill_usage.set_locked("accelerate", True)
-    assert is_locked_skill("huggingface-accelerate")
+    assert is_locked_skill("vendorm-accelerate")
     assert is_locked_skill("training/accelerate")
     assert not is_locked_skill("free-skill")
 

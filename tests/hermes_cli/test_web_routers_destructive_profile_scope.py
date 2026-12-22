@@ -201,7 +201,7 @@ DESTRUCTIVE = {
     "import-upload": lambda c, p, t: c.post(
         f"/api/ops/import-upload{_q(p)}",
         files={"file": ("backup.zip", _zip(t).read_bytes(), "application/zip")}),
-    "credentials-pool-delete": lambda c, p, t: c.delete(f"/api/credentials/pool/anthropic/0{_q(p)}"),
+    "credentials-pool-delete": lambda c, p, t: c.delete(f"/api/credentials/pool/vendora/0{_q(p)}"),
     "curator-run": lambda c, p, t: c.post(f"/api/curator/run{_q(p)}"),
     "sessions-prune": lambda c, p, t: c.post(
         "/api/sessions/prune", json={"dry_run": False, **_body_profile(p)}),
@@ -284,7 +284,7 @@ def test_session_prune_dry_run_still_works_unnamed_while_multiplexing(client, se
 
 
 def test_credential_pool_delete_runs_in_the_named_profiles_home(client, homes, seams):
-    resp = client.delete("/api/credentials/pool/anthropic/0?profile=worker_beta")
+    resp = client.delete("/api/credentials/pool/vendora/0?profile=worker_beta")
 
     assert resp.status_code == 200, resp.text
     assert seams["pool_home"] == [str(homes["worker_beta"])]

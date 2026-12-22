@@ -42,7 +42,7 @@ class ServingCredential:
         if not base_url:
             return None
         # The SDK parks a token source in ``_api_key_provider`` and writes each minted token to
-        # ``.api_key``; wrapper clients (native Anthropic) keep the token source in ``.api_key`` itself.
+        # ``.api_key``; wrapper clients (native Vendora) keep the token source in ``.api_key`` itself.
         api_key = getattr(client, "api_key", None)
         if callable(getattr(client, "__dict__", {}).get("_api_key_provider")) or callable(api_key):
             return cls(base_url, None)

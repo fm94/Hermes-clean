@@ -25,12 +25,12 @@ description: "使用 llama.cpp 或 MLX 在 macOS 上搭建兼容 OpenAI 的本�
 
 ## 选择模型
 
-入门推荐 **Qwen3.5-9B**——这是一个强推理模型，量化后可在 8GB+ 统一内存上轻松运行。
+入门推荐 **Vendorag3.5-9B**——这是一个强推理模型，量化后可在 8GB+ 统一内存上轻松运行。
 
 | 变体 | 磁盘占用 | 所需内存（128K 上下文） | 后端 |
 |---------|-------------|---------------------------|---------|
-| Qwen3.5-9B-Q4_K_M (GGUF) | 5.3 GB | ~10 GB（含量化 KV 缓存） | llama.cpp |
-| Qwen3.5-9B-mlx-lm-mxfp4 (MLX) | ~5 GB | ~12 GB | omlx |
+| Vendorag3.5-9B-Q4_K_M (GGUF) | 5.3 GB | ~10 GB（含量化 KV 缓存） | llama.cpp |
+| Vendorag3.5-9B-mlx-lm-mxfp4 (MLX) | ~5 GB | ~12 GB | omlx |
 
 **内存估算规则：** 模型大小 + KV 缓存。9B Q4 模型约 5 GB。128K 上下文下 Q4 量化的 KV 缓存额外占用约 4–5 GB。若使用默认（f16）KV 缓存，则会膨胀至约 16 GB。llama.cpp 中的量化 KV 缓存参数是内存受限系统的关键技巧。
 
@@ -52,26 +52,26 @@ brew install llama.cpp
 
 ### 下载模型
 
-你需要 GGUF 格式的模型。最简便的来源是通过 `huggingface-cli` 从 Hugging Face 下载：
+你需要 GGUF 格式的模型。最简便的来源是通过 `vendorm-cli` 从 Vendorm 下载：
 
 ```bash
-brew install huggingface-cli
+brew install vendorm-cli
 ```
 
 然后下载：
 
 ```bash
-huggingface-cli download unsloth/Qwen3.5-9B-GGUF Qwen3.5-9B-Q4_K_M.gguf --local-dir ~/models
+vendorm-cli download unsloth/Vendorag3.5-9B-GGUF Vendorag3.5-9B-Q4_K_M.gguf --local-dir ~/models
 ```
 
 :::tip[受限模型]
-Hugging Face 上的部分模型需要身份验证。如果遇到 401 或 404 错误，请先运行 `huggingface-cli login`。
+Vendorm 上的部分模型需要身份验证。如果遇到 401 或 404 错误，请先运行 `vendorm-cli login`。
 :::
 
 ### 启动服务器
 
 ```bash
-llama-server -m ~/models/Qwen3.5-9B-Q4_K_M.gguf \
+llama-server -m ~/models/Vendorag3.5-9B-Q4_K_M.gguf \
   -ngl 99 \
   -c 131072 \
   -np 1 \
@@ -120,7 +120,7 @@ srv  update_slots: all slots are idle
 curl -s http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model": "Vendorag3.5-9B-Q4_K_M.gguf",
     "messages": [{"role": "user", "content": "Hello!"}],
     "max_tokens": 50
   }' | jq .choices[0].message.content
@@ -146,7 +146,7 @@ curl -s http://localhost:8080/v1/models | jq '.data[].id'
 
 ### 下载模型
 
-使用 omlx 应用浏览并下载模型。搜索 `Qwen3.5-9B-mlx-lm-mxfp4` 并下载。模型存储在本地（通常位于 `~/.omlx/models/`）。
+使用 omlx 应用浏览并下载模型。搜索 `Vendorag3.5-9B-mlx-lm-mxfp4` 并下载。模型存储在本地（通常位于 `~/.omlx/models/`）。
 
 ### 启动服务器
 
@@ -158,7 +158,7 @@ omlx 默认在 `http://127.0.0.1:8000` 上提供服务。通过应用 UI 启动�
 curl -s http://127.0.0.1:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "Qwen3.5-9B-mlx-lm-mxfp4",
+    "model": "Vendorag3.5-9B-mlx-lm-mxfp4",
     "messages": [{"role": "user", "content": "Hello!"}],
     "max_tokens": 50
   }' | jq .choices[0].message.content
@@ -176,7 +176,7 @@ curl -s http://127.0.0.1:8000/v1/models | jq '.data[].id'
 
 ## 基准测试：llama.cpp vs MLX
 
-两个后端在同一台机器（Apple M5 Max，128 GB 统一内存）上测试，使用相同模型（Qwen3.5-9B），量化级别相当（GGUF 使用 Q4_K_M，MLX 使用 mxfp4）。五个不同 prompt，每个运行三次，后端顺序测试以避免资源竞争。
+两个后端在同一台机器（Apple M5 Max，128 GB 统一内存）上测试，使用相同模型（Vendorag3.5-9B），量化级别相当（GGUF 使用 Q4_K_M，MLX 使用 mxfp4）。五个不同 prompt，每个运行三次，后端顺序测试以避免资源竞争。
 
 ### 结果
 

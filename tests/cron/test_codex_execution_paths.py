@@ -129,7 +129,7 @@ def test_cron_run_job_codex_path_handles_internal_401_refresh(monkeypatch, tmp_p
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **kwargs: {
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_mode": "codex_responses",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_key": "codex-token",
@@ -150,5 +150,5 @@ def test_cron_run_job_codex_path_handles_internal_401_refresh(monkeypatch, tmp_p
     assert final_response == "Recovered via refresh"
     assert "Recovered via refresh" in output
     assert _Codex401ThenSuccessAgent.refresh_attempts == 1
-    assert _Codex401ThenSuccessAgent.last_init["provider"] == "openai-codex"
+    assert _Codex401ThenSuccessAgent.last_init["provider"] == "vendorac"
     assert _Codex401ThenSuccessAgent.last_init["api_mode"] == "codex_responses"

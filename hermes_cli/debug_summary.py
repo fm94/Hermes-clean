@@ -42,7 +42,7 @@ _KNOWN_LOGGER_ROOTS = frozenset({
     "acp_adapter", "agent", "approval", "bots", "browser", "cli", "cron", "gateway", "hermes", "hermes_cli",
     "hermes_constants", "hermes_logging", "hermes_platform", "hermes_state", "model_tools", "pm",
     "plugins", "providers", "run_agent", "speech", "terminal_backends", "toolsets", "tools", "tui_gateway", "utils",
-    "asyncio", "httpx", "httpcore", "openai", "anthropic", "urllib3", "websockets", "aiohttp",
+    "asyncio", "httpx", "httpcore", "openai", "vendora", "urllib3", "websockets", "aiohttp",
     "uvicorn", "fastapi", "mcp"})
 
 PUBLIC_SUMMARY_BANNER = (

@@ -28,7 +28,7 @@ REGION_BODIES = [
 
 @pytest.mark.parametrize("body", REGION_BODIES)
 def test_403_region_restriction_is_not_auth(body):
-    result = classify_api_error(_APIError(body, 403), provider="opencode-go")
+    result = classify_api_error(_APIError(body, 403), provider="vendorv-go")
     assert result.reason.value == "region_blocked"
     assert result.is_auth is False
     assert result.should_rotate_credential is False
@@ -37,8 +37,8 @@ def test_403_region_restriction_is_not_auth(body):
 
 def test_region_copy_names_the_region_not_the_key():
     body = REGION_BODIES[0]
-    result = classify_api_error(_APIError(body, 403), provider="opencode-go")
-    copy = nonretryable_copy(result, provider="opencode-go", model="gpt-5.6-luna", summary=body)
+    result = classify_api_error(_APIError(body, 403), provider="vendorv-go")
+    copy = nonretryable_copy(result, provider="vendorv-go", model="gpt-5.6-luna", summary=body)
     assert "region" in copy.lower()
     for wrong in ("API key", "hermes setup", "User-Agent", "firewall"):
         assert wrong not in copy

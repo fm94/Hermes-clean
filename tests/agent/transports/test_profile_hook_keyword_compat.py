@@ -16,7 +16,7 @@ def transport():
 
 
 class TestProfileHookKeywordCompat:
-    """``lmstudio_reasoning_options`` is LM Studio-only: a plugin hook that names the older keywords
+    """``vendory_reasoning_options`` is Vendory-only: a plugin hook that names the older keywords
     without ``**context`` must not start raising TypeError on every request."""
 
     def test_hook_without_var_kwargs_still_called(self, transport):
@@ -24,8 +24,8 @@ class TestProfileHookKeywordCompat:
 
         class OldSignature(ProviderProfile):
             def build_api_kwargs_extras(self, *, reasoning_config=None, supports_reasoning=False,
-                                        qwen_session_metadata=None, model=None, base_url=None,
-                                        ollama_num_ctx=None, session_id=None, cache_scope_id=None):
+                                        vendorag_session_metadata=None, model=None, base_url=None,
+                                        vendorx_num_ctx=None, session_id=None, cache_scope_id=None):
                 return {}, {"reasoning_effort": "low"}
 
         kw = transport.build_kwargs(model="m", messages=[{"role": "user", "content": "Hi"}],

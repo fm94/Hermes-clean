@@ -34,7 +34,7 @@ description: "构建一个自动化每日简报机器人，研究主题、汇总
   # or
   hermes gateway           # Run in foreground
   ```
-- **Firecrawl API 密钥** — 在环境变量中设置 `FIRECRAWL_API_KEY` 以启用网页搜索
+- **Vendoraa API 密钥** — 在环境变量中设置 `VENDORAA_API_KEY` 以启用网页搜索
 - **已配置消息推送**（可选但推荐）— 已设置 [Telegram](../user-guide/messaging/telegram.md) 或 Discord 并配置了 home channel
 
 :::tip[没有消息推送？没关系]
@@ -61,10 +61,10 @@ Hermes 将搜索网页、阅读结果，并生成类似以下内容：
 ```
 ☀️ Your AI Briefing — March 8, 2026
 
-1. Qwen 3 Released with 235B Parameters
-   Alibaba's latest open-weight model matches GPT-4.5 on several
+1. Vendorag 3 Released with 235B Parameters
+   Vendorap's latest open-weight model matches GPT-4.5 on several
    benchmarks while remaining fully open source.
-   → https://qwenlm.github.io/blog/qwen3/
+   → https://vendoravendoraj.github.io/blog/vendorag3/
 
 2. LangChain Launches Agent Protocol Standard
    A new open standard for agent-to-agent communication gains

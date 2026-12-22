@@ -870,10 +870,10 @@ describe('plan usage chip', () => {
   it("reads the focused tile's own owner catalog for the popover allowance, and swaps back with focus", () => {
     const codex = (used: number) =>
       ({
-        provider: 'openai-codex',
+        provider: 'vendorac',
         providers: [
           { name: 'Nous', plan_usage: WINDOW_PLAN, slug: 'nous' },
-          { name: 'OpenAI Codex', slug: 'openai-codex', usage: { windows: [{ label: 'Session', used_percent: used }] } }
+          { name: 'Vendorac', slug: 'vendorac', usage: { windows: [{ label: 'Session', used_percent: used }] } }
         ]
       }) as unknown as ModelOptionsResult
 
@@ -914,7 +914,7 @@ describe('plan usage chip', () => {
     focusPane('tile-b')
     expect(popover()).toBeNull() // No owner result yet; the ambient account cannot stand in.
     queryClient.setQueryData(modelOptionsQueryKey('work', 'rt-tile', 'gw-b'), codex(30))
-    expect(popover()).toContain('OpenAI Codex')
+    expect(popover()).toContain('Vendorac')
     expect(popover()).toContain('30% used')
     focusPane(null)
     expect(popover()).toBeNull()

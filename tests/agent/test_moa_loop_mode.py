@@ -21,11 +21,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -64,8 +64,8 @@ moa:
     assert result["final_response"] == "aggregator acted"
     assert agent.base_url == "moa://local"
     assert [(c["task"], c["provider"], c["model"]) for c in calls] == [
-        ("moa_reference", "openai-codex", "gpt-5.5"),
-        ("moa_aggregator", "openrouter", "anthropic/claude-opus-4.8"),
+        ("moa_reference", "vendorac", "gpt-5.5"),
+        ("moa_aggregator", "vendorc", "vendora/vendorb-opus-4.8"),
     ]
     assert calls[1]["tools"] is not None
 
@@ -97,11 +97,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -125,8 +125,8 @@ moa:
 
     monkeypatch.setattr(agent, "_create_openai_client", fail_openai_rebuild)
     agent._fallback_activated = True
-    agent.provider = "zai"
-    agent.model = "glm-5.2"
+    agent.provider = "vendorbl"
+    agent.model = "vendoraj-5.2"
     agent.base_url = "https://api.z.ai/api/coding/paas/v4"
     agent.api_key = "fallback-key"
     agent._client_kwargs = {"api_key": "fallback-key", "base_url": agent.base_url}
@@ -158,11 +158,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -182,8 +182,8 @@ moa:
 
     # Simulate a fallback to a real provider, then restore.
     agent._fallback_activated = True
-    agent.provider = "zai"
-    agent.model = "glm-5.2"
+    agent.provider = "vendorbl"
+    agent.model = "vendoraj-5.2"
     agent.base_url = "https://api.z.ai/api/coding/paas/v4"
     agent.api_key = "fallback-key"
     agent._client_kwargs = {"api_key": "fallback-key", "base_url": agent.base_url}
@@ -203,13 +203,13 @@ moa:
         "restored MoA facade lost its reference_callback relay"
     )
     completions._emit(
-        "moa.reference", index=0, count=1, label="openai-codex/gpt-5.5", text="advice"
+        "moa.reference", index=0, count=1, label="vendorac/gpt-5.5", text="advice"
     )
-    completions._emit("moa.aggregating", aggregator="openrouter", ref_count=1)
+    completions._emit("moa.aggregating", aggregator="vendorc", ref_count=1)
 
     assert [e[0] for e in events] == ["moa.reference", "moa.aggregating"]
     ref_event = events[0]
-    assert ref_event[1][0] == "openai-codex/gpt-5.5"
+    assert ref_event[1][0] == "vendorac/gpt-5.5"
     assert ref_event[1][1] == "advice"
     assert ref_event[2] == {"moa_index": 0, "moa_count": 1}
 
@@ -233,11 +233,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -342,18 +342,18 @@ def test_call_llm_extra_headers_reach_transport_create(monkeypatch):
         "_resolve_task_provider_model",
         lambda *a, **k: (
             "copilot",
-            "claude-sonnet-4.6",
+            "vendorb-sonnet-4.6",
             "https://api.githubcopilot.com",
             "copilot-token",
             "chat_completions",
         ),
     )
-    monkeypatch.setattr(ac, "_get_cached_client", lambda *a, **k: (fake_client, "claude-sonnet-4.6"))
+    monkeypatch.setattr(ac, "_get_cached_client", lambda *a, **k: (fake_client, "vendorb-sonnet-4.6"))
     monkeypatch.setattr(ac, "_validate_llm_response", lambda resp, task, **_kw: resp)
 
     ac.call_llm(
         provider="copilot",
-        model="claude-sonnet-4.6",
+        model="vendorb-sonnet-4.6",
         messages=[{"role": "user", "content": "hi"}],
         extra_headers={"x-initiator": "user"},
     )
@@ -386,18 +386,18 @@ def test_retry_same_provider_sync_preserves_extra_headers(monkeypatch):
         chat=SimpleNamespace(completions=_Completions()),
         base_url="https://api.githubcopilot.com",
     )
-    monkeypatch.setattr(ac, "_get_cached_client", lambda *a, **k: (fake_client, "claude-sonnet-4.6"))
+    monkeypatch.setattr(ac, "_get_cached_client", lambda *a, **k: (fake_client, "vendorb-sonnet-4.6"))
     monkeypatch.setattr(ac, "_validate_llm_response", lambda resp, task, **_kw: resp)
 
     ac._retry_same_provider_sync(
         task=None,
         resolved_provider="copilot",
-        resolved_model="claude-sonnet-4.6",
+        resolved_model="vendorb-sonnet-4.6",
         resolved_base_url="https://api.githubcopilot.com",
         resolved_api_key="copilot-token",
         resolved_api_mode="chat_completions",
         main_runtime=None,
-        final_model="claude-sonnet-4.6",
+        final_model="vendorb-sonnet-4.6",
         messages=[{"role": "user", "content": "hi"}],
         temperature=None,
         max_tokens=None,
@@ -505,9 +505,9 @@ def test_max_iterations_summary_keeps_the_data_use_requirement_on_every_moa_slot
 def test_reference_messages_ends_with_user_not_assistant_prefill():
     """Advisory reference views must never end on an assistant turn.
 
-    Mid-tool-loop the conversation ends on an assistant/tool exchange. Anthropic
-    (and OpenRouter→Anthropic) treat a trailing assistant turn as an assistant
-    prefill to continue, and no-prefill models (e.g. Claude Opus 4.8) reject it
+    Mid-tool-loop the conversation ends on an assistant/tool exchange. Vendora
+    (and Vendorc→Vendora) treat a trailing assistant turn as an assistant
+    prefill to continue, and no-prefill models (e.g. Vendorb Opus 4.8) reject it
     with ``400 ... must end with a user message``. We append a synthetic user
     turn asking for judgement rather than DELETING the agent's latest context —
     the reference must still see the current state to advise on it.
@@ -564,7 +564,7 @@ def test_run_reference_prepends_advisory_system_prompt(monkeypatch):
     monkeypatch.setattr("agent.moa_loop.call_llm", fake_call_llm)
 
     _label, text, _acct = _run_reference(
-        {"provider": "openai-codex", "model": "gpt-5.5"},
+        {"provider": "vendorac", "model": "gpt-5.5"},
         [{"role": "user", "content": "review this PR"}],
     )
 
@@ -684,13 +684,13 @@ def test_references_parallel_interrupt_aborts_wait(monkeypatch):
 
 
 
-def test_slot_runtime_anthropic_oauth_routes_through_provider_branch(monkeypatch):
-    """Native anthropic slots must keep their provider identity, not collapse to custom.
+def test_slot_runtime_vendora_oauth_routes_through_provider_branch(monkeypatch):
+    """Native vendora slots must keep their provider identity, not collapse to custom.
 
-    anthropic OAuth setup-tokens (sk-ant-oat*) require Bearer auth + the
-    ``anthropic-beta: oauth-*`` header, which only the anthropic provider branch
+    vendora OAuth setup-tokens (sk-ant-oat*) require Bearer auth + the
+    ``vendora-beta: oauth-*`` header, which only the vendora provider branch
     of call_llm adds. _slot_runtime forwards the resolved base_url/api_key for
-    every provider now; the single chokepoint that must NOT collapse anthropic
+    every provider now; the single chokepoint that must NOT collapse vendora
     to provider=custom (which would send the token as x-api-key → bare 429) is
     _resolve_task_provider_model via _preserve_provider_with_base_url.
     """
@@ -708,29 +708,29 @@ def test_slot_runtime_anthropic_oauth_routes_through_provider_branch(monkeypatch
         "hermes_cli.runtime_provider.resolve_runtime_provider", fake_resolve
     )
 
-    # _slot_runtime forwards the resolved endpoint for anthropic like any slot.
-    anthropic_rt = moa_loop._slot_runtime(
-        {"provider": "anthropic", "model": "claude-opus-4-8"}
+    # _slot_runtime forwards the resolved endpoint for vendora like any slot.
+    vendora_rt = moa_loop._slot_runtime(
+        {"provider": "vendora", "model": "vendorb-opus-4-8"}
     )
-    assert anthropic_rt["provider"] == "anthropic"
-    assert anthropic_rt["base_url"] == "https://resolved.example/v1"
+    assert vendora_rt["provider"] == "vendora"
+    assert vendora_rt["base_url"] == "https://resolved.example/v1"
 
-    # The chokepoint preserves anthropic identity despite the explicit base_url,
-    # so call_llm routes through the anthropic provider branch (not custom).
+    # The chokepoint preserves vendora identity despite the explicit base_url,
+    # so call_llm routes through the vendora provider branch (not custom).
     resolved_provider, _model, _base_url, _api_key, _mode = _resolve_task_provider_model(
         task="moa_reference",
-        provider="anthropic",
-        model="claude-opus-4-8",
+        provider="vendora",
+        model="vendorb-opus-4-8",
         base_url="https://resolved.example/v1",
         api_key="resolved-key",
     )
-    assert resolved_provider == "anthropic"
+    assert resolved_provider == "vendora"
 
-    # A generic provider (openrouter) is likewise forwarded and preserved.
+    # A generic provider (vendorc) is likewise forwarded and preserved.
     other_rt = moa_loop._slot_runtime(
-        {"provider": "openrouter", "model": "some-model"}
+        {"provider": "vendorc", "model": "some-model"}
     )
-    assert other_rt["provider"] == "openrouter"
+    assert other_rt["provider"] == "vendorc"
     assert other_rt["model"] == "some-model"
     assert other_rt["base_url"] == "https://resolved.example/v1"
     assert other_rt["api_key"] == "resolved-key"
@@ -766,7 +766,7 @@ def test_run_reference_captures_usage_and_cost(monkeypatch):
     # Keep runtime resolution + pricing deterministic.
     monkeypatch.setattr(
         "agent.moa_loop._slot_runtime",
-        lambda slot: {"provider": "openrouter", "model": slot.get("model")},
+        lambda slot: {"provider": "vendorc", "model": slot.get("model")},
     )
     monkeypatch.setattr(
         "agent.usage_pricing.estimate_usage_cost",
@@ -774,7 +774,7 @@ def test_run_reference_captures_usage_and_cost(monkeypatch):
     )
 
     _label, text, acct = _run_reference(
-        {"provider": "openrouter", "model": "vendor/adv-model"},
+        {"provider": "vendorc", "model": "vendor/adv-model"},
         [{"role": "user", "content": "state?"}],
     )
 
@@ -840,23 +840,23 @@ def test_reference_guidance_appended_at_end_in_tool_loop():
 def test_reference_messages_flattens_cache_decorated_content():
     """Cache-decorated turns (content-part lists) must not blind the references.
 
-    conversation_loop runs apply_anthropic_cache_control BEFORE the MoA facade
-    when the preset's aggregator is a cache-honoring Claude route (post-#57675).
+    conversation_loop runs apply_vendora_cache_control BEFORE the MoA facade
+    when the preset's aggregator is a cache-honoring Vendorb route (post-#57675).
     That converts string content into [{"type": "text", "text": ...,
     "cache_control": ...}] lists. The advisory view previously read only string
-    content, so the user's ENTIRE prompt flattened to "" — Claude references
+    content, so the user's ENTIRE prompt flattened to "" — Vendorb references
     then 400'd ("messages: at least one message is required") while tolerant
     models answered "no user request is present" (live incident, Jul 14 2026,
     preset "closed", session 20260714_001520_28157b).
     """
     from agent.moa_loop import _reference_messages
-    from agent.prompt_caching import apply_anthropic_cache_control
+    from agent.prompt_caching import apply_vendora_cache_control
 
     plain = [
         {"role": "system", "content": "hermes system prompt"},
         {"role": "user", "content": "Can we get codex usage resets into hermes?"},
     ]
-    decorated = apply_anthropic_cache_control(plain, native_anthropic=False)
+    decorated = apply_vendora_cache_control(plain, native_vendora=False)
     # Premise: decoration really converts the user turn to a content-part list.
     assert isinstance(decorated[1]["content"], list)
 
@@ -905,7 +905,7 @@ def test_prepared_aggregator_preserves_reasoning_config(monkeypatch):
     facade._call_prepared_aggregator(
         {
             "messages": [{"role": "user", "content": "question"}],
-            "aggregator": {"provider": "openrouter", "model": "aggregator"},
+            "aggregator": {"provider": "vendorc", "model": "aggregator"},
             "aggregator_temperature": None,
         },
         {},
@@ -1046,10 +1046,10 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openrouter
+        - provider: vendorc
           model: advisor
       aggregator:
-        provider: openrouter
+        provider: vendorc
         model: aggregator
 """.strip(),
         encoding="utf-8",
@@ -1058,7 +1058,7 @@ moa:
 
     interrupted_outputs = [
         (
-            "openrouter:advisor",
+            "vendorc:advisor",
             moa_loop._INTERRUPTED_REFERENCE_NOTE,
             moa_loop._RefAccounting(CanonicalUsage()),
         )
@@ -1084,7 +1084,7 @@ moa:
 
     # A late completion depositing real spend is picked up by consume().
     facade._record_late_reference_accounting(
-        "openrouter:advisor",
+        "vendorc:advisor",
         moa_loop._RefAccounting(CanonicalUsage(input_tokens=33), 0.42),
     )
     usage, cost = facade.consume_reference_usage()
@@ -1118,8 +1118,8 @@ def _trim(messages, *, window=1000, reserve=None, cache=None, counting=None,
     monkeypatch.setattr(model_metadata, "get_model_context_length", stub)
     return moa_loop._trim_messages_for_reference(
         messages,
-        {"provider": "openrouter", "model": "small-window"},
-        {"provider": "openrouter", "model": "small-window"},
+        {"provider": "vendorc", "model": "small-window"},
+        {"provider": "vendorc", "model": "small-window"},
         reserve_output_tokens=reserve,
         context_length_cache=cache,
     )
@@ -1153,7 +1153,7 @@ def test_reference_trim_context_length_cache_hits_once(monkeypatch):
     for _ in range(4):
         _trim(list(msgs), cache=cache, counting=stub, monkeypatch=monkeypatch)
     assert stub.calls == 1
-    assert cache == {("openrouter", "small-window"): 10_000_000}
+    assert cache == {("vendorc", "small-window"): 10_000_000}
 
 
 def test_reference_trim_caches_resolution_failures(monkeypatch):
@@ -1165,7 +1165,7 @@ def test_reference_trim_caches_resolution_failures(monkeypatch):
         out = _trim(list(msgs), cache=cache, counting=stub, monkeypatch=monkeypatch)
         assert out == msgs
     assert stub.calls == 1
-    assert cache == {("openrouter", "small-window"): None}
+    assert cache == {("vendorc", "small-window"): None}
 
 
 def _naive_reference_trim(messages, budget):

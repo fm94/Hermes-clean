@@ -105,19 +105,19 @@ def test_utf8_bom_plus_invalid_utf8_preserves_first_key(tmp_path, monkeypatch):
     env_file = home / ".env"
     # BOM + valid first key + latin-1 é (0xE9) in a later value.
     env_file.write_bytes(
-        b"\xef\xbb\xbfANTHROPIC_API_KEY=sk-test-123\nBAD=caf\xe9\n"
+        b"\xef\xbb\xbfVENDORA_API_KEY=sk-test-123\nBAD=caf\xe9\n"
     )
 
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORA_API_KEY", raising=False)
     monkeypatch.delenv("BAD", raising=False)
-    monkeypatch.delenv("\ufeffANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("\ufeffVENDORA_API_KEY", raising=False)
 
     loaded = load_hermes_dotenv(hermes_home=home)
 
     assert loaded == [env_file]
-    assert os.getenv("ANTHROPIC_API_KEY") == "sk-test-123"
+    assert os.getenv("VENDORA_API_KEY") == "sk-test-123"
     assert os.getenv("BAD") == "café"
-    assert os.environ.get("\ufeffANTHROPIC_API_KEY") is None
+    assert os.environ.get("\ufeffVENDORA_API_KEY") is None
 
 
 def test_latin1_fallback_stream_honors_override(tmp_path, monkeypatch):
@@ -340,7 +340,7 @@ def test_known_keys_absent_from_user_env_are_cleared(tmp_path, monkeypatch):
     # Inherited known keys from parent process / other profile
     monkeypatch.setenv("OPENAI_BASE_URL", "https://stale.example/v1")
     monkeypatch.setenv("HERMES_ACP_AUTH_METHOD", "cursor_login")
-    monkeypatch.setenv("COPILOT_CLI_PATH", "/usr/bin/claude-code")
+    monkeypatch.setenv("COPILOT_CLI_PATH", "/usr/bin/vendorb-code")
     # Unrelated shell var must NOT be touched
     monkeypatch.setenv("MY_SHELL_ONLY_VAR", "keep-me")
 
@@ -404,14 +404,14 @@ def test_known_key_explicitly_set_in_user_env_is_kept(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
     (home / ".env").write_text(
-        "HERMES_ACP_AUTH_METHOD=claude_code_cli\n", encoding="utf-8"
+        "HERMES_ACP_AUTH_METHOD=vendorb_code_cli\n", encoding="utf-8"
     )
 
     monkeypatch.setenv("HERMES_ACP_AUTH_METHOD", "cursor_login")
 
     load_hermes_dotenv(hermes_home=home)
 
-    assert os.getenv("HERMES_ACP_AUTH_METHOD") == "claude_code_cli"
+    assert os.getenv("HERMES_ACP_AUTH_METHOD") == "vendorb_code_cli"
 
 
 def test_export_prefixed_known_key_in_user_env_is_kept(tmp_path, monkeypatch):
@@ -423,11 +423,11 @@ def test_export_prefixed_known_key_in_user_env_is_kept(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
     (home / ".env").write_text(
-        "export HERMES_ACP_AUTH_METHOD=claude_code_cli\n", encoding="utf-8"
+        "export HERMES_ACP_AUTH_METHOD=vendorb_code_cli\n", encoding="utf-8"
     )
     monkeypatch.setenv("HERMES_ACP_AUTH_METHOD", "cursor_login")
     load_hermes_dotenv(hermes_home=home)
-    assert os.getenv("HERMES_ACP_AUTH_METHOD") == "claude_code_cli"
+    assert os.getenv("HERMES_ACP_AUTH_METHOD") == "vendorb_code_cli"
 
 
 def test_shell_exported_credentials_survive_cleanup(tmp_path, monkeypatch):
@@ -446,7 +446,7 @@ def test_shell_exported_credentials_survive_cleanup(tmp_path, monkeypatch):
     (home / ".env").write_text("SOME_OTHER_KEY=x\n", encoding="utf-8")
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-from-shell")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-from-shell")
+    monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-from-shell")
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "12345:token-from-shell")
     # A profile-managed routing key inherited alongside them IS cleared.
     monkeypatch.setenv("HERMES_ACP_AUTH_METHOD", "cursor_login")
@@ -454,7 +454,7 @@ def test_shell_exported_credentials_survive_cleanup(tmp_path, monkeypatch):
     load_hermes_dotenv(hermes_home=home)
 
     assert os.getenv("OPENAI_API_KEY") == "sk-from-shell"
-    assert os.getenv("ANTHROPIC_API_KEY") == "sk-ant-from-shell"
+    assert os.getenv("VENDORA_API_KEY") == "sk-ant-from-shell"
     assert os.getenv("TELEGRAM_BOT_TOKEN") == "12345:token-from-shell"
     assert "HERMES_ACP_AUTH_METHOD" not in os.environ
 

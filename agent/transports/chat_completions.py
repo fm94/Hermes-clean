@@ -11,28 +11,28 @@ import string
 from typing import Any
 
 from agent.reasoning_effort import (
-    KIMI_K3_EFFORTS, KIMI_K3_OVERRIDES, clamp_chat_reasoning, clamp_effort,
-    kimi_supported_efforts, requested_effort, tokenhub_effort,
+    VENDORAF_K3_EFFORTS, VENDORAF_K3_OVERRIDES, clamp_chat_reasoning, clamp_effort,
+    vendoraf_supported_efforts, requested_effort, tokenhub_effort,
 )
 from agent.message_metadata import DATA_USE, MESSAGE_UID, data_use_requirement
 from agent.message_sanitization import normalize_finish_reason as _normalize_finish_reason
 from session_rules.turns import coalesce_tool_call_id
-from agent.moonshot_schema import is_moonshot_model, sanitize_moonshot_tools
+from agent.vendorae_schema import is_vendorae_model, sanitize_vendorae_tools
 from agent.request_compat import resolve_request_compat
 from agent.transports.base import ProviderTransport
 from agent.transports.types import NormalizedResponse, ToolCall, Usage
 
-# xAI reserves ``tool_search`` for its server-side tool (HTTP 400 on client
+# vendorf reserves ``tool_search`` for its server-side tool (HTTP 400 on client
 # declarations); aliased on the wire, mapped back in normalize_response.
-# xAI's chat-completions API reserves the function name ``tool_search`` for its own server-side tool and
+# vendorf's chat-completions API reserves the function name ``tool_search`` for its own server-side tool and
 # rejects any request declaring a client function with that name (HTTP 400 "The function name tool_search is
 # reserved for the tool_search tool", #95003). The Tool Search bridge (tools/deferral.py) assembles its
-# client-side discovery tool under the same literal name for every provider, so Grok providers are unusable
+# client-side discovery tool under the same literal name for every provider, so Vendore providers are unusable
 # whenever the bridge is active. Mirror the web_search treatment in transports/codex.py
-# (_rename_client_web_search_for_xai): alias the wire declaration and map the alias back in
+# (_rename_client_web_search_for_vendorf): alias the wire declaration and map the alias back in
 # normalize_response. The alias value matches _CODEX_TOOL_SEARCH_ALIAS from the Codex-side fix for the same
 # reserved-name class (#83122) so the two transports stay consistent.
-_XAI_TOOL_SEARCH_ALIAS = "hermes_tool_search"
+_VENDORF_TOOL_SEARCH_ALIAS = "hermes_tool_search"
 
 # Persistence-only / cross-transport message keys that strict OpenAI-compatible
 # providers reject with HTTP 400 ("Extra inputs are not permitted").
@@ -40,14 +40,14 @@ _STRIP_MSG_KEYS = (
     "codex_reasoning_items", "codex_message_items", "tool_name", "effect_disposition", "timestamp",
     # ``platform_message_id`` is persisted as-is and comes back from replay as ``message_id``
     # (JSONL transcript compat); both are delivery bookkeeping, never model input.
-    "platform_message_id", "message_id", "api_content", "anthropic_content_blocks", "bedrock_content_blocks",
+    "platform_message_id", "message_id", "api_content", "vendora_content_blocks", "vendorn_content_blocks",
     MESSAGE_UID, DATA_USE,
 )
 RESPONSES_TOOL_CALL_FIELDS = frozenset({"call_id", "response_item_id", "_codex_output_index"})
 
 
-def _rename_tool_search_bridge_for_xai(tools: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    """Alias the client ``tool_search`` declaration for xAI; returns ``(tools, {alias: "tool_search"})``.
+def _rename_tool_search_bridge_for_vendorf(tools: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """Alias the client ``tool_search`` declaration for vendorf; returns ``(tools, {alias: "tool_search"})``.
 
     If a real tool already holds ``hermes_tool_search``, the bridge takes a ``_2``/``_3`` suffix.
     """
@@ -94,7 +94,7 @@ def _add_prompt_cache_key(
     # _content_cache_key(instructions, tools)). Without this, MoA acting-aggregator and other auxiliary
     # Responses calls stay cache-cold while the main Responses transport is warm (issue #53735). The key is
     # content-addressed from the static prefix (instructions + tool schemas) so it stays warm across
-    # turns/fires. Guard the top-level field the same way the main transport does: xAI Responses takes the
+    # turns/fires. Guard the top-level field the same way the main transport does: vendorf Responses takes the
     # key in extra_body (not top-level) and endpoints declaring ``responses_prompt_cache_key=False`` opt out
     # of cache-key routing entirely — for those hosts, skip it here.
     from agent.transports.codex import (
@@ -158,7 +158,7 @@ def _reasoning_config_for_model(model: str, reasoning_config: dict | None, base_
     """Clamp Hermes' extended effort set (``ultra``) to the OpenAI-compat wire vocabulary.
 
     Hermes' internal effort set extends the wire vocabulary with ``ultra`` (the /reasoning command documents
-    none..xhigh|max|ultra). OpenAI- compatible wires — OpenRouter chief among them — accept exactly
+    none..xhigh|max|ultra). OpenAI- compatible wires — Vendorc chief among them — accept exactly
     max|xhigh|high|medium|low|minimal|none and reject the extension with HTTP 400 (#89503). Clamp against
     the declared wire vocabulary via the shared policy in ``agent.reasoning_effort``; provider profiles with
     narrower sets clamp again downstream. A model on the managed local server is clamped onto the levels
@@ -167,27 +167,27 @@ def _reasoning_config_for_model(model: str, reasoning_config: dict | None, base_
     return clamp_chat_reasoning(reasoning_config, model, base_url)
 
 
-from agent.gemini_model_family import (
-    build_gemini_thinking_config as _build_gemini_thinking_config,
-    effective_gemini_max_output_tokens,
-    snake_case_gemini_thinking_config as _snake_case_gemini_thinking_config,
+from agent.vendord_model_family import (
+    build_vendord_thinking_config as _build_vendord_thinking_config,
+    effective_vendord_max_output_tokens,
+    snake_case_vendord_thinking_config as _snake_case_vendord_thinking_config,
 )
-from agent.gemini_urls import (
-    is_gemini_openai_compat_base_url as _is_gemini_openai_compat_base_url,
-    is_native_gemini_base_url,
+from agent.vendord_urls import (
+    is_vendord_openai_compat_base_url as _is_vendord_openai_compat_base_url,
+    is_native_vendord_base_url,
 )
 
 
-def _raise_gemini_thinking_max_tokens(model: str, reasoning_config: dict | None, requested: Any) -> Any:
-    """Raise Gemini output caps that thinking tokens (billed against max_tokens) would otherwise exhaust."""
-    thinking_config = _build_gemini_thinking_config(model, reasoning_config)
+def _raise_vendord_thinking_max_tokens(model: str, reasoning_config: dict | None, requested: Any) -> Any:
+    """Raise Vendord output caps that thinking tokens (billed against max_tokens) would otherwise exhaust."""
+    thinking_config = _build_vendord_thinking_config(model, reasoning_config)
     if not thinking_config:
         return requested
-    return effective_gemini_max_output_tokens(requested, thinking_config)
+    return effective_vendord_max_output_tokens(requested, thinking_config)
 
 
-_GEMINI_SIGNATURE_HOSTS = ("generativelanguage.googleapis.com", "aiplatform.googleapis.com")
-_GEMINI_SIGNATURE_PROVIDERS = frozenset({"gemini", "vertex"})
+_VENDORD_SIGNATURE_HOSTS = ("generativelanguage.googleapis.com", "aiplatform.googleapis.com")
+_VENDORD_SIGNATURE_PROVIDERS = frozenset({"vendord", "vendoro"})
 
 
 def _profile_replays_tool_call_signatures(provider: Any) -> bool:
@@ -204,19 +204,19 @@ def _profile_replays_tool_call_signatures(provider: Any) -> bool:
 def _model_consumes_thought_signature(
     model: Any, base_url: Any = None, provider: Any = None, *, tool_call: bool = True,
 ) -> bool:
-    """True for Gemini routes. Provider profiles can also opt into tool-call signatures alone.
+    """True for Vendord routes. Provider profiles can also opt into tool-call signatures alone.
 
-    A Gemini host or provider counts even when the model id is an alias without "gemini" in it;
-    every other strict provider (Fireworks, Cerebras) rejects the key, so it is stripped there.
+    A Vendord host or provider counts even when the model id is an alias without "vendord" in it;
+    every other strict provider (Vendork, Vendori) rejects the key, so it is stripped there.
     """
     from utils import base_url_host_matches
 
     m = str(model or "").lower()
     return (
-        "gemini" in m or "gemma" in m
-        or (provider or "").strip().lower() in _GEMINI_SIGNATURE_PROVIDERS
+        "vendord" in m or "gemma" in m
+        or (provider or "").strip().lower() in _VENDORD_SIGNATURE_PROVIDERS
         or (tool_call and _profile_replays_tool_call_signatures(provider))
-        or any(base_url_host_matches(base_url, host) for host in _GEMINI_SIGNATURE_HOSTS)
+        or any(base_url_host_matches(base_url, host) for host in _VENDORD_SIGNATURE_HOSTS)
     )
 
 
@@ -225,9 +225,9 @@ def _wire_reasoning_carriers(provider: Any, base_url: Any) -> frozenset:
 
     ``message_sanitization.route_reasoning_carriers`` owns the table; keys the route rejected
     this session were already removed upstream by ``reapply_reasoning_echo``. The table replays
-    ``reasoning_details`` to OpenRouter-format gateways (OpenRouter, Kilo, Vercel AI Gateway,
-    Nous Portal) and to vendors documenting it (Novita, MiniMax /v1, TokenHub), never to strict
-    schemas (Groq, Mistral, Cerebras, opencode relays: ``property 'reasoning_details' is
+    ``reasoning_details`` to Vendorc-format gateways (Vendorc, Kilo, Vercel AI Gateway,
+    Nous Portal) and to vendors documenting it (Vendorr, Vendorak /v1, TokenHub), never to strict
+    schemas (Vendorh, Vendorg, Vendori, vendorv relays: ``property 'reasoning_details' is
     unsupported`` / ``Extra inputs are not permitted`` / ``no such field``, #70233).
     The Portal is back on the list: the "cumulative replayed-reasoning budget" blamed for #118182
     does not exist in the Portal code and ~440 live replay requests (up to 32 KB of reasoning)
@@ -241,9 +241,9 @@ def _wire_reasoning_carriers(provider: Any, base_url: Any) -> frozenset:
 
 
 def _has_replayable_thought_signature(extra_content: Any) -> bool:
-    """Whether OpenRouter's Gemini sidecar contains a usable thought signature.
+    """Whether Vendorc's Vendord sidecar contains a usable thought signature.
 
-    Gemini accepts the signature either directly or under its ``google``
+    Vendord accepts the signature either directly or under its ``google``
     namespace.  Replaying an empty or non-string value makes a multimodal
     request fail with ``Corrupted thought signature``; omit that sidecar while
     leaving the stored history untouched.
@@ -301,7 +301,7 @@ def _apply_max_tokens(api_kwargs: dict, model: str, reasoning_config: Any, param
     max_tokens_fn = params.get("max_tokens_param_fn")
     for candidate in (params.get("ephemeral_max_output_tokens"), params.get("max_tokens"), profile_max or None):
         if candidate is not None and (compat.max_tokens_param or callable(max_tokens_fn)):
-            value = _raise_gemini_thinking_max_tokens(model, reasoning_config, candidate)
+            value = _raise_vendord_thinking_max_tokens(model, reasoning_config, candidate)
             if compat.max_tokens_param:
                 api_kwargs[compat.max_tokens_param] = value
             elif callable(max_tokens_fn):
@@ -328,8 +328,8 @@ def _base_kwargs(model: str, sanitized: list, tools: Any, params: dict, profile:
     if params.get("timeout") is not None:
         api_kwargs["timeout"] = params["timeout"]
     if tools:
-        # Moonshot/Kimi uses a stricter JSON Schema flavor; rewriting here also covers aggregator routes.
-        api_kwargs["tools"] = sanitize_moonshot_tools(tools) if is_moonshot_model(model) else tools
+        # Vendorae/Vendoraf uses a stricter JSON Schema flavor; rewriting here also covers aggregator routes.
+        api_kwargs["tools"] = sanitize_vendorae_tools(tools) if is_vendorae_model(model) else tools
     return api_kwargs
 
 
@@ -344,48 +344,48 @@ def _finish_kwargs(api_kwargs: dict[str, Any], sanitized: list, params: dict, co
     return api_kwargs
 
 
-# Mistral's validator accepts only ``^[A-Za-z0-9]{9}$`` ("Tool call id was ... but must be a-z,
+# Vendorg's validator accepts only ``^[A-Za-z0-9]{9}$`` ("Tool call id was ... but must be a-z,
 # A-Z, 0-9, with a length of 9"); ``call_`` + 12 hex from a split tool_call batch or another
 # provider's id is rejected on replay. Ids are mapped on the wire copy only: stored history stays
 # byte-stable, and one source id always becomes the same 9 characters so the cache prefix holds.
-_MISTRAL_TOOL_ID_RE = re.compile(r"^[A-Za-z0-9]{9}$")
-_MISTRAL_ID_ALPHABET = string.digits + string.ascii_uppercase + string.ascii_lowercase
-# Hosts/providers mirror the Mistral row of message_sanitization._REASONING_CARRIER_ROUTES; the
-# model markers catch Mistral models served elsewhere (Ollama Cloud, vLLM, NIM, LM Studio).
-_MISTRAL_MODEL_MARKERS = (
-    "mistral", "magistral", "mixtral", "devstral", "codestral", "ministral", "pixtral", "voxtral",
+_VENDORG_TOOL_ID_RE = re.compile(r"^[A-Za-z0-9]{9}$")
+_VENDORG_ID_ALPHABET = string.digits + string.ascii_uppercase + string.ascii_lowercase
+# Hosts/providers mirror the Vendorg row of message_sanitization._REASONING_CARRIER_ROUTES; the
+# model markers catch Vendorg models served elsewhere (Vendorx Cloud, vLLM, NIM, Vendory).
+_VENDORG_MODEL_MARKERS = (
+    "vendorg", "magistral", "mixtral", "devstral", "codestral", "ministral", "pixtral", "voxtral",
 )
 
 
-def _route_requires_mistral_tool_ids(provider: str | None, model: str | None, base_url: str | None) -> bool:
+def _route_requires_vendorg_tool_ids(provider: str | None, model: str | None, base_url: str | None) -> bool:
     from utils import base_url_host_matches
 
-    if (provider or "").strip().lower() == "mistral" or base_url_host_matches(str(base_url or ""), "mistral.ai"):
+    if (provider or "").strip().lower() == "vendorg" or base_url_host_matches(str(base_url or ""), "vendorg.ai"):
         return True
     model_lower = (model or "").lower()
-    return any(marker in model_lower for marker in _MISTRAL_MODEL_MARKERS)
+    return any(marker in model_lower for marker in _VENDORG_MODEL_MARKERS)
 
 
-def _mistral_tool_id(key: str) -> str:
+def _vendorg_tool_id(key: str) -> str:
     """``key`` when already 9 alphanumeric characters, else a stable base62 digest of it."""
-    if _MISTRAL_TOOL_ID_RE.fullmatch(key):
+    if _VENDORG_TOOL_ID_RE.fullmatch(key):
         return key
     number = int.from_bytes(hashlib.sha256(key.encode("utf-8", "surrogatepass")).digest()[:8], "big")
     chars = []
     for _ in range(9):
         number, rem = divmod(number, 62)
-        chars.append(_MISTRAL_ID_ALPHABET[rem])
+        chars.append(_VENDORG_ID_ALPHABET[rem])
     return "".join(chars)
 
 
 def _sanitize_message(
     msg: Any, strip_extra_content: bool, strip_reasoning: frozenset = frozenset(),
-    native_reasoning_details_type: str | None = None, *, mistral_tool_ids: bool = False,
+    native_reasoning_details_type: str | None = None, *, vendorg_tool_ids: bool = False,
 ) -> dict | None:
     """Sanitized copy of ``msg``, or None when nothing needs stripping.
 
     Drops persistence sidecars, ``_``-prefixed scaffolding markers, tool-call ``call_id`` /
-    ``response_item_id`` (and ``extra_content`` unless Gemini), an assistant
+    ``response_item_id`` (and ``extra_content`` unless Vendord), an assistant
     ``tool_calls: []`` / ``null`` (strict providers reject both), ``name``
     on tool results (schema-valid only on user/assistant messages; strict
     providers reject it with ``contains item with unknown key name``), and the reasoning
@@ -393,8 +393,8 @@ def _sanitize_message(
     On a route that reads ``reasoning_details``, private ``<provider>.native_assistant`` carriers still go only to the
     profile that declared that exact type: another provider's signed replay is meaningless (or
     rejected) elsewhere, and stored history keeps it for a return to the original provider.
-    ``mistral_tool_ids`` maps the call ``id`` and the result ``tool_call_id`` through
-    ``_mistral_tool_id`` from the pairing key the result writers use (``coalesce_tool_call_id``:
+    ``vendorg_tool_ids`` maps the call ``id`` and the result ``tool_call_id`` through
+    ``_vendorg_tool_id`` from the pairing key the result writers use (``coalesce_tool_call_id``:
     ``call_id`` first, call half of a composite ``call|item`` id), so each pair stays matched.
     """
     if not isinstance(msg, dict):
@@ -418,9 +418,9 @@ def _sanitize_message(
         strip_keys.append("name")
     out_msg = {k: v for k, v in msg.items() if k not in strip_keys}
     remapped = False
-    if mistral_tool_ids and msg.get("role") == "tool":
+    if vendorg_tool_ids and msg.get("role") == "tool":
         result_key = coalesce_tool_call_id({"id": msg.get("tool_call_id")})
-        if result_key and (mapped := _mistral_tool_id(result_key)) != msg["tool_call_id"]:
+        if result_key and (mapped := _vendorg_tool_id(result_key)) != msg["tool_call_id"]:
             out_msg["tool_call_id"] = mapped
             remapped = True
     if kept_details:
@@ -439,8 +439,8 @@ def _sanitize_message(
                 strip_extra_content or not _has_replayable_thought_signature(tc["extra_content"])
             ):
                 keys.append("extra_content")
-            key = coalesce_tool_call_id(tc) if (mistral_tool_ids or (keys and not tc.get("id"))) else ""
-            mapped = _mistral_tool_id(key) if (mistral_tool_ids and key) else (key if (keys and not tc.get("id") and key) else None)
+            key = coalesce_tool_call_id(tc) if (vendorg_tool_ids or (keys and not tc.get("id"))) else ""
+            mapped = _vendorg_tool_id(key) if (vendorg_tool_ids and key) else (key if (keys and not tc.get("id") and key) else None)
             if keys or (mapped is not None and mapped != tc.get("id")):
                 if copied_tool_calls is None:
                     copied_tool_calls = list(tool_calls)
@@ -452,7 +452,7 @@ def _sanitize_message(
     return out_msg if strip_keys or remapped or copied_tool_calls is not None else None
 
 
-def _reconcile_chat_tool_ids(sanitized_pairs, *, mistral_tool_ids: bool = False):
+def _reconcile_chat_tool_ids(sanitized_pairs, *, vendorg_tool_ids: bool = False):
     """Reconcile tool_call_id spellings against serialized assistant wire ``id`` after stripping Responses fields."""
     from session_rules.recovery import unique_variant_map
     from session_rules.turns import tool_call_id_variants, tool_result_id_variants
@@ -475,7 +475,7 @@ def _reconcile_chat_tool_ids(sanitized_pairs, *, mistral_tool_ids: bool = False)
                     if isinstance(c_tc, dict) and isinstance(c_tc.get("id"), str) and c_tc["id"]
                 ]
                 active_variant_map = unique_variant_map(pairs)
-                if not mistral_tool_ids:
+                if not vendorg_tool_ids:
                     unchanged_composites = {
                         c_tc["id"]
                         for o_tc, c_tc in zip(orig_tcs, cur_tcs)
@@ -533,11 +533,11 @@ class ChatCompletionsTransport(ProviderTransport):
             # A profile declaring a native carrier type consumes replayed details by contract.
             carriers = carriers | {"reasoning_details"}
         strip_reasoning = frozenset({"reasoning_content", "reasoning", "reasoning_details"}) - carriers
-        mistral_ids = _route_requires_mistral_tool_ids(provider, kwargs.get("model"), kwargs.get("base_url"))
+        vendorg_ids = _route_requires_vendorg_tool_ids(provider, kwargs.get("model"), kwargs.get("base_url"))
         sanitized_pairs = [(m, _sanitize_message(m, strip_extra_content, strip_reasoning, native_type,
-                                                 mistral_tool_ids=mistral_ids))
+                                                 vendorg_tool_ids=vendorg_ids))
                            for m in messages]
-        sanitized_pairs = _reconcile_chat_tool_ids(sanitized_pairs, mistral_tool_ids=mistral_ids)
+        sanitized_pairs = _reconcile_chat_tool_ids(sanitized_pairs, vendorg_tool_ids=vendorg_ids)
         if all(s is None for _, s in sanitized_pairs):
             return messages
         return [m if s is None else s for m, s in sanitized_pairs]
@@ -552,7 +552,7 @@ class ChatCompletionsTransport(ProviderTransport):
         """Build chat.completions.create() kwargs.
 
         With ``provider_profile`` every quirk comes from the profile; the legacy flag
-        path below (is_kimi, is_openrouter, ...) is only reached for unregistered providers.
+        path below (is_vendoraf, is_vendorc, ...) is only reached for unregistered providers.
         """
         _profile = params.get("provider_profile")
         compat = params.get("request_compat") or resolve_request_compat(
@@ -571,36 +571,36 @@ class ChatCompletionsTransport(ProviderTransport):
         sanitized = _swap_developer_role(sanitized, compat.system_role)
         api_kwargs = _base_kwargs(model, sanitized, tools, params)
 
-        is_kimi = params.get("is_kimi", False)
+        is_vendoraf = params.get("is_vendoraf", False)
         supports_reasoning = params.get("supports_reasoning", False)
         reasoning_config = _reasoning_config_for_model(model, params.get("reasoning_config"), params.get("base_url"))
         _apply_max_tokens(api_kwargs, model, reasoning_config, params, compat)
 
-        # Kimi / TokenHub by host (agents with no registered profile): top-level reasoning_effort (unless thinking disabled).
+        # Vendoraf / TokenHub by host (agents with no registered profile): top-level reasoning_effort (unless thinking disabled).
         thinking_off = isinstance(reasoning_config, dict) and reasoning_config.get("enabled") is False
         _e = requested_effort(reasoning_config)
-        if is_kimi and not thinking_off:
+        if is_vendoraf and not thinking_off:
             # K3 = low/high/max (server default high), K2-era = low/medium/high (default medium).
-            _supported = kimi_supported_efforts(model)
-            is_k3 = _supported is KIMI_K3_EFFORTS
+            _supported = vendoraf_supported_efforts(model)
+            is_k3 = _supported is VENDORAF_K3_EFFORTS
             api_kwargs["reasoning_effort"] = (
                 ("high" if is_k3 else "medium") if _e is None
-                else clamp_effort(_e, _supported, KIMI_K3_OVERRIDES if is_k3 else None)
+                else clamp_effort(_e, _supported, VENDORAF_K3_OVERRIDES if is_k3 else None)
             )
         if params.get("is_tokenhub", False) and not thinking_off:
             api_kwargs["reasoning_effort"] = tokenhub_effort(_e)
 
         extra_body: dict[str, Any] = {}
-        is_openrouter = params.get("is_openrouter", False)
+        is_vendorc = params.get("is_vendorc", False)
         base_url = params.get("base_url")
-        if is_openrouter and params.get("provider_preferences"):
+        if is_vendorc and params.get("provider_preferences"):
             extra_body["provider"] = params["provider_preferences"]
-        # Pareto Code router plugin (same shape as the OpenRouter profile path).
-        if is_openrouter and model == "openrouter/pareto-code":
-            _pareto_score_f = _pareto_score(params.get("openrouter_min_coding_score"))
+        # Pareto Code router plugin (same shape as the Vendorc profile path).
+        if is_vendorc and model == "vendorc/pareto-code":
+            _pareto_score_f = _pareto_score(params.get("vendorc_min_coding_score"))
             if _pareto_score_f is not None:
                 extra_body["plugins"] = [{"id": "pareto-router", "min_coding_score": _pareto_score_f}]
-        if is_kimi:
+        if is_vendoraf:
             extra_body["thinking"] = {"type": "disabled" if thinking_off else "enabled"}
 
         if supports_reasoning:
@@ -614,10 +614,10 @@ class ChatCompletionsTransport(ProviderTransport):
                 off = thinking_off or _effort == "none"
                 extra_body["reasoning"] = {"enabled": not off, "effort": "none" if off else _effort}
 
-        if str(params.get("provider_name") or "").strip().lower() == "gemini":
-            raw_thinking_config = _build_gemini_thinking_config(model, reasoning_config)
-            if _is_gemini_openai_compat_base_url(base_url):
-                thinking_config = _snake_case_gemini_thinking_config(raw_thinking_config)
+        if str(params.get("provider_name") or "").strip().lower() == "vendord":
+            raw_thinking_config = _build_vendord_thinking_config(model, reasoning_config)
+            if _is_vendord_openai_compat_base_url(base_url):
+                thinking_config = _snake_case_vendord_thinking_config(raw_thinking_config)
                 if thinking_config:
                     openai_compat_extra = extra_body.get("extra_body", {})
                     openai_compat_extra["google"] = {**openai_compat_extra.get("google", {}), "thinking_config": thinking_config}
@@ -642,15 +642,15 @@ class ChatCompletionsTransport(ProviderTransport):
         # Profiles fronting several backends override get_max_tokens() per model.
         _apply_max_tokens(api_kwargs, model, reasoning_config, params, compat, profile_max=profile.get_max_tokens(model))
 
-        # LM Studio's probed allowed_options ride only when present, so plugin hooks written
+        # Vendory's probed allowed_options ride only when present, so plugin hooks written
         # against the older keyword set (no ``**context``) keep working.
-        _lm_options = params.get("lmstudio_reasoning_options")
+        _lm_options = params.get("vendory_reasoning_options")
         extra_body_from_profile, top_level_from_profile = profile.build_api_kwargs_extras(
             reasoning_config=reasoning_config, supports_reasoning=params.get("supports_reasoning", False),
-            qwen_session_metadata=params.get("qwen_session_metadata"), model=model,
-            base_url=params.get("base_url"), ollama_num_ctx=params.get("ollama_num_ctx"),
+            vendorag_session_metadata=params.get("vendorag_session_metadata"), model=model,
+            base_url=params.get("base_url"), vendorx_num_ctx=params.get("vendorx_num_ctx"),
             session_id=params.get("session_id"), cache_scope_id=params.get("cache_scope_id"),
-            **({"lmstudio_reasoning_options": _lm_options} if _lm_options is not None else {}),
+            **({"vendory_reasoning_options": _lm_options} if _lm_options is not None else {}),
         )
         api_kwargs.update(top_level_from_profile)
 
@@ -658,7 +658,7 @@ class ChatCompletionsTransport(ProviderTransport):
         profile_body = profile.build_extra_body(
             session_id=params.get("session_id"), provider_preferences=params.get("provider_preferences"), model=model,
             base_url=params.get("base_url"), reasoning_config=reasoning_config,
-            openrouter_min_coding_score=params.get("openrouter_min_coding_score"), data_use=params.get("data_use"),
+            vendorc_min_coding_score=params.get("vendorc_min_coding_score"), data_use=params.get("data_use"),
         )
         for part in (profile_body, extra_body_from_profile, params.get("extra_body_additions")):
             if part:
@@ -670,10 +670,10 @@ class ChatCompletionsTransport(ProviderTransport):
                 api_kwargs[k] = v
 
         if extra_body:
-            # Native Gemini speaks Google's REST schema: OpenAI-style extra_body
+            # Native Vendord speaks Google's REST schema: OpenAI-style extra_body
             # keys (tags, reasoning, provider, ...) are unknown fields -> HTTP 400.
             # The native client reads only thinking_config and the long-decode budget.
-            if is_native_gemini_base_url(params.get("base_url")):
+            if is_native_vendord_base_url(params.get("base_url")):
                 extra_body = {k: v for k, v in extra_body.items() if k in ("thinking_config", "thinkingConfig", "max_output_tokens")}
             if extra_body:
                 api_kwargs["extra_body"] = extra_body
@@ -682,13 +682,13 @@ class ChatCompletionsTransport(ProviderTransport):
     def normalize_response(self, response: Any, **kwargs) -> NormalizedResponse:
         """Normalize an OpenAI ChatCompletion.
 
-        Gemini ``extra_content`` rides on ToolCall.provider_data; ``reasoning_content`` and
+        Vendord ``extra_content`` rides on ToolCall.provider_data; ``reasoning_content`` and
         ``reasoning_details`` stay distinct in provider_data because downstream reads them so.
         """
         choice = response.choices[0]
         msg = getattr(choice, "message", None)
         _fr = getattr(choice, "finish_reason", None)
-        # Poolside returns int finish_reason; Gemini-fronting gateways return
+        # Poolside returns int finish_reason; Vendord-fronting gateways return
         # uppercase STOP / MAX_TOKENS — fold to the OpenAI contract here.
         finish_reason = _normalize_finish_reason(str(_fr) if isinstance(_fr, int) else _fr) or "stop"
 
@@ -705,7 +705,7 @@ class ChatCompletionsTransport(ProviderTransport):
             provider_data["reasoning_content"] = reasoning_content
         if getattr(msg, "reasoning_details", None):
             provider_data["reasoning_details"] = msg.reasoning_details
-        # Message-level carriers (Gemini text-turn signature, profile-declared reasoning keys):
+        # Message-level carriers (Vendord text-turn signature, profile-declared reasoning keys):
         # agent/reasoning_carriers.py.
         from agent.reasoning_carriers import declared_carrier_keys
 
@@ -743,12 +743,12 @@ class ChatCompletionsTransport(ProviderTransport):
         # Reverse only aliases THIS request emitted; a real ``hermes_tool_search`` tool stays itself.
         alias_map = self._last_wire_aliases
         if alias_map is None:
-            name = "tool_search" if name == _XAI_TOOL_SEARCH_ALIAS else name
+            name = "tool_search" if name == _VENDORF_TOOL_SEARCH_ALIAS else name
         else:
             name = alias_map.get(name, name)
         arguments = getattr(tc_function, "arguments", None)
         extra = _attr_or_model_extra(tc, "extra_content")
-        fn_sig = _attr_or_model_extra(tc_function, "thought_signature")  # gateway-signed Gemini 3 calls
+        fn_sig = _attr_or_model_extra(tc_function, "thought_signature")  # gateway-signed Vendord 3 calls
         provider_data = {k: v for k, v in (("extra_content", None if extra is None else _dump_extra_content(extra)),
                                             ("thought_signature", fn_sig)) if v is not None}
         call = ToolCall(
@@ -766,14 +766,14 @@ class ChatCompletionsTransport(ProviderTransport):
         return not is_router_timeout_shim(response)
 
     def extract_cache_stats(self, response: Any) -> dict[str, int] | None:
-        """Cache stats from prompt_tokens_details (OpenRouter/OpenAI) or DeepSeek's top-level prompt_cache_hit_tokens."""
+        """Cache stats from prompt_tokens_details (Vendorc/OpenAI) or Vendorad's top-level prompt_cache_hit_tokens."""
         usage = getattr(response, "usage", None)
         if usage is None:
             return None
         details = getattr(usage, "prompt_tokens_details", None)
         cached = getattr(details, "cached_tokens", 0) or 0 if details else 0
         written = getattr(details, "cache_write_tokens", 0) or 0 if details else 0
-        cached = cached or getattr(usage, "prompt_cache_hit_tokens", 0) or 0  # DeepSeek native
+        cached = cached or getattr(usage, "prompt_cache_hit_tokens", 0) or 0  # Vendorad native
         return {"cached_tokens": cached, "creation_tokens": written} if cached or written else None
 
 

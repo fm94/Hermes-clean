@@ -21,7 +21,7 @@ ROWS = {
     'sub-1': ('subagent', {}),
     'api-1': ('api_server', {'session_key': 'agent:main:api_server:dm:api-1', 'chat_id': 'api-1'}),
     'webui-1': ('webui', {'session_key': 'webui-1', 'origin_json': json.dumps({'platform': 'webui'})}),
-    'cc-1': ('claude-code', {'origin_json': json.dumps({'imported_from': {'tool': 'claude-code', 'path': '/x'}})}),
+    'cc-1': ('vendorb-code', {'origin_json': json.dumps({'imported_from': {'tool': 'vendorb-code', 'path': '/x'}})}),
     'hook-1': ('webhook', {}),
 }
 
@@ -33,7 +33,7 @@ async def _connect(tmp_path, monkeypatch, sid, **identity):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {'default': 'm1', 'provider': 'openrouter'}})
+    monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {'default': 'm1', 'provider': 'vendorc'}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence
     source, columns = ROWS[sid]

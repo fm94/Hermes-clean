@@ -43,7 +43,7 @@ def _make_codex_agent(*, awaiting: bool = False):
     warmer = SimpleNamespace(_lock=threading.RLock())
     agent = SimpleNamespace(
         model="gpt-5.3-codex",
-        provider="openai-codex",
+        provider="vendorac",
         base_url="https://chatgpt.com/backend-api/codex",
         api_key="",
         platform="cli",

@@ -299,7 +299,7 @@ def _sanitize_plugin_name(name: str, plugins_dir: Path, *, allow_subdir: bool = 
     """Validate a plugin name and return the safe target path inside *plugins_dir*.
 
     Raises ``ValueError`` on traversal or a target outside the plugins directory. ``allow_subdir``
-    permits forward slashes so category keys like ``web/firecrawl`` can be looked up
+    permits forward slashes so category keys like ``web/vendoraa`` can be looked up
     (``..`` and backslashes stay rejected); install paths keep ``False`` — a clone lands top-level.
     """
     if allow_subdir and name:
@@ -527,7 +527,7 @@ def _unknown_plugin_message(name: str, *, downloaded_only: bool = False, entries
     if moved := moved_plugin_hint(name):
         return message.append(f" {moved}")
     return message.append(" Run `hermes plugins list` to see the exact names "
-            f"(nested plugins use their full key, e.g. web/firecrawl).{scope} "
+            f"(nested plugins use their full key, e.g. web/vendoraa).{scope} "
             "To add one: `hermes plugins install <owner/repo>`.")
 
 
@@ -613,8 +613,8 @@ def _discard_key_and_leaf(names: set, key: str) -> None:
 
 def _plugin_aliases(key: str, entries: Optional[list] = None) -> set:
     """Every spelling a config list may hold for *key*: the key, its bare leaf and the manifest name.
-    The loader matches BOTH the canonical key (``web/firecrawl``) and the manifest name
-    (``web-firecrawl``), so a stale entry under any form vetoes an enable ("explicit disable wins").
+    The loader matches BOTH the canonical key (``web/vendoraa``) and the manifest name
+    (``web-vendoraa``), so a stale entry under any form vetoes an enable ("explicit disable wins").
     Pass *entries* to reuse one :func:`_discover_all_plugins` scan across several keys."""
     from hermes_cli.plugin_identity import plugin_identity
     names = {key.split("/")[-1], *plugin_identity(key)}

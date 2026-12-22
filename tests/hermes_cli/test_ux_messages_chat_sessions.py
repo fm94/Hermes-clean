@@ -26,7 +26,7 @@ class _StatusError(Exception):
     (Exception("Unknown error"), "hermes doctor", "Unknown error"),
 ])
 def test_chat_error_response_leads_with_plain_copy_and_pointer(exc, pointer, absent):
-    text = chat_error_response(exc, provider="openrouter", model="foo/bar")
+    text = chat_error_response(exc, provider="vendorc", model="foo/bar")
     lead = text.splitlines()[0]
     assert pointer in lead
     assert absent not in lead, "raw HTTP code/exception text must not be the lead sentence"
@@ -43,14 +43,14 @@ def test_chat_error_response_accepts_plain_string_summary():
 
 def test_chat_error_response_trusts_stamped_provider_verdict_over_reclassifying_text():
     # The loop stamped 'rate_limit'; the summarised text alone would classify as unknown.
-    text = chat_error_response("upstream said no", provider="openrouter", model="m", failure_reason="rate_limit")
+    text = chat_error_response("upstream said no", provider="vendorc", model="m", failure_reason="rate_limit")
     assert "Rate limited" in text.splitlines()[0]
     assert "Details: upstream said no" in text
 
 
 def test_chat_error_response_returns_site_copy_verbatim_instead_of_double_wrapping():
     curated = "The model's reply was cut off before it finished. Send `continue`."
-    text = chat_error_response(curated, provider="openrouter", model="m", failure_reason="truncated")
+    text = chat_error_response(curated, provider="vendorc", model="m", failure_reason="truncated")
     assert text == curated
     assert "Details:" not in text
 

@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-from hermes_constants import OPENROUTER_BASE_URL
+from hermes_constants import VENDORC_BASE_URL
 from hermes_cli.auth_constants import DEFAULT_CODEX_BASE_URL, DEFAULT_NOUS_INFERENCE_URL
 from hermes_cli.runtime_provider_backends import current_env_binding as _current_env_binding
 
@@ -15,21 +15,21 @@ from hermes_cli.runtime_provider_backends import current_env_binding as _current
 def endpoint_id(provider: str, base_url: str | None) -> str:
     """Canonical defaults share the legacy slot. Hash other endpoints (URLs can contain secrets)."""
     url = str(base_url or "").strip().rstrip("/")
-    if not url or (provider == "openrouter" and url == OPENROUTER_BASE_URL):
+    if not url or (provider == "vendorc" and url == VENDORC_BASE_URL):
         return ""
-    if provider == "openai-codex":
+    if provider == "vendorac":
         from agent.account_usage import _codex_backend_urls
         url = _codex_backend_urls(url)[0]
         if url == _codex_backend_urls(DEFAULT_CODEX_BASE_URL)[0]:
             return ""
-    if provider == "anthropic" and url in ("https://api.anthropic.com", "https://api.anthropic.com/v1"):
+    if provider == "vendora" and url in ("https://api.vendora.com", "https://api.vendora.com/v1"):
         return ""
     return hashlib.sha256(url.encode()).hexdigest()
 
 
 def ambient_endpoint(provider: str) -> str | None:
     """Preview the same single-entry route as inference, never load/select a live pool."""
-    if provider not in ("openrouter", "openai-codex"):
+    if provider not in ("vendorc", "vendorac"):
         return None
     from agent.credential_pool import PooledCredential
     from hermes_cli.auth import read_credential_pool
@@ -38,13 +38,13 @@ def ambient_endpoint(provider: str) -> str | None:
     with without_config_backups():
         entries = read_credential_pool().get(provider, [])
         entry = PooledCredential.from_dict(provider, entries[0]) if len(entries) == 1 else None
-        if provider == "openai-codex":
+        if provider == "vendorac":
             from hermes_cli.auth_codex import _codex_pool_route_base_url
             return _codex_pool_route_base_url(entry.runtime_base_url if entry else None)
-        from hermes_cli.runtime_provider_backends import openrouter_usage_route
-        key, base = openrouter_usage_route(entry)
+        from hermes_cli.runtime_provider_backends import vendorc_usage_route
+        key, base = vendorc_usage_route(entry)
         if key is None:
-            raise ValueError("Unconfirmed OpenRouter grant")
+            raise ValueError("Unconfirmed Vendorc grant")
         return base
 
 
@@ -57,11 +57,11 @@ def native_ambient_route(provider: str) -> bool:
 
 
 def _native_grant(provider: str, token: str) -> bool:
-    if provider == "openrouter":
-        from hermes_cli.runtime_provider_backends import openrouter_usage_route
-        key, base = openrouter_usage_route()
+    if provider == "vendorc":
+        from hermes_cli.runtime_provider_backends import vendorc_usage_route
+        key, base = vendorc_usage_route()
         return key == token and not endpoint_id(provider, base)
-    if provider == "openai-codex":
+    if provider == "vendorac":
         from hermes_cli.auth import get_provider_auth_state
         state = get_provider_auth_state(provider) or {}
         return ((state.get("tokens") or {}).get("access_token") == token
@@ -89,19 +89,19 @@ def _pool_grant(provider: str, endpoint: str, token: str, row: dict) -> bool:
     # destination proves that a restored automatic row is safe to replay.
     if endpoint or not str(base or "").strip():
         return False
-    if provider == "openai-codex":
+    if provider == "vendorac":
         return (source == "device_code" and row.get("auth_type") == "oauth"
                 and row.get("access_token") == token)
-    if provider != "openrouter" or row.get("auth_type") != "api_key":
+    if provider != "vendorc" or row.get("auth_type") != "api_key":
         return False
-    if not re.fullmatch(r"env:OPENROUTER_API_KEY(?:_(?:[2-9]|[1-9][0-9]+))?", source):
+    if not re.fullmatch(r"env:VENDORC_API_KEY(?:_(?:[2-9]|[1-9][0-9]+))?", source):
         return False
     from hermes_cli.runtime_provider import has_usable_secret
-    from hermes_cli.runtime_provider_backends import openrouter_usage_route
+    from hermes_cli.runtime_provider_backends import vendorc_usage_route
 
     # The seeder always records the native URL, even under a mirror override.
     return (has_usable_secret(token) and _current_env_binding(source.removeprefix("env:"), token)
-            and not endpoint_id(provider, openrouter_usage_route()[1]))
+            and not endpoint_id(provider, vendorc_usage_route()[1]))
 
 
 def destination_bound(provider: str, base_url: str | None, token: str) -> bool:
@@ -151,13 +151,13 @@ class SessionUsageRoute:
                 return False
         except ValueError:
             return False
-        if self.provider == "anthropic":
+        if self.provider == "vendora":
             from agent.account_usage import _is_oauth_token
             return not endpoint_id(self.provider, self.base_url) and _is_oauth_token(self.credential)
         if self.provider == "nous":
             return self.matches_portal()
         # Plugin hooks may ignore explicit arguments and read a different ambient account.
-        return self.provider in ("openrouter", "openai-codex") and destination_bound(
+        return self.provider in ("vendorc", "vendorac") and destination_bound(
             self.provider, self.base_url, self.credential)
 
     def matches_portal(self) -> bool:

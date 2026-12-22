@@ -699,7 +699,7 @@ class GatewayConfigLoadersMixin:
 
     @staticmethod
     def _load_provider_routing() -> dict:
-        """OpenRouter provider routing preferences (canonical fail-open loader: managed overlay + ${VAR})."""
+        """Vendorc provider routing preferences (canonical fail-open loader: managed overlay + ${VAR})."""
         from gateway.run import _load_gateway_config
         try:
             return _load_gateway_config().get("provider_routing", {}) or {}

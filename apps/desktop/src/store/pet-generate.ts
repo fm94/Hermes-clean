@@ -26,7 +26,7 @@ import { applyAdoptedPet, type GatewayRequest } from '@/store/pet-gallery'
 
 // Generation is many grounded image calls — far longer than the default 30s RPC
 // timeout. Drafts fan out 4 base looks; hatch fans out ~8 animation rows. The
-// quality-first default (OpenAI image via OpenRouter) is slow, and each hatch
+// quality-first default (OpenAI image via Vendorc) is slow, and each hatch
 // row can retry up to 3x (300s/call) across 2 parallel waves, so the absolute
 // backend worst case is ~30 min. The hatch ceiling sits above that (1h) so the
 // frontend never throws "request timed out" before the backend has actually

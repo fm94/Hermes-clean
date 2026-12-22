@@ -7,13 +7,13 @@ import {
   resolvePickerCurrent,
 } from "./model-picker-current";
 
-const MAIN = { model: "glm-5.3", provider: "zxl" };
-const VISION = { model: "qwen/qwen2.5-flash", provider: "nous" };
+const MAIN = { model: "vendoraj-5.3", provider: "zxl" };
+const VISION = { model: "vendorag/vendorag2.5-flash", provider: "nous" };
 
 const PROVIDERS = [
   { slug: "zxl", is_current: true },
   { slug: "nous", is_current: false },
-  { slug: "openrouter", is_current: false },
+  { slug: "vendorc", is_current: false },
 ];
 
 describe("assignmentToPickerCurrent", () => {
@@ -30,7 +30,7 @@ describe("assignmentToPickerCurrent", () => {
       model: "",
       provider: "auto",
     });
-    expect(assignmentToPickerCurrent({ provider: "", model: "glm-5.3" })).toEqual({
+    expect(assignmentToPickerCurrent({ provider: "", model: "vendoraj-5.3" })).toEqual({
       model: "",
       provider: "auto",
     });
@@ -43,7 +43,7 @@ describe("resolvePickerCurrent", () => {
   });
 
   it("does not let the main chat model leak into an auxiliary slot", () => {
-    // The screenshot bug: Set Auxiliary: Vision showed glm-5.3 · zxl
+    // The screenshot bug: Set Auxiliary: Vision showed vendoraj-5.3 · zxl
     // because the loader is always /api/model/options (main).
     expect(resolvePickerCurrent(MAIN, VISION)).toEqual(VISION);
   });
@@ -58,14 +58,14 @@ describe("resolvePickerCurrent", () => {
 
 describe("formatPickerCurrentLabel", () => {
   it("matches the previous main-picker label shape", () => {
-    expect(formatPickerCurrentLabel(MAIN)).toBe("glm-5.3 · zxl");
+    expect(formatPickerCurrentLabel(MAIN)).toBe("vendoraj-5.3 · zxl");
   });
 
   it("shows auto (use main model) for unset auxiliary slots", () => {
     expect(formatPickerCurrentLabel({ model: "", provider: "auto" })).toBe(
       "auto (use main model)",
     );
-    expect(isAutoPickerCurrent({ model: "glm-5.3", provider: "" })).toBe(true);
+    expect(isAutoPickerCurrent({ model: "vendoraj-5.3", provider: "" })).toBe(true);
   });
 });
 

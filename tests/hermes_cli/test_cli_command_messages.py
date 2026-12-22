@@ -28,7 +28,7 @@ def test_plugin_clone_failure_leads_with_next_steps_and_escapes_git_output():
 def test_advisory_remediation_uses_active_hermes_home(monkeypatch, tmp_path):
     from hermes_cli import security_advisories as sa
     monkeypatch.setattr(sa, "display_hermes_home", lambda: "~/.hermes/profiles/work")
-    hit = SimpleNamespace(advisory=sa.ADVISORIES[0], package="mistralai", installed_version="2.4.6")
+    hit = SimpleNamespace(advisory=sa.ADVISORIES[0], package="vendorg", installed_version="2.4.6")
     text = "\n".join(sa.full_remediation_text(hit))
     assert "~/.hermes/profiles/work/.env" in text
     assert "{hermes_home}" not in text

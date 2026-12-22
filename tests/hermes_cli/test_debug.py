@@ -881,7 +881,7 @@ class TestCollectShareBundle:
         query_token = "Q7fK2mZp9RtX4vLb8NcW1yHs"
         password = "Pw7Kq2Lm9Xs4Vb"
         (hermes_home / "logs" / "agent.log").write_text(
-            "2026-09-29 01:00:00 INFO plugins.web.firecrawl.provider: Firecrawl scraping: "
+            "2026-09-29 01:00:00 INFO plugins.web.vendoraa.provider: Vendoraa scraping: "
             f"https://files.example.com/export.csv?token={query_token}&page=2\n"
             f"2026-09-29 01:00:01 INFO agent: using proxy http://alice:{password}@10.0.0.5:3128\n"
         )

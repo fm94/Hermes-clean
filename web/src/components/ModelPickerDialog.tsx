@@ -84,7 +84,7 @@ interface Props {
   /**
    * Current assignment for this picker *slot* (auxiliary task, MoA model).
    * The options loader always returns the main chat model; without this,
-   * "Set Auxiliary: Vision" shows `current: glm-5.3` while Vision is Qwen.
+   * "Set Auxiliary: Vision" shows `current: vendoraj-5.3` while Vision is Vendorag.
    */
   currentAssignment?: { model?: string; provider?: string } | null;
 }
@@ -222,7 +222,7 @@ export function ModelPickerDialog(props: Props) {
   //
   // With no query, float providers that actually have models to the top
   // (stable within each group). A fresh install lists ~40 providers and only
-  // a couple are configured — burying "OpenRouter · 37 models" under a wall
+  // a couple are configured — burying "Vendorc · 37 models" under a wall
   // of "0 models" rows made the picker feel broken.
   const filteredProviders = useMemo(() => {
     const ranked = fuzzyRank(
@@ -239,7 +239,7 @@ export function ModelPickerDialog(props: Props) {
   // A query that matched the SELECTED provider by name/slug (not its models)
   // located that provider — it shouldn't also hide that provider's models
   // just because their ids don't share a substring with the provider name
-  // (e.g. typing "aws" to find "AWS Build" then finding zero of its Claude
+  // (e.g. typing "aws" to find "AWS Build" then finding zero of its Vendorb
   // model ids contain "aws"). Fall back to an unfiltered model list in that
   // case; a query that also matches a model id keeps filtering normally.
   const queryMatchesSelectedProviderOnly = useMemo(
@@ -249,7 +249,7 @@ export function ModelPickerDialog(props: Props) {
 
   // Fuzzy-ranked models carrying the matched character positions so the model
   // list can highlight why each entry matched. modelSearchText adds aliases
-  // for brand-less wire ids (e.g. Kimi Coding `k3` ↔ search "kimi").
+  // for brand-less wire ids (e.g. Vendoraf Coding `k3` ↔ search "vendoraf").
   const filteredModels = useMemo(
     () =>
       fuzzyRank(

@@ -30,13 +30,13 @@ class TestAuxProbeMode:
         import subprocess
         from pathlib import Path
 
-        (tmp_path / "config.yaml").write_text("model:\n  default_headers:\n    X-Grok-Client-Version: '1.0.99'\n")
+        (tmp_path / "config.yaml").write_text("model:\n  default_headers:\n    X-Vendore-Client-Version: '1.0.99'\n")
         probe = (
             "import sys\n"
             "import agent.auxiliary_client as aux\n"
             "with aux.aux_probe_mode():\n"
-            "    merged = aux._apply_user_default_headers({'x-grok-client-version': '1.0.67'})\n"
-            "assert merged == {'X-Grok-Client-Version': '1.0.99'}, merged\n"
+            "    merged = aux._apply_user_default_headers({'x-vendore-client-version': '1.0.67'})\n"
+            "assert merged == {'X-Vendore-Client-Version': '1.0.99'}, merged\n"
             "assert 'openai' not in sys.modules\n"
         )
         result = subprocess.run(

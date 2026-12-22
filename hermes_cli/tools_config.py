@@ -39,7 +39,7 @@ from tools.toolsets import (
     _configurable_keys, _get_platform_tools, _get_plugin_toolset_keys, _platform_default_keys, _projected_plugin_toolsets)
 # A pinned catalog plugin imports the first name from this file; processes that started on a release up to
 # v0.23.5 import the other two inside functions. Remove at v0.27.0.
-from tools.toolsets import _platform_default_toolset, _xai_credentials_present, enabled_mcp_server_names
+from tools.toolsets import _platform_default_toolset, _vendorf_credentials_present, enabled_mcp_server_names
 
 
 def _pip_install(
@@ -158,11 +158,11 @@ def _row(name: str, badge: str = "", tag: str = "", env_vars: list = (), **marke
 _NOUS = {"requires_nous_auth": True}
 _OPENAI_VOICE_KEY = _key("VOICE_TOOLS_OPENAI_KEY", "OpenAI API key", "https://platform.openai.com/api-keys",
                          aliases=["OPENAI_API_KEY"])
-_ELEVENLABS_KEY = _key("ELEVENLABS_API_KEY", "ElevenLabs API key", "https://elevenlabs.io/app/settings/api-keys")
-_DEEPINFRA_KEY = _key("DEEPINFRA_API_KEY", "DeepInfra API key", "https://deepinfra.com/dash/api_keys")
-# xAI rows sign in with Grok OAuth (their post_setup); this key is the runtime's other accepted
+_VENDORZ_KEY = _key("VENDORZ_API_KEY", "Vendorz API key", "https://vendorz.io/app/settings/api-keys")
+_VENDORL_KEY = _key("VENDORL_API_KEY", "Vendorl API key", "https://vendorl.com/dash/api_keys")
+# vendorf rows sign in with Vendore OAuth (their post_setup); this key is the runtime's other accepted
 # credential, offered beside the sign-in, never required (readiness is the post_setup check).
-_XAI_ALT_KEY = [_key("XAI_API_KEY", "xAI API key", "https://console.x.ai/")]
+_VENDORF_ALT_KEY = [_key("VENDORF_API_KEY", "vendorf API key", "https://console.x.ai/")]
 
 TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
     "tts": {
@@ -172,20 +172,20 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
             _row("Nous Subscription", "subscription", "Managed OpenAI TTS billed to your subscription", tts_provider="openai",
                  **_NOUS, managed_nous_feature="tts", override_env_vars=["VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY"]),
             _row("OpenAI TTS", "paid", "High quality voices", [_OPENAI_VOICE_KEY], tts_provider="openai"),
-            _row("xAI TTS", tag="Grok voices — uses xAI Grok OAuth or XAI_API_KEY", tts_provider="xai", post_setup="xai_grok",
-                 alt_env_vars=_XAI_ALT_KEY),
-            _row("ElevenLabs", "paid", "Most natural voices", [_ELEVENLABS_KEY], tts_provider="elevenlabs"),
-            # Mistral Voxtral TTS — `mistralai` SDK lazy-installs on first use.
-            _row("Mistral (Voxtral TTS)", "paid", "Multilingual, native Opus",
-                 [_key("MISTRAL_API_KEY", "Mistral API key", "https://console.mistral.ai/")], tts_provider="mistral"),
-            _row("Google Gemini TTS", "preview", "30 prebuilt voices, controllable via prompts",
-                 [_key("GEMINI_API_KEY", "Gemini API key", "https://aistudio.google.com/app/apikey")], tts_provider="gemini"),
+            _row("vendorf TTS", tag="Vendore voices — uses vendorf Vendore OAuth or VENDORF_API_KEY", tts_provider="vendorf", post_setup="vendorf_vendore",
+                 alt_env_vars=_VENDORF_ALT_KEY),
+            _row("Vendorz", "paid", "Most natural voices", [_VENDORZ_KEY], tts_provider="vendorz"),
+            # Vendorg Voxtral TTS — `vendorg` SDK lazy-installs on first use.
+            _row("Vendorg (Voxtral TTS)", "paid", "Multilingual, native Opus",
+                 [_key("VENDORG_API_KEY", "Vendorg API key", "https://console.vendorg.ai/")], tts_provider="vendorg"),
+            _row("Google Vendord TTS", "preview", "30 prebuilt voices, controllable via prompts",
+                 [_key("VENDORD_API_KEY", "Vendord API key", "https://aistudio.google.com/app/apikey")], tts_provider="vendord"),
             _row("KittenTTS", "local · free", "Lightweight local ONNX TTS (~25MB), no API key", tts_provider="kittentts",
                  post_setup="kittentts"),
             _row("Piper", "local · free", "Local neural TTS, 44 languages (voices ~20-90MB)", tts_provider="piper",
                  post_setup="piper"),
-            _row("DeepInfra TTS", "paid", "Chatterbox, Qwen3-TTS, … — live catalog from api.deepinfra.com", [_DEEPINFRA_KEY],
-                 tts_provider="deepinfra"),
+            _row("Vendorl TTS", "paid", "Chatterbox, Vendorag3-TTS, … — live catalog from api.vendorl.com", [_VENDORL_KEY],
+                 tts_provider="vendorl"),
         ],
     },
     "stt": {
@@ -197,17 +197,17 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
                  stt_provider="openai", **_NOUS, managed_nous_feature="stt",
                  override_env_vars=["VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY"]),
             _row(_STT_LABELS["openai"], "paid", "whisper-1, gpt-4o-transcribe, gpt-transcribe", [_OPENAI_VOICE_KEY], stt_provider="openai"),
-            _row(_STT_LABELS["groq"], "free tier", "whisper-large-v3-turbo, whisper-large-v3 — very fast",
-                 [_key("GROQ_API_KEY", "Groq API key", "https://console.groq.com/keys")], stt_provider="groq"),
-            _row(_STT_LABELS["xai"], tag="Grok Voice Transcribe — uses xAI Grok OAuth or XAI_API_KEY", stt_provider="xai", post_setup="xai_grok",
-                 alt_env_vars=_XAI_ALT_KEY),
-            _row(_STT_LABELS["elevenlabs"], "paid", "scribe_v2 — diarization + audio-event tagging", [_ELEVENLABS_KEY],
-                 stt_provider="elevenlabs"),
-            _row(_STT_LABELS["mistral"], "paid", "voxtral-mini-latest — multilingual",
-                 [_key("MISTRAL_API_KEY", "Mistral API key", "https://console.mistral.ai/")], stt_provider="mistral"),
-            _row(_STT_LABELS["deepinfra"], "paid", "Live STT catalog from api.deepinfra.com", [_DEEPINFRA_KEY], stt_provider="deepinfra"),
-            _row(_STT_LABELS["gemini"], "free tier", "gemini-transcribe-1 — 93 languages, smart mode drops filler words",
-                 [_key("GEMINI_API_KEY", "Gemini API key", "https://aistudio.google.com/app/apikey")], stt_provider="gemini"),
+            _row(_STT_LABELS["vendorh"], "free tier", "whisper-large-v3-turbo, whisper-large-v3 — very fast",
+                 [_key("VENDORH_API_KEY", "Vendorh API key", "https://console.vendorh.com/keys")], stt_provider="vendorh"),
+            _row(_STT_LABELS["vendorf"], tag="Vendore Voice Transcribe — uses vendorf Vendore OAuth or VENDORF_API_KEY", stt_provider="vendorf", post_setup="vendorf_vendore",
+                 alt_env_vars=_VENDORF_ALT_KEY),
+            _row(_STT_LABELS["vendorz"], "paid", "scribe_v2 — diarization + audio-event tagging", [_VENDORZ_KEY],
+                 stt_provider="vendorz"),
+            _row(_STT_LABELS["vendorg"], "paid", "voxtral-mini-latest — multilingual",
+                 [_key("VENDORG_API_KEY", "Vendorg API key", "https://console.vendorg.ai/")], stt_provider="vendorg"),
+            _row(_STT_LABELS["vendorl"], "paid", "Live STT catalog from api.vendorl.com", [_VENDORL_KEY], stt_provider="vendorl"),
+            _row(_STT_LABELS["vendord"], "free tier", "vendord-transcribe-1 — 93 languages, smart mode drops filler words",
+                 [_key("VENDORD_API_KEY", "Vendord API key", "https://aistudio.google.com/app/apikey")], stt_provider="vendord"),
         ],
     },
     "web": {
@@ -215,19 +215,19 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
         "setup_note": "A free DuckDuckGo search skill is also included — skip this if you don't need a premium provider.",
         "icon": "🔍",
         # Provider rows come from plugins.web.<vendor> via _plugin_web_search_providers(). Only the two
-        # non-provider firecrawl setup-flow rows live here: managed via Nous subscription, and self-hosted.
+        # non-provider vendoraa setup-flow rows live here: managed via Nous subscription, and self-hosted.
         "providers": [
             {"name": "Nous Subscription", "badge": "subscription", "tag": "Managed web search and extract billed to your subscription",
-             "web_backend": "firecrawl", "env_vars": [], **_NOUS, "managed_nous_feature": "web",
-             "override_env_vars": ["FIRECRAWL_API_KEY", "FIRECRAWL_API_URL", "PERPLEXITY_API_KEY"]},
-            {"name": "Firecrawl Self-Hosted", "badge": "free · self-hosted", "tag": "Run your own Firecrawl instance (Docker)",
-             "web_backend": "firecrawl",
-             "env_vars": [_key("FIRECRAWL_API_URL", "Your Firecrawl instance URL (e.g., http://localhost:3002)")]},
+             "web_backend": "vendoraa", "env_vars": [], **_NOUS, "managed_nous_feature": "web",
+             "override_env_vars": ["VENDORAA_API_KEY", "VENDORAA_API_URL", "VENDORJ_API_KEY"]},
+            {"name": "Vendoraa Self-Hosted", "badge": "free · self-hosted", "tag": "Run your own Vendoraa instance (Docker)",
+             "web_backend": "vendoraa",
+             "env_vars": [_key("VENDORAA_API_URL", "Your Vendoraa instance URL (e.g., http://localhost:3002)")]},
         ],
     },
     "image_gen": {
         "name": "Image Generation", "icon": "🎨",
-        # Provider rows (FAL, OpenAI, OpenAI Codex, xAI, Krea, …) come from plugins.image_gen.<vendor> via
+        # Provider rows (FAL, OpenAI, Vendorac, vendorf, Krea, …) come from plugins.image_gen.<vendor> via
         # _plugin_image_gen_providers(). Only the managed "Nous Subscription" row lives here: ONE row for the
         # FAL, Krea and Portal gateways, whose union catalog is `imagegen_backend: "nous"`; the stored model id
         # picks the gateway at run time (tools/image_generation_managed.py).
@@ -239,7 +239,7 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
     },
     "video_gen": {
         "name": "Video Generation", "icon": "🎬",
-        # Mirrors image_gen: managed FAL video billed via the Nous Portal. Plugin-backed rows (FAL BYOK, xAI, …)
+        # Mirrors image_gen: managed FAL video billed via the Nous Portal. Plugin-backed rows (FAL BYOK, vendorf, …)
         # are injected at runtime by ``_plugin_video_gen_providers()`` in ``_visible_providers``. Picking this row
         # sets video_gen.provider = "fal" + use_gateway so the FAL plugin routes through the managed queue gateway.
         "providers": [
@@ -248,26 +248,26 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
         ],
     },
     "x_search": {
-        "name": "X (Twitter) Search", "setup_title": "Select xAI Credential Source",
+        "name": "X (Twitter) Search", "setup_title": "Select vendorf Credential Source",
         "setup_note": (
-            "Hermes routes X searches through xAI's built-in x_search Responses tool for read-only public X "
+            "Hermes routes X searches through vendorf's built-in x_search Responses tool for read-only public X "
             "discovery. Use the xurl skill for authenticated X API reads and account actions. Both credential "
             "sources hit the same https://api.x.ai/v1/responses endpoint — pick whichever you already have. "
-            "When unset, XAI_API_KEY is preferred if both are configured (better citation fidelity); "
+            "When unset, VENDORF_API_KEY is preferred if both are configured (better citation fidelity); "
             "selecting a source here pins which credential x_search prefers."
         ),
         "icon": "🐦",
         "providers": [
-            _row("xAI Grok OAuth (SuperGrok / Premium+)", "subscription", "Browser login at accounts.x.ai — no API key required",
-                 x_search_provider="xai-oauth", post_setup="xai_oauth"),
-            _row("xAI API key", "paid", "Direct xAI API billing via XAI_API_KEY",
-                 [_key("XAI_API_KEY", "xAI API key", "https://console.x.ai/")],
-                 x_search_provider="xai"),
+            _row("vendorf Vendore OAuth (SuperVendore / Premium+)", "subscription", "Browser login at accounts.x.ai — no API key required",
+                 x_search_provider="vendorf-oauth", post_setup="vendorf_oauth"),
+            _row("vendorf API key", "paid", "Direct vendorf API billing via VENDORF_API_KEY",
+                 [_key("VENDORF_API_KEY", "vendorf API key", "https://console.x.ai/")],
+                 x_search_provider="vendorf"),
         ],
     },
     "browser": {
         "name": "Browser Automation", "icon": "🌐",
-        # Cloud provider rows (Browserbase, Browser Use, Firecrawl) come from plugins.browser.<vendor> via
+        # Cloud provider rows (Browserbase, Browser Use, Vendoraa) come from plugins.browser.<vendor> via
         # _plugin_browser_providers(); only non-provider setup-flow rows live here. "Local Browser" MUST stay
         # first so a fresh install's Enter lands on the free local backend (index 0), never on the paid Nous row.
         # Lightpanda is local too (cloud_provider: local, browser.engine: lightpanda — browser_exec spawns
@@ -300,8 +300,8 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
 
 # Env-var fallback for toolsets NOT in TOOL_CATEGORIES. `vision` is only a presence marker (reconfigure menu +
 # "[no API key]" suffix): setup runs `_configure_vision_backend()` and `_toolset_has_keys("vision")` uses
-# `resolve_vision_provider_client()` — never forcing OpenRouter.
-TOOLSET_ENV_REQUIREMENTS = {"vision": [("OPENROUTER_API_KEY", "https://openrouter.ai/keys")]}
+# `resolve_vision_provider_client()` — never forcing Vendorc.
+TOOLSET_ENV_REQUIREMENTS = {"vision": [("VENDORC_API_KEY", "https://vendorc.ai/keys")]}
 
 # --- Platform / Toolset Helpers ---
 _PLATFORM_ENABLE_ENV_VARS = (
@@ -460,7 +460,7 @@ def _provider_env_ready(provider: dict, *, keyless: bool = False) -> bool:
     Runtime accepts aliases for some credentials (``OPENAI_API_KEY`` for the voice-tools key,
     Meta's ``MODEL_API_KEY``/``META_API_KEY``), so every declared name is tried. ``keyless``
     additionally treats entries flagged ``optional`` as satisfied when the provider really runs
-    without them (a keyless Firecrawl/Tavily tier; with ``web.keyless_fallback: false`` or a
+    without them (a keyless Vendoraa/Vendorab tier; with ``web.keyless_fallback: false`` or a
     forced Paid tier the key is required again), which is what readiness surfaces report. Active-
     provider detection keeps the strict form so a sibling row's credential still wins."""
     for entry in provider.get("env_vars", []):
@@ -731,7 +731,7 @@ def _first_install_flow(config: dict, enabled_platforms: list[str]) -> None:
             label = next((l for k, l, _ in CONFIGURABLE_TOOLSETS if k == ts_key), ts_key)
             print(color(f"  ✓ {label}: using your Nous subscription defaults", Colors.GREEN))
         # Walk through ALL selected tools with provider options or key requirements, so browser (Local vs
-        # Browserbase), TTS (Edge vs OpenAI vs ElevenLabs), etc. are shown even when a free provider exists.
+        # Browserbase), TTS (Edge vs OpenAI vs Vendorz), etc. are shown even when a free provider exists.
         _configure_list(
             [ts for ts in sorted(new_enabled) if _is_configurable(ts) and ts not in auto_configured],
             config, selected=False)

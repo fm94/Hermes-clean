@@ -2,13 +2,13 @@
 
 ``_runtime_model_config`` persists the live agent's RESOLVED provider into
 the session row's ``model_config`` JSON. For any named ``providers:`` /
-``custom_providers:`` entry (e.g. one called "mimo-v2.5-pro"),
+``custom_providers:`` entry (e.g. one called "vendoram-v2.5-pro"),
 ``agent.provider`` is the literal string "custom", so the entry name was
 lost — and the api_key is deliberately never persisted. On ``session.resume``
 or ``_reset_session_agent``, ``_stored_session_runtime_overrides`` fed
 provider="custom" back into ``_make_agent`` →
 ``resolve_runtime_provider(requested="custom")``, which cannot match an entry
-named "mimo-v2.5-pro". Depending on config the rebuild either raised
+named "vendoram-v2.5-pro". Depending on config the rebuild either raised
 "No LLM provider configured. Run `hermes model`..." (resume failed) or
 silently resolved placeholder credentials ("no-key-required") against the
 patched-back base_url.
@@ -34,15 +34,15 @@ from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
-MIMO_URL = "https://token-plan-cn.xiaomimimo.com/v1"
-MIMO_KEY = "sk-mimo-entry-key"
+VENDORAM_URL = "https://token-plan-cn.vendoraxvendoram.com/v1"
+VENDORAM_KEY = "sk-vendoram-entry-key"
 
 LEGACY_LIST_CONFIG = {
     "custom_providers": [
         {
-            "name": "mimo-v2.5-pro",
-            "base_url": MIMO_URL,
-            "api_key": MIMO_KEY,
+            "name": "vendoram-v2.5-pro",
+            "base_url": VENDORAM_URL,
+            "api_key": VENDORAM_KEY,
             "api_mode": "chat_completions",
         }
     ]
@@ -50,17 +50,17 @@ LEGACY_LIST_CONFIG = {
 
 PROVIDERS_DICT_CONFIG = {
     "providers": {
-        "mimo-v2.5-pro": {
-            "api": MIMO_URL,
-            "api_key": MIMO_KEY,
+        "vendoram-v2.5-pro": {
+            "api": VENDORAM_URL,
+            "api_key": VENDORAM_KEY,
         }
     }
 }
 
 
-def _custom_agent(base_url=MIMO_URL):
+def _custom_agent(base_url=VENDORAM_URL):
     return types.SimpleNamespace(
-        model="mimo-v2.5-pro",
+        model="vendoram-v2.5-pro",
         provider="custom",
         base_url=base_url,
         api_mode="chat_completions",
@@ -77,8 +77,8 @@ class TestRuntimeModelConfigPersistsEntryIdentity:
 
         config = _runtime_model_config(_custom_agent())
 
-        assert config["provider"] == "custom:mimo-v2.5-pro"
-        assert config["base_url"] == MIMO_URL
+        assert config["provider"] == "custom:vendoram-v2.5-pro"
+        assert config["base_url"] == VENDORAM_URL
         # Credentials must keep coming from config/provider resolution,
         # never from the session DB.
         assert "api_key" not in config
@@ -102,10 +102,10 @@ class TestRuntimeModelConfigPersistsEntryIdentity:
         from tui_gateway.server import _runtime_model_config
 
         agent = _custom_agent()
-        agent.provider = "anthropic"
-        agent.base_url = "https://api.anthropic.com"
+        agent.provider = "vendora"
+        agent.base_url = "https://api.vendora.com"
 
-        assert _runtime_model_config(agent)["provider"] == "anthropic"
+        assert _runtime_model_config(agent)["provider"] == "vendora"
 
 
 def _make_agent_with_override(override, monkeypatch, config, model_cfg=None):
@@ -146,34 +146,34 @@ class TestResumeRoundTrip:
 
         model_config = _runtime_model_config(_custom_agent())
         row = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "model_config": json.dumps(model_config),
         }
         overrides = _stored_session_runtime_overrides(row)
-        assert overrides["model_override"]["provider"] == "custom:mimo-v2.5-pro"
+        assert overrides["model_override"]["provider"] == "custom:vendoram-v2.5-pro"
 
         kwargs = _make_agent_with_override(
             overrides["model_override"], monkeypatch, LEGACY_LIST_CONFIG
         )
 
         assert kwargs["provider"] == "custom"
-        assert kwargs["base_url"] == MIMO_URL
-        assert kwargs["api_key"] == MIMO_KEY
+        assert kwargs["base_url"] == VENDORAM_URL
+        assert kwargs["api_key"] == VENDORAM_KEY
 
     def test_legacy_row_with_bare_custom_heals_via_base_url(self, monkeypatch):
         """Rows persisted BEFORE the fix stored provider="custom"; the
         rebuild must recover the entry identity from the stored base_url."""
         override = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "provider": "custom",
-            "base_url": MIMO_URL,
+            "base_url": VENDORAM_URL,
             "api_mode": "chat_completions",
         }
 
         kwargs = _make_agent_with_override(override, monkeypatch, LEGACY_LIST_CONFIG)
 
-        assert kwargs["base_url"] == MIMO_URL
-        assert kwargs["api_key"] == MIMO_KEY
+        assert kwargs["base_url"] == VENDORAM_URL
+        assert kwargs["api_key"] == VENDORAM_KEY
 
 
 class TestMakeAgentForwardsProviderRequestBody:
@@ -184,15 +184,15 @@ class TestMakeAgentForwardsProviderRequestBody:
     def test_entry_extra_body_reaches_agent(self, monkeypatch):
         entry = {**LEGACY_LIST_CONFIG["custom_providers"][0], "extra_body": {"user": "proxy-user"}}
         config = {"custom_providers": [entry]}
-        override = {"model": "mimo-v2.5-pro", "provider": "custom:mimo-v2.5-pro"}
+        override = {"model": "vendoram-v2.5-pro", "provider": "custom:vendoram-v2.5-pro"}
 
         kwargs = _make_agent_with_override(override, monkeypatch, config)
 
-        assert kwargs["base_url"] == MIMO_URL
+        assert kwargs["base_url"] == VENDORAM_URL
         assert kwargs["request_overrides"] == {"extra_body": {"user": "proxy-user"}}
 
     def test_entry_without_extra_body_sends_none(self, monkeypatch):
-        override = {"model": "mimo-v2.5-pro", "provider": "custom:mimo-v2.5-pro"}
+        override = {"model": "vendoram-v2.5-pro", "provider": "custom:vendoram-v2.5-pro"}
 
         kwargs = _make_agent_with_override(override, monkeypatch, LEGACY_LIST_CONFIG)
 
@@ -206,17 +206,17 @@ class TestMakeAgentForwardsProviderRequestBody:
 # but a session can be persisted/restored with bare ``provider="custom"`` and
 # NO base_url (the agent was built without one on the override). Then bare
 # "custom" leaked through verbatim, ``resolve_runtime_provider("custom")``
-# routed to the OpenRouter default URL with no api_key, and the next turn /
+# routed to the Vendorc default URL with no api_key, and the next turn /
 # resume failed with "No LLM provider configured". These tests lock the
 # config-fallback recovery at all three leak sites so it cannot regress again.
 
 NAMED_CONFIG = {
-    "model": {"default": "mimo-v2.5-pro", "provider": "custom:mimo-v2.5-pro"},
+    "model": {"default": "vendoram-v2.5-pro", "provider": "custom:vendoram-v2.5-pro"},
     "custom_providers": [
         {
-            "name": "mimo-v2.5-pro",
-            "base_url": MIMO_URL,
-            "api_key": MIMO_KEY,
+            "name": "vendoram-v2.5-pro",
+            "base_url": VENDORAM_URL,
+            "api_key": VENDORAM_KEY,
             "api_mode": "chat_completions",
         }
     ],
@@ -236,7 +236,7 @@ class TestBareCustomNoBaseUrlHealsFromConfig:
         # No base_url to reverse-lookup → must fall back to config.model.provider.
         assert (
             rp.canonical_custom_identity(base_url=None)
-            == "custom:mimo-v2.5-pro"
+            == "custom:vendoram-v2.5-pro"
         )
 
 
@@ -250,7 +250,7 @@ class TestBareCustomNoBaseUrlHealsFromConfig:
         config = _runtime_model_config(agent)
 
         # Bare "custom" must NOT be persisted — it heals to the entry identity.
-        assert config["provider"] == "custom:mimo-v2.5-pro"
+        assert config["provider"] == "custom:vendoram-v2.5-pro"
 
     def test_restore_heals_bare_custom_row_without_base_url(self, monkeypatch):
         monkeypatch.setattr(rp, "load_config", lambda: NAMED_CONFIG)
@@ -260,24 +260,24 @@ class TestBareCustomNoBaseUrlHealsFromConfig:
 
         # A poisoned row from before the fix: bare custom, no base_url.
         row = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "model_config": json.dumps(
-                {"model": "mimo-v2.5-pro", "provider": "custom"}
+                {"model": "vendoram-v2.5-pro", "provider": "custom"}
             ),
             "billing_provider": "custom",
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert overrides["provider_override"] == "custom:mimo-v2.5-pro"
-        assert overrides["model_override"]["provider"] == "custom:mimo-v2.5-pro"
+        assert overrides["provider_override"] == "custom:vendoram-v2.5-pro"
+        assert overrides["model_override"]["provider"] == "custom:vendoram-v2.5-pro"
 
 
     def test_make_agent_heals_bare_custom_no_base_url_end_to_end(self, monkeypatch):
         """The exact failing path: stored override has bare custom + no
         base_url; _make_agent must build the AIAgent with the named entry's
-        endpoint + key, NOT the OpenRouter default with an empty key."""
+        endpoint + key, NOT the Vendorc default with an empty key."""
         override = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "provider": "custom",
             "base_url": None,
             "api_mode": "chat_completions",
@@ -287,9 +287,9 @@ class TestBareCustomNoBaseUrlHealsFromConfig:
             override, monkeypatch, NAMED_CONFIG, model_cfg=NAMED_CONFIG["model"]
         )
 
-        assert kwargs["base_url"] == MIMO_URL
-        assert kwargs["api_key"] == MIMO_KEY
-        assert "openrouter.ai" not in (kwargs.get("base_url") or "")
+        assert kwargs["base_url"] == VENDORAM_URL
+        assert kwargs["api_key"] == VENDORAM_KEY
+        assert "vendorc.ai" not in (kwargs.get("base_url") or "")
 
     def test_first_db_row_persists_entry_identity_not_bare_custom(self, monkeypatch):
         """The ORIGIN of poisoned rows: a fresh desktop session's first DB
@@ -310,17 +310,17 @@ class TestBareCustomNoBaseUrlHealsFromConfig:
         persistence = types.SimpleNamespace(sessions=types.SimpleNamespace(create=create, get=lambda _key: None))
         monkeypatch.setattr(srv, "_get_db", lambda: object())
         monkeypatch.setattr(srv, "_persistence_for", lambda _db: contextlib.nullcontext(persistence))
-        monkeypatch.setattr(srv, "_resolve_model", lambda: "mimo-v2.5-pro")
+        monkeypatch.setattr(srv, "_resolve_model", lambda: "vendoram-v2.5-pro")
 
         session = {
             "session_key": "agent:main:desktop:dm:abc",
             # composer override carrying the lossy resolved provider + no base_url
-            "model_override": {"model": "mimo-v2.5-pro", "provider": "custom"},
+            "model_override": {"model": "vendoram-v2.5-pro", "provider": "custom"},
         }
         srv._ensure_session_db_row(session)
 
         persisted = captured.get("model_config") or {}
-        assert persisted.get("provider") == "custom:mimo-v2.5-pro"
+        assert persisted.get("provider") == "custom:vendoram-v2.5-pro"
 
 
 # --- Regression: bare "custom" + no base_url + DIFFERENT default provider ----
@@ -379,7 +379,7 @@ class TestStaleProviderNameFallsBack:
     resume falls back to the configured default (or the user's pick)."""
 
     def test_stale_bare_name_heals_via_model(self, monkeypatch):
-        """Registry serves mimo-v2.5-pro; the row still names the OLD slug —
+        """Registry serves vendoram-v2.5-pro; the row still names the OLD slug —
         the exact shape of the renamed-provider report (oldone -> newone)."""
         monkeypatch.setattr(rp, "load_config", lambda: NAMED_CONFIG)
         monkeypatch.setattr(rp, "_get_model_config", lambda: NAMED_CONFIG["model"])
@@ -387,16 +387,16 @@ class TestStaleProviderNameFallsBack:
         from tui_gateway.server import _stored_session_runtime_overrides
 
         row = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "model_config": json.dumps(
-                {"model": "mimo-v2.5-pro", "provider": "stale-provider"}
+                {"model": "vendoram-v2.5-pro", "provider": "stale-provider"}
             ),
             "billing_provider": "custom",
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert overrides["provider_override"] == "custom:mimo-v2.5-pro"
-        assert overrides["model_override"]["provider"] == "custom:mimo-v2.5-pro"
+        assert overrides["provider_override"] == "custom:vendoram-v2.5-pro"
+        assert overrides["model_override"]["provider"] == "custom:vendoram-v2.5-pro"
 
     def test_stale_prefixed_name_heals_and_drops_stale_base_url(self, monkeypatch):
         """Healing must also drop the snapshot's base_url so the registry URL
@@ -407,10 +407,10 @@ class TestStaleProviderNameFallsBack:
         from tui_gateway.server import _stored_session_runtime_overrides
 
         row = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "model_config": json.dumps(
                 {
-                    "model": "mimo-v2.5-pro",
+                    "model": "vendoram-v2.5-pro",
                     "provider": "custom:stale-provider",
                     "base_url": "https://old.invalid/v1",
                     "api_mode": "chat_completions",
@@ -420,7 +420,7 @@ class TestStaleProviderNameFallsBack:
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert overrides["provider_override"] == "custom:mimo-v2.5-pro"
+        assert overrides["provider_override"] == "custom:vendoram-v2.5-pro"
         assert overrides["model_override"]["base_url"] is None
 
     def test_unrecoverable_provider_drops_to_default(self, monkeypatch):
@@ -453,21 +453,21 @@ class TestStaleProviderNameFallsBack:
         from tui_gateway.server import _stored_session_runtime_overrides
 
         row = {
-            "model": "mimo-v2.5-pro",
+            "model": "vendoram-v2.5-pro",
             "model_config": json.dumps(
                 {
-                    "model": "mimo-v2.5-pro",
-                    "provider": "custom:mimo-v2.5-pro",
-                    "base_url": MIMO_URL,
+                    "model": "vendoram-v2.5-pro",
+                    "provider": "custom:vendoram-v2.5-pro",
+                    "base_url": VENDORAM_URL,
                     "api_mode": "chat_completions",
                 }
             ),
-            "billing_provider": "custom:mimo-v2.5-pro",
+            "billing_provider": "custom:vendoram-v2.5-pro",
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert overrides["provider_override"] == "custom:mimo-v2.5-pro"
-        assert overrides["model_override"]["base_url"] == MIMO_URL
+        assert overrides["provider_override"] == "custom:vendoram-v2.5-pro"
+        assert overrides["model_override"]["base_url"] == VENDORAM_URL
 
 
 class TestOverridesHaveRoutableProvider:
@@ -479,7 +479,7 @@ class TestOverridesHaveRoutableProvider:
 
         assert (
             _overrides_have_routable_provider(
-                {"provider_override": "custom:mimo-v2.5-pro"}
+                {"provider_override": "custom:vendoram-v2.5-pro"}
             )
             is True
         )
@@ -504,7 +504,7 @@ class TestOverridesHaveRoutableProvider:
 # chat (desktop Bot Mode). They must ALWAYS rebuild from the member profile's
 # current config: restoring the stored model/provider pin from an old row is
 # what left room bots stuck on a stale provider (e.g. "out of Nous credits"
-# after the profile was switched to ollama-cloud) while the same bots worked
+# after the profile was switched to vendorx-cloud) while the same bots worked
 # fine in DMs. The stored-runtime restore stays intact for normal 1:1 chats.
 #
 # The contract is an EXPLICIT ``room_plumbing`` marker persisted in
@@ -561,15 +561,15 @@ class TestRoomPlumbingRuntimeOverrides:
         row = {
             "title": "Analyze business idea gaps",
             "hidden": 0,
-            "model": "glm-5.1",
-            "billing_provider": "ollama-cloud",
+            "model": "vendoraj-5.1",
+            "billing_provider": "vendorx-cloud",
             "model_config": json.dumps(
-                {"model": "glm-5.1", "provider": "ollama-cloud", "service_tier": "normal"}
+                {"model": "vendoraj-5.1", "provider": "vendorx-cloud", "service_tier": "normal"}
             ),
         }
         overrides = _stored_session_runtime_overrides(row)
-        assert overrides["model_override"]["model"] == "glm-5.1"
-        assert overrides["model_override"]["provider"] == "ollama-cloud"
+        assert overrides["model_override"]["model"] == "vendoraj-5.1"
+        assert overrides["model_override"]["provider"] == "vendorx-cloud"
 
     def test_hidden_normal_chat_untouched_by_legacy_shape(self):
         """A hidden NON-room chat (hidden without a "Group:" title) keeps the
@@ -579,12 +579,12 @@ class TestRoomPlumbingRuntimeOverrides:
         row = {
             "title": "My hidden scratchpad",
             "hidden": 1,
-            "model": "glm-5.1",
-            "billing_provider": "ollama-cloud",
-            "model_config": json.dumps({"model": "glm-5.1", "provider": "ollama-cloud"}),
+            "model": "vendoraj-5.1",
+            "billing_provider": "vendorx-cloud",
+            "model_config": json.dumps({"model": "vendoraj-5.1", "provider": "vendorx-cloud"}),
         }
         overrides = _stored_session_runtime_overrides(row)
-        assert overrides["model_override"]["model"] == "glm-5.1"
+        assert overrides["model_override"]["model"] == "vendoraj-5.1"
 
 
 # --- Regression: bot DM stuck on a stale provider pin (GH #89497 class) ------
@@ -634,7 +634,7 @@ class TestFollowProfileConfigRuntimeOverrides:
         monkeypatch.setattr(server, "_session_info", lambda *a, **k: {})
         live = {"agent": _FakeAgent(), "session_key": stored, "model_override": None,
                 "follow_profile_config": True, "profile_home": str(secondary)}
-        result = types.SimpleNamespace(success=True, error_message="", new_model="zai/glm-5.1", target_provider="zai", api_key="k", base_url="",
+        result = types.SimpleNamespace(success=True, error_message="", new_model="vendorbl/vendoraj-5.1", target_provider="vendorbl", api_key="k", base_url="",
                                        api_mode="", warning_message="", runtime_capabilities=None)
         known = set(server._sessions)
         try:
@@ -643,11 +643,11 @@ class TestFollowProfileConfigRuntimeOverrides:
                 patch("hermes_cli.model_switch.switch_model", return_value=result),
                 server._profile_build_scope(secondary),
             ):
-                server._apply_model_switch("sid-live", live, "glm-5.1")
+                server._apply_model_switch("sid-live", live, "vendoraj-5.1")
 
             row = json.loads(session_row(db, stored)["model_config"])
             assert row["composer_override_profile"] == {"model": "profile/default", "provider": "nous"}
-            assert row["model"] == "zai/glm-5.1"
+            assert row["model"] == "vendorbl/vendoraj-5.1"
 
             def resume():
                 resp = server.handle_request({"id": "1", "method": "session.resume", "params": {
@@ -659,7 +659,7 @@ class TestFollowProfileConfigRuntimeOverrides:
                     return server._sessions.pop(resp["result"]["session_id"])
 
             record = resume()
-            assert record["model_override"]["model"] == "zai/glm-5.1"
+            assert record["model_override"]["model"] == "vendorbl/vendoraj-5.1"
             assert record["composer_override_profile"] == {"model": "profile/default", "provider": "nous"}
 
             (secondary / "config.yaml").write_text("model:\n  default: profile/new-default\n  provider: nous\n", encoding="utf-8")
@@ -692,7 +692,7 @@ class TestFollowProfileConfigRuntimeOverrides:
         known = set(server._sessions)
         try:
             resp = server.handle_request({"id": "1", "method": "session.create", "params": {
-                "cols": 80, "source": "desktop", "profile": "b", "model": "zai/glm-5.1", "provider": "zai",
+                "cols": 80, "source": "desktop", "profile": "b", "model": "vendorbl/vendoraj-5.1", "provider": "vendorbl",
                 "follow_profile_config": True}})
             assert "error" not in resp, resp
             session = server._sessions[resp["result"]["session_id"]]
@@ -702,7 +702,7 @@ class TestFollowProfileConfigRuntimeOverrides:
                 row = session_row(db, session["session_key"])
             with server._profile_build_scope(secondary):
                 restored = server._stored_session_runtime_overrides(row)["model_override"]
-            assert (restored["model"], restored["provider"]) == ("zai/glm-5.1", "zai")
+            assert (restored["model"], restored["provider"]) == ("vendorbl/vendoraj-5.1", "vendorbl")
         finally:
             with server._sessions_lock:
                 for sid in [s for s in server._sessions if s not in known]:
@@ -795,14 +795,14 @@ class TestFollowProfileConfigRuntimeOverrides:
         row = {
             "title": "Bot Chat ideas for my app",
             "hidden": 0,
-            "model": "glm-5.1",
-            "billing_provider": "ollama-cloud",
+            "model": "vendoraj-5.1",
+            "billing_provider": "vendorx-cloud",
             "model_config": json.dumps(
-                {"model": "glm-5.1", "provider": "ollama-cloud"}
+                {"model": "vendoraj-5.1", "provider": "vendorx-cloud"}
             ),
         }
         overrides = _stored_session_runtime_overrides(row)
-        assert overrides["model_override"]["model"] == "glm-5.1"
+        assert overrides["model_override"]["model"] == "vendoraj-5.1"
 
     def test_ensure_db_row_persists_contract_marker(self, monkeypatch):
         """_ensure_session_db_row stamps follow_profile_config into the row's
@@ -817,11 +817,11 @@ class TestFollowProfileConfigRuntimeOverrides:
         persistence = types.SimpleNamespace(sessions=types.SimpleNamespace(create=create, get=lambda _key: None))
         monkeypatch.setattr(server, "_get_db", lambda: object())
         monkeypatch.setattr(server, "_persistence_for", lambda _db: contextlib.nullcontext(persistence))
-        monkeypatch.setattr(server, "_resolve_model", lambda: "glm-5.1")
+        monkeypatch.setattr(server, "_resolve_model", lambda: "vendoraj-5.1")
 
         session = {
             "session_key": "key-1",
-            "model_override": {"model": "glm-5.1", "provider": "ollama-cloud"},
+            "model_override": {"model": "vendoraj-5.1", "provider": "vendorx-cloud"},
             "follow_profile_config": True,
             "composer_override_profile": {"model": "profile/default", "provider": "nous"},
         }
@@ -843,11 +843,11 @@ class TestFollowProfileConfigRuntimeOverrides:
         persistence = types.SimpleNamespace(sessions=types.SimpleNamespace(create=create, get=lambda _key: None))
         monkeypatch.setattr(server, "_get_db", lambda: object())
         monkeypatch.setattr(server, "_persistence_for", lambda _db: contextlib.nullcontext(persistence))
-        monkeypatch.setattr(server, "_resolve_model", lambda: "glm-5.1")
+        monkeypatch.setattr(server, "_resolve_model", lambda: "vendoraj-5.1")
 
         session = {
             "session_key": "key-2",
-            "model_override": {"model": "glm-5.1", "provider": "ollama-cloud"},
+            "model_override": {"model": "vendoraj-5.1", "provider": "vendorx-cloud"},
         }
         server._ensure_session_db_row(session)
         assert captured["model_config"].get("follow_profile_config") is None
@@ -867,7 +867,7 @@ class TestFollowProfileConfigRuntimeOverrides:
 # or-None; the gateway writer must drop them too, not merely omit the write.
 
 
-def _agent_like(model="deepseek/deepseek-v4-flash-0731", provider=""):
+def _agent_like(model="vendorad/vendorad-v4-flash-0731", provider=""):
     return types.SimpleNamespace(
         model=model,
         provider=provider,
@@ -885,14 +885,14 @@ class TestRuntimeModelConfigDropsStaleKeys:
         from tui_gateway.server import _runtime_model_config
 
         existing = {
-            "model": "deepseek/deepseek-v4-flash-0731",
+            "model": "vendorad/vendorad-v4-flash-0731",
             "provider": "stealth-ox-alpha",  # stale from an earlier state
             "base_url": "https://api.venice.ai/api/v1",
             "api_mode": "chat_completions",
         }
         config = _runtime_model_config(_agent_like(), existing)
 
-        assert config["model"] == "deepseek/deepseek-v4-flash-0731"
+        assert config["model"] == "vendorad/vendorad-v4-flash-0731"
         assert "provider" not in config, config
         assert "base_url" not in config, config
         assert "api_mode" not in config, config
@@ -913,14 +913,14 @@ class TestRuntimeModelConfigDropsStaleKeys:
         from tui_gateway.server import _runtime_model_config
 
         existing = {
-            "model": "deepseek/deepseek-v4-flash-0731",
+            "model": "vendorad/vendorad-v4-flash-0731",
             "provider": "stealth-ox-alpha",
             "base_url": "https://api.venice.ai/api/v1",
         }
         config = _runtime_model_config(_agent_like(provider="nous"), existing)
 
         assert config["provider"] == "nous"
-        assert config["model"] == "deepseek/deepseek-v4-flash-0731"
+        assert config["model"] == "vendorad/vendorad-v4-flash-0731"
 
     def test_resume_overrides_get_no_stale_provider(self):
         """End-to-end shape: a config merged from an empty-provider agent must
@@ -933,19 +933,19 @@ class TestRuntimeModelConfigDropsStaleKeys:
         )
 
         existing = {
-            "model": "deepseek/deepseek-v4-flash-0731",
+            "model": "vendorad/vendorad-v4-flash-0731",
             "provider": "stealth-ox-alpha",
             "base_url": "https://api.venice.ai/api/v1",
         }
         config = _runtime_model_config(_agent_like(), existing)
         row = {
-            "model": "deepseek/deepseek-v4-flash-0731",
+            "model": "vendorad/vendorad-v4-flash-0731",
             "model_config": json.dumps(config),
             "billing_provider": "nous",
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert overrides["model_override"]["model"] == "deepseek/deepseek-v4-flash-0731"
+        assert overrides["model_override"]["model"] == "vendorad/vendorad-v4-flash-0731"
         # The stale endpoint identity is gone; resume routes through the
         # billing fallback to the profile's real provider.
         assert overrides["model_override"]["provider"] == "nous"
@@ -960,6 +960,6 @@ class TestRuntimeModelConfigDropsStaleKeys:
 
         config = _runtime_model_config(_agent_like(provider="nous"), None)
 
-        assert config == {"model": "deepseek/deepseek-v4-flash-0731", "provider": "nous"}
+        assert config == {"model": "vendorad/vendorad-v4-flash-0731", "provider": "nous"}
 
 

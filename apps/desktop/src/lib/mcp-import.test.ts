@@ -21,7 +21,7 @@ describe('parseMcpImport', () => {
       ])
     })
 
-    it('parses a bare name→config map and normalizes the Cursor/Claude type field', () => {
+    it('parses a bare name→config map and normalizes the Cursor/Vendorb type field', () => {
       const text = JSON.stringify({ context7: { type: 'http', url: 'https://mcp.context7.com/mcp' } })
 
       expect(parseMcpImport(text)).toEqual([
@@ -98,10 +98,10 @@ describe('parseMcpImport', () => {
     })
   })
 
-  describe('claude mcp add lines', () => {
+  describe('vendorb mcp add lines', () => {
     it('parses a stdio add with env and a -- separator', () => {
       expect(
-        parseMcpImport('claude mcp add airtable -e AIRTABLE_API_KEY=YOUR_KEY -- npx -y airtable-mcp-server')
+        parseMcpImport('vendorb mcp add airtable -e AIRTABLE_API_KEY=YOUR_KEY -- npx -y airtable-mcp-server')
       ).toEqual([
         {
           config: {
@@ -115,7 +115,7 @@ describe('parseMcpImport', () => {
     })
 
     it('parses a stdio add without a -- separator', () => {
-      expect(parseMcpImport('claude mcp add linear npx -y mcp-remote https://mcp.linear.app/sse')).toEqual([
+      expect(parseMcpImport('vendorb mcp add linear npx -y mcp-remote https://mcp.linear.app/sse')).toEqual([
         {
           config: { args: ['-y', 'mcp-remote', 'https://mcp.linear.app/sse'], command: 'npx' },
           name: 'linear'
@@ -124,7 +124,7 @@ describe('parseMcpImport', () => {
     })
 
     it('parses an http transport add pointing at a URL', () => {
-      expect(parseMcpImport('claude mcp add --transport http context7 https://mcp.context7.com/mcp')).toEqual([
+      expect(parseMcpImport('vendorb mcp add --transport http context7 https://mcp.context7.com/mcp')).toEqual([
         { config: { transport: 'http', url: 'https://mcp.context7.com/mcp' }, name: 'context7' }
       ])
     })
@@ -132,7 +132,7 @@ describe('parseMcpImport', () => {
     it('parses an sse add with a header', () => {
       expect(
         parseMcpImport(
-          'claude mcp add --transport sse api -H "Authorization: Bearer TOKEN_HERE" https://api.example.com/sse'
+          'vendorb mcp add --transport sse api -H "Authorization: Bearer TOKEN_HERE" https://api.example.com/sse'
         )
       ).toEqual([
         {
@@ -147,7 +147,7 @@ describe('parseMcpImport', () => {
     })
 
     it('rejects an add with no command or URL', () => {
-      expect(parseMcpImport('claude mcp add lonely')).toBeNull()
+      expect(parseMcpImport('vendorb mcp add lonely')).toBeNull()
     })
   })
 

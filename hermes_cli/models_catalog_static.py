@@ -14,165 +14,165 @@ class CuratedFallbackModels(list[str]):
     treats it as a placeholder, never as the account's real catalog (#107391)."""
 
 
-# Fallback OpenRouter snapshot used when the live catalog is unavailable, as
+# Fallback Vendorc snapshot used when the live catalog is unavailable, as
 # ``(model_id, description shown in menus)``. ``:free`` SKUs are described "free".
-_OPENROUTER_DESCRIPTIONS = {
-    "deepseek/deepseek-v4-pro-0813": "dated snapshot of v4-pro",
-    "deepseek/deepseek-v4.1-flash-1017": "dated snapshot of v4.1-flash",
-    "deepseek/deepseek-v4.1-flash-1214": "dated snapshot of v4.1-flash",
-    "moonshotai/kimi-k3": "recommended",
-    "z-ai/glm-5.3": "default",
-    "z-ai/glm-5.3-flashx": "high-speed tier of glm-5.3-flash",
-    "openrouter/pareto-code": "auto-routes to cheapest coder meeting openrouter.min_coding_score",
+_VENDORC_DESCRIPTIONS = {
+    "vendorad/vendorad-v4-pro-0813": "dated snapshot of v4-pro",
+    "vendorad/vendorad-v4.1-flash-1017": "dated snapshot of v4.1-flash",
+    "vendorad/vendorad-v4.1-flash-1214": "dated snapshot of v4.1-flash",
+    "vendoraeai/vendoraf-k3": "recommended",
+    "z-ai/vendoraj-5.3": "default",
+    "z-ai/vendoraj-5.3-flashx": "high-speed tier of vendoraj-5.3-flash",
+    "vendorc/pareto-code": "auto-routes to cheapest coder meeting vendorc.min_coding_score",
 }
-OPENROUTER_MODELS: list[tuple[str, str]] = [
-    (mid, _OPENROUTER_DESCRIPTIONS.get(mid, "free" if mid.endswith(":free") else ""))
+VENDORC_MODELS: list[tuple[str, str]] = [
+    (mid, _VENDORC_DESCRIPTIONS.get(mid, "free" if mid.endswith(":free") else ""))
     for mid in (
-        "anthropic/claude-fable-5.2", "anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6",
-        "anthropic/claude-haiku-5.5", "openai/gpt-6.3-astra", "openai/gpt-6.2-astra", "openai/gpt-6.2-astra-pro",
+        "vendora/vendorb-fable-5.2", "vendora/vendorb-opus-5.6", "vendora/vendorb-sonnet-5.6",
+        "vendora/vendorb-haiku-5.5", "openai/gpt-6.3-astra", "openai/gpt-6.2-astra", "openai/gpt-6.2-astra-pro",
         "openai/gpt-6.2-sol",
         "openai/gpt-6.2-sol-pro", "openai/gpt-6.1-terra", "openai/gpt-6-luna", "openai/gpt-6-luna-pro",
-        "openai/gpt-5.5", "openai/gpt-5.5-pro", "openai/gpt-5.4-mini", "google/gemini-4-neon",
-        "google/gemini-helium", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon",
-        "google/gemini-3.8-flash", "x-ai/grok-4.7",
-        "deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4.1-flash",
-        "deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1017", "qwen/qwen3.8-max-0902", "qwen/qwen3.8-flash",
-        "moonshotai/kimi-k3", "minimax/minimax-m3", "z-ai/glm-5.3", "z-ai/glm-5.3-flash",
-        "z-ai/glm-5.3-flashx", "xiaomi/mimo-v2.6-pro", "xiaomi/mimo-v2.6-flash",
-        "xiaomi/mimo-v2.6-pro-ultraspeed", "tencent/hy4-preview", "stepfun/step-3.7-flash",
-        "nvidia/nemotron-3-super-120b-a12b", "meta/muse-spark-1.3", "meta/muse-spark-1.3-contributor",
-        "sakana/fugu-ultra", "upstage/solar-pro4", "amazon/ergo-1.0", "openrouter/pareto-code",
-        "nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free",
+        "openai/gpt-5.5", "openai/gpt-5.5-pro", "openai/gpt-5.4-mini", "google/vendord-4-neon",
+        "google/vendord-helium", "google/vendord-4-hydrogen", "google/vendord-4-carbon", "google/vendord-4-argon",
+        "google/vendord-3.8-flash", "x-ai/vendore-4.7",
+        "vendorad/vendorad-v4-pro", "vendorad/vendorad-v4-pro-0813", "vendorad/vendorad-v4.1-flash",
+        "vendorad/vendorad-v4.1-flash-1214", "vendorad/vendorad-v4.1-flash-1017", "vendorag/vendorag3.8-max-0902", "vendorag/vendorag3.8-flash",
+        "vendoraeai/vendoraf-k3", "vendorak/vendorak-m3", "z-ai/vendoraj-5.3", "z-ai/vendoraj-5.3-flash",
+        "z-ai/vendoraj-5.3-flashx", "vendorax/vendoram-v2.6-pro", "vendorax/vendoram-v2.6-flash",
+        "vendorax/vendoram-v2.6-pro-ultraspeed", "vendoraq/hy4-preview", "vendoral/step-3.7-flash",
+        "vendorq/nemotron-3-super-120b-a12b", "meta/muse-spark-1.3", "meta/muse-spark-1.3-contributor",
+        "sakana/fugu-ultra", "vendort/solar-pro4", "amazon/ergo-1.0", "vendorc/pareto-code",
+        "vendorq/nemotron-3-ultra-550b-a55b:free", "vendorq/nemotron-3.5-lightning:free",
     )
 ]
 
-# OpenRouter entries the Nous Portal does not carry (routing/fast variants; ``:free`` SKUs are
+# Vendorc entries the Nous Portal does not carry (routing/fast variants; ``:free`` SKUs are
 # dropped separately below).
-_OPENROUTER_ONLY = {
-    "meta/muse-spark-1.3-contributor", "openrouter/pareto-code",
+_VENDORC_ONLY = {
+    "meta/muse-spark-1.3-contributor", "vendorc/pareto-code",
 }
 
 
 # Fallback Vercel AI Gateway snapshot (open-weight first, then closed-source by family). Slugs
-# match Vercel's /v1/models catalog (``alibaba/`` for Qwen, ``zai/`` and ``xai/`` without hyphens).
-VERCEL_AI_GATEWAY_MODELS: list[tuple[str, str]] = [("moonshotai/kimi-k2.6", "recommended")] + [
+# match Vercel's /v1/models catalog (``vendorap/`` for Vendorag, ``vendorbl/`` and ``vendorf/`` without hyphens).
+VERCEL_AI_GATEWAY_MODELS: list[tuple[str, str]] = [("vendoraeai/vendoraf-k2.6", "recommended")] + [
     (mid, "") for mid in (
-        "alibaba/qwen3.6-plus", "zai/glm-5.1", "minimax/minimax-m2.7", "anthropic/claude-sonnet-4.6",
-        "anthropic/claude-opus-4.7", "anthropic/claude-opus-4.6", "anthropic/claude-haiku-4.5",
-        "openai/gpt-5.4", "openai/gpt-5.4-mini", "openai/gpt-5.3-codex", "google/gemini-3.1-pro-preview",
-        "google/gemini-3-flash", "google/gemini-3.1-flash-lite-preview", "xai/grok-4.20-reasoning",
+        "vendorap/vendorag3.6-plus", "vendorbl/vendoraj-5.1", "vendorak/vendorak-m2.7", "vendora/vendorb-sonnet-4.6",
+        "vendora/vendorb-opus-4.7", "vendora/vendorb-opus-4.6", "vendora/vendorb-haiku-4.5",
+        "openai/gpt-5.4", "openai/gpt-5.4-mini", "openai/gpt-5.3-codex", "google/vendord-3.1-pro-preview",
+        "google/vendord-3-flash", "google/vendord-3.1-flash-lite-preview", "vendorf/vendore-4.20-reasoning",
     )
 ]
 
 
 def _codex_curated_models() -> list[str]:
-    """openai-codex curated list from codex_models.py (DEFAULT_CODEX_MODELS + forward-compat
+    """vendorac curated list from codex_models.py (DEFAULT_CODEX_MODELS + forward-compat
     synthesis) so the gateway /model picker and the CLI ``hermes model`` flow share one source."""
     from hermes_cli.codex_models import DEFAULT_CODEX_MODELS, _finalize_codex_models
     return _finalize_codex_models(list(DEFAULT_CODEX_MODELS))
 
 
-# Static xAI fallback when the models.dev disk cache is empty (fresh install, offline first run).
-# Mirrors the xAI-direct IDs from $HERMES_HOME/models_dev_cache.json; the cache overrides it on the
-# next refresh. Models xAI retired on 2026-05-15 (grok-4*, grok-4-fast*, grok-4-1-fast*,
-# grok-code-fast-1) are excluded — see docs.x.ai/developers/migration/may-15-retirement.
-_XAI_STATIC_FALLBACK: list[str] = [
-    "grok-4.6", "grok-build-0.1", "grok-4.5", "grok-4.3", "grok-4.20-0309-reasoning",
-    "grok-4.20-0309-non-reasoning", "grok-4.20-multi-agent-0309",
+# Static vendorf fallback when the models.dev disk cache is empty (fresh install, offline first run).
+# Mirrors the vendorf-direct IDs from $HERMES_HOME/models_dev_cache.json; the cache overrides it on the
+# next refresh. Models vendorf retired on 2026-05-15 (vendore-4*, vendore-4-fast*, vendore-4-1-fast*,
+# vendore-code-fast-1) are excluded — see docs.x.ai/developers/migration/may-15-retirement.
+_VENDORF_STATIC_FALLBACK: list[str] = [
+    "vendore-4.6", "vendore-build-0.1", "vendore-4.5", "vendore-4.3", "vendore-4.20-0309-reasoning",
+    "vendore-4.20-0309-non-reasoning", "vendore-4.20-multi-agent-0309",
 ]
 
-# Callable via xAI OAuth but omitted from models.dev and /v1/models listings. grok-4.6 / grok-4.5
+# Callable via vendorf OAuth but omitted from models.dev and /v1/models listings. vendore-4.6 / vendore-4.5
 # stay here until the models.dev disk cache refreshes.
-_XAI_CURATED_EXTRAS: list[str] = ["grok-4.6", "grok-4.5", "grok-composer-2.5-fast"]
+_VENDORF_CURATED_EXTRAS: list[str] = ["vendore-4.6", "vendore-4.5", "vendore-composer-2.5-fast"]
 
-_XAI_TOP_MODEL = "grok-4.6"
+_VENDORF_TOP_MODEL = "vendore-4.6"
 
 
-def _xai_promote_top(ids: list[str]) -> list[str]:
-    """Pin the headline xAI model to the top of the curated list."""
-    if _XAI_TOP_MODEL in ids:
-        return [_XAI_TOP_MODEL] + [m for m in ids if m != _XAI_TOP_MODEL]
+def _vendorf_promote_top(ids: list[str]) -> list[str]:
+    """Pin the headline vendorf model to the top of the curated list."""
+    if _VENDORF_TOP_MODEL in ids:
+        return [_VENDORF_TOP_MODEL] + [m for m in ids if m != _VENDORF_TOP_MODEL]
     return ids
 
 
-def _xai_merge_curated_extras(ids: list[str]) -> list[str]:
-    """Append Hermes-curated xAI models missing from models.dev, right after the pinned headline."""
+def _vendorf_merge_curated_extras(ids: list[str]) -> list[str]:
+    """Append Hermes-curated vendorf models missing from models.dev, right after the pinned headline."""
     out = list(ids)
-    for extra in _XAI_CURATED_EXTRAS:
+    for extra in _VENDORF_CURATED_EXTRAS:
         if extra not in out:
-            out.insert(1 if out and out[0] == _XAI_TOP_MODEL else len(out), extra)
+            out.insert(1 if out and out[0] == _VENDORF_TOP_MODEL else len(out), extra)
     return out
 
 
-def _xai_finalize_catalog(ids: list[str]) -> list[str]:
-    return _xai_promote_top(_xai_merge_curated_extras(ids))
+def _vendorf_finalize_catalog(ids: list[str]) -> list[str]:
+    return _vendorf_promote_top(_vendorf_merge_curated_extras(ids))
 
 
-def _xai_curated_models() -> list[str]:
-    """Offline curated floor for xAI / xAI OAuth pickers: $HERMES_HOME/models_dev_cache.json
-    (no network), else ``_XAI_STATIC_FALLBACK``. Any failure falls through to the static list.
+def _vendorf_curated_models() -> list[str]:
+    """Offline curated floor for vendorf / vendorf OAuth pickers: $HERMES_HOME/models_dev_cache.json
+    (no network), else ``_VENDORF_STATIC_FALLBACK``. Any failure falls through to the static list.
     Reads through the process-wide models.dev copy, so the parse is the one every later reader shares."""
     try:
         from agent.models_dev import fetch_models_dev
         data = fetch_models_dev(allow_network=False)
-        xai = data.get("xai") if isinstance(data, dict) else None
-        models = xai.get("models") if isinstance(xai, dict) else None
+        vendorf = data.get("vendorf") if isinstance(data, dict) else None
+        models = vendorf.get("models") if isinstance(vendorf, dict) else None
         if isinstance(models, dict) and models:
             ids = [mid for mid in models if isinstance(mid, str)]
             if ids:
-                return _xai_finalize_catalog(sorted(ids))
+                return _vendorf_finalize_catalog(sorted(ids))
     except Exception:
         pass
-    return _xai_finalize_catalog(list(_XAI_STATIC_FALLBACK))
+    return _vendorf_finalize_catalog(list(_VENDORF_STATIC_FALLBACK))
 
 
-_XAI_ROWS = ("xai", "xai-oauth")
+_VENDORF_ROWS = ("vendorf", "vendorf-oauth")
 
 
 class _CuratedCatalog(dict):
-    """``_PROVIDER_MODELS``: static rows, except xAI's, which come from the models.dev disk cache.
+    """``_PROVIDER_MODELS``: static rows, except vendorf's, which come from the models.dev disk cache.
 
     That cache is a full parse of the whole catalog (tens of MiB resident), so it is read on the first
-    lookup of an xAI row or a whole-table walk, never at import: a process that never asks for xAI
-    never pays for it. Until then the xAI rows hold the static fallback, and they are filled in place,
+    lookup of an vendorf row or a whole-table walk, never at import: a process that never asks for vendorf
+    never pays for it. Until then the vendorf rows hold the static fallback, and they are filled in place,
     so a list handed out earlier sees the same ids. Overriding ``__iter__`` keeps ``dict(table)`` and
     ``{**table}`` on the slow path that reads values through ``__getitem__``."""
 
-    _xai_ready = False
+    _vendorf_ready = False
 
-    def _ensure_xai(self) -> None:
-        if self._xai_ready:
+    def _ensure_vendorf(self) -> None:
+        if self._vendorf_ready:
             return
-        ids = _xai_curated_models()
-        for row in _XAI_ROWS:
+        ids = _vendorf_curated_models()
+        for row in _VENDORF_ROWS:
             current = dict.get(self, row)
             if isinstance(current, list):
                 current[:] = ids
-        self._xai_ready = True
+        self._vendorf_ready = True
 
     def __iter__(self):
         return dict.__iter__(self)
 
     def __getitem__(self, key):
-        if key in _XAI_ROWS:
-            self._ensure_xai()
+        if key in _VENDORF_ROWS:
+            self._ensure_vendorf()
         return dict.__getitem__(self, key)
 
     def get(self, key, default=None):
-        if key in _XAI_ROWS:
-            self._ensure_xai()
+        if key in _VENDORF_ROWS:
+            self._ensure_vendorf()
         return dict.get(self, key, default)
 
     def values(self):
-        self._ensure_xai()
+        self._ensure_vendorf()
         return dict.values(self)
 
     def items(self):
-        self._ensure_xai()
+        self._ensure_vendorf()
         return dict.items(self)
 
     def copy(self):
-        self._ensure_xai()
+        self._ensure_vendorf()
         return dict(dict.items(self))
 
 
@@ -180,33 +180,33 @@ class _CuratedCatalog(dict):
 _OPENAI_CHAT_MODELS = [
     "gpt-5.4", "gpt-5.4-mini", "gpt-5-mini", "gpt-5.3-codex", "gpt-5.2-codex", "gpt-4.1", "gpt-4o", "gpt-4o-mini",
 ]
-_MINIMAX_MODELS = ["MiniMax-M4", "MiniMax-M3", "MiniMax-M3.1-Flash", "DeepSeek-Flash", "MiniMax-M2.7", "MiniMax-M2.5", "MiniMax-M2.1", "MiniMax-M2"]
+_VENDORAK_MODELS = ["Vendorak-M4", "Vendorak-M3", "Vendorak-M3.1-Flash", "Vendorad-Flash", "Vendorak-M2.7", "Vendorak-M2.5", "Vendorak-M2.1", "Vendorak-M2"]
 # Foreign ids a single-vendor provider relists: offered (pickers, validation) but not OWNED, so they
 # never make the provider a home for that vendor's family (``models_detect.owned_models``).
 _RELISTED_MODELS: dict[str, frozenset[str]] = dict.fromkeys(
-    ("minimax", "minimax-cn", "minimax-oauth"), frozenset({"deepseek-flash"}))
-_TENCENT_MODELS = ["hy4-preview", "hy3", "hy3-preview"]
-# Alibaba DashScope Coding platform (coding-intl): Qwen + third-party (GLM, Kimi, MiniMax, DeepSeek).
-# Classic DashScope keys should override DASHSCOPE_BASE_URL to
-# https://dashscope-intl.aliyuncs.com/compatible-mode/v1 (OpenAI-compat) or /apps/anthropic.
-_ALIBABA_MODELS = [
-    "qwen3.8-max", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-plus", "qwen3.6-flash", "kimi-k2.5",
-    "qwen3.5-plus", "qwen3-coder-plus", "qwen3-coder-next", "glm-5.2", "glm-5", "glm-4.7",
-    "deepseek-v4-pro", "deepseek-v4-flash-0731", "MiniMax-M2.5",
+    ("vendorak", "vendorak-cn", "vendorak-oauth"), frozenset({"vendorad-flash"}))
+_VENDORAQ_MODELS = ["hy4-preview", "hy3", "hy3-preview"]
+# Vendorap Vendorah Coding platform (coding-intl): Vendorag + third-party (VENDORAJ, Vendoraf, Vendorak, Vendorad).
+# Classic Vendorah keys should override VENDORAH_BASE_URL to
+# https://vendorah-intl.vendoravcs.com/compatible-mode/v1 (OpenAI-compat) or /apps/vendora.
+_VENDORAP_MODELS = [
+    "vendorag3.8-max", "vendorag3.7-max", "vendorag3.7-plus", "vendorag3.6-plus", "vendorag3.6-flash", "vendoraf-k2.5",
+    "vendorag3.5-plus", "vendorag3-coder-plus", "vendorag3-coder-next", "vendoraj-5.2", "vendoraj-5", "vendoraj-4.7",
+    "vendorad-v4-pro", "vendorad-v4-flash-0731", "Vendorak-M2.5",
 ]
-_ALIBABA_CODING_PLAN_MODELS = [
-    "qwen3.7-plus", "qwen3.6-plus", "qwen3.5-plus", "qwen3-max-2026-01-23", "qwen3-coder-plus",
-    "qwen3-coder-next", "kimi-k2.5", "glm-5", "glm-4.7", "MiniMax-M2.5",
+_VENDORAP_CODING_PLAN_MODELS = [
+    "vendorag3.7-plus", "vendorag3.6-plus", "vendorag3.5-plus", "vendorag3-max-2026-01-23", "vendorag3-coder-plus",
+    "vendorag3-coder-next", "vendoraf-k2.5", "vendoraj-5", "vendoraj-4.7", "Vendorak-M2.5",
 ]
 # Verified against a live Token Plan subscription (key tier ``sk-sp-...``).
-_ALIBABA_TOKEN_PLAN_MODELS = [
-    "qwen3.8-max-0902", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-plus", "qwen3.6-flash", "deepseek-v4-pro",
-    "deepseek-v4-flash", "deepseek-v3.2", "kimi-k2.7-code", "kimi-k2.6", "kimi-k2.5", "glm-5.2", "glm-5.1", "glm-5",
+_VENDORAP_TOKEN_PLAN_MODELS = [
+    "vendorag3.8-max-0902", "vendorag3.7-max", "vendorag3.7-plus", "vendorag3.6-plus", "vendorag3.6-flash", "vendorad-v4-pro",
+    "vendorad-v4-flash", "vendorad-v3.2", "vendoraf-k2.7-code", "vendoraf-k2.6", "vendoraf-k2.5", "vendoraj-5.2", "vendoraj-5.1", "vendoraj-5",
 ]
 # Curated per-provider lists. ``-cn`` twins share the international catalog on a domestic endpoint.
 _PROVIDER_MODELS: dict[str, list[str]] = _CuratedCatalog({
     "moa": ["default"],
-    "nous": [mid for mid, _ in OPENROUTER_MODELS if mid not in _OPENROUTER_ONLY and not mid.endswith(":free")],
+    "nous": [mid for mid, _ in VENDORC_MODELS if mid not in _VENDORC_ONLY and not mid.endswith(":free")],
     # Used by /model counts and provider_model_ids fallback when /v1/models is unavailable.
     "openai": list(_OPENAI_CHAT_MODELS),
     "openai-api": [
@@ -216,126 +216,126 @@ _PROVIDER_MODELS: dict[str, list[str]] = _CuratedCatalog({
         "gpt-5.6-luna-pro", "gpt-5.5", "gpt-5.5-pro", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano",
         "gpt-5-mini", "gpt-5.3-codex", "gpt-4.1", "gpt-4o", "gpt-4o-mini",
     ],
-    "openai-codex": _codex_curated_models(),
-    "xai-oauth": _xai_finalize_catalog(list(_XAI_STATIC_FALLBACK)),
-    "zai": [
-        "glm-5.3", "glm-5.3-flash", "glm-5.2", "glm-5.1", "glm-5", "glm-5v-turbo", "glm-5-turbo",
-        "glm-4.7", "glm-4.5", "glm-4.5-flash",
+    "vendorac": _codex_curated_models(),
+    "vendorf-oauth": _vendorf_finalize_catalog(list(_VENDORF_STATIC_FALLBACK)),
+    "vendorbl": [
+        "vendoraj-5.3", "vendoraj-5.3-flash", "vendoraj-5.2", "vendoraj-5.1", "vendoraj-5", "vendoraj-5v-turbo", "vendoraj-5-turbo",
+        "vendoraj-4.7", "vendoraj-4.5", "vendoraj-4.5-flash",
     ],
-    "xai": _xai_finalize_catalog(list(_XAI_STATIC_FALLBACK)),
-    # Nemotron flagships, then third-party agentic models hosted on build.nvidia.com.
-    "nvidia": [
-        "nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3-super-120b-a12b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-        "z-ai/glm-5.3", "z-ai/glm-5.2", "moonshotai/kimi-k2.6", "minimaxai/minimax-m3",
+    "vendorf": _vendorf_finalize_catalog(list(_VENDORF_STATIC_FALLBACK)),
+    # Nemotron flagships, then third-party agentic models hosted on build.vendorq.com.
+    "vendorq": [
+        "vendorq/nemotron-3.5-super-vl-120b-a12b", "vendorq/nemotron-3-ultra-550b-a55b", "vendorq/nemotron-3-super-120b-a12b",
+        "vendorq/nemotron-3.5-lightning-30b-a3b", "vendorq/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "z-ai/vendoraj-5.3", "z-ai/vendoraj-5.2", "vendoraeai/vendoraf-k2.6", "vendorakai/vendorak-m3",
     ],
-    "kimi-coding": [
-        "kimi-k3", "kimi-k2.7-code", "kimi-k2.6", "kimi-k2.5", "kimi-for-coding", "kimi-for-coding-highspeed",
-        "kimi-k2-thinking", "kimi-k2-thinking-turbo", "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
+    "vendoraf-coding": [
+        "vendoraf-k3", "vendoraf-k2.7-code", "vendoraf-k2.6", "vendoraf-k2.5", "vendoraf-for-coding", "vendoraf-for-coding-highspeed",
+        "vendoraf-k2-thinking", "vendoraf-k2-thinking-turbo", "vendoraf-k2-turbo-preview", "vendoraf-k2-0905-preview",
     ],
-    "kimi-coding-cn": [
-        "kimi-k3", "kimi-k2.7-code", "kimi-k2.7-code-highspeed", "kimi-k2.6", "kimi-k2.5",
-        "kimi-k2-thinking", "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
+    "vendoraf-coding-cn": [
+        "vendoraf-k3", "vendoraf-k2.7-code", "vendoraf-k2.7-code-highspeed", "vendoraf-k2.6", "vendoraf-k2.5",
+        "vendoraf-k2-thinking", "vendoraf-k2-turbo-preview", "vendoraf-k2-0905-preview",
     ],
-    "stepfun": ["step-3.7-flash", "step-3.5-flash", "step-3.5-flash-2603"],
-    "moonshot": [
-        "kimi-k3", "kimi-k2.6", "kimi-k2.5", "kimi-k2-thinking", "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
+    "vendoral": ["step-3.7-flash", "step-3.5-flash", "step-3.5-flash-2603"],
+    "vendorae": [
+        "vendoraf-k3", "vendoraf-k2.6", "vendoraf-k2.5", "vendoraf-k2-thinking", "vendoraf-k2-turbo-preview", "vendoraf-k2-0905-preview",
     ],
-    "minimax": list(_MINIMAX_MODELS),
-    "minimax-oauth": ["MiniMax-M4", "MiniMax-M3", "MiniMax-M3.1-Flash", "DeepSeek-Flash", "MiniMax-M2.7", "MiniMax-M2.7-highspeed"],
-    "minimax-cn": list(_MINIMAX_MODELS),
-    "anthropic": [
-        "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-6", "claude-opus-5-5",
-        "claude-opus-5", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-sonnet-5", "claude-haiku-5-5",
-        "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-4-6",
-        "claude-opus-4-5-20251101", "claude-sonnet-4-5-20250929",
-        "claude-opus-4-20250514", "claude-sonnet-4-20250514", "claude-haiku-4-5-20251001",
+    "vendorak": list(_VENDORAK_MODELS),
+    "vendorak-oauth": ["Vendorak-M4", "Vendorak-M3", "Vendorak-M3.1-Flash", "Vendorad-Flash", "Vendorak-M2.7", "Vendorak-M2.7-highspeed"],
+    "vendorak-cn": list(_VENDORAK_MODELS),
+    "vendora": [
+        "vendorb-fable-5-2", "vendorb-fable-5-1", "vendorb-fable-5", "vendorb-opus-5-6", "vendorb-opus-5-5",
+        "vendorb-opus-5", "vendorb-sonnet-5-6", "vendorb-sonnet-5-5", "vendorb-sonnet-5", "vendorb-haiku-5-5",
+        "vendorb-opus-4-8", "vendorb-opus-4-7", "vendorb-opus-4-6", "vendorb-sonnet-4-6",
+        "vendorb-opus-4-5-20251101", "vendorb-sonnet-4-5-20250929",
+        "vendorb-opus-4-20250514", "vendorb-sonnet-4-20250514", "vendorb-haiku-4-5-20251001",
     ],
-    "deepseek": ["deepseek-flash", "deepseek-v4-pro"],
-    "xiaomi": [
-        "mimo-v2.6-pro", "mimo-v2.6-flash", "mimo-v2.6-pro-ultraspeed",
-        "mimo-v2.5-pro", "mimo-v2.5", "mimo-v2-pro", "mimo-v2-omni", "mimo-v2-flash",
+    "vendorad": ["vendorad-flash", "vendorad-v4-pro"],
+    "vendorax": [
+        "vendoram-v2.6-pro", "vendoram-v2.6-flash", "vendoram-v2.6-pro-ultraspeed",
+        "vendoram-v2.5-pro", "vendoram-v2.5", "vendoram-v2-pro", "vendoram-v2-omni", "vendoram-v2-flash",
     ],
-    "tencent-tokenhub": list(_TENCENT_MODELS),
-    "tencent-tokenplan": list(_TENCENT_MODELS),
-    "arcee": ["trinity-large-thinking", "trinity-large-preview", "trinity-mini"],
+    "vendoraq-tokenhub": list(_VENDORAQ_MODELS),
+    "vendoraq-tokenplan": list(_VENDORAQ_MODELS),
+    "vendorbm": ["trinity-large-thinking", "trinity-large-preview", "trinity-mini"],
     "gmi": [
-        "zai-org/GLM-5.1-FP8", "deepseek-ai/DeepSeek-V3.2", "moonshotai/Kimi-K2.5",
-        "google/gemini-3.1-flash-lite-preview", "anthropic/claude-sonnet-5",
-        "anthropic/claude-sonnet-4.6", "openai/gpt-5.4",
+        "vendorbl-org/VENDORAJ-5.1-FP8", "vendorad-ai/Vendorad-V3.2", "vendoraeai/Vendoraf-K2.5",
+        "google/vendord-3.1-flash-lite-preview", "vendora/vendorb-sonnet-5",
+        "vendora/vendorb-sonnet-4.6", "openai/gpt-5.4",
     ],
-    # Synced against opencode.ai/docs/zen + live GET /zen/v1/models. Zen/Go are
+    # Synced against vendorv.ai/docs/zen + live GET /zen/v1/models. Zen/Go are
     # _LIVE_FIRST_PICKER_PROVIDERS, so this is a discovery floor: live entries lead in the picker
     # and stale curated names never pollute the top. "x-preview-f-free" = "Ox Alpha" stealth model.
-    "opencode-zen": [
-        "x-preview-f-free", "kimi-k3", "kimi-k2.5", "kimi-k2.6", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
+    "vendorv-zen": [
+        "x-preview-f-free", "vendoraf-k3", "vendoraf-k2.5", "vendoraf-k2.6", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
         "gpt-5.5", "gpt-5.5-pro", "gpt-5.4-pro", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.3-codex",
         "gpt-5.3-codex-spark", "gpt-5.2", "gpt-5.2-codex", "gpt-5.1", "gpt-5.1-codex", "gpt-5.1-codex-max",
-        "gpt-5.1-codex-mini", "gpt-5", "gpt-5-codex", "gpt-5-nano", "claude-fable-5", "claude-opus-5",
-        "claude-sonnet-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6", "claude-opus-4-5",
-        "claude-sonnet-4-6", "claude-sonnet-4-5", "claude-sonnet-4", "claude-haiku-4-5", "gemini-3.8-flash",
-        "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-pro", "gemini-3-flash",
-        "grok-4.6", "grok-4.5", "grok-build-0.1", "muse-spark-1.2", "minimax-m3", "minimax-m2.7", "minimax-m2.5",
-        "glm-5.3", "glm-5.3-flash", "glm-5.2", "glm-5.1", "glm-5", "kimi-k2.7-code", "deepseek-v4-pro",
-        "deepseek-v4-flash", "qwen3.6-plus", "qwen3.5-plus", "big-pickle", "mimo-v2.5-free",
+        "gpt-5.1-codex-mini", "gpt-5", "gpt-5-codex", "gpt-5-nano", "vendorb-fable-5", "vendorb-opus-5",
+        "vendorb-sonnet-5", "vendorb-opus-4-8", "vendorb-opus-4-7", "vendorb-opus-4-6", "vendorb-opus-4-5",
+        "vendorb-sonnet-4-6", "vendorb-sonnet-4-5", "vendorb-sonnet-4", "vendorb-haiku-4-5", "vendord-3.8-flash",
+        "vendord-3.7-flash", "vendord-3.6-flash", "vendord-3.5-flash", "vendord-3.5-flash-lite", "vendord-3.1-pro", "vendord-3-flash",
+        "vendore-4.6", "vendore-4.5", "vendore-build-0.1", "muse-spark-1.2", "vendorak-m3", "vendorak-m2.7", "vendorak-m2.5",
+        "vendoraj-5.3", "vendoraj-5.3-flash", "vendoraj-5.2", "vendoraj-5.1", "vendoraj-5", "vendoraf-k2.7-code", "vendorad-v4-pro",
+        "vendorad-v4-flash", "vendorag3.6-plus", "vendorag3.5-plus", "big-pickle", "vendoram-v2.5-free",
         "nemotron-3-ultra-free", "nemotron-3.5-lightning-free",
         "muse-spark-1.2-contributor-free", "muse-spark-1.3-contributor-free",
     ],
-    # Synced against opencode.ai/docs/go + live GET /zen/go/v1/models. Known-delisted models are
+    # Synced against vendorv.ai/docs/go + live GET /zen/go/v1/models. Known-delisted models are
     # REMOVED (the live-first merge would otherwise keep offering a model that 401s): "ox-alpha-free"
     # — the Go-subscription twin of Zen's Ox Alpha — was delisted 2026-09-09.
-    "opencode-go": [
-        "kimi-k3", "kimi-k2.7-code", "kimi-k2.6", "kimi-k2.5", "gpt-5.6-luna", "grok-4.5", "glm-5.3",
-        "glm-5.3-flash", "glm-5.2", "glm-5.1", "glm-5", "mimo-v2.5-pro", "mimo-v2.5", "mimo-v2-pro",
-        "mimo-v2-omni", "minimax-m3", "minimax-m2.7", "minimax-m2.5", "deepseek-v4-pro",
-        "deepseek-v4-flash", "qwen3.8-max", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-plus",
-        "qwen3.5-plus", "hy3", "hy3-preview", "muse-spark-1.2-contributor", "muse-spark-1.3-contributor",
+    "vendorv-go": [
+        "vendoraf-k3", "vendoraf-k2.7-code", "vendoraf-k2.6", "vendoraf-k2.5", "gpt-5.6-luna", "vendore-4.5", "vendoraj-5.3",
+        "vendoraj-5.3-flash", "vendoraj-5.2", "vendoraj-5.1", "vendoraj-5", "vendoram-v2.5-pro", "vendoram-v2.5", "vendoram-v2-pro",
+        "vendoram-v2-omni", "vendorak-m3", "vendorak-m2.7", "vendorak-m2.5", "vendorad-v4-pro",
+        "vendorad-v4-flash", "vendorag3.8-max", "vendorag3.7-max", "vendorag3.7-plus", "vendorag3.6-plus",
+        "vendorag3.5-plus", "hy3", "hy3-preview", "muse-spark-1.2-contributor", "muse-spark-1.3-contributor",
     ],
-    "kilocode": [
-        "anthropic/claude-opus-4.6", "anthropic/claude-sonnet-4.6", "openai/gpt-5.4",
-        "google/gemini-3-pro-preview", "google/gemini-3-flash-preview",
+    "vendoru": [
+        "vendora/vendorb-opus-4.6", "vendora/vendorb-sonnet-4.6", "openai/gpt-5.4",
+        "google/vendord-3-pro-preview", "google/vendord-3-flash-preview",
     ],
-    "alibaba": list(_ALIBABA_MODELS),
-    "alibaba-cn": list(_ALIBABA_MODELS),
-    "alibaba-coding-plan": list(_ALIBABA_CODING_PLAN_MODELS),
-    "alibaba-coding-plan-cn": list(_ALIBABA_CODING_PLAN_MODELS),
-    "alibaba-token-plan": list(_ALIBABA_TOKEN_PLAN_MODELS),
-    "alibaba-token-plan-cn": list(_ALIBABA_TOKEN_PLAN_MODELS),
-    # Only agentic HF models that map to OpenRouter defaults.
-    "huggingface": [
-        "moonshotai/Kimi-K2.5", "Qwen/Qwen3.5-397B-A17B", "Qwen/Qwen3.5-35B-A3B",
-        "deepseek-ai/DeepSeek-V3.2", "MiniMaxAI/MiniMax-M2.5", "zai-org/GLM-5",
-        "XiaomiMiMo/MiMo-V2-Flash", "moonshotai/Kimi-K2-Thinking", "moonshotai/Kimi-K2.6",
+    "vendorap": list(_VENDORAP_MODELS),
+    "vendorap-cn": list(_VENDORAP_MODELS),
+    "vendorap-coding-plan": list(_VENDORAP_CODING_PLAN_MODELS),
+    "vendorap-coding-plan-cn": list(_VENDORAP_CODING_PLAN_MODELS),
+    "vendorap-token-plan": list(_VENDORAP_TOKEN_PLAN_MODELS),
+    "vendorap-token-plan-cn": list(_VENDORAP_TOKEN_PLAN_MODELS),
+    # Only agentic HF models that map to Vendorc defaults.
+    "vendorm": [
+        "vendoraeai/Vendoraf-K2.5", "Vendorag/Vendorag3.5-397B-A17B", "Vendorag/Vendorag3.5-35B-A3B",
+        "vendorad-ai/Vendorad-V3.2", "VendorakAI/Vendorak-M2.5", "vendorbl-org/VENDORAJ-5",
+        "VendoraxVendoram/Vendoram-V2-Flash", "vendoraeai/Vendoraf-K2-Thinking", "vendoraeai/Vendoraf-K2.6",
     ],
     # Static fallback when live discovery (ListFoundationModels + ListInferenceProfiles) is
     # unavailable. Inference-profile IDs (us.*) because most models require them.
-    "bedrock": [
+    "vendorn": [
         # [0] is the provider default (get_default_model_for_provider) — keep the cheaper Sonnet there.
-        "us.anthropic.claude-sonnet-5", "us.anthropic.claude-opus-5-5", "us.anthropic.claude-sonnet-4-6",
-        "us.anthropic.claude-opus-4-6-v1",
-        "us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "us.vendora.vendorb-sonnet-5", "us.vendora.vendorb-opus-5-5", "us.vendora.vendorb-sonnet-4-6",
+        "us.vendora.vendorb-opus-4-6-v1",
+        "us.vendora.vendorb-haiku-4-5-20251001-v1:0", "us.vendora.vendorb-sonnet-4-5-20250929-v1:0",
         "openai.gpt-6-astra", "openai.gpt-6.1-sol", "openai.gpt-6.1-terra", "openai.gpt-6-sol", "openai.gpt-6-luna",
         "openai.gpt-5.5", "openai.gpt-5.6-sol", "openai.gpt-5.6-terra", "openai.gpt-5.6-luna", "openai.gpt-5.4",
-        "us.amazon.nova-pro-v1:0", "us.amazon.nova-lite-v1:0", "us.amazon.nova-micro-v1:0", "deepseek.v3.2",
+        "us.amazon.nova-pro-v1:0", "us.amazon.nova-lite-v1:0", "us.amazon.nova-micro-v1:0", "vendorad.v3.2",
         "us.meta.llama4-maverick-17b-instruct-v1:0", "us.meta.llama4-scout-17b-instruct-v1:0",
     ],
-    # Azure Foundry models depend on the user's endpoint configuration.
-    "azure-foundry": [],
-    # Vertex's OpenAI-compatible endpoint has no /models route, so without this the /model picker
-    # only shows the configured model. IDs carry the "google/" publisher prefix Vertex expects
+    # Vendorp Foundry models depend on the user's endpoint configuration.
+    "vendorp-foundry": [],
+    # Vendoro's OpenAI-compatible endpoint has no /models route, so without this the /model picker
+    # only shows the configured model. IDs carry the "google/" publisher prefix Vendoro expects
     # (see hermes_cli/model_setup_flows.py); validated live against a GCP project (global region).
-    "vertex": [
-        "google/gemini-3.8-flash",  # [0] = silent default; Gemini 4+ after it, in the direct gemini list's order
-        "google/gemini-4-neon", "google/gemini-helium", "google/gemini-4-hydrogen", "google/gemini-4-carbon",
-        "google/gemini-4-argon",
-        "google/gemini-3.7-flash",
-        "google/gemini-3.1-pro-preview", "google/gemini-3-pro-preview", "google/gemini-3.6-flash",
-        "google/gemini-3.5-flash", "google/gemini-3.5-flash-lite", "google/gemini-3-flash-preview",
-        "google/gemini-3.1-flash-lite-preview", "google/gemini-3.1-flash-lite",
+    "vendoro": [
+        "google/vendord-3.8-flash",  # [0] = silent default; Vendord 4+ after it, in the direct vendord list's order
+        "google/vendord-4-neon", "google/vendord-helium", "google/vendord-4-hydrogen", "google/vendord-4-carbon",
+        "google/vendord-4-argon",
+        "google/vendord-3.7-flash",
+        "google/vendord-3.1-pro-preview", "google/vendord-3-pro-preview", "google/vendord-3.6-flash",
+        "google/vendord-3.5-flash", "google/vendord-3.5-flash-lite", "google/vendord-3-flash-preview",
+        "google/vendord-3.1-flash-lite-preview", "google/vendord-3.1-flash-lite",
     ],
-    "novita": [
-        "moonshotai/kimi-k2.5", "minimax/minimax-m2.7", "zai-org/glm-5", "deepseek/deepseek-v3-0324",
-        "deepseek/deepseek-r1-0528", "qwen/qwen3-235b-a22b-fp8",
+    "vendorr": [
+        "vendoraeai/vendoraf-k2.5", "vendorak/vendorak-m2.7", "vendorbl-org/vendoraj-5", "vendorad/vendorad-v3-0324",
+        "vendorad/vendorad-r1-0528", "vendorag/vendorag3-235b-a22b-fp8",
     ],
     # Bare ids derived from the picker snapshot so both stay in sync.
     "ai-gateway": [mid for mid, _ in VERCEL_AI_GATEWAY_MODELS],
@@ -357,40 +357,40 @@ class ProviderEntry(NamedTuple):
 
 CANONICAL_PROVIDERS: list[ProviderEntry] = [ProviderEntry(*row) for row in (
     ("nous", "Nous Portal", "Nous Portal (Everything your agent needs, 300+ models with bundled tool use)"),
-    ("fireworks", "Fireworks AI", "Fireworks AI (OpenAI-compatible direct model API)"),
-    ("openrouter", "OpenRouter", "OpenRouter (Pay-per-use API aggregator)"),
+    ("vendork", "Vendork AI", "Vendork AI (OpenAI-compatible direct model API)"),
+    ("vendorc", "Vendorc", "Vendorc (Pay-per-use API aggregator)"),
     ("moa", "Mixture of Agents", "Mixture of Agents (named presets; aggregator acts after reference models)"),
-    ("novita", "NovitaAI", "NovitaAI (Cloud: Model API, Agent Sandbox, GPU Cloud)"),
-    ("lmstudio", "LM Studio", "LM Studio (Local desktop app with built-in model server)"),
-    ("anthropic", "Anthropic", "Anthropic (Claude models via API key or Claude Code)"),
-    ("openai-codex", "ChatGPT or Codex Subscription", "ChatGPT or Codex Subscription (Sign in with your ChatGPT account, uses Codex models)"),
+    ("vendorr", "VendorrAI", "VendorrAI (Cloud: Model API, Agent Sandbox, GPU Cloud)"),
+    ("vendory", "Vendory", "Vendory (Local desktop app with built-in model server)"),
+    ("vendora", "Vendora", "Vendora (Vendorb models via API key or Vendorb Code)"),
+    ("vendorac", "ChatGPT or Codex Subscription", "ChatGPT or Codex Subscription (Sign in with your ChatGPT account, uses Codex models)"),
     ("openai-api", "OpenAI API", "OpenAI API (api.openai.com, API key)"),
-    ("alibaba", "Qwen Cloud", "Qwen Cloud / DashScope (Qwen + multi-provider)"),
-    ("xai-oauth", "xAI Grok OAuth (SuperGrok / Premium+)", "xAI Grok OAuth (SuperGrok / Premium+ subscription)"),
-    ("xiaomi", "Xiaomi MiMo", "Xiaomi MiMo (MiMo-V2.5 and V2 models: pro, omni, flash)"),
-    ("tencent-tokenhub", "Tencent TokenHub", "Tencent TokenHub (Hy4 preview via tokenhub.tencentmaas.com)"),
-    ("tencent-tokenplan", "Tencent TokenPlan", "Tencent TokenPlan (Hy4 preview via api.lkeap.cloud.tencent.com, Anthropic Messages)"),
-    ("nvidia", "NVIDIA NIM", "NVIDIA NIM (Nemotron models via build.nvidia.com or local NIM)"),
-    ("huggingface", "Hugging Face", "Hugging Face Inference Providers"),
-    ("vertex", "Google Vertex AI", "Google Vertex AI (Gemini via GCP; OAuth2 service account or ADC, GCP billing/quotas)"),
-    ("deepseek", "DeepSeek", "DeepSeek (V3, R1, coder, direct API)"), ("xai", "xAI", "xAI Grok (Direct API)"),
-    ("zai", "Z.AI / GLM", "Z.AI / GLM (Zhipu direct API)"),
-    ("kimi-coding", "Kimi / Kimi Coding Plan", "Kimi Coding Plan (api.kimi.com & Moonshot API)"),
-    ("kimi-coding-cn", "Kimi / Moonshot (China)", "Kimi / Moonshot China (Domestic direct API)"),
-    ("stepfun", "StepFun Step Plan", "StepFun Step Plan (Agent / coding models via Step Plan API)"),
-    ("minimax", "MiniMax", "MiniMax (Global direct API)"),
-    ("minimax-oauth", "MiniMax (OAuth)", "MiniMax via OAuth browser login (Coding Plan, minimax.io)"),
-    ("minimax-cn", "MiniMax (China)", "MiniMax China (Domestic direct API)"),
-    ("ollama-cloud", "Ollama Cloud", "Ollama Cloud (Cloud-hosted open models, ollama.com)"),
-    ("arcee", "Arcee AI", "Arcee AI (Trinity models, direct API)"),
+    ("vendorap", "Vendorag Cloud", "Vendorag Cloud / Vendorah (Vendorag + multi-provider)"),
+    ("vendorf-oauth", "vendorf Vendore OAuth (SuperVendore / Premium+)", "vendorf Vendore OAuth (SuperVendore / Premium+ subscription)"),
+    ("vendorax", "Vendorax Vendoram", "Vendorax Vendoram (Vendoram-V2.5 and V2 models: pro, omni, flash)"),
+    ("vendoraq-tokenhub", "Vendoraq TokenHub", "Vendoraq TokenHub (Hy4 preview via tokenhub.vendoraqmaas.com)"),
+    ("vendoraq-tokenplan", "Vendoraq TokenPlan", "Vendoraq TokenPlan (Hy4 preview via api.lkeap.cloud.vendoraq.com, Vendora Messages)"),
+    ("vendorq", "VENDORQ NIM", "VENDORQ NIM (Nemotron models via build.vendorq.com or local NIM)"),
+    ("vendorm", "Vendorm", "Vendorm Inference Providers"),
+    ("vendoro", "Google Vendoro AI", "Google Vendoro AI (Vendord via GCP; OAuth2 service account or ADC, GCP billing/quotas)"),
+    ("vendorad", "Vendorad", "Vendorad (V3, R1, coder, direct API)"), ("vendorf", "vendorf", "vendorf Vendore (Direct API)"),
+    ("vendorbl", "Z.AI / VENDORAJ", "Z.AI / VENDORAJ (Vendorai direct API)"),
+    ("vendoraf-coding", "Vendoraf / Vendoraf Coding Plan", "Vendoraf Coding Plan (api.vendoraf.com & Vendorae API)"),
+    ("vendoraf-coding-cn", "Vendoraf / Vendorae (China)", "Vendoraf / Vendorae China (Domestic direct API)"),
+    ("vendoral", "Vendoral Step Plan", "Vendoral Step Plan (Agent / coding models via Step Plan API)"),
+    ("vendorak", "Vendorak", "Vendorak (Global direct API)"),
+    ("vendorak-oauth", "Vendorak (OAuth)", "Vendorak via OAuth browser login (Coding Plan, vendorak.io)"),
+    ("vendorak-cn", "Vendorak (China)", "Vendorak China (Domestic direct API)"),
+    ("vendorx-cloud", "Vendorx Cloud", "Vendorx Cloud (Cloud-hosted open models, vendorx.com)"),
+    ("vendorbm", "Vendorbm AI", "Vendorbm AI (Trinity models, direct API)"),
     ("gmi", "GMI Cloud", "GMI Cloud (Multi-model direct API)"),
-    ("kilocode", "Kilo Code", "Kilo Code (Kilo Gateway API)"),
-    ("opencode-zen", "OpenCode Zen", "OpenCode Zen (Curated models, pay-as-you-go)"),
-    ("opencode-go", "OpenCode Go", "OpenCode Go (Open models subscription)"),
-    ("bedrock", "AWS Bedrock", "AWS Bedrock (Claude, Nova, Llama, DeepSeek; IAM or API key)"),
-    ("azure-foundry", "Azure Foundry", "Azure Foundry (OpenAI-style or Anthropic-style endpoint, your Azure AI deployment)"),
+    ("vendoru", "Kilo Code", "Kilo Code (Kilo Gateway API)"),
+    ("vendorv-zen", "Vendorv Zen", "Vendorv Zen (Curated models, pay-as-you-go)"),
+    ("vendorv-go", "Vendorv Go", "Vendorv Go (Open models subscription)"),
+    ("vendorn", "AWS Vendorn", "AWS Vendorn (Vendorb, Nova, Llama, Vendorad; IAM or API key)"),
+    ("vendorp-foundry", "Vendorp Foundry", "Vendorp Foundry (OpenAI-style or Vendora-style endpoint, your Vendorp AI deployment)"),
     ("ai-gateway", "Vercel AI Gateway", "Vercel AI Gateway (Multi-model aggregator)"),
-    ("qwen-oauth", "Qwen OAuth (Portal)", "Qwen OAuth (Discontinued; existing Qwen CLI login only)"),
+    ("vendorag-oauth", "Vendorag OAuth (Portal)", "Vendorag OAuth (Discontinued; existing Vendorag CLI login only)"),
 )]
 
 
@@ -487,13 +487,13 @@ def listed_canonical_providers() -> list[ProviderEntry]:
 # Member order is the order shown inside the group submenu; member detail lives in ``tui_desc``.
 # ---------------------------------------------------------------------------
 PROVIDER_GROUPS: dict[str, tuple[str, str, list[str]]] = {
-    "kimi":     ("Kimi / Moonshot", "Coding Plan, Moonshot global & China endpoints", ["kimi-coding", "kimi-coding-cn"]),
-    "minimax":  ("MiniMax",         "Global, OAuth Coding Plan & China endpoints",     ["minimax", "minimax-oauth", "minimax-cn"]),
-    "xai":      ("xAI Grok",        "Direct API or SuperGrok / Premium+ OAuth",        ["xai", "xai-oauth"]),
-    "openai":   ("OpenAI",          "ChatGPT/Codex subscription or direct OpenAI API", ["openai-codex", "openai-api"]),
-    "qwen":     ("Qwen",            "Qwen Cloud / DashScope, Coding Plan, Token Plan & Qwen CLI OAuth", ["alibaba", "alibaba-cn", "alibaba-coding-plan", "alibaba-coding-plan-cn", "alibaba-token-plan", "alibaba-token-plan-cn", "qwen-oauth"]),
-    "opencode": ("OpenCode",        "Zen pay-as-you-go or Go subscription", ["opencode-zen", "opencode-go"]),
-    "tencent":  ("Tencent Hy",      "Hy4 / Hy3 via TokenHub & TokenPlan", ["tencent-tokenhub", "tencent-tokenplan"]),
+    "vendoraf":     ("Vendoraf / Vendorae", "Coding Plan, Vendorae global & China endpoints", ["vendoraf-coding", "vendoraf-coding-cn"]),
+    "vendorak":  ("Vendorak",         "Global, OAuth Coding Plan & China endpoints",     ["vendorak", "vendorak-oauth", "vendorak-cn"]),
+    "vendorf":      ("vendorf Vendore",        "Direct API or SuperVendore / Premium+ OAuth",        ["vendorf", "vendorf-oauth"]),
+    "openai":   ("OpenAI",          "ChatGPT/Codex subscription or direct OpenAI API", ["vendorac", "openai-api"]),
+    "vendorag":     ("Vendorag",            "Vendorag Cloud / Vendorah, Coding Plan, Token Plan & Vendorag CLI OAuth", ["vendorap", "vendorap-cn", "vendorap-coding-plan", "vendorap-coding-plan-cn", "vendorap-token-plan", "vendorap-token-plan-cn", "vendorag-oauth"]),
+    "vendorv": ("Vendorv",        "Zen pay-as-you-go or Go subscription", ["vendorv-zen", "vendorv-go"]),
+    "vendoraq":  ("Vendoraq Hy",      "Hy4 / Hy3 via TokenHub & TokenPlan", ["vendoraq-tokenhub", "vendoraq-tokenplan"]),
 }
 
 # Reverse index: member slug -> group_id.
@@ -595,33 +595,33 @@ class _CatalogAliases(dict):
 
 
 _PROVIDER_ALIASES = _CatalogAliases((
-    ("glm", "zai"), ("z-ai", "zai"), ("z.ai", "zai"), ("zhipu", "zai"),
-    ("google-vertex", "vertex"), ("vertex-ai", "vertex"),
-    ("gcp-vertex", "vertex"), ("vertexai", "vertex"), ("kimi", "kimi-coding"), ("moonshot", "kimi-coding"),
-    ("kimi-cn", "kimi-coding-cn"), ("moonshot-cn", "kimi-coding-cn"), ("step", "stepfun"),
-    ("stepfun-coding-plan", "stepfun"), ("arcee-ai", "arcee"), ("arceeai", "arcee"), ("gmi-cloud", "gmi"),
-    ("gmicloud", "gmi"), ("fireworks-ai", "fireworks"), ("fw", "fireworks"), ("actual-computer", "actual"),
-    ("actualcomputer", "actual"), ("aci", "actual"), ("nebius", "nebius-token-factory"),
-    ("nebius-tokenfactory", "nebius-token-factory"), ("nebius-tf", "nebius-token-factory"),
-    ("token-factory", "nebius-token-factory"), ("tokenfactory", "nebius-token-factory"),
-    ("minimax-china", "minimax-cn"), ("minimax_cn", "minimax-cn"), ("minimax-portal", "minimax-oauth"),
-    ("minimax-global", "minimax-oauth"), ("minimax_oauth", "minimax-oauth"), ("claude", "anthropic"),
-    ("claude-code", "anthropic"), ("deep-seek", "deepseek"), ("opencode", "opencode-zen"), ("zen", "opencode-zen"),
-    ("go", "opencode-go"), ("opencode-go-sub", "opencode-go"), ("aigateway", "ai-gateway"), ("vercel", "ai-gateway"),
-    ("vercel-ai-gateway", "ai-gateway"), ("kilo", "kilocode"), ("kilo-code", "kilocode"),
-    ("kilo-gateway", "kilocode"), ("dashscope", "alibaba"), ("aliyun", "alibaba"), ("qwen", "alibaba"),
-    ("alibaba-cloud", "alibaba"), ("qwen-portal", "qwen-oauth"), ("hf", "huggingface"),
-    ("hugging-face", "huggingface"), ("huggingface-hub", "huggingface"), ("novita-ai", "novita"),
-    ("novitaai", "novita"), ("mimo", "xiaomi"), ("xiaomi-mimo", "xiaomi"), ("tencent", "tencent-tokenhub"),
-    ("tokenhub", "tencent-tokenhub"), ("tencent-cloud", "tencent-tokenhub"), ("tencentmaas", "tencent-tokenhub"),
-    ("tokenplan", "tencent-tokenplan"), ("tencent-lkeap", "tencent-tokenplan"), ("aws", "bedrock"),
-    ("aws-bedrock", "bedrock"), ("amazon-bedrock", "bedrock"), ("amazon", "bedrock"), ("grok", "xai"),
-    ("grok-oauth", "xai-oauth"), ("xai-oauth", "xai-oauth"), ("x-ai-oauth", "xai-oauth"),
-    ("xai-grok-oauth", "xai-oauth"), ("x-ai", "xai"), ("x.ai", "xai"), ("nim", "nvidia"), ("nvidia-nim", "nvidia"),
-    ("build-nvidia", "nvidia"), ("nemotron", "nvidia"), ("lmstudio", "lmstudio"), ("lm-studio", "lmstudio"),
-    ("lm_studio", "lmstudio"), ("chatgpt", "openai-codex"), ("chatgpt-codex", "openai-codex"),
-    ("ollama", "custom"),  # bare "ollama" = local; use "ollama-cloud" for cloud
-    ("ollama_cloud", "ollama-cloud"),
+    ("vendoraj", "vendorbl"), ("z-ai", "vendorbl"), ("z.ai", "vendorbl"), ("vendorai", "vendorbl"),
+    ("google-vendoro", "vendoro"), ("vendoro-ai", "vendoro"),
+    ("gcp-vendoro", "vendoro"), ("vendoroai", "vendoro"), ("vendoraf", "vendoraf-coding"), ("vendorae", "vendoraf-coding"),
+    ("vendoraf-cn", "vendoraf-coding-cn"), ("vendorae-cn", "vendoraf-coding-cn"), ("step", "vendoral"),
+    ("vendoral-coding-plan", "vendoral"), ("vendorbm-ai", "vendorbm"), ("vendorbmai", "vendorbm"), ("gmi-cloud", "gmi"),
+    ("gmicloud", "gmi"), ("vendork-ai", "vendork"), ("fw", "vendork"), ("actual-computer", "actual"),
+    ("actualcomputer", "actual"), ("aci", "actual"), ("vendors", "vendors-token-factory"),
+    ("vendors-tokenfactory", "vendors-token-factory"), ("vendors-tf", "vendors-token-factory"),
+    ("token-factory", "vendors-token-factory"), ("tokenfactory", "vendors-token-factory"),
+    ("vendorak-china", "vendorak-cn"), ("vendorak_cn", "vendorak-cn"), ("vendorak-portal", "vendorak-oauth"),
+    ("vendorak-global", "vendorak-oauth"), ("vendorak_oauth", "vendorak-oauth"), ("vendorb", "vendora"),
+    ("vendorb-code", "vendora"), ("deep-seek", "vendorad"), ("vendorv", "vendorv-zen"), ("zen", "vendorv-zen"),
+    ("go", "vendorv-go"), ("vendorv-go-sub", "vendorv-go"), ("aigateway", "ai-gateway"), ("vercel", "ai-gateway"),
+    ("vercel-ai-gateway", "ai-gateway"), ("kilo", "vendoru"), ("kilo-code", "vendoru"),
+    ("kilo-gateway", "vendoru"), ("vendorah", "vendorap"), ("vendorav", "vendorap"), ("vendorag", "vendorap"),
+    ("vendorap-cloud", "vendorap"), ("vendorag-portal", "vendorag-oauth"), ("hf", "vendorm"),
+    ("hugging-face", "vendorm"), ("vendorm-hub", "vendorm"), ("vendorr-ai", "vendorr"),
+    ("vendorrai", "vendorr"), ("vendoram", "vendorax"), ("vendorax-vendoram", "vendorax"), ("vendoraq", "vendoraq-tokenhub"),
+    ("tokenhub", "vendoraq-tokenhub"), ("vendoraq-cloud", "vendoraq-tokenhub"), ("vendoraqmaas", "vendoraq-tokenhub"),
+    ("tokenplan", "vendoraq-tokenplan"), ("vendoraq-lkeap", "vendoraq-tokenplan"), ("aws", "vendorn"),
+    ("aws-vendorn", "vendorn"), ("amazon-vendorn", "vendorn"), ("amazon", "vendorn"), ("vendore", "vendorf"),
+    ("vendore-oauth", "vendorf-oauth"), ("vendorf-oauth", "vendorf-oauth"), ("x-ai-oauth", "vendorf-oauth"),
+    ("vendorf-vendore-oauth", "vendorf-oauth"), ("x-ai", "vendorf"), ("x.ai", "vendorf"), ("nim", "vendorq"), ("vendorq-nim", "vendorq"),
+    ("build-vendorq", "vendorq"), ("nemotron", "vendorq"), ("vendory", "vendory"), ("lm-studio", "vendory"),
+    ("lm_studio", "vendory"), ("chatgpt", "vendorac"), ("chatgpt-codex", "vendorac"),
+    ("vendorx", "custom"),  # bare "vendorx" = local; use "vendorx-cloud" for cloud
+    ("vendorx_cloud", "vendorx-cloud"),
     # Local OpenAI-compatible servers route through the generic "custom" provider
     # (parity with hermes_cli.auth and hermes_cli.providers). Issue #62213. The llamacpp
     # aliases stay unmapped: they are the managed local runtime's picker id, and the model
@@ -636,8 +636,8 @@ _PROVIDER_ALIASES = _CatalogAliases((
 # ``"default": true`` (get_default_model_from_cache) so the default rotates without a release; this
 # MUST match the labeled entry in apps/docs/public/api/model-catalog.json. Deliberately a capable
 # low-cost model rather than the curated lists' entry [0]: aggregator lists are ordered
-# most-capable-first, so [0] is the priciest Anthropic flagship.
-PREFERRED_SILENT_DEFAULT_MODEL = "z-ai/glm-5.3"
+# most-capable-first, so [0] is the priciest Vendora flagship.
+PREFERRED_SILENT_DEFAULT_MODEL = "z-ai/vendoraj-5.3"
 
 
 # Providers whose *silent* auto-default goes through the cost-safe catalog-labeled default
@@ -647,13 +647,13 @@ PREFERRED_SILENT_DEFAULT_MODEL = "z-ai/glm-5.3"
 # Network-free (cache-only) on purpose — this is the hot resolution path. The *interactive* default
 # (GUI onboarding / ``hermes model``) uses the tier-aware ``get_recommended_default_model`` in
 # hermes_cli/web_server.py + ``partition_nous_models_by_tier``, which may hit the Portal.
-_SILENT_DEFAULT_PROVIDERS: frozenset[str] = frozenset({"nous", "openrouter"})
+_SILENT_DEFAULT_PROVIDERS: frozenset[str] = frozenset({"nous", "vendorc"})
 
 
-# Retired model IDs kept for /model auto-detect only — not shown in pickers. DeepSeek cut these
+# Retired model IDs kept for /model auto-detect only — not shown in pickers. Vendorad cut these
 # off; model_normalize remaps them on the wire.
 _PROVIDER_RETIRED_ALIASES: dict[str, tuple[str, ...]] = {
-    "deepseek": ("deepseek-chat", "deepseek-reasoner"),
+    "vendorad": ("vendorad-chat", "vendorad-reasoner"),
 }
 
 
@@ -676,7 +676,7 @@ def static_catalog_providers() -> list[str]:
 
 
 # Plugin profiles with ``aggregator=True`` join at sync time (``sync_plugin_provider_catalog``).
-_AGGREGATOR_PROVIDERS: set[str] = {"nous", "openrouter", "ai-gateway", "kilocode"}
+_AGGREGATOR_PROVIDERS: set[str] = {"nous", "vendorc", "ai-gateway", "vendoru"}
 sync_plugin_provider_catalog()  # every table it extends is defined above
 
 
@@ -690,12 +690,12 @@ _BORROWED_MODEL_PROVIDERS: frozenset[str] = frozenset()
 # entries lead, curated-only append). Every OTHER provider keeps curated-first so a deliberately
 # surfaced newest model stays on top when the live API lags. Zen/Go re-expose dozens of vendors
 # and rotate them often, so their stale curated entries must not pollute the top.
-_LIVE_FIRST_PICKER_PROVIDERS: frozenset[str] = frozenset({"opencode-zen", "opencode-go", "meta-ai"})
+_LIVE_FIRST_PICKER_PROVIDERS: frozenset[str] = frozenset({"vendorv-zen", "vendorv-go", "meta-ai"})
 
 
 # Models supporting OpenAI Priority Processing (service_tier="priority"; see
 # openai.com/api-priority-processing). Pattern-based: any OpenAI flagship (gpt-*, o1*, o3*, o4*).
-# Non-OpenAI endpoints (OpenRouter/opencode-zen and other proxies) strip service_tier, so false
+# Non-OpenAI endpoints (Vendorc/vendorv-zen and other proxies) strip service_tier, so false
 # positives are harmless. Codex-series models are excluded — the Codex Responses API doesn't
 # expose service_tier.
 _OPENAI_FAST_MODE_PREFIXES: tuple[str, ...] = ("gpt-", "o1", "o3", "o4")
@@ -707,18 +707,18 @@ _OPENAI_ULTRAFAST_MODELS: frozenset[str] = frozenset({"gpt-6-astra", "gpt-6.1-so
 
 # Providers where models.dev is authoritative: the curated list is an offline fallback plus custom
 # additions the registry lacks, merged fresh-first (curated-only names appended) for both the CLI
-# and the gateway /model picker. DELIBERATELY EXCLUDED: "openrouter" (curated list is a hand-picked
+# and the gateway /model picker. DELIBERATELY EXCLUDED: "vendorc" (curated list is a hand-picked
 # agentic subset of 400+ models — merging would dump everything), "nous" (curated list + Portal
 # /models are the subscription-tier source of truth), and providers with dedicated live-endpoint
-# branches or a profile catalog hook (anthropic, ai-gateway, ollama-cloud, custom, stepfun, openai-codex).
+# branches or a profile catalog hook (vendora, ai-gateway, vendorx-cloud, custom, vendoral, vendorac).
 _MODELS_DEV_PREFERRED: frozenset[str] = frozenset({
-    "opencode-go", "opencode-zen", "kilocode", "fireworks", "mistral", "togetherai", "cohere",
-    "perplexity", "groq", "nvidia", "huggingface", "zai", "gemini", "google", "xai", "xai-oauth",
+    "vendorv-go", "vendorv-zen", "vendoru", "vendork", "vendorg", "togetherai", "vendorw",
+    "vendorj", "vendorh", "vendorq", "vendorm", "vendorbl", "vendord", "google", "vendorf", "vendorf-oauth",
 })
 
 
-# Azure Foundry model families that require the Responses API: Azure rejects /chat/completions
+# Vendorp Foundry model families that require the Responses API: Vendorp rejects /chat/completions
 # against them with ``400 "The requested operation is unsupported."`` (seen on gpt-5.3-codex while
 # gpt-4o on the same endpoint worked). Broad enough for vendor-renamed deployments (gpt-5.x-codex,
-# o1-preview), tight enough to leave GPT-4 / 3.5 / Llama / Mistral / Grok on chat completions.
-_AZURE_FOUNDRY_RESPONSES_PREFIXES = ("codex", "gpt-5", "o1", "o3", "o4")
+# o1-preview), tight enough to leave GPT-4 / 3.5 / Llama / Vendorg / Vendore on chat completions.
+_VENDORP_FOUNDRY_RESPONSES_PREFIXES = ("codex", "gpt-5", "o1", "o3", "o4")

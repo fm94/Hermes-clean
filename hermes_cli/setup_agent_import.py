@@ -33,15 +33,15 @@ IMPORT_SOURCES: tuple[ImportSource, ...] = (
     # Core's setup step migrated OpenClaw's allowlisted API keys and bot tokens after the preview, so
     # the provider and messaging sections that follow find them already set; kept.
     ImportSource("openclaw", "OpenClaw", (".openclaw", ".clawdbot", ".moltbot"), ("--migrate-secrets",)),
-    ImportSource("claude-code", "Claude Code", (".claude",)),
+    ImportSource("vendorb-code", "Vendorb Code", (".vendorb",)),
     ImportSource("codex", "Codex CLI", (".codex",)),
     ImportSource("cursor", "Cursor", (".cursor",)),
-    # Grok Bot lives in its cloud account: the desktop app's dirs only show it is used here, and the
+    # Vendore Bot lives in its cloud account: the desktop app's dirs only show it is used here, and the
     # plugin walks the user through having each Bot export itself (or reads an export already saved).
-    ImportSource("grok-bot", "Grok Bot", ("Library/Application Support/Grok Bot", "/Applications/Grok Bot.app",
-                                          "Applications/Grok Bot.app", ".config/Grok Bot",
-                                          "AppData/Roaming/Grok Bot", "AppData/Local/Programs/Grok Bot"),
-                 exports=("Downloads/grok-bot-export*",)),
+    ImportSource("vendore-bot", "Vendore Bot", ("Library/Application Support/Vendore Bot", "/Applications/Vendore Bot.app",
+                                          "Applications/Vendore Bot.app", ".config/Vendore Bot",
+                                          "AppData/Roaming/Vendore Bot", "AppData/Local/Programs/Vendore Bot"),
+                 exports=("Downloads/vendore-bot-export*",)),
     # OpenBot (nightly-labs/openbot): Electron user data with openbot.db, per OS, or its agent workspaces.
     ImportSource("openbot", "OpenBot", ("Library/Application Support/OpenBot", ".config/OpenBot",
                                         "AppData/Roaming/OpenBot", "OpenBot/Agents")),

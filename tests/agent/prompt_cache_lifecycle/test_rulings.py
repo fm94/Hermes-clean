@@ -1,6 +1,6 @@
 """Teknium's cache-spec rulings on the prompt-cache lifecycle, one invariant each.
 
-1. The cache spec follows the API spec: a request with ``cache_control`` markers is Claude rules on any
+1. The cache spec follows the API spec: a request with ``cache_control`` markers is Vendorb rules on any
    wire or gateway (the 5m/1h it asks for is declared and trusted, a route ceiling still clamps); a
    request with none is OpenAI rules (30 minutes, renewed by a read).
 2. Two real keep-alive misses in a row end warming for the rest of the session (the first is retried;
@@ -30,7 +30,7 @@ class _Usage:
 
 
 class _Client:
-    """Anthropic-shaped double that sends the cap it is given and answers a hit (or a miss)."""
+    """Vendora-shaped double that sends the cap it is given and answers a hit (or a miss)."""
 
     def __init__(self, read=119_997, write=0):
         self.calls, self.read, self.write = [], read, write
@@ -74,9 +74,9 @@ def _setup(monkeypatch, tmp_path):
 
 def _chat(client=None, **over):
     agent = SimpleNamespace(
-        api_mode="anthropic_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
-        _interrupt_requested=False, _anthropic_client=client or _Client(), model="claude-opus-4-7",
-        provider="anthropic", base_url="https://api.anthropic.com", api_key="", session_api_calls=7,
+        api_mode="vendora_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
+        _interrupt_requested=False, _vendora_client=client or _Client(), model="vendorb-opus-4-7",
+        provider="vendora", base_url="https://api.vendora.com", api_key="", session_api_calls=7,
         session_prompt_tokens=0, session_completion_tokens=0, session_total_tokens=0, session_input_tokens=0,
         session_output_tokens=0, session_cache_read_tokens=0, session_cache_write_tokens=0, session_reasoning_tokens=0,
         session_estimated_cost_usd=0.0, _session_db=None, session_id="s", log_prefix="", platform="cli",
@@ -92,7 +92,7 @@ def _chat(client=None, **over):
 
 
 _MARK = {"type": "ephemeral", "ttl": "1h"}
-_REQUEST = {"model": "claude-opus-4-7", "max_tokens": 8192, "stream": True,
+_REQUEST = {"model": "vendorb-opus-4-7", "max_tokens": 8192, "stream": True,
             "system": [{"type": "text", "text": "sys", "cache_control": _MARK}],
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": _MARK}]}]}
 _WRITE = SimpleNamespace(usage=_Usage(50, 30, 0, 119_950))
@@ -120,9 +120,9 @@ def _fire(warmer):
 
 @pytest.mark.parametrize("route", [
     {"provider": "custom", "base_url": "https://gw.example/v1", "api_mode": "chat_completions"},
-    {"provider": "minimax", "base_url": "https://api.minimax.io/anthropic", "api_mode": "anthropic_messages"},
+    {"provider": "vendorak", "base_url": "https://api.vendorak.io/vendora", "api_mode": "vendora_messages"},
 ])
-def test_ruling_1_a_marked_request_is_claude_rules_on_any_wire_and_an_unmarked_one_is_openai_rules(route):
+def test_ruling_1_a_marked_request_is_vendorb_rules_on_any_wire_and_an_unmarked_one_is_openai_rules(route):
     from agent.prompt_cache_clock import attempt_facts, cache_window, record_cache_response
     from agent.usage_pricing import CanonicalUsage
 
@@ -132,7 +132,7 @@ def test_ruling_1_a_marked_request_is_claude_rules_on_any_wire_and_an_unmarked_o
                                   model=agent.model, provider=agent.provider, base_url=agent.base_url,
                                   api_mode=agent.api_mode)
     window = cache_window(agent)
-    assert (event.route_class, window.tier, window.confidence) == ("anthropic_spec", "1h", "declared")
+    assert (event.route_class, window.tier, window.confidence) == ("vendora_spec", "1h", "declared")
     assert window.guaranteed_until == 4_600.0  # the 1h it asked for is trusted: warm/compact/offload act on it
 
     from hermes_constants import get_hermes_home
@@ -144,7 +144,7 @@ def test_ruling_1_a_marked_request_is_claude_rules_on_any_wire_and_an_unmarked_o
     assert (event.tier, event.reason) == ("5m", "route_ceiling_5m")  # a declared ceiling still clamps
 
     unmarked = _chat(provider="nous", base_url="https://inference-api.nousresearch.com/v1",
-                     api_mode="chat_completions", model="qwen/qwen3.7-max")
+                     api_mode="chat_completions", model="vendorag/vendorag3.7-max")
     unmarked._prompt_cache_attempt = {"sent_at": 1_000.0, "marker_ttl": None}
     event = record_cache_response(unmarked, CanonicalUsage(input_tokens=50, cache_read_tokens=40_000),
                                   model=unmarked.model, provider=unmarked.provider, base_url=unmarked.base_url,
@@ -176,9 +176,9 @@ def test_ruling_2_two_real_misses_in_a_row_end_warming_for_the_rest_of_the_sessi
     assert pcl.prompt_cache_warming_disabled(agent)
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(now=warmer._spent.due_at).compact != "budget_not_spent"  # steps 2/3 still decide
 
-    agent.model = "claude-sonnet-4-6"  # /model: a different cache, warmed afresh
+    agent.model = "vendorb-sonnet-4-6"  # /model: a different cache, warmed afresh
     agent._user_turn_count = 4
-    assert _respond(agent, {**_REQUEST, "model": "claude-sonnet-4-6"}) is None
+    assert _respond(agent, {**_REQUEST, "model": "vendorb-sonnet-4-6"}) is None
     assert not pcl.prompt_cache_warming_disabled(agent)
 
 
@@ -207,18 +207,18 @@ def test_ruling_3_a_running_tool_is_kept_warm_until_it_returns_bounded_by_one_re
     assert len(client.calls) - sent == pcl.WARM_BUDGET  # idle: three per user message, as before
 
 
-# ── Nous catalog rule: input_cache_write in /v1/models = explicit markers (Anthropic spec) ──────────
+# ── Nous catalog rule: input_cache_write in /v1/models = explicit markers (Vendora spec) ──────────
 
 _NOUS = "https://inference-api.nousresearch.com/v1"
 _CATALOG = {  # per-token strings, as the Nous /v1/models pricing parses
-    "qwen/qwen3.7-max": {"pricing": {"prompt": "0.000001475", "completion": "0.000004425",
+    "vendorag/vendorag3.7-max": {"pricing": {"prompt": "0.000001475", "completion": "0.000004425",
                                      "cache_read": "0.000000295", "cache_write": "0.0000018437"}},
-    "anthropic/claude-sonnet-4.6": {"pricing": {"prompt": "0.000003", "completion": "0.000015",
+    "vendora/vendorb-sonnet-4.6": {"pricing": {"prompt": "0.000003", "completion": "0.000015",
                                                 "cache_read": "0.0000003", "cache_write": "0.00000375",
                                                 "cache_write_1h": "0.000006"}},
-    "deepseek/deepseek-v4-flash": {"pricing": {"prompt": "0.00000009", "completion": "0.0000003",
+    "vendorad/vendorad-v4-flash": {"pricing": {"prompt": "0.00000009", "completion": "0.0000003",
                                                "cache_read": "0.000000018"}},
-    "qwen/qwen3.5-397b-a17b": {"pricing": {"prompt": "0.00000045", "completion": "0.0000036",
+    "vendorag/vendorag3.5-397b-a17b": {"pricing": {"prompt": "0.00000045", "completion": "0.0000036",
                                            "cache_read": "0.00000022"}},
 }
 
@@ -231,35 +231,35 @@ def nous_catalog(monkeypatch):
 
 
 def _policy(model):
-    from agent.agent_runtime_helpers import anthropic_prompt_cache_policy
+    from agent.agent_runtime_helpers import vendora_prompt_cache_policy
 
     agent = SimpleNamespace(provider="nous", base_url=_NOUS, api_mode="chat_completions", model=model,
                             _cache_disabled=False, api_key="")
-    return anthropic_prompt_cache_policy(agent)
+    return vendora_prompt_cache_policy(agent)
 
 
 def test_nous_rule_1_a_catalog_cache_write_rate_means_markers_at_the_tier_asked(nous_catalog):
-    """Qwen 3.7 Max is priced with ``input_cache_write`` on Nous: it gets markers, and its 1h ask is
+    """Vendorag 3.7 Max is priced with ``input_cache_write`` on Nous: it gets markers, and its 1h ask is
     kept and trusted (measured: a 1h entry still read back after 13 idle minutes)."""
     from agent.prompt_cache_clock import attempt_facts, record_cache_response
     from agent.prompt_caching import effective_cache_ttl
     from agent.usage_pricing import CanonicalUsage
 
-    assert _policy("qwen/qwen3.7-max") == (True, False)
-    assert effective_cache_ttl("1h", provider="nous", base_url=_NOUS, model="qwen/qwen3.7-max", auto=True) == "1h"
-    agent = _chat(provider="nous", base_url=_NOUS, api_mode="chat_completions", model="qwen/qwen3.7-max")
+    assert _policy("vendorag/vendorag3.7-max") == (True, False)
+    assert effective_cache_ttl("1h", provider="nous", base_url=_NOUS, model="vendorag/vendorag3.7-max", auto=True) == "1h"
+    agent = _chat(provider="nous", base_url=_NOUS, api_mode="chat_completions", model="vendorag/vendorag3.7-max")
     agent._prompt_cache_attempt = dict(attempt_facts(_REQUEST), sent_at=1_000.0)
     event = record_cache_response(agent, CanonicalUsage(input_tokens=14, cache_write_tokens=31_297),
                                   model=agent.model, provider="nous", base_url=_NOUS, api_mode="chat_completions")
-    assert (event.route_class, event.tier, event.confidence) == ("anthropic_spec", "1h", "declared")
+    assert (event.route_class, event.tier, event.confidence) == ("vendora_spec", "1h", "declared")
 
 
 def test_nous_rule_2_no_catalog_cache_write_rate_means_no_markers_and_openai_spec(nous_catalog):
-    """Qwen 3.5 397B has no cache-write rate on Nous: no markers (it was marked as 'a Qwen'), its
-    automatic cache follows the OpenAI spec; Claude keeps its markers because the catalog prices them."""
-    assert _policy("qwen/qwen3.5-397b-a17b") == (False, False)
-    assert _policy("deepseek/deepseek-v4-flash") == (False, False)
-    assert _policy("anthropic/claude-sonnet-4.6") == (True, False)
+    """Vendorag 3.5 397B has no cache-write rate on Nous: no markers (it was marked as 'a Vendorag'), its
+    automatic cache follows the OpenAI spec; Vendorb keeps its markers because the catalog prices them."""
+    assert _policy("vendorag/vendorag3.5-397b-a17b") == (False, False)
+    assert _policy("vendorad/vendorad-v4-flash") == (False, False)
+    assert _policy("vendora/vendorb-sonnet-4.6") == (True, False)
 
 
 def test_nous_rule_3_a_1h_write_is_priced_at_the_catalog_rate_not_a_fixed_2x(nous_catalog, monkeypatch):
@@ -269,6 +269,6 @@ def test_nous_rule_3_a_1h_write_is_priced_at_the_catalog_rate_not_a_fixed_2x(nou
     monkeypatch.setattr("agent.usage_pricing.fetch_endpoint_model_metadata",
                         lambda base_url, api_key="", **_: dict(_CATALOG))
     one_hour = CanonicalUsage(cache_write_tokens=1_000_000, cache_write_by_ttl=(("1h", 1_000_000),))
-    qwen = estimate_usage_cost("qwen/qwen3.7-max", one_hour, provider="nous", base_url=_NOUS).amount_usd
-    claude = estimate_usage_cost("anthropic/claude-sonnet-4.6", one_hour, provider="nous", base_url=_NOUS).amount_usd
-    assert (round(qwen, 4), round(claude, 4)) == (Decimal("1.8437"), Decimal("6.0000"))  # 1.25x vs Claude's 2x
+    vendorag = estimate_usage_cost("vendorag/vendorag3.7-max", one_hour, provider="nous", base_url=_NOUS).amount_usd
+    vendorb = estimate_usage_cost("vendora/vendorb-sonnet-4.6", one_hour, provider="nous", base_url=_NOUS).amount_usd
+    assert (round(vendorag, 4), round(vendorb, 4)) == (Decimal("1.8437"), Decimal("6.0000"))  # 1.25x vs Vendorb's 2x

@@ -1,0 +1,7 @@
+name: vendorf
+version: 1.0.0
+description: "vendorf image generation backend (vendore-imagine-image). Text-to-image."
+author: Julien Talbot
+kind: backend
+requires_env:
+  - VENDORF_API_KEY

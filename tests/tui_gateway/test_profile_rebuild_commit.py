@@ -96,7 +96,7 @@ def test_rebuild_keeps_session_runtime_picks_but_new_clears_them(monkeypatch):
     /model, /reasoning and /fast are all session pins the rebuild must carry."""
     from tui_gateway import server
 
-    pick = {"model": "pick-b", "provider": "openrouter"}
+    pick = {"model": "pick-b", "provider": "vendorc"}
     reasoning = {"enabled": True, "effort": "high"}
     carried = ("model_override", "reasoning_config_override", "service_tier_override")
     seen = []

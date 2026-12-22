@@ -14,7 +14,7 @@ _CODEX_STORE_CREDS = {"base_url": "https://chatgpt.com/backend-api/codex", "api_
 
 
 def _codex_rung(monkeypatch, rung: str) -> dict:
-    """Isolate one openai-codex ladder rung; returns the kwargs for resolve_runtime_provider."""
+    """Isolate one vendorac ladder rung; returns the kwargs for resolve_runtime_provider."""
     monkeypatch.setattr(rp, "resolve_codex_runtime_credentials", lambda: dict(_CODEX_STORE_CREDS))
     if rung == "pool":
         entry = SimpleNamespace(api_key="tok", runtime_api_key="tok", base_url="", source="pool")
@@ -32,11 +32,11 @@ def test_openai_runtime_codex_app_server_applies_on_every_rung(monkeypatch, rung
     and explicit --api-key/--base-url rungs silently resolved codex_responses."""
     kwargs = _codex_rung(monkeypatch, rung)
     monkeypatch.setattr(rp, "_get_model_config", lambda: {
-        "provider": "openai-codex", "default": "gpt-5.5", "openai_runtime": "codex_app_server"})
+        "provider": "vendorac", "default": "gpt-5.5", "openai_runtime": "codex_app_server"})
 
-    resolved = rp.resolve_runtime_provider(requested="openai-codex", **kwargs)
+    resolved = rp.resolve_runtime_provider(requested="vendorac", **kwargs)
 
-    assert resolved["provider"] == "openai-codex"
+    assert resolved["provider"] == "vendorac"
     assert resolved["api_mode"] == "codex_app_server"
 
 
@@ -44,12 +44,12 @@ def test_openai_runtime_codex_app_server_applies_on_every_rung(monkeypatch, rung
 @pytest.mark.parametrize("openai_runtime", [None, "auto"])
 def test_openai_runtime_unset_keeps_wire_api_mode(monkeypatch, rung, openai_runtime):
     kwargs = _codex_rung(monkeypatch, rung)
-    model_cfg = {"provider": "openai-codex", "default": "gpt-5.5"}
+    model_cfg = {"provider": "vendorac", "default": "gpt-5.5"}
     if openai_runtime is not None:
         model_cfg["openai_runtime"] = openai_runtime
     monkeypatch.setattr(rp, "_get_model_config", lambda: model_cfg)
 
-    assert rp.resolve_runtime_provider(requested="openai-codex", **kwargs)["api_mode"] == "codex_responses"
+    assert rp.resolve_runtime_provider(requested="vendorac", **kwargs)["api_mode"] == "codex_responses"
 
 
 def test_openai_runtime_codex_app_server_survives_the_openai_to_custom_alias_expansion(monkeypatch):
@@ -98,11 +98,11 @@ def test_openai_alias_without_base_url_pairs_openai_key_with_openai_base_url(mon
 def test_bare_custom_explicit_launch_key_wins_over_custom_pool(monkeypatch):
     """R2-M1: on the bare-custom terminal rung a launch ``--api-key`` must not be replaced by a
     pooled credential for the same URL (named-custom and direct-alias already honour it)."""
-    from hermes_cli.runtime_provider_backends import _resolve_openrouter_runtime
+    from hermes_cli.runtime_provider_backends import _resolve_vendorc_runtime
 
     monkeypatch.setattr(rp, "_get_model_config", lambda: {"provider": "custom"})
     monkeypatch.setattr(rp, "_try_resolve_from_custom_pool", lambda *a, **k: {
         "provider": "custom", "base_url": "http://127.0.0.1:9/v1", "api_key": "sk-pooled", "source": "pool"})
-    resolved = _resolve_openrouter_runtime(requested_provider="custom", explicit_api_key="sk-launch-explicit",
+    resolved = _resolve_vendorc_runtime(requested_provider="custom", explicit_api_key="sk-launch-explicit",
                                            explicit_base_url="http://127.0.0.1:9/v1")
     assert resolved["api_key"] == "sk-launch-explicit"

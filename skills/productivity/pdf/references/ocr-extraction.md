@@ -19,7 +19,7 @@ web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
 web_extract(urls=["https://example.com/report.pdf"])
 ```
 
-This handles PDF-to-markdown conversion via Firecrawl with no local dependencies.
+This handles PDF-to-markdown conversion via Vendoraa with no local dependencies.
 
 Only use local extraction when: the file is local, web_extract fails, or you need batch processing.
 
@@ -205,6 +205,6 @@ No extra dependencies needed — pymupdf covers split, merge, search, and text e
 - pymupdf is the safe default — instant, no models, works everywhere
 - marker-pdf is for OCR, scanned docs, equations, complex layouts — install only when needed
 - Both helper scripts accept `--help` for full usage
-- marker-pdf downloads ~2.5GB of models to `~/.cache/huggingface/` on first use
+- marker-pdf downloads ~2.5GB of models to `~/.cache/vendorm/` on first use
 - For Word docs: python-docx via the microsoft-office skill's `"$PY"` setup block (better than OCR — parses actual structure)
 - For PowerPoint: see the `microsoft-office` skill (uses python-pptx)

@@ -1,13 +1,13 @@
 {
  "_source": "fal OpenAPI /api/openapi/queue/openapi.json, fetched 2026-12-20; gateway rows from hermes-portal cf3b6a8 apps/tool-gateway/src/server/providers/fal/rewrites.ts",
  "gateway_rows": {
-  "alibaba/happy-horse/v1.1/reference-to-video": {
+  "vendorap/happy-horse/v1.1/reference-to-video": {
    "duration": "int",
    "rename": {
     "reference_image_urls": "image_urls"
    }
   },
-  "alibaba/happy-wan/prime/reference-to-video": {
+  "vendorap/happy-wan/prime/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -16,7 +16,7 @@
     "generate_audio": "audio"
    }
   },
-  "alibaba/happy-wan/reference-to-video": {
+  "vendorap/happy-wan/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -25,19 +25,19 @@
     "generate_audio": "audio"
    }
   },
-  "alibaba/wan-3.0-prime/reference-to-video": {
+  "vendorap/wan-3.0-prime/reference-to-video": {
    "duration": "int",
    "rename": {
     "generate_audio": "audio"
    }
   },
-  "alibaba/wan-3.0/reference-to-video": {
+  "vendorap/wan-3.0/reference-to-video": {
    "duration": "int",
    "rename": {
     "generate_audio": "audio"
    }
   },
-  "bytedance/seedance-2.0/fast/reference-to-video": {
+  "vendorar/seedance-2.0/fast/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -46,7 +46,7 @@
     "reference_image_urls": "image_urls"
    }
   },
-  "bytedance/seedance-2.0/mini/reference-to-video": {
+  "vendorar/seedance-2.0/mini/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -64,7 +64,7 @@
     "reference_image_urls": "image_urls"
    }
   },
-  "google/gemini-omni-flash/v1.1/reference-to-video": {
+  "google/vendord-omni-flash/v1.1/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -73,28 +73,28 @@
     "reference_image_urls": "image_urls"
    }
   },
-  "minimax/h3-max-turbo/reference-to-video": {
+  "vendorak/h3-max-turbo/reference-to-video": {
    "duration": "int",
    "set": {
     "prompt_expansion_mode": "balanced"
    }
   },
-  "minimax/h3-max/reference-to-video": {
+  "vendorak/h3-max/reference-to-video": {
    "duration": "int",
    "set": {
     "prompt_expansion_mode": "balanced"
    }
   },
-  "minimax/h3/reference-to-video": {
+  "vendorak/h3/reference-to-video": {
    "duration": "int"
   },
-  "xai/grok-imagine-video/reference-to-video": {
+  "vendorf/vendore-imagine-video/reference-to-video": {
    "drop": [
     "seed"
    ],
    "duration": "int"
   },
-  "xai/grok-imagine-video/v1.5/reference-to-video": {
+  "vendorf/vendore-imagine-video/v1.5/reference-to-video": {
    "drop": [
     "seed"
    ],
@@ -104,7 +104,7 @@
  "schemas": {
   "fal-ai/veo3.1/reference-to-video": {"required": ["prompt", "image_urls"], "properties": {"auto_fix": {"type": "boolean"}, "duration": {"const": "8s", "type": "string"}, "aspect_ratio": {"enum": ["16:9", "9:16"], "type": "string"}, "image_urls": {"type": "array"}, "prompt": {"type": "string"}, "generate_audio": {"type": "boolean"}, "resolution": {"enum": ["720p", "1080p", "4k"], "type": "string"}, "safety_tolerance": {"enum": ["1", "2", "3", "4", "5", "6"], "type": "string"}}},
   "fal-ai/wan/v2.7/reference-to-video": {"required": ["prompt"], "properties": {"reference_image_urls": {"anyOf": [{"type": "array"}, {"type": "null"}]}, "aspect_ratio": {"enum": ["16:9", "9:16", "1:1", "4:3", "3:4"], "type": "string"}, "enable_safety_checker": {"type": "boolean"}, "negative_prompt": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "multi_shots": {"type": "boolean"}, "reference_video_urls": {"anyOf": [{"type": "array"}, {"type": "null"}]}, "resolution": {"enum": ["720p", "1080p"], "type": "string"}, "seed": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "prompt": {"type": "string"}, "duration": {"enum": [2, 3, 4, 5, 6, 7, 8, 9, 10], "type": "integer"}}},
-  "alibaba/happy-horse/v1.1/reference-to-video": {
+  "vendorap/happy-horse/v1.1/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -170,7 +170,7 @@
     "image_urls"
    ]
   },
-  "alibaba/happy-wan/prime/reference-to-video": {
+  "vendorap/happy-wan/prime/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -234,7 +234,7 @@
     "prompt"
    ]
   },
-  "alibaba/happy-wan/reference-to-video": {
+  "vendorap/happy-wan/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -294,7 +294,7 @@
     "prompt"
    ]
   },
-  "alibaba/wan-3.0-prime/reference-to-video": {
+  "vendorap/wan-3.0-prime/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -396,7 +396,7 @@
    },
    "required": []
   },
-  "alibaba/wan-3.0/reference-to-video": {
+  "vendorap/wan-3.0/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -498,7 +498,7 @@
    },
    "required": []
   },
-  "bytedance/seedance-2.0/fast/reference-to-video": {
+  "vendorar/seedance-2.0/fast/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -588,7 +588,7 @@
     "prompt"
    ]
   },
-  "bytedance/seedance-2.0/mini/reference-to-video": {
+  "vendorar/seedance-2.0/mini/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -671,7 +671,7 @@
     "prompt"
    ]
   },
-  "bytedance/seedance-2.0/reference-to-video": {
+  "vendorar/seedance-2.0/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -763,7 +763,7 @@
     "prompt"
    ]
   },
-  "bytedance/seedance-2.5/reference-to-video": {
+  "vendorar/seedance-2.5/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1005,7 +1005,7 @@
    },
    "required": []
   },
-  "google/gemini-omni-flash/v1.1/reference-to-video": {
+  "google/vendord-omni-flash/v1.1/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1044,7 +1044,7 @@
     "prompt"
    ]
   },
-  "minimax/h3-max-turbo/reference-to-video": {
+  "vendorak/h3-max-turbo/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1129,7 +1129,7 @@
     "prompt"
    ]
   },
-  "minimax/h3-max/reference-to-video": {
+  "vendorak/h3-max/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1254,7 +1254,7 @@
     "prompt"
    ]
   },
-  "minimax/h3/reference-to-video": {
+  "vendorak/h3/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1405,7 +1405,7 @@
     "video_urls"
    ]
   },
-  "xai/grok-imagine-video/reference-to-video": {
+  "vendorf/vendore-imagine-video/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [
@@ -1448,7 +1448,7 @@
     "reference_image_urls"
    ]
   },
-  "xai/grok-imagine-video/v1.5/reference-to-video": {
+  "vendorf/vendore-imagine-video/v1.5/reference-to-video": {
    "properties": {
     "aspect_ratio": {
      "enum": [

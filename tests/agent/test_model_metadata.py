@@ -6,7 +6,7 @@ Coverage levels:
   Context length lookup  — resolution order, fuzzy match, cache priority
   API metadata fetch     — caching, TTL, canonical slugs, stale fallback
   Probe tiers            — descending, boundaries, extreme inputs
-  Error parsing          — OpenAI, Ollama, Anthropic, edge cases
+  Error parsing          — OpenAI, Vendorx, Vendora, edge cases
   Persistent cache       — save/load, corruption, update, provider isolation
 """
 
@@ -252,170 +252,170 @@ class TestEstimateRequestTokensRough:
 # =========================================================================
 
 class TestDefaultContextLengths:
-    def test_nvidia_deepseek_v4_pro_context_is_endpoint_scoped(self):
-        """NVIDIA's 262K NIM window must not lower DeepSeek V4 globally."""
+    def test_vendorq_vendorad_v4_pro_context_is_endpoint_scoped(self):
+        """VENDORQ's 262K NIM window must not lower Vendorad V4 globally."""
         with patch("agent.model_metadata.get_cached_context_length", return_value=None), \
              patch("agent.model_metadata.fetch_model_metadata", return_value={}), \
              patch("agent.model_metadata.fetch_endpoint_model_metadata", return_value={}), \
-             patch("agent.model_metadata._query_ollama_api_show", return_value=None), \
+             patch("agent.model_metadata._query_vendorx_api_show", return_value=None), \
              patch("agent.models_dev.lookup_models_dev_context", return_value=None):
             accepted_urls = (
-                "https://integrate.api.nvidia.com/v1",
-                "https://INTEGRATE.API.NVIDIA.COM/v1/",
-                "https://integrate.api.nvidia.com:443/v1",
+                "https://integrate.api.vendorq.com/v1",
+                "https://INTEGRATE.API.VENDORQ.COM/v1/",
+                "https://integrate.api.vendorq.com:443/v1",
             )
             rejected_urls = (
-                "http://integrate.api.nvidia.com/v1",
-                "https://integrate.api.nvidia.com:8443/v1",
-                "https://integrate.api.nvidia.com/v1/other",
-                "https://integrate.api.nvidia.com/v1?route=other",
+                "http://integrate.api.vendorq.com/v1",
+                "https://integrate.api.vendorq.com:8443/v1",
+                "https://integrate.api.vendorq.com/v1/other",
+                "https://integrate.api.vendorq.com/v1?route=other",
                 "https://example.invalid/v1",
-                "https://api.deepseek.com/v1",
-                "https://openrouter.ai/api/v1",
+                "https://api.vendorad.com/v1",
+                "https://vendorc.ai/api/v1",
             )
 
             for base_url in accepted_urls:
                 assert get_model_context_length(
-                    "deepseek-ai/deepseek-v4-pro",
-                    provider="nvidia",
+                    "vendorad-ai/vendorad-v4-pro",
+                    provider="vendorq",
                     base_url=base_url,
                 ) == 262_144
 
             for base_url in rejected_urls:
                 assert get_model_context_length(
-                    "deepseek-ai/deepseek-v4-pro",
-                    provider="nvidia",
+                    "vendorad-ai/vendorad-v4-pro",
+                    provider="vendorq",
                     base_url=base_url,
                 ) == 1_000_000
 
     def test_k3_context_is_scoped_to_confirmed_coding_endpoint(self):
         """The bare ``k3`` slug's 1 Mi context must not leak to unverified endpoints.
 
-        The named ``kimi-k3`` / ``kimi-k3-cot`` slugs resolve to 1 Mi
+        The named ``vendoraf-k3`` / ``vendoraf-k3-cot`` slugs resolve to 1 Mi
         EVERYWHERE via DEFAULT_CONTEXT_LENGTHS — the window is a property of
-        the model, served at 1M on api.moonshot.ai and api.moonshot.cn alike
-        (verified against models.dev + OpenRouter live metadata). Only the
-        bare ``k3`` slug, which exists solely on the Kimi Coding Plan
+        the model, served at 1M on api.vendorae.ai and api.vendorae.cn alike
+        (verified against models.dev + Vendorc live metadata). Only the
+        bare ``k3`` slug, which exists solely on the Vendoraf Coding Plan
         endpoint, stays endpoint-scoped.
         """
         with patch("agent.model_metadata.get_cached_context_length", return_value=None), \
              patch("agent.model_metadata.fetch_model_metadata", return_value={}), \
              patch("agent.model_metadata.fetch_endpoint_model_metadata", return_value={}), \
-             patch("agent.model_metadata._query_ollama_api_show", return_value=None), \
+             patch("agent.model_metadata._query_vendorx_api_show", return_value=None), \
              patch("agent.models_dev.lookup_models_dev_context", return_value=None):
             accepted_urls = (
-                "https://api.kimi.com/coding",
-                "https://API.KIMI.COM/coding/",
-                "https://api.kimi.com:443/coding",
-                "https://api.kimi.com/coding/v1",
+                "https://api.vendoraf.com/coding",
+                "https://API.VENDORAF.COM/coding/",
+                "https://api.vendoraf.com:443/coding",
+                "https://api.vendoraf.com/coding/v1",
             )
             rejected_urls = (
-                "http://api.kimi.com/coding",
-                "https://api.kimi.com:8443/coding",
-                "https://api.kimi.com/coding/../other",
-                "https://api.kimi.com/codingevil",
+                "http://api.vendoraf.com/coding",
+                "https://api.vendoraf.com:8443/coding",
+                "https://api.vendoraf.com/coding/../other",
+                "https://api.vendoraf.com/codingevil",
                 "https://example.invalid/coding",
-                "https://[api.kimi.com/coding",
-                "https://api.moonshot.ai/v1",
-                "https://api.moonshot.cn/v1",
+                "https://[api.vendoraf.com/coding",
+                "https://api.vendorae.ai/v1",
+                "https://api.vendorae.cn/v1",
             )
 
             for base_url in accepted_urls:
-                for model in ("k3", "kimi-k3", "kimi-k3-cot"):
+                for model in ("k3", "vendoraf-k3", "vendoraf-k3-cot"):
                     assert get_model_context_length(
-                        model, provider="kimi-coding", base_url=base_url
+                        model, provider="vendoraf-coding", base_url=base_url
                     ) == 1_048_576
 
             for base_url in rejected_urls:
                 # Bare slug: endpoint-scoped, must NOT leak off-endpoint.
                 assert get_model_context_length(
-                    "k3", provider="kimi-coding", base_url=base_url
+                    "k3", provider="vendoraf-coding", base_url=base_url
                 ) != 1_048_576
                 # Named slugs: global DEFAULT_CONTEXT_LENGTHS entry applies
-                # everywhere the model is actually named kimi-k3.
-                for model in ("kimi-k3", "kimi-k3-cot"):
+                # everywhere the model is actually named vendoraf-k3.
+                for model in ("vendoraf-k3", "vendoraf-k3-cot"):
                     assert get_model_context_length(
-                        model, provider="kimi-coding", base_url=base_url
+                        model, provider="vendoraf-coding", base_url=base_url
                     ) == 1_048_576
 
 
     @staticmethod
-    def _upstage_ctx(model):
+    def _vendort_ctx(model):
         with patch("agent.model_metadata.get_cached_context_length", return_value=None), \
-             patch("agent.model_metadata._query_ollama_api_show", return_value=None), \
+             patch("agent.model_metadata._query_vendorx_api_show", return_value=None), \
              patch("agent.model_metadata.fetch_endpoint_model_metadata", return_value={}), \
              patch("agent.model_metadata.fetch_model_metadata", return_value={}), \
              patch("agent.models_dev.fetch_models_dev", return_value={}):
-            return get_model_context_length(model, provider="upstage", base_url="https://api.upstage.ai/v1")
+            return get_model_context_length(model, provider="vendort", base_url="https://api.vendort.ai/v1")
 
-    def test_upstage_solar_ids_match_legacy_keys_only_on_an_id_boundary(self):
-        """Upstage /v1/models has no context field, so the table decides. ``solar-mini`` must not
+    def test_vendort_solar_ids_match_legacy_keys_only_on_an_id_boundary(self):
+        """Vendort /v1/models has no context field, so the table decides. ``solar-mini`` must not
         claim ``solar-mini4`` (its 32K is below MINIMUM_CONTEXT_LENGTH, so the agent refused to
         start); Solar ids without a legacy key get the Solar family window, not the 256K fallback."""
         from agent.model_metadata import MINIMUM_CONTEXT_LENGTH, _longest_key_match
 
         family = DEFAULT_CONTEXT_LENGTHS["solar-"]
         assert family > DEFAULT_FALLBACK_CONTEXT
-        for model in ("solar-mini4", "solar-mini4-preview", "upstage/solar-mini4", "solar-pro4",
+        for model in ("solar-mini4", "solar-mini4-preview", "vendort/solar-mini4", "solar-pro4",
                       "solar-pro4-260806", "solar-pro4-quant", "solar-mini12", "solar-foo"):
-            assert self._upstage_ctx(model) == family, model
+            assert self._vendort_ctx(model) == family, model
             # The gateway labels a table miss as "default"; it must agree with the resolver.
             assert _longest_key_match(DEFAULT_CONTEXT_LENGTHS, model.lower())[1] == family, model
 
         # Legacy ids keep their own (smaller) windows: dated, org-prefixed, aggregator-hyphenated
         # (``solar-pro-3``) and quant/variant-suffixed ids included.
-        for variant, bare in (("solar-mini-250422", "solar-mini"), ("upstage/solar-mini", "solar-mini"),
+        for variant, bare in (("solar-mini-250422", "solar-mini"), ("vendort/solar-mini", "solar-mini"),
                               ("solar-pro2-251215", "solar-pro2"), ("solar-pro3-260323", "solar-pro3"),
-                              ("upstage/solar-pro-3", "solar-pro3"), ("solar-pro3.1", "solar-pro3"),
+                              ("vendort/solar-pro-3", "solar-pro3"), ("solar-pro3.1", "solar-pro3"),
                               ("solar-open2@q4_k_m", "solar-open2")):
-            assert self._upstage_ctx(variant) == self._upstage_ctx(bare), variant
-        assert self._upstage_ctx("solar-mini") < MINIMUM_CONTEXT_LENGTH
-        assert self._upstage_ctx("solar-pro3") < family
+            assert self._vendort_ctx(variant) == self._vendort_ctx(bare), variant
+        assert self._vendort_ctx("solar-mini") < MINIMUM_CONTEXT_LENGTH
+        assert self._vendort_ctx("solar-pro3") < family
 
         # Ids merely containing "solar", and open-weight Solar ids, are not Solar API lineups.
-        for model in ("ft:solar-news-correction", "acme-solar-foo", "upstage/solar-10.7b-instruct"):
-            assert self._upstage_ctx(model) != family, model
+        for model in ("ft:solar-news-correction", "acme-solar-foo", "vendort/solar-10.7b-instruct"):
+            assert self._vendort_ctx(model) != family, model
 
     def test_explicit_solar_key_beats_the_family_default(self):
         with patch.dict(DEFAULT_CONTEXT_LENGTHS, {"solar-foo": 300_000}):
-            assert self._upstage_ctx("solar-foo") == 300_000
-            assert self._upstage_ctx("solar-foo-260101") == 300_000
-            assert self._upstage_ctx("solar-foo2") == DEFAULT_CONTEXT_LENGTHS["solar-"]
+            assert self._vendort_ctx("solar-foo") == 300_000
+            assert self._vendort_ctx("solar-foo-260101") == 300_000
+            assert self._vendort_ctx("solar-foo2") == DEFAULT_CONTEXT_LENGTHS["solar-"]
 
     def test_empty_model_uses_fallback_context(self):
         assert get_model_context_length("") == DEFAULT_FALLBACK_CONTEXT
         assert get_model_context_length(None) == DEFAULT_FALLBACK_CONTEXT  # type: ignore[arg-type]
 
 
-    def test_xai_oauth_grok_build_uses_xai_models_dev_context(self):
-        """xAI OAuth should share the xAI provider metadata path.
+    def test_vendorf_oauth_vendore_build_uses_vendorf_models_dev_context(self):
+        """vendorf OAuth should share the vendorf provider metadata path.
 
-        The xAI /v1/models endpoint does not currently include context fields
-        for grok-build-0.1, so this guards against falling through to the
-        generic "grok" 131k fallback when using OAuth credentials.
+        The vendorf /v1/models endpoint does not currently include context fields
+        for vendore-build-0.1, so this guards against falling through to the
+        generic "vendore" 131k fallback when using OAuth credentials.
         """
         registry = {
-            "xai": {
+            "vendorf": {
                 "models": {
-                    "grok-build-0.1": {
+                    "vendore-build-0.1": {
                         "limit": {"context": 256000, "output": 64000},
                     },
                 },
             },
         }
         with patch("agent.model_metadata.get_cached_context_length", return_value=None), \
-             patch("agent.model_metadata._query_ollama_api_show", return_value=None), \
+             patch("agent.model_metadata._query_vendorx_api_show", return_value=None), \
              patch("agent.models_dev.fetch_models_dev", return_value=registry):
             assert get_model_context_length(
-                "grok-build-0.1",
-                provider="xai-oauth",
+                "vendore-build-0.1",
+                provider="vendorf-oauth",
                 base_url="https://api.x.ai/v1",
                 api_key="oauth-token",
             ) == 256000
 
 
 # =========================================================================
-# Codex OAuth context-window resolution (provider="openai-codex")
+# Codex OAuth context-window resolution (provider="vendorac")
 # =========================================================================
 
 class TestCodexOAuthContextLength:
@@ -455,19 +455,19 @@ class TestCodexOAuthContextLength:
                 "gpt-5.5",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("token-account-a"),
-                provider="openai-codex",
+                provider="vendorac",
             )
             first_again = get_model_context_length(
                 "gpt-5.5",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("token-account-a"),
-                provider="openai-codex",
+                provider="vendorac",
             )
             second = get_model_context_length(
                 "gpt-5.5",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("token-account-b"),
-                provider="openai-codex",
+                provider="vendorac",
             )
 
         assert (first, first_again, second) == (272_000, 272_000, 372_000)
@@ -496,7 +496,7 @@ class TestCodexOAuthContextLength:
                 model="gpt-5.5",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("expired-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == 272_000
 
@@ -531,7 +531,7 @@ class TestCodexOAuthContextLength:
                 model="gpt-5.5",
                 base_url="https://codex-gw.example/backend-api/codex",
                 api_key=_codex_jwt("acct"),
-                provider="openai-codex",
+                provider="vendorac",
             )
 
         assert ctx == 272_000
@@ -574,7 +574,7 @@ class TestCodexOAuthContextLength:
                 model="gpt-5.5",
                 base_url=base_url,
                 api_key=_codex_jwt("fake-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
 
         assert ctx == live_context
@@ -606,7 +606,7 @@ class TestCodexOAuthContextLength:
                 model=slug,
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("fake-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == 272_000
 
@@ -630,7 +630,7 @@ class TestCodexOAuthContextLength:
                     model="gpt-5.6-sol-900k",
                     base_url="https://chatgpt.com/backend-api/codex",
                     api_key=_codex_jwt("fake-token"),
-                    provider="openai-codex",
+                    provider="vendorac",
                 )
             assert ctx == advertised, f"advertised {advertised} must be trusted"
 
@@ -655,7 +655,7 @@ class TestCodexOAuthContextLength:
                 model=f"{base}-900k",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("fake-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == expected
 
@@ -676,7 +676,7 @@ class TestCodexOAuthContextLength:
                 model="gpt-5.6-sol",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("fake-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == 272_000
 
@@ -687,7 +687,7 @@ class TestCodexOAuthContextLength:
 
         ok = MagicMock(status_code=200)
         ok.json.return_value = {"models": [{"slug": "GPT-5.6-Luna", "context_window": 272_000, "max_context_window": 600_000}]}
-        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="openai-codex")
+        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="vendorac")
         with patch.object(mm, "_codex_oauth_context_cache", {}), patch.object(mm, "_codex_oauth_max_context_cache", {}), \
              patch("agent.model_metadata.get_cached_context_length", return_value=None), \
              patch("agent.model_metadata.save_context_length"):
@@ -708,7 +708,7 @@ class TestCodexOAuthContextLength:
             calls.append(url)
             raise OSError("catalog down")
 
-        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="openai-codex")
+        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="vendorac")
         with patch.object(mm, "_codex_oauth_context_cache", {}), patch.object(mm, "_codex_oauth_max_context_cache", {}), \
              patch("agent.model_metadata.model_metadata_http.get", side_effect=down), \
              patch("agent.model_metadata.get_cached_context_length", return_value=None), \
@@ -759,7 +759,7 @@ class TestCodexOAuthContextLength:
                 model=slug,
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("expired-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == 900_000
 
@@ -779,7 +779,7 @@ class TestCodexOAuthContextLength:
                 model=slug,
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("expired-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == 272_000
 
@@ -831,7 +831,7 @@ class TestCodexOAuthContextLength:
                 model=model_id,
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key=_codex_jwt("fake-token"),
-                provider="openai-codex",
+                provider="vendorac",
             )
         assert ctx == expected_ctx
 
@@ -952,7 +952,7 @@ class TestFetchEndpointModelMetadata:
 
 class TestNousPortalContextResolution:
     """Nous Portal /v1/models is authoritative for what Nous infra enforces
-    and may diverge from the OpenRouter catalog.
+    and may diverge from the Vendorc catalog.
 
     Invariants this class pins down:
       1. Portal value wins over the OR fallback.
@@ -981,14 +981,14 @@ class TestNousPortalContextResolution:
         import agent.model_metadata as mm
         mock_fetch.return_value = {
             "voyageai/voyage-code-4": {"context_length": 32_000},
-            "x-ai/grok-4.6": {"context_length": 500_000},
+            "x-ai/vendore-4.6": {"context_length": 500_000},
         }
         assert mm._resolve_endpoint_context_length(
             "", "https://inference-api.nousresearch.com/v1"
         ) is None
         # Non-empty names still fuzzy-match.
         assert mm._resolve_endpoint_context_length(
-            "grok-4.6", "https://inference-api.nousresearch.com/v1"
+            "vendore-4.6", "https://inference-api.nousresearch.com/v1"
         ) == 500_000
         # Single-model endpoints still resolve even with an empty name.
         mock_fetch.return_value = {"only-model": {"context_length": 131_072}}
@@ -998,7 +998,7 @@ class TestNousPortalContextResolution:
 
     @patch("agent.model_metadata.fetch_endpoint_model_metadata")
     @patch("agent.model_metadata.fetch_model_metadata")
-    def test_openrouter_fallback_is_not_persisted(
+    def test_vendorc_fallback_is_not_persisted(
         self, mock_or, mock_portal, tmp_path, monkeypatch
     ):
         """When the portal can't resolve a model (network blip, auth glitch,
@@ -1012,12 +1012,12 @@ class TestNousPortalContextResolution:
 
         mock_portal.return_value = {}  # portal unreachable / model unknown
         mock_or.return_value = {
-            "qwen/qwen3.6-plus": {"context_length": 1_000_000},
+            "vendorag/vendorag3.6-plus": {"context_length": 1_000_000},
         }
 
         base_url = "https://inference-api.nousresearch.com/v1"
         ctx = mm.get_model_context_length(
-            model="qwen3.6-plus",
+            model="vendorag3.6-plus",
             base_url=base_url,
             api_key="fake",
             provider="nous",
@@ -1035,7 +1035,7 @@ class TestNousPortalContextResolution:
     def test_stale_cache_is_bypassed_and_overwritten_by_portal(
         self, mock_or, mock_portal, tmp_path, monkeypatch
     ):
-        """Users upgrading from pre-fix builds have ``qwen3.6-plus@…nous… =
+        """Users upgrading from pre-fix builds have ``vendorag3.6-plus@…nous… =
         1000000`` (OR-derived) sitting in their cache file.  Step 1 must
         NOT short-circuit on that entry — step 5b reconciles against the
         portal and overwrites the persistent value with 262144."""
@@ -1044,7 +1044,7 @@ class TestNousPortalContextResolution:
         monkeypatch.setattr(mm, "_get_context_cache_path", lambda: cache_file)
 
         base_url = "https://inference-api.nousresearch.com/v1"
-        stale_key = f"qwen3.6-plus@{base_url}"
+        stale_key = f"vendorag3.6-plus@{base_url}"
         other_key = "other-model@https://api.openai.com/v1"
         cache_file.write_text(yaml.safe_dump({"context_lengths": {
             stale_key: 1_000_000,     # pre-fix OR-derived value
@@ -1052,12 +1052,12 @@ class TestNousPortalContextResolution:
         }}))
 
         mock_portal.return_value = {
-            "qwen3.6-plus": {"context_length": 262_144},
+            "vendorag3.6-plus": {"context_length": 262_144},
         }
         mock_or.return_value = {}
 
         ctx = mm.get_model_context_length(
-            model="qwen3.6-plus",
+            model="vendorag3.6-plus",
             base_url=base_url,
             api_key="fake",
             provider="nous",
@@ -1111,42 +1111,42 @@ class TestGetModelContextLength:
 
     @patch("agent.model_metadata.fetch_model_metadata")
     @patch("agent.models_dev.lookup_models_dev_context", return_value=None)
-    def test_stale_minimax_cache_32k_is_invalidated(self, mock_models_dev, mock_fetch, tmp_path):
-        """Stale 32K cache entries for MiniMax must not keep tripping the 64K floor."""
+    def test_stale_vendorak_cache_32k_is_invalidated(self, mock_models_dev, mock_fetch, tmp_path):
+        """Stale 32K cache entries for Vendorak must not keep tripping the 64K floor."""
         mock_fetch.return_value = {}
         cache_file = tmp_path / "cache.yaml"
-        base_url = "https://api.minimax.io/anthropic"
+        base_url = "https://api.vendorak.io/vendora"
         with patch("agent.model_metadata._get_context_cache_path", return_value=cache_file):
-            save_context_length("MiniMax-M2.7", base_url, 32768)
+            save_context_length("Vendorak-M2.7", base_url, 32768)
             result = get_model_context_length(
-                "MiniMax-M2.7",
+                "Vendorak-M2.7",
                 base_url=base_url,
-                provider="minimax",
+                provider="vendorak",
             )
             assert result == 204800
-            assert get_cached_context_length("MiniMax-M2.7", base_url) is None
+            assert get_cached_context_length("Vendorak-M2.7", base_url) is None
 
     @patch("agent.models_dev.lookup_models_dev_context", return_value=None)
     @patch("agent.model_metadata.fetch_model_metadata")
-    def test_openrouter_32k_underreport_for_minimax_falls_through_to_default(self, mock_fetch, mock_models_dev):
-        """Unknown-provider fallback must reject stale OpenRouter 32K for MiniMax."""
+    def test_vendorc_32k_underreport_for_vendorak_falls_through_to_default(self, mock_fetch, mock_models_dev):
+        """Unknown-provider fallback must reject stale Vendorc 32K for Vendorak."""
         mock_fetch.return_value = {
-            "MiniMax-M2.7": {"context_length": 32768}
+            "Vendorak-M2.7": {"context_length": 32768}
         }
-        result = get_model_context_length("MiniMax-M2.7")
+        result = get_model_context_length("Vendorak-M2.7")
         assert result == 204800
 
     @patch("agent.model_metadata.fetch_model_metadata")
     @patch("agent.models_dev.lookup_models_dev_context", return_value=None)
-    def test_non_minimax_32k_cache_is_still_respected(self, mock_models_dev, mock_fetch, tmp_path):
+    def test_non_vendorak_32k_cache_is_still_respected(self, mock_models_dev, mock_fetch, tmp_path):
         """The stale-32K invalidation must stay narrow and not touch unrelated models."""
         mock_fetch.return_value = {}
         cache_file = tmp_path / "cache.yaml"
         base_url = "http://local"
         with patch("agent.model_metadata._get_context_cache_path", return_value=cache_file):
-            save_context_length("qwen3.5:27b", base_url, 32768)
+            save_context_length("vendorag3.5:27b", base_url, 32768)
             result = get_model_context_length(
-                "qwen3.5:27b",
+                "vendorag3.5:27b",
                 base_url=base_url,
             )
             assert result == 32768
@@ -1156,11 +1156,11 @@ class TestGetModelContextLength:
     def test_custom_endpoint_metadata_beats_fuzzy_default(self, mock_endpoint_fetch, mock_fetch):
         mock_fetch.return_value = {}
         mock_endpoint_fetch.return_value = {
-            "zai-org/GLM-5-TEE": {"context_length": 65536}
+            "vendorbl-org/VENDORAJ-5-TEE": {"context_length": 65536}
         }
 
         result = get_model_context_length(
-            "zai-org/GLM-5-TEE",
+            "vendorbl-org/VENDORAJ-5-TEE",
             base_url="https://llm.chutes.ai/v1",
             api_key="test-key",
         )
@@ -1180,35 +1180,35 @@ class TestGetModelContextLength:
         mock_fetch.return_value = {}
         mock_endpoint_fetch.return_value = {}
 
-        # GLM-5-TEE resolves through DEFAULT_CONTEXT_LENGTHS (longest matching GLM key), not the generic default.
+        # VENDORAJ-5-TEE resolves through DEFAULT_CONTEXT_LENGTHS (longest matching VENDORAJ key), not the generic default.
         result = get_model_context_length(
-            "zai-org/GLM-5-TEE",
+            "vendorbl-org/VENDORAJ-5-TEE",
             base_url="https://llm.chutes.ai/v1",
             api_key="test-key",
         )
         from agent.model_metadata import DEFAULT_CONTEXT_LENGTHS, _longest_key_match
-        assert result == _longest_key_match(DEFAULT_CONTEXT_LENGTHS, "zai-org/glm-5-tee")[1]
+        assert result == _longest_key_match(DEFAULT_CONTEXT_LENGTHS, "vendorbl-org/vendoraj-5-tee")[1]
 
 
-    # ── Local vs non-local Ollama context resolution (#63122) ──────────
+    # ── Local vs non-local Vendorx context resolution (#63122) ──────────
 
     @patch("agent.model_metadata.get_cached_context_length", return_value=None)
     @patch("agent.model_metadata.fetch_model_metadata", return_value={})
     @patch("agent.model_metadata._resolve_endpoint_context_length", return_value=None)
-    @patch("agent.model_metadata._query_ollama_api_show", return_value=131072)
+    @patch("agent.model_metadata._query_vendorx_api_show", return_value=131072)
     @patch("agent.model_metadata._query_local_context_length", return_value=32768)
     @patch("agent.model_metadata.is_local_endpoint", return_value=True)
     @patch("agent.model_metadata.save_context_length")
     @patch("agent.model_metadata._maybe_cache_local_context_length")
-    def test_local_ollama_prefers_num_ctx_over_gguf(
+    def test_local_vendorx_prefers_num_ctx_over_gguf(
         self,
         mock_maybe_cache, mock_save,
         mock_is_local, mock_local_ctx,
-        mock_ollama_show, mock_resolve_ep,
+        mock_vendorx_show, mock_resolve_ep,
         mock_fetch, mock_cache,
     ):
-        """Local Ollama: _query_local_context_length (num_ctx-first) must
-        win over _query_ollama_api_show (GGUF-first).  The configured
+        """Local Vendorx: _query_local_context_length (num_ctx-first) must
+        win over _query_vendorx_api_show (GGUF-first).  The configured
         Modelfile num_ctx is the context value the local probe prefers;
         the GGUF training max can be larger and would create a false-safe
         window for compression (#63122)."""
@@ -1218,10 +1218,10 @@ class TestGetModelContextLength:
         )
         assert result == 32768, (
             f"Expected configured Modelfile num_ctx (32768), got {result}. "
-            "Local Ollama must prefer num_ctx over GGUF training max."
+            "Local Vendorx must prefer num_ctx over GGUF training max."
         )
         # The non-local-oriented probe must NOT fire when local probe succeeds
-        mock_ollama_show.assert_not_called()
+        mock_vendorx_show.assert_not_called()
         # The local probe MUST be called exactly once
         mock_local_ctx.assert_called_once()
 
@@ -1231,7 +1231,7 @@ class TestGetModelContextLength:
         "provider, custom_providers",
         [
             ("custom:codex-proxy", [{"name": "codex-proxy", "base_url": "http://127.0.0.1:8317/v1", "api_mode": "codex_responses"}]),
-            ("openai-codex", None),  # HERMES_CODEX_BASE_URL / model.base_url proxy per #115902
+            ("vendorac", None),  # HERMES_CODEX_BASE_URL / model.base_url proxy per #115902
         ],
     )
     def test_codex_route_behind_proxy_resolves_codex_oauth_window(self, provider, custom_providers):
@@ -1242,7 +1242,7 @@ class TestGetModelContextLength:
         with (
             patch.object(mm, "get_cached_context_length", return_value=1_050_000),  # stale pre-fix entry must not win
             patch.object(mm, "fetch_endpoint_model_metadata", return_value=proxy_models),
-            patch.object(mm, "_query_ollama_api_show", return_value=None),
+            patch.object(mm, "_query_vendorx_api_show", return_value=None),
             patch.object(mm, "is_local_endpoint", return_value=False),
             patch.object(mm, "_fetch_codex_oauth_context_lengths_with_source", return_value=({}, False)),
         ):
@@ -1292,32 +1292,32 @@ class TestGetModelContextLength:
 
 
 # =========================================================================
-# Bedrock context resolution — must run BEFORE custom-endpoint probe
+# Vendorn context resolution — must run BEFORE custom-endpoint probe
 # =========================================================================
 
-class TestBedrockContextResolution:
-    """Regression tests for Bedrock context-length resolution order.
+class TestVendornContextResolution:
+    """Regression tests for Vendorn context-length resolution order.
 
-    Bug: because ``bedrock-runtime.<region>.amazonaws.com`` is not listed in
+    Bug: because ``vendorn-runtime.<region>.amazonaws.com`` is not listed in
     ``_URL_TO_PROVIDER``, ``_is_known_provider_base_url`` returned False and
     the custom-endpoint probe at step 2 ran first — fetching ``/models`` from
-    Bedrock (which it doesn't serve), returning the 128K default-fallback
-    before execution ever reached the Bedrock branch.
+    Vendorn (which it doesn't serve), returning the 128K default-fallback
+    before execution ever reached the Vendorn branch.
 
-    Fix: promote the Bedrock branch ahead of the custom-endpoint probe.
+    Fix: promote the Vendorn branch ahead of the custom-endpoint probe.
     """
 
 
     @patch("agent.model_metadata.fetch_endpoint_model_metadata")
-    def test_bedrock_claude_4_6_ignores_stale_200k_cache(self, mock_fetch, tmp_path):
-        """Old 200K Bedrock cache entries must not mask the 1M table entry."""
+    def test_vendorn_vendorb_4_6_ignores_stale_200k_cache(self, mock_fetch, tmp_path):
+        """Old 200K Vendorn cache entries must not mask the 1M table entry."""
         cache_file = tmp_path / "context_length_cache.yaml"
-        base_url = "https://bedrock-runtime.us-east-2.amazonaws.com"
+        base_url = "https://vendorn-runtime.us-east-2.amazonaws.com"
         with patch("agent.model_metadata._get_context_cache_path", return_value=cache_file):
-            save_context_length("us.anthropic.claude-sonnet-4-6", base_url, 200_000)
+            save_context_length("us.vendora.vendorb-sonnet-4-6", base_url, 200_000)
             ctx = get_model_context_length(
-                "us.anthropic.claude-sonnet-4-6",
-                provider="bedrock",
+                "us.vendora.vendorb-sonnet-4-6",
+                provider="vendorn",
                 base_url=base_url,
             )
         assert ctx == 1_000_000
@@ -1325,83 +1325,83 @@ class TestBedrockContextResolution:
 
 
 # =========================================================================
-# Bedrock context cache persistence — only a probe result may be persisted
+# Vendorn context cache persistence — only a probe result may be persisted
 # =========================================================================
 
-class TestBedrockContextCachePersistence:
-    """``_resolve_bedrock_context_length`` persisted whatever
-    ``get_bedrock_context_length`` returned whenever a region was resolvable —
-    and ``resolve_bedrock_region()`` always resolves one (it ends in
+class TestVendornContextCachePersistence:
+    """``_resolve_vendorn_context_length`` persisted whatever
+    ``get_vendorn_context_length`` returned whenever a region was resolvable —
+    and ``resolve_vendorn_region()`` always resolves one (it ends in
     ``or "us-east-1"``). A probe that returned None (expired SSO session,
     offline, opaque server error) therefore froze the static table value — the
     128K default for a model with no table row — under ``model@<base_url>`` or
-    ``model@bedrock://`` (written as ``model@bedrock:``), and the probe, which
+    ``model@vendorn://`` (written as ``model@vendorn:``), and the probe, which
     the resolver treats as the only authoritative source, never ran for that
     model again.
 
     Invariants: only a probe-derived window may be persisted, and a failed
-    probe is memoised in memory for ``_BEDROCK_PROBE_FAILURE_TTL_SECONDS`` so
+    probe is memoised in memory for ``_VENDORN_PROBE_FAILURE_TTL_SECONDS`` so
     it is not re-sent on every resolution, yet runs again once the memo lapses.
     """
 
     @pytest.fixture(autouse=True)
-    def _clear_bedrock_probe_memo(self):
+    def _clear_vendorn_probe_memo(self):
         """The failure memo is module-level state; it must not leak between tests."""
         from agent import model_metadata as mm
-        mm._BEDROCK_PROBE_FAILURE_CACHE.clear()
+        mm._VENDORN_PROBE_FAILURE_CACHE.clear()
         yield
-        mm._BEDROCK_PROBE_FAILURE_CACHE.clear()
+        mm._VENDORN_PROBE_FAILURE_CACHE.clear()
 
-    @patch("agent.bedrock_adapter.resolve_bedrock_region", return_value="us-east-1")
-    @patch("agent.bedrock_adapter.probe_bedrock_context_length", return_value=None)
+    @patch("agent.vendorn_adapter.resolve_vendorn_region", return_value="us-east-1")
+    @patch("agent.vendorn_adapter.probe_vendorn_context_length", return_value=None)
     def test_failed_probe_does_not_persist_static_fallback(self, mock_probe, mock_region, tmp_path):
         """A failed probe answers from the table (the 128K default here) but writes nothing
-        to disk. On main this persists ``amazon.future-model-v1:0@bedrock:: 128000``."""
-        from agent.bedrock_adapter import BEDROCK_DEFAULT_CONTEXT_LENGTH
-        model = "amazon.future-model-v1:0"  # no BEDROCK_CONTEXT_LENGTHS row
+        to disk. On main this persists ``amazon.future-model-v1:0@vendorn:: 128000``."""
+        from agent.vendorn_adapter import VENDORN_DEFAULT_CONTEXT_LENGTH
+        model = "amazon.future-model-v1:0"  # no VENDORN_CONTEXT_LENGTHS row
         cache_file = tmp_path / "context_length_cache.yaml"
         with patch("agent.model_metadata._get_context_cache_path", return_value=cache_file):
-            assert get_model_context_length(model, provider="bedrock") == BEDROCK_DEFAULT_CONTEXT_LENGTH
-            assert get_cached_context_length(model, "bedrock://") is None
+            assert get_model_context_length(model, provider="vendorn") == VENDORN_DEFAULT_CONTEXT_LENGTH
+            assert get_cached_context_length(model, "vendorn://") is None
         assert not cache_file.exists()
         mock_probe.assert_called_once_with(model, "us-east-1")
 
-    @patch("agent.bedrock_adapter.resolve_bedrock_region", return_value="us-east-1")
-    @patch("agent.bedrock_adapter.probe_bedrock_context_length", side_effect=[None, 1_000_000])
+    @patch("agent.vendorn_adapter.resolve_vendorn_region", return_value="us-east-1")
+    @patch("agent.vendorn_adapter.probe_vendorn_context_length", side_effect=[None, 1_000_000])
     def test_failed_probe_is_memoised_until_the_ttl_lapses(self, mock_probe, mock_region, tmp_path):
         """Not persisting must not turn the probe into a per-resolution cost: inside the TTL a
         second resolution answers from the table without re-probing and still writes nothing;
         once the memo lapses the probe runs again and its window is what gets persisted. On
         main the first call persists 128K and every later call serves it."""
         from agent import model_metadata as mm
-        from agent.bedrock_adapter import BEDROCK_DEFAULT_CONTEXT_LENGTH
+        from agent.vendorn_adapter import VENDORN_DEFAULT_CONTEXT_LENGTH
         model = "amazon.future-model-v1:0"
         cache_file = tmp_path / "context_length_cache.yaml"
         with patch("agent.model_metadata._get_context_cache_path", return_value=cache_file):
-            assert get_model_context_length(model, provider="bedrock") == BEDROCK_DEFAULT_CONTEXT_LENGTH
-            assert get_model_context_length(model, provider="bedrock") == BEDROCK_DEFAULT_CONTEXT_LENGTH
+            assert get_model_context_length(model, provider="vendorn") == VENDORN_DEFAULT_CONTEXT_LENGTH
+            assert get_model_context_length(model, provider="vendorn") == VENDORN_DEFAULT_CONTEXT_LENGTH
             assert mock_probe.call_count == 1
             assert not cache_file.exists()  # memoised in memory only
             # Age the entry past the failure TTL (as tests/agent/test_probe_cache_followups.py does).
-            for key in mm._BEDROCK_PROBE_FAILURE_CACHE:
-                mm._BEDROCK_PROBE_FAILURE_CACHE[key] = (
-                    time.monotonic() - mm._BEDROCK_PROBE_FAILURE_TTL_SECONDS - 1
+            for key in mm._VENDORN_PROBE_FAILURE_CACHE:
+                mm._VENDORN_PROBE_FAILURE_CACHE[key] = (
+                    time.monotonic() - mm._VENDORN_PROBE_FAILURE_TTL_SECONDS - 1
                 )
-            assert get_model_context_length(model, provider="bedrock") == 1_000_000
-            assert get_cached_context_length(model, "bedrock://") == 1_000_000
+            assert get_model_context_length(model, provider="vendorn") == 1_000_000
+            assert get_cached_context_length(model, "vendorn://") == 1_000_000
         assert mock_probe.call_count == 2
 
 
 # =========================================================================
-# _strip_provider_prefix — Ollama model:tag vs provider:model
+# _strip_provider_prefix — Vendorx model:tag vs provider:model
 # =========================================================================
 
 class TestStripProviderPrefix:
     def test_known_provider_prefix_is_stripped(self):
         assert _strip_provider_prefix("local:my-model") == "my-model"
-        assert _strip_provider_prefix("openrouter:anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
-        assert _strip_provider_prefix("anthropic:claude-sonnet-4") == "claude-sonnet-4"
-        assert _strip_provider_prefix("stepfun:step-3.5-flash") == "step-3.5-flash"
+        assert _strip_provider_prefix("vendorc:vendora/vendorb-sonnet-4") == "vendora/vendorb-sonnet-4"
+        assert _strip_provider_prefix("vendora:vendorb-sonnet-4") == "vendorb-sonnet-4"
+        assert _strip_provider_prefix("vendoral:step-3.5-flash") == "step-3.5-flash"
 
 
     def test_http_urls_preserved(self):
@@ -1424,8 +1424,8 @@ class TestStripProviderPrefix:
         assert _strip_provider_prefix("fake-alias:org/model") == "org/model"
 
     def test_bundled_plugin_provider_prefix_is_stripped(self):
-        assert _strip_provider_prefix("fireworks:accounts/fireworks/models/foo") == (
-            "accounts/fireworks/models/foo"
+        assert _strip_provider_prefix("vendork:accounts/vendork/models/foo") == (
+            "accounts/vendork/models/foo"
         )
 
     def test_unknown_provider_prefix_is_unchanged(self):
@@ -1433,22 +1433,22 @@ class TestStripProviderPrefix:
             "not-a-provider:org/model"
         )
 
-    def test_ollama_model_tag_is_unchanged(self):
-        assert _strip_provider_prefix("qwen3.5:27b") == "qwen3.5:27b"
+    def test_vendorx_model_tag_is_unchanged(self):
+        assert _strip_provider_prefix("vendorag3.5:27b") == "vendorag3.5:27b"
 
     @patch("agent.model_metadata.fetch_model_metadata")
-    def test_ollama_model_tag_not_mangled_in_context_lookup(self, mock_fetch):
-        """Ensure 'qwen3.5:27b' is NOT reduced to '27b' during context length lookup.
+    def test_vendorx_model_tag_not_mangled_in_context_lookup(self, mock_fetch):
+        """Ensure 'vendorag3.5:27b' is NOT reduced to '27b' during context length lookup.
 
-        We mock a custom endpoint that knows 'qwen3.5:27b' — the full name
+        We mock a custom endpoint that knows 'vendorag3.5:27b' — the full name
         must reach the endpoint metadata lookup intact.
         """
         mock_fetch.return_value = {}
         with patch("agent.model_metadata.fetch_endpoint_model_metadata") as mock_ep, \
              patch("agent.model_metadata._is_custom_endpoint", return_value=True):
-            mock_ep.return_value = {"qwen3.5:27b": {"context_length": 32768}}
+            mock_ep.return_value = {"vendorag3.5:27b": {"context_length": 32768}}
             result = get_model_context_length(
-                "qwen3.5:27b",
+                "vendorag3.5:27b",
                 base_url="http://localhost:11434/v1",
             )
         assert result == 32768
@@ -1466,7 +1466,7 @@ class TestFetchModelMetadata:
 
     def _isolate_disk_cache(self, monkeypatch, tmp_path):
         import agent.model_metadata as mm
-        cache_path = tmp_path / "openrouter_model_metadata.json"
+        cache_path = tmp_path / "vendorc_model_metadata.json"
         monkeypatch.setattr(mm, "_get_model_metadata_cache_path", lambda: cache_path)
         return cache_path
 
@@ -1528,10 +1528,10 @@ class TestFetchModelMetadata:
         mock_response = MagicMock()
         mock_response.json.return_value = {
             "data": [{
-                "id": "anthropic/claude-3.5-sonnet:beta",
-                "canonical_slug": "anthropic/claude-3.5-sonnet",
+                "id": "vendora/vendorb-3.5-sonnet:beta",
+                "canonical_slug": "vendora/vendorb-3.5-sonnet",
                 "context_length": 200000,
-                "name": "Claude 3.5 Sonnet"
+                "name": "Vendorb 3.5 Sonnet"
             }]
         }
         mock_response.raise_for_status = MagicMock()
@@ -1539,9 +1539,9 @@ class TestFetchModelMetadata:
 
         result = fetch_model_metadata(force_refresh=True)
         # Both the original ID and canonical slug should work
-        assert "anthropic/claude-3.5-sonnet:beta" in result
-        assert "anthropic/claude-3.5-sonnet" in result
-        assert result["anthropic/claude-3.5-sonnet"]["context_length"] == 200000
+        assert "vendora/vendorb-3.5-sonnet:beta" in result
+        assert "vendora/vendorb-3.5-sonnet" in result
+        assert result["vendora/vendorb-3.5-sonnet"]["context_length"] == 200000
 
 
 # =========================================================================
@@ -1588,7 +1588,7 @@ class TestParseContextLimitFromError:
         assert parse_context_limit_from_error(msg) == expected
 
     @pytest.mark.parametrize("msg,expected", [
-        # Google Gemini/Gemma overflow phrasing (#57275): the limit follows
+        # Google Vendord/Gemma overflow phrasing (#57275): the limit follows
         # "supports up to"; the larger input count before it must NOT win.
         ("Unable to submit request because the input token count is 32825 "
          "but model only supports up to 32768. Reduce the input token count "
@@ -1731,67 +1731,67 @@ class TestContextLengthCache:
         assert list(cache_file.parent.glob(".cache_*.tmp")) == []
 
 
-class TestGrok43StaleCacheGuard:
-    """Pre-catalog builds resolved grok-4.3 via the generic 'grok-4' catch-all
-    (256,000) and persisted it before the 'grok-4.3' (1M) catalog entry was
+class TestVendore43StaleCacheGuard:
+    """Pre-catalog builds resolved vendore-4.3 via the generic 'vendore-4' catch-all
+    (256,000) and persisted it before the 'vendore-4.3' (1M) catalog entry was
     added on 2026-05-15.  The step-1 cache guard must drop that stale value
-    and re-resolve to 1M, while leaving correct grok-4 entries (256,000)
+    and re-resolve to 1M, while leaving correct vendore-4 entries (256,000)
     untouched.
     """
 
 
-    def test_stale_grok_4_3_dropped_and_reresolves_to_1m(self, tmp_path, monkeypatch):
+    def test_stale_vendore_4_3_dropped_and_reresolves_to_1m(self, tmp_path, monkeypatch):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         import importlib
         import agent.model_metadata as mm
         importlib.reload(mm)
         base = "https://api.x.ai/v1"
-        mm.save_context_length("grok-4.3", base, 256_000)
+        mm.save_context_length("vendore-4.3", base, 256_000)
         ctx = mm.get_model_context_length(
-            "grok-4.3", base_url=base, api_key="", provider="xai"
+            "vendore-4.3", base_url=base, api_key="", provider="vendorf"
         )
         assert ctx == 1_000_000
 
 
-    def test_grok_4_not_clobbered(self, tmp_path, monkeypatch):
+    def test_vendore_4_not_clobbered(self, tmp_path, monkeypatch):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         import importlib
         import agent.model_metadata as mm
         importlib.reload(mm)
         base = "https://api.x.ai/v1"
-        # 256,000 is the CORRECT value for plain grok-4 — guard must not touch it.
-        for slug in ("grok-4", "grok-4-0709"):
+        # 256,000 is the CORRECT value for plain vendore-4 — guard must not touch it.
+        for slug in ("vendore-4", "vendore-4-0709"):
             mm.save_context_length(slug, base, 256_000)
             ctx = mm.get_model_context_length(
-                slug, base_url=base, api_key="", provider="xai"
+                slug, base_url=base, api_key="", provider="vendorf"
             )
             assert ctx == 256_000, f"{slug} should stay 256000, got {ctx}"
 
 
 class TestGenericPreCatalogStaleGuard:
     """Generic _stale_pre_catalog_cache_entry guard: models whose catalog
-    entry postdates a shorter catch-all (qwen3.6-plus, grok-4-fast,
-    grok-4.20, ...) get their pre-catalog cached values dropped, while
+    entry postdates a shorter catch-all (vendorag3.6-plus, vendore-4-fast,
+    vendore-4.20, ...) get their pre-catalog cached values dropped, while
     correct or probe-derived values survive. Absorbs the per-model
     predicates and PR #37684's requested guards.
     """
 
     def test_absorbed_pr_37684_models(self):
         from agent.model_metadata import _stale_pre_catalog_cache_entry
-        # qwen3.6-plus (1M): old "qwen" catch-all persisted 131,072.
-        assert _stale_pre_catalog_cache_entry("qwen3.6-plus", 131_072)
-        assert _stale_pre_catalog_cache_entry("alibaba/qwen3.6-plus", 131_072)
-        assert not _stale_pre_catalog_cache_entry("qwen3.6-plus", 1_048_576)
-        # A 256K value for qwen3.6-plus is above the "qwen" catch-all —
+        # vendorag3.6-plus (1M): old "vendorag" catch-all persisted 131,072.
+        assert _stale_pre_catalog_cache_entry("vendorag3.6-plus", 131_072)
+        assert _stale_pre_catalog_cache_entry("vendorap/vendorag3.6-plus", 131_072)
+        assert not _stale_pre_catalog_cache_entry("vendorag3.6-plus", 1_048_576)
+        # A 256K value for vendorag3.6-plus is above the "vendorag" catch-all —
         # could be a genuine probe result, so it is NOT dropped.
-        assert not _stale_pre_catalog_cache_entry("qwen3.6-plus", 262_144)
-        # Sibling qwen slugs with legitimately small windows are untouched.
-        assert not _stale_pre_catalog_cache_entry("qwen3-coder", 131_072)
+        assert not _stale_pre_catalog_cache_entry("vendorag3.6-plus", 262_144)
+        # Sibling vendorag slugs with legitimately small windows are untouched.
+        assert not _stale_pre_catalog_cache_entry("vendorag3-coder", 131_072)
 
     def test_unknown_models_never_dropped(self):
         from agent.model_metadata import _stale_pre_catalog_cache_entry
         assert not _stale_pre_catalog_cache_entry("totally-unknown-model", 4096)
-        assert not _stale_pre_catalog_cache_entry("minimax", 204_800)
+        assert not _stale_pre_catalog_cache_entry("vendorak", 204_800)
 
 
 class TestMoAContextLength:
@@ -1809,7 +1809,7 @@ class TestMoAContextLength:
                     "p": {
                         "enabled": True,
                         "reference_models": [
-                            {"provider": "openrouter", "model": "openai/gpt-5.5"}
+                            {"provider": "vendorc", "model": "openai/gpt-5.5"}
                         ],
                         "aggregator": aggregator,
                     }
@@ -1826,12 +1826,12 @@ class TestMoAContextLength:
     def test_moa_resolves_from_aggregator(self, tmp_path, monkeypatch):
         home = str(tmp_path / ".hermes")
         monkeypatch.setenv("HERMES_HOME", home)
-        self._write_moa_config(home, {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"})
+        self._write_moa_config(home, {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"})
 
         # The MoA preset name + virtual base_url would otherwise fall through to
         # the 256K default; instead it mirrors the aggregator's real window.
         agg_ctx = get_model_context_length(
-            "anthropic/claude-opus-4.8", base_url="https://openrouter.ai/api/v1", provider="openrouter"
+            "vendora/vendorb-opus-4.8", base_url="https://vendorc.ai/api/v1", provider="vendorc"
         )
         moa_ctx = get_model_context_length("p", base_url="http://127.0.0.1/v1", provider="moa")
         assert moa_ctx == agg_ctx
@@ -1907,8 +1907,8 @@ class TestFallbackWarning:
             ("agent.model_metadata.get_cached_context_length", None),
             ("agent.model_metadata.fetch_model_metadata", {}),
             ("agent.model_metadata.fetch_endpoint_model_metadata", {}),
-            ("agent.model_metadata._query_ollama_api_show", None),
-            ("agent.model_metadata._query_anthropic_context_length", None),
+            ("agent.model_metadata._query_vendorx_api_show", None),
+            ("agent.model_metadata._query_vendora_context_length", None),
             ("agent.model_metadata._endpoint_scoped_context_length", None),
             ("agent.model_metadata._resolve_endpoint_context_length", None),
             ("agent.models_dev.lookup_models_dev_context", None),
@@ -1987,17 +1987,17 @@ class TestFallbackWarning:
 
 
 # =========================================================================
-# get_model_context_length — OpenRouter routing-variant suffixes
+# get_model_context_length — Vendorc routing-variant suffixes
 # =========================================================================
 
-class TestOpenRouterRoutingVariantContextLength:
+class TestVendorcRoutingVariantContextLength:
     """`:nitro`/`:floor`/`:exacto`/`:online` are request-time routing modifiers, not catalog
     models: /models lists only the base id and the variant runs the same model, so a variant
     must resolve to whatever its base resolves to instead of a generic family default (#97820).
     `:free`/`:batch` are real SKUs with their own windows and must NOT be stripped."""
 
     _CATALOG = {
-        "x-ai/grok-4.6": {"context_length": 2_000_000},
+        "x-ai/vendore-4.6": {"context_length": 2_000_000},
         "thinkingmachines/inkling": {"context_length": 1_000_000},
         "thinkingmachines/inkling:free": {"context_length": 64_000},
     }
@@ -2010,11 +2010,11 @@ class TestOpenRouterRoutingVariantContextLength:
         self, mock_fetch, mock_models_dev, mock_cache, suffix
     ):
         mock_fetch.return_value = self._CATALOG
-        base_ctx = get_model_context_length("x-ai/grok-4.6", provider="openrouter")
-        variant_ctx = get_model_context_length(f"x-ai/grok-4.6:{suffix}", provider="openrouter")
+        base_ctx = get_model_context_length("x-ai/vendore-4.6", provider="vendorc")
+        variant_ctx = get_model_context_length(f"x-ai/vendore-4.6:{suffix}", provider="vendorc")
         assert variant_ctx == base_ctx == 2_000_000
-        assert variant_ctx != DEFAULT_CONTEXT_LENGTHS.get("grok")
-        assert get_model_context_length("thinkingmachines/inkling:free", provider="openrouter") == 64_000
+        assert variant_ctx != DEFAULT_CONTEXT_LENGTHS.get("vendore")
+        assert get_model_context_length("thinkingmachines/inkling:free", provider="vendorc") == 64_000
 
 
 def test_endpoint_pricing_already_per_million_is_not_inflated():
@@ -2024,8 +2024,8 @@ def test_endpoint_pricing_already_per_million_is_not_inflated():
     from agent import usage_pricing as up
 
     catalog = {
-        "minimax-m3": {"id": "minimax-m3", "pricing": {"currency": "USD", "prompt": 0.6, "completion": 1.2, "cache_read": 0.12}},
-        "glm-x": {"id": "glm-x", "pricing": {"currency": "CNY", "unit": "per_1m_tokens", "prompt": 1, "completion": 2}},
+        "vendorak-m3": {"id": "vendorak-m3", "pricing": {"currency": "USD", "prompt": 0.6, "completion": 1.2, "cache_read": 0.12}},
+        "vendoraj-x": {"id": "vendoraj-x", "pricing": {"currency": "CNY", "unit": "per_1m_tokens", "prompt": 1, "completion": 2}},
         "crof-a": {"id": "crof-a", "cost": {"input": 0.04, "output": 0.15}},
     }
     meta = {mid: mm._endpoint_model_entry(model, mid, None) for mid, model in catalog.items()}
@@ -2033,14 +2033,14 @@ def test_endpoint_pricing_already_per_million_is_not_inflated():
         mid: up._pricing_entry_from_metadata(meta, mid, source_url="x", pricing_version="openai-compatible-models-api")
         for mid in catalog
     }
-    assert float(dollars_per_million["minimax-m3"].input_cost_per_million) == pytest.approx(0.6)
-    assert float(dollars_per_million["minimax-m3"].cache_read_cost_per_million) == pytest.approx(0.12)
-    assert float(dollars_per_million["glm-x"].output_cost_per_million) == pytest.approx(2.0)
+    assert float(dollars_per_million["vendorak-m3"].input_cost_per_million) == pytest.approx(0.6)
+    assert float(dollars_per_million["vendorak-m3"].cache_read_cost_per_million) == pytest.approx(0.12)
+    assert float(dollars_per_million["vendoraj-x"].output_cost_per_million) == pytest.approx(2.0)
     assert float(dollars_per_million["crof-a"].input_cost_per_million) == pytest.approx(0.04)
 
 
 def test_endpoint_pricing_per_token_quotes_pass_through_unchanged():
-    """Control: per-token quotes (the OpenRouter convention) and per-request fees are left alone."""
+    """Control: per-token quotes (the Vendorc convention) and per-request fees are left alone."""
     from agent import model_metadata as mm
     from agent import usage_pricing as up
 

@@ -22,7 +22,7 @@ from gateway.run import (
 CHAT_PLATFORMS = [
     "telegram",
     "slack",
-    "feishu",
+    "vendorbd",
 ]
 
 NOISY_STATUS_MESSAGES = [
@@ -44,8 +44,8 @@ NOISY_STATUS_MESSAGES = [
     "🗜️ Context reduced to 120,000 tokens (was 250,000), retrying...",
     # Post-#69332 auto-lower wording + aux-provider/lock chatter.
     (
-        "⚠ Compression model small (openrouter) context is 32,000 tokens, but "
-        "the main model big (anthropic)'s compression threshold was 100,000 "
+        "⚠ Compression model small (vendorc) context is 32,000 tokens, but "
+        "the main model big (vendora)'s compression threshold was 100,000 "
         "tokens. Auto-lowered this session's threshold to 30,000 tokens so "
         "compression can run."
     ),
@@ -410,7 +410,7 @@ _ISSUE_23810_SECRET_SHAPES = {
     "github_fine_grained_pat": "github_pat_" + "1A" * 41,
     "github_classic_pat": "ghp_" + "Ab3Cd4Ef5Gh6Ij7Kl8Mn9Op0Qr1St2Uv3Wx",
     "telegram_bot_token": "bot1234567890:" + "AAH" * 13 + "x",
-    "openrouter_v1": "sk-or-v1-" + "Z9" * 36 + "q",
+    "vendorc_v1": "sk-or-v1-" + "Z9" * 36 + "q",
 }
 
 
@@ -449,7 +449,7 @@ def _terminal_failure_statuses(status, text, *, nonretryable, body=True):
 
     class _Agent(StatusOutputMixin, ApiErrorSummaryMixin):
         log_prefix, verbose, verbose_logging, suppress_status_output = "", False, False, True
-        provider, model, base_url = "openrouter", "m", "https://openrouter.ai/api/v1"
+        provider, model, base_url = "vendorc", "m", "https://vendorc.ai/api/v1"
         _fallback_chain, _fallback_index, _notification_config = (), 0, {}
 
         def _persist_session(self, *args): pass

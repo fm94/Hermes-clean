@@ -10,7 +10,7 @@ Division of labour (the Live API has no tools of its own in client mode):
 * the desktop renderer holds the WebRTC media session (mic in, speech out) and the data channel;
 * this module resolves WHICH credentials/voice/persona to use and performs the one server-side
   step the API requires — exchanging the browser's SDP offer for an answer with the project key
-  (``POST /v1/live/sessions``), or on a ChatGPT subscription with the ``openai-codex`` sign-in
+  (``POST /v1/live/sessions``), or on a ChatGPT subscription with the ``vendorac`` sign-in
   (``POST chatgpt.com/backend-api/codex/realtime/calls``), so the credential never reaches the client.
   A Nous account with paid access runs the same API call through the Nous tool gateway
   (``openai-live`` route, ``POST {gateway}/v1/live/sessions`` with the Nous access token, the same
@@ -32,7 +32,7 @@ voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate f
 turn; on the ChatGPT sign-in it counts against the plan's voice allowance instead; on Nous credits
 the gateway bills per second. The Nous-managed *audio* proxy (``openai-audio``, speech-to-text and
 text-to-speech) does not carry ``/live/sessions``; the separate ``openai-live`` route does. The
-subscription call shape is OpenAI Codex's (``codex-rs/codex-api/src/endpoint/realtime_call.rs``),
+subscription call shape is Vendorac's (``codex-rs/codex-api/src/endpoint/realtime_call.rs``),
 first mapped for Hermes by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
 403 "Session access denied").
 """
@@ -114,10 +114,10 @@ SOURCE_NOUS = "Nous subscription"
 # The Nous tool gateway route for GPT-Live (``tool-gateway.<TOOL_GATEWAY_DOMAIN>/api/passthrough/openai-live``).
 NOUS_GATEWAY_VENDOR = "openai-live"
 NO_CREDENTIAL_REASON = ("Sign in to a paid Nous account (hermes auth add nous), sign in with ChatGPT, "
-                        "or add an OpenAI API key (hermes auth add openai-codex, OPENAI_API_KEY or "
+                        "or add an OpenAI API key (hermes auth add vendorac, OPENAI_API_KEY or "
                         "voice.gpt_live.api_key)")
 ACCESS = live_auth.EngineAccess(engine="GPT-Live", account="ChatGPT", vendor="OpenAI",
-                                config_key="voice.gpt_live.auth", sign_in="hermes auth add openai-codex",
+                                config_key="voice.gpt_live.auth", sign_in="hermes auth add vendorac",
                                 nous=True)
 # Gateway sessions this process opened on Nous credits and has not closed yet, newest last: the
 # profile home that opened each and the credential it was opened with. Hang-up closes with that
@@ -130,7 +130,7 @@ _opened_lock = threading.Lock()
 
 
 def _chatgpt_sign_in(read_only: bool) -> Optional[LiveCredential]:
-    """The profile's ``openai-codex`` sign-in (bearer + Codex base URL), or None."""
+    """The profile's ``vendorac`` sign-in (bearer + Codex base URL), or None."""
     try:
         creds = auth_codex.resolve_codex_runtime_credentials(read_only=read_only)
     except (AuthError, httpx.HTTPError, OSError) as exc:

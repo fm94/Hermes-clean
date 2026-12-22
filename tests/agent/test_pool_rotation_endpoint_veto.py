@@ -1,9 +1,9 @@
 # Copyright 2025 Nous Research (Licensed under the Apache License, Version 2.0)
 """Mid-run credential rotation never rebinds a session to a same-provider entry for another endpoint.
 
-A mixed ``openai`` pool (public api.openai.com key + Azure resource key) is legitimately shared with
-an Azure-bound child (#68237). ``_swap_credential`` adopts the entry's base_url, so rotating the
-Azure session onto the public entry on a 429 would send its traffic — and the public key — to the
+A mixed ``openai`` pool (public api.openai.com key + Vendorp resource key) is legitimately shared with
+an Vendorp-bound child (#68237). ``_swap_credential`` adopts the entry's base_url, so rotating the
+Vendorp session onto the public entry on a 429 would send its traffic — and the public key — to the
 wrong host. Rotation must be vetoed exactly like a rotation that yields nothing.
 """
 
@@ -16,7 +16,7 @@ from agent.agent_runtime_helpers import recover_with_credential_pool
 from agent.credential_pool import DEAD_MANUAL_PRUNE_TTL_SECONDS, STATUS_DEAD, CredentialPool, PooledCredential
 from hermes_constants import get_hermes_home
 
-_AZURE = "https://res.cognitiveservices.azure.com/openai/v1"
+_VENDORP = "https://res.cognitiveservices.vendorp.com/openai/v1"
 _PUBLIC = "https://api.openai.com/v1"
 
 
@@ -25,12 +25,12 @@ def _entry(eid, url):
                             source=f"env:{eid}", access_token=f"key-{eid}", base_url=url)
 
 
-class _AzureChild:
-    """Session bound to the Azure entry of a mixed pool; real pool + real recovery helper."""
+class _VendorpChild:
+    """Session bound to the Vendorp entry of a mixed pool; real pool + real recovery helper."""
 
     provider = "openai"
     model = "gpt-5.4"
-    base_url = _AZURE
+    base_url = _VENDORP
     _fallback_activated = False
 
     def __init__(self, pool):
@@ -50,27 +50,27 @@ class _AzureChild:
 
 @pytest.mark.parametrize("sibling", [
     pytest.param(_entry("pub", _PUBLIC), id="other-endpoint"),
-    pytest.param(replace(_entry("empty", _AZURE), access_token=""), id="empty-key"),
-    pytest.param(replace(_entry("blank", _AZURE), auth_type="oauth", access_token=" "), id="blank-oauth"),
-    pytest.param(replace(_entry("alias", _AZURE), access_token="key-az"), id="same-key"),
+    pytest.param(replace(_entry("empty", _VENDORP), access_token=""), id="empty-key"),
+    pytest.param(replace(_entry("blank", _VENDORP), auth_type="oauth", access_token=" "), id="blank-oauth"),
+    pytest.param(replace(_entry("alias", _VENDORP), access_token="key-az"), id="same-key"),
 ])
 def test_first_long_429_keeps_the_only_usable_endpoint_key_selectable(sibling):
-    pool = CredentialPool("openai", [_entry("az", _AZURE), sibling])
-    agent = _AzureChild(pool)
+    pool = CredentialPool("openai", [_entry("az", _VENDORP), sibling])
+    agent = _VendorpChild(pool)
 
     recover_with_credential_pool(
         agent, status_code=429, has_retried_429=False, error_context={"reset_at": time.time() + 600},
     )
 
-    selected = pool.select(model=agent.model, endpoint_url=_AZURE)
+    selected = pool.select(model=agent.model, endpoint_url=_VENDORP)
     assert selected is not None and selected.id == "az"
 
 
 def test_first_long_429_does_not_write_the_store_to_prune_a_dead_sibling():
     now = time.time()
-    dead = replace(_entry("old", _AZURE), source="manual", last_status=STATUS_DEAD,
+    dead = replace(_entry("old", _VENDORP), source="manual", last_status=STATUS_DEAD,
                    last_status_at=now - DEAD_MANUAL_PRUNE_TTL_SECONDS - 1)
-    agent = _AzureChild(CredentialPool("openai", [_entry("az", _AZURE), dead]))
+    agent = _VendorpChild(CredentialPool("openai", [_entry("az", _VENDORP), dead]))
 
     recover_with_credential_pool(
         agent, status_code=429, has_retried_429=False, error_context={"reset_at": now + 600},
@@ -80,14 +80,14 @@ def test_first_long_429_does_not_write_the_store_to_prune_a_dead_sibling():
 
 
 def test_rotation_on_mixed_pool_never_rebinds_to_an_entry_for_another_endpoint():
-    pool = CredentialPool("openai", [_entry("az", _AZURE), _entry("pub", _PUBLIC)])
-    agent = _AzureChild(pool)
+    pool = CredentialPool("openai", [_entry("az", _VENDORP), _entry("pub", _PUBLIC)])
+    agent = _VendorpChild(pool)
 
     recovered, _ = recover_with_credential_pool(
         agent, status_code=429, has_retried_429=True, error_context={"message": "Rate limit"},
     )
 
     assert recovered is False
-    assert (agent.api_key, agent.base_url, agent._credential_pool_entry_id) == ("key-az", _AZURE, "az")
-    # The failed Azure entry is still benched; only the swap onto the wrong host was refused.
+    assert (agent.api_key, agent.base_url, agent._credential_pool_entry_id) == ("key-az", _VENDORP, "az")
+    # The failed Vendorp entry is still benched; only the swap onto the wrong host was refused.
     assert next(e for e in pool.entries() if e.id == "az").last_status == "exhausted"

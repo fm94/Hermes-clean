@@ -6,29 +6,29 @@ describe('providerDisplayNames', () => {
   it('returns bare names when all are unique', () => {
     expect(
       providerDisplayNames([
-        { name: 'Anthropic', slug: 'anthropic' },
+        { name: 'Vendora', slug: 'vendora' },
         { name: 'OpenAI', slug: 'openai' }
       ])
-    ).toEqual(['Anthropic', 'OpenAI'])
+    ).toEqual(['Vendora', 'OpenAI'])
   })
 
   it('appends slug to every collision so the disambiguation is symmetric', () => {
     expect(
       providerDisplayNames([
-        { name: 'Kimi For Coding', slug: 'kimi-coding' },
-        { name: 'Kimi For Coding', slug: 'kimi-coding-cn' }
+        { name: 'Vendoraf For Coding', slug: 'vendoraf-coding' },
+        { name: 'Vendoraf For Coding', slug: 'vendoraf-coding-cn' }
       ])
-    ).toEqual(['Kimi For Coding (kimi-coding)', 'Kimi For Coding (kimi-coding-cn)'])
+    ).toEqual(['Vendoraf For Coding (vendoraf-coding)', 'Vendoraf For Coding (vendoraf-coding-cn)'])
   })
 
   it('only disambiguates the colliding group', () => {
     expect(
       providerDisplayNames([
-        { name: 'Anthropic', slug: 'anthropic' },
+        { name: 'Vendora', slug: 'vendora' },
         { name: 'Foo', slug: 'foo-a' },
         { name: 'Foo', slug: 'foo-b' }
       ])
-    ).toEqual(['Anthropic', 'Foo (foo-a)', 'Foo (foo-b)'])
+    ).toEqual(['Vendora', 'Foo (foo-a)', 'Foo (foo-b)'])
   })
 
   it('falls back to plain name if slug is empty', () => {

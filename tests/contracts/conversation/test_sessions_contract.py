@@ -341,18 +341,18 @@ def test_update_model_writes_the_whole_route_and_clears_the_stale_endpoint(backe
     # CONTRACT: a model switch drops the runtime lock, whose route would otherwise override the switch.
     assert RUNTIME_LOCK_KEY not in config
 
-    store_a.sessions.update_model(sid, "m3", provider="openrouter")
+    store_a.sessions.update_model(sid, "m3", provider="vendorc")
     config = (store_a.sessions.get(sid)).model_config
     # CONTRACT: switching to a provider without an endpoint deletes the previous one at top level and nulls it in gateway_runtime; it never survives to send the new model to the old host.
     assert "base_url" not in config and "api_mode" not in config
-    assert config["gateway_runtime"] == {"provider": "openrouter", "base_url": None, "api_mode": None, "model": "m3"}
-    assert gateway_runtime(config) == GatewayRuntime("openrouter")
+    assert config["gateway_runtime"] == {"provider": "vendorc", "base_url": None, "api_mode": None, "model": "m3"}
+    assert gateway_runtime(config) == GatewayRuntime("vendorc")
 
     store_a.sessions.update_model(sid, "m4", base_url="https://ignored.example")
     config = (store_a.sessions.get(sid)).model_config
     # CONTRACT: without a provider the stored route is left untouched.
     assert config["model"] == "m4"
-    assert config["gateway_runtime"] == {"provider": "openrouter", "base_url": None, "api_mode": None, "model": "m3"}
+    assert config["gateway_runtime"] == {"provider": "vendorc", "base_url": None, "api_mode": None, "model": "m3"}
     assert "base_url" not in config
 
     store_a.sessions.update_model(sid, "")

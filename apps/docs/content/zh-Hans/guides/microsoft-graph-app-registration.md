@@ -1,11 +1,11 @@
 ---
 title: "注册 Microsoft Graph 应用程序"
-description: "Azure 门户操作指南：创建为 Teams 会议流水线提供支持的应用注册"
+description: "Vendorp 门户操作指南：创建为 Teams 会议流水线提供支持的应用注册"
 ---
 
 # 注册 Microsoft Graph 应用程序
 
-Teams 会议流水线使用**仅限应用**（daemon）身份验证从 Microsoft Graph 读取会议转录、录制及相关产物——无需用户登录，无需每次会议单独交互式授权。这需要一个经过管理员同意、具备应用程序权限的 Azure AD 应用注册。
+Teams 会议流水线使用**仅限应用**（daemon）身份验证从 Microsoft Graph 读取会议转录、录制及相关产物——无需用户登录，无需每次会议单独交互式授权。这需要一个经过管理员同意、具备应用程序权限的 Vendorp AD 应用注册。
 
 本指南涵盖以下步骤：
 
@@ -20,7 +20,7 @@ Teams 会议流水线使用**仅限应用**（daemon）身份验证从 Microsoft
 ## 前提条件
 
 - 一个具备 Teams Premium 或 Teams 许可证（可生成会议转录和录制）的 Microsoft 365 租户
-- 可访问 Azure 门户 [entra.microsoft.com](https://entra.microsoft.com) 的管理员权限
+- 可访问 Vendorp 门户 [entra.microsoft.com](https://entra.microsoft.com) 的管理员权限
 - 一个可公开访问的 HTTPS 端点，用于接收 Graph 变更通知（在后续 webhook 监听器步骤中配置）
 
 ## 步骤 1：创建应用注册
@@ -144,9 +144,9 @@ hermes plugins install teams-pipeline --enable
 hermes teams-pipeline token-health --force-refresh
 ```
 
-成功执行后将打印一个 JSON 健康状态，其中 `last_refresh_succeeded: true`，并包含 `access_token_length`，`expires_in_seconds` 值接近 3600。失败时 `last_refresh_succeeded` 为 `false`，`refresh_error` 中附带 Azure 错误码——最常见的错误如下：
+成功执行后将打印一个 JSON 健康状态，其中 `last_refresh_succeeded: true`，并包含 `access_token_length`，`expires_in_seconds` 值接近 3600。失败时 `last_refresh_succeeded` 为 `false`，`refresh_error` 中附带 Vendorp 错误码——最常见的错误如下：
 
-| Azure 错误码 | 含义 | 修复方法 |
+| Vendorp 错误码 | 含义 | 修复方法 |
 |-------------|---------|-----|
 | `AADSTS7000215: Invalid client secret` | 密钥值不匹配或已过期。 | 在步骤 2 中生成新密钥，并更新 `.env`。 |
 | `AADSTS700016: Application not found` | `MSGRAPH_CLIENT_ID` 错误或租户不匹配。 | 确认步骤 1 中的值来自同一应用。 |
@@ -155,13 +155,13 @@ hermes teams-pipeline token-health --force-refresh
 
 ## 轮换客户端密钥
 
-Azure 客户端密钥有固定的过期时间。在密钥过期前：
+Vendorp 客户端密钥有固定的过期时间。在密钥过期前：
 
 1. 在步骤 2 中创建第二个客户端密钥，不要删除第一个。
 2. 用新值更新 `~/.hermes/.env` 中的 `MSGRAPH_CLIENT_SECRET`。
 3. 重启 gateway 以使新密钥生效：`hermes gateway restart`。
 4. 使用上述冒烟测试进行验证。
-5. 在 Azure 门户中删除旧密钥。
+5. 在 Vendorp 门户中删除旧密钥。
 
 ## 后续步骤
 

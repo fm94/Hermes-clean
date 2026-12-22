@@ -73,7 +73,7 @@ def test_astra_900k_opt_in_preserves_live_limits_and_wire_contract(monkeypatch, 
         status_code=200,
         json=lambda: {"models": [{"slug": "gpt-6-astra", "context_window": advertised}]},
     ))
-    route = {"base_url": "https://chatgpt.com/backend-api/codex", "provider": "openai-codex"}
+    route = {"base_url": "https://chatgpt.com/backend-api/codex", "provider": "vendorac"}
     token = _chatgpt_oauth_token()
     assert metadata.get_model_context_length("gpt-6-astra-900k", api_key=token, **route) == expected
     assert metadata.get_model_context_length("gpt-6-astra", api_key=token, **route) == advertised
@@ -91,7 +91,7 @@ def test_astra_900k_opt_in_preserves_live_limits_and_wire_contract(monkeypatch, 
 
 
 @pytest.mark.parametrize("provider,model", [
-    ("openai-codex", "gpt-6-astra"), ("openai-codex", "gpt-6-astra-900k"), ("openai-api", "gpt-6-astra"),
+    ("vendorac", "gpt-6-astra"), ("vendorac", "gpt-6-astra-900k"), ("openai-api", "gpt-6-astra"),
 ])
 def test_picker_revalidates_cached_astra_and_never_injects_saved_entitlement(monkeypatch, tmp_path, provider, model):
     from hermes_cli import models

@@ -4,10 +4,10 @@ Named custom providers are represented as ``custom:<name>`` slugs everywhere
 else in the codebase (``runtime_provider.py``, ``model_switch.py``), but
 ``_KNOWN_PROVIDER_NAMES`` only lists the bare ``"custom"`` bucket. Before this
 fix, persisting a main-slot assignment for a named custom provider (e.g. a
-LiteLLM proxy fronting Ollama, registered as ``custom:litellm``) together with
-a slash-bearing model id (``ollama/glm-5.2``) was indistinguishable from the
+LiteLLM proxy fronting Vendorx, registered as ``custom:litellm``) together with
+a slash-bearing model id (``vendorx/vendoraj-5.2``) was indistinguishable from the
 "vendor prefix posing as a provider" analytics-fallback case, and got silently
-rewritten to ``provider: openrouter`` in ``config.yaml`` -- reassigning the
+rewritten to ``provider: vendorc`` in ``config.yaml`` -- reassigning the
 provider entirely, not just mangling the model id.
 
 A properly *configured* ``custom:<name>`` provider is now resolved earlier,
@@ -16,7 +16,7 @@ config -- that's the primary, intended path and isn't this module's concern
 to re-test. What's tested here is the fallback safety net for when that
 resolution comes up empty (typo, config drift, entry removed) -- a
 ``custom:<name>`` slug must still not be misread as a stray analytics vendor
-prefix and reassigned to openrouter, even though it isn't in
+prefix and reassigned to vendorc, even though it isn't in
 ``_KNOWN_PROVIDER_NAMES`` either.
 """
 
@@ -41,9 +41,9 @@ class TestUnresolvedNamedCustomProviderIsNotTreatedAsStrayVendorPrefix:
 
     def test_unresolved_named_custom_provider_slug_is_preserved(self):
         with _no_custom_providers_configured():
-            assert normalize_main_model_assignment("custom:litellm", "ollama/glm-5.2") == (
+            assert normalize_main_model_assignment("custom:litellm", "vendorx/vendoraj-5.2") == (
                 "custom:litellm",
-                "ollama/glm-5.2",
+                "vendorx/vendoraj-5.2",
             )
 
 
@@ -54,13 +54,13 @@ class TestUnresolvedNamedCustomProviderIsNotTreatedAsStrayVendorPrefix:
 class TestStrayVendorPrefixFallbackStillWorks:
     """The original bug this function fixes: an analytics row with no
     ``billing_provider`` falls back to the model's vendor prefix as the
-    "provider" (e.g. ``provider="anthropic"`` from
-    ``modelVendor("anthropic/claude-opus-4.6")``). That must still resolve
+    "provider" (e.g. ``provider="vendora"`` from
+    ``modelVendor("vendora/vendorb-opus-4.6")``). That must still resolve
     to the native provider with its model normalized -- unaffected by the
     ``custom:`` exclusion above.
     """
 
     def test_known_native_provider_still_normalizes_model(self):
         assert normalize_main_model_assignment(
-            "anthropic", "anthropic/claude-opus-4.6"
-        ) == ("anthropic", "claude-opus-4-6")
+            "vendora", "vendora/vendorb-opus-4.6"
+        ) == ("vendora", "vendorb-opus-4-6")

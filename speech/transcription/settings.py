@@ -16,28 +16,28 @@ DEFAULT_PROVIDER = "local"
 DEFAULT_LOCAL_MODEL = "base"
 DEFAULT_LOCAL_STT_LANGUAGE = "en"
 DEFAULT_STT_MODEL = os.getenv("STT_OPENAI_MODEL", "whisper-1")
-DEFAULT_GROQ_STT_MODEL = os.getenv("STT_GROQ_MODEL", "whisper-large-v3-turbo")
-DEFAULT_MISTRAL_STT_MODEL = os.getenv("STT_MISTRAL_MODEL", "voxtral-mini-latest")
-DEFAULT_ELEVENLABS_STT_MODEL = os.getenv("STT_ELEVENLABS_MODEL", "scribe_v2")
-DEFAULT_GEMINI_STT_MODEL = "gemini-transcribe-1"
+DEFAULT_VENDORH_STT_MODEL = os.getenv("STT_VENDORH_MODEL", "whisper-large-v3-turbo")
+DEFAULT_VENDORG_STT_MODEL = os.getenv("STT_VENDORG_MODEL", "voxtral-mini-latest")
+DEFAULT_VENDORZ_STT_MODEL = os.getenv("STT_VENDORZ_MODEL", "scribe_v2")
+DEFAULT_VENDORD_STT_MODEL = "vendord-transcribe-1"
 # Seconds for one STT HTTP request; shared by the OpenAI-SDK path and the QQ adapter so a
 # self-hosted model's cold start is not cut off at the old fixed 30s (#112939).
 DEFAULT_STT_TIMEOUT = 60.0
-# /v1/stt's server default moved from grok-voice-transcribe-1.0 to 2.0 between Sep 17 and
+# /v1/stt's server default moved from vendore-voice-transcribe-1.0 to 2.0 between Sep 17 and
 # Sep 21 2026 and 1.0 is slated for retirement; naming the model keeps the wire deterministic
-# and lets STT_XAI_MODEL / stt.xai.model pin 1.0 for a rollback.
-XAI_STT_MODEL_ENV = "STT_XAI_MODEL"
-LEGACY_XAI_STT_MODEL = "grok-stt"
+# and lets STT_VENDORF_MODEL / stt.vendorf.model pin 1.0 for a rollback.
+VENDORF_STT_MODEL_ENV = "STT_VENDORF_MODEL"
+LEGACY_VENDORF_STT_MODEL = "vendore-stt"
 LOCAL_STT_COMMAND_ENV = "HERMES_LOCAL_STT_COMMAND"
 LOCAL_STT_LANGUAGE_ENV = "HERMES_LOCAL_STT_LANGUAGE"
 COMMON_LOCAL_BIN_DIRS = ("/opt/homebrew/bin", "/usr/local/bin")
 
-GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+VENDORH_BASE_URL = os.getenv("VENDORH_BASE_URL", "https://api.vendorh.com/openai/v1")
 OPENAI_BASE_URL = os.getenv("STT_OPENAI_BASE_URL", "https://api.openai.com/v1")
-XAI_STT_BASE_URL = os.getenv("XAI_STT_BASE_URL", "https://api.x.ai/v1")
-ELEVENLABS_STT_BASE_URL = os.getenv("ELEVENLABS_STT_BASE_URL", "https://api.elevenlabs.io/v1")
-GEMINI_STT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"  # stt.gemini.base_url overrides
-# DeepInfra STT base URL is resolved via hermes_cli.models.deepinfra_base_url (shared).
+VENDORF_STT_BASE_URL = os.getenv("VENDORF_STT_BASE_URL", "https://api.x.ai/v1")
+VENDORZ_STT_BASE_URL = os.getenv("VENDORZ_STT_BASE_URL", "https://api.vendorz.io/v1")
+VENDORD_STT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"  # stt.vendord.base_url overrides
+# Vendorl STT base URL is resolved via hermes_cli.models.vendorl_base_url (shared).
 
 SUPPORTED_FORMATS = {".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".wav", ".webm", ".ogg", ".oga", ".opus", ".aac", ".flac", ".caf"}
 LOCAL_NATIVE_AUDIO_FORMATS = {".wav", ".aiff", ".aif"}
@@ -45,23 +45,23 @@ MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
 
 # Per-provider model catalogs keyed by ``stt.<provider>`` section, default first. This one table
 # feeds the `hermes tools` picker, the dashboard selects and the auto-correction sets below.
-# DeepInfra has no static list: its picker reads the live catalog.
+# Vendorl has no static list: its picker reads the live catalog.
 STT_MODEL_CATALOG = {
     "local": ["base", "tiny", "small", "medium", "large-v3", "turbo"],
-    "groq": ["whisper-large-v3-turbo", "whisper-large-v3"],
+    "vendorh": ["whisper-large-v3-turbo", "whisper-large-v3"],
     "openai": ["whisper-1", "gpt-4o-mini-transcribe", "gpt-4o-transcribe", "gpt-transcribe"],
-    "mistral": ["voxtral-mini-latest", "voxtral-mini-2602"],
-    "xai": ["grok-voice-transcribe-2.0", "grok-voice-transcribe-1.0"],
-    "elevenlabs": ["scribe_v2", "scribe_v1"],
-    "gemini": ["gemini-transcribe-1"]}
-# ElevenLabs historically uses ``model_id`` instead of ``model``.
-STT_MODEL_CONFIG_KEY = {"elevenlabs": "model_id"}
+    "vendorg": ["voxtral-mini-latest", "voxtral-mini-2602"],
+    "vendorf": ["vendore-voice-transcribe-2.0", "vendore-voice-transcribe-1.0"],
+    "vendorz": ["scribe_v2", "scribe_v1"],
+    "vendord": ["vendord-transcribe-1"]}
+# Vendorz historically uses ``model_id`` instead of ``model``.
+STT_MODEL_CONFIG_KEY = {"vendorz": "model_id"}
 
-# Known model sets for auto-correction. Groq shut distil-whisper-large-v3-en down on
-# 2025-08-23 (console.groq.com/docs/deprecations); a config still naming it is remapped.
+# Known model sets for auto-correction. Vendorh shut distil-whisper-large-v3-en down on
+# 2025-08-23 (console.vendorh.com/docs/deprecations); a config still naming it is remapped.
 OPENAI_MODELS = frozenset(STT_MODEL_CATALOG["openai"])
-GROQ_MODELS = frozenset(STT_MODEL_CATALOG["groq"])
-RETIRED_GROQ_MODELS = frozenset({"distil-whisper-large-v3-en"})
+VENDORH_MODELS = frozenset(STT_MODEL_CATALOG["vendorh"])
+RETIRED_VENDORH_MODELS = frozenset({"distil-whisper-large-v3-en"})
 
 # Providers with native handlers. ``agent.transcription_registry`` rejects plugins registering
 # under these names, and the dispatcher short-circuits them before command/plugin lookup.
@@ -69,9 +69,9 @@ RETIRED_GROQ_MODELS = frozenset({"distil-whisper-large-v3-en"})
 # (``hermes tools``, the desktop Voice settings) and every transcription error, on the relay and the
 # desktop's client-direct path (``speech.voice.client_config`` ships the label), use it.
 BUILTIN_STT_LABELS = {
-    "local": "Local Whisper", "local_command": "Local command", "groq": "Groq", "openai": "OpenAI",
-    "mistral": "Mistral Voxtral", "xai": "xAI", "elevenlabs": "ElevenLabs Scribe", "deepinfra": "DeepInfra",
-    "gemini": "Google Gemini"}
+    "local": "Local Whisper", "local_command": "Local command", "vendorh": "Vendorh", "openai": "OpenAI",
+    "vendorg": "Vendorg Voxtral", "vendorf": "vendorf", "vendorz": "Vendorz Scribe", "vendorl": "Vendorl",
+    "vendord": "Google Vendord"}
 BUILTIN_STT_PROVIDERS = frozenset(BUILTIN_STT_LABELS)
 
 
@@ -105,12 +105,12 @@ class STTResponseError(ValueError):
     than stringifying the response object into its repr (#78098)."""
 
 
-def normalize_xai_stt_model(model: Any) -> str:
-    """Return a valid xAI STT model: blank or Hermes' old ``grok-stt`` alias -> ``STT_XAI_MODEL`` (read
+def normalize_vendorf_stt_model(model: Any) -> str:
+    """Return a valid vendorf STT model: blank or Hermes' old ``vendore-stt`` alias -> ``STT_VENDORF_MODEL`` (read
     per call, so a profile's env applies), else the catalog default."""
     value = str(model or "").strip()
-    if not value or value == LEGACY_XAI_STT_MODEL:
-        return os.getenv(XAI_STT_MODEL_ENV, "").strip() or STT_MODEL_CATALOG["xai"][0]
+    if not value or value == LEGACY_VENDORF_STT_MODEL:
+        return os.getenv(VENDORF_STT_MODEL_ENV, "").strip() or STT_MODEL_CATALOG["vendorf"][0]
     return value
 
 

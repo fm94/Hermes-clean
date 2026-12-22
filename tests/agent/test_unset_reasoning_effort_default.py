@@ -1,8 +1,8 @@
 """An unset ``agent.reasoning_effort`` resolves to ``medium`` on custom / OpenAI-compatible routes.
 
-The Nous, OpenRouter and AI Gateway profiles already fill medium when no effort is configured; the
+The Nous, Vendorc and AI Gateway profiles already fill medium when no effort is configured; the
 custom profile (``providers.<name>`` blocks, ``--provider custom``) omitted the field, so the
-endpoint's own default applied — for kimi-k3 that is ``max``: 3x the reasoning tokens and ~3x the
+endpoint's own default applied — for vendoraf-k3 that is ``max``: 3x the reasoning tokens and ~3x the
 latency of medium. The default is decided at request time in ``_reasoning_config_for_wire`` so the
 rejection ladder sees exactly what went out, and it never overrides an explicit effort.
 """
@@ -22,7 +22,7 @@ class _Agent:
     def __init__(self, reasoning_config, *, provider="custom:relay", api_mode="chat_completions"):
         self.reasoning_config = reasoning_config
         self.provider = provider
-        self.model = "moonshotai/kimi-k3"
+        self.model = "vendoraeai/vendoraf-k3"
         self.api_mode = api_mode
         self.base_url = "http://relay.example/v1"
         self.tools = []
@@ -33,7 +33,7 @@ class _Agent:
         self._reasoning_effort_rejected = False
         self._reasoning_effort_levels = ()
         self._reasoning_disable_rejected = False
-        self._ollama_num_ctx: int | None = None
+        self._vendorx_num_ctx: int | None = None
 
     def __getattr__(self, name):
         return lambda *args, **kwargs: None
@@ -50,7 +50,7 @@ def _wire_reasoning_config(agent):
 
 def _custom_wire_field(reasoning_config):
     kwargs = ChatCompletionsTransport().build_kwargs(
-        "moonshotai/kimi-k3", [{"role": "user", "content": "hi"}], tools=None,
+        "vendoraeai/vendoraf-k3", [{"role": "user", "content": "hi"}], tools=None,
         provider_profile=get_provider_profile("custom:relay"), reasoning_config=reasoning_config,
         base_url="http://relay.example/v1",
     )
@@ -79,14 +79,14 @@ def test_unset_effort_default_keeps_the_field_off_where_it_would_be_wrong():
         rejected = _Agent(None)
         rejected._reasoning_effort_rejected = True
         assert _wire_reasoning_config(rejected) is None
-        # A local Ollama model pulled without the thinking capability 400s on reasoning_effort.
-        ollama = _Agent(None)
-        ollama._ollama_num_ctx = 8192
-        ollama._ollama_supports_thinking_cached = lambda: False
-        assert _wire_reasoning_config(ollama) is None
+        # A local Vendorx model pulled without the thinking capability 400s on reasoning_effort.
+        vendorx = _Agent(None)
+        vendorx._vendorx_num_ctx = 8192
+        vendorx._vendorx_supports_thinking_cached = lambda: False
+        assert _wire_reasoning_config(vendorx) is None
         # Profiles that decide inside build_api_kwargs_extras (Nous fills medium itself) get None as before.
         assert _wire_reasoning_config(_Agent(None, provider="nous")) is None
-        # Not a chat-completions wire: the Anthropic adapter's "unset = no thinking kwargs" stands.
+        # Not a chat-completions wire: the Vendora adapter's "unset = no thinking kwargs" stands.
         from agent.reasoning_params import unset_reasoning_default
-        assert unset_reasoning_default(_Agent(None, api_mode="anthropic_messages")) is None
+        assert unset_reasoning_default(_Agent(None, api_mode="vendora_messages")) is None
 

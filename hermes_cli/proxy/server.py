@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 # Stripped when forwarding upstream: ``host``/``content-length`` are recomputed by aiohttp,
 # ``authorization`` is replaced with our bearer, and the other key headers clients send
-# (Anthropic ``x-api-key``, Azure ``api-key``, Google ``x-goog-api-key``) may carry the caller's
+# (Vendora ``x-api-key``, Vendorp ``api-key``, Google ``x-goog-api-key``) may carry the caller's
 # proxy token, which must never leave; everything else passes through.
 _HOP_BY_HOP_HEADERS = frozenset({
     "host", "content-length", "connection", "keep-alive", "proxy-authenticate",
@@ -234,7 +234,7 @@ def create_app(adapter: UpstreamAdapter, bound_host: str = DEFAULT_HOST, *, prox
     ``proxy_token`` is the bearer every ``/v1`` caller must present; there is no open mode.
 
     Every adapter method is synchronous and blocking (the Nous adapter takes the 15s cross-process
-    ``_auth_store_lock()`` and may POST a token refresh; xAI rotates its key pool under a lock),
+    ``_auth_store_lock()`` and may POST a token refresh; vendorf rotates its key pool under a lock),
     so all three are run via ``asyncio.to_thread`` — a contended lock or refresh must never freeze
     the single loop and every other in-flight streaming completion.
     """
@@ -266,7 +266,7 @@ def create_app(adapter: UpstreamAdapter, bound_host: str = DEFAULT_HOST, *, prox
     # _require_aiohttp() above guarantees ``web`` is the aiohttp module here.
     @web.middleware  # ty: ignore[missing-union-attribute]
     async def caller_token(request: web.Request, handler):  # ty: ignore[missing-union-attribute]
-        # Every route: /health reads (and for xAI may persist) credential-pool state too.
+        # Every route: /health reads (and for vendorf may persist) credential-pool state too.
         if not _request_is_authorized(request.headers.get("Authorization", ""), proxy_token):
             return _json_error(401, "invalid or missing proxy bearer token", code="unauthorized")
         return await handler(request)
@@ -299,7 +299,7 @@ def create_app(adapter: UpstreamAdapter, bound_host: str = DEFAULT_HOST, *, prox
             return session
         if upstream_resp.status in {401, 429}:
             # One-shot retry with a refreshed/rotated credential (Nous: unconditional refresh
-            # POST under the auth lock; xAI: pool rotation).
+            # POST under the auth lock; vendorf: pool rotation).
             try:
                 retry_cred = await asyncio.to_thread(
                     adapter.get_retry_credential, failed_credential=cred, status_code=upstream_resp.status

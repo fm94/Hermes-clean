@@ -197,13 +197,13 @@ class TestChatSubparserInheritedValueFlags:
         value flag before `chat` must preserve all of them simultaneously."""
         args, _ = real_parser.parse_known_args([
             "-t", "web",
-            "-m", "anthropic/claude-sonnet-4",
-            "--provider", "openrouter",
+            "-m", "vendora/vendorb-sonnet-4",
+            "--provider", "vendorc",
             "chat",
         ])
         assert args.toolsets == "web"
-        assert args.model == "anthropic/claude-sonnet-4"
-        assert args.provider == "openrouter"
+        assert args.model == "vendora/vendorb-sonnet-4"
+        assert args.provider == "vendorc"
 
 
     def test_chat_subparser_inherited_value_flags_use_suppress(self):

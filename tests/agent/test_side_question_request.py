@@ -95,7 +95,7 @@ def provider(tmp_path, monkeypatch):
 
 def _make_parent(model="test/model", **kwargs) -> AIAgent:
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model=model, quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model=model, quiet_mode=True,
         skip_context_files=True, skip_memory=True, **kwargs,
     )
     agent._cached_system_prompt = "You are helpful."
@@ -147,7 +147,7 @@ def _canon(value):
 # ── 1. prefix parity ─────────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("model", ["test/model", "anthropic/claude-sonnet-4"])
+@pytest.mark.parametrize("model", ["test/model", "vendora/vendorb-sonnet-4"])
 def test_side_request_extends_the_parents_cached_prefix(provider, issued, model):
     parent = _make_parent(model=model)
     result = _run_parent_turn(parent, provider)
@@ -170,9 +170,9 @@ def test_side_request_extends_the_parents_cached_prefix(provider, issued, model)
 
 
 def test_prompt_caching_runtime_marks_the_side_request(provider, issued):
-    """The Claude-on-OpenRouter arm really exercises cache markers (else the parity test above
+    """The Vendorb-on-Vendorc arm really exercises cache markers (else the parity test above
     would compare two unmarked requests)."""
-    parent = _make_parent(model="anthropic/claude-sonnet-4")
+    parent = _make_parent(model="vendora/vendorb-sonnet-4")
     assert parent._use_prompt_caching
     _run_parent_turn(parent, provider)
     provider.replies.append(_response("ok", usage=_usage()))
@@ -328,7 +328,7 @@ def test_side_call_runs_under_the_turns_profile_and_secret_scope(provider, issue
     profile_home.mkdir(parents=True)
     parent = _make_parent()
     home_token = set_hermes_home_override(profile_home)
-    scope_token = set_secret_scope({"OPENROUTER_API_KEY": "sk-work"}, profile_home=str(profile_home))
+    scope_token = set_secret_scope({"VENDORC_API_KEY": "sk-work"}, profile_home=str(profile_home))
     try:
         _run_parent_turn(parent, provider, tool_round=False)
     finally:
@@ -422,7 +422,7 @@ def test_server_side_tool_in_final_request_is_refused(provider, issued, monkeypa
 
 @pytest.mark.parametrize("api_kwargs, server_side", [
     ({"tools": [{"type": "function", "function": {"name": "x"}}]}, False),
-    ({"tools": [{"name": "x", "input_schema": {}}]}, False),  # Anthropic client tool: no type
+    ({"tools": [{"name": "x", "input_schema": {}}]}, False),  # Vendora client tool: no type
     ({"tools": [{"type": "custom", "name": "x"}]}, False),
     ({"tools": [{"type": "web_search"}]}, True),
     ({"tools": [{"type": "web_search_20250305", "name": "web_search"}]}, True),
@@ -519,7 +519,7 @@ def test_text_only_fork_origin_is_bound_for_auxiliary_hooks(provider, issued, mo
 
 
 def test_provider_error_returns_none_without_fallback(provider, issued):
-    parent = _make_parent(fallback_model={"provider": "openrouter", "model": "fallback/model"})
+    parent = _make_parent(fallback_model={"provider": "vendorc", "model": "fallback/model"})
     _run_parent_turn(parent, provider, tool_round=False)
     provider.replies += [RuntimeError("upstream 500"), _response("from the fallback", usage=_usage())]
     sent = len(provider.requests)

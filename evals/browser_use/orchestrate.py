@@ -27,7 +27,7 @@ ENV["PATH"] = os.path.expanduser("~/.local/bin") + os.pathsep + ENV.get("PATH", 
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--tasks", default=os.path.join(ROOT, "tasks", "hard.json"))
-parser.add_argument("--models", default="anthropic/claude-opus-4.8,moonshotai/kimi-k3")
+parser.add_argument("--models", default="vendora/vendorb-opus-4.8,vendoraeai/vendoraf-k3")
 parser.add_argument("--arms", default="base,pr,prns")
 parser.add_argument("--reps", type=int, default=3)
 parser.add_argument("--results", default=os.path.join(ROOT, "results", "results.jsonl"))

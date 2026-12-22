@@ -21,7 +21,7 @@ async def probe():
     work.mkdir()
     (home / 'config.yaml').write_text('gateway:\n  multiplex_profiles: false\nmodel:\n  provider: custom\n  default: no-inference\n  base_url: http://127.0.0.1:1/v1\nauxiliary:\n  title_generation:\n    enabled: false\n')
     # A credential the long-lived owner holds must never reach a user-typed child.
-    os.environ['OPENROUTER_API_KEY'] = 'sk-or-v1-' + 'f' * 48
+    os.environ['VENDORC_API_KEY'] = 'sk-or-v1-' + 'f' * 48
     runner = GatewayRunner()
     await initialize_session_authority(runner, profile_id=str(home), instance_id='shell')
     api = await start_gateway_api(runner)
@@ -35,7 +35,7 @@ async def probe():
             sid = (await rpc(ws, 'session.create', request_id='shell', source='tui', cwd=str(work),
                              toolsets=[]))['result']['session_id']
             ran = await rpc(ws, 'shell.exec', session_id=sid,
-                            command='pwd; printf "key=%s" "${OPENROUTER_API_KEY:-}" >&2; exit 3')
+                            command='pwd; printf "key=%s" "${VENDORC_API_KEY:-}" >&2; exit 3')
             receipt['ran'] = ran.get('result', ran.get('error'))
             dangerous = await rpc(ws, 'shell.exec', session_id=sid, command='rm -rf /')
             receipt['dangerous'] = dangerous.get('error', dangerous.get('result'))

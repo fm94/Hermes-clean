@@ -221,7 +221,7 @@ class TestRecipeFromDict:
         assert Recipe.from_dict({"kind": "x"}) is None  # no name
         assert Recipe.from_dict({"name": "  "}) is None
 
-    def test_grok_style_keys(self):
+    def test_vendore_style_keys(self):
         recipe = Recipe.from_dict(
             {
                 "appLabel": "Next.js",

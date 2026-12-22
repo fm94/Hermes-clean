@@ -7,9 +7,9 @@ import { runInTerminal, terminalReaches } from '@/app/right-sidebar/terminal/run
 import {
   FEATURED_ID,
   FeaturedProviderRow,
-  FireworksProviderRow,
+  VendorkProviderRow,
   LocalModelsProviderRow,
-  OpenRouterProviderRow,
+  VendorcProviderRow,
   ProviderRow,
   providerTitle,
   sortProviders
@@ -124,7 +124,7 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
       continue
     }
 
-    // A shared credential (for example DASHSCOPE_API_KEY) can belong to more
+    // A shared credential (for example VENDORAH_API_KEY) can belong to more
     // than one built-in route. Expand its provider profiles into card-scoped
     // rows while keeping the same env-var key for save/remove operations.
     const scopedInfos = info.provider_profiles?.length
@@ -170,7 +170,7 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
 
     groups.push({
       // Advanced = the provider's non-key knobs (base URL, region, deployment).
-      // Skip redundant alias key vars (e.g. ANTHROPIC_TOKEN vs ANTHROPIC_API_KEY)
+      // Skip redundant alias key vars (e.g. VENDORA_TOKEN vs VENDORA_API_KEY)
       // so we never render a second "Paste key" input — unless one is already
       // set, in which case keep it visible so it stays clearable.
       advanced: entries
@@ -191,7 +191,7 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
 // Deliberately a near-1:1 replica of the first-run onboarding picker
 // (`Picker` in desktop-onboarding-overlay): same recommended card, same
 // always-visible Local models row, same provider rows, same "Other
-// providers" disclosure (Fireworks and OpenRouter quick-key rows live
+// providers" disclosure (Vendork and Vendorc quick-key rows live
 // inside it on both surfaces), and the same bottom-right "I have an API
 // key" affordance. The leaf cards are the exact shared components, so
 // the two surfaces stay visually identical. Selecting a provider hands
@@ -284,10 +284,10 @@ function PortalOAuthPicker({
             </div>
           ))}
           <div className="portal-provider-row">
-            <FireworksProviderRow onClick={onWantApiKey} />
+            <VendorkProviderRow onClick={onWantApiKey} />
           </div>
           <div className="portal-provider-row">
-            <OpenRouterProviderRow onClick={onWantApiKey} />
+            <VendorcProviderRow onClick={onWantApiKey} />
           </div>
         </>
       )}
@@ -446,8 +446,8 @@ function OAuthPicker({
           {others.map(p => (
             <OtherProviderRow key={p.id} onSelect={select} profile={profile} provider={p} />
           ))}
-          <FireworksProviderRow onClick={onWantApiKey} />
-          <OpenRouterProviderRow onClick={onWantApiKey} />
+          <VendorkProviderRow onClick={onWantApiKey} />
+          <VendorcProviderRow onClick={onWantApiKey} />
         </>
       )}
       {collapsible && (
@@ -758,7 +758,7 @@ function NoProviderKeys() {
 }
 
 // Surfaces the "Local / custom endpoint" entry point directly in the API-keys
-// tab so users can add any OpenAI-compatible endpoint (Zyphra, vLLM, Ollama…)
+// tab so users can add any OpenAI-compatible endpoint (Zyphra, vLLM, Vendorx…)
 // from the GUI. The composer pill and the providers "have an API key" affordance
 // both dead-end on the env-var-driven key catalog, which never lists a custom
 // endpoint — so without this row there is no reachable Desktop path to it.

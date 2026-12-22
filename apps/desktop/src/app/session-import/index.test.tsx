@@ -26,8 +26,8 @@ const owner = { connectionId: 'workstation', profile: 'research' }
 
 const session = {
   id: 'foreign-one',
-  source: 'claude',
-  label: 'Claude Code',
+  source: 'vendorb',
+  label: 'Vendorb Code',
   title: 'Repair imports',
   cwd: '/work/project',
   mtime: 1000,

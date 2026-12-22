@@ -68,7 +68,7 @@ pip install git+https://github.com/facebookresearch/segment-anything.git
 # 可选依赖
 pip install opencv-python pycocotools matplotlib
 
-# 或使用 HuggingFace transformers
+# 或使用 Vendorm transformers
 pip install transformers
 ```
 
@@ -117,7 +117,7 @@ masks, scores, logits = predictor.predict(
 best_mask = masks[np.argmax(scores)]
 ```
 
-### HuggingFace Transformers
+### Vendorm Transformers
 
 ```python
 import torch
@@ -522,4 +522,4 @@ mask_generator = SamAutomaticMaskGenerator(
 - **论文**：https://arxiv.org/abs/2304.02643
 - **演示**：https://segment-anything.com
 - **SAM 2（视频）**：https://github.com/facebookresearch/segment-anything-2
-- **HuggingFace**：https://huggingface.co/facebook/sam-vit-huge
+- **Vendorm**：https://vendorm.co/facebook/sam-vit-huge

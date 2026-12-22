@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from hermes_cli.auth import get_api_key_provider_status, resolve_api_key_provider_credentials
-KIMI_CODE_BASE_URL = "https://api.kimi.com/coding"
+VENDORAF_CODE_BASE_URL = "https://api.vendoraf.com/coding"
 from providers.base import ProviderProfile
 
 
@@ -18,85 +18,85 @@ def test_default_hook_defers_to_caller():
     ) is None
 
 
-@pytest.mark.parametrize("provider", ["kimi-coding", "kimi-coding-cn"])
-@pytest.mark.parametrize("key", ["sk-kimi-test", "moonshot-legacy-test"])
-def test_kimi_key_routing_for_status_and_credentials(monkeypatch, provider, key):
-    expected = KIMI_CODE_BASE_URL if key.startswith("sk-kimi-") else (
-        "https://api.moonshot.cn/v1" if provider == "kimi-coding-cn" else "https://api.moonshot.ai/v1"
+@pytest.mark.parametrize("provider", ["vendoraf-coding", "vendoraf-coding-cn"])
+@pytest.mark.parametrize("key", ["sk-vendoraf-test", "vendorae-legacy-test"])
+def test_vendoraf_key_routing_for_status_and_credentials(monkeypatch, provider, key):
+    expected = VENDORAF_CODE_BASE_URL if key.startswith("sk-vendoraf-") else (
+        "https://api.vendorae.cn/v1" if provider == "vendoraf-coding-cn" else "https://api.vendorae.ai/v1"
     )
-    monkeypatch.setenv("KIMI_CN_API_KEY" if provider.endswith("-cn") else "KIMI_API_KEY", key)
-    monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
-    monkeypatch.delenv("KIMI_BASE_URL", raising=False)
+    monkeypatch.setenv("VENDORAF_CN_API_KEY" if provider.endswith("-cn") else "VENDORAF_API_KEY", key)
+    monkeypatch.delenv("VENDORAF_CODING_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAF_BASE_URL", raising=False)
     assert get_api_key_provider_status(provider)["base_url"] == expected
     assert resolve_api_key_provider_credentials(provider)["base_url"] == expected
 
 
-def test_kimi_env_override_is_verbatim(monkeypatch):
-    provider = "kimi-coding"
-    monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
-    monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
-    monkeypatch.setenv("KIMI_BASE_URL", "https://proxy.example/v1/")
+def test_vendoraf_env_override_is_verbatim(monkeypatch):
+    provider = "vendoraf-coding"
+    monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-test")
+    monkeypatch.delenv("VENDORAF_CODING_API_KEY", raising=False)
+    monkeypatch.setenv("VENDORAF_BASE_URL", "https://proxy.example/v1/")
     assert get_api_key_provider_status(provider)["base_url"] == "https://proxy.example/v1/"
     assert resolve_api_key_provider_credentials(provider)["base_url"] == "https://proxy.example/v1"
 
 
-def test_zai_status_does_not_probe(monkeypatch):
-    monkeypatch.setenv("GLM_API_KEY", "glm-test")
-    monkeypatch.delenv("GLM_BASE_URL", raising=False)
+def test_vendorbl_status_does_not_probe(monkeypatch):
+    monkeypatch.setenv("VENDORAJ_API_KEY", "vendoraj-test")
+    monkeypatch.delenv("VENDORAJ_BASE_URL", raising=False)
 
     def forbidden(*args, **kwargs):
         raise AssertionError("status touched probe or auth store")
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", forbidden)
+    monkeypatch.setattr("hermes_cli.auth.detect_vendorbl_endpoint", forbidden)
     monkeypatch.setattr("hermes_cli.auth._load_auth_store", forbidden)
-    status = get_api_key_provider_status("zai")
+    status = get_api_key_provider_status("vendorbl")
     assert status["configured"]
     assert status["base_url"] == "https://api.z.ai/api/paas/v4"
 
 
-def test_zai_success_is_persisted_and_reused(monkeypatch):
-    from hermes_cli import auth, auth_zai_kimi
+def test_vendorbl_success_is_persisted_and_reused(monkeypatch):
+    from hermes_cli import auth, auth_vendorbl_vendoraf
     from hermes_constants import get_hermes_home
 
-    monkeypatch.setenv("GLM_API_KEY", "glm-cache-test")
-    monkeypatch.delenv("GLM_BASE_URL", raising=False)
+    monkeypatch.setenv("VENDORAJ_API_KEY", "vendoraj-cache-test")
+    monkeypatch.delenv("VENDORAJ_BASE_URL", raising=False)
     calls = []
-    detected = {"id": "cn", "base_url": "https://endpoint.example/v1", "model": "glm-test", "label": "China"}
+    detected = {"id": "cn", "base_url": "https://endpoint.example/v1", "model": "vendoraj-test", "label": "China"}
 
     def detect(key):
         calls.append(key)
         return detected
 
-    monkeypatch.setattr(auth, "detect_zai_endpoint", detect)
-    assert resolve_api_key_provider_credentials("zai")["base_url"] == detected["base_url"]
+    monkeypatch.setattr(auth, "detect_vendorbl_endpoint", detect)
+    assert resolve_api_key_provider_credentials("vendorbl")["base_url"] == detected["base_url"]
     stored = json.loads((get_hermes_home() / "auth.json").read_text())
-    assert stored["providers"]["zai"]["detected_endpoint"] == {
-        "base_url": detected["base_url"], "endpoint_id": "cn", "model": "glm-test", "label": "China",
-        "key_hash": hashlib.sha256(b"glm-cache-test").hexdigest()[:16], "probe_order": auth_zai_kimi._ZAI_PROBE_ORDER,
+    assert stored["providers"]["vendorbl"]["detected_endpoint"] == {
+        "base_url": detected["base_url"], "endpoint_id": "cn", "model": "vendoraj-test", "label": "China",
+        "key_hash": hashlib.sha256(b"vendoraj-cache-test").hexdigest()[:16], "probe_order": auth_vendorbl_vendoraf._VENDORBL_PROBE_ORDER,
     }
-    assert resolve_api_key_provider_credentials("zai")["base_url"] == detected["base_url"]
-    assert calls == ["glm-cache-test"]
+    assert resolve_api_key_provider_credentials("vendorbl")["base_url"] == detected["base_url"]
+    assert calls == ["vendoraj-cache-test"]
 
 
 @pytest.mark.parametrize("answer", [
-    {"id": "cn", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-5", "label": "China"},
+    {"id": "cn", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "vendoraj-5", "label": "China"},
     None,
 ])
 @pytest.mark.parametrize("persist_fails", [False, True])
-def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, persist_fails):
+def test_concurrent_vendorbl_resolutions_of_one_key_probe_once(monkeypatch, answer, persist_fails):
     import threading
 
-    from hermes_cli import auth_zai_kimi
+    from hermes_cli import auth_vendorbl_vendoraf
     from tests.waiting import wait_until
 
     default = "https://api.z.ai/api/paas/v4"
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_outcomes", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_failed_until", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_unpersisted_endpoints", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_outcomes", {})
     if persist_fails:
         monkeypatch.setattr("hermes_cli.auth._save_auth_store", lambda *a, **k: (_ for _ in ()).throw(OSError("ro")))
     lookups, calls, release = [], [], threading.Event()
-    real_known = auth_zai_kimi._zai_cached_endpoint
+    real_known = auth_vendorbl_vendoraf._vendorbl_cached_endpoint
 
     def counting_known(key_hash, default_url):
         known = real_known(key_hash, default_url)
@@ -108,11 +108,11 @@ def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, p
         assert release.wait(timeout=30)
         return answer
 
-    monkeypatch.setattr(auth_zai_kimi, "_zai_cached_endpoint", counting_known)
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_cached_endpoint", counting_known)
+    monkeypatch.setattr("hermes_cli.auth.detect_vendorbl_endpoint", detect)
     results = []
     threads = [threading.Thread(target=lambda: results.append(
-        auth_zai_kimi.detect_cached_zai_base_url("glm-shared", default))) for _ in range(4)]
+        auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-shared", default))) for _ in range(4)]
     for thread in threads:
         thread.start()
     try:
@@ -123,38 +123,38 @@ def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, p
             thread.join(timeout=10)
     assert not any(thread.is_alive() for thread in threads)
     assert results == [answer["base_url"] if answer else default] * 4
-    assert calls == ["glm-shared"]
+    assert calls == ["vendoraj-shared"]
 
 
-def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monkeypatch):
+def test_vendorbl_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monkeypatch):
     import threading
 
-    from hermes_cli import auth, auth_zai_kimi
+    from hermes_cli import auth, auth_vendorbl_vendoraf
     from tests.waiting import wait_until
 
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_outcomes", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_failed_until", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_unpersisted_endpoints", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_outcomes", {})
     endpoint, calls, release = "https://a.example/v4", [], threading.Event()
 
     def detect(api_key, timeout=8.0):
         calls.append(api_key)
         assert release.wait(timeout=30)
-        return {"id": "a", "base_url": endpoint, "model": "glm-5", "label": "A"}
+        return {"id": "a", "base_url": endpoint, "model": "vendoraj-5", "label": "A"}
 
-    real_probe = auth_zai_kimi._zai_probe_and_persist
+    real_probe = auth_vendorbl_vendoraf._vendorbl_probe_and_persist
 
     def probe_then_overwrite(*args):
         result = real_probe(*args)
         with auth._auth_store_lock():  # another key's probe replaces the one detected endpoint slot
             store = auth._load_auth_store()
-            auth._store_provider_state(store, "zai", {}, set_active=False)
+            auth._store_provider_state(store, "vendorbl", {}, set_active=False)
             auth._save_auth_store(store)
         return result
 
     default = "https://api.z.ai/api/paas/v4"
     results, past_guard = [], threading.Event()
-    waiter = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
+    waiter = threading.Thread(target=lambda: results.append(auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default)))
 
     class Guard:  # the waiter has taken its start time and is about to block on the key's lock
         def __init__(self):
@@ -168,10 +168,10 @@ def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monke
             if threading.current_thread() is waiter:
                 past_guard.set()
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_and_persist", probe_then_overwrite)
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_locks_guard", Guard())
-    first = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
+    monkeypatch.setattr("hermes_cli.auth.detect_vendorbl_endpoint", detect)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_and_persist", probe_then_overwrite)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_locks_guard", Guard())
+    first = threading.Thread(target=lambda: results.append(auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default)))
     first.start()
     wait_until(lambda: calls, timeout=10)
     waiter.start()
@@ -180,30 +180,30 @@ def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monke
     first.join(10)
     waiter.join(10)
     assert results == [endpoint, endpoint]
-    assert calls == ["glm-a"]
+    assert calls == ["vendoraj-a"]
 
 
-def test_zai_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile(monkeypatch):
+def test_vendorbl_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile(monkeypatch):
     import threading
 
-    from hermes_cli import auth, auth_zai_kimi
+    from hermes_cli import auth, auth_vendorbl_vendoraf
 
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_outcomes", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_failed_until", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_unpersisted_endpoints", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_outcomes", {})
     endpoint, calls = "https://a.example/v4", []
 
     def detect(api_key, timeout=8.0):
         calls.append(api_key)
-        return {"id": "a", "base_url": endpoint, "model": "glm-5", "label": "A"}
+        return {"id": "a", "base_url": endpoint, "model": "vendoraj-5", "label": "A"}
 
-    real_probe, real_known = auth_zai_kimi._zai_probe_and_persist, auth_zai_kimi._zai_cached_endpoint
+    real_probe, real_known = auth_vendorbl_vendoraf._vendorbl_probe_and_persist, auth_vendorbl_vendoraf._vendorbl_cached_endpoint
 
     def probe_then_overwrite(*args):
         result = real_probe(*args)
         with auth._auth_store_lock():  # another key's probe replaces the one detected endpoint slot
             store = auth._load_auth_store()
-            auth._store_provider_state(store, "zai", {}, set_active=False)
+            auth._store_provider_state(store, "vendorbl", {}, set_active=False)
             auth._save_auth_store(store)
         return result
 
@@ -215,43 +215,43 @@ def test_zai_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile
             assert resume.wait(30)
         return real_known(key_hash, default_url)
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_and_persist", probe_then_overwrite)
-    monkeypatch.setattr(auth_zai_kimi, "_zai_cached_endpoint", known)
+    monkeypatch.setattr("hermes_cli.auth.detect_vendorbl_endpoint", detect)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_and_persist", probe_then_overwrite)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_cached_endpoint", known)
     default = "https://api.z.ai/api/paas/v4"
     results = []
-    late.append(threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default))))
+    late.append(threading.Thread(target=lambda: results.append(auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default))))
     late[0].start()
     try:
         assert in_lookup.wait(10)
-        assert auth_zai_kimi.detect_cached_zai_base_url("glm-a", default) == endpoint
+        assert auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default) == endpoint
     finally:
         resume.set()
         late[0].join(10)
     assert results == [endpoint]
-    assert calls == ["glm-a"]
+    assert calls == ["vendoraj-a"]
 
 
-def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, tmp_path):
+def test_vendorbl_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, tmp_path):
     import threading
 
-    from hermes_cli import auth_zai_kimi
+    from hermes_cli import auth_vendorbl_vendoraf
     from tests.waiting import wait_until
 
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_outcomes", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_failed_until", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_unpersisted_endpoints", {})
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_outcomes", {})
     endpoint, calls, release = "https://a.example/v4", [], threading.Event()
 
     def detect(api_key, timeout=8.0):
         calls.append(api_key)
         assert release.wait(timeout=30)
-        return {"id": "a", "base_url": endpoint, "model": "glm-5", "label": "A"}
+        return {"id": "a", "base_url": endpoint, "model": "vendoraj-5", "label": "A"}
 
     default = "https://api.z.ai/api/paas/v4"
     results, past_guard = [], threading.Event()
-    other = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
-    real_home = auth_zai_kimi.get_hermes_home
+    other = threading.Thread(target=lambda: results.append(auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default)))
+    real_home = auth_vendorbl_vendoraf.get_hermes_home
 
     def home():  # the second caller resolves under another profile
         return tmp_path / "other-profile" if threading.current_thread() is other else real_home()
@@ -268,10 +268,10 @@ def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, t
             if threading.current_thread() is other:
                 past_guard.set()
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
-    monkeypatch.setattr(auth_zai_kimi, "get_hermes_home", home)
-    monkeypatch.setattr(auth_zai_kimi, "_zai_probe_locks_guard", Guard())
-    first = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
+    monkeypatch.setattr("hermes_cli.auth.detect_vendorbl_endpoint", detect)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "get_hermes_home", home)
+    monkeypatch.setattr(auth_vendorbl_vendoraf, "_vendorbl_probe_locks_guard", Guard())
+    first = threading.Thread(target=lambda: results.append(auth_vendorbl_vendoraf.detect_cached_vendorbl_base_url("vendoraj-a", default)))
     first.start()
     try:
         wait_until(lambda: calls, timeout=10)
@@ -286,36 +286,36 @@ def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, t
     assert results == [endpoint, endpoint]
 
 
-def test_discovered_hookless_kimi_reregistration_keeps_bundled_routing(tmp_path):
+def test_discovered_hookless_vendoraf_reregistration_keeps_bundled_routing(tmp_path):
     home = tmp_path / "home"
-    plugin = home / "plugins" / "model-providers" / "kimi-coding"
+    plugin = home / "plugins" / "model-providers" / "vendoraf-coding"
     plugin.mkdir(parents=True)
-    (plugin / "plugin.yaml").write_text("name: kimi-coding\nkind: model-provider\nversion: 0.0.1\ndescription: test\n")
+    (plugin / "plugin.yaml").write_text("name: vendoraf-coding\nkind: model-provider\nversion: 0.0.1\ndescription: test\n")
     (plugin / "__init__.py").write_text(
         "from providers import register_provider\n"
         "from providers.base import ProviderProfile\n"
-        "register_provider(ProviderProfile(name='kimi-coding', display_name='User override'))\n"
+        "register_provider(ProviderProfile(name='vendoraf-coding', display_name='User override'))\n"
     )
     env = os.environ.copy()
-    env.update(HERMES_HOME=str(home), KIMI_API_KEY="sk-kimi-test", HERMES_DISABLE_LAZY_INSTALLS="1")
-    for key in ("KIMI_CODING_API_KEY", "KIMI_BASE_URL", "HERMES_PROFILE"):
+    env.update(HERMES_HOME=str(home), VENDORAF_API_KEY="sk-vendoraf-test", HERMES_DISABLE_LAZY_INSTALLS="1")
+    for key in ("VENDORAF_CODING_API_KEY", "VENDORAF_BASE_URL", "HERMES_PROFILE"):
         env.pop(key, None)
     root = Path(__file__).resolve().parents[2]
     env["PYTHONPATH"] = str(root)
     result = subprocess.run([sys.executable, "-c",
         "import providers\n"
-        "p = providers.get_provider_profile('kimi-coding')\n"
+        "p = providers.get_provider_profile('vendoraf-coding')\n"
         "assert p.display_name == 'User override', p\n"
         "from hermes_cli.auth import resolve_api_key_provider_credentials\n"
-        "assert resolve_api_key_provider_credentials('kimi-coding')['base_url'] == 'https://api.kimi.com/coding'\n"
+        "assert resolve_api_key_provider_credentials('vendoraf-coding')['base_url'] == 'https://api.vendoraf.com/coding'\n"
     ], cwd=root, env=env, capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_lmstudio_status_and_runtime_have_distinct_normalization(monkeypatch):
+def test_vendory_status_and_runtime_have_distinct_normalization(monkeypatch):
     monkeypatch.setenv("LM_BASE_URL", "http://host:1234/api/v1")
-    assert get_api_key_provider_status("lmstudio")["base_url"] == "http://host:1234/api/v1"
-    assert resolve_api_key_provider_credentials("lmstudio")["base_url"] == "http://host:1234/v1"
+    assert get_api_key_provider_status("vendory")["base_url"] == "http://host:1234/api/v1"
+    assert resolve_api_key_provider_credentials("vendory")["base_url"] == "http://host:1234/v1"
 
 
 def test_actual_normalizes_root_for_status_and_credentials(monkeypatch):
@@ -324,16 +324,16 @@ def test_actual_normalizes_root_for_status_and_credentials(monkeypatch):
     assert resolve_api_key_provider_credentials("actual")["base_url"] == "http://127.0.0.1:8080/v1"
 
 
-def test_plain_reregistration_keeps_kimi_routing(monkeypatch):
+def test_plain_reregistration_keeps_vendoraf_routing(monkeypatch):
     import providers
 
-    providers.get_provider_profile("kimi-coding")
-    monkeypatch.setitem(providers._REGISTRY, "kimi-coding", ProviderProfile(name="kimi-coding"))
-    monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
-    monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
-    monkeypatch.delenv("KIMI_BASE_URL", raising=False)
-    assert get_api_key_provider_status("kimi-coding")["base_url"] == KIMI_CODE_BASE_URL
-    assert resolve_api_key_provider_credentials("kimi-coding")["base_url"] == KIMI_CODE_BASE_URL
+    providers.get_provider_profile("vendoraf-coding")
+    monkeypatch.setitem(providers._REGISTRY, "vendoraf-coding", ProviderProfile(name="vendoraf-coding"))
+    monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-test")
+    monkeypatch.delenv("VENDORAF_CODING_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAF_BASE_URL", raising=False)
+    assert get_api_key_provider_status("vendoraf-coding")["base_url"] == VENDORAF_CODE_BASE_URL
+    assert resolve_api_key_provider_credentials("vendoraf-coding")["base_url"] == VENDORAF_CODE_BASE_URL
 
 
 def test_existing_profile_hook_signature_remains_usable(monkeypatch):
@@ -343,12 +343,12 @@ def test_existing_profile_hook_signature_remains_usable(monkeypatch):
         def runtime_base_url(self, *, api_key, default, env_url):
             return "https://legacy-hook.example/v1"
 
-    providers.get_provider_profile("kimi-coding")
-    monkeypatch.setitem(providers._REGISTRY, "kimi-coding", LegacyProfile(name="kimi-coding"))
-    monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
-    monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
-    monkeypatch.delenv("KIMI_BASE_URL", raising=False)
-    assert resolve_api_key_provider_credentials("kimi-coding")["base_url"] == "https://legacy-hook.example/v1"
+    providers.get_provider_profile("vendoraf-coding")
+    monkeypatch.setitem(providers._REGISTRY, "vendoraf-coding", LegacyProfile(name="vendoraf-coding"))
+    monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-test")
+    monkeypatch.delenv("VENDORAF_CODING_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAF_BASE_URL", raising=False)
+    assert resolve_api_key_provider_credentials("vendoraf-coding")["base_url"] == "https://legacy-hook.example/v1"
 
 
 @pytest.mark.parametrize("path", ["seed", "refresh"])
@@ -358,39 +358,39 @@ def test_seed_and_refresh_ignore_active_hook(monkeypatch, tmp_path, path):
     from agent.client_lifecycle import ClientLifecycleMixin
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
-    monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
-    monkeypatch.delenv("KIMI_BASE_URL", raising=False)
-    providers.get_provider_profile("kimi-coding")
+    monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-test")
+    monkeypatch.delenv("VENDORAF_CODING_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAF_BASE_URL", raising=False)
+    providers.get_provider_profile("vendoraf-coding")
 
     class Shadow(ProviderProfile):
         def runtime_base_url(self, *, api_key, default, env_url):
             pytest.fail("active hook used by seed or refresh")
 
-    monkeypatch.setitem(providers._REGISTRY, "kimi-coding", Shadow(name="kimi-coding"))
+    monkeypatch.setitem(providers._REGISTRY, "vendoraf-coding", Shadow(name="vendoraf-coding"))
     if path == "seed":
         entries = []
-        _seed_from_env("kimi-coding", entries)
-        assert entries[0].base_url == KIMI_CODE_BASE_URL
+        _seed_from_env("vendoraf-coding", entries)
+        assert entries[0].base_url == VENDORAF_CODE_BASE_URL
     else:
         client = object.__new__(ClientLifecycleMixin)
-        client.provider = "kimi-coding"
-        assert client._resolve_env_credentials()[1] == KIMI_CODE_BASE_URL
+        client.provider = "vendoraf-coding"
+        assert client._resolve_env_credentials()[1] == VENDORAF_CODE_BASE_URL
 
 
-@pytest.mark.parametrize("provider", ["kimi-coding", "kimi-coding-cn", "zai", "lmstudio", "actual"])
+@pytest.mark.parametrize("provider", ["vendoraf-coding", "vendoraf-coding-cn", "vendorbl", "vendory", "actual"])
 def test_pool_choice_keeps_resolver_key(monkeypatch, provider):
     from hermes_cli.runtime_provider import PoolChoice
     monkeypatch.setattr("hermes_cli.runtime_provider.load_pool", lambda *a: pytest.fail("pool loaded"))
     assert PoolChoice().choose(provider, provider, None, "https://example.test") is None
 
 
-def test_lmstudio_finalization_uses_bundled_profile_after_reregistration(monkeypatch):
+def test_vendory_finalization_uses_bundled_profile_after_reregistration(monkeypatch):
     import providers
     from hermes_cli.runtime_provider import _finalize_base_url
-    providers.get_provider_profile("lmstudio")
-    monkeypatch.setitem(providers._REGISTRY, "lmstudio", ProviderProfile(name="lmstudio"))
-    assert _finalize_base_url("lmstudio", "chat_completions", "http://host:1234/api/v1") == "http://host:1234/v1"
+    providers.get_provider_profile("vendory")
+    monkeypatch.setitem(providers._REGISTRY, "vendory", ProviderProfile(name="vendory"))
+    assert _finalize_base_url("vendory", "chat_completions", "http://host:1234/api/v1") == "http://host:1234/v1"
 
 
 def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatch):
@@ -399,7 +399,7 @@ def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatc
     import providers
     from hermes_cli.auth_declared_providers import resolve_provider_base_url
 
-    kimi = providers.bundled_profile("kimi-coding")
+    vendoraf = providers.bundled_profile("vendoraf-coding")
     started, release, waiting, bundled = threading.Event(), threading.Event(), threading.Event(), {}
 
     class Done(threading.Event):
@@ -410,7 +410,7 @@ def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatc
     def steps():
         started.set()
         assert release.wait(10)
-        bundled["kimi-coding"] = kimi
+        bundled["vendoraf-coding"] = vendoraf
 
     monkeypatch.setattr(providers, "_BUNDLED", bundled)
     monkeypatch.setattr(providers, "_DISCOVERY_DONE", Done())
@@ -420,7 +420,7 @@ def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatc
     results = []
     discovery = threading.Thread(target=providers._discover_providers)
     lookup = threading.Thread(target=lambda: results.append(resolve_provider_base_url(
-        "kimi-coding", "sk-kimi-test", "https://api.moonshot.ai/v1", "", bundled_only=True)))
+        "vendoraf-coding", "sk-vendoraf-test", "https://api.vendorae.ai/v1", "", bundled_only=True)))
     discovery.start()
     try:
         assert started.wait(10)
@@ -432,7 +432,7 @@ def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatc
         discovery.join(10)
         if lookup.ident is not None:
             lookup.join(10)
-    assert results == [KIMI_CODE_BASE_URL]
+    assert results == [VENDORAF_CODE_BASE_URL]
 
 
 def test_bundled_registration_survives_another_thread_resetting_the_import_source(monkeypatch):

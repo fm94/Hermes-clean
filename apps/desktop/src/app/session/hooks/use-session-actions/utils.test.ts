@@ -92,7 +92,7 @@ describe('applyRuntimeInfo credential warnings', () => {
   })
 
   it('defers the empty-key warning to submit time instead of popping onboarding on switch', () => {
-    const warning = "No API key configured for provider 'openrouter'. First message will fail."
+    const warning = "No API key configured for provider 'vendorc'. First message will fail."
 
     applyRuntimeInfo({ credential_warning: warning })
 
@@ -107,7 +107,7 @@ describe('applyRuntimeInfo credential warnings', () => {
 
   it('a warning-free session event clears the stash (profile healed or switched away)', () => {
     applyRuntimeInfo({
-      credential_warning: "No API key configured for provider 'openrouter'. First message will fail."
+      credential_warning: "No API key configured for provider 'vendorc'. First message will fail."
     })
     applyRuntimeInfo({ model: 'gpt-5' })
 
@@ -115,7 +115,7 @@ describe('applyRuntimeInfo credential warnings', () => {
   })
 
   it('ignores an auxiliary-provider warning', () => {
-    applyRuntimeInfo({ credential_warning: 'OPENROUTER_API_KEY not set' })
+    applyRuntimeInfo({ credential_warning: 'VENDORC_API_KEY not set' })
 
     expect($desktopOnboarding.get()).toMatchObject({ reason: null, requested: false })
     expect(consumePendingCredentialWarning()).toBeNull()
@@ -2468,7 +2468,7 @@ describe('applyStoredSessionPreviewRuntimeInfo does not persist the preview', ()
   beforeEach(() => {
     localStorage.clear()
     setCurrentModel('user-pick')
-    setCurrentProvider('anthropic')
+    setCurrentProvider('vendora')
   })
 
   afterEach(() => localStorage.clear())
@@ -2479,14 +2479,14 @@ describe('applyStoredSessionPreviewRuntimeInfo does not persist the preview', ()
   // localStorage — every later session.create pairs that model with the
   // profile provider and fails the coherence gate.
   it('moves the visible model/provider without persisting them', () => {
-    applyStoredSessionPreviewRuntimeInfo({ cwd: '', model: 'claude-opus-5-5' }, 'session-next')
+    applyStoredSessionPreviewRuntimeInfo({ cwd: '', model: 'vendorb-opus-5-5' }, 'session-next')
 
     // Visible paint happened…
-    expect($currentModel.get()).toBe('claude-opus-5-5')
+    expect($currentModel.get()).toBe('vendorb-opus-5-5')
     expect($currentProvider.get()).toBe('')
 
     // …but nothing was persisted: the composer's sticky selection survives.
     expect(localStorage.getItem('hermes.desktop.composer.model')).toBe('user-pick')
-    expect(localStorage.getItem('hermes.desktop.composer.provider')).toBe('anthropic')
+    expect(localStorage.getItem('hermes.desktop.composer.provider')).toBe('vendora')
   })
 })

@@ -6,7 +6,7 @@ profile one backend serves.
 
 from __future__ import annotations
 
-from hermes_platform.host.products import NvidiaPlatform
+from hermes_platform.host.products import VendorqPlatform
 
 from .base import Params, Result
 from .registry import method
@@ -27,14 +27,14 @@ class MachineInfo(Result):
 
 
 class MachineFactsResult(Result):
-    """``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``nvidia_platform`` is
-    ``products.nvidia_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS
+    """``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``vendorq_platform`` is
+    ``products.vendorq_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS
     account's first UI language, null when the OS has none."""
 
     machine: MachineInfo
     machine_kind: str
-    has_nvidia_gpu: bool
-    nvidia_platform: NvidiaPlatform | None = None
+    has_vendorq_gpu: bool
+    vendorq_platform: VendorqPlatform | None = None
     locale: str | None = None
 
 

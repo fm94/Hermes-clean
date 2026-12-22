@@ -1,4 +1,4 @@
-"""Tests for the read-only DB preflight (port of Kilo-Org/kilocode#12508).
+"""Tests for the read-only DB preflight (port of Kilo-Org/vendoru#12508).
 
 A stray read-only ``state.db`` / ``-wal`` / ``-shm`` (sudo run, restored
 backup, copied dotfiles) used to surface as an opaque

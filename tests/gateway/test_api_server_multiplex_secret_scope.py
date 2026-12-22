@@ -4,7 +4,7 @@ When gateway.multiplex_profiles is on, get_secret fails closed without a
 profile secret scope. Requests with a ``/p/<profile>/`` prefix are scoped by
 ``_profile_scope(profile)``, but plain requests on the default listener used
 to get ``nullcontext()`` — so agent runs crashed with UnscopedSecretError on
-their first credential read (e.g. OPENROUTER_BASE_URL). ``_profile_scope``
+their first credential read (e.g. VENDORC_BASE_URL). ``_profile_scope``
 now enters the DEFAULT profile's runtime scope when multiplex is active and
 no profile was requested.
 
@@ -35,10 +35,10 @@ def adapter():
 
 class TestProfileScopeDefaultFallback:
     def test_noop_when_multiplex_off(self, adapter, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_BASE_URL", "https://from-environ.example/v1")
+        monkeypatch.setenv("VENDORC_BASE_URL", "https://from-environ.example/v1")
         with adapter._profile_scope(None):
             # Legacy single-profile path: unscoped get_secret reads os.environ.
-            assert ss.get_secret("OPENROUTER_BASE_URL") == "https://from-environ.example/v1"
+            assert ss.get_secret("VENDORC_BASE_URL") == "https://from-environ.example/v1"
         assert ss.current_secret_scope() is None
 
 

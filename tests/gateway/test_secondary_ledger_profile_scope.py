@@ -18,8 +18,8 @@ def _harness(tmp_path, monkeypatch):
     launch = tmp_path / ".hermes"
     sec = launch / "profiles" / "ledgersec"
     sec.mkdir(parents=True)
-    (launch / ".env").write_text("OPENROUTER_API_KEY=LAUNCH-or\n")
-    (sec / ".env").write_text("OPENROUTER_API_KEY=SEC-or\nLEDGER_ONLY_TOKEN=SEC-ledger\n")
+    (launch / ".env").write_text("VENDORC_API_KEY=LAUNCH-or\n")
+    (sec / ".env").write_text("VENDORC_API_KEY=SEC-or\nLEDGER_ONLY_TOKEN=SEC-ledger\n")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.delenv("LEDGER_ONLY_TOKEN", raising=False)

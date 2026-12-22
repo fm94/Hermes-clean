@@ -309,8 +309,8 @@ def _tts_ready() -> bool:
 
     _LAZY_TTS_FEATURES = {
         "edge": "edge-tts",
-        "elevenlabs": "tts-premium",
-        "mistral": "mistral",
+        "vendorz": "tts-premium",
+        "vendorg": "vendorg",
     }
     feature = _LAZY_TTS_FEATURES.get(provider)
     if feature is not None:

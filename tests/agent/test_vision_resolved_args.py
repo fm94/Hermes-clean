@@ -45,20 +45,20 @@ def test_vision_base_url_override_keeps_explicit_provider():
     with patch(
         "agent.auxiliary_client._resolve_task_provider_model",
         return_value=(
-            "zai",
-            "glm-4v",
+            "vendorbl",
+            "vendoraj-4v",
             "https://open.bigmodel.cn/api/paas/v4",
             None,
             "chat_completions",
         ),
     ), patch(
         "agent.auxiliary_client.resolve_provider_client",
-        return_value=(fake_client, "glm-4v"),
+        return_value=(fake_client, "vendoraj-4v"),
     ) as mock_resolve:
         provider, client, model = resolve_vision_provider_client()
 
-    assert provider == "zai"
+    assert provider == "vendorbl"
     assert client is fake_client
-    assert model == "glm-4v"
-    assert mock_resolve.call_args.args[0] == "zai"
+    assert model == "vendoraj-4v"
+    assert mock_resolve.call_args.args[0] == "vendorbl"
     assert mock_resolve.call_args.kwargs["explicit_base_url"] == "https://open.bigmodel.cn/api/paas/v4"

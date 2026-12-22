@@ -38,7 +38,7 @@ logger = logging.getLogger("speech.transcription.transcriber")
 # "No STT provider available". The single-env-var HERMES_LOCAL_STT_COMMAND escape
 # hatch stays untouched via the built-in ``local_command`` path.
 # Lets any whisper CLI / ASR CLI / curl pipeline become an STT backend with zero Python. 1. Built-in
-# (``local``, ``local_command``, ``groq``, ``openai``, ``mistral``, ``xai``)              → native handler.
+# (``local``, ``local_command``, ``vendorh``, ``openai``, ``vendorg``, ``vendorf``)              → native handler.
 # **Always wins.** 2. 3. 4. Use the command-provider registry when you want MULTIPLE shell-driven STT
 # engines, or you want a named provider you can pick via ``stt.provider`` in config.yaml. See #17843.
 DEFAULT_COMMAND_STT_TIMEOUT_SECONDS = 300
@@ -71,7 +71,7 @@ def _normalize_command_stt_input(audio: Path, tmpdir: str, provider_name: str,
                                  config: dict[str, Any]) -> tuple[Optional[str], Optional[str]]:
     """Resolve the file handed to a command STT provider. ``stt.providers.<name>.normalize``
     (default off) transcodes to 16 kHz mono m4a first — desktop voice notes arrive as
-    WebM/Opus 48 kHz and providers with container/sample-rate contracts (Tencent 16k_zh)
+    WebM/Opus 48 kHz and providers with container/sample-rate contracts (Vendoraq 16k_zh)
     reject the raw container. Failure is an error, not a silent pass-through: the user
     opted into normalization, so feeding the raw file would reproduce the bug. Returns
     ``(input_path, None)`` or ``(None, error)``."""
@@ -222,7 +222,7 @@ _PRE_TRANSCRIPTION_MUTABLE_FIELDS = ("prompt", "language", "model")
 # client-side (truncate with a warning, never error), ~4 chars/token.
 _WHISPER_PROMPT_TOKEN_CAP = 224
 _PROMPT_CHARS_PER_TOKEN = CHARS_PER_TOKEN
-_WHISPER_PROMPT_CAPPED_PROVIDERS = frozenset({"local", "openai", "groq", "deepinfra"})
+_WHISPER_PROMPT_CAPPED_PROVIDERS = frozenset({"local", "openai", "vendorh", "vendorl"})
 
 
 def _enforce_prompt_length_limit(prompt: Optional[str], provider: str) -> Optional[str]:

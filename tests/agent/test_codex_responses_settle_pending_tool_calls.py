@@ -1,8 +1,8 @@
 """Regression: settle pending function calls when a Responses stream
 completes successfully without ``response.output_item.done``.
 
-Some OpenAI-compatible backends (see anomalyco/opencode#37159, fixed in
-anomalyco/opencode#43575) omit per-item ``response.output_item.done``
+Some OpenAI-compatible backends (see anomalyco/vendorv#37159, fixed in
+anomalyco/vendorv#43575) omit per-item ``response.output_item.done``
 events on a successful completion. ``_consume_codex_event_stream`` assembles
 its final ``output`` purely from ``.done`` items, so a function call that
 was announced via ``response.output_item.added`` and streamed argument
@@ -10,7 +10,7 @@ deltas is silently dropped: the turn ends with an empty output and the tool
 never executes.
 
 These tests pin the desired behavior (settle the pending call from the
-accumulated stream state at the terminal event, mirroring the opencode fix
+accumulated stream state at the terminal event, mirroring the vendorv fix
 semantics). They fail against current ``main`` — that red state is the
 reproduction for the linked issue.
 

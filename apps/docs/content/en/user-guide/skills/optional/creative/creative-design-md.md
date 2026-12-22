@@ -21,7 +21,7 @@ Author/validate/export Google's DESIGN.md token spec files.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `design`, `design-system`, `tokens`, `ui`, `accessibility`, `wcag`, `tailwind`, `dtcg`, `google` |
-| Related skills | [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
+| Related skills | [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`vendorb-design`](../../bundled/creative/creative-vendorb-design.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
 
 ## Reference: full SKILL.md
 
@@ -52,7 +52,7 @@ diffs versions for regressions, and exports to Tailwind or W3C DTCG JSON.
 For purely visual inspiration or layout examples, use `popular-web-designs`
 instead. For *process and taste* when designing a one-off HTML artifact
 from scratch (prototype, deck, landing page, component lab), use
-`claude-design`. This skill is for the *formal spec file* itself.
+`vendorb-design`. This skill is for the *formal spec file* itself.
 
 ## File anatomy
 

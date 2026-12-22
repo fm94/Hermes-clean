@@ -1,6 +1,6 @@
 """Shared branded HTML renderer for loopback and web OAuth callback pages.
 
-Every browser-based sign-in callback (provider PKCE/DPoP, Codex/OpenRouter
+Every browser-based sign-in callback (provider PKCE/DPoP, Codex/Vendorc
 loopback, MCP OAuth, and remote gateway connections) lands the user on a
 short-lived tab. This module renders one self-contained, script-free page
 matching the Hermes Agent / Nous Research Portal visual language (light + dark

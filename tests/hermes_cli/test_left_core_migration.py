@@ -47,8 +47,8 @@ _EXAMPLE_PLATFORM_TOOLSETS = (
     "  slack: [hermes-slack]\n"
     "  signal: [hermes-signal]\n"
     "  homeassistant: [hermes-homeassistant]\n"
-    "  qqbot: [hermes-qqbot]\n"
-    "  yuanbao: [hermes-yuanbao]\n"
+    "  vendorbb: [hermes-vendorbb]\n"
+    "  vendorbe: [hermes-vendorbe]\n"
     "  teams: [hermes-teams]\n"
     "  google_chat: [hermes-google_chat]\n"
 )

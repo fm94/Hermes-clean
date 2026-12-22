@@ -51,9 +51,9 @@ def test_defer_model_pick_keeps_the_latest_pick_and_its_receipt(backend, scope_a
     assert slot.pick == {"principal_id": "p", "request_id": "m1", "payload": {"model": "gpt"}, "application_id": "deferred-pick:m1",
                          "reasoning": {"principal_id": "p", "request_id": "r1", "payload": {"effort": "high"}, "application_id": "deferred-pick:r1"}}
     # CONTRACT: a later model pick without a level keeps the older level; one with a level drops it.
-    _defer(store, epoch, "m2", "model", {"model": "claude"})
+    _defer(store, epoch, "m2", "model", {"model": "vendorb"})
     assert store.runtime.deferred_pick(SESSION).pick["reasoning"]["request_id"] == "r1"
-    _defer(store, epoch, "m3", "model", {"model": "claude", "reasoning": "low"})
+    _defer(store, epoch, "m3", "model", {"model": "vendorb", "reasoning": "low"})
     assert "reasoning" not in store.runtime.deferred_pick(SESSION).pick
     with pytest.raises(AuthorityRefusal, match="^not_found$"):
         _defer(store, epoch, "m4", "model", {"model": "x"}, session_id="s-absent")

@@ -23,17 +23,17 @@ def test_reload_runtime_env_preserves_config_max_turns(tmp_path: Path, monkeypat
         encoding="utf-8",
     )
     (hermes_home / ".env").write_text(
-        "HERMES_MAX_ITERATIONS=90\nOPENROUTER_API_KEY=fresh-key\n",
+        "HERMES_MAX_ITERATIONS=90\nVENDORC_API_KEY=fresh-key\n",
         encoding="utf-8",
     )
 
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
     monkeypatch.setenv("HERMES_MAX_ITERATIONS", "9000")
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
 
     gateway_run._reload_runtime_env_preserving_config_authority()
 
-    assert os.environ["OPENROUTER_API_KEY"] == "fresh-key"
+    assert os.environ["VENDORC_API_KEY"] == "fresh-key"
     assert os.environ["HERMES_MAX_ITERATIONS"] == "9000"
 
 

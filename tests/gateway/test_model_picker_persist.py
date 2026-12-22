@@ -72,12 +72,12 @@ def _fake_switch_result():
     return ModelSwitchResult(
         success=True,
         new_model="gpt-5.5",
-        target_provider="openrouter",
+        target_provider="vendorc",
         provider_changed=True,
         api_key="sk-test",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_mode="chat_completions",
-        provider_label="OpenRouter",
+        provider_label="Vendorc",
         is_global=True,
     )
 
@@ -86,7 +86,7 @@ def _stub_picker_dependencies(monkeypatch):
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr(
         "hermes_cli.model_switch_providers.list_picker_providers",
-        lambda **kw: [{"slug": "openrouter", "name": "OpenRouter", "models": ["gpt-5.5"]}],
+        lambda **kw: [{"slug": "vendorc", "name": "Vendorc", "models": ["gpt-5.5"]}],
     )
     monkeypatch.setattr(
         "hermes_cli.model_switch.switch_model",
@@ -155,8 +155,8 @@ async def _drive_picker(runner, event):
     assert sent is None
     adapter = runner.adapters[Platform.TELEGRAM]
     assert adapter.captured_callback is not None, "picker callback was not wired"
-    # Simulate the user tapping "gpt-5.5" under the openrouter provider.
-    return await adapter.captured_callback("12345", "gpt-5.5", "openrouter")
+    # Simulate the user tapping "gpt-5.5" under the vendorc provider.
+    return await adapter.captured_callback("12345", "gpt-5.5", "vendorc")
 
 
 @pytest.mark.asyncio
@@ -170,12 +170,12 @@ async def _drive_picker(runner, event):
             "base_url": "https://api.custom.example/v1",
             "context_length": 1_048_576,
             "api_key": "sk-stale",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         },
         # Flat-string model: must be coerced to a nested dict on a tap (same
         # scalar-``model:`` guard the text path has) instead of raising
         # ``TypeError`` on assignment.
-        "deepseek-v4-flash",
+        "vendorad-v4-flash",
     ],
     ids=["nested-dict", "flat-string"],
 )
@@ -195,9 +195,9 @@ async def test_picker_tap_global_flag_persists(tmp_path, monkeypatch, seed_model
         "model: should be coerced to a dict, got {!r}".format(written["model"])
     )
     assert written["model"]["default"] == "gpt-5.5"
-    assert written["model"]["provider"] == "openrouter"
+    assert written["model"]["provider"] == "vendorc"
     # The resolved aggregator endpoint is persisted (same shape as CLI/TUI --global, #25106).
-    assert written["model"]["base_url"] == "https://openrouter.ai/api/v1"
+    assert written["model"]["base_url"] == "https://vendorc.ai/api/v1"
     assert "api_key" not in written["model"]
     assert written["model"]["api_mode"] == "chat_completions"
     assert "context_length" not in written["model"]
@@ -217,11 +217,11 @@ async def test_multiplex_picker_global_persists_only_named_profile(
     named_home.mkdir(parents=True)
     default_cfg = {
         "marker": "default",
-        "model": {"default": "default-old", "provider": "openai-codex"},
+        "model": {"default": "default-old", "provider": "vendorac"},
     }
     named_cfg = {
         "marker": "named",
-        "model": {"default": "named-old", "provider": "openai-codex"},
+        "model": {"default": "named-old", "provider": "vendorac"},
     }
     (default_home / "config.yaml").write_text(
         yaml.safe_dump(default_cfg, sort_keys=False), encoding="utf-8"
@@ -244,7 +244,7 @@ async def test_multiplex_picker_global_persists_only_named_profile(
         assert sent is None
         assert named_adapter.captured_callback is not None
         confirmation = await named_adapter.captured_callback(
-            "named-chat", "gpt-5.5", "openrouter"
+            "named-chat", "gpt-5.5", "vendorc"
         )
     finally:
         set_multiplex_active(False)
@@ -254,7 +254,7 @@ async def test_multiplex_picker_global_persists_only_named_profile(
     written = yaml.safe_load((named_home / "config.yaml").read_text())
     assert written["marker"] == "named"
     assert written["model"]["default"] == "gpt-5.5"
-    assert written["model"]["provider"] == "openrouter"
+    assert written["model"]["provider"] == "vendorc"
 
 
 def _make_store_runner(adapter, sessions_dir):
@@ -283,12 +283,12 @@ async def test_global_switch_clears_redundant_session_override(tmp_path, monkeyp
     change is not shadowed after a gateway restart (#100314: a stale override resumed
     ``gpt-5.6-sol-900k`` as the base 272K model)."""
     adapter = _FakePickerAdapter()
-    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "openrouter"})
+    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "vendorc"})
     runner = _make_store_runner(adapter, tmp_path / "sessions")
     source = _make_event("x").source
     session_key = runner._session_key_for_source(source)
     runner.session_store.get_or_create_session(source)
-    stale = {"model": "old-model", "provider": "openrouter"}
+    stale = {"model": "old-model", "provider": "vendorc"}
     runner.session_store.set_model_override(session_key, stale)
     runner._session_model_overrides[session_key] = dict(stale)
 
@@ -309,7 +309,7 @@ async def test_global_switch_keeps_session_override_when_config_write_fails(tmp_
     """When the config.yaml write fails the switch must stay a truthful session override (memory +
     store) and the confirmation must not claim a clean global save (#100314)."""
     adapter = _FakePickerAdapter()
-    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "openrouter"})
+    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "vendorc"})
     runner = _make_store_runner(adapter, tmp_path / "sessions")
     source = _make_event("x").source
     session_key = runner._session_key_for_source(source)
@@ -338,12 +338,12 @@ async def test_concurrent_model_commands_commit_in_issue_order(tmp_path, monkeyp
     from hermes_cli.model_switch import ModelSwitchResult
 
     def _switch(**kw):
-        return ModelSwitchResult(success=True, new_model=kw["raw_input"], target_provider="openrouter",
-                                 provider_changed=False, api_key="sk-test", base_url="https://openrouter.ai/api/v1",
-                                 api_mode="chat_completions", provider_label="OpenRouter",
+        return ModelSwitchResult(success=True, new_model=kw["raw_input"], target_provider="vendorc",
+                                 provider_changed=False, api_key="sk-test", base_url="https://vendorc.ai/api/v1",
+                                 api_mode="chat_completions", provider_label="Vendorc",
                                  is_global=kw.get("is_global", False))
 
-    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "openrouter"})
+    cfg_path = _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "vendorc"})
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
     runner = _make_store_runner(_FakePickerAdapter(), tmp_path / "sessions")
     source = _make_event("x").source
@@ -366,7 +366,7 @@ async def test_global_switch_keeps_session_override_under_channel_override(tmp_p
     claims the switch to gpt-5.5 (#100314 follow-up)."""
     from gateway.config import ChannelOverride, GatewayConfig, PlatformConfig
 
-    _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "openrouter"})
+    _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "vendorc"})
     runner = _make_store_runner(_FakePickerAdapter(), tmp_path / "sessions")
     runner.config = GatewayConfig(platforms={Platform.TELEGRAM: PlatformConfig(
         enabled=True, channel_overrides={"12345": ChannelOverride(model="channel-model")})})
@@ -386,7 +386,7 @@ async def test_global_switch_reports_failed_stale_override_cleanup(tmp_path, mon
     """config.yaml written but the stale session override could not be cleared from the store: the
     in-memory override stays (memory agrees with the store's copy surviving) and the confirmation
     warns instead of claiming a clean 'Saved to config.yaml' (#100314 acceptance)."""
-    _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "openrouter"})
+    _setup_isolated_home(tmp_path, monkeypatch, {"default": "old-model", "provider": "vendorc"})
     runner = _make_store_runner(_FakePickerAdapter(), tmp_path / "sessions")
     source = _make_event("x").source
     session_key = runner._session_key_for_source(source)

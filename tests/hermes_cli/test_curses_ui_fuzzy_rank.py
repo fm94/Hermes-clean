@@ -17,7 +17,7 @@ class _FakeCurses:
 def test_scorer_ranks_prefix_and_boundary_matches_higher():
     """Contiguous / word-boundary matches outrank scattered ones; non-subsequences never match."""
     assert _fuzzy_score("gpt-4o", "gpt") > _fuzzy_score("gpt-4o", "g4o")
-    assert _fuzzy_score("claude-sonnet-4", "sonnet") > _fuzzy_score("claude-sonnet-4", "clad snnt")
+    assert _fuzzy_score("vendorb-sonnet-4", "sonnet") > _fuzzy_score("vendorb-sonnet-4", "clad snnt")
     assert _fuzzy_score("gpt-4o", "zzz") is None
 
 

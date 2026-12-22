@@ -340,7 +340,7 @@ refuse such an engine yet.
 ### Forks under an armed gate
 
 Hermes runs a second agent without a provider in four places (delegated
-subagents, the curator pass, the batch runner, the Feishu comment responder). With the gate off they stay provider-less. With
+subagents, the curator pass, the batch runner, the Vendorbd comment responder). With the gate off they stay provider-less. With
 `checkpoint_required` armed such a fork arms the same gate and would fail its
 first compaction with `BLOCKED_MISSING_PREREQUISITE`, so it loads the
 configured provider, initialized with `agent_context="subagent"` (`platform`,

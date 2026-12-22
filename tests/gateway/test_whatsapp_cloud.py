@@ -330,7 +330,7 @@ _SAMPLE_INBOUND_TEXT_PAYLOAD = {
                         "messages": [
                             {
                                 "from": "13557825698",
-                                "id": "wamid.HBgLMTM1NTc4MjU2OTgVAGHAYWYET688aASGNTI1QzZFQjhEMDk2QQA=",
+                                "id": "wamid.HBvendorajTM1NTc4MjU2OTgVAGHAYWYET688aASGNTI1QzZFQjhEMDk2QQA=",
                                 "timestamp": "1758254144",
                                 "text": {"body": "Hi!"},
                                 "type": "text",
@@ -439,7 +439,7 @@ class TestWebhookDispatch:
         event = captured[0]
         assert event.text == "Hi!"
         assert event.message_id == (
-            "wamid.HBgLMTM1NTc4MjU2OTgVAGHAYWYET688aASGNTI1QzZFQjhEMDk2QQA="
+            "wamid.HBvendorajTM1NTc4MjU2OTgVAGHAYWYET688aASGNTI1QzZFQjhEMDk2QQA="
         )
         assert event.source.platform == Platform.WHATSAPP_CLOUD
         assert event.source.chat_id == "13557825698"

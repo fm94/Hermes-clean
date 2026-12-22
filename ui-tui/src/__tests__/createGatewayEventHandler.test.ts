@@ -354,12 +354,12 @@ describe('createGatewayEventHandler', () => {
     onEvent({
       payload: {
         billing: {
-          billing_url: 'https://openrouter.ai/settings/credits',
+          billing_url: 'https://vendorc.ai/settings/credits',
           is_nous: false,
           message: 'out of credits',
           model: 'm',
-          provider: 'openrouter',
-          provider_label: 'OpenRouter'
+          provider: 'vendorc',
+          provider_label: 'Vendorc'
         },
         text: 'Billing or credits exhausted: ...'
       },
@@ -369,7 +369,7 @@ describe('createGatewayEventHandler', () => {
     const { confirm } = getOverlayState()
 
     confirm!.onConfirm()
-    expect(openExternalUrlMock).toHaveBeenCalledWith('https://openrouter.ai/settings/credits')
+    expect(openExternalUrlMock).toHaveBeenCalledWith('https://vendorc.ai/settings/credits')
   })
 
   it('archives completed todos into transcript flow at end of turn', () => {
@@ -688,20 +688,20 @@ describe('createGatewayEventHandler', () => {
 
     onEvent({ payload: {}, type: 'message.start' } as any)
     onEvent({
-      payload: { count: 2, index: 1, label: 'openrouter:openai/gpt-5.5', text: 'Paris.' },
+      payload: { count: 2, index: 1, label: 'vendorc:openai/gpt-5.5', text: 'Paris.' },
       type: 'moa.reference'
     } as any)
     onEvent({
-      payload: { count: 2, index: 2, label: 'openrouter:anthropic/claude-opus-4.8', text: 'Paris.' },
+      payload: { count: 2, index: 2, label: 'vendorc:vendora/vendorb-opus-4.8', text: 'Paris.' },
       type: 'moa.reference'
     } as any)
 
     const segments = getTurnState().streamSegments
     const refBlocks = segments.filter(m => typeof m.thinking === 'string' && m.thinking.includes('Reference'))
     expect(refBlocks).toHaveLength(2)
-    expect(refBlocks[0]?.thinking).toContain('openrouter:openai/gpt-5.5')
+    expect(refBlocks[0]?.thinking).toContain('vendorc:openai/gpt-5.5')
     expect(refBlocks[0]?.thinking).toContain('Paris.')
-    expect(refBlocks[1]?.thinking).toContain('openrouter:anthropic/claude-opus-4.8')
+    expect(refBlocks[1]?.thinking).toContain('vendorc:vendora/vendorb-opus-4.8')
   })
 
   it('renders moa.reference even when showReasoning is off (it is the MoA process, not reasoning)', () => {
@@ -711,14 +711,14 @@ describe('createGatewayEventHandler', () => {
 
     onEvent({ payload: {}, type: 'message.start' } as any)
     onEvent({
-      payload: { label: 'openrouter:openai/gpt-5.5', text: 'Four.' },
+      payload: { label: 'vendorc:openai/gpt-5.5', text: 'Four.' },
       type: 'moa.reference'
     } as any)
 
     const segments = getTurnState().streamSegments
     const refBlocks = segments.filter(m => typeof m.thinking === 'string' && m.thinking.includes('Reference'))
     expect(refBlocks).toHaveLength(1)
-    expect(refBlocks[0]?.thinking).toContain('openrouter:openai/gpt-5.5')
+    expect(refBlocks[0]?.thinking).toContain('vendorc:openai/gpt-5.5')
   })
 
   it('uses message.complete reasoning when no streamed reasoning ref', () => {

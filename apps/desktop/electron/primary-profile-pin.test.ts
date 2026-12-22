@@ -16,7 +16,7 @@ test('a live primary keeps answering for its booted profile after the preference
   )
 
   // hermes:profile:remember rewrites active-profile.json without re-homing.
-  preference = 'claude'
+  preference = 'vendorb'
 
   // Routing must still see the running primary as "default": otherwise a
   // request for "default" falls through to the pool and a second backend is
@@ -34,8 +34,8 @@ test('teardown releases the pin so the next start follows the preference', () =>
 
   assert.equal(pin.booted, null)
   assert.equal(
-    pin.resolve(() => 'claude'),
-    'claude'
+    pin.resolve(() => 'vendorb'),
+    'vendorb'
   )
 })
 

@@ -278,7 +278,7 @@ def test_doctor_stages_only_the_plugin_of_a_category(tmp_path: Path, monkeypatch
     (plugin / "plugin.yaml").write_text("name: minimal\n", encoding="utf-8")
     (plugin / "__init__.py").write_text("def register(ctx):\n    pass\n", encoding="utf-8")
     (category / "disk-image.iso").write_bytes(b"x" * 1024)
-    for skipped in ("__data__", ".git", ".claude-plugin"):
+    for skipped in ("__data__", ".git", ".vendorb-plugin"):
         (category / skipped).mkdir()
 
     copied: list[str] = []
@@ -327,14 +327,14 @@ def test_doctor_names_plugin_dirs_of_a_target_that_is_not_a_category(
 
     repo = tmp_path / "repo"
     (repo / "tests").mkdir(parents=True)
-    for name, manifest in (("myplugin", "plugin.yaml"), (".claude-plugin", "plugin.json")):
+    for name, manifest in (("myplugin", "plugin.yaml"), (".vendorb-plugin", "plugin.json")):
         (repo / name).mkdir()
         (repo / name / manifest).write_text("name: x\n", encoding="utf-8")
     monkeypatch.chdir(repo)
 
     report = plugin_dev.doctor_plugin(".")
     assert report.ok is False
-    # Discovery skips .claude-plugin, so suggesting it would send the user to a dead end.
+    # Discovery skips .vendorb-plugin, so suggesting it would send the user to a dead end.
     assert f"plugin directory inside it: {os.path.join('.', 'myplugin')}." in report.format_text()
 
 

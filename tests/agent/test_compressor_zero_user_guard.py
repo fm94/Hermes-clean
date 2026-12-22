@@ -15,7 +15,7 @@ On a session whose only genuine user turn falls into the compressed
 middle — the canonical shape being a ``hermes kanban`` worker seeded with
 a single short ``"work kanban task <id>"`` prompt followed by nothing but
 assistant/tool turns — the compressed output then contains no user-role
-message at all. OpenAI-compatible backends (vLLM/Qwen) reject such a
+message at all. OpenAI-compatible backends (vLLM/Vendorag) reject such a
 request with a non-retryable ``400 No user query found in messages``,
 crashing the worker with no possible recovery (every resume replays the
 same poisoned history).
@@ -102,7 +102,7 @@ class TestCompressAlwaysKeepsAUserTurn:
         hist = _role_hist(out)
         assert hist.get("user", 0) >= 1, (
             "REGRESSION (#58753): compression produced a transcript with "
-            f"zero user-role messages, which vLLM/Qwen reject with a "
+            f"zero user-role messages, which vLLM/Vendorag reject with a "
             f"non-retryable 400. Role histogram: {hist}"
         )
 

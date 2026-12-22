@@ -327,7 +327,7 @@ class TestWriteProviderConfig:
         from hermes_cli.tools_config import _write_provider_config
 
         config = {"stt": {"provider": "nous", "use_gateway": True}}
-        provider = {"name": "Groq Whisper", "stt_provider": "groq"}
+        provider = {"name": "Vendorh Whisper", "stt_provider": "vendorh"}
         _write_provider_config(provider, config, managed_feature=None)
-        assert config["stt"]["provider"] == "groq"
+        assert config["stt"]["provider"] == "vendorh"
         assert "use_gateway" not in config["stt"]

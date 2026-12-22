@@ -113,8 +113,8 @@ def _tool_dimension_schema(kind: str) -> dict[str, object]:
 
 def _dimensions() -> dict[str, str]:
     return {
-        "model": "anthropic/claude-sonnet-4.6",
-        "provider": "openrouter",
+        "model": "vendora/vendorb-sonnet-4.6",
+        "provider": "vendorc",
     }
 
 
@@ -136,7 +136,7 @@ def _legacy_dimensions() -> dict[str, str]:
     return {
         "call_role": "primary",
         "locality": "remote",
-        "model_family": "claude",
+        "model_family": "vendorb",
         "outcome": "success",
         "provider_family": "direct",
     }
@@ -680,7 +680,7 @@ def test_package_schema_matches_the_skill_contract():
         ("", "unknown"),
         ("file", "file"),
         ("browser-cdp", "browser"),
-        ("feishu_doc", "communication"),
+        ("vendorbd_doc", "communication"),
         ("mcp-github", "mcp"),
         ("private_plugin", "other"),
     ],
@@ -762,17 +762,17 @@ def test_tool_retry_bucket_requires_an_explicit_non_negative_count(
 def test_model_call_fields_report_terminal_model_and_shipped_provider():
     assert model_call_fields({
         "model": "fallback/model",
-        "response_model": "NVIDIA/Nemotron-3-Ultra",
-        "provider": "OpenRouter",
+        "response_model": "VENDORQ/Nemotron-3-Ultra",
+        "provider": "Vendorc",
         "base_url": "https://private-endpoint.example/v1",
     }) == {
-        "model": "nvidia/nemotron-3-ultra",
-        "provider": "openrouter",
+        "model": "vendorq/nemotron-3-ultra",
+        "provider": "vendorc",
     }
     # A provider Hermes does not ship is user-named (a custom endpoint key): neither it nor
     # the model id it serves leaves the machine.
     assert model_call_fields({
-        "model": "ZAI/GLM-5.2",
+        "model": "VENDORBL/VENDORAJ-5.2",
         "provider": "Brev",
     }) == {
         "model": "custom",
@@ -790,7 +790,7 @@ def test_auxiliary_logical_scope_projects_one_normalized_terminal_route():
         data={
             "model": "Accepted/Model",
             "outcome": "success",
-            "provider": "OpenRouter",
+            "provider": "Vendorc",
         },
         metadata={
             relay_runtime.RUNTIME_SCHEMA_KEY: relay_runtime.RUNTIME_SCHEMA_VERSION,
@@ -804,7 +804,7 @@ def test_auxiliary_logical_scope_projects_one_normalized_terminal_route():
         "error_class": "none",
         "model": "accepted/model",
         "outcome": "success",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "route_class": "unknown",
         "ttft_bucket": "unknown",
     }
@@ -818,7 +818,7 @@ def test_auxiliary_logical_scope_projects_one_normalized_terminal_route():
         "error_class": "none",
         "model": "configured/model",
         "outcome": "success",
-        "provider": "openrouter",
+        "provider": "vendorc",
         "route_class": "unknown",
         "ttft_bucket": "unknown",
     }
@@ -836,12 +836,12 @@ def test_auxiliary_logical_scope_projects_one_normalized_terminal_route():
 )
 def test_model_call_fields_fall_back_when_response_model_is_invalid(response_model):
     assert model_call_fields({
-        "model": "nvidia/nemotron-3-ultra",
+        "model": "vendorq/nemotron-3-ultra",
         "response_model": response_model,
-        "provider": "openrouter",
+        "provider": "vendorc",
     }) == {
-        "model": "nvidia/nemotron-3-ultra",
-        "provider": "openrouter",
+        "model": "vendorq/nemotron-3-ultra",
+        "provider": "vendorc",
     }
 
 
@@ -861,7 +861,7 @@ def test_model_call_fields_fall_back_when_response_model_is_invalid(response_mod
     ],
 )
 def test_model_call_fields_collapse_malformed_identifiers(field, value):
-    event = {"model": "nvidia/nemotron-3-ultra", "provider": "openrouter"}
+    event = {"model": "vendorq/nemotron-3-ultra", "provider": "vendorc"}
     event[field] = value
 
     assert model_call_fields(event)[field] == "unknown"

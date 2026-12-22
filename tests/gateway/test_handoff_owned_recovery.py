@@ -13,9 +13,9 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
 PEER = dict(
-    source="qqbot",
+    source="vendorbb",
     user_id="D425866BDDB69A1305199BAE0B166AFB",
-    session_key="agent:main:qqbot:dm:D425866BDDB69A1305199BAE0B166AFB",
+    session_key="agent:main:vendorbb:dm:D425866BDDB69A1305199BAE0B166AFB",
     chat_id="D425866BDDB69A1305199BAE0B166AFB",
     chat_type="dm",
     thread_id=None,
@@ -35,7 +35,7 @@ def _mk_handed_off(db, session_id, *, handoff_state):
     seed_messages(db, session_id, *({"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"}
                                    for i in range(3)))
     raw_holder(db)._execute_write(lambda conn: conn.execute(
-        "UPDATE sessions SET handoff_state=?, handoff_platform='qqbot', last_activity_at=?, "
+        "UPDATE sessions SET handoff_state=?, handoff_platform='vendorbb', last_activity_at=?, "
         "ended_at=1000.0, end_reason='cli_close' WHERE id=?",
         (handoff_state, time.time(), session_id),
     ))

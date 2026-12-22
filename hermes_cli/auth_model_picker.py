@@ -314,7 +314,7 @@ def _prompt_model_selection(
             desc_lines.extend(f"   {rows.label(mid)}" for mid in _unavailable)
             desc_lines.append(f"  ── {unavailable_footer} ──")
 
-        # Search haystack = label + aliases for brand-less wire ids (Kimi `k3` ↔ "kimi"); skip when
+        # Search haystack = label + aliases for brand-less wire ids (Vendoraf `k3` ↔ "vendoraf"); skip when
         # model_search_text adds nothing beyond the bare id.
         from hermes_cli.model_search import model_search_text
         model_search_labels = []

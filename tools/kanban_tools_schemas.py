@@ -520,8 +520,8 @@ KANBAN_CREATE_SCHEMA = _schema(
                 "to use the profile default."
         )),
         "provider": _prop("string", (
-                "Provider the 'model' belongs to (e.g. 'openrouter', "
-                "'anthropic', 'nous'). Set this whenever the model "
+                "Provider the 'model' belongs to (e.g. 'vendorc', "
+                "'vendora', 'nous'). Set this whenever the model "
                 "is not from the assignee profile's configured "
                 "provider — a model name alone is resolved against "
                 "the profile's provider and will fail if it belongs "

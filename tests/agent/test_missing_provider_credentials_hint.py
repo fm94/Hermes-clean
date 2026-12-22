@@ -1,8 +1,8 @@
 """The "no credentials" error for an explicit provider names a remedy that can actually work.
 
 Deriving the env var from the provider id (``f"{id.upper()}_API_KEY"``) invents names nothing reads:
-``MINIMAX-OAUTH_API_KEY`` for OAuth ids (#114405, #78996) and ``ALIBABA_API_KEY`` where the registry
-reads ``DASHSCOPE_API_KEY``. Both the auxiliary ladder and main-agent init share one helper.
+``VENDORAK-OAUTH_API_KEY`` for OAuth ids (#114405, #78996) and ``VENDORAP_API_KEY`` where the registry
+reads ``VENDORAH_API_KEY``. Both the auxiliary ladder and main-agent init share one helper.
 """
 import pytest
 import hermes_yaml as yaml
@@ -12,13 +12,13 @@ from hermes_cli.auth import PROVIDER_REGISTRY
 
 
 @pytest.mark.parametrize("provider, expected, forbidden", [
-    ("minimax-oauth", "hermes auth add minimax-oauth", "MINIMAX-OAUTH_API_KEY"),
-    ("alibaba", "Set the DASHSCOPE_API_KEY environment variable", "ALIBABA_API_KEY"),
+    ("vendorak-oauth", "hermes auth add vendorak-oauth", "VENDORAK-OAUTH_API_KEY"),
+    ("vendorap", "Set the VENDORAH_API_KEY environment variable", "VENDORAP_API_KEY"),
 ])
 def test_aux_ladder_names_registry_remedy_for_explicit_provider(tmp_path, monkeypatch, provider, expected, forbidden):
     """Real call_llm → ladder with the compression provider pinned and no credentials anywhere."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    for var in ("MINIMAX_API_KEY", "DASHSCOPE_API_KEY"):
+    for var in ("VENDORAK_API_KEY", "VENDORAH_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({
         "model": {"provider": provider, "default": "test-model"},
@@ -40,9 +40,9 @@ def test_main_init_shares_helper_and_no_registry_provider_gets_an_invented_env_v
     from agent.agent_init import _routed_client_kwargs
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    agent = SimpleNamespace(provider="minimax-oauth", model="m", base_url=None, api_key=None,
-                            _fallback_activated=False, _explicit_provider="minimax-oauth")
-    with pytest.raises(RuntimeError, match=r"hermes auth add minimax-oauth"):
+    agent = SimpleNamespace(provider="vendorak-oauth", model="m", base_url=None, api_key=None,
+                            _fallback_activated=False, _explicit_provider="vendorak-oauth")
+    with pytest.raises(RuntimeError, match=r"hermes auth add vendorak-oauth"):
         _routed_client_kwargs(agent, None, 60)
 
     for pid, pconfig in PROVIDER_REGISTRY.items():
@@ -62,11 +62,11 @@ def _write_exhausted_codex_pool(home, *, count: int, reset_at: float):
     from agent.credential_pool import PooledCredential
 
     entries = [PooledCredential(
-        provider="openai-codex", id=f"codex-{i}", label=f"acct{i}", auth_type="oauth", priority=i,
+        provider="vendorac", id=f"codex-{i}", label=f"acct{i}", auth_type="oauth", priority=i,
         source="manual", access_token=f"eyJ.fake.{i}", refresh_token="rt", last_status="exhausted",
         last_status_at=time.time() - 60, last_error_code=429, last_error_reason="usage_limit_reached",
         last_error_reset_at=reset_at).to_dict() for i in range(count)]
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": entries}}))
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": entries}}))
 
 
 def test_exhausted_oauth_pool_reports_cooldown_not_missing_credentials(tmp_path, monkeypatch):
@@ -86,13 +86,13 @@ def test_exhausted_oauth_pool_reports_cooldown_not_missing_credentials(tmp_path,
     reset_at = time.time() + 3 * 3600
     _write_exhausted_codex_pool(tmp_path, count=2, reset_at=reset_at)
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({
-        "model": {"provider": "openai-codex", "default": "test-model"},
-        "auxiliary": {"compression": {"provider": "openai-codex", "model": "test-model"}},
+        "model": {"provider": "vendorac", "default": "test-model"},
+        "auxiliary": {"compression": {"provider": "vendorac", "model": "test-model"}},
     }), encoding="utf-8")
     expected_time = time.strftime("%Y-%m-%d %H:%M", time.localtime(reset_at))
 
-    agent = SimpleNamespace(provider="openai-codex", model="test-model", base_url=None, api_key=None,
-                            _fallback_activated=False, _explicit_provider="openai-codex")
+    agent = SimpleNamespace(provider="vendorac", model="test-model", base_url=None, api_key=None,
+                            _fallback_activated=False, _explicit_provider="vendorac")
     with pytest.raises(RuntimeError) as excinfo:
         _routed_client_kwargs(agent, None, 60)
     message = str(excinfo.value)
@@ -114,6 +114,6 @@ def test_elapsed_cooldown_or_empty_pool_keeps_missing_credentials_text(tmp_path,
     import time
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    assert "cooling down" not in missing_provider_credentials_message("openai-codex")
+    assert "cooling down" not in missing_provider_credentials_message("vendorac")
     _write_exhausted_codex_pool(tmp_path, count=1, reset_at=time.time() - 60)
-    assert "cooling down" not in missing_provider_credentials_message("openai-codex")
+    assert "cooling down" not in missing_provider_credentials_message("vendorac")

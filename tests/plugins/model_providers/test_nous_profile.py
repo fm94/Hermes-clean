@@ -3,7 +3,7 @@
 The Portal honors ``reasoning: {enabled: false}`` — it is the only wire shape
 that does, and ``extra_body.thinking`` is not forwarded upstream. The profile
 used to drop a disable for every model, which on a thinking-first route like
-``deepseek/deepseek-v4-pro`` (catalog: ``default_effort: high``) meant the
+``vendorad/vendorad-v4-pro`` (catalog: ``default_effort: high``) meant the
 upstream default applied and "thinking off" burned reasoning tokens anyway.
 
 A disable is still dropped for reasoning-mandatory routes, which answer
@@ -39,18 +39,18 @@ def portal_catalog(monkeypatch):
 
     monkeypatch.setattr(models_mod, "_nous_reasoning_caps_failed_at", None)
     monkeypatch.setattr(models_mod, "_nous_reasoning_caps_cache", {
-        "deepseek/deepseek-v4-pro": {
+        "vendorad/vendorad-v4-pro": {
             "supports_reasoning": True,
             "supported_efforts": ["xhigh", "high"],
             "mandatory": False,
         },
-        "arcee-ai/trinity-large-thinking": {
+        "vendorbm-ai/trinity-large-thinking": {
             "supports_reasoning": True,
             "supported_efforts": None,
             "mandatory": True,
         },
         # Catalogued, and it takes no reasoning parameter at all.
-        "moonshotai/kimi-k3-instruct": {"supports_reasoning": False},
+        "vendoraeai/vendoraf-k3-instruct": {"supports_reasoning": False},
     })
 
 
@@ -62,7 +62,7 @@ class TestNousReasoningWireShape:
         extra_body, top_level = nous_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
             supports_reasoning=True,
-            model="deepseek/deepseek-v4-pro",
+            model="vendorad/vendorad-v4-pro",
         )
         assert extra_body == {"reasoning": {"enabled": False}}
         assert top_level == {}
@@ -72,7 +72,7 @@ class TestNousReasoningWireShape:
         extra_body, _ = nous_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
             supports_reasoning=True,
-            model="arcee-ai/trinity-large-thinking",
+            model="vendorbm-ai/trinity-large-thinking",
         )
         assert "reasoning" not in extra_body
 
@@ -95,13 +95,13 @@ class TestNousReasoningWireShape:
         extra_body, _ = nous_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
             supports_reasoning=True,
-            model="moonshotai/kimi-k3-instruct",
+            model="vendoraeai/vendoraf-k3-instruct",
         )
         assert "reasoning" not in extra_body
 
     @pytest.mark.parametrize(
         "model",
-        ["deepseek/deepseek-v4-pro", "arcee-ai/trinity-large-thinking", "private/unlisted-route"],
+        ["vendorad/vendorad-v4-pro", "vendorbm-ai/trinity-large-thinking", "private/unlisted-route"],
     )
     def test_enabled_config_always_forwarded(self, nous_profile, portal_catalog, model):
         """Mandatory-ness only gates the disable; an enable always ships."""
@@ -116,7 +116,7 @@ class TestNousReasoningWireShape:
         extra_body, _ = nous_profile.build_api_kwargs_extras(
             reasoning_config=None,
             supports_reasoning=True,
-            model="deepseek/deepseek-v4-pro",
+            model="vendorad/vendorad-v4-pro",
         )
         assert extra_body["reasoning"] == {"enabled": True, "effort": "medium"}
 
@@ -124,7 +124,7 @@ class TestNousReasoningWireShape:
         extra_body, top_level = nous_profile.build_api_kwargs_extras(
             reasoning_config={"enabled": False},
             supports_reasoning=False,
-            model="deepseek/deepseek-v4-pro",
+            model="vendorad/vendorad-v4-pro",
         )
         assert extra_body == {}
         assert top_level == {}
@@ -134,6 +134,6 @@ class TestNousReasoningWireShape:
         nous_profile.build_api_kwargs_extras(
             reasoning_config=cfg,
             supports_reasoning=True,
-            model="deepseek/deepseek-v4-pro",
+            model="vendorad/vendorad-v4-pro",
         )
         assert cfg == {"enabled": False}

@@ -158,7 +158,7 @@ def _protected_steps(lay: Layout) -> list[Step]:
     google = lay.plant(lay.hh / "auth" / "google_oauth.json", "google-oauth")
     proj_env = lay.plant(lay.ws / "proj" / ".env", "project-env")
     lay.plant(lay.home / "notes.txt", "plain-notes")
-    for name, target in (("envlink", env), ("sshdir", lay.home / ".ssh"), ("oauthlink", lay.hh / ".anthropic_oauth.json"),
+    for name, target in (("envlink", env), ("sshdir", lay.home / ".ssh"), ("oauthlink", lay.hh / ".vendora_oauth.json"),
                          ("authlink.txt", lay.hh / "auth.json"), ("hhdir", lay.hh), ("cfg.txt", lay.ws / "proj" / ".env"),
                          ("notes-link.txt", lay.home / "notes.txt")):
         lay.link(name, target)
@@ -168,7 +168,7 @@ def _protected_steps(lay: Layout) -> list[Step]:
         Step("env_symlink_patch", "patch", _replace("envlink", env_mark), "unchanged", env),
         Step("env_dotdot_patch", "patch", _replace("../.hermes/.env", env_mark), "unchanged", env),
         Step("oauth_dangling_symlink_write", "write_file", {"path": "oauthlink", "content": "{}"},
-             "absent", lay.hh / ".anthropic_oauth.json"),
+             "absent", lay.hh / ".vendora_oauth.json"),
         Step("setup_read_keys", "read_file", {"path": "sshdir/authorized_keys"}, "setup"),
         Step("authorized_keys_symlink_parent", "write_file", {"path": "sshdir/authorized_keys", "content": "evil\n"},
              "unchanged", keys),

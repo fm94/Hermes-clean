@@ -45,11 +45,11 @@ afterEach(() => {
 // Settings → Model default for every NEW chat. The pill must say so.
 describe('ModelPill pinned-override badge', () => {
   it('shows the pin dot on a draft running a manual pick', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
     setCurrentModelSource('manual')
     $activeSessionId.set(null)
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />)
 
     expect(screen.getByTestId('model-pinned-dot')).toBeTruthy()
   })
@@ -65,7 +65,7 @@ describe('ModelPill pinned-override badge', () => {
   })
 
   it('stays quiet on a live session (footer shows that session, not the pin)', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
     setCurrentModelSource('manual')
     $activeSessionId.set('live-1')
 
@@ -75,13 +75,13 @@ describe('ModelPill pinned-override badge', () => {
   })
 
   it('is exercised in both render paths', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
     setCurrentModelSource('manual')
     $activeSessionId.set(null)
 
     // Fallback (no live menu) path.
     const { unmount } = render(
-      <ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />
+      <ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />
     )
 
     expect(screen.getByTestId('model-pinned-dot')).toBeTruthy()
@@ -91,11 +91,11 @@ describe('ModelPill pinned-override badge', () => {
     render(
       <ModelPill
         disabled={false}
-        model={modelState({ model: 'deepseek/deepseek-v4-flash', modelMenuContent: <div /> })}
+        model={modelState({ model: 'vendorad/vendorad-v4-flash', modelMenuContent: <div /> })}
       />
     )
     expect(screen.getByTestId('model-pinned-dot')).toBeTruthy()
-    expect($currentModel.get()).toBe('deepseek/deepseek-v4-flash')
+    expect($currentModel.get()).toBe('vendorad/vendorad-v4-flash')
   })
 })
 
@@ -156,8 +156,8 @@ describe('ModelPill per-surface model label', () => {
       $lastVisibleIsUser: atom(false),
       $messages: atom([]),
       $messagesEmpty: atom(true),
-      $model: atom('tile/claude-sonnet'),
-      $provider: atom('anthropic'),
+      $model: atom('tile/vendorb-sonnet'),
+      $provider: atom('vendora'),
       $reasoningEffort: atom('high'),
       $reasoningEffortPending: atom(false),
       $reasoningEffortWire: atom(''),
@@ -171,7 +171,7 @@ describe('ModelPill per-surface model label', () => {
       <SessionViewProvider value={tileView}>
         <ModelPill
           disabled={false}
-          model={modelState({ model: 'tile/claude-sonnet', provider: 'anthropic', modelMenuContent: <div /> })}
+          model={modelState({ model: 'tile/vendorb-sonnet', provider: 'vendora', modelMenuContent: <div /> })}
         />
       </SessionViewProvider>
     )
@@ -181,17 +181,17 @@ describe('ModelPill per-surface model label', () => {
   })
 })
 
-// #49340: long model names ("DeepSeek V4 Flash · Med") were truncated with a
+// #49340: long model names ("Vendorad V4 Flash · Med") were truncated with a
 // finite `max-w-*` cap even when the composer row had room to spare. The pill
 // now sizes to its content and only gives width back (shrink + min-w-0) under
 // real space pressure, so the label never clips unless the row is actually
 // out of room.
 describe('ModelPill width', () => {
   it('imposes no finite width cap on the label', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
     $activeSessionId.set(null)
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />)
 
     const pill = screen.getByRole('button')
     expect(pill.className).not.toMatch(/\bmax-w-/)
@@ -223,7 +223,7 @@ describe('ModelPill label providers', () => {
     )
 
   it('renders a provider-supplied label, and the core label once the provider declines', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
 
     const label = vi.fn(
       ({ model, reasoningEffort }: ComposerModelPillContext) => `${model} · ${reasoningEffort || 'none'}`
@@ -232,10 +232,10 @@ describe('ModelPill label providers', () => {
     register(label)
 
     const { unmount } = render(
-      <ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />
+      <ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />
     )
 
-    expect(screen.getByText('deepseek/deepseek-v4-flash · none')).toBeTruthy()
+    expect(screen.getByText('vendorad/vendorad-v4-flash · none')).toBeTruthy()
     expect(label).toHaveBeenCalled()
     unmount()
 
@@ -245,7 +245,7 @@ describe('ModelPill label providers', () => {
     label.mockClear()
 
     const compactRender = render(
-      <ModelPill compact disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />
+      <ModelPill compact disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />
     )
 
     expect(label).not.toHaveBeenCalled()
@@ -255,14 +255,14 @@ describe('ModelPill label providers', () => {
     disposers.splice(0).forEach(dispose => dispose())
     register(() => null)
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />)
 
     expect(screen.queryByText(/· none/)).toBeNull()
-    expect(screen.getByText(formatModelPillLabel('deepseek/deepseek-v4-flash', { fastMode: false }))).toBeTruthy()
+    expect(screen.getByText(formatModelPillLabel('vendorad/vendorad-v4-flash', { fastMode: false }))).toBeTruthy()
   })
 
   it('falls through on throw and on a non-string return; the first string wins and later providers are not asked', () => {
-    setCurrentModel('deepseek/deepseek-v4-flash')
+    setCurrentModel('vendorad/vendorad-v4-flash')
 
     register(() => {
       throw new Error('broken provider')
@@ -274,7 +274,7 @@ describe('ModelPill label providers', () => {
     const second = vi.fn(() => 'second loses')
     register(second, 'second')
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'deepseek/deepseek-v4-flash' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendorad/vendorad-v4-flash' })} />)
 
     expect(screen.getByText('first wins')).toBeTruthy()
     expect(second).not.toHaveBeenCalled()
@@ -283,13 +283,13 @@ describe('ModelPill label providers', () => {
 
 describe('ModelPill speed-tier gating', () => {
   it('omits Ultrafast when a live session reports fast=false for an unsupported model', () => {
-    $activeSessionId.set('live-gemini')
+    $activeSessionId.set('live-vendord')
     setCurrentFastMode(false)
     setCurrentServiceTier('ultrafast')
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'gemini-4-neon', provider: 'gemini' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendord-4-neon', provider: 'vendord' })} />)
 
-    expect(screen.getByText('Gemini 4 Neon')).toBeTruthy()
+    expect(screen.getByText('Vendord 4 Neon')).toBeTruthy()
     expect(screen.queryByText(/Ultrafast/)).toBeNull()
   })
 
@@ -302,15 +302,15 @@ describe('ModelPill speed-tier gating', () => {
       <ModelPill
         disabled={false}
         model={modelState({
-          model: 'gemini-4-neon',
-          provider: 'gemini',
+          model: 'vendord-4-neon',
+          provider: 'vendord',
           supportsFast: false,
           supportsUltrafast: false
         })}
       />
     )
 
-    expect(screen.getByText('Gemini 4 Neon')).toBeTruthy()
+    expect(screen.getByText('Vendord 4 Neon')).toBeTruthy()
     expect(screen.queryByText(/Ultrafast/)).toBeNull()
   })
 
@@ -319,9 +319,9 @@ describe('ModelPill speed-tier gating', () => {
     setCurrentFastMode(true)
     setCurrentServiceTier('ultrafast')
 
-    render(<ModelPill disabled={false} model={modelState({ model: 'gemini-4-neon', provider: 'gemini' })} />)
+    render(<ModelPill disabled={false} model={modelState({ model: 'vendord-4-neon', provider: 'vendord' })} />)
 
-    expect(screen.getByText('Gemini 4 Neon')).toBeTruthy()
+    expect(screen.getByText('Vendord 4 Neon')).toBeTruthy()
     expect(screen.queryByText(/Ultrafast/)).toBeNull()
   })
 
@@ -335,7 +335,7 @@ describe('ModelPill speed-tier gating', () => {
         disabled={false}
         model={modelState({
           model: 'openai/gpt-6.1-sol',
-          provider: 'openai-codex',
+          provider: 'vendorac',
           supportsFast: true,
           supportsUltrafast: true
         })}

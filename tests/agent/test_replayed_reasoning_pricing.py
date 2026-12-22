@@ -1,6 +1,6 @@
 """Replayed encrypted reasoning is priced at the provider-reported count (#125920).
 
-The reporter's shape: an xAI/Codex session compacted once, then one long tool-calling turn whose
+The reporter's shape: an vendorf/Codex session compacted once, then one long tool-calling turn whose
 visible text is tiny while every tool round replays thousands of tokens of encrypted reasoning.
 Priced at 0, that whole turn fit inside the protected tail, so the planned summary window held only
 the earlier handoff row: compression found nothing to cut (and armed the structural backoff) while
@@ -9,7 +9,7 @@ and its older tool rounds (with their reasoning) are summarized.
 
 Each row carries ITS OWN response's count (a truncated fragment built before the usage fold never
 inherits the previous response's), the count survives into the per-call request estimate without
-reaching the wire, and Claude signed thinking is charged only where conversion keeps the signature.
+reaching the wire, and Vendorb signed thinking is charged only where conversion keeps the signature.
 """
 from unittest.mock import MagicMock, patch
 
@@ -38,7 +38,7 @@ def _compacted_then_long_tool_turn(rounds: int = 12, reasoning_tokens: int = 8_0
 
 def test_window_reaches_into_a_reasoning_heavy_active_turn():
     with patch("agent.context_compressor.get_model_context_length", return_value=200_000):
-        c = ContextCompressor(model="grok-4.7", threshold_percent=0.5, protect_first_n=1,
+        c = ContextCompressor(model="vendore-4.7", threshold_percent=0.5, protect_first_n=1,
                               protect_last_n=2, quiet_mode=True)
         _ = c.context_length
     messages = _compacted_then_long_tool_turn()
@@ -64,7 +64,7 @@ def test_each_row_carries_its_own_responses_count_into_the_request_estimate_not_
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._cached_system_prompt = "You are helpful."
@@ -104,9 +104,9 @@ def test_replaced_reasoning_drops_the_old_stamp():
     assert stamped_reasoning_tokens(row) == 0
 
 
-def test_claude_thinking_is_charged_only_where_conversion_keeps_the_signature():
-    from agent.anthropic_message_convert import convert_messages_to_anthropic
-    from agent.message_sanitization import native_anthropic_accounting_projection
+def test_vendorb_thinking_is_charged_only_where_conversion_keeps_the_signature():
+    from agent.vendora_message_convert import convert_messages_to_vendora
+    from agent.message_sanitization import native_vendora_accounting_projection
 
     def signed(text, tool_id=None):
         row = {"role": "assistant", "content": text,
@@ -119,8 +119,8 @@ def test_claude_thinking_is_charged_only_where_conversion_keeps_the_signature():
     orphaned = [{"role": "user", "content": "q"}, signed("a", tool_id="t1"), {"role": "user", "content": "next"}]
     merged = [{"role": "user", "content": "q"}, signed("a"), signed("b"), {"role": "user", "content": "next"}]
     for history, kept in ((orphaned, 0), (merged, 1)):
-        _, wire = convert_messages_to_anthropic(history, base_url="https://api.anthropic.com", model="claude-opus-5-5")
+        _, wire = convert_messages_to_vendora(history, base_url="https://api.vendora.com", model="vendorb-opus-5-5")
         sent = sum(1 for m in wire for b in m["content"] if isinstance(b, dict) and b.get("signature"))
         assert sent == kept
-        _, thinking = native_anthropic_accounting_projection(history)
+        _, thinking = native_vendora_accounting_projection(history)
         assert sum(t >= 8_000 for t in thinking) == kept, thinking

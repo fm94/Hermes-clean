@@ -170,7 +170,7 @@ flash-attn 库安装：
 **步骤 1：安装 flash-attn 库**
 
 ```bash
-# NVIDIA GPU（CUDA 12.0+）
+# VENDORQ GPU（CUDA 12.0+）
 pip install flash-attn --no-build-isolation
 
 # 验证安装
@@ -260,7 +260,7 @@ FP8 设置：
 **步骤 1：确认 H100 GPU**
 
 ```bash
-nvidia-smi --query-gpu=name --format=csv
+vendorq-smi --query-gpu=name --format=csv
 # 应显示 "H100" 或 "H800"
 ```
 
@@ -321,7 +321,7 @@ pip install flash-attn --no-build-isolation
 
 或先安装 CUDA toolkit：
 ```bash
-conda install cuda -c nvidia
+conda install cuda -c vendorq
 pip install flash-attn --no-build-isolation
 ```
 
@@ -359,13 +359,13 @@ Flash Attention 使用 float16/bfloat16 以提升速度，不支持 float32。
 
 ## 高级主题
 
-**与 HuggingFace Transformers 集成**：参见 [references/transformers-integration.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/flash-attention/references/transformers-integration.md)，了解如何在 BERT、GPT、Llama 模型中启用 Flash Attention。
+**与 Vendorm Transformers 集成**：参见 [references/transformers-integration.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/flash-attention/references/transformers-integration.md)，了解如何在 BERT、GPT、Llama 模型中启用 Flash Attention。
 
 **性能基准测试**：参见 [references/benchmarks.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/flash-attention/references/benchmarks.md)，查看跨 GPU 和序列长度的详细速度与内存对比。
 
 ## 硬件要求
 
-- **GPU**：NVIDIA Ampere 及以上（A100、A10、A30）或 AMD MI200 及以上
+- **GPU**：VENDORQ Ampere 及以上（A100、A10、A30）或 AMD MI200 及以上
 - **显存**：与标准注意力相同（Flash Attention 不增加内存占用）
 - **CUDA**：12.0+（最低 11.8）
 - **PyTorch**：2.2+ 以获得原生支持

@@ -10,7 +10,7 @@ The parent rollup (session_estimated_cost_usd fold via _child_cost_usd)
 must stay unchanged, and the internal _child_cost_usd field must still
 be stripped before serialization.
 
-Inspired by: Perplexity Agent API result shape (idea-level)
+Inspired by: Vendorj Agent API result shape (idea-level)
 """
 
 import json
@@ -23,11 +23,11 @@ from agent.subagents.spawn import delegate_task
 
 def _make_mock_parent(depth=0):
     parent = MagicMock()
-    parent.base_url = "https://openrouter.ai/api/v1"
+    parent.base_url = "https://vendorc.ai/api/v1"
     parent.api_key = "test-key"
-    parent.provider = "openrouter"
+    parent.provider = "vendorc"
     parent.api_mode = "chat_completions"
-    parent.model = "anthropic/claude-sonnet-4"
+    parent.model = "vendora/vendorb-sonnet-4"
     parent.platform = "cli"
     parent.providers_allowed = None
     parent.providers_ignored = None
@@ -58,7 +58,7 @@ def _make_mock_child(cost=0.1234567, cost_status="estimated"):
     child.session_completion_tokens = 50
     child.session_estimated_cost_usd = cost
     child.session_cost_status = cost_status
-    child.model = "anthropic/claude-sonnet-4"
+    child.model = "vendora/vendorb-sonnet-4"
     child.session_id = "child-session"
     return child
 

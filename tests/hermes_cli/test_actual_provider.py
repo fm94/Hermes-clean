@@ -388,7 +388,7 @@ def test_actual_profile_translates_explicit_reasoning_controls():
     profile = get_provider_profile("actual")
 
     assert profile.build_api_kwargs_extras(reasoning_config=None) == ({}, {})
-    assert profile.supported_reasoning_efforts("zai-org/GLM-5.3") == (
+    assert profile.supported_reasoning_efforts("vendorbl-org/VENDORAJ-5.3") == (
         "none",
         "low",
         "medium",
@@ -404,7 +404,7 @@ def test_actual_profile_translates_explicit_reasoning_controls():
     ):
         extra_body, top_level = profile.build_api_kwargs_extras(
             reasoning_config=config,
-            model="zai-org/GLM-5.3",
+            model="vendorbl-org/VENDORAJ-5.3",
         )
         assert extra_body == {"thinking": {"type": expected_toggle}}
         if expected_effort is None:
@@ -484,7 +484,7 @@ def test_actual_client_tls_default_does_not_override_explicit_config(monkeypatch
 def test_actual_agent_side_routing_keeps_chat_completions_for_any_model():
     from run_agent import AIAgent
 
-    for model in ("qwen3.8-27b-Q4_K_M", "zai-org/GLM-5.3", "gpt-5.4"):
+    for model in ("vendorag3.8-27b-Q4_K_M", "vendorbl-org/VENDORAJ-5.3", "gpt-5.4"):
         assert not AIAgent._provider_model_requires_responses_api(
             model,
             provider=" Actual ",

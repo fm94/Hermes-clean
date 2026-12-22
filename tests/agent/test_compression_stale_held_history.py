@@ -22,7 +22,7 @@ def _agent(persistence, session_id):
     from run_agent import AIAgent
 
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
         persistence=persistence, session_id=session_id, skip_context_files=True, skip_memory=True,
     )
     agent.compression_in_place = True
@@ -38,7 +38,7 @@ def _loaded(store, session_id):
 def test_a_compression_queued_behind_a_commit_does_not_summarize_stale_history(
     tmp_path, monkeypatch, flushed_after_commit,
 ):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     store = storage_handle(tmp_path)
     sid = "stale-snapshot-session"
     seed_session(store, sid, "telegram", model="test/model")
@@ -70,7 +70,7 @@ def test_a_summary_merged_into_a_held_tail_row_still_marks_the_history_stale(tmp
     """With no head to alternate against, the winner folds its summary into the first tail row, which
     keeps that row's ``message_uid``. The loser holds the same uid without the summary, so the shared
     identity must not read as "this holder already names the live summary"."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     store = storage_handle(tmp_path)
     sid = "merged-summary-session"
     seed_session(store, sid, "telegram", model="test/model")
@@ -104,7 +104,7 @@ def test_a_holder_of_the_live_summary_still_compacts_after_a_rewind(tmp_path, mo
     """The default replay projection carries neither row ids nor the summary marker, and returns the
     summary's text as a load sanitizes it. A holder that loaded after the commit holds the live summary;
     a rewind archiving one of its rows is not a commit."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     store = storage_handle(tmp_path)
     sid = "rewound-session"
     seed_session(store, sid, "telegram", model="test/model")
@@ -137,7 +137,7 @@ def test_a_failed_staleness_read_skips_the_cycle_and_frees_the_lock(tmp_path, mo
     the compression lock is released at once, so the next attempt runs instead of waiting it out."""
     from persistence.core.errors import StoreContention
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     store = storage_handle(tmp_path)
     sid = "unreadable-check-session"
     seed_session(store, sid, "telegram", model="test/model")
@@ -164,7 +164,7 @@ def test_history_from_the_gateway_loader_is_checked_too(tmp_path, monkeypatch):
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     store = storage_handle(tmp_path)
     sid = "gateway-loaded-session"
     seed_session(store, sid, "telegram", model="test/model")

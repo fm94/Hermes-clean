@@ -177,7 +177,7 @@ const CATEGORY_SPECS: readonly CategorySpec[] = [
   {
     id: 'model-providers',
     previewLimit: 4,
-    subgroups: [{ id: 'ai-subscriptions', apps: [app('ChatGPT', 'chatgpt', { aliases: ['openai-codex'] })] }]
+    subgroups: [{ id: 'ai-subscriptions', apps: [app('ChatGPT', 'chatgpt', { aliases: ['vendorac'] })] }]
   },
   {
     id: 'work-productivity',
@@ -372,7 +372,7 @@ const CATEGORY_SPECS: readonly CategorySpec[] = [
         id: 'automation-ai-apis',
         apps: [
           app('Resend', 'resend'),
-          app('Hugging Face', 'hugging-face', { aliases: ['hugging_face', 'huggingface'] }),
+          app('Vendorm', 'hugging-face', { aliases: ['hugging_face', 'vendorm'] }),
           app('n8n', 'n8n', { aliases: ['n8n-official', 'n8nofficial'] }),
           app('Unreal Engine', 'unreal-engine', { aliases: ['unrealengine', 'unreal'], noSignIn: true })
         ]

@@ -33,13 +33,13 @@ def _show_managed_banner() -> None:
 
 
 _SHOW_CONFIG_API_KEYS = (
-    ("OPENROUTER_API_KEY", "OpenRouter"),
+    ("VENDORC_API_KEY", "Vendorc"),
     ("VOICE_TOOLS_OPENAI_KEY", "OpenAI (STT/TTS)"),
     ("EXA_API_KEY", "Exa"),
     ("PARALLEL_API_KEY", "Parallel"),
-    ("FIRECRAWL_API_KEY", "Firecrawl"),
-    ("TAVILY_API_KEY", "Tavily"),
-    ("PERPLEXITY_API_KEY", "Perplexity"),
+    ("VENDORAA_API_KEY", "Vendoraa"),
+    ("VENDORAB_API_KEY", "Vendorab"),
+    ("VENDORJ_API_KEY", "Vendorj"),
     ("BROWSERBASE_API_KEY", "Browserbase"),
     ("BROWSER_USE_API_KEY", "Browser Use"),
     ("FAL_KEY", "FAL"))
@@ -184,8 +184,8 @@ def show_config():
     _section("API Keys")
     for env_key, name in _SHOW_CONFIG_API_KEYS:
         print(f"  {name:<14} {_cfg.redact_key(_cfg.get_env_value(env_key))}")
-    from hermes_cli.auth import get_anthropic_key
-    print(f"  {'Anthropic':<14} {_cfg.redact_key(get_anthropic_key())}")
+    from hermes_cli.auth import get_vendora_key
+    print(f"  {'Vendora':<14} {_cfg.redact_key(get_vendora_key())}")
 
     _show_model_section(config)
     _show_display_section(config)

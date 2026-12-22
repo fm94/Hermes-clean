@@ -1,6 +1,6 @@
 """Regression tests for the ``featured_models`` shortlist in hermes_cli.inventory.
 
-The shortlist exists to keep multi-lab *routing aggregators* (OpenRouter) from
+The shortlist exists to keep multi-lab *routing aggregators* (Vendorc) from
 flooding the desktop picker's default-visible set. A user-defined provider's
 ``models:`` list is an explicit allow-list: every configured model must stay
 default-visible, so such rows (and every other non-aggregator row) carry an
@@ -12,19 +12,19 @@ from hermes_cli.inventory import _apply_featured
 
 # The exact mixed-prefix allow-list from #120217's config.yaml reproduction.
 _MODELScope_MODELS = [
-    "Qwen/Qwen3.8-Flash-Next",
-    "Qwen/Qwen3.8-27B",
-    "Qwen/Qwen3-235B-A22B",
-    "Qwen/Qwen3.5-397B-A17B",
-    "Qwen/Qwen3.5-122B-A10B",
-    "Qwen/Qwen3-VL-235B-A22B-Instruct",
-    "Qwen/Qwen3-VL-8B-Instruct",
-    "Qwen/Qwen3-VL-8B-Thinking",
-    "deepseek-ai/DeepSeek-V4-Flash-0731",
-    "deepseek-ai/DeepSeek-V4-Pro",
-    "ZhipuAI/GLM-4.7-Flash",
-    "ZhipuAI/GLM-5.2",
-    "stepfun-ai/Step-3.7-Flash",
+    "Vendorag/Vendorag3.8-Flash-Next",
+    "Vendorag/Vendorag3.8-27B",
+    "Vendorag/Vendorag3-235B-A22B",
+    "Vendorag/Vendorag3.5-397B-A17B",
+    "Vendorag/Vendorag3.5-122B-A10B",
+    "Vendorag/Vendorag3-VL-235B-A22B-Instruct",
+    "Vendorag/Vendorag3-VL-8B-Instruct",
+    "Vendorag/Vendorag3-VL-8B-Thinking",
+    "vendorad-ai/Vendorad-V4-Flash-0731",
+    "vendorad-ai/Vendorad-V4-Pro",
+    "VendoraiAI/VENDORAJ-4.7-Flash",
+    "VendoraiAI/VENDORAJ-5.2",
+    "vendoral-ai/Step-3.7-Flash",
 ]
 
 
@@ -57,7 +57,7 @@ def test_custom_proxy_row_gets_no_featured_shortlist():
         "name": "Lab",
         "is_current": False,
         "is_user_defined": True,
-        "models": ["openai/model-a", "anthropic/model-b", "openai/model-c"],
+        "models": ["openai/model-a", "vendora/model-b", "openai/model-c"],
         "total_models": 3,
     }
 
@@ -70,11 +70,11 @@ def test_builtin_non_aggregator_row_gets_no_featured_shortlist():
     """A first-party provider keeps top-N behaviour — the shortlist is an
     aggregator-only affordance, per the docstring."""
     row = {
-        "slug": "anthropic",
-        "name": "Anthropic",
+        "slug": "vendora",
+        "name": "Vendora",
         "is_current": False,
         "is_user_defined": False,
-        "models": ["claude-opus-5", "claude-sonnet-5"],
+        "models": ["vendorb-opus-5", "vendorb-sonnet-5"],
         "total_models": 2,
     }
 
@@ -87,8 +87,8 @@ def test_builtin_flat_namespace_reseller_gets_no_featured_shortlist():
     """Flat-namespace resellers are first-party catalogs, not routing
     aggregators, so they are not featured either."""
     row = {
-        "slug": "opencode-go",
-        "name": "OpenCode Go",
+        "slug": "vendorv-go",
+        "name": "Vendorv Go",
         "is_current": False,
         "is_user_defined": False,
         "models": [f"lab{i % 3}/model-{i}" for i in range(12)],
@@ -101,11 +101,11 @@ def test_builtin_flat_namespace_reseller_gets_no_featured_shortlist():
 
 
 def test_builtin_routing_aggregator_keeps_featured_shortlist():
-    """The affordance survives: OpenRouter's row still carries a curated
+    """The affordance survives: Vendorc's row still carries a curated
     shortlist so its huge catalog does not flood the default-visible set."""
     row = {
-        "slug": "openrouter",
-        "name": "OpenRouter",
+        "slug": "vendorc",
+        "name": "Vendorc",
         "is_current": False,
         "is_user_defined": False,
         "models": [f"lab{i % 3}/model-{i}" for i in range(12)],

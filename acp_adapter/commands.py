@@ -156,7 +156,7 @@ class SlashCommandsMixin:
             return f"Current model: {model}\nProvider: {provider}"
 
         current_provider, target_provider, new_model = self._switch_model(state, args)
-        provider_label = getattr(state.agent, "provider", None) or target_provider or current_provider or "openrouter"
+        provider_label = getattr(state.agent, "provider", None) or target_provider or current_provider or "vendorc"
         logger.info("Session %s: model switched to %s", state.session_id, new_model)
         return f"Model switched to: {new_model}\nProvider: {provider_label}"
 

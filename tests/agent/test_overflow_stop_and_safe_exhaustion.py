@@ -15,7 +15,7 @@ import pytest
 
 from hermes_constants import FINISH_REASON_LENGTH, PARTIAL_STREAM_STUB_ID
 
-_HOSTED = "https://openrouter.ai/api/v1"
+_HOSTED = "https://vendorc.ai/api/v1"
 _OUTPUT_CAP_ERROR = "max_tokens: 65536 > context_window: 200000 - input_tokens: 199000 = available_tokens: 1000"
 
 
@@ -24,7 +24,7 @@ def _recovery(*, attempts: int, compress=None, messages=None):
 
     messages = messages or [{"role": "user", "content": "x" * 400}, {"role": "assistant", "content": "y" * 400}]
     agent = SimpleNamespace(
-        model="m", provider="openrouter", base_url=_HOSTED, api_key="k", api_mode="chat_completions",
+        model="m", provider="vendorc", base_url=_HOSTED, api_key="k", api_mode="chat_completions",
         tools=None, max_tokens=None, session_id="s", log_prefix="", _interrupt_requested=False,
         context_compressor=SimpleNamespace(context_length=200_000, update_model=lambda **kw: None),
         _compress_context=compress or (lambda msgs, system, **kw: (msgs, system)),

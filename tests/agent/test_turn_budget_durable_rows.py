@@ -44,12 +44,12 @@ def agent_and_db(tmp_path):
         patch("tools.schemas.get_tool_definitions", return_value=_tool_defs("web_search", "terminal")),
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
-        patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}),
+        patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}),
     ):
         from run_agent import AIAgent
 
         agent = AIAgent(
-            api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", model="test/model",
+            api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", model="test/model",
             quiet_mode=True, skip_context_files=True, skip_memory=True,
             persistence=db, session_id=f"sess-{uuid.uuid4().hex[:8]}",
         )

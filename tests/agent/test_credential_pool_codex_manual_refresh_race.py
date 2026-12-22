@@ -31,7 +31,7 @@ def _jwt(expires_in: float) -> str:
 def test_second_pool_instance_adopts_the_peer_rotation_instead_of_replaying(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": [
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": [
         {"id": "m", "label": "m", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
          "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -39,21 +39,21 @@ def test_second_pool_instance_adopts_the_peer_rotation_instead_of_replaying(tmp_
 
     def refresh_once(access_token, refresh_token, **_kw):
         if refresh_token in posted:
-            raise AuthError("refresh_token_reused", provider="openai-codex", code="codex_refresh_failed",
+            raise AuthError("refresh_token_reused", provider="vendorac", code="codex_refresh_failed",
                             relogin_required=True)
         posted.append(refresh_token)
         return {"access_token": _jwt(7200), "refresh_token": refresh_token + "-next"}
 
     monkeypatch.setattr(auth_mod, "refresh_codex_oauth_pure", refresh_once)
     from agent.credential_pool import load_pool
-    first, second = load_pool("openai-codex"), load_pool("openai-codex")  # both hold RT-0 in memory
+    first, second = load_pool("vendorac"), load_pool("vendorac")  # both hold RT-0 in memory
 
     assert first.select().refresh_token == "RT-0-next"
     adopted = second.select()
 
     assert posted == ["RT-0"]
     assert adopted is not None and adopted.refresh_token == "RT-0-next"
-    row = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"][0]
+    row = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"][0]
     assert (row["refresh_token"], row.get("last_status")) == ("RT-0-next", "ok")
 
 
@@ -63,7 +63,7 @@ def test_a_failed_save_does_not_make_the_sync_replay_the_spent_token(tmp_path, m
     profile = root / "profiles" / "coder"
     profile.mkdir(parents=True)
     (tmp_path / "fakehome").mkdir()
-    (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": [
+    (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": [
         {"id": "m", "label": "m", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
          "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
     (profile / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}), encoding="utf-8")
@@ -76,7 +76,7 @@ def test_a_failed_save_does_not_make_the_sync_replay_the_spent_token(tmp_path, m
 
     def refresh_once(access_token, refresh_token, **_kw):
         if refresh_token in posted:
-            raise AuthError("refresh_token_reused", provider="openai-codex", code="codex_refresh_failed",
+            raise AuthError("refresh_token_reused", provider="vendorac", code="codex_refresh_failed",
                             relogin_required=True)
         posted.append(refresh_token)
         return {"access_token": _jwt(7200), "refresh_token": refresh_token + "-next"}
@@ -92,7 +92,7 @@ def test_a_failed_save_does_not_make_the_sync_replay_the_spent_token(tmp_path, m
 
     monkeypatch.setattr(auth_mod, "atomic_json_write", disk_full)
     from agent.credential_pool import load_pool
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     failing["on"] = True
     assert pool.select().refresh_token == "RT-0-next"  # rotated in memory; the root write-through failed
     failing["on"] = False
@@ -113,8 +113,8 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
     source = "device_code" if gap == "peer_rotates" else "manual:device_code"
     singleton = {"tokens": {"access_token": _jwt(-60), "refresh_token": "RT-0"}, "auth_mode": "chatgpt"}
     (home / "auth.json").write_text(json.dumps({
-        "version": 1, "providers": {"openai-codex": singleton} if gap == "peer_rotates" else {},
-        "credential_pool": {"openai-codex": [
+        "version": 1, "providers": {"vendorac": singleton} if gap == "peer_rotates" else {},
+        "credential_pool": {"vendorac": [
             {"id": "m", "label": "m", "auth_type": "oauth", "priority": 0, "source": source,
              "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -122,7 +122,7 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
 
     def slow_refresh(access_token, refresh_token, **_kw):
         if refresh_token in posted:
-            raise AuthError("refresh_token_reused", provider="openai-codex", code="codex_refresh_failed",
+            raise AuthError("refresh_token_reused", provider="vendorac", code="codex_refresh_failed",
                             relogin_required=True)
         posted.append(refresh_token)
         if not posting.is_set():
@@ -150,7 +150,7 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
 
     monkeypatch.setattr(auth_mod, "_is_lock_contention", noting_contention)
     from agent.credential_pool import load_pool
-    pool, peer = load_pool("openai-codex"), load_pool("openai-codex")
+    pool, peer = load_pool("vendorac"), load_pool("vendorac")
     picked, errors = [], []
 
     def select():
@@ -178,9 +178,9 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
     assert posted == ["RT-0", "RT-0-next"][:2 if gap == "peer_rotates" else 1]
     assert {e.refresh_token for e in picked} == {want}
     store = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))
-    assert store["credential_pool"]["openai-codex"][0]["refresh_token"] == want
+    assert store["credential_pool"]["vendorac"][0]["refresh_token"] == want
     if gap == "peer_rotates":  # the singleton is the peer's pair, not the spent RT-0-next
-        assert store["providers"]["openai-codex"]["tokens"]["refresh_token"] == want
+        assert store["providers"]["vendorac"]["tokens"]["refresh_token"] == want
 
 
 def test_a_deferred_refresh_is_not_starved_by_sustained_pool_lock_traffic(tmp_path, monkeypatch):
@@ -190,12 +190,12 @@ def test_a_deferred_refresh_is_not_starved_by_sustained_pool_lock_traffic(tmp_pa
     home.mkdir()
     rows = [{"id": rid, "label": rid, "auth_type": "oauth", "priority": prio, "source": "manual:device_code",
              "access_token": _jwt(exp), "refresh_token": f"RT-{rid}"} for rid, exp, prio in (("h", 7200, 0), ("x", -60, 1))]
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": rows}}), encoding="utf-8")
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": rows}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(auth_mod, "refresh_codex_oauth_pure", lambda access_token, refresh_token, **_kw: {
         "access_token": _jwt(7200), "refresh_token": refresh_token + "-next"})
     from agent.credential_pool import load_pool
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     stop, committing, done = threading.Event(), threading.Event(), {}
 
     def hammer():

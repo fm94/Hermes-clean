@@ -176,7 +176,7 @@ const SAFE_HTML_TAG_NAMES = new Set([
 
 const CITATION_MARKER_RE = /(?<=[\p{L}\p{N})\].,!?:;"'”’])\[(?:\d+(?:\s*,\s*\d+)*)\](?!\()/gu
 
-// Web-citation transport markers (Gemini-style grounding): private-use
+// Web-citation transport markers (Vendord-style grounding): private-use
 // delimiters U+E200/U+E201 wrap a `citeturn<n>search<m>` id list, with U+E202
 // separating ids — `\uE200citeturn0search11\uE202turn2search0\uE201`, or the
 // single-id `\uE200citeturn0search0\uE201`. The delimiters paint as

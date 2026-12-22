@@ -56,9 +56,9 @@ def test_help_section_titles_localize_known_categories_and_pass_unknown_through(
 
 
 def test_chat_error_copy_uses_catalog_lead_and_details():
-    text = chat_error_response("upstream said no", provider="openrouter", model="m", failure_reason="rate_limit")
+    text = chat_error_response("upstream said no", provider="vendorc", model="m", failure_reason="rate_limit")
     assert text == t("cli.error.with_details",
-                     lead=t("cli.error.rate_limit", provider="openrouter", model="m"),
+                     lead=t("cli.error.rate_limit", provider="vendorc", model="m"),
                      details="upstream said no")
     assert agent_init_failure_message(RuntimeError("boom")) == t("cli.error.agent_init_failed", error="boom")
 

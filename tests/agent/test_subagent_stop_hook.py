@@ -23,11 +23,11 @@ from hermes_cli import plugins
 
 def _make_parent(depth: int = 0, session_id: str = "parent-1"):
     parent = MagicMock()
-    parent.base_url = "https://openrouter.ai/api/v1"
+    parent.base_url = "https://vendorc.ai/api/v1"
     parent.api_key = "***"
-    parent.provider = "openrouter"
+    parent.provider = "vendorc"
     parent.api_mode = "chat_completions"
-    parent.model = "anthropic/claude-sonnet-4"
+    parent.model = "vendora/vendorb-sonnet-4"
     parent.platform = "cli"
     parent.providers_allowed = None
     parent.providers_ignored = None

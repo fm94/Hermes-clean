@@ -14,10 +14,10 @@ export interface OnboardingTranslations {
   recommended: string
   connected: string
   featuredPitch: string
-  fireworksPitch: string
+  vendorkPitch: string
   localModelsTitle: string
   localModelsPitch: string
-  openRouterPitch: string
+  vendorcPitch: string
   apiKeyOptions: Record<string, { short: string; description: string }>
   backToSignIn: string
   getKey: string
@@ -48,7 +48,7 @@ export interface OnboardingTranslations {
   reopenAuthPage: string
   waitingAuthorize: string
   externalPending: (provider: string) => string
-  qwenOAuthDiscontinued: string
+  vendoragOAuthDiscontinued: string
   signedIn: string
   deviceCodeOpened: (provider: string) => string
   reopenVerification: string

@@ -75,7 +75,7 @@ The reference format is `op://<vault>/<item>/<field>`:
 
 ```bash
 hermes secrets onepassword set OPENAI_API_KEY    "op://Private/OpenAI/api key"
-hermes secrets onepassword set ANTHROPIC_API_KEY "op://Private/Anthropic/credential"
+hermes secrets onepassword set VENDORA_API_KEY "op://Private/Vendora/credential"
 ```
 
 ### 4. Preview and confirm
@@ -112,7 +112,7 @@ secrets:
     enabled: false
     env:
       OPENAI_API_KEY: "op://Private/OpenAI/api key"
-      ANTHROPIC_API_KEY: "op://Private/Anthropic/credential"
+      VENDORA_API_KEY: "op://Private/Vendora/credential"
     account: ""
     service_account_token_env: OP_SERVICE_ACCOUNT_TOKEN
     binary_path: ""

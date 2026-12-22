@@ -1,6 +1,6 @@
 """A managed worker without a launch key (every Kanban run) resolves its route's credential the
-way the in-process runner does (``_resolve_policy_agent_runtime``), so an ``anthropic_messages``
-provider other than Anthropic gets its own key instead of ``Bearer `` (#139155). The key comes from
+way the in-process runner does (``_resolve_policy_agent_runtime``), so an ``vendora_messages``
+provider other than Vendora gets its own key instead of ``Bearer `` (#139155). The key comes from
 the worker's own profile home, never the default one, and a bound launch key still wins."""
 import json
 import secrets
@@ -11,19 +11,19 @@ import pytest
 
 from tests.gateway.test_managed_turn_contract import assignment
 
-BASE_URL = 'https://api.minimax.io/anthropic'
-KEY_ENV = 'KB5_MINIMAX_TEST_KEY'
+BASE_URL = 'https://api.vendorak.io/vendora'
+KEY_ENV = 'KB5_VENDORAK_TEST_KEY'
 
 
-def _minimax_frame(tmp_path, monkeypatch, api_key=None):
+def _vendorak_frame(tmp_path, monkeypatch, api_key=None):
     frame, _ = assignment(tmp_path, monkeypatch)
     config = json.loads(frame['policy']['config_json'])
-    config['model'] = {'default': 'MiniMax-M2.7', 'provider': 'custom:minimax', 'base_url': BASE_URL,
-                       'api_mode': 'anthropic_messages'}
-    config['custom_providers'] = [{'name': 'minimax', 'base_url': BASE_URL, 'key_env': KEY_ENV,
-                                   'api_mode': 'anthropic_messages'}]
+    config['model'] = {'default': 'Vendorak-M2.7', 'provider': 'custom:vendorak', 'base_url': BASE_URL,
+                       'api_mode': 'vendora_messages'}
+    config['custom_providers'] = [{'name': 'vendorak', 'base_url': BASE_URL, 'key_env': KEY_ENV,
+                                   'api_mode': 'vendora_messages'}]
     request = {k: v for k, v in json.loads(frame['policy']['request_json']).items() if k not in ('provider', 'base_url')}
-    policy = {**frame['policy'], 'model': 'MiniMax-M2.7', 'config_json': json.dumps(config),
+    policy = {**frame['policy'], 'model': 'Vendorak-M2.7', 'config_json': json.dumps(config),
               'request_json': json.dumps(request)}
     return {**frame, 'policy': policy, 'api_key': api_key}
 
@@ -72,8 +72,8 @@ def _execute(frame, monkeypatch, base=object, built=None, result=None, sent=None
 def test_keyless_worker_resolves_its_custom_provider_key(tmp_path, monkeypatch):
     key = 'fake-' + secrets.token_hex(8)
     monkeypatch.setenv(KEY_ENV, key)
-    built = _execute(_minimax_frame(tmp_path, monkeypatch), monkeypatch)
-    assert built['provider'] == 'custom:minimax' and built['base_url'] == BASE_URL
+    built = _execute(_vendorak_frame(tmp_path, monkeypatch), monkeypatch)
+    assert built['provider'] == 'custom:vendorak' and built['base_url'] == BASE_URL
     assert built['api_key'] == key
 
 
@@ -97,25 +97,25 @@ def test_keyless_worker_reads_its_own_profile_home_not_the_default(tmp_path, mon
         monkeypatch.delenv(name)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
-    built = _execute(_minimax_frame(tmp_path, monkeypatch), monkeypatch)
+    built = _execute(_vendorak_frame(tmp_path, monkeypatch), monkeypatch)
     assert built['api_key'] == own
 
 
 def test_bound_launch_key_wins_over_the_route_key(tmp_path, monkeypatch):
     launch = 'fake-launch-' + secrets.token_hex(8)
     monkeypatch.setenv(KEY_ENV, 'fake-route-' + secrets.token_hex(8))
-    built = _execute(_minimax_frame(tmp_path, monkeypatch, api_key=launch), monkeypatch)
+    built = _execute(_vendorak_frame(tmp_path, monkeypatch, api_key=launch), monkeypatch)
     assert built['api_key'] == launch
 
 
 @pytest.mark.parametrize('model, block, env, expected', [
-    # opencode-go serves this model only on its Responses API (#141861).
-    ('muse-spark-1.3-contributor', {'provider': 'opencode-go', 'base_url': 'https://opencode.ai/zen/go/v1'},
-     {'OPENCODE_GO_API_KEY': 'fake-opencode-go-key'},
-     {'api_mode': 'codex_responses', 'base_url': 'https://opencode.ai/zen/go/v1'}),
-    # Bedrock stores no base_url: the runtime builds the regional endpoint (#143073).
-    ('eu.amazon.nova-pro-v1:0', {'provider': 'bedrock'}, {'AWS_REGION': 'eu-west-1'},
-     {'api_mode': 'bedrock_converse', 'base_url': 'https://bedrock-runtime.eu-west-1.amazonaws.com'}),
+    # vendorv-go serves this model only on its Responses API (#141861).
+    ('muse-spark-1.3-contributor', {'provider': 'vendorv-go', 'base_url': 'https://vendorv.ai/zen/go/v1'},
+     {'VENDORV_GO_API_KEY': 'fake-vendorv-go-key'},
+     {'api_mode': 'codex_responses', 'base_url': 'https://vendorv.ai/zen/go/v1'}),
+    # Vendorn stores no base_url: the runtime builds the regional endpoint (#143073).
+    ('eu.amazon.nova-pro-v1:0', {'provider': 'vendorn'}, {'AWS_REGION': 'eu-west-1'},
+     {'api_mode': 'vendorn_converse', 'base_url': 'https://vendorn-runtime.eu-west-1.amazonaws.com'}),
 ])
 @pytest.mark.parametrize('api_key', [None, 'fake-launch-key'])
 def test_worker_builds_on_the_routes_resolved_api_mode_and_endpoint(tmp_path, monkeypatch, model, block, env, expected,
@@ -144,10 +144,10 @@ def _routed_frame(tmp_path, monkeypatch, model, block, launch_url=None, api_key=
 
 
 def test_bound_launch_key_builds_without_the_providers_login(tmp_path, monkeypatch):
-    """A supplied Qwen OAuth token is the credential: no Qwen CLI login file is needed."""
+    """A supplied Vendorag OAuth token is the credential: no Vendorag CLI login file is needed."""
     monkeypatch.setenv('HOME', str(tmp_path))
-    url, launch = 'https://portal.qwen.ai/v1', 'fake-qwen-' + secrets.token_hex(8)
-    frame = _routed_frame(tmp_path, monkeypatch, 'qwen3-coder-plus', {'provider': 'qwen-oauth', 'base_url': url},
+    url, launch = 'https://portal.vendorag.ai/v1', 'fake-vendorag-' + secrets.token_hex(8)
+    frame = _routed_frame(tmp_path, monkeypatch, 'vendorag3-coder-plus', {'provider': 'vendorag-oauth', 'base_url': url},
                           launch_url=url, api_key=launch)
     built = _execute(frame, monkeypatch)
     assert built['api_key'] == launch
@@ -157,7 +157,7 @@ def _constructed_agent(frame, monkeypatch):
     from run_agent import AIAgent
     prewarmed = threading.Event()
     prewarmed.set()
-    monkeypatch.setattr('run_agent._openrouter_prewarm_done', prewarmed)
+    monkeypatch.setattr('run_agent._vendorc_prewarm_done', prewarmed)
     made = []
 
     class Recorded(AIAgent):
@@ -171,9 +171,9 @@ def _constructed_agent(frame, monkeypatch):
 
 def test_worker_without_a_configured_mode_keeps_the_agents_gpt5_responses_upgrade(tmp_path, monkeypatch):
     """The resolver's chat_completions is a default, not a choice: the agent still moves GPT-5 on
-    OpenRouter to Responses."""
-    monkeypatch.setenv('OPENROUTER_API_KEY', 'fake-or-' + secrets.token_hex(8))
-    frame = _routed_frame(tmp_path, monkeypatch, 'openai/gpt-5.5', {'provider': 'openrouter'})
+    Vendorc to Responses."""
+    monkeypatch.setenv('VENDORC_API_KEY', 'fake-or-' + secrets.token_hex(8))
+    frame = _routed_frame(tmp_path, monkeypatch, 'openai/gpt-5.5', {'provider': 'vendorc'})
     assert _constructed_agent(frame, monkeypatch).api_mode == 'codex_responses'
 
 
@@ -201,10 +201,10 @@ def test_primary_auth_failure_never_borrows_a_fallback_providers_key(tmp_path, m
 
     def resolve(config, **kwargs):
         calls.append(kwargs)
-        return {'provider': 'openrouter', 'api_key': 'fake-other-provider'}, {'provider': 'openrouter', 'model': 'x'}
+        return {'provider': 'vendorc', 'api_key': 'fake-other-provider'}, {'provider': 'vendorc', 'model': 'x'}
     monkeypatch.setattr('hermes_cli.runtime_provider.resolve_runtime_with_fallback', resolve)
     monkeypatch.setattr('hermes_cli.runtime_provider_custom._resolve_named_custom_runtime', lambda **kw: None)
-    built = _execute(_minimax_frame(tmp_path, monkeypatch), monkeypatch)
+    built = _execute(_vendorak_frame(tmp_path, monkeypatch), monkeypatch)
     assert calls and built['api_key'] is None
 
 
@@ -212,7 +212,7 @@ def _kanban_failures():
     from hermes_cli import kanban_db as kb
     from hermes_cli.auth import AuthError
     from hermes_cli.auth_constants import CODEX_RATE_LIMITED_CODE
-    return [(AuthError('quota', provider='openai-codex', code=CODEX_RATE_LIMITED_CODE), kb.KANBAN_RATE_LIMIT_EXIT_CODE),
+    return [(AuthError('quota', provider='vendorac', code=CODEX_RATE_LIMITED_CODE), kb.KANBAN_RATE_LIMIT_EXIT_CODE),
             (AuthError('relogin', provider='nous', relogin_required=True), kb.KANBAN_TERMINAL_PROVIDER_EXIT_CODE)]
 
 
@@ -224,7 +224,7 @@ def test_keyless_worker_credential_failure_keeps_the_kanban_start_exit(tmp_path,
     from gateway import session_kanban
     from tests.gateway.test_kanban_result_exit import _bound_claim
     path, context = _bound_claim(tmp_path / 'kanban', monkeypatch)
-    frame = _minimax_frame(tmp_path, monkeypatch)
+    frame = _vendorak_frame(tmp_path, monkeypatch)
     frame = {**frame, 'policy': {**frame['policy'], 'kanban_json': json.dumps(context)}}
 
     def resolve(**kwargs):
@@ -239,7 +239,7 @@ def test_keyless_worker_credential_failure_keeps_the_kanban_start_exit(tmp_path,
     assert session_kanban.worker_exit_code(path, context) == expected
 
 
-FALLBACK = {'provider': 'openrouter', 'model': 'fallback-model'}
+FALLBACK = {'provider': 'vendorc', 'model': 'fallback-model'}
 
 
 def _with_turn_chain(frame, chain):
@@ -257,7 +257,7 @@ def _primary_auth_failure(monkeypatch, fallback_ok):
     def resolve(requested=None, **kwargs):
         calls.append(requested)
         if requested == FALLBACK['provider'] and fallback_ok:
-            return {'provider': 'openrouter', 'api_key': 'fake-fallback', 'base_url': 'https://openrouter.ai/api/v1'}
+            return {'provider': 'vendorc', 'api_key': 'fake-fallback', 'base_url': 'https://vendorc.ai/api/v1'}
         raise AuthError('relogin', provider='nous', relogin_required=True)
     monkeypatch.setattr('hermes_cli.runtime_provider_custom._resolve_named_custom_runtime', lambda **kw: None)
     monkeypatch.setattr('hermes_cli.runtime_provider.resolve_runtime_provider', resolve)
@@ -269,7 +269,7 @@ def test_primary_auth_failure_reaches_the_turns_refreshed_fallback_chain(tmp_pat
     against the chain supplied for this turn, so the agent is built (key-less, its own chain switches
     provider, model and key together) instead of a start failure."""
     calls = _primary_auth_failure(monkeypatch, fallback_ok=True)
-    built = _execute(_with_turn_chain(_minimax_frame(tmp_path, monkeypatch), [FALLBACK]), monkeypatch)
+    built = _execute(_with_turn_chain(_vendorak_frame(tmp_path, monkeypatch), [FALLBACK]), monkeypatch)
     assert FALLBACK['provider'] in calls
     assert built['fallback_model'] == [FALLBACK] and built['api_key'] is None
 
@@ -280,7 +280,7 @@ def test_primary_auth_failure_with_an_unusable_turn_chain_keeps_the_kanban_start
     from hermes_cli.auth import AuthError
     from tests.gateway.test_kanban_result_exit import _bound_claim
     path, context = _bound_claim(tmp_path / 'kanban', monkeypatch)
-    frame = _with_turn_chain(_minimax_frame(tmp_path, monkeypatch), [FALLBACK])
+    frame = _with_turn_chain(_vendorak_frame(tmp_path, monkeypatch), [FALLBACK])
     frame = {**frame, 'policy': {**frame['policy'], 'kanban_json': json.dumps(context)}}
     _primary_auth_failure(monkeypatch, fallback_ok=False)
     monkeypatch.setattr(session_kanban, 'bind_worker_context', lambda frame: None)
@@ -292,23 +292,23 @@ def test_primary_auth_failure_with_an_unusable_turn_chain_keeps_the_kanban_start
 
 
 def test_keyless_worker_on_a_fallback_never_sends_its_key_to_the_primary_endpoint(tmp_path, monkeypatch):
-    """Resolution landing on a configured fallback: the real agent's primary (MiniMax, Anthropic
+    """Resolution landing on a configured fallback: the real agent's primary (Vendorak, Vendora
     protocol) client is built without the fallback provider's key. Asserted where the HTTP client
     is constructed; this does not drive a turn through the fallback."""
     fallback_key = 'fake-fallback-' + secrets.token_hex(8)
     monkeypatch.delenv(KEY_ENV, raising=False)
     monkeypatch.setattr('hermes_cli.runtime_provider_custom._resolve_named_custom_runtime', lambda **kw: None)
     monkeypatch.setattr('hermes_cli.runtime_provider.resolve_runtime_with_fallback', lambda config, **kw: (
-        {'provider': 'openrouter', 'api_key': fallback_key, 'base_url': 'https://openrouter.ai/api/v1'},
-        {'provider': 'openrouter', 'model': 'fallback-model'}))
+        {'provider': 'vendorc', 'api_key': fallback_key, 'base_url': 'https://vendorc.ai/api/v1'},
+        {'provider': 'vendorc', 'model': 'fallback-model'}))
     clients = []
 
-    def build_anthropic_client(api_key, base_url=None, timeout=None, **kwargs):
+    def build_vendora_client(api_key, base_url=None, timeout=None, **kwargs):
         clients.append((api_key, base_url))
         return SimpleNamespace()
-    monkeypatch.setattr('agent.anthropic_adapter.build_anthropic_client', build_anthropic_client)
+    monkeypatch.setattr('agent.vendora_adapter.build_vendora_client', build_vendora_client)
     from run_agent import AIAgent
-    built = _execute(_minimax_frame(tmp_path, monkeypatch), monkeypatch, base=AIAgent)
+    built = _execute(_vendorak_frame(tmp_path, monkeypatch), monkeypatch, base=AIAgent)
     primary = [key for key, base_url in clients if base_url == BASE_URL]
     assert primary and fallback_key not in primary
     assert all(fallback_key != key for key, _ in clients)

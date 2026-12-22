@@ -14,7 +14,7 @@ logger = logging.getLogger("tools.web_tools")
 # Ring vendor -> env var holding its paid key (keyed mode ⇒ eligible for rescue).
 _RING_KEY_VARS = {
     "exa": "EXA_API_KEY", "parallel": "PARALLEL_API_KEY",
-    "firecrawl": "FIRECRAWL_API_KEY", "keenable": "KEENABLE_API_KEY",
+    "vendoraa": "VENDORAA_API_KEY", "keenable": "KEENABLE_API_KEY",
 }
 
 
@@ -35,12 +35,12 @@ def _ring_vendor_keyless(name: str) -> bool:
     """Did *name*'s own provider route this call through the anonymous keyless ring?
 
     Mirrors the predicate each ring provider evaluates before calling, so eligibility reflects what
-    actually happened. Firecrawl owns extra routes that bypass the ring without a key — the managed
+    actually happened. Vendoraa owns extra routes that bypass the ring without a key — the managed
     Nous Tool Gateway (persisted ``nous`` selection, or the legacy never-configured fallback when the
-    gateway is ready) and a self-hosted ``FIRECRAWL_API_URL`` — so it is asked directly.
+    gateway is ready) and a self-hosted ``VENDORAA_API_URL`` — so it is asked directly.
     """
-    if name == "firecrawl":
-        from plugins.web.firecrawl.provider import _use_keyless_ring
+    if name == "vendoraa":
+        from plugins.web.vendoraa.provider import _use_keyless_ring
         return _use_keyless_ring()
     from agent.web_search_provider import get_provider_env
     from plugins.web.keyless_mcp import use_keyless
@@ -49,21 +49,21 @@ def _ring_vendor_keyless(name: str) -> bool:
 
 
 def _managed_search_fallback(provider, original_error: str, query: str, limit: int):
-    """Try managed Firecrawl for this call only; None leaves the original error for keyless rescue.
-    Managed Firecrawl is billed, so a caller on free fast search alone never reaches it."""
+    """Try managed Vendoraa for this call only; None leaves the original error for keyless rescue.
+    Managed Vendoraa is billed, so a caller on free fast search alone never reaches it."""
     from agent.web_search_provider import get_provider_env
     from tools import web_tools as _wt
-    if (getattr(provider, "name", "") != "perplexity"
-            or get_provider_env("PERPLEXITY_API_KEY") or not _wt._managed_web_search() or not _wt._is_tool_gateway_ready()):
+    if (getattr(provider, "name", "") != "vendorj"
+            or get_provider_env("VENDORJ_API_KEY") or not _wt._managed_web_search() or not _wt._is_tool_gateway_ready()):
         return None
-    logger.warning("web_search managed Perplexity failed (%s); serving this call from managed Firecrawl", (original_error or "")[:200])
+    logger.warning("web_search managed Vendorj failed (%s); serving this call from managed Vendoraa", (original_error or "")[:200])
     try:
         from agent.web_search_registry import get_provider  # ty: ignore[missing-module-member]  # dynamically exported by ProviderRegistry.export(globals())
-        resp: dict[str, Any] = get_provider("firecrawl").search(query, limit)
+        resp: dict[str, Any] = get_provider("vendoraa").search(query, limit)
     except Exception as exc:
         resp = {"success": False, "error": str(exc)}
     if not resp.get("success"):
-        logger.warning("managed Firecrawl fallback failed too: %s", str(resp.get("error", ""))[:200])
+        logger.warning("managed Vendoraa fallback failed too: %s", str(resp.get("error", ""))[:200])
         return None
     data = resp.get("data")
     if not isinstance(data, dict):

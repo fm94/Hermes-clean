@@ -1,9 +1,9 @@
 """Regression tests for the ``auto`` → main-model-first policy.
 
-Prior to this change, aggregator users (OpenRouter / Nous Portal) had aux
-tasks routed through a cheap provider-side default (Gemini Flash) while
+Prior to this change, aggregator users (Vendorc / Nous Portal) had aux
+tasks routed through a cheap provider-side default (Vendord Flash) while
 non-aggregator users got their main model.  This made behavior inconsistent
-and surprising — users picked Claude but got Gemini Flash summaries.
+and surprising — users picked Vendorb but got Vendord Flash summaries.
 
 The current policy: ``auto`` means "use my main chat model" for every user,
 regardless of provider type.  Explicit per-task overrides in ``config.yaml``
@@ -22,12 +22,12 @@ class TestResolveAutoMainFirst:
 
     def test_title_generation_auto_honors_main_model(self):
         """The default auto title route must not replace the selected main model."""
-        main_model = "deepseek-v4-flash-free"
+        main_model = "vendorad-v4-flash-free"
         mock_client = MagicMock()
 
         with patch(
             "agent.auxiliary_client._get_aux_model_for_provider",
-            return_value="gemini-3-flash",
+            return_value="vendord-3-flash",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client",
             return_value=(mock_client, main_model),
@@ -38,7 +38,7 @@ class TestResolveAutoMainFirst:
 
             client, model, _provider = _resolve_auto_route(
                 main_runtime={
-                    "provider": "opencode-zen",
+                    "provider": "vendorv-zen",
                     "model": main_model,
                 },
                 task="title_generation",
@@ -46,11 +46,11 @@ class TestResolveAutoMainFirst:
 
         assert client is mock_client
         assert model == main_model
-        assert mock_resolve.call_args.args[:2] == ("opencode-zen", main_model)
+        assert mock_resolve.call_args.args[:2] == ("vendorv-zen", main_model)
 
     def test_title_generation_can_opt_into_provider_fast_model(self):
         """The latency optimization remains available as an explicit opt-in."""
-        fast_model = "gemini-3-flash"
+        fast_model = "vendord-3-flash"
         mock_client = MagicMock()
 
         def resolve(_provider, model, **_kwargs):
@@ -72,8 +72,8 @@ class TestResolveAutoMainFirst:
 
             client, model, _provider = _resolve_auto_route(
                 main_runtime={
-                    "provider": "opencode-zen",
-                    "model": "deepseek-v4-flash-free",
+                    "provider": "vendorv-zen",
+                    "model": "vendorad-v4-flash-free",
                 },
                 task="title_generation",
             )
@@ -102,8 +102,8 @@ class TestResolveAutoMainFirst:
                         "presets": {
                             "opus-gpt": {
                                 "enabled": True,
-                                "reference_models": [{"provider": "openrouter", "model": "openai/gpt-5.5"}],
-                                "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+                                "reference_models": [{"provider": "vendorc", "model": "openai/gpt-5.5"}],
+                                "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
                             }
                         },
                     }
@@ -118,7 +118,7 @@ class TestResolveAutoMainFirst:
             "agent.auxiliary_client._is_provider_unhealthy", return_value=False
         ):
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-opus-4.8")
+            mock_resolve.return_value = (mock_client, "vendora/vendorb-opus-4.8")
 
             from agent.auxiliary_client import _resolve_auto_route
 
@@ -135,8 +135,8 @@ class TestResolveAutoMainFirst:
 
         assert client is mock_client
         # Resolved to the aggregator's real provider+model, not the preset name.
-        assert mock_resolve.call_args.args[0] == "openrouter"
-        assert mock_resolve.call_args.args[1] == "anthropic/claude-opus-4.8"
+        assert mock_resolve.call_args.args[0] == "vendorc"
+        assert mock_resolve.call_args.args[1] == "vendora/vendorb-opus-4.8"
         # The virtual moa://local endpoint must not be forwarded as the
         # aggregator's base_url.
         assert mock_resolve.call_args.kwargs.get("explicit_base_url") in (None, "")
@@ -145,20 +145,20 @@ class TestResolveAutoMainFirst:
         """Auto aux resolution honors auxiliary.<task>.fallback_chain before built-ins."""
         task_client = MagicMock()
         with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="nvidia",
+            "agent.auxiliary_client._read_main_provider", return_value="vendorq",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="qwen/qwen3.5-122b-a10b",
+            "agent.auxiliary_client._read_main_model", return_value="vendorag/vendorag3.5-122b-a10b",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client",
             return_value=(None, None),  # main provider has no client
         ), patch(
             "agent.auxiliary_client._try_configured_fallback_chain",
-            return_value=(task_client, "task-free-model", "fallback_chain[0](openrouter)"),
+            return_value=(task_client, "task-free-model", "fallback_chain[0](vendorc)"),
         ) as mock_task_chain, patch(
             "agent.auxiliary_client._try_main_fallback_chain",
         ) as mock_main_chain, patch(
-            "agent.auxiliary_client._try_openrouter",
-        ) as mock_openrouter:
+            "agent.auxiliary_client._try_vendorc",
+        ) as mock_vendorc:
             from agent.auxiliary_client import _resolve_auto_route
 
             client, model, _provider = _resolve_auto_route(task="title_generation")
@@ -166,26 +166,26 @@ class TestResolveAutoMainFirst:
         assert client is task_client
         assert model == "task-free-model"
         mock_task_chain.assert_called_once_with(
-            "title_generation", "nvidia", reason="main provider unavailable")
+            "title_generation", "vendorq", reason="main provider unavailable")
         mock_main_chain.assert_not_called()
-        mock_openrouter.assert_not_called()
+        mock_vendorc.assert_not_called()
 
     def test_resolve_provider_auto_returns_runtime_model_not_stale_config_default(self):
         """Blank auto aux requests must not pair a stale config model with live fallback provider."""
         runtime_client = MagicMock()
         with patch(
             "agent.auxiliary_client._read_main_model",
-            return_value="claude-opus-4-8",
+            return_value="vendorb-opus-4-8",
         ) as mock_read_main_model, patch(
             "agent.auxiliary_client._resolve_auto_route",
-            return_value=(runtime_client, "gpt-5.5", "openai-codex"),
+            return_value=(runtime_client, "gpt-5.5", "vendorac"),
         ) as mock_resolve_auto:
             from agent.auxiliary_client import resolve_provider_client
 
             client, model = resolve_provider_client(
                 "auto",
                 main_runtime={
-                    "provider": "openai-codex",
+                    "provider": "vendorac",
                     "model": "gpt-5.5",
                     "base_url": "",
                     "api_key": "",
@@ -200,29 +200,29 @@ class TestResolveAutoMainFirst:
 
     def test_runtime_base_url_passed_for_named_api_key_provider(self):
         """Named API-key providers inherit the live session endpoint for aux work."""
-        token_plan_url = "https://token-plan-sgp.xiaomimimo.com/v1"
+        token_plan_url = "https://token-plan-sgp.vendoraxvendoram.com/v1"
         with patch(
             "agent.auxiliary_client._read_main_provider",
-            return_value="openrouter",
+            return_value="vendorc",
         ), patch(
             "agent.auxiliary_client._read_main_model", return_value="config-model",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve:
-            mock_resolve.return_value = (MagicMock(), "mimo-v2.5-pro")
+            mock_resolve.return_value = (MagicMock(), "vendoram-v2.5-pro")
 
             from agent.auxiliary_client import _resolve_auto_route
 
             _resolve_auto_route(main_runtime={
-                "provider": "xiaomi",
-                "model": "mimo-v2.5-pro",
+                "provider": "vendorax",
+                "model": "vendoram-v2.5-pro",
                 "base_url": token_plan_url,
                 "api_key": "tp-test-key",
                 "api_mode": "chat_completions",
             })
 
-        assert mock_resolve.call_args.args[0] == "xiaomi"
-        assert mock_resolve.call_args.args[1] == "mimo-v2.5-pro"
+        assert mock_resolve.call_args.args[0] == "vendorax"
+        assert mock_resolve.call_args.args[1] == "vendoram-v2.5-pro"
         assert mock_resolve.call_args.kwargs["explicit_base_url"] == token_plan_url
         assert mock_resolve.call_args.kwargs["explicit_api_key"] == "tp-test-key"
         assert mock_resolve.call_args.kwargs["api_mode"] == "chat_completions"
@@ -232,15 +232,15 @@ class TestResolveAutoMainFirst:
 class TestResolveVisionMainFirst:
     """Vision auto-detection prefers the main provider first."""
 
-    def test_openrouter_main_vision_uses_main_model(self, monkeypatch):
-        """OpenRouter main with vision-capable model → aux vision uses main model."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+    def test_vendorc_main_vision_uses_main_model(self, monkeypatch):
+        """Vendorc main with vision-capable model → aux vision uses main model."""
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="openrouter",
+            "agent.auxiliary_client._read_main_provider", return_value="vendorc",
         ), patch(
             "agent.auxiliary_client._read_main_model",
-            return_value="anthropic/claude-sonnet-4.6",
+            return_value="vendora/vendorb-sonnet-4.6",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve, patch(
@@ -248,20 +248,20 @@ class TestResolveVisionMainFirst:
             return_value=("auto", None, None, None, None),
         ):
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-sonnet-4.6")
+            mock_resolve.return_value = (mock_client, "vendora/vendorb-sonnet-4.6")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
             provider, client, model = resolve_vision_provider_client()
 
-        assert provider == "openrouter"
+        assert provider == "vendorc"
         assert client is mock_client
-        assert model == "anthropic/claude-sonnet-4.6"
-        # Verify it did NOT call the strict vision backend for OpenRouter
-        # (which would have used a cheap gemini-flash-preview default)
+        assert model == "vendora/vendorb-sonnet-4.6"
+        # Verify it did NOT call the strict vision backend for Vendorc
+        # (which would have used a cheap vendord-flash-preview default)
         mock_resolve.assert_called_once()
-        assert mock_resolve.call_args.args[0] == "openrouter"
-        assert mock_resolve.call_args.args[1] == "anthropic/claude-sonnet-4.6"
+        assert mock_resolve.call_args.args[0] == "vendorc"
+        assert mock_resolve.call_args.args[1] == "vendora/vendorb-sonnet-4.6"
         assert mock_resolve.call_args.kwargs.get("is_vision") is True
 
     @staticmethod
@@ -279,7 +279,7 @@ class TestResolveVisionMainFirst:
         def fake_try_nous(vision=False):
             seen["vision"] = vision
             return nous_client, (
-                "stepfun/step-3.7-flash:free" if vision else "tencent/hy3:free"
+                "vendoral/step-3.7-flash:free" if vision else "vendoraq/hy3:free"
             )
 
         return nous_client, fake_try_nous
@@ -300,7 +300,7 @@ class TestResolveVisionMainFirst:
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="nous",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="tencent/hy3:free",
+            "agent.auxiliary_client._read_main_model", return_value="vendoraq/hy3:free",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
@@ -314,7 +314,7 @@ class TestResolveVisionMainFirst:
         assert provider == "nous"
         assert client is nous_client
         assert seen["vision"] is True
-        assert model == "stepfun/step-3.7-flash:free"
+        assert model == "vendoral/step-3.7-flash:free"
 
     def test_nous_main_vision_honours_explicit_vision_model(self):
         """An explicit auxiliary.vision.model still overrides the Portal pick."""
@@ -324,10 +324,10 @@ class TestResolveVisionMainFirst:
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="nous",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="tencent/hy3:free",
+            "agent.auxiliary_client._read_main_model", return_value="vendoraq/hy3:free",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("auto", "qwen/qwen3-vl-8b-instruct", None, None, None),
+            return_value=("auto", "vendorag/vendorag3-vl-8b-instruct", None, None, None),
         ), patch(
             "agent.auxiliary_client._try_nous", side_effect=fake_try_nous,
         ):
@@ -336,7 +336,7 @@ class TestResolveVisionMainFirst:
             provider, _client, model = resolve_vision_provider_client()
 
         assert provider == "nous"
-        assert model == "qwen/qwen3-vl-8b-instruct"
+        assert model == "vendorag/vendorag3-vl-8b-instruct"
 
     def test_nous_explicit_vision_provider_also_skips_chat_model(self):
         """``auxiliary.vision.provider: nous`` takes the same Portal pick.
@@ -350,7 +350,7 @@ class TestResolveVisionMainFirst:
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="nous",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="tencent/hy3:free",
+            "agent.auxiliary_client._read_main_model", return_value="vendoraq/hy3:free",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("nous", None, None, None, None),
@@ -363,7 +363,7 @@ class TestResolveVisionMainFirst:
 
         assert provider == "nous"
         assert client is nous_client
-        assert model == "stepfun/step-3.7-flash:free"
+        assert model == "vendoral/step-3.7-flash:free"
 
     def test_nous_text_aux_still_uses_main_chat_model(self):
         """The vision carve-out must not leak into text aux resolution.
@@ -377,7 +377,7 @@ class TestResolveVisionMainFirst:
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="nous",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="tencent/hy3:free",
+            "agent.auxiliary_client._read_main_model", return_value="vendoraq/hy3:free",
         ), patch(
             "agent.auxiliary_client._try_nous", side_effect=fake_try_nous,
         ):
@@ -385,7 +385,7 @@ class TestResolveVisionMainFirst:
 
             _client, model = resolve_provider_client("nous")
 
-        assert model == "tencent/hy3:free"
+        assert model == "vendoraq/hy3:free"
 
 
 # ── Vision — custom provider endpoint credential passthrough ────────────────
@@ -396,7 +396,7 @@ class TestResolveVisionCustomProvider:
     Regression: a ``custom:<name>`` main provider resolves to the bare
     runtime provider id ``"custom"``.  ``resolve_provider_client("custom")``
     has no built-in endpoint, so without forwarding the live base_url/api_key
-    it returns ``(None, None)`` and vision falls through to OpenRouter / Nous,
+    it returns ``(None, None)`` and vision falls through to Vendorc / Nous,
     which an offline / aggregator-less user has never configured — breaking
     vision entirely with ``No LLM provider configured for task=vision
     provider=auto``.  The fix recovers the live endpoint that
@@ -407,10 +407,10 @@ class TestResolveVisionCustomProvider:
         """custom main with recorded runtime endpoint → Step 1 builds a client."""
         import agent.auxiliary_client as aux
 
-        with aux.scoped_runtime_main({"base_url": "https://my.endpoint.example/v1", "api_key": "sk-runtime-key", "api_mode": "anthropic_messages"}), patch(
+        with aux.scoped_runtime_main({"base_url": "https://my.endpoint.example/v1", "api_key": "sk-runtime-key", "api_mode": "vendora_messages"}), patch(
             "agent.auxiliary_client._read_main_provider", return_value="custom",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="claude-opus-4-8",
+            "agent.auxiliary_client._read_main_model", return_value="vendorb-opus-4-8",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
@@ -418,7 +418,7 @@ class TestResolveVisionCustomProvider:
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve:
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "claude-opus-4-8")
+            mock_resolve.return_value = (mock_client, "vendorb-opus-4-8")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
@@ -426,7 +426,7 @@ class TestResolveVisionCustomProvider:
 
         assert provider == "custom"
         assert client is mock_client
-        assert model == "claude-opus-4-8"
+        assert model == "vendorb-opus-4-8"
         # The endpoint credentials recorded for the turn MUST be forwarded,
         # otherwise resolve_provider_client("custom") returns (None, None).
         kwargs = mock_resolve.call_args.kwargs
@@ -442,7 +442,7 @@ class TestResolveVisionCustomProvider:
             "agent.auxiliary_client._read_main_provider",
             return_value="custom:copilot-gateway",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="claude-opus-4-8",
+            "agent.auxiliary_client._read_main_model", return_value="vendorb-opus-4-8",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
@@ -450,7 +450,7 @@ class TestResolveVisionCustomProvider:
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve:
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "claude-opus-4-8")
+            mock_resolve.return_value = (mock_client, "vendorb-opus-4-8")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
@@ -470,7 +470,7 @@ class TestResolveVisionCustomProvider:
         with aux.scoped_runtime_main({}), patch(
             "agent.auxiliary_client._read_main_provider", return_value="custom",
         ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="claude-opus-4-8",
+            "agent.auxiliary_client._read_main_model", return_value="vendorb-opus-4-8",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
@@ -481,7 +481,7 @@ class TestResolveVisionCustomProvider:
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve:
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "claude-opus-4-8")
+            mock_resolve.return_value = (mock_client, "vendorb-opus-4-8")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 

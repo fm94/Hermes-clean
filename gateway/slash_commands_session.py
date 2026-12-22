@@ -73,7 +73,7 @@ def _private_topic_lanes_of_one_chat(current, origin) -> bool:
 
 def _same_dm_origin(current, origin) -> bool:
     """DM-key match: an equal non-empty chat_id IS the DM key. build_session_key falls back to the
-    participant (``user_id_alt or user_id`` — Signal/Feishu key on alt) only without a chat_id;
+    participant (``user_id_alt or user_id`` — Signal/Vendorbd key on alt) only without a chat_id;
     mirror that and fail closed on a missing/different participant."""
     if _sattr(current, "chat_id"):
         return True
@@ -531,7 +531,7 @@ class GatewaySessionCommandsMixin:
         """Whether a persisted (inactive) session *row* provably belongs to *source*'s session key.
         Rows once stored only source + user_id, so the persisted chat/thread origin is compared too
         and legacy NULL rows fail closed.  The table has no user_id_alt column, so an alt-keyed
-        (Signal/Feishu) caller is never proven by user_id alone (CWE-639)."""
+        (Signal/Vendorbd) caller is never proven by user_id alone (CWE-639)."""
         caller_src = source.platform.value if source.platform else None
         row_src = row.get("source")
         caller_uid = _sattr(source, "user_id")

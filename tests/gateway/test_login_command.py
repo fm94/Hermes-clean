@@ -456,9 +456,9 @@ async def test_the_sweep_leaves_sessions_on_other_models_alone(monkeypatch):
     runner = _runner(monkeypatch)
     runner._agent_cache = {
         "k1": (SimpleNamespace(provider="nous", model=anon_auth.GUEST_MODEL), "signature"),
-        "k2": (SimpleNamespace(provider="openrouter", model="openrouter/x"), "signature"),
+        "k2": (SimpleNamespace(provider="vendorc", model="vendorc/x"), "signature"),
     }
-    runner._session_model_overrides["k2"] = {"model": "openrouter/x"}
+    runner._session_model_overrides["k2"] = {"model": "vendorc/x"}
 
     await runner._render_login_state(
         SimpleNamespace(source=_source(), attempt_id="attempt"),
@@ -466,7 +466,7 @@ async def test_the_sweep_leaves_sessions_on_other_models_alone(monkeypatch):
     )
 
     assert runner._evict_cached_agent.call_args_list == [call("k1")]
-    assert runner._session_model_overrides["k2"] == {"model": "openrouter/x"}
+    assert runner._session_model_overrides["k2"] == {"model": "vendorc/x"}
     runner.async_session_store.set_model_override.assert_not_awaited()
 
 

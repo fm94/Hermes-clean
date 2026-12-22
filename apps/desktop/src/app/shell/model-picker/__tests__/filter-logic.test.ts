@@ -19,7 +19,7 @@ import {
 
 const providers: ModelOptionProvider[] = [
   { models: ['zeta', 'alpha', 'alpha-fast', 'beta'], name: 'Google', slug: 'google' },
-  { models: ['delta', 'gamma'], name: 'OpenRouter', slug: 'openrouter' }
+  { models: ['delta', 'gamma'], name: 'Vendorc', slug: 'vendorc' }
 ]
 
 const copy = modelPickerCopy('en')
@@ -41,10 +41,10 @@ describe('model picker filter state', () => {
     const result = applyModelPickerFilters({
       favoriteKeys: [],
       providers,
-      state: { ...DEFAULT_MODEL_PICKER_FILTER_STATE, providerId: 'openrouter' }
+      state: { ...DEFAULT_MODEL_PICKER_FILTER_STATE, providerId: 'vendorc' }
     })
 
-    expect(result.map(provider => provider.slug)).toEqual(['openrouter'])
+    expect(result.map(provider => provider.slug)).toEqual(['vendorc'])
     expect(result[0].models).toEqual(['delta', 'gamma'])
     // The source provider object is never mutated.
     expect(providers[1].models).toEqual(['delta', 'gamma'])
@@ -157,9 +157,9 @@ describe('model picker filter state', () => {
 
   it('capitalizes bare lowercase custom provider names without changing other labels', () => {
     expect(providerDisplayName('custom')).toBe('Custom')
-    expect(providerDisplayName('Anthropic')).toBe('Anthropic')
+    expect(providerDisplayName('Vendora')).toBe('Vendora')
     expect(providerDisplayName('Custom endpoint')).toBe('Custom endpoint')
-    expect(providerDisplayName('xAI')).toBe('xAI')
+    expect(providerDisplayName('vendorf')).toBe('vendorf')
     expect(
       describeProviderFilter(
         { ...DEFAULT_MODEL_PICKER_FILTER_STATE, providerId: 'custom' },

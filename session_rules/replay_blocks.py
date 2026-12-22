@@ -8,11 +8,11 @@ from typing import Any, Optional
 # Ordered provider replay sidecars the native converters send INSTEAD of ``content``:
 # key -> (is a text block, build a text block, is a tool block).
 ORDERED_REPLAY_SIDECARS = {
-    "anthropic_content_blocks": (
+    "vendora_content_blocks": (
         lambda b: b.get("type") == "text", lambda text: {"type": "text", "text": text},
         lambda b: b.get("type") == "tool_use",
     ),
-    "bedrock_content_blocks": (
+    "vendorn_content_blocks": (
         lambda b: "text" in b, lambda text: {"text": text}, lambda b: "toolUse" in b,
     ),
 }

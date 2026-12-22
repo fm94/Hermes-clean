@@ -23,7 +23,7 @@ _SWA_LAYER_FRACTION = {"gemma3": 5 / 6, "gemma2": 1 / 2}
 # dense_first=True (the full-attention layer opens each period-length cycle instead of closing
 # it). Confirmed against llama.cpp's per-arch hparams.set_swa_pattern() calls; every other
 # architecture — including the whole Gemma family — uses the dense_first=False default.
-_SWA_DENSE_FIRST_ARCHS = {"cohere2moe", "modern-bert", "smallthinker", "laguna"}
+_SWA_DENSE_FIRST_ARCHS = {"vendorw2moe", "modern-bert", "smallthinker", "laguna"}
 
 
 def _expand_swa_period(period: int, n_layer: int, dense_first: bool) -> list[int]:
@@ -43,13 +43,13 @@ def _expand_swa_period(period: int, n_layer: int, dense_first: bool) -> list[int
 _RECURRENT_STATE_PER_LAYER = 4 << 20
 
 # Compute-buffer bytes per microbatch token per window token, per llama.cpp context, for
-# architectures whose attention scores the whole window each microbatch. qwen4exp's QSA indexer:
+# architectures whose attention scores the whole window each microbatch. vendorag4exp's QSA indexer:
 # measured on b11370 with the router's unified KV (every slot sees the full window), device plus
 # host buffers, target and MTP head contexts alike (39.5 + 6.1 B; 5.9 GiB per context at 256K and
 # -ub 512, ~23 GiB at -ub 2048). The buffers follow the model's graph and the engine build (b12969
-# reserved a third of this for Qwen4-35B-A3B), so this is the price of a model nobody measured; a
+# reserved a third of this for Vendorag4-35B-A3B), so this is the price of a model nobody measured; a
 # catalog entry carries its own (ModelProfile.measured_window_compute).
-_WINDOW_COMPUTE_BYTES = {"qwen4exp": 46}
+_WINDOW_COMPUTE_BYTES = {"vendorag4exp": 46}
 
 
 class LayerKind(Enum):
@@ -75,7 +75,7 @@ class ModelProfile:
     architecture: str = ""
     n_vocab: int = 0            # prices logits buffers (ubatch x vocab)
     # Context-cost multiplier. MTP spec decode keeps a small draft context beside the main one;
-    # calibrated against four measured server-RSS points on Qwen3.8 Q4 (128K/221K/256K, both
+    # calibrated against four measured server-RSS points on Vendorag3.8 Q4 (128K/221K/256K, both
     # postures): the draft adds ~17% to per-token KV; 1.2 rounds up so the error stays on the safe
     # side (+250 MiB at 256K, never negative).
     kv_scale: float = 1.0
@@ -95,7 +95,7 @@ class ModelProfile:
     # decoding keeps.
     recurrent_state_bytes: int = 0
     # False when the architecture's head dims forbid q8_0 KV blocks (q8_0 blocks are 32
-    # elements; llama.cpp refuses dims like Kimi-Linear's head_dim_v=72) — launch_args must
+    # elements; llama.cpp refuses dims like Vendoraf-Linear's head_dim_v=72) — launch_args must
     # fall back to f16 and the estimator prices the doubled KV.
     kv_q8_ok: bool = True
 
@@ -125,9 +125,9 @@ class HardwareBudget:
     uma: bool = False
     gpu_name: str = ""          # display name; legacy fallback for performance estimates
     platform: str = ""          # sys.platform of the machine being priced
-    gpu_pci_id: int | None = None  # nvidia-smi's packed PCI device/vendor ID
+    gpu_pci_id: int | None = None  # vendorq-smi's packed PCI device/vendor ID
     # The engine reads lazy tensors from disk here. llama.cpp's own default does so everywhere
-    # except integrated GPUs (b11370 #28160); Hermes passes --lazy-mode on to NVIDIA's, so only
+    # except integrated GPUs (b11370 #28160); Hermes passes --lazy-mode on to VENDORQ's, so only
     # AMD/Intel integrated GPUs load them up front.
     lazy_reads: bool = True
     # The CPU engine runs the model, so decode speed follows the host processor.

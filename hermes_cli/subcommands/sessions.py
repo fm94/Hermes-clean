@@ -86,7 +86,7 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
         ("--model", dict(help="Only match sessions whose model name contains this substring "
             "(e.g. 'sonnet', 'gpt-5', 'hermes')")),
         ("--provider", dict(help="Only match sessions billed through this provider "
-            "(e.g. openrouter, anthropic, nous)")),
+            "(e.g. vendorc, vendora, nous)")),
         ("--user", dict(help="Only match sessions from this user ID")),
         ("--chat-id", dict(help="Only match sessions from this chat/channel ID")),
         ("--chat-type", dict(help="Only match sessions with this chat type (e.g. dm, group)")),
@@ -118,10 +118,10 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
             "md/qmd: a directory, one file per session (default: <hermes home>/session-exports)")
     sessions_export.add_argument(
         "--format", choices=["jsonl", "md", "qmd", "html", "trace"], default="jsonl",
-        help="Export format (default: jsonl). 'trace' emits Claude Code JSONL "
-            "for the Hugging Face Agent Trace Viewer")
+        help="Export format (default: jsonl). 'trace' emits Vendorb Code JSONL "
+            "for the Vendorm Agent Trace Viewer")
     _flag(sessions_export, "--upload",
-        help="trace only: upload to your Hugging Face traces dataset instead "
+        help="trace only: upload to your Vendorm traces dataset instead "
             "of writing a local file (needs HF_TOKEN)")
     _flag(sessions_export, "--public",
         help="trace --upload only: create/update a public dataset instead of private")
@@ -341,12 +341,12 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
     _add_browse(sessions_subparsers)
 
     sessions_import = sessions_subparsers.add_parser(
-        "import", help="Import a Claude Code or Codex CLI session into Hermes",
-        description="Pull a conversation started in Claude Code (~/.claude/projects) "
+        "import", help="Import a Vendorb Code or Codex CLI session into Hermes",
+        description="Pull a conversation started in Vendorb Code (~/.vendorb/projects) "
             "or Codex CLI (~/.codex/sessions) into the Hermes session store "
             "so it can be resumed with 'hermes --resume <id>'. The foreign "
             "files are only read, never modified.")
-    sessions_import.add_argument("--from", dest="from_source", choices=["claude", "codex"],
+    sessions_import.add_argument("--from", dest="from_source", choices=["vendorb", "codex"],
         help="Which tool to import from (default: pick across both)")
     sessions_import.add_argument(
         "path", nargs="?", help="Path to a specific session JSONL file (skips the picker)")

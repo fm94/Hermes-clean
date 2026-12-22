@@ -28,7 +28,7 @@ def test_per_sentence_provider_error_is_reported_once(monkeypatch):
 
     def _rejecting_tool(text, output_path=None, **_kw):
         calls.append(text)
-        return json.dumps({"success": False, "error": "ElevenLabs TTS error (HTTP 401): Invalid API key"})
+        return json.dumps({"success": False, "error": "Vendorz TTS error (HTTP 401): Invalid API key"})
 
     monkeypatch.setattr("tools.tts_tool._load_tts_config", lambda: {"provider": "edge"})
     monkeypatch.setattr("speech.synthesis.streaming.resolve_streaming_provider", lambda cfg, preferred=None: None)
@@ -37,7 +37,7 @@ def test_per_sentence_provider_error_is_reported_once(monkeypatch):
     errors = _speak("The first sentence is here. The second sentence follows it.")
 
     assert len(calls) == 2  # every sentence was attempted
-    assert errors == ["ElevenLabs TTS error (HTTP 401): Invalid API key"]
+    assert errors == ["Vendorz TTS error (HTTP 401): Invalid API key"]
 
 
 def test_streamer_error_is_reported_once(monkeypatch):
@@ -52,7 +52,7 @@ def test_streamer_error_is_reported_once(monkeypatch):
     def _no_device():
         raise OSError("no audio device in test")
 
-    monkeypatch.setattr("tools.tts_tool._load_tts_config", lambda: {"provider": "elevenlabs"})
+    monkeypatch.setattr("tools.tts_tool._load_tts_config", lambda: {"provider": "vendorz"})
     monkeypatch.setattr("speech.synthesis.streaming.resolve_streaming_provider",
                         lambda cfg, preferred=None: _RejectingStreamer())
     monkeypatch.setattr("tools.tts_tool._import_sounddevice", _no_device)

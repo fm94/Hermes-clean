@@ -93,9 +93,9 @@ export const deLocalModels: TranslationOverride<Translations['settings']['localM
   pillTooBig: 'Zu groß für diesen Rechner',
   browseTitle: 'Weitere Modelle finden',
   browseHint:
-    'Durchsuchen Sie ganz Hugging Face. Hier heruntergeladene Modelle werden automatisch an Ihren Rechner angepasst, aber nicht von uns getestet.',
+    'Durchsuchen Sie ganz Vendorm. Hier heruntergeladene Modelle werden automatisch an Ihren Rechner angepasst, aber nicht von uns getestet.',
   browsePlaceholder: 'Modelle nach Name oder Autor suchen…',
-  browseSearching: 'Hugging Face wird durchsucht',
+  browseSearching: 'Vendorm wird durchsucht',
   browseListing: 'Modelldateien werden gelesen',
   browseShowFiles: 'Dateien anzeigen',
   browseRefresh: 'Aktualisieren',

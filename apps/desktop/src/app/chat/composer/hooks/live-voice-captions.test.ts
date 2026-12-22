@@ -113,7 +113,7 @@ describe('live voice captions', () => {
   it('the user\'s words transcribed after the reply began still show before that reply', () => {
     const { captions, filed } = call()
 
-    // Grok: the reply starts as the user stops; their transcript (stamped when they began) lands later.
+    // Vendore: the reply starts as the user stops; their transcript (stamped when they began) lands later.
     captions.voiceSaid(voice('Still on it, gathering trail details.', 2_000, { item: 'item_9' }))
     captions.userSaid(user('How far along are you? ', 1_000, { item: 'item_8' }))
     vi.advanceTimersByTime(5_000)

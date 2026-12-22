@@ -108,9 +108,9 @@ _TRIGGER_EVERYTHING = {
                  "singularity_image": f"docker://{_LEGACY_IMAGE}", "vercel_runtime": "node24"},
     "security": {"tirith_enabled": True, "tirith_path": "x"},
     "browser": {"backend": "x", "extension_control": True},
-    "platforms": {"dingtalk": {"enabled": True}},
-    "moa": {"presets": {"p": {"reference_models": [{"provider": "openai-codex", "model": "gpt-5.5"}],
-                              "aggregator": {"provider": "openrouter", "model": "m"}}}},
+    "platforms": {"vendorbc": {"enabled": True}},
+    "moa": {"presets": {"p": {"reference_models": [{"provider": "vendorac", "model": "gpt-5.5"}],
+                              "aggregator": {"provider": "vendorc", "model": "m"}}}},
     "voice": {"gpt_live": {"model": "gpt-live-1"}},
     "lsp": {"enabled": True, "install_strategy": "auto"},
 }

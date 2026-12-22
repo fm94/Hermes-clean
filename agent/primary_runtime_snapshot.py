@@ -38,11 +38,11 @@ def _snapshot_primary_runtime(agent):
         "compressor_context_length": _cc.context_length,
         "compressor_threshold_tokens": _cc.threshold_tokens,
     }
-    if agent.api_mode == "anthropic_messages":
+    if agent.api_mode == "vendora_messages":
         agent._primary_runtime.update({
-            "anthropic_api_key": agent._anthropic_api_key,
-            "anthropic_base_url": agent._anthropic_base_url,
-            "is_anthropic_oauth": agent._is_anthropic_oauth,
+            "vendora_api_key": agent._vendora_api_key,
+            "vendora_base_url": agent._vendora_base_url,
+            "is_vendora_oauth": agent._is_vendora_oauth,
         })
 
 
@@ -92,10 +92,10 @@ def _build_primary_runtime_snapshot(agent, api_mode) -> dict[str, Any]:
         "compressor_api_mode": getattr(cc, "api_mode", agent.api_mode),
         "compressor_threshold_tokens": cc.threshold_tokens if cc else 0,
     }
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         rt.update({
-            "anthropic_api_key": agent._anthropic_api_key,
-            "anthropic_base_url": agent._anthropic_base_url,
-            "is_anthropic_oauth": agent._is_anthropic_oauth,
+            "vendora_api_key": agent._vendora_api_key,
+            "vendora_base_url": agent._vendora_base_url,
+            "is_vendora_oauth": agent._is_vendora_oauth,
         })
     return rt

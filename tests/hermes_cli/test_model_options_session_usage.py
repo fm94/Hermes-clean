@@ -11,7 +11,7 @@ from agent import account_usage, account_usage_cache as cache
 from hermes_cli.inventory import _apply_usage
 from tui_gateway.methods_complete_helpers import _model_picker_context
 
-NATIVE = "https://openrouter.ai/api/v1"
+NATIVE = "https://vendorc.ai/api/v1"
 MIRROR = "https://mirror.invalid/api/v1"
 A, B = "sk-or-v1-synthetic-A", "sk-or-v1-synthetic-B"
 
@@ -21,7 +21,7 @@ def calls(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
     monkeypatch.setenv("OPENAI_API_KEY", A)
-    for name in ("OPENAI_BASE_URL", "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL"):
+    for name in ("OPENAI_BASE_URL", "VENDORC_API_KEY", "VENDORC_BASE_URL", "CUSTOM_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     seen = []
 
@@ -41,8 +41,8 @@ def calls(monkeypatch, tmp_path):
 def bound_mirror(calls, tmp_path, request):
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    provider = getattr(request, "param", "openrouter")
-    (home / "auth.json").write_text(json.dumps({"credential_pool": {"openrouter": [{
+    provider = getattr(request, "param", "vendorc")
+    (home / "auth.json").write_text(json.dumps({"credential_pool": {"vendorc": [{
         "id": "b", "source": "manual:api_key", "auth_type": "api_key", "priority": 0,
         "label": "secondary", "access_token": B, "base_url": NATIVE}]}}))
     (home / "config.yaml").write_text(json.dumps({
@@ -58,7 +58,7 @@ def join():
             assert not worker.is_alive()
 
 
-def row(key, url, provider="openrouter"):
+def row(key, url, provider="vendorc"):
     ctx = _model_picker_context(SimpleNamespace(provider=provider, model="m", api_key=key, base_url=url))
     result = {"slug": provider, "authenticated": True}
     _apply_usage([result], context=ctx)
@@ -97,26 +97,26 @@ def test_late_mirror_completion_and_429_cannot_replace_or_bench_native(calls, mo
     assert not row(B, MIRROR)
     try:
         assert started.wait(5)
-        assert account_usage.fetch_account_usage("openrouter", base_url=NATIVE, api_key=B)
+        assert account_usage.fetch_account_usage("vendorc", base_url=NATIVE, api_key=B)
     finally:
         release.set()
         join()
-    cache.note_rate_limited("openrouter", 600, identity_id=cache._token_identity("openrouter", B), base_url=MIRROR)
+    cache.note_rate_limited("vendorc", 600, identity_id=cache._token_identity("vendorc", B), base_url=MIRROR)
     assert row(B, MIRROR)["last_known"]["windows"][0]["used_percent"] == pytest.approx(55)
     assert row(B, NATIVE)["windows"][0]["used_percent"] == pytest.approx(23)
 
 
 @pytest.mark.parametrize("key,url", [(None, NATIVE), (lambda: B, NATIVE), (B, ""), (B, "https://u:p@mirror.invalid")])
 def test_unproven_session_never_inherits_ambient_or_calls_a_token_source(calls, key, url):
-    assert account_usage.fetch_account_usage("openrouter", base_url=NATIVE, api_key=A)
+    assert account_usage.fetch_account_usage("vendorc", base_url=NATIVE, api_key=A)
     calls.clear()
     assert not row(key, url)
     join()
     assert not calls
 
 
-@pytest.mark.parametrize("bound_mirror", ["openai-codex"], indirect=True)
-def test_codex_and_anthropic_explicit_routes_never_use_an_ambient_login(calls, monkeypatch, bound_mirror):
+@pytest.mark.parametrize("bound_mirror", ["vendorac"], indirect=True)
+def test_codex_and_vendora_explicit_routes_never_use_an_ambient_login(calls, monkeypatch, bound_mirror):
     seen = []
 
     def get(url, headers, **kwargs):
@@ -124,18 +124,18 @@ def test_codex_and_anthropic_explicit_routes_never_use_an_ambient_login(calls, m
         return {"rate_limit": {"primary_window": {"used_percent": 48, "limit_window_seconds": 18000}}}
 
     monkeypatch.setattr(account_usage, "_get_json", get)
-    assert not row(B, MIRROR, "openai-codex")
+    assert not row(B, MIRROR, "vendorac")
     join()
-    assert row(B, MIRROR, "openai-codex")["windows"][0]["used_percent"] == 48
+    assert row(B, MIRROR, "vendorac")["windows"][0]["used_percent"] == 48
     assert seen == [(MIRROR + "/api/codex/usage", "B")]
-    monkeypatch.setattr(account_usage, "_get_anthropic_usage_payload", lambda token: seen.append(token[-1:]) or {
+    monkeypatch.setattr(account_usage, "_get_vendora_usage_payload", lambda token: seen.append(token[-1:]) or {
         "five_hour": {"utilization": 0.23}})
     oauth = "sk-ant-oat01-synthetic-B"
-    assert not row(oauth, MIRROR, "anthropic")
-    assert not row("sk-ant-api03-test", "https://api.anthropic.com", "anthropic")
-    assert not row(oauth, "https://api.anthropic.com", "anthropic")
+    assert not row(oauth, MIRROR, "vendora")
+    assert not row("sk-ant-api03-test", "https://api.vendora.com", "vendora")
+    assert not row(oauth, "https://api.vendora.com", "vendora")
     join()
-    assert row(oauth, "https://api.anthropic.com", "anthropic")["windows"][0]["used_percent"] == 23
+    assert row(oauth, "https://api.vendora.com", "vendora")["windows"][0]["used_percent"] == 23
     assert seen[1:] == ["B"]
 
 
@@ -160,7 +160,7 @@ async def test_canonical_session_options_use_retained_route_not_profile(calls, m
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
     (home / ".env").write_text(f"OPENAI_API_KEY={A}\n")
-    agent = SimpleNamespace(provider="openrouter", model="openai/gpt-4o", api_key=B, base_url=MIRROR)
+    agent = SimpleNamespace(provider="vendorc", model="openai/gpt-4o", api_key=B, base_url=MIRROR)
     owner = SimpleNamespace(profile_id=str(home), agent=lambda _: agent, runner=None,
                             sessions={"s": SimpleNamespace(source=None)}, authorize=lambda *args: None)
     actor = SimpleNamespace(profile_id=str(home), capabilities={"session:read"})
@@ -172,7 +172,7 @@ async def test_canonical_session_options_use_retained_route_not_profile(calls, m
         result = await session_config.model_options(connection, ref, {"session_id": "s", "explicit_only": True})
         join()
     assert calls == [(MIRROR, B, "credits"), (MIRROR, B, "key")]
-    active = next(provider for provider in result["providers"] if provider["slug"] == "openrouter")
+    active = next(provider for provider in result["providers"] if provider["slug"] == "vendorc")
     assert active["usage"]["windows"][0]["used_percent"] == pytest.approx(55)
     assert not any(secret in json.dumps(result) for secret in (A, B))
     assert MIRROR not in json.dumps(active["usage"])
@@ -189,7 +189,7 @@ def test_retained_session_preserves_multi_account_picker_without_aggregate(calls
     home.mkdir(exist_ok=True)
     rows = [{"id": label, "label": label, "source": "manual", "auth_type": "api_key", "priority": i,
              "access_token": key, "base_url": NATIVE} for i, (label, key) in enumerate((("one", A), ("two", B)))]
-    (home / "auth.json").write_text(json.dumps({"credential_pool": {"openrouter": rows}}))
+    (home / "auth.json").write_text(json.dumps({"credential_pool": {"vendorc": rows}}))
     row(B, NATIVE)
     join()
     usage = row(B, NATIVE)
@@ -197,7 +197,7 @@ def test_retained_session_preserves_multi_account_picker_without_aggregate(calls
     assert {account["label"] for account in usage["accounts"]} == {"one", "two"}
     assert sorted(account["windows"][0]["used_percent"] for account in usage["accounts"]) == pytest.approx([23, 92])
 
-@pytest.mark.parametrize("provider", ["openrouter", "openai-codex"])
+@pytest.mark.parametrize("provider", ["vendorc", "vendorac"])
 def test_inherited_credential_is_not_a_destination_binding(provider, calls, bound_mirror):
     assert not row(A, MIRROR, provider)
     join()
@@ -207,7 +207,7 @@ def test_inherited_credential_is_not_a_destination_binding(provider, calls, boun
     assert not ctx.session_route.proven()
 
 
-@pytest.mark.parametrize("bound_mirror", ["openai-codex"], indirect=True)
+@pytest.mark.parametrize("bound_mirror", ["vendorac"], indirect=True)
 def test_codex_aliases_share_one_cooldown(calls, bound_mirror, monkeypatch):
     def limited(url, headers, **kwargs):
         calls.append(url)
@@ -216,16 +216,16 @@ def test_codex_aliases_share_one_cooldown(calls, bound_mirror, monkeypatch):
 
     monkeypatch.setattr(account_usage, "_get_json", limited)
     for url in (MIRROR, MIRROR + "/codex"):
-        assert not row(B, url, "openai-codex")
+        assert not row(B, url, "vendorac")
         join()
     assert calls == [MIRROR + "/api/codex/usage"]
-    assert cache._key("openai-codex", "same", MIRROR) == cache._key("openai-codex", "same", MIRROR + "/codex")
+    assert cache._key("vendorac", "same", MIRROR) == cache._key("vendorac", "same", MIRROR + "/codex")
 
 @pytest.mark.parametrize("pooled", [False, True])
 def test_ambient_override_never_redirects_an_unbound_login(calls, tmp_path, monkeypatch, pooled):
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    slug = "openai-codex"
+    slug = "vendorac"
     state = {"providers": {slug: {"tokens": {"access_token": A, "refresh_token": "fixture"}}}}
     if pooled:
         state = {"credential_pool": {slug: [{"id": "m", "auth_type": "oauth", "source": "manual:device_code",
@@ -245,7 +245,7 @@ def test_declared_mirror_key_is_bound_only_to_its_endpoint(calls, tmp_path, monk
     home.mkdir(exist_ok=True)
     monkeypatch.setenv("TEST_MIRROR_SECRET", B)
     mirror = {"base_url": MIRROR, field: "TEST_MIRROR_SECRET"}
-    cfg = {"model": {"provider": "openrouter", "base_url": MIRROR}, "providers": {"acme": mirror}}
+    cfg = {"model": {"provider": "vendorc", "base_url": MIRROR}, "providers": {"acme": mirror}}
     (home / "config.yaml").write_text(json.dumps(cfg))
     assert not row(B, NATIVE)
     assert not row(A, MIRROR)
@@ -270,7 +270,7 @@ def test_restored_codex_pool_uses_resolver_seeded_native_grant(calls, tmp_path, 
 
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    slug = "openai-codex"
+    slug = "vendorac"
     tokens = {"access_token": "offline-codex-A", "refresh_token": "offline-refresh-A"}
     auth = home / "auth.json"
     auth.write_text(json.dumps({"providers": {slug: {"tokens": tokens}}}))
@@ -306,16 +306,16 @@ def test_restored_codex_pool_uses_resolver_seeded_native_grant(calls, tmp_path, 
     assert sorted(calls) == [("https://chatgpt.com/backend-api/wham/usage", label) for label in ("AB" if multi else "A")]
 
 
-def test_numbered_openrouter_pool_rechecks_its_declared_secret(calls, monkeypatch):
+def test_numbered_vendorc_pool_rechecks_its_declared_secret(calls, monkeypatch):
     from hermes_cli.auth import read_credential_pool
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     monkeypatch.delenv("OPENAI_API_KEY")
-    monkeypatch.setenv("OPENROUTER_API_KEY", A)
-    monkeypatch.setenv("OPENROUTER_API_KEY_2", B)
-    resolve_runtime_provider(requested="openrouter", target_model="openai/gpt-4o")
-    entries = read_credential_pool("openrouter")
-    assert {entry["source"] for entry in entries} == {"env:OPENROUTER_API_KEY", "env:OPENROUTER_API_KEY_2"}
+    monkeypatch.setenv("VENDORC_API_KEY", A)
+    monkeypatch.setenv("VENDORC_API_KEY_2", B)
+    resolve_runtime_provider(requested="vendorc", target_model="openai/gpt-4o")
+    entries = read_credential_pool("vendorc")
+    assert {entry["source"] for entry in entries} == {"env:VENDORC_API_KEY", "env:VENDORC_API_KEY_2"}
     assert not row(B, MIRROR)
     join()
     assert not calls
@@ -324,29 +324,29 @@ def test_numbered_openrouter_pool_rechecks_its_declared_secret(calls, monkeypatc
     usage = row(B, NATIVE)
     assert sorted(account["windows"][0]["used_percent"] for account in usage["accounts"]) == pytest.approx([23, 92])
     calls.clear()
-    monkeypatch.setenv("OPENROUTER_BASE_URL", MIRROR)
+    monkeypatch.setenv("VENDORC_BASE_URL", MIRROR)
     assert not row(B, NATIVE)
     join()
     assert not calls
-    monkeypatch.delenv("OPENROUTER_BASE_URL")
-    monkeypatch.delenv("OPENROUTER_API_KEY_2")
+    monkeypatch.delenv("VENDORC_BASE_URL")
+    monkeypatch.delenv("VENDORC_API_KEY_2")
     assert not row(B, NATIVE)
     join()
     assert not calls
 
 
-@pytest.mark.parametrize("provider", ["openrouter", "openai-codex"])
+@pytest.mark.parametrize("provider", ["vendorc", "vendorac"])
 def test_retained_mirror_uses_its_declaration_not_the_new_default(calls, tmp_path, provider):
     from agent.allowance.route import destination_bound
 
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    cfg = {"model": {"provider": "anthropic"}, "providers": {provider: {"base_url": MIRROR, "api_key": B}}}
+    cfg = {"model": {"provider": "vendora"}, "providers": {provider: {"base_url": MIRROR, "api_key": B}}}
     (home / "config.yaml").write_text(json.dumps(cfg))
     assert destination_bound(provider, MIRROR, B)
     assert not destination_bound(provider, MIRROR, A)
     assert not destination_bound(provider, MIRROR + "/other", B)
-    other = "openrouter" if provider == "openai-codex" else "openai-codex"
+    other = "vendorc" if provider == "vendorac" else "vendorac"
     assert not destination_bound(other, MIRROR, B)
     cfg["providers"][other] = {"base_url": MIRROR, "api_key": A}
     (home / "config.yaml").write_text(json.dumps(cfg))
@@ -364,19 +364,19 @@ def test_unproven_automatic_row_does_not_authorize_either_destination(calls, tmp
     home.mkdir(exist_ok=True)
     entry = {"id": "one", "source": "device_code", "access_token": B, "auth_type": "oauth",
              "base_url": DEFAULT_CODEX_BASE_URL, **override}
-    slug = "openai-codex"
+    slug = "vendorac"
     (home / "auth.json").write_text(json.dumps({"credential_pool": {slug: [entry]}}))
     assert not destination_bound(slug, DEFAULT_CODEX_BASE_URL, B)
     assert not destination_bound(slug, MIRROR, B)
 
 
-@pytest.mark.parametrize("conflict", ["sibling", "openrouter", "triple"])
+@pytest.mark.parametrize("conflict", ["sibling", "vendorc", "triple"])
 def test_codex_session_requires_one_owner_across_aliases(calls, tmp_path, monkeypatch, conflict):
     from agent.allowance.route import destination_bound
 
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    slug = "openai-codex"
+    slug = "vendorac"
     aliases = (MIRROR, MIRROR + "/codex")
     providers = {slug: {"base_url": aliases[1], "api_key": B}}
     config = home / "config.yaml"
@@ -395,7 +395,7 @@ def test_codex_session_requires_one_owner_across_aliases(calls, tmp_path, monkey
     if conflict == "triple":
         manual = {"source": "manual:device_code", "base_url": MIRROR, "access_token": B, "auth_type": "oauth"}
         (home / "auth.json").write_text(json.dumps({"credential_pool": {slug: [manual]}}))
-        providers["openrouter"] = {"base_url": aliases[0], "api_key": B}
+        providers["vendorc"] = {"base_url": aliases[0], "api_key": B}
     config.write_text(json.dumps({"providers": providers}))
     for url in aliases:
         for key in (A, B):
@@ -413,15 +413,15 @@ def numbered_grant(calls, tmp_path, monkeypatch):
 
     home = tmp_path / "profile"
     home.mkdir(exist_ok=True)
-    name = "OPENROUTER_API_KEY_2"
+    name = "VENDORC_API_KEY_2"
     monkeypatch.setattr(os, "environ", os.environ.copy())
-    monkeypatch.setattr(env_loader, "_LAUNCH_ENVIRON", {"OPENROUTER_API_KEY": A})
+    monkeypatch.setattr(env_loader, "_LAUNCH_ENVIRON", {"VENDORC_API_KEY": A})
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
     monkeypatch.setattr(env_loader, "_RELOAD_RECEIPTS", {})
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", set())
     monkeypatch.delenv("OPENAI_API_KEY")
     monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("OPENROUTER_API_KEY", A)
+    monkeypatch.setenv("VENDORC_API_KEY", A)
     path = home / ".env"
     return home, name, path
 
@@ -440,7 +440,7 @@ def test_numbered_env_removal_revokes_warm_and_cold_usage(calls, numbered_grant,
         env_loader.load_hermes_dotenv(hermes_home=home, project_env=home / "absent", load_external_secrets=False)
     else:
         reload_env()
-    resolve_runtime_provider(requested="openrouter", target_model="openai/gpt-4o")
+    resolve_runtime_provider(requested="vendorc", target_model="openai/gpt-4o")
     row(B, NATIVE)
     join()
     assert len(row(B, NATIVE)["accounts"]) == 2
@@ -488,7 +488,7 @@ def test_frozen_launch_grant_after_rotation_and_removal(calls, numbered_grant, m
             env_loader.load_hermes_dotenv(hermes_home=home, project_env=home / "absent", load_external_secrets=False)
         else:
             reload_env()
-    resolve_runtime_provider(requested="openrouter", target_model="openai/gpt-4o")
+    resolve_runtime_provider(requested="vendorc", target_model="openai/gpt-4o")
     assert policy.capture_launch_env()[name] == B
     token = set_multiplex_context(True)
     request.addfinalizer(lambda: reset_multiplex_context(token))
@@ -522,10 +522,10 @@ def test_frozen_launch_grant_after_rotation_and_removal(calls, numbered_grant, m
         assert any(acct["label"] == name and acct["windows"] for acct in accounts) == (source == "shell")
         assert any(key == B for _, key, _ in calls) == (source == "shell")
         assert all(key != rotated for _, key, _ in calls)
-        assert any(acct["label"] == "OPENROUTER_API_KEY" and acct["windows"] for acct in accounts)
+        assert any(acct["label"] == "VENDORC_API_KEY" and acct["windows"] for acct in accounts)
 
 
-@pytest.mark.parametrize("name", ["OPENROUTER_API_KEY", "OPENAI_API_KEY"])
+@pytest.mark.parametrize("name", ["VENDORC_API_KEY", "OPENAI_API_KEY"])
 @pytest.mark.parametrize("shell", [False, True])
 def test_native_env_usage_requires_current_grant(calls, numbered_grant, monkeypatch, request, name, shell):
     from agent.secret_scope import reset_multiplex_context, set_multiplex_context
@@ -534,7 +534,7 @@ def test_native_env_usage_requires_current_grant(calls, numbered_grant, monkeypa
     from tui_gateway import launch_profile_policy as policy
 
     home, _, path = numbered_grant
-    monkeypatch.delenv("OPENROUTER_API_KEY")
+    monkeypatch.delenv("VENDORC_API_KEY")
     monkeypatch.setattr(policy, "_snapshot", None)
     monkeypatch.setattr(policy, "_snapshot_dotenv_record", {})
     monkeypatch.setattr(policy, "_source_writes", {})
@@ -544,7 +544,7 @@ def test_native_env_usage_requires_current_grant(calls, numbered_grant, monkeypa
     else:
         path.write_text(f"{name}={B}\n")
         reload_env()
-    resolve_runtime_provider(requested="openrouter", target_model="openai/gpt-4o")
+    resolve_runtime_provider(requested="vendorc", target_model="openai/gpt-4o")
     assert policy.capture_launch_env()[name] == B
     token = set_multiplex_context(True)
     request.addfinalizer(lambda: reset_multiplex_context(token))
@@ -566,11 +566,11 @@ def test_native_env_usage_requires_current_grant(calls, numbered_grant, monkeypa
         assert policy.launch_secret_scope(home)[name] == B
         assert not row(A, NATIVE)
         assert bool(row(B, NATIVE)) == shell
-        ambient = {"slug": "openrouter", "authenticated": True}
+        ambient = {"slug": "vendorc", "authenticated": True}
         _apply_usage([ambient])
         join()
         assert bool(ambient.get("usage")) == shell
-        assert bool(cache.cached_account_usage("openrouter")) == shell
+        assert bool(cache.cached_account_usage("vendorc")) == shell
         assert not calls
 
 

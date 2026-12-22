@@ -73,8 +73,8 @@ def _no_real_gateway_service(monkeypatch):
 class TestMemoryProviderExternalPaths:
     def _make_min_tree(self, hermes_home: Path) -> None:
         hermes_home.mkdir(parents=True, exist_ok=True)
-        (hermes_home / "config.yaml").write_text("model:\n  provider: openrouter\n")
-        (hermes_home / ".env").write_text("OPENROUTER_API_KEY=sk-test\n")
+        (hermes_home / "config.yaml").write_text("model:\n  provider: vendorc\n")
+        (hermes_home / ".env").write_text("VENDORC_API_KEY=sk-test\n")
         (hermes_home / "state.db").write_bytes(b"x")
 
 

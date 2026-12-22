@@ -137,7 +137,7 @@ const ready = { available: true, model: 'm', reason: null, source: 'API key', vo
 function statusFor(mode: 'chained' | LiveEngineMode): VoiceLiveStatus {
   return {
     available: true,
-    engines: { 'elevenlabs-live': ready, 'grok-live': ready },
+    engines: { 'vendorz-live': ready, 'vendore-live': ready },
     greeting: false,
     mode,
     model: 'm',
@@ -166,9 +166,9 @@ function renderVoice() {
   )
 }
 
-/** Start a grok call and let the service end it: the end notice keeps that render's "Call again". */
+/** Start a vendore call and let the service end it: the end notice keeps that render's "Call again". */
 function endedCall() {
-  mocks.status = statusFor('grok-live')
+  mocks.status = statusFor('vendore-live')
   const hook = renderVoice()
 
   act(() => hook.result.current.startConversation())
@@ -180,11 +180,11 @@ function endedCall() {
 
 /** Start engine A, let the call end, switch Settings to `next`, press "Call again". */
 function callAgainAfterSwitch(next: 'chained' | LiveEngineMode) {
-  mocks.status = statusFor('grok-live')
+  mocks.status = statusFor('vendore-live')
   const hook = renderVoice()
 
   act(() => hook.result.current.startConversation())
-  expect(mocks.liveRenders.at(-1)).toMatchObject({ enabled: true, mode: 'grok-live' })
+  expect(mocks.liveRenders.at(-1)).toMatchObject({ enabled: true, mode: 'vendore-live' })
 
   act(() => mocks.liveRenders.at(-1)?.onFatalError?.())
   expect(hook.result.current.voiceConversationActive).toBe(false)
@@ -204,11 +204,11 @@ describe('useComposerVoice "Call again"', () => {
   })
 
   it('starts the engine selected now, never the live call that just ended', () => {
-    const { hook, rendersSinceCallAgain } = callAgainAfterSwitch('elevenlabs-live')
+    const { hook, rendersSinceCallAgain } = callAgainAfterSwitch('vendorz-live')
 
     expect(hook.result.current.voiceConversationActive).toBe(true)
-    expect(rendersSinceCallAgain.at(-1)).toMatchObject({ enabled: true, mode: 'elevenlabs-live' })
-    expect(rendersSinceCallAgain.filter(props => props.enabled && props.mode === 'grok-live')).toEqual([])
+    expect(rendersSinceCallAgain.at(-1)).toMatchObject({ enabled: true, mode: 'vendorz-live' })
+    expect(rendersSinceCallAgain.filter(props => props.enabled && props.mode === 'vendore-live')).toEqual([])
   })
 
   it('starts speech-to-text voice chat when Settings switched to chained', () => {
@@ -222,14 +222,14 @@ describe('useComposerVoice "Call again"', () => {
     const { hook, oldNoticeCallAgain } = endedCall()
 
     act(() => hook.result.current.startConversation())
-    expect(mocks.liveRenders.at(-1)).toMatchObject({ enabled: true, mode: 'grok-live' })
+    expect(mocks.liveRenders.at(-1)).toMatchObject({ enabled: true, mode: 'vendore-live' })
 
-    mocks.status = statusFor('elevenlabs-live')
+    mocks.status = statusFor('vendorz-live')
     const duringCall = mocks.liveRenders.length
     act(() => oldNoticeCallAgain?.())
 
     expect(hook.result.current.voiceConversationActive).toBe(true)
-    expect(mocks.liveRenders.slice(duringCall).filter(props => props.mode !== 'grok-live')).toEqual([])
+    expect(mocks.liveRenders.slice(duringCall).filter(props => props.mode !== 'vendore-live')).toEqual([])
   })
 
   it('does not start a call on a composer that is disabled now', () => {

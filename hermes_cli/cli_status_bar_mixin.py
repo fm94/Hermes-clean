@@ -1014,7 +1014,7 @@ class CLIStatusBarMixin:
             self._voice_record_key_display_cache = "Ctrl+B"
 
     def _voice_live_listening(self) -> bool:
-        """True while a live voice call (Grok Voice) owns the mic: there the record key pauses and
+        """True while a live voice call (Vendore Voice) owns the mic: there the record key pauses and
         resumes listening and Ctrl+C ends the call, so the push-to-talk hints would lie."""
         alive = getattr(self, "_voice_realtime_session_alive", None)
         return bool(alive and alive())

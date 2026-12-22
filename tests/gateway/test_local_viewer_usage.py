@@ -330,16 +330,16 @@ async def test_a_keep_alive_between_turns_moves_every_viewers_cache_deadline(tmp
     frames = []
     authority.sessions['s'].event_stream.observers.add(frames.append)
     agent = _agent()
-    agent.__dict__.update(provider='anthropic', base_url='https://api.anthropic.com', model='claude-sonnet-4-6',
-                          api_mode='anthropic_messages', session_id='s', _cache_ttl='5m', _use_prompt_caching=True,
+    agent.__dict__.update(provider='vendora', base_url='https://api.vendora.com', model='vendorb-sonnet-4-6',
+                          api_mode='vendora_messages', session_id='s', _cache_ttl='5m', _use_prompt_caching=True,
                           _session_db=None)
     request = {'messages': [{'role': 'system', 'content': [
         {'type': 'text', 'text': 'sys', 'cache_control': {'type': 'ephemeral'}}]}]}
     monkeypatch.setattr(clock.time, 'time', lambda: 1_000.0)
     clock.record_attempt_sent(agent, request)
     clock.record_cache_response(agent, normalize_usage({'input_tokens': 5, 'output_tokens': 1,
-                                                        'cache_read_input_tokens': 4096}, provider='anthropic',
-                                                       api_mode='anthropic_messages'),
+                                                        'cache_read_input_tokens': 4096}, provider='vendora',
+                                                       api_mode='vendora_messages'),
                                 model=agent.model, provider=agent.provider, base_url=agent.base_url,
                                 api_mode=agent.api_mode)
     agent.prompt_cache_callback = idle_usage_publisher((authority, 's', 1), agent)
@@ -378,7 +378,7 @@ async def test_a_request_going_out_on_the_managed_local_server_moves_every_viewe
     frames = []
     authority.sessions['s'].event_stream.observers.add(frames.append)
     agent = _agent()
-    agent.__dict__.update(provider='custom', base_url='http://127.0.0.1:18434/v1', model='qwen4-35b-a3b',
+    agent.__dict__.update(provider='custom', base_url='http://127.0.0.1:18434/v1', model='vendorag4-35b-a3b',
                           api_mode='chat_completions', session_id='s', _session_db=None)
     monkeypatch.setattr(growth, 'is_managed_endpoint', lambda base_url: base_url == agent.base_url)
     request = {'model': agent.model, 'messages': [{'role': 'user', 'content': 'hi'}]}

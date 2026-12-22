@@ -90,13 +90,13 @@ class TestInitialize:
 
     @pytest.mark.asyncio
     async def test_initialize_advertises_provider_and_terminal_auth_methods(self, agent, monkeypatch):
-        monkeypatch.setattr("acp_adapter.auth.detect_provider", lambda: "openrouter")
-        monkeypatch.setattr("acp_adapter.server.detect_provider", lambda: "openrouter")
+        monkeypatch.setattr("acp_adapter.auth.detect_provider", lambda: "vendorc")
+        monkeypatch.setattr("acp_adapter.server.detect_provider", lambda: "vendorc")
 
         resp = await agent.initialize(protocol_version=1)
         payloads = [method.model_dump(by_alias=True, exclude_none=True) for method in resp.auth_methods]
 
-        assert payloads[0]["id"] == "openrouter"
+        assert payloads[0]["id"] == "vendorc"
         terminal = next(payload for payload in payloads if payload["id"] == TERMINAL_SETUP_AUTH_METHOD_ID)
         assert terminal["type"] == "terminal"
         assert terminal["args"] == ["--setup"]
@@ -113,25 +113,25 @@ class TestAuthenticate:
     async def test_authenticate_with_matching_method_id(self, agent, monkeypatch):
         monkeypatch.setattr(
             "acp_adapter.server.detect_provider",
-            lambda: "openrouter",
+            lambda: "vendorc",
         )
-        resp = await agent.authenticate(method_id="openrouter")
+        resp = await agent.authenticate(method_id="vendorc")
         assert isinstance(resp, AuthenticateResponse)
 
     @pytest.mark.asyncio
     async def test_authenticate_is_case_insensitive(self, agent, monkeypatch):
         monkeypatch.setattr(
             "acp_adapter.server.detect_provider",
-            lambda: "openrouter",
+            lambda: "vendorc",
         )
-        resp = await agent.authenticate(method_id="OpenRouter")
+        resp = await agent.authenticate(method_id="Vendorc")
         assert isinstance(resp, AuthenticateResponse)
 
     @pytest.mark.asyncio
     async def test_authenticate_rejects_mismatched_method_id(self, agent, monkeypatch):
         monkeypatch.setattr(
             "acp_adapter.server.detect_provider",
-            lambda: "openrouter",
+            lambda: "vendorc",
         )
         resp = await agent.authenticate(method_id="totally-invalid-method")
         assert resp is None
@@ -142,14 +142,14 @@ class TestAuthenticate:
             "acp_adapter.server.detect_provider",
             lambda: None,
         )
-        resp = await agent.authenticate(method_id="openrouter")
+        resp = await agent.authenticate(method_id="vendorc")
         assert resp is None
 
     @pytest.mark.asyncio
     async def test_authenticate_accepts_terminal_setup_after_provider_configured(self, agent, monkeypatch):
         monkeypatch.setattr(
             "acp_adapter.server.detect_provider",
-            lambda: "openrouter",
+            lambda: "vendorc",
         )
         resp = await agent.authenticate(method_id=TERMINAL_SETUP_AUTH_METHOD_ID)
         assert isinstance(resp, AuthenticateResponse)
@@ -168,7 +168,7 @@ class TestSessionOps:
         manager = SessionManager(
             agent_factory=lambda: SimpleNamespace(
                 model="gpt-5.4",
-                provider="openai-codex",
+                provider="vendorac",
                 base_url="https://api.openai.com/v1",
             )
         )
@@ -178,13 +178,13 @@ class TestSessionOps:
         payload = {
             "providers": [
                 {
-                    "slug": "anthropic",
-                    "name": "Anthropic",
-                    "models": ["claude-sonnet-4-6", "claude-sonnet-4-6"],
+                    "slug": "vendora",
+                    "name": "Vendora",
+                    "models": ["vendorb-sonnet-4-6", "vendorb-sonnet-4-6"],
                 },
                 {
-                    "slug": "openai-codex",
-                    "name": "OpenAI Codex",
+                    "slug": "vendorac",
+                    "name": "Vendorac",
                     "models": [
                         {"id": "gpt-5.4"},
                         "gpt-5.4-mini",
@@ -200,14 +200,14 @@ class TestSessionOps:
             resp = await acp_agent.new_session(cwd="/tmp")
 
         assert isinstance(resp.models, SessionModelState)
-        assert resp.models.current_model_id == "openai-codex:gpt-5.4"
+        assert resp.models.current_model_id == "vendorac:gpt-5.4"
         assert [model.model_id for model in resp.models.available_models] == [
-            "anthropic:claude-sonnet-4-6",
-            "openai-codex:gpt-5.4",
-            "openai-codex:gpt-5.4-mini",
+            "vendora:vendorb-sonnet-4-6",
+            "vendorac:gpt-5.4",
+            "vendorac:gpt-5.4-mini",
         ]
         picker_context.with_overrides.assert_called_once_with(
-            current_provider="openai-codex",
+            current_provider="vendorac",
             current_model="gpt-5.4",
             current_base_url="https://api.openai.com/v1",
         )
@@ -458,7 +458,7 @@ class TestPrompt:
 
         state.agent.run_conversation = _run
         state.agent.model = "test-model"
-        state.agent.provider = "openrouter"
+        state.agent.provider = "vendorc"
 
         mock_conn = MagicMock(spec=acp.Client)
         mock_conn.session_update = AsyncMock()
@@ -480,7 +480,7 @@ class TestPrompt:
         state.history = [{"role": "user", "content": "old"}]
         state.agent.run_conversation = MagicMock(return_value={"final_response": "done", "messages": []})
         state.agent.model = "test-model"
-        state.agent.provider = "openrouter"
+        state.agent.provider = "vendorc"
         mock_conn = MagicMock(spec=acp.Client)
         mock_conn.session_update = AsyncMock()
         agent._conn = mock_conn
@@ -497,7 +497,7 @@ class TestPrompt:
         state = mock_manager.get_session(resp.session_id)
         state.agent.run_conversation = MagicMock(return_value={"final_response": "done", "messages": []})
         state.agent.model = "test-model"
-        state.agent.provider = "openrouter"
+        state.agent.provider = "vendorc"
         mock_conn = MagicMock(spec=acp.Client)
         mock_conn.session_update = AsyncMock()
         agent._conn = mock_conn
@@ -521,7 +521,7 @@ class TestPrompt:
         return path and when the executor body itself raises."""
         resp = await agent.new_session(cwd=".")
         state = mock_manager.get_session(resp.session_id)
-        state.agent.model, state.agent.provider = "test-model", "openrouter"
+        state.agent.model, state.agent.provider = "test-model", "vendorc"
         events: list = []
         mock_conn = MagicMock(spec=acp.Client)
 
@@ -586,7 +586,7 @@ class TestSlashCommands:
     def _make_state(self, mock_manager):
         state = mock_manager.create_session(cwd="/tmp")
         state.agent.model = "test-model"
-        state.agent.provider = "openrouter"
+        state.agent.provider = "vendorc"
         state.model = "test-model"
         return state
 
@@ -686,7 +686,7 @@ class TestSlashCommands:
         state = mock_manager.create_session(cwd=str(workspace))
         state.cwd = str(workspace)
         state.agent.model = "test-model"
-        state.agent.provider = "openrouter"
+        state.agent.provider = "vendorc"
 
         before = str(resolve_agent_cwd())
         agent._handle_slash_command("/help", state)

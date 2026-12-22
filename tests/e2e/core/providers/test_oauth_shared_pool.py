@@ -1,6 +1,6 @@
 """Two real ``hermes -z`` processes share one auth.json pool row and hit its expiry at the same moment.
 
-Both processes load the same Anthropic OAuth pool row (single-use refresh
+Both processes load the same Vendora OAuth pool row (single-use refresh
 token) and both get the vendor's 401 for the expired access token. The first to
 refresh holds the cross-process auth-store lock while the (slow) vendor token
 endpoint answers; the second must wait for it, re-read the rotated pair from
@@ -8,10 +8,10 @@ auth.json and adopt it instead of presenting the refresh token that was just
 spent. Expected: exactly one refresh grant, no ``invalid_grant``, both turns
 answered with the new bearer, and the refresh token on disk still live.
 
-Everything is real Hermes (pool, persistence, locking, the Anthropic OAuth
+Everything is real Hermes (pool, persistence, locking, the Vendora OAuth
 refresh over TLS through the intercepting proxy); only the vendor endpoints are
 loopback fakes. The single-process variant of the stale-writer bug (#120815, fixed)
-is pinned by test_oauth_anthropic_refresh.py.
+is pinned by test_oauth_vendora_refresh.py.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from tests.e2e.core.providers._oauth_helpers import (
     Hold,
     credential,
     run_hermes,
-    start_anthropic_rig,
+    start_vendora_rig,
     text,
     wait_until,
 )
@@ -63,7 +63,7 @@ def test_concurrent_refresh_across_processes_spends_the_token_once(tmp_path) -> 
         # A's 401 is released only once B's expired call is in, so both hit the expiry together.
         return Hold(b_arrived, lambda: reject("A"))
 
-    rig = start_anthropic_rig(tmp_path, decide, title_generation=False)
+    rig = start_vendora_rig(tmp_path, decide, title_generation=False)
 
     def slow_token_endpoint(_grant) -> None:
         both_rejected.wait(60)

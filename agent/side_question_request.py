@@ -30,11 +30,11 @@ SIDE_QUESTION_ORIGIN = "side_question"
 # Hook/usage task for plugin side questions, distinct from /btw's ``side_question``.
 PLUGIN_SIDE_QUESTION_TASK = "plugin_side_question"
 
-# Tool entries the client executes; any other ``type`` (Responses ``web_search``, Anthropic
+# Tool entries the client executes; any other ``type`` (Responses ``web_search``, Vendora
 # ``web_search_20250305``, ...) runs server-side and could act without Hermes seeing it.
 _CLIENT_TOOL_TYPES = frozenset({"function", "custom"})
-# OpenRouter request plugins that only pick the model; anything else (``web``, ...) executes.
-_ROUTING_ONLY_OPENROUTER_PLUGINS = frozenset({"pareto-router"})
+# Vendorc request plugins that only pick the model; anything else (``web``, ...) executes.
+_ROUTING_ONLY_VENDORC_PLUGINS = frozenset({"pareto-router"})
 
 
 @dataclass(frozen=True)
@@ -108,9 +108,9 @@ def _agent_provider_refusal(agent: Any) -> Optional[str]:
 
 def has_server_side_tools(api_kwargs: dict[str, Any]) -> bool:
     """True when the FINAL request asks the provider to execute something itself: a tool entry
-    with a non-client ``type`` (transports rewrite client tools, e.g. Codex/xAI swap a client
+    with a non-client ``type`` (transports rewrite client tools, e.g. Codex/vendorf swap a client
     ``web_search`` for ``{"type": "web_search"}``), OpenAI ``web_search_options``, or an
-    OpenRouter plugin other than a routing-only one."""
+    Vendorc plugin other than a routing-only one."""
     raw_extra = api_kwargs.get("extra_body")
     extra_body: dict[str, Any] = raw_extra if isinstance(raw_extra, dict) else {}
     # ``request_overrides`` land in extra_body, whose ``tools`` the SDK merge sends over the top level.
@@ -121,7 +121,7 @@ def has_server_side_tools(api_kwargs: dict[str, Any]) -> bool:
     if "web_search_options" in api_kwargs or "web_search_options" in extra_body:
         return True
     plugins = [*(api_kwargs.get("plugins") or ()), *(extra_body.get("plugins") or ())]
-    return any(not (isinstance(p, dict) and p.get("id") in _ROUTING_ONLY_OPENROUTER_PLUGINS) for p in plugins)
+    return any(not (isinstance(p, dict) and p.get("id") in _ROUTING_ONLY_VENDORC_PLUGINS) for p in plugins)
 
 
 def _build_fork(parent: Any, capture: SideQuestionCapture) -> Any:

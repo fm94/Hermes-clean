@@ -23,7 +23,7 @@ describe('applyRuntimeInfo credential warning while onboarding is open', () => {
   it('drops the warning: onboarding owns the first run', () => {
     setOnboardingSurfaceActive('onboarding', true)
     applyRuntimeInfo({
-      credential_warning: "No API key configured for provider 'openrouter'. First message will fail."
+      credential_warning: "No API key configured for provider 'vendorc'. First message will fail."
     })
 
     expect(consumePendingCredentialWarning()).toBeNull()

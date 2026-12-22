@@ -86,7 +86,7 @@ def test_reset_aux_to_auto_resets_plugin_tasks(tmp_path, monkeypatch, patched_ma
     # Manually configure the plugin task to non-auto
     cfg = load_config()
     aux = cfg.setdefault("auxiliary", {})
-    aux["my_aux"] = {"provider": "openrouter", "model": "gpt-4o", "base_url": "", "api_key": ""}
+    aux["my_aux"] = {"provider": "vendorc", "model": "gpt-4o", "base_url": "", "api_key": ""}
     save_config(cfg)
 
     n = _reset_aux_to_auto()
@@ -140,28 +140,28 @@ def test_inheriting_task_follows_base_until_pinned(aux_home, patched_manager):
 
     _register(patched_manager, "plug_aux", inherit_from="compression", defaults={"timeout": 90})
     _grant_task_override(patched_manager, "plug_aux")
-    _set_aux(compression={"provider": "openrouter", "model": "vendor/a", "base_url": "https://base.example",
+    _set_aux(compression={"provider": "vendorc", "model": "vendor/a", "base_url": "https://base.example",
                           "api_key": "base-key"})
     got = resolve("plug_aux")
-    assert (got["provider"], got["model"], got["base_url"]) == ("openrouter", "vendor/a", "https://base.example")
+    assert (got["provider"], got["model"], got["base_url"]) == ("vendorc", "vendor/a", "https://base.example")
     assert got["timeout"] == 90  # plugin default layers over the base
 
     # Read time, not registration time: a base change propagates with no re-registration.
-    _set_aux(compression={"provider": "openrouter", "model": "vendor/b"})
+    _set_aux(compression={"provider": "vendorc", "model": "vendor/b"})
     assert resolve("plug_aux")["model"] == "vendor/b"
 
     # What the picker / dashboard "reset to auto" persist means "no preference": keep following.
     _set_aux(plug_aux={"provider": "auto", "model": "", "base_url": "", "api_key": "",
                        "reasoning_effort": "", "timeout": 5})
     got = resolve("plug_aux")
-    assert (got["provider"], got["model"], got["timeout"]) == ("openrouter", "vendor/b", 5)
+    assert (got["provider"], got["model"], got["timeout"]) == ("vendorc", "vendor/b", 5)
 
     # An explicit pin wins as a whole route: the base's endpoint/key never leak into it.
     _set_aux(compression={"provider": "custom", "model": "vendor/b", "base_url": "https://base.example",
                           "api_key": "base-key"},
-             plug_aux={"provider": "anthropic", "model": "claude-x", "base_url": "", "api_key": ""})
+             plug_aux={"provider": "vendora", "model": "vendorb-x", "base_url": "", "api_key": ""})
     got = resolve("plug_aux")
-    assert (got["provider"], got["model"]) == ("anthropic", "claude-x")
+    assert (got["provider"], got["model"]) == ("vendora", "vendorb-x")
     assert not got.get("base_url") and not got.get("api_key")
 
 
@@ -173,7 +173,7 @@ def test_inherit_from_background_review_follows_its_route_only_with_the_grant(au
 
     _register(patched_manager, "plug_aux", inherit_from="background_review")
     assert patched_manager._aux_tasks["plug_aux"]["inherit_from"] == "background_review"
-    _set_aux(background_review={"provider": "openrouter", "model": "vendor/review", "base_url": "https://r.example",
+    _set_aux(background_review={"provider": "vendorc", "model": "vendor/review", "base_url": "https://r.example",
                                 "api_key": "review-key", "extra_body": {"provider": {"order": ["x"]}}})
     got = resolve("plug_aux")
     assert not {"provider", "model", "base_url", "api_key", "extra_body"} & set(got)
@@ -181,7 +181,7 @@ def test_inherit_from_background_review_follows_its_route_only_with_the_grant(au
 
     _grant_task_override(patched_manager, "plug_aux")
     got = resolve("plug_aux")
-    assert (got["provider"], got["model"], got["base_url"]) == ("openrouter", "vendor/review", "https://r.example")
+    assert (got["provider"], got["model"], got["base_url"]) == ("vendorc", "vendor/review", "https://r.example")
     assert got["timeout"] == 120
 
 
@@ -191,10 +191,10 @@ def test_a_plugin_chain_ending_in_a_core_block_needs_the_grant_at_every_link(aux
 
     _register(patched_manager, "base_aux", plugin="granted", inherit_from="curator")
     _register(patched_manager, "chained_aux", plugin="other", inherit_from="base_aux")
-    _register(patched_manager, "own_aux", plugin="owner", defaults={"provider": "openrouter", "model": "vendor/own"})
+    _register(patched_manager, "own_aux", plugin="owner", defaults={"provider": "vendorc", "model": "vendor/own"})
     _register(patched_manager, "follows_own", plugin="other", inherit_from="own_aux")
     _grant_task_override(patched_manager, "base_aux")
-    _set_aux(curator={"provider": "openrouter", "model": "vendor/curator"})
+    _set_aux(curator={"provider": "vendorc", "model": "vendor/curator"})
     assert resolve("base_aux")["model"] == "vendor/curator"
     assert "model" not in resolve("chained_aux")
     assert resolve("follows_own")["model"] == "vendor/own"  # a plugin-owned route is not a core one

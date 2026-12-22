@@ -25,16 +25,16 @@ def test_capability_read_does_not_load_the_model(monkeypatch):
     seen = []
     monkeypatch.setattr(endpoint, "managed_root", lambda: ("http://127.0.0.1:1", "k"))
     monkeypatch.setattr(endpoint, "managed_get_json", lambda base, key, path, timeout_s: seen.append(path) or {})
-    capabilities._props_modalities("qwen")
-    assert seen == ["/props?model=qwen&autoload=false"]
+    capabilities._props_modalities("vendorag")
+    assert seen == ["/props?model=vendorag&autoload=false"]
 
 
 def test_prefill_read_does_not_load_the_model(monkeypatch):
     seen = []
     monkeypatch.setattr(load_progress, "_endpoint", lambda: ("http://127.0.0.1:1", "k"))
     monkeypatch.setattr(endpoint, "managed_get_json", lambda base, key, path, timeout_s: seen.append(path) or [])
-    assert load_progress.get_prefill_progress("qwen") is None
-    assert seen == ["/slots?model=qwen&autoload=false"]
+    assert load_progress.get_prefill_progress("vendorag") is None
+    assert seen == ["/slots?model=vendorag&autoload=false"]
 
 
 class _Client:
@@ -47,7 +47,7 @@ class _Client:
         path = url.split("127.0.0.1:1", 1)[1]
         self.paths.append(path)
         if path == "/models":
-            return SimpleNamespace(status_code=200, json=lambda: {"data": [{"id": "qwen", "status": {
+            return SimpleNamespace(status_code=200, json=lambda: {"data": [{"id": "vendorag", "status": {
                 "value": "unloaded", "args": ["llama-server.exe", "--ctx-size", "65536", "--jinja"]}}]})
         return SimpleNamespace(status_code=400, json=lambda: {"error": {"message": "model is not loaded"}})
 
@@ -56,17 +56,17 @@ def test_context_probe_reads_launch_args_for_an_unloaded_model():
     from agent.model_metadata_llamacpp import llamacpp_context
 
     client = _Client()
-    assert llamacpp_context(client, "http://127.0.0.1:1", "qwen") == 65536
-    assert "/props?model=qwen&autoload=false" in client.paths
-    assert "/props?model=qwen" not in client.paths
+    assert llamacpp_context(client, "http://127.0.0.1:1", "vendorag") == 65536
+    assert "/props?model=vendorag&autoload=false" in client.paths
+    assert "/props?model=vendorag" not in client.paths
 
 
-@pytest.mark.parametrize("body", [["not", "an", "object"], {"data": "oops"}, {"data": [{"id": "qwen", "status": "loading"}]}])
+@pytest.mark.parametrize("body", [["not", "an", "object"], {"data": "oops"}, {"data": [{"id": "vendorag", "status": "loading"}]}])
 def test_context_probe_survives_an_odd_models_body(body):
     from agent.model_metadata_llamacpp import router_launch_ctx
 
     client = SimpleNamespace(get=lambda url: SimpleNamespace(status_code=200, json=lambda: body))
-    assert router_launch_ctx(client, "http://127.0.0.1:1", "qwen") is None
+    assert router_launch_ctx(client, "http://127.0.0.1:1", "vendorag") is None
 
 
 def test_an_unloaded_model_counts_as_idle(monkeypatch):
@@ -77,4 +77,4 @@ def test_an_unloaded_model_counts_as_idle(monkeypatch):
         raise urllib.error.HTTPError(route, 400, "model is not loaded", {}, io.BytesIO(b""))
 
     monkeypatch.setattr(sup, "_request", request, raising=False)
-    assert sup._probe_idle("qwen") is True
+    assert sup._probe_idle("vendorag") is True

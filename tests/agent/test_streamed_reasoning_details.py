@@ -1,6 +1,6 @@
 """Streamed ``reasoning_details`` survive to the assembled response (replay continuity).
 
-The non-streaming path always kept OpenRouter's ``reasoning_details`` (signatures,
+The non-streaming path always kept Vendorc's ``reasoning_details`` (signatures,
 encrypted blocks a provider needs back on the next turn); the streaming chunk loop
 dropped them. Consecutive text/summary fragments merge into one logical entry,
 encrypted entries stay discrete.
@@ -36,7 +36,7 @@ def test_fragments_merge_per_block_and_backfill_signature():
 
 def _agent():
     from run_agent import AIAgent
-    agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model",
+    agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model",
                     quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.api_mode = "chat_completions"
     agent._interrupt_requested = False

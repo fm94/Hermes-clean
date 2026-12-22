@@ -141,7 +141,7 @@ def test_a_pool_whose_every_login_is_out_never_falls_back_to_the_cli_default_log
 
 def test_a_named_profile_never_borrows_the_root_profiles_agent_cli_logins(fake_cli, tmp_path, monkeypatch):
     """A named profile reads the root's pool for a provider it has no rows for. For an agent CLI that would put the
-    root's login ahead of the profile's own (its CLAUDE_CODE_OAUTH_TOKEN or config dir), past the plugin's
+    root's login ahead of the profile's own (its VENDORB_CODE_OAUTH_TOKEN or config dir), past the plugin's
     isolate_profile_logins refusal, and `hermes auth add` in the profile would copy the root's logins into it. Agent-CLI
     pools stay per profile; an API-key provider keeps borrowing."""
     import json
@@ -157,10 +157,10 @@ def test_a_named_profile_never_borrows_the_root_profiles_agent_cli_logins(fake_c
     row = {"label": "root-login", "auth_type": "oauth", "priority": 0, "source": "manual:acme_login"}
     (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
         "acme-acp": [{**row, "id": "root01", "access_token": "acme-login:/logins/root", "base_url": "acp://acme"}],
-        "openrouter": [{**row, "id": "or01", "auth_type": "api_key", "source": "manual", "access_token": "sk-or-root"}],
+        "vendorc": [{**row, "id": "or01", "auth_type": "api_key", "source": "manual", "access_token": "sk-or-root"}],
     }}))
 
-    assert read_credential_pool("openrouter")[0]["id"] == "or01"
+    assert read_credential_pool("vendorc")[0]["id"] == "or01"
     assert read_credential_pool("acme-acp") == []
     assert resolve_external_process_provider_credentials("acme-acp")["api_key"] == "acme-acp"
 

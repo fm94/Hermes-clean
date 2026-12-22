@@ -71,11 +71,11 @@ describe('parseErrorSurface', () => {
       layer: 'provider',
       code: 'rate_limit',
       retryable: true,
-      provider: 'openrouter',
+      provider: 'vendorc',
       model: 'test/m1'
     })
 
-    expect(surface?.provider).toBe('openrouter')
+    expect(surface?.provider).toBe('vendorc')
     expect(surface?.model).toBe('test/m1')
     // Absent identity yields no keys, not empty strings.
     expect(parseErrorSurface({ layer: 'provider', code: 'x', retryable: true })?.provider).toBeUndefined()
@@ -88,10 +88,10 @@ describe('formatErrorDiagnostics', () => {
       errorText: 'boom',
       // Foreground composer atom — potentially stale by click time.
       model: 'some/other-model',
-      surface: { layer: 'provider', code: 'rate_limit', retryable: true, provider: 'openrouter', model: 'failed/model' }
+      surface: { layer: 'provider', code: 'rate_limit', retryable: true, provider: 'vendorc', model: 'failed/model' }
     })
 
-    expect(text).toContain('provider: openrouter')
+    expect(text).toContain('provider: vendorc')
     expect(text).toContain('model: failed/model')
     expect(text).not.toContain('some/other-model')
   })
@@ -435,10 +435,10 @@ describe('error card actions: one main action, at most one second option', () =>
 
   it('points a privacy block at the provider page only when one is known', () => {
     expect(
-      at({ code: 'provider_policy_blocked', layer: 'provider', provider: 'openrouter', retryable: false })
+      at({ code: 'provider_policy_blocked', layer: 'provider', provider: 'vendorc', retryable: false })
     ).toEqual({ primary: 'open_provider_settings', secondary: 'choose_model' })
     expect(
-      at({ code: 'provider_policy_blocked', layer: 'provider', provider: 'OpenRouter', retryable: false })
+      at({ code: 'provider_policy_blocked', layer: 'provider', provider: 'Vendorc', retryable: false })
     ).toEqual({ primary: 'open_provider_settings', secondary: 'choose_model' })
     expect(at({ code: 'provider_policy_blocked', layer: 'provider', provider: 'acme', retryable: false })).toEqual({
       primary: 'choose_model'
@@ -461,9 +461,9 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
   it('routes OAuth-only providers to sign-in even when an older backend omitted auth_kind', () => {
     for (const [provider, label] of [
       ['nous', 'Nous Portal'],
-      ['openai-codex', 'ChatGPT or Codex Subscription'],
-      ['xai-oauth', 'xAI Grok'],
-      ['minimax-oauth', 'MiniMax']
+      ['vendorac', 'ChatGPT or Codex Subscription'],
+      ['vendorf-oauth', 'vendorf Vendore'],
+      ['vendorak-oauth', 'Vendorak']
     ] as const) {
       const surface = parseErrorSurface({ code: 'auth_permanent', layer: 'auth', provider, retryable: false })!
       expect(surface.authKind).toBe('oauth')
@@ -482,9 +482,9 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
 
     const codex = parseErrorSurface(
       bare,
-      '⚠️ No Codex credentials stored. Run `hermes auth add openai-codex --type oauth` to authenticate.'
+      '⚠️ No Codex credentials stored. Run `hermes auth add vendorac --type oauth` to authenticate.'
     )!
-    expect(codex).toMatchObject({ authKind: 'oauth', provider: 'openai-codex' })
+    expect(codex).toMatchObject({ authKind: 'oauth', provider: 'vendorac' })
     expect(errorCardActions(codex)).toEqual({ primary: 'sign_in_again', secondary: 'retry' })
 
     // Control: a genuine API-key auth failure without OAuth wording still offers Update API key.
@@ -494,21 +494,21 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
 
     // Control: an explicit backend auth_kind='api_key' is never overridden.
     const explicitKey = parseErrorSurface(
-      { ...bare, auth_kind: 'api_key', provider: 'openrouter' },
+      { ...bare, auth_kind: 'api_key', provider: 'vendorc' },
       'Hermes is not logged into Nous Portal.'
     )!
     expect(explicitKey.authKind).toBe('api_key')
     expect(errorCardActions(explicitKey)).toEqual({ primary: 'update_api_key', secondary: 'retry' })
 
-    // Discontinued qwen-oauth must not be backfilled to a broken sign-in CTA.
-    const qwenBySlug = parseErrorSurface({ ...bare, provider: 'qwen-oauth' })!
-    expect(qwenBySlug.authKind).toBeUndefined()
-    expect(errorCardActions(qwenBySlug).primary).not.toBe('sign_in_again')
+    // Discontinued vendorag-oauth must not be backfilled to a broken sign-in CTA.
+    const vendoragBySlug = parseErrorSurface({ ...bare, provider: 'vendorag-oauth' })!
+    expect(vendoragBySlug.authKind).toBeUndefined()
+    expect(errorCardActions(vendoragBySlug).primary).not.toBe('sign_in_again')
 
-    const qwenByText = parseErrorSurface(bare, 'Qwen CLI credentials not found.')!
-    expect(qwenByText.authKind).toBeUndefined()
-    expect(qwenByText.provider).toBeUndefined()
-    expect(errorCardActions(qwenByText).primary).not.toBe('sign_in_again')
+    const vendoragByText = parseErrorSurface(bare, 'Vendorag CLI credentials not found.')!
+    expect(vendoragByText.authKind).toBeUndefined()
+    expect(vendoragByText.provider).toBeUndefined()
+    expect(errorCardActions(vendoragByText).primary).not.toBe('sign_in_again')
   })
 
   it('suppresses blind retry and retry_at_reset across every action branch when toolsMayHaveRun is true', () => {

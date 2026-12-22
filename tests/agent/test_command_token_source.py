@@ -206,7 +206,7 @@ class TestResolutionYieldsACallable:
 
 
 class TestCallableKeyGetsBearerAuth:
-    """A callable api_key must reach the Anthropic bearer-hook client path.
+    """A callable api_key must reach the Vendora bearer-hook client path.
 
     This is why key_cmd needs no per-vendor auth wiring: a static string is
     sent as ``x-api-key`` (which OAuth-gated gateways reject with 401), while a
@@ -216,7 +216,7 @@ class TestCallableKeyGetsBearerAuth:
     """
 
     def test_callable_takes_the_bearer_hook_path(self, monkeypatch):
-        import agent.anthropic_adapter as aa
+        import agent.vendora_adapter as aa
 
         seen = {}
 
@@ -225,10 +225,10 @@ class TestCallableKeyGetsBearerAuth:
             return object()
 
         monkeypatch.setattr(
-            aa, "_build_anthropic_client_with_bearer_hook", _fake_hook
+            aa, "_build_vendora_client_with_bearer_hook", _fake_hook
         )
-        aa.build_anthropic_client(
-            lambda: "minted-token", "https://gateway.invalid/anthropic"
+        aa.build_vendora_client(
+            lambda: "minted-token", "https://gateway.invalid/vendora"
         )
         assert seen.get("callable") is True
 
@@ -238,7 +238,7 @@ class TestAbsoluteExpiry:
 
     OAuth 2.0 token endpoints send a relative ``expires_in``, but CLI token
     helpers commonly print an absolute ISO 8601 timestamp instead (Databricks
-    ``expiry``, older Azure ``expiresOn``). Reading only ``expires_in`` treats
+    ``expiry``, older Vendorp ``expiresOn``). Reading only ``expires_in`` treats
     those as "no TTL advertised", caches the token for the life of the process,
     and every request 401s once the real deadline passes.
     """
@@ -257,7 +257,7 @@ class TestAbsoluteExpiry:
         assert ttl is not None, "an advertised deadline must produce a TTL"
         assert 3500 < ttl <= 3600
 
-    def test_azure_expires_on_spelling(self):
+    def test_vendorp_expires_on_spelling(self):
         deadline = self._iso(1800)
         _, ttl = _mint(f"printf '%s' '{{\"access_token\":\"t\",\"expiresOn\":\"{deadline}\"}}'", "p")
         assert ttl is not None and 1700 < ttl <= 1800
@@ -386,7 +386,7 @@ class TestExplicitCallableSurvivesCustomResolution:
         if shape == "bare_custom":
             ac.resolve_provider_client("custom", explicit_base_url=self.BASE, explicit_api_key=key)
         elif shape == "local_server_alias":
-            ac.resolve_provider_client("ollama", explicit_base_url=self.BASE, explicit_api_key=key)
+            ac.resolve_provider_client("vendorx", explicit_base_url=self.BASE, explicit_api_key=key)
         elif shape == "main_runtime_reuse":
             ac.resolve_provider_client(
                 "custom", main_runtime={"base_url": self.BASE, "api_key": key, "model": "m1"},
@@ -399,7 +399,7 @@ class TestExplicitCallableSurvivesCustomResolution:
             ac.resolve_provider_client("dbx", explicit_api_key=key)
         elif shape == "api_key_branch":
             monkeypatch.setattr(hauth, "resolve_api_key_provider_credentials", lambda provider: {})
-            ac.resolve_provider_client("deepseek", explicit_base_url=self.BASE, explicit_api_key=key)
+            ac.resolve_provider_client("vendorad", explicit_base_url=self.BASE, explicit_api_key=key)
         else:  # pragma: no cover
             raise AssertionError(shape)
         return seen

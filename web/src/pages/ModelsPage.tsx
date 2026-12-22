@@ -65,14 +65,14 @@ function formatCost(n: number): string {
   return "$0";
 }
 
-/** Short model name: strip vendor prefix like "openrouter/" or "anthropic/". */
+/** Short model name: strip vendor prefix like "vendorc/" or "vendora/". */
 function shortModelName(model: string): string {
   const slashIdx = model.indexOf("/");
   if (slashIdx > 0) return model.slice(slashIdx + 1);
   return model;
 }
 
-/** Extract vendor prefix from a model string like "anthropic/claude-opus-4.7" → "anthropic". */
+/** Extract vendor prefix from a model string like "vendora/vendorb-opus-4.7" → "vendora". */
 function modelVendor(model: string, fallback?: string): string {
   const slashIdx = model.indexOf("/");
   if (slashIdx > 0) return model.slice(0, slashIdx);

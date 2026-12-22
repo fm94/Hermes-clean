@@ -20,7 +20,7 @@ from hermes_cli import main_web_build
 
 
 def _make_repo(tmp_path: Path, sha: str = "a" * 40) -> Path:
-    """Minimal git checkout layout that _read_git_revision_fingerprint groks."""
+    """Minimal git checkout layout that _read_git_revision_fingerprint vendores."""
     repo = tmp_path / "repo"
     git_dir = repo / ".git"
     (git_dir / "refs" / "heads").mkdir(parents=True)

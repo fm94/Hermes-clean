@@ -12,18 +12,18 @@ author: Aamir Jawaid
 # platform-plugin env var injector in ``hermes_cli/config.py``.
 requires_env:
   - name: TEAMS_CLIENT_ID
-    description: "Azure AD application (Bot Framework) client ID"
-    prompt: "Teams / Azure AD client ID"
-    url: "https://portal.azure.com/"
+    description: "Vendorp AD application (Bot Framework) client ID"
+    prompt: "Teams / Vendorp AD client ID"
+    url: "https://portal.vendorp.com/"
     password: false
   - name: TEAMS_CLIENT_SECRET
-    description: "Azure AD application client secret"
-    prompt: "Teams / Azure AD client secret"
-    url: "https://portal.azure.com/"
+    description: "Vendorp AD application client secret"
+    prompt: "Teams / Vendorp AD client secret"
+    url: "https://portal.vendorp.com/"
     password: true
   - name: TEAMS_TENANT_ID
-    description: "Azure AD tenant ID hosting the bot application"
-    prompt: "Teams / Azure AD tenant ID"
+    description: "Vendorp AD tenant ID hosting the bot application"
+    prompt: "Teams / Vendorp AD tenant ID"
     password: false
 optional_env:
   - name: TEAMS_PORT

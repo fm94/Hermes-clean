@@ -148,7 +148,7 @@ def _install_fake_tools_package():
     for _name, _classname in (
         ("browserbase", "BrowserbaseBrowserProvider"),
         ("browser_use", "BrowserUseBrowserProvider"),
-        ("firecrawl", "FirecrawlBrowserProvider"),
+        ("vendoraa", "VendoraaBrowserProvider"),
     ):
         _vendor_pkg = types.ModuleType(f"plugins.browser.{_name}")
         _vendor_pkg.__path__ = []  # type: ignore[attr-defined]

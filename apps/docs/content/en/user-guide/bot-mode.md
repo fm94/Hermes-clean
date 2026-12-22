@@ -76,7 +76,7 @@ An **Advanced** disclosure opens the full capabilities surface:
 - **Model & provider pin** — give the agent its own model. Any provider/model pair Hermes knows about works, and different agents can run on different models side by side. Leave it unset to inherit from the launch agent. Picking a model from the Bot Chat's composer sticks to that chat (it survives reopening the app) until you change the agent's model, which takes over again.
 - **Custom SOUL.md** — the agent's persona and standing instructions.
 - **Per-skill, per-toolset, and per-MCP-server enablement** — tick exactly the capabilities this specialist needs.
-- **Copy API keys from the main agent** — on by default. Each agent gets its own credential store: static API keys are copied in, while single-use OAuth logins (Anthropic, OpenAI Codex, xAI) are not copied — sign the agent in itself with `hermes -p <name> auth add <provider>`. See [OAuth logins are shared, not copied](./profiles.md#clone-everything---clone-all).
+- **Copy API keys from the main agent** — on by default. Each agent gets its own credential store: static API keys are copied in, while single-use OAuth logins (Vendora, Vendorac, vendorf) are not copied — sign the agent in itself with `hermes -p <name> auth add <provider>`. See [OAuth logins are shared, not copied](./profiles.md#clone-everything---clone-all).
 
 ### Choosing which machine it lives on ("Create on")
 

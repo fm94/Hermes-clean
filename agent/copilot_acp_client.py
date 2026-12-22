@@ -1,7 +1,7 @@
 """Deprecated alias module: use :class:`agent.acp_client.ACPClient`.
 
 Listed catalog ACP providers were built on this module at their pinned versions
-(kimchi-acp-provider, kiro-acp, grok-acp, cursor-acp). They subclass ``CopilotACPClient``,
+(kimchi-acp-provider, kiro-acp, vendore-acp, cursor-acp). They subclass ``CopilotACPClient``,
 import former module helpers (``ACP_MARKER_BASE_URL``, ``_build_subprocess_env``,
 ``_acp_supported``, ``_model_selection_request``, ``_effective_timeout``) and patch
 ``subprocess.Popen`` through it. So the module keeps its whole former surface: the

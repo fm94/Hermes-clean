@@ -34,14 +34,14 @@ _RESULT = ModelSwitchResult(
     new_model="new-model",
     target_provider="custom:new",
     base_url="https://new.example.test/v1",
-    api_mode="anthropic_messages",
+    api_mode="vendora_messages",
     is_global=True,
 )
 _EXPECTED = {
     "default": "new-model",
     "provider": "custom:new",
     "base_url": "https://new.example.test/v1",
-    "api_mode": "anthropic_messages",
+    "api_mode": "vendora_messages",
     "model_slots": {"fast": "keep-this"},
 }
 
@@ -78,7 +78,7 @@ def test_global_model_save_config_mode(profile_config, monkeypatch, launch, targ
     profile_config.chmod(0o660)
 
     for model in ("test/one", "test/two"):
-        selection = ModelSwitchResult(success=True, new_model=model, target_provider="openrouter", is_global=True)
+        selection = ModelSwitchResult(success=True, new_model=model, target_provider="vendorc", is_global=True)
         persist_model_selection(selection, config_path=profile_config)
         assert yaml.safe_load(profile_config.read_text())["model"]["default"] == model
         assert profile_config.stat().st_mode & 0o777 == expected

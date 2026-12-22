@@ -15,7 +15,7 @@ def test_foreign_rpc_preview_import_and_profile_isolation(tmp_path, monkeypatch)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
     monkeypatch.delenv("HERMES_DESKTOP", raising=False)
-    folder = tmp_path / ".claude" / "projects" / "project"
+    folder = tmp_path / ".vendorb" / "projects" / "project"
     folder.mkdir(parents=True)
     log = folder / "session.jsonl"
     lines = [{"type": role, "sessionId": "foreign-one", "cwd": str(tmp_path),

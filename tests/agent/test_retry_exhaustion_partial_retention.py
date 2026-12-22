@@ -24,9 +24,9 @@ class _Agent:
     log_prefix = ""
     verbose = False
     verbose_logging = False
-    provider = "openrouter"
+    provider = "vendorc"
     model = "m"
-    base_url = "https://openrouter.ai/api/v1"
+    base_url = "https://vendorc.ai/api/v1"
     _current_streamed_assistant_text = ""
     _fallback_index = 0
 
@@ -76,14 +76,14 @@ def _messages_with_fragment():
 def test_terminal_error_keeps_partial_and_collapses_this_turns_trail(status, message):
     messages = _messages_with_fragment()
     error = _Http(status, message)
-    classified = classify_api_error(error, provider="openrouter", model="m")
+    classified = classify_api_error(error, provider="vendorc", model="m")
     retry = SimpleNamespace(provider_stale_refresh_attempted=False, primary_recovery_attempted=True)
     with patch("agent.conversation_loop._credential_refresh_profile", lambda a: None), \
             patch("agent.turn_recovery_autorecover.auto_recover_after_exhaustion", lambda *a, **k: None):
         verdict = settle_unrecovered_error(
             _Agent(), api_error=error, classified=classified, _retry=retry, status_code=status,
             error_msg=message.lower(), is_context_length_error=False, is_rate_limited=status == 429,
-            _is_zai_coding_overload=False, _provider="openrouter", _base="https://openrouter.ai/api/v1",
+            _is_vendorbl_coding_overload=False, _provider="vendorc", _base="https://vendorc.ai/api/v1",
             _model="m", messages=messages, api_messages=[], api_kwargs=None, active_system_prompt="",
             conversation_history=None, approx_tokens=10, retry_count=3, max_retries=3,
             compression_attempts=0, api_call_count=3, current_turn_user_idx=2,

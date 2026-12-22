@@ -264,7 +264,7 @@ def test_post_llm_call_hook_redeems_its_token_end_to_end(monkeypatch):
         patch("agent.process_bootstrap.OpenAI", return_value=client),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                          quiet_mode=True, skip_context_files=True, skip_memory=True)
         parent._cached_system_prompt = "You are helpful."
         parent.skip_background_review = True
@@ -319,7 +319,7 @@ def _observed_turn_with_side_question(monkeypatch, side_reply) -> list[dict]:
         patch("agent.process_bootstrap.OpenAI", return_value=client),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+        parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                          quiet_mode=True, skip_context_files=True, skip_memory=True)
         parent._cached_system_prompt = "You are helpful."
         parent.skip_background_review = True

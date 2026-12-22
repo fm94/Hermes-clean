@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: "上下文文件"
-description: "项目上下文文件 — .hermes.md、AGENTS.md、CLAUDE.md、全局 SOUL.md 以及 .cursorrules — 自动注入每次对话"
+description: "项目上下文文件 — .hermes.md、AGENTS.md、VENDORB.md、全局 SOUL.md 以及 .cursorrules — 自动注入每次对话"
 ---
 
 # 上下文文件
@@ -14,13 +14,13 @@ Hermes Agent 会自动发现并加载上下文文件，以塑造其行为方式�
 |------|---------|-----------| 
 | **.hermes.md** / **HERMES.md** | 项目指令（最高优先级） | 向上遍历至 git 根目录 |
 | **AGENTS.md** | 项目指令、规范、架构说明 | 启动时的 CWD 及子目录（渐进式） |
-| **CLAUDE.md** | Claude Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
+| **VENDORB.md** | Vendorb Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
 | **SOUL.md** | 当前 Hermes 实例的全局个性与语气定制 | 仅 `HERMES_HOME/SOUL.md` |
 | **.cursorrules** | Cursor IDE 编码规范 | 仅 CWD |
 | **.cursor/rules/*.mdc** | Cursor IDE 规则模块 | 仅 CWD |
 
 :::info[优先级系统]
-每次会话仅加载**一种**项目上下文类型（先匹配先生效）：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。**SOUL.md** 始终作为 agent 身份独立加载（插槽 #1）。
+每次会话仅加载**一种**项目上下文类型（先匹配先生效）：`.hermes.md` → `AGENTS.md` → `VENDORB.md` → `.cursorrules`。**SOUL.md** 始终作为 agent 身份独立加载（插槽 #1）。
 :::
 
 ## AGENTS.md
@@ -96,7 +96,7 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 ## .cursorrules
 
-Hermes 兼容 Cursor IDE 的 `.cursorrules` 文件和 `.cursor/rules/*.mdc` 规则模块。若这些文件存在于项目根目录，且未找到更高优先级的上下文文件（`.hermes.md`、`AGENTS.md` 或 `CLAUDE.md`），则将其作为项目上下文加载。
+Hermes 兼容 Cursor IDE 的 `.cursorrules` 文件和 `.cursor/rules/*.mdc` 规则模块。若这些文件存在于项目根目录，且未找到更高优先级的上下文文件（`.hermes.md`、`AGENTS.md` 或 `VENDORB.md`），则将其作为项目上下文加载。
 
 这意味着使用 Hermes 时，现有的 Cursor 规范会自动生效。
 
@@ -106,7 +106,7 @@ Hermes 兼容 Cursor IDE 的 `.cursorrules` 文件和 `.cursor/rules/*.mdc` 规�
 
 上下文文件由 `agent/prompt_builder.py` 中的 `build_context_files_prompt()` 加载：
 
-1. **扫描工作目录** — 依次检查 `.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`（先匹配先生效）
+1. **扫描工作目录** — 依次检查 `.hermes.md` → `AGENTS.md` → `VENDORB.md` → `.cursorrules`（先匹配先生效）
 2. **读取内容** — 以 UTF-8 文本读取每个文件。解析后的目标（含符号链接）位于项目之外（git 根目录，否则为工作目录）或在文件读取拒绝列表中的文件会被跳过。当该根目录是你的主目录或其上级目录时（例如 `$HOME` 下的 dotfiles 仓库，或在 `$HOME` 中启动的会话），目标必须改为位于该文件自身所在的目录内。子目录上下文文件遵循同样的规则，以会话的工作目录作为根目录
 3. **安全扫描** — 检查内容是否存在 prompt 注入模式
 4. **截断** — 超过 20,000 个字符的文件进行首尾截断（70% 头部，20% 尾部，中间插入标记）
@@ -119,7 +119,7 @@ Hermes 兼容 Cursor IDE 的 `.cursorrules` 文件和 `.cursor/rules/*.mdc` 规�
 
 1. **路径提取** — 每次工具调用后，从参数（`path`、`workdir`、shell 命令）中提取文件路径
 2. **祖先目录遍历** — 检查该目录及最多 5 个父目录（跳过已访问的目录）
-3. **提示加载** — 若发现 `AGENTS.md`、`CLAUDE.md` 或 `.cursorrules`，则加载（每个目录先匹配先生效）
+3. **提示加载** — 若发现 `AGENTS.md`、`VENDORB.md` 或 `.cursorrules`，则加载（每个目录先匹配先生效）
 4. **安全扫描** — 与启动文件相同的 prompt 注入扫描
 5. **截断** — 每个文件最多 8,000 个字符
 6. **注入** — 追加到工具结果中，使模型在上下文中自然看到

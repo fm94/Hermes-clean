@@ -403,7 +403,7 @@ _FILE_PART_TYPES = frozenset({"file", "input_file"})
 
 def _normalize_multimodal_content(content: Any, *, allow_audio: bool = False) -> Any:
     """Validate multimodal content: a plain string when text-only, else canonical ``text`` /
-    ``image_url`` parts (native OpenAI vision shape; Anthropic conversion happens downstream).
+    ``image_url`` parts (native OpenAI vision shape; Vendora conversion happens downstream).
     ``allow_audio`` also keeps ``input_audio`` parts (core Chat shape; a native-audio model only).
 
     Raises ``ValueError("<code>:<message>")`` with codes ``unsupported_content_type`` (file

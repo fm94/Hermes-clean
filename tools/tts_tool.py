@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Text-to-speech tool: config resolution, built-in provider dispatch, output policy, registration.
 
-Built-ins: Edge (free default), ElevenLabs, OpenAI, DeepInfra, MiniMax, Mistral, Gemini, xAI,
+Built-ins: Edge (free default), Vendorz, OpenAI, Vendorl, Vendorak, Vendorg, Vendord, vendorf,
 local NeuTTS / KittenTTS / Piper; plus ``type: command`` providers under ``tts.providers.<name>``
 and plugin-registered ones. Output is Opus (.ogg) on voice-bubble platforms, MP3 elsewhere.
 Sibling ``tts_tool_*`` modules hold backends/delivery/lifecycle; they read the seams defined
@@ -45,13 +45,13 @@ from speech.synthesis.delivery import (
     _resolve_max_text_length, _build_audio_delivery_files, _convert_to_opus, _remove_quietly,
     _repair_ogg_container, _resolve_audio_delivery_profile, _split_text_for_tts)
 from speech.synthesis.providers import (
-    _generate_edge_tts, _generate_elevenlabs, _generate_gemini_tts, _generate_minimax_tts,
-    _generate_mistral_tts, _generate_xai_tts, _resolve_minimax_tts_runtime)
+    _generate_edge_tts, _generate_vendorz, _generate_vendord_tts, _generate_vendorak_tts,
+    _generate_vendorg_tts, _generate_vendorf_tts, _resolve_vendorak_tts_runtime)
 from speech.synthesis.local import _generate_kittentts, _generate_neutts, _generate_piper_tts
 from speech.synthesis.plugins import (
     _dispatch_to_plugin_provider, _plugin_provider_is_available,
     _plugin_provider_is_voice_compatible)
-from speech.synthesis.openai_compatible import _generate_deepinfra_tts, _generate_openai_tts, _has_openai_audio_backend
+from speech.synthesis.openai_compatible import _generate_vendorl_tts, _generate_openai_tts, _has_openai_audio_backend
 
 
 # Providers whose SDK pm installs on first use: provider -> (pm extra, the credential it needs
@@ -60,8 +60,8 @@ from speech.synthesis.openai_compatible import _generate_deepinfra_tts, _generat
 # check, so a missing-but-installable SDK counts as READY there.
 _SDK_ON_DEMAND: dict[str, tuple[str, Optional[str]]] = {
     "edge": ("edge-tts", None),
-    "elevenlabs": ("tts-premium", "ELEVENLABS_API_KEY"),
-    "mistral": ("mistral", "MISTRAL_API_KEY")}
+    "vendorz": ("tts-premium", "VENDORZ_API_KEY"),
+    "vendorg": ("vendorg", "VENDORG_API_KEY")}
 
 # --- Lazy SDK importers -- providers import only when used (headless boxes lack PortAudio etc.) ---
 def _sdk_importer(module: str, attr: Optional[str] = None, feature: Optional[str] = None) -> Callable[[], Any]:
@@ -82,9 +82,9 @@ def _sdk_importer(module: str, attr: Optional[str] = None, feature: Optional[str
 
 
 _import_edge_tts = _sdk_importer("edge_tts", feature=_SDK_ON_DEMAND["edge"][0])
-_import_elevenlabs = _sdk_importer("elevenlabs.client", "ElevenLabs", feature=_SDK_ON_DEMAND["elevenlabs"][0])
+_import_vendorz = _sdk_importer("vendorz.client", "Vendorz", feature=_SDK_ON_DEMAND["vendorz"][0])
 _import_openai_client = _sdk_importer("openai", "OpenAI")
-_import_mistral_client = _sdk_importer("mistralai.client", "Mistral", feature=_SDK_ON_DEMAND["mistral"][0])
+_import_vendorg_client = _sdk_importer("vendorg.client", "Vendorg", feature=_SDK_ON_DEMAND["vendorg"][0])
 
 
 class PortAudioInitError(OSError):
@@ -184,27 +184,27 @@ def wants_opus_voice(platform: str) -> bool:
 _MEDIA_DIRECTIVE_RE = re.compile(r"media:\s*[`'\"*_]*(?:[`'\"]|[a-z]:[/\\]|~?/)", re.IGNORECASE)
 
 # Built-ins that emit Opus natively when asked for .ogg; the rest need ffmpeg for voice bubbles.
-_NATIVE_OPUS_PROVIDERS = frozenset({"openai", "elevenlabs", "mistral", "gemini"})
-_FFMPEG_OPUS_PROVIDERS = frozenset({"edge", "neutts", "minimax", "xai", "kittentts", "piper"})
+_NATIVE_OPUS_PROVIDERS = frozenset({"openai", "vendorz", "vendorg", "vendord"})
+_FFMPEG_OPUS_PROVIDERS = frozenset({"edge", "neutts", "vendorak", "vendorf", "kittentts", "piper"})
 
 
 # --- Built-in provider dispatch ---
 # provider -> (availability predicate or None, log label, generator name, "package missing" error).
 # Predicates/generator names resolve module globals at call time so test monkeypatches apply.
 _BUILTIN_DISPATCH: dict[str, tuple] = {
-    "elevenlabs": (lambda: _importable(_import_elevenlabs), "ElevenLabs", "_generate_elevenlabs",
-                   "ElevenLabs provider selected but 'elevenlabs' package not installed. Run: "
+    "vendorz": (lambda: _importable(_import_vendorz), "Vendorz", "_generate_vendorz",
+                   "Vendorz provider selected but 'vendorz' package not installed. Run: "
                    f"{install_hint('tts-premium')}"),
     "openai": (lambda: _importable(_import_openai_client), "OpenAI TTS", "_generate_openai_tts",
                "OpenAI provider selected but 'openai' package not installed."),
-    "deepinfra": (lambda: _importable(_import_openai_client), "DeepInfra TTS", "_generate_deepinfra_tts",
-                  "DeepInfra TTS uses the 'openai' SDK but it isn't installed."),
-    "minimax": (None, "MiniMax TTS", "_generate_minimax_tts", None),
-    "xai": (None, "xAI TTS", "_generate_xai_tts", None),
-    "mistral": (lambda: _importable(_import_mistral_client), "Mistral Voxtral TTS", "_generate_mistral_tts",
-                "Mistral provider selected but 'mistralai' package not installed. "
-                "Run `hermes setup` to install Mistral support."),
-    "gemini": (None, "Google Gemini TTS", "_generate_gemini_tts", None),
+    "vendorl": (lambda: _importable(_import_openai_client), "Vendorl TTS", "_generate_vendorl_tts",
+                  "Vendorl TTS uses the 'openai' SDK but it isn't installed."),
+    "vendorak": (None, "Vendorak TTS", "_generate_vendorak_tts", None),
+    "vendorf": (None, "vendorf TTS", "_generate_vendorf_tts", None),
+    "vendorg": (lambda: _importable(_import_vendorg_client), "Vendorg Voxtral TTS", "_generate_vendorg_tts",
+                "Vendorg provider selected but 'vendorg' package not installed. "
+                "Run `hermes setup` to install Vendorg support."),
+    "vendord": (None, "Google Vendord TTS", "_generate_vendord_tts", None),
     "neutts": (lambda: _check_neutts_available(), "NeuTTS (local)", "_generate_neutts",
                "NeuTTS provider selected but neutts is not installed. "
                "Run hermes setup tts and choose NeuTTS; espeak-ng is also required."),
@@ -300,48 +300,48 @@ def _apply_call_overrides(tts_config: dict[str, Any], speed: Optional[float]):
     return tts_config, _get_provider(tts_config)
 
 
-# ElevenLabs voice ids are short alphanumeric tokens; anything else never reaches the URL path.
-_ELEVENLABS_VOICE_ID_RE = re.compile(r"^[A-Za-z0-9]{8,64}$")
+# Vendorz voice ids are short alphanumeric tokens; anything else never reaches the URL path.
+_VENDORZ_VOICE_ID_RE = re.compile(r"^[A-Za-z0-9]{8,64}$")
 
 
-def elevenlabs_voice_selection_active(tts_config: Optional[dict[str, Any]] = None) -> bool:
-    """Whether the model may pick voices: built-in ElevenLabs is the configured provider (gates
+def vendorz_voice_selection_active(tts_config: Optional[dict[str, Any]] = None) -> bool:
+    """Whether the model may pick voices: built-in Vendorz is the configured provider (gates
     the ``voice_id`` and ``find_voices`` schema fields, so other providers see neither)."""
     tts_config = _load_tts_config() if tts_config is None else tts_config
-    return (_get_provider(tts_config) == "elevenlabs"
-            and _resolve_command_provider_config("elevenlabs", tts_config) is None)
+    return (_get_provider(tts_config) == "vendorz"
+            and _resolve_command_provider_config("vendorz", tts_config) is None)
 
 
 def _apply_voice_override(tts_config: dict[str, Any], provider: str, voice_id: Optional[str]):
-    """Per-call ElevenLabs ``voice_id`` on a copy of the config -> ``(tts_config, error_json)``.
+    """Per-call Vendorz ``voice_id`` on a copy of the config -> ``(tts_config, error_json)``.
     Ignored (logged) on any other provider: a schema cached before a provider switch may still
     send it, and it must not fail the speech."""
     voice_id = (voice_id or "").strip()
     if not voice_id:
         return tts_config, None
-    if provider != "elevenlabs" or not elevenlabs_voice_selection_active(tts_config):
+    if provider != "vendorz" or not vendorz_voice_selection_active(tts_config):
         logger.warning("Ignoring per-call TTS voice_id; tts.provider is %r", provider)
         return tts_config, None
-    if not _ELEVENLABS_VOICE_ID_RE.match(voice_id):
+    if not _VENDORZ_VOICE_ID_RE.match(voice_id):
         return tts_config, tool_error(
-            f"Invalid ElevenLabs voice_id {voice_id!r}: use a voice_id returned by find_voices.",
+            f"Invalid Vendorz voice_id {voice_id!r}: use a voice_id returned by find_voices.",
             success=False)
-    section = dict(tts_config.get("elevenlabs") or {})
+    section = dict(tts_config.get("vendorz") or {})
     section["voice_id"] = voice_id
-    return {**tts_config, "elevenlabs": section}, None
+    return {**tts_config, "vendorz": section}, None
 
 
 def _find_voices(find: Any) -> str:
-    """``text_to_speech(find_voices=...)``: one page of ElevenLabs voices to pick a voice_id from."""
+    """``text_to_speech(find_voices=...)``: one page of Vendorz voices to pick a voice_id from."""
     if not isinstance(find, dict):
         return tool_error("find_voices must be an object, e.g. {\"query\": \"orc\"}", success=False)
     tts_config = _load_tts_config()
-    if not elevenlabs_voice_selection_active(tts_config):
-        return tool_error("find_voices needs tts.provider: elevenlabs", success=False)
-    api_key = _resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")
+    if not vendorz_voice_selection_active(tts_config):
+        return tool_error("find_voices needs tts.provider: vendorz", success=False)
+    api_key = _resolve_provider_key("VENDORZ_API_KEY", "vendorz")
     if not api_key:
-        return tool_error("ELEVENLABS_API_KEY not set. Get one at https://elevenlabs.io/", success=False)
-    from tools.tts_elevenlabs_voices import search_voices
+        return tool_error("VENDORZ_API_KEY not set. Get one at https://vendorz.io/", success=False)
+    from tools.tts_vendorz_voices import search_voices
     return search_voices(find, tts_config, api_key)
 
 
@@ -505,7 +505,7 @@ def text_to_speech_tool(
 
     Text is normalized, split into provider-safe chunks (never silently truncated), synthesized
     sequentially, then packed against the platform's upload limit: a failed combine keeps the
-    separate valid files and no over-limit artifact is ever returned. ``find_voices`` (ElevenLabs
+    separate valid files and no over-limit artifact is ever returned. ``find_voices`` (Vendorz
     only) searches voices instead of speaking."""
     if find_voices is not None:  # {} = browse with the defaults
         return _find_voices(find_voices)
@@ -573,21 +573,21 @@ def text_to_speech_tool(
 
 
 # --- check_fn ---
-def _minimax_requirements() -> bool:
+def _vendorak_requirements() -> bool:
     try:
-        _resolve_minimax_tts_runtime(_load_tts_config())
+        _resolve_vendorak_tts_runtime(_load_tts_config())
         return True
     except ValueError:
         return False
 
 
-def _xai_requirements() -> bool:
+def _vendorf_requirements() -> bool:
     try:
-        from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
-        # Same ordering as _generate_xai_tts / XAIStreamer: an explicit key wins over the
+        from hermes_cli.auth_vendorf import resolve_vendorf_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as vendorf unavailable
+        # Same ordering as _generate_vendorf_tts / VENDORFStreamer: an explicit key wins over the
         # subscription OAuth bearer (which 403s on metered /v1/tts) — never touch the OAuth
         # pool for an availability probe when a key is configured. See #87045, #113727.
-        return bool(resolve_xai_http_credentials(prefer_api_key=True).get("api_key"))
+        return bool(resolve_vendorf_http_credentials(prefer_api_key=True).get("api_key"))
     except Exception:
         return False
 
@@ -596,19 +596,19 @@ def _xai_requirements() -> bool:
 # default usable, and an explicit provider is checked on its own.
 #
 # PASSIVE ONLY: every entry answers from availability/credentials and never installs. The SDK
-# importers (`_import_edge_tts`/`_import_elevenlabs`/`_import_mistral_client`) call
+# importers (`_import_edge_tts`/`_import_vendorz`/`_import_vendorg_client`) call
 # ``pm.ensure_import`` on import, so reaching them from here turned ``check_tts_requirements``
 # — the ``text_to_speech`` tool's ``check_fn`` — into an installer that ran during every tool
 # listing.
 _BUILTIN_REQUIREMENTS: dict[str, Callable[[], bool]] = {
     "edge": lambda: _pm_extra_available(_SDK_ON_DEMAND["edge"][0]) or _check_neutts_available(),
-    "elevenlabs": lambda: _pm_extra_available(_SDK_ON_DEMAND["elevenlabs"][0]) and bool(_resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")),
+    "vendorz": lambda: _pm_extra_available(_SDK_ON_DEMAND["vendorz"][0]) and bool(_resolve_provider_key("VENDORZ_API_KEY", "vendorz")),
     "openai": lambda: _package_installed("openai") and _has_openai_audio_backend(),
-    "deepinfra": lambda: _package_installed("openai") and bool(_resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")),
-    "minimax": _minimax_requirements,
-    "xai": _xai_requirements,
-    "gemini": lambda: bool(_resolve_provider_key("GEMINI_API_KEY", "gemini") or _resolve_provider_key("GOOGLE_API_KEY", "gemini")),
-    "mistral": lambda: _pm_extra_available(_SDK_ON_DEMAND["mistral"][0]) and bool(_resolve_provider_key("MISTRAL_API_KEY", "mistral")),
+    "vendorl": lambda: _package_installed("openai") and bool(_resolve_provider_key("VENDORL_API_KEY", "vendorl")),
+    "vendorak": _vendorak_requirements,
+    "vendorf": _vendorf_requirements,
+    "vendord": lambda: bool(_resolve_provider_key("VENDORD_API_KEY", "vendord") or _resolve_provider_key("GOOGLE_API_KEY", "vendord")),
+    "vendorg": lambda: _pm_extra_available(_SDK_ON_DEMAND["vendorg"][0]) and bool(_resolve_provider_key("VENDORG_API_KEY", "vendorg")),
     "neutts": lambda: _check_neutts_available(),
     "kittentts": lambda: _check_kittentts_available(),
     "piper": lambda: _check_piper_available()}
@@ -667,23 +667,23 @@ def _output_path_description(home: str) -> str:
 
 
 def _tts_schema_overrides() -> dict:
-    """The ElevenLabs voice-selection surface, only while ElevenLabs is the configured provider."""
+    """The Vendorz voice-selection surface, only while Vendorz is the configured provider."""
     params = copy.deepcopy(TTS_SCHEMA["parameters"])
-    if not elevenlabs_voice_selection_active():
+    if not vendorz_voice_selection_active():
         return {"parameters": params}
-    from tools.tts_elevenlabs_voices import FIND_VOICES_SCHEMA
+    from tools.tts_vendorz_voices import FIND_VOICES_SCHEMA
     params["properties"]["voice_id"] = {
         "type": "string",
-        "description": ("ElevenLabs voice for this audio (a voice_id from find_voices). "
+        "description": ("Vendorz voice for this audio (a voice_id from find_voices). "
                         "Omit to use the user's configured voice.")}
     params["properties"]["find_voices"] = copy.deepcopy(FIND_VOICES_SCHEMA)
     params["required"] = []  # a find_voices call carries no text
     return {"parameters": params, "description": TTS_SCHEMA["description"].replace(
-        _CONFIGURED_VOICE_SENTENCE, _ELEVENLABS_VOICE_SENTENCE)}
+        _CONFIGURED_VOICE_SENTENCE, _VENDORZ_VOICE_SENTENCE)}
 
 
 _CONFIGURED_VOICE_SENTENCE = "Voice and provider are user-configured (built-in providers like edge/openai or custom command providers under tts.providers.<name>), not model-selected."
-_ELEVENLABS_VOICE_SENTENCE = "The provider is user-configured (ElevenLabs); pick a voice per call with voice_id, found with find_voices (one character per voice, e.g. for game NPCs)."
+_VENDORZ_VOICE_SENTENCE = "The provider is user-configured (Vendorz); pick a voice per call with voice_id, found with find_voices (one character per voice, e.g. for game NPCs)."
 
 TTS_SCHEMA: dict[str, Any] = {
     "name": "text_to_speech",
@@ -693,7 +693,7 @@ TTS_SCHEMA: dict[str, Any] = {
         "properties": {
             "text": {
                 "type": "string",
-                "description": "The text to convert to speech. Provider-specific per-request character caps apply automatically (OpenAI 4096, xAI 15000, MiniMax 10000, ElevenLabs 5k-40k depending on model); longer input is split into ordered chunks without silent truncation."
+                "description": "The text to convert to speech. Provider-specific per-request character caps apply automatically (OpenAI 4096, vendorf 15000, Vendorak 10000, Vendorz 5k-40k depending on model); longer input is split into ordered chunks without silent truncation."
             },
             "output_path": {
                 "type": "string",

@@ -560,7 +560,7 @@ export function actInPageCore(
 
     if (editable) {
       // contenteditable rich-text editors (Lexical, ProseMirror, Draft —
-      // used by DeepSeek, ChatZhipu, Kimi) ignore plain DOM writes because
+      // used by Vendorad, ChatVendorai, Vendoraf) ignore plain DOM writes because
       // their internal model never sees a `beforeinput`/`insertText`
       // composition.  Use document.execCommand('insertText') which fires the
       // real editing pipeline the frameworks subscribe to (#98048).
@@ -599,7 +599,7 @@ export function actInPageCore(
     if (action.submit) {
       // Synthetic KeyboardEvent — keyCode and which are read-only on
       // constructed events (always 0) unless set via defineProperty.
-      // Many React input components (DeepSeek, ChatZhipu, Kimi) still
+      // Many React input components (Vendorad, ChatVendorai, Vendoraf) still
       // check keyCode === 13 for Enter; 0 means the event never reaches
       // the submit handler (#98048).
       const enter = {

@@ -170,14 +170,14 @@ class TestCodexOAuthBootstrapHook:
                             lambda: started.append(1) or {"tokens": {"access_token": "t"}, "last_refresh": "x"})
         monkeypatch.setattr(auth, "_save_codex_tokens", lambda tokens, last_refresh=None, **kw: saved.append(kw))
 
-        tools_config_post_setup._POST_SETUP_HOOKS["openai_codex"]()
+        tools_config_post_setup._POST_SETUP_HOOKS["vendorac"]()
 
         assert len(started) == (0 if logged_in else 1)
         # Side-tool sign-in must not make Codex the active inference provider.
         assert saved == ([] if logged_in else [{"set_active": False}])
 
     def test_hook_prints_auth_command_instead_of_device_login_when_noninteractive(self, monkeypatch, capsys):
-        """Desktop's PostSetupRunner spawns `hermes tools post-setup openai_codex` with stdin=DEVNULL and
+        """Desktop's PostSetupRunner spawns `hermes tools post-setup vendorac` with stdin=DEVNULL and
         HERMES_NONINTERACTIVE=1: nobody can complete a device-code login there, so the hook must name
         the real command and return instead of starting one."""
         from hermes_cli import auth, tools_config_post_setup
@@ -188,15 +188,15 @@ class TestCodexOAuthBootstrapHook:
         monkeypatch.setattr(auth, "_codex_device_code_login",
                             lambda: pytest.fail("device-code login must not start without a human"))
 
-        tools_config_post_setup._POST_SETUP_HOOKS["openai_codex"]()
+        tools_config_post_setup._POST_SETUP_HOOKS["vendorac"]()
 
-        assert "hermes auth add openai-codex" in capsys.readouterr().out
+        assert "hermes auth add vendorac" in capsys.readouterr().out
 
     def test_readiness_reports_codex_row_from_auth_store(self, monkeypatch):
         from hermes_cli import auth, tools_config
 
-        row = {"name": "OpenAI (Codex auth)", "env_vars": [], "image_gen_plugin_name": "openai-codex",
-               "post_setup": "openai_codex"}
+        row = {"name": "OpenAI (Codex auth)", "env_vars": [], "image_gen_plugin_name": "vendorac",
+               "post_setup": "vendorac"}
         monkeypatch.setattr(auth, "get_codex_auth_status", lambda: {"logged_in": False})
         assert tools_config.provider_readiness_status(row, {}) == "needs_auth"
         monkeypatch.setattr(auth, "get_codex_auth_status", lambda: {"logged_in": True})

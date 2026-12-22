@@ -1,6 +1,5 @@
 import {
   SiApple,
-  SiBilibili,
   SiDiscord,
   SiGmail,
   SiGooglechat,
@@ -10,7 +9,6 @@ import {
   SiQq,
   SiSignal,
   SiTelegram,
-  SiWechat,
   SiWhatsapp
 } from '@icons-pack/react-simple-icons'
 import type { ComponentPropsWithoutRef, ComponentType, SVGProps } from 'react'
@@ -36,8 +34,8 @@ function PhotonIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 // We render simpleicons.org brand glyphs for platforms whose owners publish a
-// usable mark (telegram, discord, matrix, ...). A few brands — Slack, Dingtalk,
-// Feishu, WeCom — have been removed from Simple Icons at the brand owner's
+// usable mark (telegram, discord, matrix, ...). A few brands — Slack, Vendorbc,
+// Vendorbd, Vendorba — have been removed from Simple Icons at the brand owner's
 // request, so we fall back to a colored letter monogram for those.
 //
 // `iconColor` is the brand's hex from simpleicons.org so we can paint each
@@ -83,12 +81,12 @@ const PLATFORM_ICONS: Record<string, PlatformIconSpec> = {
   api_server: { Icon: Globe, color: '#64748B', kind: 'generic' },
   googlechat: { Icon: SiGooglechat, color: '#00AC47', kind: 'brand' },
   google_chat: { Icon: SiGooglechat, color: '#00AC47', kind: 'brand' },
-  weixin: { Icon: SiWechat, color: '#07C160', kind: 'brand' },
-  wecom: { color: '#07C160', kind: 'brand', monogram: 'W' },
-  qqbot: { Icon: SiQq, color: '#EB1923', kind: 'brand' },
-  yuanbao: { Icon: SiBilibili, color: '#FB7299', kind: 'brand' },
-  dingtalk: { color: '#0089FF', kind: 'brand', monogram: 'D' },
-  feishu: { color: '#3370FF', kind: 'brand', monogram: 'F' }
+  vendoray: { color: '#07C160', kind: 'brand', monogram: 'W' },
+  vendorba: { color: '#07C160', kind: 'brand', monogram: 'W' },
+  vendorbb: { Icon: SiQq, color: '#EB1923', kind: 'brand' },
+  vendorbe: { color: '#FB7299', kind: 'brand', monogram: 'B' },
+  vendorbc: { color: '#0089FF', kind: 'brand', monogram: 'D' },
+  vendorbd: { color: '#3370FF', kind: 'brand', monogram: 'F' }
 }
 
 interface PlatformAvatarProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {

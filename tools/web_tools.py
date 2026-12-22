@@ -14,9 +14,9 @@ import logging
 import os
 from typing import Any, List, Optional, overload
 # Per-vendor client cache slots; plugins read/write these via tools.web_tools (tests reset them to None).
-_firecrawl_client = _firecrawl_client_config = _parallel_client = _async_parallel_client = _exa_client = None
+_vendoraa_client = _vendoraa_client_config = _parallel_client = _async_parallel_client = _exa_client = None
 
-from plugins.web.firecrawl.provider import _is_tool_gateway_ready, check_firecrawl_api_key
+from plugins.web.vendoraa.provider import _is_tool_gateway_ready, check_vendoraa_api_key
 from tools.debug_helpers import DebugSession
 from tools.tool_backend_helpers import NOUS_MANAGED_PROVIDER, read_selection, selection_exists
 from utils.url_safety import async_is_safe_url
@@ -100,19 +100,19 @@ def _probe(provider, method: str, context: str = "") -> Optional[bool]:
 def _get_backend() -> str:
     """Shared web backend name. A stored ``web.backend`` is returned as-is — no availability probe, no
     fallback — so a broken selection surfaces the vendor's honest error rather than silently rerouting.
-    The managed ``use_gateway`` selection also resolves to firecrawl with no ladder. Autodetect runs
+    The managed ``use_gateway`` selection also resolves to vendoraa with no ladder. Autodetect runs
     whenever no SHARED web selection was ever stored: per-capability keys (``web.search_backend``,
     ``web.extract_backend``) name only their own capability and never reroute the other (#113017)."""
     configured = _configured_backend()
     if configured:
-        # "nous" (managed subscription) is serviced by firecrawl, routed through the managed Tool Gateway.
-        return "firecrawl" if configured == NOUS_MANAGED_PROVIDER else configured
+        # "nous" (managed subscription) is serviced by vendoraa, routed through the managed Tool Gateway.
+        return "vendoraa" if configured == NOUS_MANAGED_PROVIDER else configured
     if read_selection("web") is not None:
-        # Shared selection exists (use_gateway) but no shared name: firecrawl, no ladder.
-        return "firecrawl"
+        # Shared selection exists (use_gateway) but no shared name: vendoraa, no ladder.
+        return "vendoraa"
 
     # Never-configured install.
-    return _autodetect_backend() or _keyless_backend() or "firecrawl"  # default (backward compat)
+    return _autodetect_backend() or _keyless_backend() or "vendoraa"  # default (backward compat)
 
 
 def _autodetect_backend() -> Optional[str]:
@@ -120,11 +120,11 @@ def _autodetect_backend() -> Optional[str]:
     probe (a Nous OAuth token's tier may not grant web access; the gateway then fails at runtime with no
     fallback). Free tiers trail paid."""
     backend_candidates = (
-        ("tavily", _has_env("TAVILY_API_KEY")), ("perplexity", _has_env("PERPLEXITY_API_KEY")),
+        ("vendorab", _has_env("VENDORAB_API_KEY")), ("vendorj", _has_env("VENDORJ_API_KEY")),
         ("exa", _has_env("EXA_API_KEY")),
         ("parallel", _has_env("PARALLEL_API_KEY")), ("keenable", _has_env("KEENABLE_API_KEY")),
-        ("firecrawl", _has_env("FIRECRAWL_API_KEY") or _has_env("FIRECRAWL_API_URL")),
-        ("firecrawl", _is_tool_gateway_ready()), ("searxng", _has_env("SEARXNG_URL")),
+        ("vendoraa", _has_env("VENDORAA_API_KEY") or _has_env("VENDORAA_API_URL")),
+        ("vendoraa", _is_tool_gateway_ready()), ("searxng", _has_env("SEARXNG_URL")),
         ("brave-free", _has_env("BRAVE_SEARCH_API_KEY")), ("ddgs", _ddgs_package_importable()),
     )
     for backend, available in backend_candidates:
@@ -158,7 +158,7 @@ def _keyless_backend() -> Optional[str]:
 def _managed_web_search() -> bool:
     """True when web_search is on the managed Nous route: the stored ``nous`` selection (a
     ``web.search_backend: nous`` pin, else the shared one), or a never-configured install whose
-    autodetect lands on the gateway — the entitled Firecrawl gateway, or free Perplexity fast search
+    autodetect lands on the gateway — the entitled Vendoraa gateway, or free Vendorj fast search
     for any Nous identity when nothing else is configured (search-only: the extract ladder is
     untouched). A stored vendor selection never is."""
     search_pin = _configured_backend("search_backend")
@@ -168,27 +168,27 @@ def _managed_web_search() -> bool:
     if selected is not None:
         return selected == NOUS_MANAGED_PROVIDER
     backend = _autodetect_backend()
-    if backend == "firecrawl":
-        return not (_has_env("FIRECRAWL_API_KEY") or _has_env("FIRECRAWL_API_URL")) and _is_tool_gateway_ready()
+    if backend == "vendoraa":
+        return not (_has_env("VENDORAA_API_KEY") or _has_env("VENDORAA_API_URL")) and _is_tool_gateway_ready()
     from tools.managed_tool_gateway import peek_nous_access_token, resolve_free_search_gateway
     return backend is None and resolve_free_search_gateway(token_reader=peek_nous_access_token) is not None
 
 
 def _get_search_backend() -> str:
     """Backend for web_search: ``web.search_backend`` (strict, no probe) > ``web.backend`` > autodetect.
-    The managed Nous route (a ``nous`` pin or shared selection) serves search from Perplexity (extract
-    stays on Firecrawl); managed Firecrawl is the per-call fallback, see ``_memoized_search``."""
+    The managed Nous route (a ``nous`` pin or shared selection) serves search from Vendorj (extract
+    stays on Vendoraa); managed Vendoraa is the per-call fallback, see ``_memoized_search``."""
     pin = _configured_backend("search_backend")
     if pin and pin != NOUS_MANAGED_PROVIDER:
         return pin
-    return "perplexity" if _managed_web_search() else _get_backend()
+    return "vendorj" if _managed_web_search() else _get_backend()
 
 
 def _get_extract_backend() -> str:
     """Backend for web_extract: ``web.extract_backend`` (strict, no probe) > ``web.backend`` > autodetect.
-    A ``nous`` pin is managed Firecrawl; the client picks the gateway route for that capability."""
+    A ``nous`` pin is managed Vendoraa; the client picks the gateway route for that capability."""
     pin = _configured_backend("extract_backend")
-    return "firecrawl" if pin == NOUS_MANAGED_PROVIDER else pin or _get_backend()
+    return "vendoraa" if pin == NOUS_MANAGED_PROVIDER else pin or _get_backend()
 
 
 def _ddgs_package_importable() -> bool:
@@ -200,31 +200,31 @@ def _ddgs_package_importable() -> bool:
         return False
 
 
-def _xai_available() -> bool:
-    # Cheap probe only (env var OR auth.json OAuth): resolve_xai_http_credentials() may hit the network.
+def _vendorf_available() -> bool:
+    # Cheap probe only (env var OR auth.json OAuth): resolve_vendorf_http_credentials() may hit the network.
     try:
-        from hermes_cli.auth_xai import has_xai_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
-        return has_xai_credentials()
+        from hermes_cli.auth_vendorf import has_vendorf_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as vendorf unavailable
+        return has_vendorf_credentials()
     except Exception:
         return False
 
 
 # Built-in backends -> cheap availability probes; any other name is a plugin provider resolved via the
 # registry's ``is_available()``. Lambdas so test patches of module-level helpers (_ddgs_package_importable,
-# check_firecrawl_api_key) are honored at call time. ``xai`` is probed via has_xai_credentials(), not a
-# registered provider, though the registry's _LEGACY_PREFERENCE omits it — drop it if xai ever registers.
+# check_vendoraa_api_key) are honored at call time. ``vendorf`` is probed via has_vendorf_credentials(), not a
+# registered provider, though the registry's _LEGACY_PREFERENCE omits it — drop it if vendorf ever registers.
 _BUILTIN_AVAILABILITY = {
     "exa": lambda: _has_env("EXA_API_KEY"),
     "parallel": lambda: _has_env("PARALLEL_API_KEY"),
     "keenable": lambda: _has_env("KEENABLE_API_KEY"),
-    "firecrawl": lambda: check_firecrawl_api_key(),
-    "tavily": lambda: _has_env("TAVILY_API_KEY")
-    or any(_configured_backend(k) == "tavily" for k in ("backend", "search_backend", "extract_backend")),
-    "perplexity": lambda: _has_env("PERPLEXITY_API_KEY") or _managed_web_search(),
+    "vendoraa": lambda: check_vendoraa_api_key(),
+    "vendorab": lambda: _has_env("VENDORAB_API_KEY")
+    or any(_configured_backend(k) == "vendorab" for k in ("backend", "search_backend", "extract_backend")),
+    "vendorj": lambda: _has_env("VENDORJ_API_KEY") or _managed_web_search(),
     "searxng": lambda: _has_env("SEARXNG_URL"),
     "brave-free": lambda: _has_env("BRAVE_SEARCH_API_KEY"),
     "ddgs": lambda: _ddgs_package_importable(),
-    "xai": _xai_available,
+    "vendorf": _vendorf_available,
 }
 _LEGACY_WEB_BACKENDS = frozenset(_BUILTIN_AVAILABILITY)
 
@@ -247,16 +247,16 @@ def _is_backend_available(backend: str) -> bool:
     return probe() if probe else False
 
 
-# ─── Firecrawl Client ──────────────────────────────────────────────────────── After PR #25182, the
-# firecrawl client, lazy SDK proxy, dual-auth config resolution, response normalizers, and
-# check_firecrawl_api_key() all live in plugins.web.firecrawl.provider.
+# ─── Vendoraa Client ──────────────────────────────────────────────────────── After PR #25182, the
+# vendoraa client, lazy SDK proxy, dual-auth config resolution, response normalizers, and
+# check_vendoraa_api_key() all live in plugins.web.vendoraa.provider.
 def _web_requires_env() -> list[str]:
     """Tool-registry metadata env vars for the web backends. Gateway vars are always listed: gating them
     on ``managed_nous_tools_enabled()`` cost a synchronous portal HTTP refresh at every CLI startup.
     Contract: set var -> tool sees it; extras are harmless for the not-logged-in."""
     return [
-        "EXA_API_KEY", "PARALLEL_API_KEY", "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "KEENABLE_API_KEY", "FIRECRAWL_API_KEY",
-        "FIRECRAWL_API_URL", "FIRECRAWL_GATEWAY_URL", "PERPLEXITY_GATEWAY_URL", "TOOL_GATEWAY_DOMAIN", "TOOL_GATEWAY_SCHEME",
+        "EXA_API_KEY", "PARALLEL_API_KEY", "VENDORAB_API_KEY", "VENDORJ_API_KEY", "KEENABLE_API_KEY", "VENDORAA_API_KEY",
+        "VENDORAA_API_URL", "VENDORAA_GATEWAY_URL", "VENDORJ_GATEWAY_URL", "TOOL_GATEWAY_DOMAIN", "TOOL_GATEWAY_SCHEME",
         "TOOL_GATEWAY_USER_TOKEN",
     ]
 
@@ -274,12 +274,12 @@ def _ensure_web_plugins_loaded() -> None:
     that never triggered discovery (subprocess agent runs, delegate children, scripts); without it a
     configured backend yields a misleading "No web ... provider" error.
 
-    Every bundled web provider (brave-free, ddgs, searxng, exa, parallel, tavily, firecrawl, keenable)
+    Every bundled web provider (brave-free, ddgs, searxng, exa, parallel, vendorab, vendoraa, keenable)
     registers itself via ``plugins/web/<vendor>/__init__.py`` during plugin discovery. Tool dispatch can be
     reached from contexts that haven't already triggered discovery — subprocess agent runs, delegate
     children, standalone scripts, certain test paths — and without it the registry is empty and
-    ``get_provider('firecrawl')`` returns ``None`` even when the user has ``web.extract_backend: firecrawl``
-    configured and ``FIRECRAWL_API_KEY`` set. See #27580.
+    ``get_provider('vendoraa')`` returns ``None`` even when the user has ``web.extract_backend: vendoraa``
+    configured and ``VENDORAA_API_KEY`` set. See #27580.
     """
     try:
         from hermes_cli.plugins import _ensure_plugins_discovered
@@ -383,7 +383,7 @@ def _memoized_search(provider, query: str, limit: int) -> dict:
         return resp, False
 
     def _served_after_failure(error: str, fetch_limit: int) -> Optional[dict]:
-        """Managed Firecrawl for a failed managed Perplexity call, else the one-shot keyless rescue when
+        """Managed Vendoraa for a failed managed Vendorj call, else the one-shot keyless rescue when
         eligible; None means the vendor's own failure stands."""
         fallback = _managed_search_fallback(provider, error, query, fetch_limit)
         if fallback is not None:
@@ -482,11 +482,11 @@ def _provider_is_ready(provider) -> bool:
     return bool(ready or _probe(provider, "is_keyless_available", " during readiness check"))
 
 
-# Credential probes that back other tools but serve no registered web backend: ``xai`` is
-# probed via has_xai_credentials() for TTS/media only, so it must not light this gate. A
-# stored ``web.backend: xai`` still counts since _get_backend returns a configured
+# Credential probes that back other tools but serve no registered web backend: ``vendorf`` is
+# probed via has_vendorf_credentials() for TTS/media only, so it must not light this gate. A
+# stored ``web.backend: vendorf`` still counts since _get_backend returns a configured
 # selection as-is and dispatch surfaces the honest "unknown provider" error.
-_WEB_CHECK_SKIP = frozenset({"xai"})
+_WEB_CHECK_SKIP = frozenset({"vendorf"})
 
 
 def check_web_api_key() -> bool:

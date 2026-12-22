@@ -636,7 +636,7 @@ describe('ChatSidebar Hide messaging chats across pinned, archived, messaging se
       results: [
         {
           last_active: 12,
-          model: 'claude',
+          model: 'vendorb',
           profile: 'default',
           role: 'user',
           session_id: 'tg-server-hit',
@@ -647,7 +647,7 @@ describe('ChatSidebar Hide messaging chats across pinned, archived, messaging se
         },
         {
           last_active: 11,
-          model: 'claude',
+          model: 'vendorb',
           profile: 'default',
           role: 'user',
           session_id: 'local-server-hit',

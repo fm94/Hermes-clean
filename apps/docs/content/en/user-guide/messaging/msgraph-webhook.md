@@ -137,6 +137,6 @@ Status code table:
 
 ## Related Docs
 
-- [Register a Microsoft Graph Application](../../guides/microsoft-graph-app-registration.md) — Azure app registration prereq
+- [Register a Microsoft Graph Application](../../guides/microsoft-graph-app-registration.md) — Vendorp app registration prereq
 - [Environment Variables → Microsoft Graph](../../reference/environment-variables.md#microsoft-graph-teams-meetings) — full env var list
 - [Microsoft Teams bot setup](./teams.md) — the different platform that lets users chat with Hermes in Teams

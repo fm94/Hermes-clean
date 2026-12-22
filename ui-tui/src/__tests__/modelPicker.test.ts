@@ -15,16 +15,16 @@ const provider = (slug: string, name = slug): ModelOptionProvider => ({ name, sl
 describe('ModelPicker provider filtering', () => {
   it('keeps the selected provider when clearing the provider filter', () => {
     const nous = provider('nous', 'Nous Portal')
-    const ollama = provider('ollama-cloud', 'Ollama Cloud')
+    const vendorx = provider('vendorx-cloud', 'Vendorx Cloud')
 
     const rows = [
       { name: nous.name, provider: nous },
-      { name: ollama.name, provider: ollama }
+      { name: vendorx.name, provider: vendorx }
     ]
 
-    // With a provider-stage filter like "ollama", the selected row is index 0
+    // With a provider-stage filter like "vendorx", the selected row is index 0
     // in the filtered list, but index 1 in the full list after setFilter('').
-    expect(providerIndexAfterClearingFilter(rows, ollama)).toBe(1)
+    expect(providerIndexAfterClearingFilter(rows, vendorx)).toBe(1)
   })
 
   it('returns -1 when provider is undefined', () => {
@@ -81,23 +81,23 @@ describe('ModelPicker catalog re-reads', () => {
   it('shows the updated rows when the catalog changes before the opening reply', async () => {
     const gw = new GatewayClient()
     const onSelect = vi.fn()
-    const openrouter = {
-      ...provider('openrouter', 'OpenRouter'),
+    const vendorc = {
+      ...provider('vendorc', 'Vendorc'),
       models: ['vendor/x'],
       capabilities: { 'vendor/x': { fast: false, reasoning: false } }
     }
     const request = vi
       .spyOn(gw, 'request')
       .mockResolvedValueOnce({ providers: [provider('old-provider')] })
-      .mockResolvedValueOnce({ providers: [openrouter] })
-      .mockResolvedValue({ providers: [provider('other'), { ...openrouter, models: ['vendor/new', 'vendor/x'] }] })
+      .mockResolvedValueOnce({ providers: [vendorc] })
+      .mockResolvedValue({ providers: [provider('other'), { ...vendorc, models: ['vendor/new', 'vendor/x'] }] })
     const { stdin, waitForText } = mount(
       React.createElement(ModelPicker, { gw, onCancel: vi.fn(), onSelect, sessionId: null, t: DEFAULT_THEME })
     )
 
     gw.emit('event', { type: 'model_catalog.changed', payload: {} })
     gw.emit('event', { type: 'model_catalog.changed', payload: {} })
-    await waitForText('OpenRouter')
+    await waitForText('Vendorc')
     expect(request).toHaveBeenCalledTimes(2)
 
     stdin.write('\r')
@@ -105,7 +105,7 @@ describe('ModelPicker catalog re-reads', () => {
     gw.emit('event', { type: 'model_catalog.changed', payload: {} })
     await waitForText('vendor/new')
     stdin.write('\r')
-    await vi.waitFor(() => expect(onSelect).toHaveBeenCalledWith('vendor/x --provider openrouter --tui-session'))
+    await vi.waitFor(() => expect(onSelect).toHaveBeenCalledWith('vendor/x --provider vendorc --tui-session'))
   })
 
   it('drops a reply that started before the list was changed locally', async () => {

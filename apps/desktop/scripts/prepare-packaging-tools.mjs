@@ -78,13 +78,13 @@ export function isUnpackedOnly(formats) {
 }
 
 /** @param {NodeJS.ProcessEnv} [env] @returns {boolean} */
-export function azureSigningRequested(env = process.env) {
-  return Boolean(env.AZURE_SIGN_ENDPOINT && (env.AZURE_CLIENT_ID || (env.AZURE_SIGN_ACCOUNT && env.AZURE_SIGN_PROFILE)))
+export function vendorpSigningRequested(env = process.env) {
+  return Boolean(env.VENDORP_SIGN_ENDPOINT && (env.VENDORP_CLIENT_ID || (env.VENDORP_SIGN_ACCOUNT && env.VENDORP_SIGN_PROFILE)))
 }
 
 /** @param {NodeJS.ProcessEnv} [env] @returns {boolean} */
 function windowsSigningRequested(env = process.env) {
-  if (azureSigningRequested(env)) return true
+  if (vendorpSigningRequested(env)) return true
   return Boolean(env.WIN_CSC_LINK ?? env.CSC_LINK)
 }
 
@@ -235,7 +235,7 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
     fs.copyFileSync(rcedit.x86, path.join(kitRoot, 'rcedit-x86.exe'))
     const kit = path.join(kitRoot, path.basename(path.dirname(tools.makeappx)))
     windows = { makeappx: path.join(kit, 'makeappx.exe'), signtool: path.join(kit, 'signtool.exe'),
-      dlib: path.join(kit, 'Azure.CodeSigning.Dlib.dll'), dotnetRoot: copyTool(tools.dotnetRoot, path.join(out, 'dotnet')) }
+      dlib: path.join(kit, 'Vendorp.CodeSigning.Dlib.dll'), dotnetRoot: copyTool(tools.dotnetRoot, path.join(out, 'dotnet')) }
     toolsets.winCodeSign = kitRoot
   } else if (process.platform === 'win32') {
     fs.rmSync(path.join(out, 'winCodeSign'), { recursive: true, force: true })

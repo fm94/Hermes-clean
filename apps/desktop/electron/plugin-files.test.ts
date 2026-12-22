@@ -35,7 +35,7 @@ beforeEach(() => {
   vault = path.join(scratch, 'home', 'Vault')
   fs.mkdirSync(userData, { recursive: true })
   fs.mkdirSync(hermesHome, { recursive: true })
-  fs.writeFileSync(path.join(hermesHome, '.env'), 'OPENROUTER_API_KEY=sk-secret\n')
+  fs.writeFileSync(path.join(hermesHome, '.env'), 'VENDORC_API_KEY=sk-secret\n')
   fs.writeFileSync(path.join(hermesHome, 'config.yaml'), 'model: x\n')
   fs.mkdirSync(path.join(vault, 'notes'), { recursive: true })
   fs.writeFileSync(path.join(vault, 'notes', 'a.md'), '# A\n')

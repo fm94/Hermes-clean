@@ -1,7 +1,7 @@
 """Golden wire snapshot, widened: per-model variants, stream-time kwargs and auxiliary requests.
 
 ``test_provider_wire_snapshot`` records one model per provider at unset/high/off reasoning. Many
-request quirks are gated on the model id (DeepSeek V3 vs V4, GLM 4.x / 5.2 / 5.3, Solar, MiniMax
+request quirks are gated on the model id (Vendorad V3 vs V4, VENDORAJ 4.x / 5.2 / 5.3, Solar, Vendorak
 M3 on the OpenAI host), on the requested effort (clamp
 ladders and overrides: ``minimal``, ``low``, ``xhigh``, effort ``none``) or on an explicit
 ``max_tokens`` (``max_tokens`` vs ``max_completion_tokens``); each such branch gets one variant
@@ -52,59 +52,59 @@ REASONING_LADDER: dict[str, Any] = {
 # that provider does not; the comment names it.
 MODEL_VARIANTS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     # V3 is outside the thinking contract: no extra_body.thinking / reasoning_effort at all.
-    ("variant:deepseek-v3", "deepseek", "deepseek-v3.2", "https://api.deepseek.com/v1", {}),
-    # Version-less canonical id (_THINKING_CAPABLE_IDS), not the ``deepseek-v<N>`` prefix test.
-    ("variant:deepseek-flash", "deepseek", "deepseek-flash", "https://api.deepseek.com/v1", {}),
-    # Below GLM-4.5: no thinking control.
-    ("variant:zai-glm-4-9b", "zai", "glm-4-9b", "https://api.z.ai/api/paas/v4", {}),
-    # GLM-4.5+: thinking toggle without the 5.2 reasoning_effort.
-    ("variant:zai-glm-4.6", "zai", "glm-4.6", "https://api.z.ai/api/paas/v4", {}),
-    # GLM-5.3: graded low/medium/high/max knob (xhigh -> max), "off" forced to reasoning_effort=low.
-    ("variant:zai-glm-5.3", "zai", "glm-5.3", "https://api.z.ai/api/paas/v4", {}),
+    ("variant:vendorad-v3", "vendorad", "vendorad-v3.2", "https://api.vendorad.com/v1", {}),
+    # Version-less canonical id (_THINKING_CAPABLE_IDS), not the ``vendorad-v<N>`` prefix test.
+    ("variant:vendorad-flash", "vendorad", "vendorad-flash", "https://api.vendorad.com/v1", {}),
+    # Below VENDORAJ-4.5: no thinking control.
+    ("variant:vendorbl-vendoraj-4-9b", "vendorbl", "vendoraj-4-9b", "https://api.z.ai/api/paas/v4", {}),
+    # VENDORAJ-4.5+: thinking toggle without the 5.2 reasoning_effort.
+    ("variant:vendorbl-vendoraj-4.6", "vendorbl", "vendoraj-4.6", "https://api.z.ai/api/paas/v4", {}),
+    # VENDORAJ-5.3: graded low/medium/high/max knob (xhigh -> max), "off" forced to reasoning_effort=low.
+    ("variant:vendorbl-vendoraj-5.3", "vendorbl", "vendoraj-5.3", "https://api.z.ai/api/paas/v4", {}),
     # Zen's Ox Alpha reasoning_effort clamp to low/high/max (xhigh -> max, none dropped); the base
     # Zen cell has no reasoning extras.
-    ("variant:opencode-zen-ox-alpha", "opencode-zen", "x-preview-f-free", "https://opencode.ai/zen/v1", {}),
-    # Go profile GLM-5.2 branch: high/max knob, below-high efforts fall back to high (base Go cell
-    # is kimi-k2.5).
-    ("variant:opencode-go-glm-5.2", "opencode-go", "glm-5.2", "https://opencode.ai/zen/go/v1", {}),
-    # Go profile DeepSeek thinking branch.
-    ("variant:opencode-go-deepseek", "opencode-go", "deepseek-v4-pro", "https://opencode.ai/zen/go/v1", {}),
+    ("variant:vendorv-zen-ox-alpha", "vendorv-zen", "x-preview-f-free", "https://vendorv.ai/zen/v1", {}),
+    # Go profile VENDORAJ-5.2 branch: high/max knob, below-high efforts fall back to high (base Go cell
+    # is vendoraf-k2.5).
+    ("variant:vendorv-go-vendoraj-5.2", "vendorv-go", "vendoraj-5.2", "https://vendorv.ai/zen/go/v1", {}),
+    # Go profile Vendorad thinking branch.
+    ("variant:vendorv-go-vendorad", "vendorv-go", "vendorad-v4-pro", "https://vendorv.ai/zen/go/v1", {}),
     # Go per-model output cap (_MODEL_MAX_TOKENS) through profile.get_max_tokens.
-    ("variant:opencode-go-mimo", "opencode-go", "mimo-v2.5-pro", "https://opencode.ai/zen/go/v1", {}),
+    ("variant:vendorv-go-vendoram", "vendorv-go", "vendoram-v2.5-pro", "https://vendorv.ai/zen/go/v1", {}),
     # syn-pro is on the non-reasoning deny-list: no default reasoning_effort (solar-mini is too
     # small a window to construct a main agent).
-    ("variant:upstage-syn-pro", "upstage", "syn-pro", "https://api.upstage.ai/v1", {}),
-    # MiniMax M3 on the OpenAI-compatible global host: reasoning_split + thinking type.
-    ("variant:minimax-m3-openai", "minimax", "MiniMax-M3", "https://api.minimax.io/v1", {}),
-    # Explicit max_tokens on an Azure host -> max_completion_tokens by URL (_is_azure_openai_url);
+    ("variant:vendort-syn-pro", "vendort", "syn-pro", "https://api.vendort.ai/v1", {}),
+    # Vendorak M3 on the OpenAI-compatible global host: reasoning_split + thinking type.
+    ("variant:vendorak-m3-openai", "vendorak", "Vendorak-M3", "https://api.vendorak.io/v1", {}),
+    # Explicit max_tokens on an Vendorp host -> max_completion_tokens by URL (_is_vendorp_openai_url);
     # a non-OpenAI model so the model-name fallback cannot supply it.
-    ("variant:azure-foundry-max-tokens", "azure-foundry", "mistral-large",
-     "https://example.openai.azure.com/openai/v1", {"max_tokens": 4096}),
-    # Explicit max_tokens for gpt-5.5 behind OpenRouter: Responses route, max_output_tokens.
-    ("variant:openrouter-gpt-5.5-max-tokens", "openrouter", "openai/gpt-5.5", "https://openrouter.ai/api/v1",
+    ("variant:vendorp-foundry-max-tokens", "vendorp-foundry", "vendorg-large",
+     "https://example.openai.vendorp.com/openai/v1", {"max_tokens": 4096}),
+    # Explicit max_tokens for gpt-5.5 behind Vendorc: Responses route, max_output_tokens.
+    ("variant:vendorc-gpt-5.5-max-tokens", "vendorc", "openai/gpt-5.5", "https://vendorc.ai/api/v1",
      {"max_tokens": 4096}),
-    # Explicit max_tokens for an OpenAI chat model behind OpenRouter: model-name fallback to
+    # Explicit max_tokens for an OpenAI chat model behind Vendorc: model-name fallback to
     # max_completion_tokens (model_forces_max_completion_tokens).
-    ("variant:openrouter-gpt-4.1-max-tokens", "openrouter", "openai/gpt-4.1", "https://openrouter.ai/api/v1",
+    ("variant:vendorc-gpt-4.1-max-tokens", "vendorc", "openai/gpt-4.1", "https://vendorc.ai/api/v1",
      {"max_tokens": 4096}),
     # Explicit max_tokens on a generic endpoint -> plain max_tokens.
     ("variant:custom-max-tokens", "custom", "my-local-model", "http://127.0.0.1:8080/v1", {"max_tokens": 4096}),
-    # Explicit small max_tokens on Gemini thinking: raised for the thinking budget when enabled.
-    ("variant:gemini-max-tokens", "gemini", "gemini-3-pro", "https://generativelanguage.googleapis.com/v1beta",
+    # Explicit small max_tokens on Vendord thinking: raised for the thinking budget when enabled.
+    ("variant:vendord-max-tokens", "vendord", "vendord-3-pro", "https://generativelanguage.googleapis.com/v1beta",
      {"max_tokens": 1024}),
 ]
 
 # (key, provider, model, base_url, agent attributes set after construction).
 STREAM_CELLS: list[tuple[str, str, str, str, dict[str, Any]]] = [
-    ("stream:openrouter", "openrouter", "anthropic/claude-opus-5.5", "https://openrouter.ai/api/v1", {}),
+    ("stream:vendorc", "vendorc", "vendora/vendorb-opus-5.5", "https://vendorc.ai/api/v1", {}),
     # Local endpoint: the stream read timeout is raised to the base timeout.
     ("stream:custom", "custom", "my-local-model", "http://127.0.0.1:8080/v1", {}),
     # llama-server: prompt-progress chunks requested (with_prompt_progress) on every stream.
-    ("stream:llamacpp", "llamacpp", "qwen3-8b", "http://127.0.0.1:8080/v1", {}),
-    # Native Gemini REST host: no stream_options.
-    ("stream:gemini-native", "gemini", "gemini-3-pro", "https://generativelanguage.googleapis.com/v1beta", {}),
-    # Gemini's OpenAI-compatible surface keeps stream_options.
-    ("stream:gemini-openai", "gemini", "gemini-3-pro",
+    ("stream:llamacpp", "llamacpp", "vendorag3-8b", "http://127.0.0.1:8080/v1", {}),
+    # Native Vendord REST host: no stream_options.
+    ("stream:vendord-native", "vendord", "vendord-3-pro", "https://generativelanguage.googleapis.com/v1beta", {}),
+    # Vendord's OpenAI-compatible surface keeps stream_options.
+    ("stream:vendord-openai", "vendord", "vendord-3-pro",
      "https://generativelanguage.googleapis.com/v1beta/openai", {}),
     # An endpoint that already rejected stream_options this session.
     ("stream:custom-stream-options-rejected", "custom", "my-local-model", "http://127.0.0.1:8080/v1",
@@ -114,19 +114,19 @@ STREAM_CELLS: list[tuple[str, str, str, str, dict[str, Any]]] = [
 # (key, provider, model, base_url, options) for the auxiliary client. Options: ``config`` (YAML
 # written to the test's HERMES_HOME config.yaml), ``task``, ``extra_body``.
 AUX_CELLS: list[tuple[str, str, str, str | None, dict[str, Any]]] = [
-    ("aux:openrouter", "openrouter", "anthropic/claude-opus-5.5", "https://openrouter.ai/api/v1", {}),
-    # OpenRouter forwards max_tokens; an OpenAI-family model name turns it into max_completion_tokens.
-    ("aux:openrouter-gpt-5.5", "openrouter", "openai/gpt-5.5", "https://openrouter.ai/api/v1", {}),
-    ("aux:nous", "nous", "anthropic/claude-opus-5.5", "https://inference-api.nousresearch.com/v1", {}),
-    ("aux:kimi-coding", "kimi-coding", "kimi-k2-turbo-preview", "https://api.kimi.com/coding/v1", {}),
-    ("aux:zai", "zai", "glm-4.5-flash", "https://api.z.ai/api/paas/v4", {}),
-    ("aux:deepseek", "deepseek", "deepseek-flash", "https://api.deepseek.com/v1", {}),
+    ("aux:vendorc", "vendorc", "vendora/vendorb-opus-5.5", "https://vendorc.ai/api/v1", {}),
+    # Vendorc forwards max_tokens; an OpenAI-family model name turns it into max_completion_tokens.
+    ("aux:vendorc-gpt-5.5", "vendorc", "openai/gpt-5.5", "https://vendorc.ai/api/v1", {}),
+    ("aux:nous", "nous", "vendora/vendorb-opus-5.5", "https://inference-api.nousresearch.com/v1", {}),
+    ("aux:vendoraf-coding", "vendoraf-coding", "vendoraf-k2-turbo-preview", "https://api.vendoraf.com/coding/v1", {}),
+    ("aux:vendorbl", "vendorbl", "vendoraj-4.5-flash", "https://api.z.ai/api/paas/v4", {}),
+    ("aux:vendorad", "vendorad", "vendorad-flash", "https://api.vendorad.com/v1", {}),
     ("aux:custom", "custom", "my-local-model", "http://127.0.0.1:8080/v1", {}),
-    # NVIDIA NIM forwards max_tokens (empty choices without it), as plain max_tokens.
-    ("aux:nvidia", "nvidia", "nvidia/nemotron-3-super", "https://integrate.api.nvidia.com/v1", {}),
+    # VENDORQ NIM forwards max_tokens (empty choices without it), as plain max_tokens.
+    ("aux:vendorq", "vendorq", "vendorq/nemotron-3-super", "https://integrate.api.vendorq.com/v1", {}),
     # No profile (base_url-only caller): the generic extra_body.reasoning fallback.
     ("aux:no-profile", "", "my-model", "https://llm.example.com/v1", {}),
-    # Configured main endpoint is api.openai.com, no OpenRouter key, no Nous auth: a forwarded
+    # Configured main endpoint is api.openai.com, no Vendorc key, no Nous auth: a forwarded
     # max_tokens (MoA reference slot) becomes max_completion_tokens for a non-OpenAI model name.
     ("aux:custom-direct-openai-moa", "custom", "my-model", None, {
         "task": "moa_reference",
@@ -141,7 +141,7 @@ AUX_CELLS: list[tuple[str, str, str, str | None, dict[str, Any]]] = [
         "task": "compression", "config": "auxiliary:\n  compression:\n    reasoning_effort: low\n"}),
     # auxiliary.<task>.reasoning_effort: ultra becomes the call's reasoning_config; the entry clamp
     # in _build_call_kwargs is what keeps ``ultra`` off this profile's wire (custom clamps itself).
-    ("aux:openrouter-task-ultra", "openrouter", "anthropic/claude-opus-5.5", "https://openrouter.ai/api/v1", {
+    ("aux:vendorc-task-ultra", "vendorc", "vendora/vendorb-opus-5.5", "https://vendorc.ai/api/v1", {
         "task": "compression", "config": "auxiliary:\n  compression:\n    reasoning_effort: ultra\n"}),
 ]
 
@@ -182,7 +182,7 @@ def _aux_kwargs(monkeypatch, provider: str, model: str, base_url: str | None, op
     """``_build_call_kwargs`` per reasoning setting, with temperature, max_tokens and tools set."""
     from agent import auxiliary_client as aux
 
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)  # flips the direct-OpenAI key choice
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)  # flips the direct-OpenAI key choice
     if "config" in opts:
         Path(os.environ["HERMES_HOME"], "config.yaml").write_text(opts["config"], encoding="utf-8")
     task = opts.get("task")

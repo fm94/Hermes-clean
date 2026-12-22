@@ -13,7 +13,7 @@ import pytest
 
 from plugins.web import keyless_mcp
 from plugins.web.exa import provider as exa_provider
-from plugins.web.firecrawl import provider as firecrawl_provider
+from plugins.web.vendoraa import provider as vendoraa_provider
 from plugins.web.parallel import provider as parallel_provider
 
 STUB_HTML = "<!DOCTYPE html><html><body></body></html>"
@@ -21,37 +21,37 @@ STUB_HTML = "<!DOCTYPE html><html><body></body></html>"
 
 def _scrape(payload: dict) -> dict:
     client = SimpleNamespace(scrape=lambda **_kw: payload)
-    with patch.object(firecrawl_provider, "_get_firecrawl_client", return_value=client), \
-            patch.object(firecrawl_provider, "check_website_access", return_value=None), \
-            patch.object(firecrawl_provider, "is_safe_url", return_value=True):
-        return asyncio.run(firecrawl_provider._scrape_one("https://t.test/x", ["markdown", "html"], None))
+    with patch.object(vendoraa_provider, "_get_vendoraa_client", return_value=client), \
+            patch.object(vendoraa_provider, "check_website_access", return_value=None), \
+            patch.object(vendoraa_provider, "is_safe_url", return_value=True):
+        return asyncio.run(vendoraa_provider._scrape_one("https://t.test/x", ["markdown", "html"], None))
 
 
 @pytest.mark.parametrize("metadata, expected", [
-    # Firecrawl SDK v4 model_dump (direct key and Nous Tool Gateway): snake_case, stub body.
+    # Vendoraa SDK v4 model_dump (direct key and Nous Tool Gateway): snake_case, stub body.
     ({"status_code": 403, "error": "Forbidden", "source_url": "https://t.test/x"}, "HTTP 403 from origin: Forbidden"),
     # REST payload (keyless / self-hosted): camelCase.
     ({"statusCode": 404, "sourceURL": "https://t.test/x"}, "HTTP 404 from origin"),
 ])
-def test_firecrawl_scrape_flags_origin_error_status(metadata, expected):
+def test_vendoraa_scrape_flags_origin_error_status(metadata, expected):
     entry = _scrape({"markdown": "", "html": STUB_HTML, "metadata": metadata})
     assert entry["error"] == expected
     assert entry["content"] == STUB_HTML  # the error page body is kept, not discarded
 
 
-def test_firecrawl_scrape_success_has_no_error():
+def test_vendoraa_scrape_success_has_no_error():
     entry = _scrape({"markdown": "# Hi", "metadata": {"status_code": 200, "title": "Hi"}})
     assert entry["content"] == "# Hi"
     assert "error" not in entry
 
 
-def test_keyless_firecrawl_flags_origin_error_status():
+def test_keyless_vendoraa_flags_origin_error_status():
     class _Client:
         def scrape(self, **_kw):
             return {"success": True, "data": {"markdown": "", "metadata": {"statusCode": 403, "error": "Forbidden"}}}
 
-    with patch.object(firecrawl_provider, "_KeylessFirecrawlClient", _Client):
-        [entry] = keyless_mcp.firecrawl_extract_keyless(["https://t.test/x"])
+    with patch.object(vendoraa_provider, "_KeylessVendoraaClient", _Client):
+        [entry] = keyless_mcp.vendoraa_extract_keyless(["https://t.test/x"])
     assert entry["error"] == "HTTP 403 from origin: Forbidden"
 
 
@@ -122,7 +122,7 @@ def test_origin_429_does_not_walk_the_keyless_extract_ring():
             return [{"url": u, "title": "", "content": "", "error": error} for u in urls]
         return _run
 
-    ring = {"parallel": "HTTP 429 from origin", "firecrawl": "Firecrawl: other error"}
+    ring = {"parallel": "HTTP 429 from origin", "vendoraa": "Vendoraa: other error"}
     with patch.object(keyless_mcp, "_ring_order", return_value=list(ring)), \
             patch.dict(keyless_mcp._KEYLESS_EXTRACTORS, {v: _extractor(v, e) for v, e in ring.items()}):
         [entry] = keyless_mcp.extract_with_failover("parallel", ["https://t.test/x"])
@@ -130,7 +130,7 @@ def test_origin_429_does_not_walk_the_keyless_extract_ring():
         calls.clear()
         keyless_mcp._KEYLESS_EXTRACTORS["parallel"] = _extractor("parallel", "HTTP 429: Too Many Requests")
         [entry] = keyless_mcp.extract_with_failover("parallel", ["https://t.test/x"])
-        assert (calls, entry["error"]) == (["parallel", "firecrawl"], "Firecrawl: other error")
+        assert (calls, entry["error"]) == (["parallel", "vendoraa"], "Vendoraa: other error")
 
 
 def test_vendor_reported_origin_status_does_not_walk_the_keyless_extract_ring():

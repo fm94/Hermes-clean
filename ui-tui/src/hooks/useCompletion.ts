@@ -17,7 +17,7 @@ import { listWidgetApps } from '../sdk/registry.js'
 /** Client-side widget apps live in the TUI's registry, not the gateway — so
  *  `/` completions merge their title/metadata here. Registry-driven: a new
  *  app surfaces automatically, no hardcoded lists on either side. Matching is
- *  description-aware (ported from grok-cli's slash menu): `/timer` surfaces a
+ *  description-aware (ported from vendore-cli's slash menu): `/timer` surfaces a
  *  widget whose help text mentions timers, not just id-prefix hits. */
 export function mergeWidgetAppItems(input: string, items: CompletionItem[]): CompletionItem[] {
   // Only complete the command NAME position (no args typed yet).

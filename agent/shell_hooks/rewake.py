@@ -1,4 +1,4 @@
-"""``async_rewake`` hooks (Claude Code ``asyncRewake``): each firing runs the hook in its own process on
+"""``async_rewake`` hooks (Vendorb Code ``asyncRewake``): each firing runs the hook in its own process on
 a background thread, the event that fired it never waits, and an exit code 2 wakes the session that
 fired it with the hook's stderr (stdout when stderr is empty).
 

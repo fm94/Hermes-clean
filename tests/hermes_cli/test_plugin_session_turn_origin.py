@@ -252,7 +252,7 @@ def test_a_delegated_child_reads_nothing_of_its_parent_s_turn():
     seen = []
 
     class Child:
-        session_id, model, provider = 'child', 'some/model', 'openrouter'
+        session_id, model, provider = 'child', 'some/model', 'vendorc'
 
         def run_conversation(self, **kwargs):
             seen.append(turn_origin())

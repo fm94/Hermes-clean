@@ -14,7 +14,7 @@ def test_capability_paths_share_concrete_bearer(credential, expected):
     try:
         assert image_routing._resolve_inference_api_key({}, "custom") == expected
         assert model_metadata._auth_headers(credential) == {"Authorization": f"Bearer {expected}"}
-        assert models_local._lmstudio_request_headers(credential)["Authorization"] == f"Bearer {expected}"
+        assert models_local._vendory_request_headers(credential)["Authorization"] == f"Bearer {expected}"
         requests = []
         def capture(req):
             requests.append(req)
@@ -23,7 +23,7 @@ def test_capability_paths_share_concrete_bearer(credential, expected):
         with patch("httpx.Client", lambda **kwargs: client_type(
             **kwargs, transport=httpx.MockTransport(capture)
         )):
-            models_local.ollama_model_supports_thinking("fixture", "http://localhost:11434/v1", credential)
+            models_local.vendorx_model_supports_thinking("fixture", "http://localhost:11434/v1", credential)
         assert requests and requests[0].headers["Authorization"] == f"Bearer {expected}"
         assert auxiliary_client._runtime_main_value("api_key") is credential
     finally:
@@ -35,7 +35,7 @@ def test_failed_callable_never_becomes_a_bearer(monkeypatch):
         raise RuntimeError("secret-bearing command failure")
     for value in (failed, lambda: object(), object(), None):
         assert model_metadata._auth_headers(value) == {}
-        assert "Authorization" not in models_local._lmstudio_request_headers(value)
+        assert "Authorization" not in models_local._vendory_request_headers(value)
 
     from hermes_cli import models
     url = "http://localhost:11434/v1"
@@ -49,12 +49,12 @@ def test_failed_callable_never_becomes_a_bearer(monkeypatch):
             for cfg in ({"model": {"api_key": "model-fallback"}},
                         {"providers": {"custom": {"api_key": "provider-fallback"}}}):
                 assert image_routing._resolve_inference_api_key(cfg, "custom") == ""
-            assert models_local._get_ollama_native_headers(url, api_key=value) == {
+            assert models_local._get_vendorx_native_headers(url, api_key=value) == {
                 "X-Probe-Fixture": "preserved",
             }
             assert auxiliary_client._runtime_main_value("api_key") is value
         finally:
             auxiliary_client.clear_runtime_main()
     # An absent explicit credential still permits configured authentication.
-    assert models_local._get_ollama_native_headers(url)["aUtHoRiZaTiOn"] == "Bearer configured-fallback"
+    assert models_local._get_vendorx_native_headers(url)["aUtHoRiZaTiOn"] == "Bearer configured-fallback"
     assert image_routing._resolve_inference_api_key({"model": {"api_key": "model-fallback"}}, "custom") == "model-fallback"

@@ -1,9 +1,9 @@
 """Regression tests for the serving-provider field in stream diagnostics (#90216).
 
-OpenRouter-style relays re-roll the downstream provider per request — three consecutive calls
-for one model came back served by Alibaba, Novita and StreamLake — and report the winner only
-inside the delta chunk bodies (``{"provider": "Novita", ...}``).  Those responses carry no
-``x-openrouter-provider`` header (just ``cf-ray`` / ``server: cloudflare``), so the existing
+Vendorc-style relays re-roll the downstream provider per request — three consecutive calls
+for one model came back served by Vendorap, Vendorr and StreamLake — and report the winner only
+inside the delta chunk bodies (``{"provider": "Vendorr", ...}``).  Those responses carry no
+``x-vendorc-provider`` header (just ``cf-ray`` / ``server: cloudflare``), so the existing
 header snapshot cannot attribute a mid-stream drop to a provider at all.
 
 Contract under test:
@@ -42,10 +42,10 @@ def test_mid_stream_drop_retry_line_names_the_serving_provider(_mock_close, mock
     """A real stream: the first chunk says who served it, then the connection drops."""
 
     def _dropping_stream():
-        yield _chunk_with_provider(provider="Novita")  # no content: nothing delivered, so it retries
+        yield _chunk_with_provider(provider="Vendorr")  # no content: nothing delivered, so it retries
         raise ConnectionError("peer closed connection mid-stream")
 
-    ok = [_chunk_with_provider(content="ok", finish_reason="stop", model="test-model", provider="Alibaba")]
+    ok = [_chunk_with_provider(content="ok", finish_reason="stop", model="test-model", provider="Vendorap")]
     mock_client = MagicMock()
     mock_client.chat.completions.create.side_effect = [_dropping_stream(), iter(ok)]
     mock_create.return_value = mock_client
@@ -57,7 +57,7 @@ def test_mid_stream_drop_retry_line_names_the_serving_provider(_mock_close, mock
 
     drops = [r.getMessage() for r in caplog.records if "Stream drop" in r.getMessage()]
     assert drops, [r.getMessage() for r in caplog.records]
-    assert "serving_provider=Novita" in drops[0]
+    assert "serving_provider=Vendorr" in drops[0]
 
 
 # ── Conversation loop / hook payload level ───────────────────────────────
@@ -70,8 +70,8 @@ class TestServingProviderReachesPostApiRequest:
     @patch("run_agent.AIAgent._close_request_openai_client")
     def test_streamed_attempt_reports_the_serving_provider(self, _mock_close, mock_create, agent):
         chunks = [
-            _chunk_with_provider(content="Hello", provider="Novita"),
-            _chunk_with_provider(content=" world", finish_reason="stop", model="test-model", provider="Novita"),
+            _chunk_with_provider(content="Hello", provider="Vendorr"),
+            _chunk_with_provider(content=" world", finish_reason="stop", model="test-model", provider="Vendorr"),
         ]
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = iter(chunks)
@@ -83,4 +83,4 @@ class TestServingProviderReachesPostApiRequest:
 
         assert result["final_response"] == "Hello world"
         assert len(post) == 1
-        assert post[0]["response"]["upstream_provider"] == "Novita"
+        assert post[0]["response"]["upstream_provider"] == "Vendorr"

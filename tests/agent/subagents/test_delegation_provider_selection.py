@@ -12,7 +12,7 @@ from providers.base import ProviderProfile
 @pytest.fixture
 def subscription(monkeypatch, request):
     name = "delegated-signin"
-    monkeypatch.setenv("OPENROUTER_API_KEY", "unrelated-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "unrelated-key")
     providers.register_provider(ProviderProfile(name=name, auth_type="oauth_external", base_url="https://example.invalid/v1"))
     request.addfinalizer(lambda: (providers._REGISTRY.pop(name, None), PROVIDER_REGISTRY.pop(name, None)))
     return {"provider": name, "model": "primary"}
@@ -23,18 +23,18 @@ def test_no_implicit_paid_route(subscription):
         _resolve_delegation_credentials({**subscription, "fallback_providers": []}, None)
     assert isinstance(error.value.__cause__, AuthError)
     assert error.value.__cause__.provider == subscription["provider"]
-    assert resolve_runtime_provider(requested="openrouter")["api_key"] == "unrelated-key"
+    assert resolve_runtime_provider(requested="vendorc")["api_key"] == "unrelated-key"
 
 
 def test_declared_backup_owns_child_model_and_endpoint(subscription):
     backup = {"provider": "custom", "model": "backup", "base_url": "http://127.0.0.1:9555/v1", "api_key": "local"}
-    unavailable = {"provider": "deepseek", "model": "unkeyed", "base_url": "https://api.deepseek.com/v1"}
+    unavailable = {"provider": "vendorad", "model": "unkeyed", "base_url": "https://api.vendorad.com/v1"}
     config = {**subscription, "fallback_providers": [unavailable, backup]}
     runtime, entry = resolve_runtime_with_fallback(config, requested=subscription["provider"])
     assert entry and entry["model"] == backup["model"]
     child = _resolve_delegation_credentials(config, None)
     assert _resolve_delegation_credentials({**config, "base_url": "https://example.invalid/v1",
-                                             "api_mode": "anthropic_messages"}, None) == child
+                                             "api_mode": "vendora_messages"}, None) == child
     assert _resolve_delegation_credentials({**unavailable, "fallback_providers": [backup]}, None) == child
     assert child["model"] == backup["model"]
     for key in ("provider", "base_url", "api_key"):

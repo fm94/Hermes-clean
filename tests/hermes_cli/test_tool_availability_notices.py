@@ -3,7 +3,7 @@
 from hermes_cli.tool_availability_notices import filter_to_enabled_toolsets, tool_availability_warning_lines
 
 _TERMINAL = {"name": "terminal", "env_vars": [], "tools": ["terminal", "process_manage"]}
-_WEB = {"name": "web", "env_vars": ["EXA_API_KEY", "TAVILY_API_KEY"], "tools": ["web_search"]}
+_WEB = {"name": "web", "env_vars": ["EXA_API_KEY", "VENDORAB_API_KEY"], "tools": ["web_search"]}
 _RL = {"name": "rl", "env_vars": ["TINKER_API_KEY"], "tools": ["rl_tool"]}
 
 

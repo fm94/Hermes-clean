@@ -95,7 +95,7 @@ def cmd_toggle() -> None:
     disabled_set = _pc()._get_disabled_set()
 
     # Track by CANONICAL KEY, not manifest name: the loader and enable/disable all gate on the
-    # key (``web/firecrawl``) while the name may differ (``web-firecrawl``); persisting the bare
+    # key (``web/vendoraa``) while the name may differ (``web-vendoraa``); persisting the bare
     # name let plugins.disabled drift so "explicit disable wins" kept a plugin off forever.
     plugin_keys = [entry[5] for entry in entries]
     # Keys keep every surface aligned. See #40190.

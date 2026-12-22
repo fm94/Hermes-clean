@@ -46,7 +46,7 @@ jobs:
 
       - name: Run the catalog tests
         env:
-          OPENROUTER_API_KEY: ""
+          VENDORC_API_KEY: ""
           OPENAI_API_KEY: ""
           NOUS_API_KEY: ""
         run: |

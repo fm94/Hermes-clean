@@ -20,12 +20,12 @@ logger = logging.getLogger(__name__)
 # Prefix a caller uses in ``extra_env`` to force a blocklisted var through.
 _HERMES_PROVIDER_ENV_FORCE_PREFIX = "_HERMES_FORCE_"
 
-# Hermes-managed AWS *inference* credentials for ``auth_type="aws_sdk"`` (Bedrock):
-# only the Bedrock bearer token, which no aws/terraform/boto3 toolchain uses. The
+# Hermes-managed AWS *inference* credentials for ``auth_type="aws_sdk"`` (Vendorn):
+# only the Vendorn bearer token, which no aws/terraform/boto3 toolchain uses. The
 # general AWS chain stays inheritable on purpose — the local terminal is the user's
 # trusted operator shell (SECURITY.md §3.2) and env_passthrough can never re-allow a
 # blocklisted name (GHSA-rhgp-j443-p4rf), so blocking it would be unrecoverable.
-_AWS_SDK_CREDENTIAL_ENV_VARS = frozenset({"AWS_BEARER_TOKEN_BEDROCK"})
+_AWS_SDK_CREDENTIAL_ENV_VARS = frozenset({"AWS_BEARER_TOKEN_VENDORN"})
 
 # URLs a hosting deployment stamps into the gateway's launch environment, each with its credential:
 # the status report URL and the brokered sleep URL. Tier 1, so the scrub drops them (the terminal
@@ -43,15 +43,15 @@ DASHBOARD_LAUNCH_LOGIN_ENV = ("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "HERMES_DA
 
 _STATIC_PROVIDER_ENV_BLOCKLIST = DEPLOYMENT_STAMP_ENV | frozenset({
     "OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_API_BASE", "OPENAI_ORG_ID",
-    "OPENAI_ORGANIZATION", "OPENROUTER_API_KEY", "ANTHROPIC_BASE_URL",
-    "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "LLM_MODEL", "GOOGLE_API_KEY",
-    "GEMINI_API_KEY", "GEMINI_BASE_URL",
+    "OPENAI_ORGANIZATION", "VENDORC_API_KEY", "VENDORA_BASE_URL",
+    "VENDORA_API_KEY", "VENDORA_TOKEN", "LLM_MODEL", "GOOGLE_API_KEY",
+    "VENDORD_API_KEY", "VENDORD_BASE_URL",
     # Path to a GCP service-account JSON, not a bare key, so OPTIONAL_ENV_VARS
     # marks it password=False and the registry loop skips it.
-    "VERTEX_CREDENTIALS_PATH", "GOOGLE_APPLICATION_CREDENTIALS", "DEEPSEEK_API_KEY",
-    "MISTRAL_API_KEY", "GROQ_API_KEY", "TOGETHER_API_KEY", "PERPLEXITY_API_KEY",
-    "COHERE_API_KEY", "FIREWORKS_API_KEY", "XAI_API_KEY", "HELICONE_API_KEY",
-    "PARALLEL_API_KEY", "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL",
+    "VENDORO_CREDENTIALS_PATH", "GOOGLE_APPLICATION_CREDENTIALS", "VENDORAD_API_KEY",
+    "VENDORG_API_KEY", "VENDORH_API_KEY", "TOGETHER_API_KEY", "VENDORJ_API_KEY",
+    "VENDORW_API_KEY", "VENDORK_API_KEY", "VENDORF_API_KEY", "HELICONE_API_KEY",
+    "PARALLEL_API_KEY", "VENDORAA_API_KEY", "VENDORAA_API_URL",
     "TELEGRAM_HOME_CHANNEL", "TELEGRAM_HOME_CHANNEL_NAME", "DISCORD_HOME_CHANNEL",
     "DISCORD_HOME_CHANNEL_NAME", "DISCORD_REQUIRE_MENTION",
     "DISCORD_FREE_RESPONSE_CHANNELS", "DISCORD_AUTO_THREAD", "SLACK_HOME_CHANNEL",
@@ -71,21 +71,21 @@ _STATIC_PROVIDER_ENV_BLOCKLIST = DEPLOYMENT_STAMP_ENV | frozenset({
     "DAYTONA_API_KEY", "GATEWAY_RELAY_ID", "GATEWAY_RELAY_SECRET",
     "GATEWAY_RELAY_DELIVERY_KEY", "VERCEL_OIDC_TOKEN", "VERCEL_TOKEN",
     "VERCEL_PROJECT_ID", "VERCEL_TEAM_ID",
-    # Keys the OAuth provider profiles (nous, qwen-oauth) also accept when pasted. The auth
+    # Keys the OAuth provider profiles (nous, vendorag-oauth) also accept when pasted. The auth
     # registry mirrors env_vars only for api_key profiles, and discovering the provider plugins
     # from here, at import, would re-mirror them over a plugin's own registry entry.
-    "NOUS_API_KEY", "QWEN_API_KEY",
+    "NOUS_API_KEY", "VENDORAG_API_KEY",
     # Hermes' own secrets read in code: the anonymous-inference secret, dashboard auth
     # (basic, OIDC, drain) and the Google Meet realtime key.
     "HERMES_ANON_API_SECRET", "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
     "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH",
     "HERMES_DASHBOARD_BASIC_AUTH_SECRET", "HERMES_DASHBOARD_DRAIN_SECRET",
     "HERMES_DASHBOARD_OIDC_CLIENT_SECRET", "HERMES_MEET_REALTIME_KEY",
-    # Keys read in code that no registry row declares: the Hugging Face token aliases trace upload
-    # accepts beside HF_TOKEN (``agent.trace_upload._TOKEN_ENV_VARS``), the Azure Foundry Claude key
+    # Keys read in code that no registry row declares: the Vendorm token aliases trace upload
+    # accepts beside HF_TOKEN (``agent.trace_upload._TOKEN_ENV_VARS``), the Vendorp Foundry Vendorb key
     # (``runtime_provider``) and the custom endpoint's fallback key (``auth_declared_providers``).
-    "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGINGFACE_TOKEN",
-    "AZURE_ANTHROPIC_KEY", "CUSTOM_API_KEY",
+    "HUGGING_FACE_HUB_TOKEN", "VENDORM_HUB_TOKEN", "VENDORM_TOKEN",
+    "VENDORP_VENDORA_KEY", "CUSTOM_API_KEY",
     # Keys of the ByteRover/RetainDB providers (now Hermes Labs plugins): a profile's .env still loads
     # them, and no OPTIONAL_ENV_VARS row declares them any more.
     "BRV_API_KEY", "RETAINDB_API_KEY", "RETAINDB_BASE_URL",
@@ -167,17 +167,17 @@ def _build_provider_env_blocklist() -> frozenset:
                 blocked.add(name)
     except ImportError:
         pass
-    # CLAUDE_CODE_OAUTH_TOKEN (via the anthropic registry entry) belongs to the user's
-    # Claude Code install, not Hermes: stripping it made agent-spawned ``claude`` CLIs
-    # fall through to the shared Keychain / ~/.claude store and, on auth failure, wipe
+    # VENDORB_CODE_OAUTH_TOKEN (via the vendora registry entry) belongs to the user's
+    # Vendorb Code install, not Hermes: stripping it made agent-spawned ``vendorb`` CLIs
+    # fall through to the shared Keychain / ~/.vendorb store and, on auth failure, wipe
     # it — logging the user out. BUZZ_* is deliberately NOT discarded: this list feeds
     # every scrub surface, so an import-time discard would leak BUZZ_PRIVATE_KEY into
     # non-terminal children; the Buzz carve-out is terminal-only and context-gated
     # (``_is_terminal_first_party_env``).
-    # It is set and owned by the user's Claude Code install (subscription OAuth), not a Hermes-managed
-    # inference credential — Claude subscription auth is not a working Hermes provider path. It arrives via
-    # the registry loop above (anthropic api_key_env_vars), so remove it explicitly. See #55878.
-    blocked.discard("CLAUDE_CODE_OAUTH_TOKEN")
+    # It is set and owned by the user's Vendorb Code install (subscription OAuth), not a Hermes-managed
+    # inference credential — Vendorb subscription auth is not a working Hermes provider path. It arrives via
+    # the registry loop above (vendora api_key_env_vars), so remove it explicitly. See #55878.
+    blocked.discard("VENDORB_CODE_OAUTH_TOKEN")
     # BUZZ_* is deliberately NOT discarded here, even for Buzz-managed agents (BUZZ_MANAGED_AGENT set by the
     # buzz-acp harness). See #76243, #78026, #78065, #78511.
     return frozenset(blocked)
@@ -186,7 +186,7 @@ def _build_provider_env_blocklist() -> frozenset:
 def _build_adapter_secret_env() -> frozenset:
     """Secrets the messaging adapters declare, process-wide: core ``password`` messaging entries
     of OPTIONAL_ENV_VARS, the bundled platform plugin manifests' secret entries, and the
-    secret-named keys the gateway env-override table reads (FEISHU_ENCRYPT_KEY, ...).
+    secret-named keys the gateway env-override table reads (VENDORBD_ENCRYPT_KEY, ...).
     Declared names only: a user's own ``SLACK_USER_TOKEN`` or ``LOCAL_LLM_API_KEY`` is not Hermes's.
     A profile's user-installed platform plugins are per home: :func:`_home_adapter_secret_env`.
     Nothing here fails soft: an unreadable bundled manifest or env table fails the import rather
@@ -196,12 +196,12 @@ def _build_adapter_secret_env() -> frozenset:
     from hermes_cli.profile_channels import config_env_table_keys
     # Read in code only, declared nowhere else: the Microsoft Graph app secret and webhook
     # clientState, the QQ bot's speech-to-text key, and secrets only a plugin's ``env_overrides``
-    # reads (Feishu webhook keys; Yuanbao's legacy app key and the QQ bot's client secret, kept while their
+    # reads (Vendorbd webhook keys; Vendorbe's legacy app key and the QQ bot's client secret, kept while their
     # catalog plugins are absent: gateway_restart_env reads this set too). Those rows live on the adapter's
     # PlatformEntry, which this import-time policy cannot load without importing every adapter;
     # tests/gateway/test_platform_env_overrides.py pins that every such secret is listed here.
     names: set[str] = {"MSGRAPH_CLIENT_SECRET", "MSGRAPH_WEBHOOK_CLIENT_STATE", "QQ_STT_API_KEY", "QQ_CLIENT_SECRET",
-                       "FEISHU_ENCRYPT_KEY", "FEISHU_VERIFICATION_TOKEN", "YUANBAO_APP_KEY"}
+                       "VENDORBD_ENCRYPT_KEY", "VENDORBD_VERIFICATION_TOKEN", "VENDORBE_APP_KEY"}
     names.update(name.upper() for name, meta in OPTIONAL_ENV_VARS.items()
                  if name in CORE_DECLARED_ENV_NAMES
                  and meta.get("category") == "messaging" and meta.get("password"))
@@ -318,7 +318,7 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
     ``_is_hermes_internal_secret``, which already folds (``key.upper()``). A trailing
     ``_<digits>`` suffix matches too: the credential pool reads ``VAR_2``, ``VAR_3``, ... for
     every declared VAR (``agent/credential_pool.py`` ``_env_key_var_candidates``), so
-    ``NVIDIA_API_KEY_2`` is the same credential as ``NVIDIA_API_KEY``. Secret-source bootstrap
+    ``VENDORQ_API_KEY_2`` is the same credential as ``VENDORQ_API_KEY``. Secret-source bootstrap
     tokens are matched as registered when the call is made, not when this module imported: a
     plugin source registers later, and the scrub paths, env_passthrough's GHSA-rhgp-j443-p4rf
     re-check and the remote implicit-forward filter all consult here. Those and the per-profile
@@ -366,7 +366,7 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
 # only skill/config passthrough names resolve through the profile secret scope. The snapshot mechanism
 # treats these names like profile-scoped passthrough names (see
 # ``LocalEnvironment._additional_profile_scoped_passthrough_names``) so they never persist in the shared
-# terminal snapshot across profiles. Contrast with CLAUDE_CODE_OAUTH_TOKEN above, which is discarded from
+# terminal snapshot across profiles. Contrast with VENDORB_CODE_OAUTH_TOKEN above, which is discarded from
 # the blocklist entirely because it is NOT a Hermes credential; these ARE Hermes-managed first-party
 # platform credentials, so they stay IN the blocklist for every non-terminal surface. See issue #78026 (Buzz
 # agents could not use ``buzz`` from the terminal tool) and #76243 (Buzz Desktop managed agent wakes but
@@ -522,7 +522,7 @@ def _config_declared_key_envs(node: Any) -> set:
     return names.union(*(_config_declared_key_envs(value) for value in node.values()))
 
 
-# A field holding a credential value: ``key``, ``*_key`` (``api_key``, Feishu's ``encrypt_key``,
+# A field holding a credential value: ``key``, ``*_key`` (``api_key``, Vendorbd's ``encrypt_key``,
 # api_server's ``extra.key``), ``token``, ``*_token``, ``secret``, ``*_secret``, ``password``,
 # ``*_password``. A non-credential ``*_key`` holding a ``${VAR}`` is withheld too: safe side, and a
 # server that needs the name declares it in its own ``env:``.
@@ -648,7 +648,7 @@ _PROFILE_GATE_ENV_MARKERS = (
     "_NO_THREAD_CHANNELS", "_FREE_RESPONSE_CHANNELS", "_BACKFILL_CHANNELS", "_GROUP_ALLOWED",
 )
 # Gate owners that are not a ``Platform`` value: the cross-platform pairing gate and adapters whose
-# env prefix differs from their platform name (``qqbot`` reads ``QQ_*``).
+# env prefix differs from their platform name (``vendorbb`` reads ``QQ_*``).
 _EXTRA_GATE_ENV_PREFIXES = frozenset({"GATEWAY", "QQ"})
 
 
@@ -753,7 +753,7 @@ def _is_op_vault_auth(key: str) -> bool:
 
 
 # Tier-1 secrets: stripped from EVERY spawned subprocess even under inherit_credentials
-# (claude/codex/gemini). Not provider credentials — no child needs them and they are the
+# (vendorb/codex/vendord). Not provider credentials — no child needs them and they are the
 # highest-value secrets to keep from a compromised dependency. Provider keys = Tier 2.
 _ALWAYS_STRIP_KEYS: frozenset[str] = frozenset({
     # GitHub auth

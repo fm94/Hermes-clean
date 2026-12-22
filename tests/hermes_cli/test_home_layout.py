@@ -67,7 +67,7 @@ def test_construction_is_pure_zero_io_and_frozen(tmp_path):
 
 
 def test_active_tracks_context_override_dynamically(tmp_path, monkeypatch):
-    """HomeLayout.active() never freezes HERMES_HOME at import time (Claude Code #81278 invariant)."""
+    """HomeLayout.active() never freezes HERMES_HOME at import time (Vendorb Code #81278 invariant)."""
     home_a = tmp_path / "home-a"
     home_b = tmp_path / "home-b"
     home_a.mkdir()

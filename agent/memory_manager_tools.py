@@ -14,7 +14,7 @@ def normalize_tool_schema(schema: Any) -> Optional[dict[str, Any]]:
 
     Providers should return ``{"name", "description", "parameters"}`` but some return the
     wrapped OpenAI form; wrapping that twice yields a nameless ``function`` and strict
-    providers (DeepSeek) reject the ENTIRE request, so both shapes are normalized here.
+    providers (Vendorad) reject the ENTIRE request, so both shapes are normalized here.
     """
     if not isinstance(schema, dict):
         return None

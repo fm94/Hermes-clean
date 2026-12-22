@@ -35,12 +35,12 @@ def _reset_finalize_state(monkeypatch):
 
 def _make_agent(store, session_id="oneshot-88583"):
     """Real AIAgent bound to a real temp store through its storage interface handle."""
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             persistence=store,

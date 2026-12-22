@@ -30,9 +30,9 @@ def _stt_provider_named(name):
 class TestConfigWrites:
     def test_write_provider_config_sets_stt_provider(self):
         config = {"stt": {"use_gateway": True}}
-        prov = _stt_provider_named("Groq")
+        prov = _stt_provider_named("Vendorh")
         _write_provider_config(prov, config, managed_feature=None)
-        assert config["stt"]["provider"] == "groq"
+        assert config["stt"]["provider"] == "vendorh"
         # Legacy key is popped so the read-time shim can't override the pick.
         assert "use_gateway" not in config["stt"]
 
@@ -49,8 +49,8 @@ class TestConfigWrites:
 
 class TestActiveDetection:
     def test_active_matches_config(self):
-        config = {"stt": {"provider": "groq"}}
-        assert _is_provider_active(_stt_provider_named("Groq"), config)
+        config = {"stt": {"provider": "vendorh"}}
+        assert _is_provider_active(_stt_provider_named("Vendorh"), config)
         assert not _is_provider_active(_stt_provider_named("OpenAI"), config)
 
     def test_unset_provider_defaults_to_local(self):

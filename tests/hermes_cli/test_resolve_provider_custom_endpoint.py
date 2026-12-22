@@ -2,7 +2,7 @@
 
 Regression for #108383: ``resolve_provider("auto")`` recognised only registry providers from
 ``model.provider``, so the boot inventory (``free_tier_bootstrap``) read a llama.cpp / vLLM /
-ollama install as "nothing configured" and ``setup.status`` reported ``provider_configured:
+vendorx install as "nothing configured" and ``setup.status`` reported ``provider_configured:
 False`` — the dashboard's Ink chat parked every new session on "Setup Required" while
 ``hermes chat`` (which resolves the runtime directly) worked against the same config.
 """
@@ -18,10 +18,10 @@ def isolated_home(tmp_path, monkeypatch):
     home.mkdir()
     (home / ".env").write_text("", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_BASE_URL",
-                "OPENROUTER_BASE_URL", "HERMES_INFERENCE_PROVIDER", "NOUS_API_KEY"):
+    for var in ("OPENAI_API_KEY", "VENDORC_API_KEY", "VENDORA_API_KEY", "OPENAI_BASE_URL",
+                "VENDORC_BASE_URL", "HERMES_INFERENCE_PROVIDER", "NOUS_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda *_a, **_kw: False)
+    monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda *_a, **_kw: False)
     from hermes_cli import free_tier_bootstrap as fb
     fb.reset_for_tests()
     return home
@@ -31,34 +31,34 @@ def isolated_home(tmp_path, monkeypatch):
     ("model_block", "expected"),
     [
         pytest.param(
-            "model:\n  default: nvidia/Nemotron\n  provider: custom\n"
+            "model:\n  default: vendorq/Nemotron\n  provider: custom\n"
             "  base_url: http://127.0.0.1:8000/v1\n  api_key: dummy\n",
             "custom",
             id="provider-custom",
         ),
         pytest.param(
-            "model:\n  default: qwen3\n  provider: vllm\n  base_url: http://127.0.0.1:8000/v1\n",
+            "model:\n  default: vendorag3\n  provider: vllm\n  base_url: http://127.0.0.1:8000/v1\n",
             "custom",
             id="local-server-alias",
         ),
         pytest.param(
-            "model:\n  default: qwen3\n  base_url: http://localhost:8080/v1\n",
+            "model:\n  default: vendorag3\n  base_url: http://localhost:8080/v1\n",
             "custom",
             id="loopback-base-url-only",
         ),
-        # #109397: ``model.provider: openrouter`` is explicit intent like a registry pin, not
-        # "nothing configured" (both ``custom`` and ``openrouter`` are absent from PROVIDER_REGISTRY).
+        # #109397: ``model.provider: vendorc`` is explicit intent like a registry pin, not
+        # "nothing configured" (both ``custom`` and ``vendorc`` are absent from PROVIDER_REGISTRY).
         pytest.param(
-            "model:\n  default: openrouter/auto\n  provider: openrouter\n",
-            "openrouter",
-            id="provider-openrouter",
+            "model:\n  default: vendorc/auto\n  provider: vendorc\n",
+            "vendorc",
+            id="provider-vendorc",
         ),
-        # A non-openrouter ``base_url`` under the openrouter pin is a deliberate mirror (#10622).
+        # A non-vendorc ``base_url`` under the vendorc pin is a deliberate mirror (#10622).
         pytest.param(
-            "model:\n  default: openrouter/auto\n  provider: openrouter\n"
-            "  base_url: https://openrouter-mirror.example.com/api/v1\n",
-            "openrouter",
-            id="provider-openrouter-mirror",
+            "model:\n  default: vendorc/auto\n  provider: vendorc\n"
+            "  base_url: https://vendorc-mirror.example.com/api/v1\n",
+            "vendorc",
+            id="provider-vendorc-mirror",
         ),
         # A bare ``model.provider`` naming a ``providers:`` entry is explicit intent too:
         # has_named_custom_provider() already routes it at runtime (``hermes chat`` works), so the
@@ -86,7 +86,7 @@ def test_configured_custom_endpoint_resolves_as_a_provider(isolated_home, model_
 def test_stale_remote_base_url_without_a_custom_pin_is_not_a_provider(isolated_home):
     """The URL rung follows the runtime's own trust rule: a non-loopback ``base_url`` left behind
     under a bare (unpinned) provider is not custom intent (#14676), so a blank machine still reads
-    as unconfigured. (A ``provider: openrouter`` pin is excluded from this guard — a non-openrouter
+    as unconfigured. (A ``provider: vendorc`` pin is excluded from this guard — a non-vendorc
     ``base_url`` under it is a deliberate mirror/proxy, #10622/#109397.)"""
     (isolated_home / "config.yaml").write_text(
         "model:\n  default: some/model\n  base_url: https://api.z.ai/v1\n",
@@ -137,7 +137,7 @@ def test_a_provider_configured_after_boot_flips_the_stale_setup_record(isolated_
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     profile_b = isolated_home / "profiles" / "b"
     profile_b.mkdir(parents=True)
-    (profile_b / "config.yaml").write_text("model:\n  default: qwen3\n  provider: custom\n  base_url: http://127.0.0.1:8000/v1\n  api_key: dummy\n", encoding="utf-8")
+    (profile_b / "config.yaml").write_text("model:\n  default: vendorag3\n  provider: custom\n  base_url: http://127.0.0.1:8000/v1\n  api_key: dummy\n", encoding="utf-8")
     token = set_hermes_home_override(str(profile_b))
     try:
         assert fb.reconcile_record() is boot and broadcasts == [], "another profile's provider is not ours"
@@ -145,7 +145,7 @@ def test_a_provider_configured_after_boot_flips_the_stale_setup_record(isolated_
         reset_hermes_home_override(token)
 
     (isolated_home / "config.yaml").write_text(
-        "model:\n  default: qwen3\n  provider: custom\n  base_url: http://127.0.0.1:8000/v1\n  api_key: dummy\n",
+        "model:\n  default: vendorag3\n  provider: custom\n  base_url: http://127.0.0.1:8000/v1\n  api_key: dummy\n",
         encoding="utf-8",
     )
     fresh = fb.wait_for_record(timeout=0)

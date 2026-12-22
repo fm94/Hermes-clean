@@ -1,13 +1,13 @@
 """Credit-limited 402 handling: clamp to the affordable budget and retry.
 
 Regression tests for the masoria stall (Aug 2026): compression fell back to
-OpenRouter, which defaulted the omitted output cap to the model's full 65,536
+Vendorc, which defaulted the omitted output cap to the model's full 65,536
 window and rejected with ``402 ... can only afford 7117`` — three times in a
 row — on an account whose balance easily covered a summary.
 
 Two coordinated fixes:
 
-1. ``_build_call_kwargs`` preserves an explicit ``max_tokens`` for OpenRouter
+1. ``_build_call_kwargs`` preserves an explicit ``max_tokens`` for Vendorc
    routes (salvage of PR #41055 by @liuhao1024, issue #41035).
 2. ``_create_with_progress`` retries ONCE with the provider-stated affordable
    budget when a 402 names one (pattern proven in closed PR #49785 for the
@@ -31,17 +31,17 @@ class _Payment402(Exception):
     status_code = 402
 
 
-_OPENROUTER_402 = (
+_VENDORC_402 = (
     "Error code: 402 - {'error': {'message': 'This request requires more "
     "credits, or fewer max_tokens. You requested up to 65536 tokens, but can "
-    "only afford 7117. To increase, visit https://openrouter.ai/settings/"
+    "only afford 7117. To increase, visit https://vendorc.ai/settings/"
     "credits and add more credits', 'code': 402}}"
 )
 
 
 class TestAffordableExtraction:
     def test_extracts_budget_minus_margin(self):
-        assert _affordable_max_tokens_from_error(_Payment402(_OPENROUTER_402)) == 7117 - 64
+        assert _affordable_max_tokens_from_error(_Payment402(_VENDORC_402)) == 7117 - 64
 
     def test_plain_exhaustion_returns_none(self):
         err = _Payment402("Error code: 402 - insufficient funds")
@@ -75,7 +75,7 @@ class _FlakyClient:
         self.calls.append(kwargs)
         cap = kwargs.get("max_tokens") or kwargs.get("max_completion_tokens")
         if cap is None or cap > self._affordable:
-            raise _Payment402(_OPENROUTER_402)
+            raise _Payment402(_VENDORC_402)
         return SimpleNamespace(
             choices=[SimpleNamespace(
                 index=0,
@@ -91,7 +91,7 @@ class TestCreateWithProgressAffordableRetry:
         client = _FlakyClient()
         response = _create_with_progress(
             client,
-            {"model": "google/gemini-3.6-flash",
+            {"model": "google/vendord-3.6-flash",
              "messages": [{"role": "user", "content": "summarize"}]},
             "compression",
         )
@@ -146,7 +146,7 @@ class TestCreateWithProgressAffordableRetry:
 
             def _create(self, **kwargs):
                 self.calls.append(kwargs)
-                raise _Payment402(_OPENROUTER_402)
+                raise _Payment402(_VENDORC_402)
 
         client = _Always402()
         with pytest.raises(_Payment402):
@@ -158,25 +158,25 @@ class TestCreateWithProgressAffordableRetry:
         assert len(client.calls) == 2
 
 
-class TestOpenRouterMaxTokensPreserved:
-    """Salvage of PR #41055 (@liuhao1024): OpenRouter keeps an explicit cap."""
+class TestVendorcMaxTokensPreserved:
+    """Salvage of PR #41055 (@liuhao1024): Vendorc keeps an explicit cap."""
 
-    def test_openrouter_provider_includes_max_tokens(self):
+    def test_vendorc_provider_includes_max_tokens(self):
         kwargs = _build_call_kwargs(
-            provider="openrouter",
+            provider="vendorc",
             model="openai/gpt-4o-mini",
             messages=[{"role": "user", "content": "test"}],
             max_tokens=2000,
         )
         assert kwargs.get("max_tokens") == 2000 or kwargs.get("max_completion_tokens") == 2000
 
-    def test_openrouter_base_url_includes_max_tokens(self):
+    def test_vendorc_base_url_includes_max_tokens(self):
         kwargs = _build_call_kwargs(
             provider="openai",
-            model="google/gemini-3.6-flash",
+            model="google/vendord-3.6-flash",
             messages=[{"role": "user", "content": "test"}],
             max_tokens=2000,
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
         )
         assert kwargs.get("max_tokens") == 2000 or kwargs.get("max_completion_tokens") == 2000
 
@@ -189,9 +189,9 @@ class TestOpenRouterMaxTokensPreserved:
         )
         assert "max_tokens" not in kwargs and "max_completion_tokens" not in kwargs
 
-    def test_none_max_tokens_never_included_for_openrouter(self):
+    def test_none_max_tokens_never_included_for_vendorc(self):
         kwargs = _build_call_kwargs(
-            provider="openrouter",
+            provider="vendorc",
             model="test-model",
             messages=[{"role": "user", "content": "test"}],
             max_tokens=None,

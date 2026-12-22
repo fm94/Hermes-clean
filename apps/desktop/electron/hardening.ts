@@ -44,7 +44,7 @@ const HERMES_CREDENTIAL_FILES = new Set([
   '.env',
   'auth.json',
   'auth.lock',
-  '.anthropic_oauth.json',
+  '.vendora_oauth.json',
   'webhook_subscriptions.json',
   'auth/google_oauth.json',
   'bws_cache.json',

@@ -83,7 +83,7 @@ hermes profile create <name> [options]
 | `--clone-all` | 从当前智能体复制所有内容（config、memories、skills、plugins）。会排除每个智能体自己的历史数据：sessions、`state.db`、backups、state-snapshots、checkpoints；cron 任务也不会复制，它们仍绑定在源智能体上（继承了它们的克隆会让每个任务触发两次）。 |
 | `--clone-from <profile>` | 从指定智能体克隆 config/skills/SOUL，而非当前智能体。除非与 `--clone-all` 配合使用，否则会隐含 `--clone`。 |
 | `--clone-channels` | 同时复制源智能体的消息渠道（bot token、允许列表、平台配置段）。两个智能体持有同一个 bot token 会相互冲突，因此当源智能体正由运行中的多路复用网关提供服务时，该选项会被拒绝。 |
-| `--sync-imports` | 与 `--clone` / `--clone-from` 配合使用：同时带上 `hermes import-agent` 的同步清单，使新智能体仍登记在相同的 Claude Code / Codex 目录上（`hermes -p <name> import-agent --sync`）。不会从源智能体同步 config。 |
+| `--sync-imports` | 与 `--clone` / `--clone-from` 配合使用：同时带上 `hermes import-agent` 的同步清单，使新智能体仍登记在相同的 Vendorb Code / Codex 目录上（`hermes -p <name> import-agent --sync`）。不会从源智能体同步 config。 |
 | `--isolated-auth` | 将登录信息（`auth.json`）复制一份，而不是共享默认智能体的登录。一次性 OAuth 登录不会被复制，而是从默认智能体读取，除非副本为该提供商保留了其他凭据（API key，或 Nous 的 agent key）。从具名智能体克隆时，总是以这种方式复制其登录信息。 |
 | `--no-credentials` | 不从启动时的智能体复制任何 API key、登录或模型；之后请运行 `<name> setup`。不能与 `--clone*` 组合使用（后者会复制源智能体的密钥）。对于新智能体尚未登录的提供商，仍可读取默认智能体的登录信息。 |
 | `--no-alias` | 跳过 wrapper 脚本创建。 |
@@ -189,7 +189,7 @@ hermes profile show <name>
 $ hermes profile show work
 Profile: work
 Path:    ~/.hermes/profiles/work
-Model:   anthropic/claude-sonnet-4 (anthropic)
+Model:   vendora/vendorb-sonnet-4 (vendora)
 Gateway: stopped
 Skills:  12
 .env:    exists

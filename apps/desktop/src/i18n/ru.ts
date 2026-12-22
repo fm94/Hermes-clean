@@ -178,9 +178,9 @@ export const ruOverrides = {
       message: (count: number) => `Hermes нашёл в config.yaml проблем: ${count}. Эти настройки могут игнорироваться, пока их не исправят.`
     },
     errors: {
-      elevenLabsNeedsKey: 'Для STT ElevenLabs нужен ELEVENLABS_API_KEY.',
+      vendorzNeedsKey: 'Для STT Vendorz нужен VENDORZ_API_KEY.',
       noSttProvider: 'Для этого агента нет готового провайдера распознавания речи. Выберите его в Настройки → Голос.',
-      elevenLabsRejectedKey: 'ElevenLabs отклонил API-ключ (401).',
+      vendorzRejectedKey: 'Vendorz отклонил API-ключ (401).',
       diskFull: 'Диск заполнен — освободите место и повторите.',
       gatewayAuthFailed: 'Аутентификация шлюза не удалась — проверьте API_SERVER_KEY.',
       methodNotAllowed:
@@ -755,8 +755,8 @@ export const ruOverrides = {
       'voice.clientDirect': 'Обращаться к голосовым провайдерам напрямую',
       'stt.streaming': 'Живая расшифровка',
       'stt.openai.streamingModel': 'Модель живой расшифровки OpenAI',
-      'stt.xai.model': 'Модель xAI STT',
-      'stt.deepinfra.model': 'Модель DeepInfra STT',
+      'stt.vendorf.model': 'Модель vendorf STT',
+      'stt.vendorl.model': 'Модель Vendorl STT',
       model: 'Модель по умолчанию',
       modelContextLength:
         'Переопределяет обнаруженное окно контекста ТОЛЬКО основной модели чата (в токенах). Оставьте 0, чтобы использовать обнаруженное значение выбранной модели. Не влияет на вспомогательные модели и модели MoA.',
@@ -823,22 +823,22 @@ export const ruOverrides = {
         maxRecordingSeconds: 'Макс. длительность записи',
         autoTts: 'Зачитывать ответы вслух',
         greeting: 'Приветствовать при подключении',
-        grokLive: {
-          model: 'Модель Grok Voice',
-          voice: 'Голос Grok Voice',
-          instructions: 'Персона Grok Voice'
+        vendoreLive: {
+          model: 'Модель Vendore Voice',
+          voice: 'Голос Vendore Voice',
+          instructions: 'Персона Vendore Voice'
         },
-        elevenlabsLive: {
-          model: 'Модель ElevenLabs Realtime',
-          voice: 'Голос ElevenLabs Realtime',
-          instructions: 'Персона ElevenLabs Realtime'
+        vendorzLive: {
+          model: 'Модель Vendorz Realtime',
+          voice: 'Голос Vendorz Realtime',
+          instructions: 'Персона Vendorz Realtime'
         },
-        geminiLive: {
-          model: 'Модель Gemini Live',
-          voice: 'Голос Gemini Live',
-          instructions: 'Персона Gemini Live',
-          googleSearch: 'Поиск Google в Gemini Live',
-          turnDetection: 'Определение реплик Gemini Live'
+        vendordLive: {
+          model: 'Модель Vendord Live',
+          voice: 'Голос Vendord Live',
+          instructions: 'Персона Vendord Live',
+          googleSearch: 'Поиск Google в Vendord Live',
+          turnDetection: 'Определение реплик Vendord Live'
         }
       },
       stt: {
@@ -853,15 +853,15 @@ export const ruOverrides = {
         openai: {
           model: 'Модель STT OpenAI'
         },
-        groq: {
-          model: 'Модель STT Groq'
+        vendorh: {
+          model: 'Модель STT Vendorh'
         },
-        mistral: {
-          model: 'Модель STT Mistral'
+        vendorg: {
+          model: 'Модель STT Vendorg'
         },
-        elevenlabs: {
-          modelId: 'Модель STT ElevenLabs',
-          languageCode: 'Язык ElevenLabs',
+        vendorz: {
+          modelId: 'Модель STT Vendorz',
+          languageCode: 'Язык Vendorz',
           tagAudioEvents: 'Метки звуковых событий',
           diarize: 'Разделение спикеров'
         }
@@ -875,30 +875,30 @@ export const ruOverrides = {
           model: 'Модель TTS OpenAI',
           voice: 'Голос OpenAI'
         },
-        elevenlabs: {
-          voiceId: 'Голос ElevenLabs',
-          modelId: 'Модель ElevenLabs'
+        vendorz: {
+          voiceId: 'Голос Vendorz',
+          modelId: 'Модель Vendorz'
         },
-        xai: {
-          voiceId: 'Голос xAI (Grok)',
-          language: 'Язык xAI',
-          speed: 'Скорость воспроизведения xAI',
-          autoSpeechTags: 'Автомаркеры речи xAI',
-          optimizeStreamingLatency: 'Оптимизация задержки стриминга xAI',
-          sampleRate: 'Частота дискретизации xAI',
-          bitRate: 'Битрейт xAI'
+        vendorf: {
+          voiceId: 'Голос vendorf (Vendore)',
+          language: 'Язык vendorf',
+          speed: 'Скорость воспроизведения vendorf',
+          autoSpeechTags: 'Автомаркеры речи vendorf',
+          optimizeStreamingLatency: 'Оптимизация задержки стриминга vendorf',
+          sampleRate: 'Частота дискретизации vendorf',
+          bitRate: 'Битрейт vendorf'
         },
-        minimax: {
-          model: 'Модель TTS MiniMax',
-          voiceId: 'Голос MiniMax'
+        vendorak: {
+          model: 'Модель TTS Vendorak',
+          voiceId: 'Голос Vendorak'
         },
-        mistral: {
-          model: 'Модель TTS Mistral',
-          voiceId: 'Голос Mistral'
+        vendorg: {
+          model: 'Модель TTS Vendorg',
+          voiceId: 'Голос Vendorg'
         },
-        gemini: {
-          model: 'Модель TTS Gemini',
-          voice: 'Голос Gemini'
+        vendord: {
+          model: 'Модель TTS Vendord',
+          voice: 'Голос Vendord'
         },
         neutts: {
           model: 'Модель NeuTTS',
@@ -911,9 +911,9 @@ export const ruOverrides = {
         piper: {
           voice: 'Голос Piper'
         },
-        deepinfra: {
-          model: 'Модель TTS DeepInfra',
-          voice: 'Голос DeepInfra'
+        vendorl: {
+          model: 'Модель TTS Vendorl',
+          voice: 'Голос Vendorl'
         }
       },
       memory: {
@@ -954,14 +954,14 @@ export const ruOverrides = {
       'voice.clientDirect':
         'Когда приложение подключено к удалённой машине, оно само обращается к провайдерам распознавания и синтеза речи с её настройками и ключом, а не передаёт звук через машину. Если выключено, весь звук идёт через машину.',
       'stt.streaming':
-        'Показывает текст, пока вы говорите (OpenAI, xAI, ElevenLabs). При любой ошибке используется запись.',
+        'Показывает текст, пока вы говорите (OpenAI, vendorf, Vendorz). При любой ошибке используется запись.',
       'voice.gptLive.instructions':
         'Дополнительные предложения для персоны живого голоса (тон, темп, язык). Hermes сохраняет свой системный промпт.',
       'voice.gptLive.model':
         'Живая голосовая модель OpenAI. Оставьте пустым, чтобы использовать gpt-live-1.2 на кредитах Nous и gpt-live-1.1 с ключом API OpenAI; вход через ChatGPT всегда использует собственную модель. gpt-live-1 устарела.',
       'voice.gptLive.voice': 'Голос для режима GPT-Live. Можно указать ID собственного голоса.',
       'voice.voiceChatMode':
-        '«Авто» выбирает первый живой голос ниже, который может запуститься (GPT-Live, затем Grok Voice, затем Gemini Live), иначе — цепочку. Цепочка превращает вашу речь в текст для Hermes, а ответ зачитывает через провайдеров ниже. GPT-Live, Grok Voice и Gemini Live разговаривают через одну живую голосовую модель, которая передаёт настоящие задачи Hermes. GPT-Live работает по входу ChatGPT или по API-ключу OpenAI ($0.05 в минуту за голосовой слой), Grok Voice — по входу SuperGrok / X Premium+ или по API-ключу xAI, Gemini Live — по API-ключу Gemini; аккаунты ниже определяют, что использует каждый. ElevenLabs Realtime включается только вручную: он использует ваш API-ключ ElevenLabs и кредиты плана ($0.08 в минуту плюс токены модели).',
+        '«Авто» выбирает первый живой голос ниже, который может запуститься (GPT-Live, затем Vendore Voice, затем Vendord Live), иначе — цепочку. Цепочка превращает вашу речь в текст для Hermes, а ответ зачитывает через провайдеров ниже. GPT-Live, Vendore Voice и Vendord Live разговаривают через одну живую голосовую модель, которая передаёт настоящие задачи Hermes. GPT-Live работает по входу ChatGPT или по API-ключу OpenAI ($0.05 в минуту за голосовой слой), Vendore Voice — по входу SuperVendore / X Premium+ или по API-ключу vendorf, Vendord Live — по API-ключу Vendord; аккаунты ниже определяют, что использует каждый. Vendorz Realtime включается только вручную: он использует ваш API-ключ Vendorz и кредиты плана ($0.08 в минуту плюс токены модели).',
       model: 'Используется для новых чатов, если вы не выберете другую модель в композере.',
       modelContextLength: 'Оставьте 0, чтобы использовать обнаруженное окно контекста выбранной модели.',
       fallbackProviders:
@@ -1025,28 +1025,28 @@ export const ruOverrides = {
         conciseResponses: 'Просит отвечать несколькими короткими фразами, удобными для озвучивания (без таблиц и блоков кода), когда ответ будет прочитан вслух. Выключите, чтобы диктовка обрабатывалась как набранный текст.',
         autoTts: 'Автоматически зачитывать ответы ассистента.',
         greeting: 'Живой голос коротко здоровается («Привет, чем помочь?»), как только звонок подключён.',
-        grokLive: {
-          model: 'Голосовая модель реального времени от xAI для полнодуплексного голосового чата.',
-          voice: 'Голос для режима Grok Voice.',
-          instructions: 'Дополнительные фразы для голосовой персоны Grok Voice (тон, темп, язык). Hermes сохраняет свой системный промпт.'
+        vendoreLive: {
+          model: 'Голосовая модель реального времени от vendorf для полнодуплексного голосового чата.',
+          voice: 'Голос для режима Vendore Voice.',
+          instructions: 'Дополнительные фразы для голосовой персоны Vendore Voice (тон, темп, язык). Hermes сохраняет свой системный промпт.'
         },
-        elevenlabsLive: {
-          model: 'Модель ElevenLabs Realtime: Mini — самая быстрая и дешёвая, Max рассуждает перед ответом.',
-          voice: 'Голос для режима ElevenLabs Realtime (имя голоса ElevenLabs Realtime).',
-          instructions: 'Дополнительные фразы для голосовой персоны ElevenLabs (тон, темп, язык). Hermes сохраняет собственный системный промпт.'
+        vendorzLive: {
+          model: 'Модель Vendorz Realtime: Mini — самая быстрая и дешёвая, Max рассуждает перед ответом.',
+          voice: 'Голос для режима Vendorz Realtime (имя голоса Vendorz Realtime).',
+          instructions: 'Дополнительные фразы для голосовой персоны Vendorz (тон, темп, язык). Hermes сохраняет собственный системный промпт.'
         },
-        geminiLive: {
-          model: 'Нативная аудиомодель Gemini Live для полнодуплексного голосового чата.',
-          voice: 'Голос для режима Gemini Live.',
+        vendordLive: {
+          model: 'Нативная аудиомодель Vendord Live для полнодуплексного голосового чата.',
+          voice: 'Голос для режима Vendord Live.',
           instructions:
-            'Дополнительные фразы для голосовой персоны Gemini Live (тон, темп, язык). Hermes сохраняет свой системный промпт.',
-          googleSearch: 'Разрешить Gemini Live использовать Поиск Google для быстрых голосовых ответов.',
-          turnDetection: 'Чувствительность определения голосовой активности для реплик Gemini Live.'
+            'Дополнительные фразы для голосовой персоны Vendord Live (тон, темп, язык). Hermes сохраняет свой системный промпт.',
+          googleSearch: 'Разрешить Vendord Live использовать Поиск Google для быстрых голосовых ответов.',
+          turnDetection: 'Чувствительность определения голосовой активности для реплик Vendord Live.'
         }
       },
       tts: {
-        xai: {
-          voiceId: 'ID голоса xAI (например, eve) или ID пользовательского голоса.',
+        vendorf: {
+          voiceId: 'ID голоса vendorf (например, eve) или ID пользовательского голоса.',
           language: 'Код языка речи (например, en, pt-BR) или «auto» для автоопределения.',
           speed: 'Скорость воспроизведения. 0.7 = медленнее, 1.0 = нормально, 1.5 = быстрее.',
           autoSpeechTags:
@@ -1064,8 +1064,8 @@ export const ruOverrides = {
         language: 'Язык, на котором вы говорите; передаётся каждому провайдеру распознавания как подсказка (en, es, …). Оставьте пустым для автоопределения.',
         enabled: 'Включать локальное или провайдерное распознавание речи.',
         echoTranscripts: 'Возвращать в чат «сырую» 🎙️ расшифровку голосовых сообщений.',
-        elevenlabs: {
-          languageCode: 'Необязательный код языка ISO-639-3. Пустое значение — автоопределение ElevenLabs.'
+        vendorz: {
+          languageCode: 'Необязательный код языка ISO-639-3. Пустое значение — автоопределение Vendorz.'
         }
       },
       updates: {
@@ -1532,7 +1532,7 @@ export const ruOverrides = {
       localEndpoint: {
         title: 'Локальный / свой эндпоинт',
         description:
-          'Направьте Hermes на любой OpenAI-совместимый эндпоинт (Zyphra, vLLM, llama.cpp, Ollama и т. д.).'
+          'Направьте Hermes на любой OpenAI-совместимый эндпоинт (Zyphra, vLLM, llama.cpp, Vendorx и т. д.).'
       },
       loading: 'Загрузка провайдеров…'
     },
@@ -2312,11 +2312,11 @@ export const ruOverrides = {
       MATTERMOST_ALLOW_ALL_USERS: { label: 'Разрешить всех пользователей Mattermost' },
       MATTERMOST_HOME_CHANNEL: { label: 'Домашний канал' },
       QQ_ALLOW_ALL_USERS: { label: 'Разрешить всех пользователей QQ' },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         label: 'Домашний канал QQ',
         help: 'Канал или группа по умолчанию для доставки cron.'
       },
-      QQBOT_HOME_CHANNEL_NAME: { label: 'Название домашнего канала QQ' },
+      VENDORBB_HOME_CHANNEL_NAME: { label: 'Название домашнего канала QQ' },
       SLACK_BOT_TOKEN: {
         label: 'Токен бота Slack',
         help: 'Используйте токен бота из OAuth & Permissions после установки вашего приложения Slack.',
@@ -2971,10 +2971,10 @@ export const ruOverrides = {
     transcribingDictation: 'Расшифровка диктовки',
     voiceControls: 'Голос',
     sessionControls: 'Управление сеансом',
-    voiceEngineGeminiLive: 'Gemini Live (полнодуплексный, делегирует Hermes)',
+    voiceEngineVendordLive: 'Vendord Live (полнодуплексный, делегирует Hermes)',
     voiceEngineLiveNeedsKey: 'GPT-Live: войдите в Nous или ChatGPT либо добавьте API-ключ OpenAI',
-    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: добавьте API-ключ Gemini',
-    voiceEngineNotInNous: 'GPT-Live работает через ваш аккаунт Nous (платный доступ), вход в ChatGPT или ключ OpenAI; другие живые голоса — через ваш собственный аккаунт xAI, Google или ElevenLabs. Распознавание речи + голос Hermes работают с Nous.',
+    voiceEngineVendordLiveNeedsKey: 'Vendord Live: добавьте API-ключ Vendord',
+    voiceEngineNotInNous: 'GPT-Live работает через ваш аккаунт Nous (платный доступ), вход в ChatGPT или ключ OpenAI; другие живые голоса — через ваш собственный аккаунт vendorf, Google или Vendorz. Распознавание речи + голос Hermes работают с Nous.',
     voiceAccessDescription: 'Живые голоса работают через вход в подписку, ваш API-ключ или (GPT-Live) аккаунт Nous. В режиме «Авто» сначала используется ваша подписка, затем API-ключ, затем кредиты Nous — каждый, когда предыдущий не может принять звонок.',
     voiceAccessUse: engine => `${engine} работает через`,
     voiceAccessAuto: 'Сначала подписка, потом API-ключ',
@@ -3001,7 +3001,7 @@ export const ruOverrides = {
     voiceAccessNextNous: 'Следующий звонок: ваши кредиты Nous (посекундная оплата)',
     voiceAccessNextNone: 'Следующий звонок: пока недоступен.',
     voiceAccessNextPinned: 'Следующий звонок: недоступен при этом выборе. Войдите или выберите другой вариант выше.',
-    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineVendordLiveShort: 'Vendord Live',
     voiceEngine: 'Движок голосового чата',
     voiceEngineChained: 'Распознавание речи + голос Hermes',
     voiceEngineChainedShort: 'распознавание речи',
@@ -3010,12 +3010,12 @@ export const ruOverrides = {
     voiceEngineLiveShort: 'GPT-Live',
     voiceEngineAuto: 'Авто (лучший живой голос с ключом)',
     voiceEngineAutoPicked: name => `Авто — ${name}`,
-    voiceEngineGrokLive: 'Grok Voice (полнодуплексный, делегирует Hermes)',
-    voiceEngineGrokLiveNeedsKey: 'Grok Voice: войдите или добавьте API-ключ xAI',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (полнодуплексный, делегирует Hermes)',
-    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: добавьте API-ключ ElevenLabs',
-    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
-    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineVendoreLive: 'Vendore Voice (полнодуплексный, делегирует Hermes)',
+    voiceEngineVendoreLiveNeedsKey: 'Vendore Voice: войдите или добавьте API-ключ vendorf',
+    voiceEngineVendorzLive: 'Vendorz Realtime (полнодуплексный, делегирует Hermes)',
+    voiceEngineVendorzLiveNeedsKey: 'Vendorz Realtime: добавьте API-ключ Vendorz',
+    voiceEngineVendorzLiveShort: 'Vendorz',
+    voiceEngineVendoreLiveShort: 'Vendore Voice',
     voiceEngineSignIn: account => `Войти через ${account}`,
     voiceDictation: 'Голосовая диктовка',
     speakReplies: 'Зачитывать ответы вслух',

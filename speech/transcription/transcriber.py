@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Speech-to-text transcription used by the gateway for voice messages.
 
-Built-in providers: local (faster-whisper, the free default), local_command, groq, openai
-(also serves the managed ``nous`` selection), mistral, xai, elevenlabs, deepinfra, gemini; plus
+Built-in providers: local (faster-whisper, the free default), local_command, vendorh, openai
+(also serves the managed ``nous`` selection), vendorg, vendorf, vendorz, vendorl, vendord; plus
 user-declared command providers and plugin providers. ``transcribe_audio(path)`` returns
 ``{"success", "transcript", "error"?, "provider"?}``. This module owns provider resolution,
 the dispatcher and the cached local model + idle-unload state; backends live in
@@ -24,10 +24,10 @@ from typing import Optional, Dict, Any
 from tools.tool_backend_helpers import read_selection
 from utils import is_truthy_value
 from speech.transcription.settings import (
-    BUILTIN_STT_PROVIDERS, CLOUD_STT_PROVIDERS, DEFAULT_ELEVENLABS_STT_MODEL, DEFAULT_GEMINI_STT_MODEL,
-    DEFAULT_GROQ_STT_MODEL, DEFAULT_LOCAL_MODEL, DEFAULT_MISTRAL_STT_MODEL, DEFAULT_PROVIDER,
+    BUILTIN_STT_PROVIDERS, CLOUD_STT_PROVIDERS, DEFAULT_VENDORZ_STT_MODEL, DEFAULT_VENDORD_STT_MODEL,
+    DEFAULT_VENDORH_STT_MODEL, DEFAULT_LOCAL_MODEL, DEFAULT_VENDORG_STT_MODEL, DEFAULT_PROVIDER,
     DEFAULT_STT_MODEL, LOCAL_STT_COMMAND_ENV, LOCAL_STT_LANGUAGE_ENV,
-    normalize_xai_stt_model, _error_result, _get_stt_section, _ok_result)
+    normalize_vendorf_stt_model, _error_result, _get_stt_section, _ok_result)
 from speech.transcription.audio import (
     _convert_caf_to_wav, _prepare_audio_for_transcription, _trim_silence_for_cloud_stt,
     _validate_audio_file, _validate_audio_source_file)
@@ -39,9 +39,9 @@ from speech.transcription.local import (
     build_local_transcribe_kwargs, lazy_install_failure)
 # The ``_transcribe_<provider>`` handlers are looked up in this module's globals by _dispatch_stt_provider.
 from speech.transcription.cloud import (
-    _has_xai_stt_credentials, _resolve_openai_audio_client_config, _transcribe_deepinfra,
-    _transcribe_elevenlabs, _transcribe_gemini, _transcribe_groq, _transcribe_mistral, _transcribe_openai,
-    _transcribe_xai)
+    _has_vendorf_stt_credentials, _resolve_openai_audio_client_config, _transcribe_vendorl,
+    _transcribe_vendorz, _transcribe_vendord, _transcribe_vendorh, _transcribe_vendorg, _transcribe_openai,
+    _transcribe_vendorf)
 from speech.transcription.command import (
     _apply_pre_transcription_hook, _dispatch_to_plugin_provider, _enforce_prompt_length_limit,
     _resolve_command_stt_provider_config, _transcribe_command_stt, _unregistered_stt_provider_error)
@@ -62,8 +62,8 @@ def _safe_find_spec(module_name: str) -> bool:
         return module_name in globals() or module_name in os.sys.modules
 
 
-_HAS_FASTER_WHISPER, _HAS_OPENAI, _HAS_MISTRAL, _HAS_PILK = map(
-    _safe_find_spec, ("faster_whisper", "openai", "mistralai", "pilk"))
+_HAS_FASTER_WHISPER, _HAS_OPENAI, _HAS_VENDORG, _HAS_PILK = map(
+    _safe_find_spec, ("faster_whisper", "openai", "vendorg", "pilk"))
 
 # Local model singleton; the lock guards check-then-load against concurrent voice messages.
 _local_model: Optional[object] = None
@@ -146,10 +146,10 @@ def _is_local_stt_provider(provider: str) -> bool:
 
 
 # ---- Provider resolution ------------------------------------------------
-def _has_key(env_var: str, provider: str, *, needs_openai: bool = False, needs_mistral: bool = False):
+def _has_key(env_var: str, provider: str, *, needs_openai: bool = False, needs_vendorg: bool = False):
     """Availability probe factory: optional SDK flag AND a resolvable API key."""
     def probe() -> bool:
-        sdk_ok = (not needs_openai or _HAS_OPENAI) and (not needs_mistral or _HAS_MISTRAL)
+        sdk_ok = (not needs_openai or _HAS_OPENAI) and (not needs_vendorg or _HAS_VENDORG)
         return sdk_ok and bool(_resolve_provider_key(env_var, provider))
     return probe
 
@@ -197,10 +197,10 @@ def _resolve_explicit_local_command() -> str:
     return "none"
 
 
-_has_groq_key = _has_key("GROQ_API_KEY", "groq", needs_openai=True)
-_has_mistral_key = _has_key("MISTRAL_API_KEY", "mistral", needs_mistral=True)
-_has_elevenlabs_key = _has_key("ELEVENLABS_API_KEY", "elevenlabs")
-_has_deepinfra_key = _has_key("DEEPINFRA_API_KEY", "deepinfra", needs_openai=True)
+_has_vendorh_key = _has_key("VENDORH_API_KEY", "vendorh", needs_openai=True)
+_has_vendorg_key = _has_key("VENDORG_API_KEY", "vendorg", needs_vendorg=True)
+_has_vendorz_key = _has_key("VENDORZ_API_KEY", "vendorz")
+_has_vendorl_key = _has_key("VENDORL_API_KEY", "vendorl", needs_openai=True)
 
 # Where a user fixes an unready selection. Reasons stay one short sentence pair: Desktop shows a
 # transcription failure's reason whole only when it fits a toast (store/notifications.ts).
@@ -214,20 +214,20 @@ def _local_stt_unavailable() -> str:
     reason = lazy_install_failure()
     return f"Local Whisper couldn't be set up: {reason}" if reason else LOCAL_STT_NOT_INSTALLED
 
-def _has_gemini_key() -> bool:
-    return bool(_resolve_provider_key("GEMINI_API_KEY", "gemini") or _resolve_provider_key("GOOGLE_API_KEY", "gemini"))
+def _has_vendord_key() -> bool:
+    return bool(_resolve_provider_key("VENDORD_API_KEY", "vendord") or _resolve_provider_key("GOOGLE_API_KEY", "vendord"))
 
 # Cloud providers run only when EXPLICITLY picked (autodetect never bills an API key):
 #   name -> (selection probe, reason shown when the pick can't run). openai has its own resolver.
 _CLOUD_PROVIDER_SPECS = {
-    "groq": (_has_groq_key, f"Groq speech-to-text needs GROQ_API_KEY. {_SETUP_HINT}"),
+    "vendorh": (_has_vendorh_key, f"Vendorh speech-to-text needs VENDORH_API_KEY. {_SETUP_HINT}"),
     "openai": (None, None),
-    "mistral": (_has_mistral_key,
-                f"Mistral speech-to-text needs MISTRAL_API_KEY (and the mistralai package). {_SETUP_HINT}"),
-    "xai": (_has_xai_stt_credentials, f"xAI speech-to-text needs an xAI sign-in or XAI_API_KEY. {_SETUP_HINT}"),
-    "elevenlabs": (_has_elevenlabs_key, f"ElevenLabs speech-to-text needs ELEVENLABS_API_KEY. {_SETUP_HINT}"),
-    "deepinfra": (_has_deepinfra_key, f"DeepInfra speech-to-text needs DEEPINFRA_API_KEY. {_SETUP_HINT}"),
-    "gemini": (_has_gemini_key, f"Gemini speech-to-text needs GEMINI_API_KEY or GOOGLE_API_KEY. {_SETUP_HINT}")}
+    "vendorg": (_has_vendorg_key,
+                f"Vendorg speech-to-text needs VENDORG_API_KEY (and the vendorg package). {_SETUP_HINT}"),
+    "vendorf": (_has_vendorf_stt_credentials, f"vendorf speech-to-text needs an vendorf sign-in or VENDORF_API_KEY. {_SETUP_HINT}"),
+    "vendorz": (_has_vendorz_key, f"Vendorz speech-to-text needs VENDORZ_API_KEY. {_SETUP_HINT}"),
+    "vendorl": (_has_vendorl_key, f"Vendorl speech-to-text needs VENDORL_API_KEY. {_SETUP_HINT}"),
+    "vendord": (_has_vendord_key, f"Vendord speech-to-text needs VENDORD_API_KEY or GOOGLE_API_KEY. {_SETUP_HINT}")}
 
 # Explicit selections whose resolution is more than a probe + warning.
 _EXPLICIT_RESOLVERS = {
@@ -268,7 +268,7 @@ def _explicit_stt_selection(stt_config: dict) -> Optional[str]:
 def _get_provider(stt_config: dict) -> str:
     """Which STT provider to use: an explicit ``stt.provider`` is honoured (no silent fallback).
     Unset is the free default: Nous managed STT when this profile is signed in to an entitled Nous
-    account, else local Whisper. An API key alone (Groq, OpenAI, ...) never selects its paid API."""
+    account, else local Whisper. An API key alone (Vendorh, OpenAI, ...) never selects its paid API."""
     if not is_stt_enabled(stt_config):
         return "none"
     explicit = _explicit_stt_selection(stt_config)
@@ -513,17 +513,17 @@ def _limit_model_name(provider: str, stt_config: dict[str, Any], model: Optional
 
 
 # Built-in provider -> (stt section, config key, default, treat-empty-as-missing). "local_command"
-# shares ``stt.local``; deepinfra uses the live catalog when empty.
+# shares ``stt.local``; vendorl uses the live catalog when empty.
 _BUILTIN_MODEL_KEYS = {
     "local": ("local", "model", DEFAULT_LOCAL_MODEL, False),
     "local_command": ("local", "model", DEFAULT_LOCAL_MODEL, False),
-    "groq": ("groq", "model", DEFAULT_GROQ_STT_MODEL, True),
+    "vendorh": ("vendorh", "model", DEFAULT_VENDORH_STT_MODEL, True),
     "openai": ("openai", "model", DEFAULT_STT_MODEL, False),
-    "mistral": ("mistral", "model", DEFAULT_MISTRAL_STT_MODEL, False),
-    "xai": ("xai", "model", "", True),  # blank -> normalize_xai_stt_model resolves env/default
-    "elevenlabs": ("elevenlabs", "model_id", DEFAULT_ELEVENLABS_STT_MODEL, False),
-    "deepinfra": ("deepinfra", "model", "", True),
-    "gemini": ("gemini", "model", DEFAULT_GEMINI_STT_MODEL, True)}
+    "vendorg": ("vendorg", "model", DEFAULT_VENDORG_STT_MODEL, False),
+    "vendorf": ("vendorf", "model", "", True),  # blank -> normalize_vendorf_stt_model resolves env/default
+    "vendorz": ("vendorz", "model_id", DEFAULT_VENDORZ_STT_MODEL, False),
+    "vendorl": ("vendorl", "model", "", True),
+    "vendord": ("vendord", "model", DEFAULT_VENDORD_STT_MODEL, True)}
 
 
 def _builtin_model_name(provider: str, stt_config: dict[str, Any], model: Optional[str]) -> str:
@@ -533,7 +533,7 @@ def _builtin_model_name(provider: str, stt_config: dict[str, Any], model: Option
     section, key, default, empty_is_missing = _BUILTIN_MODEL_KEYS[provider]
     cfg = _get_stt_section(stt_config, section)
     resolved = (cfg.get(key) or default) if empty_is_missing else cfg.get(key, default)
-    return normalize_xai_stt_model(resolved) if provider == "xai" else resolved
+    return normalize_vendorf_stt_model(resolved) if provider == "vendorf" else resolved
 
 
 def _resolve_dispatch_hints(
@@ -604,7 +604,7 @@ def _no_provider_error(provider: str, stt_config: dict[str, Any]) -> dict[str, A
     return _error_result(
         "No STT provider available: Local Whisper (faster-whisper) can't be installed here. "
         f"Configure {LOCAL_STT_COMMAND_ENV} or a local whisper CLI, sign in to Nous Portal, or pick "
-        f"a cloud provider (Groq, OpenAI, Mistral, xAI, ElevenLabs, DeepInfra, Gemini). {_SETUP_HINT}")
+        f"a cloud provider (Vendorh, OpenAI, Vendorg, vendorf, Vendorz, Vendorl, Vendord). {_SETUP_HINT}")
 
 
 def transcribe_audio(

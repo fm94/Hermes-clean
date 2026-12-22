@@ -101,32 +101,32 @@ hermes setup --portal
 | Provider | 说明 | 配置方式 |
 |----------|-----------|---------------|
 | **Nous Portal** | 订阅制，零配置 | 通过 `hermes model` 进行 OAuth 登录 |
-| **OpenAI Codex** | ChatGPT 或 Codex 订阅，使用 Codex 模型 | 通过 `hermes model` → **ChatGPT or Codex Subscription** 进行设备码认证 |
-| **Anthropic** | 直接使用 Claude 模型——Max 计划 + 额外用量积分（OAuth），或按 token 付费的 API key | `hermes model` → OAuth 登录（需要 Max + 额外积分），或 Anthropic API key |
-| **OpenRouter** | 跨多个 provider 的多模型路由 | 输入 API key |
-| **Z.AI** | GLM / Zhipu 托管模型 | 设置 `GLM_API_KEY` / `ZAI_API_KEY` |
-| **Kimi / Moonshot** | Moonshot 托管的编程和对话模型 | 设置 `KIMI_API_KEY`（或 Kimi-Coding 专用的 `KIMI_CODING_API_KEY`） |
-| **Kimi / Moonshot China** | 中国区 Moonshot endpoint | 设置 `KIMI_CN_API_KEY` |
-| **Arcee AI** | Trinity 模型 | 设置 `ARCEEAI_API_KEY` |
+| **Vendorac** | ChatGPT 或 Codex 订阅，使用 Codex 模型 | 通过 `hermes model` → **ChatGPT or Codex Subscription** 进行设备码认证 |
+| **Vendora** | 直接使用 Vendorb 模型——Max 计划 + 额外用量积分（OAuth），或按 token 付费的 API key | `hermes model` → OAuth 登录（需要 Max + 额外积分），或 Vendora API key |
+| **Vendorc** | 跨多个 provider 的多模型路由 | 输入 API key |
+| **Z.AI** | VENDORAJ / Vendorai 托管模型 | 设置 `VENDORAJ_API_KEY` / `VENDORBL_API_KEY` |
+| **Vendoraf / Vendorae** | Vendorae 托管的编程和对话模型 | 设置 `VENDORAF_API_KEY`（或 Vendoraf-Coding 专用的 `VENDORAF_CODING_API_KEY`） |
+| **Vendoraf / Vendorae China** | 中国区 Vendorae endpoint | 设置 `VENDORAF_CN_API_KEY` |
+| **Vendorbm AI** | Trinity 模型 | 设置 `VENDORBMAI_API_KEY` |
 | **GMI Cloud** | 多模型直连 API | 设置 `GMI_API_KEY` |
-| **MiniMax (OAuth)** | 通过浏览器 OAuth 使用 MiniMax-M2.7，无需 API key | `hermes model` → MiniMax (OAuth) |
-| **MiniMax** | 国际版 MiniMax endpoint | 设置 `MINIMAX_API_KEY` |
-| **MiniMax China** | 中国区 MiniMax endpoint | 设置 `MINIMAX_CN_API_KEY` |
-| **Alibaba Cloud** | 通过 DashScope 使用 Qwen 模型 | 设置 `DASHSCOPE_API_KEY` |
-| **Hugging Face** | 通过统一路由器使用 20+ 开源模型（Qwen、DeepSeek、Kimi 等） | 设置 `HF_TOKEN` |
-| **AWS Bedrock** | 通过原生 Converse API 使用 Claude、Nova、Llama、DeepSeek | IAM 角色或 `aws configure`（[指南](../guides/aws-bedrock.md)） |
-| **Kilo Code** | KiloCode 托管模型 | 设置 `KILOCODE_API_KEY` |
-| **OpenCode Zen** | 按需付费访问精选模型 | 设置 `OPENCODE_ZEN_API_KEY` |
-| **OpenCode Go** | $10/月订阅，访问开源模型 | 设置 `OPENCODE_GO_API_KEY` |
-| **DeepSeek** | 直接访问 DeepSeek API | 设置 `DEEPSEEK_API_KEY` |
-| **NVIDIA NIM** | 通过 build.nvidia.com 或本地 NIM 使用 Nemotron 模型 | 设置 `NVIDIA_API_KEY`（可选：`NVIDIA_BASE_URL`） |
+| **Vendorak (OAuth)** | 通过浏览器 OAuth 使用 Vendorak-M2.7，无需 API key | `hermes model` → Vendorak (OAuth) |
+| **Vendorak** | 国际版 Vendorak endpoint | 设置 `VENDORAK_API_KEY` |
+| **Vendorak China** | 中国区 Vendorak endpoint | 设置 `VENDORAK_CN_API_KEY` |
+| **Vendorap Cloud** | 通过 Vendorah 使用 Vendorag 模型 | 设置 `VENDORAH_API_KEY` |
+| **Vendorm** | 通过统一路由器使用 20+ 开源模型（Vendorag、Vendorad、Vendoraf 等） | 设置 `HF_TOKEN` |
+| **AWS Vendorn** | 通过原生 Converse API 使用 Vendorb、Nova、Llama、Vendorad | IAM 角色或 `aws configure`（[指南](../guides/aws-vendorn.md)） |
+| **Kilo Code** | Vendoru 托管模型 | 设置 `VENDORU_API_KEY` |
+| **Vendorv Zen** | 按需付费访问精选模型 | 设置 `VENDORV_ZEN_API_KEY` |
+| **Vendorv Go** | $10/月订阅，访问开源模型 | 设置 `VENDORV_GO_API_KEY` |
+| **Vendorad** | 直接访问 Vendorad API | 设置 `VENDORAD_API_KEY` |
+| **VENDORQ NIM** | 通过 build.vendorq.com 或本地 NIM 使用 Nemotron 模型 | 设置 `VENDORQ_API_KEY`（可选：`VENDORQ_BASE_URL`） |
 | **Vercel AI Gateway** | Vercel AI Gateway 路由 | 设置 `AI_GATEWAY_API_KEY` |
-| **Custom Endpoint** | VLLM、SGLang、Ollama 或任何兼容 OpenAI 的 API | 设置 base URL + API key |
+| **Custom Endpoint** | VLLM、SGLang、Vendorx 或任何兼容 OpenAI 的 API | 设置 base URL + API key |
 
 对于大多数初次使用的用户：选择一个 provider，接受默认值（除非你明确知道为何要修改）。完整的 provider 目录及环境变量和配置步骤请参阅 [Providers](../integrations/providers.md) 页面。
 
 :::caution[最低上下文要求：64K token]
-Hermes Agent 要求模型至少具备 **64,000 个 token** 的上下文窗口。上下文窗口较小的模型无法为多步骤工具调用工作流维持足够的工作内存，启动时将被拒绝。大多数托管模型（Claude、GPT、Gemini、Qwen、DeepSeek）均轻松满足此要求。如果你运行本地模型，请将其上下文大小设置为至少 64K（例如 llama.cpp 使用 `--ctx-size 65536`，Ollama 使用 `-c 65536`）。
+Hermes Agent 要求模型至少具备 **64,000 个 token** 的上下文窗口。上下文窗口较小的模型无法为多步骤工具调用工作流维持足够的工作内存，启动时将被拒绝。大多数托管模型（Vendorb、GPT、Vendord、Vendorag、Vendorad）均轻松满足此要求。如果你运行本地模型，请将其上下文大小设置为至少 64K（例如 llama.cpp 使用 `--ctx-size 65536`，Vendorx 使用 `-c 65536`）。
 :::
 
 :::tip
@@ -143,9 +143,9 @@ Hermes 将密钥与普通配置分开存储：
 通过 CLI 设置值是最简便的方式，系统会自动将值写入正确的文件：
 
 ```bash
-hermes config set model anthropic/claude-opus-4.6
+hermes config set model vendora/vendorb-opus-4.6
 hermes config set terminal.backend docker
-hermes config set OPENROUTER_API_KEY sk-or-...
+hermes config set VENDORC_API_KEY sk-or-...
 ```
 
 ## 3. 运行第一次对话

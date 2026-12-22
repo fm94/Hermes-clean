@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 BASE = "http://127.0.0.1:47970/v1"
-MODEL_BLOCK = {"default": "qwen-lab", "provider": "custom", "base_url": BASE, "key_env": "LAB_LLAMA_KEY",
+MODEL_BLOCK = {"default": "vendorag-lab", "provider": "custom", "base_url": BASE, "key_env": "LAB_LLAMA_KEY",
                "context_length": 65536}
 
 
@@ -31,7 +31,7 @@ def test_model_block_key_is_bound_to_its_own_base_url(monkeypatch):
     assert main_endpoint_key_for({**MODEL_BLOCK, "api_key": "inline"}, BASE) == "inline"
     assert main_endpoint_key_for(MODEL_BLOCK, "https://elsewhere.invalid/v1") == ""
     assert main_endpoint_key_for({k: v for k, v in MODEL_BLOCK.items() if k != "key_env"}, BASE) == ""
-    assert main_endpoint_key_for("qwen-lab", BASE) == ""
+    assert main_endpoint_key_for("vendorag-lab", BASE) == ""
 
 
 def test_model_info_probes_context_length_with_the_configured_key(keyed, monkeypatch):
@@ -71,7 +71,7 @@ def test_aux_usage_pricing_lookup_sends_the_configured_key(keyed, monkeypatch):
     db = SimpleNamespace(record_auxiliary_usage=lambda *a, **k: None)
     token = aux_accounting.set_accounting_context(db, "s1")
     try:
-        response = SimpleNamespace(model="qwen-lab", usage=SimpleNamespace(
+        response = SimpleNamespace(model="vendorag-lab", usage=SimpleNamespace(
             prompt_tokens=10, completion_tokens=3, total_tokens=13))
         aux_accounting.record_aux_usage(response, "title_generation", provider="custom", base_url=BASE + "/")
     finally:
@@ -93,7 +93,7 @@ def live_main():
     from agent import auxiliary_client
 
     def bind(source):
-        auxiliary_client.set_runtime_main("custom", "qwen-lab", base_url=BASE, api_key=source)
+        auxiliary_client.set_runtime_main("custom", "vendorag-lab", base_url=BASE, api_key=source)
 
     yield bind
     auxiliary_client.clear_runtime_main()
@@ -107,7 +107,7 @@ def test_a_failed_credential_source_keeps_the_vision_probe_keyless(monkeypatch, 
     from agent import image_routing
 
     monkeypatch.setenv("LAB_LLAMA_KEY", "lab-key")
-    cfg = {"model": {"default": "qwen-lab", "provider": "custom", "base_url": BASE, **saved}}
+    cfg = {"model": {"default": "vendorag-lab", "provider": "custom", "base_url": BASE, **saved}}
     live_main(source)
     assert image_routing._resolve_inference_base_url(cfg, "custom") == BASE
     assert image_routing._resolve_inference_api_key(cfg, "custom") == ""
@@ -136,7 +136,7 @@ def _record_aux_pricing_key(monkeypatch):
     db = SimpleNamespace(record_auxiliary_usage=lambda *a, **k: None)
     token = aux_accounting.set_accounting_context(db, "s1")
     try:
-        response = SimpleNamespace(model="qwen-lab", usage=SimpleNamespace(
+        response = SimpleNamespace(model="vendorag-lab", usage=SimpleNamespace(
             prompt_tokens=10, completion_tokens=3, total_tokens=13))
         aux_accounting.record_aux_usage(response, "title_generation", provider="custom", base_url=BASE)
     finally:
@@ -219,7 +219,7 @@ def test_a_providers_entry_key_beats_a_stale_model_key_env_on_every_probe(monkey
     from hermes_cli.config import save_config
 
     monkeypatch.setenv("STALE_KEY", "stale-key")
-    save_config({"model": {"default": "qwen-lab", "provider": provider, "base_url": BASE, "key_env": "STALE_KEY"},
+    save_config({"model": {"default": "vendorag-lab", "provider": provider, "base_url": BASE, "key_env": "STALE_KEY"},
                  "providers": {provider: {"base_url": BASE, "api_key": "entry-key-1234"}}})
     keys = _main_endpoint_probe_keys(monkeypatch, provider)
     assert set(keys.values()) == {"entry-key-1234"}, keys
@@ -364,26 +364,26 @@ def test_a_loopback_pool_row_with_a_legacy_short_key_probes_keyless(monkeypatch)
 
 def test_a_bare_custom_endpoint_probes_with_its_host_gated_env_key(monkeypatch):
     """A bare ``custom`` model block with no key of its own authenticates with the env key gated on
-    its host (``api.deepseek.com`` -> DEEPSEEK_API_KEY); the probes send the same key."""
+    its host (``api.vendorad.com`` -> VENDORAD_API_KEY); the probes send the same key."""
     from hermes_cli.config import load_config, save_config
     from hermes_cli.runtime_provider import resolve_runtime_provider
     from hermes_cli.runtime_provider_custom import main_endpoint_key_for
 
-    remote = "https://api.deepseek.com/v1"
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "deepseek-env-key")
-    save_config({"model": {"default": "deepseek-chat", "provider": "custom", "base_url": remote}})
-    assert resolve_runtime_provider(requested="custom")["api_key"] == "deepseek-env-key"
-    assert main_endpoint_key_for(load_config()["model"], remote) == "deepseek-env-key"
+    remote = "https://api.vendorad.com/v1"
+    monkeypatch.setenv("VENDORAD_API_KEY", "vendorad-env-key")
+    save_config({"model": {"default": "vendorad-chat", "provider": "custom", "base_url": remote}})
+    assert resolve_runtime_provider(requested="custom")["api_key"] == "vendorad-env-key"
+    assert main_endpoint_key_for(load_config()["model"], remote) == "vendorad-env-key"
 
 
-@pytest.mark.parametrize("provider", ["custom", "lmstudio"])
+@pytest.mark.parametrize("provider", ["custom", "vendory"])
 def test_the_vision_probe_sends_no_placeholder_inline_key(monkeypatch, provider):
     """A placeholder-only inline key is never a credential: the vision fingerprint probe of
     ``model.base_url`` goes keyless instead of falling back to the raw ``api_key`` value."""
     from agent import image_routing
     from hermes_cli.config import load_config, save_config
 
-    save_config({"model": {"default": "qwen-lab", "provider": provider, "base_url": BASE, "api_key": "your-api-key"}})
+    save_config({"model": {"default": "vendorag-lab", "provider": provider, "base_url": BASE, "api_key": "your-api-key"}})
     monkeypatch.setattr(image_routing, "_runtime_main", lambda key: "")
     cfg = load_config()
     assert image_routing._resolve_inference_base_url(cfg, provider) == BASE

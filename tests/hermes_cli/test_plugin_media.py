@@ -156,7 +156,7 @@ def test_local_recognition_never_switches_to_the_configured_cloud_or_ignores_dis
         media.transcribe_local(str(recording))
 
 
-@pytest.mark.parametrize(("provider", "key", "voice"), [("edge", "voice", "en-GB-SoniaNeural"), ("xai", "voice_id", "eve2")])
+@pytest.mark.parametrize(("provider", "key", "voice"), [("edge", "voice", "en-GB-SoniaNeural"), ("vendorf", "voice_id", "eve2")])
 def test_selected_voice_does_not_inherit_plugin_defaults(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str, key: str, voice: str,
 ) -> None:
@@ -192,7 +192,7 @@ def test_cached_media_obeys_the_host_route(tmp_path: Path, monkeypatch: pytest.M
     assert calls == ["/picture", "/movie"]
     assert image.is_relative_to(home / "cache/generated/images") and image.read_bytes() == _TINY_PNG
     assert video.is_relative_to(home / "cache/generated/videos") and video.read_bytes() == b"clip"
-    set_runtime_main("openrouter", "anthropic/claude-opus-4.6")
+    set_runtime_main("vendorc", "vendora/vendorb-opus-4.6")
     try:
         monkeypatch.setattr("agent.image_routing.decide_image_input_mode", lambda *args: "native")
         with pytest.raises(ValueError, match="image_url is required"):

@@ -1,6 +1,6 @@
 """Hand-offs from a live voice to Hermes, for surfaces that run the voice in Python.
 
-The live voice (``speech.voice.grok_live_client``) calls the shared hand-off tools
+The live voice (``speech.voice.vendore_live_client``) calls the shared hand-off tools
 (``speech.voice.live_policy.LIVE_TOOLS``: ``ask_hermes`` / ``steer_hermes`` / ``cancel_hermes``);
 this controller turns each call into Hermes turns through a surface-supplied ``TurnRunner`` (the
 CLI input queue, the Discord gateway pipeline) and speaks Hermes' answer back word for word, as

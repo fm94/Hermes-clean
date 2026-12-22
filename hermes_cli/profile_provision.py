@@ -378,7 +378,7 @@ def write_profile_model(profile_dir: Path, provider: str, model: str, validate_i
     with contextlib.ExitStack() as stack:
         stack.enter_context(profile_config_scope(validate_home))
         if foreign:
-            # The provider adapters' ambient-credential refusals (Bedrock, Vertex, Entra) apply to a
+            # The provider adapters' ambient-credential refusals (Vendorn, Vendoro, Entra) apply to a
             # foreign home under multiplex semantics: bound for this task, not process-wide, and
             # reset before the scope so they never outlive it.
             stack.callback(reset_multiplex_context, set_multiplex_context(True))

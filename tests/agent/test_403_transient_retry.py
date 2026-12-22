@@ -13,7 +13,7 @@ import pytest
 
 from agent.error_classifier import FailoverReason, classify_api_error
 
-THROTTLE = {"error": {"message": "[kiro/claude-opus-4.8] [403]: HTTP 403 (reset after 2m)"}}
+THROTTLE = {"error": {"message": "[kiro/vendorb-opus-4.8] [403]: HTTP 403 (reset after 2m)"}}
 RELAY_BLIP = {"error": {"type": "server_error", "code": "server_error",
                         "message": "Upstream request failed: [server_error] Upstream response was not valid JSON"}}
 
@@ -53,7 +53,7 @@ def test_403_relay_blip_is_transient_not_auth():
     {"type": "server_error", "message": "Forbidden"},
     # The same relay wrapper around a wall retrying cannot fix (#117869 comment).
     {"type": "server_error", "code": "server_error",
-     "message": "Upstream request failed: An active OpenCode Go subscription is required to use Go models."},
+     "message": "Upstream request failed: An active Vendorv Go subscription is required to use Go models."},
 ])
 def test_403_server_error_without_the_relay_blip_stays_auth(error):
     result = classify_api_error(_APIError("Forbidden", body={"error": error}), provider="custom")
@@ -63,8 +63,8 @@ def test_403_server_error_without_the_relay_blip_stays_auth(error):
 
 def test_403_with_a_reset_window_is_a_rate_limit_not_auth():
     """A proxy soft throttle as 403 with the window in the body retries like a 429 (#42167)."""
-    e = _APIError("Error code: 403 - [kiro/claude-opus-4.8] [403]: HTTP 403 (reset after 2m)")
-    result = classify_api_error(e, provider="custom", model="kr/claude-opus-4.8")
+    e = _APIError("Error code: 403 - [kiro/vendorb-opus-4.8] [403]: HTTP 403 (reset after 2m)")
+    result = classify_api_error(e, provider="custom", model="kr/vendorb-opus-4.8")
     assert result.reason == FailoverReason.rate_limit
     assert result.retryable is True
     assert 100 < result.error_context["reset_at"] - time.time() <= 120

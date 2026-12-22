@@ -34,11 +34,11 @@ def test_windows_native_arch_precedence(wow64_native: int | None, machine: str, 
     assert facts.windows_native_arch(wow64_native=wow64_native, machine=machine) == expected
 
 
-# Display-class registry rows measured on an NVIDIA N1X laptop.
+# Display-class registry rows measured on an VENDORQ N1X laptop.
 _N1X_DISPLAY_ROWS = [
-    ("0000", r"pci\ven_10de&dev_2e03&subsys_33091043", "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)"),
-    ("0001", r"acpi\ven_nvda&dev_200a&rev_0034", "NVIDIA NPU"),
-    ("0002", r"pci\ven_10de&dev_2e06&subsys_33091043", "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)"),
+    ("0000", r"pci\ven_10de&dev_2e03&subsys_33091043", "VENDORQ RTX Spark N1X (6144-core Blackwell RTX GPU)"),
+    ("0001", r"acpi\ven_nvda&dev_200a&rev_0034", "VENDORQ NPU"),
+    ("0002", r"pci\ven_10de&dev_2e06&subsys_33091043", "VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)"),
     ("0003", "RdpIdd_IndirectDisplay", "Microsoft Remote Display Adapter"),
     ("Configuration", "", ""),
 ]
@@ -47,7 +47,7 @@ _N1X_DISPLAY_ROWS = [
 @pytest.mark.parametrize(
     ("rows", "gpu_class"),
     [
-        (_N1X_DISPLAY_ROWS, "nvidia"),
+        (_N1X_DISPLAY_ROWS, "vendorq"),
         ([("0000", "RdpIdd_IndirectDisplay", "Microsoft Remote Display Adapter")], "none"),
         ([("0000", "", "")], "unknown"),
     ],

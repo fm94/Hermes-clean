@@ -76,7 +76,7 @@ def test_copilot_in_use_is_any_provider_slot_naming_it(tmp_path, config, env, au
 
 @pytest.mark.parametrize(("config", "env", "auth"), [
     ("model:\n  provider: nous\n", "GH_TOKEN=gho_x\nCOPILOT_GITHUB_TOKEN=gho_y\n", None),
-    ("model:\n  provider: openrouter\n  default: github/copilot-like\n", "", None),
+    ("model:\n  provider: vendorc\n  default: github/copilot-like\n", "", None),
     ("", "", {"credential_pool": {"copilot": [{"source": "gh_cli", "access_token": "t"}]}}),
     ("model: copilot\n", "", None),  # a bare model string names a model, not a provider
     # the user's own endpoint under a name that is also a Copilot alias: the resolver serves it as custom
@@ -203,7 +203,7 @@ def test_runtime_resolution_installs_the_plugin_first_for_a_home_using_it(acme_r
     monkeypatch.setattr(lcm_migrate, "recover_at_startup", lambda **kw: calls.append(kw) or [])
     lcm.recover_for_provider("acme")
     assert len(calls) == 1
-    lcm.recover_for_provider("openrouter")
+    lcm.recover_for_provider("vendorc")
     (acme_row / "config.yaml").write_text("model:\n  provider: nous\n", encoding="utf-8")
     lcm.recover_for_provider("acme")  # requested, but this home never chose it: no install
     assert len(calls) == 1

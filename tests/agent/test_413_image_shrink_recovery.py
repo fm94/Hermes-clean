@@ -72,7 +72,7 @@ def _mock_response(content="Looks great", finish_reason="stop", tool_calls=None)
         reasoning=None,
     )
     choice = SimpleNamespace(message=msg, finish_reason=finish_reason)
-    resp = SimpleNamespace(choices=[choice], model="google/gemini-4-neon")
+    resp = SimpleNamespace(choices=[choice], model="google/vendord-4-neon")
     resp.usage = None
     return resp
 
@@ -97,7 +97,7 @@ def _new_test_agent() -> AIAgent:
             api_key="test-key-1234567890",
             base_url="https://inference-api.nousresearch.com/v1",
             provider="nous",
-            model="google/gemini-4-neon",
+            model="google/vendord-4-neon",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -400,7 +400,7 @@ class TestEndToEnd413ImageShrinkRecovery:
             record_shrunk_image_replacements,
         )
 
-        agent = SimpleNamespace(provider="nous", base_url="https://inference-api.nousresearch.com/v1", model="google/gemini-4-neon")
+        agent = SimpleNamespace(provider="nous", base_url="https://inference-api.nousresearch.com/v1", model="google/vendord-4-neon")
         orig = "data:image/png;base64," + "X" * 1000
         shrunk = "data:image/jpeg;base64," + "Y" * 200
         record_shrunk_image_replacements(agent, {orig: shrunk})
@@ -409,8 +409,8 @@ class TestEndToEnd413ImageShrinkRecovery:
         assert apply_cached_image_shrinks(agent, same_route_msgs) == 1
         assert same_route_msgs[0]["content"][0]["image_url"]["url"] == shrunk
 
-        agent.provider = "anthropic"
-        agent.base_url = "https://api.anthropic.com"
+        agent.provider = "vendora"
+        agent.base_url = "https://api.vendora.com"
         other_route_msgs = [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": orig}}]}]
         assert apply_cached_image_shrinks(agent, other_route_msgs) == 0
         assert other_route_msgs[0]["content"][0]["image_url"]["url"] == orig
@@ -424,7 +424,7 @@ class TestEndToEnd413ImageShrinkRecovery:
             record_shrunk_image_replacements,
         )
 
-        agent = SimpleNamespace(provider="nous", base_url="https://inference-api.nousresearch.com/v1", model="google/gemini-4-neon")
+        agent = SimpleNamespace(provider="nous", base_url="https://inference-api.nousresearch.com/v1", model="google/vendord-4-neon")
         originals = [f"data:image/png;base64,ORIG_{i:02d}_" + "A" * 200 for i in range(20)]
         pass1 = [f"data:image/jpeg;base64,P1_{i:02d}_" + "B" * 100 for i in range(20)]
         pass2 = [f"data:image/jpeg;base64,P2_{i:02d}_" + "C" * 50 for i in range(20)]

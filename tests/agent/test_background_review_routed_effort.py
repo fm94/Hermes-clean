@@ -17,7 +17,7 @@ from agent.background_review import build_cache_parity_fork
 from tests.agent.test_background_review_cache_parity import _make_agent_stub, _make_recorder_class
 
 ROUTED_RUNTIME = {
-    "provider": "openrouter", "model": "aux-cheap-model", "api_key": "test-key",
+    "provider": "vendorc", "model": "aux-cheap-model", "api_key": "test-key",
     "base_url": None, "api_mode": None, "credential_pool": None, "request_overrides": {},
     "max_tokens": None, "command": None, "args": [], "routed": True,
 }

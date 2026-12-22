@@ -95,7 +95,7 @@ def test_collect_update_active_work_enriches_session_titles_and_filters_restart_
                 {
                     "kind": "chat",
                     "session": "agent:dev:local:dm:local-abc123",
-                    "model": "claude-opus-5-5[1m]",
+                    "model": "vendorb-opus-5-5[1m]",
                     "current_tool": "process_manage",
                     "elapsed_s": 312.4,
                     "waiting_for_user": True,

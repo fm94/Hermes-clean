@@ -2,8 +2,8 @@
 
 Two launch routes are the same route when the runtime resolver would send them to the same
 endpoint: compare what it resolves (canonical provider, configured named entry, effective
-URL), never raw spellings. ``ollama``/``vllm`` resolve to ``custom``, ``deep-infra`` to
-``deepinfra``, and a configured ``providers:``/``custom_providers`` name (or its
+URL), never raw spellings. ``vendorx``/``vllm`` resolve to ``custom``, ``deep-infra`` to
+``vendorl``, and a configured ``providers:``/``custom_providers`` name (or its
 ``custom:<name>`` spelling) to that entry.
 """
 
@@ -38,11 +38,11 @@ def configured_entry_key(identity: str, config: dict) -> str:
     """The bare config key of the configured entry behind a ``custom:<key>`` identity, else ``''``.
 
     Raw provider resolution defers a bare name that is a canonical built-in to the built-in, so a
-    ``providers:`` entry keyed ``deepseek`` is reachable only through its ``custom:`` spelling. Only
-    that key names a keyed entry: its display name may be a real built-in's slug (``name: OpenRouter``
+    ``providers:`` entry keyed ``vendorad`` is reachable only through its ``custom:`` spelling. Only
+    that key names a keyed entry: its display name may be a real built-in's slug (``name: Vendorc``
     on ``providers.work``), and a pick of that built-in is not this endpoint (#140107). A legacy
     ``custom_providers:`` entry has no key, so its normalized display name is its identity and its
-    key here (``custom_provider_slug``): ``name: OpenRouter`` there answers ``openrouter``, as
+    key here (``custom_provider_slug``): ``name: Vendorc`` there answers ``vendorc``, as
     Desktop's ``customDefaultSupersedesPick`` does.
     """
     identity = str(identity or '').strip().lower()

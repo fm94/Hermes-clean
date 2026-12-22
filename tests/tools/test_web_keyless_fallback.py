@@ -25,8 +25,8 @@ from plugins.web.parallel.provider import ParallelWebSearchProvider
 def _no_web_env(monkeypatch):
     """Blank every web credential and neutralize config lookups."""
     for var in (
-        "EXA_API_KEY", "PARALLEL_API_KEY", "KEENABLE_API_KEY", "TAVILY_API_KEY",
-        "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL", "BRAVE_SEARCH_API_KEY",
+        "EXA_API_KEY", "PARALLEL_API_KEY", "KEENABLE_API_KEY", "VENDORAB_API_KEY",
+        "VENDORAA_API_KEY", "VENDORAA_API_URL", "BRAVE_SEARCH_API_KEY",
         "SEARXNG_URL", "TOOL_GATEWAY_USER_TOKEN",
     ):
         monkeypatch.delenv(var, raising=False)
@@ -159,17 +159,17 @@ class TestParseMcpBody:
             with pytest.raises(keyless_mcp.KeylessMCPError, match="^HTTP 403: anonymous access disabled$"):
                 keyless_mcp._keenable_request("post", "/v1/search/public", json={"query": "q"})
 
-    def test_keyless_firecrawl_error_keeps_status_and_reason(self, monkeypatch):
+    def test_keyless_vendoraa_error_keeps_status_and_reason(self, monkeypatch):
         import httpx
 
-        from plugins.web.firecrawl import provider as firecrawl_provider
+        from plugins.web.vendoraa import provider as vendoraa_provider
 
         def _forbidden(url, **_kwargs):
             return httpx.Response(403, text="your IP address looks suspicious\n", request=httpx.Request("POST", url))
 
-        monkeypatch.setattr(firecrawl_provider.httpx, "post", _forbidden)
+        monkeypatch.setattr(vendoraa_provider.httpx, "post", _forbidden)
         with pytest.raises(httpx.HTTPStatusError, match="^HTTP 403: your IP address looks suspicious$"):
-            firecrawl_provider._KeylessFirecrawlClient().search(query="q", limit=1)
+            vendoraa_provider._KeylessVendoraaClient().search(query="q", limit=1)
 
 
 class TestExaTextParsing:
@@ -385,14 +385,14 @@ class TestResolutionOrder:
         assert keyless_mcp._ring_order("keenable")[0] == "keenable"
         assert keyless_mcp._ring_order("keenable")[0] == "keenable"
 
-    def test_tavily_is_not_a_ring_member(self):
-        """Tavily is opt-in keyless; zero-config rotation must not include it."""
+    def test_vendorab_is_not_a_ring_member(self):
+        """Vendorab is opt-in keyless; zero-config rotation must not include it."""
         from plugins.web import keyless_mcp
 
-        assert "tavily" not in keyless_mcp._KEYLESS_RING
-        assert "tavily" not in keyless_mcp._KEYLESS_SEARCHERS
-        assert "tavily" not in keyless_mcp._KEYLESS_EXTRACTORS
-        assert "tavily" not in registry._KEYLESS_PREFERENCE
+        assert "vendorab" not in keyless_mcp._KEYLESS_RING
+        assert "vendorab" not in keyless_mcp._KEYLESS_SEARCHERS
+        assert "vendorab" not in keyless_mcp._KEYLESS_EXTRACTORS
+        assert "vendorab" not in registry._KEYLESS_PREFERENCE
 
     def test_registry_keyless_disabled_returns_none(self, fresh_registry, monkeypatch):
         monkeypatch.setattr(registry, "_read_config_key", lambda *p: None)
@@ -439,19 +439,19 @@ class TestResolutionOrder:
         )
         monkeypatch.setattr(web_tools, "_list_registered_web_providers", list)
         monkeypatch.setattr(registry, "_keyless_tier_enabled", lambda: False)
-        assert web_tools._get_backend() == "firecrawl"  # legacy sentinel
+        assert web_tools._get_backend() == "vendoraa"  # legacy sentinel
 
     def test_check_web_api_key_true_on_keyless_install(self, fresh_registry, monkeypatch):
         monkeypatch.setattr(registry, "_read_config_key", lambda *p: None)
         monkeypatch.setattr(web_tools, "_ensure_web_plugins_loaded", lambda: None)
-        monkeypatch.setattr(web_tools, "check_firecrawl_api_key", lambda: False)
+        monkeypatch.setattr(web_tools, "check_vendoraa_api_key", lambda: False)
         assert web_tools.check_web_api_key() is True
 
     def test_check_web_api_key_false_when_disabled(self, fresh_registry, monkeypatch):
         monkeypatch.setattr(registry, "_read_config_key", lambda *p: None)
         monkeypatch.setattr(registry, "_keyless_tier_enabled", lambda: False)
         monkeypatch.setattr(web_tools, "_ensure_web_plugins_loaded", lambda: None)
-        monkeypatch.setattr(web_tools, "check_firecrawl_api_key", lambda: False)
+        monkeypatch.setattr(web_tools, "check_vendoraa_api_key", lambda: False)
         assert web_tools.check_web_api_key() is False
 
 
@@ -547,7 +547,7 @@ class TestKeylessFailover:
             ("HTTP 402: free credits exhausted", True),
             ("HTTP 503: upstream unavailable", True),
             ("HTTP 404: not found", False),
-            ("Keyless Firecrawl search failed: HTTP 403: your IP address looks suspicious", True),
+            ("Keyless Vendoraa search failed: HTTP 403: your IP address looks suspicious", True),
             # A terminal error that echoes the query is judged by the status it starts with.
             ("HTTP 400: invalid query 'http 503'", False),
             ("HTTP 422: query contains 'status=500'", False),
@@ -571,13 +571,13 @@ class TestKeylessFailover:
         assert out["data"]["served_by"] == "parallel"
 
     def test_search_fails_over_on_anonymous_provider_forbidden(self, monkeypatch):
-        self._pin(monkeypatch, "firecrawl")
+        self._pin(monkeypatch, "vendoraa")
         monkeypatch.setitem(
             keyless_mcp._KEYLESS_SEARCHERS,
-            "firecrawl",
+            "vendoraa",
             lambda q, l: {
                 "success": False,
-                "error": "Keyless Firecrawl search failed: Client error '403 Forbidden'",
+                "error": "Keyless Vendoraa search failed: Client error '403 Forbidden'",
             },
         )
         monkeypatch.setitem(
@@ -586,7 +586,7 @@ class TestKeylessFailover:
             lambda q, l: self._ok("keenable"),
         )
 
-        out = keyless_mcp.search_with_failover("firecrawl", "q")
+        out = keyless_mcp.search_with_failover("vendoraa", "q")
 
         assert out["success"] is True
         assert out["data"]["served_by"] == "keenable"
@@ -618,7 +618,7 @@ class TestKeylessFailover:
         assert "all keyless vendors unavailable" in out["error"]
 
     def test_search_walks_ring_past_multiple_throttles(self, monkeypatch):
-        # exa -> parallel all throttled; firecrawl serves.
+        # exa -> parallel all throttled; vendoraa serves.
         self._pin(monkeypatch, "exa")
         for vendor in ("exa", "parallel"):
             monkeypatch.setitem(
@@ -626,12 +626,12 @@ class TestKeylessFailover:
                 lambda q, l, v=vendor: self._throttled(v),
             )
         monkeypatch.setitem(
-            keyless_mcp._KEYLESS_SEARCHERS, "firecrawl",
-            lambda q, l: self._ok("firecrawl"),
+            keyless_mcp._KEYLESS_SEARCHERS, "vendoraa",
+            lambda q, l: self._ok("vendoraa"),
         )
         out = keyless_mcp.search_with_failover("exa", "q")
         assert out["success"] is True
-        assert out["data"]["served_by"] == "firecrawl"
+        assert out["data"]["served_by"] == "vendoraa"
 
     def test_failover_respects_peer_paid_pin(self, monkeypatch):
         # Every vendor except exa throttles; exa is pinned paid so its free
@@ -646,7 +646,7 @@ class TestKeylessFailover:
             keyless_mcp._KEYLESS_SEARCHERS, "exa",
             lambda q, l: called.append(1) or self._ok("exa"),
         )
-        for vendor in ("parallel", "firecrawl", "keenable"):
+        for vendor in ("parallel", "vendoraa", "keenable"):
             monkeypatch.setitem(
                 keyless_mcp._KEYLESS_SEARCHERS, vendor,
                 lambda q, l, v=vendor: self._throttled(v),
@@ -671,7 +671,7 @@ class TestKeylessFailover:
         assert out == good
 
     def test_extract_all_forbidden_stays_on_primary(self, monkeypatch):
-        self._pin(monkeypatch, "firecrawl")
+        self._pin(monkeypatch, "vendoraa")
         forbidden = [
             {"url": url, "title": "", "content": "", "error": "HTTP 403"}
             for url in ("https://a", "https://b")
@@ -679,7 +679,7 @@ class TestKeylessFailover:
         called = []
         monkeypatch.setitem(
             keyless_mcp._KEYLESS_EXTRACTORS,
-            "firecrawl",
+            "vendoraa",
             lambda urls: forbidden,
         )
         monkeypatch.setitem(
@@ -689,7 +689,7 @@ class TestKeylessFailover:
         )
 
         out = keyless_mcp.extract_with_failover(
-            "firecrawl", ["https://a", "https://b"]
+            "vendoraa", ["https://a", "https://b"]
         )
 
         assert out == forbidden

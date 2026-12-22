@@ -9,7 +9,7 @@ from agent.codex_runtime import run_codex_stream
 def _agent() -> SimpleNamespace:
     return SimpleNamespace(
         session_id="",
-        provider="openai-codex",
+        provider="vendorac",
         model="timing-fixture",
         _interrupt_requested=False,
         _last_api_first_chunk_at=None,

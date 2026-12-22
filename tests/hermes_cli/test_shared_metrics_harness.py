@@ -29,7 +29,7 @@ def _rows(tmp_path, metric, *fields):
     return sorted((*(d[f] for f in fields), v) for d, v in _stored_values(tmp_path, metric))
 
 
-def _agent(provider="openrouter", model="anthropic/claude-sonnet", **extra):
+def _agent(provider="vendorc", model="vendora/vendorb-sonnet", **extra):
     return SimpleNamespace(**{
         "provider": provider, "model": model, "_memory_write_origin": "assistant_tool",
         "_has_content_after_think_block": lambda text: bool(text.replace("<think>x</think>", "").strip()),
@@ -154,11 +154,11 @@ def test_loop_guards_count_once_per_turn_per_signal_and_detector(direct_runtime,
     harness.record_guardrail_decision(_agent(_memory_write_origin="background_review"), "halt", "identical_cycle_halt")
 
     assert _rows(tmp_path, contract.LOOP_GUARD_METRIC, "provider", "model", "signal", "detector") == sorted([
-        ("openrouter", "anthropic/claude-sonnet", "iteration_cap", "iteration_budget", 1),
-        ("openrouter", "anthropic/claude-sonnet", "loop_detected", "same_tool_failure", 1),
-        ("openrouter", "anthropic/claude-sonnet", "loop_detected", "web_search_cap", 1),
-        ("openrouter", "anthropic/claude-sonnet", "repeated_tool_call", "identical_call_streak", 1),
-        ("openrouter", "anthropic/claude-sonnet", "repeated_tool_call", "same_tool_failure", 2),
+        ("vendorc", "vendora/vendorb-sonnet", "iteration_cap", "iteration_budget", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "loop_detected", "same_tool_failure", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "loop_detected", "web_search_cap", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "repeated_tool_call", "identical_call_streak", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "repeated_tool_call", "same_tool_failure", 2),
     ])
 
 

@@ -29,7 +29,7 @@ class TestHandleFunctionCall:
     def test_post_tool_call_receives_non_negative_integer_duration_ms(self):
         """Regression: post_tool_call and transform_tool_result hooks must
         receive a non-negative integer ``duration_ms`` kwarg measuring
-        dispatch latency.  Inspired by Claude Code 2.1.119, which added
+        dispatch latency.  Inspired by Vendorb Code 2.1.119, which added
         ``duration_ms`` to its PostToolUse hook inputs.
         """
         with (
@@ -360,25 +360,25 @@ class TestDisabledToolsetsPlatformBundle:
     must not remove core tools from other enabled toolsets."""
 
     def test_disabling_platform_bundle_preserves_core_tools(self):
-        """Disabling hermes-dingtalk should not strip core tools from hermes-telegram."""
+        """Disabling hermes-vendorbc should not strip core tools from hermes-telegram."""
         from tools.schemas import get_tool_definitions
 
         tools_telegram = get_tool_definitions(
             enabled_toolsets=["hermes-telegram"],
             quiet_mode=True,
         )
-        tools_telegram_no_dingtalk = get_tool_definitions(
+        tools_telegram_no_vendorbc = get_tool_definitions(
             enabled_toolsets=["hermes-telegram"],
-            disabled_toolsets=["hermes-dingtalk"],
+            disabled_toolsets=["hermes-vendorbc"],
             quiet_mode=True,
         )
         names_telegram = {t["function"]["name"] for t in tools_telegram}
-        names_no_dingtalk = {t["function"]["name"] for t in tools_telegram_no_dingtalk}
+        names_no_vendorbc = {t["function"]["name"] for t in tools_telegram_no_vendorbc}
 
         # Disabling a *different* platform bundle must not remove any tools
-        assert names_telegram == names_no_dingtalk, (
-            f"Tools lost after disabling hermes-dingtalk: "
-            f"{names_telegram - names_no_dingtalk}"
+        assert names_telegram == names_no_vendorbc, (
+            f"Tools lost after disabling hermes-vendorbc: "
+            f"{names_telegram - names_no_vendorbc}"
         )
 
     def test_disabling_platform_bundle_removes_own_tools(self):
@@ -402,7 +402,7 @@ class TestDisabledToolsetsPlatformBundle:
         listed it as a member and disabled_toolsets is a strict subtraction.
 
         Asserted at the toolset-resolution layer, not get_tool_definitions:
-        web_search's check_fn (Tavily key) filters it from the final schema in
+        web_search's check_fn (Vendorab key) filters it from the final schema in
         CI, so membership is the correct layer to pin the fix."""
         from tools.toolsets import resolve_toolset
 

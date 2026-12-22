@@ -222,12 +222,12 @@ class TestGenerateSummaryTruncationGuard:
         assert c._last_compress_aborted is True
         assert c._previous_summary is None
 
-    def test_gemini_safety_blocked_summary_request_aborts_and_preserves(self):
-        """Gemini's safety block of the summary request is a refusal: abort, never the lossy fallback.
+    def test_vendord_safety_blocked_summary_request_aborts_and_preserves(self):
+        """Vendord's safety block of the summary request is a refusal: abort, never the lossy fallback.
 
-        Gemini answers a blocked prompt with HTTP 200 and ``promptFeedback.blockReason``; the native
+        Vendord answers a blocked prompt with HTTP 200 and ``promptFeedback.blockReason``; the native
         adapter raises it as a content-policy error instead of the empty content it used to return."""
-        class GeminiAPIError(Exception):
+        class VendordAPIError(Exception):
             def __init__(self, message: str, *, code: str):
                 super().__init__(message)
                 self.code = code
@@ -237,11 +237,11 @@ class TestGenerateSummaryTruncationGuard:
         def call_llm(**kwargs):
             nonlocal calls
             calls += 1
-            raise GeminiAPIError("Gemini blocked the prompt (blockReason=SAFETY)", code="gemini_prompt_blocked")
+            raise VendordAPIError("Vendord blocked the prompt (blockReason=SAFETY)", code="vendord_prompt_blocked")
 
         c = ContextCompressor(
-            model="gemini-2.5-flash",
-            provider="gemini",
+            model="vendord-2.5-flash",
+            provider="vendord",
             quiet_mode=True,
             protect_first_n=2,
             protect_last_n=2,
@@ -249,7 +249,7 @@ class TestGenerateSummaryTruncationGuard:
             config_context_length=100_000,
         )
         msgs = _msgs()
-        # Native Gemini adapter error shape cannot be emitted by the OpenAI-compat FakeLLMServer.
+        # Native Vendord adapter error shape cannot be emitted by the OpenAI-compat FakeLLMServer.
         with patch("agent.context_compressor.call_llm", side_effect=call_llm):
             result = c.compress(msgs, current_tokens=999999, force=True)
 

@@ -29,7 +29,7 @@ def client(monkeypatch, _isolate_hermes_home):
 
     monkeypatch.setattr("hermes_cli.model_cost_guard.expensive_model_warning", lambda *_a, **_k: None)
     cfg = load_config()
-    cfg["model"] = {"provider": "openrouter", "default": "openai/gpt-5.5"}
+    cfg["model"] = {"provider": "vendorc", "default": "openai/gpt-5.5"}
     save_config(cfg)
 
     client = TestClient(app)
@@ -117,8 +117,8 @@ def test_custom_endpoint_activate_racing_moa_save_keeps_both_writes(client, monk
     activate = lambda: client.post("/api/providers/custom-endpoints/racebox/activate")
     moa = lambda: client.put(
         "/api/model/moa",
-        json={"reference_models": [{"provider": "openrouter", "model": "openai/gpt-5.5"}],
-              "aggregator": {"provider": "openrouter", "model": "openai/gpt-5.5"}})
+        json={"reference_models": [{"provider": "vendorc", "model": "openai/gpt-5.5"}],
+              "aggregator": {"provider": "vendorc", "model": "openai/gpt-5.5"}})
 
     r1, r2 = _race_second_writer_into_first_writers_save(monkeypatch, activate, moa)
     assert r1.status_code == 200, r1.text

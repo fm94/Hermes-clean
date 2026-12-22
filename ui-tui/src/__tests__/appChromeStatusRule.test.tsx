@@ -243,7 +243,7 @@ describe('StatusRule session count click target', () => {
       cols: 100,
       cwdLabel: '~/repo',
       liveSessionCount: 1,
-      model: 'kimi-k2.6',
+      model: 'vendoraf-k2.6',
       onSessionCountClick: openSwitcher,
       sessionStartedAt: null,
       status: 'ready',

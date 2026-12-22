@@ -11,7 +11,7 @@ These tests cover the guard added to ``interruptible_streaming_api_call``:
 - a successful stream resets the consecutive-stale streak;
 - a stale-stream kill increments the consecutive-stale streak.
 
-The harness mirrors tests/agent/test_anthropic_stream_pool_cleanup.py.
+The harness mirrors tests/agent/test_vendora_stream_pool_cleanup.py.
 """
 
 import threading
@@ -23,25 +23,25 @@ from unittest.mock import MagicMock
 from types import SimpleNamespace
 
 
-def _make_anthropic_agent(**kwargs):
+def _make_vendora_agent(**kwargs):
     from run_agent import AIAgent
 
     defaults = dict(
         api_key="test-key",
         base_url="https://example.com/v1",
-        model="claude-opus-4-7",
+        model="vendorb-opus-4-7",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
     )
     defaults.update(kwargs)
     agent = AIAgent(**defaults)
-    agent.api_mode = "anthropic_messages"
-    agent._anthropic_client = MagicMock()
-    agent._anthropic_api_key = "test-anthropic-key"
-    # #67142: anthropic streams now run on a request-local client; route it to
+    agent.api_mode = "vendora_messages"
+    agent._vendora_client = MagicMock()
+    agent._vendora_api_key = "test-vendora-key"
+    # #67142: vendora streams now run on a request-local client; route it to
     # the test mock so .messages.stream is exercised.
-    agent._create_request_anthropic_client = lambda *a, **k: agent._anthropic_client
+    agent._create_request_vendora_client = lambda *a, **k: agent._vendora_client
     return agent
 
 
@@ -70,7 +70,7 @@ class TestStreamStaleCircuitBreaker:
         )
 
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "2")
-        agent = _make_anthropic_agent()
+        agent = _make_vendora_agent()
         agent._consecutive_stale_streams = 0
 
         assert _record_interrupted_provider_wait(agent, 29.9, response_started=False) is False
@@ -90,14 +90,14 @@ class TestStreamStaleCircuitBreaker:
         immediately without opening a stream or waiting out the stale timeout."""
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "3")
 
-        agent = _make_anthropic_agent()
+        agent = _make_vendora_agent()
         agent._consecutive_stale_streams = 3  # simulate prior wedged turns
 
         # The stream must never be opened on the short-circuit path.
         with pytest.raises(RuntimeError, match="unresponsive"):
             agent._interruptible_streaming_api_call({})
 
-        agent._anthropic_client.messages.stream.assert_not_called()
+        agent._vendora_client.messages.stream.assert_not_called()
         # The streak is NOT reset on the short-circuit so subsequent turns
         # keep failing fast instead of re-attempting forever.
         assert agent._consecutive_stale_streams == 3
@@ -108,9 +108,9 @@ class TestStreamStaleCircuitBreaker:
         streak so a recovered provider resumes normally."""
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "3")
 
-        agent = _make_anthropic_agent()
+        agent = _make_vendora_agent()
         agent._consecutive_stale_streams = 2  # below the giveup=3 threshold
-        agent._anthropic_client.messages.stream.return_value = _good_stream_cm()
+        agent._vendora_client.messages.stream.return_value = _good_stream_cm()
 
         resp = agent._interruptible_streaming_api_call({})
         assert resp is not None
@@ -123,7 +123,7 @@ class TestStreamStaleCircuitBreaker:
         monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.1")
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "50")
 
-        agent = _make_anthropic_agent()
+        agent = _make_vendora_agent()
         agent._consecutive_stale_streams = 0
         unblock = threading.Event()
 
@@ -141,11 +141,11 @@ class TestStreamStaleCircuitBreaker:
             return cm
 
         # Every attempt blocks, trips the stale detector, and fails.
-        agent._anthropic_client.messages.stream.side_effect = _stream_side_effect
+        agent._vendora_client.messages.stream.side_effect = _stream_side_effect
         # #67142: the stale detector now aborts the request-local client's
         # sockets from the poll thread (not close() on the shared client), so
         # unblock on the abort to simulate the socket shutdown waking the read.
-        agent._abort_request_anthropic_client = lambda *a, **k: unblock.set()
+        agent._abort_request_vendora_client = lambda *a, **k: unblock.set()
 
         with pytest.raises(Exception):
             agent._interruptible_streaming_api_call({})
@@ -164,7 +164,7 @@ class TestStreamStaleCircuitBreaker:
         monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", "0.1")
         monkeypatch.setenv("HERMES_STREAM_STALE_GIVEUP", "50")
         monkeypatch.setenv("HERMES_STREAM_RETRIES", "0")
-        agent = _make_anthropic_agent()
+        agent = _make_vendora_agent()
         agent._consecutive_stale_streams = 0
         unblock = threading.Event()
 
@@ -176,9 +176,9 @@ class TestStreamStaleCircuitBreaker:
                 return start(self)
 
             monkeypatch.setattr(h._StreamingCall, "_start_stream_attempt", _late_start)
-            agent._abort_request_anthropic_client = lambda *a, **k: unblock.set()
+            agent._abort_request_vendora_client = lambda *a, **k: unblock.set()
         else:
-            agent._abort_request_anthropic_client = lambda *a, **k: None  # the kill never wakes the read
+            agent._abort_request_vendora_client = lambda *a, **k: None  # the kill never wakes the read
 
         def _blocking_gen():
             unblock.wait(timeout=1.2)
@@ -193,7 +193,7 @@ class TestStreamStaleCircuitBreaker:
             cm.__exit__ = MagicMock(return_value=False)
             return cm
 
-        agent._anthropic_client.messages.stream.side_effect = _stream_side_effect
+        agent._vendora_client.messages.stream.side_effect = _stream_side_effect
         with caplog.at_level("WARNING", logger="agent.chat_completion_helpers"), pytest.raises(Exception):
             agent._interruptible_streaming_api_call({})
 

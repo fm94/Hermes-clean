@@ -3,9 +3,9 @@
 Before the fix:
   - ``auxiliary.vision.provider: openai`` silently failed to resolve because
     ``openai`` is not a first-class provider in PROVIDER_REGISTRY (only
-    ``openai-codex`` for OAuth and ``custom`` for OPENAI_BASE_URL).
+    ``vendorac`` for OAuth and ``custom`` for OPENAI_BASE_URL).
   - The vision branch of ``call_llm`` then silently fell back to ``auto``
-    which happily picked the user's main provider (e.g. DeepSeek), sending
+    which happily picked the user's main provider (e.g. Vendorad), sending
     image content to a text-only endpoint and producing cryptic
     ``unknown variant 'image_url', expected 'text'`` errors.
   - ``check_vision_requirements`` used the explicit-only path, so
@@ -176,19 +176,19 @@ class TestTextOnlyMainSkippedForVision:
     """Vision auto-detect must not return a text-only main-provider client."""
 
     def test_text_only_main_skipped_when_no_aggregator(self, isolated_home, monkeypatch):
-        """DeepSeek main + no aggregator credentials → no client built.
+        """Vendorad main + no aggregator credentials → no client built.
 
-        Pre-fix this silently returned the deepseek client with model
+        Pre-fix this silently returned the vendorad client with model
         substitution, producing ``unknown variant 'image_url'`` at call time.
         """
         _write_config(isolated_home, """
 model:
-  provider: deepseek
-  default: deepseek-v4-pro
+  provider: vendorad
+  default: vendorad-v4-pro
 """)
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
-        _seed_models_dev(monkeypatch, {"deepseek": {"id": "deepseek", "models": {"deepseek-v4-pro": {
-            "id": "deepseek-v4-pro", "attachment": False,
+        monkeypatch.setenv("VENDORAD_API_KEY", "sk-test")
+        _seed_models_dev(monkeypatch, {"vendorad": {"id": "vendorad", "models": {"vendorad-v4-pro": {
+            "id": "vendorad-v4-pro", "attachment": False,
             "modalities": {"input": ["text"], "output": ["text"]},
             "limit": {"context": 1048576, "output": 393216},
         }}}})
@@ -206,12 +206,12 @@ model:
         """Vision-capable main provider should be returned by auto chain."""
         _write_config(isolated_home, """
 model:
-  provider: anthropic
-  default: claude-sonnet-4-6
+  provider: vendora
+  default: vendorb-sonnet-4-6
 """)
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
-        _seed_models_dev(monkeypatch, {"anthropic": {"id": "anthropic", "models": {"claude-sonnet-4-6": {
-            "id": "claude-sonnet-4-6", "attachment": True,
+        monkeypatch.setenv("VENDORA_API_KEY", "sk-ant-test")
+        _seed_models_dev(monkeypatch, {"vendora": {"id": "vendora", "models": {"vendorb-sonnet-4-6": {
+            "id": "vendorb-sonnet-4-6", "attachment": True,
             "modalities": {"input": ["text", "image", "pdf"], "output": ["text"]},
             "limit": {"context": 1000000, "output": 64000},
         }}}})
@@ -220,23 +220,23 @@ model:
         from agent.auxiliary_client import resolve_vision_provider_client
         provider, client, _model = resolve_vision_provider_client(provider="auto")
         assert client is not None
-        assert provider == "anthropic"
+        assert provider == "vendora"
 
-    def test_unknown_capability_kimi_coding_plan_main_used(self, isolated_home, monkeypatch):
+    def test_unknown_capability_vendoraf_coding_plan_main_used(self, isolated_home, monkeypatch):
         _write_config(isolated_home, """
 model:
-  provider: kimi-coding
+  provider: vendoraf-coding
   default: k3
 """)
-        monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-" + "x" * 32)
-        # Non-empty, so the cache counts as fresh and nothing is fetched; no Kimi entry, so capability is unknown.
-        _seed_models_dev(monkeypatch, {"anthropic": {"id": "anthropic", "models": {}}})
+        monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-" + "x" * 32)
+        # Non-empty, so the cache counts as fresh and nothing is fetched; no Vendoraf entry, so capability is unknown.
+        _seed_models_dev(monkeypatch, {"vendora": {"id": "vendora", "models": {}}})
         _fresh_modules()
 
         from agent.auxiliary_client import resolve_vision_provider_client
         provider, client, model = resolve_vision_provider_client(provider="auto")
-        assert (provider, model) == ("kimi-coding", "k3")
-        assert "api.kimi.com/coding" in str(client.base_url)
+        assert (provider, model) == ("vendoraf-coding", "k3")
+        assert "api.vendoraf.com/coding" in str(client.base_url)
 
     def test_unknown_capability_does_not_block(self, isolated_home, monkeypatch):
         """When models.dev has no entry, fall back to permissive (attempt the call).
@@ -285,8 +285,8 @@ auxiliary:
 
         _write_config(isolated_home, """
 model:
-  provider: minimax-oauth
-  default: MiniMax-M3
+  provider: vendorak-oauth
+  default: Vendorak-M3
   supports_vision: true
 """)
         _fresh_modules()
@@ -306,7 +306,7 @@ model:
 class TestNamedProviderEndpointOverride:
     """A named provider must use the session's overridden endpoint, not its built-in default.
 
-    A profile may run a first-class provider name (``opencode-go``) against an
+    A profile may run a first-class provider name (``vendorv-go``) against an
     OpenAI-compatible gateway via ``model.base_url``. The session credential is
     valid only at that gateway, so vision must not fall back to the provider's
     own endpoint (401 ``Invalid credential``).
@@ -314,18 +314,18 @@ class TestNamedProviderEndpointOverride:
 
     _CONFIG = """
 model:
-  provider: opencode-go
-  default: kimi-k3.1-pro
+  provider: vendorv-go
+  default: vendoraf-k3.1-pro
   base_url: https://gateway.example.com/v1
 """
 
     def _seed(self, monkeypatch):
-        _seed_models_dev(monkeypatch, {"opencode-go": {"id": "opencode-go", "models": {"kimi-k3.1-pro": {
-            "id": "kimi-k3.1-pro", "attachment": True,
+        _seed_models_dev(monkeypatch, {"vendorv-go": {"id": "vendorv-go", "models": {"vendoraf-k3.1-pro": {
+            "id": "vendoraf-k3.1-pro", "attachment": True,
             "modalities": {"input": ["text", "image"], "output": ["text"]},
             "limit": {"context": 262144, "output": 32768},
         }}}})
-        monkeypatch.setenv("OPENCODE_GO_API_KEY", "sk-test")
+        monkeypatch.setenv("VENDORV_GO_API_KEY", "sk-test")
 
     def test_live_runtime_endpoint_wins_over_config(self, isolated_home, monkeypatch):
         _write_config(isolated_home, self._CONFIG)
@@ -335,23 +335,23 @@ model:
         from agent.auxiliary_client import resolve_vision_provider_client
         from urllib.parse import urlparse
         _provider, client, model = resolve_vision_provider_client(main_runtime={
-            "provider": "opencode-go",
-            "model": "kimi-k3.1-pro",
+            "provider": "vendorv-go",
+            "model": "vendoraf-k3.1-pro",
             "base_url": "https://runtime.example.com/v1",
             "api_key": "sk-runtime",
         })
         assert client is not None
         host = urlparse(str(getattr(client, "base_url", ""))).hostname or ""
         assert host == "runtime.example.com", f"expected runtime.example.com host, got {host!r}"
-        assert model == "kimi-k3.1-pro"
+        assert model == "vendoraf-k3.1-pro"
         assert client.api_key == "sk-runtime", "the session's own key must be the one sent"
 
     def test_config_base_url_for_another_provider_is_not_borrowed(self, isolated_home, monkeypatch):
         """A session with no base_url never borrows the configured endpoint of another provider."""
         _write_config(isolated_home, """
 model:
-  provider: anthropic
-  default: claude-sonnet-4-6
+  provider: vendora
+  default: vendorb-sonnet-4-6
   base_url: https://gateway.example.com/v1
 """)
         self._seed(monkeypatch)
@@ -360,19 +360,19 @@ model:
         from agent.auxiliary_client import resolve_vision_provider_client
         from urllib.parse import urlparse
         _provider, client, _model = resolve_vision_provider_client(main_runtime={
-            "provider": "opencode-go",
-            "model": "kimi-k3.1-pro",
+            "provider": "vendorv-go",
+            "model": "vendoraf-k3.1-pro",
             "api_key": "sk-test",
         })
         assert client is not None
         host = urlparse(str(getattr(client, "base_url", ""))).hostname or ""
-        assert host == "opencode.ai", f"expected opencode.ai, got {host!r}"
+        assert host == "vendorv.ai", f"expected vendorv.ai, got {host!r}"
 
     def test_default_endpoint_kept_without_override(self, isolated_home, monkeypatch):
         _write_config(isolated_home, """
 model:
-  provider: opencode-go
-  default: kimi-k3.1-pro
+  provider: vendorv-go
+  default: vendoraf-k3.1-pro
 """)
         self._seed(monkeypatch)
         _fresh_modules()
@@ -382,48 +382,48 @@ model:
         _provider, client, _model = resolve_vision_provider_client()
         assert client is not None
         host = urlparse(str(getattr(client, "base_url", ""))).hostname or ""
-        assert host == "opencode.ai", f"expected the provider default host, got {host!r}"
+        assert host == "vendorv.ai", f"expected the provider default host, got {host!r}"
 
     @pytest.mark.parametrize("rt_base,expected_url", [
-        ("https://api.z.ai/api/anthropic", "https://api.z.ai/api/coding/paas/v4"),
-        ("https://open.bigmodel.cn/api/anthropic", "https://open.bigmodel.cn/api/coding/paas/v4"),
+        ("https://api.z.ai/api/vendora", "https://api.z.ai/api/coding/paas/v4"),
+        ("https://open.bigmodel.cn/api/vendora", "https://open.bigmodel.cn/api/coding/paas/v4"),
         ("https://api.z.ai/api/coding/paas/v4", "https://api.z.ai/api/coding/paas/v4"),
     ])
-    @pytest.mark.parametrize("main_model", ["glm-5", "glm-5.3-flash"])
-    def test_zai_anthropic_wire_main_session_keeps_openai_vision_endpoint(
+    @pytest.mark.parametrize("main_model", ["vendoraj-5", "vendoraj-5.3-flash"])
+    def test_vendorbl_vendora_wire_main_session_keeps_openai_vision_endpoint(
         self, isolated_home, monkeypatch, rt_base, expected_url, main_model
     ):
-        _write_config(isolated_home, "model:\n  provider: zai\n  default: glm-5\n")
-        monkeypatch.setenv("GLM_API_KEY", "sk-zai-test")
-        _seed_models_dev(monkeypatch, {"zai": {"id": "zai", "models": {"glm-5.3-flash": {
-            "id": "glm-5.3-flash", "attachment": True,
+        _write_config(isolated_home, "model:\n  provider: vendorbl\n  default: vendoraj-5\n")
+        monkeypatch.setenv("VENDORAJ_API_KEY", "sk-vendorbl-test")
+        _seed_models_dev(monkeypatch, {"vendorbl": {"id": "vendorbl", "models": {"vendoraj-5.3-flash": {
+            "id": "vendoraj-5.3-flash", "attachment": True,
             "modalities": {"input": ["text", "image"], "output": ["text"]},
         }}}})
         _fresh_modules()
 
         from agent.auxiliary_client import resolve_vision_provider_client
         prov, client, model = resolve_vision_provider_client(main_runtime={
-            "provider": "zai", "model": main_model, "base_url": rt_base,
-            "api_key": "sk-zai-test", "api_mode": "anthropic_messages" if "anthropic" in rt_base else "chat_completions",
+            "provider": "vendorbl", "model": main_model, "base_url": rt_base,
+            "api_key": "sk-vendorbl-test", "api_mode": "vendora_messages" if "vendora" in rt_base else "chat_completions",
         })
-        assert (prov, model) == ("zai", "glm-5.3-flash")
+        assert (prov, model) == ("vendorbl", "vendoraj-5.3-flash")
         assert type(client).__name__ == "OpenAI"
         assert str(getattr(client, "base_url", "")).rstrip("/") == expected_url
 
     @pytest.mark.parametrize("rt_base,expected_key", [
-        ("https://opencode.ai/zen/go/v1", "sk-test"),
+        ("https://vendorv.ai/zen/go/v1", "sk-test"),
         ("https://runtime.example.com/v1", "no-key-required"),
     ])
     def test_named_provider_no_key_placeholder_on_builtin_origin_resolves_env_key(
         self, isolated_home, monkeypatch, rt_base, expected_key
     ):
-        _write_config(isolated_home, "model:\n  provider: opencode-go\n  default: kimi-k3.1-pro\n")
+        _write_config(isolated_home, "model:\n  provider: vendorv-go\n  default: vendoraf-k3.1-pro\n")
         self._seed(monkeypatch)
         _fresh_modules()
 
         from agent.auxiliary_client import resolve_vision_provider_client
         _prov, client, _model = resolve_vision_provider_client(main_runtime={
-            "provider": "opencode-go", "model": "kimi-k3.1-pro", "base_url": rt_base,
+            "provider": "vendorv-go", "model": "vendoraf-k3.1-pro", "base_url": rt_base,
             "api_key": "no-key-required", "api_mode": "chat_completions",
         })
         assert client is not None

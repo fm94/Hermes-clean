@@ -156,7 +156,7 @@ class PluginCatalogEntry:
     screenshots: list[str] = field(default_factory=list)  # GitHub-hosted https URLs; gallery on /marketplace/<name>
     readme: bool = False         # the Marketplace renders the README from the pinned commit on the entry's page
     platforms: list[str] = field(default_factory=list)  # empty = all OSes
-    title: str = ""              # human name ("NVIDIA App"); empty = derived from ``name``
+    title: str = ""              # human name ("VENDORQ App"); empty = derived from ``name``
     onboarding: bool = False     # curated: offered on the desktop onboarding card
     default: bool = False        # installed and enabled once in every home (official/verified only); a
     #                              ``default: ">=X"`` spec is resolved against the running Hermes here

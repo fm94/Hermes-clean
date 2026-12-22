@@ -40,14 +40,14 @@ def local_gateway(monkeypatch):
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}"
     monkeypatch.setenv("TOOL_GATEWAY_USER_TOKEN", "test-nous-token")
-    monkeypatch.setenv("PERPLEXITY_GATEWAY_URL", base + "/perplexity")
-    monkeypatch.setenv("FIRECRAWL_GATEWAY_URL", base)
-    monkeypatch.setenv("PERPLEXITY_BASE_URL", base + "/direct")
+    monkeypatch.setenv("VENDORJ_GATEWAY_URL", base + "/vendorj")
+    monkeypatch.setenv("VENDORAA_GATEWAY_URL", base)
+    monkeypatch.setenv("VENDORJ_BASE_URL", base + "/direct")
     # Only entitlement is stubbed: route and credential resolution remain real.
     monkeypatch.setattr(managed_tool_gateway, "managed_nous_tools_enabled", lambda **kw: True)
 
-    # CI omits the firecrawl extra; stand in for the SDK, still over real HTTP.
-    class FirecrawlSDK:
+    # CI omits the vendoraa extra; stand in for the SDK, still over real HTTP.
+    class VendoraaSDK:
         def __init__(self, api_key, api_url):
             self.api_key, self.api_url = api_key, api_url
 
@@ -58,8 +58,8 @@ def local_gateway(monkeypatch):
             )
             return response.json()
 
-    monkeypatch.setattr("plugins.web.firecrawl.provider.Firecrawl", FirecrawlSDK)
-    monkeypatch.setattr("tools.web_tools._firecrawl_client", None, raising=False)
+    monkeypatch.setattr("plugins.web.vendoraa.provider.Vendoraa", VendoraaSDK)
+    monkeypatch.setattr("tools.web_tools._vendoraa_client", None, raising=False)
     try:
         yield requests
     finally:
@@ -71,15 +71,15 @@ def local_gateway(monkeypatch):
 @pytest.mark.parametrize(
     "selection,direct_key,expected_paths",
     [
-        ({"backend": "nous"}, False, ["/perplexity/search", "/v2/search"]),
+        ({"backend": "nous"}, False, ["/vendorj/search", "/v2/search"]),
         ({"backend": "nous"}, True, ["/direct/search"]),
-        ({"backend": "nous", "search_backend": "perplexity"}, True, ["/direct/search"]),
-        ({"search_backend": "perplexity"}, False, []),
-        ({"backend": "nous", "search_backend": "perplexity"}, False, []),
-        ({"backend": "perplexity"}, False, []),
-        ({"backend": "firecrawl", "search_backend": "perplexity"}, False, []),
-        ({}, False, ["/perplexity/search", "/v2/search"]),
-        ({"extract_backend": "exa"}, False, ["/perplexity/search", "/v2/search"]),
+        ({"backend": "nous", "search_backend": "vendorj"}, True, ["/direct/search"]),
+        ({"search_backend": "vendorj"}, False, []),
+        ({"backend": "nous", "search_backend": "vendorj"}, False, []),
+        ({"backend": "vendorj"}, False, []),
+        ({"backend": "vendoraa", "search_backend": "vendorj"}, False, []),
+        ({}, False, ["/vendorj/search", "/v2/search"]),
+        ({"extract_backend": "exa"}, False, ["/vendorj/search", "/v2/search"]),
     ],
 )
 def test_only_managed_search_may_use_billed_fallback(
@@ -94,9 +94,9 @@ def test_only_managed_search_may_use_billed_fallback(
         "web": {**selection, "keyless_rescue": False, "cache_enabled": True},
     })
     if direct_key:
-        monkeypatch.setenv("PERPLEXITY_API_KEY", "test-direct-key")
+        monkeypatch.setenv("VENDORJ_API_KEY", "test-direct-key")
     else:
-        monkeypatch.delenv("PERPLEXITY_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORJ_API_KEY", raising=False)
     register_all_web_providers()
     expected = [
         (path, "Bearer test-direct-key" if path == "/direct/search" else "Bearer test-nous-token")
@@ -104,16 +104,16 @@ def test_only_managed_search_may_use_billed_fallback(
     ]
     for attempt in (1, 2):
         result = json.loads(web_tools.web_search_tool("local fixture", limit=3))
-        # A fallback must not be cached: the identical query retries Perplexity.
+        # A fallback must not be cached: the identical query retries Vendorj.
         assert [(path, headers["Authorization"]) for path, headers, _ in local_gateway] == expected * attempt
         assert result["success"] == bool(expected_paths and expected_paths[-1] == "/v2/search")
         if result["success"]:
             assert result["data"]["fallback_from"] == "managed_primary"
             assert "local test outage" in result["data"]["backend_error"]
-            assert web_tools._get_extract_backend() == selection.get("extract_backend", "firecrawl")
+            assert web_tools._get_extract_backend() == selection.get("extract_backend", "vendoraa")
     for path, headers, body in local_gateway:
         if path != "/v2/search":
-            managed = path == "/perplexity/search"
+            managed = path == "/vendorj/search"
             assert body.get("search_type") == ("fast" if managed else None)
             assert body["search_context_size"] == "low"
             assert headers.get("X-Pplx-Integration") == (None if managed else "hermes-agent")
@@ -126,14 +126,14 @@ def test_managed_search_without_identity_names_the_gateway(monkeypatch, tmp_path
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     atomic_config_write(tmp_path / "config.yaml", {"web": {"backend": "nous", "keyless_rescue": False}})
-    monkeypatch.delenv("PERPLEXITY_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORJ_API_KEY", raising=False)
     monkeypatch.delenv("TOOL_GATEWAY_USER_TOKEN", raising=False)
     monkeypatch.setattr(managed_tool_gateway, "managed_nous_tools_enabled", lambda **kw: False)
     register_all_web_providers()
 
     error = json.loads(web_tools.web_search_tool("local fixture", limit=3))["error"]
     assert "no usable Nous identity" in error and "hermes tools" in error
-    assert "PERPLEXITY_API_KEY" not in error
+    assert "VENDORJ_API_KEY" not in error
     assert local_gateway == []
 
 
@@ -144,10 +144,10 @@ def test_unentitled_managed_search_gets_fast_search_but_no_billed_fallback(monke
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     atomic_config_write(tmp_path / "config.yaml", {"web": {"backend": "nous", "keyless_rescue": False}})
-    monkeypatch.delenv("PERPLEXITY_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORJ_API_KEY", raising=False)
     monkeypatch.setattr(managed_tool_gateway, "managed_nous_tools_enabled", lambda **kw: False)
     register_all_web_providers()
 
-    # The fixture 503s the Perplexity route; an entitled caller would then be served by /v2/search.
+    # The fixture 503s the Vendorj route; an entitled caller would then be served by /v2/search.
     assert json.loads(web_tools.web_search_tool("local fixture", limit=3))["success"] is False
-    assert [(path, body.get("search_type")) for path, _, body in local_gateway] == [("/perplexity/search", "fast")]
+    assert [(path, body.get("search_type")) for path, _, body in local_gateway] == [("/vendorj/search", "fast")]

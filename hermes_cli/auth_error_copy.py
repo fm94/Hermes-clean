@@ -143,11 +143,11 @@ def unknown_provider_hint(provider_name: str) -> str:
     from hermes_cli.left_core_migration import provider_install_hint
     if moved := provider_install_hint(provider_name):
         return moved
-    if str(provider_name or "").strip().lower() in {"opencode-free", "free", "opencode_free"}:
-        return ("OpenCode discontinued anonymous free-tier access outside its own client "
-                "(relay 403s FreeTierError), so the keyless 'opencode-free' provider was removed. "
-                "Switch to 'opencode-zen' (pay-as-you-go, OPENCODE_ZEN_API_KEY) or 'opencode-go' "
-                "($10/mo subscription, OPENCODE_GO_API_KEY) via 'hermes model'.")
+    if str(provider_name or "").strip().lower() in {"vendorv-free", "free", "vendorv_free"}:
+        return ("Vendorv discontinued anonymous free-tier access outside its own client "
+                "(relay 403s FreeTierError), so the keyless 'vendorv-free' provider was removed. "
+                "Switch to 'vendorv-zen' (pay-as-you-go, VENDORV_ZEN_API_KEY) or 'vendorv-go' "
+                "($10/mo subscription, VENDORV_GO_API_KEY) via 'hermes model'.")
     try:
         from hermes_cli.config import validate_config_structure
         issues = validate_config_structure()

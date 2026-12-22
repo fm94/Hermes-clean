@@ -27,7 +27,7 @@ def test_scoped_tool_credential_gates_ignore_default_profile_environ(monkeypatch
     from tools import browser_use_cli, tool_backend_helpers
     from tools.builtin.files import extract as read_extract
 
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-default")
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-default")
     monkeypatch.setenv("MODAL_TOKEN_ID", "id-default")
     monkeypatch.setenv("MODAL_TOKEN_SECRET", "secret-default")
     monkeypatch.setenv("BROWSER_USE_API_KEY", "bu-default")

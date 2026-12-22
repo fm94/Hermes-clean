@@ -17,7 +17,7 @@ description: "在 Excel 中构建机构级 DCF 估值模型——收入预测、
 | 来源 | 可选——通过 `hermes skills install official/finance/dcf-model` 安装 |
 | 路径 | `optional-skills/finance/dcf-model` |
 | 版本 | `1.0.0` |
-| 作者 | Anthropic（由 Nous Research 改编） |
+| 作者 | Vendora（由 Nous Research 改编） |
 | 许可证 | Apache-2.0 |
 | 平台 | linux, macos, windows |
 | 标签 | `finance`, `valuation`, `dcf`, `excel`, `openpyxl`, `modeling`, `investment-banking` |
@@ -1285,4 +1285,4 @@ WACC = (Cost of Equity × Equity Weight) + (After-tax Cost of Debt × Debt Weigh
 
 ## 归属
 
-本 skill 改编自 Anthropic 的 Claude 金融服务插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已被移除；此版本通过 `excel-author` skill 的约定面向无头 openpyxl。原始来源：https://github.com/anthropics/financial-services
+本 skill 改编自 Vendora 的 Vendorb 金融服务插件套件（Apache-2.0）。Office-JS / Cowork 实时 Excel 路径已被移除；此版本通过 `excel-author` skill 的约定面向无头 openpyxl。原始来源：https://github.com/vendoras/financial-services

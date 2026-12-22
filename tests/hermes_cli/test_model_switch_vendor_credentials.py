@@ -1,7 +1,7 @@
 """Regression tests for bare vendor model selection with aggregators.
 
-Issue #56465: ``/model mimo-v2.5`` should not switch from an authenticated
-aggregator to direct Xiaomi when Xiaomi credentials are missing.
+Issue #56465: ``/model vendoram-v2.5`` should not switch from an authenticated
+aggregator to direct Vendorax when Vendorax credentials are missing.
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ _ACCEPTED = {
 }
 
 
-def _runtime_resolver_without_xiaomi(**kwargs):
+def _runtime_resolver_without_vendorax(**kwargs):
     requested = kwargs.get("requested")
-    if requested == "xiaomi":
-        raise RuntimeError("XIAOMI_API_KEY is not configured")
+    if requested == "vendorax":
+        raise RuntimeError("VENDORAX_API_KEY is not configured")
     return {
         "api_key": f"{requested}-token",
         "base_url": f"https://{requested}.example/v1",
@@ -30,7 +30,7 @@ def _runtime_resolver_without_xiaomi(**kwargs):
     }
 
 
-def _runtime_resolver_with_xiaomi(**kwargs):
+def _runtime_resolver_with_vendorax(**kwargs):
     requested = kwargs.get("requested")
     return {
         "api_key": f"{requested}-token",
@@ -44,14 +44,14 @@ def _run_switch(
     raw_input: str,
     current_provider: str,
     explicit_provider: str = "",
-    runtime_resolver=_runtime_resolver_without_xiaomi,
+    runtime_resolver=_runtime_resolver_without_vendorax,
     catalog: list[str] | None = None,
 ):
     # The real detection ladder: its provider_has_credentials gate decides whether to leave the aggregator.
     import os
-    env = {k: v for k, v in os.environ.items() if k != "XIAOMI_API_KEY"}
-    if runtime_resolver is _runtime_resolver_with_xiaomi:
-        env["XIAOMI_API_KEY"] = "xiaomi-token"
+    env = {k: v for k, v in os.environ.items() if k != "VENDORAX_API_KEY"}
+    if runtime_resolver is _runtime_resolver_with_vendorax:
+        env["VENDORAX_API_KEY"] = "vendorax-token"
     with patch.dict(os.environ, env, clear=True), \
          patch("hermes_cli.model_switch.list_provider_models", return_value=catalog or []), \
          patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=runtime_resolver), \
@@ -67,58 +67,58 @@ def _run_switch(
         )
 
 
-def test_bare_mimo_stays_on_nous_when_xiaomi_credentials_missing():
-    result = _run_switch(raw_input="mimo-v2.5", current_provider="nous")
+def test_bare_vendoram_stays_on_nous_when_vendorax_credentials_missing():
+    result = _run_switch(raw_input="vendoram-v2.5", current_provider="nous")
 
     assert result.success is True, result.error_message
     assert result.target_provider == "nous"
-    assert result.new_model == "xiaomi/mimo-v2.5"
+    assert result.new_model == "vendorax/vendoram-v2.5"
     assert result.api_key == "nous-token"
 
 
-def test_bare_mimo_stays_on_openrouter_when_xiaomi_credentials_missing():
-    result = _run_switch(raw_input="mimo-v2.5", current_provider="openrouter")
+def test_bare_vendoram_stays_on_vendorc_when_vendorax_credentials_missing():
+    result = _run_switch(raw_input="vendoram-v2.5", current_provider="vendorc")
 
     assert result.success is True, result.error_message
-    assert result.target_provider == "openrouter"
-    assert result.new_model == "xiaomi/mimo-v2.5"
-    assert result.api_key == "openrouter-token"
+    assert result.target_provider == "vendorc"
+    assert result.new_model == "vendorax/vendoram-v2.5"
+    assert result.api_key == "vendorc-token"
 
 
-def test_explicit_xiaomi_still_reports_missing_credentials():
+def test_explicit_vendorax_still_reports_missing_credentials():
     result = _run_switch(
-        raw_input="mimo-v2.5",
+        raw_input="vendoram-v2.5",
         current_provider="nous",
-        explicit_provider="xiaomi",
+        explicit_provider="vendorax",
     )
 
     assert result.success is False
-    assert result.target_provider == "xiaomi"
-    assert "hermes auth add xiaomi" in result.error_message
-    assert "XIAOMI_API_KEY is not configured" in result.error_message
+    assert result.target_provider == "vendorax"
+    assert "hermes auth add vendorax" in result.error_message
+    assert "VENDORAX_API_KEY is not configured" in result.error_message
 
 
-def test_bare_mimo_uses_xiaomi_when_credentials_available():
+def test_bare_vendoram_uses_vendorax_when_credentials_available():
     result = _run_switch(
-        raw_input="mimo-v2.5",
+        raw_input="vendoram-v2.5",
         current_provider="nous",
-        runtime_resolver=_runtime_resolver_with_xiaomi,
+        runtime_resolver=_runtime_resolver_with_vendorax,
     )
 
     assert result.success is True, result.error_message
-    assert result.target_provider == "xiaomi"
-    assert result.new_model == "mimo-v2.5"
-    assert result.api_key == "xiaomi-token"
+    assert result.target_provider == "vendorax"
+    assert result.new_model == "vendoram-v2.5"
+    assert result.api_key == "vendorax-token"
 
 
-def test_mimo_alias_still_uses_aggregator_catalog_match():
+def test_vendoram_alias_still_uses_aggregator_catalog_match():
     result = _run_switch(
-        raw_input="mimo",
-        current_provider="openrouter",
-        catalog=["xiaomi/mimo-v2.5-pro"],
+        raw_input="vendoram",
+        current_provider="vendorc",
+        catalog=["vendorax/vendoram-v2.5-pro"],
     )
 
     assert result.success is True, result.error_message
-    assert result.target_provider == "openrouter"
-    assert result.new_model == "xiaomi/mimo-v2.5-pro"
-    assert result.resolved_via_alias == "mimo"
+    assert result.target_provider == "vendorc"
+    assert result.new_model == "vendorax/vendoram-v2.5-pro"
+    assert result.resolved_via_alias == "vendoram"

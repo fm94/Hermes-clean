@@ -1,6 +1,6 @@
 """``check_tts_requirements`` is the ``text_to_speech`` tool's ``check_fn``: a PASSIVE probe.
 
-Regression: the edge / elevenlabs / mistral entries called the SDK importers, and those install
+Regression: the edge / vendorz / vendorg entries called the SDK importers, and those install
 their pm extra on import — so a tool listing (every turn, and on boot) could start a full
 dependency rebuild under the install lock. A provider whose SDK installs at first use still has
 to read as READY here, or the tool disappears from the schema for exactly the users the install
@@ -70,8 +70,8 @@ def test_missing_sdk_reports_unavailable_when_install_cannot_help(monkeypatch, i
 
 
 def test_second_provider_needs_its_own_credential_before_first_use_counts(monkeypatch, installs):
-    """An install cannot conjure a key: elevenlabs without ELEVENLABS_API_KEY stays unavailable."""
-    monkeypatch.setattr(tts_tool, "_load_tts_config", lambda: {"provider": "elevenlabs"})
+    """An install cannot conjure a key: vendorz without VENDORZ_API_KEY stays unavailable."""
+    monkeypatch.setattr(tts_tool, "_load_tts_config", lambda: {"provider": "vendorz"})
     monkeypatch.setattr(tts_tool, "_resolve_command_provider_config", lambda *a, **k: None)
     _no_extra(monkeypatch)
     monkeypatch.setattr(tts_tool, "_resolve_provider_key", lambda *a, **k: "")

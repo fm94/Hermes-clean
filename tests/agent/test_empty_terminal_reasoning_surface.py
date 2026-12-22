@@ -106,7 +106,7 @@ def _private_reasoning_only_response():
             finish_reason="stop",
         )],
         usage=None,
-        model="deepseek/deepseek-v4.1",
+        model="vendorad/vendorad-v4.1",
     )
 
 
@@ -182,8 +182,8 @@ def test_length_cut_reasoning_is_not_promoted(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("provider, base_url, model, final, calls", [
-    ("openrouter", "https://openrouter.ai/api/v1", "deepseek/deepseek-v4.1", "the visible answer", 2),
-    ("vllm", "http://127.0.0.1:8000/v1", "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    ("vendorc", "https://vendorc.ai/api/v1", "vendorad/vendorad-v4.1", "the visible answer", 2),
+    ("vllm", "http://127.0.0.1:8000/v1", "vendorq/VENDORQ-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
      "private thoughts that must not be shown", 1),
     (("custom", "custom:acme"), "https://llm.example.com/v1", "acme/reasoner", "private thoughts that must not be shown", 1),
     ("custom", "https://llm.example.com/v1", "acme/after-model-switch", "private thoughts that must not be shown", 1),
@@ -229,8 +229,8 @@ def test_reasoning_promotion_requires_a_trusted_route(tmp_path, monkeypatch, pro
 def test_private_reasoning_is_not_echoed_when_recovery_exhausts(tmp_path, monkeypatch):
     """Exhausted recovery returns the empty sentinel without exposing a private preview."""
     agent = _build_agent(tmp_path, monkeypatch)
-    agent.provider = "openrouter"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.base_url = "https://vendorc.ai/api/v1"
     monkeypatch.setattr(agent, "_interruptible_api_call", lambda api_kwargs: _private_reasoning_only_response())
 
     result = agent.run_conversation("hello?")

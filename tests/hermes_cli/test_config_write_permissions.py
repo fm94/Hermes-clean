@@ -8,7 +8,7 @@ import pytest
 import hermes_constants
 from hermes_cli.config import atomic_config_replace, atomic_config_write
 from hermes_cli.config_backend import write_config_key
-from hermes_cli.xai_retirement import apply_migration, find_retired_xai_refs
+from hermes_cli.vendorf_retirement import apply_migration, find_retired_vendorf_refs
 
 pytestmark = pytest.mark.platforms("posix")  # POSIX permission bits
 
@@ -67,11 +67,11 @@ def test_managed_install_mode_is_left_alone(config_path, monkeypatch):
     assert _mode(config_path) == 0o644
 
 
-def test_xai_migration_drops_world_access(config_path):
-    config_path.write_text("principal:\n  provider: xai\n  model: grok-code-fast-1\n", encoding="utf-8")
+def test_vendorf_migration_drops_world_access(config_path):
+    config_path.write_text("principal:\n  provider: vendorf\n  model: vendore-code-fast-1\n", encoding="utf-8")
     os.chmod(config_path, 0o666)
     from hermes_cli.config import read_user_config_raw
-    issues = find_retired_xai_refs(read_user_config_raw(config_path))
+    issues = find_retired_vendorf_refs(read_user_config_raw(config_path))
     assert issues
 
     result = apply_migration(config_path, issues, backup=False)

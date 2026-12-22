@@ -76,7 +76,7 @@ def test_field_rejection_still_strips_instead_of_stepping_up():
     assert not auxiliary_reasoning_floor._FLOORED_ROUTES
 
 
-# Live body from the firstVDS qwencloud route (Alibaba token-plan, deepseek-v4.1-flash, 2026-09-21):
+# Live body from the firstVDS vendoragcloud route (Vendorap token-plan, vendorad-v4.1-flash, 2026-09-21):
 # a closed level set that starts at ``minimal``, so the thinking-off encoding ``none`` is refused by
 # value rather than by field name.
 _TOKENPLAN_400 = (
@@ -97,10 +97,10 @@ def test_tokenplan_level_rejection_is_a_reasoning_rejection_not_a_field_rejectio
 
 
 def test_tokenplan_level_rejection_steps_up_to_the_floor_and_remembers_the_route():
-    """Alibaba token-plan (qwencloud) on deepseek-v4.1-flash: ``none`` → 400 → retry at ``low`` → ok,
+    """Vendorap token-plan (vendoragcloud) on vendorad-v4.1-flash: ``none`` → 400 → retry at ``low`` → ok,
     and the next thinking-off aux call on that route starts at the floor."""
     client = MagicMock()
-    client.base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+    client.base_url = "https://token-plan.ap-southeast-1.maas.vendoravcs.com/compatible-mode/v1"
     client.chat.completions.create.side_effect = [
         RuntimeError(_TOKENPLAN_400), {"ok": True}, {"ok": True},
     ]

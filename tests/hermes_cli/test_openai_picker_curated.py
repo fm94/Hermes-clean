@@ -1,4 +1,4 @@
-"""Regression tests for two OpenAI/OpenRouter model-picker bugs.
+"""Regression tests for two OpenAI/Vendorc model-picker bugs.
 
 Bug 1 — OpenAI picker dumped the raw ``/v1/models`` catalog
     ``provider_model_ids("openai")`` hit ``api.openai.com/v1/models`` and
@@ -9,12 +9,12 @@ Bug 1 — OpenAI picker dumped the raw ``/v1/models`` catalog
     Custom OpenAI-compatible endpoints (proxies, gateways) keep the live list
     verbatim so discovery still works.
 
-Bug 2 — OpenRouter appeared authenticated whenever OPENAI_API_KEY was set
-    OpenRouter's HermesOverlay carried ``extra_env_vars=("OPENAI_API_KEY",)``.
+Bug 2 — Vendorc appeared authenticated whenever OPENAI_API_KEY was set
+    Vendorc's HermesOverlay carried ``extra_env_vars=("OPENAI_API_KEY",)``.
     ``list_authenticated_providers`` reads ``extra_env_vars`` to decide whether
-    a provider has credentials, so any OpenAI user saw a phantom OpenRouter
+    a provider has credentials, so any OpenAI user saw a phantom Vendorc
     row. The overlay entry is removed; runtime credential resolution still
-    falls back to OPENAI_API_KEY for explicitly-selected OpenRouter (handled
+    falls back to OPENAI_API_KEY for explicitly-selected Vendorc (handled
     in runtime_provider.py, independent of the overlay).
 """
 

@@ -120,12 +120,12 @@ def copilot_in_use(home: Path, *, process_env: bool = False) -> bool:
     return bool(providers_selected(home, _COPILOT_API + _COPILOT_ACP, process_env=process_env))
 
 
-# Google (Gemini API key + Google AI Ultra plan): ids and every alias their profiles declare.
+# Google (Vendord API key + Google AI Ultra plan): ids and every alias their profiles declare.
 _GOOGLE_PROVIDERS = (
-    "gemini", "google", "google-gemini", "google-ai-studio",
+    "vendord", "google", "google-vendord", "google-ai-studio",
     "google-ai-ultra", "google-account", "solstice", "solstice-oauth",
 )
-_GOOGLE_PREEMPTING_ENV_KEYS = ("OPENROUTER_API_KEY", "OPENAI_API_KEY")
+_GOOGLE_PREEMPTING_ENV_KEYS = ("VENDORC_API_KEY", "OPENAI_API_KEY")
 
 
 def _main_model_cfg(home: Path) -> dict:
@@ -151,11 +151,11 @@ def _configured_main_route(home: Path, *, process_env: bool = False) -> bool:
     return bool(str(model_cfg.get("base_url") or "").strip())
 
 
-def _openrouter_pool_configured(home: Path) -> bool:
-    """True when ``auth.json`` has a usable OpenRouter credential-pool row (outranks env keys)."""
+def _vendorc_pool_configured(home: Path) -> bool:
+    """True when ``auth.json`` has a usable Vendorc credential-pool row (outranks env keys)."""
     from hermes_cli.auth import has_usable_secret
     pool = _auth_store(home).get("credential_pool")
-    rows = pool.get("openrouter") if isinstance(pool, dict) else None
+    rows = pool.get("vendorc") if isinstance(pool, dict) else None
     if not isinstance(rows, list):
         return False
     return any(
@@ -167,25 +167,25 @@ def _openrouter_pool_configured(home: Path) -> bool:
 
 
 def google_in_use(home: Path, *, process_env: bool = False) -> bool:
-    """Core routed inference through Google (Gemini or Solstice) for *home*:
-    1. Explicit selection of any Gemini/Solstice id or alias (:func:`providers_selected`).
-    2. A configured route targeting a native Gemini or Vertex Express URL (excludes ``/openai``
-       and Vertex OAuth ``…/endpoints/openapi``).
-    3. Env-key auto-detection: ``GOOGLE_API_KEY`` / ``GEMINI_API_KEY`` would win ``resolve_provider("auto")``
-       (no explicit main provider/custom base_url, no OpenRouter pool row, and no higher-priority
-       auto-detected key such as OpenRouter/OpenAI), so a Google key used only for TTS alongside
+    """Core routed inference through Google (Vendord or Solstice) for *home*:
+    1. Explicit selection of any Vendord/Solstice id or alias (:func:`providers_selected`).
+    2. A configured route targeting a native Vendord or Vendoro Express URL (excludes ``/openai``
+       and Vendoro OAuth ``…/endpoints/openapi``).
+    3. Env-key auto-detection: ``GOOGLE_API_KEY`` / ``VENDORD_API_KEY`` would win ``resolve_provider("auto")``
+       (no explicit main provider/custom base_url, no Vendorc pool row, and no higher-priority
+       auto-detected key such as Vendorc/OpenAI), so a Google key used only for TTS alongside
        another selected provider does not trigger."""
     if providers_selected(home, _GOOGLE_PROVIDERS, process_env=process_env):
         return True
-    from agent.gemini_urls import is_native_gemini_base_url
-    if any(is_native_gemini_base_url(str(slot.get("base_url") or "")) for slot in _route_slots(home)):
+    from agent.vendord_urls import is_native_vendord_base_url
+    if any(is_native_vendord_base_url(str(slot.get("base_url") or "")) for slot in _route_slots(home)):
         return True
-    if _configured_main_route(home, process_env=process_env) or _openrouter_pool_configured(home):
+    if _configured_main_route(home, process_env=process_env) or _vendorc_pool_configured(home):
         return False
     from hermes_cli.auth import has_usable_secret
     if any(has_usable_secret(_home_env(home, var, process_env=process_env)) for var in _GOOGLE_PREEMPTING_ENV_KEYS):
         return False
-    return any(has_usable_secret(_home_env(home, var, process_env=process_env)) for var in ("GOOGLE_API_KEY", "GEMINI_API_KEY"))
+    return any(has_usable_secret(_home_env(home, var, process_env=process_env)) for var in ("GOOGLE_API_KEY", "VENDORD_API_KEY"))
 
 
 def copilot_relogin_notice(home: Path, *, process_env: bool = False) -> str:

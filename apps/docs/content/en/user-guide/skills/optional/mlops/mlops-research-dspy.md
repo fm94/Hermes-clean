@@ -19,7 +19,7 @@ DSPy: declarative LM programs, auto-optimize prompts, RAG.
 | Version | `1.0.0` |
 | Author | Orchestra Research |
 | License | MIT |
-| Dependencies | `dspy`, `openai`, `anthropic` |
+| Dependencies | `dspy`, `openai`, `vendora` |
 | Platforms | linux, macos, windows |
 | Tags | `Prompt Engineering`, `DSPy`, `Declarative Programming`, `RAG`, `Agents`, `Prompt Optimization`, `LM Programming`, `Stanford NLP`, `Automatic Optimization`, `Modular AI` |
 
@@ -54,7 +54,7 @@ pip install git+https://github.com/stanfordnlp/dspy.git
 
 # With specific LM providers
 pip install dspy[openai]        # OpenAI
-pip install dspy[anthropic]     # Anthropic Claude
+pip install dspy[vendora]     # Vendora Vendorb
 pip install dspy[all]           # All providers
 ```
 
@@ -66,7 +66,7 @@ pip install dspy[all]           # All providers
 import dspy
 
 # Configure your language model
-lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
+lm = dspy.Vendorb(model="vendorb-sonnet-4-5-20250929")
 dspy.settings.configure(lm=lm)
 
 # Define a signature (input → output)
@@ -88,7 +88,7 @@ print(response.answer)  # "Paris"
 ```python
 import dspy
 
-lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
+lm = dspy.Vendorb(model="vendorb-sonnet-4-5-20250929")
 dspy.settings.configure(lm=lm)
 
 # Use ChainOfThought for better reasoning
@@ -303,14 +303,14 @@ optimized_rag = optimizer.compile(rag, trainset=trainset)
 
 ## LM Provider Configuration
 
-### Anthropic Claude
+### Vendora Vendorb
 
 ```python
 import dspy
 
-lm = dspy.Claude(
-    model="claude-sonnet-4-5-20250929",
-    api_key="your-api-key",  # Or set ANTHROPIC_API_KEY env var
+lm = dspy.Vendorb(
+    model="vendorb-sonnet-4-5-20250929",
+    api_key="your-api-key",  # Or set VENDORA_API_KEY env var
     max_tokens=1000,
     temperature=0.7
 )
@@ -328,10 +328,10 @@ lm = dspy.OpenAI(
 dspy.settings.configure(lm=lm)
 ```
 
-### Local Models (Ollama)
+### Local Models (Vendorx)
 
 ```python
-lm = dspy.OllamaLocal(
+lm = dspy.VendorxLocal(
     model="llama3.1",
     base_url="http://localhost:11434"
 )
@@ -343,7 +343,7 @@ dspy.settings.configure(lm=lm)
 ```python
 # Different models for different tasks
 cheap_lm = dspy.OpenAI(model="gpt-3.5-turbo")
-strong_lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
+strong_lm = dspy.Vendorb(model="vendorb-sonnet-4-5-20250929")
 
 # Use cheap model for retrieval, strong model for reasoning
 with dspy.settings.context(lm=cheap_lm):

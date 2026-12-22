@@ -77,7 +77,7 @@ def _base_job(**overrides):
     return job
 
 
-def _run(job, tmp_path, *, current_provider="openrouter", current_model=None, cron_model=None,
+def _run(job, tmp_path, *, current_provider="vendorc", current_model=None, cron_model=None,
          cron_model_provider=None):
     """Drive run_job against a temp config.yaml whose ``model.default`` / ``model.provider`` are
     the CURRENT global defaults. Returns ``(success, error, agent_kwargs, resolve_kwargs)`` where
@@ -156,7 +156,7 @@ class TestUnpinnedJobsFollowTheMainModel:
         """A missing-model failure cannot advertise agent-owned pinning."""
         monkeypatch.delenv("HERMES_MODEL", raising=False)
         success, error, agent_kwargs, _ = _run(
-            _base_job(), tmp_path, current_provider="openrouter", current_model=None)
+            _base_job(), tmp_path, current_provider="vendorc", current_model=None)
 
         assert success is False
         assert agent_kwargs is None
@@ -167,7 +167,7 @@ class TestPinnedLocksTheMainModel:
     """``pinned`` is a lock on the main model at the time it is set, stored as a plain pin."""
 
     @staticmethod
-    def _store(monkeypatch, tmp_path, main_model="main-model", main_provider="openrouter"):
+    def _store(monkeypatch, tmp_path, main_model="main-model", main_provider="vendorc"):
         from cron import jobs
         (tmp_path / "config.yaml").write_text(f"model:\n  default: {main_model}\n")
         monkeypatch.setattr(jobs, "get_hermes_home", lambda: tmp_path, raising=True)
@@ -192,7 +192,7 @@ class TestPinnedLocksTheMainModel:
         assert _format_job(unpinned)["pinned"] is False
 
         locked = jobs.update_job(unpinned["id"], {"pinned": True})
-        assert (locked["model"], locked["provider"]) == ("main-model", "openrouter")
+        assert (locked["model"], locked["provider"]) == ("main-model", "vendorc")
         assert _format_job(locked)["pinned"] is True
         assert "pinned" not in jobs.load_jobs()[0]  # derived, never stored
 
@@ -221,13 +221,13 @@ class TestRuntimeResolutionTargetModel:
     api_mode routing pick the mode for that model instead of the stale persisted default."""
 
     def test_primary_resolution_passes_effective_model(self, tmp_path):
-        job = _base_job(model="my-pinned-model", provider="openrouter")
+        job = _base_job(model="my-pinned-model", provider="vendorc")
         success, error, _agent_kwargs, resolve_kwargs = _run(
-            job, tmp_path, current_provider="openrouter", current_model="other-model")
+            job, tmp_path, current_provider="vendorc", current_model="other-model")
 
         assert success is True, error
         assert resolve_kwargs["target_model"] == "my-pinned-model"
-        assert resolve_kwargs["requested"] == "openrouter"
+        assert resolve_kwargs["requested"] == "vendorc"
 
 
 class TestPinnedCustomRouteReplays:
@@ -242,7 +242,7 @@ class TestPinnedCustomRouteReplays:
         from cron import jobs
         from cron.scheduler import _load_cron_job_config, _resolve_job_runtime
 
-        for name in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "HERMES_INFERENCE_PROVIDER"):
+        for name in ("VENDORC_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "HERMES_INFERENCE_PROVIDER"):
             monkeypatch.delenv(name, raising=False)
         (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(json.dumps(cfg))
         job = jobs.create_job(prompt="ping", schedule="every 1 hour", pinned=True)

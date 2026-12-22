@@ -24,12 +24,12 @@ def _interactive(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
-def _idle_chat(monkeypatch, *, provider="anthropic", base_url="https://api.anthropic.com", ttl="1h",
+def _idle_chat(monkeypatch, *, provider="vendora", base_url="https://api.vendora.com", ttl="1h",
                tokens=150_000, platform="cli", raw=None):
     import agent.prompt_cache_clock as clock
 
     agent = SimpleNamespace(
-        provider=provider, base_url=base_url, model="claude-sonnet-4-6", api_mode="anthropic_messages",
+        provider=provider, base_url=base_url, model="vendorb-sonnet-4-6", api_mode="vendora_messages",
         session_id="s1", platform=platform, _cache_ttl=ttl, _use_prompt_caching=True, _session_db=None,
         compression_enabled=True, _last_activity_ts=_SENT, _delegate_depth=0,
         context_compressor=SimpleNamespace(compression_count=0, last_prompt_tokens=tokens, threshold_tokens=200_000,
@@ -86,7 +86,7 @@ def test_never_fires_on_small_contexts_or_machine_paced_sessions(monkeypatch, ca
 
 
 def test_a_5m_window_compacts_when_its_keep_alives_end_and_the_claim_keeps_the_tier(tmp_path, monkeypatch):
-    """Nous Portal keeps 1h like Anthropic; a ``{nous: 5m}`` ceiling (or a 5m tier) compacts too once its
+    """Nous Portal keeps 1h like Vendora; a ``{nous: 5m}`` ceiling (or a 5m tier) compacts too once its
     keep-alives stop covering the pause. Claiming that compaction does not move an ``auto`` chat to 1h:
     the next message does, once its 5m entry is gone."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -111,8 +111,8 @@ def test_a_5m_window_compacts_when_its_keep_alives_end_and_the_claim_keeps_the_t
 def test_one_hour_cache_write_is_billed_at_twice_input():
     split = CanonicalUsage(cache_write_tokens=1_000_000, cache_write_by_ttl=(("1h", 1_000_000),))
     five_minute = CanonicalUsage(cache_write_tokens=1_000_000)
-    one_hour = estimate_usage_cost("claude-sonnet-4-6", split, provider="anthropic").amount_usd
-    default = estimate_usage_cost("claude-sonnet-4-6", five_minute, provider="anthropic").amount_usd
+    one_hour = estimate_usage_cost("vendorb-sonnet-4-6", split, provider="vendora").amount_usd
+    default = estimate_usage_cost("vendorb-sonnet-4-6", five_minute, provider="vendora").amount_usd
     assert (one_hour, default) == (Decimal("6.00"), Decimal("3.75"))  # $3/M input: 2x vs 1.25x
 
 

@@ -7,7 +7,7 @@ from hermes_cli.status import _effective_provider_label
 
 def _label_with(config, env_base_url=""):
     with patch("hermes_cli.status.resolve_requested_provider", return_value="auto"), \
-         patch("hermes_cli.status.resolve_provider", return_value="openrouter"), \
+         patch("hermes_cli.status.resolve_provider", return_value="vendorc"), \
          patch("hermes_cli.status.load_config", return_value=config), \
          patch("hermes_cli.status.get_env_value",
                side_effect=lambda k: env_base_url if k == "OPENAI_BASE_URL" else ""):
@@ -16,16 +16,16 @@ def _label_with(config, env_base_url=""):
 
 def test_config_base_url_labels_custom():
     label = _label_with({"model": {"base_url": "http://localhost:8080/v1"}})
-    assert "OpenRouter" not in label
+    assert "Vendorc" not in label
 
 
-def test_blank_base_url_stays_openrouter():
+def test_blank_base_url_stays_vendorc():
     label = _label_with({"model": {"base_url": "   "}})
-    assert "OpenRouter" in label
+    assert "Vendorc" in label
 
 
-def test_non_openrouter_provider_untouched():
-    with patch("hermes_cli.status.resolve_requested_provider", return_value="anthropic"), \
-         patch("hermes_cli.status.resolve_provider", return_value="anthropic"):
+def test_non_vendorc_provider_untouched():
+    with patch("hermes_cli.status.resolve_requested_provider", return_value="vendora"), \
+         patch("hermes_cli.status.resolve_provider", return_value="vendora"):
         label = _effective_provider_label()
-    assert "OpenRouter" not in label
+    assert "Vendorc" not in label

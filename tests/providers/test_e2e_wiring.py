@@ -19,13 +19,13 @@ def _msgs():
     return [{"role": "user", "content": "hi"}]
 
 
-class TestNvidiaProfileWiring:
+class TestVendorqProfileWiring:
 
 
 
 
-    def test_nvidia_tool_messages_drop_name_fields(self, transport):
-        profile = get_provider_profile("nvidia")
+    def test_vendorq_tool_messages_drop_name_fields(self, transport):
+        profile = get_provider_profile("vendorq")
         msgs = [
             {"role": "user", "content": "run a command"},
             {
@@ -48,7 +48,7 @@ class TestNvidiaProfileWiring:
             },
         ]
         kwargs = transport.build_kwargs(
-            model="mistralai/mistral-large-3-675b-instruct-2512",
+            model="vendorg/vendorg-large-3-675b-instruct-2512",
             messages=msgs,
             tools=None,
             provider_profile=profile,
@@ -58,10 +58,10 @@ class TestNvidiaProfileWiring:
             reasoning_config=None,
             request_overrides=None,
             session_id="test",
-            ollama_num_ctx=None,
+            vendorx_num_ctx=None,
         )
 
-        # A Mistral model on NIM gets 9-character tool ids (both sides map identically).
+        # A Vendorg model on NIM gets 9-character tool ids (both sides map identically).
         assert kwargs["messages"][2] == {
             "role": "tool",
             "tool_call_id": kwargs["messages"][1]["tool_calls"][0]["id"],
@@ -71,11 +71,11 @@ class TestNvidiaProfileWiring:
         assert msgs[2]["tool_name"] == "terminal"
 
 
-class TestDeepSeekProfileWiring:
-    def test_deepseek_no_forced_max_tokens(self, transport):
-        profile = get_provider_profile("deepseek")
+class TestVendoradProfileWiring:
+    def test_vendorad_no_forced_max_tokens(self, transport):
+        profile = get_provider_profile("vendorad")
         kwargs = transport.build_kwargs(
-            model="deepseek-chat",
+            model="vendorad-chat",
             messages=_msgs(),
             tools=None,
             provider_profile=profile,
@@ -85,9 +85,9 @@ class TestDeepSeekProfileWiring:
             reasoning_config=None,
             request_overrides=None,
             session_id="test",
-            ollama_num_ctx=None,
+            vendorx_num_ctx=None,
         )
-        # DeepSeek has no default_max_tokens
-        assert kwargs["model"] == "deepseek-chat"
+        # Vendorad has no default_max_tokens
+        assert kwargs["model"] == "vendorad-chat"
         assert kwargs.get("max_tokens") is None or "max_tokens" not in kwargs
 

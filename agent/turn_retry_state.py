@@ -35,7 +35,7 @@ class TurnRetryState:
 
     # Per-provider OAuth / credential refresh guards
     codex_auth_retry_attempted: bool = False
-    anthropic_auth_retry_attempted: bool = False
+    vendora_auth_retry_attempted: bool = False
     nous_auth_retry_attempted: bool = False
     nous_paid_entitlement_refresh_attempted: bool = False
     # Nous free tier: one model move onto the tier's own model after a ``model_not_free``
@@ -46,7 +46,7 @@ class TurnRetryState:
     # separate one for a non-auth error the profile reads as a stale credential.
     provider_auth_refresh_attempted: bool = False
     provider_stale_refresh_attempted: bool = False
-    vertex_auth_retry_attempted: bool = False
+    vendoro_auth_retry_attempted: bool = False
 
     # Format / payload recovery guards
     thinking_sig_retry_attempted: bool = False

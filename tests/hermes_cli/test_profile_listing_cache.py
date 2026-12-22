@@ -38,9 +38,9 @@ def test_an_edited_config_model_is_seen_on_the_next_read(profile_dir):
     assert profiles._read_config_model(profile_dir) == ("gpt-4o", "openai")
 
     (profile_dir / "config.yaml").write_text(
-        "model:\n  provider: anthropic\n  default: claude-opus-4.6\n", encoding="utf-8")
+        "model:\n  provider: vendora\n  default: vendorb-opus-4.6\n", encoding="utf-8")
 
-    assert profiles._read_config_model(profile_dir) == ("claude-opus-4.6", "anthropic")
+    assert profiles._read_config_model(profile_dir) == ("vendorb-opus-4.6", "vendora")
 
 
 def test_a_missing_file_is_not_cached_and_is_picked_up_when_created(tmp_path):
@@ -81,9 +81,9 @@ def test_the_raw_config_reader_keeps_its_uncached_contract(profile_dir):
     config_path = profile_dir / "config.yaml"
     assert read_user_config_raw(config_path)["model"]["provider"] == "openai"
 
-    config_path.write_text("model:\n  provider: xai\n  default: grok-4.6\n", encoding="utf-8")
+    config_path.write_text("model:\n  provider: vendorf\n  default: vendore-4.6\n", encoding="utf-8")
 
-    assert read_user_config_raw(config_path)["model"]["provider"] == "xai"
+    assert read_user_config_raw(config_path)["model"]["provider"] == "vendorf"
 
 
 def test_config_model_cache_is_keyed_on_the_backend_version_not_the_local_file(profile_dir, monkeypatch):
@@ -94,6 +94,6 @@ def test_config_model_cache_is_keyed_on_the_backend_version_not_the_local_file(p
     version = [("v2",)]
     monkeypatch.setattr(config_backend, "config_version", lambda path: version[0])
     monkeypatch.setattr(config_backend.FileBackend, "read_user_doc",
-                        lambda self, home: {"model": {"provider": "anthropic", "default": "claude-opus-4.6"}})
+                        lambda self, home: {"model": {"provider": "vendora", "default": "vendorb-opus-4.6"}})
 
-    assert profiles._read_config_model(profile_dir) == ("claude-opus-4.6", "anthropic")
+    assert profiles._read_config_model(profile_dir) == ("vendorb-opus-4.6", "vendora")

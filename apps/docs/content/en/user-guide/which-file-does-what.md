@@ -19,7 +19,7 @@ description: "SOUL.md vs USER.md vs MEMORY.md vs AGENTS.md — a one-page map of
 | **.hermes.md** / **HERMES.md** | Project instructions, like AGENTS.md but Hermes-specific and highest priority | You | Loaded into the system prompt at startup (first match wins over AGENTS.md) | Your project — discovery walks up to the git root |
 
 :::info[One project context file per session]
-Only **one** project context type is loaded per session, first match wins: `.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`. `SOUL.md` is always loaded independently as the agent identity — it is not part of that priority chain. See [Context Files](./features/context-files.md) for the full list, including `CLAUDE.md` and `.cursorrules` compatibility.
+Only **one** project context type is loaded per session, first match wins: `.hermes.md` → `AGENTS.md` → `VENDORB.md` → `.cursorrules`. `SOUL.md` is always loaded independently as the agent identity — it is not part of that priority chain. See [Context Files](./features/context-files.md) for the full list, including `VENDORB.md` and `.cursorrules` compatibility.
 :::
 
 A useful shorthand:

@@ -57,13 +57,13 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   -----+-------------------------+------------------------
 #     8  | (no recommendation)      | (none fits)
 #    16  | inkling-2-mini          | (none fits)
-#    24  | qwen3.8-27b             | (no recommendation)
-#    32  | qwen4-35b-a3b           | qwen4-35b-a3b
-#    48  | qwen4-35b-a3b           | qwen4-35b-a3b
-#    96  | qwen3.8-flash-next      | qwen3.8-flash-next
-#   128  | qwen3.8-flash-next      | qwen3.8-flash-next
-#   256  | qwen3.8-flash-next      | qwen3.8-flash-next
-#   512  | qwen3.8-flash-next      | qwen3.8-flash-next
+#    24  | vendorag3.8-27b             | (no recommendation)
+#    32  | vendorag4-35b-a3b           | vendorag4-35b-a3b
+#    48  | vendorag4-35b-a3b           | vendorag4-35b-a3b
+#    96  | vendorag3.8-flash-next      | vendorag3.8-flash-next
+#   128  | vendorag3.8-flash-next      | vendorag3.8-flash-next
+#   256  | vendorag3.8-flash-next      | vendorag3.8-flash-next
+#   512  | vendorag3.8-flash-next      | vendorag3.8-flash-next
 #
 # Reading guide for reviewers:
 # - Discrete 8 GB: nothing runs resident; no automatic recommendation.
@@ -74,7 +74,7 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   below every Q4 entry, so it is the pick only where none of them fits.
 # - Discrete 24 GB: the 27B is the flagship experience — dense reads
 #   at ~1 TB/s clear the floor easily, so quality decides.
-# - Discrete 32-48 GB: Qwen4 35B-A3B fits resident and ranks above the
+# - Discrete 32-48 GB: Vendorag4 35B-A3B fits resident and ranks above the
 #   27B. Its UD-IQ4_XS build loads ~19 GiB (the engine reads the 10.7 GiB
 #   n-gram embedding table from disk on demand); on a 32 GB card that
 #   leaves 96K to 144K beside a desktop.
@@ -85,7 +85,7 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   144K on 96 GB. It is the
 #   pick: highest quality, and its sparse decode clears the floor even at
 #   UMA bandwidth (~28 tok/s predicted at 210 GB/s).
-# - Unified 32-48 GB: Qwen4 35B-A3B fits and its sparse decode clears the
+# - Unified 32-48 GB: Vendorag4 35B-A3B fits and its sparse decode clears the
 #   floor (~44 tok/s predicted at UMA bandwidth). At 32 GB it holds 96K
 #   with the budget nearly full. Below about 31 GB only the 27B fits
 #   (~13 tok/s, below the pleasant floor), so there is no recommendation.
@@ -94,27 +94,27 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   the RAM). The pane's browse flow is the path for those machines.
 # - Unified 24 GB: Inkling 2 Mini fits, and is priced as a dense model
 #   of its size (18 tok/s predicted, under the floor): its decode speed
-#   does not follow memory bandwidth, and it has run only on NVIDIA
+#   does not follow memory bandwidth, and it has run only on VENDORQ
 #   GPUs. The RTX Spark gets it as a product default instead.
 DECISION_TABLE = [
     (8, "discrete", None, None),
     (8, "unified", None, None),
     (16, "discrete", "inkling-2-mini", "best-quality-resident"),
     (16, "unified", None, None),
-    (24, "discrete", "qwen3.8-27b", "best-quality-resident"),
+    (24, "discrete", "vendorag3.8-27b", "best-quality-resident"),
     (24, "unified", None, None),
-    (32, "discrete", "qwen4-35b-a3b", "best-quality-resident"),
-    (32, "unified", "qwen4-35b-a3b", "best-quality-resident"),
-    (48, "discrete", "qwen4-35b-a3b", "best-quality-resident"),
-    (48, "unified", "qwen4-35b-a3b", "best-quality-resident"),
-    (96, "discrete", "qwen3.8-flash-next", "best-quality-resident"),
-    (96, "unified", "qwen3.8-flash-next", "best-quality-resident"),
-    (128, "discrete", "qwen3.8-flash-next", "best-quality-resident"),
-    (128, "unified", "qwen3.8-flash-next", "best-quality-resident"),
-    (256, "discrete", "qwen3.8-flash-next", "best-quality-resident"),
-    (256, "unified", "qwen3.8-flash-next", "best-quality-resident"),
-    (512, "discrete", "qwen3.8-flash-next", "best-quality-resident"),
-    (512, "unified", "qwen3.8-flash-next", "best-quality-resident"),
+    (32, "discrete", "vendorag4-35b-a3b", "best-quality-resident"),
+    (32, "unified", "vendorag4-35b-a3b", "best-quality-resident"),
+    (48, "discrete", "vendorag4-35b-a3b", "best-quality-resident"),
+    (48, "unified", "vendorag4-35b-a3b", "best-quality-resident"),
+    (96, "discrete", "vendorag3.8-flash-next", "best-quality-resident"),
+    (96, "unified", "vendorag3.8-flash-next", "best-quality-resident"),
+    (128, "discrete", "vendorag3.8-flash-next", "best-quality-resident"),
+    (128, "unified", "vendorag3.8-flash-next", "best-quality-resident"),
+    (256, "discrete", "vendorag3.8-flash-next", "best-quality-resident"),
+    (256, "unified", "vendorag3.8-flash-next", "best-quality-resident"),
+    (512, "discrete", "vendorag3.8-flash-next", "best-quality-resident"),
+    (512, "unified", "vendorag3.8-flash-next", "best-quality-resident"),
 ]
 
 
@@ -136,9 +136,9 @@ def test_recommendation_decision_table(size_gb, kind, expected, expected_reason)
 
 
 @pytest.mark.parametrize("gpu_name", [
-    "NVIDIA RTX Spark N1X",
-    "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)",
-    "NVIDIA RTX Spark N1X (updated device description)",
+    "VENDORQ RTX Spark N1X",
+    "VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)",
+    "VENDORQ RTX Spark N1X (updated device description)",
 ])
 @pytest.mark.parametrize("capacity", [24, 48, 256])
 def test_measured_n1x_profile_changes_speed_eligibility_not_fit_or_quality(monkeypatch, capacity, gpu_name):
@@ -157,19 +157,19 @@ def test_measured_n1x_profile_changes_speed_eligibility_not_fit_or_quality(monke
     budget = _unified(capacity)
     budget.gpu_name = gpu_name
     budget.platform = "win32"
-    entry = next(e for e in CATALOG if e.id == "qwen3.8-27b")
+    entry = next(e for e in CATALOG if e.id == "vendorag3.8-27b")
     assert predicted_decode_tok_s(entry, entry.variants[0], budget) >= PLEASANT_FLOOR_TOK_S
     picked = recommended_entry(budget)
-    # At 48 GB the measured rate makes the 27B eligible, and Qwen4 35B-A3B still outranks it.
-    expected = {24: None, 48: "qwen4-35b-a3b", 256: "qwen3.8-flash-next"}[capacity]
+    # At 48 GB the measured rate makes the 27B eligible, and Vendorag4 35B-A3B still outranks it.
+    expected = {24: None, 48: "vendorag4-35b-a3b", 256: "vendorag3.8-flash-next"}[capacity]
     assert (picked[0].id if picked else None) == expected
 
 
 @pytest.mark.parametrize("budget_changes, entry_changes, quant, backend, spilled", [
     ({"gpu_name": ""}, {}, "UD-Q4_K_M", "cuda", False),
-    ({"gpu_name": "NVIDIA Other Device"}, {}, "UD-Q4_K_M", "cuda", False),
-    ({"gpu_name": "NVIDIA RTX Spark N1X2"}, {}, "UD-Q4_K_M", "cuda", False),
-    ({"gpu_name": "NVIDIA RTX Spark N1X Pro"}, {}, "UD-Q4_K_M", "cuda", False),
+    ({"gpu_name": "VENDORQ Other Device"}, {}, "UD-Q4_K_M", "cuda", False),
+    ({"gpu_name": "VENDORQ RTX Spark N1X2"}, {}, "UD-Q4_K_M", "cuda", False),
+    ({"gpu_name": "VENDORQ RTX Spark N1X Pro"}, {}, "UD-Q4_K_M", "cuda", False),
     ({"platform": "linux"}, {}, "UD-Q4_K_M", "cuda", False),
     ({"uma": False}, {}, "UD-Q4_K_M", "cuda", False),
     ({}, {}, "UD-Q4_K_M", "vulkan", False),
@@ -185,10 +185,10 @@ def test_unmatched_or_spilled_profiles_keep_the_existing_estimate(
     import subprocess
     import urllib.request
 
-    budget = replace(_unified(48), gpu_name="NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)",
+    budget = replace(_unified(48), gpu_name="VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)",
                      platform="win32")
     budget = replace(budget, **budget_changes)
-    entry = replace(next(e for e in CATALOG if e.id == "qwen3.8-27b"), **entry_changes)
+    entry = replace(next(e for e in CATALOG if e.id == "vendorag3.8-27b"), **entry_changes)
     variant = replace(entry.variants[0], quant=quant)
 
     def no_io(*args, **kwargs):
@@ -222,7 +222,7 @@ def test_every_entry_carries_the_recommendation_axes():
                                     _unified(128)],
                          ids=lambda b: f"{'unified' if b.uma else 'discrete'}-{b.total_device_bytes / _GIB:g}")
 def test_nemotron_bolt_is_an_option_never_the_recommendation(budget):
-    """NVIDIA asked for Nemotron 3.5 Bolt as an option beside the others, not a default. It runs
+    """VENDORQ asked for Nemotron 3.5 Bolt as an option beside the others, not a default. It runs
     resident on these machines and clears the floor, and still is never picked, even alone."""
     bolt = next(e for e in CATALOG if e.id == "nemotron-3.5-bolt-74b-a9b")
     assert not bolt.recommend
@@ -290,35 +290,35 @@ _N1X_PCI_ID = 0x2E1210DE  # NVML packs the device ID above the 16-bit vendor ID
 
 @pytest.mark.parametrize("identity", [
     {"gpu_pci_id": _N1X_PCI_ID},
-    {"gpu_name": "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)"},
+    {"gpu_name": "VENDORQ RTX Spark N1X (5120-core Blackwell RTX GPU)"},
 ])
-def test_the_rtx_spark_defaults_to_qwen4_with_flash_next_still_fitting(identity):
+def test_the_rtx_spark_defaults_to_vendorag4_with_flash_next_still_fitting(identity):
     """Flash Next fits too and stays one click away; on Windows it loads once the carve-out leaves
     Windows enough commit to back it."""
     from dataclasses import replace
 
     budget = replace(_unified(128), platform="win32", **identity)
     picked = recommended_entry(budget)
-    assert (picked[0].id, picked[1]) == ("qwen4-35b-a3b", "product-default")
-    flash_next = next(e for e in CATALOG if e.id == "qwen3.8-flash-next")
+    assert (picked[0].id, picked[1]) == ("vendorag4-35b-a3b", "product-default")
+    flash_next = next(e for e in CATALOG if e.id == "vendorag3.8-flash-next")
     choice = select_variant(flash_next, budget)
     assert choice is not None and choice.zero_spill
 
 
-def test_the_rtx_spark_keeps_the_27b_where_qwen4_cannot_be_its_default():
-    """An engine too old to load Qwen4 (the caller drops the entry) and a pool Qwen4 does not fit
+def test_the_rtx_spark_keeps_the_27b_where_vendorag4_cannot_be_its_default():
+    """An engine too old to load Vendorag4 (the caller drops the entry) and a pool Vendorag4 does not fit
     both get the next default. Without it the derived rule would hand a 128 GB unit Flash Next."""
     from dataclasses import replace
 
     spark = replace(_unified(128), platform="win32", gpu_pci_id=_N1X_PCI_ID)
-    without_qwen4 = tuple(e for e in CATALOG if e.id != "qwen4-35b-a3b")
-    picked = recommended_entry(spark, without_qwen4)
-    assert (picked[0].id, picked[1]) == ("qwen3.8-27b", "product-default")
+    without_vendorag4 = tuple(e for e in CATALOG if e.id != "vendorag4-35b-a3b")
+    picked = recommended_entry(spark, without_vendorag4)
+    assert (picked[0].id, picked[1]) == ("vendorag3.8-27b", "product-default")
     small = replace(_unified(30), platform="win32", gpu_pci_id=_N1X_PCI_ID)
-    qwen4 = select_variant(next(e for e in CATALOG if e.id == "qwen4-35b-a3b"), small)
-    assert qwen4 is None or not qwen4.zero_spill
+    vendorag4 = select_variant(next(e for e in CATALOG if e.id == "vendorag4-35b-a3b"), small)
+    assert vendorag4 is None or not vendorag4.zero_spill
     picked = recommended_entry(small)
-    assert (picked[0].id, picked[1]) == ("qwen3.8-27b", "product-default")
+    assert (picked[0].id, picked[1]) == ("vendorag3.8-27b", "product-default")
 
 
 def test_the_derived_rule_decides_on_other_platforms_backends_and_when_no_default_is_eligible():
@@ -327,7 +327,7 @@ def test_the_derived_rule_decides_on_other_platforms_backends_and_when_no_defaul
     from hermes_cli.local_runtime import catalog
 
     spark = replace(_unified(128), platform="win32", gpu_pci_id=_N1X_PCI_ID)
-    defaults = catalog._PRODUCT_DEFAULTS[("win32", "cuda", "NVIDIA RTX Spark N1X")]
+    defaults = catalog._PRODUCT_DEFAULTS[("win32", "cuda", "VENDORQ RTX Spark N1X")]
     without_its_defaults = tuple(e for e in CATALOG if e.id not in defaults)
     assert recommended_entry(spark, without_its_defaults)[1] != "product-default"
     assert recommended_entry(replace(spark, platform="linux"))[1] != "product-default"

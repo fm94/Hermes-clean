@@ -31,7 +31,7 @@ def _cli(monkeypatch, conn):
     from hermes_cli.gateway_session_store import GatewaySessionStore
     from tests.hermes_cli.test_cli_model_once import _StubCLI
     stub = _StubCLI()
-    stub.agent = _agent(conn, model="old/model", provider="openrouter")
+    stub.agent = _agent(conn, model="old/model", provider="vendorc")
     stub._snapshot_model_runtime = cli_mod.HermesCLI._snapshot_model_runtime.__get__(stub)
     stub._session_db = GatewaySessionStore(conn)
     stub.session_id = "s"
@@ -41,7 +41,7 @@ def _cli(monkeypatch, conn):
     monkeypatch.setattr("hermes_cli.inventory.load_picker_context", lambda: SimpleNamespace(
         user_providers=None, custom_providers=None,
         with_overrides=lambda **_: SimpleNamespace(user_providers=None, custom_providers=None)))
-    _pick(monkeypatch, "claude-sonnet-4.6", "anthropic", "https://api.anthropic.com", "anthropic_messages")
+    _pick(monkeypatch, "vendorb-sonnet-4.6", "vendora", "https://api.vendora.com", "vendora_messages")
     monkeypatch.setattr("hermes_cli.model_switch.resolve_display_context_length", lambda *a, **k: None)
     return cli_mod, stub, printed
 
@@ -105,7 +105,7 @@ def _prepare_for_chat(monkeypatch, cli_mod, stub):
     stub._provider_sort = None
     stub._provider_require_params = None
     stub._provider_data_collection = None
-    stub._openrouter_min_coding_score = None
+    stub._vendorc_min_coding_score = None
     stub._single_query_mode = False
     stub._clarify_callback = None
     stub._connection_callback = None
@@ -144,25 +144,25 @@ def _chat_cli(monkeypatch, conn):
 
 
 def test_model_once_rides_one_turn_and_never_touches_the_session(monkeypatch):
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, printed = _chat_cli(monkeypatch, conn)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     assert not [line for line in printed if "fail" in line.lower()], printed
     assert stub.chat("the once turn") == "ok"
     assert stub.chat("the turn after") == "ok"
     mutates, _ = _model_routes(conn)
     assert not mutates, ("--once wrote the shared session model", mutates)
     once, after = _submits(conn)
-    assert once.get("model_override") == {"model": "claude-sonnet-4.6", "provider": "anthropic"}, once
+    assert once.get("model_override") == {"model": "vendorb-sonnet-4.6", "provider": "vendora"}, once
     assert "model_override" not in after, after
     assert conn.state("s").info["model"] == "old/model"
     assert (stub.model, stub.agent.model) == ("old/model", "old/model")
 
 
 def test_a_second_once_before_the_turn_restores_the_route_before_the_first(monkeypatch):
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _chat_cli(monkeypatch, conn)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     _pick(monkeypatch, "gpt-5.4", "openai", "https://api.openai.com/v1", "codex_responses")
     cli_mod.HermesCLI._handle_model_switch(stub, "/model gpt-5.4 --provider openai --once")
     stub.chat("the once turn")
@@ -171,48 +171,48 @@ def test_a_second_once_before_the_turn_restores_the_route_before_the_first(monke
     assert once.get("model_override") == {"model": "gpt-5.4", "provider": "openai"}, once
     assert "model_override" not in after, after
     assert not _model_routes(conn)[0]
-    assert (stub.model, stub.provider, stub.base_url) == ("old/model", "openrouter", "https://openrouter.ai/api/v1")
+    assert (stub.model, stub.provider, stub.base_url) == ("old/model", "vendorc", "https://vendorc.ai/api/v1")
 
 
 def test_session_switch_of_the_one_turn_target_commits_on_the_fence(monkeypatch):
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, printed = _chat_cli(monkeypatch, conn)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     assert not _model_routes(conn)[0], "the one-turn pick wrote the session"
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora")
     assert not [line for line in printed if "fail" in line.lower()], printed
     mutates = [p for m, p in conn.calls if m == "session.mutate" and p.get("operation") == "model"]
-    assert mutates and mutates[-1]["payload"]["model"] == "claude-sonnet-4.6", mutates
+    assert mutates and mutates[-1]["payload"]["model"] == "vendorb-sonnet-4.6", mutates
     assert "expected_generation" in mutates[-1], mutates
-    assert conn.state("s").info["model"] == "claude-sonnet-4.6"
+    assert conn.state("s").info["model"] == "vendorb-sonnet-4.6"
     stub.chat("now the session route")
     stub.chat("and the next")
     assert all("model_override" not in submit for submit in _submits(conn)), _submits(conn)
-    assert (stub.model, stub.agent.model) == ("claude-sonnet-4.6", "claude-sonnet-4.6")
+    assert (stub.model, stub.agent.model) == ("vendorb-sonnet-4.6", "vendorb-sonnet-4.6")
 
 
 @pytest.mark.parametrize("conn_class", [RecordingConnection, GuardedConnection], ids=["plain", "guarded"])
 def test_session_model_switch_commits_the_route_on_the_owner(monkeypatch, conn_class):
-    conn = conn_class({"model": "old/model", "provider": "openrouter"})
+    conn = conn_class({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, printed = _cli(monkeypatch, conn)
     asked = []
     stub.agent.model_confirm_callback = lambda refusal: asked.append(refusal["confirm_message"]) or True
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora")
     assert not [line for line in printed if "fail" in line.lower()], printed
     assert asked == ([_CONFIRM_MESSAGE] if conn_class is GuardedConnection else [])
     stub.agent.run_conversation("next turn")
     mutates = [p for m, p in conn.calls if m == "session.mutate" and p.get("operation") == "model"]
-    assert mutates[-1]["payload"] == {"model": "claude-sonnet-4.6", "provider": "anthropic",
+    assert mutates[-1]["payload"] == {"model": "vendorb-sonnet-4.6", "provider": "vendora",
                                       **({"confirm": "tok"} if conn_class is GuardedConnection else {})}, mutates
     assert all("expected_generation" in m for m in mutates), mutates
-    assert conn.state("s").info["model"] == "claude-sonnet-4.6"
+    assert conn.state("s").info["model"] == "vendorb-sonnet-4.6"
     assert "model_override" not in _submits(conn)[-1], "the session already runs it"
 
 
 def test_once_on_a_resumed_session_asks_before_it_switches(monkeypatch):
     """The owner's large-context guard reads the persisted anchor. ``--once`` does not mutate,
     so the CLI has to ask from that anchor when this process has not measured a turn yet."""
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _cli(monkeypatch, conn)
     asked = []
 
@@ -228,7 +228,7 @@ def test_once_on_a_resumed_session_asks_before_it_switches(monkeypatch):
     stub._prompt_text_input_modal = lambda **kw: asked.append(kw) or "cancel"
     stub._normalize_slash_confirm_choice = cli_mod.HermesCLI._normalize_slash_confirm_choice.__get__(stub)
     monkeypatch.setattr("agent.usage_anchor.persisted_anchor_tokens", lambda *_a, **_k: 200_000)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     assert asked, "the large-context confirm did not appear"
     assert any("LARGE CONTEXT" in (kw.get("detail") or "") or "context" in (kw.get("title") or "").lower()
                for kw in asked), asked
@@ -238,10 +238,10 @@ def test_once_on_a_resumed_session_asks_before_it_switches(monkeypatch):
 
 
 def test_switching_to_the_route_the_session_runs_commits_nothing(monkeypatch):
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _cli(monkeypatch, conn)
-    _pick(monkeypatch, "old/model", "openrouter", "https://openrouter.ai/api/v1", "chat_completions")
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model old/model --provider openrouter")
+    _pick(monkeypatch, "old/model", "vendorc", "https://vendorc.ai/api/v1", "chat_completions")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model old/model --provider vendorc")
     stub.agent.run_conversation("next turn")
     mutates, overrides = _model_routes(conn)
     assert not mutates and not overrides, (mutates, overrides)
@@ -254,16 +254,16 @@ def _reasoning_mutates(conn):
 def test_once_reasoning_rides_the_admission_and_never_mutates_the_session(monkeypatch):
     """Review of #140969: ``/model B --once --reasoning high`` sent session-scope ``reasoning`` mutations
     (each a durable ``session_pins.reasoning``), so the session stopped following its profile's level."""
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, printed = _chat_cli(monkeypatch, conn)
     stub._confirm_and_apply_cli_model_switch = cli_mod.HermesCLI._confirm_and_apply_cli_model_switch.__get__(stub)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once --reasoning high")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once --reasoning high")
     assert not [line for line in printed if "fail" in line.lower()], printed
     assert stub.chat("the once turn") == "ok"
     assert stub.chat("the turn after") == "ok"
     assert _reasoning_mutates(conn) == []
     once, after = _submits(conn)
-    assert once.get("model_override") == {"model": "claude-sonnet-4.6", "provider": "anthropic", "reasoning": "high"}
+    assert once.get("model_override") == {"model": "vendorb-sonnet-4.6", "provider": "vendora", "reasoning": "high"}
     assert "model_override" not in after, after
     assert stub._reasoning_user_set is False
 
@@ -273,13 +273,13 @@ def test_once_reasoning_equal_to_the_inherited_level_commits_nothing(monkeypatch
     restore may write the session's reasoning."""
     import cli
     from hermes_cli.cli_model_switch_mixin import _commit_model_switch
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter", "reasoning_effort": "high"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc", "reasoning_effort": "high"})
     _cli_mod, stub, _printed = _cli(monkeypatch, conn)
-    stub.agent = _agent(conn, model="old/model", provider="openrouter",
+    stub.agent = _agent(conn, model="old/model", provider="vendorc",
                         reasoning_config={"enabled": True, "effort": "high"})
     stub.reasoning_config = {"enabled": True, "effort": "high"}
     stub._reasoning_user_set = False
-    result = ModelSwitchResult(success=True, new_model="next/model", target_provider="openrouter",
+    result = ModelSwitchResult(success=True, new_model="next/model", target_provider="vendorc",
                                api_key="key", base_url=stub.base_url, api_mode="chat_completions")
     _commit_model_switch(stub, result, persist_global=False, one_turn=True, reasoning_effort="high")
     cli.HermesCLI._restore_model_runtime_snapshot(stub, stub._pending_one_turn_model_restore)
@@ -377,14 +377,14 @@ def test_a_once_pick_refused_as_session_busy_rides_the_resend(monkeypatch):
     """Review of #140969: the submit's ``finally`` cleared the pick even when the owner refused it with
     ``session_busy`` (nothing admitted), and the CLI restored its route, so the resend ran on the session
     model."""
-    conn = BusyOnceConnection({"model": "old/model", "provider": "openrouter"})
+    conn = BusyOnceConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _chat_cli(monkeypatch, conn)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     stub.chat("refused")
     assert stub.chat("the resend") == "ok"
     assert stub.chat("the turn after") == "ok"
     refused, resend, after = _submits(conn)
-    pick = {"model": "claude-sonnet-4.6", "provider": "anthropic"}
+    pick = {"model": "vendorb-sonnet-4.6", "provider": "vendora"}
     assert refused.get("model_override") == pick
     assert resend.get("model_override") == pick, resend
     assert "model_override" not in after, after
@@ -417,13 +417,13 @@ class LostTurnConnection(RecordingConnection):
 def test_a_prompt_refused_behind_a_lost_turn_leaves_its_turn_for_the_resend(monkeypatch):
     """Review of #143595: the refusal admitted nothing, so after /discard the resend carries the
     /model --once pick and its note, and the CLI's history holds the prompt once, as the owner's does."""
-    conn = LostTurnConnection({"model": "old/model", "provider": "openrouter"})
+    conn = LostTurnConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _chat_cli(monkeypatch, conn)
     stub._chat_stage_user_message = cli_mod.HermesCLI._chat_stage_user_message.__get__(stub)
     stub._chat_settle_turn = cli_mod.HermesCLI._chat_settle_turn.__get__(stub)
     stub._flush_stream = lambda: None
     monkeypatch.setattr("hermes_cli.gateway_side.connection_for", lambda cli: conn)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once")
     note = stub._pending_model_switch_note
 
     stub.chat("second ask")  # refused with the /discard banner
@@ -433,7 +433,7 @@ def test_a_prompt_refused_behind_a_lost_turn_leaves_its_turn_for_the_resend(monk
     assert stub.chat("the turn after") == "ok"
 
     resend, after = _submits(conn)
-    assert resend.get("model_override") == {"model": "claude-sonnet-4.6", "provider": "anthropic"}, resend
+    assert resend.get("model_override") == {"model": "vendorb-sonnet-4.6", "provider": "vendora"}, resend
     assert note and note in resend.get("api_text", ""), resend
     assert "model_override" not in after, after
     users = [m["content"] for m in stub.conversation_history if m["role"] == "user"]
@@ -452,19 +452,19 @@ def test_the_once_pick_is_taken_when_the_admission_is_built(monkeypatch):
                 seen.append(agent._turn_route)  # the first submit is "blocked" here
             return super().call(method, timeout=timeout, **params)
 
-    conn = Watching({"model": "old/model", "provider": "openrouter"})
-    agent = _agent(conn, model="claude-sonnet-4.6", provider="anthropic", one_turn=True)
+    conn = Watching({"model": "old/model", "provider": "vendorc"})
+    agent = _agent(conn, model="vendorb-sonnet-4.6", provider="vendora", one_turn=True)
     assert agent._turn_route
     agent.run_conversation("the once turn")
     assert seen == [None]
-    assert _submits(conn)[0]["model_override"] == {"model": "claude-sonnet-4.6", "provider": "anthropic"}
+    assert _submits(conn)[0]["model_override"] == {"model": "vendorb-sonnet-4.6", "provider": "vendora"}
 
 
 def test_an_image_staging_failure_is_a_failed_turn_not_an_exception():
     """dokterdok on #140969: ``_submit_params`` stages images over the gateway (``image.attach_bytes``); it
     moved out of the ``try``, so a lost connection while staging raised out of ``run_conversation``."""
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})  # attach_bytes is unsupported
-    agent = _agent(conn, model="old/model", provider="openrouter")
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})  # attach_bytes is unsupported
+    agent = _agent(conn, model="old/model", provider="vendorc")
     parts = [{"type": "text", "text": "what is this"},
              {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo="}}]
     result = agent.run_conversation(parts)
@@ -477,7 +477,7 @@ def test_a_session_reasoning_pick_is_committed_once_not_on_every_rebuild(monkeyp
     rebuild (``/fast``, ``/personality``, a route change, a --once restore) re-sent the explicit level: a
     full ``session.resume``, a prepare+commit, a receipt and a gateway agent eviction each time."""
     from hermes_cli.cli_agent_setup_mixin import _retire_agent
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     _cli_mod, stub, _printed = _chat_cli(monkeypatch, conn)
     stub.agent = None
     stub.reasoning_config = {"enabled": True, "effort": "high"}
@@ -491,7 +491,7 @@ def test_a_session_reasoning_pick_is_committed_once_not_on_every_rebuild(monkeyp
 
 @pytest.mark.parametrize("override", [
     {"model": "first", "reasoning": "high"},
-    {"model": "claude-sonnet-4.6", "provider": "anthropic", "reasoning": "high"},
+    {"model": "vendorb-sonnet-4.6", "provider": "vendora", "reasoning": "high"},
 ])
 def test_once_reasoning_admission_passes_the_real_submit_contract(monkeypatch, override):
     """Live pass on #140969: ``/model first --once --reasoning high`` failed its turn ``invalid_params``.
@@ -504,10 +504,10 @@ def test_once_reasoning_admission_passes_the_real_submit_contract(monkeypatch, o
     assert canonical_param_problems(contract, params) == []
     assert contract.params.model_validate(params).model_override.reasoning == "high"
 
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     cli_mod, stub, _printed = _chat_cli(monkeypatch, conn)
     stub._confirm_and_apply_cli_model_switch = cli_mod.HermesCLI._confirm_and_apply_cli_model_switch.__get__(stub)
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic --once --reasoning high")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora --once --reasoning high")
     assert stub.chat("the once turn") == "ok"
     (submit,) = _submits(conn)
     assert submit["model_override"].get("reasoning") == "high", submit

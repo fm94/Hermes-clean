@@ -69,11 +69,11 @@ a human in a browser.
 1. Human has installed + authorized the daemon (see Prerequisites).
 2. Download and load a model (scriptable once authorized):
    ```bash
-   actual models search "qwen2.5 0.5b instruct gguf" --limit 8 --no-prompt
+   actual models search "vendorag2.5 0.5b instruct gguf" --limit 8 --no-prompt
    # Downloads REQUIRE an explicit quantization (409 ambiguous_model_download otherwise):
-   actual models download "Qwen/Qwen2.5-0.5B-Instruct-GGUF/Q4_K_M"
+   actual models download "Vendorag/Vendorag2.5-0.5B-Instruct-GGUF/Q4_K_M"
    actual models list        # note the INSTALLED name (differs from download id)
-   actual models load "qwen2.5-0.5b-instruct-q4_k_m"   # load by installed name
+   actual models load "vendorag2.5-0.5b-instruct-q4_k_m"   # load by installed name
    ```
 3. Point Hermes at the daemon. `ACTUAL_BASE_URL` with a loopback host flips the
    built-in provider into local no-auth mode automatically — no key needed:
@@ -122,7 +122,7 @@ a human in a browser.
 3. **Download ids vs installed names.** `actual models download` takes
    `repo/QUANT` and 409s without an explicit quantization;
    `actual models load` takes the INSTALLED name from `actual models list`.
-4. **Reasoning models returning empty content.** GLM/Qwen reasoning variants
+4. **Reasoning models returning empty content.** VENDORAJ/Vendorag reasoning variants
    emit thinking in a separate `reasoning` field and can burn a small
    `max_tokens` entirely on reasoning. Give generous max_tokens before
    assuming failure.
@@ -143,5 +143,5 @@ hermes chat -Q -q "Reply with exactly: LOCAL_OK" --provider actual -m MODEL -t f
 hermes status
 ```
 
-For other OpenAI-compatible clients (e.g. OpenCode), see
-`references/opencode.md`.
+For other OpenAI-compatible clients (e.g. Vendorv), see
+`references/vendorv.md`.

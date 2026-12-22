@@ -1,7 +1,7 @@
 """A one-shot session (``hermes chat -q`` / ``-z`` / ``--oneshot``) starts no auto-title call.
 
 Nothing shows a one-shot's title (those sessions are hidden from every picker), and on a process
-provider such as the Claude subscription DirectSDK plugin the title call is a second paid CLI spawn.
+provider such as the Vendorb subscription DirectSDK plugin the title call is a second paid CLI spawn.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class _Agent:
     def __init__(self):
         self.platform = "cli"
         self.session_id = "sess-1"
-        self.model, self.provider, self.base_url = "m", "openrouter", "https://openrouter.ai/api/v1"
+        self.model, self.provider, self.base_url = "m", "vendorc", "https://vendorc.ai/api/v1"
         self.api_key, self.api_mode = "k", "chat_completions"
         self._session_db = MagicMock()
         self._session_db_created = True

@@ -2,12 +2,12 @@
 
 The title lane disables reasoning (``reasoning_config={"enabled": False}``); on
 ``provider=custom`` the profile encodes that as top-level ``reasoning_effort: "none"``
-(the deliberate Ollama /v1 / vLLM / GLM thinking-off wire). A chat-only model behind an
+(the deliberate Vendorx /v1 / vLLM / VENDORAJ thinking-off wire). A chat-only model behind an
 OpenAI-compatible relay (gpt-4.1-mini on a one-api style relay) answers
 ``400 Unrecognized request argument supplied: reasoning_effort`` and, before the fix,
 the title was lost with no retry. The recovery is reactive like the temperature and
 ``response_format`` rungs: strip every reasoning field and retry once. The custom
-profile's encoding itself is untouched so Ollama/vLLM/GLM users keep thinking-off.
+profile's encoding itself is untouched so Vendorx/vLLM/VENDORAJ users keep thinking-off.
 """
 
 import asyncio
@@ -78,12 +78,12 @@ def test_unrelated_400_does_not_strip_reasoning_fields():
 
 def test_model_gating_400_naming_a_thinking_model_still_reaches_the_fallback_chain():
     """A route-gating 400 whose text merely contains a reasoning token inside the model id
-    ("kimi-k2-thinking is not supported when using this account") is not a field rejection: no
+    ("vendoraf-k2-thinking is not supported when using this account") is not a field rejection: no
     strip-retry is spent on it and the configured fallback chain is consulted exactly as on main."""
     client = MagicMock()
     client.base_url = "https://relay.example/v1"
     client.chat.completions.create.side_effect = RuntimeError(
-        "Error code: 400 - The model kimi-k2-thinking is not supported when using this account")
+        "Error code: 400 - The model vendoraf-k2-thinking is not supported when using this account")
     fb_client = MagicMock()
     fb_client.chat.completions.create.return_value = {"fb": True}
     p1, p2, p3, _p4 = _custom_route_patches(client)
@@ -137,7 +137,7 @@ def test_conflicting_reasoning_400_classified_as_reasoning_rejection(message):
     assert is_reasoning_field_rejection(message)
     err = RuntimeError(message)
     err.status_code = 400
-    verdict = classify_api_error(err, provider="nous", model="google/gemini-4-neon")
+    verdict = classify_api_error(err, provider="nous", model="google/vendord-4-neon")
     assert verdict.reason == FailoverReason.reasoning_mandatory
     assert verdict.retryable is True and verdict.should_fallback is False
 
@@ -147,7 +147,7 @@ def test_conflicting_reasoning_400_classified_as_reasoning_rejection(message):
     [
         'HTTP 400: "temperature" and "top_p" are both provided with conflicting values',
         "HTTP 400: messages and tools cannot be used together",
-        "HTTP 400: model kimi-k2-thinking and model-b are mutually exclusive",
+        "HTTP 400: model vendoraf-k2-thinking and model-b are mutually exclusive",
     ],
 )
 def test_non_reasoning_conflict_400_not_classified_as_reasoning_rejection(message):
@@ -156,5 +156,5 @@ def test_non_reasoning_conflict_400_not_classified_as_reasoning_rejection(messag
     assert not is_reasoning_field_rejection(message)
     err = RuntimeError(message)
     err.status_code = 400
-    verdict = classify_api_error(err, provider="nous", model="google/gemini-4-neon")
+    verdict = classify_api_error(err, provider="nous", model="google/vendord-4-neon")
     assert verdict.reason != FailoverReason.reasoning_mandatory

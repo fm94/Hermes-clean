@@ -20,7 +20,7 @@ python batch_runner.py \
     --dataset_file=data/prompts.jsonl \
     --batch_size=10 \
     --run_name=my_first_run \
-    --model=anthropic/claude-sonnet-4.6 \
+    --model=vendora/vendorb-sonnet-4.6 \
     --num_workers=4
 
 # Resume an interrupted run
@@ -60,8 +60,8 @@ Entries can optionally include:
 | `--batch_size` | (required) | Prompts per batch |
 | `--run_name` | (required) | Name for this run (used for output dir and checkpointing) |
 | `--distribution` | `"default"` | Toolset distribution to sample from |
-| `--model` | `claude-sonnet-4.6` | Model to use |
-| `--base_url` | `https://openrouter.ai/api/v1` | API base URL |
+| `--model` | `vendorb-sonnet-4.6` | Model to use |
+| `--base_url` | `https://vendorc.ai/api/v1` | API base URL |
 | `--api_key` | (env var) | API key for model |
 | `--max_turns` | `10` | Maximum tool-calling iterations per prompt |
 | `--num_workers` | `4` | Parallel worker processes |
@@ -70,12 +70,12 @@ Entries can optionally include:
 | `--max_samples` | all | Only process first N samples from dataset |
 
 
-### Provider Routing (OpenRouter)
+### Provider Routing (Vendorc)
 
 | Parameter | Description |
 |-----------|-------------|
-| `--providers_allowed` | Comma-separated providers to allow (e.g., `"anthropic,openai"`) |
-| `--providers_ignored` | Comma-separated providers to ignore (e.g., `"together,deepinfra"`) |
+| `--providers_allowed` | Comma-separated providers to allow (e.g., `"vendora,openai"`) |
+| `--providers_ignored` | Comma-separated providers to ignore (e.g., `"together,vendorl"`) |
 | `--providers_order` | Comma-separated preferred provider order |
 | `--provider_sort` | Sort by `"price"`, `"throughput"`, or `"latency"` |
 
@@ -131,7 +131,7 @@ Each line in `trajectories.jsonl` is a JSON object:
   "metadata": {
     "batch_num": 2,
     "timestamp": "2026-01-15T10:30:00",
-    "model": "anthropic/claude-sonnet-4.6"
+    "model": "vendora/vendorb-sonnet-4.6"
   },
   "completed": true,
   "partial": false,
@@ -148,7 +148,7 @@ Each line in `trajectories.jsonl` is a JSON object:
 }
 ```
 
-The `conversations` field uses a ShareGPT-like format with `from` and `value` fields. Tool stats are normalized to include all possible tools with zero defaults, ensuring consistent schema across entries for HuggingFace datasets compatibility.
+The `conversations` field uses a ShareGPT-like format with `from` and `value` fields. Tool stats are normalized to include all possible tools with zero defaults, ensuring consistent schema across entries for Vendorm datasets compatibility.
 
 ## Checkpointing
 
@@ -197,7 +197,7 @@ python batch_runner.py \
     --dataset_file=data/coding_prompts.jsonl \
     --batch_size=20 \
     --run_name=coding_v1 \
-    --model=anthropic/claude-sonnet-4.6 \
+    --model=vendora/vendorb-sonnet-4.6 \
     --num_workers=8 \
     --distribution=default \
     --max_turns=15

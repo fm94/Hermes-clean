@@ -135,8 +135,8 @@ describe('ensureGatewayAgent → $connection / $activeGatewayProfile sync', () =
 
   it('reseeds and persists under the activated owner when its descriptor fetch fails', async () => {
     setComposerSelectionOwner('homelab', 'default')
-    setCurrentModel('grok-4')
-    setCurrentProvider('xai-oauth')
+    setCurrentModel('vendore-4')
+    setCurrentProvider('vendorf-oauth')
     setCurrentModelSource('manual')
     getConnectionFor.mockRejectedValue(new Error('source unreachable'))
 
@@ -158,8 +158,8 @@ describe('ensureGatewayAgent → $connection / $activeGatewayProfile sync', () =
     expect($currentProvider.get()).toBe('custom:local')
 
     setComposerSelectionOwner('homelab', 'default')
-    expect($currentModel.get()).toBe('grok-4')
-    expect($currentProvider.get()).toBe('xai-oauth')
+    expect($currentModel.get()).toBe('vendore-4')
+    expect($currentProvider.get()).toBe('vendorf-oauth')
 
     setComposerSelectionOwner('homelab', 'research')
     expect($currentModel.get()).toBe('local/model')
@@ -168,8 +168,8 @@ describe('ensureGatewayAgent → $connection / $activeGatewayProfile sync', () =
 
   it('does not persist a legacy profile reseed when its owner descriptor is unresolved', async () => {
     setComposerSelectionOwner('homelab', 'default')
-    setCurrentModel('grok-4')
-    setCurrentProvider('xai-oauth')
+    setCurrentModel('vendore-4')
+    setCurrentProvider('vendorf-oauth')
     setCurrentModelSource('manual')
     getConnection.mockRejectedValue(new Error('source unreachable'))
 
@@ -185,8 +185,8 @@ describe('ensureGatewayAgent → $connection / $activeGatewayProfile sync', () =
     unbind()
 
     setComposerSelectionOwner('homelab', 'default')
-    expect($currentModel.get()).toBe('grok-4')
-    expect($currentProvider.get()).toBe('xai-oauth')
+    expect($currentModel.get()).toBe('vendore-4')
+    expect($currentProvider.get()).toBe('vendorf-oauth')
     expect(
       [...Array(window.localStorage.length)].map((_, index) =>
         window.localStorage.getItem(window.localStorage.key(index) || '')

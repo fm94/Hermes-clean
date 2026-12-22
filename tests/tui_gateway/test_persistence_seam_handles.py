@@ -93,9 +93,9 @@ def test_agent_builds_get_the_handle_beside_their_store(launch, monkeypatch):
     captured = []
     monkeypatch.setattr("run_agent.AIAgent", lambda **kwargs: captured.append(kwargs) or types.SimpleNamespace())
     monkeypatch.setattr(server, "_load_enabled_toolsets", lambda platform=None: ["file"])
-    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
+    monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"default": "m", "provider": "vendorac"}})
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **kw: {
-        "provider": "openai-codex", "base_url": "http://127.0.0.1:9/v1", "api_key": "k", "api_mode": "chat_completions",
+        "provider": "vendorac", "base_url": "http://127.0.0.1:9/v1", "api_key": "k", "api_mode": "chat_completions",
         "credential_pool": None})
     server._make_agent("sid", "launch-key")
     assert captured[-1]["session_db"] is server._db

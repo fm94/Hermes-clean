@@ -76,7 +76,7 @@ def test_browser_exec_child_environment(tmp_path, monkeypatch):
     monkeypatch.delenv("ANONYMIZED_TELEMETRY", raising=False)
     monkeypatch.delenv("BH_UPDATE_CHECK", raising=False)
     monkeypatch.delenv("BH_OWNER", raising=False)
-    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "host-session")
+    monkeypatch.setenv("VENDORB_CODE_SESSION_ID", "host-session")
     result = json.loads(bu.browser_exec("print('payload')", session="research", task_id="owner"))
     assert result["success"], result
     child = json.loads(child_view.read_text(encoding="utf-8"))

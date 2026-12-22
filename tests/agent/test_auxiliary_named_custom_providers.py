@@ -27,12 +27,12 @@ class TestNormalizeVisionProvider:
     """_normalize_vision_provider should resolve 'main' to actual main provider."""
 
 
-    def test_main_resolves_to_openrouter(self, tmp_path):
+    def test_main_resolves_to_vendorc(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"default": "anthropic/claude-sonnet-4", "provider": "openrouter"},
+            "model": {"default": "vendora/vendorb-sonnet-4", "provider": "vendorc"},
         })
         from agent.auxiliary_client import _normalize_vision_provider
-        assert _normalize_vision_provider("main") == "openrouter"
+        assert _normalize_vision_provider("main") == "vendorc"
 
 
 
@@ -160,11 +160,11 @@ class TestResolveProviderClientModelNormalization:
 
     def test_matching_native_prefix_is_stripped_for_main_provider(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"default": "zai/glm-5.1", "provider": "zai"},
+            "model": {"default": "vendorbl/vendoraj-5.1", "provider": "vendorbl"},
         })
         with (
             patch("hermes_cli.auth.resolve_api_key_provider_credentials", return_value={
-                "api_key": "glm-key",
+                "api_key": "vendoraj-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
             }),
             patch("agent.auxiliary_client.OpenAI") as mock_openai,
@@ -172,24 +172,24 @@ class TestResolveProviderClientModelNormalization:
             mock_openai.return_value = MagicMock()
             from agent.auxiliary_client import resolve_provider_client
 
-            client, model = resolve_provider_client("main", "zai/glm-5.1")
+            client, model = resolve_provider_client("main", "vendorbl/vendoraj-5.1")
 
         assert client is not None
-        assert model == "glm-5.1"
+        assert model == "vendoraj-5.1"
 
 
     def test_aggregator_vendor_slug_is_preserved(self, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client.OpenAI") as mock_openai:
             mock_openai.return_value = MagicMock()
             from agent.auxiliary_client import resolve_provider_client
 
             client, model = resolve_provider_client(
-                "openrouter", "anthropic/claude-sonnet-4.6"
+                "vendorc", "vendora/vendorb-sonnet-4.6"
             )
 
         assert client is not None
-        assert model == "anthropic/claude-sonnet-4.6"
+        assert model == "vendora/vendorb-sonnet-4.6"
 
 
 class TestResolveVisionProviderClientModelNormalization:
@@ -197,12 +197,12 @@ class TestResolveVisionProviderClientModelNormalization:
 
     def test_vision_auto_strips_matching_main_provider_prefix(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"default": "zai/glm-5.1", "provider": "zai"},
+            "model": {"default": "vendorbl/vendoraj-5.1", "provider": "vendorbl"},
         })
         with (
             patch("agent.auxiliary_client._read_nous_auth", return_value=None),
             patch("hermes_cli.auth.resolve_api_key_provider_credentials", return_value={
-                "api_key": "glm-key",
+                "api_key": "vendoraj-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
             }),
             patch("agent.auxiliary_client.OpenAI") as mock_openai,
@@ -212,15 +212,15 @@ class TestResolveVisionProviderClientModelNormalization:
 
             provider, client, model = resolve_vision_provider_client()
 
-        assert provider == "zai"
+        assert provider == "vendorbl"
         assert client is not None
-        assert model == "glm-5.3-flash"  # zai coding endpoints support this vision-capable fallback
+        assert model == "vendoraj-5.3-flash"  # vendorbl coding endpoints support this vision-capable fallback
 
 
 class TestAutoClientCacheModelCompatibility:
-    """Auto client cache should not keep OpenRouter-format model overrides on non-OR clients."""
+    """Auto client cache should not keep Vendorc-format model overrides on non-OR clients."""
 
-    def test_first_auto_cache_miss_drops_openrouter_model_for_named_custom_runtime(self, tmp_path):
+    def test_first_auto_cache_miss_drops_vendorc_model_for_named_custom_runtime(self, tmp_path):
         from agent import auxiliary_client as ac
 
         ac._client_cache.clear()
@@ -243,7 +243,7 @@ class TestAutoClientCacheModelCompatibility:
             ) as mock_resolve:
                 client, model = ac._get_cached_client(
                     "auto",
-                    "google/gemini-3-flash-preview",
+                    "google/vendord-3-flash-preview",
                     main_runtime=runtime,
                 )
 
@@ -256,12 +256,12 @@ class TestAutoClientCacheModelCompatibility:
 
 
 
-class TestProvidersDictApiModeAnthropicMessages:
+class TestProvidersDictApiModeVendoraMessages:
     """Regression guard for #15033.
 
     Named providers declared under the ``providers:`` dict with
-    ``api_mode: anthropic_messages`` must route auxiliary calls through
-    the Anthropic Messages API (via AnthropicAuxiliaryClient), not
+    ``api_mode: vendora_messages`` must route auxiliary calls through
+    the Vendora Messages API (via VendoraAuxiliaryClient), not
     through an OpenAI chat-completions client.
 
     The bug had two halves: the providers-dict branch of
@@ -272,42 +272,42 @@ class TestProvidersDictApiModeAnthropicMessages:
 
 
 
-    def test_resolve_provider_client_returns_anthropic_client(self, tmp_path, monkeypatch):
-        """Named custom provider with api_mode=anthropic_messages must
-        route through AnthropicAuxiliaryClient, carrying the entry's extra_headers
+    def test_resolve_provider_client_returns_vendora_client(self, tmp_path, monkeypatch):
+        """Named custom provider with api_mode=vendora_messages must
+        route through VendoraAuxiliaryClient, carrying the entry's extra_headers
         like the OpenAI-wire arms do (#109595)."""
         monkeypatch.setenv("MYRELAY_API_KEY", "sk-test")
         _write_config(tmp_path, {
             "providers": {
                 "myrelay": {
                     "name": "myrelay",
-                    "base_url": "https://example-relay.test/anthropic",
+                    "base_url": "https://example-relay.test/vendora",
                     "key_env": "MYRELAY_API_KEY",
-                    "api_mode": "anthropic_messages",
-                    "default_model": "claude-opus-4-7",
+                    "api_mode": "vendora_messages",
+                    "default_model": "vendorb-opus-4-7",
                     "extra_headers": {"X-Gateway-Token": "gw-1"},
                 },
             },
         })
         from agent.auxiliary_client import (
             resolve_provider_client,
-            AnthropicAuxiliaryClient,
-            AsyncAnthropicAuxiliaryClient,
+            VendoraAuxiliaryClient,
+            AsyncVendoraAuxiliaryClient,
         )
         sync_client, sync_model = resolve_provider_client("myrelay", async_mode=False)
-        assert isinstance(sync_client, AnthropicAuxiliaryClient), (
-            f"expected AnthropicAuxiliaryClient, got {type(sync_client).__name__}"
+        assert isinstance(sync_client, VendoraAuxiliaryClient), (
+            f"expected VendoraAuxiliaryClient, got {type(sync_client).__name__}"
         )
-        assert sync_model == "claude-opus-4-7"
+        assert sync_model == "vendorb-opus-4-7"
         sdk_headers = sync_client._real_client._custom_headers
         assert sdk_headers.get("X-Gateway-Token") == "gw-1"
-        assert "anthropic-beta" in sdk_headers, "entry headers must merge onto, not replace, the builder's headers"
+        assert "vendora-beta" in sdk_headers, "entry headers must merge onto, not replace, the builder's headers"
 
         async_client, async_model = resolve_provider_client("myrelay", async_mode=True)
-        assert isinstance(async_client, AsyncAnthropicAuxiliaryClient), (
-            f"expected AsyncAnthropicAuxiliaryClient, got {type(async_client).__name__}"
+        assert isinstance(async_client, AsyncVendoraAuxiliaryClient), (
+            f"expected AsyncVendoraAuxiliaryClient, got {type(async_client).__name__}"
         )
-        assert async_model == "claude-opus-4-7"
+        assert async_model == "vendorb-opus-4-7"
 
 
 
@@ -317,51 +317,51 @@ class TestCustomProviderAliasCollision:
     *alias* (not a canonical provider) must win over the built-in.
 
     Regression guard for #15743: users who defined fallback_model pointing at
-    a custom_providers entry named ``kimi`` were having requests routed to
-    the built-in kimi-coding endpoint because ``_normalize_aux_provider``
-    rewrote ``kimi`` → ``kimi-coding`` before the named-custom lookup.
+    a custom_providers entry named ``vendoraf`` were having requests routed to
+    the built-in vendoraf-coding endpoint because ``_normalize_aux_provider``
+    rewrote ``vendoraf`` → ``vendoraf-coding`` before the named-custom lookup.
     """
 
-    def test_custom_named_kimi_wins_over_builtin_alias(self, tmp_path):
+    def test_custom_named_vendoraf_wins_over_builtin_alias(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "vendorc", "default": "vendora/vendorb-sonnet-4.6"},
             "custom_providers": [
                 {
-                    "name": "kimi",
-                    "base_url": "https://my-custom-kimi.example.com/v1",
-                    "api_key": "my-kimi-key",
-                    "models": {"my-kimi-model": {"context_length": 200000}},
+                    "name": "vendoraf",
+                    "base_url": "https://my-custom-vendoraf.example.com/v1",
+                    "api_key": "my-vendoraf-key",
+                    "models": {"my-vendoraf-model": {"context_length": 200000}},
                 },
             ],
         })
         from agent.auxiliary_client import resolve_provider_client
         from openai import OpenAI
-        client, model = resolve_provider_client("kimi", model="my-kimi-model", raw_codex=True)
+        client, model = resolve_provider_client("vendoraf", model="my-vendoraf-model", raw_codex=True)
         assert isinstance(client, OpenAI)
-        assert "my-custom-kimi.example.com" in str(client.base_url)
-        assert client.api_key == "my-kimi-key"
-        assert model == "my-kimi-model"
+        assert "my-custom-vendoraf.example.com" in str(client.base_url)
+        assert client.api_key == "my-vendoraf-key"
+        assert model == "my-vendoraf-model"
 
-    def test_bare_kimi_without_custom_still_routes_to_builtin(self, tmp_path, monkeypatch):
-        """Regression guard: bare 'kimi' with no custom entry must still
-        reach the built-in kimi-coding provider."""
+    def test_bare_vendoraf_without_custom_still_routes_to_builtin(self, tmp_path, monkeypatch):
+        """Regression guard: bare 'vendoraf' with no custom entry must still
+        reach the built-in vendoraf-coding provider."""
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "vendorc", "default": "vendora/vendorb-sonnet-4.6"},
         })
-        monkeypatch.setenv("KIMI_API_KEY", "builtin-kimi-key")
+        monkeypatch.setenv("VENDORAF_API_KEY", "builtin-vendoraf-key")
         from agent.auxiliary_client import resolve_provider_client
-        client, _ = resolve_provider_client("kimi", model="kimi-k2-0905-preview", raw_codex=True)
+        client, _ = resolve_provider_client("vendoraf", model="vendoraf-k2-0905-preview", raw_codex=True)
         assert client is not None
         base_url = str(client.base_url)
-        # Built-in kimi-coding points at api.moonshot.ai
-        assert "moonshot" in base_url or "kimi" in base_url, f"unexpected base_url {base_url!r}"
+        # Built-in vendoraf-coding points at api.vendorae.ai
+        assert "vendorae" in base_url or "vendoraf" in base_url, f"unexpected base_url {base_url!r}"
 
     @pytest.mark.parametrize("provider", ["llamacpp", "custom:llamacpp"])
     def test_named_llamacpp_wins_over_local_server_alias(self, tmp_path, provider):
         """A ``providers:`` entry whose name is also a local-server alias (``llamacpp``) resolves to
         its configured base_url, not to the alias's generic ``custom`` branch (#115990)."""
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "vendorc", "default": "vendora/vendorb-sonnet-4.6"},
             "providers": {
                 "llamacpp": {
                     "base_url": "http://127.0.0.1:8081/v1",
@@ -384,13 +384,13 @@ class TestCustomProviderAliasCollision:
         _try_activate_fallback to route a fallback through a built-in
         provider name but targeting a user-supplied endpoint."""
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "vendorc", "default": "vendora/vendorb-sonnet-4.6"},
         })
-        monkeypatch.setenv("KIMI_API_KEY", "builtin-kimi-key")
+        monkeypatch.setenv("VENDORAF_API_KEY", "builtin-vendoraf-key")
         from agent.auxiliary_client import resolve_provider_client
         from openai import OpenAI
         client, _ = resolve_provider_client(
-            "kimi-coding", model="kimi-k2", raw_codex=True,
+            "vendoraf-coding", model="vendoraf-k2", raw_codex=True,
             explicit_base_url="https://override.example.com",
             explicit_api_key="override-key",
         )
@@ -404,7 +404,7 @@ class TestResolveProviderClientMainRuntimeCustom:
     resolve_provider_client('custom', ..., main_runtime=...) must reuse the
     main_runtime's base_url + api_key instead of re-resolving from the bare
     'custom' provider name.  Re-resolution loses the provider name and falls
-    back to OpenRouter or a wrong API-key provider. (#45472)"""
+    back to Vendorc or a wrong API-key provider. (#45472)"""
 
     def test_custom_provider_main_runtime_used_directly(self, tmp_path, monkeypatch):
         """main_runtime with base_url + api_key for a named custom provider
@@ -415,15 +415,15 @@ class TestResolveProviderClientMainRuntimeCustom:
             "provider": "custom",
             "base_url": "https://my-gateway.example.com/v1",
             "api_key": "***",
-            "model": "glm-5.1",
+            "model": "vendoraj-5.1",
         }
         client, model = resolve_provider_client(
             "custom",
-            model="explicit-glm-5.1",
+            model="explicit-vendoraj-5.1",
             main_runtime=main_runtime,
         )
         assert client is not None
-        assert model == "explicit-glm-5.1"
+        assert model == "explicit-vendoraj-5.1"
         assert "my-gateway.example.com" in str(client.base_url)
         assert client.api_key == "***"
 
@@ -434,8 +434,8 @@ class TestResolveProviderClientMainRuntimeCustom:
         # Ensure no env-provided credentials interfere
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORA_API_KEY", raising=False)
 
         from agent.auxiliary_client import resolve_provider_client
         # main_runtime with key but no base_url → must fall through
@@ -547,18 +547,18 @@ class TestKeyedCustomProviderReasoningWire:
     """
 
     _KEYED = {
-        "model": {"default": "vendor/model", "provider": "groq"},
-        "providers": {"groq": {"name": "groq", "api": "https://api.groq.com/openai/v1", "api_key": "k"}},
+        "model": {"default": "vendor/model", "provider": "vendorh"},
+        "providers": {"vendorh": {"name": "vendorh", "api": "https://api.vendorh.com/openai/v1", "api_key": "k"}},
     }
 
-    @pytest.mark.parametrize("provider", ["groq", "main", "custom:groq"])
+    @pytest.mark.parametrize("provider", ["vendorh", "main", "custom:vendorh"])
     def test_keyed_entry_sends_top_level_reasoning_effort(self, tmp_path, provider):
-        """api.groq.com takes top-level reasoning_effort only as 'none'/'default' (#75089), so the
+        """api.vendorh.com takes top-level reasoning_effort only as 'none'/'default' (#75089), so the
         configured 'medium' is clamped to 'default' — the bare-key case goes through ``call_llm``."""
         _write_config(tmp_path, self._KEYED)
         from agent.auxiliary_client import _build_call_kwargs, call_llm
-        common = dict(reasoning_config={"enabled": True, "effort": "medium"}, base_url="https://api.groq.com/openai/v1")
-        if provider == "groq":
+        common = dict(reasoning_config={"enabled": True, "effort": "medium"}, base_url="https://api.vendorh.com/openai/v1")
+        if provider == "vendorh":
             client = MagicMock(base_url=common["base_url"])
             with patch("agent.auxiliary_client._get_cached_client", return_value=(client, "vendor/model")), \
                     patch("agent.auxiliary_client._validate_llm_response", side_effect=lambda resp, _t, **_kw: resp):
@@ -575,8 +575,8 @@ class TestKeyedCustomProviderReasoningWire:
         nested = {"reasoning": {"enabled": True, "effort": "medium"}}
         # Aggregator profile: nested extra_body.reasoning is its wire; unchanged.
         kwargs = _build_call_kwargs(
-            "openrouter", "vendor/model", [{"role": "user", "content": "hi"}],
-            reasoning_config={"enabled": True, "effort": "medium"}, base_url="https://openrouter.ai/api/v1",
+            "vendorc", "vendor/model", [{"role": "user", "content": "hi"}],
+            reasoning_config={"enabled": True, "effort": "medium"}, base_url="https://vendorc.ai/api/v1",
         )
         assert kwargs["extra_body"] == nested and "reasoning_effort" not in kwargs
         # No keyed entry, no base_url, no profile: generic fallback, never the custom projection.
@@ -641,8 +641,8 @@ class TestAuxInheritsCustomProviderExtraBody:
         from agent.auxiliary_client import _build_call_kwargs
         msgs = [{"role": "user", "content": "hi"}]
         # A fallback to a built-in never carries the custom entry's body.
-        openrouter = _build_call_kwargs("openrouter", "vendor/model", msgs, base_url="https://openrouter.ai/api/v1")
-        assert "user" not in (openrouter.get("extra_body") or {})
+        vendorc = _build_call_kwargs("vendorc", "vendor/model", msgs, base_url="https://vendorc.ai/api/v1")
+        assert "user" not in (vendorc.get("extra_body") or {})
         # A fallback to another named entry carries ITS body, not the primary's.
         other = _build_call_kwargs("custom:other-proxy", "m", msgs, base_url="https://other.example/v1/")
         assert other["extra_body"]["user"] == "other-user"

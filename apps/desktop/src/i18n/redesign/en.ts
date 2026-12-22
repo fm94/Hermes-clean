@@ -563,7 +563,7 @@ export const enRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'Channel where the bot sends proactive messages (routine results, reminders).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'Default channel or group for routine results.'
       }
     }
@@ -752,9 +752,9 @@ export const enRedesign: RedesignOverlay = {
     ],
     voiceEngineChained: 'Speech-to-text + agent voice',
     voiceEngineLive: 'GPT-Live (full-duplex, delegates to the agent)',
-    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delegates to the agent)',
-    voiceEngineGrokLive: 'Grok Voice (full-duplex, delegates to the agent)',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delegates to the agent)',
+    voiceEngineVendordLive: 'Vendord Live (full-duplex, delegates to the agent)',
+    voiceEngineVendoreLive: 'Vendore Voice (full-duplex, delegates to the agent)',
+    voiceEngineVendorzLive: 'Vendorz Realtime (full-duplex, delegates to the agent)',
     commandDescs: {
       '/export': 'Export an agent (settings, skills, theme) to a shareable archive',
       '/import': 'Import an agent archive as a new agent',
@@ -1004,7 +1004,7 @@ export const enRedesign: RedesignOverlay = {
     action: 'Import chat',
     search: 'Search loaded chats',
     scanError: 'Could not find chats',
-    emptyHelp: 'Claude Code and Codex chats on this machine will appear here.',
+    emptyHelp: 'Vendorb Code and Codex chats on this machine will appear here.',
     searchHelp: 'Try another title or folder, or load more chats.',
     more: 'Load more chats',
     chooseHelp: 'Choose a chat to read its history before bringing it into Hermes.'

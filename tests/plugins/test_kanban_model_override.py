@@ -89,25 +89,25 @@ def test_set_and_clear_model_override(conn):
 def test_provider_without_model_rejected(conn):
     tid = kb.create_task(conn, title="t", assignee="worker")
     with pytest.raises(ValueError):
-        kb.set_model_override(conn, tid, None, provider="openrouter")
+        kb.set_model_override(conn, tid, None, provider="vendorc")
     with pytest.raises(ValueError):
         kb.create_task(
-            conn, title="t2", assignee="worker", provider_override="openrouter",
+            conn, title="t2", assignee="worker", provider_override="vendorc",
         )
 
 
 def test_create_task_with_model_and_provider(conn):
     tid = kb.create_task(
         conn, title="t", assignee="worker",
-        model_override="qwen-max", provider_override="openrouter",
+        model_override="vendorag-max", provider_override="vendorc",
     )
     t = kb.get_task(conn, tid)
-    assert t.model_override == "qwen-max"
-    assert t.provider_override == "openrouter"
+    assert t.model_override == "vendorag-max"
+    assert t.provider_override == "vendorc"
     # Creation event carries the override for auditability.
     ev = next(e for e in kb.list_events(conn, tid) if e.kind == "created")
-    assert ev.payload["model_override"] == "qwen-max"
-    assert ev.payload["provider_override"] == "openrouter"
+    assert ev.payload["model_override"] == "vendorag-max"
+    assert ev.payload["provider_override"] == "vendorc"
 
 
 
@@ -120,8 +120,8 @@ def test_create_task_with_model_and_provider(conn):
 @pytest.mark.parametrize(
     "overrides, expected_model, expected_provider, expected_reasoning",
     [
-        ({"model_override": "glm-5", "provider_override": "openrouter",
-          "reasoning_effort": "high"}, "glm-5", "openrouter", "high"),
+        ({"model_override": "vendoraj-5", "provider_override": "vendorc",
+          "reasoning_effort": "high"}, "vendoraj-5", "vendorc", "high"),
         ({"reasoning_effort": "high"}, "profile-model", "custom", "high"),
         ({"reasoning_effort": "none"}, "profile-model", "custom", None),
         ({}, "profile-model", "custom", "low"),
@@ -162,7 +162,7 @@ def test_spawn_resolves_claimed_task_policy(
         authority=SimpleNamespace(profile_id=str(profile)), actor=actor, native_owner=True)
     config = {"model": {"default": "profile-model", "provider": "custom"},
               "agent": {"reasoning_effort": "medium",
-                        "reasoning_overrides": {"profile-model": "low", "glm-5": "low"}},
+                        "reasoning_overrides": {"profile-model": "low", "vendoraj-5": "low"}},
               "platform_toolsets": {"cli": ["terminal"]}}
     original_config = json.dumps(config, sort_keys=True)
 
@@ -279,7 +279,7 @@ def test_reasoning_effort_survives_clearing_the_model(conn):
     not silently reset the thinking depth the operator chose."""
     tid = kb.create_task(
         conn, title="t", assignee="worker",
-        model_override="glm-5", provider_override="openrouter",
+        model_override="vendoraj-5", provider_override="vendorc",
         reasoning_effort="ultra",
     )
     assert kb.set_model_override(conn, tid, None)

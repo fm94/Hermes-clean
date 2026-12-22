@@ -1,4 +1,4 @@
-"""Overflow recovery handlers (413, context overflow, Anthropic long-context
+"""Overflow recovery handlers (413, context overflow, Vendora long-context
 tier 429) must hand the compressor an overhead-aware token estimate that counts
 tool schemas, not a messages-only estimate (LCM issue 441). Also: the retry
 diagnostics buffered during long-context recovery must flush correctly (muted
@@ -63,7 +63,7 @@ def agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -105,7 +105,7 @@ def _make_context_overflow_error():
 
 
 def _make_prompt_too_long_error():
-    """Anthropic's 'prompt is too long' variant of context overflow."""
+    """Vendora's 'prompt is too long' variant of context overflow."""
     err = Exception(
         "Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
         "'message': 'prompt is too long: 233153 tokens > 200000 maximum'}}"

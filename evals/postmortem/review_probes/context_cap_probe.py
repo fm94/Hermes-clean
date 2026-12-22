@@ -17,7 +17,7 @@ home = tempfile.mkdtemp(prefix='cap-review-')
 os.environ['HERMES_HOME'] = home
 os.environ['HERMES_DISABLE_REDACTION'] = 'true'
 import hermes_yaml as yaml
-cfg = {'model': {'default': 'anthropic/claude-fable-5.1', 'provider':'openai-compat', 'base_url':'http://127.0.0.1:1/v1', 'context_length':1000000}, 'compression':{'threshold':0.85}, 'delegation': {}}
+cfg = {'model': {'default': 'vendora/vendorb-fable-5.1', 'provider':'openai-compat', 'base_url':'http://127.0.0.1:1/v1', 'context_length':1000000}, 'compression':{'threshold':0.85}, 'delegation': {}}
 if len(sys.argv)>3:
     cfg['delegation']['compression_threshold_tokens'] = json.loads(sys.argv[3])
 Path(home,'config.yaml').write_text(yaml.safe_dump(cfg), encoding='utf-8')
@@ -33,7 +33,7 @@ from persistence_assembly import open_persistence, profile_scope
 from unittest.mock import patch
 print('IDENTITY',json.dumps({'tag':tag,'tree':root,'delegate':dt.__file__,'compressor':mod.__file__,'cap_present':hasattr(dt,'_apply_child_compression_cap'),'home':home}),flush=True)
 db=open_persistence(profile_scope(home=Path(home)),eager=True)
-parent=AIAgent(api_key='test-key',base_url='http://127.0.0.1:1/v1',provider='openai-compat',model='anthropic/claude-fable-5.1',enabled_toolsets=[],quiet_mode=True,skip_context_files=True,skip_memory=True,save_trajectories=False,persistence=db)
+parent=AIAgent(api_key='test-key',base_url='http://127.0.0.1:1/v1',provider='openai-compat',model='vendora/vendorb-fable-5.1',enabled_toolsets=[],quiet_mode=True,skip_context_files=True,skip_memory=True,save_trajectories=False,persistence=db)
 child=dt._build_child_agent(task_index=0,goal='Review compression cap; continue the task.',context=None,toolsets=[],model=None,max_iterations=10,task_count=1,parent_agent=parent)
 cc=child.context_compressor
 print('SPAWN',json.dumps({'parent':parent.context_compressor.threshold_tokens,'child':cc.threshold_tokens,'cap':cc.threshold_tokens_cap,'tail':cc.tail_token_budget,'enabled':child.compression_enabled}),flush=True)
@@ -81,7 +81,7 @@ from agent.turn_context import _preflight_request_tokens, _agent_stale_thinking_
 history=[{'role':'user','content':'review'}]
 for i in range(24):
     history += [{'role':'assistant','content':'observed','reasoning_content':'reasoning detail '*4000},{'role':'user','content':'continue'}]
-for provider, model in [('openai-compat','test-model'),('deepseek','deepseek-chat')]:
+for provider, model in [('openai-compat','test-model'),('vendorad','vendorad-chat')]:
     route=SimpleNamespace(provider=provider,model=model,base_url='http://127.0.0.1:1/v1',api_mode='chat_completions',tools=[])
     pressure=_preflight_request_tokens(route,history,'')
     print('ACCOUNTING',provider,_agent_stale_thinking_on_wire(route),pressure,cc.should_compress(pressure),flush=True)

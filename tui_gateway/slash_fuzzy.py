@@ -1,4 +1,4 @@
-"""Description-aware fuzzy scoring for slash-menu completions (ported from superagent-ai/grok-cli
+"""Description-aware fuzzy scoring for slash-menu completions (ported from superagent-ai/vendore-cli
 ``src/ui/slash-menu.ts``; mirrored in ``apps/shared/src/slash-score.ts``). Tiers: exact command
 token (0), prefix (1), substring (2); the DESCRIPTION is tokenized and matched at +3 (3/4/5), so
 ``/summary`` surfaces a command whose description mentions summaries. Lower wins; ``math.inf`` = miss."""

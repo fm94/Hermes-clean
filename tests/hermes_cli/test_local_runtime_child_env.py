@@ -17,7 +17,7 @@ from hermes_cli.local_runtime.processes import server_child_env, spawn_server
 
 
 def test_supervisor_spawns_llama_server_without_credentials_but_keeps_runtime_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-secret")
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-secret")
     monkeypatch.setenv("SOME_TOKEN", "t")
     monkeypatch.setenv("DB_PASSWORD", "p")
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
@@ -35,7 +35,7 @@ def test_supervisor_spawns_llama_server_without_credentials_but_keeps_runtime_en
     finally:
         sup.stop()
     child_env = spawns[0]["env"]
-    assert "FIRECRAWL_API_KEY" not in child_env
+    assert "VENDORAA_API_KEY" not in child_env
     assert "SOME_TOKEN" not in child_env
     assert "DB_PASSWORD" not in child_env
     assert child_env["CUDA_VISIBLE_DEVICES"] == "0"

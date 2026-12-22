@@ -1,23 +1,23 @@
 """Regression tests for the OAuth dispatcher in hermes_cli.web_server.
 
 Bug history (2026-05-09): the `_OAUTH_PROVIDER_CATALOG` had two entries
-flagged ``flow: "pkce"`` — anthropic and minimax-oauth — and the
-dispatcher ``start_oauth_login`` hardcoded ``_start_anthropic_pkce()``
-for any pkce-flagged provider. So clicking "Login" next to MiniMax in
-the dashboard's Keys tab silently launched the Anthropic/Claude OAuth
-flow. The Anthropic dashboard flow was later removed entirely because
+flagged ``flow: "pkce"`` — vendora and vendorak-oauth — and the
+dispatcher ``start_oauth_login`` hardcoded ``_start_vendora_pkce()``
+for any pkce-flagged provider. So clicking "Login" next to Vendorak in
+the dashboard's Keys tab silently launched the Vendora/Vendorb OAuth
+flow. The Vendora dashboard flow was later removed entirely because
 Hermes must not mint subscription OAuth tokens from an unattended HTTP
 endpoint; only the approved external CLI path remains.
 
 The fix:
-  1. Catalog entry for minimax-oauth changed from ``flow: "pkce"`` to
+  1. Catalog entry for vendorak-oauth changed from ``flow: "pkce"`` to
      ``flow: "device_code"`` (the actual UX is verification URI + user
      code + background poll, with PKCE as a security extension).
-  2. New MiniMax branch added to ``_start_device_code_flow``.
-  3. Anthropic's catalog entry changed to ``flow: "external"`` and its
+  2. New Vendorak branch added to ``_start_device_code_flow``.
+  3. Vendora's catalog entry changed to ``flow: "external"`` and its
      dashboard start/submit routes now reject the removed flow. Any future
      provider added without an explicit flow gets a clean error instead of
-     silently launching Anthropic OAuth.
+     silently launching Vendora OAuth.
 
 These tests pin the corrected behavior.
 """
@@ -72,55 +72,55 @@ def _invoke_scope_refusal():
     return httpx.HTTPStatusError("invalid scope", request=request, response=response)
 
 
-def test_minimax_login_does_not_launch_anthropic_flow():
-    """Click 'Login' on MiniMax → MUST NOT return claude.ai auth_url."""
+def test_vendorak_login_does_not_launch_vendora_flow():
+    """Click 'Login' on Vendorak → MUST NOT return vendorb.ai auth_url."""
     fake_user_code_resp = {
         "user_code": "ABCD-1234",
-        "verification_uri": "https://api.minimax.io/oauth/verify",
+        "verification_uri": "https://api.vendorak.io/oauth/verify",
         # `expired_in` < 1e12 so the heuristic treats it as seconds.
         "expired_in": 600,
         "interval": 2000,
         "state": "stub-state",
     }
     with patch(
-        "hermes_cli.auth._minimax_request_user_code",
+        "hermes_cli.auth._vendorak_request_user_code",
         return_value=fake_user_code_resp,
     ), patch(
-        "hermes_cli.auth._minimax_pkce_pair",
+        "hermes_cli.auth._vendorak_pkce_pair",
         return_value=("verifier-stub", "challenge-stub", "stub-state"),
     ), patch(
-        "hermes_cli.web_server_oauth._minimax_poller",
+        "hermes_cli.web_server_oauth._vendorak_poller",
         return_value=None,
     ):
         resp = client.post(
-            "/api/providers/oauth/minimax-oauth/start",
+            "/api/providers/oauth/vendorak-oauth/start",
             headers=HEADERS,
         )
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
 
-    # The bug used to return Anthropic's auth_url — make sure the response
-    # references neither the auth_url field nor anything Claude-related.
+    # The bug used to return Vendora's auth_url — make sure the response
+    # references neither the auth_url field nor anything Vendorb-related.
     assert "auth_url" not in body
-    assert "claude.ai" not in str(body).lower()
+    assert "vendorb.ai" not in str(body).lower()
 
-    # And the response IS the device-code shape pointing at MiniMax.
+    # And the response IS the device-code shape pointing at Vendorak.
     assert body["flow"] == "device_code"
-    assert "minimax" in body["verification_url"].lower()
+    assert "vendorak" in body["verification_url"].lower()
     assert body["user_code"] == "ABCD-1234"
     assert body["expires_in"] == 600
 
 
 
 
-def test_minimax_start_route_honors_poller_mock_on_owning_module(tmp_path, monkeypatch):
-    """A monkeypatch on ``web_server_oauth._minimax_poller`` must intercept the
+def test_vendorak_start_route_honors_poller_mock_on_owning_module(tmp_path, monkeypatch):
+    """A monkeypatch on ``web_server_oauth._vendorak_poller`` must intercept the
     background thread the /start route spawns.
 
     Regression: the router imported the poller functions at module level, so a
     test's patch on the owning module was a no-op — the REAL poller ran on the
-    leaked daemon thread, hit the live MiniMax endpoint from CI, and its
+    leaked daemon thread, hit the live Vendorak endpoint from CI, and its
     getaddrinfo call segfaulted a later test's collection (CI flake, run
     34323790818). The router must resolve pollers late, at spawn time.
     """
@@ -129,7 +129,7 @@ def test_minimax_start_route_honors_poller_mock_on_owning_module(tmp_path, monke
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     fake_user_code_resp = {
         "user_code": "ABCD-1234",
-        "verification_uri": "https://api.minimax.io/oauth/verify",
+        "verification_uri": "https://api.vendorak.io/oauth/verify",
         "expired_in": 600,
         "interval": 2000,
         "state": "stub-state",
@@ -142,85 +142,85 @@ def test_minimax_start_route_honors_poller_mock_on_owning_module(tmp_path, monke
 
     def fail_poll_token(**kwargs):
         real_network_hit.set()
-        raise AssertionError("real _minimax_poller body must not run under the mock")
+        raise AssertionError("real _vendorak_poller body must not run under the mock")
 
     with patch(
-        "hermes_cli.auth._minimax_request_user_code",
+        "hermes_cli.auth._vendorak_request_user_code",
         return_value=fake_user_code_resp,
     ), patch(
-        "hermes_cli.auth._minimax_pkce_pair",
+        "hermes_cli.auth._vendorak_pkce_pair",
         return_value=("verifier-stub", "challenge-stub", "stub-state"),
     ), patch(
-        "hermes_cli.auth._minimax_poll_token",
+        "hermes_cli.auth._vendorak_poll_token",
         fail_poll_token,
     ), patch(
-        "hermes_cli.web_server_oauth._minimax_poller",
+        "hermes_cli.web_server_oauth._vendorak_poller",
         fake_poller,
     ):
-        resp = client.post("/api/providers/oauth/minimax-oauth/start", headers=HEADERS)
+        resp = client.post("/api/providers/oauth/vendorak-oauth/start", headers=HEADERS)
         assert resp.status_code == 200, resp.text
         assert mock_ran.wait(timeout=5), "patched poller never ran — router bypassed the seam"
         assert not real_network_hit.is_set()
     _web_server_oauth._oauth_sessions.pop(resp.json()["session_id"], None)
 
 
-def _write_anthropic_pool(home, rows):
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": rows}}), encoding="utf-8")
+def _write_vendora_pool(home, rows):
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendora": rows}}), encoding="utf-8")
 
 
-def _anthropic_card():
+def _vendora_card():
     resp = client.get("/api/providers/oauth", headers=HEADERS)
     assert resp.status_code == 200, resp.text
-    return {p["id"]: p for p in resp.json()["providers"]}["anthropic"]
+    return {p["id"]: p for p in resp.json()["providers"]}["vendora"]
 
 
-def test_anthropic_card_connected_by_pool_only_login(tmp_path, monkeypatch):
-    """`hermes auth add anthropic` writes only the pool: the card must read Connected (#130480),
+def test_vendora_card_connected_by_pool_only_login(tmp_path, monkeypatch):
+    """`hermes auth add vendora` writes only the pool: the card must read Connected (#130480),
     even between refreshes when the stored access token has lapsed but a refresh token remains.
-    A Claude Code adoption row ahead of it belongs to the claude-code card, not this one."""
+    A Vendorb Code adoption row ahead of it belongs to the vendorb-code card, not this one."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
+    for var in ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
-    _write_anthropic_pool(tmp_path, [{
-        "id": "29621e", "label": "claude_code", "auth_type": "oauth", "priority": 0, "source": "claude_code",
+    _write_vendora_pool(tmp_path, [{
+        "id": "29621e", "label": "vendorb_code", "auth_type": "oauth", "priority": 0, "source": "vendorb_code",
         "access_token": "sk-ant-oat01-cc", "refresh_token": "r", "expires_at_ms": int(time.time() * 1000) + 3_600_000,
     }, {
-        "id": "f80eb6", "label": "anthropic-oauth-1", "auth_type": "oauth", "priority": 1,
+        "id": "f80eb6", "label": "vendora-oauth-1", "auth_type": "oauth", "priority": 1,
         "source": "manual:hermes_pkce", "access_token": "sk-ant-oat01-pool-token",
         "refresh_token": "sk-ant-ort01-refresh", "expires_at_ms": int(time.time() * 1000) - 60_000,
     }])
 
-    card = _anthropic_card()
+    card = _vendora_card()
 
     assert card["status"]["logged_in"] is True
     assert card["status"]["source"] == "credential_pool"
-    assert card["status"]["source_label"] == "Credential pool (anthropic-oauth-1)"
+    assert card["status"]["source_label"] == "Credential pool (vendora-oauth-1)"
     assert card["disconnectable"] is True
 
 
-def test_anthropic_card_disconnect_removes_only_its_own_sign_in(tmp_path, monkeypatch):
-    """The card names one pooled sign-in, so its delete must not take the rest of the Anthropic pool
-    with it: a separately added API key and a Claude Code row survive the disconnect."""
+def test_vendora_card_disconnect_removes_only_its_own_sign_in(tmp_path, monkeypatch):
+    """The card names one pooled sign-in, so its delete must not take the rest of the Vendora pool
+    with it: a separately added API key and a Vendorb Code row survive the disconnect."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
+    for var in ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     far = int(time.time() * 1000) + 3_600_000
-    _write_anthropic_pool(tmp_path, [
-        {"id": "o1", "label": "anthropic-oauth-1", "auth_type": "oauth", "priority": 0, "source": "manual:hermes_pkce",
+    _write_vendora_pool(tmp_path, [
+        {"id": "o1", "label": "vendora-oauth-1", "auth_type": "oauth", "priority": 0, "source": "manual:hermes_pkce",
          "access_token": "sk-ant-oat01-x", "refresh_token": "r", "expires_at_ms": far},
         {"id": "k1", "label": "work-api-key", "auth_type": "api_key", "priority": 1, "source": "manual",
          "access_token": "sk-ant-api03-work"},
-        {"id": "c1", "label": "claude_code", "auth_type": "oauth", "priority": 2, "source": "claude_code",
+        {"id": "c1", "label": "vendorb_code", "auth_type": "oauth", "priority": 2, "source": "vendorb_code",
          "access_token": "sk-ant-oat01-cc", "refresh_token": "r", "expires_at_ms": far},
     ])
-    assert _anthropic_card()["status"]["source_label"] == "Credential pool (anthropic-oauth-1)"
+    assert _vendora_card()["status"]["source_label"] == "Credential pool (vendora-oauth-1)"
 
-    resp = client.delete("/api/providers/oauth/anthropic", headers=HEADERS)
+    resp = client.delete("/api/providers/oauth/vendora", headers=HEADERS)
 
     assert resp.status_code == 200, resp.text
-    left = json.loads((tmp_path / "auth.json").read_text(encoding="utf-8"))["credential_pool"]["anthropic"]
+    left = json.loads((tmp_path / "auth.json").read_text(encoding="utf-8"))["credential_pool"]["vendora"]
     assert sorted(row["id"] for row in left) == ["c1", "k1"]
-    assert _anthropic_card()["status"]["logged_in"] is False
+    assert _vendora_card()["status"]["logged_in"] is False
 
 
 def test_profile_disconnect_never_rewrites_the_default_profiles_login(tmp_path, monkeypatch):
@@ -229,20 +229,20 @@ def test_profile_disconnect_never_rewrites_the_default_profiles_login(tmp_path, 
     copy left root's login in place and shadowed every later root change. The card says so instead;
     the profile's own PKCE sign-in still disconnects, touching only the profile."""
     profile_home = _make_profile_home(tmp_path, monkeypatch)
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
+    for var in ("VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     far = int(time.time() * 1000) + 3_600_000
     (tmp_path / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
-        "anthropic": [
-            {"id": "o1", "label": "anthropic-oauth-1", "auth_type": "oauth", "priority": 0,
+        "vendora": [
+            {"id": "o1", "label": "vendora-oauth-1", "auth_type": "oauth", "priority": 0,
              "source": "manual:hermes_pkce", "access_token": "sk-ant-oat01-root", "refresh_token": "r",
              "expires_at_ms": far},
             {"id": "k1", "label": "root-key", "auth_type": "api_key", "priority": 1, "source": "manual",
              "access_token": "sk-ant-api03-root"}],
-        "xai-oauth": [
-            {"id": "x1", "label": "xai-1", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
-             "access_token": "xai-root", "refresh_token": "r", "expires_at_ms": far}]},
-        "providers": {"xai-oauth": {"tokens": {"access_token": "xai-root", "refresh_token": "r"}}}}), encoding="utf-8")
+        "vendorf-oauth": [
+            {"id": "x1", "label": "vendorf-1", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
+             "access_token": "vendorf-root", "refresh_token": "r", "expires_at_ms": far}]},
+        "providers": {"vendorf-oauth": {"tokens": {"access_token": "vendorf-root", "refresh_token": "r"}}}}), encoding="utf-8")
 
     def root_pool(provider):
         return [row["id"] for row in json.loads((tmp_path / "auth.json").read_text())["credential_pool"][provider]]
@@ -252,23 +252,23 @@ def test_profile_disconnect_never_rewrites_the_default_profiles_login(tmp_path, 
         return json.loads(path.read_text()).get("credential_pool", {}).get(provider) if path.exists() else None
 
     cards = {p["id"]: p for p in client.get("/api/providers/oauth?profile=coder", headers=HEADERS).json()["providers"]}
-    for provider_id in ("anthropic", "xai-oauth"):
+    for provider_id in ("vendora", "vendorf-oauth"):
         assert cards[provider_id]["status"]["logged_in"] is True
         assert cards[provider_id]["disconnectable"] is False
         assert "default profile" in cards[provider_id]["disconnect_hint"]
         resp = client.delete(f"/api/providers/oauth/{provider_id}?profile=coder", headers=HEADERS)
         assert resp.status_code == 400 and "default profile" in resp.text
         assert profile_pool(provider_id) is None
-    assert root_pool("anthropic") == ["o1", "k1"] and root_pool("xai-oauth") == ["x1"]
+    assert root_pool("vendora") == ["o1", "k1"] and root_pool("vendorf-oauth") == ["x1"]
 
-    (profile_home / ".anthropic_oauth.json").write_text(json.dumps(
+    (profile_home / ".vendora_oauth.json").write_text(json.dumps(
         {"accessToken": "sk-ant-oat01-own", "refreshToken": "r", "expiresAt": far}), encoding="utf-8")
-    resp = client.delete("/api/providers/oauth/anthropic?profile=coder", headers=HEADERS)
+    resp = client.delete("/api/providers/oauth/vendora?profile=coder", headers=HEADERS)
 
     assert resp.status_code == 200, resp.text
-    assert not (profile_home / ".anthropic_oauth.json").exists()
-    assert profile_pool("anthropic") is None
-    assert root_pool("anthropic") == ["o1", "k1"]
+    assert not (profile_home / ".vendora_oauth.json").exists()
+    assert profile_pool("vendora") is None
+    assert root_pool("vendora") == ["o1", "k1"]
 
 
 def test_oauth_provider_status_uses_profile_query(tmp_path, monkeypatch):
@@ -304,23 +304,23 @@ def test_oauth_start_stores_profile_for_background_completion(tmp_path, monkeypa
     _make_profile_home(tmp_path, monkeypatch)
     fake_user_code_resp = {
         "user_code": "ABCD-1234",
-        "verification_uri": "https://api.minimax.io/oauth/verify",
+        "verification_uri": "https://api.vendorak.io/oauth/verify",
         "expired_in": 600,
         "interval": 2000,
         "state": "stub-state",
     }
     with patch(
-        "hermes_cli.auth._minimax_request_user_code",
+        "hermes_cli.auth._vendorak_request_user_code",
         return_value=fake_user_code_resp,
     ), patch(
-        "hermes_cli.auth._minimax_pkce_pair",
+        "hermes_cli.auth._vendorak_pkce_pair",
         return_value=("verifier-stub", "challenge-stub", "stub-state"),
     ), patch(
-        "hermes_cli.web_server_oauth._minimax_poller",
+        "hermes_cli.web_server_oauth._vendorak_poller",
         return_value=None,
     ):
         resp = client.post(
-            "/api/providers/oauth/minimax-oauth/start?profile=coder",
+            "/api/providers/oauth/vendorak-oauth/start?profile=coder",
             headers=HEADERS,
         )
 
@@ -341,11 +341,11 @@ def test_oauth_session_cannot_be_polled_or_cancelled_from_another_profile(
     (tmp_path / "profiles" / "worker").mkdir(parents=True)
     (tmp_path / "profiles" / "worker" / "config.yaml").write_text("{}\n")  # identity marker
     session_id, _session = _rt_oauth._new_oauth_session(
-        "xai-oauth", "device_code", profile="worker"
+        "vendorf-oauth", "device_code", profile="worker"
     )
     try:
         poll_resp = client.get(
-            f"/api/providers/oauth/xai-oauth/poll/{session_id}",
+            f"/api/providers/oauth/vendorf-oauth/poll/{session_id}",
             headers=HEADERS,
         )
         assert poll_resp.status_code == 400, poll_resp.text
@@ -360,7 +360,7 @@ def test_oauth_session_cannot_be_polled_or_cancelled_from_another_profile(
         assert session_id in _web_server_oauth._oauth_sessions
 
         correct_poll = client.get(
-            f"/api/providers/oauth/xai-oauth/poll/{session_id}?profile=worker",
+            f"/api/providers/oauth/vendorf-oauth/poll/{session_id}?profile=worker",
             headers=HEADERS,
         )
         assert correct_poll.status_code == 200, correct_poll.text
@@ -430,7 +430,7 @@ def test_codex_dashboard_worker_stops_polling_after_cancel(tmp_path, monkeypatch
     monkeypatch.setattr(httpx, "Client", _Client)
     monkeypatch.setattr(auth_mod, "_save_codex_tokens", lambda tokens, **_kw: saved.append(tokens))
 
-    sid, _ = _rt_oauth._new_oauth_session("openai-codex", "device_code", profile="coder")
+    sid, _ = _rt_oauth._new_oauth_session("vendorac", "device_code", profile="coder")
 
     def fake_sleep(_interval):
         # Simulate a real concurrent DELETE /api/providers/oauth/sessions/{sid}
@@ -549,7 +549,7 @@ def test_codex_worker_final_save_is_atomic_with_cancel_delete(tmp_path, monkeypa
 
     monkeypatch.setattr(_rt_oauth, "_profile_scope", recording_scope)
 
-    sid, _ = _rt_oauth._new_oauth_session("openai-codex", "device_code", profile="coder")
+    sid, _ = _rt_oauth._new_oauth_session("vendorac", "device_code", profile="coder")
 
     _rt_oauth._codex_full_login_worker(sid)
     assert session_lock_held_at_scope == [False], "profile scope entered while holding the session lock"
@@ -573,24 +573,24 @@ def test_codex_worker_final_save_is_atomic_with_cancel_delete(tmp_path, monkeypa
 
 
 
-def test_anthropic_dashboard_oauth_is_removed_and_external():
-    """Anthropic subscription OAuth is not minted by the dashboard anymore."""
+def test_vendora_dashboard_oauth_is_removed_and_external():
+    """Vendora subscription OAuth is not minted by the dashboard anymore."""
 
     resp = client.get("/api/providers/oauth", headers=HEADERS)
     assert resp.status_code == 200, resp.text
     providers = {p["id"]: p for p in resp.json()["providers"]}
-    assert providers["anthropic"]["flow"] == "external"
+    assert providers["vendora"]["flow"] == "external"
 
     before_sessions = set(_web_server_oauth._oauth_sessions)
     start_resp = client.post(
-        "/api/providers/oauth/anthropic/start",
+        "/api/providers/oauth/vendora/start",
         headers=HEADERS,
     )
     assert start_resp.status_code == 400, start_resp.text
-    assert "claude.ai" not in start_resp.text
+    assert "vendorb.ai" not in start_resp.text
 
     submit_resp = client.post(
-        "/api/providers/oauth/anthropic/submit",
+        "/api/providers/oauth/vendora/submit",
         headers=HEADERS,
         json={"session_id": "unused", "code": "unused"},
     )
@@ -630,26 +630,26 @@ def test_external_oauth_disconnect_rejected_before_auth_mutation(monkeypatch):
 
     monkeypatch.setattr(auth_mod, "clear_provider_auth", fail_clear_provider_auth)
 
-    resp = client.delete("/api/providers/oauth/qwen-oauth", headers=HEADERS)
+    resp = client.delete("/api/providers/oauth/vendorag-oauth", headers=HEADERS)
     assert resp.status_code == 400, resp.text
 
 
 def test_env_sourced_oauth_status_is_not_disconnectable(monkeypatch):
-    """An env/.env-backed Anthropic API key is removed from Keys, not OAuth Accounts."""
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic-key")
+    """An env/.env-backed Vendora API key is removed from Keys, not OAuth Accounts."""
+    monkeypatch.setenv("VENDORA_API_KEY", "test-vendora-key")
 
     resp = client.get("/api/providers/oauth", headers=HEADERS)
     assert resp.status_code == 200, resp.text
     providers = {p["id"]: p for p in resp.json()["providers"]}
 
-    assert providers["anthropic"]["status"]["source"] == "env_var"
-    assert providers["anthropic"]["disconnectable"] is False
+    assert providers["vendora"]["status"]["source"] == "env_var"
+    assert providers["vendora"]["disconnectable"] is False
 
-    delete_resp = client.delete("/api/providers/oauth/anthropic", headers=HEADERS)
+    delete_resp = client.delete("/api/providers/oauth/vendora", headers=HEADERS)
     assert delete_resp.status_code == 400, delete_resp.text
 
 
-def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path, monkeypatch):
+def test_vendorf_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path, monkeypatch):
     """The dashboard device-code poller must leave exactly ONE pool entry — the
     singleton-seeded ``device_code`` source — and must NOT create a parallel
     ``manual:dashboard_*`` entry.
@@ -662,14 +662,14 @@ def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path
 
     Suppression: an interactive dashboard login must also clear any
     ``device_code`` suppression left by a prior ``hermes auth remove
-    xai-oauth``.
+    vendorf-oauth``.
     """
     from hermes_cli import auth as auth_mod
     from agent.credential_pool import load_pool
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
-    monkeypatch.delenv("XAI_BASE_URL", raising=False)
+    monkeypatch.delenv("HERMES_VENDORF_BASE_URL", raising=False)
+    monkeypatch.delenv("VENDORF_BASE_URL", raising=False)
 
     # Existing chat provider must not be overwritten by dashboard OAuth.
     auth_path = tmp_path / "auth.json"
@@ -677,27 +677,27 @@ def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path
         json.dumps(
             {
                 "version": 1,
-                "active_provider": "openrouter",
+                "active_provider": "vendorc",
                 "providers": {},
             }
         ),
         encoding="utf-8",
     )
 
-    # Prior `hermes auth remove xai-oauth` left the source suppressed.
-    auth_mod.suppress_credential_source("xai-oauth", "device_code")
-    assert auth_mod.is_source_suppressed("xai-oauth", "device_code") is True
+    # Prior `hermes auth remove vendorf-oauth` left the source suppressed.
+    auth_mod.suppress_credential_source("vendorf-oauth", "device_code")
+    assert auth_mod.is_source_suppressed("vendorf-oauth", "device_code") is True
 
     monkeypatch.setattr(
         auth_mod,
-        "_xai_oauth_discovery",
+        "_vendorf_oauth_discovery",
         lambda *a, **k: {"token_endpoint": "https://auth.x.ai/token"},
     )
     monkeypatch.setattr(
         auth_mod,
-        "_xai_oauth_poll_device_token",
+        "_vendorf_oauth_poll_device_token",
         lambda client, **kwargs: {
-            "access_token": "xai-dashboard-access",
+            "access_token": "vendorf-dashboard-access",
             "refresh_token": "rt-dashboard",
             "id_token": "",
             "expires_in": 3600,
@@ -705,10 +705,10 @@ def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path
         },
     )
 
-    session_id = "xai-dashboard-dedupe-test"
+    session_id = "vendorf-dashboard-dedupe-test"
     _web_server_oauth._oauth_sessions[session_id] = {
         "session_id": session_id,
-        "provider": "xai-oauth",
+        "provider": "vendorf-oauth",
         "flow": "device_code",
         "created_at": time.time(),
         "status": "pending",
@@ -718,22 +718,22 @@ def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path
         "expires_at": time.time() + 600,
     }
     try:
-        _web_server_oauth._xai_device_poller(session_id)
+        _web_server_oauth._vendorf_device_poller(session_id)
         assert _web_server_oauth._oauth_sessions[session_id]["status"] == "approved"
     finally:
         _web_server_oauth._oauth_sessions.pop(session_id, None)
 
     # The interactive dashboard login cleared the suppression marker.
-    assert auth_mod.is_source_suppressed("xai-oauth", "device_code") is False
+    assert auth_mod.is_source_suppressed("vendorf-oauth", "device_code") is False
 
     after = json.loads(auth_path.read_text(encoding="utf-8"))
-    assert after["active_provider"] == "openrouter"
-    assert after["providers"]["xai-oauth"]["tokens"]["access_token"] == "xai-dashboard-access"
+    assert after["active_provider"] == "vendorc"
+    assert after["providers"]["vendorf-oauth"]["tokens"]["access_token"] == "vendorf-dashboard-access"
 
     # The credential pool has exactly one entry, seeded from the
     # singleton as ``device_code`` — no parallel ``manual:dashboard_*``
     # duplicate sharing the single-use refresh token.
-    entries = load_pool("xai-oauth").entries()
+    entries = load_pool("vendorf-oauth").entries()
     assert len(entries) == 1
     assert entries[0].source == "device_code"
     assert entries[0].refresh_token == "rt-dashboard"
@@ -776,17 +776,17 @@ def test_status_falls_through_to_generic_dispatcher_for_catalog_only_provider():
     assert out["has_refresh_token"] is True
 
 
-def test_qwen_status_card_carries_the_getter_expiry_token_and_auth_file():
-    """The Qwen card reads the keys get_qwen_auth_status actually returns."""
+def test_vendorag_status_card_carries_the_getter_expiry_token_and_auth_file():
+    """The Vendorag card reads the keys get_vendorag_auth_status actually returns."""
     from datetime import datetime
 
     expires_at_ms = 1_790_541_000_123
-    qwen_status = {
-        "logged_in": True, "auth_file": "/home/u/.qwen/oauth_creds.json", "source": "qwen-cli",
-        "api_key": "qwen-access-token-secret-xyz", "expires_at_ms": expires_at_ms,
+    vendorag_status = {
+        "logged_in": True, "auth_file": "/home/u/.vendorag/oauth_creds.json", "source": "vendorag-cli",
+        "api_key": "vendorag-access-token-secret-xyz", "expires_at_ms": expires_at_ms,
     }
-    with patch("hermes_cli.auth.get_qwen_auth_status", return_value=qwen_status):
-        out = _rt_oauth._resolve_provider_status("qwen-oauth", None)
+    with patch("hermes_cli.auth.get_vendorag_auth_status", return_value=vendorag_status):
+        out = _rt_oauth._resolve_provider_status("vendorag-oauth", None)
 
     assert out["logged_in"] is True
     # Same wire shape as the other cards: an ISO string with an offset, same instant.
@@ -794,15 +794,15 @@ def test_qwen_status_card_carries_the_getter_expiry_token_and_auth_file():
     expires_at = datetime.fromisoformat(out["expires_at"])
     assert expires_at.tzinfo is not None
     assert round(expires_at.timestamp() * 1000) == expires_at_ms
-    assert out["source_label"] == "/home/u/.qwen/oauth_creds.json"
-    assert out["token_preview"] and "qwen-access-token-secret-xyz" not in out["token_preview"]
+    assert out["source_label"] == "/home/u/.vendorag/oauth_creds.json"
+    assert out["token_preview"] and "vendorag-access-token-secret-xyz" not in out["token_preview"]
 
 
 
 
 
 
-@pytest.mark.parametrize("provider", ["xai-oauth", "minimax-oauth"])
+@pytest.mark.parametrize("provider", ["vendorf-oauth", "vendorak-oauth"])
 @pytest.mark.parametrize("event", ["cancel", "expire"])
 def test_dashboard_poller_saves_only_into_the_profile_the_login_started_in(tmp_path, monkeypatch, provider, event):
     """A login started with ``?profile=coder`` saves into coder or nowhere. The pollers looked the
@@ -826,20 +826,20 @@ def test_dashboard_poller_saves_only_into_the_profile_the_login_started_in(tmp_p
                 "expired_in": 3600, "token_type": "Bearer"}
 
     record = lambda *_a, **_k: saved_into.append(str(get_hermes_home()))
-    if provider == "xai-oauth":
+    if provider == "vendorf-oauth":
         sess.update(device_code="dc", expires_at=time.time() + 600, interval=1)
-        monkeypatch.setattr(auth_mod, "_xai_oauth_discovery", lambda *a, **k: {"token_endpoint": "https://x.test/t"})
-        monkeypatch.setattr(auth_mod, "_xai_oauth_poll_device_token", provider_answers)
-        monkeypatch.setattr(auth_mod, "_save_xai_oauth_tokens", record)
+        monkeypatch.setattr(auth_mod, "_vendorf_oauth_discovery", lambda *a, **k: {"token_endpoint": "https://x.test/t"})
+        monkeypatch.setattr(auth_mod, "_vendorf_oauth_poll_device_token", provider_answers)
+        monkeypatch.setattr(auth_mod, "_save_vendorf_oauth_tokens", record)
         monkeypatch.setattr(auth_mod, "mark_provider_active_if_unset", lambda *a, **k: None)
         monkeypatch.setattr(auth_mod, "unsuppress_credential_source", lambda *a, **k: None)
-        poller = _web_server_oauth._xai_device_poller
+        poller = _web_server_oauth._vendorf_device_poller
     else:
         sess.update(portal_base_url="https://m.test", client_id="cid", user_code="uc", code_verifier="cv",
                     expired_in_raw=600, interval_ms=1000)
-        monkeypatch.setattr(auth_mod, "_minimax_poll_token", provider_answers)
-        monkeypatch.setattr(auth_mod, "_minimax_save_auth_state", record)
-        poller = _web_server_oauth._minimax_poller
+        monkeypatch.setattr(auth_mod, "_vendorak_poll_token", provider_answers)
+        monkeypatch.setattr(auth_mod, "_vendorak_save_auth_state", record)
+        poller = _web_server_oauth._vendorak_poller
     try:
         poller(sid)
     finally:

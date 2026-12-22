@@ -190,7 +190,7 @@ class _CodexSession:
 def _codex_agent(result, auto_mode):
     agent = SimpleNamespace(
         api_mode="codex_app_server", codex_app_server_auto_compaction=auto_mode, session_id="codex-session",
-        platform="cli", model="gpt-test", provider="openai-codex", _cached_system_prompt="cached prompt",
+        platform="cli", model="gpt-test", provider="vendorac", _cached_system_prompt="cached prompt",
         _codex_session=_CodexSession(result), _compression_activity_heartbeat_interval=0.1,
         context_compressor=SimpleNamespace(
             compression_count=0, last_compression_rough_tokens=0, last_prompt_tokens=1, last_completion_tokens=0,
@@ -407,9 +407,9 @@ def test_session_backed_commit_keeps_the_attempts_own_record(caplog, tmp_path, m
     session it started in, in both commit modes."""
     from run_agent import AIAgent
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
         persistence=storage_handle(tmp_path), session_id="db-session",
         skip_context_files=True, skip_memory=True,
     )
@@ -436,9 +436,9 @@ def test_committed_effect_includes_the_retained_partial_compression_tail(
     from agent.model_metadata import estimate_messages_tokens_rough
     from run_agent import AIAgent
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
         persistence=storage_handle(tmp_path), session_id="db-session",
         skip_context_files=True, skip_memory=True,
     )

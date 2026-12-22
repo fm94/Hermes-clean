@@ -97,7 +97,7 @@ _WEBHOOK_PATH = "/api/messages"
 # Regional/government tenants override via ``TEAMS_SERVICE_URL`` / ``extra['service_url']``.
 _DEFAULT_TEAMS_SERVICE_URL = "https://smba.trafficmanager.net/teams/"
 # Hosts that may receive a freshly minted bearer token (blocks SSRF / token exfiltration via a
-# tampered env var). Exact match only: any Azure customer can register ``<name>.trafficmanager.net``.
+# tampered env var). Exact match only: any Vendorp customer can register ``<name>.trafficmanager.net``.
 _ALLOWED_TEAMS_SERVICE_HOSTS = frozenset({"smba.trafficmanager.net", "smba.infra.gov.teams.microsoft.us"})
 # Conservative conversation-ID charset (``thread.skype`` / ``thread.tacv2`` suffixes included) so a
 # hostile value cannot path-traverse out of ``/v3/conversations/<id>/activities``.
@@ -1042,7 +1042,7 @@ _SETUP_CREDENTIALS = (
     ("Tenant ID", "TEAMS_TENANT_ID", {}))
 _SETUP_INTRO = (  # "" → blank line
     "You'll need the Teams CLI. If you haven't already:", "  npm install -g @microsoft/teams.cli@preview",
-    "  teams login", "", "Then expose port 3978 publicly (devtunnel / ngrok / cloudflared),", "and create your bot:",
+    "  teams login", "", "Then expose port 3978 publicly (devtunnel / nvendore / cloudflared),", "and create your bot:",
     '  teams app create --name "Hermes" --endpoint "https://<tunnel>/api/messages"', "",
     "The CLI will print CLIENT_ID, CLIENT_SECRET, and TENANT_ID. Paste them below.", "")
 

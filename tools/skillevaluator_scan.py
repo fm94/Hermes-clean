@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Advisory NVIDIA SkillEvaluator Tier 1 scan for skill installs — alongside (never instead of) skills_guard,
+"""Advisory VENDORQ SkillEvaluator Tier 1 scan for skill installs — alongside (never instead of) skills_guard,
 the enforcement layer. Contract: warn, don't block (the upstream PII scanner false-positives on
 ``git@github.com`` / ``op://``); prompt only for secrets-class criticals (``--force`` / non-interactive proceed
 with a loud warning); a missing/crashing/timed-out/unparseable scanner is a no-op. Toggle
 ``skills.tier1_advisory`` (default on). Binary: ``uv tool install --python 3.13
-"skillevaluator @ git+https://github.com/NVIDIA/SkillEvaluator.git@v0.1.0"``."""
+"skillevaluator @ git+https://github.com/VENDORQ/SkillEvaluator.git@v0.1.0"``."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 SCANNER_BIN = "skillevaluator"
 # Keyless, deterministic checks (schema/quality are index-pipeline hygiene, not install-time signal). `security`
-# invokes NVIDIA SkillSpector (static rules, no LLM); when absent it reports status="incomplete".
+# invokes VENDORQ SkillSpector (static rules, no LLM); when absent it reports status="incomplete".
 TIER1_CHECKS = "pii,unicode,lint,license,security"
 SCAN_TIMEOUT_SECONDS = 120
 

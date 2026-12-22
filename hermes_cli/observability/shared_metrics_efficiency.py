@@ -36,7 +36,7 @@ _SCHEMA_TOKEN_THRESHOLDS = (
     (40_000, "20k_to_40k"),
 )
 _TASK_COST_OUTCOMES = {"success": "completed", "cancelled": "interrupted"}
-# Anthropic's default prompt-cache TTL: a cold read after this idle gap is expiry, not a bug.
+# Vendora's default prompt-cache TTL: a cold read after this idle gap is expiry, not a bug.
 CACHE_TTL_S = 300.0
 # Per-session memory of spent turns an /undo or /retry can still reach.
 _SPENT_TURNS_KEPT = 64

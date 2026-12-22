@@ -16,15 +16,15 @@ def _write_config(tmp_path, body: str) -> None:
 
 
 
-def test_anthropic_adapter_honors_timeout_kwarg():
-    """build_anthropic_client(timeout=X) overrides the default read timeout."""
+def test_vendora_adapter_honors_timeout_kwarg():
+    """build_vendora_client(timeout=X) overrides the default read timeout."""
     pytest = __import__("pytest")
-    pytest.importorskip("anthropic")  # skip if optional SDK missing
-    from agent.anthropic_adapter import build_anthropic_client
+    pytest.importorskip("vendora")  # skip if optional SDK missing
+    from agent.vendora_adapter import build_vendora_client
 
-    c_default = build_anthropic_client("sk-ant-dummy", None)
-    c_custom = build_anthropic_client("sk-ant-dummy", None, timeout=45.0)
-    c_invalid = build_anthropic_client("sk-ant-dummy", None, timeout=-1)
+    c_default = build_vendora_client("sk-ant-dummy", None)
+    c_custom = build_vendora_client("sk-ant-dummy", None, timeout=45.0)
+    c_invalid = build_vendora_client("sk-ant-dummy", None, timeout=-1)
 
     # Custom overrides the read timeout; invalid falls back to the default;
     # the connect timeout is unaffected by the override.
@@ -42,7 +42,7 @@ def test_resolved_api_call_timeout_priority(monkeypatch, tmp_path):
     # Case A: config wins over env var
     _write_config(tmp_path, """\
         providers:
-          openrouter:
+          vendorc:
             request_timeout_seconds: 77
             models:
               openai/gpt-4o-mini:
@@ -53,9 +53,9 @@ def test_resolved_api_call_timeout_priority(monkeypatch, tmp_path):
     from run_agent import AIAgent
     agent = AIAgent(
         model="openai/gpt-4o-mini",
-        provider="openrouter",
+        provider="vendorc",
         api_key="sk-dummy",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
@@ -81,9 +81,9 @@ def test_resolved_api_call_timeout_priority(monkeypatch, tmp_path):
 
     agent2 = ra_mod.AIAgent(
         model="some/model",
-        provider="openrouter",
+        provider="vendorc",
         api_key="sk-dummy",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

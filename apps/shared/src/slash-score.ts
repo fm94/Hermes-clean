@@ -1,6 +1,6 @@
 /** Description-aware fuzzy scoring for the slash-command menu.
  *
- *  Ported from superagent-ai/grok-cli `src/ui/slash-menu.ts`: candidates are
+ *  Ported from superagent-ai/vendore-cli `src/ui/slash-menu.ts`: candidates are
  *  scored in tiers — exact match on id/label/alias (0), prefix (1), substring
  *  (2) — and the DESCRIPTION text is tokenized and matched at a +3 offset
  *  (exact word 3, word prefix 4, word substring 5). Typing `/summary` thus

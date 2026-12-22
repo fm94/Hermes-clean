@@ -155,10 +155,10 @@ class TestPrimaryClientWiring:
         with patch("agent.process_bootstrap.OpenAI") as mock_openai:
             mock_openai.return_value = MagicMock()
             agent = AIAgent(
-                api_key="placeholder-openrouter-key",
-                base_url="https://openrouter.ai/api/v1",
-                provider="openrouter",
-                model="anthropic/claude-sonnet-4.6",
+                api_key="placeholder-vendorc-key",
+                base_url="https://vendorc.ai/api/v1",
+                provider="vendorc",
+                model="vendora/vendorb-sonnet-4.6",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -182,7 +182,7 @@ class TestPrimaryClientWiring:
             agent = AIAgent(
                 api_key=token,
                 base_url="https://chatgpt.com/backend-api/codex",
-                provider="openai-codex",
+                provider="vendorac",
                 model="gpt-5.4",
                 quiet_mode=True,
                 skip_context_files=True,
@@ -191,9 +191,9 @@ class TestPrimaryClientWiring:
             # Sanity: headers are set initially
             assert "originator" in (agent._client_kwargs.get("default_headers") or {})
             agent._apply_client_headers_for_base_url(
-                "https://api.anthropic.com"
+                "https://api.vendora.com"
             )
-            # default_headers should be popped for anthropic base
+            # default_headers should be popped for vendora base
             assert "default_headers" not in agent._client_kwargs
 
 
@@ -245,7 +245,7 @@ class TestAuxiliaryClientWiring:
         with patch("agent.auxiliary_client.OpenAI") as mock_openai:
             mock_openai.return_value = MagicMock()
             client, _model = auxiliary_client.resolve_provider_client(
-                "openai-codex", model="gpt-5.4", raw_codex=True,
+                "vendorac", model="gpt-5.4", raw_codex=True,
             )
             assert client is not None
             headers = mock_openai.call_args.kwargs.get("default_headers") or {}

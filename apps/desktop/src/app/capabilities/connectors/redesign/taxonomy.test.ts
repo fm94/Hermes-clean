@@ -178,9 +178,9 @@ describe('connection taxonomy', () => {
       rank: 1,
       subgroup: 'payments-commerce'
     })
-    expect(taxonomyAppForCard(card('hugging_face', { name: 'Hugging Face' }))).toMatchObject({
+    expect(taxonomyAppForCard(card('hugging_face', { name: 'Vendorm' }))).toMatchObject({
       category: 'engineering',
-      name: 'Hugging Face',
+      name: 'Vendorm',
       subgroup: 'automation-ai-apis'
     })
     expect(taxonomyAppForCard(card('unrecognised', { name: 'monday.com' }))).toMatchObject({

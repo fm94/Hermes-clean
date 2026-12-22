@@ -28,7 +28,7 @@ A Chinese-language walkthrough of the minimum install path is maintained on this
 
 ## Why WSL2 (vs. native Windows)
 
-The native Windows install runs in Windows directly: your Windows terminal (PowerShell, Windows Terminal, etc.), Windows filesystem paths (`C:\Users\…`), and Windows processes.  Hermes uses Git Bash to run shell commands, which is how Claude Code and other agents handle Windows today — it sidesteps the POSIX-vs-Windows gap without a full rewrite.
+The native Windows install runs in Windows directly: your Windows terminal (PowerShell, Windows Terminal, etc.), Windows filesystem paths (`C:\Users\…`), and Windows processes.  Hermes uses Git Bash to run shell commands, which is how Vendorb Code and other agents handle Windows today — it sidesteps the POSIX-vs-Windows gap without a full rewrite.
 
 <!-- no-tmp: ok — lists /tmp as a POSIX feature WSL provides -->
 WSL2 runs a real Linux kernel in a lightweight VM, so Hermes inside it is essentially identical to running on Ubuntu.  That's valuable when you want a real POSIX environment: `fork`, `/tmp`, UNIX sockets, signal semantics, PTY-backed terminals, shells like `bash`/`zsh`, and tools like `rg`, `git`, `ffmpeg` that behave the way they do on Linux.
@@ -199,7 +199,7 @@ Two cases come up constantly.
 
 ### Case 1 — Hermes in WSL talks to a service on Windows
 
-Most common: you're running **Ollama, LM Studio, or a llama-server on Windows**, and Hermes (inside WSL) needs to hit it.
+Most common: you're running **Vendorx, Vendory, or a llama-server on Windows**, and Hermes (inside WSL) needs to hit it.
 
 The canonical how-to for this lives in the providers guide: **[WSL2 Networking for Local Models →](../integrations/providers.md#wsl2-networking-windows-users)**
 
@@ -208,7 +208,7 @@ Short version:
 - **Windows 11 22H2+:** turn on mirrored networking mode (`networkingMode=mirrored` in `%USERPROFILE%\.wslconfig`, then `wsl --shutdown`). `localhost` then works in both directions.
 - **Windows 10 or older builds:** use the Windows host IP (the default gateway of WSL's virtual network) and make sure the server on Windows binds to `0.0.0.0`, not just `127.0.0.1`. Windows Firewall usually also needs a rule for the port.
 
-For the full table (Ollama / LM Studio / vLLM / SGLang bind addresses, firewall rule one-liners, dynamic IP helpers, Hyper-V firewall workaround), follow the link above — don't duplicate it.
+For the full table (Vendorx / Vendory / vLLM / SGLang bind addresses, firewall rule one-liners, dynamic IP helpers, Hyper-V firewall workaround), follow the link above — don't duplicate it.
 
 ### Case 2 — Something on Windows (or your LAN) talks to Hermes in WSL
 
@@ -216,7 +216,7 @@ This is the reverse direction and is less documented elsewhere, but it's what yo
 
 - Using the Hermes **web dashboard** from a Windows browser.
 - Using the **OpenAI-compatible API server** (exposed by `hermes gateway` when `API_SERVER_ENABLED=true`) from a Windows-side tool. See the [API Server feature page](./features/api-server.md).
-- Testing a **messaging gateway** (Telegram, Discord, etc.) where the platform pings a local webhook URL — usually you'd use `cloudflared`/`ngrok` rather than raw port forwarding.
+- Testing a **messaging gateway** (Telegram, Discord, etc.) where the platform pings a local webhook URL — usually you'd use `cloudflared`/`nvendore` rather than raw port forwarding.
 
 #### Subcase 2a: from the Windows host itself
 
@@ -310,16 +310,16 @@ That keeps the VM alive so the systemd-managed gateway stays running. On Windows
 
 ## GPU passthrough (local models)
 
-WSL2 supports **NVIDIA** GPUs natively since WSL kernel 5.10.43+ — install the standard NVIDIA driver on Windows (do **not** install a Linux NVIDIA driver inside WSL), and `nvidia-smi` inside WSL will see the GPU. From there, CUDA toolkits, `torch`, `vllm`, `sglang`, and `llama-server` build against the real GPU as usual.
+WSL2 supports **VENDORQ** GPUs natively since WSL kernel 5.10.43+ — install the standard VENDORQ driver on Windows (do **not** install a Linux VENDORQ driver inside WSL), and `vendorq-smi` inside WSL will see the GPU. From there, CUDA toolkits, `torch`, `vllm`, `sglang`, and `llama-server` build against the real GPU as usual.
 
 AMD ROCm and Intel Arc support inside WSL2 is still evolving and outside Hermes's test matrix — it may work with current drivers but we don't have a recipe to recommend.
 
-If you're running a **Windows-native** local-model server (Ollama for Windows, LM Studio) that already uses your GPU through Windows drivers, you don't need WSL GPU passthrough at all — just follow Case 1 above and hit it over the network from WSL.
+If you're running a **Windows-native** local-model server (Vendorx for Windows, Vendory) that already uses your GPU through Windows drivers, you don't need WSL GPU passthrough at all — just follow Case 1 above and hit it over the network from WSL.
 
 ## Common pitfalls
 
-**"Connection refused" to my Windows-hosted Ollama / LM Studio.**
-See [WSL2 Networking](../integrations/providers.md#wsl2-networking-windows-users). Ninety percent of the time the server is bound to `127.0.0.1` and needs `0.0.0.0` (Ollama: `OLLAMA_HOST=0.0.0.0`), or you're missing a firewall rule.
+**"Connection refused" to my Windows-hosted Vendorx / Vendory.**
+See [WSL2 Networking](../integrations/providers.md#wsl2-networking-windows-users). Ninety percent of the time the server is bound to `127.0.0.1` and needs `0.0.0.0` (Vendorx: `VENDORX_HOST=0.0.0.0`), or you're missing a firewall rule.
 
 **Massive slowness on `git status` / `hermes chat` in a repo.**
 You're probably working under `/mnt/c/...`. Move the repo to `~/code/...` (Linux side). Order-of-magnitude faster.

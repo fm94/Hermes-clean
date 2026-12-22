@@ -21,20 +21,20 @@ def test_exhausted_error_message_is_redacted_on_disk_even_with_redaction_disable
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", False)
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": [
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendora": [
         {"id": "k1", "label": "a", "auth_type": "api_key", "priority": 0, "source": "manual",
          "access_token": "sk-ant-api03-stored"},
         {"id": "k2", "label": "b", "auth_type": "api_key", "priority": 1, "source": "manual",
          "access_token": "sk-ant-api03-other"},
     ]}}))
 
-    pool = cp.load_pool("anthropic")
+    pool = cp.load_pool("vendora")
     assert pool.select().id == "k1"
     pool.mark_exhausted_and_rotate(status_code=401, error_context={"message": f"Invalid API key: {_KEY}"})
 
     raw = (home / "auth.json").read_text()
     assert _KEY not in raw
-    row = json.loads(raw)["credential_pool"]["anthropic"][0]
+    row = json.loads(raw)["credential_pool"]["vendora"][0]
     assert row["last_error_message"].startswith("Invalid API key:")
 
 
@@ -46,7 +46,7 @@ def test_string_error_body_reason_is_redacted_on_disk(tmp_path, monkeypatch):
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", False)
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": [
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendora": [
         {"id": "k1", "label": "a", "auth_type": "api_key", "priority": 0, "source": "manual",
          "access_token": "sk-ant-stored"},
         {"id": "k2", "label": "b", "auth_type": "api_key", "priority": 1, "source": "manual",
@@ -57,13 +57,13 @@ def test_string_error_body_reason_is_redacted_on_disk(tmp_path, monkeypatch):
     context = extract_api_error_context(err)
     assert _KEY in context["reason"]
 
-    pool = cp.load_pool("anthropic")
+    pool = cp.load_pool("vendora")
     assert pool.select().id == "k1"
     pool.mark_exhausted_and_rotate(status_code=401, error_context=context)
 
     raw = (home / "auth.json").read_text()
     assert _KEY not in raw
-    row = json.loads(raw)["credential_pool"]["anthropic"][0]
+    row = json.loads(raw)["credential_pool"]["vendora"][0]
     assert row["last_error_reason"].startswith("Incorrect API key provided:")
 
 
@@ -80,8 +80,8 @@ def test_mark_dead_refresh_grant_redacts_exception_text(monkeypatch):
     pool._lock = threading.RLock()
     pool._active_leases = {}
     pool._current_id = None
-    pool.provider = "anthropic"
-    pool._entries = [PooledCredential(id="e1", provider="anthropic", auth_type="oauth", access_token="a",
+    pool.provider = "vendora"
+    pool._entries = [PooledCredential(id="e1", provider="vendora", auth_type="oauth", access_token="a",
                                       refresh_token="r", label="e1", source="manual:hermes_pkce", priority=0)]
     monkeypatch.setattr(pool, "_persist", lambda *a, **k: None)
 

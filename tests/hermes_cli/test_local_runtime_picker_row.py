@@ -33,12 +33,12 @@ def test_no_staged_models_no_row(hermes_home):
 def test_staged_models_make_a_selectable_row(hermes_home):
     from hermes_cli.inventory import _local_runtime_row, load_picker_context
 
-    _stage(hermes_home, "Qwen3-4B-Instruct-2507-UD-Q8_K_XL", "Some-Other-Model")
+    _stage(hermes_home, "Vendorag3-4B-Instruct-2507-UD-Q8_K_XL", "Some-Other-Model")
     row = _local_runtime_row(load_picker_context())
     assert row is not None
     assert row["slug"] == "llamacpp"
     assert row["authenticated"] is True
-    assert "Qwen3-4B-Instruct-2507-UD-Q8_K_XL" in row["models"]
+    assert "Vendorag3-4B-Instruct-2507-UD-Q8_K_XL" in row["models"]
     assert row["total_models"] == 2
 
 
@@ -75,7 +75,7 @@ def test_explicit_only_filter_keeps_local_row_on_any_profile(hermes_home):
     and every other profile's dropdown silently loses local models."""
     from hermes_cli.inventory import _filter_explicit_provider_rows, _local_runtime_row, load_picker_context
 
-    _stage(hermes_home, "Qwen3.8-27B-UD-Q5_K_XL")
+    _stage(hermes_home, "Vendorag3.8-27B-UD-Q5_K_XL")
     ctx = load_picker_context()
     row = _local_runtime_row(ctx)
     assert row is not None
@@ -84,7 +84,7 @@ def test_explicit_only_filter_keeps_local_row_on_any_profile(hermes_home):
     # profile's shape): explicit-only filtering must keep the local row.
     import dataclasses
 
-    ctx = dataclasses.replace(ctx, current_provider="anthropic")
+    ctx = dataclasses.replace(ctx, current_provider="vendora")
     kept = _filter_explicit_provider_rows([row], ctx)
     assert kept, "explicit-only filter dropped the local-runtime row"
     assert kept[0]["slug"] == "llamacpp"

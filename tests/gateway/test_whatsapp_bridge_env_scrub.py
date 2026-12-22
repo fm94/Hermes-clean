@@ -6,7 +6,7 @@ from gateway.config import PlatformConfig
 
 _OPERATOR_SECRETS = {
     "OPENAI_API_KEY": "sk-operator-openai",
-    "ANTHROPIC_API_KEY": "sk-operator-anthropic",
+    "VENDORA_API_KEY": "sk-operator-vendora",
     "TELEGRAM_BOT_TOKEN": "operator-telegram-token",
     "GATEWAY_ALLOWED_USERS": "operator-gateway-allowlist",
     "MODAL_TOKEN_SECRET": "operator-modal-secret",

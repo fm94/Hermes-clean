@@ -26,7 +26,7 @@ def manager(monkeypatch):
 @pytest.fixture
 def aux_client(request, monkeypatch):
     client = MagicMock()
-    client.base_url = "https://openrouter.ai/api/v1"
+    client.base_url = "https://vendorc.ai/api/v1"
     client.chat.completions.create.return_value = SimpleNamespace(
         model="mock-model",
         choices=[SimpleNamespace(message=SimpleNamespace(role="assistant", content="A title", tool_calls=None),
@@ -35,14 +35,14 @@ def aux_client(request, monkeypatch):
     )
     api_mode = getattr(request, "param", None)
     monkeypatch.setattr("agent.auxiliary_client._resolve_task_provider_model",
-                        lambda *a, **k: ("openrouter", "mock-model", None, None, api_mode))
+                        lambda *a, **k: ("vendorc", "mock-model", None, None, api_mode))
     monkeypatch.setattr("agent.auxiliary_client._get_cached_client", lambda *a, **k: (client, "mock-model"))
     monkeypatch.setattr("agent.auxiliary_client._validate_llm_response", lambda resp, _task, **_kw: resp)
     return client
 
 
 # Native adapters hand back chat-shaped usage whatever wire they speak to the provider.
-@pytest.mark.parametrize("aux_client", [None, "codex_responses", "anthropic_messages"], indirect=True)
+@pytest.mark.parametrize("aux_client", [None, "codex_responses", "vendora_messages"], indirect=True)
 def test_call_llm_emits_auxiliary_events_not_api_request_events(manager, aux_client):  # manager: PluginContext
     fired = []
     for name in ("pre_auxiliary_call", "post_auxiliary_call", "pre_api_request", "post_api_request"):
@@ -55,7 +55,7 @@ def test_call_llm_emits_auxiliary_events_not_api_request_events(manager, aux_cli
     pre, post = fired[0][1], fired[1][1]
     assert pre["aux_task"] == post["aux_task"] == "title_generation"
     assert pre["api_request_id"].startswith("aux-") and post["api_request_id"] == pre["api_request_id"]
-    assert pre["provider"] == "openrouter" and pre["model"] == "mock-model"
+    assert pre["provider"] == "vendorc" and pre["model"] == "mock-model"
     assert pre["request_messages"] == [{"role": "user", "content": "hello"}]
     assert pre["request"]["body"]["messages"] == [{"role": "user", "content": "hello"}]
     assert post["finish_reason"] == "stop" and post["error"] is None

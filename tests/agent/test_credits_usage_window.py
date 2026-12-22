@@ -1030,7 +1030,7 @@ class TestBlockedResponseCapture:
             _capture_rate_limits=lambda r: seen.append(("rl", r)),
             _capture_credits=lambda r: seen.append(("credits", r)),
             _capture_nous_model_switch=lambda r: None,
-            _check_openrouter_cache_status=lambda r: None,
+            _check_vendorc_cache_status=lambda r: None,
         )
         parsed = SimpleNamespace(choices=[])
         raw = SimpleNamespace(headers=_window_headers(), parse=lambda: parsed)
@@ -1074,7 +1074,7 @@ class TestBlockedResponseCapture:
             provider="nous", _credits_state=_state(),
             _capture_rate_limits=lambda r: seen.append("rl"), _capture_credits=lambda r: seen.append("credits"),
             _capture_nous_model_switch=lambda r: seen.append("switch"),
-            _check_openrouter_cache_status=lambda r: seen.append("or"),
+            _check_vendorc_cache_status=lambda r: seen.append("or"),
         )
         parsed = SimpleNamespace(choices=[])
         grant = {**_window_headers(), "x-nous-credits-denominator-kind": "subscription_cap"}
@@ -1105,7 +1105,7 @@ class TestBlockedResponseCapture:
     @pytest.mark.parametrize("provider, status, headers, captured", [
         ("nous", 402, "window", True),
         ("nous", 403, "window", True),
-        ("openrouter", 402, "window", False),  # window headers from any other provider: main's behaviour
+        ("vendorc", 402, "window", False),  # window headers from any other provider: main's behaviour
         ("nous", 402, "grant", False),         # a credit-grant account: main's behaviour
         ("nous", 500, "window", False),
     ])

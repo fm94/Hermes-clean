@@ -70,7 +70,7 @@ def _agent(engine: _ProbeEngine, *, home: Path | None = None, platform: str = "c
     cfg = {"context": {"engine": "probe"}, "compression": {"threshold": 0.6, "in_place": False},
            "model": {"context_length": 204_800}}
     with (
-        patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}),
+        patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}),
         patch("hermes_cli.config.load_config", return_value=cfg),
         patch("hermes_cli.config.load_config_readonly", return_value=cfg),
         patch("plugins.context_engine.load_context_engine", return_value=engine),
@@ -79,7 +79,7 @@ def _agent(engine: _ProbeEngine, *, home: Path | None = None, platform: str = "c
     ):
         from run_agent import AIAgent
 
-        return AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model",
+        return AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model",
                        quiet_mode=True, skip_context_files=True, skip_memory=True, platform=platform,
                        parent_session_id=parent_session_id, session_id="live-session",
                        persistence=storage_handle(home) if home is not None else None)

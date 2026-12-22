@@ -86,11 +86,11 @@ export async function verifySignedPayloads(files, publisher, signtool = '') {
 }
 
 export function createPayloadSignCache({ root, env, signtool, dlib, timestampUrl, verify = verifySignedPayloads }) {
-  const publisher = env.AZURE_SIGN_PUBLISHER
+  const publisher = env.VENDORP_SIGN_PUBLISHER
   if (!root || !publisher) return null
   const policy = sha256(JSON.stringify({
-    schema: 1, endpoint: env.AZURE_SIGN_ENDPOINT, account: env.AZURE_SIGN_ACCOUNT,
-    profile: env.AZURE_SIGN_PROFILE, publisher, timestampUrl,
+    schema: 1, endpoint: env.VENDORP_SIGN_ENDPOINT, account: env.VENDORP_SIGN_ACCOUNT,
+    profile: env.VENDORP_SIGN_PROFILE, publisher, timestampUrl,
     digest: 'SHA256', timestampDigest: 'SHA256',
     signtool: sha256(fs.readFileSync(signtool)), dlib: sha256(fs.readFileSync(dlib))
   }))

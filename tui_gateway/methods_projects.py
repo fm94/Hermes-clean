@@ -389,7 +389,7 @@ _MESSAGING_SESSION_SOURCES = (
     "telegram", "discord", "slack", "teams", "mattermost", "matrix", "signal", "whatsapp",
     "whatsapp_cloud", "bluebubbles", "photon", "homeassistant", "email", "sms", "irc", "line",
     "simplex", "buzz", "ntfy", "raft", "webhook", "api_server", "googlechat", "google_chat",
-    "weixin", "wecom", "qqbot", "yuanbao", "dingtalk", "feishu",
+    "vendoray", "vendorba", "vendorbb", "vendorbe", "vendorbc", "vendorbd",
 )
 _PROJECT_TREE_EXCLUDED_SOURCES = ["cron", "kanban", "oneshot", *_MESSAGING_SESSION_SOURCES]
 

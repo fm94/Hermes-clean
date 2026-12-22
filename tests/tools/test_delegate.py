@@ -33,11 +33,11 @@ from persistence_assembly import Persistence, open_persistence, profile_scope
 def _make_mock_parent(depth=0):
     """Create a mock parent agent with the fields delegate_task expects."""
     parent = MagicMock()
-    parent.base_url = "https://openrouter.ai/api/v1"
+    parent.base_url = "https://vendorc.ai/api/v1"
     parent.api_key="***"
-    parent.provider = "openrouter"
+    parent.provider = "vendorc"
     parent.api_mode = "chat_completions"
-    parent.model = "anthropic/claude-sonnet-4"
+    parent.model = "vendora/vendorb-sonnet-4"
     parent.platform = "cli"
     parent.providers_allowed = None
     parent.providers_ignored = None
@@ -184,7 +184,7 @@ class TestDelegateTask(unittest.TestCase):
         parent = _make_mock_parent(depth=0)
         parent.base_url = "https://chatgpt.com/backend-api/codex"
         parent.api_key="***"
-        parent.provider = "openai-codex"
+        parent.provider = "vendorac"
         parent.api_mode = "codex_responses"
 
         with patch("run_agent.AIAgent") as MockAgent:
@@ -331,8 +331,8 @@ class TestDelegateTask(unittest.TestCase):
     def test_nous_child_rederives_api_mode_from_model(self):
         """Portal is dual-wire — same provider + different model prefix must
         not inherit the parent's Messages/chat_completions mode verbatim.
-        Native wire selected (opt-in since 2026-09-06, ``nous.anthropic_wire``)."""
-        with patch("hermes_cli.providers._nous_anthropic_wire", return_value="native"):
+        Native wire selected (opt-in since 2026-09-06, ``nous.vendora_wire``)."""
+        with patch("hermes_cli.providers._nous_vendora_wire", return_value="native"):
             self._nous_child_rederives_api_mode_from_model()
 
     def _nous_child_rederives_api_mode_from_model(self):
@@ -340,8 +340,8 @@ class TestDelegateTask(unittest.TestCase):
         parent.base_url = "https://inference-api.nousresearch.com/v1"
         parent.api_key = "portal-jwt"
         parent.provider = "nous"
-        parent.api_mode = "anthropic_messages"
-        parent.model = "anthropic/claude-opus-4.8"
+        parent.api_mode = "vendora_messages"
+        parent.model = "vendora/vendorb-opus-4.8"
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
@@ -374,14 +374,14 @@ class TestDelegateTask(unittest.TestCase):
                 goal="Move onto Messages",
                 context=None,
                 toolsets=None,
-                model="anthropic/claude-opus-4.8",
+                model="vendora/vendorb-opus-4.8",
                 max_iterations=10,
                 parent_agent=parent,
                 task_count=1,
             )
 
             _, kwargs = MockAgent.call_args
-            self.assertEqual(kwargs["api_mode"], "anthropic_messages")
+            self.assertEqual(kwargs["api_mode"], "vendora_messages")
 
 class TestToolNamePreservation(unittest.TestCase):
     """Verify _last_resolved_tool_names is restored after subagent runs."""
@@ -419,7 +419,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 5000
             mock_child.session_completion_tokens = 1200
             mock_child.run_conversation.return_value = {
@@ -442,7 +442,7 @@ class TestDelegateObservability(unittest.TestCase):
             entry = result["results"][0]
 
             # Core observability fields
-            self.assertEqual(entry["model"], "claude-sonnet-4-6")
+            self.assertEqual(entry["model"], "vendorb-sonnet-4-6")
             self.assertEqual(entry["exit_reason"], "completed")
             self.assertEqual(entry["tokens"]["input"], 5000)
             self.assertEqual(entry["tokens"]["output"], 1200)
@@ -464,7 +464,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 0
             mock_child.session_completion_tokens = 0
             mock_child.run_conversation.return_value = {
@@ -495,7 +495,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 3000
             mock_child.session_completion_tokens = 800
             mock_child.run_conversation.return_value = {
@@ -548,7 +548,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 0
             mock_child.session_completion_tokens = 0
             mock_child.run_conversation.return_value = {
@@ -574,7 +574,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 0
             mock_child.session_completion_tokens = 0
             mock_child.run_conversation.return_value = {
@@ -612,7 +612,7 @@ class TestDelegateObservability(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 0
             mock_child.session_completion_tokens = 0
             mock_child.run_conversation.return_value = {
@@ -650,7 +650,7 @@ class TestDelegateFailedChildStatus(unittest.TestCase):
         parent = _make_mock_parent(depth=0)
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 0
             mock_child.session_completion_tokens = 0
             mock_child.run_conversation.return_value = child_result
@@ -740,7 +740,7 @@ class TestDelegateFailedChildStatus(unittest.TestCase):
 
 
 class TestSubagentCostRollup(unittest.TestCase):
-    """Port of Kilo-Org/kilocode#9448 — parent's session_estimated_cost_usd
+    """Port of Kilo-Org/vendoru#9448 — parent's session_estimated_cost_usd
     must include subagent spend, not just the parent's own API calls."""
 
     def _make_parent_with_cost_counters(self, depth=0, starting_cost=0.0):
@@ -758,7 +758,7 @@ class TestSubagentCostRollup(unittest.TestCase):
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
-            mock_child.model = "claude-sonnet-4-6"
+            mock_child.model = "vendorb-sonnet-4-6"
             mock_child.session_prompt_tokens = 1000
             mock_child.session_completion_tokens = 200
             mock_child.session_estimated_cost_usd = 0.42
@@ -853,34 +853,34 @@ class TestDelegationCredentialResolution(unittest.TestCase):
     def test_direct_endpoint_uses_configured_base_url_and_api_key(self):
         parent = _make_mock_parent(depth=0)
         cfg = {
-            "model": "qwen2.5-coder",
-            "provider": "openrouter",
+            "model": "vendorag2.5-coder",
+            "provider": "vendorc",
             "base_url": "http://localhost:1234/v1",
             "api_key": "local-key",
         }
         creds = _resolve_delegation_credentials(cfg, parent)
-        self.assertEqual(creds["model"], "qwen2.5-coder")
+        self.assertEqual(creds["model"], "vendorag2.5-coder")
         self.assertEqual(creds["provider"], "custom")
         self.assertEqual(creds["base_url"], "http://localhost:1234/v1")
         self.assertEqual(creds["api_key"], "local-key")
         self.assertEqual(creds["api_mode"], "chat_completions")
 
-    def test_direct_endpoint_auto_detects_anthropic_messages_suffix(self):
-        # Issue #10213: Azure AI Foundry exposes Anthropic-compatible models at
-        # a /anthropic URL suffix. Subagents must pick anthropic_messages
+    def test_direct_endpoint_auto_detects_vendora_messages_suffix(self):
+        # Issue #10213: Vendorp AI Foundry exposes Vendora-compatible models at
+        # a /vendora URL suffix. Subagents must pick vendora_messages
         # automatically, matching the main agent's runtime resolver.
         parent = _make_mock_parent(depth=0)
         cfg = {
-            "model": "claude-opus-4-6",
+            "model": "vendorb-opus-4-6",
             "provider": "custom",
-            "base_url": "https://myfoundry.services.ai.azure.com/anthropic",
+            "base_url": "https://myfoundry.services.ai.vendorp.com/vendora",
             "api_key": "foundry-key",
         }
         creds = _resolve_delegation_credentials(cfg, parent)
         self.assertEqual(creds["provider"], "custom")
-        self.assertEqual(creds["base_url"], "https://myfoundry.services.ai.azure.com/anthropic")
+        self.assertEqual(creds["base_url"], "https://myfoundry.services.ai.vendorp.com/vendora")
         self.assertEqual(creds["api_key"], "foundry-key")
-        self.assertEqual(creds["api_mode"], "anthropic_messages")
+        self.assertEqual(creds["api_mode"], "vendora_messages")
 
 
     @patch("hermes_cli.runtime_provider.resolve_runtime_provider")
@@ -897,14 +897,14 @@ class TestDelegationCredentialResolution(unittest.TestCase):
         }
         parent = _make_mock_parent(depth=0)
         cfg = {
-            "model": "mimo-v2.5-pro",
-            "provider": "mimo",
-            "base_url": "https://api.xiaomimimo.com/v1",
+            "model": "vendoram-v2.5-pro",
+            "provider": "vendoram",
+            "base_url": "https://api.vendoraxvendoram.com/v1",
             "api_key": "cfg-key",
         }
         creds = _resolve_delegation_credentials(cfg, parent)
         # Explicitly configured endpoint + key still win over the runtime's.
-        self.assertEqual(creds["base_url"], "https://api.xiaomimimo.com/v1")
+        self.assertEqual(creds["base_url"], "https://api.vendoraxvendoram.com/v1")
         self.assertEqual(creds["api_key"], "cfg-key")
         # The provider's request personality survives the short-circuit.
         self.assertEqual(
@@ -919,35 +919,35 @@ class TestDelegationCredentialResolution(unittest.TestCase):
         """Best-effort: the explicit endpoint worked before this change even
         when the provider can't resolve — a resolution failure must not
         break it, only skip the overrides."""
-        mock_resolve.side_effect = RuntimeError("MIMO_API_KEY not set")
+        mock_resolve.side_effect = RuntimeError("VENDORAM_API_KEY not set")
         parent = _make_mock_parent(depth=0)
-        cfg = {"model": "m", "provider": "mimo", "base_url": "https://api.xiaomimimo.com/v1", "api_key": "k"}
+        cfg = {"model": "m", "provider": "vendoram", "base_url": "https://api.vendoraxvendoram.com/v1", "api_key": "k"}
         creds = _resolve_delegation_credentials(cfg, parent)
-        self.assertEqual(creds["base_url"], "https://api.xiaomimimo.com/v1")
+        self.assertEqual(creds["base_url"], "https://api.vendoraxvendoram.com/v1")
         self.assertIsNone(creds["request_overrides"])
         self.assertNotIn("max_output_tokens", creds)
 
     @patch("hermes_cli.runtime_provider.resolve_runtime_provider")
     def test_provider_resolution_failure_raises_valueerror(self, mock_resolve):
         """When provider resolution fails, ValueError is raised with helpful message."""
-        mock_resolve.side_effect = RuntimeError("OPENROUTER_API_KEY not set")
+        mock_resolve.side_effect = RuntimeError("VENDORC_API_KEY not set")
         parent = _make_mock_parent(depth=0)
-        cfg = {"model": "some-model", "provider": "openrouter"}
+        cfg = {"model": "some-model", "provider": "vendorc"}
         with self.assertRaises(ValueError) as ctx:
             _resolve_delegation_credentials(cfg, parent)
-        self.assertIn("openrouter", str(ctx.exception).lower())
+        self.assertIn("vendorc", str(ctx.exception).lower())
 
     @patch("hermes_cli.runtime_provider.resolve_runtime_provider")
     def test_provider_resolves_but_no_api_key_raises(self, mock_resolve):
         """When provider resolves but has no API key, ValueError is raised."""
         mock_resolve.return_value = {
-            "provider": "openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
+            "provider": "vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "",
             "api_mode": "chat_completions",
         }
         parent = _make_mock_parent(depth=0)
-        cfg = {"model": "some-model", "provider": "openrouter"}
+        cfg = {"model": "some-model", "provider": "vendorc"}
         with self.assertRaises(ValueError):
             _resolve_delegation_credentials(cfg, parent)
 
@@ -960,22 +960,22 @@ class TestDelegationCredentialResolution(unittest.TestCase):
         """
         mock_resolve.return_value = {
             "provider": "custom",  # runtime marks it as "custom" type
-            "model": "deepseek-v4-pro-CEER",
+            "model": "vendorad-v4-pro-CEER",
             "base_url": "https://api.crof.ai/v1",
             "api_key": "crof-key-abc",
             "api_mode": "chat_completions",
         }
         parent = _make_mock_parent(depth=0)
-        cfg = {"model": "deepseek-v4-pro-CEER", "provider": "crof.ai"}
+        cfg = {"model": "vendorad-v4-pro-CEER", "provider": "crof.ai"}
         creds = _resolve_delegation_credentials(cfg, parent)
         # The key assertion: subagent must keep "crof.ai", NOT "custom"
         self.assertEqual(creds["provider"], "crof.ai")
-        self.assertEqual(creds["model"], "deepseek-v4-pro-CEER")
+        self.assertEqual(creds["model"], "vendorad-v4-pro-CEER")
         self.assertEqual(creds["base_url"], "https://api.crof.ai/v1")
         self.assertEqual(creds["api_key"], "crof-key-abc")
         # Verify resolve_runtime_provider was called with the configured name
         mock_resolve.assert_called_once_with(
-            requested="crof.ai", target_model="deepseek-v4-pro-CEER", explicit_api_key=None, explicit_base_url=None
+            requested="crof.ai", target_model="vendorad-v4-pro-CEER", explicit_api_key=None, explicit_base_url=None
         )
 
 class TestDelegationProviderIntegration(unittest.TestCase):
@@ -985,16 +985,16 @@ class TestDelegationProviderIntegration(unittest.TestCase):
     @patch("agent.subagents.config._load_config")
     @patch("agent.subagents.routes._resolve_delegation_credentials")
     def test_cross_provider_delegation(self, mock_creds, mock_cfg):
-        """Parent on Nous, subagent on OpenRouter — full credential switch."""
+        """Parent on Nous, subagent on Vendorc — full credential switch."""
         mock_cfg.return_value = {
             "max_iterations": 45,
-            "model": "google/gemini-3-flash-preview",
-            "provider": "openrouter",
+            "model": "google/vendord-3-flash-preview",
+            "provider": "vendorc",
         }
         mock_creds.return_value = {
-            "model": "google/gemini-3-flash-preview",
-            "provider": "openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
+            "model": "google/vendord-3-flash-preview",
+            "provider": "vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "sk-or-key",
             "api_mode": "chat_completions",
         }
@@ -1013,9 +1013,9 @@ class TestDelegationProviderIntegration(unittest.TestCase):
             delegate_task(goal="Cross-provider test", parent_agent=parent)
 
             _, kwargs = MockAgent.call_args
-            # Child should use OpenRouter, NOT Nous
-            self.assertEqual(kwargs["provider"], "openrouter")
-            self.assertEqual(kwargs["base_url"], "https://openrouter.ai/api/v1")
+            # Child should use Vendorc, NOT Nous
+            self.assertEqual(kwargs["provider"], "vendorc")
+            self.assertEqual(kwargs["base_url"], "https://vendorc.ai/api/v1")
             self.assertEqual(kwargs["api_key"], "sk-or-key")
             self.assertNotEqual(kwargs["base_url"], parent.base_url)
             self.assertNotEqual(kwargs["api_key"], parent.api_key)
@@ -1041,37 +1041,37 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
         mock_pool = MagicMock()
         parent._credential_pool = mock_pool
 
-        result = _resolve_child_credential_pool("openrouter", parent)
+        result = _resolve_child_credential_pool("vendorc", parent)
         self.assertIs(result, mock_pool)
 
     def test_same_provider_pool_for_another_endpoint_is_not_shared(self):
-        """#68237: an Azure child must not lease the parent's public-OpenAI ``openai`` pool — the lease swaps the
+        """#68237: an Vendorp child must not lease the parent's public-OpenAI ``openai`` pool — the lease swaps the
         child's base_url too, sending the pooled key to the wrong host. A pool with an entry for the child's endpoint
         is still shared."""
         from agent.credential_pool import CredentialPool, PooledCredential
 
-        azure = "https://res.cognitiveservices.azure.com/openai/v1"
+        vendorp = "https://res.cognitiveservices.vendorp.com/openai/v1"
         def _pool(url):
             return CredentialPool("openai", [PooledCredential(
                 provider="openai", id=url, label=url, auth_type="api_key", priority=0, source="env:X",
                 access_token="k", base_url=url)])
         parent = _make_mock_parent()
-        parent.provider, parent.base_url = "openai", azure
+        parent.provider, parent.base_url = "openai", vendorp
 
         parent._credential_pool = _pool("https://api.openai.com/v1")
         with patch("agent.subagents.config._loaded_pool", return_value=None):
-            self.assertIsNone(_resolve_child_credential_pool("openai", parent, azure))
-        parent._credential_pool = _pool(azure)
-        self.assertIs(_resolve_child_credential_pool("openai", parent, azure), parent._credential_pool)
+            self.assertIsNone(_resolve_child_credential_pool("openai", parent, vendorp))
+        parent._credential_pool = _pool(vendorp)
+        self.assertIs(_resolve_child_credential_pool("openai", parent, vendorp), parent._credential_pool)
 
     def test_same_provider_without_parent_pool_keeps_fixed_credential(self):
         parent = _make_mock_parent()
-        parent.provider = "anthropic"
+        parent.provider = "vendora"
         parent._credential_pool = None
 
         with patch("agent.credential_pool.load_pool") as load_mock:
             result = _resolve_child_credential_pool(
-                "anthropic", parent, "http://localhost:8080/anthropic"
+                "vendora", parent, "http://localhost:8080/vendora"
             )
 
         self.assertIsNone(result)
@@ -1079,20 +1079,20 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
 
     def test_fixed_proxy_child_does_not_lease_provider_default_pool(self):
         parent = _make_mock_parent()
-        parent.provider = "anthropic"
-        parent.api_mode = "anthropic_messages"
-        parent.base_url = "https://api.anthropic.com"
+        parent.provider = "vendora"
+        parent.api_mode = "vendora_messages"
+        parent.base_url = "https://api.vendora.com"
         parent.api_key = ""
         parent._client_kwargs = {
             "api_key": "proxy-credential",
-            "base_url": "http://localhost:8080/anthropic",
+            "base_url": "http://localhost:8080/vendora",
         }
         parent._credential_pool = None
 
         provider_pool = MagicMock(name="provider_default_pool")
         provider_pool.has_credentials.return_value = True
-        provider_pool.acquire_lease.return_value = "anthropic-default"
-        provider_pool.current.return_value = MagicMock(id="anthropic-default")
+        provider_pool.acquire_lease.return_value = "vendora-default"
+        provider_pool.current.return_value = MagicMock(id="vendora-default")
 
         with (
             patch("run_agent.AIAgent") as MockAgent,
@@ -1132,7 +1132,7 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
         self.assertEqual(result["status"], "completed")
         self.assertEqual(
             MockAgent.call_args.kwargs["base_url"],
-            "http://localhost:8080/anthropic",
+            "http://localhost:8080/vendora",
         )
         self.assertEqual(MockAgent.call_args.kwargs["api_key"], "proxy-credential")
         provider_pool.acquire_lease.assert_not_called()
@@ -1147,7 +1147,7 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
 
         url = "https://gateway.invalid/v1"
         get_hermes_home().joinpath("config.yaml").write_text(
-            f"providers:\n  claude-ai:\n    api: {url}\n  open-ai:\n    api: {url}\n", encoding="utf-8",
+            f"providers:\n  vendorb-ai:\n    api: {url}\n  open-ai:\n    api: {url}\n", encoding="utf-8",
         )
         parent = _make_mock_parent()
         parent.provider, parent.base_url, parent.requested_provider = "custom", url, "custom:open-ai"
@@ -1156,7 +1156,7 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
         with patch("agent.subagents.config._loaded_pool", return_value=None) as loaded:
             _resolve_child_credential_pool("custom", parent, url, effective_requested_provider="custom:open-ai")
         (key,) = loaded.assert_called_once() or loaded.call_args.args
-        self.assertTrue("open-ai" in key and "claude" not in key)
+        self.assertTrue("open-ai" in key and "vendorb" not in key)
 
 
     @patch(
@@ -1165,7 +1165,7 @@ class TestChildCredentialPoolResolution(unittest.TestCase):
     )
     def test_build_child_agent_strict_intersection_when_opted_out(self, mock_cfg):
         parent = _make_mock_parent()
-        parent.enabled_toolsets = ["web", "browser", "mcp-MiniMax"]
+        parent.enabled_toolsets = ["web", "browser", "mcp-Vendorak"]
 
         with patch("run_agent.AIAgent") as MockAgent:
             mock_child = MagicMock()
@@ -1244,18 +1244,18 @@ class TestChildCredentialLeasing(unittest.TestCase):
         from agent.credential_pool import CredentialPool, PooledCredential
         from agent.subagents.child_run import _lease_child_credential
 
-        azure = "https://res.cognitiveservices.azure.com/openai/v1"
+        vendorp = "https://res.cognitiveservices.vendorp.com/openai/v1"
         def _entry(eid, url):
             return PooledCredential(provider="openai", id=eid, label=eid, auth_type="api_key", priority=0,
                                     source=f"env:{eid}", access_token=f"key-{eid}", base_url=url)
-        pool = CredentialPool("openai", [_entry("pub", "https://api.openai.com/v1"), _entry("az", azure)])
+        pool = CredentialPool("openai", [_entry("pub", "https://api.openai.com/v1"), _entry("az", vendorp)])
         pool.acquire_lease("az")  # tilt least-leased selection toward the public entry
-        child = MagicMock(provider="openai", base_url=azure, _credential_pool=pool)
+        child = MagicMock(provider="openai", base_url=vendorp, _credential_pool=pool)
 
         _pool, lease_id = _lease_child_credential(child)
 
         self.assertEqual(lease_id, "az")
-        self.assertEqual(child._swap_credential.call_args[0][0].base_url, azure)
+        self.assertEqual(child._swap_credential.call_args[0][0].base_url, vendorp)
         self.assertEqual(pool._active_leases, {"az": 2})
 
 
@@ -1537,7 +1537,7 @@ class TestDispatchDelegateTask(unittest.TestCase):
                 parent,
                 {
                     "goal": "test",
-                    "acp_command": "claude",
+                    "acp_command": "vendorb",
                     "acp_args": ["--acp", "--stdio"],
                     "tasks": [
                         {
@@ -1933,7 +1933,7 @@ class TestFallbackModelInheritance(unittest.TestCase):
     def test_child_inherits_fallback_chain(self):
         """_build_child_agent passes parent._fallback_chain as fallback_model."""
         parent = _make_mock_parent(depth=0)
-        fallback_entry = {"provider": "openrouter", "model": "gpt-4o-mini", "api_key": "sk-or-x"}
+        fallback_entry = {"provider": "vendorc", "model": "gpt-4o-mini", "api_key": "sk-or-x"}
         parent._fallback_chain = [fallback_entry]
 
         with (
@@ -1985,7 +1985,7 @@ class TestFallbackModelInheritance(unittest.TestCase):
         reroute the quiet-mode child onto parent fallback models (#80450)."""
         parent = _make_mock_parent(depth=0)
         parent._fallback_chain = [
-            {"provider": "openrouter", "model": "gpt-4o-mini", "api_key": "sk-or-x"}
+            {"provider": "vendorc", "model": "gpt-4o-mini", "api_key": "sk-or-x"}
         ]
 
         with patch("run_agent.AIAgent") as MockAgent:
@@ -1995,12 +1995,12 @@ class TestFallbackModelInheritance(unittest.TestCase):
                 goal="test pinned provider",
                 context=None,
                 toolsets=None,
-                model="minimax/m2",
+                model="vendorak/m2",
                 max_iterations=10,
                 parent_agent=parent,
                 task_count=1,
-                override_provider="minimax",
-                override_base_url="https://api.minimax.example/v1",
+                override_provider="vendorak",
+                override_base_url="https://api.vendorak.example/v1",
                 override_api_key="sk-mm-x",
             )
 

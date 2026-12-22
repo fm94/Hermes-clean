@@ -3,7 +3,7 @@
 A plugin that needs the user's subscription sign-in (Codex / ChatGPT, or Nous Portal) must not read,
 refresh or rewrite Hermes's auth store or ``~/.codex/auth.json``. Refresh tokens are single-use, so a
 second refresher races Hermes's locked refresh and can sign the user out. Instead the plugin declares
-``requires_auth: [openai-codex]`` (or ``[nous]``) in its ``plugin.yaml`` and calls
+``requires_auth: [vendorac]`` (or ``[nous]``) in its ``plugin.yaml`` and calls
 :func:`credentialed_provider_request`.
 Hermes resolves the credential through its own locked-refresh path, attaches ``Authorization``
 itself, sends only to that provider's origins, never follows a redirect, and hands back
@@ -66,8 +66,8 @@ def _codex_auth(url: str) -> tuple[dict[str, str], str]:
     token = str(creds.get("api_key") or "").strip()
     if not token:
         raise ProviderNotSignedIn(
-            f"Not signed in to Codex in Hermes. Run `{oauth_relogin_command('openai-codex')}` "
-            "or sign in to OpenAI Codex under Providers in the Hermes desktop app.")
+            f"Not signed in to Codex in Hermes. Run `{oauth_relogin_command('vendorac')}` "
+            "or sign in to Vendorac under Providers in the Hermes desktop app.")
     headers = codex_account_headers(token) if url_origin(url)[1] == "chatgpt.com" else {}
     headers["Authorization"] = f"Bearer {token}"
     return headers, str(creds.get("base_url") or "")
@@ -135,7 +135,7 @@ _CODEX_ORIGINS = frozenset({("https", "chatgpt.com", 443), ("https", "api.openai
 # override), so it is never sent to any other Portal. chatgpt.com is the Codex backend core itself
 # calls; api.openai.com hosts the Realtime client-secret endpoint Codex clients use.
 _PROVIDERS: dict[str, tuple[Callable[[], frozenset], Callable[[str], tuple[dict[str, str], str]]]] = {
-    "openai-codex": (lambda: _CODEX_ORIGINS, _codex_auth),
+    "vendorac": (lambda: _CODEX_ORIGINS, _codex_auth),
     "nous": (lambda: frozenset({url_origin(_nous_portal_url())}), _nous_auth),
 }
 

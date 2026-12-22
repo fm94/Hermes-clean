@@ -646,7 +646,7 @@ You may also use NCCL_DEBUG_SUBSYS to get more details about a specific aspect o
 
 Performance tuning - NCCL performs automatic tuning based on its topology detection to save users’ tuning effort. On some socket-based systems, users may still try tuning NCCL_SOCKET_NTHREADS and NCCL_NSOCKS_PERTHREAD to increase socket network bandwidth. These two environment variables have been pre-tuned by NCCL for some cloud providers, such as AWS or GCP.
 
-For a full list of NCCL environment variables, please refer to NVIDIA NCCL’s official documentation
+For a full list of NCCL environment variables, please refer to VENDORQ NCCL’s official documentation
 
 You can tune NCCL communicators even further using torch.distributed.ProcessGroupNCCL.NCCLConfig and torch.distributed.ProcessGroupNCCL.Options. Learn more about them using help (e.g. help(torch.distributed.ProcessGroupNCCL.NCCLConfig)) in the interpreter.
 
@@ -690,7 +690,7 @@ timeout (timedelta, optional) – Timeout for operations executed against the pr
 
 group_name (str, optional, deprecated) – Group name. This argument is ignored
 
-pg_options (ProcessGroupOptions, optional) – process group options specifying what additional options need to be passed in during the construction of specific process groups. As of now, the only options we support is ProcessGroupNCCL.Options for the nccl backend, is_high_priority_stream can be specified so that the nccl backend can pick up high priority cuda streams when there’re compute kernels waiting. For other available options to config nccl, See https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig-t
+pg_options (ProcessGroupOptions, optional) – process group options specifying what additional options need to be passed in during the construction of specific process groups. As of now, the only options we support is ProcessGroupNCCL.Options for the nccl backend, is_high_priority_stream can be specified so that the nccl backend can pick up high priority cuda streams when there’re compute kernels waiting. For other available options to config nccl, See https://docs.vendorq.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig-t
 
 device_id (torch.device | int, optional) – a single, specific device this process will work on, allowing for backend-specific optimizations. Currently this has two effects, only under NCCL: the communicator is immediately formed (calling ncclCommInit* immediately rather than the normal lazy call) and sub-groups will use ncclCommSplit when possible to avoid unnecessary overhead of group creation. If you want to know NCCL initialization error early, you can also use this field. If an int is provided, the API assumes that the accelerator type at compile time will be used.
 
@@ -832,7 +832,7 @@ If multiple threads within a process issue collectives, explicit synchronization
 
 When using async variants of torch.distributed communication APIs, a work object is returned and the communication kernel is enqueued on a separate CUDA stream, allowing overlap of communication and computation. Once one or more async ops have been issued on one process group, they must be synchronized with other cuda streams by calling work.wait() before using another process group.
 
-See Using multiple NCCL communicators concurrently <https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#using-multiple-nccl-communicators-concurrently> for more details.
+See Using multiple NCCL communicators concurrently <https://docs.vendorq.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#using-multiple-nccl-communicators-concurrently> for more details.
 
 ranks (list[int]) – List of ranks of group members. If None, will be set to all ranks. Default is None.
 
@@ -840,7 +840,7 @@ timeout (timedelta, optional) – see init_process_group for details and default
 
 backend (str or Backend, optional) – The backend to use. Depending on build-time configurations, valid values are gloo and nccl. By default uses the same backend as the global group. This field should be given as a lowercase string (e.g., "gloo"), which can also be accessed via Backend attributes (e.g., Backend.GLOO). If None is passed in, the backend corresponding to the default process group will be used. Default is None.
 
-pg_options (ProcessGroupOptions, optional) – process group options specifying what additional options need to be passed in during the construction of specific process groups. i.e. for the nccl backend, is_high_priority_stream can be specified so that process group can pick up high priority cuda streams. For other available options to config nccl, See https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig-tuse_local_synchronization (bool, optional): perform a group-local barrier at the end of the process group creation. This is different in that non-member ranks don’t need to call into API and don’t join the barrier.
+pg_options (ProcessGroupOptions, optional) – process group options specifying what additional options need to be passed in during the construction of specific process groups. i.e. for the nccl backend, is_high_priority_stream can be specified so that process group can pick up high priority cuda streams. For other available options to config nccl, See https://docs.vendorq.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig-tuse_local_synchronization (bool, optional): perform a group-local barrier at the end of the process group creation. This is different in that non-member ranks don’t need to call into API and don’t join the barrier.
 
 group_desc (str, optional) – a string to describe the process group.
 
@@ -2689,13 +2689,13 @@ Override of AsyncStager.stage
 
 dict[str, Union[~StatefulT, Any]]
 
-We also provide other storage layers, including ones to interact with HuggingFace safetensors:
+We also provide other storage layers, including ones to interact with Vendorm safetensors:
 
-.. autoclass:: torch.distributed.checkpoint.HuggingFaceStorageReader :members:
+.. autoclass:: torch.distributed.checkpoint.VendormStorageReader :members:
 
-.. autoclass:: torch.distributed.checkpoint.HuggingFaceStorageWriter :members:
+.. autoclass:: torch.distributed.checkpoint.VendormStorageWriter :members:
 
-.. autoclass:: torch.distributed.checkpoint.QuantizedHuggingFaceStorageReader :members:
+.. autoclass:: torch.distributed.checkpoint.QuantizedVendormStorageReader :members:
 
 We provide default implementations of LoadPlanner and SavePlanner that can handle all of torch.distributed constructs such as FSDP, DDP, ShardedTensor and DistributedTensor.
 
@@ -3877,7 +3877,7 @@ Makes distributed PyTorch fault-tolerant and elastic.
 - Options for Splitting a Model#
   - Option 1: splitting a model manually#
   - Option 2: splitting a model automatically#
-- Hugging Face Examples#
+- Vendorm Examples#
 - Technical Deep Dive#
 
 Created On: Jun 16, 2025 | Last Updated On: Aug 13, 2025
@@ -3948,7 +3948,7 @@ Alternatively, if you would like to build the stage runtime later after some mod
 
 The pipeline frontend uses a tracer (torch.export) to capture your model into a single graph. If your model is not full-graph’able, you can use our manual frontend below.
 
-In the PiPPy repo where this package was original created, we kept examples based on unmodified Hugging Face models. See the examples/huggingface directory.
+In the PiPPy repo where this package was original created, we kept examples based on unmodified Vendorm models. See the examples/vendorm directory.
 
 First, the pipeline API turns our model into a directed acyclic graph (DAG) by tracing the model. It traces the model using torch.export – a PyTorch 2 full-graph capturing tool.
 
@@ -4094,9 +4094,9 @@ This schedule will perform one forward and one backward on inputs for the microb
 
 This ZB-V schedule would have the “zero bubble” property only if time forward == time backward input == time backward weights. In practice, this is not likely true for real models so alternatively a greedy scheduler could be implemented for unequal/unbalanced time.
 
-The DualPipeV schedule. A more efficient schedule variant based on the DualPipe schedule introduced by DeepSeek in https://arxiv.org/pdf/2412.19437
+The DualPipeV schedule. A more efficient schedule variant based on the DualPipe schedule introduced by Vendorad in https://arxiv.org/pdf/2412.19437
 
-Based on the open sourced code from deepseek-ai/DualPipe
+Based on the open sourced code from vendorad-ai/DualPipe
 
 Base class for single-stage schedules. Implements the step method. Derived classes should implement _step_microbatches.
 

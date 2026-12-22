@@ -1,4 +1,4 @@
-"""Grok Voice hand-off methods for ``GatewayRunner`` (Discord voice channels).
+"""Vendore Voice hand-off methods for ``GatewayRunner`` (Discord voice channels).
 
 ``GatewayVoiceMixin`` (``gateway/run_voice.py``) composes this mixin, so ``GatewayRunner`` gets
 the realtime glue through its voice mixin and ``gateway/run.py`` does not grow. ``self.*``
@@ -21,7 +21,7 @@ from gateway.config import Platform
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.voice_realtime.bridge import DiscordVoiceTurnRunner
 from hermes_cli.config import load_config_readonly
-from speech.voice.grok_live_client import GrokVoiceSurfaceConfig, load_surface_config
+from speech.voice.vendore_live_client import VendoreVoiceSurfaceConfig, load_surface_config
 from speech.voice.live_delegation import LiveDelegationController
 
 logger = logging.getLogger("gateway.run")  # log-record parity with the runner's other voice glue
@@ -37,7 +37,7 @@ def _voice_controller_key(adapter: Any, guild_id: int) -> ControllerKey:
 
 
 class GatewayVoiceRealtimeMixin:
-    """Mixin holding GatewayRunner's Grok Voice hand-off glue."""
+    """Mixin holding GatewayRunner's Vendore Voice hand-off glue."""
 
     def _voice_realtime_controller_map(self) -> dict[ControllerKey, LiveDelegationController]:
         """The live controllers, created on first use: ``GatewayRunner.__init__`` does not set them.
@@ -48,7 +48,7 @@ class GatewayVoiceRealtimeMixin:
     def _voice_realtime_controller(self, adapter: Any, guild_id: Optional[int]):
         """The live controller for *adapter*'s session in *guild_id*, or None.
 
-        A controller whose session died (xAI socket gone for good) is evicted here: the adapter
+        A controller whose session died (vendorf socket gone for good) is evicted here: the adapter
         tears its side down without telling the gateway, and no further function call — the other
         eviction path — can arrive from a dead session. Left in place it would keep claiming the
         guild's turns (``consult_active``) and silence the classic pipeline's acks and progress.
@@ -70,9 +70,9 @@ class GatewayVoiceRealtimeMixin:
     def _handle_voice_channel_function_call(
         self, guild_id: int, name: str, call_id: str, args_json: str, *, adapter=None
     ) -> None:
-        """Dispatch a hand-off tool call from a Grok Voice session.
+        """Dispatch a hand-off tool call from a Vendore Voice session.
 
-        The function-call sink of the adapter's ``GrokVoiceCalls`` (``calls.py``)
+        The function-call sink of the adapter's ``VendoreVoiceCalls`` (``calls.py``)
         (bound to that adapter, like ``_voice_input_callback``: under
         multiplexing each profile's bot owns its own realtime session) and
         invoked from realtime-session threads — everything loop-bound is
@@ -125,11 +125,11 @@ class GatewayVoiceRealtimeMixin:
         return controller
 
     @staticmethod
-    def _voice_realtime_config() -> GrokVoiceSurfaceConfig:
+    def _voice_realtime_config() -> VendoreVoiceSurfaceConfig:
         """The effective ``voice`` section (managed layer and ``${VAR}`` expansion included)."""
         return load_surface_config((load_config_readonly() or {}).get("voice"))
 
-    def _session_realtime_config(self, session: Any) -> GrokVoiceSurfaceConfig:
+    def _session_realtime_config(self, session: Any) -> VendoreVoiceSurfaceConfig:
         """The config *session* was started with (its own profile's ``voice``), else the gateway's.
         Callers on a session thread must not read the ambient profile's config."""
         cfg = getattr(session, "config", None)
@@ -202,7 +202,7 @@ class GatewayVoiceRealtimeMixin:
         return binding[1] if binding is not None else None
 
     def _voice_supervisor_owns_chat(self, source) -> bool:
-        """True when a live Grok Voice session owns this chat's speaker. The voice speaks its own
+        """True when a live Vendore Voice session owns this chat's speaker. The voice speaks its own
         replies and Hermes' answers; classic TTS (typed-message replies included) would talk over
         it and cannot be interrupted by voice."""
         binding = self._voice_realtime_binding_for_chat(source)
@@ -213,7 +213,7 @@ class GatewayVoiceRealtimeMixin:
         return callable(session_for) and session_for(guild_id) is not None
 
     def _voice_consult_mark_turn(self, turn_ctx, message_type) -> None:
-        """Decide once, at turn start, whether this turn is a running Grok Voice hand-off.
+        """Decide once, at turn start, whether this turn is a running Vendore Voice hand-off.
 
         The voice speaks for that turn (its acknowledgement and Hermes' answer): every classic TTS
         path stays silent, including streaming TTS, which starts before the turn completes; and

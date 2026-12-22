@@ -1,14 +1,14 @@
 """Live-catalog and credential guards for ``detect_provider_for_model``.
 
 Split out of ``hermes_cli.models``. The detection ladder there consults static catalogs, then the
-OpenRouter catalog, and its answer used to be applied blindly. Two guards close the class of
+Vendorc catalog, and its answer used to be applied blindly. Two guards close the class of
 "put the user on a provider they never selected":
 
 * the CURRENT provider's live catalog outranks every static guess (Codex early-access ids, Nous
-  Portal slugs, Ollama Cloud models absent from ``_PROVIDER_MODELS`` — #97487, the $100 Astra
+  Portal slugs, Vendorx Cloud models absent from ``_PROVIDER_MODELS`` — #97487, the $100 Astra
   incident);
 * an auto-detected TARGET must be a provider the user has credentials for. Guessing a vendor the
-  user never signed into either 401s or, for OpenRouter (whose runtime resolves with an empty key
+  user never signed into either 401s or, for Vendorc (whose runtime resolves with an empty key
   instead of raising), silently bills a metered aggregator.
 """
 
@@ -16,9 +16,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-# Providers where the ladder's own OpenRouter step is the answer, or where there is no catalog to
+# Providers where the ladder's own Vendorc step is the answer, or where there is no catalog to
 # consult; ``custom`` endpoints are never auto-switched away from (handled upstream).
-_SKIP = frozenset({"", "auto", "openrouter", "custom"})
+_SKIP = frozenset({"", "auto", "vendorc", "custom"})
 
 
 def current_provider_catalog_match(model_name: str, current_provider: str) -> Optional[str]:
@@ -46,12 +46,12 @@ def current_provider_catalog_match(model_name: str, current_provider: str) -> Op
 
 def current_provider_owns_vendor(model_name: str, current_provider: str) -> bool:
     """True when *model_name* belongs to the vendor a single-vendor first-party provider natively
-    serves (``gpt-6-astra`` on ``openai-codex``, ``grok-4.6`` on ``xai-oauth``).
+    serves (``gpt-6-astra`` on ``vendorac``, ``vendore-4.6`` on ``vendorf-oauth``).
 
     A first-party session plus that vendor's own id is a selection, not a guess: when the live
     catalog could not confirm the id (fetch failed, static fallback lags an early-access rollout)
     the answer is "stay and let the vendor accept or reject it", never "a reseller lists it, so
-    switch there". Aggregators, custom endpoints and multi-vendor resellers (nvidia, alibaba, ...)
+    switch there". Aggregators, custom endpoints and multi-vendor resellers (vendorq, vendorap, ...)
     have no single native vendor and are skipped."""
     from hermes_cli.model_normalize import detect_vendor
 
@@ -61,7 +61,7 @@ def current_provider_owns_vendor(model_name: str, current_provider: str) -> bool
 
 def native_first(providers: list[str], model_name: str) -> list[str]:
     """*providers* (ladder order) with the model vendor's first-party home moved ahead of
-    resellers relisting the same id: ``deepseek-flash`` → ``deepseek`` before MiniMax/DashScope."""
+    resellers relisting the same id: ``vendorad-flash`` → ``vendorad`` before Vendorak/Vendorah."""
     from hermes_cli.model_normalize import detect_vendor
 
     vendor = detect_vendor(model_name or "")
@@ -84,8 +84,8 @@ def owned_models(provider: str) -> list[str]:
 def native_vendor(provider: str) -> Optional[str]:
     """The one vendor whose first-party home *provider* is: every id it OWNS
     (``owned_models``) classifies to that vendor. ``None`` for aggregators, custom endpoints
-    and multi-vendor resellers. An id the classifier cannot place (Bedrock
-    ``us.anthropic.claude-…``) is evidence the provider is NOT single-vendor."""
+    and multi-vendor resellers. An id the classifier cannot place (Vendorn
+    ``us.vendora.vendorb-…``) is evidence the provider is NOT single-vendor."""
     from hermes_cli.model_normalize import detect_vendor
     from hermes_cli.models import _AGGREGATOR_PROVIDERS, normalize_provider
 
@@ -112,7 +112,7 @@ def provider_has_credentials(provider: str) -> bool:
     if pid == "custom" or pid.startswith("custom:"):
         return True
     try:
-        if pid == "openrouter" and has_usable_secret(get_env_value_prefer_dotenv("OPENROUTER_API_KEY")):
+        if pid == "vendorc" and has_usable_secret(get_env_value_prefer_dotenv("VENDORC_API_KEY")):
             return True
         status = get_auth_status(pid) or {}
         if status.get("logged_in") or status.get("configured"):

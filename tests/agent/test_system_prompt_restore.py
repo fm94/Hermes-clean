@@ -35,7 +35,7 @@ def _make_agent(session_db=None, prebuilt_prompt: str = "BUILT_PROMPT"):
     agent._cached_system_prompt = None
     agent.session_id = "test-session-id"
     agent.model = "test-model"
-    agent.provider = "openrouter"
+    agent.provider = "vendorc"
     agent.platform = "cli"
     agent._session_db = session_db
     # MagicMock attributes are truthy by default; the static-prefix
@@ -64,7 +64,7 @@ class TestSurfaceSwitch:
     def _stored(platform: str) -> str:
         return (
             "SYSTEM PROMPT BODY\n\nConversation started: Monday, January 05, 2026\n"
-            "Model: test-model\nProvider: openrouter\n"
+            "Model: test-model\nProvider: vendorc\n"
             f"Platform: {platform}"
         )
 
@@ -121,7 +121,7 @@ class TestSurfaceSwitch:
         decoy = "Host: Example\nPlatform: tui\n"
         stored = (
             "SYSTEM PROMPT BODY\n\nConversation started: Monday, January 05, 2026\n"
-            "Model: test-model\nProvider: openrouter\nPlatform: desktop\n\n"
+            "Model: test-model\nProvider: vendorc\nPlatform: desktop\n\n"
             f"{RUNTIME_ENVIRONMENT_HEADING}\n\n{decoy}\n\n{RUNTIME_ENVIRONMENT_END}"
         )
         assert identity_line_value(stored, "Platform") == "desktop"
@@ -250,8 +250,8 @@ class TestStoredPromptReuse:
             "You are Hermes Agent.\n\n"
             "Conversation started: Tuesday, June 16, 2026\n"
             "Session ID: test-session-id\n"
-            "Model: anthropic/claude-opus-4.8-fast\n"
-            "Provider: openrouter"
+            "Model: vendora/vendorb-opus-4.8-fast\n"
+            "Provider: vendorc"
         )
         db = MagicMock()
         db.get_session.return_value = {"system_prompt": stored}
@@ -262,7 +262,7 @@ class TestStoredPromptReuse:
                 "Conversation started: Tuesday, June 16, 2026\n"
                 "Session ID: test-session-id\n"
                 "Model: openai/gpt-5.5\n"
-                "Provider: openrouter"
+                "Provider: vendorc"
             ),
         )
         agent.model = "openai/gpt-5.5"
@@ -271,7 +271,7 @@ class TestStoredPromptReuse:
             _restore_or_build_system_prompt(agent, None, [{"role": "user", "content": "hi"}])
 
         assert agent._cached_system_prompt.endswith(
-            "Model: openai/gpt-5.5\nProvider: openrouter"
+            "Model: openai/gpt-5.5\nProvider: vendorc"
         )
         agent._build_system_prompt.assert_called_once_with(None)
         db.update_system_prompt.assert_called_once_with(
@@ -297,7 +297,7 @@ class TestStoredPromptReuse:
         pinned = [_tool("read_file"), _tool("skill_manage"), _tool("terminal")]
         with open_persistence(profile_scope(home=tmp_path)) as db:
             seed_session(db, "test-session-id", "tui")
-            db.sessions.update_system_prompt("test-session-id", "Model: old-model\nProvider: openrouter")
+            db.sessions.update_system_prompt("test-session-id", "Model: old-model\nProvider: vendorc")
             db.sessions.update_tool_pin("test-session-id", {"version": tool_pin_version(), "tools": pinned})
             agent = _make_agent(session_db=db)
             agent.persistence = db
@@ -684,7 +684,7 @@ class TestRestoreThroughTheWriterHandle:
 
         pinned = [_tool("read_file"), _tool("skill_manage"), _tool("terminal")]
         handle.sessions.create(NewSession(
-            session_id="test-session-id", source="tui", system_prompt="Model: old-model\nProvider: openrouter",
+            session_id="test-session-id", source="tui", system_prompt="Model: old-model\nProvider: vendorc",
         ))
         handle.sessions.update_tool_pin("test-session-id", {"version": tool_pin_version(), "tools": pinned})
         agent = _make_agent(session_db=MagicMock())

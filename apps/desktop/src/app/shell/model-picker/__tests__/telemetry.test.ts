@@ -136,7 +136,7 @@ describe('privacy-safe model selection and close', () => {
       'failed',
       'cancelled'
     ])
-    expect(JSON.stringify(events)).not.toMatch(/gpt|claude|gemini/)
+    expect(JSON.stringify(events)).not.toMatch(/gpt|vendorb|vendord/)
   })
 
   it('closes once per open with bucketed dwell time', () => {

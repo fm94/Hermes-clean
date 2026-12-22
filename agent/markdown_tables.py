@@ -270,7 +270,7 @@ def _wrap_to_width(text: str, width: int) -> list[str]:
 
 
 def _render_vertical(rows: list[list[str]], ncols: int, available_width: int) -> list[str]:
-    """Render a too-wide table as ``Header: value`` blocks (Claude Code's narrow fallback).
+    """Render a too-wide table as ``Header: value`` blocks (Vendorb Code's narrow fallback).
 
     Each body row becomes one block with continuation lines indented two spaces,
     blocks separated by a thin ``─`` rule; every line stays under ``available_width``.

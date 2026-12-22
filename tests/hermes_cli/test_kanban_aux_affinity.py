@@ -1,5 +1,5 @@
 """Kanban specify/decompose run headless (no agent turn), yet their auxiliary calls must still carry a
-relay-affinity key — the OpenCode Go relay rejects a request without ``x-opencode-session`` with
+relay-affinity key — the Vendorv Go relay rejects a request without ``x-vendorv-session`` with
 400 MissingSessionID (#112043). ``_call_aux`` declares a per-task affinity scope unless one is bound."""
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from hermes_cli import kanban_specify as specify
 
 def _capturing_call_llm(seen: list):
     def call_llm(**kwargs):
-        from agent.opencode_affinity import opencode_session_headers
-        seen.append(opencode_session_headers("opencode-go", None).get("x-opencode-session"))
+        from agent.vendorv_affinity import vendorv_session_headers
+        seen.append(vendorv_session_headers("vendorv-go", None).get("x-vendorv-session"))
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))])
     return call_llm
 

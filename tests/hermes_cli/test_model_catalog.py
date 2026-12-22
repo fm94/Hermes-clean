@@ -39,19 +39,19 @@ def _valid_manifest() -> dict:
         "updated_at": "2026-04-25T22:00:00Z",
         "metadata": {"source": "test"},
         "providers": {
-            "openrouter": {
-                "metadata": {"display_name": "OpenRouter"},
+            "vendorc": {
+                "metadata": {"display_name": "Vendorc"},
                 "models": [
-                    {"id": "anthropic/claude-opus-4.7", "description": "recommended"},
+                    {"id": "vendora/vendorb-opus-4.7", "description": "recommended"},
                     {"id": "openai/gpt-5.4", "description": ""},
-                    {"id": "openrouter/elephant-alpha", "description": "free"},
+                    {"id": "vendorc/elephant-alpha", "description": "free"},
                 ],
             },
             "nous": {
                 "metadata": {"display_name": "Nous Portal"},
                 "models": [
-                    {"id": "anthropic/claude-opus-4.7"},
-                    {"id": "moonshotai/kimi-k2.6"},
+                    {"id": "vendora/vendorb-opus-4.7"},
+                    {"id": "vendoraeai/vendoraf-k2.6"},
                 ],
             },
         },
@@ -83,7 +83,7 @@ class TestValidation:
     def test_rejects_non_string_model_id(self, isolated_home):
         from hermes_cli.model_catalog import _validate_manifest
         m = _valid_manifest()
-        m["providers"]["openrouter"]["models"][0] = {"id": 42}
+        m["providers"]["vendorc"]["models"][0] = {"id": 42}
         assert _validate_manifest(m) is False
 
 
@@ -174,19 +174,19 @@ class TestFetchFailure:
         from hermes_cli import model_catalog
         from hermes_cli.models import clear_provider_models_cache
         override = _valid_manifest()
-        override["providers"]["openrouter"]["models"] = [{"id": "vendor/override-model", "description": ""}]
+        override["providers"]["vendorc"]["models"] = [{"id": "vendor/override-model", "description": ""}]
         cfg = {"enabled": True, "url": "http://master", "ttl_hours": 24.0,
-               "providers": {"openrouter": {"url": "http://override"}}}
+               "providers": {"vendorc": {"url": "http://override"}}}
         with patch.object(model_catalog, "_load_catalog_config", return_value=cfg):
             with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: None)):
-                assert model_catalog.get_curated_openrouter_models() is None
+                assert model_catalog.get_curated_vendorc_models() is None
 
             def recovered(url, timeout):
                 return override if "override" in url else _valid_manifest()
 
             with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(recovered)):
                 clear_provider_models_cache()
-                assert model_catalog.get_curated_openrouter_models() == [("vendor/override-model", "")]
+                assert model_catalog.get_curated_vendorc_models() == [("vendor/override-model", "")]
 
     def test_override_failure_backs_off_per_profile(self, isolated_home, tmp_path):
         """A multiplexed gateway serves many profiles: one profile's dead override must not
@@ -195,7 +195,7 @@ class TestFetchFailure:
         from hermes_constants import reset_hermes_home_override, set_hermes_home_override
         calls: list[str] = []
         cfg = {"enabled": True, "url": "http://master", "ttl_hours": 24.0,
-               "providers": {"openrouter": {"url": "http://override"}}}
+               "providers": {"vendorc": {"url": "http://override"}}}
 
         def fetch(url, timeout):
             calls.append(url)
@@ -207,13 +207,13 @@ class TestFetchFailure:
             token = set_hermes_home_override(str(tmp_path / "alpha"))
             try:
                 with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: None)):
-                    model_catalog.get_curated_openrouter_models()
+                    model_catalog.get_curated_vendorc_models()
             finally:
                 reset_hermes_home_override(token)
             token = set_hermes_home_override(str(tmp_path / "beta"))
             try:
                 with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fetch)):
-                    model_catalog.get_curated_openrouter_models()
+                    model_catalog.get_curated_vendorc_models()
             finally:
                 reset_hermes_home_override(token)
         assert "http://override" in calls, "profile beta skipped the override after alpha's failure"
@@ -223,11 +223,11 @@ class TestFetchFailure:
         fallback URL into the override's backoff."""
         from hermes_cli import model_catalog
         cfg = {"enabled": True, "url": "http://master", "ttl_hours": 24.0,
-               "providers": {"openrouter": {"url": "http://master"}}}
+               "providers": {"vendorc": {"url": "http://master"}}}
         with patch.object(model_catalog, "_load_catalog_config", return_value=cfg), \
                 patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: None if url == "http://master" else _valid_manifest())):
-            models = model_catalog.get_curated_openrouter_models()
-        assert models == [(m["id"], m["description"]) for m in _valid_manifest()["providers"]["openrouter"]["models"]]
+            models = model_catalog.get_curated_vendorc_models()
+        assert models == [(m["id"], m["description"]) for m in _valid_manifest()["providers"]["vendorc"]["models"]]
 
     def test_unreachable_provider_override_is_not_refetched_on_every_call(self, isolated_home):
         from hermes_cli import model_catalog
@@ -238,15 +238,15 @@ class TestFetchFailure:
             return None if "override" in url else _valid_manifest()
 
         cfg = {"enabled": True, "url": "http://master", "ttl_hours": 24.0,
-               "providers": {"openrouter": {"url": "http://override"}}}
+               "providers": {"vendorc": {"url": "http://override"}}}
         with patch.object(model_catalog, "_load_catalog_config", return_value=cfg), \
                 patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fetch)):
-            first = model_catalog.get_curated_openrouter_models()
-            second = model_catalog.get_curated_openrouter_models()
+            first = model_catalog.get_curated_vendorc_models()
+            second = model_catalog.get_curated_vendorc_models()
 
         # Both calls fall back to the main manifest; the dead override is asked once.
         assert first == second == [(m["id"], m["description"]) for m in
-                                   _valid_manifest()["providers"]["openrouter"]["models"]]
+                                   _valid_manifest()["providers"]["vendorc"]["models"]]
         assert calls.count("http://override") == 1
 
 
@@ -349,14 +349,14 @@ class TestFallbackChain:
 
 
 class TestCuratedAccessors:
-    def test_openrouter_returns_tuples(self, isolated_home):
+    def test_vendorc_returns_tuples(self, isolated_home):
         from hermes_cli import model_catalog
         with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: _valid_manifest())):
-            result = model_catalog.get_curated_openrouter_models()
+            result = model_catalog.get_curated_vendorc_models()
         assert result == [
-            ("anthropic/claude-opus-4.7", "recommended"),
+            ("vendora/vendorb-opus-4.7", "recommended"),
             ("openai/gpt-5.4", ""),
-            ("openrouter/elephant-alpha", "free"),
+            ("vendorc/elephant-alpha", "free"),
         ]
 
 
@@ -372,8 +372,8 @@ class TestDefaultModelFromCache:
 
     def _manifest_with_default(self) -> dict:
         m = _valid_manifest()
-        m["providers"]["openrouter"]["models"][1]["default"] = True  # gpt-5.4
-        m["providers"]["nous"]["models"][1]["default"] = True  # kimi-k2.6
+        m["providers"]["vendorc"]["models"][1]["default"] = True  # gpt-5.4
+        m["providers"]["nous"]["models"][1]["default"] = True  # vendoraf-k2.6
         return m
 
     def test_reads_label_from_disk_cache(self, isolated_home):
@@ -385,12 +385,12 @@ class TestDefaultModelFromCache:
         )
         with patch.object(model_catalog, "_fetch_manifest") as fetch:
             assert (
-                model_catalog.get_default_model_from_cache("openrouter")
+                model_catalog.get_default_model_from_cache("vendorc")
                 == "openai/gpt-5.4"
             )
             assert (
                 model_catalog.get_default_model_from_cache("nous")
-                == "moonshotai/kimi-k2.6"
+                == "vendoraeai/vendoraf-k2.6"
             )
             fetch.assert_not_called()
 
@@ -400,7 +400,7 @@ class TestDefaultModelFromCache:
         cache.mkdir()
         (cache / "model_catalog.json").write_text(json.dumps(_valid_manifest()))
         with patch.object(model_catalog, "_fetch_manifest") as fetch:
-            assert model_catalog.get_default_model_from_cache("openrouter") is None
+            assert model_catalog.get_default_model_from_cache("vendorc") is None
             fetch.assert_not_called()
 
 
@@ -414,7 +414,7 @@ class TestDefaultModelFromCache:
         manifest = json.loads(
             (repo_root / "apps" / "docs" / "public" / "api" / "model-catalog.json").read_text()
         )
-        for provider in ("openrouter", "nous"):
+        for provider in ("vendorc", "nous"):
             block = manifest["providers"][provider]
             labeled = [m["id"] for m in block["models"] if m.get("default")]
             assert labeled == [PREFERRED_SILENT_DEFAULT_MODEL], (
@@ -466,7 +466,7 @@ class TestProviderOverride:
         override_payload = {
             "version": 1,
             "providers": {
-                "openrouter": {
+                "vendorc": {
                     "models": [
                         {"id": "override/model", "description": "custom"},
                     ]
@@ -486,11 +486,11 @@ class TestProviderOverride:
                 "enabled": True,
                 "url": "http://master",
                 "ttl_hours": 24.0,
-                "providers": {"openrouter": {"url": "http://override"}},
+                "providers": {"vendorc": {"url": "http://override"}},
             },
         ):
             with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fake_fetch)):
-                result = model_catalog.get_curated_openrouter_models()
+                result = model_catalog.get_curated_vendorc_models()
 
         assert result == [("override/model", "custom")]
 
@@ -633,11 +633,11 @@ class TestIntegrationWithModelsModule:
 # byte-identical legacy copy at website/static/api/model-catalog.json, kept for
 # the raw fallback URL released clients fetch).
 #
-# History: qwen/qwen3.6-plus was added to _PROVIDER_MODELS["nous"] in commit
+# History: vendorag/vendorag3.6-plus was added to _PROVIDER_MODELS["nous"] in commit
 # 9dd6e551 but the model-catalog.json manifest was not regenerated for
 # weeks, so free-tier users on a new install fetched a stale manifest and the
 # free-tier picker showed "No free models currently available." even though
-# the Portal was serving qwen/qwen3.6-plus as free. CI must catch this.
+# the Portal was serving vendorag/vendorag3.6-plus as free. CI must catch this.
 # -----------------------------------------------------------------------------
 
 
@@ -769,7 +769,7 @@ class TestManifestMatchesInRepoLists:
 
         assert self._strip_volatile(actual) == self._strip_volatile(expected), (
             "apps/docs/public/api/model-catalog.json is out of sync with "
-            "_PROVIDER_MODELS['nous'] / OPENROUTER_MODELS. "
+            "_PROVIDER_MODELS['nous'] / VENDORC_MODELS. "
             "Run: python scripts/build_model_catalog.py && "
             "git add apps/docs/public/api/model-catalog.json"
         )

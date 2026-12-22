@@ -441,7 +441,7 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
 ) -> None:
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     (hermes_home / "config.yaml").write_text("model: test\n", encoding="utf-8")
-    (hermes_home / ".env").write_text("OPENROUTER_API_KEY=secret\n", encoding="utf-8")
+    (hermes_home / ".env").write_text("VENDORC_API_KEY=secret\n", encoding="utf-8")
     source_root = hermes_home / "hermes-agent"
     _init_source_repo(source_root)
 

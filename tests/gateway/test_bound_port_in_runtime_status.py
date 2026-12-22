@@ -1,5 +1,5 @@
 """A port-binding adapter records the port it really bound in runtime status, and the dashboard reports that
-port for a profile whose platform plugin the dashboard's own process never loaded (Feishu webhook mode
+port for a profile whose platform plugin the dashboard's own process never loaded (Vendorbd webhook mode
 installed only in another profile)."""
 
 import pytest
@@ -24,28 +24,28 @@ async def test_a_plugin_listeners_bound_port_reaches_the_dashboard_without_its_p
     from gateway.platforms.shared_ingress import bind_listener
     from hermes_cli.web_server_gateway import _profile_platform_ports
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    assert not platform_registry.is_registered("feishu")  # no table row and no plugin in this process
+    assert not platform_registry.is_registered("vendorbd")  # no table row and no plugin in this process
 
-    adapter = _adapter("feishu")
+    adapter = _adapter("vendorbd")
     web = pytest.importorskip("aiohttp.web")  # the messaging extra; the status-only tests run without it
     app = web.Application()
-    app.router.add_post("/feishu/webhook", lambda request: web.Response())
-    runner = await bind_listener(adapter, app, "127.0.0.1", 0, "/feishu/webhook")
+    app.router.add_post("/vendorbd/webhook", lambda request: web.Response())
+    runner = await bind_listener(adapter, app, "127.0.0.1", 0, "/vendorbd/webhook")
     try:
         bound = runner.addresses[0][1]
         adapter._mark_connected()
         assert status.flush_runtime_status(timeout=2.0)
         runtime = status.read_runtime_status()
-        assert runtime["platforms"]["feishu"]["listener_base"] == f"http://127.0.0.1:{bound}"
-        # Another profile's home: no config naming the port, the dashboard has no Feishu plugin.
-        assert _profile_platform_ports(tmp_path / "other", runtime) == {"feishu": bound}
+        assert runtime["platforms"]["vendorbd"]["listener_base"] == f"http://127.0.0.1:{bound}"
+        # Another profile's home: no config naming the port, the dashboard has no Vendorbd plugin.
+        assert _profile_platform_ports(tmp_path / "other", runtime) == {"vendorbd": bound}
     finally:
         await runner.cleanup()
 
 
 def test_a_dead_listeners_stamp_reports_no_port(tmp_path):
     from hermes_cli.web_server_gateway import _profile_platform_ports
-    runtime = {"platforms": {"feishu": {"state": "fatal", "listener_base": "http://127.0.0.1:8765"}}}
+    runtime = {"platforms": {"vendorbd": {"state": "fatal", "listener_base": "http://127.0.0.1:8765"}}}
     assert _profile_platform_ports(tmp_path, runtime) == {}
 
 
@@ -56,20 +56,20 @@ async def test_a_bot_restarted_without_a_listener_clears_its_old_port(tmp_path, 
     from gateway.platforms.shared_ingress import bind_listener
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    webhook_mode = _adapter("feishu")
+    webhook_mode = _adapter("vendorbd")
     web = pytest.importorskip("aiohttp.web")  # the messaging extra; the status-only tests run without it
     app = web.Application()
-    app.router.add_post("/feishu/webhook", lambda request: web.Response())
-    runner = await bind_listener(webhook_mode, app, "127.0.0.1", 0, "/feishu/webhook")
+    app.router.add_post("/vendorbd/webhook", lambda request: web.Response())
+    runner = await bind_listener(webhook_mode, app, "127.0.0.1", 0, "/vendorbd/webhook")
     webhook_mode._mark_connected()
     assert status.flush_runtime_status(timeout=2.0)
     await runner.cleanup()
 
     monkeypatch.setattr(status, "_runtime_status_state", None)  # a new gateway process re-reads the file
-    _adapter("feishu")._mark_connected()  # WebSocket mode binds nothing
+    _adapter("vendorbd")._mark_connected()  # WebSocket mode binds nothing
     assert status.flush_runtime_status(timeout=2.0)
     runtime = status.read_runtime_status()
-    assert runtime["platforms"]["feishu"]["listener_base"] is None
+    assert runtime["platforms"]["vendorbd"]["listener_base"] is None
     assert _profile_platform_ports(tmp_path / "other", runtime) == {}
 
 

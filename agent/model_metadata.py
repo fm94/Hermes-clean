@@ -30,7 +30,7 @@ from agent.model_metadata_memo_keys import endpoint_disk_slot as _endpoint_disk_
 
 from utils import atomic_json_write, base_url_host_matches, base_url_hostname
 
-from hermes_constants import OPENROUTER_MODELS_URL, openrouter_variant_base
+from hermes_constants import VENDORC_MODELS_URL, vendorc_variant_base
 from agent.message_metadata import PERSISTENCE_ONLY_MESSAGE_FIELDS, unpriced_replay_fields, without_persistence_fields
 from agent.replayed_reasoning import codex_reasoning_replay_tokens, strip_opaque_replay_items
 from agent.model_metadata_token_memo import (  # _MSG_TOKENS_CACHE: tests and benches read it here
@@ -53,15 +53,15 @@ _PROVIDER_PREFIXES: frozenset[str] = frozenset(
     for profile in _list_providers()
     for value in (profile.name, *profile.aliases)
 )
-_OLLAMA_TAG_PATTERN = re.compile(r"^(\d+\.?\d*b|latest|stable|q\d|fp?\d|instruct|chat|coder|vision|text)", re.IGNORECASE)
-# Tailscale CGNAT (RFC 6598): `ipaddress.is_private` excludes it, yet Ollama
+_VENDORX_TAG_PATTERN = re.compile(r"^(\d+\.?\d*b|latest|stable|q\d|fp?\d|instruct|chat|coder|vision|text)", re.IGNORECASE)
+# Tailscale CGNAT (RFC 6598): `ipaddress.is_private` excludes it, yet Vendorx
 # reached over Tailscale must count as local (timeout auto-bumps).
 _TAILSCALE_CGNAT = ipaddress.IPv4Network("100.64.0.0/10")
 
 
 def _strip_provider_prefix(model: str) -> str:
-    """Strip a registry-known provider prefix: ``"local:m"`` -> ``"m"``. Ollama ``model:tag``
-    ids are preserved even when the model half is a provider name (``qwen:0.5b``)."""
+    """Strip a registry-known provider prefix: ``"local:m"`` -> ``"m"``. Vendorx ``model:tag``
+    ids are preserved even when the model half is a provider name (``vendorag:0.5b``)."""
     if ":" not in model or model.startswith("http"):
         return model
     prefix, suffix = model.split(":", 1)
@@ -70,7 +70,7 @@ def _strip_provider_prefix(model: str) -> str:
         is_provider = get_provider_profile(prefix.strip().lower()) is not None
     except Exception:
         is_provider = False
-    if is_provider and not _OLLAMA_TAG_PATTERN.match(suffix.strip()):
+    if is_provider and not _VENDORX_TAG_PATTERN.match(suffix.strip()):
         return suffix
     return model
 
@@ -213,8 +213,8 @@ def _local_probe_disk_put(kind: str, key: str, value: Any) -> None:
 
 
 def _get_model_metadata_cache_path() -> Path:
-    """Path to the OpenRouter model metadata disk cache."""
-    return _cache_file("openrouter_model_metadata.json")
+    """Path to the Vendorc model metadata disk cache."""
+    return _cache_file("vendorc_model_metadata.json")
 
 
 def _model_metadata_disk_cache_age_seconds() -> Optional[float]:
@@ -227,13 +227,13 @@ def _model_metadata_disk_cache_age_seconds() -> Optional[float]:
 
 
 def _load_model_metadata_disk_cache() -> dict[str, dict[str, Any]]:
-    """Processed OpenRouter metadata cache from disk ({} on any failure)."""
+    """Processed Vendorc metadata cache from disk ({} on any failure)."""
     try:
         with _get_model_metadata_cache_path().open("r", encoding="utf-8-sig") as f:
             data = json.load(f)
         return {str(key): value for key, value in data.items() if isinstance(value, dict)} if isinstance(data, dict) else {}
     except Exception as e:
-        logger.debug("Failed to load OpenRouter model metadata disk cache: %s", e)
+        logger.debug("Failed to load Vendorc model metadata disk cache: %s", e)
         return {}
 
 
@@ -241,7 +241,7 @@ def _save_model_metadata_disk_cache(data: dict[str, dict[str, Any]]) -> None:
     try:
         atomic_json_write(_get_model_metadata_cache_path(), data, indent=0, separators=(",", ":"))
     except Exception as e:
-        logger.debug("Failed to save OpenRouter model metadata disk cache: %s", e)
+        logger.debug("Failed to save Vendorc model metadata disk cache: %s", e)
 
 
 def _get_endpoint_metadata_cache_path() -> Path:
@@ -288,105 +288,105 @@ MINIMUM_CONTEXT_LENGTH = 64_000
 # startup resolves the same model several times (banner, /model, compressor). Never persisted.
 _LOCAL_CTX_PROBE_TTL_SECONDS = 30.0
 _LOCAL_CTX_PROBE_CACHE: dict[tuple, tuple] = {}
-# In-process (model, region) -> monotonic_ts memo of a FAILED Bedrock context probe. That probe pads
-# prompts of 1.3M/2.2M tokens and attempts up to two converse calls (agent/bedrock_adapter.py
-# _BEDROCK_PROBE_TIERS; the second tier is sent only when the first yields no parseable limit, i.e. on
+# In-process (model, region) -> monotonic_ts memo of a FAILED Vendorn context probe. That probe pads
+# prompts of 1.3M/2.2M tokens and attempts up to two converse calls (agent/vendorn_adapter.py
+# _VENDORN_PROBE_TIERS; the second tier is sent only when the first yields no parseable limit, i.e. on
 # the failure path), and its failures are deliberately never persisted, so without a negative memo a
 # model whose probe keeps failing (un-enabled model, opaque InternalServerException, unparseable length
 # error) would re-send them on every resolution. Negative only, in memory only, and bounded — same
 # reasoning as _ENDPOINT_PROBE_FAILURE_TTL_SECONDS: a failure is usually transient (expired SSO
 # session, offline box), so it must expire rather than stick.
-_BEDROCK_PROBE_FAILURE_TTL_SECONDS = 300.0
-_BEDROCK_PROBE_FAILURE_CACHE: dict[tuple, float] = {}
+_VENDORN_PROBE_FAILURE_TTL_SECONDS = 300.0
+_VENDORN_PROBE_FAILURE_CACHE: dict[tuple, float] = {}
 # Family-pattern fallbacks, used only when provider-aware sources all miss.
 # Lookups are longest-key-first substring matches, so dict order is cosmetic
 # and a specific key must be STRICTLY longer than its catch-all.
 DEFAULT_CONTEXT_LENGTHS = {
-    # Anthropic — bare ids only (prefixed ids resolve via OpenRouter/models.dev
-    # and would collide: "anthropic/claude-sonnet-4" ⊂ "anthropic/claude-sonnet-4.6").
-    "claude-fable-5": 1000000, "claude-fable": 1000000, "claude-mythos": 1000000, "claude-opus-5": 1000000, "claude-sonnet-5": 1000000, "claude-haiku-5": 1000000,
-    "claude-opus-4-8": 1000000, "claude-opus-4.8": 1000000, "claude-opus-4-7": 1000000, "claude-opus-4.7": 1000000,
-    "claude-opus-4-6": 1000000, "claude-sonnet-4-6": 1000000, "claude-opus-4.6": 1000000, "claude-sonnet-4.6": 1000000,
-    "claude": 200000,  # catch-all for older Claude models (Haiku 4.5 too; Haiku 5.5 is 1M)
+    # Vendora — bare ids only (prefixed ids resolve via Vendorc/models.dev
+    # and would collide: "vendora/vendorb-sonnet-4" ⊂ "vendora/vendorb-sonnet-4.6").
+    "vendorb-fable-5": 1000000, "vendorb-fable": 1000000, "vendorb-mythos": 1000000, "vendorb-opus-5": 1000000, "vendorb-sonnet-5": 1000000, "vendorb-haiku-5": 1000000,
+    "vendorb-opus-4-8": 1000000, "vendorb-opus-4.8": 1000000, "vendorb-opus-4-7": 1000000, "vendorb-opus-4.7": 1000000,
+    "vendorb-opus-4-6": 1000000, "vendorb-sonnet-4-6": 1000000, "vendorb-opus-4.6": 1000000, "vendorb-sonnet-4.6": 1000000,
+    "vendorb": 200000,  # catch-all for older Vendorb models (Haiku 4.5 too; Haiku 5.5 is 1M)
     # OpenAI direct-API windows (Codex OAuth has its own caps). 5.4-nano/-mini are 400k, not 1.05M;
     # gpt-5.3-codex-spark is OAuth-only and listed so "gpt-5" (400k) doesn't win; bare gpt-5.6 aliases Sol (1.05M, OpenAI docs).
-    "gpt-6.3-astra": 1050000, "gpt-6.2-astra": 1050000, "gpt-6.2-sol": 1050000,  # 6.3: OpenRouter + Nous Portal live 2026-12-11
-    "gpt-6-astra": 1050000,  # also matches -pro (verified live on OpenRouter)
-    "gpt-6.1-sol": 1050000, "gpt-6.1-terra": 1050000,  # Sol -pro too; both live on OpenRouter (Terra also Nous Portal, 2026-10-26)
-    "gpt-6-sol": 1050000, "gpt-6-luna": 1050000,  # -pro too (OpenRouter live 2026-09-22)
+    "gpt-6.3-astra": 1050000, "gpt-6.2-astra": 1050000, "gpt-6.2-sol": 1050000,  # 6.3: Vendorc + Nous Portal live 2026-12-11
+    "gpt-6-astra": 1050000,  # also matches -pro (verified live on Vendorc)
+    "gpt-6.1-sol": 1050000, "gpt-6.1-terra": 1050000,  # Sol -pro too; both live on Vendorc (Terra also Nous Portal, 2026-10-26)
+    "gpt-6-sol": 1050000, "gpt-6-luna": 1050000,  # -pro too (Vendorc live 2026-09-22)
     "gpt-5.6": 1050000, "gpt-5.6-luna": 1050000, "gpt-5.6-terra": 1050000, "gpt-5.6-sol": 1050000, "gpt-5.5": 1050000,
     "gpt-5.4-nano": 400000, "gpt-5.4-mini": 400000, "gpt-5.4": 1050000,
     "gpt-5.3-codex-spark": 128000, "gpt-5.1-chat": 128000, "gpt-5": 400000,
     "gpt-4.1": 1047576, "gpt-4": 128000,
-    # Google / Gemma ("gemma4" is Ollama-style naming, e.g. gemma4:31b-cloud)
-    "gemini": 1048576,
+    # Google / Gemma ("gemma4" is Vendorx-style naming, e.g. gemma4:31b-cloud)
+    "vendord": 1048576,
     "gemma-4": 256000, "gemma4": 256000, "gemma-4-31b": 256000, "gemma-3": 131072, "gemma": 8192,
-    # DeepSeek — V4 family is 1M; deepseek-chat/-reasoner alias v4-flash modes. ``deepseek-flash``
+    # Vendorad — V4 family is 1M; vendorad-chat/-reasoner alias v4-flash modes. ``vendorad-flash``
     # (version-less canonical id, 2026-09 Flash refresh) needs a discrete entry or the
-    # longest-key-first scan falls through to the 128K ``deepseek`` catch-all below.
-    # https://api-docs.deepseek.com/zh-cn/quick_start/pricing
-    "deepseek-v4-pro": 1_000_000, "deepseek-v4.1-flash": 1_000_000, "deepseek-v4-flash": 1_000_000, "deepseek-chat": 1_000_000,
-    "deepseek-reasoner": 1_000_000, "deepseek-flash": 1_000_000, "deepseek": 128000,
-    # Meta; Muse Spark family (1.1/1.2/1.3, -contributor(-free), meta/ prefixed) is 1M per OpenRouter,
-    # models.dev and api.commandcode.ai /models — keep the "muse-spark" prefix (bare "muse" would match
+    # longest-key-first scan falls through to the 128K ``vendorad`` catch-all below.
+    # https://api-docs.vendorad.com/zh-cn/quick_start/pricing
+    "vendorad-v4-pro": 1_000_000, "vendorad-v4.1-flash": 1_000_000, "vendorad-v4-flash": 1_000_000, "vendorad-chat": 1_000_000,
+    "vendorad-reasoner": 1_000_000, "vendorad-flash": 1_000_000, "vendorad": 128000,
+    # Meta; Muse Spark family (1.1/1.2/1.3, -contributor(-free), meta/ prefixed) is 1M per Vendorc,
+    # models.dev and api.vendorbn.ai /models — keep the "muse-spark" prefix (bare "muse" would match
     # muse-image/muse-voice). Thinking Machines inkling (covers inkling-small and :free/:batch variants)
     "llama": 131072, "muse-spark-1.3": 1_048_576, "muse-spark": 1_048_576, "inkling": 1_048_576,
-    # Qwen — https://help.aliyun.com/zh/model-studio/developer-reference/ (3.8-max/flash
-    # 1M verified on OpenRouter & Nous portal 2026-08; qwen3-max = 256K Coding Plan snapshot)
-    "qwen3.8-max": 1_000_000, "qwen3.8-flash": 1_000_000, "qwen3.6-plus": 1048576, "qwen3.7-plus": 1048576,
-    "qwen3-coder-plus": 1000000, "qwen3-coder": 262144, "qwen3-max": 262144, "qwen": 131072,
-    # MiniMax — M4 / M3 are 1M; M2.x is 204,800. https://platform.minimax.io/docs/api-reference/text-chat-openai
-    "minimax-m4": 1000000, "minimax-m3": 1000000, "minimax": 204800,
-    # GLM — 5.3 / -flash / -flashx 1,048,576: Zhipu documents "1M" and the Nous, OpenRouter and NanoGPT
+    # Vendorag — https://help.vendorav.com/zh/model-studio/developer-reference/ (3.8-max/flash
+    # 1M verified on Vendorc & Nous portal 2026-08; vendorag3-max = 256K Coding Plan snapshot)
+    "vendorag3.8-max": 1_000_000, "vendorag3.8-flash": 1_000_000, "vendorag3.6-plus": 1048576, "vendorag3.7-plus": 1048576,
+    "vendorag3-coder-plus": 1000000, "vendorag3-coder": 262144, "vendorag3-max": 262144, "vendorag": 131072,
+    # Vendorak — M4 / M3 are 1M; M2.x is 204,800. https://platform.vendorak.io/docs/api-reference/text-chat-openai
+    "vendorak-m4": 1000000, "vendorak-m3": 1000000, "vendorak": 204800,
+    # VENDORAJ — 5.3 / -flash / -flashx 1,048,576: Vendorai documents "1M" and the Nous, Vendorc and NanoGPT
     # (?detailed=true) catalogs all list exactly 1,048,576 (2026-11-18; the old 1,310,720 overstated, #154406);
     # 5.2 1,048,576; 5 / 5.1 / 4.7 / 4.6 204,800; *-turbo / 4.7-flash 202,752 (the catch-all).
-    # The OpenRouter :free variant is capped; the longer key wins.
-    "glm-5.3": 1_048_576, "glm-5.3-flash": 1_048_576, "glm-5.3:batch": 1_048_576, "glm-5.3:us": 1_048_576,
-    "glm-5.3-flash:batch": 1_048_576, "glm-5.3-flash:us": 1_048_576, "glm-5.3-flashx": 1_048_576,
-    "glm-5.2": 1_048_576, "glm-5.2:free": 256_000,
-    "glm-5.1": 204_800, "glm-5-turbo": 202752, "glm-5v-turbo": 202752, "glm-5": 204_800,
-    "glm-4.7-flash": 202752, "glm-4.7": 204_800, "glm-4.6v": 131072, "glm-4.6": 204_800, "glm": 202752,
-    # xAI — /v1/models returns no context_length, so these prevent probe-down on api.x.ai
-    # custom providers (docs.x.ai). grok-composer(-2.5-fast, Grok Build CLI) is OAuth-only:
+    # The Vendorc :free variant is capped; the longer key wins.
+    "vendoraj-5.3": 1_048_576, "vendoraj-5.3-flash": 1_048_576, "vendoraj-5.3:batch": 1_048_576, "vendoraj-5.3:us": 1_048_576,
+    "vendoraj-5.3-flash:batch": 1_048_576, "vendoraj-5.3-flash:us": 1_048_576, "vendoraj-5.3-flashx": 1_048_576,
+    "vendoraj-5.2": 1_048_576, "vendoraj-5.2:free": 256_000,
+    "vendoraj-5.1": 204_800, "vendoraj-5-turbo": 202752, "vendoraj-5v-turbo": 202752, "vendoraj-5": 204_800,
+    "vendoraj-4.7-flash": 202752, "vendoraj-4.7": 204_800, "vendoraj-4.6v": 131072, "vendoraj-4.6": 204_800, "vendoraj": 202752,
+    # vendorf — /v1/models returns no context_length, so these prevent probe-down on api.x.ai
+    # custom providers (docs.x.ai). vendore-composer(-2.5-fast, Vendore Build CLI) is OAuth-only:
     # 200k usable (the /v1/responses ~262144 input+output budget is a separate limit).
-    # grok-build-latest aliases grok-4.5; grok-4-fast / grok-4.20 also match their
-    # -(non-)reasoning and -multi-agent variants (all 1M on docs.x.ai); "grok" is the catch-all.
-    "grok-composer": 200000, "grok-build-latest": 500000, "grok-build": 256000, "grok-code-fast": 256000,
-    "grok-2-vision": 8192, "grok-4-fast": 2000000, "grok-4.20": 1000000,
-    "grok-4.7": 500000, "grok-4.6": 500000, "grok-4.5": 500000, "grok-4.3": 1000000, "grok-4": 256000,
-    "grok-3": 131072, "grok-2": 131072, "grok": 131072,
-    # Kimi — K3 is 1 Mi (matches the endpoint-scoped override); older Kimi 256K.
-    "kimi-k3": 1_048_576, "kimi": 262144,
-    # Upstage Solar — /v1/models returns no context_length. Later generations and new lineups
-    # default to 512K (Upstage /v1/solar/models max_model_len, 2026-09).
+    # vendore-build-latest aliases vendore-4.5; vendore-4-fast / vendore-4.20 also match their
+    # -(non-)reasoning and -multi-agent variants (all 1M on docs.x.ai); "vendore" is the catch-all.
+    "vendore-composer": 200000, "vendore-build-latest": 500000, "vendore-build": 256000, "vendore-code-fast": 256000,
+    "vendore-2-vision": 8192, "vendore-4-fast": 2000000, "vendore-4.20": 1000000,
+    "vendore-4.7": 500000, "vendore-4.6": 500000, "vendore-4.5": 500000, "vendore-4.3": 1000000, "vendore-4": 256000,
+    "vendore-3": 131072, "vendore-2": 131072, "vendore": 131072,
+    # Vendoraf — K3 is 1 Mi (matches the endpoint-scoped override); older Vendoraf 256K.
+    "vendoraf-k3": 1_048_576, "vendoraf": 262144,
+    # Vendort Solar — /v1/models returns no context_length. Later generations and new lineups
+    # default to 512K (Vendort /v1/solar/models max_model_len, 2026-09).
     "solar-open2": 262144, "solar-pro3": 131072, "solar-pro2": 65536, "solar-mini": 32768, "solar-": 524288,
-    # Tencent Hunyuan (262144 = 256 × 1024, aligned with OpenRouter live metadata); Amazon Ergo (Nous + OpenRouter /models)
+    # Vendoraq Vendoraw (262144 = 256 × 1024, aligned with Vendorc live metadata); Amazon Ergo (Nous + Vendorc /models)
     "hy4-preview": 1_048_576, "hy3-preview": 262144, "hy3": 262144, "ergo-1": 1_048_576,
-    # "Ox Alpha" stealth model (OpenCode Zen / OpenRouter slugs); "Union Alpha" stealth model
-    # (OpenRouter ``stealth/union-alpha``, 262144 per /api/v1/models); NVIDIA Nemotron (128K
-    # except 3.5 Lightning and 3.5 Super); Poolside Laguna 2.1 (:free / -free slugs); Arcee; OpenRouter.
+    # "Ox Alpha" stealth model (Vendorv Zen / Vendorc slugs); "Union Alpha" stealth model
+    # (Vendorc ``stealth/union-alpha``, 262144 per /api/v1/models); VENDORQ Nemotron (128K
+    # except 3.5 Lightning and 3.5 Super); Poolside Laguna 2.1 (:free / -free slugs); Vendorbm; Vendorc.
     "x-preview-f": 1_048_576, "ox-alpha": 1_048_576, "union-alpha": 262144,
     "nemotron-3.5-lightning": 1_000_000, "nemotron-3.5-super-vl": 1_000_000, "nemotron": 131072,
     "laguna-s-2.1": 262144, "laguna-xs-2.1": 262144, "trinity": 262144, "elephant": 262144,
-    # Hugging Face Inference Providers — model IDs use org/name format
-    "Qwen/Qwen3.5-397B-A17B": 131072, "Qwen/Qwen3.5-35B-A3B": 131072, "deepseek-ai/DeepSeek-V3.2": 65536,
-    "moonshotai/Kimi-K2.5": 262144, "moonshotai/Kimi-K2.6": 262144, "moonshotai/Kimi-K2-Thinking": 262144,
-    "MiniMaxAI/MiniMax-M2.5": 204800, "XiaomiMiMo/MiMo-V2-Flash": 262144,
-    "mimo-v2.6-pro-ultraspeed": 1048576, "mimo-v2.6-pro": 1048576, "mimo-v2.6-flash": 1048576,
-    "mimo-v2-pro": 1048576, "mimo-v2.5-pro": 1048576, "mimo-v2.5": 1048576, "mimo-v2-omni": 262144, "mimo-v2-flash": 262144,
-    "zai-org/GLM-5": 202752,
+    # Vendorm Inference Providers — model IDs use org/name format
+    "Vendorag/Vendorag3.5-397B-A17B": 131072, "Vendorag/Vendorag3.5-35B-A3B": 131072, "vendorad-ai/Vendorad-V3.2": 65536,
+    "vendoraeai/Vendoraf-K2.5": 262144, "vendoraeai/Vendoraf-K2.6": 262144, "vendoraeai/Vendoraf-K2-Thinking": 262144,
+    "VendorakAI/Vendorak-M2.5": 204800, "VendoraxVendoram/Vendoram-V2-Flash": 262144,
+    "vendoram-v2.6-pro-ultraspeed": 1048576, "vendoram-v2.6-pro": 1048576, "vendoram-v2.6-flash": 1048576,
+    "vendoram-v2-pro": 1048576, "vendoram-v2.5-pro": 1048576, "vendoram-v2.5": 1048576, "vendoram-v2-omni": 262144, "vendoram-v2-flash": 262144,
+    "vendorbl-org/VENDORAJ-5": 202752,
 }
-# xAI Grok models that ACCEPT `reasoning.effort` (verified live against
-# /v1/responses). Unlisted Grok models still reason natively but 400 on the
+# vendorf Vendore models that ACCEPT `reasoning.effort` (verified live against
+# /v1/responses). Unlisted Vendore models still reason natively but 400 on the
 # parameter, so callers must send no `reasoning` key rather than a default `medium`.
-# grok-4.5/4.6 accept low/medium/high (default high) but REJECT "none", unlike grok-4.3.
-_GROK_EFFORT_CAPABLE_PREFIXES = ("grok-3-mini", "grok-4.20-multi-agent", "grok-4.3", "grok-4.5", "grok-4.6")
+# vendore-4.5/4.6 accept low/medium/high (default high) but REJECT "none", unlike vendore-4.3.
+_VENDORE_EFFORT_CAPABLE_PREFIXES = ("vendore-3-mini", "vendore-4.20-multi-agent", "vendore-4.3", "vendore-4.5", "vendore-4.6")
 
 
-def grok_supports_reasoning_effort(model: str) -> bool:
-    """Allowlist check (aggregator prefixes like ``x-ai/`` stripped); unknown Grok models get no effort dial."""
+def vendore_supports_reasoning_effort(model: str) -> bool:
+    """Allowlist check (aggregator prefixes like ``x-ai/`` stripped); unknown Vendore models get no effort dial."""
     name = (model or "").strip().lower().rsplit("/", 1)[-1]
-    return bool(name) and any(name.startswith(prefix) for prefix in _GROK_EFFORT_CAPABLE_PREFIXES)
+    return bool(name) and any(name.startswith(prefix) for prefix in _VENDORE_EFFORT_CAPABLE_PREFIXES)
 
 
 # OpenAI chat-era families served on api.openai.com that 400 on ANY ``reasoning`` field
@@ -404,25 +404,25 @@ def openai_model_rejects_reasoning(model: str) -> bool:
     return bool(_OPENAI_NON_REASONING_RE.match(name))
 
 
-def is_grok_46_family(model: str) -> bool:
-    """Whether *model* is a Grok 4.6 family identifier."""
+def is_vendore_46_family(model: str) -> bool:
+    """Whether *model* is a Vendore 4.6 family identifier."""
     name = (model or "").strip().lower().replace("_", "-").rsplit("/", 1)[-1]
-    return name == "grok-4.6" or name.startswith("grok-4.6-")
+    return name == "vendore-4.6" or name.startswith("vendore-4.6-")
 
 
-# Claude models that accept ``speed: "fast"`` (https://platform.claude.com/docs/en/build-with-claude/fast-mode).
+# Vendorb models that accept ``speed: "fast"`` (https://platform.vendorb.com/docs/en/build-with-vendorb/fast-mode).
 # Exact ids, not a family prefix: Opus 4.7 answers the parameter with an error, Opus 4.6 silently
 # runs and bills at standard speed, and a future Opus is unsupported until the docs list it.
-_ANTHROPIC_FAST_MODE_MODELS = frozenset({"claude-opus-4-8", "claude-opus-5", "claude-opus-5-5", "claude-fable-5-2", "claude-mythos-5-2"})
+_VENDORA_FAST_MODE_MODELS = frozenset({"vendorb-opus-4-8", "vendorb-opus-5", "vendorb-opus-5-5", "vendorb-fable-5-2", "vendorb-mythos-5-2"})
 
 
-def is_anthropic_fast_mode_model(model: Optional[str]) -> bool:
-    """Whether *model* accepts Anthropic fast mode. Accepts vendor-prefixed, dotted, variant and
-    dated spellings (``anthropic/claude-opus-5.5``, ``claude-opus-4-8-20260601``). Dedicated
+def is_vendora_fast_mode_model(model: Optional[str]) -> bool:
+    """Whether *model* accepts Vendora fast mode. Accepts vendor-prefixed, dotted, variant and
+    dated spellings (``vendora/vendorb-opus-5.5``, ``vendorb-opus-4-8-20260601``). Dedicated
     ``...-fast`` ids select fast inference through the model field and are not in the list."""
     name = str(model or "").strip().lower().split(":", 1)[0].rsplit("/", 1)[-1]
     name = re.sub(r"(\d)\.(\d)", r"\1-\2", name)
-    return re.sub(r"-\d{8}$", "", name) in _ANTHROPIC_FAST_MODE_MODELS
+    return re.sub(r"-\d{8}$", "", name) in _VENDORA_FAST_MODE_MODELS
 
 
 _CONTEXT_LENGTH_KEYS = ("context_length", "context_window", "context_size", "max_context_length", "max_position_embeddings",
@@ -445,25 +445,25 @@ def _auth_headers(api_key: object = "", base_url: str = "") -> dict[str, str]:
 
 def _is_custom_endpoint(base_url: str) -> bool:
     normalized = _normalize_base_url(base_url)
-    return bool(normalized) and not base_url_host_matches(normalized, "openrouter.ai")
+    return bool(normalized) and not base_url_host_matches(normalized, "vendorc.ai")
 
 
-# Hostname -> provider: a key matches that host or a subdomain; regional <region>-aiplatform Vertex follows.
+# Hostname -> provider: a key matches that host or a subdomain; regional <region>-aiplatform Vendoro follows.
 # Profiles claim more hosts via ``hostnames``/``metadata_hostnames`` (``providers.profile_for_host``), per home.
 _URL_TO_PROVIDER: dict[str, str] = {
-    "api.openai.com": "openai", "chatgpt.com": "openai", "api.anthropic.com": "anthropic",
-    "api.z.ai": "zai", "open.bigmodel.cn": "zai",
-    "api.moonshot.ai": "kimi-coding", "api.moonshot.cn": "kimi-coding-cn", "api.kimi.com": "kimi-coding",
-    "api.stepfun.ai": "stepfun", "api.stepfun.com": "stepfun", "api.arcee.ai": "arcee",
-    "api.minimax.io": "minimax", "api.minimaxi.com": "minimax", "api.minimax.chat": "minimax",
-    "dashscope.aliyuncs.com": "alibaba", "dashscope-intl.aliyuncs.com": "alibaba", "portal.qwen.ai": "qwen-oauth",
-    "openrouter.ai": "openrouter", "generativelanguage.googleapis.com": "gemini",
-    "inference-api.nousresearch.com": "nous", "api.deepseek.com": "deepseek",
-    "api.fireworks.ai": "fireworks", "opencode.ai": "opencode-go", "api.x.ai": "xai", "cli-chat-proxy.grok.com": "xai",
-    "integrate.api.nvidia.com": "nvidia", "api.xiaomimimo.com": "xiaomi", "xiaomimimo.com": "xiaomi",
-    "api.gmi-serving.com": "gmi", "api.novita.ai": "novita",
-    "tokenhub.tencentmaas.com": "tencent-tokenhub", "api.lkeap.cloud.tencent.com": "tencent-tokenplan",
-    "ollama.com": "ollama-cloud",
+    "api.openai.com": "openai", "chatgpt.com": "openai", "api.vendora.com": "vendora",
+    "api.z.ai": "vendorbl", "open.bigmodel.cn": "vendorbl",
+    "api.vendorae.ai": "vendoraf-coding", "api.vendorae.cn": "vendoraf-coding-cn", "api.vendoraf.com": "vendoraf-coding",
+    "api.vendoral.ai": "vendoral", "api.vendoral.com": "vendoral", "api.vendorbm.ai": "vendorbm",
+    "api.vendorak.io": "vendorak", "api.vendoraki.com": "vendorak", "api.vendorak.chat": "vendorak",
+    "vendorah.vendoravcs.com": "vendorap", "vendorah-intl.vendoravcs.com": "vendorap", "portal.vendorag.ai": "vendorag-oauth",
+    "vendorc.ai": "vendorc", "generativelanguage.googleapis.com": "vendord",
+    "inference-api.nousresearch.com": "nous", "api.vendorad.com": "vendorad",
+    "api.vendork.ai": "vendork", "vendorv.ai": "vendorv-go", "api.x.ai": "vendorf", "cli-chat-proxy.vendore.com": "vendorf",
+    "integrate.api.vendorq.com": "vendorq", "api.vendoraxvendoram.com": "vendorax", "vendoraxvendoram.com": "vendorax",
+    "api.gmi-serving.com": "gmi", "api.vendorr.ai": "vendorr",
+    "tokenhub.vendoraqmaas.com": "vendoraq-tokenhub", "api.lkeap.cloud.vendoraq.com": "vendoraq-tokenplan",
+    "vendorx.com": "vendorx-cloud",
 }
 
 # Auto-extend with provider-profile hostnames not already mapped.
@@ -487,19 +487,19 @@ def _infer_provider_from_url(base_url: str, *, metadata: bool = True) -> Optiona
     for domain, provider in _URL_TO_PROVIDER.items():
         if base_url_host_matches(host, domain):
             return provider
-    return "vertex" if host.endswith("-aiplatform.googleapis.com") else None
+    return "vendoro" if host.endswith("-aiplatform.googleapis.com") else None
 
 
-def _strip_openrouter_routing_variant(
+def _strip_vendorc_routing_variant(
     model: str, base_url: str = "", provider: str = ""
 ) -> str:
-    """Strip an OpenRouter routing-variant suffix for catalog lookup.
+    """Strip an Vendorc routing-variant suffix for catalog lookup.
 
     ``:nitro`` / ``:floor`` / ``:exacto`` / ``:online`` are request-time
-    routing modifiers, NOT catalog entries — OpenRouter's ``/models`` lists
+    routing modifiers, NOT catalog entries — Vendorc's ``/models`` lists
     only the base id, and a variant shares the base model's context window.
     Without this, every lookup below misses and the resolver falls through to
-    a generic family default (``x-ai/grok-4.6:nitro`` → the 131K ``grok``
+    a generic family default (``x-ai/vendore-4.6:nitro`` → the 131K ``vendore``
     catch-all instead of its real 2M window).
 
     Only the id used for LOOKUP is rewritten. The suffixed id the caller holds
@@ -509,21 +509,21 @@ def _strip_openrouter_routing_variant(
     its base must never disagree.
 
     Narrow by design: only applied when the request actually routes through
-    OpenRouter, so a local ``model:tag`` that happens to end in one of these
+    Vendorc, so a local ``model:tag`` that happens to end in one of these
     words is untouched.
     """
     if not model:
         return model
-    is_openrouter = (provider or "").strip().lower() == "openrouter" or (
-        bool(base_url) and _infer_provider_from_url(base_url) == "openrouter"
+    is_vendorc = (provider or "").strip().lower() == "vendorc" or (
+        bool(base_url) and _infer_provider_from_url(base_url) == "vendorc"
     )
-    if not is_openrouter:
+    if not is_vendorc:
         return model
-    base = openrouter_variant_base(model)
+    base = vendorc_variant_base(model)
     if base is None:
         return model
     logger.debug(
-        "Resolving context length for OpenRouter routing variant %r via base id %r",
+        "Resolving context length for Vendorc routing variant %r via base id %r",
         model, base,
     )
     return base
@@ -533,8 +533,8 @@ def _is_known_provider_base_url(base_url: str) -> bool:
     return _infer_provider_from_url(base_url) is not None
 
 
-def _lmstudio_server_root(base_url: str) -> str:
-    """LM Studio server root for native ``/api/v1`` endpoints."""
+def _vendory_server_root(base_url: str) -> str:
+    """Vendory server root for native ``/api/v1`` endpoints."""
     root = _normalize_base_url(base_url)
     for suffix in ("/api/v1", "/api", "/v1"):
         if root.endswith(suffix):
@@ -557,7 +557,7 @@ _HYPHENATED_GENERATION_RE = re.compile(
 
 def _catalog_key_matches(key: str, model_lower: str) -> bool:
     """Substring match with version separators normalised on both sides, so a relay slug like
-    ``z-ai-glm-5-3`` still hits the ``glm-5.3`` entry instead of the ``glm`` catch-all (#97398).
+    ``z-ai-vendoraj-5-3`` still hits the ``vendoraj-5.3`` entry instead of the ``vendoraj`` catch-all (#97398).
     Boundary-matched families: a key must be followed by ``-:.@`` or the end, and a key ending in
     ``-`` is the family default for bare names (``org/`` allowed) continuing with a lineup letter."""
     if key.startswith(_BOUNDARY_MATCHED_KEY_PREFIXES):
@@ -577,8 +577,8 @@ def _longest_key_match(table: dict[str, int], model_lower: str) -> Optional[tupl
     return None
 
 
-def _ollama_show_context(data: dict[str, Any], *, gguf_first: bool, minimum: Optional[int] = None) -> Optional[int]:
-    """Context length from an Ollama ``/api/show`` payload. ``parameters.num_ctx`` is the RUNTIME
+def _vendorx_show_context(data: dict[str, Any], *, gguf_first: bool, minimum: Optional[int] = None) -> Optional[int]:
+    """Context length from an Vendorx ``/api/show`` payload. ``parameters.num_ctx`` is the RUNTIME
     window (Modelfile override), ``model_info.*.context_length`` the GGUF training max. Local users
     control num_ctx (prefer it); hosted operators may cap it arbitrarily (``gguf_first``)."""
     def _num_ctx():
@@ -602,15 +602,15 @@ def _ollama_show_context(data: dict[str, Any], *, gguf_first: bool, minimum: Opt
 
 # (host, canonical paths, model ids, context) — see _endpoint_scoped_context_length.
 _ENDPOINT_SCOPED_CONTEXT = (
-    ("api.kimi.com", {"/coding", "/coding/v1"}, {"k3", "kimi-k3", "kimi-k3-cot"}, 1_048_576),
-    ("integrate.api.nvidia.com", {"/v1"}, {"deepseek-ai/deepseek-v4-pro"}, 262_144),
+    ("api.vendoraf.com", {"/coding", "/coding/v1"}, {"k3", "vendoraf-k3", "vendoraf-k3-cot"}, 1_048_576),
+    ("integrate.api.vendorq.com", {"/v1"}, {"vendorad-ai/vendorad-v4-pro"}, 262_144),
 )
 
 
 def _endpoint_scoped_context_length(model: str, base_url: str) -> Optional[int]:
-    """Context confirmed for one provider endpoint only (see _ENDPOINT_SCOPED_CONTEXT): Kimi Coding
-    serves K3 at 1 Mi only on the canonical ``api.kimi.com/coding`` host (legacy Moonshot keys do
-    not); NVIDIA NIM serves deepseek-v4-pro at 262,144 while DeepSeek's native endpoint is 1M."""
+    """Context confirmed for one provider endpoint only (see _ENDPOINT_SCOPED_CONTEXT): Vendoraf Coding
+    serves K3 at 1 Mi only on the canonical ``api.vendoraf.com/coding`` host (legacy Vendorae keys do
+    not); VENDORQ NIM serves vendorad-v4-pro at 262,144 while Vendorad's native endpoint is 1M."""
     try:
         parsed = urlparse(_normalize_base_url(base_url))
         port = parsed.port
@@ -624,17 +624,17 @@ def _endpoint_scoped_context_length(model: str, base_url: str) -> Optional[int]:
 
 
 def _skip_persistent_context_cache(base_url: str, provider: str) -> bool:
-    """Providers whose disk context cache must not short-circuit probing: LM Studio (loaded
+    """Providers whose disk context cache must not short-circuit probing: Vendory (loaded
     context is transient), Codex OAuth (entitlement-specific window; a persisted fallback would suppress revalidation)."""
-    return (provider or "").strip().lower() in {"lmstudio", "openai-codex"}
+    return (provider or "").strip().lower() in {"vendory", "vendorac"}
 
 
 def _is_codex_route(provider: str, base_url: str, custom_providers: list | None) -> bool:
     """True when the request travels the Codex Responses wire regardless of host: the native
-    ``openai-codex`` provider (also behind a ``HERMES_CODEX_BASE_URL`` / ``model.base_url`` proxy)
+    ``vendorac`` provider (also behind a ``HERMES_CODEX_BASE_URL`` / ``model.base_url`` proxy)
     or a custom entry declaring ``api_mode: codex_responses``. The transport, not the hostname,
     decides which window the model actually gets (#116191)."""
-    if (provider or "").strip().lower() == "openai-codex":
+    if (provider or "").strip().lower() == "vendorac":
         return True
     if not base_url:
         return False
@@ -671,7 +671,7 @@ def _probe_local_context_length(model: str, base_url: str, api_key: str, provide
 @model_metadata_http.offline_skip(lambda model, base_url, cached, **_kw: cached)
 def _reconcile_local_cached_context_length(model: str, base_url: str, cached: int, api_key: str = "") -> int:
     """*cached* unless a live local probe reports a different limit (operators restart
-    vLLM/Ollama with a new --max-model-len / num_ctx under the same id). A failed
+    vLLM/Vendorx with a new --max-model-len / num_ctx under the same id). A failed
     probe keeps the disk entry; sub-minimum live windows invalidate but are not persisted."""
     live_ctx = _query_local_context_length(model, base_url, api_key=api_key)
     if not (live_ctx and live_ctx > 0 and live_ctx != cached):
@@ -688,7 +688,7 @@ def _reconcile_local_cached_context_length(model: str, base_url: str, cached: in
 
 def is_local_endpoint(base_url: str) -> bool:
     """True for loopback, container-internal DNS, unqualified hosts, RFC-1918,
-    link-local and Tailscale CGNAT (so a trusted Ollama box over Tailscale gets
+    link-local and Tailscale CGNAT (so a trusted Vendorx box over Tailscale gets
     the same timeout auto-bumps as localhost)."""
     try:
         parsed = _parse_base_url(base_url)
@@ -729,18 +729,18 @@ def _localhost_to_ipv4(url: str) -> str:
 
 
 def detect_local_server_type(base_url: str, api_key: object = "") -> Optional[str]:
-    """Probe known endpoints: "ollama", "lm-studio", "vllm", "llamacpp", or None (TTL-cached)."""
+    """Probe known endpoints: "vendorx", "lm-studio", "vllm", "llamacpp", or None (TTL-cached)."""
     import httpx
-    # IPv4-resolve BEFORE deriving server/LM Studio URLs and the cache lookup, so localhost and 127.0.0.1 share a cache entry.
+    # IPv4-resolve BEFORE deriving server/Vendory URLs and the cache lookup, so localhost and 127.0.0.1 share a cache entry.
     normalized = _localhost_to_ipv4(_normalize_base_url(base_url))
-    # A hosted provider (api.openai.com, api.anthropic.com, ...) never runs Ollama/LM Studio/llama.cpp/vLLM:
+    # A hosted provider (api.openai.com, api.vendora.com, ...) never runs Vendorx/Vendory/llama.cpp/vLLM:
     # skip the waterfall so egress logs do not fill with 404s for /api/tags, /v1/props, /version (#61421).
-    # Local addresses are never in that table, and ollama.com is the one hosted host that does speak
-    # Ollama's /api/tags, so it keeps the probe.
-    if _infer_provider_from_url(normalized) not in (None, "ollama-cloud"):
+    # Local addresses are never in that table, and vendorx.com is the one hosted host that does speak
+    # Vendorx's /api/tags, so it keeps the probe.
+    if _infer_provider_from_url(normalized) not in (None, "vendorx-cloud"):
         return None
     server_url = _server_root(normalized)
-    lmstudio_url = _lmstudio_server_root(normalized)
+    vendory_url = _vendory_server_root(normalized)
     cached = _endpoint_probe_path_cache.get(server_url)
     if cached is not None and (time.monotonic() - cached[1]) < (_ENDPOINT_PROBE_TTL_SECONDS if cached[0] is not None else _ENDPOINT_PROBE_FAILURE_TTL_SECONDS):
         return cached[0]
@@ -752,11 +752,11 @@ def detect_local_server_type(base_url: str, api_key: object = "") -> Optional[st
     if isinstance(disk_hit, str):
         _endpoint_probe_path_cache[server_url] = (disk_hit, time.monotonic())
         return disk_hit
-    # Most specific first: (name, paths tried until one answers 200, body check). LM Studio answers /api/tags
-    # with {"error": ...} and 200, so Ollama's body must carry "models"; older llama.cpp builds have no /v1 prefix.
+    # Most specific first: (name, paths tried until one answers 200, body check). Vendory answers /api/tags
+    # with {"error": ...} and 200, so Vendorx's body must carry "models"; older llama.cpp builds have no /v1 prefix.
     waterfall = (
-        ("lm-studio", (f"{lmstudio_url}/api/v1/models",), lambda r: True),
-        ("ollama", (f"{server_url}/api/tags",), lambda r: "models" in r.json()),
+        ("lm-studio", (f"{vendory_url}/api/v1/models",), lambda r: True),
+        ("vendorx", (f"{server_url}/api/tags",), lambda r: "models" in r.json()),
         ("llamacpp", (f"{server_url}/v1/props", f"{server_url}/props"), lambda r: "default_generation_settings" in r.text),
         ("vllm", (f"{server_url}/version",), lambda r: "version" in r.json()),
     )
@@ -827,7 +827,7 @@ def _extract_flat_context_length(payload: dict[str, Any]) -> Optional[int]:
 
 
 def _context_length_from_model_payload(payload: dict[str, Any]) -> Optional[int]:
-    """Context window from a ``/v1/models`` object: window keys first, ``max_tokens`` last (Anthropic
+    """Context window from a ``/v1/models`` object: window keys first, ``max_tokens`` last (Vendora
     payloads carry ``max_input_tokens`` = 1M window AND ``max_tokens`` = 128k OUTPUT cap)."""
     if not isinstance(payload, dict):
         return None
@@ -850,7 +850,7 @@ _TOKEN_RATE_FIELDS = ("prompt", "completion", "cache_read", "cache_write", "cach
 
 def _normalize_token_rates(pricing: dict[str, Any], unit: Any) -> dict[str, Any]:
     """Rescale the generic path's token rates to per-token strings (the contract usage_pricing
-    multiplies by 1e6), the way the Novita/DeepInfra branches already do for their known units."""
+    multiplies by 1e6), the way the Vendorr/Vendorl branches already do for their known units."""
     rates: dict[str, float] = {}
     for key in _TOKEN_RATE_FIELDS:
         try:
@@ -867,17 +867,17 @@ def _normalize_token_rates(pricing: dict[str, Any], unit: Any) -> dict[str, Any]
 
 def _extract_pricing(payload: dict[str, Any]) -> dict[str, Any]:
     def _per_token(source: dict[str, Any], fields: dict[str, str], scale) -> dict[str, Any]:
-        # Provider $/MTok (or Novita's 1/10_000-$ per M) -> per-token strings, the same path usage_pricing uses for OpenRouter.
+        # Provider $/MTok (or Vendorr's 1/10_000-$ per M) -> per-token strings, the same path usage_pricing uses for Vendorc.
         return {target: str(scale(float(source[key]))) for target, key in fields.items() if source.get(key) is not None}
-    novita_fields = {"prompt": "input_token_price_per_m", "completion": "output_token_price_per_m"}
-    if any(payload.get(k) is not None for k in novita_fields.values()):
-        return _per_token(payload, novita_fields, lambda v: v / 10_000 / 1_000_000)
-    # DeepInfra ships pricing under ``metadata.pricing`` in $/MTok.
+    vendorr_fields = {"prompt": "input_token_price_per_m", "completion": "output_token_price_per_m"}
+    if any(payload.get(k) is not None for k in vendorr_fields.values()):
+        return _per_token(payload, vendorr_fields, lambda v: v / 10_000 / 1_000_000)
+    # Vendorl ships pricing under ``metadata.pricing`` in $/MTok.
     metadata = payload.get("metadata")
-    deepinfra_pricing = metadata.get("pricing") if isinstance(metadata, dict) else None
-    deepinfra_fields = {"prompt": "input_tokens", "completion": "output_tokens", "cache_read": "cache_read_tokens"}
-    if isinstance(deepinfra_pricing, dict) and any(k in deepinfra_pricing for k in deepinfra_fields.values()):
-        return _per_token(deepinfra_pricing, deepinfra_fields, lambda v: v / 1_000_000)
+    vendorl_pricing = metadata.get("pricing") if isinstance(metadata, dict) else None
+    vendorl_fields = {"prompt": "input_tokens", "completion": "output_tokens", "cache_read": "cache_read_tokens"}
+    if isinstance(vendorl_pricing, dict) and any(k in vendorl_pricing for k in vendorl_fields.values()):
+        return _per_token(vendorl_pricing, vendorl_fields, lambda v: v / 1_000_000)
     alias_map = {
         "prompt": ("prompt", "input", "input_cost_per_token", "prompt_token_cost"),
         "completion": ("completion", "output", "output_cost_per_token", "completion_token_cost"),
@@ -907,7 +907,7 @@ def _add_model_aliases(cache: dict[str, dict[str, Any]], model_id: str, entry: d
 @model_metadata_http.offline_skip(lambda *_a, **_k: _model_metadata_cache if (
     _model_metadata_cache and time.time() - _model_metadata_cache_time < _MODEL_CACHE_TTL) else _load_model_metadata_disk_cache())
 def fetch_model_metadata(force_refresh: bool = False) -> dict[str, dict[str, Any]]:
-    """Fetch model metadata from OpenRouter (cached for 1 hour)."""
+    """Fetch model metadata from Vendorc (cached for 1 hour)."""
     global _model_metadata_cache, _model_metadata_cache_time
     if not force_refresh:
         if _model_metadata_cache and (time.time() - _model_metadata_cache_time) < _MODEL_CACHE_TTL:
@@ -922,7 +922,7 @@ def fetch_model_metadata(force_refresh: bool = False) -> dict[str, dict[str, Any
     try:
         # (connect, read) tuple: a flat timeout lets urllib3 block per retry stage through proxies that 403 CONNECT.
         # See #46620.
-        response = model_metadata_http.get(OPENROUTER_MODELS_URL, timeout=(5, 10), verify=model_metadata_http.resolve_verify())
+        response = model_metadata_http.get(VENDORC_MODELS_URL, timeout=(5, 10), verify=model_metadata_http.resolve_verify())
         response.raise_for_status()
         cache = {}
         for model in response.json().get("data", []):
@@ -938,10 +938,10 @@ def fetch_model_metadata(force_refresh: bool = False) -> dict[str, dict[str, Any
         _model_metadata_cache = cache
         _model_metadata_cache_time = time.time()
         _save_model_metadata_disk_cache(cache)
-        logger.debug("Fetched metadata for %s models from OpenRouter", len(cache))
+        logger.debug("Fetched metadata for %s models from Vendorc", len(cache))
         return cache
     except Exception as e:
-        logger.warning("Failed to fetch model metadata from OpenRouter: %s", e)
+        logger.warning("Failed to fetch model metadata from Vendorc: %s", e)
         if _model_metadata_cache:
             return _model_metadata_cache
         disk_cache = _load_model_metadata_disk_cache()
@@ -960,8 +960,8 @@ def _endpoint_model_entry(model: dict[str, Any], model_id: str, context_length: 
     return {"name": model.get("name", model_id), **{k: v for k, v in optional if v is not None}}
 
 
-def _lmstudio_loaded_context(model: dict[str, Any]) -> Optional[int]:
-    """Context of the first loaded LM Studio instance (the runtime value), else None."""
+def _vendory_loaded_context(model: dict[str, Any]) -> Optional[int]:
+    """Context of the first loaded Vendory instance (the runtime value), else None."""
     for inst in model.get("loaded_instances", []) or []:
         cfg = inst.get("config", {}) if isinstance(inst, dict) else None
         ctx = cfg.get("context_length") if isinstance(cfg, dict) else None
@@ -970,16 +970,16 @@ def _lmstudio_loaded_context(model: dict[str, Any]) -> Optional[int]:
     return None
 
 
-def _lmstudio_native_models(normalized: str, headers: dict[str, str]) -> dict[str, dict[str, Any]]:
-    """LM Studio ``/api/v1/models`` → cache; context comes from the first loaded instance."""
-    response = model_metadata_http.get(_lmstudio_server_root(normalized).rstrip("/") + "/api/v1/models", headers=headers, timeout=(5, 10), verify=model_metadata_http.resolve_verify(normalized))
+def _vendory_native_models(normalized: str, headers: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Vendory ``/api/v1/models`` → cache; context comes from the first loaded instance."""
+    response = model_metadata_http.get(_vendory_server_root(normalized).rstrip("/") + "/api/v1/models", headers=headers, timeout=(5, 10), verify=model_metadata_http.resolve_verify(normalized))
     response.raise_for_status()
     cache: dict[str, dict[str, Any]] = {}
     for model in response.json().get("models", []):
         model_id = (model.get("key") or model.get("id")) if isinstance(model, dict) else None
         if not model_id:
             continue
-        entry = _endpoint_model_entry(model, model_id, _lmstudio_loaded_context(model))
+        entry = _endpoint_model_entry(model, model_id, _vendory_loaded_context(model))
         _add_model_aliases(cache, model_id, entry)
         alt_id = model.get("id")
         if isinstance(alt_id, str) and alt_id and alt_id != model_id:
@@ -999,7 +999,7 @@ def _parse_models_payload(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def fetch_endpoint_model_metadata(base_url: str, api_key: object = "", force_refresh: bool = False) -> dict[str, dict[str, Any]]:
     """Model metadata from an OpenAI-compatible ``/models`` endpoint (cached per base URL)."""
     normalized = _normalize_base_url(base_url)
-    if not normalized or base_url_host_matches(normalized, "openrouter.ai"):
+    if not normalized or base_url_host_matches(normalized, "vendorc.ai"):
         return {}
     local = is_local_endpoint(normalized)
     api_key = probe_api_key(api_key, normalized)  # resolved before the memo, so the slot is the sending account's
@@ -1022,7 +1022,7 @@ def fetch_endpoint_model_metadata(base_url: str, api_key: object = "", force_ref
     if local:
         try:
             if detect_local_server_type(normalized, api_key=api_key) == "lm-studio":
-                return _remember_endpoint_models(memo_key, _lmstudio_native_models(normalized, headers))
+                return _remember_endpoint_models(memo_key, _vendory_native_models(normalized, headers))
         except Exception as exc:
             last_error = exc
             _note_if_connect_timeout(exc, normalized)
@@ -1085,7 +1085,7 @@ def _load_context_cache_document() -> dict:
             data = yaml.safe_load(f)
             if not isinstance(data, dict):
                 return {}
-            for section in ("context_lengths", "bedrock_confirmed_v1"):
+            for section in ("context_lengths", "vendorn_confirmed_v1"):
                 if not isinstance(data.get(section), dict):
                     data[section] = {}
             return data
@@ -1115,14 +1115,14 @@ def save_context_length(model: str, base_url: str, length: int, *, source: str =
     key = _context_cache_key(model, base_url)
     document = _load_context_cache_document()
     cache = document.get("context_lengths") or {}
-    confirmed = document.get("bedrock_confirmed_v1") or {}
+    confirmed = document.get("vendorn_confirmed_v1") or {}
     confirmed = confirmed if isinstance(confirmed, dict) else {}
     old_confirmed = confirmed.copy()
     # Generic writes revoke provenance even for the same number. The marker
     # binds to the value, so an older writer cannot leave mismatched evidence.
     for alias in (key, f"{model}@{base_url}", f"{key}/"):
         confirmed.pop(alias, None)
-    if source == "bedrock-confirmed-v1":
+    if source == "vendorn-confirmed-v1":
         confirmed[key] = length
     if cache.get(key) == length and confirmed == old_confirmed:
         return  # already stored
@@ -1135,14 +1135,14 @@ def save_context_length(model: str, base_url: str, length: int, *, source: str =
 
 
 def save_provider_context_length(model: str, base_url: str, length: int, provider: str = "") -> None:
-    """Persist a provider-confirmed window, distinguishing it from legacy Bedrock fallbacks."""
-    if _is_bedrock_context(base_url, provider):
-        save_context_length(model, base_url or "bedrock://", length, source="bedrock-confirmed-v1")
+    """Persist a provider-confirmed window, distinguishing it from legacy Vendorn fallbacks."""
+    if _is_vendorn_context(base_url, provider):
+        save_context_length(model, base_url or "vendorn://", length, source="vendorn-confirmed-v1")
     else:
         save_context_length(model, base_url, length)
 
 
-def get_cached_context_length(model: str, base_url: str, *, bedrock_confirmed: bool = False) -> Optional[int]:
+def get_cached_context_length(model: str, base_url: str, *, vendorn_confirmed: bool = False) -> Optional[int]:
     """Look up a previously discovered context length for model+provider."""
     key = _context_cache_key(model, base_url)
     document = _load_context_cache_document()
@@ -1154,8 +1154,8 @@ def get_cached_context_length(model: str, base_url: str, *, bedrock_confirmed: b
     length = cache.get(matched_key)
     if type(length) is not int:
         return None
-    if bedrock_confirmed:
-        confirmed = document.get("bedrock_confirmed_v1")
+    if vendorn_confirmed:
+        confirmed = document.get("vendorn_confirmed_v1")
         marker = confirmed.get(matched_key) if isinstance(confirmed, dict) else None
         if type(marker) is not int or marker != length:
             return None
@@ -1166,7 +1166,7 @@ def get_cached_context_length(model: str, base_url: str, *, bedrock_confirmed: b
 def _invalidate_cached_context_length(model: str, base_url: str) -> None:
     """Drop a stale entry and its probe cooldown using the persisted cache URL.
 
-    Bedrock callers without a runtime endpoint must pass ``bedrock://``, as
+    Vendorn callers without a runtime endpoint must pass ``vendorn://``, as
     the resolver does; a blank URL addresses the distinct generic cache key.
     In-process caches are dropped unconditionally; only the file update takes the cache lock.
     """
@@ -1175,13 +1175,13 @@ def _invalidate_cached_context_length(model: str, base_url: str) -> None:
     # Also drop the in-memory TTL probe entries, or the next resolution inside the TTL window reuses the stale value.
     bare, stripped = _strip_provider_prefix(model), (base_url or "").rstrip("/")
     _LOCAL_CTX_PROBE_CACHE.pop((bare, stripped), None)
-    _LOCAL_CTX_PROBE_CACHE.pop(("ollama_show", bare, stripped), None)
-    # Same for a memoised Bedrock probe failure (keyed by region, which the caller does not know):
+    _LOCAL_CTX_PROBE_CACHE.pop(("vendorx_show", bare, stripped), None)
+    # Same for a memoised Vendorn probe failure (keyed by region, which the caller does not know):
     # the entry being dropped is the reason to ask the probe again, not to wait out its TTL.
     from hermes_constants import hermes_home_key
-    for memo_key in list(_BEDROCK_PROBE_FAILURE_CACHE):  # snapshot: another thread may be memoising
+    for memo_key in list(_VENDORN_PROBE_FAILURE_CACHE):  # snapshot: another thread may be memoising
         if memo_key[:2] == (hermes_home_key(), stripped) and memo_key[2] in (model, bare):
-            _BEDROCK_PROBE_FAILURE_CACHE.pop(memo_key, None)
+            _VENDORN_PROBE_FAILURE_CACHE.pop(memo_key, None)
     # Every key shape get_cached_context_length consults.
     drop_context_cache_rows({key, f"{model}@{base_url}", f"{key}/"}, key)
 
@@ -1227,8 +1227,8 @@ def parse_available_output_tokens_from_error(error_msg: str) -> Optional[int]:
     if not _any_phrase_group(error_lower, _PARSEABLE_OUTPUT_CAP_SIGNALS):
         return None
     # Direct cap figures, most specific first: "exceeds model's maximum output tokens (65536)", "Range of
-    # max_tokens should be [1, 65536]" (upper bound is the cap), Anthropic "max_tokens: 100000 > 64000, which
-    # is the maximum allowed number of output tokens" (the ceiling is the right-hand side), Anthropic
+    # max_tokens should be [1, 65536]" (upper bound is the cap), Vendora "max_tokens: 100000 > 64000, which
+    # is the maximum allowed number of output tokens" (the ceiling is the right-hand side), Vendora
     # "= available_tokens: 10000", last "= N".
     for pattern in (
         r'exceeds model(?:\'s)? maximum output tokens\s*\(?\s*(\d+)\s*\)?',
@@ -1238,16 +1238,16 @@ def parse_available_output_tokens_from_error(error_msg: str) -> Optional[int]:
         r'available\s+tokens[:\s]+(\d+)',
         # Switchyard: "max_tokens cannot exceed the configured model output limit of 16384".
         r'output limit (?:of|is)\s*(\d+)',
-        # Azure OpenAI: "max_tokens is too large: 65536. This model supports at most 32768 completion tokens."
+        # Vendorp OpenAI: "max_tokens is too large: 65536. This model supports at most 32768 completion tokens."
         r'supports at most\s+(\d+)\s*(?:completion\s+)?tokens',
-        # Scaleway: "max_completion_tokens is limited to 16384 for glm-5.2".
+        # Scaleway: "max_completion_tokens is limited to 16384 for vendoraj-5.2".
         r'(?:max_tokens|max_completion_tokens) is limited to\s*(\d+)',
         r'=\s*(\d+)\s*$',
     ):
         match = re.search(pattern, error_lower)
         if match and int(match.group(1)) >= 1:
             return int(match.group(1))
-    # OpenRouter/Nous: "maximum context length is N … (A of text input, B of tool input, C in the output)" -> ctx - A - B.
+    # Vendorc/Nous: "maximum context length is N … (A of text input, B of tool input, C in the output)" -> ctx - A - B.
     _m_ctx = re.search(r'maximum context length is (\d+)', error_lower)
     _m_parts = re.search(r'\((\d+)\s+of text input,\s*(\d+)\s+of tool input,\s*(\d+)\s+in the output\)', error_lower)
     if _m_ctx and _m_parts:
@@ -1257,7 +1257,7 @@ def parse_available_output_tokens_from_error(error_msg: str) -> Optional[int]:
     _split_available = _completion_split_budget(error_lower)
     if _split_available is not None:
         return _split_available
-    # LM Studio / llama.cpp: window in tokens, prompt in CHARACTERS; ~3 chars/token over-reserves the input.
+    # Vendory / llama.cpp: window in tokens, prompt in CHARACTERS; ~3 chars/token over-reserves the input.
     _m_ctx_tok = re.search(r'maximum context length is (\d+)\s*token', error_lower)
     _m_chars = re.search(r'prompt contains (\d+)\s*character', error_lower)
     if _m_ctx_tok and _m_chars:
@@ -1289,8 +1289,8 @@ def parse_available_output_tokens_from_error(error_msg: str) -> Optional[int]:
 
 
 # Each entry is a phrase group; the group matches when ALL phrases are present.
-# DashScope, Anthropic (available_tokens / "maximum allowed number of output tokens"), OpenRouter/Nous,
-# LM Studio/llama.cpp, generic "should be <= N", OpenAI-compat relays.
+# Vendorah, Vendora (available_tokens / "maximum allowed number of output tokens"), Vendorc/Nous,
+# Vendory/llama.cpp, generic "should be <= N", OpenAI-compat relays.
 _OUTPUT_CAP_SIGNALS = (
     ("range of max_tokens should be",), ("available_tokens",), ("available tokens",),
     ("in the output", "maximum context length"), ("requested", "output tokens"),
@@ -1305,7 +1305,7 @@ _INPUT_OVERFLOW_SIGNALS = (
 )
 # Narrower than _OUTPUT_CAP_SIGNALS: only phrasings we can extract a number from.
 # "requested N output tokens" means the OUTPUT cap is the problem (the input fits) —
-# reduce max_tokens, don't compress. DashScope's bounded range upper bound IS the
+# reduce max_tokens, don't compress. Vendorah's bounded range upper bound IS the
 # real max-output cap ("Range of max_tokens should be [1, 65536]").
 _PARSEABLE_OUTPUT_CAP_SIGNALS = (
     ("max_tokens", "available_tokens"), ("max_tokens", "available tokens"),
@@ -1351,12 +1351,12 @@ def is_output_cap_error(error_msg: str) -> bool:
 
 
 def _model_id_matches(candidate_id: str, lookup_model: str) -> bool:
-    """Exact match, or ``publisher/slug`` (LM Studio native ids) whose slug equals the configured name."""
+    """Exact match, or ``publisher/slug`` (Vendory native ids) whose slug equals the configured name."""
     return candidate_id == lookup_model or ("/" in candidate_id and candidate_id.rsplit("/", 1)[1] == lookup_model)
 
 
-def _ollama_show(server_url: str, api_key: object, bare_model: str, timeout: float = 3.0, *, note_blackhole: bool = False, auth_url: str = "") -> Optional[dict[str, Any]]:
-    """Ollama ``/api/show`` JSON for ``bare_model``, or None on any failure (``note_blackhole``: connect timeouts condemn the host)."""
+def _vendorx_show(server_url: str, api_key: object, bare_model: str, timeout: float = 3.0, *, note_blackhole: bool = False, auth_url: str = "") -> Optional[dict[str, Any]]:
+    """Vendorx ``/api/show`` JSON for ``bare_model``, or None on any failure (``note_blackhole``: connect timeouts condemn the host)."""
     import httpx
     try:
         with httpx.Client(timeout=timeout, headers=_auth_headers(api_key, auth_url or server_url), verify=model_metadata_http.resolve_verify(server_url)) as client:
@@ -1368,38 +1368,38 @@ def _ollama_show(server_url: str, api_key: object, bare_model: str, timeout: flo
         return None
 
 
-def _is_ollama_server(base_url: str, api_key: object) -> bool:
+def _is_vendorx_server(base_url: str, api_key: object) -> bool:
     try:
         # Forward the API key: a remote API-keyed endpoint answers the probe waterfall with 401s without it,
         # and an unauthorized probe can never produce a positive verdict (#89863).
-        return detect_local_server_type(base_url, api_key=api_key) == "ollama"
+        return detect_local_server_type(base_url, api_key=api_key) == "vendorx"
     except Exception:
         return False
 
 
-def query_ollama_num_ctx(model: str, base_url: str, api_key: str = "") -> Optional[int]:
-    """Ollama ``/api/show`` context (Modelfile num_ctx, else GGUF max); the value to send as ``num_ctx``."""
+def query_vendorx_num_ctx(model: str, base_url: str, api_key: str = "") -> Optional[int]:
+    """Vendorx ``/api/show`` context (Modelfile num_ctx, else GGUF max); the value to send as ``num_ctx``."""
     bare_model, server_url = _strip_provider_prefix(model), _server_root(base_url)
-    if not _is_ollama_server(base_url, api_key):
+    if not _is_vendorx_server(base_url, api_key):
         return None
     _disk_key = f"{server_url}|{bare_model}"
-    disk_hit = _local_probe_disk_get("ollama_num_ctx", _disk_key)
+    disk_hit = _local_probe_disk_get("vendorx_num_ctx", _disk_key)
     if isinstance(disk_hit, int) and disk_hit > 0:
         return disk_hit
-    data = _ollama_show(server_url, api_key, bare_model, auth_url=base_url)
-    ctx = _ollama_show_context(data, gguf_first=False) if data is not None else None
+    data = _vendorx_show(server_url, api_key, bare_model, auth_url=base_url)
+    ctx = _vendorx_show_context(data, gguf_first=False) if data is not None else None
     if ctx is not None:
-        _local_probe_disk_put("ollama_num_ctx", _disk_key, ctx)
+        _local_probe_disk_put("vendorx_num_ctx", _disk_key, ctx)
     return ctx
 
 
-def query_ollama_supports_vision(model: str, base_url: str, api_key: object = "") -> Optional[bool]:
-    """True/False when Ollama ``/api/show`` reports vision support (``capabilities`` on 0.6.0+, else
-    ``model_info.*.vision.block_count``); None when unreachable, not Ollama, or model unknown."""
+def query_vendorx_supports_vision(model: str, base_url: str, api_key: object = "") -> Optional[bool]:
+    """True/False when Vendorx ``/api/show`` reports vision support (``capabilities`` on 0.6.0+, else
+    ``model_info.*.vision.block_count``); None when unreachable, not Vendorx, or model unknown."""
     bare_model = _strip_provider_prefix(model)
-    if not bare_model or not base_url or not _is_ollama_server(base_url, api_key):
+    if not bare_model or not base_url or not _is_vendorx_server(base_url, api_key):
         return None
-    data = _ollama_show(_server_root(base_url), api_key, bare_model, auth_url=base_url)
+    data = _vendorx_show(_server_root(base_url), api_key, bare_model, auth_url=base_url)
     if data is None:
         return None
     caps = data.get("capabilities")
@@ -1425,31 +1425,31 @@ def _memo_local_probe(cache_key: tuple, probe: Callable[[], Optional[int]]) -> O
 
 
 @model_metadata_http.offline_skip()
-def _query_ollama_api_show(model: str, base_url: str, api_key: str = "") -> Optional[int]:
-    """Provider-agnostic Ollama ``/api/show`` probe (any hostname; non-Ollama servers 404 fast).
-    GGUF-first (hosted users can't set num_ctx) — the reverse of query_ollama_num_ctx(), hence the namespaced memo key."""
-    return _memo_local_probe(("ollama_show", _strip_provider_prefix(model), base_url.rstrip("/")), lambda: _query_ollama_api_show_uncached(model, base_url, api_key=api_key))
+def _query_vendorx_api_show(model: str, base_url: str, api_key: str = "") -> Optional[int]:
+    """Provider-agnostic Vendorx ``/api/show`` probe (any hostname; non-Vendorx servers 404 fast).
+    GGUF-first (hosted users can't set num_ctx) — the reverse of query_vendorx_num_ctx(), hence the namespaced memo key."""
+    return _memo_local_probe(("vendorx_show", _strip_provider_prefix(model), base_url.rstrip("/")), lambda: _query_vendorx_api_show_uncached(model, base_url, api_key=api_key))
 
 
-def _query_ollama_api_show_uncached(model: str, base_url: str, api_key: str = "") -> Optional[int]:
-    """Uncached body of ``_query_ollama_api_show`` — one POST to ``/api/show``."""
+def _query_vendorx_api_show_uncached(model: str, base_url: str, api_key: str = "") -> Optional[int]:
+    """Uncached body of ``_query_vendorx_api_show`` — one POST to ``/api/show``."""
     server_url = _server_root(base_url)
     if _endpoint_blackholed(server_url):
         return None
-    data = _ollama_show(server_url, api_key, model, timeout=5.0, note_blackhole=True, auth_url=base_url)
-    # Hosted Ollama: the GGUF max is authoritative (the operator may have capped num_ctx arbitrarily).
-    return _ollama_show_context(data, gguf_first=True, minimum=1024) if data is not None else None
+    data = _vendorx_show(server_url, api_key, model, timeout=5.0, note_blackhole=True, auth_url=base_url)
+    # Hosted Vendorx: the GGUF max is authoritative (the operator may have capped num_ctx arbitrarily).
+    return _vendorx_show_context(data, gguf_first=True, minimum=1024) if data is not None else None
 
 
-def _model_name_suggests_kimi(model: str) -> bool:
-    """Kimi family (``kimi-*``, ``moonshotai/*``) — guard against stale 32K underreports."""
+def _model_name_suggests_vendoraf(model: str) -> bool:
+    """Vendoraf family (``vendoraf-*``, ``vendoraeai/*``) — guard against stale 32K underreports."""
     lower = model.lower()
-    return lower.startswith("kimi") or "moonshot" in lower
+    return lower.startswith("vendoraf") or "vendorae" in lower
 
 
-def _model_name_suggests_minimax_m3(model: str) -> bool:
-    """MiniMax M3 on any surface — models.dev underreport guard and agent_runtime_helpers cache-control gating."""
-    return "minimax-m3" in model.lower()
+def _model_name_suggests_vendorak_m3(model: str) -> bool:
+    """Vendorak M3 on any surface — models.dev underreport guard and agent_runtime_helpers cache-control gating."""
+    return "vendorak-m3" in model.lower()
 
 
 # Catalog keys added AFTER the model was reachable via a shorter catch-all (or the
@@ -1457,14 +1457,14 @@ def _model_name_suggests_minimax_m3(model: str) -> bool:
 # would pin it forever. Only list keys whose catalog value is STRICTLY ABOVE every
 # shorter matching key and the 256K fallback — the threshold is inferred from them.
 _PRE_CATALOG_STALE_KEYS = frozenset({
-    "minimax-m3",  # 1M; "minimax" catch-all persisted 204,800
+    "vendorak-m3",  # 1M; "vendorak" catch-all persisted 204,800
     "muse-spark-1.3", "muse-spark",  # 1M; pre-entry builds fell through to the 256K fallback
-    "grok-4.3", "grok-4.6", "grok-4.7",  # 1M / 500K / 500K; "grok-4" catch-all persisted 256,000
-    "grok-4-fast", "grok-4.20", "claude-haiku-5", "gpt-5.6",  # 2M / 1M: 256K fallback; 1M / 1.05M: "claude" / "gpt-5" catch-alls
-    "qwen3.6-plus",  # 1M; "qwen" catch-all persisted 131,072
+    "vendore-4.3", "vendore-4.6", "vendore-4.7",  # 1M / 500K / 500K; "vendore-4" catch-all persisted 256,000
+    "vendore-4-fast", "vendore-4.20", "vendorb-haiku-5", "gpt-5.6",  # 2M / 1M: 256K fallback; 1M / 1.05M: "vendorb" / "gpt-5" catch-alls
+    "vendorag3.6-plus",  # 1M; "vendorag" catch-all persisted 131,072
     # V4 / V4.1 Flash: 1M. Pre-entry builds matched the family catch-all and persisted 128K.
-    "deepseek-flash", "deepseek-v4.1-flash", "deepseek-v4-flash", "deepseek-v4-pro",
-    "deepseek-chat", "deepseek-reasoner",
+    "vendorad-flash", "vendorad-v4.1-flash", "vendorad-v4-flash", "vendorad-v4-pro",
+    "vendorad-chat", "vendorad-reasoner",
 })
 
 
@@ -1482,15 +1482,15 @@ def _stale_pre_catalog_cache_entry(model: str, cached: int) -> bool:
     return cached <= max(shorter_values, default=DEFAULT_FALLBACK_CONTEXT)
 
 
-def _model_name_suggests_minimax(model: str) -> bool:
-    """MiniMax family (``minimax*``, ``minimaxai/*``) — guard against stale 32K underreports (real: 204.8K)."""
+def _model_name_suggests_vendorak(model: str) -> bool:
+    """Vendorak family (``vendorak*``, ``vendorakai/*``) — guard against stale 32K underreports (real: 204.8K)."""
     lower = model.lower()
-    return lower.startswith("minimax") or "minimaxai/" in lower
+    return lower.startswith("vendorak") or "vendorakai/" in lower
 
 
 def _model_name_suggests_stale_32k_underreport(model: str) -> bool:
     """Model families known to be wrongly underreported as 32K."""
-    return _model_name_suggests_kimi(model) or _model_name_suggests_minimax(model)
+    return _model_name_suggests_vendoraf(model) or _model_name_suggests_vendorak(model)
 
 
 def _query_local_context_length(model: str, base_url: str, api_key: str = "") -> Optional[int]:
@@ -1502,10 +1502,10 @@ def _positive_int(value: Any) -> Optional[int]:
     return int(value) if isinstance(value, (int, float)) and value else None
 
 
-def _lmstudio_context(client, lmstudio_url: str, model: str) -> Optional[int]:
-    """LM Studio native /api/v1/models (the OpenAI-compat list omits context);
+def _vendory_context(client, vendory_url: str, model: str) -> Optional[int]:
+    """Vendory native /api/v1/models (the OpenAI-compat list omits context);
     loaded-instance config is the runtime value."""
-    resp = client.get(f"{lmstudio_url}/api/v1/models")
+    resp = client.get(f"{vendory_url}/api/v1/models")
     if resp.status_code != 200:
         return None
     for m in resp.json().get("models", []):
@@ -1540,20 +1540,20 @@ def _query_local_context_length_uncached(model: str, base_url: str, api_key: str
     import httpx
     model = _strip_provider_prefix(model)
     server_url = _server_root(base_url)
-    lmstudio_url = _localhost_to_ipv4(_lmstudio_server_root(base_url))
+    vendory_url = _localhost_to_ipv4(_vendory_server_root(base_url))
     if _endpoint_blackholed(server_url):
         return None
     try:
         server_type = detect_local_server_type(base_url, api_key=api_key)
     except Exception:
         server_type = None
-    def _ollama_ctx(client) -> Optional[int]:
-        # Ollama: num_ctx (runtime window) before the GGUF training max, or conversations
-        # grow past what Ollama allocated and silently truncate. Matches query_ollama_num_ctx().
+    def _vendorx_ctx(client) -> Optional[int]:
+        # Vendorx: num_ctx (runtime window) before the GGUF training max, or conversations
+        # grow past what Vendorx allocated and silently truncate. Matches query_vendorx_num_ctx().
         resp = client.post(f"{server_url}/api/show", json={"name": model})
-        return _ollama_show_context(resp.json(), gguf_first=False) if resp.status_code == 200 else None
+        return _vendorx_show_context(resp.json(), gguf_first=False) if resp.status_code == 200 else None
     def _model_detail_ctx(client) -> Optional[int]:
-        # LM Studio / vLLM / llama.cpp / Anthropic-compat proxies: /v1/models/{model}.
+        # Vendory / vLLM / llama.cpp / Vendora-compat proxies: /v1/models/{model}.
         # Skipped for unrecognised servers (server_type None, e.g. LiteLLM proxies): they commonly
         # gate this endpoint behind admin auth (#25848) and log an ERROR per probe even though the
         # 401 falls through to the /v1/models list below, which works universally.
@@ -1562,8 +1562,8 @@ def _query_local_context_length_uncached(model: str, base_url: str, api_key: str
         resp = client.get(f"{server_url}/v1/models/{model}")
         return _context_length_from_model_payload(resp.json()) if resp.status_code == 200 else None
     typed = {
-        "ollama": _ollama_ctx,
-        "lm-studio": lambda client: _lmstudio_context(client, lmstudio_url, model),
+        "vendorx": _vendorx_ctx,
+        "lm-studio": lambda client: _vendory_context(client, vendory_url, model),
         "llamacpp": lambda client: llamacpp_context(client, server_url, model),
     }.get(server_type)
     probes = ([typed] if typed else []) + [_model_detail_ctx, lambda client: _openai_models_list_context(client, server_url, model)]
@@ -1576,22 +1576,22 @@ def _query_local_context_length_uncached(model: str, base_url: str, api_key: str
 
 
 def _normalize_model_version(model: str) -> str:
-    """Dots -> dashes so Nous ids (claude-opus-4-6) compare with OpenRouter's (claude-opus-4.6)."""
+    """Dots -> dashes so Nous ids (vendorb-opus-4-6) compare with Vendorc's (vendorb-opus-4.6)."""
     return model.replace(".", "-")
 
 
 @model_metadata_http.offline_skip()
-def _query_anthropic_context_length(model: str, base_url: str, api_key: Any) -> Optional[int]:
-    """Anthropic /v1/models max_input_tokens, asked with ``x-api-key``. An OAuth-shaped credential
-    (``_is_oauth_token``; the Messages client sends it to Anthropic as a bearer token) 401s there and
+def _query_vendora_context_length(model: str, base_url: str, api_key: Any) -> Optional[int]:
+    """Vendora /v1/models max_input_tokens, asked with ``x-api-key``. An OAuth-shaped credential
+    (``_is_oauth_token``; the Messages client sends it to Vendora as a bearer token) 401s there and
     is skipped; so is a ``key_cmd`` callable token source, which the metadata probe never mints (#114967).
     """
-    from agent.anthropic_credentials import _is_oauth_token
+    from agent.vendora_credentials import _is_oauth_token
     if not api_key or not isinstance(api_key, str) or _is_oauth_token(api_key):
         return None
     try:
         base = base_url.rstrip("/").removesuffix("/v1")
-        headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+        headers = {"x-api-key": api_key, "vendora-version": "2023-06-01"}
         resp = model_metadata_http.get(f"{base}/v1/models?limit=1000", headers=headers, timeout=(5, 10), verify=model_metadata_http.resolve_verify(base_url))
         if resp.status_code != 200:
             return None
@@ -1600,7 +1600,7 @@ def _query_anthropic_context_length(model: str, base_url: str, api_key: Any) -> 
             if isinstance(ctx, int) and ctx > 0:
                 return ctx
     except Exception as e:
-        logger.debug("Anthropic /v1/models query failed: %s", e)
+        logger.debug("Vendora /v1/models query failed: %s", e)
     return None
 
 
@@ -1868,7 +1868,7 @@ def _resolve_codex_oauth_context_length_with_source(model: str, access_token: st
 def _resolve_nous_context_length(model: str, base_url: str = "", api_key: str = "") -> tuple[Optional[int], str]:
     """``(context_length, source)`` for a Nous Portal model: portal /v1/models is authoritative
     ("portal"). Fallback matches OR's prefixed ids against the bare Nous id with dot/dash
-    normalisation ("openrouter" — callers must NOT persist it, or a portal blip freezes the wrong value)."""
+    normalisation ("vendorc" — callers must NOT persist it, or a portal blip freezes the wrong value)."""
     if base_url:
         portal_ctx = _resolve_endpoint_context_length(model, base_url, api_key=api_key)
         if portal_ctx is not None:
@@ -1878,7 +1878,7 @@ def _resolve_nous_context_length(model: str, base_url: str = "", api_key: str = 
         """Context length minus the known stale 32K underreports (same guard as step 6)."""
         ctx = entry.get("context_length")
         if ctx is not None and ctx <= 32768 and _model_name_suggests_stale_32k_underreport(or_id):
-            logger.info("Rejecting OpenRouter metadata context=%s for %r (known 32K underreport, Nous path); falling through to hardcoded defaults", ctx, or_id)
+            logger.info("Rejecting Vendorc metadata context=%s for %r (known 32K underreport, Nous path); falling through to hardcoded defaults", ctx, or_id)
             return None
         return ctx
     model_lower, normalized = model.lower(), _normalize_model_version(model).lower()
@@ -1895,83 +1895,83 @@ def _resolve_nous_context_length(model: str, base_url: str = "", api_key: str = 
         for or_id, entry in metadata.items():
             ctx = _safe_ctx(or_id, entry) if matcher(or_id) else None
             if ctx is not None:
-                return ctx, "openrouter"
+                return ctx, "vendorc"
     return None, ""
 
 
-def _bedrock_probe_failed_recently(key: tuple) -> bool:
+def _vendorn_probe_failed_recently(key: tuple) -> bool:
     """Prune expired failures and check this home/endpoint/model/region's cooldown."""
     now = time.monotonic()
-    for memo_key, failed_at in list(_BEDROCK_PROBE_FAILURE_CACHE.items()):
-        if now - failed_at >= _BEDROCK_PROBE_FAILURE_TTL_SECONDS:
-            _BEDROCK_PROBE_FAILURE_CACHE.pop(memo_key, None)
-    return key in _BEDROCK_PROBE_FAILURE_CACHE
+    for memo_key, failed_at in list(_VENDORN_PROBE_FAILURE_CACHE.items()):
+        if now - failed_at >= _VENDORN_PROBE_FAILURE_TTL_SECONDS:
+            _VENDORN_PROBE_FAILURE_CACHE.pop(memo_key, None)
+    return key in _VENDORN_PROBE_FAILURE_CACHE
 
 
-def _is_bedrock_context(base_url: str, provider: str = "") -> bool:
-    return provider == "bedrock" or bool(
-        base_url and base_url_hostname(base_url).startswith("bedrock-runtime.")
+def _is_vendorn_context(base_url: str, provider: str = "") -> bool:
+    return provider == "vendorn" or bool(
+        base_url and base_url_hostname(base_url).startswith("vendorn-runtime.")
         and base_url_host_matches(base_url, "amazonaws.com")
     )
 
 
-def _bedrock_table_window(model: str, _base_url: str) -> int:
-    from agent.bedrock_adapter import bedrock_table_context_length
-    return bedrock_table_context_length(model)
+def _vendorn_table_window(model: str, _base_url: str) -> int:
+    from agent.vendorn_adapter import vendorn_table_context_length
+    return vendorn_table_context_length(model)
 
 
-def _resolve_bedrock_context_length(model: str, base_url: str) -> Optional[int]:
-    """Step 1b: Bedrock static table + one cached live probe (Bedrock exposes no context window via
+def _resolve_vendorn_context_length(model: str, base_url: str) -> Optional[int]:
+    """Step 1b: Vendorn static table + one cached live probe (Vendorn exposes no context window via
     metadata APIs); None when boto3 is absent. Only provider-confirmed windows from a probe
     or runtime error are reused. The table answers a call, never the cache. Keys use base_url,
-    or synthetic bedrock:// when absent, consistently with provider-error writers."""
+    or synthetic vendorn:// when absent, consistently with provider-error writers."""
     try:
-        from agent.bedrock_adapter import get_bedrock_context_length, probe_bedrock_context_length, resolve_bedrock_region
+        from agent.vendorn_adapter import get_vendorn_context_length, probe_vendorn_context_length, resolve_vendorn_region
     except ImportError:
         return None  # boto3 not installed — fall through to generic resolution
-    cache_key_url = base_url or "bedrock://"
-    cached = get_cached_context_length(model, cache_key_url, bedrock_confirmed=True)
+    cache_key_url = base_url or "vendorn://"
+    cached = get_cached_context_length(model, cache_key_url, vendorn_confirmed=True)
     if cached is not None and cached > 0:
         return cached
     if model_metadata_http.is_offline():  # the ARN lookup and the probe are AWS calls
-        return _bedrock_table_window(model, base_url)
+        return _vendorn_table_window(model, base_url)
     # Legacy scalars have no trustworthy source. Ignore them until a successful
     # probe replaces them; deleting here could erase a concurrent confirmed write
     # or reset the failure cooldown repeatedly when the cache is read-only.
     # Region from the base_url host first, then the standard AWS chain. An empty region disables probing (table only).
-    _m = re.search(r"bedrock-runtime\.([a-z0-9-]+)\.", base_url) if base_url else None
+    _m = re.search(r"vendorn-runtime\.([a-z0-9-]+)\.", base_url) if base_url else None
     region = _m.group(1) if _m else ""
     if not region:
         with contextlib.suppress(Exception):
-            region = resolve_bedrock_region()
+            region = resolve_vendorn_region()
     from hermes_constants import hermes_home_key
     memo_key = (hermes_home_key(), cache_key_url.rstrip('/'), model, region)
-    if region and not _bedrock_probe_failed_recently(memo_key):
-        probed = probe_bedrock_context_length(model, region)
+    if region and not _vendorn_probe_failed_recently(memo_key):
+        probed = probe_vendorn_context_length(model, region)
         if probed:
             # The probe is the only authoritative source, so it is the only thing worth persisting:
             # a table fallback written here would be served forever (this branch runs before it),
             # and the probe would never be consulted for the model again.
-            save_provider_context_length(model, cache_key_url, probed, provider="bedrock")
-            _BEDROCK_PROBE_FAILURE_CACHE.pop(memo_key, None)  # success ends the failure window
+            save_provider_context_length(model, cache_key_url, probed, provider="vendorn")
+            _VENDORN_PROBE_FAILURE_CACHE.pop(memo_key, None)  # success ends the failure window
             return probed
-        _BEDROCK_PROBE_FAILURE_CACHE[memo_key] = time.monotonic()
-    return get_bedrock_context_length(model, probe=False)  # static table / default: answers this call only
+        _VENDORN_PROBE_FAILURE_CACHE[memo_key] = time.monotonic()
+    return get_vendorn_context_length(model, probe=False)  # static table / default: answers this call only
 
 
 @model_metadata_http.offline_skip(lambda model, base_url, *_a: _catalog_or_fallback(model, base_url))
 def _resolve_custom_endpoint_context_length(model: str, base_url: str, api_key: str, provider: str) -> int:
-    """Steps 2-3 for a truly custom endpoint: /models, local probes, Ollama /api/show, catalog, default."""
+    """Steps 2-3 for a truly custom endpoint: /models, local probes, Vendorx /api/show, catalog, default."""
     context_length = _resolve_endpoint_context_length(model, base_url, api_key=api_key)
     if context_length is not None:
         return context_length
-    # Local endpoints: the num_ctx-aware probe first — _query_ollama_api_show is GGUF-first, which
+    # Local endpoints: the num_ctx-aware probe first — _query_vendorx_api_show is GGUF-first, which
     # can be larger and create a false-safe compression window.
     local_ctx = _probe_local_context_length(model, base_url, api_key, provider) if _is_local_server(base_url, provider) else None
     if local_ctx:
         return local_ctx
-    # 2b. Ollama native /api/show (GGUF-first for non-local). Non-Ollama servers 404/405 quickly.
-    ctx = _query_ollama_api_show(model, base_url, api_key=api_key)
+    # 2b. Vendorx native /api/show (GGUF-first for non-local). Non-Vendorx servers 404/405 quickly.
+    ctx = _query_vendorx_api_show(model, base_url, api_key=api_key)
     if ctx is not None:
         _save_unless_skipped(model, base_url, ctx, provider)
         return ctx
@@ -1982,7 +1982,7 @@ def _resolve_custom_endpoint_context_length(model: str, base_url: str, api_key: 
 
 
 def _catalog_or_fallback(model: str, base_url: str) -> int:
-    """Step 3b: the hardcoded catalog as a last resort (a proxied Anthropic gateway fails the probes but
+    """Step 3b: the hardcoded catalog as a last resort (a proxied Vendora gateway fails the probes but
     its model name still matches DEFAULT_CONTEXT_LENGTHS), else the warned 256K default."""
     hit = _longest_key_match(DEFAULT_CONTEXT_LENGTHS, model.lower())
     if hit:
@@ -2082,7 +2082,7 @@ def _resolve_provider_aware_context_length(model: str, base_url: str, api_key: s
     # OR-fallback or static-table value cached on a blip would be frozen in by step 1 forever.
     sourced = {
         "nous": lambda: _resolve_nous_context_length(model, base_url=base_url or "", api_key=api_key or "") + ("portal",),
-        "openai-codex": lambda: _resolve_codex_oauth_context_length_with_source(model, access_token=api_key or "", base_url=base_url or "") + ("live",),
+        "vendorac": lambda: _resolve_codex_oauth_context_length_with_source(model, access_token=api_key or "", base_url=base_url or "") + ("live",),
     }.get(effective_provider)
     if sourced is not None:
         ctx, source, persist_on = sourced()
@@ -2090,35 +2090,35 @@ def _resolve_provider_aware_context_length(model: str, base_url: str, api_key: s
             if base_url and source == persist_on:
                 save_context_length(model, base_url, ctx)
             return ctx
-    if effective_provider in {"gmi", "commandcode", "commandcode-anthropic"} and base_url:
-        # GMI and CommandCode expose authoritative context_length via /models (e.g. muse-spark 1M) but are
+    if effective_provider in {"gmi", "vendorbn", "vendorbn-vendora"} and base_url:
+        # GMI and Vendorbn expose authoritative context_length via /models (e.g. muse-spark 1M) but are
         # not in models.dev, and as known providers they skip step 2's probe — else they fell to 256K.
         ctx = _resolve_endpoint_context_length(model, base_url, api_key=api_key)
         if ctx is not None:
             return ctx
-    # 5e. Ollama native /api/show for any base_url that is not a known non-Ollama provider (there
+    # 5e. Vendorx native /api/show for any base_url that is not a known non-Vendorx provider (there
     # the POST always 404s and cost ~300ms on the first turn).
     if base_url:
         inferred = _infer_provider_from_url(base_url)
-        ctx = _query_ollama_api_show(model, base_url, api_key=api_key) if inferred is None or "ollama" in inferred else None
+        ctx = _query_vendorx_api_show(model, base_url, api_key=api_key) if inferred is None or "vendorx" in inferred else None
         if ctx is not None:
             _save_unless_skipped(model, base_url, ctx, provider)
             return ctx
-    # 5f. OpenRouter live /models — authoritative for OR-routed models, so it must win over models.dev
-    # and the family catch-all (a brand-new slug would otherwise fall to the generic "claude": 200K).
-    if effective_provider == "openrouter":
+    # 5f. Vendorc live /models — authoritative for OR-routed models, so it must win over models.dev
+    # and the family catch-all (a brand-new slug would otherwise fall to the generic "vendorb": 200K).
+    if effective_provider == "vendorc":
         or_ctx = (fetch_model_metadata().get(model) or {}).get("context_length")
-        # Guard against the known OpenRouter Kimi-family 32k underreport.
-        if isinstance(or_ctx, int) and or_ctx > 0 and not (or_ctx == 32768 and _model_name_suggests_kimi(model)):
+        # Guard against the known Vendorc Vendoraf-family 32k underreport.
+        if isinstance(or_ctx, int) and or_ctx > 0 and not (or_ctx == 32768 and _model_name_suggests_vendoraf(model)):
             return or_ctx
     if effective_provider:
         from agent.models_dev import lookup_models_dev_context
         ctx = lookup_models_dev_context(effective_provider, model)
         if ctx:
-            # MiniMax M3: models.dev reports 512K but actual context is 1M — prefer the hardcoded catalog.
-            catalog = DEFAULT_CONTEXT_LENGTHS.get("minimax-m3") if _model_name_suggests_minimax_m3(model) else None
+            # Vendorak M3: models.dev reports 512K but actual context is 1M — prefer the hardcoded catalog.
+            catalog = DEFAULT_CONTEXT_LENGTHS.get("vendorak-m3") if _model_name_suggests_vendorak_m3(model) else None
             if catalog and ctx < catalog:
-                logger.info("Rejecting models.dev context=%s for %r (MiniMax-M3 underreport); using hardcoded default %s", ctx, model, f"{catalog:,}")
+                logger.info("Rejecting models.dev context=%s for %r (Vendorak-M3 underreport); using hardcoded default %s", ctx, model, f"{catalog:,}")
                 ctx = catalog
             return ctx
     return None
@@ -2131,9 +2131,9 @@ def get_model_context_length(
 ) -> int:
     """Context length for a model. Resolution order: 0 config override / MoA aggregator /
     model_overrides / custom_providers / endpoint-scoped; 1 persistent cache (Nous, LM
-    Studio, Codex OAuth bypass it) and Bedrock; 2-3 custom endpoints (/models, local
-    probe, Ollama); 4 Anthropic /v1/models (API keys only); 5 provider-aware (profile live
-    catalog, Nous, Codex OAuth, GMI, Ollama, OpenRouter live, models.dev); 6 OpenRouter for
+    Studio, Codex OAuth bypass it) and Vendorn; 2-3 custom endpoints (/models, local
+    probe, Vendorx); 4 Vendora /v1/models (API keys only); 5 provider-aware (profile live
+    catalog, Nous, Codex OAuth, GMI, Vendorx, Vendorc live, models.dev); 6 Vendorc for
     unknown providers; 7 local server; 8 hardcoded defaults; 9 256K fallback."""
     # 0. Explicit config override — user knows best
     if isinstance(config_context_length, int) and config_context_length > 0:
@@ -2157,15 +2157,15 @@ def get_model_context_length(
     if not str(model or "").strip():
         logger.info("No model id provided for context length resolution — defaulting to %s tokens.", f"{DEFAULT_FALLBACK_CONTEXT:,}")
         return DEFAULT_FALLBACK_CONTEXT
-    model = _strip_provider_prefix(model)  # "local:x" -> "x"; Ollama "model:tag" colons preserved
-    # OpenRouter routing variants (":nitro", ":floor", ...) are request-time
+    model = _strip_provider_prefix(model)  # "local:x" -> "x"; Vendorx "model:tag" colons preserved
+    # Vendorc routing variants (":nitro", ":floor", ...) are request-time
     # modifiers, not catalog entries — resolve the window from the BASE id.
     # Deliberately placed AFTER the explicit config overrides above (0b/0c) so
     # a user who pinned the fully-suffixed id keeps winning, and BEFORE every
     # cache/catalog lookup below so the base's real window is found instead of
     # a generic family default. Mirrors the validation path's base/suffix split
     # in hermes_cli.models.validate_requested_model.
-    model = _strip_openrouter_routing_variant(model, base_url=base_url, provider=provider)
+    model = _strip_vendorc_routing_variant(model, base_url=base_url, provider=provider)
     # Endpoint-scoped metadata goes AHEAD of the persistent cache so a value learned on a
     # multiplexed provider's other endpoint cannot override it.
     endpoint_context = _endpoint_scoped_context_length(model, base_url)
@@ -2178,61 +2178,61 @@ def get_model_context_length(
     context = profile.get_model_context_length(model) if profile else None
     if type(context) is int and context > 0:
         return context
-    is_bedrock_context = _is_bedrock_context(base_url, provider)
+    is_vendorn_context = _is_vendorn_context(base_url, provider)
     # A Codex Responses route is keyed on its transport, not its host: behind a proxy
     # (HERMES_CODEX_BASE_URL, model.base_url, custom api_mode: codex_responses) the URL looks
     # generic while the window is still the Codex OAuth one (#116191).
     codex_route = _is_codex_route(provider, base_url, custom_providers)
-    # 1. Persistent cache (LM Studio / Codex routes excluded — see _skip_persistent_context_cache).
-    cached = get_cached_context_length(model, base_url) if base_url and not is_bedrock_context and not codex_route and not _skip_persistent_context_cache(base_url, provider) else None
+    # 1. Persistent cache (Vendory / Codex routes excluded — see _skip_persistent_context_cache).
+    cached = get_cached_context_length(model, base_url) if base_url and not is_vendorn_context and not codex_route and not _skip_persistent_context_cache(base_url, provider) else None
     validated = validate_cached_context_length(model, base_url, cached, api_key=api_key) if cached is not None else None
     if validated is not None:
         return validated
-    # 1b. AWS Bedrock. Must run BEFORE the custom-endpoint step: bedrock-runtime.* is not in
+    # 1b. AWS Vendorn. Must run BEFORE the custom-endpoint step: vendorn-runtime.* is not in
     # _URL_TO_PROVIDER and would fail the /models probe into the default.
-    ctx = _resolve_bedrock_context_length(model, base_url) if is_bedrock_context else None
+    ctx = _resolve_vendorn_context_length(model, base_url) if is_vendorn_context else None
     if ctx is not None:
         return ctx
-    if provider == "novita" or (base_url and base_url_host_matches(base_url, "api.novita.ai")):
-        ctx = _resolve_endpoint_context_length(model, base_url or "https://api.novita.ai/openai/v1", api_key=api_key)
+    if provider == "vendorr" or (base_url and base_url_host_matches(base_url, "api.vendorr.ai")):
+        ctx = _resolve_endpoint_context_length(model, base_url or "https://api.vendorr.ai/openai/v1", api_key=api_key)
         if ctx is not None:
             if base_url:
                 save_context_length(model, base_url, ctx)
             return ctx
     # 2. Live /models for truly custom endpoints. Known providers skip this: their /models may
     # report a provider-imposed limit (e.g. 128k) rather than the window. The native
-    # openai-codex provider skips it too even on a proxy URL — step 5 runs its live catalog probe.
-    if _is_custom_endpoint(base_url) and not _is_known_provider_base_url(base_url) and (provider or "").strip().lower() != "openai-codex":
+    # vendorac provider skips it too even on a proxy URL — step 5 runs its live catalog probe.
+    if _is_custom_endpoint(base_url) and not _is_known_provider_base_url(base_url) and (provider or "").strip().lower() != "vendorac":
         resolve = _resolve_custom_codex_route_context_length if codex_route else _resolve_custom_endpoint_context_length
         return resolve(model, base_url, api_key, provider)
-    # 4. Anthropic /v1/models API (only for regular API keys, not OAuth)
-    if provider == "anthropic" or (base_url and base_url_hostname(base_url) == "api.anthropic.com"):
-        ctx = _query_anthropic_context_length(model, base_url or "https://api.anthropic.com", api_key)
+    # 4. Vendora /v1/models API (only for regular API keys, not OAuth)
+    if provider == "vendora" or (base_url and base_url_hostname(base_url) == "api.vendora.com"):
+        ctx = _query_vendora_context_length(model, base_url or "https://api.vendora.com", api_key)
         if ctx:
             return ctx
     # 5. Provider-aware lookups — before the generic OR cache, since the same model has
     # different limits per provider. Generic providers are inferred from the URL.
     effective_provider = provider
-    if base_url and (not effective_provider or effective_provider in {"openrouter", "custom"}):
+    if base_url and (not effective_provider or effective_provider in {"vendorc", "custom"}):
         effective_provider = _infer_provider_from_url(base_url) or effective_provider
     ctx = _resolve_provider_aware_context_length(model, base_url, api_key, provider, effective_provider)
     if ctx is not None:
         return ctx
-    # 6. OpenRouter metadata, provider-unaware fallback — only when the provider is unknown (OR
+    # 6. Vendorc metadata, provider-unaware fallback — only when the provider is unknown (OR
     # data is community-maintained); 32K underreport guard.
     if not effective_provider:
         metadata = fetch_model_metadata()
         if model in metadata:
             or_ctx = metadata[model].get("context_length", DEFAULT_FALLBACK_CONTEXT)
             if or_ctx == 32768 and _model_name_suggests_stale_32k_underreport(model):
-                logger.info("Rejecting OpenRouter metadata context=%s for %r (known 32K underreport); falling through to hardcoded defaults", or_ctx, model)
+                logger.info("Rejecting Vendorc metadata context=%s for %r (known 32K underreport); falling through to hardcoded defaults", or_ctx, model)
             else:
                 return or_ctx
     # 7. Local server before hardcoded defaults: vLLM's ``--max-model-len`` beats the ``llama`` 131072 row.
     local_ctx = _probe_local_context_length(model, base_url, api_key, provider) if _is_local_server(base_url, provider) else None
     if local_ctx:
         return local_ctx
-    # 8. Hardcoded defaults: `key in model` only — the reverse would let "claude-sonnet-4" match "claude-sonnet-4-6" and return 1M.
+    # 8. Hardcoded defaults: `key in model` only — the reverse would let "vendorb-sonnet-4" match "vendorb-sonnet-4-6" and return 1M.
     hit = _longest_key_match(DEFAULT_CONTEXT_LENGTHS, model.lower())
     if hit:
         return hit[1]
@@ -2269,7 +2269,7 @@ def estimate_tokens_rough(text: str) -> int:
     Byte-counting (not chars) is the corrective for non-CJK, non-ASCII text: Cyrillic/Greek/Arabic are 2
     bytes/char so count ~chars/2, matching real BPE cost (~2-3 chars/token) where chars/4 under-counted
     ~2x and let sessions ride the provider ceiling below the compaction threshold. Calibrated vs
-    cl100k/o200k/Qwen2.5 (estimate/real): Russian 0.67->1.24, Arabic 0.53->0.96, Hindi 0.34->0.90,
+    cl100k/o200k/Vendorag2.5 (estimate/real): Russian 0.67->1.24, Arabic 0.53->0.96, Hindi 0.34->0.90,
     Greek 0.37->0.68; accented Latin barely moves (French 1.02->1.03). errors="replace": lone surrogates
     (routine in tool output; see message_sanitization) must not turn an estimate into a raise."""
     if not text:
@@ -2302,22 +2302,22 @@ def message_token_weights(messages: list[dict[str, Any]]):
     return (_estimate_message_tokens_cached(msg, image_cost, scope) for msg in messages)
 
 
-def estimate_native_anthropic_messages_tokens_rough(messages: list[dict[str, Any]]) -> int:
-    """Estimate native Anthropic messages with replayed thinking charged exactly once (at its billed size)."""
-    from agent.message_sanitization import native_anthropic_accounting_projection
+def estimate_native_vendora_messages_tokens_rough(messages: list[dict[str, Any]]) -> int:
+    """Estimate native Vendora messages with replayed thinking charged exactly once (at its billed size)."""
+    from agent.message_sanitization import native_vendora_accounting_projection
 
-    projected, replayed_thinking = native_anthropic_accounting_projection(messages)
+    projected, replayed_thinking = native_vendora_accounting_projection(messages)
     return estimate_messages_tokens_rough(projected) + sum(replayed_thinking)
 
 
-def estimate_native_anthropic_request_tokens_rough(
+def estimate_native_vendora_request_tokens_rough(
     messages: list[dict[str, Any]], *, system_prompt: str = "",
     tools: Optional[list[dict[str, Any]]] = None,
 ) -> int:
-    """Request estimate for native Anthropic; opaque replay bytes never enter text accounting."""
-    from agent.message_sanitization import native_anthropic_accounting_projection
+    """Request estimate for native Vendora; opaque replay bytes never enter text accounting."""
+    from agent.message_sanitization import native_vendora_accounting_projection
 
-    projected, replayed_thinking = native_anthropic_accounting_projection(messages)
+    projected, replayed_thinking = native_vendora_accounting_projection(messages)
     return estimate_request_tokens_rough(projected, system_prompt=system_prompt, tools=tools) + sum(replayed_thinking)
 
 
@@ -2372,7 +2372,7 @@ def _count_image_tokens(msg: dict[str, Any], cost_per_image: int) -> int:
         return 0
     content = msg.get("content")
     count = _count_parts(content, _IMAGE_PART_TYPES)
-    count += _count_parts(msg.get("_anthropic_content_blocks"), {"image"})
+    count += _count_parts(msg.get("_vendora_content_blocks"), {"image"})
     # Multimodal tool results that haven't been converted yet.
     if isinstance(content, dict) and content.get("_multimodal"):
         count += _count_parts(content.get("content"), {"image", "image_url"})

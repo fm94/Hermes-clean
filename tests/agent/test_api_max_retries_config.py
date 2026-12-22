@@ -21,7 +21,7 @@ def _make_agent(api_max_retries=None):
          patch("hermes_cli.config.load_config_readonly", return_value=cfg):
         return AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             skip_context_files=True,

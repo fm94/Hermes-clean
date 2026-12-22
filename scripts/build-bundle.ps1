@@ -8,7 +8,7 @@
 
   The commit does not need to be pushed. The checkout must be clean: the build
   packages HEAD. Output goes to apps\desktop\release\. The script removes the
-  AZURE_SIGN_* variables from the build, so the packages are unsigned even when
+  VENDORP_SIGN_* variables from the build, so the packages are unsigned even when
   your shell has release signing set.
 
   -Store needs a stable release tag. This script makes a local claim tag
@@ -115,10 +115,10 @@ if ($Repo.Length -gt 40) {
 # values and put them back, so a later direct build command sees an untouched session.
 $buildVariables = @('PYTHONUTF8', 'RELEASE_CLAIM_TAG', 'RELEASE_CLAIM_OBJECT', 'HERMES_PAYLOAD_TAG',
   'HERMES_PAYLOAD_VERSION', 'HERMES_DESKTOP_VARIANT') +
-  @(Get-ChildItem Env: | Where-Object { $_.Name -like 'AZURE_*' } | ForEach-Object { $_.Name })
+  @(Get-ChildItem Env: | Where-Object { $_.Name -like 'VENDORP_*' } | ForEach-Object { $_.Name })
 $savedEnvironment = @{}
 foreach ($name in $buildVariables) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
-foreach ($name in $buildVariables | Where-Object { $_ -like 'AZURE_*' }) { Remove-Item "Env:$name" }
+foreach ($name in $buildVariables | Where-Object { $_ -like 'VENDORP_*' }) { Remove-Item "Env:$name" }
 $env:PYTHONUTF8 = '1'
 $claim = $null
 try {

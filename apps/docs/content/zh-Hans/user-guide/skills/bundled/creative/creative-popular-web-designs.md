@@ -33,7 +33,7 @@ description: "54 个真实设计系统（Stripe、Linear、Vercel）的 HTML/CSS
 
 ## 相关设计 skill
 
-- **`claude-design`** — 用于设计*流程与品味*（梳理需求、生成变体、验证本地 HTML 产物、避免 AI 设计陷阱）。当用户希望按照某个已知品牌风格设计页面时，可与本 skill 配合使用：`claude-design` 驱动工作流，本 skill 提供视觉词汇。
+- **`vendorb-design`** — 用于设计*流程与品味*（梳理需求、生成变体、验证本地 HTML 产物、避免 AI 设计陷阱）。当用户希望按照某个已知品牌风格设计页面时，可与本 skill 配合使用：`vendorb-design` 驱动工作流，本 skill 提供视觉词汇。
 - **`design-md`** — 当交付物是正式的 DESIGN.md token（设计令牌）规范文件而非渲染产物时使用。
 
 ## 使用方法
@@ -100,7 +100,7 @@ description: "54 个真实设计系统（Stripe、Linear、Vercel）的 HTML/CSS
 | Circular (Spotify) | DM Sans | 几何感，温暖 |
 | figmaSans | Inter | 简洁人文主义风格 |
 | Pin Sans (Pinterest) | DM Sans | 友好，圆润 |
-| NVIDIA-EMEA | Inter（或 Arial 系统字体） | 工业感，简洁 |
+| VENDORQ-EMEA | Inter（或 Arial 系统字体） | 工业感，简洁 |
 | CoinbaseDisplay/Sans | DM Sans | 几何感，值得信赖 |
 | UberMove | DM Sans | 粗犷，紧凑 |
 | HashiCorp Sans | Inter | 企业级，中性 |
@@ -116,18 +116,18 @@ description: "54 个真实设计系统（Stripe、Linear、Vercel）的 HTML/CSS
 
 | 模板 | 网站 | 风格 |
 |---|---|---|
-| `claude.md` | Anthropic Claude | 暖赤陶色强调色，简洁编辑排版 |
-| `cohere.md` | Cohere | 鲜艳渐变，数据丰富的仪表盘美学 |
-| `elevenlabs.md` | ElevenLabs | 暗色电影感 UI，音频波形美学 |
-| `minimax.md` | Minimax | 带霓虹强调色的粗犷暗色界面 |
-| `mistral.ai.md` | Mistral AI | 法式工程极简主义，紫色调 |
-| `ollama.md` | Ollama | 终端优先，单色简约 |
-| `opencode.ai.md` | OpenCode AI | 开发者向暗色主题，全等宽字体 |
+| `vendorb.md` | Vendora Vendorb | 暖赤陶色强调色，简洁编辑排版 |
+| `vendorw.md` | Vendorw | 鲜艳渐变，数据丰富的仪表盘美学 |
+| `vendorz.md` | Vendorz | 暗色电影感 UI，音频波形美学 |
+| `vendorak.md` | Vendorak | 带霓虹强调色的粗犷暗色界面 |
+| `vendorg.ai.md` | Vendorg AI | 法式工程极简主义，紫色调 |
+| `vendorx.md` | Vendorx | 终端优先，单色简约 |
+| `vendorv.ai.md` | Vendorv AI | 开发者向暗色主题，全等宽字体 |
 | `replicate.md` | Replicate | 干净白色画布，代码优先 |
 | `runwayml.md` | RunwayML | 电影感暗色 UI，媒体丰富布局 |
 | `together.ai.md` | Together AI | 技术感，蓝图风格设计 |
 | `voltagent.md` | VoltAgent | 纯黑画布，翠绿强调色，终端原生 |
-| `x.ai.md` | xAI | 极简单色，未来主义，全等宽字体 |
+| `x.ai.md` | vendorf | 极简单色，未来主义，全等宽字体 |
 
 ### 开发者工具与平台
 
@@ -191,7 +191,7 @@ description: "54 个真实设计系统（Stripe、Linear、Vercel）的 HTML/CSS
 | `apple.md` | Apple | 高端留白，SF Pro，电影感图像 |
 | `bmw.md` | BMW | 暗色高端表面，精准工程美学 |
 | `ibm.md` | IBM | Carbon 设计系统，结构化蓝色调色板 |
-| `nvidia.md` | NVIDIA | 绿黑能量感，技术力量美学 |
+| `vendorq.md` | VENDORQ | 绿黑能量感，技术力量美学 |
 | `spacex.md` | SpaceX | 极简黑白，全出血图像，未来主义 |
 | `spotify.md` | Spotify | 暗底鲜绿，粗犷字体，专辑封面驱动 |
 | `uber.md` | Uber | 粗犷黑白，紧凑字体，都市能量 |
@@ -203,9 +203,9 @@ description: "54 个真实设计系统（Stripe、Linear、Vercel）的 HTML/CSS
 - **开发者工具 / 仪表盘：** Linear、Vercel、Supabase、Raycast、Sentry
 - **文档 / 内容站点：** Mintlify、Notion、Sanity、MongoDB
 - **营销 / 落地页：** Stripe、Framer、Apple、SpaceX
-- **暗色模式 UI：** Linear、Cursor、ElevenLabs、Warp、Superhuman
+- **暗色模式 UI：** Linear、Cursor、Vendorz、Warp、Superhuman
 - **浅色 / 简洁 UI：** Vercel、Stripe、Notion、Cal.com、Replicate
 - **活泼 / 友好：** PostHog、Figma、Lovable、Zapier、Miro
 - **高端 / 奢华：** Apple、BMW、Stripe、Superhuman、Revolut
-- **数据密集 / 仪表盘：** Sentry、Kraken、Cohere、ClickHouse
-- **等宽 / 终端美学：** Ollama、OpenCode、x.ai、VoltAgent
+- **数据密集 / 仪表盘：** Sentry、Kraken、Vendorw、ClickHouse
+- **等宽 / 终端美学：** Vendorx、Vendorv、x.ai、VoltAgent

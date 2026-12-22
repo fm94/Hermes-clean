@@ -81,7 +81,7 @@ def test_voice_turn_starts_with_the_answer_instead_of_a_spoken_preamble(tmp_path
 
 
 def test_live_voice_delegation_runs_reasoning_off_on_the_session_model(tmp_path, monkeypatch):
-    """``prompt.submit`` with ``surface: voice-live`` (a GPT-Live/Grok/Gemini delegation) sends the
+    """``prompt.submit`` with ``surface: voice-live`` (a GPT-Live/Vendore/Vendord delegation) sends the
     voice effort on the session's own model; the next typed submit sends the session's effort."""
     with FakeLLMServer([Text("one"), Text("two")]) as llm, FakeLLMServer([]) as voice:
         home = write_hermes_home(tmp_path / ".hermes", llm.base_url, extra_config=(

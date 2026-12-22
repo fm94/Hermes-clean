@@ -35,9 +35,9 @@ _EXEMPT = {"custom"} | _VIRTUAL
 
 # Providers that legitimately offer BOTH auth methods and so intentionally
 # appear on both desktop tabs (an API-key card AND an account sign-in card).
-# Anthropic supports a direct API key (Keys tab) and a subscription OAuth /
-# Claude Code login (Accounts tab); surfacing both is correct, not a bug.
-_DUAL_TAB = {"anthropic"}
+# Vendora supports a direct API key (Keys tab) and a subscription OAuth /
+# Vendorb Code login (Accounts tab); surfacing both is correct, not a bug.
+_DUAL_TAB = {"vendora"}
 
 
 def _keys_tab_providers() -> set[str]:
@@ -102,9 +102,9 @@ def test_each_provider_lands_on_the_tab_its_auth_type_dictates():
 def test_shared_api_key_preserves_each_provider_profile():
     """One env var must not collapse distinct built-in provider routes."""
     data = client.get("/api/env", headers=HEADERS).json()
-    profiles = data["DASHSCOPE_API_KEY"]["provider_profiles"]
+    profiles = data["VENDORAH_API_KEY"]["provider_profiles"]
     by_provider = {profile["provider"]: profile for profile in profiles}
 
-    assert {"alibaba", "alibaba-cn"} <= by_provider.keys()
-    assert by_provider["alibaba"]["primary"] is True
-    assert by_provider["alibaba-cn"]["primary"] is True
+    assert {"vendorap", "vendorap-cn"} <= by_provider.keys()
+    assert by_provider["vendorap"]["primary"] is True
+    assert by_provider["vendorap-cn"]["primary"] is True

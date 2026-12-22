@@ -19,8 +19,8 @@ _Timeout.__name__ = "APITimeoutError"
 def _route_patches(client):
     return (
         patch("agent.auxiliary_client._resolve_task_provider_model",
-              return_value=("mac-ollama", "qwen3.6:27b", None, None, None)),
-        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "qwen3.6:27b")),
+              return_value=("mac-vendorx", "vendorag3.6:27b", None, None, None)),
+        patch("agent.auxiliary_client._get_cached_client", return_value=(client, "vendorag3.6:27b")),
         patch("agent.auxiliary_client._validate_llm_response", side_effect=lambda resp, _task, **_kw: resp),
         patch("agent.auxiliary_client._try_configured_fallback_chain", return_value=(None, None, "")),
         patch("agent.auxiliary_client._try_main_agent_model_fallback", return_value=(None, None, "")),

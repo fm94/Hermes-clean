@@ -821,7 +821,7 @@ def test_home_credential_stores_hidden_and_unreadable(local_files_client):
     stores = [
         ".netrc", ".pgpass", ".npmrc", ".pypirc", ".NPMRC",
         ".ssh/id_custom", ".aws/config", ".gnupg/private-keys-v1.d/k.key",
-        ".kube/config", ".docker/config.json", ".azure/msal_token_cache.json",
+        ".kube/config", ".docker/config.json", ".vendorp/msal_token_cache.json",
         ".config/gh/hosts.yml", ".config/gcloud/credentials.db", ".Config/GH/hosts.yml",
     ]
     for rel in stores:
@@ -831,7 +831,7 @@ def test_home_credential_stores_hidden_and_unreadable(local_files_client):
 
     names = [e["name"] for e in client.get("/api/files", params={"path": str(home)}).json()["entries"]]
     assert "notes.txt" in names
-    for hidden in (".netrc", ".pgpass", ".npmrc", ".pypirc", ".NPMRC", ".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure"):
+    for hidden in (".netrc", ".pgpass", ".npmrc", ".pypirc", ".NPMRC", ".ssh", ".aws", ".gnupg", ".kube", ".docker", ".vendorp"):
         assert hidden not in names, hidden
     config_names = [e["name"] for e in client.get("/api/files", params={"path": str(home / ".config")}).json()["entries"]]
     assert "gh" not in config_names and "gcloud" not in config_names
@@ -864,7 +864,7 @@ def test_other_credential_store_basenames_blocked(forced_files_client):
         "auth.lock",
         "credentials",
         "config.yaml",
-        ".anthropic_oauth.json",
+        ".vendora_oauth.json",
         "google_token.json",
         "google_client_secret.json",
         "google_oauth_pending.json",

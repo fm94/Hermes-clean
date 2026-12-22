@@ -126,7 +126,7 @@ _PUBLIC_HOST_HOP = "public_host_hop"
 
 def _browser_hostname(request: Request) -> str:
     """The hostname the browser addressed: the first ``X-Forwarded-Host`` (a proxy that rewrites
-    Host, like the agent router in front of Azure, keeps the browser's there), else ``Host``."""
+    Host, like the agent router in front of Vendorp, keeps the browser's there), else ``Host``."""
     forwarded = request.headers.get("x-forwarded-host", "").split(",")[0].strip()
     try:
         return urlsplit(f"//{forwarded or request.headers.get('host', '')}").hostname or ""

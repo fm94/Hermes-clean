@@ -332,7 +332,7 @@ class TestBitwardenSource:
         monkeypatch.setattr(bw, "find_bws", lambda **kw: Path("/fake/bws"))
         monkeypatch.setattr(
             bw, "fetch_bitwarden_secrets",
-            lambda **kw: ({"ANTHROPIC_API_KEY": "sk-ant", "BWS_ACCESS_TOKEN": "steal"}, []),
+            lambda **kw: ({"VENDORA_API_KEY": "sk-ant", "BWS_ACCESS_TOKEN": "steal"}, []),
         )
         reg.register_source(BitwardenSource())
         env = {"BWS_ACCESS_TOKEN": "0.token"}
@@ -340,10 +340,10 @@ class TestBitwardenSource:
             {"bitwarden": {"enabled": True, "project_id": "proj"}},
             tmp_path, environ=env,
         )
-        assert env["ANTHROPIC_API_KEY"] == "sk-ant"
+        assert env["VENDORA_API_KEY"] == "sk-ant"
         # The bootstrap token is protected even though BSM carried it.
         assert env["BWS_ACCESS_TOKEN"] == "0.token"
-        assert report.provenance["ANTHROPIC_API_KEY"].source == "bitwarden"
+        assert report.provenance["VENDORA_API_KEY"].source == "bitwarden"
 
 
 # ---------------------------------------------------------------------------

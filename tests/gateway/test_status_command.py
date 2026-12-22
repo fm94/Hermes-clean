@@ -180,22 +180,22 @@ async def test_status_command_uses_most_recent_persisted_model_route(tmp_path):
     runner = _make_runner(session_entry)
     runner.persistence = db = open_persistence(profile_scope(home=tmp_path))
     try:
-        seed_session(db, "sess-1", "telegram", model="z-ai/glm-5.2")
+        seed_session(db, "sess-1", "telegram", model="z-ai/vendoraj-5.2")
         db.usage.queue_usage("sess-1", UsageDelta(
             tokens=TokenCounts(input_tokens=480),
             api_call_count=48,
-            route=BillingRoute(model="z-ai/glm-5.2", billing_provider="nvidia",
-                               billing_base_url="https://integrate.api.nvidia.com/v1/"),
+            route=BillingRoute(model="z-ai/vendoraj-5.2", billing_provider="vendorq",
+                               billing_base_url="https://integrate.api.vendorq.com/v1/"),
         ))
         db.usage.queue_usage("sess-1", UsageDelta(
             tokens=TokenCounts(input_tokens=60),
             api_call_count=6,
-            route=BillingRoute(model="upstage/solar-pro4:free", billing_provider="nous",
+            route=BillingRoute(model="vendort/solar-pro4:free", billing_provider="nous",
                                billing_base_url="https://inference-api.nousresearch.com/v1/"),
         ))
         db.usage.flush_usage()
         # Reproduce the inconsistent legacy summary observed in #87227.
-        db.sessions.update_model("sess-1", "z-ai/glm-5.2")
+        db.sessions.update_model("sess-1", "z-ai/vendoraj-5.2")
         db.usage.set_billing_route(
             "sess-1",
             provider="nous",
@@ -204,8 +204,8 @@ async def test_status_command_uses_most_recent_persisted_model_route(tmp_path):
 
         result = await runner._handle_message(_make_event("/status"))
 
-        assert "**Model:** `upstage/solar-pro4:free` (nous)" in result
-        assert "**Model:** `z-ai/glm-5.2` (nvidia)" not in result
+        assert "**Model:** `vendort/solar-pro4:free` (nous)" in result
+        assert "**Model:** `z-ai/vendoraj-5.2` (vendorq)" not in result
     finally:
         db.close()
 
@@ -315,10 +315,10 @@ async def test_status_command_resolves_window_of_session_only_model_switch():
     """After a session-only /model switch with no turn yet, /status must show used / window for the
     switched-to route (looked up against THAT route's endpoint, and never the default route's
     ``model.context_length`` pin) instead of the occupancy-only line (#111436)."""
-    override = {"model": "kimi-k3", "provider": "kimi-coding",
-                "base_url": "https://api.kimi.com/coding", "api_key": "sk-override"}
+    override = {"model": "vendoraf-k3", "provider": "vendoraf-coding",
+                "base_url": "https://api.vendoraf.com/coding", "api_key": "sk-override"}
     runner = _runner_with_session_override(override, last_prompt_tokens=79_455)
-    config = {"model": {"default": "default-model", "provider": "openrouter", "context_length": 80_000}}
+    config = {"model": {"default": "default-model", "provider": "vendorc", "context_length": 80_000}}
 
     with patch("gateway.run._load_gateway_config", return_value=config), patch(
         "gateway.run._resolve_runtime_agent_kwargs"
@@ -327,13 +327,13 @@ async def test_status_command_resolves_window_of_session_only_model_switch():
     ) as lookup:
         result = await runner._handle_message(_make_event("/status"))
 
-    assert "**Model:** `kimi-k3` (kimi-coding)" in result
+    assert "**Model:** `vendoraf-k3` (vendoraf-coding)" in result
     assert "**Context:** 79,455 / 1,048,576 (8%)" in result
     assert "80,000" not in result
     default_runtime.assert_not_called()
     kwargs = lookup.call_args.kwargs
     assert (kwargs["base_url"], kwargs["api_key"], kwargs["provider"]) == (
-        override["base_url"], override["api_key"], "kimi-coding")
+        override["base_url"], override["api_key"], "vendoraf-coding")
     assert kwargs["config_context_length"] is None
 
 
@@ -361,7 +361,7 @@ async def test_status_command_keeps_occupancy_only_for_unknown_model_window():
     assert f"{DEFAULT_FALLBACK_CONTEXT:,}" not in result
 
     runner = _runner_with_session_override(
-        {"model": "grok-4", "provider": "xai", "base_url": ""}, last_prompt_tokens=4_321)
+        {"model": "vendore-4", "provider": "vendorf", "base_url": ""}, last_prompt_tokens=4_321)
     with patch("gateway.run._load_gateway_config", return_value={}), patch(
         "agent.model_metadata.get_model_context_length", return_value=DEFAULT_FALLBACK_CONTEXT
     ):
@@ -425,7 +425,7 @@ async def test_agents_command_reports_active_agents_and_processes(monkeypatch):
     runner = _make_runner(session_entry)
     running_agent = SimpleNamespace(
         session_id="sess-running",
-        model="openrouter/test-model",
+        model="vendorc/test-model",
         interrupt=MagicMock(),
         get_activity_summary=lambda: {"seconds_since_activity": 0},
     )
@@ -695,7 +695,7 @@ async def test_profile_command_reports_source_stamped_profile(monkeypatch, tmp_p
 @pytest.mark.asyncio
 async def test_context_command_keeps_configured_window_without_resident_agent():
     """The no-agent fallback must not replace a custom-provider context pin."""
-    model = "unsloth/Qwen3.8-27B-GGUF:Q8_0"
+    model = "unsloth/Vendorag3.8-27B-GGUF:Q8_0"
     session_entry = SessionEntry(
         session_key=build_session_key(_make_source()),
         session_id="sess-context-pin",
@@ -711,19 +711,19 @@ async def test_context_command_keeps_configured_window_without_resident_agent():
     config = {
         "model": {
             "default": model,
-            "provider": "custom-local-qwen",
+            "provider": "custom-local-vendorag",
             "context_length": 262_144,
         },
         "custom_providers": [
             {
-                "name": "custom-local-qwen",
+                "name": "custom-local-vendorag",
                 "base_url": "http://127.0.0.1:8080/v1",
                 "models": {},
             }
         ],
     }
     runtime = {
-        "provider": "custom-local-qwen",
+        "provider": "custom-local-vendorag",
         "base_url": "http://127.0.0.1:8080/v1",
         "api_key": "",
     }

@@ -8,12 +8,12 @@ reasons. Several provider/model combinations reject ``temperature`` with a
 
   * OpenAI Responses (gpt-5/o-series reasoning models)
   * Copilot Responses (reasoning models)
-  * OpenRouter reasoning models (gpt-5.5, some anthropic via OAI-compat)
-  * Anthropic Opus 4.7+ via OpenAI-compat endpoints
-  * Kimi/Moonshot (server-managed)
+  * Vendorc reasoning models (gpt-5.5, some vendora via OAI-compat)
+  * Vendora Opus 4.7+ via OpenAI-compat endpoints
+  * Vendoraf/Vendorae (server-managed)
 
-``_fixed_temperature_for_model`` catches Kimi up front, and
-``build_chat_completion_kwargs`` drops temperature for Anthropic Opus 4.7+,
+``_fixed_temperature_for_model`` catches Vendoraf up front, and
+``build_chat_completion_kwargs`` drops temperature for Vendora Opus 4.7+,
 but the same backend can accept ``temperature`` for some models and reject
 it for others (for example gpt-5.4 accepts but gpt-5.5 rejects on the same
 endpoint). An allow/deny-list is not maintainable across providers.
@@ -56,17 +56,17 @@ def test_openai_default_only_families_omit_temperature_up_front(model):
         assert _build_call_kwargs("openai-api", accepts, [], temperature=0.1)["temperature"] == 0.1
 
 
-@pytest.mark.parametrize("model", ["gemini-3.6-flash", "google/gemini-3.7-flash", "gemini-3.8-flash", "gemini-4.0-flash", "gemini-4-argon", "google/gemini-4-argon"])
-def test_gemini_36_plus_omits_temperature_up_front(model):
-    """Gemini 3.6+ deprecated the sampling controls (temperature/top_p/top_k); omit temperature up
-    front instead of sending a dead (or, on some surfaces, rejected) parameter. Older Gemini
+@pytest.mark.parametrize("model", ["vendord-3.6-flash", "google/vendord-3.7-flash", "vendord-3.8-flash", "vendord-4.0-flash", "vendord-4-argon", "google/vendord-4-argon"])
+def test_vendord_36_plus_omits_temperature_up_front(model):
+    """Vendord 3.6+ deprecated the sampling controls (temperature/top_p/top_k); omit temperature up
+    front instead of sending a dead (or, on some surfaces, rejected) parameter. Older Vendord
     families (2.x, 3.0-3.5) keep the caller's value."""
     assert _fixed_temperature_for_model(model) is OMIT_TEMPERATURE
-    kwargs = _build_call_kwargs("gemini", model, [{"role": "user", "content": "hi"}], temperature=0.3)
+    kwargs = _build_call_kwargs("vendord", model, [{"role": "user", "content": "hi"}], temperature=0.3)
     assert "temperature" not in kwargs
-    for keeps in ("gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3-pro", "gemini-3.1-pro"):
+    for keeps in ("vendord-2.5-flash", "vendord-3.5-flash-lite", "vendord-3-pro", "vendord-3.1-pro"):
         assert _fixed_temperature_for_model(keeps) is None
-        assert _build_call_kwargs("gemini", keeps, [], temperature=0.3)["temperature"] == 0.3
+        assert _build_call_kwargs("vendord", keeps, [], temperature=0.3)["temperature"] == 0.3
 
 
 def test_route_that_rejected_temperature_omits_it_next_call():
@@ -120,10 +120,10 @@ class TestIsUnsupportedTemperatureError:
         "Error code: 400 - {'error': {'message': \"Unsupported parameter: 'temperature'\"}}",
         # Copilot / OpenAI error-code form
         "Error code: 400 - {'error': {'code': 'unsupported_parameter', 'param': 'temperature'}}",
-        # OpenRouter-style
+        # Vendorc-style
         "Provider returned error: temperature is not supported for this model",
         "this model does not support temperature",
-        # Anthropic-style via OAI-compat
+        # Vendora-style via OAI-compat
         "temperature: unknown parameter",
         # Some gateways
         "unrecognized request argument supplied: temperature",
@@ -170,7 +170,7 @@ class TestCallLlmUnsupportedTemperatureRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "relay-model-x", None, None, None)),
+                  return_value=("vendorac", "relay-model-x", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "relay-model-x")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -208,7 +208,7 @@ class TestCallLlmUnsupportedTemperatureRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "relay-model-x", None, None, None)),
+                  return_value=("vendorac", "relay-model-x", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "relay-model-x")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -238,7 +238,7 @@ class TestCallLlmUnsupportedTemperatureRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "relay-model-x", None, None, None)),
+                  return_value=("vendorac", "relay-model-x", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "relay-model-x")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -270,7 +270,7 @@ class TestAsyncCallLlmUnsupportedTemperatureRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "relay-model-x", None, None, None)),
+                  return_value=("vendorac", "relay-model-x", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "relay-model-x")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -305,7 +305,7 @@ class TestAsyncCallLlmUnsupportedTemperatureRetry:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "relay-model-x", None, None, None)),
+                  return_value=("vendorac", "relay-model-x", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "relay-model-x")),
             patch("agent.auxiliary_client._validate_llm_response",

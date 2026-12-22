@@ -70,9 +70,9 @@ def _model_routes(conn):
 def test_classic_cli_model_switch_reaches_the_gateway_session(monkeypatch):
     import cli as cli_mod
     from tests.hermes_cli.test_cli_model_once import _StubCLI
-    conn = RecordingConnection({"model": "old/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "old/model", "provider": "vendorc"})
     stub = _StubCLI()
-    stub.agent = _agent(conn, model="old/model", provider="openrouter")
+    stub.agent = _agent(conn, model="old/model", provider="vendorc")
     stub._snapshot_model_runtime = cli_mod.HermesCLI._snapshot_model_runtime.__get__(stub)
     stub._session_db = None
     stub.session_id = "s"
@@ -82,15 +82,15 @@ def test_classic_cli_model_switch_reaches_the_gateway_session(monkeypatch):
         user_providers=None, custom_providers=None,
         with_overrides=lambda **_: SimpleNamespace(user_providers=None, custom_providers=None)))
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **_: ModelSwitchResult(
-        success=True, new_model="claude-sonnet-4.6", target_provider="anthropic", api_key="sk-ant",
-        base_url="https://api.anthropic.com", api_mode="anthropic_messages", provider_label="Anthropic"))
+        success=True, new_model="vendorb-sonnet-4.6", target_provider="vendora", api_key="sk-ant",
+        base_url="https://api.vendora.com", api_mode="vendora_messages", provider_label="Vendora"))
     monkeypatch.setattr("hermes_cli.model_switch.resolve_display_context_length", lambda *a, **k: None)
 
-    cli_mod.HermesCLI._handle_model_switch(stub, "/model claude-sonnet-4.6 --provider anthropic")
+    cli_mod.HermesCLI._handle_model_switch(stub, "/model vendorb-sonnet-4.6 --provider vendora")
 
     failed = [line for line in printed if "fail" in line.lower()]
     assert not failed, ("/model printed a failure", failed)
-    assert stub.model == "claude-sonnet-4.6", stub.model
+    assert stub.model == "vendorb-sonnet-4.6", stub.model
     stub.agent.run_conversation("next turn")
     mutates, overrides = _model_routes(conn)
     assert mutates or overrides, ("the next turn runs the old model: nothing reached the gateway", conn.calls)
@@ -98,7 +98,7 @@ def test_classic_cli_model_switch_reaches_the_gateway_session(monkeypatch):
 
 def test_classic_cli_moa_turn_runs_on_the_moa_route():
     """``/moa <prompt>`` retires the agent; the next turn builds one on the MoA preset."""
-    conn = RecordingConnection({"model": "session/model", "provider": "openrouter"})
+    conn = RecordingConnection({"model": "session/model", "provider": "vendorc"})
     agent = _agent(conn, model="moa-default", provider="moa", base_url="moa://local", api_mode="chat_completions")
     result = agent.run_conversation("one prompt through MoA")
     assert not result.get("failed"), result

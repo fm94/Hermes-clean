@@ -59,7 +59,7 @@ def test_inherit_copies_raw_route_without_validation(launch, monkeypatch, valida
         "default": "${SEED_MODEL}",
         "base_url": "${SEED_URL}",
         "api_key": "${SEED_TOKEN}",
-        "api_mode": "anthropic_messages",
+        "api_mode": "vendora_messages",
         "context_length": 12345,
         "custom_model": {"extra_body": {"opaque": True}},
     }
@@ -79,9 +79,9 @@ def test_inherit_copies_raw_route_without_validation(launch, monkeypatch, valida
         expected[schema] = [endpoint]
         destination["providers"]["stale"] = {"name": "Lab", "base_url": "http://stale.invalid/v1"}
     elif schema == "builtin":
-        model["provider"] = "openrouter"
-        raw["providers"] = {"openrouter": {"request_timeout_seconds": 150}, "neighbor": retained}
-        expected["providers"] = {"openrouter": raw["providers"]["openrouter"], "retained": retained}
+        model["provider"] = "vendorc"
+        raw["providers"] = {"vendorc": {"request_timeout_seconds": 150}, "neighbor": retained}
+        expected["providers"] = {"vendorc": raw["providers"]["vendorc"], "retained": retained}
     config.atomic_config_write(source / "config.yaml", raw)
     target = launch / "profiles" / "target"
     target.mkdir()
@@ -192,10 +192,10 @@ def test_inherit_destination_legacy_route(launch, validation, layout):
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     config.atomic_config_write(launch / "config.yaml", {
-        "model": {"provider": "openrouter", "default": "source-model"}})
+        "model": {"provider": "vendorc", "default": "source-model"}})
     target = launch / "profiles" / "target"
     target.mkdir(parents=True)
-    (target / ".env").write_text("OPENROUTER_API_KEY=synthetic-destination\n")
+    (target / ".env").write_text("VENDORC_API_KEY=synthetic-destination\n")
     model: dict[str, Any] = {"temperature": 0.3}
     destination: dict[str, Any] = {"model": model, "context_length": 9999,
                    "base_url": "http://stale.invalid/v1", "tts": {"provider": "edge"}}
@@ -217,7 +217,7 @@ def test_inherit_destination_legacy_route(launch, validation, layout):
             effective = load_user_config_effective()
             assert not effective["model"].get("context_length")
             runtime = resolve_runtime_provider(requested=effective["model"]["provider"])
-            assert runtime["base_url"] == "https://openrouter.ai/api/v1"
+            assert runtime["base_url"] == "https://vendorc.ai/api/v1"
             assert runtime["api_key"] == "synthetic-destination"
     validation[0].assert_not_called()
     validation[1].assert_not_called()
@@ -389,12 +389,12 @@ def test_inherit_leaves_endpoint_bound_keys_behind(launch, monkeypatch, validati
 
 def test_inherit_normalizes_the_model_for_its_provider(launch, validation):
     config.atomic_config_write(launch / "config.yaml", {
-        "model": {"provider": "openrouter", "default": "claude-sonnet-4.6"}})
+        "model": {"provider": "vendorc", "default": "vendorb-sonnet-4.6"}})
     target = launch / "profiles" / "target"
     target.mkdir(parents=True)
     assert inherit_launch_model(target)
     model = config.read_user_config_raw(target / "config.yaml")["model"]
-    assert (model["provider"], model["default"]) == ("openrouter", "anthropic/claude-sonnet-4.6")
+    assert (model["provider"], model["default"]) == ("vendorc", "vendora/vendorb-sonnet-4.6")
     validation[0].assert_not_called()
     validation[1].assert_not_called()
 

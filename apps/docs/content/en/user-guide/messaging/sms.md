@@ -81,8 +81,8 @@ If you're running Hermes locally, use a tunnel to expose the webhook:
 # Using cloudflared
 cloudflared tunnel --url http://localhost:8080
 
-# Using ngrok
-ngrok http 8080
+# Using nvendore
+nvendore http 8080
 ```
 
 Set the resulting public URL as your Twilio webhook.

@@ -12,108 +12,108 @@ Hermes reads environment variables from the process environment and, for user-ma
 
 | Variable | Description |
 |----------|-------------|
-| `OPENROUTER_API_KEY` | OpenRouter API key (recommended for flexibility) |
-| `OPENROUTER_BASE_URL` | Override the OpenRouter-compatible base URL |
-| `FIREWORKS_API_KEY` | Fireworks AI API key ([app.fireworks.ai](https://app.fireworks.ai/settings/users/api-keys)). Configure endpoint overrides with `model.base_url` in `config.yaml`. |
-| `HERMES_OPENROUTER_CACHE` | Enable OpenRouter response caching (`1`/`true`/`yes`/`on`). Overrides `openrouter.response_cache` in config.yaml. See [Response Caching](https://openrouter.ai/docs/guides/features/response-caching). |
-| `HERMES_OPENROUTER_CACHE_TTL` | Cache TTL in seconds (1-86400). Overrides `openrouter.response_cache_ttl` in config.yaml. |
+| `VENDORC_API_KEY` | Vendorc API key (recommended for flexibility) |
+| `VENDORC_BASE_URL` | Override the Vendorc-compatible base URL |
+| `VENDORK_API_KEY` | Vendork AI API key ([app.vendork.ai](https://app.vendork.ai/settings/users/api-keys)). Configure endpoint overrides with `model.base_url` in `config.yaml`. |
+| `HERMES_VENDORC_CACHE` | Enable Vendorc response caching (`1`/`true`/`yes`/`on`). Overrides `vendorc.response_cache` in config.yaml. See [Response Caching](https://vendorc.ai/docs/guides/features/response-caching). |
+| `HERMES_VENDORC_CACHE_TTL` | Cache TTL in seconds (1-86400). Overrides `vendorc.response_cache_ttl` in config.yaml. |
 | `NOUS_BASE_URL` | Override Nous Portal base URL (rarely needed; development/testing only) |
 | `NOUS_INFERENCE_BASE_URL` | Override Nous inference endpoint directly |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway API key ([ai-gateway.vercel.sh](https://ai-gateway.vercel.sh)) |
 | `AI_GATEWAY_BASE_URL` | Override AI Gateway base URL (default: `https://ai-gateway.vercel.sh/v1`) |
-| `OPENAI_API_KEY` | OpenAI API key (`openai-api` provider), or the key for a custom OpenAI-compatible endpoint when `OPENAI_BASE_URL` is set; bound that way, it is sent only to that URL's exact origin (scheme, host and port), never to another port or to `http://` on the same host. Counts as an OpenRouter key only when it starts with `sk-or-`; put OpenRouter keys in `OPENROUTER_API_KEY` |
+| `OPENAI_API_KEY` | OpenAI API key (`openai-api` provider), or the key for a custom OpenAI-compatible endpoint when `OPENAI_BASE_URL` is set; bound that way, it is sent only to that URL's exact origin (scheme, host and port), never to another port or to `http://` on the same host. Counts as an Vendorc key only when it starts with `sk-or-`; put Vendorc keys in `VENDORC_API_KEY` |
 | `OPENAI_BASE_URL` | Base URL for custom endpoint (VLLM, SGLang, etc.) |
-| `HERMES_CODEX_BASE_URL` | Route the `openai-codex` (ChatGPT subscription) provider through a proxy instead of the default Codex backend. Applies everywhere the credential is used: pool resolution, auxiliary/raw clients, and 401/429 credential rotation. `model.base_url` under `model.provider: openai-codex` is the secondary override when this is unset; a `model.base_url` that is another provider's endpoint (for example the installer's `https://openrouter.ai/api/v1` kept after switching to Codex) is ignored with a warning and the default Codex backend is used. |
-| `LM_API_KEY` | API key for LM Studio (`lmstudio` provider). Often a placeholder for local servers |
-| `LM_BASE_URL` | LM Studio base URL (default: `http://localhost:1234/v1`) |
+| `HERMES_CODEX_BASE_URL` | Route the `vendorac` (ChatGPT subscription) provider through a proxy instead of the default Codex backend. Applies everywhere the credential is used: pool resolution, auxiliary/raw clients, and 401/429 credential rotation. `model.base_url` under `model.provider: vendorac` is the secondary override when this is unset; a `model.base_url` that is another provider's endpoint (for example the installer's `https://vendorc.ai/api/v1` kept after switching to Codex) is ignored with a warning and the default Codex backend is used. |
+| `LM_API_KEY` | API key for Vendory (`vendory` provider). Often a placeholder for local servers |
+| `LM_BASE_URL` | Vendory base URL (default: `http://localhost:1234/v1`) |
 | `GH_TOKEN` | GitHub token (also used by the `gh` CLI); honoured wherever Hermes reads `GITHUB_TOKEN` |
 | `GITHUB_TOKEN` | GitHub token for GitHub API access (Skills Hub, git credentials, update checks; see the Skills Hub row below) |
-| `GLM_API_KEY` | z.ai / ZhipuAI GLM API key ([z.ai](https://z.ai)) |
-| `ZAI_API_KEY` | Alias for `GLM_API_KEY` |
-| `Z_AI_API_KEY` | Alias for `GLM_API_KEY` |
-| `GLM_BASE_URL` | Override z.ai base URL (default: `https://api.z.ai/api/paas/v4`) |
-| `KIMI_API_KEY` | Kimi / Moonshot AI API key ([moonshot.ai](https://platform.moonshot.ai)) |
-| `KIMI_CODING_API_KEY` | Alias key for the `kimi-coding` provider (accepted alongside `KIMI_API_KEY`) |
-| `KIMI_BASE_URL` | Override Kimi base URL (default: `https://api.moonshot.ai/v1`) |
-| `KIMI_CN_API_KEY` | Kimi / Moonshot China API key ([moonshot.cn](https://platform.moonshot.cn)) |
-| `ARCEEAI_API_KEY` | Arcee AI API key ([chat.arcee.ai](https://chat.arcee.ai/)) |
-| `ARCEE_BASE_URL` | Override Arcee base URL (default: `https://api.arcee.ai/api/v1`) |
+| `VENDORAJ_API_KEY` | z.ai / VendoraiAI VENDORAJ API key ([z.ai](https://z.ai)) |
+| `VENDORBL_API_KEY` | Alias for `VENDORAJ_API_KEY` |
+| `Z_AI_API_KEY` | Alias for `VENDORAJ_API_KEY` |
+| `VENDORAJ_BASE_URL` | Override z.ai base URL (default: `https://api.z.ai/api/paas/v4`) |
+| `VENDORAF_API_KEY` | Vendoraf / Vendorae AI API key ([vendorae.ai](https://platform.vendorae.ai)) |
+| `VENDORAF_CODING_API_KEY` | Alias key for the `vendoraf-coding` provider (accepted alongside `VENDORAF_API_KEY`) |
+| `VENDORAF_BASE_URL` | Override Vendoraf base URL (default: `https://api.vendorae.ai/v1`) |
+| `VENDORAF_CN_API_KEY` | Vendoraf / Vendorae China API key ([vendorae.cn](https://platform.vendorae.cn)) |
+| `VENDORBMAI_API_KEY` | Vendorbm AI API key ([chat.vendorbm.ai](https://chat.vendorbm.ai/)) |
+| `VENDORBM_BASE_URL` | Override Vendorbm base URL (default: `https://api.vendorbm.ai/api/v1`) |
 | `GMI_API_KEY` | GMI Cloud API key ([gmicloud.ai](https://www.gmicloud.ai/)) |
 | `GMI_BASE_URL` | Override GMI Cloud base URL (default: `https://api.gmi-serving.com/v1`) |
 | `ACTUAL_API_KEY` | Actual Computer inference key (`ac_...`, [actual.inc/user/keys](https://actual.inc/user/keys)). Not needed for the local daemon. |
 | `ACTUAL_BASE_URL` | Legacy fallback for the Actual base URL. Configure `model.provider: actual` and `model.base_url` in `config.yaml` instead; the YAML URL takes precedence. Defaults to `https://api.actual.inc/v1`. |
-| `MINIMAX_API_KEY` | MiniMax API key — global endpoint ([minimax.io](https://www.minimax.io)). **Not used by `minimax-oauth`** (OAuth path uses browser login instead). |
-| `MINIMAX_BASE_URL` | Override MiniMax base URL (default: `https://api.minimax.io/anthropic` — Hermes uses MiniMax's Anthropic Messages-compatible endpoint). **Not used by `minimax-oauth`**. |
-| `MINIMAX_CN_API_KEY` | MiniMax API key — China endpoint ([minimaxi.com](https://www.minimaxi.com)). **Not used by `minimax-oauth`** (OAuth path uses browser login instead). |
-| `MINIMAX_CN_BASE_URL` | Override MiniMax China base URL (default: `https://api.minimaxi.com/anthropic`). **Not used by `minimax-oauth`**. |
-| `KILOCODE_API_KEY` | Kilo Code API key ([kilo.ai](https://kilo.ai)) |
-| `KILOCODE_BASE_URL` | Override Kilo Code base URL (default: `https://api.kilo.ai/api/gateway`) |
-| `XIAOMI_API_KEY` | Xiaomi MiMo API key ([platform.xiaomimimo.com](https://platform.xiaomimimo.com)) |
-| `XIAOMI_BASE_URL` | Override Xiaomi MiMo base URL (default: `https://api.xiaomimimo.com/v1`) |
-| `UPSTAGE_API_KEY` | Upstage API key for Solar models ([console.upstage.ai](https://console.upstage.ai/api-keys)) |
-| `UPSTAGE_BASE_URL` | Override Upstage base URL (default: `https://api.upstage.ai/v1`) |
-| `TOKENHUB_API_KEY` | Tencent TokenHub API key ([tokenhub.tencentmaas.com](https://tokenhub.tencentmaas.com)) |
-| `TOKENHUB_BASE_URL` | Override Tencent TokenHub base URL (default: `https://tokenhub.tencentmaas.com/v1`) |
-| `TOKENPLAN_API_KEY` | Tencent TokenPlan API key (LKEAP; Anthropic Messages endpoint) |
-| `TOKENPLAN_BASE_URL` | Override Tencent TokenPlan base URL (default: `https://api.lkeap.cloud.tencent.com/plan/anthropic`) |
-| `AZURE_FOUNDRY_API_KEY` | Microsoft Foundry / Azure OpenAI API key ([ai.azure.com](https://ai.azure.com/)). Not needed when `model.auth_mode: entra_id` |
-| `AZURE_FOUNDRY_BASE_URL` | Microsoft Foundry endpoint URL (e.g. `https://<resource>.openai.azure.com/openai/v1` for OpenAI-style, or `https://<resource>.services.ai.azure.com/anthropic` for Anthropic-style) |
-| `AZURE_ANTHROPIC_KEY` | Azure Anthropic API key for `provider: anthropic` + `base_url` pointing at a Microsoft Foundry Claude deployment (alternative to `ANTHROPIC_API_KEY` when both Anthropic and Azure Anthropic are configured) |
-| `AZURE_TENANT_ID` | Entra ID tenant ID (service-principal flows; honored by `azure-identity` when `model.auth_mode: entra_id`) |
-| `AZURE_CLIENT_ID` | Entra ID client ID (service principal, workload identity, or user-assigned managed identity) |
-| `AZURE_CLIENT_SECRET` | Service principal secret used by `EnvironmentCredential` |
-| `AZURE_CLIENT_CERTIFICATE_PATH` | Service principal certificate (alternative to `AZURE_CLIENT_SECRET`) |
-| `AZURE_FEDERATED_TOKEN_FILE` | Federated token file path for AKS Workload Identity / OIDC flows |
-| `AZURE_AUTHORITY_HOST` | Sovereign-cloud authority override (e.g. `https://login.microsoftonline.us` for Azure Government). See [Azure Foundry guide](../guides/azure-foundry.md#sovereign-clouds-government-china) |
+| `VENDORAK_API_KEY` | Vendorak API key — global endpoint ([vendorak.io](https://www.vendorak.io)). **Not used by `vendorak-oauth`** (OAuth path uses browser login instead). |
+| `VENDORAK_BASE_URL` | Override Vendorak base URL (default: `https://api.vendorak.io/vendora` — Hermes uses Vendorak's Vendora Messages-compatible endpoint). **Not used by `vendorak-oauth`**. |
+| `VENDORAK_CN_API_KEY` | Vendorak API key — China endpoint ([vendoraki.com](https://www.vendoraki.com)). **Not used by `vendorak-oauth`** (OAuth path uses browser login instead). |
+| `VENDORAK_CN_BASE_URL` | Override Vendorak China base URL (default: `https://api.vendoraki.com/vendora`). **Not used by `vendorak-oauth`**. |
+| `VENDORU_API_KEY` | Kilo Code API key ([kilo.ai](https://kilo.ai)) |
+| `VENDORU_BASE_URL` | Override Kilo Code base URL (default: `https://api.kilo.ai/api/gateway`) |
+| `VENDORAX_API_KEY` | Vendorax Vendoram API key ([platform.vendoraxvendoram.com](https://platform.vendoraxvendoram.com)) |
+| `VENDORAX_BASE_URL` | Override Vendorax Vendoram base URL (default: `https://api.vendoraxvendoram.com/v1`) |
+| `VENDORT_API_KEY` | Vendort API key for Solar models ([console.vendort.ai](https://console.vendort.ai/api-keys)) |
+| `VENDORT_BASE_URL` | Override Vendort base URL (default: `https://api.vendort.ai/v1`) |
+| `TOKENHUB_API_KEY` | Vendoraq TokenHub API key ([tokenhub.vendoraqmaas.com](https://tokenhub.vendoraqmaas.com)) |
+| `TOKENHUB_BASE_URL` | Override Vendoraq TokenHub base URL (default: `https://tokenhub.vendoraqmaas.com/v1`) |
+| `TOKENPLAN_API_KEY` | Vendoraq TokenPlan API key (LKEAP; Vendora Messages endpoint) |
+| `TOKENPLAN_BASE_URL` | Override Vendoraq TokenPlan base URL (default: `https://api.lkeap.cloud.vendoraq.com/plan/vendora`) |
+| `VENDORP_FOUNDRY_API_KEY` | Microsoft Foundry / Vendorp OpenAI API key ([ai.vendorp.com](https://ai.vendorp.com/)). Not needed when `model.auth_mode: entra_id` |
+| `VENDORP_FOUNDRY_BASE_URL` | Microsoft Foundry endpoint URL (e.g. `https://<resource>.openai.vendorp.com/openai/v1` for OpenAI-style, or `https://<resource>.services.ai.vendorp.com/vendora` for Vendora-style) |
+| `VENDORP_VENDORA_KEY` | Vendorp Vendora API key for `provider: vendora` + `base_url` pointing at a Microsoft Foundry Vendorb deployment (alternative to `VENDORA_API_KEY` when both Vendora and Vendorp Vendora are configured) |
+| `VENDORP_TENANT_ID` | Entra ID tenant ID (service-principal flows; honored by `vendorp-identity` when `model.auth_mode: entra_id`) |
+| `VENDORP_CLIENT_ID` | Entra ID client ID (service principal, workload identity, or user-assigned managed identity) |
+| `VENDORP_CLIENT_SECRET` | Service principal secret used by `EnvironmentCredential` |
+| `VENDORP_CLIENT_CERTIFICATE_PATH` | Service principal certificate (alternative to `VENDORP_CLIENT_SECRET`) |
+| `VENDORP_FEDERATED_TOKEN_FILE` | Federated token file path for AKS Workload Identity / OIDC flows |
+| `VENDORP_AUTHORITY_HOST` | Sovereign-cloud authority override (e.g. `https://login.microsoftonline.us` for Vendorp Government). See [Vendorp Foundry guide](../guides/vendorp-foundry.md#sovereign-clouds-government-china) |
 | `IDENTITY_ENDPOINT` / `MSI_ENDPOINT` | Managed Identity endpoint for App Service, Functions, and Container Apps; VMs usually use IMDS instead and do not set these |
-| `HF_TOKEN` | Hugging Face token for Inference Providers ([huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)) |
-| `HF_BASE_URL` | Override Hugging Face base URL (default: `https://router.huggingface.co/v1`) |
+| `HF_TOKEN` | Vendorm token for Inference Providers ([vendorm.co/settings/tokens](https://vendorm.co/settings/tokens)) |
+| `HF_BASE_URL` | Override Vendorm base URL (default: `https://router.vendorm.co/v1`) |
 | `GOOGLE_API_KEY` | Google AI Studio API key ([aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)) |
-| `GEMINI_API_KEY` | Alias for `GOOGLE_API_KEY` |
-| `GEMINI_BASE_URL` | Override Google AI Studio base URL |
-| `VERTEX_CREDENTIALS_PATH` | Path to a Google Cloud service account JSON for Vertex AI (Gemini). Vertex uses OAuth2, not a static API key. Falls back to `GOOGLE_APPLICATION_CREDENTIALS`, then to ADC (`gcloud auth application-default login`). Set project/region under `vertex:` in `config.yaml` |
-| `ANTHROPIC_API_KEY` | Anthropic Console API key ([console.anthropic.com](https://console.anthropic.com/)) |
-| `ANTHROPIC_BASE_URL` | Override the Anthropic API base URL |
-| `ANTHROPIC_TOKEN` | Manual or legacy Anthropic OAuth/setup-token override |
-| `DASHSCOPE_API_KEY` | Qwen Cloud (Alibaba DashScope) API key for Qwen models ([modelstudio.console.alibabacloud.com](https://modelstudio.console.alibabacloud.com/)) |
-| `DASHSCOPE_BASE_URL` | Custom DashScope base URL (default: `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`; use `https://dashscope.aliyuncs.com/compatible-mode/v1` for mainland-China region) |
-| `DASHSCOPE_CN_BASE_URL` | Override the `alibaba-cn` mainland-China DashScope base URL |
-| `ALIBABA_CODING_PLAN_API_KEY` | Qwen Coding Plan API key (`alibaba-coding-plan`; also a fallback for `alibaba-coding-plan-cn`) |
-| `ALIBABA_CODING_PLAN_CN_API_KEY` | Qwen Coding Plan API key for the mainland-China `alibaba-coding-plan-cn` provider (checked before the shared key, so only the CN row lights up) |
-| `ALIBABA_CODING_PLAN_BASE_URL` | Override the Qwen Coding Plan base URL (international) |
-| `ALIBABA_CODING_PLAN_CN_BASE_URL` | Override the Qwen Coding Plan base URL (mainland China) |
-| `ALIBABA_TOKEN_PLAN_API_KEY` | Alibaba Model Studio Token Plan API key (`alibaba-token-plan`; also a fallback for `alibaba-token-plan-cn`) |
-| `ALIBABA_TOKEN_PLAN_CN_API_KEY` | Token Plan API key for the mainland-China `alibaba-token-plan-cn` provider (checked before the shared key) |
-| `ALIBABA_TOKEN_PLAN_BASE_URL` | Override the Token Plan base URL (international) |
-| `ALIBABA_TOKEN_PLAN_CN_BASE_URL` | Override the Token Plan base URL (mainland China) |
-| `DEEPSEEK_API_KEY` | DeepSeek API key for direct DeepSeek access ([platform.deepseek.com](https://platform.deepseek.com/api_keys)) |
-| `DEEPSEEK_BASE_URL` | Custom DeepSeek API base URL |
-| `DEEPINFRA_API_KEY` | DeepInfra API key ([deepinfra.com](https://deepinfra.com/dash/api_keys)) |
-| `DEEPINFRA_BASE_URL` | DeepInfra base URL override |
-| `NOVITA_API_KEY` | NovitaAI API key — AI-native cloud for Model API, Agent Sandbox, and GPU Cloud ([novita.ai/settings/key-management](https://novita.ai/settings/key-management)) |
-| `NOVITA_BASE_URL` | Override NovitaAI base URL (default: `https://api.novita.ai/openai/v1`) |
+| `VENDORD_API_KEY` | Alias for `GOOGLE_API_KEY` |
+| `VENDORD_BASE_URL` | Override Google AI Studio base URL |
+| `VENDORO_CREDENTIALS_PATH` | Path to a Google Cloud service account JSON for Vendoro AI (Vendord). Vendoro uses OAuth2, not a static API key. Falls back to `GOOGLE_APPLICATION_CREDENTIALS`, then to ADC (`gcloud auth application-default login`). Set project/region under `vendoro:` in `config.yaml` |
+| `VENDORA_API_KEY` | Vendora Console API key ([console.vendora.com](https://console.vendora.com/)) |
+| `VENDORA_BASE_URL` | Override the Vendora API base URL |
+| `VENDORA_TOKEN` | Manual or legacy Vendora OAuth/setup-token override |
+| `VENDORAH_API_KEY` | Vendorag Cloud (Vendorap Vendorah) API key for Vendorag models ([modelstudio.console.vendorapcloud.com](https://modelstudio.console.vendorapcloud.com/)) |
+| `VENDORAH_BASE_URL` | Custom Vendorah base URL (default: `https://vendorah-intl.vendoravcs.com/compatible-mode/v1`; use `https://vendorah.vendoravcs.com/compatible-mode/v1` for mainland-China region) |
+| `VENDORAH_CN_BASE_URL` | Override the `vendorap-cn` mainland-China Vendorah base URL |
+| `VENDORAP_CODING_PLAN_API_KEY` | Vendorag Coding Plan API key (`vendorap-coding-plan`; also a fallback for `vendorap-coding-plan-cn`) |
+| `VENDORAP_CODING_PLAN_CN_API_KEY` | Vendorag Coding Plan API key for the mainland-China `vendorap-coding-plan-cn` provider (checked before the shared key, so only the CN row lights up) |
+| `VENDORAP_CODING_PLAN_BASE_URL` | Override the Vendorag Coding Plan base URL (international) |
+| `VENDORAP_CODING_PLAN_CN_BASE_URL` | Override the Vendorag Coding Plan base URL (mainland China) |
+| `VENDORAP_TOKEN_PLAN_API_KEY` | Vendorap Model Studio Token Plan API key (`vendorap-token-plan`; also a fallback for `vendorap-token-plan-cn`) |
+| `VENDORAP_TOKEN_PLAN_CN_API_KEY` | Token Plan API key for the mainland-China `vendorap-token-plan-cn` provider (checked before the shared key) |
+| `VENDORAP_TOKEN_PLAN_BASE_URL` | Override the Token Plan base URL (international) |
+| `VENDORAP_TOKEN_PLAN_CN_BASE_URL` | Override the Token Plan base URL (mainland China) |
+| `VENDORAD_API_KEY` | Vendorad API key for direct Vendorad access ([platform.vendorad.com](https://platform.vendorad.com/api_keys)) |
+| `VENDORAD_BASE_URL` | Custom Vendorad API base URL |
+| `VENDORL_API_KEY` | Vendorl API key ([vendorl.com](https://vendorl.com/dash/api_keys)) |
+| `VENDORL_BASE_URL` | Vendorl base URL override |
+| `VENDORR_API_KEY` | VendorrAI API key — AI-native cloud for Model API, Agent Sandbox, and GPU Cloud ([vendorr.ai/settings/key-management](https://vendorr.ai/settings/key-management)) |
+| `VENDORR_BASE_URL` | Override VendorrAI base URL (default: `https://api.vendorr.ai/openai/v1`) |
 | `RAMP_ROUTER_API_KEY` | Ramp Router API key ([app.router.com/keys](https://app.router.com/keys)); alias `ROUTER_API_KEY` also accepted |
 | `RAMP_ROUTER_BASE_URL` | Override Ramp Router base URL (default: `https://api.router.com/v1`) |
-| `NEBIUS_API_KEY` | Nebius Token Factory API key ([tokenfactory.nebius.com](https://tokenfactory.nebius.com/)); `NEBIUS_TOKEN_FACTORY_API_KEY` also accepted |
-| `NEBIUS_BASE_URL` | Override Nebius Token Factory base URL (default: `https://api.tokenfactory.nebius.com/v1`) |
-| `NVIDIA_API_KEY` | NVIDIA NIM API key — Nemotron and open models ([build.nvidia.com](https://build.nvidia.com)) |
-| `NVIDIA_BASE_URL` | Override NVIDIA base URL (default: `https://integrate.api.nvidia.com/v1`; set to `http://localhost:8000/v1` for a local NIM endpoint) |
-| `STEPFUN_API_KEY` | StepFun API key — Step-series models ([platform.stepfun.com](https://platform.stepfun.com)) |
-| `STEPFUN_BASE_URL` | Override StepFun base URL (default: `https://api.stepfun.com/v1`) |
-| `OLLAMA_API_KEY` | Ollama Cloud API key — managed Ollama catalog without local GPU ([ollama.com/settings/keys](https://ollama.com/settings/keys)) |
-| `OLLAMA_BASE_URL` | Override Ollama Cloud base URL (default: `https://ollama.com/v1`) |
-| `XAI_API_KEY` | xAI (Grok) API key for chat + TTS + web search ([console.x.ai](https://console.x.ai/)) |
-| `XAI_BASE_URL` | Override xAI base URL (default: `https://api.x.ai/v1`) |
-| `MISTRAL_API_KEY` | Mistral API key for Voxtral TTS and Voxtral STT ([console.mistral.ai](https://console.mistral.ai)) |
-| `AWS_REGION` | AWS region for Bedrock inference (e.g. `us-east-1`, `eu-central-1`). Read by boto3. |
-| `AWS_PROFILE` | AWS named profile for Bedrock authentication (reads `~/.aws/credentials`). Leave unset to use default boto3 credential chain. |
-| `BEDROCK_BASE_URL` | Override Bedrock runtime base URL (default: `https://bedrock-runtime.us-east-1.amazonaws.com`; usually leave unset and use `AWS_REGION` instead) |
-| `HERMES_QWEN_BASE_URL` | Qwen Portal base URL override (default: `https://portal.qwen.ai/v1`) |
-| `OPENCODE_ZEN_API_KEY` | OpenCode Zen API key — pay-as-you-go access to curated models ([opencode.ai](https://opencode.ai/auth)) |
-| `OPENCODE_ZEN_BASE_URL` | Override OpenCode Zen base URL |
-| `OPENCODE_GO_API_KEY` | OpenCode Go API key — $10/month subscription for open models ([opencode.ai](https://opencode.ai/auth)) |
-| `OPENCODE_GO_BASE_URL` | Override OpenCode Go base URL |
-| `CLAUDE_CODE_OAUTH_TOKEN` | Explicit Claude Code token override if you export one manually |
+| `VENDORS_API_KEY` | Vendors Token Factory API key ([tokenfactory.vendors.com](https://tokenfactory.vendors.com/)); `VENDORS_TOKEN_FACTORY_API_KEY` also accepted |
+| `VENDORS_BASE_URL` | Override Vendors Token Factory base URL (default: `https://api.tokenfactory.vendors.com/v1`) |
+| `VENDORQ_API_KEY` | VENDORQ NIM API key — Nemotron and open models ([build.vendorq.com](https://build.vendorq.com)) |
+| `VENDORQ_BASE_URL` | Override VENDORQ base URL (default: `https://integrate.api.vendorq.com/v1`; set to `http://localhost:8000/v1` for a local NIM endpoint) |
+| `VENDORAL_API_KEY` | Vendoral API key — Step-series models ([platform.vendoral.com](https://platform.vendoral.com)) |
+| `VENDORAL_BASE_URL` | Override Vendoral base URL (default: `https://api.vendoral.com/v1`) |
+| `VENDORX_API_KEY` | Vendorx Cloud API key — managed Vendorx catalog without local GPU ([vendorx.com/settings/keys](https://vendorx.com/settings/keys)) |
+| `VENDORX_BASE_URL` | Override Vendorx Cloud base URL (default: `https://vendorx.com/v1`) |
+| `VENDORF_API_KEY` | vendorf (Vendore) API key for chat + TTS + web search ([console.x.ai](https://console.x.ai/)) |
+| `VENDORF_BASE_URL` | Override vendorf base URL (default: `https://api.x.ai/v1`) |
+| `VENDORG_API_KEY` | Vendorg API key for Voxtral TTS and Voxtral STT ([console.vendorg.ai](https://console.vendorg.ai)) |
+| `AWS_REGION` | AWS region for Vendorn inference (e.g. `us-east-1`, `eu-central-1`). Read by boto3. |
+| `AWS_PROFILE` | AWS named profile for Vendorn authentication (reads `~/.aws/credentials`). Leave unset to use default boto3 credential chain. |
+| `VENDORN_BASE_URL` | Override Vendorn runtime base URL (default: `https://vendorn-runtime.us-east-1.amazonaws.com`; usually leave unset and use `AWS_REGION` instead) |
+| `HERMES_VENDORAG_BASE_URL` | Vendorag Portal base URL override (default: `https://portal.vendorag.ai/v1`) |
+| `VENDORV_ZEN_API_KEY` | Vendorv Zen API key — pay-as-you-go access to curated models ([vendorv.ai](https://vendorv.ai/auth)) |
+| `VENDORV_ZEN_BASE_URL` | Override Vendorv Zen base URL |
+| `VENDORV_GO_API_KEY` | Vendorv Go API key — $10/month subscription for open models ([vendorv.ai](https://vendorv.ai/auth)) |
+| `VENDORV_GO_BASE_URL` | Override Vendorv Go base URL |
+| `VENDORB_CODE_OAUTH_TOKEN` | Explicit Vendorb Code token override if you export one manually |
 | `HERMES_MODEL` | Override model name at process level (used by cron scheduler; prefer `config.yaml` for normal use) |
 | `VOICE_TOOLS_OPENAI_KEY` | Preferred OpenAI key for OpenAI speech-to-text and text-to-speech providers |
 | `HERMES_LOCAL_STT_COMMAND` | Optional local speech-to-text command template. Supports `{input_path}`, `{output_dir}`, `{language}`, and `{model}` placeholders |
@@ -131,7 +131,7 @@ Hermes reads environment variables from the process environment and, for user-ma
 
 ## Provider Auth (OAuth)
 
-For native Anthropic auth, Hermes prefers Claude Code's own credential files when they exist because those credentials can refresh automatically. **OAuth against Anthropic requires a Claude Max plan with purchased extra usage credits** — Hermes routes as Claude Code, which only draws from the Max plan's extra/overage credits, not the base Max allowance, and does not work on Claude Pro. Without Max + extra credits, use an API key instead. Environment variables such as `ANTHROPIC_TOKEN` remain useful as manual overrides, but they are no longer the preferred path for Claude Max login.
+For native Vendora auth, Hermes prefers Vendorb Code's own credential files when they exist because those credentials can refresh automatically. **OAuth against Vendora requires a Vendorb Max plan with purchased extra usage credits** — Hermes routes as Vendorb Code, which only draws from the Max plan's extra/overage credits, not the base Max allowance, and does not work on Vendorb Pro. Without Max + extra credits, use an API key instead. Environment variables such as `VENDORA_TOKEN` remain useful as manual overrides, but they are no longer the preferred path for Vendorb Max login.
 
 | Variable | Description |
 |----------|-------------|
@@ -148,30 +148,30 @@ For native Anthropic auth, Hermes prefers Claude Code's own credential files whe
 | Variable | Description |
 |----------|-------------|
 | `PARALLEL_API_KEY` | AI-native web search ([parallel.ai](https://parallel.ai/)) |
-| `FIRECRAWL_API_KEY` | Web scraping and cloud browser ([firecrawl.dev](https://firecrawl.dev/)) |
-| `FIRECRAWL_API_URL` | Custom Firecrawl API endpoint for self-hosted instances (optional) |
-| `TAVILY_API_KEY` | Optional Tavily API key for higher search/extract limits. After selecting Tavily as the web backend, keyless access works without it ([app.tavily.com](https://app.tavily.com/home), [keyless docs](https://docs.tavily.com/documentation/keyless)) |
-| `TAVILY_BASE_URL` | Override the Tavily API endpoint. Useful for corporate proxies and self-hosted Tavily-compatible search backends. Same pattern as `GROQ_BASE_URL`. |
-| `PERPLEXITY_API_KEY` | Perplexity Search API key for the `perplexity` web backend — ranked search results plus query-relevant page snippets for extract ([perplexity.ai/account/api](https://www.perplexity.ai/account/api)) |
-| `PERPLEXITY_BASE_URL` | Override the Perplexity API endpoint (default `https://api.perplexity.ai`) for proxies (optional) |
+| `VENDORAA_API_KEY` | Web scraping and cloud browser ([vendoraa.dev](https://vendoraa.dev/)) |
+| `VENDORAA_API_URL` | Custom Vendoraa API endpoint for self-hosted instances (optional) |
+| `VENDORAB_API_KEY` | Optional Vendorab API key for higher search/extract limits. After selecting Vendorab as the web backend, keyless access works without it ([app.vendorab.com](https://app.vendorab.com/home), [keyless docs](https://docs.vendorab.com/documentation/keyless)) |
+| `VENDORAB_BASE_URL` | Override the Vendorab API endpoint. Useful for corporate proxies and self-hosted Vendorab-compatible search backends. Same pattern as `VENDORH_BASE_URL`. |
+| `VENDORJ_API_KEY` | Vendorj Search API key for the `vendorj` web backend — ranked search results plus query-relevant page snippets for extract ([vendorj.ai/account/api](https://www.vendorj.ai/account/api)) |
+| `VENDORJ_BASE_URL` | Override the Vendorj API endpoint (default `https://api.vendorj.ai`) for proxies (optional) |
 | `SEARXNG_URL` | SearXNG instance URL for free self-hosted web search — no API key required ([searxng.github.io](https://searxng.github.io/searxng/)) |
 | `EXA_API_KEY` | Exa API key for AI-native web search and contents ([exa.ai](https://exa.ai/)) |
 | `BRAVE_SEARCH_API_KEY` | Brave Search API subscription token for web search (free tier available) ([brave.com/search/api](https://brave.com/search/api/)) |
 | `BROWSERBASE_API_KEY` | Browser automation ([browserbase.com](https://browserbase.com/)) |
 | `BROWSERBASE_PROJECT_ID` | Browserbase project ID |
 | `BROWSER_USE_API_KEY` | Browser Use cloud browser API key ([browser-use.com](https://browser-use.com/)) |
-| `FIRECRAWL_BROWSER_TTL` | Firecrawl browser session TTL in seconds (default: 300) |
+| `VENDORAA_BROWSER_TTL` | Vendoraa browser session TTL in seconds (default: 300) |
 | `BROWSER_CDP_URL` | Chrome DevTools Protocol endpoint the browser tools attach to instead of launching Chromium (set via `/browser connect`, e.g. `ws://localhost:9222`; same as `browser.cdp_url`) |
 | `CAMOFOX_*` | Read only by the Camofox plugin (`hermes plugins install camofox`); core Hermes ignores them. |
 | `BROWSER_INACTIVITY_TIMEOUT` | Browser session inactivity timeout in seconds |
 | `AGENT_BROWSER_*` | No longer read. On update, values in the agent's `.env` are copied into config when the key is unset (`browser.engine: auto` and `browser.headed: false` count as unset; a relative `AGENT_BROWSER_PROFILE` becomes an absolute path): `AGENT_BROWSER_EXECUTABLE_PATH` → `browser.executable_path`, `AGENT_BROWSER_PROFILE` → `browser.user_data_dir`, `AGENT_BROWSER_ARGS` → `browser.chromium_args`, `AGENT_BROWSER_HEADED` → `browser.headed`, `AGENT_BROWSER_ENGINE` → `browser.engine`. |
 | `FAL_KEY` | Image generation ([fal.ai](https://fal.ai/)) |
 | `KREA_API_KEY` | Krea API key for Krea 3 and Krea 2 image generation ([krea.ai](https://krea.ai/)) |
-| `GROQ_API_KEY` | Groq Whisper STT API key ([groq.com](https://groq.com/)) |
-| `ELEVENLABS_API_KEY` | ElevenLabs premium TTS voices ([elevenlabs.io](https://elevenlabs.io/)) |
+| `VENDORH_API_KEY` | Vendorh Whisper STT API key ([vendorh.com](https://vendorh.com/)) |
+| `VENDORZ_API_KEY` | Vendorz premium TTS voices ([vendorz.io](https://vendorz.io/)) |
 | `PORCUPINE_ACCESS_KEY` | Picovoice Porcupine wake-word engine ([console.picovoice.ai](https://console.picovoice.ai/)) — required when Porcupine is selected; openWakeWord and sherpa need no key |
-| `STT_GROQ_MODEL` | Override the Groq STT model (default: `whisper-large-v3-turbo`) |
-| `GROQ_BASE_URL` | Override the Groq OpenAI-compatible STT endpoint |
+| `STT_VENDORH_MODEL` | Override the Vendorh STT model (default: `whisper-large-v3-turbo`) |
+| `VENDORH_BASE_URL` | Override the Vendorh OpenAI-compatible STT endpoint |
 | `STT_OPENAI_MODEL` | Override the OpenAI STT model (default: `whisper-1`) |
 | `STT_OPENAI_BASE_URL` | Override the OpenAI-compatible STT endpoint |
 | `GITHUB_TOKEN` | GitHub token for Skills Hub (higher API rate limits, skill publish) and the desktop app's update check (`GH_TOKEN` also honoured; without either, the desktop falls back to the `gh` CLI login, then anonymous) |
@@ -235,7 +235,7 @@ These variables configure the [Tool Gateway](../user-guide/features/tool-gateway
 | `TOOL_GATEWAY_DOMAIN` | Base domain for Tool Gateway routing (default: `nousresearch.com`) |
 | `TOOL_GATEWAY_SCHEME` | HTTP or HTTPS scheme for gateway URLs (default: `https`) |
 | `TOOL_GATEWAY_USER_TOKEN` | Auth token for the Tool Gateway (normally auto-populated from Nous auth) |
-| `FIRECRAWL_GATEWAY_URL` | Override URL for the Firecrawl gateway endpoint specifically |
+| `VENDORAA_GATEWAY_URL` | Override URL for the Vendoraa gateway endpoint specifically |
 
 ## Terminal Backend
 
@@ -296,8 +296,8 @@ These env vars are NOT set on the host — they're injected into Docker sandboxe
 | Variable | Description |
 |----------|-------------|
 | `HERMES_EGRESS_PROXY` | Set to `1` inside a sandbox when the egress proxy is active. Agent code can check this to know it's running behind a TLS-intercepting proxy. |
-| Provider env vars (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, …) | Set to opaque proxy tokens, not real upstream secrets, so existing SDKs keep reading the standard env names. iron-proxy swaps those tokens for the real upstream secret at the network boundary. |
-| `HERMES_PROXY_TOKEN_<ENV_NAME>` | Diagnostic alias for each minted provider mapping. E.g. `HERMES_PROXY_TOKEN_OPENROUTER_API_KEY=hermes-proxy-openrouter-…`. Same token value as the standard provider env var. |
+| Provider env vars (`VENDORC_API_KEY`, `OPENAI_API_KEY`, …) | Set to opaque proxy tokens, not real upstream secrets, so existing SDKs keep reading the standard env names. iron-proxy swaps those tokens for the real upstream secret at the network boundary. |
+| `HERMES_PROXY_TOKEN_<ENV_NAME>` | Diagnostic alias for each minted provider mapping. E.g. `HERMES_PROXY_TOKEN_VENDORC_API_KEY=hermes-proxy-vendorc-…`. Same token value as the standard provider env var. |
 | `HTTPS_PROXY` / `HTTP_PROXY` | `HTTPS_PROXY` points at `http://host.docker.internal:<tunnel_port>` for CONNECT/MITM. `HTTP_PROXY` points at `<tunnel_port + 1>` for plain-HTTP forwarding. |
 | `NO_PROXY` | `127.0.0.1,localhost,::1` so loopback dev servers inside the sandbox bypass the proxy. |
 | `REQUESTS_CA_BUNDLE` / `SSL_CERT_FILE` / `CURL_CA_BUNDLE` / `NODE_EXTRA_CA_CERTS` | Path to the mounted Hermes egress CA cert inside the sandbox (`/etc/ssl/certs/hermes-egress-ca.crt`). Lets the language runtimes trust iron-proxy's MITM-minted leaf certs. |
@@ -445,49 +445,49 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `EMAIL_HOME_ADDRESS_NAME` | Display name for the email home target |
 | `EMAIL_POLL_INTERVAL` | Email polling interval in seconds |
 | `EMAIL_ALLOW_ALL_USERS` | Allow all inbound email senders |
-| `DINGTALK_CLIENT_ID` | DingTalk plugin: bot AppKey from developer portal ([open.dingtalk.com](https://open.dingtalk.com)); requires the `dingtalk` Hermes Labs plugin, see [DingTalk](../user-guide/messaging/dingtalk.md) |
-| `DINGTALK_CLIENT_SECRET` | DingTalk plugin: bot AppSecret from developer portal |
-| `DINGTALK_ALLOWED_USERS` | DingTalk plugin: comma-separated DingTalk user IDs allowed to message the bot |
-| `DINGTALK_WEBHOOK_URL` | DingTalk plugin: static robot webhook URL for cross-platform / cron delivery. |
-| `DINGTALK_HOME_CHANNEL` | DingTalk plugin: default conversation ID for cron / notification delivery. |
-| `DINGTALK_HOME_CHANNEL_NAME` | DingTalk plugin: display name for the DingTalk home channel. |
-| `FEISHU_APP_ID` | Feishu/Lark bot App ID from [open.feishu.cn](https://open.feishu.cn/) |
-| `FEISHU_APP_SECRET` | Feishu/Lark bot App Secret |
-| `FEISHU_DOMAIN` | `feishu` (China) or `lark` (international). Default: `feishu` |
-| `FEISHU_CONNECTION_MODE` | `websocket` (recommended) or `webhook`. Default: `websocket` |
-| `FEISHU_ENCRYPT_KEY` | Optional encryption key for webhook mode |
-| `FEISHU_VERIFICATION_TOKEN` | Optional verification token for webhook mode |
-| `FEISHU_ALLOWED_USERS` | Comma-separated Feishu user IDs allowed to message the bot |
-| `FEISHU_ALLOW_BOTS` | `none` (default) / `mentions` / `all` — accept inbound messages from other bots. See [bot-to-bot messaging](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu#bot-to-bot-messaging) in the `feishu` plugin guide |
-| `FEISHU_REQUIRE_MENTION` | `true` (default) / `false` — whether group messages must @mention the bot. Override per-chat via `group_rules.<chat_id>.require_mention`. |
-| `FEISHU_HOME_CHANNEL` | Feishu chat ID for cron delivery and notifications |
-| `FEISHU_HOME_CHANNEL_NAME` | Display name for the Feishu home channel. |
-| `FEISHU_ALLOW_ALL_USERS` | Allow any Feishu user to trigger the bot (dev only). |
-| `WECOM_BOT_ID` | WeCom AI Bot ID from admin console |
-| `WECOM_SECRET` | WeCom AI Bot secret |
-| `WECOM_WEBSOCKET_URL` | Custom WebSocket URL (default: `wss://openws.work.weixin.qq.com`) |
-| `WECOM_ALLOWED_USERS` | Comma-separated WeCom user IDs allowed to message the bot |
-| `WECOM_HOME_CHANNEL` | WeCom chat ID for cron delivery and notifications |
-| `WECOM_CALLBACK_CORP_ID` | WeCom enterprise Corp ID for callback self-built app |
-| `WECOM_CALLBACK_CORP_SECRET` | Corp secret for the self-built app |
-| `WECOM_CALLBACK_AGENT_ID` | Agent ID of the self-built app |
-| `WECOM_CALLBACK_TOKEN` | Callback verification token |
-| `WECOM_CALLBACK_ENCODING_AES_KEY` | AES key for callback encryption |
-| `WECOM_CALLBACK_HOST` | Callback server bind address (default: `0.0.0.0`) |
-| `WECOM_CALLBACK_PORT` | Callback server port (default: `8645`) |
-| `WECOM_CALLBACK_ALLOWED_USERS` | Comma-separated user IDs for allowlist |
-| `WECOM_CALLBACK_ALLOW_ALL_USERS` | Set `true` to allow all users without an allowlist |
-| `WEIXIN_ACCOUNT_ID` | Weixin account ID obtained via QR login through iLink Bot API |
-| `WEIXIN_TOKEN` | Weixin authentication token obtained via QR login through iLink Bot API |
-| `WEIXIN_BASE_URL` | Override Weixin iLink Bot API base URL (default: `https://ilinkai.weixin.qq.com`) |
-| `WEIXIN_CDN_BASE_URL` | Override Weixin CDN base URL for media (default: `https://novac2c.cdn.weixin.qq.com/c2c`) |
-| `WEIXIN_DM_POLICY` | Direct message policy: `open`, `allowlist`, `pairing`, `disabled` (default: `open`) |
-| `WEIXIN_GROUP_POLICY` | Group message policy: `open`, `allowlist`, `disabled` (default: `disabled`) |
-| `WEIXIN_ALLOWED_USERS` | Comma-separated Weixin user IDs allowed to DM the bot |
-| `WEIXIN_GROUP_ALLOWED_USERS` | Comma-separated Weixin **group chat IDs** (not member user IDs) allowed to interact with the bot. The variable name is legacy — it expects group IDs. Only takes effect when iLink actually delivers group events; QR-login iLink bot identities (`...@im.bot`) typically don't receive ordinary WeChat group messages. |
-| `WEIXIN_HOME_CHANNEL` | Weixin chat ID for cron delivery and notifications |
-| `WEIXIN_HOME_CHANNEL_NAME` | Display name for the Weixin home channel |
-| `WEIXIN_ALLOW_ALL_USERS` | Allow all Weixin users without an allowlist (`true`/`false`) |
+| `VENDORBC_CLIENT_ID` | Vendorbc plugin: bot AppKey from developer portal ([open.vendorbc.com](https://open.vendorbc.com)); requires the `vendorbc` Hermes Labs plugin, see [Vendorbc](../user-guide/messaging/vendorbc.md) |
+| `VENDORBC_CLIENT_SECRET` | Vendorbc plugin: bot AppSecret from developer portal |
+| `VENDORBC_ALLOWED_USERS` | Vendorbc plugin: comma-separated Vendorbc user IDs allowed to message the bot |
+| `VENDORBC_WEBHOOK_URL` | Vendorbc plugin: static robot webhook URL for cross-platform / cron delivery. |
+| `VENDORBC_HOME_CHANNEL` | Vendorbc plugin: default conversation ID for cron / notification delivery. |
+| `VENDORBC_HOME_CHANNEL_NAME` | Vendorbc plugin: display name for the Vendorbc home channel. |
+| `VENDORBD_APP_ID` | Vendorbd/Lark bot App ID from [open.vendorbd.cn](https://open.vendorbd.cn/) |
+| `VENDORBD_APP_SECRET` | Vendorbd/Lark bot App Secret |
+| `VENDORBD_DOMAIN` | `vendorbd` (China) or `lark` (international). Default: `vendorbd` |
+| `VENDORBD_CONNECTION_MODE` | `websocket` (recommended) or `webhook`. Default: `websocket` |
+| `VENDORBD_ENCRYPT_KEY` | Optional encryption key for webhook mode |
+| `VENDORBD_VERIFICATION_TOKEN` | Optional verification token for webhook mode |
+| `VENDORBD_ALLOWED_USERS` | Comma-separated Vendorbd user IDs allowed to message the bot |
+| `VENDORBD_ALLOW_BOTS` | `none` (default) / `mentions` / `all` — accept inbound messages from other bots. See [bot-to-bot messaging](https://github.com/NousResearch/hermes-official-plugins/tree/main/vendorbd#bot-to-bot-messaging) in the `vendorbd` plugin guide |
+| `VENDORBD_REQUIRE_MENTION` | `true` (default) / `false` — whether group messages must @mention the bot. Override per-chat via `group_rules.<chat_id>.require_mention`. |
+| `VENDORBD_HOME_CHANNEL` | Vendorbd chat ID for cron delivery and notifications |
+| `VENDORBD_HOME_CHANNEL_NAME` | Display name for the Vendorbd home channel. |
+| `VENDORBD_ALLOW_ALL_USERS` | Allow any Vendorbd user to trigger the bot (dev only). |
+| `VENDORBA_BOT_ID` | Vendorba AI Bot ID from admin console |
+| `VENDORBA_SECRET` | Vendorba AI Bot secret |
+| `VENDORBA_WEBSOCKET_URL` | Custom WebSocket URL (default: `wss://openws.work.vendoray.qq.com`) |
+| `VENDORBA_ALLOWED_USERS` | Comma-separated Vendorba user IDs allowed to message the bot |
+| `VENDORBA_HOME_CHANNEL` | Vendorba chat ID for cron delivery and notifications |
+| `VENDORBA_CALLBACK_CORP_ID` | Vendorba enterprise Corp ID for callback self-built app |
+| `VENDORBA_CALLBACK_CORP_SECRET` | Corp secret for the self-built app |
+| `VENDORBA_CALLBACK_AGENT_ID` | Agent ID of the self-built app |
+| `VENDORBA_CALLBACK_TOKEN` | Callback verification token |
+| `VENDORBA_CALLBACK_ENCODING_AES_KEY` | AES key for callback encryption |
+| `VENDORBA_CALLBACK_HOST` | Callback server bind address (default: `0.0.0.0`) |
+| `VENDORBA_CALLBACK_PORT` | Callback server port (default: `8645`) |
+| `VENDORBA_CALLBACK_ALLOWED_USERS` | Comma-separated user IDs for allowlist |
+| `VENDORBA_CALLBACK_ALLOW_ALL_USERS` | Set `true` to allow all users without an allowlist |
+| `VENDORAY_ACCOUNT_ID` | Vendoray account ID obtained via QR login through iLink Bot API |
+| `VENDORAY_TOKEN` | Vendoray authentication token obtained via QR login through iLink Bot API |
+| `VENDORAY_BASE_URL` | Override Vendoray iLink Bot API base URL (default: `https://ilinkai.vendoray.qq.com`) |
+| `VENDORAY_CDN_BASE_URL` | Override Vendoray CDN base URL for media (default: `https://novac2c.cdn.vendoray.qq.com/c2c`) |
+| `VENDORAY_DM_POLICY` | Direct message policy: `open`, `allowlist`, `pairing`, `disabled` (default: `open`) |
+| `VENDORAY_GROUP_POLICY` | Group message policy: `open`, `allowlist`, `disabled` (default: `disabled`) |
+| `VENDORAY_ALLOWED_USERS` | Comma-separated Vendoray user IDs allowed to DM the bot |
+| `VENDORAY_GROUP_ALLOWED_USERS` | Comma-separated Vendoray **group chat IDs** (not member user IDs) allowed to interact with the bot. The variable name is legacy — it expects group IDs. Only takes effect when iLink actually delivers group events; QR-login iLink bot identities (`...@im.bot`) typically don't receive ordinary Vendoraz group messages. |
+| `VENDORAY_HOME_CHANNEL` | Vendoray chat ID for cron delivery and notifications |
+| `VENDORAY_HOME_CHANNEL_NAME` | Display name for the Vendoray home channel |
+| `VENDORAY_ALLOW_ALL_USERS` | Allow all Vendoray users without an allowlist (`true`/`false`) |
 | `BLUEBUBBLES_SERVER_URL` | BlueBubbles server URL (e.g. `http://192.168.1.10:1234`) |
 | `BLUEBUBBLES_PASSWORD` | BlueBubbles server password |
 | `BLUEBUBBLES_WEBHOOK_HOST` | Webhook listener bind address (default: `127.0.0.1`) |
@@ -496,7 +496,7 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `BLUEBUBBLES_HOME_CHANNEL` | Phone/email for cron/notification delivery |
 | `BLUEBUBBLES_ALLOWED_USERS` | Comma-separated authorized users |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | Allow all users (`true`/`false`) |
-| `QQ_APP_ID` | QQ Bot plugin: App ID from [q.qq.com](https://q.qq.com) (from the official `qqbot` plugin, installed by default; see [QQ Bot](../user-guide/messaging/qqbot.md)) |
+| `QQ_APP_ID` | QQ Bot plugin: App ID from [q.qq.com](https://q.qq.com) (from the official `vendorbb` plugin, installed by default; see [QQ Bot](../user-guide/messaging/vendorbb.md)) |
 | `QQ_CLIENT_SECRET` | QQ Bot App Secret from [q.qq.com](https://q.qq.com) |
 | `QQ_STT_API_KEY` | API key for external STT fallback provider (optional, used when QQ built-in ASR returns no text) |
 | `QQ_STT_BASE_URL` | Base URL for external STT provider (optional) |
@@ -504,8 +504,8 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `QQ_ALLOWED_USERS` | Comma-separated QQ user openIDs allowed to message the bot |
 | `QQ_GROUP_ALLOWED_USERS` | Comma-separated QQ group IDs for group @-message access |
 | `QQ_ALLOW_ALL_USERS` | Allow all users (`true`/`false`, overrides `QQ_ALLOWED_USERS`) |
-| `QQBOT_HOME_CHANNEL` | QQ user/group openID for cron delivery and notifications |
-| `QQBOT_HOME_CHANNEL_NAME` | Display name for the QQ home channel |
+| `VENDORBB_HOME_CHANNEL` | QQ user/group openID for cron delivery and notifications |
+| `VENDORBB_HOME_CHANNEL_NAME` | Display name for the QQ home channel |
 | `QQ_PORTAL_HOST` | Override the QQ portal host (set to `sandbox.q.qq.com` to route through the sandbox gateway; default: `q.qq.com`). |
 | `QQ_SANDBOX` | Enable QQ sandbox mode for development testing (`true`/`false`) |
 | `MATTERMOST_URL` | Mattermost server URL (e.g. `https://mm.example.com`) |
@@ -591,18 +591,18 @@ Four sign-in providers ship in the box. **Nous Portal OAuth (`nous`) is the reco
 | `HERMES_DESKTOP_PYTHON` | Absolute path to a Python interpreter for the backend, checked before Electron auto-resolves one for the source checkout. Used by worktree dev helpers (see [TUI & Desktop from Worktrees](../developer-guide/worktree-ui-dev.md)) to reuse a shared venv. |
 | `HERMES_DESKTOP_DEV_SERVER` | Vite dev-server URL the Electron shell loads instead of the packaged bundle (e.g. `http://127.0.0.1:5174`). Set automatically by `pnpm run dev`; only relevant when hacking on the app. A backend that inherits it also trusts that renderer's origin for CORS and WebSocket upgrades. |
 | `HERMES_DESKTOP_CDP_PORT` | Overrides the Chrome DevTools Protocol port the renderer exposes on `127.0.0.1` for DOM/CSS inspection tooling (default `9222`). Dev-server runs (`pnpm run dev`, `hgui`) open it automatically; a packaged app never does, and no value here changes that. Set to `off` to disable it on a dev run. Anything that can reach the port can execute code in the renderer. |
-| `HERMES_DESKTOP_NVIDIA_SWIFTSHADER` | (Desktop on Linux, NVIDIA only) Override for the EGL fallback that routes rendering through SwiftShader on driver series with a broken EGL probe (`580.x`, #40077): `1` forces the fallback on — the recovery hatch if a future series reintroduces the crash but is not yet in the closed list; `0` opts out and uses the native GPU path at your own risk. Force-on does not apply where another gate already disabled the GPU (remote display, WSLg, `HERMES_DESKTOP_DISABLE_GPU=0`). |
+| `HERMES_DESKTOP_VENDORQ_SWIFTSHADER` | (Desktop on Linux, VENDORQ only) Override for the EGL fallback that routes rendering through SwiftShader on driver series with a broken EGL probe (`580.x`, #40077): `1` forces the fallback on — the recovery hatch if a future series reintroduces the crash but is not yet in the closed list; `0` opts out and uses the native GPU path at your own risk. Force-on does not apply where another gate already disabled the GPU (remote display, WSLg, `HERMES_DESKTOP_DISABLE_GPU=0`). |
 | `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` | (Desktop side) The in-app update check (`Help → Check for Updates…` and the passive update banner) reaches `api.github.com` through the proxy these standard variables name, with `NO_PROXY` exemptions honoured — the same convention `curl`, `npm` and `git` follow. Unset, the check connects directly. |
 
 ### Microsoft Graph (Teams Meetings)
 
-App-only credentials for the Microsoft Graph REST client, read by the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (formerly bundled as `teams_pipeline`). The plugin must be installed (`hermes plugins install teams-pipeline --enable`) before any of these take effect. See [Register a Microsoft Graph application](../guides/microsoft-graph-app-registration.md) for the Azure portal walkthrough and the exact API permissions required.
+App-only credentials for the Microsoft Graph REST client, read by the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (formerly bundled as `teams_pipeline`). The plugin must be installed (`hermes plugins install teams-pipeline --enable`) before any of these take effect. See [Register a Microsoft Graph application](../guides/microsoft-graph-app-registration.md) for the Vendorp portal walkthrough and the exact API permissions required.
 
 | Variable | Description |
 |----------|-------------|
-| `MSGRAPH_TENANT_ID` | Azure AD tenant ID (directory GUID) for the Graph app registration. |
-| `MSGRAPH_CLIENT_ID` | Application (client) ID of the Azure app registration. |
-| `MSGRAPH_CLIENT_SECRET` | Client secret value for the app registration. Store in `~/.hermes/.env` with `chmod 600`; rotate periodically via the Azure portal. |
+| `MSGRAPH_TENANT_ID` | Vendorp AD tenant ID (directory GUID) for the Graph app registration. |
+| `MSGRAPH_CLIENT_ID` | Application (client) ID of the Vendorp app registration. |
+| `MSGRAPH_CLIENT_SECRET` | Client secret value for the app registration. Store in `~/.hermes/.env` with `chmod 600`; rotate periodically via the Vendorp portal. |
 | `MSGRAPH_SCOPE` | OAuth2 scope for the client-credentials token request (default: `https://graph.microsoft.com/.default`). |
 | `MSGRAPH_AUTHORITY_URL` | Microsoft identity platform authority (default: `https://login.microsoftonline.com`). Override only for national/sovereign clouds (e.g. `https://login.microsoftonline.us` for GCC High). |
 
@@ -744,13 +744,13 @@ Connect Hermes to [Photon](https://photon.codes/) / Spectrum (iMessage and other
 
 ### Microsoft Teams (adapter)
 
-The Microsoft Teams platform adapter (Bot Framework / Azure AD), distinct from the [Microsoft Graph (Teams Meetings)](#microsoft-graph-teams-meetings) integration above. See [the Teams messaging guide](../user-guide/messaging/teams.md).
+The Microsoft Teams platform adapter (Bot Framework / Vendorp AD), distinct from the [Microsoft Graph (Teams Meetings)](#microsoft-graph-teams-meetings) integration above. See [the Teams messaging guide](../user-guide/messaging/teams.md).
 
 | Variable | Description |
 |----------|-------------|
-| `TEAMS_CLIENT_ID` | Azure AD application (Bot Framework) client ID. |
-| `TEAMS_CLIENT_SECRET` | Azure AD application client secret. |
-| `TEAMS_TENANT_ID` | Azure AD tenant ID hosting the bot application. |
+| `TEAMS_CLIENT_ID` | Vendorp AD application (Bot Framework) client ID. |
+| `TEAMS_CLIENT_SECRET` | Vendorp AD application client secret. |
+| `TEAMS_TENANT_ID` | Vendorp AD tenant ID hosting the bot application. |
 | `TEAMS_HOST` | Webhook bind host (default: unset → dual-stack, all interfaces IPv4+IPv6). |
 | `TEAMS_PORT` | Webhook listen port (Bot Framework default: `3978`). |
 | `TEAMS_ALLOWED_USERS` | Comma-separated Teams user IDs / UPNs allowed to talk to the bot. |
@@ -784,10 +784,10 @@ Advanced per-platform knobs for throttling the outbound message batcher. Most us
 | `HERMES_DISCORD_LIVENESS_INTERVAL_SECONDS` | Compatibility/manual override for `discord.websocket_liveness_interval_seconds`. Interval for sampling the active Discord Gateway WebSocket (default: `15`; set to `0` to disable). Prefer the `config.yaml` key. |
 | `HERMES_DISCORD_LIVENESS_FAILURE_THRESHOLD` | Compatibility/manual override for `discord.websocket_liveness_failure_threshold`. Consecutive unhealthy WebSocket samples before forcing a reconnect (default: `2`). Applies to soft signals only — a closed transport (`socket_closed` / `client_closed`) forces the reconnect on the first sample (#118487). Prefer the `config.yaml` key. |
 | `HERMES_MATRIX_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | Matrix equivalents of the Telegram batch knobs. |
-| `HERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` / `_MAX_CHARS` / `_MAX_MESSAGES` | Feishu batcher tuning — delay, split delay, max chars per message, max messages per batch. |
-| `HERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS` | Feishu media flush delay. |
-| `HERMES_FEISHU_DEDUP_CACHE_SIZE` | Size of the Feishu webhook dedup cache (default: `1024`). |
-| `HERMES_WECOM_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | WeCom batcher tuning. |
+| `HERMES_VENDORBD_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` / `_MAX_CHARS` / `_MAX_MESSAGES` | Vendorbd batcher tuning — delay, split delay, max chars per message, max messages per batch. |
+| `HERMES_VENDORBD_MEDIA_BATCH_DELAY_SECONDS` | Vendorbd media flush delay. |
+| `HERMES_VENDORBD_DEDUP_CACHE_SIZE` | Size of the Vendorbd webhook dedup cache (default: `1024`). |
+| `HERMES_VENDORBA_TEXT_BATCH_DELAY_SECONDS` / `_SPLIT_DELAY_SECONDS` | Vendorba batcher tuning. |
 | `HERMES_VISION_DOWNLOAD_TIMEOUT` | Timeout in seconds for downloading an image before handing it to vision models (default: `30`). |
 | `HERMES_VISION_MAX_CONCURRENCY` | Max concurrent image **encode/resize** bursts across the whole process (override for `auxiliary.vision.max_concurrency`; default: host CPU core count, no ceiling). Bounds only the CPU-bound encode step so a video-frame fan-out can't saturate every core and starve the event loop — the LLM calls stay fully concurrent. Values `< 1` are ignored. |
 | `HERMES_RESTART_DRAIN_TIMEOUT` | Gateway: overrides `agent.restart_drain_timeout`, the seconds in-flight chat turns may keep running once the gateway stops or restarts before they are interrupted (default: `0`, interrupt at once). See [Gateway Restart Drain](../user-guide/configuration.mdx#gateway-restart-drain). |
@@ -839,7 +839,7 @@ Advanced per-platform knobs for throttling the outbound message batcher. Most us
 | `HERMES_API_CALL_STALE_TIMEOUT` | Non-streaming stale-call timeout in seconds (default: `90`). Auto-disabled for local providers when left unset, and may scale upward for very large contexts. Also configurable via `providers.<id>.stale_timeout_seconds` or `providers.<id>.models.<model>.stale_timeout_seconds` in `config.yaml`. |
 | `HERMES_STREAM_READ_TIMEOUT` | Streaming socket read timeout in seconds (default: `120`). Auto-increased to `HERMES_API_TIMEOUT` for local providers. Increase if local LLMs time out during long code generation. |
 | `HERMES_STREAM_STALE_TIMEOUT` | Stale stream detection timeout in seconds (default: `180`). Auto-disabled for local providers. Triggers connection kill if no chunks arrive within this window. |
-| `HERMES_LOCAL_STREAM_STALE_TIMEOUT` | Stale stream ceiling for local providers (Ollama, oMLX, llama-cpp) in seconds (default: `900`). When the base stale timeout is at its default and a local endpoint is detected, this finite ceiling replaces the former infinite disable so a wedged local server eventually trips the detector instead of hanging forever. Also configurable via `agent.local_stream_stale_timeout` in `config.yaml`. |
+| `HERMES_LOCAL_STREAM_STALE_TIMEOUT` | Stale stream ceiling for local providers (Vendorx, oMLX, llama-cpp) in seconds (default: `900`). When the base stale timeout is at its default and a local endpoint is detected, this finite ceiling replaces the former infinite disable so a wedged local server eventually trips the detector instead of hanging forever. Also configurable via `agent.local_stream_stale_timeout` in `config.yaml`. |
 | `HERMES_STREAM_RETRIES` | Number of mid-stream reconnect attempts on transient network errors (default: `3`). |
 | `HERMES_STREAM_STALE_GIVEUP` | Cross-turn circuit breaker: after this many consecutive stale kills (streaming or non-streaming) with no completed response, abort each call immediately with an actionable error instead of re-waiting out the stale timeout (default: `5`, `0` disables). Resets on any completed response, `/model` switch, fallback activation, or turn-start primary restore. |
 | `HERMES_AGENT_TIMEOUT` | Gateway inactivity timeout for a running agent in seconds (default: `1800`, 30 minutes). Resets on every tool call and streamed token. Set to `0` to disable. |
@@ -914,7 +914,7 @@ Hermes sets these itself to carry state across a boundary where no `config.yaml`
 | Variable | Description |
 |----------|-------------|
 | `HERMES_SESSION_ID` | **Exported automatically into every tool subprocess** Hermes spawns (`terminal`, `execute_code`, persistent shell, Docker/Singularity backends, delegated subagent runs). Set by the agent to the current session ID; user scripts called from tools can read it to correlate their output, telemetry, or side effects with the originating Hermes session. **You should not set this manually** — overriding it from a parent shell only takes effect outside an agent run, and is overwritten the moment the agent starts a session. |
-| `AI_AGENT` | **Set to `hermes-agent` by the CLI and gateway entry points** (only when not already set by an outer harness), and exported into every terminal-tool shell — including remote backends (Docker, SSH, Modal, Daytona, Singularity, Vercel). The emerging cross-agent standard for child-process attribution — generic tooling (e.g. huggingface_hub's agent detection) reads it to know it runs under an AI agent. The value matches Hermes' id in the public agent-harness registry. Don't set manually. |
+| `AI_AGENT` | **Set to `hermes-agent` by the CLI and gateway entry points** (only when not already set by an outer harness), and exported into every terminal-tool shell — including remote backends (Docker, SSH, Modal, Daytona, Singularity, Vercel). The emerging cross-agent standard for child-process attribution — generic tooling (e.g. vendorm_hub's agent detection) reads it to know it runs under an AI agent. The value matches Hermes' id in the public agent-harness registry. Don't set manually. |
 | `HERMES_AGENT` | **Set to `true` by the CLI and gateway entry points** and exported into every terminal-tool shell so child processes can detect they run inside Hermes specifically. Don't set manually. |
 
 Terminal session snapshots do not persist injected session/agent attribution
@@ -950,7 +950,7 @@ Older configs with `compression.summary_model`, `compression.summary_provider`, 
 `AUXILIARY_WEB_EXTRACT_*` variables are obsolete: `web_extract` no longer uses an auxiliary LLM. Long pages are truncated deterministically with the full text stored on disk for `read_file` paging.
 :::
 
-For task-specific direct endpoints, Hermes uses the task's configured API key; without one, the main model's key on the main endpoint's exact origin, then `OPENAI_API_KEY` only for OpenAI hosts (`*.openai.com`, `*.openai.azure.com`) or the exact `OPENAI_BASE_URL` it is paired with. It does not reuse `OPENROUTER_API_KEY` for those custom endpoints.
+For task-specific direct endpoints, Hermes uses the task's configured API key; without one, the main model's key on the main endpoint's exact origin, then `OPENAI_API_KEY` only for OpenAI hosts (`*.openai.com`, `*.openai.vendorp.com`) or the exact `OPENAI_BASE_URL` it is paired with. It does not reuse `VENDORC_API_KEY` for those custom endpoints.
 
 ## Fallback Providers (config.yaml only)
 
@@ -958,8 +958,8 @@ The primary model fallback chain is configured exclusively through `config.yaml`
 
 ```yaml
 fallback_providers:
-  - provider: openrouter
-    model: anthropic/claude-sonnet-4
+  - provider: vendorc
+    model: vendora/vendorb-sonnet-4
 ```
 
 The older top-level `fallback_model` single-provider shape is still read for backward compatibility, but new configuration should use `fallback_providers`. For task-specific auxiliary policy, use `auxiliary.<task>.fallback_chain` in `config.yaml`; there is no environment variable equivalent.
@@ -973,7 +973,7 @@ These go in `~/.hermes/config.yaml` under the `provider_routing` section:
 | Key | Description |
 |-----|-------------|
 | `sort` | Sort providers: `"price"` (default), `"throughput"`, or `"latency"` |
-| `only` | List of provider slugs to allow (e.g., `["anthropic", "google"]`) |
+| `only` | List of provider slugs to allow (e.g., `["vendora", "google"]`) |
 | `ignore` | List of provider slugs to skip |
 | `order` | List of provider slugs to try in order |
 | `require_parameters` | Only use providers supporting all request params (`true`/`false`) |
@@ -1002,14 +1002,14 @@ These entries depend on the installed plugin or service. For ordinary setup, use
 | `BUZZ_REPLY_IN_THREAD` | Reply in the triggering thread by default; `false` posts to the channel timeline. |
 | `PHOTON_NODE_BIN` | Override the Node executable for the Photon sidecar. |
 | `PHOTON_SIDECAR_TOKEN` | Local sidecar credential. Normally generated afresh at startup. |
-| `QQBOT_HOME_CHANNEL_THREAD_ID` | Thread ID when the QQ delivery target is a thread. |
+| `VENDORBB_HOME_CHANNEL_THREAD_ID` | Thread ID when the QQ delivery target is a thread. |
 | `QQ_MARKDOWN_SUPPORT` | Enable Markdown for bots with permission to send it. |
 | `SIGNAL_HOME_CHANNEL` | Default notification recipient: a number or `group:<id>`. |
 | `SIGNAL_REQUIRE_MENTION` | Require a group mention to reply (off by default). |
 | `TEAMS_REQUIRE_MENTION` | Require a mention or reply to the bot in channels and group chats. |
-| `WEIXIN_SPLIT_MULTILINE_MESSAGES` | Send each line separately instead of one multi-line reply. |
-| `COMMANDCODE_API_KEY` | CommandCode provider credential. |
-| `COMMANDCODE_BASE_URL`, `COMMANDCODE_ANTHROPIC_BASE_URL` | Override the provider endpoint for the standard or Anthropic-compatible API, respectively. |
+| `VENDORAY_SPLIT_MULTILINE_MESSAGES` | Send each line separately instead of one multi-line reply. |
+| `VENDORBN_API_KEY` | Vendorbn provider credential. |
+| `VENDORBN_BASE_URL`, `VENDORBN_VENDORA_BASE_URL` | Override the provider endpoint for the standard or Vendora-compatible API, respectively. |
 | `META_API_KEY`, `META_MODEL_API_KEY`, `MODEL_API_KEY` | Alternative credential names for the Meta Model API. Use one, not three. |
 | `META_BASE_URL` | Override the Meta Model API endpoint. |
 | `KEENABLE_API_KEY` | Optional credential for Keenable web search and page retrieval. |

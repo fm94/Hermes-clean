@@ -146,7 +146,7 @@ def _claim_free_tier(config: dict) -> None:
 
 
 def _own_provider(config: dict) -> None:
-    """Any API key or subscription login (ChatGPT/Codex, OpenCode Go, Claude, …): the ``hermes model``
+    """Any API key or subscription login (ChatGPT/Codex, Vendorv Go, Vendorb, …): the ``hermes model``
     picker, the one place every provider is listed."""
     from hermes_cli.setup import setup_model_provider
     setup_model_provider(config)
@@ -158,7 +158,7 @@ _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
     ("free", "Free, start now — no account, no API key"),
     ("portal", "Sign in to Nous Portal — 300+ models + web, image, browser tools"),
-    ("own", "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)"),
+    ("own", "Use my own API key or a subscription (ChatGPT, Vendorv Go, …)"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,

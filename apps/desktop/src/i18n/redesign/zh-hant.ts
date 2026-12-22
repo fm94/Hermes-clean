@@ -487,7 +487,7 @@ export const zhHantRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: '機器人主動傳送訊息的頻道（例行任務輸出、提醒等）。'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: '例行任務傳遞的預設頻道或群組。'
       }
     }
@@ -961,7 +961,7 @@ export const zhHantRedesign: RedesignOverlay = {
     action: '匯入對話',
     search: '搜尋已載入的對話',
     scanError: '無法尋找對話',
-    emptyHelp: '此機器上的 Claude Code 和 Codex 對話將顯示在這裡。',
+    emptyHelp: '此機器上的 Vendorb Code 和 Codex 對話將顯示在這裡。',
     searchHelp: '嘗試其他標題或資料夾，或載入更多對話。',
     more: '載入更多對話',
     chooseHelp: '選擇對話，在匯入 Hermes 前查看歷程記錄。'

@@ -48,7 +48,7 @@ def test_build_cli_parser_defers_heavy_subcommand_modules():
         f"loaded = [m for m in {DEFERRED_MODULES!r} if m in sys.modules]",
         "assert not loaded, f'eagerly imported: {loaded}'",
         "for argv in (['bundles', 'list'], ['moa', 'list'], ['fallback', 'list'], "
-        "['connectors', 'list'], ['migrate', 'xai'], ['kanban', 'list'], ['lsp', 'status']):",
+        "['connectors', 'list'], ['migrate', 'vendorf'], ['kanban', 'list'], ['lsp', 'status']):",
         "    ns = parser.parse_args(argv)",
         "    assert callable(getattr(ns, 'func', None)), argv",
     ])

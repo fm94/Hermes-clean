@@ -61,16 +61,16 @@ def test_dashboard_modules_relative_imports_and_type_checking(tmp_path):
 
 def test_grouped_imports_count_each_module(tmp_path):
     lint = _load()
-    for name in ("exa", "firecrawl"):
+    for name in ("exa", "vendoraa"):
         _write(tmp_path / "plugins" / "web" / name / "plugin.yaml", f"name: {name}\n")
         _write(tmp_path / "plugins" / "web" / name / "provider.py")
     _write(tmp_path / "tools" / "web.py",
-           "import plugins.web.exa, plugins.web.firecrawl\n"
-           "from plugins.web import exa, firecrawl\n"
+           "import plugins.web.exa, plugins.web.vendoraa\n"
+           "from plugins.web import exa, vendoraa\n"
            "from plugins.web.exa.provider import A, B\n")
     assert lint.core_to_module(tmp_path) == [
-        "tools/web.py:1 plugins.web.exa", "tools/web.py:1 plugins.web.firecrawl",
-        "tools/web.py:2 plugins.web.exa", "tools/web.py:2 plugins.web.firecrawl",
+        "tools/web.py:1 plugins.web.exa", "tools/web.py:1 plugins.web.vendoraa",
+        "tools/web.py:2 plugins.web.exa", "tools/web.py:2 plugins.web.vendoraa",
         "tools/web.py:3 plugins.web.exa.provider",
     ]
 

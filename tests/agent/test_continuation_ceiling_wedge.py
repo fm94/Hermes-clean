@@ -26,7 +26,7 @@ def loop_agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -130,8 +130,8 @@ class TestContinuationCeilingWedge:
     def test_continuation_requests_carry_no_marks(self, loop_agent):
         """The scaffolding marks are Hermes bookkeeping. The centrally
         sanitized api_messages must never carry them — only the
-        chat-completions transport strips underscore keys, so anthropic
-        and bedrock requests would otherwise send them to the provider."""
+        chat-completions transport strips underscore keys, so vendora
+        and vendorn requests would otherwise send them to the provider."""
         from tests.agent.test_run_agent import _mock_response
 
         seen_api_messages = []

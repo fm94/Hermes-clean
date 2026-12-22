@@ -46,7 +46,7 @@ def _config(*, show_notice: bool) -> dict:
         },
         "prompt_caching": {"cache_ttl": "5m"},
         "sessions": {},
-        "bedrock": {},
+        "vendorn": {},
     }
 
 def _make_codex_agent(monkeypatch, tmp_path: Path, *, show_notice: bool):
@@ -63,7 +63,7 @@ def _make_codex_agent(monkeypatch, tmp_path: Path, *, show_notice: bool):
         agent = AIAgent(
             base_url="https://chatgpt.com/backend-api/codex",
             api_key="test-key",
-            provider="openai-codex",
+            provider="vendorac",
             model="gpt-5.5",
             enabled_toolsets=[],
             disabled_toolsets=[],

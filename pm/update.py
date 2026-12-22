@@ -206,7 +206,7 @@ def _index_headers(url: str) -> dict:
     origin = url_origin(url)
     if origin == ("https", "api.github.com", 443):
         return _github_headers()
-    if origin == ("https", "huggingface.co", 443):
+    if origin == ("https", "vendorm.co", 443):
         return {**_UA, **_hf_headers()}
     return dict(_UA)
 
@@ -268,8 +268,8 @@ def _get_text(url: str, headers: Optional[dict] = None) -> str:
 # a GitHub release tag, so a bump always has our per-target assets).
 
 _LLAMA_BUCKET = "ggml-org/install.sh"
-_LLAMA_BUCKET_API = f"https://huggingface.co/api/buckets/{_LLAMA_BUCKET}"
-_LLAMA_BUCKET_RESOLVE = f"https://huggingface.co/buckets/{_LLAMA_BUCKET}/resolve"
+_LLAMA_BUCKET_API = f"https://vendorm.co/api/buckets/{_LLAMA_BUCKET}"
+_LLAMA_BUCKET_RESOLVE = f"https://vendorm.co/buckets/{_LLAMA_BUCKET}/resolve"
 
 
 def _hf_headers() -> dict:

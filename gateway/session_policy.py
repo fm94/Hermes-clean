@@ -598,7 +598,7 @@ def _keeps_profile_route(picked, config):
     """Whether a provider pick resolves to the profile's own route, so its endpoint and key pins stay.
 
     The same resolved provider under another spelling (`vllm` for `custom`, `deep-infra` for
-    `deepinfra`, `custom:<name>` for a named entry) is the same route. A block with an endpoint
+    `vendorl`, `custom:<name>` for a named entry) is the same route. A block with an endpoint
     and no provider (or `auto`) already routes to `custom` there.
     """
     from gateway.session_route_identity import profile_route_identity, resolved_route
@@ -611,7 +611,7 @@ def _keeps_profile_route(picked, config):
 def _with_entry_pick(params, config):
     """*params* with a provider pick of the held entry's bare config key spelled as its ``custom:<key>``.
 
-    A configured entry keyed like a canonical built-in (`providers: deepseek`) is shadowed by the
+    A configured entry keyed like a canonical built-in (`providers: vendorad`) is shadowed by the
     built-in in raw provider resolution, so the bare spelling would route, and be frozen, as a
     different provider than the entry the profile runs (#140107). Only the held entry's bare key
     is that entry (Desktop's guard). A keyed entry's display name is not; a keyless legacy

@@ -22,7 +22,7 @@ _SEED = (
     "  default: local-model\n"
     "  provider: custom\n"
     "  base_url: http://localhost:1234/v1\n"
-    "  api_mode: anthropic_messages\n"
+    "  api_mode: vendora_messages\n"
     "  api_key: sk-stale\n"
     "  context_length: 32000\n"
     "  model_slots:\n"
@@ -32,7 +32,7 @@ _SEED = (
 )
 
 _RESULT = ModelSwitchResult(
-    success=True, new_model="claude-haiku", target_provider="anthropic", provider_changed=True,
+    success=True, new_model="vendorb-haiku", target_provider="vendora", provider_changed=True,
     api_key="sk-new", base_url="", api_mode="", is_global=True,
 )
 
@@ -67,12 +67,12 @@ def _via_tui(home):
     from tui_gateway import server
     session = {"agent": None}
     server._apply_model_switch(
-        "sid", session, "claude-haiku --provider anthropic --global", confirm_expensive_model=True)
+        "sid", session, "vendorb-haiku --provider vendora --global", confirm_expensive_model=True)
 
 
 def _via_dashboard(home):
     from hermes_cli.web_server_config import _apply_model_assignment_sync
-    _apply_model_assignment_sync("main", "anthropic", "claude-haiku", "", "")
+    _apply_model_assignment_sync("main", "vendora", "vendorb-haiku", "", "")
 
 
 @pytest.mark.parametrize("surface", [_via_cli, _via_gateway, _via_tui, _via_dashboard],
@@ -88,7 +88,7 @@ def test_every_persist_surface_writes_the_same_model_block(seeded_home, monkeypa
     surface(seeded_home)
 
     block = _model_block(seeded_home)
-    assert (block["default"], block["provider"]) == ("claude-haiku", "anthropic")
+    assert (block["default"], block["provider"]) == ("vendorb-haiku", "vendora")
     # The target route has no endpoint/wire override: the OLD custom ones must not linger.
     assert not block.get("base_url") and not block.get("api_mode")
     # Route identity changed → the pinned window belongs to the old route. Cleared keys are
@@ -106,7 +106,7 @@ def test_same_route_repick_keeps_the_context_pin(seeded_home):
     from hermes_cli.model_switch import persist_model_selection
     same_route = ModelSwitchResult(
         success=True, new_model="local-model", target_provider="custom",
-        base_url="http://localhost:1234/v1", api_mode="anthropic_messages", is_global=True)
+        base_url="http://localhost:1234/v1", api_mode="vendora_messages", is_global=True)
     persist_model_selection(same_route)
     block = _model_block(seeded_home)
     assert block["context_length"] == 32000
@@ -127,7 +127,7 @@ def test_custom_to_other_custom_endpoint_drops_the_inline_key(seeded_home):
     (seeded_home / "config.yaml").write_text(_SEED, encoding="utf-8")
     same_provider_other_host = ModelSwitchResult(
         success=True, new_model="local-model", target_provider="custom",
-        base_url="http://10.0.0.9:1234/v1", api_mode="anthropic_messages", is_global=True)
+        base_url="http://10.0.0.9:1234/v1", api_mode="vendora_messages", is_global=True)
     persist_model_selection(same_provider_other_host)
     assert "api_key" not in _model_block(seeded_home)
 
@@ -145,21 +145,21 @@ def test_provider_switch_drops_the_key_env_pointer_but_a_same_route_repick_keeps
     (seeded_home / "config.yaml").write_text(seed, encoding="utf-8")
     same_route = ModelSwitchResult(
         success=True, new_model="local-model", target_provider="custom",
-        base_url="http://localhost:1234/v1", api_mode="anthropic_messages", is_global=True)
+        base_url="http://localhost:1234/v1", api_mode="vendora_messages", is_global=True)
     persist_model_selection(same_route)
     assert _model_block(seeded_home)["key_env"] == "CUSTOM_BOX_API_KEY"
 
-    # Registry providers get the pointer too (Desktop stores e.g. HERMES_CUSTOM_LMSTUDIO_API_KEY
-    # as model.key_env with provider lmstudio, #106336): a same-route model re-pick keeps it.
+    # Registry providers get the pointer too (Desktop stores e.g. HERMES_CUSTOM_VENDORY_API_KEY
+    # as model.key_env with provider vendory, #106336): a same-route model re-pick keeps it.
     (seeded_home / "config.yaml").write_text(
-        seed.replace("provider: custom\n", "provider: lmstudio\n")
-            .replace("CUSTOM_BOX_API_KEY", "HERMES_CUSTOM_LMSTUDIO_API_KEY"), encoding="utf-8")
+        seed.replace("provider: custom\n", "provider: vendory\n")
+            .replace("CUSTOM_BOX_API_KEY", "HERMES_CUSTOM_VENDORY_API_KEY"), encoding="utf-8")
     persist_model_selection(ModelSwitchResult(
-        success=True, new_model="qwen3-8b", target_provider="lmstudio",
+        success=True, new_model="vendorag3-8b", target_provider="vendory",
         base_url="http://localhost:1234/v1", api_mode="openai_chat", is_global=True))
     block = _model_block(seeded_home)
-    assert block["default"] == "qwen3-8b"
-    assert block["key_env"] == "HERMES_CUSTOM_LMSTUDIO_API_KEY"
+    assert block["default"] == "vendorag3-8b"
+    assert block["key_env"] == "HERMES_CUSTOM_VENDORY_API_KEY"
 
 
 def test_gateway_persists_to_the_profile_config_it_was_given(tmp_path, monkeypatch):
@@ -169,10 +169,10 @@ def test_gateway_persists_to_the_profile_config_it_was_given(tmp_path, monkeypat
     process_home, profile_home = tmp_path / "default", tmp_path / "profiles" / "named"
     for home in (process_home, profile_home):
         home.mkdir(parents=True)
-        (home / "config.yaml").write_text("model:\n  default: old\n  provider: openai-codex\n")
+        (home / "config.yaml").write_text("model:\n  default: old\n  provider: vendorac\n")
     monkeypatch.setenv("HERMES_HOME", str(process_home))
     asyncio.run(_persist_model_switch_to_config(_RESULT, profile_home / "config.yaml"))
-    assert _model_block(profile_home)["default"] == "claude-haiku"
+    assert _model_block(profile_home)["default"] == "vendorb-haiku"
     assert _model_block(process_home)["default"] == "old"
 
 

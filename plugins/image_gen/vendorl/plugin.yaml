@@ -1,0 +1,7 @@
+name: vendorl
+version: 1.0.0
+description: "Vendorl image generation backend (FLUX, Vendorag-Image, …) via OpenAI-compatible /v1/images/generations. Catalog discovered live from api.vendorl.com."
+author: Georgi Atsev
+kind: backend
+requires_env:
+  - VENDORL_API_KEY

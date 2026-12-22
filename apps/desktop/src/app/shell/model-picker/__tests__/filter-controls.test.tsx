@@ -12,8 +12,8 @@ import { DEFAULT_MODEL_PICKER_FILTER_STATE, type ModelPickerFilterState } from '
 
 const copy = modelPickerCopy('en')
 const twoProviders: ModelOptionProvider[] = [
-  { models: ['gemini-3.1-pro'], name: 'Google', slug: 'google' },
-  { models: ['openai/gpt-6'], name: 'OpenRouter', slug: 'openrouter' }
+  { models: ['vendord-3.1-pro'], name: 'Google', slug: 'google' },
+  { models: ['openai/gpt-6'], name: 'Vendorc', slug: 'vendorc' }
 ]
 
 function Harness({
@@ -170,8 +170,8 @@ describe('the portal model picker filter row', () => {
     render(<Harness />)
 
     fireEvent.click(screen.getByRole('button', { name: 'All providers' }))
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'OpenRouter' }))
-    fireEvent.click(screen.getByRole('button', { name: 'OpenRouter' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Vendorc' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Vendorc' }))
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'All providers' }))
 
     expect(screen.getByRole('button', { name: 'All providers' })).toBeTruthy()
@@ -307,9 +307,9 @@ describe('the portal model picker filter row', () => {
       expect(providerButton.querySelector('.mp-provider-caret')?.getAttribute('width')).toBe('12')
 
       fireEvent.click(providerButton)
-      fireEvent.click(screen.getByRole('menuitemradio', { name: 'OpenRouter' }))
-      expect(screen.getByRole('button', { name: 'OpenRouter' }).querySelector('.mp-provider-label')?.textContent).toBe(
-        'OpenRouter'
+      fireEvent.click(screen.getByRole('menuitemradio', { name: 'Vendorc' }))
+      expect(screen.getByRole('button', { name: 'Vendorc' }).querySelector('.mp-provider-label')?.textContent).toBe(
+        'Vendorc'
       )
 
       unmount()

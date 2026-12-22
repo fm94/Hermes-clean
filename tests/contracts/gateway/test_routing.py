@@ -762,10 +762,10 @@ def test_prepare_topic_storage_is_idempotent_and_sets_the_schema_version(backend
 
 
 def test_gateway_runtime_precedence():
-    nested = {"gateway_runtime": {"provider": "openrouter", "base_url": "https://x", "api_mode": None}}
-    assert gateway_runtime(nested) == GatewayRuntime(provider="openrouter", base_url="https://x")
+    nested = {"gateway_runtime": {"provider": "vendorc", "base_url": "https://x", "api_mode": None}}
+    assert gateway_runtime(nested) == GatewayRuntime(provider="vendorc", base_url="https://x")
     # Nested with a provider wins over top-level keys and the billing fallback.
-    assert gateway_runtime({**nested, "provider": "top"}, billing_provider="bill") == GatewayRuntime(provider="openrouter", base_url="https://x")
+    assert gateway_runtime({**nested, "provider": "top"}, billing_provider="bill") == GatewayRuntime(provider="vendorc", base_url="https://x")
     # Top-level truthy keys next.
     assert gateway_runtime({"provider": "top", "base_url": "", "api_mode": "chat"}) == GatewayRuntime(provider="top", api_mode="chat")
     # The billing provider fills a missing top-level provider, also beside other top-level keys.
@@ -795,31 +795,31 @@ def test_gateway_runtime_precedence():
 
 def test_resume_route_after_a_switch_then_a_fallback_keeps_the_switched_pair():
     # CONTRACT: the nested route's own model wins over the model column, which the first accounted call rewrites to whatever served it (a fallback included), so resume pairs the switched provider with the switched model.
-    config = {"gateway_runtime": {"provider": "anthropic", "base_url": None, "api_mode": None, "model": "claude-opus-4"}}
-    assert resume_route(config, model="deepseek/deepseek-v4-flash", billing_provider="openrouter") == (
-        "claude-opus-4", GatewayRuntime(provider="anthropic"))
+    config = {"gateway_runtime": {"provider": "vendora", "base_url": None, "api_mode": None, "model": "vendorb-opus-4"}}
+    assert resume_route(config, model="vendorad/vendorad-v4-flash", billing_provider="vendorc") == (
+        "vendorb-opus-4", GatewayRuntime(provider="vendora"))
 
 
 def test_resume_route_after_a_fallback_served_first_call_keeps_the_pick():
     # CONTRACT: with no nested route, the pick in model_config wins over the model column, and the billing provider (which served the column's model) never fills the pick's provider.
-    assert resume_route({"model": "claude-opus-4", "provider": "anthropic"}, model="deepseek/deepseek-v4-flash",
-                        billing_provider="openrouter") == ("claude-opus-4", GatewayRuntime(provider="anthropic"))
-    assert resume_route({"model": "claude-opus-4"}, model="deepseek/deepseek-v4-flash",
-                        billing_provider="openrouter") == ("claude-opus-4", GatewayRuntime())
+    assert resume_route({"model": "vendorb-opus-4", "provider": "vendora"}, model="vendorad/vendorad-v4-flash",
+                        billing_provider="vendorc") == ("vendorb-opus-4", GatewayRuntime(provider="vendora"))
+    assert resume_route({"model": "vendorb-opus-4"}, model="vendorad/vendorad-v4-flash",
+                        billing_provider="vendorc") == ("vendorb-opus-4", GatewayRuntime())
 
 
 def test_resume_route_legacy_rows_written_with_the_column():
     # CONTRACT: a nested route from before the model stamp, and a confirmed runtime lock still naming the column, take the column's model; the billing provider then fills a missing provider.
-    legacy = {"model": "claude-opus-4", "provider": "anthropic",
-              "gateway_runtime": {"provider": "openai-codex", "api_mode": "codex_responses"}}
-    assert resume_route(legacy, model="gpt-6-sol", billing_provider="anthropic") == (
-        "gpt-6-sol", GatewayRuntime(provider="openai-codex", api_mode="codex_responses"))
-    locked = {"model": "claude-opus-4", "provider": "anthropic",
-              "browser_model_lock": {"model": "claude-sonnet-5", "provider": "anthropic", "confirmed": True}}
-    assert resume_route(locked, model="claude-sonnet-5") == ("claude-sonnet-5", GatewayRuntime(provider="anthropic"))
+    legacy = {"model": "vendorb-opus-4", "provider": "vendora",
+              "gateway_runtime": {"provider": "vendorac", "api_mode": "codex_responses"}}
+    assert resume_route(legacy, model="gpt-6-sol", billing_provider="vendora") == (
+        "gpt-6-sol", GatewayRuntime(provider="vendorac", api_mode="codex_responses"))
+    locked = {"model": "vendorb-opus-4", "provider": "vendora",
+              "browser_model_lock": {"model": "vendorb-sonnet-5", "provider": "vendora", "confirmed": True}}
+    assert resume_route(locked, model="vendorb-sonnet-5") == ("vendorb-sonnet-5", GatewayRuntime(provider="vendora"))
     # CONTRACT: an unconfirmed lock does not; the pick wins.
     unconfirmed = {**locked, "browser_model_lock": {**locked["browser_model_lock"], "confirmed": False}}
-    assert resume_route(unconfirmed, model="claude-sonnet-5")[0] == "claude-opus-4"
+    assert resume_route(unconfirmed, model="vendorb-sonnet-5")[0] == "vendorb-opus-4"
 
 
 def test_resume_route_falls_back_to_the_column_and_reads_a_json_config():

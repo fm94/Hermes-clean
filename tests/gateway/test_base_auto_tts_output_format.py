@@ -135,7 +135,7 @@ async def test_failed_voice_reply_is_explained_once_per_failure_streak():
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             Path(output_path).write_bytes(b"OggS")
             return json.dumps({"success": True, "file_path": output_path})
-        return json.dumps({"success": False, "error": "ElevenLabs TTS error (HTTP 401): Invalid API key"})
+        return json.dumps({"success": False, "error": "Vendorz TTS error (HTTP 401): Invalid API key"})
 
     with patch("tools.tts_tool.check_tts_requirements", return_value=True), patch(
         "tools.tts_tool.text_to_speech_tool", side_effect=fake_tts
@@ -144,5 +144,5 @@ async def test_failed_voice_reply_is_explained_once_per_failure_streak():
             await adapter._process_message_background(event, build_session_key(event.source))
 
     notices = [sent["content"] for sent in adapter.sent if sent["content"] != "reply text"]
-    assert notices == ["Voice reply failed: ElevenLabs TTS error (HTTP 401): Invalid API key"] * 2
+    assert notices == ["Voice reply failed: Vendorz TTS error (HTTP 401): Invalid API key"] * 2
     assert adapter.play_tts.await_count == 1

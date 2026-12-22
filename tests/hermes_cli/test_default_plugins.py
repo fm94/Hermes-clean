@@ -52,19 +52,19 @@ def test_a_tree_the_left_core_migrator_could_not_enable_is_owed_not_settled(tmp_
 
 
 def test_the_default_retry_enables_the_left_core_migrators_tree_in_place(tmp_path, monkeypatch):
-    """Greptile: the left-core migrator placed Weixin (its install record names the catalog entry) but the
+    """Greptile: the left-core migrator placed Vendoray (its install record names the catalog entry) but the
     enable was refused. The default pass resumes that install in place (the installer reuses a recorded, not
     enabled tree), never discarding it to refetch: the copy and anything local in it survive, also offline."""
     import json
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     home = tmp_path / "home"
-    tree = home / "plugins" / "weixin"
+    tree = home / "plugins" / "vendoray"
     tree.mkdir(parents=True)
-    (tree / "plugin.yaml").write_text("name: weixin\n", encoding="utf-8")
+    (tree / "plugin.yaml").write_text("name: vendoray\n", encoding="utf-8")
     (tree / "local.json").write_text("{}", encoding="utf-8")
-    (home / "plugins" / ".install-metadata.json").write_text(json.dumps({"weixin": {"catalog": {"name": "weixin"}}}))
-    lcm_homes._placed(home, "weixin").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "weixin").touch()
+    (home / "plugins" / ".install-metadata.json").write_text(json.dumps({"vendoray": {"catalog": {"name": "vendoray"}}}))
+    lcm_homes._placed(home, "vendoray").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendoray").touch()
     discards: list = []
 
     def install_into(h, consent=None):
@@ -84,35 +84,35 @@ def test_the_default_retry_enables_the_left_core_migrators_tree_in_place(tmp_pat
         return install
     monkeypatch.setattr(lcm_migrate, "_install_into", install_into)
 
-    assert default_plugins.install_defaults(home, entries=[_entry("weixin")])["installed"] == ["weixin"]
+    assert default_plugins.install_defaults(home, entries=[_entry("vendoray")])["installed"] == ["vendoray"]
     assert discards == [None], "the migrator's placed tree was discarded before a refetch"
     assert (tree / "local.json").is_file()
 
 
-@pytest.mark.parametrize("name", ["platforms/weixin", "weixin-platform"])
+@pytest.mark.parametrize("name", ["platforms/vendoray", "vendoray-platform"])
 def test_a_core_era_disable_keeps_the_tree_the_left_core_migrator_could_not_enable(tmp_path, installs, name):
-    """The same refused-enable tree, in a home whose ``plugins.disabled`` names Weixin by its core-era key: the
+    """The same refused-enable tree, in a home whose ``plugins.disabled`` names Vendoray by its core-era key: the
     user chose it off, so the default pass keeps that copy as it is (never discards it to retry a download)."""
     home = tmp_path / "home"
-    (home / "plugins" / "weixin").mkdir(parents=True)
+    (home / "plugins" / "vendoray").mkdir(parents=True)
     (home / "config.yaml").write_text(f"plugins:\n  disabled: [{name}]\n", encoding="utf-8")
-    lcm_homes._placed(home, "weixin").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "weixin").touch()
+    lcm_homes._placed(home, "vendoray").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendoray").touch()
 
-    assert default_plugins.install_defaults(home, entries=[_entry("weixin")])["installed"] == []
-    assert installs == [] and (home / "plugins" / "weixin").is_dir()
+    assert default_plugins.install_defaults(home, entries=[_entry("vendoray")])["installed"] == []
+    assert installs == [] and (home / "plugins" / "vendoray").is_dir()
 
 
 def test_a_tree_the_left_core_migrator_placed_and_the_user_removed_stays_removed(tmp_path, installs):
-    """Greptile: the left-core migrator placed weixin, its enable was refused (``left-core.placed-weixin``), and the
+    """Greptile: the left-core migrator placed vendoray, its enable was refused (``left-core.placed-vendoray``), and the
     user removed that copy. The default pass reads the missing tree as the user's removal, as it does for a tree
     its own failed attempt left, and installs nothing."""
     home = tmp_path / "home"
     home.mkdir()
-    lcm_homes._placed(home, "weixin").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "weixin").touch()
+    lcm_homes._placed(home, "vendoray").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendoray").touch()
 
-    assert default_plugins.install_defaults(home, entries=[_entry("weixin")]) == {"installed": [], "owed": []}
+    assert default_plugins.install_defaults(home, entries=[_entry("vendoray")]) == {"installed": [], "owed": []}
     assert installs == []
 
 
@@ -121,9 +121,9 @@ def test_a_left_core_leftover_the_retry_removed_and_then_failed_stays_owed(tmp_p
     refetch fails. That missing tree is ours, not the user's removal: the next pass tries again."""
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     home = tmp_path / "home"
-    (home / "plugins" / "weixin").mkdir(parents=True)
-    lcm_homes._placed(home, "weixin").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "weixin").touch()
+    (home / "plugins" / "vendoray").mkdir(parents=True)
+    lcm_homes._placed(home, "vendoray").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendoray").touch()
     attempts: list[str] = []
 
     def install_into(h, consent=None):
@@ -135,44 +135,44 @@ def test_a_left_core_leftover_the_retry_removed_and_then_failed_stays_owed(tmp_p
             return {"ok": False, "error": "fatal: unable to access 'https://github.com/'"}
         return install
     monkeypatch.setattr(lcm_migrate, "_install_into", install_into)
-    entries = [_entry("weixin")]
+    entries = [_entry("vendoray")]
 
-    assert default_plugins.install_defaults(home, entries=entries)["owed"] == ["weixin"]
-    assert not (home / "plugins" / "weixin").exists()
-    assert default_plugins.install_defaults(home, entries=entries)["owed"] == ["weixin"]
-    assert attempts == ["weixin"] * 2, "a tree we removed was read as the user's removal"
+    assert default_plugins.install_defaults(home, entries=entries)["owed"] == ["vendoray"]
+    assert not (home / "plugins" / "vendoray").exists()
+    assert default_plugins.install_defaults(home, entries=entries)["owed"] == ["vendoray"]
+    assert attempts == ["vendoray"] * 2, "a tree we removed was read as the user's removal"
 
 
 @pytest.mark.parametrize("listed", ["disabled", "enabled"])
-@pytest.mark.parametrize("name", ["platforms/qqbot", "qqbot-platform"])
-def test_a_core_era_choice_keeps_the_qqbot_tree_the_left_core_migrator_could_not_enable(tmp_path, installs, name, listed):
+@pytest.mark.parametrize("name", ["platforms/vendorbb", "vendorbb-platform"])
+def test_a_core_era_choice_keeps_the_vendorbb_tree_the_left_core_migrator_could_not_enable(tmp_path, installs, name, listed):
     """The same refused-enable tree, in a home whose ``plugins.disabled`` or ``plugins.enabled`` names QQ Bot by its
     core-era key (the loader honours both): the user chose, so the default pass keeps that copy as it is (never
     discards a working copy to retry a download that may fail)."""
     home = tmp_path / "home"
-    (home / "plugins" / "qqbot").mkdir(parents=True)
+    (home / "plugins" / "vendorbb").mkdir(parents=True)
     (home / "config.yaml").write_text(f"plugins:\n  {listed}: [{name}]\n", encoding="utf-8")
-    lcm_homes._placed(home, "qqbot").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "qqbot").touch()
+    lcm_homes._placed(home, "vendorbb").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendorbb").touch()
 
-    assert default_plugins.install_defaults(home, entries=[_entry("qqbot")])["installed"] == []
-    assert installs == [] and (home / "plugins" / "qqbot").is_dir()
+    assert default_plugins.install_defaults(home, entries=[_entry("vendorbb")])["installed"] == []
+    assert installs == [] and (home / "plugins" / "vendorbb").is_dir()
 
 
 @pytest.mark.parametrize("listed", ["disabled", "enabled"])
-@pytest.mark.parametrize("name", ["platforms/feishu", "feishu-platform"])
-def test_a_core_era_choice_keeps_the_tree_the_left_core_migrator_could_not_enable_feishu(tmp_path, installs, name, listed):
-    """The same refused-enable tree, in a home whose ``plugins.disabled`` or ``plugins.enabled`` names Feishu by its
+@pytest.mark.parametrize("name", ["platforms/vendorbd", "vendorbd-platform"])
+def test_a_core_era_choice_keeps_the_tree_the_left_core_migrator_could_not_enable_vendorbd(tmp_path, installs, name, listed):
+    """The same refused-enable tree, in a home whose ``plugins.disabled`` or ``plugins.enabled`` names Vendorbd by its
     core-era key (the loader honours both): the user chose, so the default pass keeps that copy as it is (never
     discards a working copy to retry a download that may fail)."""
     home = tmp_path / "home"
-    (home / "plugins" / "feishu").mkdir(parents=True)
+    (home / "plugins" / "vendorbd").mkdir(parents=True)
     (home / "config.yaml").write_text(f"plugins:\n  {listed}: [{name}]\n", encoding="utf-8")
-    lcm_homes._placed(home, "feishu").parent.mkdir(parents=True)
-    lcm_homes._placed(home, "feishu").touch()
+    lcm_homes._placed(home, "vendorbd").parent.mkdir(parents=True)
+    lcm_homes._placed(home, "vendorbd").touch()
 
-    assert default_plugins.install_defaults(home, entries=[_entry("feishu")])["installed"] == []
-    assert installs == [] and (home / "plugins" / "feishu").is_dir()
+    assert default_plugins.install_defaults(home, entries=[_entry("vendorbd")])["installed"] == []
+    assert installs == [] and (home / "plugins" / "vendorbd").is_dir()
 
 
 def test_default_is_installed_once_and_a_removal_sticks(tmp_path, installs):
@@ -356,16 +356,16 @@ def test_a_platform_core_still_bundles_is_not_a_default_until_core_drops_it(tmp_
 
     import hermes_cli.plugin_catalog as catalog
     from hermes_cli import plugins
-    bundled = tmp_path / "plugins" / "platforms" / "weixin"
+    bundled = tmp_path / "plugins" / "platforms" / "vendoray"
     bundled.mkdir(parents=True)
     (bundled / "__init__.py").write_text("", encoding="utf-8")
-    entries = [dataclasses.replace(_entry("weixin"), category="platform"),
+    entries = [dataclasses.replace(_entry("vendoray"), category="platform"),
                dataclasses.replace(_entry("brand-new-chat"), category="platform"), _entry("tools")]
     monkeypatch.setattr(catalog, "load_catalog_live", lambda: entries)
     monkeypatch.setattr(plugins, "get_bundled_plugins_dir", lambda: tmp_path / "plugins")
     assert [entry.name for entry in default_plugins.default_entries()] == ["brand-new-chat", "tools"]
-    (bundled / "__init__.py").unlink()  # the release that drops Weixin from core (a stray __pycache__ may stay)
-    assert [entry.name for entry in default_plugins.default_entries()] == ["weixin", "brand-new-chat", "tools"]
+    (bundled / "__init__.py").unlink()  # the release that drops Vendoray from core (a stray __pycache__ may stay)
+    assert [entry.name for entry in default_plugins.default_entries()] == ["vendoray", "brand-new-chat", "tools"]
 
 
 def test_an_unreadable_config_keeps_the_home_owed_and_a_repinned_leftover_is_replaced(tmp_path, monkeypatch):
@@ -446,9 +446,9 @@ def test_a_version_spec_default_is_a_default_only_on_the_hermes_it_names(monkeyp
     key those cores would ignore). The verdict is requires_hermes's: an unknown version (a local build) passes."""
     from hermes_cli import plugins_manifest
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: running)
-    entry = entry_from_mapping({"name": "weixin", "repo": "https://github.com/NousResearch/hermes-official-plugins",
+    entry = entry_from_mapping({"name": "vendoray", "repo": "https://github.com/NousResearch/hermes-official-plugins",
                                 "sha": "a" * 40, "description": "d", "maintainer": "NousResearch",
-                                "tier": "official", "default": ">=0.23.6"}, "weixin")
+                                "tier": "official", "default": ">=0.23.6"}, "vendoray")
     assert entry.default is is_default
     assert default_plugins._filter_defaults([entry]) == ([entry] if is_default else [])
 

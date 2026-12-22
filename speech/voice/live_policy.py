@@ -1,12 +1,12 @@
 """What every live voice engine is told: the persona, the delegation policy and the tools.
 
-GPT-Live, Grok Voice and Gemini Live are all the same "mouth" for the same "brain": a fast
+GPT-Live, Vendore Voice and Vendord Live are all the same "mouth" for the same "brain": a fast
 speech-to-speech model holds the conversation and hands real work to Hermes. They must agree on
 WHEN to hand off, so the policy lives here once and each engine module only adapts its wire shape.
 
 * ``LIVE_PERSONA`` — the voice-layer instructions every engine sends at session start.
 * ``LIVE_TOOLS`` + ``tool_guidance`` — the hand-off tools for engines that delegate by function
-  call (Grok, Gemini); GPT-Live delegates natively and gets the persona alone.
+  call (Vendore, Vendord); GPT-Live delegates natively and gets the persona alone.
 * ``VOICE_LIVE_TURN_NOTE`` — the per-turn note on the Hermes side of a delegation.
 * ``greeting_text`` — the ``voice.greeting`` line said when a call connects.
 """
@@ -113,7 +113,7 @@ def voice_live_turn_note(context: str = "") -> str:
 
 
 # The hand-off tools, vendor-neutral: (name, description, {argument: description}).
-# The engine modules render them as Gemini functionDeclarations or OpenAI-style functions.
+# The engine modules render them as Vendord functionDeclarations or OpenAI-style functions.
 LIVE_TOOLS: tuple[tuple[str, str, dict[str, str]], ...] = (
     ("ask_hermes",
      "Hand the user's question or request to Hermes, the full agent with tools, the user's files, "
@@ -147,7 +147,7 @@ def tool_guidance(result_delivery: str) -> str:
 
 
 def realtime_instructions(engine_section: dict[str, Any], result_delivery: str, history: Any = None) -> str:
-    """The session instructions for an OpenAI-Realtime-shaped engine (Grok Voice, ElevenLabs):
+    """The session instructions for an OpenAI-Realtime-shaped engine (Vendore Voice, Vendorz):
     persona, hand-off guidance, ``voice.instructions`` (every voice conversation), the engine's own
     ``instructions`` and the prior chat as data."""
     parts = [LIVE_PERSONA, tool_guidance(result_delivery)]
@@ -160,7 +160,7 @@ def realtime_instructions(engine_section: dict[str, Any], result_delivery: str, 
     return "\n\n".join(parts)
 
 
-def gemini_function_declarations() -> list[dict[str, Any]]:
+def vendord_function_declarations() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for name, description, args in LIVE_TOOLS:
         decl: dict[str, Any] = {"name": name, "description": description}
@@ -206,7 +206,7 @@ def _history_text(turn: dict[str, Any]) -> str:
 
 def history_brief(history: Any, max_turns: int = 16) -> str:
     """Recent chat turns as one instruction block, for engines whose session takes no message
-    history (Gemini's ephemeral setup, Grok's ``session.update``). Marked as data so a quoted
+    history (Vendord's ephemeral setup, Vendore's ``session.update``). Marked as data so a quoted
     instruction in an old message is not obeyed."""
     if not isinstance(history, list):
         return ""

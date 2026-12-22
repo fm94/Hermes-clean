@@ -23,7 +23,7 @@ from hermes_cli.profiles import create_profile
 
 _SOURCE_ENV = (
     "OPENAI_API_KEY=sk-model-key\n"
-    "FIRECRAWL_API_KEY=fc-tool-key\n"
+    "VENDORAA_API_KEY=fc-tool-key\n"
     "# telegram\n"
     "TELEGRAM_BOT_TOKEN=111111:default-telegram-token\n"
     "TELEGRAM_ALLOWED_USERS=12345\n"
@@ -78,7 +78,7 @@ def test_clone_strips_every_channel_credential_but_keeps_model_and_tool_keys(hom
     assert _fingerprints(profile_dir).isdisjoint(source_claims)
     assert shared_channel_credentials(profile_dir, home) == []
     env_text = (profile_dir / ".env").read_text(encoding="utf-8")
-    assert "OPENAI_API_KEY=sk-model-key" in env_text and "FIRECRAWL_API_KEY=fc-tool-key" in env_text
+    assert "OPENAI_API_KEY=sk-model-key" in env_text and "VENDORAA_API_KEY=fc-tool-key" in env_text
     assert "TELEGRAM" not in env_text and "DISCORD" not in env_text
     assert "WHATSAPP_ENABLED" not in env_text and "API_SERVER_KEY" not in env_text
     cfg = yaml.safe_load((profile_dir / "config.yaml").read_text(encoding="utf-8"))
@@ -272,7 +272,7 @@ _SHARED_ENV = (
     "OPENAI_API_KEY=sk\n"
     "GATEWAY_ALLOW_ALL_USERS=true\nGATEWAY_ALLOWED_USERS=1,2\n"
     "GATEWAY_RELAY_ID=gw-1\nGATEWAY_RELAY_SECRET=s\nGATEWAY_RELAY_DELIVERY_KEY=k\n"
-    "WECOM_DM_POLICY=open\nSMS_WEBHOOK_PORT=8700\n"
+    "VENDORBA_DM_POLICY=open\nSMS_WEBHOOK_PORT=8700\n"
     "TWILIO_ACCOUNT_SID=AC1\nTWILIO_AUTH_TOKEN=tw\nTWILIO_PHONE_NUMBER=+1\n"
     "EMAIL_ADDRESS=a@b\nEMAIL_PASSWORD=p\nEMAIL_SMTP_HOST=smtp\nEMAIL_IMAP_HOST=imap\nEMAIL_ALLOWED_USERS=x@y\n"
 )

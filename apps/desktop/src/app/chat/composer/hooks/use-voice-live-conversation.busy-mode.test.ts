@@ -17,10 +17,10 @@ import {
 
 // #142410: under display.busy_input_mode steer/queue a newer spoken request never kills the
 // running turn (and its tool call): steer joins it, queue waits behind it for its own owner
-// admission (live-voice-admissions.ts). Gemini Live is the transport (its hand-offs carry the
+// admission (live-voice-admissions.ts). Vendord Live is the transport (its hand-offs carry the
 // explicit request).
 
-vi.mock('@/lib/gemini-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).geminiLiveMock())
+vi.mock('@/lib/vendord-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).vendordLiveMock())
 vi.mock('@/lib/voice-live', async importOriginal =>
   (await import('./use-voice-live-conversation.busy-mode.fixture')).voiceLiveMock(importOriginal)
 )
@@ -45,7 +45,7 @@ describe('Live voice: busy_input_mode keeps a running turn for a newer request',
           busyInputMode,
           consumePendingResponse: vi.fn(),
           enabled: true,
-          mode: 'gemini-live',
+          mode: 'vendord-live',
           onInterrupt,
           onSteer,
           onSubmit,
@@ -97,7 +97,7 @@ describe('Live voice: busy_input_mode keeps a running turn for a newer request',
     expect(onSubmit).toHaveBeenCalledTimes(submits)
   })
 
-  // Gemini can hand one request off twice: the steered follow-up is the running request then, and
+  // Vendord can hand one request off twice: the steered follow-up is the running request then, and
   // a refusal landing after the repeat still submits it once.
   it('a repeated hand-off of a steered request is not steered twice, nor lost when refused', async () => {
     let refuse = (_accepted: boolean) => {}
@@ -414,7 +414,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
     expect(onInterrupt).not.toHaveBeenCalled()
   })
 
-  // Gemini repeats B while a typed turn runs (no voice delegation holds the call): B is one request.
+  // Vendord repeats B while a typed turn runs (no voice delegation holds the call): B is one request.
   it('a repeated hand-off of a waiting request is submitted once', async () => {
     const { onSubmit, say, start, wait } = await admissionChat()
     start('adm-typed', 'u-t', 'Summarise the log')
@@ -643,7 +643,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
-  // Two distinct requests in one Gemini functionCalls frame: a newer request is not a cancel, so
+  // Two distinct requests in one Vendord functionCalls frame: a newer request is not a cancel, so
   // both are steered into the running turn.
   it('two requests in one hand-off frame are both steered', async () => {
     const onSteer = vi.fn(async (_text: string) => true)
@@ -731,7 +731,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
     expect(transport.speak.map(([, text]) => text).join(' ')).not.toContain('typed answer')
   })
 
-  // Gemini answers a tool call before it transcribes the words: the late transcript never makes
+  // Vendord answers a tool call before it transcribes the words: the late transcript never makes
   // the same request again 1 s later a second submit. The same words said again while that request
   // still runs (no Stop) are, as on main, the running request: not submitted again.
   it('a late transcript belongs to the hand-off it came before', async () => {

@@ -110,10 +110,10 @@ def check_packages():
         warn("edge-tts", "not installed — edge TTS unavailable")
 
     try:
-        import elevenlabs
-        check("elevenlabs SDK", True)
+        import vendorz
+        check("vendorz SDK", True)
     except ImportError:
-        warn("elevenlabs SDK", "not installed — premium TTS unavailable")
+        warn("vendorz SDK", "not installed — premium TTS unavailable")
 
     return ok
 
@@ -171,7 +171,7 @@ def check_system_tools():
 
 
 def check_env_vars():
-    """Check environment variables. Returns (ok, token, groq_key, eleven_key)."""
+    """Check environment variables. Returns (ok, token, vendorh_key, eleven_key)."""
     section("Environment Variables")
 
     # Load .env
@@ -218,23 +218,23 @@ def check_env_vars():
     else:
         warn("DISCORD_ALLOWED_USERS", "not set — all users can use voice")
 
-    groq_key = os.getenv("GROQ_API_KEY", "")
-    eleven_key = os.getenv("ELEVENLABS_API_KEY", "")
+    vendorh_key = os.getenv("VENDORH_API_KEY", "")
+    eleven_key = os.getenv("VENDORZ_API_KEY", "")
 
-    if groq_key:
-        check("GROQ_API_KEY (STT)", True)
+    if vendorh_key:
+        check("VENDORH_API_KEY (STT)", True)
     else:
-        warn("GROQ_API_KEY", "not set — Groq STT unavailable")
+        warn("VENDORH_API_KEY", "not set — Vendorh STT unavailable")
 
     if eleven_key:
-        check("ELEVENLABS_API_KEY (TTS)", True)
+        check("VENDORZ_API_KEY (TTS)", True)
     else:
-        warn("ELEVENLABS_API_KEY", "not set — ElevenLabs TTS unavailable")
+        warn("VENDORZ_API_KEY", "not set — Vendorz TTS unavailable")
 
-    return ok, token, groq_key, eleven_key
+    return ok, token, vendorh_key, eleven_key
 
 
-def check_config(groq_key, eleven_key):
+def check_config(vendorh_key, eleven_key):
     """Check hermes config.yaml."""
     section("Configuration")
 
@@ -250,14 +250,14 @@ def check_config(groq_key, eleven_key):
             check("STT provider", True, stt_provider)
             check("TTS provider", True, tts_provider)
 
-            if stt_provider == "groq" and not groq_key:
-                warn("STT config says groq but GROQ_API_KEY is missing")
-            if stt_provider == "mistral" and not os.getenv("MISTRAL_API_KEY"):
-                warn("STT config says mistral but MISTRAL_API_KEY is missing")
-            if tts_provider == "elevenlabs" and not eleven_key:
-                warn("TTS config says elevenlabs but ELEVENLABS_API_KEY is missing")
-            if tts_provider == "mistral" and not os.getenv("MISTRAL_API_KEY"):
-                warn("TTS config says mistral but MISTRAL_API_KEY is missing")
+            if stt_provider == "vendorh" and not vendorh_key:
+                warn("STT config says vendorh but VENDORH_API_KEY is missing")
+            if stt_provider == "vendorg" and not os.getenv("VENDORG_API_KEY"):
+                warn("STT config says vendorg but VENDORG_API_KEY is missing")
+            if tts_provider == "vendorz" and not eleven_key:
+                warn("TTS config says vendorz but VENDORZ_API_KEY is missing")
+            if tts_provider == "vendorg" and not os.getenv("VENDORG_API_KEY"):
+                warn("TTS config says vendorg but VENDORG_API_KEY is missing")
         except Exception as e:
             warn("config.yaml", f"parse error: {e}")
     else:
@@ -377,9 +377,9 @@ def main():
 
     all_ok &= check_packages()
     all_ok &= check_system_tools()
-    env_ok, token, groq_key, eleven_key = check_env_vars()
+    env_ok, token, vendorh_key, eleven_key = check_env_vars()
     all_ok &= env_ok
-    check_config(groq_key, eleven_key)
+    check_config(vendorh_key, eleven_key)
     all_ok &= check_bot_permissions(token)
 
     # Summary

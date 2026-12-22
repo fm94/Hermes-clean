@@ -39,7 +39,7 @@ def _config(max_attempts) -> dict:
         },
         "prompt_caching": {"cache_ttl": "5m"},
         "sessions": {},
-        "bedrock": {},
+        "vendorn": {},
     }
 
 
@@ -73,7 +73,7 @@ def _make_agent(monkeypatch, tmp_path: Path, *, max_attempts) -> AIAgent:
         patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             api_key="test-key",
             model="test/model",
             enabled_toolsets=[],

@@ -38,21 +38,21 @@ def test_show_status_displays_configured_dict_model_and_provider_label(monkeypat
     monkeypatch.setattr(
         status_mod,
         "load_config",
-        lambda: {"model": {"default": "anthropic/claude-sonnet-4", "provider": "anthropic"}},
+        lambda: {"model": {"default": "vendora/vendorb-sonnet-4", "provider": "vendora"}},
         raising=False,
     )
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "anthropic", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "anthropic", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Anthropic", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "vendora", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "vendora", raising=False)
+    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Vendora", raising=False)
 
     status_mod.show_status(SimpleNamespace(full=True, deep=False))
 
     out = capsys.readouterr().out
-    assert "Model:        anthropic/claude-sonnet-4" in out
-    assert "Provider:     Anthropic" in out
+    assert "Model:        vendora/vendorb-sonnet-4" in out
+    assert "Provider:     Vendora" in out
 
 
-def test_show_status_reports_empty_lmstudio_listing_as_reachable(monkeypatch, capsys, tmp_path):
+def test_show_status_reports_empty_vendory_listing_as_reachable(monkeypatch, capsys, tmp_path):
     from hermes_cli import status as status_mod
 
     _patch_common_status_deps(monkeypatch, status_mod, tmp_path)
@@ -61,23 +61,23 @@ def test_show_status_reports_empty_lmstudio_listing_as_reachable(monkeypatch, ca
         "load_config",
         lambda: {
             "model": {
-                "default": "qwen/qwen3-coder-30b",
-                "provider": "lmstudio",
+                "default": "vendorag/vendorag3-coder-30b",
+                "provider": "vendory",
                 "base_url": "http://127.0.0.1:1234/v1",
             }
         },
         raising=False,
     )
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "lmstudio", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "lmstudio", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "LM Studio", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "vendory", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "vendory", raising=False)
+    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Vendory", raising=False)
     monkeypatch.setattr(
-        "hermes_cli.models_local.probe_lmstudio_models",
+        "hermes_cli.models_local.probe_vendory_models",
         lambda api_key=None, base_url=None, timeout=5.0: [],
     )
 
     status_mod.show_status(SimpleNamespace(full=True, deep=False))
 
     out = capsys.readouterr().out
-    assert "LM Studio" in out
+    assert "Vendory" in out
     assert "reachable (0 model(s)) at http://127.0.0.1:1234/v1" in out

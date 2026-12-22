@@ -566,7 +566,7 @@ def preflight_db_writability(db_path: Path, *, db_label: str = "state.db", direc
     otherwise fail fast naming the file and command. Never deletes/truncates a WAL sidecar — once writable, the
     normal open checkpoints it. ``:memory:``/``file:`` skipped. Shared with ``kanban_db``.
 
-    Port of Kilo-Org/kilocode#12508's startup preflight. This preflight:
+    Port of Kilo-Org/vendoru#12508's startup preflight. This preflight:
     """
     if str(db_path) == ":memory:" or str(db_path).startswith("file:"):
         return

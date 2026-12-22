@@ -13,8 +13,8 @@ Full reference: https://hermesagent.com/docs/user-guide/configuration
 | `compression` | `enabled`, `threshold` (0.50), `target_ratio` (0.20) |
 | `display` | `skin`, `interface` (cli/tui), `language`, `show_reasoning`, `show_cost`, `pet` |
 | `approvals` | `mode` (smart/manual/off), `timeout`, `cron_mode` |
-| `stt` | `enabled`, `provider` (local/groq/openai/mistral/elevenlabs/deepinfra) |
-| `tts` | `provider` (edge/elevenlabs/openai/minimax/mistral/neutts/gemini/piper/kittentts/deepinfra/xai) |
+| `stt` | `enabled`, `provider` (local/vendorh/openai/vendorg/vendorz/vendorl) |
+| `tts` | `provider` (edge/vendorz/openai/vendorak/vendorg/neutts/vendord/piper/kittentts/vendorl/vendorf) |
 | `memory` | `memory_enabled`, `user_profile_enabled`, `provider`, `write_approval` |
 | `security` | `redact_secrets`, `website_blocklist` |
 | `browser` | `headed` (false), `engine` (auto/lightpanda), `executable_path` ("" = auto-detect Chromium), `user_data_dir` ("" = fresh ephemeral profile per session), `chromium_args` ([]), `command_timeout` (Chromium launch timeout floor), `cloud_provider`, `cdp_url`, `use_real_profile` |
@@ -55,7 +55,7 @@ Full enumeration: `TOOLSETS` dict in `tools/toolsets.py` (`_HERMES_CORE_TOOLS` i
 | `kanban` | Multi-agent work-queue tools (gated to workers) |
 | `debugging` | Extra introspection tools (off by default) |
 | `safe` | Minimal low-risk toolset for locked-down sessions |
-| `discord`, `discord_admin` | Service integrations (gated on their credentials). `homeassistant` (`ha_*` tools), `spotify` (`spotify_*` tools), `yuanbao` (`yb_*` tools) and `feishu_doc` / `feishu_drive` (`feishu_*` tools) are not built in: they come from the `homeassistant` / `spotify` / `yuanbao` / `feishu` catalog plugins (`hermes plugins install <name>`) |
+| `discord`, `discord_admin` | Service integrations (gated on their credentials). `homeassistant` (`ha_*` tools), `spotify` (`spotify_*` tools), `vendorbe` (`yb_*` tools) and `vendorbd_doc` / `vendorbd_drive` (`vendorbd_*` tools) are not built in: they come from the `homeassistant` / `spotify` / `vendorbe` / `vendorbd` catalog plugins (`hermes plugins install <name>`) |
 
 Camofox is no longer built in: `hermes plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `hermes update`.
 
@@ -70,23 +70,23 @@ Voice messages from messaging platforms are auto-transcribed.
 ```yaml
 stt:
   enabled: true
-  provider: local   # local (faster-whisper, free) | groq | openai | mistral | elevenlabs | deepinfra
+  provider: local   # local (faster-whisper, free) | vendorh | openai | vendorg | vendorz | vendorl
   local:
     model: base     # tiny, base, small, medium, large-v3, turbo
 ```
 
-Auto-detect priority: local faster-whisper (`python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`) → Groq (`GROQ_API_KEY`, free tier) → OpenAI (`VOICE_TOOLS_OPENAI_KEY`) → Mistral Voxtral (`MISTRAL_API_KEY`).
+Auto-detect priority: local faster-whisper (`python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`) → Vendorh (`VENDORH_API_KEY`, free tier) → OpenAI (`VOICE_TOOLS_OPENAI_KEY`) → Vendorg Voxtral (`VENDORG_API_KEY`).
 
 ### TTS (Text → Voice)
 
 | Provider | Env var | Free? |
 |----------|---------|-------|
 | Edge TTS (default) | None | Yes |
-| ElevenLabs | `ELEVENLABS_API_KEY` | Free tier |
+| Vendorz | `VENDORZ_API_KEY` | Free tier |
 | OpenAI | `VOICE_TOOLS_OPENAI_KEY` | Paid |
-| MiniMax | `MINIMAX_API_KEY` | Paid |
-| Mistral | `MISTRAL_API_KEY` | Paid |
-| Gemini | `GOOGLE_API_KEY` | Free tier |
+| Vendorak | `VENDORAK_API_KEY` | Paid |
+| Vendorg | `VENDORG_API_KEY` | Paid |
+| Vendord | `GOOGLE_API_KEY` | Free tier |
 | NeuTTS / Piper / KittenTTS (local) | None | Free |
 
 Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice), `/voice off`.

@@ -61,7 +61,7 @@ def test_authoritative_task_strips_only_destination_fields():
         effective = _get_auxiliary_task_config(task)
         resolved = _resolve_task_provider_model(
             task,
-            provider="openrouter",
+            provider="vendorc",
             model="main-model",
             api_key="main-key",
         )
@@ -78,14 +78,14 @@ def test_authoritative_task_strips_only_destination_fields():
     ):
         assert field not in effective
 
-    assert resolved == ("openrouter", "main-model", None, "main-key", None)
+    assert resolved == ("vendorc", "main-model", None, "main-key", None)
 
 
 def test_truncated_aux_summary_retries_on_complete_main_route():
     with patch("agent.context_compressor.get_model_context_length", return_value=100_000):
         compressor = ContextCompressor(
             model="main-model",
-            provider="openrouter",
+            provider="vendorc",
             api_key="main-key",
             quiet_mode=True,
             summary_model_override="aux-model",
@@ -111,7 +111,7 @@ def test_truncated_aux_summary_retries_on_complete_main_route():
     retry = calls[1]
     assert isinstance(retry["task"], AuthoritativeAuxiliaryTask)
     assert retry["task"] == "compression"
-    assert retry.get("provider") == "openrouter"
+    assert retry.get("provider") == "vendorc"
     assert retry.get("model") == "main-model"
     assert retry.get("api_key") == "main-key"
     assert "base_url" not in retry
@@ -124,7 +124,7 @@ def test_truncated_aux_summary_retries_on_complete_main_route():
             model=retry.get("model"),
             base_url=retry.get("base_url"),
             api_key=retry.get("api_key"),
-        ) == ("openrouter", "main-model", None, "main-key", None)
+        ) == ("vendorc", "main-model", None, "main-key", None)
 
 
 def test_main_retry_is_not_fast_lane_certified_by_the_failed_aux_reasoning():
@@ -134,10 +134,10 @@ def test_main_retry_is_not_fast_lane_certified_by_the_failed_aux_reasoning():
 
     from agent.auxiliary_client import call_llm
 
-    config = {"auxiliary": {"compression": {"provider": "openrouter", "model": "main-model",
+    config = {"auxiliary": {"compression": {"provider": "vendorc", "model": "main-model",
                                             "base_url": "https://aux.invalid/v1", "reasoning_effort": "none"}}}
     client = MagicMock()
-    client.base_url = "https://openrouter.ai/api/v1"
+    client.base_url = "https://vendorc.ai/api/v1"
     response = _response("ok")
     client.chat.completions.create.return_value = response
     with (
@@ -145,7 +145,7 @@ def test_main_retry_is_not_fast_lane_certified_by_the_failed_aux_reasoning():
         patch("agent.auxiliary_client._get_cached_client", return_value=(client, "main-model")),
         patch("agent.auxiliary_client._validate_llm_response", return_value=response),
     ):
-        call_llm(task=authoritative_auxiliary_task("compression"), provider="openrouter", model="main-model",
+        call_llm(task=authoritative_auxiliary_task("compression"), provider="vendorc", model="main-model",
                  api_key="main-key", messages=_messages())
 
     request = client.chat.completions.create.call_args.kwargs

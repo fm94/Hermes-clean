@@ -1,5 +1,5 @@
 {
-  "cli-code.claude": {
+  "cli-code.vendorb": {
     "prompt_tokens": {
       "context": 134,
       "stable": 1836,
@@ -31,7 +31,7 @@
       "write_file"
     ]
   },
-  "cli.claude": {
+  "cli.vendorb": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1225,
@@ -63,7 +63,7 @@
       "write_file"
     ]
   },
-  "cli.gemini": {
+  "cli.vendord": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1646,
@@ -159,7 +159,7 @@
       "write_file"
     ]
   },
-  "cron.claude": {
+  "cron.vendorb": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1018,
@@ -191,7 +191,7 @@
       "write_file"
     ]
   },
-  "desktop.claude": {
+  "desktop.vendorb": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1532,
@@ -224,7 +224,7 @@
       "write_file"
     ]
   },
-  "discord.claude": {
+  "discord.vendorb": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1244,
@@ -256,7 +256,7 @@
       "write_file"
     ]
   },
-  "telegram.claude": {
+  "telegram.vendorb": {
     "prompt_tokens": {
       "context": 0,
       "stable": 1330,

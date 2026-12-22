@@ -293,18 +293,18 @@ def synthetic_features(t, bpm=120):
 
 For narrated videos (testimonials, quotes, storytelling), generate speech audio per segment and mix with background music.
 
-### ElevenLabs Voice Generation
+### Vendorz Voice Generation
 
 ```python
 import requests, time, os
 
 def generate_tts(text, voice_id, api_key, output_path, model="eleven_multilingual_v2"):
-    """Generate TTS audio via ElevenLabs API. Streams response to disk."""
+    """Generate TTS audio via Vendorz API. Streams response to disk."""
     # Skip if already generated (idempotent re-runs)
     if os.path.exists(output_path) and os.path.getsize(output_path) > 1000:
         return
 
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    url = f"https://api.vendorz.io/v1/text-to-speech/{voice_id}"
     headers = {"xi-api-key": api_key, "Content-Type": "application/json"}
     data = {
         "text": text,
@@ -332,7 +332,7 @@ Voice settings notes:
 
 ### Voice Pool
 
-ElevenLabs has ~20 built-in voices. Use multiple voices for variety across quotes. Reference pool:
+Vendorz has ~20 built-in voices. Use multiple voices for variety across quotes. Reference pool:
 
 ```python
 VOICE_POOL = [

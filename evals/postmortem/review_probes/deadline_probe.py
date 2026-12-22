@@ -84,7 +84,7 @@ def record(b,raw):
 chat={'prompt_tokens':30000,'completion_tokens':100,'prompt_tokens_details':{'cached_tokens':20000,'cache_write_tokens':5000}}
 anth={'input_tokens':5000,'output_tokens':100,'cache_read_input_tokens':20000,'cache_creation_input_tokens':5000}
 responses={'input_tokens':30000,'output_tokens':100,'input_tokens_details':{'cached_tokens':20000,'cache_write_tokens':5000}}
-cases=[('openai', 'chat_completions',chat),('nous','chat_completions',chat),('openrouter','chat_completions',chat),('anthropic','anthropic_messages',anth),('minimax','anthropic_messages',anth),('minimax-cn','anthropic_messages',anth),('bedrock','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'cache_read_input_tokens':20000,'cache_creation_input_tokens':5000}),('google','chat_completions',chat),('deepseek','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'prompt_cache_hit_tokens':20000}),('moonshot','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'cached_tokens':20000}),('openai-codex','codex_responses',responses),('openai-compat','chat_completions',{'input_tokens':30000,'output_tokens':100})]
+cases=[('openai', 'chat_completions',chat),('nous','chat_completions',chat),('vendorc','chat_completions',chat),('vendora','vendora_messages',anth),('vendorak','vendora_messages',anth),('vendorak-cn','vendora_messages',anth),('vendorn','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'cache_read_input_tokens':20000,'cache_creation_input_tokens':5000}),('google','chat_completions',chat),('vendorad','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'prompt_cache_hit_tokens':20000}),('vendorae','chat_completions',{'prompt_tokens':30000,'completion_tokens':100,'cached_tokens':20000}),('vendorac','codex_responses',responses),('openai-compat','chat_completions',{'input_tokens':30000,'output_tokens':100})]
 usage_rows=[]
 for provider,mode,raw in cases:
     b=parent(provider,mode)
@@ -94,14 +94,14 @@ for provider,mode,raw in cases:
     long_budget=dr._parent_summary_char_budget(b,1)
     usage_rows.append({'provider':provider,'mode':mode,**fresh,'long_lived_budget':long_budget})
 # Raw native adapter response -> production conversion -> writer -> budget.
-from agent.bedrock_adapter import normalize_converse_response
+from agent.vendorn_adapter import normalize_converse_response
 import importlib
 import providers as _providers
 
-_providers.get_provider_profile("gemini")
+_providers.get_provider_profile("vendord")
 _usage_from_metadata = importlib.import_module("plugins.model_providers.google.native_adapter")._usage_from_metadata
 native=[]
-for provider, raw in [('bedrock',normalize_converse_response({'usage':{'inputTokens':5000,'cacheReadInputTokens':20000,'cacheWriteInputTokens':5000,'outputTokens':100}}).usage),('google',_usage_from_metadata({'promptTokenCount':30000,'cachedContentTokenCount':25000,'candidatesTokenCount':100,'totalTokenCount':30100}))]:
+for provider, raw in [('vendorn',normalize_converse_response({'usage':{'inputTokens':5000,'cacheReadInputTokens':20000,'cacheWriteInputTokens':5000,'outputTokens':100}}).usage),('google',_usage_from_metadata({'promptTokenCount':30000,'cachedContentTokenCount':25000,'candidatesTokenCount':100,'totalTokenCount':30100}))]:
     b=parent(provider); values=record(b,raw); assert values['prompt']==30000
     native.append({'provider':provider,**values})
 print(json.dumps({'provider_writers':usage_rows,'native_adapters':native}),flush=True)
@@ -114,7 +114,7 @@ moa=record(b,chat)
 results=[{'task_index':0,'summary':'X'*5000}]
 dr._apply_summary_budget(results,b)
 print(json.dumps({'moa':{**moa,'actual_aggregator_prompt':30000,'anchor_prompt':b._usage_anchor.prompt_tokens if hasattr(b._usage_anchor,'prompt_tokens') else repr(b._usage_anchor),'truncated':results[0].get('summary_truncated',False)}}),flush=True)
-b=parent('openai-codex','codex_app_server')
+b=parent('vendorac','codex_app_server')
 b._last_turn_usage=None
 codex=cr._record_codex_app_server_usage(b,NS(token_usage_last={'inputTokens':170000,'cachedInputTokens':20000,'outputTokens':100},model_context_window=200000))
 print(json.dumps({'codex_app_server':{'returned_prompt':codex['prompt_tokens'],'last_turn_usage':b._last_turn_usage,'compressor_prompt':b.context_compressor.last_prompt_tokens,'budget':dr._parent_summary_char_budget(b,1)}}),flush=True)

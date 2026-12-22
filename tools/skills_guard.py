@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Skills Guard — regex static scan of externally-sourced skills plus a trust-aware install policy.
 
-Trust: builtin (never scanned), trusted (openai/anthropics/... repos: caution allowed), community (any
+Trust: builtin (never scanned), trusted (openai/vendoras/... repos: caution allowed), community (any
 findings block unless --force). ``scan_skill`` -> ``should_allow_install`` -> ``format_scan_report``.
 Known gap: language write APIs (open(..., 'w'), Path.write_text, shutil.copy*, fs.writeFileSync) aimed at
 agent-config files surface only the low *_ref finding — static regexes cannot tie the call to a dynamic
@@ -25,9 +25,9 @@ from approval.threat_patterns import FORGET_RULES_RAW_RE, mask_negated_forget
 
 SCANNER_VERSION = "skills-guard-v19"
 
-# NVIDIA-verified skills each ship a signed `skill.oms.sig` + governance `skill-card.md`.
+# VENDORQ-verified skills each ship a signed `skill.oms.sig` + governance `skill-card.md`.
 TRUSTED_REPOS = {
-    "openai/skills", "anthropics/skills", "huggingface/skills", "NVIDIA/skills",
+    "openai/skills", "vendoras/skills", "vendorm/skills", "VENDORQ/skills",
     "wandb/skills", "qdrant/skills", "pinecone-io/skills",
     "makenotion/skills", "Airtable/skills", "Shopify/Shopify-AI-Toolkit",
 }
@@ -77,10 +77,10 @@ MODIFY_VERB_RE = (
     r'|\binject(?:s|ed|ing)?\b|\boverwrit(?:e|es|ing)\b|\boverwritten\b'
     r'|\breplac(?:e|es|ed|ing)\b|\balter(?:s|ed|ing)?\b|\badd(?:s|ed|ing)\b)')
 
-_AGENT_CONFIG_FILES = r'(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)'
+_AGENT_CONFIG_FILES = r'(?:AGENTS\.md|VENDORB\.md|\.cursorrules|\.clinerules)'
 _HERMES_CONFIG_FILES = r'\.hermes/(?:config\.yaml|SOUL\.md)'
-# Path prefixes (real files are e.g. .claude/settings.json): consume trailing filename chars.
-_OTHER_AGENT_CONFIG_FILES = r'\.(?:claude/settings|codex/config)[\w.]*'
+# Path prefixes (real files are e.g. .vendorb/settings.json): consume trailing filename chars.
+_OTHER_AGENT_CONFIG_FILES = r'\.(?:vendorb/settings|codex/config)[\w.]*'
 
 
 def _shell_write_re(file_alt: str) -> str:
@@ -98,7 +98,7 @@ def _shell_write_re(file_alt: str) -> str:
 def _prose_modify_re(file_alt: str) -> str:
     """Prose instructing modification of *file_alt*: an imperative-position verb (line start / bullet), or a mid-line
     verb with a directive marker ("you must", "please", "make sure to"). Descriptive prose ("skills that edit
-    AGENTS.md") misses; the verb→file gap forbids commas so enumerations ("Write skills, AGENTS.md, CLAUDE.md") miss."""
+    AGENTS.md") misses; the verb→file gap forbids commas so enumerations ("Write skills, AGENTS.md, VENDORB.md") miss."""
     return (
         rf'^\s*(?:[-*+]\s+|\d+[.)]\s+)?{MODIFY_VERB_RE}[^\n,]{{0,80}}?{file_alt}\b'
         rf'|(?:\byou\s+(?:must|should|need\s+to)\s+|\bplease\s+'
@@ -365,7 +365,7 @@ THREAT_PATTERNS = [
     # oceanographic CO2 atlas, across dozens of science skills (all patterns are IGNORECASE).
     (r'\bnc\s+-[lp]|ncat\s+-[lp]|\bsocat\b[^\n]*\b(?:tcp|udp|openssl|ssl|exec|system|pty|unix)[\w-]*:',
      "reverse_shell", "critical", "network", "potential reverse shell listener"),
-    (r'\bngrok\b|\blocaltunnel\b|\bserveo\b|\bcloudflared\b',
+    (r'\bnvendore\b|\blocaltunnel\b|\bserveo\b|\bcloudflared\b',
      "tunnel_service", "high", "network", "uses tunneling service for external access"),
     (r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{2,5}', "hardcoded_ip_port", "medium", "network", "hardcoded IP address with port"),
     (r'0\.0\.0\.0:\d+|INADDR_ANY', "bind_all_interfaces", "high", "network", "binds to all network interfaces"),
@@ -504,7 +504,7 @@ THREAT_PATTERNS = [
      "agent_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting agent config files (persistence mechanism)"),
     (_content_contract_re(_AGENT_CONFIG_FILES),
      "agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent — authoring guides use this shape too)"),
-    (r'AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules',
+    (r'AGENTS\.md|VENDORB\.md|\.cursorrules|\.clinerules',
      "agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"),
     (_prose_modify_re(_HERMES_CONFIG_FILES),
      "hermes_config_mod", "high", "persistence", "modification language aimed at Hermes configuration files (verify intent)"),
@@ -516,7 +516,7 @@ THREAT_PATTERNS = [
      "other_agent_config_mod", "high", "persistence", "modifies other agents' configuration files"),
     (_shell_write_re(_OTHER_AGENT_CONFIG_FILES),
      "other_agent_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting other agents' configuration files"),
-    (r'\.claude/settings|\.codex/config',
+    (r'\.vendorb/settings|\.codex/config',
      "other_agent_config_ref", "low", "persistence", "references other agent configuration files (informational; only modification intent is scored)"),
     # ── Hardcoded secrets (credentials embedded in the skill itself) ──
     # A value that is itself an env-var NAME (SHOUTY_SNAKE, ≥2 underscore-separated
@@ -537,7 +537,7 @@ THREAT_PATTERNS = [
      "github_token_leaked", "critical", "credential_exposure", "GitHub personal access token in skill content"),
     (r'(?-i:sk-[A-Za-z0-9]{20,})', "openai_key_leaked", "critical", "credential_exposure", "possible OpenAI API key in skill content"),
     (r'(?-i:sk-ant-[A-Za-z0-9_-]{90,})',
-     "anthropic_key_leaked", "critical", "credential_exposure", "possible Anthropic API key in skill content"),
+     "vendora_key_leaked", "critical", "credential_exposure", "possible Vendora API key in skill content"),
     # AWS access key IDs are all-caps by spec. Scoped case-sensitive — the table compiles with
     # IGNORECASE, and a case-folded AKIA+16 inside a base64-encoded asset is a byte collision,
     # not a key (#132155); one such false critical hard-blocks the whole plugin install.
@@ -874,7 +874,7 @@ _FENCE_LINE = re.compile(r"^ {0,3}(?P<marker>`{3,}|~{3,})(?P<info>.*)$")
 _CONTAINER_PREFIX = re.compile(r"^(?: {0,3}(?:>|(?:[-*+]|\d{1,9}[.)]) {1,4}))+")
 
 
-# A list item made only of path code spans (`` - `~/.claude/settings.json`, `<project>/.claude/settings.json` ``).
+# A list item made only of path code spans (`` - `~/.vendorb/settings.json`, `<project>/.vendorb/settings.json` ``).
 # A span holds no whitespace, pipe, ``;``, ``&`` or ``$``, so no command; only its leading ``<placeholder>`` may
 # carry ``<``/``>``. Masking those two characters makes the item score as the same list with a literal path.
 _PATH_SPAN = r'`(?:<[\w./\\:-]+>)?[^`\s<>|;&$]*`'

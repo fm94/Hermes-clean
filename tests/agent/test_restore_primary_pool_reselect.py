@@ -30,7 +30,7 @@ def _make_entry(
     return {
         "id": label,
         "label": label,
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "auth_type": AUTH_TYPE_OAUTH,
         "source": source,
         "priority": priority,
@@ -47,8 +47,8 @@ def _build_mock_pool(entries: list[dict], *, strategy: str = "round_robin"):
     from agent.credential_pool import CredentialPool
 
     pool = CredentialPool(
-        provider="openai-codex",
-        entries=[PooledCredential.from_dict("openai-codex", e) for e in entries],
+        provider="vendorac",
+        entries=[PooledCredential.from_dict("vendorac", e) for e in entries],
     )
     pool._strategy = strategy
     return pool
@@ -63,7 +63,7 @@ class TestRestorePrimaryPoolReselect:
 
         agent = AIAgent.__new__(AIAgent)
         agent.model = "gpt-5.5"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent.api_mode = "codex_responses"
         agent.api_key = "original-key-entry-1"
@@ -83,7 +83,7 @@ class TestRestorePrimaryPoolReselect:
         # Snapshot the original state
         agent._primary_runtime = {
             "model": "gpt-5.5",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_mode": "codex_responses",
             "api_key": "original-key-entry-1",
@@ -96,7 +96,7 @@ class TestRestorePrimaryPoolReselect:
             "compressor_model": "gpt-5.5",
             "compressor_base_url": "https://chatgpt.com/backend-api/codex",
             "compressor_api_key": "original-key-entry-1",
-            "compressor_provider": "openai-codex",
+            "compressor_provider": "vendorac",
             "compressor_context_length": 128000,
             "compressor_threshold_tokens": 0.8,
         }
@@ -135,10 +135,10 @@ class TestRestorePrimaryPoolReselect:
     def _on_fallback(agent):
         """Put the agent on a fallback route, as a turn that fell back leaves it."""
         agent.model = "fallback-model"
-        agent.provider = "openrouter"
-        agent.base_url = "https://openrouter.ai/api/v1"
+        agent.provider = "vendorc"
+        agent.base_url = "https://vendorc.ai/api/v1"
         agent.api_key = "fallback-key"
-        agent._client_kwargs = {"api_key": "fallback-key", "base_url": "https://openrouter.ai/api/v1"}
+        agent._client_kwargs = {"api_key": "fallback-key", "base_url": "https://vendorc.ai/api/v1"}
 
     @staticmethod
     def _built_clients(agent) -> list[tuple[str, str]]:
@@ -198,7 +198,7 @@ class TestRestorePrimaryPoolReselect:
 
         assert agent._restore_primary_runtime() is False
 
-        assert (agent.base_url, agent.api_key) == ("https://openrouter.ai/api/v1", "fallback-key")
+        assert (agent.base_url, agent.api_key) == ("https://vendorc.ai/api/v1", "fallback-key")
 
     def test_restore_waits_while_the_entry_behind_a_configured_url_is_rate_limited(self):
         """The session ran at a configured URL over an entry that records the canonical one, so no entry serves

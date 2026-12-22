@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { killToLineEnd, killToLineStart } from '../components/textInput.js'
 
 // Ctrl+U / Ctrl+K are readline motions scoped to the *current logical line*,
-// not the whole buffer. Claude Code documents Ctrl+U as "repeat to clear
+// not the whole buffer. Vendorb Code documents Ctrl+U as "repeat to clear
 // across lines in multiline input", which only works if a press at a line
 // boundary consumes the newline and makes progress.
 

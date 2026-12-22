@@ -2,10 +2,10 @@
 model declared in user/custom provider config to that provider instead of
 leaving it on the current provider and soft-accepting it.
 
-Repro: with the current provider set to ``openai-codex``, typing
-``/model qwen3.5-4b`` (a model the user declares under ``providers.<slug>`` or
-``custom_providers``) showed ``Provider: OpenAI Codex`` — because typed
-detection only consulted static catalogs / OpenRouter, never the user's
+Repro: with the current provider set to ``vendorac``, typing
+``/model vendorag3.5-4b`` (a model the user declares under ``providers.<slug>`` or
+``custom_providers``) showed ``Provider: Vendorac`` — because typed
+detection only consulted static catalogs / Vendorc, never the user's
 configured provider model lists, so the name stayed on Codex and was
 soft-accepted as an unknown hidden Codex model.
 
@@ -27,14 +27,14 @@ from hermes_cli.model_switch import switch_model
 
 _ACCEPTED = {"accepted": True, "persist": True, "recognized": True, "message": None}
 _REJECTED = {"accepted": False, "persist": False, "recognized": False, "message": "not found"}
-# What validate_requested_model returns for an unknown id on openai-codex: it
+# What validate_requested_model returns for an unknown id on vendorac: it
 # soft-accepts with a "may be a hidden model" note (#16172 / #19729).
 _CODEX_SOFT_ACCEPT = {
     "accepted": True,
     "persist": True,
     "recognized": False,
     "message": (
-        "Note: `gpt-5.9-codex-hidden` was not found in the OpenAI Codex model "
+        "Note: `gpt-5.9-codex-hidden` was not found in the Vendorac model "
         "listing. It may still work if your account has access to a newer or "
         "hidden model ID."
     ),
@@ -90,40 +90,40 @@ def test_default_model_only_declaration_routes():
     """A model declared ONLY via `default_model` (not in `models`) still routes
     to that configured provider (#45006 — default_model is a declaring field)."""
     user_providers = {
-        "local-ollama": {
-            "name": "Local Ollama",
+        "local-vendorx": {
+            "name": "Local Vendorx",
             "base_url": "http://localhost:11434/v1",
-            "default_model": "qwen3.5-4b",
+            "default_model": "vendorag3.5-4b",
         }
     }
     result = _run_switch(
-        raw_input="qwen3.5-4b",
-        current_provider="openai-codex",
+        raw_input="vendorag3.5-4b",
+        current_provider="vendorac",
         current_model="gpt-5.4",
         user_providers=user_providers,
     )
     assert result.success is True, result.error_message
-    assert result.target_provider == "local-ollama"
-    assert result.new_model == "qwen3.5-4b"
+    assert result.target_provider == "local-vendorx"
+    assert result.new_model == "vendorag3.5-4b"
 
 
 
 
-def test_xai_oauth_soft_accept_preserved_when_no_match():
-    """The xai-oauth hidden-model soft-accept (sibling of openai-codex) is also
+def test_vendorf_oauth_soft_accept_preserved_when_no_match():
+    """The vendorf-oauth hidden-model soft-accept (sibling of vendorac) is also
     a no-op when config declares no matching model."""
     user_providers = {
-        "local-ollama": {"base_url": "http://x/v1", "models": ["some-other-model"]},
+        "local-vendorx": {"base_url": "http://x/v1", "models": ["some-other-model"]},
     }
     result = _run_switch(
-        raw_input="grok-hidden-preview",
-        current_provider="xai-oauth",
-        current_model="grok-4",
+        raw_input="vendore-hidden-preview",
+        current_provider="vendorf-oauth",
+        current_model="vendore-4",
         user_providers=user_providers,
         validation=_CODEX_SOFT_ACCEPT,
     )
     assert result.success is True, result.error_message
-    assert result.target_provider == "xai-oauth"
+    assert result.target_provider == "vendorf-oauth"
 
 
 
@@ -134,9 +134,9 @@ def test_compat_projection_of_same_provider_is_not_ambiguous():
     from hermes_cli.config import get_compatible_custom_providers
 
     user_providers = {"relay": {"name": "relay", "api": "https://relay.example/v1",
-                                "key_env": "RELAY_KEY", "default_model": "claude-opus-4-7"}}
+                                "key_env": "RELAY_KEY", "default_model": "vendorb-opus-4-7"}}
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers({"providers": user_providers}))
     assert result.success is True, result.error_message
     assert result.target_provider == "relay"
@@ -148,12 +148,12 @@ def test_distinct_legacy_endpoint_with_same_model_stays_ambiguous():
     from hermes_cli.config import get_compatible_custom_providers
 
     user_providers = {"relay": {"name": "relay", "api": "https://relay.example/v1",
-                                "key_env": "RELAY_KEY", "default_model": "claude-opus-4-7"}}
+                                "key_env": "RELAY_KEY", "default_model": "vendorb-opus-4-7"}}
     cfg = {"providers": user_providers, "custom_providers": [
         {"name": "backup-relay", "base_url": "https://backup.example/v1", "key_env": "BACKUP_KEY",
-         "model": "claude-opus-4-7"}]}
+         "model": "vendorb-opus-4-7"}]}
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers(cfg))
     assert result.success is False
     assert "multiple configured providers" in (result.error_message or "")
@@ -161,9 +161,9 @@ def test_distinct_legacy_endpoint_with_same_model_stays_ambiguous():
 
 
 _RELAY = {"name": "relay", "api": "https://relay.example/v1", "key_env": "RELAY_KEY",
-          "default_model": "claude-opus-4-7"}
+          "default_model": "vendorb-opus-4-7"}
 _LEGACY_RELAY = {"name": "relay", "base_url": "https://relay.example/v1", "key_env": "RELAY_KEY",
-                 "model": "claude-opus-4-7"}
+                 "model": "vendorb-opus-4-7"}
 
 
 def test_legacy_duplicate_of_same_endpoint_collapses_by_identity():
@@ -175,14 +175,14 @@ def test_legacy_duplicate_of_same_endpoint_collapses_by_identity():
     user_providers = {"relay": _RELAY}
     cfg = {"providers": user_providers, "custom_providers": [_LEGACY_RELAY]}
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers(cfg))
     assert result.success is True, result.error_message
     assert result.target_provider == "relay"
 
 
 @pytest.mark.parametrize("delta", [
-    {"key_env": "OTHER_KEY"}, {"api_mode": "anthropic_messages"}, {"base_url": "https://backup.example/v1"},
+    {"key_env": "OTHER_KEY"}, {"api_mode": "vendora_messages"}, {"base_url": "https://backup.example/v1"},
 ], ids=["credential", "protocol", "endpoint"])
 def test_same_named_legacy_row_with_different_identity_stays_ambiguous(delta):
     """Identity collapse is exact: a legacy row sharing the display name but differing in credential,
@@ -192,7 +192,7 @@ def test_same_named_legacy_row_with_different_identity_stays_ambiguous(delta):
     user_providers = {"relay": _RELAY}
     cfg = {"providers": user_providers, "custom_providers": [{**_LEGACY_RELAY, **delta}]}
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers(cfg))
     assert result.success is False
     assert "multiple configured providers" in (result.error_message or "")
@@ -205,7 +205,7 @@ def test_session_on_projection_slug_keeps_its_slug():
 
     user_providers = {"relay": _RELAY}
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="custom:relay", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="custom:relay", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers({"providers": user_providers}))
     assert result.success is True, result.error_message
     assert result.target_provider == "custom:relay"
@@ -217,9 +217,9 @@ def test_raw_list_provider_key_pointing_elsewhere_stays_ambiguous():
     different endpoint is a distinct candidate, not silently hidden (#112788)."""
     user_providers = {"relay": _RELAY}
     raw = [{"name": "relay", "provider_key": "relay", "base_url": "https://backup.example/v1",
-            "key_env": "BACKUP_KEY", "model": "claude-opus-4-7"}]
+            "key_env": "BACKUP_KEY", "model": "vendorb-opus-4-7"}]
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=raw)
     assert result.success is False
     assert "multiple configured providers" in (result.error_message or "")
@@ -235,7 +235,7 @@ def test_legacy_duplicate_keeps_its_own_declared_models():
     cfg = {"providers": user_providers,
            "custom_providers": [{**_LEGACY_RELAY, "models": ["gpt-5.4", "gpt-5.4-mini"]}]}
     result = _run_switch(
-        raw_input="gpt-5.4-mini", current_provider="openrouter", user_providers=user_providers,
+        raw_input="gpt-5.4-mini", current_provider="vendorc", user_providers=user_providers,
         custom_providers=get_compatible_custom_providers(cfg))
     assert result.success is True, result.error_message
     assert result.target_provider == "relay"
@@ -247,9 +247,9 @@ def test_raw_list_provider_key_with_different_credential_stays_ambiguous():
     credential is not the row's projection — credential identity differs, ambiguity is preserved."""
     user_providers = {"relay": _RELAY}
     raw = [{"name": "relay", "provider_key": "relay", "base_url": "https://relay.example/v1",
-            "key_env": "OTHER_KEY", "model": "claude-opus-4-7"}]
+            "key_env": "OTHER_KEY", "model": "vendorb-opus-4-7"}]
     result = _run_switch(
-        raw_input="claude-opus-4-7", current_provider="openrouter", user_providers=user_providers,
+        raw_input="vendorb-opus-4-7", current_provider="vendorc", user_providers=user_providers,
         custom_providers=raw)
     assert result.success is False
     assert "multiple configured providers" in (result.error_message or "")

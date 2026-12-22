@@ -21,7 +21,7 @@ from agent.credential_pool import (
 
 def _codex_entry(entry_id: str = "codex-1") -> PooledCredential:
     return PooledCredential(
-        provider="openai-codex",
+        provider="vendorac",
         id=entry_id,
         label="test codex",
         auth_type=AUTH_TYPE_OAUTH,
@@ -33,7 +33,7 @@ def _codex_entry(entry_id: str = "codex-1") -> PooledCredential:
     )
 
 def test_select_does_not_hold_pool_lock_during_deferred_refresh(monkeypatch):
-    pool = CredentialPool("openai-codex", [_codex_entry()])
+    pool = CredentialPool("vendorac", [_codex_entry()])
     lock_free_during_refresh = {}
 
     def _fake_refresh(entry, *, force):

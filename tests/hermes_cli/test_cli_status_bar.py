@@ -8,7 +8,7 @@ import cli as cli_mod
 from cli import HermesCLI
 
 
-def _make_cli(model: str = "anthropic/claude-sonnet-4-20250514"):
+def _make_cli(model: str = "vendora/vendorb-sonnet-4-20250514"):
     cli_obj = HermesCLI.__new__(HermesCLI)
     cli_obj.model = model
     cli_obj.session_start = datetime.now() - timedelta(minutes=14, seconds=32)
@@ -34,7 +34,7 @@ def _attach_agent(
 ):
     cli_obj.agent = SimpleNamespace(
         model=cli_obj.model,
-        provider="anthropic" if cli_obj.model.startswith("anthropic/") else None,
+        provider="vendora" if cli_obj.model.startswith("vendora/") else None,
         base_url="",
         session_input_tokens=input_tokens if input_tokens is not None else prompt_tokens,
         session_output_tokens=output_tokens if output_tokens is not None else completion_tokens,
@@ -107,7 +107,7 @@ class TestCLIStatusBar:
 
         text = cli_obj._build_status_bar_text(width=120)
 
-        assert "claude-sonnet-4-20250514" in text
+        assert "vendorb-sonnet-4-20250514" in text
         assert "12.4K/200K" in text
         assert "6%" in text
         assert "$0.06" not in text  # cost hidden by default
@@ -190,7 +190,7 @@ class TestCLIStatusBar:
         assert compact == [("class:voice-status", " 🎤 Ctrl+O ")]
 
     def test_live_voice_call_hints_say_the_record_key_pauses(self):
-        """In a live (Grok Voice) call the record key pauses listening and Ctrl+C ends the call;
+        """In a live (Vendore Voice) call the record key pauses listening and Ctrl+C ends the call;
         the push-to-talk "to stop" / "Ctrl+C to cancel" hints would tell the user the wrong thing."""
         cli_obj = _make_cli()
         cli_obj._voice_mode = cli_obj._voice_recording = True
@@ -219,7 +219,7 @@ class TestCLIUsageNoAgentAccountLimits:
     def _no_agent_cli(self, monkeypatch, snapshot):
         from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
         cli_obj = _make_cli()
-        cli_obj.provider, cli_obj.base_url, cli_obj.api_key = "openai-codex", None, None
+        cli_obj.provider, cli_obj.base_url, cli_obj.api_key = "vendorac", None, None
         monkeypatch.setattr("agent.account_usage_nous.nous_usage_view", lambda **kw: ([], None))
         seen = {}
 
@@ -238,7 +238,7 @@ class TestCLIUsageNoAgentAccountLimits:
         cli_obj, seen = self._no_agent_cli(monkeypatch, snapshot=True)
         cli_obj._show_usage()
         out = capsys.readouterr().out
-        assert seen["provider"] == "openai-codex"
+        assert seen["provider"] == "vendorac"
         assert "Account limits" in out and "Weekly: 99% remaining (1% used)" in out
         assert "No active agent" not in out
 
@@ -342,7 +342,7 @@ class TestStatusBarFieldConfig:
 
     def test_only_model_and_duration(self):
         text = self._cli_with_fields(["model", "duration"])
-        assert "claude-sonnet-4-20250514" in text
+        assert "vendorb-sonnet-4-20250514" in text
         assert "15m" in text
         assert "12.4K/200K" not in text
         assert "🗜️" not in text
@@ -354,14 +354,14 @@ class TestStatusBarFieldConfig:
     def test_total_tokens_when_explicitly_requested(self):
         text = self._cli_with_fields(["model", "total_tokens"])
         assert "Σ12.4K" in text
-        assert "claude-sonnet-4-20250514" in text
+        assert "vendorb-sonnet-4-20250514" in text
 
 
 
     def test_field_config_never_empties_the_bar(self):
         """A fields list matching nothing still anchors on the model name."""
         text = self._cli_with_fields(["nonexistent_field"])
-        assert "claude-sonnet-4-20250514" in text
+        assert "vendorb-sonnet-4-20250514" in text
 
     def test_fragments_respect_field_config(self):
         cli_obj = _attach_agent(
@@ -379,7 +379,7 @@ class TestStatusBarFieldConfig:
                 patch.object(cli_obj, "_get_tui_terminal_width", return_value=120):
             frags = cli_obj._get_status_bar_fragments()
         frag_texts = [text for _, text in frags]
-        assert any("claude-sonnet-4-20250514" in t for t in frag_texts)
+        assert any("vendorb-sonnet-4-20250514" in t for t in frag_texts)
         assert any("15m" in t for t in frag_texts)
         assert not any("🗜️" in t for t in frag_texts)
         assert not any("12.4K" in t for t in frag_texts)
@@ -387,7 +387,7 @@ class TestStatusBarFieldConfig:
 
     def test_empty_fields_list_uses_defaults(self):
         text = self._cli_with_fields([])
-        assert "claude-sonnet-4-20250514" in text
+        assert "vendorb-sonnet-4-20250514" in text
         assert "12.4K/200K" in text
         assert "🗜️" in text
 
@@ -431,8 +431,8 @@ class TestCacheHitRate:
 
 
 
-    def test_cache_hit_rate_with_anthropic_style_cache(self):
-        """Anthropic has both cache_read and cache_write"""
+    def test_cache_hit_rate_with_vendora_style_cache(self):
+        """Vendora has both cache_read and cache_write"""
         cli_obj = _attach_agent(
             _make_cli(),
             prompt_tokens=10_000,

@@ -77,7 +77,7 @@ print(json.dumps({{
 def test_credential_policy_and_whitelist_in_real_child(child_env, monkeypatch, mode):
     from terminal_backends.env_passthrough import register_env_passthrough
     blocked = (
-        "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GITHUB_TOKEN", "MY_SECRET",
+        "OPENAI_API_KEY", "VENDORA_API_KEY", "GITHUB_TOKEN", "MY_SECRET",
         "DB_PASSWORD", "VAULT_CREDENTIAL", "LDAP_PASSWD", "AUTH_TOKEN",
         "SENTRY_DSN", "SLACK_WEBHOOK", "HOME_APIKEY", "USER_CREDS", "TERM_BEARER",
         "HERMES_BASE_URL", "HERMES_INTERACTIVE", "BUZZ_PRIVATE_KEY", "RANDOM_UNKNOWN",

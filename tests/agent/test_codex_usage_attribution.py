@@ -154,7 +154,7 @@ def test_primary_client_and_credential_rebuild_send_expected_headers(
     agent = AIAgent(
         api_key=_jwt(),
         base_url=CODEX_URL,
-        provider="openai-codex",
+        provider="vendorac",
         model=MODEL,
         quiet_mode=True,
         skip_context_files=True,
@@ -196,7 +196,7 @@ def test_auxiliary_raw_and_async_clients_send_expected_headers(
 
     wrapped, model = auxiliary_client._build_codex_client(MODEL)
     raw, raw_model = auxiliary_client.resolve_provider_client(
-        "openai-codex", model=MODEL, raw_codex=True,
+        "vendorac", model=MODEL, raw_codex=True,
     )
     try:
         result = wrapped.chat.completions.create(
@@ -262,11 +262,11 @@ def test_legacy_disabled_setting_cannot_disable_attribution_for_new_clients(
     monkeypatch.setattr(auxiliary_client, "_read_codex_singleton_token", _jwt)
     _set_legacy_attribution(profile, True)
     old, _ = auxiliary_client.resolve_provider_client(
-        "openai-codex", model=MODEL, raw_codex=True,
+        "vendorac", model=MODEL, raw_codex=True,
     )
     _set_legacy_attribution(profile, False)
     new, _ = auxiliary_client.resolve_provider_client(
-        "openai-codex", model=MODEL, raw_codex=True,
+        "vendorac", model=MODEL, raw_codex=True,
     )
     try:
         old.responses.create(model=MODEL, input="test")
@@ -296,7 +296,7 @@ def test_required_identity_wins_over_configured_header_defaults(
     agent = AIAgent(
         api_key=_jwt(),
         base_url=CODEX_URL,
-        provider="openai-codex",
+        provider="vendorac",
         model=MODEL,
         quiet_mode=True,
         skip_context_files=True,

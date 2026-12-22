@@ -79,8 +79,8 @@ def test_unknown_id_still_404s(home):
 
 
 class _Agent:
-    model = "claude-opus-5-5[1m]"
-    provider = "claude-subscription-directsdk-experimental"
+    model = "vendorb-opus-5-5[1m]"
+    provider = "vendorb-subscription-directsdk-experimental"
 
 
 @pytest.mark.parametrize("shape", ["override_only", "built_agent", "pending_switch"])
@@ -90,16 +90,16 @@ def test_live_reattach_reports_the_sessions_own_model_not_the_profile_default(li
     the pick a user made in the composer appeared to change at random depending on whether the backend had
     dropped the session in between."""
     _sid, record = live_lazy_session
-    monkeypatch.setattr(srv, "_resolve_model", lambda: "z-ai/glm-5.2")
-    expected = ("claude-opus-5-5[1m]", "claude-subscription-directsdk-experimental")
+    monkeypatch.setattr(srv, "_resolve_model", lambda: "z-ai/vendoraj-5.2")
+    expected = ("vendorb-opus-5-5[1m]", "vendorb-subscription-directsdk-experimental")
     if shape == "override_only":
         record["model_override"] = {"model": expected[0], "provider": expected[1]}
     elif shape == "built_agent":
         record["agent"] = _Agent()
     else:
         record["agent"] = _Agent()
-        record["pending_model_switch"] = {"display_model": "claude-sonnet-5[1m]", "display_provider": expected[1]}
-        expected = ("claude-sonnet-5[1m]", expected[1])
+        record["pending_model_switch"] = {"display_model": "vendorb-sonnet-5[1m]", "display_provider": expected[1]}
+        expected = ("vendorb-sonnet-5[1m]", expected[1])
     out = _resume({"profile": "ops", "session_id": record["session_key"], "omit_messages": True})
     assert "error" not in out, out
     info = out["result"]["info"]

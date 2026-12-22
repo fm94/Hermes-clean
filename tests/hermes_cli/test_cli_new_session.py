@@ -30,7 +30,7 @@ class _FakeAgent:
     def __init__(self, session_id: str, session_start):
         self.session_id = session_id
         self.session_start = session_start
-        self.model = "anthropic/claude-opus-4.6"
+        self.model = "vendora/vendorb-opus-4.6"
         self._last_flushed_db_idx = 7
         self._todo_store = TodoStore()
         self._todo_store.write(
@@ -51,7 +51,7 @@ class _FakeAgent:
         self.session_api_calls = 5
         self.session_estimated_cost_usd = 0.42
         self.session_cost_status = "estimated"
-        self.session_cost_source = "openrouter"
+        self.session_cost_source = "vendorc"
         self.context_compressor = _FakeCompressor()
 
     def reset_session_state(self):
@@ -80,8 +80,8 @@ def _make_cli(env_overrides=None, config_overrides=None, **kwargs):
     """Create a HermesCLI instance with minimal mocking."""
     _clean_config = {
         "model": {
-            "default": "anthropic/claude-opus-4.6",
-            "base_url": "https://openrouter.ai/api/v1",
+            "default": "vendora/vendorb-opus-4.6",
+            "base_url": "https://vendorc.ai/api/v1",
             "provider": "auto",
         },
         "display": {"compact": False, "tool_progress": "all"},

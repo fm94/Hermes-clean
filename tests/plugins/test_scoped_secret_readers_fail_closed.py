@@ -1,6 +1,6 @@
 """Credential shims outside the memory plugins honour the secret-scope contract.
 
-``azure_identity_adapter._scoped_env`` used to catch ``UnscopedSecretError`` and fall back to
+``vendorp_identity_adapter._scoped_env`` used to catch ``UnscopedSecretError`` and fall back to
 ``os.environ`` / ``""``. Under multiplex ``os.environ`` is the DEFAULT profile's
 ``.env``, so that fallback either shipped another profile's credentials or hid the spawn-site bug the
 exception exists to surface. Contract: scope wins over environ; no scope while multiplexing raises.
@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 
 from agent import secret_scope
-from agent.azure_identity_adapter import _scoped_env as azure_scoped_env
+from agent.vendorp_identity_adapter import _scoped_env as vendorp_scoped_env
 
-_READERS = {"azure": (azure_scoped_env, "AZURE_CLIENT_SECRET")}
+_READERS = {"vendorp": (vendorp_scoped_env, "VENDORP_CLIENT_SECRET")}
 
 
 @pytest.fixture

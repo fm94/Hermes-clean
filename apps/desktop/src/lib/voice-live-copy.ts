@@ -16,21 +16,21 @@ export const ENGINE_COPY: Record<
   LiveEngineMode,
   (c: ComposerCopy) => { label: string; needsKey: string; short: string }
 > = {
-  'elevenlabs-live': c => ({
-    label: c.voiceEngineElevenLabsLive,
-    needsKey: c.voiceEngineElevenLabsLiveNeedsKey,
-    short: c.voiceEngineElevenLabsLiveShort
+  'vendorz-live': c => ({
+    label: c.voiceEngineVendorzLive,
+    needsKey: c.voiceEngineVendorzLiveNeedsKey,
+    short: c.voiceEngineVendorzLiveShort
   }),
-  'gemini-live': c => ({
-    label: c.voiceEngineGeminiLive,
-    needsKey: c.voiceEngineGeminiLiveNeedsKey,
-    short: c.voiceEngineGeminiLiveShort
+  'vendord-live': c => ({
+    label: c.voiceEngineVendordLive,
+    needsKey: c.voiceEngineVendordLiveNeedsKey,
+    short: c.voiceEngineVendordLiveShort
   }),
   'gpt-live': c => ({ label: c.voiceEngineLive, needsKey: c.voiceEngineLiveNeedsKey, short: c.voiceEngineLiveShort }),
-  'grok-live': c => ({
-    label: c.voiceEngineGrokLive,
-    needsKey: c.voiceEngineGrokLiveNeedsKey,
-    short: c.voiceEngineGrokLiveShort
+  'vendore-live': c => ({
+    label: c.voiceEngineVendoreLive,
+    needsKey: c.voiceEngineVendoreLiveNeedsKey,
+    short: c.voiceEngineVendoreLiveShort
   })
 }
 

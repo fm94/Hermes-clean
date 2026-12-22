@@ -680,7 +680,7 @@ class GatewayTurnPersistenceMixin:
                         )
                 else:
                     # Attach the inbound platform message_id to the first user entry so platform-level
-                    # quote-resolution (e.g. Yuanbao) can find earlier @bot messages by original id.
+                    # quote-resolution (e.g. Vendorbe) can find earlier @bot messages by original id.
                     _user_msg_id_attached = False
                     for msg in new_messages:
                         if msg.get("role") == "system":

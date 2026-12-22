@@ -2,12 +2,12 @@
 
 Covers:
  - Normal path (tokens already in Hermes auth store)
- - Claude Code fallback (tokens only in ~/.claude/.credentials.json)
+ - Vendorb Code fallback (tokens only in ~/.vendorb/.credentials.json)
  - Negative case (no credentials anywhere)
 
 Note: auto-import from ~/.codex/auth.json was removed in #12360 — Hermes
-now owns its own openai-codex auth state, and users explicitly adopt
-existing Codex CLI tokens via `hermes auth openai-codex`. The old
+now owns its own vendorac auth state, and users explicitly adopt
+existing Codex CLI tokens via `hermes auth vendorac`. The old
 "Codex CLI shared file" discovery tests were removed with that change.
 """
 
@@ -41,7 +41,7 @@ def hermes_auth_only_env(tmp_path, monkeypatch):
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 2,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {
                     "access_token": _make_fake_jwt(),
                     "refresh_token": "fake-refresh",
@@ -52,8 +52,8 @@ def hermes_auth_only_env(tmp_path, monkeypatch):
     }))
 
     for var in [
-        "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
-        "NOUS_API_KEY", "DEEPSEEK_API_KEY",
+        "VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY",
+        "NOUS_API_KEY", "VENDORAD_API_KEY",
     ]:
         monkeypatch.delenv(var, raising=False)
 
@@ -61,23 +61,23 @@ def hermes_auth_only_env(tmp_path, monkeypatch):
 
 
 def test_normal_path_still_works(hermes_auth_only_env):
-    """openai-codex appears when tokens are already in Hermes auth store."""
+    """vendorac appears when tokens are already in Hermes auth store."""
     from hermes_cli.model_switch import list_authenticated_providers
 
     providers = list_authenticated_providers(
-        current_provider="openai-codex",
+        current_provider="vendorac",
         max_models=10,
     )
     slugs = [p["slug"] for p in providers]
-    assert "openai-codex" in slugs
+    assert "vendorac" in slugs
 
 
 
 
 @pytest.fixture()
-def claude_code_only_env(tmp_path, monkeypatch):
-    """Set up an environment where Anthropic credentials only exist in
-    ~/.claude/.credentials.json (Claude Code) — not in env vars or Hermes
+def vendorb_code_only_env(tmp_path, monkeypatch):
+    """Set up an environment where Vendora credentials only exist in
+    ~/.vendorb/.credentials.json (Vendorb Code) — not in env vars or Hermes
     auth store."""
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
@@ -90,11 +90,11 @@ def claude_code_only_env(tmp_path, monkeypatch):
         json.dumps({"version": 2, "providers": {}})
     )
 
-    # Claude Code credentials in the correct format
-    claude_dir = tmp_path / ".claude"
-    claude_dir.mkdir()
-    (claude_dir / ".credentials.json").write_text(json.dumps({
-        "claudeAiOauth": {
+    # Vendorb Code credentials in the correct format
+    vendorb_dir = tmp_path / ".vendorb"
+    vendorb_dir.mkdir()
+    (vendorb_dir / ".credentials.json").write_text(json.dumps({
+        "vendorbAiOauth": {
             "accessToken": _make_fake_jwt(),
             "refreshToken": "fake-refresh",
             "expiresAt": int(time.time() * 1000) + 3_600_000,
@@ -105,35 +105,35 @@ def claude_code_only_env(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
 
     for var in [
-        "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
-        "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
-        "NOUS_API_KEY", "DEEPSEEK_API_KEY",
+        "VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY",
+        "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN",
+        "NOUS_API_KEY", "VENDORAD_API_KEY",
     ]:
         monkeypatch.delenv(var, raising=False)
 
     return hermes_home
 
 
-def test_claude_code_file_detected_by_model_picker(claude_code_only_env):
-    """anthropic should appear when credentials only exist in ~/.claude/.credentials.json."""
+def test_vendorb_code_file_detected_by_model_picker(vendorb_code_only_env):
+    """vendora should appear when credentials only exist in ~/.vendorb/.credentials.json."""
     from hermes_cli.model_switch import list_authenticated_providers
 
     providers = list_authenticated_providers(
-        current_provider="anthropic",
+        current_provider="vendora",
         max_models=10,
     )
     slugs = [p["slug"] for p in providers]
-    assert "anthropic" in slugs, (
-        f"anthropic not found in /model picker providers: {slugs}"
+    assert "vendora" in slugs, (
+        f"vendora not found in /model picker providers: {slugs}"
     )
 
-    anthropic = next(p for p in providers if p["slug"] == "anthropic")
-    assert anthropic["is_current"] is True
-    assert anthropic["total_models"] > 0
+    vendora = next(p for p in providers if p["slug"] == "vendora")
+    assert vendora["is_current"] is True
+    assert vendora["total_models"] > 0
 
 
 def test_no_codex_when_no_credentials(tmp_path, monkeypatch):
-    """openai-codex should NOT appear when no credentials exist anywhere."""
+    """vendorac should NOT appear when no credentials exist anywhere."""
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
 
@@ -145,19 +145,19 @@ def test_no_codex_when_no_credentials(tmp_path, monkeypatch):
     )
 
     for var in [
-        "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
-        "NOUS_API_KEY", "DEEPSEEK_API_KEY", "COPILOT_GITHUB_TOKEN",
-        "GH_TOKEN", "GEMINI_API_KEY",
+        "VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY",
+        "NOUS_API_KEY", "VENDORAD_API_KEY", "COPILOT_GITHUB_TOKEN",
+        "GH_TOKEN", "VENDORD_API_KEY",
     ]:
         monkeypatch.delenv(var, raising=False)
 
     from hermes_cli.model_switch import list_authenticated_providers
 
     providers = list_authenticated_providers(
-        current_provider="openrouter",
+        current_provider="vendorc",
         max_models=10,
     )
     slugs = [p["slug"] for p in providers]
-    assert "openai-codex" not in slugs, (
-        "openai-codex should not appear without any credentials"
+    assert "vendorac" not in slugs, (
+        "vendorac should not appear without any credentials"
     )

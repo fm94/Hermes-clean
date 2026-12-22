@@ -233,7 +233,7 @@ class TestCompressionRetryGate:
             patch("agent.auxiliary_client._try_main_fallback_chain",
                   return_value=(None, None, "")),
             patch("agent.auxiliary_client._try_payment_fallback",
-                  return_value=(fallback_client, "fb", "openrouter")) as mock_fb,
+                  return_value=(fallback_client, "fb", "vendorc")) as mock_fb,
             patch("agent.auxiliary_client._TRANSIENT_RETRY_BACKOFF_BASE", 0.0),
         ):
             result = call_llm(
@@ -300,5 +300,5 @@ def test_deadline_hit_is_not_judged_by_the_error_the_stream_then_raised():
     ):
         _make_adapter(iter(())).create(messages=[{"role": "user", "content": "summarize"}], timeout=300)
     assert caught.value.__context__ is None  # the classifier walks __context__
-    verdict = classify_attempt(caught.value, "openai-codex")
+    verdict = classify_attempt(caught.value, "vendorac")
     assert (fallback_label(Failure(caught.value, verdict)), auth_refresh(verdict)) == ("request timed out", False)

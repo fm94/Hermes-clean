@@ -151,7 +151,7 @@ def _inventory_other_providers() -> bool:
     thing that picks the provider for a turn) with the free-tier rung hidden: an explicit key, a
     config pin, a sign-in or a host credential answers; nothing else falls through to
     ``no_provider_configured``. Not ``_has_any_provider_configured``: that first-run guard also
-    counts host credentials (gh auth, Claude Code) and a config pin, and it does not hide the
+    counts host credentials (gh auth, Vendorb Code) and a config pin, and it does not hide the
     free-tier rung.
 
     Stamps the config files BEFORE reading them, so a write that lands during the inventory is

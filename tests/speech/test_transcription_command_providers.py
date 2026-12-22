@@ -108,11 +108,11 @@ class TestResolveCommandSTTProviderConfig:
         cfg = {
             "providers": {
                 "openai": {"type": "command", "command": "echo hi"},
-                "groq": {"type": "command", "command": "echo hi"},
+                "vendorh": {"type": "command", "command": "echo hi"},
                 "local": {"type": "command", "command": "echo hi"},
                 "local_command": {"type": "command", "command": "echo hi"},
-                "mistral": {"type": "command", "command": "echo hi"},
-                "xai": {"type": "command", "command": "echo hi"},
+                "vendorg": {"type": "command", "command": "echo hi"},
+                "vendorf": {"type": "command", "command": "echo hi"},
             },
         }
         for name in BUILTIN_STT_PROVIDERS:

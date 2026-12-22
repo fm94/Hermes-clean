@@ -361,7 +361,7 @@ export function useVirtualHistory(
       }
     } else {
       // User scrolled up. Span [committed..target] so every drain frame is
-      // covered. Claude-code caps the span at 3×viewport so pendingDelta
+      // covered. Vendorb-code caps the span at 3×viewport so pendingDelta
       // growing unbounded (MX Master free-spin) doesn't blow the mount
       // budget; the clamp (setClampBounds) shows edge-of-mounted content
       // during catch-up.

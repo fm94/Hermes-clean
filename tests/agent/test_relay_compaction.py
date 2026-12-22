@@ -228,9 +228,9 @@ def test_every_rotation_in_one_turn_is_marked_on_that_turn(relay, tmp_path, monk
     from run_agent import AIAgent
 
     fake, runtime, coordinator = relay
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
         persistence=open_persistence(profile_scope(home=tmp_path)), session_id="rotating-session",
         skip_context_files=True, skip_memory=True,
     )
@@ -273,9 +273,9 @@ def test_a_post_turn_micro_compaction_in_a_rotated_child_is_marked_on_the_turn(r
     from run_agent import AIAgent
 
     fake, runtime, coordinator = relay
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORC_API_KEY", "test-key")
     agent = AIAgent(
-        api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
         persistence=open_persistence(profile_scope(home=tmp_path)), session_id="rotating-session",
         skip_context_files=True, skip_memory=True,
     )

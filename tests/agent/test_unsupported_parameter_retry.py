@@ -34,7 +34,7 @@ class TestIsUnsupportedParameterError:
         ("temperature", "HTTP 400: Unsupported parameter: temperature"),
         ("temperature", "Error code: 400 - {'error': {'code': 'unsupported_parameter', 'param': 'temperature'}}"),
         ("temperature", "this model does not support temperature"),
-        # Bedrock Converse wordings (xAI Grok contraction, inference-profile Claude deprecation, #111043)
+        # Vendorn Converse wordings (vendorf Vendore contraction, inference-profile Vendorb deprecation, #111043)
         ("temperature", "An error occurred (ValidationException) when calling the Converse operation: "
                         "This model doesn't support the temperature field. Remove temperature and try again."),
         ("temperature", "ValidationException: `temperature` is deprecated for this model."),
@@ -77,7 +77,7 @@ class TestMaxTokensRetryHardening:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",
@@ -104,7 +104,7 @@ class TestMaxTokensRetryHardening:
 
         with (
             patch("agent.auxiliary_client._resolve_task_provider_model",
-                  return_value=("openai-codex", "gpt-5.5", None, None, None)),
+                  return_value=("vendorac", "gpt-5.5", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client",
                   return_value=(client, "gpt-5.5")),
             patch("agent.auxiliary_client._validate_llm_response",

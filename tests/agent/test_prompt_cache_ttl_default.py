@@ -1,5 +1,5 @@
 """The shipped ``prompt_caching.cache_ttl`` default is ``auto``: with no explicit setting a session a
-person types into (CLI, Telegram, ...) starts on 5m and moves to the 1h Anthropic cache tier at its first
+person types into (CLI, Telegram, ...) starts on 5m and moves to the 1h Vendora cache tier at its first
 pause over five minutes; a machine-paced one (cron, subagent, the API server, the skill curator) stays on 5m.
 """
 
@@ -41,12 +41,12 @@ def test_unconfigured_agent_resolves_tier_from_its_platform(tmp_path, monkeypatc
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     for var in ("HERMES_SESSION_SOURCE", "HERMES_SESSION_SOURCE_EXPLICIT", "HERMES_SINGLE_QUERY_SESSION"):
         monkeypatch.delenv(var, raising=False)
-    (tmp_path / "config.yaml").write_text("model:\n  default: anthropic/claude-sonnet-4.6\n", encoding="utf-8")
+    (tmp_path / "config.yaml").write_text("model:\n  default: vendora/vendorb-sonnet-4.6\n", encoding="utf-8")
     from run_agent import AIAgent
 
     agent = AIAgent(
-        session_id=f"default-{platform}-{side_agent}", platform=platform, side_agent=side_agent, api_key="k", base_url="https://openrouter.ai/api/v1",
-        provider="openrouter", api_mode="chat_completions", model="anthropic/claude-sonnet-4.6", quiet_mode=True,
+        session_id=f"default-{platform}-{side_agent}", platform=platform, side_agent=side_agent, api_key="k", base_url="https://vendorc.ai/api/v1",
+        provider="vendorc", api_mode="chat_completions", model="vendora/vendorb-sonnet-4.6", quiet_mode=True,
         skip_context_files=True, skip_memory=True, save_trajectories=False, enabled_toolsets=["file"])
     try:
         # Every session starts on 5m; only a person's chat is marked to upgrade to 1h at its first pause.

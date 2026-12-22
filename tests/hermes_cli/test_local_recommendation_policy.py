@@ -40,7 +40,7 @@ def test_16gb_discrete_card_recommends_the_model_that_runs_resident_on_it():
     assert choice is not None and choice.zero_spill
 
 
-def test_24gb_discrete_card_recommends_resident_qwen_27b():
+def test_24gb_discrete_card_recommends_resident_vendorag_27b():
     picked = recommended_entry(_discrete(24))
     assert picked is not None
     assert picked[1] == "best-quality-resident"
@@ -51,7 +51,7 @@ def test_24gb_discrete_card_recommends_resident_qwen_27b():
 def test_spilled_model_remains_explicitly_browseable_on_16gb():
     from hermes_cli.local_runtime.catalog import CATALOG
 
-    entry = next(e for e in CATALOG if e.id == "qwen3.8-27b")
+    entry = next(e for e in CATALOG if e.id == "vendorag3.8-27b")
     choice = select_variant(entry, _discrete(16))
     assert choice is not None
     assert not choice.zero_spill

@@ -17,8 +17,8 @@ import {
 const directStt = {
   mode: 'direct',
   wire: 'openai-multipart',
-  provider: 'groq',
-  base_url: 'https://api.groq.com/openai/v1',
+  provider: 'vendorh',
+  base_url: 'https://api.vendorh.com/openai/v1',
   api_key: 'gsk_test',
   model: 'whisper-large-v3-turbo',
   language: 'en'
@@ -111,7 +111,7 @@ describe('transcribeAudioClientDirect', () => {
     expect(transcript).toBe('hello world')
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://api.groq.com/openai/v1/audio/transcriptions')
+    expect(url).toBe('https://api.vendorh.com/openai/v1/audio/transcriptions')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer gsk_test')
     // A hung provider must not stall dictation forever: every STT upload carries a timeout signal.
     expect(init.signal).toBeInstanceOf(AbortSignal)
@@ -124,13 +124,13 @@ describe('transcribeAudioClientDirect', () => {
     expect(form.get('response_format')).toBe('json')
   })
 
-  it('requests json, not text, from an OpenRouter-style endpoint and unwraps the JSON', async () => {
+  it('requests json, not text, from an Vendorc-style endpoint and unwraps the JSON', async () => {
     mockDesktopApi({
       ok: true,
       stt: {
         ...directStt,
         provider: 'openai',
-        base_url: 'https://openrouter.ai/api/v1',
+        base_url: 'https://vendorc.ai/api/v1',
         api_key: 'sk-or-test',
         model: 'openai/whisper-large-v3',
         language: null
@@ -139,32 +139,32 @@ describe('transcribeAudioClientDirect', () => {
     })
 
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ text: 'dictated through openrouter' }), { status: 200 })
+      async () => new Response(JSON.stringify({ text: 'dictated through vendorc' }), { status: 200 })
     )
 
     vi.stubGlobal('fetch', fetchMock)
 
     expect(await transcribeAudioClientDirect(new Blob(['x'], { type: 'audio/webm' }))).toBe(
-      'dictated through openrouter'
+      'dictated through vendorc'
     )
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://openrouter.ai/api/v1/audio/transcriptions')
+    expect(url).toBe('https://vendorc.ai/api/v1/audio/transcriptions')
 
     const form = init.body as FormData
-    // OpenRouter answers HTTP 400 to response_format=text ("Only json and verbose_json
+    // Vendorc answers HTTP 400 to response_format=text ("Only json and verbose_json
     // are supported"); this is the stt.provider=openai + stt.openai.base_url workaround.
     expect(form.get('response_format')).toBe('json')
     expect(form.get('response_format')).not.toBe('text')
   })
 
-  it('unwraps Mistral Voxtral JSON instead of dumping it into the composer', async () => {
+  it('unwraps Vendorg Voxtral JSON instead of dumping it into the composer', async () => {
     mockDesktopApi({
       ok: true,
       stt: {
         ...directStt,
-        provider: 'mistral',
-        base_url: 'https://api.mistral.ai/v1',
+        provider: 'vendorg',
+        base_url: 'https://api.vendorg.ai/v1',
         model: 'voxtral-mini-latest',
         language: null
       },
@@ -274,14 +274,14 @@ describe('transcribeAudioClientDirect', () => {
   })
 
   it('names the provider by the backend label, as the relay path does', async () => {
-    mockDesktopApi({ ok: true, stt: { ...directStt, label: 'Groq' }, tts: relay })
+    mockDesktopApi({ ok: true, stt: { ...directStt, label: 'Vendorh' }, tts: relay })
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response(JSON.stringify({ error: { message: 'Invalid API Key' } }), { status: 401 }))
     )
 
     await expect(transcribeAudioClientDirect(new Blob(['x']))).rejects.toThrow(
-      'Groq STT error (HTTP 401): Invalid API Key'
+      'Vendorh STT error (HTTP 401): Invalid API Key'
     )
   })
 
@@ -292,42 +292,42 @@ describe('transcribeAudioClientDirect', () => {
       vi.fn(async () => new Response(JSON.stringify({ error: { message: 'invalid api key' } }), { status: 401 }))
     )
 
-    await expect(transcribeAudioClientDirect(new Blob(['x']))).rejects.toThrow(/groq STT error.*invalid api key/)
+    await expect(transcribeAudioClientDirect(new Blob(['x']))).rejects.toThrow(/vendorh STT error.*invalid api key/)
   })
 
-  it('speaks the xai wire shape', async () => {
+  it('speaks the vendorf wire shape', async () => {
     mockDesktopApi({
       ok: true,
       stt: {
         ...directStt,
-        wire: 'xai-stt',
-        provider: 'xai',
+        wire: 'vendorf-stt',
+        provider: 'vendorf',
         base_url: 'https://api.x.ai/v1',
-        model: 'grok-voice-transcribe-2.0'
+        model: 'vendore-voice-transcribe-2.0'
       },
       tts: relay
     })
 
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ text: 'grok heard this' }), { status: 200 }))
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ text: 'vendore heard this' }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
-    expect(await transcribeAudioClientDirect(new Blob(['x']))).toBe('grok heard this')
+    expect(await transcribeAudioClientDirect(new Blob(['x']))).toBe('vendore heard this')
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://api.x.ai/v1/stt')
     expect((init.body as FormData).get('format')).toBe('true')
-    expect((init.body as FormData).get('model')).toBe('grok-voice-transcribe-2.0')
+    expect((init.body as FormData).get('model')).toBe('vendore-voice-transcribe-2.0')
   })
 
-  it('drops format=true on the xai wire when no language is set (xAI answers HTTP 400 otherwise)', async () => {
+  it('drops format=true on the vendorf wire when no language is set (vendorf answers HTTP 400 otherwise)', async () => {
     mockDesktopApi({
       ok: true,
       stt: {
         ...directStt,
-        wire: 'xai-stt',
-        provider: 'xai',
+        wire: 'vendorf-stt',
+        provider: 'vendorf',
         base_url: 'https://api.x.ai/v1',
-        model: 'grok-voice-transcribe-2.0',
+        model: 'vendore-voice-transcribe-2.0',
         language: ''
       },
       tts: relay
@@ -343,14 +343,14 @@ describe('transcribeAudioClientDirect', () => {
     expect((init.body as FormData).has('language')).toBe(false)
   })
 
-  it('speaks the elevenlabs wire shape with xi-api-key auth', async () => {
+  it('speaks the vendorz wire shape with xi-api-key auth', async () => {
     mockDesktopApi({
       ok: true,
       stt: {
         ...directStt,
-        wire: 'elevenlabs-stt',
-        provider: 'elevenlabs',
-        base_url: 'https://api.elevenlabs.io/v1',
+        wire: 'vendorz-stt',
+        provider: 'vendorz',
+        base_url: 'https://api.vendorz.io/v1',
         model: 'scribe_v2'
       },
       tts: relay
@@ -362,7 +362,7 @@ describe('transcribeAudioClientDirect', () => {
     expect(await transcribeAudioClientDirect(new Blob(['x']))).toBe('scribe text')
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://api.elevenlabs.io/v1/speech-to-text')
+    expect(url).toBe('https://api.vendorz.io/v1/speech-to-text')
     expect((init.headers as Record<string, string>)['xi-api-key']).toBe('gsk_test')
     expect((init.body as FormData).get('model_id')).toBe('scribe_v2')
   })
@@ -485,16 +485,16 @@ describe('synthesizeSpeechClientDirect', () => {
     expect(body.consent_attestation).toBe('I own this voice')
   })
 
-  it('speaks the elevenlabs tts shape with the voice in the path', async () => {
+  it('speaks the vendorz tts shape with the voice in the path', async () => {
     const fetchMock = vi.fn(async () => new Response(new ArrayBuffer(4), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
     await synthesizeSpeechClientDirect(
       {
         ...openaiTts,
-        wire: 'elevenlabs-tts',
-        provider: 'elevenlabs',
-        base_url: 'https://api.elevenlabs.io/v1',
+        wire: 'vendorz-tts',
+        provider: 'vendorz',
+        base_url: 'https://api.vendorz.io/v1',
         model: 'eleven_turbo_v2',
         voice: 'voice123'
       },
@@ -502,7 +502,7 @@ describe('synthesizeSpeechClientDirect', () => {
     )
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://api.elevenlabs.io/v1/text-to-speech/voice123')
+    expect(url).toBe('https://api.vendorz.io/v1/text-to-speech/voice123')
     expect((init.headers as Record<string, string>)['xi-api-key']).toBe('sk_tts')
   })
 
@@ -589,7 +589,7 @@ describe('synthesizeSpeechClientDirect', () => {
 })
 
 describe('transcriptFromOpenAiMultipartBody', () => {
-  it('keeps Groq/OpenAI plain-text bodies', () => {
+  it('keeps Vendorh/OpenAI plain-text bodies', () => {
     expect(transcriptFromOpenAiMultipartBody('  hello world  ')).toBe('hello world')
   })
 

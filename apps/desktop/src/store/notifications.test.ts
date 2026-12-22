@@ -24,7 +24,7 @@ function lastMessage(): string {
 }
 
 // Regression for #39365: a gateway auth 401 (bad API_SERVER_KEY) must not be
-// summarized as a provider (OpenAI/OpenRouter) API key problem. The toast says
+// summarized as a provider (OpenAI/Vendorc) API key problem. The toast says
 // "sign in again" in plain words and opens Gateways — no env-var names.
 test('gateway_auth_failed error is summarized as sign-in, with an Open Gateways action', () => {
   notifyError(
@@ -57,8 +57,8 @@ test('no ready speech-to-text provider toasts that reason, not a bare failure', 
   notifyError(
     new Error(
       'No STT provider available. Install faster-whisper for free local transcription, configure ' +
-        'HERMES_LOCAL_STT_COMMAND or install a local whisper CLI, set GROQ_API_KEY for free Groq Whisper, ' +
-        'set MISTRAL_API_KEY for Mistral Voxtral Transcribe, or set OPENAI_API_KEY for the OpenAI Whisper API.'
+        'HERMES_LOCAL_STT_COMMAND or install a local whisper CLI, set VENDORH_API_KEY for free Vendorh Whisper, ' +
+        'set VENDORG_API_KEY for Vendorg Voxtral Transcribe, or set OPENAI_API_KEY for the OpenAI Whisper API.'
     ),
     'Voice transcription failed'
   )
@@ -66,12 +66,12 @@ test('no ready speech-to-text provider toasts that reason, not a bare failure', 
   expect(lastMessage()).toBe(en.notifications.errors.noSttProvider)
 })
 
-test('ELEVENLABS_API_KEY not set toasts plain copy with an Open Keys action for that key', () => {
-  notifyError(new Error('ELEVENLABS_API_KEY not set'), 'Voice failed')
+test('VENDORZ_API_KEY not set toasts plain copy with an Open Keys action for that key', () => {
+  notifyError(new Error('VENDORZ_API_KEY not set'), 'Voice failed')
 
-  expect(lastMessage()).not.toMatch(/ELEVENLABS_API_KEY|STT/)
+  expect(lastMessage()).not.toMatch(/VENDORZ_API_KEY|STT/)
   $notifications.get()[0]?.action?.onClick()
-  expect($routeRequest.get()?.path).toBe('/settings?tab=keys&key=ELEVENLABS_API_KEY')
+  expect($routeRequest.get()?.path).toBe('/settings?tab=keys&key=VENDORZ_API_KEY')
 })
 
 test('structured storage_* error codes route to Maintenance', () => {
@@ -239,8 +239,8 @@ function liveKeyRejection(message: string, key: string): Error {
 
 test.each([
   [
-    'ElevenLabs Realtime: ElevenLabs rejected the API key (401: Invalid API key). Replace your ElevenLabs API key (ELEVENLABS_API_KEY) in Settings → Providers → API keys.',
-    'ELEVENLABS_API_KEY'
+    'Vendorz Realtime: Vendorz rejected the API key (401: Invalid API key). Replace your Vendorz API key (VENDORZ_API_KEY) in Settings → Providers → API keys.',
+    'VENDORZ_API_KEY'
   ],
   // OpenAI echoes the key; the backend redacted it before it left the host.
   [
@@ -248,8 +248,8 @@ test.each([
     'VOICE_TOOLS_OPENAI_KEY'
   ],
   [
-    'Grok Voice: xAI rejected the API key (400: Incorrect API key provided). Replace your xAI API key (XAI_API_KEY) in Settings → Providers → API keys.',
-    'XAI_API_KEY'
+    'Vendore Voice: vendorf rejected the API key (400: Incorrect API key provided). Replace your vendorf API key (VENDORF_API_KEY) in Settings → Providers → API keys.',
+    'VENDORF_API_KEY'
   ]
 ])('a rejected live-voice key keeps its sentence and opens its own key: %s', (message, key) => {
   notifyError(liveKeyRejection(message, key), 'Could not start voice chat')
@@ -263,9 +263,9 @@ test.each([
 
 test('a rejected key set in config.yaml keeps its sentence and offers no Keys action', () => {
   const message =
-    'ElevenLabs Realtime: ElevenLabs rejected the API key (401: Invalid API key). Replace voice.elevenlabs_live.api_key in config.yaml.'
+    'Vendorz Realtime: Vendorz rejected the API key (401: Invalid API key). Replace voice.vendorz_live.api_key in config.yaml.'
 
-  notifyError(liveKeyRejection(message, 'voice.elevenlabs_live.api_key'), 'Could not start voice chat')
+  notifyError(liveKeyRejection(message, 'voice.vendorz_live.api_key'), 'Could not start voice chat')
 
   expect(lastMessage()).toBe(message)
   expect($notifications.get()[0]?.action).toBeUndefined()

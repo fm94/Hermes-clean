@@ -110,9 +110,9 @@ def lift_data_use(message: MutableMapping[str, Any]) -> None:
 
 # Reasoning tokens the provider billed for an assistant turn (``usage.*_tokens_details.reasoning_tokens``),
 # kept inside ``display_metadata`` so it rides every writer, branch and compaction copy without a column.
-# Encrypted reasoning (Codex/xAI ``encrypted_content``, Claude ``signature``) cannot be sized from its
+# Encrypted reasoning (Codex/vendorf ``encrypted_content``, Vendorb ``signature``) cannot be sized from its
 # bytes, but the provider bills its replay as input at almost exactly this count (live A/B: gpt-5.6-sol
-# 2,765 reported -> +2,767 billed; claude-opus-5.5 3,959 -> +3,959 while its summary text was ~1,016).
+# 2,765 reported -> +2,767 billed; vendorb-opus-5.5 3,959 -> +3,959 while its summary text was ~1,016).
 REPLAYED_REASONING_TOKENS = "reasoning_tokens"
 # The same count on a per-call request copy: ``build_api_messages`` drops ``display_metadata`` from every
 # outgoing copy, so the request estimate would lose it. ``assemble_api_request`` pops this key from the
@@ -151,8 +151,8 @@ def drop_request_reasoning_tokens(messages: Any) -> None:
 
 # Replay carriers the preflight estimate prices at 0, exactly as the compaction tail walk does (opaque signatures,
 # duplicate reasoning copies, ordered sidecars); a mismatch between the two estimates loops compaction.
-_UNPRICED_CORE_FIELDS = frozenset({"_anthropic_content_blocks", "reasoning_details", "extra_content",
-                                   "bedrock_content_blocks", DATA_USE, REQUEST_REASONING_TOKENS})
+_UNPRICED_CORE_FIELDS = frozenset({"_vendora_content_blocks", "reasoning_details", "extra_content",
+                                   "vendorn_content_blocks", DATA_USE, REQUEST_REASONING_TOKENS})
 
 
 def unpriced_replay_fields() -> frozenset[str]:

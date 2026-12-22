@@ -1849,7 +1849,7 @@ async def test_update_cron_job_checks_base_url_after_pin_resolution(isolated_pro
     """``pinned`` rewrites provider/model inside update_job; the pairing check must see the
     provider the job will actually be stored with, not the one it had before the pin."""
     isolated_profiles["worker_alpha"].joinpath("config.yaml").write_text(
-        "model:\n  default: some-model\n  provider: openrouter\n"
+        "model:\n  default: some-model\n  provider: vendorc\n"
         "providers:\n  myproxy:\n    base_url: https://real.example/v1\n", encoding="utf-8")
     job = _web_server_cron._call_cron_for_profile(
         "worker_alpha", "create_job",
@@ -1871,7 +1871,7 @@ async def test_update_cron_job_pins_the_main_model_of_the_jobs_profile(isolated_
     """pinned=True stores the owning profile's main model and provider: the pair the
     pairing check validated, not a second resolution outside that profile's scope."""
     isolated_profiles["worker_alpha"].joinpath("config.yaml").write_text(
-        "model:\n  default: some-model\n  provider: openrouter\n", encoding="utf-8")
+        "model:\n  default: some-model\n  provider: vendorc\n", encoding="utf-8")
     job = _web_server_cron._call_cron_for_profile(
         "worker_alpha", "create_job",
         prompt="managed by named profile", schedule="every 1h", name="pin-main",
@@ -1881,7 +1881,7 @@ async def test_update_cron_job_pins_the_main_model_of_the_jobs_profile(isolated_
         job["id"], _web_models.CronJobUpdate(updates={"pinned": True}), profile="worker_alpha")
 
     stored = _web_server_cron._call_cron_for_profile("worker_alpha", "get_job", job["id"])
-    assert (stored["provider"], stored["model"]) == ("openrouter", "some-model")
+    assert (stored["provider"], stored["model"]) == ("vendorc", "some-model")
     assert "pinned" not in stored
 
 

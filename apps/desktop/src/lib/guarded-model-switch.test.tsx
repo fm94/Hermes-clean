@@ -20,12 +20,12 @@ const GUARD_MESSAGE =
 type SwitchResult = GuardedModelSwitchResult & { value: string }
 
 function ask() {
-  const requestConfirmed = vi.fn(async (): Promise<SwitchResult> => ({ value: 'perplexity/sonar-deep-research' }))
+  const requestConfirmed = vi.fn(async (): Promise<SwitchResult> => ({ value: 'vendorj/sonar-deep-research' }))
 
   const answer = surfaceModelSwitchConfirm({
     confirmMessage: GUARD_MESSAGE,
     failureMessage: 'Model switch failed',
-    model: 'perplexity/sonar-deep-research',
+    model: 'vendorj/sonar-deep-research',
     requestConfirmed
   })
 

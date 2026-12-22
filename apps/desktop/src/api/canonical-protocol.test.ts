@@ -238,11 +238,11 @@ test('the composer model picker travels as the canonical model mutation, not an 
   const protocol = new CanonicalDesktopProtocol()
   protocol.result('session.resume', { session_id: 's' }, { session_id: 's', revision: 3, execution_generation: 2 })
 
-  for (const value of ['gpt-5 --provider openrouter', 'gpt-5 --provider openrouter --session']) {
+  for (const value of ['gpt-5 --provider vendorc', 'gpt-5 --provider vendorc --session']) {
     const pick = protocol.prepare('config.set', { session_id: 's', key: 'model', value })
     expect(protocol.wire('config.set', pick)).toBe('session.mutate')
-    expect(pick).toEqual({ session_id: 's', request_id: expect.any(String), expected_revision: 3, expected_generation: 2, operation: 'model', payload: { model: 'gpt-5', provider: 'openrouter' } })
-    expect(protocol.result('config.set', pick, { session_id: 's', revision: 4, operation: 'model', model: 'gpt-5', provider: 'openrouter' })).toMatchObject({ ok: true, model: 'gpt-5' })
+    expect(pick).toEqual({ session_id: 's', request_id: expect.any(String), expected_revision: 3, expected_generation: 2, operation: 'model', payload: { model: 'gpt-5', provider: 'vendorc' } })
+    expect(protocol.result('config.set', pick, { session_id: 's', revision: 4, operation: 'model', model: 'gpt-5', provider: 'vendorc' })).toMatchObject({ ok: true, model: 'gpt-5' })
     protocol.result('session.resume', { session_id: 's' }, { session_id: 's', revision: 3, execution_generation: 2 })
   }
 

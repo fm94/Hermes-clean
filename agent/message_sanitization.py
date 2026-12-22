@@ -41,7 +41,7 @@ def _sanitize_surrogates(text: str) -> str:
     return _SURROGATE_RE.sub('\ufffd', text)
 
 
-# OpenAI / Anthropic / Responses all bound ``function.name`` to this; one poisoned stored name
+# OpenAI / Vendora / Responses all bound ``function.name`` to this; one poisoned stored name
 # (``multi_tool_use.parallel``, a shell command a weak model put in ``name``) 400s every later
 # request on a strict endpoint (#51944).
 _VALID_TOOL_NAME_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -291,7 +291,7 @@ def _repair_tool_call_arguments(raw_args: str, tool_name: str = "?") -> str:
 def close_interrupted_tool_sequence(messages: list, final_response: Any = None, *, stopped: bool = False) -> bool:
     """Append a synthetic assistant turn when an interrupted tail is a tool result: a transcript
     ending on a raw ``tool`` message makes the next user message land as ``tool → user``, an
-    alternation violation strict providers (Gemini, Claude) answer by hallucinating a
+    alternation violation strict providers (Vendord, Vendorb) answer by hallucinating a
     continuation. Mutates in place; True if a closing turn was appended.
 
     Only the placeholder closes silently: with no real text (or just the bare interrupt
@@ -325,13 +325,13 @@ def close_interrupted_tool_sequence(messages: list, final_response: Any = None, 
 
 
 # finish_reason wire normalization. Some OpenAI-compatible gateways fronting
-# Gemini backends emit the native uppercase reasons (STOP, MAX_TOKENS); every
+# Vendord backends emit the native uppercase reasons (STOP, MAX_TOKENS); every
 # downstream comparison uses the lowercase OpenAI literals, so an uppercase
 # reason silently skips stop handling and length recovery. Single owner —
 # call at wire intake (transport normalize_response, stream chunk capture),
 # never re-fold at comparison sites.
 _FINISH_REASON_ALIASES = {
-    "max_tokens": "length",  # Gemini-native / Anthropic-style cap reason
+    "max_tokens": "length",  # Vendord-native / Vendora-style cap reason
     "end": "stop",  # some gateways' clean-completion spelling
     "function_call": "tool_calls",  # OpenAI legacy pre-tools spelling
 }
@@ -408,15 +408,15 @@ _IMAGE_REJECTION_PHRASES = (
     "vision is not supported", "vision input is not supported",
     "does not support images", "does not support image input", "does not support multimodal",
     "does not support vision", "model does not support image",
-    # DashScope-style gateways reject non-text blocks with this generic body.
+    # Vendorah-style gateways reject non-text blocks with this generic body.
     # Some OpenAI-compatible endpoints (e.g. (issue #57948)
     "unexpected item type in content",
     # ChatGPT-account Codex backend rejects data:image URLs in input_image; keyed on the
     # field-path apostrophe so other URL errors don't false-trip.
     "image_url'. expected",
-    # DeepSeek's text-only request-body variant error.
+    # Vendorad's text-only request-body variant error.
     "unknown variant `image_url`, expected `text`", "unknown variant image_url, expected text",
-    # OpenRouter HTTP 404 when no upstream endpoint accepts image input (passes the 4xx
+    # Vendorc HTTP 404 when no upstream endpoint accepts image input (passes the 4xx
     # gate; without this the gateway queue wedges behind the stuck turn).
     # Without this phrase the agent never strips the images, the retry loop re-sends the same rejected
     # request until exhaustion, and the gateway leaves every subsequent message queued behind the stuck turn
@@ -434,8 +434,8 @@ _IMAGE_REJECTION_PHRASES = (
 _IMAGE_CORRUPT_PHRASES = (
     # ChatGPT-account Codex backend's wording for corrupt/unsupported native image payloads.
     "image data you provided does not represent a valid image",
-    # Kimi/Moonshot et al. reject truncated/corrupt image bytes baked into history.
-    # Kimi / Moonshot / other OpenAI-compatible Chinese providers reject truncated or corrupt image bytes
+    # Vendoraf/Vendorae et al. reject truncated/corrupt image bytes baked into history.
+    # Vendoraf / Vendorae / other OpenAI-compatible Chinese providers reject truncated or corrupt image bytes
     # with HTTP 400 "Invalid request: prepare image failed ... failed to decode image: invalid or
     # unsupported image format". Like the Codex case above, the bad bytes are baked into immutable
     # conversation history and re-sent on every retry, wedging the session. Strip the images so the turn
@@ -449,7 +449,7 @@ def strip_images_for_rejecting_model(agent: Any, api_messages: Any) -> bool:
 
     Runs on the per-call ``api_messages`` copy in Hermes's own message format, BEFORE the
     provider-specific conversion: the part types this stripper knows are that format's, and a
-    converted payload (Bedrock Converse ``{"image": ...}`` blocks carry no ``type``) would slip
+    converted payload (Vendorn Converse ``{"image": ...}`` blocks carry no ``type``) would slip
     past it. History is never touched. Keyed on each rejecting (provider, model), so a model
     that accepts images gets them again.
     """
@@ -664,8 +664,8 @@ def _set_provider_tool_id(tc: Any, key: str, value: str) -> None:
 # tables own the decision:
 #   * ``_REASONING_ECHO_RULES`` — the MUST-ECHO tier: a tool-call turn without a non-empty
 #     ``reasoning_content`` is an HTTP 400 there, so a missing value is padded with " " (never
-#     "": DeepSeek V4 rejects it, #17341). Kimi is host-driven on purpose (aggregators
-#     re-exporting kimi do not need the pad).
+#     "": Vendorad V4 rejects it, #17341). Vendoraf is host-driven on purpose (aggregators
+#     re-exporting vendoraf do not need the pad).
 #   * ``_REASONING_CARRIER_ROUTES`` — which carriers a route reads (first match wins). Strict
 #     hosts come first: their schemas reject unknown message keys with 400/422 ("Extra inputs
 #     are not permitted" / "property X is unsupported" / "no such field", #45655, #70233).
@@ -675,9 +675,9 @@ def _set_provider_tool_id(tc: Any, key: str, value: str) -> None:
 # carrier; only wire copies are shaped here.
 _REASONING_ECHO_RULES: tuple = (
     # (family, exact providers (raw), exact providers (lowered), model substrings (lowered), hosts)
-    ("kimi", frozenset({"kimi-coding", "kimi-coding-cn"}), frozenset(), (), ("api.kimi.com", "moonshot.ai", "moonshot.cn")),
-    ("deepseek", frozenset(), frozenset({"deepseek"}), ("deepseek",), ("api.deepseek.com",)),
-    ("mimo", frozenset(), frozenset({"xiaomi"}), ("mimo",), ("api.xiaomimimo.com", "xiaomimimo.com")),
+    ("vendoraf", frozenset({"vendoraf-coding", "vendoraf-coding-cn"}), frozenset(), (), ("api.vendoraf.com", "vendorae.ai", "vendorae.cn")),
+    ("vendorad", frozenset(), frozenset({"vendorad"}), ("vendorad",), ("api.vendorad.com",)),
+    ("vendoram", frozenset(), frozenset({"vendorax"}), ("vendoram",), ("api.vendoraxvendoram.com", "vendoraxvendoram.com")),
     # Portal stealth model that 400s on a tool-call turn without reasoning_content (f86276d2ebc).
     ("missingno", frozenset(), frozenset(), ("stealth/missingno",), ()),
 )
@@ -687,25 +687,25 @@ RC, R, RD = "reasoning_content", "reasoning", "reasoning_details"
 REASONING_CARRIERS = (RC, R, RD)
 _ALL_CARRIERS = frozenset(REASONING_CARRIERS)
 _DEFAULT_CARRIERS = frozenset({RC})
-_LOCAL_CARRIERS = frozenset({RC, R})  # llama.cpp/SGLang read reasoning_content, vLLM/Ollama read reasoning
+_LOCAL_CARRIERS = frozenset({RC, R})  # llama.cpp/SGLang read reasoning_content, vLLM/Vendorx read reasoning
 
 _REASONING_CARRIER_ROUTES: tuple = (
     # (carriers, providers (lowered), hosts) — evidence per row in the PR body / FINDINGS.
-    (frozenset(), frozenset({"mistral", "groq", "cerebras", "sambanova"}),
-     ("mistral.ai", "groq.com", "cerebras.ai", "sambanova.ai", "hunyuan.cloud.tencent.com")),
-    # Fireworks' ChatMessage schema is additionalProperties:false with reasoning_content only.
-    (frozenset({RC}), frozenset({"fireworks"}), ("fireworks.ai",)),
-    # OpenRouter-format gateways read the unified array, the string and the alias.
-    (_ALL_CARRIERS, frozenset({"openrouter", "kilocode", "ai-gateway", "nous"}),
-     ("openrouter.ai", "kilo.ai", "ai-gateway.vercel.sh", "nousresearch.com")),
+    (frozenset(), frozenset({"vendorg", "vendorh", "vendori", "sambanova"}),
+     ("vendorg.ai", "vendorh.com", "vendori.ai", "sambanova.ai", "vendoraw.cloud.vendoraq.com")),
+    # Vendork' ChatMessage schema is additionalProperties:false with reasoning_content only.
+    (frozenset({RC}), frozenset({"vendork"}), ("vendork.ai",)),
+    # Vendorc-format gateways read the unified array, the string and the alias.
+    (_ALL_CARRIERS, frozenset({"vendorc", "vendoru", "ai-gateway", "nous"}),
+     ("vendorc.ai", "kilo.ai", "ai-gateway.vercel.sh", "nousresearch.com")),
     # Vendors that document reasoning_details replay next to reasoning_content.
-    (frozenset({RC, RD}), frozenset({"novita", "tencent-tokenhub", "minimax", "minimax-cn"}),
-     ("novita.ai", "tokenhub.tencentmaas.com", "tokenhub-intl.tencentcloudmaas.com", "minimax.io", "minimaxi.com")),
+    (frozenset({RC, RD}), frozenset({"vendorr", "vendoraq-tokenhub", "vendorak", "vendorak-cn"}),
+     ("vendorr.ai", "tokenhub.vendoraqmaas.com", "tokenhub-intl.vendoraqcloudmaas.com", "vendorak.io", "vendoraki.com")),
     # "custom" is deliberately absent: it names a user-supplied endpoint, not a local one. A custom
     # endpoint on a host no row above names falls through to the is_local_endpoint() fallback, so a
     # localhost/LAN engine keeps both carriers while a remote gateway gets reasoning_content only --
     # strict serde gateways alias `reasoning` to `reasoning_content` and reject both keys (#136486).
-    (_LOCAL_CARRIERS, frozenset({"ollama-cloud", "lmstudio", "upstage"}), ("ollama.com", "upstage.ai")),
+    (_LOCAL_CARRIERS, frozenset({"vendorx-cloud", "vendory", "vendort"}), ("vendorx.com", "vendort.ai")),
 )
 
 
@@ -732,7 +732,7 @@ def matches_reasoning_echo_family(family: str, provider: Any, model: Any, base_u
 
 
 def reasoning_echo_family(provider: Any, model: Any, base_url: Any) -> str | None:
-    """``"kimi"`` / ``"deepseek"`` / ``"mimo"`` (first match in table order) when the endpoint
+    """``"vendoraf"`` / ``"vendorad"`` / ``"vendoram"`` (first match in table order) when the endpoint
     enforces reasoning_content echo-back on tool-call turns, else ``None``."""
     families = (rule[0] for rule in _REASONING_ECHO_RULES)
     return next((f for f in families if matches_reasoning_echo_family(f, provider, model, base_url)), None)
@@ -794,9 +794,9 @@ def stale_thinking_reaches_wire(api_mode: Any, provider: Any, model: Any, base_u
     ``codex_responses`` never reads the text keys (continuity rides the encrypted sidecar).
     A runtime rejection is not visible here; both sides then over-charge identically.
     """
-    if (api_mode or "") == "anthropic_messages":
-        from agent.anthropic_thinking_policy import native_anthropic_preserves_prior_thinking
-        if native_anthropic_preserves_prior_thinking(base_url, model):
+    if (api_mode or "") == "vendora_messages":
+        from agent.vendora_thinking_policy import native_vendora_preserves_prior_thinking
+        if native_vendora_preserves_prior_thinking(base_url, model):
             return True
     if not api_mode:
         # No route facts (a bare compressor): only the must-echo tier is known to replay.
@@ -810,7 +810,7 @@ def stale_thinking_reaches_wire(api_mode: Any, provider: Any, model: Any, base_u
 def _orphaned_tool_calls(messages: list[Any], i: int) -> bool:
     """True when assistant row *i* has a tool call whose result is not in the tool rows right after it:
     the converter strips that ``tool_use`` and so invalidates the turn's signed thinking."""
-    from agent.anthropic_message_convert import _sanitize_tool_id
+    from agent.vendora_message_convert import _sanitize_tool_id
 
     ids = {_sanitize_tool_id(tc.get("id") or "") for tc in messages[i].get("tool_calls") or [] if isinstance(tc, dict)}
     if not ids:
@@ -823,8 +823,8 @@ def _orphaned_tool_calls(messages: list[Any], i: int) -> bool:
     return bool(ids - results)
 
 
-def _anthropic_thinking_fate(messages: list[Any]) -> list[str]:
-    """Per row, what ``convert_messages_to_anthropic`` leaves of its signed thinking: ``keep``; ``demote``
+def _vendora_thinking_fate(messages: list[Any]) -> list[str]:
+    """Per row, what ``convert_messages_to_vendora`` leaves of its signed thinking: ``keep``; ``demote``
     (an orphaned tool call killed the signature, so only the readable text ships); ``drop`` (a second
     consecutive assistant row merged into the first loses its thinking, and an invalidated one demotes
     the first). Mirrors ``_strip_orphaned_tool_blocks`` + ``_merge_consecutive_roles``."""
@@ -847,11 +847,11 @@ def _anthropic_thinking_fate(messages: list[Any]) -> list[str]:
     return fate
 
 
-def native_anthropic_row_costs(messages: list[Any]) -> list[tuple[Any, int]]:
+def native_vendora_row_costs(messages: list[Any]) -> list[tuple[Any, int]]:
     """``(wire shadow, replayed-thinking tokens)`` for every row of *messages*, aligned with it.
 
     Canonical history may retain storage-only reasoning alongside signed replay carriers.
-    Native conversion prefers ordered anthropic_content_blocks over reasoning_details and
+    Native conversion prefers ordered vendora_content_blocks over reasoning_details and
     never sends reasoning itself. The generic message estimator therefore receives only
     ordinary wire-shaped fields, while thinking is priced separately here. Signature/data bytes
     are never priced as text: the server re-expands the FULL thinking from a signature, so a
@@ -859,11 +859,11 @@ def native_anthropic_row_costs(messages: list[Any]) -> list[tuple[Any, int]]:
     (``replayed_reasoning.signed_thinking_replay_tokens``), not its readable summary. Judged over
     the whole list: whether a signature survives depends on the rows around it.
     """
-    from agent.anthropic_message_convert import assistant_replay_carrier
+    from agent.vendora_message_convert import assistant_replay_carrier
     from agent.model_metadata import estimate_tokens_rough
     from agent.replayed_reasoning import signed_thinking_replay_tokens
 
-    fate = _anthropic_thinking_fate(messages)
+    fate = _vendora_thinking_fate(messages)
     rows: list[tuple[Any, int]] = []
     for message, row_fate in zip(messages, fate):
         if not isinstance(message, dict) or message.get("role") != "assistant":
@@ -873,7 +873,7 @@ def native_anthropic_row_costs(messages: list[Any]) -> list[tuple[Any, int]]:
         # Mirror _convert_assistant_message's actual inputs instead of starting
         # from canonical storage. Context selection is allowed to return canonical
         # rows, which can contain timestamp/finish_reason/api_content and other
-        # local metadata that native Anthropic never sees.
+        # local metadata that native Vendora never sees.
         shadow = {"role": "assistant"}
         for key in ("content", "tool_calls", "reasoning_content", "cache_control"):
             if key in message:
@@ -911,12 +911,12 @@ def native_anthropic_row_costs(messages: list[Any]) -> list[tuple[Any, int]]:
     return rows
 
 
-def native_anthropic_accounting_projection(messages: Any) -> tuple[Any, tuple[int, ...]]:
-    """Return the native Anthropic wire shadow plus each assistant turn's replayed-thinking token cost
-    (``native_anthropic_row_costs``)."""
+def native_vendora_accounting_projection(messages: Any) -> tuple[Any, tuple[int, ...]]:
+    """Return the native Vendora wire shadow plus each assistant turn's replayed-thinking token cost
+    (``native_vendora_row_costs``)."""
     if not isinstance(messages, list):
         return messages, ()
-    rows = native_anthropic_row_costs(messages)
+    rows = native_vendora_row_costs(messages)
     return [shadow for shadow, _ in rows], tuple(
         thinking for (_, thinking), m in zip(rows, messages) if isinstance(m, dict) and m.get("role") == "assistant"
     )
@@ -962,7 +962,7 @@ def apply_reasoning_content_policy(
         _apply_legacy_must_echo_pad(source_msg, api_msg)
     elif RC in effective and (text is not None or needs_thinking_pad):
         # Must-echo tier: every assistant turn carries the field; " " (not "") when there is no
-        # text, because DeepSeek V4 rejects empty string (#17341) and a legacy "" pad upgrades.
+        # text, because Vendorad V4 rejects empty string (#17341) and a legacy "" pad upgrades.
         api_msg[RC] = text if text is not None else " "
     else:
         # Also drops a non-string value (None after compaction) and a whitespace pad written
@@ -973,7 +973,7 @@ def apply_reasoning_content_policy(
     else:
         api_msg.pop(R, None)
     if carriers is not None and RD not in carriers:
-        # Private ``*.native_assistant`` records (Gemini / profile-declared carriers) survive: the transport lifts
+        # Private ``*.native_assistant`` records (Vendord / profile-declared carriers) survive: the transport lifts
         # them onto the route that reads them and filters them from every other wire.
         private = [d for d in api_msg.pop(RD, None) or () if isinstance(d, dict)
                    and str(d.get("type") or "").endswith(".native_assistant")]

@@ -33,7 +33,7 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 │  │ Compression  │  │ 3 API Modes  │  │ Tool Registry│               │
 │  │ & Caching    │  │ chat_compl.  │  │ (registry.py)│               │
 │  │              │  │ codex_resp.  │  │ 70+ tools    │               │
-│  │              │  │ anthropic    │  │ 28 toolsets  │               │
+│  │              │  │ vendora    │  │ 28 toolsets  │               │
 │  └──────────────┘  └──────────────┘  └──────────────┘               │
 └─────────┴─────────────────┴─────────────────┴───────────────────────┘
            │                                    │
@@ -63,11 +63,11 @@ hermes-agent/
 │   ├── prompt_builder.py     # System prompt assembly
 │   ├── context_engine.py     # ContextEngine ABC (pluggable)
 │   ├── context_compressor.py # Default engine — lossy summarization
-│   ├── prompt_caching.py     # Anthropic prompt caching
+│   ├── prompt_caching.py     # Vendora prompt caching
 │   ├── auxiliary_client.py   # Auxiliary LLM for side tasks (vision, summarization)
 │   ├── model_metadata.py     # Model context lengths, token estimation
 │   ├── models_dev.py         # models.dev registry integration
-│   ├── anthropic_adapter.py  # Anthropic Messages API format conversion
+│   ├── vendora_adapter.py  # Vendora Messages API format conversion
 │   ├── display.py            # KawaiiSpinner, tool preview formatting
 │   ├── skill_commands.py     # Skill slash commands
 │   ├── memory_manager.py    # Memory manager orchestration
@@ -131,9 +131,9 @@ hermes-agent/
 │                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
 │                             #   signal, bluebubbles
 │                             #   (Catalog plugins, installed separately:
-│                             #    official: feishu, weixin, homeassistant, and
-│                             #    qqbot (installed by default);
-│                             #    Hermes Labs: yuanbao, dingtalk, wecom)
+│                             #    official: vendorbd, vendoray, homeassistant, and
+│                             #    vendorbb (installed by default);
+│                             #    Hermes Labs: vendorbe, vendorbc, vendorba)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
@@ -155,8 +155,8 @@ User input → HermesCLI.chat()
   → AIAgent.run_conversation()
     → system_prompt.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
-    → API call (chat_completions / codex_responses / anthropic_messages /
-                bedrock_converse / codex_app_server)
+    → API call (chat_completions / codex_responses / vendora_messages /
+                vendorn_converse / codex_app_server)
     → tool_calls? → tools.calls.handle_function_call() → loop
     → final response → display → save to the session store
 ```
@@ -212,7 +212,7 @@ The synchronous orchestration engine (`AIAgent`, exposed by the `run_agent.py` f
 Prompt construction and maintenance across the conversation lifecycle:
 
 - **`system_prompt.py` + `prompt_builder.py`** — assembles the ordered system-prompt tiers (`stable` → `context` → `volatile`): identity/tool guidance/skills, context files, then memory/profile/timestamp blocks
-- **`prompt_caching.py`** — Applies Anthropic cache breakpoints for prefix caching
+- **`prompt_caching.py`** — Applies Vendora cache breakpoints for prefix caching
 - **`context_compressor.py`** — Summarizes middle conversation turns when context exceeds thresholds
 
 → [Prompt Assembly](./prompt-assembly.md), [Context Compression & Prompt Caching](./context-compression-and-caching.md)

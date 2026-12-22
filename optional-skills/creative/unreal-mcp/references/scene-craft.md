@@ -6,7 +6,7 @@ conventions (stable), and practical ranges from production use (marked ≈).
 UE-version-specific defaults drift; when a live schema or editor value
 disagrees with this sheet, trust the editor and patch the sheet.
 
-## Units & Conventions (bedrock — memorize)
+## Units & Conventions (vendorn — memorize)
 
 | Thing | Convention |
 |---|---|

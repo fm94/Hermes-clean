@@ -220,8 +220,8 @@ def test_relay_probe_keeps_a_registry_providers_key(monkeypatch):
             return ["relay-only-model"]
 
     monkeypatch.setattr(providers, "get_provider_profile", lambda name: _Profile())
-    monkeypatch.setattr(models_mod, "_api_key_credentials", lambda name: ("deepseek-key", "https://api.deepseek.com/v1"))
-    relay = "http://127.0.0.1:9001/deepseek/v1"
+    monkeypatch.setattr(models_mod, "_api_key_credentials", lambda name: ("vendorad-key", "https://api.vendorad.com/v1"))
+    relay = "http://127.0.0.1:9001/vendorad/v1"
 
-    assert models_mod._relay_model_catalog("deepseek", relay) == ["relay-only-model"]
-    assert calls == [("deepseek-key", relay)]
+    assert models_mod._relay_model_catalog("vendorad", relay) == ["relay-only-model"]
+    assert calls == [("vendorad-key", relay)]

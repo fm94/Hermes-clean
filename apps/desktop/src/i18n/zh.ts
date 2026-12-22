@@ -90,7 +90,7 @@ export const zhOverrides = {
     scanError: '无法查找会话',
     scanHelp: '请检查后端连接并重试。旧版后端可能需要更新。',
     empty: '未找到对话',
-    emptyHelp: '此后端上的 Claude Code 和 Codex 会话将显示在这里。',
+    emptyHelp: '此后端上的 Vendorb Code 和 Codex 会话将显示在这里。',
     noMatches: '没有匹配的对话',
     searchHelp: '尝试其他标题或文件夹，或加载更多会话。',
     skipped: '部分日志为空、无法读取或过大，已跳过。',
@@ -285,9 +285,9 @@ export const zhOverrides = {
       message: (count: number) => `Hermes 在 config.yaml 中发现 ${count} 个问题。修复前这些设置可能会被忽略。`
     },
     errors: {
-      elevenLabsNeedsKey: 'ElevenLabs STT 需要 ELEVENLABS_API_KEY。',
+      vendorzNeedsKey: 'Vendorz STT 需要 VENDORZ_API_KEY。',
       noSttProvider: '此智能体没有可用的语音转文字提供商。请在 设置 → 语音 中选择一个。',
-      elevenLabsRejectedKey: 'ElevenLabs 拒绝了该 API key (401)。',
+      vendorzRejectedKey: 'Vendorz 拒绝了该 API key (401)。',
       diskFull: '磁盘已满 — 请腾出一些空间后再试。',
       gatewayAuthFailed: '网关认证失败 — 请检查你的 API_SERVER_KEY。',
       methodNotAllowed: '桌面后端拒绝了该请求 (405 Method Not Allowed)。请尝试重启 Hermes Desktop。',
@@ -999,8 +999,8 @@ export const zhOverrides = {
       'voice.clientDirect': '直接调用语音服务商',
       'stt.streaming': '实时转写',
       'stt.openai.streamingModel': 'OpenAI 实时转写模型',
-      'stt.xai.model': 'xAI STT 模型',
-      'stt.deepinfra.model': 'DeepInfra STT 模型',
+      'stt.vendorf.model': 'vendorf STT 模型',
+      'stt.vendorl.model': 'Vendorl STT 模型',
       model: '默认模型',
       modelContextLength:
         '仅覆盖主聊天模型检测到的上下文窗口（以 token 计）。保持为 0 则使用所选模型检测到的值。不影响辅助模型/MoA 模型。',
@@ -1074,22 +1074,22 @@ export const zhOverrides = {
           instructions: 'GPT-Live 人设'
         },
         greeting: '连接时问候',
-        grokLive: {
-          model: 'Grok Voice 模型',
-          voice: 'Grok Voice 音色',
-          instructions: 'Grok Voice 人设'
+        vendoreLive: {
+          model: 'Vendore Voice 模型',
+          voice: 'Vendore Voice 音色',
+          instructions: 'Vendore Voice 人设'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime 模型',
-          voice: 'ElevenLabs Realtime 语音',
-          instructions: 'ElevenLabs Realtime 人设'
+        vendorzLive: {
+          model: 'Vendorz Realtime 模型',
+          voice: 'Vendorz Realtime 语音',
+          instructions: 'Vendorz Realtime 人设'
         },
-        geminiLive: {
-          model: 'Gemini Live 模型',
-          voice: 'Gemini Live 音色',
-          instructions: 'Gemini Live 人设',
-          googleSearch: 'Gemini Live Google 搜索',
-          turnDetection: 'Gemini Live 轮次检测'
+        vendordLive: {
+          model: 'Vendord Live 模型',
+          voice: 'Vendord Live 音色',
+          instructions: 'Vendord Live 人设',
+          googleSearch: 'Vendord Live Google 搜索',
+          turnDetection: 'Vendord Live 轮次检测'
         }
       },
       stt: {
@@ -1104,15 +1104,15 @@ export const zhOverrides = {
         openai: {
           model: 'OpenAI STT 模型'
         },
-        groq: {
-          model: 'Groq STT 模型'
+        vendorh: {
+          model: 'Vendorh STT 模型'
         },
-        mistral: {
-          model: 'Mistral STT 模型'
+        vendorg: {
+          model: 'Vendorg STT 模型'
         },
-        elevenlabs: {
-          modelId: 'ElevenLabs STT 模型',
-          languageCode: 'ElevenLabs 语言',
+        vendorz: {
+          modelId: 'Vendorz STT 模型',
+          languageCode: 'Vendorz 语言',
           tagAudioEvents: '标记音频事件',
           diarize: '说话人区分'
         }
@@ -1126,34 +1126,34 @@ export const zhOverrides = {
           model: 'OpenAI TTS 模型',
           voice: 'OpenAI 语音'
         },
-        elevenlabs: {
-          voiceId: 'ElevenLabs 语音',
-          modelId: 'ElevenLabs 模型'
+        vendorz: {
+          voiceId: 'Vendorz 语音',
+          modelId: 'Vendorz 模型'
         },
-        deepinfra: {
-          model: 'DeepInfra TTS 模型',
-          voice: 'DeepInfra 语音'
+        vendorl: {
+          model: 'Vendorl TTS 模型',
+          voice: 'Vendorl 语音'
         },
-        xai: {
-          voiceId: 'xAI (Grok) 语音',
-          language: 'xAI 语言',
+        vendorf: {
+          voiceId: 'vendorf (Vendore) 语音',
+          language: 'vendorf 语言',
           speed: '播放速度',
           autoSpeechTags: '自动语音标签',
           optimizeStreamingLatency: '流式延迟优化',
           sampleRate: '采样率',
           bitRate: '比特率'
         },
-        minimax: {
-          model: 'MiniMax TTS 模型',
-          voiceId: 'MiniMax 语音'
+        vendorak: {
+          model: 'Vendorak TTS 模型',
+          voiceId: 'Vendorak 语音'
         },
-        mistral: {
-          model: 'Mistral TTS 模型',
-          voiceId: 'Mistral 语音'
+        vendorg: {
+          model: 'Vendorg TTS 模型',
+          voiceId: 'Vendorg 语音'
         },
-        gemini: {
-          model: 'Gemini TTS 模型',
-          voice: 'Gemini 语音'
+        vendord: {
+          model: 'Vendord TTS 模型',
+          voice: 'Vendord 语音'
         },
         neutts: {
           model: 'NeuTTS 模型',
@@ -1204,7 +1204,7 @@ export const zhOverrides = {
     fieldDescriptions: defineFieldCopy({
       'voice.clientDirect':
         '本应用连接到远程机器时，会使用该机器的设置和密钥直接调用语音转文字和文字转语音服务商，而不是通过该机器中转音频。关闭后，所有音频都经该机器中转。',
-      'stt.streaming': '说话时实时显示文字（OpenAI、xAI、ElevenLabs）。出现任何错误时改用录音。',
+      'stt.streaming': '说话时实时显示文字（OpenAI、vendorf、Vendorz）。出现任何错误时改用录音。',
       model: '用于新对话，除非你在输入框中选择其他模型。',
       modelContextLength: '保持为 0 则使用所选模型检测到的上下文窗口。',
       fallbackProviders: '默认模型失败时尝试的备用 provider:model 条目。',
@@ -1278,35 +1278,35 @@ export const zhOverrides = {
           instructions: '附加到实时语音人设的句子（语气、语速、语言）。Hermes 保留自己的系统提示词。'
         },
         greeting: '通话一接通，实时语音就会简短问候（“嗨，需要我做什么？”）。',
-        grokLive: {
-          model: '用于全双工语音聊天的 xAI 实时语音模型。',
-          voice: 'Grok Voice 模式使用的音色。',
-          instructions: 'Grok Voice 人设的附加说明（语气、语速、语言）。Hermes 保留自己的系统提示词。'
+        vendoreLive: {
+          model: '用于全双工语音聊天的 vendorf 实时语音模型。',
+          voice: 'Vendore Voice 模式使用的音色。',
+          instructions: 'Vendore Voice 人设的附加说明（语气、语速、语言）。Hermes 保留自己的系统提示词。'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime 模型：Mini 最快最便宜，Max 会先推理再回答。',
-          voice: 'ElevenLabs Realtime 模式的语音（ElevenLabs Realtime 语音名称）。',
-          instructions: '为 ElevenLabs 语音人设追加的句子（语气、语速、语言）。Hermes 保留自己的系统提示词。'
+        vendorzLive: {
+          model: 'Vendorz Realtime 模型：Mini 最快最便宜，Max 会先推理再回答。',
+          voice: 'Vendorz Realtime 模式的语音（Vendorz Realtime 语音名称）。',
+          instructions: '为 Vendorz 语音人设追加的句子（语气、语速、语言）。Hermes 保留自己的系统提示词。'
         },
-        geminiLive: {
-          model: '用于全双工语音聊天的 Gemini Live 原生音频模型。',
-          voice: 'Gemini Live 模式使用的音色。',
-          instructions: '附加到 Gemini Live 语音人设的句子（语气、语速、语言）。Hermes 保留自己的系统提示词。',
-          googleSearch: '允许 Gemini Live 使用 Google 搜索辅助快速语音回答。',
-          turnDetection: 'Gemini Live 语音活动与轮次检测灵敏度。'
+        vendordLive: {
+          model: '用于全双工语音聊天的 Vendord Live 原生音频模型。',
+          voice: 'Vendord Live 模式使用的音色。',
+          instructions: '附加到 Vendord Live 语音人设的句子（语气、语速、语言）。Hermes 保留自己的系统提示词。',
+          googleSearch: '允许 Vendord Live 使用 Google 搜索辅助快速语音回答。',
+          turnDetection: 'Vendord Live 语音活动与轮次检测灵敏度。'
         }
       },
       stt: {
         language: '你说话所用的语言，会作为提示发送给每个转录提供商（en、es……）。留空则由提供商自动检测。',
         enabled: '启用本地或提供方支持的语音转写。',
         echoTranscripts: '将语音消息的原始 🎙️ 转写文本发回聊天。',
-        elevenlabs: {
-          languageCode: '可选的 ISO-639-3 语言代码。留空让 ElevenLabs 自动检测。'
+        vendorz: {
+          languageCode: '可选的 ISO-639-3 语言代码。留空让 Vendorz 自动检测。'
         }
       },
       tts: {
-        xai: {
-          voiceId: 'xAI 语音 ID（如 eve）或自定义语音 ID。',
+        vendorf: {
+          voiceId: 'vendorf 语音 ID（如 eve）或自定义语音 ID。',
           language: '口语语言代码（如 en、pt-BR），或填 "auto" 自动检测。',
           speed: '播放速度。0.7 = 较慢，1.0 = 正常，1.5 = 较快。',
           autoSpeechTags: '合成前让 LLM 在文稿中插入表现力音频标签（如 [laughing]、[sighs]）。',
@@ -2082,7 +2082,7 @@ export const zhOverrides = {
       noKeysMatch: '没有匹配的提供方。',
       localEndpoint: {
         title: '本地 / 自定义端点',
-        description: '将 Hermes 指向任意 OpenAI 兼容端点（Zyphra、vLLM、llama.cpp、Ollama 等）。'
+        description: '将 Hermes 指向任意 OpenAI 兼容端点（Zyphra、vLLM、llama.cpp、Vendorx 等）。'
       },
       loading: '正在加载提供方...'
     },
@@ -2907,8 +2907,8 @@ export const zhOverrides = {
       MATTERMOST_ALLOW_ALL_USERS: { label: '允许所有 Mattermost 用户' },
       MATTERMOST_HOME_CHANNEL: { label: '主页频道' },
       QQ_ALLOW_ALL_USERS: { label: '允许所有 QQ 用户' },
-      QQBOT_HOME_CHANNEL: { label: 'QQ 主页频道', help: 'cron 投递的默认频道或群组。' },
-      QQBOT_HOME_CHANNEL_NAME: { label: 'QQ 主页频道名称' },
+      VENDORBB_HOME_CHANNEL: { label: 'QQ 主页频道', help: 'cron 投递的默认频道或群组。' },
+      VENDORBB_HOME_CHANNEL_NAME: { label: 'QQ 主页频道名称' },
       SLACK_BOT_TOKEN: {
         label: 'Slack bot 令牌',
         help: '安装 Slack 应用后，在 OAuth & Permissions 中找到 bot 令牌。',
@@ -2953,13 +2953,13 @@ export const zhOverrides = {
       homeassistant: '在 Home Assistant 中打开你的个人资料并创建长期访问令牌。把它连同你的 HA URL 一起粘贴到这里。',
       email: '使用专用邮箱。对于 Gmail/Workspace,创建应用专用密码并使用 imap.gmail.com / smtp.gmail.com。',
       sms: '从 Twilio 控制台获取你的 Account SID 和 Auth Token，以及一个可发送短信的电话号码。',
-      dingtalk: '在开发者控制台创建钉钉应用，然后在此复制 Client ID(App key) 和 Client Secret。',
-      feishu: '创建飞书 / Lark 应用，配置机器人能力，复制 App ID、App secret 和事件加密密钥。',
-      wecom: '在企业微信中添加群机器人，复制其 webhook key 作为 WECOM_BOT_ID。仅可发送——双向请用企业微信 (应用) 选项。',
-      wecom_callback: '设置一个企业微信自建应用，暴露其回调 URL，并提供 corp ID、secret、agent ID 和 AES key。',
-      weixin:
-        '运行 `hermes gateway setup`，选择 Weixin，然后使用个人微信账号扫描并确认二维码。Hermes 会通过腾讯 iLink Bot API 连接并保存凭据。',
-      qqbot: '在 QQ 开放平台 (q.qq.com) 注册一个应用，复制 App ID 和 Client Secret。',
+      vendorbc: '在开发者控制台创建钉钉应用，然后在此复制 Client ID(App key) 和 Client Secret。',
+      vendorbd: '创建飞书 / Lark 应用，配置机器人能力，复制 App ID、App secret 和事件加密密钥。',
+      vendorba: '在企业微信中添加群机器人，复制其 webhook key 作为 VENDORBA_BOT_ID。仅可发送——双向请用企业微信 (应用) 选项。',
+      vendorba_callback: '设置一个企业微信自建应用，暴露其回调 URL，并提供 corp ID、secret、agent ID 和 AES key。',
+      vendoray:
+        '运行 `hermes gateway setup`，选择 Vendoray，然后使用个人微信账号扫描并确认二维码。Hermes 会通过腾讯 iLink Bot API 连接并保存凭据。',
+      vendorbb: '在 QQ 开放平台 (q.qq.com) 注册一个应用，复制 App ID 和 Client Secret。',
       api_server:
         '把 Hermes 暴露为兼容 OpenAI 的 API。设置一个鉴权密钥，然后把 Open WebUI / LobeChat 等指向 host:port。',
       webhook: '运行一个 HTTP 服务器，供其他工具 (GitHub、GitLab、自定义应用)POST。用 secret 验证签名。'
@@ -3616,9 +3616,9 @@ export const zhOverrides = {
     voiceEngineChained: '语音转文字 + Hermes 语音',
     voiceEngineLive: 'GPT-Live（全双工，委托给 Hermes）',
     voiceEngineLiveNeedsKey: 'GPT-Live：登录 Nous 或 ChatGPT，或添加 OpenAI API 密钥',
-    voiceEngineGeminiLive: 'Gemini Live（全双工，委托给 Hermes）',
-    voiceEngineGeminiLiveNeedsKey: 'Gemini Live：添加 Gemini API 密钥',
-    voiceEngineNotInNous: 'GPT-Live 可使用你的 Nous 账户（付费权限）、ChatGPT 登录或 OpenAI 密钥；其他实时语音使用你自己的 xAI、Google 或 ElevenLabs 账户。语音转文字 + Hermes 语音可用 Nous。',
+    voiceEngineVendordLive: 'Vendord Live（全双工，委托给 Hermes）',
+    voiceEngineVendordLiveNeedsKey: 'Vendord Live：添加 Vendord API 密钥',
+    voiceEngineNotInNous: 'GPT-Live 可使用你的 Nous 账户（付费权限）、ChatGPT 登录或 OpenAI 密钥；其他实时语音使用你自己的 vendorf、Google 或 Vendorz 账户。语音转文字 + Hermes 语音可用 Nous。',
     voiceAccessDescription: '实时语音使用你的订阅登录、你自己的 API 密钥或（GPT-Live）你的 Nous 账户。自动模式下先用你自己的订阅，再用 API 密钥，最后用 Nous 额度，前一项无法接通时才用下一项。',
     voiceAccessUse: engine => `${engine} 使用`,
     voiceAccessAuto: '先订阅，再 API 密钥',
@@ -3647,15 +3647,15 @@ export const zhOverrides = {
     voiceEngineChangeFailed: '无法更改语音聊天引擎',
     voiceEngineChainedShort: '语音转文字',
     voiceEngineLiveShort: 'GPT-Live',
-    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineVendordLiveShort: 'Vendord Live',
     voiceEngineAuto: '自动（选择已配置密钥的最佳实时语音）',
     voiceEngineAutoPicked: name => `自动 — ${name}`,
-    voiceEngineGrokLive: 'Grok Voice（全双工，委托给 Hermes）',
-    voiceEngineGrokLiveNeedsKey: 'Grok Voice：登录或添加 xAI API 密钥',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime（全双工，委托给 Hermes）',
-    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime：添加 ElevenLabs API 密钥',
-    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
-    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineVendoreLive: 'Vendore Voice（全双工，委托给 Hermes）',
+    voiceEngineVendoreLiveNeedsKey: 'Vendore Voice：登录或添加 vendorf API 密钥',
+    voiceEngineVendorzLive: 'Vendorz Realtime（全双工，委托给 Hermes）',
+    voiceEngineVendorzLiveNeedsKey: 'Vendorz Realtime：添加 Vendorz API 密钥',
+    voiceEngineVendorzLiveShort: 'Vendorz',
+    voiceEngineVendoreLiveShort: 'Vendore Voice',
     voiceEngineSignIn: account => `使用 ${account} 登录`,
     voiceDictation: '语音听写',
     speakReplies: '朗读回复',

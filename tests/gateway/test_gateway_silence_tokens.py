@@ -343,7 +343,7 @@ async def test_agent_end_hook_includes_model_and_provider(monkeypatch, tmp_path)
         "api_calls": 1,
         "failed": False,
         "model": "gpt-5.6-terra",
-        "provider": "openai-codex",
+        "provider": "vendorac",
     })
 
     await runner._handle_message_with_agent(
@@ -356,4 +356,4 @@ async def test_agent_end_hook_includes_model_and_provider(monkeypatch, tmp_path)
         if call.args[0] == "agent:end"
     )
     assert end_context["model"] == "gpt-5.6-terra"
-    assert end_context["provider"] == "openai-codex"
+    assert end_context["provider"] == "vendorac"

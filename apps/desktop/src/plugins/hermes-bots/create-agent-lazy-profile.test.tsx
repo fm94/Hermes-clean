@@ -364,7 +364,7 @@ describe('cancelling New Bot', () => {
 })
 
 describe('provider readiness before the intro turn', () => {
-  const notReady = { error: 'No usable credentials found for openrouter.', ok: false }
+  const notReady = { error: 'No usable credentials found for vendorc.', ok: false }
 
   it('keeps the bot, skips the intro, and offers model setup when its provider is not ready', async () => {
     const base = mocks.request.getMockImplementation()!

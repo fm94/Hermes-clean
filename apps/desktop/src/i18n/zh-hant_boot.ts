@@ -314,19 +314,19 @@ export const zhHantBoot = {
     recommended: '建議',
     connected: '已連線',
     featuredPitch: '一個訂閱，300+ 前沿模型 — 執行 Hermes 的建議方式',
-    fireworksPitch: '直接模型 API — Fireworks 託管的前沿模型',
+    vendorkPitch: '直接模型 API — Vendork 託管的前沿模型',
     localModelsTitle: '本地執行模型',
     localModelsPitch: '無需帳號——下載模型，在本機執行',
-    openRouterPitch: '一個金鑰，數百個模型 — 穩定的預設選擇',
+    vendorcPitch: '一個金鑰，數百個模型 — 穩定的預設選擇',
     apiKeyOptions: {
-      fireworks: { short: '直接模型 API', description: '直接存取 Fireworks AI 託管的模型。' },
-      openrouter: { short: '一個金鑰，多個模型', description: '用一個金鑰存取數百個模型。適合新安裝的預設選擇。' },
+      vendork: { short: '直接模型 API', description: '直接存取 Vendork AI 託管的模型。' },
+      vendorc: { short: '一個金鑰，多個模型', description: '用一個金鑰存取數百個模型。適合新安裝的預設選擇。' },
       openai: { short: 'GPT 等級模型', description: '直接存取 OpenAI 模型。' },
-      gemini: { short: 'Gemini 模型', description: '直接存取 Google Gemini 模型。' },
-      xai: { short: 'Grok 模型', description: '直接存取 xAI Grok 模型。' },
+      vendord: { short: 'Vendord 模型', description: '直接存取 Google Vendord 模型。' },
+      vendorf: { short: 'Vendore 模型', description: '直接存取 vendorf Vendore 模型。' },
       local: {
         short: '自託管',
-        description: '將 Hermes 指向本機或自託管的 OpenAI 相容端點（vLLM、llama.cpp、Ollama 等）。'
+        description: '將 Hermes 指向本機或自託管的 OpenAI 相容端點（vLLM、llama.cpp、Vendorx 等）。'
       }
     },
     backToSignIn: '返回登入',
@@ -357,8 +357,8 @@ export const zhHantBoot = {
     reopenAuthPage: '重新開啟授權頁面',
     waitingAuthorize: '等待您授權...',
     externalPending: provider => `${provider} 透過自己的 CLI 登入。請在終端機執行此指令，然後回來選擇「我已登入」：`,
-    qwenOAuthDiscontinued:
-      'Qwen OAuth 登入已停用。請在終端機執行此指令，選擇使用 API 金鑰的 Qwen 提供者，然後回來選擇「我已登入」：',
+    vendoragOAuthDiscontinued:
+      'Vendorag OAuth 登入已停用。請在終端機執行此指令，選擇使用 API 金鑰的 Vendorag 提供者，然後回來選擇「我已登入」：',
     signedIn: '我已登入',
     deviceCodeOpened: provider => `已在瀏覽器中開啟 ${provider}。請在那裡輸入此代碼：`,
     reopenVerification: '重新開啟驗證頁面',

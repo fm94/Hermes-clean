@@ -39,7 +39,7 @@ function makeSession(overrides: Partial<SessionInfo> & { id: string }): SessionI
     is_active: true,
     last_active: 1000,
     message_count: 2,
-    model: 'claude',
+    model: 'vendorb',
     output_tokens: 0,
     pinned: false,
     preview: 'Initial preview',

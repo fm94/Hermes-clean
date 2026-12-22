@@ -353,8 +353,8 @@ def _load_video_gen_plugin(monkeypatch):
     return plugin_mod
 
 
-def test_video_gen_happy_horse_uses_alibaba_namespace():
-    """Verify the happy-horse family uses alibaba/ not fal-ai/ endpoints."""
+def test_video_gen_happy_horse_uses_vendorap_namespace():
+    """Verify the happy-horse family uses vendorap/ not fal-ai/ endpoints."""
     _install_fake_tools_package()
 
     # Load just the plugin module to check the catalog
@@ -375,5 +375,5 @@ def test_video_gen_happy_horse_uses_alibaba_namespace():
     spec.loader.exec_module(plugin_mod)
 
     hh = plugin_mod.FAL_FAMILIES["happy-horse"]
-    assert hh["text_endpoint"].startswith("alibaba/happy-horse/") and hh["text_endpoint"].endswith("/text-to-video")
-    assert hh["image_endpoint"].startswith("alibaba/happy-horse/") and hh["image_endpoint"].endswith("/image-to-video")
+    assert hh["text_endpoint"].startswith("vendorap/happy-horse/") and hh["text_endpoint"].endswith("/text-to-video")
+    assert hh["image_endpoint"].startswith("vendorap/happy-horse/") and hh["image_endpoint"].endswith("/image-to-video")

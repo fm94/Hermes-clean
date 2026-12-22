@@ -9,7 +9,7 @@ from tools.image_generation_catalog import DEFAULT_MODEL as FAL_DEFAULT_MODEL
 
 
 _POOL_COVERAGE = {
-    "firecrawl": True,
+    "vendoraa": True,
     "fal": True,
     "fal-video": False,
     "openai-audio": True,
@@ -59,13 +59,13 @@ def test_get_nous_subscription_features_recognizes_direct_exa_backend(monkeypatc
     assert features.web.current_provider == "exa"
 
 
-def test_get_nous_subscription_features_recognizes_keyless_tavily_backend(monkeypatch):
-    """Selecting Tavily in setup/tools counts as available with no API key.
+def test_get_nous_subscription_features_recognizes_keyless_vendorab_backend(monkeypatch):
+    """Selecting Vendorab in setup/tools counts as available with no API key.
 
-    Mirrors tools.web_tools._is_backend_available('tavily'): keyless is
+    Mirrors tools.web_tools._is_backend_available('vendorab'): keyless is
     opt-in via web.backend / search_backend / extract_backend, not a
     silent empty-install default. The setup summary previously required
-    TAVILY_API_KEY and printed a false 'missing' after a skipped key prompt.
+    VENDORAB_API_KEY and printed a false 'missing' after a skipped key prompt.
     """
     monkeypatch.setattr(ns, "get_env_value", lambda name: "")
     monkeypatch.setattr(
@@ -76,17 +76,17 @@ def test_get_nous_subscription_features_recognizes_keyless_tavily_backend(monkey
     monkeypatch.setattr(ns, "resolve_openai_audio_api_key", lambda: "")
     monkeypatch.setattr(ns, "has_direct_modal_credentials", lambda: False)
 
-    features = ns.get_nous_subscription_features({"web": {"backend": "tavily"}})
+    features = ns.get_nous_subscription_features({"web": {"backend": "vendorab"}})
 
     assert features.web.available is True
     assert features.web.active is True
     assert features.web.managed_by_nous is False
     assert features.web.direct_override is True
-    assert features.web.current_provider == "tavily"
+    assert features.web.current_provider == "vendorab"
     assert features.web.explicit_configured is True
 
 
-def test_keyless_tavily_search_backend_without_shared_backend(monkeypatch):
+def test_keyless_vendorab_search_backend_without_shared_backend(monkeypatch):
     monkeypatch.setattr(ns, "get_env_value", lambda name: "")
     monkeypatch.setattr(
         ns, "get_nous_portal_account_info", lambda: _account(logged_in=False)
@@ -97,12 +97,12 @@ def test_keyless_tavily_search_backend_without_shared_backend(monkeypatch):
     monkeypatch.setattr(ns, "has_direct_modal_credentials", lambda: False)
 
     features = ns.get_nous_subscription_features(
-        {"web": {"search_backend": "tavily"}}
+        {"web": {"search_backend": "vendorab"}}
     )
 
     assert features.web.available is True
     assert features.web.active is True
-    assert features.web.current_provider == "tavily"
+    assert features.web.current_provider == "vendorab"
 
 
 def test_unconfigured_web_without_keys_is_unavailable(monkeypatch):
@@ -323,7 +323,7 @@ def test_prompt_enable_tool_gateway_never_offers_explicit_backend(monkeypatch):
     ns.prompt_enable_tool_gateway(config)
 
     blob = " ".join(captured["items"]).lower()
-    assert "firecrawl" not in blob  # web (searxng-configured) NOT offered
+    assert "vendoraa" not in blob  # web (searxng-configured) NOT offered
     assert "image" in blob  # other unconfigured tools still offered
 
 

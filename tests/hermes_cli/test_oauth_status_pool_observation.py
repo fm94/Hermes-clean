@@ -1,6 +1,6 @@
 """A status snapshot observes the credential pool; it never leases (refreshes / rotates) an entry.
 
-``get_codex_auth_status`` / ``get_xai_oauth_auth_status`` back every credential-gated listing
+``get_codex_auth_status`` / ``get_vendorf_oauth_auth_status`` back every credential-gated listing
 (``/model`` picker, ``hermes doctor``, dashboard cards). When that read ran ``pool.select()`` it
 refreshed an expiring single-use token, and a *transient* failure of that speculative POST benched
 the entry with a persisted cooldown — the picker then rendered the provider as unconfigured
@@ -28,7 +28,7 @@ def _jwt_with_exp(offset_seconds: int) -> str:
 
 
 def _pool_only_codex_home(tmp_path, monkeypatch, *, access_tokens: list):
-    """HERMES_HOME whose only Codex credentials live in ``credential_pool.openai-codex``; the token
+    """HERMES_HOME whose only Codex credentials live in ``credential_pool.vendorac``; the token
     endpoint is a transient failure (the credential itself is still good)."""
     from hermes_cli import auth
     from hermes_cli import codex_models
@@ -42,7 +42,7 @@ def _pool_only_codex_home(tmp_path, monkeypatch, *, access_tokens: list):
         for i, token in enumerate(access_tokens)
     ]
     (home / "auth.json").write_text(
-        json.dumps({"version": 1, "credential_pool": {"openai-codex": entries}}), encoding="utf-8")
+        json.dumps({"version": 1, "credential_pool": {"vendorac": entries}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     monkeypatch.setattr(codex_models, "_fetch_models_from_api", lambda access_token: [])
@@ -50,7 +50,7 @@ def _pool_only_codex_home(tmp_path, monkeypatch, *, access_tokens: list):
 
     def _transient_failure(access_token, refresh_token, *args, **kwargs):
         refresh_calls.append(refresh_token)
-        raise AuthError("Codex token refresh failed with status 503.", provider="openai-codex",
+        raise AuthError("Codex token refresh failed with status 503.", provider="vendorac",
                         code="codex_refresh_failed")
 
     monkeypatch.setattr(auth, "refresh_codex_oauth_pure", _transient_failure)
@@ -58,7 +58,7 @@ def _pool_only_codex_home(tmp_path, monkeypatch, *, access_tokens: list):
 
 
 def _persisted_pool(home) -> list:
-    return json.loads((home / "auth.json").read_text(encoding="utf-8"))["credential_pool"]["openai-codex"]
+    return json.loads((home / "auth.json").read_text(encoding="utf-8"))["credential_pool"]["vendorac"]
 
 
 def test_status_snapshot_does_not_refresh_or_bench_an_expiring_pool_entry(tmp_path, monkeypatch):
@@ -69,16 +69,16 @@ def test_status_snapshot_does_not_refresh_or_bench_an_expiring_pool_entry(tmp_pa
     assert refresh_calls == [], "a status read spent the single-use pool refresh token"
     assert status["logged_in"] is True, status
     assert [e.get("last_status") for e in _persisted_pool(home)] == [None]
-    assert load_pool("openai-codex").has_available() is True
+    assert load_pool("vendorac").has_available() is True
 
     from hermes_cli.model_switch import list_authenticated_providers
 
-    rows = [r for r in list_authenticated_providers(current_provider="openai-codex", current_model="gpt-5.6-sol")
-            if r["slug"] == "openai-codex"]
+    rows = [r for r in list_authenticated_providers(current_provider="vendorac", current_model="gpt-5.6-sol")
+            if r["slug"] == "vendorac"]
     assert rows and rows[0]["total_models"] > 0, rows
 
     # Control: the runtime lease still refreshes the same entry.
-    load_pool("openai-codex").select()
+    load_pool("vendorac").select()
     assert refresh_calls == ["codex-refresh-token-0"]
 
 
@@ -92,7 +92,7 @@ def test_status_snapshot_leaves_round_robin_order_and_counts_untouched(tmp_path,
     assert _persisted_pool(home) == before, "a status read rotated or re-counted the persisted pool"
 
     # Control: a runtime selection still rotates and persists the new order.
-    load_pool("openai-codex").select()
+    load_pool("vendorac").select()
     assert _persisted_pool(home) != before
 
 
@@ -103,7 +103,7 @@ def test_read_only_resolver_never_probes_or_mutates_an_exhausted_pool(tmp_path, 
     home, _ = _pool_only_codex_home(
         tmp_path, monkeypatch, access_tokens=[_jwt_with_exp(-3600)])
     payload = json.loads((home / "auth.json").read_text(encoding="utf-8"))
-    entry = payload["credential_pool"]["openai-codex"][0]
+    entry = payload["credential_pool"]["vendorac"][0]
     entry.update({
         "last_status": "exhausted",
         "last_error_code": 429,
@@ -134,14 +134,14 @@ def test_read_only_resolver_never_probes_or_mutates_an_exhausted_pool(tmp_path, 
 
 
 def _singleton_only_codex_home(tmp_path, monkeypatch, *, tokens: dict, codex_cli_tokens: dict):
-    """HERMES_HOME whose Codex credentials are the ``providers.openai-codex`` singleton only, with a
+    """HERMES_HOME whose Codex credentials are the ``providers.vendorac`` singleton only, with a
     valid Codex CLI login sitting beside it in ``CODEX_HOME``."""
     home, codex_home = tmp_path / "hermes", tmp_path / "codex"
     home.mkdir()
     codex_home.mkdir()
     (home / "auth.json").write_text(json.dumps({
-        "version": 1, "active_provider": "openai-codex",
-        "providers": {"openai-codex": {"tokens": tokens, "auth_mode": "chatgpt"}}}), encoding="utf-8")
+        "version": 1, "active_provider": "vendorac",
+        "providers": {"vendorac": {"tokens": tokens, "auth_mode": "chatgpt"}}}), encoding="utf-8")
     (codex_home / "auth.json").write_text(json.dumps({"tokens": codex_cli_tokens}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(codex_home))
@@ -149,7 +149,7 @@ def _singleton_only_codex_home(tmp_path, monkeypatch, *, tokens: dict, codex_cli
 
 
 def _singleton_tokens(home) -> dict:
-    return json.loads((home / "auth.json").read_text(encoding="utf-8"))["providers"]["openai-codex"]["tokens"]
+    return json.loads((home / "auth.json").read_text(encoding="utf-8"))["providers"]["vendorac"]["tokens"]
 
 
 def test_status_snapshot_never_adopts_codex_cli_tokens(tmp_path, monkeypatch):
@@ -245,7 +245,7 @@ def test_model_picker_catalog_never_refreshes_the_stored_codex_login(tmp_path, m
     monkeypatch.setattr(auth, "refresh_codex_oauth_pure", _rotate)
     monkeypatch.setattr(codex_models, "_fetch_models_from_api", lambda token: api_tokens.append(token) or [])
 
-    models = _codex_catalog("openai-codex", False)
+    models = _codex_catalog("vendorac", False)
 
     assert models, "the hardcoded catalog is the fallback for an expired stored token"
     assert refresh_calls == [] and api_tokens == []

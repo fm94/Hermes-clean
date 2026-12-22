@@ -10,7 +10,7 @@ import type { OAuthProvidersResponse } from '@/types/hermes'
 import { disconnectProviderApp, useProviderApps } from './provider-apps'
 
 const { DISCONNECT, LIST } = vi.hoisted(() => ({
-  DISCONNECT: vi.fn(async (..._args: unknown[]) => ({ ok: true, provider: 'openai-codex' })),
+  DISCONNECT: vi.fn(async (..._args: unknown[]) => ({ ok: true, provider: 'vendorac' })),
   LIST: vi.fn<(scope: unknown) => Promise<OAuthProvidersResponse>>()
 }))
 
@@ -24,10 +24,10 @@ const codex = (loggedIn: boolean, email: string): OAuthProvidersResponse =>
   ({
     providers: [
       {
-        cli_command: 'hermes auth add openai-codex',
+        cli_command: 'hermes auth add vendorac',
         docs_url: '',
         flow: 'device_code',
-        id: 'openai-codex',
+        id: 'vendorac',
         name: 'ChatGPT or Codex Subscription',
         status: { email, logged_in: loggedIn }
       }
@@ -86,7 +86,7 @@ describe('provider apps on the Connections page', () => {
     })
     await waitFor(() => expect(result.current.cards[0]?.ways.hosted?.accountLabel).toBe('b@example.com'))
     await disconnectProviderApp(result.current.cards[0]!, result.current.owner)
-    expect(DISCONNECT).toHaveBeenCalledWith('openai-codex', { connectionId: 'machine-b', profile: 'work' })
+    expect(DISCONNECT).toHaveBeenCalledWith('vendorac', { connectionId: 'machine-b', profile: 'work' })
   })
 
   it('marks a failed refresh as unconfirmed and drops the warm model picker on Disconnect', async () => {
@@ -104,7 +104,7 @@ describe('provider apps on the Connections page', () => {
     await waitFor(() => expect(result.current.failed).toBe(true))
 
     // A warm model catalog must not keep offering the signed-out provider.
-    queryClient.setQueryData(['model-options', 'work', 'global'], { providers: [{ slug: 'openai-codex' }] })
+    queryClient.setQueryData(['model-options', 'work', 'global'], { providers: [{ slug: 'vendorac' }] })
     await disconnectProviderApp(result.current.cards[0]!, result.current.owner)
     expect(queryClient.getQueryState(['model-options', 'work', 'global'])?.isInvalidated).toBe(true)
   })

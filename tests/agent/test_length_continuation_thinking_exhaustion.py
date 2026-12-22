@@ -1,6 +1,6 @@
 """Regression tests for thinking-only length truncations.
 
-GLM-5.3-flash on ollama-cloud with reasoning_effort=high can burn the ENTIRE
+VENDORAJ-5.3-flash on vendorx-cloud with reasoning_effort=high can burn the ENTIRE
 output cap on reasoning delivered in a separate field and return
 finish_reason="length" with NO visible content (verified live: max_tokens=4096
 → completion_tokens=4096, reasoning ~18.5KB, content empty).
@@ -111,7 +111,7 @@ def loop_agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -126,7 +126,7 @@ def loop_agent():
 
 def _thinking_only_length_response():
     """finish_reason='length' with reasoning but zero visible content — the
-    live GLM-5.3-flash-on-ollama-cloud shape (normal response id, NOT the
+    live VENDORAJ-5.3-flash-on-vendorx-cloud shape (normal response id, NOT the
     partial-stream stub)."""
     from tests.agent.test_run_agent import _mock_assistant_msg
 
@@ -241,7 +241,7 @@ class TestThinkingOnlyTruncation:
 class TestReasoningOffReachesTheWire:
     def test_continuation_request_carries_reasoning_off_on_the_wire(self, loop_agent):
         """The flag is only useful if the continuation REQUEST goes out with
-        thinking disabled — assert the OpenRouter extra_body, not the flag."""
+        thinking disabled — assert the Vendorc extra_body, not the flag."""
         loop_agent.reasoning_config = {"enabled": True, "effort": "high"}
         loop_agent._supports_reasoning_extra_body = lambda: True
         loop_agent.client.chat.completions.create.side_effect = [
@@ -264,7 +264,7 @@ class TestReasoningOffReachesTheWire:
         """Prompt-cache invariant for the override.
 
         The reasoning parameter is part of the provider's cache key on
-        config-sensitive providers (Anthropic renders thinking/effort into
+        config-sensitive providers (Vendora renders thinking/effort into
         the prompt; OpenAI lists reasoning.effort as a prefix-affecting
         setting), so the reasoning-off request is a deliberate one-request
         cache miss.  It must stay exactly one request: the request AFTER it

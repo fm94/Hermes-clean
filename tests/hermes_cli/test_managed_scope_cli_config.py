@@ -66,7 +66,7 @@ def test_a_managed_model_leaf_keeps_the_users_bare_model_name(homes):
     user's model as ``model.default`` and takes the managed provider."""
     home, managed = homes
     (home / "config.yaml").write_text("model: my-model\n", encoding="utf-8")
-    (managed / "config.yaml").write_text("model:\n  provider: openrouter\n", encoding="utf-8")
+    (managed / "config.yaml").write_text("model:\n  provider: vendorc\n", encoding="utf-8")
     from hermes_cli import managed_scope
     from hermes_cli.config import load_config
     from hermes_cli.config_effective import load_user_config_effective
@@ -74,15 +74,15 @@ def test_a_managed_model_leaf_keeps_the_users_bare_model_name(homes):
     managed_scope.invalidate_managed_cache()
     for model in (_load_cli_config(home)["model"], load_config()["model"], load_user_config_effective()["model"]):
         assert model["default"] == "my-model"
-        assert model["provider"] == "openrouter"
+        assert model["provider"] == "vendorc"
 
 
 @pytest.mark.parametrize("user_file", ["", "{section}:\n  {key}: {user_value}\n"])
 @pytest.mark.parametrize("yaml_value, value, section, key, user_value", [
     ("false", False, "display", "streaming", "true"),
     ("0", 0, "terminal", "lifetime_seconds", "900"),
-    ("null", None, "model", "provider", "openrouter"),
-    ("0", 0, "openrouter", "min_coding_score", "0.7"),
+    ("null", None, "model", "provider", "vendorc"),
+    ("0", 0, "vendorc", "min_coding_score", "0.7"),
 ])
 def test_a_managed_falsy_value_beats_the_cli_default_and_the_user(
         homes, user_file, yaml_value, value, section, key, user_value):

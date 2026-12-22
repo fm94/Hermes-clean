@@ -34,13 +34,13 @@ def test_apply_pricing_formats_per_model_prices(monkeypatch):
         monkeypatch,
         free_tier=False,
         pricing={
-            "openrouter": {
+            "vendorc": {
                 "a/paid": {"prompt": "0.000003", "completion": "0.000015", "input_cache_read": "0.0000003"},
                 "b/free": {"prompt": "0", "completion": "0"},
             }
         },
     )
-    rows = [{"slug": "openrouter", "models": ["a/paid", "b/free"]}]
+    rows = [{"slug": "vendorc", "models": ["a/paid", "b/free"]}]
     inv._apply_pricing(rows)
 
     pricing = rows[0]["pricing"]
@@ -176,8 +176,8 @@ def test_model_options_cold_pricing_fetch_runs_off_the_request_path(monkeypatch)
         return {}
 
     row = {
-        "slug": "openrouter",
-        "name": "OpenRouter",
+        "slug": "vendorc",
+        "name": "Vendorc",
         "models": ["vendor/model"],
         "total_models": 1,
         "is_current": True,
@@ -201,7 +201,7 @@ def test_model_options_cold_pricing_fetch_runs_off_the_request_path(monkeypatch)
         started_at = monotonic()
         payload = inv.build_model_options_payload(
             inv.ConfigContext(
-                current_provider="openrouter",
+                current_provider="vendorc",
                 current_model="vendor/model",
                 current_base_url="",
                 user_providers={},
@@ -209,7 +209,7 @@ def test_model_options_cold_pricing_fetch_runs_off_the_request_path(monkeypatch)
             )
         )
         elapsed = monotonic() - started_at
-        assert payload["providers"][0]["slug"] == "openrouter"
+        assert payload["providers"][0]["slug"] == "vendorc"
         assert "pricing" not in payload["providers"][0]
         # A regression that runs the fetch inline blocks for the fake's full 30s wait, so this
         # bound keeps its teeth; a loaded CI runner alone took 2.58s past the old 2s bound.
@@ -312,7 +312,7 @@ def test_prewarm_deduplicates_inflight_scope_and_cleans_up(monkeypatch):
         release.wait(timeout=30)
 
     monkeypatch.setattr(inv, "_apply_pricing", blocked_prewarm)
-    rows = [{"slug": "openrouter", "models": ["vendor/model"]}]
+    rows = [{"slug": "vendorc", "models": ["vendor/model"]}]
 
     first = inv._prewarm_pricing_async(rows)
     try:
@@ -453,8 +453,8 @@ def test_prewarm_nous_rotation_when_another_provider_is_current(tmp_path, monkey
         threads.append(
             inv._prewarm_pricing_async(
                 [{"slug": "nous", "models": ["a/model"]}],
-                current_provider="openrouter",
-                current_base_url="https://openrouter.ai/api/v1",
+                current_provider="vendorc",
+                current_base_url="https://vendorc.ai/api/v1",
             )
         )
         assert started[endpoint_a].wait(timeout=10)
@@ -463,8 +463,8 @@ def test_prewarm_nous_rotation_when_another_provider_is_current(tmp_path, monkey
         threads.append(
             inv._prewarm_pricing_async(
                 [{"slug": "nous", "models": ["b/model"]}],
-                current_provider="openrouter",
-                current_base_url="https://openrouter.ai/api/v1",
+                current_provider="vendorc",
+                current_base_url="https://vendorc.ai/api/v1",
             )
         )
 
@@ -485,7 +485,7 @@ def test_prewarm_nous_rotation_when_another_provider_is_current(tmp_path, monkey
 
 def test_cached_only_pricing_returns_a_warm_value_without_fetching(monkeypatch):
     """Cache-only picker reads preserve pricing once the prewarm completes."""
-    cache_key = "https://openrouter.ai/api"
+    cache_key = "https://vendorc.ai/api"
     expected = {"vendor/model": {"prompt": "0.000001", "completion": "0.000002"}}
     monkeypatch.setattr(models_pricing, "_pricing_cache", {cache_key: expected})
     monkeypatch.setattr(models_pricing, "_pricing_cache_retry_after", {})
@@ -495,7 +495,7 @@ def test_cached_only_pricing_returns_a_warm_value_without_fetching(monkeypatch):
     )
 
     assert models_pricing.get_pricing_for_provider(
-        "openrouter", cached_only=True
+        "vendorc", cached_only=True
     ) == expected
 
 
@@ -509,7 +509,7 @@ def test_custom_provider_with_proven_upstream_reuses_canonical_pricing_source(mo
         return expected
 
     cached_calls = []
-    monkeypatch.setitem(models_pricing._PRICING_FETCHERS, "openrouter", fetcher)
+    monkeypatch.setitem(models_pricing._PRICING_FETCHERS, "vendorc", fetcher)
     monkeypatch.setattr(
         models_pricing,
         "_cached_only_pricing",
@@ -517,16 +517,16 @@ def test_custom_provider_with_proven_upstream_reuses_canonical_pricing_source(mo
     )
 
     assert models_pricing.get_pricing_for_provider(
-        "custom:openrouter", base_url="https://openrouter.ai/api/v1"
+        "custom:vendorc", base_url="https://vendorc.ai/api/v1"
     ) == expected
     assert fetch_calls == [False]
     assert models_pricing.get_pricing_for_provider(
-        "custom:unrelated-name", base_url="https://openrouter.ai/api/v1", cached_only=True
+        "custom:unrelated-name", base_url="https://vendorc.ai/api/v1", cached_only=True
     ) == expected
-    assert cached_calls == ["openrouter"]
+    assert cached_calls == ["vendorc"]
     assert (
-        models_pricing.pricing_cache_scope("custom:unrelated-name", base_url="https://openrouter.ai/api/v1")
-        == models_pricing.pricing_cache_scope("openrouter")
+        models_pricing.pricing_cache_scope("custom:unrelated-name", base_url="https://vendorc.ai/api/v1")
+        == models_pricing.pricing_cache_scope("vendorc")
     )
 
 
@@ -534,31 +534,31 @@ def test_custom_provider_pricing_fails_closed_without_a_proven_upstream(monkeypa
     """A shadowed canonical slug or empty suffix never leaks canonical prices to a proxy."""
     monkeypatch.setitem(
         models_pricing._PRICING_FETCHERS,
-        "openrouter",
-        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("custom proxy fetched OpenRouter pricing")),
+        "vendorc",
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("custom proxy fetched Vendorc pricing")),
     )
     monkeypatch.setattr(models_pricing, "_cached_only_pricing",
         lambda _provider: (_ for _ in ()).throw(AssertionError("custom proxy read canonical cache")),
     )
 
     assert models_pricing.get_pricing_for_provider(
-        "custom:openrouter", base_url="https://proxy.example/v1"
+        "custom:vendorc", base_url="https://proxy.example/v1"
     ) == {}
     assert models_pricing.get_pricing_for_provider("custom:") == {}
-    assert models_pricing.pricing_cache_scope("custom:openrouter", base_url="https://proxy.example/v1") == ""
+    assert models_pricing.pricing_cache_scope("custom:vendorc", base_url="https://proxy.example/v1") == ""
 
 
 @pytest.mark.parametrize("base_url", [
-    "https://openrouter.ai.attacker.invalid/v1",
-    "https://not-openrouter.ai/v1",
+    "https://vendorc.ai.attacker.invalid/v1",
+    "https://not-vendorc.ai/v1",
     "https://ai-gateway.vercel.sh.attacker.invalid/v1",
 ])
 def test_custom_provider_pricing_rejects_lookalike_upstream_hosts(monkeypatch, base_url):
     """A hostname merely containing a priced provider's hostname is still an untrusted proxy."""
     monkeypatch.setitem(
         models_pricing._PRICING_FETCHERS,
-        "openrouter",
-        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("lookalike host fetched OpenRouter pricing")),
+        "vendorc",
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("lookalike host fetched Vendorc pricing")),
     )
 
     assert models_pricing.get_pricing_for_provider(
@@ -581,18 +581,18 @@ def test_custom_provider_alias_uses_proven_canonical_upstream(monkeypatch):
 
 
 def test_apply_pricing_uses_custom_row_endpoint_identity(monkeypatch):
-    """The picker prices an actual OpenRouter row but leaves a canonical-named proxy unpriced."""
+    """The picker prices an actual Vendorc row but leaves a canonical-named proxy unpriced."""
     expected = {"vendor/model": {"prompt": "0.000003", "completion": "0.000015"}}
     calls = []
 
     def pricing(provider, **kwargs):
         calls.append((provider, kwargs))
-        return expected if kwargs.get("base_url") == "https://openrouter.ai/api/v1" else {}
+        return expected if kwargs.get("base_url") == "https://vendorc.ai/api/v1" else {}
 
     monkeypatch.setattr(models_pricing, "get_pricing_for_provider", pricing)
     rows = [
-        {"slug": "custom:openrouter", "api_url": "https://openrouter.ai/api/v1", "models": ["vendor/model"]},
-        {"slug": "custom:openrouter", "api_url": "https://proxy.example/v1", "models": ["vendor/model"]},
+        {"slug": "custom:vendorc", "api_url": "https://vendorc.ai/api/v1", "models": ["vendor/model"]},
+        {"slug": "custom:vendorc", "api_url": "https://proxy.example/v1", "models": ["vendor/model"]},
     ]
 
     inv._apply_pricing(rows, cached_only=True)
@@ -602,8 +602,8 @@ def test_apply_pricing_uses_custom_row_endpoint_identity(monkeypatch):
     }
     assert "pricing" not in rows[1]
     assert calls == [
-        ("custom:openrouter", {"base_url": "https://openrouter.ai/api/v1", "cached_only": True}),
-        ("custom:openrouter", {"base_url": "https://proxy.example/v1", "cached_only": True}),
+        ("custom:vendorc", {"base_url": "https://vendorc.ai/api/v1", "cached_only": True}),
+        ("custom:vendorc", {"base_url": "https://proxy.example/v1", "cached_only": True}),
     ]
 
 
@@ -614,18 +614,18 @@ def test_prewarm_cache_scope_uses_custom_row_endpoint_identity(monkeypatch):
     monkeypatch.setattr(
         models_pricing,
         "pricing_cache_scope",
-        lambda provider, **kwargs: observed.append((provider, kwargs)) or "openrouter-scope",
+        lambda provider, **kwargs: observed.append((provider, kwargs)) or "vendorc-scope",
     )
     monkeypatch.setattr(inv, "_apply_pricing", lambda _rows: None)
 
     thread = inv._prewarm_pricing_async([
-        {"slug": "custom:unrelated-name", "api_url": "https://openrouter.ai/api/v1", "models": ["vendor/model"]},
+        {"slug": "custom:unrelated-name", "api_url": "https://vendorc.ai/api/v1", "models": ["vendor/model"]},
     ])
     thread.join(timeout=10)
 
     assert observed == [(
         "custom:unrelated-name",
-        {"base_url": "https://openrouter.ai/api/v1", "current_provider": "", "current_base_url": ""},
+        {"base_url": "https://vendorc.ai/api/v1", "current_provider": "", "current_base_url": ""},
     )]
 
 

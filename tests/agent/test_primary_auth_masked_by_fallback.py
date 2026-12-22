@@ -1,6 +1,6 @@
 """A primary provider whose login failed at resolution time must not be masked by the backup's error.
 
-Field repro: Claude Code's OAuth refresh token expired, resolution fell back to an OpenAI-compatible
+Field repro: Vendorb Code's OAuth refresh token expired, resolution fell back to an OpenAI-compatible
 backup, the backup answered "You have no credits remaining", and the user was only ever told about
 credits. The failed turn must lead with re-authenticating the primary (exact command) AND still say
 what is wrong with the backup.
@@ -52,18 +52,18 @@ def backup_url():
 
 @pytest.fixture()
 def home(tmp_path, monkeypatch):
-    for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY",
-                "OPENROUTER_API_KEY", "HERMES_INFERENCE_PROVIDER"):
+    for var in ("VENDORA_TOKEN", "VENDORA_API_KEY", "VENDORB_CODE_OAUTH_TOKEN", "OPENAI_API_KEY",
+                "VENDORC_API_KEY", "HERMES_INFERENCE_PROVIDER"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     return tmp_path
 
 
 def _write_config(home, backup_url):
-    # adopt_external_logins: false keeps the host's own ~/.claude login out of the test: the
-    # primary must have no Anthropic credentials at all.
+    # adopt_external_logins: false keeps the host's own ~/.vendorb login out of the test: the
+    # primary must have no Vendora credentials at all.
     (home / "config.yaml").write_text(
-        "model:\n  provider: anthropic\n  default: claude-opus-4-6\n"
+        "model:\n  provider: vendora\n  default: vendorb-opus-4-6\n"
         "auth:\n  adopt_external_logins: false\n"
         "fallback_providers:\n"
         f"  - provider: custom\n    model: gpt-fake\n    base_url: {backup_url}\n    api_key: sk-backup-test\n")
@@ -96,11 +96,11 @@ def test_backup_out_of_credits_leads_with_primary_relogin_and_names_backup_probl
     text = result["final_response"]
     lead = text.split("\n\n", 1)[0]
     # Root cause first: the primary needs a re-login, with the exact command.
-    assert "Anthropic" in lead and "hermes auth add anthropic" in lead
+    assert "Vendora" in lead and "hermes auth add vendora" in lead
     # ...and the backup's own problem is still stated, not dropped.
     assert "out of credits" in lead
     assert "no credits remaining" in text.lower()
-    assert result["primary_auth_failure"]["relogin"] == "hermes auth add anthropic"
+    assert result["primary_auth_failure"]["relogin"] == "hermes auth add vendora"
     assert "sk-backup-test" not in text
 
 
@@ -113,22 +113,22 @@ def test_primary_serving_again_reports_only_its_own_failure(home, backup_url):
                     skip_memory=True, save_trajectories=False, platform="cli")
     result = agent.run_conversation("hello", conversation_history=[], task_id="t")
     assert result["failed"] is True
-    assert "hermes auth add anthropic" not in result["final_response"]
+    assert "hermes auth add vendora" not in result["final_response"]
     assert "primary_auth_failure" not in result
 
 
 
-def _anthropic_model_cooldown():
+def _vendora_model_cooldown():
     """The real raise site: the pool benched the key for one model, other models still have it."""
     from unittest.mock import patch
 
     from hermes_cli.auth import AuthError
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from hermes_cli.runtime_provider import _vendora_token_or_raise
 
-    with patch("agent.anthropic_credentials.resolve_anthropic_token",
+    with patch("agent.vendora_credentials.resolve_vendora_token",
                side_effect=lambda *, model=None: None if model else "sk-ant-ok"):
         try:
-            _anthropic_token_or_raise(model="claude-opus-4")
+            _vendora_token_or_raise(model="vendorb-opus-4")
         except AuthError as exc:
             return exc
     raise AssertionError("expected an AuthError")
@@ -137,14 +137,14 @@ def _anthropic_model_cooldown():
 def _missing_external_cli():
     from hermes_cli.auth import AuthError
 
-    return AuthError("Could not find the 'claude-cli' CLI command 'claude'. Install it.", provider="claude-cli",
+    return AuthError("Could not find the 'vendorb-cli' CLI command 'vendorb'. Install it.", provider="vendorb-cli",
                      code="missing_external_process_cli")
 
 
 def _quota_exhausted():
     from hermes_cli.auth import CODEX_RATE_LIMITED_CODE, AuthError
 
-    return AuthError("Codex usage limit reached; resets in 2h.", provider="openai-codex", code=CODEX_RATE_LIMITED_CODE)
+    return AuthError("Codex usage limit reached; resets in 2h.", provider="vendorac", code=CODEX_RATE_LIMITED_CODE)
 
 
 def _out_of_credits():
@@ -163,7 +163,7 @@ def _config_error(code):
     return make
 
 
-@pytest.mark.parametrize("make_exc", [_anthropic_model_cooldown, _missing_external_cli, _quota_exhausted, _out_of_credits,
+@pytest.mark.parametrize("make_exc", [_vendora_model_cooldown, _missing_external_cli, _quota_exhausted, _out_of_credits,
                                       _config_error("no_provider_configured"), _config_error("invalid_provider"),
                                       _config_error("missing_base_url")])
 def test_primary_failures_a_relogin_cannot_fix_are_not_called_lapsed_logins(make_exc):
@@ -172,7 +172,7 @@ def test_primary_failures_a_relogin_cannot_fix_are_not_called_lapsed_logins(make
     must not send the user to sign in."""
     from agent.primary_auth_fallback import primary_auth_failure_from_exc
 
-    assert primary_auth_failure_from_exc(make_exc(), "anthropic", "custom") is None
+    assert primary_auth_failure_from_exc(make_exc(), "vendora", "custom") is None
 
 
 def test_the_exported_primary_failure_never_carries_a_secret_from_the_primarys_error():
@@ -184,14 +184,14 @@ def test_the_exported_primary_failure_never_carries_a_secret_from_the_primarys_e
     from types import SimpleNamespace
 
     agent = SimpleNamespace(provider="custom", _primary_auth_failure=PrimaryAuthFailure(
-        provider="anthropic", error=f"401 from Anthropic for key {secret}", relogin="hermes auth add anthropic",
+        provider="vendora", error=f"401 from Vendora for key {secret}", relogin="hermes auth add vendora",
         backup="custom"))
     result: dict = {"failed": True, "final_response": "backup refused", "failure_reason": "auth"}
     lead_failed_turn_with_primary_auth(agent, result)
 
     exported: dict = result["primary_auth_failure"]
     assert secret not in exported["error"] and secret not in result["final_response"]
-    assert exported["provider"] == "anthropic" and exported["relogin"] == "hermes auth add anthropic"
+    assert exported["provider"] == "vendora" and exported["relogin"] == "hermes auth add vendora"
 
 
 def test_a_fallback_on_the_primarys_provider_still_leads_with_the_primary():
@@ -207,14 +207,14 @@ def test_a_fallback_on_the_primarys_provider_still_leads_with_the_primary():
         lead_failed_turn_with_primary_auth(agent, result)
         return result
 
-    failure = PrimaryAuthFailure(provider="anthropic", error="token expired", relogin="hermes auth add anthropic",
-                                 backup="anthropic")
-    backup_route = SimpleNamespace(provider="anthropic", base_url="https://second-account.test/v1",
+    failure = PrimaryAuthFailure(provider="vendora", error="token expired", relogin="hermes auth add vendora",
+                                 backup="vendora")
+    backup_route = SimpleNamespace(provider="vendora", base_url="https://second-account.test/v1",
                                    _primary_auth_failure=failure)
-    assert "hermes auth add anthropic" in failed_turn(backup_route)["final_response"]
+    assert "hermes auth add vendora" in failed_turn(backup_route)["final_response"]
 
-    serving_again = PrimaryAuthFailure(provider="anthropic", error="token expired",
-                                       relogin="hermes auth add anthropic", backup="custom")
-    primary_route = SimpleNamespace(provider="anthropic", base_url="https://api.anthropic.com",
+    serving_again = PrimaryAuthFailure(provider="vendora", error="token expired",
+                                       relogin="hermes auth add vendora", backup="custom")
+    primary_route = SimpleNamespace(provider="vendora", base_url="https://api.vendora.com",
                                     _primary_auth_failure=serving_again)
     assert "primary_auth_failure" not in failed_turn(primary_route)

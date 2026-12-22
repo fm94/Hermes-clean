@@ -82,13 +82,13 @@ moa:
   presets:
     default:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-6.1-sol
-        - provider: openrouter
-          model: deepseek/deepseek-v4-pro
+        - provider: vendorc
+          model: vendorad/vendorad-v4-pro
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
       # Optional: pin sampling temperatures. When omitted (the default),
       # temperature is NOT sent and each model uses its provider default —
       # the same behavior as a single-model Hermes agent.
@@ -100,12 +100,12 @@ moa:
 
 Default preset:
 
-- reference: `openai-codex:gpt-6.1-sol` (`gpt-6-luna` on ChatGPT Free/Go plans)
-- reference: `openrouter:deepseek/deepseek-v4-pro`
-- aggregator / acting model: `openrouter:anthropic/claude-opus-4.8`
+- reference: `vendorac:gpt-6.1-sol` (`gpt-6-luna` on ChatGPT Free/Go plans)
+- reference: `vendorc:vendorad/vendorad-v4-pro`
+- aggregator / acting model: `vendorc:vendora/vendorb-opus-4.8`
 
 The Codex advisor was `gpt-5.5` until Codex with ChatGPT sign-in retired it. A saved preset still
-naming `openai-codex:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`hermes update`
+naming `vendorac:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`hermes update`
 or `hermes config migrate`); other slots are left as they are.
 
 ### Advisor output
@@ -141,10 +141,10 @@ moa:
   presets:
     fresh:
       reference_models:
-        - provider: openrouter
-          model: anthropic/claude-opus-4.8
+        - provider: vendorc
+          model: vendora/vendorb-opus-4.8
       aggregator:
-        provider: openrouter
+        provider: vendorc
         model: openai/gpt-5.5
       fanout: per_iteration   # advisors refresh on every tool iteration
 ```
@@ -197,16 +197,16 @@ moa:
   presets:
     deep_review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.6-sol
           reasoning_effort: low
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.6-sol
           reasoning_effort: xhigh
-        - provider: xai-oauth
-          model: grok-4.5
+        - provider: vendorf-oauth
+          model: vendore-4.5
       aggregator:
-        provider: openai-codex
+        provider: vendorac
         model: gpt-5.6-sol
         reasoning_effort: high
 ```
@@ -225,17 +225,17 @@ hermes moa delete review
 `hermes moa list` marks the aggregator as the acting model that carries almost all of the cost and lists references as advising once per user turn (by default). When the aggregator's provider differs from your main `model.provider`, both `list` and `configure` add:
 
 ```text
-Aggregator is on nous; the whole tool loop will be billed there, not to openai-codex.
+Aggregator is on nous; the whole tool loop will be billed there, not to vendorac.
 ```
 
 ## Benchmarks
 
-On HermesBench, a two-model MoA preset — `claude-opus-4.8` aggregating over a `gpt-5.5` reference — outscores either model run on its own:
+On HermesBench, a two-model MoA preset — `vendorb-opus-4.8` aggregating over a `gpt-5.5` reference — outscores either model run on its own:
 
 | Model | HermesBench score |
 |---|---|
 | **Opus aggregator (opus-4.8 + gpt-5.5 reference) — MoA** | **0.8202** |
-| `anthropic/claude-opus-4.8` | 0.7607 |
+| `vendora/vendorb-opus-4.8` | 0.7607 |
 | `openai/gpt-5.5` | 0.7412 |
 
 The MoA configuration beats its strongest component (opus-4.8) by ~6 points, confirming that aggregating a second perspective lifts quality on hard tasks rather than just averaging the two.
@@ -247,9 +247,9 @@ MoA is built so the **main conversation's prompt cache is never broken**. Select
 Both internal call types cache normally:
 
 - **Reference models** receive a trimmed, deterministic view of the conversation (system prompt and tool transcript stripped — see the loop above). Because that view is a stable function of the stable history, a reference model's prompt prefix repeats across iterations and caches normally. References are short advisory calls with no tools.
-- **The aggregator** is the acting model. The reference outputs are appended as their *own* trailing user message of private guidance — never merged into your message. Because that block sits at the tail — below the entire stable prefix (system prompt + your message + prior tool history) — it does not invalidate any cached prefix: every request in a tool loop is a byte-identical extension of the previous one minus its guidance block, so the aggregator gets a cache hit on everything above the injection and only the freshly appended tail is new. That is exactly how every normal turn behaves, where each new user message is also uncached tail tokens. Aggregators on the Anthropic Messages, Bedrock Converse or native Gemini wire merge the two adjacent user turns into one message, but as separate content blocks: your message's block is byte-identical to the one later iterations replay, and the guidance block follows it, so the cached prefix still runs through your message.
+- **The aggregator** is the acting model. The reference outputs are appended as their *own* trailing user message of private guidance — never merged into your message. Because that block sits at the tail — below the entire stable prefix (system prompt + your message + prior tool history) — it does not invalidate any cached prefix: every request in a tool loop is a byte-identical extension of the previous one minus its guidance block, so the aggregator gets a cache hit on everything above the injection and only the freshly appended tail is new. That is exactly how every normal turn behaves, where each new user message is also uncached tail tokens. Aggregators on the Vendora Messages, Vendorn Converse or native Vendord wire merge the two adjacent user turns into one message, but as separate content blocks: your message's block is byte-identical to the one later iterations replay, and the guidance block follows it, so the cached prefix still runs through your message.
 
-  On the OpenAI-compatible wire the request ends `user(your message), user(guidance)` on the first iteration of a turn. A few chat templates that enforce strict user/assistant alternation (llama.cpp and vLLM Jinja templates, some OpenRouter routes) reject that with a 400 such as `Conversation roles must alternate`. Hermes recovers on its own: it retries that one request with the two adjacent user messages merged, remembers that aggregator destination (endpoint + model) for the rest of the session so later turns are merged up front, and leaves every other destination on the split, cache-stable shape. The merge is applied only where a destination demanded it, because merging everywhere would reintroduce the prefix divergence described above.
+  On the OpenAI-compatible wire the request ends `user(your message), user(guidance)` on the first iteration of a turn. A few chat templates that enforce strict user/assistant alternation (llama.cpp and vLLM Jinja templates, some Vendorc routes) reject that with a 400 such as `Conversation roles must alternate`. Hermes recovers on its own: it retries that one request with the two adjacent user messages merged, remembers that aggregator destination (endpoint + model) for the rest of the session so later turns are merged up front, and leaves every other destination on the split, cache-stable shape. The merge is applied only where a destination demanded it, because merging everywhere would reintroduce the prefix divergence described above.
 
 So MoA does not sacrifice prompt caching on either call type. Its only real cost is the extra reference calls (once per user turn with the default `fanout`) — you pay for multiple model perspectives, not for broken caches. The long-lived conversation prefix shared with the rest of Hermes is fully intact.
 

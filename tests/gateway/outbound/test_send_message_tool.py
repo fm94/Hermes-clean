@@ -1650,7 +1650,7 @@ def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path
 
     home = tmp_path / "AppData" / "Local" / "hermes"
     home.mkdir(parents=True)
-    (home / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORAA_API_KEY=x\n", encoding="utf-8")
     (home / "config.yaml").write_text("platforms:\n  discord:\n    enabled: false\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("DISCORD_BOT_TOKEN", raising=False)
@@ -1677,7 +1677,7 @@ def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_
     profile.mkdir(parents=True)
     (root / "gateway_state.json").write_text(
         json.dumps({"pid": os.getpid(), "platforms": {"discord": {"state": "connected"}}}), encoding="utf-8")
-    (profile / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
+    (profile / ".env").write_text("VENDORAA_API_KEY=x\n", encoding="utf-8")
     (profile / "config.yaml").write_text(
         "secrets:\n  bitwarden:\n    enabled: false\n    session_token: SECRET-VALUE\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(profile))

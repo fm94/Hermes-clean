@@ -1,7 +1,7 @@
 """Responses routes whose model renders earlier-turn reasoning keep it on the wire and through compaction.
 
 Live basis (api.openai.com / api.x.ai, PR body): gpt-5.4/5.5 render replayed earlier-turn blobs only with
-``reasoning.context: "all_turns"``; o-series / gpt-5-mini 400 on it; xAI renders them by default; sibling
+``reasoning.context: "all_turns"``; o-series / gpt-5-mini 400 on it; vendorf renders them by default; sibling
 variants of one OpenAI family read each other's blobs.
 """
 import pytest
@@ -87,9 +87,9 @@ def test_encrypted_rejection_rung_keeps_items_the_request_never_sent():
     items = [
         {"type": "reasoning", "encrypted_content": "OWN", "_issuer_kind": own, "_issuer_model": "gpt-5.5"},
         {"type": "reasoning", "encrypted_content": "LEGACY"},
-        {"type": "reasoning", "encrypted_content": "XAI", "_issuer_kind": "xai:https://api.x.ai/v1", "_issuer_model": "grok-4.3"},
+        {"type": "reasoning", "encrypted_content": "VENDORF", "_issuer_kind": "vendorf:https://api.x.ai/v1", "_issuer_model": "vendore-4.3"},
         {"type": "reasoning", "encrypted_content": "O4", "_issuer_kind": own, "_issuer_model": "o4-mini"},
     ]
     history = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a", "codex_reasoning_items": items}]
     assert strip_unverified_reasoning_items(history, issuer_kind=own, issuer_model="gpt-5.5") == 1
-    assert [i["encrypted_content"] for i in history[1]["codex_reasoning_items"]] == ["OWN", "XAI", "O4"]
+    assert [i["encrypted_content"] for i in history[1]["codex_reasoning_items"]] == ["OWN", "VENDORF", "O4"]

@@ -43,20 +43,20 @@ class _Provider:
 # base_url reveals the real upstream. Unknown providers get a readable label, no URL.
 _PROVIDERS: tuple[_Provider, ...] = (
     _Provider("OpenAI", "https://platform.openai.com/settings/organization/billing", ("openai",), ("api.openai.com",)),
-    _Provider("Anthropic", "https://console.anthropic.com/settings/billing", ("anthropic",), ("api.anthropic.com",)),
-    _Provider("OpenRouter", "https://openrouter.ai/settings/credits", ("openrouter",), ("openrouter.ai",)),
-    _Provider("xAI", "https://console.x.ai/team/default/billing", ("xai", "xai-oauth"), ("api.x.ai",)),
-    _Provider("DeepSeek", "https://platform.deepseek.com/top_up", ("deepseek",), ("api.deepseek.com",)),
-    _Provider("Groq", "https://console.groq.com/settings/billing", ("groq",), ("api.groq.com",)),
-    _Provider("Mistral", "https://console.mistral.ai/billing", ("mistral",), ("api.mistral.ai",)),
+    _Provider("Vendora", "https://console.vendora.com/settings/billing", ("vendora",), ("api.vendora.com",)),
+    _Provider("Vendorc", "https://vendorc.ai/settings/credits", ("vendorc",), ("vendorc.ai",)),
+    _Provider("vendorf", "https://console.x.ai/team/default/billing", ("vendorf", "vendorf-oauth"), ("api.x.ai",)),
+    _Provider("Vendorad", "https://platform.vendorad.com/top_up", ("vendorad",), ("api.vendorad.com",)),
+    _Provider("Vendorh", "https://console.vendorh.com/settings/billing", ("vendorh",), ("api.vendorh.com",)),
+    _Provider("Vendorg", "https://console.vendorg.ai/billing", ("vendorg",), ("api.vendorg.ai",)),
     _Provider("Together AI", "https://api.together.ai/settings/billing", ("together",), ("api.together.ai", "api.together.xyz")),
-    _Provider("Fireworks AI", "https://fireworks.ai/account/billing", ("fireworks",), ("fireworks.ai",)),
-    _Provider("Perplexity", "https://www.perplexity.ai/settings/api", ("perplexity",), ("perplexity.ai",)),
+    _Provider("Vendork AI", "https://vendork.ai/account/billing", ("vendork",), ("vendork.ai",)),
+    _Provider("Vendorj", "https://www.vendorj.ai/settings/api", ("vendorj",), ("vendorj.ai",)),
     _Provider("Google AI Ultra plan", "https://ai.dev/ultra", ("google-ai-ultra", "google-account")),
-    _Provider("Google AI", "https://aistudio.google.com/app/billing", ("google", "gemini"), ("generativelanguage.googleapis.com",)),
-    _Provider("Cohere", "https://dashboard.cohere.com/billing", ("cohere",)),
-    _Provider("Moonshot AI", "https://platform.moonshot.ai/console/pay", ("moonshot",)),
-    _Provider("NVIDIA", "https://build.nvidia.com/settings/billing", ("nvidia",)),
+    _Provider("Google AI", "https://aistudio.google.com/app/billing", ("google", "vendord"), ("generativelanguage.googleapis.com",)),
+    _Provider("Vendorw", "https://dashboard.vendorw.com/billing", ("vendorw",)),
+    _Provider("Vendorae AI", "https://platform.vendorae.ai/console/pay", ("vendorae",)),
+    _Provider("VENDORQ", "https://build.vendorq.com/settings/billing", ("vendorq",)),
 )
 
 _BY_SLUG: dict[str, _Provider] = {slug: p for p in _PROVIDERS for slug in p.slugs}
@@ -104,7 +104,7 @@ def format_provider_billing_guidance(*, provider: str, base_url: str, model: str
     if slug in ("google-ai-ultra", "google-account"):
         return "\n".join([
             f"A Google AI Ultra plan is required to use {model_label} with your Google Account.",
-            "Upgrade at https://ai.dev/ultra, or switch to a Gemini API key or another provider with "
+            "Upgrade at https://ai.dev/ultra, or switch to a Vendord API key or another provider with "
             "/model <model> --provider <provider>.",
         ])
     link = build_billing_block(provider=provider, base_url=base_url, model=model)

@@ -57,7 +57,7 @@ Hermes 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中�
 | `/refine [focus]` | **立即**运行后台 memory/skill 自我改进复盘，而不是等待自动的轮后触发。可选的焦点文本引导复盘方向（例如 `/refine save the deploy workflow as a skill`）。在后台分支中针对对话快照运行——实时会话和 prompt 缓存不受影响；完成后报告结果。 |
 | `/review [instructions]` | 派生一个独立的、拥有完整权限的审查子智能体，审查刚讨论的工作——PR、代码、文档，或最近 10 条聊天消息中提到的任何产物。它在后台调查（打开 PR、阅读 diff、运行代码），完整审查结果作为后台子智能体完成消息回到本会话，供主 agent 处理。可在 config.yaml 中通过 `auxiliary.review` 指定专用审查模型（默认使用主模型）。见 [子智能体委派](../user-guide/features/delegation.md#the-review-command)。 |
 | `/moa <prompt>` | 用默认的 [Mixture of Agents](../user-guide/features/mixture-of-agents.md) 预设运行单条 prompt，然后恢复当前模型。一次性操作——不改变会话模型。 |
-| `/context [all]`（别名：`/ctx`） | 可视化上下文窗口分布。在 CLI/TUI 中：5×20 字形方格（每格约占模型窗口的 1%），以及按类别估算的表格——系统 prompt、工具定义、规则、skill 索引、MCP、子智能体、memory、对话——与剩余空间对比。在消息平台中：用量仪表、自动压缩阈值/余量、压缩统计、累计吞吐量，以及同样的纯文本类别表。在 CLI、消息平台以及计算主机上的 TUI/Desktop 会话中，输出末尾会列出每个**上下文文件**（.hermes.md、AGENTS.md 链、CLAUDE.md、.cursorrules + .cursor/rules/*.mdc、SOUL.md）的 token 估算及其状态：已加载、超出 `context_file_max_chars` 被截断、被更高优先级的上下文类型遮蔽、被注入扫描拦截、为空/不可读、因解析到项目之外（或受保护文件）而跳过，或被安装目录保护屏蔽——这回答了“为什么我的 CLAUDE.md 被忽略了？”。`/context all` 追加按 skill 和按工具集的开销明细（索引开销与 SKILL.md 加载开销；每个工具集的 schema token）。只读且在本地计算——不调用 LLM，不影响 prompt 缓存。 |
+| `/context [all]`（别名：`/ctx`） | 可视化上下文窗口分布。在 CLI/TUI 中：5×20 字形方格（每格约占模型窗口的 1%），以及按类别估算的表格——系统 prompt、工具定义、规则、skill 索引、MCP、子智能体、memory、对话——与剩余空间对比。在消息平台中：用量仪表、自动压缩阈值/余量、压缩统计、累计吞吐量，以及同样的纯文本类别表。在 CLI、消息平台以及计算主机上的 TUI/Desktop 会话中，输出末尾会列出每个**上下文文件**（.hermes.md、AGENTS.md 链、VENDORB.md、.cursorrules + .cursor/rules/*.mdc、SOUL.md）的 token 估算及其状态：已加载、超出 `context_file_max_chars` 被截断、被更高优先级的上下文类型遮蔽、被注入扫描拦截、为空/不可读、因解析到项目之外（或受保护文件）而跳过，或被安装目录保护屏蔽——这回答了“为什么我的 VENDORB.md 被忽略了？”。`/context all` 追加按 skill 和按工具集的开销明细（索引开销与 SKILL.md 加载开销；每个工具集的 schema token）。只读且在本地计算——不调用 LLM，不影响 prompt 缓存。 |
 | `/resume [name]` | 恢复之前命名的会话 |
 | `/redraw` | 强制完整重绘 UI（在 tmux 调整大小、鼠标选择产生残影等导致终端错位后恢复）。 |
 | `/status` | 显示会话信息——模型、提供商、智能体、会话 ID、工作目录、标题、创建/更新时间戳、token 总量、agent 运行状态——随后显示本地**会话摘要**块（近期用户/助手轮次数、工具结果数、最常用工具、最近访问的文件、最新用户 prompt 和最新助手回复）。摘要从内存中的对话本地计算，不调用 LLM，不影响 prompt 缓存。 |
@@ -77,11 +77,11 @@ Hermes 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中�
 | 命令 | 描述 |
 |---------|-------------|
 | `/config` | 显示当前配置 |
-| `/model [model-name]` | 显示或更改当前模型。支持：`/model claude-sonnet-4`、`/model provider:model`（切换提供商）、`/model custom:model`（自定义端点）、`/model custom:name:model`（命名自定义提供商）、`/model custom`（从端点自动检测）、`--reasoning <level>`（在同一步、同一作用域下设置推理强度：`none`、`minimal` … `ultra`；选择器在选完模型后会多出一步推理强度选择，目录标记为无推理控制的路线会跳过该步），以及用户自定义别名（`/model fav`、`/model grok`——见[自定义模型别名](#custom-model-aliases)）。使用 `--global` 将更改持久化到 config.yaml。**注意：** `/model` 只能在已配置的提供商之间切换。如需添加新提供商，请退出会话后在终端运行 `hermes model`。 |
+| `/model [model-name]` | 显示或更改当前模型。支持：`/model vendorb-sonnet-4`、`/model provider:model`（切换提供商）、`/model custom:model`（自定义端点）、`/model custom:name:model`（命名自定义提供商）、`/model custom`（从端点自动检测）、`--reasoning <level>`（在同一步、同一作用域下设置推理强度：`none`、`minimal` … `ultra`；选择器在选完模型后会多出一步推理强度选择，目录标记为无推理控制的路线会跳过该步），以及用户自定义别名（`/model fav`、`/model vendore`——见[自定义模型别名](#custom-model-aliases)）。使用 `--global` 将更改持久化到 config.yaml。**注意：** `/model` 只能在已配置的提供商之间切换。如需添加新提供商，请退出会话后在终端运行 `hermes model`。 |
 | `/model --runtime [auto\|codex_app_server\|on\|off]` | 切换 OpenAI/Codex 模型的可选 [Codex app-server runtime](../user-guide/features/codex-app-server-runtime)。`auto`（默认）使用 Hermes 标准 chat completions；`codex_app_server` 将轮次交给 `codex app-server` 子进程，支持原生 shell、apply_patch、ChatGPT 订阅认证和迁移的 Codex 插件。下次会话生效。 |
 | `/personality` | 设置预定义的 personality（人格） |
 | `/verbose` | 循环切换工具进度显示：off → new → all → verbose。可通过配置[为消息平台启用](#notes)。 |
-| `/fast [normal\|fast\|auto\|cold\|ultrafast\|status] [--global]` | 快速模式——OpenAI Priority Processing / Anthropic Fast Mode。`fast` = 每个请求；`auto` = 仅每轮前 `agent.fast_auto_seconds`（默认 60 秒）内的请求；`cold` = 仅会话第一轮中的同一时间窗口；`ultrafast`（简写 `ultra`）= OpenAI Ultrafast，仅在支持的 OpenAI 模型上提供。默认 `normal`（关闭）。更改作用于当前会话；加 `--global` 保存到 `config.yaml`。见 [快速模式](../user-guide/configuration.mdx#fast-mode)。 |
+| `/fast [normal\|fast\|auto\|cold\|ultrafast\|status] [--global]` | 快速模式——OpenAI Priority Processing / Vendora Fast Mode。`fast` = 每个请求；`auto` = 仅每轮前 `agent.fast_auto_seconds`（默认 60 秒）内的请求；`cold` = 仅会话第一轮中的同一时间窗口；`ultrafast`（简写 `ultra`）= OpenAI Ultrafast，仅在支持的 OpenAI 模型上提供。默认 `normal`（关闭）。更改作用于当前会话；加 `--global` 保存到 `config.yaml`。见 [快速模式](../user-guide/configuration.mdx#fast-mode)。 |
 | `/reasoning` | 管理推理力度和显示（用法：/reasoning [level\|show\|hide]） |
 | `/skin` | 显示或更改显示皮肤/主题 |
 | `/statusbar`（别名：`/sb`） | 切换上下文/模型状态栏的显示与隐藏 |
@@ -119,7 +119,7 @@ Hermes 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中�
 | `/reload skills` | 重新扫描 `~/.hermes/skills/` 以发现新安装或已删除的 skill |
 | `/reload` | 将 `.env` 变量重新加载到运行中的会话（无需重启即可获取新 API 密钥） |
 | `/plugins` | 列出已安装的插件及其状态 |
-| `/pet [toggle\|list\|scale <n>\|hatch <description>\|<slug>]` | 切换或领养一个 [petdex](../user-guide/features/pets.md) 吉祥物。`/pet` 切换面板，`/pet list` 显示已安装的宠物，`/pet <slug>` 领养指定宠物，`/pet scale <n>` 调整宠物在所有界面中的大小（保存为 `display.pet.scale`），`/pet hatch <description>` 使用已配置的图像后端（OpenRouter / Nous Portal）根据文字描述生成全新的 petdex 宠物。 |
+| `/pet [toggle\|list\|scale <n>\|hatch <description>\|<slug>]` | 切换或领养一个 [petdex](../user-guide/features/pets.md) 吉祥物。`/pet` 切换面板，`/pet list` 显示已安装的宠物，`/pet <slug>` 领养指定宠物，`/pet scale <n>` 调整宠物在所有界面中的大小（保存为 `display.pet.scale`），`/pet hatch <description>` 使用已配置的图像后端（Vendorc / Nous Portal）根据文字描述生成全新的 petdex 宠物。 |
 
 ### 信息
 
@@ -127,7 +127,7 @@ Hermes 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中�
 |---------|-------------|
 | `/help` | 显示帮助信息 |
 | `/version` | 显示 Hermes Agent 版本、构建及环境信息。 |
-| `/usage [reset [--force]]` | 显示 token 用量、费用明细、会话时长，以及——当活动提供商支持时——从提供商 API 实时拉取的**账户限额**部分，包含剩余配额/积分/套餐用量。 在 `openai-codex` 提供商上，`/usage reset` 兑换一次已储备的 ChatGPT 用量限额重置；若你的限额尚未用尽，Hermes 会拒绝，除非加上 `--force`。 |
+| `/usage [reset [--force]]` | 显示 token 用量、费用明细、会话时长，以及——当活动提供商支持时——从提供商 API 实时拉取的**账户限额**部分，包含剩余配额/积分/套餐用量。 在 `vendorac` 提供商上，`/usage reset` 兑换一次已储备的 ChatGPT 用量限额重置；若你的限额尚未用尽，Hermes 会拒绝，除非加上 `--force`。 |
 | `/credits` | 显示你的 Nous 积分余额和充值跳转链接。 |
 | `/billing` | Nous 的 CLI 终端计费流程——查看余额、购买积分并管理自动充值 / 月度限额。 |
 | `/insights` | 显示用量洞察和分析（最近 30 天） |
@@ -185,13 +185,13 @@ quick_commands:
 ```yaml
 model_aliases:
   fav:
-    model: claude-sonnet-4.6
-    provider: anthropic
-  grok:
-    model: grok-4
+    model: vendorb-sonnet-4.6
+    provider: vendora
+  vendore:
+    model: vendore-4
     provider: x-ai
-  ollama-qwen:
-    model: qwen3-coder:30b
+  vendorx-vendorag:
+    model: vendorag3-coder:30b
     provider: custom
     base_url: http://localhost:11434/v1
 ```
@@ -199,18 +199,18 @@ model_aliases:
 **简短格式** — 用一个字符串表示 `provider/model`。无需编辑 YAML，直接从 shell 设置：
 
 ```bash
-hermes config set model.aliases.fav anthropic/claude-opus-4.6
-hermes config set model.aliases.grok x-ai/grok-4
+hermes config set model.aliases.fav vendora/vendorb-opus-4.6
+hermes config set model.aliases.vendore x-ai/vendore-4
 ```
 
 然后在聊天中：
 
 ```
 /model fav            # 仅当前会话
-/model grok --global  # 同时将当前模型更改持久化到 config.yaml
+/model vendore --global  # 同时将当前模型更改持久化到 config.yaml
 ```
 
-用户别名优先于内置短名称，因此将别名命名为 `sonnet`、`kimi`、`opus` 等会覆盖内置名称。别名名称不区分大小写。
+用户别名优先于内置短名称，因此将别名命名为 `sonnet`、`vendoraf`、`opus` 等会覆盖内置名称。别名名称不区分大小写。
 
 ### 别名解析
 
@@ -227,10 +227,10 @@ hermes config set model.aliases.grok x-ai/grok-4
 | `/reset` | 重置对话历史。 |
 | `/status` | 显示会话信息，随后显示本地**会话摘要**块（近期轮次数、最常用工具、访问的文件、最新 prompt + 回复）。 |
 | `/stop` | 终止所有正在运行的后台进程并中断运行中的 agent。 |
-| `/model [provider:model]` | 显示或更改模型。支持提供商切换（`/model zai:glm-5`）、自定义端点（`/model custom:model`）、命名自定义提供商（`/model custom:local:qwen`）、自动检测（`/model custom`），以及用户自定义别名（`/model fav`、`/model grok`——见[自定义模型别名](#custom-model-aliases)）。使用 `--global` 将更改持久化到 config.yaml；成功的 `--global` 选择（键入或选择器）还会清除本聊天的仅会话覆盖，因此网关重启后仅由 config.yaml 决定模型（设有 `channel_overrides` 模型的聊天会保留该覆盖，否则频道设置会优先于 config.yaml；CLI/TUI 则有意保留各自的会话固定，以便恢复时沿用该聊天所用的模型）。**注意：** `/model` 只能在已配置的提供商之间切换。如需添加新提供商或设置 API 密钥，请在终端（聊天会话外）运行 `hermes model`。 |
+| `/model [provider:model]` | 显示或更改模型。支持提供商切换（`/model vendorbl:vendoraj-5`）、自定义端点（`/model custom:model`）、命名自定义提供商（`/model custom:local:vendorag`）、自动检测（`/model custom`），以及用户自定义别名（`/model fav`、`/model vendore`——见[自定义模型别名](#custom-model-aliases)）。使用 `--global` 将更改持久化到 config.yaml；成功的 `--global` 选择（键入或选择器）还会清除本聊天的仅会话覆盖，因此网关重启后仅由 config.yaml 决定模型（设有 `channel_overrides` 模型的聊天会保留该覆盖，否则频道设置会优先于 config.yaml；CLI/TUI 则有意保留各自的会话固定，以便恢复时沿用该聊天所用的模型）。**注意：** `/model` 只能在已配置的提供商之间切换。如需添加新提供商或设置 API 密钥，请在终端（聊天会话外）运行 `hermes model`。 |
 | `/model --runtime [auto\|codex_app_server\|on\|off]` | 切换可选的 [Codex app-server runtime](../user-guide/features/codex-app-server-runtime)。持久化到 config.yaml 中的 `model.openai_runtime` 并驱逐缓存的 agent，使下一条消息使用新 runtime。下次会话生效。 |
 | `/personality [name]` | 为会话设置 personality 覆盖层。 |
-| `/fast [normal\|fast\|auto\|cold\|ultrafast\|status] [--global]` | 快速模式——OpenAI Priority Processing / Anthropic Fast Mode。`auto`/`cold` 分别按轮次 / 按会话开启有界的快速窗口；`ultrafast`（`ultra`）在支持的模型上使用 OpenAI Ultrafast。`--global` 将模式保存到 `config.yaml`。 |
+| `/fast [normal\|fast\|auto\|cold\|ultrafast\|status] [--global]` | 快速模式——OpenAI Priority Processing / Vendora Fast Mode。`auto`/`cold` 分别按轮次 / 按会话开启有界的快速窗口；`ultrafast`（`ultra`）在支持的模型上使用 OpenAI Ultrafast。`--global` 将模式保存到 `config.yaml`。 |
 | `/retry` | 重试最后一条消息。 |
 | `/undo` | 移除最后一轮对话。 |
 | `/sethome` | 将当前聊天标记为该平台的 home 频道，用于消息投递。 |
@@ -242,7 +242,7 @@ hermes config set model.aliases.grok x-ai/grok-4
 | `/save <json\|md\|html> [文件名] [redact]` | 将当前会话导出为 JSON、Markdown 或 HTML，并作为文档发送到聊天中。直接输入 `/save` 显示用法；`redact` 会先清除密钥等敏感信息。 |
 | `/title [name]` | 设置或显示会话标题。 |
 | `/resume [name]` | 恢复之前命名的会话。 |
-| `/usage [reset [--force]]` | 显示 token 用量、估算费用明细（输入/输出）、上下文窗口状态、会话时长，以及——当活动提供商支持时——从提供商 API 实时拉取的**账户限额**部分，包含剩余配额/积分。 在 `openai-codex` 上，`/usage reset` 兑换一次已储备的用量限额重置（`--force` 在限额未用尽时也兑换）。 |
+| `/usage [reset [--force]]` | 显示 token 用量、估算费用明细（输入/输出）、上下文窗口状态、会话时长，以及——当活动提供商支持时——从提供商 API 实时拉取的**账户限额**部分，包含剩余配额/积分。 在 `vendorac` 上，`/usage reset` 兑换一次已储备的用量限额重置（`--force` 在限额未用尽时也兑换）。 |
 | `/credits` | 显示你的 Nous 积分余额，以及会在浏览器中打开 portal 计费页的充值链接。 |
 | `/insights [days]` | 显示用量分析。 |
 | `/reasoning [level\|show\|hide]` | 更改推理力度或切换推理显示。 |

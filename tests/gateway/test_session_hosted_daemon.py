@@ -123,7 +123,7 @@ def test_existing_room_member_switches_off_exhausted_provider(tmp_path):
     user.mkdir()
     member_home = home / 'profiles' / 'helper'
     member_home.mkdir(parents=True)
-    old_model = 'deepseek/deepseek-v4.1-flash-1017'
+    old_model = 'vendorad/vendorad-v4.1-flash-1017'
     new_model = 'local-model'
     token = make_jwt('room-quota')
     quota = Raw(json.dumps({

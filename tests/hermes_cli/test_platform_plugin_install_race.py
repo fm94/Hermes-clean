@@ -250,16 +250,16 @@ def test_catalog_platform_credentials_install_a_default_entry_and_point_to_any_o
 
 
 def test_a_catalog_platform_whose_credentials_another_platform_serves_is_not_reported(tmp_path, monkeypatch):
-    """The real catalog's community ``hermes-tag`` requires ``FEISHU_APP_ID``/``FEISHU_APP_SECRET``, which the
-    Feishu platform plugin this home has also requires: those credentials are served, so a working Feishu
+    """The real catalog's community ``hermes-tag`` requires ``VENDORBD_APP_ID``/``VENDORBD_APP_SECRET``, which the
+    Vendorbd platform plugin this home has also requires: those credentials are served, so a working Vendorbd
     user is not told on every start that 'hermes-tag' is missing. A platform nothing serves still is."""
     import hermes_cli.plugin_catalog as catalog
     from hermes_cli import catalog_platforms
 
     home = tmp_path / "home"
     home.mkdir()
-    (home / ".env").write_text("FEISHU_APP_ID=a\nFEISHU_APP_SECRET=b\nFLUXER_BOT_TOKEN=c\n", encoding="utf-8")
-    for name in ("FEISHU_APP_ID", "FEISHU_APP_SECRET", "FLUXER_BOT_TOKEN"):
+    (home / ".env").write_text("VENDORBD_APP_ID=a\nVENDORBD_APP_SECRET=b\nFLUXER_BOT_TOKEN=c\n", encoding="utf-8")
+    for name in ("VENDORBD_APP_ID", "VENDORBD_APP_SECRET", "FLUXER_BOT_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(catalog, "fetch_live_catalog", lambda **kwargs: None)

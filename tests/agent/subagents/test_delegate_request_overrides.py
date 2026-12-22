@@ -25,8 +25,8 @@ from agent.subagents.config import (
 
 def _cfg(**overrides):
     cfg = {
-        "model": "deepseek/deepseek-v4-flash-0731",
-        "base_url": "https://openrouter.ai/api/v1",
+        "model": "vendorad/vendorad-v4-flash-0731",
+        "base_url": "https://vendorc.ai/api/v1",
         "api_key": "test-key-1234567890",
     }
     cfg.update(overrides)
@@ -106,7 +106,7 @@ def test_explicit_merges_over_runtime_on_provider_alongside_base_url(mock_resolv
         "max_output_tokens": 8192,
     }
     cfg = _cfg(
-        provider="mimo",
+        provider="vendoram",
         request_overrides={
             "service_tier": "flex",
             "extra_body": {"provider": {"sort": "throughput"}},
@@ -134,16 +134,16 @@ def test_named_provider_branch_honors_explicit_key(mock_resolve):
     """The named-provider branch merges the explicit key over the provider's
     runtime overrides — the config key never silently no-ops."""
     mock_resolve.return_value = {
-        "provider": "openrouter",
-        "base_url": "https://openrouter.ai/api/v1",
+        "provider": "vendorc",
+        "base_url": "https://vendorc.ai/api/v1",
         "api_key": "runtime-key",
         "api_mode": "chat_completions",
         "request_overrides": {"extra_body": {"reasoning": {"enabled": True}}},
         "max_output_tokens": 4096,
     }
     cfg = {
-        "model": "deepseek/deepseek-v4-flash-0731",
-        "provider": "openrouter",
+        "model": "vendorad/vendorad-v4-flash-0731",
+        "provider": "vendorc",
         "request_overrides": {"extra_body": {"provider": {"sort": "throughput"}}},
     }
     creds = _resolve_delegation_credentials(cfg, parent_agent=None)
@@ -159,14 +159,14 @@ def test_named_provider_branch_honors_explicit_key(mock_resolve):
 def test_named_provider_branch_without_explicit_key_unchanged(mock_resolve):
     """Without the config key the named-provider branch behaves as before."""
     mock_resolve.return_value = {
-        "provider": "openrouter",
-        "base_url": "https://openrouter.ai/api/v1",
+        "provider": "vendorc",
+        "base_url": "https://vendorc.ai/api/v1",
         "api_key": "runtime-key",
         "api_mode": "chat_completions",
         "request_overrides": {"extra_body": {"reasoning": {"enabled": True}}},
         "max_output_tokens": 4096,
     }
-    cfg = {"model": "m", "provider": "openrouter"}
+    cfg = {"model": "m", "provider": "vendorc"}
     creds = _resolve_delegation_credentials(cfg, parent_agent=None)
     assert creds["request_overrides"] == {"extra_body": {"reasoning": {"enabled": True}}}
 

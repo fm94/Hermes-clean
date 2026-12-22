@@ -112,7 +112,7 @@ _BG_PROVIDER_KWARGS = {
     "providers_order": "_providers_order", "provider_sort": "_provider_sort",
     "provider_require_parameters": "_provider_require_params",
     "provider_data_collection": "_provider_data_collection",
-    "openrouter_min_coding_score": "_openrouter_min_coding_score", "fallback_model": "_fallback_model"}
+    "vendorc_min_coding_score": "_vendorc_min_coding_score", "fallback_model": "_fallback_model"}
 
 # /worktree subcommand -> CLICommandsMixin method name (all need a repo root).
 _WORKTREE_SUBCOMMANDS = {
@@ -1826,16 +1826,16 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         _persist_display_choice("display.tui_status_indicator", arg, _t("indicator.label"), _t("indicator.note"))
 
     def _handle_fast_command(self, cmd: str):
-        """Handle /fast — toggle fast mode (OpenAI Priority Processing / Anthropic Fast Mode).
+        """Handle /fast — toggle fast mode (OpenAI Priority Processing / Vendora Fast Mode).
         Session-scoped by default; ``--global`` persists agent.service_tier to config.yaml
         (parity with /model and /reasoning)."""
         if not self._fast_command_available():
             return _cp(f"  {_t('fast.not_supported')}")
         # Determine the branding for the current model
         model = getattr(getattr(self, "agent", None), "model", None) or getattr(self, "model", None)
-        anthropic = _probe("hermes_cli.models", "_is_anthropic_fast_model", None, model)
-        feature_name = _t("fast.feature_generic" if anthropic is None
-                          else "fast.feature_anthropic" if anthropic else "fast.feature_openai")
+        vendora = _probe("hermes_cli.models", "_is_vendora_fast_model", None, model)
+        feature_name = _t("fast.feature_generic" if vendora is None
+                          else "fast.feature_vendora" if vendora else "fast.feature_openai")
         raw = _command_arg(cmd)
         usage = _dim_line(_t("fast.usage"))
         if not raw or raw.lower() == "status":

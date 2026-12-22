@@ -16,7 +16,7 @@ const session = (overrides: Partial<SessionInfo> = {}): SessionInfo => ({
   is_active: false,
   last_active: 1,
   message_count: 26,
-  model: 'google/gemini-3.1-pro',
+  model: 'google/vendord-3.1-pro',
   output_tokens: 0,
   preview: '  Explore\nGmail-like density tiers for session rows.  ',
   source: 'desktop',
@@ -29,7 +29,7 @@ const session = (overrides: Partial<SessionInfo> = {}): SessionInfo => ({
 describe('session row details', () => {
   it('formats deterministic metadata without ambiguous call wording', () => {
     expect(sessionRowDetails(session({ git_branch: 'feature/menu' }), en)).toEqual({
-      metadata: 'feature/menu · gemini-3.1-pro · 26 messages · 8 tool calls',
+      metadata: 'feature/menu · vendord-3.1-pro · 26 messages · 8 tool calls',
       preview: 'Explore Gmail-like density tiers for session rows.'
     })
   })
@@ -66,12 +66,12 @@ describe('session row details', () => {
         }),
         en
       )
-    ).toEqual({ metadata: 'gemini-3.1-pro · 26 messages · 8 tool calls', preview: null })
+    ).toEqual({ metadata: 'vendord-3.1-pro · 26 messages · 8 tool calls', preview: null })
   })
 
   it('omits the preview when it already supplies the displayed title', () => {
     expect(sessionRowDetails(session({ title: null }), en)).toEqual({
-      metadata: 'gemini-3.1-pro · 26 messages · 8 tool calls',
+      metadata: 'vendord-3.1-pro · 26 messages · 8 tool calls',
       preview: null
     })
   })

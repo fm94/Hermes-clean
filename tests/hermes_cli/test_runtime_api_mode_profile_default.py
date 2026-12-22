@@ -15,7 +15,7 @@ def responses_default(monkeypatch):
         def api_mode_for_model(self, model, *, api_key=None):
             if model.startswith("broken"):
                 raise RuntimeError("live catalog unavailable")
-            return "chat_completions" if model.startswith("claude") else None
+            return "chat_completions" if model.startswith("vendorb") else None
 
     providers.list_providers()  # discovery first, so the fake survives it
     providers.register_provider(ResponsesDefault(
@@ -31,7 +31,7 @@ def responses_default(monkeypatch):
 
 @pytest.mark.parametrize(("model", "api_mode"), [
     ("gpt-x", "codex_responses"),        # hook None -> the declared default
-    ("claude-y", "chat_completions"),    # the hook's per-model exception
+    ("vendorb-y", "chat_completions"),    # the hook's per-model exception
     ("broken-z", "codex_responses"),     # a raising hook degrades to the declared default
 ])
 def test_hook_none_keeps_the_profiles_declared_api_mode(responses_default, model, api_mode):

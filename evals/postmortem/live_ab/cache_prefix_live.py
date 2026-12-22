@@ -1,13 +1,13 @@
 """Live A/B for the thinking-strip cache miss (F0). Runs a short real tool loop through AIAgent on
 Fable 5.1 via Nous and prints per-call cache hit ratios from agent.log. ~10 calls, well under $1.
 Arm A = current code. Arm B = HERMES_KEEP_ALL_THINKING=1 monkeypatch of _manage_thinking_signatures
-that passes thinking blocks back unchanged for the Nous/Anthropic route."""
+that passes thinking blocks back unchanged for the Nous/Vendora route."""
 import os, sys, re, tempfile, time, json
 # LIVE: real provider calls (cents). Usage: python cache_prefix_live.py <repo_root> <A|B>
 os.environ.setdefault("HERMES_HOME", os.path.expanduser("~/.hermes"))
 sys.path.insert(0, sys.argv[1])
 arm = sys.argv[2] if len(sys.argv) > 2 else "A"
-import agent.anthropic_message_convert as amc
+import agent.vendora_message_convert as amc
 if arm == "B":
     _orig = amc._manage_thinking_signatures
     def _keep_all(result, base_url, model):
@@ -20,14 +20,14 @@ if arm == "B":
             m.pop("_thinking_signature_invalidated", None)
     amc._manage_thinking_signatures = _keep_all
     # the adapter imports the name at call time via module attribute? verify binding
-    import agent.anthropic_adapter as ad
+    import agent.vendora_adapter as ad
     if hasattr(ad, "_manage_thinking_signatures"):
         ad._manage_thinking_signatures = _keep_all
 from run_agent import AIAgent
 from hermes_cli.runtime_provider import resolve_runtime_provider
-rt = resolve_runtime_provider(requested="nous", target_model="anthropic/claude-fable-5.1")
+rt = resolve_runtime_provider(requested="nous", target_model="vendora/vendorb-fable-5.1")
 sid = f"f0ab_{arm}_{int(time.time())}"
-ag = AIAgent(model="anthropic/claude-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
+ag = AIAgent(model="vendora/vendorb-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
              api_mode=rt.get("api_mode"), session_id=sid, quiet_mode=True,
              enabled_toolsets=["file", "terminal"], platform="cli", max_iterations=12,
              skip_context_files=True, skip_memory=True, reasoning_config={"enabled": True, "effort": "medium"})

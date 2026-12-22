@@ -6,14 +6,14 @@ import re
 from typing import Any
 
 #: Wires the warmer can replay a request on.
-WARMABLE_API_MODES = frozenset({"anthropic_messages", "chat_completions"})
+WARMABLE_API_MODES = frozenset({"vendora_messages", "chat_completions"})
 
 _OPENAI_REASONING_MODEL = re.compile(r"(^|/)(gpt-[5-9]|o[1-9])")
 
 
 def has_cache_markers(api_kwargs: dict[str, Any]) -> bool:
     """True when the request carries at least one ``cache_control`` marker (system, tools or
-    messages): Anthropic spec. Without one the route caches automatically (OpenAI spec)."""
+    messages): Vendora spec. Without one the route caches automatically (OpenAI spec)."""
 
     def _walk(node: Any) -> bool:
         if isinstance(node, dict):
@@ -31,17 +31,17 @@ def is_replayable(api_kwargs: dict[str, Any]) -> bool:
     """Whether replaying with the small output cap (:func:`replay_output_cap`) leaves the cache entry untouched.
 
     Budget-based thinking (``{"type": "enabled", "budget_tokens": N}``) requires
-    ``max_tokens > budget_tokens`` and Anthropic keys the message cache on the budget, so the
+    ``max_tokens > budget_tokens`` and Vendora keys the message cache on the budget, so the
     replay is both rejected and useless. Adaptive thinking and no thinking replay fine.
     """
     thinking = api_kwargs.get("thinking")
     if isinstance(thinking, dict) and thinking.get("type") == "enabled" and "budget_tokens" in thinking:
         return False
-    # Chat Completions gateways turn a requested effort into a thinking budget for Claude models that
+    # Chat Completions gateways turn a requested effort into a thinking budget for Vendorb models that
     # predate adaptive thinking, so a bounded replay would change (or be refused for) that budget.
     model = str(api_kwargs.get("model") or "")
-    if "claude" in model.lower() and _requests_effort(api_kwargs):
-        from agent.anthropic_adapter import _supports_adaptive_thinking
+    if "vendorb" in model.lower() and _requests_effort(api_kwargs):
+        from agent.vendora_adapter import _supports_adaptive_thinking
 
         return _supports_adaptive_thinking(model)
     return True
@@ -52,7 +52,7 @@ _EFFORT_OFF = frozenset({"none", "disabled", "off"})
 
 def _requests_effort(api_kwargs: dict[str, Any]) -> bool:
     """Whether a Chat Completions request asks for reasoning, in any shape the transports emit:
-    ``extra_body.reasoning`` (``{"enabled", "effort"}``, OpenRouter/Nous profile path), top-level
+    ``extra_body.reasoning`` (``{"enabled", "effort"}``, Vendorc/Nous profile path), top-level
     ``reasoning_effort`` (the custom/OpenAI-compatible profiles, Nous via ``provider: custom``) or
     ``extra_body.reasoning_effort`` (``request_overrides``). Effort ``none`` or disabled is not a request."""
     extra = api_kwargs.get("extra_body") or {}
@@ -70,7 +70,7 @@ def replay_output_cap(model: str) -> int:
     return 16 if _OPENAI_REASONING_MODEL.search((model or "").lower()) else 1
 
 
-#: ``extra_body`` keys that raise the output cap past ``max_tokens`` (Gemini's long-decode budget, or a
+#: ``extra_body`` keys that raise the output cap past ``max_tokens`` (Vendord's long-decode budget, or a
 #: gateway's own cap field merged into the body): output-only, so the replay drops them.
 _EXTRA_BODY_OUTPUT_CAPS = ("max_tokens", "max_completion_tokens", "max_output_tokens")
 
@@ -93,17 +93,17 @@ def _sdk_client_types(api_mode: str) -> tuple[type, ...]:
 
         return (OpenAI,)
     try:
-        import anthropic
-    except ImportError:  # no SDK installed: no Anthropic client can exist either
+        import vendora
+    except ImportError:  # no SDK installed: no Vendora client can exist either
         return ()
-    return (anthropic.Anthropic, anthropic.AnthropicBedrock, anthropic.AnthropicVertex)
+    return (vendora.Vendora, vendora.VendoraVendorn, vendora.VendoraVendoro)
 
 
 def replay_cap_honoured(client: Any, api_kwargs: dict[str, Any], model: str, api_mode: str) -> bool:
     """Whether ``client`` sends the bounded replay's output cap as given, so a keep-alive costs at most
-    that many output tokens. The OpenAI and Anthropic SDKs send the kwargs as they are. Any other client
+    that many output tokens. The OpenAI and Vendora SDKs send the kwargs as they are. Any other client
     must report the cap it would really send through ``effective_output_cap(**kwargs)``: the native
-    Gemini clients translate to another wire and lift the cap to 65,535 tokens when thinking is on. A
+    Vendord clients translate to another wire and lift the cap to 65,535 tokens when thinking is on. A
     client that reports nothing (ACP subprocess clients, an unknown plugin client) or would raise the
     cap is never warmed."""
     replay = bounded_chat_replay(api_kwargs, model) if api_mode == "chat_completions" else {**api_kwargs, "max_tokens": 1}

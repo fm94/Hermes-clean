@@ -60,9 +60,9 @@ def _run_ai_gateway_flow(monkeypatch) -> None:
 
     monkeypatch.setenv("AI_GATEWAY_API_KEY", "vck-GATEWAY-MARKER")
     monkeypatch.setattr(mps, "_prompt_api_key", lambda *a, **k: ("vck-GATEWAY-MARKER", False))
-    monkeypatch.setattr(models, "ai_gateway_model_ids", lambda *a, **k: ["anthropic/claude-sonnet-4.5"])
+    monkeypatch.setattr(models, "ai_gateway_model_ids", lambda *a, **k: ["vendora/vendorb-sonnet-4.5"])
     monkeypatch.setattr(pricing, "get_pricing_for_provider", lambda *a, **k: {})
-    monkeypatch.setattr(auth, "_prompt_model_selection", lambda *a, **k: "anthropic/claude-sonnet-4.5")
+    monkeypatch.setattr(auth, "_prompt_model_selection", lambda *a, **k: "vendora/vendorb-sonnet-4.5")
     flows._model_flow_ai_gateway({}, "a-model")
 
 

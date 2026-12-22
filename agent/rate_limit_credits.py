@@ -68,8 +68,8 @@ class RateLimitCreditsMixin:
         except Exception:
             pass  # Never let header parsing break the agent loop
 
-    def _capture_anthropic_response_headers(self, http_response: Any) -> None:
-        """Capture rate-limit + credits state from Anthropic Messages response headers (the SDK's
+    def _capture_vendora_response_headers(self, http_response: Any) -> None:
+        """Capture rate-limit + credits state from Vendora Messages response headers (the SDK's
         aggregated ``Message`` drops them). Fail-open."""
         self._capture_rate_limits(http_response)
         self._capture_credits(http_response)
@@ -249,19 +249,19 @@ class RateLimitCreditsMixin:
             return None
         return self._credits_session_start_micros - self._credits_state.remaining_micros
 
-    def _check_openrouter_cache_status(self, http_response: Any) -> None:
-        """Log X-OpenRouter-Cache-Status; HITs count in ``_or_cache_hits``. Never raises."""
+    def _check_vendorc_cache_status(self, http_response: Any) -> None:
+        """Log X-Vendorc-Cache-Status; HITs count in ``_or_cache_hits``. Never raises."""
         headers = _response_headers(http_response)
         if not headers:
             return
         try:
-            status = headers.get("x-openrouter-cache-status")
+            status = headers.get("x-vendorc-cache-status")
             if not status:
                 return
             if status.upper() == "HIT":
                 self._or_cache_hits += 1
-                logger.info("OpenRouter response cache HIT (total: %d)", self._or_cache_hits)
+                logger.info("Vendorc response cache HIT (total: %d)", self._or_cache_hits)
             else:
-                logger.debug("OpenRouter response cache %s", status.upper())
+                logger.debug("Vendorc response cache %s", status.upper())
         except Exception:
             pass  # Never let header parsing break the agent loop

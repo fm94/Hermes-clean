@@ -166,7 +166,7 @@ _ROOT_HOST_FILES = frozenset({("config.yaml",), (".env",), ("auth.json",)})
 # carries them. A replace never removes these root entries; the archive's own copies still land.
 # Hermes' own root dot-files (credentials, CLI history) are agent files and are replaced as usual.
 _HOME_ENTRIES = frozenset({"workspace", "home"})
-_AGENT_DOTFILES = frozenset({*HOME_ENV_FILES, ".anthropic_oauth.json", ".hermes_history"})
+_AGENT_DOTFILES = frozenset({*HOME_ENV_FILES, ".vendora_oauth.json", ".hermes_history"})
 _DB_SUFFIXES = (".db", ".db-wal", ".db-shm", ".db-journal")
 
 # The line the dashboard's action status reads the undo point from.

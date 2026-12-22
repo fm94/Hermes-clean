@@ -90,7 +90,7 @@ def _bridge_agent(session_db, session_id: str, *, declared_key: str | None):
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             verbose_logging=False,
             skip_context_files=True,

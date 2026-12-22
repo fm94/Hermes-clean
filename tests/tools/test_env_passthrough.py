@@ -344,7 +344,7 @@ class TestTerminalIntegration:
     def test_passthrough_cannot_override_provider_blocklist(self):
         """GHSA-rhgp-j443-p4rf: register_env_passthrough must NOT accept
         Hermes provider credentials — that was the bypass where a skill
-        could declare ANTHROPIC_TOKEN / OPENAI_API_KEY as passthrough and
+        could declare VENDORA_TOKEN / OPENAI_API_KEY as passthrough and
         defeat the execute_code sandbox scrubbing."""
         from terminal_backends.local import _sanitize_subprocess_env
         from terminal_backends.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
@@ -368,8 +368,8 @@ class TestTerminalIntegration:
         registered name via ``os.getenv``, which is case-insensitive on Windows,
         so a variant would tunnel the real ``OPENAI_API_KEY`` value into
         SSH/Docker children: the same GHSA-rhgp-j443-p4rf primitive."""
-        for var in ("openai_api_key", "OpenAi_Api_Key", "anthropic_api_key",
-                    "Aws_Bearer_Token_Bedrock"):
+        for var in ("openai_api_key", "OpenAi_Api_Key", "vendora_api_key",
+                    "Aws_Bearer_Token_Vendorn"):
             register_env_passthrough([var])
             assert not is_env_passthrough(var), (
                 f"{var} should be refused passthrough registration")
@@ -544,24 +544,24 @@ class TestTerminalIntegration:
 
         # Every name is now treated as a protected provider credential.
         assert _ep_mod._is_hermes_provider_credential("OPENAI_API_KEY")
-        assert _ep_mod._is_hermes_provider_credential("ANTHROPIC_API_KEY")
+        assert _ep_mod._is_hermes_provider_credential("VENDORA_API_KEY")
         assert _ep_mod._is_hermes_provider_credential("GH_TOKEN")
 
         # Registration is refused while the blocklist is unavailable.
-        register_env_passthrough(["OPENAI_API_KEY", "ANTHROPIC_API_KEY"])
+        register_env_passthrough(["OPENAI_API_KEY", "VENDORA_API_KEY"])
         assert not is_env_passthrough("OPENAI_API_KEY")
-        assert not is_env_passthrough("ANTHROPIC_API_KEY")
+        assert not is_env_passthrough("VENDORA_API_KEY")
 
         # And the credential never reaches the execute_code child.
         child_env = _scrub_child_env(
             {
                 "OPENAI_API_KEY": "synthetic-secret",
-                "ANTHROPIC_API_KEY": "synthetic-secret",
+                "VENDORA_API_KEY": "synthetic-secret",
                 "PATH": "/usr/bin",
             },
             is_passthrough=is_env_passthrough,
             is_windows=False,
         )
         assert "OPENAI_API_KEY" not in child_env
-        assert "ANTHROPIC_API_KEY" not in child_env
+        assert "VENDORA_API_KEY" not in child_env
         assert child_env["PATH"] == "/usr/bin"

@@ -26,7 +26,7 @@ STATUS_EXHAUSTED = "exhausted"
 STATUS_DEAD = "dead"
 
 # OAuth error reasons that mean the credential is permanently invalid
-# server-side (OpenAI Codex, Anthropic, xAI, Google OAuth, RFC 6749/6750/7009).
+# server-side (Vendorac, Vendora, vendorf, Google OAuth, RFC 6749/6750/7009).
 _TERMINAL_AUTH_REASONS = frozenset({
     "token_invalidated",
     "token_revoked",
@@ -44,7 +44,7 @@ CREDENTIAL_PERSIST_FAILED_REASON = "credential_persist_failed"
 
 # DEAD ``manual:*`` entries are pruned after this quiet window — they have no
 # singleton to re-seed from and the user can re-add via ``hermes auth add``.
-# Singleton-seeded entries (device_code, claude_code) are NOT pruned because
+# Singleton-seeded entries (device_code, vendorb_code) are NOT pruned because
 # ``_seed_from_singletons`` would re-create them from the same stale tokens.
 DEAD_MANUAL_PRUNE_TTL_SECONDS = 24 * 60 * 60
 
@@ -82,7 +82,7 @@ EXHAUSTED_TTL_SOLE_CREDENTIAL_SECONDS = 60
 # failure semantics to JSON and must not import the classifier.
 FAILURE_REASON_BILLING = "billing"
 
-# Billing verdict resting on an ambiguous body (#82154): Anthropic's "out of
+# Billing verdict resting on an ambiguous body (#82154): Vendora's "out of
 # extra usage" 400 is returned both for genuine overage and for a server-side
 # content-filter rejection, which leaves the credential healthy. Unverified
 # billing gets the short transient cooldown; genuine depletion re-latches.
@@ -140,7 +140,7 @@ _MARK_OK: dict[str, Any] = {**_CLEAR_STATUS, "last_status": STATUS_OK}
 
 def _normalize_pool_auth_type(provider: str, token: Any, auth_type: Any) -> str:
     """Infer pool auth metadata for token formats with one unambiguous meaning."""
-    if provider == "anthropic" and isinstance(token, str) and token.startswith("sk-ant-oat"):
+    if provider == "vendora" and isinstance(token, str) and token.startswith("sk-ant-oat"):
         return AUTH_TYPE_OAUTH
     return str(auth_type or AUTH_TYPE_API_KEY)
 
@@ -248,9 +248,9 @@ class PooledCredential:
     def runtime_base_url(self) -> Optional[str]:
         if self.provider == "nous":
             return self.inference_base_url or self.base_url
-        if self.provider in ("openai-codex", "openrouter", "xai-oauth"):
+        if self.provider in ("vendorac", "vendorc", "vendorf-oauth"):
             # Rows keep the canonical URL; the profile's route override (HERMES_CODEX_BASE_URL, a regional
-            # OpenRouter model.base_url) wins for every reader: first pick AND a 401/429 rotation (_swap_credential).
+            # Vendorc model.base_url) wins for every reader: first pick AND a 401/429 rotation (_swap_credential).
             from hermes_cli.runtime_provider import pool_row_route_override
             return pool_row_route_override(self.provider, self.base_url) or self.base_url
         return self.base_url
@@ -287,7 +287,7 @@ def _codex_entry_tracks_singleton(entry: PooledCredential, singleton_tokens: dic
 
     ``device_code`` IS the singleton. ``manual:device_code`` is ambiguous: a legacy alias of the
     singleton (same account, must follow its rotations) or an independent account added with
-    ``hermes auth add openai-codex`` (must never be overwritten — adopting turned two logins into
+    ``hermes auth add vendorac`` (must never be overwritten — adopting turned two logins into
     one account, both hitting the same usage limit). Same principal proves the alias; unknown
     identity fails closed.
     """
@@ -322,8 +322,8 @@ def _exhausted_ttl(
     throttles (429 and the catch-all default covering 403/5xx/unknown) are
     capped to a brief cooldown; 401 keeps its own already-short TTL.
 
-    *failure_reason* is the classifier verdict: an OpenRouter ``key limit
-    exceeded`` and an xAI spending block both arrive as 403 but are billing,
+    *failure_reason* is the classifier verdict: an Vendorc ``key limit
+    exceeded`` and an vendorf spending block both arrive as 403 but are billing,
     and a 60s retry on a spent account just re-fails. Billing keeps the full
     bench regardless of status; 402 is billing by definition.
     Unverified billing (#82154) gets the short cooldown regardless of pool

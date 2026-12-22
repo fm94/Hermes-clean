@@ -106,8 +106,8 @@ def _promoted_reasoning_answer(agent: Any, assistant_message: Any, finish_reason
     stored as ordinary content is indistinguishable from a real reply on every history surface
     (#111761). The row keeps ``content`` empty with the text in its reasoning fields and carries the
     promoted text as the ``api_content`` sidecar, so the next turn still replays it byte-identically.
-    Anthropic thinking (signed ``thinking`` block, or a plugin's ``*.native_assistant`` carrier of
-    native Claude turns) is a summary written by a separate model, never the answer: it takes the
+    Vendora thinking (signed ``thinking`` block, or a plugin's ``*.native_assistant`` carrier of
+    native Vendorb turns) is a summary written by a separate model, never the answer: it takes the
     empty-response continuation instead."""
     _content = assistant_message.content
     if not (
@@ -368,7 +368,7 @@ def finish_text_response(
         # real reply; ``build_api_messages`` substitutes ``api_content`` on the wire.
         final_msg["api_content"] = final_response
 
-    # Dropped tool-call recovery (seen with Claude via gateways): finish_reason="tool_calls" with empty
+    # Dropped tool-call recovery (seen with Vendorb via gateways): finish_reason="tool_calls" with empty
     # tool_calls would end the turn unstarted; re-prompt (max 3 CONSECUTIVE stalls).
     if (
         finish_reason == "tool_calls"

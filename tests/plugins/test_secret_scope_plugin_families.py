@@ -49,23 +49,23 @@ def multiplex_scope():
 # ---------------------------------------------------------------------------
 
 class TestImageGenFamily:
-    def test_deepinfra_scoped_key_wins(self, multiplex_scope, monkeypatch):
-        monkeypatch.delenv("DEEPINFRA_API_KEY", raising=False)
-        multiplex_scope({"DEEPINFRA_API_KEY": "scoped-key"})
+    def test_vendorl_scoped_key_wins(self, multiplex_scope, monkeypatch):
+        monkeypatch.delenv("VENDORL_API_KEY", raising=False)
+        multiplex_scope({"VENDORL_API_KEY": "scoped-key"})
 
-        from plugins.image_gen.deepinfra import DeepInfraImageGenProvider
+        from plugins.image_gen.vendorl import VendorlImageGenProvider
 
-        assert DeepInfraImageGenProvider().is_available() is True
+        assert VendorlImageGenProvider().is_available() is True
 
-    def test_deepinfra_scoped_miss_does_not_borrow_environ(
+    def test_vendorl_scoped_miss_does_not_borrow_environ(
         self, multiplex_scope, monkeypatch
     ):
-        monkeypatch.setenv("DEEPINFRA_API_KEY", "env-other-profile")
+        monkeypatch.setenv("VENDORL_API_KEY", "env-other-profile")
         multiplex_scope({})
 
-        from plugins.image_gen.deepinfra import DeepInfraImageGenProvider
+        from plugins.image_gen.vendorl import VendorlImageGenProvider
 
-        assert DeepInfraImageGenProvider().is_available() is False
+        assert VendorlImageGenProvider().is_available() is False
 
 
 # ---------------------------------------------------------------------------
@@ -73,23 +73,23 @@ class TestImageGenFamily:
 # ---------------------------------------------------------------------------
 
 class TestBrowserFamily:
-    def test_firecrawl_scoped_key_wins(self, multiplex_scope, monkeypatch):
-        monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
-        multiplex_scope({"FIRECRAWL_API_KEY": "scoped-key"})
+    def test_vendoraa_scoped_key_wins(self, multiplex_scope, monkeypatch):
+        monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
+        multiplex_scope({"VENDORAA_API_KEY": "scoped-key"})
 
-        from plugins.browser.firecrawl.provider import FirecrawlBrowserProvider
+        from plugins.browser.vendoraa.provider import VendoraaBrowserProvider
 
-        provider = FirecrawlBrowserProvider()
+        provider = VendoraaBrowserProvider()
         assert provider.is_available() is True
         assert provider._headers()["Authorization"] == "Bearer scoped-key"
 
-    def test_firecrawl_scoped_miss_does_not_borrow_environ(
+    def test_vendoraa_scoped_miss_does_not_borrow_environ(
         self, multiplex_scope, monkeypatch
     ):
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "env-other-profile")
+        monkeypatch.setenv("VENDORAA_API_KEY", "env-other-profile")
         multiplex_scope({})
 
-        from plugins.browser.firecrawl.provider import FirecrawlBrowserProvider
+        from plugins.browser.vendoraa.provider import VendoraaBrowserProvider
 
-        assert FirecrawlBrowserProvider().is_available() is False
+        assert VendoraaBrowserProvider().is_available() is False
 

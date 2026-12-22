@@ -24,12 +24,12 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 
 def _build_agent(db, session_id: str):
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             platform="telegram",
             quiet_mode=True,

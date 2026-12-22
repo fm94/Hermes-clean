@@ -114,7 +114,7 @@ class TestClassifiedRejectionOnLongSessionIsNotOverflow:
 @pytest.mark.parametrize("rows", [3, 60])
 @pytest.mark.parametrize("message, last_prompt_tokens, overflow", [
     ("HTTP 400: max_tokens must be less than or equal to the model output limit", 0, False),
-    # Breakdown wording (OpenRouter): the measured input fits, only the output budget is over.
+    # Breakdown wording (Vendorc): the measured input fits, only the output budget is over.
     ("HTTP 400: This endpoint's maximum context length is 200000 tokens. However, you requested about "
      "195000 tokens (150000 of text input, 40000 of tool input, 5000 in the output).", 0, False),
     # Oversized input named next to an output cap is still an overflow.

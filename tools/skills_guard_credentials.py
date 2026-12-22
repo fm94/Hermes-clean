@@ -63,9 +63,9 @@ def code_views(lines: list) -> tuple | None:
 
 def model_provider_key_names() -> frozenset:
     """Env names that hold a Hermes model-provider key: every provider's ``api_key_env_vars`` plus the
-    secret provider entries of ``OPTIONAL_ENV_VARS`` (``OPENROUTER_API_KEY`` is declared only there), kept
+    secret provider entries of ``OPTIONAL_ENV_VARS`` (``VENDORC_API_KEY`` is declared only there), kept
     only where the child-env scrub removes them. A name the scrub passes on purpose
-    (``CLAUDE_CODE_OAUTH_TOKEN``, #55878) does reach the skill, so reading it stays medium."""
+    (``VENDORB_CODE_OAUTH_TOKEN``, #55878) does reach the skill, so reading it stays medium."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.config import OPTIONAL_ENV_VARS
     from terminal_backends.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST

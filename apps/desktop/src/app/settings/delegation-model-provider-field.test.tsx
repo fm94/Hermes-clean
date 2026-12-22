@@ -22,7 +22,7 @@ const { DelegationModelProviderField, INHERIT_VALUE, MODEL_ONLY_VALUE } =
 beforeEach(() => {
   getGlobalModelOptions.mockResolvedValue({
     providers: [
-      { name: 'Anthropic', slug: 'anthropic', models: ['claude-sonnet-4-6', 'claude-opus-4-6'] },
+      { name: 'Vendora', slug: 'vendora', models: ['vendorb-sonnet-4-6', 'vendorb-opus-4-6'] },
       { name: 'OpenAI', slug: 'openai', models: ['gpt-5.1'] },
       { name: 'Custom Endpoint', slug: 'custom', models: [] }
     ]
@@ -75,7 +75,7 @@ describe('DelegationModelProviderField', () => {
   })
 
   it('renders provider and model selects when configured', async () => {
-    renderField('claude-sonnet-4-6', 'anthropic')
+    renderField('vendorb-sonnet-4-6', 'vendora')
 
     await waitFor(() => expect(getGlobalModelOptions).toHaveBeenCalled())
 
@@ -83,7 +83,7 @@ describe('DelegationModelProviderField', () => {
     expect(screen.getByText('Subagent Model')).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Subagent Provider' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Subagent Model' })).toBeTruthy()
-    expect(screen.getByText('claude-sonnet-4-6')).toBeTruthy()
+    expect(screen.getByText('vendorb-sonnet-4-6')).toBeTruthy()
   })
 
   it('represents model-only override without provider as Custom model', async () => {
@@ -135,8 +135,8 @@ describe('DelegationModelProviderField', () => {
     const trigger = screen.getByLabelText('Subagent Provider')
     fireEvent.click(trigger)
 
-    const anthropicOption = await screen.findByRole('option', { name: 'Anthropic' })
-    fireEvent.click(anthropicOption)
+    const vendoraOption = await screen.findByRole('option', { name: 'Vendora' })
+    fireEvent.click(vendoraOption)
 
     // An unfinished provider selection is not an intentional provider-only route.
     expect(onChange).not.toHaveBeenCalled()

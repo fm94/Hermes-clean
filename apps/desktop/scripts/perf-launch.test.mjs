@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { wslgLaunchArgs } from '../electron/wslg-launch.ts'
 import { startIsolatedInstance } from './perf/lib/launch.mjs'
 
-const launch = vi.hoisted(() => ({ spawns: [], nvidia: false }))
+const launch = vi.hoisted(() => ({ spawns: [], vendorq: false }))
 vi.mock('node:module', () => ({ createRequire: () => () => 'fake-electron' }))
 vi.mock('node:child_process', () => ({
   spawn: (file, args, options) => {
@@ -25,9 +25,9 @@ vi.mock('node:fs', async importOriginal => {
   return {
     ...actual,
     readFileSync: (file, ...args) => {
-      if (file !== '/proc/driver/nvidia/version') return actual.readFileSync(file, ...args)
-      if (launch.nvidia) return 'NVRM version: NVIDIA UNIX Kernel Module 615.0'
-      throw Object.assign(new Error('No NVIDIA driver'), { code: 'ENOENT' })
+      if (file !== '/proc/driver/vendorq/version') return actual.readFileSync(file, ...args)
+      if (launch.vendorq) return 'NVRM version: VENDORQ UNIX Kernel Module 615.0'
+      throw Object.assign(new Error('No VENDORQ driver'), { code: 'ENOENT' })
     }
   }
 })
@@ -43,13 +43,13 @@ const wayland = { XDG_SESSION_TYPE: 'wayland', WAYLAND_DISPLAY: 'wayland-0', DIS
 describe.skipIf(process.platform !== 'linux')('perf first-spawn display selection', () => {
   it.each([
     ['native Wayland', wayland, false, '', 'wayland'],
-    ['proprietary NVIDIA', wayland, true, '', 'x11'],
+    ['proprietary VENDORQ', wayland, true, '', 'x11'],
     ['X11 environment hint', { ...wayland, ELECTRON_OZONE_PLATFORM_HINT: 'x11' }, false, '', 'x11'],
     ['configured X11', wayland, false, 'desktop:\n  electron_flags: [--ozone-platform=x11]\n', 'x11'],
     ['forwarded X11', { ...wayland, DISPLAY: 'localhost:10.0' }, false, '', null],
     ['local X11', { DISPLAY: ':0' }, false, '', null]
-  ])('honors %s without a CDP-port relaunch', async (_label, env, nvidia, config, ozone) => {
-    launch.nvidia = nvidia
+  ])('honors %s without a CDP-port relaunch', async (_label, env, vendorq, config, ozone) => {
+    launch.vendorq = vendorq
     launch.spawns.length = 0
     for (const key of [
       ...Object.keys(wayland),
@@ -74,7 +74,7 @@ describe.skipIf(process.platform !== 'linux')('perf first-spawn display selectio
         ozone ? [`--ozone-platform=${ozone}`] : []
       )
       // Desktop's entrypoint must not need a second process holding the same port.
-      expect(wslgLaunchArgs(args, childEnv, process.platform, [], nvidia)).toBeNull()
+      expect(wslgLaunchArgs(args, childEnv, process.platform, [], vendorq)).toBeNull()
     } finally {
       instance?.teardown()
       rmSync(home, { recursive: true, force: true })

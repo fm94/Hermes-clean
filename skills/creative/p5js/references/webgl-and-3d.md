@@ -243,7 +243,7 @@ let geo = new p5.Geometry(detailX, detailY, function() {
 
 ## GLSL Shaders
 
-### createShader (Vertex + Fragment)
+### createShader (Vendoro + Fragment)
 
 ```javascript
 let myShader;

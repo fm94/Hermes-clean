@@ -211,7 +211,7 @@ class TestCreateSession:
         first-run "No LLM provider configured" text; the operator must get the swallowed cause
         instead. The fallback still stands when the bare build succeeds."""
         def _no_creds(**_kw):
-            raise RuntimeError("No Codex credentials stored. Run `hermes auth add openai-codex`")
+            raise RuntimeError("No Codex credentials stored. Run `hermes auth add vendorac`")
 
         class BareFails:
             def __init__(self, **kwargs):
@@ -221,7 +221,7 @@ class TestCreateSession:
             def __init__(self, **kwargs):
                 self.kwargs = kwargs
 
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "vendorac"}})
         monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _no_creds)
         monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
@@ -229,7 +229,7 @@ class TestCreateSession:
 
         monkeypatch.setattr("run_agent.AIAgent", BareFails)
         with pytest.raises(RuntimeError, match="No Codex credentials stored") as exc:
-            manager._make_agent(session_id="rebuilt", cwd=".", requested_provider="openai-codex")
+            manager._make_agent(session_id="rebuilt", cwd=".", requested_provider="vendorac")
         assert "No LLM provider configured" in str(exc.value.__cause__)
 
         monkeypatch.setattr("run_agent.AIAgent", BareWorks)
@@ -247,9 +247,9 @@ class TestCreateSession:
                 seen.append(kwargs)
 
         monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "vendorac"}})
         monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {
-            "provider": "openai-codex", "api_mode": "codex_app_server", "api_key": "test-key", "credential_pool": sentinel_pool,
+            "provider": "vendorac", "api_mode": "codex_app_server", "api_key": "test-key", "credential_pool": sentinel_pool,
         })
         monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
@@ -403,8 +403,8 @@ class TestPersistence:
         """The FIRST row written for an ACP session carries provider/base_url/api_mode,
         so a restart before any later save restores the same route (#9812)."""
         agent = SimpleNamespace(
-            model="test-model", provider="anthropic",
-            base_url="https://anthropic.example/v1", api_mode="anthropic_messages",
+            model="test-model", provider="vendora",
+            base_url="https://vendora.example/v1", api_mode="vendora_messages",
         )
         db = storage_handle(tmp_path)
         manager = SessionManager(agent_factory=lambda: agent, db=db)
@@ -413,8 +413,8 @@ class TestPersistence:
         manager.save_session(state.session_id)
 
         mc = json.loads(session_row(db, state.session_id)["model_config"])
-        assert mc == {"cwd": "/work", "provider": "anthropic",
-                      "base_url": "https://anthropic.example/v1", "api_mode": "anthropic_messages"}
+        assert mc == {"cwd": "/work", "provider": "vendora",
+                      "base_url": "https://vendora.example/v1", "api_mode": "vendora_messages"}
 
 
 
@@ -568,9 +568,9 @@ class TestPersistence:
 
         def fake_resolve_runtime_provider(requested=None, **kwargs):
             return {
-                "provider": "openrouter",
+                "provider": "vendorc",
                 "api_mode": "chat_completions",
-                "base_url": "https://openrouter.example/v1",
+                "base_url": "https://vendorc.example/v1",
                 "api_key": "test-key",
                 "command": None,
                 "args": [],
@@ -580,7 +580,7 @@ class TestPersistence:
             return SimpleNamespace(model=kwargs.get("model"), _print_fn=None)
 
         monkeypatch.setattr("hermes_cli.config.load_config", lambda: {
-            "model": {"provider": "openrouter", "default": "test-model"}
+            "model": {"provider": "vendorc", "default": "test-model"}
         })
         monkeypatch.setattr(
             "hermes_cli.runtime_provider.resolve_runtime_provider",

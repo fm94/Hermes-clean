@@ -512,7 +512,7 @@ function sampleCloudRing(steps: number): FacePoint[] {
   return pts
 }
 
-/** Outline of a face in a 40x40 box. Same family as Grok Bot
+/** Outline of a face in a 40x40 box. Same family as Vendore Bot
  *  (blob / squircle / pebble / \u2026) but sampled from formulas, not
  *  a dumped point cloud. */
 function sampleFaceRing(shape: null | string | undefined, steps = 52): FacePoint[] {

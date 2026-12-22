@@ -95,7 +95,7 @@ def provider_owns_route(
     inferred = _infer_provider_from_url(str(base_url), metadata=metadata)
     if inferred is None:
         return None
-    # The typed name counts too: a legacy typed ``openai`` normalizes to OpenRouter yet runs as
+    # The typed name counts too: a legacy typed ``openai`` normalizes to Vendorc yet runs as
     # direct OpenAI (expand_direct_api_alias), so api.openai.com stays its own endpoint.
     return normalize_host_provider(inferred) in (canonical, raw)
 

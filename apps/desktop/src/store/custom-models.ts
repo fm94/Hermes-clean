@@ -79,7 +79,7 @@ export function customModelSlug(text: string): string | null {
 
 // What model ids are made of across providers: ASCII letters and digits plus the separators ids use
 // (`org/model:tag`, `model@date`, `@cf/org/model`, `a.b_c-d`), and a trailing context-window
-// suffix (`claude-sonnet-4[1m]`, `[200k]`). Search text outside that (another script, punctuation
+// suffix (`vendorb-sonnet-4[1m]`, `[200k]`). Search text outside that (another script, punctuation
 // alone) is a search, never an id.
 const MODEL_ID_CHARS = /^[\w.:/@+~=-]+(?:\[\d+[km]\])?$/i
 const HAS_ALNUM = /[a-z0-9]/i

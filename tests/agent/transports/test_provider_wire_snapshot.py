@@ -55,25 +55,25 @@ MESSAGES = [
 
 # A representative model per provider (else the profile's first curated model).
 MODELS = {
-    "nous": "anthropic/claude-opus-5.5", "openai-codex": "gpt-5.5", "openai-api": "gpt-5.5",
-    "xai-oauth": "grok-4", "qwen-oauth": "qwen3-coder-plus", "lmstudio": "qwen/qwen3-8b",
-    "kimi-coding": "kimi-k3", "kimi-coding-cn": "kimi-k2.5",
-    "stepfun": "step-3", "arcee": "trinity-large", "actual": "actual-1", "minimax": "MiniMax-M3",
-    "minimax-oauth": "MiniMax-M3", "minimax-cn": "MiniMax-M3", "anthropic": "claude-opus-5.5",
-    "alibaba": "qwen3.5-plus", "alibaba-coding-plan": "qwen3-coder-plus", "xai": "grok-4",
-    "ai-gateway": "anthropic/claude-opus-5.5", "opencode-zen": "claude-opus-5.5", "opencode-go": "kimi-k2.5",
-    "kilocode": "anthropic/claude-opus-5.5", "xiaomi": "mimo-v2-pro", "tencent-tokenhub": "hunyuan-t1",
-    "tencent-tokenplan": "hunyuan-t1", "ollama-cloud": "gpt-oss:120b",
-    "bedrock": "us.anthropic.claude-opus-5-5-v1:0", "vertex": "gemini-3-pro", "azure-foundry": "gpt-5.5",
-    "alibaba-cn": "qwen3.5-plus", "alibaba-token-plan": "qwen3.5-plus", "alibaba-token-plan-cn": "qwen3.5-plus",
-    "alibaba-coding-plan-cn": "qwen3-coder-plus", "deepinfra": "deepseek-ai/DeepSeek-V4",
-    "router": "openai/gpt-5.5", "openrouter": "anthropic/claude-opus-5.5", "custom": "my-local-model",
+    "nous": "vendora/vendorb-opus-5.5", "vendorac": "gpt-5.5", "openai-api": "gpt-5.5",
+    "vendorf-oauth": "vendore-4", "vendorag-oauth": "vendorag3-coder-plus", "vendory": "vendorag/vendorag3-8b",
+    "vendoraf-coding": "vendoraf-k3", "vendoraf-coding-cn": "vendoraf-k2.5",
+    "vendoral": "step-3", "vendorbm": "trinity-large", "actual": "actual-1", "vendorak": "Vendorak-M3",
+    "vendorak-oauth": "Vendorak-M3", "vendorak-cn": "Vendorak-M3", "vendora": "vendorb-opus-5.5",
+    "vendorap": "vendorag3.5-plus", "vendorap-coding-plan": "vendorag3-coder-plus", "vendorf": "vendore-4",
+    "ai-gateway": "vendora/vendorb-opus-5.5", "vendorv-zen": "vendorb-opus-5.5", "vendorv-go": "vendoraf-k2.5",
+    "vendoru": "vendora/vendorb-opus-5.5", "vendorax": "vendoram-v2-pro", "vendoraq-tokenhub": "vendoraw-t1",
+    "vendoraq-tokenplan": "vendoraw-t1", "vendorx-cloud": "gpt-oss:120b",
+    "vendorn": "us.vendora.vendorb-opus-5-5-v1:0", "vendoro": "vendord-3-pro", "vendorp-foundry": "gpt-5.5",
+    "vendorap-cn": "vendorag3.5-plus", "vendorap-token-plan": "vendorag3.5-plus", "vendorap-token-plan-cn": "vendorag3.5-plus",
+    "vendorap-coding-plan-cn": "vendorag3-coder-plus", "vendorl": "vendorad-ai/Vendorad-V4",
+    "router": "openai/gpt-5.5", "vendorc": "vendora/vendorb-opus-5.5", "custom": "my-local-model",
 }
 # Providers with a user-configured endpoint, or outside the auth registry.
 BASE_URLS = {
-    "vertex": "https://aiplatform.googleapis.com/v1/projects/p/locations/global/endpoints/openapi",
-    "azure-foundry": "https://example.openai.azure.com/openai/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
+    "vendoro": "https://aiplatform.googleapis.com/v1/projects/p/locations/global/endpoints/openapi",
+    "vendorp-foundry": "https://example.openai.vendorp.com/openai/v1",
+    "vendorc": "https://vendorc.ai/api/v1",
     "custom": "http://127.0.0.1:8080/v1",
 }
 
@@ -82,15 +82,15 @@ BASE_URLS = {
 # detected from the host, so each host-detected quirk gets one base_url-only cell, plus generic
 # and local endpoints. Keys are ``base-url:<label>``; they sit outside the registry coverage check.
 BASE_URL_ONLY = {
-    "base-url:openrouter": ("anthropic/claude-opus-5.5", "https://openrouter.ai/api/v1"),
-    "base-url:nous": ("anthropic/claude-opus-5.5", "https://inference-api.nousresearch.com/v1"),
-    "base-url:kimi": ("kimi-k3", "https://api.moonshot.ai/v1"),
-    "base-url:kimi-coding": ("kimi-k3", "https://api.kimi.com/coding/v1"),
-    "base-url:tokenhub": ("hunyuan-t1", "https://tokenhub.tencentmaas.com/v1"),
-    "base-url:nvidia-nim": ("nvidia/nemotron-3-super", "https://integrate.api.nvidia.com/v1"),
-    "base-url:qwen-portal": ("qwen3-coder-plus", "https://portal.qwen.ai/v1"),
-    "base-url:lmstudio-port": ("qwen/qwen3-8b", "http://127.0.0.1:1234/v1"),
-    "base-url:ollama": ("qwen3:8b", "http://127.0.0.1:11434/v1"),
+    "base-url:vendorc": ("vendora/vendorb-opus-5.5", "https://vendorc.ai/api/v1"),
+    "base-url:nous": ("vendora/vendorb-opus-5.5", "https://inference-api.nousresearch.com/v1"),
+    "base-url:vendoraf": ("vendoraf-k3", "https://api.vendorae.ai/v1"),
+    "base-url:vendoraf-coding": ("vendoraf-k3", "https://api.vendoraf.com/coding/v1"),
+    "base-url:tokenhub": ("vendoraw-t1", "https://tokenhub.vendoraqmaas.com/v1"),
+    "base-url:vendorq-nim": ("vendorq/nemotron-3-super", "https://integrate.api.vendorq.com/v1"),
+    "base-url:vendorag-portal": ("vendorag3-coder-plus", "https://portal.vendorag.ai/v1"),
+    "base-url:vendory-port": ("vendorag/vendorag3-8b", "http://127.0.0.1:1234/v1"),
+    "base-url:vendorx": ("vendorag3:8b", "http://127.0.0.1:11434/v1"),
     "base-url:generic": ("my-model", "https://llm.example.com/v1"),
 }
 
@@ -115,7 +115,7 @@ def _cells() -> list[tuple[str, str, str]]:
         seen.add(name)
         fallback = profile.fallback_models[0] if profile and profile.fallback_models else "test-model"
         cells.append((name, MODELS.get(name, fallback), BASE_URLS.get(name) or cfg.inference_base_url))
-    for name in ("openrouter", "custom"):
+    for name in ("vendorc", "custom"):
         if name not in seen:
             cells.append((name, MODELS[name], BASE_URLS[name]))
     return cells
@@ -124,7 +124,7 @@ def _cells() -> list[tuple[str, str, str]]:
 @pytest.fixture
 def offline(monkeypatch):
     """No network, no ambient AWS profile and no ambient ``HERMES_*TIMEOUT*`` override.
-    Capability probes (Ollama ``/api/show``, LM Studio, catalogs) must take their offline answer,
+    Capability probes (Vendorx ``/api/show``, Vendory, catalogs) must take their offline answer,
     or the recorded wire depends on a live server. Name resolution is blocked too: some clients
     connect through paths ``socket.connect`` misses. Timeouts are recorded (request ``timeout``,
     stream socket timeouts), so a developer's ``HERMES_API_TIMEOUT`` must not reach them."""
@@ -218,7 +218,7 @@ def _load(snapshot: Path = SNAPSHOT) -> dict[str, Any]:
 CELLS = _cells()
 BASE_URL_CELLS = [(key, model, url) for key, (model, url) in BASE_URL_ONLY.items()]
 COMPAT_CELLS = (
-    "direct-cap", "azure-cap", "family-cap", "ordinary-cap", "named-hook", "host-hook",
+    "direct-cap", "vendorp-cap", "family-cap", "ordinary-cap", "named-hook", "host-hook",
     "profile-default-cap", "profile-explicit-cap", "legacy-gpt5", "legacy-codex", "nonleading-system",
     "profile-prepared", "profile-cache-on", "profile-cache-off", "legacy-openai-cache", "legacy-lookalike",
     "legacy-explicit-cache", "caller-top-cache", "caller-body-cache",
@@ -271,8 +271,8 @@ def test_request_compat_wire_matches_snapshot(offline, monkeypatch, case):
     model, url, provider = "my-model", "https://llm.example.com/v1", ""
     if case in ("direct-cap", "legacy-openai-cache"):
         url = "https://api.openai.com/v1"
-    elif case == "azure-cap":
-        url = "https://example.openai.azure.com/openai/v1"
+    elif case == "vendorp-cap":
+        url = "https://example.openai.vendorp.com/openai/v1"
     elif case == "legacy-lookalike":
         url = "https://api.openai.com.attacker.example/v1"
     if case in ("family-cap", "legacy-gpt5", "nonleading-system", "profile-prepared"):

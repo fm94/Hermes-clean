@@ -82,16 +82,16 @@ def test_non_streaming_cancel_does_not_surface_network_error():
 
 
 # ---------------------------------------------------------------------------
-# #67142: direct-Anthropic stale/interrupt watchdog must abort the request-local
+# #67142: direct-Vendora stale/interrupt watchdog must abort the request-local
 # client from the poll (stranger) thread and NEVER close/rebuild the shared
-# _anthropic_client — closing it there released a live TLS FD that the kernel
+# _vendora_client — closing it there released a live TLS FD that the kernel
 # recycled into a SQLite handle, writing a TLS record over a DB header.
 # ---------------------------------------------------------------------------
 
 
-def _make_anthropic_agent():
+def _make_vendora_agent():
     agent = _make_agent()
-    agent.api_mode = "anthropic_messages"
+    agent.api_mode = "vendora_messages"
     return agent
 
 
@@ -104,18 +104,18 @@ def _wait_for_mock_call(mock, timeout=3.0):
     raise AssertionError(f"{mock!r} was not called within {timeout}s")
 
 
-def test_anthropic_non_streaming_stale_aborts_request_client_not_shared():
-    """Stale non-streaming Anthropic call: the poll thread aborts the
+def test_vendora_non_streaming_stale_aborts_request_client_not_shared():
+    """Stale non-streaming Vendora call: the poll thread aborts the
     request-local client's socket; the shared client is never closed/rebuilt,
     and the worker still unblocks and closes its own client (no #28161 hang)."""
-    agent = _make_anthropic_agent()
+    agent = _make_vendora_agent()
     agent._compute_non_stream_stale_timeout.return_value = 0.05
     agent._codex_silent_hang_hint = MagicMock(return_value=None)
 
     request_client = MagicMock()
-    agent._create_request_anthropic_client = MagicMock(return_value=request_client)
-    agent._abort_request_anthropic_client = MagicMock()
-    agent._close_request_anthropic_client = MagicMock()
+    agent._create_request_vendora_client = MagicMock(return_value=request_client)
+    agent._abort_request_vendora_client = MagicMock()
+    agent._close_request_vendora_client = MagicMock()
 
     def _create(_api_kwargs, *, client):
         assert client is request_client
@@ -124,19 +124,19 @@ def test_anthropic_non_streaming_stale_aborts_request_client_not_shared():
         time.sleep(2.5)
         return object()
 
-    agent._anthropic_messages_create = MagicMock(side_effect=_create)
+    agent._vendora_messages_create = MagicMock(side_effect=_create)
 
     with pytest.raises(TimeoutError):
         cch.interruptible_api_call(agent, {"model": "x", "messages": []})
 
     # Shared client untouched from the poll thread.
-    agent._anthropic_client.close.assert_not_called()
-    agent._rebuild_anthropic_client.assert_not_called()
+    agent._vendora_client.close.assert_not_called()
+    agent._rebuild_vendora_client.assert_not_called()
     # Poll (stranger) thread aborts the request-local client's socket only.
-    agent._abort_request_anthropic_client.assert_called_once_with(
+    agent._abort_request_vendora_client.assert_called_once_with(
         request_client, reason="stale_call_kill"
     )
     # Worker unblocks and closes its own request client from its own thread.
-    _wait_for_mock_call(agent._close_request_anthropic_client)
+    _wait_for_mock_call(agent._close_request_vendora_client)
 
 

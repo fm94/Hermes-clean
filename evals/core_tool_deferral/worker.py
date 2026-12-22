@@ -2,7 +2,7 @@
 """Run ONE (arm, model, task, rep) cell of the PR #97979 A/B in an isolated process.
 
 Usage: worker.py <arm:base|pr> <model_slug> <task_id> <rep> <out_json>
-Env: OPENROUTER_API_KEY must be set. Exit 3 = infra/config error (do not score).
+Env: VENDORC_API_KEY must be set. Exit 3 = infra/config error (do not score).
 """
 import json
 import os
@@ -23,13 +23,13 @@ if not TREE or not os.path.isdir(TREE):
     sys.exit(3)
 HARNESS = os.path.dirname(os.path.abspath(__file__))
 
-if not os.environ.get("OPENROUTER_API_KEY"):
-    print("ABORT: OPENROUTER_API_KEY missing", file=sys.stderr)
+if not os.environ.get("VENDORC_API_KEY"):
+    print("ABORT: VENDORC_API_KEY missing", file=sys.stderr)
     sys.exit(3)
 
 # --- hermetic env BEFORE any hermes import -------------------------------
 for var in list(os.environ):
-    if var.endswith(("_API_KEY", "_TOKEN")) and var != "OPENROUTER_API_KEY":
+    if var.endswith(("_API_KEY", "_TOKEN")) and var != "VENDORC_API_KEY":
         os.environ.pop(var, None)
 os.environ.pop("FAL_KEY", None)
 os.environ.pop("HERMES_PROFILE", None)
@@ -43,7 +43,7 @@ os.makedirs(hermes_home)
 os.makedirs(workspace)
 isolate_host(tmp_root, hermes_home)
 with open(os.path.join(hermes_home, "config.yaml"), "w", encoding="utf-8") as f:
-    f.write(f"model:\n  provider: openrouter\n  model: {MODEL}\n")
+    f.write(f"model:\n  provider: vendorc\n  model: {MODEL}\n")
 
 os.environ["HERMES_HOME"] = hermes_home
 os.environ["TERMINAL_CWD"] = workspace
@@ -219,9 +219,9 @@ TOOLSETS = ["file", "terminal", "search", "web", "todo", "session_search",
 from run_agent import AIAgent
 
 agent = AIAgent(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"],
-    provider="openrouter",
+    base_url="https://vendorc.ai/api/v1",
+    api_key=os.environ["VENDORC_API_KEY"],
+    provider="vendorc",
     model=MODEL,
     quiet_mode=True,
     skip_context_files=True,

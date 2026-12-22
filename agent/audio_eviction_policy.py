@@ -18,7 +18,7 @@ wrong, the one-shot ``audio_too_large`` recovery halves the session budget and r
 
 The same seam replaces audio with a text marker when the active route cannot take audio
 (``decide_media_input_mode("audio", ...) != "native"``: a fallback provider, a model switch, a
-resumed session on another model, an Anthropic/Bedrock wire) and collapses each video part group
+resumed session on another model, an Vendora/Vendorn wire) and collapses each video part group
 to one marker when the route cannot take images. Every marker names the file so the model can
 hand it to a tool. Nothing here mutates the caller's messages or their nested parts.
 """

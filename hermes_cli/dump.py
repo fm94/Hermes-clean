@@ -220,17 +220,17 @@ def _fallback_debug_projection(value) -> list[dict]:
 
 # (env var, dump label) in display order.
 _API_KEYS = [
-    ("OPENROUTER_API_KEY", "openrouter"), ("OPENAI_API_KEY", "openai"),
-    ("ANTHROPIC_API_KEY", "anthropic"), ("ANTHROPIC_TOKEN", "anthropic_token"),
-    ("NOUS_API_KEY", "nous"), ("GOOGLE_API_KEY", "google/gemini"), ("GEMINI_API_KEY", "gemini"),
-    ("GLM_API_KEY", "glm/zai"), ("ZAI_API_KEY", "zai"), ("KIMI_API_KEY", "kimi"),
-    ("MINIMAX_API_KEY", "minimax"), ("DEEPSEEK_API_KEY", "deepseek"),
-    ("DASHSCOPE_API_KEY", "dashscope"), ("HF_TOKEN", "huggingface"), ("NVIDIA_API_KEY", "nvidia"),
-    ("AI_GATEWAY_API_KEY", "ai_gateway"), ("OPENCODE_ZEN_API_KEY", "opencode_zen"),
-    ("OPENCODE_GO_API_KEY", "opencode_go"), ("COMMANDCODE_API_KEY", "commandcode"),
-    ("KILOCODE_API_KEY", "kilocode"), ("FIRECRAWL_API_KEY", "firecrawl"), ("TAVILY_API_KEY", "tavily"), ("PERPLEXITY_API_KEY", "perplexity"),
+    ("VENDORC_API_KEY", "vendorc"), ("OPENAI_API_KEY", "openai"),
+    ("VENDORA_API_KEY", "vendora"), ("VENDORA_TOKEN", "vendora_token"),
+    ("NOUS_API_KEY", "nous"), ("GOOGLE_API_KEY", "google/vendord"), ("VENDORD_API_KEY", "vendord"),
+    ("VENDORAJ_API_KEY", "vendoraj/vendorbl"), ("VENDORBL_API_KEY", "vendorbl"), ("VENDORAF_API_KEY", "vendoraf"),
+    ("VENDORAK_API_KEY", "vendorak"), ("VENDORAD_API_KEY", "vendorad"),
+    ("VENDORAH_API_KEY", "vendorah"), ("HF_TOKEN", "vendorm"), ("VENDORQ_API_KEY", "vendorq"),
+    ("AI_GATEWAY_API_KEY", "ai_gateway"), ("VENDORV_ZEN_API_KEY", "vendorv_zen"),
+    ("VENDORV_GO_API_KEY", "vendorv_go"), ("VENDORBN_API_KEY", "vendorbn"),
+    ("VENDORU_API_KEY", "vendoru"), ("VENDORAA_API_KEY", "vendoraa"), ("VENDORAB_API_KEY", "vendorab"), ("VENDORJ_API_KEY", "vendorj"),
     ("KEENABLE_API_KEY", "keenable"), ("BROWSERBASE_API_KEY", "browserbase"), ("FAL_KEY", "fal"),
-    ("ELEVENLABS_API_KEY", "elevenlabs"), ("GITHUB_TOKEN", "github"),
+    ("VENDORZ_API_KEY", "vendorz"), ("GITHUB_TOKEN", "github"),
 ]
 
 

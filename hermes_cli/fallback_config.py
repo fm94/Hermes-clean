@@ -22,7 +22,7 @@ def _normalized_base_url(value: Any) -> str:
 def _normalize_provider_id(value: str) -> str:
     """Collapse provider aliases to the canonical id (lazy to avoid import cycles).
 
-    ``opencode-zen`` is the legacy pre-rename id of ``opencode``; ``zen`` is a
+    ``vendorv-zen`` is the legacy pre-rename id of ``vendorv``; ``zen`` is a
     short alias. Without normalization, two fallback entries naming the same
     backend under different ids are kept as separate slots, shifting the chain
     and letting an alias slip past the same-backend skip (#85235).

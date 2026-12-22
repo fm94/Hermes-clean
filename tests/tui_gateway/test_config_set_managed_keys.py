@@ -66,7 +66,7 @@ def test_tui_persisting_model_pick_is_refused_before_anything_changes(homes, mon
     (homes / "config.yaml").write_text("model:\n  default: old/model\n  provider: nous\n  context_length: 4096\n")
     monkeypatch.setenv("HERMES_HOME", str(homes))
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **kw: ModelSwitchResult(
-        success=True, new_model="other/model", target_provider="openrouter", is_global=True))
+        success=True, new_model="other/model", target_provider="vendorc", is_global=True))
     agent = SimpleNamespace(model="old/model", provider="nous", reasoning_config=None)  # no switch_model: never swapped
     server._sessions["managed-pick"] = session = {"session_key": "managed-pick", "agent": agent, "running": running}
     before = (homes / "config.yaml").read_text()
@@ -131,7 +131,7 @@ def test_tui_queued_route_change_that_clears_a_pinned_context_length_is_refused_
     shown as the dropped-switch notice with the CLI's refusal text; nothing switched or saved."""
     raw = "model:\n  default: old/model\n  provider: nous\n  context_length: 4096\n"
     answer, session, swaps, notices = _queue_then_apply(homes, monkeypatch, raw, "other/model --global", {
-        "new_model": "other/model", "target_provider": "openrouter"})
+        "new_model": "other/model", "target_provider": "vendorc"})
     assert answer["result"]["deferred"] is True, answer
     assert swaps == [] and "model_override" not in session and "pending_model_switch" not in session
     assert (homes / "config.yaml").read_text() == raw

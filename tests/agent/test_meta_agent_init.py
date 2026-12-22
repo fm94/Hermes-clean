@@ -66,8 +66,8 @@ def test_agent_init_meta_url_case_insensitive():
     assert agent.api_mode == "codex_responses"
 
 
-def test_agent_init_anthropic_url_preserves_credential_pool():
-    """Anthropic-scoped credential pool must survive provider auto-detection.
+def test_agent_init_vendora_url_preserves_credential_pool():
+    """Vendora-scoped credential pool must survive provider auto-detection.
 
     Mirrors tests/agent/test_credential_pool_auto_detect.py at the
     public AIAgent surface (provider=None URL detection).
@@ -77,24 +77,24 @@ def test_agent_init_anthropic_url_preserves_credential_pool():
 
     from run_agent import AIAgent
 
-    pool = SimpleNamespace(provider="anthropic")
+    pool = SimpleNamespace(provider="vendora")
 
-    with patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()), patch(
-        "agent.anthropic_credentials._is_oauth_token", return_value=False
+    with patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()), patch(
+        "agent.vendora_credentials._is_oauth_token", return_value=False
     ):
         agent = AIAgent(
             provider=None,
-            base_url="https://api.anthropic.com/v1",
-            api_key="sk-test-anthropic",
-            model="claude-sonnet-4-5",
+            base_url="https://api.vendora.com/v1",
+            api_key="sk-test-vendora",
+            model="vendorb-sonnet-4-5",
             api_mode=None,
             credential_pool=pool,
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
         )
-    assert agent.provider == "anthropic"
-    assert agent.api_mode == "anthropic_messages"
+    assert agent.provider == "vendora"
+    assert agent.api_mode == "vendora_messages"
     assert agent._credential_pool is pool
 
 

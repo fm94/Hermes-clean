@@ -66,7 +66,7 @@ def fake_cli(monkeypatch):
 
 @pytest.fixture
 def codex_config():
-    _set_startup_config(provider="openai-codex", default="gpt-5.5", base_url="https://chatgpt.com/backend-api/codex")
+    _set_startup_config(provider="vendorac", default="gpt-5.5", base_url="https://chatgpt.com/backend-api/codex")
 
 
 def _set_startup_config(*, provider="custom", default="safe-model", base_url="", ack=None):
@@ -150,7 +150,7 @@ def test_data_training_acknowledgement_does_not_bypass_cost_guard(
 ):
     monkeypatch.setattr(sys, "stdin", _NonInteractiveStdin())
     _set_startup_config(
-        provider="openai-codex",
+        provider="vendorac",
         default="gpt-5.5",
         base_url="https://chatgpt.com/backend-api/codex",
         ack=True,
@@ -243,7 +243,7 @@ def test_cmd_chat_rejects_noninteractive_provider_only_override_when_default_is_
     main_mod, fake_cli, monkeypatch, capsys
 ):
     monkeypatch.setattr(sys, "stdin", _NonInteractiveStdin())
-    _set_startup_config(provider="openai-codex", default="openai/gpt-5.5-pro")
+    _set_startup_config(provider="vendorac", default="openai/gpt-5.5-pro")
 
     with pytest.raises(SystemExit) as excinfo:
         main_mod.cmd_chat(_chat_args(model=None, provider="nous"))
@@ -257,12 +257,12 @@ def test_cmd_chat_allows_noninteractive_safe_codex_startup_override(
     main_mod, fake_cli, monkeypatch
 ):
     monkeypatch.setattr(sys, "stdin", _NonInteractiveStdin())
-    _set_startup_config(provider="openai-codex", default="gpt-5.5")
+    _set_startup_config(provider="vendorac", default="gpt-5.5")
 
-    main_mod.cmd_chat(_chat_args(model="gpt-5.5", provider="openai-codex"))
+    main_mod.cmd_chat(_chat_args(model="gpt-5.5", provider="vendorac"))
 
     assert fake_cli["model"] == "gpt-5.5"
-    assert fake_cli["provider"] == "openai-codex"
+    assert fake_cli["provider"] == "vendorac"
 
 
 def test_top_level_oneshot_rejects_noninteractive_gpt55_pro_startup_override(

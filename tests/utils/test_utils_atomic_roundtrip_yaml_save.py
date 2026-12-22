@@ -30,7 +30,7 @@ class TestAtomicRoundtripYamlSave:
         """Existing top-level keys keep their author-intended ordering."""
         config_path.write_text(
             "model:\n"
-            "  default: claude-opus-4-7\n"
+            "  default: vendorb-opus-4-7\n"
             "providers: {}\n"
             "agent:\n"
             "  max_turns: 90\n"
@@ -49,7 +49,7 @@ class TestAtomicRoundtripYamlSave:
             {
                 "agent": {"max_turns": 100},
                 "display": {"skin": "mono"},
-                "model": {"default": "claude-opus-4-7"},
+                "model": {"default": "vendorb-opus-4-7"},
                 "providers": {},
             },
         )
@@ -69,7 +69,7 @@ class TestAtomicRoundtripYamlSave:
             "# header comment\n"
             "model:\n"
             "  # inline note\n"
-            "  default: claude-opus-4-7\n"
+            "  default: vendorb-opus-4-7\n"
             "display:\n"
             "  skin: default  # trailing note\n",
             encoding="utf-8",
@@ -80,7 +80,7 @@ class TestAtomicRoundtripYamlSave:
         atomic_roundtrip_yaml_save(
             config_path,
             {
-                "model": {"default": "claude-opus-4-7"},
+                "model": {"default": "vendorb-opus-4-7"},
                 "display": {"skin": "mono"},
             },
         )

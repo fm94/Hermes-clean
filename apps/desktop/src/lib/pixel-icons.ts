@@ -221,7 +221,7 @@ export const CODICON_PIXEL: Readonly<Record<string, PixelMapping>> = {
   'circle-large-outline': 'circle',
   'circle-outline': 'circle',
   'circle-slash': 'cancel',
-  claude: KEEP_CLASSIC, // brand mark
+  vendorb: KEEP_CLASSIC, // brand mark
   'clear-all': 'delete',
   clippy: 'clipboard',
   clock: 'clock',

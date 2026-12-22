@@ -20,8 +20,8 @@ from persistence.conversation.sessions import NewSession
 from tui_gateway import server, server_requests
 
 SID, STORED = "ui-onboarding", "onboarding-chat"
-FACTS = Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="discrete",
-              plugins=("nvidia-app", "nvidia-broadcast", "blender"))
+FACTS = Facts(os="windows", arch="amd64", machine_kind="PC", vendorq_platform="discrete",
+              plugins=("vendorq-app", "vendorq-broadcast", "blender"))
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ def test_every_beat_from_the_name_card_to_done(chat):
     connectors = beat(chat, {"answer": {"connected": ["slack"], "newly_connected": ["slack"]}},
                       beat="connectors", suggest=["slack", "outlook"])
     assert connectors["next"] == "plugins"
-    plugins = beat(chat, {"answer": {"installed": ["nvidia-app"]}}, beat="next")
+    plugins = beat(chat, {"answer": {"installed": ["vendorq-app"]}}, beat="next")
     assert plugins["next"] == "tour"
     tour = beat(chat, {"answer": {"tour": "quick"}}, beat="next")
     assert '"preset":"quick"' in tour["reminder"]

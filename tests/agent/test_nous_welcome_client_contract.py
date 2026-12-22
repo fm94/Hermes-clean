@@ -61,9 +61,9 @@ def _agent(model="nous/welcome", base_url=PAID):
 class TestModelSwitchHeader:
     def test_header_is_recorded_not_applied_on_the_streaming_response(self):
         agent = _agent()
-        assert anon_auth.note_model_switch(agent, {"X-Nous-Model-Switch": "z-ai/glm-5.3-flash"}) == "z-ai/glm-5.3-flash"
+        assert anon_auth.note_model_switch(agent, {"X-Nous-Model-Switch": "z-ai/vendoraj-5.3-flash"}) == "z-ai/vendoraj-5.3-flash"
         assert agent.model == "nous/welcome"
-        assert agent._nous_pending_model_switch == ("nous/welcome", "z-ai/glm-5.3-flash")
+        assert agent._nous_pending_model_switch == ("nous/welcome", "z-ai/vendoraj-5.3-flash")
 
     def test_no_header_records_nothing(self):
         agent = _agent()
@@ -73,32 +73,32 @@ class TestModelSwitchHeader:
     def test_apply_moves_the_session_and_the_config_default(self, monkeypatch):
         agent = _agent()
         agent._buffer_status = agent.statuses.append
-        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/glm-5.3-flash"})
+        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/vendoraj-5.3-flash"})
         writes = []
         monkeypatch.setattr("hermes_cli.config.load_config_readonly", lambda: {"model": {"default": "nous/welcome"}})
         monkeypatch.setattr("hermes_cli.auth._update_config_for_provider",
                             lambda provider, url, default_model=None, **kw: writes.append((provider, url, default_model)))
-        assert anon_auth.apply_model_switch(agent) == "z-ai/glm-5.3-flash"
-        assert agent.model == "z-ai/glm-5.3-flash"
-        assert agent._nous_model_switch == ("nous/welcome", "z-ai/glm-5.3-flash")   # what the gateway cache check reads
-        assert writes == [("nous", PAID, "z-ai/glm-5.3-flash")]
+        assert anon_auth.apply_model_switch(agent) == "z-ai/vendoraj-5.3-flash"
+        assert agent.model == "z-ai/vendoraj-5.3-flash"
+        assert agent._nous_model_switch == ("nous/welcome", "z-ai/vendoraj-5.3-flash")   # what the gateway cache check reads
+        assert writes == [("nous", PAID, "z-ai/vendoraj-5.3-flash")]
         assert agent._nous_pending_model_switch is None
-        assert agent.statuses and "z-ai/glm-5.3-flash" in agent.statuses[0]
+        assert agent.statuses and "z-ai/vendoraj-5.3-flash" in agent.statuses[0]
         assert anon_auth.apply_model_switch(agent) is None   # one application per header
 
     def test_apply_leaves_a_user_chosen_default_alone(self, monkeypatch):
         agent = _agent()
-        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/glm-5.3-flash"})
+        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/vendoraj-5.3-flash"})
         writes = []
         monkeypatch.setattr("hermes_cli.config.load_config_readonly", lambda: {"model": {"default": "openai/gpt-5"}})
         monkeypatch.setattr("hermes_cli.auth._update_config_for_provider",
                             lambda *a, **kw: writes.append(a))
-        assert anon_auth.apply_model_switch(agent) == "z-ai/glm-5.3-flash"
+        assert anon_auth.apply_model_switch(agent) == "z-ai/vendoraj-5.3-flash"
         assert writes == []
 
     def test_apply_is_a_noop_when_the_session_already_moved(self):
         agent = _agent()
-        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/glm-5.3-flash"})
+        anon_auth.note_model_switch(agent, {"x-nous-model-switch": "z-ai/vendoraj-5.3-flash"})
         agent.model = "openai/gpt-5"   # a /model or the sign-in sweep won the race
         assert anon_auth.apply_model_switch(agent) is None
         assert agent.model == "openai/gpt-5"
@@ -110,8 +110,8 @@ class TestModelSwitchHeader:
             model = "nous/welcome"
             provider = "nous"
         a = _Agent()
-        a._capture_nous_model_switch(SimpleNamespace(headers={"x-nous-model-switch": "z-ai/glm-5.3-flash"}))
-        assert a._nous_pending_model_switch == ("nous/welcome", "z-ai/glm-5.3-flash")
+        a._capture_nous_model_switch(SimpleNamespace(headers={"x-nous-model-switch": "z-ai/vendoraj-5.3-flash"}))
+        assert a._nous_pending_model_switch == ("nous/welcome", "z-ai/vendoraj-5.3-flash")
         a._capture_nous_model_switch(None)   # fail-open
 
 
@@ -147,7 +147,7 @@ class TestFreeMessagesCountdown:
 
     def test_a_rebuilt_agent_clears_it_once_signed_in_and_a_fallback_never_does(self):
         self._reply(self._agent(), 2)
-        fallback = self._agent(provider="openrouter")
+        fallback = self._agent(provider="vendorc")
         self._reply(fallback)
         rebuilt = self._agent()   # signing in replaces the session's agent
         self._reply(rebuilt)
@@ -156,7 +156,7 @@ class TestFreeMessagesCountdown:
         assert rebuilt.events == [("clear", anon_auth.FREE_MESSAGES_NOTICE_KEY, "session")]
         switched = self._agent(session_id="s3")   # an explicit /model off Nous clears it
         self._reply(switched, 5)
-        switched.provider, switched.events = "openrouter", []
+        switched.provider, switched.events = "vendorc", []
         switched._reconcile_credits_after_switch()
         assert switched.events == [("clear", anon_auth.FREE_MESSAGES_NOTICE_KEY, "session")]
         other = self._agent(session_id="s2")   # never showed it; malformed counts are ignored

@@ -14,7 +14,7 @@ from typing import Callable, Iterable, Optional
 # sentence per toolset instead. Provider names must exist under plugins/web/ (or be the Nous-managed row).
 _MULTI_PROVIDER_NOTICES: dict[str, str] = {
     "web": ("[yellow]⚠ Web search is off[/] — no search provider is set up yet (any one of Nous subscription, Exa, "
-            "Tavily, Firecrawl, Brave, or free DuckDuckGo works). Run [bold]hermes setup tools[/] and set one up under "
+            "Vendorab, Vendoraa, Brave, or free DuckDuckGo works). Run [bold]hermes setup tools[/] and set one up under "
             "\"Web Search & Scraping\"."),
 }
 

@@ -14,11 +14,11 @@ from typing import Any, Dict, Mapping
 # non-manual source is borrowed/reference-only so new external providers fail
 # closed at the disk boundary.
 _PERSISTABLE_PROVIDER_SOURCES = frozenset({
-    ("anthropic", "hermes_pkce"),
-    ("minimax-oauth", "oauth"),
+    ("vendora", "hermes_pkce"),
+    ("vendorak-oauth", "oauth"),
     ("nous", "device_code"),
-    ("openai-codex", "device_code"),
-    ("xai-oauth", "device_code"),
+    ("vendorac", "device_code"),
+    ("vendorf-oauth", "device_code"),
 })
 
 # Metadata keys that look secret-ish by suffix but are safe to persist.

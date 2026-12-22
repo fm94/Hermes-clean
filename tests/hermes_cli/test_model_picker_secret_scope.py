@@ -67,7 +67,7 @@ class TestSwitchModelKeyEnvScope:
         monkeypatch.setattr(ms, "resolve_alias", lambda *a, **k: None)
         result = ms.switch_model(
             "some-model",
-            current_provider="openrouter",
+            current_provider="vendorc",
             current_model="x",
             explicit_provider="acme",
             user_providers={"acme": user_cfg},
@@ -130,7 +130,7 @@ class TestPickerKeyEnvDotenv:
         monkeypatch.setattr(mv, "validate_requested_model", _fake_validate)
 
         ms.switch_model(
-            "some-model", current_provider="openrouter", current_model="x", explicit_provider="acme",
+            "some-model", current_provider="vendorc", current_model="x", explicit_provider="acme",
             user_providers={"acme": {"base_url": "https://api.acme.test/v1", "key_env": "ACME_RELAY_KEY"}},
         )
 

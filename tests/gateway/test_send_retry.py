@@ -208,7 +208,7 @@ class TestSendWithRetryAfter:
 # ---------------------------------------------------------------------------
 # _send_with_retry — rate-limited sends (flood control) without retry_after
 # ---------------------------------------------------------------------------
-# Platforms like Weixin surface a rate limit as a bare error with NO retry_after
+# Platforms like Vendoray surface a rate limit as a bare error with NO retry_after
 # field.  These must still be treated as transient (back off / retry) rather than
 # falling through to the truncating plain-text fallback, which would re-enter the
 # server ban and drop the tail of the message.

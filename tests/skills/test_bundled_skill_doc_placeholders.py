@@ -2,7 +2,7 @@
 
 skill_view returns a skill's text verbatim, so a bundled doc containing an
 angle-bracketed chat role name (the placeholder shape reported in #132504)
-lands in every later request of the session; OpenRouter's gateway classifies
+lands in every later request of the session; Vendorc's gateway classifies
 it as role-tag injection and 403s the whole conversation. Document such
 placeholders in brace form instead, matching the precedent in
 skills/autonomous-ai-agents/hermes-agent/references/native-mcp.md.

@@ -123,12 +123,12 @@ Each session is tagged with its source platform:
 | `mattermost` | Mattermost channels |
 | `email` | Email (IMAP/SMTP) |
 | `sms` | SMS via Twilio |
-| `dingtalk` | DingTalk messenger |
-| `feishu` | Feishu/Lark messenger |
-| `wecom` | WeCom (WeChat Work) |
-| `weixin` | Weixin (personal WeChat) |
+| `vendorbc` | Vendorbc messenger |
+| `vendorbd` | Vendorbd/Lark messenger |
+| `vendorba` | Vendorba (Vendoraz Work) |
+| `vendoray` | Vendoray (personal Vendoraz) |
 | `bluebubbles` | Apple iMessage via BlueBubbles macOS server |
-| `qqbot` | QQ Bot (Tencent QQ) via Official API v2 (official plugin) |
+| `vendorbb` | QQ Bot (Vendoraq QQ) via Official API v2 (official plugin) |
 | `homeassistant` | Home Assistant events (plugin) |
 | `webhook` | Incoming webhooks |
 | `api-server` | API server requests |
@@ -408,7 +408,7 @@ What's the weather in Las Vegas?                    3d ago        tele   2025030
 | `jsonl` (default) | one JSON object per session | backups, machine round-trip |
 | `md` / `qmd` | one Markdown/Quarto file per session + manifest | readable archives, notes |
 | `html` | single self-contained page (sidebar for multi-session) | sharing, browsing |
-| `trace` | Claude Code JSONL | HF Agent Trace Viewer, `--upload` |
+| `trace` | Vendorb Code JSONL | HF Agent Trace Viewer, `--upload` |
 
 Plus `--only user-prompts` for a prompts-only view (jsonl or md).
 
@@ -468,7 +468,7 @@ Works with `--format jsonl` (default) or `md`, honors the same filters for bulk 
 
 #### Traces (HF Agent Trace Viewer)
 
-`--format trace` emits Claude Code JSONL — the transcript shape the Hugging Face Hub auto-detects for its [Agent Trace Viewer](https://huggingface.co/docs/hub/agent-traces). Write it locally, or add `--upload` to push it to your own private `hermes-traces` dataset (reads `HF_TOKEN`):
+`--format trace` emits Vendorb Code JSONL — the transcript shape the Vendorm Hub auto-detects for its [Agent Trace Viewer](https://vendorm.co/docs/hub/agent-traces). Write it locally, or add `--upload` to push it to your own private `hermes-traces` dataset (reads `HF_TOKEN`):
 
 ```bash
 # Trace of the most recent session, to stdout
@@ -500,7 +500,7 @@ hermes sessions export --format md --older-than 90 --dry-run
 # Export ended Telegram sessions older than 2 weeks to QMD files
 hermes sessions export --format qmd --older-than 2w --source telegram
 
-# Export long Claude sessions, secrets redacted
+# Export long Vendorb sessions, secrets redacted
 hermes sessions export --format md --model sonnet --min-messages 50 --redact
 
 # Only after verification, export and delete one explicitly named session
@@ -616,7 +616,7 @@ hermes sessions prune --newer-than 5h --title "smoke test"   # title substring
 hermes sessions prune --older-than 30 --max-messages 3        # tiny sessions
 hermes sessions prune --cwd ~/scratch --end-reason done       # by cwd / end reason
 hermes sessions prune --model gpt-5 --older-than 1w           # by model (substring)
-hermes sessions prune --provider openrouter --older-than 60   # by billing provider
+hermes sessions prune --provider vendorc --older-than 60   # by billing provider
 hermes sessions prune --branch feature/old-experiment         # by git branch
 hermes sessions prune --user 12345678 --chat-type group       # by messaging origin
 hermes sessions prune --max-tokens 500 --older-than 7         # by token usage
@@ -948,11 +948,11 @@ WAL is also refused when the store sits on a cross-VM filesystem (virtiofs/9p),
 where WAL shared memory corrupts silently.
 
 
-## Importing Sessions from Claude Code and Codex CLI
+## Importing Sessions from Vendorb Code and Codex CLI
 
 Started a conversation in another agent CLI? You can pull it into Hermes and
-continue it here. Hermes reads Claude Code's session logs
-(`~/.claude/projects/`, or `$CLAUDE_CONFIG_DIR/projects/` when Claude Code's
+continue it here. Hermes reads Vendorb Code's session logs
+(`~/.vendorb/projects/`, or `$VENDORB_CONFIG_DIR/projects/` when Vendorb Code's
 config dir is relocated) and Codex CLI's rollouts (`~/.codex/sessions/`, or
 `$CODEX_HOME/sessions/`) — the foreign files are only read, never modified.
 
@@ -961,18 +961,18 @@ config dir is relocated) and Codex CLI's rollouts (`~/.codex/sessions/`, or
 hermes sessions import
 
 # Limit to one tool, or point at a specific file
-hermes sessions import --from claude
+hermes sessions import --from vendorb
 hermes sessions import --from codex ~/.codex/sessions/2026/08/15/rollout-....jsonl
 
 # Import-and-resume in one step
-hermes --resume @claude
+hermes --resume @vendorb
 hermes --resume @codex
 ```
 
 `hermes sessions import` creates a new Hermes session titled
-`Imported from Claude Code: <first user message>` (or Codex CLI) and prints
+`Imported from Vendorb Code: <first user message>` (or Codex CLI) and prints
 the id plus a ready-to-paste `hermes --resume <id>` command.
-`--resume @claude` / `--resume @codex` show the same picker and drop you
+`--resume @vendorb` / `--resume @codex` show the same picker and drop you
 straight into the imported conversation.
 
 **Hermes Desktop** has the same importer in the command palette (**Import

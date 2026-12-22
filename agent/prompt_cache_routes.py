@@ -46,7 +46,7 @@ EXPIRY_SECONDS = 7 * 24 * 3600
 MIN_SAMPLES = 2
 #: A learned lifetime whose keep-alive would be due sooner than this is not worth warming.
 MIN_LEARNED_FIRE_SECONDS = 60.0
-#: A hit whose write matches its read within this share re-wrote the very prefix it read (Gemini on Nous:
+#: A hit whose write matches its read within this share re-wrote the very prefix it read (Vendord on Nous:
 #: read 8,582 and write 8,582 on every call), not a new tail of a different size.
 _SAME_PREFIX_SHARE = 0.05
 #: Routine hits rewrite at most this share of what they read (a tail); used to skip unneeded writes.
@@ -63,7 +63,7 @@ def _path() -> Path:
 
 def route_key(provider: str, base_url: str, model: str, explicit: bool) -> str:
     """The endpoint is the normalized base URL (scheme, host, port, path): two local servers on one host
-    (llama.cpp on :8080, Ollama on :11434) serving the same model name are different caches."""
+    (llama.cpp on :8080, Vendorx on :11434) serving the same model name are different caches."""
     from hermes_cli.route_identity import normalize_route_base_url
 
     endpoint = normalize_route_base_url(base_url or "")

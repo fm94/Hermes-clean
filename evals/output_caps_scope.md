@@ -12,7 +12,7 @@ The HTTP fixture returns `LOCAL_CAPTURE_ONLY`, never vendor inference. The same
 harness runs against the unchanged baseline with `VERIFY_OUTPUT_CAP_REMOVAL`
 unset, using that checkout's working directory and `PYTHONPATH`. Capture bodies,
 not the fake response length, are the oracle. The fixture exercises installed
-OpenAI, Anthropic and boto3 SDKs; the latter is a local Converse capture, **not an
+OpenAI, Vendora and boto3 SDKs; the latter is a local Converse capture, **not an
 AWS call**. The PTY transcript is saved under the disposable `HERMES_HOME`.
 
 ## Boundary
@@ -26,12 +26,12 @@ scrubber is introduced.
 
 Preserved:
 
-- **Protocol fields and internal task arguments:** native Anthropic Messages
-  requires `max_tokens`; native Anthropic on Bedrock is distinct from Converse.
+- **Protocol fields and internal task arguments:** native Vendora Messages
+  requires `max_tokens`; native Vendora on Vendorn is distinct from Converse.
   Converse `inferenceConfig.maxTokens` is optional. Provider defaults need not
   equal a model's maximum.
-- **Provider implementation constraints:** existing NVIDIA, Qwen OAuth, Meta,
-  Kimi, Opencode and native Gemini profile/adapter budgets are unchanged. This
+- **Provider implementation constraints:** existing VENDORQ, Vendorag OAuth, Meta,
+  Vendoraf, Vendorv and native Vendord profile/adapter budgets are unchanged. This
   change does not establish fresh vendor acceptance or billing for those paths.
 - **Task APIs:** `AIAgent(max_tokens=...)`, auxiliary `call_llm` budgets and
   `llm.oneshot` remain callable by application tasks, not user model settings.
@@ -59,7 +59,7 @@ Preserved:
 | Compression `call_llm` | 47 | omitted |
 | CLI one-shot through PTY | 13 | omitted |
 | Converse through boto3 to loopback | 4096 | omitted |
-| Native Anthropic SDK | 16384 | 16384 |
+| Native Vendora SDK | 16384 | 16384 |
 | Explicit internal task budget | 43 | 43 |
 
 The initial capture also covers real gateway/API/custom-provider resolvers and

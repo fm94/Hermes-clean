@@ -26,7 +26,7 @@ def test_credential_pool_selection_imports_against_v0236_utils_files(tmp_path, m
     selection = importlib.import_module("agent.credential_pool_selection")
 
     pool = selection.CredentialPoolSelectionMixin()
-    pool.provider = "openai-codex"
+    pool.provider = "vendorac"
     entry = types.SimpleNamespace(id="entry-12345678", label="work", source="oauth")
     monkeypatch.setattr(selection, "borrowed_pool_root", lambda _provider: None)
     monkeypatch.setattr("agent.credential_pool._singleton_target_for_entry", lambda _pool, _entry: None)

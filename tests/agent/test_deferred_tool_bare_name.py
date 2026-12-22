@@ -43,14 +43,14 @@ def _validate(arguments, *, name="process_manage",
 def test_real_name_is_rewritten_into_the_bridge_call(name, arguments, expected, executor_name):
     """The call runs as a model-written ``tool_call`` would, and signed-thinking turns, which
     replay from the ordered native sidecars, replay it under the bridge name too."""
-    from agent.anthropic_message_convert import _convert_assistant_message
-    from agent.bedrock_adapter import _assistant_blocks
+    from agent.vendora_message_convert import _convert_assistant_message
+    from agent.vendorn_adapter import _assistant_blocks
     from agent.tool_executor import _parse_tool_call
 
     provider_data = {
-        "anthropic_content_blocks": [{"type": "thinking", "thinking": "poll it", "signature": "sig"},
+        "vendora_content_blocks": [{"type": "thinking", "thinking": "poll it", "signature": "sig"},
                                      {"type": "tool_use", "id": "call_1", "name": name, "input": expected}],
-        "bedrock_content_blocks": [{"reasoningContent": {"text": "poll it", "signature": "sig"}},
+        "vendorn_content_blocks": [{"reasoningContent": {"text": "poll it", "signature": "sig"}},
                                    {"toolUse": {"toolUseId": "call_1", "name": name, "input": expected}}],
     }
     verdict, tc, errors, agent = _validate(arguments, name=name, provider_data=provider_data)

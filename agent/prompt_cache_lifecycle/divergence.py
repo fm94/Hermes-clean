@@ -8,7 +8,7 @@ longer carries, by kind only (``tools``, ``system``, a message role), never by c
 
 The digest ignores what a provider never renders into the prompt: JSON key order, and moving a cache
 breakpoint (``cache_control`` keys appear or vanish, a message's string content is wrapped in or
-unwrapped from one text part). A live Claude route over Nous reads all of these as the same cached
+unwrapped from one text part). A live Vendorb route over Nous reads all of these as the same cached
 prefix, and a run comparing raw bytes flagged a "break" there on every turn.
 
 ``none`` means Hermes resent the whole previous prompt, so a cold read after it is the provider's.
@@ -20,7 +20,7 @@ import hashlib
 import json
 from typing import Any
 
-# Chat Completions / Anthropic / Responses, plus the Bedrock Converse spellings (modelId, toolConfig).
+# Chat Completions / Vendora / Responses, plus the Vendorn Converse spellings (modelId, toolConfig).
 _HEAD_KEYS = (("tools", "tools"), ("toolConfig", "tools"), ("system", "system"), ("instructions", "system"))
 _BODY_KEYS = ("messages", "input")
 # Message roles and Responses item types -> the piece kind reported.
@@ -33,8 +33,8 @@ Pieces = tuple[tuple[str, bytes], ...]
 
 
 def _is_marker(key: str, value: Any) -> bool:
-    """A cache breakpoint: an Anthropic ``cache_control`` marker (never a tool-schema property that
-    happens to share the name) or a Bedrock ``cachePoint`` block."""
+    """A cache breakpoint: an Vendora ``cache_control`` marker (never a tool-schema property that
+    happens to share the name) or a Vendorn ``cachePoint`` block."""
     return isinstance(value, dict) and (
         (key == "cache_control" and value.get("type") == "ephemeral") or (key == "cachePoint" and "type" in value))
 
@@ -48,7 +48,7 @@ def _rendered(value: Any) -> Any:
         if isinstance(part, dict) and part.keys() == {"type", "text"} and part["type"] == "text":
             rendered["content"] = part["text"]
         return rendered
-    if isinstance(value, list):  # a Bedrock cachePoint is its own list item: drop the emptied block
+    if isinstance(value, list):  # a Vendorn cachePoint is its own list item: drop the emptied block
         return [_rendered(v) for v in value if not (isinstance(v, dict) and v and all(_is_marker(k, x) for k, x in v.items()))]
     return value
 

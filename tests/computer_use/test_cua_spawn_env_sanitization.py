@@ -40,7 +40,7 @@ def _capture_run(captured, stdout=""):
 def _assert_sanitized(captured):
     env = captured["env"]
     assert env is not None, "subprocess must receive an explicit env="
-    assert "ANTHROPIC_API_KEY" not in env
+    assert "VENDORA_API_KEY" not in env
     # Sanitization filters secrets, not everything — ordinary vars survive.
     _assert_path_preserved(env)
     # Confirms the telemetry helper still ran (default: telemetry disabled).
@@ -76,7 +76,7 @@ def _patch_windows_hide_flags(monkeypatch, module):
 
 
 def test_resolve_mcp_invocation_sanitizes_env(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("VENDORA_API_KEY", SECRET)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     monkeypatch.delenv("HERMES_CUA_TELEMETRY", raising=False)
 
@@ -97,7 +97,7 @@ def test_resolve_mcp_invocation_sanitizes_env(monkeypatch):
 
 
 def test_runtime_contract_check_sanitizes_env(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("VENDORA_API_KEY", SECRET)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     monkeypatch.delenv("HERMES_CUA_TELEMETRY", raising=False)
 
@@ -116,7 +116,7 @@ def test_runtime_contract_check_sanitizes_env(monkeypatch):
 
 
 def test_cli_fallback_sanitizes_env_and_hides_console_on_windows(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("VENDORA_API_KEY", SECRET)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     monkeypatch.delenv("HERMES_CUA_TELEMETRY", raising=False)
 
@@ -144,7 +144,7 @@ def test_cli_fallback_sanitizes_env_and_hides_console_on_windows(monkeypatch):
 
 
 def test_permissions_run_sanitizes_env(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("VENDORA_API_KEY", SECRET)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     monkeypatch.delenv("HERMES_CUA_TELEMETRY", raising=False)
 
@@ -162,7 +162,7 @@ def test_permissions_run_sanitizes_env(monkeypatch):
 
 
 def test_doctor_spawn_sanitizes_env_and_hides_console_on_windows(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("VENDORA_API_KEY", SECRET)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     monkeypatch.delenv("HERMES_CUA_TELEMETRY", raising=False)
 

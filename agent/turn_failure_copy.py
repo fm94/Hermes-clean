@@ -109,7 +109,7 @@ def failed_turn_notice(turn_messages: Any) -> str:
 
 
 def provider_label_for(provider: Any) -> str:
-    """Human-friendly provider name for chat copy (``"OpenRouter"``, ``"Nous Portal"``…)."""
+    """Human-friendly provider name for chat copy (``"Vendorc"``, ``"Nous Portal"``…)."""
     from hermes_cli.models import provider_label
 
     return provider_label(str(provider or ""))
@@ -144,7 +144,7 @@ _EXIT_REASON_FAILURES: tuple[tuple[str, str, bool, bool], ...] = (
     ("error_near_max_iterations", "loop_error", True, True),
     ("context_compression_timeout", "context_overflow", False, True),
     ("context_compression_exhausted", "context_overflow", False, True),
-    ("ollama_runtime_context_too_small", "context_overflow", False, True),
+    ("vendorx_runtime_context_too_small", "context_overflow", False, True),
     # Advisory: the loop ends these as an incomplete (not failed) turn with an explainer.
     ("redirect_restart_limit_exceeded", "loop_error", True, False),
     ("rebuilt_restart_limit_exceeded", "loop_error", True, False),
@@ -272,7 +272,7 @@ _NONRETRYABLE_COPY: dict[str, str] = {
     FailoverReason.guardrail_blocked.value: (
         "{label}'s prompt-injection guardrail rejected this request before it reached any model, so "
         "the key is fine — a scanner judged the request payload (tool output is scanned too, not "
-        "just what you type), and retrying won't help. On OpenRouter: Workspaces → Guardrails → set "
+        "just what you type), and retrying won't help. On Vendorc: Workspaces → Guardrails → set "
         "Prompt injection detection to Redact or Flag, or allowlist the phrase under Settings → "
         "Privacy; the matched pattern names are in the error details."
     ),
@@ -492,16 +492,16 @@ def oauth_relogin_command(provider: Any) -> str:
     slug = str(provider or "").strip().lower()
     if slug == "nous":
         return f"hermes {profile_cli_selector()}portal"
-    if slug == QWEN_OAUTH_PROVIDER:
+    if slug == VENDORAG_OAUTH_PROVIDER:
         # `auth add` only re-reads the discontinued login's token file; `hermes model` picks a replacement.
         return f"hermes {profile_cli_selector()}model"
     return external_cli_relogin_command(slug) or f"hermes {profile_cli_selector()}auth add {slug} --type oauth"
 
 
-# Qwen OAuth was discontinued upstream (2026-04-15): no sign-in renews its token, so every
-# surface names one remedy, an API-key Qwen provider picked in `hermes model` (#161244).
-QWEN_OAUTH_PROVIDER = "qwen-oauth"
-_QWEN_API_KEY_PROVIDERS = ("alibaba-token-plan", "alibaba-coding-plan", "alibaba")
+# Vendorag OAuth was discontinued upstream (2026-04-15): no sign-in renews its token, so every
+# surface names one remedy, an API-key Vendorag provider picked in `hermes model` (#161244).
+VENDORAG_OAUTH_PROVIDER = "vendorag-oauth"
+_VENDORAG_API_KEY_PROVIDERS = ("vendorap-token-plan", "vendorap-coding-plan", "vendorap")
 _DISCONTINUED_LOGIN_COPY = "{label} rejected your saved sign-in, so the model can't be reached. {remedy}"
 
 
@@ -509,13 +509,13 @@ def discontinued_login_remedy(provider: Any, *, command: str = "") -> str:
     """The switch-provider sentence for a provider whose sign-in can no longer be renewed, else "".
     ``command`` names the setting the failing run actually reads when it is not ``model.provider``
     (``hermes model`` writes only that), e.g. ``cron.model_provider`` for an unpinned cron job."""
-    if str(provider or "").strip().lower() != QWEN_OAUTH_PROVIDER:
+    if str(provider or "").strip().lower() != VENDORAG_OAUTH_PROVIDER:
         return ""
     # A config key takes the slug, not the label: name both when the remedy is a `config set`.
-    *rest, last = (provider_label_for(slug) + (f" (`{slug}`)" if command else "") for slug in _QWEN_API_KEY_PROVIDERS)
+    *rest, last = (provider_label_for(slug) + (f" (`{slug}`)" if command else "") for slug in _VENDORAG_API_KEY_PROVIDERS)
     return (
-        "Qwen OAuth sign-in was discontinued, so Hermes can't sign you in again: switch to an "
-        f"API-key Qwen provider with `{command or oauth_relogin_command(provider)}`: {', '.join(rest)} or {last}."
+        "Vendorag OAuth sign-in was discontinued, so Hermes can't sign you in again: switch to an "
+        f"API-key Vendorag provider with `{command or oauth_relogin_command(provider)}`: {', '.join(rest)} or {last}."
     )
 
 
@@ -523,7 +523,7 @@ def declared_login_command(profile: Any) -> str:
     """The shell command for a plugin CLI's own sign-in: its resolved binary plus ``login_args``, or "".
 
     Built from the profile's declaration and a PATH lookup only: hints are rendered on the gateway's
-    event loop, and a plugin's ``setup_status()`` can run its CLI (``claude auth status``) for seconds."""
+    event loop, and a plugin's ``setup_status()`` can run its CLI (``vendorb auth status``) for seconds."""
     login_args = tuple(getattr(profile, "login_args", ()) or ())
     if profile is None or not login_args:
         return ""
@@ -628,7 +628,7 @@ def nonretryable_copy(
 ) -> str:
     """Chat copy for a terminal non-retryable rejection (auth, model missing, TLS, generic 4xx).
 
-    ``agent`` is the turn's agent: a sign-in it sent (a Claude Code login on Anthropic) gets the
+    ``agent`` is the turn's agent: a sign-in it sent (a Vendorb Code login on Vendora) gets the
     re-login copy even when the provider sits on the API-keys tab (#158828)."""
     label = provider_label_for(provider)
     display = (getattr(classified, "error_context", None) or {}).get("display_message")

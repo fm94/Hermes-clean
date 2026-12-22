@@ -89,7 +89,7 @@ approaches expiry.
 hermes proxy providers
 ```
 
-Currently shipped: `nous` (Nous Portal) and `xai` (xAI / Grok). More
+Currently shipped: `nous` (Nous Portal) and `vendorf` (vendorf / Vendore). More
 OAuth providers can be added by implementing the `UpstreamAdapter`
 interface in `hermes_cli/proxy/adapters/`.
 
@@ -128,7 +128,7 @@ clients from leaking weird requests to the upstream.
 
 ## Configuring OpenViking to use Portal
 
-[OpenViking](https://github.com/volcengine/OpenViking) is a context
+[OpenViking](https://github.com/vendorat/OpenViking) is a context
 database that needs an LLM provider for its VLM (vision/language model
 used to extract memories) and embedding model. With the proxy, you can
 point its `vlm.api_base` at your local proxy:
@@ -223,9 +223,9 @@ proxy is a credential-attaching pass-through.
 ## Future: more OAuth providers
 
 The adapter system is pluggable. Adding a new provider (e.g.
-HuggingFace, Anthropic via OAuth)
+Vendorm, Vendora via OAuth)
 requires implementing `UpstreamAdapter` in
 `hermes_cli/proxy/adapters/<provider>.py` and registering it in
 `adapters/__init__.py`. Providers that aren't OpenAI-compatible at the
-protocol level (Anthropic Messages API, for example) would need a
+protocol level (Vendora Messages API, for example) would need a
 transformation layer, which is out of scope for the current shape.

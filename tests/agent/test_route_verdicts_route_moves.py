@@ -23,14 +23,14 @@ def _tripped(agent):
     return agent
 
 
-@pytest.mark.parametrize("api_mode", ["chat_completions", "anthropic_messages"])
+@pytest.mark.parametrize("api_mode", ["chat_completions", "vendora_messages"])
 @pytest.mark.parametrize(("new_url", "kept"), [(_WELCOME, False), (_PAID + "/", True)])
 def test_nous_refresh_onto_another_host_drops_the_old_hosts_verdicts(api_mode, new_url, kept):
     """The welcome-tier heal moves the session between the welcome and paid hosts: a verdict one
     host earned must not follow it. A refreshed key on the same host keeps them."""
     agent = _tripped(_make_agent(provider="nous", base_url=_PAID))
     agent.api_mode = api_mode
-    agent._rebuild_anthropic_client = MagicMock()
+    agent._rebuild_vendora_client = MagicMock()
     with patch("hermes_cli.auth.resolve_nous_runtime_credentials",
                return_value={"api_key": "fresh-agent-key", "base_url": new_url}), \
             patch("agent.process_bootstrap.OpenAI", return_value=MagicMock()):
@@ -75,7 +75,7 @@ def _fail_over(agent):
         assert agent._try_activate_fallback() is True
 
 
-_FALLBACK = {"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}
+_FALLBACK = {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}
 
 
 def test_a_route_that_refused_streaming_does_not_turn_streaming_off_for_the_next_route():
@@ -305,7 +305,7 @@ def test_transport_recovery_onto_another_endpoint_rearms_its_effort_repair(moved
         verdict = settle_unrecovered_error(
             agent, api_error=err, classified=classify_api_error(err, provider=agent.provider, model=agent.model),
             _retry=retry, status_code=503, error_msg=str(err), is_context_length_error=False, is_rate_limited=False,
-            _is_zai_coding_overload=False, _provider=agent.provider, _base=agent.base_url, _model=agent.model,
+            _is_vendorbl_coding_overload=False, _provider=agent.provider, _base=agent.base_url, _model=agent.model,
             messages=[], api_messages=[], api_kwargs={}, active_system_prompt="", conversation_history=None,
             approx_tokens=10, retry_count=3, max_retries=3, compression_attempts=0, api_call_count=1,
         )

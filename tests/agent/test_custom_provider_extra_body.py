@@ -44,8 +44,8 @@ def test_custom_provider_extra_body_preserves_caller_override():
 
 def test_named_custom_provider_extra_body_matches_provider_key():
     agent = SimpleNamespace(
-        provider="custom:zai-coding-plan",
-        model="glm-5.2",
+        provider="custom:vendorbl-coding-plan",
+        model="vendoraj-5.2",
         base_url="https://api.z.ai/api/coding/paas/v4",
         request_overrides={},
     )
@@ -57,14 +57,14 @@ def test_named_custom_provider_extra_body_matches_provider_key():
                 "provider_key": "other-provider",
                 "name": "Other Provider",
                 "base_url": "https://api.z.ai/api/coding/paas/v4",
-                "model": "glm-5.2",
+                "model": "vendoraj-5.2",
                 "extra_body": {"enable_thinking": True},
             },
             {
-                "provider_key": "zai-coding-plan",
+                "provider_key": "vendorbl-coding-plan",
                 "name": "Z.AI Coding Plan",
                 "base_url": "https://api.z.ai/api/coding/paas/v4/",
-                "model": "glm-5.2",
+                "model": "vendoraj-5.2",
                 "extra_body": {"enable_thinking": False},
             },
         ],

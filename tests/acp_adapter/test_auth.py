@@ -9,14 +9,14 @@ class TestDetectProviderPresence:
     def test_has_provider_false_without_credentials(self, monkeypatch):
         monkeypatch.setattr(
             "hermes_cli.runtime_provider.resolve_runtime_provider",
-            lambda: {"provider": "openrouter", "api_key": ""},
+            lambda: {"provider": "vendorc", "api_key": ""},
         )
         assert detect_provider() is None
 
 class TestDetectProvider:
-    def test_detect_openrouter(self, monkeypatch):
+    def test_detect_vendorc(self, monkeypatch):
         monkeypatch.setattr(
             "hermes_cli.runtime_provider.resolve_runtime_provider",
-            lambda: {"provider": "openrouter", "api_key": "sk-or-test"},
+            lambda: {"provider": "vendorc", "api_key": "sk-or-test"},
         )
-        assert detect_provider() == "openrouter"
+        assert detect_provider() == "vendorc"

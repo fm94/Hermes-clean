@@ -1,6 +1,6 @@
-"""Tests for OpenRouter variant tag preservation in model switching.
+"""Tests for Vendorc variant tag preservation in model switching.
 
-Regression test for GitHub PR #6088 / Discord report: OpenRouter model IDs
+Regression test for GitHub PR #6088 / Discord report: Vendorc model IDs
 with variant suffixes like ``:free``, ``:extended``, ``:fast`` were being
 mangled by the colon-to-slash conversion in model_switch.py Step c.
 
@@ -18,7 +18,7 @@ from hermes_cli.model_switch import switch_model
 _MOCK_VALIDATION = {"accepted": True, "persist": True, "recognized": True, "message": None}
 
 
-def _run_switch(raw_input: str, current_provider: str = "openrouter") -> str:
+def _run_switch(raw_input: str, current_provider: str = "vendorc") -> str:
     """Run switch_model with mocked dependencies, return the resolved model name."""
     with patch("hermes_cli.model_switch.resolve_alias", return_value=None), \
          patch("hermes_cli.model_switch.list_provider_models", return_value=[]), \
@@ -31,18 +31,18 @@ def _run_switch(raw_input: str, current_provider: str = "openrouter") -> str:
         result = switch_model(
             raw_input=raw_input,
             current_provider=current_provider,
-            current_model="anthropic/claude-sonnet-4.6",
+            current_model="vendora/vendorb-sonnet-4.6",
         )
         assert result.success, f"switch_model failed: {result.error_message}"
         return result.new_model
 
 
 class TestVariantTagPreservation:
-    """OpenRouter variant tags (:free, :extended, :fast) must survive model switching."""
+    """Vendorc variant tags (:free, :extended, :fast) must survive model switching."""
 
     @pytest.mark.parametrize("model,expected", [
-        ("nvidia/nemotron-3-super-120b-a12b:free", "nvidia/nemotron-3-super-120b-a12b:free"),
-        ("anthropic/claude-sonnet-4.6:extended", "anthropic/claude-sonnet-4.6:extended"),
+        ("vendorq/nemotron-3-super-120b-a12b:free", "vendorq/nemotron-3-super-120b-a12b:free"),
+        ("vendora/vendorb-sonnet-4.6:extended", "vendora/vendorb-sonnet-4.6:extended"),
         ("meta-llama/llama-4-maverick:fast", "meta-llama/llama-4-maverick:fast"),
     ])
     def test_slash_format_preserves_variant_tag(self, model, expected):
@@ -51,22 +51,22 @@ class TestVariantTagPreservation:
 
     def test_legacy_colon_format_converts_to_slash(self):
         """Legacy vendor:model (no slash) should still be converted to vendor/model."""
-        result = _run_switch("nvidia:nemotron-3-super-120b-a12b")
-        assert result == "nvidia/nemotron-3-super-120b-a12b"
+        result = _run_switch("vendorq:nemotron-3-super-120b-a12b")
+        assert result == "vendorq/nemotron-3-super-120b-a12b"
 
 
 
 
 class TestColonFormOffAggregators:
     """``provider:model`` must resolve exactly like ``provider/model`` on a non-aggregator
-    current provider (#9748); an Ollama-style tag whose left side is not a provider is untouched."""
+    current provider (#9748); an Vendorx-style tag whose left side is not a provider is untouched."""
 
     def test_known_provider_colon_matches_slash_form(self):
         with patch("hermes_cli.model_switch.resolve_provider_full", return_value=None):
-            colon = _run_switch("Alibaba:qwen3.6-plus", current_provider="alibaba")
-            slash = _run_switch("Alibaba/qwen3.6-plus", current_provider="alibaba")
+            colon = _run_switch("Vendorap:vendorag3.6-plus", current_provider="vendorap")
+            slash = _run_switch("Vendorap/vendorag3.6-plus", current_provider="vendorap")
         assert colon == slash
 
     def test_non_provider_left_side_keeps_colon(self):
         with patch("hermes_cli.model_switch.resolve_provider_full", return_value=None):
-            assert _run_switch("qwen3.5:4b", current_provider="alibaba") == "qwen3.5:4b"
+            assert _run_switch("vendorag3.5:4b", current_provider="vendorap") == "vendorag3.5:4b"

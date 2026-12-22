@@ -28,7 +28,7 @@ def run_scenario(name, parent_prompt, *, wait_for_completions=0, timeout=420, ma
     process_registry.kill_all(source="stress-reset")
     while not process_registry.completion_queue.empty():
         process_registry.completion_queue.get_nowait()
-    parent = AIAgent(model=MODEL, provider="openrouter", quiet_mode=True,
+    parent = AIAgent(model=MODEL, provider="vendorc", quiet_mode=True,
                      enabled_toolsets=["delegation", "terminal"], skip_memory=True, skip_context_files=True,
                      max_iterations=max_iter)
     t0 = time.time()

@@ -18,7 +18,7 @@ from agent.conversation_loop import (
     _redecorate_prompt_cache_for_provider,
     _sync_failover_system_message,
 )
-from agent.prompt_caching import apply_anthropic_cache_control
+from agent.prompt_caching import apply_vendora_cache_control
 
 
 _PROMPT = (
@@ -29,7 +29,7 @@ _PROMPT = (
     "\n"
     "Conversation started: Wednesday, June 10, 2026\n"
     "Model: gpt-5.4-mini\n"
-    "Provider: openai-codex"
+    "Provider: vendorac"
 )
 
 
@@ -75,7 +75,7 @@ def _cache_agent(
         provider=provider,
         model=model,
         tools=tools or [],
-        _direct_native_anthropic_tool_cache_capability=lambda: direct_tool_cache,
+        _direct_native_vendora_tool_cache_capability=lambda: direct_tool_cache,
         client=None,
     )
 
@@ -123,7 +123,7 @@ class TestSyncFailoverSystemMessage:
 class TestSyncFailoverPreservesCacheDecoration:
     """The sync must not flatten a cache-decorated system message.
 
-    ``apply_anthropic_cache_control`` runs once per call block, before the retry
+    ``apply_vendora_cache_control`` runs once per call block, before the retry
     loop, splitting the system prompt into ``[static prefix, volatile tail]``
     blocks that carry the cache_control breakpoints. A failover fires *inside*
     that retry loop, so overwriting the list with a bare string drops both
@@ -137,15 +137,15 @@ class TestSyncFailoverPreservesCacheDecoration:
             {"role": "system", "content": prompt},
             {"role": "user", "content": "what model are you?"},
         ]
-        return apply_anthropic_cache_control(
+        return apply_vendora_cache_control(
             messages,
             cache_ttl=None,
-            native_anthropic=True,
+            native_vendora=True,
             static_system_prefix=self._STATIC,
         )
 
     def test_keeps_breakpoints_and_static_prefix(self):
-        prompt = self._STATIC + "Model: gpt-5.4-mini\nProvider: openai-codex"
+        prompt = self._STATIC + "Model: gpt-5.4-mini\nProvider: vendorac"
         agent = _agent(prompt=prompt)
         api_messages = self._decorated(prompt)
         assert isinstance(api_messages[0]["content"], list)
@@ -166,13 +166,13 @@ class TestSyncFailoverPreservesCacheDecoration:
         assert "Provider: custom" in content[1]["text"]
 
     def test_keeps_single_block_shape(self):
-        prompt = "Model: gpt-5.4-mini\nProvider: openai-codex"
+        prompt = "Model: gpt-5.4-mini\nProvider: vendorac"
         agent = _agent(prompt=prompt)
         # No static prefix match -> the single-block fallback layout.
-        api_messages = apply_anthropic_cache_control(
+        api_messages = apply_vendora_cache_control(
             [{"role": "system", "content": prompt}],
             cache_ttl=None,
-            native_anthropic=True,
+            native_vendora=True,
             static_system_prefix=None,
         )
         assert isinstance(api_messages[0]["content"], list)
@@ -202,16 +202,16 @@ class TestRedecoratePromptCacheOnPolicyChange:
         "use_caching,native,provider",
         [
             pytest.param(False, False, "openai", id="cache-off"),
-            pytest.param(True, True, "anthropic", id="native"),
+            pytest.param(True, True, "vendora", id="native"),
         ],
     )
     def test_optional_tools_return_a_complete_provider_plan(
         self, use_caching, native, provider
     ):
         prompt = self._STATIC + "volatile"
-        messages = apply_anthropic_cache_control(
+        messages = apply_vendora_cache_control(
             [{"role": "system", "content": prompt}, {"role": "user", "content": "hello"}],
-            native_anthropic=True,
+            native_vendora=True,
             static_system_prefix=self._STATIC,
         )
         registered_tools = [
@@ -257,7 +257,7 @@ class TestRedecoratePromptCacheOnPolicyChange:
             native=True,
             prompt=prompt,
             static=self._STATIC,
-            provider="anthropic",
+            provider="vendora",
         )
         decorated, _, _ = _redecorate_prompt_cache_for_provider(agent, undecorated)
         assert _count_cache_markers(decorated) >= 2
@@ -275,7 +275,7 @@ class TestRedecoratePromptCacheOnPolicyChange:
         source = build_prompt_cache_plan(
             messages,
             tools,
-            native_anthropic=True,
+            native_vendora=True,
             static_system_prefix=self._STATIC,
             direct_native_tool_cache=True,
         )
@@ -284,7 +284,7 @@ class TestRedecoratePromptCacheOnPolicyChange:
             native=False,
             prompt=messages[0]["content"],
             static=self._STATIC,
-            provider="openrouter",
+            provider="vendorc",
             tools=tools,
             direct_tool_cache=False,
         )
@@ -320,7 +320,7 @@ class TestRedecoratePromptCacheOnPolicyChange:
             {"role": "user", "content": "task"},
             {"role": "user", "content": guidance},
         ]
-        decorated = apply_anthropic_cache_control(base, native_anthropic=True)
+        decorated = apply_vendora_cache_control(base, native_vendora=True)
 
         class _Completions:
             def rebase_prepared_request(self, prepared, messages):

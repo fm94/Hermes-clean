@@ -73,8 +73,8 @@ class TestLowContextWarning:
         assert len(warning_calls) == 0
 
 
-    def test_ollama_specific_hint(self, cli_obj):
-        """Ollama-specific fix shown when port 11434 detected."""
+    def test_vendorx_specific_hint(self, cli_obj):
+        """Vendorx-specific fix shown when port 11434 detected."""
         cli_obj.agent.context_compressor.context_length = 4096
         cli_obj.base_url = "http://localhost:11434/v1"
         with patch("cli.get_tool_definitions", return_value=[]), \
@@ -82,9 +82,9 @@ class TestLowContextWarning:
             cli_obj.show_banner()
 
         calls = [str(c) for c in cli_obj.console.print.call_args_list]
-        ollama_hints = [c for c in calls if "OLLAMA_CONTEXT_LENGTH" in c]
-        assert len(ollama_hints) == 1
-        assert str(MINIMUM_CONTEXT_LENGTH) in ollama_hints[0]
+        vendorx_hints = [c for c in calls if "VENDORX_CONTEXT_LENGTH" in c]
+        assert len(vendorx_hints) == 1
+        assert str(MINIMUM_CONTEXT_LENGTH) in vendorx_hints[0]
 
 
     def test_generic_hint_for_other_servers(self, cli_obj):

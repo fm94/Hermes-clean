@@ -39,7 +39,7 @@ vi.mock('@/store/profile', async original => ({
   ensureGatewayProfile: vi.fn(async () => undefined)
 }))
 
-const picked = { model: 'grok-4.7', provider: 'xai-oauth' }
+const picked = { model: 'vendore-4.7', provider: 'vendorf-oauth' }
 const launched = async () => (await desktopSessionCreateParams('')).model
 
 const pick = (reply: unknown, model = 'queued', sessionId = 'busy') =>
@@ -145,7 +145,7 @@ describe('new chats launch on the picked route', () => {
 
   // #143323: a fallback to another provider serving the same model id fails nothing and bills the wrong
   // account; a named provider's runtime reports the bare `custom` class, which cannot resolve on create.
-  it.each(['opencode-go', 'custom'])('not the runtime the pill shows (%s)', async provider => {
+  it.each(['vendorv-go', 'custom'])('not the runtime the pill shows (%s)', async provider => {
     applyRuntimeInfo({ model: 'runtime-model', provider })
     await expect(desktopSessionCreateParams('')).resolves.toMatchObject(picked)
     setCurrentProviderTransient(provider)
@@ -154,10 +154,10 @@ describe('new chats launch on the picked route', () => {
   })
 
   it('after a refused switch, which restores the pick and the runtime display separately', async () => {
-    setCurrentProviderTransient('opencode-go')
+    setCurrentProviderTransient('vendorv-go')
     await expect(pick(Promise.reject(new Error('refused')))).resolves.toBe(false)
     await expect(desktopSessionCreateParams('')).resolves.toMatchObject(picked)
-    expect($currentProvider.get()).toBe('opencode-go')
+    expect($currentProvider.get()).toBe('vendorv-go')
   })
 
   it.each([
@@ -184,7 +184,7 @@ describe('new chats launch on the picked route', () => {
   })
 
   it('which a fresh draft repaints without the outgoing route\'s effort label', () => {
-    setCurrentProviderTransient('opencode-go')
+    setCurrentProviderTransient('vendorv-go')
     setCurrentReasoningEffortWire('max')
     restoreComposerModelSelection()
     expect([$currentProvider.get(), $currentReasoningEffortWire.get()]).toEqual([picked.provider, ''])

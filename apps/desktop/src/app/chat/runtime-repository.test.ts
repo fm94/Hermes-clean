@@ -159,7 +159,7 @@ describe('useRuntimeMessageRepository', () => {
   })
 
   it('leaves a toolCallId repeated across DIFFERENT non-folded messages untouched', () => {
-    // anthropic_messages-mode providers (e.g. Kimi) number tool_use blocks per
+    // vendora_messages-mode providers (e.g. Vendoraf) number tool_use blocks per
     // API response — `terminal_0` legitimately recurs on every turn. The key
     // space is per-message, so cross-message repeats are NOT collisions and
     // must never be renamed (renaming would defeat the identity cache and

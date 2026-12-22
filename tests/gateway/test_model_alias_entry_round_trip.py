@@ -108,13 +108,13 @@ def test_cli_model_round_trip_between_an_entry_and_an_alias_runs_each_route_with
 
 def test_launch_at_another_endpoint_drops_the_profiles_wire_and_window_pins():
     from gateway.session_policy import _drop_replaced_route_pins
-    config = {"model": {"provider": "custom", "base_url": A_URL, "api_mode": "anthropic_messages",
+    config = {"model": {"provider": "custom", "base_url": A_URL, "api_mode": "vendora_messages",
                         "context_length": 200000, "key_env": "ENTRY_A_SECRET"}}
     _drop_replaced_route_pins({"provider": "custom", "base_url": B_URL}, config)
     assert not {"api_mode", "context_length", "key_env"} & set(config["model"])
-    same = {"model": {"provider": "custom", "base_url": A_URL, "api_mode": "anthropic_messages"}}
+    same = {"model": {"provider": "custom", "base_url": A_URL, "api_mode": "vendora_messages"}}
     _drop_replaced_route_pins({"provider": "custom", "base_url": A_URL}, same)
-    assert same["model"]["api_mode"] == "anthropic_messages"
+    assert same["model"]["api_mode"] == "vendora_messages"
 
 
 @pytest.mark.parametrize("model", [
@@ -123,9 +123,9 @@ def test_launch_at_another_endpoint_drops_the_profiles_wire_and_window_pins():
 ])
 def test_launch_restating_the_profiles_own_endpoint_keeps_its_pins(model):
     from gateway.session_policy import _drop_replaced_route_pins
-    config = {"model": {**model, "api_mode": "anthropic_messages", "context_length": 200000},
+    config = {"model": {**model, "api_mode": "vendora_messages", "context_length": 200000},
               "providers": {"a": {"api": A_URL, "api_key": "sk-key-a"}}}
     _drop_replaced_route_pins({**({"provider": model["provider"]} if "provider" in model else {}), "base_url": A_URL},
                               config)
-    assert config["model"]["api_mode"] == "anthropic_messages"
+    assert config["model"]["api_mode"] == "vendora_messages"
     assert config["model"]["context_length"] == 200000

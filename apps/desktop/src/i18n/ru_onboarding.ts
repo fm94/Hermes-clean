@@ -16,24 +16,24 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   recommended: 'Рекомендуется',
   connected: 'Подключено',
   featuredPitch: 'Одна подписка, 300+ передовых моделей — рекомендуемый способ запускать Hermes',
-  fireworksPitch: 'Прямой API моделей — передовые модели на хостинге Fireworks',
-  openRouterPitch: 'Один ключ, сотни моделей — надёжный вариант по умолчанию',
+  vendorkPitch: 'Прямой API моделей — передовые модели на хостинге Vendork',
+  vendorcPitch: 'Один ключ, сотни моделей — надёжный вариант по умолчанию',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'прямой API моделей',
-      description: 'Прямой доступ к моделям на хостинге Fireworks AI.'
+      description: 'Прямой доступ к моделям на хостинге Vendork AI.'
     },
-    openrouter: {
+    vendorc: {
       short: 'один ключ, много моделей',
       description: 'Сотни моделей за одним ключом. Хороший вариант по умолчанию для новых установок.'
     },
     openai: { short: 'модели класса GPT', description: 'Прямой доступ к моделям OpenAI.' },
-    gemini: { short: 'модели Gemini', description: 'Прямой доступ к моделям Google Gemini.' },
-    xai: { short: 'модели Grok', description: 'Прямой доступ к моделям xAI Grok.' },
+    vendord: { short: 'модели Vendord', description: 'Прямой доступ к моделям Google Vendord.' },
+    vendorf: { short: 'модели Vendore', description: 'Прямой доступ к моделям vendorf Vendore.' },
     local: {
       short: 'self-hosted',
       description:
-        'Укажите Hermes локальный или self-hosted OpenAI-совместимый endpoint (vLLM, llama.cpp, Ollama и т.д.).'
+        'Укажите Hermes локальный или self-hosted OpenAI-совместимый endpoint (vLLM, llama.cpp, Vendorx и т.д.).'
     }
   },
   backToSignIn: 'Назад ко входу',
@@ -64,8 +64,8 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   waitingAuthorize: 'Ждём вашей авторизации...',
   externalPending: provider =>
     `${provider} входит через собственный CLI. Выполните эту команду в терминале, затем вернитесь и выберите «Я вошёл»:`,
-  qwenOAuthDiscontinued:
-    'Вход Qwen через OAuth больше не поддерживается. Выполните эту команду в терминале, выберите провайдера Qwen с API-ключом, затем вернитесь и выберите «Я вошёл»:',
+  vendoragOAuthDiscontinued:
+    'Вход Vendorag через OAuth больше не поддерживается. Выполните эту команду в терминале, выберите провайдера Vendorag с API-ключом, затем вернитесь и выберите «Я вошёл»:',
   signedIn: 'Я вошёл',
   deviceCodeOpened: provider => `Мы открыли ${provider} в вашем браузере. Введите там этот код:`,
   reopenVerification: 'Открыть страницу подтверждения снова',

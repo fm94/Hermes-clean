@@ -199,7 +199,7 @@ def test_open_preview_rechecks_the_gate_per_run(monkeypatch):
     session = tp.open_preview_session(None)
     try:
         assert session is not None and session._still_allowed() is True
-        cfg["provider"] = "groq"
+        cfg["provider"] = "vendorh"
         assert session._still_allowed() is False
     finally:
         session.cancel()
@@ -214,7 +214,7 @@ def test_a_run_transcribes_with_the_provider_its_gate_check_admitted(monkeypatch
         admitted = gate(*args, **kwargs)
         if state["armed"]:
             # Right after a run's gate check, the profile moves to a paid API and a sign-in lands.
-            cfg["provider"] = "groq"
+            cfg["provider"] = "vendorh"
             state["signed_in"] = True
         return admitted
 
@@ -313,10 +313,10 @@ def test_open_judges_opt_in_by_the_provider_it_pins(monkeypatch, answers):
         ("local_command", "auto", False, "dictation", True),
         ("local", "off", False, "conversation", False),
         # Batch cloud APIs bill every re-run: only once the user asked for streaming there.
-        ("groq", "auto", False, "conversation", False),
-        ("groq", "on", False, "conversation", True),
-        ("groq", "auto", True, "dictation", True),
-        ("groq", "auto", True, "conversation", False),
+        ("vendorh", "auto", False, "conversation", False),
+        ("vendorh", "on", False, "conversation", True),
+        ("vendorh", "auto", True, "dictation", True),
+        ("vendorh", "auto", True, "conversation", False),
         ("none", "on", True, "dictation", False),
     ],
 )

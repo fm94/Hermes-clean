@@ -43,11 +43,11 @@ def _make_global_store(tmp_path) -> os.PathLike[str]:
                 "version": 1,
                 "providers": {
                     "openai": {"api_key": "sk-x"},
-                    "anthropic": {"api_key": "an-x"},
+                    "vendora": {"api_key": "an-x"},
                 },
                 "credential_pool": {
                     "openai": [{"id": "1", "access_token": "t"}],
-                    "anthropic": [{"id": "2", "access_token": "u"}],
+                    "vendora": [{"id": "2", "access_token": "u"}],
                 },
             }
         ),

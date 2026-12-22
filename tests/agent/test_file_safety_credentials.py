@@ -2,7 +2,7 @@
 
 Regression for https://github.com/NousResearch/hermes-agent/issues/17656 —
 ``read_file`` was previously only sandboxed against ``HERMES_HOME`` itself,
-which left ``auth.json`` and ``.anthropic_oauth.json`` (plaintext provider
+which left ``auth.json`` and ``.vendora_oauth.json`` (plaintext provider
 keys + OAuth tokens) readable by the agent. A prompt-injection reaching
 ``read_file`` could exfiltrate active credentials.
 

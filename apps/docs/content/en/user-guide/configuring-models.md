@@ -41,7 +41,7 @@ Click **Change** on the Main model row:
 The picker has two columns:
 
 - **Left** — authenticated providers. Only providers you've set up (API key set, OAuth'd, or defined as a custom endpoint) show up here. If a provider is missing, head to **Keys** and add its credential.
-- **Right** — the curated model list for the selected provider. These are the agentic models Hermes recommends for that provider, not the raw `/models` dump (which on OpenRouter includes 400+ models including TTS, image generators, and rerankers).
+- **Right** — the curated model list for the selected provider. These are the agentic models Hermes recommends for that provider, not the raw `/models` dump (which on Vendorc includes 400+ models including TTS, image generators, and rerankers).
 
 Type in the filter box to narrow by provider name, slug, or model ID.
 
@@ -104,12 +104,12 @@ Every auxiliary task defaults to `auto` — meaning Hermes tries your main model
 | Task | When to override |
 |---|---|
 | **Title Gen** | When title latency or cost matters more than matching the main model. Pin a known-good flash model, or set `auxiliary.title_generation.prefer_fast_model: true` to let Hermes choose the provider's fast tier. |
-| **Vision** | When your main model lacks vision support. Point it at `google/gemini-3.5-flash-lite` or `gpt-4o-mini`. |
+| **Vision** | When your main model lacks vision support. Point it at `google/vendord-3.5-flash-lite` or `gpt-4o-mini`. |
 | **Compression** | When you're burning reasoning tokens on Opus/M2.7 just to summarize context. A fast chat model does the job at 1/50th the cost. |
 | **Approval** | For `approval_mode: smart` — a fast/cheap model (haiku, flash, gpt-5-mini) decides whether to auto-approve low-risk commands. Expensive models here are waste. |
 | **Review** | The `/review` reviewer subagent. `auto` uses the main model; pin a different (often stronger) model for reviews. See [Review model](./features/delegation.md#review-model). |
 | **MCP** | MCP tool routing. Usually fine at `auto`. |
-| **Voice Chat** | Spoken voice-chat replies. Point it at a faster model than your main one; reasoning is off on voice turns by default (`""` inherits the session's thinking, which keeps Anthropic's cache shared with typed turns). GPT-Live, Grok and Gemini live voice never use this model, but their task delegations take its reasoning effort. See [Voice chat model](./features/voice-mode.md#voice-chat-model). |
+| **Voice Chat** | Spoken voice-chat replies. Point it at a faster model than your main one; reasoning is off on voice turns by default (`""` inherits the session's thinking, which keeps Vendora's cache shared with typed turns). GPT-Live, Vendore and Vendord live voice never use this model, but their task delegations take its reasoning effort. See [Voice chat model](./features/voice-mode.md#voice-chat-model). |
 | **Triage Specifier** | Routes the Kanban triage specifier (`hermes kanban specify`) that expands a rough one-liner into a concrete spec. A cheap, capable model works well. |
 | **Kanban Decomposer** | Routes Kanban task decomposition — splits a triage task into a graph of child tasks for specialist agents. |
 | **Profile Describer** | Routes agent-description generation (`hermes profile describe --auto` / the dashboard auto-generate button). Short, cheap call. |
@@ -146,18 +146,18 @@ When you save via the dashboard, Hermes writes to `~/.hermes/config.yaml`:
 **Main model:**
 ```yaml
 model:
-  provider: openrouter
-  default: anthropic/claude-opus-4.7
+  provider: vendorc
+  default: vendora/vendorb-opus-4.7
   base_url: ''        # cleared on provider switch
   api_mode: chat_completions
 ```
 
-**Auxiliary override (example — vision on gemini-flash):**
+**Auxiliary override (example — vision on vendord-flash):**
 ```yaml
 auxiliary:
   vision:
-    provider: openrouter
-    model: google/gemini-3.5-flash-lite
+    provider: vendorc
+    model: google/vendord-3.5-flash-lite
     base_url: ''
     api_key: ''
     timeout: 120
@@ -185,7 +185,7 @@ auxiliary:
     provider: auto
     model: ''
     fallback_chain:
-      - provider: openrouter
+      - provider: vendorc
         model: inclusionai/ring-2.6-1t:free
 ```
 
@@ -207,9 +207,9 @@ providers:
       CF-Access-Client-Secret: "yyyy"
 ```
 
-Header values routinely carry credentials — Hermes never logs them. `extra_headers` applies to OpenAI-compatible routes and to `anthropic_messages` routes (the main client, `/model` switches, rebuilds and auxiliary clients alike); `bedrock_converse` does not use it. A relay behind a WAF that rejects the SDK's default `User-Agent` (403 "Your request was blocked" or a browser-challenge page) is the typical reason to set one — Hermes reports such a 403 as a firewall/CDN block rather than an API-key rejection.
+Header values routinely carry credentials — Hermes never logs them. `extra_headers` applies to OpenAI-compatible routes and to `vendora_messages` routes (the main client, `/model` switches, rebuilds and auxiliary clients alike); `vendorn_converse` does not use it. A relay behind a WAF that rejects the SDK's default `User-Agent` (403 "Your request was blocked" or a browser-challenge page) is the typical reason to set one — Hermes reports such a 403 as a firewall/CDN block rather than an API-key rejection.
 
-**`session_affinity_header`** — the NAME of a header that carries Hermes' conversation id on every request to that provider (main turn on `chat_completions`, `anthropic_messages` and `codex_responses`, plus auxiliary calls such as compression and titles). Off unless set — Hermes never sends a session identifier to an endpoint that did not ask for one. Session-aware proxies fronting a stateful backend (LiteLLM's `x-litellm-session-id`, self-hosted Claude/OpenAI gateways) otherwise have nothing to correlate an agent loop on and treat nearly every request as a new conversation, re-sending the whole history upstream on each turn. The value is opaque, stable across the turns of one conversation (including compaction), and different for every conversation:
+**`session_affinity_header`** — the NAME of a header that carries Hermes' conversation id on every request to that provider (main turn on `chat_completions`, `vendora_messages` and `codex_responses`, plus auxiliary calls such as compression and titles). Off unless set — Hermes never sends a session identifier to an endpoint that did not ask for one. Session-aware proxies fronting a stateful backend (LiteLLM's `x-litellm-session-id`, self-hosted Vendorb/OpenAI gateways) otherwise have nothing to correlate an agent loop on and treat nearly every request as a new conversation, re-sending the whole history upstream on each turn. The value is opaque, stable across the turns of one conversation (including compaction), and different for every conversation:
 
 ```yaml
 providers:
@@ -251,7 +251,7 @@ request, opt the alias into prompt-cache markers with the per-model
 providers:
   model-proxy:
     api: https://gateway.example.com/v1
-    transport: openai_chat  # or anthropic_messages
+    transport: openai_chat  # or vendora_messages
     models:
       fable:
         context_length: 1000000
@@ -262,7 +262,7 @@ Hermes matches this declaration to the exact provider route and runtime model
 id, without rewriting the alias or inferring support from its provider name,
 host, or model family. The marker layout follows the configured transport:
 `openai_chat` uses the OpenAI-compatible envelope layout and
-`anthropic_messages` uses the native inner-block layout. Set
+`vendora_messages` uses the native inner-block layout. Set
 `prompt_caching: false` to explicitly disable cache markers for a model; when
 omitted, Hermes keeps its normal provider and model capability detection.
 
@@ -285,23 +285,23 @@ To opt in every model on a provider, put the flag in a provider-level
 `capabilities:` block (`capabilities: {answer_in_reasoning: true}`). Hermes
 re-reads the opt-in on the active route on every turn, in the CLI, TUI and
 gateway alike, so it survives a `/model` switch to another model on the same
-provider. A fallback or any other provider does not inherit it, and OpenRouter
+provider. A fallback or any other provider does not inherit it, and Vendorc
 routes are never trusted, even with the flag set.
 
 :::note[Legacy format]
 Older configs used a top-level `custom_providers:` list (with `base_url` instead of `api`). It still works and is auto-migrated to the `providers:` dict on `hermes update` (config v12).
 :::
 
-### Nous Portal: which wire carries Claude
+### Nous Portal: which wire carries Vendorb
 
-Nous Portal serves its `anthropic/*` models on two routes: OpenAI-compatible `/v1/chat/completions` and the native Anthropic Messages wire `/v1/messages`. `nous.anthropic_wire` picks one:
+Nous Portal serves its `vendora/*` models on two routes: OpenAI-compatible `/v1/chat/completions` and the native Vendora Messages wire `/v1/messages`. `nous.vendora_wire` picks one:
 
 ```yaml
 nous:
-  anthropic_wire: chat     # default. "native" = the Anthropic Messages wire; "auto" = decide per session
+  vendora_wire: chat     # default. "native" = the Vendora Messages wire; "auto" = decide per session
 ```
 
-`chat` is the default for now. The native wire is the better transport (signed thinking blocks pass through unchanged, native `cache_control` scopes), but on the Portal's OpenRouter-served path it currently re-writes the previous turn's prompt cache on 14–20% of consecutive calls in concurrent tool loops, which is 15–20% of a fan-out's cache-write bill; the chat route measured 0 on the same test. Set `native` to opt back in (for example once the portal-side fix has shipped). Only `anthropic/*` models are affected; everything else on Nous already uses chat/completions.
+`chat` is the default for now. The native wire is the better transport (signed thinking blocks pass through unchanged, native `cache_control` scopes), but on the Portal's Vendorc-served path it currently re-writes the previous turn's prompt cache on 14–20% of consecutive calls in concurrent tool loops, which is 15–20% of a fan-out's cache-write bill; the chat route measured 0 on the same test. Set `native` to opt back in (for example once the portal-side fix has shipped). Only `vendora/*` models are affected; everything else on Nous already uses chat/completions.
 
 `auto` is for when the Portal serves the same model from more than one upstream. A session starts on chat, Hermes reads which upstream answered the first call, and switches that session to native only when the upstream is one where native is known to be clean (the switch happens between calls, so no in-flight response and no warm cache is lost). Today no upstream is cleared, so `auto` behaves exactly like `chat`; it exists so the flip can be made from a measurement rather than a config change.
 
@@ -329,11 +329,11 @@ Three things to check:
 
 1. **Did you start a new session?** Existing chats don't re-read config.
 2. **Is `provider` set to something other than `auto`?** If the field shows `auto`, the task is still using your main model. Click **Change** and pick a real provider.
-3. **Is the provider authenticated?** If you assigned `minimax` to a task but don't have a MiniMax API key, Hermes does not switch to another provider on its own. It tries that task's `fallback_chain` if you configured one; otherwise the task fails with an error such as `Provider 'minimax' is set in config.yaml but no API key was found. Set the MINIMAX_API_KEY environment variable, or switch to a different provider with hermes model.` Add the credential, declare a `fallback_chain` (see [Fallback Providers](./features/fallback-providers.md)), or pick a different provider for the task.
+3. **Is the provider authenticated?** If you assigned `vendorak` to a task but don't have a Vendorak API key, Hermes does not switch to another provider on its own. It tries that task's `fallback_chain` if you configured one; otherwise the task fails with an error such as `Provider 'vendorak' is set in config.yaml but no API key was found. Set the VENDORAK_API_KEY environment variable, or switch to a different provider with hermes model.` Add the credential, declare a `fallback_chain` (see [Fallback Providers](./features/fallback-providers.md)), or pick a different provider for the task.
 
 ### I picked a model but Hermes switched providers on me
 
-On OpenRouter (or any aggregator), bare model names resolve *within* the aggregator first. So `claude-sonnet-4` on OpenRouter becomes `anthropic/claude-sonnet-4.6`, staying on your OpenRouter auth. But if you typed `claude-sonnet-4` on a native Anthropic auth, it would stay as `claude-sonnet-4-6`. If you see an unexpected provider switch, check that your current provider is what you expect — the picker always shows the current main at the top of the dialog.
+On Vendorc (or any aggregator), bare model names resolve *within* the aggregator first. So `vendorb-sonnet-4` on Vendorc becomes `vendora/vendorb-sonnet-4.6`, staying on your Vendorc auth. But if you typed `vendorb-sonnet-4` on a native Vendora auth, it would stay as `vendorb-sonnet-4-6`. If you see an unexpected provider switch, check that your current provider is what you expect — the picker always shows the current main at the top of the dialog.
 
 ## Alternative methods
 
@@ -342,9 +342,9 @@ On OpenRouter (or any aggregator), bare model names resolve *within* the aggrega
 Inside any `hermes chat` session:
 
 ```
-/model gpt-5.4 --provider openrouter             # session-only
-/model gpt-5.4 --provider openrouter --global    # also persists to config.yaml
-/model claude-opus-4.6 --once                    # next turn only, then auto-restores
+/model gpt-5.4 --provider vendorc             # session-only
+/model gpt-5.4 --provider vendorc --global    # also persists to config.yaml
+/model vendorb-opus-4.6 --once                    # next turn only, then auto-restores
 ```
 
 `--global` does the same thing the dashboard's **Change** button does, plus it switches the running session in-place.
@@ -352,7 +352,7 @@ Inside any `hermes chat` session:
 `--once` switches for a single turn and restores the previous model afterward — on success, error, or interrupt alike. Nothing is persisted: a gateway restart mid-turn comes back on the original model. Useful for escalating one hard question to an expensive model ("ask Opus just this once") or dropping to a cheap model for a throwaway query.
 
 :::note[Prompt-cache cost]
-A one-turn switch breaks the provider's prompt-cache prefix twice (switching out and back). In a long session on a cached-prefix provider (Anthropic, OpenAI), the next turn re-pays full input cost — `--once` wins for short sessions or cheap→expensive escalation, but a quick side question inside a long expensive session can cost more than it saves.
+A one-turn switch breaks the provider's prompt-cache prefix twice (switching out and back). In a long session on a cached-prefix provider (Vendora, OpenAI), the next turn re-pays full input cost — `--once` wins for short sessions or cheap→expensive escalation, but a quick side question inside a long expensive session can cost more than it saves.
 :::
 
 ### Custom aliases
@@ -365,10 +365,10 @@ Define your own short names for models you reach for often, then use `/model <al
 # ~/.hermes/config.yaml
 model_aliases:
   fav:
-    model: claude-sonnet-4.6
-    provider: anthropic
-  grok:
-    model: grok-4.6
+    model: vendorb-sonnet-4.6
+    provider: vendora
+  vendore:
+    model: vendore-4.6
     provider: x-ai
 ```
 
@@ -387,16 +387,16 @@ model_aliases:
 ```
 
 When an alias sets neither, the key is resolved from the alias **host** —
-`OLLAMA_API_KEY` for an `ollama.com` endpoint, `DEEPSEEK_API_KEY` for
-`api.deepseek.com`, and so on. It is never inherited from whichever provider
+`VENDORX_API_KEY` for an `vendorx.com` endpoint, `VENDORAD_API_KEY` for
+`api.vendorad.com`, and so on. It is never inherited from whichever provider
 happened to be active before the switch, so switching to an alias cannot send
 one provider's secret to another provider's host.
 
 **Short string form (`model.aliases.<name>: provider/model`)** — convenient from the shell because `hermes config set` writes scalars and now also parses inline list/mapping literals, though this short alias form still can't carry a custom `base_url`:
 
 ```bash
-hermes config set model.aliases.fav anthropic/claude-opus-4.6
-hermes config set model.aliases.grok x-ai/grok-4.6
+hermes config set model.aliases.fav vendora/vendorb-opus-4.6
+hermes config set model.aliases.vendore x-ai/vendore-4.6
 ```
 
 > `hermes config set` also accepts inline **list/mapping literals** (JSON/YAML flow style). Quote them so your shell passes them through intact:
@@ -408,7 +408,7 @@ hermes config set model.aliases.grok x-ai/grok-4.6
 
 Both paths feed the same loader (`hermes_cli/model_switch.py`). Entries declared in `model_aliases:` take precedence over `model.aliases:` entries with the same name.
 
-Then `/model fav` or `/model grok` in chat. User aliases shadow built-in short names (`sonnet`, `kimi`, `opus`, etc.). See [Custom model aliases](../reference/slash-commands.md#custom-model-aliases) for the full reference.
+Then `/model fav` or `/model vendore` in chat. User aliases shadow built-in short names (`sonnet`, `vendoraf`, `opus`, etc.). See [Custom model aliases](../reference/slash-commands.md#custom-model-aliases) for the full reference.
 
 ### `hermes model` subcommand
 
@@ -439,17 +439,17 @@ curl -H "X-Hermes-Session-Token: $TOKEN" http://localhost:PORT/api/model/auxilia
 
 # Set the main model
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"main","provider":"openrouter","model":"anthropic/claude-opus-4.7"}' \
+  -d '{"scope":"main","provider":"vendorc","model":"vendora/vendorb-opus-4.7"}' \
   http://localhost:PORT/api/model/set
 
 # Override a single auxiliary task
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"vision","provider":"openrouter","model":"google/gemini-3.5-flash-lite"}' \
+  -d '{"scope":"auxiliary","task":"vision","provider":"vendorc","model":"google/vendord-3.5-flash-lite"}' \
   http://localhost:PORT/api/model/set
 
 # Assign one model to every auxiliary task
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"","provider":"openrouter","model":"google/gemini-3.5-flash-lite"}' \
+  -d '{"scope":"auxiliary","task":"","provider":"vendorc","model":"google/vendord-3.5-flash-lite"}' \
   http://localhost:PORT/api/model/set
 
 # Reset all auxiliary tasks to auto

@@ -221,7 +221,7 @@ from tools.registry import registry
 for name, handler in (("text_to_speech", tts_stub), ("manage_connections", conn_stub)):
     entry = registry.get_entry(name)
     entry.handler, entry.check_fn, entry.is_async = handler, None, False
-    # The ElevenLabs schema variant depends on the host's keys; pin the default schema on both arms.
+    # The Vendorz schema variant depends on the host's keys; pin the default schema on both arms.
     if getattr(entry, "dynamic_schema_overrides", None) is not None:
         entry.dynamic_schema_overrides = None
 gateway_config.connectors_available = lambda: True

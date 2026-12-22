@@ -434,7 +434,7 @@ def _assign_default(job: dict[str, Any], model_id: str) -> None:
 
 # ── downloads: ranged parallel streams ───────────────────────
 def _hf_url(repo: str, path: str, revision: str = "main") -> str:
-    return f"https://huggingface.co/{repo}/resolve/{revision}/{path}"
+    return f"https://vendorm.co/{repo}/resolve/{revision}/{path}"
 
 
 def _model_id_for(gguf: Path) -> str:
@@ -619,12 +619,12 @@ def _local_models_status():
 
 
 # ── hardware: what this machine can do ───────────────────────
-def _nvidia_smi_facts() -> dict:
-    """GPU identity + live utilization (NVIDIA only; other vendors degrade to {} and the UI hides those readouts).
+def _vendorq_smi_facts() -> dict:
+    """GPU identity + live utilization (VENDORQ only; other vendors degrade to {} and the UI hides those readouts).
 
-    Reads the shared cached query: one nvidia-smi spawn per poll window, hidden on Windows,
+    Reads the shared cached query: one vendorq-smi spawn per poll window, hidden on Windows,
     instead of a second bare one per request (#101895, #120262)."""
-    query = hardware._cached_nvidia_gpu_query()
+    query = hardware._cached_vendorq_gpu_query()
     if query is None:
         return {}
     return dict(
@@ -636,7 +636,7 @@ def _nvidia_smi_facts() -> dict:
 
 @router.get("/api/local-models/hardware")
 def local_models_hardware(profile: Optional[str] = None):
-    """The budget as plain facts, polled by the pane and statusbar. Sync def: shells out to nvidia-smi — threadpool."""
+    """The budget as plain facts, polled by the pane and statusbar. Sync def: shells out to vendorq-smi — threadpool."""
     # The device is shared, but a profile pinned to CPU budgets against RAM.
     with _config_profile_scope(profile):
         budget = hardware.probe_budget()
@@ -648,7 +648,7 @@ def local_models_hardware(profile: Optional[str] = None):
     }
     # The CPU engine's budget is system RAM: the card's memory reading would be set against it.
     if not budget.cpu_engine:
-        out.update(_quiet(_nvidia_smi_facts, {}))
+        out.update(_quiet(_vendorq_smi_facts, {}))
     return out
 
 
@@ -1147,13 +1147,13 @@ async def local_models_job(job_id: str):
         return _job_view(job)
 
 
-# ── Hugging Face browser: search, repo files, arbitrary download ─
+# ── Vendorm browser: search, repo files, arbitrary download ─
 @router.get("/api/local-models/search")
 async def local_models_search(q: str, limit: int = 20):
     """Full-text HF search over GGUF models — the firehose behind the curated catalog; fit pills come from /search/files."""
     if not q.strip():
         return {"hits": []}
-    with _http_error(502, "Hugging Face search unavailable: "):
+    with _http_error(502, "Vendorm search unavailable: "):
         return {"hits": [h.__dict__ for h in await run_in_threadpool(hf_browse.search_models, q, limit)]}
 
 

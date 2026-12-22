@@ -9,7 +9,7 @@ class _FakeAgent:
     def __init__(self):
         self.calls = []
         self.model = "old/model"
-        self.provider = "openrouter"
+        self.provider = "vendorc"
 
     def switch_model(self, **kwargs):
         self.calls.append(kwargs)
@@ -24,12 +24,12 @@ class _StubCLI:
         return _cli_mod.HermesCLI._stage_and_swap_model(self, result, old_model)
 
     model = "old/model"
-    provider = "openrouter"
-    requested_provider = "openrouter"
+    provider = "vendorc"
+    requested_provider = "vendorc"
     api_key = "sk-old"
     _explicit_api_key = "sk-old"
-    base_url = "https://openrouter.ai/api/v1"
-    _explicit_base_url = "https://openrouter.ai/api/v1"
+    base_url = "https://vendorc.ai/api/v1"
+    _explicit_base_url = "https://vendorc.ai/api/v1"
     api_mode = "chat_completions"
     agent = None
     _pending_model_switch_note = None
@@ -70,24 +70,24 @@ def test_cli_model_once_records_restore_and_does_not_persist(monkeypatch):
         "hermes_cli.model_switch.switch_model",
         lambda **_: ModelSwitchResult(
             success=True,
-            new_model="claude-sonnet-4.6",
-            target_provider="anthropic",
+            new_model="vendorb-sonnet-4.6",
+            target_provider="vendora",
             api_key="sk-ant",
-            base_url="https://api.anthropic.com",
-            api_mode="anthropic_messages",
-            provider_label="Anthropic",
+            base_url="https://api.vendora.com",
+            api_mode="vendora_messages",
+            provider_label="Vendora",
         ),
     )
     monkeypatch.setattr("hermes_cli.model_switch.resolve_display_context_length", lambda *a, **k: None)
 
     cli_mod.HermesCLI._handle_model_switch(
         stub,
-        "/model claude-sonnet-4.6 --provider anthropic --once",
+        "/model vendorb-sonnet-4.6 --provider vendora --once",
     )
 
-    assert stub.model == "claude-sonnet-4.6"
-    assert stub.provider == "anthropic"
-    assert stub.agent.calls[-1]["new_model"] == "claude-sonnet-4.6"
+    assert stub.model == "vendorb-sonnet-4.6"
+    assert stub.provider == "vendora"
+    assert stub.agent.calls[-1]["new_model"] == "vendorb-sonnet-4.6"
     assert stub._pending_one_turn_model_restore["model"] == "old/model"
 
 
@@ -98,19 +98,19 @@ def test_cli_restore_model_runtime_snapshot_restores_agent():
     stub.agent = _FakeAgent()
     snapshot = {
         "model": "old/model",
-        "provider": "openrouter",
-        "requested_provider": "openrouter",
+        "provider": "vendorc",
+        "requested_provider": "vendorc",
         "api_key": "sk-old",
         "explicit_api_key": "sk-old",
-        "base_url": "https://openrouter.ai/api/v1",
-        "explicit_base_url": "https://openrouter.ai/api/v1",
+        "base_url": "https://vendorc.ai/api/v1",
+        "explicit_base_url": "https://vendorc.ai/api/v1",
         "api_mode": "chat_completions",
     }
 
     cli_mod.HermesCLI._restore_model_runtime_snapshot(stub, snapshot)
 
     assert stub.model == "old/model"
-    assert stub.provider == "openrouter"
+    assert stub.provider == "vendorc"
     assert stub.agent.calls[-1]["new_model"] == "old/model"
 
 
@@ -124,7 +124,7 @@ def test_cli_restore_model_runtime_prefers_primary_runtime():
         def __init__(self):
             super().__init__()
             self.model = "temp/model"
-            self.provider = "anthropic"
+            self.provider = "vendora"
 
         def _restore_primary_runtime(self):
             self.model = self._primary_runtime["model"]
@@ -135,8 +135,8 @@ def test_cli_restore_model_runtime_prefers_primary_runtime():
     stub.agent = Agent()
     snapshot = {
         "model": "old/model",
-        "provider": "openrouter",
-        "requested_provider": "openrouter",
+        "provider": "vendorc",
+        "requested_provider": "vendorc",
         "api_key": "sk-old",
         "explicit_api_key": "sk-old",
         "base_url": "",
@@ -144,12 +144,12 @@ def test_cli_restore_model_runtime_prefers_primary_runtime():
         "api_mode": "chat_completions",
         "agent_primary_runtime": {
             "model": "old/model",
-            "provider": "openrouter",
+            "provider": "vendorc",
         },
     }
 
     cli_mod.HermesCLI._restore_model_runtime_snapshot(stub, snapshot)
 
     assert stub.agent.model == "old/model"
-    assert stub.agent.provider == "openrouter"
+    assert stub.agent.provider == "vendorc"
     assert stub.agent.calls == []

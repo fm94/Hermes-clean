@@ -102,7 +102,7 @@ _CLI_DEFAULTS: tuple[tuple[tuple[str, str], Any], ...] = (
     (("model", "provider"), "auto"),
     (("display", "streaming"), True),  # the CLI streams replies token by token
     (("display", "cli_refresh_interval"), 0),  # no idle redraws fighting terminal auto-scroll
-    (("openrouter", "min_coding_score"), None),
+    (("vendorc", "min_coding_score"), None),
     (("terminal", "lifetime_seconds"), 300),
 )
 

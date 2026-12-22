@@ -371,12 +371,12 @@ scanner version, findings, timestamp, and fresh-or-cached status in
 ### Advisory SkillEvaluator scan
 
 In addition to the built-in security scanner (which enforces the install
-policy above), Hermes can run [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator)
+policy above), Hermes can run [VENDORQ SkillEvaluator](https://github.com/VENDORQ/SkillEvaluator)
 Tier 1 checks on every hub install as a second opinion. Tier 1 is
 deterministic and keyless — PII detection (leaked emails, personal paths,
 connection strings), unicode-smuggling detection, script lint, license
 compliance, and a static security scan via
-[NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector).
+[VENDORQ SkillSpector](https://github.com/VENDORQ/SkillSpector).
 
 The scan is **advisory only**: findings are printed with file and line
 before the install confirmation, and the install continues. Findings that
@@ -392,8 +392,8 @@ the `security` check; without it that check simply reports "not run"):
 
 ```bash
 uv tool install --python 3.13 \
-  "skillevaluator @ git+https://github.com/NVIDIA/SkillEvaluator.git@v0.1.0"
-uv tool install "git+https://github.com/NVIDIA/SkillSpector.git@v2.9.5"
+  "skillevaluator @ git+https://github.com/VENDORQ/SkillEvaluator.git@v0.1.0"
+uv tool install "git+https://github.com/VENDORQ/SkillSpector.git@v2.9.5"
 ```
 
 Without the binary on PATH the scan is silently skipped. To turn it off
@@ -718,7 +718,7 @@ all refuse to change it, in every kind of session; your own edits still work. Se
 
 Browse, search, install, and manage skills from online registries, `skills.sh`, direct well-known skill endpoints, and official optional skills.
 
-Unfiltered searches (CLI, TUI, and the dashboard) are answered from a cached centralized index that covers the external registries. That index is rebuilt periodically, so when it has no match for your query Hermes also asks `skills.sh`, ClawHub, LobeHub and well-known endpoints directly — a skill published minutes ago still shows up. That extra pass gets at most 8 seconds of the search budget, so a slow registry cannot turn a miss into a long wait. Custom GitHub taps are not part of that fallback (search them with `--source github`, or via the index once it catches up), and provider filters such as `--source nvidia` do not trigger it (those registries carry no provider data).
+Unfiltered searches (CLI, TUI, and the dashboard) are answered from a cached centralized index that covers the external registries. That index is rebuilt periodically, so when it has no match for your query Hermes also asks `skills.sh`, ClawHub, LobeHub and well-known endpoints directly — a skill published minutes ago still shows up. That extra pass gets at most 8 seconds of the search budget, so a slow registry cannot turn a miss into a long wait. Custom GitHub taps are not part of that fallback (search them with `--source github`, or via the index once it catches up), and provider filters such as `--source vendorq` do not trigger it (those registries carry no provider data).
 
 ### Common commands
 
@@ -812,9 +812,9 @@ Hermes can install directly from GitHub repositories and GitHub-based taps. This
 
 Default taps (browsable without any setup):
 - [openai/skills](https://github.com/openai/skills)
-- [anthropics/skills](https://github.com/anthropics/skills)
-- [huggingface/skills](https://github.com/huggingface/skills)
-- [NVIDIA/skills](https://github.com/NVIDIA/skills) — NVIDIA-verified skills (signed `skill.oms.sig` + governance `skill-card.md`)
+- [vendoras/skills](https://github.com/vendoras/skills)
+- [vendorm/skills](https://github.com/vendorm/skills)
+- [VENDORQ/skills](https://github.com/VENDORQ/skills) — VENDORQ-verified skills (signed `skill.oms.sig` + governance `skill-card.md`)
 - [wandb/skills](https://github.com/wandb/skills), [qdrant/skills](https://github.com/qdrant/skills), [pinecone-io/skills](https://github.com/pinecone-io/skills), [makenotion/skills](https://github.com/makenotion/skills), [Airtable/skills](https://github.com/Airtable/skills), [Shopify/Shopify-AI-Toolkit](https://github.com/Shopify/Shopify-AI-Toolkit) — each vendor's own skills for its product
 - [garrytan/gstack](https://github.com/garrytan/gstack)
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) and [synthetic-sciences/openscience](https://github.com/synthetic-sciences/openscience) — ~480 scientific research skills (bioinformatics, chemistry, physics, ML training, scholarly tooling), grouped under one `science` category. Community trust: every install is security-scanned. Many wrap third-party tools with their own licenses (some GPL; KEGG requires a commercial license for non-academic use) — check each skill's prerequisites.
@@ -922,7 +922,7 @@ All hub-installed skills go through a **security scanner** that checks for data 
 Use `--force` when you have reviewed a third-party skill and want to override a non-dangerous policy block:
 
 ```bash
-hermes skills install skills-sh/anthropics/skills/pdf --force
+hermes skills install skills-sh/vendoras/skills/pdf --force
 ```
 
 Important behavior:
@@ -937,7 +937,7 @@ Important behavior:
 |-------|--------|--------|
 | `builtin` | Ships with Hermes | Always trusted |
 | `official` | `optional-skills/` in the repo | Built-in trust, no third-party warning |
-| `trusted` | Trusted registries/repos such as `openai/skills`, `anthropics/skills`, `huggingface/skills`, `NVIDIA/skills`, `wandb/skills`, `qdrant/skills`, `pinecone-io/skills`, `makenotion/skills`, `Airtable/skills`, `Shopify/Shopify-AI-Toolkit` | More permissive policy than community sources |
+| `trusted` | Trusted registries/repos such as `openai/skills`, `vendoras/skills`, `vendorm/skills`, `VENDORQ/skills`, `wandb/skills`, `qdrant/skills`, `pinecone-io/skills`, `makenotion/skills`, `Airtable/skills`, `Shopify/Shopify-AI-Toolkit` | More permissive policy than community sources |
 | `community` | Everything else (`skills.sh`, well-known endpoints, custom GitHub repos, most marketplaces) | Non-dangerous findings can be overridden with `--force`; `dangerous` verdicts stay blocked |
 
 ### Update lifecycle

@@ -15,7 +15,7 @@ _status_error = lambda msg, status: _shaped("APIStatusError", msg, status_code=s
 _boto = lambda status: _shaped("ClientError", "x", response={"ResponseMetadata": {"HTTPStatusCode": status}})
 _PHRASINGS = [  # (message or error, status, reason, rotates credential, error_context facts) the aux client matched privately
     ("Quota exceeded for this key", 403, _R.billing, True, {"quota_exhausted": True}),
-    ("this model requires a subscription, upgrade for access: https://ollama.com/upgrade", 403, _R.billing, True, {}),
+    ("this model requires a subscription, upgrade for access: https://vendorx.com/upgrade", 403, _R.billing, True, {}),
     ("RESOURCE_EXHAUSTED: project quota", 404, _R.billing, True, {}),
     ("Insufficient funds for this request", None, _R.billing, True, {}),
     ("This request requires more credits, but can only afford 7117", 402, _R.billing, True, {}),
@@ -29,10 +29,10 @@ _PHRASINGS = [  # (message or error, status, reason, rotates credential, error_c
     ('event:error :HTTP_STATUS/429 data:{"code":"Throttling.AllocationQuota","message":"Allocated quota exceeded."}', 429, _R.rate_limit, True, {"quota_exhausted": True}),
     ("unauthenticated:bad-credentials", 403, _R.auth, True, {}),
     ("Error code: 401 - invalid key", None, _R.auth, True, {}),
-    ("Model 'x' not found in our configuration or OpenRouter catalog.", 404, _R.model_not_found, False, {}),
-    ("The model qwen3:8b is not supported when using this account", 400, _R.model_entitlement, True, {}),
-    ("model kimi-k2-thinking is not supported when using this account", None, _R.model_entitlement, True, {}),
-    ("Error code: 400 - {'error': {'message': \"The 'kimi-k2' model is not supported for this account.\"}}", None, _R.model_entitlement, True, {}),
+    ("Model 'x' not found in our configuration or Vendorc catalog.", 404, _R.model_not_found, False, {}),
+    ("The model vendorag3:8b is not supported when using this account", 400, _R.model_entitlement, True, {}),
+    ("model vendoraf-k2-thinking is not supported when using this account", None, _R.model_entitlement, True, {}),
+    ("Error code: 400 - {'error': {'message': \"The 'vendoraf-k2' model is not supported for this account.\"}}", None, _R.model_entitlement, True, {}),
     ("This model is not supported for image input", 400, _R.format_error, False, {"route_rejects_model": True}),
     ("Streaming is not supported for this account", 400, _R.format_error, False, {"route_rejects_model": True}),
     ("Tool use is not supported with this model", 400, _R.format_error, False, {"route_rejects_model": True}),
@@ -61,7 +61,7 @@ _PHRASINGS = [  # (message or error, status, reason, rotates credential, error_c
 @pytest.mark.parametrize("error,status,reason,rotates,facts", _PHRASINGS)
 def test_auxiliary_phrasings_and_shapes(error, status, reason, rotates, facts):
     error = _status_error(error, status) if isinstance(error, str) else error
-    verdict = classify_api_error(error, provider="openrouter")
+    verdict = classify_api_error(error, provider="vendorc")
     assert (verdict.reason, verdict.status_code, verdict.should_rotate_credential) == (reason, status, rotates)
     assert facts.items() <= verdict.error_context.items()
     assert verdict.should_fallback or reason not in (_R.billing, _R.rate_limit, _R.model_not_found, _R.model_entitlement, _R.incomplete_response)

@@ -317,7 +317,7 @@ class TestCloudMetadataEndpoint:
     IMDS_KEY = "cloud metadata endpoint access (instance credentials)"
 
     def test_metadata_credential_fetches_flagged(self):
-        # AWS/Azure link-local IP, GCP hostname, AWS IPv6 form, Alibaba Cloud IP —
+        # AWS/Vendorp link-local IP, GCP hostname, AWS IPv6 form, Vendorap Cloud IP —
         # each is an instance-credential fetch and must prompt for approval.
         aws_ip = ".".join(["169", "254", "169", "254"])
         ali_ip = ".".join(["100", "100", "100", "200"])
@@ -1413,7 +1413,7 @@ class TestDetectSudoStdin:
 
 
 class TestMacOSPrivateSystemPaths:
-    """Inspired by Claude Code 2.1.113 "dangerous path protection".
+    """Inspired by Vendorb Code 2.1.113 "dangerous path protection".
 
     On macOS, /etc, /var, /tmp, /home are symlinks to
     /private/{etc,var,tmp,home}. A command that writes to
@@ -1438,7 +1438,7 @@ class TestMacOSPrivateSystemPaths:
 
 
 class TestKillallKillSignals:
-    """Inspired by Claude Code 2.1.113 expanded deny rules.
+    """Inspired by Vendorb Code 2.1.113 expanded deny rules.
 
     The existing pattern caught `pkill -9` but not the equivalent
     `killall -9` / `-KILL` / `-s KILL` / `-r <regex>` broad sweeps that
@@ -1467,7 +1467,7 @@ class TestKillallKillSignals:
 
 
 class TestFindExecdir:
-    """Inspired by Claude Code 2.1.113 tightening of find rules.
+    """Inspired by Vendorb Code 2.1.113 tightening of find rules.
 
     `find -execdir rm` has the same destructive effect as `find -exec rm`
     but ran in each match's directory. Previously missed because the
@@ -1775,7 +1775,7 @@ class TestApprovalTimeoutIsNotConsent:
 
 # =========================================================================
 # Coalesce identical concurrent approvals — one prompt, one answer.
-# Port of anomalyco/opencode#40869 (deduplicate websearch consent prompts):
+# Port of anomalyco/vendorv#40869 (deduplicate websearch consent prompts):
 # parallel tool calls hitting the same dangerous-command gate must produce
 # ONE user-facing prompt; followers adopt the leader's session/always/deny
 # decision, while a single-use "once" makes the follower re-prompt.

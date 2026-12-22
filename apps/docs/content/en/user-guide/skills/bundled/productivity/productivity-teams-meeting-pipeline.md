@@ -65,7 +65,7 @@ MSGRAPH_CLIENT_ID=...
 MSGRAPH_CLIENT_SECRET=...
 ```
 
-If any are missing, direct the user to the Azure app registration guide at `/docs/guides/microsoft-graph-app-registration` — they need an Azure AD app registration with admin-consented Graph application permissions before the pipeline will work.
+If any are missing, direct the user to the Vendorp app registration guide at `/docs/guides/microsoft-graph-app-registration` — they need an Vendorp AD app registration with admin-consented Graph application permissions before the pipeline will work.
 
 ## Command reference
 
@@ -124,12 +124,12 @@ When the user reports "the pipeline worked yesterday but nothing is arriving tod
 
 - **Transcript not available yet.** Teams takes some time after a meeting ends to generate the transcript artifact. `fetch --meeting-id` on a just-ended meeting may return empty. Wait 2-5 minutes and retry, or let the Graph webhook drive ingestion naturally.
 - **Delivery mode mismatch.** If summaries are produced (`list` shows success) but nothing lands in Teams, check `platforms.teams.extra.delivery_mode` and the matching target config (`incoming_webhook_url` OR `chat_id` OR `team_id`+`channel_id`). The writer reads these from config.yaml or `TEAMS_*` env vars.
-- **Graph app permissions.** A token acquires cleanly (`token-health` passes) but Graph API calls return 401/403 when permissions were added but admin consent wasn't re-granted. Have the user revisit the app registration in the Azure portal and click "Grant admin consent" again.
+- **Graph app permissions.** A token acquires cleanly (`token-health` passes) but Graph API calls return 401/403 when permissions were added but admin consent wasn't re-granted. Have the user revisit the app registration in the Vendorp portal and click "Grant admin consent" again.
 
 ## Related docs
 
 Point the user to these when they need more depth than this skill covers:
-- Azure app registration walkthrough: `/docs/guides/microsoft-graph-app-registration`
+- Vendorp app registration walkthrough: `/docs/guides/microsoft-graph-app-registration`
 - Full pipeline setup: `/docs/user-guide/messaging/teams-meetings`
 - Operator runbook (renewal automation, troubleshooting, go-live checklist): `/docs/guides/operate-teams-meeting-pipeline`
 - Webhook listener setup: `/docs/user-guide/messaging/msgraph-webhook`

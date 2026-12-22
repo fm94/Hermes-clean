@@ -34,7 +34,7 @@ def test_build_keepalive_http_client_ssl_cert_file_uses_shared_context(clean_tls
     verify = resolve_httpx_verify()
     assert isinstance(verify, (ssl.SSLContext, _AnyTlsContext))
     client = AIAgent._build_keepalive_http_client(
-        "https://ollama.example.com/v1", verify=verify,
+        "https://vendorx.example.com/v1", verify=verify,
     )
     assert isinstance(client, httpx.Client)
     assert isinstance(client._transport._pool._ssl_context, (ssl.SSLContext, _AnyTlsContext))
@@ -45,7 +45,7 @@ def test_build_keepalive_http_client_ssl_cert_file_uses_shared_context(clean_tls
 def test_build_keepalive_http_client_ssl_verify_false(clean_tls_env):
     verify = resolve_httpx_verify(ssl_verify=False)
     client = AIAgent._build_keepalive_http_client(
-        "https://ollama.example.com/v1", verify=verify,
+        "https://vendorx.example.com/v1", verify=verify,
     )
     assert isinstance(client, httpx.Client)
     assert client._transport._pool._ssl_context.check_hostname is False

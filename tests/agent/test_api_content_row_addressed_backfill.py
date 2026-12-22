@@ -121,7 +121,7 @@ class TestRealEarlyFlushAndOverrideLifecycle:
     @pytest.fixture(autouse=True)
     def _no_title_request(self, monkeypatch):
         """A real session row makes the prologue start auto-titling, which sent a title request
-        to openrouter.ai with the stand-in agent's fake key on every test. Titling is not under
+        to vendorc.ai with the stand-in agent's fake key on every test. Titling is not under
         test here."""
         monkeypatch.setattr("agent.title_generator.maybe_auto_title", lambda *args, **kwargs: None)
 

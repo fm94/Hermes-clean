@@ -6,7 +6,7 @@ re-wrote the skills index on every first call. These tests pin where the breakpo
 that the request still carries the same bytes.
 """
 
-from agent.prompt_caching import apply_anthropic_cache_control, strip_anthropic_cache_control
+from agent.prompt_caching import apply_vendora_cache_control, strip_vendora_cache_control
 
 STATIC = "You are Hermes.\n"
 SESSION = STATIC + "## Skills\n- alpha: does a thing\n"
@@ -20,7 +20,7 @@ def _marked(messages):
 
 
 def _plan(history):
-    return apply_anthropic_cache_control(
+    return apply_vendora_cache_control(
         [{"role": "system", "content": SYSTEM}] + history,
         static_system_prefix=STATIC, session_system_prompt=SESSION)
 
@@ -33,13 +33,13 @@ def test_first_call_marks_session_prompt_end_and_keeps_the_tail_breakpoint():
     # static tier, session prompt end, ephemeral tail, the one message: the provider's limit of 4.
     assert _marked(planned) == [(0, 0), (0, 1), (0, 2), (1, 0)]
     # Same bytes on the wire, and a failover re-plan gets the original string back.
-    assert strip_anthropic_cache_control(planned)[0]["content"] == SYSTEM
+    assert strip_vendora_cache_control(planned)[0]["content"] == SYSTEM
 
     # A session with no ephemeral tail is planned exactly as before.
     history = [{"role": "user", "content": "goal"}, {"role": "assistant", "content": "working"}]
-    plain = apply_anthropic_cache_control(
+    plain = apply_vendora_cache_control(
         [{"role": "system", "content": SESSION}] + history, static_system_prefix=STATIC, session_system_prompt=SESSION)
-    assert plain == apply_anthropic_cache_control(
+    assert plain == apply_vendora_cache_control(
         [{"role": "system", "content": SESSION}] + history, static_system_prefix=STATIC)
 
 
@@ -51,8 +51,8 @@ def test_a_session_that_starts_with_history_still_marks_the_end_of_the_system_pr
 
 
 def test_a_blank_session_rest_never_becomes_its_own_part():
-    """A whitespace-only text block is rejected by Anthropic (400): fall back to the two-part split."""
-    planned = apply_anthropic_cache_control(
+    """A whitespace-only text block is rejected by Vendora (400): fall back to the two-part split."""
+    planned = apply_vendora_cache_control(
         [{"role": "system", "content": SYSTEM.replace(SESSION, STATIC + "  ")}, {"role": "user", "content": "goal"}],
         static_system_prefix=STATIC, session_system_prompt=STATIC + "  ")
     assert len(planned[0]["content"]) == 2 and all(p["text"].strip() for p in planned[0]["content"])
@@ -61,7 +61,7 @@ def test_a_blank_session_rest_never_becomes_its_own_part():
 def test_strip_keeps_a_three_part_system_message_the_planner_did_not_split():
     """A context engine may send its own three plain parts; only the planner's split (part 0 marked) is joined."""
     own = [{"type": "text", "text": t} for t in ("alpha\n", "beta\n", "gamma")]
-    assert strip_anthropic_cache_control([{"role": "system", "content": list(own)}])[0]["content"] == own
+    assert strip_vendora_cache_control([{"role": "system", "content": list(own)}])[0]["content"] == own
 
 
 def test_three_part_failover_rewrite_keeps_the_unchanged_parts():

@@ -15,7 +15,7 @@ from hermes_cli.web_models import CustomEndpointUpdate
 from hermes_cli.web_routers.config_env import _write_custom_endpoint
 
 _BASE_URL = "http://192.168.1.69:11434/v1"
-_MODEL = "qwen3:8b"
+_MODEL = "vendorag3:8b"
 
 
 def _cfg_with_pin() -> dict:

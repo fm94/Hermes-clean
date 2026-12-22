@@ -22,7 +22,7 @@ from agent.credential_pool import CredentialPool, PooledCredential
 def _entry(entry_id: str) -> PooledCredential:
     return PooledCredential(
         id=entry_id,
-        provider="anthropic",
+        provider="vendora",
         auth_type="oauth",
         access_token="tok",
         label=entry_id,
@@ -40,7 +40,7 @@ def _bare_pool(entries):
     pool._current_id = None
     pool._max_concurrent = 2
     pool._unmatched_rotation_streak = 0
-    pool.provider = "anthropic"
+    pool.provider = "vendora"
     return pool
 
 

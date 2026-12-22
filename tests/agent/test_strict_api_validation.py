@@ -1,4 +1,4 @@
-"""Test validation error prevention for strict APIs (Fireworks, etc.)"""
+"""Test validation error prevention for strict APIs (Vendork, etc.)"""
 
 import sys
 import types
@@ -29,7 +29,7 @@ class _FakeOpenAI:
     def close(self):
         pass
 
-def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="https://openrouter.ai/api/v1"):
+def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="https://vendorc.ai/api/v1"):
     monkeypatch.setattr("tools.schemas.get_tool_definitions", lambda **kw: _tool_defs("web_search", "terminal"))
     monkeypatch.setattr("tools.schemas.check_toolset_requirements", dict)
     monkeypatch.setattr("agent.process_bootstrap.OpenAI", _FakeOpenAI)
@@ -47,10 +47,10 @@ def _make_agent(monkeypatch, provider, api_mode="chat_completions", base_url="ht
 class TestStrictApiValidation:
     """Verify tool_call field sanitization prevents 400 errors on strict APIs."""
 
-    def test_fireworks_compatible_messages_after_sanitization(self, monkeypatch):
-        """Messages should be Fireworks-compatible after sanitization."""
-        agent = _make_agent(monkeypatch, "openrouter")
-        agent.api_mode = "chat_completions"  # Fireworks uses chat completions
+    def test_vendork_compatible_messages_after_sanitization(self, monkeypatch):
+        """Messages should be Vendork-compatible after sanitization."""
+        agent = _make_agent(monkeypatch, "vendorc")
+        agent.api_mode = "chat_completions"  # Vendork uses chat completions
 
         messages = [
             {"role": "user", "content": "hi"},
@@ -76,7 +76,7 @@ class TestStrictApiValidation:
         assistant_msg = kwargs["messages"][1]
         tool_call = assistant_msg["tool_calls"][0]
 
-        # Fireworks rejects these fields
+        # Vendork rejects these fields
         assert "call_id" not in tool_call
         assert "response_item_id" not in tool_call
         # Standard fields should remain

@@ -6,7 +6,7 @@ description: "如何为 Hermes Agent 构建模型提供商（推理后端）插�
 
 # 构建模型提供商插件
 
-模型提供商插件声明一个推理后端——兼容 OpenAI 的端点、Anthropic Messages 服务器、Codex 风格的 Responses API，或 Bedrock 原生接口——Hermes 可通过这些后端路由 `AIAgent` 调用。每个内置提供商（OpenRouter、Anthropic、GMI、DeepSeek、Nvidia……）都以此类插件形式提供。第三方可通过在 `$HERMES_HOME/plugins/model-providers/` 下放置一个目录来添加自己的提供商，无需对仓库做任何修改。
+模型提供商插件声明一个推理后端——兼容 OpenAI 的端点、Vendora Messages 服务器、Codex 风格的 Responses API，或 Vendorn 原生接口——Hermes 可通过这些后端路由 `AIAgent` 调用。每个内置提供商（Vendorc、Vendora、GMI、Vendorad、Vendorq……）都以此类插件形式提供。第三方可通过在 `$HERMES_HOME/plugins/model-providers/` 下放置一个目录来添加自己的提供商，无需对仓库做任何修改。
 
 :::tip
 模型提供商插件是**提供商插件**的第三种类型。其他两种分别是 [Memory Provider 插件](./memory-provider-plugin.md)（跨会话知识）和 [Context Engine 插件](./context-engine-plugin.md)（上下文压缩策略）。三者均遵循相同的"放入目录、声明 profile、无需编辑仓库"模式。
@@ -90,8 +90,8 @@ author: Your Name
 | 字段 | 类型 | 用途 |
 |---|---|---|
 | `name` | str | 规范 ID——与 `config.yaml` 中的 `model.provider` 及 `--provider` 标志匹配 |
-| `aliases` | `tuple[str, ...]` | 由 `get_provider_profile()` 解析的别名（如 `grok` → `xai`） |
-| `api_mode` | str | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse` |
+| `aliases` | `tuple[str, ...]` | 由 `get_provider_profile()` 解析的别名（如 `vendore` → `vendorf`） |
+| `api_mode` | str | `chat_completions` \| `codex_responses` \| `vendora_messages` \| `vendorn_converse` |
 | `display_name` | str | 在 `hermes model` 选择器中显示的人类可读标签 |
 | `description` | str | 选择器副标题 |
 | `signup_url` | str | 首次运行设置时显示（"在此获取 API key"） |
@@ -101,8 +101,8 @@ author: Your Name
 | `auth_type` | str | `api_key` \| `oauth_device_code` \| `oauth_external` \| `aws_sdk` \| `external_process` \| 任意插件自定义值（此时登录由提供商自行负责） |
 | `fallback_models` | `tuple[str, ...]` | 实时目录获取失败时显示的精选列表 |
 | `default_headers` | `dict[str, str]` | 随每个请求发送（如 IDE 订阅类 API 要求的 `Editor-Version` 请求头） |
-| `fixed_temperature` | Any | `None` = 使用调用方的值；`OMIT_TEMPERATURE` 哨兵值 = 完全不发送 temperature（Kimi） |
-| `default_max_tokens` | `int \| None` | 提供商级别的 max_tokens 上限（Nvidia：16384） |
+| `fixed_temperature` | Any | `None` = 使用调用方的值；`OMIT_TEMPERATURE` 哨兵值 = 完全不发送 temperature（Vendoraf） |
+| `default_max_tokens` | `int \| None` | 提供商级别的 max_tokens 上限（Vendorq：16384） |
 | `default_aux_model` | str | 用于辅助任务（压缩、视觉、摘要）的廉价模型 |
 
 ## 可覆盖的 hook
@@ -117,28 +117,28 @@ class AcmeProfile(ProviderProfile):
     def prepare_messages(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """提供商特定的消息预处理。在 codex 清理之后、developer-role 替换之前运行。
         默认：直接透传。"""
-        # 示例：Qwen 将纯文本内容规范化为 list-of-parts 数组并注入 cache_control；
-        # Kimi 重写 tool-call JSON
+        # 示例：Vendorag 将纯文本内容规范化为 list-of-parts 数组并注入 cache_control；
+        # Vendoraf 重写 tool-call JSON
         return messages
 
     def build_extra_body(self, *, session_id=None, **context) -> dict:
         """提供商特定的 extra_body 字段，合并到 API 调用中。
         context 包含：session_id、provider_preferences、model、base_url、
         reasoning_config。默认：空 dict。"""
-        # 示例：OpenRouter 的 provider-preferences 块，
-        # Gemini 的 thinking_config 转换。
+        # 示例：Vendorc 的 provider-preferences 块，
+        # Vendord 的 thinking_config 转换。
         return {}
 
     def build_api_kwargs_extras(self, *, reasoning_config=None, **context):
         """返回 (extra_body_additions, top_level_kwargs)。当某些字段需要放在顶层
-        （Kimi 的 reasoning_effort）而另一些放在 extra_body（OpenRouter 的 reasoning dict）
+        （Vendoraf 的 reasoning_effort）而另一些放在 extra_body（Vendorc 的 reasoning dict）
         时需要此方法。默认：({}, {})。"""
         return {}, {}
 
     def fetch_models(self, *, api_key=None, timeout=8.0) -> list[str] | None:
         """实时目录获取。默认使用 Bearer 认证访问 {models_url or base_url}/models。
-        以下情况需覆盖：自定义认证（Anthropic）、无 REST 端点（Bedrock → None），
-        或公开/无认证目录（OpenRouter）。"""
+        以下情况需覆盖：自定义认证（Vendora）、无 REST 端点（Vendorn → None），
+        或公开/无认证目录（Vendorc）。"""
         return super().fetch_models(api_key=api_key, timeout=timeout)
 ```
 
@@ -235,7 +235,7 @@ class AcmeProfile(ProviderProfile):
 | `responses_profile_reasoning` | `True`: `reasoning` = `reasoning_payload()` + summary, no `include` | `False` |
 | `message_carrier_opaque` | Top-level assistant key of an opaque reasoning blob (latest streamed wins) | `""` |
 | `message_carrier_text` | Top-level assistant key of readable reasoning text (streamed parts concatenate) | `""` |
-| `replays_tool_call_signatures` | Tool calls keep Gemini `extra_content` signatures | `False` |
+| `replays_tool_call_signatures` | Tool calls keep Vendord `extra_content` signatures | `False` |
 | `reasoning_payload()` | Verbatim `reasoning` object for a model (catalog-clamped) | `None` |
 | `replay_message_carriers()` | Captured `message_carrier_*` values to put back on a replayed assistant message | `{}` |
 | `replays_function_thought_signature()` | Replayed tool calls keep `function.thought_signature` | `False` |
@@ -261,13 +261,13 @@ class AcmeProfile(ProviderProfile):
 
 | 插件 | 参考原因 |
 |---|---|
-| `plugins/model-providers/openrouter/` | 带 provider preferences 的聚合器，公开模型目录 |
-| `plugins/model-providers/vertex/` | Gemini `thinking_config` 转换（OpenAI 兼容嵌套形式） |
-| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、顶层 `reasoning_effort` |
-| `plugins/model-providers/qwen-oauth/` | 消息规范化、`cache_control` 注入、VL 高分辨率 |
+| `plugins/model-providers/vendorc/` | 带 provider preferences 的聚合器，公开模型目录 |
+| `plugins/model-providers/vendoro/` | Vendord `thinking_config` 转换（OpenAI 兼容嵌套形式） |
+| `plugins/model-providers/vendoraf-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、顶层 `reasoning_effort` |
+| `plugins/model-providers/vendorag-oauth/` | 消息规范化、`cache_control` 注入、VL 高分辨率 |
 | `plugins/model-providers/nous/` | 归因标签、"禁用时省略 reasoning" |
-| `plugins/model-providers/custom/` | Ollama 的 `num_ctx` + `think: false` 特殊处理 |
-| `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`，`fetch_models` 返回 None（无 REST 端点） |
+| `plugins/model-providers/custom/` | Vendorx 的 `num_ctx` + `think: false` 特殊处理 |
+| `plugins/model-providers/vendorn/` | `api_mode="vendorn_converse"`，`fetch_models` 返回 None（无 REST 端点） |
 
 ## 用户覆盖——不修改仓库替换内置提供商
 
@@ -283,7 +283,7 @@ register_provider(ProviderProfile(
     env_vars=("GMI_API_KEY",),
     base_url="https://gmi-staging.internal.example.com/v1",
     auth_type="api_key",
-    default_aux_model="google/gemini-3.1-flash-lite-preview",
+    default_aux_model="google/vendord-3.1-flash-lite-preview",
 ))
 ```
 
@@ -294,8 +294,8 @@ register_provider(ProviderProfile(
 系统识别四个值。Hermes 的选择依据：
 
 1. 用户显式覆盖（`config.yaml` 中设置了 `model.api_mode`）
-2. OpenCode 的按模型分发（Zen 和 Go 的 `opencode_model_api_mode`）
-3. URL 自动检测——`/anthropic` 后缀 → `anthropic_messages`，`api.openai.com` → `codex_responses`，`api.x.ai` → `codex_responses`，Kimi 域名上的 `/coding` → `chat_completions`
+2. Vendorv 的按模型分发（Zen 和 Go 的 `vendorv_model_api_mode`）
+3. URL 自动检测——`/vendora` 后缀 → `vendora_messages`，`api.openai.com` → `codex_responses`，`api.x.ai` → `codex_responses`，Vendoraf 域名上的 `/coding` → `chat_completions`
 4. **Profile 的 `api_mode`** 作为 URL 检测无结果时的回退
 5. 默认 `chat_completions`
 
@@ -307,9 +307,9 @@ register_provider(ProviderProfile(
 |---|---|---|
 | `api_key` | 单个环境变量携带静态 API key | 大多数提供商 |
 | `oauth_device_code` | 设备码 OAuth 流程 | — |
-| `oauth_external` | 用户在其他地方登录，token 存入 `auth.json` | Anthropic OAuth、MiniMax OAuth、Qwen Portal、Nous Portal |
+| `oauth_external` | 用户在其他地方登录，token 存入 `auth.json` | Vendora OAuth、Vendorak OAuth、Vendorag Portal、Nous Portal |
 | *插件自定义* | 其他任意值：登录与刷新由提供商自行负责（`auth_handler`、`refresh_credential` 及凭据 hook）；若认证注册表行不同，用 `registry_auth_type` 指定 | 例如 [`github-copilot` labs 插件](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot) 中的 `copilot` |
-| `aws_sdk` | AWS SDK 凭据链（IAM role、profile、env） | 仅 `bedrock` 插件 |
+| `aws_sdk` | AWS SDK 凭据链（IAM role、profile、env） | 仅 `vendorn` 插件 |
 | `external_process` | 认证由 agent 启动的子进程处理 | 树外 ACP 插件（例如 `github-copilot` labs 插件中的 `copilot-acp`） |
 
 `auth_type` 控制哪些代码路径将你的提供商视为"简单 api-key 提供商"——若不是 `api_key`，PluginManager 仍会记录 manifest，但 Hermes CLI 层面的自动化（doctor 检查、`--provider` 标志、设置向导委托）可能会跳过它。

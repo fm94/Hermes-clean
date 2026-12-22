@@ -12,8 +12,8 @@ def _make_agent_with_compressor() -> AIAgent:
 
     # Primary model settings
     agent.model = "primary-model"
-    agent.provider = "openrouter"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.api_key = "sk-primary"
     agent.api_mode = "chat_completions"
     agent.client = MagicMock()
@@ -32,9 +32,9 @@ def _make_agent_with_compressor() -> AIAgent:
     compressor = ContextCompressor(
         model="primary-model",
         threshold_percent=0.50,
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_key="sk-primary",
-        provider="openrouter",
+        provider="vendorc",
         quiet_mode=True,
     )
     agent.context_compressor = compressor

@@ -41,7 +41,7 @@ class TestBuildToolCall:
 # ---------------------------------------------------------------------------
 
 class TestMapFinishReason:
-    ANTHROPIC_MAP = {
+    VENDORA_MAP = {
         "end_turn": "stop",
         "tool_use": "tool_calls",
         "max_tokens": "length",
@@ -50,16 +50,16 @@ class TestMapFinishReason:
     }
 
     def test_known_reason(self):
-        assert map_finish_reason("end_turn", self.ANTHROPIC_MAP) == "stop"
-        assert map_finish_reason("tool_use", self.ANTHROPIC_MAP) == "tool_calls"
-        assert map_finish_reason("max_tokens", self.ANTHROPIC_MAP) == "length"
-        assert map_finish_reason("refusal", self.ANTHROPIC_MAP) == "content_filter"
+        assert map_finish_reason("end_turn", self.VENDORA_MAP) == "stop"
+        assert map_finish_reason("tool_use", self.VENDORA_MAP) == "tool_calls"
+        assert map_finish_reason("max_tokens", self.VENDORA_MAP) == "length"
+        assert map_finish_reason("refusal", self.VENDORA_MAP) == "content_filter"
 
     def test_unknown_reason_defaults_to_stop(self):
-        assert map_finish_reason("something_new", self.ANTHROPIC_MAP) == "stop"
+        assert map_finish_reason("something_new", self.VENDORA_MAP) == "stop"
 
     def test_none_reason(self):
-        assert map_finish_reason(None, self.ANTHROPIC_MAP) == "stop"
+        assert map_finish_reason(None, self.VENDORA_MAP) == "stop"
 
 
 # ---------------------------------------------------------------------------
@@ -95,7 +95,7 @@ class TestToolCallBackwardCompat:
 
         This is the exact pattern that was broken before the extra_content
         property was added — ToolCall lacked the property so getattr always
-        returned None, silently dropping the Gemini thought_signature and
+        returned None, silently dropping the Vendord thought_signature and
         causing HTTP 400 on subsequent turns (issue #14488).
         """
         ec = {"google": {"thought_signature": "SIG_ABC123"}}

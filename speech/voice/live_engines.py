@@ -3,7 +3,7 @@
 ``voice.voice_chat_mode`` picks how the Desktop voice conversation is wired:
 
 * ``chained`` — STT → Hermes turn → TTS;
-* ``gpt-live`` / ``grok-live`` / ``gemini-live`` / ``elevenlabs-live`` — one full-duplex vendor
+* ``gpt-live`` / ``vendore-live`` / ``vendord-live`` / ``vendorz-live`` — one full-duplex vendor
   voice model (the "mouth") holds the conversation and delegates real work to Hermes (the "brain");
 * ``auto`` (the default for new configs) — the first engine in ``AUTO_ORDER`` whose credential
   resolves for the talked-to profile, else ``chained``.
@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from speech.voice import elevenlabs_live, gemini_live, grok_live, live
+from speech.voice import vendorz_live, vendord_live, vendore_live, live
 from speech.voice.live_policy import greeting_text, voice_section
 
 CHAINED_MODE = "chained"
@@ -55,17 +55,17 @@ def _gpt_live_session(req: LiveSessionRequest, _voice: dict[str, Any]) -> dict[s
     return live.create_webrtc_session(req.sdp, req.history)
 
 
-def _gemini_live_session(req: LiveSessionRequest, _voice: dict[str, Any]) -> dict[str, Any]:
-    return gemini_live.create_gemini_session(
+def _vendord_live_session(req: LiveSessionRequest, _voice: dict[str, Any]) -> dict[str, Any]:
+    return vendord_live.create_vendord_session(
         req.history, model=req.model, voice=req.voice, resume_handle=req.resume_handle, no_search=req.no_search)
 
 
-def _grok_live_session(req: LiveSessionRequest, voice: dict[str, Any]) -> dict[str, Any]:
-    return grok_live.create_grok_session(voice, req.history)
+def _vendore_live_session(req: LiveSessionRequest, voice: dict[str, Any]) -> dict[str, Any]:
+    return vendore_live.create_vendore_session(voice, req.history)
 
 
-def _elevenlabs_live_session(req: LiveSessionRequest, voice: dict[str, Any]) -> dict[str, Any]:
-    return elevenlabs_live.create_elevenlabs_session(voice, req.history)
+def _vendorz_live_session(req: LiveSessionRequest, voice: dict[str, Any]) -> dict[str, Any]:
+    return vendorz_live.create_vendorz_session(voice, req.history)
 
 
 LIVE_ENGINES: dict[str, LiveEngine] = {
@@ -73,19 +73,19 @@ LIVE_ENGINES: dict[str, LiveEngine] = {
     for engine in (
         LiveEngine("gpt-live", frozenset({"gptlive", "live", "openai"}), live.gpt_live_status, _gpt_live_session,
                    live.release_session),
-        LiveEngine("grok-live", frozenset({"grok", "groklive", "grok-voice", "xai"}),
-                   grok_live.grok_live_status, _grok_live_session),
-        LiveEngine("gemini-live", frozenset({"geminilive", "gemini"}),
-                   gemini_live.resolve_gemini_live_status, _gemini_live_session),
-        LiveEngine("elevenlabs-live", frozenset({"elevenlabs", "elevenlabslive", "eleven-live", "11labs"}),
-                   elevenlabs_live.elevenlabs_live_status, _elevenlabs_live_session),
+        LiveEngine("vendore-live", frozenset({"vendore", "vendorelive", "vendore-voice", "vendorf"}),
+                   vendore_live.vendore_live_status, _vendore_live_session),
+        LiveEngine("vendord-live", frozenset({"vendordlive", "vendord"}),
+                   vendord_live.resolve_vendord_live_status, _vendord_live_session),
+        LiveEngine("vendorz-live", frozenset({"vendorz", "vendorzlive", "eleven-live", "11labs"}),
+                   vendorz_live.vendorz_live_status, _vendorz_live_session),
     )
 }
-# Auto picks the first engine the profile can start. ElevenLabs is opt-in only: its key is the
+# Auto picks the first engine the profile can start. Vendorz is opt-in only: its key is the
 # one many profiles already hold for TTS/STT, and auto must not start billing call minutes on it.
 # GPT-Live goes first and is ready on a Nous account with paid access alone (``live_auth``: Nous
 # credits last under ``voice.gpt_live.auth: auto``), so signing in to Nous makes calls live.
-AUTO_ORDER = ("gpt-live", "grok-live", "gemini-live")
+AUTO_ORDER = ("gpt-live", "vendore-live", "vendord-live")
 VOICE_CHAT_MODES = (AUTO_MODE, CHAINED_MODE, *LIVE_ENGINES)
 _ALIASES = {alias: engine.mode for engine in LIVE_ENGINES.values() for alias in engine.aliases}
 
@@ -119,7 +119,7 @@ def resolve_voice_live_status(voice: Optional[dict[str, Any]] = None) -> dict[st
         mode = auto_candidates[0] if auto_candidates else CHAINED_MODE
     active = engines.get(mode) or {
         "available": False,
-        "reason": None if selected == CHAINED_MODE else "no realtime voice credential (OpenAI, xAI or Gemini)",
+        "reason": None if selected == CHAINED_MODE else "no realtime voice credential (OpenAI, vendorf or Vendord)",
         "model": "",
         "voice": "",
     }

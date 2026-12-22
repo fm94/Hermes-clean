@@ -175,8 +175,8 @@ class _FakeAgent:
     def __init__(self):
         self.session_id = "sess-1"
         self.model = "test/model"
-        self.provider = "openrouter"
-        self.base_url = "https://openrouter.ai/api/v1"
+        self.provider = "vendorc"
+        self.base_url = "https://vendorc.ai/api/v1"
         self.api_key = "sk-x"
         self.api_mode = "chat_completions"
         self.platform = "cli"
@@ -331,7 +331,7 @@ class TestFlushOverrideSidecar:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -866,7 +866,7 @@ class TestFlushCompressedSummaryOverrideGuard:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -974,7 +974,7 @@ class TestFlushSanitizeDivergenceCapture:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -1039,7 +1039,7 @@ class TestMaxIterationsSummaryReplay:
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -1095,10 +1095,10 @@ class TestSessionRowExistsBeforePreflightCompaction:
     def _make_agent(self, db, sid, *, in_place, current_user_content="hello"):
         from run_agent import AIAgent
 
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
             agent = AIAgent(
                 api_key="test-key",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 model="test/model",
                 platform="cli",
                 quiet_mode=True,

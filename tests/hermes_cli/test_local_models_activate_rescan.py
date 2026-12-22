@@ -18,7 +18,7 @@ def test_activate_rescans_through_state_endpoint_when_supervisor_is_none(
 
     staged = tmp_path / "models"
     staged.mkdir(parents=True)
-    (staged / "Qwen3-4B-Q4_K_M.gguf").write_bytes(b"GGUF\x00\x00\x00\x00")
+    (staged / "Vendorag3-4B-Q4_K_M.gguf").write_bytes(b"GGUF\x00\x00\x00\x00")
 
     calls = {"refresh": 0, "known": [{"id": "some-other-model"}]}
 
@@ -29,7 +29,7 @@ def test_activate_rescans_through_state_endpoint_when_supervisor_is_none(
         assert path == "/models"
         return {"data": calls["known"]}
 
-    job = lm._job("model-activate", "Qwen3-4B-Q4_K_M", model_id="Qwen3-4B-Q4_K_M")
+    job = lm._job("model-activate", "Vendorag3-4B-Q4_K_M", model_id="Vendorag3-4B-Q4_K_M")
     with (
         patch.object(lm.bootstrap, "ensure_local_runtime", return_value=None),
         patch.object(
@@ -49,7 +49,7 @@ def test_activate_rescans_through_state_endpoint_when_supervisor_is_none(
         lm._ensure_server(
             job,
             {"local_runtime": {"enabled": True}},
-            "Qwen3-4B-Q4_K_M",
+            "Vendorag3-4B-Q4_K_M",
             fail_detail="server failed",
             skip_msg="skipped",
         )
@@ -69,9 +69,9 @@ def test_activate_skips_rescan_when_owned_server_already_lists_the_model(
 
     class FakeSup:
         def models(self):
-            return {"Qwen3-4B-Q4_K_M": "loaded"}
+            return {"Vendorag3-4B-Q4_K_M": "loaded"}
 
-    job = lm._job("model-activate", "Qwen3-4B-Q4_K_M", model_id="Qwen3-4B-Q4_K_M")
+    job = lm._job("model-activate", "Vendorag3-4B-Q4_K_M", model_id="Vendorag3-4B-Q4_K_M")
     with (
         patch.object(lm.bootstrap, "ensure_local_runtime", return_value=FakeSup()),
         patch.object(
@@ -83,7 +83,7 @@ def test_activate_skips_rescan_when_owned_server_already_lists_the_model(
         lm._ensure_server(
             job,
             {"local_runtime": {"enabled": True}},
-            "Qwen3-4B-Q4_K_M",
+            "Vendorag3-4B-Q4_K_M",
             fail_detail="server failed",
             skip_msg="skipped",
         )

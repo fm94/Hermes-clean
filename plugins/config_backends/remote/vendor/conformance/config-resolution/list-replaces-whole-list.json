@@ -14,7 +14,7 @@
         },
         "fallback_providers": [
           {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "model": "a"
           }
         ]

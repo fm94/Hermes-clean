@@ -9,7 +9,7 @@ import type {
   CancelUpdateResponse,
   CuratorStatusResponse,
   DebugShareResponse,
-  ElevenLabsVoicesResponse,
+  VendorzVoicesResponse,
   MemoryProviderConfig,
   MemoryProviderOAuthStatus,
   MemoryStatusResponse,
@@ -348,9 +348,9 @@ export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner
   })
 }
 
-export function getElevenLabsVoices(profile?: ProfileScope): Promise<ElevenLabsVoicesResponse> {
-  return hermesApi<ElevenLabsVoicesResponse>({
-    path: '/api/audio/elevenlabs/voices',
+export function getVendorzVoices(profile?: ProfileScope): Promise<VendorzVoicesResponse> {
+  return hermesApi<VendorzVoicesResponse>({
+    path: '/api/audio/vendorz/voices',
     ...capabilityScoped(profile)
   })
 }

@@ -57,7 +57,7 @@ class _Chat(BasePlatformAdapter):
 
 
 class _NativeStreamChat(_Chat):
-    """WeCom's shape: no edits, a native cumulative stream that opens with an empty seed frame."""
+    """Vendorba's shape: no edits, a native cumulative stream that opens with an empty seed frame."""
 
     SUPPORTS_NATIVE_STREAMING = True
 

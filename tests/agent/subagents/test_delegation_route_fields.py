@@ -15,7 +15,7 @@ import pytest
 from agent.delegation_provider import DelegationProvider
 
 CODEX = {"base_url": "https://chatgpt.com/backend-api/codex", "api_key": "codex-key", "model": "gpt-6-astra"}
-LOCAL = {"base_url": "http://127.0.0.1:8080/v1", "api_key": "k", "model": "qwen3-local"}
+LOCAL = {"base_url": "http://127.0.0.1:8080/v1", "api_key": "k", "model": "vendorag3-local"}
 
 
 class _Backend(DelegationProvider):
@@ -35,8 +35,8 @@ class _Backend(DelegationProvider):
 
 def _parent(request_overrides=None):
     parent = MagicMock()
-    parent.base_url, parent.api_key, parent.provider = "https://openrouter.ai/api/v1", "parent-key", "openrouter"
-    parent.api_mode, parent.model, parent.platform = "chat_completions", "anthropic/claude-sonnet-4", "cli"
+    parent.base_url, parent.api_key, parent.provider = "https://vendorc.ai/api/v1", "parent-key", "vendorc"
+    parent.api_mode, parent.model, parent.platform = "chat_completions", "vendora/vendorb-sonnet-4", "cli"
     parent.request_overrides = request_overrides or {}
     parent.reasoning_config = {"enabled": True, "effort": "medium"}
     parent.providers_allowed = parent.providers_ignored = parent.providers_order = parent.provider_sort = None
@@ -162,10 +162,10 @@ def test_labelled_route_result_reports_what_the_child_ran_on():
                                   {**LOCAL, "reasoning_effort": "none", "label": "local"}])
     entry = _build_result_entry(deep, {"final_response": "ok", "completed": True}, 0, 1.0,
                                 _SchemaOutcome(None, None, [], 0))
-    assert entry["route"] == {"backend": "route-fields", "label": "deep", "provider": "openai-codex",
+    assert entry["route"] == {"backend": "route-fields", "label": "deep", "provider": "vendorac",
                               "model": "gpt-6-astra", "reasoning_effort": "high", "service_tier": "fast"}
     assert _fabricated_entry(1, "error", "boom", local)["route"] == {
-        "backend": "route-fields", "label": "local", "provider": "custom", "model": "qwen3-local",
+        "backend": "route-fields", "label": "local", "provider": "custom", "model": "vendorag3-local",
         "reasoning_effort": "none", "service_tier": "normal"}
 
 
@@ -180,7 +180,7 @@ def test_every_backend_routed_result_names_its_backend_and_the_default_keeps_its
                                    _SchemaOutcome(None, None, [], 0))
 
     _, _, (routed,) = _spawn([{**LOCAL, "reasoning_effort": "high"}])
-    assert entry_of(routed)["route"] == {"backend": "route-fields", "provider": "custom", "model": "qwen3-local",
+    assert entry_of(routed)["route"] == {"backend": "route-fields", "provider": "custom", "model": "vendorag3-local",
                                          "reasoning_effort": "high", "service_tier": "normal"}
     _, _, (plain,) = _spawn([None], cfg=LOCAL, provider=get_active_provider({}))
     assert "route" not in entry_of(plain)

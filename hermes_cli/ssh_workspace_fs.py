@@ -624,7 +624,7 @@ def _ssh_rename_payload(source: str, destination: str, remote_home: str) -> str:
         "state.db-wal",
         "state.db-shm",
         *HOME_ENV_FILES,
-        ".anthropic_oauth.json",
+        ".vendora_oauth.json",
         "auth/google_oauth.json",
         *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
         *SECRET_CACHE_STORES,

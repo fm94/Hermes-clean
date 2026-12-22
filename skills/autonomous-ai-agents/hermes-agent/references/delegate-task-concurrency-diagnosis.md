@@ -58,7 +58,7 @@ appears, **the cap is the model**, not Hermes.
 
 ## Why models self-limit batches
 
-Reasoning models (Claude Opus/Sonnet, GPT-5, Grok-4) routinely trim a
+Reasoning models (Vendorb Opus/Sonnet, GPT-5, Vendore-4) routinely trim a
 13- or 15-task batch to a "rounder" number (5, 8, 9, 10) when their
 internal reasoning says the coordination cost outweighs parallelism. The
 cost-warning log line printed at startup *reinforces* this — the model

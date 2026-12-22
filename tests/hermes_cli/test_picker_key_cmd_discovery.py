@@ -28,7 +28,7 @@ def test_picker_command_auth_is_lazy_and_credential_scoped(monkeypatch, route, s
 
     monkeypatch.setattr(command_token_source, "_mint", mint)
     monkeypatch.setattr(models, "fetch_api_models", fetch)
-    monkeypatch.setattr("hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: False)
+    monkeypatch.setattr("hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: False)
     entry = {"name": "Gateway", "base_url": "https://gateway.invalid/v1", "key_cmd": "tenant-a",
              "model": "fallback", "default_model": "fallback", **static}
 
@@ -108,7 +108,7 @@ def test_setup_probe_credentials_never_become_saved_credentials(monkeypatch, rou
 
     monkeypatch.setattr(command_token_source, "_mint", mint)
     monkeypatch.setattr(models, "fetch_api_models", fetch)
-    monkeypatch.setattr("hermes_cli.models_local.should_use_ollama_native_catalog", lambda *a, **k: False)
+    monkeypatch.setattr("hermes_cli.models_local.should_use_vendorx_native_catalog", lambda *a, **k: False)
     monkeypatch.setattr(setup, "_pick_named_custom_model", pick)
     monkeypatch.setattr(setup, "_ask", lambda *a, **k: "fallback")
     setup._model_flow_named_custom(config, info)

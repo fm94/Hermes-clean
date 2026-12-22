@@ -8,7 +8,7 @@ description: "通过 inference 运行 150+ AI 应用"
 
 # Inference Sh Cli
 
-通过 inference.sh CLI（infsh）运行 150+ AI 应用——图像生成、视频创作、LLM、搜索、3D、社交自动化。使用终端工具。触发词：inference.sh、infsh、ai apps、flux、veo、image generation、video generation、seedream、seedance、tavily
+通过 inference.sh CLI（infsh）运行 150+ AI 应用——图像生成、视频创作、LLM、搜索、3D、社交自动化。使用终端工具。触发词：inference.sh、infsh、ai apps、flux、veo、image generation、video generation、seedream、seedance、vendorab
 
 ## Skill 元数据
 
@@ -20,7 +20,7 @@ description: "通过 inference 运行 150+ AI 应用"
 | 作者 | okaris |
 | 许可证 | MIT |
 | 平台 | linux, macos, windows |
-| 标签 | `AI`, `image-generation`, `video`, `LLM`, `search`, `inference`, `FLUX`, `Veo`, `Claude` |
+| 标签 | `AI`, `image-generation`, `video`, `LLM`, `search`, `inference`, `FLUX`, `Veo`, `Vendorb` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,11 +36,11 @@ description: "通过 inference 运行 150+ AI 应用"
 
 ## 使用场景
 
-- 用户要求生成图像（FLUX、Reve、Seedream、Grok、Gemini image）
+- 用户要求生成图像（FLUX、Reve、Seedream、Vendore、Vendord image）
 - 用户要求生成视频（Veo、Wan、Seedance、OmniHuman）
 - 用户询问 inference.sh 或 infsh
 - 用户希望运行 AI 应用而无需管理各个提供商的 API
-- 用户要求 AI 驱动的搜索（Tavily、Exa）
+- 用户要求 AI 驱动的搜索（Vendorab、Exa）
 - 用户需要生成头像/口型同步
 
 ## 前置条件
@@ -95,14 +95,14 @@ infsh app list --search image
 # FLUX Dev with LoRA
 infsh app run falai/flux-dev-lora --input '{"prompt": "sunset over mountains", "num_images": 1}' --json
 
-# Gemini 图像生成
-infsh app run google/gemini-2-5-flash-image --input '{"prompt": "futuristic city", "num_images": 1}' --json
+# Vendord 图像生成
+infsh app run google/vendord-2-5-flash-image --input '{"prompt": "futuristic city", "num_images": 1}' --json
 
-# Seedream (ByteDance)
-infsh app run bytedance/seedream-5-lite --input '{"prompt": "nature scene"}' --json
+# Seedream (Vendorar)
+infsh app run vendorar/seedream-5-lite --input '{"prompt": "nature scene"}' --json
 
-# Grok Imagine (xAI)
-infsh app run xai/grok-imagine-image --input '{"prompt": "abstract art"}' --json
+# Vendore Imagine (vendorf)
+infsh app run vendorf/vendore-imagine-image --input '{"prompt": "abstract art"}' --json
 ```
 
 ### 视频生成
@@ -114,8 +114,8 @@ infsh app list --search video
 # Veo 3.1 (Google)
 infsh app run google/veo-3-1-fast --input '{"prompt": "drone shot of coastline"}' --json
 
-# Seedance (ByteDance)
-infsh app run bytedance/seedance-1-5-pro --input '{"prompt": "dancing figure", "resolution": "1080p"}' --json
+# Seedance (Vendorar)
+infsh app run vendorar/seedance-1-5-pro --input '{"prompt": "dancing figure", "resolution": "1080p"}' --json
 
 # Wan 2.5
 infsh app run falai/wan-2-5 --input '{"prompt": "person walking through city"}' --json
@@ -133,14 +133,14 @@ infsh app run falai/topaz-image-upscaler --input '{"image": "/path/to/photo.jpg"
 infsh app run falai/wan-2-5-i2v --input '{"image": "/path/to/image.png", "prompt": "make it move"}' --json
 
 # 带音频的头像
-infsh app run bytedance/omnihuman-1-5 --input '{"audio": "/path/to/audio.mp3", "image": "/path/to/face.jpg"}' --json
+infsh app run vendorar/omnihuman-1-5 --input '{"audio": "/path/to/audio.mp3", "image": "/path/to/face.jpg"}' --json
 ```
 
 ### 搜索与研究
 
 ```bash
 infsh app list --search search
-infsh app run tavily/tavily-search --input '{"query": "latest AI news"}' --json
+infsh app run vendorab/vendorab-search --input '{"query": "latest AI news"}' --json
 infsh app run exa/exa-search --input '{"query": "machine learning papers"}' --json
 ```
 

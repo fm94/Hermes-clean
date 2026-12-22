@@ -24,11 +24,11 @@ from agent.auxiliary_client import (
     _refresh_nous_recommended_model,
     _normalize_aux_provider,
     _try_payment_fallback,
-    _try_openrouter,
-    _OPENROUTER_MODEL,
-    OPENROUTER_BASE_URL,
+    _try_vendorc,
+    _VENDORC_MODEL,
+    VENDORC_BASE_URL,
     _resolve_task_provider_model,
-    _resolve_xai_oauth_for_aux,
+    _resolve_vendorf_oauth_for_aux,
     _CodexCompletionsAdapter,
     _pool_runtime_base_url,
     _unwrap_data_envelope,
@@ -41,7 +41,7 @@ def _jwt_with_claims(claims: dict) -> str:
     return f"{header}.{payload}.sig"
 
 
-class _FakeAnthropicStream:
+class _FakeVendoraStream:
     def __init__(self, final_message):
         self._final_message = final_message
 
@@ -63,10 +63,10 @@ class _FakeAnthropicStream:
 def _clean_env(monkeypatch):
     """Strip provider env vars so each test starts clean."""
     for key in (
-        "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_KEY",
+        "VENDORC_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_KEY",
         "OPENAI_MODEL", "LLM_MODEL", "NOUS_INFERENCE_BASE_URL",
-        "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
-        "NVIDIA_API_KEY", "NVIDIA_BASE_URL",
+        "VENDORA_API_KEY", "VENDORA_TOKEN", "VENDORB_CODE_OAUTH_TOKEN",
+        "VENDORQ_API_KEY", "VENDORQ_BASE_URL",
     ):
         monkeypatch.delenv(key, raising=False)
     # Module-level unhealthy cache (10-min TTL) leaks between tests;
@@ -85,12 +85,12 @@ class TestResolveTaskProviderModel:
     @pytest.mark.parametrize(
         "provider",
         [
-            "anthropic",
-            "minimax-oauth",
+            "vendora",
+            "vendorak-oauth",
             "nous",
-            "openai-codex",
-            "qwen-oauth",
-            "xai-oauth",
+            "vendorac",
+            "vendorag-oauth",
+            "vendorf-oauth",
         ],
     )
     def test_explicit_base_url_preserves_first_class_provider_identity(self, provider):
@@ -116,7 +116,7 @@ class TestResolveTaskProviderModel:
         task_config = {
             "provider": "custom",
             "model": "meta/llama-3.2-11b-vision-instruct",
-            "base_url": "https://integrate.api.nvidia.com/v1",
+            "base_url": "https://integrate.api.vendorq.com/v1",
             "api_key": "nvapi-secret",
         }
         with patch("agent.auxiliary_client._get_auxiliary_task_config", return_value=task_config):
@@ -127,7 +127,7 @@ class TestResolveTaskProviderModel:
             )
 
         assert resolved_provider == "custom"
-        assert base_url == "https://integrate.api.nvidia.com/v1"
+        assert base_url == "https://integrate.api.vendorq.com/v1"
         assert api_key == "nvapi-secret"
         assert model == "meta/llama-3.2-11b-vision-instruct"
         assert api_mode is None
@@ -144,7 +144,7 @@ class TestResolveTaskProviderModel:
         "main provider is moa" case in _resolve_auto_route(), which this function
         never went through."""
         preset = {
-            "aggregator": {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
+            "aggregator": {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
         }
         monkeypatch.setattr("agent.auxiliary_client._get_auxiliary_task_config", lambda task: {})
         monkeypatch.setattr(
@@ -162,8 +162,8 @@ class TestResolveTaskProviderModel:
             api_key="moa-virtual-provider",
         )
 
-        assert resolved_provider == "openrouter"
-        assert model == "anthropic/claude-opus-4.8"
+        assert resolved_provider == "vendorc"
+        assert model == "vendora/vendorb-opus-4.8"
         # The virtual moa:// endpoint must not be forwarded to the aggregator.
         assert base_url is None
         assert api_key is None
@@ -177,7 +177,7 @@ class TestResolveTaskProviderModel:
         provider), fail, and surface a "MOA_API_KEY environment variable"
         error for a provider that was never meant to be reached over the wire."""
         preset = {
-            "aggregator": {"provider": "anthropic", "model": "claude-opus-4.8"},
+            "aggregator": {"provider": "vendora", "model": "vendorb-opus-4.8"},
         }
         monkeypatch.setattr(
             "agent.auxiliary_client._get_auxiliary_task_config",
@@ -194,8 +194,8 @@ class TestResolveTaskProviderModel:
             task="title_generation",
         )
 
-        assert resolved_provider == "anthropic"
-        assert model == "claude-opus-4.8"
+        assert resolved_provider == "vendora"
+        assert model == "vendorb-opus-4.8"
         assert base_url is None
         assert api_key is None
 
@@ -229,11 +229,11 @@ class TestResolveTaskProviderModel:
         MoA reference/aggregator slot configured with `model: auto` sent the
         literal string "auto" to the wire as a model id."""
         resolved_provider, model, _base_url, _api_key, _api_mode = _resolve_task_provider_model(
-            provider="anthropic",
+            provider="vendora",
             model="auto",
         )
 
-        assert resolved_provider == "anthropic"
+        assert resolved_provider == "vendora"
         assert model is None
 
 
@@ -260,11 +260,11 @@ class TestMoaAggregatorSharedResolution:
                             "opus-gpt": {
                                 "enabled": True,
                                 "reference_models": [
-                                    {"provider": "openrouter", "model": "openai/gpt-5.5"}
+                                    {"provider": "vendorc", "model": "openai/gpt-5.5"}
                                 ],
                                 "aggregator": {
-                                    "provider": "openrouter",
-                                    "model": "anthropic/claude-opus-4.8",
+                                    "provider": "vendorc",
+                                    "model": "vendora/vendorb-opus-4.8",
                                 },
                             },
                             "nous-mix": {
@@ -299,8 +299,8 @@ class TestMoaAggregatorSharedResolution:
             task="title_generation",
         )
 
-        assert resolved_provider == "openrouter"
-        assert model == "anthropic/claude-opus-4.8"
+        assert resolved_provider == "vendorc"
+        assert model == "vendora/vendorb-opus-4.8"
         assert base_url is None
         assert api_key is None
 
@@ -320,15 +320,15 @@ class TestMoaAggregatorSharedResolution:
              patch("agent.auxiliary_client._is_provider_unhealthy", return_value=False), \
              patch("agent.auxiliary_client.resolve_provider_client") as mock_resolve:
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-opus-4.8")
+            mock_resolve.return_value = (mock_client, "vendora/vendorb-opus-4.8")
 
-            client, model, label = _try_main_agent_model_fallback("anthropic", task="compression")
+            client, model, label = _try_main_agent_model_fallback("vendora", task="compression")
 
         assert client is mock_client
-        assert model == "anthropic/claude-opus-4.8"
-        assert label == "main-agent(openrouter)"
-        assert mock_resolve.call_args.kwargs["provider"] == "openrouter"
-        assert mock_resolve.call_args.kwargs["model"] == "anthropic/claude-opus-4.8"
+        assert model == "vendora/vendorb-opus-4.8"
+        assert label == "main-agent(vendorc)"
+        assert mock_resolve.call_args.kwargs["provider"] == "vendorc"
+        assert mock_resolve.call_args.kwargs["model"] == "vendora/vendorb-opus-4.8"
 
 
 class TestBuildCallKwargsMaxTokens:
@@ -337,7 +337,7 @@ class TestBuildCallKwargsMaxTokens:
     Most chat-completions providers treat an omitted max_tokens as "use the
     model max", which is what we want for auxiliary tasks. An explicit cap only
     risks truncation or a wire-format 400 (GitHub Copilot / GPT-5 reject
-    max_tokens; ZAI vision rejects it entirely). The Anthropic Messages wire is
+    max_tokens; VENDORBL vision rejects it entirely). The Vendora Messages wire is
     the one exception — max_tokens is a mandatory field there.
     """
 
@@ -345,11 +345,11 @@ class TestBuildCallKwargsMaxTokens:
     @pytest.mark.parametrize(
         "provider,model,base_url",
         [
-            ("minimax", "minimax-m2", "https://api.minimax.io/v1"),
-            ("custom", "claude", "https://proxy.example.com/anthropic/v1"),
+            ("vendorak", "vendorak-m2", "https://api.vendorak.io/v1"),
+            ("custom", "vendorb", "https://proxy.example.com/vendora/v1"),
         ],
     )
-    def test_keeps_max_tokens_on_anthropic_wire(self, provider, model, base_url):
+    def test_keeps_max_tokens_on_vendora_wire(self, provider, model, base_url):
         from agent.auxiliary_client import _build_call_kwargs
 
         kwargs = _build_call_kwargs(
@@ -368,8 +368,8 @@ class TestBuildCallKwargsMaxTokens:
     @pytest.mark.parametrize(
         "provider,model,base_url,expected_key",
         [
-            ("zai", "glm-5.2", "https://api.z.ai/api/coding/paas/v4", "max_tokens"),
-            ("openrouter", "deepseek/deepseek-v4-flash:nitro", "https://openrouter.ai/api/v1", "max_tokens"),
+            ("vendorbl", "vendoraj-5.2", "https://api.z.ai/api/coding/paas/v4", "max_tokens"),
+            ("vendorc", "vendorad/vendorad-v4-flash:nitro", "https://vendorc.ai/api/v1", "max_tokens"),
             ("copilot", "gpt-5.5", "https://api.githubcopilot.com", "max_completion_tokens"),
             ("nous", "hermes-4", "https://inference-api.nousresearch.com/v1", "max_tokens"),
         ],
@@ -408,7 +408,7 @@ class TestBuildCallKwargsMaxTokens:
 
         # 'moa_reference' → honored
         kw = _build_call_kwargs(
-            provider="zai", model="glm-5.2",
+            provider="vendorbl", model="vendoraj-5.2",
             messages=[{"role": "user", "content": "hi"}],
             max_tokens=500,
             base_url="https://api.z.ai/api/coding/paas/v4",
@@ -418,7 +418,7 @@ class TestBuildCallKwargsMaxTokens:
 
         # 'moa_aggregator' → dropped (aggregator is the acting model, not an advisor)
         kw2 = _build_call_kwargs(
-            provider="zai", model="glm-5.2",
+            provider="vendorbl", model="vendoraj-5.2",
             messages=[{"role": "user", "content": "hi"}],
             max_tokens=500,
             base_url="https://api.z.ai/api/coding/paas/v4",
@@ -428,7 +428,7 @@ class TestBuildCallKwargsMaxTokens:
 
         # 'moa_custom_future' → dropped (only moa_reference is whitelisted)
         kw3 = _build_call_kwargs(
-            provider="zai", model="glm-5.2",
+            provider="vendorbl", model="vendoraj-5.2",
             messages=[{"role": "user", "content": "hi"}],
             max_tokens=500,
             base_url="https://api.z.ai/api/coding/paas/v4",
@@ -457,8 +457,8 @@ class TestNousTagsScoping:
             "base_url": "https://inference-api.nousresearch.com/v1", "api_key": "nous-key",
         }):
             kwargs = aux._build_call_kwargs(
-                provider="gemini",
-                model="gemini-2.5-flash",
+                provider="vendord",
+                model="vendord-2.5-flash",
                 messages=[{"role": "user", "content": "hi"}],
             )
 
@@ -466,12 +466,12 @@ class TestNousTagsScoping:
 
 
 class TestNormalizeAuxProvider:
-    def test_main_provider_opencode_resolves_an_aux_client(self, monkeypatch):
-        """``model.provider: opencode`` (the alias the main path accepts) must resolve an aux client
-        exactly like ``opencode-zen`` does, instead of ``(None, None)`` (#115006)."""
-        monkeypatch.setenv("OPENCODE_ZEN_API_KEY", "sk-test-not-real")
-        alias_client, alias_model = resolve_provider_client("opencode", model="glm-5.3", task="approval")
-        canon_client, canon_model = resolve_provider_client("opencode-zen", model="glm-5.3", task="approval")
+    def test_main_provider_vendorv_resolves_an_aux_client(self, monkeypatch):
+        """``model.provider: vendorv`` (the alias the main path accepts) must resolve an aux client
+        exactly like ``vendorv-zen`` does, instead of ``(None, None)`` (#115006)."""
+        monkeypatch.setenv("VENDORV_ZEN_API_KEY", "sk-test-not-real")
+        alias_client, alias_model = resolve_provider_client("vendorv", model="vendoraj-5.3", task="approval")
+        canon_client, canon_model = resolve_provider_client("vendorv-zen", model="vendoraj-5.3", task="approval")
         assert canon_client is not None
         assert alias_client is not None
         assert str(alias_client.base_url) == str(canon_client.base_url)
@@ -493,7 +493,7 @@ class TestResolveCodexCredentialToken:
         (hermes_home / "auth.json").write_text(json.dumps({
             "version": 1,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "tokens": {"access_token": "tok-123", "refresh_token": "r-456"},
                 },
             },
@@ -519,7 +519,7 @@ class TestResolveCodexCredentialToken:
         (hermes_home / "auth.json").write_text(json.dumps({
             "version": 1,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "tokens": {"access_token": expired_jwt, "refresh_token": "r"},
                 },
             },
@@ -544,7 +544,7 @@ class TestResolveCodexCredentialToken:
         (hermes_home / "auth.json").write_text(json.dumps({
             "version": 1,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "tokens": {"access_token": valid_jwt, "refresh_token": "r"},
                 },
             },
@@ -555,16 +555,16 @@ class TestResolveCodexCredentialToken:
         assert result == valid_jwt
 
 
-class TestResolveXaiOAuthForAux:
+class TestResolveVendorfOAuthForAux:
     def test_uses_pool_backed_credentials_without_singleton(self, tmp_path, monkeypatch):
-        """Auxiliary xAI OAuth must see pool-only credentials.
+        """Auxiliary vendorf OAuth must see pool-only credentials.
 
         ``hermes auth status`` already reports these as logged in; compression
         should not fall through to "no auxiliary provider configured" just
         because the singleton auth-store entry is absent.
         """
         from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-        from hermes_cli.auth import DEFAULT_XAI_OAUTH_BASE_URL
+        from hermes_cli.auth import DEFAULT_VENDORF_OAUTH_BASE_URL
 
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir(parents=True, exist_ok=True)
@@ -573,30 +573,30 @@ class TestResolveXaiOAuthForAux:
             "providers": {},
         }))
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
-        monkeypatch.delenv("XAI_BASE_URL", raising=False)
+        monkeypatch.delenv("HERMES_VENDORF_BASE_URL", raising=False)
+        monkeypatch.delenv("VENDORF_BASE_URL", raising=False)
 
-        pool = load_pool("xai-oauth")
+        pool = load_pool("vendorf-oauth")
         pool.add_entry(PooledCredential(
-            provider="xai-oauth",
-            id="xai123",
+            provider="vendorf-oauth",
+            id="vendorf123",
             label="pool-only",
             auth_type=AUTH_TYPE_OAUTH,
             priority=0,
-            source="manual:xai_pkce",
+            source="manual:vendorf_pkce",
             access_token="pool-access-token",
             refresh_token="pool-refresh-token",
-            base_url=DEFAULT_XAI_OAUTH_BASE_URL,
+            base_url=DEFAULT_VENDORF_OAUTH_BASE_URL,
         ))
 
-        assert _resolve_xai_oauth_for_aux() == (
+        assert _resolve_vendorf_oauth_for_aux() == (
             "pool-access-token",
-            DEFAULT_XAI_OAUTH_BASE_URL,
+            DEFAULT_VENDORF_OAUTH_BASE_URL,
         )
 
     def test_pool_backed_credentials_honor_base_url_env_override(self, tmp_path, monkeypatch):
         from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-        from hermes_cli.auth import DEFAULT_XAI_OAUTH_BASE_URL
+        from hermes_cli.auth import DEFAULT_VENDORF_OAUTH_BASE_URL
 
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir(parents=True, exist_ok=True)
@@ -605,60 +605,60 @@ class TestResolveXaiOAuthForAux:
             "providers": {},
         }))
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.setenv("HERMES_XAI_BASE_URL", "https://example.x.ai/v1/")
+        monkeypatch.setenv("HERMES_VENDORF_BASE_URL", "https://example.x.ai/v1/")
 
-        pool = load_pool("xai-oauth")
+        pool = load_pool("vendorf-oauth")
         pool.add_entry(PooledCredential(
-            provider="xai-oauth",
-            id="xai456",
+            provider="vendorf-oauth",
+            id="vendorf456",
             label="pool-only",
             auth_type=AUTH_TYPE_OAUTH,
             priority=0,
-            source="manual:xai_pkce",
+            source="manual:vendorf_pkce",
             access_token="pool-access-token",
             refresh_token="pool-refresh-token",
-            base_url=DEFAULT_XAI_OAUTH_BASE_URL,
+            base_url=DEFAULT_VENDORF_OAUTH_BASE_URL,
         ))
 
-        assert _resolve_xai_oauth_for_aux() == (
+        assert _resolve_vendorf_oauth_for_aux() == (
             "pool-access-token",
             "https://example.x.ai/v1",
         )
 
 
-class TestAnthropicOAuthFlag:
-    """Test that OAuth tokens get is_oauth=True in auxiliary Anthropic client."""
+class TestVendoraOAuthFlag:
+    """Test that OAuth tokens get is_oauth=True in auxiliary Vendora client."""
 
     def test_oauth_token_sets_flag(self, monkeypatch):
         """OAuth tokens (sk-ant-oat01-*) should create client with is_oauth=True."""
-        monkeypatch.setenv("ANTHROPIC_TOKEN", "sk-ant-oat01-test-token")
-        with patch("agent.anthropic_adapter.build_anthropic_client") as mock_build:
+        monkeypatch.setenv("VENDORA_TOKEN", "sk-ant-oat01-test-token")
+        with patch("agent.vendora_adapter.build_vendora_client") as mock_build:
             mock_build.return_value = MagicMock()
-            from agent.auxiliary_client import _try_anthropic, AnthropicAuxiliaryClient
-            client, _model = _try_anthropic()
+            from agent.auxiliary_client import _try_vendora, VendoraAuxiliaryClient
+            client, _model = _try_vendora()
             assert client is not None
-            assert isinstance(client, AnthropicAuxiliaryClient)
+            assert isinstance(client, VendoraAuxiliaryClient)
             # The adapter inside should have is_oauth=True
             adapter = client.chat.completions
             assert adapter._is_oauth is True
 
     def test_api_key_no_oauth_flag(self, monkeypatch):
         """Regular API keys (sk-ant-api-*) should create client with is_oauth=False."""
-        with patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="sk-ant-api03-testkey1234"), \
-             patch("agent.anthropic_adapter.build_anthropic_client") as mock_build, \
+        with patch("agent.vendora_credentials.resolve_vendora_token", return_value="sk-ant-api03-testkey1234"), \
+             patch("agent.vendora_adapter.build_vendora_client") as mock_build, \
              patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)):
             mock_build.return_value = MagicMock()
-            from agent.auxiliary_client import _try_anthropic, AnthropicAuxiliaryClient
-            client, _model = _try_anthropic()
+            from agent.auxiliary_client import _try_vendora, VendoraAuxiliaryClient
+            client, _model = _try_vendora()
             assert client is not None
-            assert isinstance(client, AnthropicAuxiliaryClient)
+            assert isinstance(client, VendoraAuxiliaryClient)
             adapter = client.chat.completions
             assert adapter._is_oauth is False
 
     def test_pool_entry_takes_priority_over_legacy_resolution(self):
         class _Entry:
             access_token = "sk-ant-oat01-pooled"
-            base_url = "https://api.anthropic.com"
+            base_url = "https://api.vendora.com"
 
         class _Pool:
             def has_credentials(self):
@@ -669,12 +669,12 @@ class TestAnthropicOAuthFlag:
 
         with (
             patch("agent.auxiliary_client.load_pool", return_value=_Pool()),
-            patch("agent.anthropic_credentials.resolve_anthropic_token", side_effect=AssertionError("legacy path should not run")),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()) as mock_build,
+            patch("agent.vendora_credentials.resolve_vendora_token", side_effect=AssertionError("legacy path should not run")),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()) as mock_build,
         ):
-            from agent.auxiliary_client import _try_anthropic
+            from agent.auxiliary_client import _try_vendora
 
-            client, _model = _try_anthropic()
+            client, _model = _try_vendora()
 
         assert client is not None
         assert mock_build.call_args.args[0] == "sk-ant-oat01-pooled"
@@ -730,7 +730,7 @@ class TestBuildCodexClient:
             mock_openai.return_value = MagicMock()
             from agent.auxiliary_client import resolve_provider_client
 
-            client, model = resolve_provider_client("openai-codex", "gpt-5.4", raw_codex=True)
+            client, model = resolve_provider_client("vendorac", "gpt-5.4", raw_codex=True)
 
         assert client is not None
         assert model == "gpt-5.4"
@@ -779,9 +779,9 @@ class TestBuildCodexClient:
         ):
             aux.shutdown_cached_clients()
             try:
-                first_client, first_model = aux._get_cached_client("openai-codex", "gpt-5.4")
+                first_client, first_model = aux._get_cached_client("vendorac", "gpt-5.4")
                 pool.entry = _Entry("cred-b", "tok-b")
-                second_client, second_model = aux._get_cached_client("openai-codex", "gpt-5.4")
+                second_client, second_model = aux._get_cached_client("vendorac", "gpt-5.4")
             finally:
                 aux.shutdown_cached_clients()
 
@@ -805,17 +805,17 @@ class TestResolveProviderClientUniversalModelFallback:
         2. provider's catalog default   (cheap aux model, if registered)
         3. user's main model            (``model.model`` in config.yaml)
 
-    Pre-fix the OAuth providers (xai-oauth, openai-codex) returned
+    Pre-fix the OAuth providers (vendorf-oauth, vendorac) returned
     ``(None, None)`` on an empty model — both lack a catalog default
     because their accepted-model lists drift on the backend.  That
     silent failure caused ``_resolve_auto_route`` to drop to its Step-2
-    fallback chain (OpenRouter / Nous / etc.), so aux tasks billed
+    fallback chain (Vendorc / Nous / etc.), so aux tasks billed
     against the wrong subscription.
     """
 
 
     def test_empty_model_for_codex_also_uses_main_model(self):
-        """openai-codex: symmetric with xai-oauth — same universal fallback."""
+        """vendorac: symmetric with vendorf-oauth — same universal fallback."""
         from agent.auxiliary_client import resolve_provider_client
 
         with (
@@ -825,7 +825,7 @@ class TestResolveProviderClientUniversalModelFallback:
             ),
             patch(
                 "agent.auxiliary_client._get_aux_model_for_provider",
-                return_value="",  # openai-codex has no catalog default either
+                return_value="",  # vendorac has no catalog default either
             ),
             patch(
                 "agent.auxiliary_client._build_codex_client",
@@ -836,7 +836,7 @@ class TestResolveProviderClientUniversalModelFallback:
                 return_value=(True, None),
             ),
         ):
-            client, model = resolve_provider_client("openai-codex", "")
+            client, model = resolve_provider_client("vendorac", "")
 
         assert client is not None
         assert model == "gpt-5.4"
@@ -846,7 +846,7 @@ class TestResolveProviderClientUniversalModelFallback:
     def test_explicit_model_takes_precedence_over_fallbacks(self):
         """Step 1: caller-passed model wins.  Per-task config
         (``auxiliary.<task>.model``) routes here — when the user
-        explicitly picks gemini-3-flash for title generation, that's
+        explicitly picks vendord-3-flash for title generation, that's
         what runs, not their main model.
         """
         from agent.auxiliary_client import resolve_provider_client
@@ -858,18 +858,18 @@ class TestResolveProviderClientUniversalModelFallback:
                 return_value="catalog-default-should-not-be-used",
             ),
             patch(
-                "agent.auxiliary_client._build_xai_oauth_aux_client",
-                return_value=(MagicMock(), "grok-4.20-multi-agent"),
+                "agent.auxiliary_client._build_vendorf_oauth_aux_client",
+                return_value=(MagicMock(), "vendore-4.20-multi-agent"),
             ) as mock_build,
         ):
             client, model = resolve_provider_client(
-                "xai-oauth", "grok-4.20-multi-agent",
+                "vendorf-oauth", "vendore-4.20-multi-agent",
             )
 
         assert client is not None
-        assert model == "grok-4.20-multi-agent"
+        assert model == "vendore-4.20-multi-agent"
         mock_read_main.assert_not_called()
-        assert mock_build.call_args.args[0] == "grok-4.20-multi-agent"
+        assert mock_build.call_args.args[0] == "vendore-4.20-multi-agent"
 
 
 class TestExpiredCodexFallback:
@@ -877,13 +877,13 @@ class TestExpiredCodexFallback:
 
 
 
-    def test_expired_codex_openrouter_wins(self, tmp_path, monkeypatch):
-        """With expired Codex + OpenRouter key, OpenRouter should win (1st in chain)."""
+    def test_expired_codex_vendorc_wins(self, tmp_path, monkeypatch):
+        """With expired Codex + Vendorc key, Vendorc should win (1st in chain)."""
         import base64
         import time as _time
 
-        # Belt-and-suspenders: _try_openrouter marks openrouter unhealthy
-        # when OPENROUTER_API_KEY is absent (which the preceding test in
+        # Belt-and-suspenders: _try_vendorc marks vendorc unhealthy
+        # when VENDORC_API_KEY is absent (which the preceding test in
         # this class exercises).  The file-level _clean_env autouse fixture
         # clears the cache, but fixture ordering with the conftest
         # _hermetic_environment autouse can leave a narrow window where
@@ -903,20 +903,20 @@ class TestExpiredCodexFallback:
         (hermes_home / "auth.json").write_text(json.dumps({
             "version": 1,
             "providers": {
-                "openai-codex": {
+                "vendorac": {
                     "tokens": {"access_token": expired_jwt, "refresh_token": "r"},
                 },
             },
         }))
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-test-key")
 
         with patch("agent.auxiliary_client.OpenAI") as mock_openai:
             mock_openai.return_value = MagicMock()
             from agent.auxiliary_client import _resolve_auto_route
             client, _model, _provider = _resolve_auto_route()
             assert client is not None
-            # OpenRouter is 1st in chain, should win
+            # Vendorc is 1st in chain, should win
             mock_openai.assert_called()
 
 
@@ -924,14 +924,14 @@ class TestExpiredCodexFallback:
 
 
 
-    def test_claude_code_oauth_env_sets_flag(self, monkeypatch):
-        """CLAUDE_CODE_OAUTH_TOKEN env var should get is_oauth=True."""
-        monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "sk-ant-oat-cc-test-token")
-        monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
-        with patch("agent.anthropic_adapter.build_anthropic_client") as mock_build:
+    def test_vendorb_code_oauth_env_sets_flag(self, monkeypatch):
+        """VENDORB_CODE_OAUTH_TOKEN env var should get is_oauth=True."""
+        monkeypatch.setenv("VENDORB_CODE_OAUTH_TOKEN", "sk-ant-oat-cc-test-token")
+        monkeypatch.delenv("VENDORA_TOKEN", raising=False)
+        with patch("agent.vendora_adapter.build_vendora_client") as mock_build:
             mock_build.return_value = MagicMock()
-            from agent.auxiliary_client import _try_anthropic
-            client, _model = _try_anthropic()
+            from agent.auxiliary_client import _try_vendora
+            client, _model = _try_vendora()
             assert client is not None
             adapter = client.chat.completions
             assert adapter._is_oauth is True
@@ -940,38 +940,38 @@ class TestExpiredCodexFallback:
 class TestExplicitProviderRouting:
     """Test explicit provider selection bypasses auto chain correctly."""
 
-    def test_explicit_anthropic_api_key(self, monkeypatch):
-        """provider='anthropic' + regular API key should work with is_oauth=False."""
-        with patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="sk-ant-api-regular-key"), \
-             patch("agent.anthropic_adapter.build_anthropic_client") as mock_build, \
+    def test_explicit_vendora_api_key(self, monkeypatch):
+        """provider='vendora' + regular API key should work with is_oauth=False."""
+        with patch("agent.vendora_credentials.resolve_vendora_token", return_value="sk-ant-api-regular-key"), \
+             patch("agent.vendora_adapter.build_vendora_client") as mock_build, \
              patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)):
             mock_build.return_value = MagicMock()
-            client, _model = resolve_provider_client("anthropic")
+            client, _model = resolve_provider_client("vendora")
             assert client is not None
             adapter = client.chat.completions
             assert adapter._is_oauth is False
 
 
 
-    def test_try_openrouter_pool_exhausted_falls_back_to_env(self, monkeypatch):
-        """Pool present but exhausted → fall through to OPENROUTER_API_KEY env var."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-env-fallback")
+    def test_try_vendorc_pool_exhausted_falls_back_to_env(self, monkeypatch):
+        """Pool present but exhausted → fall through to VENDORC_API_KEY env var."""
+        monkeypatch.setenv("VENDORC_API_KEY", "sk-or-env-fallback")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(True, None)), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
 
-            client, model = _try_openrouter()
+            client, model = _try_vendorc()
 
         assert client is mock_client
-        assert model == _OPENROUTER_MODEL
+        assert model == _VENDORC_MODEL
         mock_openai.assert_called_once()
         assert mock_openai.call_args.kwargs["api_key"] == "sk-or-env-fallback"
-        assert mock_openai.call_args.kwargs["base_url"] == OPENROUTER_BASE_URL
+        assert mock_openai.call_args.kwargs["base_url"] == VENDORC_BASE_URL
 
 
-class TestOpenRouterPaidLaneGuard:
-    """Issue #75803: auxiliary auto-chain OpenRouter fallback must be
+class TestVendorcPaidLaneGuard:
+    """Issue #75803: auxiliary auto-chain Vendorc fallback must be
     configurable and never silently engage a PAID model."""
 
     def test_free_only_allows_builtin_default_model(self, monkeypatch):
@@ -982,91 +982,91 @@ class TestOpenRouterPaidLaneGuard:
         a :free model, so the gate passes it; the paid-model gating behavior is
         covered by test_free_only_skips_paid_configured_model below.
         """
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly", return_value={"auxiliary": {"free_only": True}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
-            client, model = _try_openrouter()
+            client, model = _try_vendorc()
         assert client is mock_client
-        assert model == _OPENROUTER_MODEL
+        assert model == _VENDORC_MODEL
 
     def test_free_only_skips_paid_configured_model(self, monkeypatch):
-        """free_only=true + user-configured PAID model → OpenRouter skipped."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        """free_only=true + user-configured PAID model → Vendorc skipped."""
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly",
                    return_value={"auxiliary": {"free_only": True,
-                                               "openrouter_model": "google/gemini-3.6-flash"}}), \
+                                               "vendorc_model": "google/vendord-3.6-flash"}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            client, model = _try_openrouter()
+            client, model = _try_vendorc()
         assert client is None
         assert model is None
         mock_openai.assert_not_called()
 
     def test_free_only_allows_free_model(self, monkeypatch):
-        """free_only=true + :free model → OpenRouter used with that model."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        """free_only=true + :free model → Vendorc used with that model."""
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly",
                    return_value={"auxiliary": {"free_only": True,
-                                              "openrouter_model": "nvidia/nemotron-3-ultra-550b-a55b:free"}}), \
+                                              "vendorc_model": "vendorq/nemotron-3-ultra-550b-a55b:free"}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
-            client, model = _try_openrouter()
+            client, model = _try_vendorc()
         assert client is mock_client
-        assert model == "nvidia/nemotron-3-ultra-550b-a55b:free"
+        assert model == "vendorq/nemotron-3-ultra-550b-a55b:free"
 
     def test_configured_model_overrides_hardcoded_default(self, monkeypatch):
-        """auxiliary.openrouter_model replaces _OPENROUTER_MODEL."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        """auxiliary.vendorc_model replaces _VENDORC_MODEL."""
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly",
-                   return_value={"auxiliary": {"openrouter_model": "some/vendor-model"}}), \
+                   return_value={"auxiliary": {"vendorc_model": "some/vendor-model"}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
-            client, model = _try_openrouter()
+            client, model = _try_vendorc()
         assert client is mock_client
         assert model == "some/vendor-model"
 
     def test_explicit_caller_model_respects_free_only(self, monkeypatch):
         """Auxiliary.<task>.model (explicit) is also gated by free_only."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly", return_value={"auxiliary": {"free_only": True}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            client, model = _try_openrouter(model="google/gemini-3.6-flash")
+            client, model = _try_vendorc(model="google/vendord-3.6-flash")
         assert client is None
         assert model is None
         mock_openai.assert_not_called()
 
     def test_resolver_forwards_explicit_free_model_to_gate(self, monkeypatch):
-        """The concrete OpenRouter route gates the caller's model, not its default."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        """The concrete Vendorc route gates the caller's model, not its default."""
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly",
                    return_value={"auxiliary": {"free_only": True}}), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
             client, model = resolve_provider_client(
-                "openrouter", model="nvidia/nemotron-3-ultra-550b-a55b:free"
+                "vendorc", model="vendorq/nemotron-3-ultra-550b-a55b:free"
             )
 
         assert client is mock_client
-        assert model == "nvidia/nemotron-3-ultra-550b-a55b:free"
+        assert model == "vendorq/nemotron-3-ultra-550b-a55b:free"
 
-    def test_free_only_gate_does_not_mark_openrouter_unhealthy(self, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+    def test_free_only_gate_does_not_mark_vendorc_unhealthy(self, monkeypatch):
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly",
                    return_value={"auxiliary": {"free_only": True}}), \
              patch("agent.auxiliary_client._mark_provider_unhealthy") as mark_unhealthy:
             client, model = resolve_provider_client(
-                "openrouter", model="google/gemini-3.6-flash"
+                "vendorc", model="google/vendord-3.6-flash"
             )
 
         assert client is None
@@ -1078,21 +1078,21 @@ class TestOpenRouterPaidLaneGuard:
         """Engaging a user-configured PAID model logs a WARNING (once per model).
 
         (#81952: the BUILT-IN default is a :free SKU now, so the paid lane can
-        only engage via an explicit auxiliary.openrouter_model choice.)
+        only engage via an explicit auxiliary.vendorc_model choice.)
         """
         import logging
         from agent.auxiliary_client import _paid_lane_warned
-        _paid_model = "google/gemini-3.6-flash"
-        _paid_cfg = {"auxiliary": {"openrouter_model": _paid_model}}
+        _paid_model = "google/vendord-3.6-flash"
+        _paid_cfg = {"auxiliary": {"vendorc_model": _paid_model}}
         _paid_lane_warned.discard(_paid_model)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
         with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)), \
              patch("hermes_cli.config.load_config_readonly", return_value=_paid_cfg), \
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_client = MagicMock(name="openrouter_client")
+            mock_client = MagicMock(name="vendorc_client")
             mock_openai.return_value = mock_client
             with caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
-                client, model = _try_openrouter()
+                client, model = _try_vendorc()
         assert client is mock_client
         assert model == _paid_model
         assert any("PAID lane engaged" in r.getMessage() for r in caplog.records)
@@ -1102,16 +1102,16 @@ class TestOpenRouterPaidLaneGuard:
              patch("agent.auxiliary_client.OpenAI") as mock_openai:
             caplog.clear()
             with caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
-                _try_openrouter()
+                _try_vendorc()
         assert not any("PAID lane engaged" in r.getMessage() for r in caplog.records)
         _paid_lane_warned.discard(_paid_model)
 
     def test_is_free_model(self):
         from agent.auxiliary_client import _is_free_model
-        assert _is_free_model("nvidia/nemotron-3-ultra-550b-a55b:free")
+        assert _is_free_model("vendorq/nemotron-3-ultra-550b-a55b:free")
         # Stealth-preview SKUs are free-tier without a :free suffix (issue #91843).
         assert _is_free_model("stealth/ox-alpha")
-        assert not _is_free_model("google/gemini-3.6-flash")
+        assert not _is_free_model("google/vendord-3.6-flash")
         assert not _is_free_model("my-stealth/model")
         assert not _is_free_model("")
         assert not _is_free_model(None)
@@ -1149,7 +1149,7 @@ class TestGetTextAuxiliaryClient:
     def test_returns_none_when_nothing_available(self, monkeypatch):
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         with patch("agent.auxiliary_client._read_nous_auth", return_value=None), \
              patch("agent.auxiliary_client._resolve_codex_credential_and_base",
                    return_value=(None, "https://chatgpt.com/backend-api/codex")), \
@@ -1179,21 +1179,21 @@ class TestVisionClientFallback:
 
     def test_vision_auto_includes_active_provider_when_configured(self, monkeypatch):
         """Active provider appears in available backends when credentials exist."""
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "***")
+        monkeypatch.setenv("VENDORA_API_KEY", "***")
         with (
             patch("agent.auxiliary_client._read_nous_auth", return_value=None),
-            patch("agent.auxiliary_client._read_main_provider", return_value="anthropic"),
-            patch("agent.auxiliary_client._read_main_model", return_value="claude-sonnet-4"),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
-            patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="***"),
+            patch("agent.auxiliary_client._read_main_provider", return_value="vendora"),
+            patch("agent.auxiliary_client._read_main_model", return_value="vendorb-sonnet-4"),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
+            patch("agent.vendora_credentials.resolve_vendora_token", return_value="***"),
         ):
             backends = get_available_vision_backends()
 
-        assert "anthropic" in backends
+        assert "vendora" in backends
 
 
-    def test_anthropic_auxiliary_client_aggregates_stream_response(self):
-        from agent.auxiliary_client import AnthropicAuxiliaryClient
+    def test_vendora_auxiliary_client_aggregates_stream_response(self):
+        from agent.auxiliary_client import VendoraAuxiliaryClient
 
         final_message = SimpleNamespace(
             content=[SimpleNamespace(type="text", text="streamed aux response")],
@@ -1201,13 +1201,13 @@ class TestVisionClientFallback:
             usage=SimpleNamespace(input_tokens=3, output_tokens=4),
         )
         messages_api = SimpleNamespace(
-            stream=MagicMock(return_value=_FakeAnthropicStream(final_message)),
+            stream=MagicMock(return_value=_FakeVendoraStream(final_message)),
             create=MagicMock(return_value="raw event-stream text"),
         )
         real_client = SimpleNamespace(messages=messages_api)
-        client = AnthropicAuxiliaryClient(
+        client = VendoraAuxiliaryClient(
             real_client,
-            "claude-sonnet-4-20250514",
+            "vendorb-sonnet-4-20250514",
             "sk-test",
             "https://sse-only.example/v1",
         )
@@ -1315,18 +1315,18 @@ class TestAuxiliaryPoolAwareness:
 
         with patch(
             "agent.auxiliary_client.resolve_provider_client",
-            return_value=(fake_client, "google/gemini-3.1-flash-lite-preview"),
+            return_value=(fake_client, "google/vendord-3.1-flash-lite-preview"),
         ) as mock_resolve:
             aux.shutdown_cached_clients()
             try:
                 client, model = aux._get_cached_client(
                     "gmi",
-                    "google/gemini-3.1-flash-lite-preview",
+                    "google/vendord-3.1-flash-lite-preview",
                     base_url="https://api.gmi-serving.com/v1",
                     api_key="gmi-key",
                 )
                 assert client is fake_client
-                assert model == "google/gemini-3.1-flash-lite-preview"
+                assert model == "google/vendord-3.1-flash-lite-preview"
 
                 client, model = aux._get_cached_client(
                     "gmi",
@@ -1398,10 +1398,10 @@ class TestTryPaymentFallback:
         """Discovery only walks with no selected main provider (``auto``); a selected provider that
         fails never hops to another logged-in account (test_auxiliary_auto_never_guesses_provider)."""
         mock_client = MagicMock()
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(None, None)), \
+        with patch("agent.auxiliary_client._try_vendorc", return_value=(None, None)), \
              patch("agent.auxiliary_client._try_nous", return_value=(mock_client, "nous-model")), \
              patch("agent.auxiliary_client._read_main_provider", return_value="auto"):
-            client, model, label = _try_payment_fallback("openrouter", task="compression")
+            client, model, label = _try_payment_fallback("vendorc", task="compression")
         assert client is mock_client
         assert model == "nous-model"
         assert label == "nous"
@@ -1414,12 +1414,12 @@ class TestTryPaymentFallback:
         When OR/Nous/custom/api-key all fail, payment-fallback returns None —
         Codex is never tried with a guessed model.
         """
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(None, None)), \
+        with patch("agent.auxiliary_client._try_vendorc", return_value=(None, None)), \
              patch("agent.auxiliary_client._try_nous", return_value=(None, None)), \
              patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)), \
              patch("agent.auxiliary_client._read_main_provider", return_value="auto"):
-            client, model, label = _try_payment_fallback("openrouter")
+            client, model, label = _try_payment_fallback("vendorc")
         assert client is None
         assert model is None
         assert label == ""
@@ -1471,7 +1471,7 @@ class TestCallLlmPaymentFallback:
              patch("agent.auxiliary_client._resolve_task_provider_model",
                    return_value=("custom", "virtual-model", "https://relay.example/v1", "test-key", None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain",
-                   return_value=(fallback_client, "fallback-model", "fallback_chain[0](openrouter)")) as mock_chain, \
+                   return_value=(fallback_client, "fallback-model", "fallback_chain[0](vendorc)")) as mock_chain, \
              patch("agent.auxiliary_client._try_main_agent_model_fallback",
                    return_value=(None, None, "")):
             call_llm(task="compression", messages=[{"role": "user", "content": "summarize"}],
@@ -1484,7 +1484,7 @@ class TestCallLlmPaymentFallback:
 
     def test_429_rate_limit_triggers_fallback(self, monkeypatch):
         """429 rate-limit errors should trigger fallback to next provider."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         primary_client = MagicMock()
         rate_err = self._make_429_rate_limit_error()
@@ -1496,11 +1496,11 @@ class TestCallLlmPaymentFallback:
         ])
 
         with patch("agent.auxiliary_client._get_cached_client",
-                    return_value=(primary_client, "xiaomi/mimo-v2-pro")), \
+                    return_value=(primary_client, "vendorax/vendoram-v2-pro")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                    return_value=("auto", "xiaomi/mimo-v2-pro", None, None, None)), \
+                    return_value=("auto", "vendorax/vendoram-v2-pro", None, None, None)), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                    return_value=(fallback_client, "fallback-model", "openrouter")):
+                    return_value=(fallback_client, "fallback-model", "vendorc")):
             call_llm(
                 task="session_search",
                 messages=[{"role": "user", "content": "hello"}],
@@ -1515,21 +1515,21 @@ class TestCallLlmPaymentFallback:
         a 401 must fall back instead of silently dropping the aux task
         (which caused compression message loss).
         """
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         primary_client = MagicMock()
-        primary_client.base_url = "https://api.minimax.chat/v1"
+        primary_client.base_url = "https://api.vendorak.chat/v1"
         primary_client.chat.completions.create.side_effect = _AuxAuth401("expired key")
 
         fallback_client = MagicMock()
         fallback_client.chat.completions.create.return_value = _DummyResponse("fallback auth response")
 
         with patch("agent.auxiliary_client._get_cached_client",
-                   return_value=(primary_client, "minimax/minimax-m2.7")), \
+                   return_value=(primary_client, "vendorak/vendorak-m2.7")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("auto", "minimax/minimax-m2.7", None, None, None)), \
+                   return_value=("auto", "vendorak/vendorak-m2.7", None, None, None)), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                   return_value=(fallback_client, "fallback-model", "openrouter")) as mock_fb:
+                   return_value=(fallback_client, "fallback-model", "vendorc")) as mock_fb:
             result = call_llm(
                 task="compression",
                 messages=[{"role": "user", "content": "hello"}],
@@ -1545,7 +1545,7 @@ class TestStaleFallbackCandidateSkip:
     """A fallback candidate with a stale credential must not abort the task.
 
     Live case (mattalachia debug dump, Jul 2026): Codex compression timed out,
-    the aux chain fell back to Anthropic using an expired ANTHROPIC_TOKEN, and
+    the aux chain fell back to Vendora using an expired VENDORA_TOKEN, and
     the resulting 401 aborted compression with a 60s cooldown — five times in
     one session — even though refreshing or skipping the candidate would have
     let compression proceed.
@@ -1559,24 +1559,24 @@ class TestStaleFallbackCandidateSkip:
         return _AuxStreamTimeoutError(
             "Codex auxiliary Responses stream exceeded 120.0s total timeout")
 
-    def test_stale_anthropic_fallback_refreshes_and_retries(self, monkeypatch):
+    def test_stale_vendora_fallback_refreshes_and_retries(self, monkeypatch):
         """401 from the fallback candidate → refresh its creds → retry succeeds."""
         primary_client = MagicMock()
         primary_client.base_url = "https://chatgpt.com/backend-api/codex"
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         stale_fb = MagicMock()
-        stale_fb.base_url = "https://api.anthropic.com"
-        stale_fb.api_key = "expired-anthropic-token"
+        stale_fb.base_url = "https://api.vendora.com"
+        stale_fb.api_key = "expired-vendora-token"
         stale_fb.chat.completions.create.side_effect = _AuxAuth401("Invalid bearer token")
 
         fresh_fb = MagicMock()
-        fresh_fb.base_url = "https://api.anthropic.com"
+        fresh_fb.base_url = "https://api.vendora.com"
         fresh_fb.chat.completions.create.return_value = _DummyResponse("fresh-fallback")
 
         def _cached_client(provider, model=None, **kw):
-            if provider == "anthropic":
-                return (fresh_fb, "claude-haiku-4-5-20251001")
+            if provider == "vendora":
+                return (fresh_fb, "vendorb-haiku-4-5-20251001")
             return (primary_client, "gpt-5.5")
 
         with patch("agent.auxiliary_client._resolve_task_provider_model",
@@ -1587,7 +1587,7 @@ class TestStaleFallbackCandidateSkip:
              patch("agent.auxiliary_client._try_main_fallback_chain",
                    return_value=(None, None, "")), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                   return_value=(stale_fb, "claude-haiku-4-5-20251001", "anthropic")), \
+                   return_value=(stale_fb, "vendorb-haiku-4-5-20251001", "vendora")), \
              patch("agent.auxiliary_client._refresh_provider_credentials",
                    return_value=True) as mock_refresh:
             result = call_llm(
@@ -1596,7 +1596,7 @@ class TestStaleFallbackCandidateSkip:
             )
 
         assert result.choices[0].message.content == "fresh-fallback"
-        mock_refresh.assert_called_once_with("anthropic", failed_api_key=stale_fb.api_key)
+        mock_refresh.assert_called_once_with("vendora", failed_api_key=stale_fb.api_key)
         assert stale_fb.chat.completions.create.call_count == 1
         assert fresh_fb.chat.completions.create.call_count == 1
 
@@ -1608,16 +1608,16 @@ class TestStaleFallbackCandidateSkip:
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         stale_fb = MagicMock()
-        stale_fb.base_url = "https://api.anthropic.com"
+        stale_fb.base_url = "https://api.vendora.com"
         stale_fb.chat.completions.create.side_effect = _AuxAuth401("Invalid bearer token")
 
         healthy_fb = MagicMock()
-        healthy_fb.base_url = "https://openrouter.ai/api/v1"
-        healthy_fb.chat.completions.create.return_value = _DummyResponse("openrouter-serves")
+        healthy_fb.base_url = "https://vendorc.ai/api/v1"
+        healthy_fb.chat.completions.create.return_value = _DummyResponse("vendorc-serves")
 
         fb_walks = [
-            (stale_fb, "claude-haiku-4-5-20251001", "anthropic"),
-            (healthy_fb, "fallback-model", "openrouter"),
+            (stale_fb, "vendorb-haiku-4-5-20251001", "vendora"),
+            (healthy_fb, "fallback-model", "vendorc"),
         ]
 
         with patch("agent.auxiliary_client._resolve_task_provider_model",
@@ -1638,12 +1638,12 @@ class TestStaleFallbackCandidateSkip:
                 messages=[{"role": "user", "content": "summarize"}],
             )
 
-        assert result.choices[0].message.content == "openrouter-serves"
+        assert result.choices[0].message.content == "vendorc-serves"
         # The chain was walked a second time after the stale candidate was quarantined.
         assert mock_fb.call_count == 2
         assert mock_mark.call_count == 1
-        assert mock_mark.call_args.args[0] == "anthropic"
-        assert mock_mark.call_args.kwargs["base_url"] == "https://api.anthropic.com"
+        assert mock_mark.call_args.args[0] == "vendora"
+        assert mock_mark.call_args.kwargs["base_url"] == "https://api.vendora.com"
         assert mock_mark.call_args.kwargs["reason"] == "stale fallback credential"
         assert stale_fb.chat.completions.create.call_count == 1
         assert healthy_fb.chat.completions.create.call_count == 1
@@ -1655,7 +1655,7 @@ class TestStaleFallbackCandidateSkip:
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         broken_fb = MagicMock()
-        broken_fb.base_url = "https://api.anthropic.com"
+        broken_fb.base_url = "https://api.vendora.com"
         broken_fb.chat.completions.create.side_effect = ValueError("malformed response")
 
         with patch("agent.auxiliary_client._resolve_task_provider_model",
@@ -1667,7 +1667,7 @@ class TestStaleFallbackCandidateSkip:
              patch("agent.auxiliary_client._try_main_fallback_chain",
                    return_value=(None, None, "")), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                   return_value=(broken_fb, "claude-haiku-4-5-20251001", "anthropic")):
+                   return_value=(broken_fb, "vendorb-haiku-4-5-20251001", "vendora")):
             with pytest.raises(ValueError, match="malformed response"):
                 call_llm(
                     task="compression",
@@ -1683,7 +1683,7 @@ class TestDataEnvelopeUnwrap:
             "id": "chatcmpl-env",
             "object": "chat.completion",
             "created": 1751000000,
-            "model": "cline-pass/kimi-k2.7-code",
+            "model": "cline-pass/vendoraf-k2.7-code",
             "choices": [{
                 "index": 0,
                 "message": {"role": "assistant", "content": content},
@@ -1704,7 +1704,7 @@ class TestDataEnvelopeUnwrap:
 
         assert isinstance(result, ChatCompletion)
         assert result.choices[0].message.content == "unwrapped"
-        assert result.model == "cline-pass/kimi-k2.7-code"
+        assert result.model == "cline-pass/vendoraf-k2.7-code"
         assert result.usage.total_tokens == 15
 
     def test_call_llm_unwraps_data_envelope(self):
@@ -1715,9 +1715,9 @@ class TestDataEnvelopeUnwrap:
         )
 
         with patch("agent.auxiliary_client._get_cached_client",
-                   return_value=(primary_client, "cline-pass/kimi-k2.7-code")), \
+                   return_value=(primary_client, "cline-pass/vendoraf-k2.7-code")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("custom", "cline-pass/kimi-k2.7-code", None, None, None)), \
+                   return_value=("custom", "cline-pass/vendoraf-k2.7-code", None, None, None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain") as mock_chain:
             result = call_llm(
                 task="title_generation",
@@ -1737,9 +1737,9 @@ class TestDataEnvelopeUnwrap:
         )
 
         with patch("agent.auxiliary_client._get_cached_client",
-                   return_value=(primary_client, "cline-pass/kimi-k2.7-code")), \
+                   return_value=(primary_client, "cline-pass/vendoraf-k2.7-code")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("custom", "cline-pass/kimi-k2.7-code", None, None, None)), \
+                   return_value=("custom", "cline-pass/vendoraf-k2.7-code", None, None, None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain") as mock_chain:
             result = await async_call_llm(
                 task="vision",
@@ -1797,7 +1797,7 @@ class TestAuxiliaryFallbackLayering:
         ``is_capacity_error``, so explicit-provider auxiliary calls never
         fell back on 429 — only auto-provider calls did.
         """
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         primary_client = MagicMock()
         rate_err = Exception("Rate limit exceeded, try again in 60 seconds")
@@ -1812,9 +1812,9 @@ class TestAuxiliaryFallbackLayering:
         with patch("agent.auxiliary_client._get_cached_client",
                    return_value=(primary_client, "gpt-5.5")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("openai-codex", "gpt-5.5", None, None, None)), \
+                   return_value=("vendorac", "gpt-5.5", None, None, None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain",
-                   return_value=(fallback_client, "deepseek-v4-pro", "fallback_chain[0](opencode-go)")) as mock_chain, \
+                   return_value=(fallback_client, "vendorad-v4-pro", "fallback_chain[0](vendorv-go)")) as mock_chain, \
              patch("agent.auxiliary_client._try_main_agent_model_fallback") as mock_main:
             call_llm(
                 task="kanban_decomposer",
@@ -1830,15 +1830,15 @@ class TestAuxiliaryFallbackLayering:
 
     def test_warning_emitted_when_all_fallbacks_exhausted(self, monkeypatch, caplog):
         """When chain AND main model both fail, a user-visible warning fires before re-raise."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         primary_client = MagicMock()
         primary_client.chat.completions.create.side_effect = self._make_payment_err()
 
         with patch("agent.auxiliary_client._get_cached_client",
-                   return_value=(primary_client, "glm-4v-flash")), \
+                   return_value=(primary_client, "vendoraj-4v-flash")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("glm", "glm-4v-flash", None, None, None)), \
+                   return_value=("vendoraj", "vendoraj-4v-flash", None, None, None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain",
                    return_value=(None, None, "")), \
              patch("agent.auxiliary_client._try_main_agent_model_fallback",
@@ -1863,9 +1863,9 @@ class TestAuxiliaryFallbackLayering:
         with patch("agent.auxiliary_client._get_cached_client",
                    return_value=(None, None)), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                   return_value=("ollama-cloud", "deepseek-v4-flash:cloud", None, None, None)), \
+                   return_value=("vendorx-cloud", "vendorad-v4-flash:cloud", None, None, None)), \
              patch("agent.auxiliary_client._try_configured_fallback_chain",
-                   return_value=(chain_client, "gpt-5.4-mini", "fallback_chain[0](openai-codex)")) as mock_chain:
+                   return_value=(chain_client, "gpt-5.4-mini", "fallback_chain[0](vendorac)")) as mock_chain:
             result = call_llm(
                 task="compression",
                 messages=[{"role": "user", "content": "hello"}],
@@ -1875,12 +1875,12 @@ class TestAuxiliaryFallbackLayering:
         assert result.choices[0].message.content == "from configured chain"
         mock_chain.assert_called_once_with(
             "compression",
-            "ollama-cloud",
+            "vendorx-cloud",
             reason="provider unavailable",
         )
 
 
-    def test_fallback_entry_openai_codex_uses_oauth_pool_without_inline_key(self):
+    def test_fallback_entry_vendorac_uses_oauth_pool_without_inline_key(self):
         """Configured Codex fallback resolves through Hermes auth / credential pool."""
         from agent.auxiliary_client import _resolve_fallback_entry
 
@@ -1900,7 +1900,7 @@ class TestAuxiliaryFallbackLayering:
                    side_effect=AssertionError("should use pool token")), \
              patch("agent.auxiliary_client.OpenAI", return_value=real_client) as mock_openai:
             client, model = _resolve_fallback_entry({
-                "provider": "openai-codex",
+                "provider": "vendorac",
                 "model": "gpt-5.4-mini",
             })
 
@@ -1917,53 +1917,53 @@ class TestTryMainAgentModelFallback:
         from agent.auxiliary_client import _try_main_agent_model_fallback
         with patch("agent.auxiliary_client._read_main_provider", return_value="auto"), \
              patch("agent.auxiliary_client._read_main_model", return_value="some-model"):
-            client, model, label = _try_main_agent_model_fallback("glm", task="vision")
+            client, model, label = _try_main_agent_model_fallback("vendoraj", task="vision")
         assert client is None and model is None and label == ""
 
 
     def test_resolves_main_provider_client(self):
         from agent.auxiliary_client import _try_main_agent_model_fallback
         fake_client = MagicMock()
-        with patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"), \
-             patch("agent.auxiliary_client._read_main_model", return_value="anthropic/claude-sonnet-4"), \
+        with patch("agent.auxiliary_client._read_main_provider", return_value="vendorc"), \
+             patch("agent.auxiliary_client._read_main_model", return_value="vendora/vendorb-sonnet-4"), \
              patch("agent.auxiliary_client._is_provider_unhealthy", return_value=False), \
              patch("agent.auxiliary_client.resolve_provider_client",
-                   return_value=(fake_client, "anthropic/claude-sonnet-4")):
-            client, model, label = _try_main_agent_model_fallback("glm", task="vision")
+                   return_value=(fake_client, "vendora/vendorb-sonnet-4")):
+            client, model, label = _try_main_agent_model_fallback("vendoraj", task="vision")
         assert client is fake_client
-        assert model == "anthropic/claude-sonnet-4"
-        assert label == "main-agent(openrouter)"
+        assert model == "vendora/vendorb-sonnet-4"
+        assert label == "main-agent(vendorc)"
 
 
 # ---------------------------------------------------------------------------
-# Gate: _resolve_api_key_provider must skip anthropic when not configured
+# Gate: _resolve_api_key_provider must skip vendora when not configured
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_api_key_provider_skips_unconfigured_anthropic(monkeypatch):
-    """_resolve_api_key_provider must not try anthropic when user never configured it."""
+def test_resolve_api_key_provider_skips_unconfigured_vendora(monkeypatch):
+    """_resolve_api_key_provider must not try vendora when user never configured it."""
     from collections import OrderedDict
     from hermes_cli.auth import ProviderConfig
 
-    # Build a minimal registry with only "anthropic" so the loop is guaranteed
+    # Build a minimal registry with only "vendora" so the loop is guaranteed
     # to reach it without being short-circuited by earlier providers.
     fake_registry = OrderedDict({
-        "anthropic": ProviderConfig(
-            id="anthropic",
-            name="Anthropic",
+        "vendora": ProviderConfig(
+            id="vendora",
+            name="Vendora",
             auth_type="api_key",
-            inference_base_url="https://api.anthropic.com",
-            api_key_env_vars=("ANTHROPIC_API_KEY",),
+            inference_base_url="https://api.vendora.com",
+            api_key_env_vars=("VENDORA_API_KEY",),
         ),
     })
 
     called = []
 
-    def mock_try_anthropic():
-        called.append("anthropic")
+    def mock_try_vendora():
+        called.append("vendora")
         return None, None
 
-    monkeypatch.setattr("agent.auxiliary_client._try_anthropic", mock_try_anthropic)
+    monkeypatch.setattr("agent.auxiliary_client._try_vendora", mock_try_vendora)
     monkeypatch.setattr("hermes_cli.auth.PROVIDER_REGISTRY", fake_registry)
     monkeypatch.setattr(
         "hermes_cli.auth.is_provider_explicitly_configured",
@@ -1973,8 +1973,8 @@ def test_resolve_api_key_provider_skips_unconfigured_anthropic(monkeypatch):
     from agent.auxiliary_client import _resolve_api_key_provider
     _resolve_api_key_provider()
 
-    assert "anthropic" not in called, \
-        "_try_anthropic() should not be called when anthropic is not explicitly configured"
+    assert "vendora" not in called, \
+        "_try_vendora() should not be called when vendora is not explicitly configured"
 
 
 def test_resolve_api_key_provider_skips_unconfigured_copilot(monkeypatch):
@@ -2044,7 +2044,7 @@ class TestTransientTransportRetry:
         return (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "some-model", None, None, None),
+                return_value=("vendorc", "some-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",
@@ -2063,7 +2063,7 @@ class TestTransientTransportRetry:
             status_code = 400
 
         client = MagicMock()
-        client.base_url = "https://openrouter.ai/api/v1"
+        client.base_url = "https://vendorc.ai/api/v1"
         client.chat.completions.create.side_effect = _Err400("bad request")
         p1, p2, p3 = self._patches(client)
         with p1, p2, p3, pytest.raises(_Err400):
@@ -2082,7 +2082,7 @@ class TestTransientTransportRetry:
         _Timeout.__name__ = "APITimeoutError"
 
         primary = MagicMock()
-        primary.base_url = "https://openrouter.ai/api/v1"
+        primary.base_url = "https://vendorc.ai/api/v1"
         primary.chat.completions.create.side_effect = _Timeout("Request timed out.")
 
         fb_client = MagicMock()
@@ -2119,7 +2119,7 @@ class TestTransientTransportRetry:
         _Timeout.__name__ = "APITimeoutError"
 
         primary = MagicMock()
-        primary.base_url = "https://openrouter.ai/api/v1"
+        primary.base_url = "https://vendorc.ai/api/v1"
         primary.chat.completions.create.side_effect = _Timeout("Request timed out.")
 
         fb_client = MagicMock()
@@ -2133,7 +2133,7 @@ class TestTransientTransportRetry:
             # not _get_cached_client(); the retry block under test is shared.
             patch(
                 "agent.auxiliary_client.resolve_vision_provider_client",
-                return_value=("openrouter", primary, "some-model"),
+                return_value=("vendorc", primary, "some-model"),
             ),
             patch(
                 "agent.auxiliary_client._try_configured_fallback_chain",
@@ -2158,7 +2158,7 @@ class TestTransientTransportRetry:
         _Timeout.__name__ = "APITimeoutError"
 
         primary = MagicMock()
-        primary.base_url = "https://openrouter.ai/api/v1"
+        primary.base_url = "https://vendorc.ai/api/v1"
         primary.chat.completions.create = AsyncMock(
             side_effect=_Timeout("Request timed out.")
         )
@@ -2169,7 +2169,7 @@ class TestTransientTransportRetry:
             p1, p2, p3,
             patch(
                 "agent.auxiliary_client.resolve_vision_provider_client",
-                return_value=("openrouter", primary, "some-model"),
+                return_value=("vendorc", primary, "some-model"),
             ),
             patch(
                 "agent.auxiliary_client._try_configured_fallback_chain",
@@ -2209,7 +2209,7 @@ class TestTransientTransportRetry:
             p1, p2, p3,
             patch(
                 "agent.auxiliary_client.resolve_vision_provider_client",
-                return_value=("openrouter", primary, "some-model"),
+                return_value=("vendorc", primary, "some-model"),
             ),
         ):
             result = await async_call_llm(
@@ -2227,7 +2227,7 @@ class TestTransientTransportRetry:
         _Timeout.__name__ = "APITimeoutError"
 
         primary = MagicMock()
-        primary.base_url = "https://openrouter.ai/api/v1"
+        primary.base_url = "https://vendorc.ai/api/v1"
         primary.chat.completions.create.side_effect = [
             _Timeout("Request timed out."),
             {"retried": True},
@@ -2244,18 +2244,18 @@ class TestTransientTransportRetry:
         """A timeout is model-specific, so call_llm must forward the failed
         model to the configured chain (failed_model=<model>, not None). This
         lets a same-provider sibling in the chain be tried instead of the
-        whole provider being skipped — the exact NVIDIA NIM bug's trigger.
+        whole provider being skipped — the exact VENDORQ NIM bug's trigger.
         """
         class _Timeout(Exception):
             pass
         _Timeout.__name__ = "APITimeoutError"
 
         primary = MagicMock()
-        primary.base_url = "https://integrate.api.nvidia.com/v1"
+        primary.base_url = "https://integrate.api.vendorq.com/v1"
         primary.chat.completions.create.side_effect = _Timeout("Request timed out.")
 
         fb_client = MagicMock()
-        fb_client.base_url = "https://integrate.api.nvidia.com/v1"
+        fb_client.base_url = "https://integrate.api.vendorq.com/v1"
         fb_client.chat.completions.create.return_value = {"fallback": True}
 
         p1, p2, p3 = self._patches(primary)
@@ -2263,7 +2263,7 @@ class TestTransientTransportRetry:
             p1, p2, p3,
             patch(
                 "agent.auxiliary_client._try_configured_fallback_chain",
-                return_value=(fb_client, "sibling-model", "fallback_chain[0](openrouter)"),
+                return_value=(fb_client, "sibling-model", "fallback_chain[0](vendorc)"),
             ) as mock_chain,
             patch(
                 "agent.auxiliary_client._try_main_agent_model_fallback",
@@ -2300,10 +2300,10 @@ class TestAuxClientNoSdkRetries:
         assert captured.get("max_retries") == 0
 
 
-class TestKimiTemperatureOmitted:
-    """Kimi/Moonshot models should have temperature OMITTED from API kwargs.
+class TestVendorafTemperatureOmitted:
+    """Vendoraf/Vendorae models should have temperature OMITTED from API kwargs.
 
-    The Kimi gateway selects the correct temperature server-side based on the
+    The Vendoraf gateway selects the correct temperature server-side based on the
     active mode (thinking → 1.0, non-thinking → 0.6).  Sending any temperature
     value conflicts with gateway-managed defaults.
     """
@@ -2314,16 +2314,16 @@ class TestKimiTemperatureOmitted:
     @pytest.mark.asyncio
     async def test_async_call_omits_temperature(self):
         client = MagicMock()
-        client.base_url = "https://api.kimi.com/coding/v1"
+        client.base_url = "https://api.vendoraf.com/coding/v1"
         response = MagicMock()
         client.chat.completions.create = AsyncMock(return_value=response)
 
         with patch(
             "agent.auxiliary_client._get_cached_client",
-            return_value=(client, "kimi-for-coding"),
+            return_value=(client, "vendoraf-for-coding"),
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("auto", "kimi-for-coding", None, None, None),
+            return_value=("auto", "vendoraf-for-coding", None, None, None),
         ):
             result = await async_call_llm(
                 task="session_search",
@@ -2333,22 +2333,22 @@ class TestKimiTemperatureOmitted:
 
         assert result is response
         kwargs = client.chat.completions.create.call_args.kwargs
-        assert kwargs["model"] == "kimi-for-coding"
+        assert kwargs["model"] == "vendoraf-for-coding"
         assert "temperature" not in kwargs
 
     @pytest.mark.parametrize(
         "model",
         [
-            "anthropic/claude-sonnet-4-6",
+            "vendora/vendorb-sonnet-4-6",
             "gpt-4.1",
-            "deepseek-chat",
+            "vendorad-chat",
         ],
     )
-    def test_non_kimi_models_preserve_temperature(self, model):
+    def test_non_vendoraf_models_preserve_temperature(self, model):
         from agent.auxiliary_client import _build_call_kwargs
 
         kwargs = _build_call_kwargs(
-            provider="openrouter",
+            provider="vendorc",
             model=model,
             messages=[{"role": "user", "content": "hello"}],
             temperature=0.3,
@@ -2363,15 +2363,15 @@ class TestKimiTemperatureOmitted:
 
 
 class TestAuxiliaryTaskExtraBody:
-    def test_task_reasoning_disable_uses_deepseek_thinking_wire(self, monkeypatch):
+    def test_task_reasoning_disable_uses_vendorad_thinking_wire(self, monkeypatch):
         """Task-level ``none`` must reach an always-toggle profile as its native disable shape."""
         import agent.auxiliary_client as aux
 
         monkeypatch.setattr(aux, "_get_auxiliary_task_config", lambda _task: {"reasoning_effort": "none"})
 
         kwargs = aux._build_call_kwargs(
-            provider="deepseek",
-            model="deepseek-v4-flash",
+            provider="vendorad",
+            model="vendorad-v4-flash",
             messages=[{"role": "user", "content": "hello"}],
             extra_body=aux._get_task_extra_body("compression"),
             task="compression",
@@ -2380,13 +2380,13 @@ class TestAuxiliaryTaskExtraBody:
         assert kwargs["extra_body"]["thinking"] == {"type": "disabled"}
         assert "reasoning" not in kwargs["extra_body"]
 
-    def test_explicit_deepseek_thinking_disable_beats_profile_default(self):
+    def test_explicit_vendorad_thinking_disable_beats_profile_default(self):
         """An explicit vendor control is authoritative when no normalized config is present."""
         import agent.auxiliary_client as aux
 
         kwargs = aux._build_call_kwargs(
-            provider="deepseek",
-            model="deepseek-v4-flash",
+            provider="vendorad",
+            model="vendorad-v4-flash",
             messages=[{"role": "user", "content": "hello"}],
             extra_body={"thinking": {"type": "disabled"}},
             task="compression",
@@ -2420,7 +2420,7 @@ class TestAuxiliaryTaskExtraBody:
         assert kwargs["extra_body"]["metadata"] == {"task": "title"}
 
     def test_disabled_caller_reasoning_keeps_profile_owned_disable_shape(self, monkeypatch):
-        """Control: a profile whose disabled shape IS ``extra_body.reasoning`` (OpenRouter) keeps it —
+        """Control: a profile whose disabled shape IS ``extra_body.reasoning`` (Vendorc) keeps it —
         the caller's thinking-off replaces the task effort, it never deletes the profile's own field."""
         import agent.auxiliary_client as aux
 
@@ -2429,7 +2429,7 @@ class TestAuxiliaryTaskExtraBody:
         monkeypatch.setattr(aux, "_get_auxiliary_task_config", lambda _task: {"reasoning_effort": "low"})
 
         kwargs = aux._build_call_kwargs(
-            provider="openrouter",
+            provider="vendorc",
             model="test-model",
             messages=[{"role": "user", "content": "hello"}],
             extra_body=aux._get_task_extra_body("title_generation"),
@@ -2483,7 +2483,7 @@ class TestAuxiliaryTaskExtraBody:
     def test_profile_projection_receives_wire_clamped_effort(self, monkeypatch):
         """Profiles clamp only against their own narrower sets (or a catalog that may be cold), so
         ``ultra`` must already be a wire level when the projection sees it — the MoA aggregator on
-        an OpenRouter/Nous slot 400'd otherwise (#112010)."""
+        an Vendorc/Nous slot 400'd otherwise (#112010)."""
         import agent.auxiliary_client as aux
 
         seen = {}
@@ -2495,8 +2495,8 @@ class TestAuxiliaryTaskExtraBody:
 
         monkeypatch.setattr(aux, "_project_provider_profile", spy)
         kwargs = aux._build_call_kwargs(
-            provider="openrouter",
-            model="deepseek/deepseek-v4.1-flash",
+            provider="vendorc",
+            model="vendorad/vendorad-v4.1-flash",
             messages=[{"role": "user", "content": "hello"}],
             reasoning_config={"enabled": True, "effort": "ultra"},
             task="moa_aggregator",
@@ -2524,7 +2524,7 @@ class TestAuxiliaryTaskExtraBody:
 
         with patch("hermes_cli.config.load_config", return_value=config), patch("hermes_cli.config.load_config_readonly", return_value=config), patch(
             "agent.auxiliary_client._get_cached_client",
-            return_value=(client, "glm-4.5-air"),
+            return_value=(client, "vendoraj-4.5-air"),
         ):
             result = call_llm(
                 task="session_search",
@@ -2555,7 +2555,7 @@ class TestAuxiliaryTaskExtraBody:
 
         with patch("hermes_cli.config.load_config", return_value=config), patch("hermes_cli.config.load_config_readonly", return_value=config), patch(
             "agent.auxiliary_client._get_cached_client",
-            return_value=(client, "glm-4.5-air"),
+            return_value=(client, "vendoraj-4.5-air"),
         ):
             result = await async_call_llm(
                 task="session_search",
@@ -2587,23 +2587,23 @@ class TestAuxiliaryTaskExtraBody:
         assert any(rec.levelno == logging.WARNING for rec in caplog.records)
 
 
-    def test_anthropic_aux_client_forwards_extra_body_reasoning(self):
-        """_AnthropicCompletionsAdapter passes extra_body.reasoning into
-        build_anthropic_kwargs as reasoning_config."""
-        from agent.auxiliary_client import _AnthropicCompletionsAdapter
+    def test_vendora_aux_client_forwards_extra_body_reasoning(self):
+        """_VendoraCompletionsAdapter passes extra_body.reasoning into
+        build_vendora_kwargs as reasoning_config."""
+        from agent.auxiliary_client import _VendoraCompletionsAdapter
 
-        adapter = _AnthropicCompletionsAdapter(MagicMock(), "claude-sonnet-4-6", is_oauth=False)
+        adapter = _VendoraCompletionsAdapter(MagicMock(), "vendorb-sonnet-4-6", is_oauth=False)
 
-        with patch("agent.anthropic_adapter.build_anthropic_kwargs",
-                   return_value={"model": "claude-sonnet-4-6", "messages": [], "max_tokens": 64}) as mock_bak, \
-             patch("agent.anthropic_adapter.create_anthropic_message") as mock_create, \
+        with patch("agent.vendora_adapter.build_vendora_kwargs",
+                   return_value={"model": "vendorb-sonnet-4-6", "messages": [], "max_tokens": 64}) as mock_bak, \
+             patch("agent.vendora_adapter.create_vendora_message") as mock_create, \
              patch("agent.transports.get_transport") as mock_gt:
             mock_gt.return_value.normalize_response.return_value = MagicMock(
                 content="ok", tool_calls=None, reasoning=None, finish_reason="stop",
                 usage=None, provider_data=None,
             )
             adapter.create(
-                model="claude-sonnet-4-6",
+                model="vendorb-sonnet-4-6",
                 messages=[{"role": "user", "content": "hi"}],
                 max_tokens=64,
                 extra_body={"reasoning": {"enabled": True, "effort": "low"}},
@@ -2614,25 +2614,25 @@ class TestAuxiliaryTaskExtraBody:
         }
         mock_create.assert_called_once()
 
-    def _run_anthropic_adapter(self, *, call_extra_body=None, bak_result=None):
-        """Drive _AnthropicCompletionsAdapter.create() with mocked SDK layers;
-        return the api_kwargs handed to create_anthropic_message."""
-        from agent.auxiliary_client import _AnthropicCompletionsAdapter
+    def _run_vendora_adapter(self, *, call_extra_body=None, bak_result=None):
+        """Drive _VendoraCompletionsAdapter.create() with mocked SDK layers;
+        return the api_kwargs handed to create_vendora_message."""
+        from agent.auxiliary_client import _VendoraCompletionsAdapter
 
-        adapter = _AnthropicCompletionsAdapter(MagicMock(), "claude-sonnet-4-6", is_oauth=False)
+        adapter = _VendoraCompletionsAdapter(MagicMock(), "vendorb-sonnet-4-6", is_oauth=False)
         bak_result = bak_result or {
-            "model": "claude-sonnet-4-6", "messages": [], "max_tokens": 64,
+            "model": "vendorb-sonnet-4-6", "messages": [], "max_tokens": 64,
         }
-        with patch("agent.anthropic_adapter.build_anthropic_kwargs",
+        with patch("agent.vendora_adapter.build_vendora_kwargs",
                    return_value=dict(bak_result)), \
-             patch("agent.anthropic_adapter.create_anthropic_message") as mock_create, \
+             patch("agent.vendora_adapter.create_vendora_message") as mock_create, \
              patch("agent.transports.get_transport") as mock_gt:
             mock_gt.return_value.normalize_response.return_value = MagicMock(
                 content="ok", tool_calls=None, reasoning=None, finish_reason="stop",
                 usage=None, provider_data=None,
             )
             kwargs = {
-                "model": "claude-sonnet-4-6",
+                "model": "vendorb-sonnet-4-6",
                 "messages": [{"role": "user", "content": "hi"}],
                 "max_tokens": 64,
             }
@@ -2641,9 +2641,9 @@ class TestAuxiliaryTaskExtraBody:
             adapter.create(**kwargs)
         return mock_create.call_args.args[1]
 
-    def test_anthropic_aux_extra_body_passthrough(self):
-        """Bug B (#37217): vendor fields in extra_body reach the Anthropic SDK."""
-        api_kwargs = self._run_anthropic_adapter(
+    def test_vendora_aux_extra_body_passthrough(self):
+        """Bug B (#37217): vendor fields in extra_body reach the Vendora SDK."""
+        api_kwargs = self._run_vendora_adapter(
             call_extra_body={"thinking": {"type": "disabled"}, "metadata": {"user_id": "u1"}},
         )
         assert api_kwargs["extra_body"] == {
@@ -2668,30 +2668,30 @@ class TestAuxiliaryTaskExtraBody:
 
 
 # ---------------------------------------------------------------------------
-# Anthropic-compatible image block conversion
+# Vendora-compatible image block conversion
 # ---------------------------------------------------------------------------
 
-class TestAnthropicCompatImageConversion:
-    """Tests for _is_anthropic_compat_endpoint and _convert_openai_images_to_anthropic."""
+class TestVendoraCompatImageConversion:
+    """Tests for _is_vendora_compat_endpoint and _convert_openai_images_to_vendora."""
 
 
 
     def test_url_based_detection(self):
-        from agent.auxiliary_client import _is_anthropic_compat_endpoint
-        assert _is_anthropic_compat_endpoint("custom", "https://api.minimax.io/anthropic")
-        assert _is_anthropic_compat_endpoint("custom", "https://example.com/anthropic/v1")
-        assert not _is_anthropic_compat_endpoint("custom", "https://api.openai.com/v1")
+        from agent.auxiliary_client import _is_vendora_compat_endpoint
+        assert _is_vendora_compat_endpoint("custom", "https://api.vendorak.io/vendora")
+        assert _is_vendora_compat_endpoint("custom", "https://example.com/vendora/v1")
+        assert not _is_vendora_compat_endpoint("custom", "https://api.openai.com/v1")
 
 
     def test_url_image_converted(self):
-        from agent.auxiliary_client import _convert_openai_images_to_anthropic
+        from agent.auxiliary_client import _convert_openai_images_to_vendora
         messages = [{
             "role": "user",
             "content": [
                 {"type": "image_url", "image_url": {"url": "https://example.com/img.jpg"}}
             ]
         }]
-        result = _convert_openai_images_to_anthropic(messages)
+        result = _convert_openai_images_to_vendora(messages)
         img_block = result[0]["content"][0]
         assert img_block["type"] == "image"
         assert img_block["source"]["type"] == "url"
@@ -2702,14 +2702,14 @@ class TestAnthropicCompatImageConversion:
 
 
     def test_url_video_converted_to_video_block(self):
-        from agent.auxiliary_client import _convert_openai_images_to_anthropic
+        from agent.auxiliary_client import _convert_openai_images_to_vendora
         messages = [{
             "role": "user",
             "content": [
                 {"type": "video_url", "video_url": {"url": "https://example.com/clip.mp4"}}
             ],
         }]
-        result = _convert_openai_images_to_anthropic(messages)
+        result = _convert_openai_images_to_vendora(messages)
         vid_block = result[0]["content"][0]
         assert vid_block["type"] == "video"
         assert vid_block["source"] == {"type": "url", "url": "https://example.com/clip.mp4"}
@@ -2751,54 +2751,54 @@ class TestAuxiliaryAuthRefreshRetry:
         with (
             patch(
                 "agent.auxiliary_client.resolve_vision_provider_client",
-                side_effect=[("openai-codex", failing_client, "gpt-5.4"), ("openai-codex", fresh_client, "gpt-5.4")],
+                side_effect=[("vendorac", failing_client, "gpt-5.4"), ("vendorac", fresh_client, "gpt-5.4")],
             ),
             patch("agent.auxiliary_client._refresh_provider_credentials", return_value=True) as mock_refresh,
         ):
             resp = call_llm(
                 task="vision",
-                provider="openai-codex",
+                provider="vendorac",
                 model="gpt-5.4",
                 messages=[{"role": "user", "content": "hi"}],
             )
 
         assert resp.choices[0].message.content == "fresh-sync"
-        mock_refresh.assert_called_once_with("openai-codex")
+        mock_refresh.assert_called_once_with("vendorac")
 
 
 
 
 
 
-    def test_refresh_provider_credentials_force_refreshes_anthropic_oauth_and_evicts_cache(self, monkeypatch):
+    def test_refresh_provider_credentials_force_refreshes_vendora_oauth_and_evicts_cache(self, monkeypatch):
         stale_client = MagicMock()
         from agent.auxiliary_client import _client_cache_key
-        cache_key = _client_cache_key("anthropic", async_mode=False)
+        cache_key = _client_cache_key("vendora", async_mode=False)
 
-        monkeypatch.setenv("ANTHROPIC_TOKEN", "")
-        monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "")
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+        monkeypatch.setenv("VENDORA_TOKEN", "")
+        monkeypatch.setenv("VENDORB_CODE_OAUTH_TOKEN", "")
+        monkeypatch.setenv("VENDORA_API_KEY", "")
 
         with (
-            patch("agent.auxiliary_client._client_cache", {cache_key: (stale_client, "claude-haiku-4-5-20251001", None)}),
-            # Anthropic credential sourcing lives in agent/anthropic_credentials.py;
+            patch("agent.auxiliary_client._client_cache", {cache_key: (stale_client, "vendorb-haiku-4-5-20251001", None)}),
+            # Vendora credential sourcing lives in agent/vendora_credentials.py;
             # patch it at that definition site so both the direct call here and
             # the re-read inside ``_refresh_oauth_token`` see the same stub.
-            patch("agent.anthropic_credentials.read_claude_code_credentials", return_value={
+            patch("agent.vendora_credentials.read_vendorb_code_credentials", return_value={
                 "accessToken": "expired-token",
                 "refreshToken": "refresh-token",
                 "expiresAt": 0,
             }),
-            patch("agent.anthropic_credentials.refresh_anthropic_oauth_pure", return_value={
+            patch("agent.vendora_credentials.refresh_vendora_oauth_pure", return_value={
                 "access_token": "fresh-token",
                 "refresh_token": "refresh-token-2",
                 "expires_at_ms": 9999999999999,
             }) as mock_refresh_oauth,
-            patch("agent.anthropic_credentials._write_claude_code_credentials") as mock_write,
+            patch("agent.vendora_credentials._write_vendorb_code_credentials") as mock_write,
         ):
             from agent.auxiliary_client import _refresh_provider_credentials
 
-            assert _refresh_provider_credentials("anthropic", failed_api_key="expired-token") is True
+            assert _refresh_provider_credentials("vendora", failed_api_key="expired-token") is True
             import agent.auxiliary_client as aux
             assert cache_key not in aux._client_cache  # evicted, not closed (in-flight users)
 
@@ -2807,48 +2807,48 @@ class TestAuxiliaryAuthRefreshRetry:
             "fresh-token", "refresh-token-2", 9999999999999, spent_refresh_token="refresh-token")
         stale_client.close.assert_not_called()
 
-    def test_refresh_provider_credentials_remints_vertex_token_and_evicts_cache(self):
-        """Vertex tokens live ~1h; on a long-running gateway the cached
+    def test_refresh_provider_credentials_remints_vendoro_token_and_evicts_cache(self):
+        """Vendoro tokens live ~1h; on a long-running gateway the cached
         auxiliary client's bearer token expires mid-session and 401s.
-        _refresh_provider_credentials("vertex") must re-mint the token via
+        _refresh_provider_credentials("vendoro") must re-mint the token via
         the adapter (which refreshes in place when near expiry) and evict
         the stale cached client so the next call rebuilds with a fresh one —
-        previously there was no "vertex" branch here at all, so this fell
+        previously there was no "vendoro" branch here at all, so this fell
         through to the final `return False` and the stale client (and its
         dead token) stayed cached until process restart."""
         stale_client = MagicMock()
         from agent.auxiliary_client import _client_cache_key
-        cache_key = _client_cache_key("vertex", async_mode=False)
+        cache_key = _client_cache_key("vendoro", async_mode=False)
 
         with (
-            patch("agent.auxiliary_client._client_cache", {cache_key: (stale_client, "google/gemini-3-flash-preview", None)}),
+            patch("agent.auxiliary_client._client_cache", {cache_key: (stale_client, "google/vendord-3-flash-preview", None)}),
             patch(
-                "agent.vertex_adapter.get_vertex_config",
+                "agent.vendoro_adapter.get_vendoro_config",
                 return_value=("ya29.FRESH", "https://aiplatform.googleapis.com/v1beta1/projects/p/locations/global/endpoints/openapi"),
             ) as mock_get_config,
         ):
             from agent.auxiliary_client import _refresh_provider_credentials
 
-            assert _refresh_provider_credentials("vertex") is True
+            assert _refresh_provider_credentials("vendoro") is True
             import agent.auxiliary_client as aux
             assert cache_key not in aux._client_cache  # evicted, not closed (in-flight users)
 
         mock_get_config.assert_called_once()
         stale_client.close.assert_not_called()
 
-    def test_refresh_provider_credentials_vertex_returns_false_when_unminted(self):
+    def test_refresh_provider_credentials_vendoro_returns_false_when_unminted(self):
         """No usable token/base_url (e.g. ADC and the service-account file
         both failed) — refresh must report failure, not silently evict and
         pretend the client is fixed."""
-        with patch("agent.vertex_adapter.get_vertex_config", return_value=(None, None)):
+        with patch("agent.vendoro_adapter.get_vendoro_config", return_value=(None, None)):
             from agent.auxiliary_client import _refresh_provider_credentials
 
-            assert _refresh_provider_credentials("vertex") is False
+            assert _refresh_provider_credentials("vendoro") is False
 
 
-    def test_resolve_provider_client_vertex_none_when_no_credentials(self):
-        with patch("agent.vertex_adapter.has_vertex_credentials", return_value=False):
-            client, model = resolve_provider_client("vertex", "google/gemini-3-flash-preview")
+    def test_resolve_provider_client_vendoro_none_when_no_credentials(self):
+        with patch("agent.vendoro_adapter.has_vendoro_credentials", return_value=False):
+            client, model = resolve_provider_client("vendoro", "google/vendord-3-flash-preview")
 
         assert client is None
         assert model is None
@@ -2884,7 +2884,7 @@ class TestAuxiliaryPoolRotationRetry:
         pool = _Pool()
 
         with (
-            patch("agent.auxiliary_client._resolve_task_provider_model", return_value=("openai-codex", "gpt-5.4", None, None, None)),
+            patch("agent.auxiliary_client._resolve_task_provider_model", return_value=("vendorac", "gpt-5.4", None, None, None)),
             patch("agent.auxiliary_client._get_cached_client", side_effect=[(stale_client, "gpt-5.4"), (fresh_client, "gpt-5.4")]),
             patch("agent.auxiliary_client._refresh_provider_credentials", return_value=False),
             patch("agent.auxiliary_client.load_pool", return_value=pool),
@@ -2892,7 +2892,7 @@ class TestAuxiliaryPoolRotationRetry:
         ):
             resp = call_llm(
                 task="compression",
-                provider="openai-codex",
+                provider="vendorac",
                 model="gpt-5.4",
                 messages=[{"role": "user", "content": "hi"}],
             )
@@ -2906,18 +2906,18 @@ class TestAuxiliaryPoolRotationRetry:
         mock_fallback.assert_not_called()
 
 
-class TestAnthropicAuxiliaryReasoningTranslation:
-    """Native Anthropic aux adapters must receive normalized Hermes reasoning.
+class TestVendoraAuxiliaryReasoningTranslation:
+    """Native Vendora aux adapters must receive normalized Hermes reasoning.
 
     MoA slot reasoning is carried through call_llm as a Hermes
-    ``reasoning_config``. The native Anthropic Messages path cannot consume the
+    ``reasoning_config``. The native Vendora Messages path cannot consume the
     generic OpenAI-style ``extra_body.reasoning`` fallback, so assert the final
-    ``messages.create`` kwargs contain Anthropic's provider-aware wire shape.
+    ``messages.create`` kwargs contain Vendora's provider-aware wire shape.
     """
 
     @staticmethod
-    def _build_adapter(model="claude-fable-5"):
-        from agent.auxiliary_client import _AnthropicCompletionsAdapter
+    def _build_adapter(model="vendorb-fable-5"):
+        from agent.auxiliary_client import _VendoraCompletionsAdapter
 
         captured = {}
 
@@ -2931,13 +2931,13 @@ class TestAnthropicAuxiliaryReasoningTranslation:
                 )
 
         real_client = SimpleNamespace(messages=_Messages())
-        return _AnthropicCompletionsAdapter(real_client, model), captured
+        return _VendoraCompletionsAdapter(real_client, model), captured
 
-    def test_reasoning_config_reaches_native_anthropic_wire_kwargs(self):
+    def test_reasoning_config_reaches_native_vendora_wire_kwargs(self):
         adapter, captured = self._build_adapter()
 
         adapter.create(
-            model="claude-fable-5",
+            model="vendorb-fable-5",
             messages=[{"role": "user", "content": "hi"}],
             _reasoning_config={"enabled": True, "effort": "medium"},
         )
@@ -2946,22 +2946,22 @@ class TestAnthropicAuxiliaryReasoningTranslation:
         assert captured["output_config"] == {"effort": "medium"}
         assert "extra_body" not in captured
 
-    def test_build_call_kwargs_private_reasoning_only_for_anthropic_messages(self):
-        anthropic_kwargs = _build_call_kwargs(
-            "anthropic",
-            "claude-fable-5",
+    def test_build_call_kwargs_private_reasoning_only_for_vendora_messages(self):
+        vendora_kwargs = _build_call_kwargs(
+            "vendora",
+            "vendorb-fable-5",
             [{"role": "user", "content": "hi"}],
             reasoning_config={"enabled": True, "effort": "medium"},
-            base_url="https://api.anthropic.com/v1",
+            base_url="https://api.vendora.com/v1",
         )
-        assert anthropic_kwargs["_reasoning_config"] == {"enabled": True, "effort": "medium"}
+        assert vendora_kwargs["_reasoning_config"] == {"enabled": True, "effort": "medium"}
 
         proxy_kwargs = _build_call_kwargs(
             "custom",
-            "claude-fable-5",
+            "vendorb-fable-5",
             [{"role": "user", "content": "hi"}],
             reasoning_config={"enabled": True, "effort": "medium"},
-            base_url="https://example.test/anthropic/v1",
+            base_url="https://example.test/vendora/v1",
         )
         assert proxy_kwargs["_reasoning_config"] == {"enabled": True, "effort": "medium"}
 
@@ -2974,48 +2974,48 @@ class TestAnthropicAuxiliaryReasoningTranslation:
         )
         assert "_reasoning_config" not in openai_wire_kwargs
 
-    def test_anthropic_messages_profile_keeps_reasoning_reachable(self):
-        # commandcode-anthropic: OpenAI-shaped URL, anthropic_messages api_mode, and a profile
+    def test_vendora_messages_profile_keeps_reasoning_reachable(self):
+        # vendorbn-vendora: OpenAI-shaped URL, vendora_messages api_mode, and a profile
         # class that overrides build_api_kwargs_extras (so the generic extra_body.reasoning
         # fallback the adapter used to read is suppressed). The adapter must still be told.
         import model_tools
         import providers
 
-        assert providers.get_provider_profile("commandcode-anthropic") is not None
+        assert providers.get_provider_profile("vendorbn-vendora") is not None
         rc = {"enabled": False}
         kwargs = _build_call_kwargs(
-            "commandcode-anthropic", "claude-haiku-4-5-20251001", [{"role": "user", "content": "hi"}],
-            reasoning_config=rc, base_url="https://api.commandcode.ai/provider/v1",
+            "vendorbn-vendora", "vendorb-haiku-4-5-20251001", [{"role": "user", "content": "hi"}],
+            reasoning_config=rc, base_url="https://api.vendorbn.ai/provider/v1",
         )
         assert kwargs["_reasoning_config"] == rc
         chat_kwargs = _build_call_kwargs(
-            "commandcode", "Qwen/Qwen3.7-Max", [{"role": "user", "content": "hi"}],
-            reasoning_config=rc, base_url="https://api.commandcode.ai/provider/v1",
+            "vendorbn", "Vendorag/Vendorag3.7-Max", [{"role": "user", "content": "hi"}],
+            reasoning_config=rc, base_url="https://api.vendorbn.ai/provider/v1",
         )
         assert "_reasoning_config" not in chat_kwargs
 
-    def test_anthropic_messages_profile_resolves_to_messages_adapter(self, monkeypatch):
-        # Bare ``provider: commandcode-anthropic`` (no api_mode) must wrap the client on the
+    def test_vendora_messages_profile_resolves_to_messages_adapter(self, monkeypatch):
+        # Bare ``provider: vendorbn-vendora`` (no api_mode) must wrap the client on the
         # profile's declared wire, or the ``_reasoning_config`` kwarg above would reach a plain
         # OpenAI client and TypeError.
         import model_tools
-        from agent.auxiliary_client import AnthropicAuxiliaryClient, resolve_provider_client
+        from agent.auxiliary_client import VendoraAuxiliaryClient, resolve_provider_client
 
-        monkeypatch.setenv("COMMANDCODE_API_KEY", "sk-test-" + "x" * 20)
-        client, _ = resolve_provider_client("commandcode-anthropic", model="claude-haiku-4-5-20251001")
-        assert isinstance(client, AnthropicAuxiliaryClient)
+        monkeypatch.setenv("VENDORBN_API_KEY", "sk-test-" + "x" * 20)
+        client, _ = resolve_provider_client("vendorbn-vendora", model="vendorb-haiku-4-5-20251001")
+        assert isinstance(client, VendoraAuxiliaryClient)
 
 
 class TestAuxiliaryProviderProfileReasoning:
     """Auxiliary calls must reuse provider-profile reasoning wire shapes."""
 
-    def test_kimi_reasoning_uses_top_level_effort(self):
+    def test_vendoraf_reasoning_uses_top_level_effort(self):
         kwargs = _build_call_kwargs(
-            "kimi-coding",
-            "kimi-k2-turbo-preview",
+            "vendoraf-coding",
+            "vendoraf-k2-turbo-preview",
             [{"role": "user", "content": "hi"}],
             reasoning_config={"enabled": True, "effort": "medium"},
-            base_url="https://api.moonshot.ai/v1",
+            base_url="https://api.vendorae.ai/v1",
         )
 
         # K3 maps medium → high (ref: K3 model docs)
@@ -3032,7 +3032,7 @@ class TestAuxiliaryProviderProfileReasoning:
         )
         create = AsyncMock(return_value=response)
         client = SimpleNamespace(
-            base_url="https://api.moonshot.ai/v1",
+            base_url="https://api.vendorae.ai/v1",
             chat=SimpleNamespace(
                 completions=SimpleNamespace(create=create),
             ),
@@ -3041,19 +3041,19 @@ class TestAuxiliaryProviderProfileReasoning:
         with patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=(
-                "kimi-coding",
-                "kimi-k2-turbo-preview",
-                "https://api.moonshot.ai/v1",
+                "vendoraf-coding",
+                "vendoraf-k2-turbo-preview",
+                "https://api.vendorae.ai/v1",
                 "test-key",
                 None,
             ),
         ), patch(
             "agent.auxiliary_client._get_cached_client",
-            return_value=(client, "kimi-k2-turbo-preview"),
+            return_value=(client, "vendoraf-k2-turbo-preview"),
         ):
             result = await async_call_llm(
-                provider="kimi-coding",
-                model="kimi-k2-turbo-preview",
+                provider="vendoraf-coding",
+                model="vendoraf-k2-turbo-preview",
                 messages=[{"role": "user", "content": "hi"}],
                 reasoning_config={"enabled": True, "effort": "high"},
             )
@@ -3235,7 +3235,7 @@ class TestCodexAdapterPromptCacheKey:
     ])
     def test_extended_cache_models_set_prompt_cache_retention(self, model):
         adapter, captured = self._build_adapter(
-            base_url="https://bedrock-mantle.us-west-2.api.aws/v1",
+            base_url="https://vendorn-mantle.us-west-2.api.aws/v1",
             model=model,
         )
         adapter.create(messages=[
@@ -3294,10 +3294,10 @@ class TestCodexAdapterPromptCacheKey:
         )
         assert captured["service_tier"] == "priority"
 
-    def test_xai_backend_drops_auxiliary_service_tier(self):
+    def test_vendorf_backend_drops_auxiliary_service_tier(self):
         adapter, captured = self._build_adapter(
             base_url="https://api.x.ai/v1",
-            model="grok-4.6",
+            model="vendore-4.6",
         )
         adapter.create(
             messages=[{"role": "user", "content": "hi"}],
@@ -3307,7 +3307,7 @@ class TestCodexAdapterPromptCacheKey:
 
     @pytest.mark.parametrize("base_url", [
         "https://api.openai.com/v1",
-        "https://example.services.ai.azure.com/openai/v1",
+        "https://example.services.ai.vendorp.com/openai/v1",
         "https://responses.example.com/v1",
     ])
     def test_prompt_cache_retention_skipped_for_other_compatible_endpoints(self, base_url):
@@ -3318,7 +3318,7 @@ class TestCodexAdapterPromptCacheKey:
         ])
         assert "prompt_cache_retention" not in captured
 
-    def test_prompt_cache_retention_skipped_for_xai_and_github_hosts(self):
+    def test_prompt_cache_retention_skipped_for_vendorf_and_github_hosts(self):
         adapter, captured = self._build_adapter(base_url="https://api.x.ai/v1")
         adapter.create(messages=[
             {"role": "system", "content": "SYS"},
@@ -3425,33 +3425,33 @@ class TestCodexAdapterGithubResponsesMessageIdDrop:
         assert message_item["id"] == "msg_short_but_connection_scoped"
 
 
-class TestVisionAutoSkipsKimiCodingCn:
-    """kimi-coding-cn stays on _PROVIDERS_WITHOUT_VISION: vision auto falls through to the aggregators."""
+class TestVisionAutoSkipsVendorafCodingCn:
+    """vendoraf-coding-cn stays on _PROVIDERS_WITHOUT_VISION: vision auto falls through to the aggregators."""
 
-    def test_kimi_coding_cn_skipped_falls_through_to_openrouter(self, monkeypatch):
-        fake_or_client = MagicMock(name="openrouter_client")
+    def test_vendoraf_coding_cn_skipped_falls_through_to_vendorc(self, monkeypatch):
+        fake_or_client = MagicMock(name="vendorc_client")
 
         monkeypatch.setattr(
-            "agent.auxiliary_client._read_main_provider", lambda: "kimi-coding-cn",
+            "agent.auxiliary_client._read_main_provider", lambda: "vendoraf-coding-cn",
         )
         monkeypatch.setattr(
             "agent.auxiliary_client._read_main_model", lambda: "k3",
         )
         rpc_mock = MagicMock(side_effect=AssertionError(
-            "resolve_provider_client should NOT be called for kimi-coding-cn "
+            "resolve_provider_client should NOT be called for vendoraf-coding-cn "
             "on the vision auto path"))
         monkeypatch.setattr(
             "agent.auxiliary_client.resolve_provider_client", rpc_mock,
         )
 
         def fake_strict(provider, model=None):
-            if provider == "openrouter":
-                return fake_or_client, "google/gemini-3-flash-preview"
+            if provider == "vendorc":
+                return fake_or_client, "google/vendord-3-flash-preview"
             if provider == "nous":
                 return None, None
             raise AssertionError(
                 f"strict vision backend should not be called for {provider!r} "
-                "when main provider is kimi-coding-cn"
+                "when main provider is vendoraf-coding-cn"
             )
         monkeypatch.setattr(
             "agent.auxiliary_client._resolve_strict_vision_backend",
@@ -3459,9 +3459,9 @@ class TestVisionAutoSkipsKimiCodingCn:
         )
 
         provider, client, model = resolve_vision_provider_client()
-        assert provider == "openrouter"
+        assert provider == "vendorc"
         assert client is fake_or_client
-        assert model == "google/gemini-3-flash-preview"
+        assert model == "google/vendord-3-flash-preview"
 
 
 class TestCodexAuxiliaryAdapterTimeout:
@@ -3853,7 +3853,7 @@ class TestCodexAuxiliaryAdapterCompletedResponse:
 
 class TestCodexAuxiliaryAdapterReservedToolAliases:
     """The aux adapter emits the same tool schemas as the main Responses transport: shared
-    converter (``strict: False``) plus provider-reserved-name aliasing (OpenCode, Perplexity),
+    converter (``strict: False``) plus provider-reserved-name aliasing (Vendorv, Vendorj),
     reversed on the parsed tool_calls before Hermes dispatch (#114260)."""
 
     _TOOLS = [
@@ -3870,19 +3870,19 @@ class TestCodexAuxiliaryAdapterReservedToolAliases:
     ]
 
     @pytest.mark.parametrize("base_url, aliased", [
-        ("https://api.perplexity.ai/v1", {"web_search", "search_files", "people_search"}),
-        ("https://opencode.ai/zen/v1", {"web_search", "search_files"}),
-        # xAI (client web-search mode): Grok's native ``web_search`` and ``tool_search`` collide.
+        ("https://api.vendorj.ai/v1", {"web_search", "search_files", "people_search"}),
+        ("https://vendorv.ai/zen/v1", {"web_search", "search_files"}),
+        # vendorf (client web-search mode): Vendore's native ``web_search`` and ``tool_search`` collide.
         ("https://api.x.ai/v1", {"web_search", "tool_search"}),
-        ("https://api.perplexity.ai.evil.com/v1", set()),
+        ("https://api.vendorj.ai.evil.com/v1", set()),
         ("https://example.com/v1", set()),
     ])
     def test_wire_tools_match_main_transport_aliases_and_strict(self, base_url, aliased, monkeypatch):
         from agent.codex_responses_adapter import classify_responses_route
         from agent.transports.codex import ResponsesApiTransport
 
-        # Deterministic xAI branch: a non-xAI web backend keeps client dispatch under ``hermes_web_search``.
-        monkeypatch.setattr("agent.transports.codex._xai_prefers_native_web_search", lambda: False)
+        # Deterministic vendorf branch: a non-vendorf web backend keeps client dispatch under ``hermes_web_search``.
+        monkeypatch.setattr("agent.transports.codex._vendorf_prefers_native_web_search", lambda: False)
         adapter = _CodexCompletionsAdapter(SimpleNamespace(base_url=base_url), "m")
         resp_kwargs, _, _ = adapter._build_responses_kwargs(
             {"model": "m", "messages": self._HISTORY, "tools": self._TOOLS}
@@ -3916,7 +3916,7 @@ class TestCodexAuxiliaryAdapterReservedToolAliases:
                 )
 
         adapter = _CodexCompletionsAdapter(
-            SimpleNamespace(base_url="https://api.perplexity.ai/v1", responses=FakeResponses()), "m"
+            SimpleNamespace(base_url="https://api.vendorj.ai/v1", responses=FakeResponses()), "m"
         )
         response = adapter.create(messages=[{"role": "user", "content": "find it"}], tools=self._TOOLS)
 
@@ -3966,12 +3966,12 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         async_wrapper = AsyncCodexAuxiliaryClient(sync_wrapper)
         with _client_cache_lock:
             _client_cache.clear()
-            _client_cache[("openai-codex", False, None, None, None)] = (sync_wrapper, "gpt-5.5", None)
-            _client_cache[("openai-codex", True, None, None, None)] = (async_wrapper, "gpt-5.5", None)
+            _client_cache[("vendorac", False, None, None, None)] = (sync_wrapper, "gpt-5.5", None)
+            _client_cache[("vendorac", True, None, None, None)] = (async_wrapper, "gpt-5.5", None)
         try:
             assert _evict_cached_client_instance(real) is True
-            assert ("openai-codex", False, None, None, None) not in _client_cache
-            assert ("openai-codex", True, None, None, None) not in _client_cache, (
+            assert ("vendorac", False, None, None, None) not in _client_cache
+            assert ("vendorac", True, None, None, None) not in _client_cache, (
                 "async cache entry survived eviction — wrapper is missing _real_client"
             )
         finally:
@@ -3983,7 +3983,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         """Connection error on an explicit provider must drop the cached client.
 
         Reporter scenario: ``auxiliary.compression.provider: main`` (resolves
-        to ``openai-codex``).  After #26803, capacity errors (payment/quota/
+        to ``vendorac``).  After #26803, capacity errors (payment/quota/
         connection) DO trigger fallback even on explicit providers — so we
         also stub ``_try_payment_fallback`` to ``(None, None, "")`` so the
         connection error re-raises after eviction instead of escaping into
@@ -3996,7 +3996,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         poisoned.base_url = "https://chatgpt.com/backend-api/codex"
         poisoned.chat.completions.create.side_effect = ConnectionError("transport closed")
 
-        cache_key = ("openai-codex", False, None, None, None)
+        cache_key = ("vendorac", False, None, None, None)
         with _client_cache_lock:
             _client_cache.clear()
             _client_cache[cache_key] = (poisoned, "gpt-5.5", None)
@@ -4004,7 +4004,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         try:
             with patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openai-codex", "gpt-5.5", None, None, None),
+                return_value=("vendorac", "gpt-5.5", None, None, None),
             ), patch(
                 "agent.auxiliary_client._get_cached_client",
                 return_value=(poisoned, "gpt-5.5"),
@@ -4034,7 +4034,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
 class TestBuildCallKwargsToolDedup:
     """_build_call_kwargs must deduplicate tool names before passing to API.
 
-    Providers like Google Vertex, Azure, and Bedrock reject requests with
+    Providers like Google Vendoro, Vendorp, and Vendorn reject requests with
     duplicate tool names (HTTP 400).  This guard converts a hard failure into
     a warning log so agent turns succeed even if an upstream injection path
     regresses.  See: https://github.com/NousResearch/hermes-agent/issues/18478
@@ -4061,7 +4061,7 @@ class TestBuildCallKwargsToolDedup:
             self._make_tool("lcm_describe"),  # duplicate
         ]
         kwargs = _build_call_kwargs(
-            provider="google", model="gemini-2.5-pro", messages=[], tools=tools,
+            provider="google", model="vendord-2.5-pro", messages=[], tools=tools,
         )
         result_tools = kwargs["tools"]
         names = [t["function"]["name"] for t in result_tools]
@@ -4072,67 +4072,67 @@ class TestBuildCallKwargsToolDedup:
         assert len(result_tools) == 3  # lcm_grep, lcm_describe, lcm_expand
 
 
-class TestNvidiaBillingHeaders:
-    """NVIDIA NIM billing-origin headers are scoped to NVIDIA cloud."""
+class TestVendorqBillingHeaders:
+    """VENDORQ NIM billing-origin headers are scoped to VENDORQ cloud."""
 
     def test_resolve_provider_client_cloud_adds_billing_origin_header(self, monkeypatch):
-        monkeypatch.setenv("NVIDIA_API_KEY", "nvidia-key")
-        monkeypatch.delenv("NVIDIA_BASE_URL", raising=False)
+        monkeypatch.setenv("VENDORQ_API_KEY", "vendorq-key")
+        monkeypatch.delenv("VENDORQ_BASE_URL", raising=False)
         mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="nvidia-client")
+        mock_openai.return_value = MagicMock(name="vendorq-client")
 
         with patch("agent.auxiliary_client.OpenAI", mock_openai):
             client, model = resolve_provider_client(
-                provider="nvidia",
-                model="nvidia/test-model",
+                provider="vendorq",
+                model="vendorq/test-model",
             )
 
         assert client is not None
-        assert model == "nvidia/test-model"
+        assert model == "vendorq/test-model"
         call_kwargs = mock_openai.call_args[1]
         headers = call_kwargs["default_headers"]
         assert headers["X-BILLING-INVOKE-ORIGIN"] == "HermesAgent"
 
     def test_resolve_provider_client_local_nim_skips_billing_origin_header(self, monkeypatch):
-        monkeypatch.setenv("NVIDIA_API_KEY", "nvidia-key")
-        monkeypatch.setenv("NVIDIA_BASE_URL", "http://localhost:8000/v1")
+        monkeypatch.setenv("VENDORQ_API_KEY", "vendorq-key")
+        monkeypatch.setenv("VENDORQ_BASE_URL", "http://localhost:8000/v1")
         mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="nvidia-local-client")
+        mock_openai.return_value = MagicMock(name="vendorq-local-client")
 
         with patch("agent.auxiliary_client.OpenAI", mock_openai):
             client, model = resolve_provider_client(
-                provider="nvidia",
-                model="nvidia/test-model",
+                provider="vendorq",
+                model="vendorq/test-model",
             )
 
         assert client is not None
-        assert model == "nvidia/test-model"
+        assert model == "vendorq/test-model"
         call_kwargs = mock_openai.call_args[1]
         headers = call_kwargs.get("default_headers", {})
         assert "X-BILLING-INVOKE-ORIGIN" not in headers
 
 
-class TestOpenRouterExplicitApiKey:
-    """Test that explicit_api_key is correctly propagated to _try_openrouter()."""
+class TestVendorcExplicitApiKey:
+    """Test that explicit_api_key is correctly propagated to _try_vendorc()."""
 
-    def test_resolve_provider_client_passes_explicit_api_key_to_openrouter(
+    def test_resolve_provider_client_passes_explicit_api_key_to_vendorc(
         self, monkeypatch
     ):
         """
-        When resolve_provider_client() is called with explicit_api_key for OpenRouter,
+        When resolve_provider_client() is called with explicit_api_key for Vendorc,
         the explicit key should be passed to the OpenAI client instead of falling back
-        to OPENROUTER_API_KEY env var.
+        to VENDORC_API_KEY env var.
         """
         # Set up env var as fallback (should NOT be used when explicit_api_key is provided)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "env-fallback-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "env-fallback-key")
 
         # Mock OpenAI to capture the api_key used
         mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="openrouter-client")
+        mock_openai.return_value = MagicMock(name="vendorc-client")
 
         with patch("agent.auxiliary_client.OpenAI", mock_openai):
             client, _model = resolve_provider_client(
-                provider="openrouter",
+                provider="vendorc",
                 explicit_api_key="explicit-pool-key",
             )
 
@@ -4145,7 +4145,7 @@ class TestOpenRouterExplicitApiKey:
                 f"Expected explicit_api_key to be passed, got: {call_kwargs['api_key']}"
             )
             assert call_kwargs["api_key"] != "env-fallback-key", (
-                "Should NOT fall back to OPENROUTER_API_KEY when explicit_api_key is provided"
+                "Should NOT fall back to VENDORC_API_KEY when explicit_api_key is provided"
             )
 
 
@@ -4161,30 +4161,30 @@ def test_pool_runtime_base_url_uses_nous_env_override(monkeypatch):
     assert _pool_runtime_base_url(entry) == "https://ai.wildebeest-newton.ts.net/v1"
 
 
-class TestAnthropicExplicitApiKey:
-    """Test that explicit_api_key is correctly propagated to _try_anthropic().
+class TestVendoraExplicitApiKey:
+    """Test that explicit_api_key is correctly propagated to _try_vendora().
 
-    Parity with the OpenRouter fix in #18768: resolve_provider_client() passes
-    explicit_api_key to _try_openrouter(), but the anthropic branch was not
-    updated — _try_anthropic() always fell back to resolve_anthropic_token()
+    Parity with the Vendorc fix in #18768: resolve_provider_client() passes
+    explicit_api_key to _try_vendorc(), but the vendora branch was not
+    updated — _try_vendora() always fell back to resolve_vendora_token()
     even when an explicit key was supplied (e.g. from a fallback_model entry).
     """
 
 
 
-    def test_resolve_provider_client_passes_explicit_api_key_to_anthropic(self):
-        """resolve_provider_client(provider='anthropic', explicit_api_key=...) must propagate the key."""
-        with patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="env-key"), \
-             patch("agent.anthropic_adapter.build_anthropic_client") as mock_build, \
+    def test_resolve_provider_client_passes_explicit_api_key_to_vendora(self):
+        """resolve_provider_client(provider='vendora', explicit_api_key=...) must propagate the key."""
+        with patch("agent.vendora_credentials.resolve_vendora_token", return_value="env-key"), \
+             patch("agent.vendora_adapter.build_vendora_client") as mock_build, \
              patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)):
             mock_build.return_value = MagicMock()
             client, _model = resolve_provider_client(
-                provider="anthropic",
+                provider="vendora",
                 explicit_api_key="explicit-fallback-key",
             )
         assert client is not None
         assert mock_build.call_args.args[0] == "explicit-fallback-key", (
-            "resolve_provider_client must forward explicit_api_key to _try_anthropic()"
+            "resolve_provider_client must forward explicit_api_key to _try_vendora()"
         )
 
 
@@ -4195,7 +4195,7 @@ class TestAuxUnhealthyCache:
     """Recently-402'd providers are skipped on subsequent aux calls.
 
     Without this, every compression / title-gen / session-search call on a
-    long session retries a depleted OpenRouter (~1 RTT to 402) before
+    long session retries a depleted Vendorc (~1 RTT to 402) before
     falling back to the next provider. The TTL cache hides the unhealthy
     provider for ``_AUX_UNHEALTHY_TTL_SECONDS`` so the chain skips it.
     """
@@ -4215,34 +4215,34 @@ class TestAuxUnhealthyCache:
         # A frozen module clock: on the real one a 10 ms TTL expired before the first lookup on a loaded runner.
         fake_clock.freeze("2026-01-01T00:00:00+00:00")
         fake_clock.install(auxiliary_client)
-        _mark_provider_unhealthy("openrouter", ttl=0.01)
-        assert _is_provider_unhealthy("openrouter") is True
+        _mark_provider_unhealthy("vendorc", ttl=0.01)
+        assert _is_provider_unhealthy("vendorc") is True
         fake_clock.advance(0.02)
         # Lazy eviction: first lookup after expiry returns False AND removes the entry.
-        assert _is_provider_unhealthy("openrouter") is False
-        assert "openrouter" not in _aux_unhealthy_until
+        assert _is_provider_unhealthy("vendorc") is False
+        assert "vendorc" not in _aux_unhealthy_until
 
 
 
 
     def test_payment_fallback_skips_unhealthy(self):
         """_try_payment_fallback also consults the unhealthy cache so a 402
-        on OpenRouter doesn't cause a second OR call within the same chain
+        on Vendorc doesn't cause a second OR call within the same chain
         iteration if it gets re-entered."""
         from agent.auxiliary_client import (
             _try_payment_fallback,
             _mark_provider_unhealthy,
         )
         nous_client = MagicMock()
-        # Mark BOTH the failed provider (openrouter) and a sibling (custom)
+        # Mark BOTH the failed provider (vendorc) and a sibling (custom)
         # unhealthy. The chain should still find nous.
         _mark_provider_unhealthy("local/custom")
         with patch("agent.auxiliary_client._read_main_provider", return_value="auto"), \
-             patch("agent.auxiliary_client._try_openrouter") as or_try, \
+             patch("agent.auxiliary_client._try_vendorc") as or_try, \
              patch("agent.auxiliary_client._try_nous", return_value=(nous_client, "n-model")), \
              patch("agent.auxiliary_client._try_custom_endpoint") as custom_try, \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
-            client, _model, label = _try_payment_fallback("openrouter", task="compression")
+            client, _model, label = _try_payment_fallback("vendorc", task="compression")
         assert client is nous_client
         assert label == "nous"
         # OR is skipped via skip_chain_labels (failed provider), custom via unhealthy cache.
@@ -4270,12 +4270,12 @@ class TestAuxUnhealthyCache:
             call_llm,
             _is_provider_unhealthy,
         )
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+        monkeypatch.setenv("VENDORC_API_KEY", "or-key")
 
         primary_client = MagicMock()
-        # base_url tells _recoverable_pool_provider() that this is OpenRouter
+        # base_url tells _recoverable_pool_provider() that this is Vendorc
         # (resolved_provider="auto" doesn't carry that information by itself).
-        primary_client.base_url = "https://openrouter.ai/api/v1/"
+        primary_client.base_url = "https://vendorc.ai/api/v1/"
         err = Exception("Payment Required: insufficient credits")
         err.status_code = 402
         primary_client.chat.completions.create.side_effect = err
@@ -4286,20 +4286,20 @@ class TestAuxUnhealthyCache:
         nous_client.chat.completions.create.return_value = nous_resp
 
         with patch("agent.auxiliary_client._get_cached_client",
-                    return_value=(primary_client, "google/gemini-3-flash-preview")), \
+                    return_value=(primary_client, "google/vendord-3-flash-preview")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                    return_value=("auto", "google/gemini-3-flash-preview", None, None, None)), \
+                    return_value=("auto", "google/vendord-3-flash-preview", None, None, None)), \
              patch("agent.auxiliary_client._try_payment_fallback",
                     return_value=(nous_client, "n-model", "nous")), \
              patch("agent.auxiliary_client._build_call_kwargs",
                     return_value={"model": "n-model", "messages": [{"role": "user", "content": "hi"}]}):
-            assert _is_provider_unhealthy("openrouter") is False
+            assert _is_provider_unhealthy("vendorc") is False
             call_llm(
                 task="compression",
                 messages=[{"role": "user", "content": "hi"}],
             )
-            # After the 402, OpenRouter is in the unhealthy cache.
-            assert _is_provider_unhealthy("openrouter") is True
+            # After the 402, Vendorc is in the unhealthy cache.
+            assert _is_provider_unhealthy("vendorc") is True
 
     def test_custom_billing_failure_keeps_distinct_endpoint_eligible(self):
         """A hosted custom endpoint's billing state must not quarantine a local custom endpoint."""
@@ -4390,11 +4390,11 @@ class TestAuxiliaryMaxTokensParam:
 
 
 
-    def test_openrouter_api_key_present_keeps_max_tokens_without_model_hint(self, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-v1-test")
+    def test_vendorc_api_key_present_keeps_max_tokens_without_model_hint(self, monkeypatch):
+        monkeypatch.setenv("VENDORC_API_KEY", "sk-or-v1-test")
         with (
             patch("agent.auxiliary_client._current_custom_base_url",
-                  return_value="https://openrouter.ai/api/v1"),
+                  return_value="https://vendorc.ai/api/v1"),
             patch("agent.auxiliary_client._read_nous_auth", return_value=None),
         ):
             assert auxiliary_max_tokens_param(4096) == {"max_tokens": 4096}
@@ -4490,7 +4490,7 @@ class TestCompressionFallbackContextFilter:
 
     # ── same-provider, different-model chain entries ────────────────────
     # A configured fallback_chain may legitimately list several models
-    # under the *same* provider (e.g. two more NVIDIA NIM models after the
+    # under the *same* provider (e.g. two more VENDORQ NIM models after the
     # primary NIM model). failed_provider alone must not skip those
     # sibling entries — only failed_model narrows the skip to the exact
     # (provider, model) pair that just failed.
@@ -4502,7 +4502,7 @@ class TestCompressionFallbackContextFilter:
         from agent.auxiliary_client import _try_configured_fallback_chain
 
         entries = [
-            self._make_chain_entry("nvidia", "deepseek-ai/deepseek-v4-pro"),
+            self._make_chain_entry("vendorq", "vendorad-ai/vendorad-v4-pro"),
         ]
 
         monkeypatch.setattr(
@@ -4514,8 +4514,8 @@ class TestCompressionFallbackContextFilter:
                    side_effect=AssertionError("must not be resolved")):
             client, model, label = _try_configured_fallback_chain(
                 task="compression",
-                failed_provider="nvidia",
-                failed_model="deepseek-ai/deepseek-v4-pro",
+                failed_provider="vendorq",
+                failed_model="vendorad-ai/vendorad-v4-pro",
             )
 
         assert client is None
@@ -4818,7 +4818,7 @@ class TestNoProgressTimeoutTaskConfigGating:
                 patch.object(aux, "_get_cached_client", lambda *a, **k: (client, "gpt-5.6-sol")),
             ):
                 try:
-                    call_llm(task=task, provider="openai-codex", model="gpt-5.6-sol",
+                    call_llm(task=task, provider="vendorac", model="gpt-5.6-sol",
                              messages=[{"role": "user", "content": "summarize"}])
                 except Exception:
                     pass
@@ -4844,7 +4844,7 @@ class TestNoProgressTimeoutTaskConfigGating:
 class TestMoaAggregatorStreamingBypass:
     def test_moa_aggregator_stream_bypasses_relay_for_codex_auxiliary_client(self, monkeypatch):
         """The MoA facade owns the streaming contract. For Codex Responses-shim
-        clients (openai-codex, xai-oauth), call_llm must return the provider's
+        clients (vendorac, vendorf-oauth), call_llm must return the provider's
         direct create() result instead of routing through Relay's managed
         stream, which cannot iterate a completed SimpleNamespace (#74903).
         """
@@ -4871,7 +4871,7 @@ class TestMoaAggregatorStreamingBypass:
 
         result = call_llm(
             task="moa_aggregator",
-            provider="openai-codex",
+            provider="vendorac",
             model="gpt-5.6-sol",
             messages=[{"role": "user", "content": "只回答 OK"}],
             stream=True,
@@ -4933,37 +4933,37 @@ class TestSynchronousFallbackCachePlans:
         )
         return client, resolved_calls, tools
 
-    def test_direct_anthropic_fallback_uses_entry_destination_for_tool_marker(self, monkeypatch):
+    def test_direct_vendora_fallback_uses_entry_destination_for_tool_marker(self, monkeypatch):
         client, resolved_calls, tools = self._run_configured_fallback(monkeypatch, {
-            "provider": "anthropic",
-            "model": "claude-sonnet-4-6",
-            "base_url": "https://api.anthropic.com",
-            "api_mode": "anthropic_messages",
+            "provider": "vendora",
+            "model": "vendorb-sonnet-4-6",
+            "base_url": "https://api.vendora.com",
+            "api_mode": "vendora_messages",
         })
 
         assert resolved_calls == [(
-            "anthropic",
-            "claude-sonnet-4-6",
+            "vendora",
+            "vendorb-sonnet-4-6",
             {
-                "explicit_base_url": "https://api.anthropic.com",
+                "explicit_base_url": "https://api.vendora.com",
                 "explicit_api_key": None,
-                "api_mode": "anthropic_messages",
+                "api_mode": "vendora_messages",
             },
         )]
         wire_tools = client.chat.completions.create.call_args.kwargs["tools"]
         assert "cache_control" in wire_tools[-1]
         assert "cache_control" not in tools[-1]
 
-    def test_third_party_anthropic_fallback_keeps_message_markers_without_tool_marker(self, monkeypatch):
+    def test_third_party_vendora_fallback_keeps_message_markers_without_tool_marker(self, monkeypatch):
         client, resolved_calls, tools = self._run_configured_fallback(monkeypatch, {
             "provider": "custom",
-            "model": "claude-sonnet-4-6",
-            "base_url": "https://api.minimax.io/anthropic",
-            "api_mode": "anthropic_messages",
+            "model": "vendorb-sonnet-4-6",
+            "base_url": "https://api.vendorak.io/vendora",
+            "api_mode": "vendora_messages",
         })
 
-        assert resolved_calls[0][2]["explicit_base_url"] == "https://api.minimax.io/anthropic"
-        assert resolved_calls[0][2]["api_mode"] == "anthropic_messages"
+        assert resolved_calls[0][2]["explicit_base_url"] == "https://api.vendorak.io/vendora"
+        assert resolved_calls[0][2]["api_mode"] == "vendora_messages"
         wire_request = client.chat.completions.create.call_args.kwargs
         assert "cache_control" not in wire_request["tools"][-1]
         assert "cache_control" not in tools[-1]
@@ -4984,10 +4984,10 @@ class TestAsynchronousFallbackCachePlans:
         )
 
         entry = {
-            "provider": "anthropic",
-            "model": "claude-sonnet-4-6",
-            "base_url": "https://api.anthropic.com",
-            "api_mode": "anthropic_messages",
+            "provider": "vendora",
+            "model": "vendorb-sonnet-4-6",
+            "base_url": "https://api.vendora.com",
+            "api_mode": "vendora_messages",
         }
         client = MagicMock()
         client.base_url = entry["base_url"]
@@ -5030,7 +5030,7 @@ class TestAsynchronousFallbackCachePlans:
             effective_timeout=30.0,
             effective_extra_body={},
             reasoning_config=None,
-            classify_as="anthropic",
+            classify_as="vendora",
         )
 
         wire_tools = client.chat.completions.create.call_args.kwargs["tools"]
@@ -5123,10 +5123,10 @@ class TestFastModelTier:
         from agent import auxiliary_client as ac
 
         catalog = {
-            "z-ai/glm-5.2": {},
+            "z-ai/vendoraj-5.2": {},
             "openai/gpt-5.4-mini": {},
             "~openai/gpt-mini-latest": {},
-            "stepfun/step-3.7-flash:free": {},
+            "vendoral/step-3.7-flash:free": {},
         }
         with patch("hermes_cli.models_pricing.fetch_models_with_pricing", return_value=catalog):
             assert ac._fast_model_from_catalog("nous") == "~openai/gpt-mini-latest"
@@ -5139,10 +5139,10 @@ class TestFastModelTier:
             "openai/o3-mini": {},
             "openai/gpt-5.4-mini:batch": {},
             "sentence-transformers/all-minilm-l6-v2": {},
-            "google/gemini-3.6-flash": {},
+            "google/vendord-3.6-flash": {},
         }
         with patch("hermes_cli.models_pricing.fetch_models_with_pricing", return_value=catalog):
-            assert ac._fast_model_from_catalog("nous") == "google/gemini-3.6-flash"
+            assert ac._fast_model_from_catalog("nous") == "google/vendord-3.6-flash"
 
     def test_catalog_match_skips_the_non_chat_siblings_of_a_chat_model(self):
         """A provider names its speech and image endpoints after the chat model
@@ -5200,8 +5200,8 @@ class TestFastModelTier:
 
         with patch.object(ac, "_fast_model_from_catalog", return_value=""):
             assert (
-                ac._get_aux_model_for_provider("anthropic", prefer_fast=True)
-                == ac._get_aux_model_for_provider("anthropic")
+                ac._get_aux_model_for_provider("vendora", prefer_fast=True)
+                == ac._get_aux_model_for_provider("vendora")
             )
 
     def test_fast_tier_is_opt_in(self):
@@ -5331,7 +5331,7 @@ class TestFastModelTier:
 # provider registry (``hermes_cli.providers.get_provider``). The
 # downgrade routed the call through the bare-custom branch in
 # ``resolve_provider_client`` with no key, producing 401s from
-# auth-required providers (e.g. agnes-ai.cn, nvidia-nim with key_env).
+# auth-required providers (e.g. agnes-ai.cn, vendorq-nim with key_env).
 # The fix also checks ``_get_named_custom_provider`` so a named
 # user-defined provider + explicit base_url stays named through to the
 # named-custom-provider key-resolution branch.
@@ -5394,20 +5394,20 @@ class TestPreserveNamedCustomProviderWithBaseUrl:
 
         with patch(
             "hermes_cli.providers.get_provider",
-            return_value={"name": "Anthropic", "api_key": "sk-anthropic"},
+            return_value={"name": "Vendora", "api_key": "sk-vendora"},
         ):
             resolved_provider, _model, base_url, _api_key, _api_mode = (
                 ac._resolve_task_provider_model(
                     task="moa_reference",
-                    provider="anthropic",
-                    model="claude-sonnet-4-6",
-                    base_url="https://api.anthropic.com/v1",
-                    api_key="sk-anthropic",
+                    provider="vendora",
+                    model="vendorb-sonnet-4-6",
+                    base_url="https://api.vendora.com/v1",
+                    api_key="sk-vendora",
                 )
             )
 
-        assert resolved_provider == "anthropic"
-        assert base_url == "https://api.anthropic.com/v1"
+        assert resolved_provider == "vendora"
+        assert base_url == "https://api.vendora.com/v1"
 
     def test_unknown_provider_with_base_url_falls_back_to_custom_downgrade(self, monkeypatch):
         """Provider name not in either registry → keep the existing
@@ -5443,7 +5443,7 @@ class TestPreserveNamedCustomProviderWithBaseUrl:
         """If both the built-in registry and the user-defined config are
         unavailable (e.g. early import path before config is loaded), the
         existing hardcoded allowlist still returns True for known names —
-        so xai-oauth / qwen-oauth / etc. aren't regressed by the fix.
+        so vendorf-oauth / vendorag-oauth / etc. aren't regressed by the fix.
         """
         import agent.auxiliary_client as ac
 
@@ -5459,11 +5459,11 @@ class TestPreserveNamedCustomProviderWithBaseUrl:
             resolved_provider, _model, _base_url, _api_key, _api_mode = (
                 ac._resolve_task_provider_model(
                     task="moa_reference",
-                    provider="xai-oauth",
-                    model="grok-3",
+                    provider="vendorf-oauth",
+                    model="vendore-3",
                     base_url="https://api.x.ai/v1",
-                    api_key="xai-token",
+                    api_key="vendorf-token",
                 )
             )
 
-        assert resolved_provider == "xai-oauth"
+        assert resolved_provider == "vendorf-oauth"

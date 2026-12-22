@@ -134,7 +134,7 @@ def test_doctor_matches_dynamic_plugin_startup_policy(tmp_path, monkeypatch, cap
 
     finding = _check_relay_plugins(False)
     output = capsys.readouterr().out
-    assert "nvidia.nemo.relay.worker.v1" in output
+    assert "vendorq.nemo.relay.worker.v1" in output
     assert bool(finding.manual_issues) is not optional
     assert ("Relay will reject this plugin configuration" in output) is not optional
     if optional:

@@ -1,4 +1,4 @@
-/** PCM16 helpers shared by the WebSocket live voice engines (Gemini Live, Grok Voice). */
+/** PCM16 helpers shared by the WebSocket live voice engines (Vendord Live, Vendore Voice). */
 
 export function base64FromBytes(bytes: Uint8Array): string {
   let binary = ''

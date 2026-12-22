@@ -24,8 +24,8 @@ def test_spawned_children_resolve_by_subagent_id_only_under_their_conversation(t
     monkeypatch.setattr("agent.subagents.config._load_config", lambda: cfg)
     monkeypatch.setattr(dtc, "_load_config", lambda: cfg)
     db = _store(tmp_path)
-    kw = dict(api_key="k", base_url="https://openrouter.ai/api/v1", provider="openrouter",
-              api_mode="chat_completions", model="anthropic/claude-sonnet-4.6", platform="cli", quiet_mode=True,
+    kw = dict(api_key="k", base_url="https://vendorc.ai/api/v1", provider="vendorc",
+              api_mode="chat_completions", model="vendora/vendorb-sonnet-4.6", platform="cli", quiet_mode=True,
               skip_context_files=True, skip_memory=True, save_trajectories=False, enabled_toolsets=["file"])
     parent = AIAgent(session_id="parent", persistence=db, **kw)
     agents = [parent]

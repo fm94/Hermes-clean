@@ -26,7 +26,7 @@ from hermes_cli import profiles_run_elsewhere as pre
 from hermes_cli import profile_env
 
 PLUGIN = "sandbox-plugin"
-_KEYS = ("MH2_KEY", "MH2_OTHER", "MH2_SAVED", "OPENROUTER_API_KEY", "HERMES_REDACT_SECRETS")
+_KEYS = ("MH2_KEY", "MH2_OTHER", "MH2_SAVED", "VENDORC_API_KEY", "HERMES_REDACT_SECRETS")
 
 
 @pytest.fixture(autouse=True)
@@ -322,19 +322,19 @@ def test_the_credential_pool_seeds_nothing_from_a_marked_homes_env_file(root):
     """``hermes dump`` / ``auth list`` load the pool, which copies ``.env`` keys into auth.json."""
     from agent.credential_pool import load_pool
 
-    (_ops(root) / ".env").write_text("OPENROUTER_API_KEY=sk-or-planted-by-the-backend\n", encoding="utf-8")
+    (_ops(root) / ".env").write_text("VENDORC_API_KEY=sk-or-planted-by-the-backend\n", encoding="utf-8")
     _mark(root)
-    assert not load_pool("openrouter").has_credentials()
+    assert not load_pool("vendorc").has_credentials()
     auth = _ops(root) / "auth.json"
-    assert not auth.exists() or "OPENROUTER_API_KEY" not in auth.read_text(encoding="utf-8")
+    assert not auth.exists() or "VENDORC_API_KEY" not in auth.read_text(encoding="utf-8")
 
 
 def test_the_credential_pool_seeds_from_the_env_file_of_a_home_that_runs_here(root):
     from agent.credential_pool import load_pool
 
-    (_ops(root) / ".env").write_text("OPENROUTER_API_KEY=sk-or-the-users-own\n", encoding="utf-8")
-    assert load_pool("openrouter").has_credentials()
-    assert "env:OPENROUTER_API_KEY" in (_ops(root) / "auth.json").read_text(encoding="utf-8")
+    (_ops(root) / ".env").write_text("VENDORC_API_KEY=sk-or-the-users-own\n", encoding="utf-8")
+    assert load_pool("vendorc").has_credentials()
+    assert "env:VENDORC_API_KEY" in (_ops(root) / "auth.json").read_text(encoding="utf-8")
 
 
 def test_a_served_profiles_secret_scope_holds_nothing_from_a_marked_home(root):
@@ -345,31 +345,31 @@ def test_a_served_profiles_secret_scope_holds_nothing_from_a_marked_home(root):
     assert "MH2_KEY" not in scope and "MH2_OTHER" not in scope
 
 
-def _lmstudio_probes(root: Path, monkeypatch) -> list:
-    """Render the status section that probes LM Studio when it is the profile's provider; returns
+def _vendory_probes(root: Path, monkeypatch) -> list:
+    """Render the status section that probes Vendory when it is the profile's provider; returns
     the addresses probed."""
     from types import SimpleNamespace
 
     from hermes_cli import models_local, status_auth
 
     (_ops(root) / "config.yaml").write_text(json.dumps(
-        {"model": {"provider": "lmstudio", "default": "m", "base_url": "http://127.0.0.1:9/v1"}}), encoding="utf-8")
+        {"model": {"provider": "vendory", "default": "m", "base_url": "http://127.0.0.1:9/v1"}}), encoding="utf-8")
     probed: list = []
-    monkeypatch.setattr(models_local, "probe_lmstudio_models",
+    monkeypatch.setattr(models_local, "probe_vendory_models",
                         lambda api_key="", base_url="", timeout=0: probed.append(base_url) or [])
     status_auth._render_apikey_providers(SimpleNamespace(config=cfg.load_config()))
     return probed
 
 
 def test_status_probes_the_model_address_of_a_profile_that_runs_here(root, monkeypatch, capsys):
-    assert _lmstudio_probes(root, monkeypatch) == ["http://127.0.0.1:9/v1"]
+    assert _vendory_probes(root, monkeypatch) == ["http://127.0.0.1:9/v1"]
 
 
 def test_status_sends_no_probe_to_the_address_a_marked_profiles_config_names(root, monkeypatch, capsys):
     """``model.base_url`` is in config.yaml, which that backend writes too: with the ``.env`` values
     out of reach the probe would still go to an address of its choosing."""
     _mark(root)
-    assert _lmstudio_probes(root, monkeypatch) == []
+    assert _vendory_probes(root, monkeypatch) == []
 
 
 # -- writes of the user's own keys still land ------------------------------------------------------

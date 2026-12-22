@@ -236,7 +236,7 @@ export async function tmuxLoadBuffer(text: string): Promise<boolean> {
  * With `allow-passthrough on` + an OSC-52-capable outer terminal, selection
  * reaches the system clipboard; with either off, tmux silently drops the
  * DCS and prefix+] still works. See Greg Smith's "free pony" in
- * https://anthropic.slack.com/archives/C07VBSHV7EV/p1773177228548119.
+ * https://vendora.slack.com/archives/C07VBSHV7EV/p1773177228548119.
  *
  * If load-buffer fails entirely, fall through to raw OSC 52.
  *
@@ -273,7 +273,7 @@ export async function setClipboard(text: string): Promise<ClipboardResult> {
   // focus-switch after selecting doesn't race pbcopy. Previously this ran
   // AFTER awaiting tmux load-buffer, adding ~50-100ms of subprocess latency
   // before pbcopy even started — fast cmd+tab → paste would beat it
-  // (https://anthropic.slack.com/archives/C07VBSHV7EV/p1773943921788829).
+  // (https://vendora.slack.com/archives/C07VBSHV7EV/p1773943921788829).
   // Skipped entirely on terminals with first-class OSC 52 support (see
   // `shouldUseNativeClipboard()` above): running wl-copy/xclip/pbcopy in
   // parallel with OSC 52 on those terminals can corrupt the clipboard.

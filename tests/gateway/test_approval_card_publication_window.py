@@ -4,7 +4,7 @@ so no tap path can approve it in the window before its renderer has decided what
 
 import threading
 
-SK = "agent:main:qqbot:dm:u-42"
+SK = "agent:main:vendorbb:dm:u-42"
 
 
 def _publish_and_hold():

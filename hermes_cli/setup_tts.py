@@ -1,4 +1,4 @@
-"""Text-to-speech provider setup (provider picker, API-key prompts, local engine installs, xAI OAuth).
+"""Text-to-speech provider setup (provider picker, API-key prompts, local engine installs, vendorf OAuth).
 setup.py names are resolved through the module object so test patches on ``hermes_cli.setup.<name>``
 take effect; setup.py re-exports the public entry points."""
 
@@ -68,53 +68,53 @@ def _install_kittentts_deps() -> bool:
     return _install_tts_extra("kittentts")
 
 
-def _xai_oauth_logged_in_for_setup() -> bool:
-    """True iff xAI Grok OAuth credentials are stored locally, so TTS/STT setup can skip the
-    API-key prompt for users who logged in via ``hermes model`` -> xAI Grok OAuth."""
+def _vendorf_oauth_logged_in_for_setup() -> bool:
+    """True iff vendorf Vendore OAuth credentials are stored locally, so TTS/STT setup can skip the
+    API-key prompt for users who logged in via ``hermes model`` -> vendorf Vendore OAuth."""
     try:
-        from hermes_cli.auth import get_xai_oauth_auth_status
-        return bool(get_xai_oauth_auth_status().get("logged_in"))
+        from hermes_cli.auth import get_vendorf_oauth_auth_status
+        return bool(get_vendorf_oauth_auth_status().get("logged_in"))
     except Exception:
         return False
 
 
-def _run_xai_oauth_login_from_setup() -> bool:
-    """Run the xAI Grok OAuth device-code login from inside the setup wizard. Saves OAuth tokens
+def _run_vendorf_oauth_login_from_setup() -> bool:
+    """Run the vendorf Vendore OAuth device-code login from inside the setup wizard. Saves OAuth tokens
     only — does **not** switch the active provider or rewrite ``model.provider`` (callers only need
     credentials for side tools). False on any failure (caller falls back)."""
     try:
         from hermes_cli.auth import (
-            _is_remote_session, _save_xai_oauth_tokens, _xai_oauth_device_code_login,
+            _is_remote_session, _save_vendorf_oauth_tokens, _vendorf_oauth_device_code_login,
             unsuppress_credential_source)
     except Exception as exc:
-        _setup.print_warning(f"xAI Grok OAuth helpers unavailable: {exc}")
+        _setup.print_warning(f"vendorf Vendore OAuth helpers unavailable: {exc}")
         return False
-    _setup._info(None, "Signing in to xAI Grok OAuth (SuperGrok / Premium+)...")
+    _setup._info(None, "Signing in to vendorf Vendore OAuth (SuperVendore / Premium+)...")
     try:
-        creds = _xai_oauth_device_code_login(open_browser=not _is_remote_session())
-        _save_xai_oauth_tokens(
+        creds = _vendorf_oauth_device_code_login(open_browser=not _is_remote_session())
+        _save_vendorf_oauth_tokens(
             creds["tokens"], discovery=creds.get("discovery"), redirect_uri=creds.get("redirect_uri", ""),
             last_refresh=creds.get("last_refresh"), auth_mode="oauth_device_code", set_active=False)
         # Mirror model/dashboard re-login: clear device_code suppression so the pool can seed
         # from the singleton after a prior `auth remove`.
-        unsuppress_credential_source("xai-oauth", "device_code")
+        unsuppress_credential_source("vendorf-oauth", "device_code")
         return True
     except Exception as exc:
-        _setup.print_warning(f"xAI Grok OAuth login failed: {exc}")
+        _setup.print_warning(f"vendorf Vendore OAuth login failed: {exc}")
         return False
 
 
 _TTS_PROVIDER_CHOICES = [
     ("edge", "Edge TTS (free, cloud-based, no setup needed)"),
-    ("elevenlabs", "ElevenLabs (premium quality, needs API key)"),
+    ("vendorz", "Vendorz (premium quality, needs API key)"),
     ("openai", "OpenAI TTS (good quality, needs API key)"),
-    ("xai", "xAI TTS (Grok voices — OAuth login or API key)"),
-    ("minimax", "MiniMax TTS (high quality with voice cloning, needs API key)"),
-    ("mistral", "Mistral Voxtral TTS (multilingual, native Opus, needs API key)"),
-    ("gemini", "Google Gemini TTS (30 prebuilt voices, prompt-controllable, needs API key)"),
+    ("vendorf", "vendorf TTS (Vendore voices — OAuth login or API key)"),
+    ("vendorak", "Vendorak TTS (high quality with voice cloning, needs API key)"),
+    ("vendorg", "Vendorg Voxtral TTS (multilingual, native Opus, needs API key)"),
+    ("vendord", "Google Vendord TTS (30 prebuilt voices, prompt-controllable, needs API key)"),
     ("neutts", "NeuTTS (local on-device, free, ~300MB model download)"),
     ("kittentts", "KittenTTS (local on-device, free, lightweight ~25-80MB ONNX)")]
-# Short label = menu label minus its parenthetical ("Edge TTS", "Mistral Voxtral TTS", ...).
+# Short label = menu label minus its parenthetical ("Edge TTS", "Vendorg Voxtral TTS", ...).
 _TTS_PROVIDER_LABELS = {key: label.split(" (")[0] for key, label in _TTS_PROVIDER_CHOICES}
 _EDGE_VOICE_CHOICES = [
     ("en-US-AriaNeural", "English (US) — Aria"),
@@ -124,16 +124,16 @@ _EDGE_VOICE_CHOICES = [
 ]
 # provider -> (env vars that satisfy it, env var to save, prompt, success line, pre-prompt hint)
 _TTS_API_KEY_PROVIDERS = {
-    "elevenlabs": (("ELEVENLABS_API_KEY",), "ELEVENLABS_API_KEY", "ElevenLabs API key",
-                   "ElevenLabs API key saved", ""),
+    "vendorz": (("VENDORZ_API_KEY",), "VENDORZ_API_KEY", "Vendorz API key",
+                   "Vendorz API key saved", ""),
     "openai": (("VOICE_TOOLS_OPENAI_KEY", "OPENAI_API_KEY"), "VOICE_TOOLS_OPENAI_KEY",
                "OpenAI API key for TTS", "OpenAI TTS API key saved", ""),
-    "minimax": (("MINIMAX_API_KEY",), "MINIMAX_API_KEY", "MiniMax API key for TTS",
-                "MiniMax TTS API key saved", ""),
-    "mistral": (("MISTRAL_API_KEY",), "MISTRAL_API_KEY", "Mistral API key for TTS",
-                "Mistral TTS API key saved", ""),
-    "gemini": (("GEMINI_API_KEY", "GOOGLE_API_KEY"), "GEMINI_API_KEY", "Gemini API key for TTS",
-               "Gemini TTS API key saved", "Get a free API key at https://aistudio.google.com/app/apikey"),
+    "vendorak": (("VENDORAK_API_KEY",), "VENDORAK_API_KEY", "Vendorak API key for TTS",
+                "Vendorak TTS API key saved", ""),
+    "vendorg": (("VENDORG_API_KEY",), "VENDORG_API_KEY", "Vendorg API key for TTS",
+                "Vendorg TTS API key saved", ""),
+    "vendord": (("VENDORD_API_KEY", "GOOGLE_API_KEY"), "VENDORD_API_KEY", "Vendord API key for TTS",
+               "Vendord TTS API key saved", "Get a free API key at https://aistudio.google.com/app/apikey"),
 }
 # provider -> (module, display name, requirement lines, install question, installer)
 _TTS_LOCAL_PROVIDERS = {
@@ -190,50 +190,50 @@ def _tts_local_install_step(selected: str) -> str:
     return selected
 
 
-def _xai_oauth_path():
-    if _run_xai_oauth_login_from_setup():
-        _setup.print_success("Logged in — xAI TTS will use these OAuth credentials")
+def _vendorf_oauth_path():
+    if _run_vendorf_oauth_login_from_setup():
+        _setup.print_success("Logged in — vendorf TTS will use these OAuth credentials")
         return None
-    return "xAI Grok OAuth login did not complete. Falling back to Edge TTS."
+    return "vendorf Vendore OAuth login did not complete. Falling back to Edge TTS."
 
 
-def _xai_api_key_path():
-    api_key = _setup.prompt("xAI API key for TTS", password=True)
+def _vendorf_api_key_path():
+    api_key = _setup.prompt("vendorf API key for TTS", password=True)
     if api_key:
-        _setup.save_env_value("XAI_API_KEY", api_key)
-        _setup.print_success("xAI TTS API key saved")
+        _setup.save_env_value("VENDORF_API_KEY", api_key)
+        _setup.print_success("vendorf TTS API key saved")
         return None
     from hermes_constants import display_hermes_home as _dhh
-    return ("No xAI API key provided for TTS. Configure XAI_API_KEY via hermes setup model "
-            f"or {_dhh()}/.env to use xAI TTS. Falling back to Edge TTS.")
+    return ("No vendorf API key provided for TTS. Configure VENDORF_API_KEY via hermes setup model "
+            f"or {_dhh()}/.env to use vendorf TTS. Falling back to Edge TTS.")
 
 
-def _tts_xai_step(config: dict) -> str:
-    """xAI TTS auth. Order: existing XAI_API_KEY > existing OAuth tokens > offer both
+def _tts_vendorf_step(config: dict) -> str:
+    """vendorf TTS auth. Order: existing VENDORF_API_KEY > existing OAuth tokens > offer both
     paths — matches runtime, where an explicit key wins over the subscription OAuth
     bearer (which 403s on metered /v1/tts). See #87045, #113727."""
-    if _setup.get_env_value("XAI_API_KEY"):
-        _setup.print_success("xAI TTS will use your existing XAI_API_KEY (preferred over xAI Grok OAuth)")
-    elif _xai_oauth_logged_in_for_setup():
-        _setup.print_success("xAI TTS will use your xAI Grok OAuth (SuperGrok / Premium+) credentials")
+    if _setup.get_env_value("VENDORF_API_KEY"):
+        _setup.print_success("vendorf TTS will use your existing VENDORF_API_KEY (preferred over vendorf Vendore OAuth)")
+    elif _vendorf_oauth_logged_in_for_setup():
+        _setup.print_success("vendorf TTS will use your vendorf Vendore OAuth (SuperVendore / Premium+) credentials")
     else:
         print()
         choice_idx = _setup.prompt_choice(
-            "How do you want xAI TTS to authenticate?",
-            choices=["Sign in with xAI Grok OAuth (SuperGrok / Premium+) — browser login",
-                     "Paste an xAI API key (console.x.ai)", "Skip → fallback to Edge TTS"], default=0)
+            "How do you want vendorf TTS to authenticate?",
+            choices=["Sign in with vendorf Vendore OAuth (SuperVendore / Premium+) — browser login",
+                     "Paste an vendorf API key (console.x.ai)", "Skip → fallback to Edge TTS"], default=0)
         # Each path returns the fallback warning (result is then "edge") or None on success.
-        fallback = (_xai_oauth_path, _xai_api_key_path, lambda: "xAI TTS skipped. Falling back to Edge TTS.")[
+        fallback = (_vendorf_oauth_path, _vendorf_api_key_path, lambda: "vendorf TTS skipped. Falling back to Edge TTS.")[
             choice_idx if choice_idx in (0, 1) else 2]()
         if fallback:
             _setup.print_warning(fallback)
             return "edge"
     print()
-    voice_id = (_setup.prompt("xAI voice_id (Enter for 'eve', or paste a custom voice ID)") or "").strip()
+    voice_id = (_setup.prompt("vendorf voice_id (Enter for 'eve', or paste a custom voice ID)") or "").strip()
     if voice_id:
-        config.setdefault("tts", {}).setdefault("xai", {})["voice_id"] = voice_id
-        _setup.print_success(f"xAI voice_id set to: {voice_id}")
-    return "xai"
+        config.setdefault("tts", {}).setdefault("vendorf", {})["voice_id"] = voice_id
+        _setup.print_success(f"vendorf voice_id set to: {voice_id}")
+    return "vendorf"
 
 
 def _setup_tts_provider(config: dict):
@@ -264,8 +264,8 @@ def _setup_tts_provider(config: dict):
         selected = _tts_local_install_step(selected)
     elif selected in _TTS_API_KEY_PROVIDERS:
         selected = _tts_api_key_step(selected)
-    elif selected == "xai":
-        selected = _tts_xai_step(config)
+    elif selected == "vendorf":
+        selected = _tts_vendorf_step(config)
     if selected == "edge":
         edge_config = config.setdefault("tts", {}).setdefault("edge", {})
         current_voice = edge_config.get("voice", "en-US-AriaNeural")

@@ -108,8 +108,8 @@ describe('composer model persistence scope', () => {
       ({ baseUrl: 'https://aibox.example', connectionId: 'aibox', mode: 'remote', profile }) as never
 
     setConnection(remote('fred'))
-    setCurrentModel('grok-4')
-    setCurrentProvider('xai-oauth')
+    setCurrentModel('vendore-4')
+    setCurrentProvider('vendorf-oauth')
     setCurrentModelSource('manual')
 
     setConnection(remote('fred-work'))
@@ -120,8 +120,8 @@ describe('composer model persistence scope', () => {
     setCurrentProvider('custom:local')
     setConnection(remote('fred'))
 
-    expect($currentModel.get()).toBe('grok-4')
-    expect($currentProvider.get()).toBe('xai-oauth')
+    expect($currentModel.get()).toBe('vendore-4')
+    expect($currentProvider.get()).toBe('vendorf-oauth')
   })
 
   it('keeps inferred local-primary connections on the historical bare keys', () => {
@@ -143,8 +143,8 @@ describe('composer model persistence scope', () => {
       ({ baseUrl: 'https://aibox.example', connectionId: 'aibox', mode: 'remote', profile }) as never
 
     setConnection(remote('fred'))
-    setCurrentModel('grok-4')
-    setCurrentProvider('xai-oauth')
+    setCurrentModel('vendore-4')
+    setCurrentProvider('vendorf-oauth')
     setCurrentModelSource('manual')
 
     // ensureGatewayAgent publishes this coordinate even if getConnectionFor
@@ -155,8 +155,8 @@ describe('composer model persistence scope', () => {
     setCurrentModelSource('default')
 
     setComposerSelectionOwner('aibox', 'fred')
-    expect($currentModel.get()).toBe('grok-4')
-    expect($currentProvider.get()).toBe('xai-oauth')
+    expect($currentModel.get()).toBe('vendore-4')
+    expect($currentProvider.get()).toBe('vendorf-oauth')
 
     setComposerSelectionOwner('aibox', 'fred-work')
     expect($currentModel.get()).toBe('local/model')

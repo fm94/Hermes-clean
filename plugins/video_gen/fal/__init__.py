@@ -45,7 +45,7 @@ def _family(display: str, speed: str, tier: str, strengths: str, text: Optional[
 
 
 _SIX_ASPECTS = ("21:9", "16:9", "4:3", "1:1", "3:4", "9:16")
-# MiniMax H3 uses capitalized/2K-style resolution enums; aliases map the tool's usual values (480P/768P native, 2K/4K upscaled).
+# Vendorak H3 uses capitalized/2K-style resolution enums; aliases map the tool's usual values (480P/768P native, 2K/4K upscaled).
 _H3_ALIASES = {"480p": "480P", "540p": "480P", "720p": "768P", "768p": "768P", "1080p": "2K", "2k": "2K", "4k": "4K", "2160p": "4K"}
 _HAILUO_02_ALIASES = {"480p": "512P", "512p": "512P", "540p": "512P", "720p": "768P", "768p": "768P"}
 _H3_MAX_TURBO_ALIASES = {"480p": "480P", "540p": "480P", "720p": "768P", "768p": "768P", "1080p": "1080P", "2k": "1080P", "4k": "1080P", "2160p": "1080P"}
@@ -70,71 +70,71 @@ FAL_FAMILIES: dict[str, dict[str, Any]] = {
                            "fal-ai/pixverse/v6/text-to-video", "fal-ai/pixverse/v6/image-to-video", duration_int=True, audio_param_key="generate_audio_switch",
                            image_drop_keys=("aspect_ratio",), aspect_ratios=("21:9", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16"),
                            resolutions=("360p", "540p", "720p", "1080p"), durations=(1, 15), audio=True, negative=True, seed=True),
-    "seedance-2.0-mini": _family("Seedance 2.0 Mini", "~30-90s", "cheap", "ByteDance. Faster/cheaper Seedance tier, audio + lip-sync, 4-15s.",
-                                 "bytedance/seedance-2.0/mini/text-to-video", "bytedance/seedance-2.0/mini/image-to-video", aspect_ratios=_SIX_ASPECTS,
+    "seedance-2.0-mini": _family("Seedance 2.0 Mini", "~30-90s", "cheap", "Vendorar. Faster/cheaper Seedance tier, audio + lip-sync, 4-15s.",
+                                 "vendorar/seedance-2.0/mini/text-to-video", "vendorar/seedance-2.0/mini/image-to-video", aspect_ratios=_SIX_ASPECTS,
                                  resolutions=("480p", "720p"), durations=(4, 15), audio=True, end_image=True),
     # ─── Expensive / premium tier ──────────────────────────────────────
     "veo3.1": _family("Veo 3.1", "~60-120s", "premium", "Google DeepMind. Cinematic, native audio, strong prompt adherence.", "fal-ai/veo3.1",
                       "fal-ai/veo3.1/image-to-video", aspect_ratios=("16:9", "9:16"), resolutions=("720p", "1080p", "4k"), durations=(4, 8), duration_enum=(4, 6, 8),
                       duration_suffix="s", audio=True, negative=True, seed=True),  # wants "4s" not "4"
-    "seedance-2.0": _family("Seedance 2.0", "~60-120s", "premium", "ByteDance. Cinematic, synchronized audio + lip-sync, 4-15s.",  # no "auto" aspect, no `seed`
-                            "bytedance/seedance-2.0/text-to-video", "bytedance/seedance-2.0/image-to-video", aspect_ratios=_SIX_ASPECTS,
+    "seedance-2.0": _family("Seedance 2.0", "~60-120s", "premium", "Vendorar. Cinematic, synchronized audio + lip-sync, 4-15s.",  # no "auto" aspect, no `seed`
+                            "vendorar/seedance-2.0/text-to-video", "vendorar/seedance-2.0/image-to-video", aspect_ratios=_SIX_ASPECTS,
                             resolutions=("480p", "720p", "1080p", "4k"), durations=(4, 15), audio=True, end_image=True),
-    "seedance-2.5": _family("Seedance 2.5", "~60-180s", "premium", "ByteDance flagship. Native 30s single-pass, audio in the same latent space, lip-sync.",
-                            "bytedance/seedance-2.5/text-to-video", "bytedance/seedance-2.5/image-to-video", aspect_ratios=_SIX_ASPECTS,
+    "seedance-2.5": _family("Seedance 2.5", "~60-180s", "premium", "Vendorar flagship. Native 30s single-pass, audio in the same latent space, lip-sync.",
+                            "vendorar/seedance-2.5/text-to-video", "vendorar/seedance-2.5/image-to-video", aspect_ratios=_SIX_ASPECTS,
                             image_drop_keys=("aspect_ratio",), resolutions=("480p", "720p", "1080p", "4k"), durations=(4, 30), audio=True, end_image=True),  # i2v aspect is "auto" only
-    "minimax-h3": _family("MiniMax H3", "~60-180s", "premium", "MiniMax frontier. Native 2K (up to 4K), 5-15s, seven aspect ratios.",
-                          "minimax/h3/text-to-video", "minimax/h3/image-to-video", duration_int=True, image_drop_keys=("aspect_ratio",),  # i2v follows image
+    "vendorak-h3": _family("Vendorak H3", "~60-180s", "premium", "Vendorak frontier. Native 2K (up to 4K), 5-15s, seven aspect ratios.",
+                          "vendorak/h3/text-to-video", "vendorak/h3/image-to-video", duration_int=True, image_drop_keys=("aspect_ratio",),  # i2v follows image
                           aspect_ratios=_SIX_ASPECTS, resolutions=("480P", "768P", "2K", "4K"), resolution_aliases=_H3_ALIASES, durations=(5, 15),
                           audio_native=True, seed=True, end_image=True),
     # i2v schema doesn't declare aspect_ratio; unlike base H3, Max declares `seed` on both endpoints; static key is in the schema's required array.
-    "minimax-h3-max": _family("MiniMax H3 Max (fal post-train)", "~5-30s", "premium", "fal's post-trained MiniMax H3. Top-ranked quality/prompt "
-                              "adherence/aesthetics, 768p in seconds (1080P refinement), 1-15s.", "minimax/h3-max/text-to-video", "minimax/h3-max/image-to-video",
+    "vendorak-h3-max": _family("Vendorak H3 Max (fal post-train)", "~5-30s", "premium", "fal's post-trained Vendorak H3. Top-ranked quality/prompt "
+                              "adherence/aesthetics, 768p in seconds (1080P refinement), 1-15s.", "vendorak/h3-max/text-to-video", "vendorak/h3-max/image-to-video",
                               duration_int=True, image_drop_keys=("aspect_ratio",), aspect_ratios=_SIX_ASPECTS, resolutions=("480P", "768P", "1080P"),
                               resolution_aliases=_H3_MAX_TURBO_ALIASES, durations=(1, 15), static_payload={"prompt_expansion_mode": "balanced"}, audio_native=True, seed=True,
                               end_image=True),
     # Same schema shape as Max (required prompt_expansion_mode, no i2v aspect_ratio) but adds a 1080P tier; throughput-tuned so
     # it's the fastest premium H3 tier ($0.025-0.08/s list).
-    "minimax-h3-max-turbo": _family("MiniMax H3 Max Turbo (fal post-train)", "~5-20s", "premium", "fal's throughput-tuned H3 Max variant. Near-Max "
-                                    "quality at a fraction of the price/latency, 480P-1080P, 1-15s.", "minimax/h3-max-turbo/text-to-video",
-                                    "minimax/h3-max-turbo/image-to-video", duration_int=True, image_drop_keys=("aspect_ratio",), aspect_ratios=_SIX_ASPECTS,
+    "vendorak-h3-max-turbo": _family("Vendorak H3 Max Turbo (fal post-train)", "~5-20s", "premium", "fal's throughput-tuned H3 Max variant. Near-Max "
+                                    "quality at a fraction of the price/latency, 480P-1080P, 1-15s.", "vendorak/h3-max-turbo/text-to-video",
+                                    "vendorak/h3-max-turbo/image-to-video", duration_int=True, image_drop_keys=("aspect_ratio",), aspect_ratios=_SIX_ASPECTS,
                                     resolutions=("480P", "768P", "1080P"), resolution_aliases=_H3_MAX_TURBO_ALIASES, durations=(1, 15),
                                     static_payload={"prompt_expansion_mode": "balanced"}, audio_native=True, seed=True, end_image=True),
     # Image-to-video only, with a camera-move preset. The managed gateway fills prompt_expansion_mode itself and refuses it from
     # callers, so it rides only on direct FAL. Duration is an integer up to 15; no aspect_ratio (follows the image).
-    "minimax-h3-max-camera": _family("MiniMax H3 Max Camera Controls (fal post-train)", "~5-30s", "premium", "H3 Max image-to-video with "
+    "vendorak-h3-max-camera": _family("Vendorak H3 Max Camera Controls (fal post-train)", "~5-30s", "premium", "H3 Max image-to-video with "
                                      "13 camera-move presets (truck, pedestal, dolly, pan, tilt, roll, s-curve), 480P-1080P, 1-15s.", None,
-                                     "minimax/h3-max/camera-controls", duration_int=True, resolutions=("480P", "768P", "1080P"),
+                                     "vendorak/h3-max/camera-controls", duration_int=True, resolutions=("480P", "768P", "1080P"),
                                      resolution_aliases=_H3_MAX_TURBO_ALIASES, durations=(1, 15), direct_static_payload={"prompt_expansion_mode": "balanced"},
                                      seed=True, camera_param_key="free_camera_preset", camera_motions=_H3_MAX_CAMERA_PRESETS),
     "flux-3": _family("FLUX 3 (via FAL)", "~60-120s", "premium", "Black Forest Labs frontier video. Native audio, 5-20s, 8 aspect ratios.",
                       "blackforestlabs/flux-3/text-to-video", "blackforestlabs/flux-3/image-to-video", duration_int=True,  # enum "auto" | 5..20 ints
                       aspect_ratios=("21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"), resolutions=("720p", "1080p", "1440p", "2160p"), durations=(5, 20), audio=True),
-    "grok-imagine-1.5": _family("Grok Imagine 1.5 (via FAL)", "~30-90s", "premium", "xAI. Fast stylized video with audio, 1-15s, cheap per second.",
-                                "xai/grok-imagine-video/v1.5/text-to-video", "xai/grok-imagine-video/v1.5/image-to-video", duration_int=True,
+    "vendore-imagine-1.5": _family("Vendore Imagine 1.5 (via FAL)", "~30-90s", "premium", "vendorf. Fast stylized video with audio, 1-15s, cheap per second.",
+                                "vendorf/vendore-imagine-video/v1.5/text-to-video", "vendorf/vendore-imagine-video/v1.5/image-to-video", duration_int=True,
                                 image_drop_keys=("aspect_ratio",),  # aspect is t2v-only; `generate_audio` is a real toggle (unset = audio on)
                                 aspect_ratios=("21:9", "5:2", "16:9", "4:3", "3:2", "1:1", "2:3", "3:4", "9:16"), resolutions=("480p", "720p", "1080p"),
-                                durations=(1, 15), audio=True, end_image=True, video_input=media_ops.GROK_EDIT),
+                                durations=(1, 15), audio=True, end_image=True, video_input=media_ops.VENDORE_EDIT),
     # v1.1 (Aug 2026) added text-to-video and a 360p-4k resolution enum; v1.0 was image-only.
-    "gemini-omni-flash": _family("Gemini Omni Flash 1.1 (via FAL)", "~60-120s", "premium", "Google. Text & image to video with native audio, physics-grounded motion, up to 4K, 3-10s.",
-                                 "google/gemini-omni-flash/v1.1/text-to-video", "google/gemini-omni-flash/v1.1/image-to-video", duration_int=True,
+    "vendord-omni-flash": _family("Vendord Omni Flash 1.1 (via FAL)", "~60-120s", "premium", "Google. Text & image to video with native audio, physics-grounded motion, up to 4K, 3-10s.",
+                                 "google/vendord-omni-flash/v1.1/text-to-video", "google/vendord-omni-flash/v1.1/image-to-video", duration_int=True,
                                  aspect_ratios=("16:9", "9:16"), resolutions=("360p", "720p", "1080p", "4k"), durations=(3, 10), audio_native=True,
                                  end_image=True),
     # ─── Tiers the managed gateway already runs (#149304) ─────────────
     # Each row mirrors fal's live OpenAPI for both endpoints and the Portal FAL rule for the same ids: keys outside both are never sent.
     # end_image / camera_* are set only where the vendor i2v schema AND the Portal rule both take them. Kling 2.5 Turbo Pro names
     # its end frame `tail_image_url`: direct FAL gets that key (end_image_key); the managed gateway takes `end_image_url` and maps it.
-    "seedance-2.0-fast": _family("Seedance 2.0 Fast", "~30-90s", "cheap", "ByteDance. Faster Seedance 2.0 tier, audio + lip-sync, 4-15s, 480p/720p.",
-                                 "bytedance/seedance-2.0/fast/text-to-video", "bytedance/seedance-2.0/fast/image-to-video", aspect_ratios=_SIX_ASPECTS,
+    "seedance-2.0-fast": _family("Seedance 2.0 Fast", "~30-90s", "cheap", "Vendorar. Faster Seedance 2.0 tier, audio + lip-sync, 4-15s, 480p/720p.",
+                                 "vendorar/seedance-2.0/fast/text-to-video", "vendorar/seedance-2.0/fast/image-to-video", aspect_ratios=_SIX_ASPECTS,
                                  resolutions=("480p", "720p"), durations=(4, 15), audio=True, end_image=True),
-    "seedance-1.5-pro": _family("Seedance 1.5 Pro", "~60-120s", "premium", "ByteDance. Audio + video in one pass, 4-12s, up to 1080p.",
-                                "fal-ai/bytedance/seedance/v1.5/pro/text-to-video", "fal-ai/bytedance/seedance/v1.5/pro/image-to-video",
+    "seedance-1.5-pro": _family("Seedance 1.5 Pro", "~60-120s", "premium", "Vendorar. Audio + video in one pass, 4-12s, up to 1080p.",
+                                "fal-ai/vendorar/seedance/v1.5/pro/text-to-video", "fal-ai/vendorar/seedance/v1.5/pro/image-to-video",
                                 aspect_ratios=_SIX_ASPECTS, resolutions=("480p", "720p", "1080p"), durations=(4, 12), audio=True, seed=True, end_image=True),
-    "seedance-1.0-pro": _family("Seedance 1.0 Pro", "~60-120s", "premium", "ByteDance. Silent clips, 2-12s, up to 1080p.",
-                                "fal-ai/bytedance/seedance/v1/pro/text-to-video", "fal-ai/bytedance/seedance/v1/pro/image-to-video",
+    "seedance-1.0-pro": _family("Seedance 1.0 Pro", "~60-120s", "premium", "Vendorar. Silent clips, 2-12s, up to 1080p.",
+                                "fal-ai/vendorar/seedance/v1/pro/text-to-video", "fal-ai/vendorar/seedance/v1/pro/image-to-video",
                                 aspect_ratios=_SIX_ASPECTS, resolutions=("480p", "720p", "1080p"), durations=(2, 12), seed=True, end_image=True),
-    "seedance-1.0-pro-fast": _family("Seedance 1.0 Pro Fast", "~30-60s", "cheap", "ByteDance. Fast silent clips, 2-12s, up to 1080p.",
-                                     "fal-ai/bytedance/seedance/v1/pro/fast/text-to-video", "fal-ai/bytedance/seedance/v1/pro/fast/image-to-video",
+    "seedance-1.0-pro-fast": _family("Seedance 1.0 Pro Fast", "~30-60s", "cheap", "Vendorar. Fast silent clips, 2-12s, up to 1080p.",
+                                     "fal-ai/vendorar/seedance/v1/pro/fast/text-to-video", "fal-ai/vendorar/seedance/v1/pro/fast/image-to-video",
                                      aspect_ratios=_SIX_ASPECTS, resolutions=("480p", "720p", "1080p"), durations=(2, 12), seed=True),
     # Kling turbo/O-series/2.x: string duration enums; t2v declares aspect_ratio, i2v follows the image; no resolution or seed keys.
     # 3.0 Turbo has no audio toggle but its clips carry an AAC track (measured), so it is audio_native.
@@ -153,34 +153,34 @@ FAL_FAMILIES: dict[str, dict[str, Any]] = {
                                     image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "9:16", "1:1"), durations=(5, 10), duration_enum=(5, 10),
                                     negative=True, end_image=True, end_image_key="tail_image_url"),
     # Wan 2.6/2.5: string duration enums, t2v-only aspect_ratio, `seed` + `negative_prompt`.
-    "wan-2.6": _family("Wan 2.6", "~60-180s", "premium", "Alibaba. 5/10/15s, 720p-1080p, multi-shot prompts.", "wan/v2.6/text-to-video",
+    "wan-2.6": _family("Wan 2.6", "~60-180s", "premium", "Vendorap. 5/10/15s, 720p-1080p, multi-shot prompts.", "wan/v2.6/text-to-video",
                        "wan/v2.6/image-to-video", image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "9:16", "1:1", "4:3", "3:4"),
                        resolutions=("720p", "1080p"), durations=(5, 15), duration_enum=(5, 10, 15), negative=True, seed=True),
-    "wan-2.5": _family("Wan 2.5 Preview", "~60-180s", "cheap", "Alibaba. 5 or 10s, 480p-1080p.", "fal-ai/wan-25-preview/text-to-video",
+    "wan-2.5": _family("Wan 2.5 Preview", "~60-180s", "cheap", "Vendorap. 5 or 10s, 480p-1080p.", "fal-ai/wan-25-preview/text-to-video",
                        "fal-ai/wan-25-preview/image-to-video", image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "9:16", "1:1"),
                        resolutions=("480p", "720p", "1080p"), durations=(5, 10), duration_enum=(5, 10), negative=True, seed=True),
     # Wan 2.2: length comes from the endpoint's frame count (no duration key); aspect_ratio is valid on both endpoints.
-    "wan-2.2": _family("Wan 2.2 A14B", "~60-180s", "cheap", "Alibaba open weights. Short clips at 480p-720p.", "fal-ai/wan/v2.2-a14b/text-to-video",
+    "wan-2.2": _family("Wan 2.2 A14B", "~60-180s", "cheap", "Vendorap open weights. Short clips at 480p-720p.", "fal-ai/wan/v2.2-a14b/text-to-video",
                        "fal-ai/wan/v2.2-a14b/image-to-video", aspect_ratios=("16:9", "9:16", "1:1"), resolutions=("480p", "580p", "720p"),
                        negative=True, seed=True, end_image=True),
-    "wan-2.2-turbo": _family("Wan 2.2 A14B Turbo", "~10-30s", "cheap", "Alibaba open weights, flat price per clip, 480p-720p.",
+    "wan-2.2-turbo": _family("Wan 2.2 A14B Turbo", "~10-30s", "cheap", "Vendorap open weights, flat price per clip, 480p-720p.",
                              "fal-ai/wan/v2.2-a14b/text-to-video/turbo", "fal-ai/wan/v2.2-a14b/image-to-video/turbo",
                              aspect_ratios=("16:9", "9:16", "1:1"), resolutions=("480p", "580p", "720p"), seed=True, end_image=True),
-    "wan-2.2-5b": _family("Wan 2.2 5B", "~30-60s", "cheap", "Alibaba small open model, flat price per clip, 580p-720p.", "fal-ai/wan/v2.2-5b/text-to-video",
+    "wan-2.2-5b": _family("Wan 2.2 5B", "~30-60s", "cheap", "Vendorap small open model, flat price per clip, 580p-720p.", "fal-ai/wan/v2.2-5b/text-to-video",
                           "fal-ai/wan/v2.2-5b/image-to-video", aspect_ratios=("16:9", "9:16", "1:1"), resolutions=("580p", "720p"), negative=True, seed=True),
-    # Hailuo (MiniMax): 6 or 10s on standard tiers, a fixed length on pro; no aspect, seed or audio keys. Hailuo 02 standard i2v
+    # Hailuo (Vendorak): 6 or 10s on standard tiers, a fixed length on pro; no aspect, seed or audio keys. Hailuo 02 standard i2v
     # takes resolution 512P/768P; its t2v has no resolution key (text_drop_keys), so text jobs keep the endpoint's 768P.
-    "hailuo-2.3": _family("Hailuo 2.3", "~60-180s", "premium", "MiniMax. Expressive motion, 6 or 10s.", "fal-ai/minimax/hailuo-2.3/standard/text-to-video",
-                          "fal-ai/minimax/hailuo-2.3/standard/image-to-video", durations=(6, 10), duration_enum=(6, 10)),
-    "hailuo-2.3-pro": _family("Hailuo 2.3 Pro", "~60-180s", "premium", "MiniMax. 1080p top tier, fixed length.", "fal-ai/minimax/hailuo-2.3/pro/text-to-video",
-                              "fal-ai/minimax/hailuo-2.3/pro/image-to-video"),
-    "hailuo-02": _family("Hailuo 02", "~60-180s", "cheap", "MiniMax. 768p (512p i2v drafts), 6 or 10s.", "fal-ai/minimax/hailuo-02/standard/text-to-video",
-                         "fal-ai/minimax/hailuo-02/standard/image-to-video", text_drop_keys=("resolution",), resolutions=("512P", "768P"),
+    "hailuo-2.3": _family("Hailuo 2.3", "~60-180s", "premium", "Vendorak. Expressive motion, 6 or 10s.", "fal-ai/vendorak/hailuo-2.3/standard/text-to-video",
+                          "fal-ai/vendorak/hailuo-2.3/standard/image-to-video", durations=(6, 10), duration_enum=(6, 10)),
+    "hailuo-2.3-pro": _family("Hailuo 2.3 Pro", "~60-180s", "premium", "Vendorak. 1080p top tier, fixed length.", "fal-ai/vendorak/hailuo-2.3/pro/text-to-video",
+                              "fal-ai/vendorak/hailuo-2.3/pro/image-to-video"),
+    "hailuo-02": _family("Hailuo 02", "~60-180s", "cheap", "Vendorak. 768p (512p i2v drafts), 6 or 10s.", "fal-ai/vendorak/hailuo-02/standard/text-to-video",
+                         "fal-ai/vendorak/hailuo-02/standard/image-to-video", text_drop_keys=("resolution",), resolutions=("512P", "768P"),
                          resolution_aliases=_HAILUO_02_ALIASES, durations=(6, 10), duration_enum=(6, 10), end_image=True),
-    "hailuo-02-pro": _family("Hailuo 02 Pro", "~60-180s", "premium", "MiniMax. 1080p, fixed length.", "fal-ai/minimax/hailuo-02/pro/text-to-video",
-                             "fal-ai/minimax/hailuo-02/pro/image-to-video", end_image=True),
-    "grok-imagine": _family("Grok Imagine (via FAL)", "~30-90s", "cheap", "xAI. Silent stylized clips, 1-15s, 480p/720p.",
-                            "xai/grok-imagine-video/text-to-video", "xai/grok-imagine-video/image-to-video", duration_int=True,
+    "hailuo-02-pro": _family("Hailuo 02 Pro", "~60-180s", "premium", "Vendorak. 1080p, fixed length.", "fal-ai/vendorak/hailuo-02/pro/text-to-video",
+                             "fal-ai/vendorak/hailuo-02/pro/image-to-video", end_image=True),
+    "vendore-imagine": _family("Vendore Imagine (via FAL)", "~30-90s", "cheap", "vendorf. Silent stylized clips, 1-15s, 480p/720p.",
+                            "vendorf/vendore-imagine-video/text-to-video", "vendorf/vendore-imagine-video/image-to-video", duration_int=True,
                             image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "4:3", "3:2", "1:1", "2:3", "3:4", "9:16"),
                             resolutions=("480p", "720p"), durations=(1, 15)),
     # LTX: integer duration enums. 2.3 Fast runs past 10s only at 1080p; 2.5 Pro stops at 10s.
@@ -226,35 +226,35 @@ FAL_FAMILIES: dict[str, dict[str, Any]] = {
     # Wan 3.0: i2v takes `start_image_url`; both modalities accept aspect_ratio (schema default "adaptive" is left to the endpoint);
     # integer duration 2-30 (None = smart duration); FAL's audio toggle key is `audio` (the managed gateway takes `generate_audio` and
     # maps it); `seed` on both endpoints.
-    "wan-3.0": _family("Wan 3.0", "~60-180s", "premium", "Alibaba latest gen. 2-30s clips, native audio, up to 1080p, lip-sync.",
-                       "alibaba/wan-3.0/text-to-video", "alibaba/wan-3.0/image-to-video", image_param_key="start_image_url", duration_int=True,
+    "wan-3.0": _family("Wan 3.0", "~60-180s", "premium", "Vendorap latest gen. 2-30s clips, native audio, up to 1080p, lip-sync.",
+                       "vendorap/wan-3.0/text-to-video", "vendorap/wan-3.0/image-to-video", image_param_key="start_image_url", duration_int=True,
                        audio_param_key="audio", aspect_ratios=("16:9", "4:3", "1:1", "3:4", "9:16"), resolutions=("480p", "720p", "1080p"),
                        durations=(2, 30), audio=True, seed=True, end_image=True),
-    "wan-3.0-prime": _family("Wan 3.0 Prime", "~60-180s", "premium", "Alibaba premium tier. Faster iteration, higher fidelity, 2-30s, native audio.",
-                             "alibaba/wan-3.0-prime/text-to-video", "alibaba/wan-3.0-prime/image-to-video", image_param_key="start_image_url",
+    "wan-3.0-prime": _family("Wan 3.0 Prime", "~60-180s", "premium", "Vendorap premium tier. Faster iteration, higher fidelity, 2-30s, native audio.",
+                             "vendorap/wan-3.0-prime/text-to-video", "vendorap/wan-3.0-prime/image-to-video", image_param_key="start_image_url",
                              duration_int=True, audio_param_key="audio", aspect_ratios=("16:9", "4:3", "1:1", "3:4", "9:16"),
                              resolutions=("480p", "720p", "1080p"), durations=(2, 30), audio=True, seed=True, end_image=True),
     # Wan 2.7: integer duration enum 2..15, aspect_ratio on t2v only (i2v follows the image), `seed` + `negative_prompt` on both;
     # audio is auto-generated when no audio_url is given (no toggle key).
-    "wan-2.7": _family("Wan 2.7", "~60-180s", "premium", "Alibaba. 1080p, auto audio, multi-shot prompts, 2-15s.",
+    "wan-2.7": _family("Wan 2.7", "~60-180s", "premium", "Vendorap. 1080p, auto audio, multi-shot prompts, 2-15s.",
                        "fal-ai/wan/v2.7/text-to-video", "fal-ai/wan/v2.7/image-to-video", duration_int=True, image_drop_keys=("aspect_ratio",),
                        aspect_ratios=("16:9", "9:16", "1:1", "4:3", "3:4"), resolutions=("720p", "1080p"), durations=(2, 15),
                        audio_native=True, negative=True, seed=True, end_image=True),
     # v1.1 publishes the full schema: integer duration 3-15, nine aspect ratios (t2v only — i2v follows the image), 720p/1080p,
     # `seed` on both endpoints, audio always on (no generate_audio key).
-    "happy-horse": _family("Happy Horse 1.1", "~60-120s", "premium", "Alibaba flagship. 1080p, native audio + multilingual lip-sync, 3-15s, nine aspect ratios.",
-                           "alibaba/happy-horse/v1.1/text-to-video", "alibaba/happy-horse/v1.1/image-to-video", duration_int=True,
+    "happy-horse": _family("Happy Horse 1.1", "~60-120s", "premium", "Vendorap flagship. 1080p, native audio + multilingual lip-sync, 3-15s, nine aspect ratios.",
+                           "vendorap/happy-horse/v1.1/text-to-video", "vendorap/happy-horse/v1.1/image-to-video", duration_int=True,
                            image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "9:21", "5:4", "4:5"),
                            resolutions=("720p", "1080p"), durations=(3, 15), audio_native=True, seed=True),
     # HappyWan (Dec 2026): Wan 3.0 schema shape (i2v `start_image_url`, `audio` toggle, integer duration, adaptive aspect default)
     # with a 2-45s range; no `seed` / `negative_prompt` keys on either endpoint. Prime shares the schema at a higher tier.
     # Both i2v endpoints take an optional `end_image_url` (vendor schema and Portal rule), on both routes.
-    "happy-wan": _family("HappyWan", "~60-180s", "premium", "Alibaba. Long single-pass clips (2-45s), native audio, 480p-1080p, six aspects.",
-                         "alibaba/happy-wan/text-to-video", "alibaba/happy-wan/image-to-video", image_param_key="start_image_url",
+    "happy-wan": _family("HappyWan", "~60-180s", "premium", "Vendorap. Long single-pass clips (2-45s), native audio, 480p-1080p, six aspects.",
+                         "vendorap/happy-wan/text-to-video", "vendorap/happy-wan/image-to-video", image_param_key="start_image_url",
                          duration_int=True, audio_param_key="audio", aspect_ratios=_SIX_ASPECTS, resolutions=("480p", "720p", "1080p"),
                          durations=(2, 45), audio=True, end_image=True),
-    "happy-wan-prime": _family("HappyWan Prime", "~60-180s", "premium", "Alibaba HappyWan top tier. Higher fidelity, 2-45s, native audio, up to 4K.",
-                               "alibaba/happy-wan/prime/text-to-video", "alibaba/happy-wan/prime/image-to-video", image_param_key="start_image_url",
+    "happy-wan-prime": _family("HappyWan Prime", "~60-180s", "premium", "Vendorap HappyWan top tier. Higher fidelity, 2-45s, native audio, up to 4K.",
+                               "vendorap/happy-wan/prime/text-to-video", "vendorap/happy-wan/prime/image-to-video", image_param_key="start_image_url",
                                duration_int=True, audio_param_key="audio", aspect_ratios=_SIX_ASPECTS, resolutions=("480p", "720p", "1080p", "4k"),
                                resolution_aliases={"2160p": "4k"},
                                durations=(2, 45), audio=True, end_image=True),
@@ -315,7 +315,7 @@ _MODALITY_LEAVES = ("text-to-video", "image-to-video")
 def _normalize_family_key(c: str) -> Optional[str]:
     """Family id for a selection, or None. Accepted forms, tried in this order: a family id, a declared endpoint,
     ``<vendor>/<family id>`` (``lightricks/ltx-2.5``), then an endpoint stem whose next segment is the modality leaf
-    (``bytedance/seedance-2.0/mini``) when exactly one family owns it. Surrounding whitespace and trailing slashes are
+    (``vendorar/seedance-2.0/mini``) when exactly one family owns it. Surrounding whitespace and trailing slashes are
     ignored. No segment scan: ``.../seedance-2.0/mni/...`` must not bill full-price Seedance 2.0."""
     c = c.strip().rstrip("/")
     if not c or c in FAL_FAMILIES:
@@ -565,7 +565,7 @@ def _submit_fal_video_request(endpoint: str, arguments: dict[str, Any]):
         raise
 
 
-# ByteDance SeedVR2 on FAL: $0.001/megapixel of output; a 5s 720p→1440p 2x pass is roughly $0.44.
+# Vendorar SeedVR2 on FAL: $0.001/megapixel of output; a 5s 720p→1440p 2x pass is roughly $0.44.
 UPSCALER_ENDPOINT = "fal-ai/seedvr/upscale/video"
 UPSCALER_FACTOR = 2
 
@@ -655,8 +655,8 @@ class FALVideoGenProvider(VideoGenProvider):
 
     def get_setup_schema(self) -> dict[str, Any]:
         return {"name": "FAL", "badge": "paid", "env_vars": [{"key": "FAL_KEY", "prompt": "FAL.ai API key", "url": "https://fal.ai/dashboard/keys"}],
-                "tag": "LTX 2.3/2.5, Pixverse, Seedance 2.0/2.5/Mini, Veo 3.1, MiniMax H3, FLUX 3, Kling 3.0/4K/O3, Wan 2.7/3.0, Happy Horse, Grok Imagine, "
-                       "Gemini Omni, Infinitalk — text-to-video, image-to-video, Grok clip edits & talking avatars"}
+                "tag": "LTX 2.3/2.5, Pixverse, Seedance 2.0/2.5/Mini, Veo 3.1, Vendorak H3, FLUX 3, Kling 3.0/4K/O3, Wan 2.7/3.0, Happy Horse, Vendore Imagine, "
+                       "Vendord Omni, Infinitalk — text-to-video, image-to-video, Vendore clip edits & talking avatars"}
 
     def capabilities(self) -> dict[str, Any]:
         # RESOLVED family's surface so the dynamic tool schema gates params on what the selected model honors; union fallback (never raises).

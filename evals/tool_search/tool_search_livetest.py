@@ -253,11 +253,11 @@ SCENARIOS: list[dict[str, Any]] = [
 
 def setup_isolated_home(enabled: bool, listing: str = "off",
                         listing_max_tokens: int = 4000,
-                        model: str = "anthropic/claude-haiku-4.5") -> Path:
+                        model: str = "vendora/vendorb-haiku-4.5") -> Path:
     """Create a fresh ~/.hermes/ for one test, copying minimal credentials.
 
-    Also reads OPENROUTER_API_KEY from the user's real ``~/.hermes/.env`` so
-    the agent can authenticate against OpenRouter inside the isolated home.
+    Also reads VENDORC_API_KEY from the user's real ``~/.hermes/.env`` so
+    the agent can authenticate against Vendorc inside the isolated home.
     """
     home_dir = Path(tempfile.mkdtemp(prefix="hermes_ts_live_"))
     hermes_home = home_dir / ".hermes"
@@ -266,7 +266,7 @@ def setup_isolated_home(enabled: bool, listing: str = "off",
     if ORIGINAL_AUTH.exists():
         shutil.copy(ORIGINAL_AUTH, hermes_home / "auth.json")
 
-    # Copy .env so OPENROUTER_API_KEY (or others) are visible to the agent
+    # Copy .env so VENDORC_API_KEY (or others) are visible to the agent
     # running inside the isolated home.
     real_env_file = Path.home() / ".hermes" / ".env"
     if real_env_file.exists():
@@ -282,7 +282,7 @@ def setup_isolated_home(enabled: bool, listing: str = "off",
 
     cfg = {
         "model": {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "model": model,
         },
         "tools": {
@@ -391,8 +391,8 @@ def run_one_scenario(scenario: dict[str, Any], enabled: bool, out_dir: Path) -> 
     try:
         from run_agent import AIAgent
         agent = AIAgent(
-            provider="openrouter",
-            model="anthropic/claude-haiku-4.5",
+            provider="vendorc",
+            model="vendora/vendorb-haiku-4.5",
             enabled_toolsets=None,  # Default = all available toolsets, including the registered mcp-fake tools
             quiet_mode=True,
             save_trajectories=False,
@@ -430,7 +430,7 @@ def run_one_scenario(scenario: dict[str, Any], enabled: bool, out_dir: Path) -> 
         "scenario_id": scenario["id"],
         "scenario_description": scenario["description"],
         "tool_search_enabled": enabled,
-        "model": "anthropic/claude-haiku-4.5 (via openrouter)",
+        "model": "vendora/vendorb-haiku-4.5 (via vendorc)",
         "prompt": scenario["prompt"],
         "expected_underlying_tools": scenario.get("expected_underlying_tools", []),
         "n_fake_tools_registered": n_registered,
@@ -454,17 +454,17 @@ def run_one_scenario(scenario: dict[str, Any], enabled: bool, out_dir: Path) -> 
 def _redact_secrets(text: str) -> str:
     """Strip anything secret-shaped from text before it is stored or printed.
 
-    The harness runs against a real OpenRouter key, and ``error`` can carry a
+    The harness runs against a real Vendorc key, and ``error`` can carry a
     full traceback that — for an auth failure — may echo a request header or
     URL containing the key. We never want a credential landing in a checked-in
     transcript or the console, so we mask:
-      * the live OPENROUTER_API_KEY value, if present in the environment, and
+      * the live VENDORC_API_KEY value, if present in the environment, and
       * any ``sk-``/``sk-or-`` style bearer token by pattern.
     """
     if not text:
         return text
     out = text
-    live_key = os.environ.get("OPENROUTER_API_KEY")
+    live_key = os.environ.get("VENDORC_API_KEY")
     if live_key and len(live_key) >= 8:
         out = out.replace(live_key, "[REDACTED]")
     out = re.sub(r"sk-[A-Za-z0-9_\-]{12,}", "[REDACTED]", out)

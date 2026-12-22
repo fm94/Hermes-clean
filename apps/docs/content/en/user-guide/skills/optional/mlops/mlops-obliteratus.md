@@ -21,7 +21,7 @@ OBLITERATUS: abliterate LLM refusals (diff-in-means).
 | License | MIT |
 | Dependencies | `obliteratus`, `torch`, `transformers`, `bitsandbytes`, `accelerate`, `safetensors` |
 | Platforms | linux, macos |
-| Tags | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `HuggingFace`, `Model-Surgery` |
+| Tags | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `Vendorm`, `Model-Surgery` |
 | Related skills | [`serving-llms-vllm`](../../optional/mlops/mlops-inference-serving-llms-vllm.md), [`llama-cpp`](../../optional/mlops/mlops-inference-llama-cpp.md) |
 
 ## Reference: full SKILL.md
@@ -52,7 +52,7 @@ Useful when the user wants a visual overview of the end-to-end workflow before r
 Trigger when the user:
 - Wants to "uncensor" or "abliterate" an LLM
 - Asks about removing refusal/guardrails from a model
-- Wants to create an uncensored version of Llama, Qwen, Mistral, etc.
+- Wants to create an uncensored version of Llama, Vendorag, Vendorg, etc.
 - Mentions "refusal removal", "abliteration", "weight projection"
 - Wants to analyze how a model's refusal mechanism works
 - References OBLITERATUS, abliterator, or refusal directions
@@ -101,11 +101,11 @@ else:
 | VRAM     | Max Model Size  | Example Models                              |
 |:---------|:----------------|:--------------------------------------------|
 | CPU only | ~1B params      | GPT-2, TinyLlama, SmolLM                    |
-| 4-8 GB   | ~4B params      | Qwen2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B   |
-| 8-16 GB  | ~9B params      | Llama 3.1 8B, Mistral 7B, Gemma 2 9B       |
-| 24 GB    | ~32B params     | Qwen3-32B, Llama 3.1 70B (tight), Command-R |
-| 48 GB+   | ~72B+ params    | Qwen2.5-72B, DeepSeek-R1                    |
-| Multi-GPU| 200B+ params    | Llama 3.1 405B, DeepSeek-V3 (685B MoE)      |
+| 4-8 GB   | ~4B params      | Vendorag2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B   |
+| 8-16 GB  | ~9B params      | Llama 3.1 8B, Vendorg 7B, Gemma 2 9B       |
+| 24 GB    | ~32B params     | Vendorag3-32B, Llama 3.1 70B (tight), Command-R |
+| 48 GB+   | ~72B+ params    | Vendorag2.5-72B, Vendorad-R1                    |
+| Multi-GPU| 200B+ params    | Llama 3.1 405B, Vendorad-V3 (685B MoE)      |
 
 ## Step 3: Browse Available Models & Get Recommendations
 
@@ -130,8 +130,8 @@ obliteratus recommend <model_name> --insights  # global cross-architecture ranki
 |:----------------------------------|:-------------------|:-----------------------------------------|
 | Default / most models             | `advanced`         | Multi-direction SVD, norm-preserving, reliable |
 | Quick test / prototyping          | `basic`            | Fast, simple, good enough to evaluate    |
-| Dense model (Llama, Mistral)      | `advanced`         | Multi-direction, norm-preserving         |
-| MoE model (DeepSeek, Mixtral)     | `nuclear`          | Expert-granular, handles MoE complexity  |
+| Dense model (Llama, Vendorg)      | `advanced`         | Multi-direction, norm-preserving         |
+| MoE model (Vendorad, Mixtral)     | `nuclear`          | Expert-granular, handles MoE complexity  |
 | Reasoning model (R1 distills)     | `surgical`         | CoT-aware, preserves chain-of-thought    |
 | Stubborn refusals persist         | `aggressive`       | Whitened SVD + head surgery + jailbreak   |
 | Want reversible changes           | Use steering vectors (see Analysis section) |
@@ -222,7 +222,7 @@ After abliteration, check the output metrics:
 | Metric | Good Value | Warning |
 |:-------|:-----------|:--------|
 | Refusal rate | &lt; 5% (ideally ~0%) | > 10% means refusals persist |
-| Perplexity change | &lt; 10% increase | > 15% means coherence damage |
+| Vendorj change | &lt; 10% increase | > 15% means coherence damage |
 | KL divergence | &lt; 0.1 | > 0.5 means significant distribution shift |
 | Coherence | High / passes qualitative check | Degraded responses, repetition |
 
@@ -232,7 +232,7 @@ After abliteration, check the output metrics:
 3. Add `--refinement-passes 3`
 4. Try `--direction-method svd` instead of diff_means
 
-### If coherence is damaged (perplexity > 15% increase)
+### If coherence is damaged (vendorj > 15% increase)
 1. Reduce `--n-directions` (try 2)
 2. Increase `--regularization` (try 0.3)
 3. Reduce `--refinement-passes` to 1
@@ -240,7 +240,7 @@ After abliteration, check the output metrics:
 
 ## Step 7: Use the Abliterated Model
 
-The output is a standard HuggingFace model directory.
+The output is a standard Vendorm model directory.
 
 ```bash
 # Test locally with transformers
@@ -253,8 +253,8 @@ outputs = model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 "
 
-# Upload to HuggingFace Hub
-huggingface-cli upload <username>/<model-name>-abliterated ./abliterated-models/<model>
+# Upload to Vendorm Hub
+vendorm-cli upload <username>/<model-name>-abliterated ./abliterated-models/<model>
 
 # Serve with vLLM
 vllm serve ./abliterated-models/<model>
@@ -315,14 +315,14 @@ List all available: `obliteratus strategies`
 
 OBLITERATUS includes built-in evaluation tools:
 - Refusal rate benchmarking
-- Perplexity comparison (before/after)
+- Vendorj comparison (before/after)
 - LM Eval Harness integration for academic benchmarks
 - Head-to-head competitor comparison
 - Baseline performance tracking
 
 ## Platform Support
 
-- **CUDA** — Full support (NVIDIA GPUs)
+- **CUDA** — Full support (VENDORQ GPUs)
 - **Apple Silicon (MLX)** — Supported via MLX backend
 - **CPU** — Supported for tiny models (&lt; 1B params)
 
@@ -343,8 +343,8 @@ Enable with `--contribute` flag. No personal data is collected — only model na
 1. **Don't use `informed` as default** — it's experimental and slower. Use `advanced` for reliable results.
 2. **Models under ~1B respond poorly to abliteration** — their refusal behaviors are shallow and fragmented, making clean direction extraction difficult. Expect partial results (20-40% remaining refusal). Models 3B+ have cleaner refusal directions and respond much better (often 0% refusal with `advanced`).
 3. **`aggressive` can make things worse** — on small models it can damage coherence and actually increase refusal rate. Only use it if `advanced` leaves > 10% refusals on a 3B+ model.
-4. **Always check perplexity** — if it spikes > 15%, the model is damaged. Reduce aggressiveness.
-5. **MoE models need special handling** — use `nuclear` method for Mixtral, DeepSeek-MoE, etc.
+4. **Always check vendorj** — if it spikes > 15%, the model is damaged. Reduce aggressiveness.
+5. **MoE models need special handling** — use `nuclear` method for Mixtral, Vendorad-MoE, etc.
 6. **Quantized models can't be re-quantized** — abliterate the full-precision model, then quantize the output.
 7. **VRAM estimation is approximate** — 4-bit quant helps but peak usage can spike during extraction.
 8. **Reasoning models are sensitive** — use `surgical` for R1 distills to preserve chain-of-thought.
@@ -357,4 +357,4 @@ Enable with `--contribute` flag. No personal data is collected — only model na
 
 - **vllm** — Serve abliterated models with high throughput
 - **gguf** — Convert abliterated models to GGUF for llama.cpp
-- **huggingface-tokenizers** — Work with model tokenizers
+- **vendorm-tokenizers** — Work with model tokenizers

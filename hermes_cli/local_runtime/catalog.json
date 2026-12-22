@@ -2,16 +2,16 @@
   "schema_version": 4,
   "models": [
     {
-      "id": "qwen3.8-27b",
-      "display_name": "Qwen3.8 27B",
+      "id": "vendorag3.8-27b",
+      "display_name": "Vendorag3.8 27B",
       "description": "Best all-round agent model; sees images; long context stays fast",
-      "repo": "unsloth/Qwen3.8-27B-GGUF",
+      "repo": "unsloth/Vendorag3.8-27B-GGUF",
       "variants": [
         {
           "quant": "UD-Q4_K_M",
           "files": [
             {
-              "path": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+              "path": "Vendorag3.8-27B-UD-Q4_K_M.gguf",
               "size_bytes": 16464440224
             }
           ]
@@ -25,7 +25,7 @@
       "mmproj": {
         "path": "mmproj-BF16.gguf",
         "size_bytes": 931146432,
-        "local": "mmproj-Qwen3.8-27B-BF16.gguf"
+        "local": "mmproj-Vendorag3.8-27B-BF16.gguf"
       },
       "mtp": true,
       "mtp_draft_depth": 2,
@@ -45,9 +45,9 @@
       "quality": 90,
       "decode_fraction": 1.0,
       "draft": {
-        "path": "Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
+        "path": "Vendorag3.8-27B-DFlash2-Q4_K_M.gguf",
         "size_bytes": 1143006816,
-        "repo": "z-lab/Qwen3.8-27B-DFlash2-GGUF",
+        "repo": "z-lab/Vendorag3.8-27B-DFlash2-GGUF",
         "revision": "2d9571f8ce46e151f61c6499c99dee6079e1d610"
       },
       "draft_spec_type": "draft-dflash",
@@ -55,21 +55,21 @@
       "draft_min_engine": "b11370"
     },
     {
-      "id": "qwen4-35b-a3b",
-      "display_name": "Qwen4 35B-A3B",
+      "id": "vendorag4-35b-a3b",
+      "display_name": "Vendorag4 35B-A3B",
       "description": "Mixture-of-experts with engram memory and multi-token prediction; sees images",
-      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "repo": "unsloth/Vendorag4-35B-A3B-GGUF",
       "variants": [
         {
           "quant": "UD-IQ4_XS",
           "files": [
             {
-              "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "path": "UD-IQ4_XS/Vendorag4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
               "size_bytes": 20516282464,
               "revision": "85a51187d937d87d799be9a10fa30732ee31432c"
             },
             {
-              "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+              "path": "UD-IQ4_XS/Vendorag4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
               "size_bytes": 11520258240,
               "revision": "85a51187d937d87d799be9a10fa30732ee31432c"
             }
@@ -85,13 +85,13 @@
       "moe": true,
       "mtp": true,
       "n_vocab": 248320,
-      "architecture": "qwen4exp",
+      "architecture": "vendorag4exp",
       "window_compute_bytes": 15,
       "mtp_draft_depth": 2,
       "mmproj": {
         "path": "mmproj-BF16.gguf",
         "size_bytes": 902822144,
-        "local": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+        "local": "mmproj-Vendorag4-35B-A3B-BF16.gguf",
         "revision": "85a51187d937d87d799be9a10fa30732ee31432c"
       },
       "sampling": {
@@ -113,26 +113,26 @@
       "decode_fraction": 0.15
     },
     {
-      "id": "qwen3.8-flash-next",
-      "display_name": "Qwen3.8 Flash Next",
+      "id": "vendorag3.8-flash-next",
+      "display_name": "Vendorag3.8 Flash Next",
       "description": "Frontier-scale mixture-of-experts with multi-token prediction; sees images",
-      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "repo": "unsloth/Vendorag3.8-Flash-Next-GGUF",
       "variants": [
         {
           "quant": "UD-IQ4_XS",
           "files": [
             {
-              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+              "path": "UD-IQ4_XS/Vendorag3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
               "size_bytes": 10946624,
               "revision": "38bb39ee97821de2c9009abb7e93950eec396e66"
             },
             {
-              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf",
+              "path": "UD-IQ4_XS/Vendorag3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf",
               "size_bytes": 49835229856,
               "revision": "38bb39ee97821de2c9009abb7e93950eec396e66"
             },
             {
-              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf",
+              "path": "UD-IQ4_XS/Vendorag3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf",
               "size_bytes": 43836407744,
               "revision": "38bb39ee97821de2c9009abb7e93950eec396e66"
             }
@@ -146,20 +146,20 @@
       "per_layer_f16": 2048,
       "moe": true,
       "n_vocab": 248320,
-      "architecture": "qwen4exp",
+      "architecture": "vendorag4exp",
       "mtp_draft_depth": 3,
       "mmproj": {
         "path": "mmproj-BF16.gguf",
         "size_bytes": 907542944,
-        "local": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "local": "mmproj-Vendorag3.8-Flash-Next-BF16.gguf",
         "revision": "38bb39ee97821de2c9009abb7e93950eec396e66"
       },
       "mtp_head": {
-        "repo": "ggml-org/Qwen3.8-Flash-Next-GGUF",
-        "path": "mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+        "repo": "ggml-org/Vendorag3.8-Flash-Next-GGUF",
+        "path": "mtp-Vendorag3.8-Flash-Next-Q8_0.gguf",
         "size_bytes": 4137429280,
         "revision": "052beeaca7bec4a303e59cc7bc630c4f3a1b845d",
-        "local": "mtp-Qwen3.8-Flash-Next-ggml-org-Q8_0.gguf"
+        "local": "mtp-Vendorag3.8-Flash-Next-ggml-org-Q8_0.gguf"
       },
       "min_engine": "b11370",
       "reasoning_efforts": [
@@ -174,14 +174,14 @@
     {
       "id": "nemotron-3.5-bolt-74b-a9b",
       "display_name": "Nemotron 3.5 Bolt",
-      "description": "NVIDIA's 74B mixture-of-experts in a 2-bit build; sees images",
-      "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+      "description": "VENDORQ's 74B mixture-of-experts in a 2-bit build; sees images",
+      "repo": "vendorq/VENDORQ-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
       "variants": [
         {
           "quant": "IQ2",
           "files": [
             {
-              "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+              "path": "VENDORQ-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
               "size_bytes": 22018326528,
               "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246"
             }
@@ -196,7 +196,7 @@
       "n_vocab": 131072,
       "architecture": "nemotron_h_moe",
       "mmproj": {
-        "path": "mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+        "path": "mmproj-VENDORQ-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
         "size_bytes": 1733692736,
         "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246"
       },
@@ -204,9 +204,9 @@
       "decode_fraction": 0.22,
       "recommend": false,
       "draft": {
-        "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr.gguf",
+        "path": "VENDORQ-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr.gguf",
         "size_bytes": 998242560,
-        "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr-GGUF",
+        "repo": "vendorq/VENDORQ-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr-GGUF",
         "revision": "182d2987939e12f458298b5d5f6ef98912f4ad6c"
       },
       "draft_spec_type": "draft-dflash",
@@ -214,16 +214,16 @@
       "draft_min_engine": "b11671"
     },
     {
-      "id": "qwen3.6-35b-a3b",
-      "display_name": "Qwen3.6 35B-A3B",
+      "id": "vendorag3.6-35b-a3b",
+      "display_name": "Vendorag3.6 35B-A3B",
       "description": "Bigger mixture-of-experts with multi-token prediction; sees images",
-      "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "repo": "unsloth/Vendorag3.6-35B-A3B-MTP-GGUF",
       "variants": [
         {
           "quant": "UD-Q4_K_M",
           "files": [
             {
-              "path": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+              "path": "Vendorag3.6-35B-A3B-UD-Q4_K_M.gguf",
               "size_bytes": 22663387424
             }
           ],
@@ -241,7 +241,7 @@
       "mmproj": {
         "path": "mmproj-BF16.gguf",
         "size_bytes": 902822528,
-        "local": "mmproj-Qwen3.6-35B-A3B-BF16.gguf"
+        "local": "mmproj-Vendorag3.6-35B-A3B-BF16.gguf"
       },
       "sampling": {
         "temp": "1.0",
@@ -253,32 +253,32 @@
       "decode_fraction": 0.15
     },
     {
-      "id": "deepseek-v4-flash",
-      "display_name": "DeepSeek V4 Flash",
+      "id": "vendorad-v4-flash",
+      "display_name": "Vendorad V4 Flash",
       "description": "Frontier-class model for machines with 128GB+ memory",
-      "repo": "unsloth/DeepSeek-V4-Flash-0731-GGUF",
+      "repo": "unsloth/Vendorad-V4-Flash-0731-GGUF",
       "variants": [
         {
           "quant": "UD-Q4_K_XL",
           "files": [
             {
-              "path": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00001-of-00005.gguf",
+              "path": "UD-Q4_K_XL/Vendorad-V4-Flash-0731-UD-Q4_K_XL-00001-of-00005.gguf",
               "size_bytes": 5257408
             },
             {
-              "path": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00002-of-00005.gguf",
+              "path": "UD-Q4_K_XL/Vendorad-V4-Flash-0731-UD-Q4_K_XL-00002-of-00005.gguf",
               "size_bytes": 48935523072
             },
             {
-              "path": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00003-of-00005.gguf",
+              "path": "UD-Q4_K_XL/Vendorad-V4-Flash-0731-UD-Q4_K_XL-00003-of-00005.gguf",
               "size_bytes": 48980787136
             },
             {
-              "path": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00004-of-00005.gguf",
+              "path": "UD-Q4_K_XL/Vendorad-V4-Flash-0731-UD-Q4_K_XL-00004-of-00005.gguf",
               "size_bytes": 49999168416
             },
             {
-              "path": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00005-of-00005.gguf",
+              "path": "UD-Q4_K_XL/Vendorad-V4-Flash-0731-UD-Q4_K_XL-00005-of-00005.gguf",
               "size_bytes": 7174505088
             }
           ]
@@ -291,7 +291,7 @@
       "moe": true,
       "n_vocab": 163840,
       "draft": {
-        "path": "dspark-DeepSeek-V4-Flash-0731-Q8_0.gguf",
+        "path": "dspark-Vendorad-V4-Flash-0731-Q8_0.gguf",
         "size_bytes": 10896057440
       },
       "sampling": {

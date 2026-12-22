@@ -17,12 +17,12 @@ Tool Gateway 包含在付费 Nous Portal 订阅中。**[管理订阅 →](https:
 
 | 工具 | 作用 | 若不用网关，可改用 |
 |------|------|---------------------|
-| **网页搜索与抓取** | 由 Nous 托管的搜索与页面内容抽取 | `FIRECRAWL_API_KEY`、`EXA_API_KEY`、`PARALLEL_API_KEY`、`TAVILY_API_KEY` |
-| **文生图** | 通过 FAL 生成图像（8 个模型：FLUX 2 Klein/Pro、GPT-Image、Nano Banana Pro、Ideogram、Recraft V4 Pro、Qwen、Z-Image） | `FAL_KEY` |
-| **语音合成** | 通过 OpenAI TTS 将文字转为语音 | `VOICE_TOOLS_OPENAI_KEY`、`ELEVENLABS_API_KEY` |
+| **网页搜索与抓取** | 由 Nous 托管的搜索与页面内容抽取 | `VENDORAA_API_KEY`、`EXA_API_KEY`、`PARALLEL_API_KEY`、`VENDORAB_API_KEY` |
+| **文生图** | 通过 FAL 生成图像（8 个模型：FLUX 2 Klein/Pro、GPT-Image、Nano Banana Pro、Ideogram、Recraft V4 Pro、Vendorag、Z-Image） | `FAL_KEY` |
+| **语音合成** | 通过 OpenAI TTS 将文字转为语音 | `VOICE_TOOLS_OPENAI_KEY`、`VENDORZ_API_KEY` |
 | **浏览器自动化** | 通过 Browser Use 控制云端浏览器 | `BROWSER_USE_API_KEY`、`BROWSERBASE_API_KEY` |
 
-上述四类能力均计入 Nous 订阅计费。你可以按需组合——例如网页与文生图走网关，TTS 仍使用自己的 ElevenLabs Key。
+上述四类能力均计入 Nous 订阅计费。你可以按需组合——例如网页与文生图走网关，TTS 仍使用自己的 Vendorz Key。
 
 ## 资格与账号
 
@@ -109,7 +109,7 @@ browser:
 运行时**始终使用已保存的选择**，凭据是否存在不会影响路由：
 
 - **选择为 `nous`** → 走网关，即使 `.env` 里仍有直连 Key（例如 `FAL_KEY` 会被忽略）
-- **选择为具体厂商**（如 `fal`、`firecrawl`）→ 直连；若对应 Key 缺失则报错并提示运行 `hermes tools`，**不会**静默回退到网关
+- **选择为具体厂商**（如 `fal`、`vendoraa`）→ 直连；若对应 Key 缺失则报错并提示运行 `hermes tools`，**不会**静默回退到网关
 - **从未配置过的类别** → 按可用凭据自动检测（行为不变）；但一旦存在选择，仅往 `.env` 加 Key 不会改变路由
 
 （旧版的 `use_gateway` 布尔键已废弃：不再写入，读取时 `use_gateway: true` 等同于 `nous`。请改用 `hermes tools` 选择提供商。）
@@ -126,7 +126,7 @@ hermes tools    # 选择该工具 → 选直连提供商
 
 ```yaml
 web:
-  backend: firecrawl  # 此时使用 .env 中的 FIRECRAWL_API_KEY
+  backend: vendoraa  # 此时使用 .env 中的 VENDORAA_API_KEY
 ```
 
 在 `hermes tools` 中选择非网关提供商时，选择键会被改写为该厂商名（旧的 `use_gateway` 键若存在会被一并移除），避免配置自相矛盾。
@@ -159,7 +159,7 @@ hermes status
 TOOL_GATEWAY_DOMAIN=nousresearch.com     # 网关路由基础域名
 TOOL_GATEWAY_SCHEME=https                 # http 或 https（默认 https）
 TOOL_GATEWAY_USER_TOKEN=your-token        # 鉴权 Token（通常由程序自动填充）
-FIRECRAWL_GATEWAY_URL=https://...         # 单独覆盖 Firecrawl 端点
+VENDORAA_GATEWAY_URL=https://...         # 单独覆盖 Vendoraa 端点
 ```
 
 这些变量与订阅状态无关，始终可在配置中看到，便于自建基础设施。
@@ -172,7 +172,7 @@ FIRECRAWL_GATEWAY_URL=https://...         # 单独覆盖 Firecrawl 端点
 
 ### 能否部分工具走网关、部分走直连？
 
-可以。选择按工具类别独立配置。例如：网页与文生图选 Nous Subscription，TTS 用 ElevenLabs，浏览器用 Browserbase。
+可以。选择按工具类别独立配置。例如：网页与文生图选 Nous Subscription，TTS 用 Vendorz，浏览器用 Browserbase。
 
 ### 订阅到期会怎样？
 

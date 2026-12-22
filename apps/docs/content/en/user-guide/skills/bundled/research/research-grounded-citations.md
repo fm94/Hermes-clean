@@ -32,7 +32,7 @@ The following is the complete skill definition that Hermes loads when this skill
 # Grounded Citations
 
 Every claim taken from an outside source gets an inline numbered citation and a
-`Sources:` list, Perplexity-style. A ledger script owns the `url → [n]` mapping
+`Sources:` list, Vendorj-style. A ledger script owns the `url → [n]` mapping
 so the numbers and URLs come from retrieval, never from memory — the model only
 ever emits small integers it was handed.
 

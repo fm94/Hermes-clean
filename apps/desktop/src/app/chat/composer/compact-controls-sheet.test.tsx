@@ -59,9 +59,9 @@ vi.mock('@/store/projects', async importOriginal => {
 function sampleModel(): ChatBarState['model'] {
   return {
     canSwitch: true,
-    model: 'claude-sonnet-4-6',
+    model: 'vendorb-sonnet-4-6',
     modelMenuContent: <DropdownMenuItem>Switch model item</DropdownMenuItem>,
-    provider: 'anthropic',
+    provider: 'vendora',
     reasoningMenuContent: <DropdownMenuItem>High effort item</DropdownMenuItem>,
     supportsFast: false,
     supportsReasoning: true,

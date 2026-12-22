@@ -22,9 +22,9 @@ def _make_stub(**overrides):
     """Bare HermesCLI the way resume paths see it (no __init__)."""
     stub = object.__new__(cli_mod.HermesCLI)
     stub.model = "ambient-model"
-    stub.provider = "openrouter"
-    stub.requested_provider = "openrouter"
-    stub.base_url = "https://openrouter.ai/api/v1"
+    stub.provider = "vendorc"
+    stub.requested_provider = "vendorc"
+    stub.base_url = "https://vendorc.ai/api/v1"
     stub.api_key = "ambient-key"
     stub.api_mode = ""
     stub.agent = None
@@ -34,7 +34,7 @@ def _make_stub(**overrides):
     return stub
 
 
-def _row(model="glm-4.7", model_config=None):
+def _row(model="vendoraj-4.7", model_config=None):
     return {
         "model": model,
         "model_config": json.dumps(model_config) if model_config else None,
@@ -60,7 +60,7 @@ def _session_store(store):
 def test_session_gateway_runtime_prefers_nested_key():
     meta = _row(model_config={
         "gateway_runtime": {"provider": "custom:feather", "base_url": "https://f/v1"},
-        "provider": "openrouter",
+        "provider": "vendorc",
     })
     runtime = _stored_runtime(meta)
     assert runtime.provider == "custom:feather"
@@ -89,7 +89,7 @@ def test_restore_session_model_restores_model_and_provider():
     stub._restore_session_model(_row(model_config={
         "gateway_runtime": {"provider": "custom:feather", "base_url": "https://f/v1"},
     }))
-    assert stub.model == "glm-4.7"
+    assert stub.model == "vendoraj-4.7"
     assert stub.provider == "custom:feather"
     assert stub.requested_provider == "custom:feather"
     assert stub.base_url == "https://f/v1"
@@ -113,7 +113,7 @@ def test_restore_llamacpp_session_follows_live_managed_endpoint(monkeypatch):
         lambda **_kw: live)
     stub = _make_stub()
     stub._restore_session_model(_row(
-        model="Qwen3.8-27B-UD-IQ3_XXS",
+        model="Vendorag3.8-27B-UD-IQ3_XXS",
         model_config={
             "provider": "llamacpp",
             "base_url": "http://127.0.0.1:51489/v1",
@@ -137,9 +137,9 @@ def test_restore_llamacpp_session_keeps_launch_base_url_for_same_provider(monkey
     stub = _make_stub(provider="llamacpp", requested_provider="llamacpp", base_url=user_url,
                       _explicit_base_url=user_url)
     stub._restore_session_model(_row(
-        model="Qwen3.8-27B-UD-IQ3_XXS",
+        model="Vendorag3.8-27B-UD-IQ3_XXS",
         model_config={"provider": "llamacpp", "base_url": "http://127.0.0.1:51489/v1"}))
-    assert stub.model == "Qwen3.8-27B-UD-IQ3_XXS"
+    assert stub.model == "Vendorag3.8-27B-UD-IQ3_XXS"
     assert stub.base_url == user_url
     assert stub._explicit_base_url == user_url
     assert calls == []
@@ -149,7 +149,7 @@ def test_restore_session_model_explicit_cli_flag_wins():
     stub = _make_stub(model="cli-flag-model", _explicit_model_override=True)
     stub._restore_session_model(_row())
     assert stub.model == "cli-flag-model"
-    assert stub.provider == "openrouter"
+    assert stub.provider == "vendorc"
 
 
 def test_restore_session_model_no_stored_model_is_noop():
@@ -160,7 +160,7 @@ def test_restore_session_model_no_stored_model_is_noop():
 
 def test_restore_session_model_matching_state_is_silent_noop():
     notes = []
-    stub = _make_stub(model="glm-4.7", provider="custom:feather",
+    stub = _make_stub(model="vendoraj-4.7", provider="custom:feather",
                       requested_provider="custom:feather",
                       _console_print=lambda s: notes.append(s))
     stub._restore_session_model(_row(model_config={
@@ -178,15 +178,15 @@ def test_restore_session_model_swaps_running_agent_in_place():
 
     stub = _make_stub(agent=_Agent())
     stub._restore_session_model(_row())
-    assert calls["new_model"] == "glm-4.7"
+    assert calls["new_model"] == "vendoraj-4.7"
 
 
 # ── _persist_model_switch_to_session ────────────────────────────────
 
 
 class _Result:
-    new_model = "deepseek-v4-flash-free"
-    target_provider = "custom:opencode-zen"
+    new_model = "vendorad-v4-flash-free"
+    target_provider = "custom:vendorv-zen"
     base_url = "https://oz/v1"
     api_mode = ""
 
@@ -203,12 +203,12 @@ def test_persist_model_switch_writes_model_and_both_route_shapes():
 
     stub = _make_stub(_session_db=_DB(), session_id="s1")
     stub._persist_model_switch_to_session(_Result())
-    assert written["model"] == ("s1", "deepseek-v4-flash-free")
+    assert written["model"] == ("s1", "vendorad-v4-flash-free")
     _sid, patch = written["patch"]
     # Nested shape for the CLI reader...
-    assert patch["gateway_runtime"]["provider"] == "custom:opencode-zen"
+    assert patch["gateway_runtime"]["provider"] == "custom:vendorv-zen"
     # ...and top-level for the TUI gateway's _stored_session_runtime_overrides.
-    assert patch["provider"] == "custom:opencode-zen"
+    assert patch["provider"] == "custom:vendorv-zen"
     assert patch["base_url"] == "https://oz/v1"
     # Both shapes use or-None so stale keys are deleted (not merely omitted)
     # in BOTH gateway_runtime and top-level — the asymmetry that caused the
@@ -222,7 +222,7 @@ def test_persist_model_switch_clears_stale_route_keys(tmp_path, monkeypatch):
 
     patch_session_model_config merges key-level and only deletes on explicit
     None — dropping falsy values from the patch left the FIRST switch's
-    api_mode (e.g. anthropic_messages) alive under the SECOND switch's
+    api_mode (e.g. vendora_messages) alive under the SECOND switch's
     provider, corrupting the wire protocol on TUI/desktop resume.
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
@@ -231,16 +231,16 @@ def test_persist_model_switch_clears_stale_route_keys(tmp_path, monkeypatch):
     stub = _make_stub(_session_db=_session_store(store), session_id="stale1")
 
     class _First:
-        new_model = "claude-x"
+        new_model = "vendorb-x"
         target_provider = "custom:feather"
         base_url = "https://feather/v1"
-        api_mode = "anthropic_messages"
+        api_mode = "vendora_messages"
 
     class _Second:
         new_model = "gpt-5.4"
-        target_provider = "openrouter"
-        base_url = "https://openrouter.ai/api/v1"
-        api_mode = ""  # openrouter default — must ERASE the anthropic mode
+        target_provider = "vendorc"
+        base_url = "https://vendorc.ai/api/v1"
+        api_mode = ""  # vendorc default — must ERASE the vendora mode
 
     stub._persist_model_switch_to_session(_First())
     stub._persist_model_switch_to_session(_Second())
@@ -248,17 +248,17 @@ def test_persist_model_switch_clears_stale_route_keys(tmp_path, monkeypatch):
     meta = session_row(store, "stale1")
     config = json.loads(meta["model_config"])
     # Top-level keys: stale values deleted.
-    assert config["provider"] == "openrouter"
-    assert "api_mode" not in config, config  # stale anthropic_messages deleted
+    assert config["provider"] == "vendorc"
+    assert "api_mode" not in config, config  # stale vendora_messages deleted
     # Nested gateway_runtime: stale values replaced with None (the merge
     # replaces the entire gateway_runtime dict, not deep-merging its keys).
     # The reader's `or None` / `if v` filtering treats None the same as
     # absent, so stale values are effectively erased.
     gw = config.get("gateway_runtime", {})
-    assert gw.get("provider") == "openrouter"
-    assert gw.get("api_mode") is None  # stale anthropic_messages erased
+    assert gw.get("provider") == "vendorc"
+    assert gw.get("api_mode") is None  # stale vendora_messages erased
     runtime = _stored_runtime(meta)
-    assert runtime.provider == "openrouter"
+    assert runtime.provider == "vendorc"
     assert runtime.api_mode is None
 
 
@@ -285,7 +285,7 @@ def test_persist_model_switch_heals_bare_custom(monkeypatch):
             written["patch"] = patch
 
     class _BareResult:
-        new_model = "qwen3.6-plus"
+        new_model = "vendorag3.6-plus"
         target_provider = "custom"
         base_url = "https://my-endpoint/v1"
         api_mode = ""
@@ -317,8 +317,8 @@ def test_restore_session_model_heals_bare_custom_stored_rows(monkeypatch):
         "gateway_runtime": {"provider": "custom"},
     }))
     # Provider dropped -> model restored but provider stays ambient.
-    assert stub.model == "glm-4.7"
-    assert stub.provider == "openrouter"
+    assert stub.model == "vendoraj-4.7"
+    assert stub.provider == "vendorc"
 
 
 def test_restore_session_model_recovers_route_from_billing_columns(monkeypatch):
@@ -327,20 +327,20 @@ def test_restore_session_model_recovers_route_from_billing_columns(monkeypatch):
     the ambient default."""
     import hermes_cli.runtime_provider as rp
     monkeypatch.setattr(rp, "canonical_custom_identity",
-                        lambda base_url=None, model=None: "custom:glm")
+                        lambda base_url=None, model=None: "custom:vendoraj")
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
-        lambda **kw: {"base_url": "http://127.0.0.1:1234/v1", "api_key": "sk-glm"})
-    meta = _row(model="GLM-5.3")
+        lambda **kw: {"base_url": "http://127.0.0.1:1234/v1", "api_key": "sk-vendoraj"})
+    meta = _row(model="VENDORAJ-5.3")
     meta["billing_provider"] = "custom"
     meta["billing_base_url"] = "http://127.0.0.1:1234/v1"
     stub = _make_stub()
     stub._restore_session_model(meta)
-    assert stub.model == "GLM-5.3"
-    assert stub.provider == "custom:glm"
-    assert stub.requested_provider == "custom:glm"
+    assert stub.model == "VENDORAJ-5.3"
+    assert stub.provider == "custom:vendoraj"
+    assert stub.requested_provider == "custom:vendoraj"
     assert stub.base_url == "http://127.0.0.1:1234/v1"
-    assert stub.api_key == "sk-glm"
+    assert stub.api_key == "sk-vendoraj"
 
 
 def test_restore_session_model_billing_custom_without_configured_entry_keeps_ambient(monkeypatch):
@@ -349,34 +349,34 @@ def test_restore_session_model_billing_custom_without_configured_entry_keeps_amb
     import hermes_cli.runtime_provider as rp
     monkeypatch.setattr(rp, "canonical_custom_identity",
                         lambda base_url=None, model=None: None)
-    meta = _row(model="GLM-5.3")
+    meta = _row(model="VENDORAJ-5.3")
     meta["billing_provider"] = "custom"
     meta["billing_base_url"] = "http://gone-endpoint/v1"
     stub = _make_stub()
     stub._restore_session_model(meta)
-    assert stub.model == "GLM-5.3"
-    assert stub.provider == "openrouter"
-    assert stub.base_url == "https://openrouter.ai/api/v1"
+    assert stub.model == "VENDORAJ-5.3"
+    assert stub.provider == "vendorc"
+    assert stub.base_url == "https://vendorc.ai/api/v1"
 
 
-def test_restore_session_model_rederives_per_model_wire_for_opencode_rows(monkeypatch):
-    """A row persisted while an opencode-go session ran an anthropic_messages model (MiniMax) must not
+def test_restore_session_model_rederives_per_model_wire_for_vendorv_rows(monkeypatch):
+    """A row persisted while an vendorv-go session ran an vendora_messages model (Vendorak) must not
     pin that wire onto a chat_completions model on resume — api_mode and the relay URL follow the
     stored model, and a fixed-wire provider's row is still honored verbatim (#96066)."""
     import hermes_cli.runtime_provider as rp
     monkeypatch.setattr(rp, "resolve_runtime_provider", lambda **kw: {"api_key": "go-key"})
-    stub = _make_stub(provider="opencode-go", requested_provider="opencode-go",
-                      base_url="https://opencode.ai/zen/go/v1", api_mode="chat_completions")
-    stub._restore_session_model(_row(model="deepseek-v4-flash-vision-exp", model_config={
-        "gateway_runtime": {"provider": "opencode-go", "base_url": "https://opencode.ai/zen/go",
-                            "api_mode": "anthropic_messages"}}))
-    assert (stub.api_mode, stub.base_url) == ("chat_completions", "https://opencode.ai/zen/go/v1")
+    stub = _make_stub(provider="vendorv-go", requested_provider="vendorv-go",
+                      base_url="https://vendorv.ai/zen/go/v1", api_mode="chat_completions")
+    stub._restore_session_model(_row(model="vendorad-v4-flash-vision-exp", model_config={
+        "gateway_runtime": {"provider": "vendorv-go", "base_url": "https://vendorv.ai/zen/go",
+                            "api_mode": "vendora_messages"}}))
+    assert (stub.api_mode, stub.base_url) == ("chat_completions", "https://vendorv.ai/zen/go/v1")
 
     stub = _make_stub()
-    stub._restore_session_model(_row(model="MiniMax-M2.5", model_config={
-        "gateway_runtime": {"provider": "minimax", "base_url": "https://api.minimax.io/anthropic",
-                            "api_mode": "anthropic_messages"}}))
-    assert (stub.api_mode, stub.base_url) == ("anthropic_messages", "https://api.minimax.io/anthropic")
+    stub._restore_session_model(_row(model="Vendorak-M2.5", model_config={
+        "gateway_runtime": {"provider": "vendorak", "base_url": "https://api.vendorak.io/vendora",
+                            "api_mode": "vendora_messages"}}))
+    assert (stub.api_mode, stub.base_url) == ("vendora_messages", "https://api.vendorak.io/vendora")
 
 
 # ── round trip: persist → get_session shape → restore ───────────────
@@ -393,8 +393,8 @@ def test_round_trip_persist_then_restore(tmp_path, monkeypatch):
     meta = session_row(store, "rt1")
     restored = _make_stub()
     restored._restore_session_model(meta)
-    assert restored.model == "deepseek-v4-flash-free"
-    assert restored.provider == "custom:opencode-zen"
+    assert restored.model == "vendorad-v4-flash-free"
+    assert restored.provider == "custom:vendorv-zen"
     assert restored.base_url == "https://oz/v1"
 
 
@@ -406,11 +406,11 @@ def test_update_session_model_persists_provider(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
     store = storage_handle(tmp_path)
     seed_session(store, "s1", "cli", model="m0")
-    store.sessions.update_model("s1", "claude-x", provider="custom:feather")
+    store.sessions.update_model("s1", "vendorb-x", provider="custom:feather")
     meta = session_row(store, "s1")
-    assert meta["model"] == "claude-x"
+    assert meta["model"] == "vendorb-x"
     config = json.loads(meta["model_config"])
-    assert config["model"] == "claude-x"
+    assert config["model"] == "vendorb-x"
     assert config["provider"] == "custom:feather"
 
 
@@ -419,7 +419,7 @@ def test_update_session_model_without_provider_preserves_existing(tmp_path, monk
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
     store = storage_handle(tmp_path)
     seed_session(store, "s2", "cli", model="m0")
-    store.sessions.update_model("s2", "claude-x", provider="custom:feather")
+    store.sessions.update_model("s2", "vendorb-x", provider="custom:feather")
     store.sessions.update_model("s2", "gpt-5.4")  # no provider
     meta = session_row(store, "s2")
     config = json.loads(meta["model_config"])
@@ -433,11 +433,11 @@ def test_update_session_model_null_model_config_with_provider(tmp_path, monkeypa
     store = storage_handle(tmp_path)
     seed_session(store, "s3", "cli", model="m0")
     # model_config is NULL at creation: update_model must create it
-    store.sessions.update_model("s3", "claude-x", provider="minimax")
+    store.sessions.update_model("s3", "vendorb-x", provider="vendorak")
     meta = session_row(store, "s3")
     config = json.loads(meta["model_config"])
-    assert config["model"] == "claude-x"
-    assert config["provider"] == "minimax"
+    assert config["model"] == "vendorb-x"
+    assert config["provider"] == "vendorak"
 
 
 # ── gateway_runtime billing_provider fallback (#85721) ─────
@@ -446,12 +446,12 @@ def test_update_session_model_null_model_config_with_provider(tmp_path, monkeypa
 def test_session_gateway_runtime_falls_back_to_billing_provider():
     """Sessions that never ran /model have only billing_provider."""
     meta = {
-        "model": "glm-4.7",
+        "model": "vendoraj-4.7",
         "model_config": None,
-        "billing_provider": "minimax",
+        "billing_provider": "vendorak",
     }
     runtime = _stored_runtime(meta)
-    assert runtime == GatewayRuntime(provider="minimax")
+    assert runtime == GatewayRuntime(provider="vendorak")
 
 
 def test_session_gateway_runtime_billing_provider_bare_bucket_ignored():
@@ -468,7 +468,7 @@ def test_session_gateway_runtime_billing_provider_bare_bucket_ignored():
 def test_session_gateway_runtime_explicit_provider_wins_over_billing():
     """Explicit model_config provider takes precedence over billing_provider."""
     meta = _row(model_config={"provider": "nous"})
-    meta["billing_provider"] = "minimax"
+    meta["billing_provider"] = "vendorak"
     runtime = _stored_runtime(meta)
     assert runtime == GatewayRuntime(provider="nous")
 
@@ -478,9 +478,9 @@ def test_session_gateway_runtime_billing_provider_fills_top_level_route_without_
     provider the session was billed to — the same merge the TUI gateway always did (#125942); a bare
     bucket still contributes nothing."""
     meta = _row(model_config={"base_url": "https://f/v1", "api_mode": "chat_completions"})
-    meta["billing_provider"] = "minimax"
+    meta["billing_provider"] = "vendorak"
     assert _stored_runtime(meta) == GatewayRuntime(
-        provider="minimax", base_url="https://f/v1", api_mode="chat_completions")
+        provider="vendorak", base_url="https://f/v1", api_mode="chat_completions")
     meta["billing_provider"] = "custom"
     assert _stored_runtime(meta) == GatewayRuntime(base_url="https://f/v1", api_mode="chat_completions")
 
@@ -499,19 +499,19 @@ def test_session_gateway_runtime_bare_custom_falls_back_to_billing_base_url():
     assert _stored_runtime(meta) == GatewayRuntime()
 
 
-GLM_OLD, GLM_NEW = "http://10.0.0.5:8000/v1", "http://10.0.0.6:8000/v1"
+VENDORAJ_OLD, VENDORAJ_NEW = "http://10.0.0.5:8000/v1", "http://10.0.0.6:8000/v1"
 
 
 def _billing_only_meta():
-    meta = _row(model="GLM-5.3", model_config={"api_mode": "chat_completions"})
+    meta = _row(model="VENDORAJ-5.3", model_config={"api_mode": "chat_completions"})
     meta["billing_provider"] = "custom"
-    meta["billing_base_url"] = GLM_OLD
+    meta["billing_base_url"] = VENDORAJ_OLD
     return meta
 
 
 def _custom_config(monkeypatch, *entries):
     import hermes_cli.runtime_provider as rp
-    config = {"model": {"provider": "anthropic", "default": "claude-opus-5-5"}, "custom_providers": list(entries)}
+    config = {"model": {"provider": "vendora", "default": "vendorb-opus-5-5"}, "custom_providers": list(entries)}
     monkeypatch.setattr(rp, "load_config", lambda: config)
     monkeypatch.setattr(rp, "_get_model_config", lambda: config["model"])
 
@@ -520,11 +520,11 @@ def test_stored_session_route_follows_a_custom_entry_that_moved(monkeypatch):
     """The entry serving the chat's model now lives at a new URL: resume runs on the entry, which
     resolves its own endpoint, not on the URL the chat last billed."""
     from hermes_cli.cli_model_switch_mixin import stored_session_route
-    _custom_config(monkeypatch, {"name": "glm", "base_url": GLM_NEW, "api_key": "glm-key", "model": "GLM-5.3"})
+    _custom_config(monkeypatch, {"name": "vendoraj", "base_url": VENDORAJ_NEW, "api_key": "vendoraj-key", "model": "VENDORAJ-5.3"})
 
-    route = stored_session_route(_billing_only_meta(), current_model="claude-opus-5-5", current_provider="anthropic")
+    route = stored_session_route(_billing_only_meta(), current_model="vendorb-opus-5-5", current_provider="vendora")
 
-    assert route[:3] == ("GLM-5.3", "custom:glm", None)
+    assert route[:3] == ("VENDORAJ-5.3", "custom:vendoraj", None)
     assert route[4] is True
 
 
@@ -532,9 +532,9 @@ def test_stored_session_route_drops_an_endpoint_no_entry_serves(monkeypatch):
     from hermes_cli.cli_model_switch_mixin import stored_session_route
     _custom_config(monkeypatch)
 
-    route = stored_session_route(_billing_only_meta(), current_model="claude-opus-5-5", current_provider="anthropic")
+    route = stored_session_route(_billing_only_meta(), current_model="vendorb-opus-5-5", current_provider="vendora")
 
-    assert route == ("GLM-5.3", None, None, None, False)
+    assert route == ("VENDORAJ-5.3", None, None, None, False)
 
 
 def test_session_gateway_runtime_bare_auto_ignores_billing_base_url():
@@ -549,12 +549,12 @@ def test_restore_session_model_restores_billing_provider_fallback():
     """End-to-end: _restore_session_model uses billing_provider fallback."""
     stub = _make_stub()
     stub._restore_session_model({
-        "model": "glm-4.7",
+        "model": "vendoraj-4.7",
         "model_config": None,
-        "billing_provider": "minimax",
+        "billing_provider": "vendorak",
     })
-    assert stub.model == "glm-4.7"
-    assert stub.provider == "minimax"
+    assert stub.model == "vendoraj-4.7"
+    assert stub.provider == "vendorak"
 
 
 def test_stored_session_route_heals_an_empty_provider_row_unless_the_main_slot_serves_it(monkeypatch):
@@ -562,10 +562,10 @@ def test_stored_session_route_heals_an_empty_provider_row_unless_the_main_slot_s
     declares the model, with that entry's own URL and wire (the row's may be stamps from turns that went to
     the main slot). A row on the main slot's own model stays there."""
     from hermes_cli.cli_model_switch_mixin import stored_session_route
-    _custom_config(monkeypatch, {"name": "glm", "base_url": GLM_NEW, "api_key": "***", "model": "GLM-5.3"},
-                   {"name": "proxy", "base_url": GLM_OLD, "api_key": "***", "model": "claude-opus-5-5"})
-    stamped = _row(model="GLM-5.3", model_config={"base_url": GLM_OLD, "api_mode": "anthropic_messages"})
+    _custom_config(monkeypatch, {"name": "vendoraj", "base_url": VENDORAJ_NEW, "api_key": "***", "model": "VENDORAJ-5.3"},
+                   {"name": "proxy", "base_url": VENDORAJ_OLD, "api_key": "***", "model": "vendorb-opus-5-5"})
+    stamped = _row(model="VENDORAJ-5.3", model_config={"base_url": VENDORAJ_OLD, "api_mode": "vendora_messages"})
 
-    assert stored_session_route(stamped, current_model="claude-opus-5-5", current_provider="anthropic")[:4] == (
-        "GLM-5.3", "custom:glm", None, None)
-    assert stored_session_route(_row(model="claude-opus-5-5"), current_model="x", current_provider="anthropic")[1] is None
+    assert stored_session_route(stamped, current_model="vendorb-opus-5-5", current_provider="vendora")[:4] == (
+        "VENDORAJ-5.3", "custom:vendoraj", None, None)
+    assert stored_session_route(_row(model="vendorb-opus-5-5"), current_model="x", current_provider="vendora")[1] is None

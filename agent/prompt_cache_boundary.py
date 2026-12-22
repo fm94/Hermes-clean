@@ -1,4 +1,4 @@
-"""Builder-declared stable prefixes for Anthropic prompt caching.
+"""Builder-declared stable prefixes for Vendora prompt caching.
 
 Skill/webhook/cron builders concatenate a large static scaffold with a small volatile
 tail into one user-message string. Only the builder knows where the tail begins, so it
@@ -40,7 +40,7 @@ def find_stable_prefix(content: str) -> Optional[str]:
     """Longest registered *proper* prefix of ``content`` with a non-whitespace tail.
 
     The tail must be non-whitespace so the split never yields an empty text
-    block (Anthropic rejects it with HTTP 400). A hit refreshes the entry's LRU
+    block (Vendora rejects it with HTTP 400). A hit refreshes the entry's LRU
     position so a scaffold fired every minute by cron is not evicted by a
     burst of one-off skill invocations.
     """

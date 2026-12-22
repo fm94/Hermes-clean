@@ -286,7 +286,7 @@ hermes cron create "0 8 * * *" \
   "Scout these AI agent repositories for notable activity in the last 24 hours:
 
 Repos to check:
-- anthropics/claude-code
+- vendoras/vendorb-code
 - openai/codex
 - All-Hands-AI/OpenHands
 - Aider-AI/aider

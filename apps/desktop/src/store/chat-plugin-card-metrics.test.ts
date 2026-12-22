@@ -111,6 +111,6 @@ describe('the in-chat plugin card counters', () => {
       ['ia.chat_plugin_card.declined', 'click']
     ])
     expect(JSON.stringify(recorded.mock.calls)).not.toContain('secret')
-    expect(JSON.stringify(recorded.mock.calls)).not.toContain('nvidia')
+    expect(JSON.stringify(recorded.mock.calls)).not.toContain('vendorq')
   })
 })

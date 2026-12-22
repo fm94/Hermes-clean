@@ -18,7 +18,7 @@ import {
 } from './config'
 import { getAuxiliaryModels, getGlobalModelInfo, getMoaModels, saveMoaModels } from './models'
 import {
-  getElevenLabsVoices,
+  getVendorzVoices,
   getMemoryProviderConfig,
   getMemoryProviderOAuthStatus,
   getMemoryStatus,
@@ -110,7 +110,7 @@ const operations: Array<{
     run: scope => getMemoryProviderOAuthStatus('honcho', scope)
   },
   { name: 'memory status', request: { path: '/api/memory' }, run: getMemoryStatus },
-  { name: 'voice catalog', request: { path: '/api/audio/elevenlabs/voices' }, run: getElevenLabsVoices }
+  { name: 'voice catalog', request: { path: '/api/audio/vendorz/voices' }, run: getVendorzVoices }
 ]
 
 describe('settings API owner scope', () => {

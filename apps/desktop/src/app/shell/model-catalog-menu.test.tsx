@@ -79,7 +79,7 @@ beforeEach((): void => {
   $localModelsEnabled.set(true)
   setModelVisibilityOpen(false)
   getGlobalModelOptions.mockResolvedValue({
-    providers: [{ models: ['gemini-3.1-pro', 'gemini-2.5-flash'], name: 'Google', slug: 'google' }]
+    providers: [{ models: ['vendord-3.1-pro', 'vendord-2.5-flash'], name: 'Google', slug: 'google' }]
   })
 })
 
@@ -110,7 +110,7 @@ describe('model menu row decorations (MODEL_MENU_ROW_AREA)', () => {
         area: MODEL_MENU_ROW_AREA,
         data: {
           decorate: ({ model, provider }) =>
-            model === 'gemini-3.1-pro' ? { badge: 'new', icon: <img alt="" data-testid={`mark-${provider}`} /> } : null
+            model === 'vendord-3.1-pro' ? { badge: 'new', icon: <img alt="" data-testid={`mark-${provider}`} /> } : null
         } satisfies ModelMenuRowContribution,
         id: 'marks'
       })
@@ -119,14 +119,14 @@ describe('model menu row decorations (MODEL_MENU_ROW_AREA)', () => {
     try {
       renderMenu()
 
-      const row = (await screen.findByText('Gemini 3.1 Pro')).closest('[role="menuitem"]')!
+      const row = (await screen.findByText('Vendord 3.1 Pro')).closest('[role="menuitem"]')!
       const icon = row.querySelector('[data-slot="model-menu-row-icon"]')
 
       expect(icon?.querySelector('[data-testid="mark-google"]')).toBeTruthy()
       expect(row.querySelector('[data-model-menu-row-badge]')?.textContent).toBe('new')
 
       // A decorator returning null leaves its row bare.
-      const bare = screen.getByText('Gemini 2.5').closest('[role="menuitem"]')!
+      const bare = screen.getByText('Vendord 2.5').closest('[role="menuitem"]')!
 
       expect(bare.querySelector('[data-slot="model-menu-row-icon"]')).toBeNull()
       expect(bare.querySelector('[data-model-menu-row-badge]')).toBeNull()
@@ -139,16 +139,16 @@ describe('model menu row decorations (MODEL_MENU_ROW_AREA)', () => {
 describe('the current row effort', () => {
   it('does not label the current model with the profile default before its session reports one (#79807)', async () => {
     $defaultReasoningEffort.set('ultra')
-    renderMenu({ effortPending: true, model: 'gemini-2.5-flash', provider: 'google' })
+    renderMenu({ effortPending: true, model: 'vendord-2.5-flash', provider: 'google' })
 
-    const row = (await screen.findByText('Gemini 2.5')).closest('[role="menuitem"]')!
+    const row = (await screen.findByText('Vendord 2.5')).closest('[role="menuitem"]')!
 
     expect(row.textContent).not.toContain('Ultra')
     cleanup()
 
-    renderMenu({ model: 'gemini-2.5-flash', provider: 'google' })
+    renderMenu({ model: 'vendord-2.5-flash', provider: 'google' })
 
-    const settled = (await screen.findByText('Gemini 2.5')).closest('[role="menuitem"]')!
+    const settled = (await screen.findByText('Vendord 2.5')).closest('[role="menuitem"]')!
 
     expect(settled.textContent).toContain('Ultra')
   })
@@ -252,7 +252,7 @@ describe('usage-window plan sections', () => {
 
 describe('the reasoning-effort badge (#51833)', () => {
   it('renders the effort as its own Badge chip beside the name, never inside it', async () => {
-    renderMenu({ effort: 'high', model: 'gemini-2.5-flash', provider: 'google' })
+    renderMenu({ effort: 'high', model: 'vendord-2.5-flash', provider: 'google' })
 
     // The effort chip renders exactly "High" in its own Badge…
     const badge = await screen.findByText('High')
@@ -267,7 +267,7 @@ describe('the reasoning-effort badge (#51833)', () => {
 
     expect(nameSpan?.className).toContain('truncate')
     expect(nameSpan?.contains(badge)).toBe(false)
-    expect(nameSpan?.textContent?.toLowerCase()).toContain('gemini 2.5')
+    expect(nameSpan?.textContent?.toLowerCase()).toContain('vendord 2.5')
     expect(nameSpan?.textContent?.toLowerCase()).not.toContain('flash')
     expect(nameSpan?.textContent?.toLowerCase()).not.toContain('high')
   })
@@ -278,15 +278,15 @@ describe('the reasoning-effort badge (#51833)', () => {
         {
           name: 'Google',
           slug: 'google',
-          models: ['gemini-2.5-flash'],
-          capabilities: { 'gemini-2.5-flash': { fast: false, reasoning: false } }
+          models: ['vendord-2.5-flash'],
+          capabilities: { 'vendord-2.5-flash': { fast: false, reasoning: false } }
         }
       ]
     })
 
-    renderMenu({ effort: 'high', model: 'gemini-2.5-flash', provider: 'google' })
+    renderMenu({ effort: 'high', model: 'vendord-2.5-flash', provider: 'google' })
 
-    await screen.findByText('Gemini 2.5')
+    await screen.findByText('Vendord 2.5')
 
     await waitFor(() => {
       expect(screen.queryByText('High')).toBeNull()
@@ -354,8 +354,8 @@ describe('persistent pooled usage (account_usage_policy display_mode: persistent
       providers: [
         {
           models: ['gpt-test'],
-          name: 'OpenAI Codex',
-          slug: 'openai-codex',
+          name: 'Vendorac',
+          slug: 'vendorac',
           usage: { windows: [{ label: 'Session', used_percent: 90.6 }] }
         }
       ]
@@ -424,8 +424,8 @@ describe('the Daybreak switch', () => {
   const codexCatalog = {
     providers: [
       {
-        name: 'OpenAI Codex',
-        slug: 'openai-codex',
+        name: 'Vendorac',
+        slug: 'vendorac',
         models: ['gpt-6-sol', 'gpt-6.1-sol'],
         capabilities: {
           'gpt-6-sol': { fast: true, reasoning: false, daybreak: true },
@@ -499,13 +499,13 @@ function renderMenu(current: Partial<ModelMenuController['current']> = {}, host:
 }
 
 it.each(['click', 'keyboard'])('replaces expired models and favorites with a sign-in action via %s', async input => {
-  $favoriteModels.set([favoriteModelKey('google-ai-ultra', 'gemini-3.1-pro')])
-  getGlobalModelOptions.mockResolvedValue({ providers: [{ models: ['gemini-3.1-pro'], name: 'Google AI Ultra plan',
+  $favoriteModels.set([favoriteModelKey('google-ai-ultra', 'vendord-3.1-pro')])
+  getGlobalModelOptions.mockResolvedValue({ providers: [{ models: ['vendord-3.1-pro'], name: 'Google AI Ultra plan',
     reauth_email: 'test@gmail.com', reauth_required: true, slug: 'google-ai-ultra' }] })
   const select = renderMenu()
   const action = await screen.findByRole('menuitem', { name: /Session expired.*Sign in again/ })
   expect(action.textContent).toContain('test@gmail.com')
-  expect(screen.queryByText('Gemini 3.1 Pro')).toBeNull()
+  expect(screen.queryByText('Vendord 3.1 Pro')).toBeNull()
   if (input === 'click') {
     fireEvent.click(action)
   } else {
@@ -523,52 +523,52 @@ it.each(['click', 'keyboard'])('replaces expired models and favorites with a sig
 // which is exactly the drift extracting this component was meant to prevent.
 describe('the catalog owns model curation', () => {
   it('honours the stored Edit Models shortlist', async () => {
-    setVisibleModels(new Set([modelVisibilityKey('google', 'gemini-2.5-flash')]))
+    setVisibleModels(new Set([modelVisibilityKey('google', 'vendord-2.5-flash')]))
 
     renderMenu()
 
-    await screen.findByText('Gemini 2.5')
-    expect(screen.queryByText(/Gemini 3\.1 Pro/i)).toBeNull()
+    await screen.findByText('Vendord 2.5')
+    expect(screen.queryByText(/Vendord 3\.1 Pro/i)).toBeNull()
   })
 
   it('still finds a hidden model by search — curation narrows the default view, not the catalog', async () => {
-    setVisibleModels(new Set([modelVisibilityKey('google', 'gemini-2.5-flash')]))
+    setVisibleModels(new Set([modelVisibilityKey('google', 'vendord-2.5-flash')]))
 
     renderMenu()
-    await screen.findByText('Gemini 2.5')
+    await screen.findByText('Vendord 2.5')
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
 
-    fireEvent.change(input, { target: { value: 'gemini-3.1' } })
+    fireEvent.change(input, { target: { value: 'vendord-3.1' } })
 
     await vi.waitFor(() => {
       // The fold makes this id-style query highlight the spaced label: the
-      // row renders as <mark>Gemini 3.1</mark> + ' Pro'.
-      expect(screen.getByText('Gemini 3.1', { selector: 'mark' })).toBeDefined()
+      // row renders as <mark>Vendord 3.1</mark> + ' Pro'.
+      expect(screen.getByText('Vendord 3.1', { selector: 'mark' })).toBeDefined()
     })
   })
 
   it('keeps Enter on the first search match when a refresh inserts a model above it', async () => {
     getGlobalModelOptions.mockResolvedValueOnce({
-      providers: [{ models: ['gemini-2.5-flash'], name: 'Google', slug: 'google' }]
+      providers: [{ models: ['vendord-2.5-flash'], name: 'Google', slug: 'google' }]
     })
     const select = renderMenu()
-    await screen.findByText('Gemini 2.5')
+    await screen.findByText('Vendord 2.5')
     const input = screen.getByRole('textbox', { name: 'Search models' })
 
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
     await act(() => queryClient.invalidateQueries({ queryKey: ['model-options'] }))
     await screen.findByText(/3\.1 Pro/i)
     await act(async () => {
       fireEvent.keyDown(input, { key: 'Enter' })
     })
 
-    expect(select).toHaveBeenCalledWith('gemini-2.5-flash', 'google', undefined)
+    expect(select).toHaveBeenCalledWith('vendord-2.5-flash', 'google', undefined)
   })
 
   it('offers Edit Models without the host wiring it up', async () => {
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
     fireEvent.click(screen.getByText('Edit models…'))
 
@@ -581,11 +581,11 @@ describe('the catalog owns model curation', () => {
 // at the top, and nowhere twice.
 describe('the catalog owns favorite models', () => {
   it('lifts a favorite into the Favorites section above the provider groups', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
-    await screen.findByText(/Gemini 2\.5/i)
+    await screen.findByText(/Vendord 2\.5/i)
 
     const label = screen.getByText('Favorites')
     const googleHeading = screen.getByText('Google')
@@ -598,7 +598,7 @@ describe('the catalog owns favorite models', () => {
   // the favorite must paint a distinct filled twin (#HADESK-385).
   it('draws a filled star for a favorite and the outline for the rest under the portal shell', async () => {
     $shellChoice.set(true)
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
@@ -616,31 +616,31 @@ describe('the catalog owns favorite models', () => {
   it('names each provider once over its favorites when the section mixes providers', async () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
-        { models: ['gemini-3.1-pro', 'gemini-2.5-flash'], name: 'Google', slug: 'google' },
-        { models: ['gemini-3.1-pro'], name: 'OpenRouter', slug: 'openrouter' }
+        { models: ['vendord-3.1-pro', 'vendord-2.5-flash'], name: 'Google', slug: 'google' },
+        { models: ['vendord-3.1-pro'], name: 'Vendorc', slug: 'vendorc' }
       ]
     })
     // Starred out of provider order: the section still gathers each
     // provider's favorites under one label, in the order they were starred.
-    toggleFavoriteModel('google', 'gemini-3.1-pro')
-    toggleFavoriteModel('openrouter', 'gemini-3.1-pro')
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-3.1-pro')
+    toggleFavoriteModel('vendorc', 'vendord-3.1-pro')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
     await screen.findByText('Favorites')
 
-    const rows = screen.getAllByText(/Gemini (3\.1|2\.5)/).map(node => node.textContent)
+    const rows = screen.getAllByText(/Vendord (3\.1|2\.5)/).map(node => node.textContent)
 
     // One label per provider, never one per row, and each provider's
     // favorites sit together under it.
     expect(screen.getAllByText('Google')).toHaveLength(1)
-    expect(screen.getAllByText('OpenRouter')).toHaveLength(1)
-    expect(rows).toEqual(['Gemini 3.1 Pro', 'Gemini 2.5', 'Gemini 3.1 Pro'])
+    expect(screen.getAllByText('Vendorc')).toHaveLength(1)
+    expect(rows).toEqual(['Vendord 3.1 Pro', 'Vendord 2.5', 'Vendord 3.1 Pro'])
   })
 
   it('does not label the provider when every favorite shares one', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
@@ -651,44 +651,44 @@ describe('the catalog owns favorite models', () => {
   })
 
   it('does not also list a favorite under its provider', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
     await screen.findByText('Favorites')
 
     // Listed once, under Favorites — not also down in Google's group.
-    expect(screen.getAllByText(/Gemini 2\.5/i)).toHaveLength(1)
+    expect(screen.getAllByText(/Vendord 2\.5/i)).toHaveLength(1)
   })
 
   it('keeps a favorite whose provider is not connected without painting an empty section', async () => {
-    $favoriteModels.set([favoriteModelKey('anthropic', 'claude-sonnet-4.6')])
+    $favoriteModels.set([favoriteModelKey('vendora', 'vendorb-sonnet-4.6')])
 
     renderMenu()
 
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
     expect(screen.queryByText('Favorites')).toBeNull()
   })
 
   // Curation and favorites are different questions: "which models do I
   // usually want listed" vs "which one do I want first". A star wins.
   it('shows a favorite the Edit Models shortlist hides', async () => {
-    setVisibleModels(new Set([modelVisibilityKey('google', 'gemini-3.1-pro')]))
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    setVisibleModels(new Set([modelVisibilityKey('google', 'vendord-3.1-pro')]))
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
 
     await screen.findByText('Favorites')
-    expect(screen.getAllByText(/Gemini 2\.5/i)).toHaveLength(1)
+    expect(screen.getAllByText(/Vendord 2\.5/i)).toHaveLength(1)
   })
 
   it('folds the section away while searching and lists the match in its provider place', async () => {
-    toggleFavoriteModel('google', 'gemini-2.5-flash')
+    toggleFavoriteModel('google', 'vendord-2.5-flash')
 
     renderMenu()
     await screen.findByText('Favorites')
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search models' }), { target: { value: 'gemini-2.5' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search models' }), { target: { value: 'vendord-2.5' } })
 
     // A query means "show me every match": the section folds and the match
     // paints in its provider's place. Still exactly once, still starred.
@@ -696,7 +696,7 @@ describe('the catalog owns favorite models', () => {
       expect(screen.queryByText('Favorites')).toBeNull()
     })
 
-    expect(screen.getAllByText(/Gemini 2\.5/i)).toHaveLength(1)
+    expect(screen.getAllByText(/Vendord 2\.5/i)).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Remove from favorites' }).getAttribute('aria-pressed')).toBe('true')
   })
 
@@ -705,11 +705,11 @@ describe('the catalog owns favorite models', () => {
   // open, and the same gesture on the moved row undoes it.
   it('the star, shift-click and Shift+Enter toggle a favorite without selecting or closing', async () => {
     const select = renderMenu()
-    const key = favoriteModelKey('google', 'gemini-2.5-flash')
-    const row = () => screen.getByText('Gemini 2.5').closest('[role="menuitem"]')!
+    const key = favoriteModelKey('google', 'vendord-2.5-flash')
+    const row = () => screen.getByText('Vendord 2.5').closest('[role="menuitem"]')!
     const star = () => row().querySelector('button[aria-pressed]')!
 
-    await screen.findByText('Gemini 2.5')
+    await screen.findByText('Vendord 2.5')
     fireEvent.click(star())
     expect($favoriteModels.get()).toEqual([key])
     await screen.findByText('Favorites')
@@ -719,8 +719,8 @@ describe('the catalog owns favorite models', () => {
 
     const search = screen.getByRole('textbox', { name: 'Search models' })
 
-    fireEvent.change(search, { target: { value: 'gemini-2.5' } })
-    await vi.waitFor(() => expect(screen.getAllByText(/Gemini 2\.5/i)).toHaveLength(1))
+    fireEvent.change(search, { target: { value: 'vendord-2.5' } })
+    await vi.waitFor(() => expect(screen.getAllByText(/Vendord 2\.5/i)).toHaveLength(1))
     fireEvent.keyDown(search, { key: 'Enter', shiftKey: true })
     expect($favoriteModels.get()).toEqual([key])
 
@@ -734,10 +734,10 @@ describe('the current model the catalog omits (#57534)', () => {
     const model = 'gpt-6.2-sol'
 
     getGlobalModelOptions.mockResolvedValue({
-      providers: [{ models: listed ? ['gpt-6-sol', model] : ['gpt-6-sol'], name: 'OpenAI Codex', slug: 'openai-codex' }]
+      providers: [{ models: listed ? ['gpt-6-sol', model] : ['gpt-6-sol'], name: 'Vendorac', slug: 'vendorac' }]
     })
 
-    renderMenu({ model, provider: 'openai-codex' })
+    renderMenu({ model, provider: 'vendorac' })
 
     await screen.findByText(modelDisplayParts('gpt-6-sol').name)
     expect(Boolean(screen.queryByText(modelDisplayParts(model).name)?.closest('[role="menuitem"]'))).toBe(listed)
@@ -745,19 +745,19 @@ describe('the current model the catalog omits (#57534)', () => {
 
   it('renders the current model as a selectable row when the provider catalog lacks it', async () => {
     getGlobalModelOptions.mockResolvedValue({
-      providers: [{ models: ['openai/gpt-4o-mini'], name: 'OpenRouter', slug: 'openrouter' }]
+      providers: [{ models: ['openai/gpt-4o-mini'], name: 'Vendorc', slug: 'vendorc' }]
     })
 
-    renderMenu({ model: 'qwen/qwen-2.5-72b-instruct', provider: 'openrouter' })
+    renderMenu({ model: 'vendorag/vendorag-2.5-72b-instruct', provider: 'vendorc' })
 
     // The current model paints as its own family row (humanized name), ahead
     // of the catalog's families, and stays selectable.
-    const row = (await screen.findByText('Qwen 2.5 72B Instruct')).closest('[role="menuitem"]')!
+    const row = (await screen.findByText('Vendorag 2.5 72B Instruct')).closest('[role="menuitem"]')!
 
-    expect(row.textContent).toContain('Qwen 2.5 72B Instruct')
+    expect(row.textContent).toContain('Vendorag 2.5 72B Instruct')
   })
 
-  it.each(['openai-codex', 'review-proxy'])('keeps the current model for a custom endpoint named %s', async slug => {
+  it.each(['vendorac', 'review-proxy'])('keeps the current model for a custom endpoint named %s', async slug => {
     const model = 'gpt-6.2-sol'
     const provider = `custom:${slug}`
 
@@ -783,13 +783,13 @@ describe('the current model the catalog omits (#57534)', () => {
   it('does not inject the current model into a provider that is not the current one', async () => {
     // current.provider has no row; the model must not leak into another group.
     getGlobalModelOptions.mockResolvedValue({
-      providers: [{ models: ['openai/gpt-4o-mini'], name: 'OpenRouter', slug: 'openrouter' }]
+      providers: [{ models: ['openai/gpt-4o-mini'], name: 'Vendorc', slug: 'vendorc' }]
     })
 
-    renderMenu({ model: 'qwen/qwen-2.5-72b-instruct', provider: 'nous' })
+    renderMenu({ model: 'vendorag/vendorag-2.5-72b-instruct', provider: 'nous' })
 
     await screen.findByText('GPT-4o-mini')
-    expect(screen.queryByText('Qwen 2.5 72B Instruct')).toBeNull()
+    expect(screen.queryByText('Vendorag 2.5 72B Instruct')).toBeNull()
   })
 })
 
@@ -797,8 +797,8 @@ describe('in-flight local downloads', () => {
   const DOWNLOAD_JOB: LocalRuntimeJob = {
     job_id: 'dl1',
     kind: 'model-download',
-    target: 'Qwen3.8 Flash Next (UD-Q4_K_XL)',
-    model_id: 'qwen3.8-flash-next',
+    target: 'Vendorag3.8 Flash Next (UD-Q4_K_XL)',
+    model_id: 'vendorag3.8-flash-next',
     status: 'running',
     phase: 'downloading',
     detail: '',
@@ -812,9 +812,9 @@ describe('in-flight local downloads', () => {
     // No llamacpp provider in the catalog (first-ever download).
     queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [DOWNLOAD_JOB])
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
-    const row = screen.getByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')
+    const row = screen.getByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')
 
     expect(row).toBeTruthy()
     expect(screen.getByText('41%')).toBeTruthy()
@@ -824,15 +824,15 @@ describe('in-flight local downloads', () => {
   it('shows the download inside the Local provider group when it exists', async () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
-        { models: ['Qwen3.6-27B-UD-Q4_K_XL'], name: 'Local', slug: 'llamacpp' },
-        { models: ['gemini-3.1-pro'], name: 'Google', slug: 'google' }
+        { models: ['Vendorag3.6-27B-UD-Q4_K_XL'], name: 'Local', slug: 'llamacpp' },
+        { models: ['vendord-3.1-pro'], name: 'Google', slug: 'google' }
       ]
     })
     queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [DOWNLOAD_JOB])
     renderMenu()
 
-    await screen.findByText(/Qwen3\.6 27B/i)
-    expect(screen.getByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
+    await screen.findByText(/Vendorag3\.6 27B/i)
+    expect(screen.getByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
     // One Local heading — the trailing fallback group must not double up.
     expect(screen.getAllByText('Local').length).toBe(1)
   })
@@ -840,13 +840,13 @@ describe('in-flight local downloads', () => {
   it('drops the placeholder row once the download settles', async () => {
     queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [DOWNLOAD_JOB])
     renderMenu()
-    await screen.findByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')
+    await screen.findByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')
 
     queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [
       { ...DOWNLOAD_JOB, status: 'done', phase: 'done' }
     ])
     await waitFor(() => {
-      expect(screen.queryByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
+      expect(screen.queryByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
     })
   })
 
@@ -854,22 +854,22 @@ describe('in-flight local downloads', () => {
     $localModelsEnabled.set(false)
     getGlobalModelOptions.mockResolvedValue({
       providers: [
-        { models: ['Qwen3.6-27B-UD-Q4_K_XL'], name: 'Local', slug: 'llamacpp' },
-        { models: ['gemini-3.1-pro'], name: 'Google', slug: 'google' }
+        { models: ['Vendorag3.6-27B-UD-Q4_K_XL'], name: 'Local', slug: 'llamacpp' },
+        { models: ['vendord-3.1-pro'], name: 'Google', slug: 'google' }
       ]
     })
     queryClient.setQueryData(localModelsKey(localModelsOwner(), 'jobs'), [DOWNLOAD_JOB])
     renderMenu()
 
     // Staged models exist and a download is running — none of it shows.
-    await screen.findByText(/Gemini 3\.1 Pro/i)
-    expect(screen.queryByText(/Qwen3\.6 27B/i)).toBeNull()
-    expect(screen.queryByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
+    await screen.findByText(/Vendord 3\.1 Pro/i)
+    expect(screen.queryByText(/Vendorag3\.6 27B/i)).toBeNull()
+    expect(screen.queryByText('Vendorag3.8 Flash Next (UD-Q4_K_XL)')).toBeNull()
     expect(screen.queryByText('Local')).toBeNull()
   })
 })
 
-// A row shows its model's effort ("Gemini 3.1 Pro  Max"), which reads as a
+// A row shows its model's effort ("Vendord 3.1 Pro  Max"), which reads as a
 // fixed model+effort combo unless the row also advertises that the effort is
 // editable behind it. The caret is that advertisement, and ArrowRight is the
 // way in for anyone not driving the menu with a mouse (#86966).
@@ -877,7 +877,7 @@ describe('the per-row options submenu is discoverable', () => {
   it('marks each model row as opening a submenu', async () => {
     renderMenu()
 
-    const row = await screen.findByText(/Gemini 3\.1 Pro/i)
+    const row = await screen.findByText(/Vendord 3\.1 Pro/i)
     const trigger = row.closest('[data-slot="dropdown-menu-sub-trigger"]')
 
     expect(trigger).not.toBeNull()
@@ -886,7 +886,7 @@ describe('the per-row options submenu is discoverable', () => {
 
   it('opens the highlighted row with ArrowRight, so effort is reachable without a mouse', async () => {
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
 
@@ -900,7 +900,7 @@ describe('the per-row options submenu is discoverable', () => {
 
   it('returns focus to the search field when the keyboard closes the sub again', async () => {
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
 
@@ -920,7 +920,7 @@ describe('the per-row options submenu is discoverable', () => {
   // an interaction already in progress.
   it('leaves focus alone when the pointer takes over from a keyboard-opened sub', async () => {
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
     const input = screen.getByRole('textbox', { name: 'Search models' })
 
@@ -931,7 +931,7 @@ describe('the per-row options submenu is discoverable', () => {
     // The row name no longer carries the variant (`-flash` is its own chip,
     // #118083), so target the truncating name span and walk up to the sub
     // trigger from there.
-    const hovered = screen.getByText('Gemini 2.5').closest('[data-slot="dropdown-menu-sub-trigger"]')
+    const hovered = screen.getByText('Vendord 2.5').closest('[data-slot="dropdown-menu-sub-trigger"]')
 
     fireEvent.pointerMove(hovered as Element, { pointerType: 'mouse' })
     await waitFor(() => expect(hovered?.getAttribute('data-state')).toBe('open'))
@@ -941,11 +941,11 @@ describe('the per-row options submenu is discoverable', () => {
 
   it('leaves ArrowRight to the search field while the caret is inside the query', async () => {
     renderMenu()
-    await screen.findByText(/Gemini 3\.1 Pro/i)
+    await screen.findByText(/Vendord 3\.1 Pro/i)
 
     const input = screen.getByRole('textbox', { name: 'Search models' }) as HTMLInputElement
 
-    fireEvent.change(input, { target: { value: 'gemini' } })
+    fireEvent.change(input, { target: { value: 'vendord' } })
     input.setSelectionRange(0, 0)
 
     fireEvent.keyDown(input, { key: 'ArrowDown' })
@@ -964,11 +964,11 @@ describe('the catalog renders per-model pricing', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5', 'nous/hermes-4'],
+          models: ['vendora/vendorb-sonnet-5', 'nous/hermes-4'],
           name: 'Nous Portal',
           slug: 'nous',
           pricing: {
-            'anthropic/claude-sonnet-5': { input: '$1.60', output: '$8.00', cache: '$0.16', free: false },
+            'vendora/vendorb-sonnet-5': { input: '$1.60', output: '$8.00', cache: '$0.16', free: false },
             'nous/hermes-4': { input: 'free', output: 'free', cache: null, free: true }
           }
         }
@@ -1028,11 +1028,11 @@ describe('the catalog renders per-model pricing', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5'],
+          models: ['vendora/vendorb-sonnet-5'],
           name: 'Nous Portal',
           slug: 'nous',
           pricing: {
-            'anthropic/claude-sonnet-5': {
+            'vendora/vendorb-sonnet-5': {
               input: '$1.60',
               output: '$8.00',
               cache: '$0.16',
@@ -1073,11 +1073,11 @@ describe('the catalog renders per-model pricing', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5'],
+          models: ['vendora/vendorb-sonnet-5'],
           name: 'Nous Portal',
           slug: 'nous',
           pricing: {
-            'anthropic/claude-sonnet-5': {
+            'vendora/vendorb-sonnet-5': {
               input: '$1.60',
               output: '$8.00',
               cache: '$0.16',
@@ -1100,11 +1100,11 @@ describe('the catalog renders per-model pricing', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5', 'anthropic/claude-sonnet-5-fast'],
+          models: ['vendora/vendorb-sonnet-5', 'vendora/vendorb-sonnet-5-fast'],
           name: 'Nous Portal',
           slug: 'nous',
           pricing: {
-            'anthropic/claude-sonnet-5-fast': {
+            'vendora/vendorb-sonnet-5-fast': {
               input: '$0.80',
               output: '$4.00',
               cache: null,
@@ -1124,7 +1124,7 @@ describe('the catalog renders per-model pricing', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5'],
+          models: ['vendora/vendorb-sonnet-5'],
           name: 'Nous Portal',
           slug: 'nous'
         }
@@ -1134,7 +1134,7 @@ describe('the catalog renders per-model pricing', () => {
     renderMenu()
 
     // modelDisplayParts prettifies to the bare family name (vendor lives on
-    // the provider group row), so the row reads "Sonnet 5", not "Claude
+    // the provider group row), so the row reads "Sonnet 5", not "Vendorb
     // Sonnet 5".
     await screen.findByText('Sonnet 5')
     expect(screen.queryByText(/\/Mtok/)).toBeNull()
@@ -1150,11 +1150,11 @@ describe('model rows give the name the free space', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          models: ['anthropic/claude-sonnet-5'],
+          models: ['vendora/vendorb-sonnet-5'],
           name: 'Nous Portal',
           slug: 'nous',
           pricing: {
-            'anthropic/claude-sonnet-5': {
+            'vendora/vendorb-sonnet-5': {
               input: '$1.60',
               output: '$8.00',
               cache: '$0.16',
@@ -1188,7 +1188,7 @@ describe('model rows give the name the free space', () => {
   it('keeps the variant tag snug against the name instead of stranding it at the row edge', async () => {
     renderMenu()
 
-    const row = (await screen.findByText('Gemini 2.5')).closest('[role="menuitem"]')!
+    const row = (await screen.findByText('Vendord 2.5')).closest('[role="menuitem"]')!
     const name = row.querySelector('span.min-w-0.truncate')
     const tag = name?.nextElementSibling as HTMLElement | null
 
@@ -1199,7 +1199,7 @@ describe('model rows give the name the free space', () => {
   it('omits the empty trailing column when a row has no rates, badges, or settings', async () => {
     renderMenu()
 
-    const row = (await screen.findByText('Gemini 2.5')).closest('[role="menuitem"]')!
+    const row = (await screen.findByText('Vendord 2.5')).closest('[role="menuitem"]')!
 
     expect(row.querySelector('.flex-wrap')).toBeNull()
   })
@@ -1211,25 +1211,25 @@ describe('row speed chip gating', () => {
       providers: [
         {
           capabilities: {
-            'claude-opus-4.8': { fast: true, reasoning: true },
-            'claude-sonnet-5': { fast: false, reasoning: true },
-            'claude-sonnet-5-fast': { fast: false, reasoning: true }
+            'vendorb-opus-4.8': { fast: true, reasoning: true },
+            'vendorb-sonnet-5': { fast: false, reasoning: true },
+            'vendorb-sonnet-5-fast': { fast: false, reasoning: true }
           },
-          models: ['claude-opus-4.8', 'claude-sonnet-5', 'claude-sonnet-5-fast'],
-          name: 'Anthropic',
-          slug: 'anthropic'
+          models: ['vendorb-opus-4.8', 'vendorb-sonnet-5', 'vendorb-sonnet-5-fast'],
+          name: 'Vendora',
+          slug: 'vendora'
         }
       ]
     })
 
-    renderMenu({ fast: true, model: 'claude-sonnet-5-fast', provider: 'anthropic', serviceTier: 'ultrafast' })
+    renderMenu({ fast: true, model: 'vendorb-sonnet-5-fast', provider: 'vendora', serviceTier: 'ultrafast' })
 
     const variantRow = (await screen.findByText('Sonnet 5')).closest('[role="menuitem"]')!
     expect(variantRow.textContent).toContain('Fast')
     expect(variantRow.textContent).not.toContain('Ultrafast')
     cleanup()
 
-    renderMenu({ fast: true, model: 'claude-opus-4.8', provider: 'anthropic', serviceTier: 'ultrafast' })
+    renderMenu({ fast: true, model: 'vendorb-opus-4.8', provider: 'vendora', serviceTier: 'ultrafast' })
 
     const paramRow = (await screen.findByText('Opus 4.8')).closest('[role="menuitem"]')!
     expect(paramRow.textContent).not.toContain('Ultrafast')
@@ -1247,8 +1247,8 @@ describe('large-context (-900k) siblings', () => {
       'gpt-6-sol-900k': { context_window: 872_000, fast: true, reasoning: true }
     },
     models: ['gpt-6-sol', 'gpt-6-sol-900k', 'gpt-6-luna-900k'],
-    name: 'OpenAI Codex',
-    slug: 'openai-codex'
+    name: 'Vendorac',
+    slug: 'vendorac'
   }
 
   const openOptions = async () => {
@@ -1268,7 +1268,7 @@ describe('large-context (-900k) siblings', () => {
 
   it('collapses X-900k into X and toggles the session onto the large-context id', async () => {
     getGlobalModelOptions.mockResolvedValue({ providers: [codex] })
-    const select = renderMenu({ model: 'gpt-6-sol', provider: 'openai-codex' })
+    const select = renderMenu({ model: 'gpt-6-sol', provider: 'vendorac' })
 
     const toggle = await openOptions()
 
@@ -1279,12 +1279,12 @@ describe('large-context (-900k) siblings', () => {
 
     fireEvent.click(toggle)
 
-    expect(select).toHaveBeenCalledWith('gpt-6-sol-900k', 'openai-codex')
+    expect(select).toHaveBeenCalledWith('gpt-6-sol-900k', 'vendorac')
   })
 
   it('shows X selected with the toggle on while the session runs X-900k, and toggles back', async () => {
     getGlobalModelOptions.mockResolvedValue({ providers: [codex] })
-    const select = renderMenu({ model: 'gpt-6-sol-900k', provider: 'openai-codex' })
+    const select = renderMenu({ model: 'gpt-6-sol-900k', provider: 'vendorac' })
 
     const toggle = await openOptions()
     const row = rowNames().find(name => /6-sol/i.test(name))
@@ -1294,7 +1294,7 @@ describe('large-context (-900k) siblings', () => {
 
     fireEvent.click(toggle)
 
-    expect(select).toHaveBeenCalledWith('gpt-6-sol', 'openai-codex')
+    expect(select).toHaveBeenCalledWith('gpt-6-sol', 'vendorac')
   })
 
   it("offers the active sibling's own declared effort levels, not the base model's", async () => {
@@ -1307,14 +1307,14 @@ describe('large-context (-900k) siblings', () => {
     }
 
     getGlobalModelOptions.mockResolvedValue({ providers: [declared] })
-    renderMenu({ model: 'gpt-6-sol-900k', provider: 'openai-codex' })
+    renderMenu({ model: 'gpt-6-sol-900k', provider: 'vendorac' })
     await openOptions()
 
     expect(screen.getAllByRole('menuitemradio').map(row => row.textContent)).toEqual(['High'])
   })
 
   it('keeps a family shown when only its -900k row was kept visible before the fold', async () => {
-    setVisibleModels(new Set([modelVisibilityKey('openai-codex', 'gpt-6-sol-900k')]))
+    setVisibleModels(new Set([modelVisibilityKey('vendorac', 'gpt-6-sol-900k')]))
     getGlobalModelOptions.mockResolvedValue({ providers: [codex] })
     renderMenu()
 
@@ -1322,7 +1322,7 @@ describe('large-context (-900k) siblings', () => {
   })
 
   it('folds a favourite saved on the -900k row onto its base row, where its star clears it', async () => {
-    $favoriteModels.set([favoriteModelKey('openai-codex', 'gpt-6-sol-900k')])
+    $favoriteModels.set([favoriteModelKey('vendorac', 'gpt-6-sol-900k')])
     getGlobalModelOptions.mockResolvedValue({ providers: [codex] })
     renderMenu()
 

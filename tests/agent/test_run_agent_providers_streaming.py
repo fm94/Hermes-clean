@@ -1,4 +1,4 @@
-"""Provider routing, Anthropic/Codex fallbacks, and streaming API call tests.
+"""Provider routing, Vendora/Codex fallbacks, and streaming API call tests.
 
 Split out of ``tests/agent/test_run_agent.py``; shares its fixtures.
 """
@@ -53,13 +53,13 @@ class TestGpt5ApiModeRouting:
         assert not agent._is_direct_openai_url()
         assert not AIAgent._provider_model_requires_responses_api(agent.model, provider=agent.provider)
 
-    def test_is_azure_openai_url_detection(self, agent):
-        assert agent._is_azure_openai_url("https://foo.openai.azure.com/openai/v1") is True
-        assert agent._is_azure_openai_url("https://api.openai.com/v1") is False
-        assert agent._is_azure_openai_url("https://openrouter.ai/api/v1") is False
-        # Path-embedded azure string should still detect — we're ~substring matching
-        agent.base_url = "https://my-resource.openai.azure.com/openai/v1"
-        assert agent._is_azure_openai_url() is True
+    def test_is_vendorp_openai_url_detection(self, agent):
+        assert agent._is_vendorp_openai_url("https://foo.openai.vendorp.com/openai/v1") is True
+        assert agent._is_vendorp_openai_url("https://api.openai.com/v1") is False
+        assert agent._is_vendorp_openai_url("https://vendorc.ai/api/v1") is False
+        # Path-embedded vendorp string should still detect — we're ~substring matching
+        agent.base_url = "https://my-resource.openai.vendorp.com/openai/v1"
+        assert agent._is_vendorp_openai_url() is True
 
 
 # ---------------------------------------------------------------------------
@@ -106,20 +106,20 @@ class TestSafeWriter:
 
 
 # ===================================================================
-# Anthropic adapter integration fixes
+# Vendora adapter integration fixes
 # ===================================================================
 
 
-class TestBuildApiKwargsAnthropicMaxTokens:
-    """Bug fix: max_tokens was always None for Anthropic mode, ignoring user config."""
+class TestBuildApiKwargsVendoraMaxTokens:
+    """Bug fix: max_tokens was always None for Vendora mode, ignoring user config."""
 
-    def test_max_tokens_passed_to_anthropic(self, agent):
-        agent.api_mode = "anthropic_messages"
+    def test_max_tokens_passed_to_vendora(self, agent):
+        agent.api_mode = "vendora_messages"
         agent.max_tokens = 4096
         agent.reasoning_config = None
 
-        with patch("agent.anthropic_adapter.build_anthropic_kwargs") as mock_build:
-            mock_build.return_value = {"model": "claude-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
+        with patch("agent.vendora_adapter.build_vendora_kwargs") as mock_build:
+            mock_build.return_value = {"model": "vendorb-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
             agent._build_api_kwargs([{"role": "user", "content": "test"}])
             _, kwargs = mock_build.call_args
             if not kwargs:
@@ -130,9 +130,9 @@ class TestBuildApiKwargsAnthropicMaxTokens:
             assert kwargs.get("max_tokens") == 4096 or mock_build.call_args[1].get("max_tokens") == 4096
 
 
-class TestAnthropicImageFallback:
+class TestVendoraImageFallback:
     def test_build_api_kwargs_converts_multimodal_user_image_to_text(self, agent):
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent.reasoning_config = None
 
         api_messages = [{
@@ -145,9 +145,9 @@ class TestAnthropicImageFallback:
 
         with (
             patch("tools.vision_tools.vision_analyze_tool", new=AsyncMock(return_value=json.dumps({"success": True, "analysis": "A cat sitting on a chair."}))),
-            patch("agent.anthropic_adapter.build_anthropic_kwargs") as mock_build,
+            patch("agent.vendora_adapter.build_vendora_kwargs") as mock_build,
         ):
-            mock_build.return_value = {"model": "claude-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
+            mock_build.return_value = {"model": "vendorb-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
             agent._build_api_kwargs(api_messages)
 
         kwargs = mock_build.call_args.kwargs or dict(zip(
@@ -161,7 +161,7 @@ class TestAnthropicImageFallback:
         assert "https://example.com/cat.png" in transformed[0]["content"]
 
     def test_build_api_kwargs_reuses_cached_image_analysis_for_duplicate_images(self, agent):
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent.reasoning_config = None
         data_url = "data:image/png;base64,QUFBQQ=="
 
@@ -185,54 +185,54 @@ class TestAnthropicImageFallback:
         mock_vision = AsyncMock(return_value=json.dumps({"success": True, "analysis": "A small test image."}))
         with (
             patch("tools.vision_tools.vision_analyze_tool", new=mock_vision),
-            patch("agent.anthropic_adapter.build_anthropic_kwargs") as mock_build,
+            patch("agent.vendora_adapter.build_vendora_kwargs") as mock_build,
         ):
-            mock_build.return_value = {"model": "claude-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
+            mock_build.return_value = {"model": "vendorb-sonnet-4-20250514", "messages": [], "max_tokens": 4096}
             agent._build_api_kwargs(api_messages)
 
         assert mock_vision.await_count == 1
 
 
-class TestFallbackAnthropicProvider:
-    """Bug fix: _try_activate_fallback had no case for anthropic provider."""
+class TestFallbackVendoraProvider:
+    """Bug fix: _try_activate_fallback had no case for vendora provider."""
 
-    def test_fallback_to_anthropic_sets_api_mode(self, agent):
+    def test_fallback_to_vendora_sets_api_mode(self, agent):
         agent._fallback_activated = False
-        agent._fallback_model = {"provider": "anthropic", "model": "claude-sonnet-4-20250514"}
+        agent._fallback_model = {"provider": "vendora", "model": "vendorb-sonnet-4-20250514"}
         agent._fallback_chain = [agent._fallback_model]
         agent._fallback_index = 0
 
         mock_client = MagicMock()
-        mock_client.base_url = "https://api.anthropic.com/v1"
+        mock_client.base_url = "https://api.vendora.com/v1"
         mock_client.api_key = "sk-ant-api03-test"
 
         with (
             patch("agent.auxiliary_client.resolve_provider_client", return_value=(mock_client, None)),
-            patch("agent.anthropic_adapter.build_anthropic_client") as mock_build,
-            patch("agent.anthropic_credentials.resolve_anthropic_token", return_value=None),
+            patch("agent.vendora_adapter.build_vendora_client") as mock_build,
+            patch("agent.vendora_credentials.resolve_vendora_token", return_value=None),
         ):
             mock_build.return_value = MagicMock()
             result = agent._try_activate_fallback()
 
         assert result is True
-        assert agent.api_mode == "anthropic_messages"
-        assert agent._anthropic_client is not None
+        assert agent.api_mode == "vendora_messages"
+        assert agent._vendora_client is not None
         assert agent.client is None
 
-    def test_fallback_to_anthropic_enables_prompt_caching(self, agent):
+    def test_fallback_to_vendora_enables_prompt_caching(self, agent):
         agent._fallback_activated = False
-        agent._fallback_model = {"provider": "anthropic", "model": "claude-sonnet-4-20250514"}
+        agent._fallback_model = {"provider": "vendora", "model": "vendorb-sonnet-4-20250514"}
         agent._fallback_chain = [agent._fallback_model]
         agent._fallback_index = 0
 
         mock_client = MagicMock()
-        mock_client.base_url = "https://api.anthropic.com/v1"
+        mock_client.base_url = "https://api.vendora.com/v1"
         mock_client.api_key = "sk-ant-api03-test"
 
         with (
             patch("agent.auxiliary_client.resolve_provider_client", return_value=(mock_client, None)),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
-            patch("agent.anthropic_credentials.resolve_anthropic_token", return_value=None),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
+            patch("agent.vendora_credentials.resolve_vendora_token", return_value=None),
         ):
             agent._try_activate_fallback()
 
@@ -277,20 +277,20 @@ def test_is_openai_client_closed_handles_method_form():
     assert AIAgent._is_openai_client_closed(closed_client) is True
 
 
-class TestAnthropicBaseUrlPassthrough:
-    """Bug fix: base_url was filtered with 'anthropic in base_url', blocking proxies."""
+class TestVendoraBaseUrlPassthrough:
+    """Bug fix: base_url was filtered with 'vendora in base_url', blocking proxies."""
 
     def test_custom_proxy_base_url_passed_through(self):
         with (
             patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("web_search")),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter.build_anthropic_client") as mock_build,
+            patch("agent.vendora_adapter.build_vendora_client") as mock_build,
         ):
             mock_build.return_value = MagicMock()
             AIAgent(
                 api_key="sk-ant-api03-test1234567890",
                 base_url="https://llm-proxy.company.com/v1",
-                api_mode="anthropic_messages",
+                api_mode="vendora_messages",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -300,101 +300,101 @@ class TestAnthropicBaseUrlPassthrough:
             assert call_args[0][1] == "https://llm-proxy.company.com/v1"
 
 
-class TestAnthropicCredentialRefresh:
-    def test_try_refresh_anthropic_client_credentials_rebuilds_client(self):
+class TestVendoraCredentialRefresh:
+    def test_try_refresh_vendora_client_credentials_rebuilds_client(self):
         with (
             patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("web_search")),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter.build_anthropic_client") as mock_build,
+            patch("agent.vendora_adapter.build_vendora_client") as mock_build,
         ):
             old_client = MagicMock()
             new_client = MagicMock()
             mock_build.side_effect = [old_client, new_client]
             agent = AIAgent(
                 api_key="sk-ant-oat01-stale-token",
-                base_url="https://openrouter.ai/api/v1",
-                api_mode="anthropic_messages",
+                base_url="https://vendorc.ai/api/v1",
+                api_mode="vendora_messages",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
 
-        agent._anthropic_client = old_client
-        agent._anthropic_api_key = "sk-ant-oat01-stale-token"
-        agent._anthropic_base_url = "https://api.anthropic.com"
-        agent.provider = "anthropic"
+        agent._vendora_client = old_client
+        agent._vendora_api_key = "sk-ant-oat01-stale-token"
+        agent._vendora_base_url = "https://api.vendora.com"
+        agent.provider = "vendora"
 
         with (
-            patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="sk-ant-oat01-fresh-token"),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=new_client) as rebuild,
+            patch("agent.vendora_credentials.resolve_vendora_token", return_value="sk-ant-oat01-fresh-token"),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=new_client) as rebuild,
         ):
-            assert agent._try_refresh_anthropic_client_credentials() is True
+            assert agent._try_refresh_vendora_client_credentials() is True
 
         old_client.close.assert_called_once()
         rebuild.assert_called_once_with(
-            "sk-ant-oat01-fresh-token", "https://api.anthropic.com", timeout=None, provider="anthropic",
+            "sk-ant-oat01-fresh-token", "https://api.vendora.com", timeout=None, provider="vendora",
         )
-        assert agent._anthropic_client is new_client
-        assert agent._anthropic_api_key == "sk-ant-oat01-fresh-token"
+        assert agent._vendora_client is new_client
+        assert agent._vendora_api_key == "sk-ant-oat01-fresh-token"
 
 
-    def test_anthropic_messages_create_preflights_refresh(self):
+    def test_vendora_messages_create_preflights_refresh(self):
         with (
             patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("web_search")),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
         ):
             agent = AIAgent(
                 api_key="sk-ant-oat01-current-token",
-                base_url="https://openrouter.ai/api/v1",
-                api_mode="anthropic_messages",
+                base_url="https://vendorc.ai/api/v1",
+                api_mode="vendora_messages",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
 
         response = SimpleNamespace(content=[])
-        agent._anthropic_client = MagicMock()
+        agent._vendora_client = MagicMock()
         stream_cm = MagicMock()
         stream_cm.__enter__.return_value.get_final_message.return_value = response
         stream_cm.__enter__.return_value.__iter__.return_value = iter([SimpleNamespace(type="message_stop")])
-        agent._anthropic_client.messages.stream.return_value = stream_cm
+        agent._vendora_client.messages.stream.return_value = stream_cm
 
-        with patch.object(agent, "_try_refresh_anthropic_client_credentials", return_value=True) as refresh:
-            result = agent._anthropic_messages_create({"model": "claude-sonnet-4-20250514"})
+        with patch.object(agent, "_try_refresh_vendora_client_credentials", return_value=True) as refresh:
+            result = agent._vendora_messages_create({"model": "vendorb-sonnet-4-20250514"})
 
         refresh.assert_called_once_with()
-        agent._anthropic_client.messages.stream.assert_called_once_with(model="claude-sonnet-4-20250514")
-        agent._anthropic_client.messages.create.assert_not_called()
+        agent._vendora_client.messages.stream.assert_called_once_with(model="vendorb-sonnet-4-20250514")
+        agent._vendora_client.messages.create.assert_not_called()
         assert result is response
 
-    def test_anthropic_messages_create_falls_back_when_stream_unavailable(self):
+    def test_vendora_messages_create_falls_back_when_stream_unavailable(self):
         with (
             patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("web_search")),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
-            patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
+            patch("agent.vendora_adapter.build_vendora_client", return_value=MagicMock()),
         ):
             agent = AIAgent(
                 api_key="sk-ant-oat01-current-token",
-                base_url="https://openrouter.ai/api/v1",
-                api_mode="anthropic_messages",
+                base_url="https://vendorc.ai/api/v1",
+                api_mode="vendora_messages",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
             )
 
         response = SimpleNamespace(content=[])
-        agent._anthropic_client = MagicMock()
-        agent._anthropic_client.messages.stream.side_effect = RuntimeError(
+        agent._vendora_client = MagicMock()
+        agent._vendora_client.messages.stream.side_effect = RuntimeError(
             "stream is not supported by this provider"
         )
-        agent._anthropic_client.messages.create.return_value = response
+        agent._vendora_client.messages.create.return_value = response
 
-        with patch.object(agent, "_try_refresh_anthropic_client_credentials", return_value=False):
-            result = agent._anthropic_messages_create({"model": "claude-sonnet-4-20250514"})
+        with patch.object(agent, "_try_refresh_vendora_client_credentials", return_value=False):
+            result = agent._vendora_messages_create({"model": "vendorb-sonnet-4-20250514"})
 
-        agent._anthropic_client.messages.stream.assert_called_once_with(model="claude-sonnet-4-20250514")
-        agent._anthropic_client.messages.create.assert_called_once_with(model="claude-sonnet-4-20250514")
+        agent._vendora_client.messages.stream.assert_called_once_with(model="vendorb-sonnet-4-20250514")
+        agent._vendora_client.messages.create.assert_called_once_with(model="vendorb-sonnet-4-20250514")
         assert result is response
 
 
@@ -519,7 +519,7 @@ class TestStreamingApiCall:
         agent.stream_delta_callback.assert_not_called()
 
     def test_choiceless_error_chunk_raises_provider_stream_error(self, agent):
-        """DeepInfra-style in-stream error: choices=None + error_type/error_message.
+        """Vendorl-style in-stream error: choices=None + error_type/error_message.
 
         Regression for #65631: the choiceless-chunk skip silently dropped
         error-bearing chunks, the stream ended empty, and the caller got a
@@ -750,7 +750,7 @@ class TestStreamingApiCall:
     def test_tool_call_accumulation(self, agent):
         # Per OpenAI streaming spec, function names are delivered atomically
         # in the first chunk; only `arguments` is fragmented across chunks.
-        # The accumulator uses assignment for names (immune to MiniMax/NIM
+        # The accumulator uses assignment for names (immune to Vendorak/NIM
         # resends of the full name) and `+=` for arguments.
         chunks = [
             _make_chunk(tool_calls=[_make_tc_delta(0, "call_1", "web_search", '{"q":')]),
@@ -844,8 +844,8 @@ class TestStreamingApiCall:
             args = resp.choices[0].message.tool_calls[0].function.arguments
             assert json.loads(args) == {"command": "make deploy", "timeout": 6}
 
-    def test_ollama_reused_index_separate_tool_calls(self, agent):
-        """Ollama sends every tool call at index 0 with different ids.
+    def test_vendorx_reused_index_separate_tool_calls(self, agent):
+        """Vendorx sends every tool call at index 0 with different ids.
 
         Without the fix, names and arguments get concatenated into one slot.
         """
@@ -868,8 +868,8 @@ class TestStreamingApiCall:
         assert tc[1].function.arguments == '{"path":"x.py"}'
         assert tc[1].id == "call_b"
 
-    def test_ollama_reused_index_streamed_args(self, agent):
-        """Ollama with streamed arguments across multiple chunks at same index."""
+    def test_vendorx_reused_index_streamed_args(self, agent):
+        """Vendorx with streamed arguments across multiple chunks at same index."""
         chunks = [
             _make_chunk(tool_calls=[_make_tc_delta(0, "call_a", "search", '{"q":')]),
             _make_chunk(tool_calls=[_make_tc_delta(0, None, None, '"hello"}')]),
@@ -978,18 +978,18 @@ class TestStreamingApiCall:
 
 
 # ===================================================================
-# Anthropic interrupt handler in _interruptible_api_call
+# Vendora interrupt handler in _interruptible_api_call
 # ===================================================================
 
 
-class TestAnthropicInterruptHandler:
-    """_interruptible_api_call must handle Anthropic mode when interrupted."""
+class TestVendoraInterruptHandler:
+    """_interruptible_api_call must handle Vendora mode when interrupted."""
 
 
-    def test_interruptible_anthropic_interrupt_never_closes_shared_client(self, agent):
-        """#67142: a non-streaming Anthropic interrupt must abort the
+    def test_interruptible_vendora_interrupt_never_closes_shared_client(self, agent):
+        """#67142: a non-streaming Vendora interrupt must abort the
         request-local client from the poll thread, never close/rebuild the
-        shared _anthropic_client (which raced a live SSL BIO and corrupted an
+        shared _vendora_client (which raced a live SSL BIO and corrupted an
         unrelated SQLite DB via TLS-FD recycling).
 
         Replaces the former source-reading assertion (which asserted the old,
@@ -997,17 +997,17 @@ class TestAnthropicInterruptHandler:
         """
         from agent.chat_completion_helpers import interruptible_api_call
 
-        agent.api_mode = "anthropic_messages"
+        agent.api_mode = "vendora_messages"
         agent._interrupt_requested = False
-        agent._anthropic_client = MagicMock()
-        agent._rebuild_anthropic_client = MagicMock()
+        agent._vendora_client = MagicMock()
+        agent._rebuild_vendora_client = MagicMock()
         request_client = MagicMock()
-        agent._create_request_anthropic_client = MagicMock(return_value=request_client)
+        agent._create_request_vendora_client = MagicMock(return_value=request_client)
         aborted = threading.Event()
-        agent._abort_request_anthropic_client = MagicMock(
+        agent._abort_request_vendora_client = MagicMock(
             side_effect=lambda *_a, **_k: aborted.set()
         )
-        agent._close_request_anthropic_client = MagicMock()
+        agent._close_request_vendora_client = MagicMock()
 
         def _create(_api_kwargs, *, client):
             assert client is request_client
@@ -1015,7 +1015,7 @@ class TestAnthropicInterruptHandler:
             aborted.wait(timeout=2.0)
             raise RuntimeError("forced close would have happened")
 
-        agent._anthropic_messages_create = MagicMock(side_effect=_create)
+        agent._vendora_messages_create = MagicMock(side_effect=_create)
 
         t0 = time.time()
         with pytest.raises(InterruptedError):
@@ -1024,10 +1024,10 @@ class TestAnthropicInterruptHandler:
 
         assert elapsed < 3.0, f"interrupt took {elapsed:.1f}s — should be near-instant"
         # The shared client is never closed/rebuilt from the poll thread.
-        agent._anthropic_client.close.assert_not_called()
-        agent._rebuild_anthropic_client.assert_not_called()
+        agent._vendora_client.close.assert_not_called()
+        agent._rebuild_vendora_client.assert_not_called()
         # The poll (stranger) thread aborts the request-local client's socket.
-        agent._abort_request_anthropic_client.assert_called_once_with(
+        agent._abort_request_vendora_client.assert_called_once_with(
             request_client, reason="interrupt_abort"
         )
 
@@ -1142,11 +1142,11 @@ class TestReasoningReplayForStrictProviders:
         agent.compression_enabled = False
         agent.save_trajectories = False
 
-    def test_kimi_tool_replay_includes_space_reasoning_content(self, agent):
+    def test_vendoraf_tool_replay_includes_space_reasoning_content(self, agent):
         self._setup_agent(agent)
-        agent.base_url = "https://api.kimi.com/coding/v1"
+        agent.base_url = "https://api.vendoraf.com/coding/v1"
         agent._base_url_lower = agent.base_url.lower()
-        agent.provider = "kimi-coding"
+        agent.provider = "vendoraf-coding"
 
         prior_assistant = {
             "role": "assistant",
@@ -1187,9 +1187,9 @@ class TestReasoningReplayForStrictProviders:
         # field) only matters on a provider that echoes reasoning_content
         # back — strict providers strip the field entirely. Pin a
         # reasoning provider so the precedence is observable.
-        agent.base_url = "https://api.kimi.com/coding/v1"
+        agent.base_url = "https://api.vendoraf.com/coding/v1"
         agent._base_url_lower = agent.base_url.lower()
-        agent.provider = "kimi-coding"
+        agent.provider = "vendoraf-coding"
         prior_assistant = {
             "role": "assistant",
             "content": "",
@@ -1290,95 +1290,95 @@ class TestNormalizeCodexDictArguments:
 
 
 class TestOAuthFlagAfterCredentialRefresh:
-    """_is_anthropic_oauth must update when token type changes during refresh."""
+    """_is_vendora_oauth must update when token type changes during refresh."""
 
     def test_oauth_flag_updates_api_key_to_oauth(self, agent):
         """Refreshing from API key to OAuth token must set flag to True."""
-        agent.api_mode = "anthropic_messages"
-        agent.provider = "anthropic"
-        agent._anthropic_api_key = "sk-ant-api-old"
-        agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = False
+        agent.api_mode = "vendora_messages"
+        agent.provider = "vendora"
+        agent._vendora_api_key = "sk-ant-api-old"
+        agent._vendora_client = MagicMock()
+        agent._is_vendora_oauth = False
 
         with (
-            patch("agent.anthropic_credentials.resolve_anthropic_token",
+            patch("agent.vendora_credentials.resolve_vendora_token",
                   return_value="sk-ant-setup-oauth-token"),
-            patch("agent.anthropic_adapter.build_anthropic_client",
+            patch("agent.vendora_adapter.build_vendora_client",
                   return_value=MagicMock()),
         ):
-            result = agent._try_refresh_anthropic_client_credentials()
+            result = agent._try_refresh_vendora_client_credentials()
 
         assert result is True
-        assert agent._is_anthropic_oauth is True
+        assert agent._is_vendora_oauth is True
 
     def test_oauth_flag_updates_oauth_to_api_key(self, agent):
         """Refreshing from OAuth to API key must set flag to False."""
-        agent.api_mode = "anthropic_messages"
-        agent.provider = "anthropic"
-        agent._anthropic_api_key = "sk-ant-setup-old"
-        agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = True
+        agent.api_mode = "vendora_messages"
+        agent.provider = "vendora"
+        agent._vendora_api_key = "sk-ant-setup-old"
+        agent._vendora_client = MagicMock()
+        agent._is_vendora_oauth = True
 
         with (
-            patch("agent.anthropic_credentials.resolve_anthropic_token",
+            patch("agent.vendora_credentials.resolve_vendora_token",
                   return_value="sk-ant-api03-new-key"),
-            patch("agent.anthropic_adapter.build_anthropic_client",
+            patch("agent.vendora_adapter.build_vendora_client",
                   return_value=MagicMock()),
         ):
-            result = agent._try_refresh_anthropic_client_credentials()
+            result = agent._try_refresh_vendora_client_credentials()
 
         assert result is True
-        assert agent._is_anthropic_oauth is False
+        assert agent._is_vendora_oauth is False
 
 
 class TestFallbackSetsOAuthFlag:
-    """_try_activate_fallback must set _is_anthropic_oauth for Anthropic fallbacks."""
+    """_try_activate_fallback must set _is_vendora_oauth for Vendora fallbacks."""
 
-    def test_fallback_to_anthropic_oauth_sets_flag(self, agent):
+    def test_fallback_to_vendora_oauth_sets_flag(self, agent):
         agent._fallback_activated = False
-        agent._fallback_model = {"provider": "anthropic", "model": "claude-sonnet-4-6"}
+        agent._fallback_model = {"provider": "vendora", "model": "vendorb-sonnet-4-6"}
         agent._fallback_chain = [agent._fallback_model]
         agent._fallback_index = 0
 
         mock_client = MagicMock()
-        mock_client.base_url = "https://api.anthropic.com/v1"
+        mock_client.base_url = "https://api.vendora.com/v1"
         mock_client.api_key = "sk-ant-setup-oauth-token"
 
         with (
             patch("agent.auxiliary_client.resolve_provider_client",
                   return_value=(mock_client, None)),
-            patch("agent.anthropic_adapter.build_anthropic_client",
+            patch("agent.vendora_adapter.build_vendora_client",
                   return_value=MagicMock()),
-            patch("agent.anthropic_credentials.resolve_anthropic_token",
+            patch("agent.vendora_credentials.resolve_vendora_token",
                   return_value=None),
         ):
             result = agent._try_activate_fallback()
 
         assert result is True
-        assert agent._is_anthropic_oauth is True
+        assert agent._is_vendora_oauth is True
 
-    def test_fallback_to_anthropic_api_key_clears_flag(self, agent):
+    def test_fallback_to_vendora_api_key_clears_flag(self, agent):
         agent._fallback_activated = False
-        agent._fallback_model = {"provider": "anthropic", "model": "claude-sonnet-4-6"}
+        agent._fallback_model = {"provider": "vendora", "model": "vendorb-sonnet-4-6"}
         agent._fallback_chain = [agent._fallback_model]
         agent._fallback_index = 0
 
         mock_client = MagicMock()
-        mock_client.base_url = "https://api.anthropic.com/v1"
+        mock_client.base_url = "https://api.vendora.com/v1"
         mock_client.api_key = "sk-ant-api03-regular-key"
 
         with (
             patch("agent.auxiliary_client.resolve_provider_client",
                   return_value=(mock_client, None)),
-            patch("agent.anthropic_adapter.build_anthropic_client",
+            patch("agent.vendora_adapter.build_vendora_client",
                   return_value=MagicMock()),
-            patch("agent.anthropic_credentials.resolve_anthropic_token",
+            patch("agent.vendora_credentials.resolve_vendora_token",
                   return_value=None),
         ):
             result = agent._try_activate_fallback()
 
         assert result is True
-        assert agent._is_anthropic_oauth is False
+        assert agent._is_vendora_oauth is False
 
 
 class TestMemoryContextSanitization:

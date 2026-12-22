@@ -351,7 +351,7 @@ export const deOverrides = {
     scanHelp:
       'Überprüfen Sie Ihre Backend-Verbindung und versuchen Sie es dann erneut. Ältere Backends benötigen eventuell ein Update.',
     empty: 'Keine Konversationen gefunden',
-    emptyHelp: 'Claude Code- und Codex-Sessions auf diesem Backend werden hier angezeigt.',
+    emptyHelp: 'Vendorb Code- und Codex-Sessions auf diesem Backend werden hier angezeigt.',
     noMatches: 'Keine passenden Konversationen',
     searchHelp: 'Versuchen Sie es mit einem anderen Titel oder Ordner, oder laden Sie weitere Sessions.',
     skipped: 'Einige Protokolle waren leer, nicht lesbar oder zu groß für die Vorschau.',
@@ -482,9 +482,9 @@ export const deOverrides = {
       message: (count: number) => `Hermes hat ${count} ${count === 1 ? 'Problem' : 'Probleme'} in config.yaml gefunden. Diese Einstellungen werden bis zur Korrektur eventuell ignoriert.`
     },
     errors: {
-      elevenLabsNeedsKey: 'ElevenLabs-STT braucht ELEVENLABS_API_KEY.',
+      vendorzNeedsKey: 'Vendorz-STT braucht VENDORZ_API_KEY.',
       noSttProvider: 'Für diesen Agenten ist kein Speech-to-Text-Anbieter bereit. Wählen Sie einen unter Einstellungen → Stimme.',
-      elevenLabsRejectedKey: 'ElevenLabs hat den API-Key abgelehnt (401).',
+      vendorzRejectedKey: 'Vendorz hat den API-Key abgelehnt (401).',
       diskFull: 'Festplatte voll – geben Sie Speicherplatz frei und versuchen Sie es dann erneut.',
       storageFailure:
         'Hermes konnte nicht in seinen Datenordner speichern. Öffnen Sie die Wartung, um das Problem zu prüfen und zu beheben.',
@@ -1278,8 +1278,8 @@ export const deOverrides = {
       'voice.clientDirect': 'Sprachanbieter direkt aufrufen',
       'stt.streaming': 'Live-Transkription',
       'stt.openai.streamingModel': 'OpenAI-Modell für Live-Transkription',
-      'stt.xai.model': 'xAI-STT-Modell',
-      'stt.deepinfra.model': 'DeepInfra-STT-Modell',
+      'stt.vendorf.model': 'vendorf-STT-Modell',
+      'stt.vendorl.model': 'Vendorl-STT-Modell',
       model: 'Standardmodell',
       modelContextLength: 'Kontextfenster',
       fallbackProviders: 'Fallback-Modelle',
@@ -1350,22 +1350,22 @@ export const deOverrides = {
           instructions: 'GPT-Live-Persona'
         },
         greeting: 'Beim Verbinden begrüßen',
-        grokLive: {
-          model: 'Grok Voice-Modell',
-          voice: 'Grok Voice-Stimme',
-          instructions: 'Grok Voice-Persona'
+        vendoreLive: {
+          model: 'Vendore Voice-Modell',
+          voice: 'Vendore Voice-Stimme',
+          instructions: 'Vendore Voice-Persona'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs Realtime-Modell',
-          voice: 'ElevenLabs Realtime-Stimme',
-          instructions: 'ElevenLabs Realtime-Persona'
+        vendorzLive: {
+          model: 'Vendorz Realtime-Modell',
+          voice: 'Vendorz Realtime-Stimme',
+          instructions: 'Vendorz Realtime-Persona'
         },
-        geminiLive: {
-          model: 'Gemini-Live-Modell',
-          voice: 'Gemini-Live-Stimme',
-          instructions: 'Gemini-Live-Persona',
-          googleSearch: 'Gemini-Live Google-Suche',
-          turnDetection: 'Gemini-Live Sprecherkennung'
+        vendordLive: {
+          model: 'Vendord-Live-Modell',
+          voice: 'Vendord-Live-Stimme',
+          instructions: 'Vendord-Live-Persona',
+          googleSearch: 'Vendord-Live Google-Suche',
+          turnDetection: 'Vendord-Live Sprecherkennung'
         }
       },
       stt: {
@@ -1380,15 +1380,15 @@ export const deOverrides = {
         openai: {
           model: 'OpenAI-STT-Modell'
         },
-        groq: {
-          model: 'Groq-STT-Modell'
+        vendorh: {
+          model: 'Vendorh-STT-Modell'
         },
-        mistral: {
-          model: 'Mistral-STT-Modell'
+        vendorg: {
+          model: 'Vendorg-STT-Modell'
         },
-        elevenlabs: {
-          modelId: 'ElevenLabs-STT-Modell',
-          languageCode: 'ElevenLabs-Sprache',
+        vendorz: {
+          modelId: 'Vendorz-STT-Modell',
+          languageCode: 'Vendorz-Sprache',
           tagAudioEvents: 'Audio-Ereignisse markieren',
           diarize: 'Sprecher-Diarisierung'
         }
@@ -1402,30 +1402,30 @@ export const deOverrides = {
           model: 'OpenAI-TTS-Modell',
           voice: 'OpenAI-Stimme'
         },
-        elevenlabs: {
-          voiceId: 'ElevenLabs-Stimme',
-          modelId: 'ElevenLabs-Modell'
+        vendorz: {
+          voiceId: 'Vendorz-Stimme',
+          modelId: 'Vendorz-Modell'
         },
-        xai: {
-          voiceId: 'xAI (Grok) Stimme',
-          language: 'xAI-Sprache',
-          speed: 'xAI-Wiedergabegeschwindigkeit',
-          autoSpeechTags: 'xAI automatische Sprach-Tags',
-          optimizeStreamingLatency: 'xAI Streaming-Latenz-Optimierung',
-          sampleRate: 'xAI-Abtastrate',
-          bitRate: 'xAI-Bitrate'
+        vendorf: {
+          voiceId: 'vendorf (Vendore) Stimme',
+          language: 'vendorf-Sprache',
+          speed: 'vendorf-Wiedergabegeschwindigkeit',
+          autoSpeechTags: 'vendorf automatische Sprach-Tags',
+          optimizeStreamingLatency: 'vendorf Streaming-Latenz-Optimierung',
+          sampleRate: 'vendorf-Abtastrate',
+          bitRate: 'vendorf-Bitrate'
         },
-        minimax: {
-          model: 'MiniMax-TTS-Modell',
-          voiceId: 'MiniMax-Stimme'
+        vendorak: {
+          model: 'Vendorak-TTS-Modell',
+          voiceId: 'Vendorak-Stimme'
         },
-        mistral: {
-          model: 'Mistral-TTS-Modell',
-          voiceId: 'Mistral-Stimme'
+        vendorg: {
+          model: 'Vendorg-TTS-Modell',
+          voiceId: 'Vendorg-Stimme'
         },
-        gemini: {
-          model: 'Gemini-TTS-Modell',
-          voice: 'Gemini-Stimme'
+        vendord: {
+          model: 'Vendord-TTS-Modell',
+          voice: 'Vendord-Stimme'
         },
         neutts: {
           model: 'NeuTTS-Modell',
@@ -1438,9 +1438,9 @@ export const deOverrides = {
         piper: {
           voice: 'Piper-Stimme'
         },
-        deepinfra: {
-          model: 'DeepInfra-TTS-Modell',
-          voice: 'DeepInfra-Stimme'
+        vendorl: {
+          model: 'Vendorl-TTS-Modell',
+          voice: 'Vendorl-Stimme'
         }
       },
       memory: {
@@ -1481,7 +1481,7 @@ export const deOverrides = {
       'voice.clientDirect':
         'Ist die App mit einem entfernten Rechner verbunden, ruft sie die Sprache-zu-Text- und Text-zu-Sprache-Anbieter selbst mit dessen Einstellungen und Schlüssel auf, statt das Audio über den Rechner zu leiten. Aus: Alles Audio läuft über den Rechner.',
       'stt.streaming':
-        'Zeigt Text, während du sprichst (OpenAI, xAI, ElevenLabs). Bei einem Fehler wird die Aufnahme verwendet.',
+        'Zeigt Text, während du sprichst (OpenAI, vendorf, Vendorz). Bei einem Fehler wird die Aufnahme verwendet.',
       model: 'Wird für neue Chats verwendet, sofern Sie im Composer kein anderes Modell wählen.',
       modelContextLength: 'Auf 0 lassen, um das erkannte Kontextfenster des gewählten Modells zu verwenden.',
       fallbackProviders: 'Backup-Anbieter:Modell-Einträge, die versucht werden, wenn das Standardmodell fehlschlägt.',
@@ -1557,28 +1557,28 @@ export const deOverrides = {
             'Zusätzliche Sätze für die Live-Sprachpersona (Ton, Tempo, Sprache). Hermes behält seinen eigenen System-Prompt.'
         },
         greeting: 'Die Live-Stimme sagt ein kurzes Hallo („Hey, was kann ich tun?“), sobald ein Anruf verbunden ist.',
-        grokLive: {
-          model: 'xAI-Echtzeit-Sprachmodell für Vollduplex-Sprachchat.',
-          voice: 'Stimme für den Grok Voice-Modus.',
-          instructions: 'Zusätzliche Sätze für die Grok Voice-Persona (Ton, Tempo, Sprache). Hermes behält seinen eigenen Systemprompt.'
+        vendoreLive: {
+          model: 'vendorf-Echtzeit-Sprachmodell für Vollduplex-Sprachchat.',
+          voice: 'Stimme für den Vendore Voice-Modus.',
+          instructions: 'Zusätzliche Sätze für die Vendore Voice-Persona (Ton, Tempo, Sprache). Hermes behält seinen eigenen Systemprompt.'
         },
-        elevenlabsLive: {
-          model: 'ElevenLabs-Realtime-Modell: Mini ist am schnellsten und günstigsten, Max denkt vor der Antwort nach.',
-          voice: 'Stimme für den ElevenLabs-Realtime-Modus (ein ElevenLabs-Realtime-Stimmenname).',
-          instructions: 'Zusätzliche Sätze für die ElevenLabs-Persona (Ton, Tempo, Sprache). Hermes behält seinen eigenen Systemprompt.'
+        vendorzLive: {
+          model: 'Vendorz-Realtime-Modell: Mini ist am schnellsten und günstigsten, Max denkt vor der Antwort nach.',
+          voice: 'Stimme für den Vendorz-Realtime-Modus (ein Vendorz-Realtime-Stimmenname).',
+          instructions: 'Zusätzliche Sätze für die Vendorz-Persona (Ton, Tempo, Sprache). Hermes behält seinen eigenen Systemprompt.'
         },
-        geminiLive: {
-          model: 'Natives Gemini-Live-Audiomodell für den Vollduplex-Sprachchat.',
-          voice: 'Stimme für den Gemini-Live-Modus.',
+        vendordLive: {
+          model: 'Natives Vendord-Live-Audiomodell für den Vollduplex-Sprachchat.',
+          voice: 'Stimme für den Vendord-Live-Modus.',
           instructions:
-            'Zusätzliche Sätze für die Gemini-Live-Sprachpersona (Ton, Tempo, Sprache). Hermes behält seinen eigenen System-Prompt.',
-          googleSearch: 'Erlaubt Gemini Live, schnelle gesprochene Antworten mit der Google-Suche zu fundieren.',
-          turnDetection: 'Empfindlichkeit der Sprachaktivitätserkennung für Gemini-Live-Beiträge.'
+            'Zusätzliche Sätze für die Vendord-Live-Sprachpersona (Ton, Tempo, Sprache). Hermes behält seinen eigenen System-Prompt.',
+          googleSearch: 'Erlaubt Vendord Live, schnelle gesprochene Antworten mit der Google-Suche zu fundieren.',
+          turnDetection: 'Empfindlichkeit der Sprachaktivitätserkennung für Vendord-Live-Beiträge.'
         }
       },
       tts: {
-        xai: {
-          voiceId: 'xAI-Stimm-ID (z. B. eve) oder eine benutzerdefinierte Stimm-ID.',
+        vendorf: {
+          voiceId: 'vendorf-Stimm-ID (z. B. eve) oder eine benutzerdefinierte Stimm-ID.',
           language: 'Sprachcode (z. B. en, pt-BR) oder „auto“ für automatische Erkennung.',
           speed: 'Wiedergabegeschwindigkeit. 0,7 = langsamer, 1,0 = normal, 1,5 = schneller.',
           autoSpeechTags:
@@ -1595,8 +1595,8 @@ export const deOverrides = {
         language: 'Die Sprache, die Sie sprechen; wird jedem Transkriptionsanbieter als Hinweis gesendet (en, es, …). Leer lassen für automatische Erkennung.',
         enabled: 'Lokale oder anbieterbasierte Sprachtranskription aktivieren.',
         echoTranscripts: 'Das rohe 🎙️-Transkript von Sprachnachrichten zurück in den Chat posten.',
-        elevenlabs: {
-          languageCode: 'Optionaler ISO-639-3-Sprachcode. Leer lässt ElevenLabs automatisch erkennen.'
+        vendorz: {
+          languageCode: 'Optionaler ISO-639-3-Sprachcode. Leer lässt Vendorz automatisch erkennen.'
         }
       },
       updates: {
@@ -2465,7 +2465,7 @@ export const deOverrides = {
       localEndpoint: {
         title: 'Lokaler / eigener Endpoint',
         description:
-          'Verbinden Sie Hermes mit einem beliebigen OpenAI-kompatiblen Endpunkt (Zyphra, vLLM, llama.cpp, Ollama usw.).'
+          'Verbinden Sie Hermes mit einem beliebigen OpenAI-kompatiblen Endpunkt (Zyphra, vLLM, llama.cpp, Vendorx usw.).'
       },
       loading: 'Provider werden geladen…'
     },
@@ -3421,11 +3421,11 @@ export const deOverrides = {
       QQ_ALLOW_ALL_USERS: {
         label: 'Alle QQ-Benutzer zulassen'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         label: 'QQ-Home-Kanal',
         help: 'Standard-Kanal oder -Gruppe für die Cron-Zustellung.'
       },
-      QQBOT_HOME_CHANNEL_NAME: {
+      VENDORBB_HOME_CHANNEL_NAME: {
         label: 'Name des QQ-Home-Kanals'
       },
       SLACK_BOT_TOKEN: {
@@ -4169,9 +4169,9 @@ export const deOverrides = {
     voiceEngineChained: 'Sprache-zu-Text + Hermes-Stimme',
     voiceEngineLive: 'GPT-Live (Vollduplex, delegiert an Hermes)',
     voiceEngineLiveNeedsKey: 'GPT-Live: bei Nous oder ChatGPT anmelden oder einen OpenAI-API-Schlüssel hinzufügen',
-    voiceEngineGeminiLive: 'Gemini Live (Vollduplex, delegiert an Hermes)',
-    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: einen Gemini-API-Schlüssel hinzufügen',
-    voiceEngineNotInNous: 'GPT-Live läuft über dein Nous-Konto (bezahlter Zugang), deine ChatGPT-Anmeldung oder einen OpenAI-Schlüssel; die anderen Live-Stimmen laufen über dein eigenes xAI-, Google- oder ElevenLabs-Konto. Spracherkennung + Hermes-Stimme funktioniert mit Nous.',
+    voiceEngineVendordLive: 'Vendord Live (Vollduplex, delegiert an Hermes)',
+    voiceEngineVendordLiveNeedsKey: 'Vendord Live: einen Vendord-API-Schlüssel hinzufügen',
+    voiceEngineNotInNous: 'GPT-Live läuft über dein Nous-Konto (bezahlter Zugang), deine ChatGPT-Anmeldung oder einen OpenAI-Schlüssel; die anderen Live-Stimmen laufen über dein eigenes vendorf-, Google- oder Vendorz-Konto. Spracherkennung + Hermes-Stimme funktioniert mit Nous.',
     voiceAccessDescription: 'Live-Stimmen laufen über deine Abo-Anmeldung, deinen eigenen API-Schlüssel oder (GPT-Live) dein Nous-Konto. Unter Auto kommt zuerst deine eigene Anmeldung, dann dein API-Schlüssel, dann das Nous-Guthaben – jeweils, wenn das vorherige den Anruf nicht übernehmen kann.',
     voiceAccessUse: engine => `${engine} läuft über`,
     voiceAccessAuto: 'Erst Abo, dann API-Schlüssel',
@@ -4201,15 +4201,15 @@ export const deOverrides = {
     voiceEngineChangeFailed: 'Sprachchat-Engine konnte nicht geändert werden',
     voiceEngineChainedShort: 'Sprache-zu-Text',
     voiceEngineLiveShort: 'GPT-Live',
-    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineVendordLiveShort: 'Vendord Live',
     voiceEngineAuto: 'Automatisch (beste Live-Stimme mit Schlüssel)',
     voiceEngineAutoPicked: name => `Automatisch — ${name}`,
-    voiceEngineGrokLive: 'Grok Voice (Vollduplex, delegiert an Hermes)',
-    voiceEngineGrokLiveNeedsKey: 'Grok Voice: anmelden oder einen xAI-API-Schlüssel hinzufügen',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (Vollduplex, delegiert an Hermes)',
-    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: einen ElevenLabs-API-Schlüssel hinzufügen',
-    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
-    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineVendoreLive: 'Vendore Voice (Vollduplex, delegiert an Hermes)',
+    voiceEngineVendoreLiveNeedsKey: 'Vendore Voice: anmelden oder einen vendorf-API-Schlüssel hinzufügen',
+    voiceEngineVendorzLive: 'Vendorz Realtime (Vollduplex, delegiert an Hermes)',
+    voiceEngineVendorzLiveNeedsKey: 'Vendorz Realtime: einen Vendorz-API-Schlüssel hinzufügen',
+    voiceEngineVendorzLiveShort: 'Vendorz',
+    voiceEngineVendoreLiveShort: 'Vendore Voice',
     voiceEngineSignIn: account => `Mit ${account} anmelden`,
     voiceDictation: 'Sprachdiktat',
     speakReplies: 'Antworten vorlesen',

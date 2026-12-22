@@ -43,7 +43,7 @@ const belowCorrection = (reply: VoiceReply): VoiceReply => ({ ...reply, correcti
 const transport = vi.hoisted(() => ({
   context: [] as { endMs: number; speaker: 'assistant' | 'user'; startMs: number; text: string }[],
   failure: null as unknown,
-  geminiHandlers: [] as VoiceLiveHandlers[],
+  vendordHandlers: [] as VoiceLiveHandlers[],
   handlers: [] as VoiceLiveHandlers[],
   socketHandlers: [] as VoiceLiveHandlers[],
   /** The Realtime socket transport has every word the user said (`userWordsSettled`). */
@@ -90,8 +90,8 @@ vi.mock('@/lib/voice-live', async importOriginal => {
   }
 })
 
-vi.mock('@/lib/gemini-live', () => ({
-  GeminiLiveSession: class {
+vi.mock('@/lib/vendord-live', () => ({
+  VendordLiveSession: class {
     activeDelegationId: null | string = null
     close = vi.fn()
     connected = true
@@ -105,7 +105,7 @@ vi.mock('@/lib/gemini-live', () => ({
     contextWindow = () => transport.context
 
     constructor(handlers: VoiceLiveHandlers) {
-      transport.geminiHandlers.push(handlers)
+      transport.vendordHandlers.push(handlers)
       transport.sessions.push(this)
     }
 
@@ -182,7 +182,7 @@ function resetToasts() {
   clearNotifications()
   transport.failure = null
   transport.handlers.length = 0
-  transport.geminiHandlers.length = 0
+  transport.vendordHandlers.length = 0
   transport.socketHandlers.length = 0
   transport.context = []
 }
@@ -321,7 +321,7 @@ describe('GPT-Live delegation → Hermes turn', () => {
 
 describe.each([
   ['gpt-live', () => transport.handlers],
-  ['gemini-live', () => transport.geminiHandlers]
+  ['vendord-live', () => transport.vendordHandlers]
 ] as const)('%s spoken stop phrase', (mode, registered) => {
   beforeEach(resetToasts)
   afterEach(() => {
@@ -418,11 +418,11 @@ describe.each([
   })
 })
 
-describe('Gemini Live mode in useVoiceLiveConversation', () => {
+describe('Vendord Live mode in useVoiceLiveConversation', () => {
   beforeEach(resetToasts)
   afterEach(cleanup)
 
-  it('instantiates GeminiLiveSession, submits explicit request with voiceContext, and handles cancel', async () => {
+  it('instantiates VendordLiveSession, submits explicit request with voiceContext, and handles cancel', async () => {
     const onSubmit = vi.fn()
     const onInterrupt = vi.fn()
     const hook = renderHook(() =>
@@ -430,7 +430,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
         busy: false,
         consumePendingResponse: vi.fn(),
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onInterrupt,
         onSubmit,
         pendingResponse: () => null,
@@ -442,10 +442,10 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
       await hook.result.current.start()
     })
 
-    expect(transport.geminiHandlers).toHaveLength(1)
+    expect(transport.vendordHandlers).toHaveLength(1)
     expect(transport.handlers).toHaveLength(0)
 
-    const handlers = transport.geminiHandlers[0]
+    const handlers = transport.vendordHandlers[0]
     const context = [{ endMs: 1_000, speaker: 'user' as const, startMs: 0, text: 'Run the test suite' }]
 
     act(() => {
@@ -463,7 +463,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
     expect(hook.result.current.status).toBe('listening')
   })
 
-  // Recorded live (lvf-s2-04): Gemini called ask_hermes, then the same request again 0.92 s later
+  // Recorded live (lvf-s2-04): Vendord called ask_hermes, then the same request again 0.92 s later
   // while the turn ran. The second one interrupted the first ("Your request was not processed")
   // and the chat showed the request twice.
   it('the same request handed off twice while its turn runs is that turn, not a newer one', async () => {
@@ -476,7 +476,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
           busy,
           consumePendingResponse: vi.fn(),
           enabled: true,
-          mode: 'gemini-live',
+          mode: 'vendord-live',
           onInterrupt,
           onSubmit,
           pendingResponse: () => null,
@@ -489,14 +489,14 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
       await act(async () => {
         await hook.result.current.start()
       })
-      const handlers = transport.geminiHandlers[0]
+      const handlers = transport.vendordHandlers[0]
       const heard = [
         { endMs: 1_000, speaker: 'user' as const, startMs: 0, text: "What's the weather like in Tokyo right now?" }
       ]
       transport.context = heard
 
       act(() => {
-        handlers.onDelegation('gemini_del_1', heard, {
+        handlers.onDelegation('vendord_del_1', heard, {
           action: 'ask',
           request: 'What is the current weather in Tokyo?'
         })
@@ -506,7 +506,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
         vi.advanceTimersByTime(920)
       })
       act(() => {
-        handlers.onDelegation('gemini_del_2', heard, {
+        handlers.onDelegation('vendord_del_2', heard, {
           action: 'ask',
           request: 'What is the current weather in Tokyo? '
         })
@@ -517,7 +517,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
 
       // A different request still supersedes the running one.
       act(() => {
-        handlers.onDelegation('gemini_del_3', heard, { action: 'ask', request: 'What about Osaka?' })
+        handlers.onDelegation('vendord_del_3', heard, { action: 'ask', request: 'What about Osaka?' })
       })
 
       expect(onInterrupt).toHaveBeenCalledTimes(1)
@@ -528,21 +528,21 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
   })
 })
 
-describe('Grok Voice delegation → Hermes turn', () => {
+describe('Vendore Voice delegation → Hermes turn', () => {
   beforeEach(resetToasts)
   afterEach(() => {
     cleanup()
     transport.socketWordsSettled = true
   })
 
-  async function openGrok() {
+  async function openVendore() {
     const onSubmit = vi.fn()
     const hook = renderHook(() =>
       useVoiceLiveConversation({
         busy: false,
         consumePendingResponse: vi.fn(),
         enabled: true,
-        mode: 'grok-live',
+        mode: 'vendore-live',
         onSubmit,
         pendingResponse: () => null,
         seedHistory: () => []
@@ -557,7 +557,7 @@ describe('Grok Voice delegation → Hermes turn', () => {
   }
 
   it("the chat shows the user's words, not the voice's rewrite; the rewrite reaches the model only", async () => {
-    const { handlers, onSubmit } = await openGrok()
+    const { handlers, onSubmit } = await openVendore()
     const said = "Hey, can you check this weekend's forecast for San Francisco and find me three trails"
     const rewrite = "Check this weekend's weather forecast for San Francisco, identify which day is better"
     const context = [{ endMs: 1_000, speaker: 'user' as const, startMs: 0, text: said }]
@@ -572,7 +572,7 @@ describe('Grok Voice delegation → Hermes turn', () => {
     // Words still transcribing are not in the window yet: the voice's request stands in for them,
     // never an older utterance.
     transport.socketWordsSettled = false
-    const next = await openGrok()
+    const next = await openVendore()
 
     act(() => {
       next.handlers.onDelegation('call_2', context, { action: 'ask', request: 'What time is it in Tokyo?' })
@@ -582,7 +582,7 @@ describe('Grok Voice delegation → Hermes turn', () => {
   })
 
   it('a new request never repeats the words an earlier delegation already took', async () => {
-    const { handlers, onSubmit } = await openGrok()
+    const { handlers, onSubmit } = await openVendore()
     const first = { endMs: 1_000, speaker: 'user' as const, startMs: 0, text: 'Book a table for two at eight ' }
     const ack = { endMs: 1_200, speaker: 'assistant' as const, startMs: 1_000, text: 'Got it.' }
     const second = { endMs: 2_000, speaker: 'user' as const, startMs: 1_200, text: 'Also find parking near it ' }
@@ -604,7 +604,7 @@ describe('Grok Voice delegation → Hermes turn', () => {
   })
 
   it('words that cancelled a task never open the next request', async () => {
-    const { handlers, onSubmit } = await openGrok()
+    const { handlers, onSubmit } = await openVendore()
     const cancel = { endMs: 1_000, speaker: 'user' as const, startMs: 0, text: 'Never mind, cancel that ' }
     const ack = { endMs: 1_200, speaker: 'assistant' as const, startMs: 1_000, text: 'Okay, stopped.' }
     const next = { endMs: 2_000, speaker: 'user' as const, startMs: 1_200, text: 'Find parking downtown ' }
@@ -664,7 +664,7 @@ describe('Live engine work outlives the call', () => {
         busy: true,
         consumePendingResponse: vi.fn(),
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onInterrupt,
         onSteer,
         onSubmit,
@@ -677,7 +677,7 @@ describe('Live engine work outlives the call', () => {
       await hook.result.current.start()
     })
     await act(async () => {
-      transport.geminiHandlers[0].onDelegation('d1', [], { action: 'steer', request: 'make it Thursday' })
+      transport.vendordHandlers[0].onDelegation('d1', [], { action: 'steer', request: 'make it Thursday' })
     })
 
     expect(onSteer).toHaveBeenCalledWith('make it Thursday')
@@ -794,7 +794,7 @@ describe('Each live call starts clean', () => {
         busy: true,
         consumePendingResponse: vi.fn(),
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onInterrupt: vi.fn(),
         onSteer: () => new Promise<boolean>(resolve => (refuse = resolve)),
         onSubmit,
@@ -806,7 +806,7 @@ describe('Each live call starts clean', () => {
     await act(async () => {
       await hook.result.current.start()
     })
-    const handlers = transport.geminiHandlers.at(-1)!
+    const handlers = transport.vendordHandlers.at(-1)!
     await act(async () => {
       handlers.onDelegation('d1', [], { action: 'steer', request: 'make it Thursday' })
     })
@@ -1005,7 +1005,7 @@ describe('Live voice while Hermes works', () => {
   })
 
   it('a status question asked as the long result ends is answered from the finished note, not the last progress note', async () => {
-    // Grok e-bike run: the 35 s result ended just as the user asked "How far along are you?"; the
+    // Vendore e-bike run: the 35 s result ended just as the user asked "How far along are you?"; the
     // note still waited for a quiet floor, so the voice answered "still on it, reading the last source".
     const turn: Turn = { reply: null, steps: 9, tool: { args: { url: 'https://www.bicycling.com/' }, name: 'web_extract' } }
     const { handlers, hook, session, wait } = await delegating(turn)
@@ -1306,7 +1306,7 @@ describe('Live voice while Hermes works', () => {
     expect(onAside.mock.calls).toEqual([['Actually swap Paris for Rome.']])
     expect(onSubmit).toHaveBeenCalledTimes(1)
 
-    // Grok Voice delegates the same breath (lvf-s3-02): the change is the request, not the question.
+    // Vendore Voice delegates the same breath (lvf-s3-02): the change is the request, not the question.
     act(() => {
       void handlers.onDelegation('d2', [fragment('user', "Actually, swap Paris for Madrid. How's it going?")])
     })
@@ -1357,7 +1357,7 @@ describe('Live voice while Hermes works', () => {
           reply = null
         },
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onSteer,
         onSubmit: vi.fn(),
         pendingResponse: () => reply,
@@ -1367,7 +1367,7 @@ describe('Live voice while Hermes works', () => {
     await act(async () => {
       await hook.result.current.start()
     })
-    const handlers = transport.geminiHandlers.at(-1)!
+    const handlers = transport.vendordHandlers.at(-1)!
     const session = transport.sessions.at(-1)!
     const wait = (ms: number) => act(async () => {
       await vi.advanceTimersByTimeAsync(ms)
@@ -1424,7 +1424,7 @@ describe('Live voice while Hermes works', () => {
           reply = null
         },
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onSteer: () => new Promise<boolean>(resolve => (accept = resolve)),
         onSubmit: vi.fn(),
         pendingResponse: () => reply,
@@ -1434,7 +1434,7 @@ describe('Live voice while Hermes works', () => {
     await act(async () => {
       await hook.result.current.start()
     })
-    const handlers = transport.geminiHandlers.at(-1)!
+    const handlers = transport.vendordHandlers.at(-1)!
     const session = transport.sessions.at(-1)!
     const wait = (ms: number) => act(async () => {
       await vi.advanceTimersByTimeAsync(ms)
@@ -1487,7 +1487,7 @@ describe('Live voice while Hermes works', () => {
           reply = null
         },
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onSteer: () => new Promise<boolean>(resolve => (accept = resolve)),
         onSubmit: vi.fn(),
         pendingResponse: () => reply,
@@ -1497,7 +1497,7 @@ describe('Live voice while Hermes works', () => {
     await act(async () => {
       await hook.result.current.start()
     })
-    const handlers = transport.geminiHandlers.at(-1)!
+    const handlers = transport.vendordHandlers.at(-1)!
     const session = transport.sessions.at(-1)!
     const wait = (ms: number) => act(async () => {
       await vi.advanceTimersByTimeAsync(ms)
@@ -1542,7 +1542,7 @@ describe('Live voice while Hermes works', () => {
           reply = null
         },
         enabled: true,
-        mode: 'gemini-live',
+        mode: 'vendord-live',
         onSteer: () => new Promise<boolean>(resolve => (accept = resolve)),
         onSubmit: vi.fn(),
         pendingResponse: () => reply,
@@ -1552,7 +1552,7 @@ describe('Live voice while Hermes works', () => {
     await act(async () => {
       await hook.result.current.start()
     })
-    const handlers = transport.geminiHandlers.at(-1)!
+    const handlers = transport.vendordHandlers.at(-1)!
     const session = transport.sessions.at(-1)!
     const wait = (ms: number) => act(async () => {
       await vi.advanceTimersByTimeAsync(ms)

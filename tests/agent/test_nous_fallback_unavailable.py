@@ -20,7 +20,7 @@ def _make_agent(fallback_model=None):
     ):
         agent = AIAgent(
             api_key="test-key",
-            provider="openai-codex",
+            provider="vendorac",
             base_url="https://chatgpt.com/backend-api/codex",
             quiet_mode=True,
             skip_context_files=True,
@@ -46,8 +46,8 @@ class TestNousFallbackLocalAvailability:
         """Nous fallback is skipped when no access/refresh token is stored."""
         agent = _make_agent(
             fallback_model=[
-                {"provider": "nous", "model": "anthropic/claude-sonnet-4.6"},
-                {"provider": "openai-codex", "model": "gpt-5.5"},
+                {"provider": "nous", "model": "vendora/vendorb-sonnet-4.6"},
+                {"provider": "vendorac", "model": "gpt-5.5"},
             ]
         )
         with patch(
@@ -66,8 +66,8 @@ class TestNousFallbackLocalAvailability:
         """Nous is considered when token material exists."""
         agent = _make_agent(
             fallback_model=[
-                {"provider": "nous", "model": "anthropic/claude-sonnet-4.6"},
-                {"provider": "openai-codex", "model": "gpt-5.5"},
+                {"provider": "nous", "model": "vendora/vendorb-sonnet-4.6"},
+                {"provider": "vendorac", "model": "gpt-5.5"},
             ]
         )
         with patch(
@@ -75,7 +75,7 @@ class TestNousFallbackLocalAvailability:
             return_value={"access_token": "abc", "refresh_token": "xyz"},
         ), patch(
             "agent.auxiliary_client.resolve_provider_client",
-            return_value=(_mock_client(api_key="fb"), "anthropic/claude-sonnet-4.6"),
+            return_value=(_mock_client(api_key="fb"), "vendora/vendorb-sonnet-4.6"),
         ):
             activated = agent._try_activate_fallback(None)
         assert activated is True

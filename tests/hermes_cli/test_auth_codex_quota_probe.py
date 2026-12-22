@@ -140,7 +140,7 @@ def _exhausted_pool_store(now=None):
         "version": 1,
         "providers": {},
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "id": "cred-quota",
                     "label": "quota-frozen",
@@ -199,7 +199,7 @@ def _pool_only_rate_limited_store(now=None):
         "version": 1,
         "providers": {},
         "credential_pool": {
-            "openai-codex": [
+            "vendorac": [
                 {
                     "id": "cred-quota",
                     "label": "quota-frozen",
@@ -239,7 +239,7 @@ def test_resolver_recovers_when_probe_confirms_reset(tmp_path, monkeypatch):
     assert resolved["source"] == "credential_pool"
 
     store = json.loads((hermes_home / "auth.json").read_text())
-    entry = store["credential_pool"]["openai-codex"][0]
+    entry = store["credential_pool"]["vendorac"][0]
     assert entry["last_status"] is None
     assert entry["last_error_reset_at"] is None
 
@@ -249,10 +249,10 @@ def test_resolver_probe_recovery_keeps_other_accounts_benched(tmp_path, monkeypa
     still at 100% must keep its cooldown instead of being un-benched with it."""
     now = time.time()
     store = _pool_only_rate_limited_store(now)
-    other = dict(store["credential_pool"]["openai-codex"][0])
+    other = dict(store["credential_pool"]["vendorac"][0])
     other.update({"id": "cred-still-exhausted", "priority": 1, "access_token": "tok-other",
                   "last_error_reset_at": now + 4 * 24 * 3600})
-    store["credential_pool"]["openai-codex"].append(other)
+    store["credential_pool"]["vendorac"].append(other)
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -264,7 +264,7 @@ def test_resolver_probe_recovery_keeps_other_accounts_benched(tmp_path, monkeypa
     assert resolve_codex_runtime_credentials()["api_key"] == "tok-quota"
 
     stored = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))
-    rows = {row["id"]: row for row in stored["credential_pool"]["openai-codex"]}
+    rows = {row["id"]: row for row in stored["credential_pool"]["vendorac"]}
     assert probed == ["tok-quota"]
     assert rows["cred-quota"]["last_status"] is None
     assert rows["cred-still-exhausted"]["last_status"] == "exhausted"
@@ -276,7 +276,7 @@ def test_resolver_selects_entry_with_expired_millisecond_reset(tmp_path, monkeyp
     read as far-future in selection while the rate-limit lookup reads it as elapsed."""
     now = time.time()
     store = _pool_only_rate_limited_store(now)
-    main = store["credential_pool"]["openai-codex"][0]
+    main = store["credential_pool"]["vendorac"][0]
     main["access_token"] = "tok-main"
     main["last_error_reset_at"] = (now - 3600) * 1000
     reserve = dict(main)
@@ -288,7 +288,7 @@ def test_resolver_selects_entry_with_expired_millisecond_reset(tmp_path, monkeyp
             "last_error_reset_at": now + 886,
         }
     )
-    store["credential_pool"]["openai-codex"].append(reserve)
+    store["credential_pool"]["vendorac"].append(reserve)
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -314,7 +314,7 @@ def test_pool_probe_not_fired_for_non_quota_exhaustion(tmp_path, monkeypatch):
     """Entries frozen by auth-shaped failures must not trigger the probe."""
     now = time.time()
     store = _pool_only_rate_limited_store(now)
-    entry = store["credential_pool"]["openai-codex"][0]
+    entry = store["credential_pool"]["vendorac"][0]
     entry["last_error_code"] = 401
     entry["last_error_reason"] = "token_expired"
     entry["last_error_message"] = "expired"
@@ -323,7 +323,7 @@ def test_pool_probe_not_fired_for_non_quota_exhaustion(tmp_path, monkeypatch):
 
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     probes = []
 
     def _spy(token, **kw):
@@ -352,7 +352,7 @@ def test_pool_probe_not_fired_for_non_quota_exhaustion(tmp_path, monkeypatch):
 
 def _expired_jwt_pool_store(now):
     store = _pool_only_rate_limited_store(now)
-    entry = store["credential_pool"]["openai-codex"][0]
+    entry = store["credential_pool"]["vendorac"][0]
     entry["access_token"] = _jwt({"exp": now - 7200})  # expired hours ago
     entry["refresh_token"] = "rf-old"
     return store
@@ -396,7 +396,7 @@ def test_unexpired_codex_probe_rejection_rotates_only_once(tmp_path, monkeypatch
     home = tmp_path / "hermes"
     store = _expired_jwt_pool_store(now)
     old, fresh = _jwt({"exp": now + 3600}), _jwt({"exp": now + 7200})
-    row = store["credential_pool"]["openai-codex"][0]
+    row = store["credential_pool"]["vendorac"][0]
     row.update(access_token=old, source="manual:device_code")
     resolve = resolve_codex_runtime_credentials
     if via_pool == "setup":
@@ -404,8 +404,8 @@ def test_unexpired_codex_probe_rejection_rotates_only_once(tmp_path, monkeypatch
         from hermes_cli.runtime_provider import resolve_runtime_provider
 
         row["source"] = "device_code"
-        store["providers"]["openai-codex"] = {"tokens": {"access_token": old, "refresh_token": "rf-old"}}
-        resolve = partial(resolve_runtime_provider, requested="openai-codex")
+        store["providers"]["vendorac"] = {"tokens": {"access_token": old, "refresh_token": "rf-old"}}
+        resolve = partial(resolve_runtime_provider, requested="vendorac")
     _write_auth_store(home, store)
     monkeypatch.setenv("HERMES_HOME", str(home))
     rotations = []
@@ -421,7 +421,7 @@ def test_unexpired_codex_probe_rejection_rotates_only_once(tmp_path, monkeypatch
     replies = iter([_StubResponse(401, {}), _StubResponse(retry_status, _usage_payload(0, 0))])
     monkeypatch.setattr(auth_mod.httpx, "Client", lambda **kw: _StubClient(calls, next(replies)))
     if via_pool is True:
-        selected = load_pool("openai-codex").select()
+        selected = load_pool("vendorac").select()
         assert (selected.access_token if selected else None) == (fresh if retry_status == 200 else None)
         assert rotations == ["rf-old"]
     for _ in range(2):
@@ -437,7 +437,7 @@ def test_unexpired_codex_probe_rejection_rotates_only_once(tmp_path, monkeypatch
     assert rotations == ["rf-old"]
     expected = [old] if retry_status == "refresh-429" else [old, fresh]
     assert [c["headers"]["Authorization"] for c in calls] == [f"Bearer {token}" for token in expected]
-    row = json.loads((home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
+    row = json.loads((home / "auth.json").read_text())["credential_pool"]["vendorac"][0]
     assert row["refresh_token"] == ("rf-old" if retry_status == "refresh-429" else "rf-new")
     assert row.get("last_error_code") == (None if retry_status == 200 else 429)
 
@@ -478,7 +478,7 @@ def test_resolver_refreshes_expired_token_before_probe(tmp_path, monkeypatch):
     assert refresh_calls == ["rf-old"]
     assert http_calls[0]["headers"]["Authorization"] == f"Bearer {fresh}"
     assert resolved["api_key"] == fresh
-    entry = json.loads((hermes_home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
+    entry = json.loads((hermes_home / "auth.json").read_text())["credential_pool"]["vendorac"][0]
     assert entry["refresh_token"] == "rf-new"
     assert entry["last_status"] is None
 
@@ -490,9 +490,9 @@ def test_pool_probe_refresh_keeps_a_grant_rotated_during_the_refresh(tmp_path, m
     now = time.time()
     hermes_home = tmp_path / "hermes"
     store = _expired_jwt_pool_store(now)
-    entry = dict(store["credential_pool"]["openai-codex"][0])
+    entry = dict(store["credential_pool"]["vendorac"][0])
     newer = _jwt({"exp": now + 7200, "n": "other-process"})
-    store["credential_pool"]["openai-codex"][0].update({"access_token": newer, "refresh_token": "rf-other"})
+    store["credential_pool"]["vendorac"][0].update({"access_token": newer, "refresh_token": "rf-other"})
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     refresh_calls: list = []
@@ -503,7 +503,7 @@ def test_pool_probe_refresh_keeps_a_grant_rotated_during_the_refresh(tmp_path, m
         from dataclasses import replace
         from agent.credential_pool import load_pool
 
-        pool = load_pool("openai-codex")
+        pool = load_pool("vendorac")
         # An unchanged bearer can still have a new, single-use refresh token on disk.
         stale = replace(pool.entries()[0], refresh_token="rf-old")
         assert not pool._codex_quota_restored_upstream(stale)
@@ -518,7 +518,7 @@ def test_pool_probe_refresh_keeps_a_grant_rotated_during_the_refresh(tmp_path, m
     with pytest.raises(AuthError):
         resolve_codex_runtime_credentials()
 
-    row = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"][0]
+    row = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"][0]
     assert refresh_calls == []
     assert (row["access_token"], row["refresh_token"]) == (newer, "rf-other")
     assert [c["headers"]["Authorization"] for c in calls] == [f"Bearer {newer}"]
@@ -537,11 +537,11 @@ def test_borrowed_pool_probe_refresh_survives_the_profile_gaining_its_own_rows(t
     _write_auth_store(root, _expired_jwt_pool_store(now))
     _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {}})
     monkeypatch.setenv("HERMES_HOME", str(profile))
-    own_row = dict(_expired_jwt_pool_store(now)["credential_pool"]["openai-codex"][0], id="own", refresh_token="rf-own")
+    own_row = dict(_expired_jwt_pool_store(now)["credential_pool"]["vendorac"][0], id="own", refresh_token="rf-own")
     added = threading.Event()
 
     def _add_own_row():
-        auth_mod.write_credential_pool("openai-codex", [own_row])
+        auth_mod.write_credential_pool("vendorac", [own_row])
         added.set()
 
     def _refresh_while_the_profile_adds_a_row(access_token, refresh_token, **kw):
@@ -551,14 +551,14 @@ def test_borrowed_pool_probe_refresh_survives_the_profile_gaining_its_own_rows(t
 
     monkeypatch.setattr(auth_codex, "refresh_codex_oauth_pure", _refresh_while_the_profile_adds_a_row)
     monkeypatch.setattr(auth_codex, "_probe_codex_quota_restored", lambda token, **kw: None)
-    entry = dict(json.loads((root / "auth.json").read_text())["credential_pool"]["openai-codex"][0])
+    entry = dict(json.loads((root / "auth.json").read_text())["credential_pool"]["vendorac"][0])
 
     auth_codex._probe_codex_pool_entry_quota_restored(entry)
 
     assert added.wait(5)
-    root_row = json.loads((root / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"][0]
+    root_row = json.loads((root / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"][0]
     assert root_row["refresh_token"] == "rf-new"
-    profile_rows = json.loads((profile / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"]
+    profile_rows = json.loads((profile / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"]
     assert [row["id"] for row in profile_rows] == ["own"]
 
 
@@ -569,7 +569,7 @@ def test_borrowed_pool_probe_refresh_lands_in_root_and_releases_the_row(tmp_path
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     root, profile = tmp_path / ".hermes", tmp_path / ".hermes" / "profiles" / "coder"
     _write_auth_store(root, _expired_jwt_pool_store(now))
-    _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {"openai-codex": []}})
+    _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {"vendorac": []}})
     monkeypatch.setenv("HERMES_HOME", str(profile))
     fresh = _jwt({"exp": now + 3600})
     _fake_refresh(monkeypatch, fresh, [])
@@ -577,7 +577,7 @@ def test_borrowed_pool_probe_refresh_lands_in_root_and_releases_the_row(tmp_path
 
     assert resolve_codex_runtime_credentials()["api_key"] == fresh
 
-    entry = json.loads((root / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["openai-codex"][0]
+    entry = json.loads((root / "auth.json").read_text(encoding="utf-8-sig"))["credential_pool"]["vendorac"][0]
     assert entry["refresh_token"] == "rf-new"
     assert entry["last_status"] is None
 
@@ -602,20 +602,20 @@ def test_borrowed_cooling_row_is_not_refreshed_when_root_refuses_new_files(tmp_p
     monkeypatch.setattr(tempfile, "mkstemp", no_create_in_root)
     from agent.credential_pool import load_pool
 
-    assert load_pool("openai-codex").select() is None
+    assert load_pool("vendorac").select() is None
     assert refresh_calls == [] and (root / "auth.json").read_text() == before
 
 
 def test_pool_selection_refreshes_expired_token_before_probe(tmp_path, monkeypatch):
     """Control at the pool's hot selection path: refresh succeeds, live probe still says 100%
     -> cooldown stays, the rotated (single-use) pair is what the probe used and it is persisted
-    on BOTH sides (pool row + ``providers.openai-codex`` singleton) so the next selection's
+    on BOTH sides (pool row + ``providers.vendorac`` singleton) so the next selection's
     auth-store sync cannot re-adopt the consumed pair and lift the cooldown with it."""
     now = time.time()
     hermes_home = tmp_path / "hermes"
     store = _expired_jwt_pool_store(now)
-    stale = store["credential_pool"]["openai-codex"][0]
-    store["providers"]["openai-codex"] = {
+    stale = store["credential_pool"]["vendorac"][0]
+    store["providers"]["vendorac"] = {
         "tokens": {"access_token": stale["access_token"], "refresh_token": "rf-old"}}
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -625,7 +625,7 @@ def test_pool_selection_refreshes_expired_token_before_probe(tmp_path, monkeypat
     http_calls = _patch_expiry_aware_httpx(monkeypatch, _StubResponse(200, _usage_payload(0.0, 100.0)))
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
 
     assert pool.select() is None
     assert pool.select() is None  # second pass: auth-store sync must not resurrect rf-old
@@ -635,8 +635,8 @@ def test_pool_selection_refreshes_expired_token_before_probe(tmp_path, monkeypat
     entry = pool._entries[0]
     assert (entry.access_token, entry.refresh_token, entry.last_status) == (fresh, "rf-new", "exhausted")
     disk = json.loads((hermes_home / "auth.json").read_text())
-    assert disk["credential_pool"]["openai-codex"][0]["refresh_token"] == "rf-new"
-    assert disk["providers"]["openai-codex"]["tokens"]["refresh_token"] == "rf-new"
+    assert disk["credential_pool"]["vendorac"][0]["refresh_token"] == "rf-new"
+    assert disk["providers"]["vendorac"]["tokens"]["refresh_token"] == "rf-new"
 
 
 def test_pool_selection_keeps_probe_rotated_tokens_when_quota_restored(tmp_path, monkeypatch):
@@ -646,7 +646,7 @@ def test_pool_selection_keeps_probe_rotated_tokens_when_quota_restored(tmp_path,
     now = time.time()
     hermes_home = tmp_path / "hermes"
     store = _expired_jwt_pool_store(now)
-    store["credential_pool"]["openai-codex"][0]["source"] = "manual:device_code"  # no singleton re-sync
+    store["credential_pool"]["vendorac"][0]["source"] = "manual:device_code"  # no singleton re-sync
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     fresh = _jwt({"exp": now + 3600})
@@ -655,7 +655,7 @@ def test_pool_selection_keeps_probe_rotated_tokens_when_quota_restored(tmp_path,
     http_calls = _patch_expiry_aware_httpx(monkeypatch, _StubResponse(200, _usage_payload(0.0, 0.0)))
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     selected = pool.select()
 
     assert refresh_calls == ["rf-old"]
@@ -663,7 +663,7 @@ def test_pool_selection_keeps_probe_rotated_tokens_when_quota_restored(tmp_path,
     assert (selected.access_token, selected.refresh_token, selected.last_status) == (fresh, "rf-new", "ok")
     assert pool.entries()[0].refresh_token == "rf-new"  # the pool's own row, not just the returned copy
     disk = json.loads((hermes_home / "auth.json").read_text())
-    assert disk["credential_pool"]["openai-codex"][0]["refresh_token"] == "rf-new"
+    assert disk["credential_pool"]["vendorac"][0]["refresh_token"] == "rf-new"
 
 
 @pytest.mark.parametrize("source", ["manual:device_code", "device_code"])
@@ -679,10 +679,10 @@ def test_pool_instances_probing_one_cooling_row_spend_its_refresh_token_once(tmp
     now = time.time()
     hermes_home = tmp_path / "hermes"
     store = _expired_jwt_pool_store(now)
-    row = store["credential_pool"]["openai-codex"][0]
+    row = store["credential_pool"]["vendorac"][0]
     row["source"] = source
     if source == "device_code":
-        store["providers"]["openai-codex"] = {"auth_mode": "chatgpt", "tokens": {
+        store["providers"]["vendorac"] = {"auth_mode": "chatgpt", "tokens": {
             "access_token": row["access_token"], "refresh_token": row["refresh_token"]}}
     _write_auth_store(hermes_home, store)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -699,7 +699,7 @@ def test_pool_instances_probing_one_cooling_row_spend_its_refresh_token_once(tmp
     _patch_expiry_aware_httpx(monkeypatch, _StubResponse(200, _usage_payload(0.0, 100.0)))
     from agent.credential_pool import load_pool
 
-    pools = [load_pool("openai-codex") for _ in range(4)]
+    pools = [load_pool("vendorac") for _ in range(4)]
     barrier = threading.Barrier(len(pools))
     results: list = []
 
@@ -719,7 +719,7 @@ def test_pool_instances_probing_one_cooling_row_spend_its_refresh_token_once(tmp
     assert not any(thread.is_alive() for thread in threads)
     assert results == [None] * len(pools)  # every selector finished; the 100%-used login stays benched
     assert spent == ["rf-old"]
-    row = json.loads((hermes_home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
+    row = json.loads((hermes_home / "auth.json").read_text())["credential_pool"]["vendorac"][0]
     assert (row["refresh_token"], row["last_status"]) == ("rf-1", "exhausted")  # rotated, cooldown kept
 
 
@@ -742,7 +742,7 @@ def test_pool_selection_throttles_failing_pre_probe_refresh(tmp_path, monkeypatc
     http_calls = _patch_expiry_aware_httpx(monkeypatch, _StubResponse(200, _usage_payload(0.0, 0.0)))
     from agent.credential_pool import load_pool
 
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     for _ in range(5):
         assert pool.select() is None
 

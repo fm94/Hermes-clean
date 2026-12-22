@@ -64,14 +64,14 @@ def test_switch_applies_matched_provider_extra_body():
 def test_switch_to_noncustom_clears_stale_extra_body():
     """Switching to a built-in provider clears the previous provider's extra_body."""
     a = _agent(
-        model="claude-x",
-        base_url="https://api.anthropic.com",
+        model="vendorb-x",
+        base_url="https://api.vendora.com",
         request_overrides={
             "extra_body": {"chat_template_kwargs": {"enable_thinking": True}},
             "service_tier": "priority",
         },
     )
-    arh._apply_switched_provider_request_overrides(a, "anthropic")
+    arh._apply_switched_provider_request_overrides(a, "vendora")
     assert "extra_body" not in a.request_overrides  # stale extra_body cleared
     assert a.request_overrides["service_tier"] == "priority"  # preserved
 

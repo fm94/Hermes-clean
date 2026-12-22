@@ -85,10 +85,10 @@ ENDPOINT_PATH_RE = re.compile(r"/[A-Za-z0-9._~/-]*")
 # server-json keys are looked up verbatim in a file the manifest names; keep them
 # identifier-shaped so a manifest can't smuggle lookups outside flat json keys.
 KEY_NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
-# `requires.gpu` values and how a sentence names them. Only NVIDIA: `facts.gpu_class()` reports the
-# highest-priority vendor present, which answers "is an NVIDIA GPU here" exactly and would not answer
-# it for AMD or Intel on a machine that also has an NVIDIA GPU.
-GPU_LABELS = {"nvidia": "an NVIDIA GPU"}
+# `requires.gpu` values and how a sentence names them. Only VENDORQ: `facts.gpu_class()` reports the
+# highest-priority vendor present, which answers "is an VENDORQ GPU here" exactly and would not answer
+# it for AMD or Intel on a machine that also has an VENDORQ GPU.
+GPU_LABELS = {"vendorq": "an VENDORQ GPU"}
 
 
 def gpu_label(gpu: Optional[str]) -> str:

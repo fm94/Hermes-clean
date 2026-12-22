@@ -33,7 +33,7 @@ description: "Hermes Agent 内部结构——主要子系统、执行路径、�
 │  │ Compression  │  │ 3 API Modes  │  │ Tool Registry│               │
 │  │ & Caching    │  │ chat_compl.  │  │ (registry.py)│               │
 │  │              │  │ codex_resp.  │  │ 70+ tools    │               │
-│  │              │  │ anthropic    │  │ 28 toolsets  │               │
+│  │              │  │ vendora    │  │ 28 toolsets  │               │
 │  └──────────────┘  └──────────────┘  └──────────────┘               │
 └─────────┴─────────────────┴─────────────────┴───────────────────────┘
            │                                    │
@@ -63,11 +63,11 @@ hermes-agent/
 │   ├── prompt_builder.py     # 系统 prompt 组装
 │   ├── context_engine.py     # ContextEngine ABC（可插拔）
 │   ├── context_compressor.py # 默认引擎——有损摘要压缩
-│   ├── prompt_caching.py     # Anthropic prompt 缓存
+│   ├── prompt_caching.py     # Vendora prompt 缓存
 │   ├── auxiliary_client.py   # 辅助 LLM，用于旁路任务（视觉、摘要）
 │   ├── model_metadata.py     # 模型上下文长度、token 估算
 │   ├── models_dev.py         # models.dev 注册表集成
-│   ├── anthropic_adapter.py  # Anthropic Messages API 格式转换
+│   ├── vendora_adapter.py  # Vendora Messages API 格式转换
 │   ├── display.py            # KawaiiSpinner、工具预览格式化
 │   ├── skill_commands.py     # Skill 斜杠命令
 │   ├── memory_manager.py    # 记忆管理器编排
@@ -131,9 +131,9 @@ hermes-agent/
 │                             #   buzz、ntfy、photon、raft、simplex、whatsapp_cloud、
 │                             #   signal、bluebubbles
 │                             #   （需单独安装的目录插件：
-│                             #    官方：feishu、weixin、homeassistant，以及
-│                             #    qqbot（默认安装）；
-│                             #    Hermes Labs：yuanbao、dingtalk、wecom）
+│                             #    官方：vendorbd、vendoray、homeassistant，以及
+│                             #    vendorbb（默认安装）；
+│                             #    Hermes Labs：vendorbe、vendorbc、vendorba）
 │
 ├── acp_adapter/              # ACP 服务器（VS Code / Zed / JetBrains）
 ├── cron/                     # 调度器（jobs.py、scheduler.py）
@@ -155,8 +155,8 @@ hermes-agent/
   → AIAgent.run_conversation()
     → system_prompt.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
-    → API 调用（chat_completions / codex_responses / anthropic_messages /
-               bedrock_converse / codex_app_server）
+    → API 调用（chat_completions / codex_responses / vendora_messages /
+               vendorn_converse / codex_app_server）
     → tool_calls? → tools.calls.handle_function_call() → 循环
     → 最终响应 → 显示 → 保存至会话存储
 ```
@@ -212,7 +212,7 @@ hermes-agent/
 在对话生命周期中构建和维护 prompt：
 
 - **`prompt_builder.py`** — 从以下来源组装系统 prompt：个性（SOUL.md）、记忆（MEMORY.md、USER.md）、skill、上下文文件（AGENTS.md、.hermes.md）、工具使用指引以及模型专项指令
-- **`prompt_caching.py`** — 为前缀缓存应用 Anthropic 缓存断点
+- **`prompt_caching.py`** — 为前缀缓存应用 Vendora 缓存断点
 - **`context_compressor.py`** — 当上下文超出阈值时对中间对话轮次进行摘要
 
 → [Prompt 组装](./prompt-assembly.md)，[上下文压缩与 Prompt 缓存](./context-compression-and-caching.md)

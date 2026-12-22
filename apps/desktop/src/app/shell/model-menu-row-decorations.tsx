@@ -24,7 +24,7 @@ export interface ModelMenuRowContext {
   label: string
   /** The model id the row commits (the base id when a `-fast` sibling shares it). */
   model: string
-  /** The provider slug the row belongs to (`anthropic`, `openrouter`, …). */
+  /** The provider slug the row belongs to (`vendora`, `vendorc`, …). */
   provider: string
 }
 

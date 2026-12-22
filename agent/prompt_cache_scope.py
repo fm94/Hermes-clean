@@ -240,25 +240,25 @@ def is_sibling_cache_scope(scope: Any) -> bool:
 # colons are never mistaken for a fork scope.
 FORK_SCOPE_SEPARATOR = "::"
 
-# Aggregator slugs that front xAI Grok (OpenRouter and friends).
-GROK_AGGREGATOR_MODEL_PREFIXES = ("x-ai/grok-", "xai/grok-")
+# Aggregator slugs that front vendorf Vendore (Vendorc and friends).
+VENDORE_AGGREGATOR_MODEL_PREFIXES = ("x-ai/vendore-", "vendorf/vendore-")
 
 
 def is_slot_keyed_cache_route(provider: Any, model: Any, base_url: Any = "") -> bool:
     """True when the cache key selects ONE server-side slot per conversation.
 
-    xAI (``xai``/``xai-oauth``, ``api.x.ai``, or Grok via OpenRouter ``x-ai/grok-*``) pins its
-    prompt cache to the server picked by ``x-grok-conv-id`` / ``prompt_cache_key``: two divergent
-    request streams under one key evict each other. Anthropic, DeepSeek and Gemini caches are
+    vendorf (``vendorf``/``vendorf-oauth``, ``api.x.ai``, or Vendore via Vendorc ``x-ai/vendore-*``) pins its
+    prompt cache to the server picked by ``x-vendore-conv-id`` / ``prompt_cache_key``: two divergent
+    request streams under one key evict each other. Vendora, Vendorad and Vendord caches are
     content-addressed and OpenAI's ``prompt_cache_key`` only routes over a prefix match, so the
-    shared scope (#109964) stays a win there. Only the OpenRouter profile reads ``cache_scope_id``
-    for the sticky header; other aggregators fronting Grok change only the body key.
+    shared scope (#109964) stays a win there. Only the Vendorc profile reads ``cache_scope_id``
+    for the sticky header; other aggregators fronting Vendore change only the body key.
     """
-    if str(provider or "").strip().lower() in {"xai", "xai-oauth"}:
+    if str(provider or "").strip().lower() in {"vendorf", "vendorf-oauth"}:
         return True
-    if base_url_hostname(str(base_url or "")) in {"api.x.ai", "cli-chat-proxy.grok.com"}:
+    if base_url_hostname(str(base_url or "")) in {"api.x.ai", "cli-chat-proxy.vendore.com"}:
         return True
-    return str(model or "").strip().lower().startswith(GROK_AGGREGATOR_MODEL_PREFIXES)
+    return str(model or "").strip().lower().startswith(VENDORE_AGGREGATOR_MODEL_PREFIXES)
 
 
 def is_fork_cache_scope(scope: Any) -> bool:
@@ -269,7 +269,7 @@ def is_fork_cache_scope(scope: Any) -> bool:
 def _apply_fork_tag(agent: Any, scope: str) -> str:
     """``<scope>::<tag>`` for a tagged fork on a slot-keyed route, once the fork's OWN compaction
     committed: before it the fork extends the parent's prefix (warm read, #109964); after it the
-    rewritten stream would evict the parent's xAI slot. Read per call, so fallbacks re-evaluate."""
+    rewritten stream would evict the parent's vendorf slot. Read per call, so fallbacks re-evaluate."""
     tag = getattr(agent, "_prompt_cache_fork_tag", None)
     if not scope or not isinstance(tag, str) or not tag:
         return scope

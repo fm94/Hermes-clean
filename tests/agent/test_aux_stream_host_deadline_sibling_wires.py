@@ -8,7 +8,7 @@ their own, always-larger budgets:
 
 * the Codex Responses adapter (``_CodexCompletionsAdapter.create``) — its
   re-armable watchdog only knew ``_aux_stream_total_ceiling`` (>= 600s);
-* the Anthropic Messages adapter — its ``on_stream_event`` hook only ticked
+* the Vendora Messages adapter — its ``on_stream_event`` hook only ticked
   progress and never stopped the stream at all (nor honoured a hard cancel).
 
 Both now stop at the host's absolute deadline, so an abandoned summary is not
@@ -24,7 +24,7 @@ from unittest.mock import patch
 import pytest
 
 from agent import auxiliary_client as aux
-from agent.anthropic_adapter import create_anthropic_message
+from agent.vendora_adapter import create_vendora_message
 
 
 # ── Codex Responses wire ─────────────────────────────────────────────────
@@ -97,10 +97,10 @@ def test_codex_stream_without_host_deadline_keeps_its_ceiling():
     assert response.choices[0].message.content == "summary"
 
 
-# ── Anthropic Messages wire ──────────────────────────────────────────────
+# ── Vendora Messages wire ──────────────────────────────────────────────
 
 
-class _AnthropicStream:
+class _VendoraStream:
     def __init__(self, count=10_000, delay=0.01):
         self._count, self._delay = count, delay
         self.yielded = 0
@@ -127,7 +127,7 @@ class _AnthropicStream:
         return SimpleNamespace(content=[SimpleNamespace(type="text", text="summary")])
 
 
-def _anthropic_client(stream):
+def _vendora_client(stream):
     return SimpleNamespace(
         messages=SimpleNamespace(
             stream=lambda **_kw: stream,
@@ -136,18 +136,18 @@ def _anthropic_client(stream):
     )
 
 
-def test_anthropic_stream_stops_at_the_host_deadline():
-    stream = _AnthropicStream()
+def test_vendora_stream_stops_at_the_host_deadline():
+    stream = _VendoraStream()
     ticks = []
     with (
         aux.aux_progress_hook(lambda: ticks.append(1)),
         aux.aux_stream_deadline(time.monotonic() + 0.3),
     ):
-        hook = aux._anthropic_aux_stream_event_hook()
+        hook = aux._vendora_aux_stream_event_hook()
         start = time.monotonic()
         with pytest.raises(TimeoutError, match="timed out at the host compression deadline"):
-            create_anthropic_message(
-                _anthropic_client(stream), {"model": "m", "messages": []},
+            create_vendora_message(
+                _vendora_client(stream), {"model": "m", "messages": []},
                 on_stream_event=hook,
             )
     assert time.monotonic() - start < 5.0
@@ -156,34 +156,34 @@ def test_anthropic_stream_stops_at_the_host_deadline():
     assert stream.yielded < 1000
 
 
-def test_anthropic_stream_honours_an_explicit_hard_cancel():
-    stream = _AnthropicStream()
+def test_vendora_stream_honours_an_explicit_hard_cancel():
+    stream = _VendoraStream()
     cancelled = {"v": False}
     with (
         aux.aux_progress_hook(lambda: None),
         aux.aux_interrupt_protection(cancel_check=lambda: cancelled["v"]),
     ):
-        hook = aux._anthropic_aux_stream_event_hook()
+        hook = aux._vendora_aux_stream_event_hook()
 
         def _flip_after_first(event, _inner=hook):
             cancelled["v"] = True
             _inner(event)
 
         with pytest.raises(aux.AuxiliaryExplicitCancellation):
-            create_anthropic_message(
-                _anthropic_client(stream), {"model": "m", "messages": []},
+            create_vendora_message(
+                _vendora_client(stream), {"model": "m", "messages": []},
                 on_stream_event=_flip_after_first,
             )
     assert stream.yielded == 1
     assert stream.exited
 
 
-def test_anthropic_stream_without_host_deadline_runs_to_completion():
-    stream = _AnthropicStream(count=5, delay=0)
+def test_vendora_stream_without_host_deadline_runs_to_completion():
+    stream = _VendoraStream(count=5, delay=0)
     with aux.aux_progress_hook(lambda: None):
-        hook = aux._anthropic_aux_stream_event_hook()
-        message = create_anthropic_message(
-            _anthropic_client(stream), {"model": "m", "messages": []},
+        hook = aux._vendora_aux_stream_event_hook()
+        message = create_vendora_message(
+            _vendora_client(stream), {"model": "m", "messages": []},
             on_stream_event=hook,
         )
     assert message.content[0].text == "summary"

@@ -1,14 +1,14 @@
 # Validating run, 2026-11-09
 
 - Arms: `base` = `origin/main` at `e0f07847b8f3`; `cand` = `84d1c1a3a7a3` (the schema change).
-- Parents: `anthropic/claude-fable-5.2` and `openai/gpt-6-luna`; every child on `openai/gpt-6-luna`. Nous Portal
+- Parents: `vendora/vendorb-fable-5.2` and `openai/gpt-6-luna`; every child on `openai/gpt-6-luna`. Nous Portal
   inference route, `delegation.independent_completions: true`, 7 tasks x 3 reps x 2 arms x 2 parents = 84 cells.
 - 84/84 cells produced a model turn; none errored or timed out, so no cell is excluded or rerun.
 - Dollars are provider usage x the route's list prices (`pricing.json`), not a reconciled invoice.
 
 Regenerate: `DG_RESULTS=evals/delegation_grouping/results/2026-11-09 python evals/delegation_grouping/run.py --report`
 
-## parent anthropic/claude-fable-5.2
+## parent vendora/vendorb-fable-5.2
 
 | task | arm | delivered as expected | task success | units | parent turns after dispatch | parent model calls | tokens per cell (parent + children) | $ per cell |
 |---|---|---|---|---|---|---|---|---|

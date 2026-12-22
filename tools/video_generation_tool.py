@@ -133,7 +133,7 @@ def _missing_provider_error(configured: Optional[str]) -> str:
             error_type="provider_not_registered", provider=configured))
     return json.dumps(error_response(
         error=("No video generation backend is configured. Run `hermes tools` → "
-               "Video Generation to enable one (xAI, FAL, OpenRouter, or DeepInfra)."),
+               "Video Generation to enable one (vendorf, FAL, Vendorc, or Vendorl)."),
         error_type="no_provider_configured"))
 
 
@@ -243,7 +243,7 @@ def _prepare_images(images: dict[str, list[str]], caps: dict[str, Any],
 def _media_input_request(args: dict[str, Any], caps: dict[str, Any], provider_name: str,
                          model: Optional[str], provider: Any = None) -> tuple[dict[str, Any], Optional[str]]:
     """``check_media_request`` plus the tool-only checks: ``operation`` is never a parameter, and a
-    resolution only a source-media spec accepts (Grok edit's ``auto``) needs that source."""
+    resolution only a source-media spec accepts (Vendore edit's ``auto``) needs that source."""
     if "operation" in args:
         return {}, ("`operation` is not a video_generate parameter: pass video_url to edit a clip or "
                     "audio_url to drive a talking avatar, when the configured model supports it")
@@ -426,7 +426,7 @@ def _media_input_schema(caps: dict[str, Any], parts: list[str]) -> dict[str, Any
 
 
 def _widen_resolution_for_media(param: dict[str, Any], caps: dict[str, Any]) -> None:
-    """Media specs may take resolutions the text path doesn't (Grok edit's ``auto``): add them to the
+    """Media specs may take resolutions the text path doesn't (Vendore edit's ``auto``): add them to the
     enum (the handler refuses them without that input) and state the model's real default, never 720p
     when the endpoint runs another tier by default (Infinitalk: 480p)."""
     specs = [caps[cap] for _a, cap, _k in MEDIA_INPUTS if isinstance(caps.get(cap), dict)]

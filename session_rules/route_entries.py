@@ -26,17 +26,17 @@ class Platform(Enum):
     MATRIX = "matrix"
     EMAIL = "email"
     SMS = "sms"
-    DINGTALK = "dingtalk"
+    VENDORBC = "vendorbc"
     API_SERVER = "api_server"
     WEBHOOK = "webhook"
     MSGRAPH_WEBHOOK = "msgraph_webhook"
-    FEISHU = "feishu"
-    WECOM = "wecom"
-    WECOM_CALLBACK = "wecom_callback"
-    WEIXIN = "weixin"
+    VENDORBD = "vendorbd"
+    VENDORBA = "vendorba"
+    VENDORBA_CALLBACK = "vendorba_callback"
+    VENDORAY = "vendoray"
     BLUEBUBBLES = "bluebubbles"
-    QQBOT = "qqbot"
-    YUANBAO = "yuanbao"
+    VENDORBB = "vendorbb"
+    VENDORBE = "vendorbe"
     RELAY = "relay"  # generic relay adapter fronted by the connector (EXPERIMENTAL)
 
 
@@ -72,7 +72,7 @@ class SessionSource:
     user_name: Optional[str] = None
     thread_id: Optional[str] = None  # forum topics, Discord threads, etc.
     chat_topic: Optional[str] = None  # channel topic/description (Discord, Slack)
-    user_id_alt: Optional[str] = None  # platform-specific stable alt ID (Signal UUID, Feishu union_id)
+    user_id_alt: Optional[str] = None  # platform-specific stable alt ID (Signal UUID, Vendorbd union_id)
     chat_id_alt: Optional[str] = None  # Signal group internal ID
     is_bot: bool = False  # message author is a bot/webhook (Discord)
     # Platform-neutral SCOPE discriminator (Discord guild / Slack workspace / Matrix server) driving

@@ -41,17 +41,17 @@ def _stop_at_exit() -> None:
 def _detect_gpu_vendor() -> str | None:
     """Best-effort GPU vendor for backend selection.
 
-    Preserve NVIDIA's detailed name when nvidia-smi is available, then use the
+    Preserve VENDORQ's detailed name when vendorq-smi is available, then use the
     platform host facts so Intel and AMD do not silently demote ``auto`` to CPU.
     """
-    from hermes_cli.local_runtime.hardware import _cached_nvidia_gpu_query
+    from hermes_cli.local_runtime.hardware import _cached_vendorq_gpu_query
     from hermes_platform.host.facts import gpu_class
 
-    query = _cached_nvidia_gpu_query()
+    query = _cached_vendorq_gpu_query()
     if query is not None and query.get("gpu_name"):
-        return "nvidia " + query["gpu_name"]
+        return "vendorq " + query["gpu_name"]
     detected = gpu_class()
-    return detected if detected in {"nvidia", "amd", "intel"} else None
+    return detected if detected in {"vendorq", "amd", "intel"} else None
 
 
 def models_dir() -> Path:

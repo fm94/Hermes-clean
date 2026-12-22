@@ -1,5 +1,5 @@
 """Live-voice hand-offs to Hermes turns (``speech.voice.live_delegation``): the contract a CLI or
-Discord Grok Voice call depends on, driven through the controller with a recording session and
+Discord Vendore Voice call depends on, driven through the controller with a recording session and
 turn runner."""
 
 from __future__ import annotations

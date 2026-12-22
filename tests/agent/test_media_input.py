@@ -70,11 +70,11 @@ def test_audio_file_with_cover_art_is_audio_not_video(tmp_path, monkeypatch):
 
 def test_main_model_supports_audio_override_stays_on_the_main_model(monkeypatch):
     monkeypatch.setattr("agent.models_dev.get_model_info", lambda *a, **k: None)
-    cfg = {"model": {"default": "gpt-6.3-astra", "provider": "openai-codex", "supports_audio": True}}
+    cfg = {"model": {"default": "gpt-6.3-astra", "provider": "vendorac", "supports_audio": True}}
 
     # The ``model:`` block describes the main model; a fallback or switched route keeps its own verdict.
-    assert mi.decide_media_input_mode("audio", "openrouter", "anthropic/claude-sonnet-4", cfg) == "text"
-    assert mi.decide_media_input_mode("audio", "openai-codex", "gpt-6.3-astra", cfg) == "native"
+    assert mi.decide_media_input_mode("audio", "vendorc", "vendora/vendorb-sonnet-4", cfg) == "text"
+    assert mi.decide_media_input_mode("audio", "vendorac", "gpt-6.3-astra", cfg) == "native"
 
 
 def _wav(path, seconds: float, rate: int = 8000) -> None:
@@ -177,6 +177,6 @@ def test_video_goes_to_a_seeing_main_model_even_with_an_auxiliary_vision_backend
     from agent.media_input import decide_media_input_mode
 
     monkeypatch.setattr(image_routing, "_lookup_supports_vision", lambda *a, **k: True)
-    cfg = {"auxiliary": {"vision": {"provider": "nous", "model": "google/gemini-3.8-flash"}}}
+    cfg = {"auxiliary": {"vision": {"provider": "nous", "model": "google/vendord-3.8-flash"}}}
     assert image_routing.decide_image_input_mode("openai-api", "gpt-6.3-astra", cfg) == "text"
     assert decide_media_input_mode("video", "openai-api", "gpt-6.3-astra", cfg, api_mode="codex_responses") == "native"

@@ -128,7 +128,7 @@ describe('live call words', () => {
   it("a restarted call shows its first words even when they repeat the last call's hypothesis", () => {
     const { captions, feed } = call()
 
-    // Grok's live hypothesis, then the call ends before it becomes a transcript.
+    // Vendore's live hypothesis, then the call ends before it becomes a transcript.
     captions.userHearing('Hello')
     captions.flush()
     feed.reset()

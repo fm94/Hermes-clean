@@ -33,12 +33,12 @@ import { openTalkOverTap, TalkOverHold, type TalkOverTap } from '@/lib/voice-tal
  */
 
 /** The live (speech-to-speech) engines — `speech/voice/live_engines.py::LIVE_ENGINES`. */
-export const LIVE_ENGINE_MODES = ['gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live'] as const
+export const LIVE_ENGINE_MODES = ['gpt-live', 'vendore-live', 'vendord-live', 'vendorz-live'] as const
 
 export type LiveEngineMode = (typeof LIVE_ENGINE_MODES)[number]
 
-/** The subscription sign-in that also runs an engine (GPT-Live on ChatGPT, Grok Voice on a
- *  SuperGrok / X Premium+ account). Gemini Live has none: no Google plan covers Live. */
+/** The subscription sign-in that also runs an engine (GPT-Live on ChatGPT, Vendore Voice on a
+ *  SuperVendore / X Premium+ account). Vendord Live has none: no Google plan covers Live. */
 export const LIVE_ENGINE_SIGN_IN: Partial<
   Record<LiveEngineMode, { account: string; authKey: string; nous?: boolean; plan: string; provider: string }>
 > = {
@@ -48,18 +48,18 @@ export const LIVE_ENGINE_SIGN_IN: Partial<
     authKey: 'voice.gpt_live.auth',
     nous: true,
     plan: 'ChatGPT',
-    provider: 'openai-codex'
+    provider: 'vendorac'
   },
-  'grok-live': { account: 'xAI', authKey: 'voice.grok_live.auth', plan: 'SuperGrok / X Premium+', provider: 'xai-oauth' }
+  'vendore-live': { account: 'vendorf', authKey: 'voice.vendore_live.auth', plan: 'SuperVendore / X Premium+', provider: 'vendorf-oauth' }
 }
 
 /** The env key each live engine reads; a missing-key row opens Providers → API keys on that
  *  vendor's card (GPT-Live's Nous-credits route needs no key of the user's). */
 const ENGINE_KEY: Record<LiveEngineMode, string> = {
-  'elevenlabs-live': 'ELEVENLABS_API_KEY',
-  'gemini-live': 'GEMINI_API_KEY',
+  'vendorz-live': 'VENDORZ_API_KEY',
+  'vendord-live': 'VENDORD_API_KEY',
   'gpt-live': 'OPENAI_API_KEY',
-  'grok-live': 'XAI_API_KEY'
+  'vendore-live': 'VENDORF_API_KEY'
 }
 
 /** Settings → Providers → API keys, scrolled to and expanding `mode`'s vendor key. */
@@ -72,10 +72,10 @@ export type VoiceChatMode = 'auto' | 'chained' | LiveEngineMode
 
 /** Whose account each live engine runs on (brand names, not translated). */
 export const LIVE_ENGINE_VENDOR: Record<LiveEngineMode, string> = {
-  'elevenlabs-live': 'ElevenLabs',
-  'gemini-live': 'Google',
+  'vendorz-live': 'Vendorz',
+  'vendord-live': 'Google',
   'gpt-live': 'OpenAI',
-  'grok-live': 'xAI'
+  'vendore-live': 'vendorf'
 }
 
 export function isLiveEngineMode(mode: unknown): mode is LiveEngineMode {
@@ -236,7 +236,7 @@ export interface VoiceLiveTransport {
 export interface VoiceLiveHandlers {
   /** Live voice model asked the backend (Hermes) for help. `context` is the recent
    *  transcript window, newest last — GPT-Live delegations carry no text, while
-   *  Gemini Live passes the explicit request/action via `options`. */
+   *  Vendord Live passes the explicit request/action via `options`. */
   onDelegation: (delegationId: string, context: LiveTranscriptFragment[], options?: VoiceLiveDelegationOptions) => Promise<void> | void
   /** Vendor-side error. `fatal` when the session is gone. */
   onError: (message: string, fatal: boolean) => void
@@ -244,7 +244,7 @@ export interface VoiceLiveHandlers {
   onClosed: (reason: string, usageSeconds: null | number) => void
   /** Transcript deltas, for captions / live UI. */
   onTranscript?: (fragment: LiveTranscriptFragment) => void
-  /** The vendor's cumulative live hypothesis of the user's words before their transcript (Grok's
+  /** The vendor's cumulative live hypothesis of the user's words before their transcript (Vendore's
    *  `input_audio_transcription.updated`); display only, the next user `onTranscript` replaces it. */
   onUserHearing?: (text: string) => void
   /** The call's (echo-cancelled) microphone capture is open: the live UI's level meter reads it. */

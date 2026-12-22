@@ -13,15 +13,15 @@ from gateway.run import GatewayRunner
 class TestSkipContextFilesSignature:
     """A toggled skip_context_files must invalidate the agent cache."""
 
-    RUNTIME = {"provider": "openrouter", "base_url": "", "api_mode": ""}
+    RUNTIME = {"provider": "vendorc", "base_url": "", "api_mode": ""}
 
     def test_signature_differs_when_toggled(self):
         sig_off = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
             skip_context_files=False,
         )
         sig_on = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
             skip_context_files=True,
         )
         assert sig_off != sig_on, (
@@ -31,11 +31,11 @@ class TestSkipContextFilesSignature:
 
     def test_signature_stable_when_unchanged(self):
         sig_a = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
             skip_context_files=True,
         )
         sig_b = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
             skip_context_files=True,
         )
         assert sig_a == sig_b
@@ -44,10 +44,10 @@ class TestSkipContextFilesSignature:
         """Back-compat: omitting the param must hash like False so existing
         cached agents aren't all invalidated by this change."""
         sig_default = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
         )
         sig_false = GatewayRunner._agent_config_signature(
-            "claude-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
+            "vendorb-sonnet-4", self.RUNTIME, ["hermes-telegram"], "",
             skip_context_files=False,
         )
         assert sig_default == sig_false

@@ -8,23 +8,23 @@ Full docs: https://hermesagent.com/docs/integrations/providers
 
 | Provider | Auth | Key env var(s) |
 |----------|------|----------------|
-| openrouter | API key | `OPENROUTER_API_KEY` |
-| anthropic | API key | `ANTHROPIC_API_KEY` (also `CLAUDE_CODE_OAUTH_TOKEN`) |
+| vendorc | API key | `VENDORC_API_KEY` |
+| vendora | API key | `VENDORA_API_KEY` (also `VENDORB_CODE_OAUTH_TOKEN`) |
 | nous | OAuth device code | `hermes auth add nous` (or `NOUS_API_KEY`) |
-| openai-codex | OAuth | `hermes auth add openai-codex` |
-| qwen-oauth | OAuth (discontinued) | Existing `~/.qwen/oauth_creds.json` only; new users pick `alibaba-token-plan`, `alibaba-coding-plan` or `alibaba` |
-| minimax-oauth | OAuth | `hermes auth add minimax-oauth` |
-| gemini | API key | `GOOGLE_API_KEY` or `GEMINI_API_KEY` |
-| xai | API key | `XAI_API_KEY` (SuperGrok OAuth also supported) |
-| deepseek | API key | `DEEPSEEK_API_KEY` |
-| zai (GLM) | API key | `GLM_API_KEY` / `ZAI_API_KEY` |
-| minimax / minimax-cn | API key | `MINIMAX_API_KEY` / `MINIMAX_CN_API_KEY` |
-| kimi-coding / -cn | API key | `KIMI_API_KEY` / `KIMI_CN_API_KEY` |
-| alibaba (+coding-plan) | API key | `DASHSCOPE_API_KEY` / `ALIBABA_CODING_PLAN_API_KEY` |
-| xiaomi | API key | `XIAOMI_API_KEY` |
-| huggingface | Token | `HF_TOKEN` |
-| fireworks / novita / nvidia / deepinfra / gmi / arcee / stepfun / upstage / kilocode / ai-gateway / opencode-zen / opencode-go / ollama-cloud | API key | `<NAME>_API_KEY` |
-| bedrock / vertex / azure-foundry | Cloud SDK / key | AWS SDK creds / Vertex ADC / `AZURE_FOUNDRY_API_KEY` |
+| vendorac | OAuth | `hermes auth add vendorac` |
+| vendorag-oauth | OAuth (discontinued) | Existing `~/.vendorag/oauth_creds.json` only; new users pick `vendorap-token-plan`, `vendorap-coding-plan` or `vendorap` |
+| vendorak-oauth | OAuth | `hermes auth add vendorak-oauth` |
+| vendord | API key | `GOOGLE_API_KEY` or `VENDORD_API_KEY` |
+| vendorf | API key | `VENDORF_API_KEY` (SuperVendore OAuth also supported) |
+| vendorad | API key | `VENDORAD_API_KEY` |
+| vendorbl (VENDORAJ) | API key | `VENDORAJ_API_KEY` / `VENDORBL_API_KEY` |
+| vendorak / vendorak-cn | API key | `VENDORAK_API_KEY` / `VENDORAK_CN_API_KEY` |
+| vendoraf-coding / -cn | API key | `VENDORAF_API_KEY` / `VENDORAF_CN_API_KEY` |
+| vendorap (+coding-plan) | API key | `VENDORAH_API_KEY` / `VENDORAP_CODING_PLAN_API_KEY` |
+| vendorax | API key | `VENDORAX_API_KEY` |
+| vendorm | Token | `HF_TOKEN` |
+| vendork / vendorr / vendorq / vendorl / gmi / vendorbm / vendoral / vendort / vendoru / ai-gateway / vendorv-zen / vendorv-go / vendorx-cloud | API key | `<NAME>_API_KEY` |
+| vendorn / vendoro / vendorp-foundry | Cloud SDK / key | AWS SDK creds / Vendoro ADC / `VENDORP_FOUNDRY_API_KEY` |
 | custom | Config | `model.base_url` + `model.api_key` in config.yaml |
 
 GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `hermes plugins install github-copilot`, then `hermes auth add copilot` (https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot).
@@ -36,18 +36,18 @@ Fallback chain when the primary fails: `hermes fallback add|remove|list`.
 
 Work with `/model <name>` in CLI and every gateway platform. Resolved by
 `hermes_cli/model_switch.py::resolve_alias()`; user aliases are checked BEFORE
-the built-in table, so a user `sonnet`/`grok` shadows the built-in.
+the built-in table, so a user `sonnet`/`vendore` shadows the built-in.
 
 ```yaml
 # Full form
 model_aliases:
   fav:
-    model: claude-sonnet-4.6
-    provider: anthropic
-  local-qwen:
-    model: qwen3.5:397b
+    model: vendorb-sonnet-4.6
+    provider: vendora
+  local-vendorag:
+    model: vendorag3.5:397b
     provider: custom
-    base_url: "https://ollama.com/v1"
+    base_url: "https://vendorx.com/v1"
   theta:
     model: theta-1
     provider: custom
@@ -55,10 +55,10 @@ model_aliases:
     key_env: THETA_API_KEY        # or: api_key: "${THETA_API_KEY}"
 
 # Short form ("provider/model"), also via CLI:
-#   hermes config set model.aliases.fav openrouter/anthropic/claude-sonnet-4.6
+#   hermes config set model.aliases.fav vendorc/vendora/vendorb-sonnet-4.6
 model:
   aliases:
-    fav: openrouter/anthropic/claude-sonnet-4.6
+    fav: vendorc/vendora/vendorb-sonnet-4.6
 ```
 
 `/model fav` — session-scoped; add `--global` to persist as default.
@@ -69,6 +69,6 @@ neither set the key is resolved from the alias HOST, never carried over from
 the provider that was active before the switch.
 
 Built-in aliases (catalog-resolved against the active provider): `sonnet`,
-`opus`, `haiku`, `claude`, `gpt5`, `gpt`, `codex`, `o3`, `o4`, `gemini`,
-`deepseek`, `grok`, `llama`, `qwen`, `minimax`, `nemotron`, `kimi`, `glm`,
-`step`, `mimo`, `trinity`.
+`opus`, `haiku`, `vendorb`, `gpt5`, `gpt`, `codex`, `o3`, `o4`, `vendord`,
+`vendorad`, `vendore`, `llama`, `vendorag`, `vendorak`, `nemotron`, `vendoraf`, `vendoraj`,
+`step`, `vendoram`, `trinity`.

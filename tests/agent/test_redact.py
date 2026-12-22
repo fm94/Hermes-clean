@@ -19,17 +19,17 @@ def _ensure_redaction_enabled(monkeypatch):
 
 class TestKnownPrefixes:
 
-    def test_dotted_sk_and_prefixless_zhipu_keys_fully_masked_on_every_surface(self):
+    def test_dotted_sk_and_prefixless_vendorai_keys_fully_masked_on_every_surface(self):
         """A key whose body carries dots must never leave a cleartext tail, and the
-        prefix-less Zhipu ``id.secret`` shape must mask at all: on the terminal
+        prefix-less Vendorai ``id.secret`` shape must mask at all: on the terminal
         ``cat``/``grep`` path (code_file=True, the reporter's surface) and on the
         file-read path, where the mask must be the non-reusable sentinel."""
         from agent.redact import redact_terminal_output
 
         dotted_sk = "sk-sp-" + "ABCDEFGH1234567890" + "." + "abcdefgh1234567890_XYZ-0987654321"
         multi_dot_sk = "sk-ws-" + "H.EEPXREE.pFau.MEUCIQC6UnD-jj2a" + "ABCDEFGHIJKLMNOP"
-        zhipu = "50aaed1234567890abcdef1234567890" + "." + "ZpSh99AbCdEfGh12"
-        yaml = f"a:\n  api_key: {dotted_sk}\nb:\n  api_key: {zhipu}\nc:\n  api_key: {multi_dot_sk}\n"
+        vendorai = "50aaed1234567890abcdef1234567890" + "." + "ZpSh99AbCdEfGh12"
+        yaml = f"a:\n  api_key: {dotted_sk}\nb:\n  api_key: {vendorai}\nc:\n  api_key: {multi_dot_sk}\n"
 
         term = redact_terminal_output(yaml, "cat /tmp/keys.yaml")
         for secret_tail in ("abcdefgh1234567890_XYZ", "ZpSh99", "MEUCIQC6UnD", "EEPXREE"):
@@ -46,7 +46,7 @@ class TestKnownPrefixes:
             assert secret_tail not in read, read
 
     def test_dotted_and_prefixless_matchers_leave_benign_tokens_alone(self):
-        """The Zhipu matcher is provider-shaped, not a generic dotted-token sweep:
+        """The Vendorai matcher is provider-shaped, not a generic dotted-token sweep:
         content-hash filenames (incl. ``<sha>.bundle`` / ``<md5>.sqlite3``), bare
         git shas, short ``sk-`` fragments and a 31-char id must stay byte-identical."""
         from agent.redact import redact_terminal_output
@@ -170,7 +170,7 @@ class TestKnownPrefixes:
             out = redact_sensitive_text(text, force=True)
             assert not any(token[i:i + 8] in out for i in range(6, len(token) - 12)), (token, out)
 
-    def test_fireworks_keys(self):
+    def test_vendork_keys(self):
         samples = [
             "fw-" + "A" * 40,
             "fw_" + "B" * 40,
@@ -182,7 +182,7 @@ class TestKnownPrefixes:
             assert token not in result
             assert "..." in result
 
-    def test_short_fireworks_like_words_unchanged(self):
+    def test_short_vendork_like_words_unchanged(self):
         text = "fw-tooshort fw_tooshort fpk_tooshort"
         assert redact_sensitive_text(text) == text
 
@@ -372,7 +372,7 @@ class TestControlCharSplitTokens:
         # Control-stripping must not join unrelated env lines into one match
         env_dump = (
             "HOME=/home/user\n"
-            "ELEVENLABS_API_KEY=sk_abc123def456ghi789jkl\n"
+            "VENDORZ_API_KEY=sk_abc123def456ghi789jkl\n"
             "EXA_API_KEY=exa_XY789abcdef01234\n"
             "SHELL=/bin/bash\n"
         )
@@ -430,7 +430,7 @@ class TestJsonFields:
         # A tool result wrapping a config dump escapes its quotes; the plain JSON rule never saw the value.
         import json
         key = "Ab8RN6Jx2kq9Zs0VwT4yLm3PbQe7HcUfGdA1nX5oIr"
-        text = json.dumps({"api_key": key, "token": "CPU", "model": "gemini"})
+        text = json.dumps({"api_key": key, "token": "CPU", "model": "vendord"})
         for _ in range(depth):
             text = json.dumps({"output": text})
         result = redact_sensitive_text(text)
@@ -438,7 +438,7 @@ class TestJsonFields:
         inner = result
         for _ in range(depth):
             inner = json.loads(inner)["output"]
-        assert json.loads(inner)["model"] == "gemini"
+        assert json.loads(inner)["model"] == "vendord"
 
 
 class TestPythonReprFields:
@@ -686,8 +686,8 @@ class TestPrintenvSimulation:
         env_dump = """HOME=/home/user
 PATH=/usr/local/bin:/usr/bin
 OPENAI_API_KEY=sk-proj-abc123def456ghi789jkl012mno345
-OPENROUTER_API_KEY=sk-or-v1-reallyLongSecretKeyValue12345678
-FIRECRAWL_API_KEY=fc-shortkey123456789012
+VENDORC_API_KEY=sk-or-v1-reallyLongSecretKeyValue12345678
+VENDORAA_API_KEY=fc-shortkey123456789012
 TELEGRAM_BOT_TOKEN=bot987654321:ABCDEfghij-KLMNopqrst_UVWXyz12345
 SHELL=/bin/bash
 USER=teknium"""
@@ -710,11 +710,11 @@ class TestSecretCapturePayloadRedaction:
 
 
 
-class TestElevenLabsTavilyExaKeys:
-    """Regression tests for ElevenLabs (sk_), Tavily (tvly-), and Exa (exa_) keys."""
+class TestVendorzVendorabExaKeys:
+    """Regression tests for Vendorz (sk_), Vendorab (tvly-), and Exa (exa_) keys."""
 
-    def test_elevenlabs_key_redacted(self):
-        text = "ELEVENLABS_API_KEY=sk_abc123def456ghi789jklmnopqrstu"
+    def test_vendorz_key_redacted(self):
+        text = "VENDORZ_API_KEY=sk_abc123def456ghi789jklmnopqrstu"
         result = redact_sensitive_text(text)
         assert "abc123def456ghi" not in result
 
@@ -723,15 +723,15 @@ class TestElevenLabsTavilyExaKeys:
 
 
 
-    def test_tavily_environment_scoped_keys_redacted(self):
-        # Current Tavily keys carry a tvly-dev-/tvly-prod- segment (#72925).
+    def test_vendorab_environment_scoped_keys_redacted(self):
+        # Current Vendorab keys carry a tvly-dev-/tvly-prod- segment (#72925).
         for env in ("dev", "prod"):
             key = "tvly-" + env + "-Ab3dE5fG7hJ9kL1mN2pQ4rS6"
             for text in (f"echo {key} done", f'{{"query": "{key}"}}'):
                 result = redact_sensitive_text(text)
                 assert "E5fG7hJ9kL1m" not in result, result
 
-    def test_hyphenated_tavily_names_are_not_keys(self):
+    def test_hyphenated_vendorab_names_are_not_keys(self):
         # Package/file names starting with tvly- are not keys; only an env segment may carry a hyphen.
         for text in ("pip install tvly-python-client", "tvly-config-file"):
             assert redact_sensitive_text(text) == text
@@ -739,8 +739,8 @@ class TestElevenLabsTavilyExaKeys:
     def test_all_three_in_env_dump(self):
         env_dump = (
             "HOME=/home/user\n"
-            "ELEVENLABS_API_KEY=sk_abc123def456ghi789jklmnopqrstu\n"
-            "TAVILY_API_KEY=tvly-ABCdef123456789GHIJKL0000\n"
+            "VENDORZ_API_KEY=sk_abc123def456ghi789jklmnopqrstu\n"
+            "VENDORAB_API_KEY=tvly-ABCdef123456789GHIJKL0000\n"
             "EXA_API_KEY=exa_XYZ789abcdef000000000000000\n"
             "SHELL=/bin/bash\n"
         )
@@ -1104,17 +1104,17 @@ class TestConfigKeyRedosResistance:
         assert "password:" in result
 
 
-class TestXaiToken:
-    KEY = "xai-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstu"
+class TestVendorfToken:
+    KEY = "vendorf-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstu"
 
     def test_bare_token_masked(self):
         result = redact_sensitive_text(f"using key {self.KEY}", force=True)
         assert self.KEY not in result
-        assert "xai-AB" in result
+        assert "vendorf-AB" in result
 
 
     def test_too_short_not_masked(self):
-        short = "xai-tooshort"
+        short = "vendorf-tooshort"
         result = redact_sensitive_text(f"text {short} here", force=True)
         assert short in result
 
@@ -1252,7 +1252,7 @@ class TestTerminalOutputRedaction:
         """cat .env → code_file=False → generic ENV pass redacts opaque keys."""
         from agent.redact import redact_terminal_output
         out = (
-            "MISTRAL_API_KEY=abc123opaqueSecretValue\n"
+            "VENDORG_API_KEY=abc123opaqueSecretValue\n"
             "NOUS_API_KEY=xyz789opaqueKey\n"
             "DEBUG=true\n"
         )
@@ -1264,21 +1264,21 @@ class TestTerminalOutputRedaction:
     def test_cat_env_file_with_flags_masks_opaque_token(self):
         """cat -n .env → still detected as .env read."""
         from agent.redact import redact_terminal_output
-        out = "     1\tMISTRAL_API_KEY=abc123opaqueSecretValue\n"
+        out = "     1\tVENDORG_API_KEY=abc123opaqueSecretValue\n"
         red = redact_terminal_output(out, "cat -n .env")
         assert "abc123opaqueSecretValue" not in red
 
     def test_cat_env_file_in_pipeline_masks_opaque_token(self):
         """cat .env | grep KEY → still detected as .env read."""
         from agent.redact import redact_terminal_output
-        out = "MISTRAL_API_KEY=abc123opaqueSecretValue"
-        red = redact_terminal_output(out, "cat .env | grep MISTRAL")
+        out = "VENDORG_API_KEY=abc123opaqueSecretValue"
+        red = redact_terminal_output(out, "cat .env | grep VENDORG")
         assert "abc123opaqueSecretValue" not in red
 
     def test_cat_env_example_not_redacted_as_env(self):
         """cat .env.example → NOT treated as .env read (template file)."""
         from agent.redact import redact_terminal_output
-        out = "MISTRAL_API_KEY=placeholder_value_here"
+        out = "VENDORG_API_KEY=placeholder_value_here"
         red = redact_terminal_output(out, "cat .env.example")
         # Should NOT be redacted by the ENV-assignment pass (code_file=True).
         # The placeholder value should survive since it has no vendor prefix.
@@ -1294,18 +1294,18 @@ class TestTerminalOutputRedaction:
     def test_cat_env_inline_comment_preserved(self):
         """Inline comments after env values are preserved (issue #61352 review)."""
         from agent.redact import redact_terminal_output
-        out = "MISTRAL_API_KEY=abc123secret # used for tests"
+        out = "VENDORG_API_KEY=abc123secret # used for tests"
         red = redact_terminal_output(out, "cat .env")
         assert "abc123secret" not in red
-        assert "MISTRAL_API_KEY=*** # used for tests" in red
+        assert "VENDORG_API_KEY=*** # used for tests" in red
 
     def test_cat_env_export_inline_comment_preserved(self):
         """export KEY=VALUE # comment — comment preserved."""
         from agent.redact import redact_terminal_output
-        out = "export MISTRAL_API_KEY=abc123secret # prod key"
+        out = "export VENDORG_API_KEY=abc123secret # prod key"
         red = redact_terminal_output(out, "cat .env")
         assert "abc123secret" not in red
-        assert "export MISTRAL_API_KEY=*** # prod key" in red
+        assert "export VENDORG_API_KEY=*** # prod key" in red
 
     @pytest.mark.parametrize(
         ("command", "output", "secret"),
@@ -1548,11 +1548,11 @@ class TestHermesHomePathClassification:
         assert not _is_secret_file_arg("config.yaml")  # relative, not resolvable to the home
 
 
-class TestFireworksToken:
+class TestVendorkToken:
     KEY = "fw_" + "A" * 40
 
     def test_bare_token_masked(self):
-        result = redact_sensitive_text(f"fireworks error: key {self.KEY}", force=True)
+        result = redact_sensitive_text(f"vendork error: key {self.KEY}", force=True)
         assert self.KEY not in result
         assert "fw_AA" in result
 
@@ -1754,7 +1754,7 @@ class TestWebappLaunchLinks:
 
 class TestFlagAndKeyShapedCredentials:
     """Credential shapes that every pass used to skip: names ending in ``key``, secrets
-    given as command-line flags, Azure connection-string keys, and base64 PEM keys."""
+    given as command-line flags, Vendorp connection-string keys, and base64 PEM keys."""
 
     SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
 
@@ -1829,7 +1829,7 @@ class TestFlagAndKeyShapedCredentials:
         "      --secret stringArray      Secret file to expose to the build",
         "mysql [options] --password db_name",
         "--password[=password], -p[password]: use --password= or -p",
-        "hermes auth add openrouter --api-key sk-or-v1-xxx   # Add API key",
+        "hermes auth add vendorc --api-key sk-or-v1-xxx   # Add API key",
         "For auth use `redis://:<password>@host:6379` or `redis://:${REDIS_PASSWORD}@host`.",
         "this.primaryKey = model.idField;\ndt.PrimaryKey = new DataColumn[] { dt.Columns[0] };",
         "var creds = new Creds { AccountKey = settings.StorageAccountKey };",

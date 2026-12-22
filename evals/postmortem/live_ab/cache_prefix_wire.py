@@ -10,7 +10,7 @@ os.environ.setdefault("HERMES_HOME", os.path.expanduser("~/.hermes"))
 if "--hermes-home" in sys.argv:
     os.environ["HERMES_HOME"] = sys.argv[sys.argv.index("--hermes-home") + 1]
 arm = sys.argv[2] if len(sys.argv) > 2 else "A"
-import agent.anthropic_message_convert as amc
+import agent.vendora_message_convert as amc
 if arm == "B":
     def _keep_all(result, base_url, model):
         for idx, m in amc._assistant_block_lists(result):
@@ -18,11 +18,11 @@ if arm == "B":
                 if amc._block_type(b) in amc._THINKING_TYPES: b.pop("cache_control", None)
             m.pop("_thinking_signature_invalidated", None)
     amc._manage_thinking_signatures = _keep_all
-# Capture every outbound Anthropic-format payload
+# Capture every outbound Vendora-format payload
 captured = []
-import agent.anthropic_adapter as ad
+import agent.vendora_adapter as ad
 _orig_convert = None
-for name in ("convert_messages_to_anthropic", "to_anthropic_messages", "convert_to_anthropic", "build_anthropic_messages"):
+for name in ("convert_messages_to_vendora", "to_vendora_messages", "convert_to_vendora", "build_vendora_messages"):
     if hasattr(amc, name): _orig_convert = (name, getattr(amc, name)); break
 if _orig_convert is None:
     # find the public converter: the function that calls _manage_thinking_signatures at line ~703
@@ -44,9 +44,9 @@ if hasattr(ad, name): setattr(ad, name, _wrapped)
 print("hooked converter:", name)
 from run_agent import AIAgent
 from hermes_cli.runtime_provider import resolve_runtime_provider
-rt = resolve_runtime_provider(requested="nous", target_model="anthropic/claude-fable-5.1")
+rt = resolve_runtime_provider(requested="nous", target_model="vendora/vendorb-fable-5.1")
 sid = f"f0wire_{arm}_{int(time.time())}"
-ag = AIAgent(model="anthropic/claude-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
+ag = AIAgent(model="vendora/vendorb-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
              api_mode=rt.get("api_mode"), session_id=sid, quiet_mode=True, enabled_toolsets=["file", "terminal"],
              platform="cli", max_iterations=10, skip_context_files=True, skip_memory=True,
              reasoning_config={"enabled": True, "effort": "medium"})

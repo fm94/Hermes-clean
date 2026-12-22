@@ -1,6 +1,6 @@
 """Regression tests for #53259.
 
-When TTS/STT packages (edge-tts, elevenlabs, mistralai) installed outside
+When TTS/STT packages (edge-tts, vendorz, vendorg) installed outside
 the venv but importable on sys.path (e.g. via PYTHONPATH, Docker layered
 filesystems), the lazy-import helpers must fall through to the raw import
 instead of re-raising dependency-provisioning failures as ImportError.
@@ -22,13 +22,13 @@ from pm.extras import ensure_import as _pm_ensure_import
 def _clean_tts_modules():
     """Remove TTS packages from sys.modules so each test starts fresh."""
     removed = {}
-    for name in ("edge_tts", "elevenlabs", "elevenlabs.client",
-                 "mistralai", "mistralai.client"):
+    for name in ("edge_tts", "vendorz", "vendorz.client",
+                 "vendorg", "vendorg.client"):
         if name in sys.modules:
             removed[name] = sys.modules.pop(name)
     yield
-    for name in ("edge_tts", "elevenlabs", "elevenlabs.client",
-                 "mistralai", "mistralai.client"):
+    for name in ("edge_tts", "vendorz", "vendorz.client",
+                 "vendorg", "vendorg.client"):
         sys.modules.pop(name, None)
     sys.modules.update(removed)
 
@@ -52,64 +52,64 @@ class TestEdgeTtsPythonpathFallback:
                 _import_edge_tts()
 
 
-class TestElevenLabsPythonpathFallback:
+class TestVendorzPythonpathFallback:
     def test_falls_through_on_provisioning_failure(self):
         """A provisioning failure must not prevent raw import."""
         mock_cls = MagicMock()
         mock_client_pkg = MagicMock()
-        mock_client_pkg.ElevenLabs = mock_cls
+        mock_client_pkg.Vendorz = mock_cls
         with patch.dict(sys.modules, {
-            "elevenlabs": mock_client_pkg,
-            "elevenlabs.client": mock_client_pkg,
+            "vendorz": mock_client_pkg,
+            "vendorz.client": mock_client_pkg,
         }), patch("pm.extras.ensure_import", side_effect=RuntimeError("provisioning failed")):
-            from tools.tts_tool import _import_elevenlabs
-            result = _import_elevenlabs()
+            from tools.tts_tool import _import_vendorz
+            result = _import_vendorz()
         assert result is mock_cls
 
     def test_raises_when_package_truly_missing(self):
         """When the package is truly absent, ImportError must propagate."""
         with patch("pm.extras.ensure_import"), \
-             patch.dict(sys.modules, {"elevenlabs": None,
-                                      "elevenlabs.client": None}):
-            from tools.tts_tool import _import_elevenlabs
+             patch.dict(sys.modules, {"vendorz": None,
+                                      "vendorz.client": None}):
+            from tools.tts_tool import _import_vendorz
             with pytest.raises(ImportError):
-                _import_elevenlabs()
+                _import_vendorz()
 
 
-class TestMistralPythonpathFallback:
+class TestVendorgPythonpathFallback:
     def test_falls_through_on_provisioning_failure(self):
         """A provisioning failure must not prevent raw import."""
         mock_cls = MagicMock()
-        mock_mistralai = MagicMock()
-        mock_mistralai.Mistral = mock_cls
+        mock_vendorg = MagicMock()
+        mock_vendorg.Vendorg = mock_cls
         with patch.dict(sys.modules, {
-            "mistralai": mock_mistralai,
-            "mistralai.client": mock_mistralai,
+            "vendorg": mock_vendorg,
+            "vendorg.client": mock_vendorg,
         }), patch("pm.extras.ensure_import", side_effect=RuntimeError("provisioning failed")):
-            from tools.tts_tool import _import_mistral_client
-            result = _import_mistral_client()
+            from tools.tts_tool import _import_vendorg_client
+            result = _import_vendorg_client()
         assert result is mock_cls
 
     def test_raises_when_package_truly_missing(self):
         """When the package is truly absent, ImportError must propagate."""
         with patch("pm.extras.ensure_import"), \
-             patch.dict(sys.modules, {"mistralai": None,
-                                      "mistralai.client": None}):
-            from tools.tts_tool import _import_mistral_client
+             patch.dict(sys.modules, {"vendorg": None,
+                                      "vendorg.client": None}):
+            from tools.tts_tool import _import_vendorg_client
             with pytest.raises(ImportError):
-                _import_mistral_client()
+                _import_vendorg_client()
 
 
-# ── STT: _transcribe_mistral fallthrough ───────────────────────────────────
+# ── STT: _transcribe_vendorg fallthrough ───────────────────────────────────
 
 
-class TestMistralSttPythonpathFallback:
-    def test_transcribe_mistral_falls_through_on_provisioning_failure(
+class TestVendorgSttPythonpathFallback:
+    def test_transcribe_vendorg_falls_through_on_provisioning_failure(
         self, tmp_path,
     ):
-        """A provisioning failure for stt.mistral must not block
-        transcription when mistralai is importable via PYTHONPATH."""
-        from speech.transcription.transcriber import _transcribe_mistral
+        """A provisioning failure for stt.vendorg must not block
+        transcription when vendorg is importable via PYTHONPATH."""
+        from speech.transcription.transcriber import _transcribe_vendorg
 
         audio_file = tmp_path / "audio.wav"
         audio_file.write_bytes(b"fake-audio")
@@ -128,16 +128,16 @@ class TestMistralSttPythonpathFallback:
         )
         mock_client_cls.return_value.__exit__ = MagicMock(return_value=False)
 
-        mock_mistralai = MagicMock()
-        mock_mistralai.Mistral = mock_client_cls
+        mock_vendorg = MagicMock()
+        mock_vendorg.Vendorg = mock_client_cls
 
         with patch.dict(sys.modules, {
-            "mistralai": mock_mistralai,
-            "mistralai.client": mock_mistralai,
+            "vendorg": mock_vendorg,
+            "vendorg.client": mock_vendorg,
         }), patch("pm.extras.ensure_import", side_effect=RuntimeError("provisioning failed")), \
              patch("hermes_cli.config.get_env_value",
                    return_value="test-key"):
-            result = _transcribe_mistral(str(audio_file), "mistral-large-latest")
+            result = _transcribe_vendorg(str(audio_file), "vendorg-large-latest")
 
         assert result["success"] is True
         assert result["transcript"] == "hello world"

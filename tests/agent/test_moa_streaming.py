@@ -25,11 +25,11 @@ moa:
   presets:
     review:
       reference_models:
-        - provider: openai-codex
+        - provider: vendorac
           model: gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -92,7 +92,7 @@ def test_create_streams_aggregator_when_requested(monkeypatch, tmp_path):
 
 def test_build_moa_facade_ignores_fallback_model_name_when_restoring(monkeypatch, tmp_path):
     """A fallback restore must not turn the temporary fallback model name into
-    a MoA preset. Sessions that drifted to e.g. deepseek-v4-flash previously
+    a MoA preset. Sessions that drifted to e.g. vendorad-v4-flash previously
     crashed on restore with MoAPresetNotFoundError because build_moa_facade()
     reused agent.model as the preset (#MoA restore path).
     """
@@ -104,7 +104,7 @@ def test_build_moa_facade_ignores_fallback_model_name_when_restoring(monkeypatch
 
     agent = SimpleNamespace(
         provider="moa",
-        model="deepseek-v4-flash",
+        model="vendorad-v4-flash",
         tool_progress_callback=None,
     )
 

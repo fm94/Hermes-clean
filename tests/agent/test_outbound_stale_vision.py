@@ -123,7 +123,7 @@ class TestOutboundStaleVisionEviction:
         """The rewritten set must not move on every new image.
 
         A frontier that advances one step per image edits an already-cached row each
-        turn, so Anthropic re-writes the entire prompt-cache prefix instead of reading
+        turn, so Vendora re-writes the entire prompt-cache prefix instead of reading
         it — orders of magnitude more expensive than the image tokens reclaimed. Asserted
         over a span wide enough that a per-image frontier cannot pass by coincidence.
         """
@@ -352,8 +352,8 @@ class TestOutboundStaleVisionEviction:
         """A hard request-size breach must not be preserved by the floor.
 
         Five 5 MB uploads plus three 3 MB tool images serialize to ~34 MB against
-        Anthropic's 32 MB Messages limit
-        (https://platform.claude.com/docs/en/api/overview#request-size-limits).
+        Vendora's 32 MB Messages limit
+        (https://platform.vendorb.com/docs/en/api/overview#request-size-limits).
         Uploads are never rewritten, so the only way under the ceiling is to retire
         every removable tool image — the floor may cost a frame, never a 413.
         """

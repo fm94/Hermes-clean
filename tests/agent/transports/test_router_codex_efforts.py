@@ -37,12 +37,12 @@ def seeded_catalog(monkeypatch):
     """Seed the router efforts cache with catalog-shaped verdicts."""
     profile, mod = _router_plugin_module()
     monkeypatch.setattr(mod, "_efforts_cache", {
-        # grok via Router: no "none", no "max" (live catalog shape)
-        "grok-4.6": ["minimal", "low", "medium", "high", "xhigh"],
+        # vendore via Router: no "none", no "max" (live catalog shape)
+        "vendore-4.6": ["minimal", "low", "medium", "high", "xhigh"],
         # non-reasoning model: any reasoning field 400s
         "gpt-4.1-mini": [],
         # full ladder including max
-        "accounts/fireworks/models/kimi-k3": [
+        "accounts/vendork/models/vendoraf-k3": [
             "minimal", "low", "medium", "high", "xhigh", "max",
         ],
     })
@@ -52,7 +52,7 @@ def seeded_catalog(monkeypatch):
 
 class TestProfileContract:
     def test_declared_vocabulary(self, seeded_catalog):
-        assert seeded_catalog.supported_reasoning_efforts("grok-4.6") == (
+        assert seeded_catalog.supported_reasoning_efforts("vendore-4.6") == (
             "minimal", "low", "medium", "high", "xhigh",
         )
 
@@ -67,13 +67,13 @@ class TestProfileContract:
         monkeypatch.setattr(mod, "_efforts_cache", None)
         monkeypatch.setattr(mod, "_disk_checked", True)
         monkeypatch.setattr(mod, "_warm_efforts_async", lambda: None)
-        assert profile.supported_reasoning_efforts("grok-4.6") is None
+        assert profile.supported_reasoning_efforts("vendore-4.6") is None
 
     def test_parse_efforts_catalog_shapes(self):
         _, mod = _router_plugin_module()
         parsed = mod._parse_efforts([
             {
-                "id": "grok-4.6",
+                "id": "vendore-4.6",
                 "router": {"capabilities": {"reasoning": {
                     "supported": True,
                     "efforts": [{"value": "low"}, {"value": "high"}],
@@ -91,7 +91,7 @@ class TestProfileContract:
             # no router metadata at all -> omitted
             {"id": "bare-model"},
         ])
-        assert parsed == {"grok-4.6": ["low", "high"], "gpt-4.1": []}
+        assert parsed == {"vendore-4.6": ["low", "high"], "gpt-4.1": []}
 
 
 class TestTransportClamp:
@@ -107,13 +107,13 @@ class TestTransportClamp:
         )
 
     def test_clamps_to_catalog_vocabulary(self, transport, seeded_catalog):
-        # grok-4.6 via Router has no "max" — nearest weaker supported is xhigh.
-        kw = self._kwargs(transport, "grok-4.6", {"effort": "max"})
+        # vendore-4.6 via Router has no "max" — nearest weaker supported is xhigh.
+        kw = self._kwargs(transport, "vendore-4.6", {"effort": "max"})
         assert kw["reasoning"]["effort"] == "xhigh"
 
     def test_supported_effort_passes_through(self, transport, seeded_catalog):
         kw = self._kwargs(
-            transport, "accounts/fireworks/models/kimi-k3", {"effort": "max"}
+            transport, "accounts/vendork/models/vendoraf-k3", {"effort": "max"}
         )
         assert kw["reasoning"]["effort"] == "max"
 
@@ -137,7 +137,7 @@ class TestTransportClamp:
         monkeypatch.setattr(mod, "_efforts_cache", None)
         monkeypatch.setattr(mod, "_disk_checked", True)
         monkeypatch.setattr(mod, "_warm_efforts_async", lambda: None)
-        kw = self._kwargs(transport, "grok-4.6", {"effort": "xhigh"})
+        kw = self._kwargs(transport, "vendore-4.6", {"effort": "xhigh"})
         # Cold cache -> no declaration -> default codex vocabulary (xhigh ok).
         assert kw["reasoning"]["effort"] == "xhigh"
 
@@ -165,7 +165,7 @@ class TestHostResolvedProfile:
         # identity; the vocabulary must follow the host, not the config-entry
         # name — and not the generic custom declaration either.
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "Hi"}],
             tools=[],
             base_url="https://api.router.com/v1",
@@ -179,7 +179,7 @@ class TestHostResolvedProfile:
         self, transport, seeded_catalog
     ):
         kw = transport.build_kwargs(
-            model="grok-4.6",
+            model="vendore-4.6",
             messages=[{"role": "user", "content": "Hi"}],
             tools=[],
             base_url="https://generic.example.com/v1",

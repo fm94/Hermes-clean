@@ -253,7 +253,7 @@ class GatewayAgent:
         self._persist_user_message_timestamp = None
         self._pending_cli_user_message = None
         self._voice_turn_pending = False
-        # The client surface of the next turn (``"voice-live"`` for a CLI Grok Voice hand-off),
+        # The client surface of the next turn (``"voice-live"`` for a CLI Vendore Voice hand-off),
         # set by the CLI each turn and sent as ``prompt.submit``'s ``surface``.
         self._client_surface_pending: str | None = None
         self._auto_load_skills_result = None

@@ -6,14 +6,14 @@ import type { VoiceLiveHandlers } from './voice-live'
 import { clearLiveGrants } from './voice-live-grant'
 
 // Protocol test: the real transport over a real WebSocket against a local server that replays
-// the event sequences ElevenLabs Realtime documents. ElevenLabs speaks the OpenAI Realtime
-// protocol (https://elevenlabs.io/docs/eleven-agents/guides/openai-realtime-compatibility), so the
+// the event sequences Vendorz Realtime documents. Vendorz speaks the OpenAI Realtime
+// protocol (https://vendorz.io/docs/eleven-agents/guides/openai-realtime-compatibility), so the
 // shapes are the OpenAI Realtime GA server events: response.created → output_item.added →
 // output_audio(_transcript).delta → output_item.done → response.done, function_call items ending
-// `completed` / `incomplete`, responses ending `completed` / `cancelled`. The two ElevenLabs-specific
+// `completed` / `incomplete`, responses ending `completed` / `cancelled`. The two Vendorz-specific
 // closes come from its SDK and the pydantic-ai provider: 1000 at `max_duration_seconds`
-// (elevenlabs-python types/open_ai_session_config_input.py) and 1002 after 60 s without a client
-// message, pings not counted (pydantic-ai realtime/elevenlabs.py, `_keep_alive_after`).
+// (vendorz-python types/open_ai_session_config_input.py) and 1002 after 60 s without a client
+// message, pings not counted (pydantic-ai realtime/vendorz.py, `_keep_alive_after`).
 
 // `ws` ships no types here; the same untyped dynamic import as `src/test/ws-gateway-fixture.ts`.
 interface ServerSocket {
@@ -61,7 +61,7 @@ async function startServer(): Promise<Script> {
   })
 
   server.on('connection', (socket, request) => {
-    // The OpenAI SDK's browser auth, which the ElevenLabs guide says to keep.
+    // The OpenAI SDK's browser auth, which the Vendorz guide says to keep.
     expect(String(request.headers['sec-websocket-protocol'])).toContain('openai-insecure-api-key.ephemeral-11')
     peer = socket
     socket.send(JSON.stringify({ session: { id: 'sess_1', ...SESSION }, type: 'session.created' }))
@@ -181,11 +181,11 @@ const userTexts = () =>
     .filter(event => (event.item as { role?: string } | undefined)?.role === 'user')
     .map(event => ((event.item as { content: Array<{ text: string }> }).content[0] ?? { text: '' }).text)
 
-describe('ElevenLabs Realtime over a real socket (documented event sequences)', () => {
+describe('Vendorz Realtime over a real socket (documented event sequences)', () => {
   it('greets, runs only the completed tool call, and ends normally at the session limit', async () => {
     vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] })
     const h = handlers()
-    const session = new RealtimeSocketLiveSession('elevenlabs-live', h)
+    const session = new RealtimeSocketLiveSession('vendorz-live', h)
     await session.start([])
 
     // session.update first, then (on session.updated) the greeting as one spoken line.
@@ -225,7 +225,7 @@ describe('ElevenLabs Realtime over a real socket (documented event sequences)', 
   it('a muted call survives the 60 s idle close; a close before the limit is told apart from a drop', async () => {
     vi.useFakeTimers({ now: 2_000_000, toFake: ['Date'] })
     const h = handlers()
-    const session = new RealtimeSocketLiveSession('elevenlabs-live', h)
+    const session = new RealtimeSocketLiveSession('vendorz-live', h)
     await session.start([])
     session.setMuted(true)
     await vi.waitFor(() => expect(sentOfType('session.update')).toHaveLength(1))

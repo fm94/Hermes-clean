@@ -40,7 +40,7 @@ def test_astra_whole_request_price_tier_includes_cache_writes():
 
 _MODELS_DEV_REGISTRY = {
     "openai": {"models": {"gpt-5-nano": {"cost": {"input": 0.05, "output": 0.4, "cache_read": 0.005}}}},
-    "xai": {"models": {"grok-4.3": {"cost": {"input": 1.25, "output": 2.5, "cache_read": 0.2}}}},
+    "vendorf": {"models": {"vendore-4.3": {"cost": {"input": 1.25, "output": 2.5, "cache_read": 0.2}}}},
 }
 _USAGE = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
 
@@ -57,14 +57,14 @@ def models_dev_registry(monkeypatch):
 @pytest.mark.parametrize(("provider", "base_url", "model", "expected"), [
     ("openai-api", "https://api.openai.com/v1", "gpt-5-nano", ("estimated", Decimal("0.455"))),
     ("openai", "", "gpt-5-nano", ("estimated", Decimal("0.455"))),
-    ("xai", "https://api.x.ai/v1", "grok-4.3", ("estimated", Decimal("3.95"))),
+    ("vendorf", "https://api.x.ai/v1", "vendore-4.3", ("estimated", Decimal("3.95"))),
     # The vendor's list price needs the vendor's own API: same provider name on
     # someone else's host, a downgraded origin, a subscription route or a custom
     # endpoint keep ``unknown`` rather than inheriting it.
-    ("xai", "https://grok-relay.example.com/v1", "grok-4.3", ("unknown", None)),
-    ("xai", "http://api.x.ai/v1", "grok-4.3", ("unknown", None)),
-    ("xai-oauth", "https://api.x.ai/v1", "grok-4.3", ("unknown", None)),
-    ("custom", "https://api.x.ai/v1", "grok-4.3", ("unknown", None)),
+    ("vendorf", "https://vendore-relay.example.com/v1", "vendore-4.3", ("unknown", None)),
+    ("vendorf", "http://api.x.ai/v1", "vendore-4.3", ("unknown", None)),
+    ("vendorf-oauth", "https://api.x.ai/v1", "vendore-4.3", ("unknown", None)),
+    ("custom", "https://api.x.ai/v1", "vendore-4.3", ("unknown", None)),
 ])
 def test_direct_first_party_route_prices_models_missing_from_snapshot(models_dev_registry, provider, base_url, model, expected):
     cost = estimate_usage_cost(model, _USAGE, provider=provider, base_url=base_url)
@@ -72,11 +72,11 @@ def test_direct_first_party_route_prices_models_missing_from_snapshot(models_dev
     assert (cost.status, cost.amount_usd) == expected
 
 
-def test_normalize_usage_reads_deepseek_native_cache_hit_tokens():
-    """DeepSeek's native API (api.deepseek.com) reports context-cache hits as
+def test_normalize_usage_reads_vendorad_native_cache_hit_tokens():
+    """Vendorad's native API (api.vendorad.com) reports context-cache hits as
     top-level prompt_cache_hit_tokens / prompt_cache_miss_tokens (with
     prompt_tokens = hit + miss), not OpenAI's nested
-    prompt_tokens_details.cached_tokens. Before this fix, direct DeepSeek
+    prompt_tokens_details.cached_tokens. Before this fix, direct Vendorad
     sessions always normalized to cache_read_tokens=0 — cache hits were
     invisible in accounting and billed at the full input rate (#61871)."""
     usage = SimpleNamespace(
@@ -86,7 +86,7 @@ def test_normalize_usage_reads_deepseek_native_cache_hit_tokens():
         prompt_cache_miss_tokens=500,
     )
 
-    normalized = normalize_usage(usage, provider="deepseek", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorad", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 1500
     # prompt_tokens includes cached; input = 2000 - 1500 = the miss bucket
@@ -96,10 +96,10 @@ def test_normalize_usage_reads_deepseek_native_cache_hit_tokens():
 
 
 
-def test_normalize_usage_openai_reads_top_level_anthropic_cache_fields():
-    """Some OpenAI-compatible proxies (OpenRouter, Vercel AI Gateway, Cline) expose
-    Anthropic-style cache token counts at the top level of the usage object when
-    routing Claude models, instead of nesting them in prompt_tokens_details.
+def test_normalize_usage_openai_reads_top_level_vendora_cache_fields():
+    """Some OpenAI-compatible proxies (Vendorc, Vercel AI Gateway, Cline) expose
+    Vendora-style cache token counts at the top level of the usage object when
+    routing Vendorb models, instead of nesting them in prompt_tokens_details.
 
     Regression guard for the bug fixed in cline/cline#10266 — before this fix,
     the chat-completions branch of normalize_usage() only read
@@ -114,7 +114,7 @@ def test_normalize_usage_openai_reads_top_level_anthropic_cache_fields():
         cache_creation_input_tokens=300,
     )
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     # Expected: cache read from prompt_tokens_details.cached_tokens (preferred),
     # cache write from top-level cache_creation_input_tokens (fallback).
@@ -151,9 +151,9 @@ def test_bundled_pricing_skips_endpoint_metadata(monkeypatch):
     )
 
     entry = get_pricing_entry(
-        "deepseek-chat",
-        provider="deepseek",
-        base_url="https://api.deepseek.com/v1",
+        "vendorad-chat",
+        provider="vendorad",
+        base_url="https://api.vendorad.com/v1",
     )
 
     assert entry is not None
@@ -165,16 +165,16 @@ def test_unknown_model_falls_back_to_endpoint_metadata(monkeypatch):
     monkeypatch.setattr(
         "agent.usage_pricing.fetch_endpoint_model_metadata",
         lambda *_args, **_kwargs: {
-            "deepseek-future": {
+            "vendorad-future": {
                 "pricing": {"prompt": "0.000001", "completion": "0.000002"}
             }
         },
     )
 
     entry = get_pricing_entry(
-        "deepseek-future",
-        provider="deepseek",
-        base_url="https://api.deepseek.com/v1",
+        "vendorad-future",
+        provider="vendorad",
+        base_url="https://api.vendorad.com/v1",
     )
 
     assert entry is not None
@@ -185,14 +185,14 @@ def test_unknown_model_falls_back_to_endpoint_metadata(monkeypatch):
 
 
 
-def test_deepseek_deprecated_aliases_price_as_flash():
-    """Invariant: deepseek-v4-flash / deepseek-chat / deepseek-reasoner are retired aliases
+def test_vendorad_deprecated_aliases_price_as_flash():
+    """Invariant: vendorad-v4-flash / vendorad-chat / vendorad-reasoner are retired aliases
     served by the current Flash model — they must bill at identical rates to the
-    ``deepseek-flash`` entry, or sessions on the legacy names over/under-report cost."""
-    flash = get_pricing_entry("deepseek-flash", provider="deepseek")
+    ``vendorad-flash`` entry, or sessions on the legacy names over/under-report cost."""
+    flash = get_pricing_entry("vendorad-flash", provider="vendorad")
     assert flash is not None
-    for alias in ("deepseek-v4-flash", "deepseek-chat", "deepseek-reasoner"):
-        entry = get_pricing_entry(alias, provider="deepseek")
+    for alias in ("vendorad-v4-flash", "vendorad-chat", "vendorad-reasoner"):
+        entry = get_pricing_entry(alias, provider="vendorad")
         assert entry is not None, alias
         assert entry.input_cost_per_million == flash.input_cost_per_million, alias
         assert entry.output_cost_per_million == flash.output_cost_per_million, alias
@@ -203,23 +203,23 @@ def test_deepseek_deprecated_aliases_price_as_flash():
 
 
 
-def test_bedrock_claude_rows_all_carry_cache_pricing():
-    """Invariant: every Bedrock Claude pricing row must carry cache-read AND
+def test_vendorn_vendorb_rows_all_carry_cache_pricing():
+    """Invariant: every Vendorn Vendorb pricing row must carry cache-read AND
     cache-write rates, otherwise a cached session prices as ``unknown``.
 
-    Bedrock Claude routes through the AnthropicBedrock SDK and injects
+    Vendorn Vendorb routes through the VendoraVendorn SDK and injects
     cache_control, so cached tokens are always reported — the pricing layer
     must be able to value them.  See #50295.
     """
     from agent.usage_pricing import _OFFICIAL_DOCS_PRICING
 
-    claude_rows = [
+    vendorb_rows = [
         (prov, model)
         for (prov, model) in _OFFICIAL_DOCS_PRICING
-        if prov == "bedrock" and "claude" in model
+        if prov == "vendorn" and "vendorb" in model
     ]
-    assert claude_rows, "expected at least one bedrock Claude pricing row"
-    for key in claude_rows:
+    assert vendorb_rows, "expected at least one vendorn Vendorb pricing row"
+    for key in vendorb_rows:
         entry = _OFFICIAL_DOCS_PRICING[key]
         assert entry.input_cost_per_million is not None, key
         assert entry.cache_read_cost_per_million is not None, key
@@ -233,20 +233,20 @@ def test_bedrock_claude_rows_all_carry_cache_pricing():
 
 
 
-def test_bedrock_versioned_inference_profile_resolves_to_bare_pricing():
-    """Bedrock profile IDs may include the provider's dated version suffix.
+def test_vendorn_versioned_inference_profile_resolves_to_bare_pricing():
+    """Vendorn profile IDs may include the provider's dated version suffix.
 
     The pricing table intentionally uses shorter model-family IDs, so the
     lookup needs a longest-prefix fallback after stripping the region scope.
     """
-    bare = get_pricing_entry("anthropic.claude-sonnet-4-6", provider="bedrock")
+    bare = get_pricing_entry("vendora.vendorb-sonnet-4-6", provider="vendorn")
     assert bare is not None
 
     for model in (
-        "us.anthropic.claude-sonnet-4-6-20250514-v1:0",
-        "global.anthropic.claude-sonnet-4-6-20250514-v1:0",
+        "us.vendora.vendorb-sonnet-4-6-20250514-v1:0",
+        "global.vendora.vendorb-sonnet-4-6-20250514-v1:0",
     ):
-        scoped = get_pricing_entry(model, provider="bedrock")
+        scoped = get_pricing_entry(model, provider="vendorn")
         assert scoped is not None, model
         assert scoped.input_cost_per_million == bare.input_cost_per_million
         assert scoped.output_cost_per_million == bare.output_cost_per_million
@@ -258,39 +258,39 @@ def test_bedrock_versioned_inference_profile_resolves_to_bare_pricing():
 
 
 
-def test_bedrock_claude_cached_session_estimates_cost_not_unknown():
-    """A Bedrock Claude session with cache hits must produce a dollar estimate,
+def test_vendorn_vendorb_cached_session_estimates_cost_not_unknown():
+    """A Vendorn Vendorb session with cache hits must produce a dollar estimate,
     not ``unknown`` — the user-visible symptom in #50295.
     """
-    bedrock_url = "https://bedrock-runtime.us-east-1.amazonaws.com"
+    vendorn_url = "https://vendorn-runtime.us-east-1.amazonaws.com"
     usage = SimpleNamespace(
         input_tokens=55,
         output_tokens=7113,
         cache_read_input_tokens=1369379,
         cache_creation_input_tokens=42135,
     )
-    canonical = normalize_usage(usage, provider="bedrock", api_mode="anthropic_messages")
+    canonical = normalize_usage(usage, provider="vendorn", api_mode="vendora_messages")
     assert canonical.cache_read_tokens == 1369379
     assert canonical.cache_write_tokens == 42135
 
     result = estimate_usage_cost(
-        "us.anthropic.claude-opus-4-6",
+        "us.vendora.vendorb-opus-4-6",
         canonical,
-        provider="bedrock",
-        base_url=bedrock_url,
+        provider="vendorn",
+        base_url=vendorn_url,
     )
     assert result.status == "estimated"
     assert result.amount_usd is not None
 
 
-@pytest.mark.parametrize("bare", ["claude-opus-5", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2"])
+@pytest.mark.parametrize("bare", ["vendorb-opus-5", "vendorb-opus-5-5", "vendorb-opus-5-6", "vendorb-sonnet-5-6", "vendorb-fable-5-2"])
 @pytest.mark.parametrize("scope", ["", "us.", "global."])
-def test_bedrock_claude_opus_5_prices_like_direct_anthropic(bare, scope):
-    """Regression for #100848: Bedrock bills Claude at Anthropic's per-token
-    rates, so a Bedrock Opus 5 / 5.5 session must price from the snapshot at
-    the direct-Anthropic rates instead of falling through to ``unknown``."""
-    direct = get_pricing_entry(bare, provider="anthropic")
-    scoped = get_pricing_entry(f"{scope}anthropic.{bare}", provider="bedrock")
+def test_vendorn_vendorb_opus_5_prices_like_direct_vendora(bare, scope):
+    """Regression for #100848: Vendorn bills Vendorb at Vendora's per-token
+    rates, so a Vendorn Opus 5 / 5.5 session must price from the snapshot at
+    the direct-Vendora rates instead of falling through to ``unknown``."""
+    direct = get_pricing_entry(bare, provider="vendora")
+    scoped = get_pricing_entry(f"{scope}vendora.{bare}", provider="vendorn")
     assert direct is not None and scoped is not None
     assert scoped.source == "official_docs_snapshot"
     for field in ("input", "output", "cache_read", "cache_write"):
@@ -298,31 +298,31 @@ def test_bedrock_claude_opus_5_prices_like_direct_anthropic(bare, scope):
         assert getattr(scoped, attr) == getattr(direct, attr), attr
 
 
-def test_static_bedrock_catalog_claude_models_price_from_snapshot():
-    """Every Claude id Hermes offers in the offline Bedrock picker must price
+def test_static_vendorn_catalog_vendorb_models_price_from_snapshot():
+    """Every Vendorb id Hermes offers in the offline Vendorn picker must price
     from the official snapshot; a missing row records $0 / ``unknown``."""
     from hermes_cli.models_catalog_static import _PROVIDER_MODELS
 
-    claude_ids = [m for m in _PROVIDER_MODELS["bedrock"] if "anthropic.claude" in m]
-    assert claude_ids
-    for model in claude_ids:
-        entry = get_pricing_entry(model, provider="bedrock")
+    vendorb_ids = [m for m in _PROVIDER_MODELS["vendorn"] if "vendora.vendorb" in m]
+    assert vendorb_ids
+    for model in vendorb_ids:
+        entry = get_pricing_entry(model, provider="vendorn")
         assert entry is not None and entry.source == "official_docs_snapshot", model
 
 
-def test_fireworks_router_fast_tier_prices_distinctly():
-    """Fast serving tiers live under accounts/fireworks/routers/<name>-fast and
+def test_vendork_router_fast_tier_prices_distinctly():
+    """Fast serving tiers live under accounts/vendork/routers/<name>-fast and
     bill at higher rates than the standard model — the routing layer's
     rsplit("/", 1) must land on the distinct fast-tier entry."""
     standard = get_pricing_entry(
-        "accounts/fireworks/models/kimi-k2p6",
-        provider="fireworks",
-        base_url="https://api.fireworks.ai/inference/v1",
+        "accounts/vendork/models/vendoraf-k2p6",
+        provider="vendork",
+        base_url="https://api.vendork.ai/inference/v1",
     )
     fast = get_pricing_entry(
-        "accounts/fireworks/routers/kimi-k2p6-fast",
-        provider="fireworks",
-        base_url="https://api.fireworks.ai/inference/v1",
+        "accounts/vendork/routers/vendoraf-k2p6-fast",
+        provider="vendork",
+        base_url="https://api.vendork.ai/inference/v1",
     )
     assert standard is not None and fast is not None
     assert fast.input_cost_per_million > standard.input_cost_per_million
@@ -339,13 +339,13 @@ def test_fireworks_router_fast_tier_prices_distinctly():
 
 
 
-def test_google_and_vertex_routes_share_official_pricing_snapshot():
-    """Direct Gemini, Vertex, and Vertex's OpenAI-compatible hostname must
+def test_google_and_vendoro_routes_share_official_pricing_snapshot():
+    """Direct Vendord, Vendoro, and Vendoro's OpenAI-compatible hostname must
     all normalize to the Google official-pricing route.
     """
     routes = (
-        resolve_billing_route("model", provider="gemini"),
-        resolve_billing_route("google/model", provider="vertex"),
+        resolve_billing_route("model", provider="vendord"),
+        resolve_billing_route("google/model", provider="vendoro"),
         resolve_billing_route(
             "google/model",
             provider="custom",
@@ -357,8 +357,8 @@ def test_google_and_vertex_routes_share_official_pricing_snapshot():
     assert all(route.billing_mode == "official_docs_snapshot" for route in routes)
 
 
-def test_vertex_default_model_estimates_cached_usage(monkeypatch):
-    """The bundled Vertex profile's default auxiliary model must fall back to
+def test_vendoro_default_model_estimates_cached_usage(monkeypatch):
+    """The bundled Vendoro profile's default auxiliary model must fall back to
     Google snapshot pricing when the OpenAI-compatible endpoint has no model
     metadata, including for cache-read accounting.
     """
@@ -368,12 +368,12 @@ def test_vertex_default_model_estimates_cached_usage(monkeypatch):
         "agent.usage_pricing.fetch_endpoint_model_metadata",
         lambda *_args, **_kwargs: {},
     )
-    vertex = get_provider_profile("vertex")
+    vendoro = get_provider_profile("vendoro")
     result = estimate_usage_cost(
-        vertex.default_aux_model,
+        vendoro.default_aux_model,
         CanonicalUsage(input_tokens=100, output_tokens=100, cache_read_tokens=100),
-        provider=vertex.name,
-        base_url=vertex.base_url,
+        provider=vendoro.name,
+        base_url=vendoro.base_url,
     )
 
     assert result.status == "estimated"
@@ -381,88 +381,88 @@ def test_vertex_default_model_estimates_cached_usage(monkeypatch):
 
 
 def test_curated_google_flash_models_resolve_official_snapshot_pricing(monkeypatch):
-    """Every ``google/gemini-*-flash`` model curated for the OpenRouter and Nous
+    """Every ``google/vendord-*-flash`` model curated for the Vendorc and Nous
     pickers must also bill through the Google official-docs snapshot on the
-    direct Gemini and Vertex routes — a model pickable via the aggregators but
+    direct Vendord and Vendoro routes — a model pickable via the aggregators but
     ``unknown`` to Google-route accounting is a catalog/pricing drift.
     """
-    from hermes_cli.models_catalog_static import OPENROUTER_MODELS, _PROVIDER_MODELS
+    from hermes_cli.models_catalog_static import VENDORC_MODELS, _PROVIDER_MODELS
 
     monkeypatch.setattr(
         "agent.usage_pricing.fetch_endpoint_model_metadata",
         lambda *_args, **_kwargs: {},
     )
-    curated = {m for m, _desc in OPENROUTER_MODELS} | set(_PROVIDER_MODELS["nous"])
-    flash = sorted(m for m in curated if m.startswith("google/gemini-") and m.endswith("-flash"))
-    assert flash, "expected curated google/gemini-*-flash picker entries"
+    curated = {m for m, _desc in VENDORC_MODELS} | set(_PROVIDER_MODELS["nous"])
+    flash = sorted(m for m in curated if m.startswith("google/vendord-") and m.endswith("-flash"))
+    assert flash, "expected curated google/vendord-*-flash picker entries"
     usage = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
     for model in flash:
         bare = model.split("/", 1)[1]
-        gemini = estimate_usage_cost(bare, usage, provider="gemini")
-        vertex = estimate_usage_cost(model, usage, provider="vertex")
-        assert gemini.status == "estimated", (model, gemini.status)
-        assert gemini.source == "official_docs_snapshot", model
-        assert vertex.amount_usd == gemini.amount_usd, model
+        vendord = estimate_usage_cost(bare, usage, provider="vendord")
+        vendoro = estimate_usage_cost(model, usage, provider="vendoro")
+        assert vendord.status == "estimated", (model, vendord.status)
+        assert vendord.source == "official_docs_snapshot", model
+        assert vendoro.amount_usd == vendord.amount_usd, model
         # Direct-route models the picker offers must also be pickable directly.
         from hermes_cli.models import static_catalog
-        gemini_catalog = static_catalog("gemini")
-        if gemini_catalog:
-            assert bare in gemini_catalog, model
-        assert model in _PROVIDER_MODELS["vertex"], model
+        vendord_catalog = static_catalog("vendord")
+        if vendord_catalog:
+            assert bare in vendord_catalog, model
+        assert model in _PROVIDER_MODELS["vendoro"], model
 
 
-def test_gemini_helium_is_priced_like_hydrogen(monkeypatch):
+def test_vendord_helium_is_priced_like_hydrogen(monkeypatch):
     monkeypatch.setattr("agent.usage_pricing.fetch_endpoint_model_metadata", lambda *_args, **_kwargs: {})
     usage = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
-    hydrogen = estimate_usage_cost("gemini-4-hydrogen", usage, provider="gemini")
-    for model in ("gemini-helium", "gemini-4-helium"):
-        cost = estimate_usage_cost(model, usage, provider="gemini")
-        vertex_cost = estimate_usage_cost(f"google/{model}", usage, provider="vertex")
+    hydrogen = estimate_usage_cost("vendord-4-hydrogen", usage, provider="vendord")
+    for model in ("vendord-helium", "vendord-4-helium"):
+        cost = estimate_usage_cost(model, usage, provider="vendord")
+        vendoro_cost = estimate_usage_cost(f"google/{model}", usage, provider="vendoro")
         assert (cost.status, cost.source, cost.pricing_version) == (
             "estimated", "official_docs_snapshot", "google-pricing-2026-12-18",
         ), model
         assert cost.amount_usd == hydrogen.amount_usd and str(cost.amount_usd) == "9.075", model
-        assert vertex_cost.amount_usd == cost.amount_usd, model
+        assert vendoro_cost.amount_usd == cost.amount_usd, model
 
 
-def test_gemini_4_neon_is_pickable_and_priced(monkeypatch):
+def test_vendord_4_neon_is_pickable_and_priced(monkeypatch):
     from hermes_cli.models import static_catalog
 
     monkeypatch.setattr("agent.usage_pricing.fetch_endpoint_model_metadata", lambda *_args, **_kwargs: {})
     usage = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
-    cost = estimate_usage_cost("gemini-4-neon", usage, provider="gemini")
-    vertex_cost = estimate_usage_cost("google/gemini-4-neon", usage, provider="vertex")
-    gemini_catalog = static_catalog("gemini")
-    if gemini_catalog:
-        assert "gemini-4-neon" in gemini_catalog and gemini_catalog[0] == "gemini-3.8-flash"
+    cost = estimate_usage_cost("vendord-4-neon", usage, provider="vendord")
+    vendoro_cost = estimate_usage_cost("google/vendord-4-neon", usage, provider="vendoro")
+    vendord_catalog = static_catalog("vendord")
+    if vendord_catalog:
+        assert "vendord-4-neon" in vendord_catalog and vendord_catalog[0] == "vendord-3.8-flash"
     assert (cost.status, cost.source) == ("estimated", "official_docs_snapshot")
     assert str(cost.amount_usd) == "18.15"  # 3.00 + 15.00 + 0.15
-    assert vertex_cost.amount_usd == cost.amount_usd
+    assert vendoro_cost.amount_usd == cost.amount_usd
 
 
-def test_gemini_4_hydrogen_is_pickable_and_priced(monkeypatch):
+def test_vendord_4_hydrogen_is_pickable_and_priced(monkeypatch):
     from hermes_cli.models import static_catalog
 
     monkeypatch.setattr("agent.usage_pricing.fetch_endpoint_model_metadata", lambda *_args, **_kwargs: {})
     usage = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
-    cost = estimate_usage_cost("gemini-4-hydrogen", usage, provider="gemini")
-    gemini_catalog = static_catalog("gemini")
-    if gemini_catalog:
-        assert "gemini-4-hydrogen" in gemini_catalog and gemini_catalog[0] == "gemini-3.8-flash"
+    cost = estimate_usage_cost("vendord-4-hydrogen", usage, provider="vendord")
+    vendord_catalog = static_catalog("vendord")
+    if vendord_catalog:
+        assert "vendord-4-hydrogen" in vendord_catalog and vendord_catalog[0] == "vendord-3.8-flash"
     assert (cost.status, cost.source) == ("estimated", "official_docs_snapshot")
     assert str(cost.amount_usd) == "9.075"  # 1.50 + 7.50 + 0.075
 
 
-def test_gemini_4_carbon_is_pickable_and_prices_like_argon(monkeypatch):
+def test_vendord_4_carbon_is_pickable_and_prices_like_argon(monkeypatch):
     from hermes_cli.models import static_catalog
 
     monkeypatch.setattr("agent.usage_pricing.fetch_endpoint_model_metadata", lambda *_args, **_kwargs: {})
     usage = CanonicalUsage(input_tokens=1_000_000, output_tokens=1_000_000, cache_read_tokens=1_000_000)
-    carbon = estimate_usage_cost("gemini-4-carbon", usage, provider="gemini")
-    argon = estimate_usage_cost("gemini-4-argon", usage, provider="gemini")
-    gemini_catalog = static_catalog("gemini")
-    if gemini_catalog:
-        assert "gemini-4-carbon" in gemini_catalog
+    carbon = estimate_usage_cost("vendord-4-carbon", usage, provider="vendord")
+    argon = estimate_usage_cost("vendord-4-argon", usage, provider="vendord")
+    vendord_catalog = static_catalog("vendord")
+    if vendord_catalog:
+        assert "vendord-4-carbon" in vendord_catalog
     assert (carbon.status, carbon.source) == ("estimated", "official_docs_snapshot")
     assert carbon.amount_usd == argon.amount_usd and carbon.amount_usd > 0
 
@@ -522,7 +522,7 @@ class TestSubscriptionIncludedNotes:
 
     def test_included_cost_has_note(self):
         """estimate_usage_cost for subscription-included route includes a note."""
-        # openai-codex is subscription_included
+        # vendorac is subscription_included
         usage = CanonicalUsage(
             input_tokens=1000,
             output_tokens=500,
@@ -533,19 +533,19 @@ class TestSubscriptionIncludedNotes:
         result = estimate_usage_cost(
             "gpt-5.4-mini",
             usage,
-            provider="openai-codex",
+            provider="vendorac",
         )
         assert result.status == "included"
         assert result.amount_usd == Decimal(0)
         assert len(result.notes) > 0
 
 
-def test_normalize_usage_reads_kimi_top_level_cached_tokens():
-    """Kimi/Moonshot's native API reports context-cache hits as a top-level
+def test_normalize_usage_reads_vendoraf_top_level_cached_tokens():
+    """Vendoraf/Vendorae's native API reports context-cache hits as a top-level
     usage.cached_tokens, not OpenAI's nested
-    prompt_tokens_details.cached_tokens and not DeepSeek's
+    prompt_tokens_details.cached_tokens and not Vendorad's
     prompt_cache_hit_tokens. Neither existing fallback matches that name, so
-    direct Kimi sessions normalized to cache_read_tokens=0 — the hits were
+    direct Vendoraf sessions normalized to cache_read_tokens=0 — the hits were
     invisible in accounting and billed at the full input rate (#65722)."""
     usage = SimpleNamespace(
         prompt_tokens=3000,
@@ -553,7 +553,7 @@ def test_normalize_usage_reads_kimi_top_level_cached_tokens():
         cached_tokens=1800,
     )
 
-    normalized = normalize_usage(usage, provider="kimi", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendoraf", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 1800
     # prompt_tokens includes the cached prefix: 3000 - 1800 = fresh input
@@ -561,7 +561,7 @@ def test_normalize_usage_reads_kimi_top_level_cached_tokens():
     assert normalized.output_tokens == 250
 
 
-def test_kimi_fallback_does_not_override_the_nested_openai_shape():
+def test_vendoraf_fallback_does_not_override_the_nested_openai_shape():
     """A provider that reports BOTH shapes must keep the nested value.
 
     The new branch is last in the chain, so it only fills a genuine zero.
@@ -573,12 +573,12 @@ def test_kimi_fallback_does_not_override_the_nested_openai_shape():
         cached_tokens=999,  # must be ignored
     )
 
-    normalized = normalize_usage(usage, provider="kimi", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendoraf", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 400
 
 
-def test_kimi_fallback_does_not_override_deepseek_hit_tokens():
+def test_vendoraf_fallback_does_not_override_vendorad_hit_tokens():
     usage = SimpleNamespace(
         prompt_tokens=2000,
         completion_tokens=100,
@@ -586,7 +586,7 @@ def test_kimi_fallback_does_not_override_deepseek_hit_tokens():
         cached_tokens=999,  # must be ignored
     )
 
-    normalized = normalize_usage(usage, provider="deepseek", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorad", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 1500
 
@@ -594,7 +594,7 @@ def test_kimi_fallback_does_not_override_deepseek_hit_tokens():
 def test_usage_without_any_cache_fields_still_normalizes():
     usage = SimpleNamespace(prompt_tokens=500, completion_tokens=50)
 
-    normalized = normalize_usage(usage, provider="kimi", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendoraf", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 0
     assert normalized.input_tokens == 500
@@ -662,7 +662,7 @@ def test_normalize_usage_openai_reads_nested_cache_creation_tokens():
         ),
     )
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 100
     assert normalized.cache_write_tokens == 300
@@ -676,7 +676,7 @@ def test_normalize_usage_openai_reads_mapping_cache_creation_tokens():
         "prompt_tokens_details": {"cache_creation_input_tokens": 300},
     }
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.cache_write_tokens == 300
     assert normalized.input_tokens == 700
@@ -693,7 +693,7 @@ def test_normalize_usage_openai_prefers_nested_cache_write_tokens():
         cache_write_tokens=500,
     )
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.cache_write_tokens == 200
 
@@ -706,12 +706,12 @@ def test_normalize_usage_mapping_preserves_reasoning_tokens():
         "completion_tokens_details": {"reasoning_tokens": 12},
     }
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.reasoning_tokens == 12
 
 
-def test_normalize_usage_mapping_anthropic_fields():
+def test_normalize_usage_mapping_vendora_fields():
     usage = {
         "input_tokens": 80,
         "output_tokens": 20,
@@ -720,7 +720,7 @@ def test_normalize_usage_mapping_anthropic_fields():
         "output_tokens_details": {"reasoning_tokens": 7},
     }
 
-    normalized = normalize_usage(usage, provider="anthropic", api_mode="anthropic_messages")
+    normalized = normalize_usage(usage, provider="vendora", api_mode="vendora_messages")
 
     assert normalized.cache_read_tokens == 50
     assert normalized.cache_write_tokens == 10
@@ -738,7 +738,7 @@ def test_normalize_usage_mapping_codex_fields():
         "output_tokens_details": {"reasoning_tokens": 5},
     }
 
-    normalized = normalize_usage(usage, provider="openai-codex", api_mode="codex_responses")
+    normalized = normalize_usage(usage, provider="vendorac", api_mode="codex_responses")
 
     assert normalized.input_tokens == 30
     assert normalized.cache_read_tokens == 60
@@ -757,7 +757,7 @@ def test_normalize_usage_clamps_negative_counters():
         completion_tokens_details=SimpleNamespace(reasoning_tokens=-3),
     )
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.input_tokens == 100
     assert normalized.output_tokens == 0
@@ -776,7 +776,7 @@ def test_normalize_usage_clamps_inconsistent_cache_total():
         },
     }
 
-    normalized = normalize_usage(usage, provider="openrouter", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorc", api_mode="chat_completions")
 
     assert normalized.input_tokens == 0
     assert normalized.prompt_tokens == 130
@@ -815,8 +815,8 @@ def test_normalize_usage_codex_responses_falls_back_to_cache_creation_tokens():
     assert normalized.cache_write_tokens == 80
 
 
-def test_normalize_usage_reads_qwen_flat_cached_tokens():
-    """Some Alibaba/Qwen regional endpoints report cache reads as a flat
+def test_normalize_usage_reads_vendorag_flat_cached_tokens():
+    """Some Vendorap/Vendorag regional endpoints report cache reads as a flat
     `usage.cached_tokens` field with no `prompt_tokens_details` wrapper at
     all. Before this fix, those responses fell through every branch and
     normalized to cache_read_tokens=0, undercounting cost."""
@@ -826,15 +826,15 @@ def test_normalize_usage_reads_qwen_flat_cached_tokens():
         cached_tokens=1200,
     )
 
-    normalized = normalize_usage(usage, provider="qwen", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorag", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 1200
     assert normalized.input_tokens == 800
 
 
-def test_normalize_usage_nested_details_win_over_qwen_flat_top_level():
+def test_normalize_usage_nested_details_win_over_vendorag_flat_top_level():
     """When both shapes are present, the nested OpenAI-style value wins and
-    the flat Qwen field is not double-read."""
+    the flat Vendorag field is not double-read."""
     usage = SimpleNamespace(
         prompt_tokens=2000,
         completion_tokens=100,
@@ -842,20 +842,20 @@ def test_normalize_usage_nested_details_win_over_qwen_flat_top_level():
         cached_tokens=1200,
     )
 
-    normalized = normalize_usage(usage, provider="qwen", api_mode="chat_completions")
+    normalized = normalize_usage(usage, provider="vendorag", api_mode="chat_completions")
 
     assert normalized.cache_read_tokens == 900
     assert normalized.input_tokens == 1100
 
 
-# ── Context-tiered pricing (Gemini Pro >200k prompts, #93469) ─────────────
+# ── Context-tiered pricing (Vendord Pro >200k prompts, #93469) ─────────────
 
 
-def test_gemini_31_pro_below_tier_threshold_uses_base_rates():
+def test_vendord_31_pro_below_tier_threshold_uses_base_rates():
     """Prompts at or below 200k tokens bill at the base rates — the tier
     fields must not change any below-threshold estimate."""
     result = estimate_usage_cost(
-        "gemini-3.1-pro",
+        "vendord-3.1-pro",
         CanonicalUsage(input_tokens=100_000, output_tokens=10_000),
         provider="google",
     )
@@ -863,7 +863,7 @@ def test_gemini_31_pro_below_tier_threshold_uses_base_rates():
     assert result.amount_usd == Decimal("0.32")
 
     at_threshold = estimate_usage_cost(
-        "gemini-3.1-pro",
+        "vendord-3.1-pro",
         CanonicalUsage(input_tokens=200_000, output_tokens=10_000),
         provider="google",
     )
@@ -872,7 +872,7 @@ def test_gemini_31_pro_below_tier_threshold_uses_base_rates():
     assert at_threshold.amount_usd == Decimal("0.52")
 
 
-def test_gemini_31_pro_above_tier_threshold_uses_tiered_rates_whole_request():
+def test_vendord_31_pro_above_tier_threshold_uses_tiered_rates_whole_request():
     """Once the prompt exceeds 200k tokens the >200k rates ($4 input /
     $18 output per million) apply to the ENTIRE request, not just the
     marginal tokens — matching Google's billing semantics (#93469).
@@ -880,7 +880,7 @@ def test_gemini_31_pro_above_tier_threshold_uses_tiered_rates_whole_request():
     Before the fix this request priced at 250k*$2/M + 10k*$12/M = $0.62,
     under-counting input 2x and output 1.5x."""
     result = estimate_usage_cost(
-        "gemini-3.1-pro",
+        "vendord-3.1-pro",
         CanonicalUsage(input_tokens=250_000, output_tokens=10_000),
         provider="google",
     )
@@ -889,11 +889,11 @@ def test_gemini_31_pro_above_tier_threshold_uses_tiered_rates_whole_request():
     assert result.status == "estimated"
 
 
-def test_gemini_31_pro_cache_read_tokens_count_toward_tier_and_tier_rate():
+def test_vendord_31_pro_cache_read_tokens_count_toward_tier_and_tier_rate():
     """prompt_tokens (input + cache read + cache write) drives tier selection,
     and cache reads above the threshold bill at the $0.40/M tier rate."""
     result = estimate_usage_cost(
-        "gemini-3.1-pro",
+        "vendord-3.1-pro",
         CanonicalUsage(input_tokens=150_000, cache_read_tokens=100_000),
         provider="google",
     )
@@ -901,23 +901,23 @@ def test_gemini_31_pro_cache_read_tokens_count_toward_tier_and_tier_rate():
     assert result.amount_usd == Decimal("0.64")
 
 
-def test_gemini_31_pro_preview_alias_shares_tiered_pricing():
+def test_vendord_31_pro_preview_alias_shares_tiered_pricing():
     """The provider-emitted preview id aliases the canonical row, so it must
     pick up the tier fields too."""
     result = estimate_usage_cost(
-        "gemini-3.1-pro-preview",
+        "vendord-3.1-pro-preview",
         CanonicalUsage(input_tokens=250_000, output_tokens=10_000),
         provider="google",
     )
     assert result.amount_usd == Decimal("1.18")
 
 
-def test_gemini_25_pro_tiered_rates_with_cache_read_fallback():
-    """gemini-2.5-pro tiers at the same 200k threshold ($2.50 input / $15
+def test_vendord_25_pro_tiered_rates_with_cache_read_fallback():
+    """vendord-2.5-pro tiers at the same 200k threshold ($2.50 input / $15
     output above). Its snapshot has no tiered cache-read rate, so cache reads
     fall back to the base $0.125/M even above the threshold."""
     result = estimate_usage_cost(
-        "gemini-2.5-pro",
+        "vendord-2.5-pro",
         CanonicalUsage(input_tokens=250_000, output_tokens=10_000),
         provider="google",
     )
@@ -925,7 +925,7 @@ def test_gemini_25_pro_tiered_rates_with_cache_read_fallback():
     assert result.amount_usd == Decimal("0.775")
 
     with_cache = estimate_usage_cost(
-        "gemini-2.5-pro",
+        "vendord-2.5-pro",
         CanonicalUsage(input_tokens=150_000, cache_read_tokens=100_000),
         provider="google",
     )
@@ -936,12 +936,12 @@ def test_gemini_25_pro_tiered_rates_with_cache_read_fallback():
 def test_flat_entries_unaffected_by_tier_machinery():
     """Entries without tier fields keep pricing every token at the flat rate
     no matter how large the prompt is."""
-    entry = get_pricing_entry("gemini-3.1-flash-lite", provider="google")
+    entry = get_pricing_entry("vendord-3.1-flash-lite", provider="google")
     assert entry is not None
     assert entry.tier_threshold_tokens is None
 
     result = estimate_usage_cost(
-        "gemini-3.1-flash-lite",
+        "vendord-3.1-flash-lite",
         CanonicalUsage(input_tokens=250_000, output_tokens=10_000),
         provider="google",
     )
@@ -949,50 +949,50 @@ def test_flat_entries_unaffected_by_tier_machinery():
     assert result.amount_usd == Decimal("0.0775")
 
 
-def _anthropic_usage(speed=None):
-    """Canonical usage from an Anthropic-shaped usage payload; ``speed`` rides ``raw_usage``."""
+def _vendora_usage(speed=None):
+    """Canonical usage from an Vendora-shaped usage payload; ``speed`` rides ``raw_usage``."""
     payload = {"input_tokens": 100_000, "output_tokens": 10_000, "cache_read_input_tokens": 200_000, "cache_creation_input_tokens": 50_000}
     if speed:
         payload["speed"] = speed
-    return normalize_usage(payload, provider="anthropic", api_mode="anthropic_messages")
+    return normalize_usage(payload, provider="vendora", api_mode="vendora_messages")
 
 
-def test_anthropic_fast_mode_responses_price_from_the_fast_rate_row():
-    from agent.model_metadata import _ANTHROPIC_FAST_MODE_MODELS
-    from agent.usage_pricing import _ANTHROPIC_FAST_MODE_PRICING
+def test_vendora_fast_mode_responses_price_from_the_fast_rate_row():
+    from agent.model_metadata import _VENDORA_FAST_MODE_MODELS
+    from agent.usage_pricing import _VENDORA_FAST_MODE_PRICING
 
     # Every model the fast-mode gate sends ``speed`` to has a fast rate and a standard rate.
-    assert set(_ANTHROPIC_FAST_MODE_PRICING) == set(_ANTHROPIC_FAST_MODE_MODELS)
-    for model in _ANTHROPIC_FAST_MODE_MODELS:
-        standard_entry = get_pricing_entry(model, provider="anthropic")
+    assert set(_VENDORA_FAST_MODE_PRICING) == set(_VENDORA_FAST_MODE_MODELS)
+    for model in _VENDORA_FAST_MODE_MODELS:
+        standard_entry = get_pricing_entry(model, provider="vendora")
         assert standard_entry is not None
-        fast = estimate_usage_cost(model, _anthropic_usage("fast"), provider="anthropic")
-        standard = estimate_usage_cost(model, _anthropic_usage(), provider="anthropic")
-        assert fast.pricing_version == _ANTHROPIC_FAST_MODE_PRICING[model].pricing_version
+        fast = estimate_usage_cost(model, _vendora_usage("fast"), provider="vendora")
+        standard = estimate_usage_cost(model, _vendora_usage(), provider="vendora")
+        assert fast.pricing_version == _VENDORA_FAST_MODE_PRICING[model].pricing_version
         assert standard.pricing_version == standard_entry.pricing_version
         assert fast.amount_usd > standard.amount_usd
         # A response the API reports as standard speed is billed like one without the field.
-        assert estimate_usage_cost(model, _anthropic_usage("standard"), provider="anthropic").amount_usd == standard.amount_usd
+        assert estimate_usage_cost(model, _vendora_usage("standard"), provider="vendora").amount_usd == standard.amount_usd
     # Vendor-prefixed, dotted ids price from the same fast row.
-    assert estimate_usage_cost("anthropic/claude-opus-5.5", _anthropic_usage("fast"), provider="anthropic").amount_usd == (
-        estimate_usage_cost("claude-opus-5-5", _anthropic_usage("fast"), provider="anthropic").amount_usd
+    assert estimate_usage_cost("vendora/vendorb-opus-5.5", _vendora_usage("fast"), provider="vendora").amount_usd == (
+        estimate_usage_cost("vendorb-opus-5-5", _vendora_usage("fast"), provider="vendora").amount_usd
     )
 
 
-def test_anthropic_fast_response_without_a_fast_rate_is_unknown():
-    result = estimate_usage_cost("claude-sonnet-4-6", _anthropic_usage("fast"), provider="anthropic")
+def test_vendora_fast_response_without_a_fast_rate_is_unknown():
+    result = estimate_usage_cost("vendorb-sonnet-4-6", _vendora_usage("fast"), provider="vendora")
     assert result.amount_usd is None
     assert result.status == "unknown"
 
 
 @pytest.mark.parametrize(("model", "rates", "write_1h"), [
-    ("claude-opus-5-6", ("4.00", "20.00", "0.20", "5.00"), "8.00"),
-    ("claude-sonnet-5-6", ("2.00", "10.00", "0.10", "2.50"), "4.00"),
+    ("vendorb-opus-5-6", ("4.00", "20.00", "0.20", "5.00"), "8.00"),
+    ("vendorb-sonnet-5-6", ("2.00", "10.00", "0.10", "2.50"), "4.00"),
 ])
-def test_claude_5_6_snapshot_rates_and_1h_cache_write(model, rates, write_1h):
-    entry = get_pricing_entry(model, provider="anthropic")
+def test_vendorb_5_6_snapshot_rates_and_1h_cache_write(model, rates, write_1h):
+    entry = get_pricing_entry(model, provider="vendora")
     assert entry is not None and entry.source == "official_docs_snapshot"
     assert (entry.input_cost_per_million, entry.output_cost_per_million,
             entry.cache_read_cost_per_million, entry.cache_write_cost_per_million) == tuple(Decimal(r) for r in rates)
     usage = CanonicalUsage(cache_write_tokens=1_000_000, cache_write_by_ttl=(("1h", 1_000_000),))
-    assert estimate_usage_cost(model, usage, provider="anthropic").amount_usd == Decimal(write_1h)
+    assert estimate_usage_cost(model, usage, provider="vendora").amount_usd == Decimal(write_1h)

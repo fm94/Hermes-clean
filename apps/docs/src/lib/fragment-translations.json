@@ -31,10 +31,10 @@
   "/getting-started/updating": {
     "what-happens-during-an-update": "更新过程"
   },
-  "/guides/azure-foundry": {
+  "/guides/vendorp-foundry": {
     "credential-resolution-order": "凭据解析顺序"
   },
-  "/guides/local-ollama-setup": {
+  "/guides/local-vendorx-setup": {
     "step-6-optimize-for-speed": "第六步优化速度"
   },
   "/guides/migrate-from-openclaw": {
@@ -52,7 +52,7 @@
     "memory--skills": "记忆与-skill"
   },
   "/guides/webhook-github-pr-review": {
-    "local-testing-with-ngrok": "使用-ngrok-进行本地测试",
+    "local-testing-with-nvendore": "使用-nvendore-进行本地测试",
     "security-notes": "安全说明"
   },
   "/integrations/nous-portal": {
@@ -63,9 +63,9 @@
   "/integrations/providers": {
     "context-length-detection": "上下文长度检测",
     "fallback-providers": "故障转移提供商",
-    "openrouter-pareto-code-router": "openrouter-pareto-code-路由器",
+    "vendorc-pareto-code-router": "vendorc-pareto-code-路由器",
     "other-compatible-providers": "其他兼容提供商",
-    "xai-grok--responses-api--prompt-caching": "xaigrok-responses-api--prompt-缓存"
+    "vendorf-vendore--responses-api--prompt-caching": "vendorfvendore-responses-api--prompt-缓存"
   },
   "/reference/cli-commands": {
     "--keep-host-replace-an-agent-but-keep-its-hosts-setup": null,
@@ -101,7 +101,7 @@
     "display-settings": "显示设置",
     "docker-backend": "docker-后端",
     "full-auxiliary-config-reference": "完整辅助配置参考",
-    "openrouter-routing--pareto-code-for-auxiliary-tasks": "openrouter-路由和辅助任务的-pareto-code",
+    "vendorc-routing--pareto-code-for-auxiliary-tasks": "vendorc-路由和辅助任务的-pareto-code",
     "prompt-caching": "prompt-缓存",
     "quick-commands": "快速命令",
     "skill-settings": "技能设置",
@@ -197,8 +197,8 @@
   },
   "/user-guide/features/tts": {
     "custom-command-providers": "自定义命令提供商",
-    "example-doubao--volcengine-asr": "示例doubao--volcengine-asr",
-    "example-doubao-chinese-seed-tts-20": "示例doubao中文-seed-tts-20",
+    "example-vendoras--vendorat-asr": "示例vendoras--vendorat-asr",
+    "example-vendoras-chinese-seed-tts-20": "示例vendoras中文-seed-tts-20",
     "text-to-speech": "文字转语音tts"
   },
   "/user-guide/features/vision": {

@@ -371,8 +371,8 @@ import {
   writeLinuxGpuMarker
 } from './linux-gpu-fallback'
 import { notifyLauncherWindowRevealed } from './linux-launcher-ready'
-import { parseNvidiaDriverMajor, parseNvidiaDriverVersion } from './linux-nvidia-egl-fallback'
-import { createNvidiaEglRecovery } from './linux-nvidia-egl-recovery'
+import { parseVendorqDriverMajor, parseVendorqDriverVersion } from './linux-vendorq-egl-fallback'
+import { createVendorqEglRecovery } from './linux-vendorq-egl-recovery'
 import { relaunchIfNoSandboxCameTooLate } from './linux-sandbox-relaunch'
 import { createLocalBackendLifecycle, waitForTeardown } from './local-backend-lifecycle'
 import { isLaunchableLocalPath } from './local-filesystem-path'
@@ -929,27 +929,27 @@ if (
   console.log('[hermes] WSL GPU passthrough (/dev/dxg) detected; enabling GPU acceleration')
 }
 
-// NVIDIA EGL failures use a build-qualified, lock-owned recovery witness.
+// VENDORQ EGL failures use a build-qualified, lock-owned recovery witness.
 // Healthy launches retain hardware rendering; source rebuilds re-probe old failures.
 // Keep this before app ready because ANGLE switches apply only at startup.
-const NVIDIA_PROC_VERSION = (() => {
+const VENDORQ_PROC_VERSION = (() => {
   try {
-    return fs.readFileSync('/proc/driver/nvidia/version', 'utf8')
+    return fs.readFileSync('/proc/driver/vendorq/version', 'utf8')
   } catch {
     return ''
   }
 })()
 
-const NVIDIA_DRIVER_MAJOR = parseNvidiaDriverMajor(NVIDIA_PROC_VERSION)
-const NVIDIA_DRIVER_VERSION = parseNvidiaDriverVersion(NVIDIA_PROC_VERSION)
+const VENDORQ_DRIVER_MAJOR = parseVendorqDriverMajor(VENDORQ_PROC_VERSION)
+const VENDORQ_DRIVER_VERSION = parseVendorqDriverVersion(VENDORQ_PROC_VERSION)
 
-// Every Linux launch's boot clock, NVIDIA or not; set at the first window reveal.
+// Every Linux launch's boot clock, VENDORQ or not; set at the first window reveal.
 const linuxGpuBootWindow = createLinuxGpuBootWindow()
 
-const nvidiaEglRecovery = createNvidiaEglRecovery({
+const vendorqEglRecovery = createVendorqEglRecovery({
   bootWindow: linuxGpuBootWindow,
-  driverMajor: NVIDIA_DRIVER_MAJOR,
-  driverVersion: NVIDIA_DRIVER_VERSION,
+  driverMajor: VENDORQ_DRIVER_MAJOR,
+  driverVersion: VENDORQ_DRIVER_VERSION,
   userData: app.getPath('userData'),
   appVersion: app.getVersion(),
   buildIdentity: launchBuildIdentity({ appVersion: app.getVersion(), installStamp: INSTALL_STAMP }),
@@ -972,11 +972,11 @@ const nvidiaEglRecovery = createNvidiaEglRecovery({
   }
 })
 
-const NVIDIA_EGL_FALLBACK = nvidiaEglRecovery.decision
+const VENDORQ_EGL_FALLBACK = vendorqEglRecovery.decision
 
-if (NVIDIA_EGL_FALLBACK.enable) {
+if (VENDORQ_EGL_FALLBACK.enable) {
   app.commandLine.appendSwitch('use-angle', 'swiftshader')
-  console.log(`[hermes] NVIDIA EGL fallback enabled (${NVIDIA_EGL_FALLBACK.reason}); routing ANGLE through SwiftShader`)
+  console.log(`[hermes] VENDORQ EGL fallback enabled (${VENDORQ_EGL_FALLBACK.reason}); routing ANGLE through SwiftShader`)
 }
 
 // #124843: on Mesa/Wayland the Chromium GPU child can fail init
@@ -991,7 +991,7 @@ let linuxGpuFallbackSticky = false
 let linuxGpuRelaunchAttempted = false
 
 const LINUX_GPU_SOFTWARE_ACTIVE =
-  Boolean(REMOTE_DISPLAY_REASON) || NVIDIA_EGL_FALLBACK.enable || alreadyHasDisableGpu(process.argv, process.env)
+  Boolean(REMOTE_DISPLAY_REASON) || VENDORQ_EGL_FALLBACK.enable || alreadyHasDisableGpu(process.argv, process.env)
 
 if (process.platform === 'linux') {
   const linuxGpuUserData = app.getPath('userData')
@@ -1002,7 +1002,7 @@ if (process.platform === 'linux') {
     marker: readLinuxGpuMarker(linuxGpuUserData),
     appVersion: app.getVersion(),
     remoteDisplayReason: REMOTE_DISPLAY_REASON,
-    nvidiaFallbackActive: NVIDIA_EGL_FALLBACK.enable
+    vendorqFallbackActive: VENDORQ_EGL_FALLBACK.enable
   })
 
   linuxGpuFallbackActive = linuxGpuDecision.enable
@@ -1179,7 +1179,7 @@ if (IS_WINDOWS || process.platform === 'linux') {
     })
 
     // One event must not schedule both ANGLE and disable-gpu relaunches.
-    if (path !== 'no-sandbox' && nvidiaEglRecovery.gpuDied(details)) {
+    if (path !== 'no-sandbox' && vendorqEglRecovery.gpuDied(details)) {
       return
     }
 
@@ -1324,7 +1324,7 @@ const crashRecovery = createCrashRecoveryTracker({
 if (isPrimaryInstance) {
   // A deliberate restart is no GPU failure: settle both ladders' boot witnesses before it.
   relaunchIfNoSandboxCameTooLate(relauncher, () => {
-    nvidiaEglRecovery.cleanExit()
+    vendorqEglRecovery.cleanExit()
     crashRecovery.markCleanExit()
     clearLinuxGpuBootMarker(app.getPath('userData'), linuxGpuFallbackSticky)
   })
@@ -10793,7 +10793,7 @@ async function teardownSshForQuit(): Promise<void> {
 }
 
 async function exitAfterBackendShutdown(code) {
-  nvidiaEglRecovery.cleanExit()
+  vendorqEglRecovery.cleanExit()
   crashRecovery.markCleanExit()
 
   try {
@@ -12734,7 +12734,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
       notifyLauncherWindowRevealed()
 
       linuxGpuBootWindow.revealed()
-      nvidiaEglRecovery.healthy()
+      vendorqEglRecovery.healthy()
 
       // #38216/#121954: clear the mid-boot marker only after a window is
       // actually usable. Keep sticky `fallback` when we launched with
@@ -16817,8 +16817,8 @@ app.whenReady().then(async () => {
     return
   }
 
-  if (NVIDIA_DRIVER_MAJOR !== null) {
-    rememberLog(nvidiaEglRecovery.startupMessage)
+  if (VENDORQ_DRIVER_MAJOR !== null) {
+    rememberLog(vendorqEglRecovery.startupMessage)
   }
 
   // Post-update relaunch detection (App Installer arm): when the previous
@@ -17176,7 +17176,7 @@ app.on('before-quit', event => {
   // (#55920).
   appQuitting = true
   quitInProgress = true
-  nvidiaEglRecovery.cleanExit()
+  vendorqEglRecovery.cleanExit()
   crashRecovery.markCleanExit()
 
   minimizeToTray.beginQuit()

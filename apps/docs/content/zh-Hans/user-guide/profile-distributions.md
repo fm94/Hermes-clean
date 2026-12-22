@@ -66,7 +66,7 @@ hermes profile install github.com/you/my-research-agent --alias
 不适合的场景：
 
 - **你只想在自己的机器上备份一个智能体。** 使用 [`hermes profile export` / `import`](../reference/profile-commands.md#hermes-profile-export)——那正是这两个命令的用途。
-- **你想随 agent 一起共享 API 密钥。** `auth.json`、`.env` 以及 Hermes 从智能体读取的其他凭据存储（`.op.env`、`npmrc`、OAuth 与机器人 token 文件、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、浏览器 profile、平台会话，以及位于根目录或嵌套在技能目录下的 `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/` 和 `.envrc`）被刻意排除在分发之外。每个安装者使用自己的凭据。（导出文件同样会去除它们。）
+- **你想随 agent 一起共享 API 密钥。** `auth.json`、`.env` 以及 Hermes 从智能体读取的其他凭据存储（`.op.env`、`npmrc`、OAuth 与机器人 token 文件、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、浏览器 profile、平台会话，以及位于根目录或嵌套在技能目录下的 `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.vendorp/`、`.config/gh/`、`.config/gcloud/` 和 `.envrc`）被刻意排除在分发之外。每个安装者使用自己的凭据。（导出文件同样会去除它们。）
 - **你想共享记忆 / 会话 / 对话历史。** 这些是用户数据，不是分发内容，永远不会被发送。
 
 ## 生命周期：从作者到安装者再到更新
@@ -296,10 +296,10 @@ Environment variables:
 ```
  Profile          Model                        Gateway      Alias        Distribution
  ───────────────    ───────────────────────────    ───────────    ───────────    ────────────────────
- ◆default         claude-sonnet-4              stopped      —            —
+ ◆default         vendorb-sonnet-4              stopped      —            —
   coder           gpt-5                        stopped      coder        —
-  research-bot    claude-opus-4                stopped      research-bot research-bot@1.0.0
-  telemetry       claude-sonnet-4              running      telemetry    telemetry@2.3.1
+  research-bot    vendorb-opus-4                stopped      research-bot research-bot@1.0.0
+  telemetry       vendorb-sonnet-4              running      telemetry    telemetry@2.3.1
 ```
 
 ### 更新
@@ -328,7 +328,7 @@ hermes profile delete research-bot
 ```
 Profile: research-bot
 Path:    ~/.hermes/profiles/research-bot
-Model:   claude-opus-4 (anthropic)
+Model:   vendorb-opus-4 (vendora)
 Skills:  12
 Distribution: research-bot@1.0.0
 Installed from: https://github.com/you/research-bot

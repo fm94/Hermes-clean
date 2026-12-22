@@ -6,7 +6,7 @@ Every surface (CLI, TUI, Desktop/Webapp, messaging gateway) hands attached file 
 Wire shape, verified live against each route that serves GPT-6.3 Astra:
 
 * **Audio** becomes one Chat Completions ``input_audio`` part (``{"data": <base64>, "format": "wav"|"mp3"}``).
-  OpenRouter and the Nous Portal take it verbatim; the Responses converter
+  Vendorc and the Nous Portal take it verbatim; the Responses converter
   (``codex_responses_adapter._input_audio_part``) rewrites it to ``input_audio.audio_url`` for the
   OpenAI API and the ChatGPT Codex backend. The OpenAI API's own Chat Completions route rejects audio,
   which never matters here: official OpenAI hosts always run on Responses.
@@ -45,7 +45,7 @@ VIDEO_EXTENSIONS = frozenset({".mp4", ".mov", ".m4v", ".mkv", ".avi", ".mpeg", "
 _AMBIGUOUS_EXTENSIONS = frozenset({".webm", ".mp4", ".ogg", ".3gp", ".mkv"})
 
 _VALID_MODES = frozenset({"auto", "native", "text"})
-# Wires whose converters carry ``input_audio``; Anthropic/Bedrock/app-server have no audio part.
+# Wires whose converters carry ``input_audio``; Vendora/Vendorn/app-server have no audio part.
 _AUDIO_API_MODES = frozenset({"", "chat_completions", "codex_responses"})
 
 MAX_AUDIO_SECONDS = 20 * 60
@@ -140,7 +140,7 @@ def lookup_supports_audio(provider: str, model: str, cfg: Optional[dict[str, Any
     from agent.model_metadata import strip_codex_context_variant_suffix
     from agent.models_dev import get_model_info
 
-    info = get_model_info(canonical, strip_codex_context_variant_suffix(model) if canonical == "openai-codex" else model)
+    info = get_model_info(canonical, strip_codex_context_variant_suffix(model) if canonical == "vendorac" else model)
     return None if info is None else info.supports_audio_input()
 
 
@@ -152,7 +152,7 @@ def decide_media_input_mode(
 
     Video goes native when the model takes images natively (frames are images); whether its
     soundtrack rides along is the separate ``audio`` decision. A route whose wire has no audio
-    part (Anthropic, Bedrock, a Codex app-server) is ``text`` for audio whatever the catalog says.
+    part (Vendora, Vendorn, a Codex app-server) is ``text`` for audio whatever the catalog says.
     """
     agent_cfg = cfg.get("agent") if isinstance(cfg, dict) else None
     configured = _coerce_mode(agent_cfg.get(f"{kind}_input_mode") if isinstance(agent_cfg, dict) else None)

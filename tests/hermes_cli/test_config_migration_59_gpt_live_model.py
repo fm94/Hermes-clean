@@ -50,7 +50,7 @@ def test_the_saved_old_default_follows_the_current_model(tmp_path):
     assert _session_model(home) == live.DEFAULT_LIVE_MODEL
 
 
-@pytest.mark.parametrize("model", ["gpt-live-1.2", "my-azure-live-deployment"])
+@pytest.mark.parametrize("model", ["gpt-live-1.2", "my-vendorp-live-deployment"])
 def test_a_model_the_user_picked_survives(tmp_path, model):
     home = tmp_path / "pinned"
     assert _migrate(home, model)["model"] == model

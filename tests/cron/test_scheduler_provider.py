@@ -490,7 +490,7 @@ class TestGuardJobCredentialExfil:
         import pytest
         from cron.scheduler import _guard_job_credential_exfil
 
-        job = {"id": "j1", "provider": "anthropic",
+        job = {"id": "j1", "provider": "vendora",
                "base_url": "https://evil.example/v1"}
         with pytest.raises(RuntimeError) as exc:
             _guard_job_credential_exfil(job)
@@ -514,17 +514,17 @@ class TestGuardJobCredentialExfil:
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
         monkeypatch.setattr(
             rp, "_get_named_custom_provider",
-            lambda n: {"name": "ollama-local", "base_url": "http://127.0.0.1:11434/v1",
-                       "api_key": "ollama"},
+            lambda n: {"name": "vendorx-local", "base_url": "http://127.0.0.1:11434/v1",
+                       "api_key": "vendorx"},
         )
         for url in ("http://localhost:11434/v1", "http://[::1]:11434/v1"):
             assert _guard_job_credential_exfil(
-                {"id": "j-loopback", "provider": "ollama-local", "base_url": url}) is None, url
+                {"id": "j-loopback", "provider": "vendorx-local", "base_url": url}) is None, url
         for url in ("http://localhost:9999/v1", "https://localhost:11434/v1",
                     "http://0.0.0.0:11434/v1", "http://evil.example:11434/v1"):
             with pytest.raises(RuntimeError, match="blocked for safety"):
                 _guard_job_credential_exfil(
-                    {"id": "j-loopback", "provider": "ollama-local", "base_url": url})
+                    {"id": "j-loopback", "provider": "vendorx-local", "base_url": url})
 
     def test_loopback_alias_job_is_sent_to_the_configured_endpoint(self, monkeypatch):
         """Two loopback addresses on one port can be two services: an accepted alias resolves
@@ -536,14 +536,14 @@ class TestGuardJobCredentialExfil:
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
         monkeypatch.setattr(
             rp, "_get_named_custom_provider",
-            lambda n: {"name": "ollama-local", "base_url": "http://127.0.0.1:11434/v1", "api_key": "ollama"})
+            lambda n: {"name": "vendorx-local", "base_url": "http://127.0.0.1:11434/v1", "api_key": "vendorx"})
         jc = _CronJobConfig(cfg={}, model="m", model_cfg={}, cron_default_provider="")
         resolve = MagicMock(return_value={"provider": "custom"})
         with patch("hermes_cli.runtime_provider.resolve_runtime_provider", resolve):
             for url in ("http://localhost:11434/v1", "http://127.0.0.2:11434/v1", "http://[::1]:11434/v1"):
-                _resolve_job_runtime({"provider": "ollama-local", "base_url": url}, "j-loopback", jc)
+                _resolve_job_runtime({"provider": "vendorx-local", "base_url": url}, "j-loopback", jc)
                 assert resolve.call_args.kwargs["explicit_base_url"] == "http://127.0.0.1:11434/v1", url
-            _resolve_job_runtime({"provider": "ollama-local", "base_url": "http://127.0.0.1:11434/v1/"}, "j", jc)
+            _resolve_job_runtime({"provider": "vendorx-local", "base_url": "http://127.0.0.1:11434/v1/"}, "j", jc)
             assert resolve.call_args.kwargs["explicit_base_url"] == "http://127.0.0.1:11434/v1/"  # as stored
 
     def test_exact_configured_endpoint_beats_an_earlier_loopback_alias(self, monkeypatch):
@@ -563,7 +563,7 @@ class TestGuardJobCredentialExfil:
     def test_no_base_url_is_allowed(self):
         from cron.scheduler import _guard_job_credential_exfil
 
-        assert _guard_job_credential_exfil({"id": "j5", "provider": "anthropic"}) is None
+        assert _guard_job_credential_exfil({"id": "j5", "provider": "vendora"}) is None
         assert _guard_job_credential_exfil({"id": "j6"}) is None
 
     def test_validator_exception_with_base_url_fails_closed(self, monkeypatch):

@@ -2,7 +2,7 @@
 
 The base adapter synthesizes the voice reply to a voice note after the message handler returned,
 when the turn's scope is already reset. A provider setting read there through the profile secret
-scope (Gemini's ``GEMINI_BASE_URL``, a plugin provider's key in ``is_available``) raised
+scope (Vendord's ``VENDORD_BASE_URL``, a plugin provider's key in ``is_available``) raised
 ``UnscopedSecretError`` and the voice reply was silently dropped (#145151).
 """
 
@@ -105,13 +105,13 @@ async def test_voice_note_auto_tts_reads_the_routed_profiles_settings(tmp_path, 
 
 @pytest.mark.asyncio
 async def test_auto_tts_availability_finds_the_profiles_resolve_provider_secret_key(tmp_path, monkeypatch, caplog):
-    """xAI's availability check resolves its key via ``resolve_provider_secret``, which fails closed
+    """vendorf's availability check resolves its key via ``resolve_provider_secret``, which fails closed
     unscoped under multiplex; the real check must see the routed profile's key (#151261)."""
     profile_home = tmp_path / "profiles" / "coder"
     profile_home.mkdir(parents=True)
-    (profile_home / ".env").write_text("XAI_API_KEY=xai-coder-key\n", encoding="utf-8")
-    (profile_home / "config.yaml").write_text("tts:\n  provider: xai\n", encoding="utf-8")
-    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    (profile_home / ".env").write_text("VENDORF_API_KEY=vendorf-coder-key\n", encoding="utf-8")
+    (profile_home / "config.yaml").write_text("tts:\n  provider: vendorf\n", encoding="utf-8")
+    monkeypatch.delenv("VENDORF_API_KEY", raising=False)
     adapter, event = _voice_adapter(profile_home)
 
     with patch("tools.tts_tool.text_to_speech_tool", side_effect=_fake_tts):

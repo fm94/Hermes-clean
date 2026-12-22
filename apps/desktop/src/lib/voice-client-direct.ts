@@ -21,7 +21,7 @@ import { getApiRequestConnection, getApiRequestProfile, hermesApi } from '@/herm
 
 export interface DirectSttConfig {
   mode: 'direct'
-  wire: 'elevenlabs-stt' | 'openai-multipart' | 'xai-stt'
+  wire: 'vendorz-stt' | 'openai-multipart' | 'vendorf-stt'
   provider: string
   base_url: string
   api_key: string
@@ -38,7 +38,7 @@ export interface DirectSttConfig {
 
 export interface DirectTtsConfig {
   mode: 'direct'
-  wire: 'elevenlabs-tts' | 'openai-speech'
+  wire: 'vendorz-tts' | 'openai-speech'
   provider: string
   base_url: string
   api_key: string
@@ -203,11 +203,11 @@ function transcriptFromSttJson(payload: unknown): string {
 /**
  * Normalize an OpenAI-compatible transcription HTTP body to spoken text.
  *
- * The direct request asks for `response_format=json` — OpenRouter rejects
+ * The direct request asks for `response_format=json` — Vendorc rejects
  * `text` (HTTP 400, "Only json and verbose_json are supported") and every
- * OpenAI-compatible endpoint accepts `json`. OpenAI/Groq answer
+ * OpenAI-compatible endpoint accepts `json`. OpenAI/Vendorh answer
  * `{ text }`; an endpoint that ignores the flag and returns a bare string is
- * kept as-is; Mistral Voxtral's JSON `{ text, model, usage, ... }` is
+ * kept as-is; Vendorg Voxtral's JSON `{ text, model, usage, ... }` is
  * unwrapped instead of dumped into the Desktop composer as raw JSON.
  * Some gateways (observed on Bifrost) double-encode: the outer `{ text }`
  * holds a *string* that is itself a JSON `{ text, usage }` envelope.
@@ -341,8 +341,8 @@ async function sttFetch(stt: DirectSttConfig, url: string, init: RequestInit): P
   }
 }
 
-/** Multipart body for xAI `POST /v1/stt`. */
-function xaiSttForm(audio: Blob, stt: DirectSttConfig): FormData {
+/** Multipart body for vendorf `POST /v1/stt`. */
+function vendorfSttForm(audio: Blob, stt: DirectSttConfig): FormData {
   const form = new FormData()
   form.set('file', audio, sttFileName(audio))
 
@@ -350,7 +350,7 @@ function xaiSttForm(audio: Blob, stt: DirectSttConfig): FormData {
     form.set('model', stt.model)
   }
 
-  // xAI rejects format=true without a language (HTTP 400), so auto-detect drops the flag.
+  // vendorf rejects format=true without a language (HTTP 400), so auto-detect drops the flag.
   if (stt.language) {
     form.set('language', stt.language)
     form.set('format', 'true')
@@ -383,7 +383,7 @@ export async function transcribeAudioClientDirect(audio: Blob, owner?: ResolvedO
       form.set('model', stt.model)
     }
 
-    // `json`, never `text`: OpenRouter 400s on "text" and every OpenAI-compatible
+    // `json`, never `text`: Vendorc 400s on "text" and every OpenAI-compatible
     // endpoint accepts json (the parser unwraps `{ text }` and still tolerates a
     // bare-string body). A hardcoded format is a 400 on every dictation elsewhere.
     form.set('response_format', 'json')
@@ -405,11 +405,11 @@ export async function transcribeAudioClientDirect(audio: Blob, owner?: ResolvedO
     return isSttSilenceHallucination(transcript, stt.hallucination_filter) ? '' : transcript
   }
 
-  if (stt.wire === 'xai-stt') {
+  if (stt.wire === 'vendorf-stt') {
     const body = await sttFetch(stt, `${stt.base_url.replace(/\/+$/, '')}/stt`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${stt.api_key}` },
-      body: xaiSttForm(audio, stt)
+      body: vendorfSttForm(audio, stt)
     })
 
     const transcript = transcriptFromSttJson(JSON.parse(body))
@@ -418,7 +418,7 @@ export async function transcribeAudioClientDirect(audio: Blob, owner?: ResolvedO
     return isSttSilenceHallucination(transcript, stt.hallucination_filter) ? '' : transcript
   }
 
-  if (stt.wire === 'elevenlabs-stt') {
+  if (stt.wire === 'vendorz-stt') {
     const form = new FormData()
     form.set('file', audio, sttFileName(audio))
 
@@ -482,10 +482,10 @@ const positiveRate = (value: unknown): null | number => {
 /**
  * The rate a PCM stream plays at, as the server path picks it (speech/synthesis/streaming.py):
  * the rate the response reports (`X-Audio-Sample-Rate`, or `rate=` in its Content-Type), else
- * `tts.openai.pcm_sample_rate`, else 24 kHz. ElevenLabs is asked for 24 kHz by name.
+ * `tts.openai.pcm_sample_rate`, else 24 kHz. Vendorz is asked for 24 kHz by name.
  */
 export function directPcmSampleRate(tts: DirectTtsConfig, headers?: Headers): number {
-  if (tts.wire === 'elevenlabs-tts') {
+  if (tts.wire === 'vendorz-tts') {
     return DIRECT_PCM_SAMPLE_RATE
   }
 
@@ -520,7 +520,7 @@ const TTS_REQUESTS: Record<
     headers: { Authorization: `Bearer ${tts.api_key}`, 'Content-Type': 'application/json' },
     url: `${tts.base_url.replace(/\/+$/, '')}/audio/speech`
   }),
-  'elevenlabs-tts': (tts, text, format) => ({
+  'vendorz-tts': (tts, text, format) => ({
     body: { text, model_id: tts.model },
     headers: {
       'xi-api-key': tts.api_key,
@@ -534,9 +534,9 @@ const TTS_REQUESTS: Record<
 }
 
 /** Wires that stream raw PCM as it is synthesized. OpenAI's own endpoint does;
- *  other OpenAI-compatible hosts (DeepInfra) are only known to return whole files. */
+ *  other OpenAI-compatible hosts (Vendorl) are only known to return whole files. */
 export function directTtsStreamsPcm(tts: DirectTtsConfig): boolean {
-  return tts.wire === 'elevenlabs-tts' || (tts.wire === 'openai-speech' && tts.provider === 'openai')
+  return tts.wire === 'vendorz-tts' || (tts.wire === 'openai-speech' && tts.provider === 'openai')
 }
 
 // How long a provider may take to start answering a synthesis request: the gateway's own TTS
@@ -574,7 +574,7 @@ async function ttsFetch(tts: DirectTtsConfig, text: string, format: TtsFormat, s
   }
 
   if (!response.ok) {
-    const provider = tts.wire === 'elevenlabs-tts' ? 'ElevenLabs' : tts.provider
+    const provider = tts.wire === 'vendorz-tts' ? 'Vendorz' : tts.provider
     throw new TtsProviderError(provider, response.status, await providerErrorText(response))
   }
 

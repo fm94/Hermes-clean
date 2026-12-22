@@ -2348,7 +2348,7 @@ export interface OAuthProvider {
   id: string;
   name: string;
   /** "pkce" (browser redirect + paste code), "device_code" (show code + URL),
-   *  or "external" (delegated to a separate CLI like Claude Code or Qwen). */
+   *  or "external" (delegated to a separate CLI like Vendorb Code or Vendorag). */
   flow: "pkce" | "device_code" | "external";
   cli_command: string;
   docs_url: string;

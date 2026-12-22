@@ -19,7 +19,7 @@ def _make_agent():
 
     agent = AIAgent(
         api_key="test-key",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         model="test/model",
         quiet_mode=True,
         skip_context_files=True,
@@ -155,7 +155,7 @@ class TestSingleWriterLoop:
 
 class TestCodexSingleWriter:
     """The codex_responses path claims the sink and stops when superseded,
-    matching the chat_completions/anthropic/bedrock parity added in salvage."""
+    matching the chat_completions/vendora/vendorn parity added in salvage."""
 
     def _codex_event(self, event_type, **fields):
         return SimpleNamespace(type=event_type, **fields)

@@ -35,7 +35,7 @@ def _wire(server, state, script):
         return result(state) if callable(result) else result
 
     state.agent.run_conversation = run_conversation
-    state.agent.model, state.agent.provider = "test-model", "openrouter"
+    state.agent.model, state.agent.provider = "test-model", "vendorc"
     conn = MagicMock(spec=acp.Client)
 
     async def _record(_sid, update):

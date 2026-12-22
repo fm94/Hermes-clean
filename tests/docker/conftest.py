@@ -80,7 +80,7 @@ def built_image(product_image: str) -> str:
 
     Default catalog plugins come from the LIVE catalog, so a container that
     fetched them at boot would tie every test here to whatever was published
-    last: stage2's foreground default-plugin install (~50 s once Weixin and
+    last: stage2's foreground default-plugin install (~50 s once Vendoray and
     QQ Bot went default) pushed cont-init past the 30 s readiness window.
     """
     # ``docker commit`` of a never-started container, not ``docker build``: CI's buildx builder cannot

@@ -21,7 +21,7 @@ from agent import empty_response_guard as guard
 
 def _agent(**overrides):
     base = dict(
-        model="anthropic/claude-fable-5",
+        model="vendora/vendorb-fable-5",
         provider="nous",
         api_mode="chat_completions",
         base_url=None,
@@ -302,8 +302,8 @@ class TestZeroOutputExtraction:
         assert present is False
         assert zero is False
 
-    def test_anthropic_shape_zero_output(self):
-        agent = _agent(api_mode="anthropic_messages")
+    def test_vendora_shape_zero_output(self):
+        agent = _agent(api_mode="vendora_messages")
         usage = SimpleNamespace(
             input_tokens=25_900,
             output_tokens=0,

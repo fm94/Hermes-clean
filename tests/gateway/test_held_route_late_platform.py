@@ -1,4 +1,4 @@
-"""A routing row whose platform's plugin is not registered yet (Yuanbao here: a Labs plugin platform installed
+"""A routing row whose platform's plugin is not registered yet (Vendorbe here: a Labs plugin platform installed
 only in a secondary profile or after boot) survives a full routing save instead of being deleted, and joins the
 live index once the plugin registers."""
 
@@ -15,17 +15,17 @@ def test_a_route_for_an_unregistered_platform_is_written_back_on_save(tmp_path):
         live = store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t1"))
         scope = store._routing_scope()
         saved = json.loads(json.dumps(live.to_dict()))
-        saved.update(session_key="agent:main:yuanbao:dm:U1", platform="yuanbao", session_id="sid-yb",
-                     origin={"platform": "yuanbao", "chat_id": "U1", "chat_type": "dm"})
-        db.routing.upsert_routing_entry("agent:main:yuanbao:dm:U1", json.dumps(saved), routing_scope=scope)
+        saved.update(session_key="agent:main:vendorbe:dm:U1", platform="vendorbe", session_id="sid-yb",
+                     origin={"platform": "vendorbe", "chat_id": "U1", "chat_type": "dm"})
+        db.routing.upsert_routing_entry("agent:main:vendorbe:dm:U1", json.dumps(saved), routing_scope=scope)
 
         restarted = SessionStore(store.sessions_dir, GatewayConfig())
         restarted.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t2"))  # full save
         with restarted._lock:
             restarted._save()
         rows = db.routing.load_routing_entries(routing_scope=scope)
-        assert "agent:main:yuanbao:dm:U1" in rows
-        assert json.loads(rows["agent:main:yuanbao:dm:U1"])["session_id"] == "sid-yb"
+        assert "agent:main:vendorbe:dm:U1" in rows
+        assert json.loads(rows["agent:main:vendorbe:dm:U1"])["session_id"] == "sid-yb"
 
 
 def test_an_older_sessions_json_copy_does_not_replace_the_held_db_route(tmp_path):
@@ -34,9 +34,9 @@ def test_an_older_sessions_json_copy_does_not_replace_the_held_db_route(tmp_path
     with open_persistence(profile_scope()) as db:
         store = SessionStore(tmp_path / "sessions", GatewayConfig())
         live = store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t1"))
-        scope, key = store._routing_scope(), "agent:main:yuanbao:dm:U1"
-        newer = {**live.to_dict(), "session_key": key, "platform": "yuanbao", "session_id": "sid-new",
-                 "origin": {"platform": "yuanbao", "chat_id": "U1", "chat_type": "dm"}}
+        scope, key = store._routing_scope(), "agent:main:vendorbe:dm:U1"
+        newer = {**live.to_dict(), "session_key": key, "platform": "vendorbe", "session_id": "sid-new",
+                 "origin": {"platform": "vendorbe", "chat_id": "U1", "chat_type": "dm"}}
         db.routing.upsert_routing_entry(key, json.dumps(newer), routing_scope=scope)
         mirror = store.sessions_dir / "sessions.json"
         data = json.loads(mirror.read_text(encoding="utf-8")) if mirror.exists() else {}
@@ -57,7 +57,7 @@ def _unregister(value):
 
 
 def _yb_source():
-    return SessionSource(platform=Platform("yuanbao"), chat_id="U1", chat_type="dm")
+    return SessionSource(platform=Platform("vendorbe"), chat_id="U1", chat_type="dm")
 
 
 def test_a_held_route_s_stop_still_applies_once_its_platform_registers(tmp_path):
@@ -66,18 +66,18 @@ def test_a_held_route_s_stop_still_applies_once_its_platform_registers(tmp_path)
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope()):
         store = SessionStore(tmp_path / "sessions", GatewayConfig())
-        Platform._add_pseudo_member("yuanbao")  # the previous run had the plugin
+        Platform._add_pseudo_member("vendorbe")  # the previous run had the plugin
         try:
             stuck = store.get_or_create_session(_yb_source())
             assert store.suspend_session(stuck.session_key)
-            _unregister("yuanbao")
+            _unregister("vendorbe")
             restarted = SessionStore(store.sessions_dir, GatewayConfig())
             with restarted._lock:
                 restarted._ensure_loaded_locked()  # boot: not registered yet, the row is held
-            Platform._add_pseudo_member("yuanbao")  # the profile's plugin registers
+            Platform._add_pseudo_member("vendorbe")  # the profile's plugin registers
             assert restarted.get_or_create_session(_yb_source()).session_id != stuck.session_id
         finally:
-            _unregister("yuanbao")
+            _unregister("vendorbe")
 
 
 def test_a_held_route_s_crash_left_turn_resumes_once_its_platform_registers(tmp_path):
@@ -86,26 +86,26 @@ def test_a_held_route_s_crash_left_turn_resumes_once_its_platform_registers(tmp_
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope()):
         store = SessionStore(tmp_path / "sessions", GatewayConfig())
-        Platform._add_pseudo_member("yuanbao")
+        Platform._add_pseudo_member("vendorbe")
         try:
             running = store.get_or_create_session(_yb_source())
             assert store.mark_turn_active(running.session_key)  # the previous run died mid-turn
-            _unregister("yuanbao")
+            _unregister("vendorbe")
             restarted = SessionStore(store.sessions_dir, GatewayConfig())
             restarted.recover_interrupted_turns()  # boot: the row is held, the verdict is not lost
-            Platform._add_pseudo_member("yuanbao")
+            Platform._add_pseudo_member("vendorbe")
             entry = restarted.get_or_create_session(_yb_source())
             assert (entry.session_id, entry.resume_pending, entry.active_turn_token) == (
                 running.session_id, True, None)
         finally:
-            _unregister("yuanbao")
+            _unregister("vendorbe")
 
 
 def _held_profile_route(tmp_path, db, key):
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
     live = store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t1"))
-    row = {**live.to_dict(), "session_key": key, "platform": "yuanbao", "session_id": "sid-yb",
-           "origin": {"platform": "yuanbao", "chat_id": "U1", "chat_type": "dm", "profile": "b"}}
+    row = {**live.to_dict(), "session_key": key, "platform": "vendorbe", "session_id": "sid-yb",
+           "origin": {"platform": "vendorbe", "chat_id": "U1", "chat_type": "dm", "profile": "b"}}
     db.routing.upsert_routing_entry(key, json.dumps(row), routing_scope=store._routing_scope())
     restarted = SessionStore(store.sessions_dir, GatewayConfig())
     with restarted._lock:
@@ -117,23 +117,23 @@ def test_deleting_a_profile_drops_its_held_routes_too(tmp_path):
     """The live gateway's profile purge (#111926) must not be undone by the next save writing a held row back."""
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope()) as db:
-        store = _held_profile_route(tmp_path, db, "agent:b:yuanbao:dm:U1")
+        store = _held_profile_route(tmp_path, db, "agent:b:vendorbe:dm:U1")
         store._routing_persistence.profile_identity.purge_profile("b")
         store.purge_profile_routing("b")
         store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t2"))  # full save
-        assert "agent:b:yuanbao:dm:U1" not in db.routing.load_routing_entries(routing_scope=store._routing_scope())
+        assert "agent:b:vendorbe:dm:U1" not in db.routing.load_routing_entries(routing_scope=store._routing_scope())
 
 
 def test_renaming_a_profile_moves_its_held_routes_too(tmp_path):
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope()) as db:
-        store = _held_profile_route(tmp_path, db, "agent:b:yuanbao:dm:U1")
+        store = _held_profile_route(tmp_path, db, "agent:b:vendorbe:dm:U1")
         store._routing_persistence.profile_identity.rekey_profile("b", "c")
         store.rekey_profile_routing("b", "c")
         store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t2"))  # full save
         rows = db.routing.load_routing_entries(routing_scope=store._routing_scope())
-        assert "agent:b:yuanbao:dm:U1" not in rows
-        assert json.loads(rows["agent:c:yuanbao:dm:U1"])["origin"]["profile"] == "c"
+        assert "agent:b:vendorbe:dm:U1" not in rows
+        assert json.loads(rows["agent:c:vendorbe:dm:U1"])["origin"]["profile"] == "c"
 
 
 def test_a_route_broken_another_way_is_not_held_and_the_mirror_copy_recovers_it(tmp_path):
@@ -161,15 +161,15 @@ def test_a_route_broken_another_way_is_not_held_and_the_mirror_copy_recovers_it(
 
 
 def _seed_held(tmp_path, db, *, turn_active=False):
-    """A saved yuanbao route (as a run with the plugin wrote it), plus a live telegram one, in a fresh store."""
+    """A saved vendorbe route (as a run with the plugin wrote it), plus a live telegram one, in a fresh store."""
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
-    Platform._add_pseudo_member("yuanbao")
+    Platform._add_pseudo_member("vendorbe")
     try:
         entry = store.get_or_create_session(_yb_source())
         if turn_active:
             assert store.mark_turn_active(entry.session_key)
     finally:
-        _unregister("yuanbao")
+        _unregister("vendorbe")
     store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t1"))
     return store, entry.session_key
 
@@ -225,7 +225,7 @@ def test_a_clean_startup_clears_a_held_route_s_turn_marker_on_disk(tmp_path):
         restarted = SessionStore(store.sessions_dir, GatewayConfig())
         assert restarted.discard_active_turn_markers() >= 1
         row = json.loads(db.routing.load_routing_entries(routing_scope=restarted._routing_scope())[key])
-        assert (row["origin"]["platform"], row["active_turn_token"]) == ("yuanbao", None)
+        assert (row["origin"]["platform"], row["active_turn_token"]) == ("vendorbe", None)
 
 
 def test_a_recovered_db_load_keeps_the_boot_s_marker_discard_on_a_held_mirror_route(tmp_path, monkeypatch):
@@ -277,14 +277,14 @@ def test_a_plugin_registering_before_the_db_recovers_keeps_the_newer_db_route(tm
         restarted = SessionStore(store.sessions_dir, GatewayConfig())
         with restarted._lock:
             restarted._ensure_loaded_locked()  # DB unreadable: the mirror's older copy is held
-        Platform._add_pseudo_member("yuanbao")  # the plugin registers before the DB recovers
+        Platform._add_pseudo_member("vendorbe")  # the plugin registers before the DB recovers
         try:
             with restarted._lock:
                 restarted._ensure_loaded_locked()
                 assert restarted._entries[key].resume_pending is True
                 restarted._save()
         finally:
-            _unregister("yuanbao")
+            _unregister("vendorbe")
         monkeypatch.setattr(type(db.routing), "load_routing_entries", real_load)
         assert json.loads(db.routing.load_routing_entries(routing_scope=scope)[key])["resume_pending"] is True
 
@@ -296,15 +296,15 @@ def _durable_keys(store, db):
 
 
 def _seed_two_held(tmp_path):
-    """Two saved yuanbao routes (a run with the plugin wrote them) and a live telegram one; the restarted
-    store has no yuanbao plugin, so both yuanbao routes are held."""
+    """Two saved vendorbe routes (a run with the plugin wrote them) and a live telegram one; the restarted
+    store has no vendorbe plugin, so both vendorbe routes are held."""
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
-    Platform._add_pseudo_member("yuanbao")
+    Platform._add_pseudo_member("vendorbe")
     try:
         doomed = store.get_or_create_session(_yb_source())
-        kept = store.get_or_create_session(SessionSource(platform=Platform("yuanbao"), chat_id="U2", chat_type="dm"))
+        kept = store.get_or_create_session(SessionSource(platform=Platform("vendorbe"), chat_id="U2", chat_type="dm"))
     finally:
-        _unregister("yuanbao")
+        _unregister("vendorbe")
     live = store.get_or_create_session(SessionSource(platform=Platform.TELEGRAM, chat_id="t1"))
     restarted = SessionStore(store.sessions_dir, GatewayConfig())
     with restarted._lock:
@@ -327,13 +327,13 @@ def test_hard_deleting_a_session_drops_its_held_route_from_both_durable_copies(t
         for keys in _durable_keys(store, db):
             assert doomed.session_key not in keys and {kept.session_key, live.session_key} <= keys
         assert store.remove_by_session_id(doomed.session_id) == 0
-        Platform._add_pseudo_member("yuanbao")
+        Platform._add_pseudo_member("vendorbe")
         try:
             assert store.get_or_create_session(_yb_source()).session_id != doomed.session_id
             assert store.get_or_create_session(
-                SessionSource(platform=Platform("yuanbao"), chat_id="U2", chat_type="dm")).session_id == kept.session_id
+                SessionSource(platform=Platform("vendorbe"), chat_id="U2", chat_type="dm")).session_id == kept.session_id
         finally:
-            _unregister("yuanbao")
+            _unregister("vendorbe")
 
 
 def _rewrite_held_row(store, db, key, **fields):
@@ -348,7 +348,7 @@ def _rewrite_held_row(store, db, key, **fields):
 
 
 def test_hard_deleting_a_session_drops_its_live_and_held_routes_together(tmp_path):
-    """Session S has a live telegram route and a held yuanbao route: both go in one delete, counted once each."""
+    """Session S has a live telegram route and a held vendorbe route: both go in one delete, counted once each."""
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope()) as db:
         store, held, _kept, live = _seed_two_held(tmp_path)

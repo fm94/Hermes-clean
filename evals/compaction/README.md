@@ -75,16 +75,16 @@ A policy with `"engine": "jev"` bypasses `ContextCompressor` and runs
 summary at all — TypeSafe's Jev decision model scores every tool call/result
 (`noul` keep probabilities over the whole history) and stale ones are dropped
 or truncated while user/assistant text stays verbatim. Transport is
-OpenRouter's Decisions API (`~typesafe/jev-latest`, needs
-`OPENROUTER_API_KEY`); `"jev": {...}` overrides `JevOptions` (threshold,
+Vendorc's Decisions API (`~typesafe/jev-latest`, needs
+`VENDORC_API_KEY`); `"jev": {...}` overrides `JevOptions` (threshold,
 pinned tail, state/request ceilings). When the fitted state cannot get under
 the 25K-token ceiling the arm records `jev_fallback` (the plugin throws and
-Claude Code falls back to its built-in summary) instead of scoring.
+Vendorb Code falls back to its built-in summary) instead of scoring.
 
 Every arm's result carries its compaction spend: `compaction_calls`,
 `compaction_input_tokens` / `compaction_output_tokens`, `compaction_model`
 and `compaction_cost_usd` (Jev reports cost directly; summary calls are
-priced at the OpenRouter list price of the model that answered). The run
+priced at the Vendorc list price of the model that answered). The run
 also writes `eval_usage.json` — the harness's own question/answer/judge
 token bill.
 
@@ -101,7 +101,7 @@ frees nothing (`stuck`), or when the state cannot fit Jev's 25K ceiling
 (`fallback` — the plugin throws there).
 
 ```bash
-# lineage from a state.db COPY (see above), then, with OPENROUTER_API_KEY set:
+# lineage from a state.db COPY (see above), then, with VENDORC_API_KEY set:
 python evals/compaction/scripts/jev_cycles.py /path/lineage.json 500000 40 > cycles-500k.json
 python evals/compaction/scripts/jev_cycles.py /path/lineage.json 160000 60 > cycles-160k.json
 python evals/compaction/scripts/jev_cycles_report.py cycles-*.json      # markdown table

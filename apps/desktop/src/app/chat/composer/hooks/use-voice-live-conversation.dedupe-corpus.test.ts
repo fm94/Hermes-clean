@@ -10,7 +10,7 @@ import { admissionChat, useAdmissionChatSetup } from './use-voice-live-conversat
 // #142410's repeated-request check under busy_input_mode, over a generated corpus with main's hook
 // as the oracle (split from use-voice-live-conversation.busy-mode.test.ts, sharing its harness).
 
-vi.mock('@/lib/gemini-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).geminiLiveMock())
+vi.mock('@/lib/vendord-live', async () => (await import('./use-voice-live-conversation.busy-mode.fixture')).vendordLiveMock())
 
 describe('Live voice: each queued request is its own owner admission', () => {
   useAdmissionChatSetup()
@@ -23,7 +23,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
     type Step = 'dup' | 'end' | 'respeak' | 'stop' | 'stopRefused'
 
     interface Ordering {
-      engine: 'gemini' | 'gpt-live'
+      engine: 'vendord' | 'gpt-live'
       late: boolean
       mode: 'queue' | 'steer'
       steps: Step[]
@@ -34,7 +34,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
     const REQUEST = 'Run the slow build'
     const STEPS: Step[] = ['dup', 'respeak', 'stop', 'stopRefused', 'end']
 
-    /** A duplicate is Gemini's second copy of the hand-off just made (~1 s after it, a Stop may land
+    /** A duplicate is Vendord's second copy of the hand-off just made (~1 s after it, a Stop may land
      *  between them): never of a hand-off from an earlier call or seconds before. */
     const dupAllowed = (prefix: Step[]) => {
       const before = prefix.at(-1)
@@ -54,7 +54,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
             ])
           )
 
-    const corpus: Ordering[] = (['gemini', 'gpt-live'] as const).flatMap(engine =>
+    const corpus: Ordering[] = (['vendord', 'gpt-live'] as const).flatMap(engine =>
       [false, true].flatMap(late =>
         (['queue', 'steer'] as const).flatMap(mode =>
           [1, 2, 3].flatMap(length => sequences(length)).map(steps => ({ engine, late, mode, steps }))
@@ -92,7 +92,7 @@ describe('Live voice: each queued request is its own owner admission', () => {
         await act(async () => {
           void chat
             .handlersNow()
-            .onDelegation(`del-${n}`, [...context], engine === 'gemini' ? { action: 'ask', request: REQUEST } : undefined)
+            .onDelegation(`del-${n}`, [...context], engine === 'vendord' ? { action: 'ask', request: REQUEST } : undefined)
           await Promise.resolve()
           await Promise.resolve()
         })
@@ -214,16 +214,16 @@ describe('Live voice: each queued request is its own owner admission', () => {
 
     // The four orderings earlier rounds of this check got wrong, as explicit rows.
     it.each([
-      // Greptile 4998153521: Stop between Gemini's two identical hand-offs restarted the cancelled task.
+      // Greptile 4998153521: Stop between Vendord's two identical hand-offs restarted the cancelled task.
       ['Stop between two identical hand-offs never restarts the task', ['stop', 'dup'], false, 1],
       // Review P2: Stop, then the same request genuinely said again, was swallowed.
       ['the same words said again after a Stop are sent', ['stop', 'respeak'], false, 2],
-      // Review P2: Gemini's late transcript made one request submit twice.
+      // Review P2: Vendord's late transcript made one request submit twice.
       ["a late transcript never sends one request twice", ['dup'], true, 1],
       // Greptile 4999650322: a dropped duplicate made a later genuine repeat read as its missing words.
       ['a transcribed request, its duplicate, Stop, then the same words again: sent again', ['dup', 'stop', 'respeak'], false, 2]
     ] as [string, Step[], boolean, number][])('%s', async (_name, steps, late, expected) => {
-      const trace = await play({ engine: 'gemini', late, mode: 'queue', steps })
+      const trace = await play({ engine: 'vendord', late, mode: 'queue', steps })
 
       expect(trace.at(-1)).toBe(expected)
     })

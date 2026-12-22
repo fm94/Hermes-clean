@@ -32,8 +32,8 @@ $shellChoice.set(true)
 const state: ChatBarState = {
   model: {
     canSwitch: true,
-    model: 'deepseek-v4.1-flash',
-    provider: 'deepseek',
+    model: 'vendorad-v4.1-flash',
+    provider: 'vendorad',
     reasoningMenuContent: <div />,
     supportsReasoning: true
   },

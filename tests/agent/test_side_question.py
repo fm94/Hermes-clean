@@ -210,7 +210,7 @@ class TestForkPath:
         with patch("tools.schemas.get_tool_definitions", return_value=[]), \
              patch("tools.schemas.check_toolset_requirements", return_value={}), \
              patch("agent.model_metadata.fetch_model_metadata", return_value={}):
-            parent = AIAgent(api_key="k", base_url="https://openrouter.ai/api/v1", model="test/model",
+            parent = AIAgent(api_key="k", base_url="https://vendorc.ai/api/v1", model="test/model",
                              quiet_mode=True, skip_context_files=True, skip_memory=True, session_id="sess-btw")
             parent._cached_system_prompt = "You are helpful."
             env = _Env()

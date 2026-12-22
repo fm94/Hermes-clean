@@ -104,7 +104,7 @@ describe('INLINE_RE emphasis', () => {
   })
 
   it('ignores kaomoji-style ~! and ~? punctuation', () => {
-    // Kimi / Qwen / GLM emit these as decorators and the whole span between
+    // Vendoraf / Vendorag / VENDORAJ emit these as decorators and the whole span between
     // two tildes used to get collapsed into one dim blob.
     expect(matches('Aww ~! Building step by step, I love it ~!')).toEqual([])
     expect(matches('cool ~? yeah ~?')).toEqual([])
@@ -465,8 +465,8 @@ describe('renderTable CJK width alignment', () => {
       '| 配置 | Config | 状态 |',
       '|------|--------|------|',
       '| Vicuna (report) | dense | × |',
-      '| ChatGLM | chat | ✓ |',
-      '| 通义千问 | qwen | × |'
+      '| ChatVENDORAJ | chat | ✓ |',
+      '| 通义千问 | vendorag | × |'
     ].join('\n')
 
     // Pre-fix bug: ` `.repeat(w - stripInlineMarkup(...).length) used
@@ -483,7 +483,7 @@ describe('renderTable CJK width alignment', () => {
 
     // Heuristic: a "data row" line either contains 'Config' (header)
     // or one of the body labels; a divider is all box-drawing.  Use
-    // the substring 'Config' / 'dense' / 'chat' / 'qwen' as the
+    // the substring 'Config' / 'dense' / 'chat' / 'vendorag' as the
     // unique anchor for column 2's start position on each row.
     const colStarts = (line: string, anchor: string): number => {
       const idx = line.indexOf(anchor)
@@ -494,14 +494,14 @@ describe('renderTable CJK width alignment', () => {
     const headerCol2 = lines.map(l => colStarts(l, 'Config')).find(v => v >= 0)
     const denseCol2 = lines.map(l => colStarts(l, 'dense')).find(v => v >= 0)
     const chatCol2 = lines.map(l => colStarts(l, 'chat')).find(v => v >= 0)
-    const qwenCol2 = lines.map(l => colStarts(l, 'qwen')).find(v => v >= 0)
+    const vendoragCol2 = lines.map(l => colStarts(l, 'vendorag')).find(v => v >= 0)
 
     expect(headerCol2).toBeDefined()
     expect(denseCol2).toBe(headerCol2)
     expect(chatCol2).toBe(headerCol2)
     // The CJK row is the one that drifted before the fix.  It must
     // align with the rest now.
-    expect(qwenCol2).toBe(headerCol2)
+    expect(vendoragCol2).toBe(headerCol2)
   })
 })
 

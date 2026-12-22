@@ -17,9 +17,9 @@ Does the model still reach `text_to_speech` and `manage_connections` when their 
 git worktree add --detach <base> <base sha>      # arm "base"
 git worktree add <pr> <branch with the change>   # arm "pr"
 TCD_BASE_TREE=<base> TCD_PR_TREE=<pr> TCD_PYTHON=<hermes env python> TCD_RESULTS=<dir> \
-  python3 run.py anthropic/claude-fable-5.2 1 --only=conn_required_recovery   # smoke one cell per arm
-TCD_... python3 run.py anthropic/claude-fable-5.2 3
-TCD_... python3 run.py qwen/qwen3.8-27b 3
+  python3 run.py vendora/vendorb-fable-5.2 1 --only=conn_required_recovery   # smoke one cell per arm
+TCD_... python3 run.py vendora/vendorb-fable-5.2 3
+TCD_... python3 run.py vendorag/vendorag3.8-27b 3
 python3 run.py --report
 ```
 
@@ -36,9 +36,9 @@ D = eager with the reworded sentence. The rewording is applied inside the worker
 ```
 python3 relay.py <sock> <log.jsonl> &        # the only network exit; holds the agent key
 TCD_TREE=<checkout> TCD_PYTHON=<hermes env python> TCD_RESULTS=<dir> TCD_CELLS=<scratch dir> TCD_RELAY_SOCK=<sock> \
-  python3 battery.py anthropic/claude-fable-5.2 --arms=A,B,C --dry      # no model call: proves stubs + sandbox
-TCD_... python3 battery.py qwen/qwen3.8-27b --arms=A,B,C --only=conn_mcp_install --reps=1   # smoke
-TCD_... python3 battery.py qwen/qwen3.8-27b --arms=A,B,C,D
+  python3 battery.py vendora/vendorb-fable-5.2 --arms=A,B,C --dry      # no model call: proves stubs + sandbox
+TCD_... python3 battery.py vendorag/vendorag3.8-27b --arms=A,B,C --only=conn_mcp_install --reps=1   # smoke
+TCD_... python3 battery.py vendorag/vendorag3.8-27b --arms=A,B,C,D
 TCD_RESULTS=<dir> python3 battery.py --report
 ```
 

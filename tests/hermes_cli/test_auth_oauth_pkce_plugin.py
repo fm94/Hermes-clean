@@ -412,8 +412,8 @@ def test_refreshable_oauth_session_counts_as_configured_and_default_model_fallba
     home = tmp_path / "fresh-home"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for k in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
-              "OPENAI_BASE_URL", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+    for k in ("VENDORC_API_KEY", "OPENAI_API_KEY", "VENDORA_API_KEY", "VENDORA_TOKEN",
+              "OPENAI_BASE_URL", "VENDORD_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(k, raising=False)
 
     oauth_slug = "test-unlisted-oauth"
@@ -468,7 +468,7 @@ def test_refreshable_oauth_session_counts_as_configured_and_default_model_fallba
     # Narrow fallback: unlisted oauth_external gets fallback_models[0]; api_key stays "".
     assert get_default_model_for_provider(oauth_slug) == "oauth-default-model"
     assert get_default_model_for_provider(apikey_slug) == ""
-    assert get_default_model_for_provider("fireworks") == ""
+    assert get_default_model_for_provider("vendork") == ""
 
     # Launch-policy runtime populates empty model from get_default_model_for_provider.
     fake_policy = SimpleNamespace(effective=lambda auth: ({"model": {"provider": "auto"}}, ""))
@@ -626,7 +626,7 @@ def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeyp
     parser = argparse.ArgumentParser(prog="hermes")
     build_auth_parser(parser.add_subparsers(dest="command"), cmd_auth=auth_command)
 
-    parsed = parser.parse_args(["auth", "logout", "openai-codex", "--sub", "acct-1"])
+    parsed = parser.parse_args(["auth", "logout", "vendorac", "--sub", "acct-1"])
     with pytest.raises(SystemExit) as excinfo:
         parsed.func(parsed)
     assert "does not support targeted logout" in str(excinfo.value.code)
@@ -634,10 +634,10 @@ def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeyp
     assert cleared == []
 
     # Without --sub the built-in path still runs unchanged.
-    parsed = parser.parse_args(["auth", "logout", "openai-codex"])
+    parsed = parser.parse_args(["auth", "logout", "vendorac"])
     parsed.func(parsed)
     assert [kind for kind, _ in cleared] == ["logout"]
-    assert cleared[0][1].provider == "openai-codex"
+    assert cleared[0][1].provider == "vendorac"
 
 
 def test_pkce_auth_handler_force_consent_adds_prompt_consent(monkeypatch, tmp_path):

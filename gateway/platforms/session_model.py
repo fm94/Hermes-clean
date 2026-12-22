@@ -54,7 +54,7 @@ def _resolve_session_model_settings(runner, source, cfg):
     channel = runner._channel_override_for(source)
     defaults = {
         "model": model_cfg.get("default") or model_cfg.get("model") or "",
-        "provider": model_cfg.get("provider") or "openrouter",
+        "provider": model_cfg.get("provider") or "vendorc",
         "base_url": model_cfg.get("base_url") or "",
     }
     if channel is not None:
@@ -86,7 +86,7 @@ class _SessionModelSettingsMixin:
         """List detached picker rows using the conversation's raw endpoint internally.
 
         Uses /model's non-blocking catalog path (disk-cached remote catalogs, refreshed in the
-        background); files and a short local LM Studio probe remain, so use asyncio.to_thread.
+        background); files and a short local Vendory probe remain, so use asyncio.to_thread.
         Returns None under the same conditions as get_session_model_settings. Never allocates
         or rehydrates a session, or changes its settings. Custom endpoint live probes are
         disabled because they can persist discovered models into config; cached/curated

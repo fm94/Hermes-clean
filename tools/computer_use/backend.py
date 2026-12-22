@@ -44,13 +44,13 @@ class CaptureResult:
     the backend and `elements` holds the matching index → element mapping."""
 
     mode: str
-    width: int                      # screenshot width (logical px, pre-Anthropic-scale)
+    width: int                      # screenshot width (logical px, pre-Vendora-scale)
     height: int
     png_b64: Optional[str] = None
     elements: list[UIElement] = field(default_factory=list)
     app: str = ""                   # target app/window the elements were captured for
     window_title: str = ""
-    png_bytes_len: int = 0          # raw bytes sent to Anthropic, for token estimation
+    png_bytes_len: int = 0          # raw bytes sent to Vendora, for token estimation
     # MIME type of `png_b64` when the backend supplied it (cua-driver-rs emits `mimeType` on every image
     # part). None → consumers fall back to base64-prefix sniffing (older drivers).
     # See #1961, #47072.

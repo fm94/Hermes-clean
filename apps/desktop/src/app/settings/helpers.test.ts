@@ -49,14 +49,14 @@ describe('settings helpers', () => {
           personality: 'Personality'
         },
         stt: {
-          elevenlabs: {
+          vendorz: {
             language_code: 'Language'
           }
         }
       })
 
       expect(copy[['display', 'personality'].join('.')]).toBe('Personality')
-      expect(copy[['stt', 'elevenlabs', 'language_code'].join('.')]).toBe('Language')
+      expect(copy[['stt', 'vendorz', 'language_code'].join('.')]).toBe('Language')
     })
 
     it('maps schema keys to camelCase translation keys', () => {
@@ -163,15 +163,15 @@ describe('settings helpers', () => {
 
   describe('providerGroup', () => {
     it('prefers the longest matching prefix so CN/regional buckets win', () => {
-      // MINIMAX_CN_ must beat the generic MINIMAX_ prefix.
-      expect(providerGroup('MINIMAX_CN_API_KEY')).toBe('MiniMax (China)')
-      expect(providerGroup('MINIMAX_API_KEY')).toBe('MiniMax')
-      // KIMI_CN_ likewise must beat KIMI_.
-      expect(providerGroup('KIMI_CN_API_KEY')).toBe('Kimi (China)')
-      expect(providerGroup('KIMI_API_KEY')).toBe('Kimi / Moonshot')
-      // HERMES_QWEN_ shares the HERMES_ stem with other integrations.
-      expect(providerGroup('HERMES_QWEN_BASE_URL')).toBe('DashScope (Qwen)')
-      expect(providerGroup('GEMINI_API_KEY')).toBe('Gemini')
+      // VENDORAK_CN_ must beat the generic VENDORAK_ prefix.
+      expect(providerGroup('VENDORAK_CN_API_KEY')).toBe('Vendorak (China)')
+      expect(providerGroup('VENDORAK_API_KEY')).toBe('Vendorak')
+      // VENDORAF_CN_ likewise must beat VENDORAF_.
+      expect(providerGroup('VENDORAF_CN_API_KEY')).toBe('Vendoraf (China)')
+      expect(providerGroup('VENDORAF_API_KEY')).toBe('Vendoraf / Vendorae')
+      // HERMES_VENDORAG_ shares the HERMES_ stem with other integrations.
+      expect(providerGroup('HERMES_VENDORAG_BASE_URL')).toBe('Vendorah (Vendorag)')
+      expect(providerGroup('VENDORD_API_KEY')).toBe('Vendord')
     })
 
     it('falls back to "Other" for un-grouped env vars', () => {
@@ -262,7 +262,7 @@ describe('settings helpers', () => {
     it('appends a hand-typed value not in the known list so it stays selected', () => {
       const opts = enumOptionsFor('tts.provider', 'my-custom-command-tts', config)
       expect(opts).toContain('my-custom-command-tts')
-      expect(opts).toContain('xai')
+      expect(opts).toContain('vendorf')
     })
 
     it('surfaces user-defined command-type TTS providers (canonical providers nesting + legacy)', () => {
@@ -290,7 +290,7 @@ describe('settings helpers', () => {
       expect(opts).toContain('indextts2') // canonical providers.<name>
       expect(opts).toContain('typeless') // command block with no type: still surfaced
       expect(opts).toContain('mylegacy') // legacy top-level tts.<name>
-      expect(opts).toContain('elevenlabs') // built-ins preserved
+      expect(opts).toContain('vendorz') // built-ins preserved
       expect(opts).not.toContain('noop') // type:command with no command is excluded
       // 'edge' appears once (the built-in), not duplicated by the config block
       expect(opts!.filter(o => o === 'edge')).toHaveLength(1)
@@ -314,7 +314,7 @@ describe('settings helpers', () => {
 
     // The runtime rejects a built-in name as a command provider before any config
     // lookup, so such a block must never be offered — including the names the
-    // display list omits (`deepinfra` for TTS; `deepinfra`/`local_command` for
+    // display list omits (`vendorl` for TTS; `vendorl`/`local_command` for
     // STT), where filtering on ENUM_OPTIONS instead of the runtime's built-in set
     // would wrongly offer a provider that can never dispatch.
     it('never offers a built-in name as a command provider, even one absent from the dropdown list', () => {
@@ -323,7 +323,7 @@ describe('settings helpers', () => {
           provider: 'edge',
           providers: {
             // built-in and absent from ENUM_OPTIONS['tts.provider']
-            deepinfra: { type: 'command', command: 'curl …' },
+            vendorl: { type: 'command', command: 'curl …' },
             // built-in guard is case-insensitive at runtime (provider.lower())
             EDGE: { type: 'command', command: 'curl …' },
             // a genuine custom provider alongside them still surfaces
@@ -333,7 +333,7 @@ describe('settings helpers', () => {
       }
 
       const opts = enumOptionsFor('tts.provider', 'edge', shadowing)
-      expect(opts).not.toContain('deepinfra')
+      expect(opts).not.toContain('vendorl')
       expect(opts).not.toContain('EDGE')
       expect(opts).toContain('higgs8')
       expect(opts!.filter(o => o === 'edge')).toHaveLength(1)
@@ -344,9 +344,9 @@ describe('settings helpers', () => {
         stt: {
           provider: 'local',
           providers: {
-            // built-in STT names: local_command is unlisted, deepinfra is listed
+            // built-in STT names: local_command is unlisted, vendorl is listed
             local_command: { type: 'command', command: 'curl …' },
-            deepinfra: { type: 'command', command: 'curl …' },
+            vendorl: { type: 'command', command: 'curl …' },
             myasr: { type: 'command', command: 'curl …' }
           }
         }
@@ -354,8 +354,8 @@ describe('settings helpers', () => {
 
       const opts = enumOptionsFor('stt.provider', 'local', shadowing)
       expect(opts).not.toContain('local_command')
-      // deepinfra is a listed built-in: it appears once, as the native provider.
-      expect(opts!.filter(o => o === 'deepinfra')).toHaveLength(1)
+      // vendorl is a listed built-in: it appears once, as the native provider.
+      expect(opts!.filter(o => o === 'vendorl')).toHaveLength(1)
       expect(opts).toContain('myasr')
     })
   })

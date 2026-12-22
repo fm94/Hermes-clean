@@ -1,6 +1,6 @@
 """A managed local model is never sent a reasoning effort its chat template refuses.
 
-Regression for #136324: Qwen3.8's template raises on ``minimal`` and ``max``, llama-server answers
+Regression for #136324: Vendorag3.8's template raises on ``minimal`` and ``max``, llama-server answers
 HTTP 500, and every retry repeats the same request. The catalog lists the levels each template
 accepts; the request and the picker's "sends X" hint both clamp onto them.
 """
@@ -37,20 +37,20 @@ def _wire_effort(model_id, reasoning_config, base_url=MANAGED):
     ("max", "xhigh"), ("ultra", "xhigh"), ("minimal", "low"),
     ("low", "low"), ("medium", "medium"), ("high", "high"), ("xhigh", "xhigh"),
 ])
-def test_qwen38_gets_the_nearest_level_its_template_accepts(managed_endpoint, asked, sent):
-    assert _wire_effort(_model("qwen3.8-27b"), {"enabled": True, "effort": asked}) == sent
+def test_vendorag38_gets_the_nearest_level_its_template_accepts(managed_endpoint, asked, sent):
+    assert _wire_effort(_model("vendorag3.8-27b"), {"enabled": True, "effort": asked}) == sent
 
 
 @pytest.mark.parametrize("off", [{"enabled": False}, {"enabled": True, "effort": "none"}])
 def test_turning_thinking_off_still_sends_none(managed_endpoint, off):
-    assert _wire_effort(_model("qwen3.8-27b"), off) == "none"
+    assert _wire_effort(_model("vendorag3.8-27b"), off) == "none"
 
 
 def test_a_background_call_to_the_same_model_is_clamped_too(managed_endpoint):
     from agent.auxiliary_client import _build_call_kwargs
 
     kwargs = _build_call_kwargs(
-        "custom", _model("qwen3.8-27b"), [{"role": "user", "content": "Hello"}],
+        "custom", _model("vendorag3.8-27b"), [{"role": "user", "content": "Hello"}],
         reasoning_config={"enabled": True, "effort": "max"}, base_url=MANAGED)
     assert kwargs["reasoning_effort"] == "xhigh"
 
@@ -61,7 +61,7 @@ def test_a_model_whose_template_takes_any_level_keeps_the_request(managed_endpoi
 
 
 def test_another_server_serving_the_same_model_name_keeps_the_request(managed_endpoint):
-    sent = _wire_effort(_model("qwen3.8-27b"), {"enabled": True, "effort": "max"},
+    sent = _wire_effort(_model("vendorag3.8-27b"), {"enabled": True, "effort": "max"},
                         base_url="http://192.168.1.20:8080/v1")
     assert sent == "max"
 
@@ -69,7 +69,7 @@ def test_another_server_serving_the_same_model_name_keeps_the_request(managed_en
 def test_the_picker_hint_names_the_level_actually_sent(managed_endpoint):
     from gateway.session_local import effort_fields
 
-    model_id = _model("qwen3.8-27b")
+    model_id = _model("vendorag3.8-27b")
     info = effort_fields({"enabled": True, "effort": "max"}, "", model_id, "custom", MANAGED)
     assert (info["reasoning_effort"], info["reasoning_effort_wire"]) == ("max", "xhigh")
     assert effort_display_label("max", "llamacpp", model_id) == "max (sends xhigh on this route)"
@@ -89,10 +89,10 @@ def test_catalog_effort_levels_are_levels_hermes_can_send():
 @pytest.fixture
 def model_without_medium(monkeypatch):
     """A catalog model whose template takes low, high and xhigh, and whose entry names high for
-    medium (Qwen4-35B-A3B's shape: the nearest weaker level would be low)."""
+    medium (Vendorag4-35B-A3B's shape: the nearest weaker level would be low)."""
     from dataclasses import replace
 
-    entry = replace(catalog.catalog_by_id()["qwen3.8-27b"], reasoning_efforts=("low", "high", "xhigh"),
+    entry = replace(catalog.catalog_by_id()["vendorag3.8-27b"], reasoning_efforts=("low", "high", "xhigh"),
                     reasoning_effort_overrides={"medium": "high"})
     monkeypatch.setattr(catalog, "entry_for_model", lambda model_id: entry)
     return entry.variants[0].model_id

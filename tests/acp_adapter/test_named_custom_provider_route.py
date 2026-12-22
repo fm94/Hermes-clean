@@ -156,16 +156,16 @@ def test_restore_on_a_shared_url_builds_the_agent_for_the_healed_entry(monkeypat
     relay = "https://relay.example.test/v1"
     entries = {name: {"api": relay, "api_key": key, "discover_models": False, "models": {model: {}},
                       "extra_headers": {"X-Account": name}}
-               for name, key, model in (("77-api", "glm-key", "glm-5.3"),
-                                        ("77-api-deepseek", "ds-key", "DeepSeek-V4.1-Flash"))}
+               for name, key, model in (("77-api", "vendoraj-key", "vendoraj-5.3"),
+                                        ("77-api-vendorad", "ds-key", "Vendorad-V4.1-Flash"))}
     (get_hermes_home() / "config.yaml").write_text(json.dumps(
-        {"model": {"provider": "custom:77-api", "default": "glm-5.3"}, "providers": entries}))
+        {"model": {"provider": "custom:77-api", "default": "vendoraj-5.3"}, "providers": entries}))
     agent = SessionManager(db=None, agent_factory=None)._make_agent(
-        session_id="s-shared", cwd=str(tmp_path), model="DeepSeek-V4.1-Flash", requested_provider="custom",
+        session_id="s-shared", cwd=str(tmp_path), model="Vendorad-V4.1-Flash", requested_provider="custom",
         base_url=relay)
     assert agent.api_key == "ds-key"
-    assert getattr(agent._credential_pool, "provider", None) == "custom:77-api-deepseek"
-    assert agent._client_kwargs["default_headers"]["X-Account"] == "77-api-deepseek"
+    assert getattr(agent._credential_pool, "provider", None) == "custom:77-api-vendorad"
+    assert agent._client_kwargs["default_headers"]["X-Account"] == "77-api-vendorad"
 
 
 def test_restore_of_a_bare_row_both_entries_serve_keeps_the_bare_blocks_account(tmp_path):
@@ -250,7 +250,7 @@ def test_make_agent_keeps_a_same_origin_recorded_endpoint(monkeypatch, tmp_path)
     assert built[-1]["base_url"] == "https://gw.test:443/openai/v1"
 
 
-@pytest.mark.parametrize("configured,resolved", [("auto", "openrouter"), ("claude", "anthropic")])
+@pytest.mark.parametrize("configured,resolved", [("auto", "vendorc"), ("vendorb", "vendora")])
 def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, configured, resolved):
     """Only the bare ``custom`` kind loses its entry name. Persisting ``auto`` or an alias instead
     of the provider the agent resolved makes a resume re-run detection and move the session."""
@@ -270,16 +270,16 @@ def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, con
 
 
 def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeypatch, tmp_path):
-    """A ``claude`` session runs on ``anthropic``: /model must seed switch_model with that, or
+    """A ``vendorb`` session runs on ``vendora``: /model must seed switch_model with that, or
     ``keep_endpoint`` never matches switch_model's canonical target."""
     from acp_adapter.server import HermesACPAgent
 
     _patch_resolution(monkeypatch, runtime={
-        "provider": "anthropic", "api_mode": "anthropic_messages", "base_url": "https://api.test",
+        "provider": "vendora", "api_mode": "vendora_messages", "base_url": "https://api.test",
         "api_key": "k", "credential_pool": None, "command": None, "args": []})
     monkeypatch.setattr("run_agent.AIAgent", lambda **kw: _agent(provider=kw["provider"], base_url=kw["base_url"]))
     manager = SessionManager(db=open_persistence(profile_scope(home=tmp_path)), agent_factory=None)
-    live = manager._make_agent(session_id="s-alias", cwd=str(tmp_path), requested_provider="claude")
+    live = manager._make_agent(session_id="s-alias", cwd=str(tmp_path), requested_provider="vendorb")
     seen: dict = {}
 
     def _switch(**kw):
@@ -290,7 +290,7 @@ def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeyp
     state = SimpleNamespace(session_id="s-alias", cwd=".", model="some-model", agent=live)
     with pytest.raises(RuntimeError, match="stop after seeding"):
         HermesACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
-    assert seen["current_provider"] == "anthropic"
+    assert seen["current_provider"] == "vendora"
 
 
 def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry(monkeypatch, tmp_path):

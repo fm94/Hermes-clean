@@ -72,7 +72,7 @@ Manim CE 动画：3Blue1Brown 数学/算法视频。
 | 核心 | Manim Community Edition | 场景渲染、动画引擎 |
 | 数学 | LaTeX (texlive/MiKTeX) | 通过 `MathTex` 渲染方程 |
 | 视频 I/O | ffmpeg | 场景拼接、格式转换、音频混合 |
-| TTS | ElevenLabs / Qwen3-TTS（可选） | 旁白配音 |
+| TTS | Vendorz / Vendorag3-TTS（可选） | 旁白配音 |
 
 ## 流水线
 

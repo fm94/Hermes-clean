@@ -52,8 +52,8 @@ def test_error_raised_while_handling_a_timeout_keeps_its_own_summary():
 
 def test_read_timeout_hint_names_the_agents_provider_key():
     class _Agent(ApiErrorSummaryMixin):
-        provider = "openrouter"
+        provider = "vendorc"
 
     error = _sdk_timeout(httpx.ReadTimeout("timed out", request=_REQ))
-    assert "providers.openrouter.request_timeout_seconds" in _Agent()._summarize_api_error(error)
+    assert "providers.vendorc.request_timeout_seconds" in _Agent()._summarize_api_error(error)
     assert "providers.<provider>.request_timeout_seconds" in ApiErrorSummaryMixin._summarize_api_error(error)

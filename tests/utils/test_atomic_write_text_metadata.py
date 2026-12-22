@@ -8,7 +8,7 @@ the replace, exactly like ``atomic_yaml_write`` does unconditionally;
 ``create_mode=`` sets the bits when the target does not exist yet.
 
 These guard the follow-up to PR #79323, which collapsed three hand-rolled
-stat/write/chmod blocks (xai migration, uninstaller shell-rc rewrite,
+stat/write/chmod blocks (vendorf migration, uninstaller shell-rc rewrite,
 dashboard SOUL.md editor) into these kwargs.
 """
 

@@ -172,17 +172,17 @@ def test_off_the_desktop_the_result_points_at_the_cli_and_opens_no_card():
 
 
 def test_unknown_and_unsupported_ids_fail_at_once_with_the_reason_and_are_never_installed():
-    installer = FakeInstaller([_entry("nvidia-app", platforms=["windows"])],
-                              refuse={"nvidia-app": "Plugin 'nvidia-app' is unavailable on darwin; "
+    installer = FakeInstaller([_entry("vendorq-app", platforms=["windows"])],
+                              refuse={"vendorq-app": "Plugin 'vendorq-app' is unavailable on darwin; "
                                                     "supported platforms: windows."})
     card = _card(lambda payload: {"settled_by": "continue"})
-    out = _install([{"kind": "plugin", "id": "nope"}, {"kind": "plugin", "id": "nvidia-app"}], installer, card)
+    out = _install([{"kind": "plugin", "id": "nope"}, {"kind": "plugin", "id": "vendorq-app"}], installer, card)
     assert not card.seen  # every row is already done: the model reads the reasons, no card waits
     rows = {t["name"]: t for t in out["targets"]}
     assert {t["state"] for t in rows.values()} == {TargetState.failed.value}
     assert "catalog" in rows["nope"]["detail"]
-    assert "unavailable on darwin" in rows["nvidia-app"]["detail"]
-    assert rows["nvidia-app"]["display"] == "Nvidia App" and rows["nvidia-app"]["platforms"] == ["windows"]
+    assert "unavailable on darwin" in rows["vendorq-app"]["detail"]
+    assert rows["vendorq-app"]["display"] == "Vendorq App" and rows["vendorq-app"]["platforms"] == ["windows"]
     assert not installer.installs
 
 

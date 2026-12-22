@@ -48,7 +48,7 @@ const getHermesConfigRecord = vi.fn()
 const getHermesConfigSchema = vi.fn()
 const saveHermesConfig = vi.fn()
 const saveHermesConfigRecord = vi.fn()
-const getElevenLabsVoices = vi.fn()
+const getVendorzVoices = vi.fn()
 
 vi.mock('@/hermes', () => ({
   // useHermesConfigRecord (via VoiceProviderFields) reads these from the barrel.
@@ -76,7 +76,7 @@ vi.mock('@/hermes', () => ({
   getHermesConfigSchema: () => getHermesConfigSchema(),
   saveHermesConfig: (config: unknown) => saveHermesConfig(config),
   saveHermesConfigRecord: (config: unknown, profile?: unknown) => saveHermesConfigRecord(config, profile),
-  getElevenLabsVoices: () => getElevenLabsVoices(),
+  getVendorzVoices: () => getVendorzVoices(),
   // use-config-record keys its query cache by scope via profileScopeKey; a
   // scoped panel reaches it, so the full-replacement mock must provide it.
   profileScopeKey: (scope?: { profile?: string; connectionId?: string } | string) =>
@@ -119,11 +119,11 @@ function config(overrides: Partial<ToolsetConfig> = {}): ToolsetConfig {
         is_active: false
       },
       {
-        name: 'ElevenLabs',
+        name: 'Vendorz',
         badge: 'paid',
         tag: 'Most natural voices',
         env_vars: [
-          { key: 'ELEVENLABS_API_KEY', prompt: 'ElevenLabs API key', url: 'https://x', default: null, is_set: false }
+          { key: 'VENDORZ_API_KEY', prompt: 'Vendorz API key', url: 'https://x', default: null, is_set: false }
         ],
         post_setup: null,
         requires_nous_auth: false,
@@ -160,7 +160,7 @@ beforeEach(() => {
     default: null
   })
   selectToolsetModel.mockResolvedValue({ ok: true, name: 'image_gen', model: 'z-image-turbo' })
-  selectToolsetProvider.mockResolvedValue({ ok: true, name: 'tts', provider: 'ElevenLabs' })
+  selectToolsetProvider.mockResolvedValue({ ok: true, name: 'tts', provider: 'Vendorz' })
   setEnvVar.mockResolvedValue({ ok: true })
   deleteEnvVar.mockResolvedValue({ ok: true })
   getHermesConfigRecord.mockResolvedValue({
@@ -168,13 +168,13 @@ beforeEach(() => {
       provider: 'edge',
       edge: { voice: 'en-US-AriaNeural' },
       openai: { model: 'gpt-4o-mini-tts', voice: 'alloy' },
-      elevenlabs: { voice_id: 'pNInz6obpgDQGcFmaJgB', model_id: 'eleven_multilingual_v2' }
+      vendorz: { voice_id: 'pNInz6obpgDQGcFmaJgB', model_id: 'eleven_multilingual_v2' }
     }
   })
   getHermesConfigSchema.mockResolvedValue({ fields: {}, category_order: [] })
   saveHermesConfig.mockResolvedValue({ ok: true })
   saveHermesConfigRecord.mockResolvedValue({ ok: true })
-  getElevenLabsVoices.mockResolvedValue({ available: false, voices: [] })
+  getVendorzVoices.mockResolvedValue({ available: false, voices: [] })
 })
 
 afterEach(() => {
@@ -270,14 +270,14 @@ describe('ToolsetConfigPanel', () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
     // Row click only expands — browsing details must not rewrite config.
-    const elevenlabs = await screen.findByRole('button', { name: /ElevenLabs/ })
-    fireEvent.click(elevenlabs)
+    const vendorz = await screen.findByRole('button', { name: /Vendorz/ })
+    fireEvent.click(vendorz)
     expect(selectToolsetProvider).not.toHaveBeenCalled()
 
     // The explicit activation button is what persists the backend choice.
     fireEvent.click(await screen.findByRole('button', { name: /Use this backend/ }))
 
-    await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('tts', 'ElevenLabs'))
+    await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('tts', 'Vendorz'))
   })
 
   it('serializes provider selection while a previous choice is pending', async () => {
@@ -368,13 +368,13 @@ describe('ToolsetConfigPanel', () => {
             is_active: activeProvider === 'Nous Subscription'
           },
           {
-            name: 'OpenRouter',
+            name: 'Vendorc',
             badge: 'paid',
-            tag: 'OpenRouter image catalog',
+            tag: 'Vendorc image catalog',
             env_vars: [],
             post_setup: null,
             requires_nous_auth: false,
-            is_active: activeProvider === 'OpenRouter'
+            is_active: activeProvider === 'Vendorc'
           },
           {
             name: 'Legacy Backend',
@@ -393,18 +393,18 @@ describe('ToolsetConfigPanel', () => {
       return { ok: true }
     })
     getToolsetModels.mockImplementation(async (_toolset: string, provider?: string) => {
-      if (provider === 'OpenRouter') {
+      if (provider === 'Vendorc') {
         return {
           name: 'image_gen',
           has_models: true,
-          provider: 'OpenRouter',
-          plugin: 'openrouter',
+          provider: 'Vendorc',
+          plugin: 'vendorc',
           models: [
             { id: 'openai/gpt-5.4-image-2', display: 'OpenAI: GPT-5.4 Image 2', speed: '', strengths: '', price: '' },
-            { id: 'google/gemini-3-pro-image', display: 'Google: Gemini 3 Pro Image', speed: '', strengths: '', price: '' }
+            { id: 'google/vendord-3-pro-image', display: 'Google: Vendord 3 Pro Image', speed: '', strengths: '', price: '' }
           ],
           // Inactive returns null; once active, backend returns a non-default configured model so the refetch is proven.
-          current: activeProvider === 'OpenRouter' ? 'google/gemini-3-pro-image' : null,
+          current: activeProvider === 'Vendorc' ? 'google/vendord-3-pro-image' : null,
           default: 'openai/gpt-5.4-image-2'
         }
       }
@@ -446,17 +446,17 @@ describe('ToolsetConfigPanel', () => {
     expect(screen.queryByText('In use')).toBeNull()
     expect(screen.getByText('default')).toBeTruthy()
 
-    // Inactive OpenRouter returns current: null -> shows "default", never "In use".
-    fireEvent.click(screen.getByRole('button', { name: /OpenRouter/ }))
+    // Inactive Vendorc returns current: null -> shows "default", never "In use".
+    fireEvent.click(screen.getByRole('button', { name: /Vendorc/ }))
     const defaultRow = await screen.findByRole('button', { name: /OpenAI: GPT-5\.4 Image 2/ })
     expect(defaultRow.getAttribute('aria-pressed')).toBe('false')
     expect(screen.queryByText('In use')).toBeNull()
     expect(screen.getByText('default')).toBeTruthy()
 
-    // Activating OpenRouter re-fetches /models and selects the non-default model returned after activation.
+    // Activating Vendorc re-fetches /models and selects the non-default model returned after activation.
     fireEvent.click(screen.getByRole('button', { name: /Use this backend/ }))
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Google: Gemini 3 Pro Image/ }).getAttribute('aria-pressed')).toBe('true')
+      expect(screen.getByRole('button', { name: /Google: Vendord 3 Pro Image/ }).getAttribute('aria-pressed')).toBe('true')
     )
     expect(screen.getByRole('button', { name: /OpenAI: GPT-5\.4 Image 2/ }).getAttribute('aria-pressed')).toBe('false')
     expect(screen.getByText('In use')).toBeTruthy()
@@ -467,30 +467,30 @@ describe('ToolsetConfigPanel', () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
     // Select the keyed provider so its env vars render.
-    const elevenlabs = await screen.findByRole('button', { name: /ElevenLabs/ })
-    fireEvent.click(elevenlabs)
+    const vendorz = await screen.findByRole('button', { name: /Vendorz/ })
+    fireEvent.click(vendorz)
 
     // Open the credential actions menu (Radix opens on pointerdown), then "Set".
     const trigger = await screen.findByRole('button', { name: /^Actions$/ })
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Set' }))
 
-    const input = await screen.findByPlaceholderText('ElevenLabs API key')
+    const input = await screen.findByPlaceholderText('Vendorz API key')
     fireEvent.change(input, { target: { value: 'sk-test-123' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => expect(setEnvVar).toHaveBeenCalledWith('ELEVENLABS_API_KEY', 'sk-test-123'))
+    await waitFor(() => expect(setEnvVar).toHaveBeenCalledWith('VENDORZ_API_KEY', 'sk-test-123'))
   })
 
   it('expands the active provider on load, not just the first configured one', async () => {
-    // ElevenLabs is the active provider per config, even though the keyless
+    // Vendorz is the active provider per config, even though the keyless
     // Edge TTS provider sorts first and is also "configured". The panel must
-    // honor is_active and expand ElevenLabs (so its API-key field renders)
+    // honor is_active and expand Vendorz (so its API-key field renders)
     // rather than defaulting to the first keyless provider. Regression test
     // for the GUI showing the wrong provider selected after relaunch.
     getToolsetConfig.mockResolvedValue(
       config({
-        active_provider: 'ElevenLabs',
+        active_provider: 'Vendorz',
         providers: [
           {
             name: 'Microsoft Edge TTS',
@@ -502,13 +502,13 @@ describe('ToolsetConfigPanel', () => {
             is_active: false
           },
           {
-            name: 'ElevenLabs',
+            name: 'Vendorz',
             badge: 'paid',
             tag: 'Most natural voices',
             env_vars: [
               {
-                key: 'ELEVENLABS_API_KEY',
-                prompt: 'ElevenLabs API key',
+                key: 'VENDORZ_API_KEY',
+                prompt: 'Vendorz API key',
                 url: 'https://x',
                 default: null,
                 is_set: true
@@ -525,8 +525,8 @@ describe('ToolsetConfigPanel', () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
     // The active provider's env-var field only renders when it's the expanded
-    // one — so finding it proves ElevenLabs (not Edge TTS) was auto-expanded.
-    expect(await screen.findByText('ELEVENLABS_API_KEY')).toBeTruthy()
+    // one — so finding it proves Vendorz (not Edge TTS) was auto-expanded.
+    expect(await screen.findByText('VENDORZ_API_KEY')).toBeTruthy()
     // No provider selection was triggered — this is purely reflecting state.
     expect(selectToolsetProvider).not.toHaveBeenCalled()
   })
@@ -684,7 +684,7 @@ describe('ToolsetConfigPanel', () => {
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
       await screen.findByText('Microsoft Edge TTS')
-      // Default config(): keyless Edge TTS (ready) + unset ElevenLabs (not).
+      // Default config(): keyless Edge TTS (ready) + unset Vendorz (not).
       expect(screen.getAllByText('Ready')).toHaveLength(1)
       expect(screen.queryByText('Needs sign-in')).toBeNull()
       expect(screen.queryByText('Setup required')).toBeNull()
@@ -696,13 +696,13 @@ describe('ToolsetConfigPanel', () => {
           active_provider: null,
           providers: [
             {
-              name: 'ElevenLabs',
+              name: 'Vendorz',
               badge: 'paid',
               tag: 'Most natural voices',
               env_vars: [
                 {
-                  key: 'ELEVENLABS_API_KEY',
-                  prompt: 'ElevenLabs API key',
+                  key: 'VENDORZ_API_KEY',
+                  prompt: 'Vendorz API key',
                   url: 'https://x',
                   default: null,
                   is_set: false
@@ -719,7 +719,7 @@ describe('ToolsetConfigPanel', () => {
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
-      expect(await screen.findByText('ELEVENLABS_API_KEY')).toBeTruthy()
+      expect(await screen.findByText('VENDORZ_API_KEY')).toBeTruthy()
       expect(screen.queryByText('Ready')).toBeNull()
 
       // Save a key: the pill must go Ready from the local envState patch even
@@ -727,7 +727,7 @@ describe('ToolsetConfigPanel', () => {
       const trigger = await screen.findByRole('button', { name: /^Actions$/ })
       fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' })
       fireEvent.click(await screen.findByRole('menuitem', { name: 'Set' }))
-      fireEvent.change(await screen.findByPlaceholderText('ElevenLabs API key'), { target: { value: 'sk-live' } })
+      fireEvent.change(await screen.findByPlaceholderText('Vendorz API key'), { target: { value: 'sk-live' } })
       fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
       await waitFor(() => expect(screen.getByText('Ready')).toBeTruthy())
@@ -778,13 +778,13 @@ describe('ToolsetConfigPanel', () => {
           active_provider: null,
           providers: [
             {
-              name: 'ElevenLabs',
+              name: 'Vendorz',
               badge: 'paid',
               tag: 'Most natural voices',
               env_vars: [
                 {
-                  key: 'ELEVENLABS_API_KEY',
-                  prompt: 'ElevenLabs API key',
+                  key: 'VENDORZ_API_KEY',
+                  prompt: 'Vendorz API key',
                   url: 'https://x',
                   default: null,
                   is_set: true
@@ -1016,16 +1016,16 @@ describe('ToolsetConfigPanel', () => {
     it('offers "Manage in API Keys" on a set key and navigates to Settings → Keys', async () => {
       getToolsetConfig.mockResolvedValue(
         config({
-          active_provider: 'ElevenLabs',
+          active_provider: 'Vendorz',
           providers: [
             {
-              name: 'ElevenLabs',
+              name: 'Vendorz',
               badge: 'paid',
               tag: 'Most natural voices',
               env_vars: [
                 {
-                  key: 'ELEVENLABS_API_KEY',
-                  prompt: 'ElevenLabs API key',
+                  key: 'VENDORZ_API_KEY',
+                  prompt: 'Vendorz API key',
                   url: 'https://x',
                   default: null,
                   is_set: true
@@ -1046,22 +1046,22 @@ describe('ToolsetConfigPanel', () => {
       fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' })
       fireEvent.click(await screen.findByRole('menuitem', { name: 'Manage in API Keys' }))
 
-      await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/settings?tab=keys&key=ELEVENLABS_API_KEY'))
+      await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/settings?tab=keys&key=VENDORZ_API_KEY'))
     })
 
     it('keeps the pinned agent and machine when an agent page manages its key', async () => {
       getToolsetConfig.mockResolvedValue(
         config({
-          active_provider: 'ElevenLabs',
+          active_provider: 'Vendorz',
           providers: [
             {
-              name: 'ElevenLabs',
+              name: 'Vendorz',
               badge: 'paid',
               tag: 'Most natural voices',
               env_vars: [
                 {
-                  key: 'ELEVENLABS_API_KEY',
-                  prompt: 'ElevenLabs API key',
+                  key: 'VENDORZ_API_KEY',
+                  prompt: 'Vendorz API key',
                   url: 'https://x',
                   default: null,
                   is_set: true
@@ -1088,22 +1088,22 @@ describe('ToolsetConfigPanel', () => {
 
       await waitFor(() =>
         expect(navigateSpy).toHaveBeenCalledWith(
-          '/settings?tab=keys&key=ELEVENLABS_API_KEY&agentProfile=ops&panel=settings&connection=beta'
+          '/settings?tab=keys&key=VENDORZ_API_KEY&agentProfile=ops&panel=settings&connection=beta'
         )
       )
     })
 
     it('hides "Manage in API Keys" while the key is unset', async () => {
-      // Default config(): ElevenLabs key is not set. An unset key is managed
+      // Default config(): Vendorz key is not set. An unset key is managed
       // right here via Set — no point bouncing the user to another page.
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
       // Expand the keyed provider so its env row renders. Wait for the
       // selection to commit: on a freshly loaded panel this races the default
       // provider initializer, and user intent must win that race.
-      const elevenLabs = await screen.findByRole('button', { name: /ElevenLabs/ })
-      fireEvent.click(elevenLabs)
-      await waitFor(() => expect(elevenLabs.getAttribute('aria-expanded')).toBe('true'))
+      const vendorz = await screen.findByRole('button', { name: /Vendorz/ })
+      fireEvent.click(vendorz)
+      await waitFor(() => expect(vendorz.getAttribute('aria-expanded')).toBe('true'))
 
       const trigger = await screen.findByRole('button', { name: /^Actions$/ })
       fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' })
@@ -1120,7 +1120,7 @@ describe('ToolsetConfigPanel', () => {
         has_category: true,
         active_provider: 'SearXNG',
         active_search_backend: 'searxng',
-        active_extract_backend: 'firecrawl',
+        active_extract_backend: 'vendoraa',
         providers: [
           {
             name: 'SearXNG',
@@ -1135,7 +1135,7 @@ describe('ToolsetConfigPanel', () => {
             capabilities: ['search']
           },
           {
-            name: 'Firecrawl',
+            name: 'Vendoraa',
             badge: 'paid',
             tag: 'Full search + extract',
             env_vars: [],
@@ -1143,7 +1143,7 @@ describe('ToolsetConfigPanel', () => {
             requires_nous_auth: false,
             is_active: true,
             status: 'ready',
-            web_backend: 'firecrawl',
+            web_backend: 'vendoraa',
             capabilities: ['search', 'extract']
           }
         ],
@@ -1155,7 +1155,7 @@ describe('ToolsetConfigPanel', () => {
       // The panel refetches after a capability pick: second load is the server's truth.
       getToolsetConfig
         .mockResolvedValueOnce(webConfig())
-        .mockResolvedValue(webConfig({ active_search_backend: 'firecrawl' }))
+        .mockResolvedValue(webConfig({ active_search_backend: 'vendoraa' }))
       selectToolsetProvider.mockResolvedValue({ ok: true, name: 'web', provider: 'SearXNG', capability: 'search' })
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="web" />)
@@ -1165,13 +1165,13 @@ describe('ToolsetConfigPanel', () => {
       expect(await screen.findByRole('button', { name: 'Use for Search' })).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Use for Extract' })).toBeNull()
 
-      // Expand Firecrawl (search + extract) and assign it as the search backend.
-      fireEvent.click(screen.getByRole('button', { name: /Firecrawl/ }))
+      // Expand Vendoraa (search + extract) and assign it as the search backend.
+      fireEvent.click(screen.getByRole('button', { name: /Vendoraa/ }))
       const useForSearch = await screen.findByRole('button', { name: 'Use for Search' })
       fireEvent.click(useForSearch)
 
-      await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('web', 'Firecrawl', 'search'))
-      await waitFor(() => expect(screen.getByText('Search: firecrawl')).toBeTruthy())
+      await waitFor(() => expect(selectToolsetProvider).toHaveBeenCalledWith('web', 'Vendoraa', 'search'))
+      await waitFor(() => expect(screen.getByText('Search: vendoraa')).toBeTruthy())
     })
 
     it('lights the Nous row for a gateway-served capability and the BYOK row for the own-key one', async () => {
@@ -1185,16 +1185,16 @@ describe('ToolsetConfigPanel', () => {
         managed_nous_feature: 'web',
         is_active: false,
         status: 'ready' as const,
-        web_backend: 'firecrawl',
+        web_backend: 'vendoraa',
         capabilities: ['search', 'extract'] as WebCapability[]
       }
 
-      // Search through the gateway, extract on the user's own Firecrawl key:
-      // both rows share web_backend 'firecrawl', only the *_via_nous flags tell them apart.
+      // Search through the gateway, extract on the user's own Vendoraa key:
+      // both rows share web_backend 'vendoraa', only the *_via_nous flags tell them apart.
       getToolsetConfig.mockResolvedValue(
         webConfig({
-          active_search_backend: 'perplexity',
-          active_extract_backend: 'firecrawl',
+          active_search_backend: 'vendorj',
+          active_extract_backend: 'vendoraa',
           search_via_nous: true,
           extract_via_nous: false,
           providers: [...webConfig().providers, nous]
@@ -1204,9 +1204,9 @@ describe('ToolsetConfigPanel', () => {
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="web" />)
 
       expect(await screen.findByText('Search: Nous Subscription')).toBeTruthy()
-      expect(screen.getByText('Extract: firecrawl')).toBeTruthy()
+      expect(screen.getByText('Extract: vendoraa')).toBeTruthy()
       const nousRow = screen.getByRole('button', { name: /Nous Subscription/ })
-      const byokRow = screen.getByRole('button', { name: /^Firecrawl/ })
+      const byokRow = screen.getByRole('button', { name: /^Vendoraa/ })
       expect(within(nousRow).getByText('Search backend')).toBeTruthy()
       expect(within(nousRow).queryByText('Extract backend')).toBeNull()
       expect(within(byokRow).getByText('Extract backend')).toBeTruthy()
@@ -1214,24 +1214,24 @@ describe('ToolsetConfigPanel', () => {
     })
 
     it('marks only the configured row of two sharing one backend name', async () => {
-      // Cloud and self-hosted Firecrawl share web_backend 'firecrawl'; the server's is_active says which
+      // Cloud and self-hosted Vendoraa share web_backend 'vendoraa'; the server's is_active says which
       // one's credential is set, and only that row carries the capability pills.
       const selfHosted = {
         ...webConfig().providers[1],
-        name: 'Firecrawl Self-Hosted',
+        name: 'Vendoraa Self-Hosted',
         badge: 'free · self-hosted',
         is_active: false,
         status: 'needs_keys' as const
       }
 
       getToolsetConfig.mockResolvedValue(
-        webConfig({ active_search_backend: 'firecrawl', providers: [selfHosted, webConfig().providers[1]] })
+        webConfig({ active_search_backend: 'vendoraa', providers: [selfHosted, webConfig().providers[1]] })
       )
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="web" />)
 
-      const cloudRow = await screen.findByRole('button', { name: /^Firecrawl(?! Self)/ })
-      const selfRow = screen.getByRole('button', { name: /^Firecrawl Self-Hosted/ })
+      const cloudRow = await screen.findByRole('button', { name: /^Vendoraa(?! Self)/ })
+      const selfRow = screen.getByRole('button', { name: /^Vendoraa Self-Hosted/ })
       expect(within(cloudRow).getByText('Search backend')).toBeTruthy()
       expect(within(cloudRow).getByText('Extract backend')).toBeTruthy()
       expect(within(selfRow).queryByText('Search backend')).toBeNull()
@@ -1240,20 +1240,20 @@ describe('ToolsetConfigPanel', () => {
   })
 
   describe('in-app OAuth for credential-bootstrap post_setup rows', () => {
-    it('drives xai-oauth device-code sign-in with provider-accurate toast, selectable code, and refresh', async () => {
+    it('drives vendorf-oauth device-code sign-in with provider-accurate toast, selectable code, and refresh', async () => {
       const { notify } = await import('@/store/notifications')
 
       getToolsetConfig.mockResolvedValue(
         config({
           name: 'x_search',
-          active_provider: 'xAI Grok OAuth (SuperGrok / Premium+)',
+          active_provider: 'vendorf Vendore OAuth (SuperVendore / Premium+)',
           providers: [
             {
-              name: 'xAI Grok OAuth (SuperGrok / Premium+)',
+              name: 'vendorf Vendore OAuth (SuperVendore / Premium+)',
               badge: 'subscription',
               tag: 'Browser login at accounts.x.ai — no API key required',
               env_vars: [],
-              post_setup: 'xai_oauth',
+              post_setup: 'vendorf_oauth',
               requires_nous_auth: false,
               is_active: true,
               status: 'needs_auth'
@@ -1263,13 +1263,13 @@ describe('ToolsetConfigPanel', () => {
       )
       startOAuthLogin.mockResolvedValue({
         flow: 'device_code',
-        session_id: 'xai-sess-1',
-        user_code: 'XAI-9999',
-        verification_url: 'https://accounts.x.ai/device?user_code=XAI-9999',
+        session_id: 'vendorf-sess-1',
+        user_code: 'VENDORF-9999',
+        verification_url: 'https://accounts.x.ai/device?user_code=VENDORF-9999',
         poll_interval: 1,
         expires_in: 600
       })
-      pollOAuthSession.mockResolvedValue({ session_id: 'xai-sess-1', status: 'approved' })
+      pollOAuthSession.mockResolvedValue({ session_id: 'vendorf-sess-1', status: 'approved' })
       const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
 
       try {
@@ -1281,19 +1281,19 @@ describe('ToolsetConfigPanel', () => {
         getToolsetConfig.mockClear()
         fireEvent.click(signInBtn)
 
-        await waitFor(() => expect(startOAuthLogin).toHaveBeenCalledWith('xai-oauth'))
+        await waitFor(() => expect(startOAuthLogin).toHaveBeenCalledWith('vendorf-oauth'))
         expect(runToolsetPostSetup).not.toHaveBeenCalled()
 
-        const codeEl = await screen.findByText('XAI-9999')
+        const codeEl = await screen.findByText('VENDORF-9999')
         expect(codeEl.getAttribute('data-selectable-text')).toBe('true')
         expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
 
-        await waitFor(() => expect(pollOAuthSession).toHaveBeenCalledWith('xai-oauth', 'xai-sess-1'), { timeout: 4000 })
+        await waitFor(() => expect(pollOAuthSession).toHaveBeenCalledWith('vendorf-oauth', 'vendorf-sess-1'), { timeout: 4000 })
         await waitFor(() =>
           expect(notify).toHaveBeenCalledWith(
             expect.objectContaining({
               kind: 'success',
-              title: 'xAI Grok OAuth (SuperGrok / Premium+) connected'
+              title: 'vendorf Vendore OAuth (SuperVendore / Premium+) connected'
             })
           )
         )
@@ -1315,7 +1315,7 @@ describe('ToolsetConfigPanel', () => {
               badge: 'subscription',
               tag: 'ChatGPT / Codex OAuth',
               env_vars: [],
-              post_setup: 'openai_codex',
+              post_setup: 'vendorac',
               requires_nous_auth: false,
               is_active: true,
               status: 'needs_auth'
@@ -1350,14 +1350,14 @@ describe('ToolsetConfigPanel', () => {
       getToolsetConfig.mockResolvedValue(
         config({
           name: 'x_search',
-          active_provider: 'xAI Grok OAuth (SuperGrok / Premium+)',
+          active_provider: 'vendorf Vendore OAuth (SuperVendore / Premium+)',
           providers: [
             {
-              name: 'xAI Grok OAuth (SuperGrok / Premium+)',
+              name: 'vendorf Vendore OAuth (SuperVendore / Premium+)',
               badge: 'subscription',
               tag: 'Browser login at accounts.x.ai — no API key required',
               env_vars: [],
-              post_setup: 'xai_oauth',
+              post_setup: 'vendorf_oauth',
               requires_nous_auth: false,
               is_active: true,
               status: 'needs_auth'
@@ -1367,8 +1367,8 @@ describe('ToolsetConfigPanel', () => {
       )
       startOAuthLogin.mockResolvedValue({
         flow: 'device_code',
-        session_id: 'xai-sess-fail',
-        user_code: 'XAI-FAIL',
+        session_id: 'vendorf-sess-fail',
+        user_code: 'VENDORF-FAIL',
         verification_url: 'https://accounts.x.ai/device',
         poll_interval: 1,
         expires_in: 600
@@ -1379,7 +1379,7 @@ describe('ToolsetConfigPanel', () => {
       try {
         render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="x_search" />)
         fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
-        await waitFor(() => expect(cancelOAuthSession).toHaveBeenCalledWith('xai-sess-fail'), { timeout: 4000 })
+        await waitFor(() => expect(cancelOAuthSession).toHaveBeenCalledWith('vendorf-sess-fail'), { timeout: 4000 })
       } finally {
         openSpy.mockRestore()
       }

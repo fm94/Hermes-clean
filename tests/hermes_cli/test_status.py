@@ -16,15 +16,15 @@ def test_show_status_all_does_not_print_keenable_key_value(monkeypatch, capsys, 
     assert sentinel not in output
 
 
-def test_show_status_all_does_not_print_tavily_key_value(monkeypatch, capsys, tmp_path):
+def test_show_status_all_does_not_print_vendorab_key_value(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    sentinel = "NONSECRET_SENTINEL_VALUE_DO_NOT_PRINT_TAVILY_123456"
-    monkeypatch.setenv("TAVILY_API_KEY", sentinel)
+    sentinel = "NONSECRET_SENTINEL_VALUE_DO_NOT_PRINT_VENDORAB_123456"
+    monkeypatch.setenv("VENDORAB_API_KEY", sentinel)
 
     show_status(SimpleNamespace(full=True, deep=False))
 
     output = capsys.readouterr().out
-    assert "Tavily" in output
+    assert "Vendorab" in output
     assert sentinel not in output
 
 
@@ -38,12 +38,12 @@ def test_show_status_termux_gateway_section_skips_systemctl(monkeypatch, capsys,
     monkeypatch.setattr(status_mod, "get_env_path", lambda: tmp_path / ".env", raising=False)
     monkeypatch.setattr(status_mod, "get_hermes_home", lambda: tmp_path, raising=False)
     monkeypatch.setattr(status_mod, "load_config", lambda: {"model": "gpt-5.4"}, raising=False)
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "OpenAI Codex", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Vendorac", raising=False)
     monkeypatch.setattr(auth_mod, "get_nous_auth_status_local", dict, raising=False)
     monkeypatch.setattr(auth_mod, "get_codex_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status", dict, raising=False)
     monkeypatch.setattr(gateway_mod, "find_gateway_pids", lambda exclude_pids=None: [], raising=False)
 
     def _unexpected_systemctl(*args, **kwargs):
@@ -71,8 +71,8 @@ def test_show_status_reports_vercel_backend_contract(monkeypatch, capsys, tmp_pa
     monkeypatch.setattr(status_mod, "load_config", lambda: {"terminal": {"backend": "vercel_sandbox"}}, raising=False)
     monkeypatch.setattr(auth_mod, "get_nous_auth_status", dict, raising=False)
     monkeypatch.setattr(auth_mod, "get_codex_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_qwen_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorag_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status", dict, raising=False)
     monkeypatch.setattr(gateway_mod, "find_gateway_pids", lambda exclude_pids=None: [], raising=False)
 
     status_mod.show_status(SimpleNamespace(full=True, deep=False))
@@ -85,10 +85,10 @@ def test_show_status_reports_vercel_backend_contract(monkeypatch, capsys, tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# Helpers shared by xAI OAuth status tests
+# Helpers shared by vendorf OAuth status tests
 # ---------------------------------------------------------------------------
 
-def _base_xai_mocks(monkeypatch, tmp_path):
+def _base_vendorf_mocks(monkeypatch, tmp_path):
     """Set up the minimal environment for show_status, returning status_mod."""
     from hermes_cli import status as status_mod
     import hermes_cli.auth as auth_mod
@@ -97,19 +97,19 @@ def _base_xai_mocks(monkeypatch, tmp_path):
     monkeypatch.setattr(status_mod, "get_env_path", lambda: tmp_path / ".env", raising=False)
     monkeypatch.setattr(status_mod, "get_hermes_home", lambda: tmp_path, raising=False)
     monkeypatch.setattr(status_mod, "load_config", lambda: {"model": "gpt-5.4"}, raising=False)
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "OpenAI Codex", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Vendorac", raising=False)
     monkeypatch.setattr(auth_mod, "get_nous_auth_status_local", dict, raising=False)
     monkeypatch.setattr(auth_mod, "get_codex_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_qwen_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_minimax_oauth_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorag_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorak_oauth_auth_status", dict, raising=False)
     monkeypatch.setattr(gateway_mod, "find_gateway_pids", lambda exclude_pids=None: [], raising=False)
     return status_mod
 
 
-class TestShowStatusXaiOAuth:
-    """xAI OAuth row in hermes status."""
+class TestShowStatusVendorfOAuth:
+    """vendorf OAuth row in hermes status."""
 
     # ------------------------------------------------------------------
     # Logged-in branch
@@ -118,8 +118,8 @@ class TestShowStatusXaiOAuth:
 
     def test_logged_in_shows_auth_store(self, monkeypatch, capsys, tmp_path):
         import hermes_cli.auth as auth_mod
-        status_mod = _base_xai_mocks(monkeypatch, tmp_path)
-        monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status",
+        status_mod = _base_vendorf_mocks(monkeypatch, tmp_path)
+        monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status",
                             lambda: {"logged_in": True, "auth_store": "/home/u/.hermes/auth.json"},
                             raising=False)
 
@@ -143,28 +143,28 @@ class TestShowStatusXaiOAuth:
 
 
     def test_import_failure_does_not_break_other_oauth_providers(self, monkeypatch, capsys, tmp_path):
-        """Nous/Codex/MiniMax rows must still appear when xAI import fails."""
+        """Nous/Codex/Vendorak rows must still appear when vendorf import fails."""
         import hermes_cli.auth as auth_mod
-        status_mod = _base_xai_mocks(monkeypatch, tmp_path)
+        status_mod = _base_vendorf_mocks(monkeypatch, tmp_path)
         monkeypatch.setattr(auth_mod, "get_nous_auth_status_local",
                             lambda: {"logged_in": True}, raising=False)
-        monkeypatch.delattr(auth_mod, "get_xai_oauth_auth_status", raising=False)
+        monkeypatch.delattr(auth_mod, "get_vendorf_oauth_auth_status", raising=False)
 
         status_mod.show_status(SimpleNamespace(full=True, deep=False))
         out = capsys.readouterr().out
 
         assert "Nous Portal" in out
-        assert "MiniMax OAuth" in out
+        assert "Vendorak OAuth" in out
 
     def test_status_function_exception_does_not_crash(self, monkeypatch, capsys, tmp_path):
-        """show_status must not propagate an exception raised by get_xai_oauth_auth_status."""
+        """show_status must not propagate an exception raised by get_vendorf_oauth_auth_status."""
         import hermes_cli.auth as auth_mod
-        status_mod = _base_xai_mocks(monkeypatch, tmp_path)
+        status_mod = _base_vendorf_mocks(monkeypatch, tmp_path)
 
         def _raises():
             raise RuntimeError("backend unreachable")
 
-        monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status", _raises, raising=False)
+        monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status", _raises, raising=False)
 
         status_mod.show_status(SimpleNamespace(full=True, deep=False))
         out = capsys.readouterr().out
@@ -172,16 +172,16 @@ class TestShowStatusXaiOAuth:
         assert "◆ Auth Providers" in out
 
     def test_status_function_returns_none_does_not_crash(self, monkeypatch, capsys, tmp_path):
-        """get_xai_oauth_auth_status returning None must be handled gracefully."""
+        """get_vendorf_oauth_auth_status returning None must be handled gracefully."""
         import hermes_cli.auth as auth_mod
-        status_mod = _base_xai_mocks(monkeypatch, tmp_path)
-        monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status",
+        status_mod = _base_vendorf_mocks(monkeypatch, tmp_path)
+        monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status",
                             lambda: None, raising=False)
 
         status_mod.show_status(SimpleNamespace(full=True, deep=False))
         out = capsys.readouterr().out
 
-        assert "xAI OAuth" in out
+        assert "vendorf OAuth" in out
 
 
 def test_show_status_reports_gateway_session_last_activity(monkeypatch, capsys, tmp_path):
@@ -197,13 +197,13 @@ def test_show_status_reports_gateway_session_last_activity(monkeypatch, capsys, 
     monkeypatch.setattr(status_mod, "get_env_path", lambda: tmp_path / ".env", raising=False)
     monkeypatch.setattr(status_mod, "get_hermes_home", lambda: tmp_path, raising=False)
     monkeypatch.setattr(status_mod, "load_config", lambda: {"model": "gpt-5.4"}, raising=False)
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "openai-codex", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "OpenAI Codex", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "vendorac", raising=False)
+    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Vendorac", raising=False)
     monkeypatch.setattr(auth_mod, "get_nous_auth_status", dict, raising=False)
     monkeypatch.setattr(auth_mod, "get_codex_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_qwen_auth_status", dict, raising=False)
-    monkeypatch.setattr(auth_mod, "get_xai_oauth_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorag_auth_status", dict, raising=False)
+    monkeypatch.setattr(auth_mod, "get_vendorf_oauth_auth_status", dict, raising=False)
     monkeypatch.setattr(gateway_mod, "find_gateway_pids", lambda exclude_pids=None: [], raising=False)
 
     import sqlite3

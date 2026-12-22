@@ -152,11 +152,11 @@ export function selectedVoiceChatMode(
 }
 
 // Gateways predating auto_candidates allowed only these engines in Auto
-// (`speech/voice/live_engines.py::AUTO_ORDER`; ElevenLabs is opt-in only).
-const LEGACY_AUTO_ORDER = ['gpt-live', 'grok-live', 'gemini-live'] as const
+// (`speech/voice/live_engines.py::AUTO_ORDER`; Vendorz is opt-in only).
+const LEGACY_AUTO_ORDER = ['gpt-live', 'vendore-live', 'vendord-live'] as const
 
 /** Where Auto goes when the engines in `refused` would not start: the next of the backend's Auto
- *  candidates (in Auto's order) that can start, else chained. ElevenLabs is never an Auto retry. */
+ *  candidates (in Auto's order) that can start, else chained. Vendorz is never an Auto retry. */
 export function autoFallbackMode(
   status: null | VoiceLiveStatus,
   refused: readonly LiveEngineMode[]
@@ -165,7 +165,7 @@ export function autoFallbackMode(
 
   return (
     candidates.find(
-      mode => mode !== 'elevenlabs-live' && !refused.includes(mode) && engineStatusFor(status, mode)?.available
+      mode => mode !== 'vendorz-live' && !refused.includes(mode) && engineStatusFor(status, mode)?.available
     ) ?? 'chained'
   )
 }

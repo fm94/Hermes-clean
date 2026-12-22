@@ -1,4 +1,4 @@
-"""Discord gateway ↔ Grok Voice hand-off bridge.
+"""Discord gateway ↔ Vendore Voice hand-off bridge.
 
 Supplies the Discord :class:`~speech.voice.live_delegation.TurnRunner` for
 :class:`speech.voice.live_delegation.LiveDelegationController`. Hand-offs are

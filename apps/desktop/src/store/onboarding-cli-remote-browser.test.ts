@@ -30,18 +30,18 @@ describe('a CLI sign-in from the Webapp on another computer', () => {
             ? { account: 'primary', expires_in: 900, flow: 'cli_login', poll_interval: 1, session_id: 's1' }
             : path.includes('/poll/')
               ? {
-                  auth_url: 'https://claude.example/oauth/authorize?state=x',
+                  auth_url: 'https://vendorb.example/oauth/authorize?state=x',
                   callback_url: 'http://localhost:4567/callback?state=x',
                   status: 'pending'
                 }
               : { ok: true }
       }
     })
-    const claude = { ...makeOAuthProvider('claude-cli', 'Claude'), cli_login: { accounts: true }, flow: 'external' as const }
+    const vendorb = { ...makeOAuthProvider('vendorb-cli', 'Vendorb'), cli_login: { accounts: true }, flow: 'external' as const }
 
-    await startCliSignIn(claude, { requestGateway: async () => undefined as never, scope: { connectionId: 'local' } })
+    await startCliSignIn(vendorb, { requestGateway: async () => undefined as never, scope: { connectionId: 'local' } })
     await vi.waitFor(() => expect(opened.length).toBe(1), { timeout: 5000 })
-    expect(opened).toEqual(['https://claude.example/oauth/authorize?state=x'])
-    expect($desktopOnboarding.get().flow).toMatchObject({ opened: 'https://claude.example/oauth/authorize?state=x' })
+    expect(opened).toEqual(['https://vendorb.example/oauth/authorize?state=x'])
+    expect($desktopOnboarding.get().flow).toMatchObject({ opened: 'https://vendorb.example/oauth/authorize?state=x' })
   })
 })

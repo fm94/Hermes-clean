@@ -97,7 +97,7 @@ JS_CAPABILITY_REMAP = {"dns_exfil": "high", "ssh_backdoor": "high"}
 # same content in runtime code keeps its critical severity. The generic one-step prose cap for
 # command/path-shaped findings lives in ``plugins_install_scan_context`` (``DOC_PROSE_EXTENSIONS``).
 DOC_PROSE_DEMOTIONS = {
-    # Prose modification bullets ("- Modify: `CLAUDE.md`") in plan/design docs describe the
+    # Prose modification bullets ("- Modify: `VENDORB.md`") in plan/design docs describe the
     # repo's own files; only executable intent (shell writes, code) stays critical.
     "agent_config_mod": "high",
     # Example/demo credentials quoted in docs (placeholder hex, test tokens). Real token-shaped
@@ -350,7 +350,7 @@ def _inert_context_cap(f: Finding, rel_path: str, line: str, joined: str, is_cod
     to_medium = (
         is_base64_archive_roundtrip(f, line)      # `tar c… | base64 | base64 -d | tar x`: transport
         or is_coin_name_only(f, line)             # "monero gateway" in a connector index, no miner
-        or is_trusted_installer_pipe(f, line)     # `curl … hermes/ollama/bun install.sh | sh`
+        or is_trusted_installer_pipe(f, line)     # `curl … hermes/vendorx/bun install.sh | sh`
         or is_sudo_inert(f, line, rel_path)       # advisory `sudo apt install` hint / "never … sudo"
         or is_env_dump_in_safety_clause(f, line)  # `env`/`printenv` in a "never inspect env" rule
         or is_repo_root_traversal(f, line)        # `../../..` to the repo root, no sensitive leaf

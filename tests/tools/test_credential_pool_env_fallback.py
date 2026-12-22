@@ -15,10 +15,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 
-def _make_pconfig(provider_id="deepseek", env_vars=None):
+def _make_pconfig(provider_id="vendorad", env_vars=None):
     """Create a minimal ProviderConfig for testing.
 
-    Default provider_id is 'deepseek' because it's a real api_key provider
+    Default provider_id is 'vendorad' because it's a real api_key provider
     in PROVIDER_REGISTRY (needed for _seed_from_env's generic path).
     """
     from hermes_cli.auth import ProviderConfig
@@ -43,9 +43,9 @@ def isolated_hermes_home(tmp_path, monkeypatch):
 
     # Clear all known API key env vars so get_env_value falls through to .env
     for key in [
-        "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY",
-        "ZAI_API_KEY", "DEEPSEEK_API_KEY", "ANTHROPIC_TOKEN",
-        "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_BASE_URL",
+        "OPENAI_API_KEY", "VENDORA_API_KEY", "VENDORC_API_KEY",
+        "VENDORBL_API_KEY", "VENDORAD_API_KEY", "VENDORA_TOKEN",
+        "VENDORB_CODE_OAUTH_TOKEN", "OPENAI_BASE_URL",
     ]:
         monkeypatch.delenv(key, raising=False)
 
@@ -66,20 +66,20 @@ class TestCredentialPoolSeedsFromDotEnv:
     load_hermes_dotenv, the credential pool must still discover it.
     """
 
-    def test_deepseek_key_from_dotenv_only(self, isolated_hermes_home):
+    def test_vendorad_key_from_dotenv_only(self, isolated_hermes_home):
         """Key in .env but not os.environ → _seed_from_env adds a pool entry."""
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="sk-dotenv-only-12345")
-        assert "DEEPSEEK_API_KEY" not in os.environ
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="sk-dotenv-only-12345")
+        assert "VENDORAD_API_KEY" not in os.environ
 
         from agent.credential_pool.seeding import _seed_from_env
         entries = []
-        changed, active_sources = _seed_from_env("deepseek", entries)
+        changed, active_sources = _seed_from_env("vendorad", entries)
 
         assert changed is True
-        assert "env:DEEPSEEK_API_KEY" in active_sources
+        assert "env:VENDORAD_API_KEY" in active_sources
         assert any(
             e.access_token == "sk-dotenv-only-12345"
-            and e.source == "env:DEEPSEEK_API_KEY"
+            and e.source == "env:VENDORAD_API_KEY"
             for e in entries
         ), f"Expected seeded entry with dotenv key, got: {[(e.source, e.access_token) for e in entries]}"
 
@@ -88,7 +88,7 @@ class TestCredentialPoolSeedsFromDotEnv:
         """No .env file, no env vars → no entries seeded (and no crash)."""
         from agent.credential_pool.seeding import _seed_from_env
         entries = []
-        changed, active_sources = _seed_from_env("deepseek", entries)
+        changed, active_sources = _seed_from_env("vendorad", entries)
         assert changed is False
         assert active_sources == set()
         assert entries == []
@@ -99,15 +99,15 @@ class TestCredentialPoolSeedsFromDotEnv:
         from Codex CLI, test runner, login profile, etc.). Without this, key
         rotation produces persistent 401s.
         """
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="sk-dotenv-fresh")
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-env-stale-xyz")
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="sk-dotenv-fresh")
+        monkeypatch.setenv("VENDORAD_API_KEY", "sk-env-stale-xyz")
 
         from agent.credential_pool.seeding import _seed_from_env
         entries = []
-        changed, _ = _seed_from_env("deepseek", entries)
+        changed, _ = _seed_from_env("vendorad", entries)
 
         assert changed is True
-        seeded = [e for e in entries if e.source == "env:DEEPSEEK_API_KEY"]
+        seeded = [e for e in entries if e.source == "env:VENDORAD_API_KEY"]
         assert len(seeded) == 1
         assert seeded[0].access_token == "sk-dotenv-fresh"
 
@@ -117,16 +117,16 @@ class TestAuthResolvesFromDotEnv:
 
     def test_key_from_dotenv_only(self, isolated_hermes_home):
         """Key in .env but not os.environ → _resolve returns it with the env var source."""
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="sk-dotenv-resolve-789")
-        assert "DEEPSEEK_API_KEY" not in os.environ
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="sk-dotenv-resolve-789")
+        assert "VENDORAD_API_KEY" not in os.environ
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         key, source = _resolve_api_key_provider_secret(
-            provider_id="deepseek",
+            provider_id="vendorad",
             pconfig=_make_pconfig(),
         )
         assert key == "sk-dotenv-resolve-789"
-        assert source == "DEEPSEEK_API_KEY"
+        assert source == "VENDORAD_API_KEY"
 
     def test_dotenv_wins_over_stale_os_environ_on_resolve(
         self, isolated_hermes_home, monkeypatch
@@ -137,31 +137,31 @@ class TestAuthResolvesFromDotEnv:
         live request path keeps returning the stale shell export, producing
         persistent 401s after rotation.
         """
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="dotenv-fresh-deepseek")
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "stale-shell-deepseek")
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="dotenv-fresh-vendorad")
+        monkeypatch.setenv("VENDORAD_API_KEY", "stale-shell-vendorad")
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         key, source = _resolve_api_key_provider_secret(
-            provider_id="deepseek",
+            provider_id="vendorad",
             pconfig=_make_pconfig(),
         )
-        assert key == "dotenv-fresh-deepseek"
-        assert source == "DEEPSEEK_API_KEY"
+        assert key == "dotenv-fresh-vendorad"
+        assert source == "VENDORAD_API_KEY"
 
-    def test_get_anthropic_key_prefers_dotenv_over_stale_os_environ(
+    def test_get_vendora_key_prefers_dotenv_over_stale_os_environ(
         self, isolated_hermes_home, monkeypatch
     ):
-        """Regression for #20591 (sibling site): get_anthropic_key() must also
+        """Regression for #20591 (sibling site): get_vendora_key() must also
         prefer ~/.hermes/.env over a stale shell export. This path resolves
-        ANTHROPIC_API_KEY/ANTHROPIC_TOKEN/CLAUDE_CODE_OAUTH_TOKEN and had the
+        VENDORA_API_KEY/VENDORA_TOKEN/VENDORB_CODE_OAUTH_TOKEN and had the
         identical os.environ-first rotation bug that the api-key resolution
-        path did, just for Anthropic.
+        path did, just for Vendora.
         """
-        _write_env_file(isolated_hermes_home, ANTHROPIC_API_KEY="dotenv-fresh-anthropic")
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "stale-shell-anthropic")
+        _write_env_file(isolated_hermes_home, VENDORA_API_KEY="dotenv-fresh-vendora")
+        monkeypatch.setenv("VENDORA_API_KEY", "stale-shell-vendora")
 
-        from hermes_cli.auth import get_anthropic_key
-        assert get_anthropic_key() == "dotenv-fresh-anthropic"
+        from hermes_cli.auth import get_vendora_key
+        assert get_vendora_key() == "dotenv-fresh-vendora"
 
 
 class TestAuthCredentialPoolFallback:
@@ -180,7 +180,7 @@ class TestAuthCredentialPoolFallback:
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=mock_pool):
             key, source = _resolve_api_key_provider_secret(
-                provider_id="deepseek",
+                provider_id="vendorad",
                 pconfig=_make_pconfig(),
             )
         assert "test-pool-key-12345" in key
@@ -194,14 +194,14 @@ class TestAuthCredentialPoolFallback:
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=mock_pool):
             key, _source = _resolve_api_key_provider_secret(
-                provider_id="deepseek",
+                provider_id="vendorad",
                 pconfig=_make_pconfig(),
             )
         assert key == ""
 
     def test_env_var_takes_priority_over_pool(self, isolated_hermes_home, monkeypatch):
         """os.environ key wins — credential pool is NEVER consulted."""
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-env-key-first-abc123")
+        monkeypatch.setenv("VENDORAD_API_KEY", "sk-env-key-first-abc123")
 
         mock_pool = MagicMock()
         mock_pool.has_credentials.return_value = True
@@ -209,18 +209,18 @@ class TestAuthCredentialPoolFallback:
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=mock_pool) as mp:
             key, source = _resolve_api_key_provider_secret(
-                provider_id="deepseek",
+                provider_id="vendorad",
                 pconfig=_make_pconfig(),
             )
         assert key == "sk-env-key-first-abc123"
-        assert source == "DEEPSEEK_API_KEY"
+        assert source == "VENDORAD_API_KEY"
         # Pool should not even have been loaded — env var satisfied the request first
         mp.assert_not_called()
 
     def test_dotenv_takes_priority_over_pool(self, isolated_hermes_home):
         """Key in .env beats credential pool — pool only fires when both env sources are empty."""
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="sk-dotenv-priority-xyz")
-        assert "DEEPSEEK_API_KEY" not in os.environ
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="sk-dotenv-priority-xyz")
+        assert "VENDORAD_API_KEY" not in os.environ
 
         mock_pool = MagicMock()
         mock_pool.has_credentials.return_value = True
@@ -228,16 +228,16 @@ class TestAuthCredentialPoolFallback:
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=mock_pool) as mp:
             key, source = _resolve_api_key_provider_secret(
-                provider_id="deepseek",
+                provider_id="vendorad",
                 pconfig=_make_pconfig(),
             )
         assert key == "sk-dotenv-priority-xyz"
-        assert source == "DEEPSEEK_API_KEY"
+        assert source == "VENDORAD_API_KEY"
         mp.assert_not_called()
 
 
-class TestAnthropicEnvAuthTypeClassification:
-    """_seed_from_env must classify Anthropic env tokens by the sk-ant-oat prefix.
+class TestVendoraEnvAuthTypeClassification:
+    """_seed_from_env must classify Vendora env tokens by the sk-ant-oat prefix.
 
     Regression for PR #16733: the previous heuristic tagged any token NOT
     starting with `sk-ant-api` as OAuth. That misclassified admin keys
@@ -246,39 +246,39 @@ class TestAnthropicEnvAuthTypeClassification:
     in _refresh_entry, so a legitimate admin key gets stuck EXHAUSTED on first
     use and the pool rotates away from a working credential.
 
-    Only real Claude Code OAuth tokens (`sk-ant-oat-…`) should flow into the
+    Only real Vendorb Code OAuth tokens (`sk-ant-oat-…`) should flow into the
     OAuth refresh path.
     """
 
     def _seed(self, env_var, token):
         from agent.credential_pool.seeding import _seed_from_env
         entries = []
-        _seed_from_env("anthropic", entries)
+        _seed_from_env("vendora", entries)
         # The seeded entry whose label is the env var we wrote.
         matching = [e for e in entries if getattr(e, "label", None) == env_var]
         assert matching, f"expected a seeded entry for {env_var}, got {entries}"
         return matching[0]
 
     def test_oauth_token_classified_as_oauth(self, isolated_hermes_home):
-        """sk-ant-oat- token from CLAUDE_CODE_OAUTH_TOKEN → AUTH_TYPE_OAUTH."""
+        """sk-ant-oat- token from VENDORB_CODE_OAUTH_TOKEN → AUTH_TYPE_OAUTH."""
         from agent.credential_pool import AUTH_TYPE_OAUTH
-        _write_env_file(isolated_hermes_home, CLAUDE_CODE_OAUTH_TOKEN="sk-ant-oat-fake-12345")
-        entry = self._seed("CLAUDE_CODE_OAUTH_TOKEN", "sk-ant-oat-fake-12345")
+        _write_env_file(isolated_hermes_home, VENDORB_CODE_OAUTH_TOKEN="sk-ant-oat-fake-12345")
+        entry = self._seed("VENDORB_CODE_OAUTH_TOKEN", "sk-ant-oat-fake-12345")
         assert entry.auth_type == AUTH_TYPE_OAUTH
 
     def test_admin_key_classified_as_api_key(self, isolated_hermes_home):
-        """sk-ant-admin- key from ANTHROPIC_API_KEY → AUTH_TYPE_API_KEY, not OAuth.
+        """sk-ant-admin- key from VENDORA_API_KEY → AUTH_TYPE_API_KEY, not OAuth.
 
         This is the bug the fix targets: previously this was tagged OAuth.
         """
         from agent.credential_pool import AUTH_TYPE_API_KEY
-        _write_env_file(isolated_hermes_home, ANTHROPIC_API_KEY="sk-ant-admin-fake-12345")
-        entry = self._seed("ANTHROPIC_API_KEY", "sk-ant-admin-fake-12345")
+        _write_env_file(isolated_hermes_home, VENDORA_API_KEY="sk-ant-admin-fake-12345")
+        entry = self._seed("VENDORA_API_KEY", "sk-ant-admin-fake-12345")
         assert entry.auth_type == AUTH_TYPE_API_KEY
 
     def test_standard_api_key_classified_as_api_key(self, isolated_hermes_home):
         """sk-ant-api- key → AUTH_TYPE_API_KEY (unchanged behaviour)."""
         from agent.credential_pool import AUTH_TYPE_API_KEY
-        _write_env_file(isolated_hermes_home, ANTHROPIC_API_KEY="sk-ant-api-fake-12345")
-        entry = self._seed("ANTHROPIC_API_KEY", "sk-ant-api-fake-12345")
+        _write_env_file(isolated_hermes_home, VENDORA_API_KEY="sk-ant-api-fake-12345")
+        entry = self._seed("VENDORA_API_KEY", "sk-ant-api-fake-12345")
         assert entry.auth_type == AUTH_TYPE_API_KEY

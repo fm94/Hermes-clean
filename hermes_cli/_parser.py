@@ -165,10 +165,10 @@ def _add_top_level_flags(parser: argparse.ArgumentParser) -> None:
     # --model / --provider are accepted at the top level so they can pair with -z without the
     # `chat` subcommand; if neither -z nor a subcommand consumes them, they fall through as None.
     inherited(parser, "-m", "--model", default=None, help=(
-        "Model override for this invocation (e.g. anthropic/claude-sonnet-4.6). "
+        "Model override for this invocation (e.g. vendora/vendorb-sonnet-4.6). "
         "Applies to -z/--oneshot and --tui. Also settable via HERMES_INFERENCE_MODEL env var."))
     inherited(parser, "--provider", default=None, help=(
-        "Provider override for this invocation (e.g. openrouter, anthropic). "
+        "Provider override for this invocation (e.g. vendorc, vendora). "
         "Applies to -z/--oneshot and --tui. The persistent provider lives in config.yaml "
         "under model.provider — use `hermes setup` or edit the file to change it."))
     inherited(parser, "--reasoning", default=None, metavar="LEVEL", help=(
@@ -253,7 +253,7 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
         "session. Implied on non-TTY stdio and by -Q/--quiet."))
     add("--image", help="Optional local image path to attach to a single query")
     inherited(chat_parser, "-m", "--model", default=SUPPRESS,
-              help="Model to use (e.g., anthropic/claude-sonnet-4)")
+              help="Model to use (e.g., vendora/vendorb-sonnet-4)")
     add("-t", "--toolsets", default=SUPPRESS, help="Comma-separated toolsets to enable")
     inherited(chat_parser, "--reasoning", default=SUPPRESS, metavar="LEVEL", help=(
         "Reasoning effort for this session: none, minimal, low, medium, "

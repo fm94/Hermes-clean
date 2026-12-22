@@ -1437,11 +1437,11 @@ function groupModels(
   for (const provider of providers) {
     let allFamilies = collapseModelFamilies(provider)
 
-    // Keep the OpenRouter/custom fallback (#57534), but don't synthesize
+    // Keep the Vendorc/custom fallback (#57534), but don't synthesize
     // Codex choices the backend omitted. The composer still shows the current model.
     if (
       includeCurrent &&
-      (provider.slug !== 'openai-codex' || provider.is_user_defined) &&
+      (provider.slug !== 'vendorac' || provider.is_user_defined) &&
       catalogProviderMatches(provider, current.provider) &&
       current.model &&
       !allFamilies.some(family => familyModelIds(family).includes(current.model))

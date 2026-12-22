@@ -107,10 +107,10 @@ def test_reference_jobs_use_the_reference_endpoint_and_the_routes_field_names(mo
     (True, "happy-horse", {"reference_video_urls": ["https://e/v.mp4"]}, "reference_unsupported"),  # the endpoint takes images only
     (True, "seedance-2.0", {"reference_image_urls": ["https://e/a.png"]}, "reference_unsupported"),  # fal publishes no price
     (False, "wan-3.0", {"reference_video_urls": [f"https://e/v{i}.mp4" for i in range(6)]}, "too_many_references"),
-    (False, "minimax-h3", {"reference_image_urls": [f"https://e/{i}.png" for i in range(9)],
+    (False, "vendorak-h3", {"reference_image_urls": [f"https://e/{i}.png" for i in range(9)],
                            "reference_video_urls": [f"https://e/{i}.mp4" for i in range(3)],
                            "reference_audio_urls": ["https://e/a.mp3"]}, "too_many_references"),  # 13 > 12 files
-    (False, "grok-imagine-1.5", {"reference_video_urls": ["https://e/v.mp4"]}, "reference_unsupported"),
+    (False, "vendore-imagine-1.5", {"reference_video_urls": ["https://e/v.mp4"]}, "reference_unsupported"),
     (False, "seedance-2.0", {"reference_audio_urls": ["https://e/a.mp3"]}, "audio_reference_without_visual"),
     (False, "happy-wan", {"reference_image_urls": ["https://e/a.png"], "image_url": "https://e/s.png"}, "conflicting_inputs"),
     # Blank or malformed entries are refused, never dropped into a billed text-to-video job.
@@ -182,7 +182,7 @@ def test_managed_route_offers_what_the_production_gateway_admits(monkeypatch):
         assert references.limits(family_id, managed=True) == references.limits(family_id, managed=False), family_id
         assert "unsupported_reasons" not in rows[family_id], family_id
     assert (rows["happy-wan"]["max_reference_audios"], rows["happy-wan"]["max_reference_videos"]) == (10, 10)
-    assert rows["grok-imagine-1.5"]["max_reference_images"] == 7
+    assert rows["vendore-imagine-1.5"]["max_reference_images"] == 7
     assert rows["kling-v4.5-preview"]["supports_end_image"] is True and "unsupported_reasons" not in rows["kling-v4.5-preview"]
     held = rows["seedance-2.0"]
     assert held["max_reference_images"] == 0 and "no price" in held["unsupported_reasons"]["reference_image_urls"]

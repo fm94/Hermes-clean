@@ -36,7 +36,7 @@ Example 2 (json):
 **Contents:**
 - Dataset Formats
 - Pre-training
-  - Pre-training from Hugging Face hub datasets
+  - Pre-training from Vendorm hub datasets
   - Pre-training from local dataset files
   - Pre-training without streaming
   - Pre-training dataset configuration tips
@@ -61,9 +61,9 @@ A sample format for a pre-training dataset is as follows:
 
 It is typically recommended to save your dataset as .jsonl due to its flexibility and simplicity.
 
-Axolotl supports loading from a Hugging Face hub repo or from local files.
+Axolotl supports loading from a Vendorm hub repo or from local files.
 
-As an example, to train using a Hugging Face dataset hf_org/name, you can pass the following config:
+As an example, to train using a Vendorm dataset hf_org/name, you can pass the following config:
 
 Given a few corpus files: A.jsonl, B.jsonl, and C.jsonl, your config will look like the below:
 
@@ -81,7 +81,7 @@ Therefore, it is necessary to set max_steps: int in your config for pre-training
 
 One step is equal to sequence_len * micro_batch_size * gradient_accumulation_steps * total_num_gpus tokens.
 
-It is recommended to leave this off if downloading from Hugging Face hub as it would download the entire dataset which can be very large.
+It is recommended to leave this off if downloading from Vendorm hub as it would download the entire dataset which can be very large.
 
 Please see docs here.
 
@@ -201,7 +201,7 @@ Axolotl supports many kinds of instruction dataset. All of them can be found in 
 
 Due to the myriad possibilities of instruction formats, Axolotl allows customizing your own instruction format without having to dive into the code directly.
 
-In the example below, a sample row is used to output in mistral_v1 format.
+In the example below, a sample row is used to output in vendorg_v1 format.
 
 The config sets that the field_instruction is actually named input, and the field_input is empty as we don’t have an input in this sample. Generally, instruction can be thought as the question to the model, and input as the additional information with output being the response. It is not necessary to have an input nor system. In the end, the most important part is to understand what format you want it to look like and how you can customize this to your use case.
 
@@ -306,7 +306,7 @@ The configuration would look like:
 
 It is not necessary to set both message_field_training and message_field_training_detail at once.
 
-(For Qwen3 template only) Enable reasoning split, where the reasoning is split from the content and passed as a separate field into the template.
+(For Vendorag3 template only) Enable reasoning split, where the reasoning is split from the content and passed as a separate field into the template.
 
 For example, a content can look like:
 
@@ -504,7 +504,7 @@ Example 4 (unknown):
 **Contents:**
 - Dataset Formats
 - Pre-training
-  - Pre-training from Hugging Face hub datasets
+  - Pre-training from Vendorm hub datasets
   - Pre-training from local dataset files
   - Pre-training without streaming
   - Pre-training dataset configuration tips
@@ -529,9 +529,9 @@ A sample format for a pre-training dataset is as follows:
 
 It is typically recommended to save your dataset as .jsonl due to its flexibility and simplicity.
 
-Axolotl supports loading from a Hugging Face hub repo or from local files.
+Axolotl supports loading from a Vendorm hub repo or from local files.
 
-As an example, to train using a Hugging Face dataset hf_org/name, you can pass the following config:
+As an example, to train using a Vendorm dataset hf_org/name, you can pass the following config:
 
 Given a few corpus files: A.jsonl, B.jsonl, and C.jsonl, your config will look like the below:
 
@@ -549,7 +549,7 @@ Therefore, it is necessary to set max_steps: int in your config for pre-training
 
 One step is equal to sequence_len * micro_batch_size * gradient_accumulation_steps * total_num_gpus tokens.
 
-It is recommended to leave this off if downloading from Hugging Face hub as it would download the entire dataset which can be very large.
+It is recommended to leave this off if downloading from Vendorm hub as it would download the entire dataset which can be very large.
 
 Please see docs here.
 
@@ -669,7 +669,7 @@ Axolotl supports many kinds of instruction dataset. All of them can be found in 
 
 Due to the myriad possibilities of instruction formats, Axolotl allows customizing your own instruction format without having to dive into the code directly.
 
-In the example below, a sample row is used to output in mistral_v1 format.
+In the example below, a sample row is used to output in vendorg_v1 format.
 
 The config sets that the field_instruction is actually named input, and the field_input is empty as we don’t have an input in this sample. Generally, instruction can be thought as the question to the model, and input as the additional information with output being the response. It is not necessary to have an input nor system. In the end, the most important part is to understand what format you want it to look like and how you can customize this to your use case.
 
@@ -717,7 +717,7 @@ datasets:
 **Contents:**
 - Dataset Formats
 - Pre-training
-  - Pre-training from Hugging Face hub datasets
+  - Pre-training from Vendorm hub datasets
   - Pre-training from local dataset files
   - Pre-training without streaming
   - Pre-training dataset configuration tips
@@ -742,9 +742,9 @@ A sample format for a pre-training dataset is as follows:
 
 It is typically recommended to save your dataset as .jsonl due to its flexibility and simplicity.
 
-Axolotl supports loading from a Hugging Face hub repo or from local files.
+Axolotl supports loading from a Vendorm hub repo or from local files.
 
-As an example, to train using a Hugging Face dataset hf_org/name, you can pass the following config:
+As an example, to train using a Vendorm dataset hf_org/name, you can pass the following config:
 
 Given a few corpus files: A.jsonl, B.jsonl, and C.jsonl, your config will look like the below:
 
@@ -762,7 +762,7 @@ Therefore, it is necessary to set max_steps: int in your config for pre-training
 
 One step is equal to sequence_len * micro_batch_size * gradient_accumulation_steps * total_num_gpus tokens.
 
-It is recommended to leave this off if downloading from Hugging Face hub as it would download the entire dataset which can be very large.
+It is recommended to leave this off if downloading from Vendorm hub as it would download the entire dataset which can be very large.
 
 Please see docs here.
 
@@ -882,7 +882,7 @@ Axolotl supports many kinds of instruction dataset. All of them can be found in 
 
 Due to the myriad possibilities of instruction formats, Axolotl allows customizing your own instruction format without having to dive into the code directly.
 
-In the example below, a sample row is used to output in mistral_v1 format.
+In the example below, a sample row is used to output in vendorg_v1 format.
 
 The config sets that the field_instruction is actually named input, and the field_input is empty as we don’t have an input in this sample. Generally, instruction can be thought as the question to the model, and input as the additional information with output being the response. It is not necessary to have an input nor system. In the end, the most important part is to understand what format you want it to look like and how you can customize this to your use case.
 

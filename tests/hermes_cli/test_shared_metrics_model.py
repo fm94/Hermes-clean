@@ -53,7 +53,7 @@ def _validate(agent, tool_calls) -> None:
 def test_every_emitted_tool_call_counts_once_with_its_issue(direct_runtime, tmp_path):
     """Clean calls count as ``none`` (the rate denominator); each defective call counts once with
     the issue the model caused; a user-named provider never leaves the machine."""
-    _validate(_agent("openrouter", "anthropic/claude-sonnet"), [
+    _validate(_agent("vendorc", "vendora/vendorb-sonnet"), [
         _tool_call("c1", "read_file", '{"path": "a"}'),
         _tool_call("c2", "todo", ""),                        # parameterless: "" means {}
         _tool_call("c3", "read_file", '{"path": "a"'),       # truncated JSON
@@ -69,26 +69,26 @@ def test_every_emitted_tool_call_counts_once_with_its_issue(direct_runtime, tmp_
     rows = _stored_values(tmp_path, "hermes.model_tool_quality.count")
     assert "acme" not in json.dumps(rows)
     assert sorted((d["provider"], d["model"], d["call_role"], d["issue"], v) for d, v in rows) == sorted([
-        ("openrouter", "anthropic/claude-sonnet", "primary", "none", 2),
-        ("openrouter", "anthropic/claude-sonnet", "primary", "invalid_json", 1),
-        ("openrouter", "anthropic/claude-sonnet", "primary", "unknown_tool", 1),
-        ("openrouter", "anthropic/claude-sonnet", "primary", "empty_arguments", 1),
-        ("openrouter", "anthropic/claude-sonnet", "primary", "schema_mismatch", 1),
-        ("openrouter", "anthropic/claude-sonnet", "primary", "repaired", 2),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "none", 2),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "invalid_json", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "unknown_tool", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "empty_arguments", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "schema_mismatch", 1),
+        ("vendorc", "vendora/vendorb-sonnet", "primary", "repaired", 2),
         ("custom", "custom", "primary", "none", 1),
     ])
 
 
 def test_tool_call_quality_records_nothing_while_disabled(direct_runtime, tmp_path, monkeypatch):
     monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly", dict)
-    _validate(_agent("openrouter", "anthropic/claude-sonnet"), [_tool_call("c1", "nope", "{")])
+    _validate(_agent("vendorc", "vendora/vendorb-sonnet"), [_tool_call("c1", "nope", "{")])
     assert not (tmp_path / "hermes-home" / "telemetry").exists() or not _stored_values(
         tmp_path, "hermes.model_tool_quality.count")
 
 
 def _turn(session_id, task_id, model, result, *, usage=None, context_length=None, error=None, **start):
     base = {"session_id": session_id, "task_id": task_id, "api_request_id": f"{task_id}-r",
-            "provider": "openrouter", "model": model}
+            "provider": "vendorc", "model": model}
     lifecycle.invoke_hook("pre_llm_call", **base, platform="cli", **start)
     lifecycle.invoke_hook("pre_api_request", **base)
     if error:
@@ -106,9 +106,9 @@ def test_friction_is_attributed_to_the_model_that_produced_the_turn(direct_runti
     from hermes_cli.observability.shared_metrics_model import record_model_friction
 
     _turn("s1", "t1", "model-a", {"completed": True})
-    events.record_model_switch(from_provider="openrouter", to_provider="anthropic", surface="cli", from_model="model-a")
-    record_model_friction("retry", session_id="s1", provider="anthropic", model="model-b")
-    record_model_friction("undo", session_id="gone", provider="anthropic", model="model-b")
+    events.record_model_switch(from_provider="vendorc", to_provider="vendora", surface="cli", from_model="model-a")
+    record_model_friction("retry", session_id="s1", provider="vendora", model="model-b")
+    record_model_friction("undo", session_id="gone", provider="vendora", model="model-b")
     _turn("s1", "t2", "model-a", {"interrupted": True, "turn_exit_reason": "interrupted_by_user"})
     _turn("s1", "t3", "model-a", {"failed": True, "turn_exit_reason": "failed"})
     lifecycle.finalize_session(session_id="s1")
@@ -122,11 +122,11 @@ def test_friction_is_attributed_to_the_model_that_produced_the_turn(direct_runti
 
     rows = _stored_values(tmp_path, "hermes.model_friction.count")
     assert sorted((d["provider"], d["model"], d["signal"], v) for d, v in rows) == sorted([
-        ("openrouter", "model-a", "switch_away", 1),
-        ("openrouter", "model-a", "retry", 1),
-        ("anthropic", "model-b", "undo", 1),
-        ("openrouter", "model-a", "interrupt", 1),
-        ("openrouter", "model-a", "quick_abandon", 1),
+        ("vendorc", "model-a", "switch_away", 1),
+        ("vendorc", "model-a", "retry", 1),
+        ("vendora", "model-b", "undo", 1),
+        ("vendorc", "model-a", "interrupt", 1),
+        ("vendorc", "model-a", "quick_abandon", 1),
     ])
 
 

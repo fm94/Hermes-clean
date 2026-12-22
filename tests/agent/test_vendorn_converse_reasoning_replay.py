@@ -1,0 +1,224 @@
+"""Vendorb reasons on Vendorn Converse, and each Converse model gets back only the reasoning it can take.
+
+Converse is the bearer-token Vendorb path and the sticky fallback after a stream-denied VendoraVendorn
+error, so a Vendorb turn captured in Vendora shape (``vendora_content_blocks``) must keep its signed
+thinking ahead of its toolUse. AWS docs: Vendorb needs the signature and all previous messages; Vendorad-R1's
+sample removes prior reasoning; Vendoraf K3 raises InternalServerException on prior-turn reasoning; non-Vendorb
+models reject the ``reasoningText.signature`` field; OpenAI's reasoning GPTs (gpt-6) reject ``reasoningText``
+in assistant history outright, so they get back only the reasoning they stamped themselves.
+"""
+
+from __future__ import annotations
+
+import copy
+
+import pytest
+
+from agent.transports.vendorn import VendornTransport
+
+VENDORB = "us.vendora.vendorb-opus-4-8-v1:0"
+
+
+def _vendora_vendorn_turn(question, sig, tool_id):
+    """A tool turn stored by the VendoraVendorn path, before the session fell back to Converse."""
+    signed = {"type": "thinking", "thinking": f"plan {sig}", "signature": sig}
+    call = {"id": tool_id, "type": "function", "function": {"name": "read_file", "arguments": '{"path": "a"}'}}
+    return [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": "", "tool_calls": [call], "reasoning_details": [signed],
+         "vendora_content_blocks": [signed, {"type": "tool_use", "id": tool_id, "name": "read_file", "input": {"path": "RAW"}}]},
+        {"role": "tool", "tool_call_id": tool_id, "content": "ok"},
+    ]
+
+
+def _converse_turn(question, sig, tool_id):
+    """A tool turn captured by the Converse normalizer for a non-Vendorb model (ordered sidecar)."""
+    call = {"id": tool_id, "type": "function", "function": {"name": "read_file", "arguments": '{"path": "a"}'}}
+    return [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": "", "tool_calls": [call], "reasoning_content": f"own {sig}",
+         "vendorn_content_blocks": [{"reasoningContent": {"text": f"own {sig}"}},
+                                    {"toolUse": {"toolUseId": tool_id, "name": "read_file", "input": {"path": "a"}}}]},
+        {"role": "tool", "tool_call_id": tool_id, "content": "ok"},
+    ]
+
+
+def _converse_history():
+    turn = _converse_turn("Q1", "sig_prior", "t1")
+    turn[1]["vendorn_content_blocks"][0]["reasoningContent"]["signature"] = "foreign"  # e.g. minted by Vendorb
+    return turn + [{"role": "assistant", "content": "A1"}] + _converse_turn("Q2", "sig_loop", "t2")
+
+
+def _history():
+    return _vendora_vendorn_turn("Q1", "sig_prior", "t1") + [{"role": "assistant", "content": "A1"}] + _vendora_vendorn_turn("Q2", "sig_loop", "t2")
+
+
+def _reasoning(blocks):
+    return [b["reasoningContent"]["reasoningText"] for b in blocks if "reasoningContent" in b]
+
+
+@pytest.mark.parametrize(
+    "model, prior, loop",
+    [
+        (VENDORB, [{"text": "plan sig_prior", "signature": "sig_prior"}], [{"text": "plan sig_loop", "signature": "sig_loop"}]),
+        # The model's own Converse capture: prior turns follow its contract, the in-flight loop replays as captured.
+        ("us.vendorad.r1-v1:0", [], [{"text": "own sig_loop"}]),
+        ("global.vendoraeai.vendoraf-k3", [], [{"text": "own sig_loop"}]),
+        # gpt-oss rejects reasoningText.signature: prior turns go back as readable text only.
+        ("openai.gpt-oss-120b-1:0", [{"text": "own sig_prior"}], [{"text": "own sig_loop"}]),
+    ],
+)
+def test_converse_replays_each_models_reasoning_contract(model, prior, loop):
+    """Invariant: the in-flight tool loop replays its reasoning ahead of its toolUse with redacted tool
+    input; earlier turns follow the model's documented contract; a Vendorb signature never reaches a
+    non-Vendorb model; history is untouched."""
+    history = _history() if "vendorb" in model else _converse_history()
+    before = copy.deepcopy(history)
+    kwargs = VendornTransport().build_kwargs(model=model, messages=history, reasoning_config={"enabled": True, "effort": "high"})
+
+    assistants = [m["content"] for m in kwargs["messages"] if m["role"] == "assistant"]
+    assert _reasoning(assistants[0]) == prior
+    assert _reasoning(assistants[-1]) == loop
+    assert [next(iter(b)) for b in assistants[-1] if "cachePoint" not in b] == ["reasoningContent", "toolUse"]
+    assert assistants[-1][1]["toolUse"]["input"] == {"path": "a"}
+    assert history == before
+    if "vendorb" not in model:  # Vendorb-shaped carriers from before a /model switch stay Vendorb's
+        switched = VendornTransport().build_kwargs(model=model, messages=_history())
+        assert "signature" not in repr(switched["messages"])
+
+
+def test_vendorb_on_converse_requests_thinking():
+    """Invariant: a reasoning config reaches Vendorb and Nova 2 as additionalModelRequestFields; models
+    without a documented switch get none."""
+    msgs = [{"role": "user", "content": "hi"}]
+    cfg = {"enabled": True, "effort": "high"}
+    transport = VendornTransport()
+
+    adaptive = transport.build_kwargs(model=VENDORB, messages=msgs, reasoning_config=cfg)
+    assert adaptive["additionalModelRequestFields"] == {
+        "thinking": {"type": "adaptive", "display": "summarized"}, "output_config": {"effort": "high"}}
+    manual = transport.build_kwargs(model="vendora.vendorb-sonnet-4-5-20250929-v1:0", messages=msgs,
+                                    max_tokens=4096, reasoning_config=cfg)
+    assert manual["additionalModelRequestFields"]["thinking"] == {"type": "enabled", "budget_tokens": 16000}
+    assert manual["inferenceConfig"]["maxTokens"] > 16000 and manual["inferenceConfig"]["temperature"] == 1
+    nova = transport.build_kwargs(model="us.amazon.nova-2-lite-v1:0", messages=msgs, max_tokens=4096, reasoning_config=cfg)
+    assert nova["additionalModelRequestFields"] == {"reasoningConfig": {"type": "enabled", "maxReasoningEffort": "high"}}
+    assert "maxTokens" not in nova.get("inferenceConfig", {})  # Nova: maxTokens must be unset at high
+    assert "additionalModelRequestFields" not in transport.build_kwargs(
+        model="meta.llama3-70b-instruct-v1:0", messages=msgs, reasoning_config=cfg)
+    assert "additionalModelRequestFields" not in transport.build_kwargs(model=VENDORB, messages=msgs)
+
+
+@pytest.mark.parametrize("model, expect", [
+    (VENDORB, {"text": "plan", "signature": "SIG"}),
+    ("openai.gpt-oss-120b-1:0", {"text": "plan"}),
+])
+def test_converse_reasoning_survives_a_reload_from_state_db(model, expect):
+    """``vendorn_content_blocks`` is live-only; the persisted ``reasoning_details`` must carry the turn."""
+    from agent.vendorn_adapter import convert_messages_to_converse, normalize_converse_response
+
+    live = normalize_converse_response({"output": {"message": {"content": [
+        {"reasoningContent": {"reasoningText": {"text": "plan", "signature": "SIG"}}},
+        {"toolUse": {"toolUseId": "t1", "name": "read_file", "input": {"path": "a"}}},
+    ]}}, "stopReason": "tool_use", "usage": {}}).choices[0].message
+    reloaded = {"role": "assistant", "content": "", "reasoning_content": live.reasoning_content,
+                "reasoning_details": live.reasoning_details,
+                "tool_calls": [{"id": "t1", "type": "function", "function": {"name": "read_file", "arguments": "{}"}}]}
+    history = [{"role": "user", "content": "Q1"}, reloaded, {"role": "tool", "tool_call_id": "t1", "content": "ok"},
+               {"role": "assistant", "content": "A1"}, {"role": "user", "content": "Q2"}]
+    _, msgs = convert_messages_to_converse(history, model=model)
+    reasoning = [b["reasoningContent"]["reasoningText"] for b in msgs[1]["content"] if "reasoningContent" in b]
+    assert reasoning == [expect]
+
+
+GPT = "global.openai.gpt-6.1-sol"
+OPUS = "global.vendora.vendorb-opus-5-5"
+
+
+def _vendorn_turn(model, tag, tool_id, *, reloaded):
+    """One tool turn as the agent stores it: produced by ``model`` through the real transport (which stamps it)."""
+    transport = VendornTransport()
+    transport.build_kwargs(model=model, messages=[{"role": "user", "content": "x"}])
+    normalized = transport.normalize_response({"output": {"message": {"role": "assistant", "content": [
+        {"reasoningContent": {"reasoningText": {"text": f"think {tag}"}}},
+        {"reasoningContent": {"redactedContent": f"rsn_{tag}".encode()}},
+        {"toolUse": {"toolUseId": tool_id, "name": "read_file", "input": {"path": "a"}}},
+    ]}}, "stopReason": "tool_use", "usage": {}})
+    data = dict(normalized.provider_data)
+    if reloaded:  # simulates a state.db reload: vendorn_content_blocks is live-only, reasoning_details persists
+        data.pop("vendorn_content_blocks")
+    call = {"id": tool_id, "type": "function", "function": {"name": "read_file", "arguments": '{"path": "a"}'}}
+    return {"role": "assistant", "content": "", "tool_calls": [call], "reasoning_content": f"think {tag}", **data}
+
+
+def _session(issuer, *, reloaded):
+    """A prior tool turn, a final answer, then an in-flight tool loop: every assistant turn minted by ``issuer``."""
+    return [
+        {"role": "user", "content": "Q1"}, _vendorn_turn(issuer, "prior", "call_1", reloaded=reloaded),
+        {"role": "tool", "tool_call_id": "call_1", "content": "ok"}, {"role": "assistant", "content": "A1"},
+        {"role": "user", "content": "Q2"}, _vendorn_turn(issuer, "loop", "call_2", reloaded=reloaded),
+        {"role": "tool", "tool_call_id": "call_2", "content": "ok"},
+    ]
+
+
+def _replayed_reasoning(kwargs):
+    return [[next(iter(b["reasoningContent"])) for b in m["content"] if "reasoningContent" in b]
+            for m in kwargs["messages"] if m["role"] == "assistant" and any("toolUse" in b for b in m["content"])]
+
+
+@pytest.mark.parametrize("reloaded", [False, True])
+@pytest.mark.parametrize("issuer, target, expect", [
+    # The issuing model gets its own reasoning back verbatim, prior turn and in-flight loop alike, so the
+    # replayed prefix never changes under it.
+    (GPT, GPT, [["reasoningText", "redactedContent"]] * 2),
+    # Fallback or switch to Vendorb, including mid-loop: Vendorb cannot read another family's reasoning at all.
+    (GPT, OPUS, [[], []]),
+    # Another GPT stalls on the blob and rejects readable reasoningText: nothing, in the loop too.
+    (GPT, "global.openai.gpt-6-sol", [[], []]),
+    # The reverse fallback: GPT rejects Vendorb's reasoningText in assistant history (#140177).
+    (OPUS, GPT, [[], []]),
+])
+def test_cross_model_replay_drops_reasoning_the_target_cannot_take(issuer, target, expect, reloaded):
+    """Invariant: a sealed redactedContent blob reaches only the model that minted it, and a reasoning GPT
+    replays no reasoning it did not mint (a fallback in either direction otherwise fails every retry)."""
+    history = _session(issuer, reloaded=reloaded)
+    before = copy.deepcopy(history)
+    kwargs = VendornTransport().build_kwargs(model=target, messages=history)
+    assert _replayed_reasoning(kwargs) == expect
+    toolus = [b["toolUse"]["toolUseId"] for m in kwargs["messages"] for b in m["content"] if "toolUse" in b]
+    assert toolus == ["call_1", "call_2"]
+    assert history == before
+
+
+@pytest.mark.parametrize("reloaded", [False, True])
+def test_reasoning_gpt_own_reasoning_replays_exactly_across_user_turns(reloaded):
+    """GPT's own reasoning (text, signature, sealed bytes) replays unchanged, and stays unchanged once the
+    next user message moves its turn out of the in-flight loop, so the replayed prefix stays cacheable."""
+    reasoning = [{"reasoningContent": {"reasoningText": {"text": "exact thought", "signature": "exact-sig"}}},
+                 {"reasoningContent": {"redactedContent": b"\x00sealed\xff"}}]
+    transport = VendornTransport()
+    transport.build_kwargs(model=GPT, messages=[{"role": "user", "content": "Q"}])
+    data = dict(transport.normalize_response({"output": {"message": {"role": "assistant", "content": [
+        *copy.deepcopy(reasoning), {"text": "A"}]}}, "stopReason": "end_turn", "usage": {}}).provider_data or {})
+    if reloaded:
+        data.pop("vendorn_content_blocks")
+    history = [{"role": "user", "content": "Q"}, {"role": "assistant", "content": "A", **data}]
+    in_loop = transport.build_kwargs(model=GPT, messages=history)["messages"][1]["content"]
+    later = transport.build_kwargs(model=GPT, messages=[*history, {"role": "user", "content": "next"}])
+    assert later["messages"][1]["content"] == in_loop
+    assert [b for b in in_loop if "reasoningContent" in b] == reasoning
+
+
+def test_vendorb_minted_reasoning_still_replays_to_vendorb():
+    """Control: the gate is per issuer family, so Vendorb-to-Vendorb replay (signed thinking and redacted
+    blobs) stays verbatim, as Vendorn requires for Vendorb."""
+    history = _session("global.vendora.vendorb-sonnet-5-5", reloaded=False)
+    kwargs = VendornTransport().build_kwargs(model=OPUS, messages=history)
+    assert _replayed_reasoning(kwargs) == [["reasoningText", "redactedContent"]] * 2
+
+
+def test_reasoning_gpt_replays_no_unstamped_reasoning_mid_loop():
+    """The VendoraVendorn path stamps nothing, so a Vendorb → GPT fallback inside Vendorb's tool loop must
+    still drop Vendorb's thinking from the in-flight turn, not replay it as readable reasoningText."""
+    kwargs = VendornTransport().build_kwargs(model=GPT, messages=_history())
+    assert "reasoningContent" not in repr(kwargs["messages"])

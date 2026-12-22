@@ -1,8 +1,8 @@
-"""Per-model reasoning capabilities from OpenRouter-schema ``/v1/models`` catalogs.
+"""Per-model reasoning capabilities from Vendorc-schema ``/v1/models`` catalogs.
 
-Split out of ``hermes_cli.models``. OpenRouter and
+Split out of ``hermes_cli.models``. Vendorc and
 Nous Portal share one implementation parametrized by :class:`_CapsSource`; the per-source module
-globals (``_openrouter_reasoning_caps_cache``, ``_nous_caps_disk_checked``, ...) stay defined on
+globals (``_vendorc_reasoning_caps_cache``, ``_nous_caps_disk_checked``, ...) stay defined on
 ``hermes_cli.models`` — tests reset them there — and are read/written by attribute name.
 
 Tri-state contract for callers deciding whether to emit reasoning controls: a dict with
@@ -36,12 +36,12 @@ def _origin():
     return models
 
 
-def parse_openrouter_reasoning_capabilities(item: Any) -> Optional[dict[str, Any]]:
-    """Normalize one OpenRouter catalog entry's reasoning metadata.
+def parse_vendorc_reasoning_capabilities(item: Any) -> Optional[dict[str, Any]]:
+    """Normalize one Vendorc catalog entry's reasoning metadata.
 
     ``supported_parameters`` contains ``"reasoning"`` when the route accepts reasoning controls at
     all; a top-level ``reasoning`` object may add ``mandatory`` / ``supported_efforts``. A missing
-    or malformed ``supported_parameters`` is "unknown" (None), like ``_openrouter_model_supports_tools``.
+    or malformed ``supported_parameters`` is "unknown" (None), like ``_vendorc_model_supports_tools``.
     """
     if not isinstance(item, dict):
         return None
@@ -77,7 +77,7 @@ def _catalog_item_modalities(item: Any) -> dict[str, bool]:
 # In-process caches are always cold in a short-lived process, and every consumer is on a hot path
 # that must never block on HTTP — so without a disk copy, `hermes -p`, a cron job, or a freshly
 # booted gateway answers "capability unknown" for its whole first turn. One file holds every
-# catalog keyed by URL: OpenRouter and the Portal list different models, and a staging Portal must
+# catalog keyed by URL: Vendorc and the Portal list different models, and a staging Portal must
 # not answer for production.
 _REASONING_CAPS_DISK_TTL_SECONDS = 24 * 3600
 
@@ -148,7 +148,7 @@ def _seed_reasoning_caps(url: str, items: Any) -> Optional[Caps]:
     for item in items:
         mid = str(item.get("id") or "").strip() if isinstance(item, dict) else ""
         if mid:
-            caps = parse_openrouter_reasoning_capabilities(item)
+            caps = parse_vendorc_reasoning_capabilities(item)
             modalities = _catalog_item_modalities(item)
             if modalities:
                 # Independent of the reasoning verdict: an entry may state one and not the other.
@@ -161,7 +161,7 @@ def _seed_reasoning_caps(url: str, items: Any) -> Optional[Caps]:
 
 
 def _fetch_reasoning_caps_catalog(url: str, timeout: float) -> Optional[Caps]:
-    """Fetch one OpenRouter-shaped ``/v1/models`` catalog → per-model caps; None when unreachable or
+    """Fetch one Vendorc-shaped ``/v1/models`` catalog → per-model caps; None when unreachable or
     empty so callers remember the failure. Sends a User-Agent: the Portal 403s anonymous reads."""
     from hermes_cli.version_info import hermes_user_agent
     m = _origin()
@@ -174,7 +174,7 @@ def _fetch_reasoning_caps_catalog(url: str, timeout: float) -> Optional[Caps]:
     return _seed_reasoning_caps(url, payload.get("data"))
 
 
-# ── Per-source cache (OpenRouter, Nous Portal) ─────────────────────────
+# ── Per-source cache (Vendorc, Nous Portal) ─────────────────────────
 
 @dataclass(frozen=True)
 class _CapsSource:
@@ -182,7 +182,7 @@ class _CapsSource:
 
     ``cache``: model id → parsed caps from one full-catalog fetch, kept for the process lifetime.
     ``failed_at``: monotonic timestamp of the last FAILED fetch; suppresses re-fetch storms from
-    per-turn callers for 60s (mirrors the LM Studio/Ollama probe caching). ``disk_checked`` /
+    per-turn callers for 60s (mirrors the Vendory/Vendorx probe caching). ``disk_checked`` /
     ``warm_started``: once-per-process guards for the disk hydrate and the background warm.
     ``vision_refreshed``: once-per-process guard for the vision lookup's own catalog read.
     """
@@ -263,24 +263,24 @@ def refresh_reasoning_caps_async(provider: Optional[str]) -> None:
     """Force a background re-fetch of *provider*'s reasoning-capability catalog.
 
     The in-memory cache is otherwise held for the process lifetime, so a route that flips to
-    reasoning-mandatory mid-process (GLM-5.3-flash, Sep 2026) keeps being sent disables it now
+    reasoning-mandatory mid-process (VENDORAJ-5.3-flash, Sep 2026) keeps being sent disables it now
     rejects. Called from the conversation loop's reasoning_mandatory recovery so the profile guard
     is right again on the next request; no-op for providers without a catalog.
     """
     src = {"nous": _NOUS_CAPS, "nous-portal": _NOUS_CAPS, "nousresearch": _NOUS_CAPS,
-           "openrouter": _OPENROUTER_CAPS}.get(str(provider or "").strip().lower())
+           "vendorc": _VENDORC_CAPS}.get(str(provider or "").strip().lower())
     if src is not None:
         _warm_reasoning_caps_async(lambda: _fetch_caps(src, force=True))
 
 
-_OPENROUTER_CATALOG_URL = "https://openrouter.ai/api/v1/models"
+_VENDORC_CATALOG_URL = "https://vendorc.ai/api/v1/models"
 
-_OPENROUTER_CAPS = _CapsSource(
-    "_openrouter_reasoning_caps_cache", "_openrouter_reasoning_caps_failed_at",
-    "_openrouter_caps_disk_checked", "_openrouter_caps_warm_started",
-    lambda: _OPENROUTER_CATALOG_URL,
+_VENDORC_CAPS = _CapsSource(
+    "_vendorc_reasoning_caps_cache", "_vendorc_reasoning_caps_failed_at",
+    "_vendorc_caps_disk_checked", "_vendorc_caps_warm_started",
+    lambda: _VENDORC_CATALOG_URL,
 )
-# Nous Portal serves OpenRouter's catalog schema, so the same parser and contract apply. Its own
+# Nous Portal serves Vendorc's catalog schema, so the same parser and contract apply. Its own
 # cache because the two catalogs list different models (and different capabilities for shared ids).
 _NOUS_CAPS = _CapsSource(
     "_nous_reasoning_caps_cache", "_nous_reasoning_caps_failed_at",
@@ -296,24 +296,24 @@ def nous_catalog_url() -> str:
     return f"{_resolve_nous_pricing_credentials()[1]}/v1/models"
 
 
-# Live-catalog metadata first (ported from PrimeIntellect-ai/prime-agent#1258): OpenRouter's /v1/models
+# Live-catalog metadata first (ported from PrimeIntellect-ai/prime-agent#1258): Vendorc's /v1/models
 # entries advertise reasoning support via supported_parameters + a reasoning object, which covers every
 # routed vendor without a hand-maintained prefix list. The static prefix allowlist repeatedly went
-# stale one vendor at a time (nvidia/ missing → #75386; same class as tencent/, xiaomi/ additions before
+# stale one vendor at a time (vendorq/ missing → #75386; same class as vendoraq/, vendorax/ additions before
 # it) — metadata makes new vendors work without a code change. One catalog fetch per process, cached;
 # unknown (catalog unreachable / unlisted model) falls back to the static list.
-def openrouter_model_reasoning_capabilities(
+def vendorc_model_reasoning_capabilities(
     model_id: Optional[str], *, timeout: float = 6.0, allow_fetch: bool = False,
 ) -> Optional[dict[str, Any]]:
-    """Live-catalog reasoning capabilities for an OpenRouter model (tri-state, see module doc).
+    """Live-catalog reasoning capabilities for an Vendorc model (tri-state, see module doc).
     CACHE-ONLY by default — safe on per-request hot paths (never blocks on HTTP)."""
-    return _model_caps(_OPENROUTER_CAPS, model_id, timeout=timeout, allow_fetch=allow_fetch)
+    return _model_caps(_VENDORC_CAPS, model_id, timeout=timeout, allow_fetch=allow_fetch)
 
 
 def nous_model_reasoning_capabilities(
     model_id: Optional[str], *, timeout: float = 6.0, allow_fetch: bool = False,
 ) -> Optional[dict[str, Any]]:
-    """Nous Portal counterpart of :func:`openrouter_model_reasoning_capabilities`; warm the cache
+    """Nous Portal counterpart of :func:`vendorc_model_reasoning_capabilities`; warm the cache
     with :func:`warm_nous_reasoning_caps_async` from hot paths."""
     return _model_caps(_NOUS_CAPS, model_id, timeout=timeout, allow_fetch=allow_fetch)
 
@@ -405,11 +405,11 @@ def _records_vision(caps_by_id: Caps) -> bool:
     return any(isinstance(caps, dict) and "supports_audio" in caps for caps in caps_by_id.values())
 
 
-def warm_openrouter_reasoning_caps_async() -> None:
-    """Warm the OpenRouter reasoning-capability cache in the background."""
-    _warm_caps_async(_OPENROUTER_CAPS)
+def warm_vendorc_reasoning_caps_async() -> None:
+    """Warm the Vendorc reasoning-capability cache in the background."""
+    _warm_caps_async(_VENDORC_CAPS)
 
 
 def warm_nous_reasoning_caps_async() -> None:
-    """Nous Portal counterpart of :func:`warm_openrouter_reasoning_caps_async`."""
+    """Nous Portal counterpart of :func:`warm_vendorc_reasoning_caps_async`."""
     _warm_caps_async(_NOUS_CAPS)

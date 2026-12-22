@@ -1,6 +1,6 @@
 """Serializer-warning leak regression tests (#82xxx).
 
-The Anthropic SDK's streaming accumulator builds ``ParsedMessage`` snapshots
+The Vendora SDK's streaming accumulator builds ``ParsedMessage`` snapshots
 whose content blocks (``ParsedTextBlock``) don't match the generic union
 pydantic expects at serialization time. ``model_dump()`` on those objects
 emits ``PydanticSerializationUnexpectedValue`` UserWarnings that leak
@@ -15,12 +15,12 @@ import warnings
 
 import pytest
 
-anthropic = pytest.importorskip("anthropic")
+vendora = pytest.importorskip("vendora")
 
-from anthropic._models import build
-from anthropic.lib.streaming._messages import accumulate_event
-from anthropic.lib.streaming._types import ParsedMessageStopEvent
-from anthropic.types import (
+from vendora._models import build
+from vendora.lib.streaming._messages import accumulate_event
+from vendora.lib.streaming._types import ParsedMessageStopEvent
+from vendora.types import (
     Message,
     RawContentBlockDeltaEvent,
     RawContentBlockStartEvent,
@@ -36,7 +36,7 @@ def _accumulated_stop_event():
         message=Message(
             id="msg_1",
             content=[],
-            model="claude-x",
+            model="vendorb-x",
             role="assistant",
             stop_reason=None,
             stop_sequence=None,
@@ -86,8 +86,8 @@ def test_relay_tools_jsonable_no_warning_leak():
     assert payload["message"]["content"][0]["text"] == "hello"
 
 
-def test_anthropic_to_plain_data_no_warning_leak():
-    from agent.anthropic_message_convert import _to_plain_data
+def test_vendora_to_plain_data_no_warning_leak():
+    from agent.vendora_message_convert import _to_plain_data
 
     _, snapshot = _accumulated_stop_event()
     with warnings.catch_warnings(record=True) as recorded:
@@ -112,7 +112,7 @@ def test_duck_typed_model_dump_fallback():
     """Non-pydantic objects with a bare model_dump() must still serialize."""
     from agent.relay_llm import _jsonable as rl_jsonable
     from agent.relay_tools import _jsonable as rt_jsonable
-    from agent.anthropic_message_convert import _to_plain_data
+    from agent.vendora_message_convert import _to_plain_data
 
     class Duck:
         def model_dump(self):  # no mode/warnings kwargs

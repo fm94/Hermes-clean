@@ -259,7 +259,7 @@ from persistence.conversation.sessions import NewSession
 store.sessions.create(NewSession(
     session_id="sess_abc123",
     source="cli",
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     user_id="user_1",
     parent_session_id=None,  # 或用于血缘追踪的上一个会话 ID
 ))

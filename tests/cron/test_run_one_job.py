@@ -129,7 +129,7 @@ def test_run_one_job_exception_delivers_failure_alert(monkeypatch):
         s,
         "run_job",
         lambda *_a, **_kw: (_ for _ in ()).throw(
-            RuntimeError("Gemini HTTP 503 (UNAVAILABLE)")
+            RuntimeError("Vendord HTTP 503 (UNAVAILABLE)")
         ),
     )
     monkeypatch.setattr(
@@ -155,19 +155,19 @@ def test_run_one_job_exception_delivers_failure_alert(monkeypatch):
     # The notice carries the classifier verdict's gloss from the copy table (whatever its wording),
     # never the raw HTTP code as the lead, plus a retry command.
     from cron.scheduler_failure_copy import _provider_failure_cause, classify_cron_failure_reason
-    gloss = _provider_failure_cause(classify_cron_failure_reason("Gemini HTTP 503 (UNAVAILABLE)"))
+    gloss = _provider_failure_cause(classify_cron_failure_reason("Vendord HTTP 503 (UNAVAILABLE)"))
     assert gloss and gloss in delivered[0][1]
-    assert not delivered[0][1].lstrip("⚠️ ").startswith("Gemini HTTP 503")
+    assert not delivered[0][1].lstrip("⚠️ ").startswith("Vendord HTTP 503")
     assert "hermes cron run j3" in delivered[0][1]
     assert marked == [
-        (("j3", False, "Gemini HTTP 503 (UNAVAILABLE)"), {"delivery_error": None})
+        (("j3", False, "Vendord HTTP 503 (UNAVAILABLE)"), {"delivery_error": None})
     ]
     assert finished == [
         (
             ("exec-j3",),
             {
                 "success": False,
-                "error": "Gemini HTTP 503 (UNAVAILABLE)",
+                "error": "Vendord HTTP 503 (UNAVAILABLE)",
                 "delivery_outcome": "delivered",
             },
         )
@@ -386,7 +386,7 @@ def test_run_one_job_installs_secret_scope_under_multiplex(monkeypatch, tmp_path
     from agent import secret_scope as ss
 
     # Point cron's home resolution at a profile whose .env carries a secret.
-    (tmp_path / ".env").write_text("OPENROUTER_BASE_URL=https://openrouter.ai/api/v1\n")
+    (tmp_path / ".env").write_text("VENDORC_BASE_URL=https://vendorc.ai/api/v1\n")
     monkeypatch.setattr(s, "_get_hermes_home", lambda: tmp_path)
 
     scope_during_run = {}
@@ -396,12 +396,12 @@ def test_run_one_job_installs_secret_scope_under_multiplex(monkeypatch, tmp_path
         # This is where resolve_runtime_provider() would read a secret. Prove a
         # scope is installed and the profile's secret resolves without raising.
         scope_during_run["scope"] = ss.current_secret_scope()
-        scope_during_run["base_url"] = ss.get_secret("OPENROUTER_BASE_URL")
+        scope_during_run["base_url"] = ss.get_secret("VENDORC_BASE_URL")
         return (True, "out", "final", None)
 
     def fake_deliver(*args, **kwargs):
         scope_during_delivery["scope"] = ss.current_secret_scope()
-        scope_during_delivery["base_url"] = ss.get_secret("OPENROUTER_BASE_URL")
+        scope_during_delivery["base_url"] = ss.get_secret("VENDORC_BASE_URL")
         return {"status": "pending"}
 
     monkeypatch.setattr(s, "run_job", fake_run_job)
@@ -418,9 +418,9 @@ def test_run_one_job_installs_secret_scope_under_multiplex(monkeypatch, tmp_path
     assert ok is True
     # The same profile scope covered both execution and delivery.
     assert scope_during_run["scope"] is not None
-    assert scope_during_run["base_url"] == "https://openrouter.ai/api/v1"
+    assert scope_during_run["base_url"] == "https://vendorc.ai/api/v1"
     assert scope_during_delivery["scope"] == scope_during_run["scope"]
-    assert scope_during_delivery["base_url"] == "https://openrouter.ai/api/v1"
+    assert scope_during_delivery["base_url"] == "https://vendorc.ai/api/v1"
     # And it was torn down after the full lifecycle returned (no leak).
     assert ss.current_secret_scope() is None
 

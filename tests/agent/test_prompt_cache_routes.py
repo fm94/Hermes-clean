@@ -58,44 +58,44 @@ def test_b_a_route_that_rewrites_on_every_hit_gets_no_keep_alives(home, monkeypa
         _obs("openai/gpt-6", read=8582, write=8582)
     assert routes.rule_for("nous", _NOUS, "openai/gpt-6", True) is None
     for _ in range(2):  # keep-alives re-sent the prefix unchanged and it was written again
-        _obs("google/gemini-3.5-flash", read=8582, write=8582, replay=True)
-    assert learned_window(_agent("google/gemini-3.5-flash"), (_T0 + 3600, 3600.0), True) == (None, "write-on-hit")
-    _obs("qwen/qwen3.7-max", read=30_597, write=14)  # a normal hit writes only the new tail
-    _obs("qwen/qwen3.7-max", read=30_597, write=14)
-    assert routes.rule_for("nous", _NOUS, "qwen/qwen3.7-max", True) is None
+        _obs("google/vendord-3.5-flash", read=8582, write=8582, replay=True)
+    assert learned_window(_agent("google/vendord-3.5-flash"), (_T0 + 3600, 3600.0), True) == (None, "write-on-hit")
+    _obs("vendorag/vendorag3.7-max", read=30_597, write=14)  # a normal hit writes only the new tail
+    _obs("vendorag/vendorag3.7-max", read=30_597, write=14)
+    assert routes.rule_for("nous", _NOUS, "vendorag/vendorag3.7-max", True) is None
 
 
 def test_c_two_early_misses_move_keep_alives_onto_the_learned_lifetime(home, monkeypatch):
     monkeypatch.setattr(routes.time, "time", lambda: _T0)
-    _obs("qwen/qwen3.7-max", explicit=False, read=28_800, gap=2, tier=1800)
-    _obs("qwen/qwen3.7-max", explicit=False, write=0, gap=240, tier=1800)
-    _obs("qwen/qwen3.7-max", explicit=False, write=0, gap=300, tier=1800)
+    _obs("vendorag/vendorag3.7-max", explicit=False, read=28_800, gap=2, tier=1800)
+    _obs("vendorag/vendorag3.7-max", explicit=False, write=0, gap=240, tier=1800)
+    _obs("vendorag/vendorag3.7-max", explicit=False, write=0, gap=300, tier=1800)
     deadline = _T0 + 1800
-    window, rule = learned_window(_agent("qwen/qwen3.7-max"), (deadline, 1800.0), False)
+    window, rule = learned_window(_agent("vendorag/vendorag3.7-max"), (deadline, 1800.0), False)
     assert rule == "lifetime:240" and window == (deadline - 1560, 240.0)  # fires at 5/6 of 240 s, not 25 min
 
-    _obs("qwen/qwen3.5-397b", explicit=False, read=20_000, gap=2, tier=1800)
+    _obs("vendorag/vendorag3.5-397b", explicit=False, read=20_000, gap=2, tier=1800)
     for gap in (40, 45):  # a lifetime whose keep-alive would be due in under a minute is not warmed
-        _obs("qwen/qwen3.5-397b", explicit=False, write=0, gap=gap, tier=1800)
-    assert learned_window(_agent("qwen/qwen3.5-397b"), (deadline, 1800.0), False) == (None, "short-lived")
+        _obs("vendorag/vendorag3.5-397b", explicit=False, write=0, gap=gap, tier=1800)
+    assert learned_window(_agent("vendorag/vendorag3.5-397b"), (deadline, 1800.0), False) == (None, "short-lived")
 
 
 def test_d_an_early_dying_automatic_cache_with_a_reading_explicit_one_prefers_markers(home, monkeypatch):
     monkeypatch.setattr(routes.time, "time", lambda: _T0)
     for gap in (240, 260):
-        _obs("qwen/qwen3.7-plus", explicit=False, gap=gap, tier=1800)
-    assert routes.marker_preference("nous", _NOUS, "qwen/qwen3.7-plus") is None  # explicit not proven yet
-    _obs("qwen/qwen3.7-plus", explicit=True, read=8785, write=14, gap=780)
-    assert routes.marker_preference("nous", _NOUS, "qwen/qwen3.7-plus") is True
+        _obs("vendorag/vendorag3.7-plus", explicit=False, gap=gap, tier=1800)
+    assert routes.marker_preference("nous", _NOUS, "vendorag/vendorag3.7-plus") is None  # explicit not proven yet
+    _obs("vendorag/vendorag3.7-plus", explicit=True, read=8785, write=14, gap=780)
+    assert routes.marker_preference("nous", _NOUS, "vendorag/vendorag3.7-plus") is True
 
 
 def test_a_single_miss_never_downgrades_a_route(home, monkeypatch):
     monkeypatch.setattr(routes.time, "time", lambda: _T0)
-    _obs("qwen/qwen3.7-plus", read=8585, gap=2)
-    _obs("qwen/qwen3.7-plus", write=8585, gap=2)  # one stray miss at 2 s (routing)
-    _obs("qwen/qwen3.7-plus", read=8585, gap=200)
-    assert routes.rule_for("nous", _NOUS, "qwen/qwen3.7-plus", True, tier_s=3600) is None
-    assert learned_window(_agent("qwen/qwen3.7-plus"), (_T0 + 3600, 3600.0), True) == ((_T0 + 3600, 3600.0), None)
+    _obs("vendorag/vendorag3.7-plus", read=8585, gap=2)
+    _obs("vendorag/vendorag3.7-plus", write=8585, gap=2)  # one stray miss at 2 s (routing)
+    _obs("vendorag/vendorag3.7-plus", read=8585, gap=200)
+    assert routes.rule_for("nous", _NOUS, "vendorag/vendorag3.7-plus", True, tier_s=3600) is None
+    assert learned_window(_agent("vendorag/vendorag3.7-plus"), (_T0 + 3600, 3600.0), True) == ((_T0 + 3600, 3600.0), None)
 
 
 def test_a_two_session_rule_survives_one_session_that_keeps_missing(home, monkeypatch):

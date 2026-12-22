@@ -64,23 +64,23 @@ def test_auth_surface_names_oauth_vs_api_key_recovery():
     assert oauth["auth_kind"] == "oauth"
     assert oauth["provider_label"] == "Nous Portal"
 
-    key = build_error_surface_from_result(_failed_result("auth"), provider="openrouter")
+    key = build_error_surface_from_result(_failed_result("auth"), provider="vendorc")
     assert key["auth_kind"] == "api_key"
-    assert key["api_key_env"] == "OPENROUTER_API_KEY"
+    assert key["api_key_env"] == "VENDORC_API_KEY"
     assert "api_key_env" not in oauth
 
-    opencode = build_error_surface_from_result(_failed_result("auth"), provider="opencode-go")
-    assert opencode["api_key_env"] == "OPENCODE_GO_API_KEY"
+    vendorv = build_error_surface_from_result(_failed_result("auth"), provider="vendorv-go")
+    assert vendorv["api_key_env"] == "VENDORV_GO_API_KEY"
 
     # Non-auth layers never carry the field (clients gate the button on it).
     assert "auth_kind" not in build_error_surface_from_result(_failed_result("rate_limit"), provider="nous")
 
 
 def test_every_provider_surface_carries_the_display_label():
-    """Card copy names the provider ("OpenCode Go did not answer…"); without the
+    """Card copy names the provider ("Vendorv Go did not answer…"); without the
     label on non-auth layers clients fell back to the config slug."""
-    surface = build_error_surface_from_result(_failed_result("timeout"), provider="opencode-go")
-    assert surface["provider_label"] == "OpenCode Go"
+    surface = build_error_surface_from_result(_failed_result("timeout"), provider="vendorv-go")
+    assert surface["provider_label"] == "Vendorv Go"
     assert "provider_label" not in build_error_surface_from_result(_failed_result("timeout"))
 
 
@@ -138,17 +138,17 @@ def test_result_prefers_classifier_retry_verdict():
 
 def test_data_policy_denied_marks_only_a_free_model():
     refused = _failed_result("data_policy_denied", failure_retryable=False)
-    free = build_error_surface_from_result(refused, provider="nous", model="stepfun/step-3.7-flash:free")
-    paid = build_error_surface_from_result(refused, provider="nous", model="moonshotai/kimi-k3")
+    free = build_error_surface_from_result(refused, provider="nous", model="vendoral/step-3.7-flash:free")
+    paid = build_error_surface_from_result(refused, provider="nous", model="vendoraeai/vendoraf-k3")
     assert (free["code"], free["retryable"], free.get("free_model")) == ("data_policy_denied", False, True)
     assert "free_model" not in paid
 
 
 def test_result_stamps_failing_session_identity():
     surface = build_error_surface_from_result(
-        _failed_result("rate_limit"), provider="openrouter", model="test/m1"
+        _failed_result("rate_limit"), provider="vendorc", model="test/m1"
     )
-    assert surface["provider"] == "openrouter"
+    assert surface["provider"] == "vendorc"
     assert surface["model"] == "test/m1"
 
     # Absent identity omits the keys instead of stamping empty strings.
@@ -164,7 +164,7 @@ def test_result_timeout_on_custom_endpoint_is_endpoint_layer():
 
     # Same reason on a vendor provider stays provider-layer.
     surface = build_error_surface_from_result(
-        _failed_result("timeout"), provider="anthropic"
+        _failed_result("timeout"), provider="vendora"
     )
     assert surface["layer"] == LAYER_PROVIDER
 
@@ -213,30 +213,30 @@ def test_exception_with_status_code_routes_through_classifier():
         status_code = 429
 
     surface = build_error_surface_from_exception(
-        FakeAPIError("rate limited"), provider="openrouter"
+        FakeAPIError("rate limited"), provider="vendorc"
     )
     # 429 → rate_limit → provider layer via the real classifier.
     assert surface["layer"] == LAYER_PROVIDER
     assert surface["code"] in ("rate_limit", "upstream_rate_limit")
 
 
-def test_anthropic_usage_limit_routes_to_billing_recovery():
+def test_vendora_usage_limit_routes_to_billing_recovery():
     class FakeAPIError(Exception):
         status_code = 429
 
     surface = build_error_surface_from_exception(
         FakeAPIError("usage limit reached"),
-        provider="anthropic",
-        model="claude-opus-5",
+        provider="vendora",
+        model="vendorb-opus-5",
     )
 
     assert surface == {
         "layer": LAYER_BILLING,
         "code": "billing",
         "retryable": False,
-        "provider": "anthropic",
-        "provider_label": "Anthropic",
-        "model": "claude-opus-5",
+        "provider": "vendora",
+        "provider_label": "Vendora",
+        "model": "vendorb-opus-5",
     }
 
 
@@ -253,13 +253,13 @@ def test_exception_auth_error_marks_provider_and_auth_kind():
 
     direct = AuthError("Hermes is not logged into Nous Portal.", provider="nous",
                        code="nous_auth_missing", relogin_required=True)
-    surface = build_error_surface_from_exception(direct, model="google/gemini-4-neon")
+    surface = build_error_surface_from_exception(direct, model="google/vendord-4-neon")
     assert surface == {
         "layer": LAYER_AUTH,
         "code": "auth_permanent",
         "retryable": False,
         "provider": "nous",
-        "model": "google/gemini-4-neon",
+        "model": "google/vendord-4-neon",
         "provider_label": "Nous Portal",
         "auth_kind": "oauth",
     }
@@ -272,10 +272,10 @@ def test_exception_auth_error_marks_provider_and_auth_kind():
     assert wrapped_surface["provider"] == "nous"
     assert wrapped_surface["auth_kind"] == "oauth"
 
-    api_key_err = AuthError("No usable credentials found for provider 'zai'.",
-                            provider="zai", code="missing_api_key")
+    api_key_err = AuthError("No usable credentials found for provider 'vendorbl'.",
+                            provider="vendorbl", code="missing_api_key")
     key_surface = build_error_surface_from_exception(api_key_err)
-    assert (key_surface["layer"], key_surface["auth_kind"], key_surface["provider"]) == (LAYER_AUTH, "api_key", "zai")
+    assert (key_surface["layer"], key_surface["auth_kind"], key_surface["provider"]) == (LAYER_AUTH, "api_key", "vendorbl")
 
     unconfigured = AuthError("No LLM provider configured", code="no_provider_configured")
     bare_surface = build_error_surface_from_exception(unconfigured, provider="nous")
@@ -366,29 +366,29 @@ def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentia
 
     before = time.time()
     cooling = AuthError(
-        "All Anthropic credentials are cooling down after 429.",
-        provider="anthropic",
+        "All Vendora credentials are cooling down after 429.",
+        provider="vendora",
         code=MODEL_RATE_LIMITED_CODE,
         retry_after=120,
     )
-    surface = build_error_surface_from_exception(cooling, model="claude-sonnet-4-6")
+    surface = build_error_surface_from_exception(cooling, model="vendorb-sonnet-4-6")
     assert surface["layer"] == LAYER_PROVIDER
     assert surface["code"] == "rate_limit"
     assert surface["retryable"] is True
-    assert surface["provider"] == "anthropic"
+    assert surface["provider"] == "vendora"
     assert "auth_kind" not in surface and "api_key_env" not in surface
     assert before + 115 <= surface["resets_at"] <= time.time() + 125
 
     codex_429 = AuthError(
         "Codex usage limit reached.",
-        provider="openai-codex",
+        provider="vendorac",
         code=CODEX_RATE_LIMITED_CODE,
     )
     codex_surface = build_error_surface_from_exception(codex_429)
     assert (codex_surface["layer"], codex_surface["code"], codex_surface["retryable"]) == (
         LAYER_PROVIDER, "rate_limit", True
     )
-    assert codex_surface["provider"] == "openai-codex" and "auth_kind" not in codex_surface
+    assert codex_surface["provider"] == "vendorac" and "auth_kind" not in codex_surface
     assert "resets_at" not in codex_surface
 
     outage = AuthError(

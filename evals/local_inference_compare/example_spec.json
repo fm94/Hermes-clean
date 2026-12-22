@@ -1,12 +1,12 @@
 {
   "label": "llama.cpp vs MLX, same 4-bit vision model",
   "hardware": {"chip": "Apple M-series (fill in)", "memory_gb": 32, "os": "macOS (fill in)"},
-  "model": {"family": "Qwen3-VL-8B-Instruct", "quantization": "4bit"},
+  "model": {"family": "Vendorag3-VL-8B-Instruct", "quantization": "4bit"},
   "settings": {"temperature": 0, "max_tokens": 256, "context_tokens": 8192, "seed": 7},
   "baseline": "llama-server",
   "backends": [
-    {"name": "llama-server", "base_url": "http://127.0.0.1:8080/v1", "model_id": "qwen3-vl-8b-q4", "server_pid": null},
-    {"name": "mlx", "base_url": "http://127.0.0.1:8090/v1", "model_id": "qwen3-vl-8b-4bit", "server_pid": null}
+    {"name": "llama-server", "base_url": "http://127.0.0.1:8080/v1", "model_id": "vendorag3-vl-8b-q4", "server_pid": null},
+    {"name": "mlx", "base_url": "http://127.0.0.1:8090/v1", "model_id": "vendorag3-vl-8b-4bit", "server_pid": null}
   ],
   "cases": [
     {"id": "describe-image", "kind": "vision", "prompt": "Name the main object in this image in one word.",

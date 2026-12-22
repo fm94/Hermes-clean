@@ -70,15 +70,15 @@ def plan_request_cache(agent: Any, api_messages: Any, tools: Any) -> Any:
         api_messages,
         tools,
         # Clamp per-destination: a configured 1h regresses to 5m on
-        # Qwen/Alibaba routes, whose context cache is 5m-only.
+        # Vendorag/Vendorap routes, whose context cache is 5m-only.
         cache_ttl=effective_cache_ttl(
             agent._cache_ttl, provider=agent.provider, model=agent.model,
             base_url=getattr(agent, "base_url", "") or "", auto=getattr(agent, "_cache_ttl_auto", False),
         ),
-        native_anthropic=agent._use_native_cache_layout,
+        native_vendora=agent._use_native_cache_layout,
         static_system_prefix=static_system_prefix if isinstance(static_system_prefix, str) else None,
         session_system_prompt=agent._cached_system_prompt,
-        direct_native_tool_cache=agent._direct_native_anthropic_tool_cache_capability(),
+        direct_native_tool_cache=agent._direct_native_vendora_tool_cache_capability(),
         # LiteLLM-style envelope routes forward part-level markers into
         # tool_result.content[] → non-retryable 400.
         tool_part_markers=envelope_tool_part_cache_markers_supported(
@@ -100,7 +100,7 @@ def assemble_api_request(
     )
     from agent.model_metadata import (
         estimate_messages_tokens_rough,
-        estimate_native_anthropic_messages_tokens_rough,
+        estimate_native_vendora_messages_tokens_rough,
         estimate_tokens_rough,
     )
 
@@ -135,7 +135,7 @@ def assemble_api_request(
 
     # Context selection may replace the request with a fresh clone of canonical history.
     # Re-apply durable rejection suppression and cached image shrinks after that final replacement hook.
-    from agent.anthropic_thinking_replay import apply_rejected_thinking_suppression
+    from agent.vendora_thinking_replay import apply_rejected_thinking_suppression
     from agent.conversation_compression_image_shrink import apply_cached_image_shrinks
 
     apply_rejected_thinking_suppression(agent, api_messages)
@@ -145,7 +145,7 @@ def assemble_api_request(
     # results from session loading or manual message edits are always caught.
     api_messages = agent._sanitize_api_messages(api_messages)
     # Send-path vision eviction (#89296): compression only strips stale screenshots
-    # when prune fires, and the Anthropic adapter's keep-window never sees
+    # when prune fires, and the Vendora adapter's keep-window never sees
     # OpenAI-style tool-result image_url parts. The per-call clone is rewritten in
     # place; persisted history is untouched.
     from agent.context_compressor import evict_stale_outbound_tool_images
@@ -168,7 +168,7 @@ def assemble_api_request(
     shorten_attachment_notes(api_messages)
 
     # Drop thinking-only assistant turns + merge adjacent users, API copy only:
-    # Anthropic-style backends 400 on a trailing `thinking` block; history keeps it.
+    # Vendora-style backends 400 on a trailing `thinking` block; history keeps it.
     # Off the Codex wire (e.g. after a reasoning-only stall fell over to a Chat Completions
     # provider, #67321) the synthetic continuation nudge is Codex-only control text: drop it
     # alongside the opaque replay state.
@@ -185,7 +185,7 @@ def assemble_api_request(
             am["content"] = am["content"].strip()
     _canonicalize_api_tool_calls(api_messages)
 
-    # Strip lone surrogates (U+D800-U+DFFF) that some Ollama-served models emit;
+    # Strip lone surrogates (U+D800-U+DFFF) that some Vendorx-served models emit;
     # they crash json.dumps() inside the OpenAI SDK and trigger the 3-retry cycle.
     _sanitize_messages_surrogates(api_messages)
 
@@ -222,13 +222,13 @@ def assemble_api_request(
     from agent.turn_context import _agent_stale_thinking_on_wire
 
     if _agent_stale_thinking_on_wire(agent):
-        if getattr(agent, "api_mode", "") == "anthropic_messages":
-            from agent.anthropic_thinking_policy import native_anthropic_preserves_prior_thinking
+        if getattr(agent, "api_mode", "") == "vendora_messages":
+            from agent.vendora_thinking_policy import native_vendora_preserves_prior_thinking
 
-            if native_anthropic_preserves_prior_thinking(
+            if native_vendora_preserves_prior_thinking(
                 getattr(agent, "base_url", ""), getattr(agent, "model", "")
             ):
-                approx_tokens = estimate_native_anthropic_messages_tokens_rough(api_messages)
+                approx_tokens = estimate_native_vendora_messages_tokens_rough(api_messages)
             else:
                 approx_tokens = estimate_messages_tokens_rough(api_messages)
         else:

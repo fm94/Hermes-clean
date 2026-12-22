@@ -37,17 +37,17 @@ class TestExpandParentToolsets(unittest.TestCase):
 
 
 def test_retired_platform_bundle_parent_still_grants_its_core_toolsets():
-    """A parent on the retired ``hermes-qqbot`` preset holds the core tools it carried, so a child asking for
+    """A parent on the retired ``hermes-vendorbb`` preset holds the core tools it carried, so a child asking for
     ``terminal``/``web`` gets them; the retired name stays out of every listing."""
     from types import SimpleNamespace
 
     from agent.subagents.toolsets import _resolve_child_toolsets
     from tools.toolsets import get_toolset_names
 
-    parent = SimpleNamespace(enabled_toolsets=["hermes-qqbot"], disabled_toolsets=[])
+    parent = SimpleNamespace(enabled_toolsets=["hermes-vendorbb"], disabled_toolsets=[])
     child, _disabled = _resolve_child_toolsets(parent, ["terminal", "web"], "leaf")
     assert child == ["terminal", "web"]
-    assert "hermes-qqbot" not in get_toolset_names()
+    assert "hermes-vendorbb" not in get_toolset_names()
 
 
 def test_mcp_alias_named_like_a_platform_preset_grants_no_builtin_toolset(monkeypatch):
@@ -69,8 +69,8 @@ def test_mcp_alias_named_like_a_platform_preset_grants_no_builtin_toolset(monkey
 
 
 def test_left_core_platform_bundle_parent_still_grants_its_toolsets(monkeypatch, tmp_path):
-    """A parent on the left-core ``hermes-feishu`` preset holds the core + plugin tools it resolves to, so a child
-    asking for ``terminal``/``web``/``feishu_doc`` gets them; never a toolset the bundle lacks."""
+    """A parent on the left-core ``hermes-vendorbd`` preset holds the core + plugin tools it resolves to, so a child
+    asking for ``terminal``/``web``/``vendorbd_doc`` gets them; never a toolset the bundle lacks."""
     from types import SimpleNamespace
 
     from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
@@ -79,16 +79,16 @@ def test_left_core_platform_bundle_parent_still_grants_its_toolsets(monkeypatch,
 
     registry = registry_module.ToolRegistry()
     monkeypatch.setattr(registry_module, "registry", registry)
-    home = tmp_path / "feishu-profile"
-    for tool, toolset in (("feishu_doc_read", "feishu_doc"), ("feishu_drive_add_comment", "feishu_drive")):
+    home = tmp_path / "vendorbd-profile"
+    for tool, toolset in (("vendorbd_doc_read", "vendorbd_doc"), ("vendorbd_drive_add_comment", "vendorbd_drive")):
         registry.register(tool, toolset, {"name": tool}, lambda: None, scope=hermes_home_key(home))
     token = set_hermes_home_override(home)
     try:
-        parent = SimpleNamespace(enabled_toolsets=["hermes-feishu"], disabled_toolsets=[])
-        child, _disabled = _resolve_child_toolsets(parent, ["terminal", "web", "feishu_doc", "discord_admin"], "leaf")
+        parent = SimpleNamespace(enabled_toolsets=["hermes-vendorbd"], disabled_toolsets=[])
+        child, _disabled = _resolve_child_toolsets(parent, ["terminal", "web", "vendorbd_doc", "discord_admin"], "leaf")
     finally:
         reset_hermes_home_override(token)
-    assert child == ["terminal", "web", "feishu_doc"]
+    assert child == ["terminal", "web", "vendorbd_doc"]
 
 
 if __name__ == "__main__":

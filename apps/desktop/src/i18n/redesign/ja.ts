@@ -372,7 +372,7 @@ export const jaRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'ボットがプロアクティブなメッセージを送信するチャンネル（ルーティンの実行結果、リマインダー）。'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'ルーティンの実行結果を配信するデフォルトのチャンネルまたはグループ。'
       }
     }
@@ -795,7 +795,7 @@ export const jaRedesign: RedesignOverlay = {
     action: 'チャットを取り込む',
     search: '読み込み済みのチャットを検索',
     scanError: 'チャットを取得できません',
-    emptyHelp: 'このマシン上の Claude Code と Codex のチャットがここに表示されます。',
+    emptyHelp: 'このマシン上の Vendorb Code と Codex のチャットがここに表示されます。',
     searchHelp: '別のタイトルやフォルダーを検索するか、チャットを追加で読み込んでください。',
     more: 'さらにチャットを読み込む',
     chooseHelp: 'チャットを選び、取り込む前に履歴を確認できます。'

@@ -30,10 +30,10 @@ class _FakeUncompressedAgent(_FakeAgent):
     )
     _clear_context_overflow_warn = AIAgent._clear_context_overflow_warn
 
-    def __init__(self, model="deepseek-v4-flash", context_length=10_000):
+    def __init__(self, model="vendorad-v4-flash", context_length=10_000):
         super().__init__()
         self.model = model
-        self.provider = "deepseek"
+        self.provider = "vendorad"
         self.compression_enabled = False
         self.context_compressor = types.SimpleNamespace(
             protect_first_n=2,

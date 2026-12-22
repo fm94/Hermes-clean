@@ -88,10 +88,10 @@ def test_purge_prefers_recorded_archived_at_over_a_stale_dir_mtime(tmp_path, mon
     flattened = tmp_path / "skills" / ".archive" / "accelerate"
     flattened.mkdir()
     (flattened / "SKILL.md").write_text(
-        "---\nname: huggingface-accelerate\ndescription: x\n---\n# body\n", encoding="utf-8")
+        "---\nname: vendorm-accelerate\ndescription: x\n---\n# body\n", encoding="utf-8")
     os.utime(flattened, (long_ago, long_ago))
     usage = skill_usage.load_usage()
-    usage["huggingface-accelerate"] = {
+    usage["vendorm-accelerate"] = {
         "state": skill_usage.STATE_ARCHIVED, "archived_at": usage["legacy"]["archived_at"]}
     assert skill_usage.save_usage(usage)
 

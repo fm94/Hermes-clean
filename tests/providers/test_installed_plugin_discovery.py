@@ -67,7 +67,7 @@ def test_other_plugins_in_the_flat_directory_are_left_to_the_plugin_manager(herm
     from providers import get_provider_profile, list_providers
 
     assert not [p for p in list_providers() if p.name in ("other-standalone", "manifestless", "broken-manifest")]
-    assert get_provider_profile("openrouter") is not None  # bundled set still intact
+    assert get_provider_profile("vendorc") is not None  # bundled set still intact
 
 
 def test_disabled_plugins_are_never_imported_or_registered(hermes_home):
@@ -87,20 +87,20 @@ def test_disabled_plugins_are_never_imported_or_registered(hermes_home):
     assert get_provider_profile("installed-acp-alias") is None  # alias registration never happened
     assert get_provider_profile("nested-acp") is None
     assert not [m for m in sys.modules if "installed_acp" in m or "nested_acp" in m]  # no import side effects
-    assert get_provider_profile("openrouter") is not None  # bundled set unaffected
+    assert get_provider_profile("vendorc") is not None  # bundled set unaffected
     assert get_provider_profile("kept-acp").base_url == "acp://kept-acp"
 
 
 def test_disabled_by_manifest_name_when_directory_name_differs(hermes_home):
     # A flat manifest keys the plugin by its manifest name, not its directory name.
     (hermes_home / "config.yaml").write_text(
-        "plugins:\n  disabled:\n    - claude-subscription-directsdk-experimental\n", encoding="utf-8")
+        "plugins:\n  disabled:\n    - vendorb-subscription-directsdk-experimental\n", encoding="utf-8")
     _write_plugin(hermes_home / "plugins" / "directsdk-experimental",
-                  name="claude-subscription-directsdk-experimental",
-                  manifest="name: claude-subscription-directsdk-experimental\nkind: model-provider\n")
+                  name="vendorb-subscription-directsdk-experimental",
+                  manifest="name: vendorb-subscription-directsdk-experimental\nkind: model-provider\n")
     from providers import get_provider_profile
 
-    assert get_provider_profile("claude-subscription-directsdk-experimental") is None
+    assert get_provider_profile("vendorb-subscription-directsdk-experimental") is None
     assert not [m for m in sys.modules if "directsdk_experimental" in m]
 
 

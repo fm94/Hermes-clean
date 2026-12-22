@@ -37,17 +37,17 @@ def _saved_model():
     return {f"model.{key}": value for key, value in read_user_config_raw()["model"].items()}
 
 
-def _make_result(*, base_url="https://api.minimax.io/v1", api_mode="chat_completions", provider_changed=True):
+def _make_result(*, base_url="https://api.vendorak.io/v1", api_mode="chat_completions", provider_changed=True):
     return ModelSwitchResult(
         success=True,
-        new_model="MiniMax-M3",
-        target_provider="custom:minimax",
+        new_model="Vendorak-M3",
+        target_provider="custom:vendorak",
         provider_changed=provider_changed,
-        api_key="sk-minimax",
+        api_key="sk-vendorak",
         base_url=base_url,
         api_mode=api_mode,
         warning_message="",
-        provider_label="MiniMax (custom)",
+        provider_label="Vendorak (custom)",
         resolved_via_alias=False,
         capabilities=None,
         model_info=None,
@@ -91,7 +91,7 @@ class _StubCLI:
         raise AssertionError("picker should not open when a model name is given")
 
 
-def _run_switch(monkeypatch, result, cmd="/model MiniMax-M3 --global"):
+def _run_switch(monkeypatch, result, cmd="/model Vendorak-M3 --global"):
     import cli as cli_mod
 
     monkeypatch.setattr(cli_mod, "_cprint", lambda *a, **k: None)
@@ -109,9 +109,9 @@ def test_global_switch_persists_base_url_and_api_mode(monkeypatch):
     write the newly resolved base_url and api_mode, not just default/provider."""
     saved = _run_switch(monkeypatch, _make_result())
 
-    assert saved["model.default"] == "MiniMax-M3"
-    assert saved["model.provider"] == "custom:minimax"
-    assert saved["model.base_url"] == "https://api.minimax.io/v1"
+    assert saved["model.default"] == "Vendorak-M3"
+    assert saved["model.provider"] == "custom:vendorak"
+    assert saved["model.base_url"] == "https://api.vendorak.io/v1"
     assert saved["model.api_mode"] == "chat_completions"
 
 
@@ -128,7 +128,7 @@ def test_session_only_switch_does_not_touch_config(monkeypatch, model_config):
         lambda: (_ for _ in ()).throw(RuntimeError("no picker context in test")),
     )
 
-    cli_mod.HermesCLI._handle_model_switch(_StubCLI(), "/model MiniMax-M3 --session")
+    cli_mod.HermesCLI._handle_model_switch(_StubCLI(), "/model Vendorak-M3 --session")
 
     assert model_config.read_bytes() == original
 
@@ -148,9 +148,9 @@ def _run_apply(monkeypatch, result, persist_global=True):
 
 def test_picker_global_switch_persists_base_url_and_api_mode(monkeypatch):
     saved = _run_apply(monkeypatch, _make_result())
-    assert saved["model.default"] == "MiniMax-M3"
-    assert saved["model.provider"] == "custom:minimax"
-    assert saved["model.base_url"] == "https://api.minimax.io/v1"
+    assert saved["model.default"] == "Vendorak-M3"
+    assert saved["model.provider"] == "custom:vendorak"
+    assert saved["model.base_url"] == "https://api.vendorak.io/v1"
     assert saved["model.api_mode"] == "chat_completions"
 
 

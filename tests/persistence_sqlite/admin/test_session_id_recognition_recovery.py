@@ -43,7 +43,7 @@ NOT_SESSION_IDS = [
     "bg_12345_abcdef", "bg_1234567_abcdef", "bg_123456_abcdeg", "bg_123456_ABCDEF",
     "room_" + "a" * 31, "room_" + "a" * 33, "room_" + "g" * 32,
     "/Users/adam/some/path", "https://example.com", "hello world",
-    '{"json": true}', "claude-opus-5", "assistant",
+    '{"json": true}', "vendorb-opus-5", "assistant",
     "20260101_100500",
     "bg_abcde", "api_123_0123abcd", "api-0123", "run_" + "a" * 31,
     "0b36145a-e5c7-1d2a-9f00-0123456789ab",
@@ -85,7 +85,7 @@ def store(tmp_path):
 
         def add(session_id: str, **kwargs) -> str:
             create_session(holder, session_id, source=kwargs.pop("source", "cli"),
-                           model="claude-opus-5", cwd=str(tmp_path), **kwargs)
+                           model="vendorb-opus-5", cwd=str(tmp_path), **kwargs)
             return session_id
 
         def bulk(count: int) -> None:

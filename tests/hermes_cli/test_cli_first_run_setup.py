@@ -2,13 +2,13 @@
 
 Regression tests for the "keyless first run boots into a broken chat" bug:
 a fresh install with zero providers accepted a message, spun for ~30s, then
-failed with a provider-specific error ("Set OPENROUTER_API_KEY") the user
+failed with a provider-specific error ("Set VENDORC_API_KEY") the user
 never chose, and never offered setup.
 
 Covers:
 - ``_runtime_credentials_ready()`` silent probe semantics
 - ``_offer_first_run_setup()`` routing into the shared provider picker
-- the provider-aware (non-OpenRouter-specific) empty-key error message
+- the provider-aware (non-Vendorc-specific) empty-key error message
 """
 
 import importlib
@@ -47,8 +47,8 @@ def _import_cli():
     for name in list(sys.modules):
         if name == "cli" or name == "run_agent" or name == "tools" or name.startswith("tools."):
             sys.modules.pop(name, None)
-    if "firecrawl" not in sys.modules:
-        sys.modules["firecrawl"] = types.SimpleNamespace(Firecrawl=object)
+    if "vendoraa" not in sys.modules:
+        sys.modules["vendoraa"] = types.SimpleNamespace(Vendoraa=object)
     return importlib.import_module("cli")
 
 
@@ -73,16 +73,16 @@ def test_credentials_ready_false_when_no_provider(monkeypatch):
     assert shell._runtime_credentials_ready() is False
 
 
-def test_credentials_ready_false_on_empty_openrouter_key(monkeypatch):
+def test_credentials_ready_false_on_empty_vendorc_key(monkeypatch):
     """The exact broken-chat state: provider resolves but api_key is empty."""
     cli = _import_cli()
 
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda **kw: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "source": "env/config",
         },
     )
@@ -96,9 +96,9 @@ def test_credentials_ready_true_with_key(monkeypatch):
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda **kw: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "sk-test",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "source": "env/config",
         },
     )
@@ -107,7 +107,7 @@ def test_credentials_ready_true_with_key(monkeypatch):
 
 
 def test_credentials_ready_true_for_keyless_local_endpoint(monkeypatch):
-    """ollama/llama.cpp-style custom endpoints need no key."""
+    """vendorx/llama.cpp-style custom endpoints need no key."""
     cli = _import_cli()
 
     monkeypatch.setattr(
@@ -129,7 +129,7 @@ def test_credentials_ready_true_for_callable_bearer_provider(monkeypatch):
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda **kw: {
-            "provider": "azure-foundry",
+            "provider": "vendorp-foundry",
             "api_key": lambda: "tok",
             "base_url": "https://foundry.example/v1",
             "source": "entra",
@@ -238,7 +238,7 @@ def test_offer_first_run_setup_picker_cancel_is_graceful(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Provider-aware empty-key error (replaces the OpenRouter-specific one)
+# Provider-aware empty-key error (replaces the Vendorc-specific one)
 # ---------------------------------------------------------------------------
 
 
@@ -248,29 +248,29 @@ def test_empty_key_error_names_actual_provider(monkeypatch, capsys):
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda **kw: {
-            "provider": "fireworks",
+            "provider": "vendork",
             "api_key": "",
-            "base_url": "https://api.fireworks.ai/inference/v1/extra",
+            "base_url": "https://api.vendork.ai/inference/v1/extra",
             "source": "env/config",
         },
     )
     shell = _make_shell(cli, monkeypatch)
     # A custom base_url would get the no-key placeholder; force the
-    # openrouter-shaped branch by pointing base_url at openrouter.
+    # vendorc-shaped branch by pointing base_url at vendorc.
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",
         lambda **kw: {
-            "provider": "fireworks",
+            "provider": "vendork",
             "api_key": "",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "source": "env/config",
         },
     )
     capsys.readouterr()
     assert shell._ensure_runtime_credentials() is False
     out = capsys.readouterr().out
-    assert "fireworks" in out
-    assert "OPENROUTER_API_KEY" not in out
+    assert "vendork" in out
+    assert "VENDORC_API_KEY" not in out
     assert "hermes model" in out or "hermes setup" in out
 
 
@@ -333,7 +333,7 @@ def test_benched_credential_prints_cooldown_instead_of_wizard(monkeypatch, capsy
 
 def test_auth_json_only_login_explains_instead_of_wizard(monkeypatch, capsys, tmp_path):
     """auth.json-only shape: logged into Nous but no ``model.provider`` (requested "auto"). The
-    ladder swallows the AuthError and falls through to a keyless OpenRouter fallback; the gate
+    ladder swallows the AuthError and falls through to a keyless Vendorc fallback; the gate
     must still explain the real failure rather than treat the profile as a blank install.
     Control: the resolver's ``no_provider_configured`` still reaches the wizard."""
     import dataclasses

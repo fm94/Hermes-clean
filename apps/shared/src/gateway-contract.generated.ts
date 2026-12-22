@@ -973,7 +973,7 @@ export interface ProviderUsage {
   show_unavailable?: boolean | null
   summary_label?: string | null
 }
-/** One subscription usage window (``agent/account_usage.py::AccountUsageWindow``): e.g. the 5-hour session or the weekly cap, with how much of it is spent and when it rolls over (ISO). ``scope``: ``account`` — exhausting the window exhausts the whole login (Codex session/weekly, so a limited account's resets_at must wait for it); ``model`` — the window caps only one model family (Anthropic Opus/Sonnet weekly) and can never imply the account itself is out of quota. */
+/** One subscription usage window (``agent/account_usage.py::AccountUsageWindow``): e.g. the 5-hour session or the weekly cap, with how much of it is spent and when it rolls over (ISO). ``scope``: ``account`` — exhausting the window exhausts the whole login (Codex session/weekly, so a limited account's resets_at must wait for it); ``model`` — the window caps only one model family (Vendora Opus/Sonnet weekly) and can never imply the account itself is out of quota. */
 export interface ProviderUsageWindow {
   label: string
   used_percent: number
@@ -2241,12 +2241,12 @@ export interface ClientActivityParams {
 export type EmptyResult = Record<string, never>
 /** Client→server method params / server→client request params. Unknown keys are rejected. */
 export type Params = Record<string, never>
-/** ``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``nvidia_platform`` is ``products.nvidia_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS account's first UI language, null when the OS has none. */
+/** ``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``vendorq_platform`` is ``products.vendorq_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS account's first UI language, null when the OS has none. */
 export interface MachineFactsResult {
   machine: MachineInfo
   machine_kind: string
-  has_nvidia_gpu: boolean
-  nvidia_platform?: 'rtx_spark' | 'dgx_spark' | 'discrete' | null
+  has_vendorq_gpu: boolean
+  vendorq_platform?: 'rtx_spark' | 'dgx_spark' | 'discrete' | null
   locale?: string | null
 }
 /** Measured hardware; a key that was not measured is absent. */
@@ -2677,7 +2677,7 @@ export interface SessionForeignListParams {
   offset?: number | null
   limit?: number | null
 }
-export type ForeignSource = 'claude' | 'codex'
+export type ForeignSource = 'vendorb' | 'codex'
 /** ``unreadable`` counts logs on this page that failed to parse. */
 export interface SessionForeignListResult {
   sessions?: ForeignSessionRow[]
@@ -3157,7 +3157,7 @@ export interface PromptSubmitParams {
   confirm_deep_truncate?: boolean | null
   rebind_survivor_row_ids?: number[] | null
 }
-/** Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` / ``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live voice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice Chat, where Hermes still owes the spoken answer. */
+/** Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` / ``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live voice (GPT-Live, Vendore, Vendord Live) already answered the user aloud, ``chained`` for standard Voice Chat, where Hermes still owes the spoken answer. */
 export interface VoiceAside {
   spoken: boolean
   mode?: 'live' | 'chained' | null
@@ -7504,7 +7504,7 @@ export interface RpcMethods {
   'session.events.stats': { params: SessionEventsStatsParams; result: SessionEventsStatsResult }
   /** Import a foreign session into this profile's history (idempotent per origin). */
   'session.foreign.import': { params: SessionForeignIdParams; result: SessionForeignImportResult }
-  /** One page of Claude Code / Codex sessions found on the serving backend. */
+  /** One page of Vendorb Code / Codex sessions found on the serving backend. */
   'session.foreign.list': { params: SessionForeignListParams; result: SessionForeignListResult }
   /** Preview a foreign session's tail before importing it. */
   'session.foreign.preview': { params: SessionForeignIdParams; result: SessionForeignPreviewResult }

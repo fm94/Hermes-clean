@@ -28,7 +28,7 @@ class TestCliTurnRoutePool:
             model="gpt-5.4",
             api_key="sk-test",
             base_url=None,
-            provider="openai-codex",
+            provider="vendorac",
             requested_provider="my-named-provider",
             api_mode="codex_responses",
             acp_command=None,
@@ -64,8 +64,8 @@ class TestGatewayTurnRoutePool:
         runtime_kwargs = {
             "api_key": "***",
             "base_url": None,
-            "provider": "openai-codex",
-            "requested_provider": "openai-codex",
+            "provider": "vendorac",
+            "requested_provider": "vendorac",
             "api_mode": "codex_responses",
             "command": None,
             "args": [],
@@ -76,7 +76,7 @@ class TestGatewayTurnRoutePool:
         route = bound("test message", "gpt-5.4", runtime_kwargs)
 
         assert route["runtime"]["credential_pool"] is fake_pool
-        assert route["runtime"]["requested_provider"] == "openai-codex"
+        assert route["runtime"]["requested_provider"] == "vendorac"
 
 
 # ---------------------------------------------------------------------------
@@ -236,7 +236,7 @@ class TestApiKeyHintRealPool:
                     "version": 1,
                     "providers": {},
                     "credential_pool": {
-                        "openrouter": [
+                        "vendorc": [
                             {
                                 "id": "cred-healthy",
                                 "label": "healthy",
@@ -261,7 +261,7 @@ class TestApiKeyHintRealPool:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         from agent.credential_pool import load_pool
 
-        return load_pool("openrouter")
+        return load_pool("vendorc")
 
     def test_hint_marks_failed_entry_not_current(self, tmp_path, monkeypatch):
         pool = self._seed_pool(tmp_path, monkeypatch)
@@ -312,15 +312,15 @@ class TestFailureAttribution:
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir(parents=True, exist_ok=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        # Keep host Anthropic/Claude credentials out of this fixture. load_pool()
-        # auto-seeds ~/.claude/.credentials.json and env keys when anthropic is
+        # Keep host Vendora/Vendorb credentials out of this fixture. load_pool()
+        # auto-seeds ~/.vendorb/.credentials.json and env keys when vendora is
         # explicitly configured on the machine, which turns a deliberate
         # single-entry pool into a multi-entry pool and invalidates isolation
         # assertions (see test_unmatched_key_does_not_retry_only_pool_entry).
         for env_var in (
-            "ANTHROPIC_API_KEY",
-            "ANTHROPIC_TOKEN",
-            "CLAUDE_CODE_OAUTH_TOKEN",
+            "VENDORA_API_KEY",
+            "VENDORA_TOKEN",
+            "VENDORB_CODE_OAUTH_TOKEN",
         ):
             monkeypatch.delenv(env_var, raising=False)
         monkeypatch.setattr(
@@ -328,12 +328,12 @@ class TestFailureAttribution:
             lambda provider: False,
         )
         (hermes_home / "auth.json").write_text(
-            json.dumps({"version": 1, "credential_pool": {"anthropic": entries}}),
+            json.dumps({"version": 1, "credential_pool": {"vendora": entries}}),
             encoding="utf-8",
         )
         from agent.credential_pool import load_pool
 
-        pool = load_pool("anthropic")
+        pool = load_pool("vendora")
         assert [entry.id for entry in pool.entries()] == [
             entry["id"] for entry in entries
         ], "pool fixture leaked host credentials into the test pool"
@@ -353,7 +353,7 @@ class TestFailureAttribution:
 
     def _agent(self, pool, failing_key, credential_id=None):
         return SimpleNamespace(
-            provider="anthropic",
+            provider="vendora",
             api_key=failing_key,
             _credential_pool=pool,
             _credential_pool_entry_id=credential_id,
@@ -454,7 +454,7 @@ class TestFailureAttribution:
     def test_classified_billing_403_recorded_on_entry(self, tmp_path, monkeypatch):
         """A billing-classified 403 must reach the pool as `billing`, not a bare 403.
 
-        `error_classifier` maps OpenRouter's `key limit exceeded` 403 (and xAI
+        `error_classifier` maps Vendorc's `key limit exceeded` 403 (and vendorf
         spending-limit blocks) to FailoverReason.billing, but the pool only
         ever saw the raw status — so a sole-credential pool gave a spent
         account the 60s transient cooldown and re-failed every minute. The

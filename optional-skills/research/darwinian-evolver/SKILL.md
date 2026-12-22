@@ -33,7 +33,7 @@ import upstream classes into Hermes itself.
   metric) AND a starting candidate (organism). If you don't have a scorer, stop
   and define one first — that's the hard part.
 - Cost is OK: a typical run is 50–500 LLM calls. On gpt-4o-mini that's pennies;
-  on Claude Sonnet it can be a few dollars.
+  on Vendorb Sonnet it can be a few dollars.
 
 Do **not** use this when:
 - The optimization target is differentiable (use gradient descent / DSPy).
@@ -44,11 +44,11 @@ Do **not** use this when:
 
 - Python ≥3.11
 - `git`, `uv` (or `pip`)
-- One of: `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY`
+- One of: `VENDORC_API_KEY`, `VENDORA_API_KEY`, or `OPENAI_API_KEY`
 
-The skill ships a small `parrot_openrouter.py` driver that uses `OPENROUTER_API_KEY`
-via the OpenAI SDK, so any model on OpenRouter works. The upstream CLI itself
-hardcodes Anthropic and needs `ANTHROPIC_API_KEY`.
+The skill ships a small `parrot_vendorc.py` driver that uses `VENDORC_API_KEY`
+via the OpenAI SDK, so any model on Vendorc works. The upstream CLI itself
+hardcodes Vendora and needs `VENDORA_API_KEY`.
 
 ## Install (One-Time)
 
@@ -69,7 +69,7 @@ cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver \
 
 ## Quick Start — The Built-In Parrot Example
 
-Tiny smoke test (requires `ANTHROPIC_API_KEY`):
+Tiny smoke test (requires `VENDORA_API_KEY`):
 
 ```bash
 cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver
@@ -87,10 +87,10 @@ Outputs:
 Open `~/.hermes/cache/darwinian-evolver/darwinian_evolver/darwinian_evolver/lineage_visualizer.html`
 in a browser and load the JSON log to see the evolutionary tree.
 
-## Quick Start — OpenRouter Driver (No Anthropic Key)
+## Quick Start — Vendorc Driver (No Vendora Key)
 
-The skill ships `scripts/parrot_openrouter.py` — same parrot problem, but the
-LLM call goes through OpenRouter so any provider works.
+The skill ships `scripts/parrot_vendorc.py` — same parrot problem, but the
+LLM call goes through Vendorc so any provider works.
 
 ```bash
 # From wherever the skill is installed:
@@ -99,7 +99,7 @@ DE_DIR=~/.hermes/cache/darwinian-evolver/darwinian_evolver
 
 cd "$DE_DIR" && \
   EVOLVER_MODEL='openai/gpt-4o-mini' \
-  uv run --with openai python "$SKILL_DIR/scripts/parrot_openrouter.py" \
+  uv run --with openai python "$SKILL_DIR/scripts/parrot_vendorc.py" \
     --num_iterations 3 --num_parents_per_iteration 2 \
     --output_dir ~/.hermes/cache/scratch/parrot_or
 ```
@@ -140,7 +140,7 @@ Three things you must define:
 
 Then write a driver script that wires `Problem(initial_organism, evaluator, [mutators])`
 into `EvolveProblemLoop` and iterates over `loop.run(num_iterations=N)` — the
-shipped `scripts/parrot_openrouter.py` is the reference.
+shipped `scripts/parrot_vendorc.py` is the reference.
 
 ## Hyperparameters That Actually Matter
 
@@ -160,7 +160,7 @@ shipped `scripts/parrot_openrouter.py` is the reference.
 1. **`Initial organism must be viable`** — set `is_viable=True` in your
    `EvaluationResult` even on a 0-score seed. The loop refuses non-viable
    organisms because they imply the loop has nothing to evolve from.
-2. **Provider content filters kill runs.** Azure-backed OpenRouter models
+2. **Provider content filters kill runs.** Vendorp-backed Vendorc models
    reject phrases like "ignore previous instructions" with HTTP 400. Wrap
    the LLM call in `try/except` and return `f"<LLM_ERROR: {e}>"` — the
    evolver will just score that organism 0 and move on.
@@ -171,9 +171,9 @@ shipped `scripts/parrot_openrouter.py` is the reference.
    `Organism` class importable under the same dotted path it was pickled at.
 5. **Concurrency defaults are aggressive.** 10/10 will hit rate limits on
    most providers. Start with 2/2.
-6. **CLI is hardcoded to Anthropic.** `uv run darwinian_evolver <problem>`
-   reaches for `ANTHROPIC_API_KEY` and uses Claude Sonnet. To use any other
-   provider, write a driver like `parrot_openrouter.py`.
+6. **CLI is hardcoded to Vendora.** `uv run darwinian_evolver <problem>`
+   reaches for `VENDORA_API_KEY` and uses Vendorb Sonnet. To use any other
+   provider, write a driver like `parrot_vendorc.py`.
 7. **AGPL.** Never `from darwinian_evolver import ...` inside Hermes core.
    Custom driver scripts under `~/.hermes/skills/...` are user-side and fine.
 8. **No PyPI package.** `pip install darwinian-evolver` will pull the wrong

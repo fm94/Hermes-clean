@@ -1137,7 +1137,7 @@ class TestMemoryToolToolsetGate:
     to AIAgent.tools unconditionally in agent_init.py — bypassing the
     enabled_toolsets filter. Result: `platform_toolsets: telegram: []`
     still leaked fact_store and other memory tools into the tool surface,
-    causing 10x latency on local models (Qwen3-30B: 1.7s → 42s) and
+    causing 10x latency on local models (Vendorag3-30B: 1.7s → 42s) and
     tool-call loops on small models.
 
     These tests exercise the shared gate used by agent init and ACP refreshes.
@@ -1236,7 +1236,7 @@ class TestNormalizeToolSchema:
     The expected shape is a bare function schema; some providers return an
     entry already in OpenAI tool form ({"type":"function","function":{...}}).
     Wrapping that a second time yields a tool whose `function` has no
-    top-level `name`, which strict providers (DeepSeek) reject with HTTP 400
+    top-level `name`, which strict providers (Vendorad) reject with HTTP 400
     `tools[N].function: missing field name` — disabling the entire toolset.
     """
 

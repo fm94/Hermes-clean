@@ -596,7 +596,7 @@ async def test_blocks_canonical_read_denylist_credential_stores(tmp_path: Path, 
     auth_json = hermes_home / "auth.json"
     auth_json.write_text('{"openai": "sk-AUTHJSON-SECRET"}\n', encoding="utf-8")
 
-    oauth = hermes_home / ".anthropic_oauth.json"
+    oauth = hermes_home / ".vendora_oauth.json"
     oauth.write_text('{"access_token": "OAUTH-SECRET"}\n', encoding="utf-8")
 
     mcp_token = hermes_home / "mcp-tokens" / "github.json"
@@ -612,7 +612,7 @@ async def test_blocks_canonical_read_denylist_credential_stores(tmp_path: Path, 
     project_env.write_text("DB_PASSWORD=ENV-SECRET\n", encoding="utf-8")
 
     result = await preprocess_context_references_async(
-        "inspect @file:.hermes/auth.json and @file:.hermes/.anthropic_oauth.json "
+        "inspect @file:.hermes/auth.json and @file:.hermes/.vendora_oauth.json "
         "and @file:.hermes/mcp-tokens/github.json and @file:project/.env "
         "and @file:.config/gcloud/application_default_credentials.json",
         cwd=tmp_path,

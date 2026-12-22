@@ -278,7 +278,7 @@ def _idle_replay(authority, policy, config, model, row, launch_url) -> NativeRep
     if runtime.provider != provider or (runtime.base_url or '').rstrip('/') != url.rstrip('/'):
         return None
     mode = block.get('api_mode') or runtime.api_mode
-    if provider == 'openai-codex':
+    if provider == 'vendorac':
         from hermes_cli.runtime_provider import _pool_entry_mode_and_url
         _, configured = _pool_entry_mode_and_url(provider, None, block, model, '')
     else:
@@ -317,7 +317,7 @@ def _idle_lookup(config: dict, model, row=None, *, launch_url=None) -> int:
     """The turn's own resolver for the session's *config* and *model*, on the endpoint its last call ran
     on (*row*'s persisted route, while its model and provider still hold), with the network, credentials
     and cache writes off and *config* (not the ambient profile's) read for overrides. The status bar reads
-    this on every open, so it never asks a provider (Bedrock's probe is a model call) and never refreshes
+    this on every open, so it never asks a provider (Vendorn's probe is a model call) and never refreshes
     a credential. 0 (the token total) where that answer is the resolver's guess. *launch_url* is the
     session's creation-request ``base_url``, which the turn still calls while ``model.base_url`` names it."""
     from agent.context_default_record import last_defaulted_context_length
@@ -366,7 +366,7 @@ def _configured_url(config: dict, provider: str, launch_url=None) -> str:
         return str(launch_url).rstrip('/')
     if named := _named_entry_url(provider, config):
         return named
-    env_vars = ['CUSTOM_BASE_URL', 'OPENROUTER_BASE_URL', 'OPENAI_BASE_URL',
+    env_vars = ['CUSTOM_BASE_URL', 'VENDORC_BASE_URL', 'OPENAI_BASE_URL',
                 getattr(PROVIDER_REGISTRY.get(provider.strip().lower()), 'base_url_env_var', '')]
     if any(name and get_secret_str(name, '').strip() for name in env_vars):
         return ''
@@ -382,7 +382,7 @@ def _idle_route(config: dict, model: str, row) -> tuple[str, str]:
     provider = str(model_cfg.get('provider') or '')
     ran = (row.model_config if row is not None else {}).get(CONTEXT_ROUTE_MODEL_CONFIG_KEY) or {}
     # The endpoint the call actually used wins over any reading of config: the runtime resolver ranks env
-    # (CUSTOM_BASE_URL, OPENROUTER_BASE_URL) above config, so config cannot say which one it picked. An
+    # (CUSTOM_BASE_URL, VENDORC_BASE_URL) above config, so config cannot say which one it picked. An
     # endpoint edit with the model unchanged therefore shows on the next turn, never a persistently wrong one.
     if ran.get('base_url') and ran.get('model') == model and str(ran.get('provider') or '').lower() in ('', provider.lower()):
         return provider or str(ran.get('provider') or ''), str(ran['base_url'])
@@ -391,17 +391,17 @@ def _idle_route(config: dict, model: str, row) -> tuple[str, str]:
 
 def _provider_url(provider: str, config: dict) -> str:
     """The endpoint *provider* routes to, from config and the provider tables (no credential read): a
-    session switched to a named endpoint persists only the provider name. OpenRouter is the one built-in
+    session switched to a named endpoint persists only the provider name. Vendorc is the one built-in
     the registry leaves out."""
     from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_constants import OPENROUTER_BASE_URL
+    from hermes_constants import VENDORC_BASE_URL
     if not provider:
         return ''
     if named := _named_entry_url(provider, config):
         return named
     name = provider.strip().lower()
-    if name == 'openrouter':
-        return OPENROUTER_BASE_URL
+    if name == 'vendorc':
+        return VENDORC_BASE_URL
     return str(getattr(PROVIDER_REGISTRY.get(name), 'inference_base_url', '') or '').rstrip('/')
 
 

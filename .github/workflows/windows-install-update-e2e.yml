@@ -116,7 +116,7 @@ jobs:
         uses: ./.github/actions/setup-pm
         with:
           packages: git,ripgrep
-          extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web"]'
+          extras: '["all", "telegram", "vendora", "vendorg", "fal", "modal", "daytona", "parallel-web"]'
           test-environment: 'true'
           prune-python-cache: true
 
@@ -145,7 +145,7 @@ jobs:
           # shared one runner and queued for the gateway-phase lock).
           HERMES_TEST_FILE_TIMEOUT: '2400'
           HERMES_TEST_FILE_RETRIES: '0'
-          OPENROUTER_API_KEY: ''
+          VENDORC_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
 

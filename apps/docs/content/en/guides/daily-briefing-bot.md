@@ -38,7 +38,7 @@ Before starting, make sure you have:
   # or
   hermes gateway           # Run in foreground
   ```
-- **Firecrawl API key** — set `FIRECRAWL_API_KEY` in your environment for web search
+- **Vendoraa API key** — set `VENDORAA_API_KEY` in your environment for web search
 - **Messaging configured** (optional but recommended) — [Telegram](../user-guide/messaging/telegram.md) or Discord set up with a home channel
 
 :::tip[No messaging? No problem]
@@ -65,10 +65,10 @@ Hermes will search the web, read through results, and produce something like:
 ```
 ☀️ Your AI Briefing — March 8, 2026
 
-1. Qwen 3 Released with 235B Parameters
-   Alibaba's latest open-weight model matches GPT-4.5 on several
+1. Vendorag 3 Released with 235B Parameters
+   Vendorap's latest open-weight model matches GPT-4.5 on several
    benchmarks while remaining fully open source.
-   → https://qwenlm.github.io/blog/qwen3/
+   → https://vendoravendoraj.github.io/blog/vendorag3/
 
 2. LangChain Launches Agent Protocol Standard
    A new open standard for agent-to-agent communication gains

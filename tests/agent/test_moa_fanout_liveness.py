@@ -57,13 +57,13 @@ moa:
     closed:
       enabled: true
       reference_models:
-        - provider: openrouter
-          model: anthropic/claude-opus-4.8
-        - provider: openrouter
+        - provider: vendorc
+          model: vendora/vendorb-opus-4.8
+        - provider: vendorc
           model: openai/gpt-5.5
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -72,8 +72,8 @@ moa:
 
 
 _SLOTS = [
-    {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
-    {"provider": "openrouter", "model": "openai/gpt-5.5"},
+    {"provider": "vendorc", "model": "vendora/vendorb-opus-4.8"},
+    {"provider": "vendorc", "model": "openai/gpt-5.5"},
 ]
 
 
@@ -109,7 +109,7 @@ class TestFanoutStampsActivity:
 
         stream_stamps = [t for t in agent.touches if "stream progress" in t]
         assert len(stream_stamps) == 5, agent.touches
-        assert any("anthropic/claude-opus-4.8" in t for t in stream_stamps)
+        assert any("vendora/vendorb-opus-4.8" in t for t in stream_stamps)
         assert any("openai/gpt-5.5" in t for t in stream_stamps)
         # The fan-out really ran on worker threads (the bridge is thread-local).
         assert any(not n.startswith("MainThread") for n in seen_threads)

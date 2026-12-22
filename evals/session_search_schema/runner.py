@@ -2,14 +2,14 @@
 
 For each arm, ``tools/session_search_tool.py`` is extracted from a git ref
 (``git show <ref>:tools/session_search_tool.py``) and imported as its own
-module. A minimal agent loop (OpenRouter, tools API) then runs the shared
+module. A minimal agent loop (Vendorc, tools API) then runs the shared
 task battery against a freshly seeded temp session DB. The ONLY variable
 between arms is that module — schema text, response hints, tool behavior.
 
 Usage:
   python3 evals/session_search_schema/runner.py \
       --base origin/main --cand HEAD \
-      --model qwen/qwen3-coder-30b-a3b-instruct --reps 3
+      --model vendorag/vendorag3-coder-30b-a3b-instruct --reps 3
 
   # limit to one task
   ... --tasks t2_scroll
@@ -46,15 +46,15 @@ ALLOWED_KEYS = {
 
 
 def _load_api_key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    key = os.environ.get("VENDORC_API_KEY", "").strip()
     if key:
         return key
     env_path = Path.home() / ".hermes" / ".env"
     if env_path.exists():
         for line in env_path.read_text().splitlines():
-            if line.startswith("OPENROUTER_API_KEY="):
+            if line.startswith("VENDORC_API_KEY="):
                 return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("OPENROUTER_API_KEY not found (env or ~/.hermes/.env)")
+    raise SystemExit("VENDORC_API_KEY not found (env or ~/.hermes/.env)")
 
 
 def extract_arm(ref: str, workdir: Path, name: str) -> Path:
@@ -203,7 +203,7 @@ def main():
     args = ap.parse_args()
 
     from openai import OpenAI
-    client = OpenAI(base_url="https://openrouter.ai/api/v1",
+    client = OpenAI(base_url="https://vendorc.ai/api/v1",
                     api_key=_load_api_key())
 
     with tempfile.TemporaryDirectory(prefix="ss_abeval_") as td:

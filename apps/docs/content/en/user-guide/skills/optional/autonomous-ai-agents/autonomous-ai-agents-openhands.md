@@ -21,7 +21,7 @@ Delegate coding to OpenHands CLI (model-agnostic, LiteLLM).
 | License | MIT |
 | Platforms | linux, macos |
 | Tags | `Coding-Agent`, `OpenHands`, `Model-Agnostic`, `LiteLLM` |
-| Related skills | [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`opencode`](../../optional/autonomous-ai-agents/autonomous-ai-agents-opencode.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+| Related skills | [`vendorb-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-vendorb-code.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`vendorv`](../../optional/autonomous-ai-agents/autonomous-ai-agents-vendorv.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## Reference: full SKILL.md
 
@@ -31,17 +31,17 @@ The following is the complete skill definition that Hermes loads when this skill
 
 # OpenHands CLI
 
-Delegate coding tasks to the [OpenHands CLI](https://github.com/All-Hands-AI/OpenHands) via the `terminal` tool. OpenHands is model-agnostic: any LiteLLM-supported provider (OpenAI, Anthropic, OpenRouter, DeepSeek, Ollama, vLLM, etc.).
+Delegate coding tasks to the [OpenHands CLI](https://github.com/All-Hands-AI/OpenHands) via the `terminal` tool. OpenHands is model-agnostic: any LiteLLM-supported provider (OpenAI, Vendora, Vendorc, Vendorad, Vendorx, vLLM, etc.).
 
 This skill is the headless-mode wrapper for batch / one-shot delegation. The interactive textual UI is not used from Hermes.
 
 ## When to Use
 
 - User wants a coding task delegated to OpenHands specifically.
-- User wants a coding agent that can run on a non-Anthropic / non-OpenAI provider (DeepSeek, Qwen, Ollama, vLLM, Nous, etc.) — sibling skills `claude-code` and `codex` are tied to one vendor.
+- User wants a coding agent that can run on a non-Vendora / non-OpenAI provider (Vendorad, Vendorag, Vendorx, vLLM, Nous, etc.) — sibling skills `vendorb-code` and `codex` are tied to one vendor.
 - Multi-step file edits + shell commands inside a workspace.
 
-For Claude-native, prefer `claude-code`. For OpenAI-native, prefer `codex`. For Hermes-native subagents, use `delegate_task`.
+For Vendorb-native, prefer `vendorb-code`. For OpenAI-native, prefer `codex`. For Hermes-native subagents, use `delegate_task`.
 
 ## Prerequisites
 
@@ -56,12 +56,12 @@ For Claude-native, prefer `claude-code`. For OpenAI-native, prefer `codex`. For 
 2. Pick a model and set env vars for `--override-with-envs`:
 
    ```
-   export LLM_MODEL=openrouter/openai/gpt-4o-mini       # or any LiteLLM slug
-   export LLM_API_KEY=$OPENROUTER_API_KEY
-   export LLM_BASE_URL=https://openrouter.ai/api/v1     # omit for native OpenAI
+   export LLM_MODEL=vendorc/openai/gpt-4o-mini       # or any LiteLLM slug
+   export LLM_API_KEY=$VENDORC_API_KEY
+   export LLM_BASE_URL=https://vendorc.ai/api/v1     # omit for native OpenAI
    ```
 
-   `LLM_MODEL` uses LiteLLM's full slug. When the provider is OpenRouter the slug is doubly-prefixed: `openrouter/<vendor>/<model>` (e.g. `openrouter/anthropic/claude-sonnet-4.5`). For native Anthropic: `anthropic/claude-sonnet-4-5`. For native OpenAI: `openai/gpt-4o-mini`.
+   `LLM_MODEL` uses LiteLLM's full slug. When the provider is Vendorc the slug is doubly-prefixed: `vendorc/<vendor>/<model>` (e.g. `vendorc/vendora/vendorb-sonnet-4.5`). For native Vendora: `vendora/vendorb-sonnet-4-5`. For native OpenAI: `openai/gpt-4o-mini`.
 
 3. Suppress the startup banner so JSON output isn't preceded by ASCII art:
 
@@ -77,7 +77,7 @@ Always invoke through the `terminal` tool. Always pass `--headless --json --over
 
 ```
 terminal(
-  command="OPENHANDS_SUPPRESS_BANNER=1 LLM_MODEL=openrouter/openai/gpt-4o-mini LLM_API_KEY=$OPENROUTER_API_KEY LLM_BASE_URL=https://openrouter.ai/api/v1 openhands --headless --json --override-with-envs --exit-without-confirmation -t 'Add error handling to all API calls in src/'",
+  command="OPENHANDS_SUPPRESS_BANNER=1 LLM_MODEL=vendorc/openai/gpt-4o-mini LLM_API_KEY=$VENDORC_API_KEY LLM_BASE_URL=https://vendorc.ai/api/v1 openhands --headless --json --override-with-envs --exit-without-confirmation -t 'Add error handling to all API calls in src/'",
   workdir="/path/to/project",
   timeout=600
 )
@@ -137,10 +137,10 @@ The cli prints all stderr from LiteLLM/Authlib first — see Pitfalls. Parse onl
 
 ## Pitfalls
 
-- **LiteLLM warnings on every invocation.** The CLI prints `bedrock-runtime` and `sagemaker-runtime` warnings to stderr because `botocore` isn't installed. Plus an Authlib deprecation. These are noise, not failures. Pipe stderr to `/dev/null` or filter it out before showing the user.
+- **LiteLLM warnings on every invocation.** The CLI prints `vendorn-runtime` and `sagemaker-runtime` warnings to stderr because `botocore` isn't installed. Plus an Authlib deprecation. These are noise, not failures. Pipe stderr to `/dev/null` or filter it out before showing the user.
 - **Banner spam.** Without `OPENHANDS_SUPPRESS_BANNER=1`, every run starts with a multi-line `+--+` ASCII box advertising the SDK. Always export it.
 - **`--override-with-envs` is mandatory for automation.** Without it, OpenHands ignores `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` and falls back to `~/.openhands/settings.json`. On a fresh install this file doesn't exist and the CLI hangs waiting for first-run setup.
-- **Model slug is LiteLLM's, not the provider's.** `openrouter/openai/gpt-4o-mini` works; `openai/gpt-4o-mini` while pointed at OpenRouter does not. `anthropic/claude-sonnet-4-5` (hyphen) is native Anthropic; `openrouter/anthropic/claude-sonnet-4.5` (dot) is via OpenRouter. Get it wrong → cryptic LiteLLM 400.
+- **Model slug is LiteLLM's, not the provider's.** `vendorc/openai/gpt-4o-mini` works; `openai/gpt-4o-mini` while pointed at Vendorc does not. `vendora/vendorb-sonnet-4-5` (hyphen) is native Vendora; `vendorc/vendora/vendorb-sonnet-4.5` (dot) is via Vendorc. Get it wrong → cryptic LiteLLM 400.
 - **`pip install openhands-ai` is the wrong package.** That's the legacy V0 SDK. The new CLI is `uv tool install openhands --python 3.12`. There is no maintained conda package.
 - **Resume ID format is fiddly.** The CLI ends with `Conversation ID: f46573d9cfdb45e492ca189bde40019b` (no dashes) and then a `Hint: openhands --resume f46573d9-cfdb-45e4-92ca-189bde40019b` (with dashes). Use the dashed form.
 - **Headless ignores `--llm-approve`.** If you pass it, you get an argparse error. Headless mode hardcodes always-approve.
@@ -152,7 +152,7 @@ The cli prints all stderr from LiteLLM/Authlib first — see Pitfalls. Parse onl
 
 ```
 terminal(
-  command="OPENHANDS_SUPPRESS_BANNER=1 LLM_MODEL=openrouter/openai/gpt-4o-mini LLM_API_KEY=$OPENROUTER_API_KEY LLM_BASE_URL=https://openrouter.ai/api/v1 openhands --headless --json --override-with-envs --exit-without-confirmation -t 'Print the string OPENHANDS_OK to stdout via the terminal tool.'",
+  command="OPENHANDS_SUPPRESS_BANNER=1 LLM_MODEL=vendorc/openai/gpt-4o-mini LLM_API_KEY=$VENDORC_API_KEY LLM_BASE_URL=https://vendorc.ai/api/v1 openhands --headless --json --override-with-envs --exit-without-confirmation -t 'Print the string OPENHANDS_OK to stdout via the terminal tool.'",
   workdir="~/.hermes/cache/scratch",
   timeout=120
 )
@@ -164,4 +164,4 @@ If the JSONL stream ends with a `FinishAction` whose `action.message` mentions `
 
 - [OpenHands GitHub](https://github.com/All-Hands-AI/OpenHands)
 - [OpenHands CLI command reference](https://docs.openhands.dev/openhands/usage/cli/command-reference)
-- Sibling skills: `claude-code` (Anthropic-only), `codex` (OpenAI-only), `opencode` (multi-provider via OpenCode), `hermes-agent` (Hermes subagents via `delegate_task`).
+- Sibling skills: `vendorb-code` (Vendora-only), `codex` (OpenAI-only), `vendorv` (multi-provider via Vendorv), `hermes-agent` (Hermes subagents via `delegate_task`).

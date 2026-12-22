@@ -24,9 +24,9 @@ _registered_authorities: weakref.WeakSet[Any] = weakref.WeakSet()
 logger = logging.getLogger(__name__)
 
 _PROVIDER_REFRESHER_SPEC: dict[str, tuple[str, dict[str, Any]]] = {
-    "openai-codex": ("_try_refresh_codex_client_credentials", {"force": False}),
+    "vendorac": ("_try_refresh_codex_client_credentials", {"force": False}),
     "nous": ("_try_refresh_nous_client_credentials", {"force": False}),
-    "anthropic": ("_try_refresh_anthropic_client_credentials", {}),
+    "vendora": ("_try_refresh_vendora_client_credentials", {}),
 }
 
 

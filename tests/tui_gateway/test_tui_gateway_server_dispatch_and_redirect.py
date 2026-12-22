@@ -117,7 +117,7 @@ def test_session_compress_reports_aborted_summary_without_success(monkeypatch):
         _last_compress_aborted=True,
         _last_summary_fallback_used=False,
         _last_summary_error=(
-            "Provider 'opencode-zen' is set in config.yaml but no API key was found."
+            "Provider 'vendorv-zen' is set in config.yaml but no API key was found."
         ),
     )
     agent = types.SimpleNamespace(
@@ -1656,7 +1656,7 @@ def test_session_redirect_rpc_drops_queued_duplicate_of_inflight_user():
     post-turn ``_drain_queued_prompt`` restarts prompt P after Q is handled.
     Unrelated next-turn envelopes stay.
     """
-    original = "deepseek released a new flash model — I changed all settings to flash"
+    original = "vendorad released a new flash model — I changed all settings to flash"
     agent = types.SimpleNamespace(
         _supports_active_turn_redirect=True,
         redirect=lambda text: True,
@@ -1889,7 +1889,7 @@ def test_session_info_includes_session_title(monkeypatch):
         server, "_persistence_for", lambda db: contextlib.nullcontext(persistence if isinstance(db, _FakeDB) else None))
 
     info = server._session_info(
-        types.SimpleNamespace(tools=[], model="test/model", provider="openai-codex"),
+        types.SimpleNamespace(tools=[], model="test/model", provider="vendorac"),
         {"session_key": "session-key", "history": []},
     )
 
@@ -1905,15 +1905,15 @@ def test_session_info_reports_pending_model_switch(monkeypatch):
         "session_key": "",
         "history": [],
         "pending_model_switch": {
-            "raw": "new/model --provider anthropic",
+            "raw": "new/model --provider vendora",
             "display_model": "new/model",
-            "display_provider": "anthropic",
+            "display_provider": "vendora",
         },
     }
 
     info = server._session_info(agent, session)
     assert info["model"] == "new/model"
-    assert info["provider"] == "anthropic"
+    assert info["provider"] == "vendora"
 
     # With nothing queued the live agent model wins, as before.
     session.pop("pending_model_switch")

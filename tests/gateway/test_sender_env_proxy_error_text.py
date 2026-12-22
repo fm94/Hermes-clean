@@ -97,7 +97,7 @@ def test_env_proxy_send_failure_never_carries_the_proxy_secret(monkeypatch, capl
 _SECRET = "http://bob:qzxqzxqzx@127.0.0.1:1"
 _CLEAN = "http://127.0.0.1:2"
 # Each sender's own API hosts: NO_PROXY naming them means the request went direct.
-_TARGET_HOSTS = ("127.0.0.1,localhost,.feishu.cn,.line.me,ntfy.example.com,.qq.com,"
+_TARGET_HOSTS = ("127.0.0.1,localhost,.vendorbd.cn,.line.me,ntfy.example.com,.qq.com,"
                  ".googleapis.com,.botframework.com,.trafficmanager.net,.microsoftonline.com")
 # Variables that disagree: the library may read the secret one whichever Hermes would have picked.
 # A NO_PROXY naming the targets: httpx still parses every proxy variable when the client is built.

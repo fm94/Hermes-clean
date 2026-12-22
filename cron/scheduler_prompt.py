@@ -386,7 +386,7 @@ def _build_job_prompt(
         from agent.skill_commands import append_user_instruction
         parts.append("")
         # Skill blocks are stable per job config; the appended instruction is volatile per-run.
-        # Declare that boundary for the Anthropic cache planner.
+        # Declare that boundary for the Vendora cache planner.
         # The skill blocks (and any skipped-skill notice) above are stable per job config; the appended
         # instruction carries the volatile per-run data (cron hint + prompt + script output + run context).
         # See #81867.

@@ -97,12 +97,12 @@ def test_every_toolset_route_resolves_the_name_in_the_target_profile(client, met
 
 def test_an_unset_stt_provider_reports_what_autodetect_runs_in_that_profile(client, homes, monkeypatch):
     """Unset stt.provider is autodetect: the picker must name what a transcription would actually run
-    for THIS profile, not assume Local Whisper: here nothing can run, and the profile's own Groq key
+    for THIS profile, not assume Local Whisper: here nothing can run, and the profile's own Vendorh key
     never counts (an unset provider never bills a paid API)."""
     _root, work = homes
-    (work / ".env").write_text("GROQ_API_KEY=gsk-work\n", encoding="utf-8")
-    for key in ("GROQ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY", "MISTRAL_API_KEY", "XAI_API_KEY",
-                "ELEVENLABS_API_KEY", "DEEPINFRA_API_KEY", "HERMES_LOCAL_STT_COMMAND"):
+    (work / ".env").write_text("VENDORH_API_KEY=gsk-work\n", encoding="utf-8")
+    for key in ("VENDORH_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY", "VENDORG_API_KEY", "VENDORF_API_KEY",
+                "VENDORZ_API_KEY", "VENDORL_API_KEY", "HERMES_LOCAL_STT_COMMAND"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     from speech.transcription import transcriber
@@ -135,19 +135,19 @@ def test_the_stt_pick_reports_the_keys_it_owns_and_what_it_wrote(client, homes):
     keys = client.get("/api/tools/toolsets/stt/config?profile=work").json()["selection_keys"]
     assert keys == ["stt.provider"]
 
-    answer = client.put("/api/tools/toolsets/stt/provider?profile=work", json={"provider": "Groq"}).json()
-    assert answer["written"] == {"stt.provider": "groq"}
-    assert "provider: groq" in _config(work)
+    answer = client.put("/api/tools/toolsets/stt/provider?profile=work", json={"provider": "Vendorh"}).json()
+    assert answer["written"] == {"stt.provider": "vendorh"}
+    assert "provider: vendorh" in _config(work)
 
 
-def test_stt_rows_tell_an_unentitled_nous_plan_from_signed_out_and_offer_xai_its_key(client, homes, monkeypatch):
-    """Signing in cannot fix a plan without the feature, so the managed row says which; the xAI row
-    carries XAI_API_KEY, the credential the runtime accepts beside its OAuth sign-in."""
+def test_stt_rows_tell_an_unentitled_nous_plan_from_signed_out_and_offer_vendorf_its_key(client, homes, monkeypatch):
+    """Signing in cannot fix a plan without the feature, so the managed row says which; the vendorf row
+    carries VENDORF_API_KEY, the credential the runtime accepts beside its OAuth sign-in."""
     from types import SimpleNamespace
 
     import hermes_cli.nous_subscription as subscription
 
-    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORF_API_KEY", raising=False)
 
     def rows_for(source: str) -> dict:
         account = SimpleNamespace(logged_in=True, source=source, tool_gateway_entitled_for=lambda _category: False)
@@ -158,8 +158,8 @@ def test_stt_rows_tell_an_unentitled_nous_plan_from_signed_out_and_offer_xai_its
     rows = rows_for("account")
     assert rows["Nous Subscription"]["status"] == "needs_auth"
     assert rows["Nous Subscription"]["auth_detail"] == "not_entitled"
-    assert [env["key"] for env in rows["xAI"]["alt_env_vars"]] == ["XAI_API_KEY"]
-    assert rows["xAI"]["env_vars"] == []
+    assert [env["key"] for env in rows["vendorf"]["alt_env_vars"]] == ["VENDORF_API_KEY"]
+    assert rows["vendorf"]["env_vars"] == []
     # A failed lookup (refused token, outage) proves nothing about the plan: sign-in stays.
     assert rows_for("error")["Nous Subscription"]["auth_detail"] == "signed_out"
 

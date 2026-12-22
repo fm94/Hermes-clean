@@ -23,7 +23,7 @@ const render = (value: ErrorCardCopy['title'], provider: string, model = '') =>
   typeof value === 'function' ? value(provider, model) : value
 
 /** Model name for copy: the descriptor's model without its vendor prefix
- *  ("anthropic/claude-sonnet-5" → "claude-sonnet-5"). */
+ *  ("vendora/vendorb-sonnet-5" → "vendorb-sonnet-5"). */
 export function errorModelName(surface?: ErrorSurface | null): string {
   const model = surface?.model?.trim() || ''
 

@@ -1,7 +1,7 @@
 """Regression test for PR #15157: non-dict ``model_extra`` must not crash
 tool-call normalization.
 
-Some OpenAI-compatible providers (observed with NVIDIA NIM + qwen3.5) return a
+Some OpenAI-compatible providers (observed with VENDORQ NIM + vendorag3.5) return a
 **string** for ``model_extra`` on a tool call instead of the dict that pydantic
 ``BaseModel.model_extra`` produces.  The original extraction used a falsy
 fallback::
@@ -46,7 +46,7 @@ def _make_response(*, model_extra, extra_content_missing=True):
         reasoning_details=None,
     )
     choice = SimpleNamespace(message=message, finish_reason="tool_calls")
-    return SimpleNamespace(choices=[choice], usage=None, model="qwen3.5-397b")
+    return SimpleNamespace(choices=[choice], usage=None, model="vendorag3.5-397b")
 
 
 class TestModelExtraTypeGuard:

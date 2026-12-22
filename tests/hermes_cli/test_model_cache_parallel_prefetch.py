@@ -28,12 +28,12 @@ class TestStoreCacheEntry:
         cache_path = tmp_path / "provider_models_cache.json"
         monkeypatch.setattr(mod, "_provider_models_cache_path", lambda: cache_path)
 
-        mod._store_cache_entry("openrouter", mod._cache_entry("fp1", ["m1", "m2"]))
+        mod._store_cache_entry("vendorc", mod._cache_entry("fp1", ["m1", "m2"]))
 
         cache = mod._load_provider_models_cache()
-        assert "openrouter" in cache
-        assert cache["openrouter"]["models"] == ["m1", "m2"]
-        assert cache["openrouter"]["fp"] == "fp1"
+        assert "vendorc" in cache
+        assert cache["vendorc"]["models"] == ["m1", "m2"]
+        assert cache["vendorc"]["fp"] == "fp1"
 
     def test_does_not_clobber_other_entries(self, tmp_path, monkeypatch):
         """Concurrent writes to different providers don't lose entries."""
@@ -75,7 +75,7 @@ class TestStoreCacheEntry:
             assert p in cache, f"{p} was lost in concurrent write"
             assert cache[p]["models"] == [f"model_{p}"]
 
-    @pytest.mark.parametrize("cleared", ["openrouter", None])
+    @pytest.mark.parametrize("cleared", ["vendorc", None])
     def test_clear_is_not_undone_by_a_concurrent_locked_write(self, tmp_path, monkeypatch, cleared):
         """``--refresh`` clears under the same lock: a writer that loaded the cache before the clear
         must not save its snapshot afterwards and bring the cleared row back."""
@@ -95,8 +95,8 @@ class TestStoreCacheEntry:
         thread_lock = ContentionObservedLock()
         monkeypatch.setattr(cache_lock_module, "_thread_lock", thread_lock)
         mod._save_provider_models_cache({
-            "openrouter": mod._cache_entry("fp", ["or/model"]),
-            "anthropic": mod._cache_entry("fp", ["claude"]),
+            "vendorc": mod._cache_entry("fp", ["or/model"]),
+            "vendora": mod._cache_entry("fp", ["vendorb"]),
         })
         loaded = threading.Event()
         release = threading.Event()
@@ -105,7 +105,7 @@ class TestStoreCacheEntry:
             cache = mod._load_provider_models_cache()
             loaded.set()
             release.wait(5)
-            cache["anthropic"] = mod._cache_entry("fp", ["claude-new"])
+            cache["vendora"] = mod._cache_entry("fp", ["vendorb-new"])
             mod._save_provider_models_cache(cache)
 
         writer = threading.Thread(target=write_under_cache_lock, args=(cache_path, slow_write))
@@ -119,7 +119,7 @@ class TestStoreCacheEntry:
         writer.join(5)
         clearer.join(5)
 
-        assert "openrouter" not in mod._load_provider_models_cache()
+        assert "vendorc" not in mod._load_provider_models_cache()
 
 # ---------------------------------------------------------------------------
 # Parallel prefetch (hermes_cli/model_switch.py)
@@ -133,14 +133,14 @@ class TestPrefetchProviderModelsParallel:
         from hermes_cli.model_switch_providers import _prefetch_provider_models_parallel
 
         fresh_cache = {
-            "openrouter": {"fp": "fp", "at": time.time(), "models": ["m1"]},
-            "anthropic": {"fp": "fp", "at": time.time(), "models": ["m2"]},
+            "vendorc": {"fp": "fp", "at": time.time(), "models": ["m1"]},
+            "vendora": {"fp": "fp", "at": time.time(), "models": ["m2"]},
         }
 
         with patch("hermes_cli.models._load_provider_models_cache", return_value=fresh_cache), \
              patch("hermes_cli.models._credential_fingerprint", return_value="fp"), \
              patch("hermes_cli.models.cached_provider_model_ids") as fetch:
-            _prefetch_provider_models_parallel(["openrouter", "anthropic"])
+            _prefetch_provider_models_parallel(["vendorc", "vendora"])
 
         fetch.assert_not_called()
 
@@ -227,12 +227,12 @@ class TestPrefetchProviderModelsParallel:
         from hermes_cli.model_switch_providers import _prefetch_provider_models_parallel
 
         expired = time.time() - models_mod._PROVIDER_MODELS_CACHE_TTL - 60
-        cache = {"openrouter": {"fp": "fp", "at": expired, "models": ["m1"]}}
+        cache = {"vendorc": {"fp": "fp", "at": expired, "models": ["m1"]}}
 
         with patch("hermes_cli.models._load_provider_models_cache", return_value=cache), \
              patch("hermes_cli.models._credential_fingerprint", return_value="fp"), \
              patch("hermes_cli.models.cached_provider_model_ids") as fetch:
-            _prefetch_provider_models_parallel(["openrouter"])
+            _prefetch_provider_models_parallel(["vendorc"])
 
         fetch.assert_not_called()
 
@@ -242,7 +242,7 @@ class TestPrefetchProviderModelsParallel:
         parallel prefetch must fetch it."""
         from hermes_cli.model_switch_providers import _prefetch_provider_models_parallel
 
-        cache = {"openrouter": {"fp": "fp", "at": time.time() - 7200, "models": ["m1"],
+        cache = {"vendorc": {"fp": "fp", "at": time.time() - 7200, "models": ["m1"],
                                 "fallback": True}}
         fetched = []
 
@@ -253,9 +253,9 @@ class TestPrefetchProviderModelsParallel:
         with patch("hermes_cli.models._load_provider_models_cache", return_value=cache), \
              patch("hermes_cli.models._credential_fingerprint", return_value="fp"), \
              patch("hermes_cli.models.cached_provider_model_ids", side_effect=mock_fetch):
-            _prefetch_provider_models_parallel(["openrouter"])
+            _prefetch_provider_models_parallel(["vendorc"])
 
-        assert fetched == ["openrouter"]
+        assert fetched == ["vendorc"]
 
     def test_slow_worker_does_not_drop_rows_persisted_during_its_fetch(self, tmp_path, monkeypatch):
         """A worker whose fetch outlasts another's must not write back its pre-fetch snapshot."""
@@ -269,7 +269,7 @@ class TestPrefetchProviderModelsParallel:
         fast_persisted = threading.Event()
 
         def fake_provider_model_ids(slug, force_refresh=False):
-            if slug != "openrouter":
+            if slug != "vendorc":
                 # The slow provider answers only after the fast one fully persisted.
                 assert fast_persisted.wait(10)
             return [f"{slug}/model"]
@@ -278,15 +278,15 @@ class TestPrefetchProviderModelsParallel:
 
         def store_then_signal(cache_key, entry):
             real_store(cache_key, entry)
-            if cache_key == "openrouter":
+            if cache_key == "vendorc":
                 fast_persisted.set()
 
         monkeypatch.setattr(mod, "provider_model_ids", fake_provider_model_ids)
         # Observe the canonical write: the slow worker's own store must re-read past the fast one's.
         monkeypatch.setattr(mod, "_store_cache_entry", store_then_signal)
-        _prefetch_provider_models_parallel(["openrouter", "anthropic"])
+        _prefetch_provider_models_parallel(["vendorc", "vendora"])
 
-        assert sorted(mod._load_provider_models_cache()) == ["anthropic", "openrouter"]
+        assert sorted(mod._load_provider_models_cache()) == ["vendora", "vendorc"]
 
     def test_failed_live_fetch_leaves_the_stale_row_untouched(self, tmp_path, monkeypatch):
         """A prefetch whose live fetch returns nothing serves the old rows but must not re-stamp
@@ -298,8 +298,8 @@ class TestPrefetchProviderModelsParallel:
         monkeypatch.setattr(mod, "_credential_fingerprint", lambda provider: "fp")
         monkeypatch.setattr(mod, "provider_model_ids", lambda slug, force_refresh=False: [])
         stale_at = time.time() - mod._PROVIDER_MODELS_STALE_SERVE_MAX - 3600
-        mod._save_provider_models_cache({"openrouter": {"fp": "fp", "at": stale_at, "models": ["openrouter/model"]}})
+        mod._save_provider_models_cache({"vendorc": {"fp": "fp", "at": stale_at, "models": ["vendorc/model"]}})
 
-        _prefetch_provider_models_parallel(["openrouter"])
+        _prefetch_provider_models_parallel(["vendorc"])
 
-        assert mod._load_provider_models_cache()["openrouter"]["at"] == stale_at
+        assert mod._load_provider_models_cache()["vendorc"]["at"] == stale_at

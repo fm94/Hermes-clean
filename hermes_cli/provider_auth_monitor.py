@@ -84,7 +84,7 @@ def _store_files_signature(home: Path) -> tuple[object, object]:
         except OSError:
             return None
 
-    return _sig(home / "auth.json"), _sig(home / ".anthropic_oauth.json")
+    return _sig(home / "auth.json"), _sig(home / ".vendora_oauth.json")
 
 
 def register_health_listener(listener: HealthListener) -> Callable[[], None]:
@@ -314,7 +314,7 @@ def _all_provider_fingerprints(home: Path) -> dict[str, str]:
     raw_p, raw_pools = auth_raw.get("providers"), auth_raw.get("credential_pool")
     providers_map: dict[str, object] = raw_p if isinstance(raw_p, dict) else {}
     pools_map: dict[str, object] = raw_pools if isinstance(raw_pools, dict) else {}
-    ant_raw = _read_json_dict(home / ".anthropic_oauth.json")
+    ant_raw = _read_json_dict(home / ".vendora_oauth.json")
     ant_fp = _sha256_json({k: ant_raw.get(k) for k in ("accessToken", "refreshToken", "expiresAt") if k in ant_raw}) if ant_raw else ""
 
     def _mat(obj: object) -> Optional[dict[str, object]]:
@@ -332,7 +332,7 @@ def _all_provider_fingerprints(home: Path) -> dict[str, str]:
             "provider": _mat(providers_map.get(p)),
             "pool": [{k: r.get(k) for k in _MATERIAL_KEYS if k in r} for r in (rows if isinstance(rows, list) else []) if isinstance(r, dict)],
         }) if auth_raw else ""
-        out[p] = f"{base}|{ant_fp}" if p == "anthropic" else base
+        out[p] = f"{base}|{ant_fp}" if p == "vendora" else base
     return out
 
 

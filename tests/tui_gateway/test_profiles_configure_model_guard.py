@@ -72,7 +72,7 @@ def _profile_model(home: Path):
 
 
 def test_guarded_model_answers_confirm_required_and_writes_nothing(home, contributor_guard):
-    result = _configure({"model": GUARDED_MODEL, "provider": "opencode-go"})
+    result = _configure({"model": GUARDED_MODEL, "provider": "vendorv-go"})
 
     assert result.get("confirm_required") is True
     assert GUARD_MESSAGE in (result.get("confirm_message") or "")
@@ -86,7 +86,7 @@ def test_confirmed_resend_writes_the_guarded_model(home, contributor_guard):
     result = _configure(
         {
             "model": GUARDED_MODEL,
-            "provider": "opencode-go",
+            "provider": "vendorv-go",
             "confirm_expensive_model": True,
         }
     )
@@ -108,7 +108,7 @@ def test_other_sections_still_apply_while_model_awaits_confirmation(home, contri
     result = _configure(
         {
             "model": GUARDED_MODEL,
-            "provider": "opencode-go",
+            "provider": "vendorv-go",
             "soul": "# SOUL\nBe kind.",
         }
     )

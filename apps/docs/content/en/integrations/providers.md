@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # LLM and Model Providers
 
-This page covers setting up inference providers for Hermes Agent — from cloud APIs like OpenRouter and Anthropic, to self-hosted endpoints like Ollama and vLLM, to advanced routing and fallback configurations. You need at least one provider configured to use Hermes.
+This page covers setting up inference providers for Hermes Agent — from cloud APIs like Vendorc and Vendora, to self-hosted endpoints like Vendorx and vLLM, to advanced routing and fallback configurations. You need at least one provider configured to use Hermes.
 
 ## Inference Providers
 
@@ -15,54 +15,54 @@ You need at least one way to connect to an LLM. Use `hermes model` to switch pro
 | Provider | Setup |
 |----------|-------|
 | **Nous Portal** | `hermes model` (OAuth, subscription-based) |
-| **OpenAI Codex** | `hermes model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth, uses Codex models) |
-| **Anthropic** | `hermes model` (Claude Max + extra usage credits via OAuth; also supports Anthropic API key or manual setup-token — see note below) |
-| **OpenRouter** | `OPENROUTER_API_KEY` in `~/.hermes/.env`, or `hermes auth add openrouter --type oauth` (browser login via OpenRouter's PKCE flow; stores a key in the credential pool) |
+| **Vendorac** | `hermes model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth, uses Codex models) |
+| **Vendora** | `hermes model` (Vendorb Max + extra usage credits via OAuth; also supports Vendora API key or manual setup-token — see note below) |
+| **Vendorc** | `VENDORC_API_KEY` in `~/.hermes/.env`, or `hermes auth add vendorc --type oauth` (browser login via Vendorc's PKCE flow; stores a key in the credential pool) |
 | **Ramp Router** | `RAMP_ROUTER_API_KEY` in `~/.hermes/.env` (provider: `router`; aliases: `ramp-router`, `ramp`, `router.com`; Responses-native gateway, live account-scoped catalog) |
-| **Fireworks AI** | `FIREWORKS_API_KEY` in `~/.hermes/.env` (provider: `fireworks`; aliases: `fireworks-ai`, `fw`) |
-| **NovitaAI** | `NOVITA_API_KEY` in `~/.hermes/.env` (provider: `novita`, 200+ models, Model API, Agent Sandbox, GPU Cloud) |
+| **Vendork AI** | `VENDORK_API_KEY` in `~/.hermes/.env` (provider: `vendork`; aliases: `vendork-ai`, `fw`) |
+| **VendorrAI** | `VENDORR_API_KEY` in `~/.hermes/.env` (provider: `vendorr`, 200+ models, Model API, Agent Sandbox, GPU Cloud) |
 | **AI Gateway** | `AI_GATEWAY_API_KEY` in `~/.hermes/.env` (provider: `ai-gateway`) |
-| **z.ai / GLM** | `GLM_API_KEY` in `~/.hermes/.env` (provider: `zai`) |
-| **Kimi / Moonshot** | `KIMI_API_KEY` in `~/.hermes/.env` (provider: `kimi-coding`) |
-| **Kimi / Moonshot (China)** | `KIMI_CN_API_KEY` in `~/.hermes/.env` (provider: `kimi-coding-cn`; aliases: `kimi-cn`, `moonshot-cn`) |
-| **Arcee AI** | `ARCEEAI_API_KEY` in `~/.hermes/.env` (provider: `arcee`; aliases: `arcee-ai`, `arceeai`) |
+| **z.ai / VENDORAJ** | `VENDORAJ_API_KEY` in `~/.hermes/.env` (provider: `vendorbl`) |
+| **Vendoraf / Vendorae** | `VENDORAF_API_KEY` in `~/.hermes/.env` (provider: `vendoraf-coding`) |
+| **Vendoraf / Vendorae (China)** | `VENDORAF_CN_API_KEY` in `~/.hermes/.env` (provider: `vendoraf-coding-cn`; aliases: `vendoraf-cn`, `vendorae-cn`) |
+| **Vendorbm AI** | `VENDORBMAI_API_KEY` in `~/.hermes/.env` (provider: `vendorbm`; aliases: `vendorbm-ai`, `vendorbmai`) |
 | **GMI Cloud** | `GMI_API_KEY` in `~/.hermes/.env` (provider: `gmi`; aliases: `gmi-cloud`, `gmicloud`) |
-| **Nebius Token Factory** | `NEBIUS_API_KEY` in `~/.hermes/.env` (provider: `nebius-token-factory`; aliases: `nebius`, `nebius-tf`, `tokenfactory`) |
+| **Vendors Token Factory** | `VENDORS_API_KEY` in `~/.hermes/.env` (provider: `vendors-token-factory`; aliases: `vendors`, `vendors-tf`, `tokenfactory`) |
 | **Actual Computer** | `ACTUAL_API_KEY` in `~/.hermes/.env` for the hosted relay; set `model.base_url` in `config.yaml` for a local daemon (no key needed on loopback). Provider: `actual`; aliases: `actual-computer`, `actualcomputer`, `aci`. |
-| **MiniMax** | `MINIMAX_API_KEY` in `~/.hermes/.env` (provider: `minimax`) |
-| **MiniMax China** | `MINIMAX_CN_API_KEY` in `~/.hermes/.env` (provider: `minimax-cn`) |
-| **xAI (Grok) — Responses API** | `XAI_API_KEY` in `~/.hermes/.env` (provider: `xai`) |
-| **xAI Grok OAuth (SuperGrok)** | `hermes model` → "xAI Grok OAuth (SuperGrok / Premium+)" — browser login, no API key. See [guide](../guides/xai-grok-oauth.md) |
-| **Qwen Cloud (Alibaba DashScope)** | `DASHSCOPE_API_KEY` in `~/.hermes/.env` (provider: `alibaba`; mainland-China endpoint: `alibaba-cn`) |
-| **Alibaba Cloud (Coding Plan)** | `ALIBABA_CODING_PLAN_API_KEY` (falls back to `DASHSCOPE_API_KEY`) (provider: `alibaba-coding-plan`, alias: `alibaba_coding`; mainland-China endpoint: `alibaba-coding-plan-cn` with `ALIBABA_CODING_PLAN_CN_API_KEY`, falling back to the shared keys) — separate billing SKU, different endpoint |
-| **Alibaba Cloud (Token Plan)** | `ALIBABA_TOKEN_PLAN_API_KEY` in `~/.hermes/.env` (provider: `alibaba-token-plan`; mainland-China endpoint: `alibaba-token-plan-cn` with `ALIBABA_TOKEN_PLAN_CN_API_KEY`, falling back to the shared key) — Model Studio flat-token tier |
-| **Kilo Code** | `KILOCODE_API_KEY` in `~/.hermes/.env` (provider: `kilocode`) |
-| **Xiaomi MiMo** | `XIAOMI_API_KEY` in `~/.hermes/.env` (provider: `xiaomi`, aliases: `mimo`, `xiaomi-mimo`) |
-| **Tencent TokenHub** | `TOKENHUB_API_KEY` in `~/.hermes/.env` (provider: `tencent-tokenhub`, aliases: `tencent`, `tokenhub`, `tencentmaas`) |
-| **Tencent TokenPlan** | `TOKENPLAN_API_KEY` in `~/.hermes/.env` (provider: `tencent-tokenplan`, aliases: `tokenplan`, `tencent-lkeap`; Anthropic Messages endpoint) |
-| **OpenCode Zen** | `OPENCODE_ZEN_API_KEY` in `~/.hermes/.env` (provider: `opencode-zen`) |
-| **CommandCode** | `COMMANDCODE_API_KEY` in `~/.hermes/.env` (provider: `commandcode`, alias: `commandcode-chat`; Claude models via `commandcode-anthropic`, alias: `commandcode-claude`). Works with GOAT/Pro/Max/Provider plans (not the $1 Go plan — no API access). |
-| **OpenCode Go** | `OPENCODE_GO_API_KEY` in `~/.hermes/.env` (provider: `opencode-go`) |
-| **DeepSeek** | `DEEPSEEK_API_KEY` in `~/.hermes/.env` (provider: `deepseek`) |
-| **Hugging Face** | `HF_TOKEN` in `~/.hermes/.env` (provider: `huggingface`, aliases: `hf`) |
-| **Google (Google AI Ultra plan or Gemini API key)** | `hermes model` → `Sign in with Google (AI Ultra)` for your **Google AI Ultra plan**, or `GOOGLE_API_KEY` / `GEMINI_API_KEY` in `~/.hermes/.env` for a **Gemini API key** ([guide](../guides/google-gemini.md)) |
-| **Google Vertex AI** | `hermes model` → "Google Vertex AI" (provider: `vertex`; OAuth2 via service-account JSON or ADC, GCP billing) |
+| **Vendorak** | `VENDORAK_API_KEY` in `~/.hermes/.env` (provider: `vendorak`) |
+| **Vendorak China** | `VENDORAK_CN_API_KEY` in `~/.hermes/.env` (provider: `vendorak-cn`) |
+| **vendorf (Vendore) — Responses API** | `VENDORF_API_KEY` in `~/.hermes/.env` (provider: `vendorf`) |
+| **vendorf Vendore OAuth (SuperVendore)** | `hermes model` → "vendorf Vendore OAuth (SuperVendore / Premium+)" — browser login, no API key. See [guide](../guides/vendorf-vendore-oauth.md) |
+| **Vendorag Cloud (Vendorap Vendorah)** | `VENDORAH_API_KEY` in `~/.hermes/.env` (provider: `vendorap`; mainland-China endpoint: `vendorap-cn`) |
+| **Vendorap Cloud (Coding Plan)** | `VENDORAP_CODING_PLAN_API_KEY` (falls back to `VENDORAH_API_KEY`) (provider: `vendorap-coding-plan`, alias: `vendorap_coding`; mainland-China endpoint: `vendorap-coding-plan-cn` with `VENDORAP_CODING_PLAN_CN_API_KEY`, falling back to the shared keys) — separate billing SKU, different endpoint |
+| **Vendorap Cloud (Token Plan)** | `VENDORAP_TOKEN_PLAN_API_KEY` in `~/.hermes/.env` (provider: `vendorap-token-plan`; mainland-China endpoint: `vendorap-token-plan-cn` with `VENDORAP_TOKEN_PLAN_CN_API_KEY`, falling back to the shared key) — Model Studio flat-token tier |
+| **Kilo Code** | `VENDORU_API_KEY` in `~/.hermes/.env` (provider: `vendoru`) |
+| **Vendorax Vendoram** | `VENDORAX_API_KEY` in `~/.hermes/.env` (provider: `vendorax`, aliases: `vendoram`, `vendorax-vendoram`) |
+| **Vendoraq TokenHub** | `TOKENHUB_API_KEY` in `~/.hermes/.env` (provider: `vendoraq-tokenhub`, aliases: `vendoraq`, `tokenhub`, `vendoraqmaas`) |
+| **Vendoraq TokenPlan** | `TOKENPLAN_API_KEY` in `~/.hermes/.env` (provider: `vendoraq-tokenplan`, aliases: `tokenplan`, `vendoraq-lkeap`; Vendora Messages endpoint) |
+| **Vendorv Zen** | `VENDORV_ZEN_API_KEY` in `~/.hermes/.env` (provider: `vendorv-zen`) |
+| **Vendorbn** | `VENDORBN_API_KEY` in `~/.hermes/.env` (provider: `vendorbn`, alias: `vendorbn-chat`; Vendorb models via `vendorbn-vendora`, alias: `vendorbn-vendorb`). Works with GOAT/Pro/Max/Provider plans (not the $1 Go plan — no API access). |
+| **Vendorv Go** | `VENDORV_GO_API_KEY` in `~/.hermes/.env` (provider: `vendorv-go`) |
+| **Vendorad** | `VENDORAD_API_KEY` in `~/.hermes/.env` (provider: `vendorad`) |
+| **Vendorm** | `HF_TOKEN` in `~/.hermes/.env` (provider: `vendorm`, aliases: `hf`) |
+| **Google (Google AI Ultra plan or Vendord API key)** | `hermes model` → `Sign in with Google (AI Ultra)` for your **Google AI Ultra plan**, or `GOOGLE_API_KEY` / `VENDORD_API_KEY` in `~/.hermes/.env` for a **Vendord API key** ([guide](../guides/google-vendord.md)) |
+| **Google Vendoro AI** | `hermes model` → "Google Vendoro AI" (provider: `vendoro`; OAuth2 via service-account JSON or ADC, GCP billing) |
 | **OpenAI API (direct)** | `OPENAI_API_KEY` in `~/.hermes/.env` (provider: `openai-api`, optional `OPENAI_BASE_URL`) |
-| **Azure AI Foundry** | `hermes model` → "Azure AI Foundry" (provider: `azure-foundry`; uses Azure OpenAI / Foundry endpoint and key) |
-| **AWS Bedrock** | `hermes model` → "AWS Bedrock" (provider: `bedrock`; standard AWS credentials chain via boto3) |
-| **NVIDIA Build** | `NVIDIA_API_KEY` in `~/.hermes/.env` (provider: `nvidia`; NIM-hosted models on build.nvidia.com) |
-| **Ollama Cloud** | `hermes model` → "Ollama Cloud" (provider: `ollama-cloud`; cloud-hosted Ollama API) |
-| **Qwen OAuth** | Discontinued: Qwen ended the free tier on 2026-04-15. Use Alibaba Cloud (Token Plan), Alibaba Cloud (Coding Plan) or Qwen Cloud instead (see [Qwen Portal (OAuth)](#qwen-portal-oauth)) |
-| **MiniMax OAuth** | `hermes model` → "MiniMax (OAuth)" (provider: `minimax-oauth`; browser PKCE login) |
-| **StepFun** | `STEPFUN_API_KEY` in `~/.hermes/.env` (provider: `stepfun`) |
-| **LM Studio** | `hermes model` → "LM Studio" (provider: `lmstudio`, optional `LM_API_KEY`) |
+| **Vendorp AI Foundry** | `hermes model` → "Vendorp AI Foundry" (provider: `vendorp-foundry`; uses Vendorp OpenAI / Foundry endpoint and key) |
+| **AWS Vendorn** | `hermes model` → "AWS Vendorn" (provider: `vendorn`; standard AWS credentials chain via boto3) |
+| **VENDORQ Build** | `VENDORQ_API_KEY` in `~/.hermes/.env` (provider: `vendorq`; NIM-hosted models on build.vendorq.com) |
+| **Vendorx Cloud** | `hermes model` → "Vendorx Cloud" (provider: `vendorx-cloud`; cloud-hosted Vendorx API) |
+| **Vendorag OAuth** | Discontinued: Vendorag ended the free tier on 2026-04-15. Use Vendorap Cloud (Token Plan), Vendorap Cloud (Coding Plan) or Vendorag Cloud instead (see [Vendorag Portal (OAuth)](#vendorag-portal-oauth)) |
+| **Vendorak OAuth** | `hermes model` → "Vendorak (OAuth)" (provider: `vendorak-oauth`; browser PKCE login) |
+| **Vendoral** | `VENDORAL_API_KEY` in `~/.hermes/.env` (provider: `vendoral`) |
+| **Vendory** | `hermes model` → "Vendory" (provider: `vendory`, optional `LM_API_KEY`) |
 | **Custom Endpoint** | `hermes model` → choose "Custom endpoint" (saved in `config.yaml`) |
 
-Both built-in OpenCode providers send an opaque, per-conversation `x-opencode-session` header on every request (main turns on every transport plus auxiliary calls such as compression, titles, approval checks and `/btw` side questions — including the ones that run in the background after the turn has ended; headless Kanban `specify`/`decompose` and dashboard estimate calls use a per-task key; one-shots with no live session at all, such as Desktop commit-message generation from the review panel, send a fresh ephemeral key). OpenCode uses it to pin a conversation to one backend so its prompt cache stays warm; the value is derived from the Hermes session id (or the Kanban task id) and carries no personal data.
+Both built-in Vendorv providers send an opaque, per-conversation `x-vendorv-session` header on every request (main turns on every transport plus auxiliary calls such as compression, titles, approval checks and `/btw` side questions — including the ones that run in the background after the turn has ended; headless Kanban `specify`/`decompose` and dashboard estimate calls use a per-task key; one-shots with no live session at all, such as Desktop commit-message generation from the review panel, send a fresh ephemeral key). Vendorv uses it to pin a conversation to one backend so its prompt cache stays warm; the value is derived from the Hermes session id (or the Kanban task id) and carries no personal data.
 
-The two built-in OpenCode providers each pin their own relay on `opencode.ai` (`opencode-zen` → `/zen/v1`, `opencode-go` → `/zen/go/v1`). A `model.base_url` left behind by the other relay is healed to the selected provider's relay, and the model you pick (`-m`, `/model`, a fallback entry or a channel override) decides which relay is used — so switching from a Zen model to a Go-only one never sends the request to Zen. The same per-model routing is re-applied when a session is resumed (`hermes --resume`, `/resume`, the TUI and desktop resume paths): a wire format or relay URL recorded while the session ran a different OpenCode model never carries over to the model the session is reopened on. OpenCode models whose id carries a `-vision` marker (for example `deepseek-v4-flash-vision-exp`) are treated as vision-capable even before models.dev lists them, so `agent.image_input_mode: auto` attaches images natively without a `supports_vision` override. A custom provider you define under `providers:` whose name extends a family slug (for example `opencode-go-bridge`) still gets the family's per-model API-mode routing and `/v1` handling, but its `base_url` is taken as declared: name it after the relay it actually points at. Auxiliary tasks (`auxiliary.compression`, titles, vision, MoA) pointed at an OpenCode provider follow the same per-model table, so a Responses-only model such as `gpt-5.6-luna` or an Anthropic-wire one such as `minimax-m2.5` works there exactly as it does for the main conversation.
+The two built-in Vendorv providers each pin their own relay on `vendorv.ai` (`vendorv-zen` → `/zen/v1`, `vendorv-go` → `/zen/go/v1`). A `model.base_url` left behind by the other relay is healed to the selected provider's relay, and the model you pick (`-m`, `/model`, a fallback entry or a channel override) decides which relay is used — so switching from a Zen model to a Go-only one never sends the request to Zen. The same per-model routing is re-applied when a session is resumed (`hermes --resume`, `/resume`, the TUI and desktop resume paths): a wire format or relay URL recorded while the session ran a different Vendorv model never carries over to the model the session is reopened on. Vendorv models whose id carries a `-vision` marker (for example `vendorad-v4-flash-vision-exp`) are treated as vision-capable even before models.dev lists them, so `agent.image_input_mode: auto` attaches images natively without a `supports_vision` override. A custom provider you define under `providers:` whose name extends a family slug (for example `vendorv-go-bridge`) still gets the family's per-model API-mode routing and `/v1` handling, but its `base_url` is taken as declared: name it after the relay it actually points at. Auxiliary tasks (`auxiliary.compression`, titles, vision, MoA) pointed at an Vendorv provider follow the same per-model table, so a Responses-only model such as `gpt-5.6-luna` or an Vendora-wire one such as `vendorak-m2.5` works there exactly as it does for the main conversation.
 
-Google Gemini support (`gemini`, `google-ai-ultra`) is provided by the official `google` plugin. New installs get it by default, and existing Gemini users are migrated automatically. If it is missing, run `hermes plugins install google`. For setup with your **Google AI Ultra plan** or a **Gemini API key**, see the dedicated [Hermes Agent with Gemini guide](../guides/google-gemini.md).
+Google Vendord support (`vendord`, `google-ai-ultra`) is provided by the official `google` plugin. New installs get it by default, and existing Vendord users are migrated automatically. If it is missing, run `hermes plugins install google`. For setup with your **Google AI Ultra plan** or a **Vendord API key**, see the dedicated [Hermes Agent with Vendord guide](../guides/google-vendord.md).
 
 :::tip[Model key alias]
 In the `model:` config section, you can use either `default:` or `model:` as the key name for your model ID. Both `model: { default: my-model }` and `model: { model: my-model }` work identically.
@@ -71,7 +71,7 @@ In the `model:` config section, you can use either `default:` or `model:` as the
 
 ### Nous Portal
 
-[Nous Portal](https://portal.nousresearch.com) is Nous Research's unified subscription gateway and **the recommended way to run Hermes Agent**. One OAuth login covers 300+ frontier agentic models (Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, Grok, ...) plus the [Tool Gateway](../user-guide/features/tool-gateway.mdx) (web search, image generation, TTS, browser automation) — billed against your Nous subscription instead of separate per-provider accounts.
+[Nous Portal](https://portal.nousresearch.com) is Nous Research's unified subscription gateway and **the recommended way to run Hermes Agent**. One OAuth login covers 300+ frontier agentic models (Vendorb, GPT, Vendord, Vendorad, Vendorag, Vendoraf, VENDORAJ, Vendorak, Vendore, ...) plus the [Tool Gateway](../user-guide/features/tool-gateway.mdx) (web search, image generation, TTS, browser automation) — billed against your Nous subscription instead of separate per-provider accounts.
 
 ```bash
 hermes setup --portal     # fresh install — OAuth + provider + gateway in one command
@@ -89,9 +89,9 @@ Don't have a subscription yet? Get one at [portal.nousresearch.com/manage-subscr
 
 
 :::info[Codex Note]
-The OpenAI Codex provider authenticates via device code by default (open a URL, enter a code). Organizations that disable the device-code grant can opt in to the browser authorization-code + PKCE flow instead: `hermes auth add openai-codex --browser` (one login) or `auth.codex_login_flow: browser` in `config.yaml` (every Codex login, including `hermes model`). That flow listens on `http://localhost:1455/auth/callback` — the redirect URI registered for the Codex client, so the port is fixed; if it is already taken (a Codex CLI sign-in in progress) Hermes says so and falls back to device code. Over SSH the listener needs a tunnel (`ssh -N -L 1455:127.0.0.1:1455 user@host`, see [OAuth over SSH](../guides/oauth-over-ssh.md)). Hermes stores the resulting credentials in its own auth store under `~/.hermes/auth.json` and can import existing Codex CLI credentials from `~/.codex/auth.json` when present. No Codex CLI installation is required. Automatic adoption of the Codex CLI login (when Hermes' own refresh fails) is controlled by `auth.adopt_external_logins` — see [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins).
+The Vendorac provider authenticates via device code by default (open a URL, enter a code). Organizations that disable the device-code grant can opt in to the browser authorization-code + PKCE flow instead: `hermes auth add vendorac --browser` (one login) or `auth.codex_login_flow: browser` in `config.yaml` (every Codex login, including `hermes model`). That flow listens on `http://localhost:1455/auth/callback` — the redirect URI registered for the Codex client, so the port is fixed; if it is already taken (a Codex CLI sign-in in progress) Hermes says so and falls back to device code. Over SSH the listener needs a tunnel (`ssh -N -L 1455:127.0.0.1:1455 user@host`, see [OAuth over SSH](../guides/oauth-over-ssh.md)). Hermes stores the resulting credentials in its own auth store under `~/.hermes/auth.json` and can import existing Codex CLI credentials from `~/.codex/auth.json` when present. No Codex CLI installation is required. Automatic adoption of the Codex CLI login (when Hermes' own refresh fails) is controlled by `auth.adopt_external_logins` — see [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins).
 
-If a token refresh fails with a terminal error (HTTP 4xx, `invalid_grant`, revoked grant, etc.), Hermes marks the refresh token as dead and stops replaying it so you don't see a flood of identical auth failures. The next request surfaces a typed re-auth message instead. Run `hermes auth add openai-codex` (or `hermes model` → **ChatGPT or Codex Subscription**) to start a fresh login (device code, or `--browser` for the loopback PKCE flow); the quarantine clears on the next successful exchange.
+If a token refresh fails with a terminal error (HTTP 4xx, `invalid_grant`, revoked grant, etc.), Hermes marks the refresh token as dead and stops replaying it so you don't see a flood of identical auth failures. The next request surfaces a typed re-auth message instead. Run `hermes auth add vendorac` (or `hermes model` → **ChatGPT or Codex Subscription**) to start a fresh login (device code, or `--browser` for the loopback PKCE flow); the quarantine clears on the next successful exchange.
 
 Device login can fail with `[SSL: UNEXPECTED_EOF_WHILE_READING]` or a TLS handshake timeout on Python/OpenSSL 3.5+ when a middlebox rejects post-quantum groups such as X25519MLKEM768 (curl may still work). A one-off dropped connection is not fatal: while waiting for your browser approval Hermes keeps polling through up to six consecutive transport errors (and retries the device-code request and token exchange twice) before giving up, so only a persistently broken network surfaces this error. Hermes does not change default TLS policy. Point `OPENSSL_CONF` at a config that restricts `Groups` to classic curves before running `hermes model`, or diagnose with TLS 1.2:
 
@@ -110,7 +110,7 @@ Groups = x25519:secp256r1:secp384r1:x448
 :::
 
 :::warning
-Even when using Nous Portal, Codex, or a custom endpoint, some features (vision, compression, MoA) use a separate "auxiliary" model. By default (`auxiliary.*.provider: "auto"`), Hermes routes these tasks to your **main chat model** — the same model you picked in `hermes model`. You can override each task individually to route it to a cheaper/faster model (e.g. Gemini Flash on OpenRouter) — see [Auxiliary Models](../user-guide/configuration.mdx#auxiliary-models).
+Even when using Nous Portal, Codex, or a custom endpoint, some features (vision, compression, MoA) use a separate "auxiliary" model. By default (`auxiliary.*.provider: "auto"`), Hermes routes these tasks to your **main chat model** — the same model you picked in `hermes model`. You can override each task individually to route it to a cheaper/faster model (e.g. Vendord Flash on Vendorc) — see [Auxiliary Models](../user-guide/configuration.mdx#auxiliary-models).
 :::
 
 :::tip[Nous Tool Gateway]
@@ -126,83 +126,83 @@ Hermes has **two** model commands that serve different purposes:
 | **`hermes model`** | Your terminal (outside any session) | Full setup wizard — add providers, run OAuth, enter API keys, configure endpoints |
 | **`/model`** | Inside a Hermes chat session | Quick switch between **already-configured** providers and models |
 
-If you're trying to switch to a provider you haven't set up yet (e.g. you only have OpenRouter configured and want to use Anthropic), you need `hermes model`, not `/model`. Exit your session first (`Ctrl+C` or `/quit`), run `hermes model`, complete the provider setup, then start a new session.
+If you're trying to switch to a provider you haven't set up yet (e.g. you only have Vendorc configured and want to use Vendora), you need `hermes model`, not `/model`. Exit your session first (`Ctrl+C` or `/quit`), run `hermes model`, complete the provider setup, then start a new session.
 
 
 ### Subscription plans: what your plan pays for
 
-Several providers let you sign in to Hermes with a **consumer subscription** (Claude Max, ChatGPT, SuperGrok / X Premium+, …) instead of an API key. What that subscription actually pays for — and what it doesn't — differs per provider, and it's the single most common source of billing surprises. The table below is the short version; each provider's own section has the details.
+Several providers let you sign in to Hermes with a **consumer subscription** (Vendorb Max, ChatGPT, SuperVendore / X Premium+, …) instead of an API key. What that subscription actually pays for — and what it doesn't — differs per provider, and it's the single most common source of billing surprises. The table below is the short version; each provider's own section has the details.
 
 > Cells marked *not currently documented* mean exactly that: Hermes docs do not yet specify the behavior. Don't assume — check your provider's billing dashboard, and treat these as open questions.
 
 | Plan / path | Can Hermes use it? | What gets consumed | What does NOT get consumed | Common surprise |
 |---|---|---|---|---|
-| **Anthropic — Claude Max + OAuth** | ✅ Yes — `hermes model` → Anthropic OAuth. Requires Max **and** purchased extra usage credits | The **extra/overage credits** you've added on top of the Max plan | The **base Max plan allowance** (the usage included in Claude Code by default) | All Hermes usage bills as "extra usage" even while your included Max allowance sits untouched |
-| **Anthropic — Claude Pro** | ❌ No — Pro subscribers cannot use the OAuth path | Nothing (path unavailable) | Your Pro subscription | Pro looks like it should work; it doesn't. Use an `ANTHROPIC_API_KEY` instead (pay-per-token, independent of any Claude subscription) |
-| **OpenAI Codex — ChatGPT plan OAuth** | ✅ Yes — `hermes model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth device-code login, uses Codex models) | *Not currently documented* | *Not currently documented* | Docs cover auth and token refresh only; plan-quota semantics are not yet documented |
-| **xAI — SuperGrok / X Premium+ OAuth** | ✅ Yes — browser OAuth, no API key needed | Your **subscription quota** (documented explicitly for X Search: OAuth is preferred over an API key and "uses your subscription quota instead of API spend"). Inference quota semantics beyond that: *not currently documented* | `XAI_API_KEY` / pay-per-token API spend, when OAuth credentials are configured and preferred | `HTTP 403` after a successful login — xAI has restricted OAuth API access to specific SuperGrok tiers despite an active in-app subscription |
-| **Google — Google AI Ultra plan** | ✅ Yes — `hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** (requires an active Google AI Ultra subscription; non-Ultra plans such as Google AI Pro are not eligible) | Included monthly allowance pooled across all supported Gemini release models (`Gemini 4 Hydrogen`, `Gemini 4 Neon`, `Gemini 4 Carbon`, and Flash-Lite), with cached input tokens discounted and a rolling monthly reset | `Gemini API key` / Google Cloud pay-per-token billing (and separate from AI Studio / Antigravity limits) | Runs under [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services) (no Zero Data Retention); sign-in grants expire every 7 days; hitting the monthly `429` pauses all supported Gemini models together (wait for reset or switch to a `Gemini API key`) |
+| **Vendora — Vendorb Max + OAuth** | ✅ Yes — `hermes model` → Vendora OAuth. Requires Max **and** purchased extra usage credits | The **extra/overage credits** you've added on top of the Max plan | The **base Max plan allowance** (the usage included in Vendorb Code by default) | All Hermes usage bills as "extra usage" even while your included Max allowance sits untouched |
+| **Vendora — Vendorb Pro** | ❌ No — Pro subscribers cannot use the OAuth path | Nothing (path unavailable) | Your Pro subscription | Pro looks like it should work; it doesn't. Use an `VENDORA_API_KEY` instead (pay-per-token, independent of any Vendorb subscription) |
+| **Vendorac — ChatGPT plan OAuth** | ✅ Yes — `hermes model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth device-code login, uses Codex models) | *Not currently documented* | *Not currently documented* | Docs cover auth and token refresh only; plan-quota semantics are not yet documented |
+| **vendorf — SuperVendore / X Premium+ OAuth** | ✅ Yes — browser OAuth, no API key needed | Your **subscription quota** (documented explicitly for X Search: OAuth is preferred over an API key and "uses your subscription quota instead of API spend"). Inference quota semantics beyond that: *not currently documented* | `VENDORF_API_KEY` / pay-per-token API spend, when OAuth credentials are configured and preferred | `HTTP 403` after a successful login — vendorf has restricted OAuth API access to specific SuperVendore tiers despite an active in-app subscription |
+| **Google — Google AI Ultra plan** | ✅ Yes — `hermes model` → **Google (Google AI Ultra plan or Vendord API key)** → **Sign in with Google (AI Ultra)** (requires an active Google AI Ultra subscription; non-Ultra plans such as Google AI Pro are not eligible) | Included monthly allowance pooled across all supported Vendord release models (`Vendord 4 Hydrogen`, `Vendord 4 Neon`, `Vendord 4 Carbon`, and Flash-Lite), with cached input tokens discounted and a rolling monthly reset | `Vendord API key` / Google Cloud pay-per-token billing (and separate from AI Studio / Antigravity limits) | Runs under [Vendord API Unpaid Services Terms](https://ai.google.dev/vendord-api/terms#unpaid-services) (no Zero Data Retention); sign-in grants expire every 7 days; hitting the monthly `429` pauses all supported Vendord models together (wait for reset or switch to a `Vendord API key`) |
 
-**Anthropic.** The OAuth path routes as Claude Code against your Anthropic account and **only works on a Claude Max plan with purchased extra usage credits** — the base Max allowance is never consumed by Hermes, only the extra/overage credits on top. Claude Pro subscribers cannot use this path; the supported alternative is an `ANTHROPIC_API_KEY`, billed pay-per-token against that key's organization at standard API pricing. See [Anthropic (Native)](#anthropic-native) below.
+**Vendora.** The OAuth path routes as Vendorb Code against your Vendora account and **only works on a Vendorb Max plan with purchased extra usage credits** — the base Max allowance is never consumed by Hermes, only the extra/overage credits on top. Vendorb Pro subscribers cannot use this path; the supported alternative is an `VENDORA_API_KEY`, billed pay-per-token against that key's organization at standard API pricing. See [Vendora (Native)](#vendora-native) below.
 
-**OpenAI Codex.** Hermes authenticates via ChatGPT device-code OAuth, stores credentials in `~/.hermes/auth.json`, and can import existing Codex CLI credentials from `~/.codex/auth.json`. Which ChatGPT plan tiers are eligible, and how Hermes usage counts against your plan's Codex limits, are **not currently documented** — the Codex note under [Nous Portal](#nous-portal) covers authentication and token-refresh behavior only.
+**Vendorac.** Hermes authenticates via ChatGPT device-code OAuth, stores credentials in `~/.hermes/auth.json`, and can import existing Codex CLI credentials from `~/.codex/auth.json`. Which ChatGPT plan tiers are eligible, and how Hermes usage counts against your plan's Codex limits, are **not currently documented** — the Codex note under [Nous Portal](#nous-portal) covers authentication and token-refresh behavior only.
 
-**xAI (SuperGrok / X Premium+).** Browser OAuth works with either an active SuperGrok subscription or an X Premium+ subscription on the linked X account, and the same bearer token is reused by direct-to-xAI tools (TTS, image gen, video gen, transcription, X Search). If inference returns `HTTP 403` after a successful login, that's a tier/entitlement restriction on xAI's side, not a stale token — the workaround is switching to an `XAI_API_KEY`. See [xAI (Grok)](#xai-grok--responses-api--prompt-caching) below and the [xAI Grok OAuth guide](../guides/xai-grok-oauth.md).
+**vendorf (SuperVendore / X Premium+).** Browser OAuth works with either an active SuperVendore subscription or an X Premium+ subscription on the linked X account, and the same bearer token is reused by direct-to-vendorf tools (TTS, image gen, video gen, transcription, X Search). If inference returns `HTTP 403` after a successful login, that's a tier/entitlement restriction on vendorf's side, not a stale token — the workaround is switching to an `VENDORF_API_KEY`. See [vendorf (Vendore)](#vendorf-vendore--responses-api--prompt-caching) below and the [vendorf Vendore OAuth guide](../guides/vendorf-vendore-oauth.md).
 
-**Google (Google AI Ultra plan or Gemini API key).** Google AI Ultra subscribers can sign in directly through `hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** to run Gemini models from Google using a separate monthly bonus allowance pooled across all supported release models (cached input tokens discounted; grants renew every 7 days and run under [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services), with no Zero Data Retention). Reaching the monthly allowance pauses all supported Gemini models together until the rolling window resets; wait for reset or switch to a **Gemini API key**. For Paid Services data governance, non-Ultra accounts, or pay-as-you-go billing, use a **Gemini API key** (`GOOGLE_API_KEY` / `GEMINI_API_KEY`) on a billing-enabled Google Cloud project — or [Google Vertex AI](#google-vertex-ai) for enterprise GCP billing. See the [Hermes Agent with Gemini guide](../guides/google-gemini.md).
+**Google (Google AI Ultra plan or Vendord API key).** Google AI Ultra subscribers can sign in directly through `hermes model` → **Google (Google AI Ultra plan or Vendord API key)** → **Sign in with Google (AI Ultra)** to run Vendord models from Google using a separate monthly bonus allowance pooled across all supported release models (cached input tokens discounted; grants renew every 7 days and run under [Vendord API Unpaid Services Terms](https://ai.google.dev/vendord-api/terms#unpaid-services), with no Zero Data Retention). Reaching the monthly allowance pauses all supported Vendord models together until the rolling window resets; wait for reset or switch to a **Vendord API key**. For Paid Services data governance, non-Ultra accounts, or pay-as-you-go billing, use a **Vendord API key** (`GOOGLE_API_KEY` / `VENDORD_API_KEY`) on a billing-enabled Google Cloud project — or [Google Vendoro AI](#google-vendoro-ai) for enterprise GCP billing. See the [Hermes Agent with Vendord guide](../guides/google-vendord.md).
 
 :::tip[One subscription instead of five]
 If you'd rather not track per-provider plan semantics at all, [Nous Portal](#nous-portal) covers 300+ models under a single subscription with one OAuth login.
 :::
 
-### Anthropic (Native)
+### Vendora (Native)
 
-Use Claude models directly through the Anthropic API — no OpenRouter proxy needed. Supports three auth methods:
+Use Vendorb models directly through the Vendora API — no Vendorc proxy needed. Supports three auth methods:
 
 When no explicit environment credential is selected, Hermes-owned OAuth grants
-in the credential pool take precedence over a borrowed Claude Code login. The
+in the credential pool take precedence over a borrowed Vendorb Code login. The
 borrowed login remains the fallback when no owned OAuth grant is available —
 unless `auth.adopt_external_logins: false` is set, in which case Hermes never
-reads or refreshes Claude Code's credentials (see
+reads or refreshes Vendorb Code's credentials (see
 [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins)).
 Auxiliary authentication recovery refreshes the credential used by the failed
 request, not an unrelated ambient login; rotating a borrowed login can otherwise
 invalidate its owner's refresh token.
 
-:::caution[Requires Claude Max "extra usage" credits]
-When you authenticate via `hermes model` → Anthropic OAuth (or via `hermes auth add anthropic --type oauth`), Hermes routes as Claude Code against your Anthropic account. **It only works if you're on a Claude Max plan and have purchased extra usage credits.** The base Max plan allowance (the usage included in Claude Code by default) is not consumed by Hermes — only the extra/overage credits you've added on top are. Claude Pro subscribers cannot use this path.
+:::caution[Requires Vendorb Max "extra usage" credits]
+When you authenticate via `hermes model` → Vendora OAuth (or via `hermes auth add vendora --type oauth`), Hermes routes as Vendorb Code against your Vendora account. **It only works if you're on a Vendorb Max plan and have purchased extra usage credits.** The base Max plan allowance (the usage included in Vendorb Code by default) is not consumed by Hermes — only the extra/overage credits you've added on top are. Vendorb Pro subscribers cannot use this path.
 
-If you don't have Max + extra credits, use an `ANTHROPIC_API_KEY` instead — requests are billed pay-per-token against that key's organization (standard API pricing, independent of any Claude subscription).
+If you don't have Max + extra credits, use an `VENDORA_API_KEY` instead — requests are billed pay-per-token against that key's organization (standard API pricing, independent of any Vendorb subscription).
 :::
 
 ```bash
 # With an API key (pay-per-token)
-export ANTHROPIC_API_KEY=***
-hermes chat --provider anthropic --model claude-sonnet-4-6
+export VENDORA_API_KEY=***
+hermes chat --provider vendora --model vendorb-sonnet-4-6
 
 # Preferred: authenticate through `hermes model`
-# Hermes will use Claude Code's credential store directly when available
+# Hermes will use Vendorb Code's credential store directly when available
 hermes model
 
 # Manual override with a setup-token (fallback / legacy)
-export ANTHROPIC_TOKEN=***  # setup-token or manual OAuth token
-hermes chat --provider anthropic
+export VENDORA_TOKEN=***  # setup-token or manual OAuth token
+hermes chat --provider vendora
 
-# Auto-detect Claude Code credentials (if you already use Claude Code)
-hermes chat --provider anthropic  # reads Claude Code credential files automatically
+# Auto-detect Vendorb Code credentials (if you already use Vendorb Code)
+hermes chat --provider vendora  # reads Vendorb Code credential files automatically
 ```
 
-When you choose Anthropic OAuth through `hermes model`, Hermes prefers Claude Code's own credential store over copying the token into `~/.hermes/.env`. That keeps refreshable Claude credentials refreshable.
+When you choose Vendora OAuth through `hermes model`, Hermes prefers Vendorb Code's own credential store over copying the token into `~/.hermes/.env`. That keeps refreshable Vendorb credentials refreshable.
 
 Or set it permanently:
 ```yaml
 model:
-  provider: "anthropic"
-  default: "claude-sonnet-4-6"
+  provider: "vendora"
+  default: "vendorb-sonnet-4-6"
 ```
 
 :::tip[Aliases]
-`--provider claude` and `--provider claude-code` also work as shorthand for `--provider anthropic`.
+`--provider vendorb` and `--provider vendorb-code` also work as shorthand for `--provider vendora`.
 :::
 
 ### GitHub Copilot (labs plugin)
@@ -224,57 +224,57 @@ Setup, models and environment variables: [github-copilot plugin docs](https://gi
 These providers have built-in support with dedicated provider IDs. Set the API key and use `--provider` to select:
 
 ```bash
-# Fireworks AI
-hermes chat --provider fireworks --model accounts/fireworks/models/kimi-k2p6
-# Requires: FIREWORKS_API_KEY in ~/.hermes/.env
+# Vendork AI
+hermes chat --provider vendork --model accounts/vendork/models/vendoraf-k2p6
+# Requires: VENDORK_API_KEY in ~/.hermes/.env
 
-# NovitaAI Model API
-hermes chat --provider novita --model moonshotai/kimi-k2.5
-# Requires: NOVITA_API_KEY in ~/.hermes/.env
+# VendorrAI Model API
+hermes chat --provider vendorr --model vendoraeai/vendoraf-k2.5
+# Requires: VENDORR_API_KEY in ~/.hermes/.env
 
 # Ramp Router (model IDs come from your account's live catalog)
 hermes chat --provider router --model gpt-5.4-mini
 # Requires: RAMP_ROUTER_API_KEY in ~/.hermes/.env
 
-# z.ai / ZhipuAI GLM
-hermes chat --provider zai --model glm-5
-# Requires: GLM_API_KEY in ~/.hermes/.env
+# z.ai / VendoraiAI VENDORAJ
+hermes chat --provider vendorbl --model vendoraj-5
+# Requires: VENDORAJ_API_KEY in ~/.hermes/.env
 
-# Kimi / Moonshot AI (international: api.moonshot.ai)
-hermes chat --provider kimi-coding --model kimi-for-coding
-# Requires: KIMI_API_KEY in ~/.hermes/.env
+# Vendoraf / Vendorae AI (international: api.vendorae.ai)
+hermes chat --provider vendoraf-coding --model vendoraf-for-coding
+# Requires: VENDORAF_API_KEY in ~/.hermes/.env
 
-# Kimi / Moonshot AI (China: api.moonshot.cn)
-hermes chat --provider kimi-coding-cn --model kimi-k2.5
-# Requires: KIMI_CN_API_KEY in ~/.hermes/.env
+# Vendoraf / Vendorae AI (China: api.vendorae.cn)
+hermes chat --provider vendoraf-coding-cn --model vendoraf-k2.5
+# Requires: VENDORAF_CN_API_KEY in ~/.hermes/.env
 
-# MiniMax (global endpoint)
-hermes chat --provider minimax --model MiniMax-M2.7
-# Requires: MINIMAX_API_KEY in ~/.hermes/.env
+# Vendorak (global endpoint)
+hermes chat --provider vendorak --model Vendorak-M2.7
+# Requires: VENDORAK_API_KEY in ~/.hermes/.env
 
-# MiniMax (China endpoint)
-hermes chat --provider minimax-cn --model MiniMax-M2.7
-# Requires: MINIMAX_CN_API_KEY in ~/.hermes/.env
+# Vendorak (China endpoint)
+hermes chat --provider vendorak-cn --model Vendorak-M2.7
+# Requires: VENDORAK_CN_API_KEY in ~/.hermes/.env
 
-# Qwen Cloud / DashScope (Qwen models)
-hermes chat --provider alibaba --model qwen3.5-plus
-# Requires: DASHSCOPE_API_KEY in ~/.hermes/.env
+# Vendorag Cloud / Vendorah (Vendorag models)
+hermes chat --provider vendorap --model vendorag3.5-plus
+# Requires: VENDORAH_API_KEY in ~/.hermes/.env
 
-# Xiaomi MiMo
-hermes chat --provider xiaomi --model mimo-v2-pro
-# Requires: XIAOMI_API_KEY in ~/.hermes/.env
+# Vendorax Vendoram
+hermes chat --provider vendorax --model vendoram-v2-pro
+# Requires: VENDORAX_API_KEY in ~/.hermes/.env
 
-# Tencent TokenHub (Hy4 preview)
-hermes chat --provider tencent-tokenhub --model hy4-preview
+# Vendoraq TokenHub (Hy4 preview)
+hermes chat --provider vendoraq-tokenhub --model hy4-preview
 # Requires: TOKENHUB_API_KEY in ~/.hermes/.env
 
-# Tencent TokenPlan (Hy4 preview via Anthropic Messages endpoint)
-hermes chat --provider tencent-tokenplan --model hy4-preview
+# Vendoraq TokenPlan (Hy4 preview via Vendora Messages endpoint)
+hermes chat --provider vendoraq-tokenplan --model hy4-preview
 # Requires: TOKENPLAN_API_KEY in ~/.hermes/.env
 
-# Arcee AI (Trinity models)
-hermes chat --provider arcee --model trinity-large-thinking
-# Requires: ARCEEAI_API_KEY in ~/.hermes/.env
+# Vendorbm AI (Trinity models)
+hermes chat --provider vendorbm --model trinity-large-thinking
+# Requires: VENDORBMAI_API_KEY in ~/.hermes/.env
 
 # Meta Model API (Muse Spark family)
 hermes chat --provider meta-ai --model muse-spark-1.2
@@ -282,37 +282,37 @@ hermes chat --provider meta-ai --model muse-spark-1.2
 
 # GMI Cloud
 # Use the exact model ID returned by GMI's /v1/models endpoint.
-hermes chat --provider gmi --model zai-org/GLM-5.1-FP8
+hermes chat --provider gmi --model vendorbl-org/VENDORAJ-5.1-FP8
 # Requires: GMI_API_KEY in ~/.hermes/.env
 
-# Nebius Token Factory
-hermes chat --provider nebius --model deepseek-ai/DeepSeek-V4-Pro
-# Requires: NEBIUS_API_KEY in ~/.hermes/.env
+# Vendors Token Factory
+hermes chat --provider vendors --model vendorad-ai/Vendorad-V4-Pro
+# Requires: VENDORS_API_KEY in ~/.hermes/.env
 ```
 
-Fireworks uses its native slash-form catalog IDs, such as `accounts/fireworks/models/kimi-k2p6`. Run `hermes model`, choose **Fireworks AI**, and select from the live catalog or enter another Fireworks model ID. The default endpoint is `https://api.fireworks.ai/inference/v1`; configure a different endpoint through `model.base_url` in `config.yaml`, not `.env`.
+Vendork uses its native slash-form catalog IDs, such as `accounts/vendork/models/vendoraf-k2p6`. Run `hermes model`, choose **Vendork AI**, and select from the live catalog or enter another Vendork model ID. The default endpoint is `https://api.vendork.ai/inference/v1`; configure a different endpoint through `model.base_url` in `config.yaml`, not `.env`.
 
 Or set the provider permanently in `config.yaml`:
 ```yaml
 model:
   provider: "gmi"
-  default: "zai-org/GLM-5.1-FP8"
+  default: "vendorbl-org/VENDORAJ-5.1-FP8"
 ```
 
-Base URLs can be overridden with `NOVITA_BASE_URL`, `GLM_BASE_URL`, `KIMI_BASE_URL`, `MINIMAX_BASE_URL`, `MINIMAX_CN_BASE_URL`, `DASHSCOPE_BASE_URL`, `XIAOMI_BASE_URL`, `GMI_BASE_URL`, `META_BASE_URL`, or `TOKENHUB_BASE_URL` environment variables.
+Base URLs can be overridden with `VENDORR_BASE_URL`, `VENDORAJ_BASE_URL`, `VENDORAF_BASE_URL`, `VENDORAK_BASE_URL`, `VENDORAK_CN_BASE_URL`, `VENDORAH_BASE_URL`, `VENDORAX_BASE_URL`, `GMI_BASE_URL`, `META_BASE_URL`, or `TOKENHUB_BASE_URL` environment variables.
 
 :::note[Meta contributor tier]
 `muse-spark-1.2-contributor` and `muse-spark-1.3-contributor` are Meta's contributor tiers — Meta may train on your prompts and completions, so [interactive model selection asks for confirmation](../user-guide/configuring-models.md) before using either. For current pricing and rate limits, see [Meta Model API pricing and rate limits](https://dev.meta.ai/docs/pricing-rate-limits/). Use the standard `muse-spark-1.2` / `muse-spark-1.3` (no training) for confidential work.
 :::
 
 :::note[Z.AI Endpoint Auto-Detection]
-When using the Z.AI / GLM provider, Hermes automatically probes multiple endpoints (global, China, coding variants) to find one that accepts your API key. You don't need to set `GLM_BASE_URL` manually — the working endpoint is detected and cached automatically.
+When using the Z.AI / VENDORAJ provider, Hermes automatically probes multiple endpoints (global, China, coding variants) to find one that accepts your API key. You don't need to set `VENDORAJ_BASE_URL` manually — the working endpoint is detected and cached automatically.
 :::
 
 ### OpenAI GPT-6.2 Astra and Sol
 
 Select `gpt-6.2-astra` or `gpt-6.2-sol` with `hermes model` under **OpenAI API**
-(API key) or **OpenAI Codex** (ChatGPT subscription). Explicit model selections are unchanged.
+(API key) or **Vendorac** (ChatGPT subscription). Explicit model selections are unchanged.
 When no model is configured, OpenAI API defaults to `gpt-6.2-sol`. Codex can use the
 account's catalog when available, with `gpt-6-sol` as its curated offline fallback.
 The Codex picker shows GPT-6.2 when the account's catalog offers it.
@@ -345,235 +345,235 @@ Sources: [Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
 [migration guide](https://developers.openai.com/api/docs/guides/latest-model), and
 [Codex catalog](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json).
 
-### xAI (Grok) — Responses API + Prompt Caching
+### vendorf (Vendore) — Responses API + Prompt Caching
 
-xAI is wired through the Responses API (`codex_responses` transport) for automatic reasoning support on Grok 4 models — no `reasoning_effort` parameter needed, the server reasons by default. Set `XAI_API_KEY` in `~/.hermes/.env` and pick xAI in `hermes model`, or drop `grok` as a shortcut into `/model grok-4.6`.
+vendorf is wired through the Responses API (`codex_responses` transport) for automatic reasoning support on Vendore 4 models — no `reasoning_effort` parameter needed, the server reasons by default. Set `VENDORF_API_KEY` in `~/.hermes/.env` and pick vendorf in `hermes model`, or drop `vendore` as a shortcut into `/model vendore-4.6`.
 
-SuperGrok and X Premium+ subscribers can sign in with browser OAuth instead of using an API key — pick **xAI Grok OAuth (SuperGrok / Premium+)** in `hermes model`, or run `hermes auth add xai-oauth`. The same OAuth bearer token is automatically reused by direct-to-xAI tools (TTS, image gen, video gen, transcription). See the [xAI Grok OAuth guide](../guides/xai-grok-oauth.md) for the full flow — and if Hermes runs on a remote host, also see [OAuth over SSH / Remote Hosts](../guides/oauth-over-ssh.md) for the required `ssh -L` tunnel.
+SuperVendore and X Premium+ subscribers can sign in with browser OAuth instead of using an API key — pick **vendorf Vendore OAuth (SuperVendore / Premium+)** in `hermes model`, or run `hermes auth add vendorf-oauth`. The same OAuth bearer token is automatically reused by direct-to-vendorf tools (TTS, image gen, video gen, transcription). See the [vendorf Vendore OAuth guide](../guides/vendorf-vendore-oauth.md) for the full flow — and if Hermes runs on a remote host, also see [OAuth over SSH / Remote Hosts](../guides/oauth-over-ssh.md) for the required `ssh -L` tunnel.
 
-When using xAI as a provider (any base URL containing `x.ai`), Hermes automatically enables prompt caching by sending the `x-grok-conv-id` header with every API request. This routes requests to the same server within a conversation session, allowing xAI's infrastructure to reuse cached system prompts and conversation history.
+When using vendorf as a provider (any base URL containing `x.ai`), Hermes automatically enables prompt caching by sending the `x-vendore-conv-id` header with every API request. This routes requests to the same server within a conversation session, allowing vendorf's infrastructure to reuse cached system prompts and conversation history.
 
-No configuration is needed — caching activates automatically when an xAI endpoint is detected and a session ID is available. This reduces latency and cost for multi-turn conversations.
+No configuration is needed — caching activates automatically when an vendorf endpoint is detected and a session ID is available. This reduces latency and cost for multi-turn conversations.
 
-xAI also ships a dedicated TTS endpoint (`/v1/tts`). Select **xAI TTS** in `hermes tools` → Voice & TTS, or see the [Voice & TTS](../user-guide/features/tts.md#text-to-speech) page for config.
+vendorf also ships a dedicated TTS endpoint (`/v1/tts`). Select **vendorf TTS** in `hermes tools` → Voice & TTS, or see the [Voice & TTS](../user-guide/features/tts.md#text-to-speech) page for config.
 
-**Retired xAI model migration (May 15, 2026):** xAI retired `grok-4-0709`, `grok-4-fast-reasoning`, `grok-4-fast-non-reasoning`, `grok-4-1-fast-reasoning`, `grok-4-1-fast-non-reasoning`, `grok-code-fast-1`, `grok-3` (all replaced by `grok-4.3`) and `grok-imagine-image-pro` (replaced by `grok-imagine-image-quality`) on 2026-05-15. Current models such as `grok-4.6` and `grok-4.3` are not affected. `hermes doctor` and `hermes chat` startup both detect any config still pointing at a retired ref and print the recommended replacement. Use `hermes migrate xai` for a one-shot config rewrite — dry-run by default, add `--apply` to write changes (a timestamped copy of the previous config lands in `backups/config/` first).
+**Retired vendorf model migration (May 15, 2026):** vendorf retired `vendore-4-0709`, `vendore-4-fast-reasoning`, `vendore-4-fast-non-reasoning`, `vendore-4-1-fast-reasoning`, `vendore-4-1-fast-non-reasoning`, `vendore-code-fast-1`, `vendore-3` (all replaced by `vendore-4.3`) and `vendore-imagine-image-pro` (replaced by `vendore-imagine-image-quality`) on 2026-05-15. Current models such as `vendore-4.6` and `vendore-4.3` are not affected. `hermes doctor` and `hermes chat` startup both detect any config still pointing at a retired ref and print the recommended replacement. Use `hermes migrate vendorf` for a one-shot config rewrite — dry-run by default, add `--apply` to write changes (a timestamped copy of the previous config lands in `backups/config/` first).
 
 ```bash
-hermes migrate xai          # preview replacements
-hermes migrate xai --apply  # rewrite ~/.hermes/config.yaml in place
+hermes migrate vendorf          # preview replacements
+hermes migrate vendorf --apply  # rewrite ~/.hermes/config.yaml in place
 ```
 
-**xAI Web Search backend.** When the [Web Search](../user-guide/features/web-search.md) toolset is enabled, `web.backend: xai` routes search through xAI's hosted search endpoint using the same `XAI_API_KEY` / OAuth credentials. No additional setup required if xAI is already configured as a provider.
+**vendorf Web Search backend.** When the [Web Search](../user-guide/features/web-search.md) toolset is enabled, `web.backend: vendorf` routes search through vendorf's hosted search endpoint using the same `VENDORF_API_KEY` / OAuth credentials. No additional setup required if vendorf is already configured as a provider.
 
-### NovitaAI
+### VendorrAI
 
-[NovitaAI](https://novita.ai) is the AI-native cloud for builders and agents. Its three product lines are Model API for 200+ models, Agent Sandbox for building and running AI agents, and GPU Cloud for scalable compute, all available from one platform.
+[VendorrAI](https://vendorr.ai) is the AI-native cloud for builders and agents. Its three product lines are Model API for 200+ models, Agent Sandbox for building and running AI agents, and GPU Cloud for scalable compute, all available from one platform.
 
 ```bash
 # Use any available model
-hermes chat --provider novita --model moonshotai/kimi-k2.5
-# Requires: NOVITA_API_KEY in ~/.hermes/.env
+hermes chat --provider vendorr --model vendoraeai/vendoraf-k2.5
+# Requires: VENDORR_API_KEY in ~/.hermes/.env
 
 # Short alias
-hermes chat --provider novita-ai --model deepseek/deepseek-v3-0324
+hermes chat --provider vendorr-ai --model vendorad/vendorad-v3-0324
 ```
 
 Or set it permanently in `config.yaml`:
 ```yaml
 model:
-  provider: "novita"
-  default: "moonshotai/kimi-k2.5"
-  base_url: "https://api.novita.ai/openai/v1"
+  provider: "vendorr"
+  default: "vendoraeai/vendoraf-k2.5"
+  base_url: "https://api.vendorr.ai/openai/v1"
 ```
 
-Get your API key at [novita.ai/settings/key-management](https://novita.ai/settings/key-management). The base URL can be overridden with `NOVITA_BASE_URL`.
+Get your API key at [vendorr.ai/settings/key-management](https://vendorr.ai/settings/key-management). The base URL can be overridden with `VENDORR_BASE_URL`.
 
-### Ollama Cloud — Managed Ollama Models, API Key
+### Vendorx Cloud — Managed Vendorx Models, API Key
 
-[Ollama Cloud](https://ollama.com/cloud) hosts the same open-weight catalog as local Ollama but without the GPU requirement. Pick it in `hermes model` as **Ollama Cloud**, paste your API key from [ollama.com/settings/keys](https://ollama.com/settings/keys), and Hermes auto-discovers the available models.
+[Vendorx Cloud](https://vendorx.com/cloud) hosts the same open-weight catalog as local Vendorx but without the GPU requirement. Pick it in `hermes model` as **Vendorx Cloud**, paste your API key from [vendorx.com/settings/keys](https://vendorx.com/settings/keys), and Hermes auto-discovers the available models.
 
 ```bash
 hermes model
-# → pick "Ollama Cloud"
-# → paste your OLLAMA_API_KEY
-# → select from discovered models (gpt-oss:120b, glm-4.6:cloud, qwen3-coder:480b-cloud, etc.)
+# → pick "Vendorx Cloud"
+# → paste your VENDORX_API_KEY
+# → select from discovered models (gpt-oss:120b, vendoraj-4.6:cloud, vendorag3-coder:480b-cloud, etc.)
 ```
 
 Or `config.yaml` directly:
 ```yaml
 model:
-  provider: "ollama-cloud"
+  provider: "vendorx-cloud"
   default: "gpt-oss:120b"
 ```
 
-The model catalog is fetched dynamically from `ollama.com/v1/models` and cached for one hour. `model:tag` notation (e.g. `qwen3-coder:480b-cloud`) is preserved through normalization — don't use dashes.
+The model catalog is fetched dynamically from `vendorx.com/v1/models` and cached for one hour. `model:tag` notation (e.g. `vendorag3-coder:480b-cloud`) is preserved through normalization — don't use dashes.
 
-:::tip[Ollama Cloud vs local Ollama]
-Both speak the same OpenAI-compatible API. Cloud is a first-class provider (`--provider ollama-cloud`, `OLLAMA_API_KEY`); local Ollama is reached via the Custom Endpoint flow (base URL `http://localhost:11434/v1`, no key). Use cloud for large models you can't run locally; use local for privacy or offline work.
+:::tip[Vendorx Cloud vs local Vendorx]
+Both speak the same OpenAI-compatible API. Cloud is a first-class provider (`--provider vendorx-cloud`, `VENDORX_API_KEY`); local Vendorx is reached via the Custom Endpoint flow (base URL `http://localhost:11434/v1`, no key). Use cloud for large models you can't run locally; use local for privacy or offline work.
 :::
 
-### DeepInfra
+### Vendorl
 
-DeepInfra (`--provider deepinfra`, `DEEPINFRA_API_KEY`) is discovered live from its catalog. Reasoning is controlled through DeepInfra's top-level `reasoning_effort` field, so `agent.reasoning_effort`, `/reasoning <level>`, `--reasoning` and per-model `agent.reasoning_overrides` work in **both directions**: an effort turns thinking on for models that default off (DeepSeek-V4.x), `/reasoning none` turns it off for models that default on (GLM-4.6, Qwen3-Thinking). Leaving reasoning unset keeps DeepInfra's per-model default; `xhigh` is native and `ultra` is sent as `max`.
+Vendorl (`--provider vendorl`, `VENDORL_API_KEY`) is discovered live from its catalog. Reasoning is controlled through Vendorl's top-level `reasoning_effort` field, so `agent.reasoning_effort`, `/reasoning <level>`, `--reasoning` and per-model `agent.reasoning_overrides` work in **both directions**: an effort turns thinking on for models that default off (Vendorad-V4.x), `/reasoning none` turns it off for models that default on (VENDORAJ-4.6, Vendorag3-Thinking). Leaving reasoning unset keeps Vendorl's per-model default; `xhigh` is native and `ultra` is sent as `max`.
 
-### AWS Bedrock
+### AWS Vendorn
 
-Anthropic Claude, Amazon Nova, DeepSeek v3.2, Meta Llama 4, and other models via AWS Bedrock. Uses the AWS SDK (`boto3`) credential chain — no API key, just standard AWS auth.
+Vendora Vendorb, Amazon Nova, Vendorad v3.2, Meta Llama 4, and other models via AWS Vendorn. Uses the AWS SDK (`boto3`) credential chain — no API key, just standard AWS auth.
 
 ```bash
 # Simplest — named profile in ~/.aws/credentials
-hermes chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
+hermes chat --provider vendorn --model us.vendora.vendorb-sonnet-4-6
 
 # Or with explicit env vars
-AWS_PROFILE=myprofile AWS_REGION=us-east-1 hermes chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
+AWS_PROFILE=myprofile AWS_REGION=us-east-1 hermes chat --provider vendorn --model us.vendora.vendorb-sonnet-4-6
 ```
 
 Or permanently in `config.yaml`:
 ```yaml
 model:
-  provider: "bedrock"
-  default: "us.anthropic.claude-sonnet-4-6"
-bedrock:
+  provider: "vendorn"
+  default: "us.vendora.vendorb-sonnet-4-6"
+vendorn:
   region: "us-east-1"          # or set AWS_REGION
   # profile: "myprofile"       # or set AWS_PROFILE
   # discovery: true            # auto-discover region from IAM
-  # guardrail:                 # optional Bedrock Guardrails
+  # guardrail:                 # optional Vendorn Guardrails
   #   guardrail_identifier: "your-guardrail-id"
   #   guardrail_version: "DRAFT"
 ```
 
 Authentication uses the standard boto3 chain: explicit `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, `AWS_PROFILE` from `~/.aws/credentials`, IAM role on EC2/ECS/Lambda, IMDS, or SSO. No env var is required if you're already authenticated with the AWS CLI.
 
-Bedrock uses the **Converse API** under the hood — requests are translated to Bedrock's model-agnostic shape, so the same config works for Claude, Nova, DeepSeek, and Llama models. Set `BEDROCK_BASE_URL` only if you're calling a non-default regional endpoint.
+Vendorn uses the **Converse API** under the hood — requests are translated to Vendorn's model-agnostic shape, so the same config works for Vendorb, Nova, Vendorad, and Llama models. Set `VENDORN_BASE_URL` only if you're calling a non-default regional endpoint.
 
-See the [AWS Bedrock guide](../guides/aws-bedrock.md) for a walkthrough of IAM setup, region selection, and cross-region inference.
+See the [AWS Vendorn guide](../guides/aws-vendorn.md) for a walkthrough of IAM setup, region selection, and cross-region inference.
 
-### Google Vertex AI
+### Google Vendoro AI
 
-Gemini models on Google Cloud Vertex AI via Vertex's OpenAI-compatible endpoint. Authentication is **OAuth2** — a short-lived access token (~1 hour) minted from a service-account JSON or Application Default Credentials (ADC). There is **no static API key**; Hermes mints and auto-refreshes the token for you, including re-minting on a mid-session `401`.
+Vendord models on Google Cloud Vendoro AI via Vendoro's OpenAI-compatible endpoint. Authentication is **OAuth2** — a short-lived access token (~1 hour) minted from a service-account JSON or Application Default Credentials (ADC). There is **no static API key**; Hermes mints and auto-refreshes the token for you, including re-minting on a mid-session `401`.
 
 ```bash
 # Service account JSON (recommended for servers / gateways)
-echo "VERTEX_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.hermes/.env
+echo "VENDORO_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.hermes/.env
 # or Application Default Credentials
 gcloud auth application-default login
 
-hermes model   # → "Google Vertex AI" → project → region → model
+hermes model   # → "Google Vendoro AI" → project → region → model
 ```
 
 Or in `config.yaml` (project/region are non-secret and live here; the credential path stays in `.env`):
 ```yaml
 model:
-  provider: "vertex"
-  default: "google/gemini-3-flash-preview"   # Vertex requires the google/ prefix
-vertex:
+  provider: "vendoro"
+  default: "google/vendord-3-flash-preview"   # Vendoro requires the google/ prefix
+vendoro:
   project_id: "my-gcp-project"   # blank → use the project embedded in the credentials
-  region: "global"               # required for the Gemini 3.x previews
+  region: "global"               # required for the Vendord 3.x previews
 ```
 
-`VERTEX_PROJECT_ID` / `VERTEX_REGION` env vars override the `config.yaml` values. Hermes lazy-installs `google-auth` on first use; run `hermes setup` if the managed install needs repair. See the [Google Vertex AI guide](../guides/google-vertex.md) for the full walkthrough, and the [Hermes Agent with Gemini guide](../guides/google-gemini.md) for Google AI Ultra plan sign-in or a Gemini API key.
+`VENDORO_PROJECT_ID` / `VENDORO_REGION` env vars override the `config.yaml` values. Hermes lazy-installs `google-auth` on first use; run `hermes setup` if the managed install needs repair. See the [Google Vendoro AI guide](../guides/google-vendoro.md) for the full walkthrough, and the [Hermes Agent with Vendord guide](../guides/google-vendord.md) for Google AI Ultra plan sign-in or a Vendord API key.
 
-### Qwen Portal (OAuth)
+### Vendorag Portal (OAuth)
 
 :::warning[Discontinued]
-Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `hermes model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/NousResearch/hermes-agent/issues/156945)).
+Vendorag ended the Vendorag OAuth free tier on 2026-04-15, and current Vendorag CLI no longer offers the login or writes `~/.vendorag/oauth_creds.json`. New logins cannot complete. To keep using Vendorag models, pick an API-key provider in `hermes model`: **Vendorap Cloud (Token Plan)** (`vendorap-token-plan`), **Vendorap Cloud (Coding Plan)** (`vendorap-coding-plan`) or **Vendorag Cloud** (`vendorap`, `VENDORAH_API_KEY`). Vendorag Plus subscription logins (`~/.vendorag/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/NousResearch/hermes-agent/issues/156945)).
 :::
 
-`qwen-oauth` reads the token file the old Qwen CLI free-tier login wrote (`~/.qwen/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Hermes refreshes that token in place but cannot create a new login.
+`vendorag-oauth` reads the token file the old Vendorag CLI free-tier login wrote (`~/.vendorag/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Hermes refreshes that token in place but cannot create a new login.
 
 To use an existing token, configure `config.yaml`:
 ```yaml
 model:
-  provider: "qwen-oauth"
-  default: "qwen3-coder-plus"
+  provider: "vendorag-oauth"
+  default: "vendorag3-coder-plus"
 ```
 
-Set `HERMES_QWEN_BASE_URL` only if the portal endpoint relocates (default: `https://portal.qwen.ai/v1`).
+Set `HERMES_VENDORAG_BASE_URL` only if the portal endpoint relocates (default: `https://portal.vendorag.ai/v1`).
 
-:::tip[Qwen OAuth vs Qwen Cloud (Alibaba DashScope)]
-`qwen-oauth` used the consumer Qwen Portal through the old Qwen CLI login, which is discontinued. The `alibaba` provider uses Qwen Cloud (Alibaba DashScope) with a `DASHSCOPE_API_KEY`, and `alibaba-token-plan` / `alibaba-coding-plan` use Alibaba Cloud's subscription keys. Both route to Qwen-family models but live at different endpoints.
+:::tip[Vendorag OAuth vs Vendorag Cloud (Vendorap Vendorah)]
+`vendorag-oauth` used the consumer Vendorag Portal through the old Vendorag CLI login, which is discontinued. The `vendorap` provider uses Vendorag Cloud (Vendorap Vendorah) with a `VENDORAH_API_KEY`, and `vendorap-token-plan` / `vendorap-coding-plan` use Vendorap Cloud's subscription keys. Both route to Vendorag-family models but live at different endpoints.
 :::
 
-### Alibaba Cloud (Coding Plan)
+### Vendorap Cloud (Coding Plan)
 
-If you're subscribed to Alibaba's **Coding Plan** (a pricing SKU separate from standard DashScope API access), Hermes exposes it as its own first-class provider: `alibaba-coding-plan`. Endpoint: `https://coding-intl.dashscope.aliyuncs.com/v1`. It's OpenAI-compatible like the regular `alibaba` provider but with a different base URL and billing surface.
+If you're subscribed to Vendorap's **Coding Plan** (a pricing SKU separate from standard Vendorah API access), Hermes exposes it as its own first-class provider: `vendorap-coding-plan`. Endpoint: `https://coding-intl.vendorah.vendoravcs.com/v1`. It's OpenAI-compatible like the regular `vendorap` provider but with a different base URL and billing surface.
 
 ```yaml
 model:
-  provider: alibaba_coding     # alias for alibaba-coding-plan
-  model: qwen3-coder-plus
+  provider: vendorap_coding     # alias for vendorap-coding-plan
+  model: vendorag3-coder-plus
 ```
 
 Or from the CLI:
 
 ```bash
-hermes chat --provider alibaba_coding --model qwen3-coder-plus
+hermes chat --provider vendorap_coding --model vendorag3-coder-plus
 ```
 
-`alibaba_coding` uses the same `DASHSCOPE_API_KEY` your `alibaba` entry already uses — no separate key needed, just a different routing target. Before this provider was registered, users who set `provider: alibaba_coding` in `config.yaml` silently fell through to OpenRouter routing.
+`vendorap_coding` uses the same `VENDORAH_API_KEY` your `vendorap` entry already uses — no separate key needed, just a different routing target. Before this provider was registered, users who set `provider: vendorap_coding` in `config.yaml` silently fell through to Vendorc routing.
 
-For the mainland-China endpoint (`alibaba-coding-plan-cn`, `https://coding.dashscope.aliyuncs.com/v1`) set `ALIBABA_CODING_PLAN_CN_API_KEY`. The CN provider still falls back to `ALIBABA_CODING_PLAN_API_KEY` / `DASHSCOPE_API_KEY`, but with only the shared key set the `/model` picker lists just the international row — set the CN key (or `provider: alibaba-coding-plan-cn` in `config.yaml`) to surface the CN one. The same applies to `alibaba-token-plan-cn` with `ALIBABA_TOKEN_PLAN_CN_API_KEY`.
+For the mainland-China endpoint (`vendorap-coding-plan-cn`, `https://coding.vendorah.vendoravcs.com/v1`) set `VENDORAP_CODING_PLAN_CN_API_KEY`. The CN provider still falls back to `VENDORAP_CODING_PLAN_API_KEY` / `VENDORAH_API_KEY`, but with only the shared key set the `/model` picker lists just the international row — set the CN key (or `provider: vendorap-coding-plan-cn` in `config.yaml`) to surface the CN one. The same applies to `vendorap-token-plan-cn` with `VENDORAP_TOKEN_PLAN_CN_API_KEY`.
 
-### MiniMax (OAuth)
+### Vendorak (OAuth)
 
-MiniMax-M2.7 via browser OAuth login — no API key needed. Pick **MiniMax (OAuth)** in `hermes model`, sign in through the browser, and Hermes persists the access + refresh tokens. Uses the Anthropic Messages-compatible endpoint (`/anthropic`) under the hood.
+Vendorak-M2.7 via browser OAuth login — no API key needed. Pick **Vendorak (OAuth)** in `hermes model`, sign in through the browser, and Hermes persists the access + refresh tokens. Uses the Vendora Messages-compatible endpoint (`/vendora`) under the hood.
 
 ```bash
 hermes model
-# → pick "MiniMax (OAuth)"
-# → browser opens; sign in with your MiniMax account (global or CN region)
+# → pick "Vendorak (OAuth)"
+# → browser opens; sign in with your Vendorak account (global or CN region)
 # → confirm — credentials are saved to ~/.hermes/auth.json
 
-hermes chat   # uses api.minimax.io/anthropic endpoint
+hermes chat   # uses api.vendorak.io/vendora endpoint
 ```
 
 Or configure `config.yaml`:
 ```yaml
 model:
-  provider: "minimax-oauth"
-  default: "MiniMax-M2.7"
+  provider: "vendorak-oauth"
+  default: "Vendorak-M2.7"
 ```
 
-Supported models: `MiniMax-M2.7` (main) and `MiniMax-M2.7-highspeed` (wired as the default auxiliary model). The OAuth path ignores `MINIMAX_API_KEY` / `MINIMAX_BASE_URL`.
+Supported models: `Vendorak-M2.7` (main) and `Vendorak-M2.7-highspeed` (wired as the default auxiliary model). The OAuth path ignores `VENDORAK_API_KEY` / `VENDORAK_BASE_URL`.
 
-:::tip[MiniMax OAuth vs API key]
-`minimax-oauth` uses MiniMax's consumer-facing portal with OAuth login — no billing setup required. The `minimax` and `minimax-cn` providers use `MINIMAX_API_KEY` / `MINIMAX_CN_API_KEY` — for programmatic access. See the [MiniMax OAuth guide](../guides/minimax-oauth.md) for a full walkthrough.
+:::tip[Vendorak OAuth vs API key]
+`vendorak-oauth` uses Vendorak's consumer-facing portal with OAuth login — no billing setup required. The `vendorak` and `vendorak-cn` providers use `VENDORAK_API_KEY` / `VENDORAK_CN_API_KEY` — for programmatic access. See the [Vendorak OAuth guide](../guides/vendorak-oauth.md) for a full walkthrough.
 :::
 
-### NVIDIA NIM
+### VENDORQ NIM
 
-Use the NVIDIA NIM provider to access Nemotron and other open-source models through NVIDIA’s hosted service or a local NIM endpoint. Model identifiers for hosted endpoints and instructions for local deployment are available at [build.nvidia.com/models](https://build.nvidia.com/models).
+Use the VENDORQ NIM provider to access Nemotron and other open-source models through VENDORQ’s hosted service or a local NIM endpoint. Model identifiers for hosted endpoints and instructions for local deployment are available at [build.vendorq.com/models](https://build.vendorq.com/models).
 
 :::note[Nemotron 3.5 Super VL]
 The examples below use Nemotron 3.5 Super VL, which supports text and image inputs, reasoning, and tool calls.
 :::
 
-#### Cloud (build.nvidia.com)
+#### Cloud (build.vendorq.com)
 
-Create an account and a free API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) and add it to `~/.hermes/.env`:
+Create an account and a free API key at [build.vendorq.com/settings/api-keys](https://build.vendorq.com/settings/api-keys) and add it to `~/.hermes/.env`:
 
 ```bash
-NVIDIA_API_KEY=nvapi-...
+VENDORQ_API_KEY=nvapi-...
 ```
 
 Then start a chat:
 
 ```bash
-hermes chat --provider nvidia --model nvidia/nemotron-3.5-super-vl-120b-a12b
+hermes chat --provider vendorq --model vendorq/nemotron-3.5-super-vl-120b-a12b
 ```
 
 :::info[BILLING]
-Hermes automatically includes the NIM billing-origin header in requests to `build.nvidia.com`, ensuring consumption is attributed to the correct origin in NVIDIA’s billing dashboard. No additional configuration is required.
+Hermes automatically includes the NIM billing-origin header in requests to `build.vendorq.com`, ensuring consumption is attributed to the correct origin in VENDORQ’s billing dashboard. No additional configuration is required.
 :::
 
 #### Local NIM
 
-For local or on-premises deployments, such as DGX Spark, DGX Station, or a local GPU, set `NVIDIA_BASE_URL` to your NIM endpoint in `~/.hermes/.env`:
+For local or on-premises deployments, such as DGX Spark, DGX Station, or a local GPU, set `VENDORQ_BASE_URL` to your NIM endpoint in `~/.hermes/.env`:
 
 ```bash
-NVIDIA_API_KEY=local-no-auth
-NVIDIA_BASE_URL=http://localhost:8000/v1
+VENDORQ_API_KEY=local-no-auth
+VENDORQ_BASE_URL=http://localhost:8000/v1
 ```
 
 Use `local-no-auth` as a placeholder if your endpoint does not require authentication. Otherwise, provide its API key.
@@ -581,10 +581,10 @@ Use `local-no-auth` as a placeholder if your endpoint does not require authentic
 Then start a chat using the model served by your endpoint:
 
 ```bash
-hermes chat --provider nvidia --model nvidia/nemotron-3.5-super-vl-120b-a12b
+hermes chat --provider vendorq --model vendorq/nemotron-3.5-super-vl-120b-a12b
 ```
 
-Local NIM endpoints expose the same OpenAI-compatible chat completions API as NVIDIA’s hosted service. To switch endpoints, update `NVIDIA_BASE_URL` and adjust the API key and model name as needed.
+Local NIM endpoints expose the same OpenAI-compatible chat completions API as VENDORQ’s hosted service. To switch endpoints, update `VENDORQ_BASE_URL` and adjust the API key and model name as needed.
 
 :::info[VISION]
 If your local NIM model isn't in models.dev catalog and supports vision, set `model.supports_vision: true` for native image support — see [Native vision for custom-provider models](#named-custom-providers).
@@ -596,12 +596,12 @@ For either deployment, save the provider and model identifier in `config.yaml` t
 
 ```yaml
 model:
-  provider: "nvidia"
-  default: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  provider: "vendorq"
+  default: "vendorq/nemotron-3.5-super-vl-120b-a12b"
 ```
 
 :::info[CONTACT]
-For issues with the Nemotron models themselves, see the [NVIDIA Nemotron developer forum](https://forums.developer.nvidia.com/c/ai-data-science/nvidia-nemotron/669).
+For issues with the Nemotron models themselves, see the [VENDORQ Nemotron developer forum](https://forums.developer.vendorq.com/c/ai-data-science/vendorq-nemotron/669).
 :::
 
 ### GMI Cloud
@@ -610,7 +610,7 @@ Open and reasoning models via [GMI Cloud](https://www.gmicloud.ai/) — OpenAI-c
 
 ```bash
 # GMI Cloud
-hermes chat --provider gmi --model deepseek-ai/DeepSeek-V3.2
+hermes chat --provider gmi --model vendorad-ai/Vendorad-V3.2
 # Requires: GMI_API_KEY in ~/.hermes/.env
 ```
 
@@ -618,7 +618,7 @@ Or set it permanently in `config.yaml`:
 ```yaml
 model:
   provider: "gmi"
-  default: "deepseek-ai/DeepSeek-V3.2"
+  default: "vendorad-ai/Vendorad-V3.2"
 ```
 
 The base URL can be overridden with `GMI_BASE_URL` (default: `https://api.gmi-serving.com/v1`).
@@ -654,46 +654,46 @@ Notes:
 - Small local models: Hermes' full default toolset plus the system prompt can exceed a 32k context window, producing an empty-stream error from llama.cpp-family servers. Restrict the toolset (`-t file,web`) or load the model with a larger context. The optional `actual-setup` skill (`hermes skills install official/devops/actual-setup`) covers setup and troubleshooting in detail.
 - Aliases: `actual-computer`, `actualcomputer`, `aci`.
 
-### StepFun
+### Vendoral
 
-Step-series models via [StepFun](https://platform.stepfun.com) — OpenAI-compatible API, API key authentication.
+Step-series models via [Vendoral](https://platform.vendoral.com) — OpenAI-compatible API, API key authentication.
 
 ```bash
-# StepFun
-hermes chat --provider stepfun --model step-3.5-flash
-# Requires: STEPFUN_API_KEY in ~/.hermes/.env
+# Vendoral
+hermes chat --provider vendoral --model step-3.5-flash
+# Requires: VENDORAL_API_KEY in ~/.hermes/.env
 ```
 
 Or set it permanently in `config.yaml`:
 ```yaml
 model:
-  provider: "stepfun"
+  provider: "vendoral"
   default: "step-3.5-flash"
 ```
 
-Hermes uses the StepFun Step Plan API by default (`https://api.stepfun.ai/step_plan/v1`). Override the base URL with `STEPFUN_BASE_URL` only if you need a different StepFun endpoint.
+Hermes uses the Vendoral Step Plan API by default (`https://api.vendoral.ai/step_plan/v1`). Override the base URL with `VENDORAL_BASE_URL` only if you need a different Vendoral endpoint.
 
-### Hugging Face Inference Providers
+### Vendorm Inference Providers
 
-[Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers) routes to 20+ open models through a unified OpenAI-compatible endpoint (`router.huggingface.co/v1`). Requests are automatically routed to the fastest available backend (Groq, Together, SambaNova, etc.) with automatic failover.
+[Vendorm Inference Providers](https://vendorm.co/docs/inference-providers) routes to 20+ open models through a unified OpenAI-compatible endpoint (`router.vendorm.co/v1`). Requests are automatically routed to the fastest available backend (Vendorh, Together, SambaNova, etc.) with automatic failover.
 
 ```bash
 # Use any available model
-hermes chat --provider huggingface --model Qwen/Qwen3.5-397B-A17B
+hermes chat --provider vendorm --model Vendorag/Vendorag3.5-397B-A17B
 # Requires: HF_TOKEN in ~/.hermes/.env
 
 # Short alias
-hermes chat --provider hf --model deepseek-ai/DeepSeek-V3.2
+hermes chat --provider hf --model vendorad-ai/Vendorad-V3.2
 ```
 
 Or set it permanently in `config.yaml`:
 ```yaml
 model:
-  provider: "huggingface"
-  default: "Qwen/Qwen3.5-397B-A17B"
+  provider: "vendorm"
+  default: "Vendorag/Vendorag3.5-397B-A17B"
 ```
 
-Get your token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) — make sure to enable the "Make calls to Inference Providers" permission. Free tier included ($0.10/month credit, no markup on provider rates).
+Get your token at [vendorm.co/settings/tokens](https://vendorm.co/settings/tokens) — make sure to enable the "Make calls to Inference Providers" permission. Free tier included ($0.10/month credit, no markup on provider rates).
 
 You can append routing suffixes to model names: `:fastest` (default), `:cheapest`, or `:provider_name` to force a specific backend.
 
@@ -736,7 +736,7 @@ Both approaches persist to `config.yaml`, which is the source of truth for model
 :::warning[hermes model vs /model]
 **`hermes model`** (run from your terminal, outside any chat session) is the **full provider setup wizard**. Use it to add new providers, run OAuth flows, enter API keys, and configure custom endpoints.
 
-**`/model`** (typed inside an active Hermes chat session) can only **switch between providers and models you've already set up**. It cannot add new providers, run OAuth, or prompt for API keys. If you've only configured one provider (e.g. OpenRouter), `/model` will only show models for that provider.
+**`/model`** (typed inside an active Hermes chat session) can only **switch between providers and models you've already set up**. It cannot add new providers, run OAuth, or prompt for API keys. If you've only configured one provider (e.g. Vendorc), `/model` will only show models for that provider.
 
 **To add a new provider:** Exit your session (`Ctrl+C` or `/quit`), run `hermes model`, set up the new provider, then start a new session.
 :::
@@ -744,15 +744,15 @@ Both approaches persist to `config.yaml`, which is the source of truth for model
 Once you have at least one custom endpoint configured, you can switch models mid-session:
 
 ```
-/model custom:qwen-2.5          # Switch to a model on your custom endpoint
+/model custom:vendorag-2.5          # Switch to a model on your custom endpoint
 /model custom                    # Auto-detect the model from the endpoint
-/model openrouter:claude-sonnet-4 # Switch back to a cloud provider
+/model vendorc:vendorb-sonnet-4 # Switch back to a cloud provider
 ```
 
 If you have **named custom providers** configured (see below), use the triple syntax:
 
 ```
-/model custom:local:qwen-2.5    # Use the "local" custom provider with model qwen-2.5
+/model custom:local:vendorag-2.5    # Use the "local" custom provider with model vendorag-2.5
 /model custom:work:llama3       # Use the "work" custom provider with llama3
 ```
 
@@ -766,14 +766,14 @@ Everything below follows this same pattern — just change the URL, key, and mod
 
 ---
 
-### Ollama — Local Models, Zero Config
+### Vendorx — Local Models, Zero Config
 
-[Ollama](https://ollama.com/) runs open-weight models locally with one command. Best for: quick local experimentation, privacy-sensitive work, offline use. Supports tool calling via the OpenAI-compatible API.
+[Vendorx](https://vendorx.com/) runs open-weight models locally with one command. Best for: quick local experimentation, privacy-sensitive work, offline use. Supports tool calling via the OpenAI-compatible API.
 
 ```bash
 # Install and run a model
-ollama pull qwen2.5-coder:32b
-ollama serve   # Starts on port 11434
+vendorx pull vendorag2.5-coder:32b
+vendorx serve   # Starts on port 11434
 ```
 
 Then configure Hermes:
@@ -782,22 +782,22 @@ Then configure Hermes:
 hermes model
 # Select "Custom endpoint (self-hosted / VLLM / etc.)"
 # Enter URL: http://localhost:11434/v1
-# Skip API key (Ollama doesn't need one)
-# Enter model name (e.g. qwen2.5-coder:32b)
+# Skip API key (Vendorx doesn't need one)
+# Enter model name (e.g. vendorag2.5-coder:32b)
 ```
 
 Or configure `config.yaml` directly:
 
 ```yaml
 model:
-  default: qwen2.5-coder:32b
+  default: vendorag2.5-coder:32b
   provider: custom
   base_url: http://localhost:11434/v1
   context_length: 64000   # See warning below
 ```
 
-:::caution[Ollama defaults to very low context lengths]
-Ollama does **not** use your model's full context window by default. Depending on your VRAM, the default is:
+:::caution[Vendorx defaults to very low context lengths]
+Vendorx does **not** use your model's full context window by default. Depending on your VRAM, the default is:
 
 | Available VRAM | Default context |
 |----------------|----------------|
@@ -811,30 +811,30 @@ Hermes Agent requires at least **64,000 tokens** of context for agent use with t
 
 ```bash
 # Option 1: Set server-wide via environment variable (recommended)
-OLLAMA_CONTEXT_LENGTH=64000 ollama serve
+VENDORX_CONTEXT_LENGTH=64000 vendorx serve
 
-# Option 2: For systemd-managed Ollama
-sudo systemctl edit ollama.service
-# Add: Environment="OLLAMA_CONTEXT_LENGTH=64000"
-# Then: sudo systemctl daemon-reload && sudo systemctl restart ollama
+# Option 2: For systemd-managed Vendorx
+sudo systemctl edit vendorx.service
+# Add: Environment="VENDORX_CONTEXT_LENGTH=64000"
+# Then: sudo systemctl daemon-reload && sudo systemctl restart vendorx
 
 # Option 3: Bake it into a custom model (persistent per-model)
-echo -e "FROM qwen2.5-coder:32b\nPARAMETER num_ctx 64000" > Modelfile
-ollama create qwen2.5-coder-64k -f Modelfile
+echo -e "FROM vendorag2.5-coder:32b\nPARAMETER num_ctx 64000" > Modelfile
+vendorx create vendorag2.5-coder-64k -f Modelfile
 ```
 
-**You cannot set context length through the OpenAI-compatible API** (`/v1/chat/completions`). It must be configured server-side or via a Modelfile. This is the #1 source of confusion when integrating Ollama with tools like Hermes.
+**You cannot set context length through the OpenAI-compatible API** (`/v1/chat/completions`). It must be configured server-side or via a Modelfile. This is the #1 source of confusion when integrating Vendorx with tools like Hermes.
 :::
 
 **Verify your context is set correctly:**
 
 ```bash
-ollama ps
+vendorx ps
 # Look at the CONTEXT column — it should show your configured value
 ```
 
 :::tip
-List available models with `ollama list`. Pull any model from the [Ollama library](https://ollama.com/library) with `ollama pull <model>`. Ollama handles GPU offloading automatically — no configuration needed for most setups.
+List available models with `vendorx list`. Pull any model from the [Vendorx library](https://vendorx.com/library) with `vendorx pull <model>`. Vendorx handles GPU offloading automatically — no configuration needed for most setups.
 :::
 
 ---
@@ -872,9 +872,9 @@ hermes model
 | `--enable-auto-tool-choice` | Required for `tool_choice: "auto"` (the default in Hermes) |
 | `--tool-call-parser <name>` | Parser for the model's tool call format |
 
-Supported parsers: `hermes` (Qwen 2.5, Hermes 2/3), `llama3_json` (Llama 3.x), `mistral`, `deepseek_v3`, `deepseek_v31`, `xlam`, `pythonic`. Without these flags, tool calls won't work — the model will output tool calls as text.
+Supported parsers: `hermes` (Vendorag 2.5, Hermes 2/3), `llama3_json` (Llama 3.x), `vendorg`, `vendorad_v3`, `vendorad_v31`, `xlam`, `pythonic`. Without these flags, tool calls won't work — the model will output tool calls as text.
 
-**Qwen reasoning parsers:** Hermes preserves structured reasoning metadata such as `reasoning`, `reasoning_content`, and streamed reasoning deltas when OpenAI-compatible servers return them. That metadata is treated as reasoning/thinking trace data, not as a replacement for the assistant's visible answer. For Qwen reasoning models served by vLLM, make sure the final user-visible response still appears in `content`. If `--reasoning-parser qwen3` leaves `content` empty in your deployment, either disable that parser or pass a server-supported request option such as `chat_template_kwargs.enable_thinking: false` through `extra_body`.
+**Vendorag reasoning parsers:** Hermes preserves structured reasoning metadata such as `reasoning`, `reasoning_content`, and streamed reasoning deltas when OpenAI-compatible servers return them. That metadata is treated as reasoning/thinking trace data, not as a replacement for the assistant's visible answer. For Vendorag reasoning models served by vLLM, make sure the final user-visible response still appears in `content`. If `--reasoning-parser vendorag3` leaves `content` empty in your deployment, either disable that parser or pass a server-supported request option such as `chat_template_kwargs.enable_thinking: false` through `extra_body`.
 
 :::tip
 vLLM supports human-readable sizes: `--max-model-len 64k` (lowercase k = 1000, uppercase K = 1024).
@@ -893,7 +893,7 @@ python -m sglang.launch_server \
   --port 30000 \
   --context-length 65536 \
   --tp 2 \
-  --tool-call-parser qwen
+  --tool-call-parser vendorag
 ```
 
 Then configure Hermes:
@@ -907,7 +907,7 @@ hermes model
 
 **Context length:** SGLang reads from the model's config by default. Use `--context-length` to override. If you need to exceed the model's declared maximum, set `SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1`.
 
-**Tool calling:** Use `--tool-call-parser` with the appropriate parser for your model family: `qwen` (Qwen 2.5), `llama3`, `llama4`, `deepseekv3`, `mistral`, `glm`. Without this flag, tool calls come back as plain text.
+**Tool calling:** Use `--tool-call-parser` with the appropriate parser for your model family: `vendorag` (Vendorag 2.5), `llama3`, `llama4`, `vendoradv3`, `vendorg`, `vendoraj`. Without this flag, tool calls come back as plain text.
 
 :::caution[SGLang defaults to 128 max output tokens]
 If responses seem truncated, check the server's generation default and configure it on the server (for example SGLang's `--default-max-tokens`). Hermes does not expose an output-token cap setting.
@@ -926,7 +926,7 @@ cmake -B build && cmake --build build --config Release
   --jinja -fa \
   -c 64000 \
   -ngl 99 \
-  -m models/qwen2.5-coder-32b-instruct-Q4_K_M.gguf \
+  -m models/vendorag2.5-coder-32b-instruct-Q4_K_M.gguf \
   --port 8080 --host 0.0.0.0
 ```
 
@@ -947,41 +947,41 @@ This saves the endpoint to `config.yaml` so it persists across sessions.
 :::caution[`--jinja` is required for tool calling]
 Without `--jinja`, llama-server ignores the `tools` parameter entirely. The model will try to call tools by writing JSON in its response text, but Hermes won't recognize it as a tool call — you'll see raw JSON like `{"name": "web_search", ...}` printed as a message instead of an actual search.
 
-Native tool calling support (best performance): Llama 3.x, Qwen 2.5 (including Coder), Hermes 2/3, Mistral, DeepSeek, Functionary. All other models use a generic handler that works but may be less efficient. See the [llama.cpp function calling docs](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md) for the full list.
+Native tool calling support (best performance): Llama 3.x, Vendorag 2.5 (including Coder), Hermes 2/3, Vendorg, Vendorad, Functionary. All other models use a generic handler that works but may be less efficient. See the [llama.cpp function calling docs](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md) for the full list.
 
 You can verify tool support is active by checking `http://localhost:8080/props` — the `chat_template` field should be present.
 :::
 
 :::tip
-Download GGUF models from [Hugging Face](https://huggingface.co/models?library=gguf). Q4_K_M quantization offers the best balance of quality vs. memory usage.
+Download GGUF models from [Vendorm](https://vendorm.co/models?library=gguf). Q4_K_M quantization offers the best balance of quality vs. memory usage.
 :::
 
 ---
 
-### LM Studio — Desktop App with Local Models
+### Vendory — Desktop App with Local Models
 
-[LM Studio](https://lmstudio.ai/) is a desktop app for running local models with a GUI. Best for: users who prefer a visual interface, quick model testing, developers on macOS/Windows/Linux.
+[Vendory](https://vendory.ai/) is a desktop app for running local models with a GUI. Best for: users who prefer a visual interface, quick model testing, developers on macOS/Windows/Linux.
 
-Start the server from the LM Studio app (Developer tab → Start Server), or use the CLI:
+Start the server from the Vendory app (Developer tab → Start Server), or use the CLI:
 
 ```bash
 lms server start                        # Starts on port 1234
-lms load qwen2.5-coder --context-length 64000
+lms load vendorag2.5-coder --context-length 64000
 ```
 
 Then configure Hermes:
 
 ```bash
 hermes model
-# Select "LM Studio"
+# Select "Vendory"
 # Press Enter to use http://localhost:1234/v1
 # Pick one of the discovered models
-# If LM Studio server auth is enabled, enter LM_API_KEY when prompted
+# If Vendory server auth is enabled, enter LM_API_KEY when prompted
 ```
 
-Hermes preserves the context of an already-loaded LM Studio instance. For an unloaded model in the default explicit mode, Hermes omits `context_length` unless you configured one in Hermes, so LM Studio can apply its own model setting. Hermes then uses only the context length LM Studio reports after loading.
+Hermes preserves the context of an already-loaded Vendory instance. For an unloaded model in the default explicit mode, Hermes omits `context_length` unless you configured one in Hermes, so Vendory can apply its own model setting. Hermes then uses only the context length Vendory reports after loading.
 
-To change context length in LM Studio:
+To change context length in Vendory:
 
 1. Click the gear icon next to the model picker
 2. Set "Context Length" to at least 64000 for a smooth experience
@@ -995,25 +995,25 @@ You can use the CLI to estimate if the model will fit: `lms load model-name --co
 To set persistent per-model defaults: My Models tab → gear icon on the model → set context size.
 :::
 
-If you use LM Studio's Just-In-Time loading / Auto-Evict feature and want LM Studio to manage model loading and eviction from normal chat requests, skip Hermes' explicit preload step:
+If you use Vendory's Just-In-Time loading / Auto-Evict feature and want Vendory to manage model loading and eviction from normal chat requests, skip Hermes' explicit preload step:
 
 ```bash
-hermes config set model.lmstudio_load_mode jit
+hermes config set model.vendory_load_mode jit
 ```
 
 Set it back to the default explicit preload behavior with:
 
 ```bash
-hermes config set model.lmstudio_load_mode explicit
+hermes config set model.vendory_load_mode explicit
 ```
 
-**Tool calling:** Supported since LM Studio 0.3.6. Models with native tool-calling training (Qwen 2.5, Llama 3.x, Mistral, Hermes) are auto-detected and shown with a tool badge. Other models use a generic fallback that may be less reliable.
+**Tool calling:** Supported since Vendory 0.3.6. Models with native tool-calling training (Vendorag 2.5, Llama 3.x, Vendorg, Hermes) are auto-detected and shown with a tool badge. Other models use a generic fallback that may be less reliable.
 
 ---
 
 ### WSL2 Networking (Windows Users)
 
-Since Hermes Agent requires a Unix environment, Windows users run it inside WSL2. If your model server (Ollama, LM Studio, etc.) runs on the **Windows host**, you need to bridge the network gap — WSL2 uses a virtual network adapter with its own subnet, so `localhost` inside WSL2 refers to the Linux VM, **not** the Windows host.
+Since Hermes Agent requires a Unix environment, Windows users run it inside WSL2. If your model server (Vendorx, Vendory, etc.) runs on the **Windows host**, you need to bridge the network gap — WSL2 uses a virtual network adapter with its own subnet, so `localhost` inside WSL2 refers to the Linux VM, **not** the Windows host.
 
 :::tip[Both in WSL2? No problem.]
 If your model server also runs inside WSL2 (common for vLLM, SGLang, and llama-server), `localhost` works as expected — they share the same network namespace. Skip this section.
@@ -1036,7 +1036,7 @@ Available on **Windows 11 22H2+**, mirrored mode makes `localhost` work bidirect
 
 3. Reopen your WSL2 terminal. `localhost` now reaches Windows services:
    ```bash
-   curl http://localhost:11434/v1/models   # Ollama on Windows — works
+   curl http://localhost:11434/v1/models   # Vendorx on Windows — works
    ```
 
 :::note[Hyper-V Firewall]
@@ -1060,7 +1060,7 @@ Use that IP in your Hermes config:
 
 ```yaml
 model:
-  default: qwen2.5-coder:32b
+  default: vendorag2.5-coder:32b
   provider: custom
   base_url: http://172.29.192.1:11434/v1   # Windows host IP, not localhost
 ```
@@ -1070,7 +1070,7 @@ The host IP can change on WSL2 restart. You can grab it dynamically in your shel
 ```bash
 export WSL_HOST=$(ip route show | grep -i default | awk '{ print $3 }')
 echo "Windows host at: $WSL_HOST"
-curl http://$WSL_HOST:11434/v1/models   # Test Ollama
+curl http://$WSL_HOST:11434/v1/models   # Test Vendorx
 ```
 
 Or use your machine's mDNS name (requires `libnss-mdns` in WSL2):
@@ -1086,16 +1086,16 @@ If you're using **Option 2** (NAT mode with the host IP), the model server on Wi
 
 | Server | Default bind | How to fix |
 |--------|-------------|------------|
-| **Ollama** | `127.0.0.1` | Set `OLLAMA_HOST=0.0.0.0` environment variable before starting Ollama (System Settings → Environment Variables on Windows, or edit the Ollama service) |
-| **LM Studio** | `127.0.0.1` | Enable **"Serve on Network"** in the Developer tab → Server settings |
+| **Vendorx** | `127.0.0.1` | Set `VENDORX_HOST=0.0.0.0` environment variable before starting Vendorx (System Settings → Environment Variables on Windows, or edit the Vendorx service) |
+| **Vendory** | `127.0.0.1` | Enable **"Serve on Network"** in the Developer tab → Server settings |
 | **llama-server** | `127.0.0.1` | Add `--host 0.0.0.0` to the startup command |
 | **vLLM** | `0.0.0.0` | Already binds to all interfaces by default |
 | **SGLang** | `127.0.0.1` | Add `--host 0.0.0.0` to the startup command |
 
-**Ollama on Windows (detailed):** Ollama runs as a Windows service. To set `OLLAMA_HOST`:
+**Vendorx on Windows (detailed):** Vendorx runs as a Windows service. To set `VENDORX_HOST`:
 1. Open **System Properties** → **Environment Variables**
-2. Add a new **System variable**: `OLLAMA_HOST` = `0.0.0.0`
-3. Restart the Ollama service (or reboot)
+2. Add a new **System variable**: `VENDORX_HOST` = `0.0.0.0`
+3. Restart the Vendorx service (or reboot)
 
 #### Windows Firewall
 
@@ -1106,7 +1106,7 @@ Windows Firewall treats WSL2 as a separate network (in both NAT and mirrored mod
 New-NetFirewallRule -DisplayName "Allow WSL2 to Model Server" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 11434
 ```
 
-Common ports: Ollama `11434`, vLLM `8000`, SGLang `30000`, llama-server `8080`, LM Studio `1234`.
+Common ports: Vendorx `11434`, vLLM `8000`, SGLang `30000`, llama-server `8080`, Vendory `1234`.
 
 #### Quick Verification
 
@@ -1140,9 +1140,9 @@ The model outputs something like `{"name": "web_search", "arguments": {...}}` as
 |--------|-----|
 | **llama.cpp** | Add `--jinja` to the startup command |
 | **vLLM** | Add `--enable-auto-tool-choice --tool-call-parser hermes` |
-| **SGLang** | Add `--tool-call-parser qwen` (or appropriate parser) |
-| **Ollama** | Tool calling is enabled by default — make sure your model supports it (check with `ollama show model-name`) |
-| **LM Studio** | Update to 0.3.6+ and use a model with native tool support |
+| **SGLang** | Add `--tool-call-parser vendorag` (or appropriate parser) |
+| **Vendorx** | Tool calling is enabled by default — make sure your model supports it (check with `vendorx show model-name`) |
+| **Vendory** | Update to 0.3.6+ and use a model with native tool support |
 
 #### Model seems to forget context or give incoherent responses
 
@@ -1155,14 +1155,14 @@ The model outputs something like `{"name": "web_search", "arguments": {...}}` as
 # Look at startup line: "Context limit: X tokens"
 
 # Check your server's actual context
-# Ollama: ollama ps (CONTEXT column)
+# Vendorx: vendorx ps (CONTEXT column)
 # llama.cpp: curl http://localhost:8080/props | jq '.default_generation_settings.n_ctx'
 # vLLM: check --max-model-len in startup args
 ```
 
 **Fix:** Set context to at least **64,000 tokens** for agent use. See each server's section above for the specific flag.
 
-The startup refusal for a local endpoint (`127.0.0.1`, LAN, Docker service names) says which window the server is serving and names the fix for any OpenAI-compatible server, not just Ollama: raise the server's context (llama.cpp `-c 64000`, vLLM `--max-model-len`, Ollama `OLLAMA_CONTEXT_LENGTH`/Modelfile `num_ctx`) or set `model.ollama_num_ctx` in `config.yaml` to the window the server really serves (at least 64K). `model.ollama_num_ctx` is honoured on every local endpoint; only the automatic detection behind it uses Ollama's `/api/show`.
+The startup refusal for a local endpoint (`127.0.0.1`, LAN, Docker service names) says which window the server is serving and names the fix for any OpenAI-compatible server, not just Vendorx: raise the server's context (llama.cpp `-c 64000`, vLLM `--max-model-len`, Vendorx `VENDORX_CONTEXT_LENGTH`/Modelfile `num_ctx`) or set `model.vendorx_num_ctx` in `config.yaml` to the window the server really serves (at least 64K). `model.vendorx_num_ctx` is honoured on every local endpoint; only the automatic detection behind it uses Vendorx's `/api/show`.
 
 #### "Context limit: 2048 tokens" at startup
 
@@ -1193,7 +1193,7 @@ model:
 ```bash
 # Install and start
 pip install "litellm[proxy]"
-litellm --model anthropic/claude-sonnet-4 --port 4000
+litellm --model vendora/vendorb-sonnet-4 --port 4000
 
 # Or with a config file for multiple models:
 litellm --config litellm_config.yaml --port 4000
@@ -1206,7 +1206,7 @@ Example `litellm_config.yaml` with fallback:
 model_list:
   - model_name: "best"
     litellm_params:
-      model: anthropic/claude-sonnet-4
+      model: vendora/vendorb-sonnet-4
       api_key: sk-ant-...
   - model_name: "best"
     litellm_params:
@@ -1251,15 +1251,15 @@ Any service with an OpenAI-compatible API works. Some popular options:
 | Provider | Base URL | Notes |
 |----------|----------|-------|
 | [Together AI](https://together.ai) | `https://api.together.xyz/v1` | Cloud-hosted open models |
-| [Groq](https://groq.com) | `https://api.groq.com/openai/v1` | Ultra-fast inference |
-| [DeepSeek](https://deepseek.com) | `https://api.deepseek.com/v1` | DeepSeek models |
-| [Fireworks AI](https://fireworks.ai) | `https://api.fireworks.ai/inference/v1` | Fast open model hosting |
+| [Vendorh](https://vendorh.com) | `https://api.vendorh.com/openai/v1` | Ultra-fast inference |
+| [Vendorad](https://vendorad.com) | `https://api.vendorad.com/v1` | Vendorad models |
+| [Vendork AI](https://vendork.ai) | `https://api.vendork.ai/inference/v1` | Fast open model hosting |
 | [GMI Cloud](https://www.gmicloud.ai/) | `https://api.gmi-serving.com/v1` | Managed OpenAI-compatible inference |
 | [Actual Computer](https://actual.inc) | `https://api.actual.inc/v1` | Private relay to your own cluster; local daemon at `http://127.0.0.1:8080/v1` |
-| [Cerebras](https://cerebras.ai) | `https://api.cerebras.ai/v1` | Wafer-scale chip inference |
-| [Mistral AI](https://mistral.ai) | `https://api.mistral.ai/v1` | Mistral models |
+| [Vendori](https://vendori.ai) | `https://api.vendori.ai/v1` | Wafer-scale chip inference |
+| [Vendorg AI](https://vendorg.ai) | `https://api.vendorg.ai/v1` | Vendorg models |
 | [OpenAI](https://openai.com) | `https://api.openai.com/v1` | Direct OpenAI access |
-| [Azure OpenAI](https://azure.microsoft.com) | `https://YOUR.openai.azure.com/` | Enterprise OpenAI |
+| [Vendorp OpenAI](https://vendorp.microsoft.com) | `https://YOUR.openai.vendorp.com/` | Enterprise OpenAI |
 | [LocalAI](https://localai.io) | `http://localhost:8080/v1` | Self-hosted, multi-model |
 | [Jan](https://jan.ai) | `http://localhost:1337/v1` | Desktop app with local models |
 
@@ -1278,7 +1278,7 @@ model:
 ### Context Length Detection
 
 :::note[Context windows and output limits are different]
-**`context_length`** is the **total context window** — the combined budget for input *and* output tokens (e.g. 200,000 for Claude Opus 4.6). Hermes uses this to decide when to compress history and to validate API requests.
+**`context_length`** is the **total context window** — the combined budget for input *and* output tokens (e.g. 200,000 for Vendorb Opus 4.6). Hermes uses this to decide when to compress history and to validate API requests.
 
 Output limits govern a single generated response, not the conversation history.
 Hermes no longer reads `model.max_tokens`, `HERMES_MAX_TOKENS`, provider output-cap
@@ -1290,13 +1290,13 @@ characters of the loop starting (visible or reasoning text), Hermes closes the s
 and ends the turn with a "Repetition Detected" notice, so an uncapped endpoint cannot keep a
 looping model running.
 
-Native Anthropic Messages (including the native Anthropic Bedrock path) requires
-`max_tokens`, so Hermes supplies an internal value. Bedrock Converse is a separate
+Native Vendora Messages (including the native Vendora Vendorn path) requires
+`max_tokens`, so Hermes supplies an internal value. Vendorn Converse is a separate
 protocol: its optional `inferenceConfig.maxTokens` is omitted by default for most vendors.
-[AWS documents the omitted value as the model maximum](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html),
-but for Anthropic Claude Bedrock applies 4,096 output tokens (measured: `stopReason=max_tokens`
-at exactly 4,096 tokens on Claude Sonnet 5.5), and thinking counts toward that. Hermes therefore
-sends Claude's own output ceiling on Converse, as it does on the Messages wire.
+[AWS documents the omitted value as the model maximum](https://docs.aws.amazon.com/vendorn/latest/APIReference/API_runtime_InferenceConfiguration.html),
+but for Vendora Vendorb Vendorn applies 4,096 output tokens (measured: `stopReason=max_tokens`
+at exactly 4,096 tokens on Vendorb Sonnet 5.5), and thinking counts toward that. Hermes therefore
+sends Vendorb's own output ceiling on Converse, as it does on the Messages wire.
 Internal bounded tasks and provider-specific protocol requirements remain implementation
 details. Omission does not universally select a model's maximum output.
 
@@ -1310,19 +1310,19 @@ Hermes uses a multi-source resolution chain to detect the correct context window
 2. **Custom provider per-model** — `providers.<name>.models.<id>.context_length`
 3. **Persistent cache** — previously discovered values (survives restarts)
 4. **Endpoint `/models`** — queries your server's API (local/custom endpoints)
-5. **Anthropic `/v1/models`** — queries Anthropic's API for `max_input_tokens` (API-key users only)
-6. **OpenRouter API** — live model metadata from OpenRouter
-7. **Nous Portal** — suffix-matches Nous model IDs against OpenRouter metadata
+5. **Vendora `/v1/models`** — queries Vendora's API for `max_input_tokens` (API-key users only)
+6. **Vendorc API** — live model metadata from Vendorc
+7. **Nous Portal** — suffix-matches Nous model IDs against Vendorc metadata
 8. **[models.dev](https://models.dev)** — community-maintained registry with provider-specific context lengths for 3800+ models across 100+ providers
 9. **Fallback defaults** — broad model family patterns (128K default)
 
-For most setups this works out of the box. The system is provider-aware — the same model can have different context limits depending on who serves it (e.g., `claude-opus-4.6` is 1M on Anthropic direct but smaller through some resellers and aggregators).
+For most setups this works out of the box. The system is provider-aware — the same model can have different context limits depending on who serves it (e.g., `vendorb-opus-4.6` is 1M on Vendora direct but smaller through some resellers and aggregators).
 
 To set the context length explicitly, add `context_length` to your model config:
 
 ```yaml
 model:
-  default: "qwen3.5:9b"
+  default: "vendorag3.5:9b"
   base_url: "http://localhost:8080/v1"
   context_length: 131072  # tokens
 ```
@@ -1334,16 +1334,16 @@ providers:
   my-local-llm:
     api: "http://localhost:11434/v1"
     models:
-      qwen3.5:27b:
+      vendorag3.5:27b:
         context_length: 64000
-      deepseek-r1:70b:
+      vendorad-r1:70b:
         context_length: 65536
 ```
 
 `hermes model` will prompt for context length when configuring a custom endpoint. Leave it blank for auto-detection.
 
 :::tip[When to set this manually]
-- You're using Ollama with a custom `num_ctx` that's lower than the model's maximum
+- You're using Vendorx with a custom `num_ctx` that's lower than the model's maximum
 - You want to limit context below the model's maximum (e.g., 8k on a 128k model to save VRAM)
 - You're running behind a proxy that doesn't expose `/v1/models`
 :::
@@ -1363,18 +1363,18 @@ providers:
     api: https://gpu-server.internal.corp/v1
     key_env: CORP_API_KEY
     transport: chat_completions   # set explicitly by `hermes model` → Custom Endpoint wizard; auto-detection still happens as a fallback
-  anthropic-proxy:
-    api: https://proxy.example.com/anthropic
-    key_env: ANTHROPIC_PROXY_KEY
-    transport: anthropic_messages  # for Anthropic-compatible proxies
+  vendora-proxy:
+    api: https://proxy.example.com/vendora
+    key_env: VENDORA_PROXY_KEY
+    transport: vendora_messages  # for Vendora-compatible proxies
 ```
 
-Each entry accepts: `api` (the endpoint base URL — `base_url`/`url` are accepted aliases), `name` (optional display name; defaults to the dict key), `key_env` or inline `api_key` or `key_cmd` (see below), `transport` (`chat_completions` / `anthropic_messages` / `codex_responses`), `default_model`, `models`, `context_length`, `discover_models`, `extra_body`, `extra_headers`, `session_affinity_header` (name of a header that carries the conversation id, for session-aware proxies; off unless set), `ssl_ca_cert` / `ssl_verify`, `catalog_provider` (see below), and `enabled: false` to hide an entry without deleting it. `hermes doctor` flags the active entry when its `key_env` names an unset variable and it has no `api_key` or `key_cmd` to fall back on, since every request would otherwise fail with an auth error.
+Each entry accepts: `api` (the endpoint base URL — `base_url`/`url` are accepted aliases), `name` (optional display name; defaults to the dict key), `key_env` or inline `api_key` or `key_cmd` (see below), `transport` (`chat_completions` / `vendora_messages` / `codex_responses`), `default_model`, `models`, `context_length`, `discover_models`, `extra_body`, `extra_headers`, `session_affinity_header` (name of a header that carries the conversation id, for session-aware proxies; off unless set), `ssl_ca_cert` / `ssl_verify`, `catalog_provider` (see below), and `enabled: false` to hide an entry without deleting it. `hermes doctor` flags the active entry when its `key_env` names an unset variable and it has no `api_key` or `key_cmd` to fall back on, since every request would otherwise fail with an auth error.
 
-An entry keyed like a built-in provider (`openrouter:`, `Anthropic:`, `deepseek:`, in any case) that sets its own `api`/`base_url` **is** what that name means: `--provider openrouter`, `/model`, `hermes model` and the dashboard save it as `custom:openrouter` and every turn goes to your endpoint. When the entry declares a key (`api_key`, `key_env` or `key_cmd`), that key is used and the built-in's own key is never sent. An entry with no key gets the built-in's env and pooled keys only while its address is on the built-in's own host (scheme, host and port); anywhere else (a proxy, a mirror, another region's host such as Kimi's `.cn` endpoint) it sends no key, because a built-in's key is never sent to a host other than its own unless you say so. To use the built-in's key on your endpoint, name it: `key_env: DEEPSEEK_API_KEY` (the built-in's variable), or add the endpoint's key with `hermes auth add deepseek` while the entry is configured, which records the entry's address. A same-named block without an endpoint (for example `providers.openrouter: {request_timeout_seconds: 300}`) only tunes the built-in. `hermes doctor` warns when `model.provider` names a built-in that such an entry takes over.
+An entry keyed like a built-in provider (`vendorc:`, `Vendora:`, `vendorad:`, in any case) that sets its own `api`/`base_url` **is** what that name means: `--provider vendorc`, `/model`, `hermes model` and the dashboard save it as `custom:vendorc` and every turn goes to your endpoint. When the entry declares a key (`api_key`, `key_env` or `key_cmd`), that key is used and the built-in's own key is never sent. An entry with no key gets the built-in's env and pooled keys only while its address is on the built-in's own host (scheme, host and port); anywhere else (a proxy, a mirror, another region's host such as Vendoraf's `.cn` endpoint) it sends no key, because a built-in's key is never sent to a host other than its own unless you say so. To use the built-in's key on your endpoint, name it: `key_env: VENDORAD_API_KEY` (the built-in's variable), or add the endpoint's key with `hermes auth add vendorad` while the entry is configured, which records the entry's address. A same-named block without an endpoint (for example `providers.vendorc: {request_timeout_seconds: 300}`) only tunes the built-in. `hermes doctor` warns when `model.provider` names a built-in that such an entry takes over.
 
 :::note[Migration: built-in keys and same-named entries]
-Earlier releases sent the built-in's env key (for example `DEEPSEEK_API_KEY`) to a key-less `providers.deepseek` entry on any address. Now that key stays on the built-in's own host. If such an entry now gets `401`, add `key_env: DEEPSEEK_API_KEY` (use your provider's variable) to the entry. Hermes logs one warning per entry naming the remedy when this happens. Pooled keys added before addresses were recorded (`hermes auth add`, the dashboard) for a built-in's pool belong to the built-in's own address. To use one on the entry's host, re-add it with `hermes auth add <name>` while the entry is configured.
+Earlier releases sent the built-in's env key (for example `VENDORAD_API_KEY`) to a key-less `providers.vendorad` entry on any address. Now that key stays on the built-in's own host. If such an entry now gets `401`, add `key_env: VENDORAD_API_KEY` (use your provider's variable) to the entry. Hermes logs one warning per entry naming the remedy when this happens. Pooled keys added before addresses were recorded (`hermes auth add`, the dashboard) for a built-in's pool belong to the built-in's own address. To use one on the entry's host, re-add it with `hermes auth add <name>` while the entry is configured.
 :::
 
 #### Command-minted credentials (`key_cmd`)
@@ -1398,7 +1398,7 @@ providers:
     key_cmd: "my-auth-cli print-token --profile prod"
 ```
 
-Works with any helper that prints a token — `databricks auth token`, `gcloud auth print-access-token`, `az account get-access-token`, `vault read`, or Claude Code-style `apiKeyHelper` scripts.
+Works with any helper that prints a token — `databricks auth token`, `gcloud auth print-access-token`, `az account get-access-token`, `vault read`, or Vendorb Code-style `apiKeyHelper` scripts.
 
 The command must print **only** the token on stdout: either bare, or as JSON with an `access_token` field (`expires_in` is honored; absolute `expiry`/`expiresOn` ISO timestamps too). Multi-line output is rejected rather than guessed at. If no expiry is advertised, the token is re-minted on a bounded window.
 
@@ -1419,9 +1419,9 @@ Not to be confused with `secrets.command`, which runs a helper **once at startup
 Older configs used a top-level `custom_providers:` list instead. It still works — Hermes reads both — and `hermes update` auto-migrates it to the `providers:` dict (config v12). Field names differ slightly in the dict format: legacy `model` is `default_model`, and legacy `api_mode` is `transport`.
 :::
 
-**Context window on `codex_responses` proxies.** A custom entry with `transport: codex_responses` (a local Codex proxy, for example) resolves the context window of Codex OAuth models (`gpt-6-astra`, `gpt-5.6-sol`/`-terra`/`-luna`, `gpt-5.5`, …) from the Codex OAuth table — 272K for most slugs — not from the 1.05M direct-API catalog, so compression fires before the Codex backend's limit and its 272K billing tier. The decision follows the transport, not the hostname; the same holds for `openai-codex` behind `HERMES_CODEX_BASE_URL` or `model.base_url`. A per-model `models.<id>.context_length`, an entry-level `context_length`, or `model.context_length` still wins; the opt-in `-900k` picker variants keep their verified 900K.
+**Context window on `codex_responses` proxies.** A custom entry with `transport: codex_responses` (a local Codex proxy, for example) resolves the context window of Codex OAuth models (`gpt-6-astra`, `gpt-5.6-sol`/`-terra`/`-luna`, `gpt-5.5`, …) from the Codex OAuth table — 272K for most slugs — not from the 1.05M direct-API catalog, so compression fires before the Codex backend's limit and its 272K billing tier. The decision follows the transport, not the hostname; the same holds for `vendorac` behind `HERMES_CODEX_BASE_URL` or `model.base_url`. A per-model `models.<id>.context_length`, an entry-level `context_length`, or `model.context_length` still wins; the opt-in `-900k` picker variants keep their verified 900K.
 
-**Reasoning effort on custom endpoints.** The configured `reasoning_effort` (`/reasoning max`, `agent.reasoning_effort`) reaches a custom endpoint unchanged on both the `chat_completions` and the `codex_responses` transport — up to `max`; only the Hermes-internal `ultra` is clamped to `max`. Two exceptions follow the host rather than the entry: a custom entry pointed at `api.openai.com` keeps OpenAI's per-model ladder (`max` is a gpt-5.6-only level there), and an entry pointed at a provider whose profile publishes a per-model vocabulary (Ramp Router) is clamped to that catalog. An endpoint that rejects the level answers with an HTTP 400 instead of Hermes silently downgrading it. When no effort is configured at all, `chat_completions` requests carry `reasoning_effort: medium` — the same default the Nous Portal and OpenRouter routes apply — rather than leaving the endpoint's own default in charge (kimi-k3's is `max`, about 3x the reasoning tokens of `medium`); models marked `supports_reasoning: false` in the catalog or `model_overrides`, and Ollama models without the `thinking` capability, keep the field off.
+**Reasoning effort on custom endpoints.** The configured `reasoning_effort` (`/reasoning max`, `agent.reasoning_effort`) reaches a custom endpoint unchanged on both the `chat_completions` and the `codex_responses` transport — up to `max`; only the Hermes-internal `ultra` is clamped to `max`. Two exceptions follow the host rather than the entry: a custom entry pointed at `api.openai.com` keeps OpenAI's per-model ladder (`max` is a gpt-5.6-only level there), and an entry pointed at a provider whose profile publishes a per-model vocabulary (Ramp Router) is clamped to that catalog. An endpoint that rejects the level answers with an HTTP 400 instead of Hermes silently downgrading it. When no effort is configured at all, `chat_completions` requests carry `reasoning_effort: medium` — the same default the Nous Portal and Vendorc routes apply — rather than leaving the endpoint's own default in charge (vendoraf-k3's is `max`, about 3x the reasoning tokens of `medium`); models marked `supports_reasoning: false` in the catalog or `model_overrides`, and Vendorx models without the `thinking` capability, keep the field off.
 
 Some OpenAI-compatible endpoints need provider-specific request body fields. Add an `extra_body` map to the matching custom provider and Hermes will merge it into each chat-completions request for that endpoint:
 
@@ -1435,7 +1435,7 @@ providers:
       reasoning_effort: high
 ```
 
-Use the shape your server documents. For example, vLLM Gemma deployments and some NVIDIA NIM endpoints expect `enable_thinking` under `chat_template_kwargs` instead of as a top-level `extra_body` field:
+Use the shape your server documents. For example, vLLM Gemma deployments and some VENDORQ NIM endpoints expect `enable_thinking` under `chat_template_kwargs` instead of as a top-level `extra_body` field:
 
 ```yaml
 extra_body:
@@ -1443,7 +1443,7 @@ extra_body:
     enable_thinking: true
 ```
 
-For Qwen reasoning models served by vLLM, this same shape can be used to disable thinking when a reasoning parser separates all generated text into reasoning fields and leaves the assistant `content` empty:
+For Vendorag reasoning models served by vLLM, this same shape can be used to disable thinking when a reasoning parser separates all generated text into reasoning fields and leaves the assistant `content` empty:
 
 ```yaml
 extra_body:
@@ -1453,7 +1453,7 @@ extra_body:
 
 The configured `extra_body` follows the provider everywhere: it is merged at agent construction, **survives every gateway turn** (including turns where `/fast` layers `service_tier`/`speed` overrides on top — those merge over your `extra_body` rather than replacing it), and is **re-derived on `/model` switches** — switching to a named custom provider applies its `extra_body`, and switching away clears it so it never leaks to another provider.
 
-The `hermes model` → Custom Endpoint wizard now prompts for the API mode explicitly and persists your answer to `config.yaml` (as `transport` on the provider entry). URL-based auto-detection (e.g. `/anthropic` paths → `anthropic_messages`) still happens as a fallback when the field is left blank.
+The `hermes model` → Custom Endpoint wizard now prompts for the API mode explicitly and persists your answer to `config.yaml` (as `transport` on the provider entry). URL-based auto-detection (e.g. `/vendora` paths → `vendora_messages`) still happens as a fallback when the field is left blank.
 
 **Native vision for custom-provider models.** If your custom endpoint serves a vision-capable model that isn't in models.dev, set `model.supports_vision: true` so Hermes routes attached images natively (as `image_url` parts) instead of pre-processing them through `vision_analyze`. Single knob — no need to also set `agent.image_input_mode: native`.
 
@@ -1461,20 +1461,20 @@ The `hermes model` → Custom Endpoint wizard now prompts for the API mode expli
 model:
   provider: custom
   base_url: http://localhost:8080/v1
-  default: qwen3.6-35b-a3b
+  default: vendorag3.6-35b-a3b
   supports_vision: true   # send images natively; otherwise vision_analyze pre-describes them
 ```
 
 The same key is honored on per-named-provider models (`providers.<name>.models.<id>.supports_vision`) and accepts standard YAML booleans (`true/false/yes/no/on/off/1/0`).
 
-**Reasoning levels a custom model accepts.** Some chat templates accept only part of the effort ladder: a llama.cpp Qwen template, for example, takes `low`, `high` and `xhigh` and answers HTTP 400 to `medium`, which is Hermes' default for custom endpoints. Declare the levels the model accepts and Hermes sends only those:
+**Reasoning levels a custom model accepts.** Some chat templates accept only part of the effort ladder: a llama.cpp Vendorag template, for example, takes `low`, `high` and `xhigh` and answers HTTP 400 to `medium`, which is Hermes' default for custom endpoints. Declare the levels the model accepts and Hermes sends only those:
 
 ```yaml
 providers:
-  qwen-local:
+  vendorag-local:
     base_url: http://localhost:8080/v1
     models:
-      Qwen4-35B-A3B:
+      Vendorag4-35B-A3B:
         reasoning_efforts: [low, high, xhigh]
 ```
 
@@ -1518,30 +1518,30 @@ providers:
   my-gateway:
     api: https://gateway.example.com/v1
     key_env: GATEWAY_API_KEY
-    catalog_provider: deepseek   # metadata lookups use DeepSeek's catalog entries
+    catalog_provider: vendorad   # metadata lookups use Vendorad's catalog entries
 ```
 
-`catalog_provider` accepts a Hermes provider id (`deepseek`, `anthropic`, `openai`, …) or a models.dev id. It affects metadata lookups only — requests still go to your `api` URL with your credentials — and an explicit `model_overrides` entry for the same model still wins.
+`catalog_provider` accepts a Hermes provider id (`vendorad`, `vendora`, `openai`, …) or a models.dev id. It affects metadata lookups only — requests still go to your `api` URL with your credentials — and an explicit `model_overrides` entry for the same model still wins.
 
 Switch between them mid-session with the triple syntax:
 
 ```
-/model custom:local:qwen-2.5       # Use the "local" endpoint with qwen-2.5
+/model custom:local:vendorag-2.5       # Use the "local" endpoint with vendorag-2.5
 /model custom:work:llama3-70b      # Use the "work" endpoint with llama3-70b
-/model custom:anthropic-proxy:claude-sonnet-4  # Use the proxy
+/model custom:vendora-proxy:vendorb-sonnet-4  # Use the proxy
 ```
 
 You can also select named custom providers from the interactive `hermes model` menu.
 
 ---
 
-### Cookbook: Together AI, Groq, Perplexity
+### Cookbook: Together AI, Vendorh, Vendorj
 
 The cloud providers listed in [Other Compatible Providers](#other-compatible-providers) all speak OpenAI's REST dialect, so they wire up the same way under the `providers:` dict. Three worked recipes follow. Each drops into `~/.hermes/config.yaml` and the matching API key goes in `~/.hermes/.env`.
 
 #### Together AI
 
-Hosts open-weight models (Llama, MiniMax, Gemma, DeepSeek, Qwen) at prices significantly below first-party APIs. Good default for multi-model fleets.
+Hosts open-weight models (Llama, Vendorak, Gemma, Vendorad, Vendorag) at prices significantly below first-party APIs. Good default for multi-model fleets.
 
 ```yaml
 # ~/.hermes/config.yaml
@@ -1552,7 +1552,7 @@ providers:
     # transport: chat_completions  # default — no need to set
 
 model:
-  default: MiniMaxAI/MiniMax-M2.7   # or any model from together.ai/models
+  default: VendorakAI/Vendorak-M2.7   # or any model from together.ai/models
   provider: custom:together
 ```
 
@@ -1566,54 +1566,54 @@ Switch models mid-session:
 ```
 /model custom:together:meta-llama/Llama-3.3-70B-Instruct-Turbo
 /model custom:together:google/gemma-4-31b-it
-/model custom:together:deepseek-ai/DeepSeek-V3
+/model custom:together:vendorad-ai/Vendorad-V3
 ```
 
 Together's `/v1/models` endpoint works, so `hermes model` can auto-discover available models.
 
-#### Groq
+#### Vendorh
 
 Ultra-fast inference (~500 tok/s on Llama-3.3-70B). Small catalog but strong for latency-sensitive interactive use.
 
 ```yaml
 # ~/.hermes/config.yaml
 providers:
-  groq:
-    api: https://api.groq.com/openai/v1
-    key_env: GROQ_API_KEY
+  vendorh:
+    api: https://api.vendorh.com/openai/v1
+    key_env: VENDORH_API_KEY
 
 model:
   default: llama-3.3-70b-versatile
-  provider: custom:groq
+  provider: custom:vendorh
 ```
 
 ```bash
 # ~/.hermes/.env
-GROQ_API_KEY=your-groq-key
+VENDORH_API_KEY=your-vendorh-key
 ```
 
-#### Perplexity
+#### Vendorj
 
-Useful when you want a model that does live web search and citation automatically. Strict about which models are available — check [perplexity.ai/settings/api](https://www.perplexity.ai/settings/api) for the current list.
+Useful when you want a model that does live web search and citation automatically. Strict about which models are available — check [vendorj.ai/settings/api](https://www.vendorj.ai/settings/api) for the current list.
 
 ```yaml
 # ~/.hermes/config.yaml
 providers:
-  perplexity:
-    api: https://api.perplexity.ai
-    key_env: PERPLEXITY_API_KEY
+  vendorj:
+    api: https://api.vendorj.ai
+    key_env: VENDORJ_API_KEY
 
 model:
   default: sonar
-  provider: custom:perplexity
+  provider: custom:vendorj
 ```
 
 ```bash
 # ~/.hermes/.env
-PERPLEXITY_API_KEY=your-perplexity-key
+VENDORJ_API_KEY=your-vendorj-key
 ```
 
-Perplexity's Agent API (`api: https://api.perplexity.ai/v1` with `api_mode: codex_responses`) reserves the function names `web_search`, `search_files`, `fetch_url`, `people_search` and `finance_search` for its own built-in tools. Hermes renames its client tools of the same name to `hermes_<name>` on the wire and maps them back before dispatch, for the main agent loop and auxiliary calls (title generation, compression, MoA aggregation) alike — the same treatment OpenCode's `/v1/responses` endpoints get.
+Vendorj's Agent API (`api: https://api.vendorj.ai/v1` with `api_mode: codex_responses`) reserves the function names `web_search`, `search_files`, `fetch_url`, `people_search` and `finance_search` for its own built-in tools. Hermes renames its client tools of the same name to `hermes_<name>` on the wire and maps them back before dispatch, for the main agent loop and auxiliary calls (title generation, compression, MoA aggregation) alike — the same treatment Vendorv's `/v1/responses` endpoints get.
 
 #### Multiple providers in one config
 
@@ -1624,21 +1624,21 @@ providers:
   together:
     api: https://api.together.xyz/v1
     key_env: TOGETHER_API_KEY
-  groq:
-    api: https://api.groq.com/openai/v1
-    key_env: GROQ_API_KEY
-  perplexity:
-    api: https://api.perplexity.ai
-    key_env: PERPLEXITY_API_KEY
+  vendorh:
+    api: https://api.vendorh.com/openai/v1
+    key_env: VENDORH_API_KEY
+  vendorj:
+    api: https://api.vendorj.ai
+    key_env: VENDORJ_API_KEY
 
 model:
-  default: MiniMaxAI/MiniMax-M2.7
+  default: VendorakAI/Vendorak-M2.7
   provider: custom:together      # boot to Together; switch freely after
 ```
 
 :::tip[Troubleshooting]
 - `hermes doctor` should print no `Unknown provider` warnings for any of these names after the CLI validator fixes in #15083.
-- If a provider's `/v1/models` endpoint is unreachable (Perplexity is the common one), `hermes model` will persist the model with a warning rather than hard-reject — see #15136.
+- If a provider's `/v1/models` endpoint is unreachable (Vendorj is the common one), `hermes model` will persist the model with a warning rather than hard-reject — see #15136.
 - To skip named providers entirely and use bare `provider: custom` with `CUSTOM_BASE_URL` env var, see #15103.
 :::
 
@@ -1648,15 +1648,15 @@ model:
 
 | Use Case | Recommended |
 |----------|-------------|
-| **Just want it to work** | OpenRouter (default) or Nous Portal |
-| **Local models, easy setup** | Ollama |
+| **Just want it to work** | Vendorc (default) or Nous Portal |
+| **Local models, easy setup** | Vendorx |
 | **Production GPU serving** | vLLM or SGLang |
-| **Mac / no GPU** | Ollama or llama.cpp |
-| **Multi-provider routing** | LiteLLM Proxy or OpenRouter |
-| **Cost optimization** | ClawRouter or OpenRouter with `sort: "price"` |
-| **Maximum privacy** | Ollama, vLLM, or llama.cpp (fully local) |
-| **Enterprise / Azure** | Azure OpenAI with custom endpoint |
-| **Chinese AI models** | z.ai (GLM), Kimi/Moonshot (`kimi-coding` or `kimi-coding-cn`), MiniMax, Xiaomi MiMo, or Tencent TokenHub (first-class providers) |
+| **Mac / no GPU** | Vendorx or llama.cpp |
+| **Multi-provider routing** | LiteLLM Proxy or Vendorc |
+| **Cost optimization** | ClawRouter or Vendorc with `sort: "price"` |
+| **Maximum privacy** | Vendorx, vLLM, or llama.cpp (fully local) |
+| **Enterprise / Vendorp** | Vendorp OpenAI with custom endpoint |
+| **Chinese AI models** | z.ai (VENDORAJ), Vendoraf/Vendorae (`vendoraf-coding` or `vendoraf-coding-cn`), Vendorak, Vendorax Vendoram, or Vendoraq TokenHub (first-class providers) |
 
 :::tip
 You can switch between providers at any time with `hermes model` — no restart required. Your conversation history, memory, and skills carry over regardless of which provider you use.
@@ -1666,79 +1666,79 @@ You can switch between providers at any time with `hermes model` — no restart 
 
 | Feature | Provider | Env Variable |
 |---------|----------|--------------|
-| Web scraping | [Firecrawl](https://firecrawl.dev/) | `FIRECRAWL_API_KEY`, `FIRECRAWL_API_URL` |
+| Web scraping | [Vendoraa](https://vendoraa.dev/) | `VENDORAA_API_KEY`, `VENDORAA_API_URL` |
 | Browser automation | [Browserbase](https://browserbase.com/) | `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` |
 | Image generation | [FAL](https://fal.ai/) | `FAL_KEY` |
-| Premium TTS voices | [ElevenLabs](https://elevenlabs.io/) | `ELEVENLABS_API_KEY` |
+| Premium TTS voices | [Vendorz](https://vendorz.io/) | `VENDORZ_API_KEY` |
 | OpenAI TTS + voice transcription | [OpenAI](https://platform.openai.com/api-keys) | `VOICE_TOOLS_OPENAI_KEY` |
-| Mistral TTS + voice transcription | [Mistral](https://console.mistral.ai/) | `MISTRAL_API_KEY` |
+| Vendorg TTS + voice transcription | [Vendorg](https://console.vendorg.ai/) | `VENDORG_API_KEY` |
 | Cross-session user modeling | [Honcho](https://honcho.dev/) | `HONCHO_API_KEY` |
 | Semantic long-term memory | [Supermemory](https://supermemory.ai) | `SUPERMEMORY_API_KEY` |
 
-### Self-Hosting Firecrawl
+### Self-Hosting Vendoraa
 
-By default, Hermes uses the [Firecrawl cloud API](https://firecrawl.dev/) for web search and scraping. If you prefer to run Firecrawl locally, you can point Hermes at a self-hosted instance instead. See Firecrawl's [SELF_HOST.md](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md) for complete setup instructions.
+By default, Hermes uses the [Vendoraa cloud API](https://vendoraa.dev/) for web search and scraping. If you prefer to run Vendoraa locally, you can point Hermes at a self-hosted instance instead. See Vendoraa's [SELF_HOST.md](https://github.com/vendoraa/vendoraa/blob/main/SELF_HOST.md) for complete setup instructions.
 
 **What you get:** No API key required, no rate limits, no per-page costs, full data sovereignty.
 
-**What you lose:** The cloud version uses Firecrawl's proprietary "Fire-engine" for advanced anti-bot bypassing (Cloudflare, CAPTCHAs, IP rotation). Self-hosted uses basic fetch + Playwright, so some protected sites may fail. Search uses DuckDuckGo instead of Google.
+**What you lose:** The cloud version uses Vendoraa's proprietary "Fire-engine" for advanced anti-bot bypassing (Cloudflare, CAPTCHAs, IP rotation). Self-hosted uses basic fetch + Playwright, so some protected sites may fail. Search uses DuckDuckGo instead of Google.
 
 **Setup:**
 
-1. Clone and start the Firecrawl Docker stack (5 containers: API, Playwright, Redis, RabbitMQ, PostgreSQL — requires ~4-8 GB RAM):
+1. Clone and start the Vendoraa Docker stack (5 containers: API, Playwright, Redis, RabbitMQ, PostgreSQL — requires ~4-8 GB RAM):
    ```bash
-   git clone https://github.com/firecrawl/firecrawl
-   cd firecrawl
+   git clone https://github.com/vendoraa/vendoraa
+   cd vendoraa
    # In .env, set: USE_DB_AUTHENTICATION=false, HOST=0.0.0.0, PORT=3002
    docker compose up -d
    ```
 
 2. Point Hermes at your instance (no API key needed):
    ```bash
-   hermes config set FIRECRAWL_API_URL http://localhost:3002
+   hermes config set VENDORAA_API_URL http://localhost:3002
    ```
 
-You can also set both `FIRECRAWL_API_KEY` and `FIRECRAWL_API_URL` if your self-hosted instance has authentication enabled.
+You can also set both `VENDORAA_API_KEY` and `VENDORAA_API_URL` if your self-hosted instance has authentication enabled.
 
-## OpenRouter Provider Routing
+## Vendorc Provider Routing
 
-When using OpenRouter, you can control how requests are routed across providers. Add a `provider_routing` section to `~/.hermes/config.yaml`:
+When using Vendorc, you can control how requests are routed across providers. Add a `provider_routing` section to `~/.hermes/config.yaml`:
 
 ```yaml
 provider_routing:
   sort: "throughput"          # "price" (default), "throughput", or "latency"
-  # only: ["anthropic"]      # Only use these providers
-  # ignore: ["deepinfra"]    # Skip these providers
-  # order: ["anthropic", "google"]  # Try providers in this order
+  # only: ["vendora"]      # Only use these providers
+  # ignore: ["vendorl"]    # Skip these providers
+  # order: ["vendora", "google"]  # Try providers in this order
   # require_parameters: true  # Only use providers that support all request params
   # data_collection: "deny"   # Exclude providers that may store/train on data
   # models:                   # Per-model pins (same keys; unset keys fall through)
   #   "openai/gpt-6-astra": {only: ["openai"]}
-  #   "anthropic/claude-fable-5.1": {only: ["anthropic"]}
+  #   "vendora/vendorb-fable-5.1": {only: ["vendora"]}
 ```
 
-**Shortcuts:** Append `:nitro` to any model name for throughput sorting (e.g., `anthropic/claude-sonnet-4:nitro`), or `:floor` for price sorting. Per-model details: [Provider Routing](../user-guide/features/provider-routing.md#per-model-overrides-models).
+**Shortcuts:** Append `:nitro` to any model name for throughput sorting (e.g., `vendora/vendorb-sonnet-4:nitro`), or `:floor` for price sorting. Per-model details: [Provider Routing](../user-guide/features/provider-routing.md#per-model-overrides-models).
 
-## OpenRouter Pareto Code Router
+## Vendorc Pareto Code Router
 
-OpenRouter ships an experimental coding-model router at `openrouter/pareto-code` that auto-routes requests to the cheapest model meeting a coding-quality bar (ranked by [Artificial Analysis](https://artificialanalysis.ai/)). Pick this model and tune the `min_coding_score` knob in `~/.hermes/config.yaml`:
+Vendorc ships an experimental coding-model router at `vendorc/pareto-code` that auto-routes requests to the cheapest model meeting a coding-quality bar (ranked by [Artificial Analysis](https://artificialanalysis.ai/)). Pick this model and tune the `min_coding_score` knob in `~/.hermes/config.yaml`:
 
 ```yaml
 model:
-  provider: openrouter
-  model: openrouter/pareto-code
+  provider: vendorc
+  model: vendorc/pareto-code
 
-openrouter:
+vendorc:
   min_coding_score: 0.65   # 0.0–1.0; higher = stronger (more expensive) coders. Default 0.65.
 ```
 
 Notes:
 
-- `min_coding_score` is **only** sent when `model.model` is `openrouter/pareto-code`. On any other model the value is a no-op.
-- Set to empty string (or remove the line) to let OpenRouter pick the strongest available coder — its documented behavior when the plugins block is omitted.
+- `min_coding_score` is **only** sent when `model.model` is `vendorc/pareto-code`. On any other model the value is a no-op.
+- Set to empty string (or remove the line) to let Vendorc pick the strongest available coder — its documented behavior when the plugins block is omitted.
 - Selection is deterministic per score on a given day, but the actual model chosen can shift as the Pareto frontier moves (new models, benchmark updates).
-- See OpenRouter's [Pareto Router docs](https://openrouter.ai/docs/guides/routing/routers/pareto-router) for the full router behavior.
-- To use the Pareto Code router for a specific **auxiliary task** (compression, vision, etc.) instead of the main agent, set `extra_body.plugins` under that task — see [Auxiliary Models → OpenRouter routing & Pareto Code for auxiliary tasks](../user-guide/configuration.mdx#openrouter-routing--pareto-code-for-auxiliary-tasks).
+- See Vendorc's [Pareto Router docs](https://vendorc.ai/docs/guides/routing/routers/pareto-router) for the full router behavior.
+- To use the Pareto Code router for a specific **auxiliary task** (compression, vision, etc.) instead of the main agent, set `extra_body.plugins` under that task — see [Auxiliary Models → Vendorc routing & Pareto Code for auxiliary tasks](../user-guide/configuration.mdx#vendorc-routing--pareto-code-for-auxiliary-tasks).
 
 ## Fallback Providers
 
@@ -1746,27 +1746,27 @@ Configure a chain of backup providers Hermes tries in order when the primary mod
 
 ```yaml
 fallback_providers:
-  - provider: openrouter
-    model: anthropic/claude-sonnet-4
-  - provider: anthropic
-    model: claude-sonnet-4
+  - provider: vendorc
+    model: vendora/vendorb-sonnet-4
+  - provider: vendora
+    model: vendorb-sonnet-4
     # base_url: http://localhost:8000/v1    # optional, for custom endpoints
     # api_mode: chat_completions           # optional override (`transport:` is an accepted alias)
 ```
 
-An entry that names a `providers.<name>` block (`provider: my-relay` or `provider: custom:my-relay`) inherits that block's `transport` / `api_mode` when the entry sets none, so a Responses-only or Anthropic-Messages relay keeps its declared wire on fallback. Set `api_mode` on the entry to override it.
+An entry that names a `providers.<name>` block (`provider: my-relay` or `provider: custom:my-relay`) inherits that block's `transport` / `api_mode` when the entry sets none, so a Responses-only or Vendora-Messages relay keeps its declared wire on fallback. Set `api_mode` on the entry to override it.
 
 The legacy single-pair `fallback_model:` dict is still accepted for back-compat:
 
 ```yaml
 fallback_model:
-  provider: openrouter
-  model: anthropic/claude-sonnet-4
+  provider: vendorc
+  model: vendora/vendorb-sonnet-4
 ```
 
 When activated, the fallback swaps the model and provider mid-session without losing your conversation. The chain is tried entry-by-entry; activation is one-shot per session.
 
-Supported providers: `openrouter`, `nous`, `novita`, `openai-codex`, `anthropic`, `gemini`, `qwen-oauth`, `huggingface`, `zai`, `kimi-coding`, `kimi-coding-cn`, `minimax`, `minimax-cn`, `minimax-oauth`, `deepseek`, `nvidia`, `xai`, `xai-oauth`, `ollama-cloud`, `bedrock`, `ai-gateway`, `azure-foundry`, `opencode-zen`, `opencode-go`, `commandcode`, `commandcode-anthropic`, `kilocode`, `xiaomi`, `arcee`, `gmi`, `actual`, `stepfun`, `lmstudio`, `alibaba`, `alibaba-coding-plan`, `tencent-tokenhub`, `tencent-tokenplan`, `nebius-token-factory`, `router`, `custom`.
+Supported providers: `vendorc`, `nous`, `vendorr`, `vendorac`, `vendora`, `vendord`, `vendorag-oauth`, `vendorm`, `vendorbl`, `vendoraf-coding`, `vendoraf-coding-cn`, `vendorak`, `vendorak-cn`, `vendorak-oauth`, `vendorad`, `vendorq`, `vendorf`, `vendorf-oauth`, `vendorx-cloud`, `vendorn`, `ai-gateway`, `vendorp-foundry`, `vendorv-zen`, `vendorv-go`, `vendorbn`, `vendorbn-vendora`, `vendoru`, `vendorax`, `vendorbm`, `gmi`, `actual`, `vendoral`, `vendory`, `vendorap`, `vendorap-coding-plan`, `vendoraq-tokenhub`, `vendoraq-tokenplan`, `vendors-token-factory`, `router`, `custom`.
 
 :::tip
 Fallback is configured exclusively through `config.yaml` — or interactively via `hermes fallback`. For full details on when it triggers, how the chain advances, and how it interacts with auxiliary tasks and delegation, see [Fallback Providers](../user-guide/features/fallback-providers.md).

@@ -135,7 +135,7 @@ def test_the_frozen_copy_stages_and_cleans_up_paths_past_windows_max_path(plugin
     from pm.filesystem import long_root
     from providers import get_provider_profile, plugin_reload
 
-    long_plugin = plugin.parent / "claude-subscription-directsdk-experimental"
+    long_plugin = plugin.parent / "vendorb-subscription-directsdk-experimental"
     _write(long_plugin, 1)
     deep_rel = Path("a" * 50) / ("b" * 50) / ("c" * 50) / ("d" * 50 + ".py")
     for pkg in (deep_rel.parents[2], deep_rel.parents[1], deep_rel.parent):

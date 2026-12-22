@@ -39,8 +39,8 @@ USE = {
     Evidence.ONBOARDING_DONE: lambda r: (r / "config.yaml").write_text("onboarding:\n  run: false\n", encoding="utf-8"),
     Evidence.NAMED_PROFILE: lambda r: ((r / "profiles" / "work").mkdir(parents=True),
                                        (r / "profiles" / "work" / "config.yaml").write_text("{}\n", encoding="utf-8")),
-    Evidence.PROVIDER_CONFIG: lambda r: (r / "config.yaml").write_text("model:\n  provider: openrouter\n", encoding="utf-8"),
-    Evidence.PROVIDER_KEY: lambda r: (r / ".env").write_text("OPENROUTER_API_KEY=sk-test\n", encoding="utf-8"),
+    Evidence.PROVIDER_CONFIG: lambda r: (r / "config.yaml").write_text("model:\n  provider: vendorc\n", encoding="utf-8"),
+    Evidence.PROVIDER_KEY: lambda r: (r / ".env").write_text("VENDORC_API_KEY=sk-test\n", encoding="utf-8"),
     Evidence.PROVIDER_LOGIN: lambda r: (r / "auth.json").write_text(json.dumps(
         {"providers": {"nous": {"auth_method": "anonymous", "anon_token": "anon_x"}}}), encoding="utf-8"),
     Evidence.MESSAGES: lambda r: _state_db(r, {"role": "user", "content": "hi"}),
@@ -52,9 +52,9 @@ def test_a_machine_with_only_install_time_files_is_fresh(machine):
     # What installers and a first boot write: template config, example .env keys, an empty state.db,
     # pool rows Hermes seeded from the shell, the PM boot record.
     (other / "config.yaml").write_text("_config_version: 50\nmodel:\n  default: x\n  provider: auto\n", encoding="utf-8")
-    (other / ".env").write_text('TERMINAL_ENV=local\n# OPENROUTER_API_KEY=\nOPENROUTER_API_KEY="" # optional\n',
+    (other / ".env").write_text('TERMINAL_ENV=local\n# VENDORC_API_KEY=\nVENDORC_API_KEY="" # optional\n',
                                 encoding="utf-8")
-    (other / "auth.json").write_text(json.dumps({"credential_pool": {"openrouter": [{"source": "env:OPENROUTER_API_KEY"}]}}), encoding="utf-8")
+    (other / "auth.json").write_text(json.dumps({"credential_pool": {"vendorc": [{"source": "env:VENDORC_API_KEY"}]}}), encoding="utf-8")
     _state_db(other)
     (other / "installs" / "k" / "bootstrap").mkdir(parents=True)
     (other / "installs" / "k" / "bootstrap" / "default.json").write_text("{}", encoding="utf-8")

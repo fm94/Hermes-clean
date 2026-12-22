@@ -40,12 +40,12 @@ it('a provider disconnect for This device runs in a This device shell, never in 
   $terminals.set([{ auto: true, connectionId: 'homelab', cwd: '', id: 'remote-tab', kind: 'user', title: 'bash' }])
   $activeTerminalId.set('remote-tab')
 
-  expect(runInTerminal('rm -f ~/.claude/.credentials.json', 'local')).toBe(true)
+  expect(runInTerminal('rm -f ~/.vendorb/.credentials.json', 'local')).toBe(true)
 
   // The tab in front is now one on This device, and the queued command names that machine.
   expect($activeTerminal.get()?.connectionId).toBe('local')
   expect($terminalInjection.get()).toEqual({
-    command: 'rm -f ~/.claude/.credentials.json',
+    command: 'rm -f ~/.vendorb/.credentials.json',
     terminalId: $activeTerminal.get()?.id
   })
   expect($terminals.get().find(term => term.id === 'remote-tab')?.connectionId).toBe('homelab')

@@ -22,7 +22,7 @@ def _make_agent(fallback_model=None):
     ):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -32,7 +32,7 @@ def _make_agent(fallback_model=None):
         return agent
 
 
-def _mock_client(base_url="https://openrouter.ai/api/v1", api_key="fb-key"):
+def _mock_client(base_url="https://vendorc.ai/api/v1", api_key="fb-key"):
     mock = MagicMock()
     mock.base_url = base_url
     mock.api_key = api_key
@@ -49,8 +49,8 @@ class TestFallbackChainInit:
     def test_invalid_entries_filtered(self):
         fbs = [
             {"provider": "openai", "model": "gpt-4o"},
-            {"provider": "", "model": "glm-4.7"},
-            {"provider": "zai"},
+            {"provider": "", "model": "vendoraj-4.7"},
+            {"provider": "vendorbl"},
             "not-a-dict",
         ]
         agent = _make_agent(fallback_model=fbs)
@@ -78,7 +78,7 @@ class TestFallbackChainAdvancement:
     def test_advances_index(self):
         fbs = [
             {"provider": "openai", "model": "gpt-4o"},
-            {"provider": "zai", "model": "glm-4.7"},
+            {"provider": "vendorbl", "model": "vendoraj-4.7"},
         ]
         agent = _make_agent(fallback_model=fbs)
         with patch("agent.auxiliary_client.resolve_provider_client",
@@ -93,21 +93,21 @@ class TestFallbackChainAdvancement:
     def test_records_sequential_switches_in_order(self, _clock):
         agent = _make_agent(
             fallback_model=[
-                {"provider": "zai", "model": "glm-5.2"},
-                {"provider": "deepseek", "model": "deepseek-v4-flash"},
+                {"provider": "vendorbl", "model": "vendoraj-5.2"},
+                {"provider": "vendorad", "model": "vendorad-v4-flash"},
             ],
         )
         agent.model = "gpt-5.6-sol"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         shown = []
         agent.status_callback = lambda kind, text: shown.append((kind, str(text)))
         clients = [
             _mock_client(base_url="https://api.z.ai/v1"),
-            _mock_client(base_url="https://api.deepseek.com/v1"),
+            _mock_client(base_url="https://api.vendorad.com/v1"),
         ]
         with patch(
             "agent.auxiliary_client.resolve_provider_client",
-            side_effect=[(clients[0], "glm-5.2"), (clients[1], "deepseek-v4-flash")],
+            side_effect=[(clients[0], "vendoraj-5.2"), (clients[1], "vendorad-v4-flash")],
         ):
             # The error handler records the provider's words while the failing route's key is still on the
             # agent; the switch for that reason quotes them, the echoed key masked by value.
@@ -124,10 +124,10 @@ class TestFallbackChainAdvancement:
         # messaging adapter's next lifecycle line cannot edit it away.
         assert [kind for kind, _ in shown] == ["fallback", "fallback"]
         texts = [text for _, text in shown]
-        assert "gpt-5.6-sol" in texts[0] and "glm-5.2" in texts[0]
+        assert "gpt-5.6-sol" in texts[0] and "vendoraj-5.2" in texts[0]
         assert "quota exceeded" in texts[0] and "opaque-primary-credential-9f3" not in texts[0]
         # The second switch had no recorded error of its own: it never borrows the first one's.
-        assert "glm-5.2" in texts[1] and "deepseek-v4-flash" in texts[1] and "quota" not in texts[1]
+        assert "vendoraj-5.2" in texts[1] and "vendorad-v4-flash" in texts[1] and "quota" not in texts[1]
         assert not getattr(agent, "_pending_fallback_notice", None)
 
     def test_skips_unconfigured_provider_to_next(self):
@@ -155,14 +155,14 @@ class TestFallbackChainAdvancement:
         calls = []
         monkeypatch.setattr(shared_metrics_events, "record_fallback", lambda **kw: calls.append(kw))
         agent = _make_agent(fallback_model=[
-            {"provider": "broken", "model": "nope"}, {"provider": "zai", "model": "glm-5.2"},
+            {"provider": "broken", "model": "nope"}, {"provider": "vendorbl", "model": "vendoraj-5.2"},
         ])
         agent.provider = "nous"
         with patch("agent.auxiliary_client.resolve_provider_client",
-                   side_effect=[(None, None), (_mock_client(base_url="https://api.z.ai/v1"), "glm-5.2")]):
+                   side_effect=[(None, None), (_mock_client(base_url="https://api.z.ai/v1"), "vendoraj-5.2")]):
             assert agent._try_activate_fallback(FailoverReason.rate_limit) is True
 
-        assert [(kw["from_provider"], kw["to_provider"]) for kw in calls] == [("nous", "zai")]
+        assert [(kw["from_provider"], kw["to_provider"]) for kw in calls] == [("nous", "vendorbl")]
         assert fallback_fields(**calls[0])["error_class"] == "rate_limit"
 
     def test_skips_provider_that_raises_to_next(self):
@@ -207,21 +207,21 @@ class TestFallbackChainAdvancement:
             assert mock_rpc.call_args.kwargs["explicit_api_key"] == "env-secret"
 
 
-    def test_nous_anthropic_fallback_uses_the_messages_wire(self, monkeypatch):
-        """Portal Claude fallbacks must not stay on chat_completions when the native wire is selected.
+    def test_nous_vendora_fallback_uses_the_messages_wire(self, monkeypatch):
+        """Portal Vendorb fallbacks must not stay on chat_completions when the native wire is selected.
 
         ``resolve_provider_client`` still returns an OpenAI client for Nous;
         activation has to re-derive api_mode from the model and rebuild the
-        Anthropic client — otherwise the turn POSTs /chat/completions. The wire
-        is opt-in since 2026-09-06 (``nous.anthropic_wire``, see ``nous_api_mode``).
+        Vendora client — otherwise the turn POSTs /chat/completions. The wire
+        is opt-in since 2026-09-06 (``nous.vendora_wire``, see ``nous_api_mode``).
         """
         from hermes_cli import providers as _providers
-        monkeypatch.setattr(_providers, "_nous_anthropic_wire", lambda: "native")
+        monkeypatch.setattr(_providers, "_nous_vendora_wire", lambda: "native")
         portal = "https://inference-api.nousresearch.com/v1"
         fbs = [
             {
                 "provider": "nous",
-                "model": "anthropic/claude-opus-4.8",
+                "model": "vendora/vendorb-opus-4.8",
             }
         ]
         agent = _make_agent(fallback_model=fbs)
@@ -231,7 +231,7 @@ class TestFallbackChainAdvancement:
             rebuilt["count"] += 1
             rebuilt["api_key"] = api_key
             rebuilt["base_url"] = base_url
-            return MagicMock(name="anthropic-client")
+            return MagicMock(name="vendora-client")
 
         with (
             patch(
@@ -242,7 +242,7 @@ class TestFallbackChainAdvancement:
                 "agent.auxiliary_client.resolve_provider_client",
                 return_value=(
                     _mock_client(base_url=portal, api_key="portal-jwt"),
-                    "anthropic/claude-opus-4.8",
+                    "vendora/vendorb-opus-4.8",
                 ),
             ),
             patch(
@@ -250,22 +250,22 @@ class TestFallbackChainAdvancement:
                 side_effect=lambda m, p: m,
             ),
             patch(
-                "agent.anthropic_adapter.build_anthropic_client",
+                "agent.vendora_adapter.build_vendora_client",
                 side_effect=_fake_build,
             ),
         ):
             assert agent._try_activate_fallback() is True
 
-        assert agent.api_mode == "anthropic_messages"
+        assert agent.api_mode == "vendora_messages"
         assert agent.provider == "nous"
-        assert agent.model == "anthropic/claude-opus-4.8"
+        assert agent.model == "vendora/vendorb-opus-4.8"
         assert agent.client is None
         assert rebuilt["count"] == 1
         assert rebuilt["api_key"] == "portal-jwt"
         assert rebuilt["base_url"] == portal
-        assert agent._anthropic_client is not None
+        assert agent._vendora_client is not None
 
-    def test_nous_non_anthropic_fallback_stays_on_chat_completions(self):
+    def test_nous_non_vendora_fallback_stays_on_chat_completions(self):
         portal = "https://inference-api.nousresearch.com/v1"
         fbs = [{"provider": "nous", "model": "hermes-4-405b"}]
         agent = _make_agent(fallback_model=fbs)
@@ -286,8 +286,8 @@ class TestFallbackChainAdvancement:
                 side_effect=lambda m, p: m,
             ),
             patch(
-                "agent.anthropic_adapter.build_anthropic_client",
-                side_effect=AssertionError("must not build Anthropic client"),
+                "agent.vendora_adapter.build_vendora_client",
+                side_effect=AssertionError("must not build Vendora client"),
             ),
         ):
             assert agent._try_activate_fallback() is True
@@ -295,16 +295,16 @@ class TestFallbackChainAdvancement:
         assert agent.api_mode == "chat_completions"
         assert agent.client is not None
 
-    @pytest.mark.parametrize("provider", ["xai-oauth", "xai"])
-    def test_xai_oauth_fallback_sets_codex_responses(self, provider):
-        """An xai / xai-oauth fallback must leave agent.api_mode as codex_responses.
+    @pytest.mark.parametrize("provider", ["vendorf-oauth", "vendorf"])
+    def test_vendorf_oauth_fallback_sets_codex_responses(self, provider):
+        """An vendorf / vendorf-oauth fallback must leave agent.api_mode as codex_responses.
 
-        Regression for #54671 / #62881: both xAI providers serve the Responses
-        API (like openai-codex) and the primary path pins them there, so the
+        Regression for #54671 / #62881: both vendorf providers serve the Responses
+        API (like vendorac) and the primary path pins them there, so the
         fallback wire must select ``codex_responses`` rather than defaulting to
-        chat_completions (grok-4.5 does not match the GPT-5 heuristic).
+        chat_completions (vendore-4.5 does not match the GPT-5 heuristic).
         """
-        fbs = [{"provider": provider, "model": "grok-4.5"}]
+        fbs = [{"provider": provider, "model": "vendore-4.5"}]
         agent = _make_agent(fallback_model=fbs)
         with (
             patch(
@@ -313,7 +313,7 @@ class TestFallbackChainAdvancement:
             ),
             patch(
                 "agent.auxiliary_client.resolve_provider_client",
-                return_value=(_mock_client(base_url="https://api.x.ai/v1"), "grok-4.5"),
+                return_value=(_mock_client(base_url="https://api.x.ai/v1"), "vendore-4.5"),
             ),
         ):
             assert agent._try_activate_fallback() is True
@@ -321,14 +321,14 @@ class TestFallbackChainAdvancement:
             assert agent.api_mode == "codex_responses"
 
     @pytest.mark.parametrize(("provider", "shadow", "expected"), [
-        ("grok", None, "codex_responses"), ("x-ai", None, "codex_responses"),
-        ("grok-oauth", None, "codex_responses"), ("grok", "grok", "chat_completions"),
-        # The client resolver falls back to the canonical name, so providers.xai owns grok too.
-        ("grok", "xai", "chat_completions"),
+        ("vendore", None, "codex_responses"), ("x-ai", None, "codex_responses"),
+        ("vendore-oauth", None, "codex_responses"), ("vendore", "vendore", "chat_completions"),
+        # The client resolver falls back to the canonical name, so providers.vendorf owns vendore too.
+        ("vendore", "vendorf", "chat_completions"),
     ])
-    def test_xai_alias_fallback_selects_the_wire_of_the_provider_it_resolves_to(
+    def test_vendorf_alias_fallback_selects_the_wire_of_the_provider_it_resolves_to(
             self, provider, shadow, expected, tmp_path, monkeypatch):
-        """``grok`` / ``x-ai`` are xai to the router, so the fallback wire matches; a ``providers:``
+        """``vendore`` / ``x-ai`` are vendorf to the router, so the fallback wire matches; a ``providers:``
         entry under the alias or its canonical name owns the route instead and keeps host detection."""
         import json
         home = tmp_path / "home"
@@ -337,11 +337,11 @@ class TestFallbackChainAdvancement:
         if shadow:
             cfg = {"providers": {shadow: {"base_url": "https://relay.example/v1", "api_key": "k"}}}
             (home / "config.yaml").write_text(json.dumps(cfg), encoding="utf-8")
-        agent = _make_agent(fallback_model=[{"provider": provider, "model": "grok-4.5"}])
+        agent = _make_agent(fallback_model=[{"provider": provider, "model": "vendore-4.5"}])
         with (
             patch("agent.chat_completion_helpers._fallback_entry_unavailable_without_network", return_value=None),
             patch("agent.auxiliary_client.resolve_provider_client",
-                  return_value=(_mock_client(base_url="https://relay.example/v1"), "grok-4.5")),
+                  return_value=(_mock_client(base_url="https://relay.example/v1"), "vendore-4.5")),
         ):
             assert agent._try_activate_fallback() is True
         assert (agent.provider, agent.api_mode) == (provider, expected)
@@ -379,14 +379,14 @@ class TestFallbackChainDedup:
         the first and use the second."""
         fbs = [
             # First entry == current state. Should be skipped.
-            {"provider": "openrouter", "model": "z-ai/glm-4.7"},
+            {"provider": "vendorc", "model": "z-ai/vendoraj-4.7"},
             # Second entry: real fallback.
-            {"provider": "zai", "model": "glm-4.7"},
+            {"provider": "vendorbl", "model": "vendoraj-4.7"},
         ]
         agent = _make_agent(fallback_model=fbs)
-        agent.provider = "openrouter"
-        agent.model = "z-ai/glm-4.7"
-        agent.base_url = "https://openrouter.ai/api/v1"
+        agent.provider = "vendorc"
+        agent.model = "z-ai/vendoraj-4.7"
+        agent.base_url = "https://vendorc.ai/api/v1"
 
         # Stub out resolve_provider_client so we can assert which entry was
         # actually used — return a MagicMock client tagged with the provider.
@@ -400,7 +400,7 @@ class TestFallbackChainDedup:
 
         assert ok is True
         # The first entry was skipped — only the second reached resolve.
-        assert called == [("zai", "glm-4.7")], (
+        assert called == [("vendorbl", "vendoraj-4.7")], (
             f"expected fallback to skip same-state entry, got call order: {called}"
         )
 
@@ -408,12 +408,12 @@ class TestFallbackChainDedup:
     def test_returns_false_when_only_self_matching_entries(self):
         """A chain with only self-matching entries exhausts to False."""
         fbs = [
-            {"provider": "openrouter", "model": "z-ai/glm-4.7"},
+            {"provider": "vendorc", "model": "z-ai/vendoraj-4.7"},
         ]
         agent = _make_agent(fallback_model=fbs)
-        agent.provider = "openrouter"
-        agent.model = "z-ai/glm-4.7"
-        agent.base_url = "https://openrouter.ai/api/v1"
+        agent.provider = "vendorc"
+        agent.model = "z-ai/vendoraj-4.7"
+        agent.base_url = "https://vendorc.ai/api/v1"
 
         with patch("agent.auxiliary_client.resolve_provider_client") as mock_resolve:
             ok = agent._try_activate_fallback()
@@ -421,8 +421,8 @@ class TestFallbackChainDedup:
         assert ok is False
         mock_resolve.assert_not_called()
 
-    def test_allows_xai_api_fallback_from_xai_oauth_same_host_model(self):
-        """xai-oauth and xai share api.x.ai but use different credentials.
+    def test_allows_vendorf_api_fallback_from_vendorf_oauth_same_host_model(self):
+        """vendorf-oauth and vendorf share api.x.ai but use different credentials.
 
         A spending-limit 403 on OAuth must still be able to fall over to the
         API-key provider even when both entries use the same model slug and
@@ -430,14 +430,14 @@ class TestFallbackChainDedup:
         """
         fbs = [
             {
-                "provider": "xai",
-                "model": "grok-4.5",
+                "provider": "vendorf",
+                "model": "vendore-4.5",
                 "base_url": "https://api.x.ai/v1",
             },
         ]
         agent = _make_agent(fallback_model=fbs)
-        agent.provider = "xai-oauth"
-        agent.model = "grok-4.5"
+        agent.provider = "vendorf-oauth"
+        agent.model = "vendore-4.5"
         agent.base_url = "https://api.x.ai/v1"
 
         called = []
@@ -454,9 +454,9 @@ class TestFallbackChainDedup:
                 ok = agent._try_activate_fallback()
 
         assert ok is True
-        assert called == [("xai", "grok-4.5")]
-        assert agent.provider == "xai"
-        assert agent.model == "grok-4.5"
+        assert called == [("vendorf", "vendore-4.5")]
+        assert agent.provider == "vendorf"
+        assert agent.model == "vendore-4.5"
 
 
 # ── extra_body re-resolution on fallback activation (#75091) ─────────────
@@ -559,8 +559,8 @@ def _write_moa_home(tmp_path, monkeypatch):
     (home / "config.yaml").write_text(yaml.safe_dump({
         "moa": {"default_preset": "default", "presets": {"default": {
             "enabled": True,
-            "reference_models": [{"provider": "xai", "model": "grok-4-fast"}],
-            "aggregator": {"provider": "xai", "model": "grok-4.6"},
+            "reference_models": [{"provider": "vendorf", "model": "vendore-4-fast"}],
+            "aggregator": {"provider": "vendorf", "model": "vendore-4.6"},
         }}},
     }))
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -583,9 +583,9 @@ class TestMoaPresetFallback:
         identity (preset name on the aggregator wire → 404; ``provider == "moa"`` guards misfire)."""
         _write_moa_home(tmp_path, monkeypatch)
         agent = _make_agent(fallback_model={"provider": "moa", "model": "default"})
-        aggregator_client = _mock_client(base_url="https://api.x.ai/v1/", api_key="xai-key")
+        aggregator_client = _mock_client(base_url="https://api.x.ai/v1/", api_key="vendorf-key")
         with patch("agent.auxiliary_client.resolve_provider_client",
-                   return_value=(aggregator_client, "grok-4.6")):
+                   return_value=(aggregator_client, "vendore-4.6")):
             assert agent._try_activate_fallback() is True
         _assert_bound_to_moa_preset(agent)
         assert agent.client is not aggregator_client
@@ -595,17 +595,17 @@ class TestMoaPresetFallback:
         """Primary without credentials at init walks the chain: a MoA entry lands on the preset
         with virtual pins, not on the aggregator slug with the aggregator's kwargs."""
         _write_moa_home(tmp_path, monkeypatch)
-        aggregator_client = _mock_client(base_url="https://api.x.ai/v1/", api_key="xai-key")
+        aggregator_client = _mock_client(base_url="https://api.x.ai/v1/", api_key="vendorf-key")
 
         def _route(provider, model=None, **_kw):
-            return (aggregator_client, "grok-4.6") if provider == "moa" else (None, None)
+            return (aggregator_client, "vendore-4.6") if provider == "moa" else (None, None)
 
         with (
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.auxiliary_client.resolve_provider_client", side_effect=_route),
         ):
-            agent = AIAgent(model="anthropic/claude-sonnet-4.5", provider="openrouter",
+            agent = AIAgent(model="vendora/vendorb-sonnet-4.5", provider="vendorc",
                             quiet_mode=True, skip_context_files=True, skip_memory=True,
                             fallback_model={"provider": "moa", "model": "default"})
         _assert_bound_to_moa_preset(agent)

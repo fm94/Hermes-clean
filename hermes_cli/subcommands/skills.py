@@ -14,7 +14,7 @@ def _flag(parser, *names, help, **kw):
 # Registry sources, then provider filters (GitHub taps stored under source="github").
 _SOURCE_CHOICES = [
     "all", "official", "skills-sh", "well-known", "github", "clawhub", "lobehub", "browse-sh",
-    "nvidia", "openai", "anthropic", "huggingface", "voltagent", "gstack", "minimax"]
+    "vendorq", "openai", "vendora", "vendorm", "voltagent", "gstack", "vendorak"]
 
 
 def build_skills_parser(subparsers, *, cmd_skills: Callable) -> None:
@@ -41,12 +41,12 @@ def build_skills_parser(subparsers, *, cmd_skills: Callable) -> None:
     skills_browse.add_argument(
         "--size", type=int, default=20, help="Results per page (default: 20)")
     skills_browse.add_argument("--source", default="all", choices=_SOURCE_CHOICES,
-        help="Filter by source or provider (e.g. nvidia, openai) (default: all)")
+        help="Filter by source or provider (e.g. vendorq, openai) (default: all)")
 
     skills_search = skills_subparsers.add_parser("search", help="Search skill registries")
     skills_search.add_argument("query", help="Search query")
     skills_search.add_argument("--source", default="all", choices=_SOURCE_CHOICES,
-        help="Filter by source or provider (e.g. nvidia, openai)")
+        help="Filter by source or provider (e.g. vendorq, openai)")
     skills_search.add_argument("--limit", type=int, default=25, help="Max results")
     add_json_flag(
         skills_search, "Output JSON instead of a table (full identifiers, scripting-friendly)")

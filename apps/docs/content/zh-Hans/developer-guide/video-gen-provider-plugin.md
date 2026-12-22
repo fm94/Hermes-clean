@@ -6,7 +6,7 @@ description: "如何为 Hermes Agent 构建视频生成后端插件"
 
 # 构建视频生成 Provider 插件
 
-视频生成 provider 插件注册一个后端，用于处理所有 `video_generate` 工具调用。内置 provider（xAI、FAL）以插件形式提供。将目录放入 `plugins/video_gen/<name>/` 即可添加新 provider 或覆盖内置 provider。
+视频生成 provider 插件注册一个后端，用于处理所有 `video_generate` 工具调用。内置 provider（vendorf、FAL）以插件形式提供。将目录放入 `plugins/video_gen/<name>/` 即可添加新 provider 或覆盖内置 provider。
 
 :::tip
 视频生成与[图像生成 Provider 插件](./image-gen-provider-plugin.md)几乎一一对应——如果你已构建过图像生成后端，对其结构应已了然于胸。主要区别在于：`capabilities()` 方法用于声明模态（modality）/宽高比/时长，以及路由约定（传入 `image_url` 则使用图生视频，省略则使用文生视频——provider 在内部选择正确的端点）。
@@ -228,4 +228,4 @@ def generate(self, prompt, *, image_url=None, model=None, **kwargs):
 
 ## 测试
 
-在 `tests/plugins/video_gen/test_<name>_plugin.py` 下添加冒烟测试。xAI 和 FAL 的测试展示了标准模式——注册、验证目录、分别在传入和不传入 `image_url` 的情况下测试路由，并断言在缺少认证时返回干净的错误响应。
+在 `tests/plugins/video_gen/test_<name>_plugin.py` 下添加冒烟测试。vendorf 和 FAL 的测试展示了标准模式——注册、验证目录、分别在传入和不传入 `image_url` 的情况下测试路由，并断言在缺少认证时返回干净的错误响应。

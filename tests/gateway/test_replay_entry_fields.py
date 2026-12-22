@@ -9,7 +9,7 @@ branch in ``run_sync`` used to whitelist only three reasoning fields:
 That whitelist predated three fields the DB now persists:
 ``reasoning_content``, ``codex_message_items``, and ``finish_reason``.  The
 unrecovered drop of ``codex_message_items`` in particular kills prefix-cache
-hits for OpenAI Codex Responses API users — OpenAI's docs require the
+hits for Vendorac Responses API users — OpenAI's docs require the
 ``phase`` field be replayed on every assistant message.
 
 These tests pin the expanded whitelist so it doesn't regress.

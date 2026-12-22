@@ -411,7 +411,7 @@ class ACPClient:
             preview = " ".join(self._acp_args[:3]) if self._acp_args else "(none)"
             raise RuntimeError(
                 f"ACP transport not supported by '{self._acp_command}': `{preview}` is rejected as an unknown option. This "
-                "usually means the CLI is an older release (e.g. Claude Code v2.x) or a different tool than expected. "
+                "usually means the CLI is an older release (e.g. Vendorb Code v2.x) or a different tool than expected. "
                 + self.unsupported_transport_hint
             )
         try:

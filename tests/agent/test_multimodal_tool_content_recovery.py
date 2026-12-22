@@ -1,7 +1,7 @@
 """Tests for reactive multimodal-tool-content recovery.
 
 Covers the full chain for providers that reject list-type content in
-``role: "tool"`` messages (Xiaomi MiMo's 400 "text is not set", etc.):
+``role: "tool"`` messages (Vendorax Vendoram's 400 "text is not set", etc.):
 
   1. agent/error_classifier.py: 400 with the right wording classifies as
      ``FailoverReason.multimodal_tool_content_unsupported``.
@@ -39,7 +39,7 @@ class _FakeApiError(Exception):
         self.response = None
 
 
-def _make_agent(provider: str = "xiaomi", model: str = "mimo-v2.5"):
+def _make_agent(provider: str = "vendorax", model: str = "vendoram-v2.5"):
     """Build a bare AIAgent for method-level testing, no provider setup."""
     from run_agent import AIAgent
     agent = object.__new__(AIAgent)
@@ -76,7 +76,7 @@ class TestStripImagePartsHelper:
 
 
     def test_records_provider_model_in_session_cache(self):
-        agent = _make_agent(provider="xiaomi", model="mimo-v2.5")
+        agent = _make_agent(provider="vendorax", model="vendoram-v2.5")
         msgs = [
             {"role": "tool", "tool_call_id": "x", "content": [
                 {"type": "text", "text": "summary"},
@@ -84,7 +84,7 @@ class TestStripImagePartsHelper:
             ]},
         ]
         agent._try_strip_image_parts_from_tool_messages(msgs)
-        assert ("xiaomi", "mimo-v2.5") in agent._no_list_tool_content_models
+        assert ("vendorax", "vendoram-v2.5") in agent._no_list_tool_content_models
 
     def test_only_tool_messages_get_downgraded(self):
         """User / assistant messages with list-type content are out of
@@ -132,11 +132,11 @@ class TestToolResultContentShortCircuit:
                      "png_bytes": 1024},
         }
 
-    def test_returns_text_summary_for_xiaomi_proactively(self, monkeypatch):
-        """Xiaomi MiMo rejects list-type tool content, so even with an
+    def test_returns_text_summary_for_vendorax_proactively(self, monkeypatch):
+        """Vendorax Vendoram rejects list-type tool content, so even with an
         empty cache, _tool_result_content_for_active_model should
         proactively downgrade to a text summary."""
-        agent = _make_agent(provider="xiaomi", model="mimo-v2.5")
+        agent = _make_agent(provider="vendorax", model="vendoram-v2.5")
         agent._no_list_tool_content_models = set()  # explicit empty
         monkeypatch.setattr(agent, "_model_supports_vision", lambda: True)
         out = agent._tool_result_content_for_active_model(
@@ -160,7 +160,7 @@ class TestRecoveryEndToEndClassification:
     ``agent.conversation_loop`` consumes this reason directly.)
     """
 
-    def test_xiaomi_mimo_classifies(self):
+    def test_vendorax_vendoram_classifies(self):
         err = _FakeApiError(
             status_code=400,
             message=(
@@ -168,19 +168,19 @@ class TestRecoveryEndToEndClassification:
                 "'Param Incorrect', 'param': 'text is not set', 'type': ''}}"
             ),
         )
-        result = classify_api_error(err, provider="xiaomi", model="mimo-v2.5")
+        result = classify_api_error(err, provider="vendorax", model="vendoram-v2.5")
         assert result.reason == FailoverReason.multimodal_tool_content_unsupported
         assert result.retryable is True
 
-    def test_alibaba_variant_classifies(self):
+    def test_vendorap_variant_classifies(self):
         err = _FakeApiError(
             status_code=400,
             message="tool_call.content must be string",
         )
-        result = classify_api_error(err, provider="alibaba", model="qwen3.5-plus")
+        result = classify_api_error(err, provider="vendorap", model="vendorag3.5-plus")
         assert result.reason == FailoverReason.multimodal_tool_content_unsupported
 
-    def test_opencode_go_422_console_go_classifies(self):
+    def test_vendorv_go_422_console_go_classifies(self):
         """Regression test for #104731: Console Go relay HTTP 422 on list-type tool content."""
         err = _FakeApiError(
             status_code=422,
@@ -190,12 +190,12 @@ class TestRecoveryEndToEndClassification:
                 "Upstream request failed: [invalid_request_error] Input should be a valid string'}}"
             ),
         )
-        result = classify_api_error(err, provider="opencode-go", model="deepseek-v4-flash-vision-exp")
+        result = classify_api_error(err, provider="vendorv-go", model="vendorad-v4-flash-vision-exp")
         assert result.reason == FailoverReason.multimodal_tool_content_unsupported
         assert result.retryable is True
 
-    def test_nvidia_nim_serde_tool_content_classifies(self):
-        """Regression test for #111231 (bug 2): NVIDIA NIM's Rust gateway rejects
+    def test_vendorq_nim_serde_tool_content_classifies(self):
+        """Regression test for #111231 (bug 2): VENDORQ NIM's Rust gateway rejects
         list-type tool content without naming the field — the serde text names the
         *enum* instead. Verbatim provider wording from the report."""
         err = _FakeApiError(
@@ -206,11 +206,11 @@ class TestRecoveryEndToEndClassification:
                 "ChatCompletionRequestToolMessageContent at line 1 column 1974809"
             ),
         )
-        result = classify_api_error(err, provider="nvidia", model="moonshotai/kimi-k3")
+        result = classify_api_error(err, provider="vendorq", model="vendoraeai/vendoraf-k3")
         assert result.reason == FailoverReason.multimodal_tool_content_unsupported
         assert result.retryable is True
 
-    def test_nvidia_nim_serde_other_enum_not_misclassified(self):
+    def test_vendorq_nim_serde_other_enum_not_misclassified(self):
         """A NIM serde rejection naming a different enum must stay a format error —
         only the tool-message-content enum means list-type tool content."""
         err = _FakeApiError(
@@ -220,10 +220,10 @@ class TestRecoveryEndToEndClassification:
                 "data did not match any variant of untagged enum ChatCompletionRequestMessage"
             ),
         )
-        result = classify_api_error(err, provider="nvidia", model="moonshotai/kimi-k3")
+        result = classify_api_error(err, provider="vendorq", model="vendoraeai/vendoraf-k3")
         assert result.reason != FailoverReason.multimodal_tool_content_unsupported
 
-class TestOpenCodeGoProactiveToolResultDowngrade:
+class TestVendorvGoProactiveToolResultDowngrade:
     def _multimodal_result(self, png_b64: str = "iVBORw0KGgoAAAA"):
         return {
             "_multimodal": True,
@@ -235,10 +235,10 @@ class TestOpenCodeGoProactiveToolResultDowngrade:
             "meta": {"png_bytes": 1024},
         }
 
-    def test_returns_text_summary_for_opencode_go_proactively(self, monkeypatch):
-        """OpenCode Go rejects list-type tool content, so _tool_result_content_for_active_model
+    def test_returns_text_summary_for_vendorv_go_proactively(self, monkeypatch):
+        """Vendorv Go rejects list-type tool content, so _tool_result_content_for_active_model
         should proactively downgrade to a text summary (#104731)."""
-        agent = _make_agent(provider="opencode-go", model="deepseek-v4-flash-vision-exp")
+        agent = _make_agent(provider="vendorv-go", model="vendorad-v4-flash-vision-exp")
         agent._no_list_tool_content_models = set()
         monkeypatch.setattr(agent, "_model_supports_vision", lambda: True)
         out = agent._tool_result_content_for_active_model("vision_analyze", self._multimodal_result())

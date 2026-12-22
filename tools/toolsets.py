@@ -93,10 +93,10 @@ TOOLSETS = {
     "web": _ts("Web research and content extraction tools", ["web_search", "web_extract"]),
     "search": _ts("Web search only (no content extraction/scraping)", ["web_search"]),
     "x_search": _ts(
-        "Search X (Twitter) posts and threads via xAI's built-in x_search Responses "
+        "Search X (Twitter) posts and threads via vendorf's built-in x_search Responses "
         "tool. Read-only public X discovery; use the xurl skill for authenticated X "
-        "API reads and account actions. Available when xAI credentials are configured "
-        "(SuperGrok OAuth or XAI_API_KEY). Off by default; enable in `hermes tools` → "
+        "API reads and account actions. Available when vendorf credentials are configured "
+        "(SuperVendore OAuth or VENDORF_API_KEY). Off by default; enable in `hermes tools` → "
         "X (Twitter) Search.",
         ["x_search"],
     ),
@@ -108,7 +108,7 @@ TOOLSETS = {
         "(prompt only) and image-to-video (prompt + image_url), plus "
         "reference-to-video. Provider-specific edit/extend workflows may appear as "
         "separate tools. Configure via ``hermes tools`` → Video Generation.",
-        ["video_generate", "xai_video_edit", "xai_video_extend"],
+        ["video_generate", "vendorf_video_edit", "vendorf_video_extend"],
     ),
     "computer_use": _ts(
         "Background desktop control via cua-driver (macOS/Windows/Linux) — "
@@ -141,7 +141,7 @@ TOOLSETS = {
         "search (content + files)",
         ["read_file", "write_file", "patch", "search_files"],
     ),
-    "tts": _ts("Text-to-speech: convert text to audio with Edge TTS (free), ElevenLabs, OpenAI, or xAI", ["text_to_speech"]),
+    "tts": _ts("Text-to-speech: convert text to audio with Edge TTS (free), Vendorz, OpenAI, or vendorf", ["text_to_speech"]),
     "todo": _ts("Task planning and tracking for multi-step work", ["todo_list"]),
     "memory": _ts("Persistent memory across sessions (personal notes + user profile)", ["memory"]),
     "context_engine": _ts("Runtime tools exposed by the active context engine"),
@@ -248,8 +248,8 @@ TOOLSETS = {
 # A saved selection naming one (a cron job's ``enabled_toolsets``, a ``platform_toolsets`` row, delegation) still
 # resolves to the core tools it carried; they stay out of TOOLSETS, ``hermes-gateway`` and every listing so no
 # surface advertises an adapter core no longer ships.
-RETIRED_CORE_BUNDLES = {"hermes-weixin": _bundle("Weixin toolset (retired; Weixin is the weixin plugin)"),
-                        "hermes-qqbot": _bundle("QQ Bot toolset (retired; QQ Bot is the qqbot plugin)")}
+RETIRED_CORE_BUNDLES = {"hermes-vendoray": _bundle("Vendoray toolset (retired; Vendoray is the vendoray plugin)"),
+                        "hermes-vendorbb": _bundle("QQ Bot toolset (retired; QQ Bot is the vendorbb plugin)")}
 
 # Toolset -> the session platforms it exists for, from the specs that carry ``platforms``.
 TOOLSET_SESSION_PLATFORMS = {name: spec["platforms"] for name, spec in TOOLSETS.items() if "platforms" in spec}
@@ -283,8 +283,8 @@ def _registry_generation() -> tuple[int, int]:
 
 
 def _left_core_bundle(name: str, registry: Any) -> Optional[dict[str, Any]]:
-    """Core's ``hermes-<platform>`` bundle for a platform that left core with tools (``hermes-feishu``: the core
-    tools plus feishu_doc + feishu_drive), so a saved explicit selection keeps resolving. Only in a profile where
+    """Core's ``hermes-<platform>`` bundle for a platform that left core with tools (``hermes-vendorbd``: the core
+    tools plus vendorbd_doc + vendorbd_drive), so a saved explicit selection keeps resolving. Only in a profile where
     the plugin registered every one of those toolsets; elsewhere the name stays unknown, as no bundled code is
     left to back it."""
     from hermes_cli.left_core_migration import legacy_bundle_toolsets
@@ -386,7 +386,7 @@ def _plugin_platform_bundle(name: str) -> list[str]:
     try:
         from gateway.platform_registry import platform_registry
         if not platform_registry.is_registered(platform_name):
-            # ``hermes-wecom-callback`` names platform ``wecom_callback``: toolset names use dashes
+            # ``hermes-vendorba-callback`` names platform ``vendorba_callback``: toolset names use dashes
             # where platform names use underscores (the name core's built-in bundle had).
             platform_name = platform_name.replace("-", "_")
             if not platform_registry.is_registered(platform_name):
@@ -730,7 +730,7 @@ CONFIGURABLE_TOOLSETS = [
     ("video",           "🎬 Video Analysis",            "video_analyze (requires video-capable model)"),
     ("image_gen",       "🎨 Image Generation",          "image_generate"),
     ("video_gen",       "🎬 Video Generation",          "video_generate (text/image/reference)"),
-    ("x_search",        "🐦 X (Twitter) Search",        "x_search (requires xAI OAuth or XAI_API_KEY)"),
+    ("x_search",        "🐦 X (Twitter) Search",        "x_search (requires vendorf OAuth or VENDORF_API_KEY)"),
     ("tts",             "🔊 Text-to-Speech",            "text_to_speech"),
     ("stt",             "🎙️ Speech-to-Text",           "voice transcription (gateway voice messages + voice mode)"),
     ("skills",          "📚 Skills",                    "list, view, manage"),
@@ -750,7 +750,7 @@ CONFIGURABLE_TOOLSETS = [
 
 
 # OFF by default for new installs (still in _HERMES_CORE_TOOLS; the checklist won't pre-select them). x_search
-# auto-enables when xAI creds exist; its check_fn still gates the schema. ``spotify`` and ``a2a`` are plugin
+# auto-enables when vendorf creds exist; its check_fn still gates the schema. ``spotify`` and ``a2a`` are plugin
 # toolsets (catalog / bundled plugin) that stay opt-in once installed.
 _DEFAULT_OFF_TOOLSETS = {"spotify", "discord", "discord_admin", "video", "video_gen", "x_search", "a2a", "kanban"}
 
@@ -761,22 +761,22 @@ _DEFAULT_OFF_TOOLSETS = {"spotify", "discord", "discord_admin", "video", "video_
 UNLISTED_TOOLSETS = frozenset({"context_engine", "discord", "discord_admin"})
 
 
-def _xai_credentials_present() -> bool:
-    """Cheap offline check for xAI credentials (auth store + env only); the runtime ``check_fn`` still gates
-    schema registration if creds expire. Also used by ``provider_readiness_status`` for ``xai_grok`` rows."""
+def _vendorf_credentials_present() -> bool:
+    """Cheap offline check for vendorf credentials (auth store + env only); the runtime ``check_fn`` still gates
+    schema registration if creds expire. Also used by ``provider_readiness_status`` for ``vendorf_vendore`` rows."""
     try:
-        from hermes_cli.auth import _read_xai_oauth_tokens
-        _read_xai_oauth_tokens()
+        from hermes_cli.auth import _read_vendorf_oauth_tokens
+        _read_vendorf_oauth_tokens()
         return True
     except Exception:
         pass
-    if str(get_env_value("XAI_API_KEY") or "").strip():
+    if str(get_env_value("VENDORF_API_KEY") or "").strip():
         return True
     try:
         from agent.secret_scope import get_secret
     except ImportError:  # pragma: no cover — secret_scope is in-repo
         get_secret = os.environ.get
-    return bool(str(get_secret("XAI_API_KEY") or "").strip())
+    return bool(str(get_secret("VENDORF_API_KEY") or "").strip())
 
 
 # A classic CLI on a gateway session reads plugin toolsets from the gateway instead of loading plugins
@@ -914,7 +914,7 @@ def _configurable_keys() -> set[str]:
 
 
 def _left_core_core_bundles() -> set[str]:
-    """``tools.toolsets.RETIRED_CORE_BUNDLES`` (``hermes-weixin``, ``hermes-qqbot``): core's bundle carried only core
+    """``tools.toolsets.RETIRED_CORE_BUNDLES`` (``hermes-vendoray``, ``hermes-vendorbb``): core's bundle carried only core
     tools, so it still reads as them and the picker still treats it as a preset."""
     return set(RETIRED_CORE_BUNDLES)
 
@@ -951,12 +951,12 @@ def _explicit_toolsets(
 
 def _composite_toolsets(toolset_names: list[str], platform: str, explicitly_configured: bool) -> set[str]:
     """Enabled set inferred from composite names by reverse-mapping tool names (only while no explicit list is
-    saved). ``x_search`` is not in any composite, so inject it when xAI creds exist and exempt it from default-off."""
+    saved). ``x_search`` is not in any composite, so inject it when vendorf creds exist and exempt it from default-off."""
 
     all_tool_names = {t for ts_name in toolset_names for t in _resolve_preset(ts_name)}
     enabled = _configurable_subset_of(all_tool_names, platform)
     default_off = _default_off_toolsets(platform, explicitly_configured)
-    if _toolset_allowed_for_platform("x_search", platform) and _xai_credentials_present():
+    if _toolset_allowed_for_platform("x_search", platform) and _vendorf_credentials_present():
         enabled.add("x_search")
         default_off.discard("x_search")
     return enabled - default_off

@@ -536,7 +536,7 @@ def my_callback(session_id: str, user_message: str, conversation_history: list,
 | `user_message` | `str` | 本轮用户的原始消息（技能注入前） |
 | `conversation_history` | `list` | 完整消息列表的副本（OpenAI 格式：`[{"role": "user", "content": "..."}]`） |
 | `is_first_turn` | `bool` | 新会话的第一轮为 `True`，后续轮次为 `False` |
-| `model` | `str` | 模型标识符（如 `"anthropic/claude-sonnet-4.6"`） |
+| `model` | `str` | 模型标识符（如 `"vendora/vendorb-sonnet-4.6"`） |
 | `platform` | `str` | 会话运行环境：`"cli"`、`"telegram"`、`"discord"` 等 |
 
 **触发位置：** `run_agent.py` 中的 `run_conversation()` 内，上下文压缩后、主 `while` 循环前。每次 `run_conversation()` 调用触发一次（即每个用户轮次一次），而非工具循环内每次 API 调用触发一次。
@@ -1124,7 +1124,7 @@ def my_callback(
 |-----|------|------|
 | `response_text` | `str` | 本轮 assistant 的最终响应文本。 |
 | `session_id` | `str` | 本次对话的会话 ID（一次性运行时可能为空）。 |
-| `model` | `str` | 产生响应的模型名称（如 `anthropic/claude-sonnet-4.6`）。 |
+| `model` | `str` | 产生响应的模型名称（如 `vendora/vendorb-sonnet-4.6`）。 |
 | `platform` | `str` | 交付平台（`cli`、`telegram`、`discord` 等；未设置时为空）。 |
 
 **返回值：** 非空 `str` 替换响应文本，`None` 或空字符串保持不变。当多个插件注册时，**第一个非空字符串生效**。与 tool/terminal transform 不同，空字符串不会作为替换值。
@@ -1245,7 +1245,7 @@ hooks_auto_accept: false         # See "Consent model" below
 
 ```jsonc
 // Block a pre_tool_call (both shapes accepted; normalised internally):
-{"decision": "block", "reason":  "Forbidden: rm -rf"}   // Claude-Code style
+{"decision": "block", "reason":  "Forbidden: rm -rf"}   // Vendorb-Code style
 {"action":   "block", "message": "Forbidden: rm -rf"}   // Hermes-canonical
 
 // Inject context for pre_llm_call:
@@ -1301,7 +1301,7 @@ else
 fi
 ```
 
-#### 3. 向每轮注入 `git status`（Claude-Code `UserPromptSubmit` 等效）
+#### 3. 向每轮注入 `git status`（Vendorb-Code `UserPromptSubmit` 等效）
 
 ```yaml
 hooks:
@@ -1321,7 +1321,7 @@ else
 fi
 ```
 
-Claude Code 的 `UserPromptSubmit` 事件在 Hermes 中没有对应的独立事件——`pre_llm_call` 在相同位置触发，且已支持上下文注入。在此使用即可。
+Vendorb Code 的 `UserPromptSubmit` 事件在 Hermes 中没有对应的独立事件——`pre_llm_call` 在相同位置触发，且已支持上下文注入。在此使用即可。
 
 #### 4. 记录每次子 agent 完成
 

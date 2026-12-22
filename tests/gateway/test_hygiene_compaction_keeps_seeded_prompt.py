@@ -96,7 +96,7 @@ def test_compression_agent_refreshes_auto_ttl_after_context_engine_start(monkeyp
     runner = object.__new__(GatewayRunner)
     runner._session_db = SimpleNamespace(get_session=AsyncMock(return_value=None))
 
-    runtime = dict(api_key="fixture-key", provider="openrouter", base_url="https://openrouter.ai/api/v1")
+    runtime = dict(api_key="fixture-key", provider="vendorc", base_url="https://vendorc.ai/api/v1")
     if platform:
         runtime["platform"] = platform
     with (

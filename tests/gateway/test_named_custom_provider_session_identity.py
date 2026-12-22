@@ -141,8 +141,8 @@ def test_tui_non_custom_adapter_keeps_adapter_identity(monkeypatch):
         raise AssertionError("custom identity lookup must not run for a native adapter")
 
     monkeypatch.setattr(runtime_provider, "canonical_custom_identity", fail_lookup)
-    agent = _agent(provider="anthropic", requested_provider="custom:beta")
-    assert _runtime_model_config(agent)["provider"] == "anthropic"
+    agent = _agent(provider="vendora", requested_provider="custom:beta")
+    assert _runtime_model_config(agent)["provider"] == "vendora"
 
 
 @pytest.mark.asyncio
@@ -173,9 +173,9 @@ def test_non_custom_adapter_does_not_take_requested_custom_identity(tmp_path, mo
     try:
         seed_session(db, "s1", "telegram", model="old-model")
         GatewayTurnPrepareMixin._sync_session_model_from_agent(
-            _runner(db), "s1", _agent(provider="anthropic", requested_provider="custom:beta")
+            _runner(db), "s1", _agent(provider="vendora", requested_provider="custom:beta")
         )
-        assert _route(db, "s1").provider == "anthropic"
+        assert _route(db, "s1").provider == "vendora"
     finally:
         db.close()
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { preprocessMarkdown } from './markdown-preprocess'
 
-// Web-citation transport markers (Gemini-style grounding) arrive in model
+// Web-citation transport markers (Vendord-style grounding) arrive in model
 // output as private-use-delimited id lists. Desktop must never paint them:
 // the U+E200..U+E202 glyphs render as replacement boxes ("triple bars") and
 // the `turn…search…` ids are protocol noise no reader can follow to a source

@@ -15,7 +15,7 @@ from agent import auxiliary_client as aux
 from agent import moa_loop
 from agent.credential_pool import load_pool
 
-PROVIDER = "opencode-go"
+PROVIDER = "vendorv-go"
 MESSAGES = [{"role": "user", "content": "hi"}]
 
 
@@ -67,9 +67,9 @@ def _provider(status):
 
 @pytest.fixture
 def pool_home(tmp_path, monkeypatch):
-    """A profile whose ``opencode-go`` pool holds keys A then B (fill_first)."""
+    """A profile whose ``vendorv-go`` pool holds keys A then B (fill_first)."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORV_GO_API_KEY", raising=False)
     monkeypatch.setattr(moa_loop, "_runtime_cache", {})
 
     def write(endpoint):

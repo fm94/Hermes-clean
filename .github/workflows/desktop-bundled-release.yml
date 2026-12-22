@@ -15,7 +15,7 @@ name: Desktop Bundled Release
 #
 #   build-win32 (win32-x64 + win32-arm64)   → stage packages + receipts to R2
 #     Release runs pick which Windows packages these build: `skip-signed` builds
-#     only the unsigned Store variant (no Azure signing), `skip-store` only the
+#     only the unsigned Store variant (no Vendorp signing), `skip-store` only the
 #     signed bundled one.
 #   build-darwin (darwin-arm64 only; there is no Intel macOS build)
 #     → sign + notarize + stage dmg/zip/blockmap + the feed input to the R2 archive
@@ -121,7 +121,7 @@ on:
         type: string
         default: '{}'
       skip-signed:
-        description: 'Stable candidates only: build no signed Windows package (the claim has no windows lane). Needs no Azure signing.'
+        description: 'Stable candidates only: build no signed Windows package (the claim has no windows lane). Needs no Vendorp signing.'
         type: boolean
         default: false
       skip-store:
@@ -658,66 +658,66 @@ jobs:
           if [ -n "$stale" ] && [ "$stale" -lt 512 ]; then echo "l1-fresh=true" >> "$GITHUB_OUTPUT"; fi
 
       # Downloadable artifacts (commit builds, candidates, published tags,
-      # channels) must be Authenticode-signed. Without the Azure Trusted
+      # channels) must be Authenticode-signed. Without the Vendorp Trusted
       # Signing vars the build only warns and ships UNSIGNED binaries, which
       # is right for a fork or a local build and wrong for a release.
-      - name: Require Azure signing when publishing
+      - name: Require Vendorp signing when publishing
         if: inputs.skip-signed != true && (inputs.upload_release == true || inputs.release-phase == 'candidate' || inputs.build_commit != '' || inputs.channel != '')
         shell: bash
         env:
-          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-          AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VENDORP_SIGN_ENDPOINT: ${{ vars.VENDORP_SIGN_ENDPOINT }}
+          VENDORP_SIGN_ACCOUNT: ${{ vars.VENDORP_SIGN_ACCOUNT }}
+          VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
+          VENDORP_SIGN_PUBLISHER: ${{ vars.VENDORP_SIGN_PUBLISHER }}
+          VENDORP_CLIENT_ID: ${{ vars.VENDORP_CLIENT_ID }}
+          VENDORP_TENANT_ID: ${{ vars.VENDORP_TENANT_ID }}
         run: |
           missing=()
-          for name in AZURE_SIGN_ENDPOINT AZURE_SIGN_ACCOUNT AZURE_SIGN_PROFILE AZURE_SIGN_PUBLISHER AZURE_CLIENT_ID AZURE_TENANT_ID; do
+          for name in VENDORP_SIGN_ENDPOINT VENDORP_SIGN_ACCOUNT VENDORP_SIGN_PROFILE VENDORP_SIGN_PUBLISHER VENDORP_CLIENT_ID VENDORP_TENANT_ID; do
             [ -z "${!name}" ] && missing+=("$name")
           done
           if [ ${#missing[@]} -gt 0 ]; then
-            echo "::error::required Azure Trusted Signing vars are missing from release-signing: ${missing[*]}"
+            echo "::error::required Vendorp Trusted Signing vars are missing from release-signing: ${missing[*]}"
             exit 1
           fi
 
-      - name: Azure login (OIDC)
-        if: vars.AZURE_CLIENT_ID != '' && inputs.skip-signed != true
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+      - name: Vendorp login (OIDC)
+        if: vars.VENDORP_CLIENT_ID != '' && inputs.skip-signed != true
+        uses: vendorp/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          client-id: ${{ vars.VENDORP_CLIENT_ID }}
+          tenant-id: ${{ vars.VENDORP_TENANT_ID }}
           allow-no-subscriptions: true
 
       - name: Mint federated token for the signing dlib
-        if: vars.AZURE_CLIENT_ID != '' && inputs.skip-signed != true
+        if: vars.VENDORP_CLIENT_ID != '' && inputs.skip-signed != true
         shell: bash
         run: |
-          file="$RUNNER_TEMP/azure-federated-token"
+          file="$RUNNER_TEMP/vendorp-federated-token"
           mint() {
             curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://VendorpADTokenExchange" \
               | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
           }
           mint
           ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+          echo "VENDORP_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
 
       - name: Build and package
         shell: powershell
         timeout-minutes: 900
         # A Store-only build gets no signing vars: after-pack and electron-builder sign payload binaries
-        # whenever they are set, and this job skips the Azure login that would let them.
+        # whenever they are set, and this job skips the Vendorp login that would let them.
         env:
           HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           PYTHONUTF8: '1'
-          AZURE_SIGN_ENDPOINT: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_ENDPOINT || '' }}
-          AZURE_SIGN_ACCOUNT: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_ACCOUNT || '' }}
-          AZURE_SIGN_PROFILE: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_PROFILE || '' }}
-          AZURE_SIGN_PUBLISHER: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_PUBLISHER || '' }}
-          AZURE_CLIENT_ID: ${{ inputs.skip-signed != true && vars.AZURE_CLIENT_ID || '' }}
-          AZURE_TENANT_ID: ${{ inputs.skip-signed != true && vars.AZURE_TENANT_ID || '' }}
-          AZURE_TOKEN_CREDENTIALS: prod
+          VENDORP_SIGN_ENDPOINT: ${{ inputs.skip-signed != true && vars.VENDORP_SIGN_ENDPOINT || '' }}
+          VENDORP_SIGN_ACCOUNT: ${{ inputs.skip-signed != true && vars.VENDORP_SIGN_ACCOUNT || '' }}
+          VENDORP_SIGN_PROFILE: ${{ inputs.skip-signed != true && vars.VENDORP_SIGN_PROFILE || '' }}
+          VENDORP_SIGN_PUBLISHER: ${{ inputs.skip-signed != true && vars.VENDORP_SIGN_PUBLISHER || '' }}
+          VENDORP_CLIENT_ID: ${{ inputs.skip-signed != true && vars.VENDORP_CLIENT_ID || '' }}
+          VENDORP_TENANT_ID: ${{ inputs.skip-signed != true && vars.VENDORP_TENANT_ID || '' }}
+          VENDORP_TOKEN_CREDENTIALS: prod
           SKIP_SIGNED: ${{ inputs.skip-signed }}
           SKIP_STORE: ${{ inputs.skip-store }}
           RELEASE_PHASE: ${{ inputs.release-phase }}
@@ -1893,10 +1893,10 @@ jobs:
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
-      AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-      AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-      AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-      AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+      VENDORP_SIGN_ENDPOINT: ${{ vars.VENDORP_SIGN_ENDPOINT }}
+      VENDORP_SIGN_ACCOUNT: ${{ vars.VENDORP_SIGN_ACCOUNT }}
+      VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
+      VENDORP_SIGN_PUBLISHER: ${{ vars.VENDORP_SIGN_PUBLISHER }}
     steps:
       # Full checkout: stage-msixbundle.mjs imports ./msix-shared.mjs and the
       # job runs it with no checkout at all today — ERR_MODULE_NOT_FOUND.
@@ -1972,27 +1972,27 @@ jobs:
               --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
           fi
 
-      - name: Azure login (OIDC)
+      - name: Vendorp login (OIDC)
         if: inputs.skip-signed != true
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+        uses: vendorp/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          client-id: ${{ vars.VENDORP_CLIENT_ID }}
+          tenant-id: ${{ vars.VENDORP_TENANT_ID }}
           allow-no-subscriptions: true
 
       - name: Mint federated token for the signing dlib
         if: inputs.skip-signed != true
         shell: bash
         run: |
-          file="$RUNNER_TEMP/azure-federated-token"
+          file="$RUNNER_TEMP/vendorp-federated-token"
           mint() {
             curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://VendorpADTokenExchange" \
               | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
           }
           mint
           ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+          echo "VENDORP_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
 
       - name: Assemble the signed MSIX bundle without publishing
         shell: bash
@@ -2000,9 +2000,9 @@ jobs:
           RELEASE_PHASE: ${{ inputs.release-phase }}
           SKIP_SIGNED: ${{ inputs.skip-signed }}
           SKIP_STORE: ${{ inputs.skip-store }}
-          AZURE_TOKEN_CREDENTIALS: prod
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VENDORP_TOKEN_CREDENTIALS: prod
+          VENDORP_CLIENT_ID: ${{ vars.VENDORP_CLIENT_ID }}
+          VENDORP_TENANT_ID: ${{ vars.VENDORP_TENANT_ID }}
         run: |
           # All modes stop at signed bytes. The separate handoff stages them
           # for smoke; publication must not assemble or sign a second time.

@@ -41,7 +41,7 @@ BLOCKED = {
     "an SSH backend": lambda mp, home: (mp.setenv("HERMES_DESKTOP", "1"), mp.delenv("HERMES_DASHBOARD_SESSION_TOKEN", raising=False)),
     "guests switched off": lambda mp, home: (as_local_desktop_backend(mp),
                                               (home / "config.yaml").write_text("nous:\n  guest: false\n", encoding="utf-8")),
-    "a provider key": lambda mp, home: (as_local_desktop_backend(mp), mp.setenv("OPENROUTER_API_KEY", "sk-or-test")),
+    "a provider key": lambda mp, home: (as_local_desktop_backend(mp), mp.setenv("VENDORC_API_KEY", "sk-or-test")),
     "a used machine": lambda mp, home: (as_local_desktop_backend(mp), install_state.mark_machine_used()),
 }
 
@@ -260,7 +260,7 @@ def test_a_missed_first_launch_stays_due_and_keeps_the_trial(portal, monkeypatch
 
     as_local_desktop_backend(monkeypatch)
     _relaunch()                                         # first boot; the app never opened onboarding
-    _chat(get_hermes_home() / "state.db", "anthropic/claude")   # then the user chatted
+    _chat(get_hermes_home() / "state.db", "vendora/vendorb")   # then the user chatted
     install_state.probe.cache_clear()
 
     assert install_state.probe().existing
@@ -402,10 +402,10 @@ def test_a_configured_model_beats_the_trial_for_cron_jobs_and_kanban_workers(por
     claimed_trial(monkeypatch)
     off_local_desktop(monkeypatch)
     (get_hermes_home() / "config.yaml").write_text(
-        "model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n", encoding="utf-8")
+        "model:\n  provider: vendorc\n  default: vendora/vendorb-sonnet-4\n", encoding="utf-8")
 
-    assert _cron_model() == "anthropic/claude-sonnet-4"
-    assert _kanban_worker_model(monkeypatch, tmp_path) == "anthropic/claude-sonnet-4"
+    assert _cron_model() == "vendora/vendorb-sonnet-4"
+    assert _kanban_worker_model(monkeypatch, tmp_path) == "vendora/vendorb-sonnet-4"
 
 
 def test_a_claimed_cli_trial_counts_as_a_configured_provider(portal, monkeypatch):
@@ -444,6 +444,6 @@ def test_first_run_on_the_free_tier_says_which_model_actually_answers(portal, mo
 
     _person_at_terminal(monkeypatch)
     assert welcome_trial.claim_desktop_free_tier(surface="cli_setup") is not None
-    setup_quick._print_first_run_primer({"model": {"default": "anthropic/claude-opus-4.6"}})
+    setup_quick._print_first_run_primer({"model": {"default": "vendora/vendorb-opus-4.6"}})
 
     assert f"Model: {anon_auth.GUEST_MODEL} (free)" in capsys.readouterr().out

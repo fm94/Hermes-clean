@@ -2,7 +2,7 @@
 
 Regression coverage for issue #25322 (and PR #17276's first root cause): the
 background review's outbound HTTP request must carry the same system bytes as
-the parent's so Anthropic/OpenRouter's exact-prefix cache key matches.
+the parent's so Vendora/Vendorc's exact-prefix cache key matches.
 
 Without this, every review rebuilds the system prompt from scratch — fresh
 ``_hermes_now()`` timestamp, fresh ``session_id``, and a different skills
@@ -43,15 +43,15 @@ def _make_agent_stub(agent_cls):
     agent._COMBINED_REVIEW_PROMPT = "review both"
     # Non-None so the test catches a missing-kwarg regression.
     agent.enabled_toolsets = ["memory", "skills", "terminal"]
-    agent.disabled_toolsets = ["spotify", "feishu_doc"]
+    agent.disabled_toolsets = ["spotify", "vendorbd_doc"]
     # Non-None so the test catches reasoning_config NOT being inherited —
-    # which would put the fork into a different Anthropic cache namespace.
+    # which would put the fork into a different Vendora cache namespace.
     agent.reasoning_config = {"enabled": True, "effort": "medium"}
     # Non-empty so tests catch prefill/provider-routing NOT being inherited —
     # prefills sit right after the system message in the request body, and
-    # OpenRouter provider pins decide WHICH upstream's cache gets hit.
+    # Vendorc provider pins decide WHICH upstream's cache gets hit.
     agent.prefill_messages = [{"role": "user", "content": "prefill turn"}]
-    agent.providers_allowed = ["anthropic"]
+    agent.providers_allowed = ["vendora"]
     agent.providers_ignored = None
     agent.providers_order = None
     agent.provider_sort = "throughput"
@@ -127,7 +127,7 @@ def _make_recorder_class(captured=None, record_on_run=()):
 def test_review_fork_inherits_parent_cached_system_prompt():
     """The review fork's _cached_system_prompt must equal the parent's byte-for-byte.
 
-    Anthropic's prefix cache keys on exact bytes; any divergence (timestamp
+    Vendora's prefix cache keys on exact bytes; any divergence (timestamp
     minute tick, fresh session_id, narrower skills_prompt) shifts the key
     and forces a full re-cache. Inheriting the parent's cached prompt is
     the cheap, mechanical fix.
@@ -166,7 +166,7 @@ def test_review_fork_inherits_parent_cached_system_prompt():
     assert captured["written_prompt"] == parent_prompt, (
         f"Review fork's _cached_system_prompt diverged from parent's. "
         f"Got {captured['written_prompt']!r}, expected {parent_prompt!r}. "
-        "This breaks Anthropic/OpenRouter prefix-cache parity (#25322)."
+        "This breaks Vendora/Vendorc prefix-cache parity (#25322)."
     )
 
 
@@ -177,7 +177,7 @@ def test_same_model_review_fork_preserves_static_cache_breakpoint():
     from agent.conversation_loop import _redecorate_prompt_cache_for_provider
 
     agent = _make_agent_stub(run_agent.AIAgent)
-    agent.provider = "anthropic"
+    agent.provider = "vendora"
     rebuilt_prefix = "Stable instructions.\n"
     parent_prefix = rebuilt_prefix + "More stable instructions.\n"
     suffix = "Session context."
@@ -229,7 +229,7 @@ def test_same_model_review_fork_keeps_parent_unsplit_system_prompt():
     from agent.conversation_loop import _redecorate_prompt_cache_for_provider
 
     agent = _make_agent_stub(run_agent.AIAgent)
-    agent.provider = "anthropic"
+    agent.provider = "vendora"
     rebuilt_prefix = "Stable instructions.\n"
     agent._cached_system_prompt = rebuilt_prefix + "Session context."
     agent._cached_system_prompt_static = None
@@ -308,11 +308,11 @@ def test_review_fork_inherits_parent_ephemeral_system_prompt():
 
 
 def test_review_fork_inherits_prefill_and_provider_routing():
-    """Non-routed fork must inherit prefill messages and OpenRouter pins.
+    """Non-routed fork must inherit prefill messages and Vendorc pins.
 
     Prefill messages are inserted right after the system message at
     API-call time, so omitting them diverges the fork's request body from
-    the parent's warm prefix at message index 1. OpenRouter provider pins
+    the parent's warm prefix at message index 1. Vendorc provider pins
     (providers_allowed/order/sort/...) decide which UPSTREAM provider serves
     the request — prompt caches live per upstream, so an unpinned fork can
     be routed to a different upstream and miss even a byte-identical prefix.
@@ -389,9 +389,9 @@ def test_routed_review_fork_does_not_inherit_reasoning_config():
     When ``auxiliary.background_review.{provider,model}`` routes the review
     to a different model, cache parity is moot (the cache is cold on that
     model regardless) and the parent's effort vocabulary may be invalid for
-    the routed model/provider (OpenRouter ``extra_body.reasoning.effort`` is
+    the routed model/provider (Vendorc ``extra_body.reasoning.effort`` is
     forwarded unclamped; codex_responses passes ``max``/``ultra`` through
-    unmapped except on gpt-5.6/xAI). The routed fork must fall back to
+    unmapped except on gpt-5.6/vendorf). The routed fork must fall back to
     provider defaults, mirroring the ``not _routed`` gate on
     ``_cached_system_prompt`` inheritance.
     """
@@ -404,7 +404,7 @@ def test_routed_review_fork_does_not_inherit_reasoning_config():
     _Recorder = _make_recorder_class(captured)
 
     routed_runtime = {
-        "provider": "openrouter",
+        "provider": "vendorc",
         "model": "aux-cheap-model",
         "api_key": "test-key",
         "base_url": None,
@@ -566,7 +566,7 @@ def test_review_effort_notice_only_for_same_model_review_forks():
 
     _Recorder = _make_recorder_class()
     routed_runtime = {
-        "provider": "openrouter", "model": "aux-cheap-model", "api_key": "test-key",
+        "provider": "vendorc", "model": "aux-cheap-model", "api_key": "test-key",
         "base_url": None, "api_mode": None, "credential_pool": None, "request_overrides": {},
         "max_tokens": None, "command": None, "args": [], "routed": True,
     }
@@ -615,7 +615,7 @@ def test_same_model_fork_inherits_parent_cache_scope_gateway_key(tmp_path):
             btw, _rt, _ = build_cache_parity_fork(agent, max_iterations=5, write_origin="side_question")
 
         assert not routed
-        # Only the review fork may derive its own xAI scope after compacting; /btw never does.
+        # Only the review fork may derive its own vendorf scope after compacting; /btw never does.
         tags = [getattr(f, "_prompt_cache_fork_tag", None) for f in (fork, btw)]
         assert tags == ["review", None], tags
         parent_scope = resolve_prompt_cache_scope(agent)

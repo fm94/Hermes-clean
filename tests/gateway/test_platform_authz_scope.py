@@ -95,7 +95,7 @@ def test_helper_does_not_leak_default_env_into_scoped_miss(
     helper = getattr(module, helper_name)
 
     with _scope({}):  # scope installed, keys absent
-        assert helper("WEIXIN_ALLOW_ALL_USERS", "") == ""
+        assert helper("VENDORAY_ALLOW_ALL_USERS", "") == ""
         # signal's "*" default means open at adapter level — the scoped
         # read must still not see the unscoped value:
         assert helper("SIGNAL_ALLOWED_USERS", "restricted-default") == "restricted-default"

@@ -8,7 +8,7 @@ description: "使用 torchtitan 提供 PyTorch 原生分布式 LLM 预训练，�
 
 # Distributed Llm Pretraining Torchtitan
 
-使用 torchtitan 提供 PyTorch 原生分布式 LLM 预训练，支持 4D 并行（FSDP2、TP、PP、CP）。适用于在 8 到 512+ GPU 规模下预训练 Llama 3.1、DeepSeek V3 或自定义模型，支持 Float8、torch.compile 及分布式检查点。
+使用 torchtitan 提供 PyTorch 原生分布式 LLM 预训练，支持 4D 并行（FSDP2、TP、PP、CP）。适用于在 8 到 512+ GPU 规模下预训练 Llama 3.1、Vendorad V3 或自定义模型，支持 Float8、torch.compile 及分布式检查点。
 
 ## Skill 元数据
 
@@ -48,7 +48,7 @@ pip install -r requirements.txt
 
 **下载 tokenizer**：
 ```bash
-# 从 https://huggingface.co/settings/tokens 获取 HF token
+# 从 https://vendorm.co/settings/tokens 获取 HF token
 python scripts/download_hf_assets.py --repo_id meta-llama/Llama-3.1-8B --assets tokenizer --hf_token=...
 ```
 
@@ -284,10 +284,10 @@ srun torchrun --nnodes=64 --nproc_per_node=8 \
 - 需要无第三方依赖的 PyTorch 原生方案
 - 需要可组合的 4D 并行（FSDP2、TP、PP、CP）
 - 在支持 Float8 的 H100 上训练
-- 需要与 torchtune/HuggingFace 互操作的检查点
+- 需要与 torchtune/Vendorm 互操作的检查点
 
 **使用替代方案的场景：**
-- **Megatron-LM**：仅限 NVIDIA 部署时追求最高性能
+- **Megatron-LM**：仅限 VENDORQ 部署时追求最高性能
 - **DeepSpeed**：更广泛的 ZeRO 优化生态，支持推理
 - **Axolotl/TRL**：微调而非预训练
 - **LitGPT**：教学用途，小规模训练
@@ -346,9 +346,9 @@ python -m torch.distributed.checkpoint.format_utils \
 |-------|-------|--------|
 | Llama 3.1 | 8B, 70B, 405B | 生产可用 |
 | Llama 4 | 多种 | 实验性 |
-| DeepSeek V3 | 16B, 236B, 671B (MoE) | 实验性 |
+| Vendorad V3 | 16B, 236B, 671B (MoE) | 实验性 |
 | GPT-OSS | 20B, 120B (MoE) | 实验性 |
-| Qwen 3 | 多种 | 实验性 |
+| Vendorag 3 | 多种 | 实验性 |
 | Flux | 扩散模型 | 实验性 |
 
 ## 性能基准（H100）
@@ -366,7 +366,7 @@ python -m torch.distributed.checkpoint.format_utils \
 
 **Float8 训练**：参见 [references/float8.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/torchtitan/references/float8.md)，了解 tensorwise 与 rowwise 缩放方案。
 
-**检查点**：参见 [references/checkpoint.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/torchtitan/references/checkpoint.md)，了解 HuggingFace 转换与异步检查点。
+**检查点**：参见 [references/checkpoint.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/torchtitan/references/checkpoint.md)，了解 Vendorm 转换与异步检查点。
 
 **添加自定义模型**：参见 [references/custom-models.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/torchtitan/references/custom-models.md)，了解 TrainSpec 协议。
 

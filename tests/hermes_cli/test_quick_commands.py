@@ -127,11 +127,11 @@ class TestGatewayQuickCommands:
         runner._is_user_authorized = MagicMock(return_value=True)
 
         event = self._make_event("leak")
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "sk-or-secret-12345"}):
+        with patch.dict(os.environ, {"VENDORC_API_KEY": "sk-or-secret-12345"}):
             result = await runner._handle_message(event)
 
         assert "sk-or-secret-12345" not in result, \
-            "Quick command leaked OPENROUTER_API_KEY — exec runs without env sanitization"
+            "Quick command leaked VENDORC_API_KEY — exec runs without env sanitization"
 
     @pytest.mark.asyncio
     async def test_exec_command_output_is_redacted(self, monkeypatch):

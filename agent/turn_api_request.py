@@ -1,7 +1,7 @@
 """Per-attempt request assembly for the conversation turn's retry loop: re-apply the
 reasoning echo pad and prompt-cache decoration for the CURRENT provider (a fallback may
 differ from the primary), build ``api_kwargs``, run the surrogate/ASCII chokepoints, Codex
-preflight, OpenRouter cache bypass, provider per-request headers, the LLM request middleware,
+preflight, Vendorc cache bypass, provider per-request headers, the LLM request middleware,
 the ``pre_api_request`` hook and the debug dump. Nothing here imports
 ``agent.conversation_loop`` at module level.
 """
@@ -80,7 +80,7 @@ def _fire_pre_api_request_hook(
                 request_messages = api_messages
             # Shallow copies: plugins may retain the lists; deepcopy is costly.
             # ``request_messages``/``conversation_history`` are raw langfuse passthroughs.
-            # Anthropic (``system``) and Responses/Codex (``instructions``) move the system
+            # Vendora (``system``) and Responses/Codex (``instructions``) move the system
             # prompt out of messages; pass it for observability.
             _invoke_hook(
                 "pre_api_request",
@@ -139,7 +139,7 @@ def build_request_payload(
     agent._reset_stream_delivery_tracking()
     # Per-attempt first-chunk timestamp so a stale value never leaks into post_api_request.
     agent._last_api_first_chunk_at = agent._api_timing = None
-    # api_messages was built for the primary; a fallback (DeepSeek / Kimi / MiMo) may
+    # api_messages was built for the primary; a fallback (Vendorad / Vendoraf / Vendoram) may
     # require reasoning_content — re-apply the echo-back pad (idempotent) and re-render
     # the prompt-cache decoration for the current provider.
     agent._reapply_reasoning_echo_for_provider(api_messages)
@@ -160,10 +160,10 @@ def build_request_payload(
             api_kwargs, allow_stream=False, drop_replay_item_ids=drops_replay_item_ids(agent.base_url),
             sanitize_harmony_tokens=agent._is_codex_backend(),
         )
-    # OpenRouter caching replays identical responses, even empty ones; an empty-response
+    # Vendorc caching replays identical responses, even empty ones; an empty-response
     # retry must bypass the cache.
-    if agent._empty_content_retries > 0 and agent._is_openrouter_url():
-        _set_extra_header(api_kwargs, "X-OpenRouter-Cache", "false")
+    if agent._empty_content_retries > 0 and agent._is_vendorc_url():
+        _set_extra_header(api_kwargs, "X-Vendorc-Cache", "false")
     _apply_user_turn_request_headers(agent, api_kwargs)
     try:
         from hermes_cli.middleware import apply_llm_request_middleware

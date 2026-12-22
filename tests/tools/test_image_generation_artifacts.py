@@ -10,7 +10,7 @@ def test_postprocess_adds_agent_visible_image_for_active_ssh_env(monkeypatch, tm
     hermes_home = tmp_path / ".hermes"
     image_dir = hermes_home / "cache" / "images"
     image_dir.mkdir(parents=True)
-    image_path = image_dir / "xai_grok-imagine-image_test.jpg"
+    image_path = image_dir / "vendorf_vendore-imagine-image_test.jpg"
     image_path.write_bytes(b"jpg")
 
     sync_calls = []
@@ -35,7 +35,7 @@ def test_postprocess_adds_agent_visible_image_for_active_ssh_env(monkeypatch, tm
     assert result["image"] == str(image_path)
     assert result["host_image"] == str(image_path)
     assert result["agent_visible_image"] == (
-        "/home/remotesshuser/.hermes/cache/images/xai_grok-imagine-image_test.jpg"
+        "/home/remotesshuser/.hermes/cache/images/vendorf_vendore-imagine-image_test.jpg"
     )
     assert sync_calls == [True]
 

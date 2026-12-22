@@ -10,7 +10,7 @@ were still unwinding their SSL BIOs. The kernel recycled a just-released
 TLS FD onto ``kanban.db`` and the unwinding TLS flush wrote a 24-byte
 application-data record over the SQLite header.
 
-Fix (mirrors the #67142 Anthropic ownership discipline):
+Fix (mirrors the #67142 Vendora ownership discipline):
 
 1. The three in-request cleanup sites (stale watchdog, mid-tool retry,
    stream retry) no longer touch the shared client at all — the
@@ -39,7 +39,7 @@ def _make_agent():
         api_key="test-key",
         base_url="https://custom.example.com/v1",
         provider="custom",
-        model="deepseek-v4-pro",
+        model="vendorad-v4-pro",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

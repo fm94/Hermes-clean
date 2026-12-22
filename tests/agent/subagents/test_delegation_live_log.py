@@ -428,8 +428,8 @@ def test_manifest_includes_model_and_provider():
     """The manifest.json should record the model and provider used for the delegation."""
     delegation_id, _writers, _paths = create_live_transcripts(
         [{"goal": "task 1"}, {"goal": "task 2"}],
-        model="openrouter/gpt-4o",
-        provider="openrouter",
+        model="vendorc/gpt-4o",
+        provider="vendorc",
     )
 
     manifest = json.loads(
@@ -437,8 +437,8 @@ def test_manifest_includes_model_and_provider():
             encoding="utf-8"
         )
     )
-    assert manifest["model"] == "openrouter/gpt-4o"
-    assert manifest["provider"] == "openrouter"
+    assert manifest["model"] == "vendorc/gpt-4o"
+    assert manifest["provider"] == "vendorc"
     # tasks array should not be affected
     assert len(manifest["tasks"]) == 2
 

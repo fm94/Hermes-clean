@@ -140,8 +140,8 @@ class TestGetBackendSearXNG:
         """Exa (higher priority than searxng) should win in auto-detect."""
         from tools import web_tools
         monkeypatch.setattr(web_tools, "_load_web_config", dict)
-        monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
-        monkeypatch.delenv("FIRECRAWL_API_URL", raising=False)
+        monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORAA_API_URL", raising=False)
         monkeypatch.delenv("PARALLEL_API_KEY", raising=False)
         monkeypatch.setenv("EXA_API_KEY", "exa_test_key")
         monkeypatch.setenv("SEARXNG_URL", "http://localhost:8080")
@@ -154,8 +154,8 @@ class TestGetBackendSearXNG:
         from hermes_cli import config as hermes_config
         from tools import web_tools
         monkeypatch.setattr(web_tools, "_load_web_config", dict)
-        monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
-        monkeypatch.delenv("FIRECRAWL_API_URL", raising=False)
+        monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORAA_API_URL", raising=False)
         monkeypatch.delenv("PARALLEL_API_KEY", raising=False)
         monkeypatch.delenv("EXA_API_KEY", raising=False)
         monkeypatch.delenv("EXA_API_KEY", raising=False)
@@ -198,14 +198,14 @@ class TestCheckWebApiKey:
         from tools import web_tools
         from agent import web_search_registry
         monkeypatch.setattr(web_tools, "_load_web_config", dict)
-        monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
-        monkeypatch.delenv("FIRECRAWL_API_URL", raising=False)
+        monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORAA_API_URL", raising=False)
         monkeypatch.delenv("PARALLEL_API_KEY", raising=False)
         monkeypatch.delenv("EXA_API_KEY", raising=False)
         monkeypatch.delenv("EXA_API_KEY", raising=False)
         monkeypatch.delenv("SEARXNG_URL", raising=False)
         monkeypatch.setattr(web_tools, "_is_tool_gateway_ready", lambda: False)
-        monkeypatch.setattr(web_tools, "check_firecrawl_api_key", lambda: False)
+        monkeypatch.setattr(web_tools, "check_vendoraa_api_key", lambda: False)
         monkeypatch.setattr(web_tools, "_ddgs_package_importable", lambda: False)
         # Disable the keyless free tier — with it on, zero credentials still
         # resolves (Parallel/Exa anonymous MCP; see test_web_keyless_fallback.py).

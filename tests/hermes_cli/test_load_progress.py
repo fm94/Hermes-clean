@@ -113,21 +113,21 @@ def test_load_notice_for_managed_model(tmp_path, monkeypatch):
                                  "api_key": "k"}), encoding="utf-8")
     monkeypatch.setattr("hermes_cli.local_runtime.supervisor.state_path",
                         lambda: state)
-    lp._apply_event("Qwen-Test", "status_change", _loading_event(0.5))
+    lp._apply_event("Vendorag-Test", "status_change", _loading_event(0.5))
     monkeypatch.setattr(lp, "_ensure_watcher", lambda: None)
 
     class _Agent:
         base_url = "http://127.0.0.1:18434/v1"
 
-    notice = _managed_local_load_notice(_Agent(), {"model": "Qwen-Test"})
+    notice = _managed_local_load_notice(_Agent(), {"model": "Vendorag-Test"})
     assert notice is not None
-    assert notice.startswith("⏳ loading Qwen-Test into memory — 42%")
+    assert notice.startswith("⏳ loading Vendorag-Test into memory — 42%")
 
     # Different endpoint (user's own server): never claim its loads.
     class _Other:
         base_url = "http://127.0.0.1:9999/v1"
 
-    assert _managed_local_load_notice(_Other(), {"model": "Qwen-Test"}) is None
+    assert _managed_local_load_notice(_Other(), {"model": "Vendorag-Test"}) is None
     # Managed endpoint but a model that isn't loading: no notice.
     assert _managed_local_load_notice(_Agent(), {"model": "Elsewhere"}) is None
 
@@ -157,13 +157,13 @@ def test_prefill_notice_for_managed_model(tmp_path, monkeypatch):
     class _Agent:
         base_url = "http://127.0.0.1:18434/v1"
 
-    notice = _managed_local_load_notice(_Agent(), {"model": "Qwen-Test"})
+    notice = _managed_local_load_notice(_Agent(), {"model": "Vendorag-Test"})
     assert notice == "⚙ processing prompt — 31%"
 
     # Counter past the estimate (estimator undercounted): no honest
     # denominator, so no percent — never >100%.
     monkeypatch.setattr(cch, "estimate_request_context_tokens", lambda kw: 100)
-    notice = _managed_local_load_notice(_Agent(), {"model": "Qwen-Test"})
+    notice = _managed_local_load_notice(_Agent(), {"model": "Vendorag-Test"})
     assert notice == "⚙ processing prompt"
 
 
@@ -179,14 +179,14 @@ def test_load_notice_outranks_prefill(tmp_path, monkeypatch):
     monkeypatch.setattr("hermes_cli.local_runtime.supervisor.state_path",
                         lambda: state)
     monkeypatch.setattr(lp, "_ensure_watcher", lambda: None)
-    lp._apply_event("Qwen-Test", "status_change", _loading_event(0.5))
+    lp._apply_event("Vendorag-Test", "status_change", _loading_event(0.5))
     monkeypatch.setattr(lp, "get_prefill_progress",
                         lambda model: {"processed": 999})
 
     class _Agent:
         base_url = "http://127.0.0.1:18434/v1"
 
-    notice = _managed_local_load_notice(_Agent(), {"model": "Qwen-Test"})
+    notice = _managed_local_load_notice(_Agent(), {"model": "Vendorag-Test"})
     assert notice is not None and notice.startswith("⏳ loading")
 
 

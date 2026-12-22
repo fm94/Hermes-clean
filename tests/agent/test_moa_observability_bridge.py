@@ -22,19 +22,19 @@ def _acct():
         "pricing_table",
         messages=[{"role": "user", "content": "x" * 10000}],
         output="advice",
-        model="claude-sonnet-4-6",
-        provider="anthropic",
+        model="vendorb-sonnet-4-6",
+        provider="vendora",
         temperature=0.7,
     )
 
 
 class TestSlotMetrics:
     def test_carries_model_provider_usage_and_cost(self):
-        m = slot_metrics(_acct(), "anthropic:claude-sonnet-4-6")
+        m = slot_metrics(_acct(), "vendora:vendorb-sonnet-4-6")
 
-        assert m["label"] == "anthropic:claude-sonnet-4-6"
-        assert m["model"] == "claude-sonnet-4-6"
-        assert m["provider"] == "anthropic"
+        assert m["label"] == "vendora:vendorb-sonnet-4-6"
+        assert m["model"] == "vendorb-sonnet-4-6"
+        assert m["provider"] == "vendora"
         assert m["cost_usd"] == 0.0042
         assert m["cost_status"] == "ok"
         assert m["cost_source"] == "pricing_table"

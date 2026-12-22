@@ -74,8 +74,8 @@ def _armed(tmp_path, client, sid="s1", *, expect=None):
     seed_session(db, sid, "cli")
     seed_messages(db, sid, {"role": "user", "content": "before"}, {"role": "assistant", "content": "old prefix"})
     agent = SimpleNamespace(
-        api_mode="chat_completions", provider="anthropic", base_url="https://api.anthropic.com",
-        model="claude-opus-4-7", api_key="", _use_prompt_caching=True, _cache_disabled=False,
+        api_mode="chat_completions", provider="vendora", base_url="https://api.vendora.com",
+        model="vendorb-opus-4-7", api_key="", _use_prompt_caching=True, _cache_disabled=False,
         _interrupt_requested=False, session_id=sid, session_api_calls=1, _session_db=db, persistence=db, client=client,
         context_compressor=None, log_prefix="", session_prompt_tokens=0, session_completion_tokens=0,
         session_total_tokens=0, session_input_tokens=0, session_output_tokens=0, session_cache_read_tokens=0,

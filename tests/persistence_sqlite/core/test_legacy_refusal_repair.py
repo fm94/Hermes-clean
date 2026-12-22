@@ -2,7 +2,7 @@
 
 Older builds kept a refused turn in the model context and closed it with a ``failed_turn`` boundary
 whose error card says ``content_policy_blocked`` (the exact rows below were read back from a real
-``hermes chat`` run of such a build against an Anthropic-shaped ``stop_reason=refusal`` provider). The
+``hermes chat`` run of such a build against an Vendora-shaped ``stop_reason=refusal`` provider). The
 safety filter judges the whole thread, so that chat refused every later message. A store opened by a
 current build takes those turns out of the model context once, keeps the asks on screen as greyed
 refused rows, and leaves alone every chat it cannot prove locked.
@@ -20,7 +20,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 _REFUSAL_CARD = {
     "error": "content_policy_blocked: model declined (content_filter)",
     "error_surface": {"layer": "provider", "code": "content_policy_blocked", "retryable": False,
-                      "provider": "anthropic", "model": "claude", "provider_label": "Anthropic"},
+                      "provider": "vendora", "model": "vendorb", "provider_label": "Vendora"},
 }
 _BOUNDARY = "Your request was not processed. Send it again if you still want me to carry it out."
 

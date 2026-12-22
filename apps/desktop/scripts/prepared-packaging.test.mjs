@@ -65,7 +65,7 @@ test('prepared inputs are path-bound and reject changed or missing bytes without
 function strippedSigningEnv(base = process.env) {
   const env = { ...base }
   for (const key of Object.keys(env)) {
-    if (key.startsWith('AZURE_SIGN_') || key === 'AZURE_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY') delete env[key]
+    if (key.startsWith('VENDORP_SIGN_') || key === 'VENDORP_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY') delete env[key]
   }
   return env
 }
@@ -74,10 +74,10 @@ function strippedSigningEnv(base = process.env) {
 function unsignedEnv(base = process.env) {
   return {
     ...strippedSigningEnv(base),
-    AZURE_SIGN_ENDPOINT: '',
-    AZURE_CLIENT_ID: '',
-    AZURE_SIGN_ACCOUNT: '',
-    AZURE_SIGN_PROFILE: '',
+    VENDORP_SIGN_ENDPOINT: '',
+    VENDORP_CLIENT_ID: '',
+    VENDORP_SIGN_ACCOUNT: '',
+    VENDORP_SIGN_PROFILE: '',
     WIN_CSC_LINK: '',
     CSC_LINK: '',
   }
@@ -187,7 +187,7 @@ test('source dir preparation with --reuse admits a valid manifest offline and dr
   }
 
   if (process.platform === 'win32') {
-    const signed = runPrepare({ ...unsignedEnv(), AZURE_SIGN_ENDPOINT: 'https://test.invalid', AZURE_CLIENT_ID: 'client' })
+    const signed = runPrepare({ ...unsignedEnv(), VENDORP_SIGN_ENDPOINT: 'https://test.invalid', VENDORP_CLIENT_ID: 'client' })
     assert.notEqual(signed.status, 0)
     assert.equal(fs.existsSync(manifest), false)
     await writeManifest()

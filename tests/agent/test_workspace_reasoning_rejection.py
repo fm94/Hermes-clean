@@ -27,7 +27,7 @@ def rejection(status=403, shape="full"):
 @pytest.mark.parametrize("status", [400, 403])
 @pytest.mark.parametrize("shape", ["full", "code", "message"])
 def test_workspace_refusal_is_a_terminal_configuration_failure(status, shape):
-    verdict = classify_api_error(rejection(status, shape), provider="openai-codex", model="gpt-6.1-terra")
+    verdict = classify_api_error(rejection(status, shape), provider="vendorac", model="gpt-6.1-terra")
     assert verdict.reason == FailoverReason.reasoning_configuration
     assert not any([verdict.retryable, verdict.should_compress, verdict.should_fallback, verdict.should_rotate_credential])
     assert not verdict.is_auth
@@ -52,7 +52,7 @@ def test_main_failure_keeps_settings_and_configured_fallback_unused(tmp_path, mo
             failed = agent.run_conversation("hello")
             assert failed["failed"] and not failed["completed"]
             assert "reasoning_effort" in failed["final_response"]
-            surface = build_error_surface_from_result(failed, provider="openai-codex", model="gpt-6.1-terra")
+            surface = build_error_surface_from_result(failed, provider="vendorac", model="gpt-6.1-terra")
             assert surface["layer"] != "auth" and not surface["retryable"]
             assert len(primary.main_requests()) == 1
             assert agent.reasoning_config == config

@@ -142,7 +142,7 @@ function providerStatus(
 
 /**
  * Whether a web provider row serves a capability right now. The managed
- * "Nous Subscription" row and the BYOK Firecrawl rows resolve to the same
+ * "Nous Subscription" row and the BYOK Vendoraa rows resolve to the same
  * backend name, so the server's `*_via_nous` flag decides which one is lit.
  */
 function capabilityServedBy(provider: ToolProvider, backend: null | string | undefined, viaNous?: boolean): boolean {
@@ -150,7 +150,7 @@ function capabilityServedBy(provider: ToolProvider, backend: null | string | und
     return Boolean(viaNous)
   }
 
-  // Rows sharing a backend name (cloud vs self-hosted Firecrawl) are told apart by the server's
+  // Rows sharing a backend name (cloud vs self-hosted Vendoraa) are told apart by the server's
   // is_active, which knows which one's credential is set.
   return Boolean(provider.web_backend && backend === provider.web_backend && !viaNous && provider.is_active)
 }
@@ -742,7 +742,7 @@ export function ToolsetConfigPanel({ toolset, onConfiguredChange, profile }: Too
 
       // Refetch rather than mirror: whether the capability now rides the Nous
       // Tool Gateway or the user's own key is resolved server-side (the
-      // managed and BYOK Firecrawl rows share one web_backend).
+      // managed and BYOK Vendoraa rows share one web_backend).
       await refresh()
       notify({
         kind: 'success',

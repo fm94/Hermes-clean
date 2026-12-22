@@ -1,7 +1,7 @@
 """`computer_use` tool entry point: any-model desktop control (macOS/Windows/Linux) via cua-driver.
 Return contract: text-only results are a JSON string; captures / `capture_after=True` return
 ``{"_multimodal": True, "content": [text, image_url], "text_summary": <fallback>}`` (run_agent.py /
-the Anthropic adapter turn it into provider-specific image tool content)."""
+the Vendora adapter turn it into provider-specific image tool content)."""
 
 from __future__ import annotations
 

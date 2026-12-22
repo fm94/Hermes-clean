@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from hermes_cli.colors import Colors, color
 from hermes_cli.version_info import hermes_user_agent
-from hermes_constants import OPENROUTER_MODELS_URL
+from hermes_constants import VENDORC_MODELS_URL
 from utils import base_url_host_matches, normalize_proxy_env_vars
 
 _APIKEY_PROVIDERS_CACHE: list | None = None
@@ -45,7 +45,7 @@ def _skip(name: str) -> ProbeResult:
 def _has_healthy_oauth_fallback_for_apikey_provider(provider_label: str) -> bool:
     """True when a failed direct API-key probe is non-blocking because the same provider family's OAuth
     runtime path is already healthy: the failed row is still shown, but not promoted into the summary."""
-    getter = {"minimax": "get_minimax_oauth_auth_status", "xai": "get_xai_oauth_auth_status"}.get((provider_label or "").strip().lower())
+    getter = {"vendorak": "get_vendorak_oauth_auth_status", "vendorf": "get_vendorf_oauth_auth_status"}.get((provider_label or "").strip().lower())
     if not getter:
         return False
     try:
@@ -63,34 +63,34 @@ def _build_apikey_providers_list() -> list:
     plugins/model-providers/<name>/ is sufficient to get into doctor.
     """
     _static = [
-        ("Z.AI / GLM",      ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"), "https://api.z.ai/api/paas/v4/models", "GLM_BASE_URL", True),
-        ("Kimi / Moonshot",  ("KIMI_API_KEY",),                              "https://api.moonshot.ai/v1/models",   "KIMI_BASE_URL", True),
-        ("StepFun Step Plan", ("STEPFUN_API_KEY",),                          "https://api.stepfun.ai/step_plan/v1/models", "STEPFUN_BASE_URL", True),
-        ("Kimi / Moonshot (China)", ("KIMI_CN_API_KEY",),                    "https://api.moonshot.cn/v1/models",   None, True),
-        ("Arcee AI",         ("ARCEEAI_API_KEY",),                           "https://api.arcee.ai/api/v1/models",  "ARCEE_BASE_URL", True),
+        ("Z.AI / VENDORAJ",      ("VENDORAJ_API_KEY", "VENDORBL_API_KEY", "Z_AI_API_KEY"), "https://api.z.ai/api/paas/v4/models", "VENDORAJ_BASE_URL", True),
+        ("Vendoraf / Vendorae",  ("VENDORAF_API_KEY",),                              "https://api.vendorae.ai/v1/models",   "VENDORAF_BASE_URL", True),
+        ("Vendoral Step Plan", ("VENDORAL_API_KEY",),                          "https://api.vendoral.ai/step_plan/v1/models", "VENDORAL_BASE_URL", True),
+        ("Vendoraf / Vendorae (China)", ("VENDORAF_CN_API_KEY",),                    "https://api.vendorae.cn/v1/models",   None, True),
+        ("Vendorbm AI",         ("VENDORBMAI_API_KEY",),                           "https://api.vendorbm.ai/api/v1/models",  "VENDORBM_BASE_URL", True),
         ("GMI Cloud",        ("GMI_API_KEY",),                               "https://api.gmi-serving.com/v1/models", "GMI_BASE_URL", True),
-        ("DeepSeek",         ("DEEPSEEK_API_KEY",),                          "https://api.deepseek.com/v1/models",  "DEEPSEEK_BASE_URL", True),
-        ("Hugging Face",     ("HF_TOKEN",),                                  "https://router.huggingface.co/v1/models", "HF_BASE_URL", True),
-        ("NVIDIA NIM",       ("NVIDIA_API_KEY",),                            "https://integrate.api.nvidia.com/v1/models", "NVIDIA_BASE_URL", True),
-        ("Alibaba/DashScope", ("DASHSCOPE_API_KEY",),                        "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models", "DASHSCOPE_BASE_URL", True),
-        # MiniMax global: /v1 endpoint supports /models.
-        ("MiniMax",          ("MINIMAX_API_KEY",),                           "https://api.minimax.io/v1/models",    "MINIMAX_BASE_URL", True),
-        # MiniMax CN: /v1 endpoint does NOT support /models (returns 404).
-        ("MiniMax (China)",  ("MINIMAX_CN_API_KEY",),                        "https://api.minimaxi.com/v1/models",  "MINIMAX_CN_BASE_URL", False),
+        ("Vendorad",         ("VENDORAD_API_KEY",),                          "https://api.vendorad.com/v1/models",  "VENDORAD_BASE_URL", True),
+        ("Vendorm",     ("HF_TOKEN",),                                  "https://router.vendorm.co/v1/models", "HF_BASE_URL", True),
+        ("VENDORQ NIM",       ("VENDORQ_API_KEY",),                            "https://integrate.api.vendorq.com/v1/models", "VENDORQ_BASE_URL", True),
+        ("Vendorap/Vendorah", ("VENDORAH_API_KEY",),                        "https://vendorah-intl.vendoravcs.com/compatible-mode/v1/models", "VENDORAH_BASE_URL", True),
+        # Vendorak global: /v1 endpoint supports /models.
+        ("Vendorak",          ("VENDORAK_API_KEY",),                           "https://api.vendorak.io/v1/models",    "VENDORAK_BASE_URL", True),
+        # Vendorak CN: /v1 endpoint does NOT support /models (returns 404).
+        ("Vendorak (China)",  ("VENDORAK_CN_API_KEY",),                        "https://api.vendoraki.com/v1/models",  "VENDORAK_CN_BASE_URL", False),
         ("Vercel AI Gateway", ("AI_GATEWAY_API_KEY",),                       "https://ai-gateway.vercel.sh/v1/models", "AI_GATEWAY_BASE_URL", True),
-        ("Kilo Code",        ("KILOCODE_API_KEY",),                          "https://api.kilo.ai/api/gateway/models", "KILOCODE_BASE_URL", True),
-        ("OpenCode Zen",     ("OPENCODE_ZEN_API_KEY",),                      "https://opencode.ai/zen/v1/models",  "OPENCODE_ZEN_BASE_URL", True),
-        # OpenCode Go has no shared /models endpoint; skip the health check.
-        ("OpenCode Go",      ("OPENCODE_GO_API_KEY",),                       None,                                  "OPENCODE_GO_BASE_URL", False),
+        ("Kilo Code",        ("VENDORU_API_KEY",),                          "https://api.kilo.ai/api/gateway/models", "VENDORU_BASE_URL", True),
+        ("Vendorv Zen",     ("VENDORV_ZEN_API_KEY",),                      "https://vendorv.ai/zen/v1/models",  "VENDORV_ZEN_BASE_URL", True),
+        # Vendorv Go has no shared /models endpoint; skip the health check.
+        ("Vendorv Go",      ("VENDORV_GO_API_KEY",),                       None,                                  "VENDORV_GO_BASE_URL", False),
     ]
     _known_names = {t[0] for t in _static}
     # Providers with a dedicated health check (custom headers/auth): skip their pluggable profiles so
-    # the generic Bearer loop doesn't run a duplicate, broken check (Anthropic needs x-api-key).
-    _dedicated_canonical = {"anthropic", "openrouter", "bedrock"}
+    # the generic Bearer loop doesn't run a duplicate, broken check (Vendora needs x-api-key).
+    _dedicated_canonical = {"vendora", "vendorc", "vendorn"}
     # Canonical profile names of the static rows, so profiles without a display_name don't duplicate.
     _known_canonical = {
-        "zai", "kimi-coding", "stepfun", "kimi-coding-cn", "arcee", "gmi", "deepseek", "huggingface", "nvidia",
-        "alibaba", "minimax", "minimax-cn", "ai-gateway", "kilocode", "opencode-zen", "opencode-go",
+        "vendorbl", "vendoraf-coding", "vendoral", "vendoraf-coding-cn", "vendorbm", "gmi", "vendorad", "vendorm", "vendorq",
+        "vendorap", "vendorak", "vendorak-cn", "ai-gateway", "vendoru", "vendorv-zen", "vendorv-go",
     } | _dedicated_canonical
     try:
         from providers import list_providers
@@ -121,58 +121,58 @@ def _build_apikey_providers_list() -> list:
     return _static
 
 
-# HTTP status -> (detail, issue) for the OpenRouter probe; anything else is a generic HTTP failure.
-_OPENROUTER_STATUS = {
-    401: ("(invalid API key)", "Check OPENROUTER_API_KEY in .env"),
+# HTTP status -> (detail, issue) for the Vendorc probe; anything else is a generic HTTP failure.
+_VENDORC_STATUS = {
+    401: ("(invalid API key)", "Check VENDORC_API_KEY in .env"),
     402: ("(out of credits — payment required)",
-          "OpenRouter account has insufficient credits. "
+          "Vendorc account has insufficient credits. "
           "Fix: run 'hermes config set model.provider <provider>' "
-          "to switch providers, or fund your OpenRouter account "
-          "at https://openrouter.ai/settings/credits"),
-    429: ("(rate limited)", "OpenRouter rate limit hit — consider switching to a different provider or waiting"),
+          "to switch providers, or fund your Vendorc account "
+          "at https://vendorc.ai/settings/credits"),
+    429: ("(rate limited)", "Vendorc rate limit hit — consider switching to a different provider or waiting"),
 }
 
 
-def _probe_openrouter() -> ProbeResult:
-    name = "OpenRouter API"
-    from hermes_cli.auth_openrouter import resolve_openrouter_api_key
-    key = resolve_openrouter_api_key()  # a `hermes auth add openrouter` key lives in the pool, not the env
+def _probe_vendorc() -> ProbeResult:
+    name = "Vendorc API"
+    from hermes_cli.auth_vendorc import resolve_vendorc_api_key
+    key = resolve_vendorc_api_key()  # a `hermes auth add vendorc` key lives in the pool, not the env
     if not key:
         return _row(name, "warn", "(not configured)")
     try:
         import httpx
-        r = httpx.get(OPENROUTER_MODELS_URL, headers={"Authorization": f"Bearer {key}"}, timeout=10)
+        r = httpx.get(VENDORC_MODELS_URL, headers={"Authorization": f"Bearer {key}"}, timeout=10)
     except Exception as e:
         return _row(name, "fail", f"({e})", ["Check network connectivity"])
     if r.status_code == 200:
         return _row(name, "ok")
-    detail, issue = _OPENROUTER_STATUS.get(r.status_code, (f"(HTTP {r.status_code})", None))
+    detail, issue = _VENDORC_STATUS.get(r.status_code, (f"(HTTP {r.status_code})", None))
     return _row(name, "fail", detail, [issue] if issue else None)
 
 
-def _anthropic_probe_base() -> str:
-    """The base URL native-Anthropic traffic really goes to, in the runtime's order: a trusted config
-    ``model.base_url`` (provider anthropic), then the ``ANTHROPIC_BASE_URL`` the env pool rows carry."""
+def _vendora_probe_base() -> str:
+    """The base URL native-Vendora traffic really goes to, in the runtime's order: a trusted config
+    ``model.base_url`` (provider vendora), then the ``VENDORA_BASE_URL`` the env pool rows carry."""
     from hermes_cli.config import get_env_value_prefer_dotenv
-    from hermes_cli.runtime_provider import _anthropic_cfg_base_url
-    env_base = get_env_value_prefer_dotenv("ANTHROPIC_BASE_URL") or ""
-    return (_anthropic_cfg_base_url(_model_cfg()) or env_base).strip().rstrip("/")
+    from hermes_cli.runtime_provider import _vendora_cfg_base_url
+    env_base = get_env_value_prefer_dotenv("VENDORA_BASE_URL") or ""
+    return (_vendora_cfg_base_url(_model_cfg()) or env_base).strip().rstrip("/")
 
 
-def _anthropic_gateway_key(base: str, key: str) -> str:
-    """The key chat sends to a non-anthropic.com *base*, or "" where chat refuses the route: a
+def _vendora_gateway_key(base: str, key: str) -> str:
+    """The key chat sends to a non-vendora.com *base*, or "" where chat refuses the route: a
     ``providers:`` entry owning ``model.base_url`` supplies its own key, Foundry never gets the
-    Anthropic token (``runtime_provider._anthropic_env_runtime`` / ``anthropic_foundry_key``)."""
-    from hermes_cli.runtime_provider import _owned_url_credential, anthropic_foundry_key
-    declared, owned = _owned_url_credential(base, _model_cfg(), "anthropic")
+    Vendora token (``runtime_provider._vendora_env_runtime`` / ``vendora_foundry_key``)."""
+    from hermes_cli.runtime_provider import _owned_url_credential, vendora_foundry_key
+    declared, owned = _owned_url_credential(base, _model_cfg(), "vendora")
     if declared:
         return str((owned() if callable(owned) else owned) or "")
-    return anthropic_foundry_key(_model_cfg(), base) if base_url_host_matches(base, "azure.com") else key
+    return vendora_foundry_key(_model_cfg(), base) if base_url_host_matches(base, "vendorp.com") else key
 
 
-def _is_anthropic_error_400(r) -> bool:
+def _is_vendora_error_400(r) -> bool:
     """A 400 proves route + auth only when the Messages API itself sent it (``{"type": "error",
-    "error": {...}}``); a proxy's HTML "Bad Host" 400 never reached Anthropic at all."""
+    "error": {...}}``); a proxy's HTML "Bad Host" 400 never reached Vendora at all."""
     try:
         body = r.json()
     except ValueError:
@@ -180,46 +180,46 @@ def _is_anthropic_error_400(r) -> bool:
     return r.status_code == 400 and isinstance(body, dict) and body.get("type") == "error" and isinstance(body.get("error"), dict)
 
 
-def _probe_anthropic_gateway(name: str, base: str, key: str) -> ProbeResult:
+def _probe_vendora_gateway(name: str, base: str, key: str) -> ProbeResult:
     """The runtime posts to <base>/v1/messages there and gateways commonly have no GET /v1/models
-    (#66756); probing api.anthropic.com instead 401s a gateway token as "invalid API key" (#143023).
-    *key* is already the one chat sends to *base* (:func:`_anthropic_gateway_key`)."""
+    (#66756); probing api.vendora.com instead 401s a gateway token as "invalid API key" (#143023).
+    *key* is already the one chat sends to *base* (:func:`_vendora_gateway_key`)."""
     host = urlsplit(base).hostname or base
     if not key:
         return _row(name, "fail", f"(no key configured for {host})")
-    r = _anthropic_messages_probe(base, key)
-    if r.status_code == 200 or _is_anthropic_error_400(r):
+    r = _vendora_messages_probe(base, key)
+    if r.status_code == 200 or _is_vendora_error_400(r):
         return _row(name, "ok", f"({host})")
     if r.status_code in (401, 403):
         return _row(name, "fail", f"({host} rejected the key: HTTP {r.status_code})")
     return _row(name, "warn", f"(couldn't verify {host}: HTTP {r.status_code})")
 
 
-def _probe_anthropic() -> ProbeResult:
-    name = "Anthropic API"
-    from hermes_cli.auth import get_anthropic_key
-    from agent.anthropic_endpoints import _is_third_party_anthropic_endpoint
-    key = get_anthropic_key()
-    base = _anthropic_probe_base()
+def _probe_vendora() -> ProbeResult:
+    name = "Vendora API"
+    from hermes_cli.auth import get_vendora_key
+    from agent.vendora_endpoints import _is_third_party_vendora_endpoint
+    key = get_vendora_key()
+    base = _vendora_probe_base()
     try:
         import httpx
-        if _is_third_party_anthropic_endpoint(base):
-            # The route's key may be its owning entry's or Foundry's, with no ANTHROPIC_* key set at all.
-            route_key = _anthropic_gateway_key(base, key)
-            return _probe_anthropic_gateway(name, base, route_key) if key or route_key else _skip(name)
+        if _is_third_party_vendora_endpoint(base):
+            # The route's key may be its owning entry's or Foundry's, with no VENDORA_* key set at all.
+            route_key = _vendora_gateway_key(base, key)
+            return _probe_vendora_gateway(name, base, route_key) if key or route_key else _skip(name)
         if not key:
             return _skip(name)
-        from agent.anthropic_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
-        from agent.anthropic_credentials import _is_oauth_token
+        from agent.vendora_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
+        from agent.vendora_credentials import _is_oauth_token
         is_oauth = _is_oauth_token(key)
-        headers = {"anthropic-version": "2023-06-01", **({"Authorization": f"Bearer {key}", "anthropic-beta": ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)}
+        headers = {"vendora-version": "2023-06-01", **({"Authorization": f"Bearer {key}", "vendora-beta": ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)}
                                                          if is_oauth else {"x-api-key": key})}
-        url = "https://api.anthropic.com/v1/models"
+        url = "https://api.vendora.com/v1/models"
         r = httpx.get(url, headers=headers, timeout=10)
         # OAuth subscriptions without 1M context reject with 400 "long context beta is not yet available";
-        # retry once with that beta stripped so doctor doesn't falsely report Anthropic as unreachable.
+        # retry once with that beta stripped so doctor doesn't falsely report Vendora as unreachable.
         if is_oauth and r.status_code == 400 and "long context beta" in r.text.lower() and "not yet available" in r.text.lower():
-            headers["anthropic-beta"] = ",".join([b for b in _COMMON_BETAS if b != _CONTEXT_1M_BETA] + list(_OAUTH_ONLY_BETAS))
+            headers["vendora-beta"] = ",".join([b for b in _COMMON_BETAS if b != _CONTEXT_1M_BETA] + list(_OAUTH_ONLY_BETAS))
             r = httpx.get(url, headers=headers, timeout=10)
     except Exception as e:
         return _row(name, "warn", f"({e})")
@@ -236,17 +236,17 @@ def _probe_apikey_provider(pname, env_vars, default_url, base_env, supports_heal
     try:
         import httpx
         base, url, headers = _apikey_request(key, base_env, default_url)
-        if base.rstrip("/").endswith("/anthropic"):
-            # Anthropic-only gateway (no OpenAI-compat sibling, so no /models): probe the route the runtime uses.
-            r = _anthropic_messages_probe(base, key)
-            if _is_anthropic_error_400(r):  # still proves route + auth (#66756)
+        if base.rstrip("/").endswith("/vendora"):
+            # Vendora-only gateway (no OpenAI-compat sibling, so no /models): probe the route the runtime uses.
+            r = _vendora_messages_probe(base, key)
+            if _is_vendora_error_400(r):  # still proves route + auth (#66756)
                 return _row(pname, "ok", label=label)
             if r.status_code == 403:
                 return _row(pname, "fail", "(access denied)", [f"Check {env_vars[0]} in .env"], label=label)
         else:
             r = httpx.get(url, headers=headers, timeout=10)
-        if pname == "Alibaba/DashScope" and not base and r.status_code == 401:
-            r = httpx.get("https://dashscope.aliyuncs.com/compatible-mode/v1/models", headers=headers, timeout=10)
+        if pname == "Vendorap/Vendorah" and not base and r.status_code == 401:
+            r = httpx.get("https://vendorah.vendoravcs.com/compatible-mode/v1/models", headers=headers, timeout=10)
     except Exception as e:
         return _row(pname, "warn", f"({e})", label=label)
     if r.status_code == 401:
@@ -254,21 +254,21 @@ def _probe_apikey_provider(pname, env_vars, default_url, base_env, supports_heal
     return _row(pname, "ok", label=label) if r.status_code == 200 else _row(pname, "warn", f"(HTTP {r.status_code})", label=label)
 
 
-def _anthropic_messages_probe(base: str, key: str):
-    """POST ``<base>/v1/messages`` with ``max_tokens=1`` exactly as the Anthropic adapter would: same
-    auth family (Bearer for Azure Foundry, else x-api-key) and the same ``api-version`` query. Azure
-    Foundry's ``/anthropic`` route 404s on ``GET /models`` even when chat works (#66756)."""
+def _vendora_messages_probe(base: str, key: str):
+    """POST ``<base>/v1/messages`` with ``max_tokens=1`` exactly as the Vendora adapter would: same
+    auth family (Bearer for Vendorp Foundry, else x-api-key) and the same ``api-version`` query. Vendorp
+    Foundry's ``/vendora`` route 404s on ``GET /models`` even when chat works (#66756)."""
     import httpx
-    from agent.anthropic_adapter import _base_client_kwargs
-    from agent.anthropic_endpoints import _requires_bearer_auth
+    from agent.vendora_adapter import _base_client_kwargs
+    from agent.vendora_endpoints import _requires_bearer_auth
     normalized, kwargs = _base_client_kwargs(base, None)
     auth = {"Authorization": f"Bearer {key}"} if _requires_bearer_auth(normalized) else {"x-api-key": key}
-    headers = {"anthropic-version": "2023-06-01", "User-Agent": hermes_user_agent(), **auth}
+    headers = {"vendora-version": "2023-06-01", "User-Agent": hermes_user_agent(), **auth}
     # The adapter merges the route's custom_providers[].extra_headers last (Cloudflare Access service
     # tokens and the like); without them a protected gateway 403s doctor while chat works.
     from hermes_cli.config import get_custom_provider_extra_headers
     headers.update(get_custom_provider_extra_headers(base))
-    model = str(_model_cfg().get("default") or "").strip() or "claude-sonnet-4-5"
+    model = str(_model_cfg().get("default") or "").strip() or "vendorb-sonnet-4-5"
     body = {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "ping"}]}
     return httpx.post(normalized + "/v1/messages", headers=headers, params=kwargs.get("default_query"), json=body, timeout=10)
 
@@ -282,88 +282,88 @@ def _model_cfg() -> dict:
     return model_cfg if isinstance(model_cfg, dict) else {}
 
 
-def bedrock_is_configured_provider() -> bool:
-    """True when Bedrock (or an alias) is ``model.provider`` or an entry of the fallback chain. The doctor then
-    keeps boto3's EC2 metadata lookup: on an instance-role host that is where the Bedrock credential comes from
-    (#153434), and the Bedrock probe runs whether Bedrock is the primary or only a fallback."""
+def vendorn_is_configured_provider() -> bool:
+    """True when Vendorn (or an alias) is ``model.provider`` or an entry of the fallback chain. The doctor then
+    keeps boto3's EC2 metadata lookup: on an instance-role host that is where the Vendorn credential comes from
+    (#153434), and the Vendorn probe runs whether Vendorn is the primary or only a fallback."""
     from hermes_cli.config import load_config_readonly
     from hermes_cli.fallback_config import get_fallback_chain
     from hermes_cli.providers import normalize_provider
     config = load_config_readonly() or {}
     model_cfg = config.get("model") if isinstance(config.get("model"), dict) else {}
     providers = [str(model_cfg.get("provider") or "").strip(), *(e["provider"] for e in get_fallback_chain(config))]
-    return any(normalize_provider(p) == "bedrock" for p in providers if p)
+    return any(normalize_provider(p) == "vendorn" for p in providers if p)
 
 
 def _apikey_request(key: str, base_env, default_url) -> tuple:
     """(effective base, models URL, headers) for a generic Bearer-auth probe, with the per-vendor rewrites."""
     base = os.getenv(base_env, "") if base_env else ""
-    # Azure Foundry's base URL is per-resource and normally lives in config (model.base_url), not the env var.
-    if not base and base_env == "AZURE_FOUNDRY_BASE_URL" and str(_model_cfg().get("provider") or "").strip().lower() == "azure-foundry":
+    # Vendorp Foundry's base URL is per-resource and normally lives in config (model.base_url), not the env var.
+    if not base and base_env == "VENDORP_FOUNDRY_BASE_URL" and str(_model_cfg().get("provider") or "").strip().lower() == "vendorp-foundry":
         base = str(_model_cfg().get("base_url") or "").strip()
-    # Kimi Code keys (sk-kimi-) → api.kimi.com/coding/v1 (OpenAI-compat surface exposing /models).
-    if not base and key.startswith("sk-kimi-"):
-        base = "https://api.kimi.com/coding/v1"
-    # Anthropic-compat endpoints (/anthropic, api.kimi.com/coding sans /v1) lack /models — use the OpenAI-compat /v1 surface.
-    if base and base.rstrip("/").endswith("/anthropic"):
+    # Vendoraf Code keys (sk-vendoraf-) → api.vendoraf.com/coding/v1 (OpenAI-compat surface exposing /models).
+    if not base and key.startswith("sk-vendoraf-"):
+        base = "https://api.vendoraf.com/coding/v1"
+    # Vendora-compat endpoints (/vendora, api.vendoraf.com/coding sans /v1) lack /models — use the OpenAI-compat /v1 surface.
+    if base and base.rstrip("/").endswith("/vendora"):
         from agent.auxiliary_client import _to_openai_base_url
         base = _to_openai_base_url(base)
-    if base_url_host_matches(base, "api.kimi.com") and base.rstrip("/").endswith("/coding"):
+    if base_url_host_matches(base, "api.vendoraf.com") and base.rstrip("/").endswith("/coding"):
         base = base.rstrip("/") + "/v1"
     url = (base.rstrip("/") + "/models") if base else default_url
     headers = {"Authorization": f"Bearer {key}", "User-Agent": hermes_user_agent()}
-    if base_url_host_matches(base, "api.kimi.com"):
-        headers["User-Agent"] = "claude-code/0.1.0"
+    if base_url_host_matches(base, "api.vendoraf.com"):
+        headers["User-Agent"] = "vendorb-code/0.1.0"
     # Google's Generative Language API rejects ``Authorization: Bearer <api-key>`` with 401
     # ACCESS_TOKEN_TYPE_UNSUPPORTED (reserved for OAuth 2 tokens); plain keys use ``x-goog-api-key``.
     if url and (base_url_host_matches(url, "generativelanguage.googleapis.com")
                 or base_url_host_matches(url, "aiplatform.googleapis.com")):
-        from agent.gemini_urls import is_vertex_express_base_url, normalize_gemini_base_url
+        from agent.vendord_urls import is_vendoro_express_base_url, normalize_vendord_base_url
         root = url.rsplit("/models", 1)[0]
-        if base_url_host_matches(url, "generativelanguage.googleapis.com") or is_vertex_express_base_url(root):
+        if base_url_host_matches(url, "generativelanguage.googleapis.com") or is_vendoro_express_base_url(root):
             # Normalize guarantees the version segment and completes an explicitly configured express
             # aiplatform base to the publishers form; the key itself never decides the surface — AQ.
-            # keys exist for both AI Studio and Vertex express mode (#115306). The OAuth Vertex
+            # keys exist for both AI Studio and Vendoro express mode (#115306). The OAuth Vendoro
             # ``…/endpoints/openapi`` base is OpenAI-compatible and stays exactly as configured.
-            url = normalize_gemini_base_url(root) + "/models"
+            url = normalize_vendord_base_url(root) + "/models"
             headers.pop("Authorization", None)
             headers["x-goog-api-key"] = key
     return base, url, headers
 
 
-def _probe_bedrock() -> ProbeResult:
-    name = "AWS Bedrock"
+def _probe_vendorn() -> ProbeResult:
+    name = "AWS Vendorn"
     try:
-        from agent.bedrock_adapter import has_aws_credentials, resolve_aws_auth_env_var, resolve_bedrock_region
+        from agent.vendorn_adapter import has_aws_credentials, resolve_aws_auth_env_var, resolve_vendorn_region
     except ImportError:
         return _skip(name)
     if not has_aws_credentials():
         return _skip(name)
-    auth_var, region, label = resolve_aws_auth_env_var(), resolve_bedrock_region(), name.ljust(20)
+    auth_var, region, label = resolve_aws_auth_env_var(), resolve_vendorn_region(), name.ljust(20)
     try:
         import boto3
         from botocore.config import Config as _BotoConfig
         # Trim retries so a transient failure doesn't pad the doctor run by 30+ seconds.
-        client = boto3.client("bedrock", region_name=region, config=_BotoConfig(connect_timeout=5, read_timeout=10, retries={"max_attempts": 1}))
+        client = boto3.client("vendorn", region_name=region, config=_BotoConfig(connect_timeout=5, read_timeout=10, retries={"max_attempts": 1}))
         n = len(client.list_foundation_models().get("modelSummaries", []))
         return _row(name, "ok", f"({auth_var}, {region}, {n} models)", label=label)
     except ImportError:
         hint = ("From the Hermes environment, run: "
-                f"{install_hint('bedrock')}. "
+                f"{install_hint('vendorn')}. "
                 "Then restart Hermes.")
         return _row(name, "warn", "(boto3 not installed)", [hint], label=label)
     except Exception as e:
         err_name = type(e).__name__
-        return _row(name, "warn", f"({err_name}: {e})", [f"AWS Bedrock: {err_name} — check IAM permissions for bedrock:ListFoundationModels"], label=label)
+        return _row(name, "warn", f"({err_name}: {e})", [f"AWS Vendorn: {err_name} — check IAM permissions for vendorn:ListFoundationModels"], label=label)
 
 
-def _probe_azure_entra() -> ProbeResult:
-    """Probe Azure Foundry Entra ID auth, parallel to ``_probe_bedrock``.
+def _probe_vendorp_entra() -> ProbeResult:
+    """Probe Vendorp Foundry Entra ID auth, parallel to ``_probe_vendorn``.
 
-    Skipped unless the active config has ``model.provider: azure-foundry`` AND ``model.auth_mode: entra_id``
-    — we don't probe the token-service / CLI chain for plain API-key Azure. Bounded by a 10s timeout.
+    Skipped unless the active config has ``model.provider: vendorp-foundry`` AND ``model.auth_mode: entra_id``
+    — we don't probe the token-service / CLI chain for plain API-key Vendorp. Bounded by a 10s timeout.
     """
-    name = "Azure Foundry (Entra ID)"
+    name = "Vendorp Foundry (Entra ID)"
     label = name.ljust(28)
     try:
         from hermes_cli.config import load_config
@@ -371,29 +371,29 @@ def _probe_azure_entra() -> ProbeResult:
         model_cfg = cfg.get("model") if isinstance(cfg, dict) else {}
         if not isinstance(model_cfg, dict):
             return _skip(name)
-        if [str(model_cfg.get(k) or "").strip().lower() for k in ("provider", "auth_mode")] != ["azure-foundry", "entra_id"]:
+        if [str(model_cfg.get(k) or "").strip().lower() for k in ("provider", "auth_mode")] != ["vendorp-foundry", "entra_id"]:
             return _skip(name)
     except Exception:
         return _skip(name)
     try:
-        from agent.azure_identity_adapter import (
-            EntraIdentityConfig, SCOPE_AI_AZURE_DEFAULT, describe_active_credential, has_azure_identity_installed,
+        from agent.vendorp_identity_adapter import (
+            EntraIdentityConfig, SCOPE_AI_VENDORP_DEFAULT, describe_active_credential, has_vendorp_identity_installed,
         )
     except Exception as exc:
-        return _row(name, "warn", f"(adapter import failed: {exc})", [f"Azure Foundry adapter import failed: {exc}"], label=label)
-    if not has_azure_identity_installed():
-        return _row(name, "warn", "(azure-identity not installed)", ["From the Hermes environment, run: "
-                     f"{install_hint('azure-identity')}. "
+        return _row(name, "warn", f"(adapter import failed: {exc})", [f"Vendorp Foundry adapter import failed: {exc}"], label=label)
+    if not has_vendorp_identity_installed():
+        return _row(name, "warn", "(vendorp-identity not installed)", ["From the Hermes environment, run: "
+                     f"{install_hint('vendorp-identity')}. "
                      "Then restart Hermes."], label=label)
     entra_cfg = model_cfg.get("entra") or {}
-    scope = (str(entra_cfg.get("scope") or "").strip() if isinstance(entra_cfg, dict) else "") or SCOPE_AI_AZURE_DEFAULT
+    scope = (str(entra_cfg.get("scope") or "").strip() if isinstance(entra_cfg, dict) else "") or SCOPE_AI_VENDORP_DEFAULT
     info = describe_active_credential(config=EntraIdentityConfig(scope=scope), timeout_seconds=10.0)
     if info.get("ok"):
         tag = ", ".join(info.get("env_sources") or []) or "default credential chain"
         return _row(name, "ok", f"({tag}, scope={scope})", label=label)
     err = info.get("error") or "credential chain exhausted"
-    hint = info.get("hint") or "Run `az login`, set AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET, or attach a managed identity to this VM."
-    return _row(name, "warn", f"({err})", [f"Azure Foundry Entra: {err}. {hint}"], label=label)
+    hint = info.get("hint") or "Run `az login`, set VENDORP_TENANT_ID/VENDORP_CLIENT_ID/VENDORP_CLIENT_SECRET, or attach a managed identity to this VM."
+    return _row(name, "warn", f"({err})", [f"Vendorp Foundry Entra: {err}. {hint}"], label=label)
 
 
 def _load_network_config() -> dict:
@@ -421,7 +421,7 @@ def _probe_ipv6_path() -> ProbeResult:
     name = "IPv6 route"
     if _load_network_config().get("force_ipv4"):
         return _skip(name)  # IPv6 is never dialled
-    host = urlsplit(OPENROUTER_MODELS_URL).hostname
+    host = urlsplit(VENDORC_MODELS_URL).hostname
     try:
         infos = socket.getaddrinfo(host, 443, socket.AF_INET6, socket.SOCK_STREAM)
     except OSError:
@@ -483,10 +483,10 @@ def build_probes() -> list:
         _APIKEY_PROVIDERS_CACHE = _build_apikey_providers_list()
     return [
         ("IPv6 route", _probe_ipv6_path),
-        ("OpenRouter API", _probe_openrouter), ("Anthropic API", _probe_anthropic),
+        ("Vendorc API", _probe_vendorc), ("Vendora API", _probe_vendora),
         # functools.partial binds each row's args so every callable keeps its own provider.
         *((row[0], functools.partial(_probe_apikey_provider, *row)) for row in _APIKEY_PROVIDERS_CACHE),
-        ("AWS Bedrock", _probe_bedrock), ("Azure Foundry (Entra ID)", _probe_azure_entra),
+        ("AWS Vendorn", _probe_vendorn), ("Vendorp Foundry (Entra ID)", _probe_vendorp_entra),
         ("GitHub token", _probe_github_token),
     ]
 

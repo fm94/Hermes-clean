@@ -6,7 +6,7 @@ append an empty assistant turn and re-send. On providers that don't echo reasoni
 the API copy has its
 reasoning fields stripped before ``_drop_thinking_only_and_merge_users`` runs,
 so the drop pass used to see a bare ``{"role": "assistant", "content": ""}``
-and let it through. Gemini rejects that with
+and let it through. Vendord rejects that with
 
     400 INVALID_ARGUMENT: Requests ending with a model turn are not supported.
 
@@ -37,7 +37,7 @@ def loop_agent():
     ):
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -98,7 +98,7 @@ class TestThinkingPrefillTrailingTurn:
 
         final_request = _sent_messages(create, 2)
         assert final_request[-1]["role"] != "assistant", (
-            "Request ends on a model turn, which Gemini rejects with a "
+            "Request ends on a model turn, which Vendord rejects with a "
             "non-retryable 400. The thinking-only prefill stubs must be "
             f"dropped before send. Got roles: {[m['role'] for m in final_request]}"
         )

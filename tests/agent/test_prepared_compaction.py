@@ -134,7 +134,7 @@ def test_config_flag_reaches_the_compressor_through_the_loader(tmp_path, monkeyp
     from agent.agent_init import _parse_compression_config
     from hermes_cli.config import DEFAULT_CONFIG, load_config_readonly
 
-    agent = SimpleNamespace(model="m", provider="openrouter", api_mode="chat_completions", quiet_mode=True)
+    agent = SimpleNamespace(model="m", provider="vendorc", api_mode="chat_completions", quiet_mode=True)
     assert DEFAULT_CONFIG["compression"]["prepare_ahead"] is True
     assert _parse_compression_config(agent, load_config_readonly()).prepare_ahead is True
     # The gateway reads the user file with no defaults merged: an absent key is still on there.
@@ -192,7 +192,7 @@ def test_auto_only_defers_preparation_on_official_codex():
     agent = _agent(cc)
     agent.codex_responses_native_compaction = "auto"
     agent.api_mode = "codex_responses"
-    agent.provider = "openai-codex"
+    agent.provider = "vendorac"
     agent.base_url = "https://chatgpt.com/backend-api/codex"
     agent.model = "gpt-6.3-astra"
     assert pc.maybe_prepare(agent, _messages(30), origin="test") is None
@@ -735,7 +735,7 @@ def test_turn_that_crosses_the_trigger_splices_the_summary_prepared_during_its_t
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1",
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1",
                         quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent.client = MagicMock()
     agent._cached_system_prompt = "You are helpful."

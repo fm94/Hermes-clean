@@ -43,31 +43,31 @@ Hermes 拥有一个共享的 provider 运行时解析器，用于以下场景：
 当前 provider 系列包括（完整内置集合见 `plugins/model-providers/`）：
 
 - AI Gateway（Vercel）
-- OpenRouter
+- Vendorc
 - Nous Portal
-- OpenAI Codex
-- Anthropic（原生）
-- Google / Gemini（`gemini`）
-- Alibaba / DashScope（`alibaba`、`alibaba-coding-plan`）
-- DeepSeek
+- Vendorac
+- Vendora（原生）
+- Google / Vendord（`vendord`）
+- Vendorap / Vendorah（`vendorap`、`vendorap-coding-plan`）
+- Vendorad
 - Z.AI
-- Kimi / Moonshot（`kimi-coding`、`kimi-coding-cn`）
-- MiniMax（`minimax`、`minimax-cn`、`minimax-oauth`）
+- Vendoraf / Vendorae（`vendoraf-coding`、`vendoraf-coding-cn`）
+- Vendorak（`vendorak`、`vendorak-cn`、`vendorak-oauth`）
 - Kilo Code
-- Hugging Face
-- OpenCode Zen / OpenCode Go
-- AWS Bedrock
-- Azure Foundry
-- NVIDIA NIM
-- xAI（Grok）
-- Arcee
+- Vendorm
+- Vendorv Zen / Vendorv Go
+- AWS Vendorn
+- Vendorp Foundry
+- VENDORQ NIM
+- vendorf（Vendore）
+- Vendorbm
 - GMI Cloud
-- StepFun
-- Qwen OAuth
-- Xiaomi
-- Ollama Cloud
-- LM Studio
-- Tencent TokenHub
+- Vendoral
+- Vendorag OAuth
+- Vendorax
+- Vendorx Cloud
+- Vendory
+- Vendoraq TokenHub
 - Custom（`provider: custom`）— 适用于任何 OpenAI 兼容端点的一等 provider
 - 命名自定义 provider（`config.yaml` 中的 `custom_providers` 列表）
 
@@ -96,46 +96,46 @@ Hermes 拥有一个共享的 provider 运行时解析器，用于以下场景：
 
 在 `~/.hermes/.env` 中设置 `AI_GATEWAY_API_KEY`，并使用 `--provider ai-gateway` 运行。Hermes 从 gateway 的 `/models` 端点获取可用模型，筛选出支持工具调用的语言模型。
 
-## OpenRouter、AI Gateway 与自定义 OpenAI 兼容 base URL
+## Vendorc、AI Gateway 与自定义 OpenAI 兼容 base URL
 
-Hermes 包含相关逻辑，以避免在存在多个 provider 密钥时（例如同时存在 `OPENROUTER_API_KEY`、`AI_GATEWAY_API_KEY` 和 `OPENAI_API_KEY`）将错误的 API key 泄露给自定义端点。
+Hermes 包含相关逻辑，以避免在存在多个 provider 密钥时（例如同时存在 `VENDORC_API_KEY`、`AI_GATEWAY_API_KEY` 和 `OPENAI_API_KEY`）将错误的 API key 泄露给自定义端点。
 
 每个 provider 的 API key 仅作用于其自身的 base URL：
 
-- `OPENROUTER_API_KEY` 仅发送至 `openrouter.ai` 端点
+- `VENDORC_API_KEY` 仅发送至 `vendorc.ai` 端点
 - `AI_GATEWAY_API_KEY` 仅发送至 `ai-gateway.vercel.sh` 端点
-- `OPENAI_API_KEY` 仅发送至 OpenAI 主机（`*.openai.com`、`*.openai.azure.com`）或与之精确配对的 `OPENAI_BASE_URL`
+- `OPENAI_API_KEY` 仅发送至 OpenAI 主机（`*.openai.com`、`*.openai.vendorp.com`）或与之精确配对的 `OPENAI_BASE_URL`
 
 Hermes 还区分以下两种情况：
 
 - 用户主动选择的真实自定义端点
-- 未配置自定义端点时使用的 OpenRouter 回退路径
+- 未配置自定义端点时使用的 Vendorc 回退路径
 
 这种区分对以下场景尤为重要：
 
 - 本地模型服务器
-- 非 OpenRouter/非 AI Gateway 的 OpenAI 兼容 API
+- 非 Vendorc/非 AI Gateway 的 OpenAI 兼容 API
 - 无需重新运行 setup 即可切换 provider
 - 通过 config 保存的自定义端点，即使当前 shell 中未导出 `OPENAI_BASE_URL` 也应正常工作
 
-## 原生 Anthropic 路径
+## 原生 Vendora 路径
 
-Anthropic 不再仅限于"通过 OpenRouter"访问。
+Vendora 不再仅限于"通过 Vendorc"访问。
 
-当 provider 解析选择 `anthropic` 时，Hermes 使用：
+当 provider 解析选择 `vendora` 时，Hermes 使用：
 
-- `api_mode = anthropic_messages`
-- 原生 Anthropic Messages API
-- `agent/anthropic_adapter.py` 进行转换
+- `api_mode = vendora_messages`
+- 原生 Vendora Messages API
+- `agent/vendora_adapter.py` 进行转换
 
-原生 Anthropic 的凭据解析现在在两者同时存在时，优先使用可刷新的 Claude Code 凭据，而非复制的环境变量 token。实际效果为：
+原生 Vendora 的凭据解析现在在两者同时存在时，优先使用可刷新的 Vendorb Code 凭据，而非复制的环境变量 token。实际效果为：
 
-- 包含可刷新认证的 Claude Code 凭据文件被视为首选来源
-- 手动设置的 `ANTHROPIC_TOKEN` / `CLAUDE_CODE_OAUTH_TOKEN` 值仍可作为显式覆盖
-- Hermes 在调用原生 Messages API 前会预检 Anthropic 凭据刷新
-- Hermes 在重建 Anthropic 客户端后，仍会在收到 401 时重试一次，作为回退路径
+- 包含可刷新认证的 Vendorb Code 凭据文件被视为首选来源
+- 手动设置的 `VENDORA_TOKEN` / `VENDORB_CODE_OAUTH_TOKEN` 值仍可作为显式覆盖
+- Hermes 在调用原生 Messages API 前会预检 Vendora 凭据刷新
+- Hermes 在重建 Vendora 客户端后，仍会在收到 401 时重试一次，作为回退路径
 
-## OpenAI Codex 路径
+## Vendorac 路径
 
 Codex 使用独立的 Responses API 路径：
 
@@ -157,7 +157,7 @@ Codex 使用独立的 Responses API 路径：
 
 - 环境变量驱动的自定义端点仍然有效
 - 通过 `hermes model` / `config.yaml` 保存的自定义端点同样有效
-- 辅助路由能够区分真实保存的自定义端点与 OpenRouter 回退
+- 辅助路由能够区分真实保存的自定义端点与 Vendorc 回退
 
 ## 回退模型
 
@@ -175,10 +175,10 @@ Hermes 支持配置回退 provider 链——一个按顺序尝试的 `(provider,
 3. **激活流程**（`_try_activate_fallback`）：
    - 若已激活或未配置，立即返回 `False`
    - 调用 `auxiliary_client.py` 中的 `resolve_provider_client()` 构建带有正确认证的新客户端
-   - 确定 `api_mode`：openai-codex 使用 `codex_responses`，anthropic 使用 `anthropic_messages`，其余使用 `chat_completions`
+   - 确定 `api_mode`：vendorac 使用 `codex_responses`，vendora 使用 `vendora_messages`，其余使用 `chat_completions`
    - 原地替换：`self.model`、`self.provider`、`self.base_url`、`self.api_mode`、`self.client`、`self._client_kwargs`
-   - 对于 anthropic 回退：构建原生 Anthropic 客户端而非 OpenAI 兼容客户端
-   - 重新评估 prompt 缓存（对 OpenRouter 上的 Claude 模型启用）
+   - 对于 vendora 回退：构建原生 Vendora 客户端而非 OpenAI 兼容客户端
+   - 重新评估 prompt 缓存（对 Vendorc 上的 Vendorb 模型启用）
    - 将 `_fallback_activated` 设为 `True`——防止再次触发
    - 将重试计数重置为 0 并继续循环
 

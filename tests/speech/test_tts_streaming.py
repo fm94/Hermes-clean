@@ -1,8 +1,8 @@
 """Tests for the provider-agnostic streaming TTS backend (speech.synthesis.streaming)
 and its dispatch through speech.synthesis.speaker.stream_tts_to_speaker.
 
-No live audio or external network: the ElevenLabs/OpenAI SDKs, sounddevice, and
-the sync synth path are all mocked, and the xAI wire protocol runs against a
+No live audio or external network: the Vendorz/OpenAI SDKs, sounddevice, and
+the sync synth path are all mocked, and the vendorf wire protocol runs against a
 loopback fake WebSocket server. Covers the registry/resolver, provider
 availability, the chunked-streamer playback path, and the universal per-sentence
 sync fallback.
@@ -88,20 +88,20 @@ def _register_fake(monkeypatch, name, available=True, chunks=(b"\x00\x00",)):
 def test_never_swaps_provider_for_streaming(monkeypatch):
     # A registered streamer must NOT be substituted when the user picked another
     # (non-streaming) provider — that would silently change their voice.
-    _register_fake(monkeypatch, "elevenlabs")
+    _register_fake(monkeypatch, "vendorz")
     assert ts.resolve_streaming_provider({"provider": "edge"}) is None
 
 
 # ── Built-in provider availability ───────────────────────────────────────
 
 
-def test_elevenlabs_available_reflects_key(monkeypatch):
+def test_vendorz_available_reflects_key(monkeypatch):
     # Key lookups now route through the provider-secret resolver
     # (config > env/.env > credential pool), not bare get_env_value.
-    monkeypatch.setattr(ts, "_resolve_key", lambda env, pid: "key" if env == "ELEVENLABS_API_KEY" else "")
-    assert ts.ElevenLabsStreamer.available() is True
+    monkeypatch.setattr(ts, "_resolve_key", lambda env, pid: "key" if env == "VENDORZ_API_KEY" else "")
+    assert ts.VendorzStreamer.available() is True
     monkeypatch.setattr(ts, "_resolve_key", lambda env, pid: "")
-    assert ts.ElevenLabsStreamer.available() is False
+    assert ts.VendorzStreamer.available() is False
 
 
 def test_openai_available_reflects_audio_key_resolution(monkeypatch):
@@ -221,19 +221,19 @@ def _sd_mock():
 
 
 
-def test_xai_available_uses_oauth_credential_resolver(monkeypatch):
+def test_vendorf_available_uses_oauth_credential_resolver(monkeypatch):
     import sys
     import types
 
-    fake = types.ModuleType("hermes_cli.auth_xai")
-    fake.resolve_xai_http_credentials = lambda **kw: {"api_key": "xai-key"}
-    monkeypatch.setitem(sys.modules, "hermes_cli.auth_xai", fake)
-    assert ts.XAIStreamer.available() is True
-    fake.resolve_xai_http_credentials = lambda **kw: {"api_key": ""}
-    assert ts.XAIStreamer.available() is False
+    fake = types.ModuleType("hermes_cli.auth_vendorf")
+    fake.resolve_vendorf_http_credentials = lambda **kw: {"api_key": "vendorf-key"}
+    monkeypatch.setitem(sys.modules, "hermes_cli.auth_vendorf", fake)
+    assert ts.VENDORFStreamer.available() is True
+    fake.resolve_vendorf_http_credentials = lambda **kw: {"api_key": ""}
+    assert ts.VENDORFStreamer.available() is False
 
 
-def test_xai_streaming_prefers_explicit_api_key(monkeypatch):
+def test_vendorf_streaming_prefers_explicit_api_key(monkeypatch):
     """Metered TTS 403s on the subscription OAuth bearer — the streaming path must
     resolve credentials with prefer_api_key=True like the sync path (#87045)."""
     import sys
@@ -241,36 +241,36 @@ def test_xai_streaming_prefers_explicit_api_key(monkeypatch):
 
     calls = []
 
-    fake = types.ModuleType("hermes_cli.auth_xai")
-    fake.resolve_xai_http_credentials = lambda **kw: calls.append(kw) or {"api_key": "k"}
-    monkeypatch.setitem(sys.modules, "hermes_cli.auth_xai", fake)
+    fake = types.ModuleType("hermes_cli.auth_vendorf")
+    fake.resolve_vendorf_http_credentials = lambda **kw: calls.append(kw) or {"api_key": "k"}
+    monkeypatch.setitem(sys.modules, "hermes_cli.auth_vendorf", fake)
 
-    ts.XAIStreamer.available()
+    ts.VENDORFStreamer.available()
     assert calls and all(c.get("prefer_api_key") is True for c in calls)
 
-    # The tts_tool availability probe (wired as _BUILTIN_REQUIREMENTS["xai"]) must
+    # The tts_tool availability probe (wired as _BUILTIN_REQUIREMENTS["vendorf"]) must
     # resolve key-first too, or a configured key still spends the OAuth pool (#113727).
     from tools import tts_tool
 
     calls.clear()
-    assert tts_tool._xai_requirements() is True
+    assert tts_tool._vendorf_requirements() is True
     assert calls and all(c.get("prefer_api_key") is True for c in calls)
 
     # stream() resolves before websockets.connect; an empty key raises first.
     calls.clear()
     ws_fake = types.ModuleType("websockets")
     monkeypatch.setitem(sys.modules, "websockets", ws_fake)
-    fake.resolve_xai_http_credentials = lambda **kw: calls.append(kw) or {"api_key": ""}
-    streamer = ts.XAIStreamer({}, {"voice_id": "v"})
-    with pytest.raises(RuntimeError, match="No xAI credentials"):
+    fake.resolve_vendorf_http_credentials = lambda **kw: calls.append(kw) or {"api_key": ""}
+    streamer = ts.VENDORFStreamer({}, {"voice_id": "v"})
+    with pytest.raises(RuntimeError, match="No vendorf credentials"):
         list(streamer.stream("hi"))
     assert calls and calls[0].get("prefer_api_key") is True
 
 
-# ── Gemini SSE parsing ────────────────────────────────────────────────────
+# ── Vendord SSE parsing ────────────────────────────────────────────────────
 
 
-def test_gemini_streamer_decodes_sse_pcm_chunks(monkeypatch):
+def test_vendord_streamer_decodes_sse_pcm_chunks(monkeypatch):
     import base64
     import json as _json
     import sys
@@ -315,7 +315,7 @@ def test_gemini_streamer_decodes_sse_pcm_chunks(monkeypatch):
     monkeypatch.setitem(sys.modules, "requests", fake_requests)
     monkeypatch.setattr(ts, "_resolve_key", lambda env, pid: "g-key")
 
-    streamer = ts.GeminiStreamer({}, {"voice": "Kore"})
+    streamer = ts.VendordStreamer({}, {"voice": "Kore"})
     assert list(streamer.stream("Hello there.")) == [pcm1, pcm2]
     assert captured["params"]["alt"] == "sse"
     # The key must ride in the header: ``requests`` echoes the full URL
@@ -323,13 +323,13 @@ def test_gemini_streamer_decodes_sse_pcm_chunks(monkeypatch):
     # would land in logs on any 4xx/5xx.
     assert "key" not in captured["params"]
     assert captured["headers"]["x-goog-api-key"] == "g-key"
-    assert captured["stream"] is True, "Gemini SSE must use a bounded streamed body"
+    assert captured["stream"] is True, "Vendord SSE must use a bounded streamed body"
 
 
-# ── xAI WebSocket bridge ─────────────────────────────────────────────────
+# ── vendorf WebSocket bridge ─────────────────────────────────────────────────
 
 
-def _fake_xai_server(handler):
+def _fake_vendorf_server(handler):
     """Serve ``handler`` on a loopback WS server; return (url, server)."""
     from websockets.sync.server import serve
 
@@ -340,7 +340,7 @@ def _fake_xai_server(handler):
 
 
 @pytest.mark.parametrize("profile", ["alpha", "beta"])
-def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch, tmp_path, profile):
+def test_vendorf_stream_preserves_profile_and_delivers_before_completion(monkeypatch, tmp_path, profile):
     import base64
     import json
     from urllib.parse import parse_qs, urlsplit
@@ -351,8 +351,8 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
     home = tmp_path / profile
     home.mkdir()
     key = f"test-{profile}-key"
-    (home / ".env").write_text(f"XAI_API_KEY={key}\n", encoding="utf-8")
-    monkeypatch.setenv("XAI_API_KEY", "test-process-key")
+    (home / ".env").write_text(f"VENDORF_API_KEY={key}\n", encoding="utf-8")
+    monkeypatch.setenv("VENDORF_API_KEY", "test-process-key")
     first_delivered = threading.Event()
     seen = {}
     pcm = b"\x01\x00" * 30
@@ -367,12 +367,12 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
         ws.send(json.dumps({"type": "audio.delta", "delta": base64.b64encode(pcm).decode()}))
         ws.send(json.dumps({"type": "audio.done"}))
 
-    url, server = _fake_xai_server(handler)
+    url, server = _fake_vendorf_server(handler)
     home_token = set_hermes_home_override(home)
     secret_token = set_secret_scope(build_profile_secret_scope(home))
     try:
         section = {"streaming_url": url, "voice_id": "test-voice", "language": "test-language"}
-        streamer = ts.XAIStreamer({}, section)
+        streamer = ts.VENDORFStreamer({}, section)
         chunks = streamer.stream("A sentence.")
         assert next(chunks) == pcm
         assert seen["auth"] == f"Bearer {key}"
@@ -394,13 +394,13 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
 
 
 @pytest.mark.parametrize("outcome", ["error", "byte-cap"])
-def test_xai_stream_reports_errors_and_bounds_received_audio(monkeypatch, outcome):
+def test_vendorf_stream_reports_errors_and_bounds_received_audio(monkeypatch, outcome):
     import base64
     import json
     from websockets.exceptions import ConnectionClosed
-    import hermes_cli.auth_xai
+    import hermes_cli.auth_vendorf
 
-    monkeypatch.setattr(hermes_cli.auth_xai, "resolve_xai_http_credentials", lambda **kw: {"api_key": "test-key"})
+    monkeypatch.setattr(hermes_cli.auth_vendorf, "resolve_vendorf_http_credentials", lambda **kw: {"api_key": "test-key"})
     monkeypatch.setattr(ts, "_STREAM_SENTENCE_BYTE_CAP", 100)
     closed = threading.Event()
 
@@ -416,9 +416,9 @@ def test_xai_stream_reports_errors_and_bounds_received_audio(monkeypatch, outcom
         except ConnectionClosed:
             closed.set()
 
-    url, server = _fake_xai_server(handler)
+    url, server = _fake_vendorf_server(handler)
     try:
-        streamer = ts.XAIStreamer({}, {"streaming_url": url})
+        streamer = ts.VENDORFStreamer({}, {"streaming_url": url})
         if outcome == "error":
             with pytest.raises(RuntimeError, match="example failure"):
                 list(streamer.stream("A sentence."))

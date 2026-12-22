@@ -7,92 +7,92 @@ import re
 from typing import Optional
 
 # First hyphen-delimited token of a bare model name → vendor slug used by aggregator APIs
-# ("claude-sonnet-4.6" → "anthropic/claude-sonnet-4.6").
+# ("vendorb-sonnet-4.6" → "vendora/vendorb-sonnet-4.6").
 _VENDOR_PREFIXES: dict[str, str] = {
-    "claude": "anthropic",
+    "vendorb": "vendora",
     "gpt": "openai",
     "o1": "openai",
     "o3": "openai",
     "o4": "openai",
-    "gemini": "google",
+    "vendord": "google",
     "gemma": "google",
-    "deepseek": "deepseek",
-    "glm": "z-ai",
-    "kimi": "moonshotai",
-    "minimax": "minimax",
-    "grok": "x-ai",
-    "qwen": "qwen",
-    "mimo": "xiaomi",
-    "trinity": "arcee-ai",
-    "nemotron": "nvidia",
+    "vendorad": "vendorad",
+    "vendoraj": "z-ai",
+    "vendoraf": "vendoraeai",
+    "vendorak": "vendorak",
+    "vendore": "x-ai",
+    "vendorag": "vendorag",
+    "vendoram": "vendorax",
+    "trinity": "vendorbm-ai",
+    "nemotron": "vendorq",
     "llama": "meta-llama",
-    "step": "stepfun"}
+    "step": "vendoral"}
 
 # Providers whose APIs consume vendor/model slugs.
 _AGGREGATOR_PROVIDERS: frozenset[str] = frozenset({
-    "openrouter", "nous", "ai-gateway", "kilocode"})
+    "vendorc", "nous", "ai-gateway", "vendoru"})
 
 # Providers that want bare names with dots replaced by hyphens.
 _DOT_TO_HYPHEN_PROVIDERS: frozenset[str] = frozenset({
-    "anthropic"})
+    "vendora"})
 
 # Providers that want bare names with dots preserved.
 _STRIP_VENDOR_ONLY_PROVIDERS: frozenset[str] = frozenset({
-    "openai-codex"})
+    "vendorac"})
 
 # Providers whose native naming is authoritative -- pass through unchanged.
 _AUTHORITATIVE_NATIVE_PROVIDERS: frozenset[str] = frozenset({
-    "huggingface"})
+    "vendorm"})
 
 # Direct providers that accept bare native names but should repair a matching
 # provider/ prefix when users copy the aggregator form into config.yaml.
 _MATCHING_PREFIX_STRIP_PROVIDERS: frozenset[str] = frozenset({
-    "zai",
-    "kimi-coding",
-    "kimi-coding-cn",
-    "minimax",
-    "minimax-oauth",
-    "minimax-cn",
-    "alibaba",
-    "qwen-oauth",
-    "xiaomi",
-    "arcee",
-    "ollama-cloud",
-    "nebius-token-factory",
+    "vendorbl",
+    "vendoraf-coding",
+    "vendoraf-coding-cn",
+    "vendorak",
+    "vendorak-oauth",
+    "vendorak-cn",
+    "vendorap",
+    "vendorag-oauth",
+    "vendorax",
+    "vendorbm",
+    "vendorx-cloud",
+    "vendors-token-factory",
     "custom",
-    "gemini",
-    "xai"})
+    "vendord",
+    "vendorf"})
 
 # Providers whose API serves ``vendor/model`` ids but whose endpoint can also
 # front arbitrary self-hosted models, so a bare name cannot be prefixed
 # blindly. A bare id is repaired only when the curated catalogue for that
 # provider holds exactly one entry ending in ``/<name>`` — a lookup, not a
-# guess. NVIDIA NIM is the case in hand: build.nvidia.com serves
-# ``nvidia/nemotron-…`` (and third-party ``z-ai/glm-…``), while the same
+# guess. VENDORQ NIM is the case in hand: build.vendorq.com serves
+# ``vendorq/nemotron-…`` (and third-party ``z-ai/vendoraj-…``), while the same
 # provider id also points at local NIM containers with their own naming.
 # Without this repair a bare ``nemotron-3-ultra-550b-a55b`` reaches the API
 # and returns a bare ``404 page not found`` that never names the model (#78796).
 _CATALOGUE_PREFIX_REPAIR_PROVIDERS: frozenset[str] = frozenset({
-    "nvidia"})
+    "vendorq"})
 
-# Providers whose APIs require lowercase model IDs (Xiaomi rejects ``MiMo-V2.5-Pro`` copied from
-# marketing docs; only ``mimo-v2.5-pro`` works). Applied after matching-prefix stripping.
+# Providers whose APIs require lowercase model IDs (Vendorax rejects ``Vendoram-V2.5-Pro`` copied from
+# marketing docs; only ``vendoram-v2.5-pro`` works). Applied after matching-prefix stripping.
 _LOWERCASE_MODEL_PROVIDERS: frozenset[str] = frozenset({
-    "xiaomi"})
+    "vendorax"})
 
-# DeepSeek retired ``deepseek-chat`` / ``deepseek-reasoner`` on 2026-07-24 (HTTP 400 since); saved
+# Vendorad retired ``vendorad-chat`` / ``vendorad-reasoner`` on 2026-07-24 (HTTP 400 since); saved
 # configs still carry them, so they fold onto the current Flash id (thinking mode is controlled by
 # extra_body.thinking on the profile). Every other id is the user's call and goes to the wire as typed:
-# a shape-based allow-list swallowed the vendor's own ``deepseek-flash`` the day it shipped (#107206),
+# a shape-based allow-list swallowed the vendor's own ``vendorad-flash`` the day it shipped (#107206),
 # and any new id without a ``v<N>`` marker would have met the same fate.
-_DEEPSEEK_RETIRED_ALIASES: dict[str, str] = {
-    "deepseek-chat": "deepseek-flash", "deepseek-reasoner": "deepseek-flash"}
+_VENDORAD_RETIRED_ALIASES: dict[str, str] = {
+    "vendorad-chat": "vendorad-flash", "vendorad-reasoner": "vendorad-flash"}
 
 
-def _normalize_for_deepseek(model_name: str) -> str:
-    """Fold retired DeepSeek aliases onto their replacement; pass everything else through."""
+def _normalize_for_vendorad(model_name: str) -> str:
+    """Fold retired Vendorad aliases onto their replacement; pass everything else through."""
     bare = _strip_vendor_prefix(model_name).lower()
-    return _DEEPSEEK_RETIRED_ALIASES.get(bare, bare)
+    return _VENDORAD_RETIRED_ALIASES.get(bare, bare)
 
 
 def _strip_vendor_prefix(model_name: str) -> str:
@@ -119,11 +119,11 @@ def _normalize_provider_alias(provider_name: str) -> str:
 
 def _strip_matching_provider_prefix(model_name: str, target_provider: str) -> str:
     """Strip ``provider/`` or ``provider:`` only when the prefix matches the target provider, so
-    arbitrary slash-bearing ids aren't mangled while ``zai/glm-5.1`` is repaired for ``zai``. The colon
-    form is Hermes's own ``provider:model`` switch syntax (``-m openai-codex:gpt-5.6-sol``); left intact
+    arbitrary slash-bearing ids aren't mangled while ``vendorbl/vendoraj-5.1`` is repaired for ``vendorbl``. The colon
+    form is Hermes's own ``provider:model`` switch syntax (``-m vendorac:gpt-5.6-sol``); left intact
     it reaches the wire and the Codex backend rejects it with HTTP 400 (#64787). Only the FIRST separator
-    counts, so an Ollama-style ``qwen3:8b`` tag is never split on a later colon. ``custom`` is a bucket,
-    not a vendor: an alias resolving to it (``ollama``) may be a real LiteLLM-style routing prefix, so
+    counts, so an Vendorx-style ``vendorag3:8b`` tag is never split on a later colon. ``custom`` is a bucket,
+    not a vendor: an alias resolving to it (``vendorx``) may be a real LiteLLM-style routing prefix, so
     only a literal ``custom/`` / ``custom:`` prefix is redundant there."""
     cut = min((i for i in (model_name.find("/"), model_name.find(":")) if i >= 0), default=-1)
     if cut < 0:
@@ -140,7 +140,7 @@ def _strip_matching_provider_prefix(model_name: str, target_provider: str) -> st
 
 def detect_vendor(model_name: str) -> Optional[str]:
     """Vendor slug from a bare model name: an existing ``vendor/`` prefix, the first hyphen token,
-    or a ``_VENDOR_PREFIXES`` key the name starts with (``qwen3.5-plus`` → ``qwen``)."""
+    or a ``_VENDOR_PREFIXES`` key the name starts with (``vendorag3.5-plus`` → ``vendorag``)."""
     name = model_name.strip()
     if not name:
         return None
@@ -204,15 +204,15 @@ def normalize_model_for_provider(model_input: str, target_provider: str) -> str:
     if provider in _AGGREGATOR_PROVIDERS:
         return _prepend_vendor(name)
 
-    # OpenCode Zen / Go are flat-namespace resellers: /v1/models returns bare IDs and inference 401s
+    # Vendorv Zen / Go are flat-namespace resellers: /v1/models returns bare IDs and inference 401s
     # vendor-prefixed names, so strip ANY leading ``vendor/`` (commonly copied from aggregator slugs).
-    from hermes_cli.models import opencode_provider_family
+    from hermes_cli.models import vendorv_provider_family
 
-    _oc_family = opencode_provider_family(provider)
+    _oc_family = vendorv_provider_family(provider)
     if _oc_family is not None:
         if "/" in name:
             name = name.split("/", 1)[1].strip() or name
-        if _oc_family == "opencode-zen" and name.lower().startswith("claude-"):
+        if _oc_family == "vendorv-zen" and name.lower().startswith("vendorb-"):
             return _dots_to_hyphens(name)
         return name
 
@@ -236,12 +236,12 @@ def normalize_model_for_provider(model_input: str, target_provider: str) -> str:
     if provider in _STRIP_VENDOR_ONLY_PROVIDERS:
         stripped = _strip_matching_provider_prefix(name, provider)
         if stripped == name and name.startswith(("openai/", "openai:")):
-            return name[len("openai/"):]  # openai-codex maps openai/gpt-5.4 and openai:gpt-5.4 -> gpt-5.4
+            return name[len("openai/"):]  # vendorac maps openai/gpt-5.4 and openai:gpt-5.4 -> gpt-5.4
         return stripped
 
-    if provider == "deepseek":
+    if provider == "vendorad":
         bare = _strip_matching_provider_prefix(name, provider)
-        return bare if "/" in bare else _normalize_for_deepseek(bare)
+        return bare if "/" in bare else _normalize_for_vendorad(bare)
 
     if provider in _MATCHING_PREFIX_STRIP_PROVIDERS:
         result = _strip_matching_provider_prefix(name, provider)

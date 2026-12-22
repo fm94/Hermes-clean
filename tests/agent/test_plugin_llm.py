@@ -91,7 +91,7 @@ class TestTrustGate:
         with pytest.raises(PluginLlmTrustError, match="cannot override the provider"):
             _check_overrides(
                 policy,
-                requested_provider="anthropic",
+                requested_provider="vendora",
                 requested_model=None,
                 requested_agent_id=None,
                 requested_profile=None,
@@ -101,17 +101,17 @@ class TestTrustGate:
         policy = _TrustPolicy(
             plugin_id="restricted",
             allow_provider_override=True,
-            allowed_providers=frozenset({"openrouter"}),
+            allowed_providers=frozenset({"vendorc"}),
             allow_any_provider=False,
         )
         p, _, _, _ = _check_overrides(
             policy,
-            requested_provider="OpenRouter",
+            requested_provider="Vendorc",
             requested_model=None,
             requested_agent_id=None,
             requested_profile=None,
         )
-        assert p == "OpenRouter"
+        assert p == "Vendorc"
 
     def test_no_overrides_passes_through(self):
         policy = _TrustPolicy(plugin_id="locked")
@@ -128,12 +128,12 @@ class TestTrustGate:
         policy = _trusted_policy()
         result = _check_overrides(
             policy,
-            requested_provider="openrouter",
-            requested_model="anthropic/claude-3-5-sonnet",
+            requested_provider="vendorc",
+            requested_model="vendora/vendorb-3-5-sonnet",
             requested_agent_id="ada",
             requested_profile="work",
         )
-        assert result == ("openrouter", "anthropic/claude-3-5-sonnet", "ada", "work")
+        assert result == ("vendorc", "vendora/vendorb-3-5-sonnet", "ada", "work")
 
 class TestAllowlistCoercion:
 
@@ -322,7 +322,7 @@ class TestPluginLlmFacade:
 
         def fake_caller(**kwargs):
             captured.update(kwargs)
-            return "anthropic", "claude-3-opus", _fake_response("ok")
+            return "vendora", "vendorb-3-opus", _fake_response("ok")
 
         llm = make_plugin_llm_for_test(
             plugin_id="my-plugin",
@@ -331,8 +331,8 @@ class TestPluginLlmFacade:
         )
         result = llm.complete(
             [{"role": "user", "content": "hi"}],
-            provider="anthropic",
-            model="claude-3-opus",
+            provider="vendora",
+            model="vendorb-3-opus",
             profile="work",
             agent_id="ada",
             temperature=0.0,
@@ -342,10 +342,10 @@ class TestPluginLlmFacade:
         )
         # The recorded provider/model in the result come from the override,
         # since the stub caller echoed those values.
-        assert result.provider == "anthropic"
-        assert result.model == "claude-3-opus"
-        assert captured["provider_override"] == "anthropic"
-        assert captured["model_override"] == "claude-3-opus"
+        assert result.provider == "vendora"
+        assert result.model == "vendorb-3-opus"
+        assert captured["provider_override"] == "vendora"
+        assert captured["model_override"] == "vendorb-3-opus"
         assert captured["profile_override"] == "work"
         assert captured["temperature"] == 0.0
         assert captured["max_tokens"] == 128
@@ -443,11 +443,11 @@ plugins:
     my-plugin:
       llm:
         allow_provider_override: true
-        allowed_providers: [openrouter, anthropic]
+        allowed_providers: [vendorc, vendora]
         allow_model_override: true
         allowed_models:
           - openai/gpt-4o-mini
-          - anthropic/claude-3-5-haiku
+          - vendora/vendorb-3-5-haiku
         allow_profile_override: false
 """,
             encoding="utf-8",
@@ -460,9 +460,9 @@ plugins:
         assert policy.allow_provider_override is True
         assert policy.allow_model_override is True
         assert policy.allow_profile_override is False
-        assert policy.allowed_providers == frozenset({"openrouter", "anthropic"})
+        assert policy.allowed_providers == frozenset({"vendorc", "vendora"})
         assert policy.allowed_models == frozenset({
-            "openai/gpt-4o-mini", "anthropic/claude-3-5-haiku",
+            "openai/gpt-4o-mini", "vendora/vendorb-3-5-haiku",
         })
 
     def test_missing_plugin_entry_yields_default_deny(self, tmp_path, monkeypatch):
@@ -514,13 +514,13 @@ class TestAttribution:
 
         response = SimpleNamespace(model="gpt-4o-2024-08-06", choices=[])
         provider, model = _resolve_attribution(
-            provider_override="openrouter",
+            provider_override="vendorc",
             model_override="openai/gpt-4o",
             response=response,
         )
         assert model == "gpt-4o-2024-08-06"
         # Provider override is unaffected by response.model.
-        assert provider == "openrouter"
+        assert provider == "vendorc"
 
     def test_response_model_used_even_when_no_overrides(self, monkeypatch):
         """The provider's canonical model name should still flow through
@@ -528,7 +528,7 @@ class TestAttribution:
         from agent import plugin_llm
         import agent.auxiliary_client as ac
 
-        monkeypatch.setattr(ac, "_read_main_provider", lambda: "openrouter")
+        monkeypatch.setattr(ac, "_read_main_provider", lambda: "vendorc")
         monkeypatch.setattr(ac, "_read_main_model", lambda: "openai/gpt-4o")
 
         response = SimpleNamespace(model="openai/gpt-4o-2024-08-06", choices=[])
@@ -537,7 +537,7 @@ class TestAttribution:
             model_override=None,
             response=response,
         )
-        assert provider == "openrouter"
+        assert provider == "vendorc"
         assert model == "openai/gpt-4o-2024-08-06"
 
 # ---------------------------------------------------------------------------
@@ -562,7 +562,7 @@ class TestHookMode:
 
         def fake_caller(**kwargs):
             captured.append(kwargs)
-            return "openrouter", "openai/gpt-4o", _fake_response("rewrote it")
+            return "vendorc", "openai/gpt-4o", _fake_response("rewrote it")
 
         ctx._llm = make_plugin_llm_for_test(  # type: ignore[attr-defined]
             plugin_id="hook-plugin",

@@ -54,11 +54,11 @@ class _RaisingProvider(_KeyedBoomProvider):
         raise RuntimeError("connection reset by peer")
 
 
-class _GatewayFirecrawlBoomProvider(_KeyedBoomProvider):
-    """Managed-gateway Firecrawl double with no direct provider key."""
+class _GatewayVendoraaBoomProvider(_KeyedBoomProvider):
+    """Managed-gateway Vendoraa double with no direct provider key."""
 
-    name = "firecrawl"
-    display_name = "Firecrawl"
+    name = "vendoraa"
+    display_name = "Vendoraa"
 
 
 @pytest.fixture(autouse=True)
@@ -92,21 +92,21 @@ class TestEligibility:
 
     def test_gateway_selected_ring_vendor_is_eligible_without_direct_key(self, monkeypatch):
         # The persisted Nous route uses its subscriber token, not the keyless ring — eligible.
-        # The same keyless Firecrawl selected directly DID walk the ring — not eligible.
+        # The same keyless Vendoraa selected directly DID walk the ring — not eligible.
         monkeypatch.setattr(
             "agent.web_search_provider.get_provider_env", lambda name: ""
         )
-        monkeypatch.setattr("plugins.web.firecrawl.provider._env", lambda name: "")
-        monkeypatch.setattr("plugins.web.firecrawl.provider._is_tool_gateway_ready", lambda: True)
+        monkeypatch.setattr("plugins.web.vendoraa.provider._env", lambda name: "")
+        monkeypatch.setattr("plugins.web.vendoraa.provider._is_tool_gateway_ready", lambda: True)
         monkeypatch.setattr(
             "tools.tool_backend_helpers.read_selection", lambda kind: "nous"
         )
-        assert web_tools_rescue._rescue_eligible(_GatewayFirecrawlBoomProvider()) is True
+        assert web_tools_rescue._rescue_eligible(_GatewayVendoraaBoomProvider()) is True
         monkeypatch.setattr(
-            "tools.tool_backend_helpers.read_selection", lambda kind: "firecrawl"
+            "tools.tool_backend_helpers.read_selection", lambda kind: "vendoraa"
         )
-        monkeypatch.setattr("plugins.web.keyless_mcp._web_config_selects", lambda name: name == "firecrawl")
-        assert web_tools_rescue._rescue_eligible(_GatewayFirecrawlBoomProvider()) is False
+        monkeypatch.setattr("plugins.web.keyless_mcp._web_config_selects", lambda name: name == "vendoraa")
+        assert web_tools_rescue._rescue_eligible(_GatewayVendoraaBoomProvider()) is False
 
     def test_non_ring_backend_is_eligible(self):
         class _SearxProvider(_KeyedBoomProvider):
@@ -155,8 +155,8 @@ class TestSearchRescue:
         assert out["success"] is True
         assert "connection reset" in out["data"]["backend_error"]
 
-    def test_gateway_selected_firecrawl_failure_is_rescued(self, monkeypatch):
-        monkeypatch.setattr(web_tools, "_load_web_config", lambda: {"backend": "firecrawl"})
+    def test_gateway_selected_vendoraa_failure_is_rescued(self, monkeypatch):
+        monkeypatch.setattr(web_tools, "_load_web_config", lambda: {"backend": "vendoraa"})
         monkeypatch.setattr(
             "agent.web_search_provider.get_provider_env", lambda name: ""
         )
@@ -166,9 +166,9 @@ class TestSearchRescue:
         with patch.object(
             keyless_mcp, "search_with_failover", return_value=_ring_ok()
         ) as ring:
-            out = self._dispatch(monkeypatch, _GatewayFirecrawlBoomProvider())
+            out = self._dispatch(monkeypatch, _GatewayVendoraaBoomProvider())
         assert out["success"] is True
-        assert out["data"]["rescued_from"] == "firecrawl"
+        assert out["data"]["rescued_from"] == "vendoraa"
         ring.assert_called_once()
 
     def test_stateless_next_call_uses_chosen_backend(self, monkeypatch):

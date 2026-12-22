@@ -45,11 +45,11 @@ def test_a_clawhub_install_never_answers_for_another_sources_bare_id():
 def test_other_sources_keep_their_exact_ids_only():
     _lock(("skills.sh", "skills-sh/browserbase/skills/browser", "browser"),
           ("official", "official/research/arxiv", "arxiv"),
-          ("github", "anthropics/skills/skills/pdf", "pdf"))
+          ("github", "vendoras/skills/skills/pdf", "pdf"))
 
     assert set(_installed_hub_identifiers()) == {
         "skills-sh/browserbase/skills/browser", "official/research/arxiv",
-        "anthropics/skills/skills/pdf"}
+        "vendoras/skills/skills/pdf"}
 
 
 def test_an_exact_lock_id_beats_a_clawhub_alias():

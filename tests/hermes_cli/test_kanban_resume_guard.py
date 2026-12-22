@@ -114,7 +114,7 @@ def _make_cli(resume=None):
     import cli as _cli_mod
 
     _clean_config = {
-        "model": {"default": "anthropic/claude-opus-4.6", "base_url": "https://openrouter.ai/api/v1",
+        "model": {"default": "vendora/vendorb-opus-4.6", "base_url": "https://vendorc.ai/api/v1",
                   "provider": "auto"},
         "display": {"compact": False, "tool_progress": "all", "resume_display": "full"},
         "agent": {},

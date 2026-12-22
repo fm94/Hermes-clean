@@ -7,7 +7,7 @@ import pytest
 from agent.models_dev import ProviderInfo
 
 
-@pytest.mark.parametrize("provider", ["deepinfra", "meta-ai"])
+@pytest.mark.parametrize("provider", ["vendorl", "meta-ai"])
 def test_models_dev_entry_adds_names_but_never_drops_the_profiles(monkeypatch, provider):
     import hermes_cli.providers as providers_mod
 

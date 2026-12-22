@@ -30,9 +30,9 @@ def config_home(tmp_path, monkeypatch):
     monkeypatch.delenv("GH_TOKEN", raising=False)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    monkeypatch.delenv("STEPFUN_API_KEY", raising=False)
-    monkeypatch.delenv("STEPFUN_BASE_URL", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAL_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAL_BASE_URL", raising=False)
     return home
 
 
@@ -42,7 +42,7 @@ class TestSaveModelChoiceAlwaysDict:
         convert it to a dict so provider can be set afterwards."""
         from hermes_cli.auth import _save_model_choice
 
-        _save_model_choice("kimi-k2.5")
+        _save_model_choice("vendoraf-k2.5")
 
         import hermes_yaml as yaml
         config = yaml.safe_load((config_home / "config.yaml").read_text()) or {}
@@ -50,7 +50,7 @@ class TestSaveModelChoiceAlwaysDict:
         assert isinstance(model, dict), (
             f"Expected model to be a dict after save, got {type(model)}: {model}"
         )
-        assert model["default"] == "kimi-k2.5"
+        assert model["default"] == "vendoraf-k2.5"
 
 
 class TestProviderPersistsAfterModelSave:
@@ -84,38 +84,38 @@ class TestProviderPersistsAfterModelSave:
         config.model started as a plain string."""
         from hermes_cli.auth import PROVIDER_REGISTRY
 
-        pconfig = PROVIDER_REGISTRY.get("kimi-coding")
+        pconfig = PROVIDER_REGISTRY.get("vendoraf-coding")
         if not pconfig:
-            pytest.skip("kimi-coding not in PROVIDER_REGISTRY")
+            pytest.skip("vendoraf-coding not in PROVIDER_REGISTRY")
 
-        # Simulate: user has a Kimi API key, model was a string
-        monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test-key")
+        # Simulate: user has a Vendoraf API key, model was a string
+        monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-test-key")
 
         from hermes_cli.model_setup_flows import _model_flow_api_key_provider
         from hermes_cli.config import load_config
 
-        # Mock the model selection prompt to return "kimi-k2.5"
+        # Mock the model selection prompt to return "vendoraf-k2.5"
         # Also mock input() for the base URL prompt and builtins.input
-        with patch("hermes_cli.auth._prompt_model_selection", return_value="kimi-k2.5"), \
+        with patch("hermes_cli.auth._prompt_model_selection", return_value="vendoraf-k2.5"), \
              patch("hermes_cli.auth.deactivate_provider"), \
              patch("builtins.input", return_value=""):
-            _model_flow_api_key_provider(load_config(), "kimi-coding", "old-model")
+            _model_flow_api_key_provider(load_config(), "vendoraf-coding", "old-model")
 
         import hermes_yaml as yaml
         config = yaml.safe_load((config_home / "config.yaml").read_text()) or {}
         model = config.get("model")
         assert isinstance(model, dict), f"model should be dict, got {type(model)}"
-        assert model.get("provider") == "kimi-coding", (
-            f"provider should be 'kimi-coding', got {model.get('provider')}"
+        assert model.get("provider") == "vendoraf-coding", (
+            f"provider should be 'vendoraf-coding', got {model.get('provider')}"
         )
-        assert model.get("default") == "kimi-k2.5"
+        assert model.get("default") == "vendoraf-k2.5"
 
 
 class TestBaseUrlValidation:
     """Reject non-URL values in the base URL prompt (e.g. shell commands).
 
-    Uses MiniMax instead of Z.AI because Z.AI now uses a curses-based
-    endpoint picker (_select_zai_endpoint) rather than the plain text
+    Uses Vendorak instead of Z.AI because Z.AI now uses a curses-based
+    endpoint picker (_select_vendorbl_endpoint) rather than the plain text
     input() prompt. Z.AI picker behavior is covered in
     TestZaiEndpointPicker below.
     """
@@ -124,22 +124,22 @@ class TestBaseUrlValidation:
         """Pressing Enter (empty) should not change the base URL."""
         from hermes_cli.auth import PROVIDER_REGISTRY
 
-        pconfig = PROVIDER_REGISTRY.get("minimax")
+        pconfig = PROVIDER_REGISTRY.get("vendorak")
         if not pconfig:
-            pytest.skip("minimax not in PROVIDER_REGISTRY")
+            pytest.skip("vendorak not in PROVIDER_REGISTRY")
 
-        monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
-        monkeypatch.delenv("MINIMAX_BASE_URL", raising=False)
+        monkeypatch.setenv("VENDORAK_API_KEY", "test-key")
+        monkeypatch.delenv("VENDORAK_BASE_URL", raising=False)
 
         from hermes_cli.model_setup_flows import _model_flow_api_key_provider
         from hermes_cli.config import load_config, get_env_value
 
-        with patch("hermes_cli.auth._prompt_model_selection", return_value="MiniMax-M2"), \
+        with patch("hermes_cli.auth._prompt_model_selection", return_value="Vendorak-M2"), \
              patch("hermes_cli.auth.deactivate_provider"), \
              patch("builtins.input", return_value=""):
-            _model_flow_api_key_provider(load_config(), "minimax", "old-model")
+            _model_flow_api_key_provider(load_config(), "vendorak", "old-model")
 
-        saved = get_env_value("MINIMAX_BASE_URL") or ""
+        saved = get_env_value("VENDORAK_BASE_URL") or ""
         assert saved == "", "Empty input should not save a base URL"
 
 
@@ -151,16 +151,16 @@ class TestZaiEndpointPicker:
         from hermes_cli.model_setup_flows import _model_flow_api_key_provider
         from hermes_cli.config import load_config
 
-        monkeypatch.setenv("GLM_API_KEY", "test-key")
-        monkeypatch.delenv("GLM_BASE_URL", raising=False)
-        from hermes_cli.auth import ZAI_ENDPOINTS
-        custom_idx = len(ZAI_ENDPOINTS)
+        monkeypatch.setenv("VENDORAJ_API_KEY", "test-key")
+        monkeypatch.delenv("VENDORAJ_BASE_URL", raising=False)
+        from hermes_cli.auth import VENDORBL_ENDPOINTS
+        custom_idx = len(VENDORBL_ENDPOINTS)
 
         with patch("hermes_cli.main_provider_setup._prompt_provider_choice", return_value=custom_idx), \
-             patch("hermes_cli.auth._prompt_model_selection", return_value="glm-5"), \
+             patch("hermes_cli.auth._prompt_model_selection", return_value="vendoraj-5"), \
              patch("hermes_cli.auth.deactivate_provider"), \
              patch("builtins.input", return_value="not-a-url"):
-            _model_flow_api_key_provider(load_config(), "zai", "old-model")
+            _model_flow_api_key_provider(load_config(), "vendorbl", "old-model")
 
         # The invalid URL should not have been saved as base_url
         model = load_config()["model"]
@@ -168,10 +168,10 @@ class TestZaiEndpointPicker:
 
     def test_current_endpoint_is_default_choice(self, config_home, monkeypatch):
         """When a known endpoint is already active, it should be the default."""
-        from hermes_cli.auth import ZAI_ENDPOINTS
-        from hermes_cli.model_setup_flows import _select_zai_endpoint
+        from hermes_cli.auth import VENDORBL_ENDPOINTS
+        from hermes_cli.model_setup_flows import _select_vendorbl_endpoint
 
-        coding_url = ZAI_ENDPOINTS[2][1]  # coding-global
+        coding_url = VENDORBL_ENDPOINTS[2][1]  # coding-global
 
         captured = {}
 
@@ -181,7 +181,7 @@ class TestZaiEndpointPicker:
             return default
 
         with patch("hermes_cli.main_provider_setup._prompt_provider_choice", side_effect=fake_choice):
-            result = _select_zai_endpoint(coding_url)
+            result = _select_vendorbl_endpoint(coding_url)
 
         # Default should point at index 2 (coding-global)
         assert captured["default"] == 2

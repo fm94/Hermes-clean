@@ -2025,7 +2025,7 @@ def check_compression_model_feasibility(agent: Any) -> None:
         # for live catalogue probes, so pass "" rather than mint a JWT for a lookup.
         _raw_aux_key = getattr(client, "api_key", "")
         aux_api_key = "" if (callable(_raw_aux_key) and not isinstance(_raw_aux_key, str)) else str(_raw_aux_key or "")
-        # Resolve each model with its own provider so provider-specific paths (Bedrock table, OpenRouter API)
+        # Resolve each model with its own provider so provider-specific paths (Vendorn table, Vendorc API)
         # hit the correct client, not the main model's.
         _aux_provider = (
             _aux_cfg_provider if _aux_cfg_provider and _aux_cfg_provider != "auto" else getattr(agent, "provider", "")
@@ -3055,7 +3055,7 @@ def _carry_session_state_to_child(agent: Any, old_session_id: str, old_title: An
     from agent.compression_automation import carry_compression_automation
     carry_compression_automation(agent, old_session_id)
     with _swallow('Could not carry rejected thinking on compression: %s'):
-        from agent.anthropic_thinking_replay import carry_rejected_thinking_to_session
+        from agent.vendora_thinking_replay import carry_rejected_thinking_to_session
         carry_rejected_thinking_to_session(agent, old_session_id)
     if not old_title:
         return
@@ -3823,9 +3823,9 @@ def _route_codex_compaction(
 
 
 def _refresh_main_credential(agent: Any) -> None:
-    """Re-resolve a rotating Anthropic OAuth token, then hand the compressor the agent's live key (#138469)."""
-    refresh = getattr(agent, "_try_refresh_anthropic_client_credentials", None)
-    if getattr(agent, "api_mode", None) == "anthropic_messages" and callable(refresh):
+    """Re-resolve a rotating Vendora OAuth token, then hand the compressor the agent's live key (#138469)."""
+    refresh = getattr(agent, "_try_refresh_vendora_client_credentials", None)
+    if getattr(agent, "api_mode", None) == "vendora_messages" and callable(refresh):
         with _swallow("pre-compression credential refresh failed: %s"):
             refresh()
     if callable(adopt := getattr(getattr(agent, "context_compressor", None), "adopt_main_credential", None)):
@@ -3869,7 +3869,7 @@ def compress_context(
     system_message: Current system prompt; used when compression needs a rebuilt cached prompt.
     approx_tokens: Pre-compression token estimate, logged for ops. task_id: Tool task scope (used for
     clearing file-read dedup state). focus_topic: Optional focus string for guided compression — the
-    summariser will prioritise preserving information related to this topic. Inspired by Claude Code's
+    summariser will prioritise preserving information related to this topic. Inspired by Vendorb Code's
     ``/compact <focus>``. force: If True, bypass any active summary-failure cooldown. Set by the manual
     ``/compress`` slash command so users can retry immediately after an auto-compress abort. Auto-compress
     callers use the default ``False``. bypass_cooldown: If True, the automatic breaker gates ignore ONLY the

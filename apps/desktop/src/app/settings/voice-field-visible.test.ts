@@ -7,7 +7,7 @@ import { voiceFieldVisible } from './helpers'
 const cfg = (over: Record<string, unknown> = {}): HermesConfigRecord =>
   ({
     tts: { provider: 'edge', edge: {}, openai: {} },
-    stt: { enabled: true, provider: 'local', local: {}, groq: {} },
+    stt: { enabled: true, provider: 'local', local: {}, vendorh: {} },
     ...over
   }) as unknown as HermesConfigRecord
 
@@ -24,13 +24,13 @@ describe('voiceFieldVisible', () => {
     const config = cfg()
     expect(voiceFieldVisible('tts.edge.voice', config)).toBe(true)
     expect(voiceFieldVisible('tts.openai.voice', config)).toBe(false)
-    expect(voiceFieldVisible('tts.elevenlabs.voice_id', config)).toBe(false)
+    expect(voiceFieldVisible('tts.vendorz.voice_id', config)).toBe(false)
   })
 
   it('shows only the selected STT provider sub-fields', () => {
     const config = cfg()
     expect(voiceFieldVisible('stt.local.model', config)).toBe(true)
-    expect(voiceFieldVisible('stt.groq.model', config)).toBe(false)
+    expect(voiceFieldVisible('stt.vendorh.model', config)).toBe(false)
   })
 
   it('falls back to backend defaults when provider is unset so model fields stay visible', () => {

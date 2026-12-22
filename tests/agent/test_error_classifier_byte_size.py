@@ -13,10 +13,10 @@ class _APIError(Exception):
         self.status_code, self.body = status_code, body or {}
 
 
-# Verbatim bodies: a byte-capped gateway, Novita (20 MB) and Z.AI (code 1214).
-_NOVITA = {"code": 400, "reason": "INVALID_REQUEST_BODY", "message": "request body too large, must be less than 20MB"}
-_ZAI = {"code": 1214, "msg": "Request size exceeds the limit of {0}", "success": False}
-_OPENCODE_GO = ("Upstream request failed: [invalid_request_error] decoded body exceeds 50331648 bytes "
+# Verbatim bodies: a byte-capped gateway, Vendorr (20 MB) and Z.AI (code 1214).
+_VENDORR = {"code": 400, "reason": "INVALID_REQUEST_BODY", "message": "request body too large, must be less than 20MB"}
+_VENDORBL = {"code": 1214, "msg": "Request size exceeds the limit of {0}", "success": False}
+_VENDORV_GO = ("Upstream request failed: [invalid_request_error] decoded body exceeds 50331648 bytes "
                 "(request_id: 01KB7Z3)")
 
 
@@ -25,14 +25,14 @@ _OPENCODE_GO = ("Upstream request failed: [invalid_request_error] decoded body e
      "RequestSize(bytes): 34021227, Limit(bytes): 33554432.", 400, None),
     ("Request body size exceeds the maximum allowed limit", 400, None),
     ("Content-Length exceeds the maximum allowed request size", 400, None),
-    ("Error code: 400 - " + str(_NOVITA), 400, _NOVITA),
-    ("Error code: 400 - " + str(_ZAI), 400, _ZAI),
+    ("Error code: 400 - " + str(_VENDORR), 400, _VENDORR),
+    ("Error code: 400 - " + str(_VENDORBL), 400, _VENDORBL),
     ("Server received a request which exceeds maximum allowed content length. "
      "RequestSize(bytes): 34021227, Limit(bytes): 33554432.", None, None),
-    # OpenCode Go's 48 MiB cap: its "Upstream request failed" prefix also reads as a transient upstream error.
-    (_OPENCODE_GO, 400, None),
-    (_OPENCODE_GO, None, None),
-    # Hosted 400 byte caps (anomalyco/opencode#68824): parenthetical byte size and bare max-size wording.
+    # Vendorv Go's 48 MiB cap: its "Upstream request failed" prefix also reads as a transient upstream error.
+    (_VENDORV_GO, 400, None),
+    (_VENDORV_GO, None, None),
+    # Hosted 400 byte caps (anomalyco/vendorv#68824): parenthetical byte size and bare max-size wording.
     ("The message size (30037042 bytes) exceeds 30.000MB limit.", 400, None),
     ("Request exceeds the maximum size", 400, None),
 ])
@@ -47,7 +47,7 @@ def test_request_body_byte_cap_compresses(message, status, body):
      FailoverReason.payload_too_large),
     ("Rate limit exceeded: too many requests, try again in 20s", FailoverReason.rate_limit),
     ("prompt is too long: 250000 tokens > 200000 maximum", FailoverReason.context_overflow),
-    # Groq reports per-request TPM oversize as HTTP 413 with rate_limit_exceeded: waiting never shrinks
+    # Vendorh reports per-request TPM oversize as HTTP 413 with rate_limit_exceeded: waiting never shrinks
     # a single oversized body (Requested > Limit), so it must compact rather than spin on backoff.
     ("Request too large for model `llama-3.3-70b-versatile` on tokens per minute (TPM): "
      "Limit 6000, Requested 7934, please reduce your message size (code: rate_limit_exceeded)",
@@ -73,7 +73,7 @@ def test_413_is_three_way(message, reason):
 
 @pytest.mark.parametrize("status", [400, None])
 def test_whole_payload_byte_cap_is_payload_too_large(status):
-    """NVIDIA NIM's cap covers the whole request, so it is a payload byte error, not one large image."""
+    """VENDORQ NIM's cap covers the whole request, so it is a payload byte error, not one large image."""
     message = "Please make sure your payload is below 26214400 bytes in size. For larger payloads, please use the Assets API."
     assert classify_api_error(_APIError(message, status_code=status)).reason == FailoverReason.payload_too_large
 
@@ -92,7 +92,7 @@ def test_whole_payload_byte_cap_is_payload_too_large(status):
     "image message size exceeds 5 mb",
     "Request exceeds the maximum size of 100 tools",
     "request size parameter page_size exceeds the maximum of 100",
-    # Token cap in byte wording (GitHub Models / Azure AI Inference, code tokens_limit_reached).
+    # Token cap in byte wording (GitHub Models / Vendorp AI Inference, code tokens_limit_reached).
     "Request body too large for gpt-4.1 model. Max size: 8000 tokens.",
 ])
 def test_field_or_response_length_errors_are_not_a_body_byte_cap(message):
@@ -118,8 +118,8 @@ def test_sdk_400_field_length_is_not_a_body_byte_cap(body):
     assert (result.reason, result.should_compress) == (FailoverReason.format_error, False), str(error)
 
 
-def test_groq_413_tpm_limit_is_not_parsed_as_context_window():
-    """Groq 413 TPM classifies as context_overflow so the request compacts, but its TPM Limit
+def test_vendorh_413_tpm_limit_is_not_parsed_as_context_window():
+    """Vendorh 413 TPM classifies as context_overflow so the request compacts, but its TPM Limit
     must never be parsed as the model's context_length and cached into metadata."""
     from agent.model_metadata import get_context_length_from_provider_error, parse_context_limit_from_error
 

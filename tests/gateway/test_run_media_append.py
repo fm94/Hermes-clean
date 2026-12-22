@@ -22,7 +22,7 @@ def _video_turn(call_id: str, path: str, prompt: str = "a cat") -> list[dict]:
         {"role": "assistant", "content": "", "tool_calls": [
             {"id": call_id, "type": "function", "function": {"name": "video_generate", "arguments": "{}"}}]},
         {"role": "tool", "tool_call_id": call_id, "content": json.dumps(
-            {"success": True, "video": path, "prompt": prompt, "model": "m", "provider": "openrouter"})},
+            {"success": True, "video": path, "prompt": prompt, "model": "m", "provider": "vendorc"})},
         {"role": "assistant", "content": "Here is your video."},
     ]
 
@@ -65,7 +65,7 @@ def test_echoed_prompt_path_is_neither_delivered_nor_counted_as_delivered():
     later = "/home/u/.hermes/cache/generated/videos/later.mp4"
     prompt = f"a sequel to MEDIA:{later}"
     failed = {"role": "tool", "tool_call_id": "f", "content": json.dumps(
-        {"success": False, "error": "quota", "prompt": prompt, "provider": "openrouter"})}
+        {"success": False, "error": "quota", "prompt": prompt, "provider": "vendorc"})}
     failed_turn = [{"role": "assistant", "content": "", "tool_calls": [
         {"id": "f", "type": "function", "function": {"name": "video_generate", "arguments": "{}"}}]}, failed]
     assert later not in _append(failed_turn, [])

@@ -1,6 +1,6 @@
 """An external-process provider's cached /model catalog survives vendor token refreshes.
 
-Regression for #129094: Claude Code rewrites ``~/.claude/.credentials.json`` on every OAuth
+Regression for #129094: Vendorb Code rewrites ``~/.vendorb/.credentials.json`` on every OAuth
 refresh, and that file was folded into every provider's catalog fingerprint, so the DirectSDK
 picker kept dropping its live list. A process provider is keyed on its own declared files only.
 """
@@ -35,9 +35,9 @@ def _write(path, text):
 def test_vendor_token_rewrite_keeps_the_process_catalog_fingerprint(process_provider):
     from hermes_cli.models import _credential_fingerprint
 
-    _write(process_provider / ".claude" / ".credentials.json", '{"accessToken": "a"}')
+    _write(process_provider / ".vendorb" / ".credentials.json", '{"accessToken": "a"}')
     before = _credential_fingerprint("fp-process")
-    _write(process_provider / ".claude" / ".credentials.json", '{"accessToken": "b"}')
+    _write(process_provider / ".vendorb" / ".credentials.json", '{"accessToken": "b"}')
 
     assert _credential_fingerprint("fp-process") == before
 

@@ -137,7 +137,7 @@ class GatewayRuntimeInitMixin:
     def _init_runtime_caches(self) -> None:
         """Agent cache, profile identity, Teams runtime, failed-platform tracking, slash-confirm counter."""
         from gateway.run import (Any, Dict, Optional, OrderedDict, Platform, threading)
-        # AIAgent per session preserves prompt caching (fresh agent per message ~10x cost on Anthropic).
+        # AIAgent per session preserves prompt caching (fresh agent per message ~10x cost on Vendora).
         # Value: (AIAgent, config_signature); LRU cap in _enforce_agent_cache_cap, TTL in expiry watcher.
         self._agent_cache: OrderedDict[str, tuple] = OrderedDict()
         self._agent_cache_lock = threading.Lock()

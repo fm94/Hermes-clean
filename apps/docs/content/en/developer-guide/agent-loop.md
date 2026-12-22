@@ -13,7 +13,7 @@ The core orchestration engine is the `AIAgent` class. `run_agent.py` is now a th
 `AIAgent` is responsible for:
 
 - Assembling the effective system prompt and tool schemas via `prompt_builder.py`
-- Selecting the correct provider/API mode (chat_completions, codex_responses, anthropic_messages)
+- Selecting the correct provider/API mode (chat_completions, codex_responses, vendora_messages)
 - Making interruptible model calls with cancellation support
 - Executing tool calls (sequentially or concurrently via thread pool)
 - Maintaining conversation history in OpenAI message format
@@ -44,18 +44,18 @@ Hermes supports five API execution modes, resolved from provider selection, expl
 
 | API mode | Used for | Client type |
 |----------|----------|-------------|
-| `chat_completions` | OpenAI-compatible endpoints (OpenRouter, custom, most providers) | `openai.OpenAI` |
-| `codex_responses` | OpenAI Codex / Responses API | `openai.OpenAI` with Responses format |
-| `anthropic_messages` | Native Anthropic Messages API | `anthropic.Anthropic` via adapter |
-| `bedrock_converse` | AWS Bedrock Converse API | `boto3` Bedrock runtime client via `agent/bedrock_adapter.py` |
+| `chat_completions` | OpenAI-compatible endpoints (Vendorc, custom, most providers) | `openai.OpenAI` |
+| `codex_responses` | Vendorac / Responses API | `openai.OpenAI` with Responses format |
+| `vendora_messages` | Native Vendora Messages API | `vendora.Vendora` via adapter |
+| `vendorn_converse` | AWS Vendorn Converse API | `boto3` Vendorn runtime client via `agent/vendorn_adapter.py` |
 | `codex_app_server` | Codex app-server (JSON-RPC over stdio) | `agent/transports/codex_app_server.py` |
 
 The mode determines how messages are formatted, how tool calls are structured, how responses are parsed, and how caching/streaming works. All modes converge on the same internal message format (OpenAI-style `role`/`content`/`tool_calls` dicts) before and after API calls.
 
 **Mode resolution order:**
 1. Explicit `api_mode` constructor arg (highest priority)
-2. Provider-specific detection (e.g., `anthropic` provider → `anthropic_messages`)
-3. Base URL heuristics (e.g., `api.anthropic.com` → `anthropic_messages`)
+2. Provider-specific detection (e.g., `vendora` provider → `vendora_messages`)
+3. Base URL heuristics (e.g., `api.vendora.com` → `vendora_messages`)
 4. Default: `chat_completions`
 
 ## Turn Lifecycle
@@ -71,9 +71,9 @@ run_conversation()
   5. Build API messages from conversation history
      - chat_completions: OpenAI format as-is
      - codex_responses: convert to Responses API input items
-     - anthropic_messages: convert via anthropic_adapter.py
+     - vendora_messages: convert via vendora_adapter.py
   6. Inject ephemeral prompt layers (budget warnings, context pressure)
-  7. Apply prompt caching markers if on Anthropic
+  7. Apply prompt caching markers if on Vendora
   8. Make interruptible API call (_interruptible_api_call)
   9. Parse response:
      - If tool_calls: execute them, append results, loop back to step 5
@@ -242,7 +242,7 @@ After each turn:
 | `agent/prompt_builder.py` | System prompt assembly from memory, skills, context files, personality |
 | `agent/context_engine.py` | ContextEngine ABC — pluggable context management |
 | `agent/context_compressor.py` | Default engine — lossy summarization algorithm |
-| `agent/prompt_caching.py` | Anthropic prompt caching markers and cache metrics |
+| `agent/prompt_caching.py` | Vendora prompt caching markers and cache metrics |
 | `agent/auxiliary_client.py` | Auxiliary LLM client for side tasks (vision, summarization) |
 | `tools/schemas.py`, `tools/calls.py` | Tool schema collection, `handle_function_call()` dispatch |
 

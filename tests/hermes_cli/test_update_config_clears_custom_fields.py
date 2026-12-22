@@ -1,12 +1,12 @@
 """Tests for hermes_cli.auth._update_config_for_provider clearing stale fields.
 
-When the user switches from a custom provider (e.g. MiniMax with
-``api_mode: anthropic_messages``, ``api_key: mxp-...``) to a built-in
-provider (e.g. OpenRouter), the stale ``api_key`` and ``api_mode`` would
+When the user switches from a custom provider (e.g. Vendorak with
+``api_mode: vendora_messages``, ``api_key: mxp-...``) to a built-in
+provider (e.g. Vendorc), the stale ``api_key`` and ``api_mode`` would
 otherwise override the new provider's credentials and transport choice.
 
 Built-in providers that legitimately need a specific ``api_mode`` (copilot,
-xai) compute it at request-resolution time in
+vendorf) compute it at request-resolution time in
 ``_copilot_runtime_api_mode`` / ``_detect_api_mode_for_url``, so removing
 the persisted value here is safe.
 """
@@ -28,8 +28,8 @@ def _read_model_cfg() -> dict:
     return model if isinstance(model, dict) else {}
 
 
-def _seed_custom_provider_config(api_mode: str = "anthropic_messages") -> None:
-    """Write a config.yaml mimicking a user on a MiniMax-style custom provider."""
+def _seed_custom_provider_config(api_mode: str = "vendora_messages") -> None:
+    """Write a config.yaml mimicking a user on a Vendorak-style custom provider."""
     path = get_config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -37,10 +37,10 @@ def _seed_custom_provider_config(api_mode: str = "anthropic_messages") -> None:
             {
                 "model": {
                     "provider": "custom",
-                    "base_url": "https://api.minimax.io/anthropic",
+                    "base_url": "https://api.vendorak.io/vendora",
                     "api_key": "mxp-stale-key",
                     "api_mode": api_mode,
-                    "default": "claude-sonnet-4-6",
+                    "default": "vendorb-sonnet-4-6",
                 }
             },
             sort_keys=False,
@@ -51,11 +51,11 @@ def _seed_custom_provider_config(api_mode: str = "anthropic_messages") -> None:
 class TestUpdateConfigForProviderClearsStaleCustomFields:
     def test_clear_model_endpoint_credentials_removes_key_alias_and_mode(self):
         model_cfg = {
-            "provider": "openrouter",
-            "default": "anthropic/claude-sonnet-4.6",
+            "provider": "vendorc",
+            "default": "vendora/vendorb-sonnet-4.6",
             "api_key": "sk-stale",
             "api": "sk-legacy-stale",
-            "api_mode": "anthropic_messages",
+            "api_mode": "vendora_messages",
         }
 
         returned = clear_model_endpoint_credentials(model_cfg)
@@ -64,7 +64,7 @@ class TestUpdateConfigForProviderClearsStaleCustomFields:
         assert "api_key" not in model_cfg
         assert "api" not in model_cfg
         assert "api_mode" not in model_cfg
-        assert model_cfg["provider"] == "openrouter"
+        assert model_cfg["provider"] == "vendorc"
 
     def test_clear_model_endpoint_credentials_treats_key_env_like_the_inline_key(self):
         # key_env is a live credential pointer (runtime_provider / auxiliary_client resolve it).
@@ -82,29 +82,29 @@ class TestUpdateConfigForProviderClearsStaleCustomFields:
         assert "key_env" not in model_cfg
         assert "api_key_env" not in model_cfg
 
-    def test_switching_to_openrouter_clears_api_key_and_api_mode(self):
+    def test_switching_to_vendorc_clears_api_key_and_api_mode(self):
         _seed_custom_provider_config()
 
         _update_config_for_provider(
-            "openrouter",
-            "https://openrouter.ai/api/v1",
-            default_model="anthropic/claude-sonnet-4.6",
+            "vendorc",
+            "https://vendorc.ai/api/v1",
+            default_model="vendora/vendorb-sonnet-4.6",
         )
 
         model_cfg = _read_model_cfg()
-        assert model_cfg.get("provider") == "openrouter"
-        assert model_cfg.get("base_url") == "https://openrouter.ai/api/v1"
+        assert model_cfg.get("provider") == "vendorc"
+        assert model_cfg.get("base_url") == "https://vendorc.ai/api/v1"
         assert "api_key" not in model_cfg, (
-            "Stale custom api_key would leak into OpenRouter requests — must be cleared"
+            "Stale custom api_key would leak into Vendorc requests — must be cleared"
         )
         assert "api_mode" not in model_cfg, (
-            "Stale api_mode=anthropic_messages from MiniMax would mis-route "
-            "OpenRouter requests to the Anthropic SDK — must be cleared"
+            "Stale api_mode=vendora_messages from Vendorak would mis-route "
+            "Vendorc requests to the Vendora SDK — must be cleared"
         )
 
 
     def test_switching_clears_codex_responses_api_mode(self):
-        """Also covers codex_responses, not just anthropic_messages."""
+        """Also covers codex_responses, not just vendora_messages."""
         _seed_custom_provider_config(api_mode="codex_responses")
-        _update_config_for_provider("openrouter", "https://openrouter.ai/api/v1")
+        _update_config_for_provider("vendorc", "https://vendorc.ai/api/v1")
         assert "api_mode" not in _read_model_cfg()

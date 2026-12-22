@@ -61,7 +61,7 @@ def _enter_existing_install_patches(stack, **extra):
         ("hermes_cli.setup.load_config", {"return_value": {}}),
         ("hermes_cli.setup.save_config", {}),
         ("hermes_cli.setup.get_env_value", {"return_value": None}),
-        ("hermes_cli.auth.get_active_provider", {"return_value": "openrouter"}),
+        ("hermes_cli.auth.get_active_provider", {"return_value": "vendorc"}),
         ("hermes_cli.setup._print_setup_summary", {}),
         ("hermes_cli.setup.offer_agent_import", {"return_value": ""}),
     ]:

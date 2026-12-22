@@ -17,7 +17,7 @@ T0 = 1_700_000_000.0
 def agent(monkeypatch):
     monkeypatch.setattr(tiers, "persistent_messages_for_model",
                         lambda token, base, model: tiers._advertised_persistent_messages(CATALOG[0]))
-    return SimpleNamespace(provider="openai-codex", api_mode="codex_responses", api_key="tok",
+    return SimpleNamespace(provider="vendorac", api_mode="codex_responses", api_key="tok",
                            base_url="https://chatgpt.com/backend-api/codex", model="gpt-6.3-astra-900k")
 
 
@@ -176,7 +176,7 @@ def test_subagent_gets_instructions_without_deadline_and_bundled_fallback(agent,
 
 def test_app_server_forwards_persistent_verbatim():
     from agent.codex_runtime import _codex_turn_effort
-    agent = SimpleNamespace(provider="openai-codex", api_mode="codex_app_server",
+    agent = SimpleNamespace(provider="vendorac", api_mode="codex_app_server",
                             base_url="https://chatgpt.com/backend-api/codex",
                             reasoning_config={"enabled": True, "effort": "persistent"})
     assert _codex_turn_effort(agent, "gpt-6.3-astra") == "persistent"

@@ -1,7 +1,7 @@
 """A ``providers:`` entry keyed like a built-in sends its own ``key_env``, never the built-in's key.
 
 The entry's durable pool slug equals the built-in's pool id, and ``load_pool`` seeds that pool
-from the built-in's env vars (``env:DEEPSEEK_API_KEY``). The named-custom rung consulted the pool
+from the built-in's env vars (``env:VENDORAD_API_KEY``). The named-custom rung consulted the pool
 before ``key_env``, so every turn to the custom endpoint carried the built-in provider's secret.
 """
 
@@ -20,8 +20,8 @@ MANUAL_KEY = "manual-pool-key-0123456789"
 # (entry key == built-in pool id, the built-in's api-key env var): one OpenAI-shaped built-in and
 # one that is not.
 SHADOWED_BUILTINS = [
-    ("deepseek", "DEEPSEEK_API_KEY"),
-    ("anthropic", "ANTHROPIC_API_KEY"),
+    ("vendorad", "VENDORAD_API_KEY"),
+    ("vendora", "VENDORA_API_KEY"),
 ]
 
 
@@ -41,7 +41,7 @@ def _home(tmp_path, monkeypatch, name, builtin_env, *, entry_extra=None, pool=No
 
 
 def _entry_manual_row():
-    """What ``hermes auth add deepseek`` records while ``providers.deepseek`` is configured: the
+    """What ``hermes auth add vendorad`` records while ``providers.vendorad`` is configured: the
     entry's address. A row with no address in the built-in's pool is the built-in's (#130410)."""
     return {"id": "m1", "label": "manual", "auth_type": "api_key", "priority": 0, "source": "manual",
             "access_token": MANUAL_KEY, "base_url": ENDPOINT}
@@ -91,31 +91,31 @@ def test_shadowing_entry_auxiliary_client_never_borrows_builtin_key(tmp_path, mo
 
 
 def test_shadowing_entry_unset_key_env_never_borrows_builtin_key(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     monkeypatch.delenv("ENTRY_KEY_VAR")
     from hermes_cli import runtime_provider as rp
 
-    resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
+    resolved = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert resolved["base_url"] == ENDPOINT
     assert resolved["api_key"] == "no-key-required"
 
 
 def test_shadowing_entry_inline_api_key_beats_builtin_env(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={"api_key": ENTRY_KEY})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={"api_key": ENTRY_KEY})
     from hermes_cli import runtime_provider as rp
 
-    assert rp.resolve_runtime_provider(requested="custom:deepseek")["api_key"] == ENTRY_KEY
+    assert rp.resolve_runtime_provider(requested="custom:vendorad")["api_key"] == ENTRY_KEY
 
 
 def test_shadowing_entry_manual_pool_row_still_wins(tmp_path, monkeypatch):
-    """``hermes auth add deepseek`` rows are the operator's credential for the slug and keep
+    """``hermes auth add vendorad`` rows are the operator's credential for the slug and keep
     their precedence over key_env, exactly like a non-shadowing keyed entry."""
     manual = _entry_manual_row()
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", pool={"deepseek": [manual]})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", pool={"vendorad": [manual]})
     from hermes_cli import runtime_provider as rp
 
     for _ in range(3):
-        resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
+        resolved = rp.resolve_runtime_provider(requested="custom:vendorad")
         assert resolved["api_key"] == MANUAL_KEY
         pool = resolved["credential_pool"]
         # The rotation pool must not reach the built-in's env-seeded row either.
@@ -123,46 +123,46 @@ def test_shadowing_entry_manual_pool_row_still_wins(tmp_path, monkeypatch):
     # The built-in's own pool keeps its env-seeded row on disk.
     from agent.credential_pool import load_pool
 
-    assert BUILTIN_KEY in {e.access_token for e in load_pool("deepseek").entries()}
+    assert BUILTIN_KEY in {e.access_token for e in load_pool("vendorad").entries()}
 
 
 def test_entry_without_key_env_uses_builtin_rows_only_on_their_own_origin(tmp_path, monkeypatch):
-    """No key_env / api_key / key_cmd: the built-in's env-seeded row (recorded for api.deepseek.com)
+    """No key_env / api_key / key_cmd: the built-in's env-seeded row (recorded for api.vendorad.com)
     serves the entry on that origin only; at any other host the entry goes keyless (#130410)."""
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={})
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={})
     from hermes_cli import runtime_provider as rp
 
-    assert rp.resolve_runtime_provider(requested="custom:deepseek")["api_key"] == "no-key-required"
+    assert rp.resolve_runtime_provider(requested="custom:vendorad")["api_key"] == "no-key-required"
     _edit_config(home, entry={"api": BUILTIN_HOST})
-    assert rp.resolve_runtime_provider(requested="custom:deepseek")["api_key"] == BUILTIN_KEY
+    assert rp.resolve_runtime_provider(requested="custom:vendorad")["api_key"] == BUILTIN_KEY
 
 
 def test_withheld_builtin_key_is_reported_once_with_the_remedy_never_the_key(tmp_path, monkeypatch, caplog):
-    """Before #130410 a key-less ``providers.deepseek`` entry on another host sent DEEPSEEK_API_KEY;
+    """Before #130410 a key-less ``providers.vendorad`` entry on another host sent VENDORAD_API_KEY;
     it now goes keyless, which must be visible in the log (once) with the opt-in, not only as a 401."""
     import logging
 
     from agent import custom_entry_pool
     monkeypatch.setattr(custom_entry_pool, "_WARNED_WITHHELD", set())
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={})
     from hermes_cli import runtime_provider as rp
 
     with caplog.at_level(logging.WARNING):
         for _ in range(2):
-            assert rp.resolve_runtime_provider(requested="custom:deepseek")["api_key"] == "no-key-required"
-    warnings = [r.getMessage() for r in caplog.records if "providers.deepseek" in r.getMessage()]
+            assert rp.resolve_runtime_provider(requested="custom:vendorad")["api_key"] == "no-key-required"
+    warnings = [r.getMessage() for r in caplog.records if "providers.vendorad" in r.getMessage()]
     assert len(warnings) == 1
-    assert "key_env: DEEPSEEK_API_KEY" in warnings[0]
+    assert "key_env: VENDORAD_API_KEY" in warnings[0]
     assert BUILTIN_KEY not in caplog.text
 
     # The documented opt-in restores the key on the entry's own host, and says nothing more.
     caplog.clear()
     monkeypatch.setattr(custom_entry_pool, "_WARNED_WITHHELD", set())
-    _edit_config(tmp_path / ".hermes", entry={"key_env": "DEEPSEEK_API_KEY"})
+    _edit_config(tmp_path / ".hermes", entry={"key_env": "VENDORAD_API_KEY"})
     with caplog.at_level(logging.WARNING):
-        resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
+        resolved = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert (resolved["base_url"], resolved["api_key"]) == (ENDPOINT, BUILTIN_KEY)
-    assert "providers.deepseek" not in caplog.text
+    assert "providers.vendorad" not in caplog.text
 
 
 def test_withheld_key_warning_omits_hostless_endpoint(tmp_path, monkeypatch, caplog):
@@ -170,12 +170,12 @@ def test_withheld_key_warning_omits_hostless_endpoint(tmp_path, monkeypatch, cap
     from hermes_cli import runtime_provider as rp
 
     monkeypatch.setattr(custom_entry_pool, "_WARNED_WITHHELD", set())
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={})
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={})
     _edit_config(home, entry={"api": "https://./v1?token=private-marker"})
 
-    rp.resolve_runtime_provider(requested="custom:deepseek")
+    rp.resolve_runtime_provider(requested="custom:vendorad")
 
-    assert "key_env: DEEPSEEK_API_KEY" in caplog.text
+    assert "key_env: VENDORAD_API_KEY" in caplog.text
     assert "private-marker" not in caplog.text
 
 
@@ -190,12 +190,12 @@ def test_withheld_builtin_key_warning_reaches_every_profile_home(tmp_path, monke
     counts = []
     for profile in ("a", "b"):
         (tmp_path / profile).mkdir()
-        _home(tmp_path / profile, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={})
+        _home(tmp_path / profile, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={})
         caplog.clear()
         with caplog.at_level(logging.WARNING):
             for _ in range(2):
-                rp.resolve_runtime_provider(requested="custom:deepseek")
-        counts.append(sum("providers.deepseek" in r.getMessage() for r in caplog.records))
+                rp.resolve_runtime_provider(requested="custom:vendorad")
+        counts.append(sum("providers.vendorad" in r.getMessage() for r in caplog.records))
     assert counts == [1, 1]
 
 
@@ -207,21 +207,21 @@ def test_withheld_builtin_key_warning_on_the_builtins_own_host_names_the_recordi
     from agent import custom_entry_pool
     monkeypatch.setattr(custom_entry_pool, "_WARNED_WITHHELD", set())
     row = {**_entry_manual_row(), "base_url": "https://elsewhere.example/v1"}
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={},
-                 pool={"deepseek": [row]})
-    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={},
+                 pool={"vendorad": [row]})
+    monkeypatch.delenv("VENDORAD_API_KEY")
     _edit_config(home, entry={"api": BUILTIN_HOST})
     from hermes_cli import runtime_provider as rp
 
     with caplog.at_level(logging.WARNING):
-        rp.resolve_runtime_provider(requested="custom:deepseek")
-    warnings = [r.getMessage() for r in caplog.records if "providers.deepseek" in r.getMessage()]
+        rp.resolve_runtime_provider(requested="custom:vendorad")
+    warnings = [r.getMessage() for r in caplog.records if "providers.vendorad" in r.getMessage()]
     assert len(warnings) == 1 and "recorded for another host" in warnings[0]
     assert MANUAL_KEY not in caplog.text
 
 
 def test_non_shadowing_entry_sends_its_key_env(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "mydeep", "DEEPSEEK_API_KEY")
+    _home(tmp_path, monkeypatch, "mydeep", "VENDORAD_API_KEY")
     from hermes_cli import runtime_provider as rp
 
     resolved = rp.resolve_runtime_provider(requested="custom:mydeep")
@@ -230,20 +230,20 @@ def test_non_shadowing_entry_sends_its_key_env(tmp_path, monkeypatch):
 
 # ── every later pool acquisition keeps the entry's ownership ───────────────────────────────────
 
-BUILTIN_HOST = "https://api.deepseek.com/v1"
+BUILTIN_HOST = "https://api.vendorad.com/v1"
 
 
 def _edit_config(home, *, model=None, entry=None):
     cfg = yaml.safe_load((home / "config.yaml").read_text())
     cfg["model"].update(model or {})
-    cfg["providers"]["deepseek"].update(entry or {})
+    cfg["providers"]["vendorad"].update(entry or {})
     (home / "config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
 
 
 @pytest.mark.parametrize("explicit", [False, True], ids=["model_base_url", "explicit_base_url"])
 def test_url_matched_bare_custom_sends_the_entry_key(tmp_path, monkeypatch, explicit):
-    """Bare ``provider: custom`` whose URL matches ``providers.deepseek`` gets the entry's key_env."""
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    """Bare ``provider: custom`` whose URL matches ``providers.vendorad`` gets the entry's key_env."""
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     _edit_config(home, model={"provider": "custom", "base_url": ENDPOINT})
     from hermes_cli import runtime_provider as rp
 
@@ -253,7 +253,7 @@ def test_url_matched_bare_custom_sends_the_entry_key(tmp_path, monkeypatch, expl
 
 @pytest.mark.parametrize("explicit", [False, True], ids=["model_base_url", "explicit_base_url"])
 def test_url_matched_bare_custom_frozen_route_sends_the_entry_key(tmp_path, monkeypatch, explicit):
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     _edit_config(home, model={"provider": "custom", "base_url": ENDPOINT})
     from hermes_cli import runtime_provider as rp
 
@@ -266,17 +266,17 @@ def test_url_matched_bare_custom_frozen_route_sends_the_entry_key(tmp_path, monk
 
 
 def test_url_matched_entry_without_declared_credential_never_sends_the_builtin_key_elsewhere(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra={})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra={})
     from hermes_cli import runtime_provider as rp
 
     resolved = rp.resolve_runtime_provider(requested="custom", explicit_base_url=ENDPOINT)
     assert resolved["api_key"] != BUILTIN_KEY
 
 
-@pytest.mark.parametrize("requested", ["custom:deepseek", "custom"])
+@pytest.mark.parametrize("requested", ["custom:vendorad", "custom"])
 def test_declared_key_env_unset_never_falls_back_to_the_builtin_host_key(tmp_path, monkeypatch, caplog, requested):
-    """On the built-in's own host the host-derived ``DEEPSEEK_API_KEY`` is another account's key."""
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    """On the built-in's own host the host-derived ``VENDORAD_API_KEY`` is another account's key."""
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     _edit_config(home, entry={"api": BUILTIN_HOST})
     monkeypatch.delenv("ENTRY_KEY_VAR")
     from hermes_cli import runtime_provider as rp
@@ -293,27 +293,27 @@ def test_entry_owns_pool_rows_seeded_from_its_own_key_env(tmp_path, monkeypatch)
     slug pool) is the entry's own and keeps its rotation state; the built-in's env row is not."""
     row = {"id": "e1", "label": "ENTRY_KEY_VAR", "auth_type": "api_key", "priority": 0,
            "source": "env:ENTRY_KEY_VAR", "access_token": ENTRY_KEY, "base_url": ENDPOINT}
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", pool={"deepseek": [row]})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", pool={"vendorad": [row]})
     from hermes_cli import runtime_provider as rp
 
-    resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
+    resolved = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert resolved["api_key"] == ENTRY_KEY
     pool = resolved.get("credential_pool")
     assert pool is not None and [e.source for e in pool.entries()] == ["env:ENTRY_KEY_VAR"]
 
 
 def _restorable_agent(primary: dict):
-    """An agent on a cross-provider fallback (OpenRouter pool attached) whose snapshot is ``primary``."""
+    """An agent on a cross-provider fallback (Vendorc pool attached) whose snapshot is ``primary``."""
     from unittest.mock import MagicMock
 
     from agent.credential_pool import CredentialPool
     from run_agent import AIAgent
 
     agent = AIAgent.__new__(AIAgent)
-    agent.model, agent.provider, agent.base_url = "fallback-model", "openrouter", "https://openrouter.ai/api/v1"
+    agent.model, agent.provider, agent.base_url = "fallback-model", "vendorc", "https://vendorc.ai/api/v1"
     agent.api_mode, agent.api_key = "chat_completions", "fallback-key-0123456789"
     agent._client_kwargs = {"api_key": agent.api_key, "base_url": agent.base_url}
-    agent._credential_pool = CredentialPool("openrouter", [])
+    agent._credential_pool = CredentialPool("vendorc", [])
     agent._fallback_activated, agent._fallback_index, agent._rate_limited_until = True, 1, 0
     agent._use_prompt_caching = agent._use_native_cache_layout = False
     agent.context_compressor = MagicMock()
@@ -332,12 +332,12 @@ def _restorable_agent(primary: dict):
 
 
 def test_restoring_the_primary_after_fallback_keeps_the_entry_endpoint_and_key(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     from hermes_cli import runtime_provider as rp
 
-    initial = rp.resolve_runtime_provider(requested="custom:deepseek")
+    initial = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert initial["api_key"] == ENTRY_KEY
-    agent = _restorable_agent({"provider": initial["provider"], "requested_provider": "custom:deepseek",
+    agent = _restorable_agent({"provider": initial["provider"], "requested_provider": "custom:vendorad",
                                "base_url": ENDPOINT, "api_key": ENTRY_KEY})
     assert agent._restore_primary_runtime() is True
     assert (agent.api_key, agent.base_url) == (ENTRY_KEY, ENDPOINT)
@@ -345,30 +345,30 @@ def test_restoring_the_primary_after_fallback_keeps_the_entry_endpoint_and_key(t
 
 
 def test_restoring_a_builtin_primary_still_reselects_its_own_pool(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
-    agent = _restorable_agent({"provider": "deepseek", "requested_provider": "deepseek",
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
+    agent = _restorable_agent({"provider": "vendorad", "requested_provider": "vendorad",
                                "base_url": BUILTIN_HOST, "api_key": "stale-snapshot-key-0123"})
     assert agent._restore_primary_runtime() is True
     assert agent.api_key == BUILTIN_KEY
 
 
 def test_delegated_child_never_leases_the_builtin_account(tmp_path, monkeypatch):
-    """Entry on DeepSeek's own endpoint with a separately declared account key."""
+    """Entry on Vendorad's own endpoint with a separately declared account key."""
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     _edit_config(home, entry={"api": BUILTIN_HOST})
     from hermes_cli import runtime_provider as rp
     from agent.subagents.child_run import _lease_child_credential
     from agent.subagents.config import _resolve_child_credential_pool
 
-    resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
+    resolved = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert resolved["api_key"] == ENTRY_KEY
-    parent = SimpleNamespace(provider="custom", requested_provider="custom:deepseek", base_url=BUILTIN_HOST,
+    parent = SimpleNamespace(provider="custom", requested_provider="custom:vendorad", base_url=BUILTIN_HOST,
                              _credential_pool=resolved.get("credential_pool"))
     child = SimpleNamespace(base_url=BUILTIN_HOST, _swap_credential=MagicMock(),
-                            _credential_pool=_resolve_child_credential_pool("custom", parent, BUILTIN_HOST, "custom:deepseek"))
+                            _credential_pool=_resolve_child_credential_pool("custom", parent, BUILTIN_HOST, "custom:vendorad"))
     pool, lease_id = _lease_child_credential(child)
     if lease_id is not None:
         pool.release_lease(lease_id)
@@ -396,17 +396,17 @@ def test_explicit_builtin_pick_keeps_its_env_key(tmp_path, monkeypatch, name, bu
 
 def test_persisting_the_entry_view_keeps_the_builtin_rows_and_writes_no_secret(tmp_path, monkeypatch):
     manual = _entry_manual_row()
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", pool={"deepseek": [manual]})
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", pool={"vendorad": [manual]})
     from agent.credential_pool import load_pool
     from hermes_cli import runtime_provider as rp
 
-    load_pool("deepseek")
-    before = {r["id"] for r in json.loads((home / "auth.json").read_text())["credential_pool"]["deepseek"]}
-    rp.resolve_runtime_provider(requested="custom:deepseek")["credential_pool"]._persist()
+    load_pool("vendorad")
+    before = {r["id"] for r in json.loads((home / "auth.json").read_text())["credential_pool"]["vendorad"]}
+    rp.resolve_runtime_provider(requested="custom:vendorad")["credential_pool"]._persist()
     text = (home / "auth.json").read_text()
-    after = json.loads(text)["credential_pool"]["deepseek"]
+    after = json.loads(text)["credential_pool"]["vendorad"]
     assert {r["id"] for r in after} == before
-    assert any(r["source"] == "env:DEEPSEEK_API_KEY" for r in after)
+    assert any(r["source"] == "env:VENDORAD_API_KEY" for r in after)
     assert BUILTIN_KEY not in text and ENTRY_KEY not in text
 
 
@@ -457,12 +457,12 @@ def _pin_title_generation(home, provider):
 
 
 def test_aux_task_pinned_to_the_entry_sends_its_key_env(tmp_path, monkeypatch):
-    """``auxiliary.title_generation.provider: custom:deepseek`` through ``call_llm``: the pool peek
-    read the built-in's whole ``deepseek`` pool and its env row beat the entry's key_env."""
+    """``auxiliary.title_generation.provider: custom:vendorad`` through ``call_llm``: the pool peek
+    read the built-in's whole ``vendorad`` pool and its env row beat the entry's key_env."""
     from unittest.mock import MagicMock, patch
 
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
-    _pin_title_generation(home, "custom:deepseek")
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
+    _pin_title_generation(home, "custom:vendorad")
     from agent import auxiliary_client as ac
 
     monkeypatch.setattr(ac, "_client_cache", {})
@@ -480,18 +480,18 @@ def test_aux_task_pinned_to_the_builtin_name_never_sends_the_builtin_key_to_the_
     env key. A tuning-only entry leaves the built-in, and its key, on the built-in's own address."""
     from unittest.mock import patch
 
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     from agent import auxiliary_client as ac
 
     def _sent():
         monkeypatch.setattr(ac, "_client_cache", {})
         with patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            ac._get_cached_client("deepseek", "m")
+            ac._get_cached_client("vendorad", "m")
         return str(mock_openai.call_args.kwargs["base_url"]).rstrip("/"), mock_openai.call_args.kwargs["api_key"]
 
     assert _sent() == (ENDPOINT, ENTRY_KEY)
     cfg = yaml.safe_load((home / "config.yaml").read_text())
-    cfg["providers"]["deepseek"] = {"request_timeout_seconds": 30}
+    cfg["providers"]["vendorad"] = {"request_timeout_seconds": 30}
     (home / "config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     assert _sent() == (BUILTIN_HOST, BUILTIN_KEY)
 
@@ -501,22 +501,22 @@ def test_aux_auth_failure_on_the_entry_never_rotates_the_builtin_pool(tmp_path, 
     ladder's pool-recovery rung, from the pinned ``custom:<name>`` route to the rotation)."""
     from types import SimpleNamespace
 
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY")
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY")
     from agent import auxiliary_client as ac
     from agent.credential_pool import load_pool
 
-    load_pool("deepseek")
-    pool_provider = ac._recoverable_pool_provider("custom:deepseek", SimpleNamespace(base_url=ENDPOINT, api_key=ENTRY_KEY))
+    load_pool("vendorad")
+    pool_provider = ac._recoverable_pool_provider("custom:vendorad", SimpleNamespace(base_url=ENDPOINT, api_key=ENTRY_KEY))
     assert pool_provider
     err = type("AuthError", (Exception,), {"status_code": 401})("Error code: 401")
     assert ac._recover_provider_pool(pool_provider, err, failed_api_key=ENTRY_KEY) is False
     assert ac._recover_provider_pool(pool_provider, err) is False
-    builtin = [e for e in load_pool("deepseek").entries() if e.source == "env:DEEPSEEK_API_KEY"]
+    builtin = [e for e in load_pool("vendorad").entries() if e.source == "env:VENDORAD_API_KEY"]
     assert builtin and all(e.last_status != "exhausted" for e in builtin)
 
 
 def test_bare_route_skips_an_unusable_inline_key_for_the_declared_key_env(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY",
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY",
           entry_extra={"key_env": "ENTRY_KEY_VAR", "api_key": "placeholder"})
     from hermes_cli import runtime_provider as rp
     from hermes_cli.runtime_provider_custom import _owning_entry_credential
@@ -525,7 +525,7 @@ def test_bare_route_skips_an_unusable_inline_key_for_the_declared_key_env(tmp_pa
 
 
 def test_aux_named_entry_skips_an_unusable_inline_key_for_the_declared_key_env(tmp_path, monkeypatch):
-    _home(tmp_path, monkeypatch, "mydeep", "DEEPSEEK_API_KEY",
+    _home(tmp_path, monkeypatch, "mydeep", "VENDORAD_API_KEY",
           entry_extra={"key_env": "ENTRY_KEY_VAR", "api_key": "placeholder"})
     from agent.auxiliary_client import _named_custom_api_key
     from hermes_cli.runtime_provider import _get_named_custom_provider
@@ -576,7 +576,7 @@ def _move_beta_endpoint(home):
 
 def _drop_declaration(home, key):
     cfg = yaml.safe_load((home / "config.yaml").read_text())
-    del cfg["providers"]["deepseek"][key]
+    del cfg["providers"]["vendorad"][key]
     (home / "config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
 
 
@@ -599,13 +599,13 @@ def test_restore_keeps_the_frozen_owner_after_its_endpoint_moves(tmp_path, monke
 @pytest.mark.parametrize("declared", [{"key_env": "ENTRY_KEY_VAR"}, {"api_key": ENTRY_KEY}], ids=["key_env", "api_key"])
 def test_restore_keeps_the_frozen_declaration_after_it_is_removed(tmp_path, monkeypatch, builder, declared):
     """The live entry stops declaring a credential: the built-in's env row used to win, moving the
-    session onto DEEPSEEK_API_KEY and api.deepseek.com."""
-    home = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", entry_extra=declared)
+    session onto VENDORAD_API_KEY and api.vendorad.com."""
+    home = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", entry_extra=declared)
     from hermes_cli import runtime_provider as rp
 
-    initial = rp.resolve_runtime_provider(requested="custom:deepseek")
+    initial = rp.resolve_runtime_provider(requested="custom:vendorad")
     assert initial["api_key"] == ENTRY_KEY
-    agent = _snapshotted_agent(builder, initial, "custom:deepseek")
+    agent = _snapshotted_agent(builder, initial, "custom:vendorad")
     # The snapshot already holds the session's key; ownership adds no other copy of a secret.
     rest = {k: v for k, v in agent._primary_runtime.items() if k not in {"api_key", "client_kwargs", "compressor_api_key"}}
     assert ENTRY_KEY not in json.dumps(rest, default=str)
@@ -621,7 +621,7 @@ def test_a_snapshot_without_recorded_ownership_keeps_its_own_credential(tmp_path
     if edit == "endpoint":
         home, name = _two_entries_on_one_url(tmp_path, monkeypatch), "beta"
     else:
-        home, name = _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY"), "deepseek"
+        home, name = _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY"), "vendorad"
     from hermes_cli import runtime_provider as rp
 
     initial = rp.resolve_runtime_provider(requested=f"custom:{name}")
@@ -640,11 +640,11 @@ def test_restore_still_reselects_the_owners_own_pool_row(tmp_path, monkeypatch, 
     """Recorded ownership scopes the pool, it doesn't drop it: the entry's ``hermes auth add`` row
     replaces a stale snapshot key on restore, and the built-in's row stays out."""
     manual = _entry_manual_row()
-    _home(tmp_path, monkeypatch, "deepseek", "DEEPSEEK_API_KEY", pool={"deepseek": [manual]})
+    _home(tmp_path, monkeypatch, "vendorad", "VENDORAD_API_KEY", pool={"vendorad": [manual]})
     from hermes_cli import runtime_provider as rp
 
-    initial = rp.resolve_runtime_provider(requested="custom:deepseek")
-    agent = _snapshotted_agent(builder, initial, "custom:deepseek", api_key="stale-snapshot-key-0123")
+    initial = rp.resolve_runtime_provider(requested="custom:vendorad")
+    agent = _snapshotted_agent(builder, initial, "custom:vendorad", api_key="stale-snapshot-key-0123")
     agent._swap_credential = lambda entry: setattr(agent, "api_key", entry.runtime_api_key)
     assert agent._restore_primary_runtime() is True
     assert agent.api_key == MANUAL_KEY

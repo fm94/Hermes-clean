@@ -1,6 +1,6 @@
 """Docker/Podman daemon-redirect and lifecycle flag-insertion detection.
 
-Inspired by Claude Code 2.1.214, which added permission prompts for docker
+Inspired by Vendorb Code 2.1.214, which added permission prompts for docker
 commands (including the Podman ``docker`` shim) carrying daemon-redirect
 flags (``--url``, ``--connection``, ``--identity``, and Podman's remote
 mode) that previously ran without one.

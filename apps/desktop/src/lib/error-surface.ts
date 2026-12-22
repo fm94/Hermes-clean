@@ -199,17 +199,17 @@ function freeModelField(raw: { free_model?: unknown }): Partial<ErrorSurface> {
 // omitted `auth_kind` (or dropped `provider` on a pre-agent resolution
 // failure) must still route to sign-in instead of Settings → API keys.
 const OAUTH_ONLY_PROVIDERS: ReadonlySet<string> = new Set([
-  'minimax-oauth',
+  'vendorak-oauth',
   'nous',
-  'openai-codex',
-  'xai-oauth'
+  'vendorac',
+  'vendorf-oauth'
 ])
 
 const OAUTH_AUTH_ERROR_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bnot logged into nous portal\b|\bno (?:access|refresh) token found for nous portal\b/i, 'nous'],
-  [/\bno codex credentials\b|\bhermes auth add openai-codex\b/i, 'openai-codex'],
-  [/\bno xai oauth credentials\b|\bnot logged into xai oauth\b/i, 'xai-oauth'],
-  [/\bnot logged into minimax oauth\b|\bno minimax oauth credentials\b/i, 'minimax-oauth']
+  [/\bno codex credentials\b|\bhermes auth add vendorac\b/i, 'vendorac'],
+  [/\bno vendorf oauth credentials\b|\bnot logged into vendorf oauth\b/i, 'vendorf-oauth'],
+  [/\bnot logged into vendorak oauth\b|\bno vendorak oauth credentials\b/i, 'vendorak-oauth']
 ]
 
 /** Fill missing OAuth identity on an auth-layer surface from known OAuth-only
@@ -518,7 +518,7 @@ export const ERROR_SETUP_GUIDE_URLS = {
 
 /** Provider pages where the user fixes an account-level routing/privacy block. */
 const PROVIDER_SETTINGS_URLS: Record<string, string> = {
-  openrouter: 'https://openrouter.ai/settings/privacy',
+  vendorc: 'https://vendorc.ai/settings/privacy',
   nous: 'https://portal.nousresearch.com'
 }
 

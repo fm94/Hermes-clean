@@ -585,7 +585,7 @@ alias:
 ```text
 !help
 !model
-!model gpt-5.5 --provider openrouter
+!model gpt-5.5 --provider vendorc
 !queue continue with the next task
 !stop
 ```

@@ -72,7 +72,7 @@ ASCII 视频：将视频/音频转换为彩色 ASCII MP4/GIF。
 | 图像 | Pillow (PIL) | 字体光栅化、帧解码、图像 I/O |
 | 视频 I/O | ffmpeg (CLI) | 解码输入、编码输出、混合音频 |
 | 并行 | concurrent.futures | N 个 worker 用于批量/片段渲染 |
-| TTS | ElevenLabs API（可选） | 生成旁白片段 |
+| TTS | Vendorz API（可选） | 生成旁白片段 |
 | 可选 | OpenCV | 视频帧采样、边缘检测 |
 
 ## 流水线架构
@@ -229,7 +229,7 @@ macOS Pillow：`textbbox()` 返回错误高度。使用 `font.getmetrics()`：`c
 | `references/effects.md` | 特效构建块：值场生成器、色调场、噪声/fBM/域扭曲、voronoi、反应扩散、元胞自动机、SDF、奇异吸引子、粒子系统、坐标变换、时间连贯性 |
 | `references/shaders.md` | `ShaderChain`、`_apply_shader_step()` 调度、38 种 shader 目录、音频响应式缩放、过渡、色调预设、输出格式编码、终端渲染 |
 | `references/scenes.md` | 场景协议、`Renderer` 类、`SCENES` 表、`render_clip()`、节拍同步剪切、并行渲染、设计模式（层级结构、方向弧线、视觉隐喻、构图技法）、各复杂度级别的完整场景示例、场景设计检查清单 |
-| `references/inputs.md` | 音频分析（FFT、频段、节拍）、视频采样、图像转换、文字/歌词、TTS 集成（ElevenLabs、声音分配、音频混合） |
+| `references/inputs.md` | 音频分析（FFT、频段、节拍）、视频采样、图像转换、文字/歌词、TTS 集成（Vendorz、声音分配、音频混合） |
 | `references/optimization.md` | 硬件检测、质量配置文件、向量化模式、并行渲染、内存管理、性能预算 |
 | `references/troubleshooting.md` | NumPy 广播陷阱、混合模式陷阱、多进程/pickling、亮度诊断、ffmpeg 问题、字体问题、常见错误 |
 

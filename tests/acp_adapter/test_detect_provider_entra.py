@@ -1,10 +1,10 @@
-"""Regression tests for ACP adapter detection under Azure Foundry Entra ID.
+"""Regression tests for ACP adapter detection under Vendorp Foundry Entra ID.
 
 The ACP adapter's ``detect_provider`` previously gated on
 ``isinstance(api_key, str)`` and returned ``None`` for any runtime that
-returned a callable ``api_key`` — i.e. Azure Foundry with
+returned a callable ``api_key`` — i.e. Vendorp Foundry with
 ``auth_mode=entra_id``. Downstream, ACP would default to
-``"openrouter"`` and reject the legitimate provider in its auth handshake.
+``"vendorc"`` and reject the legitimate provider in its auth handshake.
 This test pins the callable-aware fix so it never regresses.
 """
 
@@ -21,10 +21,10 @@ class TestDetectProviderEntra:
 
         def _fake_runtime(**_kwargs):
             return {
-                "provider": "azure-foundry",
+                "provider": "vendorp-foundry",
                 "api_mode": "chat_completions",
                 "auth_mode": "entra_id",
-                "base_url": "https://r.openai.azure.com/openai/v1",
+                "base_url": "https://r.openai.vendorp.com/openai/v1",
                 "api_key": lambda: "jwt-fresh",
             }
 
@@ -32,4 +32,4 @@ class TestDetectProviderEntra:
             "hermes_cli.runtime_provider.resolve_runtime_provider",
             side_effect=_fake_runtime,
         ):
-            assert _acp_auth.detect_provider() == "azure-foundry"
+            assert _acp_auth.detect_provider() == "vendorp-foundry"

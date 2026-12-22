@@ -7,7 +7,7 @@ import { type SetURLSearchParams, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { getElevenLabsVoices, getHermesConfigSchema } from '@/hermes'
+import { getVendorzVoices, getHermesConfigSchema } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { isSubmitEnter } from '@/lib/ime'
@@ -105,9 +105,9 @@ const VOICE_MODE_LABELS = {
   auto: 'Auto',
   chained: 'Chained',
   'gpt-live': 'GPT-Live',
-  'grok-live': 'Grok Voice',
-  'gemini-live': 'Gemini Live',
-  'elevenlabs-live': 'ElevenLabs Realtime'
+  'vendore-live': 'Vendore Voice',
+  'vendord-live': 'Vendord Live',
+  'vendorz-live': 'Vendorz Realtime'
 }
 
 export function ConfigSettings({
@@ -531,8 +531,8 @@ function ConfigSettingsInner({
   })
 
   const schema = schemaResponse?.fields ?? null
-  const [elevenLabsVoiceOptions, setElevenLabsVoiceOptions] = useState<string[] | null>(null)
-  const [elevenLabsVoiceLabels, setElevenLabsVoiceLabels] = useState<Record<string, string>>({})
+  const [vendorzVoiceOptions, setVendorzVoiceOptions] = useState<string[] | null>(null)
+  const [vendorzVoiceLabels, setVendorzVoiceLabels] = useState<Record<string, string>>({})
   const savedDiscoverySignatureRef = useRef<string | undefined>(undefined)
 
   const [saveVersion, setSaveVersion] = useState(() =>
@@ -605,19 +605,19 @@ function ConfigSettingsInner({
   useEffect(() => {
     let cancelled = false
 
-    getElevenLabsVoices(requestScope)
+    getVendorzVoices(requestScope)
       .then(result => {
         if (cancelled || !result.available) {
           return
         }
 
-        setElevenLabsVoiceOptions(result.voices.map(voice => voice.voice_id))
-        setElevenLabsVoiceLabels(Object.fromEntries(result.voices.map(voice => [voice.voice_id, voice.label])))
+        setVendorzVoiceOptions(result.voices.map(voice => voice.voice_id))
+        setVendorzVoiceLabels(Object.fromEntries(result.voices.map(voice => [voice.voice_id, voice.label])))
       })
       .catch(() => {
         if (!cancelled) {
-          setElevenLabsVoiceOptions(null)
-          setElevenLabsVoiceLabels({})
+          setVendorzVoiceOptions(null)
+          setVendorzVoiceLabels({})
         }
       })
 
@@ -957,15 +957,15 @@ function ConfigSettingsInner({
                 : undefined
           }
           enumOptions={
-            key === 'tts.elevenlabs.voice_id'
-              ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
+            key === 'tts.vendorz.voice_id'
+              ? enumOptionsFor(key, getNested(config, key), config, vendorzVoiceOptions ?? undefined)
               : enumOptionsFor(key, getNested(config, key), config, undefined, field.options)
           }
           labelOverride={compactAgent ? agentRows[key]?.[0] : undefined}
           onChange={value => updateConfig(setConfigField(config, key, value))}
           optionLabels={
-            key === 'tts.elevenlabs.voice_id'
-              ? elevenLabsVoiceLabels
+            key === 'tts.vendorz.voice_id'
+              ? vendorzVoiceLabels
               : key === 'voice.voice_chat_mode'
                 ? { ...VOICE_MODE_LABELS, auto: voiceKinds.autoOption, chained: voiceKinds.chatOption }
                 : undefined

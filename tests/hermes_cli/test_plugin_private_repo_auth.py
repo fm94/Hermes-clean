@@ -241,11 +241,11 @@ def test_credential_fill_uses_stored_helper_and_never_prompts(tmp_path, monkeypa
 
 @pytest.mark.platforms("posix")  # POSIX shell stub credential helper
 def test_credential_fill_passes_path_and_sanitizes_url_for_use_http_path(tmp_path, monkeypatch):
-    """Path-scoped credential helpers (e.g. Azure DevOps with ``credential.useHttpPath = true``)
+    """Path-scoped credential helpers (e.g. Vendorp DevOps with ``credential.useHttpPath = true``)
     must receive the decoded repository path and optional username, while embedded passwords,
     queries, fragments, and control characters never leak into ``git credential fill`` (#160408)."""
     capture = tmp_path / "helper-input.txt"
-    helper = tmp_path / "azure-helper.sh"
+    helper = tmp_path / "vendorp-helper.sh"
     helper.write_text(
         "#!/bin/sh\n"
         "if [ \"$1\" = get ]; then\n"
@@ -258,7 +258,7 @@ def test_credential_fill_passes_path_and_sanitizes_url_for_use_http_path(tmp_pat
     quoted_helper = shlex.quote(str(helper))
     gitconfig = tmp_path / "gitconfig"
     gitconfig.write_text(
-        f'[credential "https://dev.azure.com/myorg"]\n'
+        f'[credential "https://dev.vendorp.com/myorg"]\n'
         f"\tuseHttpPath = true\n"
         f"\thelper = !{quoted_helper}\n"
         f'[credential "https://[::1]:8443/team"]\n'
@@ -270,36 +270,36 @@ def test_credential_fill_passes_path_and_sanitizes_url_for_use_http_path(tmp_pat
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("GIT_ASKPASS", "/nonexistent/askpass-must-not-run")
 
-    # Azure DevOps URL with org@ userinfo, percent-encoded space, query, and #subdir fragment.
-    url_with_user = "https://myorg@dev.azure.com/myorg/My%20Project/_git/repo?foo=1#plugins/sub"
+    # Vendorp DevOps URL with org@ userinfo, percent-encoded space, query, and #subdir fragment.
+    url_with_user = "https://myorg@dev.vendorp.com/myorg/My%20Project/_git/repo?foo=1#plugins/sub"
     assert git_credentials.resolve_git_basic_auth(url_with_user) == ("az-user", "az-pat")
     seen = dict(line.split("=", 1) for line in capture.read_text(encoding="utf-8-sig").splitlines() if "=" in line)
     assert seen == {
         "protocol": "https",
-        "host": "dev.azure.com",
+        "host": "dev.vendorp.com",
         "username": "myorg",
         "path": "myorg/My Project/_git/repo",
     }
 
     # Scrubbed remote URL (no org@ userinfo, as saved after plugin clone) must also match via path.
     capture.unlink()
-    url_without_user = "https://dev.azure.com/myorg/My%20Project/_git/repo"
+    url_without_user = "https://dev.vendorp.com/myorg/My%20Project/_git/repo"
     assert git_credentials.resolve_git_basic_auth(url_without_user) == ("az-user", "az-pat")
     seen_no_user = dict(line.split("=", 1) for line in capture.read_text(encoding="utf-8-sig").splitlines() if "=" in line)
     assert seen_no_user == {
         "protocol": "https",
-        "host": "dev.azure.com",
+        "host": "dev.vendorp.com",
         "path": "myorg/My Project/_git/repo",
     }
 
     # Embedded password must be stripped so git still queries the helper instead of echoing it.
     capture.unlink()
-    url_with_pass = "https://myorg:inline-pass@dev.azure.com/myorg/proj/_git/repo"
+    url_with_pass = "https://myorg:inline-pass@dev.vendorp.com/myorg/proj/_git/repo"
     assert git_credentials.resolve_git_basic_auth(url_with_pass) == ("az-user", "az-pat")
     seen_pass = dict(line.split("=", 1) for line in capture.read_text(encoding="utf-8-sig").splitlines() if "=" in line)
     assert seen_pass == {
         "protocol": "https",
-        "host": "dev.azure.com",
+        "host": "dev.vendorp.com",
         "username": "myorg",
         "path": "myorg/proj/_git/repo",
     }
@@ -316,7 +316,7 @@ def test_credential_fill_passes_path_and_sanitizes_url_for_use_http_path(tmp_pat
 
     # A different org path on the same host does not match the /myorg helper.
     capture.unlink()
-    assert git_credentials.resolve_git_basic_auth("https://dev.azure.com/other/proj/_git/repo") is None
+    assert git_credentials.resolve_git_basic_auth("https://dev.vendorp.com/other/proj/_git/repo") is None
     assert not capture.exists()
 
 
@@ -324,16 +324,16 @@ def test_credential_fill_passes_path_and_sanitizes_url_for_use_http_path(tmp_pat
 def test_path_scoped_helper_credential_is_sent_only_to_its_repository(tmp_path, monkeypatch):
     """A credential a ``useHttpPath`` helper returned for one repository authenticates that
     repository (and its ``.git`` form, e.g. LFS), never a sibling repository on the same host."""
-    helper = tmp_path / "azure-helper.sh"
+    helper = tmp_path / "vendorp-helper.sh"
     helper.write_text("#!/bin/sh\n[ \"$1\" = get ] && printf 'username=az-user\\npassword=az-pat\\n'\n",
                       encoding="utf-8")
     helper.chmod(0o755)
     gitconfig = tmp_path / "gitconfig"
-    gitconfig.write_text(f'[credential "https://dev.azure.com/myorg"]\n\tuseHttpPath = true\n'
+    gitconfig.write_text(f'[credential "https://dev.vendorp.com/myorg"]\n\tuseHttpPath = true\n'
                          f"\thelper = !{shlex.quote(str(helper))}\n", encoding="utf-8")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(gitconfig))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    repo = "https://dev.azure.com/myorg/proj/_git/repo"
+    repo = "https://dev.vendorp.com/myorg/proj/_git/repo"
     env = git_credentials.with_git_auth(noninteractive_git_env(), repo)
 
     def header_for(url):
@@ -343,7 +343,7 @@ def test_path_scoped_helper_credential_is_sent_only_to_its_repository(tmp_path, 
     sent = "Authorization: basic " + base64.b64encode(b"az-user:az-pat").decode()
     assert header_for(f"{repo}/info/refs") == sent
     assert header_for(f"{repo}.git/info/lfs/objects/batch") == sent
-    assert header_for("https://dev.azure.com/myorg/proj/_git/sibling/info/refs") == ""
+    assert header_for("https://dev.vendorp.com/myorg/proj/_git/sibling/info/refs") == ""
     assert header_for(f"{repo}-fork/info/refs") == ""
 
 
@@ -364,25 +364,25 @@ def test_credential_fill_rejects_malformed_and_unsafe_urls_without_spawning_git(
     base_env = noninteractive_git_env()
 
     for bad_url in (
-        "http://dev.azure.com/myorg/proj/_git/repo",
-        "ssh://git@dev.azure.com/myorg/proj/_git/repo",
-        "https://dev.azure.com/myorg/proj\nhost=evil.test",
-        "https://dev.azure.com/myorg/proj\rhost=evil.test",
-        "https://dev.azure.com/myorg/proj\x00/_git/repo",
-        "https://dev.azure.com/my\tproject/_git/repo",
+        "http://dev.vendorp.com/myorg/proj/_git/repo",
+        "ssh://git@dev.vendorp.com/myorg/proj/_git/repo",
+        "https://dev.vendorp.com/myorg/proj\nhost=evil.test",
+        "https://dev.vendorp.com/myorg/proj\rhost=evil.test",
+        "https://dev.vendorp.com/myorg/proj\x00/_git/repo",
+        "https://dev.vendorp.com/my\tproject/_git/repo",
         "https://git\thub.com/myorg/repo",
-        "https://dev.azure.com/myorg/proj%0ahost=evil.test",
-        "https://dev.azure.com/myorg/proj%0dhost=evil.test",
-        "https://dev.azure.com/myorg/proj%00/_git/repo",
-        "https://myorg%0a@dev.azure.com/myorg/proj/_git/repo",
-        "https://dev.azure.com%0a/myorg/proj/_git/repo",
-        "https://dev.azure.com%0d/myorg/proj/_git/repo",
-        "https://dev.azure.com%00/myorg/proj/_git/repo",
+        "https://dev.vendorp.com/myorg/proj%0ahost=evil.test",
+        "https://dev.vendorp.com/myorg/proj%0dhost=evil.test",
+        "https://dev.vendorp.com/myorg/proj%00/_git/repo",
+        "https://myorg%0a@dev.vendorp.com/myorg/proj/_git/repo",
+        "https://dev.vendorp.com%0a/myorg/proj/_git/repo",
+        "https://dev.vendorp.com%0d/myorg/proj/_git/repo",
+        "https://dev.vendorp.com%00/myorg/proj/_git/repo",
         "https://github.com/myorg/repo%0a",
         "https://user%0a@github.com/myorg/repo",
-        "https://a@b@dev.azure.com/myorg/proj/_git/repo",
-        "https://dev.azure.com:abc/myorg/proj/_git/repo",
-        "https://dev.azure.com:65536/myorg/proj/_git/repo",
+        "https://a@b@dev.vendorp.com/myorg/proj/_git/repo",
+        "https://dev.vendorp.com:abc/myorg/proj/_git/repo",
+        "https://dev.vendorp.com:65536/myorg/proj/_git/repo",
         "https://[::1/myorg/proj/_git/repo",
     ):
         assert git_credentials._credential_fill(bad_url) is None

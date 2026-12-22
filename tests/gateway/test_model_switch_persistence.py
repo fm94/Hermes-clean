@@ -88,30 +88,30 @@ class TestApplySessionModelOverride:
 
         runner._session_model_overrides[sk] = {
             "model": "gpt-5.4-turbo",
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "or-key-123",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
         }
 
         model, rt = runner._apply_session_model_override(
             sk,
-            "anthropic/claude-sonnet-4",
-            {"provider": "anthropic", "api_key": "ant-key", "base_url": "https://api.anthropic.com", "api_mode": "anthropic_messages"},
+            "vendora/vendorb-sonnet-4",
+            {"provider": "vendora", "api_key": "ant-key", "base_url": "https://api.vendora.com", "api_mode": "vendora_messages"},
         )
 
         assert model == "gpt-5.4-turbo"
-        assert rt["provider"] == "openrouter"
+        assert rt["provider"] == "vendorc"
         assert rt["api_key"] == "or-key-123"
-        assert rt["base_url"] == "https://openrouter.ai/api/v1"
+        assert rt["base_url"] == "https://vendorc.ai/api/v1"
         assert rt["api_mode"] == "chat_completions"
 
     def test_no_override_returns_originals(self):
         runner = _make_runner()
         sk = build_session_key(_make_source())
 
-        orig_model = "anthropic/claude-sonnet-4"
-        orig_rt = {"provider": "anthropic", "api_key": "key", "base_url": "https://api.anthropic.com", "api_mode": "anthropic_messages"}
+        orig_model = "vendora/vendorb-sonnet-4"
+        orig_rt = {"provider": "vendora", "api_key": "key", "base_url": "https://api.vendora.com", "api_mode": "vendora_messages"}
 
         model, rt = runner._apply_session_model_override(sk, orig_model, dict(orig_rt))
 
@@ -148,7 +148,7 @@ class TestIsIntentionalModelSwitch:
         runner = _make_runner()
         sk = build_session_key(_make_source())
         # apply_model_switch moved the session and recorded the move (alias -> backing).
-        agent = SimpleNamespace(model="z-ai/glm-5.3-flash", _nous_model_switch=("nous/welcome", "z-ai/glm-5.3-flash"))
+        agent = SimpleNamespace(model="z-ai/vendoraj-5.3-flash", _nous_model_switch=("nous/welcome", "z-ai/vendoraj-5.3-flash"))
         assert runner._is_intentional_model_switch(sk, agent, "nous/welcome") is True
         # A config that names something else is real drift, not the server's move.
         assert runner._is_intentional_model_switch(sk, agent, "openai/gpt-5") is False
@@ -184,7 +184,7 @@ class TestFallbackEvictionHonorsChannelOverrides:
             }
         runner._evict_cached_agent = MagicMock()
         ctx = TurnContext(source=source, session_key=build_session_key(source))
-        ctx.agent_holder[0] = SimpleNamespace(model=agent_model, **({"provider": "openrouter"} | agent_attrs))
+        ctx.agent_holder[0] = SimpleNamespace(model=agent_model, **({"provider": "vendorc"} | agent_attrs))
         ctx.result_holder[0] = {"final_response": "ok"}
         runner._run_agent_evict_on_fallback(ctx)
         return runner._evict_cached_agent.called
@@ -224,14 +224,14 @@ class TestFallbackEvictionHonorsChannelOverrides:
         """The pin applies to the agent's primary route, not the fallback route it is on now."""
         assert self._evicted_after_turn(
             monkeypatch, _make_source(), "nous/welcome", provider="nous", base_url=self._WELCOME,
-            _primary_runtime={"provider": "openrouter", "base_url": "https://openrouter.ai/api/v1"},
+            _primary_runtime={"provider": "vendorc", "base_url": "https://vendorc.ai/api/v1"},
         ) is True
 
     @pytest.mark.parametrize("agent_model, session_provider, switch, evicted", [
         ("backing/model", "nous", ("nous/welcome", "backing/model"), False),  # the server's recorded move
         ("chan/model", "nous", None, True),  # a fallback that happens to land on the channel's model
         # The override's provider was unavailable, so this turn ran on the channel's model.
-        ("chan/model", "openai-codex", None, False),
+        ("chan/model", "vendorac", None, False),
     ], ids=["recorded-switch-off-the-session-model", "fallback-onto-the-channel-model", "override-unavailable"])
     def test_a_session_model_override_outranks_the_channel_model(
         self, monkeypatch, agent_model, session_provider, switch, evicted,
@@ -254,13 +254,13 @@ class TestFallbackEvictionHonorsChannelOverrides:
         ) is True
 
     @pytest.mark.parametrize("primary_provider, evicted", [
-        ("anthropic", False),  # native primary: the agent runs the prefix-stripped channel model
-        ("openrouter", True),  # OpenRouter primary that fell back to native Anthropic
+        ("vendora", False),  # native primary: the agent runs the prefix-stripped channel model
+        ("vendorc", True),  # Vendorc primary that fell back to native Vendora
     ])
     def test_the_channel_model_is_normalized_for_the_primary_provider(self, monkeypatch, primary_provider, evicted):
         assert self._evicted_after_turn(
-            monkeypatch, _make_source(), "claude-sonnet-4-6", channel_model="anthropic/claude-sonnet-4.6",
-            provider="anthropic", base_url="https://api.anthropic.com",
+            monkeypatch, _make_source(), "vendorb-sonnet-4-6", channel_model="vendora/vendorb-sonnet-4.6",
+            provider="vendora", base_url="https://api.vendora.com",
             _primary_runtime={"provider": primary_provider},
         ) is evicted
 
@@ -273,9 +273,9 @@ class TestOneTurnModelOverrideRestore:
         sk = build_session_key(_make_source())
         previous = {
             "model": "old/model",
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "old-key",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
         }
         runner._session_model_overrides[sk] = previous
@@ -283,7 +283,7 @@ class TestOneTurnModelOverrideRestore:
         snapshot = runner._snapshot_session_model_override(sk)
         runner._session_model_overrides[sk] = {
             "model": "temp/model",
-            "provider": "anthropic",
+            "provider": "vendora",
         }
 
         runner._restore_session_model_override(sk, snapshot)
@@ -313,7 +313,7 @@ class TestOneTurnNeverPersisted:
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             _yaml.safe_dump(
-                {"model": {"default": "old-model", "provider": "openrouter"}}
+                {"model": {"default": "old-model", "provider": "vendorc"}}
             ),
             encoding="utf-8",
         )
@@ -324,13 +324,13 @@ class TestOneTurnNeverPersisted:
             lambda **kw: ModelSwitchResult(
                 success=True,
                 new_model="gpt-5.5",
-                target_provider="openrouter",
+                target_provider="vendorc",
                 provider_changed=False,
                 api_key="sk-test",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 api_mode="chat_completions",
                 runtime_capabilities={"openai_native_compaction": True},
-                provider_label="OpenRouter",
+                provider_label="Vendorc",
             ),
         )
         monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)

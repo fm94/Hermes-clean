@@ -17,11 +17,11 @@ from hermes_constants import get_hermes_home
 
 def _parent():
     parent = MagicMock()
-    parent.base_url = "https://openrouter.ai/api/v1"
+    parent.base_url = "https://vendorc.ai/api/v1"
     parent.api_key = "sk-test"
-    parent.provider = "openrouter"
+    parent.provider = "vendorc"
     parent.api_mode = "chat_completions"
-    parent.model = "anthropic/claude-sonnet-4"
+    parent.model = "vendora/vendorb-sonnet-4"
     parent.platform = "cli"
     parent.providers_allowed = parent.providers_ignored = parent.providers_order = parent.provider_sort = None
     parent._session_db = None

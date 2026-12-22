@@ -25,7 +25,7 @@ Bitwarden Secrets Manager 专为非交互式工作负载设计：机器账户不
 
 1. 通过产品切换器切换到 **Secrets Manager**。
 2. 创建或选择一个**项目**（例如"Hermes keys"）。
-3. 将提供商密钥添加为 secret。secret 的**名称**将成为环境变量名——使用 `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` 等。
+3. 将提供商密钥添加为 secret。secret 的**名称**将成为环境变量名——使用 `VENDORC_API_KEY`、`VENDORA_API_KEY` 等。
 4. **Machine accounts → New machine account → My Hermes machine** → **Projects** 标签页 → 授予对你的项目的 Read 权限。
 5. **Access tokens** 标签页 → **Create access token** → 选择**永不**过期（或指定日期）→ 复制令牌（以 `0.` 开头）。Bitwarden 无法再次检索该令牌——请妥善保存副本。
 

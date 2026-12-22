@@ -55,7 +55,7 @@ _ATTEMPT_EXHAUSTED: dict[_AttemptKind, tuple[str, str]] = {
 # overflow (request ≈ window) never lands below half.
 _UNEXPLAINED_REJECTION_FRACTION = 0.5
 
-_MINIMAX_ANTHROPIC_URLS = ("https://api.minimax.io/anthropic", "https://api.minimaxi.com/anthropic")
+_VENDORAK_VENDORA_URLS = ("https://api.vendorak.io/vendora", "https://api.vendoraki.com/vendora")
 
 
 def _pass_proved_nothing(agent: Any) -> bool:
@@ -519,11 +519,11 @@ def _adopt_provider_context_limit(st: _Recovery, error_msg: str, old_ctx: int) -
         agent._buffer_vprint(f"⚠️  Context length exceeded — using provider limit: {old_ctx:,} → {new_ctx:,} tokens")
         return new_ctx
 
-    is_minimax_provider = (
-        (getattr(agent, "provider", "") or "").lower() in {"minimax", "minimax-cn"}
-        or (getattr(agent, "base_url", "") or "").rstrip("/").lower().startswith(_MINIMAX_ANTHROPIC_URLS)
+    is_vendorak_provider = (
+        (getattr(agent, "provider", "") or "").lower() in {"vendorak", "vendorak-cn"}
+        or (getattr(agent, "base_url", "") or "").rstrip("/").lower().startswith(_VENDORAK_VENDORA_URLS)
     )
-    if is_minimax_provider and "context window exceeds limit (" in error_msg:
+    if is_vendorak_provider and "context window exceeds limit (" in error_msg:
         agent._buffer_vprint(
             f"Provider reported overflow amount only; "
             f"keeping context_length at {old_ctx:,} tokens."

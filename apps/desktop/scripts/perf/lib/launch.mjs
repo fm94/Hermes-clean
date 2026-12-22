@@ -19,7 +19,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { readDesktopLaunchConfig } from '../../../electron/renderer-heap-flags.ts'
-import { hasNvidiaProprietaryDriver, wslgLaunchArgs } from '../../../electron/wslg-launch.ts'
+import { hasVendorqProprietaryDriver, wslgLaunchArgs } from '../../../electron/wslg-launch.ts'
 
 import { CDP, requireDriver, sleep } from './cdp.mjs'
 import { seedConfigFrom } from './seed-home.mjs'
@@ -147,7 +147,7 @@ function selectLaunchArgs(args, env) {
     // An unseeded home may not yet have a config.
   }
 
-  return wslgLaunchArgs(args, env, process.platform, electronFlags, hasNvidiaProprietaryDriver()) ?? args
+  return wslgLaunchArgs(args, env, process.platform, electronFlags, hasVendorqProprietaryDriver()) ?? args
 }
 
 // Retries EBUSY/EPERM while a just-killed process still holds the home's files.

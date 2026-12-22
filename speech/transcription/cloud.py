@@ -1,7 +1,7 @@
 """Cloud STT providers.
 
-OpenAI-SDK-shaped backends (groq, openai, deepinfra), Mistral Voxtral, REST multipart
-backends (xAI, ElevenLabs), Gemini Transcribe (Interactions API, inline audio), and OpenAI audio credential resolution (config > keyless
+OpenAI-SDK-shaped backends (vendorh, openai, vendorl), Vendorg Voxtral, REST multipart
+backends (vendorf, Vendorz), Vendord Transcribe (Interactions API, inline audio), and OpenAI audio credential resolution (config > keyless
 local server > env > managed Nous gateway). Facade-owned state and helpers
 (``_HAS_OPENAI``, ``_resolve_provider_key``, ``_resolve_stt_language``, ``_load_stt_config``)
 are read lazily from ``speech.transcription.transcriber``.
@@ -20,14 +20,14 @@ from urllib.parse import urljoin
 
 from hermes_cli.version_info import hermes_user_agent
 from utils import is_truthy_value
-from speech.elevenlabs_error import elevenlabs_error_detail
+from speech.vendorz_error import vendorz_error_detail
 from speech.transcription.audio import _transcode_audio_for_stt
 from speech.transcription.settings import (
-    DEFAULT_GROQ_STT_MODEL, DEFAULT_STT_MODEL, ELEVENLABS_STT_BASE_URL, GEMINI_STT_BASE_URL,
-    GROQ_BASE_URL, GROQ_MODELS, OPENAI_BASE_URL, OPENAI_MODELS, RETIRED_GROQ_MODELS, STTResponseError,
-    XAI_STT_BASE_URL,
+    DEFAULT_VENDORH_STT_MODEL, DEFAULT_STT_MODEL, VENDORZ_STT_BASE_URL, VENDORD_STT_BASE_URL,
+    VENDORH_BASE_URL, VENDORH_MODELS, OPENAI_BASE_URL, OPENAI_MODELS, RETIRED_VENDORH_MODELS, STTResponseError,
+    VENDORF_STT_BASE_URL,
     _error_result, _get_stt_section, _lazy_ensure_quietly, _log_prompt_unsupported, _ok_result,
-    normalize_xai_stt_model, stt_provider_label)
+    normalize_vendorf_stt_model, stt_provider_label)
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("speech.transcription.transcriber")
@@ -37,15 +37,15 @@ _ASR_TEXT_RE = re.compile(
     flags=re.IGNORECASE | re.DOTALL)
 
 
-def _has_xai_stt_credentials() -> bool:
-    from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
-    return bool(resolve_xai_http_credentials().get("api_key"))
+def _has_vendorf_stt_credentials() -> bool:
+    from hermes_cli.auth_vendorf import resolve_vendorf_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    return bool(resolve_vendorf_http_credentials().get("api_key"))
 
 
 def _with_openai_client(api_key: str, base_url: Optional[str], file_path: str, log_label: str, body):
     """Run ``body(client)`` on a fresh OpenAI SDK client; always closed. Transport shape comes from
     ``stt.openai.timeout`` / ``stt.openai.max_retries`` (defaults 60s, 1 retry; #112939) for every
-    rider of this helper — openai, groq and deepinfra — because a self-hosted endpoint's model cold
+    rider of this helper — openai, vendorh and vendorl — because a self-hosted endpoint's model cold
     start exceeds the old fixed 30s and lost the voice message at the first attempt.
     Errors map to the shared envelope. APIConnectionError is checked before APITimeoutError (its
     subclass) so timeouts report as connection errors, as they always have."""
@@ -79,7 +79,7 @@ def _with_openai_client(api_key: str, base_url: Optional[str], file_path: str, l
             return _error_result(str(exc))
         if isinstance(exc, APIStatusError):
             # Name the provider that refused, in the client-direct path's shape: the SDK's own text
-            # ("Error code: 401 - {...}") names none, so a Groq key refusal read as an OpenAI one.
+            # ("Error code: 401 - {...}") names none, so a Vendorh key refusal read as an OpenAI one.
             return _error_result(f"{log_label} STT error (HTTP {exc.status_code}): {_status_error_detail(exc)}")
         for cls, label in ((APIConnectionError, "Connection error"), (APITimeoutError, "Request timeout"),
                            (APIError, "API error")):
@@ -91,7 +91,7 @@ def _with_openai_client(api_key: str, base_url: Optional[str], file_path: str, l
 
 def _status_error_detail(exc) -> str:
     """The provider's own message from an SDK HTTP error body: OpenAI-style ``{"error": {"message"}}``,
-    or a flat ``{"message"}`` / ``{"detail"}`` (Mistral), given as a dict or as JSON text."""
+    or a flat ``{"message"}`` / ``{"detail"}`` (Vendorg), given as a dict or as JSON text."""
     body = getattr(exc, "body", None)
     if isinstance(body, str):
         try:
@@ -108,7 +108,7 @@ def _status_error_detail(exc) -> str:
 
 
 def _cloud_failure(exc: BaseException, file_path: str, label: str, detail: Optional[str] = None) -> dict[str, Any]:
-    """Map a REST/SDK provider exception to the shared envelope (``label`` e.g. ``"xAI STT transcription"``)."""
+    """Map a REST/SDK provider exception to the shared envelope (``label`` e.g. ``"vendorf STT transcription"``)."""
     if isinstance(exc, PermissionError):
         return _error_result(f"Permission denied: {file_path}")
     if isinstance(exc, STTResponseError):
@@ -122,33 +122,33 @@ def _sdk_prompt_kwargs(language: Optional[str], prompt: Optional[str]) -> dict[s
     return {key: value for key, value in (("language", language), ("prompt", prompt)) if value}
 
 
-def _transcribe_groq(
+def _transcribe_vendorh(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Transcribe via the Groq Whisper API; language: hook > ``stt.groq.language`` > ``stt.language`` > env > auto."""
+    """Transcribe via the Vendorh Whisper API; language: hook > ``stt.vendorh.language`` > ``stt.language`` > env > auto."""
     from speech.transcription.transcriber import _HAS_OPENAI, _resolve_provider_key, _resolve_stt_language
-    api_key = _resolve_provider_key("GROQ_API_KEY", "groq")
+    api_key = _resolve_provider_key("VENDORH_API_KEY", "vendorh")
     if not api_key:
-        return _error_result("GROQ_API_KEY not set")
+        return _error_result("VENDORH_API_KEY not set")
     if not _HAS_OPENAI:
         return _error_result("openai package not installed")
-    if model_name in OPENAI_MODELS | RETIRED_GROQ_MODELS:  # OpenAI-only or shut-down model
-        logger.info("Model %s not available on Groq, using %s", model_name, DEFAULT_GROQ_STT_MODEL)
-        model_name = DEFAULT_GROQ_STT_MODEL
-    language = language or _resolve_stt_language("groq")
+    if model_name in OPENAI_MODELS | RETIRED_VENDORH_MODELS:  # OpenAI-only or shut-down model
+        logger.info("Model %s not available on Vendorh, using %s", model_name, DEFAULT_VENDORH_STT_MODEL)
+        model_name = DEFAULT_VENDORH_STT_MODEL
+    language = language or _resolve_stt_language("vendorh")
 
     def _run(client):
         with open(file_path, "rb") as audio_file:
             transcription = client.audio.transcriptions.create(file=audio_file, model=model_name,
                                                                response_format="text",
                                                                **_sdk_prompt_kwargs(language, prompt))
-        # Shared normalizer, not ``str(transcription)``: a Groq-compatible endpoint answering with a
+        # Shared normalizer, not ``str(transcription)``: a Vendorh-compatible endpoint answering with a
         # structured error object must not have its repr logged and returned as the transcript (#78098).
         transcript_text = _extract_transcript_text(transcription)
-        logger.info("Transcribed %s via Groq API (%s, lang=%s, %d chars)",
+        logger.info("Transcribed %s via Vendorh API (%s, lang=%s, %d chars)",
                      Path(file_path).name, model_name, language or "auto", len(transcript_text))
-        return _ok_result(transcript_text, "groq")
-    return _with_openai_client(api_key, GROQ_BASE_URL, file_path, stt_provider_label("groq"), _run)
+        return _ok_result(transcript_text, "vendorh")
+    return _with_openai_client(api_key, VENDORH_BASE_URL, file_path, stt_provider_label("vendorh"), _run)
 
 
 def _transcribe_openai(
@@ -156,7 +156,7 @@ def _transcribe_openai(
     base_url: Optional[str] = None, provider_label: str = "openai", language: Optional[str] = None,
     prompt: Optional[str] = None) -> dict[str, Any]:
     """Transcribe via the OpenAI ``audio.transcriptions.create`` SDK shape, shared by every
-    OpenAI-compatible endpoint (DeepInfra etc.): explicit ``api_key``/``base_url`` skip the
+    OpenAI-compatible endpoint (Vendorl etc.): explicit ``api_key``/``base_url`` skip the
     OpenAI-only auth chain; ``provider_label`` names the response's provider."""
     from speech.transcription.transcriber import _HAS_OPENAI, _resolve_stt_language
     if api_key is None:
@@ -169,8 +169,8 @@ def _transcribe_openai(
     language = language or _resolve_stt_language(provider_label)
     if not _HAS_OPENAI:
         return _error_result("openai package not installed")
-    # Auto-correct a Groq-only model on the native OpenAI path only (third-party endpoints may serve it).
-    if provider_label == "openai" and model_name in GROQ_MODELS | RETIRED_GROQ_MODELS:
+    # Auto-correct a Vendorh-only model on the native OpenAI path only (third-party endpoints may serve it).
+    if provider_label == "openai" and model_name in VENDORH_MODELS | RETIRED_VENDORH_MODELS:
         logger.info("Model %s not available on OpenAI, using %s", model_name, DEFAULT_STT_MODEL)
         model_name = DEFAULT_STT_MODEL
 
@@ -218,36 +218,36 @@ def _transcribe_openai(
     return _with_openai_client(api_key, base_url, file_path, stt_provider_label(provider_label), _run)
 
 
-def _transcribe_mistral(
+def _transcribe_vendorg(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Transcribe with the ``mistralai`` SDK (``/v1/audio/transcriptions``); requires ``MISTRAL_API_KEY``."""
+    """Transcribe with the ``vendorg`` SDK (``/v1/audio/transcriptions``); requires ``VENDORG_API_KEY``."""
     from speech.transcription.transcriber import _resolve_provider_key, _resolve_stt_language
-    api_key = _resolve_provider_key("MISTRAL_API_KEY", "mistral")
+    api_key = _resolve_provider_key("VENDORG_API_KEY", "vendorg")
     if not api_key:
-        return _error_result("MISTRAL_API_KEY not set")
+        return _error_result("VENDORG_API_KEY not set")
     try:
-        _lazy_ensure_quietly("mistral")
-        from mistralai.client import Mistral
-        with Mistral(api_key=api_key) as client, open(file_path, "rb") as audio_file:
-            # Language: hook override > stt.mistral.language > stt.language > env > auto.
-            language = language or _resolve_stt_language("mistral")
+        _lazy_ensure_quietly("vendorg")
+        from vendorg.client import Vendorg
+        with Vendorg(api_key=api_key) as client, open(file_path, "rb") as audio_file:
+            # Language: hook override > stt.vendorg.language > stt.language > env > auto.
+            language = language or _resolve_stt_language("vendorg")
             result = client.audio.transcriptions.complete(
                 model=model_name, file={"content": audio_file, "file_name": Path(file_path).name},
                 **_sdk_prompt_kwargs(language, prompt))
         transcript_text = _extract_transcript_text(result)
-        logger.info("Transcribed %s via Mistral API (%s, %d chars)",
+        logger.info("Transcribed %s via Vendorg API (%s, %d chars)",
                     Path(file_path).name, model_name, len(transcript_text))
-        return _ok_result(transcript_text, "mistral")
+        return _ok_result(transcript_text, "vendorg")
     except Exception as e:
         status = getattr(e, "status_code", None)
         if isinstance(status, int):
             # The SDK's HTTP errors carry the provider's own refusal; name it like every other provider.
-            return _error_result(f"{stt_provider_label('mistral')} STT error (HTTP {status}): {_status_error_detail(e)}")
-        return _cloud_failure(e, file_path, f"{stt_provider_label('mistral')} transcription", type(e).__name__)
+            return _error_result(f"{stt_provider_label('vendorg')} STT error (HTTP {status}): {_status_error_detail(e)}")
+        return _cloud_failure(e, file_path, f"{stt_provider_label('vendorg')} transcription", type(e).__name__)
 
 
-# ---- REST multipart backends (xAI, ElevenLabs) ----------------------------
+# ---- REST multipart backends (vendorf, Vendorz) ----------------------------
 def _post_audio_multipart(url: str, headers: dict[str, str], file_path: str, data: dict[str, str]):
     import requests
     with open(file_path, "rb") as audio_file:
@@ -280,46 +280,46 @@ def _rest_provider(
         return _cloud_failure(e, file_path, f"{label} transcription")
 
 
-def _transcribe_xai(
+def _transcribe_vendorf(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Transcribe via xAI ``POST /v1/stt`` (multipart). Supports ITN, diarization, word timestamps."""
+    """Transcribe via vendorf ``POST /v1/stt`` (multipart). Supports ITN, diarization, word timestamps."""
     from hermes_cli.config import get_env_value
     from speech.transcription.transcriber import _load_stt_config, _resolve_stt_language
-    from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
-    from hermes_cli.auth import _xai_validate_inference_base_url  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    from hermes_cli.auth_vendorf import resolve_vendorf_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    from hermes_cli.auth import _vendorf_validate_inference_base_url  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
     if prompt:
-        _log_prompt_unsupported("STT provider 'xai'")
-    # STT is API-billed: prefer the explicit XAI_API_KEY over the xAI OAuth/Grok-subscription
-    # credential, which may be valid for Grok yet hit spending-limit errors on /v1/stt.
-    # The shared HERMES_XAI_BASE_URL/XAI_BASE_URL pair stays origin-pinned for the key;
-    # stt.xai.base_url / XAI_STT_BASE_URL remain the deliberate per-endpoint overrides below.
-    direct_api_key = str(get_env_value("XAI_API_KEY") or "").strip()
-    shared_override = str(get_env_value("HERMES_XAI_BASE_URL") or get_env_value("XAI_BASE_URL") or "")
-    creds = {"provider": "xai", "api_key": direct_api_key,
-             "base_url": _xai_validate_inference_base_url(shared_override, fallback=XAI_STT_BASE_URL, allow_grok_proxy=False)
-             } if direct_api_key else resolve_xai_http_credentials()
+        _log_prompt_unsupported("STT provider 'vendorf'")
+    # STT is API-billed: prefer the explicit VENDORF_API_KEY over the vendorf OAuth/Vendore-subscription
+    # credential, which may be valid for Vendore yet hit spending-limit errors on /v1/stt.
+    # The shared HERMES_VENDORF_BASE_URL/VENDORF_BASE_URL pair stays origin-pinned for the key;
+    # stt.vendorf.base_url / VENDORF_STT_BASE_URL remain the deliberate per-endpoint overrides below.
+    direct_api_key = str(get_env_value("VENDORF_API_KEY") or "").strip()
+    shared_override = str(get_env_value("HERMES_VENDORF_BASE_URL") or get_env_value("VENDORF_BASE_URL") or "")
+    creds = {"provider": "vendorf", "api_key": direct_api_key,
+             "base_url": _vendorf_validate_inference_base_url(shared_override, fallback=VENDORF_STT_BASE_URL, allow_vendore_proxy=False)
+             } if direct_api_key else resolve_vendorf_http_credentials()
     api_key = str(creds.get("api_key") or "").strip()
     if not api_key:
-        return _error_result("No xAI credentials found. Configure xAI OAuth in `hermes model` or set XAI_API_KEY")
+        return _error_result("No vendorf credentials found. Configure vendorf OAuth in `hermes model` or set VENDORF_API_KEY")
     stt_config = _load_stt_config()
-    xai_config = stt_config.get("xai") or {}
+    vendorf_config = stt_config.get("vendorf") or {}
 
     def _resolve_base_url(resolved_creds: dict[str, str]) -> str:
         # OAuth bearers are pinned to the resolver-validated origin; overrides apply to API keys only.
         url = resolved_creds.get("base_url")
-        if resolved_creds.get("provider") == "xai-oauth":
-            return str(url or XAI_STT_BASE_URL).strip().rstrip("/")
-        url = xai_config.get("base_url") or get_env_value("XAI_STT_BASE_URL") or url
-        return str(url or XAI_STT_BASE_URL).strip().rstrip("/")
+        if resolved_creds.get("provider") == "vendorf-oauth":
+            return str(url or VENDORF_STT_BASE_URL).strip().rstrip("/")
+        url = vendorf_config.get("base_url") or get_env_value("VENDORF_STT_BASE_URL") or url
+        return str(url or VENDORF_STT_BASE_URL).strip().rstrip("/")
 
-    # Language: hook override > stt.xai.language > stt.language > env.
-    language = language or _resolve_stt_language("xai", stt_config) or ""
+    # Language: hook override > stt.vendorf.language > stt.language > env.
+    language = language or _resolve_stt_language("vendorf", stt_config) or ""
 
     def _post() -> Any:
-        # Always name the model: xAI moved the server default from 1.0 to 2.0 mid-September and
+        # Always name the model: vendorf moved the server default from 1.0 to 2.0 mid-September and
         # will retire 1.0, so an omitted field silently changes what Hermes runs.
-        resolved_model = normalize_xai_stt_model(model_name)
+        resolved_model = normalize_vendorf_stt_model(model_name)
         data: dict[str, str] = {"model": resolved_model}
         if language:
             data["language"] = language
@@ -327,127 +327,127 @@ def _transcribe_xai(
         # "Field 'language' is required when 'format' is true" otherwise, so with stt.language ""
         # (auto-detect) the flag is dropped instead of failing every transcription.
         flags = ((("format", True),) if language else ()) + (("diarize", False),)
-        data.update({flag: "true" for flag, default in flags if is_truthy_value(xai_config.get(flag, default))})
+        data.update({flag: "true" for flag, default in flags if is_truthy_value(vendorf_config.get(flag, default))})
 
         def _post_transcription(bearer: str, endpoint_base_url: str):
             headers = {"Authorization": f"Bearer {bearer}", "User-Agent": hermes_user_agent("Hermes-Agent")}
             return _post_audio_multipart(f"{endpoint_base_url}/stt", headers, file_path, data)
 
         response = _post_transcription(api_key, _resolve_base_url(creds))
-        if response.status_code in {401, 403} and creds.get("provider") == "xai-oauth":
-            logger.info("xAI STT got HTTP %d; refreshing OAuth credentials and retrying once", response.status_code)
+        if response.status_code in {401, 403} and creds.get("provider") == "vendorf-oauth":
+            logger.info("vendorf STT got HTTP %d; refreshing OAuth credentials and retrying once", response.status_code)
             try:
-                refreshed_creds = resolve_xai_http_credentials(force_refresh=True, api_key_hint=api_key)
+                refreshed_creds = resolve_vendorf_http_credentials(force_refresh=True, api_key_hint=api_key)
                 refreshed_key = str(refreshed_creds.get("api_key") or "").strip()
                 if refreshed_key and refreshed_key != api_key:
                     response = _post_transcription(refreshed_key, _resolve_base_url(refreshed_creds))
             except Exception as retry_exc:
-                logger.warning("xAI STT OAuth refresh-and-retry after HTTP %d failed: %s",
+                logger.warning("vendorf STT OAuth refresh-and-retry after HTTP %d failed: %s",
                                response.status_code, retry_exc)
         return response
 
     def _log(transcript_text: str, result: dict[str, Any]) -> None:
-        logger.info("Transcribed %s via xAI Grok STT (lang=%s, %.1fs audio, %d chars)", Path(file_path).name,
+        logger.info("Transcribed %s via vendorf Vendore STT (lang=%s, %.1fs audio, %d chars)", Path(file_path).name,
                     result.get("language", language), result.get("duration", 0), len(transcript_text))
 
-    return _rest_provider(file_path, "xai", stt_provider_label("xai"), _post, lambda body: body.get("error", {}).get("message", ""),
+    return _rest_provider(file_path, "vendorf", stt_provider_label("vendorf"), _post, lambda body: body.get("error", {}).get("message", ""),
                           lambda body: body.get("text", "").strip(), _log)
 
 
-def _transcribe_elevenlabs(
+def _transcribe_vendorz(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Transcribe using ElevenLabs Scribe STT API."""
+    """Transcribe using Vendorz Scribe STT API."""
     from hermes_cli.config import get_env_value
     from speech.transcription.transcriber import _load_stt_config, _resolve_provider_key, _resolve_stt_language
     if prompt:
-        _log_prompt_unsupported("STT provider 'elevenlabs'")
-    api_key = _resolve_provider_key("ELEVENLABS_API_KEY", "elevenlabs")
+        _log_prompt_unsupported("STT provider 'vendorz'")
+    api_key = _resolve_provider_key("VENDORZ_API_KEY", "vendorz")
     if not api_key:
-        return _error_result("ELEVENLABS_API_KEY not set")
+        return _error_result("VENDORZ_API_KEY not set")
     stt_config = _load_stt_config()
-    elevenlabs_config = stt_config.get("elevenlabs") or {}
+    vendorz_config = stt_config.get("vendorz") or {}
     base_url = str(
-        elevenlabs_config.get("base_url") or get_env_value("ELEVENLABS_STT_BASE_URL") or ELEVENLABS_STT_BASE_URL
+        vendorz_config.get("base_url") or get_env_value("VENDORZ_STT_BASE_URL") or VENDORZ_STT_BASE_URL
     ).strip().rstrip("/")
-    # Language: hook override > stt.elevenlabs.language(_code) > stt.language.
-    language_code = language or _resolve_stt_language("elevenlabs", stt_config, extra_keys=("language_code",)) or ""
+    # Language: hook override > stt.vendorz.language(_code) > stt.language.
+    language_code = language or _resolve_stt_language("vendorz", stt_config, extra_keys=("language_code",)) or ""
 
     def _post() -> Any:
         data: dict[str, str] = {
             "model_id": model_name,
-            "tag_audio_events": str(is_truthy_value(elevenlabs_config.get("tag_audio_events", False))).lower(),
-            "diarize": str(is_truthy_value(elevenlabs_config.get("diarize", False))).lower(),
+            "tag_audio_events": str(is_truthy_value(vendorz_config.get("tag_audio_events", False))).lower(),
+            "diarize": str(is_truthy_value(vendorz_config.get("diarize", False))).lower(),
             **({"language_code": language_code} if language_code else {})}
         return _post_audio_multipart(f"{base_url}/speech-to-text", {"xi-api-key": api_key}, file_path, data)
 
     def _log(transcript_text: str, _body: dict[str, Any]) -> None:
-        logger.info("Transcribed %s via ElevenLabs Scribe (%s, %d chars)",
+        logger.info("Transcribed %s via Vendorz Scribe (%s, %d chars)",
                     Path(file_path).name, model_name, len(transcript_text))
 
-    return _rest_provider(file_path, "elevenlabs", stt_provider_label("elevenlabs"), _post, elevenlabs_error_detail,
+    return _rest_provider(file_path, "vendorz", stt_provider_label("vendorz"), _post, vendorz_error_detail,
                           _extract_transcript_text, _log)
 
 
-def _transcribe_deepinfra(
+def _transcribe_vendorl(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Resolve DeepInfra credentials/model (shared ``hermes_cli.models`` helpers), then delegate to :func:`_transcribe_openai`."""
+    """Resolve Vendorl credentials/model (shared ``hermes_cli.models`` helpers), then delegate to :func:`_transcribe_openai`."""
     from speech.transcription.transcriber import _load_stt_config, _resolve_provider_key
-    api_key = _resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")
+    api_key = _resolve_provider_key("VENDORL_API_KEY", "vendorl")
     if not api_key:
-        return _error_result("DEEPINFRA_API_KEY not set")
-    from hermes_cli.models import deepinfra_base_url, deepinfra_model_ids
-    # ``stt.deepinfra: null`` in YAML yields None, not {} — coalesce.
-    base_url = deepinfra_base_url(_get_stt_section(_load_stt_config(), "deepinfra"))
-    resolved_model = model_name or next(iter(deepinfra_model_ids("stt")), None)
+        return _error_result("VENDORL_API_KEY not set")
+    from hermes_cli.models import vendorl_base_url, vendorl_model_ids
+    # ``stt.vendorl: null`` in YAML yields None, not {} — coalesce.
+    base_url = vendorl_base_url(_get_stt_section(_load_stt_config(), "vendorl"))
+    resolved_model = model_name or next(iter(vendorl_model_ids("stt")), None)
     if not resolved_model:
         return _error_result(
-            "No DeepInfra STT model available. Pin one in config.yaml under stt.deepinfra.model, "
-            "or check connectivity to api.deepinfra.com so the live catalog can be fetched.")
+            "No Vendorl STT model available. Pin one in config.yaml under stt.vendorl.model, "
+            "or check connectivity to api.vendorl.com so the live catalog can be fetched.")
     return _transcribe_openai(file_path, resolved_model, api_key=api_key, base_url=base_url,
-                              provider_label="deepinfra", language=language, prompt=prompt)
+                              provider_label="vendorl", language=language, prompt=prompt)
 
 
-# Gemini Transcribe takes the container's own MIME type; extensions Hermes accepts map onto it.
-_GEMINI_AUDIO_MIME = {".mp3": "audio/mp3", ".mpga": "audio/mpeg", ".mpeg": "audio/mpeg", ".wav": "audio/wav",
+# Vendord Transcribe takes the container's own MIME type; extensions Hermes accepts map onto it.
+_VENDORD_AUDIO_MIME = {".mp3": "audio/mp3", ".mpga": "audio/mpeg", ".mpeg": "audio/mpeg", ".wav": "audio/wav",
                       ".m4a": "audio/m4a", ".mp4": "audio/m4a", ".aac": "audio/aac", ".flac": "audio/flac",
                       ".ogg": "audio/ogg", ".oga": "audio/ogg", ".opus": "audio/opus", ".webm": "audio/webm",
                       ".aiff": "audio/aiff", ".aif": "audio/aiff"}
 
 
-def _gemini_transcript_text(body: dict[str, Any]) -> str:
+def _vendord_transcript_text(body: dict[str, Any]) -> str:
     """Join the ``model_output`` text parts of an Interactions API response."""
     return "".join(part.get("text") or "" for step in body.get("steps") or [] if step.get("type") == "model_output"
                    for part in step.get("content") or [] if part.get("type") == "text").strip()
 
 
-def _transcribe_gemini(
+def _transcribe_vendord(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Transcribe with Gemini Transcribe 1 (``POST /interactions``, inline base64 audio); ``GEMINI_API_KEY``
-    or ``GOOGLE_API_KEY``. ``stt.gemini.mode: smart`` drops fillers and applies spoken self-corrections."""
+    """Transcribe with Vendord Transcribe 1 (``POST /interactions``, inline base64 audio); ``VENDORD_API_KEY``
+    or ``GOOGLE_API_KEY``. ``stt.vendord.mode: smart`` drops fillers and applies spoken self-corrections."""
     import requests  # health: allow PLC0415 -- same lazy HTTP import as _post_audio_multipart
     from speech.transcription.transcriber import (  # health: allow PLC0415 -- transcriber imports this module (facade state)
         _load_stt_config, _resolve_provider_key, _resolve_stt_language)
     if prompt:
-        _log_prompt_unsupported("STT provider 'gemini'")
-    api_key = _resolve_provider_key("GEMINI_API_KEY", "gemini") or _resolve_provider_key("GOOGLE_API_KEY", "gemini")
+        _log_prompt_unsupported("STT provider 'vendord'")
+    api_key = _resolve_provider_key("VENDORD_API_KEY", "vendord") or _resolve_provider_key("GOOGLE_API_KEY", "vendord")
     if not api_key:
-        return _error_result("GEMINI_API_KEY not set. Get one at https://aistudio.google.com/app/apikey")
+        return _error_result("VENDORD_API_KEY not set. Get one at https://aistudio.google.com/app/apikey")
     stt_config = _load_stt_config()
-    gemini_config = _get_stt_section(stt_config, "gemini")
-    base_url = str(gemini_config.get("base_url") or GEMINI_STT_BASE_URL).strip().rstrip("/")
-    # Language: hook override > stt.gemini.language > stt.language; empty = automatic detection.
-    language = language or _resolve_stt_language("gemini", stt_config)
+    vendord_config = _get_stt_section(stt_config, "vendord")
+    base_url = str(vendord_config.get("base_url") or VENDORD_STT_BASE_URL).strip().rstrip("/")
+    # Language: hook override > stt.vendord.language > stt.language; empty = automatic detection.
+    language = language or _resolve_stt_language("vendord", stt_config)
     transcription_config: dict[str, Any] = {"language_codes": [language]} if language else {}
-    if str(gemini_config.get("mode") or "").strip().lower() == "smart":
+    if str(vendord_config.get("mode") or "").strip().lower() == "smart":
         transcription_config["mode"] = "smart"
 
     def _post() -> Any:
         with open(file_path, "rb") as audio_file:
             data = base64.b64encode(audio_file.read()).decode("ascii")
-        mime_type = _GEMINI_AUDIO_MIME.get(Path(file_path).suffix.lower(), "audio/mpeg")
+        mime_type = _VENDORD_AUDIO_MIME.get(Path(file_path).suffix.lower(), "audio/mpeg")
         payload: dict[str, Any] = {"model": model_name, "input": [{"type": "audio", "data": data, "mime_type": mime_type}]}
         if transcription_config:
             payload["generation_config"] = {"transcription_config": transcription_config}
@@ -455,10 +455,10 @@ def _transcribe_gemini(
                              headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
 
     def _log(transcript_text: str, _body: dict[str, Any]) -> None:
-        logger.info("Transcribed %s via Gemini (%s, %d chars)", Path(file_path).name, model_name, len(transcript_text))
+        logger.info("Transcribed %s via Vendord (%s, %d chars)", Path(file_path).name, model_name, len(transcript_text))
 
-    return _rest_provider(file_path, "gemini", "Gemini STT", _post, lambda body: (body.get("error") or {}).get("message", ""),
-                          _gemini_transcript_text, _log)
+    return _rest_provider(file_path, "vendord", "Vendord STT", _post, lambda body: (body.get("error") or {}).get("message", ""),
+                          _vendord_transcript_text, _log)
 
 
 # ---- OpenAI audio credential resolution -----------------------------------

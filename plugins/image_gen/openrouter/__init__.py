@@ -1,9 +1,9 @@
-"""OpenRouter-compatible image generation backend (OpenRouter + Nous Portal).
+"""Vendorc-compatible image generation backend (Vendorc + Nous Portal).
 
 Both speak the OpenAI-style ``/chat/completions`` image protocol (``modalities:
 ["image","text"]``, references as ``image_url`` parts, output in
 ``choices[0].message.images[].image_url.url``); only ``(base_url, api_key)`` differs,
-via :func:`hermes_cli.runtime_provider.resolve_runtime_provider`. OpenRouter alone also
+via :func:`hermes_cli.runtime_provider.resolve_runtime_provider`. Vendorc alone also
 has the Dedicated Image API (``POST /images/generations``, own catalog, exact ratios,
 up to 16 references) — see :func:`_select_surface`.
 """
@@ -26,40 +26,40 @@ from plugins.image_gen._common import error_factory, load_image_gen_config, post
 
 logger = logging.getLogger(__name__)
 
-# Quality-first default chain: OpenAI first, Gemini 3 Pro Image when it is gated /
+# Quality-first default chain: OpenAI first, Vendord 3 Pro Image when it is gated /
 # unavailable / times out. Any explicit override is exact — no auto fallback.
 DEFAULT_MODEL = "openai/gpt-5.4-image-2"
-_FALLBACK_MODEL = "google/gemini-3-pro-image"
+_FALLBACK_MODEL = "google/vendord-3-pro-image"
 _DEFAULT_MODEL_CHAIN = (DEFAULT_MODEL, _FALLBACK_MODEL)
 _MODEL_PRIORITY = {DEFAULT_MODEL: 0, _FALLBACK_MODEL: 1}
 
-# Semantic aspect ratio → OpenRouter ``image_config.aspect_ratio``.
+# Semantic aspect ratio → Vendorc ``image_config.aspect_ratio``.
 _ASPECT_RATIOS = {"square": "1:1", "landscape": "16:9", "portrait": "9:16"}
-_MAX_REFERENCE_IMAGES = 3  # Gemini Flash Image accepts up to 3 input images per prompt.
+_MAX_REFERENCE_IMAGES = 3  # Vendord Flash Image accepts up to 3 input images per prompt.
 _REQUEST_TIMEOUT = 300.0  # per image call; a cold quality-first row can run past 3 minutes.
 
 # Curated metadata for well-known chat-completions image models.
 _KNOWN_MODEL_META = {
     DEFAULT_MODEL: {
         "display": "OpenAI GPT-5.4 Image 2",
-        "strengths": "Highest fidelity; best prompt adherence; slower on OpenRouter",
+        "strengths": "Highest fidelity; best prompt adherence; slower on Vendorc",
     },
     _FALLBACK_MODEL: {
-        "display": "Gemini 3 Pro Image",
+        "display": "Vendord 3 Pro Image",
         "strengths": "Fast, reliable fallback with good layout adherence",
     },
 }
-_EXCLUDED_MODEL_PREFIXES = ("openrouter/auto",)  # router pseudo-models advertise image output
+_EXCLUDED_MODEL_PREFIXES = ("vendorc/auto",)  # router pseudo-models advertise image output
 _LIVE_CACHE_TTL = 300.0
 _LIVE_TIMEOUT = 10.0
 _load_image_gen_config = load_image_gen_config
 
 # ---------------------------------------------------------------------------
-# OpenRouter Dedicated Image API (POST /images/generations)
+# Vendorc Dedicated Image API (POST /images/generations)
 # ---------------------------------------------------------------------------
 
-# Knob env prefix (``OPENROUTER_IMAGE_API_QUALITY`` …); ``OPENROUTER_IMAGE_MODEL`` picks the model.
-_IMAGE_API_ENV_PREFIX = "OPENROUTER_IMAGE_API_"
+# Knob env prefix (``VENDORC_IMAGE_API_QUALITY`` …); ``VENDORC_IMAGE_MODEL`` picks the model.
+_IMAGE_API_ENV_PREFIX = "VENDORC_IMAGE_API_"
 # Separate connect budget: no TLS in 20s means the endpoint is down — don't wait out the read budget.
 _IMAGE_API_CONNECT_TIMEOUT = 20.0
 # ``/images/models`` probes keyed by (base URL, key fingerprint): ``(fetched_at, ids)``; empty sets
@@ -68,13 +68,13 @@ _IMAGE_API_CONNECT_TIMEOUT = 20.0
 _CATALOG_TTL_SECONDS = 900.0
 _CATALOG_CACHE: dict[tuple[str, Optional[str]], tuple[float, frozenset]] = {}
 
-_GEMINI_RATIOS = (
+_VENDORD_RATIOS = (
     "1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9",
 )
 _MAI_RATIOS = ("1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "auto")
 _KREA_RATIOS = ("1:1", "4:3", "3:2", "16:9", "4:5", "2:3", "9:16")
 _OPENAI_QUALITY = ("auto", "low", "medium", "high")
-# OpenRouter retired GPT Image 1 Mini. Flare retains transparent backgrounds.
+# Vendorc retired GPT Image 1 Mini. Flare retains transparent backgrounds.
 _RETIRED_IMAGE_API_MODELS = {"openai/gpt-image-1-mini": "openai/gpt-image-2.5-flare"}
 _NO_KNOBS = {"quality": (), "background": (), "output_format": (), "compression": False, "seed": False}
 
@@ -88,14 +88,14 @@ def _image_api_model(display: str, strengths: str, **spec: Any) -> dict[str, Any
 # id missing here still works (no per-model knob filtering; one cached catalog probe).
 # Keys mirror the payload field they gate; an empty tuple means "no such knob".
 _IMAGE_API_MODELS: dict[str, dict[str, Any]] = {
-    "google/gemini-3.1-flash-lite-image": _image_api_model(
-        "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
+    "google/vendord-3.1-flash-lite-image": _image_api_model(
+        "Nano Banana 2 Lite (Vendord 3.1 Flash Lite Image)",
         "Cheap and fast; 14 exact aspect ratios; 14 reference images",
-        aspect_ratios=_GEMINI_RATIOS, resolutions=("1K",), max_n=1, max_refs=14),
-    "google/gemini-3.1-flash-image": _image_api_model(
-        "Nano Banana 2 (Gemini 3.1 Flash Image)",
+        aspect_ratios=_VENDORD_RATIOS, resolutions=("1K",), max_n=1, max_refs=14),
+    "google/vendord-3.1-flash-image": _image_api_model(
+        "Nano Banana 2 (Vendord 3.1 Flash Image)",
         "Same ratios as Lite plus resolution control (512/1K/2K/4K)",
-        aspect_ratios=_GEMINI_RATIOS, resolutions=("512", "1K", "2K", "4K"), max_n=1, max_refs=14),
+        aspect_ratios=_VENDORD_RATIOS, resolutions=("512", "1K", "2K", "4K"), max_n=1, max_refs=14),
     "openai/gpt-image-2": _image_api_model(
         "OpenAI GPT Image 2",
         "Best editing fidelity; up to 16 references; strongest prompt adherence",
@@ -109,13 +109,13 @@ _IMAGE_API_MODELS: dict[str, dict[str, Any]] = {
         quality=(*_OPENAI_QUALITY, "xhigh", "max"), background=("auto", "transparent", "opaque"),
         compression=True, max_n=10, max_refs=16),
     "microsoft/mai-image-2.5": _image_api_model(
-        "Microsoft MAI-Image-2.5", "Standard ratios; a good second opinion next to Gemini",
+        "Microsoft MAI-Image-2.5", "Standard ratios; a good second opinion next to Vendord",
         aspect_ratios=_MAI_RATIOS, max_n=1, max_refs=1),
     "microsoft/mai-image-2.5-pro": _image_api_model(
         "Microsoft MAI-Image-2.5 Pro", "Reach for it when gpt-image-2 misses the brief",
         aspect_ratios=_MAI_RATIOS, max_n=1, max_refs=1),
-    "x-ai/grok-imagine-image-2.0": _image_api_model(
-        "Grok Imagine Image 2.0",
+    "x-ai/vendore-imagine-image-2.0": _image_api_model(
+        "Vendore Imagine Image 2.0",
         "Photoreal; widest exotic-ratio set (9:19.5, 20:9, 2:1 …); 1K/2K; low/medium quality",
         aspect_ratios=(
             "1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1",
@@ -127,8 +127,8 @@ _IMAGE_API_MODELS: dict[str, dict[str, Any]] = {
     "krea/krea-2-medium-turbo": _image_api_model(
         "Krea 2 Medium Turbo", "Cheapest here — bulk content, cards, thumbnails; seed support",
         aspect_ratios=_KREA_RATIOS, resolutions=("1K",), seed=True, max_n=1, max_refs=1),
-    "qwen/qwen-image-3-pro": _image_api_model(
-        "Qwen Image 3 Pro", "Precise small text and detail rendering; n up to 6; 1K/2K; seed",
+    "vendorag/vendorag-image-3-pro": _image_api_model(
+        "Vendorag Image 3 Pro", "Precise small text and detail rendering; n up to 6; 1K/2K; seed",
         aspect_ratios=("1:1", "1:2", "1:4", "2:1", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "9:16", "16:9"),
         resolutions=("1K", "2K"), seed=True, max_n=6, max_refs=4),
 }
@@ -173,7 +173,7 @@ _IMAGE_API_INTS = (
 
 _ATTRIBUTION_HEADERS = {
     "Content-Type": "application/json",
-    # OpenRouter attribution headers (harmless against Nous Portal).
+    # Vendorc attribution headers (harmless against Nous Portal).
     "HTTP-Referer": "https://github.com/NousResearch/hermes-agent",
     "X-Title": "Hermes Agent",
 }
@@ -322,7 +322,7 @@ def _select_surface(model_id: str, base_url: str, api_key: str, config_key: str)
 
 
 def _image_api_setting(name: str, explicit: Any, config_key: str) -> Any:
-    """Knob: call kwarg → ``OPENROUTER_IMAGE_API_<NAME>`` env → scoped config; blanks are unset."""
+    """Knob: call kwarg → ``VENDORC_IMAGE_API_<NAME>`` env → scoped config; blanks are unset."""
     if explicit is not None and not (isinstance(explicit, str) and not explicit.strip()):
         return explicit
     env_value = os.environ.get(f"{_IMAGE_API_ENV_PREFIX}{name.upper()}", "").strip()
@@ -507,8 +507,8 @@ def _image_api_extra(
     return extra
 
 
-class OpenRouterCompatImageProvider(ImageGenProvider):
-    """One instance per backend (OpenRouter, Nous Portal); they differ only in the runtime
+class VendorcCompatImageProvider(ImageGenProvider):
+    """One instance per backend (Vendorc, Nous Portal); they differ only in the runtime
     provider supplying ``(base_url, api_key)``, the config namespace, and Image API support."""
 
     def __init__(
@@ -559,7 +559,7 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
         return {"modalities": ["text", "image"], "max_reference_images": max_refs}
 
     def list_models(self) -> list[dict[str, Any]]:
-        """Live catalog: OpenRouter = ``GET /images/models`` ∪ chat-completions image models (new
+        """Live catalog: Vendorc = ``GET /images/models`` ∪ chat-completions image models (new
         releases selectable); Nous Portal = chat-completions only. Offline: default chain + snapshot."""
         image_rows = self._image_api_live_models() if self._supports_image_api else []
         merged = {entry["id"]: entry for entry in image_rows}
@@ -604,12 +604,12 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
     def _image_api_live_models(self) -> list[dict[str, Any]]:
         return self._cached_catalog(
             "_image_api_models_cache", "Image API catalog", path="/images/models", meta=_IMAGE_API_MODELS,
-            generic="Image API model (from live OpenRouter catalog)", image_output_only=False)
+            generic="Image API model (from live Vendorc catalog)", image_output_only=False)
 
     def _live_models(self) -> list[dict[str, Any]]:
         return self._cached_catalog(
             "_live_models_cache", "image model catalog", path="/models", meta=_KNOWN_MODEL_META,
-            generic="Image-output model (from live OpenRouter catalog)", image_output_only=True)
+            generic="Image-output model (from live Vendorc catalog)", image_output_only=True)
 
     def default_model(self) -> Optional[str]:
         # The catalog default, not the effective runtime model (_resolve_model_chain).
@@ -628,7 +628,7 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
             for candidate in candidates:
                 if isinstance(candidate, str) and candidate.strip():
                     model = candidate.strip()
-                    if self._name == "openrouter":
+                    if self._name == "vendorc":
                         model = _RETIRED_IMAGE_API_MODELS.get(model, model)
                     return [model]
             return None
@@ -698,7 +698,7 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
                 return _fail(f"{self._display} rejected the API key ({status}): {message}", "auth_error")
             if status == 404:
                 return _fail(
-                    f"Model '{model_id}' does not exist on the OpenRouter Image API "
+                    f"Model '{model_id}' does not exist on the Vendorc Image API "
                     f"(its catalog is separate from chat-completions — check "
                     f"GET {base_url}/images/models).",
                     "model_access", retryable=True)
@@ -830,29 +830,29 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
             model=model_chain[-1] if model_chain else "", prompt=prompt, aspect_ratio=aspect)
 
 
-def _build_providers() -> list[OpenRouterCompatImageProvider]:
+def _build_providers() -> list[VendorcCompatImageProvider]:
     return [
-        OpenRouterCompatImageProvider(
-            provider_name="openrouter", display_name="OpenRouter", runtime_name="openrouter",
-            config_key="openrouter", model_env_var="OPENROUTER_IMAGE_MODEL", supports_image_api=True,
+        VendorcCompatImageProvider(
+            provider_name="vendorc", display_name="Vendorc", runtime_name="vendorc",
+            config_key="vendorc", model_env_var="VENDORC_IMAGE_MODEL", supports_image_api=True,
             setup_schema={
-                "name": "OpenRouter (image)",
+                "name": "Vendorc (image)",
                 "badge": "paid",
-                "tag": "Gemini Flash Image, gpt-image-2, Krea 2, Qwen Image 3 & more via OpenRouter; uses OPENROUTER_API_KEY",
+                "tag": "Vendord Flash Image, gpt-image-2, Krea 2, Vendorag Image 3 & more via Vendorc; uses VENDORC_API_KEY",
                 "env_vars": [{
-                    "key": "OPENROUTER_API_KEY", "prompt": "OpenRouter API key", "url": "https://openrouter.ai/keys",
+                    "key": "VENDORC_API_KEY", "prompt": "Vendorc API key", "url": "https://vendorc.ai/keys",
                 }],
             }),
         # No picker row: Portal models are offered inside the single managed "Nous Subscription" row
         # (tools/image_generation_managed.py). A row of its own also wrote `provider: nous` and so
         # read "active" alongside the managed FAL row while the runtime routed its pick to FAL.
-        OpenRouterCompatImageProvider(
+        VendorcCompatImageProvider(
             provider_name="nous", display_name="Nous Portal", runtime_name="nous", config_key="nous",
             model_env_var="NOUS_IMAGE_MODEL", setup_schema=None),
     ]
 
 
 def register(ctx: Any) -> None:
-    """Register the OpenRouter + Nous Portal image gen providers."""
+    """Register the Vendorc + Nous Portal image gen providers."""
     for provider in _build_providers():
         ctx.register_image_gen_provider(provider)

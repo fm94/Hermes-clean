@@ -21,7 +21,7 @@ from hermes_cli.runtime_provider import resolve_requested_provider
 from hermes_cli.vercel_auth import describe_vercel_auth
 from hermes_cli.status_auth import (  # renderers wired into _SECTIONS below
     _render_api_keys, _render_apikey_providers, _render_auth_providers, _render_nous_gateway)
-from hermes_constants import OPENROUTER_MODELS_URL
+from hermes_constants import VENDORC_MODELS_URL
 
 
 def check_mark(ok: bool) -> str:
@@ -79,9 +79,9 @@ def _effective_provider_label() -> str:
     except AuthError:
         effective = requested or "auto"
 
-    if effective == "openrouter":
+    if effective == "vendorc":
         # A custom endpoint may live in config.yaml (model.base_url, the canonical location) or
-        # the legacy OPENAI_BASE_URL env var; either way labeling it "OpenRouter" is misleading.
+        # the legacy OPENAI_BASE_URL env var; either way labeling it "Vendorc" is misleading.
         try:
             model_cfg = load_config().get("model")
         except Exception:
@@ -336,14 +336,14 @@ def _render_deep(ctx):
     if not ctx.deep:
         return
     _section("Deep Checks")
-    openrouter_key = os.getenv("OPENROUTER_API_KEY", "")
-    if openrouter_key:
+    vendorc_key = os.getenv("VENDORC_API_KEY", "")
+    if vendorc_key:
         try:
             import httpx
-            response = httpx.get(OPENROUTER_MODELS_URL, headers={"Authorization": f"Bearer {openrouter_key}"}, timeout=10)
-            _kv_flag("OpenRouter:", response.status_code == 200, "reachable", f"error ({response.status_code})")
+            response = httpx.get(VENDORC_MODELS_URL, headers={"Authorization": f"Bearer {vendorc_key}"}, timeout=10)
+            _kv_flag("Vendorc:", response.status_code == 200, "reachable", f"error ({response.status_code})")
         except Exception as e:
-            _kv("OpenRouter:", f"{check_mark(False)} error: {e}")
+            _kv("Vendorc:", f"{check_mark(False)} error: {e}")
     try:  # gateway port, informational: in use == gateway likely running
         import socket
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

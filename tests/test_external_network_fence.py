@@ -3,7 +3,7 @@
 A test home has no Nous identity, so a hosted connector action used to mint a real guest on
 the production Portal: seconds per test, red when the Portal was slow, and a new production
 guest on every CI run. Every other live host had the same shape: building an agent fetched
-OpenRouter / models.dev / model-catalog metadata, and verdicts followed whatever came back.
+Vendorc / models.dev / model-catalog metadata, and verdicts followed whatever came back.
 """
 
 import socket
@@ -23,7 +23,7 @@ def test_first_connector_action_in_a_test_home_mints_no_portal_guest():
 
 @pytest.mark.parametrize("host", [
     "portal.nousresearch.com", "inference-api.nousresearch.com", b"WELCOME-API.NOUSRESEARCH.COM.",
-    "telemetry.staging-nousresearch.com", "openrouter.ai", "models.dev", "raw.githubusercontent.com",
+    "telemetry.staging-nousresearch.com", "vendorc.ai", "models.dev", "raw.githubusercontent.com",
     "example.com", b"pypi.org",
 ])
 def test_external_hosts_are_refused_at_the_name_lookup(host):
@@ -49,7 +49,7 @@ def _lookup_outside_any_test():
     """Runs before any test-scoped fixture: where a per-test fence had not been installed yet,
     and where a thread a previous test left running does its lookups."""
     try:
-        socket.getaddrinfo("openrouter.ai", 443)
+        socket.getaddrinfo("vendorc.ai", 443)
     except socket.gaierror as exc:
         return str(exc)
     return "resolved"

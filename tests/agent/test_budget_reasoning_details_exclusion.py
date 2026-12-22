@@ -54,7 +54,7 @@ class TestBudgetExcludesReasoningDetailsEnvelope:
         )
 
     def test_duplicated_thinking_text_not_double_charged(self):
-        """Anthropic-wire sessions carry the prose byte-identical in both
+        """Vendora-wire sessions carry the prose byte-identical in both
         reasoning_content and reasoning_details; charge it once."""
         prose = "deep thought " * 1_000
         msg = {

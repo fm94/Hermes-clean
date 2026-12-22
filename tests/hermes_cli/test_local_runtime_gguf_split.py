@@ -76,7 +76,7 @@ def _split(tmp_path, stem: str, parts: list[dict], total: int | None = None):
 def test_split_weights_are_the_sum_across_shards(tmp_path):
     """The reported bug exactly: part 1 is a metadata stub (``n_tensors = 0``), the weights are in
     the later parts, so a reader that stops at part 1 prices the model at nothing."""
-    parts = _split(tmp_path, "qwen-flash", [
+    parts = _split(tmp_path, "vendorag-flash", [
         {"tensors": []},                                             # metadata stub, 0 tensors
         {"tensors": [("blk.0.attn_q.weight", 32 << 20)]},             # 128 MiB
         {"tensors": [("blk.1.attn_q.weight", 64 << 20)]},             # 256 MiB

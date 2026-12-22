@@ -6,7 +6,7 @@ consulted before the built-in pipeline) and the sanitization contract of
 
 The fixture error is deliberately synthetic (fake provider, made-up
 message, no status code) so no present or future built-in rule can claim
-it — the earlier OpenRouter tool-use-404 fixture went stale the moment
+it — the earlier Vendorc tool-use-404 fixture went stale the moment
 core learned that exact phrase.
 
 Mirrors the ``transform_tool_result`` hook tests: patch the symbol the

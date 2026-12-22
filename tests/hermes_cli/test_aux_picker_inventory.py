@@ -25,7 +25,7 @@ import pytest
 import hermes_yaml as yaml
 
 CONFIG = {
-    "model": {"provider": "openrouter", "default": "anthropic/claude-opus-4.6"},
+    "model": {"provider": "vendorc", "default": "vendora/vendorb-opus-4.6"},
     "model_catalog": {"excluded_providers": ["copilot"]},
     "providers": {
         "my-llm": {
@@ -56,7 +56,7 @@ def configured_home(tmp_path, monkeypatch):
     (home / "config.yaml").write_text(yaml.safe_dump(CONFIG))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-or-test")
     monkeypatch.setenv("MYLLM_KEY", "sk-mine")
     monkeypatch.setenv("LEGACY_KEY", "sk-legacy")
     return home

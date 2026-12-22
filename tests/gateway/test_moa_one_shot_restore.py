@@ -12,7 +12,7 @@ import pytest
 from gateway.run import GatewayRunner
 
 KEY = "agent:main:telegram:dm:999"
-PRIOR = {"provider": "openrouter", "model": "gpt-4"}
+PRIOR = {"provider": "vendorc", "model": "gpt-4"}
 
 
 def _runner_with_pending_once():

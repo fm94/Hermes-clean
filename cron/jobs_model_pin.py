@@ -41,12 +41,12 @@ def _main_model_pin() -> tuple[Optional[str], Optional[str]]:
 
             if requested and requested.lower() not in {"custom", "auto"} and _get_named_custom_provider(requested) is None:
                 # The resolver was asked for a route no configured entry names (a detected llama-server,
-                # an ``ollama``/``vllm`` alias): that name replays the same route; bare ``custom`` would
+                # an ``vendorx``/``vllm`` alias): that name replays the same route; bare ``custom`` would
                 # not (#158383), and an entry that merely shares the URL holds another key.
                 provider = requested
             else:
                 # Bare "custom" is the billing class shared by every named entry — pinning it loses the
-                # identity, and replaying it falls through the ladder to OpenRouter (#109765). Pin the
+                # identity, and replaying it falls through the ladder to Vendorc (#109765). Pin the
                 # durable identity, the same lookup session persistence heals with.
                 with contextlib.suppress(Exception):
                     provider = canonical_custom_identity(

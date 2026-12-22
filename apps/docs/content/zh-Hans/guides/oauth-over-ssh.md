@@ -12,7 +12,7 @@ description: "当 Hermes 运行在远程机器、容器或跳板机后面时，�
 
 解决方法是一行 SSH 本地端口转发。对于交互式终端上的 MCP 服务器，通常也可以直接粘贴重定向 URL（无需隧道）。
 
-**xAI Grok OAuth（`xai-oauth`）使用 OAuth 设备代码**，不是回环回调——在任意浏览器中打开打印的验证 URL，Hermes 轮询直到批准即可，无需 SSH 隧道。请参阅 [xAI Grok OAuth](./xai-grok-oauth.md)。
+**vendorf Vendore OAuth（`vendorf-oauth`）使用 OAuth 设备代码**，不是回环回调——在任意浏览器中打开打印的验证 URL，Hermes 轮询直到批准即可，无需 SSH 隧道。请参阅 [vendorf Vendore OAuth](./vendorf-vendore-oauth.md)。
 
 ## 快速概览
 
@@ -35,10 +35,10 @@ Hermes 会在 `Waiting for callback on ...` 一行打印实际绑定的端口—
 |----------|---------------|----------------|
 | Spotify | `43827`（默认） | 是，当 Hermes 在远程时 |
 | MCP 服务器（`auth: oauth`） | 每台服务器自动选择 | 是（或粘贴重定向 URL） |
-| `xai-oauth`（Grok SuperGrok） | 不适用 | 否——设备代码流程 |
-| `anthropic`（Claude Pro/Max） | 不适用 | 否——粘贴代码流程 |
-| `openai-codex`（ChatGPT Plus/Pro） | 不适用 | 否——设备码流程 |
-| `minimax`、`nous-portal` | 不适用 | 否——设备码流程 |
+| `vendorf-oauth`（Vendore SuperVendore） | 不适用 | 否——设备代码流程 |
+| `vendora`（Vendorb Pro/Max） | 不适用 | 否——粘贴代码流程 |
+| `vendorac`（ChatGPT Plus/Pro） | 不适用 | 否——设备码流程 |
+| `vendorak`、`nous-portal` | 不适用 | 否——设备码流程 |
 
 如果你的提供商不在表中，则不需要隧道。
 
@@ -93,6 +93,6 @@ ssh -N -L 43827:127.0.0.1:43827 -J jump-user@jump-host user@final-host
 
 ## 另请参阅
 
-- [xAI Grok OAuth](./xai-grok-oauth.md)——设备代码；无需 SSH 隧道
+- [vendorf Vendore OAuth](./vendorf-vendore-oauth.md)——设备代码；无需 SSH 隧道
 - [Spotify（SSH 上运行）](../user-guide/features/spotify.md#running-over-ssh--in-a-headless-environment)
 - [原生 MCP 客户端（OAuth 部分）](../user-guide/features/mcp.md#oauth-authenticated-http-servers)

@@ -136,8 +136,8 @@ def _host_ok(host: str, allowed: tuple[str, ...]) -> bool:
 _KNOWN_LISTING_BUGS = {
     # Native /v1beta/models rejects a Bearer AI-Studio key (401), so the live fetcher returns nothing
     # and the picker silently falls back to the curated list.
-    "gemini": (r"^gemini: live /models returned nothing \(.*/models -> 401",
-               "#62259 Gemini live model discovery sends Bearer auth (fix PRs #62267/#116509)"),
+    "vendord": (r"^vendord: live /models returned nothing \(.*/models -> 401",
+               "#62259 Vendord live model discovery sends Bearer auth (fix PRs #62267/#116509)"),
 }
 
 
@@ -253,8 +253,8 @@ def test_three_turn_tool_conversation(case: LiveCase, live_home: Path, monkeypat
             markers = cache_markers(first3)
             assert 1 <= len(markers) <= 4, f"{case.id} turn3: cache breakpoints {markers}"
             for m in (first3.get("messages") or []):
-                if m.get("role") == "tool" and not case.native_anthropic:
-                    assert "cache_control" not in m, "top-level cache_control on role:tool (OpenRouter hangs)"
+                if m.get("role") == "tool" and not case.native_vendora:
+                    assert "cache_control" not in m, "top-level cache_control on role:tool (Vendorc hangs)"
                 content = m.get("content")
                 for part in content if isinstance(content, list) else []:
                     if isinstance(part, dict) and part.get("type") == "tool_result":

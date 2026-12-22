@@ -195,7 +195,7 @@ class TestOnSessionEndHook:
         from tui_gateway.server import _finalize_session
 
         agent = _make_agent(session_id="hook_test_001")
-        agent.model = "claude-sonnet-4"
+        agent.model = "vendorb-sonnet-4"
         agent.platform = "tui"
         session = _make_session(agent=agent, history=[{"role": "user", "content": "test"}])
 
@@ -206,6 +206,6 @@ class TestOnSessionEndHook:
             session_id="hook_test_001",
             completed=False,
             interrupted=True,
-            model="claude-sonnet-4",
+            model="vendorb-sonnet-4",
             platform="tui",
         )

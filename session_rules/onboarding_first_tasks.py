@@ -58,7 +58,7 @@ def _macos(facts: Facts, picks: Mapping[str, Any]) -> bool:
 
 FIRST_TASKS: tuple[FirstTask, ...] = (
     FirstTask(
-        "hermes", "Explain how Hermes works", lambda facts, picks: False, ("hermes-agent", "claude-design", "p5js"),
+        "hermes", "Explain how Hermes works", lambda facts, picks: False, ("hermes-agent", "vendorb-design", "p5js"),
         goal="build a living page that shows how Hermes works, from the real docs and this install",
         steps=(
             "Read https://hermes-agent.nousresearch.com/docs/llms.txt once with web_extract. Open a page only to "
@@ -78,11 +78,11 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         quality="Every name and number comes from the docs or this install. A few short lines per screen.",
         done="All three screens move and show real facts, and you said where the file is."),
     FirstTask(
-        "games", "Tune my games for this PC", _plugin("nvidia-app"), ("nvidia-app:nvidia-app",),
-        goal="optimise the games on this PC with NVIDIA App and show what changed",
+        "games", "Tune my games for this PC", _plugin("vendorq-app"), ("vendorq-app:vendorq-app",),
+        goal="optimise the games on this PC with VENDORQ App and show what changed",
         steps=(
-            "Its tools are mcp__nvidia_app__nvapp_*. If none are listed, check without changing anything whether "
-            "NVIDIA App is installed and running. Not installed: open https://www.nvidia.com/en-us/software/nvidia-app/ "
+            "Its tools are mcp__vendorq_app__nvapp_*. If none are listed, check without changing anything whether "
+            "VENDORQ App is installed and running. Not installed: open https://www.vendorq.com/en-us/software/vendorq-app/ "
             "in the preview pane and say how to install it. Not running: say how to start it. Check again each time "
             "they say done.",
             "List the installed games and show them at once. If the driver status shows a newer Game Ready "
@@ -91,15 +91,15 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
             "Apply it, then read each game back.",
         ),
         output="A before and after table in chat: one row per game, what changed.",
-        quality="Only settings NVIDIA App reports and really changed. Never guess a value.",
+        quality="Only settings VENDORQ App reports and really changed. Never guess a value.",
         done="The changes are read back and in the table. Next-step idea: launch one of the games."),
     FirstTask(
-        "broadcast", "Make my mic and camera pro", _plugin("nvidia-broadcast"), ("nvidia-broadcast:nvidia-broadcast",),
-        goal="set up NVIDIA Broadcast so their mic and camera are ready for a call",
+        "broadcast", "Make my mic and camera pro", _plugin("vendorq-broadcast"), ("vendorq-broadcast:vendorq-broadcast",),
+        goal="set up VENDORQ Broadcast so their mic and camera are ready for a call",
         steps=(
-            "Its tools are mcp__nvidia_broadcast__*. If none are listed, check without changing anything whether "
-            "NVIDIA Broadcast is installed and running. Not installed or too old: open "
-            "https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-app/ in the preview pane and offer the "
+            "Its tools are mcp__vendorq_broadcast__*. If none are listed, check without changing anything whether "
+            "VENDORQ Broadcast is installed and running. Not installed or too old: open "
+            "https://www.vendorq.com/en-us/geforce/broadcasting/broadcast-app/ in the preview pane and offer the "
             "install as the skill says. Not running: say how to start it. Check again each time they say done.",
             "Read the devices and the effects this machine offers, then ask in one clarify what it is for: a "
             "meeting, a stream or a noisy room.",
@@ -136,7 +136,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         done="The final still is shown and you named the files. Next-step idea: a turntable video or a GPU Cycles "
              "render."),
     FirstTask(
-        "brief", "Brief me on today", _connected, ("claude-design",),
+        "brief", "Brief me on today", _connected, ("vendorb-design",),
         goal="write today's brief from their connected apps",
         steps=(
             "Check the connected apps with manage_connections(action=\"status\").",
@@ -148,7 +148,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         quality="Every item comes from a connected app and says which one. Nothing invented.",
         done="The brief is shown and the morning job is set up or declined."),
     FirstTask(
-        "week", "Recap my week on one page", _connected, ("weekly-review-planning", "claude-design"),
+        "week", "Recap my week on one page", _connected, ("weekly-review-planning", "vendorb-design"),
         goal="make one page that recaps their past seven days from the connected apps",
         steps=(
             "Check the connected apps with manage_connections(action=\"status\").",
@@ -184,7 +184,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         done="The four pages exist, the links work and the index is shown."),
     FirstTask(
         "explain", "Explain a topic I care about", _always,
-        ("grounded-citations", "claude-design", "p5js", "blocked-page-recovery"),
+        ("grounded-citations", "vendorb-design", "p5js", "blocked-page-recovery"),
         goal="explain a topic they care about on one page built around a figure they can play with",
         steps=(
             "If the label they clicked names a topic, use it. Otherwise offer three guesses from what you know about "
@@ -198,7 +198,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         quality="Every claim and every number in the figure is cited. Under 400 words of text.",
         done="The figure responds to input and every source is listed."),
     FirstTask(
-        "youtube", "Turn a video into a page", _always, ("youtube-content", "claude-design", "p5js"),
+        "youtube", "Turn a video into a page", _always, ("youtube-content", "vendorb-design", "p5js"),
         goal="turn one video into a page that lays its ideas out visually",
         steps=(
             "Ask for the video link.",
@@ -208,7 +208,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         ),
         output="One self-contained HTML file in ~/hermes-first-task/, open in the preview pane; each "
                "timestamp links to that moment in the video.",
-        quality="Designed with claude-design. Quotes are exact words from the transcript.",
+        quality="Designed with vendorb-design. Quotes are exact words from the transcript.",
         done="The page is shown and every idea has its timestamp and quote."),
     FirstTask(
         "watch", "Watch something for me daily", _always,
@@ -223,7 +223,7 @@ FIRST_TASKS: tuple[FirstTask, ...] = (
         quality="Every finding has a source link. Nothing invented.",
         done="The first report is shown and the daily job is set up or declined."),
     FirstTask(
-        "site", "Design a page for me", _always, ("claude-design", "popular-web-designs", "p5js"),
+        "site", "Design a page for me", _always, ("vendorb-design", "popular-web-designs", "p5js"),
         goal="design one web page for them",
         steps=(
             "If you do not know what the page is for, ask in one line.",

@@ -2,10 +2,10 @@
 """hardware_check.py — Detect whether this machine can realistically run ComfyUI locally.
 
 Improvements over v1:
-  - Multi-GPU detection: scans all NVIDIA / AMD GPUs, picks the best one (most VRAM)
+  - Multi-GPU detection: scans all VENDORQ / AMD GPUs, picks the best one (most VRAM)
   - Apple Silicon: detects Rosetta-via-x86_64 false negative; warns instead of misclassifying
   - Apple generation: defaults to None (unknown) instead of mis-tagging as M1
-  - WSL2 detection: identifies WSL2 + nvidia-smi situation explicitly
+  - WSL2 detection: identifies WSL2 + vendorq-smi situation explicitly
   - ROCm: prefers `rocm-smi --json` for new ROCm 6.x output
   - Disk space check: warns if /home or workspace volume has < 25 GB free
   - PyTorch verification (optional): tries to import torch and check device availability
@@ -42,7 +42,7 @@ OK_MAC_RAM_GB = 32
 MIN_FREE_DISK_GB = 25  # ComfyUI core ~5 GB + one model ~5–24 GB
 
 _COMFY_CLI_FLAG = {
-    "nvidia": "--nvidia",
+    "vendorq": "--vendorq",
     "amd": "--amd",
     "apple-silicon": "--m-series",
     "intel": None,
@@ -85,12 +85,12 @@ def is_rosetta() -> bool:
     return out == "1"
 
 
-def detect_nvidia() -> dict | None:
-    """Detect NVIDIA GPUs. Returns the GPU with the most VRAM, plus list of all."""
-    if not shutil.which("nvidia-smi"):
+def detect_vendorq() -> dict | None:
+    """Detect VENDORQ GPUs. Returns the GPU with the most VRAM, plus list of all."""
+    if not shutil.which("vendorq-smi"):
         return None
     out = _run([
-        "nvidia-smi",
+        "vendorq-smi",
         "--query-gpu=index,name,memory.total,driver_version",
         "--format=csv,noheader,nounits",
     ])
@@ -109,7 +109,7 @@ def detect_nvidia() -> dict | None:
             continue
         driver = parts[3] if len(parts) > 3 else ""
         gpus.append({
-            "vendor": "nvidia",
+            "vendor": "vendorq",
             "index": idx,
             "name": name,
             "vram_gb": round(vram_mb / 1024, 1),
@@ -294,8 +294,8 @@ def classify(gpu: dict | None, ram_gb: float, free_disk_gb: float, *, wsl: bool,
         )
         return "cloud", "comfy-cloud", notes
 
-    if wsl and gpu and gpu["vendor"] == "nvidia":
-        notes.append("Detected WSL2 + NVIDIA — confirm `nvidia-smi` works in your WSL distro before installing.")
+    if wsl and gpu and gpu["vendor"] == "vendorq":
+        notes.append("Detected WSL2 + VENDORQ — confirm `vendorq-smi` works in your WSL distro before installing.")
 
     if free_disk_gb and free_disk_gb < MIN_FREE_DISK_GB:
         notes.append(
@@ -314,7 +314,7 @@ def classify(gpu: dict | None, ram_gb: float, free_disk_gb: float, *, wsl: bool,
 
     if gpu is None:
         notes.append(
-            "No supported accelerator found (NVIDIA CUDA / AMD ROCm / Apple Silicon / Intel Arc)."
+            "No supported accelerator found (VENDORQ CUDA / AMD ROCm / Apple Silicon / Intel Arc)."
         )
         notes.append(
             "CPU-only ComfyUI works but is unusably slow for modern models — use Comfy Cloud."
@@ -346,7 +346,7 @@ def classify(gpu: dict | None, ram_gb: float, free_disk_gb: float, *, wsl: bool,
         notes.append("Intel Arc detected — ComfyUI IPEX support is experimental; Comfy Cloud is more reliable.")
         return "marginal", "intel", notes
 
-    # Discrete NVIDIA / AMD
+    # Discrete VENDORQ / AMD
     vram = gpu.get("vram_gb", 0.0)
     name = gpu["name"]
     if vram < MIN_VRAM_GB_USABLE:
@@ -377,7 +377,7 @@ def build_report(*, check_pytorch: bool = False) -> dict:
     wsl = is_wsl()
 
     gpu = (
-        detect_nvidia()
+        detect_vendorq()
         or detect_rocm()
         or detect_apple_silicon()
         or detect_intel_arc()

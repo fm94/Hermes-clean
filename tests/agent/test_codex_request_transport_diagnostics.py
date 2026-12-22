@@ -49,7 +49,7 @@ def test_transport_failure_logs_exact_request_bytes_and_class_chain(caplog):
         _fallback_index=0,
         _delegate_depth=0,
         model="gpt-5.6-sol",
-        provider="openai-codex",
+        provider="vendorac",
         session_id="",
         _client_log_context=lambda: "",
         _buffer_diagnostic_status=lambda message: None,

@@ -27,7 +27,7 @@ def _make_runner():
     return runner
 
 
-def _patch_resolution(monkeypatch, *, model_from_config: str, provider: str = "openrouter"):
+def _patch_resolution(monkeypatch, *, model_from_config: str, provider: str = "vendorc"):
     """Stub gateway model + runtime resolution to a known state."""
     monkeypatch.setattr(gateway_run, "_resolve_gateway_model", lambda cfg=None: model_from_config)
     monkeypatch.setattr(
@@ -36,7 +36,7 @@ def _patch_resolution(monkeypatch, *, model_from_config: str, provider: str = "o
         lambda: {
             "provider": provider,
             "api_key": "x",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
         },
     )
@@ -47,11 +47,11 @@ def test_empty_model_recovers_session_last_good(monkeypatch):
     sk = "agent:main:discord:dm:123"
 
     # Turn 1: config has the model — cache it.
-    _patch_resolution(monkeypatch, model_from_config="deepseek/deepseek-v4-flash")
+    _patch_resolution(monkeypatch, model_from_config="vendorad/vendorad-v4-flash")
     runner._resolve_session_agent_runtime(session_key=sk, user_config={"model": {"default": "x"}})
 
     # Turn 2: simulate the transient empty config read (the #35314 race).
     _patch_resolution(monkeypatch, model_from_config="", provider="")
     model, _ = runner._resolve_session_agent_runtime(session_key=sk, user_config={})
 
-    assert model == "deepseek/deepseek-v4-flash", "recovery turn must reuse last-known-good, not build model=''"
+    assert model == "vendorad/vendorad-v4-flash", "recovery turn must reuse last-known-good, not build model=''"

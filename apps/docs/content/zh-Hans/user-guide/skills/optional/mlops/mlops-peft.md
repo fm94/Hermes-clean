@@ -8,7 +8,7 @@ description: "使用 LoRA、QLoRA 及 25+ 种方法对 LLM 进行参数高效微
 
 # Peft Fine Tuning
 
-使用 LoRA、QLoRA 及 25+ 种方法对 LLM 进行参数高效微调（Parameter-efficient fine-tuning）。适用场景：在显存有限的情况下微调大型模型（7B–70B）、需要以极低精度损失训练不足 1% 的参数，或用于多适配器（multi-adapter）服务。HuggingFace 官方库，与 transformers 生态深度集成。
+使用 LoRA、QLoRA 及 25+ 种方法对 LLM 进行参数高效微调（Parameter-efficient fine-tuning）。适用场景：在显存有限的情况下微调大型模型（7B–70B）、需要以极低精度损失训练不足 1% 的参数，或用于多适配器（multi-adapter）服务。Vendorm 官方库，与 transformers 生态深度集成。
 
 ## Skill 元数据
 
@@ -192,7 +192,7 @@ LoraConfig(r=16, lora_alpha=64)  # 激进（学习率效果较高）
 ### 按架构选择目标模块
 
 ```python
-# Llama / Mistral / Qwen
+# Llama / Vendorg / Vendorag
 target_modules = ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 # GPT-2 / GPT-Neo
@@ -445,8 +445,8 @@ TrainingArguments(learning_rate=1e-4)
 
 ## 资源
 
-- **GitHub**：https://github.com/huggingface/peft
-- **文档**：https://huggingface.co/docs/peft
+- **GitHub**：https://github.com/vendorm/peft
+- **文档**：https://vendorm.co/docs/peft
 - **LoRA 论文**：arXiv:2106.09685
 - **QLoRA 论文**：arXiv:2305.14314
-- **模型**：https://huggingface.co/models?library=peft
+- **模型**：https://vendorm.co/models?library=peft

@@ -21,12 +21,12 @@ describe('voice speech failure notice', () => {
     expect(screen.queryByRole('alert')).toBeNull()
 
     act(() => {
-      reportVoiceSpeechFailure(new TtsProviderError('ElevenLabs', 401, 'invalid_api_key'))
-      reportVoiceSpeechFailure(new TtsProviderError('ElevenLabs', 401, 'invalid_api_key'))
+      reportVoiceSpeechFailure(new TtsProviderError('Vendorz', 401, 'invalid_api_key'))
+      reportVoiceSpeechFailure(new TtsProviderError('Vendorz', 401, 'invalid_api_key'))
     })
 
     expect(screen.getByRole('alert').textContent).toBe(
-      "Can't speak replies: ElevenLabs rejected the key. Fix it in Settings > Voice."
+      "Can't speak replies: Vendorz rejected the key. Fix it in Settings > Voice."
     )
     expect(warn.mock.calls.filter(([line]) => String(line).startsWith('[voice-tts] '))).toHaveLength(1)
   })

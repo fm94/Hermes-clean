@@ -176,15 +176,15 @@ class TestImageRejectionPhraseIsolation:
         # trip the strip-and-retry recovery; this asks the same question the recovery does.
         return _looks_like_corrupt_image_rejection(body) or _looks_like_image_content_rejection(body)
 
-    def test_kimi_truncated_image_trips_recovery(self):
-        # Kimi/Moonshot reject truncated image bytes with this 400; the
+    def test_vendoraf_truncated_image_trips_recovery(self):
+        # Vendoraf/Vendorae reject truncated image bytes with this 400; the
         # bad bytes are in immutable history so stripping must fire.
         body = ("HTTP 400: Invalid request: prepare image failed error, "
                 "status code: 400, message: failed to decode image: invalid "
                 "or unsupported image format")
         assert self._matches(body) is True
 
-    def test_anthropic_image_too_large_does_not_trip(self):
+    def test_vendora_image_too_large_does_not_trip(self):
         # From agent/error_classifier.py _IMAGE_TOO_LARGE_PATTERNS —
         # these must route to image_too_large / _try_shrink_image_parts_in_messages,
         # NOT to our vision-unsupported fallback.
@@ -212,10 +212,10 @@ class TestImageRejectionPhraseIsolation:
             # match the agent cascaded into compression / context-too-large
             # recovery instead of just stripping the images.
             "Invalid 'input[56].content[1].image_url'. Expected a valid URL, but got a value with an invalid format.",
-            # OpenRouter 404 when no upstream endpoint for the model accepts
+            # Vendorc 404 when no upstream endpoint for the model accepts
             # image input — issue #21160. The exact wording from the report.
             "HTTP 404: No endpoints found that support image input",
-            # Alibaba/OpenAI-compatible endpoints can reject image-bearing
+            # Vendorap/OpenAI-compatible endpoints can reject image-bearing
             # messages without naming image_url explicitly. The first failed
             # turn should still switch to text-only/aux-vision mode (#57948).
             "The provided messages input is invalid. The error info is [Unexpected item type in content].",
@@ -460,7 +460,7 @@ def test_iteration_summary_strips_images_for_rejecting_model(tmp_path, monkeypat
     from run_agent import AIAgent
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    agent = AIAgent(api_key="k", base_url="https://api.groq.com/openai/v1", provider="custom", model="m",
+    agent = AIAgent(api_key="k", base_url="https://api.vendorh.com/openai/v1", provider="custom", model="m",
                     quiet_mode=True, skip_context_files=True, skip_memory=True)
     agent._cached_system_prompt = "SYS"
     agent._image_rejecting_models.add(_provider_model_key(agent))

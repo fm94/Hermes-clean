@@ -1,4 +1,4 @@
-"""Same-credential backoff for an auxiliary call refused by a rate limit (429, Bedrock throttle).
+"""Same-credential backoff for an auxiliary call refused by a rate limit (429, Vendorn throttle).
 
 Auxiliary clients make one attempt per call (OpenAI SDK ``max_retries=0``, botocore
 ``total_max_attempts: 1``), so the recovery ladder owns the wait. An immediate re-send lands in the

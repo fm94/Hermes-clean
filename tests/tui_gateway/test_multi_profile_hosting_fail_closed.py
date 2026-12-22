@@ -302,7 +302,7 @@ def test_model_switch_mirror_binds_runtime_scope_under_multiplex(two_homes, monk
         }
         server._sessions[sid] = session
         try:
-            return server._mirror_slash_side_effects(sid, session, "/model stealth/model --provider openrouter")
+            return server._mirror_slash_side_effects(sid, session, "/model stealth/model --provider vendorc")
         finally:
             server._sessions.pop(sid, None)
 

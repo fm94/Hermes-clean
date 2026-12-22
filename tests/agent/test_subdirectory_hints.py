@@ -26,10 +26,10 @@ def project(tmp_path):
     (backend / "src").mkdir()
     (backend / "src" / "main.py").write_text("print('hello')", encoding="utf-8")
 
-    # frontend/ — has CLAUDE.md
+    # frontend/ — has VENDORB.md
     frontend = tmp_path / "frontend"
     frontend.mkdir()
-    (frontend / "CLAUDE.md").write_text("Frontend rules:\n- Use TypeScript\n- No any types", encoding="utf-8")
+    (frontend / "VENDORB.md").write_text("Frontend rules:\n- Use TypeScript\n- No any types", encoding="utf-8")
 
     # docs/ — no hints
     (tmp_path / "docs").mkdir()
@@ -48,8 +48,8 @@ class TestSubdirectoryHintTracker:
 
 
 
-    def test_discovers_claude_md(self, project):
-        """Frontend CLAUDE.md should be discovered."""
+    def test_discovers_vendorb_md(self, project):
+        """Frontend VENDORB.md should be discovered."""
         tracker = SubdirectoryHintTracker(working_dir=str(project))
         result = tracker.check_tool_call(
             "read_file", {"path": str(project / "frontend" / "index.ts")}
@@ -416,14 +416,14 @@ class TestSymlinkedHintTargets:
 class TestHomeWorkingDirGuard:
     """$HOME is not a project (#76902): the packaged Desktop with no default project dir
     pins cwd (and TERMINAL_CWD) to home, making containment vacuously true for the whole
-    home subtree — every AGENTS.md/CLAUDE.md/.cursorrules under ~ would inject on tool calls."""
+    home subtree — every AGENTS.md/VENDORB.md/.cursorrules under ~ would inject on tool calls."""
 
     @pytest.fixture
     def home_tree(self, tmp_path, monkeypatch):
         """A fake $HOME holding unrelated hint files across its subtree."""
         monkeypatch.setenv("HOME", str(tmp_path))  # Path.home() reads os.environ on macOS fallback
         for rel in ("notes/AGENTS.md", ".hermes/AGENTS.md", ".hermes/skills/s1/AGENTS.md",
-                    "projects/whatever/CLAUDE.md"):
+                    "projects/whatever/VENDORB.md"):
             p = tmp_path / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(f"HOME-SUBTREE-HINT {rel}", encoding="utf-8")

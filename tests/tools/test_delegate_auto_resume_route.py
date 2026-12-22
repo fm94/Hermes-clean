@@ -11,7 +11,7 @@ from tests.tools.test_delegate_continue import _parent
 from tests.tools.test_delegate_resumable import _db_rows
 
 KEY = "agent:main:telegram:dm:42"
-SESSION_ROUTE = {"model": "parent-model", "provider": "openrouter", "base_url": "https://openrouter.ai/api/v1",
+SESSION_ROUTE = {"model": "parent-model", "provider": "vendorc", "base_url": "https://vendorc.ai/api/v1",
                  "api_key": "session-key", "api_mode": "chat_completions"}
 DEFAULT_ROUTE = {"model": "default-model", "provider": "custom", "base_url": "https://default.invalid/v1",
                  "api_key": "test-key"}
@@ -68,7 +68,7 @@ def test_the_stand_in_parent_keeps_the_sessions_model_override(tmp_path):
     with patch("gateway.run._resolve_runtime_agent_kwargs", return_value=dict(DEFAULT_ROUTE)), \
             patch("run_agent.AIAgent", side_effect=factory):
         resumed = tick(start, capacity=3)
-    assert [kw["provider"] for kw in built] == ["openrouter"] and built[0]["model"] == "parent-model"
+    assert [kw["provider"] for kw in built] == ["vendorc"] and built[0]["model"] == "parent-model"
     assert resumed == [sid], _db_rows(parent)[sid][2].get("auto_note")
 
 

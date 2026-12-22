@@ -3,7 +3,7 @@
 Covers:
 
 - All bundled plugins (brave-free, ddgs, searxng, exa, parallel,
-  tavily, firecrawl, keenable, xai) instantiate and self-report the expected
+  vendorab, vendoraa, keenable, vendorf) instantiate and self-report the expected
   capabilities + ABC-derived defaults.
 - Each plugin's ``is_available()`` correctly reflects env-var presence.
 - The web_search_registry resolves an active provider in the documented
@@ -34,17 +34,17 @@ def _clear_web_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "BRAVE_SEARCH_API_KEY",
         "SEARXNG_URL",
         "KEENABLE_API_KEY",
-        "TAVILY_API_KEY",
-        "TAVILY_BASE_URL",
+        "VENDORAB_API_KEY",
+        "VENDORAB_BASE_URL",
         "EXA_API_KEY",
         "PARALLEL_API_KEY",
         "PARALLEL_SEARCH_MODE",
-        "FIRECRAWL_API_KEY",
-        "FIRECRAWL_API_URL",
-        "FIRECRAWL_GATEWAY_URL",
+        "VENDORAA_API_KEY",
+        "VENDORAA_API_URL",
+        "VENDORAA_GATEWAY_URL",
         "TOOL_GATEWAY_DOMAIN",
         "TOOL_GATEWAY_USER_TOKEN",
-        "XAI_API_KEY",
+        "VENDORF_API_KEY",
     ):
         monkeypatch.delenv(k, raising=False)
 
@@ -105,14 +105,14 @@ class TestIsAvailable:
         monkeypatch.setenv("KEENABLE_API_KEY", "real")
         assert p.is_available() is True
 
-    def test_tavily_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_vendorab_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
         _ensure_plugins_loaded()
         from agent.web_search_registry import get_provider
 
-        p = get_provider("tavily")
+        p = get_provider("vendorab")
         assert p is not None
         assert p.is_available() is False
-        monkeypatch.setenv("TAVILY_API_KEY", "real")
+        monkeypatch.setenv("VENDORAB_API_KEY", "real")
         assert p.is_available() is True
 
     def test_exa_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -135,50 +135,50 @@ class TestIsAvailable:
         monkeypatch.setenv("PARALLEL_API_KEY", "real")
         assert p.is_available() is True
 
-    def test_firecrawl_requires_either_key_or_url(
+    def test_vendoraa_requires_either_key_or_url(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ensure_plugins_loaded()
         from agent.web_search_registry import get_provider
 
-        p = get_provider("firecrawl")
+        p = get_provider("vendoraa")
         assert p is not None
         assert p.is_available() is False
 
-        # Either FIRECRAWL_API_KEY or FIRECRAWL_API_URL lights it up.
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "real")
+        # Either VENDORAA_API_KEY or VENDORAA_API_URL lights it up.
+        monkeypatch.setenv("VENDORAA_API_KEY", "real")
         assert p.is_available() is True
-        monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
-        monkeypatch.setenv("FIRECRAWL_API_URL", "http://localhost:3002")
+        monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
+        monkeypatch.setenv("VENDORAA_API_URL", "http://localhost:3002")
         assert p.is_available() is True
 
-    def test_firecrawl_explicit_config_allows_keyless_cloud(
+    def test_vendoraa_explicit_config_allows_keyless_cloud(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ensure_plugins_loaded()
         from agent.web_search_registry import get_provider
 
-        p = get_provider("firecrawl")
+        p = get_provider("vendoraa")
         assert p is not None
         assert p.is_available() is False
 
         monkeypatch.setattr(
             "tools.web_tools._load_web_config",
-            lambda: {"backend": "firecrawl"},
+            lambda: {"backend": "vendoraa"},
             raising=False,
         )
         assert p.is_available() is True
 
 
-    def test_xai_requires_api_key_or_oauth(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """xAI needs XAI_API_KEY or OAuth tokens in auth.json."""
+    def test_vendorf_requires_api_key_or_oauth(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """vendorf needs VENDORF_API_KEY or OAuth tokens in auth.json."""
         _ensure_plugins_loaded()
         from agent.web_search_registry import get_provider
 
-        p = get_provider("xai")
+        p = get_provider("vendorf")
         assert p is not None
-        assert p.is_available() is False  # no XAI_API_KEY, no auth.json
-        monkeypatch.setenv("XAI_API_KEY", "real")
+        assert p.is_available() is False  # no VENDORF_API_KEY, no auth.json
+        monkeypatch.setenv("VENDORF_API_KEY", "real")
         assert p.is_available() is True
 
 
@@ -250,11 +250,11 @@ class TestRegistryResolution:
 
 
 # ---------------------------------------------------------------------------
-# Firecrawl timeout alignment (#43272)
+# Vendoraa timeout alignment (#43272)
 # ---------------------------------------------------------------------------
 
 
-class TestFirecrawlScrapeTimeout:
+class TestVendoraaScrapeTimeout:
     """Verify the server-side scrape timeout matches the asyncio deadline."""
 
     def test_extract_passes_timeout_ms_to_scrape(self, monkeypatch: pytest.MonkeyPatch, public_dns) -> None:
@@ -262,11 +262,11 @@ class TestFirecrawlScrapeTimeout:
         deadline matches the 60 s asyncio.wait_for deadline.  Without this
         the API uses its 30 s default, causing SCRAPE_TIMEOUT."""
         from unittest.mock import MagicMock, patch
-        from plugins.web.firecrawl import provider as firecrawl_provider
+        from plugins.web.vendoraa import provider as vendoraa_provider
 
-        # Direct-credential mode: with no FIRECRAWL_API_KEY extract() routes
+        # Direct-credential mode: with no VENDORAA_API_KEY extract() routes
         # to the keyless ring instead of the direct scrape path under test.
-        monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+        monkeypatch.setenv("VENDORAA_API_KEY", "test-key")
 
         # Set up a fake client whose scrape() returns a minimal response
         fake_client = MagicMock()
@@ -275,16 +275,16 @@ class TestFirecrawlScrapeTimeout:
             "markdown": "content",
         }
 
-        # Patch _get_firecrawl_client to return our fake client
+        # Patch _get_vendoraa_client to return our fake client
         monkeypatch.setattr(
-            firecrawl_provider, "_get_firecrawl_client", lambda capability=None: fake_client
+            vendoraa_provider, "_get_vendoraa_client", lambda capability=None: fake_client
         )
         # Patch check_website_access to allow the URL
         monkeypatch.setattr(
-            firecrawl_provider, "check_website_access", lambda url: None
+            vendoraa_provider, "check_website_access", lambda url: None
         )
 
-        p = firecrawl_provider.FirecrawlWebSearchProvider()
+        p = vendoraa_provider.VendoraaWebSearchProvider()
         results = asyncio.run(p.extract(["https://example.com"]))
 
         # Verify scrape was called with timeout=60000

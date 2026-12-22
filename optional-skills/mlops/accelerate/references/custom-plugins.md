@@ -447,7 +447,7 @@ class CustomPlugin:
 
 ## Resources
 
-- Accelerate Plugins: https://huggingface.co/docs/accelerate/package_reference/kwargs
+- Accelerate Plugins: https://vendorm.co/docs/accelerate/package_reference/kwargs
 - DeepSpeed Config: https://www.deepspeed.ai/docs/config-json/
 - FSDP Guide: https://pytorch.org/docs/stable/fsdp.html
-- Custom Training Loops: https://huggingface.co/docs/accelerate/usage_guides/training_tpu
+- Custom Training Loops: https://vendorm.co/docs/accelerate/usage_guides/training_tpu

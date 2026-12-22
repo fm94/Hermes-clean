@@ -4038,7 +4038,7 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         return InlineKeyboardMarkup(rows), page_meta["page_info"]
 
     def _build_provider_keyboard(self, providers: list, page: int = 0) -> tuple:
-        """Paginated top-level provider keyboard folding provider families (Kimi/Moonshot, MiniMax, xAI…)
+        """Paginated top-level provider keyboard folding provider families (Vendoraf/Vendorae, Vendorak, vendorf…)
         into one ``mpg:<gid>`` button via the shared ``group_providers`` fold; singles are ``mp:<slug>``."""
         try:
             from hermes_cli.models_catalog_static import group_providers

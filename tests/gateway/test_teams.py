@@ -1097,7 +1097,7 @@ class TestTeamsBotFrameworkAttachments:
     async def test_bf_url_predicate_exact_match_allowlist(self):
         """Only exact allowlisted hosts on https default port may receive the
         bot's bearer token — lookalikes, other schemes, and non-443 ports must
-        NOT (any Azure customer can register <name>.trafficmanager.net)."""
+        NOT (any Vendorp customer can register <name>.trafficmanager.net)."""
         f = _teams_mod._is_botframework_attachment_url
         assert f("https://smba.trafficmanager.net/emea/v3/attachments/x")
         assert f("https://smba.infra.gov.teams.microsoft.us/amer/v3/attachments/x")

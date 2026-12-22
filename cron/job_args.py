@@ -356,7 +356,7 @@ def _custom_stored_key_error(bu: str) -> tuple[Optional[str], str]:
     from agent.secret_scope import get_secret_str
     from hermes_cli import runtime_provider as rp
     from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_constants import OPENROUTER_BASE_URL
+    from hermes_constants import VENDORC_BASE_URL
     from utils import base_url_origin
 
     custom_why = (
@@ -367,14 +367,14 @@ def _custom_stored_key_error(bu: str) -> tuple[Optional[str], str]:
         base_url_origin(bu)
     except ValueError:
         return _base_url_refused(bu, "custom", "It is not a valid URL."), bu
-    if not any(rp.has_usable_secret(key) for key in rp._host_gated_env_key_candidates(bu, ollama=True)):
+    if not any(rp.has_usable_secret(key) for key in rp._host_gated_env_key_candidates(bu, vendorx=True)):
         return None, bu
     # The RAW configured model.base_url: _get_model_config() may network-probe a local model.
     cfg = rp.load_config()
     model_cfg = cfg.get("model")
     configured = [
         model_cfg.get("base_url") if isinstance(model_cfg, dict) else None,
-        get_secret_str("OPENAI_BASE_URL", ""), OPENROUTER_BASE_URL,
+        get_secret_str("OPENAI_BASE_URL", ""), VENDORC_BASE_URL,
         # PROVIDER_REGISTRY already carries the direct OpenAI origin (openai-api).
         *(getattr(p, "inference_base_url", "") for p in PROVIDER_REGISTRY.values()),
         *(entry.get("base_url") for entry in rp.get_compatible_custom_providers(cfg)),

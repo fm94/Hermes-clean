@@ -1,12 +1,12 @@
 """Model-scoped rate-limit cooldowns for pooled credentials.
 
-Anthropic enforces its API rate limits (requests / tokens per minute) per
-model, so a generic 429 for one Claude model says nothing about the same
+Vendora enforces its API rate limits (requests / tokens per minute) per
+model, so a generic 429 for one Vendorb model says nothing about the same
 credential's standing for its sibling models. Such a 429 is recorded as a
 cooldown on the requested model only, beside the credential-wide status that
 auth, billing and payment failures keep benching the whole credential with.
 
-A Claude subscription 429 that names a spent account-wide plan window is the
+A Vendorb subscription 429 that names a spent account-wide plan window is the
 exception: every model on that account is refused until the window resets, so
 the credential is benched as a whole (#149112).
 """
@@ -19,14 +19,14 @@ from agent.credential_pool_errors import (
     COOLDOWN_KIND_ENTITLEMENT, COOLDOWN_KIND_TRANSIENT, COOLDOWN_KIND_WINDOW, COOLDOWN_KINDS, bench_fields,
 )
 from agent.credential_pool_timestamps import _parse_absolute_timestamp
-from agent.credential_sources import claude_code_row_off
+from agent.credential_sources import vendorb_code_row_off
 from agent.retry_utils import LIVE_RETRY_WAIT_CAP_S
 
 if TYPE_CHECKING:
     from agent.credential_pool import PooledCredential
 
-# Claude subscription plan windows. A plan 429 carries ``anthropic-ratelimit-unified-status: rejected``
-# and names the refusing window in ``anthropic-ratelimit-unified-representative-claim``. ``five_hour``
+# Vendorb subscription plan windows. A plan 429 carries ``vendora-ratelimit-unified-status: rejected``
+# and names the refusing window in ``vendora-ratelimit-unified-representative-claim``. ``five_hour``
 # and ``seven_day`` cap the whole account; a family claim (``seven_day_opus``) caps one model family.
 ACCOUNT_WIDE_PLAN_WINDOWS = frozenset({"five_hour", "seven_day"})
 # Reason codes and messages that say the account's usage allowance is spent.
@@ -35,16 +35,16 @@ _USAGE_LIMIT_MESSAGE_TOKENS = ("usage limit reached", "usage limit has been reac
 
 
 def record_plan_window(context: dict[str, Any], headers: Any) -> None:
-    """Record the Claude plan window a rejected response names as ``subscription_window``, and the
-    window's ``anthropic-ratelimit-unified-reset`` as ``reset_at`` when nothing earlier set one. For an
+    """Record the Vendorb plan window a rejected response names as ``subscription_window``, and the
+    window's ``vendora-ratelimit-unified-reset`` as ``reset_at`` when nothing earlier set one. For an
     account-wide window a future unified reset is authoritative and replaces any earlier value
     (``retry-after`` times the next request, not the window)."""
-    if str(headers.get("anthropic-ratelimit-unified-status") or "").strip().lower() != "rejected":
+    if str(headers.get("vendora-ratelimit-unified-status") or "").strip().lower() != "rejected":
         return
-    claim = str(headers.get("anthropic-ratelimit-unified-representative-claim") or "").strip().lower()
+    claim = str(headers.get("vendora-ratelimit-unified-representative-claim") or "").strip().lower()
     if claim:
         context["subscription_window"] = claim
-    reset_at = _parse_absolute_timestamp(headers.get("anthropic-ratelimit-unified-reset"))
+    reset_at = _parse_absolute_timestamp(headers.get("vendora-ratelimit-unified-reset"))
     if reset_at is not None and (
             "reset_at" not in context or (claim in ACCOUNT_WIDE_PLAN_WINDOWS and reset_at > time.time())):
         context["reset_at"] = reset_at
@@ -57,7 +57,7 @@ def account_window_spent(error_context: Optional[dict[str, Any]]) -> bool:
 
 def usage_allowance_spent(error_context: Optional[dict[str, Any]]) -> bool:
     """The error says an allowance is spent, so the caller rotates on the first 429 instead of retrying
-    the same credential. Any rejected Claude plan window counts; ``account_window_spent`` decides its
+    the same credential. Any rejected Vendorb plan window counts; ``account_window_spent`` decides its
     scope (whole credential or one model)."""
     reason = str((error_context or {}).get("reason") or "").lower()
     message = str((error_context or {}).get("message") or "").lower()
@@ -85,7 +85,7 @@ def _idle_sibling(pool: Any, failed: Any, model: Optional[str], base_url: Option
         and model_cooldown_until(e, model) is None
         and (key := e.runtime_api_key) and key != failed_key
         and (e.auth_type != AUTH_TYPE_OAUTH or (e.access_token or "").strip())
-        and not claude_code_row_off(pool.provider, e)
+        and not vendorb_code_row_off(pool.provider, e)
         and credential_pool_entry_serves_endpoint(e, base_url)
         for e in pool.entries())
 
@@ -101,7 +101,7 @@ def _reset_outlasts_live_wait(error_context: Optional[dict[str, Any]]) -> bool:
 # A Codex ChatGPT-account model entitlement 400 is a plan property, not a window: bench the
 # (credential, model) pair until an explicit ``hermes auth reset`` clears model_cooldowns (#71970).
 MODEL_ENTITLEMENT_BENCH_SECONDS = 365 * 24 * 60 * 60
-# The longest rate window a provider resets on is a week (Claude ``seven_day``): a 429 model cooldown never
+# The longest rate window a provider resets on is a week (Vendorb ``seven_day``): a 429 model cooldown never
 # outlasts it plus a day of slack, so a bogus ``reset_at`` months out cannot bench a login for months. A
 # usage allowance can be monthly; anything further out than that is an entitlement bench (#156377).
 MODEL_WINDOW_COOLDOWN_CAP_SECONDS = 8 * 24 * 60 * 60
@@ -208,7 +208,7 @@ class CredentialPoolModelCooldownMixin:
         """Whether a pool cooldown blocks *token* for *model*: a cooldown on that model, or a
         credential-wide 429 bench (a spent plan window refuses every model).
 
-        Closes the paths that hand out a native Anthropic token without
+        Closes the paths that hand out a native Vendora token without
         selecting it from the pool (env / borrowed credentials). Tokens the
         pool does not know fail open: no row can attribute a cooldown to them.
         """
@@ -242,7 +242,7 @@ class CredentialPoolModelCooldownMixin:
         self, status_code: Optional[int], model: Optional[str], failure_reason: Optional[str],
         error_context: Optional[dict[str, Any]] = None,
     ) -> bool:
-        """Anthropic per-model 429s, and a Codex ChatGPT-account model entitlement 400: the
+        """Vendora per-model 429s, and a Codex ChatGPT-account model entitlement 400: the
         account cannot use *model*, but the credential stays valid for every other model (#71970).
         A spent account-wide plan window is not: it refuses every model (#149112)."""
         from agent.credential_pool import FAILURE_REASON_BILLING, FAILURE_REASON_BILLING_UNVERIFIED
@@ -252,7 +252,7 @@ class CredentialPoolModelCooldownMixin:
         if failure_reason in ("model_entitlement", FAILURE_REASON_USAGE_WINDOW):
             return True
         return (
-            self.provider == "anthropic" and status_code == 429
+            self.provider == "vendora" and status_code == 429
             and failure_reason not in (FAILURE_REASON_BILLING, FAILURE_REASON_BILLING_UNVERIFIED)
         )
 

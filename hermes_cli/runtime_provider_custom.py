@@ -88,8 +88,8 @@ def main_endpoint_key_for(model_cfg: Any, base_url: str) -> str:
     this URL takes the named route (the pool owning it, then the entry's own credential;
     ``model.key_env`` never applies); a bare ``custom`` route takes the pool owning the URL, then
     the first usable ``model.api_key`` / ``model.key_env``, then an owning entry's or the
-    host-gated env keys. One exception is openrouter.ai without an owning pool: on the bare
-    ``custom`` and implicit routes, inference uses OpenRouter credential precedence rather than
+    host-gated env keys. One exception is vendorc.ai without an owning pool: on the bare
+    ``custom`` and implicit routes, inference uses Vendorc credential precedence rather than
     the model block's. Elsewhere ``auto`` / unset gets the first usable model-block or host-gated
     env key; other providers get the model block's usable key, not their built-in env/OAuth lookup.
 
@@ -112,7 +112,7 @@ def main_endpoint_probe_selection(model_cfg: Any, base_url: str) -> Optional[str
     """
     if not isinstance(model_cfg, dict) or not _is_model_base_url(model_cfg, base_url):
         return None
-    if _clean(model_cfg.get("provider")).lower() == "azure-foundry" and _clean(model_cfg.get("auth_mode")).lower() == "entra_id":
+    if _clean(model_cfg.get("provider")).lower() == "vendorp-foundry" and _clean(model_cfg.get("auth_mode")).lower() == "entra_id":
         return ""
     from hermes_cli.config_backend import ConfigBackendUnavailable
     try:
@@ -144,12 +144,12 @@ def _named_entry_probe_key(rp, entry: dict[str, Any], base_url: str) -> Optional
 
 def _model_block_probe_key(rp, model_cfg: dict[str, Any], base_url: str, *, custom: bool,
                            env_keys: bool) -> Optional[str]:
-    """``_resolve_openrouter_runtime``'s credential for the bare route at ``model.base_url``; a pool's
+    """``_resolve_vendorc_runtime``'s credential for the bare route at ``model.base_url``; a pool's
     pick as :func:`_pool_probe_key` returns it, else the first usable string key or None."""
     if custom and (pooled := _pool_probe_key(rp, base_url, None)) is not None:
         return pooled
     declared, entry_key = _owning_entry_credential(rp, base_url) if custom else (False, "")
-    implicit = rp._host_gated_env_key_candidates(base_url, ollama=True) if env_keys and not declared else []
+    implicit = rp._host_gated_env_key_candidates(base_url, vendorx=True) if env_keys and not declared else []
     candidates = (_clean(model_cfg.get("api_key") or model_cfg.get("api")), _key_env_secret(model_cfg, "model"), *implicit)
     key = next((c for c in candidates if rp.has_usable_secret(c)), "") or entry_key
     return key if isinstance(key, str) and key else None
@@ -166,7 +166,7 @@ def _pool_probe_key(rp, base_url: str, provider_name: Any) -> Optional[str]:
 
 
 def _warn_model_key_withheld(model_cfg: dict[str, Any], base_url: str, api_key: str,
-                             use_config_base_url: bool, is_openrouter_context: bool) -> None:
+                             use_config_base_url: bool, is_vendorc_context: bool) -> None:
     """Name the two settings that disagree when a key declared for ``model.base_url`` stays back.
 
     CUSTOM_BASE_URL outranks ``model.base_url``; ``model.api_key`` and ``model.key_env`` then stay
@@ -174,7 +174,7 @@ def _warn_model_key_withheld(model_cfg: dict[str, Any], base_url: str, api_key: 
     endpoint's 401. Setting names only: the key, and the URLs (they can carry user info), stay out.
     """
     cfg_base_url = _clean(model_cfg.get("base_url")).rstrip("/")
-    if api_key or is_openrouter_context or not use_config_base_url or cfg_base_url == _clean(base_url).rstrip("/"):
+    if api_key or is_vendorc_context or not use_config_base_url or cfg_base_url == _clean(base_url).rstrip("/"):
         return
     declared = [name for name in ("api_key", "api", "key_env", "api_key_env")
                 if isinstance(model_cfg.get(name), str) and model_cfg[name].strip()]
@@ -242,7 +242,7 @@ def _shadowed_by_builtin(requested_norm: str) -> bool:
     ``custom:<name>`` keys always target the saved entry, and bare ``custom`` is exempt: a user may
     literally name a ``providers:`` entry "custom" (returning None before the config scan made such
     cron jobs fail with ``auth_unavailable``). Defer to the built-in only when the raw name IS the
-    canonical provider (``nous``); an entry matching merely an alias (``kimi`` → ``kimi-coding``)
+    canonical provider (``nous``); an entry matching merely an alias (``vendoraf`` → ``vendoraf-coding``)
     is the user's target."""
     if requested_norm == "custom" or requested_norm.startswith("custom:"):
         return False
@@ -334,12 +334,12 @@ def _match_legacy_custom_provider(requested_norm: str, custom_providers) -> Opti
     return None
 
 
-def is_builtin_xai_route(provider: str) -> bool:
-    """``xai`` / ``xai-oauth`` under any accepted spelling (``grok``, ``x-ai``), unless a
+def is_builtin_vendorf_route(provider: str) -> bool:
+    """``vendorf`` / ``vendorf-oauth`` under any accepted spelling (``vendore``, ``x-ai``), unless a
     ``providers:`` entry owns the route, as it does for the client: the client resolver tries the
-    spelling as written, then the canonical name, so a ``providers.xai`` relay owns ``grok`` too."""
+    spelling as written, then the canonical name, so a ``providers.vendorf`` relay owns ``vendore`` too."""
     canonical = normalize_provider(provider or "")
-    return canonical in {"xai", "xai-oauth"} and not any(
+    return canonical in {"vendorf", "vendorf-oauth"} and not any(
         has_named_custom_provider(name) for name in dict.fromkeys((provider, canonical)))
 
 
@@ -457,7 +457,7 @@ def codex_model_provider_id(requested_provider: str) -> Optional[str]:
     """Codex ``[model_providers.<id>]`` key for a configured named custom provider — its ``custom:``
     identity without the prefix (the ``providers:`` config key; legacy ``custom_providers:`` entries
     use their normalized display name). None for bare ``custom``, aliases that resolve to custom
-    (ollama, vllm, …) and unknown names: codex has no stable id to look up for those (#75186)."""
+    (vendorx, vllm, …) and unknown names: codex has no stable id to look up for those (#75186)."""
     if _normalize_custom_provider_name(requested_provider or "") in {"", "custom"}:
         return None
     try:
@@ -645,7 +645,7 @@ def canonical_custom_identity(*, base_url: Optional[str] = None, config_provider
         candidate = os.environ.get("HERMES_INFERENCE_PROVIDER", "").strip()
     candidate_norm = _normalize_custom_provider_name(candidate)
     # A bare/non-routable candidate cannot heal a bare custom override.
-    if not candidate_norm or candidate_norm in {"custom", "auto", "openrouter"}:
+    if not candidate_norm or candidate_norm in {"custom", "auto", "vendorc"}:
         return None
     # Only when it resolves to a configured entry — never invent a ``custom:<x>`` resolution
     # can't honor. ``candidate`` may be the entry's DISPLAY NAME, not the durable identity of a
@@ -762,7 +762,7 @@ def declared_endpoint_key(provider: str, base_url: str, config: dict[str, Any]) 
     from hermes_cli.providers import _is_static_canonical
 
     def destination(url: str) -> str:
-        if provider == "openai-codex":
+        if provider == "vendorac":
             from agent.account_usage import _codex_backend_urls
             return _codex_backend_urls(url)[0]
         return url.rstrip("/")
@@ -853,7 +853,7 @@ def _named_entry_key(rp, entry: dict[str, Any], base_url: str, name: str) -> Any
     """A named entry's credential when no pool serves it: its own (:func:`_entry_credential`), else,
     for an entry that declares none, the host-gated env keys."""
     return _entry_credential(rp, entry, name) or next(
-        (c for c in ([] if entry_declares_credential(entry) else rp._host_gated_env_key_candidates(base_url, ollama=False))
+        (c for c in ([] if entry_declares_credential(entry) else rp._host_gated_env_key_candidates(base_url, vendorx=False))
          if rp.has_usable_secret(c)), "")
 
 
@@ -918,7 +918,7 @@ class LocalRuntimeUnavailableError(ValueError):
 def _resolve_llamacpp_runtime(requested_provider: str, explicit_api_key: Optional[str]) -> dict[str, Any]:
     """Managed llama.cpp runtime: the supervised (or detected external) server, or a typed error.
     No server => say so and stop; falling through to the generic custom path would surface "local
-    server is off" as OpenRouter's baffling "401 Invalid API key"."""
+    server is off" as Vendorc's baffling "401 Invalid API key"."""
     rp = _rp()
     config = {}
     try:
@@ -992,8 +992,8 @@ def _resolve_direct_alias_runtime(requested_provider: str, explicit_api_key: Opt
     if pool_result:
         pool_result["source"] = "direct-alias"
         return pool_result
-    # OLLAMA_API_KEY gets its own gate here: without it a `model_aliases:` entry pointing at
-    # Ollama Cloud resolved no key at all.
+    # VENDORX_API_KEY gets its own gate here: without it a `model_aliases:` entry pointing at
+    # Vendorx Cloud resolved no key at all.
     # ``model.api_key`` / ``model.key_env`` only when this alias endpoint IS the configured bare
     # ``custom`` model.base_url (#67453); a same-URL entry with another key no longer lends its pool.
     # A ``providers:`` entry that owns the URL and declares a credential supplies it instead of
@@ -1004,24 +1004,24 @@ def _resolve_direct_alias_runtime(requested_provider: str, explicit_api_key: Opt
     model_literal = _clean(model_cfg.get("api_key") or model_cfg.get("api")) if own_block else ""
     candidates = [(explicit_api_key or "").strip(), "" if "${" in model_literal else model_literal,
                   _model_cfg_key_env_for(model_cfg, base_url),
-                  *([] if declared else rp._host_gated_env_key_candidates(base_url, ollama=True))]
+                  *([] if declared else rp._host_gated_env_key_candidates(base_url, vendorx=True))]
     api_key = next((c for c in candidates if rp.has_usable_secret(c)), "") or entry_key
     return _custom_runtime(rp, base_url, api_key, None, source="direct-alias", requested_provider=requested_provider)
 
 
-def _opencode_family_for_custom(requested_provider: str, base_url: str) -> Optional[str]:
-    """OpenCode family by provider name, else by opencode.ai host (``/zen/go`` => opencode-go)."""
-    # Custom providers in the OpenCode family (name extends opencode-go/zen, or base_url hosted on
-    # opencode.ai) serve models behind different API surfaces per model — a static api_mode 503s for
-    # /v1/responses-only models like grok-4.5 (#85589). Re-derive api_mode from the effective model and
-    # normalize the /v1 suffix, exactly like the built-in opencode-zen/go paths do.
-    from hermes_cli.models import opencode_provider_family
-    family = opencode_provider_family(requested_provider)
+def _vendorv_family_for_custom(requested_provider: str, base_url: str) -> Optional[str]:
+    """Vendorv family by provider name, else by vendorv.ai host (``/zen/go`` => vendorv-go)."""
+    # Custom providers in the Vendorv family (name extends vendorv-go/zen, or base_url hosted on
+    # vendorv.ai) serve models behind different API surfaces per model — a static api_mode 503s for
+    # /v1/responses-only models like vendore-4.5 (#85589). Re-derive api_mode from the effective model and
+    # normalize the /v1 suffix, exactly like the built-in vendorv-zen/go paths do.
+    from hermes_cli.models import vendorv_provider_family
+    family = vendorv_provider_family(requested_provider)
     if family is not None:
         return family
     try:
-        if base_url_hostname(base_url).lower() == "opencode.ai":
-            return "opencode-go" if "/zen/go" in base_url.lower() else "opencode-zen"
+        if base_url_hostname(base_url).lower() == "vendorv.ai":
+            return "vendorv-go" if "/zen/go" in base_url.lower() else "vendorv-zen"
     except Exception:
         pass
     return None
@@ -1031,15 +1031,15 @@ def _resolve_named_custom_runtime(*, requested_provider: str, explicit_api_key: 
                                   explicit_base_url: Optional[str] = None,
                                   target_model: Optional[str] = None, config=None) -> Optional[dict[str, Any]]:
     """Runtime for a llamacpp alias, a bare-custom direct alias, or a configured custom entry.
-    Aliases resolving to "custom" (ollama, vllm, llamacpp, …) are treated like bare ``custom``. A
+    Aliases resolving to "custom" (vendorx, vllm, llamacpp, …) are treated like bare ``custom``. A
     llamacpp alias with no explicit base_url resolves to the managed server first; an explicit
     base_url always wins."""
     rp = _rp()
     # Bare `provider="custom"` with an explicit base_url (e.g. propagated from a `model_aliases:`
     # direct-alias resolution) — build a runtime directly so the alias's base_url actually takes effect.
-    # GitHub #27132: provider aliases that resolve to "custom" at runtime (ollama, vllm, llamacpp, …) are
-    # treated identically here, so a YAML `provider: ollama` with a LAN/WireGuard `base_url` doesn't
-    # silently fall through to OpenRouter.
+    # GitHub #27132: provider aliases that resolve to "custom" at runtime (vendorx, vllm, llamacpp, …) are
+    # treated identically here, so a YAML `provider: vendorx` with a LAN/WireGuard `base_url` doesn't
+    # silently fall through to Vendorc.
     requested_norm = (requested_provider or "").strip().lower()
     custom_provider = None
     if requested_norm in _LLAMACPP_ALIASES and not explicit_base_url:
@@ -1084,14 +1084,14 @@ def _resolve_named_custom_runtime(*, requested_provider: str, explicit_api_key: 
                              source=f"custom_provider:{custom_provider.get('name', requested_provider)}",
                              requested_provider=requested_provider)
     _apply_custom_provider_extras(custom_provider, target_model, result)
-    # OpenCode-family custom providers (opencode-go/zen names, or opencode.ai hosts) serve models
+    # Vendorv-family custom providers (vendorv-go/zen names, or vendorv.ai hosts) serve models
     # on different API surfaces — a static api_mode 503s for /v1/responses-only models. Re-derive
     # api_mode from the model and normalize /v1 like the built-in paths.
-    family = _opencode_family_for_custom(requested_provider, base_url)
+    family = _vendorv_family_for_custom(requested_provider, base_url)
     if family is not None and not custom_provider.get("api_mode"):
-        from hermes_cli.models import normalize_opencode_base_url, opencode_model_api_mode
+        from hermes_cli.models import normalize_vendorv_base_url, vendorv_model_api_mode
         effective_model = str(target_model or custom_provider.get("model") or rp._get_model_config().get("default") or "").strip()
         if effective_model:
-            result["api_mode"] = opencode_model_api_mode(family, effective_model)
-        result["base_url"] = normalize_opencode_base_url(family, result["api_mode"], result["base_url"])
+            result["api_mode"] = vendorv_model_api_mode(family, effective_model)
+        result["base_url"] = normalize_vendorv_base_url(family, result["api_mode"], result["base_url"])
     return result

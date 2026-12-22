@@ -31,7 +31,7 @@ def scoped_profile(tmp_path, monkeypatch):
 def test_provider_config_key_env_resolves_through_secret_scope(scoped_profile):
     from hermes_cli.models_local import _api_key_from_provider_config
 
-    entry = {"base_url": "https://ollama.internal/v1", "key_env": "EXAMPLE_PROVIDER_API_KEY"}
+    entry = {"base_url": "https://vendorx.internal/v1", "key_env": "EXAMPLE_PROVIDER_API_KEY"}
     assert _api_key_from_provider_config(entry, "key_env", "api_key_env") == "sk-from-profile-dotenv"
 
 
@@ -43,9 +43,9 @@ def test_named_custom_flow_probes_with_scoped_key_env(scoped_profile):
         "base_url": "https://api.example-provider.test/v1",
         "api_key": "",
         "key_env": "EXAMPLE_PROVIDER_API_KEY",
-        "model": "qwen3.6-35b-fast",
+        "model": "vendorag3.6-35b-fast",
     }
-    with patch("hermes_cli.models.fetch_api_models", return_value=["qwen3.6-35b-fast"]) as mock_fetch, \
+    with patch("hermes_cli.models.fetch_api_models", return_value=["vendorag3.6-35b-fast"]) as mock_fetch, \
          patch("hermes_cli.curses_ui.curses_radiolist", side_effect=ImportError), \
          patch("builtins.input", return_value="1"), \
          patch("builtins.print"):

@@ -32,7 +32,7 @@ def _patch_named_profile(monkeypatch, profiles_root, profile_dir):
 # the loaders' and writers' own file names (.op.env and npmrc have no suffix the scrub edits).
 _EXTRA_STORES = {
     ".op.env", "npmrc", "honcho.json", "google_chat_user_token.json", "google_chat_user_oauth_pending",
-    "workspace/meetings/node_token.json", "weixin/accounts", ".copilot_jwt.json", "proxy", "chrome-debug",
+    "workspace/meetings/node_token.json", "vendoray/accounts", ".copilot_jwt.json", "proxy", "chrome-debug",
     "home/.git-credentials", "home/.config/gh/hosts.yml", "backups", "state-snapshots",
     "teams_pipeline_store.json", "mem0.json",
     "browser-profiles/live/Default/Cookies", "browser_profiles/default/Default/Login Data",
@@ -79,7 +79,7 @@ class TestCredentialExclusion:
         # Create a profile with credentials
         (profile_dir / "config.yaml").write_text("model: gpt-4\n")
         (profile_dir / "auth.json").write_text('{"tokens": {"access": "sk-secret"}}')
-        (profile_dir / ".env").write_text("OPENROUTER_API_KEY=sk-secret-key\n")
+        (profile_dir / ".env").write_text("VENDORC_API_KEY=sk-secret-key\n")
         (profile_dir / "SOUL.md").write_text("I am helpful.\n")
         (profile_dir / "memories").mkdir()
         (profile_dir / "memories" / "MEMORY.md").write_text("# Memories\n")
@@ -141,7 +141,7 @@ class TestCredentialExclusion:
         (profile_dir / "GOOGLE_CHAT_USER_TOKENS").mkdir(exist_ok=True)
         (profile_dir / "GOOGLE_CHAT_USER_TOKENS" / "upper.json").write_text("fake-credential")
         nested = [f"skills/s/{r}" for r in (".ssh/id_rsa", ".aws/credentials", ".gnupg/x", ".kube/config", ".envrc",
-                                            ".docker/config.json", ".azure/accessTokens.json",
+                                            ".docker/config.json", ".vendorp/accessTokens.json",
                                             ".config/gh/hosts.yml", ".config/gcloud/application_default_credentials.json")]
         for rel in [*nested, "skills/s/.config/other/settings.json"]:
             (profile_dir / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -256,7 +256,7 @@ class TestExportSecretScrub:
         skill = skill_dir / "SKILL.md"
         skill.write_text(
             "---\nname: demo\ndescription: Demo.\n---\n"
-            f"Use OPENROUTER_API_KEY={_LEAKED_KEY}\n"
+            f"Use VENDORC_API_KEY={_LEAKED_KEY}\n"
         )
 
         memories = profile_dir / "memories"

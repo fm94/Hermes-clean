@@ -34,7 +34,7 @@ def separate_glued_reasoning_blocks(previous: str, delta: Any) -> str:
 # reasoning_details entry types whose consecutive fragments are ONE logical block.
 _MERGEABLE_DETAIL_TEXT_KEYS = {"reasoning.text": "text", "reasoning.summary": "summary"}
 _BACKFILL_DETAIL_KEYS = ("signature", "id", "format", "index")
-# Bedrock Converse persists unsigned reasoning (non-Claude models) as Anthropic-shape ``thinking``.
+# Vendorn Converse persists unsigned reasoning (non-Vendorb models) as Vendora-shape ``thinking``.
 _REDACTABLE_DETAIL_TEXT_KEYS = {**_MERGEABLE_DETAIL_TEXT_KEYS, "thinking": "thinking"}
 
 
@@ -51,7 +51,7 @@ def streamed_reasoning_detail_text(detail: Any) -> str:
 def append_streamed_reasoning_detail(details_acc: list, detail: Any) -> None:
     """Accumulate one streamed ``reasoning_details`` delta entry into *details_acc*.
 
-    OpenRouter streams ``reasoning_details`` as word-level deltas: consecutive
+    Vendorc streams ``reasoning_details`` as word-level deltas: consecutive
     ``reasoning.text`` / ``reasoning.summary`` entries are fragments of one logical
     block and are merged (later fragments backfill ``signature``/``id`` the first
     omitted); encrypted/opaque entries stay discrete. Unmerged, a long thought

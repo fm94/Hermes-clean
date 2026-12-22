@@ -1097,22 +1097,22 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         )
         from hermes_cli.config import load_config, save_config
         cfg = load_config()
-        cfg["model"] = {"provider": "openrouter", "default": "openai/gpt-5.5"}
+        cfg["model"] = {"provider": "vendorc", "default": "openai/gpt-5.5"}
         save_config(cfg)
 
         resp = self.client.post(
             "/api/model/set",
             json={
                 "scope": "main",
-                "provider": "moonshotai",  # vendor prefix, not a provider
-                "model": "moonshotai/kimi-k2.6",
+                "provider": "vendoraeai",  # vendor prefix, not a provider
+                "model": "vendoraeai/vendoraf-k2.6",
             },
         )
         assert resp.status_code == 200
         data = resp.json()
         assert data["ok"] is True
-        assert data["provider"] == "openrouter"
-        assert data["model"] == "moonshotai/kimi-k2.6"
+        assert data["provider"] == "vendorc"
+        assert data["model"] == "vendoraeai/vendoraf-k2.6"
 
 
     def test_model_set_flips_a_stale_setup_record(self, monkeypatch):
@@ -1124,7 +1124,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
         fb.reset_for_tests()
         monkeypatch.setattr("hermes_cli.model_cost_guard.expensive_model_warning", lambda *_a, **_k: None)
-        monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda *_a, **_kw: False)
+        monkeypatch.setattr("agent.vendorn_adapter.has_aws_credentials", lambda *_a, **_kw: False)
         broadcasts = []
         monkeypatch.setattr(fb, "_broadcast", broadcasts.append)
         with fb._lock:
@@ -1334,8 +1334,8 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
         # OpenAI / vLLM / llama.cpp shape.
         assert _parse_model_ids(
-            FakeResp({"data": [{"id": "llama-3.1-8b"}, {"id": "qwen2.5-7b"}]})
-        ) == ["llama-3.1-8b", "qwen2.5-7b"]
+            FakeResp({"data": [{"id": "llama-3.1-8b"}, {"id": "vendorag2.5-7b"}]})
+        ) == ["llama-3.1-8b", "vendorag2.5-7b"]
         # Bare list of ids.
         assert _parse_model_ids(FakeResp({"data": ["m1", "m2"]})) == ["m1", "m2"]
         # Top-level list.
@@ -1441,13 +1441,13 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         get_config_path().write_text(
             "model:\n"
             "  provider: 2070\n"
-            "  default: Qwen.gguf\n"
+            "  default: Vendorag.gguf\n"
             "  base_url: http://127.0.0.1:1/v1\n"
             "providers:\n"
             "  2070:\n"
             "    name: 2070\n"
             "    base_url: http://127.0.0.1:1/v1\n"
-            "    model: Qwen.gguf\n",
+            "    model: Vendorag.gguf\n",
             encoding="utf-8",
         )
 
@@ -1482,17 +1482,17 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
         get_config_path().write_text(
             "model:\n"
-            "  provider: openrouter\n"
+            "  provider: vendorc\n"
             "  default: some/model\n"
             "providers:\n"
             "  local-127.0.0.1:8283:\n"
             "    name: Local (127.0.0.1:8283)\n"
             "    base_url: http://127.0.0.1:8283/v1\n"
-            "    model: Qwen.gguf\n"
+            "    model: Vendorag.gguf\n"
             "  EXllamav3:\n"
             "    name: EXllamav3\n"
             "    base_url: http://127.0.0.1:8290/v1\n"
-            "    model: Qwen3-27B\n",
+            "    model: Vendorag3-27B\n",
             encoding="utf-8",
         )
         dotted = "local-127.0.0.1:8283"
@@ -1503,11 +1503,11 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         saved = self.client.post(
             "/api/providers/custom-endpoints",
             json={"id": dotted, "name": "Local (127.0.0.1:8283)",
-                  "base_url": "http://127.0.0.1:8283/v1", "model": "Qwen2.gguf"},
+                  "base_url": "http://127.0.0.1:8283/v1", "model": "Vendorag2.gguf"},
         )
         assert saved.status_code == 200, saved.text
         providers = load_config()["providers"]
-        assert providers[dotted]["model"] == "Qwen2.gguf"
+        assert providers[dotted]["model"] == "Vendorag2.gguf"
         assert "local-127-0-0-1-8283" not in providers
 
         for key in (dotted, "EXllamav3"):
@@ -1979,33 +1979,33 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         save_env_value("HERMES_CUSTOM_127_0_0_1_8001_API_KEY", "secret-value")
         cfg = load_config()
         cfg["custom_providers"] = [{
-            "name": "Qwen Local",
+            "name": "Vendorag Local",
             "base_url": "http://127.0.0.1:8001/v1",
             "key_env": "HERMES_CUSTOM_127_0_0_1_8001_API_KEY",
-            "model": "qwen",
+            "model": "vendorag",
             "api_mode": "chat_completions",
         }]
         save_config(cfg)
 
         listed = {e["id"]: e for e in self.client.get("/api/providers/custom-endpoints").json()["endpoints"]}
-        assert listed["qwen-local"]["source"] == "custom_providers"
-        assert listed["qwen-local"]["has_api_key"] is True
+        assert listed["vendorag-local"]["source"] == "custom_providers"
+        assert listed["vendorag-local"]["has_api_key"] is True
 
         response = self.client.post("/api/providers/custom-endpoints", json={
-            "id": "qwen-local",
-            "name": "Qwen Local",
+            "id": "vendorag-local",
+            "name": "Vendorag Local",
             "base_url": "http://127.0.0.1:8001/v1",
-            "model": "qwen",
+            "model": "vendorag",
         })
         assert response.status_code == 200, response.text
 
         cfg = load_config()
         assert cfg.get("custom_providers") == []
-        assert cfg["providers"]["qwen-local"]["key_env"] == "HERMES_CUSTOM_127_0_0_1_8001_API_KEY"
+        assert cfg["providers"]["vendorag-local"]["key_env"] == "HERMES_CUSTOM_127_0_0_1_8001_API_KEY"
         rows = {e["id"]: e for e in self.client.get("/api/providers/custom-endpoints").json()["endpoints"]}
-        assert rows["qwen-local"]["source"] == "providers"
-        assert rows["qwen-local"]["has_api_key"] is True
-        assert rows["qwen-local"]["api_key_preview"] == "${HERMES_CUSTOM_127_0_0_1_8001_API_KEY}"
+        assert rows["vendorag-local"]["source"] == "providers"
+        assert rows["vendorag-local"]["has_api_key"] is True
+        assert rows["vendorag-local"]["api_key_preview"] == "${HERMES_CUSTOM_127_0_0_1_8001_API_KEY}"
 
     def test_legacy_custom_providers_entries_get_a_row_and_can_be_deleted(self):
         """A post-migration ``custom_providers:`` list entry is still routed by the
@@ -2018,7 +2018,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
             "modern": {"name": "Modern", "base_url": "https://llm.modern.com/v1", "model": "m"},
         }
         cfg["custom_providers"] = [
-            {"name": "Old Box", "base_url": "http://10.0.0.5:8080/v1", "model": "qwen"},
+            {"name": "Old Box", "base_url": "http://10.0.0.5:8080/v1", "model": "vendorag"},
         ]
         save_config(cfg)
 
@@ -2026,7 +2026,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         assert set(rows) == {"modern", "old-box"}
         assert rows["old-box"]["source"] == "custom_providers"
         assert rows["old-box"]["base_url"] == "http://10.0.0.5:8080/v1"
-        assert rows["old-box"]["model"] == "qwen"
+        assert rows["old-box"]["model"] == "vendorag"
 
         deleted = self.client.request("DELETE", "/api/providers/custom-endpoints/old-box")
         assert deleted.status_code == 200, deleted.text
@@ -2042,7 +2042,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
         cfg = load_config()
         cfg["custom_providers"] = [
-            {"name": "Old Box", "base_url": "http://127.0.0.1:1/v1", "model": "qwen", "api_key": "sk-old"},
+            {"name": "Old Box", "base_url": "http://127.0.0.1:1/v1", "model": "vendorag", "api_key": "sk-old"},
         ]
         save_config(cfg)
 
@@ -2052,7 +2052,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         assert cfg.get("custom_providers") == []
         assert cfg["providers"]["old-box"]["api"] == "http://127.0.0.1:1/v1"
         assert cfg["model"]["provider"] == "old-box"
-        assert cfg["model"]["default"] == "qwen"
+        assert cfg["model"]["default"] == "vendorag"
 
     def test_get_sessions_rejects_negative_limit(self):
         """limit=-1 must be rejected (422), not passed through to SQLite as
@@ -2386,35 +2386,35 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
         assert pick_silent_default_model([], "nous") == ""
         assert pick_silent_default_model([], "") == ""
-        assert pick_silent_default_model([], "openrouter") == ""
+        assert pick_silent_default_model([], "vendorc") == ""
 
-    def test_is_anthropic_frontier_tier(self):
+    def test_is_vendora_frontier_tier(self):
         """Unit coverage for the frontier-tier predicate used by the cost-safe
-        silent policy. Anchored on the claude- prefix so community/distill
+        silent policy. Anchored on the vendorb- prefix so community/distill
         slugs whose lowercase form merely contains opus are rejected."""
-        from hermes_cli.models import _is_anthropic_frontier_tier
+        from hermes_cli.models import _is_vendora_frontier_tier
 
         # Opus + Fable, dash + dot, vendor-prefixed, colon-suffixed.
-        assert _is_anthropic_frontier_tier("claude-opus-4-8") is True
-        assert _is_anthropic_frontier_tier("claude-opus-4.8") is True
-        assert _is_anthropic_frontier_tier("anthropic/claude-opus-4.8") is True
-        assert _is_anthropic_frontier_tier("claude-fable-5") is True
-        assert _is_anthropic_frontier_tier("anthropic/claude-fable-5") is True
-        assert _is_anthropic_frontier_tier("anthropic/claude-fable-5:thinking") is True
-        assert all(map(_is_anthropic_frontier_tier, ("claude-opus-5-0", "anthropic/claude-fable-5.2")))
+        assert _is_vendora_frontier_tier("vendorb-opus-4-8") is True
+        assert _is_vendora_frontier_tier("vendorb-opus-4.8") is True
+        assert _is_vendora_frontier_tier("vendora/vendorb-opus-4.8") is True
+        assert _is_vendora_frontier_tier("vendorb-fable-5") is True
+        assert _is_vendora_frontier_tier("vendora/vendorb-fable-5") is True
+        assert _is_vendora_frontier_tier("vendora/vendorb-fable-5:thinking") is True
+        assert all(map(_is_vendora_frontier_tier, ("vendorb-opus-5-0", "vendora/vendorb-fable-5.2")))
 
         # Sonnet / Haiku remain non-frontier.
-        assert _is_anthropic_frontier_tier("claude-sonnet-5") is False
-        assert _is_anthropic_frontier_tier("claude-haiku-4.5") is False
-        assert _is_anthropic_frontier_tier("anthropic/claude-sonnet-4.6") is False
+        assert _is_vendora_frontier_tier("vendorb-sonnet-5") is False
+        assert _is_vendora_frontier_tier("vendorb-haiku-4.5") is False
+        assert _is_vendora_frontier_tier("vendora/vendorb-sonnet-4.6") is False
 
-        # Community / distill / non-Anthropic must not match.
-        assert _is_anthropic_frontier_tier("qwopus3.6-27b-coder") is False
-        assert _is_anthropic_frontier_tier("jackrong/qwopus3.6-27b-coder") is False
-        assert _is_anthropic_frontier_tier("openai/gpt-5.5") is False
-        assert _is_anthropic_frontier_tier("z-ai/glm-5.2") is False
-        assert _is_anthropic_frontier_tier("") is False
-        assert _is_anthropic_frontier_tier(None) is False
+        # Community / distill / non-Vendora must not match.
+        assert _is_vendora_frontier_tier("qwopus3.6-27b-coder") is False
+        assert _is_vendora_frontier_tier("jackrong/qwopus3.6-27b-coder") is False
+        assert _is_vendora_frontier_tier("openai/gpt-5.5") is False
+        assert _is_vendora_frontier_tier("z-ai/vendoraj-5.2") is False
+        assert _is_vendora_frontier_tier("") is False
+        assert _is_vendora_frontier_tier(None) is False
 
 
 # ---------------------------------------------------------------------------
@@ -2732,7 +2732,7 @@ class TestNewEndpoints:
                 assert "is_set" in ev
         # active_provider summarizes the first provider flagged is_active
         # (some catalogs list two rows backed by the same config value, e.g.
-        # Firecrawl cloud + self-hosted both map to web.backend=firecrawl).
+        # Vendoraa cloud + self-hosted both map to web.backend=vendoraa).
         active = [p["name"] for p in data["providers"] if p["is_active"]]
         if active:
             assert data["active_provider"] == active[0]
@@ -2743,7 +2743,7 @@ class TestNewEndpoints:
         """Each provider row carries a server-computed readiness `status`.
 
         Regression: the GUI pilled every zero-env-var row "Ready" — including
-        logged-out Nous Subscription rows, xAI TTS without Grok OAuth, and
+        logged-out Nous Subscription rows, vendorf TTS without Vendore OAuth, and
         never-installed KittenTTS/Piper. The endpoint now reports the honest
         state so keyless ≠ ready.
         """
@@ -2757,13 +2757,13 @@ class TestNewEndpoints:
                 logged_in=False, source="none", fresh=False, paid_service_access=None
             ),
         )
-        # No xAI credentials → the Grok OAuth-backed row needs sign-in.
+        # No vendorf credentials → the Vendore OAuth-backed row needs sign-in.
         from hermes_cli import tools_config_post_setup
 
-        monkeypatch.setattr("tools.toolsets._xai_credentials_present", lambda: False)
+        monkeypatch.setattr("tools.toolsets._vendorf_credentials_present", lambda: False)
         # Local TTS engines not installed → their rows need setup.
         monkeypatch.setattr(tools_config_post_setup, "_module_installed", lambda name: False)
-        monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORZ_API_KEY", raising=False)
 
         resp = self.client.get("/api/tools/toolsets/tts/config")
         assert resp.status_code == 200
@@ -2776,11 +2776,11 @@ class TestNewEndpoints:
         assert by_name["Microsoft Edge TTS"]["status"] == "ready"
         # Keyless ≠ ready for gated rows:
         assert by_name["Nous Subscription"]["status"] == "needs_auth"
-        assert by_name["xAI TTS"]["status"] == "needs_auth"
+        assert by_name["vendorf TTS"]["status"] == "needs_auth"
         assert by_name["KittenTTS"]["status"] == "needs_setup"
         assert by_name["Piper"]["status"] == "needs_setup"
         # Keyed row with the key unset:
-        assert by_name["ElevenLabs"]["status"] == "needs_keys"
+        assert by_name["Vendorz"]["status"] == "needs_keys"
 
 
     def test_select_managed_nous_provider_reports_needs_nous_auth(self, monkeypatch):
@@ -2830,10 +2830,10 @@ class TestNewEndpoints:
         monkeypatch.setenv("SEARXNG_URL", "http://localhost:8888")
         # Give extract an explicit shared backend so the assertion isn't
         # hostage to whatever creds exist on the machine running the tests.
-        monkeypatch.setenv("FIRECRAWL_API_URL", "http://localhost:3002")
+        monkeypatch.setenv("VENDORAA_API_URL", "http://localhost:3002")
         base = self.client.put(
             "/api/tools/toolsets/web/provider",
-            json={"provider": "Firecrawl Self-Hosted"},
+            json={"provider": "Vendoraa Self-Hosted"},
         )
         assert base.status_code == 200
 
@@ -2850,17 +2850,17 @@ class TestNewEndpoints:
         cfg = load_config()
         assert cfg["web"]["search_backend"] == "searxng"
         # The shared backend selected first must be preserved for extract.
-        assert cfg["web"]["backend"] == "firecrawl"
+        assert cfg["web"]["backend"] == "vendoraa"
 
         # The REAL runtime resolution — not a parallel reimplementation.
         from tools.web_tools import _get_extract_backend, _get_search_backend
         assert _get_search_backend() == "searxng"
-        assert _get_extract_backend() == "firecrawl"
+        assert _get_extract_backend() == "vendoraa"
 
         # And the config endpoint reports the same split.
         data = self.client.get("/api/tools/toolsets/web/config").json()
         assert data["active_search_backend"] == "searxng"
-        assert data["active_extract_backend"] == "firecrawl"
+        assert data["active_extract_backend"] == "vendoraa"
 
 
     # -- Terminal execution backend picker ---------------------------------
@@ -2888,7 +2888,7 @@ class TestNewEndpoints:
 
         db = open_persistence(profile_scope())
         try:
-            seed_session(db, "skills-analytics-test", "cli", model="anthropic/claude-sonnet-4")
+            seed_session(db, "skills-analytics-test", "cli", model="vendora/vendorb-sonnet-4")
             db.usage.queue_usage(
                 "skills-analytics-test",
                 UsageDelta(tokens=TokenCounts(input_tokens=120, output_tokens=45)),
@@ -3240,21 +3240,21 @@ class TestModelContextLength:
 
         cfg = {
             "model": {
-                "default": "anthropic/claude-opus-4.6",
-                "provider": "openrouter",
+                "default": "vendora/vendorb-opus-4.6",
+                "provider": "vendorc",
                 "context_length": 200000,
             }
         }
         result = _normalize_config_for_web(cfg)
-        assert result["model"] == "anthropic/claude-opus-4.6"
+        assert result["model"] == "vendora/vendorb-opus-4.6"
         assert result["model_context_length"] == 200000
 
     def test_normalize_bare_string_model_yields_zero(self):
         """normalize should set model_context_length=0 for bare string model."""
         from hermes_cli.web_server_config import _normalize_config_for_web
 
-        result = _normalize_config_for_web({"model": "anthropic/claude-sonnet-4"})
-        assert result["model"] == "anthropic/claude-sonnet-4"
+        result = _normalize_config_for_web({"model": "vendora/vendorb-sonnet-4"})
+        assert result["model"] == "vendora/vendorb-sonnet-4"
         assert result["model_context_length"] == 0
 
 
@@ -3265,11 +3265,11 @@ class TestModelContextLength:
 
         # Set up disk config with model as a dict
         save_config({
-            "model": {"default": "anthropic/claude-opus-4.6", "provider": "openrouter"}
+            "model": {"default": "vendora/vendorb-opus-4.6", "provider": "vendorc"}
         })
 
         result = _denormalize_config_from_web({
-            "model": "anthropic/claude-opus-4.6",
+            "model": "vendora/vendorb-opus-4.6",
             "model_context_length": 100000,
         })
         assert isinstance(result["model"], dict)
@@ -3284,14 +3284,14 @@ class TestModelContextLength:
         from hermes_cli.config import save_config
 
         save_config({
-            "model": {"default": "anthropic/claude-sonnet-4", "provider": "anthropic",
+            "model": {"default": "vendora/vendorb-sonnet-4", "provider": "vendora",
                       "context_length": 100000}
         })
 
         result = _denormalize_config_from_web({"model_context_length": 200000})
         assert isinstance(result["model"], dict)
         assert result["model"]["context_length"] == 200000
-        assert result["model"]["default"] == "anthropic/claude-sonnet-4"
+        assert result["model"]["default"] == "vendora/vendorb-sonnet-4"
 
     def test_denormalize_model_alone_preserves_context_length(self):
         """The mirror case: editing only the Model field must not silently
@@ -3306,12 +3306,12 @@ class TestModelContextLength:
         from hermes_cli.config import save_config
 
         save_config({
-            "model": {"default": "anthropic/claude-sonnet-4", "context_length": 150000}
+            "model": {"default": "vendora/vendorb-sonnet-4", "context_length": 150000}
         })
 
-        result = _denormalize_config_from_web({"model": "anthropic/claude-opus-4.6"})
+        result = _denormalize_config_from_web({"model": "vendora/vendorb-opus-4.6"})
         assert result["model"]["context_length"] == 150000
-        assert result["model"]["default"] == "anthropic/claude-opus-4.6"
+        assert result["model"]["default"] == "vendora/vendorb-opus-4.6"
 
 
 class TestDenormalizeProviderSwitch:
@@ -3320,7 +3320,7 @@ class TestDenormalizeProviderSwitch:
     provider must follow it (issue #14058)."""
 
     def test_vendor_slug_switches_off_non_aggregator_provider(self):
-        """ollama-local + a vendor/model slug → switch to openrouter and drop
+        """vendorx-local + a vendor/model slug → switch to vendorc and drop
         the stale local base_url (the issue's exact repro)."""
         from hermes_cli.web_server_config import _denormalize_config_from_web
         from unittest.mock import patch as _patch
@@ -3329,18 +3329,18 @@ class TestDenormalizeProviderSwitch:
         save_config({
             "model": {
                 "default": "llama3.2",
-                "provider": "ollama-local",
+                "provider": "vendorx-local",
                 "base_url": "http://localhost:11434/v1",
                 "api_mode": "chat_completions",
             }
         })
 
-        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"):
-            result = _denormalize_config_from_web({"model": "google/gemini-2.5-flash"})
+        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "vendorc"):
+            result = _denormalize_config_from_web({"model": "google/vendord-2.5-flash"})
         model = result["model"]
-        assert model["provider"] == "openrouter"
-        assert model["default"] == "google/gemini-2.5-flash"
-        # The old ollama-local endpoint must not carry over to openrouter (the switch resolves
+        assert model["provider"] == "vendorc"
+        assert model["default"] == "google/vendord-2.5-flash"
+        # The old vendorx-local endpoint must not carry over to vendorc (the switch resolves
         # the aggregator's own endpoint instead of leaving the field blank or stale).
         assert model.get("base_url") != "http://localhost:11434/v1"
 
@@ -3352,15 +3352,15 @@ class TestDenormalizeProviderSwitch:
         from unittest.mock import patch as _patch
         from hermes_cli.config import save_config
 
-        save_config({"model": {"default": "llama3.2", "provider": "ollama-local"}})
+        save_config({"model": {"default": "llama3.2", "provider": "vendorx-local"}})
 
-        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"):
+        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "vendorc"):
             result = _denormalize_config_from_web({
-                "model": "google/gemini-2.5-flash",
+                "model": "google/vendord-2.5-flash",
                 "model_context_length": 128000,
             })
         model = result["model"]
-        assert model["provider"] == "openrouter"
+        assert model["provider"] == "vendorc"
         assert model["context_length"] == 128000
 
     def test_rejected_switch_is_400_and_leaves_the_model_block_byte_identical(self, monkeypatch):
@@ -3376,15 +3376,15 @@ class TestDenormalizeProviderSwitch:
         cfg_path.write_text(
             "model:\n"
             "  default: llama3.2\n"
-            "  provider: ollama-local\n"
+            "  provider: vendorx-local\n"
             "  base_url: http://localhost:11434/v1\n"
             "  api_mode: chat_completions\n"
             "  context_length: 32000\n"
             "  model_slots:\n"
-            "    fast: qwen3\n",
+            "    fast: vendorag3\n",
             encoding="utf-8")
         before = cfg_path.read_bytes()
-        monkeypatch.setattr("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter")
+        monkeypatch.setattr("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "vendorc")
         monkeypatch.setattr("hermes_cli.model_switch.switch_model",
                             lambda **_kw: ModelSwitchResult(success=False, error_message="models.dev offline"))
 
@@ -3413,8 +3413,8 @@ class TestModelInfoEndpoint:
 
         monkeypatch.setattr(_cfg_mod, "load_config", lambda: {
             "model": {
-                "default": "anthropic/claude-opus-4.6",
-                "provider": "openrouter",
+                "default": "vendora/vendorb-opus-4.6",
+                "provider": "vendorc",
                 "context_length": 100000,
             }
         })
@@ -3423,8 +3423,8 @@ class TestModelInfoEndpoint:
             resp = self.client.get("/api/model/info")
 
         data = resp.json()
-        assert data["model"] == "anthropic/claude-opus-4.6"
-        assert data["provider"] == "openrouter"
+        assert data["model"] == "vendora/vendorb-opus-4.6"
+        assert data["provider"] == "vendorc"
         assert data["auto_context_length"] == 200000
         assert data["config_context_length"] == 100000
         assert data["effective_context_length"] == 100000  # override wins
@@ -4686,7 +4686,7 @@ class TestValidateProviderCredential:
 
     def test_rejected_key_blocks(self, monkeypatch):
         monkeypatch.setattr("httpx.AsyncClient", _fake_httpx_async_client(status=401))
-        data = self._post("OPENROUTER_API_KEY", "sk-bogus").json()
+        data = self._post("VENDORC_API_KEY", "sk-bogus").json()
         assert data["ok"] is False and data["reachable"] is True
 
     def test_valid_key_passes(self, monkeypatch):
@@ -4696,14 +4696,14 @@ class TestValidateProviderCredential:
 
     def test_rate_limited_counts_as_valid(self, monkeypatch):
         monkeypatch.setattr("httpx.AsyncClient", _fake_httpx_async_client(status=429))
-        data = self._post("XAI_API_KEY", "xai-real").json()
+        data = self._post("VENDORF_API_KEY", "vendorf-real").json()
         assert data["ok"] is True
 
     def test_network_error_is_unreachable_not_blocking(self, monkeypatch):
         monkeypatch.setattr(
             "httpx.AsyncClient", _fake_httpx_async_client(raise_exc=True)
         )
-        data = self._post("OPENROUTER_API_KEY", "sk-real").json()
+        data = self._post("VENDORC_API_KEY", "sk-real").json()
         assert data["ok"] is False and data["reachable"] is False
 
 
@@ -5186,7 +5186,7 @@ def test_mount_spa_dynamic_web_dist_recheck(tmp_path, monkeypatch):
 class TestSubmittedCustomEndpointSurvivesAssignment:
     """#115661 follow-up: a bare-``custom`` main-slot pick carries the submitted endpoint as the
     current one (see ``_validated_main_model_selection``). Once the switch's credential step
-    re-resolves that target, an env endpoint (``CUSTOM_BASE_URL`` / ``OPENROUTER_BASE_URL``) could
+    re-resolves that target, an env endpoint (``CUSTOM_BASE_URL`` / ``VENDORC_BASE_URL``) could
     replace what the user typed and had persisted."""
 
     def test_submitted_custom_endpoint_wins_over_an_env_endpoint(self, monkeypatch):
@@ -5199,14 +5199,14 @@ class TestSubmittedCustomEndpointSurvivesAssignment:
         monkeypatch.setattr("hermes_cli.model_switch.get_model_info", lambda *a, **k: None)
         monkeypatch.setattr("hermes_cli.model_switch.get_model_capabilities", lambda *a, **k: None)
 
-        cfg = {"model": {"provider": "openrouter", "default": "m"}}
+        cfg = {"model": {"provider": "vendorc", "default": "m"}}
         result = _web_server_config._validated_main_model_selection(
-            cfg, "custom", "qwen3:8b", "https://api.anthropic.com", "submitted-key")
+            cfg, "custom", "vendorag3:8b", "https://api.vendora.com", "submitted-key")
 
-        assert result.base_url == "https://api.anthropic.com"
+        assert result.base_url == "https://api.vendora.com"
         # The wire protocol follows the endpoint that gets persisted, not the displaced env host.
-        assert result.api_mode == "anthropic_messages"
+        assert result.api_mode == "vendora_messages"
         applied = apply_main_model_assignment(cfg.get("model", {}), result, "submitted-key")
-        assert applied["base_url"] == "https://api.anthropic.com"
-        assert applied["api_mode"] == "anthropic_messages"
+        assert applied["base_url"] == "https://api.vendora.com"
+        assert applied["api_mode"] == "vendora_messages"
         assert applied["api_key"] == "submitted-key"

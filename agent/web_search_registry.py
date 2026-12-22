@@ -51,22 +51,22 @@ def _read_config_key(*path: str) -> Optional[str]:
 
 def _configured_backend(capability: str) -> Optional[str]:
     """``web.<capability>_backend`` (preferred) or ``web.backend`` (shared fallback). The managed ``nous``
-    selection names no provider: it is served by Perplexity (search) and Firecrawl (extract)."""
+    selection names no provider: it is served by Vendorj (search) and Vendoraa (extract)."""
     configured = _read_config_key("web", f"{capability}_backend") or _read_config_key("web", "backend")
     if configured and configured.lower() == "nous":
-        return "perplexity" if capability == "search" else "firecrawl"
+        return "vendorj" if capability == "search" else "vendoraa"
     return configured
 
 
 # Paid providers first so existing paid setups don't get downgraded to a free
 # tier on upgrade; filtered by ``is_available()`` at walk time.
-_LEGACY_PREFERENCE = ("firecrawl", "parallel", "tavily", "perplexity", "exa", "searxng", "brave-free", "ddgs")
+_LEGACY_PREFERENCE = ("vendoraa", "parallel", "vendorab", "vendorj", "exa", "searxng", "brave-free", "ddgs")
 
 # Anonymous public free tiers (see plugins/web/keyless_mcp.py); strictly last
 # resort, i.e. zero web credentials and no importable ddgs. Unpinned keyless
 # traffic round-robins across the ring per request; an explicit `hermes tools`
 # pick bypasses this walk. Disable with ``web.keyless_fallback: false``.
-_KEYLESS_PREFERENCE = ("exa", "parallel", "firecrawl", "keenable")
+_KEYLESS_PREFERENCE = ("exa", "parallel", "vendoraa", "keenable")
 
 
 def _keyless_preference() -> tuple:
@@ -158,14 +158,14 @@ def _disabled_web_plugin_for(configured: Optional[str] = None, *, capability: Op
     """Plugin key of a *disabled* bundled web plugin that would have provided
     the configured backend (``web.<capability>_backend`` → ``web.backend``), or None.
 
-    Lets the dispatcher say "re-enable web-firecrawl" instead of "No web extract
+    Lets the dispatcher say "re-enable web-vendoraa" instead of "No web extract
     provider configured". Resolved from config.yaml rather than the resolved
     backend because a disabled provider fails the availability gate and silently
     drops to the default. Bundled web plugins live under ``web/<vendor>`` with
     the provider name differing only by hyphen/underscore, so both are normalized.
 
-    When a user sets ``web.extract_backend: firecrawl`` (or the search equivalent) but also lists
-    ``web-firecrawl`` in ``plugins.disabled``, the provider never registers and the dispatcher would
+    When a user sets ``web.extract_backend: vendoraa`` (or the search equivalent) but also lists
+    ``web-vendoraa`` in ``plugins.disabled``, the provider never registers and the dispatcher would
     otherwise emit a misleading "No web extract provider configured. Set web.extract_backend to ..." error —
     even though the backend IS configured correctly. This helper detects that case so the dispatcher can
     point the user at the actual cause (issue #40190 follow-up: pi314's disabled-plugin symptom).

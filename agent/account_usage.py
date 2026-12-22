@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any, Callable, Optional
 
 import httpx
 
-from agent.anthropic_credentials import _is_oauth_token
-from agent.allowance.anthropic import resolve_anthropic_usage_token as resolve_anthropic_token
+from agent.vendora_credentials import _is_oauth_token
+from agent.allowance.vendora import resolve_vendora_usage_token as resolve_vendora_token
 from agent.retry_utils import parse_retry_after_seconds
 from hermes_cli.auth import AuthError, _read_codex_tokens, resolve_codex_runtime_credentials
 from hermes_cli.auth_codex import _codex_pool_route_base_url
@@ -30,7 +30,7 @@ def _utc_now() -> datetime:
 class AccountUsageRateLimited(Exception):
     """A usage endpoint answered 429: do not re-poll before ``reset_at``.
 
-    Raised by a fetcher (today: Anthropic ``/api/oauth/usage``) and turned into an
+    Raised by a fetcher (today: Vendora ``/api/oauth/usage``) and turned into an
     honest unavailable snapshot by :func:`fetch_account_usage` — the provider is
     rate-limited, not missing a credential. ``retry_after_s`` is the parsed
     ``retry-after`` value (delta-seconds, or an HTTP-date converted to a delay);
@@ -75,7 +75,7 @@ class AccountUsageWindow:
     reset_at: Optional[datetime] = None
     detail: Optional[str] = None
     # ``account``: exhausting this window exhausts the whole login (Codex session/weekly).
-    # ``model``: the window caps only one model family (Anthropic Opus/Sonnet weekly) and can
+    # ``model``: the window caps only one model family (Vendora Opus/Sonnet weekly) and can
     # never imply the account itself is out of quota.
     scope: str = "account"
 
@@ -296,7 +296,7 @@ _UsageKey = str | Callable[[], str] | None
 def account_limit_lines(provider: Optional[str], *, base_url: Optional[str] = None, api_key: _UsageKey = None,
                         markdown: bool = False) -> list[str]:
     """``/usage``'s provider plan-limits block on every surface: the built-in fetcher, else the plugin
-    profile's ``fetch_account_usage`` hook (Claude plan limits on DirectSDK). [] when there is none."""
+    profile's ``fetch_account_usage`` hook (Vendorb plan limits on DirectSDK). [] when there is none."""
     if not provider:
         return []
     return render_account_usage_lines(fetch_account_usage(provider, base_url=base_url, api_key=api_key),
@@ -377,7 +377,7 @@ def _resolve_codex_usage_credentials(
             singleton_key = ""
         if singleton_key != explicit_key:
             from agent.credential_pool import load_pool
-            entry = load_pool("openai-codex").try_refresh_matching(api_key_hint=explicit_key)
+            entry = load_pool("vendorac").try_refresh_matching(api_key_hint=explicit_key)
             if entry is None:
                 raise RuntimeError("Could not refresh the Codex credential this session runs on")
             return entry.runtime_api_key, _codex_pool_route_base_url(entry.runtime_base_url or base_url), None
@@ -407,12 +407,12 @@ def _resolve_codex_usage_credentials(
         logger.debug("codex ▸ /usage runtime resolver returned no creds; trying pool", exc_info=True)
     # Tier 3: pool credentials have no account_id concept → header omitted.
     from agent.credential_pool import load_pool
-    pool = load_pool("openai-codex")
+    pool = load_pool("vendorac")
     entry = pool.select()
     if entry is None:
         if pool.entries():
             raise UsageCredentialUnavailable()
-        raise NoCodexUsageCredential("No available openai-codex credential in credential pool")
+        raise NoCodexUsageCredential("No available vendorac credential in credential pool")
     # Pool rows keep the canonical URL; a gateway key must go to its route host, not chatgpt.com (#121486).
     return entry.runtime_api_key, _codex_pool_route_base_url(entry.runtime_base_url or base_url), None
 
@@ -510,7 +510,7 @@ def _fetch_codex_account_usage_impl(
         return None  # not signed in: the same None as every fetcher with no credential, and not logged
     try:
         if attempt is not None:
-            attempt.bind("openai-codex", token, resolved_base_url)
+            attempt.bind("vendorac", token, resolved_base_url)
         payload = _get_json(
             _codex_backend_urls(resolved_base_url)[0], _codex_headers(token, account_id), timeout=15.0,
         )
@@ -524,7 +524,7 @@ def _fetch_codex_account_usage_impl(
             base_url, api_key, force_refresh=True,
         )
         if attempt is not None:
-            attempt.bind("openai-codex", token, resolved_base_url)
+            attempt.bind("vendorac", token, resolved_base_url)
         payload = _get_json(
             _codex_backend_urls(resolved_base_url)[0], _codex_headers(token, account_id), timeout=15.0,
         )
@@ -539,7 +539,7 @@ def _fetch_codex_account_usage_impl(
         details.append(f"Credits balance: ${float(balance):.2f}")
     elif credits.get("has_credits") and credits.get("unlimited"):
         details.append("Credits balance: unlimited")
-    return _snapshot("openai-codex", "usage_api", windows, details, plan=_title_case_slug(payload.get("plan_type")),
+    return _snapshot("vendorac", "usage_api", windows, details, plan=_title_case_slug(payload.get("plan_type")),
                      identity=_codex_snapshot_identity(token), raw=payload)
 
 
@@ -678,18 +678,18 @@ def redeem_codex_reset_credit(
     return _codex_reset_outcome(body, available, token)
 
 
-def _get_anthropic_usage_payload(token: str) -> dict:
+def _get_vendora_usage_payload(token: str) -> dict:
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json", "Content-Type": "application/json",
-               "anthropic-beta": "oauth-2025-04-20", "User-Agent": "claude-code/2.1.0"}
-    return _get_json("https://api.anthropic.com/api/oauth/usage", headers, timeout=15.0)
+               "vendora-beta": "oauth-2025-04-20", "User-Agent": "vendorb-code/2.1.0"}
+    return _get_json("https://api.vendora.com/api/oauth/usage", headers, timeout=15.0)
 
 
-def _load_anthropic_pool():
+def _load_vendora_pool():
     from agent.credential_pool import load_pool
-    return load_pool("anthropic")
+    return load_pool("vendora")
 
 
-def _refresh_anthropic_usage_token(stale_token: str) -> Optional[str]:
+def _refresh_vendora_usage_token(stale_token: str) -> Optional[str]:
     """A replacement for the rejected *stale_token*, or None. Never raises.
 
     Only a pool OAuth entry with refresh material is force-refreshed: the pool benches an entry it
@@ -699,16 +699,16 @@ def _refresh_anthropic_usage_token(stale_token: str) -> Optional[str]:
     from agent.credential_pool import AUTH_TYPE_OAUTH
 
     try:
-        pool = _load_anthropic_pool()
+        pool = _load_vendora_pool()
         issuer = next((e for e in pool.entries() if e.runtime_api_key == stale_token), None)
         if issuer is None:
-            current = (resolve_anthropic_token() or "").strip()
+            current = (resolve_vendora_token() or "").strip()
             return current if current != stale_token and _is_oauth_token(current) else None
         if issuer.auth_type != AUTH_TYPE_OAUTH or not issuer.refresh_token:
             return None
         entry = pool.try_refresh_matching(api_key_hint=stale_token, credential_id=issuer.id)
     except Exception:
-        logger.debug("Anthropic usage: pool refresh after 401 failed", exc_info=True)
+        logger.debug("Vendora usage: pool refresh after 401 failed", exc_info=True)
         return None
     token = str(getattr(entry, "runtime_api_key", "") or getattr(entry, "access_token", "") or "").strip() if entry else ""
     return token if token and token != stale_token else None
@@ -734,14 +734,14 @@ class _UsageAttempt:
         self.identity = _token_identity(provider, token)
         self.base_url = base_url
 
-    def anthropic_payload(self, token: str) -> dict:
+    def vendora_payload(self, token: str) -> dict:
         from agent.account_usage_cache import _token_identity
 
-        self.identity = _token_identity("anthropic", token)
-        return _get_anthropic_usage_payload(token)
+        self.identity = _token_identity("vendora", token)
+        return _get_vendora_usage_payload(token)
 
 
-def _fetch_anthropic_account_usage(
+def _fetch_vendora_account_usage(
     base_url: Optional[str] = None, api_key: Optional[str] = None, attempt: Optional[_UsageAttempt] = None,
 ) -> Optional[AccountUsageSnapshot]:
     # An explicit api_key (live agent / per-credential pool read) must not be shadowed by
@@ -749,15 +749,15 @@ def _fetch_anthropic_account_usage(
     # report THAT credential's usage. An API key answers the OAuth usage endpoint with
     # 401, so only an OAuth-shaped token reaches the fetch.
     explicit = str(api_key or "").strip()
-    token = explicit or (resolve_anthropic_token() or "").strip()
+    token = explicit or (resolve_vendora_token() or "").strip()
     if not token:
         return None
     if not _is_oauth_token(token):
-        return _snapshot("anthropic", "oauth_usage_api", [], [],
-                         unavailable_reason="Anthropic account limits are only available for OAuth-backed Claude accounts.")
+        return _snapshot("vendora", "oauth_usage_api", [], [],
+                         unavailable_reason="Vendora account limits are only available for OAuth-backed Vendorb accounts.")
     attempt = attempt or _UsageAttempt()
     try:
-        payload = attempt.anthropic_payload(token)
+        payload = attempt.vendora_payload(token)
     except httpx.HTTPStatusError as exc:
         # The resolver is deliberately read-only, so a pool row whose access token expired while no
         # inference ran (e.g. dashboards polling `hermes usage`) answers 401 here forever. Refresh
@@ -766,11 +766,11 @@ def _fetch_anthropic_account_usage(
         # A 429 propagates: ``fetch_account_usage`` reports it as a rate limit for every fetcher.
         if exc.response.status_code != 401 or explicit:
             raise
-        refreshed = _refresh_anthropic_usage_token(token)
+        refreshed = _refresh_vendora_usage_token(token)
         if not refreshed:
             raise
         token = refreshed
-        payload = attempt.anthropic_payload(token)
+        payload = attempt.vendora_payload(token)
     windows = _usage_windows(
         payload, (("five_hour", "Current session"), ("seven_day", "Current week"), ("seven_day_opus", "Opus week"),
                   ("seven_day_sonnet", "Sonnet week")), "utilization", "resets_at", fraction=True,
@@ -781,21 +781,21 @@ def _fetch_anthropic_account_usage(
     used_credits, monthly_limit = extra.get("used_credits"), extra.get("monthly_limit")
     if extra.get("is_enabled") and _is_num(used_credits) and _is_num(monthly_limit):
         details.append(f"Extra usage: {used_credits:.2f} / {monthly_limit:.2f} {extra.get('currency') or 'USD'}")
-    return _snapshot("anthropic", "oauth_usage_api", windows, details, identity=attempt.identity)
+    return _snapshot("vendora", "oauth_usage_api", windows, details, identity=attempt.identity)
 
 
-def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[str],
+def _fetch_vendorc_account_usage(base_url: Optional[str], api_key: Optional[str],
                                     attempt: Optional[_UsageAttempt] = None) -> Optional[AccountUsageSnapshot]:
     # A bound session must not select or even load an ambient pool.
     runtime = ({"api_key": api_key, "base_url": base_url} if api_key and base_url else
-               resolve_runtime_provider(requested="openrouter", explicit_base_url=base_url, explicit_api_key=api_key))
+               resolve_runtime_provider(requested="vendorc", explicit_base_url=base_url, explicit_api_key=api_key))
     resolved = runtime.get("api_key")
     token = resolved.strip() if isinstance(resolved, str) else ""
     if not token:
         return None
     normalized = str(runtime.get("base_url", "") or "").rstrip("/")
     if attempt is not None:
-        attempt.bind("openrouter", token, normalized)
+        attempt.bind("vendorc", token, normalized)
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     with httpx.Client(timeout=10.0) as client:
         def _data(path: str) -> dict:
@@ -830,19 +830,19 @@ def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[s
         details.append(" • ".join(usage_parts))
     from agent.account_usage_cache import _token_identity
 
-    return _snapshot("openrouter", "credits_api", windows, details, identity=_token_identity("openrouter", token))
+    return _snapshot("vendorc", "credits_api", windows, details, identity=_token_identity("vendorc", token))
 
 
 _UsageFetcher = Callable[[Optional[str], Optional[str], _UsageAttempt], Optional[AccountUsageSnapshot]]
 _USAGE_FETCHERS: dict[str, _UsageFetcher] = {
-    "openai-codex": _fetch_codex_account_usage, "anthropic": _fetch_anthropic_account_usage,
-    "openrouter": _fetch_openrouter_account_usage,
+    "vendorac": _fetch_codex_account_usage, "vendora": _fetch_vendora_account_usage,
+    "vendorc": _fetch_vendorc_account_usage,
 }
 
 # Picker per-credential variants: same parsers/fetch shape, but a failure is never repaired by
 # rotating/refreshing a credential (see ``fetch_account_usage(read_only=True)``).
 _READ_ONLY_USAGE_FETCHERS: dict[str, _UsageFetcher] = {
-    "openai-codex": _fetch_codex_account_usage_read_only,
+    "vendorac": _fetch_codex_account_usage_read_only,
 }
 
 

@@ -28,7 +28,7 @@ from tests.fakes.platforms._standin import wait_until
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_KEY")
-_STRIP_PREFIXES = ("HERMES_", "TELEGRAM_", "DISCORD_", "SLACK_", "OPENAI_", "ANTHROPIC_", "OPENROUTER_",
+_STRIP_PREFIXES = ("HERMES_", "TELEGRAM_", "DISCORD_", "SLACK_", "OPENAI_", "VENDORA_", "VENDORC_",
                    "GATEWAY_", "NOUS_")
 _TOKEN_RE = re.compile(r"\[in:([A-Za-z0-9_.-]+)\]")
 

@@ -42,7 +42,7 @@ Create the simplest possible cute IP character: a compact, lovable symbol that r
 > - **Image generation path**: use the built-in `image_generate` tool with
 >   `aspect_ratio="square"`. The active backend is user-configured — do not
 >   pick or switch models. Modern instruction-following backends (GPT Image,
->   Seedream, FLUX, Grok Imagine) take the full prompt skeleton with the
+>   Seedream, FLUX, Vendore Imagine) take the full prompt skeleton with the
 >   natural-language `Constraints:` line; `image_generate` exposes no
 >   `negative_prompt` parameter, so always use the main-prompt constraints
 >   mode described below.

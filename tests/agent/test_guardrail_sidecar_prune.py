@@ -1,5 +1,5 @@
 """A call dropped by the turn guardrails (dedup, delegate cap) must leave the native replay
-sidecars too: Converse replays ``bedrock_content_blocks`` / ``anthropic_content_blocks`` ahead of
+sidecars too: Converse replays ``vendorn_content_blocks`` / ``vendora_content_blocks`` ahead of
 ``tool_calls`` and rejects a ``toolUse`` with no ``toolResult``."""
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class _HistoryAgent:
 
 def _agent():
     agent = AIAgent.__new__(AIAgent)
-    agent.provider, agent.model, agent.session_id, agent.tools = "bedrock", "m", "s1", []
+    agent.provider, agent.model, agent.session_id, agent.tools = "vendorn", "m", "s1", []
     agent.valid_tool_names = {"read_file", "delegate_task"}
     agent.log_prefix = ""
     agent.quiet_mode, agent.verbose_logging = True, False
@@ -46,10 +46,10 @@ def _no_metrics(monkeypatch):
 
 
 def _converse(*blocks):
-    """A real Converse response through the production Bedrock transport."""
-    from agent.transports.bedrock import BedrockTransport
+    """A real Converse response through the production Vendorn transport."""
+    from agent.transports.vendorn import VendornTransport
 
-    return BedrockTransport().normalize_response({
+    return VendornTransport().normalize_response({
         "output": {"message": {"role": "assistant", "content": list(blocks)}}, "stopReason": "tool_use"})
 
 
@@ -86,7 +86,7 @@ def _run_round(monkeypatch, message):
 
 def _assert_every_tool_use_answered(row):
     """Build the next Converse request the way the agent would: one result per kept call."""
-    from agent.bedrock_adapter import convert_messages_to_converse
+    from agent.vendorn_adapter import convert_messages_to_converse
 
     results = [{"role": "tool", "tool_call_id": tc["id"], "content": "ok"} for tc in row["tool_calls"]]
     _system, wire = convert_messages_to_converse([{"role": "user", "content": "go"}, row, *results])
@@ -96,21 +96,21 @@ def _assert_every_tool_use_answered(row):
     return wire[1]["content"]
 
 
-def test_duplicate_call_in_parallel_batch_leaves_bedrock_sidecar(monkeypatch):
+def test_duplicate_call_in_parallel_batch_leaves_vendorn_sidecar(monkeypatch):
     message = _converse(_SIGNED, {"text": "Reading both."}, _tool_use("tu_a", path="a"),
                         _tool_use("tu_dup", path="a"), _tool_use("tu_b", path="b"))
-    captured = copy.deepcopy(message.provider_data["bedrock_content_blocks"])
+    captured = copy.deepcopy(message.provider_data["vendorn_content_blocks"])
 
     row = _run_round(monkeypatch, message)
 
     assert [tc["id"] for tc in row["tool_calls"]] == ["tu_a", "tu_b"]
     blocks = _assert_every_tool_use_answered(row)  # the Converse ValidationException shape
     # Exactly the dropped call's block goes; reasoning/text/order survive byte-for-byte.
-    assert row["bedrock_content_blocks"] == [captured[0], captured[1], captured[2], captured[4]]
+    assert row["vendorn_content_blocks"] == [captured[0], captured[1], captured[2], captured[4]]
     assert blocks[0] == {"reasoningContent": {"reasoningText": {"text": "plan", "signature": "sig-1"}}}
 
 
-def test_capped_delegate_calls_leave_bedrock_sidecar(monkeypatch):
+def test_capped_delegate_calls_leave_vendorn_sidecar(monkeypatch):
     from agent.subagents import spawn as delegate_tool
 
     monkeypatch.setattr(delegate_tool, "_get_max_concurrent_children", lambda: 1)
@@ -120,19 +120,19 @@ def test_capped_delegate_calls_leave_bedrock_sidecar(monkeypatch):
     row = _run_round(monkeypatch, message)
 
     assert [tc["id"] for tc in row["tool_calls"]] == ["tu_d1", "tu_r"]
-    assert [next(iter(b)) for b in row["bedrock_content_blocks"]] == ["reasoningContent", "toolUse", "toolUse"]
+    assert [next(iter(b)) for b in row["vendorn_content_blocks"]] == ["reasoningContent", "toolUse", "toolUse"]
     _assert_every_tool_use_answered(row)
 
 
-def test_no_drop_leaves_bedrock_sidecar_identical(monkeypatch):
+def test_no_drop_leaves_vendorn_sidecar_identical(monkeypatch):
     message = _converse(_SIGNED, _tool_use("tu_a", path="a"), _tool_use("tu_b", path="b"))
-    sidecar = message.provider_data["bedrock_content_blocks"]
+    sidecar = message.provider_data["vendorn_content_blocks"]
     before = copy.deepcopy(sidecar)
 
     row = _run_round(monkeypatch, message)
 
-    assert message.provider_data["bedrock_content_blocks"] is sidecar
-    assert row["bedrock_content_blocks"] == before
+    assert message.provider_data["vendorn_content_blocks"] is sidecar
+    assert row["vendorn_content_blocks"] == before
     _assert_every_tool_use_answered(row)
 
 
@@ -144,12 +144,12 @@ def test_mixed_invalid_batch_keeps_the_invalid_calls_block(monkeypatch):
     row = _run_round(monkeypatch, message)
 
     assert [tc["id"] for tc in row["tool_calls"]] == ["tu_a", "tu_bad"]
-    assert [b["toolUse"]["toolUseId"] for b in row["bedrock_content_blocks"] if "toolUse" in b] == ["tu_a", "tu_bad"]
+    assert [b["toolUse"]["toolUseId"] for b in row["vendorn_content_blocks"] if "toolUse" in b] == ["tu_a", "tu_bad"]
     _assert_every_tool_use_answered(row)
 
 
-def test_duplicate_call_leaves_anthropic_sidecar(monkeypatch):
-    from agent.transports.anthropic import AnthropicTransport
+def test_duplicate_call_leaves_vendora_sidecar(monkeypatch):
+    from agent.transports.vendora import VendoraTransport
 
     def _block(**fields):
         return SimpleNamespace(model_dump=lambda **_: dict(fields), **fields)
@@ -159,15 +159,15 @@ def test_duplicate_call_leaves_anthropic_sidecar(monkeypatch):
         _block(type="tool_use", id="toolu_a", name="read_file", input={"path": "a"}),
         _block(type="tool_use", id="toolu_dup", name="read_file", input={"path": "a"}),
     ])
-    message = AnthropicTransport().normalize_response(response)
-    assert len(message.provider_data["anthropic_content_blocks"]) == 3
+    message = VendoraTransport().normalize_response(response)
+    assert len(message.provider_data["vendora_content_blocks"]) == 3
 
     row = _run_round(monkeypatch, message)
 
     assert [tc["id"] for tc in row["tool_calls"]] == ["toolu_a"]
-    assert [(b["type"], b.get("id")) for b in row["anthropic_content_blocks"]] == [
+    assert [(b["type"], b.get("id")) for b in row["vendora_content_blocks"]] == [
         ("thinking", None), ("tool_use", "toolu_a")]
-    assert row["anthropic_content_blocks"][0]["signature"] == "sig-1"
-    # The AnthropicBedrock -> Converse fallback replays this sidecar for Claude.
+    assert row["vendora_content_blocks"][0]["signature"] == "sig-1"
+    # The VendoraVendorn -> Converse fallback replays this sidecar for Vendorb.
     blocks = _assert_every_tool_use_answered(row)
     assert json.dumps(blocks[0]["reasoningContent"]["reasoningText"]["signature"]) == '"sig-1"'

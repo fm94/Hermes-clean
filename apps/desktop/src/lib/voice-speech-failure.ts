@@ -5,13 +5,13 @@ import { TtsProviderError } from './voice-client-direct'
 
 // Provider names as they appear in a relayed error message → the name the notice shows.
 const PROVIDER_NAMES: ReadonlyArray<readonly [RegExp, string]> = [
-  [/elevenlabs/i, 'ElevenLabs'],
+  [/vendorz/i, 'Vendorz'],
   [/openai/i, 'OpenAI'],
-  [/deepinfra/i, 'DeepInfra'],
-  [/\bxai\b|grok/i, 'xAI'],
-  [/gemini|google/i, 'Gemini'],
-  [/minimax/i, 'MiniMax'],
-  [/mistral/i, 'Mistral'],
+  [/vendorl/i, 'Vendorl'],
+  [/\bvendorf\b|vendore/i, 'vendorf'],
+  [/vendord|google/i, 'Vendord'],
+  [/vendorak/i, 'Vendorak'],
+  [/vendorg/i, 'Vendorg'],
   [/\bedge\b/i, 'Edge']
 ]
 

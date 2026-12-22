@@ -535,7 +535,7 @@ API keys are read from `/opt/data/.env` inside the container. You can also pass 
 ```sh
 docker run -it --rm \
   -v ~/.hermes:/opt/data \
-  -e ANTHROPIC_API_KEY="sk-ant-..." \
+  -e VENDORA_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   nousresearch/hermes-agent
 ```
@@ -565,7 +565,7 @@ services:
     environment:
       - HERMES_DASHBOARD=1
       # Uncomment to forward specific env vars instead of using .env file:
-      # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # - VENDORA_API_KEY=${VENDORA_API_KEY}
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
       # - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
     deploy:
@@ -687,8 +687,8 @@ The image uses Debian 13.4 and includes:
 
 - A Python 3.14 environment synchronized from the committed `uv.lock`, followed
   by a no-dependency editable install of Hermes.
-- The curated extras `all`, `messaging`, `otlp`, `anthropic`, `bedrock`,
-  `azure-identity`, and `matrix`. This is not `--all-extras`.
+- The curated extras `all`, `messaging`, `otlp`, `vendora`, `vendorn`,
+  `vendorp-identity`, and `matrix`. This is not `--all-extras`.
 - Node.js 26 and npm from the digest-pinned Node source image.
 - PM-pinned uv, full Chromium, FFmpeg, and ripgrep in `/opt/hermes/tools`.
 - System Git, OpenSSH, Docker CLI, and Chromium shared libraries.
@@ -706,7 +706,7 @@ checksummed browser serves both headless browsing and headed Agent Screen
 sessions. The cost is image size — the full build is larger than the headless
 shell earlier images shipped.
 
-Opt-in backend SDKs (Edge TTS, Firecrawl, Exa, platform adapters, plugin
+Opt-in backend SDKs (Edge TTS, Vendoraa, Exa, platform adapters, plugin
 dependencies) install on first use into PM dependency generations under
 `/opt/data/installs`, so they survive container recreation and image updates.
 The image's own `/opt/hermes/.venv` is never modified. On each boot the
@@ -891,7 +891,7 @@ The entrypoint script and `/opt/data` semantics are inherited unchanged, so the 
 
 ### Complex tools or multi-service stacks — run a sidecar container
 
-For tools that bring their own service (a database, a web server, a queue, a headless browser farm) or that are too heavy to live inside the Hermes container, run them as a separate container on a shared Docker network. Hermes reaches the sidecar by container name, the same way it reaches a local inference server (see [Connecting to local inference servers](#connecting-to-local-inference-servers-vllm-ollama-etc)).
+For tools that bring their own service (a database, a web server, a queue, a headless browser farm) or that are too heavy to live inside the Hermes container, run them as a separate container on a shared Docker network. Hermes reaches the sidecar by container name, the same way it reaches a local inference server (see [Connecting to local inference servers](#connecting-to-local-inference-servers-vllm-vendorx-etc)).
 
 ```yaml
 services:
@@ -925,9 +925,9 @@ From inside the Hermes container, the sidecar is reachable at `http://my-tool:<p
 
 If a tool is likely to be useful to most Hermes Agent users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [hermes-agent repository](https://github.com/NousResearch/hermes-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
 
-## Connecting to local inference servers (vLLM, Ollama, etc.)
+## Connecting to local inference servers (vLLM, Vendorx, etc.)
 
-When running Hermes in Docker and your inference server (vLLM, Ollama, text-generation-inference, etc.) is also running on the host or in another container, networking requires extra attention.
+When running Hermes in Docker and your inference server (vLLM, Vendorx, text-generation-inference, etc.) is also running on the host or in another container, networking requires extra attention.
 
 ### Docker Compose (recommended)
 
@@ -939,7 +939,7 @@ services:
     image: vllm/vllm-openai:latest
     container_name: vllm
     command: >
-      --model Qwen/Qwen2.5-7B-Instruct
+      --model Vendorag/Vendorag2.5-7B-Instruct
       --served-model-name my-model
       --host 0.0.0.0
       --port 8000
@@ -1046,15 +1046,15 @@ You should see a JSON response listing your served model. If this fails, check:
 2. The inference server is listening on `0.0.0.0`, not `127.0.0.1`
 3. The port number matches
 
-### Ollama
+### Vendorx
 
-Ollama works the same way. If Ollama runs on the host, use `host.docker.internal:11434` (macOS/Windows) or `127.0.0.1:11434` (Linux with `--network host`). If Ollama runs in its own container on the same Docker network:
+Vendorx works the same way. If Vendorx runs on the host, use `host.docker.internal:11434` (macOS/Windows) or `127.0.0.1:11434` (Linux with `--network host`). If Vendorx runs in its own container on the same Docker network:
 
 ```yaml
 model:
   provider: custom
   model: llama3
-  base_url: http://ollama:11434/v1
+  base_url: http://vendorx:11434/v1
   api_key: "none"
 ```
 

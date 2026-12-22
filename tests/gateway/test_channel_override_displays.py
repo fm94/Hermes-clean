@@ -30,7 +30,7 @@ def home(tmp_path, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text(
-        yaml.safe_dump({"model": {"default": "global/default-model", "provider": "openrouter"}}), encoding="utf-8")
+        yaml.safe_dump({"model": {"default": "global/default-model", "provider": "vendorc"}}), encoding="utf-8")
     import gateway.run as gateway_run
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -65,8 +65,8 @@ async def test_footer_preview_prefers_session_model_override_over_channel_pin(ho
     runner = _runner()
     event = _event("/footer on", "777")
     runner._session_model_overrides[runner._session_key_for_source(event.source)] = {
-        "model": "session/picked-model", "provider": "openrouter", "api_key": "sk-test",
-        "base_url": "https://openrouter.ai/api/v1"}
+        "model": "session/picked-model", "provider": "vendorc", "api_key": "sk-test",
+        "base_url": "https://vendorc.ai/api/v1"}
     reply = await runner._handle_footer_command(event)
     assert "picked-model" in reply and "lane-model" not in reply
 

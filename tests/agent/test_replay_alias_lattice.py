@@ -60,7 +60,7 @@ def test_reciprocal_composite_and_split_alias_ownership(tmp_path):
                     active_system_prompt="sys", current_turn_user_idx=len(loaded) - 1,
                 )
                 san = sanitize_api_messages(built)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     w = ChatCompletionsTransport().convert_messages(san, provider=prov)
                     assert [m["content"] for m in w if m["role"] == "tool"] == ["saved A", "saved B"]
                 resp = _chat_messages_to_responses_input(san)
@@ -161,7 +161,7 @@ def test_overlapping_pair_lattice_zero_receipt_and_reverse_wire_pairing():
     )
     san = sanitize_api_messages(built)
     assert [m["content"] for m in san if m["role"] == "tool"] == ["ab", "ac", "db", "dc"]
-    for prov in ("openai", "mistral"):
+    for prov in ("openai", "vendorg"):
         w = ChatCompletionsTransport().convert_messages(san, provider=prov)
         assert [m["content"] for m in w if m["role"] == "tool"] == ["ab", "ac", "db", "dc"]
     resp = _chat_messages_to_responses_input(san)
@@ -191,7 +191,7 @@ def test_overlapping_pair_lattice_zero_receipt_and_reverse_wire_pairing():
     br, _ = build_api_messages(dummy_agent, zr, ext_prefetch_cache={}, plugin_user_context="",
                                active_system_prompt="sys", current_turn_user_idx=len(zr) - 1)
     sr = sanitize_api_messages(br)
-    for prov in ("openai", "mistral"):
+    for prov in ("openai", "vendorg"):
         wr = ChatCompletionsTransport().convert_messages(sr, provider=prov)
         a_ids = [tc["id"] for m in wr if m["role"] == "assistant" for tc in (m.get("tool_calls") or ())]
         assert a_ids == [m["tool_call_id"] for m in wr if m["role"] == "tool"] and len(set(a_ids)) == 4
@@ -250,7 +250,7 @@ def test_mixed_name_overlapping_alias_lattice_and_shared_uid():
                         active_system_prompt="sys", current_turn_user_idx=len(msgs) - 1,
                     )
                     san = sanitize_api_messages(built)
-                    for prov in ("openai", "mistral"):
+                    for prov in ("openai", "vendorg"):
                         w = ChatCompletionsTransport().convert_messages(san, provider=prov)
                         a_ids = [tc["id"] for m in w if m["role"] == "assistant" for tc in (m.get("tool_calls") or ())]
                         r_ids = [m["tool_call_id"] for m in w if m["role"] == "tool"]
@@ -264,7 +264,7 @@ def test_mixed_name_overlapping_alias_lattice_and_shared_uid():
 def test_mixed_bare_owner_lattice_all_permutations():
     """Verify R49 P2-1: A(write_file, a, -), B(write_file, a, b), C(patch, a, -) preserves all 3
     distinguishable calls across all 6 call orderings, zero & genuine C receipts, UID-less & shared-UID,
-    and exact 1:1 wire correspondence across OpenAI Chat, Mistral Chat, and Codex Responses."""
+    and exact 1:1 wire correspondence across OpenAI Chat, Vendorg Chat, and Codex Responses."""
     import itertools
     from agent.agent_runtime_helpers import sanitize_api_messages
     from agent.codex_responses_adapter import _chat_messages_to_responses_input
@@ -306,7 +306,7 @@ def test_mixed_bare_owner_lattice_all_permutations():
                     active_system_prompt="sys", current_turn_user_idx=len(msgs) - 1,
                 )
                 san = sanitize_api_messages(built)
-                for prov in ("openai", "mistral"):
+                for prov in ("openai", "vendorg"):
                     w = ChatCompletionsTransport().convert_messages(san, provider=prov)
                     a_ids = [tc["id"] for m in w if m["role"] == "assistant" for tc in (m.get("tool_calls") or ())]
                     r_ids = [m["tool_call_id"] for m in w if m["role"] == "tool"]
@@ -362,7 +362,7 @@ def test_residual_bare_uid_wire_disambiguation_all_permutations():
                 active_system_prompt="sys", current_turn_user_idx=len(msgs) - 1,
             )
             san = sanitize_api_messages(built)
-            for prov in ("openai", "mistral"):
+            for prov in ("openai", "vendorg"):
                 w = ChatCompletionsTransport().convert_messages(san, provider=prov)
                 a_tcs = [tc for m in w if m["role"] == "assistant" for tc in (m.get("tool_calls") or ())]
                 t_rows = [m for m in w if m["role"] == "tool"]

@@ -13,7 +13,7 @@ from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
 from hermes_cli import main as hermes_main
 
 _SNAPSHOT = AccountUsageSnapshot(
-    provider="openai-codex", source="usage_api", fetched_at=datetime(2026, 9, 19, 12, 0, tzinfo=UTC),
+    provider="vendorac", source="usage_api", fetched_at=datetime(2026, 9, 19, 12, 0, tzinfo=UTC),
     plan="Plus",
     windows=(
         AccountUsageWindow(label="Session", used_percent=37.0, reset_at=datetime(2026, 9, 19, 21, 0, tzinfo=UTC)),
@@ -41,11 +41,11 @@ def test_hermes_usage_json_is_one_stable_document(capsys):
         calls.append(provider)
         return _SNAPSHOT
 
-    assert _run(["usage", "--json", "--provider", "openai-codex"], fetch) == 0
+    assert _run(["usage", "--json", "--provider", "vendorac"], fetch) == 0
     out, err = capsys.readouterr()
     doc = json.loads(out)
-    assert calls == ["openai-codex"] and err == ""
-    assert doc["provider"] == "openai-codex" and doc["plan"] == "Plus"
+    assert calls == ["vendorac"] and err == ""
+    assert doc["provider"] == "vendorac" and doc["plan"] == "Plus"
     assert doc["fetched_at"] == "2026-09-19T12:00:00+00:00"
     assert doc["windows"] == [
         {"label": "Session", "used_percent": 37.0, "resets_at": "2026-09-19T21:00:00+00:00", "detail": None},
@@ -57,10 +57,10 @@ def test_hermes_usage_json_is_one_stable_document(capsys):
 
 def test_hermes_usage_without_credential_exits_nonzero_with_one_stderr_line(capsys):
     # fetch_account_usage returns None when no credential resolves (or the fetch fails) — script-friendly failure.
-    assert _run(["usage", "--json", "--provider", "openai-codex"], lambda provider, **kw: None) == 1
+    assert _run(["usage", "--json", "--provider", "vendorac"], lambda provider, **kw: None) == 1
     out, err = capsys.readouterr()
     assert out == ""
-    assert err.count("\n") == 1 and "openai-codex" in err
+    assert err.count("\n") == 1 and "vendorac" in err
 
 
 def test_hermes_usage_names_and_logs_the_http_status_of_a_rejected_fetch(capsys, caplog, monkeypatch):
@@ -69,14 +69,14 @@ def test_hermes_usage_names_and_logs_the_http_status_of_a_rejected_fetch(capsys,
 
     from agent import account_usage
 
-    request = httpx.Request("GET", "https://api.anthropic.com/api/oauth/usage")
+    request = httpx.Request("GET", "https://api.vendora.com/api/oauth/usage")
 
     def rejected(_base_url, _api_key, _attempt):
         raise httpx.HTTPStatusError("401", request=request, response=httpx.Response(401, request=request))
 
-    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "anthropic", rejected)
+    monkeypatch.setitem(account_usage._USAGE_FETCHERS, "vendora", rejected)
     with patch.object(hermes_main, "_plugin_cli_discovery_needed", return_value=False), \
-         patch.object(sys, "argv", ["hermes", "usage", "--json", "--provider", "anthropic"]), \
+         patch.object(sys, "argv", ["hermes", "usage", "--json", "--provider", "vendora"]), \
          caplog.at_level("WARNING", logger="agent.account_usage"):
         try:
             hermes_main.main()
@@ -100,7 +100,7 @@ def test_hermes_usage_names_an_exhausted_codex_pool_not_a_missing_credential(tmp
 
     home = tmp_path / "hermes"
     home.mkdir()
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": [{
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": [{
         "id": "e0", "label": "device_code", "auth_type": "oauth", "source": "device_code", "priority": 0,
         "access_token": f"{_b64({'alg': 'none'})}.{_b64({'exp': int(time.time()) + 86400})}.sig",
         "refresh_token": "r", "last_status": "exhausted", "last_error_code": 429,
@@ -108,7 +108,7 @@ def test_hermes_usage_names_an_exhausted_codex_pool_not_a_missing_credential(tmp
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     with patch.object(hermes_main, "_plugin_cli_discovery_needed", return_value=False), \
-         patch.object(sys, "argv", ["hermes", "usage", "--provider", "openai-codex"]):
+         patch.object(sys, "argv", ["hermes", "usage", "--provider", "vendorac"]):
         try:
             hermes_main.main()
             code = 0

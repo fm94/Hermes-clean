@@ -511,7 +511,7 @@ export const esRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'Canal donde el bot envía mensajes proactivos (resultados de rutinas, recordatorios).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'Canal o grupo predeterminado para entregar resultados de rutinas.'
       }
     }
@@ -731,9 +731,9 @@ export const esRedesign: RedesignOverlay = {
     ],
     voiceEngineChained: 'Voz a texto + voz del agente',
     voiceEngineLive: 'GPT-Live (full-duplex, delega en el agente)',
-    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delega en el agente)',
-    voiceEngineGrokLive: 'Grok Voice (full-duplex, delega en el agente)',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delega en el agente)',
+    voiceEngineVendordLive: 'Vendord Live (full-duplex, delega en el agente)',
+    voiceEngineVendoreLive: 'Vendore Voice (full-duplex, delega en el agente)',
+    voiceEngineVendorzLive: 'Vendorz Realtime (full-duplex, delega en el agente)',
     attachUrlDesc: 'El agente obtendrá la página y la incluirá como contexto para este turno.',
     queueDroppedBody:
       'Se descartó esta entrada en segundo plano porque su chat no se pudo reanudar tras varios intentos. El resto de la cola no se ha visto afectado.',
@@ -972,7 +972,7 @@ export const esRedesign: RedesignOverlay = {
     action: 'Importar chat',
     search: 'Buscar en los chats cargados',
     scanError: 'No se pudieron encontrar chats',
-    emptyHelp: 'Aquí aparecerán los chats de Claude Code y Codex de esta máquina.',
+    emptyHelp: 'Aquí aparecerán los chats de Vendorb Code y Codex de esta máquina.',
     searchHelp: 'Prueba con otro título o carpeta, o carga más chats.',
     more: 'Cargar más chats',
     chooseHelp: 'Elige un chat para leer su historial antes de traerlo a Hermes.'

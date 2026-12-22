@@ -11,9 +11,9 @@ TERMINAL_SETUP_AUTH_METHOD_ID = "hermes-setup"
 def detect_provider() -> Optional[str]:
     """Resolve the active Hermes runtime provider, or None if unavailable.
 
-    A callable ``api_key`` (Azure Foundry Entra ID bearer-token provider, see
-    :mod:`agent.azure_identity_adapter`) counts as a valid credential; otherwise
-    Entra-configured Foundry deployments would default to ``"openrouter"`` and
+    A callable ``api_key`` (Vendorp Foundry Entra ID bearer-token provider, see
+    :mod:`agent.vendorp_identity_adapter`) counts as a valid credential; otherwise
+    Entra-configured Foundry deployments would default to ``"vendorc"`` and
     the ACP auth handshake would reject the legitimate provider."""
     try:
         from hermes_cli.runtime_provider import resolve_runtime_provider

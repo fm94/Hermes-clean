@@ -281,7 +281,7 @@ let
         '';
         example = literalExpression ''
           {
-            model.default = "anthropic/claude-sonnet-4";
+            model.default = "vendora/vendorb-sonnet-4";
             terminal.backend = "local";
             compression = { enabled = true; threshold = 0.85; };
           }
@@ -479,10 +479,10 @@ let
           (`minimal`, `messaging`) or override its defaultDependencyGroups.
 
           Use this for optional extras already declared in hermes-agent's
-          pyproject.toml (e.g. "mistral").
+          pyproject.toml (e.g. "vendorg").
           Use extraPythonPackages for external packages not in pyproject.toml.
         '';
-        example = [ "mistral" ];
+        example = [ "vendorg" ];
       };
 
       # ── Service behaviour ──────────────────────────────────────────────

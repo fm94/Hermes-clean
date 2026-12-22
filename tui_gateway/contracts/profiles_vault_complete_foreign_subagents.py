@@ -3,7 +3,7 @@
 
 Profiles are the ws twin of the dashboard's ``/api/profiles``; the vault handlers are the
 Desktop's Settings → Credential Vault door (metadata only — a secret never appears in a result);
-completions feed the composer popovers; ``session.foreign.*`` browses Claude Code / Codex
+completions feed the composer popovers; ``session.foreign.*`` browses Vendorb Code / Codex
 histories on the serving backend; ``subagent.*`` is the session-scoped roster of live children.
 """
 
@@ -627,7 +627,7 @@ method("vault.remove", params=VaultRemoveParams, result=VaultRemoveResult,
 
 
 class ForeignSource(WireEnum):
-    claude = "claude"
+    vendorb = "vendorb"
     codex = "codex"
 
 
@@ -661,7 +661,7 @@ class SessionForeignListResult(Result):
 
 
 method("session.foreign.list", params=SessionForeignListParams, result=SessionForeignListResult,
-       doc="One page of Claude Code / Codex sessions found on the serving backend.")
+       doc="One page of Vendorb Code / Codex sessions found on the serving backend.")
 
 
 class ForeignTurn(Result):

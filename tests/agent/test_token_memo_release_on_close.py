@@ -56,8 +56,8 @@ def test_compression_evicts_the_bodies_the_summary_replaced(tmp_path, monkeypatc
 
     db = storage_handle(tmp_path)
     seed_session(db, "S", "cli")
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model",
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model",
                         platform="cli", quiet_mode=True, persistence=db, session_id="S",
                         skip_context_files=True, skip_memory=True)
     agent.context_compressor = MagicMock()
@@ -104,11 +104,11 @@ def test_compression_telemetry_does_not_pin_the_one_shot_summary_prompt():
 
 
 def test_close_evicts_a_prompt_caching_split_system_prompt():
-    from agent.prompt_caching import apply_anthropic_cache_control
+    from agent.prompt_caching import apply_vendora_cache_control
 
     static = "the static, cacheable system prefix " * 2000
     full = static + "\nper-session suffix: today's date and the active model"
-    request = apply_anthropic_cache_control([{"role": "system", "content": full}, {"role": "user", "content": "hi"}],
+    request = apply_vendora_cache_control([{"role": "system", "content": full}, {"role": "user", "content": "hi"}],
                                             static_system_prefix=static)
     assert isinstance(request[0]["content"], list)  # the real split shape the memo sees
     estimate_messages_tokens_rough(request)

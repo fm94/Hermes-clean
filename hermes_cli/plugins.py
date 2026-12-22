@@ -120,7 +120,7 @@ VALID_HOOKS: set[str] = {
     # normalized text/lifecycle and cannot transform the stream.
     "on_stream_start", "on_stream_delta", "on_stream_end", "on_interim_message",
     # pre_verify: once per turn when the agent edited code and is about to verify/finish. Return
-    # {"action": "continue", "message"} (or Claude-Code Stop {"decision": "block", "reason"}) to keep
+    # {"action": "continue", "message"} (or Vendorb-Code Stop {"decision": "block", "reason"}) to keep
     # going; anything else finishes. Bounded by agent.max_verify_nudges.
     "pre_verify", "pre_api_request", "post_api_request", "api_request_error", "llm_http_response",
     # pre/post_auxiliary_call: once per physical provider attempt of an auxiliary LLM call
@@ -1452,7 +1452,7 @@ def get_pre_verify_continue_message(
     *, session_id: str = "", platform: str = "", model: str = "", coding: bool = False,
     attempt: int = 0, final_response: str = "", changed_paths: Optional[list[str]] = None,
 ) -> Optional[str]:
-    """Check ``pre_verify`` hooks for ``{"action": "continue", "message"}`` (or Claude-Code Stop
+    """Check ``pre_verify`` hooks for ``{"action": "continue", "message"}`` (or Vendorb-Code Stop
     ``{"decision": "block", "reason"}``) to keep the turn going; first non-empty message wins, any
     other return lets the turn finish. ``coding``/``attempt`` let hooks scope and self-throttle."""
     hook_results = invoke_hook(

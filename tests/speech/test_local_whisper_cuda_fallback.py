@@ -1,4 +1,4 @@
-"""Local Whisper on a machine without the NVIDIA CUDA libraries (cuBLAS/cuDNN).
+"""Local Whisper on a machine without the VENDORQ CUDA libraries (cuBLAS/cuDNN).
 
 A fake faster-whisper whose CUDA device raises the Windows missing-DLL error, at load or on the
 first decode (faster-whisper decodes lazily while segments are iterated). Contract: transcription

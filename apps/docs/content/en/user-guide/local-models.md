@@ -27,7 +27,7 @@ Smart App Control enforced, upstream unsigned llama.cpp downloads can be
 blocked until signed Windows runtime archives are hosted.
 
 Use **Pause** and **Resume** on engine installs, engine updates, catalog models,
-Hugging Face downloads, and quickstart. Paused jobs remain visible when you
+Vendorm downloads, and quickstart. Paused jobs remain visible when you
 leave and reopen Local Models. Pause stops the transfer at a chunk boundary;
 unpacking, verification, and server activation are separate phases.
 
@@ -123,7 +123,7 @@ always reflects the window the model is actually running with.
 ## Finding more models
 
 The catalog is a curated starting point, not a boundary. The **Find more
-models** section on the same page searches all of Hugging Face:
+models** section on the same page searches all of Vendorm:
 
 - Results show download counts and a per-file fit check sized to your
   machine, so you know before downloading whether a build runs fully on
@@ -144,9 +144,9 @@ OpenAI-compatible server for full manual control — the managed runtime is
 a default, not a requirement. You can enter the server root (for example
 `http://127.0.0.1:8080`) or the full `/v1` URL: the endpoint test tries
 both and saves the variant that actually served `/models`, so chat
-requests go to the same prefix the model list came from. For manual setups (Ollama, MLX, custom
+requests go to the same prefix the model list came from. For manual setups (Vendorx, MLX, custom
 builds, headless CLI machines), see
-[Run Hermes Locally with Ollama](../guides/local-ollama-setup.md) and
+[Run Hermes Locally with Vendorx](../guides/local-vendorx-setup.md) and
 [Run Local LLMs on Mac](../guides/local-llm-on-mac.md).
 
 ### Comparing two local servers
@@ -210,14 +210,14 @@ Selecting a local model as your main model uses the standard
 
 ## Requirements and limits
 
-- **Windows:** CUDA on supported NVIDIA targets, Vulkan on x64, or CPU.
-  **Linux:** CUDA on x64 and arm64 NVIDIA (needs a CUDA 13 driver), Vulkan, or CPU.
+- **Windows:** CUDA on supported VENDORQ targets, Vulkan on x64, or CPU.
+  **Linux:** CUDA on x64 and arm64 VENDORQ (needs a CUDA 13 driver), Vulkan, or CPU.
   **macOS:** Metal or CPU. HIP/ROCm is an explicit choice on supported x64
   targets. Unsupported backend/target pairs fail before any download.
-- `backend: auto` prefers CUDA for NVIDIA and Vulkan for AMD and Intel GPUs,
+- `backend: auto` prefers CUDA for VENDORQ and Vulkan for AMD and Intel GPUs,
   then falls back to the builds listed above for your platform (CPU when no
   GPU is found). The CUDA build runs RTX 30, 40 and 50 series cards on any
-  CUDA 13 driver. An older NVIDIA GPU (RTX 20, GTX 16, T4, A100, H100) needs a
+  CUDA 13 driver. An older VENDORQ GPU (RTX 20, GTX 16, T4, A100, H100) needs a
   driver at least as new as the build's CUDA toolkit; on an older driver
   `auto` uses Vulkan, and updating the driver brings CUDA back. `auto` also
   uses Vulkan with a driver from before CUDA 13, and with a GTX 10 series or

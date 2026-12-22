@@ -7,11 +7,11 @@ write the domain-specific logic.
 
 To run:
     cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver
-    OPENROUTER_API_KEY=... uv run --with openai python /path/to/this_file.py \
+    VENDORC_API_KEY=... uv run --with openai python /path/to/this_file.py \
         --num_iterations 3 --num_parents_per_iteration 2 \
         --output_dir ~/.hermes/cache/scratch/my_problem
 
-The pattern mirrors `scripts/parrot_openrouter.py` (the working reference).
+The pattern mirrors `scripts/parrot_vendorc.py` (the working reference).
 """
 from __future__ import annotations
 
@@ -44,10 +44,10 @@ DEFAULT_MODEL = os.environ.get("EVOLVER_MODEL", "openai/gpt-4o-mini")
 
 
 def _client() -> OpenAI:
-    key = os.environ.get("OPENROUTER_API_KEY")
+    key = os.environ.get("VENDORC_API_KEY")
     if not key:
-        sys.exit("OPENROUTER_API_KEY is not set")
-    return OpenAI(api_key=key, base_url="https://openrouter.ai/api/v1")
+        sys.exit("VENDORC_API_KEY is not set")
+    return OpenAI(api_key=key, base_url="https://vendorc.ai/api/v1")
 
 
 def _prompt_llm(prompt: str, max_tokens: int = 1024) -> str:

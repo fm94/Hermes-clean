@@ -11,8 +11,8 @@ Differences from the TypeScript original are format-only: Hermes transcripts
 carry `tool_calls` on assistant rows and one `role: tool` row per result, so a
 "message" here is one chat row and `preserve_recent_messages` counts rows.
 
-Transport is OpenRouter's Decisions API (`POST /api/alpha/decisions`, model
-`~typesafe/jev-latest`), so the eval needs only OPENROUTER_API_KEY.
+Transport is Vendorc's Decisions API (`POST /api/alpha/decisions`, model
+`~typesafe/jev-latest`), so the eval needs only VENDORC_API_KEY.
 """
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ INPUT_CHARS = (1000, 200, 60)
 TEXT_HEAD = 400
 TEXT_TAIL = 150
 REQUEST_OVERHEAD_TOKENS = 20
-OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
-OPENROUTER_JEV_MODEL = "~typesafe/jev-latest"
+VENDORC_DECISIONS_URL = "https://vendorc.ai/api/alpha/decisions"
+VENDORC_JEV_MODEL = "~typesafe/jev-latest"
 
 _TOKEN_PIECES = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]")
 _WS = re.compile(r"\s+")
@@ -421,14 +421,14 @@ def apply_decisions(messages, decisions: list[Decision], calls: list[ToolCall], 
     return kept
 
 
-def openrouter_asker(api_key: Optional[str] = None, model: str = OPENROUTER_JEV_MODEL,
-                     url: str = OPENROUTER_DECISIONS_URL, timeout: float = 120.0) -> Callable:
-    """`ask(state, questions) -> response dict` over OpenRouter's Decisions API."""
+def vendorc_asker(api_key: Optional[str] = None, model: str = VENDORC_JEV_MODEL,
+                     url: str = VENDORC_DECISIONS_URL, timeout: float = 120.0) -> Callable:
+    """`ask(state, questions) -> response dict` over Vendorc's Decisions API."""
     import urllib.request
 
-    key = api_key or os.environ.get("OPENROUTER_API_KEY") or ""
+    key = api_key or os.environ.get("VENDORC_API_KEY") or ""
     if not key:
-        raise RuntimeError("OPENROUTER_API_KEY is not configured")
+        raise RuntimeError("VENDORC_API_KEY is not configured")
 
     def ask(state, questions):
         body = json.dumps({"model": model, "state": state, "questions": questions}).encode()
@@ -450,7 +450,7 @@ class JevCompactor:
 
     def __init__(self, asker: Optional[Callable] = None, options: Optional[JevOptions] = None,
                  concurrency: int = 4):
-        self.asker = asker or openrouter_asker()
+        self.asker = asker or vendorc_asker()
         self.opt = options or JevOptions()
         self.concurrency = concurrency
         self.usage = JevUsage()
@@ -557,5 +557,5 @@ def fake_asker(keep_call: float = 0.2, keep_result: float = 0.1) -> Callable:
 
 __all__ = [
     "JevCompactor", "JevOptions", "JevUsage", "apply_decisions", "batch_calls", "collect_tool_calls",
-    "decide_call", "estimate_tokens", "fake_asker", "fit_state", "openrouter_asker", "questions_for",
+    "decide_call", "estimate_tokens", "fake_asker", "fit_state", "vendorc_asker", "questions_for",
 ]

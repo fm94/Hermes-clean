@@ -47,12 +47,12 @@ def _fake_switch_result():
     return ModelSwitchResult(
         success=True,
         new_model="openai/gpt-5.5-pro",
-        target_provider="openrouter",
+        target_provider="vendorc",
         provider_changed=False,
         api_key="sk-test",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="https://vendorc.ai/api/v1",
         api_mode="chat_completions",
-        provider_label="OpenRouter",
+        provider_label="Vendorc",
     )
 
 
@@ -73,7 +73,7 @@ def _setup_isolated_home(tmp_path, monkeypatch, *, warn):
     hermes_home.mkdir()
     cfg_path = hermes_home / "config.yaml"
     cfg_path.write_text(
-        yaml.safe_dump({"model": {"default": "old-model", "provider": "openrouter"}, "providers": {}}),
+        yaml.safe_dump({"model": {"default": "old-model", "provider": "vendorc"}, "providers": {}}),
         encoding="utf-8",
     )
 
@@ -135,7 +135,7 @@ async def test_failed_inplace_swap_aborts_commit(tmp_path, monkeypatch):
     class _FailingAgent:
         def __init__(self):
             self.model = "old-model"
-            self.provider = "openrouter"
+            self.provider = "vendorc"
 
         def switch_model(self, **kwargs):
             # Mirrors agent_runtime_helpers.switch_model: the real method

@@ -151,7 +151,7 @@ def validate_deferred_call_args(name: str, args: dict[str, Any]) -> Optional[str
     """
     try:
         from tools.registry import registry as _registry
-        # The schema tool_describe served, dynamic overrides included (ElevenLabs drops `text`).
+        # The schema tool_describe served, dynamic overrides included (Vendorz drops `text`).
         served = _registry.get_definitions({name}, quiet=True)
         schema = served[0] if served else _registry.get_schema(name)
         if not isinstance(schema, dict):
@@ -988,8 +988,8 @@ def _resolve_active_context_length() -> int:
             return 0
         # health: allow PLC0415 -- at module top it adds 166 modules (0.26 s) to every importer of tools.deferral
         from agent.model_metadata import get_cached_context_length, get_model_context_length
-        # Honor explicit `model.context_length` in config.yaml — short-circuits the OpenRouter /models probe
-        # at get_model_context_length step 0, so non-OpenRouter providers don't pay the ~2-3s OpenRouter
+        # Honor explicit `model.context_length` in config.yaml — short-circuits the Vendorc /models probe
+        # at get_model_context_length step 0, so non-Vendorc providers don't pay the ~2-3s Vendorc
         # fetch at every CLI startup. See issue #46620.
         raw_ctx = model_cfg.get("context_length")
         config_ctx = raw_ctx if isinstance(raw_ctx, int) and raw_ctx > 0 else None

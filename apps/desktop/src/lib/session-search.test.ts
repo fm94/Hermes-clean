@@ -14,7 +14,7 @@ function makeSession(overrides: Partial<SessionInfo> = {}): SessionInfo {
     is_active: false,
     last_active: 1_000,
     message_count: 2,
-    model: 'claude',
+    model: 'vendorb',
     output_tokens: 0,
     preview: 'Fix Desktop session search',
     source: 'cli',

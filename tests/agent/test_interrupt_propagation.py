@@ -35,7 +35,7 @@ class TestInterruptPropagationToChild(unittest.TestCase):
         agent.quiet_mode = True
         # Provider/model/base_url are read by stale-timeout resolution paths;
         # the specific values don't matter for interrupt tests.
-        agent.provider = "openrouter"
+        agent.provider = "vendorc"
         agent.model = "test/model"
         agent._base_url = "http://localhost:1234"
         return agent

@@ -53,7 +53,7 @@ repair a Nix store path with pip.
 ## Prerequisites
 
 - **Nix with flakes enabled** — [Determinate Nix](https://install.determinate.systems) recommended (enables flakes by default)
-- **API keys** for the services you want to use (at minimum: an OpenRouter or Anthropic key)
+- **API keys** for the services you want to use (at minimum: an Vendorc or Vendora key)
 
 ---
 
@@ -138,7 +138,7 @@ This module needs NixOS. Hermes is an agent for one person. If you want an agent
 { config, ... }: {
   services.hermes-agent = {
     enable = true;
-    settings.model.default = "anthropic/claude-sonnet-4";
+    settings.model.default = "vendora/vendorb-sonnet-4";
     environmentFiles = [ config.sops.secrets."hermes-env".path ];
     addToSystemPackages = true;
   };
@@ -148,10 +148,10 @@ This module needs NixOS. Hermes is an agent for one person. If you want an agent
 That's it. `nixos-rebuild switch` creates the `hermes` user, generates `config.yaml`, wires up secrets, and starts the gateway — a long-running service that connects the agent to messaging platforms (Telegram, Discord, etc.) and listens for incoming messages.
 
 :::warning[Secrets are required]
-The `environmentFiles` line above assumes you have [sops-nix](https://github.com/Mic92/sops-nix) or [agenix](https://github.com/ryantm/agenix) configured. The file should contain at least one LLM provider key (e.g., `OPENROUTER_API_KEY=sk-or-...`). See [Secrets Management](#secrets-management) for full setup. If you don't have a secrets manager yet, you can use a plain file as a starting point — just ensure it's not world-readable:
+The `environmentFiles` line above assumes you have [sops-nix](https://github.com/Mic92/sops-nix) or [agenix](https://github.com/ryantm/agenix) configured. The file should contain at least one LLM provider key (e.g., `VENDORC_API_KEY=sk-or-...`). See [Secrets Management](#secrets-management) for full setup. If you don't have a secrets manager yet, you can use a plain file as a starting point — just ensure it's not world-readable:
 
 ```bash
-echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o hermes /dev/stdin /var/lib/hermes/env
+echo "VENDORC_API_KEY=sk-or-your-key" | sudo install -m 0600 -o hermes /dev/stdin /var/lib/hermes/env
 ```
 
 ```nix
@@ -266,7 +266,7 @@ The `settings` option accepts an arbitrary attrset that is rendered as `config.y
 ```nix
 # base.nix
 services.hermes-agent.settings = {
-  model.default = "anthropic/claude-sonnet-4";
+  model.default = "vendora/vendorb-sonnet-4";
   toolsets = [ "all" ];
   terminal = { backend = "local"; timeout = 180; };
 };
@@ -281,7 +281,7 @@ services.hermes-agent.settings = {
 Both are deep-merged at evaluation time. Nix-declared keys always win over keys in an existing `config.yaml` on disk, but **user-added keys that Nix doesn't touch are preserved**. This means if the agent or a manual edit adds keys like `skills.disabled` or `streaming.enabled`, they survive `nixos-rebuild switch`.
 
 :::note[Model naming]
-`settings.model.default` uses the model identifier your provider expects. With [OpenRouter](https://openrouter.ai) (the default), these look like `"anthropic/claude-sonnet-4"` or `"google/gemini-3-flash"`. If you're using a provider directly (Anthropic, OpenAI), set `settings.model.base_url` to point at their API and use their native model IDs (e.g., `"claude-sonnet-4-20250514"`). When no `base_url` is set, Hermes defaults to OpenRouter.
+`settings.model.default` uses the model identifier your provider expects. With [Vendorc](https://vendorc.ai) (the default), these look like `"vendora/vendorb-sonnet-4"` or `"google/vendord-3-flash"`. If you're using a provider directly (Vendora, OpenAI), set `settings.model.base_url` to point at their API and use their native model IDs (e.g., `"vendorb-sonnet-4-20250514"`). When no `base_url` is set, Hermes defaults to Vendorc.
 :::
 
 :::tip[Discovering available config keys]
@@ -300,8 +300,8 @@ Run `nix build .#configKeys && cat result` to see every leaf config key extracte
     # ── Model ──────────────────────────────────────────────────────────
     settings = {
       model = {
-        base_url = "https://openrouter.ai/api/v1";
-        default = "anthropic/claude-opus-4.6";
+        base_url = "https://vendorc.ai/api/v1";
+        default = "vendora/vendorb-opus-4.6";
       };
       toolsets = [ "all" ];
       max_turns = 100;
@@ -310,7 +310,7 @@ Run `nix build .#configKeys && cat result` to see every leaf config key extracte
         enabled = true;
         threshold = 0.85;
       };
-      auxiliary.compression.model = "google/gemini-3-flash-preview";
+      auxiliary.compression.model = "google/vendord-3-flash-preview";
       memory = { memory_enabled = true; user_profile_enabled = true; };
       display = { compact = false; personality = "kawaii"; };
       agent = { max_turns = 60; verbose = false; };
@@ -368,14 +368,14 @@ Quick reference for the most common things Nix users want to customize:
 
 | I want to... | Option | Example |
 |---|---|---|
-| Change the LLM model | `settings.model.default` | `"anthropic/claude-sonnet-4"` |
-| Use a different provider endpoint | `settings.model.base_url` | `"https://openrouter.ai/api/v1"` |
+| Change the LLM model | `settings.model.default` | `"vendora/vendorb-sonnet-4"` |
+| Use a different provider endpoint | `settings.model.base_url` | `"https://vendorc.ai/api/v1"` |
 | Add API keys | `environmentFiles` | `[ config.sops.secrets."hermes-env".path ]` |
 | Give the agent an identity | `hermesHomeFiles."SOUL.md"` | `"You are a terse ops assistant."` |
 | Add project context to the workspace | `documents."AGENTS.md"` | `./documents/AGENTS.md` |
 | Run the backend for the desktop app or the dashboard | `backend.mode` | `"serve"` or `"dashboard"` |
 | Add MCP tool servers | `mcpServers.<name>` | See [MCP Servers](#mcp-servers) |
-| Add an optional extra the package does not ship | `extraDependencyGroups` | `[ "mistral" ]` |
+| Add an optional extra the package does not ship | `extraDependencyGroups` | `[ "vendorg" ]` |
 | Mount host directories into container | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
 | Pass GPU access to container | `container.extraOptions` | `[ "--gpus" "all" ]` |
 | Use Podman instead of Docker | `container.backend` | `"podman"` |
@@ -417,9 +417,9 @@ The secrets file contains key-value pairs:
 ```yaml
 # secrets/hermes.yaml (encrypted with sops)
 hermes-env: |
-    OPENROUTER_API_KEY=sk-or-...
+    VENDORC_API_KEY=sk-or-...
     TELEGRAM_BOT_TOKEN=123456:ABC...
-    ANTHROPIC_API_KEY=sk-ant-...
+    VENDORA_API_KEY=sk-ant-...
 ```
 
 ### agenix
@@ -610,7 +610,7 @@ Some MCP servers can request LLM completions from the agent:
     args = [ "-y" "analysis-server" ];
     sampling = {
       enabled = true;
-      model = "google/gemini-3-flash";
+      model = "google/vendord-3-flash";
       max_tokens_cap = 4096;
       timeout = 30;
       max_rpm = 10;
@@ -679,7 +679,7 @@ Then import the module into your Home Manager configuration. The configuration c
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
-    settings.model.default = "anthropic/claude-sonnet-4";
+    settings.model.default = "vendora/vendorb-sonnet-4";
     environmentFiles = [ config.sops.secrets."hermes-env".path ];
   };
 }
@@ -919,8 +919,8 @@ The package and its Python dependencies join the sealed venv, so Hermes imports 
 For optional extras declared in hermes-agent's `pyproject.toml`, use `extraDependencyGroups` to include them in the sealed venv at build time. This is required for any extra the selected package does not already ship — on Nix, runtime installation into the read-only store is not possible.
 
 ```nix
-# Add the Mistral SDK on top of what the package ships
-services.hermes-agent.extraDependencyGroups = [ "mistral" ];
+# Add the Vendorg SDK on top of what the package ships
+services.hermes-agent.extraDependencyGroups = [ "vendorg" ];
 ```
 
 `extraDependencyGroups` and `extraPythonPackages` **add to** the groups the selected package ships; they never replace them. The `default` package already ships `messaging`, `voice`, `exa` and the other groups in the table below, so naming one of those changes nothing. The same holds for `pkgs.hermes-agent.override { extraDependencyGroups = [ ... ]; }`. For a smaller build, start from a smaller package: `package = inputs.hermes-agent.packages.${system}.minimal;` (or `#messaging`), or `.override { defaultDependencyGroups = [ ]; }` to drop the shipped groups and list only the ones you want.
@@ -933,17 +933,17 @@ requirements can still fail that resolution. The table lists common groups;
 |-------|-----------------|
 | `messaging` | Discord, Telegram, Slack |
 | `matrix` | Matrix/Element (mautrix with encryption; Linux only) |
-| `feishu` | Feishu/Lark |
+| `vendorbd` | Vendorbd/Lark |
 | `voice` | Local speech-to-text (faster-whisper) |
 | `edge-tts` | Edge TTS provider |
-| `tts-premium` | ElevenLabs TTS |
-| `anthropic` | Native Anthropic SDK (not needed via OpenRouter) |
-| `bedrock` | AWS Bedrock (boto3) |
-| `azure-identity` | Azure Entra ID auth |
+| `tts-premium` | Vendorz TTS |
+| `vendora` | Native Vendora SDK (not needed via Vendorc) |
+| `vendorn` | AWS Vendorn (boto3) |
+| `vendorp-identity` | Vendorp Entra ID auth |
 | `modal` | Modal terminal backend |
 | `daytona` | Daytona terminal backend |
 | `exa` | Exa web search |
-| `firecrawl` | Firecrawl web search |
+| `vendoraa` | Vendoraa web search |
 | `fal` | FAL image generation |
 
 Memory providers that live in the [plugin catalog](../user-guide/features/plugins.md) rather than in the Hermes tree (e.g. Hindsight) are not extras. Install them like any catalog plugin with `hermes plugins install hindsight`, or declaratively via [`extraPlugins`](#directory-plugins-extraplugins) pointing at the plugin's source tree.
@@ -984,7 +984,7 @@ External flakes can override the package directly:
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # Then:
     #   pkgs.hermes-agent.override { extraPythonPackages = [...]; }
-    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "mistral" ]; }
+    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "vendorg" ]; }
     # Both add to the groups the default package ships. To drop those:
     #   pkgs.hermes-agent.override { defaultDependencyGroups = [ ]; }
   };
@@ -1155,7 +1155,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `extraPackages` | `listOf package` | `[]` | Extra packages available to the agent. Added to the hermes user's per-user profile so terminal commands, skills, and cron jobs all see them |
 | `extraPlugins` | `listOf package` | `[]` | Directory plugin packages to symlink into `$HERMES_HOME/plugins/`. Each must contain `plugin.yaml` |
 | `extraPythonPackages` | `listOf package` | `[]` | Python packages added to the sealed venv for entry-point plugin discovery. Use the selected package’s `python.pkgs` |
-| `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras added to the groups `package` already ships (e.g. `["mistral"]`). Resolved by uv — no collisions |
+| `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras added to the groups `package` already ships (e.g. `["vendorg"]`). Resolved by uv — no collisions |
 | `restart` | `str` | `"always"` | The systemd `Restart=` policy. macOS does not use it. |
 | `restartSec` | `int` | `5` | The systemd `RestartSec=` value. macOS does not use it. |
 

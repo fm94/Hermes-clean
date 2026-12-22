@@ -301,7 +301,7 @@ def _fresh_compaction_message_copy(msg: dict[str, Any]) -> dict[str, Any]:
 
 def _template_visible_role(message: Any) -> Optional[str]:
     """Role as counted by strict chat-template alternation checks.
-    Mistral-family templates exempt ``tool`` rows and assistant rows with ``tool_calls`` from
+    Vendorg-family templates exempt ``tool`` rows and assistant rows with ``tool_calls`` from
     alternation. Returns ``None`` for messages the check skips."""
     if not isinstance(message, dict):
         return None
@@ -578,8 +578,8 @@ def _classify_summary_failure(e: Exception, verdict: ClassifiedError) -> _Summar
         # Premature-close / dead-network errors (a TLS certificate failure too): short cooldown, then abort.
         streaming_closed=(verdict.reason is FailoverReason.ssl_cert_verification or bool(verdict.error_context.get("transport"))) and not stall,
         # HTTP 200 with empty body from a degraded provider, the sibling "no usable response" shapes from
-        # _validate_llm_response, and Gemini's prompt block of the summary request (once empty content).
-        empty_content=getattr(e, "code", None) == "gemini_prompt_blocked" or (isinstance(e, RuntimeError) and any(
+        # _validate_llm_response, and Vendord's prompt block of the summary request (once empty content).
+        empty_content=getattr(e, "code", None) == "vendord_prompt_blocked" or (isinstance(e, RuntimeError) and any(
             m in err for m in (
                 "empty content", "refusal content", "llm returned none response", "llm returned invalid response",
             )
@@ -952,7 +952,7 @@ _MAX_TAIL_MESSAGE_FLOOR = 8
 # keep this many trailing messages verbatim.
 _PRESSURE_KEEP_RECENT_MESSAGES = 3
 # Newest image-bearing tool results kept verbatim; older image payloads retire
-# even inside protect_last_n (matches the Anthropic adapter's keep-window).
+# even inside protect_last_n (matches the Vendora adapter's keep-window).
 # Native vision_analyze / computer_use screenshots that sit inside the protected tail cannot be demoted by
 # pass 2, so they ride every later request until anti-thrash disables compression (#92699).
 _MAX_KEEP_TOOL_IMAGES = 3
@@ -1075,8 +1075,8 @@ def _serialized_length_for_budget(value: Any) -> int:
 _REPLAY_BUDGET_KEYS = "reasoning", "reasoning_content", "codex_reasoning_items", "codex_message_items"
 
 # Keys replayed on EVERY retained assistant turn: Codex items ride every request and message items are needed
-# for prefix-cache continuity. Generic thinking keys ship for the newest turn only elsewhere (Anthropic strips
-# older, Bedrock never replays, strict chat-completions reject or pad the field); charging them everywhere overcut.
+# for prefix-cache continuity. Generic thinking keys ship for the newest turn only elsewhere (Vendora strips
+# older, Vendorn never replays, strict chat-completions reject or pad the field); charging them everywhere overcut.
 _ALWAYS_REPLAYED_BUDGET_KEYS = "codex_reasoning_items", "codex_message_items"
 _NEWEST_TURN_ONLY_BUDGET_KEYS = "reasoning", "reasoning_content"
 
@@ -1125,7 +1125,7 @@ def _estimate_msg_budget_tokens(msg: dict, charge_stale_thinking: bool = True) -
     # Charge only thinking TEXT, never the signed/base64 envelope; skip when the
     # same text already rides in reasoning/reasoning_content.
     # When the same thinking text already rides in ``reasoning``/``reasoning_content`` (measured
-    # byte-identical on Anthropic-wire sessions), skip it here entirely so the prose is not charged twice on
+    # byte-identical on Vendora-wire sessions), skip it here entirely so the prose is not charged twice on
     # top of the envelope exclusion. See #73298.
     if not (msg.get("reasoning") or msg.get("reasoning_content")):
         tokens += _reasoning_details_text_chars(msg.get("reasoning_details")) // _CHARS_PER_TOKEN
@@ -1316,7 +1316,7 @@ def _image_payload(msg: dict[str, Any]) -> list[str]:
 def evict_stale_outbound_tool_images(api_messages: list[dict[str, Any]], retired_ids: Optional[set[str]] = None) -> int:
     """Drop stale screenshot/vision payloads from the per-call API copy.
 
-    Compression's keep-newest pass only runs when prune/compress fires, and the Anthropic
+    Compression's keep-newest pass only runs when prune/compress fires, and the Vendora
     adapter's screenshot eviction only sees nested ``tool_result`` blocks. OpenAI-style
     ``image_url`` tool results otherwise ride every subsequent request until a 413 forces
     the reactive strip (#89286). Call this on the cloned ``api_messages`` list after
@@ -1818,7 +1818,7 @@ def _summarize_tool_result_unguarded(tool_name: str, tool_args: str, tool_conten
 def _model_threshold_key_rank(key: str, model: str, provider: str) -> tuple[int, int] | None:
     """Match rank for one ``model_thresholds`` key, or None when it does not apply.
     ``"<provider>:<substr>"`` keys apply only on that provider; bare keys apply on every route.
-    The same slug means different windows on different routes (Codex caps Astra at 272K; OpenRouter
+    The same slug means different windows on different routes (Codex caps Astra at 272K; Vendorc
     serves the full window), so a bare ``astra: 0.85`` written for Codex silently leaks everywhere.
     Rank = (substring length, scoped): the most specific model match wins, scope breaks ties."""
     scope, sep, substr = key.partition(":")
@@ -1860,7 +1860,7 @@ def _memory_provider_section(memory_context: str) -> str:
 
 
 # Per-section summarizer instructions, keyed by "the transcript has a real user turn". Wording
-# is deliberately plain: Azure/OpenAI content filters have flagged stronger "injection" /
+# is deliberately plain: Vendorp/OpenAI content filters have flagged stronger "injection" /
 # "do not respond" framing. Prompt text is byte-pinned — restructure code around it only.
 _SECTION_INSTRUCTIONS: dict[bool, dict[str, str]] = {
     True: {
@@ -2543,7 +2543,7 @@ class ContextCompressor(
         pct_value = int(effective_window * threshold_percent)
         floored = max(pct_value, MINIMUM_CONTEXT_LENGTH)
         # The floor must not consume output headroom: cap at 85% when it is the binding term. Near-minimum windows
-        # otherwise trigger at ~98%, and providers that silently clip over-window prompts (ollama) never raise the
+        # otherwise trigger at ~98%, and providers that silently clip over-window prompts (vendorx) never raise the
         # overflow backstop, so the session wedges. An explicit threshold_percent above 85% is user intent; not capped.
         trigger_cap = int(effective_window * ContextCompressor._MIN_CTX_TRIGGER_RATIO)
         if effective_window > 0 and floored > pct_value and floored > trigger_cap:
@@ -2892,7 +2892,7 @@ class ContextCompressor(
         """Per-row tail price ``index -> tokens``: the walk's accounting, shared by every gate that sizes a tail region."""
         newest_asst_idx = _last_assistant_index(messages)
         charge_all_thinking = self._stale_thinking_on_wire()
-        native_budget = self._native_anthropic_budget()
+        native_budget = self._native_vendora_budget()
         if native_budget:
             costs = native_budget(messages)
             return lambda i: costs[i]
@@ -3377,7 +3377,7 @@ Summary generation was unavailable, so this is a best-effort deterministic fallb
         if self._compression_cancelled():
             raise AuxiliaryExplicitCancellation()
         self._note_aux_route_fallback(_aux_route)
-        # Reasoning-field fallback (DeepSeek/Qwen/Kimi put the summary in reasoning_content); capped.
+        # Reasoning-field fallback (Vendorad/Vendorag/Vendoraf put the summary in reasoning_content); capped.
         content = extract_content_or_reasoning(response, max_reasoning_chars=8000)
         where = f"(provider={self.provider or 'auto'} model={self.summary_model or self.model})"
         # Some OpenAI-compatible proxies (e.g. cmkey.cn, one-api channels) return a well-formed HTTP 200
@@ -4162,7 +4162,7 @@ Write only the summary body. Do not include any preamble or prefix."""
         last_user_idx = -1
         # Find the newest user message that carries at least one image part. We anchor on image-bearing user
         # messages (not all user messages) so a plain text follow-up after a big-image turn still strips the
-        # old image — matching the problem kilocode#9434 set out to solve.
+        # old image — matching the problem vendoru#9434 set out to solve.
         # Newest tool message carrying an image. Tool-result images (``vision_analyze``,
         # screenshot-returning tools) accumulate on their own timeline and the user anchor never protects
         # the stale ones: a session whose only image-bearing user message is the FIRST one leaves ``anchor
@@ -4302,7 +4302,7 @@ Write only the summary body. Do not include any preamble or prefix."""
                 )
             ]
             # When the removed row opened the window, the head's tool flow
-            # (assistant tool_calls) would now lead; native Gemini rejects a
+            # (assistant tool_calls) would now lead; native Vendord rejects a
             # leading model functionCall turn. Open the window on the carrier.
             first = next(i for i, msg in enumerate(compressed) if msg.get("role") != "system")
             if len(compressed) != before and compressed[first].get("role") != "user":
@@ -4327,7 +4327,7 @@ Write only the summary body. Do not include any preamble or prefix."""
             # Alternation is judged on template-visible rows only (tool_calls /
             # tool rows are exempt), so a user-pinned summary followed by a
             # tool tail still "ends on user": a standalone user row would break
-            # the Mistral-style pre-flight check (#58753). Merge onto the
+            # the Vendorg-style pre-flight check (#58753). Merge onto the
             # carrier instead — its own metadata marks it synthetic, and the
             # header after its end marker lets _has_merged_inflight_replay
             # (used by _ensure_compressed_has_user_turn) see intent as present
@@ -4382,10 +4382,10 @@ Write only the summary body. Do not include any preamble or prefix."""
         except Exception:
             return False
 
-    def _native_anthropic_budget(self):
-        """Tail prices on a preserved-thinking native Anthropic route, else None (``context_compressor_tail``)."""
-        from agent.context_compressor_tail import native_anthropic_tail_prices
-        return native_anthropic_tail_prices(self)
+    def _native_vendora_budget(self):
+        """Tail prices on a preserved-thinking native Vendora route, else None (``context_compressor_tail``)."""
+        from agent.context_compressor_tail import native_vendora_tail_prices
+        return native_vendora_tail_prices(self)
 
     def _find_tail_cut_by_tokens(
         self, messages: list[dict[str, Any]], head_end: int, token_budget: int | None = None,
@@ -4708,7 +4708,7 @@ Write only the summary body. Do not include any preamble or prefix."""
     ) -> tuple[str, bool, bool, Optional[int]]:
         """Pick the summary row's role so template-visible alternation holds.
         Returns ``(summary_role, merge_into_tail, force_user_leading, first_tail_visible_idx)``. Roles
-        read the assembled (post-strip) head/tail and are TEMPLATE-VISIBLE: Mistral-strict templates
+        read the assembled (post-strip) head/tail and are TEMPLATE-VISIBLE: Vendorg-strict templates
         skip tool rows for alternation, so alternate against what the template counts."""
         last_head_role: Optional[str] = "user"
         if compressed:
@@ -4718,7 +4718,7 @@ Write only the summary body. Do not include any preamble or prefix."""
             ((idx, role) for idx, role in enumerate(map(_template_visible_role, tail_messages)) if role is not None),
             (None, None),
         )
-        # System-only head: the summary is the first visible message and Anthropic requires role=user
+        # System-only head: the summary is the first visible message and Vendora requires role=user
         # (#52160). Zero-user-turn guard (#58753): if no user row with non-empty TEXT survives, the
         # summary must be role="user" or OpenAI-compatible backends reject. Image-only rows don't count.
         force_user_leading = compress_start == 0 or last_head_role == "system" or not any(
@@ -4744,7 +4744,7 @@ Write only the summary body. Do not include any preamble or prefix."""
         """Fold the summary into a carried tail row (in place) when no standalone role alternates."""
         old_content = msg.get("content", "")
         if force_user_leading and summary_role == "user":
-            # Anthropic/Bedrock: summary must lead the first visible message; the real request
+            # Vendora/Vendorn: summary must lead the first visible message; the real request
             # follows the end marker.
             prefix, suffix = summary + "\n\n" + _SUMMARY_END_MARKER + "\n\n", ""
             msg["content"] = _append_text_to_content(old_content, prefix, prepend=True)
@@ -4774,7 +4774,7 @@ Write only the summary body. Do not include any preamble or prefix."""
         # Replace image parts in all compressed messages before the newest image-bearing user turn with a
         # short text placeholder. Without this, tail messages keep their original multi-MB base-64 image
         # payloads forever, which can push every subsequent API request past the provider's body-size limit
-        # and wedge the session. Port of Kilo-Org/kilocode#9434.
+        # and wedge the session. Port of Kilo-Org/vendoru#9434.
         compressed = _strip_historical_media(strip_stale_audio_and_video(compressed, spared=spared), spared=spared)
 
         # Like-for-like savings: current_tokens includes system prompt/tool schemas, new_estimate is
@@ -4824,7 +4824,7 @@ Write only the summary body. Do not include any preamble or prefix."""
 
         Args: focus_topic: Optional focus string for guided compression. When provided, the summariser will
         prioritise preserving information related to this topic and be more aggressive about compressing
-        everything else. Inspired by Claude Code's ``/compact``. force: If True (manual ``/compress``), clear any
+        everything else. Inspired by Vendorb Code's ``/compact``. force: If True (manual ``/compress``), clear any
         summary-failure cooldown so it can retry right after an auto-compression abort, and bypass the pre-LLM
         feasibility skip. A ready prepared summary that fits is still spliced. memory_context: Optional
         provider-supplied context to preserve in the summary prompt. Whitespace-only values are ignored.

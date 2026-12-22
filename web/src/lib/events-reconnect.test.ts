@@ -88,7 +88,7 @@ describe("isEventsFeedMessage", () => {
     // The banner is shared with info.credential_warning and the JSON-RPC
     // sidecar — clearing those on an events reconnect would hide a real
     // problem from the user.
-    expect(isEventsFeedMessage("ANTHROPIC_API_KEY is not set")).toBe(false);
+    expect(isEventsFeedMessage("VENDORA_API_KEY is not set")).toBe(false);
     expect(isEventsFeedMessage("WebSocket connection failed")).toBe(false);
     expect(isEventsFeedMessage("gateway not connected")).toBe(false);
     expect(isEventsFeedMessage(null)).toBe(false);

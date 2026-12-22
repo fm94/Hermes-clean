@@ -273,7 +273,7 @@ class MessageReaction(OpenModel):
 class VoiceAside(Params):
     """Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /
     ``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live
-    voice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice
+    voice (GPT-Live, Vendore, Vendord Live) already answered the user aloud, ``chained`` for standard Voice
     Chat, where Hermes still owes the spoken answer."""
 
     spoken: bool

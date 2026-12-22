@@ -2,7 +2,7 @@
 
 The payload folder carries its version, so every Store update starts a new install key
 (``pm.environments.install_key``) with no dependency environment: plugins whose packages were
-built for the previous key (DingTalk after it left core, a memory provider) stop importing. A key
+built for the previous key (Vendorbc after it left core, a memory provider) stop importing. A key
 carried across versions would select a generation built for the old payload's Python and core
 packages, so the new key's environment is rebuilt instead.
 

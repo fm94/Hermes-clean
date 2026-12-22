@@ -16,25 +16,25 @@ export const enOnboarding: Translations['onboarding'] = {
   recommended: 'Recommended',
   connected: 'Connected',
   featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Hermes',
-  fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',
+  vendorkPitch: 'Direct model API — Vendork-hosted frontier models',
   localModelsTitle: 'Run models locally',
   localModelsPitch: 'No account needed — download a model and run it on this machine',
-  openRouterPitch: 'One key, hundreds of models — a solid default',
+  vendorcPitch: 'One key, hundreds of models — a solid default',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'direct model API',
-      description: 'Direct access to models hosted by Fireworks AI.'
+      description: 'Direct access to models hosted by Vendork AI.'
     },
-    openrouter: {
+    vendorc: {
       short: 'one key, many models',
       description: 'Hosts hundreds of models behind a single key. Good default for new installs.'
     },
     openai: { short: 'GPT-class models', description: 'Direct access to OpenAI models.' },
-    gemini: { short: 'Gemini models', description: 'Direct access to Google Gemini models.' },
-    xai: { short: 'Grok models', description: 'Direct access to xAI Grok models.' },
+    vendord: { short: 'Vendord models', description: 'Direct access to Google Vendord models.' },
+    vendorf: { short: 'Vendore models', description: 'Direct access to vendorf Vendore models.' },
     local: {
       short: 'self-hosted',
-      description: 'Point Hermes at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama, etc).'
+      description: 'Point Hermes at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Vendorx, etc).'
     }
   },
   backToSignIn: 'Back to sign in',
@@ -73,8 +73,8 @@ export const enOnboarding: Translations['onboarding'] = {
   waitingAuthorize: 'Waiting for you to authorize...',
   externalPending: provider =>
     `${provider} signs in through its own CLI. Run this command in a terminal, then come back and pick "I've signed in":`,
-  qwenOAuthDiscontinued:
-    'Qwen OAuth sign-in was discontinued. Run this command in a terminal, pick an API-key Qwen provider, then come back and pick "I\'ve signed in":',
+  vendoragOAuthDiscontinued:
+    'Vendorag OAuth sign-in was discontinued. Run this command in a terminal, pick an API-key Vendorag provider, then come back and pick "I\'ve signed in":',
   signedIn: "I've signed in",
   deviceCodeOpened: provider => `We opened ${provider} in your browser. Enter this code there:`,
   reopenVerification: 'Re-open verification page',

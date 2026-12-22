@@ -1,6 +1,6 @@
 """Static run-recipe detection for project verification.
 
-Ported nearly 1:1 from superagent-ai/grok-cli ``src/verify/recipes.ts`` (same
+Ported nearly 1:1 from superagent-ai/vendore-cli ``src/verify/recipes.ts`` (same
 detection order and command choices). Layer ownership: ``detect_project_facts``
 in :mod:`agent.coding_context` owns the cheap, byte-stable prompt-time facts —
 never push runtime detection into it. This module owns the deep runtime recipe
@@ -25,7 +25,7 @@ def _as_strings(value: Any) -> list[str]:
 
 @dataclass
 class Recipe:
-    """A runnable verification recipe (grok-cli's ``VerifyRecipe``): ``name`` is the
+    """A runnable verification recipe (vendore-cli's ``VerifyRecipe``): ``name`` is the
     human label (``appLabel``), ``kind`` the detector id (``appKind``); command
     lists are shell strings executed in the project root."""
 
@@ -48,8 +48,8 @@ class Recipe:
 
     @classmethod
     def from_dict(cls, raw: Any) -> Recipe | None:
-        """Tolerant loader mirroring grok's ``normalizeVerifyRecipe``; accepts
-        both this module's field names and grok's camelCase aliases."""
+        """Tolerant loader mirroring vendore's ``normalizeVerifyRecipe``; accepts
+        both this module's field names and vendore's camelCase aliases."""
         if not isinstance(raw, dict):
             return None
         name = raw.get("name") or raw.get("appLabel")
@@ -92,7 +92,7 @@ def _read_package_json(root: Path) -> dict[str, Any] | None:
     return parsed if isinstance(parsed, dict) else None
 
 
-# Ordered: the first lockfile present wins (grok's detectPackageManager).
+# Ordered: the first lockfile present wins (vendore's detectPackageManager).
 _LOCKFILE_MANAGERS = (
     ("pnpm-lock.yaml", "pnpm"), ("bun.lock", "bun"), ("bun.lockb", "bun"), ("yarn.lock", "yarn"),
     ("package-lock.json", "npm"), ("uv.lock", "uv"), ("poetry.lock", "poetry"),
@@ -106,12 +106,12 @@ def _first_existing(root: Path, names: tuple[str, ...]) -> str | None:
 
 
 def detect_package_manager(root: Path) -> str | None:
-    """Lockfile-based package-manager detection (grok's detectPackageManager)."""
+    """Lockfile-based package-manager detection (vendore's detectPackageManager)."""
     return next((m for f, m in _LOCKFILE_MANAGERS if (root / f).exists()), None)
 
 
 def _infer_port_from_command(command: str | None) -> int | None:
-    """Port inference from a start command (grok's inferPortFromCommand)."""
+    """Port inference from a start command (vendore's inferPortFromCommand)."""
     if not command:
         return None
     match = re.search(r"(?:--port|-p)\s+(\d{2,5})", command) or re.search(r"\bPORT=(\d{2,5})\b", command)
@@ -281,7 +281,7 @@ def _detect_compose_recipe(root: Path) -> Recipe | None:
 
 
 def detect_recipe(root: Path) -> Recipe | None:
-    """Detect a recipe for ``root`` (grok-cli's ``inferFallbackRecipe`` order): package.json
+    """Detect a recipe for ``root`` (vendore-cli's ``inferFallbackRecipe`` order): package.json
     wins, then Python, Go, Rust, Java, then Makefile / docker-compose; ``None`` if nothing matches."""
     root = Path(root)
     pkg = _read_package_json(root)

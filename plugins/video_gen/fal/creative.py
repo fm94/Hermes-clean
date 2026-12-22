@@ -57,7 +57,7 @@ for _family, _modes, _key, _spec in (
     ('ltx-2.5-pro', 'image text', 'fps', {'enum': [24, 25, 50], 'type': 'integer'}),
     ('luma-ray-3.2', 'image text', 'hdr', {'type': 'boolean'}),
     ('luma-ray-3.2', 'image text', 'loop', {'type': 'boolean'}),
-    ('minimax-h3', 'image reference text', 'prompt_expansion_mode', {'enum': ['disabled', 'fast', 'balanced', 'quality'], 'type': 'string'}),
+    ('vendorak-h3', 'image reference text', 'prompt_expansion_mode', {'enum': ['disabled', 'fast', 'balanced', 'quality'], 'type': 'string'}),
     ('pixverse-v6', 'image text', 'generate_multi_clip_switch', {'type': 'boolean'}),
     ('pixverse-v6', 'image text', 'style', {'enum': ['anime', '3d_animation', 'clay', 'comic', 'cyberpunk'], 'type': 'string'}),
     ('pixverse-v6', 'image text', 'thinking_type', {'enum': ['enabled', 'disabled', 'auto'], 'type': 'string'}),

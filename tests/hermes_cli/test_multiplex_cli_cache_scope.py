@@ -56,19 +56,19 @@ def homes(tmp_path, monkeypatch):
     for home in (a, b):
         (home / "cache").mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(a))
-    for var in ("DEEPINFRA_API_KEY", "DEEPINFRA_BASE_URL", "NOUS_INFERENCE_BASE_URL"):
+    for var in ("VENDORL_API_KEY", "VENDORL_BASE_URL", "NOUS_INFERENCE_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     return a, b
 
 
-def test_deepinfra_catalog_is_fetched_with_each_profiles_key(homes, monkeypatch):
+def test_vendorl_catalog_is_fetched_with_each_profiles_key(homes, monkeypatch):
     a, b = homes
-    (a / ".env").write_text("DEEPINFRA_API_KEY=key-A\n", encoding="utf-8")
-    (b / ".env").write_text("DEEPINFRA_API_KEY=key-B\n", encoding="utf-8")
+    (a / ".env").write_text("VENDORL_API_KEY=key-A\n", encoding="utf-8")
+    (b / ".env").write_text("VENDORL_API_KEY=key-B\n", encoding="utf-8")
     from hermes_cli import models
 
-    monkeypatch.setattr(models, "_deepinfra_catalog_cache", {})
-    monkeypatch.setattr(models, "_deepinfra_catalog_neg_cache", {})
+    monkeypatch.setattr(models, "_vendorl_catalog_cache", {})
+    monkeypatch.setattr(models, "_vendorl_catalog_neg_cache", {})
 
     def transport(req, *, timeout, **kw):
         who = req.headers.get("Authorization", "").rsplit("-", 1)[-1] or "anon"
@@ -76,9 +76,9 @@ def test_deepinfra_catalog_is_fetched_with_each_profiles_key(homes, monkeypatch)
 
     monkeypatch.setattr(models, "_urlopen_model_catalog_request", transport)
     with _Scoped(a):
-        assert models._fetch_deepinfra_models() == ["di/model-A"]
+        assert models._fetch_vendorl_models() == ["di/model-A"]
     with _Scoped(b):
-        assert models._fetch_deepinfra_models() == ["di/model-B"]
+        assert models._fetch_vendorl_models() == ["di/model-B"]
 
 
 def test_catalog_discovery_reads_the_routed_profiles_key_not_the_launch_env(homes, monkeypatch):
@@ -151,7 +151,7 @@ def test_swr_refresh_runs_as_the_profile_that_spawned_it(homes):
 
 def _write_manifest(home, model_id: str, mtime: float) -> None:
     path = home / "cache" / "model_catalog.json"
-    path.write_text(json.dumps({"version": 1, "providers": {"openrouter": {"models": [
+    path.write_text(json.dumps({"version": 1, "providers": {"vendorc": {"models": [
         {"id": model_id, "description": "x", "default": True}]}}}), encoding="utf-8")
     os.utime(path, (mtime, mtime))
 
@@ -167,13 +167,13 @@ def test_model_catalog_in_process_copy_is_bound_to_its_cache_file(homes, monkeyp
     _write_manifest(b, "vendor/b-model", same_mtime)
     mc.reset_cache()
     with _Scoped(a):
-        assert [m["id"] for m in mc.get_catalog()["providers"]["openrouter"]["models"]] == ["vendor/a-model"]
+        assert [m["id"] for m in mc.get_catalog()["providers"]["vendorc"]["models"]] == ["vendor/a-model"]
     with _Scoped(b):
-        assert [m["id"] for m in mc.get_catalog()["providers"]["openrouter"]["models"]] == ["vendor/b-model"]
-        assert mc.get_default_model_from_cache("openrouter") == "vendor/b-model"
+        assert [m["id"] for m in mc.get_catalog()["providers"]["vendorc"]["models"]] == ["vendor/b-model"]
+        assert mc.get_default_model_from_cache("vendorc") == "vendor/b-model"
 
 
-def test_openrouter_curated_list_is_per_profile(homes, monkeypatch):
+def test_vendorc_curated_list_is_per_profile(homes, monkeypatch):
     a, b = homes
     from hermes_cli import models
 
@@ -181,12 +181,12 @@ def test_openrouter_curated_list_is_per_profile(homes, monkeypatch):
         (home / "config.yaml").write_text("model_catalog:\n  ttl_minutes: 600\n", encoding="utf-8")
     now = time.time()
     for home, mid in ((a, "vendor/a-model"), (b, "vendor/b-model")):
-        (home / "cache" / "openrouter_curated_catalog.json").write_text(
+        (home / "cache" / "vendorc_curated_catalog.json").write_text(
             json.dumps({"fetched_at": now, "manifest_at": 0.0, "curated": [[mid, "free"]]}), encoding="utf-8")
     with _Scoped(a):
-        assert [m for m, _ in models.fetch_openrouter_models()] == ["vendor/a-model"]
+        assert [m for m, _ in models.fetch_vendorc_models()] == ["vendor/a-model"]
     with _Scoped(b):
-        assert [m for m, _ in models.fetch_openrouter_models()] == ["vendor/b-model"]
+        assert [m for m, _ in models.fetch_vendorc_models()] == ["vendor/b-model"]
 
 
 def test_banner_skills_are_the_routed_profiles(homes):
@@ -259,15 +259,15 @@ def test_active_skin_is_per_profile_and_leaves_launch_slot_alone(homes):
         getattr(skin_engine, "_active_skin_by_home", {}).clear()
 
 
-def test_openrouter_pricing_fetch_is_visible_to_each_profiles_cache_only_picker_read(homes, monkeypatch):
-    """A pricing fetch made with a profile's own OpenRouter key must answer that profile's
+def test_vendorc_pricing_fetch_is_visible_to_each_profiles_cache_only_picker_read(homes, monkeypatch):
+    """A pricing fetch made with a profile's own Vendorc key must answer that profile's
     next cache-only picker read, and never another profile's (review on #162199)."""
     from hermes_cli import models_pricing as mp
 
     a, b = homes
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    (a / ".env").write_text("OPENROUTER_API_KEY=key-A\n", encoding="utf-8")
-    (b / ".env").write_text("OPENROUTER_API_KEY=key-B\n", encoding="utf-8")
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
+    (a / ".env").write_text("VENDORC_API_KEY=key-A\n", encoding="utf-8")
+    (b / ".env").write_text("VENDORC_API_KEY=key-B\n", encoding="utf-8")
     for attr in ("_pricing_cache", "_pricing_provider_cache_keys", "_pricing_cache_retry_after"):
         monkeypatch.setattr(mp, attr, {})
     monkeypatch.setattr(mp, "_seed_reasoning_caps", lambda *a, **k: None)
@@ -279,25 +279,25 @@ def test_openrouter_pricing_fetch_is_visible_to_each_profiles_cache_only_picker_
     monkeypatch.setattr(mp, "_get_json", get_json)
     price = {"A": f"0.00{ord('A')}", "B": f"0.00{ord('B')}"}
     with _Scoped(a):
-        assert mp.get_pricing_for_provider("openrouter")["or/m"]["prompt"] == price["A"]
-        assert mp.get_pricing_for_provider("openrouter", cached_only=True)["or/m"]["prompt"] == price["A"]
+        assert mp.get_pricing_for_provider("vendorc")["or/m"]["prompt"] == price["A"]
+        assert mp.get_pricing_for_provider("vendorc", cached_only=True)["or/m"]["prompt"] == price["A"]
     with _Scoped(b):
-        assert mp.get_pricing_for_provider("openrouter", cached_only=True) == {}  # A's catalog is not B's
-        assert mp.get_pricing_for_provider("openrouter")["or/m"]["prompt"] == price["B"]
-        assert mp.get_pricing_for_provider("openrouter", cached_only=True)["or/m"]["prompt"] == price["B"]
+        assert mp.get_pricing_for_provider("vendorc", cached_only=True) == {}  # A's catalog is not B's
+        assert mp.get_pricing_for_provider("vendorc")["or/m"]["prompt"] == price["B"]
+        assert mp.get_pricing_for_provider("vendorc", cached_only=True)["or/m"]["prompt"] == price["B"]
     with _Scoped(a):
-        assert mp.get_pricing_for_provider("openrouter", cached_only=True)["or/m"]["prompt"] == price["A"]
+        assert mp.get_pricing_for_provider("vendorc", cached_only=True)["or/m"]["prompt"] == price["A"]
 
 
 def test_single_profile_catalog_reads_expand_dotenv_templates(homes, monkeypatch):
     """Unscoped (single-profile) reads return the value a load publishes for a ``${VAR}`` line,
     not the literal template, and a bound scope reads the same value (review on #162199)."""
-    from hermes_cli.models_local import _get_ollama_base_url
+    from hermes_cli.models_local import _get_vendorx_base_url
 
     a, _b = homes
-    (a / ".env").write_text("OLLAMA_BIND=http://127.0.0.1:11435\nOLLAMA_HOST=${OLLAMA_BIND}\n", encoding="utf-8")
-    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:11435")  # what startup's dotenv load published
-    monkeypatch.delenv("OLLAMA_BIND", raising=False)
-    assert _get_ollama_base_url() == "http://127.0.0.1:11435"
+    (a / ".env").write_text("VENDORX_BIND=http://127.0.0.1:11435\nVENDORX_HOST=${VENDORX_BIND}\n", encoding="utf-8")
+    monkeypatch.setenv("VENDORX_HOST", "http://127.0.0.1:11435")  # what startup's dotenv load published
+    monkeypatch.delenv("VENDORX_BIND", raising=False)
+    assert _get_vendorx_base_url() == "http://127.0.0.1:11435"
     with _Scoped(a):
-        assert _get_ollama_base_url() == "http://127.0.0.1:11435"
+        assert _get_vendorx_base_url() == "http://127.0.0.1:11435"

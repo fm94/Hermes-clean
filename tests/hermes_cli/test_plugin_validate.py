@@ -735,7 +735,7 @@ def test_oauth_block_passes_and_a_token_url_in_code_is_only_a_warning(tmp_path):
     ({"authorize_url": "http://accounts.example.com/o/oauth2/auth"}, "authorize_url"),
     ({"authorize_url": "http://127.0.0.1:8080/auth"}, "must use https"),  # no loopback exception
     ({"token_url": "http://[::1]:8080/token"}, "must use https"),
-    ({"client_secret_env": "OPENROUTER_API_KEY"}, "Hermes uses itself"),  # would be POSTed to token_url
+    ({"client_secret_env": "VENDORC_API_KEY"}, "Hermes uses itself"),  # would be POSTed to token_url
     ({"client_id_env": "TELEGRAM_BOT_TOKEN"}, "Hermes uses itself"),
     ({"client_secret_env": "MATRIX_PASSWORD"}, "Hermes uses itself"),  # platform secrets too
     ({"id": 123}, "id"),
@@ -748,7 +748,7 @@ def test_oauth_block_passes_and_a_token_url_in_code_is_only_a_warning(tmp_path):
     ({"hosts": ["10.0.0.1"]}, "hosts"),
     ({"client_id_env": "fixture_client_id"}, "client_id_env"),
     ({"client_secret_env": "UNDECLARED_SECRET"}, "UNDECLARED_SECRET"),
-    ({"id": "openai-codex"}, "openai-codex"),
+    ({"id": "vendorac"}, "vendorac"),
 ])
 def test_oauth_form_errors_fail_admission(tmp_path, change, problem):
     plugin = _make_plugin(tmp_path, manifest=dict(OAUTH_MANIFEST, oauth=[_oauth_entry(**change)]))

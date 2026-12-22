@@ -12,7 +12,7 @@ import pytest
 
 OLD, NEW = "https://llm.old.example/v1", "https://llm.new.example/v1"
 POOLED = "sk-pooled-old-host-0123456789"
-BUILTIN = "sk-deepseek-builtin-0123456789"
+BUILTIN = "sk-vendorad-builtin-0123456789"
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def _child_pool_keys(base_url, requested="custom:myep"):
     from types import SimpleNamespace
 
     from agent.subagents.config import _resolve_child_credential_pool
-    parent = SimpleNamespace(provider="openrouter", requested_provider="openrouter", base_url="", _credential_pool=None)
+    parent = SimpleNamespace(provider="vendorc", requested_provider="vendorc", base_url="", _credential_pool=None)
     pool = _resolve_child_credential_pool("custom", parent, base_url, requested)
     return {e.access_token for e in pool.entries()} if pool is not None else set()
 
@@ -95,44 +95,44 @@ def test_dashboard_added_key_stays_on_its_origin_after_a_desktop_move(client):
     assert _bare_key_at_new() != POOLED
 
 
-@pytest.mark.parametrize("name", ["openrouter", "deepseek"])
+@pytest.mark.parametrize("name", ["vendorc", "vendorad"])
 def test_key_added_for_a_builtin_named_proxy_entry_records_the_proxy(client, name):
     """The migration note's remedy: a key added while ``providers.<built-in>`` points at a proxy is
-    the proxy's, for OpenRouter too."""
+    the proxy's, for Vendorc too."""
     _entry(name)
     assert client.post("/api/credentials/pool", json={"provider": name, "api_key": POOLED}).status_code == 200
     assert [r.get("base_url") for r in _stored_rows(name) if r.get("source") == "manual"] == [OLD]
     assert _main_key(f"custom:{name}") == POOLED
 
 
-def test_anthropic_oauth_token_is_bound_to_anthropic_even_with_a_proxy_entry(_isolate_hermes_home, monkeypatch):
-    """The Anthropic browser login mints the token at Anthropic: a providers.anthropic proxy never gets it."""
+def test_vendora_oauth_token_is_bound_to_vendora_even_with_a_proxy_entry(_isolate_hermes_home, monkeypatch):
+    """The Vendora browser login mints the token at Vendora: a providers.vendora proxy never gets it."""
     from types import SimpleNamespace
 
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.auth_commands import auth_add_command
-    _entry("anthropic")
-    monkeypatch.setattr("agent.anthropic_credentials.run_hermes_oauth_login_pure",
+    _entry("vendora")
+    monkeypatch.setattr("agent.vendora_credentials.run_hermes_oauth_login_pure",
                         lambda *_a, **_k: {"access_token": POOLED, "refresh_token": "r", "expires_at_ms": 4102444800000})
-    auth_add_command(SimpleNamespace(provider="anthropic", auth_type="oauth", api_key=None,
+    auth_add_command(SimpleNamespace(provider="vendora", auth_type="oauth", api_key=None,
                                      label="browser", timeout=None, no_browser=True))
-    assert [r.get("base_url") for r in _stored_rows("anthropic") if r.get("source") == "manual:hermes_pkce"] == [
-        PROVIDER_REGISTRY["anthropic"].inference_base_url]
-    assert _main_key("custom:anthropic") != POOLED
+    assert [r.get("base_url") for r in _stored_rows("vendora") if r.get("source") == "manual:hermes_pkce"] == [
+        PROVIDER_REGISTRY["vendora"].inference_base_url]
+    assert _main_key("custom:vendora") != POOLED
 
 
-def test_openrouter_pkce_key_is_bound_to_openrouter_even_with_a_proxy_entry(_isolate_hermes_home, monkeypatch):
-    """The browser login mints the key at openrouter.ai: it is never the proxy's key."""
+def test_vendorc_pkce_key_is_bound_to_vendorc_even_with_a_proxy_entry(_isolate_hermes_home, monkeypatch):
+    """The browser login mints the key at vendorc.ai: it is never the proxy's key."""
     from types import SimpleNamespace
 
     from hermes_cli.auth_commands import auth_add_command
-    from hermes_constants import OPENROUTER_BASE_URL
-    _entry("openrouter")
-    monkeypatch.setattr("hermes_cli.auth._openrouter_pkce_login", lambda **_kw: {"api_key": POOLED})
-    auth_add_command(SimpleNamespace(provider="openrouter", auth_type="oauth", api_key=None,
+    from hermes_constants import VENDORC_BASE_URL
+    _entry("vendorc")
+    monkeypatch.setattr("hermes_cli.auth._vendorc_pkce_login", lambda **_kw: {"api_key": POOLED})
+    auth_add_command(SimpleNamespace(provider="vendorc", auth_type="oauth", api_key=None,
                                      label="browser", timeout=None, no_browser=True))
-    assert [r.get("base_url") for r in _stored_rows("openrouter")
-            if r.get("source") == "manual:openrouter_pkce"] == [OPENROUTER_BASE_URL]
+    assert [r.get("base_url") for r in _stored_rows("vendorc")
+            if r.get("source") == "manual:vendorc_pkce"] == [VENDORC_BASE_URL]
 
 
 def test_cli_added_key_reaches_no_aux_delegate_or_restore_path_after_a_move(client):
@@ -181,14 +181,14 @@ def test_unrecorded_legacy_row_is_bound_by_the_move_guard_even_if_never_used(cli
 
 def test_builtin_seeded_row_never_follows_a_credential_less_moved_entry(client, monkeypatch):
     from hermes_cli.config import save_env_value
-    _entry("deepseek", key_env="DEEPSEEK_API_KEY")
-    save_env_value("DEEPSEEK_API_KEY", BUILTIN)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", BUILTIN)
-    assert _main_key("custom:deepseek") == BUILTIN  # its own key_env, on its own address
+    _entry("vendorad", key_env="VENDORAD_API_KEY")
+    save_env_value("VENDORAD_API_KEY", BUILTIN)
+    monkeypatch.setenv("VENDORAD_API_KEY", BUILTIN)
+    assert _main_key("custom:vendorad") == BUILTIN  # its own key_env, on its own address
 
-    assert _move(client, "deepseek", api_key="").status_code == 200
-    assert BUILTIN not in {_main_key("custom:deepseek"), _aux_key("custom:deepseek")}
-    assert BUILTIN not in _child_pool_keys(NEW, "custom:deepseek") | _restore_pool_keys(NEW, "custom:deepseek")
+    assert _move(client, "vendorad", api_key="").status_code == 200
+    assert BUILTIN not in {_main_key("custom:vendorad"), _aux_key("custom:vendorad")}
+    assert BUILTIN not in _child_pool_keys(NEW, "custom:vendorad") | _restore_pool_keys(NEW, "custom:vendorad")
 
 
 def _add_row(key="myep", base_url=OLD):
@@ -248,7 +248,7 @@ def test_bare_slug_fallback_switch_and_cron_pools_drop_the_old_origin_row(client
     assert pool_for_aux_provider("myep", "myep", load_pool) is None
     # A delegated child on ``delegation.provider: myep`` (provider id kept as the bare slug).
     from agent.subagents.config import _resolve_child_credential_pool
-    parent = SimpleNamespace(provider="openrouter", requested_provider="openrouter", base_url="", _credential_pool=None)
+    parent = SimpleNamespace(provider="vendorc", requested_provider="vendorc", base_url="", _credential_pool=None)
     child = _resolve_child_credential_pool("myep", parent, NEW, "myep")
     assert child is None or POOLED not in {e.access_token for e in child.entries()}
 
@@ -266,7 +266,7 @@ def test_switch_model_onto_a_moved_bare_slug_reloads_no_old_origin_row(client, m
     def _switched_pool(base_url):
         agent = SimpleNamespace(_credential_pool=None, _credential_pool_entry_id=None,
                                 _read_reasoning_echo_from_config=lambda: False)
-        arh._swap_switch_runtime(agent, "m", "myep", "", base_url, "chat_completions", "openrouter", "openrouter", "myep")
+        arh._swap_switch_runtime(agent, "m", "myep", "", base_url, "chat_completions", "vendorc", "vendorc", "myep")
         return {e.access_token for e in agent._credential_pool.entries()} if agent._credential_pool else set()
 
     assert POOLED in _switched_pool(OLD)
@@ -290,30 +290,30 @@ def test_aux_task_base_url_override_never_receives_the_entry_origin_key(_isolate
 
 def test_resolving_a_same_named_entry_never_moves_the_builtin_pool_to_the_entry_host(_isolate_hermes_home, monkeypatch):
     """A built-in's manual row with no recorded address belongs to the built-in's own address: a
-    ``providers.deepseek`` proxy entry neither stamps it with the proxy URL nor sends it there."""
+    ``providers.vendorad`` proxy entry neither stamps it with the proxy URL nor sends it there."""
     from hermes_constants import get_hermes_home
     from hermes_cli.runtime_provider import resolve_runtime_provider
     proxy = "https://proxy.example/v1"
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORAD_API_KEY", raising=False)
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
-        "deepseek": [{"id": "dash01", "label": "dash", "auth_type": "api_key", "priority": 0,
+        "vendorad": [{"id": "dash01", "label": "dash", "auth_type": "api_key", "priority": 0,
                       "source": "manual", "access_token": BUILTIN}]}}), encoding="utf-8")
-    builtin = resolve_runtime_provider(requested="deepseek")
-    assert (builtin["base_url"], builtin["api_key"]) == ("https://api.deepseek.com/v1", BUILTIN)
+    builtin = resolve_runtime_provider(requested="vendorad")
+    assert (builtin["base_url"], builtin["api_key"]) == ("https://api.vendorad.com/v1", BUILTIN)
 
-    _entry("deepseek", base_url=proxy)
-    entry = resolve_runtime_provider(requested="custom:deepseek")
+    _entry("vendorad", base_url=proxy)
+    entry = resolve_runtime_provider(requested="custom:vendorad")
     assert (entry["base_url"], entry["api_key"]) == (proxy, "no-key-required")
-    assert [r.get("base_url") for r in _stored_rows("deepseek")] == [None]
+    assert [r.get("base_url") for r in _stored_rows("vendorad")] == [None]
 
     _set(providers={})
-    after = resolve_runtime_provider(requested="deepseek")
-    assert (after["base_url"], after["api_key"]) == ("https://api.deepseek.com/v1", BUILTIN)
+    after = resolve_runtime_provider(requested="vendorad")
+    assert (after["base_url"], after["api_key"]) == ("https://api.vendorad.com/v1", BUILTIN)
 
 
 @pytest.mark.parametrize("key_env", [None, "ENTRY_KEY_VAR"])
 def test_delegated_child_on_a_builtin_named_entry_leases_no_builtin_key(_isolate_hermes_home, monkeypatch, key_env):
-    """``delegation.provider: deepseek`` with a ``providers.deepseek`` proxy: the child keeps the bare
+    """``delegation.provider: vendorad`` with a ``providers.vendorad`` proxy: the child keeps the bare
     slug, whose pool is also the built-in's. Its startup lease must not bind the built-in's
     dashboard row or env key to the proxy, nor replace the entry's own key_env credential."""
     from types import SimpleNamespace
@@ -322,18 +322,18 @@ def test_delegated_child_on_a_builtin_named_entry_leases_no_builtin_key(_isolate
     from agent.subagents.child_run import _lease_child_credential
     from agent.subagents.config import _resolve_child_credential_pool, _resolve_delegation_credentials
     proxy = "https://proxy.example/v1"
-    monkeypatch.setenv("DEEPSEEK_API_KEY", BUILTIN)
+    monkeypatch.setenv("VENDORAD_API_KEY", BUILTIN)
     monkeypatch.setenv("ENTRY_KEY_VAR", "sk-entry-0123456789")
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
-        "deepseek": [{"id": "dash01", "label": "dash", "auth_type": "api_key", "priority": 0,
+        "vendorad": [{"id": "dash01", "label": "dash", "auth_type": "api_key", "priority": 0,
                       "source": "manual", "access_token": POOLED}]}}), encoding="utf-8")
-    _entry("deepseek", base_url=proxy, **({"key_env": key_env} if key_env else {}))
-    _set(delegation={"provider": "deepseek", "model": "m"})
+    _entry("vendorad", base_url=proxy, **({"key_env": key_env} if key_env else {}))
+    _set(delegation={"provider": "vendorad", "model": "m"})
     from hermes_cli.config import load_config
-    parent = SimpleNamespace(provider="openrouter", requested_provider="openrouter", base_url="", _credential_pool=None, model="m")
+    parent = SimpleNamespace(provider="vendorc", requested_provider="vendorc", base_url="", _credential_pool=None, model="m")
 
     creds = _resolve_delegation_credentials(load_config()["delegation"], parent)
-    assert (creds["provider"], creds["base_url"]) == ("deepseek", proxy)
+    assert (creds["provider"], creds["base_url"]) == ("vendorad", proxy)
     assert creds["api_key"] == ("sk-entry-0123456789" if key_env else "no-key-required")
     pool = _resolve_child_credential_pool(creds["provider"], parent, creds["base_url"], creds.get("requested_provider"))
     swapped = []

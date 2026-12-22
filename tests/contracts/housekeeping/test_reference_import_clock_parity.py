@@ -33,7 +33,7 @@ def test_reference_foreign_import_keeps_literal_origin_and_clock(monkeypatch, fo
     store = backend.open(profile_scope("foreign-import"))
     now = 1800000000.0
     monkeypatch.setattr("time.time", lambda: now)
-    origin = ForeignOrigin(tool="claude", path="/history", foreign_session_id=foreign_id)
+    origin = ForeignOrigin(tool="vendorb", path="/history", foreign_session_id=foreign_id)
     turns = (ForeignTurn("user", "first"), ForeignTurn("assistant", "second"), ForeignTurn("user", "third"))
     result = store.maintenance.import_foreign_history(origin, turns, title="Imported", cwd=None, profile="p")
     exported = store.maintenance.export_session(result.session_id)
@@ -43,14 +43,14 @@ def test_reference_foreign_import_keeps_literal_origin_and_clock(monkeypatch, fo
     assert exported.session.started_at == now
     assert (exported.session.last_activity_at, exported.session.last_activity_description, exported.session.last_activity_provenance) == (None, None, None)
     [entry] = store.sessions.list_sessions(SessionQuery())
-    assert entry.session.origin == {"imported_from": {"tool": "claude", "path": "/history", "foreign_session_id": foreign_id}}
+    assert entry.session.origin == {"imported_from": {"tool": "vendorb", "path": "/history", "foreign_session_id": foreign_id}}
     assert entry.session.created_source is None
     replay = store.maintenance.import_foreign_history(origin, turns, title="Imported", cwd=None, profile="p")
     assert replay.session_id == result.session_id and replay.already_imported
     backend.close()
 
 
-@pytest.mark.parametrize("tool,title,cwd,field", [("claude", 42, None, "title"), ("claude", "title", 42, "cwd"), (42, "title", None, "source")])
+@pytest.mark.parametrize("tool,title,cwd,field", [("vendorb", 42, None, "title"), ("vendorb", "title", 42, "cwd"), (42, "title", None, "source")])
 def test_foreign_import_rejects_nontext_session_fields(backend, scope_a, tool, title, cwd, field):
     store_a = backend.open(scope_a)
     origin = ForeignOrigin(tool=tool, path="/history")

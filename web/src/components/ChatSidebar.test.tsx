@@ -608,7 +608,7 @@ describe('ChatSidebar event socket reconnect', () => {
     // hide a real problem the user needs to see.
     await act(async () => {
       gatewayMocks.handlers.get('error')?.({
-        payload: { message: 'ANTHROPIC_API_KEY is not set' }
+        payload: { message: 'VENDORA_API_KEY is not set' }
       })
     })
 
@@ -616,7 +616,7 @@ describe('ChatSidebar event socket reconnect', () => {
       FakeWebSocket.instances[1].emit('open', {})
     })
 
-    expect(container.textContent).toContain('ANTHROPIC_API_KEY is not set')
+    expect(container.textContent).toContain('VENDORA_API_KEY is not set')
   })
 
   it('does not overwrite a sidecar error when the feed drops', async () => {
@@ -625,7 +625,7 @@ describe('ChatSidebar event socket reconnect', () => {
     // A sidecar error is already on the banner...
     await act(async () => {
       gatewayMocks.handlers.get('error')?.({
-        payload: { message: 'ANTHROPIC_API_KEY is not set' }
+        payload: { message: 'VENDORA_API_KEY is not set' }
       })
     })
 
@@ -638,7 +638,7 @@ describe('ChatSidebar event socket reconnect', () => {
       FakeWebSocket.instances[0].emit('close', { code: 1006 })
     })
 
-    expect(container.textContent).toContain('ANTHROPIC_API_KEY is not set')
+    expect(container.textContent).toContain('VENDORA_API_KEY is not set')
     // The disconnect message must not have replaced it. (Matching the
     // banner text specifically — the reconnect button label is expected to
     // be present whenever a banner shows.)
@@ -651,7 +651,7 @@ describe('ChatSidebar event socket reconnect', () => {
     await act(async () => {
       gatewayMocks.handlers.get('session.info')?.({
         payload: {
-          credential_warning: "No API key configured for provider 'openrouter'. First message will fail."
+          credential_warning: "No API key configured for provider 'vendorc'. First message will fail."
         }
       })
     })
@@ -674,7 +674,7 @@ describe('ChatSidebar event socket reconnect', () => {
 
     await act(async () => {
       gatewayMocks.handlers.get('error')?.({
-        payload: { message: 'ANTHROPIC_API_KEY is not set' }
+        payload: { message: 'VENDORA_API_KEY is not set' }
       })
     })
     await act(async () => {

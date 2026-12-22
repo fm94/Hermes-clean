@@ -6,10 +6,10 @@ accuracy plus efficiency metrics (API turns, tool calls, read_file calls,
 prompt/completion tokens, wall time).
 
 Usage:
-  python3 evals/readtool/runner.py --model anthropic/claude-opus-4.8 \\
+  python3 evals/readtool/runner.py --model vendora/vendorb-opus-4.8 \\
       --provider nous --reps 3 --label baseline
-  python3 evals/readtool/runner.py --model qwen/qwen3.8-max \\
-      --provider openrouter --reps 3 --label baseline --tasks fifo_hang
+  python3 evals/readtool/runner.py --model vendorag/vendorag3.8-max \\
+      --provider vendorc --reps 3 --label baseline --tasks fifo_hang
 
 Results land in evals/readtool/results/<label>/<model-slug>/rep<N>.json.
 Compare two labels with report.py.
@@ -84,7 +84,7 @@ def run_task(task, model: str, provider: str, timeout_mult: float,
     # Keep only the API key the run needs; hide the rest so provider
     # auto-detection can't wander (mirrors run_tests.sh hermeticity).
     for var in list(os.environ):
-        if var.endswith("_API_KEY") and var != "OPENROUTER_API_KEY":
+        if var.endswith("_API_KEY") and var != "VENDORC_API_KEY":
             os.environ.pop(var)
     result: dict = {"task_id": task.task_id, "capability": task.capability}
     t0 = time.monotonic()
@@ -159,9 +159,9 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    if not os.environ.get("OPENROUTER_API_KEY"):
+    if not os.environ.get("VENDORC_API_KEY"):
         raise SystemExit(
-            "OPENROUTER_API_KEY not in environment. Run: set -a; "
+            "VENDORC_API_KEY not in environment. Run: set -a; "
             "source ~/.hermes/.env; set +a  — then relaunch."
         )
 

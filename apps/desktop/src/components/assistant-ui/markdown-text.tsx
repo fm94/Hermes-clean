@@ -911,7 +911,7 @@ export function MarkdownTextContent({ isRunning, text, ...surfaceProps }: Markdo
   // mints a fresh part object on every `text` change, and useSmooth resets its
   // reveal to empty whenever the part identity changes, so a smoothed reasoning
   // stream re-types from the first character on every delta (the flash). Token-
-  // streaming reasoners (R1/Qwen/GLM/Claude thinking) hit it hardest; GPT-5's
+  // streaming reasoners (R1/Vendorag/VENDORAJ/Vendorb thinking) hit it hardest; GPT-5's
   // coarse summary updates too rarely to notice. Plain append matches the answer.
   return (
     <TextMessagePartProvider isRunning={isRunning} text={text}>

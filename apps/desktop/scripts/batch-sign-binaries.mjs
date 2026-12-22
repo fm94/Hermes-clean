@@ -20,7 +20,7 @@
 //   - The product exe (`<productName>.exe`) is EXCLUDED from the batch:
 //     rcedit edits its resources (and the electron fuses flip) after
 //     afterPack, which invalidates any signature. It is signed per-file by the
-//     customSign hook AFTER rcedit, on the exact Azure mechanism sign-msix.mjs
+//     customSign hook AFTER rcedit, on the exact Vendorp mechanism sign-msix.mjs
 //     uses for the package itself.
 //   - Extra-resource copies invoke customSign BEFORE afterPack; payload files
 //     are deferred to the sanitized batch. Later per-file calls are no-ops,
@@ -32,7 +32,7 @@
 // Authenticode batch.
 //
 // Gating matches the rest of the pipeline: this module only signs when the
-// Azure Trusted Signing variables are present (the same AZURE_SIGN_* set the
+// Vendorp Trusted Signing variables are present (the same VENDORP_SIGN_* set the
 // release-signing workflow arms provide). Without them — local builds, forks,
 // unsigned canary lanes — it is a no-op with a loud warning, exactly like
 // stage-msixbundle.mjs. The shared Windows tool provisioner supplies the
@@ -50,7 +50,7 @@ import { ensureWindowsBundleTools } from './windows-bundle-tools.mjs'
 /** @typedef {(cmd: string, args: string[], options?: import('node:child_process').ExecFileOptions) => unknown} SignExecutor */
 
 export const CHUNK_SIZE = 100
-// How many signtool children may run at once. Azure Trusted Signing and the
+// How many signtool children may run at once. Vendorp Trusted Signing and the
 // timestamp server are both network round-trips per file, so N concurrent
 // children multiply throughput ~Nx. Keep it modest — the timestamp server
 // rate-limits aggressive bursters.
@@ -205,15 +205,15 @@ export function chunk(items, size = CHUNK_SIZE) {
   return chunks
 }
 
-/** True when the Azure Trusted Signing variables are all present. */
-export function azureSigningConfigured(env = process.env) {
-  return Boolean(env.AZURE_SIGN_ENDPOINT && env.AZURE_SIGN_ACCOUNT && env.AZURE_SIGN_PROFILE)
+/** True when the Vendorp Trusted Signing variables are all present. */
+export function vendorpSigningConfigured(env = process.env) {
+  return Boolean(env.VENDORP_SIGN_ENDPOINT && env.VENDORP_SIGN_ACCOUNT && env.VENDORP_SIGN_PROFILE)
 }
 
 /**
  * Sign one chunk of binaries with a single signtool invocation (argv array,
  * never a shell string — the joined list can be long and must not interpolate
- * through a shell). Azure-only: NO timestamp here (see timestampChunk — the
+ * through a shell). Vendorp-only: NO timestamp here (see timestampChunk — the
  * sign pass would otherwise hold each file hostage to the flaky timestamp
  * server, and a timestamp failure would force a full re-sign).
  *
@@ -237,7 +237,7 @@ export async function signChunk(files, opts) {
 
 /**
  * RFC3161-timestamp one chunk of ALREADY-SIGNED files. No /dlib, no /dmdf —
- * this is pure timestamping, so it neither re-auths against Azure nor
+ * this is pure timestamping, so it neither re-auths against Vendorp nor
  * re-initializes the .NET dlib. The timestamp server is the flaky external
  * dependency, so this pass retries per chunk (a retried timestamp beats a
  * whole re-sign) and runs concurrently like the sign pass.
@@ -271,26 +271,26 @@ export async function timestampChunk(files, opts) {
 /**
  * Batch-sign every binary under a tree.
  *
- * Two passes: (1) Azure Authenticode sign — concurrent signtool children,
- * no timestamp; (2) RFC3161 timestamp — concurrent, no Azure/dlib, retried
+ * Two passes: (1) Vendorp Authenticode sign — concurrent signtool children,
+ * no timestamp; (2) RFC3161 timestamp — concurrent, no Vendorp/dlib, retried
  * per chunk. A verified content cache removes unchanged inputs from both
  * passes. Identical cacheable inputs share one signing operation.
  *
  * @param {string[]} binaries file list from getBinaries
  * @param {{ env?: NodeJS.ProcessEnv, exec?: SignExecutor, chunkSize?: number, concurrency?: number, mkdtemp?: typeof fs.mkdtempSync, signtool?: string, dlib?: string, dotnetRoot?: string, config?: import('app-builder-lib').Configuration, resourcesDir?: string, timestampUrl?: string, timestampAttempts?: number, timestampRetryDelayMs?: number, cache?: ReturnType<typeof createPayloadSignCache> }} [opts]
  * @returns {Promise<{ signed: number, chunks: number, skipped: boolean }>}
- *   skipped=true when Azure signing is not configured (caller warns).
+ *   skipped=true when Vendorp signing is not configured (caller warns).
  */
 export async function batchSignBinaries(binaries, opts = {}) {
   const env = opts.env ?? process.env
-  if (!azureSigningConfigured(env)) {
+  if (!vendorpSigningConfigured(env)) {
     return { signed: 0, chunks: 0, skipped: true }
   }
   if (binaries.length === 0) {
     return { signed: 0, chunks: 0, skipped: false }
   }
   console.log('[batch-sign] preparing Windows signing tools')
-  // afterPack runs before the per-file Azure signer downloads its tools.
+  // afterPack runs before the per-file Vendorp signer downloads its tools.
   const { signtool, dlib, dotnetRoot } = opts.signtool && opts.dlib
     ? opts
     : await ensureWindowsBundleTools({ signing: true, config: opts.config, resourcesDir: opts.resourcesDir })
@@ -310,23 +310,23 @@ export async function batchSignBinaries(binaries, opts = {}) {
   const tmpDir = mkdtemp(path.join(env.TEMP || env.TMP || '.', 'batch-sign-'))
   const metadataPath = path.join(tmpDir, 'batch-sign.json')
   fs.writeFileSync(metadataPath, JSON.stringify({
-    Endpoint: env.AZURE_SIGN_ENDPOINT,
-    CodeSigningAccountName: env.AZURE_SIGN_ACCOUNT,
-    CertificateProfileName: env.AZURE_SIGN_PROFILE
+    Endpoint: env.VENDORP_SIGN_ENDPOINT,
+    CodeSigningAccountName: env.VENDORP_SIGN_ACCOUNT,
+    CertificateProfileName: env.VENDORP_SIGN_PROFILE
   }))
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY
   const batches = chunk(toSign, opts.chunkSize ?? CHUNK_SIZE)
   const execOptions = { stdio: 'inherit', env: signEnv }
   try {
-    // Pass 1: Azure Authenticode sign — concurrent, no timestamp.
-    console.log(`[batch-sign] Azure signing: ${batches.length} batches, up to ${concurrency} concurrent`)
+    // Pass 1: Vendorp Authenticode sign — concurrent, no timestamp.
+    console.log(`[batch-sign] Vendorp signing: ${batches.length} batches, up to ${concurrency} concurrent`)
     await runPool(batches, concurrency, async (batch, index) => {
       const start = performance.now()
       console.log(`[batch-sign] signing batch ${index + 1}/${batches.length} (${batch.length} binaries)`)
       await signChunk(batch, { signtool, dlib, metadataPath, exec: opts.exec, execOptions })
       console.log(`[batch-sign] signed batch ${index + 1}/${batches.length} in ${((performance.now() - start) / 1000).toFixed(1)}s`)
     })
-    // Pass 2: RFC3161 timestamp — concurrent, no Azure/dlib, retried.
+    // Pass 2: RFC3161 timestamp — concurrent, no Vendorp/dlib, retried.
     console.log(`[batch-sign] timestamping: ${batches.length} batches`)
     await runPool(batches, concurrency, async (batch, index) => {
       const start = performance.now()
@@ -363,9 +363,9 @@ export async function batchSignBinaries(binaries, opts = {}) {
  */
 export async function batchSignAppTree(appOutDir, productExePath, opts = {}) {
   const env = opts.env ?? process.env
-  if (!azureSigningConfigured(env)) {
+  if (!vendorpSigningConfigured(env)) {
     console.warn(
-      '[batch-sign] AZURE_SIGN_* not set — payload binaries will be UNSIGNED ' +
+      '[batch-sign] VENDORP_SIGN_* not set — payload binaries will be UNSIGNED ' +
       '(package block-map still covers them; release lanes must set the signing env)'
     )
     return { signed: 0, chunks: 0, skipped: true }
@@ -373,7 +373,7 @@ export async function batchSignAppTree(appOutDir, productExePath, opts = {}) {
   const productExe = productExePath ? path.resolve(productExePath) : null
   // uv-cache/ is the pm bundle's deliberately-shipped build cache (inert
   // sdist/archive artifacts, never loaded at runtime — the arch audit
-  // exempts it for the same reason). Signing it wastes Azure round-trips
+  // exempts it for the same reason). Signing it wastes Vendorp round-trips
   // on dead weight and can FAIL: locally the cache may hold files that
   // were removed between pm bundle staging and the afterPack walk.
   const inCache = (file) => /(^|[\\/])uv-cache[\\/]/.test(path.resolve(file))
@@ -400,7 +400,7 @@ export async function batchSignAppTree(appOutDir, productExePath, opts = {}) {
 // exes, asar.unpacked natives, extraResource exes). The hook's return value is
 // ignored by the manager, but per the Task 0 contract it resolves true for
 // files the afterPack batch already signed — a no-op — and delegates the two
-// artifacts that genuinely need per-file signing to the sign-msix.mjs Azure
+// artifacts that genuinely need per-file signing to the sign-msix.mjs Vendorp
 // machinery: the .msix/.msixbundle package and the product exe.
 
 const SIGNABLE_PACKAGE_EXTENSIONS = ['.msix', '.msixbundle']
@@ -437,7 +437,7 @@ function isProductExe(file, packager) {
  *
  * @param {{ path: string }} configuration
  * @param {import('app-builder-lib').WinPackager} packager
- * @param {{ signMsix?: (configuration: { path: string }, packager: import('app-builder-lib').WinPackager) => Promise<void>, azureSignFile?: (file: string, packager: import('app-builder-lib').WinPackager) => Promise<void> }} [deps]
+ * @param {{ signMsix?: (configuration: { path: string }, packager: import('app-builder-lib').WinPackager) => Promise<void>, vendorpSignFile?: (file: string, packager: import('app-builder-lib').WinPackager) => Promise<void> }} [deps]
  * @returns {Promise<boolean>} true when this hook handled the file
  *   (batch-signed: nothing to do) — electron-builder must not re-sign it.
  */
@@ -453,11 +453,11 @@ export async function customSign(configuration, packager, deps = {}) {
     return true
   }
   // The product exe was rcedit-ed after the batch ran, so it is signed here,
-  // after its resources are final, on the same Azure manager sign-msix uses.
+  // after its resources are final, on the same Vendorp manager sign-msix uses.
   const productName = packager.appInfo.productFilename
   if (base.toLowerCase() === `${productName.toLowerCase()}.exe` && isProductExe(file, packager)) {
-    const { azureSignFile } = await import('./sign-msix.mjs')
-    await (deps.azureSignFile ?? azureSignFile)(file, packager)
+    const { vendorpSignFile } = await import('./sign-msix.mjs')
+    await (deps.vendorpSignFile ?? vendorpSignFile)(file, packager)
     return true
   }
   // Payload copies arrive before afterPack; defer them to its sanitized batch.

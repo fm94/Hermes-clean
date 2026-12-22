@@ -1274,7 +1274,7 @@ class TestTruncateMessage:
         Regression: the 4.0 factor-attribution table in the pre-market
         briefing (8 rows x 5 cols) was split mid-table — chunk 1 ended on a
         truncated data row, chunk 2 started with an orphaned row — and
-        neither half rendered as a table in Feishu.
+        neither half rendered as a table in Vendorbd.
         """
         adapter = self._adapter()
         rows = [

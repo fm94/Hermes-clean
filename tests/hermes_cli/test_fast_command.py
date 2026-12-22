@@ -31,8 +31,8 @@ class TestHandleFastCommand(unittest.TestCase):
     def _make_cli(self, service_tier=None):
         return SimpleNamespace(
             service_tier=service_tier,
-            provider="openai-codex",
-            requested_provider="openai-codex",
+            provider="vendorac",
+            requested_provider="vendorac",
             model="gpt-5.4",
             _fast_command_available=lambda: True,
             agent=MagicMock(),
@@ -93,16 +93,16 @@ class TestPriorityProcessingModels(unittest.TestCase):
         for model in ["gpt-5-codex", "gpt-5.2-codex", "gpt-5.3-codex", "gpt-5.1-codex-max"]:
             assert not model_supports_fast_mode(model), f"{model} is codex — should not expose /fast"
 
-    def test_grok_46_supports_priority_processing(self):
+    def test_vendore_46_supports_priority_processing(self):
         from hermes_cli.models import (
             model_supports_fast_mode,
             resolve_fast_mode_overrides,
         )
 
-        assert model_supports_fast_mode("grok-4.6") is True
-        assert model_supports_fast_mode("x-ai/grok-4.6-latest") is True
-        assert model_supports_fast_mode("grok-4.5") is False
-        assert resolve_fast_mode_overrides("grok-4.6") == {"service_tier": "priority"}
+        assert model_supports_fast_mode("vendore-4.6") is True
+        assert model_supports_fast_mode("x-ai/vendore-4.6-latest") is True
+        assert model_supports_fast_mode("vendore-4.5") is False
+        assert resolve_fast_mode_overrides("vendore-4.6") == {"service_tier": "priority"}
 
 class TestFastModeRouting(unittest.TestCase):
     def test_fast_command_exposed_for_model_even_when_provider_is_auto(self):
@@ -134,9 +134,9 @@ class TestFastModeRouting(unittest.TestCase):
         # But request_overrides should be set
         assert route["request_overrides"] == {"service_tier": "priority"}
 
-        # Proxied routes (OpenRouter etc.) strip/400 on the param — never sent.
-        stub.base_url = "https://openrouter.ai/api/v1"
-        stub.provider = "openrouter"
+        # Proxied routes (Vendorc etc.) strip/400 on the param — never sent.
+        stub.base_url = "https://vendorc.ai/api/v1"
+        stub.provider = "vendorc"
         assert cli_mod.HermesCLI._resolve_turn_agent_config(stub, "hi")["request_overrides"] is None
 
     def test_turn_route_keeps_primary_runtime_when_model_has_no_fast_backend(self):
@@ -144,8 +144,8 @@ class TestFastModeRouting(unittest.TestCase):
         stub = SimpleNamespace(
             model="gpt-5.3-codex",
             api_key="primary-key",
-            base_url="https://openrouter.ai/api/v1",
-            provider="openrouter",
+            base_url="https://vendorc.ai/api/v1",
+            provider="vendorc",
             api_mode="chat_completions",
             acp_command=None,
             acp_args=[],
@@ -155,37 +155,37 @@ class TestFastModeRouting(unittest.TestCase):
 
         route = cli_mod.HermesCLI._resolve_turn_agent_config(stub, "hi")
 
-        assert route["runtime"]["provider"] == "openrouter"
+        assert route["runtime"]["provider"] == "vendorc"
         assert route.get("request_overrides") is None
 
-class TestAnthropicFastMode(unittest.TestCase):
-    """Verify Anthropic Fast Mode model support and override resolution."""
+class TestVendoraFastMode(unittest.TestCase):
+    """Verify Vendora Fast Mode model support and override resolution."""
 
-    def test_anthropic_opus_supported(self):
+    def test_vendora_opus_supported(self):
         from hermes_cli.models import model_supports_fast_mode
 
-        # Per the live fast-mode docs: Opus 4.8, Opus 5 and Opus 5.5, Claude API only.
-        # Native Anthropic format (hyphens)
-        assert model_supports_fast_mode("claude-opus-4-8") is True
-        # OpenRouter format (dots)
-        assert model_supports_fast_mode("claude-opus-4.8") is True
+        # Per the live fast-mode docs: Opus 4.8, Opus 5 and Opus 5.5, Vendorb API only.
+        # Native Vendora format (hyphens)
+        assert model_supports_fast_mode("vendorb-opus-4-8") is True
+        # Vendorc format (dots)
+        assert model_supports_fast_mode("vendorb-opus-4.8") is True
         # With vendor prefix
-        assert model_supports_fast_mode("anthropic/claude-opus-4-8") is True
-        assert model_supports_fast_mode("anthropic/claude-opus-4.8") is True
-        assert model_supports_fast_mode("claude-opus-5") is True
-        assert model_supports_fast_mode("anthropic/claude-opus-5") is True
-        assert model_supports_fast_mode("claude-opus-5-5") is True
-        assert model_supports_fast_mode("claude-opus-5.5") is True
-        assert model_supports_fast_mode("anthropic/claude-opus-5.5") is True
-        assert model_supports_fast_mode("claude-mythos-5-2") is True
-        assert model_supports_fast_mode("anthropic/claude-mythos-5.2") is True
+        assert model_supports_fast_mode("vendora/vendorb-opus-4-8") is True
+        assert model_supports_fast_mode("vendora/vendorb-opus-4.8") is True
+        assert model_supports_fast_mode("vendorb-opus-5") is True
+        assert model_supports_fast_mode("vendora/vendorb-opus-5") is True
+        assert model_supports_fast_mode("vendorb-opus-5-5") is True
+        assert model_supports_fast_mode("vendorb-opus-5.5") is True
+        assert model_supports_fast_mode("vendora/vendorb-opus-5.5") is True
+        assert model_supports_fast_mode("vendorb-mythos-5-2") is True
+        assert model_supports_fast_mode("vendora/vendorb-mythos-5.2") is True
         # Dated snapshot ids resolve to their family
-        assert model_supports_fast_mode("claude-opus-4-8-20260601") is True
+        assert model_supports_fast_mode("vendorb-opus-4-8-20260601") is True
 
-    def test_anthropic_unsupported_models_excluded(self):
+    def test_vendora_unsupported_models_excluded(self):
         """The speed=fast parameter is gated to Opus 4.8 / Opus 5 / Opus 5.5.
 
-        Per https://platform.claude.com/docs/en/build-with-claude/fast-mode:
+        Per https://platform.vendorb.com/docs/en/build-with-vendorb/fast-mode:
         Opus 4.6 LOST fast mode 2026-06-29 (the param is silently ignored —
         standard speed at standard billing — so a toggle would do nothing);
         Opus 4.7 hard-400s; Sonnet/Haiku never had it; dedicated ``…-fast``
@@ -194,39 +194,39 @@ class TestAnthropicFastMode(unittest.TestCase):
         """
         from hermes_cli.models import model_supports_fast_mode
 
-        assert model_supports_fast_mode("claude-sonnet-4-6") is False
-        assert model_supports_fast_mode("claude-sonnet-4.6") is False
-        assert model_supports_fast_mode("claude-haiku-4-5") is False
-        assert model_supports_fast_mode("claude-opus-4-6") is False
-        assert model_supports_fast_mode("claude-opus-4.6") is False
-        assert model_supports_fast_mode("claude-opus-4-7") is False
-        assert model_supports_fast_mode("claude-opus-4-8-fast") is False
-        assert model_supports_fast_mode("anthropic/claude-opus-4.8-fast") is False
-        assert model_supports_fast_mode("anthropic/claude-opus-5-fast") is False
-        assert model_supports_fast_mode("claude-opus-5-6") is False
-        assert model_supports_fast_mode("claude-fable-5") is False
-        assert model_supports_fast_mode("claude-mythos-5-1") is False
-        assert model_supports_fast_mode("anthropic/claude-sonnet-4.6") is False
-        assert model_supports_fast_mode("anthropic/claude-opus-4-7") is False
+        assert model_supports_fast_mode("vendorb-sonnet-4-6") is False
+        assert model_supports_fast_mode("vendorb-sonnet-4.6") is False
+        assert model_supports_fast_mode("vendorb-haiku-4-5") is False
+        assert model_supports_fast_mode("vendorb-opus-4-6") is False
+        assert model_supports_fast_mode("vendorb-opus-4.6") is False
+        assert model_supports_fast_mode("vendorb-opus-4-7") is False
+        assert model_supports_fast_mode("vendorb-opus-4-8-fast") is False
+        assert model_supports_fast_mode("vendora/vendorb-opus-4.8-fast") is False
+        assert model_supports_fast_mode("vendora/vendorb-opus-5-fast") is False
+        assert model_supports_fast_mode("vendorb-opus-5-6") is False
+        assert model_supports_fast_mode("vendorb-fable-5") is False
+        assert model_supports_fast_mode("vendorb-mythos-5-1") is False
+        assert model_supports_fast_mode("vendora/vendorb-sonnet-4.6") is False
+        assert model_supports_fast_mode("vendora/vendorb-opus-4-7") is False
 
-    def test_fast_command_hidden_for_anthropic_sonnet(self):
+    def test_fast_command_hidden_for_vendora_sonnet(self):
         """Sonnet doesn't support fast mode (Opus 4.8/5/5.5 only) — /fast must be hidden."""
         cli_mod = _import_cli()
         stub = SimpleNamespace(
-            provider="anthropic", requested_provider="anthropic",
-            model="claude-sonnet-4-6", agent=None,
+            provider="vendora", requested_provider="vendora",
+            model="vendorb-sonnet-4-6", agent=None,
         )
         assert cli_mod.HermesCLI._fast_command_available(stub) is False
 
-    def test_turn_route_injects_speed_for_anthropic(self):
-        """Anthropic models should get speed:'fast' override, not service_tier."""
+    def test_turn_route_injects_speed_for_vendora(self):
+        """Vendora models should get speed:'fast' override, not service_tier."""
         cli_mod = _import_cli()
         stub = SimpleNamespace(
-            model="claude-opus-4-8",
+            model="vendorb-opus-4-8",
             api_key="sk-ant-test",
-            base_url="https://api.anthropic.com",
-            provider="anthropic",
-            api_mode="anthropic_messages",
+            base_url="https://api.vendora.com",
+            provider="vendora",
+            api_mode="vendora_messages",
             acp_command=None,
             acp_args=[],
             _credential_pool=None,
@@ -235,17 +235,17 @@ class TestAnthropicFastMode(unittest.TestCase):
 
         route = cli_mod.HermesCLI._resolve_turn_agent_config(stub, "hi")
 
-        assert route["runtime"]["provider"] == "anthropic"
+        assert route["runtime"]["provider"] == "vendora"
         assert route["request_overrides"] == {"speed": "fast"}
 
-class TestAnthropicFastModeAdapter(unittest.TestCase):
-    """Verify build_anthropic_kwargs handles fast_mode parameter."""
+class TestVendoraFastModeAdapter(unittest.TestCase):
+    """Verify build_vendora_kwargs handles fast_mode parameter."""
 
     def test_fast_mode_adds_speed_and_beta(self):
-        from agent.anthropic_adapter import build_anthropic_kwargs, _FAST_MODE_BETA
+        from agent.vendora_adapter import build_vendora_kwargs, _FAST_MODE_BETA
 
-        kwargs = build_anthropic_kwargs(
-            model="claude-opus-4-8",
+        kwargs = build_vendora_kwargs(
+            model="vendorb-opus-4-8",
             messages=[{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
             tools=None,
             max_tokens=None,
@@ -255,27 +255,27 @@ class TestAnthropicFastModeAdapter(unittest.TestCase):
         assert kwargs.get("extra_body", {}).get("speed") == "fast"
         assert "speed" not in kwargs
         assert "extra_headers" in kwargs
-        assert _FAST_MODE_BETA in kwargs["extra_headers"].get("anthropic-beta", "")
+        assert _FAST_MODE_BETA in kwargs["extra_headers"].get("vendora-beta", "")
 
     def test_fast_mode_on_opus_5_5_and_not_on_unlisted_opus(self):
-        from agent.anthropic_adapter import build_anthropic_kwargs
+        from agent.vendora_adapter import build_vendora_kwargs
 
         def _speed(model):
-            return build_anthropic_kwargs(
+            return build_vendora_kwargs(
                 model=model, messages=[{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
                 tools=None, max_tokens=None, reasoning_config=None, fast_mode=True,
             ).get("extra_body", {}).get("speed")
 
-        assert _speed("claude-opus-5-5") == "fast"
-        assert _speed("claude-opus-5") == "fast"
+        assert _speed("vendorb-opus-5-5") == "fast"
+        assert _speed("vendorb-opus-5") == "fast"
         # An Opus the docs don't list answers ``speed`` with an error: never send it.
-        assert _speed("claude-opus-5-6") is None
+        assert _speed("vendorb-opus-5-6") is None
 
     def test_fast_mode_off_no_speed(self):
-        from agent.anthropic_adapter import build_anthropic_kwargs
+        from agent.vendora_adapter import build_vendora_kwargs
 
-        kwargs = build_anthropic_kwargs(
-            model="claude-opus-4-8",
+        kwargs = build_vendora_kwargs(
+            model="vendorb-opus-4-8",
             messages=[{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
             tools=None,
             max_tokens=None,
@@ -287,16 +287,16 @@ class TestAnthropicFastModeAdapter(unittest.TestCase):
         assert "extra_headers" not in kwargs
 
     def test_fast_mode_skipped_for_third_party_endpoint(self):
-        from agent.anthropic_adapter import build_anthropic_kwargs
+        from agent.vendora_adapter import build_vendora_kwargs
 
-        kwargs = build_anthropic_kwargs(
-            model="claude-opus-4-8",
+        kwargs = build_vendora_kwargs(
+            model="vendorb-opus-4-8",
             messages=[{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
             tools=None,
             max_tokens=None,
             reasoning_config=None,
             fast_mode=True,
-            base_url="https://api.minimax.io/anthropic/v1",
+            base_url="https://api.vendorak.io/vendora/v1",
         )
         # Third-party endpoints should NOT get speed or fast-mode beta
         assert kwargs.get("extra_body", {}).get("speed") is None

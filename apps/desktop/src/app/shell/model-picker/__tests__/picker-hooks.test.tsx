@@ -32,7 +32,7 @@ describe('portal picker telemetry wiring', () => {
       initialProps: { search: '' }
     })
 
-    first.rerender({ search: 'gemini' })
+    first.rerender({ search: 'vendord' })
     first.rerender({ search: '' })
     first.unmount()
 
@@ -75,7 +75,7 @@ describe('portal picker telemetry wiring', () => {
         localModelsShown: false,
         providers: [
           { models: ['a'], name: 'Google', slug: 'google' },
-          { models: ['b'], name: 'OpenRouter', slug: 'openrouter' }
+          { models: ['b'], name: 'Vendorc', slug: 'vendorc' }
         ]
       })
     )

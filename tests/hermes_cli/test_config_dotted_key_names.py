@@ -7,10 +7,10 @@ unescaped ``key.split(".")``:
   plus read-path (``config get``) and unset-path breakage.
 * #80006 — Matrix room IDs with dots under ``matrix.channel_prompts``.
 * #91095 — creation targets under a ``custom_providers`` list index where the
-  dotted model key already exists (``custom_providers.0.models.qwen3.5:4b``).
-* #91607 — ``model_overrides.zai.glm-5.3`` via
+  dotted model key already exists (``custom_providers.0.models.vendorag3.5:4b``).
+* #91607 — ``model_overrides.vendorbl.vendoraj-5.3`` via
   ``utils.files.atomic_roundtrip_yaml_update`` (a second split site).
-* #99124 — dotted leaf keys (``glm-5.3-flash``) across set/get/unset.
+* #99124 — dotted leaf keys (``vendoraj-5.3-flash``) across set/get/unset.
 
 Two complementary behaviors are covered:
 
@@ -58,10 +58,10 @@ PROVIDER_CONFIG = {
         "myprov": {
             "name": "My Provider",
             "base_url": "https://example.invalid/v1",
-            "default_model": "grok-4.6",
+            "default_model": "vendore-4.6",
             "models": {
-                "grok-4.6": {"context_length": 500000},
-                "grok-4.5": {"context_length": 500000},
+                "vendore-4.6": {"context_length": 500000},
+                "vendore-4.5": {"context_length": 500000},
             },
         }
     }
@@ -81,17 +81,17 @@ PROVIDER_CONFIG = {
 class TestUnescapedDottedModelKeys:
     def test_set_hits_existing_literal_key_no_phantom(self, _isolated_hermes_home):
         _write_config(_isolated_hermes_home, PROVIDER_CONFIG)
-        set_config_value("providers.myprov.models.grok-4.6.supports_vision", "true")
+        set_config_value("providers.myprov.models.vendore-4.6.supports_vision", "true")
         saved = _read_config(_isolated_hermes_home)
         models = saved["providers"]["myprov"]["models"]
-        assert models["grok-4.6"]["supports_vision"] is True
-        assert "grok-4" not in models  # no phantom sibling
+        assert models["vendore-4.6"]["supports_vision"] is True
+        assert "vendore-4" not in models  # no phantom sibling
 
     def test_get_reads_real_dotted_key(self, _isolated_hermes_home, capsys):
         _write_config(_isolated_hermes_home, PROVIDER_CONFIG)
         args = argparse.Namespace(
             config_command="get",
-            key="providers.myprov.models.grok-4.6.context_length",
+            key="providers.myprov.models.vendore-4.6.context_length",
             json=False,
         )
         config_command(args)
@@ -102,7 +102,7 @@ class TestUnescapedDottedModelKeys:
             "providers": {
                 "myprov": {
                     "models": {
-                        "grok-4.6": {
+                        "vendore-4.6": {
                             "context_length": 500000,
                             "supports_vision": True,
                         }
@@ -113,11 +113,11 @@ class TestUnescapedDottedModelKeys:
         _write_config(_isolated_hermes_home, cfg)
         args = argparse.Namespace(
             config_command="unset",
-            key="providers.myprov.models.grok-4.6.supports_vision",
+            key="providers.myprov.models.vendore-4.6.supports_vision",
         )
         config_command(args)
         saved = _read_config(_isolated_hermes_home)
-        target = saved["providers"]["myprov"]["models"]["grok-4.6"]
+        target = saved["providers"]["myprov"]["models"]["vendore-4.6"]
         assert "supports_vision" not in target
         assert target["context_length"] == 500000
 
@@ -129,21 +129,21 @@ class TestUnescapedDottedModelKeys:
         silently writing a phantom."""
         _write_config(_isolated_hermes_home, PROVIDER_CONFIG)
         with pytest.raises(SystemExit):
-            set_config_value("providers.myprov.models.grok-4.7.context_length", "128000")
+            set_config_value("providers.myprov.models.vendore-4.7.context_length", "128000")
         err = capsys.readouterr().err
         assert "Refusing to create nested key" in err
-        assert "grok-4" in err
+        assert "vendore-4" in err
         # Config untouched.
         saved = _read_config(_isolated_hermes_home)
-        assert "grok-4" not in saved["providers"]["myprov"]["models"]
+        assert "vendore-4" not in saved["providers"]["myprov"]["models"]
 
     def test_escaped_form_creates_new_dotted_key(self, _isolated_hermes_home):
         _write_config(_isolated_hermes_home, PROVIDER_CONFIG)
         set_config_value(
-            "providers.myprov.models.grok-4\\.7.context_length", "128000"
+            "providers.myprov.models.vendore-4\\.7.context_length", "128000"
         )
         saved = _read_config(_isolated_hermes_home)
-        assert saved["providers"]["myprov"]["models"]["grok-4.7"] == {
+        assert saved["providers"]["myprov"]["models"]["vendore-4.7"] == {
             "context_length": 128000
         }
 
@@ -186,19 +186,19 @@ class TestCustomProvidersListIndex:
             {
                 "custom_providers": [
                     {
-                        "name": "Local Ollama",
-                        "models": {"qwen3.5:4b": {"context_length": 16384}},
+                        "name": "Local Vendorx",
+                        "models": {"vendorag3.5:4b": {"context_length": 16384}},
                     }
                 ]
             },
         )
         set_config_value(
-            "custom_providers.0.models.qwen3.5:4b.context_length", "65536"
+            "custom_providers.0.models.vendorag3.5:4b.context_length", "65536"
         )
         saved = _read_config(_isolated_hermes_home)
         models = saved["custom_providers"][0]["models"]
-        assert models["qwen3.5:4b"]["context_length"] == 65536
-        assert "qwen3" not in models
+        assert models["vendorag3.5:4b"]["context_length"] == 65536
+        assert "vendorag3" not in models
 
     def test_escaped_creates_absent_dotted_model_under_list_index(
         self, _isolated_hermes_home
@@ -207,13 +207,13 @@ class TestCustomProvidersListIndex:
         possible via escaping, even under a list index."""
         _write_config(
             _isolated_hermes_home,
-            {"custom_providers": [{"name": "Local Ollama", "models": {}}]},
+            {"custom_providers": [{"name": "Local Vendorx", "models": {}}]},
         )
         set_config_value(
-            "custom_providers.0.models.qwen3\\.5:4b.context_length", "65536"
+            "custom_providers.0.models.vendorag3\\.5:4b.context_length", "65536"
         )
         saved = _read_config(_isolated_hermes_home)
-        assert saved["custom_providers"][0]["models"]["qwen3.5:4b"] == {
+        assert saved["custom_providers"][0]["models"]["vendorag3.5:4b"] == {
             "context_length": 65536
         }
 
@@ -229,17 +229,17 @@ class TestAtomicRoundtripYamlUpdate:
         path = tmp_path / "config.yaml"
         path.write_text(
             "model_overrides:\n"
-            "  zai:\n"
-            "    glm-5.3:\n"
+            "  vendorbl:\n"
+            "    vendoraj-5.3:\n"
             "      supports_reasoning: false\n"
         )
         atomic_roundtrip_yaml_update(
-            path, "model_overrides.zai.glm-5.3.supports_reasoning", True
+            path, "model_overrides.vendorbl.vendoraj-5.3.supports_reasoning", True
         )
         saved = yaml.safe_load(path.read_text())
-        overrides = saved["model_overrides"]["zai"]
-        assert overrides["glm-5.3"]["supports_reasoning"] is True
-        assert "glm-5" not in overrides
+        overrides = saved["model_overrides"]["vendorbl"]
+        assert overrides["vendoraj-5.3"]["supports_reasoning"] is True
+        assert "vendoraj-5" not in overrides
 
     def test_escaped_dotted_key_created(self, tmp_path):
         from utils import atomic_roundtrip_yaml_update
@@ -247,10 +247,10 @@ class TestAtomicRoundtripYamlUpdate:
         path = tmp_path / "config.yaml"
         path.write_text("model_overrides: {}\n")
         atomic_roundtrip_yaml_update(
-            path, "model_overrides.zai.glm-5\\.3.supports_reasoning", True
+            path, "model_overrides.vendorbl.vendoraj-5\\.3.supports_reasoning", True
         )
         saved = yaml.safe_load(path.read_text())
-        assert saved["model_overrides"]["zai"]["glm-5.3"]["supports_reasoning"] is True
+        assert saved["model_overrides"]["vendorbl"]["vendoraj-5.3"]["supports_reasoning"] is True
 
     def test_plain_paths_unchanged(self, tmp_path):
         from utils import atomic_roundtrip_yaml_update
@@ -265,28 +265,28 @@ class TestAtomicRoundtripYamlUpdate:
 
 
 # ---------------------------------------------------------------------------
-# #99124 — dotted LEAF keys (glm-5.3-flash) round-trip through set/get/unset
+# #99124 — dotted LEAF keys (vendoraj-5.3-flash) round-trip through set/get/unset
 # ---------------------------------------------------------------------------
 
 class TestDottedLeafKeys:
     CFG = {
         "providers": {
-            "Bai": {"models": {"glm-5.3-flash": {"context_length": 128000}}}
+            "Bai": {"models": {"vendoraj-5.3-flash": {"context_length": 128000}}}
         }
     }
 
     def test_set_leaf_parent_is_dotted(self, _isolated_hermes_home):
         _write_config(_isolated_hermes_home, self.CFG)
-        set_config_value("providers.Bai.models.glm-5.3-flash.context_length", "1000000")
+        set_config_value("providers.Bai.models.vendoraj-5.3-flash.context_length", "1000000")
         saved = _read_config(_isolated_hermes_home)
         models = saved["providers"]["Bai"]["models"]
-        assert models["glm-5.3-flash"]["context_length"] == 1000000
-        assert "glm-5" not in models
+        assert models["vendoraj-5.3-flash"]["context_length"] == 1000000
+        assert "vendoraj-5" not in models
 
     def test_get_dotted_leaf_mapping(self, _isolated_hermes_home, capsys):
         _write_config(_isolated_hermes_home, self.CFG)
         args = argparse.Namespace(
-            config_command="get", key="providers.Bai.models.glm-5.3-flash", json=True
+            config_command="get", key="providers.Bai.models.vendoraj-5.3-flash", json=True
         )
         config_command(args)
         assert "128000" in capsys.readouterr().out
@@ -294,11 +294,11 @@ class TestDottedLeafKeys:
     def test_unset_dotted_leaf(self, _isolated_hermes_home):
         _write_config(_isolated_hermes_home, self.CFG)
         args = argparse.Namespace(
-            config_command="unset", key="providers.Bai.models.glm-5.3-flash"
+            config_command="unset", key="providers.Bai.models.vendoraj-5.3-flash"
         )
         config_command(args)
         saved = _read_config(_isolated_hermes_home)
-        assert "glm-5.3-flash" not in saved.get("providers", {}).get("Bai", {}).get(
+        assert "vendoraj-5.3-flash" not in saved.get("providers", {}).get("Bai", {}).get(
             "models", {}
         )
 

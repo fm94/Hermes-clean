@@ -1,6 +1,6 @@
 """Regression for #47967 — empty-name phantom tool calls.
 
-Weak open models (mimo, nemotron-class) that see tool-call XML/JSON sitting in
+Weak open models (vendoram, nemotron-class) that see tool-call XML/JSON sitting in
 file contents or tool output get *primed* and emit their own structured tool
 calls that mimic the payload — usually with an empty/whitespace ``name``. Those
 calls can't be fuzzy-repaired toward a real tool, so the dispatch loop returns an

@@ -27,7 +27,7 @@ def _isolated_cache(tmp_path, monkeypatch):
 class _RedirectingProvider:
     """Reports the redirect target in ``url`` and the requested URL in ``metadata.sourceURL``."""
 
-    name = "firecrawl"
+    name = "vendoraa"
 
     def __init__(self):
         self.calls = 0
@@ -101,7 +101,7 @@ def test_an_uncached_refetch_never_retargets_the_old_entry(monkeypatch):
 
 
 def test_crlf_page_round_trips_through_the_cache(monkeypatch):
-    """A page with CRLF line endings (Tavily passes text through untouched) must hit on the next
+    """A page with CRLF line endings (Vendorab passes text through untouched) must hit on the next
     call, not miss forever and re-buy the vendor fetch."""
     check, safe = _policy()
     monkeypatch.setattr("tools.website_policy.check_website_access", check)

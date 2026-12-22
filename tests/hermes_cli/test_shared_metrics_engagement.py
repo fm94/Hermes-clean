@@ -19,7 +19,7 @@ from tests.hermes_cli.test_relay_shared_metrics_runtime import (
     direct_runtime,
 )
 
-PUBLIC = "anthropic/claude-sonnet-4"
+PUBLIC = "vendora/vendorb-sonnet-4"
 OTHER = "openai/gpt-5"
 DAY1 = datetime(2026, 9, 27, 9, 0, tzinfo=UTC).timestamp()
 
@@ -40,7 +40,7 @@ def _flush(*stores) -> None:
 
 
 def _turn(session_id, task_id, *, platform="cli", model=PUBLIC, tools=0, clock=None, at=None, took=0.0):
-    base = {"session_id": session_id, "task_id": task_id, "provider": "openrouter", "model": model}
+    base = {"session_id": session_id, "task_id": task_id, "provider": "vendorc", "model": model}
     if clock is not None:
         clock["now"] = at
     lifecycle.invoke_hook("pre_llm_call", **base, platform=platform)
@@ -93,7 +93,7 @@ def test_a_closed_day_reports_active_time_surfaces_and_primary_model_once(direct
     ])
     assert _stored_values(tmp_path, "hermes.engagement.day.count") == [(
         {"active_minutes_bucket": "5m_to_30m", "active_profile_count_bucket": "1", "primary_model": PUBLIC,
-         "primary_provider": "openrouter", "surfaces_used_count": "2", "gateway_peak_busy_chats_bucket": "0"}, 1)]
+         "primary_provider": "vendorc", "surfaces_used_count": "2", "gateway_peak_busy_chats_bucket": "0"}, 1)]
     periods = {c["period_start"] for c in other_process.counter_snapshot() if c["metric_name"].startswith("hermes.engagement")}
     assert periods == {"2026-09-27"}
 
@@ -213,12 +213,12 @@ def test_switch_and_undo_right_after_a_rotation_reach_the_conversation(direct_ru
     _turn("s1", "t1")
     _turn("s1", "t2")
     relay_shared_metrics.rotate_segment("s1", "s1c")
-    relay_shared_metrics.record_session_friction("undo", "s1c", {"provider": "openrouter", "model": PUBLIC})
-    record_model_switch(from_provider="openrouter", to_provider="openrouter", surface="cli",
+    relay_shared_metrics.record_session_friction("undo", "s1c", {"provider": "vendorc", "model": PUBLIC})
+    record_model_switch(from_provider="vendorc", to_provider="vendorc", surface="cli",
                         from_model=PUBLIC, session_id="s1c")
     _flush()
     assert _stored_values(tmp_path, "hermes.model_switch_after.count") == [
-        ({"model": PUBLIC, "provider": "openrouter", "turns_before_switch_bucket": "2_to_3"}, 1)]
+        ({"model": PUBLIC, "provider": "vendorc", "turns_before_switch_bucket": "2_to_3"}, 1)]
     [(wasted, _)] = _stored_values(tmp_path, "hermes.wasted_tokens.count")
     assert wasted["tokens_bucket"] != "unknown"
 
@@ -227,7 +227,7 @@ def test_a_background_review_fork_on_the_session_id_adds_no_session_volume(direc
     """Review forks reuse the parent's session id and never fire pre_llm_call: not the user's turns."""
     _turn("s1", "t1")
     relay_shared_metrics.start_task_run(session_id="s1", task_id="review", platform="cli")
-    base = {"session_id": "s1", "task_id": "review", "provider": "openrouter", "model": PUBLIC}
+    base = {"session_id": "s1", "task_id": "review", "provider": "vendorc", "model": PUBLIC}
     lifecycle.invoke_hook("pre_api_request", **base, api_request_id="rv-r")
     lifecycle.invoke_hook("post_api_request", **base, api_request_id="rv-r", usage={"prompt_tokens": 9})
     relay_shared_metrics.finish_task_run(session_id="s1", task_id="review", platform="cli", result={"completed": True})
@@ -243,7 +243,7 @@ def test_turns_before_switch_ignore_failover_and_review_forks(direct_runtime, tm
     from hermes_cli.observability.shared_metrics_events import record_model_switch
 
     _turn("s1", "t1")
-    base = {"session_id": "s1", "task_id": "t2", "provider": "openrouter"}
+    base = {"session_id": "s1", "task_id": "t2", "provider": "vendorc"}
     lifecycle.invoke_hook("pre_llm_call", **base, model=PUBLIC, platform="cli")
     lifecycle.invoke_hook("pre_api_request", **base, model=PUBLIC, api_request_id="t2-r")
     lifecycle.invoke_hook("api_request_error", **base, model=PUBLIC, api_request_id="t2-r")
@@ -251,14 +251,14 @@ def test_turns_before_switch_ignore_failover_and_review_forks(direct_runtime, tm
     lifecycle.invoke_hook("post_api_request", **base, model=OTHER, api_request_id="t2-fallback", usage={})
     relay_shared_metrics.finish_task_run(session_id="s1", task_id="t2", platform="cli", result={"completed": True})
     relay_shared_metrics.start_task_run(session_id="s1", task_id="review", platform="cli")
-    lifecycle.invoke_hook("pre_api_request", session_id="s1", task_id="review", provider="openrouter",
+    lifecycle.invoke_hook("pre_api_request", session_id="s1", task_id="review", provider="vendorc",
                           model=OTHER, api_request_id="rv-r")
     relay_shared_metrics.finish_task_run(session_id="s1", task_id="review", platform="cli", result={"completed": True})
-    record_model_switch(from_provider="openrouter", to_provider="openrouter", surface="cli",
+    record_model_switch(from_provider="vendorc", to_provider="vendorc", surface="cli",
                         from_model=PUBLIC, session_id="s1")
     _flush()
     assert _stored_values(tmp_path, "hermes.model_switch_after.count") == [
-        ({"model": PUBLIC, "provider": "openrouter", "turns_before_switch_bucket": "2_to_3"}, 1)]
+        ({"model": PUBLIC, "provider": "vendorc", "turns_before_switch_bucket": "2_to_3"}, 1)]
 
 
 def test_turns_before_switch_count_the_model_left_across_rotation(direct_runtime, tmp_path):
@@ -273,13 +273,13 @@ def test_turns_before_switch_count_the_model_left_across_rotation(direct_runtime
         _turn("s1c", "t3")
     finally:
         reset_conversation_context(token)
-    record_model_switch(from_provider="openrouter", to_provider="openrouter", surface="cli",
+    record_model_switch(from_provider="vendorc", to_provider="vendorc", surface="cli",
                         from_model=PUBLIC, session_id="s1c")
-    record_model_switch(from_provider="openrouter", to_provider="openrouter", surface="cli",
+    record_model_switch(from_provider="vendorc", to_provider="vendorc", surface="cli",
                         from_model=OTHER, session_id="s1c")
     _flush()
     assert _stored_values(tmp_path, "hermes.model_switch_after.count") == [
-        ({"model": PUBLIC, "provider": "openrouter", "turns_before_switch_bucket": "2_to_3"}, 1)]
+        ({"model": PUBLIC, "provider": "vendorc", "turns_before_switch_bucket": "2_to_3"}, 1)]
 
 
 def _profile_store(home):

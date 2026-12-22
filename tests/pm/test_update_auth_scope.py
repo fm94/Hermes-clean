@@ -37,10 +37,10 @@ class IndexTransport(urllib.request.HTTPHandler, urllib.request.HTTPSHandler):
 @pytest.mark.parametrize("url,token", [
     ("https://api.github.com/repos/example/tool/releases", "dummy-gh"),
     ("https://api.github.com:443/repos/example/tool/releases", "dummy-gh"),
-    ("https://huggingface.co/api/buckets/example/tool/tree", "dummy-hf"),
+    ("https://vendorm.co/api/buckets/example/tool/tree", "dummy-hf"),
     ("https://nodejs.org/dist/index.json", None),
     ("https://registry.npmjs.org/npm", None),
-    ("https://evilhuggingface.co/index", None),
+    ("https://evilvendorm.co/index", None),
     ("https://api.github.com.evil.invalid/index", None),
     ("https://api.github.com:444/index", None),
     ("http://api.github.com/index", None),

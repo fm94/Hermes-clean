@@ -9,10 +9,10 @@ def _cmd_migrate(args):
     return cmd_migrate(args)
 
 
-def _cmd_migrate_xai(args):
-    from hermes_cli.migrate import cmd_migrate_xai
+def _cmd_migrate_vendorf(args):
+    from hermes_cli.migrate import cmd_migrate_vendorf
 
-    return cmd_migrate_xai(args)
+    return cmd_migrate_vendorf(args)
 
 
 def _cmd_migrate_agent(args):
@@ -25,24 +25,24 @@ def build_migrate_parser(subparsers) -> None:
     """Attach the ``migrate`` subcommand to ``subparsers``."""
     migrate_parser = subparsers.add_parser(
         "migrate", help="Move over from another agent, or migrate retired models and deprecated settings",
-        description="With no type: find another agent's setup on this computer (OpenClaw, Claude Code, "
-            "Codex CLI, Cursor, Grok Bot, OpenBot) and offer to import it. Name an agent to import from it; "
-            "xai and relay rewrite deprecated settings in the active config.yaml.")
+        description="With no type: find another agent's setup on this computer (OpenClaw, Vendorb Code, "
+            "Codex CLI, Cursor, Vendore Bot, OpenBot) and offer to import it. Name an agent to import from it; "
+            "vendorf and relay rewrite deprecated settings in the active config.yaml.")
     migrate_subparsers = migrate_parser.add_subparsers(dest="migrate_type")
 
-    migrate_xai = migrate_subparsers.add_parser(
-        "xai", help="Migrate xAI models scheduled for retirement on May 15, 2026",
-        description="Scan config.yaml for references to xAI models retiring on "
+    migrate_vendorf = migrate_subparsers.add_parser(
+        "vendorf", help="Migrate vendorf models scheduled for retirement on May 15, 2026",
+        description="Scan config.yaml for references to vendorf models retiring on "
             "May 15, 2026 and, with --apply, rewrite them in-place to the "
-            "official replacements per the xAI migration guide. The original "
+            "official replacements per the vendorf migration guide. The original "
             "config.yaml is backed up before any rewrite.")
-    migrate_xai.add_argument(
+    migrate_vendorf.add_argument(
         "--apply", action="store_true",
         help="Rewrite config.yaml in-place (default: dry-run, no writes)")
-    migrate_xai.add_argument(
+    migrate_vendorf.add_argument(
         "--no-backup", action="store_true",
         help="Skip the timestamped backup of config.yaml when applying")
-    migrate_xai.set_defaults(func=_cmd_migrate_xai)
+    migrate_vendorf.set_defaults(func=_cmd_migrate_vendorf)
 
     migrate_relay = migrate_subparsers.add_parser(
         "relay", help="Convert legacy HERMES_NEMO_RELAY_ATIF_*/ATOF_* exporter vars into relay-plugins.toml",
@@ -71,14 +71,14 @@ def _add_agent_import_parsers(migrate_subparsers) -> None:
             description=f"Import your {source.label} setup into the active profile through the "
                 "agent-importers plugin (installed from the plugin catalog when missing). Always "
                 "previews first and asks before changing anything.")
-        sub.add_argument("--source", help="Where the agent's setup (or, for Grok Bot, its export file) is")
+        sub.add_argument("--source", help="Where the agent's setup (or, for Vendore Bot, its export file) is")
         sub.add_argument("--dry-run", action="store_true", help="Preview only")
         sub.add_argument("--overwrite", action="store_true", help="Replace existing items on name conflicts")
         sub.add_argument("-y", "--yes", action="store_true", help="Skip the confirmation prompt")
         if source.name == "openclaw":
             sub.add_argument("--migrate-secrets", action="store_true",
                              help="Also import OpenClaw's allowlisted API keys and bot tokens")
-        if source.name in ("grok-bot", "openbot"):
+        if source.name in ("vendore-bot", "openbot"):
             sub.add_argument("--activate-routines", action="store_true",
                              help="Create the imported cron jobs running instead of paused")
             sub.add_argument("--bot", action="append", metavar="NAME",

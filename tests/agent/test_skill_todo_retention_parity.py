@@ -41,12 +41,12 @@ from tools.todo_tool import TODO_INJECTION_HEADER
 
 
 def _build_agent_with_db(db, session_id: str, platform: str = "cli"):
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             platform=platform,
             quiet_mode=True,

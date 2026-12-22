@@ -21,7 +21,7 @@ Curate LLM training data: dedupe, filter, PII redaction.
 | License | MIT |
 | Dependencies | `nemo-curator`, `cudf`, `dask`, `rapids` |
 | Platforms | linux, macos |
-| Tags | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `NVIDIA`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
+| Tags | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `VENDORQ`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
 
 ## Reference: full SKILL.md
 
@@ -31,7 +31,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 # NeMo Curator - GPU-Accelerated Data Curation
 
-NVIDIA's toolkit for preparing high-quality training data for LLMs.
+VENDORQ's toolkit for preparing high-quality training data for LLMs.
 
 ## When to use NeMo Curator
 
@@ -78,8 +78,8 @@ uv pip install "nemo-curator[text-cpu]"
 > compose `ProcessingStage`s into a `Pipeline` and run it with an executor. The exact
 > stage/import surface differs per modality — treat the examples in this skill below as
 > **conceptual** (0.x-style) and follow the current
-> [quickstart](https://github.com/NVIDIA-NeMo/Curator/blob/main/tutorials/quickstart.py)
-> and [text guide](https://docs.nvidia.com/nemo/curator/latest/get-started/text) for the
+> [quickstart](https://github.com/VENDORQ-NeMo/Curator/blob/main/tutorials/quickstart.py)
+> and [text guide](https://docs.vendorq.com/nemo/curator/latest/get-started/text) for the
 > exact 1.x APIs rather than copying imports verbatim.
 
 Shape of a 1.x pipeline (from the upstream quickstart):
@@ -194,7 +194,7 @@ from nemo_curator.classifiers import QualityClassifier
 
 # Quality classification
 quality_clf = QualityClassifier(
-    model_path="nvidia/quality-classifier-deberta",
+    model_path="vendorq/quality-classifier-deberta",
     batch_size=256,
     device="cuda"
 )
@@ -282,7 +282,7 @@ from nemo_curator.audio import (
 )
 
 # ASR transcription
-asr = ASRInference(model="nvidia/stt_en_fastconformer_hybrid_large_pc")
+asr = ASRInference(model="vendorq/stt_en_fastconformer_hybrid_large_pc")
 transcribed = asr(audio_dataset)
 
 # Filter by WER (word error rate)
@@ -399,7 +399,7 @@ cluster.close()
 ## Use cases
 
 **Production deployments**:
-- NVIDIA used NeMo Curator to prepare Nemotron-4 training data
+- VENDORQ used NeMo Curator to prepare Nemotron-4 training data
 - Open-source datasets curated: RedPajama v2, The Pile
 
 ## References
@@ -409,7 +409,7 @@ cluster.close()
 
 ## Resources
 
-- **GitHub**: https://github.com/NVIDIA-NeMo/Curator
-- **Docs**: https://docs.nvidia.com/nemo/curator/latest/
+- **GitHub**: https://github.com/VENDORQ-NeMo/Curator
+- **Docs**: https://docs.vendorq.com/nemo/curator/latest/
 - **Version**: 1.2.0 (1.x is a Ray-based pipeline rewrite — see the quickstart before copying 0.x snippets)
 - **License**: Apache 2.0

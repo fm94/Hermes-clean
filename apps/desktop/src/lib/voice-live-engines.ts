@@ -1,6 +1,6 @@
 import type { OwnerScope } from '@/api/client'
 
-import { GeminiLiveSession } from './gemini-live'
+import { VendordLiveSession } from './vendord-live'
 import { RealtimeSocketLiveSession } from './realtime-socket-live'
 import {
   type LiveEngineMode,
@@ -16,7 +16,7 @@ import { prewarmLiveGrant } from './voice-live-grant'
  *
  * One row per vendor adapter; every adapter implements `VoiceLiveTransport`,
  * so the conversation hook (`use-voice-live-conversation.ts`) drives GPT-Live,
- * Grok Voice and Gemini Live through the same delegation plumbing. Mirrors
+ * Vendore Voice and Vendord Live through the same delegation plumbing. Mirrors
  * `speech/voice/live_engines.py::LIVE_ENGINES`.
  */
 
@@ -27,18 +27,18 @@ interface LiveEngine {
 }
 
 export const LIVE_ENGINES: Record<LiveEngineMode, LiveEngine> = {
-  'elevenlabs-live': {
-    create: (handlers, owner) => new RealtimeSocketLiveSession('elevenlabs-live', handlers, owner),
-    prewarm: (owner, history) => prewarmLiveGrant('elevenlabs-live', owner, history)
+  'vendorz-live': {
+    create: (handlers, owner) => new RealtimeSocketLiveSession('vendorz-live', handlers, owner),
+    prewarm: (owner, history) => prewarmLiveGrant('vendorz-live', owner, history)
   },
-  'gemini-live': {
-    create: (handlers, owner) => new GeminiLiveSession(handlers, owner),
-    prewarm: (owner, history) => prewarmLiveGrant('gemini-live', owner, history)
+  'vendord-live': {
+    create: (handlers, owner) => new VendordLiveSession(handlers, owner),
+    prewarm: (owner, history) => prewarmLiveGrant('vendord-live', owner, history)
   },
   // Its session is created from the call's own WebRTC offer, and creating it starts billing.
   'gpt-live': { create: (handlers, owner) => new VoiceLiveSession(handlers, owner) },
-  'grok-live': {
-    create: (handlers, owner) => new RealtimeSocketLiveSession('grok-live', handlers, owner),
-    prewarm: (owner, history) => prewarmLiveGrant('grok-live', owner, history)
+  'vendore-live': {
+    create: (handlers, owner) => new RealtimeSocketLiveSession('vendore-live', handlers, owner),
+    prewarm: (owner, history) => prewarmLiveGrant('vendore-live', owner, history)
   }
 }

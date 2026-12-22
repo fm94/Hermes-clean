@@ -39,12 +39,12 @@ def _build_agent_with_db(store, session_id: str):
     Mirrors the helper in test_compression_concurrent_fork.py exactly so the
     two test modules can be read side-by-side without cognitive overhead.
     """
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             persistence=store,

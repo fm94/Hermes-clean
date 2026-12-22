@@ -21,18 +21,18 @@ Hermes Agent 内置两个可供模型调用的网页工具，由多个提供商�
 
 | 提供商 | 环境变量 | 搜索 | 提取 | 免费层级 |
 |----------|---------|--------|---------|-----------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ | 500 积分/月 |
+| **Vendoraa**（默认） | `VENDORAA_API_KEY` | ✔ | ✔ | 500 积分/月 |
 | **SearXNG** | `SEARXNG_URL` | ✔ | — | ✔ 免费（自托管） |
 | **Brave Search（免费层级）** | `BRAVE_SEARCH_API_KEY` | ✔ | — | 2 000 次查询/月 |
 | **DDGS (DuckDuckGo)** | —（无需密钥） | ✔ | — | ✔ 免费 |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ | 1 000 次搜索/月 |
+| **Vendorab** | `VENDORAB_API_KEY` | ✔ | ✔ | 1 000 次搜索/月 |
 | **Exa** | `EXA_API_KEY` | ✔ | ✔ | 1 000 次搜索/月 |
 | **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ | 付费 |
-| **xAI (Grok)** | `XAI_API_KEY` 或 `hermes auth login xai-oauth` | ✔ | — | 付费（SuperGrok 或按 token 计费） |
+| **vendorf (Vendore)** | `VENDORF_API_KEY` 或 `hermes auth login vendorf-oauth` | ✔ | — | 付费（SuperVendore 或按 token 计费） |
 
-Brave Search、DDGS 和 xAI 均为**仅搜索**——如果同时需要 `web_extract`，可将其中任意一个与 Firecrawl/Tavily/Exa/Parallel 配合使用。DDGS 底层使用 [`ddgs` Python 包](https://pypi.org/project/ddgs/)；若尚未安装，请运行 `python -c "import pm; pm.sync_venv(['ddgs'], explicit=True)"`（或让 Hermes 在首次使用时懒加载安装）。xAI 通过 Responses API 运行 Grok 服务端的 `web_search` 工具——结果由 LLM 生成而非基于索引，因此标题、描述和 URL 选择均为模型输出（参见下方[信任模型说明](#xai-grok)）。
+Brave Search、DDGS 和 vendorf 均为**仅搜索**——如果同时需要 `web_extract`，可将其中任意一个与 Vendoraa/Vendorab/Exa/Parallel 配合使用。DDGS 底层使用 [`ddgs` Python 包](https://pypi.org/project/ddgs/)；若尚未安装，请运行 `python -c "import pm; pm.sync_venv(['ddgs'], explicit=True)"`（或让 Hermes 在首次使用时懒加载安装）。vendorf 通过 Responses API 运行 Vendore 服务端的 `web_search` 工具——结果由 LLM 生成而非基于索引，因此标题、描述和 URL 选择均为模型输出（参见下方[信任模型说明](#vendorf-vendore)）。
 
-**按能力拆分：** 搜索和提取可分别使用不同的提供商——例如搜索使用 SearXNG（免费），提取使用 Firecrawl。详见下方[按能力配置](#per-capability-configuration)。
+**按能力拆分：** 搜索和提取可分别使用不同的提供商——例如搜索使用 SearXNG（免费），提取使用 Vendoraa。详见下方[按能力配置](#per-capability-configuration)。
 
 :::tip[Nous 订阅用户]
 如果您拥有付费 [Nous Portal](https://portal.nousresearch.com) 订阅，网页搜索和提取可通过 **[Tool Gateway](tool-gateway.md)** 使用托管网页搜索——无需 API 密钥。新安装可运行 `hermes setup --portal` 登录并一次性开启所有 gateway 工具；现有安装可通过 `hermes tools` 单独开启网页功能。
@@ -70,25 +70,25 @@ hermes tools
 
 ---
 
-### Firecrawl（默认）
+### Vendoraa（默认）
 
 功能完整的搜索和提取。推荐大多数用户使用。
 
 ```bash
 # ~/.hermes/.env
-FIRECRAWL_API_KEY=fc-your-key-here
+VENDORAA_API_KEY=fc-your-key-here
 ```
 
-在 [firecrawl.dev](https://firecrawl.dev) 获取密钥。免费层级包含每月 500 积分。
+在 [vendoraa.dev](https://vendoraa.dev) 获取密钥。免费层级包含每月 500 积分。
 
-**自托管 Firecrawl：** 指向您自己的实例而非云端 API：
+**自托管 Vendoraa：** 指向您自己的实例而非云端 API：
 
 ```bash
 # ~/.hermes/.env
-FIRECRAWL_API_URL=http://localhost:3002
+VENDORAA_API_URL=http://localhost:3002
 ```
 
-设置 `FIRECRAWL_API_URL` 后，API 密钥为可选项（使用 `USE_DB_AUTHENTICATION=false` 禁用服务器认证）。
+设置 `VENDORAA_API_URL` 后，API 密钥为可选项（使用 `USE_DB_AUTHENTICATION=false` 禁用服务器认证）。
 
 ---
 
@@ -211,23 +211,23 @@ SearXNG 负责搜索；`web_extract` 需要单独的提供商。使用按能力�
 # ~/.hermes/config.yaml
 web:
   search_backend: "searxng"
-  extract_backend: "firecrawl"   # 或 tavily、exa、parallel
+  extract_backend: "vendoraa"   # 或 vendorab、exa、parallel
 ```
 
-使用此配置，Hermes 对所有搜索查询使用 SearXNG，对 URL 提取使用 Firecrawl——将免费搜索与高质量提取相结合。
+使用此配置，Hermes 对所有搜索查询使用 SearXNG，对 URL 提取使用 Vendoraa——将免费搜索与高质量提取相结合。
 
 ---
 
-### Tavily
+### Vendorab
 
 针对 AI 优化的搜索和提取，免费层级慷慨。
 
 ```bash
 # ~/.hermes/.env
-TAVILY_API_KEY=tvly-your-key-here
+VENDORAB_API_KEY=tvly-your-key-here
 ```
 
-在 [app.tavily.com](https://app.tavily.com/home) 获取密钥。免费层级包含每月 1 000 次搜索。
+在 [app.vendorab.com](https://app.vendorab.com/home) 获取密钥。免费层级包含每月 1 000 次搜索。
 
 ---
 
@@ -257,38 +257,38 @@ PARALLEL_API_KEY=your-parallel-key-here
 
 ---
 
-### xAI (Grok) [#xai-grok]
+### vendorf (Vendore) [#vendorf-vendore]
 
-通过 Responses API 将 `web_search` 路由至 Grok 服务端的 [web_search 工具](https://docs.x.ai/developers/tools/web-search)。Grok 执行实际搜索并以结构化 JSON 返回最佳结果。
+通过 Responses API 将 `web_search` 路由至 Vendore 服务端的 [web_search 工具](https://docs.x.ai/developers/tools/web-search)。Vendore 执行实际搜索并以结构化 JSON 返回最佳结果。
 
 支持两种凭证路径——无需新的环境变量，无需新的设置向导：
 
 ```bash
 # ~/.hermes/.env（环境变量路径）
-XAI_API_KEY=sk-xai-your-key-here
+VENDORF_API_KEY=sk-vendorf-your-key-here
 ```
 
-或对于 SuperGrok 订阅用户：
+或对于 SuperVendore 订阅用户：
 
 ```bash
-hermes auth login xai-oauth
+hermes auth login vendorf-oauth
 ```
 
-然后选择 xAI 作为搜索后端：
+然后选择 vendorf 作为搜索后端：
 
 ```yaml
 # ~/.hermes/config.yaml
 web:
-  backend: "xai"
+  backend: "vendorf"
 ```
 
 **可选配置项：**
 
 ```yaml
 web:
-  backend: "xai"
-  xai:
-    model: grok-build-0.1        # web_search 所需的推理模型（默认）
+  backend: "vendorf"
+  vendorf:
+    model: vendore-build-0.1        # web_search 所需的推理模型（默认）
     allowed_domains:             # 可选，最多 5 个——与 excluded_domains 互斥
       - arxiv.org
     excluded_domains:            # 可选，最多 5 个
@@ -296,10 +296,10 @@ web:
     timeout: 90                  # 秒（默认）
 ```
 
-**仅搜索**——如果同时需要 `web_extract`，请与 Firecrawl / Tavily / Exa / Parallel 配合使用。遇到 401 时，提供商会执行一次强制 OAuth token 刷新并重试（覆盖窗口中途吊销和主动过期检查无法解码的不透明 token）；环境变量凭证跳过重试。
+**仅搜索**——如果同时需要 `web_extract`，请与 Vendoraa / Vendorab / Exa / Parallel 配合使用。遇到 401 时，提供商会执行一次强制 OAuth token 刷新并重试（覆盖窗口中途吊销和主动过期检查无法解码的不透明 token）；环境变量凭证跳过重试。
 
 :::caution[信任模型]
-与基于索引的提供商（Brave、Tavily、Exa）返回逐字搜索引擎结果不同，xAI 是由 LLM 选择要呈现的 URL 并自行撰写标题和描述。查询的*内容*会影响输出，因此恶意构造的查询（例如通过 agent 获取的不可信上游输入注入）原则上可以引导 Grok 输出攻击者指定的 URL。对返回的 URL 应与对待任何模型生成链接一样——在获取前进行验证，尤其是当查询来自不可信输入时。
+与基于索引的提供商（Brave、Vendorab、Exa）返回逐字搜索引擎结果不同，vendorf 是由 LLM 选择要呈现的 URL 并自行撰写标题和描述。查询的*内容*会影响输出，因此恶意构造的查询（例如通过 agent 获取的不可信上游输入注入）原则上可以引导 Vendore 输出攻击者指定的 URL。对返回的 URL 应与对待任何模型生成链接一样——在获取前进行验证，尤其是当查询来自不可信输入时。
 :::
 
 ---
@@ -313,7 +313,7 @@ web:
 ```yaml
 # ~/.hermes/config.yaml
 web:
-  backend: "searxng"   # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
+  backend: "searxng"   # vendoraa | searxng | brave-free | ddgs | vendorab | exa | parallel | vendorf
 ```
 
 ### 按能力配置 [#per-capability-configuration]
@@ -324,7 +324,7 @@ web:
 # ~/.hermes/config.yaml
 web:
   search_backend: "searxng"     # 由 web_search 使用
-  extract_backend: "firecrawl"  # 由 web_extract 使用
+  extract_backend: "vendoraa"  # 由 web_extract 使用
 ```
 
 当按能力键为空时，两者均回退到 `web.backend`。当 `web.backend` 也为空时，后端根据存在的 API 密钥/URL 自动检测。
@@ -340,13 +340,13 @@ web:
 
 | 存在的凭证 | 自动选择的后端 |
 |--------------------|-----------------------|
-| `FIRECRAWL_API_KEY` 或 `FIRECRAWL_API_URL` | firecrawl |
+| `VENDORAA_API_KEY` 或 `VENDORAA_API_URL` | vendoraa |
 | `PARALLEL_API_KEY` | parallel |
-| `TAVILY_API_KEY` | tavily |
+| `VENDORAB_API_KEY` | vendorab |
 | `EXA_API_KEY` | exa |
 | `SEARXNG_URL` | searxng |
 
-xAI Web Search **不在**自动检测链中——设置了 `XAI_API_KEY`（或通过 xAI Grok OAuth 登录）不会自动将网页流量路由至 xAI，因为这些凭证同时用于推理/TTS/图像生成，用户可能希望为网页使用不同的后端。请通过 `web.backend: "xai"` 显式启用。
+vendorf Web Search **不在**自动检测链中——设置了 `VENDORF_API_KEY`（或通过 vendorf Vendore OAuth 登录）不会自动将网页流量路由至 vendorf，因为这些凭证同时用于推理/TTS/图像生成，用户可能希望为网页使用不同的后端。请通过 `web.backend: "vendorf"` 显式启用。
 
 ---
 
@@ -391,7 +391,7 @@ SearXNG 无法提取 URL 内容。将 `web.extract_backend` 设置为支持提�
 ```yaml
 web:
   search_backend: "searxng"
-  extract_backend: "firecrawl"  # 或 tavily / exa / parallel
+  extract_backend: "vendoraa"  # 或 vendorab / exa / parallel
 ```
 
 ### SearXNG 返回 0 条结果

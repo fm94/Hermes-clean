@@ -1144,8 +1144,8 @@ def test_assess_workspace_membership_single_source_of_truth(tmp_path):
 # ── [project.optional-dependencies]: only an extra a PM sync can select installs ──
 
 
-_QQBOT_SHAPE = (
-    '[project]\nname = "qqbot-shape"\nversion = "2.0.0"\nrequires-python = ">=3.11"\n'
+_VENDORBB_SHAPE = (
+    '[project]\nname = "vendorbb-shape"\nversion = "2.0.0"\nrequires-python = ">=3.11"\n'
     'dependencies = ["aiohttp>=3.14.5,<4", "httpx>=0.28.1,<1", "qrcode>=7.4.2,<8"]\n'
 )
 
@@ -1161,7 +1161,7 @@ _QQBOT_SHAPE = (
 ], ids=["extra-no-hermes-sync-selects", "extra-core-same-extra-pins", "extra-marker-core-same-extra-pins",
         "extra-marker-names-another-extra"])
 def test_inert_optional_extra_with_core_satisfied_deps_skips_workspace_membership(tmp_path, extras_toml):
-    decl = read_python_declaration(_write_plugin(tmp_path / "inert-extra", pyproject=_QQBOT_SHAPE + extras_toml))
+    decl = read_python_declaration(_write_plugin(tmp_path / "inert-extra", pyproject=_VENDORBB_SHAPE + extras_toml))
     assert decl.pyproject_installs is True  # dependency consent and stamps still see the extra
     assessment = assess_workspace_membership(decl, project_root=REPO_ROOT)
     assert assessment == WorkspaceMembershipAssessment(
@@ -1192,9 +1192,9 @@ def test_inert_optional_extra_with_core_satisfied_deps_skips_workspace_membershi
         "core-extra-via-hermes-agent-messaging", "self-referenced-extra",
         "dependency-groups", "dev-dependencies", "build-system", "uv-package"])
 def test_installing_pyproject_features_still_require_workspace_member(tmp_path, extra_toml, token):
-    pyproject = _QQBOT_SHAPE + extra_toml
+    pyproject = _VENDORBB_SHAPE + extra_toml
     if "plugin-only" in extra_toml:
-        pyproject = pyproject.replace('"qrcode>=7.4.2,<8"]', '"qrcode>=7.4.2,<8", "qqbot-shape[plugin-only]"]')
+        pyproject = pyproject.replace('"qrcode>=7.4.2,<8"]', '"qrcode>=7.4.2,<8", "vendorbb-shape[plugin-only]"]')
     decl = read_python_declaration(_write_plugin(tmp_path / "installs", pyproject=pyproject))
     assessment = assess_workspace_membership(decl, project_root=REPO_ROOT)
     assert assessment.needs_member is True
@@ -1213,7 +1213,7 @@ def test_base_dependency_on_hermes_agent_is_stripped_and_inert(tmp_path, dep):
     they must not trigger a wasted rebuild. (By contrast, ``optional-dependencies``
     keeps ``hermes-agent[x]`` intact — covered in
     ``test_installing_pyproject_features_still_require_workspace_member``.)"""
-    pyproject = _QQBOT_SHAPE.replace('"qrcode>=7.4.2,<8"]', f'"qrcode>=7.4.2,<8", "{dep}"]')
+    pyproject = _VENDORBB_SHAPE.replace('"qrcode>=7.4.2,<8"]', f'"qrcode>=7.4.2,<8", "{dep}"]')
     decl = read_python_declaration(_write_plugin(tmp_path / "core-ref", pyproject=pyproject))
     assert all("hermes-agent" not in req for req in decl.install_requirements)
     assert unsatisfied_requirements(decl, project_root=REPO_ROOT) == ()
@@ -1240,7 +1240,7 @@ def test_unreadable_core_extras_keep_optional_dependencies_conservative(tmp_path
     (core / "pyproject.toml").write_text("not = [toml\n", encoding="utf-8")
     shutil.copy(REPO_ROOT / "uv.lock", core / "uv.lock")
     decl = read_python_declaration(_write_plugin(
-        tmp_path / "plug", pyproject=_QQBOT_SHAPE + '[project.optional-dependencies]\nsilk = ["pilk>=0.2.4,<0.3"]\n'))
+        tmp_path / "plug", pyproject=_VENDORBB_SHAPE + '[project.optional-dependencies]\nsilk = ["pilk>=0.2.4,<0.3"]\n'))
     assessment = assess_workspace_membership(decl, project_root=core)
     assert assessment.needs_member is True
     assert any("[project.optional-dependencies]" in reason for reason in assessment.reasons)

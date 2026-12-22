@@ -24,7 +24,7 @@ class _FakeAgent:
     def __init__(self):
         self.calls = []
         self.model = "old/model"
-        self.provider = "openrouter"
+        self.provider = "vendorc"
 
     def switch_model(self, **kwargs):
         self.calls.append(kwargs)
@@ -39,12 +39,12 @@ class _StubCLI:
         return _cli_mod.HermesCLI._stage_and_swap_model(self, result, old_model)
 
     model = "old/model"
-    provider = "openrouter"
-    requested_provider = "openrouter"
+    provider = "vendorc"
+    requested_provider = "vendorc"
     api_key = "sk-old"
     _explicit_api_key = "sk-old"
     _explicit_base_url = ""
-    base_url = "https://openrouter.ai/api/v1"
+    base_url = "https://vendorc.ai/api/v1"
     api_mode = "chat_completions"
     conversation_history = []
     agent = None
@@ -68,12 +68,12 @@ class _StubCLI:
 def _make_result():
     return ModelSwitchResult(
         success=True,
-        new_model="claude-sonnet-4.6",
-        target_provider="anthropic",
+        new_model="vendorb-sonnet-4.6",
+        target_provider="vendora",
         api_key="sk-ant",
-        base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages",
-        provider_label="Anthropic",
+        base_url="https://api.vendora.com",
+        api_mode="vendora_messages",
+        provider_label="Vendora",
     )
 
 
@@ -127,7 +127,7 @@ def test_confirm_runs_off_main_thread_when_tui_present(monkeypatch):
 
     before = set(threading.enumerate())
     cli_mod.HermesCLI._handle_model_switch(
-        stub, "/model claude-sonnet-4.6 --provider anthropic"
+        stub, "/model vendorb-sonnet-4.6 --provider vendora"
     )
 
     # The worker thread performs the confirm and completes the apply. Join it before asserting:
@@ -141,9 +141,9 @@ def test_confirm_runs_off_main_thread_when_tui_present(monkeypatch):
     assert called_on["is_main"] is False
 
     # Apply still lands on CLI + agent state.
-    assert stub.model == "claude-sonnet-4.6"
-    assert stub.provider == "anthropic"
-    assert stub.agent.calls[-1]["new_model"] == "claude-sonnet-4.6"
+    assert stub.model == "vendorb-sonnet-4.6"
+    assert stub.provider == "vendora"
+    assert stub.agent.calls[-1]["new_model"] == "vendorb-sonnet-4.6"
 
 
 def test_confirm_stays_synchronous_without_app(monkeypatch):
@@ -165,9 +165,9 @@ def test_confirm_stays_synchronous_without_app(monkeypatch):
     monkeypatch.setattr(stub, "_confirm_expensive_model_switch", _confirm.__get__(stub))
 
     cli_mod.HermesCLI._handle_model_switch(
-        stub, "/model claude-sonnet-4.6 --provider anthropic"
+        stub, "/model vendorb-sonnet-4.6 --provider vendora"
     )
 
     assert called_on.get("is_main") is True
-    assert stub.model == "claude-sonnet-4.6"
-    assert stub.provider == "anthropic"
+    assert stub.model == "vendorb-sonnet-4.6"
+    assert stub.provider == "vendora"

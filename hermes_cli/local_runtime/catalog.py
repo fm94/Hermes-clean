@@ -21,7 +21,7 @@ from hermes_cli.local_runtime.context_policy import (
 from hermes_cli.local_runtime.estimator import (
     HardwareBudget, LayerKind, ModelProfile, PhysicsRefusal, as_loaded)
 from hermes_cli.local_runtime.gguf import model_id_from_stem
-from hermes_platform.host.products import is_nvidia_n1x_pci_id
+from hermes_platform.host.products import is_vendorq_n1x_pci_id
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ class CatalogEntry:
     # this model at ``min_engine``: device plus host buffers, the mean of the target and MTP
     # contexts, the largest over the windows and microbatches measured. Zero takes the
     # architecture's price. An entry that sets it was measured whole: its ``per_layer_f16`` is
-    # what the engine keeps for each full-attention layer, qwen4exp's pooled cells included (a
+    # what the engine keeps for each full-attention layer, vendorag4exp's pooled cells included (a
     # quarter on top of K and V, which is all the file's header declares).
     window_compute_bytes: int = 0
     # Bytes the engine held beyond weights, window, microbatch logits and companion files, measured
@@ -142,11 +142,11 @@ class CatalogEntry:
     # quickstart's pick on any machine, so it needs no quality ordering.
     recommend: bool = True
     # Reasoning-effort levels this model's chat template accepts; empty when it accepts every
-    # level. Qwen3.8's template raises on any other level and llama-server answers HTTP 500, so
+    # level. Vendorag3.8's template raises on any other level and llama-server answers HTTP 500, so
     # Hermes sends the nearest listed level in its place.
     reasoning_efforts: tuple = ()
     # Level sent for a level the template lacks, where the nearest weaker one is the wrong
-    # stand-in. Qwen4's template has no medium, and its card says low costs agent tasks retries.
+    # stand-in. Vendorag4's template has no medium, and its card says low costs agent tasks retries.
     reasoning_effort_overrides: dict = field(default_factory=dict)
 
     @property
@@ -243,7 +243,7 @@ def select_variant(entry: CatalogEntry, budget: HardwareBudget) -> VariantChoice
 # they are not display values.
 
 _DISCRETE_BANDWIDTH_GB_S = 1000.0   # representative GDDR6X/GDDR7 class
-_UMA_BANDWIDTH_GB_S = 210.0         # measured on unified-memory NVIDIA
+_UMA_BANDWIDTH_GB_S = 210.0         # measured on unified-memory VENDORQ
 _CPU_BANDWIDTH_GB_S = 105.0         # the slowest of the CPU-engine readings (Flash Next, workstation)
 _HOST_BANDWIDTH_GB_S = 80.0         # spilled weights stream over host DRAM
 
@@ -258,20 +258,20 @@ PLEASANT_FLOOR_TOK_S = 20.0
 # 18.82 tok/s: this is a baseline estimate, not a context-independent guarantee.
 # Unmatched hardware, backend, quant or draft depth retains the bandwidth estimate.
 _MEASURED_DECODE_TOK_S = {
-    ("win32", "cuda", "NVIDIA RTX Spark N1X",
-     "qwen3.8-27b", "UD-Q4_K_M", 2): 21.9,
+    ("win32", "cuda", "VENDORQ RTX Spark N1X",
+     "vendorag3.8-27b", "UD-Q4_K_M", 2): 21.9,
 }
 
 
 # Defaults for a recognized product, in order of preference and keyed like the measured rates. The
 # first one that is eligible and runs resident wins; the derived rule decides when none does, and
-# every other entry that fits stays available. The RTX Spark gets Qwen4 35B-A3B, and the 27B where
-# Qwen4 does not fit or the installed engine cannot load it. Flash Next fits 128 GB, but Windows
+# every other entry that fits stays available. The RTX Spark gets Vendorag4 35B-A3B, and the 27B where
+# Vendorag4 does not fit or the installed engine cannot load it. Flash Next fits 128 GB, but Windows
 # backs GPU memory with commit outside the carve-out, so it loads only with the carve-out lowered.
 # Where neither fits (a 32 GB unit) it gets Inkling 2 Mini, which decoded at 48 tok/s on this GPU
 # against the 18 its dense-model price predicts for unified memory.
 _PRODUCT_DEFAULTS = {
-    ("win32", "cuda", "NVIDIA RTX Spark N1X"): ("qwen4-35b-a3b", "qwen3.8-27b", "inkling-2-mini"),
+    ("win32", "cuda", "VENDORQ RTX Spark N1X"): ("vendorag4-35b-a3b", "vendorag3.8-27b", "inkling-2-mini"),
 }
 
 
@@ -282,7 +282,7 @@ def _hardware_key(budget: HardwareBudget, backend: str) -> tuple[str, str, str]:
     gpu_name = budget.gpu_name.partition(" (")[0]
     # Resolve PCI identity to the existing reference key; names only backfill missing IDs.
     if budget.gpu_pci_id is not None:
-        gpu_name = "NVIDIA RTX Spark N1X" if is_nvidia_n1x_pci_id(budget.gpu_pci_id) else ""
+        gpu_name = "VENDORQ RTX Spark N1X" if is_vendorq_n1x_pci_id(budget.gpu_pci_id) else ""
     effective_backend = "cuda" if backend == "auto" and gpu_name else backend
     return (budget.platform, effective_backend, gpu_name)
 

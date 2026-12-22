@@ -115,7 +115,7 @@ def _question_message(fork, prompt: str, paths: list[str]) -> Any:
         if parts:
             stills.extend(parts)
         elif "vision_analyze" in getattr(fork, "valid_tool_names", ()):
-            description = fork._describe_image_for_anthropic_fallback(path, "user")
+            description = fork._describe_image_for_vendora_fallback(path, "user")
             notes.append(description.partition("\n[If you need a closer look,")[0])
         else:
             notes.append(f"[Image at {path} is not visible on this route. Do not infer its contents.]")

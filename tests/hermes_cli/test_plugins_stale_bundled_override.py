@@ -31,7 +31,7 @@ def _config(home: Path, **plugins) -> None:
 def _agent_files(folder: Path, key: str, body: str) -> None:
     folder.mkdir(parents=True)
     extra = "kind: backend\n" if "/" in key else ""
-    name = "web-firecrawl" if key == "web/firecrawl" else key
+    name = "web-vendoraa" if key == "web/vendoraa" else key
     (folder / "plugin.yaml").write_text(f"name: {name}\nversion: 1.0.0\n{extra}", encoding="utf-8")
     (folder / "__init__.py").write_text(body, encoding="utf-8")
 
@@ -122,10 +122,10 @@ def _generic(key: str, kind: str, case: str = ""):
     return lambda text: needle in text
 
 
-def _bundled_failing_firecrawl(home: Path, monkeypatch) -> Path:
-    """A bundled tree whose web/firecrawl fails to load (HERMES_BUNDLED_PLUGINS points discovery at it)."""
+def _bundled_failing_vendoraa(home: Path, monkeypatch) -> Path:
+    """A bundled tree whose web/vendoraa fails to load (HERMES_BUNDLED_PLUGINS points discovery at it)."""
     bundled = home.parent / "bundled"
-    _agent_files(bundled / "web" / "firecrawl", "web/firecrawl", 'raise RuntimeError("BUNDLED-FAILURE")\n')
+    _agent_files(bundled / "web" / "vendoraa", "web/vendoraa", 'raise RuntimeError("BUNDLED-FAILURE")\n')
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
     return bundled
 
@@ -154,7 +154,7 @@ def _host_restart_reload(home: Path, copy: Path) -> None:
 def test_a_failing_override_keeps_mains_warning_and_adds_one_line_naming_its_path(case, caplog, monkeypatch):
     home = Path(os.environ["HERMES_HOME"])
     kind = "dashboard" if case == "dashboard-stale" else "agent"
-    key = {"dashboard-stale": "kanban", "category-stale": "web/firecrawl", "bundled-after-removal": "web/firecrawl",
+    key = {"dashboard-stale": "kanban", "category-stale": "web/vendoraa", "bundled-after-removal": "web/vendoraa",
            "excluded-user-only": "cron_providers/chronos"}.get(case, "disk-cleanup")
     isolation = "host" if case == "host-reload-stale" else "in_process"
     plugins = {"disabled": [key]} if case == "disabled" else {"enabled": [key]}
@@ -162,7 +162,7 @@ def test_a_failing_override_keeps_mains_warning_and_adds_one_line_naming_its_pat
     body = {"healthy": _HEALTHY, "empty-stale": _EMPTY, "host-reload-stale": _HEALTHY,
             "bundled-after-removal": _HEALTHY}.get(case, _STALE)
     if case == "bundled-after-removal":
-        _bundled_failing_firecrawl(home, monkeypatch)
+        _bundled_failing_vendoraa(home, monkeypatch)
     copy = _kanban_copy(home) if kind == "dashboard" else _agent_copy(home, key, body, linked=case == "linked-stale")
     if case == "noreg-skipped":  # noreg.py: imports fine, has no register()
         (copy / "__init__.py").write_text("pass\n", encoding="utf-8")
@@ -185,7 +185,7 @@ def test_a_failing_override_keeps_mains_warning_and_adds_one_line_naming_its_pat
             manager.discover_and_load(force=True)
             assert (manager._plugins[key].manifest.source, manager._plugins[key].enabled) == ("user", True)
             caplog.clear()
-            copy.rename(home / "retired-firecrawl")
+            copy.rename(home / "retired-vendoraa")
             manager.discover_and_load(force=True)
             assert (manager._plugins[key].manifest.source, manager._plugins[key].enabled) == ("bundled", False)
         else:

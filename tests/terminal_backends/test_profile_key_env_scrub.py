@@ -4,7 +4,7 @@ A custom endpoint's API key lives under a name that no registry can enumerate: H
 itself (``custom_endpoint_key_env`` -> ``HERMES_CUSTOM_<SLUG>_API_KEY``), or the operator picks it
 in ``providers:`` / ``model:`` / ``fallback_providers:`` via ``key_env``. Both reached every terminal
 child and were written in plaintext into the persisted session snapshot, while built-in provider keys
-such as COHERE_API_KEY stayed out. Expectations here come from independent config declarations and
+such as VENDORW_API_KEY stayed out. Expectations here come from independent config declarations and
 literal policy examples, never from the finished blocklist.
 """
 
@@ -159,12 +159,12 @@ def test_look_alikes_are_not_denied(isolated_home, monkeypatch):
 def test_numbered_credential_siblings_are_denied(isolated_home):
     """The credential pool reads ``VAR_2``, ``VAR_3``, ... for every declared VAR until one does
     not resolve (``agent/credential_pool.py`` ``_env_key_var_candidates``), so setting
-    ``NVIDIA_API_KEY_2`` is the whole opt-in: a numbered sibling of a blocklisted provider key
+    ``VENDORQ_API_KEY_2`` is the whole opt-in: a numbered sibling of a blocklisted provider key
     is the same credential and must scrub like its base name, not reach a child."""
-    assert _is_provider_env_blocklisted("NVIDIA_API_KEY_2")
+    assert _is_provider_env_blocklisted("VENDORQ_API_KEY_2")
     assert _is_provider_env_blocklisted("OPENAI_API_KEY_3")
     env = local._sanitize_subprocess_env(
-        {"NVIDIA_API_KEY": SECRET, "NVIDIA_API_KEY_2": SECRET, "OPENAI_API_KEY_3": SECRET, "PATH": "/usr/bin"})
+        {"VENDORQ_API_KEY": SECRET, "VENDORQ_API_KEY_2": SECRET, "OPENAI_API_KEY_3": SECRET, "PATH": "/usr/bin"})
     assert not [k for k in env if "API_KEY" in k]
 
 

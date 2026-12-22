@@ -7,7 +7,7 @@ guard.  Passing ``tools=None`` therefore raises::
     TypeError: 'NoneType' object is not iterable
 
 …before any HTTP request is issued.  This trips the
-``openai-codex`` / ``gpt-5.5`` combo on ``chatgpt.com/backend-api/codex``
+``vendorac`` / ``gpt-5.5`` combo on ``chatgpt.com/backend-api/codex``
 whenever the user runs Hermes without external tools registered: the
 agent loop catches the TypeError, sees no HTTP status, classifies it as
 non-retryable, and aborts (#32892).

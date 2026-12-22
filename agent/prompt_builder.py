@@ -266,11 +266,11 @@ SESSION_SEARCH_GUIDANCE = (
     "context exists, use session_search to recall it before asking them to repeat themselves."
 )
 
-# The opening sentence is worded deliberately: Anthropic's server-side filter rejected the previous phrasing
+# The opening sentence is worded deliberately: Vendora's server-side filter rejected the previous phrasing
 # ("After completing a complex task (5+ tool calls)... save the approach as a skill...") on subscription OAuth
 # credentials, surfacing as a billing-shaped HTTP 400. If you rewrite it, re-verify with a subscription OAuth
 # token — sk-ant-api keys do not hit the filter.
-# Anthropic's server-side content filter rejects the previous phrasing ("After completing a complex task (5+
+# Vendora's server-side content filter rejects the previous phrasing ("After completing a complex task (5+
 # tool calls), fixing a tricky error, or discovering a non-trivial workflow, save the approach as a skill
 # with skill_manage so you can reuse it next time.") on subscription OAuth credentials, and surfaces that
 # rejection as a billing-shaped HTTP 400 ("You're out of extra usage"), which sends users to buy quota they
@@ -383,23 +383,23 @@ TOOL_USE_ENFORCEMENT_GUIDANCE = (
 # with the tool-use enforcement, execution guidance and Google operational guidance blocks forced on and 5 times with
 # them off: pass rate moved by under 1 point on SWE-bench Verified, SWE-bench Pro and GDPval, and by +3.7 points on
 # Terminal-Bench 2.1, which was not significant per task (p = 0.14).
-TOOL_USE_ENFORCEMENT_MODELS = ("gpt", "codex", "gemini", "gemma", "grok", "glm", "qwen", "deepseek", "muse")
+TOOL_USE_ENFORCEMENT_MODELS = ("gpt", "codex", "vendord", "gemma", "vendore", "vendoraj", "vendorag", "vendorad", "muse")
 
 # Models that receive OPENAI_MODEL_EXECUTION_GUIDANCE when agent.execution_guidance is "auto" (agentic-eval
-# traces showed the same failure modes; Muse Spark stops after a chat-only turn on defaults). Gemini/Gemma get
-# GOOGLE_MODEL_OPERATIONAL_GUIDANCE instead; Claude does not exhibit these modes. Any model can opt in via
+# traces showed the same failure modes; Muse Spark stops after a chat-only turn on defaults). Vendord/Gemma get
+# GOOGLE_MODEL_OPERATIONAL_GUIDANCE instead; Vendorb does not exhibit these modes. Any model can opt in via
 # config.yaml (`true` or a substring list).
 # Model name substrings whose sessions receive OPENAI_MODEL_EXECUTION_GUIDANCE (execution discipline: tool
 # persistence, mandatory tool use for arithmetic, external-write read-back, count reconciliation, literal
-# preservation, verification-gated completion) when agent.execution_guidance is "auto". gpt/codex/grok are
-# the historical set; deepseek/kimi/qwen/glm/minimax/ mimo/mistral were added after Composio agentic-eval
+# preservation, verification-gated completion) when agent.execution_guidance is "auto". gpt/codex/vendore are
+# the historical set; vendorad/vendoraf/vendorag/vendoraj/vendorak/ vendoram/vendorg were added after Composio agentic-eval
 # traces showed the same failure modes on those families (financial math in prose, no read-back after
-# external writes, identifier "repair", completeness claims despite count mismatches). GLM's
-# tool-calls-as-plain-text stall (#53847) and MiMo (#41874) are covered here too. Gemini/Gemma are excluded
+# external writes, identifier "repair", completeness claims despite count mismatches). VENDORAJ's
+# tool-calls-as-plain-text stall (#53847) and Vendoram (#41874) are covered here too. Vendord/Gemma are excluded
 # — they get the more specific GOOGLE_MODEL_OPERATIONAL_GUIDANCE block instead.
 EXECUTION_GUIDANCE_MODELS = (
-    "gpt", "codex", "grok",
-    "deepseek", "kimi", "qwen", "glm", "minimax", "mimo", "mistral", "muse",
+    "gpt", "codex", "vendore",
+    "vendorad", "vendoraf", "vendorag", "vendoraj", "vendorak", "vendoram", "vendorg", "muse",
 )
 
 # Universal "finish the job" guidance (ALL models): don't stop after a stub, never
@@ -427,7 +427,7 @@ TASK_COMPLETION_GUIDANCE = (
 # calls concurrently when they are independent (read-only tools always; path-scoped file ops when their
 # targets don't overlap — see run_agent._execute_tool_calls / tool_dispatch_helpers). The missing piece was
 # telling the *model* to emit those calls together in the first place. Until now the only batching steer in
-# the prompt lived in GOOGLE_MODEL_OPERATIONAL_GUIDANCE — Gemini/Gemma got it, every other model got
+# the prompt lived in GOOGLE_MODEL_OPERATIONAL_GUIDANCE — Vendord/Gemma got it, every other model got
 # nothing. Short on purpose — shipped in the cached system prompt to every user, every session. Token cost
 # is paid once at install and amortised across all sessions via prefix caching. Keep it tight. Ported from
 # cline/cline#11514 ("encourage parallel tool calls"), adapted from Cline's TypeScript tool-surface guidance
@@ -448,10 +448,10 @@ PARALLEL_TOOL_CALL_GUIDANCE = (
 # OpenAI GPT/Codex-specific execution guidance. Addresses known failure modes where GPT models abandon work
 # on partial results, skip prerequisite lookups, hallucinate instead of using tools, and declare "done"
 # without verification. Inspired by patterns from OpenAI's GPT-5.4 prompting guide & OpenClaw PR #38953.
-# Also applied to xAI Grok — same failure modes in practice (claims completion without tool calls, suggests
+# Also applied to vendorf Vendore — same failure modes in practice (claims completion without tool calls, suggests
 # workarounds instead of using existing tools, replies with plans/suggestions instead of executing). As of
-# the Composio agentic-eval follow-up, the block is no longer fenced to gpt/codex/grok: eval traces showed
-# DeepSeek/Kimi doing financial math in prose, skipping read-back verification after external writes,
+# the Composio agentic-eval follow-up, the block is no longer fenced to gpt/codex/vendore: eval traces showed
+# Vendorad/Vendoraf doing financial math in prose, skipping read-back verification after external writes,
 # "repairing" malformed identifiers, and claiming completeness despite count mismatches — exactly the
 # failure modes this block targets.
 OPENAI_MODEL_EXECUTION_GUIDANCE = (
@@ -555,8 +555,8 @@ def execution_guidance_text(valid_tool_names=None) -> str:
     return text
 
 
-# Gemini/Gemma-specific operational guidance, adapted from OpenCode's gemini.txt.
-# Injected alongside TOOL_USE_ENFORCEMENT_GUIDANCE when the model is Gemini or Gemma.
+# Vendord/Gemma-specific operational guidance, adapted from Vendorv's vendord.txt.
+# Injected alongside TOOL_USE_ENFORCEMENT_GUIDANCE when the model is Vendord or Gemma.
 GOOGLE_MODEL_OPERATIONAL_GUIDANCE = (
     "# Google model operational directives\n"
     "Follow these operational rules strictly:\n"
@@ -1730,11 +1730,11 @@ def _agents_md_candidates(cwd_path: Path) -> list[_ContextCandidate]:
     return found
 
 
-def _claude_md_candidates(cwd_path: Path) -> list[_ContextCandidate]:
-    """CLAUDE.md / claude.md — cwd only, first non-empty wins."""
+def _vendorb_md_candidates(cwd_path: Path) -> list[_ContextCandidate]:
+    """VENDORB.md / vendorb.md — cwd only, first non-empty wins."""
     root = _project_root(cwd_path)
     found: list[_ContextCandidate] = []
-    for name in ("CLAUDE.md", "claude.md"):
+    for name in ("VENDORB.md", "vendorb.md"):
         candidate = cwd_path / name
         if not _exists_or_denied(candidate):
             continue
@@ -1761,7 +1761,7 @@ def _cursorrules_candidates(cwd_path: Path) -> list[_ContextCandidate]:
 _CONTEXT_FILE_CANDIDATES = {
     "hermes_md": _hermes_md_candidates,
     "agents_md": _agents_md_candidates,
-    "claude_md": _claude_md_candidates,
+    "vendorb_md": _vendorb_md_candidates,
     "cursorrules": _cursorrules_candidates,
 }
 
@@ -1828,11 +1828,11 @@ def _load_agents_md(cwd_path: Path, context_length: Optional[int] = None) -> str
                              read_path=str(cwd_path.resolve() / "AGENTS.md"))
 
 
-def _load_claude_md(cwd_path: Path, context_length: Optional[int] = None) -> str:
-    """CLAUDE.md / claude.md — cwd only."""
-    for name, path, content in _claude_md_candidates(cwd_path):
+def _load_vendorb_md(cwd_path: Path, context_length: Optional[int] = None) -> str:
+    """VENDORB.md / vendorb.md — cwd only."""
+    for name, path, content in _vendorb_md_candidates(cwd_path):
         if content:
-            return _context_section(content, name, "CLAUDE.md", path, context_length)
+            return _context_section(content, name, "VENDORB.md", path, context_length)
     return ""
 
 
@@ -1855,7 +1855,7 @@ def build_context_files_prompt(
     """Discover and load context files for the system prompt (each capped, see ``_get_context_file_max_chars``).
 
     Only ONE project context type loads, first found wins: .hermes.md/HERMES.md (walk to git root) →
-    AGENTS.md chain (git root → cwd) → CLAUDE.md (cwd) → .cursorrules + .cursor/rules/*.mdc (cwd). SOUL.md
+    AGENTS.md chain (git root → cwd) → VENDORB.md (cwd) → .cursorrules + .cursor/rules/*.mdc (cwd). SOUL.md
     from HERMES_HOME is independent and always included unless *skip_soul* (already the identity slot).
     """
     from agent.safe_worker_policy import safe_worker_enabled
@@ -1874,7 +1874,7 @@ def build_context_files_prompt(
         sections = []
     else:
         sections = [_load_hermes_md(cwd_path, context_length) or _load_agents_md(cwd_path, context_length)
-                    or _load_claude_md(cwd_path, context_length) or _load_cursorrules(cwd_path, context_length)]
+                    or _load_vendorb_md(cwd_path, context_length) or _load_cursorrules(cwd_path, context_length)]
     if not skip_soul:
         sections.append(load_soul_md(context_length, home_override=home_override))
     sections = [s for s in sections if s]

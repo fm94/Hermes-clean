@@ -50,7 +50,7 @@ beforeEach(() => {
         const { path } = request
 
         if (path === '/api/providers/oauth') {
-          return { providers: [makeOAuthProvider('openai-codex')] }
+          return { providers: [makeOAuthProvider('vendorac')] }
         }
 
         if (path.endsWith('/start')) {
@@ -71,7 +71,7 @@ beforeEach(() => {
         }
 
         if (path.startsWith('/api/model/options')) {
-          return { providers: [{ slug: 'openai-codex', models: ['fixture-model'] }] }
+          return { providers: [{ slug: 'vendorac', models: ['fixture-model'] }] }
         }
 
         if (path.startsWith('/api/model/recommended-default')) {
@@ -97,7 +97,7 @@ afterEach(() => {
 })
 
 function beginContext(): OnboardingContext {
-  startManualProviderOAuth('openai-codex', 'leverage-ai')
+  startManualProviderOAuth('vendorac', 'leverage-ai')
 
   return {
     scope: $desktopOnboarding.get().targetScope,
@@ -125,7 +125,7 @@ it.each(['device_code', 'pkce'] as const)(
   async flow => {
     authFlow = flow
     const ctx = beginContext()
-    await startProviderOAuth({ ...makeOAuthProvider('openai-codex'), flow }, ctx)
+    await startProviderOAuth({ ...makeOAuthProvider('vendorac'), flow }, ctx)
     switchForeground()
 
     if (flow === 'pkce') {
@@ -137,8 +137,8 @@ it.each(['device_code', 'pkce'] as const)(
 
     expect($desktopOnboarding.get().flow.status).toBe('confirming_model')
     expect(ctx.requestGateway).not.toHaveBeenCalledWith('reload.env')
-    expect(ctx.requestGateway).toHaveBeenCalledWith('setup.runtime_check', { provider: 'openai-codex' })
-    await setOnboardingModel('other-fixture-model', 'openai-codex')
+    expect(ctx.requestGateway).toHaveBeenCalledWith('setup.runtime_check', { provider: 'vendorac' })
+    await setOnboardingModel('other-fixture-model', 'vendorac')
     // Manual flows defer the global-default flip to the confirm card (#102829):
     // completeWithModelConfirm skips its early persist, so the only /api/model/set
     // is the explicit Change pick (persisted on Begin via confirmOnboardingModel
@@ -153,7 +153,7 @@ it.each(['device_code', 'pkce'] as const)(
 it('cancels on the original owner after the foreground changes', async () => {
   pollStatus = 'pending'
   const ctx = beginContext()
-  await startProviderOAuth({ ...makeOAuthProvider('openai-codex'), flow: 'device_code' }, ctx)
+  await startProviderOAuth({ ...makeOAuthProvider('vendorac'), flow: 'device_code' }, ctx)
   switchForeground()
   closeManualOnboarding()
   expect(requests.at(-1)).toMatchObject({ method: 'DELETE', path: '/api/providers/oauth/sessions/fixture-session' })
@@ -167,11 +167,11 @@ it('cancels a late OAuth start on its retired owner, not a newly opened flow', a
       release = resolve
     })
   const ctx = beginContext()
-  const pending = startProviderOAuth(makeOAuthProvider('openai-codex'), ctx)
+  const pending = startProviderOAuth(makeOAuthProvider('vendorac'), ctx)
   expect(release).toBeTypeOf('function')
   closeManualOnboarding()
   switchForeground()
-  startManualProviderOAuth('openai-codex', 'default')
+  startManualProviderOAuth('vendorac', 'default')
   release()
   await pending
   expect(requests.at(-1)).toMatchObject({ ...owner, method: 'DELETE' })

@@ -21,21 +21,21 @@ from trajectory_compressor import (
 def test_import_loads_env_from_hermes_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    (home / ".env").write_text("OPENROUTER_API_KEY=from-hermes-home\n", encoding="utf-8")
+    (home / ".env").write_text("VENDORC_API_KEY=from-hermes-home\n", encoding="utf-8")
 
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORC_API_KEY", raising=False)
 
     sys.modules.pop("trajectory_compressor", None)
     importlib.import_module("trajectory_compressor")
 
-    assert os.getenv("OPENROUTER_API_KEY") == "from-hermes-home"
+    assert os.getenv("VENDORC_API_KEY") == "from-hermes-home"
 
 
-def test_generate_summary_kimi_omits_temperature():
-    """Kimi models should have temperature omitted — server manages it."""
+def test_generate_summary_vendoraf_omits_temperature():
+    """Vendoraf models should have temperature omitted — server manages it."""
     config = CompressionConfig(
-        summarization_model="kimi-for-coding",
+        summarization_model="vendoraf-for-coding",
         temperature=0.3,
         summary_target_tokens=100,
         max_retries=1,

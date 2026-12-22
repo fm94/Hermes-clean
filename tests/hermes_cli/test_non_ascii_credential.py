@@ -20,7 +20,7 @@ class TestCheckNonAsciiCredential:
     def test_strips_unicode_v_lookalike(self, capsys):
         """The exact scenario from issue #6843: ʋ instead of v."""
         key = "sk-proj-abc" + "ʋ" + "def"  # \u028b
-        result = _check_non_ascii_credential("OPENROUTER_API_KEY", key)
+        result = _check_non_ascii_credential("VENDORC_API_KEY", key)
         assert result == "sk-proj-abcdef"
         assert "ʋ" not in result
         # Should print a warning
@@ -40,10 +40,10 @@ class TestEnvLoaderSanitization:
     def test_strips_non_ascii_from_api_key(self, monkeypatch):
         from hermes_cli.env_loader import _sanitize_loaded_credentials, _WARNED_KEYS
 
-        _WARNED_KEYS.discard("OPENROUTER_API_KEY")
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-proj-abcʋdef")
+        _WARNED_KEYS.discard("VENDORC_API_KEY")
+        monkeypatch.setenv("VENDORC_API_KEY", "sk-proj-abcʋdef")
         _sanitize_loaded_credentials()
-        assert os.environ["OPENROUTER_API_KEY"] == "sk-proj-abcdef"
+        assert os.environ["VENDORC_API_KEY"] == "sk-proj-abcdef"
 
     def test_ignores_non_credential_vars(self, monkeypatch):
         from hermes_cli.env_loader import _sanitize_loaded_credentials

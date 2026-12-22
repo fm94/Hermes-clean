@@ -25,7 +25,7 @@ interface ProviderApp {
 const PROVIDER_APPS: readonly ProviderApp[] = [
   {
     name: 'ChatGPT',
-    provider: 'openai-codex',
+    provider: 'vendorac',
     slug: 'chatgpt'
   }
 ]

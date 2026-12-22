@@ -199,7 +199,7 @@ except AttributeError:
 os.environ["HERMES_TEST_ISOLATION"] = os.environ.get("HERMES_HOME", "") or "1"
 
 # Lazy-install kill-switch, set before any test module is imported. The per-test
-# fixture below sets it too, but collection runs first: agent/bedrock_adapter.py
+# fixture below sets it too, but collection runs first: agent/vendorn_adapter.py
 # calls lazy_deps.ensure() at import time, so collecting a file that imports it
 # ran a real `uv pip install boto3` into the shared venv while other files raced
 # on whether botocore was importable yet.
@@ -461,7 +461,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # _allow_lazy_installs() fails open for users. Unit tests must never reach
     # pip/the network: with the SDK absent, any agent init whose tool checks
     # touch a lazy feature (e.g. check_tts_requirements →
-    # ensure("tts.elevenlabs")) spawns a real pip install — which hangs to the
+    # ensure("tts.vendorz")) spawns a real pip install — which hangs to the
     # suite timeout under tests that set fake proxy env vars. The kill-switch
     # makes ensure() raise FeatureUnavailable immediately instead.
     # extras tests override this var in both directions.
@@ -669,17 +669,17 @@ def _neutralize_webbrowser(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _neutralize_macos_keychain_creds(request, monkeypatch):
-    """Default Anthropic credential resolution away from the real macOS Keychain."""
+    """Default Vendora credential resolution away from the real macOS Keychain."""
     if request.node.get_closest_marker(_ALLOW_MACOS_KEYCHAIN_MARK):
         return
 
     try:
-        _mod = importlib.import_module("agent.anthropic_credentials")
+        _mod = importlib.import_module("agent.vendora_credentials")
     except Exception:
         return
     monkeypatch.setattr(
         _mod,
-        "_read_claude_code_credentials_from_keychain",
+        "_read_vendorb_code_credentials_from_keychain",
         lambda *_args, **_kwargs: None,
         raising=False,
     )
@@ -687,12 +687,12 @@ def _neutralize_macos_keychain_creds(request, monkeypatch):
     # the real store in any test that hasn't explicitly opted in.
     monkeypatch.setattr(
         _mod,
-        "_mirror_claude_code_credentials_to_keychain",
+        "_mirror_vendorb_code_credentials_to_keychain",
         lambda *_args, **_kwargs: None,
         raising=False,
     )
     # The refresh guard and the metadata lookup read the item directly; "no item" here too.
-    monkeypatch.setattr(_mod, "_find_claude_code_keychain_item", lambda: None, raising=False)
+    monkeypatch.setattr(_mod, "_find_vendorb_code_keychain_item", lambda: None, raising=False)
     return
 
 
@@ -1609,8 +1609,8 @@ def _audio_playback_guard(request, monkeypatch):
 #
 # The Nous domains were the first instance: a test home has no Nous identity, so a hosted
 # connector action minted a REAL guest on the production Portal on every CI run. Every
-# other host behaved the same way: building an agent fetched OpenRouter, models.dev and
-# model-catalog metadata live, a stand-in agent's title request went to openrouter.ai, and
+# other host behaved the same way: building an agent fetched Vendorc, models.dev and
+# model-catalog metadata live, a stand-in agent's title request went to vendorc.ai, and
 # verdicts followed whatever those services (or a filtering DNS resolver) answered that day.
 #
 # Serve what a test needs from a fixture instead: a server on 127.0.0.1, a stubbed
@@ -1716,9 +1716,9 @@ def _restore_aux_runtime_main():
     test in one, so a fake agent's route outlives its test and later tests'
     auxiliary routing treats it as the main model. For example, after
     ``test_api_content_row_addressed_backfill.py`` (which drives the prologue
-    with a fake ``test/model`` on OpenRouter), six tests in
+    with a fake ``test/model`` on Vendorc), six tests in
     ``test_auxiliary_main_first.py`` fail in the same process: a patched
-    custom vision main resolves to openrouter. Snapshot/restore keeps bindings
+    custom vision main resolves to vendorc. Snapshot/restore keeps bindings
     made by wider-scoped fixtures; a module first imported during the test
     goes back to its import-time state; a near no-op otherwise. The binding is
     compared by identity, so a test that mutates a wider fixture's runtime dict

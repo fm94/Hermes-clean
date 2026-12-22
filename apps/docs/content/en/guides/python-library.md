@@ -26,7 +26,7 @@ For PowerShell preparation or an independent interpreter, see the
 Hermes does not publish a supported wheel or source distribution for `requirements.txt` installs.
 
 :::tip
-The same environment variables used by the CLI are required when using Hermes as a library. At minimum, set `OPENROUTER_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` if using direct provider access).
+The same environment variables used by the CLI are required when using Hermes as a library. At minimum, set `VENDORC_API_KEY` (or `OPENAI_API_KEY` / `VENDORA_API_KEY` if using direct provider access).
 :::
 
 ---
@@ -39,7 +39,7 @@ The simplest way to use Hermes is the `chat()` method — pass a message, get a 
 from run_agent import AIAgent
 
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     quiet_mode=True,
 )
 response = agent.chat("What is the capital of France?")
@@ -60,7 +60,7 @@ For more control over the conversation, use `run_conversation()` directly. It re
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     quiet_mode=True,
 )
 
@@ -97,14 +97,14 @@ Control which toolsets the agent has access to using `enabled_toolsets` or `disa
 ```python
 # Only enable web tools (browsing, search)
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     enabled_toolsets=["web"],
     quiet_mode=True,
 )
 
 # Enable everything except terminal access
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     disabled_toolsets=["terminal"],
     quiet_mode=True,
 )
@@ -122,7 +122,7 @@ Maintain conversation state across multiple turns by passing the message history
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     quiet_mode=True,
 )
 
@@ -148,7 +148,7 @@ Enable trajectory saving to capture conversations in ShareGPT format — useful 
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4.6",
+    model="vendora/vendorb-sonnet-4.6",
     save_trajectories=True,
     quiet_mode=True,
 )
@@ -167,7 +167,7 @@ Use `ephemeral_system_prompt` to set a custom system prompt that guides the agen
 
 ```python
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     ephemeral_system_prompt="You are a SQL expert. Only answer database questions.",
     quiet_mode=True,
 )
@@ -203,7 +203,7 @@ prompts = [
 def process_prompt(prompt):
     # Create a fresh agent per task for thread safety
     agent = AIAgent(
-        model="anthropic/claude-sonnet-4",
+        model="vendora/vendorb-sonnet-4",
         quiet_mode=True,
         skip_memory=True,
     )
@@ -235,7 +235,7 @@ app = FastAPI()
 
 class ChatRequest(BaseModel):
     message: str
-    model: str = "anthropic/claude-sonnet-4"
+    model: str = "vendora/vendorb-sonnet-4"
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
@@ -264,7 +264,7 @@ async def on_message(message):
     if message.content.startswith("!hermes "):
         query = message.content[8:]
         agent = AIAgent(
-            model="anthropic/claude-sonnet-4",
+            model="vendora/vendorb-sonnet-4",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -287,7 +287,7 @@ from run_agent import AIAgent
 diff = subprocess.check_output(["git", "diff", "main...HEAD"]).decode()
 
 agent = AIAgent(
-    model="anthropic/claude-sonnet-4",
+    model="vendora/vendorb-sonnet-4",
     quiet_mode=True,
     skip_context_files=True,
     skip_memory=True,
@@ -306,7 +306,7 @@ print(review)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `model` | `str` | `""` | Model in OpenRouter format (defaults to empty; resolved from your hermes config at runtime) |
+| `model` | `str` | `""` | Model in Vendorc format (defaults to empty; resolved from your hermes config at runtime) |
 | `quiet_mode` | `bool` | `False` | Suppress CLI output |
 | `enabled_toolsets` | `List[str]` | `None` | Whitelist specific toolsets |
 | `disabled_toolsets` | `List[str]` | `None` | Blacklist specific toolsets |

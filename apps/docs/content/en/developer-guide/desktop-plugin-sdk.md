@@ -977,7 +977,7 @@ star, submenu and click stay core's.
 import { MODEL_MENU_ROW_AREA, type ModelMenuRowContribution } from '@hermes/plugin-sdk'
 
 interface ModelMenuRowContext {
-  provider: string  // provider slug: 'anthropic', 'openrouter', …
+  provider: string  // provider slug: 'vendora', 'vendorc', …
   model: string     // the model id the row commits
   label: string     // the display name core paints on the row
 }
@@ -1961,11 +1961,11 @@ over it:
 
 ```ts
 register(ctx) {
-  // Shows "DeepSeek ¥12.40 left" over the pet for 8 s, labelled "Pet Wallet".
-  const dispose = ctx.pet.say('DeepSeek ¥12.40 left', { id: 'balance', ttlMs: 8000 })
+  // Shows "Vendorad ¥12.40 left" over the pet for 8 s, labelled "Pet Wallet".
+  const dispose = ctx.pet.say('Vendorad ¥12.40 left', { id: 'balance', ttlMs: 8000 })
 
   // Same id → replaces the line in place (a refreshed balance, a countdown).
-  ctx.pet.say('DeepSeek ¥11.90 left', { id: 'balance' })
+  ctx.pet.say('Vendorad ¥11.90 left', { id: 'balance' })
 
   // Tones: 'info' (default), 'wait' (clock glyph), 'error' (alert glyph).
   ctx.pet.say('Codex 5h quota at 90%', { id: 'quota', tone: 'wait' })

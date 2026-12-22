@@ -167,12 +167,12 @@ describe('useModelControls', () => {
   })
 
   it('does not clobber the active session footer state with global model info', async () => {
-    setCurrentModel('deepseek/deepseek-v4-pro')
-    setCurrentProvider('deepseek')
+    setCurrentModel('vendorad/vendorad-v4-pro')
+    setCurrentProvider('vendorad')
     $activeSessionId.set('runtime-1')
     vi.mocked(getGlobalModelInfo).mockResolvedValue({
       model: 'openai/gpt-5.5',
-      provider: 'openai-codex'
+      provider: 'vendorac'
     })
 
     const { result } = renderHook(() =>
@@ -184,23 +184,23 @@ describe('useModelControls', () => {
 
     await result.current.refreshCurrentModel()
 
-    expect($currentModel.get()).toBe('deepseek/deepseek-v4-pro')
-    expect($currentProvider.get()).toBe('deepseek')
+    expect($currentModel.get()).toBe('vendorad/vendorad-v4-pro')
+    expect($currentProvider.get()).toBe('vendorad')
   })
 
   it('keeps a live session authoritative when Settings saves a new profile default', async () => {
     const queryClient = new QueryClient()
     $activeSessionId.set('runtime-1')
-    setCurrentModel('tencent/hy3:free')
+    setCurrentModel('vendoraq/hy3:free')
     setCurrentProvider('nous')
     setCurrentModelSource('manual')
     queryClient.setQueryData(modelOptionsQueryKey('default'), {
-      model: 'tencent/hy3:free',
+      model: 'vendoraq/hy3:free',
       provider: 'nous',
       providers: []
     })
     queryClient.setQueryData(modelOptionsQueryKey('default', 'runtime-1'), {
-      model: 'tencent/hy3:free',
+      model: 'vendoraq/hy3:free',
       provider: 'nous',
       providers: []
     })
@@ -221,10 +221,10 @@ describe('useModelControls', () => {
 
     // Settings changes the profile default, not the active session. The footer
     // and its session-scoped picker cache must keep showing the live runtime.
-    expect($currentModel.get()).toBe('tencent/hy3:free')
+    expect($currentModel.get()).toBe('vendoraq/hy3:free')
     expect($currentProvider.get()).toBe('nous')
     expect(queryClient.getQueryData(modelOptionsQueryKey('default', 'runtime-1'))).toMatchObject({
-      model: 'tencent/hy3:free',
+      model: 'vendoraq/hy3:free',
       provider: 'nous'
     })
 
@@ -245,7 +245,7 @@ describe('useModelControls', () => {
 
   it('paints a saved profile default immediately when no session is active', () => {
     const queryClient = new QueryClient()
-    setCurrentModel('tencent/hy3:free')
+    setCurrentModel('vendoraq/hy3:free')
     setCurrentProvider('nous')
     setCurrentModelSource('manual')
 
@@ -276,10 +276,10 @@ describe('useModelControls', () => {
 
   it('preserves a populated model catalog when painting a saved profile default', () => {
     const queryClient = new QueryClient()
-    const providers = [{ models: ['tencent/hy3:free'], name: 'Nous', slug: 'nous' }]
+    const providers = [{ models: ['vendoraq/hy3:free'], name: 'Nous', slug: 'nous' }]
 
     queryClient.setQueryData(modelOptionsQueryKey('default'), {
-      model: 'tencent/hy3:free',
+      model: 'vendoraq/hy3:free',
       provider: 'nous',
       providers
     })
@@ -302,15 +302,15 @@ describe('useModelControls', () => {
 
   it('sends an active primary-session picker change without a scope flag so the gateway decides persistence', async () => {
     $activeSessionId.set('session-1')
-    const requestGateway = vi.fn(async () => ({ key: 'model', value: 'claude-sonnet-4.6' }) as never)
+    const requestGateway = vi.fn(async () => ({ key: 'model', value: 'vendorb-sonnet-4.6' }) as never)
     let controls!: Controls
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
     await expect(
       controls.selectModel({
-        model: 'claude-sonnet-4.6',
-        provider: 'anthropic'
+        model: 'vendorb-sonnet-4.6',
+        provider: 'vendora'
       })
     ).resolves.toBe(true)
 
@@ -320,7 +320,7 @@ describe('useModelControls', () => {
     expect(requestGateway).toHaveBeenCalledWith('config.set', {
       session_id: 'session-1',
       key: 'model',
-      value: 'claude-sonnet-4.6 --provider anthropic'
+      value: 'vendorb-sonnet-4.6 --provider vendora'
     })
     expect(requestGateway).not.toHaveBeenCalledWith('slash.exec', expect.anything())
   })
@@ -330,19 +330,19 @@ describe('useModelControls', () => {
     // turn start. Invalidating now would answer with the still-running model
     // and overwrite the user's choice in the pill.
     $activeSessionId.set('session-1')
-    const requestGateway = vi.fn(async () => ({ deferred: true, key: 'model', value: 'grok-4.5' }) as never)
+    const requestGateway = vi.fn(async () => ({ deferred: true, key: 'model', value: 'vendore-4.5' }) as never)
     const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries')
     let controls!: Controls
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'grok-4.5', provider: 'xai' })).resolves.toBe(true)
+    await expect(controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })).resolves.toBe(true)
 
-    expect($currentModel.get()).toBe('grok-4.5')
-    expect($currentProvider.get()).toBe('xai')
+    expect($currentModel.get()).toBe('vendore-4.5')
+    expect($currentProvider.get()).toBe('vendorf')
     expect(invalidate).not.toHaveBeenCalled()
     expect(notifyError).not.toHaveBeenCalled()
-    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: 'grok-4.5 applies from your next message' }))
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: 'vendore-4.5 applies from your next message' }))
   })
 
   it('offers sign-in on the original owner after a refused switch', async () => {
@@ -357,7 +357,7 @@ describe('useModelControls', () => {
       queryClient: new QueryClient(),
       requestGateway: vi.fn().mockRejectedValue(error)
     }))
-    await expect(result.current.selectModel({ model: 'gemini', provider: 'alias' })).resolves.toBe(false)
+    await expect(result.current.selectModel({ model: 'vendord', provider: 'alias' })).resolves.toBe(false)
     const toast = notify.mock.lastCall?.[0]
     expect(toast).toMatchObject({ action: { label: 'Sign in again' }, message: detail, title: 'Google AI Ultra plan sign-in expired' })
     toast.action.onClick()
@@ -367,27 +367,27 @@ describe('useModelControls', () => {
   it('names the owner refusal of a pick in the failure toast', async () => {
     $activeSessionId.set('session-1')
     setCurrentModel('old')
-    setCurrentProvider('xai')
+    setCurrentProvider('vendorf')
     const refusal = Object.assign(new Error('model_resolution_failed'), { data: { reason: 'model_resolution_failed' } })
     const requestGateway = vi.fn(async () => { throw refusal })
     let controls!: Controls
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'nope', provider: 'xai' })).resolves.toBe(false)
+    await expect(controls.selectModel({ model: 'nope', provider: 'vendorf' })).resolves.toBe(false)
     expect(notifyError).toHaveBeenCalledWith(refusal, 'Model switch failed')
     expect($currentModel.get()).toBe('old')
   })
 
   it('still refetches after a switch that applied immediately', async () => {
     $activeSessionId.set('session-1')
-    const requestGateway = vi.fn(async () => ({ key: 'model', scope: 'session', value: 'grok-4.5' }) as never)
+    const requestGateway = vi.fn(async () => ({ key: 'model', scope: 'session', value: 'vendore-4.5' }) as never)
     const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries')
     let controls!: Controls
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await controls.selectModel({ model: 'grok-4.5', provider: 'xai' })
+    await controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })
 
     expect(invalidate).toHaveBeenCalled()
   })
@@ -395,7 +395,7 @@ describe('useModelControls', () => {
   it('asks in a dialog before retrying a guarded model switch, then applies the confirmed one', async () => {
     $activeSessionId.set('session-1')
     setCurrentModel('gpt-5.6-sol')
-    setCurrentProvider('openai-codex')
+    setCurrentProvider('vendorac')
 
     const requestGateway = vi
       .fn()
@@ -417,12 +417,12 @@ describe('useModelControls', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'opencode-go' })).resolves.toBe(
+    await expect(controls.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'vendorv-go' })).resolves.toBe(
       false
     )
 
     expect($currentModel.get()).toBe('gpt-5.6-sol')
-    expect($currentProvider.get()).toBe('openai-codex')
+    expect($currentProvider.get()).toBe('vendorac')
     expect(requestGateway).toHaveBeenCalledTimes(1)
     expect(confirmMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -440,16 +440,16 @@ describe('useModelControls', () => {
       confirm_expensive_model: true,
       key: 'model',
       session_id: 'session-1',
-      value: 'muse-spark-1.2-contributor --provider opencode-go'
+      value: 'muse-spark-1.2-contributor --provider vendorv-go'
     })
     expect($currentModel.get()).toBe('muse-spark-1.2-contributor')
-    expect($currentProvider.get()).toBe('opencode-go')
+    expect($currentProvider.get()).toBe('vendorv-go')
   })
 
   it('keeps the current model when the guarded switch is declined (#112458)', async () => {
     $activeSessionId.set('session-1')
     setCurrentModel('gpt-5.6-sol')
-    setCurrentProvider('openai-codex')
+    setCurrentProvider('vendorac')
 
     const requestGateway = vi.fn().mockResolvedValueOnce({
       confirm_message: 'This contributor model trains on your data.',
@@ -464,7 +464,7 @@ describe('useModelControls', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'opencode-go' })).resolves.toBe(
+    await expect(controls.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'vendorv-go' })).resolves.toBe(
       false
     )
 
@@ -473,7 +473,7 @@ describe('useModelControls', () => {
     expect(confirmMock).toHaveBeenCalledTimes(1)
     expect(requestGateway).toHaveBeenCalledTimes(1)
     expect($currentModel.get()).toBe('gpt-5.6-sol')
-    expect($currentProvider.get()).toBe('openai-codex')
+    expect($currentProvider.get()).toBe('vendorac')
     expect(notifyError).not.toHaveBeenCalled()
   })
 
@@ -493,10 +493,10 @@ describe('useModelControls', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'grok-4.5', provider: 'xai' })).resolves.toBe(true)
+    await expect(controls.selectModel({ model: 'vendore-4.5', provider: 'vendorf' })).resolves.toBe(true)
 
-    expect($currentModel.get()).toBe('grok-4.5')
-    expect($currentProvider.get()).toBe('xai')
+    expect($currentModel.get()).toBe('vendore-4.5')
+    expect($currentProvider.get()).toBe('vendorf')
     expect(notifyError).not.toHaveBeenCalled()
   })
 
@@ -514,7 +514,7 @@ describe('useModelControls', () => {
 
     render(<Harness onReady={value => (controls = value)} requestGateway={requestGateway} />)
 
-    await expect(controls.selectModel({ model: 'bogus', provider: 'xai' })).resolves.toBe(false)
+    await expect(controls.selectModel({ model: 'bogus', provider: 'vendorf' })).resolves.toBe(false)
 
     expect($currentModel.get()).toBe('fable-5')
     expect($currentProvider.get()).toBe('nous')
@@ -552,15 +552,15 @@ describe('useModelControls', () => {
 
     await expect(
       controls.selectModel({
-        model: 'claude-sonnet-4.6',
-        provider: 'anthropic'
+        model: 'vendorb-sonnet-4.6',
+        provider: 'vendora'
       })
     ).resolves.toBe(true)
 
     // The pick is plain UI state; session.create ships it later. Nothing touches
     // the gateway or the profile default here.
-    expect($currentModel.get()).toBe('claude-sonnet-4.6')
-    expect($currentProvider.get()).toBe('anthropic')
+    expect($currentModel.get()).toBe('vendorb-sonnet-4.6')
+    expect($currentProvider.get()).toBe('vendora')
     expect(getCurrentModelSource()).toBe('manual')
     expect(requestGateway).not.toHaveBeenCalled()
     expect(setGlobalModel).not.toHaveBeenCalled()
@@ -577,17 +577,17 @@ describe('useModelControls', () => {
       })
     )
 
-    await result.current.selectModel({ model: 'qwen3.6:35b-65k', provider: 'custom:local-ollama' })
+    await result.current.selectModel({ model: 'vendorag3.6:35b-65k', provider: 'custom:local-vendorx' })
 
     expect(queryClient.getQueryData(modelOptionsQueryKey('compass'))).toMatchObject({
-      model: 'qwen3.6:35b-65k',
-      provider: 'custom:local-ollama'
+      model: 'vendorag3.6:35b-65k',
+      provider: 'custom:local-vendorx'
     })
     expect(queryClient.getQueryData(modelOptionsQueryKey('default'))).toBeUndefined()
   })
 
   it('seeds an empty composer model from global but never clobbers a pick', async () => {
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'openai/gpt-5.5', provider: 'openai-codex' })
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'openai/gpt-5.5', provider: 'vendorac' })
 
     const { result } = renderHook(() =>
       useModelControls({
@@ -602,11 +602,11 @@ describe('useModelControls', () => {
 
     // A user pick must survive the lifecycle refreshes that fire on boot / fresh
     // draft / session events.
-    setCurrentModel('anthropic/claude-sonnet-4.6')
+    setCurrentModel('vendora/vendorb-sonnet-4.6')
     setCurrentModelSource('manual')
-    setCurrentProvider('anthropic')
+    setCurrentProvider('vendora')
     await result.current.refreshCurrentModel()
-    expect($currentModel.get()).toBe('anthropic/claude-sonnet-4.6')
+    expect($currentModel.get()).toBe('vendora/vendorb-sonnet-4.6')
 
     // A profile swap forces a reseed to the new profile's default.
     await result.current.refreshCurrentModel(true)
@@ -631,16 +631,16 @@ describe('useModelControls', () => {
   })
 
   it('drops a sticky manual pick back to the Settings default on request (#107410)', async () => {
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'deepseek-v4-flash', provider: 'custom:relay' })
-    setCurrentModel('claude-sonnet-4-6')
-    setCurrentProvider('anthropic')
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'vendorad-v4-flash', provider: 'custom:relay' })
+    setCurrentModel('vendorb-sonnet-4-6')
+    setCurrentProvider('vendora')
     setCurrentModelSource('manual')
 
     const { result } = renderHook(() => useModelControls({ queryClient: new QueryClient(), requestGateway: vi.fn() }))
 
     result.current.followDefaultModel()
 
-    await waitFor(() => expect($currentModel.get()).toBe('deepseek-v4-flash'))
+    await waitFor(() => expect($currentModel.get()).toBe('vendorad-v4-flash'))
     expect($currentProvider.get()).toBe('custom:relay')
     expect(getCurrentModelSource()).toBe('default')
   })
@@ -648,16 +648,16 @@ describe('useModelControls', () => {
   it('keeps a sticky manual pick even when its provider row does not list the model', async () => {
     // Rows are hints: a custom endpoint serves ids the picker row lacks. The
     // pick is the user's selection and must not be reseeded to the default.
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'deepseek-v4-flash-0731', provider: 'custom:hyper' })
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'vendorad-v4-flash-0731', provider: 'custom:hyper' })
 
     const queryClient = new QueryClient()
     queryClient.setQueryData(modelOptionsQueryKey('default'), {
       providers: [
-        { aliases: ['custom:hyper', 'hyper'], models: ['deepseek-v4-flash-0731'], name: 'Hyper', slug: 'hyper' }
+        { aliases: ['custom:hyper', 'hyper'], models: ['vendorad-v4-flash-0731'], name: 'Hyper', slug: 'hyper' }
       ]
     })
 
-    setCurrentModel('deepseek-v4.1-flash')
+    setCurrentModel('vendorad-v4.1-flash')
     setCurrentProvider('custom:hyper')
     setCurrentModelSource('manual')
 
@@ -665,7 +665,7 @@ describe('useModelControls', () => {
 
     await result.current.refreshCurrentModel()
 
-    expect($currentModel.get()).toBe('deepseek-v4.1-flash')
+    expect($currentModel.get()).toBe('vendorad-v4.1-flash')
     expect(getCurrentModelSource()).toBe('manual')
   })
 
@@ -685,16 +685,16 @@ describe('useModelControls', () => {
 
     await expect(
       result.current.selectModel({
-        model: 'claude-sonnet-4.6',
-        provider: 'anthropic'
+        model: 'vendorb-sonnet-4.6',
+        provider: 'vendora'
       })
     ).resolves.toBe(true)
 
-    profileDefault.resolve({ model: 'gpt-5.5', provider: 'openai-codex' })
+    profileDefault.resolve({ model: 'gpt-5.5', provider: 'vendorac' })
     await pendingRefresh
 
-    expect($currentModel.get()).toBe('claude-sonnet-4.6')
-    expect($currentProvider.get()).toBe('anthropic')
+    expect($currentModel.get()).toBe('vendorb-sonnet-4.6')
+    expect($currentProvider.get()).toBe('vendora')
     expect(getCurrentModelSource()).toBe('manual')
   })
 
@@ -748,7 +748,7 @@ describe('useModelControls', () => {
     setCurrentModel('openai/gpt-5.5')
     setCurrentProvider('nous')
     setCurrentModelSource('')
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'gpt-5.5', provider: 'openai-codex' })
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'gpt-5.5', provider: 'vendorac' })
 
     const { result } = renderHook(() =>
       useModelControls({
@@ -763,7 +763,7 @@ describe('useModelControls', () => {
 
     expect(getGlobalModelInfo).toHaveBeenCalled()
     expect($currentModel.get()).toBe('gpt-5.5')
-    expect($currentProvider.get()).toBe('openai-codex')
+    expect($currentProvider.get()).toBe('vendorac')
     expect(getCurrentModelSource()).toBe('default')
   })
 
@@ -788,7 +788,7 @@ describe('useModelControls', () => {
     await expect(
       result.current.selectModel({
         model: 'tile-model',
-        provider: 'anthropic',
+        provider: 'vendora',
         sessionId: 'runtime-b'
       })
     ).resolves.toBe(true)
@@ -796,14 +796,14 @@ describe('useModelControls', () => {
     expect(requestGateway).toHaveBeenCalledWith('config.set', {
       session_id: 'runtime-b',
       key: 'model',
-      value: 'tile-model --provider anthropic --session'
+      value: 'tile-model --provider vendora --session'
     })
     // Primary footer untouched — the busy primary must not absorb a tile pick.
     expect($currentModel.get()).toBe('primary/model')
     expect($currentProvider.get()).toBe('openai')
     expect(queryClient.getQueryData(modelOptionsQueryKey('profile-b', 'runtime-b', 'connection-b'))).toMatchObject({
       model: 'tile-model',
-      provider: 'anthropic'
+      provider: 'vendora'
     })
     expect(queryClient.getQueryData(modelOptionsQueryKey('profile-a', 'runtime-b'))).toBeUndefined()
     expect(queryClient.getQueryData(modelOptionsQueryKey('profile-b', 'runtime-b', 'connection-a'))).toBeUndefined()
@@ -816,7 +816,7 @@ describe('useModelControls', () => {
   it("withdraws the old route's wire stamp when a tile switches model", async () => {
     let tileState: Record<string, unknown> = {
       model: 'gpt-6.1-sol',
-      provider: 'openai-codex',
+      provider: 'vendorac',
       reasoningEffortWire: 'max'
     }
 
@@ -830,7 +830,7 @@ describe('useModelControls', () => {
     const { result } = renderHook(() => useModelControls({ queryClient: new QueryClient(), requestGateway }))
 
     try {
-      await result.current.selectModel({ model: 'gpt-6.1-luna', provider: 'openai-codex', sessionId: 'runtime-b' })
+      await result.current.selectModel({ model: 'gpt-6.1-luna', provider: 'vendorac', sessionId: 'runtime-b' })
     } finally {
       tile.delegate = null
     }
@@ -840,7 +840,7 @@ describe('useModelControls', () => {
   })
 
   it("leaves a tile's slice alone when the pick re-selects the model it already runs", async () => {
-    const running = { model: 'gpt-6.1-luna', provider: 'openai-codex', reasoningEffortWire: '' }
+    const running = { model: 'gpt-6.1-luna', provider: 'vendorac', reasoningEffortWire: '' }
     $activeSessionId.set('runtime-a')
     SessionStates.$sessionStates.set({ 'runtime-b': running } as never)
     const published = sliceBackedTileDelegate()
@@ -860,7 +860,7 @@ describe('useModelControls', () => {
   })
 
   it("leaves a tile's slice alone when a failed pick rolls back onto what session.info already restored", async () => {
-    const running = { model: 'gpt-6.1-sol', provider: 'openai-codex', reasoningEffortWire: 'max' }
+    const running = { model: 'gpt-6.1-sol', provider: 'vendorac', reasoningEffortWire: 'max' }
     $activeSessionId.set('runtime-a')
     SessionStates.$sessionStates.set({ 'runtime-b': running } as never)
     const published = sliceBackedTileDelegate()
@@ -875,7 +875,7 @@ describe('useModelControls', () => {
 
     try {
       await expect(
-        result.current.selectModel({ model: 'gpt-6.1-luna', provider: 'openai-codex', sessionId: 'runtime-b' })
+        result.current.selectModel({ model: 'gpt-6.1-luna', provider: 'vendorac', sessionId: 'runtime-b' })
       ).resolves.toBe(false)
     } finally {
       tile.delegate = null
@@ -1040,7 +1040,7 @@ describe('useModelControls', () => {
 
     try {
       await expect(
-        result.current.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'opencode-go' })
+        result.current.selectModel({ model: 'muse-spark-1.2-contributor', provider: 'vendorv-go' })
       ).resolves.toBe(false)
 
       // The confirmed retry repaints optimistically, then fails: the rollback
@@ -1050,7 +1050,7 @@ describe('useModelControls', () => {
         confirm_expensive_model: true,
         key: 'model',
         session_id: runtimeId,
-        value: 'muse-spark-1.2-contributor --provider opencode-go'
+        value: 'muse-spark-1.2-contributor --provider vendorv-go'
       })
       await waitFor(() =>
         expect({
@@ -1187,7 +1187,7 @@ describe('useModelControls', () => {
       })
     )
 
-    await expect(result.current.selectModel({ model: 'bogus', provider: 'xai', sessionId: 'runtime-b' })).resolves.toBe(
+    await expect(result.current.selectModel({ model: 'bogus', provider: 'vendorf', sessionId: 'runtime-b' })).resolves.toBe(
       false
     )
 
@@ -1307,45 +1307,45 @@ describe('useModelControls', () => {
   })
 
   // ── Stale native pick superseded by a custom default (#81922) ─────────────
-  // `nvidia` -> `custom:nvidia` in config.yaml: the bare slug is the
+  // `vendorq` -> `custom:vendorq` in config.yaml: the bare slug is the
   // pre-migration spelling of the SAME endpoint (#87035 aliases the two for one
   // catalog row), but shipping it builds the NATIVE provider and silently drops
   // the custom entry's `extra_body` (e.g. `thinking: {type: adaptive}`). The
   // bare slug must yield to the configured default.
   it('reseeds a sticky manual pick the profile default migrated to its custom-provider form (#81922)', async () => {
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'z-ai/glm-5.2', provider: 'custom:nvidia' })
-    setCurrentModel('z-ai/glm-5.2')
-    setCurrentProvider('nvidia')
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'z-ai/vendoraj-5.2', provider: 'custom:vendorq' })
+    setCurrentModel('z-ai/vendoraj-5.2')
+    setCurrentProvider('vendorq')
     setCurrentModelSource('manual')
 
     const { result } = renderHook(() => useModelControls({ queryClient: new QueryClient(), requestGateway: vi.fn() }))
 
     await act(() => result.current.refreshCurrentModel())
 
-    expect($currentProvider.get()).toBe('custom:nvidia')
-    expect($currentModel.get()).toBe('z-ai/glm-5.2')
+    expect($currentProvider.get()).toBe('custom:vendorq')
+    expect($currentModel.get()).toBe('z-ai/vendoraj-5.2')
     // 'default' means the next session.create omits the override entirely, so
     // the gateway resolves config.yaml's custom entry (with its extra_body).
     expect(getCurrentModelSource()).toBe('default')
   })
 
   it('keeps a manual pick of a different provider while the default is a custom entry', async () => {
-    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'z-ai/glm-5.2', provider: 'custom:nvidia' })
-    setCurrentModel('claude-sonnet-4-6')
-    setCurrentProvider('anthropic')
+    vi.mocked(getGlobalModelInfo).mockResolvedValue({ model: 'z-ai/vendoraj-5.2', provider: 'custom:vendorq' })
+    setCurrentModel('vendorb-sonnet-4-6')
+    setCurrentProvider('vendora')
     setCurrentModelSource('manual')
 
     const { result } = renderHook(() => useModelControls({ queryClient: new QueryClient(), requestGateway: vi.fn() }))
 
     await act(() => result.current.refreshCurrentModel())
 
-    expect($currentModel.get()).toBe('claude-sonnet-4-6')
-    expect($currentProvider.get()).toBe('anthropic')
+    expect($currentModel.get()).toBe('vendorb-sonnet-4-6')
+    expect($currentProvider.get()).toBe('vendora')
     expect(getCurrentModelSource()).toBe('manual')
   })
 
   it('keeps a manual custom:* pick without consulting the profile default', async () => {
-    setCurrentModel('deepseek-v4-flash')
+    setCurrentModel('vendorad-v4-flash')
     setCurrentProvider('custom:relay')
     setCurrentModelSource('manual')
     // getGlobalModelInfo is a shared module mock; count only this test's calls.
@@ -1355,7 +1355,7 @@ describe('useModelControls', () => {
 
     await act(() => result.current.refreshCurrentModel())
 
-    expect($currentModel.get()).toBe('deepseek-v4-flash')
+    expect($currentModel.get()).toBe('vendorad-v4-flash')
     expect($currentProvider.get()).toBe('custom:relay')
     expect(getCurrentModelSource()).toBe('manual')
     // A provider-class pick can never be shadowed by a custom:<key> default, so

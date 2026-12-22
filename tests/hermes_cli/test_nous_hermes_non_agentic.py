@@ -2,8 +2,8 @@
 
 Prior to this check, the warning fired on any model whose name contained
 ``"hermes"`` anywhere (case-insensitive). That false-positived on unrelated
-local Modelfiles such as ``hermes-brain:qwen3-14b-ctx16k`` — a tool-capable
-Qwen3 wrapper that happens to live under the "hermes" tag namespace.
+local Modelfiles such as ``hermes-brain:vendorag3-14b-ctx16k`` — a tool-capable
+Vendorag3 wrapper that happens to live under the "hermes" tag namespace.
 
 ``is_nous_hermes_non_agentic`` should only match the actual Nous Research
 Hermes-3 / Hermes-4 chat family.
@@ -30,8 +30,8 @@ from hermes_cli.model_switch import (
         "hermes-4",
         "hermes-4-405b",
         "hermes_4_70b",
-        "openrouter/hermes3:70b",
-        "openrouter/nousresearch/hermes-4-405b",
+        "vendorc/hermes3:70b",
+        "vendorc/nousresearch/hermes-4-405b",
         "NousResearch/Hermes3",
         "hermes-3.1",
     ],

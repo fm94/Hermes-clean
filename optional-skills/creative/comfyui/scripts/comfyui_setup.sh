@@ -14,12 +14,12 @@
 # Usage:
 #   bash scripts/comfyui_setup.sh
 #       (auto-detects GPU; uses recommendation from hardware_check.py)
-#   bash scripts/comfyui_setup.sh --nvidia
+#   bash scripts/comfyui_setup.sh --vendorq
 #   bash scripts/comfyui_setup.sh --m-series --port=8190
 #   bash scripts/comfyui_setup.sh --amd --workspace=/data/comfy
 #
 # Flags:
-#   --nvidia | --amd | --m-series | --cpu     GPU selection (skips hw check)
+#   --vendorq | --amd | --m-series | --cpu     GPU selection (skips hw check)
 #   --port=N                                  HTTP port (default 8188)
 #   --workspace=PATH                          ComfyUI install location
 #   --skip-launch                             Install only, don't start server
@@ -60,7 +60,7 @@ for arg in "$@"; do
         continue
     fi
     case "$arg" in
-        --nvidia|--amd|--m-series|--cpu)
+        --vendorq|--amd|--m-series|--cpu)
             GPU_FLAG="$arg"
             ;;
         --port=*)
@@ -101,8 +101,8 @@ log "Logging to $LOG_FILE"
 # --- Step 0: Hardware check (skipped if user gave an explicit GPU flag) ---
 if [ -z "$GPU_FLAG" ]; then
     if [ ! -f "$HARDWARE_CHECK" ]; then
-        log "hardware_check.py not found — defaulting to --nvidia"
-        GPU_FLAG="--nvidia"
+        log "hardware_check.py not found — defaulting to --vendorq"
+        GPU_FLAG="--vendorq"
     else
         log "Running hardware check…"
         set +e
@@ -125,7 +125,7 @@ if [ -z "$GPU_FLAG" ]; then
             log "Recommended: Comfy Cloud — https://platform.comfy.org"
             log ""
             log "To override and force a local install, re-run with --force-cloud-override"
-            log "or pass an explicit GPU flag (--nvidia|--amd|--m-series|--cpu)."
+            log "or pass an explicit GPU flag (--vendorq|--amd|--m-series|--cpu)."
             exit 2
         fi
 
@@ -136,9 +136,9 @@ if [ -z "$GPU_FLAG" ]; then
         fi
 
         if [ -z "$FLAG" ]; then
-            log "hardware_check could not pick a comfy-cli flag. Defaulting to --nvidia."
+            log "hardware_check could not pick a comfy-cli flag. Defaulting to --vendorq."
             log "(For Intel Arc or unsupported hardware, use the manual install path.)"
-            GPU_FLAG="--nvidia"
+            GPU_FLAG="--vendorq"
         else
             GPU_FLAG="$FLAG"
         fi

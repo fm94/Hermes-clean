@@ -1,15 +1,15 @@
 """Tests for transport auto-detection in agent.auxiliary_client.
 
 Auxiliary clients must pick the correct wire protocol (OpenAI
-chat.completions vs native Anthropic Messages) based on the endpoint,
+chat.completions vs native Vendora Messages) based on the endpoint,
 regardless of which resolve_provider_client branch built them.
 
-Regression target (April 2026): Kimi Coding Plan's ``api.kimi.com/coding``
-endpoint only speaks Anthropic Messages — sending ``kimi-for-coding`` over
+Regression target (April 2026): Vendoraf Coding Plan's ``api.vendoraf.com/coding``
+endpoint only speaks Vendora Messages — sending ``vendoraf-for-coding`` over
 chat.completions returns 404 "resource_not_found_error".  The named
-``kimi-coding`` provider branch in resolve_provider_client used to build a
+``vendoraf-coding`` provider branch in resolve_provider_client used to build a
 plain OpenAI client, so title generation / vision / compression /
-web_extract all failed on Kimi Coding Plan users.
+web_extract all failed on Vendoraf Coding Plan users.
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ import pytest
 def _clean_env(monkeypatch):
     for key in (
         "OPENAI_API_KEY", "OPENAI_BASE_URL",
-        "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
-        "KIMI_API_KEY", "KIMI_CODING_API_KEY", "KIMI_BASE_URL",
+        "VENDORA_API_KEY", "VENDORA_TOKEN",
+        "VENDORAF_API_KEY", "VENDORAF_CODING_API_KEY", "VENDORAF_BASE_URL",
     ):
         monkeypatch.delenv(key, raising=False)
 
@@ -33,30 +33,30 @@ def _clean_env(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("url,expected,label", [
-    ("https://api.kimi.com/coding/v1", True, "Kimi Coding Plan /v1"),
-    ("https://api.kimi.com/coding", True, "Kimi Coding Plan no /v1"),
-    ("https://api.moonshot.ai/v1", False, "Moonshot legacy"),
-    ("https://api.minimax.io/anthropic", True, "MiniMax /anthropic"),
-    ("https://litellm.example.com/v1/anthropic", True, "/anthropic suffix"),
-    ("https://litellm.example.com/anthropic/v1", True, "/anthropic/v1 base"),
-    ("https://litellm.example.com/anthropic/v1/models", False, "/anthropic/v1 subpath"),
-    ("https://api.anthropic.com", True, "native Anthropic"),
-    ("https://api.anthropic.com/v1", True, "native Anthropic /v1"),
-    ("https://openrouter.ai/api/v1", False, "OpenRouter"),
+    ("https://api.vendoraf.com/coding/v1", True, "Vendoraf Coding Plan /v1"),
+    ("https://api.vendoraf.com/coding", True, "Vendoraf Coding Plan no /v1"),
+    ("https://api.vendorae.ai/v1", False, "Vendorae legacy"),
+    ("https://api.vendorak.io/vendora", True, "Vendorak /vendora"),
+    ("https://litellm.example.com/v1/vendora", True, "/vendora suffix"),
+    ("https://litellm.example.com/vendora/v1", True, "/vendora/v1 base"),
+    ("https://litellm.example.com/vendora/v1/models", False, "/vendora/v1 subpath"),
+    ("https://api.vendora.com", True, "native Vendora"),
+    ("https://api.vendora.com/v1", True, "native Vendora /v1"),
+    ("https://vendorc.ai/api/v1", False, "Vendorc"),
     ("https://api.openai.com/v1", False, "OpenAI"),
     ("https://inference-api.nousresearch.com/v1", False, "Nous"),
     ("", False, "empty"),
     (None, False, "None"),
 ])
-def test_endpoint_speaks_anthropic_messages(url, expected, label):
-    from agent.auxiliary_client import _endpoint_speaks_anthropic_messages
-    assert _endpoint_speaks_anthropic_messages(url) is expected, (
+def test_endpoint_speaks_vendora_messages(url, expected, label):
+    from agent.auxiliary_client import _endpoint_speaks_vendora_messages
+    assert _endpoint_speaks_vendora_messages(url) is expected, (
         f"{label}: {url!r} should be {expected}"
     )
 
 
 # ---------------------------------------------------------------------------
-# _maybe_wrap_anthropic decision table
+# _maybe_wrap_vendora decision table
 # ---------------------------------------------------------------------------
 
 
@@ -76,31 +76,31 @@ def test_endpoint_speaks_anthropic_messages(url, expected, label):
 
 
 # ---------------------------------------------------------------------------
-# Integration: resolve_provider_client for named kimi-coding provider
+# Integration: resolve_provider_client for named vendoraf-coding provider
 # ---------------------------------------------------------------------------
 
-def test_resolve_provider_client_kimi_coding_wraps_anthropic(monkeypatch, tmp_path):
-    """End-to-end: resolve_provider_client('kimi-coding', 'kimi-for-coding')
-    must return AnthropicAuxiliaryClient because /coding speaks Anthropic.
+def test_resolve_provider_client_vendoraf_coding_wraps_vendora(monkeypatch, tmp_path):
+    """End-to-end: resolve_provider_client('vendoraf-coding', 'vendoraf-for-coding')
+    must return VendoraAuxiliaryClient because /coding speaks Vendora.
 
     This is the primary regression guard: the bug that caused title
-    generation 404s on every Kimi Coding Plan user after the "main model
+    generation 404s on every Vendoraf Coding Plan user after the "main model
     for every user" aux design shipped.
     """
     from agent.auxiliary_client import (
         resolve_provider_client,
-        AnthropicAuxiliaryClient,
+        VendoraAuxiliaryClient,
     )
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    # sk-kimi- prefix triggers /coding endpoint auto-detection
-    monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-faketesttoken123")
+    # sk-vendoraf- prefix triggers /coding endpoint auto-detection
+    monkeypatch.setenv("VENDORAF_API_KEY", "sk-vendoraf-faketesttoken123")
 
-    client, _model = resolve_provider_client("kimi-coding", "kimi-for-coding")
+    client, _model = resolve_provider_client("vendoraf-coding", "vendoraf-for-coding")
     assert client is not None, "Should resolve a client"
-    assert isinstance(client, AnthropicAuxiliaryClient), (
-        "Kimi Coding Plan endpoint (api.kimi.com/coding) speaks Anthropic "
-        "Messages — aux client MUST be AnthropicAuxiliaryClient, got "
+    assert isinstance(client, VendoraAuxiliaryClient), (
+        "Vendoraf Coding Plan endpoint (api.vendoraf.com/coding) speaks Vendora "
+        "Messages — aux client MUST be VendoraAuxiliaryClient, got "
         f"{type(client).__name__}"
     )
-    assert "kimi.com/coding" in str(client.base_url)
+    assert "vendoraf.com/coding" in str(client.base_url)

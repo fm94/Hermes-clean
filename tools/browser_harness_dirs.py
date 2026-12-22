@@ -82,7 +82,7 @@ def harness_pid_file(env: dict, suffix: str = ".pid") -> Path:
 
 def harness_owner(env: dict) -> str:
     """browser_harness._ipc.owner() for the child, not the gateway's process environment."""
-    return env.get("BH_OWNER") or env.get("CLAUDE_CODE_SESSION_ID") or env.get("CODEX_THREAD_ID") or "default"
+    return env.get("BH_OWNER") or env.get("VENDORB_CODE_SESSION_ID") or env.get("CODEX_THREAD_ID") or "default"
 
 
 def harness_current_target(env: dict, timeout: float = 2.0) -> Optional[str]:

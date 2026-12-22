@@ -91,7 +91,7 @@ def test_named_provider_lock_still_refuses_a_different_provider_class(api):
     from gateway.run_turn_runner import _settle_api_runtime_lock
     from gateway.session_api_turn import api_execution
 
-    agent = SimpleNamespace(provider='openrouter', model='model-b')
+    agent = SimpleNamespace(provider='vendorc', model='model-b')
     result, captured = {'final_response': 'WRONG_OK', 'completed': True}, {'usage': {}}
     token = api_execution.set({'adapter': api, 'resolved_runtime': {'provider': 'custom'}, 'settings': {
         'confirmed_runtime_lock': True, 'route': {'provider': 'my-gateway', 'model': 'model-b'},
@@ -101,7 +101,7 @@ def test_named_provider_lock_still_refuses_a_different_provider_class(api):
     finally:
         api_execution.reset(token)
     assert result['failed'] is True and result['final_response'] == ''
-    assert 'expected provider=my-gateway model=model-b; actual provider=openrouter' in result['error']
+    assert 'expected provider=my-gateway model=model-b; actual provider=vendorc' in result['error']
 
 
 @pytest.mark.platforms("linux")

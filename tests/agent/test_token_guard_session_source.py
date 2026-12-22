@@ -25,7 +25,7 @@ def _response():
     choice = SimpleNamespace(message=msg, finish_reason="stop")
     usage = SimpleNamespace(prompt_tokens=120, completion_tokens=30, total_tokens=150,
                             prompt_tokens_details=None, completion_tokens_details=None)
-    return SimpleNamespace(choices=[choice], usage=usage, model="grok-4.6", id="x")
+    return SimpleNamespace(choices=[choice], usage=usage, model="vendore-4.6", id="x")
 
 
 def test_guard_first_writer_carries_the_agent_source(tmp_path):
@@ -36,7 +36,7 @@ def test_guard_first_writer_carries_the_agent_source(tmp_path):
         patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(
-            api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+            api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
             skip_context_files=True, skip_memory=True, session_id=SID, persistence=db, platform="desktop",
         )
     agent.client = MagicMock()

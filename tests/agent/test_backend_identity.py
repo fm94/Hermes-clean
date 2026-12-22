@@ -24,34 +24,34 @@ def _id(provider="", model="", base_url=""):
 
 class TestSameDeployment:
     def test_incident_59561_72468_sibling_model_same_provider_is_different(self):
-        """aux glm-5.2 timing out says nothing about main macaron on the
+        """aux vendoraj-5.2 timing out says nothing about main macaron on the
         same custom endpoint — sibling models are independent deployments."""
-        failed = _id("custom", "zai-org/glm-5.2")
+        failed = _id("custom", "vendorbl-org/vendoraj-5.2")
         sibling = _id("custom", "mindai/macaron-v1-venti")
         assert not same_deployment(sibling, failed)
         assert not should_skip_candidate(sibling, failed, FailureScope.MODEL)
 
 
     def test_incident_62984_same_model_different_explicit_url_is_a_pool(self):
-        """Several LM Studio endpoints serving one model = a pool, not dups."""
-        a = _id("custom", "qwen-3", "http://box1:1234/v1")
-        b = _id("custom", "qwen-3", "http://box2:1234/v1")
+        """Several Vendory endpoints serving one model = a pool, not dups."""
+        a = _id("custom", "vendorag-3", "http://box1:1234/v1")
+        b = _id("custom", "vendorag-3", "http://box2:1234/v1")
         assert not same_deployment(a, b)
         assert not should_skip_candidate(a, b, FailureScope.MODEL)
 
 
     def test_incident_22548_shim_aliases_same_url_same_model_are_same(self):
         """Two custom_providers aliases at one shim URL with one model."""
-        a = _id("claude-cli", "claude-opus-4.7", "http://127.0.0.1:7891/v1")
-        b = _id("claude-cli-alt", "claude-opus-4.7", "http://127.0.0.1:7891/v1")
+        a = _id("vendorb-cli", "vendorb-opus-4.7", "http://127.0.0.1:7891/v1")
+        b = _id("vendorb-cli-alt", "vendorb-opus-4.7", "http://127.0.0.1:7891/v1")
         assert same_deployment(a, b)
 
     def test_incident_70893_first_class_pair_same_host_is_not_same(self):
-        """xai-oauth vs xai share api.x.ai but are distinct backends."""
-        fake_registry = {"xai": object(), "xai-oauth": object()}
+        """vendorf-oauth vs vendorf share api.x.ai but are distinct backends."""
+        fake_registry = {"vendorf": object(), "vendorf-oauth": object()}
         with patch("hermes_cli.auth.PROVIDER_REGISTRY", fake_registry):
-            a = _id("xai-oauth", "grok-4.5", "https://api.x.ai/v1")
-            b = _id("xai", "grok-4.5", "https://api.x.ai/v1")
+            a = _id("vendorf-oauth", "vendore-4.5", "https://api.x.ai/v1")
+            b = _id("vendorf", "vendore-4.5", "https://api.x.ai/v1")
             assert not same_deployment(a, b)
             assert not should_skip_candidate(a, b, FailureScope.MODEL)
 
@@ -60,16 +60,16 @@ class TestSameCredentialSurface:
     def test_same_provider_label_shares_credential(self):
         """Auth/payment failure on a provider kills every model on it —
         including the main model (the #59561/#72468 carve-out)."""
-        failed = _id("custom", "zai-org/glm-5.2")
+        failed = _id("custom", "vendorbl-org/vendoraj-5.2")
         sibling = _id("custom", "mindai/macaron-v1-venti")
         assert same_credential_surface(sibling, failed)
         assert should_skip_candidate(sibling, failed, FailureScope.CREDENTIAL)
 
     def test_incident_70893_distinct_first_class_providers_differ(self):
-        fake_registry = {"xai": object(), "xai-oauth": object()}
+        fake_registry = {"vendorf": object(), "vendorf-oauth": object()}
         with patch("hermes_cli.auth.PROVIDER_REGISTRY", fake_registry):
-            a = _id("xai", "grok-4.5", "https://api.x.ai/v1")
-            b = _id("xai-oauth", "grok-4.5", "https://api.x.ai/v1")
+            a = _id("vendorf", "vendore-4.5", "https://api.x.ai/v1")
+            b = _id("vendorf-oauth", "vendore-4.5", "https://api.x.ai/v1")
             assert not same_credential_surface(a, b)
             assert not should_skip_candidate(a, b, FailureScope.CREDENTIAL)
 
@@ -109,8 +109,8 @@ class TestSameEndpoint:
         )
 
     def test_unknown_url_falls_back_to_provider_default(self):
-        assert same_endpoint(_id("openrouter", "m1"), _id("openrouter", "m2"))
-        assert not same_endpoint(_id("openrouter", "m"), _id("nous", "m"))
+        assert same_endpoint(_id("vendorc", "m1"), _id("vendorc", "m2"))
+        assert not same_endpoint(_id("vendorc", "m"), _id("nous", "m"))
 
 
 class TestUnknownAxesNeverStrand:
@@ -118,7 +118,7 @@ class TestUnknownAxesNeverStrand:
     unprovable axis must never manufacture a skip."""
 
     def test_empty_candidate_never_skipped(self):
-        failed = _id("custom", "glm", "http://h/v1")
+        failed = _id("custom", "vendoraj", "http://h/v1")
         for scope in FailureScope:
             assert not should_skip_candidate(_id(), failed, scope), scope
 

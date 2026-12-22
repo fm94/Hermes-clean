@@ -53,9 +53,9 @@ test('runBillingRecovery routes Nous to in-app Settings, never an external link'
 })
 
 test('runBillingRecovery deep-links a third-party provider to its billing page', () => {
-  const block = makeBlock({ billing_url: 'https://openrouter.ai/settings/credits', provider: 'openrouter' })
+  const block = makeBlock({ billing_url: 'https://vendorc.ai/settings/credits', provider: 'vendorc' })
   runBillingRecovery(block)
-  expect(openExternalLink).toHaveBeenCalledWith('https://openrouter.ai/settings/credits')
+  expect(openExternalLink).toHaveBeenCalledWith('https://vendorc.ai/settings/credits')
   expect($billingSettingsRequest.get()).toBe(0)
 })
 

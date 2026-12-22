@@ -16,26 +16,26 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   recommended: '推奨',
   connected: '接続済み',
   featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル — Hermes を実行するための推奨方法',
-  fireworksPitch: '直接モデル API — Fireworks がホストする最先端モデル',
+  vendorkPitch: '直接モデル API — Vendork がホストする最先端モデル',
   localModelsTitle: 'モデルをローカルで実行',
   localModelsPitch: 'アカウント不要——モデルをダウンロードしてこのマシンで実行',
-  openRouterPitch: '1 つのキーで数百のモデル — 堅実なデフォルト',
+  vendorcPitch: '1 つのキーで数百のモデル — 堅実なデフォルト',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'モデル API に直接接続',
-      description: 'Fireworks AI がホストするモデルに直接アクセスします。'
+      description: 'Vendork AI がホストするモデルに直接アクセスします。'
     },
-    openrouter: {
+    vendorc: {
       short: '1 つのキーで多くのモデル',
       description: '1 つのキーで数百のモデルをホスト。新規インストールのデフォルトとして最適。'
     },
     openai: { short: 'GPT クラスのモデル', description: 'OpenAI モデルへの直接アクセス。' },
-    gemini: { short: 'Gemini モデル', description: 'Google Gemini モデルへの直接アクセス。' },
-    xai: { short: 'Grok モデル', description: 'xAI Grok モデルへの直接アクセス。' },
+    vendord: { short: 'Vendord モデル', description: 'Google Vendord モデルへの直接アクセス。' },
+    vendorf: { short: 'Vendore モデル', description: 'vendorf Vendore モデルへの直接アクセス。' },
     local: {
       short: 'セルフホスト',
       description:
-        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Hermes を接続。'
+        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Vendorx など）に Hermes を接続。'
     }
   },
   backToSignIn: 'サインインに戻る',
@@ -67,8 +67,8 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   waitingAuthorize: '承認を待っています...',
   externalPending: provider =>
     `${provider} は独自の CLI からサインインします。ターミナルでこのコマンドを実行してから、戻って「サインインしました」を選択してください:`,
-  qwenOAuthDiscontinued:
-    'Qwen OAuth サインインは提供終了しました。ターミナルでこのコマンドを実行し、API キーを使う Qwen プロバイダーを選んでから、戻って「サインインしました」を選択してください:',
+  vendoragOAuthDiscontinued:
+    'Vendorag OAuth サインインは提供終了しました。ターミナルでこのコマンドを実行し、API キーを使う Vendorag プロバイダーを選んでから、戻って「サインインしました」を選択してください:',
   signedIn: 'サインインしました',
   deviceCodeOpened: provider => `${provider} をブラウザーで開きました。そこにこのコードを入力してください:`,
   reopenVerification: '確認ページを再度開く',

@@ -114,7 +114,7 @@ replacing libraries already loaded by a running process. There is no tiered
 pip fallback to silently reduce the installed feature set.
 
 :::tip[Skip provider hunting on Windows]
-On Windows, per-tool API key setup (Firecrawl, FAL, Browser Use, OpenAI TTS) is the highest-friction part of getting a useful agent. A [Nous Portal](./features/tool-gateway.mdx) subscription covers the model **and** all of those tools through one OAuth login. After the installer finishes, run `hermes setup --portal` to wire everything up.
+On Windows, per-tool API key setup (Vendoraa, FAL, Browser Use, OpenAI TTS) is the highest-friction part of getting a useful agent. A [Nous Portal](./features/tool-gateway.mdx) subscription covers the model **and** all of those tools through one OAuth login. After the installer finishes, run `hermes setup --portal` to wire everything up.
 :::
 
 ## Feature matrix
@@ -130,7 +130,7 @@ natively, but some optional SDKs are excluded from particular targets.
 | Cron scheduler | ✓ | ✓ |
 | Browser tool (Chromium via Node) | ✓ | ✓ |
 | MCP servers (stdio and HTTP) | ✓ | ✓ |
-| Local Ollama / LM Studio / llama-server | ✓ | ✓ (via WSL networking) |
+| Local Vendorx / Vendory / llama-server | ✓ | ✓ (via WSL networking) |
 | Web dashboard (sessions, jobs, metrics, config) | ✓ | ✓ |
 | Dashboard `/chat` embedded terminal pane | ConPTY through `pywinpty` | POSIX PTY |
 | Auto-start at login | ✓ (schtasks) | ✓ (systemd) |
@@ -154,7 +154,7 @@ A general gateway or voice feature claim does not override those markers.
 
 ## How Hermes runs shell commands on Windows
 
-Hermes's terminal tool runs commands through **Git Bash**, same strategy Claude Code uses. This sidesteps the POSIX-vs-Windows gap without rewriting every tool.
+Hermes's terminal tool runs commands through **Git Bash**, same strategy Vendorb Code uses. This sidesteps the POSIX-vs-Windows gap without rewriting every tool.
 
 `pm.shell()` owns Bash resolution. It first checks the Git package recorded in
 PM facts, then the provisioned `PATH`. If a PATH candidate belongs to a WindowsApps
@@ -354,7 +354,7 @@ hermes --version
 Hermes honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\hermes\.env` (your `HERMES_HOME`) is the normal path — same as Linux:
 
 ```
-OPENROUTER_API_KEY=sk-or-...
+VENDORC_API_KEY=sk-or-...
 TELEGRAM_BOT_TOKEN=...
 ```
 

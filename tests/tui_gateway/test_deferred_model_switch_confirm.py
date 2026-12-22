@@ -27,7 +27,7 @@ from tui_gateway import server
 # model id alone (no base_url / api_key / model_info), which is exactly what
 # the stash branch can see before resolution.
 GUARDED_MODEL = "muse-spark-1.2-contributor"
-UNGUARDED_MODEL = "anthropic/claude-sonnet-4.6"
+UNGUARDED_MODEL = "vendora/vendorb-sonnet-4.6"
 
 def _session(**extra):
     return {
@@ -124,10 +124,10 @@ class TestUnguardedPickStillDefers:
         assert pending["confirm_expensive_model"] is False
 
     def test_explicit_provider_is_still_recorded_for_display(self, running_session):
-        _config_set_model(f"{UNGUARDED_MODEL} --provider anthropic")
+        _config_set_model(f"{UNGUARDED_MODEL} --provider vendora")
 
         pending = running_session["pending_model_switch"]
-        assert pending["display_provider"] == "anthropic"
+        assert pending["display_provider"] == "vendora"
 
 class TestGuardFailureIsNotFatal:
     def test_a_raising_guard_falls_back_to_deferring(self, running_session, monkeypatch):
@@ -156,7 +156,7 @@ def threshold():
 
     return _context_cache_threshold()
 
-def _live_agent(session, tokens, model="deepseek/deepseek-v4.1-flash"):
+def _live_agent(session, tokens, model="vendorad/vendorad-v4.1-flash"):
     session["agent"] = types.SimpleNamespace(
         model=model, context_compressor=types.SimpleNamespace(last_prompt_tokens=tokens))
 
@@ -248,7 +248,7 @@ class TestDroppedQueuedPickIsNotATurnError:
         session = _session(pending_model_switch={
             "raw": UNGUARDED_MODEL, "confirm_expensive_model": False,
             "display_model": UNGUARDED_MODEL, "display_provider": ""})
-        session["agent"] = types.SimpleNamespace(model="deepseek/deepseek-v4.1-flash")
+        session["agent"] = types.SimpleNamespace(model="vendorad/vendorad-v4.1-flash")
         monkeypatch.setattr(server, "_apply_model_switch", apply)
         emitted = []
         monkeypatch.setattr(server, "_emit", lambda *a, **_kw: emitted.append(a))

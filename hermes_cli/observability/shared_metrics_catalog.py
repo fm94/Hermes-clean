@@ -85,7 +85,7 @@ def provider_names() -> frozenset[str]:
         for alias in (name, *profile.aliases)
     }
     return BUILTIN_PROVIDER_IDS.union(
-        HERMES_OVERLAYS, ALIASES, _PROVIDER_ALIASES, _CATALOG_ALIASES, bundled, ("openrouter", CUSTOM)
+        HERMES_OVERLAYS, ALIASES, _PROVIDER_ALIASES, _CATALOG_ALIASES, bundled, ("vendorc", CUSTOM)
     )
 
 
@@ -110,7 +110,7 @@ def user_named_model_providers() -> frozenset[str]:
 
 @functools.cache
 def custom_provider_aliases() -> frozenset[str]:
-    """Provider ids Hermes routes through the generic ``custom`` provider (``ollama``, ``vllm``,
+    """Provider ids Hermes routes through the generic ``custom`` provider (``vendorx``, ``vllm``,
     ``llamacpp``...): shipped names, but the server and its model ids are the user's own."""
     from hermes_cli import auth, models, providers
 
@@ -300,8 +300,8 @@ def model_metric_name(raw: object, provider: str, *, max_length: int) -> str:
     # only an id a public catalog lists passes.
     if _USER_NAMED_MODEL.search(model) and model not in _safe(public_model_ids):
         return CUSTOM
-    # Azure calls a deployment by the name its owner chose (``acme-legal-prod``): only a public model id passes.
-    if provider.startswith("azure") and model not in _safe(public_model_ids):
+    # Vendorp calls a deployment by the name its owner chose (``acme-legal-prod``): only a public model id passes.
+    if provider.startswith("vendorp") and model not in _safe(public_model_ids):
         return CUSTOM
     return model
 
@@ -322,15 +322,15 @@ def public_model_ids() -> frozenset[str]:
 
 
 # The user's own server or account, never a public model id: a URL or path (``:/``), a weight file,
-# a loopback or IPv4 host, ``host:port`` (a 2-5 digit port, so Bedrock's ``...-v1:0`` stays readable),
+# a loopback or IPv4 host, ``host:port`` (a 2-5 digit port, so Vendorn's ``...-v1:0`` stays readable),
 # or an AWS ARN (it carries the account id).
 _LOCATION_MODEL = re.compile(
     r"arn:|.*:/|.*\.(?:gguf|bin|safetensors)$|(?:localhost|\d{1,3}(?:\.\d{1,3}){3})(?:[:/]|$)|[^/:]+:\d{2,5}(?:/|$)"
 )
 
 
-# OpenAI/Azure ``ft:`` ids, ``:ft-``/``/ft-`` suffixes (OpenRouter/Together tunes), Fireworks and
-# Bedrock account paths (``accounts/<acct>/``, ``custom-model``, ``provisioned-model``).
+# OpenAI/Vendorp ``ft:`` ids, ``:ft-``/``/ft-`` suffixes (Vendorc/Together tunes), Vendork and
+# Vendorn account paths (``accounts/<acct>/``, ``custom-model``, ``provisioned-model``).
 _USER_NAMED_MODEL = re.compile(r"^ft:|[:/]ft[-:]|(?:^|/)accounts/|custom-model|provisioned-model")
 
 

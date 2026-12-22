@@ -25,7 +25,7 @@ _setup = _backtest_setup  # the autouse fixture: pricing, inert timers, a scratc
 _MANAGED = "http://127.0.0.1:18434/v1"
 _OWN = "http://127.0.0.1:11434/v1"
 _T0 = 1_000_000.0
-_REQUEST = {"model": "qwen4-35b-a3b", "messages": [{"role": "user", "content": "hi"}]}
+_REQUEST = {"model": "vendorag4-35b-a3b", "messages": [{"role": "user", "content": "hi"}]}
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def now(monkeypatch):
 
 
 def _local(base_url=_MANAGED, **over):
-    return _chat(provider="custom", base_url=base_url, model="qwen4-35b-a3b", api_mode="chat_completions",
+    return _chat(provider="custom", base_url=base_url, model="vendorag4-35b-a3b", api_mode="chat_completions",
                  _prompt_cache_clock_restored=True, **over)
 
 
@@ -90,7 +90,7 @@ def test_a_reply_with_no_cached_tokens_leaves_other_routes_as_they_were(now):
     own = _local(_OWN)
     assert _reply(own, now, sent=_T0, finished=_T0 + 120, cached=0) is None
     assert clock.cache_window(own) is None
-    hosted = _chat(provider="openrouter", base_url="https://openrouter.ai/api/v1", model="openai/gpt-5.6",
+    hosted = _chat(provider="vendorc", base_url="https://vendorc.ai/api/v1", model="openai/gpt-5.6",
                    api_mode="chat_completions", _prompt_cache_clock_restored=True)
     _reply(hosted, now, sent=_T0, finished=_T0, cached=69_000)
     before = clock.cache_window(hosted)
@@ -117,7 +117,7 @@ def test_a_request_out_on_the_managed_server_counts_the_unload_from_its_send(now
 def test_a_request_out_moves_no_other_routes_indicator(now):
     own = _local(_OWN)
     _reply(own, now, sent=_T0, finished=_T0, cached=69_000)
-    hosted = _chat(_prompt_cache_clock_restored=True)  # Anthropic, 1h markers
+    hosted = _chat(_prompt_cache_clock_restored=True)  # Vendora, 1h markers
     now[0] = _T0
     hosted._prompt_cache_attempt = {"sent_at": _T0, "marker_ttl": "1h"}
     clock.record_cache_response(hosted, CanonicalUsage(input_tokens=3, cache_read_tokens=50_000), model=hosted.model,
@@ -135,7 +135,7 @@ def test_a_hosted_route_never_asks_the_local_runtime(now, monkeypatch):
     A hosted route never asks, whatever the answer would be."""
     asked = []
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: asked.append(base_url) or True)
-    hosted = _chat(provider="openrouter", base_url="https://openrouter.ai/api/v1", model="openai/gpt-5.6",
+    hosted = _chat(provider="vendorc", base_url="https://vendorc.ai/api/v1", model="openai/gpt-5.6",
                    api_mode="chat_completions", _prompt_cache_clock_restored=True)
     _reply(hosted, now, sent=_T0, finished=_T0, cached=69_000)
     before = clock.cache_window(hosted)
@@ -148,7 +148,7 @@ def test_a_hosted_route_never_asks_the_local_runtime(now, monkeypatch):
 
 def test_a_provider_that_declares_its_cache_spec_is_on_that_clock_at_the_managed_address(now, monkeypatch):
     """A declared spec governs the route wherever its URL points: a reply that read nothing opens no window."""
-    monkeypatch.setattr(clock, "declared_cache_spec", lambda provider, base_url="": "anthropic_spec")
+    monkeypatch.setattr(clock, "declared_cache_spec", lambda provider, base_url="": "vendora_spec")
     declared = _local()
     assert _reply(declared, now, sent=_T0, finished=_T0 + 60, cached=0) is None
     assert clock.cache_window(declared) is None

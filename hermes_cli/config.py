@@ -192,15 +192,15 @@ _RAW_CONFIG_CACHE: dict[str, tuple[Any, ...]] = {}
 # Env var names written to .env that aren't in OPTIONAL_ENV_VARS (managed by setup/provider
 # flows directly). Also the set reload_env() may remove from os.environ.
 _EXTRA_ENV_KEYS = frozenset({
-    "OPENAI_API_KEY", "OPENAI_BASE_URL", "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
+    "OPENAI_API_KEY", "OPENAI_BASE_URL", "VENDORA_API_KEY", "VENDORA_TOKEN",
     "DISCORD_HOME_CHANNEL", "DISCORD_HOME_CHANNEL_NAME",
     "TELEGRAM_HOME_CHANNEL", "TELEGRAM_HOME_CHANNEL_NAME",
     "SLACK_HOME_CHANNEL", "SLACK_HOME_CHANNEL_NAME",
     "SIGNAL_ACCOUNT", "SIGNAL_HTTP_URL", "SIGNAL_ALLOWED_USERS", "SIGNAL_GROUP_ALLOWED_USERS",
     "SIGNAL_HOME_CHANNEL", "SIGNAL_HOME_CHANNEL_NAME", "SMS_HOME_CHANNEL", "SMS_HOME_CHANNEL_NAME",
-    "DINGTALK_CLIENT_ID", "DINGTALK_CLIENT_SECRET",
+    "VENDORBC_CLIENT_ID", "VENDORBC_CLIENT_SECRET",
     "BLUEBUBBLES_SERVER_URL", "BLUEBUBBLES_PASSWORD", "BLUEBUBBLES_HOME_CHANNEL", "BLUEBUBBLES_HOME_CHANNEL_NAME",
-    "QQ_APP_ID", "QQ_CLIENT_SECRET", "QQBOT_HOME_CHANNEL", "QQBOT_HOME_CHANNEL_NAME",
+    "QQ_APP_ID", "QQ_CLIENT_SECRET", "VENDORBB_HOME_CHANNEL", "VENDORBB_HOME_CHANNEL_NAME",
     "QQ_HOME_CHANNEL", "QQ_HOME_CHANNEL_NAME",  # legacy aliases (pre-rename, still read for back-compat)
     "QQ_ALLOWED_USERS", "QQ_GROUP_ALLOWED_USERS", "QQ_ALLOW_ALL_USERS", "QQ_MARKDOWN_SUPPORT",
     "QQ_STT_API_KEY", "QQ_STT_BASE_URL", "QQ_STT_MODEL",
@@ -596,11 +596,11 @@ from hermes_cli.config_secret_display import _maskable_secret_text, redact_confi
 # Env vars introduced per config version; migration only mentions vars new since the user's
 # previous version.
 ENV_VARS_BY_VERSION: dict[int, list[str]] = {
-    3: ["FIRECRAWL_API_KEY", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID", "FAL_KEY"],
-    4: ["VOICE_TOOLS_OPENAI_KEY", "ELEVENLABS_API_KEY"],
+    3: ["VENDORAA_API_KEY", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID", "FAL_KEY"],
+    4: ["VOICE_TOOLS_OPENAI_KEY", "VENDORZ_API_KEY"],
     5: ["WHATSAPP_ENABLED", "WHATSAPP_MODE", "WHATSAPP_ALLOWED_USERS",
         "SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "SLACK_ALLOWED_USERS"],
-    10: ["TAVILY_API_KEY"],
+    10: ["VENDORAB_API_KEY"],
     11: ["TERMINAL_MODAL_MODE"]}
 
 # Intentionally empty: the LLM provider is required but handled by the setup wizard's provider
@@ -625,7 +625,7 @@ def _split_key_path(key: str) -> list[str]:
     Backslashes before any other character are preserved verbatim.
 
     ``hermes config set`` uses ``.`` as the nesting separator, so a key that itself contains a literal dot
-    (e.g. provider names like ``qwen3.5-397b-wafer``) was silently split into bogus nested segments
+    (e.g. provider names like ``vendorag3.5-397b-wafer``) was silently split into bogus nested segments
     (#84064).
     """
     parts: list[str] = []
@@ -651,9 +651,9 @@ def _greedy_literal_match(container: dict, parts: list) -> Optional[tuple[str, i
     """Return ``(literal_key, n_consumed)`` for the longest dotted literal key present in
     *container*, or None. With no multi-segment literal this is the historic plain-split walk.
 
-    Dots in config key names are the norm, not the exception — model IDs (``grok-4.6``, ``glm-5.3``), Matrix
+    Dots in config key names are the norm, not the exception — model IDs (``vendore-4.6``, ``vendoraj-5.3``), Matrix
     room IDs (``!room:chat.example.cc``), and versioned provider names all embed dots. Users typing
-    ``providers.myprov.models.grok-4.6.context_length`` do not know the escape syntax exists, so when
+    ``providers.myprov.models.vendore-4.6.context_length`` do not know the escape syntax exists, so when
     navigating an EXISTING mapping we prefer an existing literal key equal to the dot-join of the next N
     path segments (longest match wins) over blindly splitting. See #84064 / #80006 / 91095 / #91607 /
     #99124.
@@ -667,7 +667,7 @@ def _greedy_literal_match(container: dict, parts: list) -> Optional[tuple[str, i
 
 def _phantom_sibling(container: dict, part: str) -> Optional[str]:
     """Existing literal dotted key that creating an intermediate mapping ``part`` would shadow
-    (``grok-4`` beside ``grok-4.5``) — the write would produce a phantom sibling the runtime never
+    (``vendore-4`` beside ``vendore-4.5``) — the write would produce a phantom sibling the runtime never
     reads, so callers fail loudly instead.
 
     Called when a write is about to CREATE a new intermediate mapping named ``part``. See #84064.
@@ -687,9 +687,9 @@ def _set_nested(config, dotted_key: str, value):
     used an indexed path.
     Dotted key names (#84064 family): when navigating an existing mapping, an existing literal key equal to
     the dot-join of the next N segments is preferred over blind splitting (see ``_greedy_literal_match``),
-    so ``models.grok-4.6.supports_vision`` lands on the real ``grok-4.6`` entry. And when a write WOULD
-    create a new intermediate mapping that shadows an existing dotted sibling (``grok-4`` beside
-    ``grok-4.5``), it raises ``ValueError`` instead of silently writing a phantom the runtime never reads.
+    so ``models.vendore-4.6.supports_vision`` lands on the real ``vendore-4.6`` entry. And when a write WOULD
+    create a new intermediate mapping that shadows an existing dotted sibling (``vendore-4`` beside
+    ``vendore-4.5``), it raises ``ValueError`` instead of silently writing a phantom the runtime never reads.
     """
     parts = _split_key_path(dotted_key)
     current = config
@@ -801,11 +801,11 @@ def _locate_nested(config, parts: list):
 
 def _get_nested(config, dotted_key: str):
     """Return a dotted-path value (``_MISSING`` when absent); same navigation as ``_set_nested``
-    so ``models.grok-4.6.context_length`` reads the real ``grok-4.6`` entry.
+    so ``models.vendore-4.6.context_length`` reads the real ``vendore-4.6`` entry.
 
     Mirrors ``_set_nested``'s navigation: honors backslash-escaped dots and prefers an existing literal
-    dotted key over blind splitting, so ``config get providers.p.models.grok-4.6.context_length`` reads the
-    real ``grok-4.6`` entry instead of reporting the key unset (#84064).
+    dotted key over blind splitting, so ``config get providers.p.models.vendore-4.6.context_length`` reads the
+    real ``vendore-4.6`` entry instead of reporting the key unset (#84064).
     """
     loc = _locate_nested(config, _split_key_path(dotted_key))
     if loc is None:
@@ -836,11 +836,11 @@ def _unset_nested(config, dotted_key: str) -> bool:
 
 
 _ENV_CONFIG_KEYS = frozenset({
-    'OPENROUTER_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'VOICE_TOOLS_OPENAI_KEY',
-    'EXA_API_KEY', 'PARALLEL_API_KEY', 'FIRECRAWL_API_KEY', 'FIRECRAWL_API_URL',
-    'FIRECRAWL_GATEWAY_URL', 'TOOL_GATEWAY_URL', 'CONNECTOR_GATEWAY_URL',
+    'VENDORC_API_KEY', 'OPENAI_API_KEY', 'VENDORA_API_KEY', 'VOICE_TOOLS_OPENAI_KEY',
+    'EXA_API_KEY', 'PARALLEL_API_KEY', 'VENDORAA_API_KEY', 'VENDORAA_API_URL',
+    'VENDORAA_GATEWAY_URL', 'TOOL_GATEWAY_URL', 'CONNECTOR_GATEWAY_URL',
     'TOOL_GATEWAY_DOMAIN', 'TOOL_GATEWAY_SCHEME',
-    'TOOL_GATEWAY_USER_TOKEN', 'TAVILY_API_KEY', 'PERPLEXITY_API_KEY', 'API_SERVER_KEY',
+    'TOOL_GATEWAY_USER_TOKEN', 'VENDORAB_API_KEY', 'VENDORJ_API_KEY', 'API_SERVER_KEY',
     'BROWSERBASE_API_KEY', 'BROWSERBASE_PROJECT_ID', 'BROWSER_USE_API_KEY',
     'FAL_KEY', 'TELEGRAM_BOT_TOKEN', 'DISCORD_BOT_TOKEN',
     'TERMINAL_SSH_HOST', 'TERMINAL_SSH_USER', 'TERMINAL_SSH_KEY',
@@ -967,11 +967,11 @@ _CP_REQUIRED_FIELDS = (
     ("name", "Add a name, e.g.: name: my-provider"),
     ("base_url", "Add the API endpoint URL, e.g.: base_url: https://api.example.com/v1"))
 _FB_REQUIRED_FIELDS = (
-    ("provider", "Add: provider: openrouter (or another provider)"),
+    ("provider", "Add: provider: vendorc (or another provider)"),
     ("model", "Add: model: <model-name>"))
 _FB_SINGLE_REQUIRED_FIELDS = (
-    ("provider", "Add: provider: openrouter (or another provider)"),
-    ("model", "Add: model: anthropic/claude-sonnet-4 (or another model)"))
+    ("provider", "Add: provider: vendorc (or another provider)"),
+    ("model", "Add: model: vendora/vendorb-sonnet-4 (or another model)"))
 
 
 def _validate_entry_list(
@@ -1020,7 +1020,7 @@ def _validate_fallback_model(fb: Any, issues: list[ConfigIssue]) -> None:
     elif not isinstance(fb, dict):
         _issue(issues, "error",
                f"fallback_model should be a dict with 'provider' and 'model', got {type(fb).__name__}",
-               "Change to:\n  fallback_model:\n    provider: openrouter\n    model: anthropic/claude-sonnet-4")
+               "Change to:\n  fallback_model:\n    provider: vendorc\n    model: vendora/vendorb-sonnet-4")
     elif fb:
         _require_fields(issues, fb, "fallback_model", _FB_SINGLE_REQUIRED_FIELDS,
                         suffix=" — fallback will be disabled")
@@ -2039,21 +2039,21 @@ _FALLBACK_COMMENT = """
 # overload (529), service errors (503), or connection failures.
 #
 # Supported providers:
-#   openrouter   (OPENROUTER_API_KEY)  — routes to any model
-#   openai-codex (OAuth — hermes auth) — OpenAI Codex
+#   vendorc   (VENDORC_API_KEY)  — routes to any model
+#   vendorac (OAuth — hermes auth) — Vendorac
 #   nous         (OAuth — hermes auth) — Nous Portal
-#   zai          (ZAI_API_KEY)         — Z.AI / GLM
-#   kimi-coding  (KIMI_API_KEY)        — Kimi / Moonshot
-#   kimi-coding-cn (KIMI_CN_API_KEY)   — Kimi / Moonshot (China)
-#   minimax      (MINIMAX_API_KEY)     — MiniMax
-#   minimax-cn   (MINIMAX_CN_API_KEY)  — MiniMax (China)
-#   bedrock      (AWS IAM / boto3)     — AWS Bedrock (Converse API)
+#   vendorbl          (VENDORBL_API_KEY)         — Z.AI / VENDORAJ
+#   vendoraf-coding  (VENDORAF_API_KEY)        — Vendoraf / Vendorae
+#   vendoraf-coding-cn (VENDORAF_CN_API_KEY)   — Vendoraf / Vendorae (China)
+#   vendorak      (VENDORAK_API_KEY)     — Vendorak
+#   vendorak-cn   (VENDORAK_CN_API_KEY)  — Vendorak (China)
+#   vendorn      (AWS IAM / boto3)     — AWS Vendorn (Converse API)
 #
 # For custom OpenAI-compatible endpoints, add base_url and key_env.
 #
 # fallback_model:
-#   provider: openrouter
-#   model: anthropic/claude-sonnet-4
+#   provider: vendorc
+#   model: vendora/vendorb-sonnet-4
 """
 
 
@@ -2423,27 +2423,27 @@ def remove_env_value(key: str) -> bool:
     return found
 
 
-def _write_anthropic_slots(token: str, api_key: str, save_fn=None, *, token_first: bool = True):
-    """Write both Anthropic credential slots (one holds the value, the other is cleared)."""
+def _write_vendora_slots(token: str, api_key: str, save_fn=None, *, token_first: bool = True):
+    """Write both Vendora credential slots (one holds the value, the other is cleared)."""
     writer = save_fn or save_env_value
-    order = (("ANTHROPIC_TOKEN", token), ("ANTHROPIC_API_KEY", api_key))
+    order = (("VENDORA_TOKEN", token), ("VENDORA_API_KEY", api_key))
     for name, value in order if token_first else reversed(order):
         writer(name, value)
 
 
-def save_anthropic_oauth_token(value: str, save_fn=None):
-    """Persist an Anthropic OAuth/setup token and clear the API-key slot."""
-    _write_anthropic_slots(value, "", save_fn)
+def save_vendora_oauth_token(value: str, save_fn=None):
+    """Persist an Vendora OAuth/setup token and clear the API-key slot."""
+    _write_vendora_slots(value, "", save_fn)
 
 
-def use_anthropic_claude_code_credentials(save_fn=None):
-    """Use Claude Code's own credential files instead of persisting env tokens."""
-    _write_anthropic_slots("", "", save_fn)
+def use_vendora_vendorb_code_credentials(save_fn=None):
+    """Use Vendorb Code's own credential files instead of persisting env tokens."""
+    _write_vendora_slots("", "", save_fn)
 
 
-def save_anthropic_api_key(value: str, save_fn=None):
-    """Persist an Anthropic API key and clear the OAuth/setup-token slot."""
-    _write_anthropic_slots("", value, save_fn, token_first=False)
+def save_vendora_api_key(value: str, save_fn=None):
+    """Persist an Vendora API key and clear the OAuth/setup-token slot."""
+    _write_vendora_slots("", value, save_fn, token_first=False)
 
 
 def save_env_value_secure(key: str, value: str) -> dict[str, Any]:
@@ -3208,13 +3208,13 @@ _USAGE_GET = ("Usage: hermes config get <key> [--json] [--raw]", [
     "hermes config get model", "hermes config get terminal.backend",
     "hermes config get skills.config --json"], None)
 _USAGE_SET = ("Usage: hermes config set [--force] <key> <value>", [
-    "hermes config set model anthropic/claude-sonnet-4", "hermes config set terminal.backend docker",
-    "hermes config set OPENROUTER_API_KEY sk-or-..."], [
+    "hermes config set model vendora/vendorb-sonnet-4", "hermes config set terminal.backend docker",
+    "hermes config set VENDORC_API_KEY sk-or-..."], [
     "", "  --force: skip the unknown-key notice for unrecognized keys,",
     "           and allow a scalar to replace a whole mapping section"])
 _USAGE_UNSET = ("Usage: hermes config unset <key>", [
     "hermes config unset model", "hermes config unset terminal.backend",
-    "hermes config unset OPENROUTER_API_KEY"], None)
+    "hermes config unset VENDORC_API_KEY"], None)
 
 
 def _cmd_config_get(args):

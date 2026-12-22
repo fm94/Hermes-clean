@@ -53,11 +53,11 @@ examples/
 !skills/**/examples/
 tests/quick_test_dataset.jsonl
 tests/sample_dataset.jsonl
-run_datagen_kimik2-thinking.sh
-run_datagen_megascience_glm4-6.sh
+run_datagen_vendorafk2-thinking.sh
+run_datagen_megascience_vendoraj4-6.sh
 run_datagen_sonnet.sh
 source-data/*
-run_datagen_megascience_glm4-6.sh
+run_datagen_megascience_vendoraj4-6.sh
 data/*
 MagicMock/
 # No trailing slash: also matches node_modules SYMLINKS (worktrees often
@@ -188,10 +188,10 @@ models-dev-upstream/
 # Local editor / agent tooling (machine-specific; keep in global config, not the repo)
 .codex/
 .cursor/
-.gemini/
+.vendord/
 .zed/
 .mcp.json
-opencode.json
+vendorv.json
 config/mcporter.json
 
 hermes_cli/tui_dist/*
@@ -269,7 +269,7 @@ docs/superpowers/*
 /auth.json
 /auth.lock
 /auth/
-/.anthropic_oauth.json
+/.vendora_oauth.json
 /google_token.json
 /google_oauth_pending.json
 /webhook_subscriptions.json
@@ -279,7 +279,7 @@ docs/superpowers/*
 /photon-sidecar.json
 /channel_directory.json
 /channel_aliases.json
-/feishu_comment_pairing.json
+/vendorbd_comment_pairing.json
 /memories/
 /profiles/
 /credentials/

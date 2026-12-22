@@ -111,8 +111,8 @@ describe('ContextUsagePanel', () => {
 
   const codexCatalog = (windows: { label: string; resets_at?: string; used_percent: number }[]) =>
     ({
-      provider: 'openai-codex',
-      providers: [{ name: 'OpenAI Codex', slug: 'openai-codex', usage: { windows } }]
+      provider: 'vendorac',
+      providers: [{ name: 'Vendorac', slug: 'vendorac', usage: { windows } }]
     }) as unknown as ModelOptionsResult
 
   it('keeps a nearly full context apart from an ample plan allowance', () => {
@@ -131,7 +131,7 @@ describe('ContextUsagePanel', () => {
     expect(screen.getByText('96% Full')).toBeTruthy()
     const section = container.querySelector('[data-slot="context-allowance"]')?.textContent ?? ''
     expect(section).toContain('Plan allowance')
-    expect(section).toContain('OpenAI Codex')
+    expect(section).toContain('Vendorac')
     expect(section).toContain('12% used')
     expect(section).toContain('resets in 3h')
     expect(section).toContain('A new chat frees context, not allowance.')
@@ -161,11 +161,11 @@ describe('ContextUsagePanel', () => {
     const now = Date.now()
 
     const catalog = {
-      provider: 'openai-codex',
+      provider: 'vendorac',
       providers: [
         {
-          name: 'OpenAI Codex',
-          slug: 'openai-codex',
+          name: 'Vendorac',
+          slug: 'vendorac',
           usage: {
             last_known: {
               as_of: new Date(now - 5 * 60_000).toISOString(),

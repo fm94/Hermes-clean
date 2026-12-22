@@ -1276,7 +1276,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
         {
           id: 39,
           role: 'user',
-          content: '[System: The active model for this chat has changed to claude-opus.]',
+          content: '[System: The active model for this chat has changed to vendorb-opus.]',
           timestamp: at(5)
         } as SessionMessage,
         ...storedToolRound(40, 'call-40'),
@@ -1298,7 +1298,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
         {
           id: 3,
           role: 'user',
-          content: '[System: The active model for this chat has changed to claude-opus.]',
+          content: '[System: The active model for this chat has changed to vendorb-opus.]',
           timestamp: at(50)
         } as SessionMessage
       ])
@@ -1318,7 +1318,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
         {
           id: 3,
           role: 'user',
-          content: '[System: The active model for this chat has changed to claude-opus.]',
+          content: '[System: The active model for this chat has changed to vendorb-opus.]',
           timestamp: at(20)
         } as SessionMessage
       ])
@@ -1339,7 +1339,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
         {
           id: 3,
           role: 'user',
-          content: '[System: The active model for this chat has changed to claude-opus.]',
+          content: '[System: The active model for this chat has changed to vendorb-opus.]',
           timestamp: at(20)
         } as SessionMessage
       ])

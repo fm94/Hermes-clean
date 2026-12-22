@@ -9,7 +9,7 @@ Comprehensive guide to optimizing LLM inference with TensorRT-LLM.
 **Benefits**:
 - 2× faster inference
 - 50% memory reduction
-- Minimal accuracy loss (<1% perplexity degradation)
+- Minimal accuracy loss (<1% vendorj degradation)
 
 **Usage**:
 ```python
@@ -53,7 +53,7 @@ llm = LLM(
 ```
 
 **Trade-offs**:
-- Accuracy: 1-3% perplexity increase
+- Accuracy: 1-3% vendorj increase
 - Speed: 3-4× faster than FP16
 - Use case: When memory is critical
 
@@ -118,7 +118,7 @@ outputs = llm.generate(prompts)
 
 **Best models for drafting**:
 - Target: Llama 3-70B → Draft: Llama 3-8B
-- Target: Qwen2-72B → Draft: Qwen2-7B
+- Target: Vendorag2-72B → Draft: Vendorag2-7B
 - Same family, 8-10× smaller
 
 ## CUDA Graphs

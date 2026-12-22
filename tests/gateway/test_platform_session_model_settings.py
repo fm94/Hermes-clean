@@ -54,8 +54,8 @@ def test_defaults_without_session_allocation(settings_env):
 
 
 @pytest.mark.parametrize("config, expected", [
-    ("{}", {"model": "", "provider": "openrouter", "base_url": ""}),
-    ("model: flat-model", {"model": "flat-model", "provider": "openrouter", "base_url": ""}),
+    ("{}", {"model": "", "provider": "vendorc", "base_url": ""}),
+    ("model: flat-model", {"model": "flat-model", "provider": "vendorc", "base_url": ""}),
 ])
 def test_missing_settings_and_flat_model(settings_env, config, expected):
     adapter, runner, source, home = settings_env
@@ -134,7 +134,7 @@ def test_existing_session_without_override_and_absent_config(settings_env):
     key = runner._session_key_for_source(source)
     state = runner._session_state(key)
     assert adapter.get_session_model_settings(source) == {
-        "session_key": key, "model": "", "provider": "openrouter", "base_url": "",
+        "session_key": key, "model": "", "provider": "vendorc", "base_url": "",
     }
     assert runner._peek_session_state(key) is state
     assert state.conversation.model_override is None

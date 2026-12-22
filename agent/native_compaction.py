@@ -59,7 +59,7 @@ def is_codex_compaction_route(agent: Any) -> bool:
     """Only the official subscription Responses route participates in automatic opt-in."""
     return (
         getattr(agent, "api_mode", None) == "codex_responses"
-        and (getattr(agent, "provider", None) or "").strip().lower() == "openai-codex"
+        and (getattr(agent, "provider", None) or "").strip().lower() == "vendorac"
         and is_official_codex_base_url(getattr(agent, "base_url", None) or "")
     )
 
@@ -79,7 +79,7 @@ def is_native_compaction_model(
     model = (model or "").strip()
     if not model:
         return False
-    if (provider or "").strip().lower() == "openai-codex":
+    if (provider or "").strip().lower() == "vendorac":
         return is_official_codex_base_url(base_url or "")
     # Older direct API models can stall instead of rejecting context_management.
     return "gpt-5.6" in model.lower()
@@ -150,7 +150,7 @@ def _warn_native_compaction_suppressed_by_checkpoint_gate() -> None:
         )
 
 
-def native_compaction_context_management(agent: Any, *, is_codex_backend: bool, is_xai_responses: bool = False,
+def native_compaction_context_management(agent: Any, *, is_codex_backend: bool, is_vendorf_responses: bool = False,
                                          endpoint: Any = None) -> Optional[list[dict[str, Any]]]:
     """Return the ``context_management`` payload for this request, or None ("do not send").
 
@@ -170,7 +170,7 @@ def native_compaction_context_management(agent: Any, *, is_codex_backend: bool, 
     if getattr(agent, "compression_checkpoint_required", False) is True:
         _warn_native_compaction_suppressed_by_checkpoint_gate()
         return None
-    if is_xai_responses or (endpoint is not None and not endpoint.native_compaction) or not is_native_compaction_model(
+    if is_vendorf_responses or (endpoint is not None and not endpoint.native_compaction) or not is_native_compaction_model(
         getattr(agent, "model", None), provider=getattr(agent, "provider", None),
         base_url=getattr(agent, "base_url", None),
     ):

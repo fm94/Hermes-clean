@@ -1,7 +1,7 @@
 """Brave Search (free-tier Data-for-Search API) — search only, 2,000 queries/month.
 
 Config: ``web.search_backend`` / ``web.backend: "brave-free"`` (hyphen form kept for
-existing user configs). Env: ``BRAVE_SEARCH_API_KEY``. Pair with Firecrawl/Tavily/Exa
+existing user configs). Env: ``BRAVE_SEARCH_API_KEY``. Pair with Vendoraa/Vendorab/Exa
 for ``web_extract``.
 """
 

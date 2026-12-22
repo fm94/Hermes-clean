@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 # ``<PLATFORM>_`` prefix (``SMS_WEBHOOK_PORT`` is an sms key too).
 _PLATFORM_ENV_PREFIX_ALIASES: dict[str, tuple[str, ...]] = {
     "email": ("EMAIL_",),
-    "qqbot": ("QQ_",),
+    "vendorbb": ("QQ_",),
     "relay": ("GATEWAY_RELAY_",),
     "sms": ("TWILIO_",),
 }

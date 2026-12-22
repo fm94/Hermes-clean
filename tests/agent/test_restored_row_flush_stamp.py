@@ -16,10 +16,10 @@ from tests.fixtures.storage_read import transcript_rows
 
 
 def _agent(store):
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         from run_agent import AIAgent
 
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
                         persistence=store, session_id="restored-stamp-001", skip_context_files=True, skip_memory=True)
     agent._ensure_db_session()
     return agent

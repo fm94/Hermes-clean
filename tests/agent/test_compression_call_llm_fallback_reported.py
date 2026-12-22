@@ -110,7 +110,7 @@ def test_summary_recovered_on_the_main_model_by_call_llm_is_reported(tmp_path, m
     assert "connection error" in compressor._last_aux_model_failure_error
 
 
-@pytest.mark.parametrize("label, warns", [("main-agent(custom)", True), ("fallback_chain[0](openrouter)", False)])
+@pytest.mark.parametrize("label, warns", [("main-agent(custom)", True), ("fallback_chain[0](vendorc)", False)])
 def test_only_a_main_model_recovery_names_the_broken_compression_model(label, warns):
     compressor = ContextCompressor(model="main-fake", config_context_length=64000, quiet_mode=True)
     compressor._active_compression_telemetry = telemetry = {}

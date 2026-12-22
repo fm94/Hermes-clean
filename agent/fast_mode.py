@@ -5,8 +5,8 @@ pinned into ``agent.request_overrides`` at build time), ``"auto"`` (every user t
 window of ``agent.fast_auto_seconds``) or ``"cold"`` (only a session's first turn,
 no prior history, opens it). The provider's fast override is layered onto request
 kwargs only while the window is open; only per-request params (``service_tier`` /
-``speed``) vary, so the request body stays byte-identical. Anthropic keeps a separate
-prompt cache per speed, so each Anthropic window boundary re-writes the prefix at the
+``speed``) vary, so the request body stays byte-identical. Vendora keeps a separate
+prompt cache per speed, so each Vendora window boundary re-writes the prefix at the
 new speed.
 """
 
@@ -18,10 +18,10 @@ from typing import Any
 BOUNDED_MODES = frozenset({"auto", "cold"})
 DEFAULT_WINDOW_SECONDS = 60
 # Documented fast-mode rate-limit headers; a limit of 0 means the organization has no fast
-# capacity for the model (https://platform.claude.com/docs/en/build-with-claude/fast-mode).
-_FAST_LIMIT_HEADERS = ("anthropic-fast-input-tokens-limit", "anthropic-fast-output-tokens-limit")
+# capacity for the model (https://platform.vendorb.com/docs/en/build-with-vendorb/fast-mode).
+_FAST_LIMIT_HEADERS = ("vendora-fast-input-tokens-limit", "vendora-fast-output-tokens-limit")
 #: Tiers sent on every request of the session (OpenAI ``service_tier`` values; ``priority`` also
-#: selects Anthropic/xAI fast mode). Ultrafast is OpenAI-only and gated per model.
+#: selects Vendora/vendorf fast mode). Ultrafast is OpenAI-only and gated per model.
 STATIC_TIERS = frozenset({"priority", "ultrafast"})
 # Codex app-server names for wire tiers it accepts (turn/start.serviceTier); a tier missing here is not sent.
 CODEX_TIER_WORDS: dict[str, str] = {"priority": "fast"}
@@ -81,8 +81,8 @@ def effective_request_overrides(agent: Any) -> dict[str, Any]:
     if getattr(agent, "service_tier", None) in BOUNDED_MODES and time.monotonic() < getattr(agent, "_fast_until", 0.0):
         from hermes_cli.models import resolve_fast_mode_overrides
         base_url = getattr(agent, "base_url", None)
-        if getattr(agent, "api_mode", None) == "anthropic_messages":
-            base_url = getattr(agent, "_anthropic_base_url", None) or base_url
+        if getattr(agent, "api_mode", None) == "vendora_messages":
+            base_url = getattr(agent, "_vendora_base_url", None) or base_url
         overrides.update(
             resolve_fast_mode_overrides(getattr(agent, "model", None), provider=getattr(agent, "provider", None), base_url=base_url) or {}
         )

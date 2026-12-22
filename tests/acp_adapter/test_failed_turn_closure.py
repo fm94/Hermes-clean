@@ -416,7 +416,7 @@ def test_failed_turn_boundary_keeps_the_error_card_for_rehydration(tmp_path, mon
                                 "display_metadata": messages[-1].get("display_metadata")})
 
     agent = SimpleNamespace(_session_db=db, persistence=db, session_id=sid, _flush_messages_to_session_db=flush,
-                            provider="opencode-go", model="deepseek-v4.1-flash")
+                            provider="vendorv-go", model="vendorad-v4.1-flash")
     messages = [{"role": "user", "content": "say hello"}]
     _close_durable_failed_turn(agent, {"completed": False, "failed": True, "failure_reason": "timeout",
                                        "error": "Connection error.", "messages": messages})
@@ -424,7 +424,7 @@ def test_failed_turn_boundary_keeps_the_error_card_for_rehydration(tmp_path, mon
     metadata = messages[-1]["display_metadata"]
     assert metadata["error"] == "Connection error."
     assert metadata["error_surface"]["code"] == "timeout"
-    assert metadata["error_surface"]["provider"] == "opencode-go"
+    assert metadata["error_surface"]["provider"] == "vendorv-go"
     stored = transcript_rows(db, sid)[-1]["display_metadata"]
     assert (stored if isinstance(stored, dict) else json.loads(stored))["error_surface"]["code"] == "timeout"
     db.close()

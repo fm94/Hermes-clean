@@ -282,7 +282,7 @@ export default function SystemPage() {
   const [migratePlan, setMigratePlan] = useState<GatewayMigratePlan | null>(null);
 
   // Add-credential form.
-  const [credProvider, setCredProvider] = useState("openrouter");
+  const [credProvider, setCredProvider] = useState("vendorc");
   const [credKey, setCredKey] = useState("");
   const [credLabel, setCredLabel] = useState("");
   const [addingCred, setAddingCred] = useState(false);
@@ -1228,7 +1228,7 @@ export default function SystemPage() {
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
               <div className="grid gap-2">
                 <Label htmlFor="cred-provider">Provider</Label>
-                <Input id="cred-provider" value={credProvider} onChange={(e) => setCredProvider(e.target.value)} placeholder="openrouter" />
+                <Input id="cred-provider" value={credProvider} onChange={(e) => setCredProvider(e.target.value)} placeholder="vendorc" />
               </div>
               <div className="grid gap-2 sm:col-span-2">
                 <Label htmlFor="cred-key">API key</Label>

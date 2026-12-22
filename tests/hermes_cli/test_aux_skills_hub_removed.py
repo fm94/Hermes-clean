@@ -24,7 +24,7 @@ def test_no_backend_surface_offers_skills_hub_slot():
 def test_leftover_skills_hub_block_is_kept_but_never_acted_on(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    leftover = {"provider": "openrouter", "model": "some/model"}
+    leftover = {"provider": "vendorc", "model": "some/model"}
     (home / "config.yaml").write_text(yaml.safe_dump({"auxiliary": {"skills_hub": leftover}}))
     monkeypatch.setenv("HERMES_HOME", str(home))
     from hermes_cli.config import load_config
@@ -32,11 +32,11 @@ def test_leftover_skills_hub_block_is_kept_but_never_acted_on(tmp_path, monkeypa
 
     cfg = load_config()
     assert cfg["auxiliary"]["skills_hub"]["model"] == "some/model"
-    # Switching main away from openrouter must not nudge the user to reset a dead slot.
-    assert _stale_aux_pins(cfg, "anthropic") == []
+    # Switching main away from vendorc must not nudge the user to reset a dead slot.
+    assert _stale_aux_pins(cfg, "vendora") == []
     with pytest.raises(HTTPException) as exc:
-        _apply_aux_assignment_sync(cfg, "openrouter", "m", "skills_hub", "", "")
+        _apply_aux_assignment_sync(cfg, "vendorc", "m", "skills_hub", "", "")
     assert exc.value.status_code == 400
     # "All auxiliary tasks" leaves the dead block exactly as the user wrote it.
-    _apply_aux_assignment_sync(cfg, "openrouter", "m", "", "", "")
+    _apply_aux_assignment_sync(cfg, "vendorc", "m", "", "", "")
     assert cfg["auxiliary"]["skills_hub"] == leftover

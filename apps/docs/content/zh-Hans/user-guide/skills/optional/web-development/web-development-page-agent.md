@@ -1,14 +1,14 @@
 ---
 title: "Page Agent"
 sidebar_label: "Page Agent"
-description: "将 alibaba/page-agent 嵌入你自己的 Web 应用——一个纯 JavaScript 页内 GUI agent，以单个 <script> 标签或 npm 包形式发布，让你网站的终端用户能用自然语言驱动 UI（如'点击登录，将用户名填为 John'）。"
+description: "将 vendorap/page-agent 嵌入你自己的 Web 应用——一个纯 JavaScript 页内 GUI agent，以单个 <script> 标签或 npm 包形式发布，让你网站的终端用户能用自然语言驱动 UI（如'点击登录，将用户名填为 John'）。"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Page Agent
 
-将 alibaba/page-agent 嵌入你自己的 Web 应用——一个纯 JavaScript 页内 GUI agent，以单个 &lt;script> 标签或 npm 包形式发布，让你网站的终端用户能用自然语言驱动 UI（"点击登录，将用户名填为 John"）。无需 Python，无需无头浏览器，无需扩展程序。当用户是 Web 开发者，希望为其 SaaS / 管理面板 / B2B 工具添加 AI copilot、通过自然语言让遗留 Web 应用可访问，或针对本地（Ollama）或云端（Qwen / OpenAI / OpenRouter）LLM 评估 page-agent 时，使用此 skill。不适用于服务端浏览器自动化——此类需求请将用户引导至 Hermes 内置的浏览器工具。
+将 vendorap/page-agent 嵌入你自己的 Web 应用——一个纯 JavaScript 页内 GUI agent，以单个 &lt;script> 标签或 npm 包形式发布，让你网站的终端用户能用自然语言驱动 UI（"点击登录，将用户名填为 John"）。无需 Python，无需无头浏览器，无需扩展程序。当用户是 Web 开发者，希望为其 SaaS / 管理面板 / B2B 工具添加 AI copilot、通过自然语言让遗留 Web 应用可访问，或针对本地（Vendorx）或云端（Vendorag / OpenAI / Vendorc）LLM 评估 page-agent 时，使用此 skill。不适用于服务端浏览器自动化——此类需求请将用户引导至 Hermes 内置的浏览器工具。
 
 ## Skill 元数据
 
@@ -20,7 +20,7 @@ description: "将 alibaba/page-agent 嵌入你自己的 Web 应用——一个�
 | 作者 | Hermes Agent |
 | 许可证 | MIT |
 | 平台 | linux, macos, windows |
-| 标签 | `web`, `javascript`, `agent`, `browser`, `gui`, `alibaba`, `embed`, `copilot`, `saas` |
+| 标签 | `web`, `javascript`, `agent`, `browser`, `gui`, `vendorap`, `embed`, `copilot`, `saas` |
 
 ## 参考：完整 SKILL.md
 
@@ -30,7 +30,7 @@ description: "将 alibaba/page-agent 嵌入你自己的 Web 应用——一个�
 
 # page-agent
 
-alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）是一个用 TypeScript 编写的页内 GUI agent。它运行在网页内部，以文本形式读取 DOM（无需截图，无需多模态 LLM），并对当前页面执行自然语言指令，如"点击登录按钮，然后将用户名填为 John"。纯客户端——宿主网站只需引入一个 script 并传入兼容 OpenAI 的 LLM 端点即可。
+vendorap/page-agent（https://github.com/vendorap/page-agent，17k+ stars，MIT）是一个用 TypeScript 编写的页内 GUI agent。它运行在网页内部，以文本形式读取 DOM（无需截图，无需多模态 LLM），并对当前页面执行自然语言指令，如"点击登录按钮，然后将用户名填为 John"。纯客户端——宿主网站只需引入一个 script 并传入兼容 OpenAI 的 LLM 端点即可。
 
 ## 何时使用此 skill
 
@@ -39,7 +39,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）
 - **在自己的 Web 应用中集成 AI copilot**（SaaS、管理面板、B2B 工具、ERP、CRM）——"我仪表盘上的用户应该能输入'为 Acme Corp 创建发票并发送邮件'，而不是点击五个页面"
 - **在不重写前端的情况下现代化遗留 Web 应用**——page-agent 可直接叠加在现有 DOM 之上
 - **通过自然语言提升无障碍访问能力**——语音 / 屏幕阅读器用户通过描述需求来驱动 UI
-- **演示或评估 page-agent**，对接本地（Ollama）或托管（Qwen、OpenAI、OpenRouter）LLM
+- **演示或评估 page-agent**，对接本地（Vendorx）或托管（Vendorag、OpenAI、Vendorc）LLM
 - **构建交互式培训 / 产品演示**——让 AI 在真实 UI 中引导用户完成"如何提交报销单"
 
 ## 何时不应使用此 skill
@@ -51,7 +51,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）
 ## 前置条件
 
 - Node 22.13+ 或 24+，npm 10+（文档声称需要 11+，但 10.9 实际可用）
-- 兼容 OpenAI 的 LLM 端点：Qwen（DashScope）、OpenAI、Ollama、OpenRouter，或任何支持 `/v1/chat/completions` 的服务
+- 兼容 OpenAI 的 LLM 端点：Vendorag（Vendorah）、OpenAI、Vendorx、Vendorc，或任何支持 `/v1/chat/completions` 的服务
 - 带开发者工具的浏览器（用于调试）
 
 ## 路径 1——通过 CDN 30 秒快速体验（无需安装）
@@ -86,8 +86,8 @@ npm install page-agent
 import { PageAgent } from 'page-agent'
 
 const agent = new PageAgent({
-    model: 'qwen3.5-plus',
-    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    model: 'vendorag3.5-plus',
+    baseURL: 'https://vendorah.vendoravcs.com/compatible-mode/v1',
     apiKey: process.env.LLM_API_KEY,   // never hardcode
     language: 'en-US',
 })
@@ -103,16 +103,16 @@ Provider 示例（任何兼容 OpenAI 的端点均可使用）：
 
 | Provider | `baseURL` | `model` |
 |----------|-----------|---------|
-| Qwen / DashScope | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.5-plus` |
+| Vendorag / Vendorah | `https://vendorah.vendoravcs.com/compatible-mode/v1` | `vendorag3.5-plus` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| Ollama（本地） | `http://localhost:11434/v1` | `qwen3:14b` |
-| OpenRouter | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4.6` |
+| Vendorx（本地） | `http://localhost:11434/v1` | `vendorag3:14b` |
+| Vendorc | `https://vendorc.ai/api/v1` | `vendora/vendorb-sonnet-4.6` |
 
 **关键配置字段**（传入 `new PageAgent({...})`）：
 
 - `model`、`baseURL`、`apiKey` — LLM 连接配置
 - `language` — UI 语言（`en-US`、`zh-CN` 等）
-- 存在白名单和数据脱敏 hook，用于限制 agent 可操作的范围——完整选项列表见 https://alibaba.github.io/page-agent/
+- 存在白名单和数据脱敏 hook，用于限制 agent 可操作的范围——完整选项列表见 https://vendorap.github.io/page-agent/
 
 **安全性。** 在真实部署中，不要将 `apiKey` 放在客户端代码中——通过你的后端代理 LLM 调用，并将 `baseURL` 指向你的代理。演示 CDN 之所以存在，是因为阿里巴巴为评估目的运行了该代理。
 
@@ -121,7 +121,7 @@ Provider 示例（任何兼容 OpenAI 的端点均可使用）：
 当用户希望修改 page-agent 本身、通过本地 IIFE bundle 在任意网站上测试，或开发浏览器扩展时使用此路径。
 
 ```bash
-git clone https://github.com/alibaba/page-agent.git
+git clone https://github.com/vendorap/page-agent.git
 cd page-agent
 npm ci              # exact lockfile install (or `npm i` to allow updates)
 ```
@@ -134,12 +134,12 @@ LLM_API_KEY=sk-...
 LLM_BASE_URL=https://api.openai.com/v1
 ```
 
-Ollama 配置：
+Vendorx 配置：
 
 ```
 LLM_BASE_URL=http://localhost:11434/v1
 LLM_API_KEY=NA
-LLM_MODEL_NAME=qwen3:14b
+LLM_MODEL_NAME=vendorag3:14b
 ```
 
 常用命令：
@@ -194,7 +194,7 @@ javascript:(function(){var s=document.createElement('script');s.src=`http://loca
 
 - **在生产环境使用演示 CDN** — 不要这样做。它有速率限制，使用阿里巴巴的免费代理，且其服务条款禁止生产使用。
 - **API key 泄露** — 传入 `new PageAgent({apiKey: ...})` 的任何 key 都会打包进你的 JS bundle。真实部署时务必通过自己的后端代理。
-- **不兼容 OpenAI 格式的端点**会静默失败或报出难以理解的错误。如果你的 provider 需要原生 Anthropic/Gemini 格式，请在前面加一层 OpenAI 兼容代理（LiteLLM、OpenRouter）。
+- **不兼容 OpenAI 格式的端点**会静默失败或报出难以理解的错误。如果你的 provider 需要原生 Vendora/Vendord 格式，请在前面加一层 OpenAI 兼容代理（LiteLLM、Vendorc）。
 - **CSP 拦截** — 启用严格 Content-Security-Policy 的网站可能拒绝加载 CDN script 或禁止内联 eval。此时请从你自己的域名自托管。
 - **编辑路径 3 中的 `.env` 后需重启开发服务器** — Vite 仅在启动时读取环境变量。
 - **Node 版本** — 仓库声明支持 `^22.13.0 || >=24`。Node 20 在 `npm ci` 时会因引擎检查报错失败。
@@ -202,6 +202,6 @@ javascript:(function(){var s=document.createElement('script');s.src=`http://loca
 
 ## 参考资料
 
-- 仓库：https://github.com/alibaba/page-agent
-- 文档：https://alibaba.github.io/page-agent/
+- 仓库：https://github.com/vendorap/page-agent
+- 文档：https://vendorap.github.io/page-agent/
 - 许可证：MIT（基于 browser-use 的 DOM 处理内部实现，Copyright 2024 Gregor Zunic）

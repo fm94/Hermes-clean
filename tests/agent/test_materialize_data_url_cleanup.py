@@ -18,10 +18,10 @@ import pytest
 from run_agent import AIAgent
 
 
-def _list_anthropic_tmpfiles(tmpdir: str) -> list[str]:
+def _list_vendora_tmpfiles(tmpdir: str) -> list[str]:
     return [
         name for name in os.listdir(tmpdir)
-        if name.startswith("anthropic_image_")
+        if name.startswith("vendora_image_")
     ]
 
 
@@ -32,7 +32,7 @@ def test_b64decode_failure_does_not_leak_tempfile(monkeypatch, tmp_path):
     with pytest.raises(Exception):
         AIAgent._materialize_data_url_for_vision(bad_url)
 
-    leftovers = _list_anthropic_tmpfiles(str(tmp_path))
+    leftovers = _list_vendora_tmpfiles(str(tmp_path))
     assert leftovers == [], f"leaked temp files after decode failure: {leftovers}"
 
 

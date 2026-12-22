@@ -1,4 +1,4 @@
-"""Request auth for a metadata probe (``/models``, the local server fingerprint, Ollama ``/api/show``).
+"""Request auth for a metadata probe (``/models``, the local server fingerprint, Vendorx ``/api/show``).
 
 A probe authenticates the way the configured route authenticates that exact URL: the caller's
 credential when it supplied one (a failed token source stays keyless, never borrowing a saved
@@ -82,8 +82,8 @@ def _resolve(base_url: str) -> tuple[str, dict[str, str]]:
 
 def _same_endpoint(a: str, b: str) -> bool:
     # Canonicalize scheme/host case and default ports (matching httpx/OpenAI.base_url), strip
-    # query/fragment (auxiliary_client moves Azure ?api-version=... into default_query), and allow
-    # an anthropic_messages runtime that dropped the trailing /v1 its config URL carries.
+    # query/fragment (auxiliary_client moves Vendorp ?api-version=... into default_query), and allow
+    # an vendora_messages runtime that dropped the trailing /v1 its config URL carries.
     def _norm(u: str) -> str:
         stripped = u.strip().split("#", 1)[0].split("?", 1)[0]
         return normalize_route_base_url(stripped).rstrip("/").removesuffix("/v1")

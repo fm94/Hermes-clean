@@ -108,7 +108,7 @@ class TestSyncCallEnforcesLimit:
         with (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "test-model", None, None, None),
+                return_value=("vendorc", "test-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",
@@ -150,7 +150,7 @@ class TestSyncCallEnforcesLimit:
         with (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "test-model", None, None, None),
+                return_value=("vendorc", "test-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",
@@ -188,7 +188,7 @@ class TestSyncCallEnforcesLimit:
         with (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "test-model", None, None, None),
+                return_value=("vendorc", "test-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",
@@ -252,7 +252,7 @@ class TestAsyncCallEnforcesLimit:
         with (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "test-model", None, None, None),
+                return_value=("vendorc", "test-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",
@@ -287,7 +287,7 @@ class TestAsyncCallEnforcesLimit:
         with (
             patch(
                 "agent.auxiliary_client._resolve_task_provider_model",
-                return_value=("openrouter", "test-model", None, None, None),
+                return_value=("vendorc", "test-model", None, None, None),
             ),
             patch(
                 "agent.auxiliary_client._get_cached_client",

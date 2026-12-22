@@ -115,7 +115,7 @@ def drop_stale_api_content(msg: dict[str, Any]) -> None:
     """Invalidate the replay sidecars of a message whose content was rewritten: the converters
     send them instead of ``content``, so a stale one resends what the rewrite changed (cost is one
     cache miss). ``api_content`` and ``codex_message_items`` (its reasoning replays from the
-    separate ``codex_reasoning_items``) are dropped; the ordered Anthropic/Bedrock blocks keep
+    separate ``codex_reasoning_items``) are dropped; the ordered Vendora/Vendorn blocks keep
     their thinking and tool blocks in order and take the new text, since rebuilding them from the
     parallel lists can invalidate interleaved thinking signatures."""
     msg.pop("api_content", None)
@@ -1439,11 +1439,11 @@ def _merge_assistant_into(prev: dict, msg: dict) -> bool:
     elif prev_calls:
         prev["tool_calls"] = prev_calls
     else:
-        # Drop a stale ``tool_calls: []`` at the source: strict providers (DeepSeek v4, Kimi) 400 on
+        # Drop a stale ``tool_calls: []`` at the source: strict providers (Vendorad v4, Vendoraf) 400 on
         # it and it persists into replayed history.
         # Neither turn carries tool calls, but the surviving turn may still carry a stale ``tool_calls: []``
         # from the earlier message. An empty array is semantically "no tool calls", yet strict
-        # OpenAI-compatible providers (DeepSeek v4, Moonshot/Kimi) reject it with HTTP 400 ("Invalid
+        # OpenAI-compatible providers (Vendorad v4, Vendorae/Vendoraf) reject it with HTTP 400 ("Invalid
         # 'messages[N].tool_calls': empty array..."). Drop the key HERE, at the source:
         # ``sanitize_api_messages`` only fixes the per-call wire copy, so a ``[]`` left on the repaired turn
         # survives in the live/persisted trajectory returned to callers (gateway/WebUI transcripts, session

@@ -204,19 +204,19 @@ describe('clarify request stream hydration', () => {
     expect(stream.state().streamId).toBe('assistant-pending')
   })
 
-  it('keeps a hydrated DeepSeek text-plus-clarify row in its original position', () => {
+  it('keeps a hydrated Vendorad text-plus-clarify row in its original position', () => {
     mountStream()
 
     seedHydratedMessages([
       { id: 'user-1', role: 'user', parts: [{ type: 'text', text: 'inspect this' }] },
       {
-        id: 'assistant-deepseek',
+        id: 'assistant-vendorad',
         role: 'assistant',
         parts: [
           { type: 'text', text: 'I found two paths; choose one.' },
           {
             type: 'tool-call',
-            toolCallId: 'call-deepseek',
+            toolCallId: 'call-vendorad',
             toolName: 'clarify',
             args: { questions: [{ choices: ['safe', 'fast'], question: 'Which path?' }] },
             argsText: '{"questions":[{"question":"Which path?","choices":["safe","fast"]}]}'
@@ -227,15 +227,15 @@ describe('clarify request stream hydration', () => {
 
     clarifyRequest({
       questions: [{ choices: ['safe', 'fast'], qid: 'q0', question: 'Which path?' }],
-      request_id: 'req-deepseek'
+      request_id: 'req-vendorad'
     })
 
     const messages = stream.state().messages
     expect(messages).toHaveLength(2)
-    expect(messages[1].id).toBe('assistant-deepseek')
+    expect(messages[1].id).toBe('assistant-vendorad')
     expect(messages[1].parts.map(part => part.type)).toEqual(['text', 'tool-call'])
     expect(messages[1].pending).toBe(true)
-    expect(stream.state().streamId).toBe('assistant-deepseek')
+    expect(stream.state().streamId).toBe('assistant-vendorad')
   })
 
   it('settles the re-armed provider tool id in place when tool.complete arrives', () => {
@@ -244,7 +244,7 @@ describe('clarify request stream hydration', () => {
     seedHydratedMessages([
       { id: 'user-1', role: 'user', parts: [{ type: 'text', text: 'inspect this' }] },
       {
-        id: 'assistant-deepseek',
+        id: 'assistant-vendorad',
         role: 'assistant',
         parts: [
           { type: 'text', text: 'I found two paths; choose one.' },

@@ -64,11 +64,11 @@ def _setup(monkeypatch):
     monkeypatch.setattr(pcl.warmer.threading, "Timer", _InertTimer)
 
 
-def _chat(*, platform="cli", client=None, tokens=150_000, provider="anthropic", base_url="https://api.anthropic.com",
+def _chat(*, platform="cli", client=None, tokens=150_000, provider="vendora", base_url="https://api.vendora.com",
           **over):
     agent = SimpleNamespace(
-        api_mode="anthropic_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
-        _interrupt_requested=False, _anthropic_client=client or _Client(), model="claude-opus-4-7",
+        api_mode="vendora_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="1h",
+        _interrupt_requested=False, _vendora_client=client or _Client(), model="vendorb-opus-4-7",
         provider=provider, base_url=base_url, api_key="", session_api_calls=7, session_prompt_tokens=0,
         session_completion_tokens=0, session_total_tokens=0, session_input_tokens=0, session_output_tokens=0,
         session_cache_read_tokens=0, session_cache_write_tokens=0, session_reasoning_tokens=0, session_estimated_cost_usd=0.0,
@@ -85,7 +85,7 @@ def _chat(*, platform="cli", client=None, tokens=150_000, provider="anthropic", 
 
 def _request(ttl="1h"):
     marker = {"type": "ephemeral", "ttl": ttl} if ttl == "1h" else {"type": "ephemeral"}
-    return {"model": "claude-opus-4-7", "max_tokens": 8192, "stream": True,
+    return {"model": "vendorb-opus-4-7", "max_tokens": 8192, "stream": True,
             "system": [{"type": "text", "text": "sys", "cache_control": marker}],
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": marker}]}]}
 
@@ -136,7 +136,7 @@ def test_after_a_cache_edge_compaction_nothing_is_sent_until_the_next_user_messa
     assert pcl.get_prompt_cache_warmer(agent).claim_edge(now=due_at) == "compact"
     agent.context_compressor.compression_count = 1  # the surface committed the compaction
     assert warmer._run is None and not hasattr(warmer, "prime")
-    assert len(agent._anthropic_client.calls) == pcl.WARM_BUDGET  # nothing after the compaction
+    assert len(agent._vendora_client.calls) == pcl.WARM_BUDGET  # nothing after the compaction
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(now=due_at + 60).compact == "compacted_this_stretch"
 
     agent._user_turn_count = 2  # the next user message: a fresh budget on the compacted chat
@@ -154,7 +154,7 @@ def test_tool_rounds_inside_one_user_turn_share_one_budget():
         agent.session_api_calls += 1
         if _respond(agent, _request(), _WRITE_1H) is None:
             _fire(warmer)
-    assert len(agent._anthropic_client.calls) == pcl.WARM_BUDGET
+    assert len(agent._vendora_client.calls) == pcl.WARM_BUDGET
     agent._user_turn_count = 2
     agent.session_api_calls += 1
     assert _respond(agent, _request(), _WRITE_1H) is None  # a new user message: a new budget
@@ -186,7 +186,7 @@ def test_a_keep_alive_that_misses_twice_in_a_row_ends_warming():
     _fire(warmer)  # one real miss is retried
     _fire(warmer)
     assert warmer._run is None and warmer.status["reason"].startswith("cache refresh missed")
-    assert len(agent._anthropic_client.calls) == 2
+    assert len(agent._vendora_client.calls) == 2
 
 
 def test_a_miss_goes_straight_to_the_compact_or_offload_decision():
@@ -201,7 +201,7 @@ def test_a_miss_goes_straight_to_the_compact_or_offload_decision():
 
     small = _chat(client=_Client(read=0, write=119_950), tokens=50_000)
     small.session_id = "small"  # another chat: the first one's miss is its own
-    small.model = "claude-sonnet-4-6"  # on its own route: two chats never reading back would learn no-cache
+    small.model = "vendorb-sonnet-4-6"  # on its own route: two chats never reading back would learn no-cache
     w2 = pcl.get_prompt_cache_warmer(small)
     _respond(small, _request(), _WRITE_1H)
     _fire(w2)
@@ -245,7 +245,7 @@ def test_a_machine_session_warms_only_while_its_tool_runs(over):
     assert _respond(agent, _request(), _WRITE_1H) is None, "a running tool is still kept warm"
     pcl.end_turn_prompt_cache_warming(agent)
     assert warmer._run is None and warmer.status["reason"] == "agent run settled"
-    assert agent._anthropic_client.calls == []
+    assert agent._vendora_client.calls == []
 
 
 def test_an_unknown_clock_makes_nothing_act():
@@ -256,7 +256,7 @@ def test_an_unknown_clock_makes_nothing_act():
     assert warmer.start(_request(), _WRITE_1H) == "cache window not guaranteed warm"  # nothing folded
     assert pcl.get_prompt_cache_warmer(agent).edge_decision().compact == "budget_not_spent"
     assert prompt_cache_is_cold(agent) is False
-    assert agent._anthropic_client.calls == []
+    assert agent._vendora_client.calls == []
 
 
 def test_a_release_ends_a_live_budget_and_decides_step_two_then():
@@ -271,7 +271,7 @@ def test_a_release_ends_a_live_budget_and_decides_step_two_then():
     assert pcl.get_prompt_cache_warmer(agent).edge_decision().compact == "budget_not_spent"  # the tick alone would wait ~3h
 
     assert pcl.get_prompt_cache_warmer(agent).claim_edge(releasing=True) == "compact"
-    assert warmer._run is None and agent._anthropic_client.calls == []
+    assert warmer._run is None and agent._vendora_client.calls == []
     assert pcl.get_prompt_cache_warmer(agent).edge_decision(releasing=True).compact == "compacted_this_stretch"
 
     small = _chat(tokens=50_000)  # under half the threshold: released as before, nothing compacted

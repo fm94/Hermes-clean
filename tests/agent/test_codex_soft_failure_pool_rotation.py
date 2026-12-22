@@ -20,7 +20,7 @@ _BASE_URL = "https://chatgpt.com/backend-api/codex"
 
 def _entry(i: int) -> PooledCredential:
     return PooledCredential(
-        provider="openai-codex", id=f"cred-{i}", label=f"acct-{i}", auth_type="api_key", priority=i,
+        provider="vendorac", id=f"cred-{i}", label=f"acct-{i}", auth_type="api_key", priority=i,
         source="manual", access_token=f"tok-{i}-1234567890", base_url=_BASE_URL,
     )
 
@@ -29,7 +29,7 @@ class _Agent:
     log_prefix = ""
     quiet_mode = True
     api_mode = "codex_responses"
-    provider = "openai-codex"
+    provider = "vendorac"
     model = "gpt-5.1-codex"
     base_url = _BASE_URL
     _fallback_chain = ()
@@ -80,7 +80,7 @@ def _run(agent: _Agent, response: SimpleNamespace):
 
 
 def test_quota_soft_failure_rotates_pool_before_provider_fallback():
-    pool = CredentialPool("openai-codex", [_entry(0), _entry(1)])
+    pool = CredentialPool("vendorac", [_entry(0), _entry(1)])
     agent = _Agent(pool)
 
     verdict = _run(agent, _soft_failure("usage_limit_reached", "You've hit your usage limit. Try again at 3:00 PM."))
@@ -93,7 +93,7 @@ def test_quota_soft_failure_rotates_pool_before_provider_fallback():
 
 
 def test_content_policy_soft_failure_leaves_pool_alone():
-    pool = CredentialPool("openai-codex", [_entry(0), _entry(1)])
+    pool = CredentialPool("vendorac", [_entry(0), _entry(1)])
     agent = _Agent(pool)
 
     verdict = _run(agent, _soft_failure("content_policy_violation", "Your request was rejected by our safety system."))

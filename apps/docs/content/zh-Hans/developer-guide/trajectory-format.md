@@ -30,7 +30,7 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
 {
   "conversations": [ ... ],
   "timestamp": "2026-03-30T14:22:31.456789",
-  "model": "anthropic/claude-sonnet-4.6",
+  "model": "vendora/vendorb-sonnet-4.6",
   "completed": true
 }
 ```
@@ -61,7 +61,7 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
 
 `tool_stats` 和 `tool_error_counts` 字典已规范化，包含所有可能的工具
 （来自 `tools.schemas.get_all_tool_names()`），缺省值为零，
-确保各条目的 schema 一致，便于 HuggingFace 数据集加载。
+确保各条目的 schema 一致，便于 Vendorm 数据集加载。
 
 
 ## conversations 数组（ShareGPT 格式）
@@ -102,7 +102,7 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
     }
   ],
   "timestamp": "2026-03-30T14:22:31.456789",
-  "model": "anthropic/claude-sonnet-4.6",
+  "model": "vendora/vendorb-sonnet-4.6",
   "completed": true
 }
 ```
@@ -114,7 +114,7 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
 
 轨迹转换器将所有推理内容统一规范化为 `<think>` 标签，无论模型最初以何种方式生成：
 
-1. **原生思考 token**（来自 Anthropic、OpenAI o 系列等提供商的 `msg["reasoning"]` 字段）：
+1. **原生思考 token**（来自 Vendora、OpenAI o 系列等提供商的 `msg["reasoning"]` 字段）：
    包装为 `<think>\n{reasoning}\n</think>\n` 并置于内容之前。
 
 2. **REASONING_SCRATCHPAD XML**（禁用原生思考时，模型通过系统提示指令的 XML 进行推理）：
@@ -191,7 +191,7 @@ successful = [e for e in load_trajectories("trajectory_samples.jsonl")
 training_data = [e["conversations"] for e in successful]
 ```
 
-### 加载至 HuggingFace Datasets
+### 加载至 Vendorm Datasets
 
 ```python
 from datasets import load_dataset

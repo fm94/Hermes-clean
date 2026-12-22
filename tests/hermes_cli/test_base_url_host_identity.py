@@ -1,13 +1,13 @@
 """Regression tests: provider-identity checks must compare URL *hostnames*,
 not raw substrings.
 
-Port of earendil-works/pi#7933's bug class (DeepSeek base-URL detection used a
+Port of earendil-works/pi#7933's bug class (Vendorad base-URL detection used a
 substring check, missing case variants and matching lookalike URLs). Hermes
 had the same class at several sites: keyless-endpoint detection, /model
 catalog routing, local-endpoint detection, and Nous Portal cache-layout
 detection all used ``"host" in base_url``. A proxy URL that merely *contains*
-a provider host in its path (``https://proxy.internal/openrouter.ai/v1``) or
-a lookalike domain (``https://openrouter.ai.evil.com``) must not be treated
+a provider host in its path (``https://proxy.internal/vendorc.ai/v1``) or
+a lookalike domain (``https://vendorc.ai.evil.com``) must not be treated
 as that provider, and casing must not matter.
 """
 
@@ -34,24 +34,24 @@ def _ready_with(runtime: dict) -> bool:
         return host._runtime_credentials_ready()
 
 
-def test_keyless_real_openrouter_not_ready():
-    # OpenRouter itself requires a key: keyless => not ready.
-    assert _ready_with({"api_key": None, "base_url": "https://openrouter.ai/api/v1"}) is False
+def test_keyless_real_vendorc_not_ready():
+    # Vendorc itself requires a key: keyless => not ready.
+    assert _ready_with({"api_key": None, "base_url": "https://vendorc.ai/api/v1"}) is False
 
 
-def test_keyless_uppercase_openrouter_not_ready():
+def test_keyless_uppercase_vendorc_not_ready():
     # Case variants of the real host are still the real host (pi#7933 class).
-    assert _ready_with({"api_key": None, "base_url": "https://OpenRouter.AI/api/v1"}) is False
+    assert _ready_with({"api_key": None, "base_url": "https://Vendorc.AI/api/v1"}) is False
 
 
-def test_keyless_proxy_with_openrouter_in_path_is_ready():
-    # A custom proxy whose *path* contains the substring is NOT OpenRouter —
+def test_keyless_proxy_with_vendorc_in_path_is_ready():
+    # A custom proxy whose *path* contains the substring is NOT Vendorc —
     # it's a keyless custom endpoint and must count as ready.
-    assert _ready_with({"api_key": None, "base_url": "https://proxy.internal/openrouter.ai/v1"}) is True
+    assert _ready_with({"api_key": None, "base_url": "https://proxy.internal/vendorc.ai/v1"}) is True
 
 
 def test_keyless_lookalike_domain_is_ready():
-    assert _ready_with({"api_key": None, "base_url": "https://openrouter.ai.evil.com/v1"}) is True
+    assert _ready_with({"api_key": None, "base_url": "https://vendorc.ai.evil.com/v1"}) is True
 
 
 def test_keyless_local_endpoint_is_ready():
@@ -59,14 +59,14 @@ def test_keyless_local_endpoint_is_ready():
 
 
 def test_validate_requested_model_proxy_url_routes_to_custom():
-    """/model validation: an 'openrouter' provider pointed at a non-OpenRouter
+    """/model validation: an 'vendorc' provider pointed at a non-Vendorc
     host is a custom endpoint, even when the URL contains the substring."""
     from utils import base_url_host_matches
 
-    assert base_url_host_matches("https://openrouter.ai/api/v1", "openrouter.ai")
-    assert base_url_host_matches("https://OPENROUTER.AI/api/v1", "openrouter.ai")
-    assert not base_url_host_matches("https://proxy.internal/openrouter.ai/v1", "openrouter.ai")
-    assert not base_url_host_matches("https://openrouter.ai.evil.com/v1", "openrouter.ai")
+    assert base_url_host_matches("https://vendorc.ai/api/v1", "vendorc.ai")
+    assert base_url_host_matches("https://VENDORC.AI/api/v1", "vendorc.ai")
+    assert not base_url_host_matches("https://proxy.internal/vendorc.ai/v1", "vendorc.ai")
+    assert not base_url_host_matches("https://vendorc.ai.evil.com/v1", "vendorc.ai")
 
 
 def test_local_endpoint_hostname_detection():
@@ -94,25 +94,25 @@ def test_nous_portal_host_detection():
 # ── Widened class coverage (follow-up to #85737) ─────────────────────────────
 
 
-def test_azure_endpoint_detection_host_anchored():
-    """Azure detection (runtime_provider + run_agent) must be host-anchored:
-    a path or lookalike containing 'azure.com'/'openai.azure.com' is not Azure."""
+def test_vendorp_endpoint_detection_host_anchored():
+    """Vendorp detection (runtime_provider + run_agent) must be host-anchored:
+    a path or lookalike containing 'vendorp.com'/'openai.vendorp.com' is not Vendorp."""
     from utils import base_url_host_matches
 
-    assert base_url_host_matches("https://myres.openai.azure.com/openai/v1", "azure.com")
-    assert base_url_host_matches("https://myres.openai.azure.com/openai/v1", "openai.azure.com")
-    assert not base_url_host_matches("https://proxy.corp/openai.azure.com/v1", "azure.com")
-    assert not base_url_host_matches("https://azure.com.evil.net/v1", "azure.com")
-    assert not base_url_host_matches("https://notazure.com/v1", "azure.com")
+    assert base_url_host_matches("https://myres.openai.vendorp.com/openai/v1", "vendorp.com")
+    assert base_url_host_matches("https://myres.openai.vendorp.com/openai/v1", "openai.vendorp.com")
+    assert not base_url_host_matches("https://proxy.corp/openai.vendorp.com/v1", "vendorp.com")
+    assert not base_url_host_matches("https://vendorp.com.evil.net/v1", "vendorp.com")
+    assert not base_url_host_matches("https://notvendorp.com/v1", "vendorp.com")
 
 
-def test_run_agent_azure_url_predicate():
+def test_run_agent_vendorp_url_predicate():
     from run_agent import AIAgent
 
     probe = object.__new__(AIAgent)
-    assert probe._is_azure_openai_url("https://myres.openai.azure.com/openai/v1") is True
-    assert probe._is_azure_openai_url("https://proxy.internal/openai.azure.com/v1") is False
-    assert probe._is_azure_openai_url("https://openai.azure.com.evil.io/v1") is False
+    assert probe._is_vendorp_openai_url("https://myres.openai.vendorp.com/openai/v1") is True
+    assert probe._is_vendorp_openai_url("https://proxy.internal/openai.vendorp.com/v1") is False
+    assert probe._is_vendorp_openai_url("https://openai.vendorp.com.evil.io/v1") is False
 
 
 def test_dotted_model_name_provider_allowlist_host_anchored():
@@ -121,13 +121,13 @@ def test_dotted_model_name_provider_allowlist_host_anchored():
     probe = object.__new__(AIAgent)
     probe.provider = ""
     probe.base_url = "https://open.bigmodel.cn/api/paas/v4"
-    assert probe._anthropic_preserve_dots() is True
+    assert probe._vendora_preserve_dots() is True
     probe.base_url = "https://gateway.example.com/bigmodel.cn/v4"
-    assert probe._anthropic_preserve_dots() is False
+    assert probe._vendora_preserve_dots() is False
     probe.base_url = "https://aiplatform.googleapis.com/v1"
-    assert probe._anthropic_preserve_dots() is True
+    assert probe._vendora_preserve_dots() is True
     probe.base_url = "https://evil.io/aiplatform.googleapis.com/v1"
-    assert probe._anthropic_preserve_dots() is False
+    assert probe._vendora_preserve_dots() is False
 
 
 def test_figma_remote_mcp_host_anchored():

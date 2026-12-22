@@ -75,7 +75,7 @@ def test_moa_preset_fields_set_and_get_without_notice(name, hermes_home, capsys)
     from hermes_cli.config import get_config_value, load_config
     from hermes_cli.moa_config import resolve_moa_preset
 
-    slot = {"provider": "openrouter", "model": "test/actor"}
+    slot = {"provider": "vendorc", "model": "test/actor"}
     _write_config(hermes_home, {"moa": {"presets": {name: {"reference_models": [slot], "aggregator": slot}}}})
     for field, value, expected in (("fanout", "every_n:5", "every_n:5"), ("reference_timeout", "900", 900)):
         assert not _set_notice(_moa_key(name, field), value, capsys), field
@@ -92,12 +92,12 @@ def test_moa_aggregator_slot_fields_set_without_notice(name, hermes_home, capsys
     from hermes_cli.config import load_config
     from hermes_cli.moa_config import resolve_moa_preset
 
-    slot = {"provider": "openrouter", "model": "test/actor"}
+    slot = {"provider": "vendorc", "model": "test/actor"}
     _write_config(hermes_home, {"moa": {"presets": {name: {"reference_models": [slot], "aggregator": slot}}}})
-    for field, value in (("provider", "anthropic"), ("model", "test/judge"), ("reasoning_effort", "high")):
+    for field, value in (("provider", "vendora"), ("model", "test/judge"), ("reasoning_effort", "high")):
         assert not _set_notice(_moa_key(name, "aggregator." + field), value, capsys), field
     aggregator = resolve_moa_preset(load_config()["moa"], name)["aggregator"]
-    assert aggregator == {"provider": "anthropic", "model": "test/judge", "reasoning_effort": "high"}
+    assert aggregator == {"provider": "vendora", "model": "test/judge", "reasoning_effort": "high"}
 
 
 @pytest.mark.parametrize("key", [

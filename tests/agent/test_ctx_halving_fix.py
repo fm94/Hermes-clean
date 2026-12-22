@@ -38,8 +38,8 @@ class TestParseAvailableOutputTokens:
 
     # ── Should detect and extract ────────────────────────────────────────
 
-    def test_anthropic_canonical_format(self):
-        """Canonical Anthropic error: max_tokens: X > context_window: Y - input_tokens: Z = available_tokens: W"""
+    def test_vendora_canonical_format(self):
+        """Canonical Vendora error: max_tokens: X > context_window: Y - input_tokens: Z = available_tokens: W"""
         msg = (
             "max_tokens: 32768 > context_window: 200000 "
             "- input_tokens: 190000 = available_tokens: 10000"
@@ -104,17 +104,17 @@ class TestContextOverflowLimitSelection:
         assert get_context_length_from_provider_error(error_msg, 272_000) is None
 
 # ---------------------------------------------------------------------------
-# build_anthropic_kwargs — output cap clamping
+# build_vendora_kwargs — output cap clamping
 # ---------------------------------------------------------------------------
 
-class TestBuildAnthropicKwargsClamping:
+class TestBuildVendoraKwargsClamping:
     """The context_length clamp only fires when output ceiling > window.
-    For standard Anthropic models (output ceiling < window) it must not fire.
+    For standard Vendora models (output ceiling < window) it must not fire.
     """
 
     def _build(self, model, max_tokens=None, context_length=None):
-        from agent.anthropic_adapter import build_anthropic_kwargs
-        return build_anthropic_kwargs(
+        from agent.vendora_adapter import build_vendora_kwargs
+        return build_vendora_kwargs(
             model=model,
             messages=[{"role": "user", "content": "hi"}],
             tools=None,
@@ -125,13 +125,13 @@ class TestBuildAnthropicKwargsClamping:
 
     def test_no_clamping_when_output_ceiling_fits_in_window(self):
         """Opus 4.6 native output (128K) < context window (200K) — no clamping."""
-        from agent.anthropic_adapter import _get_anthropic_max_output
-        kwargs = self._build("claude-opus-4-6", context_length=200_000)
-        assert kwargs["max_tokens"] == _get_anthropic_max_output("claude-opus-4-6") < 200_000
+        from agent.vendora_adapter import _get_vendora_max_output
+        kwargs = self._build("vendorb-opus-4-6", context_length=200_000)
+        assert kwargs["max_tokens"] == _get_vendora_max_output("vendorb-opus-4-6") < 200_000
 
     def test_explicit_max_tokens_clamped_when_exceeds_window(self):
         """Explicit max_tokens larger than a small window is clamped."""
-        kwargs = self._build("claude-opus-4-6", max_tokens=32_768, context_length=16_000)
+        kwargs = self._build("vendorb-opus-4-6", max_tokens=32_768, context_length=16_000)
         assert kwargs["max_tokens"] == 15_999
 
 # ---------------------------------------------------------------------------
@@ -144,17 +144,17 @@ class TestEphemeralMaxOutputTokens:
     """
 
     def _make_agent(self):
-        """Return a minimal AIAgent with api_mode='anthropic_messages' and
+        """Return a minimal AIAgent with api_mode='vendora_messages' and
         a stubbed context_compressor, bypassing full __init__ cost."""
         from run_agent import AIAgent
         agent = object.__new__(AIAgent)
         # Minimal attributes used by _build_api_kwargs
-        agent.api_mode = "anthropic_messages"
-        agent.model = "claude-opus-4-6"
+        agent.api_mode = "vendora_messages"
+        agent.model = "vendorb-opus-4-6"
         agent.tools = []
         agent.max_tokens = None
         agent.reasoning_config = None
-        agent._is_anthropic_oauth = False
+        agent._is_vendora_oauth = False
         agent._ephemeral_max_output_tokens = None
 
         compressor = MagicMock()
@@ -162,10 +162,10 @@ class TestEphemeralMaxOutputTokens:
         agent.context_compressor = compressor
 
         # Stub out the internal message-preparation helper
-        agent._prepare_anthropic_messages_for_api = MagicMock(
+        agent._prepare_vendora_messages_for_api = MagicMock(
             return_value=[{"role": "user", "content": "hi"}]
         )
-        agent._anthropic_preserve_dots = MagicMock(return_value=False)
+        agent._vendora_preserve_dots = MagicMock(return_value=False)
         agent.request_overrides = {}
         return agent
 

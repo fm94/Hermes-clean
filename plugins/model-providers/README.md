@@ -5,10 +5,10 @@ directory layout mirrors `plugins/platforms/`:
 
 ```
 plugins/model-providers/
-├── openrouter/
+├── vendorc/
 │   ├── __init__.py      # registers the ProviderProfile
 │   └── plugin.yaml      # manifest: name, kind, version, description
-├── anthropic/
+├── vendora/
 │   ├── __init__.py
 │   └── plugin.yaml
 └── ...
@@ -64,7 +64,7 @@ chat_completions transport all auto-wire from the registry.
 ## Non-trivial profiles
 
 Override the `ProviderProfile` hooks in a subclass for per-provider
-quirks — see `plugins/model-providers/openrouter/__init__.py` for
+quirks — see `plugins/model-providers/vendorc/__init__.py` for
 `build_extra_body` and `build_api_kwargs_extras` examples, and
-`plugins/model-providers/vertex/__init__.py` for Gemini `thinking_config`
+`plugins/model-providers/vendoro/__init__.py` for Vendord `thinking_config`
 translation.

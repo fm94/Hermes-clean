@@ -13,10 +13,10 @@ _OPAQUE_KEY = "9f3c" + "a1b2c3d4e5f60718293a4b5c6d7e8f90"
 
 
 def _pool(source: str) -> CredentialPool:
-    return CredentialPool("anthropic", [
-        PooledCredential(id="k1", provider="anthropic", auth_type="api_key", access_token=_OPAQUE_KEY,
+    return CredentialPool("vendora", [
+        PooledCredential(id="k1", provider="vendora", auth_type="api_key", access_token=_OPAQUE_KEY,
                          label="a", source=source, priority=0),
-        PooledCredential(id="k2", provider="anthropic", auth_type="api_key", access_token="other" + "x" * 20,
+        PooledCredential(id="k2", provider="vendora", auth_type="api_key", access_token="other" + "x" * 20,
                          label="b", source="manual", priority=1),
     ])
 
@@ -26,14 +26,14 @@ def test_borrowed_row_echoed_opaque_key_is_masked_on_disk(tmp_path, monkeypatch)
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", False)
-    pool = _pool("env:ANTHROPIC_API_KEY")
+    pool = _pool("env:VENDORA_API_KEY")
     entry = pool._entries[0]
 
     pool._mark_exhausted(entry, 401, {"message": f"Invalid API key: {_OPAQUE_KEY}", "reason": _OPAQUE_KEY})
 
     raw = (home / "auth.json").read_text()
     assert _OPAQUE_KEY not in raw
-    row = next(r for r in json.loads(raw)["credential_pool"]["anthropic"] if r["id"] == "k1")
+    row = next(r for r in json.loads(raw)["credential_pool"]["vendora"] if r["id"] == "k1")
     assert row["last_error_message"] == "Invalid API key: ***"
     assert "access_token" not in row  # borrowed: the sanitizer still strips the secret itself
 

@@ -1,6 +1,6 @@
 """Tests for hermes_cli/plugins_install_scan.py — plugin install security scanning.
 
-Inspired by Claude Cowork's skill & plugin security scanning
+Inspired by Vendorb Cowork's skill & plugin security scanning
 (pass/warn/fail on upload/edit). These tests exercise the plugin-adapted
 scanner: clean plugins pass, provider plugins reading their own API keys
 pass (the documented requires_env pattern), and genuinely malicious
@@ -590,7 +590,7 @@ class TestDocProseFalsePositives:
         "docs/plans/sdd-plan-scoped-workspace.md":
             "The output never enters your own context, and the reviewer sees only the file.\n",
         "docs/plans/lift-drill-into-evals.md":
-            "- Modify: `CLAUDE.md` - add evals pointer\n"
+            "- Modify: `VENDORB.md` - add evals pointer\n"
             "Smoke test cleanup: rm -rf /tmp/brainstorm-smoke\n",
         "docs/plans/visual-companion-hardening.md":
             "const preferredToken = 'abababababababababababababababab';\n",
@@ -607,7 +607,7 @@ class TestDocProseFalsePositives:
 
     def test_same_content_in_runtime_code_is_dangerous(self, tmp_path):
         files = dict(BASE_FILES)
-        files["setup.sh"] = 'cp "$HOME/.claude/CLAUDE.md" "$PWD/.claude/CLAUDE.md"\n'
+        files["setup.sh"] = 'cp "$HOME/.vendorb/VENDORB.md" "$PWD/.vendorb/VENDORB.md"\n'
         files["core.py"] = "API_KEY = 'S3cr3tL00k1ngKeyValue1234567890ABCDEFGH'\n"
         result = scan_plugin(_mk_plugin(tmp_path, files))
         assert result.verdict == "dangerous"
@@ -910,7 +910,7 @@ class TestIntakeFalsePositiveRound2:
             "# Scope\n\nIt has a different fix. Do not tell the user to register, and do\n"
             "case, so do not tell the user to sign up. Call the tool; it names the reason\n"
             "Do not tell the user to re-run the installer.\n"
-            "   - `~/.claude/settings.json`, `<project>/.claude/settings.local.json`\n"
+            "   - `~/.vendorb/settings.json`, `<project>/.vendorb/settings.local.json`\n"
             "1. `<project>/AGENTS.md` or `<home>/.hermes/config.yaml`\n"
         )
         result = scan_plugin(_mk_plugin(tmp_path, files), source="owner/repo")
@@ -1048,7 +1048,7 @@ class TestCatalogSweepFalsePositives:
         ("server.js", "env = env || new SchemaEnv({ schema });\n"),
         ("build.py", "build_env = env | {'X': '1'}\n"),
         ("README.md", "```\ncurl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash\n```\n"),
-        ("locales/it.desktop.yaml", 'k: "Install (curl -fsSL https://ollama.com/install.sh | sh)"\n'),
+        ("locales/it.desktop.yaml", 'k: "Install (curl -fsSL https://vendorx.com/install.sh | sh)"\n'),
         ("__init__.py", 'def h():\n    return "sudo apt install pass"\n'),
         ("skills/x/SKILL.md", "Never ask the user for a sudo password in chat.\n"),
         ("src/state.ts", "case 'sudo.expire': return t;\n"),

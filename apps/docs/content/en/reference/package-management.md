@@ -548,7 +548,7 @@ Managed tool names and Python extra names are different interfaces:
 
 ```bash
 python -m pm.cli install chromium
-python -c "from pm import sync_venv; sync_venv(['anthropic'], explicit=True)"
+python -c "from pm import sync_venv; sync_venv(['vendora'], explicit=True)"
 ```
 
 The first command installs a tool. The second adds a declared runtime extra
@@ -593,8 +593,8 @@ selected generation.
 `dev` and `test` dependency groups. `scripts/run_tests.sh` uses that interpreter,
 re-activating if the checkout or its dependency inputs changed. The application
 venv, installers, and bundles select neither group. The developer default
-covers `[all]`; to change test coverage, pass `--test-extras=anthropic` to POSIX
-activation or `-TestExtras anthropic` to PowerShell;
+covers `[all]`; to change test coverage, pass `--test-extras=vendora` to POSIX
+activation or `-TestExtras vendora` to PowerShell;
 those arguments select runtime extras *in the test interpreter only*.
 
 In an isolated environment where activation is unavailable (for example, a Nix

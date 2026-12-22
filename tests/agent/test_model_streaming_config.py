@@ -3,7 +3,7 @@
 The conversation loop prefers ``stream=True`` for every turn — subagents
 included — for liveness health-checking (#3120). Self-hosted OpenAI-compatible
 backends with broken streaming tool-call paths (e.g. vLLM
-``--tool-call-parser qwen3_xml`` + reasoning parser) can leak tool-call markup
+``--tool-call-parser vendorag3_xml`` + reasoning parser) can leak tool-call markup
 into plain text and return zero ``tool_calls``, silently no-oping delegated
 tasks. ``model.streaming: false`` must seed ``_disable_streaming`` at agent
 init so the whole session (parent and subagents) uses the non-streaming path.

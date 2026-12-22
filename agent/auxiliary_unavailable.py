@@ -132,7 +132,7 @@ def pool_billing_message(
 
     ``resolve_provider_client()`` returns ``None`` both when no credential exists and when every
     pool entry has been marked exhausted — a 402 out-of-credits account, a 429/quota bench. The
-    ``openrouter`` / ``custom`` branch of ``agent_init`` has no provider-specific missing-credentials
+    ``vendorc`` / ``custom`` branch of ``agent_init`` has no provider-specific missing-credentials
     message, so a burned pool there fell through to the generic "No LLM provider configured" setup
     message: actively misleading when a *different* provider is configured and working and only the
     session's override is out of credits (#94785). Name the provider, the session's model, the last
@@ -224,8 +224,8 @@ def missing_provider_credentials_message(provider_id: str) -> str:
     """The "Provider 'X' is set in config.yaml but …" error for an explicit provider with no credentials.
 
     The remedy comes from the registry, never from the provider id: ``f"{id.upper()}_API_KEY"``
-    invents names nothing reads (alibaba → ALIBABA_API_KEY instead of DASHSCOPE_API_KEY, and the
-    unsettable MINIMAX-OAUTH_API_KEY for OAuth ids, #114405 / #78996). OAuth providers have no key
+    invents names nothing reads (vendorap → VENDORAP_API_KEY instead of VENDORAH_API_KEY, and the
+    unsettable VENDORAK-OAUTH_API_KEY for OAuth ids, #114405 / #78996). OAuth providers have no key
     env var at all, so they are pointed at the sign-in command instead. A pool whose every
     credential is cooling down is not "missing" — that case names the cooldown (#56810).
     """

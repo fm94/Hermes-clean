@@ -19,8 +19,8 @@ const TITLE = 'This computer can run a model locally'
 const SETTLED_MS = 10 * 60_000 + 30_000
 
 const MODEL: LocalCatalogModel = {
-  id: 'Qwen3.6-27B-UD-Q4_K_XL',
-  display_name: 'Qwen3.6 27B',
+  id: 'Vendorag3.6-27B-UD-Q4_K_XL',
+  display_name: 'Vendorag3.6 27B',
   description: 'Best all-round agent model',
   size_bytes: 17.6 * 2 ** 30,
   size_label: '17.6 GB',

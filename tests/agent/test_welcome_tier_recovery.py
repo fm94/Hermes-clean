@@ -77,7 +77,7 @@ class TestDarkTier403:
         assert _classify(_gateway_error(403, body)).error_context.get("welcome_route") == "tier_disabled"
 
     def test_a_403_from_another_provider_on_any_host_is_untouched(self):
-        result = classify_api_error(_generic_403(), provider="openrouter", base_url=WELCOME)
+        result = classify_api_error(_generic_403(), provider="vendorc", base_url=WELCOME)
         assert "welcome_route" not in result.error_context
 
 
@@ -335,17 +335,17 @@ class TestFreeTierCooldownCutoff:
         agent = _backoff_agent(platform=platform)
         assert free_tier_cooldown_ends_turn(agent, err, WELCOME) is False
         compute_error_backoff(agent, err, retry_count=1, max_retries=3, is_rate_limited=True,
-                              is_zai_coding_overload=False, base_url=WELCOME, model="nous/welcome")
+                              is_vendorbl_coding_overload=False, base_url=WELCOME, model="nous/welcome")
         assert "Resets in ~" in agent.buffered[0]
 
     def test_a_paid_long_wait_stays_buffered_with_mains_attempt_numbers(self):
         """A paid 300 s Retry-After: the status line is buffered (replayed only if every retry
         fails) and the live wait line names the attempt that just failed, as on main."""
         from agent.turn_recovery import compute_error_backoff
-        agent = _backoff_agent(provider="openrouter", api_key="sk-or-test", platform="desktop")
+        agent = _backoff_agent(provider="vendorc", api_key="sk-or-test", platform="desktop")
         err = _plain_429(300)
         wait = compute_error_backoff(agent, err, retry_count=1, max_retries=3, is_rate_limited=True,
-                                     is_zai_coding_overload=False, base_url="https://openrouter.ai/api/v1", model="m")
+                                     is_vendorbl_coding_overload=False, base_url="https://vendorc.ai/api/v1", model="m")
         assert wait == 300
         assert agent.emitted == [] and len(agent.buffered) == 1
         assert "(attempt 1/3)" in agent.waits[0]

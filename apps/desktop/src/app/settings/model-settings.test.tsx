@@ -259,12 +259,12 @@ describe('ModelSettings', () => {
   })
 
   it('deep-links a known OAuth provider row into its scoped setup flow', async () => {
-    getGlobalModelInfo.mockResolvedValueOnce({ provider: 'anthropic', model: '' })
+    getGlobalModelInfo.mockResolvedValueOnce({ provider: 'vendora', model: '' })
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
         {
-          name: 'Anthropic',
-          slug: 'anthropic',
+          name: 'Vendora',
+          slug: 'vendora',
           models: [],
           authenticated: false,
           auth_type: 'oauth'
@@ -274,9 +274,9 @@ describe('ModelSettings', () => {
 
     renderModelSettings('leverage-ai')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Set up Anthropic' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Set up Vendora' }))
 
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('anthropic', 'leverage-ai')
+    expect(startManualProviderOAuth).toHaveBeenCalledWith('vendora', 'leverage-ai')
     expect(startManualLocalEndpoint).not.toHaveBeenCalled()
     expect(startManualOnboarding).not.toHaveBeenCalled()
   })
@@ -330,9 +330,9 @@ describe('ModelSettings', () => {
           authenticated: true
         },
         {
-          name: 'Ollama',
-          slug: 'local-ollama',
-          models: ['qwen3:latest'],
+          name: 'Vendorx',
+          slug: 'local-vendorx',
+          models: ['vendorag3:latest'],
           authenticated: true,
           is_user_defined: true,
           api_url: 'http://localhost:11434/v1'
@@ -341,8 +341,8 @@ describe('ModelSettings', () => {
     })
     setModelAssignment.mockResolvedValueOnce({
       ok: true,
-      provider: 'local-ollama',
-      model: 'qwen3:latest',
+      provider: 'local-vendorx',
+      model: 'vendorag3:latest',
       gateway_tools: []
     })
 
@@ -350,18 +350,18 @@ describe('ModelSettings', () => {
 
     const providerSelect = (await screen.findAllByRole('combobox'))[0]
     fireEvent.click(providerSelect)
-    fireEvent.click(await screen.findByRole('option', { name: 'Ollama' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'Vendorx' }))
 
     const modelSelect = (await screen.findAllByRole('combobox'))[1]
     fireEvent.click(modelSelect)
-    fireEvent.click(await screen.findByRole('option', { name: 'qwen3:latest' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'vendorag3:latest' }))
 
     fireEvent.click(await screen.findByRole('button', { name: 'Apply' }))
 
     await waitFor(() =>
       expect(setModelAssignment).toHaveBeenCalledWith({
-        model: 'qwen3:latest',
-        provider: 'local-ollama',
+        model: 'vendorag3:latest',
+        provider: 'local-vendorx',
         scope: 'main',
         base_url: 'http://localhost:11434/v1'
       })
@@ -446,7 +446,7 @@ describe('ModelSettings', () => {
         { task: 'vision', provider: 'auto', model: '', base_url: '' },
         {
           task: 'grill_tab',
-          provider: 'openrouter',
+          provider: 'vendorc',
           model: 'openai/gpt-5-mini',
           base_url: '',
           label: 'Grill Tab',
@@ -472,7 +472,7 @@ describe('ModelSettings', () => {
     getAuxiliaryModels.mockResolvedValueOnce({
       main: { provider: 'nous', model: 'hermes-4' },
       tasks: [
-        { task: 'compression', provider: 'openrouter', model: 'vendor/fast', base_url: '' },
+        { task: 'compression', provider: 'vendorc', model: 'vendor/fast', base_url: '' },
         {
           task: 'side_task',
           provider: 'auto',
@@ -482,7 +482,7 @@ describe('ModelSettings', () => {
           hint: 'side model for side',
           plugin: 'side',
           inherit_from: 'compression',
-          effective: { provider: 'openrouter', model: 'vendor/fast', base_url: '' }
+          effective: { provider: 'vendorc', model: 'vendor/fast', base_url: '' }
         },
         {
           task: 'pinned_task',
@@ -499,7 +499,7 @@ describe('ModelSettings', () => {
     })
     await renderModelSettings()
 
-    expect(await screen.findByText('inherits Compression · openrouter · vendor/fast')).toBeTruthy()
+    expect(await screen.findByText('inherits Compression · vendorc · vendor/fast')).toBeTruthy()
     // Only the pinned inheriting row offers the way back to its base.
     const follow = screen.getAllByRole('button', { name: 'Follow Compression' })
     expect(follow).toHaveLength(1)
@@ -582,18 +582,18 @@ describe('ModelSettings', () => {
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
         {
-          name: 'Ollama',
-          slug: 'local-ollama',
-          models: ['qwen3:latest'],
+          name: 'Vendorx',
+          slug: 'local-vendorx',
+          models: ['vendorag3:latest'],
           authenticated: true,
           is_user_defined: true,
           api_url: 'http://localhost:11434/v1'
         }
       ]
     })
-    getGlobalModelInfo.mockResolvedValueOnce({ provider: 'local-ollama', model: 'qwen3:latest' })
+    getGlobalModelInfo.mockResolvedValueOnce({ provider: 'local-vendorx', model: 'vendorag3:latest' })
     getAuxiliaryModels.mockResolvedValueOnce({
-      main: { provider: 'local-ollama', model: 'qwen3:latest' },
+      main: { provider: 'local-vendorx', model: 'vendorag3:latest' },
       tasks: [{ task: 'vision', provider: 'auto', model: '', base_url: '' }]
     })
 
@@ -604,8 +604,8 @@ describe('ModelSettings', () => {
 
     await waitFor(() =>
       expect(setModelAssignment).toHaveBeenCalledWith({
-        model: 'qwen3:latest',
-        provider: 'local-ollama',
+        model: 'vendorag3:latest',
+        provider: 'local-vendorx',
         scope: 'auxiliary',
         task: 'vision',
         base_url: 'http://localhost:11434/v1'
@@ -666,8 +666,8 @@ describe('ModelSettings', () => {
   it('warns when a main switch leaves auxiliary tasks pinned to another provider', async () => {
     setModelAssignment.mockResolvedValueOnce({
       ok: true,
-      provider: 'openrouter',
-      model: 'anthropic/claude-opus-4.7',
+      provider: 'vendorc',
+      model: 'vendora/vendorb-opus-4.7',
       gateway_tools: [],
       stale_aux: [{ task: 'compression', provider: 'nous', model: 'hermes-4' }]
     })
@@ -688,7 +688,7 @@ describe('ModelSettings', () => {
     async locale => {
       getAuxiliaryModels.mockResolvedValueOnce({
         main: { provider: 'nous', model: 'hermes-4' },
-        tasks: [{ task: 'curator', provider: 'openrouter', model: 'fixture-model', base_url: '' }]
+        tasks: [{ task: 'curator', provider: 'vendorc', model: 'fixture-model', base_url: '' }]
       })
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
       render(
@@ -701,7 +701,7 @@ describe('ModelSettings', () => {
         </MemoryRouter>
       )
       expect(await screen.findByText(/仍由/)).toBeTruthy()
-      expect(screen.getByText('openrouter')).toBeTruthy()
+      expect(screen.getByText('vendorc')).toBeTruthy()
       expect(
         screen.getAllByRole('button', { name: resolveTranslations(locale).settings.model.resetAllToMain }).length
       ).toBeGreaterThan(0)
@@ -714,7 +714,7 @@ describe('ModelSettings', () => {
   it('shows a persistent banner when a loaded aux slot mismatches the main provider', async () => {
     getAuxiliaryModels.mockResolvedValueOnce({
       main: { provider: 'nous', model: 'hermes-4' },
-      tasks: [{ task: 'curator', provider: 'openrouter', model: 'anthropic/claude-opus-4.7', base_url: '' }]
+      tasks: [{ task: 'curator', provider: 'vendorc', model: 'vendora/vendorb-opus-4.7', base_url: '' }]
     })
 
     renderModelSettings()
@@ -726,7 +726,7 @@ describe('ModelSettings', () => {
   it('does not warn when an aux slot uses the main alias', async () => {
     getAuxiliaryModels.mockResolvedValueOnce({
       main: { provider: 'nous', model: 'hermes-4' },
-      tasks: [{ task: 'vision', provider: 'main', model: 'kimi-k3', base_url: '' }]
+      tasks: [{ task: 'vision', provider: 'main', model: 'vendoraf-k3', base_url: '' }]
     })
 
     renderModelSettings()
@@ -739,7 +739,7 @@ describe('ModelSettings', () => {
 
   it('does not flag an aux slot pinned to a local/LAN endpoint and shows its base_url', async () => {
     getAuxiliaryModels.mockResolvedValueOnce({
-      main: { provider: 'ollama-cloud', model: 'glm-5.3-flash' },
+      main: { provider: 'vendorx-cloud', model: 'vendoraj-5.3-flash' },
       tasks: [
         {
           task: 'title_generation',
@@ -862,9 +862,9 @@ describe('ModelSettings MoA preset editor', () => {
       default: {
         reference_models: [
           { provider: 'nous', model: 'hermes-4' },
-          { provider: 'openrouter', model: 'deepseek/deepseek-v4-pro' }
+          { provider: 'vendorc', model: 'vendorad/vendorad-v4-pro' }
         ],
-        aggregator: { provider: 'openrouter', model: 'anthropic/claude-opus-4.8' },
+        aggregator: { provider: 'vendorc', model: 'vendora/vendorb-opus-4.8' },
         reference_temperature: 0,
         aggregator_temperature: 0,
 
@@ -873,9 +873,9 @@ describe('ModelSettings MoA preset editor', () => {
     },
     reference_models: [
       { provider: 'nous', model: 'hermes-4' },
-      { provider: 'openrouter', model: 'deepseek/deepseek-v4-pro' }
+      { provider: 'vendorc', model: 'vendorad/vendorad-v4-pro' }
     ],
-    aggregator: { provider: 'openrouter', model: 'anthropic/claude-opus-4.8' },
+    aggregator: { provider: 'vendorc', model: 'vendora/vendorb-opus-4.8' },
     reference_temperature: 0,
     aggregator_temperature: 0,
 
@@ -893,9 +893,9 @@ describe('ModelSettings MoA preset editor', () => {
           capabilities: { 'hermes-4': { reasoning: true, fast: true } }
         },
         {
-          name: 'OpenRouter',
-          slug: 'openrouter',
-          models: ['deepseek/deepseek-v4-pro', 'anthropic/claude-opus-4.8'],
+          name: 'Vendorc',
+          slug: 'vendorc',
+          models: ['vendorad/vendorad-v4-pro', 'vendora/vendorb-opus-4.8'],
           authenticated: true
         }
       ]
@@ -963,7 +963,7 @@ describe('ModelSettings MoA preset editor', () => {
       await openReferenceEditor()
 
       fireEvent.click(slotSelects().ref1Provider)
-      fireEvent.click(await screen.findByRole('option', { name: 'OpenRouter' }))
+      fireEvent.click(await screen.findByRole('option', { name: 'Vendorc' }))
 
       // Model was cleared by the provider change → config incomplete → the
       // debounced autosave must NOT fire, even well past the 600ms window.
@@ -981,27 +981,27 @@ describe('ModelSettings MoA preset editor', () => {
       await openReferenceEditor()
 
       fireEvent.click(slotSelects().ref1Provider)
-      fireEvent.click(await screen.findByRole('option', { name: 'OpenRouter' }))
+      fireEvent.click(await screen.findByRole('option', { name: 'Vendorc' }))
       await vi.advanceTimersByTimeAsync(700)
 
       fireEvent.click(slotSelects().ref1Model)
-      fireEvent.click(await screen.findByRole('option', { name: 'anthropic/claude-opus-4.8' }))
+      fireEvent.click(await screen.findByRole('option', { name: 'vendora/vendorb-opus-4.8' }))
       await vi.advanceTimersByTimeAsync(700)
 
       expect(saveMoaModels).toHaveBeenCalledTimes(1)
       const sent = saveMoaModels.mock.calls[0][0] as ReturnType<typeof moaConfig>
       expect(sent.presets.default.reference_models[0]).toEqual({
-        provider: 'openrouter',
-        model: 'anthropic/claude-opus-4.8'
+        provider: 'vendorc',
+        model: 'vendora/vendorb-opus-4.8'
       })
       // The untouched slots ride along unchanged — nothing reverts to defaults.
       expect(sent.presets.default.reference_models[1]).toEqual({
-        provider: 'openrouter',
-        model: 'deepseek/deepseek-v4-pro'
+        provider: 'vendorc',
+        model: 'vendorad/vendorad-v4-pro'
       })
       expect(sent.presets.default.aggregator).toEqual({
-        provider: 'openrouter',
-        model: 'anthropic/claude-opus-4.8'
+        provider: 'vendorc',
+        model: 'vendora/vendorb-opus-4.8'
       })
     } finally {
       vi.useRealTimers()
@@ -1044,7 +1044,7 @@ describe('ModelSettings MoA preset editor', () => {
             default: expect.objectContaining({
               reference_models: [
                 expect.objectContaining({ provider: 'nous', model: 'hermes-4', enabled: false }),
-                expect.objectContaining({ provider: 'openrouter', model: 'deepseek/deepseek-v4-pro' })
+                expect.objectContaining({ provider: 'vendorc', model: 'vendorad/vendorad-v4-pro' })
               ]
             })
           })
@@ -1064,9 +1064,9 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
   const preset = {
     reference_models: [
       { provider: 'nous', model: 'hermes-4' },
-      { provider: 'openrouter', model: 'deepseek/deepseek-v4-pro' }
+      { provider: 'vendorc', model: 'vendorad/vendorad-v4-pro' }
     ],
-    aggregator: { provider: 'openrouter', model: 'anthropic/claude-opus-4.8' },
+    aggregator: { provider: 'vendorc', model: 'vendora/vendorb-opus-4.8' },
     enabled: true
   }
 
@@ -1094,7 +1094,7 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
   }
 
   beforeEach(() => {
-    answer([nous, skeleton('openrouter', 'OpenRouter')])
+    answer([nous, skeleton('vendorc', 'Vendorc')])
     getMoaModels.mockResolvedValue({ default_preset: 'default', active_preset: '', presets: { default: preset } })
   })
 
@@ -1147,9 +1147,9 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
   })
 
   it.each([
-    ['the provider is excluded from the picker', 'openrouter', [nous]],
-    ['the slot names an alias the app cannot match', 'google', [nous, { ...nous, slug: 'gemini', name: 'Google AI Studio' }]],
-    ['the slot spells a connected provider in upper case', 'OPENROUTER', [nous, { ...nous, slug: 'openrouter', name: 'OpenRouter' }]],
+    ['the provider is excluded from the picker', 'vendorc', [nous]],
+    ['the slot names an alias the app cannot match', 'google', [nous, { ...nous, slug: 'vendord', name: 'Google AI Studio' }]],
+    ['the slot spells a connected provider in upper case', 'VENDORC', [nous, { ...nous, slug: 'vendorc', name: 'Vendorc' }]],
     ['the slot is the generic custom endpoint on a fresh home', 'custom', [nous, skeleton('custom', 'custom')]],
     [
       'the slot is the generic custom endpoint on the managed local server',
@@ -1161,10 +1161,10 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
       'llamacpp',
       [nous, { name: 'Local', slug: 'llamacpp', models: ['Local-A'], authenticated: true, auth_type: 'local' }]
     ],
-    ['the not-connected row names no credential setup', 'openrouter', [nous, { ...skeleton('openrouter', 'OpenRouter'), auth_type: undefined }]],
+    ['the not-connected row names no credential setup', 'vendorc', [nous, { ...skeleton('vendorc', 'Vendorc'), auth_type: undefined }]],
     // Rows as the server lists them for credentials the Providers page cannot collect.
-    ['the provider uses cloud SDK credentials (Bedrock, IAM role)', 'bedrock', [nous, skeleton('bedrock', 'AWS Bedrock', 'aws_sdk')]],
-    ['the provider uses ambient credentials (Vertex, ADC)', 'vertex', [nous, skeleton('vertex', 'Google Vertex AI', 'vertex')]]
+    ['the provider uses cloud SDK credentials (Vendorn, IAM role)', 'vendorn', [nous, skeleton('vendorn', 'AWS Vendorn', 'aws_sdk')]],
+    ['the provider uses ambient credentials (Vendoro, ADC)', 'vendoro', [nous, skeleton('vendoro', 'Google Vendoro AI', 'vendoro')]]
   ])('flags no working slot when %s', async (_case, provider, status) => {
     answer(status)
     getMoaModels.mockResolvedValue({
@@ -1209,7 +1209,7 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
   })
 
   it('marks the stock preset on a fresh install with the state, not a verdict', async () => {
-    answer([nous, skeleton('openai-codex', 'ChatGPT or Codex Subscription', 'oauth_external'), skeleton('openrouter', 'OpenRouter')])
+    answer([nous, skeleton('vendorac', 'ChatGPT or Codex Subscription', 'oauth_external'), skeleton('vendorc', 'Vendorc')])
     getMoaModels.mockResolvedValue({
       default_preset: 'default',
       active_preset: '',
@@ -1217,8 +1217,8 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
         default: {
           ...preset,
           reference_models: [
-            { provider: 'openai-codex', model: 'gpt-demo' },
-            { provider: 'openrouter', model: 'deepseek/deepseek-v4-pro' }
+            { provider: 'vendorac', model: 'gpt-demo' },
+            { provider: 'vendorc', model: 'vendorad/vendorad-v4-pro' }
           ]
         }
       }
@@ -1231,9 +1231,9 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
   })
 
   it('shows no mark while the re-read after activating a key is pending, then the new answer', async () => {
-    const openrouter = { ...skeleton('openrouter', 'OpenRouter'), key_env: 'OPENROUTER_API_KEY' }
-    answer([openrouter], [openrouter])
-    getGlobalModelInfo.mockResolvedValue({ provider: 'openrouter', model: 'demo' })
+    const vendorc = { ...skeleton('vendorc', 'Vendorc'), key_env: 'VENDORC_API_KEY' }
+    answer([vendorc], [vendorc])
+    getGlobalModelInfo.mockResolvedValue({ provider: 'vendorc', model: 'demo' })
     act(() => $shellChoice.set(true))
     render(
       <MemoryRouter>
@@ -1246,12 +1246,12 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
 
     let settle: (value: unknown) => void = () => {}
     getUnconfiguredModelOptions.mockImplementation(() => new Promise(resolve => (settle = resolve)))
-    fireEvent.change(screen.getByPlaceholderText('Paste OPENROUTER_API_KEY'), { target: { value: 'fixture' } })
+    fireEvent.change(screen.getByPlaceholderText('Paste VENDORC_API_KEY'), { target: { value: 'fixture' } })
     fireEvent.click(screen.getByRole('button', { name: 'Activate' }))
     await waitFor(() => expect(getUnconfiguredModelOptions).toHaveBeenCalledTimes(2))
 
     expect(screen.queryByText(en.moaNotConnected)).toBeNull()
-    await act(async () => settle({ providers: [openrouter] }))
+    await act(async () => settle({ providers: [vendorc] }))
     expect((await screen.findAllByText(en.moaNotConnected)).length).toBeGreaterThan(0)
   })
 
@@ -1261,7 +1261,7 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
     await screen.findAllByText(en.moaNotConnected)
 
     // The overlay's completion invalidates the model-options family (wiring.tsx onCompleted).
-    answer([nous, { ...nous, slug: 'openrouter', name: 'OpenRouter' }])
+    answer([nous, { ...nous, slug: 'vendorc', name: 'Vendorc' }])
     await act(async () => client.invalidateQueries({ queryKey: ['model-options'] }))
 
     await waitFor(() => expect(screen.queryByText(en.moaNotConnected)).toBeNull())
@@ -1289,8 +1289,8 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
     answer([
       nous,
       {
-        ...skeleton('openrouter', 'OpenRouter'),
-        models: ['deepseek/deepseek-v4-pro'],
+        ...skeleton('vendorc', 'Vendorc'),
+        models: ['vendorad/vendorad-v4-pro'],
         source: 'configured-current',
         is_current: true
       }
@@ -1363,7 +1363,7 @@ describe('ModelSettings stale-aux banner dismissal', () => {
 
   const staleAux = {
     main: { provider: 'nous', model: 'hermes-4' },
-    tasks: [{ task: 'vision', provider: 'alibaba', model: 'qwen3.6-flash', base_url: '' }]
+    tasks: [{ task: 'vision', provider: 'vendorap', model: 'vendorag3.6-flash', base_url: '' }]
   }
 
   it('hides the persistent stale-aux banner after acknowledging it, and re-arms when the main provider changes', async () => {
@@ -1385,7 +1385,7 @@ describe('ModelSettings stale-aux banner dismissal', () => {
     // A main-provider switch re-arms the banner: the acknowledged
     // configuration no longer matches what is running.
     cleanup()
-    getGlobalModelInfo.mockResolvedValue({ provider: 'openrouter', model: 'hermes-4' })
+    getGlobalModelInfo.mockResolvedValue({ provider: 'vendorc', model: 'hermes-4' })
     renderModelSettings()
     expect(await screen.findByText(/still run on/)).toBeTruthy()
     // The dismiss affordance is offered again for the new configuration.
@@ -1395,8 +1395,8 @@ describe('ModelSettings stale-aux banner dismissal', () => {
   it('keeps the post-switch notice undismissable — it announces a change that just happened', async () => {
     setModelAssignment.mockResolvedValueOnce({
       ok: true,
-      provider: 'openrouter',
-      model: 'anthropic/claude-opus-4.7',
+      provider: 'vendorc',
+      model: 'vendora/vendorb-opus-4.7',
       gateway_tools: [],
       stale_aux: [{ task: 'compression', provider: 'nous', model: 'hermes-4' }]
     })

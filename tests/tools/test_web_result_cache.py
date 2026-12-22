@@ -70,48 +70,48 @@ def test_slice_search_response_trims_to_requested_limit():
 
 def test_search_memo_hit_within_ttl():
     memo = SearchMemo()
-    memo.store("firecrawl", "weather in vegas", 5, _ok_response())
-    hit = memo.lookup("firecrawl", "Weather In Vegas", 8)  # same bucket (10)
+    memo.store("vendoraa", "weather in vegas", 5, _ok_response())
+    hit = memo.lookup("vendoraa", "Weather In Vegas", 8)  # same bucket (10)
     assert hit is not None and hit["success"]
 
 
 def test_search_memo_miss_across_providers_and_buckets():
     memo = SearchMemo()
-    memo.store("firecrawl", "q", 5, _ok_response())
+    memo.store("vendoraa", "q", 5, _ok_response())
     assert memo.lookup("keenable", "q", 5) is None        # different provider
-    assert memo.lookup("firecrawl", "q", 15) is None      # different bucket
-    assert memo.lookup("firecrawl", "other", 5) is None   # different query
+    assert memo.lookup("vendoraa", "q", 15) is None      # different bucket
+    assert memo.lookup("vendoraa", "other", 5) is None   # different query
 
 
 def test_search_memo_expires_after_ttl(monkeypatch):
     memo = SearchMemo()
-    memo.store("firecrawl", "q", 5, _ok_response())
+    memo.store("vendoraa", "q", 5, _ok_response())
     monkeypatch.setattr(wrc, "ttl_seconds", lambda: 0.0)
     # store used the old TTL; force expiry by advancing the expiry clock
     real = wrc.hermes_time.deadline_clock
     monkeypatch.setattr(wrc.hermes_time, "deadline_clock", lambda: real() + 100 * 3600)
-    assert memo.lookup("firecrawl", "q", 5) is None
+    assert memo.lookup("vendoraa", "q", 5) is None
 
 
 def test_search_memo_never_caches_failures():
     memo = SearchMemo()
-    memo.store("firecrawl", "q", 5, {"success": False, "error": "boom"})
-    assert memo.lookup("firecrawl", "q", 5) is None
+    memo.store("vendoraa", "q", 5, {"success": False, "error": "boom"})
+    assert memo.lookup("vendoraa", "q", 5) is None
 
 
 def test_search_memo_disabled_by_config(monkeypatch):
     monkeypatch.setattr(wrc, "_web_config", lambda: {"cache_enabled": False})
     memo = SearchMemo()
-    memo.store("firecrawl", "q", 5, _ok_response())
-    assert memo.lookup("firecrawl", "q", 5) is None
+    memo.store("vendoraa", "q", 5, _ok_response())
+    assert memo.lookup("vendoraa", "q", 5) is None
 
 
 def test_search_memo_hit_returns_copy():
     memo = SearchMemo()
-    memo.store("firecrawl", "q", 5, _ok_response())
-    first = memo.lookup("firecrawl", "q", 5)
+    memo.store("vendoraa", "q", 5, _ok_response())
+    first = memo.lookup("vendoraa", "q", 5)
     first["data"]["web"].clear()
-    second = memo.lookup("firecrawl", "q", 5)
+    second = memo.lookup("vendoraa", "q", 5)
     assert len(second["data"]["web"]) == 10
 
 
@@ -183,10 +183,10 @@ def test_extract_cache_formats_do_not_overwrite_each_other(_isolated_cache):
 def test_extract_cache_provider_participates_in_key(_isolated_cache):
     """Switching extract backends within the TTL must not serve the old
     backend's rendering (#94618 review, additional risk 3)."""
-    extract_cache_put("https://e.com/p", "firecrawl version", provider="firecrawl")
+    extract_cache_put("https://e.com/p", "vendoraa version", provider="vendoraa")
     assert extract_cache_get("https://e.com/p", provider="keenable") is None
-    hit = extract_cache_get("https://e.com/p", provider="firecrawl")
-    assert hit is not None and hit["content"] == "firecrawl version"
+    hit = extract_cache_get("https://e.com/p", provider="vendoraa")
+    assert hit is not None and hit["content"] == "vendoraa version"
 
 
 def test_extract_cache_oversized_page_not_indexed(_isolated_cache):
@@ -238,7 +238,7 @@ class TestCacheExemptHosts:
     @pytest.mark.parametrize("pattern,url", [
         ("mysite.vercel.app", "https://mysite.vercel.app/page"),
         ("MYSITE.VERCEL.APP", "https://mysite.vercel.app/page"),   # case
-        ("*.ngrok-free.app", "https://abc123.ngrok-free.app/"),
+        ("*.nvendore-free.app", "https://abc123.nvendore-free.app/"),
         ("mysite.dev", "https://preview.mysite.dev/build/7"),      # suffix
         ("mysite.dev", "https://mysite.dev/"),                     # exact
     ])

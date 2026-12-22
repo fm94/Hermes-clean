@@ -56,8 +56,8 @@ function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'payload-sign-cache-test-'))
   const tool = path.join(root, 'tool')
   fs.writeFileSync(tool, 'test tool bytes')
-  const env = { AZURE_SIGN_ENDPOINT: 'https://test.invalid', AZURE_SIGN_ACCOUNT: 'account',
-    AZURE_SIGN_PROFILE: 'profile', AZURE_SIGN_PUBLISHER: 'CN=Test', TEMP: root }
+  const env = { VENDORP_SIGN_ENDPOINT: 'https://test.invalid', VENDORP_SIGN_ACCOUNT: 'account',
+    VENDORP_SIGN_PROFILE: 'profile', VENDORP_SIGN_PUBLISHER: 'CN=Test', TEMP: root }
   const verify = vi.fn(async files => new Set(files))
   const opts = { root: path.join(root, 'cache'), env, signtool: tool, dlib: tool,
     timestampUrl: 'http://timestamp.test.invalid', verify }
@@ -77,7 +77,7 @@ test.runIf(process.platform === 'win32')('native verification binds cached bytes
     expect((await verifySignedPayloads(files, publisher)).size).toBe(2)
     expect((await verifySignedPayloads(files, 'CN=Wrong publisher')).size).toBe(0)
     const cache = createPayloadSignCache({ ...f.opts, verify: verifySignedPayloads,
-      env: { ...f.env, AZURE_SIGN_PUBLISHER: publisher } })
+      env: { ...f.env, VENDORP_SIGN_PUBLISHER: publisher } })
     const cold = await cache.prepare(files)
     expect(cold.files).toHaveLength(1)
     await cache.publish(cold)
@@ -185,7 +185,7 @@ test('input bytes select entries across paths, while policy and executable conte
     expect(fs.readFileSync(duplicate)).toEqual(signatureBytes(input))
 
     fs.writeFileSync(duplicate, input)
-    const changedPolicy = createPayloadSignCache({ ...f.opts, env: { ...f.env, AZURE_SIGN_PROFILE: 'other' } })
+    const changedPolicy = createPayloadSignCache({ ...f.opts, env: { ...f.env, VENDORP_SIGN_PROFILE: 'other' } })
     expect((await changedPolicy.prepare([duplicate])).restored).toBe(0)
     fs.writeFileSync(duplicate, pe(2))
     expect((await f.cache.prepare([duplicate])).restored).toBe(0)
@@ -297,7 +297,7 @@ test('uncached scripts (.ps1) bypass the PE cache but are still verified on publ
     expect(cold.signed).toBe(3)
     expect(f.verify).toHaveBeenLastCalledWith(
       expect.arrayContaining([pyd, addon, script]),
-      f.env.AZURE_SIGN_PUBLISHER,
+      f.env.VENDORP_SIGN_PUBLISHER,
       f.tool
     )
 

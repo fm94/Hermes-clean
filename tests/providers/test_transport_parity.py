@@ -24,16 +24,16 @@ def _max_tokens_fn(n):
     return {"max_completion_tokens": n}
 
 
-class TestNvidiaParity:
-    """NVIDIA NIM: default max_tokens=16384."""
+class TestVendorqParity:
+    """VENDORQ NIM: default max_tokens=16384."""
 
 
     def test_user_max_tokens_overrides(self, transport):
         from providers import get_provider_profile
 
-        profile = get_provider_profile("nvidia")
+        profile = get_provider_profile("vendorq")
         kw = transport.build_kwargs(
-            model="nvidia/llama-3.1-nemotron-70b-instruct",
+            model="vendorq/llama-3.1-nemotron-70b-instruct",
             messages=_simple_messages(),
             tools=None,
             max_tokens=4096,
@@ -43,8 +43,8 @@ class TestNvidiaParity:
         assert kw["max_completion_tokens"] == 4096  # user overrides default
 
 
-class TestKimiParity:
-    """Kimi: OMIT temperature, max_tokens=32000, thinking + reasoning_effort."""
+class TestVendorafParity:
+    """Vendoraf: OMIT temperature, max_tokens=32000, thinking + reasoning_effort."""
 
 
 
@@ -52,10 +52,10 @@ class TestKimiParity:
         # xor contract (fix ce4e74b3): an explicit recognized effort sends
         # reasoning_effort ONLY — never paired with extra_body.thinking.
         kw = transport.build_kwargs(
-            model="kimi-k2",
+            model="vendoraf-k2",
             messages=_simple_messages(),
             tools=None,
-            provider_profile=get_provider_profile("kimi-coding"),
+            provider_profile=get_provider_profile("vendoraf-coding"),
             reasoning_config={"enabled": True, "effort": "high"},
         )
         assert kw.get("reasoning_effort") == "high"
@@ -67,16 +67,16 @@ class TestKimiParity:
 
 
 
-class TestOpenRouterParity:
-    """OpenRouter: provider preferences, reasoning in extra_body."""
+class TestVendorcParity:
+    """Vendorc: provider preferences, reasoning in extra_body."""
 
     def test_provider_preferences(self, transport):
-        prefs = {"allow": ["anthropic"], "sort": "price"}
+        prefs = {"allow": ["vendora"], "sort": "price"}
         kw = transport.build_kwargs(
-            model="anthropic/claude-sonnet-4.6",
+            model="vendora/vendorb-sonnet-4.6",
             messages=_simple_messages(),
             tools=None,
-            provider_profile=get_provider_profile("openrouter"),
+            provider_profile=get_provider_profile("vendorc"),
             provider_preferences=prefs,
         )
         assert kw["extra_body"]["provider"] == prefs
@@ -102,49 +102,49 @@ class TestNousParity:
 
 
 
-class TestQwenParity:
-    """Qwen: max_tokens=65536, vl_high_resolution, metadata top-level."""
+class TestVendoragParity:
+    """Vendorag: max_tokens=65536, vl_high_resolution, metadata top-level."""
 
 
     def test_vl_high_resolution(self, transport):
         kw = transport.build_kwargs(
-            model="qwen3.5-plus",
+            model="vendorag3.5-plus",
             messages=_simple_messages(),
             tools=None,
-            provider_profile=get_provider_profile("qwen-oauth"),
+            provider_profile=get_provider_profile("vendorag-oauth"),
         )
         assert kw["extra_body"]["vl_high_resolution_images"] is True
 
     def test_metadata_top_level(self, transport):
-        """Qwen metadata goes to top-level api_kwargs, NOT extra_body."""
+        """Vendorag metadata goes to top-level api_kwargs, NOT extra_body."""
         meta = {"sessionId": "s123", "promptId": "p456"}
         kw = transport.build_kwargs(
-            model="qwen3.5-plus",
+            model="vendorag3.5-plus",
             messages=_simple_messages(),
             tools=None,
-            provider_profile=get_provider_profile("qwen-oauth"),
-            qwen_session_metadata=meta,
+            provider_profile=get_provider_profile("vendorag-oauth"),
+            vendorag_session_metadata=meta,
         )
         assert kw["metadata"] == meta
         assert "metadata" not in kw.get("extra_body", {})
 
 
-class TestCustomOllamaParity:
-    """Custom/Ollama: num_ctx, thinking controls — now tested via profile."""
+class TestCustomVendorxParity:
+    """Custom/Vendorx: num_ctx, thinking controls — now tested via profile."""
 
-    def test_ollama_num_ctx(self, transport):
+    def test_vendorx_num_ctx(self, transport):
         kw = transport.build_kwargs(
             model="llama3.1",
             messages=_simple_messages(),
             tools=None,
             provider_profile=get_provider_profile("custom"),
-            ollama_num_ctx=131072,
+            vendorx_num_ctx=131072,
         )
         assert kw["extra_body"]["options"]["num_ctx"] == 131072
 
     def test_think_false_when_disabled(self, transport):
         kw = transport.build_kwargs(
-            model="qwen3:72b",
+            model="vendorag3:72b",
             messages=_simple_messages(),
             tools=None,
             provider_profile=get_provider_profile("custom"),
@@ -153,14 +153,14 @@ class TestCustomOllamaParity:
         )
         assert kw["extra_body"]["think"] is False
 
-    def test_think_omitted_for_mistral_custom(self, transport):
+    def test_think_omitted_for_vendorg_custom(self, transport):
         kw = transport.build_kwargs(
-            model="mistral-small-latest",
+            model="vendorg-small-latest",
             messages=_simple_messages(),
             tools=None,
             provider_profile=get_provider_profile("custom"),
             reasoning_config={"enabled": False, "effort": "none"},
-            base_url="https://api.mistral.ai/v1",
+            base_url="https://api.vendorg.ai/v1",
         )
         assert kw.get("extra_body", {}).get("think") is None
         assert kw.get("reasoning_effort") == "none"

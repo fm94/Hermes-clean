@@ -497,7 +497,7 @@ no API server is enabled); it serves three kinds of agent-prefixed paths:
   credential without starting a listener).
 - **Every other inbound-port platform runs in shared-listener mode.** A
   secondary that configures Twilio SMS, LINE, Teams, BlueBubbles, Microsoft
-  Graph, WhatsApp Cloud, WeCom callback or Feishu webhook mode gets its **own**
+  Graph, WhatsApp Cloud, Vendorba callback or Vendorbd webhook mode gets its **own**
   adapter instance built without a port; the default listener forwards
   `/p/<profile>/<the adapter's usual path>` to it. See
   [Inbound-port platforms under the multiplexer](#inbound-port-platforms-under-the-multiplexer).
@@ -576,8 +576,8 @@ agent that has no adapter for a path gets `404`, never another agent's bot.
 | BlueBubbles (`bluebubbles`) | `http://<host>/p/<profile>/bluebubbles-webhook` (registered with the server automatically) | `BLUEBUBBLES_PASSWORD` |
 | Microsoft Graph (`msgraph_webhook`) | `https://<host>/p/<profile>/msgraph/webhook` | `extra.client_state` |
 | WhatsApp Cloud (`whatsapp_cloud`) | `https://<host>/p/<profile>/whatsapp/webhook` | `WHATSAPP_CLOUD_APP_SECRET` / verify token |
-| WeCom callback (`wecom_callback`) | `https://<host>/p/<profile>/wecom/callback` | the app's callback token / AES key |
-| Feishu webhook mode (`feishu`) | `https://<host>/p/<profile>/feishu/webhook` | `FEISHU_VERIFICATION_TOKEN` / `FEISHU_ENCRYPT_KEY` |
+| Vendorba callback (`vendorba_callback`) | `https://<host>/p/<profile>/vendorba/callback` | the app's callback token / AES key |
+| Vendorbd webhook mode (`vendorbd`) | `https://<host>/p/<profile>/vendorbd/webhook` | `VENDORBD_VERIFICATION_TOKEN` / `VENDORBD_ENCRYPT_KEY` |
 
 `<host>` is the public hostname (tunnel, reverse proxy) in front of the default
 agent's listener; a custom `webhook_path` in the agent's config moves the
@@ -712,16 +712,16 @@ channel). If `P` has no connected bot for that platform the send fails with a
 clear error — it never falls back to the default agent's bot.
 
 Tool and memory-provider credentials follow the same rule. Hosted OCR
-(`FIRECRAWL_API_KEY`), Modal / Browser Use cloud gates, the mem0 OSS OpenAI
-key, xAI video, and every memory-provider identity (`MEM0_USER_ID`,
+(`VENDORAA_API_KEY`), Modal / Browser Use cloud gates, the mem0 OSS OpenAI
+key, vendorf video, and every memory-provider identity (`MEM0_USER_ID`,
 `SUPERMEMORY_CONTAINER_TAG`, `OPENVIKING_ACCOUNT/USER`,
 `HINDSIGHT_BANK_ID`, `HERMES_HONCHO_HOST`) are read from the routed agent's
 `.env`, so a secondary agent's memories land in **its** account/bank/project
 (or the provider's per-agent default), never the default agent's. Custom
-endpoints travel with their keys — `OPENAI_BASE_URL`, `XAI_BASE_URL`,
-`NOUS_INFERENCE_BASE_URL`, `GATEWAY_PROXY_URL`, Firecrawl / Browserbase /
+endpoints travel with their keys — `OPENAI_BASE_URL`, `VENDORF_BASE_URL`,
+`NOUS_INFERENCE_BASE_URL`, `GATEWAY_PROXY_URL`, Vendoraa / Browserbase /
 Supermemory / Honcho / Hindsight URLs — so an agent's key is never
-sent to another agent's proxy or self-hosted server. `WEIXIN_HOME_CHANNEL`,
+sent to another agent's proxy or self-hosted server. `VENDORAY_HOME_CHANNEL`,
 `HERMES_LANGUAGE` and `display.language`, and `hooks.outbound[].secret_env` are
 likewise per agent, and end-of-session memory extraction for an evicted
 secondary session runs under that agent's scope.
@@ -733,7 +733,7 @@ the media-delivery policy (`gateway.strict`, `media_delivery_allow_dirs`,
 `trust_recent_files*`) and the Nous `auth.json` used for auxiliary calls are all
 read from the agent serving the turn, never from the agent the gateway was
 launched under. The same holds for per-agent state files (`processes.json`,
-`checkpoints/`, sandbox snapshot stores, Feishu comment rules/pairing) and for
+`checkpoints/`, sandbox snapshot stores, Vendorbd comment rules/pairing) and for
 gateway hooks: each agent's `hooks/` directory is loaded on its own and fires
 only for that agent's events. Shell hooks run with the routed agent's
 `HERMES_HOME`, without the default agent's secrets in their environment, and
@@ -751,7 +751,7 @@ agent and never shares with the default or any sibling:
 | Slash-command gating (`allow_admin_from`, `user_allowed_commands`, `group_allow_admin_from`; see [Slash commands](../reference/slash-commands.md)) | The agent whose bot received the message — a secondary's own platform `extra` block governs its bots, not the default agent's | Fail closed: a served agent whose config the multiplexer has not loaded is gated with an **empty** admin list and no user-enabled commands, so only the always-allowed floor (`/help`, `/whoami`) runs — never the default agent's open policy |
 | HTTP endpoints (`/p/<profile>/api/...`, `/p/<profile>/webhooks/...`, platform event callbacks) | The named agent's `API_SERVER_KEY`, `profile:`-bound webhook routes, and its own adapter | `401` (API server) or `404` (webhook routes, including a bad signature); delivery without an adapter is `502`/`503`, never another agent's bot |
 | Inbound-port platforms (`/p/<profile>/webhooks/twilio`, `/p/<profile>/line/webhook`, `/p/<profile>/api/messages`, …) | The named agent's own adapter and its secret (Twilio auth token, LINE channel secret, Teams app, BlueBubbles password, …); replies leave through that adapter | `401`/`403` on a wrong secret, `404` when the agent has no such adapter — never the default agent's adapter |
-| Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Yuanbao home channel) | The owning agent, in this order: explicit `.env` value → its `config.yaml` → the adapter's default | The adapter's documented default — never the default agent's setting. Single-agent installs keep env-over-YAML exactly as each platform page documents |
+| Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Vendorbe home channel) | The owning agent, in this order: explicit `.env` value → its `config.yaml` → the adapter's default | The adapter's documented default — never the default agent's setting. Single-agent installs keep env-over-YAML exactly as each platform page documents |
 | `MEDIA:` attachment denylist | Every home under `profiles/` plus the default home, enumerated at check time | A turn can never attach another agent's `.env`, `auth.json`, `state.db`, sessions or token stores |
 | stdio MCP child environment | Safe baseline + the agent's scoped values for secret-source names (Hermes-managed credentials excluded) + the server's own `env:` | A name the agent lacks is absent from the child — no default-agent fallthrough |
 | Outbound egress (`send_message`, shutdown/restart/`/update` notices, `/loop` wakeups, `profile:`-bound webhook delivery, `github_comment` tokens) | The agent's own connected adapter and `.env` | Clear failure; never posts through the default agent's bot |
@@ -761,7 +761,7 @@ agent and never shares with the default or any sibling:
 | Working directory of a turn (unset `terminal.cwd`) | Same rule as a standalone gateway: `$HOME` for the local backend, sandbox default otherwise | Never the directory the multiplexer process was launched from |
 | Command approvals (`command_allowlist`, "always" choices) | The agent's own `config.yaml` | A default-agent "always" never pre-approves a secondary's command; a secondary's choice is saved to its own config |
 | Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log` | The agent's own `config.yaml` / `.env` | Documented default — never the launch agent's cached value |
-| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, plugin-provider context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch agent's cached value or its credentials |
+| Cloud-SDK credential clients (Vendorn boto3 clients + model discovery, Vendorp Entra credential), credential-fetched catalogs (Vendorl, plugin-provider context limits, Nous reasoning caps, Ramp Router efforts, vendorf / Vendorc image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Vendorbe "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch agent's cached value or its credentials |
 | Session-search knob (`sessions.search_slow_ms`) | The agent's `config.yaml` | Documented default — never the default agent's bridged value |
 | RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`) | The served agent named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback | Invitation/capabilities fail with the offending `target_profile` named; an agent that does not exist is refused, never resolved from the launch agent's config |
 | Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …) | The agent's own `.env` | Direct connection — never the default agent's proxy |
@@ -962,7 +962,7 @@ turn, the conversation that turn came from also qualifies whenever the inbound
 route matcher would hand it to that agent. That covers guild-only routes, a
 thread under a routed channel, and `user_id` routes. The target is matched on
 the thread the send actually reaches. A target without a thread is the chat's
-top level (Telegram's General topic, a Slack/Matrix/Mattermost channel, a Feishu
+top level (Telegram's General topic, a Slack/Matrix/Mattermost channel, a Vendorbd
 or Google Chat group), so a route pinned to one topic or thread does not cover
 the rest of the chat. On Discord, where a thread is its own channel, the thread's
 channel id is that thread. A thread other than the turn's own qualifies only if
@@ -1097,7 +1097,7 @@ The default agent uses `~/.hermes/` directly with the same three files.
 Edit them with any editor or via the CLI:
 
 ```bash
-hermes config set model.model anthropic/claude-sonnet-4    # default profile
+hermes config set model.model vendora/vendorb-sonnet-4    # default profile
 coder config set model.model openai/gpt-5                  # named profile
 ```
 

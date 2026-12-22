@@ -41,7 +41,7 @@ Use this skill when the task is to:
 - wrap an API, database, CLI, or file-processing workflow as MCP tools
 - expose resources or prompts in addition to tools
 - smoke-test a server with the FastMCP CLI before wiring it into Hermes or another client
-- install a server into Claude Code, Claude Desktop, Cursor, or a similar MCP client
+- install a server into Vendorb Code, Vendorb Desktop, Cursor, or a similar MCP client
 - prepare a FastMCP server repo for HTTP deployment
 
 Use `native-mcp` when the server already exists and only needs to be connected to Hermes. Use `mcporter` when the goal is ad-hoc CLI access to an existing MCP server instead of building one.
@@ -178,8 +178,8 @@ Always run at least one real `fastmcp call` against each new tool before claimin
 FastMCP can register the server with supported MCP clients:
 
 ```bash
-fastmcp install claude-code acme_server.py
-fastmcp install claude-desktop acme_server.py
+fastmcp install vendorb-code acme_server.py
+fastmcp install vendorb-desktop acme_server.py
 fastmcp install cursor acme_server.py -e .
 ```
 

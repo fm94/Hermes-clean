@@ -26,7 +26,7 @@ def _session_with_compressor(**compression_ctor):
     )
     agent = SimpleNamespace(
         model="gpt-5.6-sol",
-        provider="openai-codex",
+        provider="vendorac",
         context_compressor=compressor,
         compression_enabled=True,
         compression_idle_compact_after_seconds=0,
@@ -50,7 +50,7 @@ def test_live_threshold_tokens_applies_on_next_turn_without_rebuild(monkeypatch)
         lambda: {
             "model": {
                 "default": "gpt-5.6-sol",
-                "provider": "openai-codex",
+                "provider": "vendorac",
                 "context_length": 272_000,
             },
             "compression": {
@@ -363,7 +363,7 @@ def test_removing_codex_native_compaction_restores_route_default(monkeypatch):
 
     session, _ = _neutral_session()
     agent = session["agent"]
-    agent.provider = "openai-codex"
+    agent.provider = "vendorac"
     agent.api_mode = "codex_responses"
     agent.base_url = "https://chatgpt.com/backend-api/codex"
     _sync_with_cfg(monkeypatch, session, {"compression": {"codex_responses_native": False}})
@@ -380,7 +380,7 @@ def test_removing_codex_native_threshold_follows_local_trigger(monkeypatch, capl
 
     session, _ = _neutral_session()
     agent = session["agent"]
-    agent.provider = "openai-codex"
+    agent.provider = "vendorac"
     agent.api_mode = "codex_responses"
     agent.base_url = "https://chatgpt.com/backend-api/codex"
     agent.codex_responses_compact_threshold = 120_000

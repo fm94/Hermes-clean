@@ -13,7 +13,7 @@ from agent.subagents.spawn import _apply_child_compression_cap, _child_compressi
 
 
 def _child(window=1_000_000, threshold=0.50, cap=None):
-    cc = ContextCompressor(model="anthropic/claude-fable-5.1", threshold_percent=threshold,
+    cc = ContextCompressor(model="vendora/vendorb-fable-5.1", threshold_percent=threshold,
                            config_context_length=window, threshold_tokens_cap=cap)
     return SimpleNamespace(context_compressor=cc)
 

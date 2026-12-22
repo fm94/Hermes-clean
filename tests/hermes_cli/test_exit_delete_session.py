@@ -1,6 +1,6 @@
 """Tests for `/exit --delete` and `/quit --delete` session deletion.
 
-Ports the behavior from google-gemini/gemini-cli#19332: running `/exit` or
+Ports the behavior from google-vendord/vendord-cli#19332: running `/exit` or
 `/quit` with the `--delete` flag arms a one-shot `_delete_session_on_exit`
 flag that the CLI shutdown path uses to remove the current session from
 SQLite + on-disk transcripts before exit.

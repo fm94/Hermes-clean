@@ -13,7 +13,7 @@ Connect Hermes to Apple iMessage via [BlueBubbles](https://bluebubbles.app/) —
 
 ### 1. Install BlueBubbles Server
 
-Download and install from [bluebubbles.app](https://bluebubbles.app/). Complete the setup wizard — sign in with your Apple ID and configure a connection method (local network, Ngrok, Cloudflare, or Dynamic DNS).
+Download and install from [bluebubbles.app](https://bluebubbles.app/). Complete the setup wizard — sign in with your Apple ID and configure a connection method (local network, Nvendore, Cloudflare, or Dynamic DNS).
 
 ### 2. Get your Server URL and Password
 

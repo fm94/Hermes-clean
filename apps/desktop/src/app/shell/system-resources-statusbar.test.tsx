@@ -5,11 +5,11 @@ import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $statusbarHiddenIds, STATUSBAR_HIDDEN_BY_DEFAULT } from '@/store/statusbar-prefs'
 
 // The poll fires getLocalHardware() every 5s while the item is shown; the
-// backend spawns nvidia-smi per poll, so a hidden window must stop polling
+// backend spawns vendorq-smi per poll, so a hidden window must stop polling
 // entirely and resume on visibilitychange (#120262).
 const { getLocalHardware } = vi.hoisted(() => ({
   getLocalHardware: vi.fn().mockResolvedValue({
-    gpu_name: 'NVIDIA Test GPU',
+    gpu_name: 'VENDORQ Test GPU',
     gpu_util_percent: 10,
     vram_total_bytes: 8 << 30,
     vram_used_bytes: 1 << 30,

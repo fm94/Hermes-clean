@@ -4,7 +4,7 @@
 The Sep 2026 whole-codebase refactor (PR #102117) opened with 1,703 public top-level names dropped
 across 341 modules, 1,000 public methods in 166, and 130 ``def test_`` deleted in 54 files.
 Reviewers found ~30 of the names by hand; the rest surfaced as post-merge fixes (10 commits
-restoring symbols/re-exports, 6 restoring tests, plus a qwen OAuth break that went past import
+restoring symbols/re-exports, 6 restoring tests, plus a vendorag OAuth break that went past import
 smoke because the caller used ``module.attr``). Every one of those was catchable in seconds with
 this script; nothing ran it because it did not exist.
 

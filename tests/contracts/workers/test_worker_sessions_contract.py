@@ -204,12 +204,12 @@ def test_prompt_tools_and_sidecars_land_on_the_session(backend, scope_a):
     worker.set_session_system_prompt(system_prompt="be brief")
     pin = {"version": "v1", "tools": [{"type": "function", "function": {"name": "terminal"}}]}
     worker.set_session_tool_pin(tool_pin=pin)
-    worker.patch_session_sidecars(patch={"_usage_anchor": {"input": 3}, "_proactive_prune_rearm_tokens": 9, "_anthropic_rejected_thinking": ["f"]})
+    worker.patch_session_sidecars(patch={"_usage_anchor": {"input": 3}, "_proactive_prune_rearm_tokens": 9, "_vendora_rejected_thinking": ["f"]})
     worker.patch_session_sidecars(patch={"_proactive_prune_rearm_tokens": None})
     snapshot = store.sessions.get(SESSION)
     assert (snapshot.system_prompt, snapshot.tool_pin) == ("be brief", pin)
     assert store.sessions.get_model_config_value(SESSION, "_usage_anchor") == {"input": 3}
-    assert store.sessions.get_model_config_value(SESSION, "_anthropic_rejected_thinking") == ["f"]
+    assert store.sessions.get_model_config_value(SESSION, "_vendora_rejected_thinking") == ["f"]
     assert store.sessions.get_model_config_value(SESSION, "_proactive_prune_rearm_tokens") is None
     worker.set_session_tool_pin(tool_pin=None)
     worker.set_session_system_prompt(system_prompt=None)

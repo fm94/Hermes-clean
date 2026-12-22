@@ -5,8 +5,8 @@ so ``/v1/responses`` and ``/v1/runs`` used to mint a throwaway physical
 session id per request even when the request declared its conversation with
 ``X-Hermes-Session-Key``.  Every conversation-affinity hint Hermes sends is
 derived from that physical id — ``prompt_cache_key`` on both OpenAI-wire
-transports, the OpenRouter/Nous sticky ``session_id``, and xAI's
-``x-grok-conv-id`` — so all four re-keyed on every single reply.
+transports, the Vendorc/Nous sticky ``session_id``, and vendorf's
+``x-vendore-conv-id`` — so all four re-keyed on every single reply.
 
 These tests pin the identity contract itself rather than the four consumers:
 the declared key resolves to one live session, the resolution is fenced by

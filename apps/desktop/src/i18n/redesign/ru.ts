@@ -321,7 +321,7 @@ export const ruRedesign: RedesignOverlay = {
     providers: {
       localEndpoint: {
         description:
-          'Подключите агента к любому OpenAI-совместимому эндпоинту (Zyphra, vLLM, llama.cpp, Ollama и т. д.).'
+          'Подключите агента к любому OpenAI-совместимому эндпоинту (Zyphra, vLLM, llama.cpp, Vendorx и т. д.).'
       }
     },
     fieldDescriptions: {
@@ -440,7 +440,7 @@ export const ruRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'Канал, куда бот шлёт проактивные сообщения (результаты регулярных задач, напоминания).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'Канал или группа по умолчанию для доставки результатов регулярных задач.'
       }
     }
@@ -675,7 +675,7 @@ export const ruRedesign: RedesignOverlay = {
     apiKeyOptions: {
       local: {
         description:
-          'Подключите агента к локальному или собственному OpenAI-совместимому эндпоинту (vLLM, llama.cpp, Ollama и т. д.).'
+          'Подключите агента к локальному или собственному OpenAI-совместимому эндпоинту (vLLM, llama.cpp, Vendorx и т. д.).'
       }
     }
   },
@@ -837,7 +837,7 @@ export const ruRedesign: RedesignOverlay = {
     action: 'Импортировать чат',
     search: 'Поиск по загруженным чатам',
     scanError: 'Не удалось найти чаты',
-    emptyHelp: 'Здесь появятся чаты Claude Code и Codex с этого компьютера.',
+    emptyHelp: 'Здесь появятся чаты Vendorb Code и Codex с этого компьютера.',
     searchHelp: 'Попробуйте другой заголовок или папку либо загрузите ещё чаты.',
     more: 'Загрузить ещё чаты',
     chooseHelp: 'Выберите чат, чтобы прочитать историю перед импортом в Hermes.'

@@ -49,7 +49,7 @@ def web_hit(url: str, title: str, description: str, position: int) -> dict[str, 
 
 
 def title_hit(title: str, url: str, description: str, position: int) -> dict[str, Any]:
-    """Title-first row — the historical wire shape of brave/searxng/ddgs/tavily/xai."""
+    """Title-first row — the historical wire shape of brave/searxng/ddgs/vendorab/vendorf."""
     return {"title": title, "url": url, "description": description, "position": position}
 
 
@@ -70,7 +70,7 @@ def extract_fail(urls: list[str], error: str) -> list[dict[str, Any]]:
 
 
 # --- Origin HTTP status (the target page's answer, not the vendor API's) ---
-# Scraping vendors report the target's own status inside a successful API reply (Firecrawl
+# Scraping vendors report the target's own status inside a successful API reply (Vendoraa
 # ``metadata.statusCode``, Parallel ``errors[].http_status_code``, Exa ``statuses[].error``).
 # Unchecked, a 403/404 page reads as a successful (often empty) extraction: the agent can't tell
 # "blocked" from "blank" and the error page is cached as content. The backend did its job, so an

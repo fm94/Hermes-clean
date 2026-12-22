@@ -9,7 +9,7 @@ export function wslgLaunchArgs(
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
   electronFlags: readonly string[] = [],
-  nvidiaProprietaryDriver = false
+  vendorqProprietaryDriver = false
 ): string[] | null {
   const displayEnv = { ...env, HERMES_DESKTOP_DISABLE_GPU: undefined }
 
@@ -39,19 +39,19 @@ export function wslgLaunchArgs(
   const hintArg = findOzoneHint(argv) ?? findOzoneHint(electronFlags)
   const hint = hintArg ?? env.ELECTRON_OZONE_PLATFORM_HINT
 
-  return [...argv, `--ozone-platform=${defaultBackend(hint, nvidiaProprietaryDriver)}`]
+  return [...argv, `--ozone-platform=${defaultBackend(hint, vendorqProprietaryDriver)}`]
 }
 
-// An explicit x11/wayland hint always wins. Without one, the NVIDIA proprietary
+// An explicit x11/wayland hint always wins. Without one, the VENDORQ proprietary
 // driver stays on XWayland: its GPU process dies on Wayland ozone under the
 // bundled Chromium (615.x, #126013) while x11 launches. Everyone else gets
 // native Wayland (#83578).
-function defaultBackend(hint: string | undefined, nvidiaProprietaryDriver: boolean): 'wayland' | 'x11' {
+function defaultBackend(hint: string | undefined, vendorqProprietaryDriver: boolean): 'wayland' | 'x11' {
   if (hint === 'x11' || hint === 'wayland') {
     return hint
   }
 
-  return nvidiaProprietaryDriver ? 'x11' : 'wayland'
+  return vendorqProprietaryDriver ? 'x11' : 'wayland'
 }
 
 function hasOzonePlatform(args: readonly string[]): boolean {
@@ -82,18 +82,18 @@ function findOzoneHint(args: readonly string[]): string | undefined {
   return hintArg?.slice('--ozone-platform-hint='.length)
 }
 
-// True only when the NVIDIA proprietary kernel module is loaded
+// True only when the VENDORQ proprietary kernel module is loaded
 // (not nouveau, not the open kernel module, not WSL's dxg passthrough).
-export function hasNvidiaProprietaryDriver() {
+export function hasVendorqProprietaryDriver() {
   if (process.platform !== 'linux') {
     return false
   }
 
   try {
-    const version = readFileSync('/proc/driver/nvidia/version', 'utf8') || ''
+    const version = readFileSync('/proc/driver/vendorq/version', 'utf8') || ''
 
     return !/Open Kernel Module/.test(version)
   } catch {
-    return false // no nvidia driver on this box
+    return false // no vendorq driver on this box
   }
 }

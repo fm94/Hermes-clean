@@ -21,7 +21,7 @@ from agent.auxiliary_client import (
 )
 
 _JSON_SCHEMA = {"type": "json_schema", "json_schema": {"name": "t", "strict": True, "schema": {"type": "object"}}}
-_DEEPSEEK_400 = ("Error code: 400 - {'error': {'message': 'This response_format type is unavailable now', "
+_VENDORAD_400 = ("Error code: 400 - {'error': {'message': 'This response_format type is unavailable now', "
                  "'type': 'invalid_request_error', 'param': None, 'code': 'invalid_request_error'}}")
 
 
@@ -41,7 +41,7 @@ def _rejecting_client(base_url, *, async_mode=False):
     def create(**kwargs):
         sent.append(kwargs)
         if "response_format" in (kwargs.get("extra_body") or {}):
-            raise _Rejects400(_DEEPSEEK_400)
+            raise _Rejects400(_VENDORAD_400)
         return _ok_response()
 
     async def acreate(**kwargs):
@@ -77,16 +77,16 @@ def test_fallback_candidate_retries_without_response_format_on_rejection(async_m
 
 
 def test_known_unsupported_route_skips_response_format_before_first_request():
-    """DeepSeek's profile declares json_schema unsupported; json_object and other providers are untouched."""
+    """Vendorad's profile declares json_schema unsupported; json_object and other providers are untouched."""
     messages = [{"role": "user", "content": "hi"}]
-    deepseek = _build_call_kwargs(
-        "deepseek", "deepseek-flash", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
-        base_url="https://api.deepseek.com/v1", task="title_generation")
-    assert "response_format" not in deepseek.get("extra_body", {})
+    vendorad = _build_call_kwargs(
+        "vendorad", "vendorad-flash", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
+        base_url="https://api.vendorad.com/v1", task="title_generation")
+    assert "response_format" not in vendorad.get("extra_body", {})
 
     json_object = _build_call_kwargs(
-        "deepseek", "deepseek-flash", messages, extra_body={"response_format": {"type": "json_object"}},
-        base_url="https://api.deepseek.com/v1")
+        "vendorad", "vendorad-flash", messages, extra_body={"response_format": {"type": "json_object"}},
+        base_url="https://api.vendorad.com/v1")
     assert json_object["extra_body"]["response_format"] == {"type": "json_object"}
 
     openai_kwargs = _build_call_kwargs(
@@ -97,7 +97,7 @@ def test_known_unsupported_route_skips_response_format_before_first_request():
     # A remembered rejection is scoped to the endpoint (host:port), not to every local server.
     structured_output.remember_structured_output_rejection(
         "custom", "http://127.0.0.1:1234/v1",
-        {"model": "m", "extra_body": {"response_format": dict(_JSON_SCHEMA)}}, _Rejects400(_DEEPSEEK_400))
+        {"model": "m", "extra_body": {"response_format": dict(_JSON_SCHEMA)}}, _Rejects400(_VENDORAD_400))
     same = _build_call_kwargs("custom", "m", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
                               base_url="http://127.0.0.1:1234/v1")
     other = _build_call_kwargs("custom", "m", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
@@ -105,11 +105,11 @@ def test_known_unsupported_route_skips_response_format_before_first_request():
     assert "response_format" not in same.get("extra_body", {})
     assert other["extra_body"]["response_format"] == _JSON_SCHEMA
 
-    # A custom route pointed at DeepSeek's own host gets DeepSeek's profile.
-    custom_deepseek = _build_call_kwargs(
-        "custom", "deepseek-chat", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
-        base_url="https://api.deepseek.com/v1")
-    assert "response_format" not in custom_deepseek.get("extra_body", {})
+    # A custom route pointed at Vendorad's own host gets Vendorad's profile.
+    custom_vendorad = _build_call_kwargs(
+        "custom", "vendorad-chat", messages, extra_body={"response_format": dict(_JSON_SCHEMA)},
+        base_url="https://api.vendorad.com/v1")
+    assert "response_format" not in custom_vendorad.get("extra_body", {})
 
 
 def test_rejection_memo_is_per_model_and_ignores_schema_validation_errors():
@@ -117,15 +117,15 @@ def test_rejection_memo_is_per_model_and_ignores_schema_validation_errors():
     model on that host, and a schema-VALIDATION 400 from a json_schema-capable provider is retried but
     never memoised (it says nothing about the next schema)."""
     messages = [{"role": "user", "content": "hi"}]
-    openrouter = "https://openrouter.ai/api/v1"
+    vendorc = "https://vendorc.ai/api/v1"
     structured_output.remember_structured_output_rejection(
-        "openrouter", openrouter,
+        "vendorc", vendorc,
         {"model": "some/chat-only-model", "extra_body": {"response_format": dict(_JSON_SCHEMA)}},
         _Rejects400("Error code: 400 - {'error': {'message': 'response_format is not supported by this model'}}"))
-    rejected = _build_call_kwargs("openrouter", "some/chat-only-model", messages,
-                                  extra_body={"response_format": dict(_JSON_SCHEMA)}, base_url=openrouter)
-    sibling = _build_call_kwargs("openrouter", "openai/gpt-5-mini", messages,
-                                 extra_body={"response_format": dict(_JSON_SCHEMA)}, base_url=openrouter)
+    rejected = _build_call_kwargs("vendorc", "some/chat-only-model", messages,
+                                  extra_body={"response_format": dict(_JSON_SCHEMA)}, base_url=vendorc)
+    sibling = _build_call_kwargs("vendorc", "openai/gpt-5-mini", messages,
+                                 extra_body={"response_format": dict(_JSON_SCHEMA)}, base_url=vendorc)
     assert "response_format" not in rejected.get("extra_body", {})
     assert sibling["extra_body"]["response_format"] == _JSON_SCHEMA
 

@@ -43,9 +43,9 @@ def test_config_set_model_defers_on_compute_host_session(monkeypatch):
     try:
         resp = server.handle_request(
             {"id": "1", "method": "config.set",
-             "params": {"session_id": "sid-cfgset", "key": "model", "value": "anthropic/claude-sonnet-4.6"}})
+             "params": {"session_id": "sid-cfgset", "key": "model", "value": "vendora/vendorb-sonnet-4.6"}})
         assert resp["result"].get("deferred") is True
-        assert session["pending_model_switch"]["raw"] == "anthropic/claude-sonnet-4.6"
+        assert session["pending_model_switch"]["raw"] == "vendora/vendorb-sonnet-4.6"
         # The broken path built a second agent inside the server process.
         assert build_calls == []
     finally:
@@ -53,28 +53,28 @@ def test_config_set_model_defers_on_compute_host_session(monkeypatch):
 
 
 def test_compute_host_turn_frame_carries_pending_switch():
-    session = _session(pending_model_switch={"raw": "anthropic/claude-sonnet-4.6",
-                                             "display_model": "anthropic/claude-sonnet-4.6"})
+    session = _session(pending_model_switch={"raw": "vendora/vendorb-sonnet-4.6",
+                                             "display_model": "vendora/vendorb-sonnet-4.6"})
     frame = server._compute_host_turn_frame("r1", "sid", session, "hello")
-    assert frame["pending_model_switch"]["raw"] == "anthropic/claude-sonnet-4.6"
+    assert frame["pending_model_switch"]["raw"] == "vendora/vendorb-sonnet-4.6"
     # Copied, not popped — the fail-open in-process path may still need it.
-    assert session["pending_model_switch"]["raw"] == "anthropic/claude-sonnet-4.6"
+    assert session["pending_model_switch"]["raw"] == "vendora/vendorb-sonnet-4.6"
 
 
 def test_compute_host_turn_done_clears_pending_switch_on_success(monkeypatch):
     monkeypatch.setattr(server, "_emit", lambda *a, **k: None)
-    session = _session(running=True, pending_model_switch={"raw": "anthropic/claude-sonnet-4.6"})
+    session = _session(running=True, pending_model_switch={"raw": "vendora/vendorb-sonnet-4.6"})
     server._sessions["sid-done"] = session
     try:
         server._on_compute_host_turn_done(
             "r1", "sid-done", session, {"type": "turn.end", "session_info_emitted": True})
         assert "pending_model_switch" not in session
         # An errored turn must KEEP the stash for the fail-open path.
-        session["pending_model_switch"] = {"raw": "anthropic/claude-sonnet-4.6"}
+        session["pending_model_switch"] = {"raw": "vendora/vendorb-sonnet-4.6"}
         session["running"] = True
         server._on_compute_host_turn_done(
             "r1", "sid-done", session,
             {"type": "turn.error", "message": "boom", "session_info_emitted": True})
-        assert session["pending_model_switch"]["raw"] == "anthropic/claude-sonnet-4.6"
+        assert session["pending_model_switch"]["raw"] == "vendora/vendorb-sonnet-4.6"
     finally:
         server._sessions.pop("sid-done", None)

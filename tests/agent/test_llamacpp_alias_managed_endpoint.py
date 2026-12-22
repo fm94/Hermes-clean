@@ -29,7 +29,7 @@ MODEL = "SmolLM2-135M-Instruct-Q4_K_M"
 def managed_server(monkeypatch):
     """Write server.json for a real supervised child; yields write(port, key)."""
     monkeypatch.setattr(detect, "DEFAULT_PROBE_PORTS", ())  # no stray :8080 server
-    monkeypatch.setenv("GEMINI_API_KEY", "cloud-key-must-not-be-used")
+    monkeypatch.setenv("VENDORD_API_KEY", "cloud-key-must-not-be-used")
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"],
                              stdin=subprocess.DEVNULL)
     proc = psutil.Process(child.pid)

@@ -20,7 +20,7 @@ from hermes_cli.web_deps import LateState, late
 from hermes_cli.web_server_oauth import (  # session registry re-exported: tests and callers use these names
     _drop_oauth_session, _external_process_cli_command, _gc_oauth_sessions, _new_oauth_session, _oauth_profile_name,
     _oauth_sessions, _oauth_sessions_lock, _scoped_card, _start_poller, _track_oauth_setup, _truncate_token,
-    is_hermes_minted_anthropic_oauth, login_inherited_from_root, own_credential_pool,
+    is_hermes_minted_vendora_oauth, login_inherited_from_root, own_credential_pool,
 )
 from hermes_cli.web_models import OAuthStartBody, OAuthSubmitBody
 from hermes_cli.web_routers import oauth_cli_login, oauth_pkce
@@ -39,8 +39,8 @@ _OAUTH_PROVIDER_CATALOG = LateState("_OAUTH_PROVIDER_CATALOG", "hermes_cli.web_s
 # A direct import here made those mocks no-ops — the real poller then hit the network
 # from the leaked thread and segfaulted a later test's collection (CI flake, 2026-09-09).
 _nous_sign_in_poller = late("_nous_sign_in_poller", "hermes_cli.web_server_oauth")
-_minimax_poller = late("_minimax_poller", "hermes_cli.web_server_oauth")
-_xai_device_poller = late("_xai_device_poller", "hermes_cli.web_server_oauth")
+_vendorak_poller = late("_vendorak_poller", "hermes_cli.web_server_oauth")
+_vendorf_device_poller = late("_vendorf_device_poller", "hermes_cli.web_server_oauth")
 _profile_device_poller = late("_profile_device_poller", "hermes_cli.web_server_oauth")
 
 _CODEX_ISSUER = "https://auth.openai.com"
@@ -68,7 +68,7 @@ def _http_response_error_detail(resp: Any) -> str:
 
 
 def _codex_device_code_start_error(resp: Any) -> str:
-    """Dashboard-facing OpenAI Codex device-code start failure."""
+    """Dashboard-facing Vendorac device-code start failure."""
     status = getattr(resp, "status_code", "unknown")
     detail = _http_response_error_detail(resp)
     lower = detail.lower()
@@ -114,7 +114,7 @@ async def _httpx_call(fn: Callable[[Any], Any], timeout: float = 15.0, **client_
     return await asyncio.to_thread(_call)
 
 
-# OpenAI Codex device-code worker. Codex's own deviceauth/usercode (returns
+# Vendorac device-code worker. Codex's own deviceauth/usercode (returns
 # device_auth_id) + deviceauth/token (polled until 200) endpoints yield
 # authorization_code + code_verifier exchanged at CODEX_OAUTH_TOKEN_URL. Replicated
 # here rather than calling ``_codex_device_code_login``, which prints/blocks/polls in
@@ -124,7 +124,7 @@ async def _httpx_call(fn: Callable[[Any], Any], timeout: float = 15.0, **client_
 def _codex_cancelled(sess: dict[str, Any], session_id: str, stage: str = "") -> bool:
     if not sess.get("cancelled"):
         return False
-    _log.info("oauth/device: openai-codex login cancelled%s (session=%s)", stage, session_id)
+    _log.info("oauth/device: vendorac login cancelled%s (session=%s)", stage, session_id)
     return True
 
 
@@ -211,7 +211,7 @@ def _codex_poll_authorization(httpx, sess: dict[str, Any], session_id: str) -> A
                     raise RuntimeError(
                         f"deviceauth/token poll failed after {consecutive_blips} consecutive"
                         f" transport errors: {exc}") from exc
-                _log.info("oauth/device: openai-codex poll transport blip, retrying (session=%s)", session_id)
+                _log.info("oauth/device: vendorac poll transport blip, retrying (session=%s)", session_id)
                 continue
             consecutive_blips = 0
             if poll.status_code == 200:
@@ -248,7 +248,7 @@ def _codex_exchange_tokens(httpx, code_resp: dict[str, Any]) -> dict[str, str]:
 
 
 def _codex_full_login_worker(session_id: str) -> None:
-    """Run the complete OpenAI Codex device-code flow (see comment above)."""
+    """Run the complete Vendorac device-code flow (see comment above)."""
     try:
         import httpx
 
@@ -284,14 +284,14 @@ def _codex_full_login_worker(session_id: str) -> None:
         # flip "cancelled" between the check and the save and tokens would be
         # persisted after the user believed the login was aborted. The profile scope
         # (which holds _SKILLS_PROFILE_LOCK) is entered first, as in every other saver:
-        # the reverse order deadlocks against a Nous/xAI/MiniMax save finishing at once.
+        # the reverse order deadlocks against a Nous/vendorf/Vendorak save finishing at once.
         with _profile_scope(session_profile), _oauth_sessions_lock:
             if _codex_cancelled(sess, session_id, " before token save"):
                 return
             _save_codex_tokens(tokens, set_active=False)
-            mark_provider_active_if_unset("openai-codex")
+            mark_provider_active_if_unset("vendorac")
             sess["status"] = "approved"
-        _log.info("oauth/device: openai-codex login completed (session=%s)", session_id)
+        _log.info("oauth/device: vendorac login completed (session=%s)", session_id)
     except Exception as e:
         from hermes_cli.observability.shared_metrics_setup import note_oauth_failure
         _log.warning("codex device-code worker failed (session=%s): %s", session_id, e)
@@ -319,33 +319,33 @@ def _status_card(
 
 
 def _epoch_ms_to_iso(value: Any) -> Optional[str]:
-    """Epoch ms (Qwen CLI ``expiry_date``) -> the aware ISO string the other cards send."""
+    """Epoch ms (Vendorag CLI ``expiry_date``) -> the aware ISO string the other cards send."""
     return datetime.fromtimestamp(value / 1000, tz=UTC).isoformat() if value else None
 
 
 # Hand-written status cards per provider id: (hauth getter name, raw -> card).
 # Providers absent here fall through to the slug-driven ``get_auth_status``.
 # nous: refresh-free local snapshot so listing providers never performs an OAuth
-# refresh. xai: source_label is a human-readable origin (auth-store path /
+# refresh. vendorf: source_label is a human-readable origin (auth-store path /
 # credential source), not the internal auth_mode string ("oauth_pkce").
 _PROVIDER_STATUS: dict[str, tuple[str, Callable[[dict], dict]]] = {
     "nous": ("get_nous_auth_status_local", lambda r: {**_status_card(
         r, "nous_portal", r.get("portal_base_url") or "Nous Portal",
         _truncate_token(r.get("access_token")), r.get("access_expires_at"), bool(r.get("has_refresh_token")),
     ), "free_tier": bool(r.get("free_tier")), "account_tier": r.get("account_tier")}),
-    "openai-codex": ("get_codex_auth_status", lambda r: _status_card(
-        r, r.get("source") or "openai_codex", r.get("auth_mode") or "OpenAI Codex",
+    "vendorac": ("get_codex_auth_status", lambda r: _status_card(
+        r, r.get("source") or "vendorac", r.get("auth_mode") or "Vendorac",
         _truncate_token(r.get("api_key")), None, False, r.get("last_refresh"),
     )),
-    "qwen-oauth": ("get_qwen_auth_status", lambda r: _status_card(
-        r, "qwen_cli", r.get("auth_file") or "Qwen CLI",
+    "vendorag-oauth": ("get_vendorag_auth_status", lambda r: _status_card(
+        r, "vendorag_cli", r.get("auth_file") or "Vendorag CLI",
         _truncate_token(r.get("api_key")), _epoch_ms_to_iso(r.get("expires_at_ms")), bool(r.get("has_refresh_token")),
     )),
-    "minimax-oauth": ("get_minimax_oauth_auth_status", lambda r: _status_card(
-        r, "minimax_oauth", f"MiniMax ({r.get('region', 'global')})", None, r.get("expires_at"), True,
+    "vendorak-oauth": ("get_vendorak_oauth_auth_status", lambda r: _status_card(
+        r, "vendorak_oauth", f"Vendorak ({r.get('region', 'global')})", None, r.get("expires_at"), True,
     )),
-    "xai-oauth": ("get_xai_oauth_auth_status", lambda r: _status_card(
-        r, r.get("source") or "xai_oauth", r.get("auth_store") or r.get("source") or "xAI Grok OAuth",
+    "vendorf-oauth": ("get_vendorf_oauth_auth_status", lambda r: _status_card(
+        r, r.get("source") or "vendorf_oauth", r.get("auth_store") or r.get("source") or "vendorf Vendore OAuth",
         _truncate_token(r.get("api_key")), None, True, r.get("last_refresh"),
     )),
 }
@@ -468,7 +468,7 @@ async def _start_codex_device_code(profile: Optional[str]) -> dict[str, Any]:
     # The full Codex helper polls inline, so it runs in a worker thread and
     # proxies user_code + verification_url back via the session dict; block
     # briefly until the worker has populated the user_code, OR errored.
-    sid, _ = _new_oauth_session("openai-codex", "device_code", profile=profile)
+    sid, _ = _new_oauth_session("vendorac", "device_code", profile=profile)
     _start_poller(_codex_full_login_worker, sid, prefix="oauth-codex")
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
@@ -492,23 +492,23 @@ async def _start_codex_device_code(profile: Optional[str]) -> dict[str, Any]:
     }
 
 
-async def _start_minimax_device_code(profile: Optional[str]) -> dict[str, Any]:
+async def _start_vendorak_device_code(profile: Optional[str]) -> dict[str, Any]:
     # Device-code flow with a PKCE extension: verifier + challenge from
-    # _minimax_pkce_pair bind the token exchange to the original session.
+    # _vendorak_pkce_pair bind the token exchange to the original session.
     from hermes_cli.auth import (
-        MINIMAX_OAUTH_CLIENT_ID, MINIMAX_OAUTH_GLOBAL_BASE, _minimax_pkce_pair, _minimax_request_user_code,
+        VENDORAK_OAUTH_CLIENT_ID, VENDORAK_OAUTH_GLOBAL_BASE, _vendorak_pkce_pair, _vendorak_request_user_code,
     )
-    verifier, challenge, state = _minimax_pkce_pair()
-    portal_base_url = (os.getenv("MINIMAX_PORTAL_BASE_URL") or MINIMAX_OAUTH_GLOBAL_BASE).rstrip("/")
-    device_data = await _httpx_call(lambda client: _minimax_request_user_code(
-        client=client, portal_base_url=portal_base_url, client_id=MINIMAX_OAUTH_CLIENT_ID,
+    verifier, challenge, state = _vendorak_pkce_pair()
+    portal_base_url = (os.getenv("VENDORAK_PORTAL_BASE_URL") or VENDORAK_OAUTH_GLOBAL_BASE).rstrip("/")
+    device_data = await _httpx_call(lambda client: _vendorak_request_user_code(
+        client=client, portal_base_url=portal_base_url, client_id=VENDORAK_OAUTH_CLIENT_ID,
         code_challenge=challenge, state=state,
     ), follow_redirects=True)
-    # MiniMax's `interval` is in milliseconds (defensive default 2000ms in _minimax_poll_token).
+    # Vendorak's `interval` is in milliseconds (defensive default 2000ms in _vendorak_poll_token).
     interval_raw = device_data.get("interval")
     interval_ms = int(interval_raw) if interval_raw is not None else None
     # `expired_in` is overloaded — a unix-ms timestamp OR seconds-from-now.
-    # Mirror the heuristic in _minimax_poll_token; keep the raw value for the
+    # Mirror the heuristic in _vendorak_poll_token; keep the raw value for the
     # poller and derive expires_at + UI-friendly expires_in seconds.
     expired_in_raw = int(device_data["expired_in"])
     if expired_in_raw > 1_000_000_000_000:  # likely unix-ms
@@ -518,10 +518,10 @@ async def _start_minimax_device_code(profile: Optional[str]) -> dict[str, Any]:
         expires_at_ts = time.time() + expired_in_raw
         expires_in_seconds = expired_in_raw
     return _device_session_started(
-        "minimax-oauth", profile, _minimax_poller,
+        "vendorak-oauth", profile, _vendorak_poller,
         dict(
             interval_ms=interval_ms, user_code=str(device_data["user_code"]), code_verifier=verifier, state=state,
-            portal_base_url=portal_base_url, client_id=MINIMAX_OAUTH_CLIENT_ID, region="global",
+            portal_base_url=portal_base_url, client_id=VENDORAK_OAUTH_CLIENT_ID, region="global",
             expired_in_raw=expired_in_raw, expires_at=expires_at_ts,
         ),
         str(device_data["user_code"]), str(device_data["verification_uri"]), expires_in_seconds,
@@ -529,11 +529,11 @@ async def _start_minimax_device_code(profile: Optional[str]) -> dict[str, Any]:
     )
 
 
-async def _start_xai_device_code(profile: Optional[str]) -> dict[str, Any]:
-    from hermes_cli.auth import _xai_oauth_request_device_code
-    device_data = await _httpx_call(_xai_oauth_request_device_code, timeout=20.0)
+async def _start_vendorf_device_code(profile: Optional[str]) -> dict[str, Any]:
+    from hermes_cli.auth import _vendorf_oauth_request_device_code
+    device_data = await _httpx_call(_vendorf_oauth_request_device_code, timeout=20.0)
     return _device_session_started(
-        "xai-oauth", profile, _xai_device_poller,
+        "vendorf-oauth", profile, _vendorf_device_poller,
         dict(
             device_code=str(device_data["device_code"]), interval=int(device_data["interval"]),
             expires_at=time.time() + int(device_data["expires_in"]),
@@ -545,8 +545,8 @@ async def _start_xai_device_code(profile: Optional[str]) -> dict[str, Any]:
 
 
 _DEVICE_CODE_STARTERS = {
-    "nous": _start_nous_device_code, "openai-codex": _start_codex_device_code,
-    "minimax-oauth": _start_minimax_device_code, "xai-oauth": _start_xai_device_code,
+    "nous": _start_nous_device_code, "vendorac": _start_codex_device_code,
+    "vendorak-oauth": _start_vendorak_device_code, "vendorf-oauth": _start_vendorf_device_code,
 }
 
 
@@ -586,21 +586,21 @@ async def _start_device_code_flow(provider_id: str, profile: Optional[str] = Non
     return await starter(profile)
 
 
-def _claude_code_disconnect_command(platform: str) -> str:
-    """Host-native command that removes Claude Code's borrowed credential file.
+def _vendorb_code_disconnect_command(platform: str) -> str:
+    """Host-native command that removes Vendorb Code's borrowed credential file.
 
     Windows must not emit ``rm -f``. PowerShell aliases ``rm`` to ``Remove-Item``,
     and ``-f`` binds both ``-Force`` and ``-Filter`` (AmbiguousParameter).
     """
     if platform == "win32":
-        literal = '"$HOME/.claude/.credentials.json"'
+        literal = '"$HOME/.vendorb/.credentials.json"'
         return (
             f"if (Test-Path -LiteralPath {literal}) {{ "
             f"Remove-Item -LiteralPath {literal} -Force -ErrorAction Stop }}"
         )
-    rm_file = "rm -f ~/.claude/.credentials.json"
+    rm_file = "rm -f ~/.vendorb/.credentials.json"
     if platform == "darwin":
-        return f'security delete-generic-password -s "Claude Code-credentials" 2>/dev/null; {rm_file}'
+        return f'security delete-generic-password -s "Vendorb Code-credentials" 2>/dev/null; {rm_file}'
     return rm_file
 
 
@@ -610,24 +610,24 @@ def _oauth_provider_disconnect_command(
     """Shell command that clears an external provider's credentials, or None.
 
     The disconnect API never silently deletes files another CLI owns; the GUI runs
-    this in its embedded terminal so the user sees exactly what executes. Claude Code
+    this in its embedded terminal so the user sees exactly what executes. Vendorb Code
     has no scriptable logout, so remove what logout would: the macOS Keychain entry
-    and/or ``~/.claude/.credentials.json`` (the two ``read_claude_code_credentials()`` sources).
+    and/or ``~/.vendorb/.credentials.json`` (the two ``read_vendorb_code_credentials()`` sources).
     ``platform`` is the host the command will run on (default: this process). Pass it
     explicitly in tests; do not fake ``sys.platform``.
     """
-    if provider.get("flow") != "external" or provider.get("id") != "claude-code":
+    if provider.get("flow") != "external" or provider.get("id") != "vendorb-code":
         return None
-    return _claude_code_disconnect_command(platform or sys.platform)
+    return _vendorb_code_disconnect_command(platform or sys.platform)
 
 
 def _oauth_provider_disconnect_hint(provider: dict[str, Any], status: dict[str, Any]) -> Optional[str]:
     """Return the manual disconnect path when the API cannot clear this provider."""
-    # "anthropic" is flow == "external" (no in-dashboard login) but Hermes still
-    # OWNS its credential (the PKCE file ~/.hermes/.anthropic_oauth.json and its
-    # credential-pool entry, written by `hermes auth add anthropic`), so it is
+    # "vendora" is flow == "external" (no in-dashboard login) but Hermes still
+    # OWNS its credential (the PKCE file ~/.hermes/.vendora_oauth.json and its
+    # credential-pool entry, written by `hermes auth add vendora`), so it is
     # excluded from the "external providers can't be auto-disconnected" rule.
-    if provider.get("flow") == "external" and provider.get("id") != "anthropic":
+    if provider.get("flow") == "external" and provider.get("id") != "vendora":
         if _oauth_provider_disconnect_command(provider):
             # Fallback wording for surfaces without the one-click "run in terminal" path.
             return "Managed outside Hermes — run the disconnect command to remove it."
@@ -716,36 +716,36 @@ def _reject_if_not_disconnectable(provider: dict[str, Any], status: dict[str, An
         raise HTTPException(400, f"{provider['name']} cannot be disconnected automatically. {disconnect_hint}")
 
 
-def _clear_anthropic_auth() -> bool:
-    """Clear the Hermes-managed PKCE file and the pool's Hermes-minted OAuth rows (never ~/.claude/*).
+def _clear_vendora_auth() -> bool:
+    """Clear the Hermes-managed PKCE file and the pool's Hermes-minted OAuth rows (never ~/.vendorb/*).
 
     The card names one sign-in, so its delete removes that sign-in: API-key rows (``hermes auth add
-    anthropic --type api-key``), ``claude_code`` and env-seeded rows stay. Only when nothing is left
-    in the Anthropic pool does the whole auth-store entry go, as before. Only THIS profile's store:
+    vendora --type api-key``), ``vendorb_code`` and env-seeded rows stay. Only when nothing is left
+    in the Vendora pool does the whole auth-store entry go, as before. Only THIS profile's store:
     a pool read through the default profile's fallback is root's, never rewritten here."""
     cleared = False
     try:
-        from agent.anthropic_credentials import _get_hermes_oauth_file
+        from agent.vendora_credentials import _get_hermes_oauth_file
         oauth_file = _get_hermes_oauth_file()
         if oauth_file.exists():
             oauth_file.unlink()
             cleared = True
     except Exception:
-        _log.exception("disconnect anthropic OAuth file failed")
+        _log.exception("disconnect vendora OAuth file failed")
         raise
     try:
         from hermes_cli.auth import clear_provider_auth, write_credential_pool
-        rows = own_credential_pool("anthropic")
-        minted = {str(row["id"]) for row in rows if is_hermes_minted_anthropic_oauth(row) and row.get("id")}
+        rows = own_credential_pool("vendora")
+        minted = {str(row["id"]) for row in rows if is_hermes_minted_vendora_oauth(row) and row.get("id")}
         kept = [row for row in rows if not (isinstance(row, dict) and str(row.get("id")) in minted)]
         if kept:
             if minted:
-                write_credential_pool("anthropic", kept, removed_ids=minted)
+                write_credential_pool("vendora", kept, removed_ids=minted)
                 cleared = True
         else:
-            cleared = clear_provider_auth("anthropic") or cleared
+            cleared = clear_provider_auth("vendora") or cleared
     except Exception:
-        _log.exception("disconnect anthropic auth store failed")
+        _log.exception("disconnect vendora auth store failed")
         raise
     return cleared
 
@@ -786,9 +786,9 @@ async def disconnect_oauth_provider(
             return oauth_pkce.disconnect_account(disconnect_fn, provider_id, provider["name"], mode, sub,
                                                  http_error=_disconnect_http_error)
 
-        if provider_id == "anthropic":
+        if provider_id == "vendora":
             try:
-                cleared = _clear_anthropic_auth()
+                cleared = _clear_vendora_auth()
             except HTTPException:
                 raise
             except Exception:
@@ -818,9 +818,9 @@ async def disconnect_oauth_provider(
 
 # In-browser device-code sessions: /start spawns a poller thread and returns the
 # display fields; the UI polls .../poll/{session_id} until status != "pending" (on
-# "approved" the poller has already saved creds). Anthropic has NO dashboard PKCE
-# flow — an unattended endpoint minting Claude subscription tokens outside
-# Anthropic's own client violates its OAuth usage policy; that card is "external".
+# "approved" the poller has already saved creds). Vendora has NO dashboard PKCE
+# flow — an unattended endpoint minting Vendorb subscription tokens outside
+# Vendora's own client violates its OAuth usage policy; that card is "external".
 # Sessions are in-memory (single-process), expire after 15 min, GC'd on /start.
 
 
@@ -1026,7 +1026,7 @@ async def cancel_oauth_session(session_id: str, request: Request, profile: Optio
         oauth_cli_login.close(sess)
     if sess is None:
         return {"ok": False, "message": "session not found"}
-    # Recorded now, not when the poller next wakes: a Nous/xAI poll can block for the code's lifetime.
+    # Recorded now, not when the poller next wakes: a Nous/vendorf poll can block for the code's lifetime.
     from hermes_cli.observability.shared_metrics_setup import settle_oauth_setup
     await asyncio.to_thread(settle_oauth_setup, sess)
     return {"ok": True, "session_id": session_id}

@@ -9,7 +9,7 @@ from session_rules.onboarding_flow import Facts, new_record
 from agent.onboarding_text import reminder
 
 MAC = Facts(os="macos", arch="arm64", machine_kind="Mac")
-PC = Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="discrete")
+PC = Facts(os="windows", arch="amd64", machine_kind="PC", vendorq_platform="discrete")
 ALWAYS = ["notes", "explain", "youtube", "watch", "site", "repo"]
 
 
@@ -22,7 +22,7 @@ def test_every_pill_fits_and_how_hermes_works_is_never_pickable():
     assert "hermes" not in ids(MAC, installed=["blender"], connected=["gmail"])
 
 
-@pytest.mark.parametrize(("plugin", "row"), [("nvidia-app", "games"), ("nvidia-broadcast", "broadcast"),
+@pytest.mark.parametrize(("plugin", "row"), [("vendorq-app", "games"), ("vendorq-broadcast", "broadcast"),
                                             ("blender", "blender")])
 def test_a_plugin_row_needs_its_plugin_installed(plugin, row):
     assert row in ids(PC, installed=[plugin])
@@ -40,12 +40,12 @@ def test_a_task_reminder_opens_with_its_skills_and_drops_a_bundled_skill_this_in
 
     goal, skills = text.split("\n")[:2]
     assert goal.startswith('They picked "Explain a topic I care about". Your job: ')
-    assert skills == ("Load these skills with skill_view first: grounded-citations, claude-design, "
+    assert skills == ("Load these skills with skill_view first: grounded-citations, vendorb-design, "
                       "blocked-page-recovery, humanizer.")
     # A plugin skill is named as it registered; a typed task starts from hermes-agent.
-    registered = {"nvidia-app:nvidia-app": "agent-plugin-nvidia-app-f9a26bc6:nvidia-app"}
+    registered = {"vendorq-app:vendorq-app": "agent-plugin-vendorq-app-f9a26bc6:vendorq-app"}
     assert reminder("build_games", new_record(PC), PC, resolve_skill=registered.get).split("\n")[1] == (
-        "Load these skills with skill_view first: agent-plugin-nvidia-app-f9a26bc6:nvidia-app.")
+        "Load these skills with skill_view first: agent-plugin-vendorq-app-f9a26bc6:vendorq-app.")
     assert reminder("build_own", new_record(MAC), MAC).split("\n")[:2] == [
         "Your job: build the task they named in their own words.",
         "Load these skills with skill_view first: hermes-agent, humanizer."]
@@ -71,7 +71,7 @@ def test_every_catalog_row_is_a_full_prompt():
 def test_how_hermes_works_reads_the_docs_and_builds_three_screens():
     text = reminder("build_hermes", new_record(MAC), MAC)
 
-    assert text.split("\n")[1] == ("Load these skills with skill_view first: hermes-agent, claude-design, p5js, "
+    assert text.split("\n")[1] == ("Load these skills with skill_view first: hermes-agent, vendorb-design, p5js, "
                                    "humanizer.")
     assert "https://hermes-agent.nousresearch.com/docs" in text and "web_extract" in text
     assert all(f"Screen {n}" in text for n in (1, 2, 3)) and "~/hermes-first-task/" in text

@@ -69,22 +69,22 @@ def sync_native_tool_ids(provider_data: dict, original: list[str], calls: list) 
     final = [coalesce_tool_call_id(tc) for tc in calls]
     if final == original:
         return
-    from agent.anthropic_message_convert import _sanitize_tool_id
-    for key, tool_id in (("anthropic_content_blocks", _anthropic_tool_id),
-                         ("bedrock_content_blocks", _bedrock_tool_id)):
+    from agent.vendora_message_convert import _sanitize_tool_id
+    for key, tool_id in (("vendora_content_blocks", _vendora_tool_id),
+                         ("vendorn_content_blocks", _vendorn_tool_id)):
         blocks = provider_data.get(key)
         if not isinstance(blocks, list):
             continue
         positions = [i for i, block in enumerate(blocks) if tool_id(block) is not None]
         seen = [tool_id(blocks[i]) for i in positions]
-        # Anthropic capture stores sanitized ids ([a-zA-Z0-9_-]); calls keep the raw ones.
+        # Vendora capture stores sanitized ids ([a-zA-Z0-9_-]); calls keep the raw ones.
         if seen != original and seen != [_sanitize_tool_id(i) for i in original]:
             continue
         updated = blocks.copy()
         for i, new_id in zip(positions, final):
             block = blocks[i]
             if tool_id(block) != new_id:
-                if key == "anthropic_content_blocks":
+                if key == "vendora_content_blocks":
                     updated[i] = {**block, "id": new_id}
                 else:
                     updated[i] = {**block, "toolUse": {**block["toolUse"], "toolUseId": new_id}}
@@ -95,8 +95,8 @@ def replace_native_tool_blocks(provider_data: dict, replacements: dict) -> None:
     """Native providers replay ordered blocks instead of rebuilding them from
     tool_calls. Replace the matching tool block in place, preserving signed
     thinking/text blocks and their order exactly."""
-    for key, replace in (("anthropic_content_blocks", _anthropic_children),
-                         ("bedrock_content_blocks", _bedrock_children)):
+    for key, replace in (("vendora_content_blocks", _vendora_children),
+                         ("vendorn_content_blocks", _vendorn_children)):
         if blocks := provider_data.get(key):
             provider_data[key] = [child for block in blocks for child in replace(block, replacements)]
 
@@ -114,22 +114,22 @@ def prune_native_tool_blocks(provider_data: dict, emitted: list, kept: list) -> 
     dropped = {coalesce_tool_call_id(tc) for tc in emitted} - kept_ids - {""}
     if not dropped:
         return
-    for key, tool_id in (("anthropic_content_blocks", _anthropic_tool_id),
-                         ("bedrock_content_blocks", _bedrock_tool_id)):
+    for key, tool_id in (("vendora_content_blocks", _vendora_tool_id),
+                         ("vendorn_content_blocks", _vendorn_tool_id)):
         if blocks := provider_data.get(key):
             provider_data[key] = [block for block in blocks if tool_id(block) not in dropped]
 
 
-def _anthropic_tool_id(block):
+def _vendora_tool_id(block):
     return block.get("id") if isinstance(block, dict) and block.get("type") == "tool_use" else None
 
 
-def _bedrock_tool_id(block):
+def _vendorn_tool_id(block):
     tool = block.get("toolUse") if isinstance(block, dict) else None
     return tool.get("toolUseId") if isinstance(tool, dict) else None
 
 
-def _anthropic_children(block, replacements):
+def _vendora_children(block, replacements):
     children = replacements.get(block.get("id")) if block.get("type") == "tool_use" else None
     if children is None:
         return [block]
@@ -137,7 +137,7 @@ def _anthropic_children(block, replacements):
              "input": json.loads(child.function.arguments)} for child in children]
 
 
-def _bedrock_children(block, replacements):
+def _vendorn_children(block, replacements):
     tool = block.get("toolUse")
     children = replacements.get(tool.get("toolUseId")) if isinstance(tool, dict) else None
     if children is None:

@@ -17,7 +17,7 @@ from gateway.turn_context import TurnContext
 from hermes_cli.auth import AuthError
 from tests.gateway.test_pre_agent_fallback_notice import _RecordingAgent, _runner_with_real_runtime_resolution
 
-_FALLBACK = {"provider": "anthropic", "model": "claude-sonnet-5", "api_key": "backup-key", "base_url": "u"}
+_FALLBACK = {"provider": "vendora", "model": "vendorb-sonnet-5", "api_key": "backup-key", "base_url": "u"}
 
 
 def _primary_auth_fails(**kw):
@@ -42,7 +42,7 @@ def _run(runner, ctx, *extra):
         patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=_primary_auth_fails),
         patch("hermes_cli.runtime_provider._get_model_config", return_value={"provider": "nous", "default": "hermes-5"}),
         patch("gateway.run._load_gateway_config",
-              return_value={"fallback_providers": [{"provider": "anthropic", "model": "claude-sonnet-5"}]}),
+              return_value={"fallback_providers": [{"provider": "vendora", "model": "vendorb-sonnet-5"}]}),
         patch("gateway.run._resolve_gateway_model", return_value="hermes-5"),
         patch("gateway.run._get_channel_override", return_value=None),
         patch("gateway.run._credential_pool_for_provider", return_value=None),
@@ -60,7 +60,7 @@ def _run(runner, ctx, *extra):
 
 def test_another_chats_resolution_on_another_thread_keeps_this_turns_primary_failure():
     runner = _runner_with_real_runtime_resolution()
-    override = {"model": "gpt-5", "provider": "openrouter", "api_key": "k2", "base_url": "u2"}
+    override = {"model": "gpt-5", "provider": "vendorc", "api_key": "k2", "base_url": "u2"}
     # The other chat has a /model override: its resolution takes the fast path, which clears any stash.
     runner._peek_session_state.side_effect = lambda *a, **k: (
         SimpleNamespace(conversation=SimpleNamespace(model_override=override))
@@ -123,7 +123,7 @@ def test_a_provider_less_override_that_fell_back_runs_the_fallback_entrys_model(
         for name in ("_session_model_override", "_apply_session_model_override"):
             setattr(runner, name, types.MethodType(getattr(GatewayAgentCacheMixin, name), runner))
     agent = _run(runner, _ctx(_AgentWithRoute), *extra)
-    assert (agent.model, agent.provider, agent.base_url) == ("claude-sonnet-5", "anthropic", "u")
+    assert (agent.model, agent.provider, agent.base_url) == ("vendorb-sonnet-5", "vendora", "u")
     assert agent._pre_agent_fallback and agent._pre_agent_primary_route == {"provider": "nous", "model": "hermes-x"}
     assert "nous/hermes-x" in agent._pending_fallback_notice
 
@@ -133,12 +133,12 @@ def test_a_route_replaced_after_resolution_drops_the_primary_failure():
     route that runs, so a failure of that route must not tell the user to sign in to Nous."""
     runner = _runner_with_real_runtime_resolution()
 
-    def once_to_openrouter(_turn, _policy, model, runtime_kwargs):
-        return "gpt-5", {**runtime_kwargs, "provider": "openrouter", "base_url": "https://openrouter.test/v1"}
+    def once_to_vendorc(_turn, _policy, model, runtime_kwargs):
+        return "gpt-5", {**runtime_kwargs, "provider": "vendorc", "base_url": "https://vendorc.test/v1"}
 
     agent = _run(runner, _ctx(_AgentWithProvider),
-                 patch("gateway.session_cli_turn.one_turn_route", side_effect=once_to_openrouter))
-    assert agent.provider == "openrouter"
+                 patch("gateway.session_cli_turn.one_turn_route", side_effect=once_to_vendorc))
+    assert agent.provider == "vendorc"
     assert agent._primary_auth_failure is None
     assert not agent._pre_agent_fallback and agent._pre_agent_primary_route is None
     assert not getattr(agent, "_pending_fallback_notice", None)
@@ -146,8 +146,8 @@ def test_a_route_replaced_after_resolution_drops_the_primary_failure():
 
 def test_the_fallback_route_that_runs_keeps_the_primary_failure():
     agent = _run(_runner_with_real_runtime_resolution(), _ctx(_AgentWithProvider))
-    assert agent.provider == "anthropic"
-    assert agent._primary_auth_failure is not None and agent._primary_auth_failure.backup == "anthropic"
+    assert agent.provider == "vendora"
+    assert agent._primary_auth_failure is not None and agent._primary_auth_failure.backup == "vendora"
 
 
 class _AgentWithProvider(_RecordingAgent):
@@ -168,7 +168,7 @@ class _AgentWithRoute(_RecordingAgent):
 
 
 def test_a_route_swapped_to_another_endpoint_of_the_same_provider_drops_the_primary_failure():
-    """``/model --once`` keeps the backup's provider slug (``anthropic``) but moves the turn to another
+    """``/model --once`` keeps the backup's provider slug (``vendora``) but moves the turn to another
     endpoint: that endpoint is not the backup the failure names, so its failure is its own."""
     runner = _runner_with_real_runtime_resolution()
 
@@ -177,13 +177,13 @@ def test_a_route_swapped_to_another_endpoint_of_the_same_provider_drops_the_prim
 
     agent = _run(runner, _ctx(_AgentWithRoute),
                  patch("gateway.session_cli_turn.one_turn_route", side_effect=once_to_another_endpoint))
-    assert (agent.provider, agent.base_url) == ("anthropic", "https://other-gateway.test/v1")
+    assert (agent.provider, agent.base_url) == ("vendora", "https://other-gateway.test/v1")
     assert agent._primary_auth_failure is None
 
 
 def test_the_backup_endpoint_that_runs_keeps_the_primary_failure():
     agent = _run(_runner_with_real_runtime_resolution(), _ctx(_AgentWithRoute))
-    assert (agent.provider, agent.base_url) == ("anthropic", "u")
+    assert (agent.provider, agent.base_url) == ("vendora", "u")
     assert agent._primary_auth_failure is not None
 
 
@@ -201,7 +201,7 @@ def test_a_different_account_on_the_backup_endpoint_does_not_inherit_the_primary
 
     agent = _run(runner, _ctx(_AgentWithRoute),
                  patch("gateway.session_cli_turn.one_turn_route", side_effect=once_to_another_account))
-    assert (agent.provider, agent.base_url) == ("anthropic", "u")
+    assert (agent.provider, agent.base_url) == ("vendora", "u")
     assert agent._primary_auth_failure is None
     from agent.primary_auth_fallback import lead_failed_turn_with_primary_auth
 
@@ -221,7 +221,7 @@ def test_a_route_moved_to_another_url_of_the_backups_provider_drops_the_primary_
 
     agent = _run(runner, _ctx(_AgentWithRoute),
                  patch("gateway.session_cli_turn.one_turn_route", side_effect=once_to_another_url))
-    assert (agent.provider, agent.base_url) == ("anthropic", "https://other-gateway.test/v1")
+    assert (agent.provider, agent.base_url) == ("vendora", "https://other-gateway.test/v1")
     assert agent._primary_auth_failure is None
 
 
@@ -230,12 +230,12 @@ def test_a_channel_override_to_another_provider_drops_the_primary_failure():
     turn runner sees it: a refusal there is that provider's own, not the primary's lapsed login."""
     runner = _runner_with_real_runtime_resolution()
     runner._serving_channel_config = lambda _source: object()
-    channel = SimpleNamespace(model="gpt-5", provider="openrouter")
+    channel = SimpleNamespace(model="gpt-5", provider="vendorc")
     agent = _run(runner, _ctx(_AgentWithRoute),
                  patch("gateway.run._get_channel_override", return_value=channel),
                  patch("gateway.run._resolve_runtime_agent_kwargs_for_provider",
-                       return_value={"provider": "openrouter", "api_key": "k2", "base_url": "u2"}))
-    assert agent.provider == "openrouter"
+                       return_value={"provider": "vendorc", "api_key": "k2", "base_url": "u2"}))
+    assert agent.provider == "vendorc"
     assert agent._primary_auth_failure is None
     assert not agent._pre_agent_fallback and agent._pre_agent_primary_route is None
     assert not getattr(agent, "_pending_fallback_notice", None)
@@ -253,19 +253,19 @@ def test_an_explicit_route_that_matches_the_backup_exactly_is_not_a_fallback(via
         if via == "channel":
             runner._serving_channel_config = lambda _source: object()
             extra = [patch("gateway.run._get_channel_override",
-                           return_value=SimpleNamespace(model=_FALLBACK["model"], provider="anthropic")),
+                           return_value=SimpleNamespace(model=_FALLBACK["model"], provider="vendora")),
                      patch("gateway.run._resolve_runtime_agent_kwargs_for_provider", return_value=dict(_FALLBACK))]
         elif via == "once":
-            extra = [patch("gateway.session_cli_turn.cli_turn", return_value={"model_override": {"model": "claude-sonnet-5"}}),
+            extra = [patch("gateway.session_cli_turn.cli_turn", return_value={"model_override": {"model": "vendorb-sonnet-5"}}),
                      patch("gateway.session_cli_turn.one_turn_runtime", side_effect=lambda _o, model, rt, _c: (model, rt))]
         else:
             from gateway.session_api_turn import api_execution
             adapter = SimpleNamespace(_model_routes={}, _select_agent_runtime=lambda _rt, model, **_k: (model, None, None, None))
             stack.callback(api_execution.reset, api_execution.set(
                 {"adapter": adapter, "history": None, "content": "hi", "relay_metadata": None,
-                 "settings": {"requested_model": "claude-sonnet-5", "requested_provider": "anthropic"}}))
+                 "settings": {"requested_model": "vendorb-sonnet-5", "requested_provider": "vendora"}}))
         agent = _run(runner, _ctx(_AgentWithRoute), *extra)
-    assert (agent.model, agent.provider, agent.base_url) == ("claude-sonnet-5", "anthropic", "u")
+    assert (agent.model, agent.provider, agent.base_url) == ("vendorb-sonnet-5", "vendora", "u")
     assert not agent._pre_agent_fallback and agent._pre_agent_primary_route is None
     assert not getattr(agent, "_pending_fallback_notice", None)
 
@@ -282,7 +282,7 @@ def test_a_session_model_outranks_a_channel_provider_that_resolves_to_the_backup
     for name in ("_session_model_override", "_apply_session_model_override"):
         setattr(runner, name, types.MethodType(getattr(GatewayAgentCacheMixin, name), runner))
     agent = _run(runner, _ctx(_AgentWithRoute),
-                 patch("gateway.run._get_channel_override", return_value=SimpleNamespace(model="channel-model", provider="anthropic")),
+                 patch("gateway.run._get_channel_override", return_value=SimpleNamespace(model="channel-model", provider="vendora")),
                  patch("gateway.run._resolve_runtime_agent_kwargs_for_provider", return_value=dict(_FALLBACK)))
-    assert (agent.model, agent.provider) == ("session-model", "anthropic")
+    assert (agent.model, agent.provider) == ("session-model", "vendora")
     assert not agent._pre_agent_fallback and agent._pre_agent_primary_route is None

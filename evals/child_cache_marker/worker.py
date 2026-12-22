@@ -10,7 +10,7 @@ import json, os, sys, tempfile, time, uuid
 
 ARM, OUT, REP = sys.argv[1], sys.argv[2], int(sys.argv[3])
 TREE, URL, KEY = os.environ["RL_TREE"], os.environ["RL_URL"], os.environ.pop("RL_KEY")
-MODEL = os.environ.get("RL_MODEL", "anthropic/claude-fable-5.2")
+MODEL = os.environ.get("RL_MODEL", "vendora/vendorb-fable-5.2")
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")) or var.startswith(("HERMES_", "TERMINAL_")):
         os.environ.pop(var, None)

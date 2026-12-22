@@ -2,7 +2,7 @@
 HTTP 429 follows a successful primary-transport recovery.
 
 Reproduces the (timeout x N -> recover -> 429 -> no fallback) sequence
-reported against zai/glm-5.1 -> zai/glm-4.7 on the Telegram gateway.
+reported against vendorbl/vendoraj-5.1 -> vendorbl/vendoraj-4.7 on the Telegram gateway.
 
 Scenario:
   1. ``_try_recover_primary_transport()`` succeeds after 3 timeouts and
@@ -50,8 +50,8 @@ def _make_agent_with_fallback(fb_chain):
         agent = AIAgent(
             api_key="primary-key-abcdef12",
             base_url="https://open.bigmodel.cn/api/coding/paas/v4",
-            provider="zai",
-            model="glm-5.1",
+            provider="vendorbl",
+            model="vendoraj-5.1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -96,8 +96,8 @@ class TestFallbackChainResetOnTransportRecovery:
         """
         fb_chain = [
             {
-                "provider": "zai",
-                "model": "glm-4.7",
+                "provider": "vendorbl",
+                "model": "vendoraj-4.7",
                 "base_url": "https://open.bigmodel.cn/api/coding/paas/v4",
             }
         ]
@@ -133,7 +133,7 @@ class TestFallbackChainResetOnTransportRecovery:
             patch("agent.agent_runtime_helpers.time.sleep"),
             patch(
                 "agent.auxiliary_client.resolve_provider_client",
-                return_value=(mock_fb_client, "glm-4.7"),
+                return_value=(mock_fb_client, "vendoraj-4.7"),
             ) as mock_resolve,
             patch(
                 "hermes_cli.model_normalize.normalize_model_for_provider",
@@ -146,13 +146,13 @@ class TestFallbackChainResetOnTransportRecovery:
         assert result["completed"] is True
         assert result["final_response"] == "Recovered via fallback"
         assert calls == [
-            ("zai", "glm-5.1"),
-            ("zai", "glm-5.1"),
-            ("zai", "glm-5.1"),
-            ("zai", "glm-4.7"),
+            ("vendorbl", "vendoraj-5.1"),
+            ("vendorbl", "vendoraj-5.1"),
+            ("vendorbl", "vendoraj-5.1"),
+            ("vendorbl", "vendoraj-4.7"),
         ]
         mock_resolve.assert_called_once()
         assert agent._fallback_activated is True
-        assert agent.model == "glm-4.7"
+        assert agent.model == "vendoraj-4.7"
 
 # Defensive: pure-timeout cycle without 429 still works

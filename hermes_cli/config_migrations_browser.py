@@ -94,7 +94,7 @@ _BACKEND_REASONS = {
     "agent-browser": "agent-browser left Hermes; browser_exec is the browser now",
     "camofox": "Camofox is now the camofox plugin (`hermes plugins install camofox`)",
     "local": "browser_exec launches Hermes's packaged Chromium itself (browser.cloud_provider: local)",
-    **dict.fromkeys(("browserbase", "firecrawl", "nous"),
+    **dict.fromkeys(("browserbase", "vendoraa", "nous"),
                     "a cloud browser is chosen with browser.cloud_provider (`hermes tools` → Browser Automation)"),
 }
 

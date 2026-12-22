@@ -388,9 +388,9 @@ def _maybe_apply_moa_cache_control(
     ``prompt_caching.cache_ttl: off`` is not bypassed by the blank-agent pattern (#76085).
     """
     try:
-        from agent.agent_runtime_helpers import anthropic_prompt_cache_policy, blank_cache_policy_stub
+        from agent.agent_runtime_helpers import vendora_prompt_cache_policy, blank_cache_policy_stub
         from agent.prompt_caching import (
-            apply_anthropic_cache_control, effective_cache_ttl, envelope_tool_part_cache_markers_supported,
+            apply_vendora_cache_control, effective_cache_ttl, envelope_tool_part_cache_markers_supported,
         )
 
         # Explicit kwarg > runtime snapshot (threaded from the live agent) > config.
@@ -398,7 +398,7 @@ def _maybe_apply_moa_cache_control(
             cache_disabled = runtime.get("_cache_disabled")
         provider, model, base_url = runtime.get("provider") or "", runtime.get("model") or "", runtime.get("base_url") or ""
         # blank_cache_policy_stub is the only sanctioned stub (carries _cache_disabled).
-        should_cache, native_layout = anthropic_prompt_cache_policy(
+        should_cache, native_layout = vendora_prompt_cache_policy(
             blank_cache_policy_stub(cache_disabled), provider=provider, base_url=base_url,
             api_mode=runtime.get("api_mode") or "", model=model,
         )
@@ -406,10 +406,10 @@ def _maybe_apply_moa_cache_control(
             return messages
         # None → "5m"; cache-disabled routes already returned above. Envelope routes
         # reject part-level markers in tool_result.content[].
-        return apply_anthropic_cache_control(
+        return apply_vendora_cache_control(
             messages, cache_ttl=effective_cache_ttl(cache_ttl, provider=provider, model=model, base_url=base_url,
                                                      auto=cache_ttl_auto),
-            native_anthropic=native_layout,
+            native_vendora=native_layout,
             tool_part_markers=envelope_tool_part_cache_markers_supported(provider, base_url),
         )
     except Exception as exc:  # pragma: no cover - decoration must never break a call
@@ -471,8 +471,8 @@ def _run_reference(
         # Trim to THIS model's window (advisors may be smaller than the aggregator); the
         # advisory view is append-only across iterations, so cache_control lets
         # iteration N+1 replay N's cached prefix.
-        # Reference models may have a smaller window than the aggregator (e.g. kimi-k2.7-code @ 262K
-        # advising a glm-5.2 @ 1M conversation); without this trim the provider returns a hard HTTP 400
+        # Reference models may have a smaller window than the aggregator (e.g. vendoraf-k2.7-code @ 262K
+        # advising a vendoraj-5.2 @ 1M conversation); without this trim the provider returns a hard HTTP 400
         # which the except below silently converts to a [failed: …] note (issue #60345). Estimated AFTER the
         # advisory system prompt is prepended so its tokens count against the budget too.
         trimmed = _trim_messages_for_reference(
@@ -818,7 +818,7 @@ def _reference_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     Plain user/assistant TEXT turns only: system prompt dropped, tool_calls rendered
     inline, tool results folded into the preceding assistant turn as previews (no
     tool-role messages / tool_calls arrays, so strict providers do not 400). Always
-    ends on a ``user`` turn (Anthropic treats a trailing assistant turn as prefill)
+    ends on a ``user`` turn (Vendora treats a trailing assistant turn as prefill)
     by APPENDING a synthetic request. The aggregator always gets the full transcript.
     """
     rendered: list[dict[str, Any]] = []
@@ -858,7 +858,7 @@ def _reference_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 rendered[-1][DATA_USE] = sorted({*rendered[-1].get(DATA_USE, ()), *msg[DATA_USE]})
         # system and any other role are ignored.
 
-    # Anthropic rejects trailing assistant prefill: end on a synthetic user request.
+    # Vendora rejects trailing assistant prefill: end on a synthetic user request.
     if rendered and rendered[-1].get("role") == "assistant":
         rendered.append({"role": "user", "content": _ADVISORY_INSTRUCTION})
     if not rendered:
@@ -1000,7 +1000,7 @@ def _attach_reference_guidance(agg_messages: list[dict[str, Any]], guidance: str
     tool loop ends on ``user(task)``, and a merged ``user(task + guidance)`` byte-differs
     from the ``user(task)`` every later iteration replays, so the provider prefix cache
     collapsed to the system prompt on iteration 2 of every turn (#112358). Converters
-    that require strict alternation (Anthropic Messages, Converse, native Gemini) merge
+    that require strict alternation (Vendora Messages, Converse, native Vendord) merge
     the two user turns as SEPARATE content blocks, so the task block stays byte-stable
     there too; on the OpenAI-compatible wire the request ends ``user(task), user(guidance)``,
     which a chat template that enforces strict user/assistant alternation rejects.
@@ -1323,7 +1323,7 @@ class MoAChatCompletions:
                     output = _extract_text(agg_response)
             trace["aggregator_output"] = output
         if stream and hasattr(agg_response, "choices"):
-            # Some adapters (openai-codex Responses) return a completed response even
+            # Some adapters (vendorac Responses) return a completed response even
             # when streaming was requested; hand the loop a one-chunk iterator.
             return iter((_completed_response_as_stream_chunk(agg_response),))
         return agg_response

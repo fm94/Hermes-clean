@@ -206,7 +206,7 @@ API 密钥从容器内的 `/opt/data/.env` 读取。你也可以直接传递环�
 ```sh
 docker run -it --rm \
   -v ~/.hermes:/opt/data \
-  -e ANTHROPIC_API_KEY="sk-ant-..." \
+  -e VENDORA_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   nousresearch/hermes-agent
 ```
@@ -236,7 +236,7 @@ services:
     environment:
       - HERMES_DASHBOARD=1
       # 取消注释以直接转发特定环境变量而非使用 .env 文件：
-      # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # - VENDORA_API_KEY=${VENDORA_API_KEY}
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
       # - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
     deploy:
@@ -277,7 +277,7 @@ docker run -d \
 
 
 - 按提交的 `uv.lock` 同步的 Python 3.14 环境，然后无依赖地安装 Hermes 源码。
-- 选定的 extras：`all`、`messaging`、`otlp`、`anthropic`、`bedrock`、`azure-identity` 和 `matrix`，不是 `--all-extras`。
+- 选定的 extras：`all`、`messaging`、`otlp`、`vendora`、`vendorn`、`vendorp-identity` 和 `matrix`，不是 `--all-extras`。
 - 从摘要固定的 Node 镜像提供的 Node.js 26 和 npm。
 - PM 固定版本的 uv、完整 Chromium、FFmpeg 和 ripgrep，位于 `/opt/hermes/tools`。
 - 系统 Git、OpenSSH、Docker CLI 和 Chromium 所需共享库。
@@ -291,7 +291,7 @@ Chromium 由 PM 准备，不使用 `npx playwright install`。
 更轻量的 headless shell：同一个固定且校验过的浏览器同时服务无头浏览和有界面的
 智能体屏幕会话。代价是镜像体积：完整版比早期镜像附带的 headless shell 更大。
 
-可选后端 SDK（Edge TTS、Firecrawl、Exa、平台适配器、插件依赖）在首次使用时安装到
+可选后端 SDK（Edge TTS、Vendoraa、Exa、平台适配器、插件依赖）在首次使用时安装到
 `/opt/data/installs` 下的 PM 依赖代，容器重建和镜像更新后仍然保留；镜像自带的
 `/opt/hermes/.venv` 永不修改。每次启动时，容器在服务启动前按新镜像的锁文件重新解析
 已记录的选择；若失败（例如离线），则使用镜像自带环境启动，并保留已记录的 extras，
@@ -402,7 +402,7 @@ docker run -d \
 
 ### 复杂工具或多服务栈——运行 sidecar 容器
 
-对于自带服务（数据库、Web 服务器、队列、无头浏览器集群）或过于庞大而不适合放在 Hermes 容器内的工具，将其作为独立容器运行在共享 Docker 网络上。Hermes 通过容器名称访问 sidecar，与访问本地推理服务器的方式相同（参见 [连接本地推理服务器](#连接本地推理服务器vllmollama-等)）。
+对于自带服务（数据库、Web 服务器、队列、无头浏览器集群）或过于庞大而不适合放在 Hermes 容器内的工具，将其作为独立容器运行在共享 Docker 网络上。Hermes 通过容器名称访问 sidecar，与访问本地推理服务器的方式相同（参见 [连接本地推理服务器](#连接本地推理服务器vllmvendorx-等)）。
 
 ```yaml
 services:
@@ -436,9 +436,9 @@ networks:
 
 如果某个工具可能对大多数 Hermes Agent 用户有用，考虑将其贡献到上游，而不是在私有派生镜像中维护。在 [hermes-agent 仓库](https://github.com/NousResearch/hermes-agent)提交 issue 或 pull request，描述该工具及其使用场景。被纳入官方镜像的工具惠及所有用户，并避免了维护下游 fork 的开销。
 
-## 连接本地推理服务器（vLLM、Ollama 等）
+## 连接本地推理服务器（vLLM、Vendorx 等）
 
-在 Docker 中运行 Hermes 且推理服务器（vLLM、Ollama、text-generation-inference 等）也在宿主机或另一个容器中运行时，网络配置需要额外注意。
+在 Docker 中运行 Hermes 且推理服务器（vLLM、Vendorx、text-generation-inference 等）也在宿主机或另一个容器中运行时，网络配置需要额外注意。
 
 ### Docker Compose（推荐）
 
@@ -450,7 +450,7 @@ services:
     image: vllm/vllm-openai:latest
     container_name: vllm
     command: >
-      --model Qwen/Qwen2.5-7B-Instruct
+      --model Vendorag/Vendorag2.5-7B-Instruct
       --served-model-name my-model
       --host 0.0.0.0
       --port 8000
@@ -557,15 +557,15 @@ docker exec hermes curl -s http://vllm:8000/v1/models
 2. 推理服务器是否监听 `0.0.0.0` 而非 `127.0.0.1`
 3. 端口号是否匹配
 
-### Ollama
+### Vendorx
 
-Ollama 的配置方式相同。如果 Ollama 在宿主机上运行，使用 `host.docker.internal:11434`（macOS/Windows）或 `127.0.0.1:11434`（Linux 使用 `--network host`）。如果 Ollama 在同一 Docker 网络的独立容器中运行：
+Vendorx 的配置方式相同。如果 Vendorx 在宿主机上运行，使用 `host.docker.internal:11434`（macOS/Windows）或 `127.0.0.1:11434`（Linux 使用 `--network host`）。如果 Vendorx 在同一 Docker 网络的独立容器中运行：
 
 ```yaml
 model:
   provider: custom
   model: llama3
-  base_url: http://ollama:11434/v1
+  base_url: http://vendorx:11434/v1
   api_key: "none"
 ```
 

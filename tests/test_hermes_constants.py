@@ -365,8 +365,8 @@ class TestResolvePerModelReasoningEffort:
     def test_exact_match(self):
         """Exact model string match returns the parsed override."""
         from hermes_constants import resolve_per_model_reasoning_effort
-        overrides = {"claude-opus-4.5": "xhigh"}
-        result = resolve_per_model_reasoning_effort("claude-opus-4.5", overrides)
+        overrides = {"vendorb-opus-4.5": "xhigh"}
+        result = resolve_per_model_reasoning_effort("vendorb-opus-4.5", overrides)
         assert result == {"enabled": True, "effort": "xhigh"}
 
 
@@ -388,31 +388,31 @@ class TestResolvePerModelReasoningEffort:
     def test_exact_match_wins_over_variant(self):
         """Ambiguity resolution: exact match takes priority over a variant.
 
-        If both 'claude-opus-4.5' (exact) and 'claude-opus-4-5' (dashes
+        If both 'vendorb-opus-4.5' (exact) and 'vendorb-opus-4-5' (dashes
         variant) are keys, the exact input matches the exact key first.
         """
         from hermes_constants import resolve_per_model_reasoning_effort
-        overrides = {"claude-opus-4.5": "high", "claude-opus-4-5": "xhigh"}
-        result = resolve_per_model_reasoning_effort("claude-opus-4.5", overrides)
+        overrides = {"vendorb-opus-4.5": "high", "vendorb-opus-4-5": "xhigh"}
+        result = resolve_per_model_reasoning_effort("vendorb-opus-4.5", overrides)
         assert result == {"enabled": True, "effort": "high"}
 
     def test_prefixed_key_matches_bare_model(self):
-        """A custom-provider prefixed key (``ollama-local/qwen3.6:27b``) applies to the bare runtime slug.
+        """A custom-provider prefixed key (``vendorx-local/vendorag3.6:27b``) applies to the bare runtime slug.
 
         Fallback entries and named custom providers feed ``agent.model`` without the provider
         prefix while the documented key spelling keeps ``provider/model``; a key for a different
         model must still miss.
         """
         from hermes_constants import resolve_per_model_reasoning_effort
-        overrides = {"ollama-local/qwen3.6:27b-q4_k_m": "low"}
-        assert resolve_per_model_reasoning_effort("qwen3.6:27b-q4_k_m", overrides) == {"enabled": True, "effort": "low"}
+        overrides = {"vendorx-local/vendorag3.6:27b-q4_k_m": "low"}
+        assert resolve_per_model_reasoning_effort("vendorag3.6:27b-q4_k_m", overrides) == {"enabled": True, "effort": "low"}
         assert resolve_per_model_reasoning_effort("llama3.2:3b", overrides) is None
 
     def test_direct_match_wins_over_reverse_lookup(self):
         """A direct/variant key match keeps priority over a prefixed reverse match."""
         from hermes_constants import resolve_per_model_reasoning_effort
-        overrides = {"qwen3.6:27b": "medium", "ollama-local/qwen3.6:27b": "low"}
-        assert resolve_per_model_reasoning_effort("qwen3.6:27b", overrides) == {"enabled": True, "effort": "medium"}
+        overrides = {"vendorag3.6:27b": "medium", "vendorx-local/vendorag3.6:27b": "low"}
+        assert resolve_per_model_reasoning_effort("vendorag3.6:27b", overrides) == {"enabled": True, "effort": "medium"}
 
 
 class TestResolveReasoningConfig:
@@ -435,8 +435,8 @@ class TestResolveReasoningConfig:
 
     def test_per_model_override_wins(self):
         from hermes_constants import resolve_reasoning_config
-        cfg = self._cfg(overrides={"claude-opus-4.5": "xhigh"})
-        result = resolve_reasoning_config(cfg, "claude-opus-4.5")
+        cfg = self._cfg(overrides={"vendorb-opus-4.5": "xhigh"})
+        result = resolve_reasoning_config(cfg, "vendorb-opus-4.5")
         assert result == {"enabled": True, "effort": "xhigh"}
 
 
@@ -494,10 +494,10 @@ class TestReasoningOverridesDefaultConfig:
         from hermes_constants import resolve_per_model_reasoning_effort
         # User config with one override, query uses different spelling
         overrides = {
-            "anthropic/claude-opus-4.5": "xhigh",  # user wrote with dots
+            "vendora/vendorb-opus-4.5": "xhigh",  # user wrote with dots
         }
         # Lookup with different spelling (bare, dashes) — should still match
-        result = resolve_per_model_reasoning_effort("claude-opus-4-5", overrides)
+        result = resolve_per_model_reasoning_effort("vendorb-opus-4-5", overrides)
         assert result == {"enabled": True, "effort": "xhigh"}
 
         # Another override, bare key

@@ -314,7 +314,7 @@ def error_response(
 class OpenAICompatibleVideoGenProvider(VideoGenProvider):
     """Generic text/image-to-video over the OpenAI ``client.videos`` API.
 
-    DeepInfra, OpenAI/Sora, and OpenRouter share the ``POST /videos`` async-job
+    Vendorl, OpenAI/Sora, and Vendorc share the ``POST /videos`` async-job
     shape (``create`` → poll → ``download_content``); a concrete backend sets
     ``name``, ``_env_key``, ``_default_base_url`` and ``list_models()`` (entries
     with an ``id`` key; ``default_model()`` uses ``[0]``). Provider-specific
@@ -425,16 +425,16 @@ class OpenAICompatibleVideoGenProvider(VideoGenProvider):
                 logger.debug("%s video generation failed", self.name, exc_info=True)
                 return fail(f"{self.name} video generation failed: {exc}", "api_error")
 
-            # DeepInfra reports "succeeded", OpenAI/Sora "completed" — accept both.
+            # Vendorl reports "succeeded", OpenAI/Sora "completed" — accept both.
             status = getattr(video, "status", None)
             if status not in ("completed", "succeeded"):
                 # ``video.error`` is a pydantic object — str() keeps the dict JSON-serializable.
                 job_error = getattr(video, "error", None)
                 return fail(str(job_error) if job_error else f"video job ended with status={status!r}", "job_failed")
 
-            # Output is a delivery URL in ``data`` (DeepInfra/FAL) or only reachable
+            # Output is a delivery URL in ``data`` (Vendorl/FAL) or only reachable
             # via the SDK download endpoint (OpenAI/Sora). Save locally either way —
-            # DeepInfra's delivery URLs are short-lived.
+            # Vendorl's delivery URLs are short-lived.
             url = None
             for item in getattr(video, "data", None) or []:
                 url = (item.get("url") if isinstance(item, dict) else getattr(item, "url", None)) or None

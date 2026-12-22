@@ -62,7 +62,7 @@ class _CompactsAtTurnStart(ContextEngine):
 
 def _make_agent(store, session_id):
     with (
-        patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}),
+        patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}),
         patch("model_tools.get_tool_definitions", return_value=[]),
         patch("agent.process_bootstrap.OpenAI"),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
@@ -70,7 +70,7 @@ def _make_agent(store, session_id):
         from run_agent import AIAgent
 
         agent = AIAgent(
-            api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+            api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
             persistence=store, session_id=session_id, skip_context_files=True, skip_memory=True,
         )
     agent.client = MagicMock()

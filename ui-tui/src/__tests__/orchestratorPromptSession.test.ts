@@ -43,7 +43,7 @@ describe('startPromptLiveSession', () => {
     const sid = await startPromptLiveSession({
       dispatchSubmission: prompt => calls.push(['dispatch', prompt]),
       maybeWarn: value => calls.push(['warn', value]),
-      modelArg: 'kimi-k2.6 --provider ollama-cloud',
+      modelArg: 'vendoraf-k2.6 --provider vendorx-cloud',
       newLiveSession: async (message, title) => {
         calls.push(['new', { message, title }])
 
@@ -58,7 +58,7 @@ describe('startPromptLiveSession', () => {
 
         return method === 'session.resume'
           ? { revision: 8, execution_generation: 4 }
-          : { model: 'kimi-k2.6', warning: '' }
+          : { model: 'vendoraf-k2.6', warning: '' }
       }) as GatewayRpc,
       sys: text => calls.push(['sys', text])
     })
@@ -77,13 +77,13 @@ describe('startPromptLiveSession', () => {
             expected_revision: 8,
             expected_generation: 4,
             operation: 'model',
-            payload: { model: 'kimi-k2.6', provider: 'ollama-cloud' }
+            payload: { model: 'vendoraf-k2.6', provider: 'vendorx-cloud' }
           }
         }
       ],
-      ['sys', t('session.main.modelSwitched', 'kimi-k2.6')],
-      ['warn', { model: 'kimi-k2.6', value: 'kimi-k2.6', warning: '' }],
-      ['model-switched', { result: { model: 'kimi-k2.6', value: 'kimi-k2.6', warning: '' }, value: 'kimi-k2.6' }],
+      ['sys', t('session.main.modelSwitched', 'vendoraf-k2.6')],
+      ['warn', { model: 'vendoraf-k2.6', value: 'vendoraf-k2.6', warning: '' }],
+      ['model-switched', { result: { model: 'vendoraf-k2.6', value: 'vendoraf-k2.6', warning: '' }, value: 'vendoraf-k2.6' }],
       ['dispatch', 'Build the thing']
     ])
   })

@@ -2,7 +2,7 @@
 
 Usage:
   python3 evals/readtool/report.py --labels baseline feat-fifo-guard
-  python3 evals/readtool/report.py --labels baseline feat-fifo-guard --model qwen_qwen3.8-max
+  python3 evals/readtool/report.py --labels baseline feat-fifo-guard --model vendorag_vendorag3.8-max
 """
 
 from __future__ import annotations

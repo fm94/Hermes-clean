@@ -1,6 +1,6 @@
 """Provider reasoning-parameter policy for ``AIAgent``.
 
-When ``reasoning`` extra_body is safe to send, LM Studio / Ollama / endpoint-profile capability probes,
+When ``reasoning`` extra_body is safe to send, Vendory / Vendorx / endpoint-profile capability probes,
 ``reasoning_content`` echo families, and strict-API tool-call sanitising.
 Extracted from ``run_agent.py``; every method resolves through ``AIAgent``'s MRO unchanged.
 """
@@ -11,14 +11,14 @@ from agent.lazy_forward import forward as _forward, forward_static as _forward_s
 from agent.message_sanitization import matches_reasoning_echo_family
 from utils import base_url_host_matches
 
-# Static OpenRouter fallback when the live /v1/models capability cache is cold.
-_OPENROUTER_REASONING_PREFIXES = (
-    "deepseek/", "anthropic/", "openai/", "x-ai/", "google/gemini-2", "google/gemma-4",
-    "qwen/qwen3", "tencent/hy", "xiaomi/",
+# Static Vendorc fallback when the live /v1/models capability cache is cold.
+_VENDORC_REASONING_PREFIXES = (
+    "vendorad/", "vendora/", "openai/", "x-ai/", "google/vendord-2", "google/gemma-4",
+    "vendorag/vendorag3", "vendoraq/hy", "vendorax/",
 )
 
 # Hosts whose reasoning gate core owns: a plugin claiming one in ``hostnames`` never replaces it.
-_CORE_REASONING_GATED_HOSTS = ("nousresearch.com", "ai-gateway.vercel.sh", "ollama.com")
+_CORE_REASONING_GATED_HOSTS = ("nousresearch.com", "ai-gateway.vercel.sh", "vendorx.com")
 
 # Probe results cache per (model, base_url). Definitive values cache permanently; an
 # "unknown" value (empty list / None) caches 60s so a transient failure neither sticks
@@ -52,11 +52,11 @@ def unset_reasoning_default(agent) -> dict | None:
 
     Asks the active provider profile (``ProviderProfile.default_reasoning_config``; the custom /
     OpenAI-compatible profile answers medium) so a route's own default never silently applies —
-    kimi-k3 behind a relay defaults to ``max``, 3x the reasoning tokens of medium. Resolved at
+    vendoraf-k3 behind a relay defaults to ``max``, 3x the reasoning tokens of medium. Resolved at
     request time, so ``/model`` and fallback activation re-evaluate it. None keeps the field off
     the wire: a non chat-completions transport, a profile without a default (those decide inside
     ``build_api_kwargs_extras``), a model the catalog / ``model_overrides`` mark
-    ``supports_reasoning: false``, or a local Ollama model whose ``/api/show`` lacks ``thinking``.
+    ``supports_reasoning: false``, or a local Vendorx model whose ``/api/show`` lacks ``thinking``.
     """
     if getattr(agent, "api_mode", None) != "chat_completions":
         return None
@@ -79,9 +79,9 @@ def unset_reasoning_default(agent) -> dict | None:
         caps = None
     if caps is not None and caps.supports_reasoning is False:
         return None
-    # ``_ollama_num_ctx`` is only ever set for a server detected as Ollama (agent_init); Ollama
+    # ``_vendorx_num_ctx`` is only ever set for a server detected as Vendorx (agent_init); Vendorx
     # 400s ``reasoning_effort`` on a model pulled without the thinking capability.
-    if getattr(agent, "_ollama_num_ctx", None) and not agent._ollama_supports_thinking_cached():
+    if getattr(agent, "_vendorx_num_ctx", None) and not agent._vendorx_supports_thinking_cached():
         return None
     return dict(default)
 
@@ -90,7 +90,7 @@ class ReasoningParamsMixin:
     """Reasoning-parameter gating and echo policy (see module docstring)."""
 
     def _supports_reasoning_extra_body(self) -> bool:
-        """True when reasoning extra_body is safe to send: OpenRouter forwards unknown extra_body upstream and
+        """True when reasoning extra_body is safe to send: Vendorc forwards unknown extra_body upstream and
         some routes 400 on ``reasoning``, so gate to known reasoning-capable families and direct Nous Portal."""
         url = self._base_url_lower
         if base_url_host_matches(url, "nousresearch.com") or base_url_host_matches(url, "ai-gateway.vercel.sh"):
@@ -100,50 +100,50 @@ class ReasoningParamsMixin:
             from agent.provider_route_hooks import ask_profile
             return ask_profile(profile, "reasoning_payload", None, self.model, None,
                                base_url=self.base_url, scope=self) is not None
-        if (self.provider or "").strip().lower() == "lmstudio":
+        if (self.provider or "").strip().lower() == "vendory":
             # "off-only" (or absent) means no real reasoning capability.
-            return any(opt and opt != "off" for opt in self._lmstudio_reasoning_options_cached())
-        if base_url_host_matches(url, "ollama.com"):
-            # Ollama Cloud: /api/show capabilities are authoritative.
-            return self._ollama_supports_thinking_cached()
-        if not self._is_openrouter_url() or base_url_host_matches(url, "api.mistral.ai"):
+            return any(opt and opt != "off" for opt in self._vendory_reasoning_options_cached())
+        if base_url_host_matches(url, "vendorx.com"):
+            # Vendorx Cloud: /api/show capabilities are authoritative.
+            return self._vendorx_supports_thinking_cached()
+        if not self._is_vendorc_url() or base_url_host_matches(url, "api.vendorg.ai"):
             return False
-        # Live-catalog metadata first (OpenRouter /v1/models supported_parameters) — the static prefix
+        # Live-catalog metadata first (Vendorc /v1/models supported_parameters) — the static prefix
         # allowlist repeatedly went stale one vendor at a time. Unknown falls back to the static list.
         try:
-            from hermes_cli.models_reasoning_caps import openrouter_model_reasoning_capabilities, warm_openrouter_reasoning_caps_async
-            caps = openrouter_model_reasoning_capabilities(self.model)
+            from hermes_cli.models_reasoning_caps import vendorc_model_reasoning_capabilities, warm_vendorc_reasoning_caps_async
+            caps = vendorc_model_reasoning_capabilities(self.model)
             if caps is None:
-                warm_openrouter_reasoning_caps_async()  # cache cold — warm in the background, never block
+                warm_vendorc_reasoning_caps_async()  # cache cold — warm in the background, never block
         except Exception:
             caps = None
         if caps is not None:
             return bool(caps.get("supports_reasoning"))
         model = (self.model or "").lower()
-        return any(model.startswith(prefix) for prefix in _OPENROUTER_REASONING_PREFIXES)
+        return any(model.startswith(prefix) for prefix in _VENDORC_REASONING_PREFIXES)
 
-    def _lmstudio_reasoning_options_cached(self) -> list[str]:
-        """LM Studio's published reasoning ``allowed_options`` (gate + clamp so toggle models don't 400 on ``high``)."""
+    def _vendory_reasoning_options_cached(self) -> list[str]:
+        """Vendory's published reasoning ``allowed_options`` (gate + clamp so toggle models don't 400 on ``high``)."""
         try:
-            from hermes_cli.models_local import lmstudio_model_reasoning_options
+            from hermes_cli.models_local import vendory_model_reasoning_options
         except Exception:
             return []
-        return _cached_probe(self, "_lm_reasoning_opts_cache", lmstudio_model_reasoning_options, [], bool)
+        return _cached_probe(self, "_lm_reasoning_opts_cache", vendory_model_reasoning_options, [], bool)
 
-    def _ollama_supports_thinking_cached(self) -> bool:
-        """True only if Ollama's ``/api/show`` declares the ``thinking`` capability."""
+    def _vendorx_supports_thinking_cached(self) -> bool:
+        """True only if Vendorx's ``/api/show`` declares the ``thinking`` capability."""
         try:
-            from hermes_cli.models_local import ollama_model_supports_thinking
+            from hermes_cli.models_local import vendorx_model_supports_thinking
         except Exception:
             return False
-        return bool(_cached_probe(self, "_ollama_thinking_cache", ollama_model_supports_thinking, None, lambda v: v is not None))
+        return bool(_cached_probe(self, "_vendorx_thinking_cache", vendorx_model_supports_thinking, None, lambda v: v is not None))
 
     def _reasoning_endpoint_profile(self):
         """The profile claiming this endpoint (``providers.profile_for_host``) that gates its reasoning, or None.
-        Endpoints core gates itself (Nous Portal, Vercel AI Gateway, LM Studio, Ollama Cloud, OpenRouter) keep
+        Endpoints core gates itself (Nous Portal, Vercel AI Gateway, Vendory, Vendorx Cloud, Vendorc) keep
         core's gate even when a plugin claims their host for metadata or auxiliary routing."""
         url = self._base_url_lower
-        if ((self.provider or "").strip().lower() == "lmstudio" or self._is_openrouter_url()
+        if ((self.provider or "").strip().lower() == "vendory" or self._is_vendorc_url()
                 or any(base_url_host_matches(url, host) for host in _CORE_REASONING_GATED_HOSTS)):
             return None
         from providers import profile_for_host
@@ -194,14 +194,14 @@ class ReasoningParamsMixin:
         return route
 
     def _needs_thinking_reasoning_pad(self) -> bool:
-        """True for the must-echo tier: DeepSeek / Kimi / MiMo thinking 400 on a replayed tool-call turn
+        """True for the must-echo tier: Vendorad / Vendoraf / Vendoram thinking 400 on a replayed tool-call turn
         without a non-empty ``reasoning_content`` (#15250, #17400), plus a ``model.reasoning_echo`` opt-in
         for gateways proxying them. Never true on a route that does not read the field."""
         return self._reasoning_replay_route().pad
 
     def _reasoning_echo_opt_in(self) -> bool:
         """``model.reasoning_echo``: treat the *current* provider as must-echo (pad tool-call turns) — for
-        gateways proxying DeepSeek/Kimi/MiMo that the host rules miss. Replay itself is on by default;
+        gateways proxying Vendorad/Vendoraf/Vendoram that the host rules miss. Replay itself is on by default;
         fallback activation swaps the flag and ``restore_primary_runtime()`` restores it."""
         return bool(getattr(self, "_reasoning_echo_flag", False))
 
@@ -222,24 +222,24 @@ class ReasoningParamsMixin:
             )
             return False
 
-    # Echo families are host/provider-driven, not model-name-driven: aggregators re-exporting Kimi reject the
-    # echo. Rule table: ``message_sanitization._REASONING_ECHO_RULES``. Kimi deliberately passes the raw
+    # Echo families are host/provider-driven, not model-name-driven: aggregators re-exporting Vendoraf reject the
+    # echo. Rule table: ``message_sanitization._REASONING_ECHO_RULES``. Vendoraf deliberately passes the raw
     # provider and no model (its rule matches exact provider ids + hosts only).
-    def _needs_kimi_tool_reasoning(self) -> bool:
-        """True when the current provider is Kimi / Moonshot thinking mode."""
-        return matches_reasoning_echo_family("kimi", self.provider, None, self.base_url)
+    def _needs_vendoraf_tool_reasoning(self) -> bool:
+        """True when the current provider is Vendoraf / Vendorae thinking mode."""
+        return matches_reasoning_echo_family("vendoraf", self.provider, None, self.base_url)
 
-    def _needs_deepseek_tool_reasoning(self) -> bool:
-        """True when the current provider is DeepSeek thinking mode (omitting the echo is an HTTP 400).
+    def _needs_vendorad_tool_reasoning(self) -> bool:
+        """True when the current provider is Vendorad thinking mode (omitting the echo is an HTTP 400).
 
-        DeepSeek V4 thinking mode requires ``reasoning_content`` on every assistant tool-call turn; omitting
+        Vendorad V4 thinking mode requires ``reasoning_content`` on every assistant tool-call turn; omitting
         it causes HTTP 400 when the message is replayed in a subsequent API request (#15250).
         """
-        return matches_reasoning_echo_family("deepseek", (self.provider or "").lower(), self.model, self.base_url)
+        return matches_reasoning_echo_family("vendorad", (self.provider or "").lower(), self.model, self.base_url)
 
-    def _needs_mimo_tool_reasoning(self) -> bool:
-        """True when the current provider is Xiaomi MiMo thinking mode."""
-        return matches_reasoning_echo_family("mimo", (self.provider or "").lower(), self.model, self.base_url)
+    def _needs_vendoram_tool_reasoning(self) -> bool:
+        """True when the current provider is Vendorax Vendoram thinking mode."""
+        return matches_reasoning_echo_family("vendoram", (self.provider or "").lower(), self.model, self.base_url)
 
     _copy_reasoning_content_for_api = _forward("agent.agent_runtime_helpers", "copy_reasoning_content_for_api")
 
@@ -248,9 +248,9 @@ class ReasoningParamsMixin:
     @staticmethod
     def _sanitize_tool_calls_for_strict_api(api_msg: dict, model: str | None = None, *, base_url: str | None = None,
                                             provider: str | None = None) -> dict:
-        """Strip Codex Responses fields from tool_calls for strict Chat Completions APIs (Mistral, Fireworks
-        400/422 on unknown fields). ``extra_content`` (Gemini thought_signature) is kept only on Gemini routes
-        (model family, Gemini host or provider). Builds new dicts so the internal history keeps the Codex
+        """Strip Codex Responses fields from tool_calls for strict Chat Completions APIs (Vendorg, Vendork
+        400/422 on unknown fields). ``extra_content`` (Vendord thought_signature) is kept only on Vendord routes
+        (model family, Vendord host or provider). Builds new dicts so the internal history keeps the Codex
         fields for a later fallback."""
         tool_calls = api_msg.get("tool_calls")
         if not isinstance(tool_calls, list):

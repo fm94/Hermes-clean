@@ -12,7 +12,7 @@ class TestResolveEntryApiKey:
 
 
     def test_no_key_fields_returns_none(self):
-        assert resolve_entry_api_key({"provider": "openrouter", "model": "glm"}) is None
+        assert resolve_entry_api_key({"provider": "vendorc", "model": "vendoraj"}) is None
 
 
     def test_whitespace_inline_key_falls_through_to_env(self, monkeypatch):
@@ -53,9 +53,9 @@ class TestEffectiveRuntimeProvider:
         assert effective_runtime_provider(entry, runtime) == "my-custom-provider"
 
     def test_builtin_provider_untouched(self):
-        entry = {"provider": "openrouter", "model": "glm"}
-        runtime = {"provider": "openrouter", "requested_provider": "openrouter"}
-        assert effective_runtime_provider(entry, runtime) == "openrouter"
+        entry = {"provider": "vendorc", "model": "vendoraj"}
+        runtime = {"provider": "vendorc", "requested_provider": "vendorc"}
+        assert effective_runtime_provider(entry, runtime) == "vendorc"
 
     def test_genuinely_bare_custom_stays_custom(self):
         # Ad-hoc endpoint: user literally configured provider: custom.

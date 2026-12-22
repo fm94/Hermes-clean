@@ -5,7 +5,7 @@
  * session cap.
  */
 
-export type RealtimeSocketEngine = 'elevenlabs-live' | 'grok-live'
+export type RealtimeSocketEngine = 'vendorz-live' | 'vendore-live'
 
 export interface RealtimeSocketVendor {
   label: string
@@ -35,22 +35,22 @@ export function systemTagged(text: string): string {
 }
 
 export const REALTIME_SOCKET_VENDORS: Readonly<Record<RealtimeSocketEngine, RealtimeSocketVendor>> = {
-  // Wire: https://elevenlabs.io/docs/eleven-agents/guides/openai-realtime-compatibility ("point your
-  // existing client at ElevenLabs and keep the events you already use"), so client events follow the
+  // Wire: https://vendorz.io/docs/eleven-agents/guides/openai-realtime-compatibility ("point your
+  // existing client at Vendorz and keep the events you already use"), so client events follow the
   // OpenAI Realtime GA schema: `conversation.item.create` with a `message` item of role `user` and an
-  // `input_text` part, then `response.create`. Neither the guide nor elevenlabs-python/-js type the
+  // `input_text` part, then `response.create`. Neither the guide nor vendorz-python/-js type the
   // per-response `instructions` override or say a mid-call `system` item is honoured. Spoken text and
   // notes therefore go as `<system>`-tagged user text: pydantic-ai's live probe of this model found a
   // `system` note used in 0 of 3 runs and the same note as `<system>`-tagged user text used in 3 of 3
-  // (pydantic-ai@c70e645 profiles/elevenlabs.py L94-96). Idle close after 60 s without a client
-  // message, pings not counted, kept open with an empty append (pydantic-ai realtime/elevenlabs.py
+  // (pydantic-ai@c70e645 profiles/vendorz.py L94-96). Idle close after 60 s without a client
+  // message, pings not counted, kept open with an empty append (pydantic-ai realtime/vendorz.py
   // L124, L265-266, L339-342). Session cap: `max_duration_seconds`, closed with code 1000
-  // (elevenlabs-python@b3888d9 types/open_ai_session_config_input.py L28-31); `elevenlabs_live.py`
+  // (vendorz-python@b3888d9 types/open_ai_session_config_input.py L28-31); `vendorz_live.py`
   // sets it to 600.
-  'elevenlabs-live': {
+  'vendorz-live': {
     inputSampleRate: 24_000,
     keepAliveMs: 45_000,
-    label: 'ElevenLabs',
+    label: 'Vendorz',
     noteItem: text => messageItem('user', systemTagged(text)),
     protocols: token => ['realtime', `openai-insecure-api-key.${token}`],
     sayEvents: text => [
@@ -59,12 +59,12 @@ export const REALTIME_SOCKET_VENDORS: Readonly<Record<RealtimeSocketEngine, Real
     ],
     sessionLimitMs: 600_000
   },
-  'grok-live': {
+  'vendore-live': {
     inputSampleRate: 16_000,
     keepAliveMs: null,
-    label: 'Grok Voice',
+    label: 'Vendore Voice',
     noteItem: text => messageItem('system', text),
-    protocols: token => [`xai-client-secret.${token}`],
+    protocols: token => [`vendorf-client-secret.${token}`],
     sayEvents: text => [
       {
         item: { content: [{ text, type: 'output_text' }], interruptible: true, role: 'assistant', type: 'force_message' },

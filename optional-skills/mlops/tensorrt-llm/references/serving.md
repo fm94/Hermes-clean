@@ -206,7 +206,7 @@ readinessProbe:
 
 **Dockerfile**:
 ```dockerfile
-FROM nvidia/tensorrt_llm:latest
+FROM vendorq/tensorrt_llm:latest
 
 # Copy any custom configs
 COPY config.yaml /app/config.yaml
@@ -249,7 +249,7 @@ spec:
     spec:
       containers:
       - name: trtllm
-        image: nvidia/tensorrt_llm:latest
+        image: vendorq/tensorrt_llm:latest
         command:
           - trtllm-serve
           - meta-llama/Meta-Llama-3-70B
@@ -264,7 +264,7 @@ spec:
           name: metrics
         resources:
           limits:
-            nvidia.com/gpu: 4
+            vendorq.com/gpu: 4
         livenessProbe:
           httpGet:
             path: /health/live

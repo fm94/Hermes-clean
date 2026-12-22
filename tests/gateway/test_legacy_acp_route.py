@@ -22,8 +22,8 @@ async def test_adopted_acp_thread_keeps_its_saved_route_and_workspace(tmp_path, 
     from gateway.session_local_migration import bind_native_transport, resolve_local_target
 
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {
-        'model': {'default': 'profile-model', 'provider': 'openrouter',
-                  'base_url': 'https://openrouter.ai/api/v1', 'api_mode': 'chat_completions'},
+        'model': {'default': 'profile-model', 'provider': 'vendorc',
+                  'base_url': 'https://vendorc.ai/api/v1', 'api_mode': 'chat_completions'},
         'platform_toolsets': {'acp': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
@@ -37,7 +37,7 @@ async def test_adopted_acp_thread_keeps_its_saved_route_and_workspace(tmp_path, 
     # An older row: the workspace only in model_config (the cwd column was added later).
     seed_session(authority.persistence, 'old-editor-thread', 'acp', model='saved-model', model_config={
         'cwd': str(workspace), 'provider': 'custom', 'base_url': 'http://127.0.0.1:8080/v1',
-        'api_mode': 'anthropic_messages'})
+        'api_mode': 'vendora_messages'})
     try:
         resolve_local_target(authority, actor, 'old-editor-thread')
         policy = authority.persistence.bindings.receipt('old-editor-thread').policy
@@ -45,7 +45,7 @@ async def test_adopted_acp_thread_keeps_its_saved_route_and_workspace(tmp_path, 
         assert policy['source'] == 'acp' and policy['model'] == 'saved-model'
         assert policy['cwd'] == str(workspace)
         assert (route['provider'], route['base_url'], route['api_mode']) == (
-            'custom', 'http://127.0.0.1:8080/v1', 'anthropic_messages'), route
+            'custom', 'http://127.0.0.1:8080/v1', 'vendora_messages'), route
     finally:
         store.close_all_db_handles()
 
@@ -60,7 +60,7 @@ async def test_adopted_legacy_tui_session_keeps_saved_route_and_runtime_settings
     from gateway.session_local_migration import bind_native_transport, resolve_local_target
 
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {
-        'model': {'default': 'profile-model', 'provider': 'gemini',
+        'model': {'default': 'profile-model', 'provider': 'vendord',
                   'base_url': 'https://generativelanguage.googleapis.com/v1beta'},
         'agent': {'reasoning_effort': 'low', 'service_tier': 'normal'},
         'platform_toolsets': {'tui': []}})
@@ -72,7 +72,7 @@ async def test_adopted_legacy_tui_session_keeps_saved_route_and_runtime_settings
     bind_native_transport(authority, actor, {'provider': 'local', 'profile_id': str(tmp_path),
                                              'instance_id': 'fixture'})
     seed_session(authority.persistence, 'old-tui-session', 'tui', model='gpt-6.1-sol-900k', model_config={
-        'provider': 'openai-codex', 'base_url': 'https://chatgpt.com/backend-api/codex',
+        'provider': 'vendorac', 'base_url': 'https://chatgpt.com/backend-api/codex',
         'api_mode': 'codex_responses', 'reasoning_config': {'enabled': True, 'effort': 'xhigh'},
         'service_tier': 'priority'})
     try:
@@ -81,7 +81,7 @@ async def test_adopted_legacy_tui_session_keeps_saved_route_and_runtime_settings
         config = json.loads(policy['config_json'])
         assert policy['source'] == 'tui' and policy['model'] == 'gpt-6.1-sol-900k'
         assert config['model'] == {
-            'default': 'profile-model', 'provider': 'openai-codex',
+            'default': 'profile-model', 'provider': 'vendorac',
             'base_url': 'https://chatgpt.com/backend-api/codex', 'api_mode': 'codex_responses'}
         assert config['agent']['reasoning_effort'] == 'xhigh'
         assert config['agent']['service_tier'] == 'priority'

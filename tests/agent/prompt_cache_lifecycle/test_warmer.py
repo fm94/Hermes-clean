@@ -14,7 +14,7 @@ import pytest
 
 import agent.prompt_cache_lifecycle as pcw
 
-_OPUS = SimpleNamespace(  # claude-opus-4-7 official rates, $/M
+_OPUS = SimpleNamespace(  # vendorb-opus-4-7 official rates, $/M
     input_cost_per_million=5, output_cost_per_million=25,
     cache_read_cost_per_million=0.5, cache_write_cost_per_million=6.25,
 )
@@ -48,9 +48,9 @@ class _Client:
 
 def _agent(**over):
     base = dict(
-        api_mode="anthropic_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="5m",
-        _interrupt_requested=False, _anthropic_client=_Client(),
-        model="claude-opus-4-7", provider="anthropic", base_url="https://api.anthropic.com", api_key="",
+        api_mode="vendora_messages", _use_prompt_caching=True, _cache_disabled=False, _cache_ttl="5m",
+        _interrupt_requested=False, _vendora_client=_Client(),
+        model="vendorb-opus-4-7", provider="vendora", base_url="https://api.vendora.com", api_key="",
         session_api_calls=7, session_prompt_tokens=0, session_completion_tokens=0, session_total_tokens=0,
         session_input_tokens=0, session_output_tokens=0, session_cache_read_tokens=0,
         session_cache_write_tokens=0, session_reasoning_tokens=0, session_estimated_cost_usd=0.0, _session_db=None, session_id="s",
@@ -62,7 +62,7 @@ def _agent(**over):
 
 def _request():
     return {
-        "model": "claude-opus-4-7", "max_tokens": 8192, "stream": True, "thinking": {"type": "adaptive"},
+        "model": "vendorb-opus-4-7", "max_tokens": 8192, "stream": True, "thinking": {"type": "adaptive"},
         "system": [{"type": "text", "text": "sys", "cache_control": {"type": "ephemeral"}}],
         "tools": [{"name": "terminal", "input_schema": {"type": "object"}}],
         "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}],
@@ -120,7 +120,7 @@ def test_replay_is_the_original_request_capped_at_one_token(priced):
 
     _fire(warmer)
 
-    client = agent._anthropic_client
+    client = agent._vendora_client
     assert client.options == {"max_retries": 0, "timeout": pcw.WARM_REQUEST_TIMEOUT_S}
     (sent,) = client.calls
     assert sent["max_tokens"] == 1 and "stream" not in sent
@@ -150,14 +150,14 @@ def test_turn_end_stops_warming_and_a_run_never_outspends_the_miss_it_prevents(p
         if warmer._run is None:
             break
         _fire(warmer)
-    assert len(agent._anthropic_client.calls) == min(affordable, pcw.WARM_BUDGET)
+    assert len(agent._vendora_client.calls) == min(affordable, pcw.WARM_BUDGET)
     assert warmer.status["reason"] == "warm budget spent"
     assert agent.session_estimated_cost_usd <= d.miss_cost
 
 
 @pytest.mark.parametrize("mutate, reason", [
     (lambda a, r: setattr(a, "_skip_prompt_cache_warming", True), "the parent agent keeps this prefix warm"),
-    (lambda a, r: setattr(a, "api_mode", "codex_responses"), "only Anthropic Messages and Chat Completions requests are warmed"),
+    (lambda a, r: setattr(a, "api_mode", "codex_responses"), "only Vendora Messages and Chat Completions requests are warmed"),
     (lambda a, r: r.update(thinking={"type": "enabled", "budget_tokens": 2048}), "request cannot be replayed safely (budget thinking)"),
     (lambda a, r: (r.pop("system"), r["messages"][0].update(content="hi")), "request carries no cache markers"),
     (lambda a, r: r.update(_moa_prepared_request={}), "MoA requests are not replayable"),
@@ -167,7 +167,7 @@ def test_requests_that_cannot_be_warmed_arm_nothing(priced, mutate, reason):
     mutate(agent, request)
     warmer = pcw.get_prompt_cache_warmer(agent)
     assert _arm(agent, request, _RESPONSE) == reason
-    assert warmer._run is None and agent._anthropic_client.calls == []
+    assert warmer._run is None and agent._vendora_client.calls == []
 
 
 def test_unpriced_routes_and_uncacheable_prefixes_never_pay_for_a_refresh(monkeypatch):
@@ -193,7 +193,7 @@ def test_a_new_real_request_or_a_changed_conversation_stops_the_run(priced):
     _arm(agent, _request(), _RESPONSE)
     agent.session_api_calls += 1  # another response landed: this entry is no longer the live prefix
     _fire(warmer)
-    assert agent._anthropic_client.calls == [] and warmer.status["reason"] == "conversation context changed"
+    assert agent._vendora_client.calls == [] and warmer.status["reason"] == "conversation context changed"
 
 
 def test_timer_delay_keeps_a_ten_second_margin():
@@ -202,12 +202,12 @@ def test_timer_delay_keeps_a_ten_second_margin():
 
 
 def test_chat_completions_gateway_is_warmed_on_the_tier_it_keeps(priced, tmp_path, monkeypatch):
-    """A Claude request through a Chat Completions gateway (Nous Portal, OpenRouter) is replayed on
-    that wire on the ``1h`` schedule it asked for: the Portal keeps 1h like Anthropic."""
+    """A Vendorb request through a Chat Completions gateway (Nous Portal, Vendorc) is replayed on
+    that wire on the ``1h`` schedule it asked for: the Portal keeps 1h like Vendora."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     agent = _agent(api_mode="chat_completions", provider="nous", _cache_ttl="1h", client=_Client())
     request = {
-        "model": "anthropic/claude-opus-5.5", "max_tokens": 8192, "stream": True,
+        "model": "vendora/vendorb-opus-5.5", "max_tokens": 8192, "stream": True,
         "stream_options": {"include_usage": True}, "extra_body": {"reasoning": {"effort": "medium"}},
         "messages": [{"role": "system", "content": [{"type": "text", "text": "sys", "cache_control": {"type": "ephemeral", "ttl": "1h"}}]}],
     }
@@ -218,7 +218,7 @@ def test_chat_completions_gateway_is_warmed_on_the_tier_it_keeps(priced, tmp_pat
     (sent,) = agent.client.calls
     assert sent["max_tokens"] == 1 and "stream" not in sent and "stream_options" not in sent
     assert sent["messages"] == request["messages"] and sent["extra_body"] == request["extra_body"]
-    assert sent["extra_headers"]["X-OpenRouter-Cache"] == "false"  # a response-cache hit refreshes nothing
+    assert sent["extra_headers"]["X-Vendorc-Cache"] == "false"  # a response-cache hit refreshes nothing
 
 
 def test_warming_needs_no_config_and_slow_responses_refresh_sooner(priced, tmp_path, monkeypatch):
@@ -273,8 +273,8 @@ def _chat_completions_stub(usage):
 
 
 def _cc_usage(read, write, uncached):
-    """OpenAI-shaped totals plus the Anthropic fields a Claude gateway passes through (the
-    agent fixture is ``provider=anthropic``, which normalizes on the Anthropic fields)."""
+    """OpenAI-shaped totals plus the Vendora fields a Vendorb gateway passes through (the
+    agent fixture is ``provider=vendora``, which normalizes on the Vendora fields)."""
     return {
         "prompt_tokens": read + write + uncached, "completion_tokens": 1,
         "total_tokens": read + write + uncached + 1,
@@ -285,11 +285,11 @@ def _cc_usage(read, write, uncached):
 
 
 def _cc_agent(client):
-    return _agent(api_mode="chat_completions", client=client, _anthropic_client=None)
+    return _agent(api_mode="chat_completions", client=client, _vendora_client=None)
 
 
 def _cc_request():
-    return {"model": "claude-opus-4-7", "max_tokens": 100,
+    return {"model": "vendorb-opus-4-7", "max_tokens": 100,
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}]}
 
 
@@ -336,7 +336,7 @@ def test_every_stop_reason_is_logged_once_at_info(priced, caplog):
             _arm(agent, _request(), _RESPONSE)
     stops = [r for r in caplog.records if "prompt cache warming stopped" in r.getMessage()]
     assert len(stops) == 1 and stops[0].levelno == logging.INFO
-    assert "only Anthropic Messages and Chat Completions" in stops[0].getMessage()
+    assert "only Vendora Messages and Chat Completions" in stops[0].getMessage()
 
 
 def test_an_uncached_tail_is_priced_at_the_input_rate(priced):
@@ -351,7 +351,7 @@ def test_an_uncached_tail_is_priced_at_the_input_rate(priced):
 def _rotating_agent(rotate):
     booked = []
     agent = _agent(_session_db=SimpleNamespace(queue_token_counts=lambda sid, **kw: booked.append((sid, kw))))
-    client = agent._anthropic_client
+    client = agent._vendora_client
     real_create = client._create
 
     def _create_then_rotate(**kw):
@@ -394,8 +394,8 @@ def _one_hour_request():
 
 def test_warming_follows_the_shared_clock_and_never_warms_without_a_guarantee(priced):
     """The clock is the only lifetime source: no window (nothing folded, or the cache moved) arms
-    nothing, whatever ``_cache_ttl`` says; native Anthropic's 1h tier is refreshed shortly before ITS
-    guaranteed end. (Changed by ruling 1: a gateway's marked 1h ask is Anthropic spec and trusted, see
+    nothing, whatever ``_cache_ttl`` says; native Vendora's 1h tier is refreshed shortly before ITS
+    guaranteed end. (Changed by ruling 1: a gateway's marked 1h ask is Vendora spec and trusted, see
     ``test_prompt_cache_rulings.py``.)"""
     from agent.prompt_cache_clock import cache_window
 

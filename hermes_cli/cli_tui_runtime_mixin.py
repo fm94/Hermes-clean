@@ -595,7 +595,7 @@ class CLITuiRuntimeMixin:
             with suppress(Exception):
                 self._voice_recorder.shutdown()
             self._voice_recorder = None
-        # Realtime voice: close the xAI socket and release the hot mic (otherwise it streams
+        # Realtime voice: close the vendorf socket and release the hot mic (otherwise it streams
         # billable audio until process death). stop() is idempotent; call it inline too so the
         # release is not left to a daemon thread the interpreter may not wait for.
         with suppress(Exception):

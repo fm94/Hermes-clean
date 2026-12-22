@@ -70,7 +70,7 @@ def _agent():
         patch("agent.process_bootstrap.OpenAI"),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
-        return AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1",
+        return AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1",
                        quiet_mode=True, skip_context_files=True, skip_memory=True, platform="desktop")
 
 

@@ -9,15 +9,15 @@ CONFIG = {'providers': {'team': {'base_url': A, 'api_key': 'sk-team'}}}
 
 @pytest.mark.parametrize('a, b, config, expected', [
     ({'provider': 'vllm', 'base_url': A}, {'provider': 'custom', 'base_url': A + '/'}, {}, True),
-    ({'provider': 'ollama', 'base_url': A}, {'provider': 'custom', 'base_url': A}, {}, True),
+    ({'provider': 'vendorx', 'base_url': A}, {'provider': 'custom', 'base_url': A}, {}, True),
     ({'provider': 'team'}, {'provider': 'custom:team'}, CONFIG, True),
     ({'provider': 'team'}, {'provider': 'custom:team', 'base_url': A}, CONFIG, True),
     ({'provider': 'team'}, {'provider': 'custom:team', 'base_url': B}, CONFIG, False),
     ({'provider': 'team'}, {'provider': 'team'},
      {'providers': {'team': {'base_url': B}}}, True),
     ({'provider': 'auto'}, {'provider': 'custom', 'base_url': B}, {}, True),
-    ({'provider': 'deepinfra'}, {'provider': 'deep-infra'}, {}, True),
-    ({'provider': 'openrouter'}, {'provider': 'anthropic'}, {}, False),
+    ({'provider': 'vendorl'}, {'provider': 'deep-infra'}, {}, True),
+    ({'provider': 'vendorc'}, {'provider': 'vendora'}, {}, False),
     ({'provider': 'custom', 'base_url': A}, {'provider': 'custom', 'base_url': B}, {}, False),
 ])
 def test_same_route(a, b, config, expected):
@@ -28,7 +28,7 @@ def test_same_route(a, b, config, expected):
 def test_resolved_route_identity_and_url():
     assert resolved_route({'provider': 'custom:team'}, CONFIG) == ('custom:team', A)
     assert resolved_route({'provider': 'TEAM', 'base_url': B + '/'}, CONFIG) == ('custom:team', B)
-    assert resolved_route({'provider': 'ollama', 'base_url': A}, {}) == ('custom', A)
+    assert resolved_route({'provider': 'vendorx', 'base_url': A}, {}) == ('custom', A)
     assert resolved_route({'provider': ''}, CONFIG) == ('auto', '')
 
 
@@ -41,12 +41,12 @@ def test_configured_entry_key_is_the_key_or_a_legacy_entrys_display_name():
     def held_key(entries, provider):
         config = {**entries, 'model': {'provider': provider}}
         return configured_entry_key(profile_route_identity(config), config)
-    keyed = {'providers': {'work': {'name': 'OpenRouter', 'base_url': A}}}
-    legacy = {'custom_providers': [{'name': 'OpenRouter', 'base_url': A}]}
+    keyed = {'providers': {'work': {'name': 'Vendorc', 'base_url': A}}}
+    legacy = {'custom_providers': [{'name': 'Vendorc', 'base_url': A}]}
     assert held_key(keyed, 'custom:work') == 'work'
-    assert held_key(keyed, 'custom:openrouter') == 'work'
-    assert held_key(legacy, 'custom:openrouter') == 'openrouter'
-    assert held_key({}, 'openrouter') == ''
+    assert held_key(keyed, 'custom:vendorc') == 'work'
+    assert held_key(legacy, 'custom:vendorc') == 'vendorc'
+    assert held_key({}, 'vendorc') == ''
 
 
 def test_route_bound_keys_cover_route_wire_window_and_credentials():

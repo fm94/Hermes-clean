@@ -150,7 +150,7 @@ def _api_server_key(profile: str | None = None) -> str:
 
 def _profile_execution_policy(profile: str) -> dict:
     """Resolve execution policy under the exact multiplexed profile's FULL runtime scope: the policy
-    reads provider credentials (``_xai_credentials_present`` -> ``get_env_value``), which under a
+    reads provider credentials (``_vendorf_credentials_present`` -> ``get_env_value``), which under a
     home-only override resolved from the launch process env (or raised once hosting fails closed)."""
     from gateway.hosted_room_execution_policy import execution_policy_mapping
     if _bound_server is None:

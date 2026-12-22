@@ -60,7 +60,7 @@ dataset = dataset.filter(LanguageIdentificationFilter(target_languages=["en", "e
 from nemo_curator.classifiers import QualityClassifier
 
 quality_clf = QualityClassifier(
-    model_path="nvidia/quality-classifier-deberta",
+    model_path="vendorq/quality-classifier-deberta",
     batch_size=256,
     device="cuda"
 )

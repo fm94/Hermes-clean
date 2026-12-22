@@ -129,13 +129,13 @@ test('customSign skips Store- submission packages (Partner Center signs)', async
   assert.equal(result, true)
 })
 
-test('customSign delegates only the msix package and root product exe to the Azure signer', async () => {
+test('customSign delegates only the msix package and root product exe to the Vendorp signer', async () => {
   /** @type {string[][]} */
   const delegated = []
   /** @type {Parameters<typeof customSign>[2]} */
   const deps = {
     signMsix: async configuration => { delegated.push(['msix', configuration.path]) },
-    azureSignFile: async file => { delegated.push(['exe', file]) }
+    vendorpSignFile: async file => { delegated.push(['exe', file]) }
   }
   const output = path.join(tmpTree(), '${os}', '${arch}')
   const info = new Packager({
@@ -173,7 +173,7 @@ test('customSign delegates only the msix package and root product exe to the Azu
   }
 })
 
-test('batchSignAppTree is a no-op (skipped=true) without the Azure env, and signs via chunked argv-array invocations when set', async () => {
+test('batchSignAppTree is a no-op (skipped=true) without the Vendorp env, and signs via chunked argv-array invocations when set', async () => {
   const root = tmpTree()
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   const exe = path.join(root, 'Hermes.exe')
@@ -181,18 +181,18 @@ test('batchSignAppTree is a no-op (skipped=true) without the Azure env, and sign
   fs.writeFileSync(path.join(root, 'tools', 'node.exe'), 'x')
   fs.writeFileSync(path.join(root, 'tools', 'FFMPEG.DLL'), 'x')
   // The shipped uv-cache holds inert sdist/archive artifacts — the arch
-  // audit exempts it and batch-sign must never sign it (wasted Azure
+  // audit exempts it and batch-sign must never sign it (wasted Vendorp
   // round-trips; locally it can even reference files since removed).
   fs.mkdirSync(path.join(root, 'uv-cache', 'archive-v0', 'setuptools'), { recursive: true })
   fs.writeFileSync(path.join(root, 'uv-cache', 'archive-v0', 'setuptools', 'cli.exe'), 'x')
 
   // Unsigned lane: loud no-op, nothing invoked.
-  for (const env of [{}, { AZURE_SIGN_ENDPOINT: 'https://test.invalid' }, { AZURE_SIGN_ENDPOINT: 'https://test.invalid', AZURE_SIGN_ACCOUNT: 'account' }]) {
+  for (const env of [{}, { VENDORP_SIGN_ENDPOINT: 'https://test.invalid' }, { VENDORP_SIGN_ENDPOINT: 'https://test.invalid', VENDORP_SIGN_ACCOUNT: 'account' }]) {
     assert.deepEqual(await batchSignAppTree(root, exe, { env }), { signed: 0, chunks: 0, skipped: true })
   }
 
   // Signed lane: product exe excluded, chunked argv arrays. Two passes per
-  // chunk: 'sign' (Azure, no timestamp) then 'timestamp' (RFC3161, no dlib).
+  // chunk: 'sign' (Vendorp, no timestamp) then 'timestamp' (RFC3161, no dlib).
   const invocations = []
   const fakeExec = (tool, args) => {
     invocations.push({ tool, args })
@@ -200,14 +200,14 @@ test('batchSignAppTree is a no-op (skipped=true) without the Azure env, and sign
   }
   const result = await batchSignAppTree(root, exe, {
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent'
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent'
     },
     exec: fakeExec,
     mkdtemp: () => root,
     signtool: 'signtool.exe',
-    dlib: 'azure.codesigning.dlib.dll'
+    dlib: 'vendorp.codesigning.dlib.dll'
   })
 
   assert.deepEqual(result, { signed: 2, chunks: 1, skipped: false })
@@ -222,7 +222,7 @@ test('batchSignAppTree is a no-op (skipped=true) without the Azure env, and sign
   assert.equal(args.includes(exe), false, 'product exe excluded — signed per-file after rcedit')
   assert.equal(args.includes(path.join(root, 'tools', 'node.exe')), true)
   assert.equal(args.includes(path.join(root, 'tools', 'FFMPEG.DLL')), true)
-  assert.equal(args[args.indexOf('/dlib') + 1], 'azure.codesigning.dlib.dll')
+  assert.equal(args[args.indexOf('/dlib') + 1], 'vendorp.codesigning.dlib.dll')
   assert.ok(args[args.indexOf('/dmdf') + 1].endsWith('batch-sign.json'))
   assert.equal(args[args.indexOf('/fd') + 1], 'SHA256')
   // Sign pass carries NO timestamp flags — timestamping is the separate pass.
@@ -248,9 +248,9 @@ test('batchSignAppTree chunks large trees into ~100-file signtool invocations, s
   const invocations = []
   const result = await batchSignAppTree(root, path.join(root, 'Hermes.exe'), {
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent'
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent'
     },
     exec: (tool, args) => {
       invocations.push(args)
@@ -258,7 +258,7 @@ test('batchSignAppTree chunks large trees into ~100-file signtool invocations, s
     },
     mkdtemp: () => root,
     signtool: 'signtool.exe',
-    dlib: 'azure.codesigning.dlib.dll'
+    dlib: 'vendorp.codesigning.dlib.dll'
   })
 
   assert.deepEqual(result, { signed: 250, chunks: 3, skipped: false })
@@ -300,14 +300,14 @@ test('sign chunks run concurrently, capped at the configured concurrency', async
 
   await batchSignAppTree(root, path.join(root, 'Hermes.exe'), {
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent'
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent'
     },
     exec: fakeExec,
     mkdtemp: () => root,
     signtool: 'signtool.exe',
-    dlib: 'azure.codesigning.dlib.dll',
+    dlib: 'vendorp.codesigning.dlib.dll',
     chunkSize: 1,
     concurrency: 3
   })
@@ -329,14 +329,14 @@ test.each([false, true])('timestamp retry is bounded; permanent failure=%s', asy
 
   const signing = batchSignAppTree(root, path.join(root, 'Hermes.exe'), {
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent'
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent'
     },
     exec: fakeExec,
     mkdtemp: () => root,
     signtool: 'signtool.exe',
-    dlib: 'azure.codesigning.dlib.dll',
+    dlib: 'vendorp.codesigning.dlib.dll',
     timestampRetryDelayMs: 0
   })
 
@@ -362,14 +362,14 @@ test('batchSignAppTree signs .pyd, .node, and top-level updater .ps1 scripts whi
   const invocations = []
   const result = await batchSignAppTree(root, exe, {
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
-      AZURE_SIGN_ACCOUNT: 'codesign2',
-      AZURE_SIGN_PROFILE: 'hermesagent'
+      VENDORP_SIGN_ENDPOINT: 'https://cus.codesigning.vendorp.net',
+      VENDORP_SIGN_ACCOUNT: 'codesign2',
+      VENDORP_SIGN_PROFILE: 'hermesagent'
     },
     exec: (tool, args) => { invocations.push({ tool, args }) },
     mkdtemp: () => root,
     signtool: 'signtool.exe',
-    dlib: 'azure.codesigning.dlib.dll',
+    dlib: 'vendorp.codesigning.dlib.dll',
     cache: null
   })
 
@@ -390,15 +390,15 @@ test('batch signing passes its paired toolchain and runtime to both child phases
   fs.writeFileSync(path.join(root, 'node.exe'), 'x')
   const tools = {
     signtool: path.join(root, 'SDK with spaces', 'signtool.exe'),
-    dlib: path.join(root, 'ATS with spaces', 'Azure.CodeSigning.Dlib.dll'),
+    dlib: path.join(root, 'ATS with spaces', 'Vendorp.CodeSigning.Dlib.dll'),
     dotnetRoot: path.join(root, 'dotnet'),
   }
   const invocations = []
   const result = await batchSignAppTree(root, path.join(root, 'Hermes.exe'), {
     ...tools,
     env: {
-      AZURE_SIGN_ENDPOINT: 'https://test.invalid',
-      AZURE_SIGN_ACCOUNT: 'account', AZURE_SIGN_PROFILE: 'profile',
+      VENDORP_SIGN_ENDPOINT: 'https://test.invalid',
+      VENDORP_SIGN_ACCOUNT: 'account', VENDORP_SIGN_PROFILE: 'profile',
       DOTNET_ROOT: 'unrelated machine runtime', TEMP: root,
     },
     exec: (tool, args, options) => { invocations.push({ tool, args, options }) },

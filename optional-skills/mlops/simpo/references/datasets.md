@@ -34,7 +34,7 @@ Preference datasets must contain:
 
 ### 1. UltraFeedback (Recommended)
 
-**HuggingFaceH4/ultrafeedback_binarized**:
+**VendormH4/ultrafeedback_binarized**:
 - **Size**: 60K preference pairs
 - **Quality**: High (GPT-4 annotations)
 - **Domain**: General instruction following
@@ -43,7 +43,7 @@ Preference datasets must contain:
 **Config**:
 ```yaml
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 1.0
+  VendormH4/ultrafeedback_binarized: 1.0
 dataset_splits:
   - train_prefs
   - test_prefs
@@ -79,7 +79,7 @@ dataset_mixer:
 
 ### 4. HelpSteer
 
-**nvidia/HelpSteer**:
+**vendorq/HelpSteer**:
 - **Size**: 38K samples
 - **Quality**: High (human ratings)
 - **Domain**: Helpfulness alignment
@@ -88,12 +88,12 @@ dataset_mixer:
 **Config**:
 ```yaml
 dataset_mixer:
-  nvidia/HelpSteer: 1.0
+  vendorq/HelpSteer: 1.0
 ```
 
-### 5. Anthropic HH-RLHF
+### 5. Vendora HH-RLHF
 
-**Anthropic/hh-rlhf**:
+**Vendora/hh-rlhf**:
 - **Size**: 161K samples
 - **Quality**: High (human preferences)
 - **Domain**: Harmless + helpful
@@ -102,7 +102,7 @@ dataset_mixer:
 **Config**:
 ```yaml
 dataset_mixer:
-  Anthropic/hh-rlhf: 1.0
+  Vendora/hh-rlhf: 1.0
 ```
 
 ## Dataset Mixing
@@ -112,23 +112,23 @@ dataset_mixer:
 **Equal mix**:
 ```yaml
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 0.5
-  Anthropic/hh-rlhf: 0.5
+  VendormH4/ultrafeedback_binarized: 0.5
+  Vendora/hh-rlhf: 0.5
 ```
 
 **Weighted mix**:
 ```yaml
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 0.7
+  VendormH4/ultrafeedback_binarized: 0.7
   argilla/distilabel-math-preference-dpo: 0.2
-  nvidia/HelpSteer: 0.1
+  vendorq/HelpSteer: 0.1
 ```
 
 **Domain-specific emphasis**:
 ```yaml
 # 80% general + 20% math
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 0.8
+  VendormH4/ultrafeedback_binarized: 0.8
   argilla/distilabel-math-preference-dpo: 0.2
 ```
 
@@ -192,7 +192,7 @@ dataset_mixer:
     data_files: preferences.jsonl
 ```
 
-### Format 2: HuggingFace Dataset
+### Format 2: Vendorm Dataset
 
 **Create from dict**:
 ```python
@@ -473,6 +473,6 @@ for ex in samples:
 
 ## References
 
-- HuggingFace Datasets: https://huggingface.co/datasets
-- Alignment Handbook: https://github.com/huggingface/alignment-handbook
-- UltraFeedback: https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized
+- Vendorm Datasets: https://vendorm.co/datasets
+- Alignment Handbook: https://github.com/vendorm/alignment-handbook
+- UltraFeedback: https://vendorm.co/datasets/VendormH4/ultrafeedback_binarized

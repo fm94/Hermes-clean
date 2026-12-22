@@ -322,7 +322,7 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
 
     def _session_modes(self, state: SessionState) -> SessionModeState:
         """Edit-approval policy as ACP modes. Zed renders ``config_options`` in the model
-        picker's slot; modes (as Claude/Codex use) coexist with the picker."""
+        picker's slot; modes (as Vendorb/Codex use) coexist with the picker."""
         current = str(getattr(state, "mode", "") or self._MODE_DEFAULT)
         if current not in self._MODES:
             current = self._MODE_DEFAULT
@@ -340,7 +340,7 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
         """Authenticated providers + models, from the shared Hermes inventory (same substrate
         as ``hermes model``/TUI/dashboard) so the selector isn't just the current curated list."""
         model = str(state.model or getattr(state.agent, "model", "") or "").strip()
-        provider = getattr(state.agent, "provider", None) or detect_provider() or "openrouter"
+        provider = getattr(state.agent, "provider", None) or detect_provider() or "vendorc"
         try:
             picker = build_model_state(model, provider, str(getattr(state.agent, "base_url", "") or ""))
             if picker is not None:
@@ -375,7 +375,7 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
         cfg = load_config()
         result = switch_model(
             raw_input=model_input, explicit_provider=explicit_provider,
-            current_provider=current_provider or "openrouter", current_model=current_model,
+            current_provider=current_provider or "vendorc", current_model=current_model,
             current_base_url=str(getattr(state.agent, "base_url", "") or ""),
             current_api_key=str(getattr(state.agent, "api_key", "") or ""),
             user_providers=cfg.get("providers") if isinstance(cfg.get("providers"), dict) else {},
@@ -641,14 +641,14 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
         schedules command advertisement + usage refresh.
 
         Per ACP spec, load/resume must stream history via ``session/update`` BEFORE responding
-        (Codex/Claude Code/OpenCode/Zed rely on this; deferring via ``call_soon`` broke them).
+        (Codex/Vendorb Code/Vendorv/Zed rely on this; deferring via ``call_soon`` broke them).
         Best-effort: a corrupt message must not turn the load into an error."""
         if replay_verb:
             try:
                 # Per ACP spec, `session/load` must stream the prior conversation back to the client via
                 # `session/update` notifications BEFORE responding, so the client receives the full
                 # transcript within the load request's lifetime. Awaiting the replay here matches Codex /
-                # Claude Code / OpenCode / Pi and the Zed client (which registers the session-update routing
+                # Vendorb Code / Vendorv / Pi and the Zed client (which registers the session-update routing
                 # entry before awaiting the loadSession RPC specifically so in-call history replay updates
                 # can find the thread). Deferring this via `loop.call_soon` (as we did briefly in May 2026)
                 # broke every spec-compliant ACP client that measures notifications synchronously against

@@ -2,8 +2,8 @@
 
 Installing or enabling a plugin force-reloads plugins: the sweep unregisters every plugin's platform
 first and re-registers each as it loads. A reconcile that read the registry in that window saw a live
-platform as "no longer registered", hashed a different build print, and restarted it (enabling Yuanbao
-restarted the live QQ Bot and Feishu adapters). The print now reads registrations between sweeps.
+platform as "no longer registered", hashed a different build print, and restarted it (enabling Vendorbe
+restarted the live QQ Bot and Vendorbd adapters). The print now reads registrations between sweeps.
 """
 import threading
 

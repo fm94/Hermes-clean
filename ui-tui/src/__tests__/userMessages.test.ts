@@ -79,7 +79,7 @@ describe('describeTurnFailure', () => {
 
   it('points a data-policy refusal at a no-training model or /new, never /compress or /retry', () => {
     const text = describeTurnFailure({
-      error: "No endpoint for 'moonshotai/kimi-k3' meets this request's data-use requirement (no_training).",
+      error: "No endpoint for 'vendoraeai/vendoraf-k3' meets this request's data-use requirement (no_training).",
       error_surface: { code: 'data_policy_denied', layer: 'provider', provider: 'nous', retryable: false },
       recoverable: true
     })

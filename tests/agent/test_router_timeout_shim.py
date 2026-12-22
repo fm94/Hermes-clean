@@ -42,7 +42,7 @@ def test_stream_holds_router_timeout_shim_until_judged(mock_close, mock_create, 
     mock_client = MagicMock()
     mock_client.chat.completions.create.return_value = iter(chunks)
     mock_create.return_value = mock_client
-    agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+    agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
                     skip_context_files=True, skip_memory=True, stream_delta_callback=deltas.append)
     agent.api_mode = "chat_completions"
     agent._interrupt_requested = False
@@ -78,7 +78,7 @@ def test_iteration_limit_summary_retries_past_router_timeout_shim(_mock_openai):
                                                         finish_reason="stop")],
                                usage=SimpleNamespace(completion_tokens=completion_tokens), model="m")
 
-    agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,
+    agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", model="test/model", quiet_mode=True,
                     skip_context_files=True, skip_memory=True, enabled_toolsets=[])
     agent.api_mode = "chat_completions"
     agent._cached_system_prompt = "You are helpful."

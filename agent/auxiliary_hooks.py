@@ -45,7 +45,7 @@ def _parent_turn_identity() -> dict[str, str]:
 
 
 def _system_prompt(messages: Any, kwargs: dict[str, Any]) -> str:
-    if isinstance(kwargs.get("system"), str):  # Anthropic
+    if isinstance(kwargs.get("system"), str):  # Vendora
         return kwargs["system"]
     dev_prompt = extract_developer_prompt(messages)
     if dev_prompt is not None:
@@ -68,7 +68,7 @@ def _usage_summary(response: Any) -> Optional[dict[str, Any]]:
     from agent.usage_pricing import normalize_usage
 
     # Every auxiliary attempt returns from ``chat.completions.create``: native adapters
-    # (Codex Responses, Anthropic Messages) translate their usage to prompt/completion
+    # (Codex Responses, Vendora Messages) translate their usage to prompt/completion
     # tokens first, so the native api_mode/provider shape would read zeros here.
     cu = normalize_usage(raw_usage, api_mode="chat_completions")
     summary = asdict(cu)

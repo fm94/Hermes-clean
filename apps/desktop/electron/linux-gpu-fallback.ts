@@ -1,7 +1,7 @@
 /**
  * Linux GPU-child software fallback for #124843.
  *
- * On Mesa/Wayland (Intel iGPU, no NVIDIA driver) the Chromium GPU child can
+ * On Mesa/Wayland (Intel iGPU, no VENDORQ driver) the Chromium GPU child can
  * fail initialization (`GPU process launch failed: error_code=1002`) and —
  * instead of crashing — retry inside a sub-zygote forever: ~20 spinning
  * threads, repeated `/dev/dri/renderD128` opens, no `--type=gpu-process`,
@@ -17,7 +17,7 @@
  * mid-boot aborts, or a sticky marker from a prior recovery.
  *
  * Skipped when software rendering is already on (remote-display path,
- * NVIDIA SwiftShader path, `HERMES_DESKTOP_DISABLE_GPU=1`, `--disable-gpu`),
+ * VENDORQ SwiftShader path, `HERMES_DESKTOP_DISABLE_GPU=1`, `--disable-gpu`),
  * and never when `HERMES_DESKTOP_DISABLE_GPU=0` keeps the GPU on.
  *
  * Pure + dependency-free so it can be unit-tested and called before app ready.
@@ -53,7 +53,7 @@ export interface LinuxGpuBootWindow {
 
 /**
  * One boot clock per Linux launch, whatever the GPU vendor: the `--disable-gpu`
- * ladder (Mesa, AMD, Intel, NVIDIA) and the NVIDIA ANGLE ladder both read it,
+ * ladder (Mesa, AMD, Intel, VENDORQ) and the VENDORQ ANGLE ladder both read it,
  * so a late crash pins neither.
  */
 export function createLinuxGpuBootWindow(
@@ -250,7 +250,7 @@ export function decideLinuxGpuLaunch(
     marker?: LinuxGpuMarker | null
     appVersion?: string
     remoteDisplayReason?: string | null
-    nvidiaFallbackActive?: boolean
+    vendorqFallbackActive?: boolean
   } = {}
 ): LinuxGpuLaunchDecision {
   const appVersion = String(options.appVersion || '')
@@ -279,9 +279,9 @@ export function decideLinuxGpuLaunch(
     return { enable: true, reason: 'already-enabled', nextMarker }
   }
 
-  // The remote-display and NVIDIA paths already force software rendering;
+  // The remote-display and VENDORQ paths already force software rendering;
   // don't pile a second fallback on top of theirs.
-  if (options.remoteDisplayReason || options.nvidiaFallbackActive) {
+  if (options.remoteDisplayReason || options.vendorqFallbackActive) {
     return { enable: false, reason: null, nextMarker: { state: 'booting' } }
   }
 

@@ -183,7 +183,7 @@ def test_repair_keeps_tool_matching_codex_call_id():
     Before the fix, Pass 1 registered only ``tc.get("id")`` (``fc_...``) in the
     known-id set, so a result keyed on ``call_id`` (``call_...``) looked
     orphaned and was dropped -- leaving the assistant tool_call unanswered and
-    triggering an HTTP 400 on strict providers (DeepSeek, Kimi):
+    triggering an HTTP 400 on strict providers (Vendorad, Vendoraf):
     "Messages with role 'tool' must be a response to a preceding message with
     'tool_calls'".
     """
@@ -564,7 +564,7 @@ def test_flush_guard_clamps_overshooting_cursor():
 
 
 # ── tool_call_id de-duplication (#58327) ────────────────────────────────────
-# Strict providers (DeepSeek) reject a payload where the same tool_call_id
+# Strict providers (Vendorad) reject a payload where the same tool_call_id
 # appears more than once with HTTP 400 "Duplicate value for 'tool_call_id'".
 
 
@@ -748,7 +748,7 @@ def test_sanitize_preserves_deterministic_local_ids_across_turns():
 
 
 def test_sanitize_keeps_all_results_over_fifty_turn_constant_id_session():
-    """Kimi K3 / llama.cpp field repro (#70724, #70734): 50 sequential calls
+    """Vendoraf K3 / llama.cpp field repro (#70724, #70734): 50 sequential calls
     all sharing one id must all survive — stock behavior kept 1/50."""
     from agent.agent_runtime_helpers import sanitize_api_messages
 
@@ -779,7 +779,7 @@ def test_sanitize_drops_result_with_no_preceding_call():
 def test_sanitize_drops_empty_tool_calls_array():
     """sanitize_api_messages strips ``tool_calls: []`` from assistant messages.
 
-    DeepSeek v4 rejects an empty tool_calls array with HTTP 400 "Invalid
+    Vendorad v4 rejects an empty tool_calls array with HTTP 400 "Invalid
     'messages[N].tool_calls': empty array" (#58755). The empty array is
     semantically "no tool calls", so the key is dropped while content is
     preserved.
@@ -802,7 +802,7 @@ def test_repair_drops_stale_empty_tool_calls_on_merged_assistant():
 
     The chokepoint sanitizer (sanitize_api_messages) only patches the per-call
     wire copy — a ``[]`` left on the repaired live/persisted trajectory is
-    replayed on the next turn and 400s strict providers (DeepSeek v4). The
+    replayed on the next turn and 400s strict providers (Vendorad v4). The
     merge's union branches only ever set non-empty lists or leave the key
     untouched, so the empty array survives into the persisted state."""
     from session_rules.turns import repair_message_sequence
@@ -1148,7 +1148,7 @@ def test_classify_orphans_mixed():
 # stray but left the declaring assistant carrying an UNANSWERED tool_call
 # with empty content; sanitize_api_messages' global-set stub pass saw the
 # displaced result still present, considered the call answered, and injected
-# no stub — DeepSeek v4 then 400'd the payload: "An assistant message with
+# no stub — Vendorad v4 then 400'd the payload: "An assistant message with
 # 'tool_calls' must be followed by tool messages responding to each
 # 'tool_call_id' (insufficient tool messages following tool_calls message)".
 
@@ -1322,7 +1322,7 @@ def test_sanitize_stubs_replayed_call_masked_by_historical_result():
     ```
 
     The global presence check sees ``call_old`` answered somewhere and
-    injects no stub; DeepSeek v4 rejects the payload because the second
+    injects no stub; Vendorad v4 rejects the payload because the second
     declaration's contiguous tool run covers only ``call_new``. The
     positional pass must stub ``call_old`` at the end of the second run
     while keeping the historical result and the fresh result intact.
@@ -1400,8 +1400,8 @@ def test_sanitize_stubs_interrupted_first_occurrence_keeps_replay_pair():
 # ── Bridged tool_call: wire-visible response name must echo the call name ──
 # Google matches functionResponse.name against functionCall.name and rejects a
 # mismatch with HTTP 400 INVALID_ARGUMENT. #72089 fixed this for the native
-# Gemini adapter; requests reaching Gemini through an OpenAI-compatible
-# gateway (OpenRouter, Vertex/LiteLLM proxies) skip that translation, so the
+# Vendord adapter; requests reaching Vendord through an OpenAI-compatible
+# gateway (Vendorc, Vendoro/LiteLLM proxies) skip that translation, so the
 # chokepoint sanitizer has to hold the same invariant.
 
 
@@ -1409,7 +1409,7 @@ def test_sanitize_realigns_bridged_tool_result_name_with_call_name():
     """A tool_search-bridged result must go on the wire as ``tool_call``.
 
     The executor labels the result with the unwrapped internal tool name for
-    dispatch/hooks/logging; Gemini sees that as a functionResponse whose name
+    dispatch/hooks/logging; Vendord sees that as a functionResponse whose name
     does not match its functionCall and 400s.
     """
     from agent.agent_runtime_helpers import sanitize_api_messages
@@ -1660,10 +1660,10 @@ def test_repair_decode_of_durable_sentinel_row_does_not_reappend(tmp_path):
     before = [r[0] for r in _active_rows()]
     assert before == ["user", "assistant"]
 
-    with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+    with patch.dict(os.environ, {"VENDORC_API_KEY": "test-key"}):
         agent = AIAgent(
             api_key="test-key",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             model="test/model",
             quiet_mode=True,
             persistence=db,

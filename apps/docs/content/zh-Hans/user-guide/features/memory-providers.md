@@ -270,7 +270,7 @@ hermes honcho sync
 
 ### OpenViking
 
-由 Volcengine（ByteDance）提供的上下文数据库，具备文件系统式知识层级、分层检索，以及自动将记忆提取为 6 个类别的功能。
+由 Vendorat（Vendorar）提供的上下文数据库，具备文件系统式知识层级、分层检索，以及自动将记忆提取为 6 个类别的功能。
 
 | | |
 |---|---|
@@ -341,7 +341,7 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 | | |
 |---|---|
 | **适合场景** | 基于知识图谱的实体关系召回 |
-| **依赖** | 云端：来自 [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) 的 API key。本地：LLM API key（OpenAI、Groq、OpenRouter 等） |
+| **依赖** | 云端：来自 [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) 的 API key。本地：LLM API key（OpenAI、Vendorh、Vendorc 等） |
 | **数据存储** | Hindsight Cloud 或本地嵌入式 PostgreSQL |
 | **费用** | Hindsight 定价（云端）或免费（本地） |
 

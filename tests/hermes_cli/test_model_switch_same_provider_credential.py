@@ -1,8 +1,8 @@
 """Same-provider switch must preserve working credentials when the resolver
-returns empty api_key/base_url (issue #44490 / opencode-go 401).
+returns empty api_key/base_url (issue #44490 / vendorv-go 401).
 
 During a same-provider model switch, ``switch_model`` re-resolves credentials
-via ``resolve_runtime_provider``. For some providers (e.g. opencode-go) that
+via ``resolve_runtime_provider``. For some providers (e.g. vendorv-go) that
 resolution can return empty key/URL even though the active session already has
 working credentials. Overwriting the session values with those empties causes
 the next request to 401.
@@ -42,12 +42,12 @@ def _run_same_provider_switch(runtime: dict, **switch_kwargs):
         patch("hermes_cli.models.detect_provider_for_model", return_value=None),
     ):
         return switch_model(
-            raw_input=switch_kwargs.get("raw_input", "kimi-k2.5"),
-            current_provider=switch_kwargs.get("current_provider", "opencode-go"),
-            current_model=switch_kwargs.get("current_model", "mimo-v2.5"),
+            raw_input=switch_kwargs.get("raw_input", "vendoraf-k2.5"),
+            current_provider=switch_kwargs.get("current_provider", "vendorv-go"),
+            current_model=switch_kwargs.get("current_model", "vendoram-v2.5"),
             current_api_key=switch_kwargs.get("current_api_key", "sk-current-key"),
             current_base_url=switch_kwargs.get(
-                "current_base_url", "https://api.opencode-go.com/v1"
+                "current_base_url", "https://api.vendorv-go.com/v1"
             ),
         )
 
@@ -61,7 +61,7 @@ class TestSameProviderCredentialFallback:
         result = _run_same_provider_switch(
             {
                 "api_key": "",
-                "base_url": "https://api.opencode-go.com/v1",
+                "base_url": "https://api.vendorv-go.com/v1",
                 "api_mode": "chat",
             }
         )
@@ -80,23 +80,23 @@ class TestSameProviderCredentialFallback:
         )
 
         assert result.success is True, f"switch_model failed: {result.error_message}"
-        assert result.base_url == "https://api.opencode-go.com/v1"
+        assert result.base_url == "https://api.vendorv-go.com/v1"
 
     def test_non_empty_resolved_values_preferred_over_current(self):
         """When resolve returns non-empty values, use them (credential rotation)."""
         result = _run_same_provider_switch(
             {
                 "api_key": "sk-rotated-key",
-                "base_url": "https://api.opencode-go.com/v2",
+                "base_url": "https://api.vendorv-go.com/v2",
                 "api_mode": "chat",
             },
             current_api_key="sk-old-key",
-            current_base_url="https://api.opencode-go.com/v1",
+            current_base_url="https://api.vendorv-go.com/v1",
         )
 
         assert result.success is True, f"switch_model failed: {result.error_message}"
         assert result.api_key == "sk-rotated-key"
-        assert result.base_url == "https://api.opencode-go.com/v2"
+        assert result.base_url == "https://api.vendorv-go.com/v2"
 
     def test_both_empty_falls_back_to_both_current(self):
         """When resolve returns both api_key and base_url as empty, keep both current."""
@@ -110,7 +110,7 @@ class TestSameProviderCredentialFallback:
 
         assert result.success is True, f"switch_model failed: {result.error_message}"
         assert result.api_key == "sk-current-key"
-        assert result.base_url == "https://api.opencode-go.com/v1"
+        assert result.base_url == "https://api.vendorv-go.com/v1"
 
     def test_session_key_never_moves_to_another_origin(self):
         """The kept key is bound to the session's origin: a keyless re-resolution onto a different host

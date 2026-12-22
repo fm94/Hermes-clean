@@ -35,7 +35,7 @@ const LEG = process.env.CROSS_GATEWAY_LEG || 'head'
 const NL = String.fromCharCode(10)
 const MULTIPLEX = ['gateway:', '  multiplex_profiles: true', ''].join(NL)
 const REAL_KEY = process.env.NOUS_API_KEY || ''
-const REAL_MODEL = process.env.CROSS_GATEWAY_MODEL || 'anthropic/claude-haiku-5.5'
+const REAL_MODEL = process.env.CROSS_GATEWAY_MODEL || 'vendora/vendorb-haiku-5.5'
 const LENT_PROFILE = 'coder'
 
 /** The model block every probe home uses: the Nous inference API (key from NOUS_API_KEY) or nothing (mock). */

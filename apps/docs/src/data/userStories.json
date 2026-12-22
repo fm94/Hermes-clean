@@ -325,8 +325,8 @@
     "url": "https://x.com/0xnoobC/status/2127695795726025198",
     "date": "2026-12-01",
     "category": "privacy",
-    "headline": "Read-only firewall log monitor and config optimiser running on a local Qwen 3.8 model",
-    "quote": "One of my agents is connected to a firewall with read-only access to check all the logs, alerts me to issues, and helps me change and optimize configurations. It saves me so much time compared to doing it myself in the cluttered UI. Plus, it learns more every single day. It runs on its local Qwen 3.8 model, I never want to go without it again.",
+    "headline": "Read-only firewall log monitor and config optimiser running on a local Vendorag 3.8 model",
+    "quote": "One of my agents is connected to a firewall with read-only access to check all the logs, alerts me to issues, and helps me change and optimize configurations. It saves me so much time compared to doing it myself in the cluttered UI. Plus, it learns more every single day. It runs on its local Vendorag 3.8 model, I never want to go without it again.",
     "size": "md"
   },
   {
@@ -601,7 +601,7 @@
     "date": "2026-07-26",
     "category": "creative",
     "headline": "Built his own football manager game, with a local Hermes agent as assistant coach and scout",
-    "quote": "my @NousResearch Hermes agent can plug into the active game and take on various roles. DeepSeek V4 Flash, running as a local LLM on my two @NVIDIAAI DGX Spark units, serves as the \"brain.\" … my Hermes agent, Ares, acts as my assistant coach, sporting director, and scout.",
+    "quote": "my @NousResearch Hermes agent can plug into the active game and take on various roles. Vendorad V4 Flash, running as a local LLM on my two @VENDORQAI DGX Spark units, serves as the \"brain.\" … my Hermes agent, Ares, acts as my assistant coach, sporting director, and scout.",
     "size": "md"
   },
   {
@@ -876,7 +876,7 @@
     "date": "2026-09-29",
     "category": "dev-workflow",
     "headline": "Two-person video startup lets Hermes PM and engineer agents run most of its SDLC",
-    "quote": "We’re Moosky AI - two humans building an agentic multimodal video platform. … Internally, Hermes runs most of our SDLC: grooming, pick up work, implement, test, PR, gate, ship. … Each Hermes team has a PM plus Engineers/Architects. The PMs own Azure DevOps Boards end to end.",
+    "quote": "We’re Moosky AI - two humans building an agentic multimodal video platform. … Internally, Hermes runs most of our SDLC: grooming, pick up work, implement, test, PR, gate, ship. … Each Hermes team has a PM plus Engineers/Architects. The PMs own Vendorp DevOps Boards end to end.",
     "size": "lg"
   },
   {
@@ -975,7 +975,7 @@
     "date": "2026-09-17",
     "category": "business-ops",
     "headline": "Bookstore runs a staff agent on Discord and a customer agent on iMessage for under $10/mo",
-    "quote": "i have two agent setups: customer facing on oracle cloud pay as you go, costs nothing. and internal one on my cheap beelink PC … my provider is neuralwatt and i spend less than $10 a month on glm 5.3, kimi k3, and deepseek flash … my bookstore staff use discord so i lock down terminal tools and only share a subset. my admin staff use telegram and imesages.",
+    "quote": "i have two agent setups: customer facing on oracle cloud pay as you go, costs nothing. and internal one on my cheap beelink PC … my provider is neuralwatt and i spend less than $10 a month on vendoraj 5.3, vendoraf k3, and vendorad flash … my bookstore staff use discord so i lock down terminal tools and only share a subset. my admin staff use telegram and imesages.",
     "size": "md"
   },
   {
@@ -1085,7 +1085,7 @@
     "date": "2026-07-29",
     "category": "enterprise",
     "headline": "Company agents for sales and sprint reports went from hackathon to daily CEO and CMO use",
-    "quote": "Started as a hackathon project, ended up in production with our CEO and CMO using the agents daily. … Ben (sales) — finds leads via Tavily, drafts emails + LinkedIn messages, stores everything in Notion, sends emails on approval … Dexter (PM) — posts mid-sprint and end-of-sprint reports to Slack automatically via cron",
+    "quote": "Started as a hackathon project, ended up in production with our CEO and CMO using the agents daily. … Ben (sales) — finds leads via Vendorab, drafts emails + LinkedIn messages, stores everything in Notion, sends emails on approval … Dexter (PM) — posts mid-sprint and end-of-sprint reports to Slack automatically via cron",
     "size": "md"
   },
   {
@@ -1239,7 +1239,7 @@
     "date": "2026-06-26",
     "category": "integrations",
     "headline": "Consultant wires Hermes to a self-hosted CRM and gets an 8-page meeting prep brief",
-    "quote": "I am seeing a new client next week - and wanted to test a user case end to end for myself to assist me with prepping for the meeting. … Hermes (Deepseek v4 Pro) did the research on the person, and the company, studied my strategy / offerings / ..., and created an 8 page sales prep meeting … The info and advise was spot-on!",
+    "quote": "I am seeing a new client next week - and wanted to test a user case end to end for myself to assist me with prepping for the meeting. … Hermes (Vendorad v4 Pro) did the research on the person, and the company, studied my strategy / offerings / ..., and created an 8 page sales prep meeting … The info and advise was spot-on!",
     "size": "sm"
   },
   {
@@ -1536,7 +1536,7 @@
     "date": "2026-06-12",
     "category": "integrations",
     "headline": "One Obsidian vault, one local brain, four agents sharing the same memory",
-    "quote": "I run four different AI agents day to day: Claude Code, Codex, Grok, and a self-hosted Telegram/Discord/WhatsApp gateway (Hermes). Each had its *own* memory. The same facts about my work (people, companies, projects, preferences) lived in 4+ places, drifted apart, and there was no single place to ask. Classic agent amnesia, times four.",
+    "quote": "I run four different AI agents day to day: Vendorb Code, Codex, Vendore, and a self-hosted Telegram/Discord/WhatsApp gateway (Hermes). Each had its *own* memory. The same facts about my work (people, companies, projects, preferences) lived in 4+ places, drifted apart, and there was no single place to ask. Classic agent amnesia, times four.",
     "size": "lg"
   },
   {
@@ -1727,13 +1727,13 @@
     "size": "sm"
   },
   {
-    "id": "reddit-qwen-3060-64k",
+    "id": "reddit-vendorag-3060-64k",
     "source": "reddit",
     "author": "u/krrish253",
     "url": "https://www.reddit.com/r/hermesagent/comments/1uto1zg/",
     "date": "2026-07-11",
     "category": "privacy",
-    "headline": "Qwen3.6-35B-A3B at 64K context on an RTX 3060 12GB, ~53 tok/s",
+    "headline": "Vendorag3.6-35B-A3B at 64K context on an RTX 3060 12GB, ~53 tok/s",
     "quote": "I've been building a local AI workstation over the last few days and wanted to share the final configuration because one optimization completely changed the result.",
     "size": "md"
   },
@@ -2130,7 +2130,7 @@
     "date": "2026",
     "category": "integrations",
     "headline": "Hermes + Browser Harness on a Hostinger VPS",
-    "quote": "Full copy-paste setup for Hermes Agent + Browser Harness on a Hostinger VPS. Register Browser Harness as a Hermes skill via symlink so Hermes can find and use it. Recommended model: anthropic/claude-opus-4.7 via OpenRouter.",
+    "quote": "Full copy-paste setup for Hermes Agent + Browser Harness on a Hostinger VPS. Register Browser Harness as a Hermes skill via symlink so Hermes can find and use it. Recommended model: vendora/vendorb-opus-4.7 via Vendorc.",
     "size": "sm"
   },
   {
@@ -2200,14 +2200,14 @@
     "size": "sm"
   },
   {
-    "id": "discord-jezza2463-daily-journal-kimi",
+    "id": "discord-jezza2463-daily-journal-vendoraf",
     "source": "discord",
     "author": "@jezza2463",
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/hermes-agent.txt",
     "date": "2026-03-29",
     "category": "personal-assistant",
     "headline": "Daily journaling into Obsidian, learning to use OSS models",
-    "quote": "I do a really simple journal and log at the end of every day. I tried using Kimi 2.5 just like I would a Sonnet 4.6 but it messed all sorts of things up. When I said 'This is my log for last Thursday. Log it in Obsidian,' it didn't kick off my journaling skill call.",
+    "quote": "I do a really simple journal and log at the end of every day. I tried using Vendoraf 2.5 just like I would a Sonnet 4.6 but it messed all sorts of things up. When I said 'This is my log for last Thursday. Log it in Obsidian,' it didn't kick off my journaling skill call.",
     "size": "md"
   },
   {
@@ -2284,7 +2284,7 @@
     "date": "",
     "category": "dev-workflow",
     "headline": "Hadn't coded in 20 years — Hermes brought it back",
-    "quote": "I have not coded in 20 years, Claude code and hermes have renewed my interest in trying to make things. This is vibe coded.",
+    "quote": "I have not coded in 20 years, Vendorb code and hermes have renewed my interest in trying to make things. This is vibe coded.",
     "size": "sm"
   },
   {
@@ -2294,8 +2294,8 @@
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/plugins-skills-and-skins/1501578622350393404-Gigaxity--low-cost-research-stack.txt",
     "date": "",
     "category": "research",
-    "headline": "Got tired of paying Perplexity, built my own research stack",
-    "quote": "I got tired of paying Perplexity api to use their mcp for agentic research. It was like $10 a pop every few days just for synthesis calls on the research dumps of my other mcp tool calls. So I made my own called Gigaxity. Gigaxity is comprised of 7 mcp's and some companions like SearXNG (with custom config yaml for optimal websearch settings). The context sources are picked in such a way as to maximize free tier api keys.",
+    "headline": "Got tired of paying Vendorj, built my own research stack",
+    "quote": "I got tired of paying Vendorj api to use their mcp for agentic research. It was like $10 a pop every few days just for synthesis calls on the research dumps of my other mcp tool calls. So I made my own called Gigaxity. Gigaxity is comprised of 7 mcp's and some companions like SearXNG (with custom config yaml for optimal websearch settings). The context sources are picked in such a way as to maximize free tier api keys.",
     "size": "lg"
   },
   {
@@ -2365,25 +2365,25 @@
     "size": "md"
   },
   {
-    "id": "gh-prasad-vertex",
+    "id": "gh-prasad-vendoro",
     "source": "github",
     "author": "@prasadus92",
     "url": "https://github.com/NousResearch/hermes-agent/issues/13484",
     "date": "2026",
     "category": "enterprise",
-    "headline": "Vertex AI for GCP-standardized enterprises",
-    "quote": "Requesting native Vertex AI provider support for enterprise users who standardize on Google Cloud for AI workloads.",
+    "headline": "Vendoro AI for GCP-standardized enterprises",
+    "quote": "Requesting native Vendoro AI provider support for enterprise users who standardize on Google Cloud for AI workloads.",
     "size": "sm"
   },
   {
-    "id": "discord-monty-13277-claude-hermes-mcp",
+    "id": "discord-monty-13277-vendorb-hermes-mcp",
     "source": "discord",
     "author": "@monty_13277",
-    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/plugins-skills-and-skins/1503091259760316436-Claude-Hermes-MCP.txt",
+    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/plugins-skills-and-skins/1503091259760316436-Vendorb-Hermes-MCP.txt",
     "date": "",
     "category": "personal-assistant",
-    "headline": "Claude for chat, Hermes 24/7 on a mini PC for real-world stuff",
-    "quote": "Claude (Opus 4.7) handles my day-to-day chats: research, planning, working through problems. Hermes runs 24/7 on a mini PC and handles the real-world stuff: email, web browsing, form filling, calendar updates, cron jobs.",
+    "headline": "Vendorb for chat, Hermes 24/7 on a mini PC for real-world stuff",
+    "quote": "Vendorb (Opus 4.7) handles my day-to-day chats: research, planning, working through problems. Hermes runs 24/7 on a mini PC and handles the real-world stuff: email, web browsing, form filling, calendar updates, cron jobs.",
     "size": "lg"
   },
   {
@@ -2415,8 +2415,8 @@
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/hermes-agent.txt",
     "date": "2026-02-26",
     "category": "dev-workflow",
-    "headline": "Built hermes mcp-server so Claude Desktop can use Hermes tools",
-    "quote": "I mapped all open + closed PRs to find what was truly missing. PR #64 added MCP client support (Hermes → external tools). The server side was completely absent. So I built hermes mcp-server — making Hermes a full MCP server so Claude Desktop, Cursor, and any MCP client can use Hermes's tools directly. Exposes 9 Hermes tools over MCP: terminal, read/write file, web search, memory, skills, run_agent.",
+    "headline": "Built hermes mcp-server so Vendorb Desktop can use Hermes tools",
+    "quote": "I mapped all open + closed PRs to find what was truly missing. PR #64 added MCP client support (Hermes → external tools). The server side was completely absent. So I built hermes mcp-server — making Hermes a full MCP server so Vendorb Desktop, Cursor, and any MCP client can use Hermes's tools directly. Exposes 9 Hermes tools over MCP: terminal, read/write file, web search, memory, skills, run_agent.",
     "size": "lg"
   },
   {
@@ -2486,14 +2486,14 @@
     "size": "sm"
   },
   {
-    "id": "gh-haoqi-feishu",
+    "id": "gh-haoqi-vendorbd",
     "source": "github",
     "author": "@haoqimeng1992",
     "url": "https://github.com/NousResearch/hermes-agent/issues/10356",
     "date": "2026",
     "category": "messaging",
-    "headline": "Give Hermes hands inside Feishu (Lark)",
-    "quote": "Extending Hermes to full Feishu ecosystem coverage: Documents, Sheets, Bitable, Calendar, Tasks, Wiki, Contacts, Drive, Email. Giving Hermes hands to operate the entire Feishu workspace.",
+    "headline": "Give Hermes hands inside Vendorbd (Lark)",
+    "quote": "Extending Hermes to full Vendorbd ecosystem coverage: Documents, Sheets, Bitable, Calendar, Tasks, Wiki, Contacts, Drive, Email. Giving Hermes hands to operate the entire Vendorbd workspace.",
     "size": "sm"
   },
   {
@@ -2592,7 +2592,7 @@
     "date": "2026-03-24",
     "category": "dev-workflow",
     "headline": "Built my own stack, then converged on Hermes",
-    "quote": "If you're choosing an agent framework: hermes. I built my own stack independently and we converged on the same architecture — background self-improvement, persistent memory, CLAUDE.md project context, reusable skills. Hermes ships it all out of the box. 300 PRs in a week.",
+    "quote": "If you're choosing an agent framework: hermes. I built my own stack independently and we converged on the same architecture — background self-improvement, persistent memory, VENDORB.md project context, reusable skills. Hermes ships it all out of the box. 300 PRs in a week.",
     "size": "md"
   },
   {
@@ -2631,10 +2631,10 @@
   {
     "source": "reddit",
     "author": "u/Birdinhandandbush",
-    "url": "https://www.reddit.com/r/hermesagent/comments/1snfnq9/yes_hermes_and_qwen354b_is_all_i_need_details/",
+    "url": "https://www.reddit.com/r/hermesagent/comments/1snfnq9/yes_hermes_and_vendorag354b_is_all_i_need_details/",
     "date": "2026-04-16",
     "category": "personal-assistant",
-    "headline": "Hermes + Qwen3.5:4b on a 5060Ti is all I need",
+    "headline": "Hermes + Vendorag3.5:4b on a 5060Ti is all I need",
     "quote": "I have a 5060ti 16gb VRAM and 64gb DDR5 System Ram. I started out wanting to test Hermes as a Claw alternative. After a few days I set up Telegram with the botfather, and I haven't gone back to CLI. Hermes is now almost entirely a personal assistant on my Telegram App. Where the 9b chugged along, the 4B model is snappy, responsive, alive and chatty.",
     "size": "lg",
     "id": "reddit-birdinhandandbush-hermes"
@@ -2646,8 +2646,8 @@
     "url": "https://x.com/emmagine79/status/2053360898501468362",
     "date": "2026-05-10",
     "category": "personal-assistant",
-    "headline": "Hermes + Discord with GPT-5.5 / DeepSeek v4 has been life changing",
-    "quote": "hermes + discord with gpt 5.5/deepseek v4 has genuinely been life changing! here are some of what it did for me this week.",
+    "headline": "Hermes + Discord with GPT-5.5 / Vendorad v4 has been life changing",
+    "quote": "hermes + discord with gpt 5.5/vendorad v4 has genuinely been life changing! here are some of what it did for me this week.",
     "size": "md"
   },
   {
@@ -2867,7 +2867,7 @@
     "date": "2026",
     "category": "personal-assistant",
     "headline": "Horse-racing Telegram community bot",
-    "quote": "I run two Telegram groups through one gateway: a project group and a horse-racing community. Every session gets the same personality, system prompt, CLAUDE.md, and working directory — I want per-group specialization.",
+    "quote": "I run two Telegram groups through one gateway: a project group and a horse-racing community. Every session gets the same personality, system prompt, VENDORB.md, and working directory — I want per-group specialization.",
     "size": "sm"
   },
   {
@@ -2900,7 +2900,7 @@
     "date": "2026-04-27",
     "category": "dev-workflow",
     "headline": "Two things I built with Hermes: Cartographer and an agent IRC",
-    "quote": "Two very cool things i built entirely with hermes. First is cartographer, which hermes can use as a memory layer but serves as an extremely rich knowledge substrate with semantic wiring & emotional topology. The other is an agent + user IRC-clone for real time, session-sustained chat interfacing between hermes & any other repls (claude, codex, opencode, gemini) — it's been an absolutely game changer for me 'cos now i have my agents collaborate in real time.",
+    "quote": "Two very cool things i built entirely with hermes. First is cartographer, which hermes can use as a memory layer but serves as an extremely rich knowledge substrate with semantic wiring & emotional topology. The other is an agent + user IRC-clone for real time, session-sustained chat interfacing between hermes & any other repls (vendorb, codex, vendorv, vendord) — it's been an absolutely game changer for me 'cos now i have my agents collaborate in real time.",
     "size": "lg"
   },
   {
@@ -2922,7 +2922,7 @@
     "date": "2026-04-15",
     "category": "dev-workflow",
     "headline": "Multi-agent auto-build workflow (plan → code → QA → ship)",
-    "quote": "Day 8 of Building AGI for my Hermes Agent: Auto-Build saved me loads of time and tokens. Main agent (GPT-5.4) breaks a plan into phases, coder agent (MiniMax M2.7) implements, QA agent (local Qwen 35B A3B) tests. Plan → implement → test → fail → repair → ship.",
+    "quote": "Day 8 of Building AGI for my Hermes Agent: Auto-Build saved me loads of time and tokens. Main agent (GPT-5.4) breaks a plan into phases, coder agent (Vendorak M2.7) implements, QA agent (local Vendorag 35B A3B) tests. Plan → implement → test → fail → repair → ship.",
     "size": "md"
   },
   {
@@ -2937,14 +2937,14 @@
     "size": "md"
   },
   {
-    "id": "olaf-azure-patch",
+    "id": "olaf-vendorp-patch",
     "source": "gist",
     "author": "olafgeibig (GitHub Gist)",
     "url": "https://gist.github.com/olafgeibig/c51474131c2f5802a699dc7edfac04ad",
     "date": "2026",
     "category": "enterprise",
-    "headline": "Azure-compliant prompt patch so the safety filter doesn't kick in",
-    "quote": "Patch Hermes Agent prompts so the Azure safety filter does not kick in, letting enterprise Azure deployments avoid content-filter trips.",
+    "headline": "Vendorp-compliant prompt patch so the safety filter doesn't kick in",
+    "quote": "Patch Hermes Agent prompts so the Vendorp safety filter does not kick in, letting enterprise Vendorp deployments avoid content-filter trips.",
     "size": "sm"
   },
   {
@@ -2970,14 +2970,14 @@
     "size": "sm"
   },
   {
-    "id": "firecrawl-integration",
+    "id": "vendoraa-integration",
     "source": "linkedin",
-    "author": "Firecrawl",
-    "url": "https://www.linkedin.com/posts/firecrawl_hermes-agent-by-nous-research-can-now-scrape-activity-7445140884683395072-sm2d",
+    "author": "Vendoraa",
+    "url": "https://www.linkedin.com/posts/vendoraa_hermes-agent-by-nous-research-can-now-scrape-activity-7445140884683395072-sm2d",
     "date": "2026",
     "category": "integrations",
-    "headline": "Firecrawl for scrape/search/browse",
-    "quote": "Hermes Agent by Nous Research can now scrape, search, and interact with the web using Firecrawl. Enable it during setup to give Hermes the ability.",
+    "headline": "Vendoraa for scrape/search/browse",
+    "quote": "Hermes Agent by Nous Research can now scrape, search, and interact with the web using Vendoraa. Enable it during setup to give Hermes the ability.",
     "size": "sm"
   },
   {
@@ -3043,18 +3043,18 @@
     "date": "2026",
     "category": "cost-optimization",
     "headline": "90% token spend cut. Runs on a cheap Android via Termux.",
-    "quote": "Switching to Hermes with OpenRouter cut my token spend ~90% — from ~$130 per 5 days to ~$10 per 5 days. Hermes runs on a cheap Android phone via Termux + Termux API — unlocks SMS, sensors, and on-device social posting. Customization is a trap; output is the skill.",
+    "quote": "Switching to Hermes with Vendorc cut my token spend ~90% — from ~$130 per 5 days to ~$10 per 5 days. Hermes runs on a cheap Android phone via Termux + Termux API — unlocks SMS, sensors, and on-device social posting. Customization is a trap; output is the skill.",
     "size": "md"
   },
   {
     "id": "discord-dalekc72-hermes-managing-tickets",
     "source": "discord",
     "author": "@dalekc72",
-    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/community-projects-showcase/1493589434971717763-Small-Win---Hermes---Claude-Code-managing-my-Tickets.txt",
+    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/community-projects-showcase/1493589434971717763-Small-Win---Hermes---Vendorb-Code-managing-my-Tickets.txt",
     "date": "",
     "category": "business-ops",
     "headline": "Hermes triages and works tickets in my PM software",
-    "quote": "Super excited that Hermes and Claude Code are now working tickets in my PM software, Plane.so. Tickets come in and Hermes triages and assigns and starts working the tickets. Basically Paperclip that gets sh*t done. They then document in the ticket and if needed create documentation for Obsidian.",
+    "quote": "Super excited that Hermes and Vendorb Code are now working tickets in my PM software, Plane.so. Tickets come in and Hermes triages and assigns and starts working the tickets. Basically Paperclip that gets sh*t done. They then document in the ticket and if needed create documentation for Obsidian.",
     "size": "lg"
   },
   {
@@ -3186,7 +3186,7 @@
     "date": "2026-03-30",
     "category": "cost-optimization",
     "headline": "Under $20/mo total — no Mac Mini, no Opus",
-    "quote": "OpenClaw setup: Mac Mini M4 ($599) + Opus 4.6 = ~$80–150/mo. Hermes on VPS: under $20/mo total using Minimax M2.7. Example first task: 'check the top 5 trending GitHub repos right now and send me a summary.'",
+    "quote": "OpenClaw setup: Mac Mini M4 ($599) + Opus 4.6 = ~$80–150/mo. Hermes on VPS: under $20/mo total using Vendorak M2.7. Example first task: 'check the top 5 trending GitHub repos right now and send me a summary.'",
     "size": "md"
   },
   {
@@ -3201,14 +3201,14 @@
     "size": "sm"
   },
   {
-    "id": "discord-mulkproject-copilot-delegate-opencode",
+    "id": "discord-mulkproject-copilot-delegate-vendorv",
     "source": "discord",
     "author": "@mulkproject",
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/hermes-agent.txt",
     "date": "2026-04-12",
     "category": "cost-optimization",
-    "headline": "Free GPT-4.1 via Copilot, Hermes delegates coding to OpenCode",
-    "quote": "I'm proud to say that Hermes is fucking awesome if you know how to make use of it. I'm using copilot github 10usd pro subscription and use the free model zero credits that comes with it. The model is gpt-4.1 and I'm loving how useful to have it in Hermes. I only use premium model to opencode for coding project so my Hermes agent smart enough to delegate task to opencode.",
+    "headline": "Free GPT-4.1 via Copilot, Hermes delegates coding to Vendorv",
+    "quote": "I'm proud to say that Hermes is fucking awesome if you know how to make use of it. I'm using copilot github 10usd pro subscription and use the free model zero credits that comes with it. The model is gpt-4.1 and I'm loving how useful to have it in Hermes. I only use premium model to vendorv for coding project so my Hermes agent smart enough to delegate task to vendorv.",
     "size": "md"
   },
   {
@@ -3217,8 +3217,8 @@
     "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ro9lph/anybody_who_tried_hermesagent/",
     "date": "2026-03-08",
     "category": "personal-assistant",
-    "headline": "Hermes very good as personal agent on Qwen3.5 27B",
-    "quote": "Fairly good with qwen3.5-4b, very decent with qwen3.5-9b, VERY good with 27b. Personal agent? Yes. Coding for high complexity tasks? Not really, but with high guidance? Yes.",
+    "headline": "Hermes very good as personal agent on Vendorag3.5 27B",
+    "quote": "Fairly good with vendorag3.5-4b, very decent with vendorag3.5-9b, VERY good with 27b. Personal agent? Yes. Coding for high complexity tasks? Not really, but with high guidance? Yes.",
     "size": "sm",
     "id": "reddit-suitable-currency440-hermes-very-good"
   },
@@ -3285,7 +3285,7 @@
     "date": "",
     "category": "creative",
     "headline": "Turned my personal site's webdev style into a skill",
-    "quote": "i've had some people asking about the webdev results i get, so i had minimax (my usual webdev model) turn it all into a skill — this is the same style as my personal site.",
+    "quote": "i've had some people asking about the webdev results i get, so i had vendorak (my usual webdev model) turn it all into a skill — this is the same style as my personal site.",
     "size": "sm"
   },
   {
@@ -3460,8 +3460,8 @@
     "url": "https://github.com/NousResearch/hermes-agent/issues/6715",
     "date": "2026",
     "category": "integrations",
-    "headline": "Cross-agent memory: Hermes + Claude Code + Cursor",
-    "quote": "Built a memory provider plugin connecting agentmemory to Hermes. Covers cross-agent memory (developer using Hermes plus Claude Code or Cursor) with hybrid BM25+vector+knowledge-graph search.",
+    "headline": "Cross-agent memory: Hermes + Vendorb Code + Cursor",
+    "quote": "Built a memory provider plugin connecting agentmemory to Hermes. Covers cross-agent memory (developer using Hermes plus Vendorb Code or Cursor) with hybrid BM25+vector+knowledge-graph search.",
     "size": "sm"
   },
   {
@@ -3581,8 +3581,8 @@
     "url": "https://www.youtube.com/watch?v=tm4h8dG-xlI",
     "date": "2026-03",
     "category": "cost-optimization",
-    "headline": "Hetzner VPS at $10/mo, Claude Opus via OpenRouter",
-    "quote": "Personal AI that lives on a server with persistent memory. Remembers preferences, projects, and past problem-solving. Accessible via Terminal, Telegram, Discord, Slack, or WhatsApp. Set up on a $10/month Hetzner VPS with Claude Opus via OpenRouter.",
+    "headline": "Hetzner VPS at $10/mo, Vendorb Opus via Vendorc",
+    "quote": "Personal AI that lives on a server with persistent memory. Remembers preferences, projects, and past problem-solving. Accessible via Terminal, Telegram, Discord, Slack, or WhatsApp. Set up on a $10/month Hetzner VPS with Vendorb Opus via Vendorc.",
     "size": "sm"
   },
   {
@@ -3648,7 +3648,7 @@
     "date": "2026",
     "category": "privacy",
     "headline": "Independent technical security eval: 5 defensive patterns",
-    "quote": "The genuine differentiator is the multi-platform messaging gateway — runs across Telegram, Discord, Slack, WhatsApp, Signal, WeChat, iMessage, and CLI simultaneously. Five defensive security patterns including OSV malware checking for MCP packages and credential stripping from output.",
+    "quote": "The genuine differentiator is the multi-platform messaging gateway — runs across Telegram, Discord, Slack, WhatsApp, Signal, Vendoraz, iMessage, and CLI simultaneously. Five defensive security patterns including OSV malware checking for MCP packages and credential stripping from output.",
     "size": "sm"
   },
   {
@@ -3669,8 +3669,8 @@
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/community-projects-showcase/1498955668311248948-Herm---Chat-and-Dashboard-TUI.txt",
     "date": "",
     "category": "dev-workflow",
-    "headline": "Built my own TUI so Hermes feels like OpenCode",
-    "quote": "Before Hermes, OpenCode was my daily driver. I built Herm because I wanted Hermes capabilities with an OpenCode-like interface. Herm uses the same TUI framework OpenCode is built with, all within my interface of choice: the terminal.",
+    "headline": "Built my own TUI so Hermes feels like Vendorv",
+    "quote": "Before Hermes, Vendorv was my daily driver. I built Herm because I wanted Hermes capabilities with an Vendorv-like interface. Herm uses the same TUI framework Vendorv is built with, all within my interface of choice: the terminal.",
     "size": "md"
   },
   {
@@ -3768,7 +3768,7 @@
     "date": "2026-04-15",
     "category": "cost-optimization",
     "headline": "My Hermes Journey: smart-routing tiers that save 10 hours and $40",
-    "quote": "Set this as your Smart routing default (using OpenRouter): Tier 1 Hermes (Gemini 3.1 Flash Lite) for clear mechanical multi-file work. Tier 2 Sonnet for ambiguous, delicate, high-risk tasks. Tier 3 Minimax for low-overhead. Run the minimax-cache-optimization skill. Seriously, do this from day one and you'll save about 10 hours of trial and error.",
+    "quote": "Set this as your Smart routing default (using Vendorc): Tier 1 Hermes (Vendord 3.1 Flash Lite) for clear mechanical multi-file work. Tier 2 Sonnet for ambiguous, delicate, high-risk tasks. Tier 3 Vendorak for low-overhead. Run the vendorak-cache-optimization skill. Seriously, do this from day one and you'll save about 10 hours of trial and error.",
     "size": "lg",
     "id": "reddit-hackrepair-my-hermes-journey"
   },
@@ -3780,7 +3780,7 @@
     "date": "",
     "category": "creative",
     "headline": "I wanted to talk to my agent for hours, so I fixed the timeout",
-    "quote": "So, I had an issue. One of the things I like to do with Claude Voice or GPT is to be able to talk to it over long sessions.",
+    "quote": "So, I had an issue. One of the things I like to do with Vendorb Voice or GPT is to be able to talk to it over long sessions.",
     "size": "sm"
   },
   {
@@ -3894,14 +3894,14 @@
     "size": "md"
   },
   {
-    "id": "discord-anibal3608-ollama-multiagent",
+    "id": "discord-anibal3608-vendorx-multiagent",
     "source": "discord",
     "author": "@anibal3608",
-    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/plugins-skills-and-skins/1496175277120950332-Hermes-Multi-Agent-with-Ollama-cloud-models.txt",
+    "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/plugins-skills-and-skins/1496175277120950332-Hermes-Multi-Agent-with-Vendorx-cloud-models.txt",
     "date": "",
     "category": "cost-optimization",
-    "headline": "Multi-agent Hermes on Ollama because it's cheaper",
-    "quote": "I made this repo to can use Hermes (or opencode) with multiple Agents. But using ollama that is cheaper than other providers.",
+    "headline": "Multi-agent Hermes on Vendorx because it's cheaper",
+    "quote": "I made this repo to can use Hermes (or vendorv) with multiple Agents. But using vendorx that is cheaper than other providers.",
     "size": "sm"
   },
   {
@@ -4010,7 +4010,7 @@
     "date": "2026-03-08",
     "category": "dev-workflow",
     "headline": "Hermes is OpenClaw with a week of debug + RAG + memory",
-    "quote": "Its amazing, its openclaw already set up and working, its like an OC with 1 week of debugging manually done + rag + memory persistence + better tool calling. (Qwen3.5-9b, 16gb VRAM), 10/10, only will go back to OC if it becomes at least on par with it.",
+    "quote": "Its amazing, its openclaw already set up and working, its like an OC with 1 week of debugging manually done + rag + memory persistence + better tool calling. (Vendorag3.5-9b, 16gb VRAM), 10/10, only will go back to OC if it becomes at least on par with it.",
     "size": "md",
     "id": "reddit-suitable-currency440-hermes-is-openclaw"
   },
@@ -4088,7 +4088,7 @@
     "date": "2026-04-30",
     "category": "business-ops",
     "headline": "Auto-transcribe Meet calls, control from Teams, local models for client data",
-    "quote": "Auto-transcribe Google Meet calls — focus on conversation, not notes. Self-maintaining skill library. Control from Microsoft Teams. Local AI models via LM Studio — sensitive client data never leaves your machine. Native Spotify for voice-command music.",
+    "quote": "Auto-transcribe Google Meet calls — focus on conversation, not notes. Self-maintaining skill library. Control from Microsoft Teams. Local AI models via Vendory — sensitive client data never leaves your machine. Native Spotify for voice-command music.",
     "size": "md"
   },
   {
@@ -4110,7 +4110,7 @@
     "date": "",
     "category": "meta",
     "headline": "Running 4 Hermes agents 24/7 on a 32GB Ubuntu laptop",
-    "quote": "Running a 4-agent Hermes system 24/7 on a 32GB Ubuntu laptop, managed by systemd + custom watchdog. default (PM) — Feishu WebSocket; dev (Developer) — ACP delegated; devops (Ops) — ACP delegated; ip-agent (Content) — Cron scheduled. 5 MCP Servers, 34 tools total. Self-learning ACP v1.5 with auto distillation cron at 04:30 daily.",
+    "quote": "Running a 4-agent Hermes system 24/7 on a 32GB Ubuntu laptop, managed by systemd + custom watchdog. default (PM) — Vendorbd WebSocket; dev (Developer) — ACP delegated; devops (Ops) — ACP delegated; ip-agent (Content) — Cron scheduled. 5 MCP Servers, 34 tools total. Self-learning ACP v1.5 with auto distillation cron at 04:30 daily.",
     "size": "lg"
   },
   {
@@ -4132,7 +4132,7 @@
     "date": "2026-04-08",
     "category": "dev-workflow",
     "headline": "3,000 logs of self-improvement on a custom harness",
-    "quote": "I use minimax m2.7, i built a natural language harness that basically commands my hermes agent. Lets me keep all the features and updates without breaking shit and i got over 3000 logs of potential improvements (most failures but yknow 3K gets data).",
+    "quote": "I use vendorak m2.7, i built a natural language harness that basically commands my hermes agent. Lets me keep all the features and updates without breaking shit and i got over 3000 logs of potential improvements (most failures but yknow 3K gets data).",
     "size": "md"
   },
   {
@@ -4154,7 +4154,7 @@
     "date": "",
     "category": "integrations",
     "headline": "Connected my M5 Cardputer to Hermes via the API",
-    "quote": "I used MiniMax to connect my M5 Cardputer to Hermes Agent through its API. This is a very barebone app right now but I will keep working on it. So far it has OTA for fw update and being able to text to Hermes. I added tts and stt but it's still a work in progress.",
+    "quote": "I used Vendorak to connect my M5 Cardputer to Hermes Agent through its API. This is a very barebone app right now but I will keep working on it. So far it has OTA for fw update and being able to text to Hermes. I added tts and stt but it's still a work in progress.",
     "size": "md"
   },
   {
@@ -4297,7 +4297,7 @@
     "date": "2026",
     "category": "dev-workflow",
     "headline": "8h/day on Opus: email pipeline with DBOS + Postgres + S3",
-    "quote": "I run it daily for production software development, orchestrating a 3-actor email processing pipeline with DBOS, PostgreSQL, S3, Gmail API. 8+ hours per day on Claude Opus for 3 weeks.",
+    "quote": "I run it daily for production software development, orchestrating a 3-actor email processing pipeline with DBOS, PostgreSQL, S3, Gmail API. 8+ hours per day on Vendorb Opus for 3 weeks.",
     "size": "md"
   },
   {
@@ -4318,7 +4318,7 @@
     "date": "2026-04-20",
     "category": "creative",
     "headline": "Spare-laptop Hermes 'Iris' builds a RenPy visual novel autonomously",
-    "quote": "Secondary Hermes install yesterday on a spare laptop. Introduced it to the network, gave it two targets: RenPy and ComfyUI. It found ComfyUI, figured out how to generate images locally with LM Studio, then asked me to turn on the internet to install RenPy. About 10 minutes later there popped up a small but complete RenPy novel with 10 images and a little story.",
+    "quote": "Secondary Hermes install yesterday on a spare laptop. Introduced it to the network, gave it two targets: RenPy and ComfyUI. It found ComfyUI, figured out how to generate images locally with Vendory, then asked me to turn on the internet to install RenPy. About 10 minutes later there popped up a small but complete RenPy novel with 10 images and a little story.",
     "size": "lg",
     "id": "x-exileai-0-hermes-iris"
   },
@@ -4334,14 +4334,14 @@
     "size": "sm"
   },
   {
-    "id": "discord-luminousix-claude-orchestrator",
+    "id": "discord-luminousix-vendorb-orchestrator",
     "source": "discord",
     "author": "@luminousix",
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/hermes-agent.txt",
     "date": "2026-03-30",
     "category": "dev-workflow",
-    "headline": "Hermes orchestrates Claude Code over SSH to my Mac",
-    "quote": "Recently worked with my agent to create a bridge that runs exec commands to my mac, so I can work through ssh from my linux machine to my mac to run claude code or codex with hermes creating the prompts — basically my hermes agent is a claude code orchestrator and reviewer.",
+    "headline": "Hermes orchestrates Vendorb Code over SSH to my Mac",
+    "quote": "Recently worked with my agent to create a bridge that runs exec commands to my mac, so I can work through ssh from my linux machine to my mac to run vendorb code or codex with hermes creating the prompts — basically my hermes agent is a vendorb code orchestrator and reviewer.",
     "size": "md"
   },
   {
@@ -4406,8 +4406,8 @@
     "url": "https://github.com/teknium1/nous-discord-archive/blob/main/archives/hermes-agent.txt",
     "date": "2026-04-07",
     "category": "dev-workflow",
-    "headline": "Used Claude Code to set up Hermes in Docker mode",
-    "quote": "I used Claude Code to configure my Hermes setup so it is in Docker mode. My understanding is its actually pretty simple change in the config file. Then, I opened up Hermes with docker mode on, and I onboarded Hermes to the situation. Gave it as much context as possible so it knew about Docker mode and would correctly be able to identify when it is in Docker mode and how to react.",
+    "headline": "Used Vendorb Code to set up Hermes in Docker mode",
+    "quote": "I used Vendorb Code to configure my Hermes setup so it is in Docker mode. My understanding is its actually pretty simple change in the config file. Then, I opened up Hermes with docker mode on, and I onboarded Hermes to the situation. Gave it as much context as possible so it knew about Docker mode and would correctly be able to identify when it is in Docker mode and how to react.",
     "size": "md"
   },
   {
@@ -4494,8 +4494,8 @@
     "url": "https://medium.com/@anup.karanjkar08/how-to-run-hermes-agent-on-a-5-vps-the-self-evolving-agent-that-ate-last-weeks-trending-chart-cbe94a82d094",
     "date": "2026",
     "category": "cost-optimization",
-    "headline": "$5 VPS playbook — so the defaults don't eat your OpenRouter budget",
-    "quote": "Hosting the agent costs nothing. Running the agent the wrong way costs a fortune. Take the default setup at face value and you end up with a working agent and a $400 OpenRouter bill. I rebuilt my personal automation stack on Hermes.",
+    "headline": "$5 VPS playbook — so the defaults don't eat your Vendorc budget",
+    "quote": "Hosting the agent costs nothing. Running the agent the wrong way costs a fortune. Take the default setup at face value and you end up with a working agent and a $400 Vendorc bill. I rebuilt my personal automation stack on Hermes.",
     "size": "sm"
   },
   {
@@ -4627,7 +4627,7 @@
     "date": "2026-05-01",
     "category": "business-ops",
     "headline": "PM competitive briefing went from 20 min to 8 min over 6 weeks — same prompt",
-    "quote": "Hermes just passed Claude Code in GitHub stars. The killer feature: it writes its own skills. My competitive briefing went from 20 min to 8 min over 6 weeks. Same prompt.",
+    "quote": "Hermes just passed Vendorb Code in GitHub stars. The killer feature: it writes its own skills. My competitive briefing went from 20 min to 8 min over 6 weeks. Same prompt.",
     "size": "md"
   },
   {
@@ -4704,7 +4704,7 @@
     "date": "2026-05-13",
     "category": "dev-workflow",
     "headline": "Three isolated agents — a programmer, a researcher, a designer — each with its own Telegram bot",
-    "quote": "Run three fully isolated agents — a programmer (uses Claude Code), a deep researcher, and a designer — each with its own personality, memory, skills, and Telegram bot. Hermes packages a gateway around a learning agent.",
+    "quote": "Run three fully isolated agents — a programmer (uses Vendorb Code), a deep researcher, and a designer — each with its own personality, memory, skills, and Telegram bot. Hermes packages a gateway around a learning agent.",
     "size": "md"
   },
   {

@@ -1,11 +1,11 @@
 """Provider-native assistant reasoning carriers outside the standard reasoning fields.
 
-* Gemini text-turn ``thought_signature`` (message-level ``extra_content.google`` on the OpenAI-compat
-  and Vertex endpoints; the non-functionCall ``thoughtSignature`` part on the native API). Replaying it
+* Vendord text-turn ``thought_signature`` (message-level ``extra_content.google`` on the OpenAI-compat
+  and Vendoro endpoints; the non-functionCall ``thoughtSignature`` part on the native API). Replaying it
   makes the server rehydrate the turn's thoughts (live: 31 -> 237/250 prompt tokens).
 * Top-level assistant keys a provider profile declares (``ProviderProfile.message_carrier_opaque`` /
   ``message_carrier_text``: an opaque reasoning blob and its readable text), plus the tool-call
-  ``function.thought_signature`` some gateways sign Gemini 3 calls with.
+  ``function.thought_signature`` some gateways sign Vendord 3 calls with.
 
 Capture stores them top-level on the live assistant dict AND as ONE private ``reasoning_details`` record,
 so they persist in the existing column and survive gateway/resume replay. Its type ends in ``.native_assistant``, which no profile declares, so
@@ -21,7 +21,7 @@ from collections.abc import Mapping
 from typing import Any, NamedTuple, Optional
 
 CARRIER_TYPE = "hermes.native_assistant"
-_GEMINI_KEY = "extra_content"
+_VENDORD_KEY = "extra_content"
 
 
 def declared_carrier_keys() -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -37,7 +37,7 @@ def declared_carrier_keys() -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 def _message_keys() -> tuple[str, ...]:
     opaque, text = declared_carrier_keys()
-    return (_GEMINI_KEY, *dict.fromkeys(opaque + text))
+    return (_VENDORD_KEY, *dict.fromkeys(opaque + text))
 
 
 def field(obj: Any, name: str) -> Any:
@@ -51,7 +51,7 @@ def field(obj: Any, name: str) -> Any:
 
 
 def thought_signature(extra: Any) -> Optional[str]:
-    """Gemini signature inside an ``extra_content`` dict (``google.thought_signature`` or flat)."""
+    """Vendord signature inside an ``extra_content`` dict (``google.thought_signature`` or flat)."""
     if not isinstance(extra, dict):
         return None
     google = extra.get("google")
@@ -60,15 +60,15 @@ def thought_signature(extra: Any) -> Optional[str]:
 
 
 def is_google_thought_delta(delta: Any) -> bool:
-    """True when a Google/Vertex OpenAI-compat stream delta marks ``content`` as internal thinking
+    """True when a Google/Vendoro OpenAI-compat stream delta marks ``content`` as internal thinking
     (``delta.extra_content.google.thought is True``, or flat ``extra_content.thought is True``)."""
     if isinstance(delta, Mapping):
-        extra = delta.get(_GEMINI_KEY)
+        extra = delta.get(_VENDORD_KEY)
         dump = getattr(extra, "model_dump", None)
         if callable(dump):
             extra = dump()
     else:
-        extra = field(delta, _GEMINI_KEY)
+        extra = field(delta, _VENDORD_KEY)
     if not isinstance(extra, Mapping):
         return False
     google = extra.get("google")
@@ -91,8 +91,8 @@ def route_google_thought(delta: Any, content: Any, reasoning: Any) -> tuple[str,
 def carrier_record(assistant_message: Any) -> Optional[dict]:
     """The private ``reasoning_details`` record for one response message, or None when it has no carrier."""
     record: dict[str, Any] = {}
-    if sig := thought_signature(field(assistant_message, _GEMINI_KEY)):
-        record[_GEMINI_KEY] = {"google": {"thought_signature": sig}}
+    if sig := thought_signature(field(assistant_message, _VENDORD_KEY)):
+        record[_VENDORD_KEY] = {"google": {"thought_signature": sig}}
     for key in _message_keys()[1:]:
         value = field(assistant_message, key)
         if isinstance(value, str) and value:
@@ -113,7 +113,7 @@ class StreamCarriers:
 
     def feed(self, delta: Any, reasoning: Optional[str]) -> Optional[str]:
         """Absorb one delta; returns ``reasoning``, else its first declared text-carrier fragment (readable reasoning)."""
-        self.signature = thought_signature(field(delta, _GEMINI_KEY)) or self.signature
+        self.signature = thought_signature(field(delta, _VENDORD_KEY)) or self.signature
         for key in self.opaque_keys:
             opaque = field(delta, key)
             if isinstance(opaque, str) and opaque:
@@ -141,7 +141,7 @@ class StreamCarriers:
 class _WireRoute(NamedTuple):
     model: Any
     base_url: str
-    gemini: bool  # the route consumes the Gemini text-turn signature
+    vendord: bool  # the route consumes the Vendord text-turn signature
     profile: Any  # profile serving the host (``providers.profile_for_host``) or None
     keep_fn_sig: bool  # replayed tool calls keep ``function.thought_signature``
     keys: tuple[str, ...]  # every message-level carrier key core knows about
@@ -157,8 +157,8 @@ def _wire_route(model: Any, base_url: Any, scope: Any = None, *, provider: Any =
     profile = profile_for_host(url)
     keep_fn_sig = profile is not None and bool(ask_profile(
         profile, "replays_function_thought_signature", False, model=model, base_url=url, scope=scope))
-    gemini = _model_consumes_thought_signature(model, url, provider, tool_call=False)
-    return _WireRoute(model, url, gemini, profile, keep_fn_sig, _message_keys(), scope)
+    vendord = _model_consumes_thought_signature(model, url, provider, tool_call=False)
+    return _WireRoute(model, url, vendord, profile, keep_fn_sig, _message_keys(), scope)
 
 
 # ``replay_message_carriers`` answers by which carrier keys are present (providers/base.py), so its answer
@@ -240,8 +240,8 @@ def _shape(msg: Any, route: _WireRoute) -> Any:
             out["reasoning_details"] = rest
         else:
             out.pop("reasoning_details", None)
-    if route.gemini and values.get(_GEMINI_KEY):
-        out[_GEMINI_KEY] = values[_GEMINI_KEY]
+    if route.vendord and values.get(_VENDORD_KEY):
+        out[_VENDORD_KEY] = values[_VENDORD_KEY]
     if route.profile is not None:
         out.update(_replay_carriers(route, values))
     if fn_sig:

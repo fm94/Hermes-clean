@@ -50,12 +50,12 @@ def test_genuine_provider_timeout_with_no_fallback_configured(monkeypatch):
 
 def test_genuine_provider_timeout_with_fallback_configured(monkeypatch):
     monkeypatch.setattr(scheduler, "load_config", lambda: {
-        "fallback_providers": [{"provider": "openrouter", "model": "anthropic/claude-sonnet-5"}]
+        "fallback_providers": [{"provider": "vendorc", "model": "vendora/vendorb-sonnet-5"}]
     })
     monkeypatch.setattr(
         scheduler,
         "get_fallback_chain",
-        lambda cfg: [{"provider": "openrouter", "model": "anthropic/claude-sonnet-5"}],
+        lambda cfg: [{"provider": "vendorc", "model": "vendora/vendorb-sonnet-5"}],
     )
     job = {"name": "CI Autofix Poller", "id": "f7fe78574bda"}
     error = "Request timed out."

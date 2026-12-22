@@ -5,7 +5,7 @@ Covers:
 1. Stale-timeout deadline scaling in
    ``run_agent.py:AIAgent._compute_non_stream_stale_timeout``:
    - an active run budget CAPS an implicit stale timeout (default 90s and
-     reasoning floors like deepseek's 600s) at ``max(60, remaining * 0.5)``;
+     reasoning floors like vendorad's 600s) at ``max(60, remaining * 0.5)``;
    - the cap never RAISES the timeout above what it would otherwise be;
    - explicit user configuration (provider ``stale_timeout_seconds`` or the
      ``HERMES_API_CALL_STALE_TIMEOUT`` env var) always wins untouched;
@@ -101,7 +101,7 @@ def test_no_budget_stale_timeout_unchanged(monkeypatch, tmp_path):
     assert agent._compute_non_stream_stale_timeout({"input": "hi"}) == base
 
 def test_active_budget_caps_implicit_reasoning_floor(monkeypatch, tmp_path):
-    """deepseek-v4-pro's 600s implicit floor yields to a tighter deadline cap.
+    """vendorad-v4-pro's 600s implicit floor yields to a tighter deadline cap.
 
     900s budget, 800s elapsed -> remaining 100s -> cap = max(60, 50) = 60s.
     """
@@ -109,7 +109,7 @@ def test_active_budget_caps_implicit_reasoning_floor(monkeypatch, tmp_path):
     monkeypatch.setattr(run_agent, "get_provider_stale_timeout", lambda *a, **k: None)
     agent = _make_agent(
         tmp_path, monkeypatch,
-        model="deepseek/deepseek-v4-pro",
+        model="vendorad/vendorad-v4-pro",
         run_budget_seconds=900,
     )
     agent._run_budget_started_at = time.time() - 800
@@ -121,7 +121,7 @@ def test_active_budget_cap_half_remaining(monkeypatch, tmp_path):
     monkeypatch.setattr(run_agent, "get_provider_stale_timeout", lambda *a, **k: None)
     agent = _make_agent(
         tmp_path, monkeypatch,
-        model="deepseek/deepseek-v4-pro",
+        model="vendorad/vendorad-v4-pro",
         run_budget_seconds=900,
     )
     agent._run_budget_started_at = time.time() - 100  # remaining ~800 -> cap ~400
@@ -163,7 +163,7 @@ def test_budget_without_started_clock_is_inert(monkeypatch, tmp_path):
     monkeypatch.setattr(run_agent, "get_provider_stale_timeout", lambda *a, **k: None)
     agent = _make_agent(
         tmp_path, monkeypatch,
-        model="deepseek/deepseek-v4-pro",
+        model="vendorad/vendorad-v4-pro",
         run_budget_seconds=900,
     )
     agent._run_budget_started_at = None
@@ -189,7 +189,7 @@ def test_cloud_stream_budget_preserves_explicit_deadlines(
         tmp_path,
         monkeypatch,
         config_body,
-        model="deepseek/deepseek-v4-pro",
+        model="vendorad/vendorad-v4-pro",
         run_budget_seconds=900,
     )
     if env_value is not None:
@@ -361,15 +361,15 @@ def test_wrapup_lands_in_the_persisted_row_via_pre_flush_hook(monkeypatch, tmp_p
 
 # ── turn clock stamping ────────────────────────────────────────────────────
 
-def test_gemini_long_decode_scales_implicit_stale_timeout_by_hops(monkeypatch, tmp_path):
+def test_vendord_long_decode_scales_implicit_stale_timeout_by_hops(monkeypatch, tmp_path):
     """One non-streaming stale timer spans every unary long-decode hop: an xhigh budget (262,144 tokens,
-    8 hops of 32,768) gets 8x the 600s gemini-4 floor, not 600s for the whole answer. Explicit config
+    8 hops of 32,768) gets 8x the 600s vendord-4 floor, not 600s for the whole answer. Explicit config
     still wins untouched, and a request without a long-decode budget is unchanged."""
     import run_agent
     monkeypatch.setattr(run_agent, "get_provider_stale_timeout", lambda *a, **k: None)
-    agent = _make_agent(tmp_path, monkeypatch, model="gemini-4-argon", provider="gemini", api_key="AQ.dummy",
+    agent = _make_agent(tmp_path, monkeypatch, model="vendord-4-argon", provider="vendord", api_key="AQ.dummy",
                         base_url="https://generativelanguage.googleapis.com/v1beta")
-    payload = {"messages": [{"role": "user", "content": "hi"}], "model": "gemini-4-argon"}
+    payload = {"messages": [{"role": "user", "content": "hi"}], "model": "vendord-4-argon"}
     assert agent._compute_non_stream_stale_timeout(payload) == 600.0
     long_decode = {**payload, "extra_body": {"max_output_tokens": 262_144}}
     assert agent._compute_non_stream_stale_timeout(long_decode) == 600.0 * 8

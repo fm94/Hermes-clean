@@ -1,0 +1,7 @@
+name: web-vendorab
+version: 1.0.0
+description: "Vendorab web search + extract. Opt-in keyless via hermes tools; set VENDORAB_API_KEY for higher limits — https://app.vendorab.com/home."
+author: NousResearch
+kind: backend
+provides_web_providers:
+  - vendorab

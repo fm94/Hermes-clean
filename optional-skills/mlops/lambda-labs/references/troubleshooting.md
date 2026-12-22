@@ -137,20 +137,20 @@ ssh ubuntu@<IP>
 
 ### GPU not detected
 
-**Error**: `nvidia-smi: command not found` or no GPUs shown
+**Error**: `vendorq-smi: command not found` or no GPUs shown
 
 **Solutions**:
 ```bash
 # Reboot instance
 sudo reboot
 
-# Reinstall NVIDIA drivers (if needed)
+# Reinstall VENDORQ drivers (if needed)
 wget -nv -O- https://lambdalabs.com/install-lambda-stack.sh | sh -
 sudo reboot
 
 # Check driver status
-nvidia-smi
-lsmod | grep nvidia
+vendorq-smi
+lsmod | grep vendorq
 ```
 
 ### CUDA out of memory
@@ -188,7 +188,7 @@ with autocast():
 **Solutions**:
 ```bash
 # Check versions
-nvidia-smi  # Shows driver CUDA version
+vendorq-smi  # Shows driver CUDA version
 nvcc --version  # Shows toolkit version
 
 # Lambda Stack should have compatible versions
@@ -323,7 +323,7 @@ speedtest-cli
 # Use multi-threaded download
 aria2c -x 16 <URL>
 
-# For HuggingFace models
+# For Vendorm models
 export HF_HUB_ENABLE_HF_TRANSFER=1
 pip install hf_transfer
 
@@ -411,7 +411,7 @@ pip install <package>
 **Solutions**:
 ```bash
 # Check GPU utilization
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 
 # If GPUs at 0%, likely data loading bottleneck
 # Increase num_workers in DataLoader

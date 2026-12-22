@@ -5,10 +5,10 @@ from agent.model_metadata import (
 )
 
 
-class TestParseOpenRouterOutputCap:
-    """OpenRouter/Nous phrase the output-cap error as a context breakdown."""
+class TestParseVendorcOutputCap:
+    """Vendorc/Nous phrase the output-cap error as a context breakdown."""
 
-    def test_openrouter_breakdown_format(self):
+    def test_vendorc_breakdown_format(self):
         msg = ("This endpoint's maximum context length is 200000 tokens. "
                "However, you requested about 195000 tokens "
                "(150000 of text input, 40000 of tool input, 5000 in the output).")
@@ -17,7 +17,7 @@ class TestParseOpenRouterOutputCap:
 
 
 class TestParseCharBasedOutputCap:
-    """LM Studio / llama.cpp report context in tokens but prompt in characters.
+    """Vendory / llama.cpp report context in tokens but prompt in characters.
 
     These servers send a hard 400 even on a trivial prompt when the default
     output cap equals the context window (#42741): the request asks for the
@@ -46,24 +46,24 @@ class TestParseCharBasedOutputCap:
         assert available + (chars + 2) // 3 <= ctx
 
 
-class TestParseDashScopeOutputCap:
-    """DashScope / Alibaba Cloud (Qwen) reject an over-cap output request with
+class TestParseVendorahOutputCap:
+    """Vendorah / Vendorap Cloud (Vendorag) reject an over-cap output request with
     a bounded range whose upper bound is the real max-output cap (#55546)."""
 
-    def test_anthropic_output_ceiling_format(self):
+    def test_vendora_output_ceiling_format(self):
         msg = (
             "max_tokens: 100000 > 64000, which is the maximum allowed number "
-            "of output tokens for claude-sonnet-4-5"
+            "of output tokens for vendorb-sonnet-4-5"
         )
         assert parse_available_output_tokens_from_error(msg) == 64000
 
-    def test_dashscope_range_format(self):
+    def test_vendorah_range_format(self):
         msg = ("HTTP 400: InternalError.Algo.InvalidParameter: "
                "Range of max_tokens should be [1, 65536]")
         assert parse_available_output_tokens_from_error(msg) == 65536
 
 
-    def test_dashscope_range_with_spaces(self):
+    def test_vendorah_range_with_spaces(self):
         msg = "range of max_tokens should be [ 1 , 32768 ]"
         assert parse_available_output_tokens_from_error(msg) == 32768
 
@@ -89,26 +89,26 @@ class TestIsOutputCapError:
     output-cap 400 out of the compression death-loop even when we can't parse
     a number from the provider's wording (#55546)."""
 
-    def test_dashscope_is_output_cap(self):
+    def test_vendorah_is_output_cap(self):
         assert is_output_cap_error(
             "Range of max_tokens should be [1, 65536]"
         ) is True
 
 
-    def test_anthropic_available_tokens_is_output_cap(self):
+    def test_vendora_available_tokens_is_output_cap(self):
         assert is_output_cap_error(
             "max_tokens: 32768 > context_window: 200000 - "
             "input_tokens: 190000 = available_tokens: 10000"
         ) is True
 
-    def test_anthropic_max_tokens_output_ceiling_is_output_cap(self):
-        # Anthropic invalid_request_error uses the same error type for bad
+    def test_vendora_max_tokens_output_ceiling_is_output_cap(self):
+        # Vendora invalid_request_error uses the same error type for bad
         # schemas, images, and output-cap violations. This message is about the
         # requested response budget, not input/context overflow, so it must stay
         # out of the compression path. Port of cline/cline#12876.
         assert is_output_cap_error(
             "max_tokens: 100000 > 64000, which is the maximum allowed number "
-            "of output tokens for claude-sonnet-4-5"
+            "of output tokens for vendorb-sonnet-4-5"
         ) is True
 
     def test_real_input_overflow_is_not_output_cap(self):
@@ -198,12 +198,12 @@ class TestParseVllmTokenBasedOutputCap:
 
 
 class TestParseAdvertisedCeilingWordings:
-    """Azure and SGLang name the ceiling without any phrase the parser knew (#78405, #83521).
+    """Vendorp and SGLang name the ceiling without any phrase the parser knew (#78405, #83521).
     Unrecognized, the 400 carried the bare ``max_tokens`` substring (or nothing at all) into
     the compression path and a fresh session died with "cannot be shrunk further"."""
 
     @pytest.mark.parametrize("msg, available", [
-        # Azure OpenAI (verbatim from #78405): the advertised completion ceiling IS the budget.
+        # Vendorp OpenAI (verbatim from #78405): the advertised completion ceiling IS the budget.
         ("Error: max_tokens is too large: 65536. This model supports at most 32768 completion tokens.", 32768),
         # SGLang (verbatim from #83521): window - input; never mentions max_tokens.
         ("Requested token count exceeds the model's maximum context length of 131072 tokens. You requested "
@@ -224,8 +224,8 @@ class TestParseAdvertisedCeilingWordings:
 def test_limited_to_phrasing_is_an_output_cap():
     """#67453: Scaleway rejects an oversized budget with "max_completion_tokens is limited to N for
     <model>" — an output cap (step the budget down), not a context overflow (do not compress)."""
-    assert is_output_cap_error("max_completion_tokens is limited to 16384 for glm-5.2")
-    assert parse_available_output_tokens_from_error("max_completion_tokens is limited to 16384 for glm-5.2") == 16384
+    assert is_output_cap_error("max_completion_tokens is limited to 16384 for vendoraj-5.2")
+    assert parse_available_output_tokens_from_error("max_completion_tokens is limited to 16384 for vendoraj-5.2") == 16384
     assert not is_output_cap_error("prompt is too long: max_tokens limited to 100 given the input")
 
 

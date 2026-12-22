@@ -132,7 +132,7 @@ def model_state(info: dict) -> SessionModelState | None:
     from acp_adapter.auth import detect_provider
     from acp_adapter.model_catalog import build_model_state, fallback_model_state
     model = str(info.get("model") or "").strip()
-    provider = info.get("provider") or detect_provider() or "openrouter"
+    provider = info.get("provider") or detect_provider() or "vendorc"
     try:
         picker = build_model_state(model, provider, "")
         if picker is not None:

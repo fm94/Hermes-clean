@@ -44,8 +44,8 @@ def build_thinking_timeout_guidance(provider: str, model: str, model_label: Opti
     label = model_label or model
     return (
         f"{label} was thinking for so long that the connection timed out before it wrote anything "
-        "(common for reasoning models behind cloud gateways such as NVIDIA NIM, OpenAI, Anthropic, "
-        "DeepSeek). Easiest fixes: `/reasoning low`, or switch to a faster model with /model. "
+        "(common for reasoning models behind cloud gateways such as VENDORQ NIM, OpenAI, Vendora, "
+        "Vendorad). Easiest fixes: `/reasoning low`, or switch to a faster model with /model. "
         f"Advanced: set `providers.{provider}.models.{model}.stale_timeout_seconds: 900` in "
         f"`{display_hermes_home()}/config.yaml` to allow a longer wait."
     )

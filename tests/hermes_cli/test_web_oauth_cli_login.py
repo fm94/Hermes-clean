@@ -22,7 +22,7 @@ from providers import register_provider
 from providers.base import ProviderProfile
 from tests.waiting import wait_until
 
-# A stand-in for an agent CLI's `auth login`, shaped like Claude Code's: it hands $BROWSER a loopback URL,
+# A stand-in for an agent CLI's `auth login`, shaped like Vendorb Code's: it hands $BROWSER a loopback URL,
 # prints a manual one, then reads codes from a prompt with no newline. "bad" is refused and it keeps waiting;
 # "good#code" signs the directory in and exits 0; "fail" exits 3 after a line of its own.
 _CLI = r'''

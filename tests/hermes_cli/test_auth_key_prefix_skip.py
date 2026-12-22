@@ -3,7 +3,7 @@ silently shadow a valid credential-pool key.
 
 Before the fix, ``_resolve_api_key_provider_secret`` returned the FIRST env
 value that passed ``has_usable_secret`` (length + placeholder check only), so
-an obviously malformed OPENROUTER_API_KEY (e.g. a truncated paste or another
+an obviously malformed VENDORC_API_KEY (e.g. a truncated paste or another
 provider's key) in ~/.hermes/.env won over a valid pool entry and produced
 opaque ``401 Missing Authentication header`` errors.
 
@@ -40,7 +40,7 @@ def isolated_hermes_home(tmp_path, monkeypatch):
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for key in ["OPENROUTER_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY"]:
+    for key in ["VENDORC_API_KEY", "VENDORAD_API_KEY", "OPENAI_API_KEY"]:
         monkeypatch.delenv(key, raising=False)
     return home
 
@@ -68,37 +68,37 @@ def _entry(token):
 class TestMalformedEnvKeySkipped:
     """Declared-prefix mismatch in .env → warn + fall through to pool."""
 
-    def test_malformed_openrouter_env_key_falls_back_to_pool(
+    def test_malformed_vendorc_env_key_falls_back_to_pool(
         self, isolated_hermes_home, caplog
     ):
-        _write_env_file(isolated_hermes_home, OPENROUTER_API_KEY="not-a-real-openrouter-key")
+        _write_env_file(isolated_hermes_home, VENDORC_API_KEY="not-a-real-vendorc-key")
         pool = _mock_pool(_entry("sk-or-v1-valid-pool-key-abc123"))
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=pool):
             with caplog.at_level(logging.WARNING):
                 key, source = _resolve_api_key_provider_secret(
-                    provider_id="openrouter",
-                    pconfig=_make_pconfig("openrouter"),
+                    provider_id="vendorc",
+                    pconfig=_make_pconfig("vendorc"),
                 )
         assert key == "sk-or-v1-valid-pool-key-abc123"
-        assert source == "credential_pool:openrouter"
-        warnings = [r for r in caplog.records if "OPENROUTER_API_KEY" in r.getMessage()]
+        assert source == "credential_pool:vendorc"
+        warnings = [r for r in caplog.records if "VENDORC_API_KEY" in r.getMessage()]
         assert warnings, "expected a WARNING naming the malformed env var"
 
     def test_malformed_env_key_with_empty_pool_returns_empty(
         self, isolated_hermes_home, caplog
     ):
         """Malformed env key + no pool → empty result, never the bad key."""
-        _write_env_file(isolated_hermes_home, OPENROUTER_API_KEY="sk-proj-wrong-provider-key")
+        _write_env_file(isolated_hermes_home, VENDORC_API_KEY="sk-proj-wrong-provider-key")
         pool = _mock_pool()
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=pool):
             with caplog.at_level(logging.WARNING):
                 key, source = _resolve_api_key_provider_secret(
-                    provider_id="openrouter",
-                    pconfig=_make_pconfig("openrouter"),
+                    provider_id="vendorc",
+                    pconfig=_make_pconfig("vendorc"),
                 )
         assert key == ""
         assert source == ""
@@ -113,62 +113,62 @@ class TestMalformedEnvKeySkipped:
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=pool):
             key, source = _resolve_api_key_provider_secret(
-                provider_id="openrouter",
-                pconfig=_make_pconfig("openrouter"),
+                provider_id="vendorc",
+                pconfig=_make_pconfig("vendorc"),
             )
         assert key == "sk-or-v1-second-entry-good"
-        assert source == "credential_pool:openrouter"
+        assert source == "credential_pool:vendorc"
 
 
 class TestNoDeclaredPrefixUnaffected:
     """Providers without a declared prefix keep today's fail-open behavior."""
 
     def test_undeclared_provider_env_key_returned_verbatim(self, isolated_hermes_home):
-        _write_env_file(isolated_hermes_home, DEEPSEEK_API_KEY="totally-unknown-format-key")
+        _write_env_file(isolated_hermes_home, VENDORAD_API_KEY="totally-unknown-format-key")
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         pool = _mock_pool(_entry("pool-key-should-not-win"))
         with patch("agent.credential_pool.load_pool", return_value=pool) as mp:
             key, source = _resolve_api_key_provider_secret(
-                provider_id="deepseek",
-                pconfig=_make_pconfig("deepseek"),
+                provider_id="vendorad",
+                pconfig=_make_pconfig("vendorad"),
             )
         assert key == "totally-unknown-format-key"
-        assert source == "DEEPSEEK_API_KEY"
+        assert source == "VENDORAD_API_KEY"
         mp.assert_not_called()
 
 
 class TestValidEnvKeyStillWins:
     """Precedence unchanged: a valid env key beats the credential pool."""
 
-    def test_valid_openrouter_env_key_wins_over_pool(self, isolated_hermes_home):
-        _write_env_file(isolated_hermes_home, OPENROUTER_API_KEY="sk-or-v1-env-key-wins")
+    def test_valid_vendorc_env_key_wins_over_pool(self, isolated_hermes_home):
+        _write_env_file(isolated_hermes_home, VENDORC_API_KEY="sk-or-v1-env-key-wins")
         pool = _mock_pool(_entry("sk-or-v1-pool-key-loses"))
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         with patch("agent.credential_pool.load_pool", return_value=pool) as mp:
             key, source = _resolve_api_key_provider_secret(
-                provider_id="openrouter",
-                pconfig=_make_pconfig("openrouter"),
+                provider_id="vendorc",
+                pconfig=_make_pconfig("vendorc"),
             )
         assert key == "sk-or-v1-env-key-wins"
-        assert source == "OPENROUTER_API_KEY"
+        assert source == "VENDORC_API_KEY"
         mp.assert_not_called()
 
     def test_second_env_var_wins_when_first_is_malformed(self, isolated_hermes_home):
         """Malformed first env var falls through to a valid SECOND env var."""
         _write_env_file(
             isolated_hermes_home,
-            OPENROUTER_API_KEY="malformed-first-var",
-            OPENROUTER_KEY="sk-or-v1-second-var-good",
+            VENDORC_API_KEY="malformed-first-var",
+            VENDORC_KEY="sk-or-v1-second-var-good",
         )
 
         from hermes_cli.auth import _resolve_api_key_provider_secret
         key, source = _resolve_api_key_provider_secret(
-            provider_id="openrouter",
+            provider_id="vendorc",
             pconfig=_make_pconfig(
-                "openrouter", env_vars=["OPENROUTER_API_KEY", "OPENROUTER_KEY"]
+                "vendorc", env_vars=["VENDORC_API_KEY", "VENDORC_KEY"]
             ),
         )
         assert key == "sk-or-v1-second-var-good"
-        assert source == "OPENROUTER_KEY"
+        assert source == "VENDORC_KEY"

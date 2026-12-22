@@ -16,7 +16,7 @@ input builder never reads the text thinking keys; reasoning continuity rides
 the encrypted ``codex_reasoning_items`` sidecar, which both estimators charge
 unconditionally.  So the TRIGGER overcounted reality and the fix makes the
 trigger route-aware (charge stale thinking only when the route echoes it),
-while echo-back chat-completions routes (DeepSeek/Kimi/MiMo thinking mode)
+while echo-back chat-completions routes (Vendorad/Vendoraf/Vendoram thinking mode)
 now charge it in the walk too — one policy per session shape, chosen by
 ``message_sanitization.stale_thinking_reaches_wire``.
 """
@@ -57,19 +57,19 @@ def _reasoning_heavy_session(n_turns: int = 40) -> list:
 class TestWireTruthPredicate:
     def test_codex_responses_never_ships_stale_thinking_text(self):
         assert stale_thinking_reaches_wire(
-            "codex_responses", "deepseek", "deepseek-v4-flash", ""
+            "codex_responses", "vendorad", "vendorad-v4-flash", ""
         ) is False
 
     def test_chat_completions_echo_family_ships_it(self):
-        # DeepSeek thinking mode over chat_completions echoes stored
+        # Vendorad thinking mode over chat_completions echoes stored
         # reasoning_content back on every assistant turn.
         assert stale_thinking_reaches_wire(
-            "", "deepseek", "deepseek-reasoner", "https://api.deepseek.com"
+            "", "vendorad", "vendorad-reasoner", "https://api.vendorad.com"
         ) is True
 
     def test_strict_chat_completions_strips_it(self):
         assert stale_thinking_reaches_wire(
-            "", "mistral", "mistral-large", "https://api.mistral.ai"
+            "", "vendorg", "vendorg-large", "https://api.vendorg.ai"
         ) is False
 
 class TestEstimatorParity:
@@ -78,15 +78,15 @@ class TestEstimatorParity:
     def test_trigger_fires_implies_walk_finds_middle(self):
         msgs = _reasoning_heavy_session()
         wire = stale_thinking_reaches_wire(
-            "codex_responses", "deepseek", "deepseek-v4-flash", ""
+            "codex_responses", "vendorad", "vendorad-v4-flash", ""
         )
         trigger = estimate_messages_tokens_rough(
             msgs, charge_stale_thinking=wire
         )
 
         cc = ContextCompressor(
-            model="deepseek-v4-flash",
-            provider="deepseek",
+            model="vendorad-v4-flash",
+            provider="vendorad",
             api_mode="codex_responses",
             quiet_mode=True,
             config_context_length=200_000,
@@ -149,16 +149,16 @@ class TestEstimatorParity:
         from agent.context_compressor import _last_assistant_index
 
         cc_echo = ContextCompressor(
-            model="deepseek-reasoner",
-            provider="deepseek",
+            model="vendorad-reasoner",
+            provider="vendorad",
             api_mode="",
-            base_url="https://api.deepseek.com",
+            base_url="https://api.vendorad.com",
             quiet_mode=True,
             config_context_length=200_000,
         )
         cc_codex = ContextCompressor(
-            model="deepseek-v4-flash",
-            provider="deepseek",
+            model="vendorad-v4-flash",
+            provider="vendorad",
             api_mode="codex_responses",
             quiet_mode=True,
             config_context_length=200_000,
@@ -260,8 +260,8 @@ class TestNoProgressDeadLoopBreaker:
         import time
 
         cc = ContextCompressor(
-            model="deepseek-v4-flash",
-            provider="deepseek",
+            model="vendorad-v4-flash",
+            provider="vendorad",
             api_mode="codex_responses",
             quiet_mode=True,
             config_context_length=200_000,

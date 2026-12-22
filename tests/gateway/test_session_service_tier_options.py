@@ -8,9 +8,9 @@ from tests.gateway.test_session_create_tier_cwd import _owner
 @pytest.mark.parametrize(('model', 'provider', 'base_url', 'entitled', 'expected'), [
     ('gpt-6.1-sol', 'openai', 'https://api.openai.com/v1', True, {'normal', 'fast', 'auto', 'cold', 'ultrafast'}),
     ('gpt-5.4', 'openai', 'https://api.openai.com/v1', True, {'normal', 'fast', 'auto', 'cold'}),
-    ('gpt-6.1-sol', 'openai-codex', 'https://chatgpt.com/backend-api/codex', False,
+    ('gpt-6.1-sol', 'vendorac', 'https://chatgpt.com/backend-api/codex', False,
      {'normal', 'fast', 'auto', 'cold'}),
-    ('gpt-6.1-sol', 'openai-codex', 'https://chatgpt.com/backend-api/codex', True,
+    ('gpt-6.1-sol', 'vendorac', 'https://chatgpt.com/backend-api/codex', True,
      {'normal', 'fast', 'auto', 'cold', 'ultrafast'}),
     ('gpt-6.1-sol', 'custom', 'http://127.0.0.1:12345/v1', True, set()),
 ])
@@ -60,7 +60,7 @@ async def test_service_tier_config_publishes_route_gated_fast_on_session_info(tm
         }})
         unsupported = await owner.dispatch({'id': 'c2', 'method': 'session.create', 'params': {
             'request_id': 'c2', 'source': 'gui', 'cwd': str(tmp_path), 'toolsets': [],
-            'model': 'gemini-4-neon', 'provider': 'gemini',
+            'model': 'vendord-4-neon', 'provider': 'vendord',
             'base_url': 'https://generativelanguage.googleapis.com/v1beta',
         }})
         sid_ok = supported['result']['session_id']
@@ -124,8 +124,8 @@ async def test_service_tier_config_publishes_route_gated_fast_for_cold_messaging
     runner.session_store.set_model_override(
         authority.sessions[sid_no].route,
         {
-            'model': 'gemini-4-neon',
-            'provider': 'gemini',
+            'model': 'vendord-4-neon',
+            'provider': 'vendord',
             'base_url': 'https://generativelanguage.googleapis.com/v1beta',
         },
     )

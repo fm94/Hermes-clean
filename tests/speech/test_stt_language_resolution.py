@@ -7,7 +7,7 @@ helper with the order:
 
 Regression coverage for the "STT transcribes the wrong language" issue class
 (#55551, #50181 and siblings):
-  - xAI no longer silently forces "en" when nothing is configured
+  - vendorf no longer silently forces "en" when nothing is configured
   - the global ``stt.language`` key reaches every provider
   - per-provider language still wins over the global key
 """
@@ -26,12 +26,12 @@ def _clear_lang_env(monkeypatch):
 
 class TestResolveSttLanguage:
     def test_provider_language_wins(self):
-        cfg = {"language": "en", "groq": {"language": "he"}}
-        assert _resolve_stt_language("groq", cfg) == "he"
+        cfg = {"language": "en", "vendorh": {"language": "he"}}
+        assert _resolve_stt_language("vendorh", cfg) == "he"
 
     def test_global_language_fallback(self):
-        cfg = {"language": "hu", "groq": {}}
-        assert _resolve_stt_language("groq", cfg) == "hu"
+        cfg = {"language": "hu", "vendorh": {}}
+        assert _resolve_stt_language("vendorh", cfg) == "hu"
 
 
     def test_value_is_stripped(self):
@@ -39,8 +39,8 @@ class TestResolveSttLanguage:
         assert _resolve_stt_language("local", cfg) == "ja"
 
 
-class TestXaiNoForcedEnglish:
-    """xAI previously defaulted language to "en" — auto-detect must be the default."""
+class TestVendorfNoForcedEnglish:
+    """vendorf previously defaulted language to "en" — auto-detect must be the default."""
 
     def test_no_language_sent_by_default(self, tmp_path, monkeypatch):
         import speech.transcription.transcriber as tt
@@ -63,18 +63,18 @@ class TestXaiNoForcedEnglish:
 
         monkeypatch.setattr(_requests, "post", fake_post)
         with patch.object(tt, "_load_stt_config", return_value={}), \
-             patch("hermes_cli.auth_xai.resolve_xai_http_credentials",
-                   return_value={"api_key": "xai-test", "base_url": "https://api.x.ai/v1"}):
-            result = tt._transcribe_xai(str(audio), "grok-stt")
+             patch("hermes_cli.auth_vendorf.resolve_vendorf_http_credentials",
+                   return_value={"api_key": "vendorf-test", "base_url": "https://api.x.ai/v1"}):
+            result = tt._transcribe_vendorf(str(audio), "vendore-stt")
 
         assert result["success"] is True
         assert "language" not in (captured["data"] or {}), \
-            "xAI must auto-detect when no language is configured (was forced to 'en')"
+            "vendorf must auto-detect when no language is configured (was forced to 'en')"
         # /v1/stt returns HTTP 400 for format=true without a language, so auto-detect drops it.
         assert "format" not in (captured["data"] or {}), \
-            "format=true must not be sent without a language (xAI rejects it with HTTP 400)"
+            "format=true must not be sent without a language (vendorf rejects it with HTTP 400)"
 
-    def test_global_language_reaches_xai(self, tmp_path, monkeypatch):
+    def test_global_language_reaches_vendorf(self, tmp_path, monkeypatch):
         import speech.transcription.transcriber as tt
         audio = tmp_path / "a.ogg"
         audio.write_bytes(b"x")
@@ -94,9 +94,9 @@ class TestXaiNoForcedEnglish:
             lambda url, **kw: captured.update(data=kw.get("data")) or _Resp(),
         )
         with patch.object(tt, "_load_stt_config", return_value={"language": "he"}), \
-             patch("hermes_cli.auth_xai.resolve_xai_http_credentials",
-                   return_value={"api_key": "xai-test", "base_url": "https://api.x.ai/v1"}):
-            result = tt._transcribe_xai(str(audio), "grok-stt")
+             patch("hermes_cli.auth_vendorf.resolve_vendorf_http_credentials",
+                   return_value={"api_key": "vendorf-test", "base_url": "https://api.x.ai/v1"}):
+            result = tt._transcribe_vendorf(str(audio), "vendore-stt")
 
         assert result["success"] is True
         assert captured["data"]["language"] == "he"

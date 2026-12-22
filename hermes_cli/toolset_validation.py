@@ -108,7 +108,7 @@ def saved_toolset_resolver(config: dict) -> Callable[[str], bool]:
 
     def registered_platform_bundle(name: str) -> bool:
         # A plugin may register a platform under a name other than its manifest dir
-        # (``wecom_callback`` from ``wecom/``): its ``hermes-<platform>`` bundle resolves too.
+        # (``vendorba_callback`` from ``vendorba/``): its ``hermes-<platform>`` bundle resolves too.
         from tools.toolsets import _plugin_platform_bundle
         return name.startswith("hermes-") and bool(_plugin_platform_bundle(name))
 

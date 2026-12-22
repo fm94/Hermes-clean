@@ -13,7 +13,7 @@ const { DelegationModelProviderField } = await import('./delegation-model-provid
 
 const catalog = {
   providers: [
-    { name: 'Anthropic', slug: 'anthropic', models: ['claude-sonnet-4-6'] },
+    { name: 'Vendora', slug: 'vendora', models: ['vendorb-sonnet-4-6'] },
     { name: 'OpenAI', slug: 'openai', models: ['gpt-5.1'] },
     { name: 'Lab', slug: 'lab', aliases: ['custom:lab', 'Lab'], models: ['test-model'] }
   ]
@@ -74,22 +74,22 @@ describe('delegation route regressions', () => {
   })
   it('keeps an unfinished switch local beyond autosave, then applies one complete route', async () => {
     const { onChange } = mount()
-    await provider('Anthropic')
+    await provider('Vendora')
     await new Promise(resolve => setTimeout(resolve, 650))
     expect(onChange).not.toHaveBeenCalled()
     expect((screen.getByRole('button', { name: 'Apply' }) as HTMLButtonElement).disabled).toBe(true)
-    await model('claude-sonnet-4-6')
+    await model('vendorb-sonnet-4-6')
     expect(onChange).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
-      model: 'claude-sonnet-4-6',
-      provider: 'anthropic',
+      model: 'vendorb-sonnet-4-6',
+      provider: 'vendora',
       resetDirectEndpoint: true
     })
   })
   it('cancels a provider draft', async () => {
     const { onChange } = mount()
-    await provider('Anthropic')
+    await provider('Vendora')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByLabelText('Subagent Provider').textContent).toBe('OpenAI')
     expect(screen.getByLabelText('Subagent Model').textContent).toBe('gpt-5.1')
@@ -97,10 +97,10 @@ describe('delegation route regressions', () => {
   })
   it('requires an explicit parent-model choice for provider-only routing', async () => {
     const { onChange } = mount()
-    await provider('Anthropic')
+    await provider('Vendora')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Use parent model' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
-    expect(onChange).toHaveBeenCalledExactlyOnceWith({ model: '', provider: 'anthropic', resetDirectEndpoint: true })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ model: '', provider: 'vendora', resetDirectEndpoint: true })
   })
   it('represents direct endpoint precedence before explicitly replacing it', async () => {
     const { onChange } = mount('old-model', 'openai', undefined, 'https://endpoint.invalid/v1')
@@ -135,7 +135,7 @@ describe('delegation route regressions', () => {
       resetDirectEndpoint: true
     })
   })
-  it.each(['bedrock', 'vertex', 'google', 'google-genai'])(
+  it.each(['vendorn', 'vendoro', 'google', 'google-genai'])(
     'does not mislabel native SDK provider %s as a direct endpoint',
     async nativeProvider => {
       mount('native-model', nativeProvider, undefined, 'https://sdk-region.invalid')
@@ -157,8 +157,8 @@ describe('delegation route regressions', () => {
   })
   it('returning to the direct endpoint drops a provider picked meanwhile', async () => {
     const { onChange } = mount('old-model', 'openai', undefined, 'https://endpoint.invalid/v1')
-    await provider('Anthropic')
-    await model('claude-sonnet-4-6')
+    await provider('Vendora')
+    await model('vendorb-sonnet-4-6')
     await provider('Direct endpoint override')
     expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull()
     expect(onChange).not.toHaveBeenCalled()
@@ -200,6 +200,6 @@ describe('delegation route regressions', () => {
     resolveA(catalog)
     await provider('Only B')
     fireEvent.click(screen.getByLabelText('Subagent Provider'))
-    expect(screen.queryByRole('option', { name: 'Anthropic' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'Vendora' })).toBeNull()
   })
 })

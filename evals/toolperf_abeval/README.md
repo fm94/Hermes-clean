@@ -34,12 +34,12 @@ in real production traffic.
    ```bash
    export ABEVAL_HOME=/tmp/abeval-home
    mkdir -p "$ABEVAL_HOME"
-   # minimal config.yaml + provider key, e.g. OpenRouter:
+   # minimal config.yaml + provider key, e.g. Vendorc:
    cat > "$ABEVAL_HOME/config.yaml" <<'YAML'
    model:
-     provider: openrouter
+     provider: vendorc
    YAML
-   printf 'OPENROUTER_API_KEY=%s\n' "$KEY" > "$ABEVAL_HOME/.env"
+   printf 'VENDORC_API_KEY=%s\n' "$KEY" > "$ABEVAL_HOME/.env"
    ```
 
    The runner writes a per-run Relay `plugins.toml` and points the native SDK
@@ -59,14 +59,14 @@ cd evals/toolperf_abeval
 export ABEVAL_ROOT=/tmp/abeval-workspace   # results + sandboxes land here
 export ABEVAL_HOME=/tmp/abeval-home
 ./run_all.sh /tmp/abeval-baseline /path/to/fixes-tree 3 \
-  "anthropic/claude-sonnet-4.5" "qwen/qwen3-coder-30b-a3b-instruct"
+  "vendora/vendorb-sonnet-4.5" "vendorag/vendorag3-coder-30b-a3b-instruct"
 ```
 
 108 runs (2 models x 2 arms x 9 tasks x 3 reps) took ~2.5h on the original
 battery. Re-print tables any time:
 
 ```bash
-python3 ab_eval.py report --models "anthropic/claude-sonnet-4.5,qwen/qwen3-coder-30b-a3b-instruct"
+python3 ab_eval.py report --models "vendora/vendorb-sonnet-4.5,vendorag/vendorag3-coder-30b-a3b-instruct"
 ```
 
 ## Reading the results
@@ -75,7 +75,7 @@ python3 ab_eval.py report --models "anthropic/claude-sonnet-4.5,qwen/qwen3-coder
   in one turn, so expect parity there; the fixes' win shows up as fewer
   turns/tool calls/errors on the weak model. The Aug 2026 batch measured
   −21% turns, −29% tool calls, errors→0, −23% wall on
-  qwen3-coder-30b, with sonnet-4.5 at parity.
+  vendorag3-coder-30b, with sonnet-4.5 at parity.
 - Success-rate deltas at n=3 are noise. Audit any sub-100% cell run-by-run
   (read `meta.jsonl` `tail`) before calling it a regression.
 - The eval can catch product gaps on BOTH arms — e.g. the original run found

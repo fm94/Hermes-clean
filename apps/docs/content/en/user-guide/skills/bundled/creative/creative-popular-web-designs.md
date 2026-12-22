@@ -35,10 +35,10 @@ system, shadows, responsive behavior, and practical agent prompts with exact CSS
 
 ## Related design skills
 
-- **`claude-design`** — use for the design *process and taste* (scoping a brief,
+- **`vendorb-design`** — use for the design *process and taste* (scoping a brief,
   producing variants, verifying a local HTML artifact, avoiding AI-design slop).
   Pair it with this skill when the user wants a thoughtfully-designed page styled
-  after a known brand: `claude-design` drives the workflow, this skill supplies
+  after a known brand: `vendorb-design` drives the workflow, this skill supplies
   the visual vocabulary.
 - **`design-md`** (optional: `hermes skills install official/creative/design-md`) —
   use when the deliverable is a formal DESIGN.md token spec file, not a rendered artifact.
@@ -109,7 +109,7 @@ substitute that preserves the design's character. Common mappings:
 | Circular (Spotify) | DM Sans | Geometric, warm |
 | figmaSans | Inter | Clean humanist |
 | Pin Sans (Pinterest) | DM Sans | Friendly, rounded |
-| NVIDIA-EMEA | Inter (or Arial system) | Industrial, clean |
+| VENDORQ-EMEA | Inter (or Arial system) | Industrial, clean |
 | CoinbaseDisplay/Sans | DM Sans | Geometric, trustworthy |
 | UberMove | DM Sans | Bold, tight |
 | HashiCorp Sans | Inter | Enterprise, neutral |
@@ -128,18 +128,18 @@ those carry more visual identity than the specific font face.
 
 | Template | Site | Style |
 |---|---|---|
-| `claude.md` | Anthropic Claude | Warm terracotta accent, clean editorial layout |
-| `cohere.md` | Cohere | Vibrant gradients, data-rich dashboard aesthetic |
-| `elevenlabs.md` | ElevenLabs | Dark cinematic UI, audio-waveform aesthetics |
-| `minimax.md` | Minimax | Bold dark interface with neon accents |
-| `mistral.ai.md` | Mistral AI | French-engineered minimalism, purple-toned |
-| `ollama.md` | Ollama | Terminal-first, monochrome simplicity |
-| `opencode.ai.md` | OpenCode AI | Developer-centric dark theme, full monospace |
+| `vendorb.md` | Vendora Vendorb | Warm terracotta accent, clean editorial layout |
+| `vendorw.md` | Vendorw | Vibrant gradients, data-rich dashboard aesthetic |
+| `vendorz.md` | Vendorz | Dark cinematic UI, audio-waveform aesthetics |
+| `vendorak.md` | Vendorak | Bold dark interface with neon accents |
+| `vendorg.ai.md` | Vendorg AI | French-engineered minimalism, purple-toned |
+| `vendorx.md` | Vendorx | Terminal-first, monochrome simplicity |
+| `vendorv.ai.md` | Vendorv AI | Developer-centric dark theme, full monospace |
 | `replicate.md` | Replicate | Clean white canvas, code-forward |
 | `runwayml.md` | RunwayML | Cinematic dark UI, media-rich layout |
 | `together.ai.md` | Together AI | Technical, blueprint-style design |
 | `voltagent.md` | VoltAgent | Void-black canvas, emerald accent, terminal-native |
-| `x.ai.md` | xAI | Stark monochrome, futuristic minimalism, full monospace |
+| `x.ai.md` | vendorf | Stark monochrome, futuristic minimalism, full monospace |
 
 ### Developer Tools & Platforms
 
@@ -203,7 +203,7 @@ those carry more visual identity than the specific font face.
 | `apple.md` | Apple | Premium white space, SF Pro, cinematic imagery |
 | `bmw.md` | BMW | Dark premium surfaces, precise engineering aesthetic |
 | `ibm.md` | IBM | Carbon design system, structured blue palette |
-| `nvidia.md` | NVIDIA | Green-black energy, technical power aesthetic |
+| `vendorq.md` | VENDORQ | Green-black energy, technical power aesthetic |
 | `spacex.md` | SpaceX | Stark black and white, full-bleed imagery, futuristic |
 | `spotify.md` | Spotify | Vibrant green on dark, bold type, album-art-driven |
 | `uber.md` | Uber | Bold black and white, tight type, urban energy |
@@ -215,9 +215,9 @@ Match the design to the content:
 - **Developer tools / dashboards:** Linear, Vercel, Supabase, Raycast, Sentry
 - **Documentation / content sites:** Mintlify, Notion, Sanity, MongoDB
 - **Marketing / landing pages:** Stripe, Framer, Apple, SpaceX
-- **Dark mode UIs:** Linear, Cursor, ElevenLabs, Warp, Superhuman
+- **Dark mode UIs:** Linear, Cursor, Vendorz, Warp, Superhuman
 - **Light / clean UIs:** Vercel, Stripe, Notion, Cal.com, Replicate
 - **Playful / friendly:** PostHog, Figma, Lovable, Zapier, Miro
 - **Premium / luxury:** Apple, BMW, Stripe, Superhuman, Revolut
-- **Data-dense / dashboards:** Sentry, Kraken, Cohere, ClickHouse
-- **Monospace / terminal aesthetic:** Ollama, OpenCode, x.ai, VoltAgent
+- **Data-dense / dashboards:** Sentry, Kraken, Vendorw, ClickHouse
+- **Monospace / terminal aesthetic:** Vendorx, Vendorv, x.ai, VoltAgent

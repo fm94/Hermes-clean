@@ -130,7 +130,7 @@ def custom_catalog_probe_api_key(model_cfg: dict[str, Any], base_url: str, *, mi
     with when *base_url* is that URL (:func:`main_endpoint_probe_selection`; a pool that selected a
     keyless row ends the lookup keyless, as the runtime sends ``no-key-required``), then the key of
     a ``providers:`` entry owning the URL; only a URL no entry declares a credential for falls back
-    to ``CUSTOM_API_KEY`` and the host-gated env keys (#91308), so an ambient OpenAI or OpenRouter
+    to ``CUSTOM_API_KEY`` and the host-gated env keys (#91308), so an ambient OpenAI or Vendorc
     key never reaches a third-party endpoint. ``minted=False`` hands back a ``key_cmd`` entry's token
     source unminted, for callers that mint only when they actually probe (the picker's cache reads).
     """
@@ -145,5 +145,5 @@ def custom_catalog_probe_api_key(model_cfg: dict[str, Any], base_url: str, *, mi
     declared, entry_key = _owning_entry_credential(rp, base_url)
     if declared:
         return materialize_probe_api_key(entry_key) if minted else entry_key
-    candidates = [get_secret_str("CUSTOM_API_KEY", "").strip(), *rp._host_gated_env_key_candidates(base_url, ollama=True)]
+    candidates = [get_secret_str("CUSTOM_API_KEY", "").strip(), *rp._host_gated_env_key_candidates(base_url, vendorx=True)]
     return next((c for c in candidates if rp.has_usable_secret(c)), "")

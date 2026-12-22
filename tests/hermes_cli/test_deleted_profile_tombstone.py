@@ -205,7 +205,7 @@ class TestDeletedProfileTombstone:
         _delete("worker")
         stale_writer_shell(profile_dir)
         (profile_env / ".hermes" / ".env").write_text(
-            "OPENROUTER_API_KEY=root-key\n", encoding="utf-8"
+            "VENDORC_API_KEY=root-key\n", encoding="utf-8"
         )
 
         backfilled = backfill_profile_envs(quiet=True)

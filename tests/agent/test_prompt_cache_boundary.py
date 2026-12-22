@@ -23,9 +23,9 @@ from agent.prompt_cache_boundary import (
     register_stable_prefix,
 )
 from agent.prompt_caching import (
-    apply_anthropic_cache_control,
+    apply_vendora_cache_control,
     build_prompt_cache_plan,
-    strip_anthropic_cache_control,
+    strip_vendora_cache_control,
 )
 from agent.skill_commands import _SINGLE_SKILL_INSTRUCTION
 
@@ -150,10 +150,10 @@ class TestRequestLocalSplit:
         scaffold = "stable skill scaffold\n\n" + _SINGLE_SKILL_INSTRUCTION
         register_stable_prefix(scaffold)
 
-        first = apply_anthropic_cache_control(
+        first = apply_vendora_cache_control(
             [{"role": "user", "content": scaffold + "ticket=one time=10:00"}]
         )[0]["content"]
-        second = apply_anthropic_cache_control(
+        second = apply_vendora_cache_control(
             [{"role": "user", "content": scaffold + "ticket=two time=10:01"}]
         )[0]["content"]
 
@@ -166,14 +166,14 @@ class TestRequestLocalSplit:
 
     def test_unregistered_message_keeps_whole_block_layout(self):
         content = "stable-looking scaffold\n\n" + _SINGLE_SKILL_INSTRUCTION + "tail"
-        marked = apply_anthropic_cache_control([{"role": "user", "content": content}])
+        marked = apply_vendora_cache_control([{"role": "user", "content": content}])
         assert marked[0]["content"] == [
             {"type": "text", "text": content, "cache_control": MARKER}
         ]
 
     def test_assistant_string_matching_a_prefix_is_not_split(self):
         register_stable_prefix("scaffold ")
-        marked = apply_anthropic_cache_control(
+        marked = apply_vendora_cache_control(
             [
                 {"role": "user", "content": "question"},
                 {"role": "assistant", "content": "scaffold reply"},
@@ -189,7 +189,7 @@ class TestRequestLocalSplit:
         original = scaffold + "volatile"
         messages = [{"role": "user", "content": original}]
 
-        plan = build_prompt_cache_plan(messages, [], native_anthropic=True)
+        plan = build_prompt_cache_plan(messages, [], native_vendora=True)
 
         assert messages == [{"role": "user", "content": original}]
         assert isinstance(plan.messages[0]["content"], list)
@@ -206,13 +206,13 @@ class TestRequestLocalSplit:
         original += [{"role": role, "content": f"turn {i}"} for i in range(later_turns)
                      for role in ("assistant", "user")]
 
-        marked = apply_anthropic_cache_control(copy.deepcopy(original))
+        marked = apply_vendora_cache_control(copy.deepcopy(original))
         assert [p["text"] for p in marked[0]["content"]] == [scaffold, "ticket=one"]
         first_wire = copy.deepcopy(marked)
-        stripped = strip_anthropic_cache_control(marked)
+        stripped = strip_vendora_cache_control(marked)
 
         assert stripped == original
-        assert apply_anthropic_cache_control(copy.deepcopy(stripped)) == first_wire
+        assert apply_vendora_cache_control(copy.deepcopy(stripped)) == first_wire
 
     def test_unmarked_split_re_entering_the_window_marks_the_scaffold(self):
         """Re-applying the planner to its own output (MoA reference trim, re-decoration) must
@@ -223,16 +223,16 @@ class TestRequestLocalSplit:
         original = [{"role": "user", "content": scaffold + "ticket=one"}]
         original += [{"role": role, "content": f"turn {i}"} for i in range(4) for role in ("assistant", "user")]
 
-        unmarked = apply_anthropic_cache_control(copy.deepcopy(original))
+        unmarked = apply_vendora_cache_control(copy.deepcopy(original))
         assert all("cache_control" not in part for part in unmarked[0]["content"])
 
-        again = apply_anthropic_cache_control(copy.deepcopy(unmarked[:1]))
-        assert again == apply_anthropic_cache_control(copy.deepcopy(original[:1]))
+        again = apply_vendora_cache_control(copy.deepcopy(unmarked[:1]))
+        assert again == apply_vendora_cache_control(copy.deepcopy(original[:1]))
         assert again[0]["content"][0]["cache_control"] == MARKER
         assert "cache_control" not in again[0]["content"][1]
 
     def test_direct_tool_cache_plan_keeps_the_split_outside_the_marker_window(self):
-        """The native tool-cache layout plans without apply_anthropic_cache_control, so it needs
+        """The native tool-cache layout plans without apply_vendora_cache_control, so it needs
         the same unmarked split or its third request re-writes the scaffold."""
         scaffold = "stable scaffold\n\n" + _SINGLE_SKILL_INSTRUCTION
         register_stable_prefix(scaffold)
@@ -240,7 +240,7 @@ class TestRequestLocalSplit:
         history += [{"role": role, "content": f"turn {i}"} for i in range(4) for role in ("assistant", "user")]
         tools = [{"type": "function", "function": {"name": "terminal", "parameters": {}}}]
 
-        plan = build_prompt_cache_plan(history, tools, native_anthropic=True, direct_native_tool_cache=True)
+        plan = build_prompt_cache_plan(history, tools, native_vendora=True, direct_native_tool_cache=True)
 
         assert plan.messages[0]["content"] == [{"type": "text", "text": scaffold}, {"type": "text", "text": "ticket=one"}]
         assert isinstance(history[0]["content"], str)
@@ -256,13 +256,13 @@ class TestRequestLocalSplit:
         scaffold = "stable scaffold\n\n" + _SINGLE_SKILL_INSTRUCTION
         register_stable_prefix(scaffold)
         original = [{"role": "user", "content": scaffold + "ticket=one"}]
-        marked = apply_anthropic_cache_control(copy.deepcopy(original))
+        marked = apply_vendora_cache_control(copy.deepcopy(original))
 
         for index in range(prompt_cache_boundary._MAX_ENTRIES + 1):
             register_stable_prefix(f"unrelated-scaffold-{index} ")
         assert find_stable_prefix(scaffold + "ticket=one") is None
 
-        assert strip_anthropic_cache_control(marked) == original
+        assert strip_vendora_cache_control(marked) == original
 
     def test_strip_leaves_organic_two_part_user_content_structured(self):
         organic = [
@@ -274,7 +274,7 @@ class TestRequestLocalSplit:
                 ],
             }
         ]
-        stripped = strip_anthropic_cache_control(copy.deepcopy(organic))
+        stripped = strip_vendora_cache_control(copy.deepcopy(organic))
         assert stripped == organic
 
 
@@ -287,11 +287,11 @@ class TestRealBuilders:
             "/triage", user_instruction="ticket=two time=10:01"
         )
 
-        first_blocks = apply_anthropic_cache_control(
-            [{"role": "user", "content": first}], native_anthropic=True
+        first_blocks = apply_vendora_cache_control(
+            [{"role": "user", "content": first}], native_vendora=True
         )[0]["content"]
-        second_blocks = apply_anthropic_cache_control(
-            [{"role": "user", "content": second}], native_anthropic=True
+        second_blocks = apply_vendora_cache_control(
+            [{"role": "user", "content": second}], native_vendora=True
         )[0]["content"]
 
         assert len(first_blocks) == len(second_blocks) == 2
@@ -312,7 +312,7 @@ class TestRealBuilders:
         )
         benign = "ticket=two"
 
-        hostile_blocks = apply_anthropic_cache_control(
+        hostile_blocks = apply_vendora_cache_control(
             [
                 {
                     "role": "user",
@@ -322,7 +322,7 @@ class TestRealBuilders:
                 }
             ]
         )[0]["content"]
-        benign_blocks = apply_anthropic_cache_control(
+        benign_blocks = apply_vendora_cache_control(
             [
                 {
                     "role": "user",
@@ -339,7 +339,7 @@ class TestRealBuilders:
 
     def test_bare_invocation_keeps_whole_block_layout(self, skills):
         message = skill_commands.build_skill_invocation_message("/triage")
-        blocks = apply_anthropic_cache_control(
+        blocks = apply_vendora_cache_control(
             [{"role": "user", "content": message}]
         )[0]["content"]
         assert blocks == [{"type": "text", "text": message, "cache_control": MARKER}]
@@ -353,8 +353,8 @@ class TestRealBuilders:
                 ),
             }
         ]
-        marked = apply_anthropic_cache_control(copy.deepcopy(original))
-        assert strip_anthropic_cache_control(marked) == original
+        marked = apply_vendora_cache_control(copy.deepcopy(original))
+        assert strip_vendora_cache_control(marked) == original
 
 
 class TestCronBuilder:
@@ -387,10 +387,10 @@ class TestCronBuilder:
             ]
         )
 
-        first_blocks = apply_anthropic_cache_control(
+        first_blocks = apply_vendora_cache_control(
             [{"role": "user", "content": first}]
         )[0]["content"]
-        second_blocks = apply_anthropic_cache_control(
+        second_blocks = apply_vendora_cache_control(
             [{"role": "user", "content": second}]
         )[0]["content"]
 
@@ -408,10 +408,10 @@ class TestCronBuilder:
             [{**common, "prompt": "ticket=one"}, {**common, "prompt": "ticket=two"}]
         )
 
-        first_blocks = apply_anthropic_cache_control(
+        first_blocks = apply_vendora_cache_control(
             [{"role": "user", "content": first}]
         )[0]["content"]
-        second_blocks = apply_anthropic_cache_control(
+        second_blocks = apply_vendora_cache_control(
             [{"role": "user", "content": second}]
         )[0]["content"]
 

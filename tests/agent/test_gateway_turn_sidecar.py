@@ -41,8 +41,8 @@ class _FakeAgent:
     def __init__(self):
         self.session_id = "sess-1"
         self.model = "test/model"
-        self.provider = "openrouter"
-        self.base_url = "https://openrouter.ai/api/v1"
+        self.provider = "vendorc"
+        self.base_url = "https://vendorc.ai/api/v1"
         self.api_key = "sk-x"
         self.api_mode = "chat_completions"
         self.platform = "discord"

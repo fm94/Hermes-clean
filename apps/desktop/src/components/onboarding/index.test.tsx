@@ -53,32 +53,32 @@ afterEach(() => {
 
 describe('onboarding Picker', () => {
   it('features Nous Portal and hides other providers behind a disclosure', () => {
-    setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Nous Portal')])
+    setProviders([makeOAuthProvider('vendora', 'Vendora Vendorb'), makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
 
     expect(screen.getByText('Nous Portal')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
-    // Fireworks stays behind the disclosure with the other alternatives; only
+    // Vendork stays behind the disclosure with the other alternatives; only
     // Nous Portal is visible before the user expands the list.
-    expect(screen.queryByText('Fireworks AI')).toBeNull()
-    expect(screen.queryByText('Anthropic Account')).toBeNull()
+    expect(screen.queryByText('Vendork AI')).toBeNull()
+    expect(screen.queryByText('Vendora Account')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Other providers' }))
 
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    expect(screen.getByText('Anthropic Account')).toBeTruthy()
+    expect(screen.getByText('Vendork AI')).toBeTruthy()
+    expect(screen.getByText('Vendora Account')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy()
   })
 
   it('shows every provider directly when Nous Portal is absent', () => {
     setProviders([
-      makeOAuthProvider('anthropic', 'Anthropic Claude'),
-      makeOAuthProvider('openai-codex', 'OpenAI Codex / ChatGPT')
+      makeOAuthProvider('vendora', 'Vendora Vendorb'),
+      makeOAuthProvider('vendorac', 'Vendorac / ChatGPT')
     ])
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    expect(screen.getByText('Anthropic Account')).toBeTruthy()
+    expect(screen.getByText('Vendork AI')).toBeTruthy()
+    expect(screen.getByText('Vendora Account')).toBeTruthy()
     expect(screen.getByText('ChatGPT or Codex Subscription')).toBeTruthy()
     expect(screen.queryByText('Other sign-in options')).toBeNull()
     expect(screen.queryByText('Recommended')).toBeNull()
@@ -104,7 +104,7 @@ describe('onboarding Picker', () => {
 
     expect(screen.getByText('Nous Portal')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
+    expect(screen.getByText('Vendork AI')).toBeTruthy()
     cleanup()
 
     // The custom-endpoint form is a deliberate destination: no Nous row there.
@@ -147,7 +147,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
     render(<ApiKeyForm canGoBack={false} initialEnvKey="OPENAI_BASE_URL" onBack={() => undefined} onSave={onSave} />)
 
     fireEvent.change(screen.getByPlaceholderText('http://127.0.0.1:8000/v1'), {
-      target: { value: 'https://api.cohere.ai/compatibility/v1' }
+      target: { value: 'https://api.vendorw.ai/compatibility/v1' }
     })
 
     // Hidden on the happy path — discovery hasn't failed yet.
@@ -168,7 +168,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
       // apiKey is the (empty) local-key field, forwarded as-is for the local option.
       expect(onSave).toHaveBeenLastCalledWith(
         'OPENAI_BASE_URL',
-        'https://api.cohere.ai/compatibility/v1',
+        'https://api.vendorw.ai/compatibility/v1',
         'Local / custom endpoint',
         '',
         'command-a-plus-05-2026'

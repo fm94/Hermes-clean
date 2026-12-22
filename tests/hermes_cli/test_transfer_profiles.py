@@ -55,9 +55,9 @@ def homes(tmp_path, monkeypatch):
     target.mkdir()
     use(source)
     (source / "config.yaml").write_text("model:\n  default: m\n", encoding="utf-8")
-    (source / ".env").write_text("OPENROUTER_API_KEY=sk-or-here\nNOUS_API_KEY=host-owned\n", encoding="utf-8")
+    (source / ".env").write_text("VENDORC_API_KEY=sk-or-here\nNOUS_API_KEY=host-owned\n", encoding="utf-8")
     (source / "auth.json").write_text(json.dumps({"providers": {"nous": {"access_token": "t"},
-                                                                "openai-codex": {"access_token": "c"}}}), encoding="utf-8")
+                                                                "vendorac": {"access_token": "c"}}}), encoding="utf-8")
     _chats(source / "state.db", "src-default", 2)
     for name in ("alpha", "beta"):
         _chats(profiles.create_profile(name, no_alias=True, no_skills=True) / "state.db", f"src-{name}", 3)
@@ -126,7 +126,7 @@ def test_agents_arrive_beside_the_machines_own_with_their_chats_and_undo_removes
                                                             for i in range(3)]
     assert len(_sessions(new / "laptop" / "state.db")) == 2
     # Keys come (the host-owned ones do not); sign-ins never do.
-    assert (new / "laptop" / ".env").read_text() == "OPENROUTER_API_KEY=sk-or-here\n"
+    assert (new / "laptop" / ".env").read_text() == "VENDORC_API_KEY=sk-or-here\n"
     assert not (new / "laptop" / "auth.json").exists()
     # Bots off and routines paused on the new agent only.
     assert "enabled: false" in (new / "beta" / "config.yaml").read_text()
@@ -277,7 +277,7 @@ def test_the_sign_ins_to_redo_never_list_nous(homes):
     """The cloud agent keeps its own Nous Portal sign-in: only other providers are listed to redo there."""
     from hermes_cli.profile_transfer import local_profiles
     homes.use(homes.source)
-    assert {p.name: p.sign_ins for p in local_profiles()}["default"] == ("openai-codex",)
+    assert {p.name: p.sign_ins for p in local_profiles()}["default"] == ("vendorac",)
 
 
 def test_copied_chats_belong_to_the_agents_new_name(http, homes):
@@ -468,11 +468,11 @@ def test_a_copys_undo_record_outlives_later_imports(homes):
 def test_the_sign_ins_follow_the_name_the_machine_published(homes):
     from hermes_cli.cloud_agents import transfer_profiles
     from hermes_cli.profile_transfer import LocalProfile
-    choice = transfer_profiles.Choice(LocalProfile("default", "", ("openai-codex",)), "Work")
+    choice = transfer_profiles.Choice(LocalProfile("default", "", ("vendorac",)), "Work")
 
     result = transfer_profiles._result("run", {"result": {"created": [{"name": "work"}]}}, [choice])
 
-    assert result.sign_ins == {"work": ("openai-codex",)}
+    assert result.sign_ins == {"work": ("vendorac",)}
 
 
 def test_two_packs_made_in_the_same_second_never_share_a_file(homes, monkeypatch):
@@ -565,7 +565,7 @@ def test_the_pack_leaves_out_the_names_the_cloud_provisions_itself(homes):
         with tarfile.open(fileobj=inner, mode="r:gz") as packed:
             env = packed.extractfile("default/.env").read().decode()
 
-    assert "OPENROUTER_API_KEY=sk-or-here" in env and "NOUS_API_KEY" not in env
+    assert "VENDORC_API_KEY=sk-or-here" in env and "NOUS_API_KEY" not in env
 
 
 def test_judging_the_bots_leaves_no_plugin_loaded_in_the_dashboard(tmp_path, monkeypatch):
@@ -633,7 +633,7 @@ def test_a_utf16_env_is_packed_by_the_loader_s_own_decoding(homes):
 
     from hermes_cli.profile_transfer import pack_profiles
     homes.use(homes.source)
-    (homes.source / ".env").write_bytes("OPENROUTER_API_KEY=sk-or-utf16\nNOUS_API_KEY=host\n".encode("utf-16"))
+    (homes.source / ".env").write_bytes("VENDORC_API_KEY=sk-or-utf16\nNOUS_API_KEY=host\n".encode("utf-16"))
     archive = homes.source / "backups" / "pack.tar"
     pack_profiles(["default"], archive)
     with tarfile.open(archive) as outer:
@@ -641,7 +641,7 @@ def test_a_utf16_env_is_packed_by_the_loader_s_own_decoding(homes):
         with tarfile.open(fileobj=inner, mode="r:gz") as packed:
             env = packed.extractfile("default/.env").read().decode("utf-8")
 
-    assert "OPENROUTER_API_KEY=sk-or-utf16" in env and "NOUS_API_KEY" not in env
+    assert "VENDORC_API_KEY=sk-or-utf16" in env and "NOUS_API_KEY" not in env
 
 
 def test_an_image_a_copied_chat_points_at_opens_at_its_new_path(http, homes):

@@ -153,7 +153,7 @@ Q: Can we mix text and text+image datasets for VLM training?
 
 A: Yes, you can for newer VLM arch. The ones that would not work are LLaVA / Pixtral arch. If you notice one not working, please let us know!
 
-Q: Why is memory/max_* different from nvidia-smi?
+Q: Why is memory/max_* different from vendorq-smi?
 
 A: We use torch APIs to retrieve this information. You can see https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-memory-management for more information.
 
@@ -293,7 +293,7 @@ We recommend using WSL2 (Windows Subsystem for Linux) or Docker.
 
 Install PyTorch: https://pytorch.org/get-started/locally/
 
-(Optional) Login to Hugging Face:
+(Optional) Login to Vendorm:
 
 If you encounter installation issues, see our FAQ and Debugging Guide.
 
@@ -428,7 +428,7 @@ cat ~/.hermes/cache/scratch/prompt.txt | axolotl inference your_config.yml \
   - Llama4
   - Pixtral
   - Llava-1.5
-  - Mistral-Small-3.1
+  - Vendorg-Small-3.1
   - Magistral-Small-2509
   - Voxtral
 
@@ -442,11 +442,11 @@ Some of our chat_templates have been extended to support broader dataset types. 
 
 As of now, we do not truncate nor drop samples based on sequence_len as each arch has different ways to process non-text tokens. We are looking for help on this.
 
-Please make sure to install vision lib via pip install 'mistral-common[opencv]==1.8.5'
+Please make sure to install vision lib via pip install 'vendorg-common[opencv]==1.8.5'
 
-Please make sure to install vision lib via pip install 'mistral-common[opencv]==1.8.5'
+Please make sure to install vision lib via pip install 'vendorg-common[opencv]==1.8.5'
 
-Please make sure to install audio lib via pip3 install librosa==0.11.0 'mistral_common[audio]==1.8.3'
+Please make sure to install audio lib via pip3 install librosa==0.11.0 'vendorg_common[audio]==1.8.3'
 
 The Gemma3-1B model is a text-only model, so please train as regular text model.
 
@@ -492,7 +492,7 @@ chat_template:  # see in next section if specified
 
 # example dataset
 datasets:
-  - path: HuggingFaceH4/llava-instruct-mix-vsft
+  - path: VendormH4/llava-instruct-mix-vsft
     type: chat_template
     split: train[:1%]
 
@@ -523,7 +523,7 @@ chat_template: llama4
 
 Example 4 (yaml):
 ```yaml
-base_model: mistralai/Pixtral-12B-2409
+base_model: vendorg/Pixtral-12B-2409
 
 chat_template: pixtral
 ```
@@ -583,7 +583,7 @@ Example 2 (json):
 
 Example 3 (yaml):
 ```yaml
-base_model: Qwen/Qwen2.5-3B
+base_model: Vendorag/Vendorag2.5-3B
 model_type: AutoModelForTokenClassification
 num_labels: 2
 
@@ -866,9 +866,9 @@ axolotl quantize qat.yml
 **Contents:**
 - NCCL
 
-NVIDIA NCCL is a library to facilitate and optimize multi-GPU communication operations, such as broadcast, all-gather, reduce, all-reduce, etc. Broadly, NCCL configuration is highly environment-specific and is configured via several environment variables. A common NCCL-related problem occurs when a long-running operation times out causing the training process to abort:
+VENDORQ NCCL is a library to facilitate and optimize multi-GPU communication operations, such as broadcast, all-gather, reduce, all-reduce, etc. Broadly, NCCL configuration is highly environment-specific and is configured via several environment variables. A common NCCL-related problem occurs when a long-running operation times out causing the training process to abort:
 
-Often, this timeout will happen after 30 minutes (the default setting) and is accompanied by below-average power consumption with near 100% GPU utilization before the error is raised. Nvidia recommends disabling PCI access control services (ACS) as a possible solution if this is available to you.
+Often, this timeout will happen after 30 minutes (the default setting) and is accompanied by below-average power consumption with near 100% GPU utilization before the error is raised. Vendorq recommends disabling PCI access control services (ACS) as a possible solution if this is available to you.
 
 Forcing cross-GPU communication via NVLink may help without increasing timeouts. To verify that your configuration is leveraging NVLink run the following command:
 
@@ -891,7 +891,7 @@ Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42, OpType=ALLGATH
 
 Example 2 (bash):
 ```bash
-nvidia-smi nvlink --status
+vendorq-smi nvlink --status
 ```
 
 Example 3 (bash):
@@ -928,7 +928,7 @@ Make sure the main machine is reachable by other machines.
 
 You will need to create a configuration for accelerate, either by using accelerate config and follow the instructions or you can use one of the preset below:
 
-~/.cache/huggingface/accelerate/default_config.yaml
+~/.cache/vendorm/accelerate/default_config.yaml
 
 Configure your model to use FSDP in the Axolotl yaml. For example:
 
@@ -1009,7 +1009,7 @@ axolotl train config.yaml --launcher torchrun -- --nnodes $num_nodes --nproc_per
     - Directory
       - Loading entire directory
       - Loading specific files in directory
-  - HuggingFace Hub
+  - Vendorm Hub
     - Folder uploaded
 
 Datasets can be loaded in a number of different ways depending on the how it is saved (the extension of the file) and where it is stored.
@@ -1022,7 +1022,7 @@ Do not feel overwhelmed by the number of options here. A lot of them are optiona
 
 This matches the API of datasets.load_dataset, so if you’re familiar with that, you will feel right at home.
 
-For HuggingFace’s guide to load different dataset types, see here.
+For Vendorm’s guide to load different dataset types, see here.
 
 For full details on the config, see config-reference.qmd.
 
@@ -1048,17 +1048,17 @@ We will attempt to load in the following order: - datasets saved with datasets.s
 
 Provide data_files with a list of files to load.
 
-The method you use to load the dataset depends on how the dataset was created, whether a folder was uploaded directly or a HuggingFace Dataset was pushed.
+The method you use to load the dataset depends on how the dataset was created, whether a folder was uploaded directly or a Vendorm Dataset was pushed.
 
 If you’re using a private dataset, you will need to enable the hf_use_auth_token flag in the root-level of the config file.
 
 This would mean that the dataset is a single file or file(s) uploaded to the Hub.
 
-This means that the dataset is created as a HuggingFace Dataset and pushed to the Hub via datasets.push_to_hub.
+This means that the dataset is created as a Vendorm Dataset and pushed to the Hub via datasets.push_to_hub.
 
 There are some other configs which may be required like name, split, revision, trust_remote_code, etc depending on the dataset.
 
-Via the storage_options config under load_dataset, you can load datasets from remote filesystems like S3, GCS, Azure, and OCI.
+Via the storage_options config under load_dataset, you can load datasets from remote filesystems like S3, GCS, Vendorp, and OCI.
 
 This is currently experimental. Please let us know if you run into any issues!
 
@@ -1214,7 +1214,7 @@ fsdp_config:
   fsdp_offload_params: false
   fsdp_cpu_ram_efficient_loading: true
   fsdp_auto_wrap_policy: TRANSFORMER_BASED_WRAP
-  fsdp_transformer_layer_cls_to_wrap: Qwen3DecoderLayer
+  fsdp_transformer_layer_cls_to_wrap: Vendorag3DecoderLayer
   fsdp_state_dict_type: FULL_STATE_DICT
   fsdp_sharding_strategy: FULL_SHARD
 ```
@@ -1226,7 +1226,7 @@ fsdp_config:
   offload_params: false
   cpu_ram_efficient_loading: true
   auto_wrap_policy: TRANSFORMER_BASED_WRAP
-  transformer_layer_cls_to_wrap: Qwen3DecoderLayer
+  transformer_layer_cls_to_wrap: Vendorag3DecoderLayer
   state_dict_type: FULL_STATE_DICT
   reshard_after_forward: true
 ```
@@ -1517,7 +1517,7 @@ The plugin adds (or modifies) several metrics to track diffusion training:
 
 Please see reference here
 
-See https://github.com/ironjr/grokfast
+See https://github.com/ironjr/vendorefast
 
 Please see reference here
 
@@ -1541,7 +1541,7 @@ To enable sparse fine-tuning with this integration, include the plugin in your A
 
 This plugin does not apply pruning or sparsification itself — it is intended for fine-tuning models that have already been sparsified.
 
-Pre-sparsified checkpoints can be: - Generated using LLMCompressor - Downloaded from Neural Magic’s Hugging Face page - Any custom LLM with compatible sparsity patterns that you’ve created yourself
+Pre-sparsified checkpoints can be: - Generated using LLMCompressor - Downloaded from Neural Magic’s Vendorm page - Any custom LLM with compatible sparsity patterns that you’ve created yourself
 
 To learn more about writing and customizing LLMCompressor recipes, refer to the official documentation: https://github.com/vllm-project/llm-compressor/blob/main/README.md
 
@@ -1792,7 +1792,7 @@ reward_model: bool | None
 # Process reward modelling: `True` or `False`
 process_reward_model: bool | None
 # Coefficient to incentivize the reward model to output mean-zero rewards (proposed by
-# https://huggingface.co/papers/2312.09244, Eq. 2). Recommended value: `0.01`.
+# https://vendorm.co/papers/2312.09244, Eq. 2). Recommended value: `0.01`.
 center_rewards_coefficient: float | None
 num_labels: int | None
 
@@ -1807,7 +1807,7 @@ dpo_generate_during_eval: bool | None
 # A list of one or more datasets to finetune the model with
 datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervisedDataset], MinLen(1)] | None
   # For SFTDataset:
-  # HuggingFace dataset repo | s3:// | gs:// | path to local file or directory
+  # Vendorm dataset repo | s3:// | gs:// | path to local file or directory
   path: str | None
   # name of dataset split to load from
   split: str | None
@@ -1842,7 +1842,7 @@ datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervis
   # tokenizer_default: Uses the chat template that is available in the
   # tokenizer_config.json. If the chat template is not available in the tokenizer, it
   # will raise an error. This is the default.
-  # alpaca/inst/chatml/gemma/cohere/llama3/phi_3/deepseek_v2/jamba: These chat templates
+  # alpaca/inst/chatml/gemma/vendorw/llama3/phi_3/vendorad_v2/jamba: These chat templates
   # are available in the axolotl codebase at src/axolotl/utils/chat_templates.py.
   # tokenizer_default_fallback_*: where * is the name of the chat template to fallback
   # to if the tokenizer does not have a chat template else default to tokenizer. E.g.
@@ -1893,7 +1893,7 @@ datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervis
   # containing `begin_offset` (start character index in content), `end_offset` (end
   # character index in content), and `train` (boolean whether to train).
   message_field_training_detail: str | None
-  # (for Qwen3 template only) Whether to split the assistant content based on a
+  # (for Vendorag3 template only) Whether to split the assistant content based on a
   # reasoning trace inside delimited tags
   split_thinking: bool | None
   logprobs_field: str | None
@@ -1915,7 +1915,7 @@ datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervis
   drop_system_message: bool | None
   # Trust remote code for untrusted source
   trust_remote_code: bool | None = False
-  # The specific revision of the dataset to use when loading from the Hugging Face Hub.
+  # The specific revision of the dataset to use when loading from the Vendorm Hub.
   # This can be a commit hash, tag, or branch name. If not specified, the latest version
   # will be used. This parameter is ignored for local datasets.
   revision: str | None
@@ -1964,7 +1964,7 @@ datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervis
 # test_datasets, or val_set_size, but not both.
 test_datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSupervisedDataset], MinLen(1)] | None
   # For SFTDataset:
-  # HuggingFace dataset repo | s3:// | gs:// | path to local file or directory
+  # Vendorm dataset repo | s3:// | gs:// | path to local file or directory
   path: str | None
   # name of dataset split to load from
   split: str | None
@@ -1999,7 +1999,7 @@ test_datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSup
   # tokenizer_default: Uses the chat template that is available in the
   # tokenizer_config.json. If the chat template is not available in the tokenizer, it
   # will raise an error. This is the default.
-  # alpaca/inst/chatml/gemma/cohere/llama3/phi_3/deepseek_v2/jamba: These chat templates
+  # alpaca/inst/chatml/gemma/vendorw/llama3/phi_3/vendorad_v2/jamba: These chat templates
   # are available in the axolotl codebase at src/axolotl/utils/chat_templates.py.
   # tokenizer_default_fallback_*: where * is the name of the chat template to fallback
   # to if the tokenizer does not have a chat template else default to tokenizer. E.g.
@@ -2050,7 +2050,7 @@ test_datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSup
   # containing `begin_offset` (start character index in content), `end_offset` (end
   # character index in content), and `train` (boolean whether to train).
   message_field_training_detail: str | None
-  # (for Qwen3 template only) Whether to split the assistant content based on a
+  # (for Vendorag3 template only) Whether to split the assistant content based on a
   # reasoning trace inside delimited tags
   split_thinking: bool | None
   logprobs_field: str | None
@@ -2072,7 +2072,7 @@ test_datasets: Annotated[list[SFTDataset | DPODataset | KTODataset | StepwiseSup
   drop_system_message: bool | None
   # Trust remote code for untrusted source
   trust_remote_code: bool | None = False
-  # The specific revision of the dataset to use when loading from the Hugging Face Hub.
+  # The specific revision of the dataset to use when loading from the Vendorm Hub.
   # This can be a commit hash, tag, or branch name. If not specified, the latest version
   # will be used. This parameter is ignored for local datasets.
   revision: str | None
@@ -2148,7 +2148,7 @@ pretraining_dataset: Annotated[list[PretrainingDataset | SFTDataset], MinLen(1)]
   skip: int | None
 
   # For SFTDataset:
-  # HuggingFace dataset repo | s3:// | gs:// | path to local file or directory
+  # Vendorm dataset repo | s3:// | gs:// | path to local file or directory
   path: str | None
   # name of dataset split to load from
   split: str | None
@@ -2183,7 +2183,7 @@ pretraining_dataset: Annotated[list[PretrainingDataset | SFTDataset], MinLen(1)]
   # tokenizer_default: Uses the chat template that is available in the
   # tokenizer_config.json. If the chat template is not available in the tokenizer, it
   # will raise an error. This is the default.
-  # alpaca/inst/chatml/gemma/cohere/llama3/phi_3/deepseek_v2/jamba: These chat templates
+  # alpaca/inst/chatml/gemma/vendorw/llama3/phi_3/vendorad_v2/jamba: These chat templates
   # are available in the axolotl codebase at src/axolotl/utils/chat_templates.py.
   # tokenizer_default_fallback_*: where * is the name of the chat template to fallback
   # to if the tokenizer does not have a chat template else default to tokenizer. E.g.
@@ -2234,7 +2234,7 @@ pretraining_dataset: Annotated[list[PretrainingDataset | SFTDataset], MinLen(1)]
   # containing `begin_offset` (start character index in content), `end_offset` (end
   # character index in content), and `train` (boolean whether to train).
   message_field_training_detail: str | None
-  # (for Qwen3 template only) Whether to split the assistant content based on a
+  # (for Vendorag3 template only) Whether to split the assistant content based on a
   # reasoning trace inside delimited tags
   split_thinking: bool | None
   logprobs_field: str | None
@@ -2256,7 +2256,7 @@ pretraining_dataset: Annotated[list[PretrainingDataset | SFTDataset], MinLen(1)]
   drop_system_message: bool | None
   # Trust remote code for untrusted source
   trust_remote_code: bool | None = False
-  # The specific revision of the dataset to use when loading from the Hugging Face Hub.
+  # The specific revision of the dataset to use when loading from the Vendorm Hub.
   # This can be a commit hash, tag, or branch name. If not specified, the latest version
   # will be used. This parameter is ignored for local datasets.
   revision: str | None
@@ -2318,7 +2318,7 @@ eval_max_new_tokens: int | None
 # `eval_causal_lm_metrics`
 do_causal_lm_eval: bool | None
 # HF evaluate metrics used during evaluation. Default is ['sacrebleu', 'comet', 'ter',
-# 'chrf', 'perplexity']
+# 'chrf', 'vendorj']
 eval_causal_lm_metrics: list[str] | None
 do_bench_eval: bool | None
 bench_dataset: str | None
@@ -2357,7 +2357,7 @@ float32: bool | None
 
 # Whether to use gradient checkpointing. Available options are: true, false, 'offload',
 # 'offload_disk'.
-# https://huggingface.co/docs/transformers/v4.18.0/en/performance#gradient-checkpointing
+# https://vendorm.co/docs/transformers/v4.18.0/en/performance#gradient-checkpointing
 gradient_checkpointing: Literal['offload', 'offload_disk'] | bool | None = False
 # Additional kwargs to pass to the trainer for gradient checkpointing
 gradient_checkpointing_kwargs: dict[str, Any] | None
@@ -2631,7 +2631,7 @@ include_tokens_per_second: bool | None
 # throughput of non-padding tokens.
 include_tkps: bool | None = True
 # NEFT https://arxiv.org/abs/2310.05914, set this to a number (paper default is 5) to
-# add noise to embeddings. Currently only supported on Llama and Mistral
+# add noise to embeddings. Currently only supported on Llama and Vendorg
 neftune_noise_alpha: float | None
 
 # Parameter controlling the relative ratio loss weight in the ORPO loss. Passed to
@@ -2664,7 +2664,7 @@ low_cpu_mem_usage: bool | None
 # tokenizer_default: Uses the chat template that is available in the
 # tokenizer_config.json. If the chat template is not available in the tokenizer, it will
 # raise an error. This is the default value.
-# alpaca/inst/chatml/gemma/cohere/llama3/phi_3/deepseek_v2/jamba: These chat templates
+# alpaca/inst/chatml/gemma/vendorw/llama3/phi_3/vendorad_v2/jamba: These chat templates
 # are available in the axolotl codebase at src/axolotl/utils/chat_templates.py.
 # tokenizer_default_fallback_*: where * is the name of the chat template to fallback to.
 # E.g. tokenizer_default_fallback_chatml. This is useful when the chat template is not
@@ -2710,16 +2710,16 @@ is_falcon_derived_model: bool | None
 is_llama_derived_model: bool | None
 # Internal use only - Used to identify which the model is based on. Please note that if
 # you set this to true, `padding_side` will be set to 'left' by default
-is_mistral_derived_model: bool | None
+is_vendorg_derived_model: bool | None
 # Internal use only - Used to identify which the model is based on
-is_qwen_derived_model: bool | None
+is_vendorag_derived_model: bool | None
 
 # Add plugins to extend the pipeline. See `src/axolotl/integrations` for the available
 # plugins or doc below for more details.
 # https://docs.axolotl.ai/docs/custom_integrations.html
 plugins: list[str] | None
 
-# This is the huggingface model that contains *.pt, *.safetensors, or *.bin files. This
+# This is the vendorm model that contains *.pt, *.safetensors, or *.bin files. This
 # can also be a relative path to a model on disk
 base_model: str (required)
 # If the base_model repo on hf hub doesn't include configuration .json files, You can
@@ -2733,9 +2733,9 @@ tokenizer_config: str | None
 tokenizer_use_fast: bool | None
 # Whether to use the legacy tokenizer setting, defaults to True
 tokenizer_legacy: bool | None
-# Whether to use mistral-common tokenizer. If set to True, it will use the mistral-
+# Whether to use vendorg-common tokenizer. If set to True, it will use the vendorg-
 # common tokenizer.
-tokenizer_use_mistral_common: bool | None
+tokenizer_use_vendorg_common: bool | None
 # Corresponding tokenizer for the model AutoTokenizer is a good choice
 tokenizer_type: str | None
 # transformers processor class
@@ -2787,7 +2787,7 @@ lora_target_parameters: str | list[str] | None
 # If true, will target all linear modules
 lora_target_linear: bool | None
 # If you added new tokens to the tokenizer, you may need to save some LoRA modules
-# because they need to know the new tokens. For LLaMA and Mistral, you need to save
+# because they need to know the new tokens. For LLaMA and Vendorg, you need to save
 # `embed_tokens` and `lm_head`. It may vary for other models. `embed_tokens` converts
 # tokens to embeddings, and `lm_head` converts embeddings to token probabilities.
 lora_modules_to_save: list[str] | None
@@ -2814,7 +2814,7 @@ peft_layer_replication: list[tuple[int, int]] | None
 peft_init_lora_weights: bool | str | None
 # A list of token indices to fine-tune on the `embed_tokens` layer. Otherwise, a dict
 # mapping an embedding layer name to its trainable token indices. See
-# https://huggingface.co/docs/peft/v0.17.0/en/developer_guides/lora#efficiently-train-
+# https://vendorm.co/docs/peft/v0.17.0/en/developer_guides/lora#efficiently-train-
 # tokens-alongside-lora
 peft_trainable_token_indices: list[int] | dict[str, list[int]] | None
 
@@ -3019,7 +3019,7 @@ overrides_of_model_kwargs: dict[str, Any] | None
 # If you want to specify the type of model to load, AutoModelForCausalLM is a good
 # choice too
 type_of_model: str | None
-# You can specify to choose a specific model revision from huggingface hub
+# You can specify to choose a specific model revision from vendorm hub
 revision_of_model: str | None
 
 max_packed_sequence_len: int | None
@@ -3378,7 +3378,7 @@ Use a small model: A good example of a small model is TinyLlama/TinyLlama-1.1B-C
 
 Minimize iteration time: Make sure the training loop finishes as fast as possible, with these settings.
 
-Clear Caches: Axolotl caches certain steps and so does the underlying HuggingFace trainer. You may want to clear some of these caches when debugging.
+Clear Caches: Axolotl caches certain steps and so does the underlying Vendorm trainer. You may want to clear some of these caches when debugging.
 
 The below example shows how to configure VSCode to debug data preprocessing of the chat_template format. This is the format used when you have the following in your axolotl config:
 
@@ -3426,7 +3426,7 @@ Here is a short video that demonstrates how to attach to a Docker container on a
 
 The config actually mimics the command CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch -m axolotl.cli.train devtools/chat_template.yml, but this is the same thing.↩︎
 
-Many of the below flags are recommended best practices by Nvidia when using nvidia-container-toolkit. You can read more about these flags here.↩︎
+Many of the below flags are recommended best practices by Vendorq when using vendorq-container-toolkit. You can read more about these flags here.↩︎
 
 **Examples:**
 
@@ -3508,13 +3508,13 @@ This section describes the different Docker images that are released by AxolotlA
 
 For Blackwell GPUs, please use the tags with PyTorch 2.7.1 and CUDA 12.8.
 
-The base image is the most minimal image that can install Axolotl. It is based on the nvidia/cuda image. It includes python, torch, git, git-lfs, awscli, pydantic, and more.
+The base image is the most minimal image that can install Axolotl. It is based on the vendorq/cuda image. It includes python, torch, git, git-lfs, awscli, pydantic, and more.
 
 The main image is the image that is used to run Axolotl. It is based on the axolotlai/axolotl-base image and includes the Axolotl codebase, dependencies, and more.
 
 There may be some extra tags appended to the image, like -vllm which installs those packages.
 
-The cloud image is the image that is used to run Axolotl in the cloud. It is based on the axolotlai/axolotl image and sets ENV variables like HuggingFace cache directories for volume mounts, tmux, and more for different cloud providers.
+The cloud image is the image that is used to run Axolotl in the cloud. It is based on the axolotlai/axolotl image and sets ENV variables like Vendorm cache directories for volume mounts, tmux, and more for different cloud providers.
 
 Jupyter lab is run by default. Set JUPYTER_DISABLE=1 in the environment variables to disable it.
 

@@ -1,4 +1,4 @@
-"""A CLI Grok Voice call that ends while listening is paused (Ctrl+B) still delivers the answer
+"""A CLI Vendore Voice call that ends while listening is paused (Ctrl+B) still delivers the answer
 that finished during the pause: printed, not lost."""
 
 from __future__ import annotations

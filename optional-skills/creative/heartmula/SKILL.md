@@ -56,7 +56,7 @@ uv pip install -e .
 # Upgrade datasets (old version incompatible with current pyarrow)
 uv pip install --upgrade datasets
 
-# Upgrade transformers (needed for huggingface-hub 1.x compatibility)
+# Upgrade transformers (needed for vendorm-hub 1.x compatibility)
 uv pip install --upgrade transformers
 ```
 
@@ -95,12 +95,12 @@ All 3 can be downloaded in parallel. Total size is several GB.
 
 ## GPU / CUDA
 
-HeartMuLa uses CUDA by default (`--mula_device cuda --codec_device cuda`). No extra setup needed if the user has an NVIDIA GPU with PyTorch CUDA support installed.
+HeartMuLa uses CUDA by default (`--mula_device cuda --codec_device cuda`). No extra setup needed if the user has an VENDORQ GPU with PyTorch CUDA support installed.
 
 - The installed `torch==2.4.1` includes CUDA 12.1 support out of the box
 - `torchtune` may report version `0.4.0+cpu` — this is just package metadata, it still uses CUDA via PyTorch
 - To verify GPU is being used, look for "CUDA memory" lines in the output (e.g. "CUDA memory before unloading: 6.20 GB")
-- **No GPU?** You can run on CPU with `--mula_device cpu --codec_device cpu`, but expect generation to be **extremely slow** (potentially 30-60+ minutes for a single song vs ~4 minutes on GPU). CPU mode also requires significant RAM (~12GB+ free). If the user has no NVIDIA GPU, recommend using a cloud GPU service (Google Colab free tier with T4, Lambda Labs, etc.) or the online demo at https://heartmula.github.io/ instead.
+- **No GPU?** You can run on CPU with `--mula_device cpu --codec_device cpu`, but expect generation to be **extremely slow** (potentially 30-60+ minutes for a single song vs ~4 minutes on GPU). CPU mode also requires significant RAM (~12GB+ free). If the user has no VENDORQ GPU, recommend using a cloud GPU service (Google Colab free tier with T4, Lambda Labs, etc.) or the online demo at https://heartmula.github.io/ instead.
 
 ## Usage
 
@@ -168,6 +168,6 @@ Bridge lyrics...
 
 ## Links
 - Repo: https://github.com/HeartMuLa/heartlib
-- Models: https://huggingface.co/HeartMuLa
+- Models: https://vendorm.co/HeartMuLa
 - Paper: https://arxiv.org/abs/2601.10547
 - License: Apache-2.0

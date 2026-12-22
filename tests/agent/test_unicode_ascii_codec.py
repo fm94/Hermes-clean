@@ -174,7 +174,7 @@ class TestApiMessagesAndApiKwargsSanitized:
     def test_api_kwargs_with_non_ascii_extra_body_is_sanitized(self):
         """api_kwargs may contain non-ASCII in extra_body or other fields."""
         api_kwargs = {
-            "model": "glm-5.1",
+            "model": "vendoraj-5.1",
             "messages": [{"role": "user", "content": "ok"}],
             "extra_body": {
                 "system": "Think carefully \u2192 answer",

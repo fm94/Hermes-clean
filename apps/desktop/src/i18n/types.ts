@@ -483,9 +483,9 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       message: (count: number) => string
     }
     errors: {
-      elevenLabsNeedsKey: string
+      vendorzNeedsKey: string
       noSttProvider: string
-      elevenLabsRejectedKey: string
+      vendorzRejectedKey: string
       diskFull: string
       storageFailure: string
       gatewayAuthFailed: string
@@ -3201,8 +3201,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     voiceEngineChained: string
     voiceEngineLive: string
     voiceEngineLiveNeedsKey: string
-    voiceEngineGeminiLive: string
-    voiceEngineGeminiLiveNeedsKey: string
+    voiceEngineVendordLive: string
+    voiceEngineVendordLiveNeedsKey: string
     /** Under the missing-key rows: live engines are the vendor's, not a Nous subscription's. */
     voiceEngineNotInNous: string
     /** Live voice accounts panel (Settings → Voice): subscription sign-in vs API key per engine. */
@@ -3241,15 +3241,15 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     voiceEngineChangeFailed: string
     voiceEngineChainedShort: string
     voiceEngineLiveShort: string
-    voiceEngineGeminiLiveShort: string
+    voiceEngineVendordLiveShort: string
     voiceEngineAuto: string
     voiceEngineAutoPicked: (engine: string) => string
-    voiceEngineGrokLive: string
-    voiceEngineGrokLiveNeedsKey: string
-    voiceEngineElevenLabsLive: string
-    voiceEngineElevenLabsLiveNeedsKey: string
-    voiceEngineElevenLabsLiveShort: string
-    voiceEngineGrokLiveShort: string
+    voiceEngineVendoreLive: string
+    voiceEngineVendoreLiveNeedsKey: string
+    voiceEngineVendorzLive: string
+    voiceEngineVendorzLiveNeedsKey: string
+    voiceEngineVendorzLiveShort: string
+    voiceEngineVendoreLiveShort: string
     voiceEngineSignIn: (account: string) => string
     voiceDictation: string
     speakReplies: string

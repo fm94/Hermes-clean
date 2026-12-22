@@ -66,7 +66,7 @@ def _run(home, monkeypatch, *batches, dedup_reset_before: tuple[int, ...] = ()) 
     monkeypatch.setattr("tools.schemas.check_toolset_requirements", lambda *a, **kw: {})
     with patch("agent.process_bootstrap.OpenAI"):
         from run_agent import AIAgent
-        agent = AIAgent(api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        agent = AIAgent(api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                         skip_context_files=True, skip_memory=True, max_iterations=len(batches) + 2)
     agent.client = MagicMock()
     responses = iter([*(_response(b) for b in batches), _response()])

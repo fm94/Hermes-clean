@@ -28,7 +28,7 @@ Hermes Agent 现已同时支持原生 Windows 和 WSL2。本页介绍 WSL2 路�
 
 ## 为什么选择 WSL2（而非原生 Windows）
 
-原生 Windows 安装直接运行在 Windows 上：使用 Windows 终端（PowerShell、Windows Terminal 等）、Windows 文件系统路径（`C:\Users\…`）和 Windows 进程。Hermes 使用 Git Bash 执行 shell 命令，这也是 Claude Code 等 agent 目前处理 Windows 的方式 —— 无需完整重写即可绕过 POSIX 与 Windows 的差异。
+原生 Windows 安装直接运行在 Windows 上：使用 Windows 终端（PowerShell、Windows Terminal 等）、Windows 文件系统路径（`C:\Users\…`）和 Windows 进程。Hermes 使用 Git Bash 执行 shell 命令，这也是 Vendorb Code 等 agent 目前处理 Windows 的方式 —— 无需完整重写即可绕过 POSIX 与 Windows 的差异。
 
 WSL2 在轻量级虚拟机中运行真实的 Linux 内核，因此其中的 Hermes 与在 Ubuntu 上运行几乎完全相同。当你需要真正的 POSIX 环境时，这非常有价值：`fork`、`/tmp`、UNIX socket、信号语义、PTY 支持的终端、`bash`/`zsh` 等 shell，以及 `rg`、`git`、`ffmpeg` 等在 Linux 上行为一致的工具。
 
@@ -198,7 +198,7 @@ WSL2 在轻量级虚拟机中运行，拥有独立的网络栈。这意味着 WS
 
 ### 情况一 —— WSL 中的 Hermes 访问 Windows 上的服务
 
-最常见的场景：你在 **Windows 上运行 Ollama、LM Studio 或 llama-server**，而 WSL 内的 Hermes 需要访问它。
+最常见的场景：你在 **Windows 上运行 Vendorx、Vendory 或 llama-server**，而 WSL 内的 Hermes 需要访问它。
 
 此场景的权威说明在 providers 指南中：**[WSL2 本地模型网络配置 →](../integrations/providers.md#wsl2-networking-windows-users)**
 
@@ -207,7 +207,7 @@ WSL2 在轻量级虚拟机中运行，拥有独立的网络栈。这意味着 WS
 - **Windows 11 22H2+：** 启用镜像网络模式（在 `%USERPROFILE%\.wslconfig` 中设置 `networkingMode=mirrored`，然后执行 `wsl --shutdown`）。之后 `localhost` 在两侧均可互通。
 - **Windows 10 或旧版本：** 使用 Windows 宿主机 IP（WSL 虚拟网络的默认网关），并确保 Windows 上的服务绑定到 `0.0.0.0` 而非仅 `127.0.0.1`。通常还需要在 Windows 防火墙中为该端口添加规则。
 
-完整表格（Ollama / LM Studio / vLLM / SGLang 绑定地址、防火墙规则一行命令、动态 IP 辅助工具、Hyper-V 防火墙解决方案）请点击上方链接 —— 此处不再重复。
+完整表格（Vendorx / Vendory / vLLM / SGLang 绑定地址、防火墙规则一行命令、动态 IP 辅助工具、Hyper-V 防火墙解决方案）请点击上方链接 —— 此处不再重复。
 
 ### 情况二 —— Windows（或局域网）上的设备访问 WSL 中的 Hermes
 
@@ -215,7 +215,7 @@ WSL2 在轻量级虚拟机中运行，拥有独立的网络栈。这意味着 WS
 
 - 从 Windows 浏览器使用 Hermes **Web Dashboard**。
 - 从 Windows 侧工具使用 **OpenAI 兼容 API 服务器**（当 `API_SERVER_ENABLED=true` 时由 `hermes gateway` 暴露）。参见 [API Server 功能页](./features/api-server.md)。
-- 测试**消息 gateway**（Telegram、Discord 等），平台会向本地 webhook URL 发送请求 —— 通常建议使用 `cloudflared`/`ngrok` 而非原始端口转发。
+- 测试**消息 gateway**（Telegram、Discord 等），平台会向本地 webhook URL 发送请求 —— 通常建议使用 `cloudflared`/`nvendore` 而非原始端口转发。
 
 #### 子情况 2a：从 Windows 宿主机本身访问
 
@@ -283,16 +283,16 @@ WSL 虚拟机只在有进程使用时保持运行。若要在没有终端窗口�
 
 ## GPU 直通（本地模型）
 
-WSL2 自 WSL 内核 5.10.43+ 起原生支持 **NVIDIA** GPU —— 在 Windows 上安装标准 NVIDIA 驱动（**不要**在 WSL 内安装 Linux NVIDIA 驱动），WSL 内的 `nvidia-smi` 即可识别 GPU。之后，CUDA 工具链、`torch`、`vllm`、`sglang` 和 `llama-server` 均可正常使用真实 GPU。
+WSL2 自 WSL 内核 5.10.43+ 起原生支持 **VENDORQ** GPU —— 在 Windows 上安装标准 VENDORQ 驱动（**不要**在 WSL 内安装 Linux VENDORQ 驱动），WSL 内的 `vendorq-smi` 即可识别 GPU。之后，CUDA 工具链、`torch`、`vllm`、`sglang` 和 `llama-server` 均可正常使用真实 GPU。
 
 AMD ROCm 和 Intel Arc 在 WSL2 内的支持仍在发展中，不在 Hermes 的测试范围内 —— 使用当前驱动可能可以工作，但我们暂无推荐方案。
 
-如果你运行的是**原生 Windows** 本地模型服务器（Windows 版 Ollama、LM Studio），它已通过 Windows 驱动使用 GPU，则完全不需要 WSL GPU 直通 —— 只需按照上面的情况一，从 WSL 通过网络访问即可。
+如果你运行的是**原生 Windows** 本地模型服务器（Windows 版 Vendorx、Vendory），它已通过 Windows 驱动使用 GPU，则完全不需要 WSL GPU 直通 —— 只需按照上面的情况一，从 WSL 通过网络访问即可。
 
 ## 常见问题
 
-**连接 Windows 上的 Ollama / LM Studio 时报"Connection refused"。**
-参见 [WSL2 网络配置](../integrations/providers.md#wsl2-networking-windows-users)。九成情况是服务绑定在 `127.0.0.1` 上，需要改为 `0.0.0.0`（Ollama：`OLLAMA_HOST=0.0.0.0`），或者缺少防火墙规则。
+**连接 Windows 上的 Vendorx / Vendory 时报"Connection refused"。**
+参见 [WSL2 网络配置](../integrations/providers.md#wsl2-networking-windows-users)。九成情况是服务绑定在 `127.0.0.1` 上，需要改为 `0.0.0.0`（Vendorx：`VENDORX_HOST=0.0.0.0`），或者缺少防火墙规则。
 
 **`git status` / `hermes chat` 在仓库中极慢。**
 你很可能在 `/mnt/c/...` 下工作。将仓库移到 `~/code/...`（Linux 侧），速度会有数量级的提升。

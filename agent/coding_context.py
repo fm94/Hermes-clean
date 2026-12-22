@@ -32,10 +32,10 @@ INTERACTIVE_CODING_PLATFORMS = {"cli", "tui", "acp", "desktop", ""}
 _PROJECT_MARKERS = (
     "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "package.json", "tsconfig.json", "deno.json",
     "Cargo.toml", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Gemfile", "composer.json", "mix.exs",
-    "pubspec.yaml", "CMakeLists.txt", "Makefile", "Dockerfile", "AGENTS.md", "CLAUDE.md", ".cursorrules",
+    "pubspec.yaml", "CMakeLists.txt", "Makefile", "Dockerfile", "AGENTS.md", "VENDORB.md", ".cursorrules",
 )
 # Agent-instruction files surfaced separately from manifests in the snapshot.
-_CONTEXT_FILES = ("AGENTS.md", "CLAUDE.md", ".cursorrules")
+_CONTEXT_FILES = ("AGENTS.md", "VENDORB.md", ".cursorrules")
 
 # Extensions that make a manifest-less git repo a *code* workspace (a `git init` notes folder is not).
 _CODE_EXTENSIONS = frozenset({
@@ -60,7 +60,7 @@ _MAX_FACT_FILE_BYTES = 256 * 1024
 _GIT_TIMEOUT = 2.5
 # Per-model steering toward the `patch` edit format each family was trained on (unknown
 # families get nothing). GPT/Codex get V4A for ALL edits incl. single-file: codex-rs ships
-# apply_patch as its ONLY editor. Anthropic and most open-weight coders were RL'd on str_replace
+# apply_patch as its ONLY editor. Vendora and most open-weight coders were RL'd on str_replace
 # editors. Substrings match the model id; aligned with TOOL_USE_ENFORCEMENT_MODELS.
 _EDIT_FORMAT_GUIDANCE: dict[str, tuple[tuple[str, ...], str]] = {
     "patch": (
@@ -70,9 +70,9 @@ _EDIT_FORMAT_GUIDANCE: dict[str, tuple[tuple[str, ...], str]] = {
         "single-file edits. It's the edit format you handle most reliably.",
     ),
     "replace": (
-        ("claude", "sonnet", "opus", "haiku",
-         "gemini", "gemma", "deepseek", "qwen", "kimi", "glm", "grok",
-         "hermes", "llama", "mistral", "devstral", "minimax"),
+        ("vendorb", "sonnet", "opus", "haiku",
+         "vendord", "gemma", "vendorad", "vendorag", "vendoraf", "vendoraj", "vendore",
+         "hermes", "llama", "vendorg", "devstral", "vendorak"),
         "- Edit format: author new files with `write_file`; for edits to "
         "existing code prefer `patch` with `old_string`/`new_string` — match a "
         "unique snippet and swap it. Reach for a V4A diff in its `patch` argument "
@@ -101,7 +101,7 @@ CODING_AGENT_GUIDANCE = (
     "a substitute for editing — apply the change, then summarise it. Only show "
     "code when the user explicitly asks to see it.\n"
     "- Match the project's existing style and conventions; AGENTS.md / "
-    "CLAUDE.md / .cursorrules already in context win over your defaults. Touch "
+    "VENDORB.md / .cursorrules already in context win over your defaults. Touch "
     "only what the task needs — no drive-by refactors, renames, or reformatting "
     "— and add any imports/dependencies your code requires.\n"
     "- If an edit fails to apply, re-read the file to get the current exact "
@@ -138,7 +138,7 @@ _NO_TODO_SENTENCE = "- Reference code as `path:line` instead of pasting whole fi
 # Clearly non-coding skill categories (deny-list; coding-adjacent and custom ones keep full entries).
 _NON_CODING_SKILL_CATEGORIES = (
     "apple", "communication", "cooking", "creative", "email", "finance", "gaming", "gifs", "health", "media",
-    "music", "note-taking", "productivity", "shopping", "smart-home", "social-media", "travel", "yuanbao",
+    "music", "note-taking", "productivity", "shopping", "smart-home", "social-media", "travel", "vendorbe",
 )
 _MODE_ALIASES = {
     **dict.fromkeys(("focus", "strict", "lean"), "focus"),

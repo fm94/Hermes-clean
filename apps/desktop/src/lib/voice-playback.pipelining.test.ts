@@ -21,7 +21,7 @@ vi.mock('@/lib/voice-client-direct', async importOriginal => ({
     min_len: 20,
     mode: 'direct',
     model: 'kokoro',
-    provider: 'deepinfra',
+    provider: 'vendorl',
     speed: null,
     voice: 'af_bella',
     wire: 'openai-speech'

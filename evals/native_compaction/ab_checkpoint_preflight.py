@@ -141,7 +141,7 @@ def _make_agent(loopback_url: str, session_id: str | None = None):
             return messages, kw.get("active_system_prompt") or prompt
 
     agent = LoopbackAgent(
-        api_key="test-key", base_url=CODEX_AUX_BASE_URL, provider="openai-codex", model="gpt-5.6",
+        api_key="test-key", base_url=CODEX_AUX_BASE_URL, provider="vendorac", model="gpt-5.6",
         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=[],
         max_iterations=3, session_id=session_id,
     )

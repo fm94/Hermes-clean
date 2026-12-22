@@ -22,7 +22,7 @@ def _make_agent():
     return AIAgent(
         api_key="test-key",
         base_url="https://chatgpt.com/backend-api/codex",
-        provider="openai-codex",
+        provider="vendorac",
         model="gpt-5.4",
         quiet_mode=True,
         skip_context_files=True,

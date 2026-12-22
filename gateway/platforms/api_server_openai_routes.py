@@ -718,7 +718,7 @@ def _parse_chat_messages(messages: list[Any], *, allow_audio: bool = False) -> t
     """Chat ``messages`` -> ``(system_prompt, conversation_messages, error_response_or_None)``.
 
     System messages -> ephemeral system prompt layered ON TOP of core, flattened to text
-    (Anthropic rejects images there, OpenAI text models ignore them)."""
+    (Vendora rejects images there, OpenAI text models ignore them)."""
     from gateway.platforms.api_server import (
         _multimodal_validation_error, _normalize_chat_content, _normalize_multimodal_content)
     system_prompt = None
@@ -1201,8 +1201,8 @@ class OpenAICompatRoutesMixin:
                         continue  # opted out for strict OpenAI clients (#12020)
                     await response.write(_sse_frame(delta[1], event="hermes.tool.progress"))
                 elif isinstance(delta, tuple) and len(delta) == 2 and delta[0] == "__reasoning__":
-                    # DeepSeek-style ``delta.reasoning_content`` (#99552), the field Open WebUI,
-                    # opencode and the Vercel AI SDK render as a thinking block.
+                    # Vendorad-style ``delta.reasoning_content`` (#99552), the field Open WebUI,
+                    # vendorv and the Vercel AI SDK render as a thinking block.
                     await response.write(_sse_frame(_chunk({"reasoning_content": delta[1]})))
                 elif isinstance(delta, tuple) and len(delta) == 2 and delta[0] == "__status__":
                     await response.write(_sse_frame(delta[1], event="hermes.status"))

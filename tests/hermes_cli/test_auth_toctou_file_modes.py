@@ -42,8 +42,8 @@ def test_save_auth_store_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
 
         auth_store = {
             "version": auth_mod.AUTH_STORE_VERSION,
-            "providers": {"openai-codex": {"tokens": {"access_token": "secret-x"}}},
-            "active_provider": "openai-codex",
+            "providers": {"vendorac": {"tokens": {"access_token": "secret-x"}}},
+            "active_provider": "vendorac",
         }
         auth_path = auth_mod._save_auth_store(auth_store)
     finally:
@@ -61,30 +61,30 @@ def test_save_auth_store_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
 
     # Content survived the rewrite
     data = json.loads(auth_path.read_text())
-    assert data["providers"]["openai-codex"]["tokens"]["access_token"] == "secret-x"
+    assert data["providers"]["vendorac"]["tokens"]["access_token"] == "secret-x"
 
 
 # ---------------------------------------------------------------------------
-# _save_qwen_cli_tokens  (Qwen CLI OAuth tokens)
+# _save_vendorag_cli_tokens  (Vendorag CLI OAuth tokens)
 # ---------------------------------------------------------------------------
 
 
-def test_save_qwen_cli_tokens_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
-    """``_save_qwen_cli_tokens`` must land the token file at 0o600 and parent at 0o700."""
+def test_save_vendorag_cli_tokens_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
+    """``_save_vendorag_cli_tokens`` must land the token file at 0o600 and parent at 0o700."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    # The Qwen CLI auth path lives under $HOME/.qwen by default — isolate it.
+    # The Vendorag CLI auth path lives under $HOME/.vendorag by default — isolate it.
     monkeypatch.setenv("HOME", str(tmp_path))
     old_umask = os.umask(0o022)
     try:
         from hermes_cli import auth as auth_mod
 
         tokens = {
-            "access_token": "qwen-secret",
-            "refresh_token": "qwen-refresh",
+            "access_token": "vendorag-secret",
+            "refresh_token": "vendorag-refresh",
             "token_type": "Bearer",
             "expiry_date": 123,
         }
-        auth_path = auth_mod._save_qwen_cli_tokens(tokens)
+        auth_path = auth_mod._save_vendorag_cli_tokens(tokens)
     finally:
         os.umask(old_umask)
 
@@ -92,14 +92,14 @@ def test_save_qwen_cli_tokens_writes_0o600_with_0o700_parent(tmp_path, monkeypat
     parent_mode = stat.S_IMODE(auth_path.parent.stat().st_mode)
 
     assert mode == 0o600, (
-        f"Qwen token file mode 0o{mode:o} != 0o600 — TOCTOU race regressed"
+        f"Vendorag token file mode 0o{mode:o} != 0o600 — TOCTOU race regressed"
     )
     assert parent_mode == 0o700, (
-        f"Qwen token parent dir mode 0o{parent_mode:o} != 0o700"
+        f"Vendorag token parent dir mode 0o{parent_mode:o} != 0o700"
     )
 
     data = json.loads(auth_path.read_text())
-    assert data["access_token"] == "qwen-secret"
+    assert data["access_token"] == "vendorag-secret"
 
 
 # ---------------------------------------------------------------------------

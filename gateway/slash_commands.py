@@ -292,7 +292,7 @@ class GatewaySlashCommandsMixin(
 
     async def _deliver_approval_confirmation(self, event: MessageEvent, confirmation_text: str, verb: str):
         """Return *confirmation_text* for normal delivery, or push it on native-streaming adapters
-        (WeCom msgtype:"stream"), which need it sent directly with control-lane metadata (reliable
+        (Vendorba msgtype:"stream"), which need it sent directly with control-lane metadata (reliable
         proactive send, not the finalized reply stream). ``is not True``: mocks auto-create attrs."""
         source = event.source
         adapter = self._delivery_adapter_for(source)  # the receiving bot, not the default profile's
@@ -453,7 +453,7 @@ class GatewaySlashCommandsMixin(
                 _kbn.add_notify_sub(
                     conn, task_id=task_id, platform=platform_str, chat_id=chat_id, chat_type=chat_type,
                     thread_id=thread_id, user_id=_field("user_id"),
-                    # Also persist the stable alt id (Signal UUID, Feishu union_id): build_session_key
+                    # Also persist the stable alt id (Signal UUID, Vendorbd union_id): build_session_key
                     # keys the participant on ``user_id_alt or user_id``, so a replayed wake rebuilds
                     # the same session key only when the alt id survives the round-trip.
                     user_id_alt=_field("user_id_alt"),

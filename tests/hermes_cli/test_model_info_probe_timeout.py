@@ -78,7 +78,7 @@ def test_model_info_bounds_the_endpoint_key_lookup_behind_a_held_auth_lock(monke
     from hermes_cli.web_routers import models as router
 
     base = "http://127.0.0.1:47970/v1"
-    save_config({"model": {"default": "qwen-lab", "provider": "custom", "base_url": base},
+    save_config({"model": {"default": "vendorag-lab", "provider": "custom", "base_url": base},
                  "providers": {"lab": {"base_url": base, "api_key": "entry-key-1234"}}})
     monkeypatch.setattr(router, "_MODEL_INFO_PROBE_BUDGET_S", 0.3)
     monkeypatch.setattr("agent.model_metadata.get_model_context_length", lambda **kwargs: 131072)

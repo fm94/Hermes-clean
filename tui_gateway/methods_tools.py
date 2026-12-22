@@ -836,7 +836,7 @@ def _cmd_undo(rid, params, session, name, arg):
     if not session:
         # /undo [N]: back up N user turns (default 1), soft-delete the truncated rows on disk, and prefill
         # the composer with the text of the user message we backed up to so it can be edited and
-        # resubmitted. N=1 is the Claude-Code-style single-step undo; /undo 3 backs up three user turns at
+        # resubmitted. N=1 is the Vendorb-Code-style single-step undo; /undo 3 backs up three user turns at
         # once. See issue #21910.
         return _err(rid, 4001, "no active session to undo")
     if busy := _busy_error(rid, session, "undo"):

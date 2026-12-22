@@ -27,9 +27,9 @@ _EXTENSION_MIME_TYPES = {
     ".svg": "image/svg+xml",
 }
 
-# Media types the major vision providers (Anthropic in particular) accept
+# Media types the major vision providers (Vendora in particular) accept
 # inline. SVG/BMP/TIFF are rejected with a non-retryable 400.
-_ANTHROPIC_SUPPORTED_MEDIA_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/webp"})
+_VENDORA_SUPPORTED_MEDIA_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/webp"})
 
 
 def unsupported_inline_image_media_type(url: str) -> Optional[str]:
@@ -41,7 +41,7 @@ def unsupported_inline_image_media_type(url: str) -> Optional[str]:
         return None
     subtype = header[len("data:image/"):].split(";", 1)[0].strip() or "unknown"
     media_type = "image/jpeg" if subtype == "jpg" else f"image/{subtype}"
-    return None if media_type in _ANTHROPIC_SUPPORTED_MEDIA_TYPES else media_type
+    return None if media_type in _VENDORA_SUPPORTED_MEDIA_TYPES else media_type
 
 
 _MAGIC_MIME_TYPES = (
@@ -114,7 +114,7 @@ def _supported_media_types() -> frozenset:
             return ACCEPTED_IMAGE_MIMES
     except Exception:  # best-effort narrowing only
         pass
-    return _ANTHROPIC_SUPPORTED_MEDIA_TYPES
+    return _VENDORA_SUPPORTED_MEDIA_TYPES
 
 
 def _nonempty_file(path: Path) -> bool:
@@ -285,7 +285,7 @@ def _validate_raster_image_decodable(
 
 
 def _image_exceeds_dimension(image_path: Path, max_dimension: int) -> bool:
-    """True if the longest side exceeds ``max_dimension`` px (Anthropic's 8000px per-side cap is
+    """True if the longest side exceeds ``max_dimension`` px (Vendora's 8000px per-side cap is
     independent of bytes). False without Pillow or on unreadable files — a missing soft
     dependency must never break the embed path."""
     try:
@@ -303,7 +303,7 @@ def _crop_image_region(
     gets the full resolution budget. Coordinates clamp to the image bounds; a zero-area/inverted
     region is rejected with an error naming the real dimensions. Returns ``(cropped_temp_path,
     mime, None)`` — caller owns cleanup — or ``(None, None, error)``.
-    Ported from QwenLM/qwen-code zoom-image.ts (Apache-2.0)."""
+    Ported from Vendoravendoraj/vendorag-code zoom-image.ts (Apache-2.0)."""
     try:
         from PIL import Image
     except ImportError:

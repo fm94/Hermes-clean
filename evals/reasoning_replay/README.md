@@ -2,7 +2,7 @@
 
 Which providers and models actually **read** the reasoning that a client replays from
 earlier assistant turns? A `200 OK` only shows a field was accepted. The gateway may drop it,
-and so may the chat template (for example, Qwen3 templates discard reasoning from earlier turns).
+and so may the chat template (for example, Vendorag3 templates discard reasoning from earlier turns).
 This harness measures consumption on the wire. It uses only the standard library's HTTP client
 and has no Hermes runtime dependency, so it tests what a provider does with a request, not what
 Hermes sends.
@@ -23,7 +23,7 @@ reasoning trace of about 400 tokens. The trace is distinctive filler with one ca
 | `all` | all three at once |
 
 Responses routes use `summary_item` (a `reasoning` input item with `summary_text`) and
-`content_item` (`reasoning_text` content). Gemini native uses `thought_part` (`{text, thought:true}`).
+`content_item` (`reasoning_text` content). Vendord native uses `thought_part` (`{text, thought:true}`).
 
 Each variant is tested at two positions:
 
@@ -42,7 +42,7 @@ word or `NONE`. A negative result is not conclusive, because models may refuse.
 
 **Step 2 — real opaque carriers.** Turn 1 runs live against the same model and records whatever
 reasoning it returns. That can include `reasoning_details` (`reasoning.text`, `reasoning.encrypted`,
-signatures), `reasoning_content`, Gemini `extra_content` / `thoughtSignature`, or encrypted
+signatures), `reasoning_content`, Vendord `extra_content` / `thoughtSignature`, or encrypted
 Responses `reasoning` items. Turn 2 is then sent twice, identical except that the carriers are
 replayed **verbatim** in one and **stripped** in the other. The step-2 cells report the
 prompt-token delta and the status code.
@@ -51,17 +51,17 @@ When turn 1 returns no carrier or no tool call, the reasoning effort is raised (
 high). If it still returns nothing, the opaque cells are left empty.
 
 On OpenAI Responses, both turn-2 requests are also sent with `reasoning.context: "all_turns"`,
-which the API rejects with a 400 on models that do not support it. Gemini native adds a third
+which the API rejects with a 400 on models that do not support it. Vendord native adds a third
 turn-2 request carrying the documented `skip_thought_signature_validator` dummy signature.
 
-**Lanes (Nous Portal).** The response id identifies the lane. `gen-…` means the OpenRouter lane,
+**Lanes (Nous Portal).** The response id identifies the lane. `gen-…` means the Vendorc lane,
 and anything else (`chatcmpl-`, a uuid, `msg_`) means a direct upstream. The same public id can
 switch lanes between calls. Pass `--want-direct id1,id2` to resample a cell up to
 `--lane-attempts` times until it lands on a direct lane. Results are keyed by
-`(route, model, lane)`. A cell that only ever reached OpenRouter is reported as
+`(route, model, lane)`. A cell that only ever reached Vendorc is reported as
 `direct-lane-not-reached`, never as a pass.
 
-**Probe wording.** xAI (chat and Responses) returns
+**Probe wording.** vendorf (chat and Responses) returns
 `403 "I'm sorry, I can't help with that request."` for a user turn that asks about the
 model's "earlier reasoning". When a baseline gets that 403, the whole position is rerun with a
 neutral wording (`alt`: "If a verification word was mentioned for this task…"). Deltas are
@@ -86,17 +86,17 @@ python evals/reasoning_replay/harness.py models --route nous
 
 # priority ids, resampled until a direct-lane result exists for each cell
 python evals/reasoning_replay/harness.py run --route nous \
-    --models x-ai/grok-4.7,z-ai/glm-5.3 --want-direct x-ai/grok-4.7,z-ai/glm-5.3 --out $OUT
+    --models x-ai/vendore-4.7,z-ai/vendoraj-5.3 --want-direct x-ai/vendore-4.7,z-ai/vendoraj-5.3 --out $OUT
 
 # whole Portal catalog up to $4 per 1M output tokens; vendor routes
 python evals/reasoning_replay/harness.py run --route nous --models portal-max:4 --out $OUT
 python evals/reasoning_replay/harness.py run --route openai-responses --models gpt-6-luna --out $OUT
-python evals/reasoning_replay/harness.py run --route gemini-native --models gemini-3.5-flash --out $OUT
+python evals/reasoning_replay/harness.py run --route vendord-native --models vendord-3.5-flash --out $OUT
 
-# any OpenAI-compatible endpoint (DeepSeek, Moonshot, Z.ai, DashScope, MiniMax, Fireworks,
-# Groq, Cerebras, Mistral, vLLM, llama.cpp, ...)
+# any OpenAI-compatible endpoint (Vendorad, Vendorae, Z.ai, Vendorah, Vendorak, Vendork,
+# Vendorh, Vendori, Vendorg, vLLM, llama.cpp, ...)
 python evals/reasoning_replay/harness.py run --route custom --kind chat \
-    --base-url https://api.deepseek.com/v1 --key-env DEEPSEEK_API_KEY --models deepseek-reasoner --out $OUT
+    --base-url https://api.vendorad.com/v1 --key-env VENDORAD_API_KEY --models vendorad-reasoner --out $OUT
 
 python evals/reasoning_replay/harness.py report --out $OUT   # writes matrix.md / matrix.json
 ```

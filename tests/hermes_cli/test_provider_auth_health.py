@@ -18,8 +18,8 @@ from hermes_cli.provider_auth_health import (
     AuthHealthStatus,
     StaleReason,
     TransientAuthEvalError,
-    _load_anthropic_owned_state,
-    _refresh_hermes_anthropic_pkce,
+    _load_vendora_owned_state,
+    _refresh_hermes_vendora_pkce,
     evaluate_provider_auth_health,
     make_health,
     verify_and_restore_provider_auth,
@@ -74,7 +74,7 @@ def test_property_monitor_state_machine_invariants(tmp_path_factory, ops):
     """
     reset_monitor_state_for_tests()
     home = tmp_path_factory.mktemp("home")
-    provider, expected_is_401 = "anthropic", False
+    provider, expected_is_401 = "vendora", False
 
     with patch("hermes_cli.provider_auth_monitor._current_home_path", return_value=home):
         def _run_eval_401(p, **_kw):
@@ -135,7 +135,7 @@ def test_property_monitor_state_machine_invariants(tmp_path_factory, ops):
 @given(
     events=st.lists(
         st.tuples(
-            st.sampled_from(["openai-codex", "anthropic"]),
+            st.sampled_from(["vendorac", "vendora"]),
             st.sampled_from([None, "work"]),
             st.sampled_from(["stale", "healthy", "absent"]),
             st.integers(min_value=1, max_value=500),
@@ -199,23 +199,23 @@ def test_codex_manual_refresh_uses_real_signature_and_classifies_outcomes(
     with patch("hermes_cli.auth.get_provider_auth_state", return_value={"tokens": {"access_token": "tok-1"}}), \
          patch("hermes_cli.auth_codex.resolve_codex_runtime_credentials", autospec=True, side_effect=_fake_resolve) as resolve, \
          patch("hermes_cli.provider_auth_health._probe_codex_active", return_value=probe_result or ("accepted", "")):
-        health = verify_and_restore_provider_auth("openai-codex")
+        health = verify_and_restore_provider_auth("vendorac")
     assert health.status is expected_status and health.reason is expected_reason
     assert any(call.kwargs.get("refresh_if_expiring") is True for call in resolve.call_args_list)
     with patch("hermes_cli.auth.get_provider_auth_state", return_value=None), \
          patch("hermes_cli.auth.read_credential_pool", return_value=[]):
-        assert verify_and_restore_provider_auth("openai-codex").status is AuthHealthStatus.ABSENT
+        assert verify_and_restore_provider_auth("vendorac").status is AuthHealthStatus.ABSENT
 
 
-def test_anthropic_spec_dead_row_transient_none_and_post_commit_rotation(tmp_path):
+def test_vendora_spec_dead_row_transient_none_and_post_commit_rotation(tmp_path):
     future_ms = int((time.time() + 3600) * 1000)
     dead = SimpleNamespace(id="r0", auth_type="oauth", source="manual:hermes_pkce", access_token="revoked", refresh_token="rt0", expires_at_ms=future_ms, last_status="dead")
     live = SimpleNamespace(id="r1", auth_type="oauth", source="manual:hermes_pkce", access_token="good", refresh_token="rt1", expires_at_ms=future_ms, last_status="ok")
     probed: list[str] = []
-    with patch("agent.anthropic_credentials.read_hermes_oauth_credentials", return_value=None), \
+    with patch("agent.vendora_credentials.read_hermes_oauth_credentials", return_value=None), \
          patch("agent.credential_pool.load_pool", return_value=SimpleNamespace(entries=lambda: [dead, live])), \
-         patch("hermes_cli.provider_auth_health._probe_anthropic_active", side_effect=lambda t: (probed.append(t) or ("accepted", ""))):
-        assert verify_and_restore_provider_auth("anthropic").status is AuthHealthStatus.HEALTHY
+         patch("hermes_cli.provider_auth_health._probe_vendora_active", side_effect=lambda t: (probed.append(t) or ("accepted", ""))):
+        assert verify_and_restore_provider_auth("vendora").status is AuthHealthStatus.HEALTHY
     assert probed == ["good"]
 
     exp = SimpleNamespace(id="r2", auth_type="oauth", source="manual:hermes_pkce", access_token="exp", refresh_token="rt2", expires_at_ms=1, last_status="ok")
@@ -225,13 +225,13 @@ def test_anthropic_spec_dead_row_transient_none_and_post_commit_rotation(tmp_pat
         def _refresh_entry(self, entry, *, force=False):
             entry.last_status = "exhausted"
 
-    with patch("agent.anthropic_credentials.read_hermes_oauth_credentials", return_value=None), \
+    with patch("agent.vendora_credentials.read_hermes_oauth_credentials", return_value=None), \
          patch("agent.credential_pool.load_pool", return_value=_TransientPool()):
         with pytest.raises(TransientAuthEvalError):
-            evaluate_provider_auth_health("anthropic", attempt_refresh=True, raise_on_transient=True)
-        assert verify_and_restore_provider_auth("anthropic").reason is StaleReason.PROBE_UNREACHABLE
+            evaluate_provider_auth_health("vendora", attempt_refresh=True, raise_on_transient=True)
+        assert verify_and_restore_provider_auth("vendora").reason is StaleReason.PROBE_UNREACHABLE
 
-    oauth_file = tmp_path / ".anthropic_oauth.json"
+    oauth_file = tmp_path / ".vendora_oauth.json"
     oauth_file.write_text(json.dumps({"accessToken": "old", "refreshToken": "OLD_RT", "expiresAt": 1}), encoding="utf-8")
 
     class _RotateFailPool:
@@ -241,13 +241,13 @@ def test_anthropic_spec_dead_row_transient_none_and_post_commit_rotation(tmp_pat
             raise RuntimeError("post-commit error")
 
     with patch("agent.credential_pool.load_pool", return_value=_RotateFailPool()), \
-         patch("agent.anthropic_credentials._get_hermes_oauth_file", return_value=oauth_file):
-        assert _refresh_hermes_anthropic_pkce({"accessToken": "old", "refreshToken": "OLD_RT", "expiresAt": 1}) == "rotated"
+         patch("agent.vendora_credentials._get_hermes_oauth_file", return_value=oauth_file):
+        assert _refresh_hermes_vendora_pkce({"accessToken": "old", "refreshToken": "OLD_RT", "expiresAt": 1}) == "rotated"
 
-    with patch("agent.anthropic_credentials.read_hermes_oauth_credentials", return_value=None), \
+    with patch("agent.vendora_credentials.read_hermes_oauth_credentials", return_value=None), \
          patch("agent.credential_pool.load_pool", side_effect=OSError("disk error")):
         with pytest.raises(TransientAuthEvalError):
-            _load_anthropic_owned_state()
+            _load_vendora_owned_state()
 
 
 def test_late_rejection_and_inconclusive_retry_preserve_verified_and_401_state(tmp_path):
@@ -255,7 +255,7 @@ def test_late_rejection_and_inconclusive_retry_preserve_verified_and_401_state(t
     1. A late 401 from an older Refresh cannot undo a newer verified HEALTHY replacement (while fresh turn 401s still apply).
     2. live 401 -> manual HTTP 503 (PROBE_UNREACHABLE) -> timer tick must NOT clear back to HEALTHY.
     """
-    provider = "openai-codex"
+    provider = "vendorac"
     seen: list[AuthHealthStatus] = []
     unsub = register_health_listener(lambda h: seen.append(h.status))
     try:
@@ -334,9 +334,9 @@ def test_surface_filter_file_watch_rotation_and_multiprofile_queue(tmp_path):
     unsub = register_health_listener(seen.append)
     try:
         for bad in (
-            {"layer": "auth", "auth_kind": "api_key", "provider": "anthropic"},
-            {"layer": "network", "auth_kind": "oauth", "provider": "openai-codex"},
-            {"layer": "auth", "auth_kind": "oauth", "provider": "openrouter"},
+            {"layer": "auth", "auth_kind": "api_key", "provider": "vendora"},
+            {"layer": "network", "auth_kind": "oauth", "provider": "vendorac"},
+            {"layer": "auth", "auth_kind": "oauth", "provider": "vendorc"},
         ):
             notify_auth_surface_failure(bad)
         assert seen == []
@@ -347,28 +347,28 @@ def test_surface_filter_file_watch_rotation_and_multiprofile_queue(tmp_path):
     home.mkdir()
     auth_file = home / "auth.json"
     doc = {
-        "providers": {"openai-codex": {"tokens": {"access_token": "tok-1", "refresh_token": "rt-1"}}},
-        "credential_pool": {"anthropic": [{"id": "a1", "auth_type": "oauth", "source": "manual:hermes_pkce", "access_token": "anth-1", "refresh_token": "art-1", "last_status": "ok"}]},
+        "providers": {"vendorac": {"tokens": {"access_token": "tok-1", "refresh_token": "rt-1"}}},
+        "credential_pool": {"vendora": [{"id": "a1", "auth_type": "oauth", "source": "manual:hermes_pkce", "access_token": "anth-1", "refresh_token": "art-1", "last_status": "ok"}]},
     }
     auth_file.write_text(json.dumps(doc), encoding="utf-8")
     with patch("hermes_cli.provider_auth_monitor._current_home_path", return_value=home):
-        report_provider_auth_failure("openai-codex", "HTTP 401")
-        report_provider_auth_failure("anthropic", "HTTP 401")
+        report_provider_auth_failure("vendorac", "HTTP 401")
+        report_provider_auth_failure("vendora", "HTTP 401")
         stop_event, tick = threading.Event(), 0
 
         def _fake_wait(_t: float) -> bool:
             nonlocal tick
             tick += 1
             if tick == 1:
-                doc["credential_pool"]["anthropic"][0]["last_status"] = "exhausted"
-                doc["providers"]["openai-codex"]["tokens"]["access_token"] = "tok-rejected"
+                doc["credential_pool"]["vendora"][0]["last_status"] = "exhausted"
+                doc["providers"]["vendorac"]["tokens"]["access_token"] = "tok-rejected"
                 auth_file.write_text(json.dumps(doc), encoding="utf-8")
                 st_res = os.stat(auth_file)
                 os.utime(auth_file, (st_res.st_atime, st_res.st_mtime + 10.0))
-                report_provider_auth_failure("openai-codex", "HTTP 401")
+                report_provider_auth_failure("vendorac", "HTTP 401")
                 return False
             if tick == 2:
-                doc["credential_pool"]["anthropic"][0]["access_token"] = "anth-2"
+                doc["credential_pool"]["vendora"][0]["access_token"] = "anth-2"
                 auth_file.write_text(json.dumps(doc), encoding="utf-8")
                 st_res = os.stat(auth_file)
                 os.utime(auth_file, (st_res.st_atime, st_res.st_mtime + 20.0))
@@ -380,8 +380,8 @@ def test_surface_filter_file_watch_rotation_and_multiprofile_queue(tmp_path):
              patch("hermes_cli.provider_auth_monitor.evaluate_provider_auth_health", side_effect=lambda p, **kw: make_health(p, AuthHealthStatus.HEALTHY)):
             mon._monitor_loop(stop_event)
         snap = {h.provider: h for h in snapshot_provider_auth_health()}
-        assert snap["openai-codex"].status is AuthHealthStatus.STALE
-        assert snap["anthropic"].status is AuthHealthStatus.HEALTHY
+        assert snap["vendorac"].status is AuthHealthStatus.STALE
+        assert snap["vendora"].status is AuthHealthStatus.HEALTHY
 
     reset_monitor_state_for_tests()
     home_a, home_b = (tmp_path / "pa").resolve(), (tmp_path / "pb").resolve()
@@ -399,8 +399,8 @@ def test_surface_filter_file_watch_rotation_and_multiprofile_queue(tmp_path):
     try:
         key_a, _ = mon._register_watched_home(home_a)
         key_b, _ = mon._register_watched_home(home_b)
-        t_a = threading.Thread(target=mon._publish_if_changed, args=(key_a, make_health("openai-codex", AuthHealthStatus.STALE, detail="from-A")), kwargs={"owner_home": home_a})
-        t_b = threading.Thread(target=mon._publish_if_changed, args=(key_b, make_health("openai-codex", AuthHealthStatus.STALE, detail="from-B")), kwargs={"owner_home": home_b})
+        t_a = threading.Thread(target=mon._publish_if_changed, args=(key_a, make_health("vendorac", AuthHealthStatus.STALE, detail="from-A")), kwargs={"owner_home": home_a})
+        t_b = threading.Thread(target=mon._publish_if_changed, args=(key_b, make_health("vendorac", AuthHealthStatus.STALE, detail="from-B")), kwargs={"owner_home": home_b})
         t_a.start()
         assert entered_a.wait(timeout=5.0)
         t_b.start()

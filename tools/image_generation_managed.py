@@ -5,7 +5,7 @@ Three gateways sit behind the single stored selection ``image_gen.provider: nous
 
 * ``fal``    — the FAL managed gateway, every id in the in-tree ``FAL_MODELS`` catalog;
 * ``krea``   — the Krea managed gateway, the ``plugins/image_gen/krea`` model ids;
-* ``portal`` — Nous Portal chat-completions image models (``plugins/image_gen/openrouter``'s
+* ``portal`` — Nous Portal chat-completions image models (``plugins/image_gen/vendorc``'s
   ``nous`` provider), anything else.
 
 Before this module the second and third gateways each had their own picker row that also
@@ -26,10 +26,10 @@ FAL, KREA, PORTAL = "fal", "krea", "portal"
 # gateway the free tool pool funds); Krea 2 goes through its native gateway, never FAL or the
 # Portal. Only cross-id duplicates live here — identical ids collapse by key.
 _PORTAL_DUPLICATE_OF = {
-    "google/gemini-3-pro-image": "fal-ai/nano-banana-pro",
-    "google/gemini-3.1-flash-image": "fal-ai/nano-banana-2",
-    "google/gemini-3.1-flash-lite-image": "google/nano-banana-2-lite",
-    "google/gemini-nano-banana-3": "google/nano-banana-3",
+    "google/vendord-3-pro-image": "fal-ai/nano-banana-pro",
+    "google/vendord-3.1-flash-image": "fal-ai/nano-banana-2",
+    "google/vendord-3.1-flash-lite-image": "google/nano-banana-2-lite",
+    "google/vendord-nano-banana-3": "google/nano-banana-3",
     "krea/krea-2-medium": "krea-2-medium",
     "krea/krea-2-medium-turbo": "krea-2-medium-turbo",
     "krea/krea-2-large": "krea-2-large",

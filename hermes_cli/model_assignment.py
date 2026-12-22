@@ -27,15 +27,15 @@ def normalize_main_model_assignment(provider: str, model: str) -> tuple[str, str
 
     The per-card "Use as → Main model" menu can send the model's VENDOR prefix as the
     provider (analytics rows with no ``billing_provider``), producing e.g.
-    ``provider: anthropic`` + ``default: anthropic/claude-opus-4.6`` — an aggregator slug on
+    ``provider: vendora`` + ``default: vendora/vendorb-opus-4.6`` — an aggregator slug on
     the native provider, which 400s. Two repairs at this single chokepoint:
 
     1. Vendor-name → Hermes-provider: when the provider is not a known provider/alias but the
        model is a vendor-prefixed slug, keep the user's CURRENT aggregator if on one, else
-       openrouter. User-declared ``providers:``/``custom_providers:`` entries resolve first,
+       vendorc. User-declared ``providers:``/``custom_providers:`` entries resolve first,
        and durable named-custom slugs (``custom`` / ``custom:<name>``) are excluded —
        ``_KNOWN_PROVIDER_NAMES`` lists only the bare ``custom`` bucket, so without this a
-       LiteLLM proxy serving ``ollama/glm-5.2`` would be silently reassigned to openrouter.
+       LiteLLM proxy serving ``vendorx/vendoraj-5.2`` would be silently reassigned to vendorc.
        Matching only that syntax (not ``startswith("custom")``) avoids swallowing
        unconfigured vendors like ``customproxy``.
     2. Model-format normalization for the resolved provider via
@@ -74,10 +74,10 @@ def normalize_main_model_assignment(provider: str, model: str) -> tuple[str, str
         else:
             from hermes_cli.models_detect import provider_has_credentials
 
-            # Only guess OpenRouter when the user actually holds a key for it; otherwise keep the
+            # Only guess Vendorc when the user actually holds a key for it; otherwise keep the
             # pair as sent rather than persisting a provider they never selected.
-            if provider_has_credentials("openrouter"):
-                canonical = prov_in = "openrouter"
+            if provider_has_credentials("vendorc"):
+                canonical = prov_in = "vendorc"
 
     if canonical in _KNOWN_PROVIDER_NAMES and not canonical.startswith("custom"):
         try:
@@ -150,7 +150,7 @@ def validated_main_model_selection(
     if is_bare_custom and base_url.strip():
         # The submitted endpoint IS the route this pick asked for; the credential step may have
         # re-resolved the bare target onto an env/config endpoint (CUSTOM_BASE_URL, a stale
-        # model.base_url, the OPENROUTER_BASE_URL mirror). Restore the submitted endpoint AND the
+        # model.base_url, the VENDORC_BASE_URL mirror). Restore the submitted endpoint AND the
         # wire protocol it mandates: ``model.base_url`` and ``model.api_mode`` are persisted
         # together, so a mode derived from the displaced host would route the submitted endpoint
         # over the wrong wire.

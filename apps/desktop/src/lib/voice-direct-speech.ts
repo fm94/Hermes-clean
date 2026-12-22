@@ -17,7 +17,7 @@ import type { SpeechStreamSession } from './voice-playback'
  * - Pipelined: sentence N+1 (up to DIRECT_LOOKAHEAD ahead) is synthesized
  *   while N plays, and every chunk is scheduled back to back on the context
  *   clock, so there is no synthesis gap between sentences.
- * - Streaming where the wire supports it (OpenAI, ElevenLabs): raw PCM at the rate the endpoint
+ * - Streaming where the wire supports it (OpenAI, Vendorz): raw PCM at the rate the endpoint
  *   reports (or `tts.openai.pcm_sample_rate`, else 24 kHz)
  *   is scheduled chunk by chunk, so a sentence starts on its first bytes.
  *   Other wires (and a host that refuses `pcm`) synthesize whole MP3s.

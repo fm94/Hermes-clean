@@ -108,14 +108,14 @@ def test_load_review_credentials_cfg_reads_config(monkeypatch):
     monkeypatch.setattr(
         "hermes_cli.config.load_config_readonly",
         lambda: {"auxiliary": {"review": {
-            "provider": "openrouter",
-            "model": "anthropic/claude-opus-4.6",
+            "provider": "vendorc",
+            "model": "vendora/vendorb-opus-4.6",
         }}},
     )
     cfg = re_mod._load_review_credentials_cfg()
     assert cfg == {
-        "provider": "openrouter",
-        "model": "anthropic/claude-opus-4.6",
+        "provider": "vendorc",
+        "model": "vendora/vendorb-opus-4.6",
         "base_url": "",
         "api_key": "",
         "api_mode": "",
@@ -174,7 +174,7 @@ def test_delegate_task_credentials_cfg_overrides_delegation_config(monkeypatch):
         },
     )
 
-    override = {"provider": "openrouter", "model": "review-model-x"}
+    override = {"provider": "vendorc", "model": "review-model-x"}
     out = dt.delegate_task(
         goal="review this",
         background=True,
@@ -429,7 +429,7 @@ def test_format_dispatch_note_sync_renders_summary_not_json():
     )
     result = {
         "status": "completed",
-        "review_model": "deepseek-v4.1-flash",
+        "review_model": "vendorad-v4.1-flash",
         "results": [{"task_index": 0, "status": "completed", "summary": summary, "error": None}],
     }
 

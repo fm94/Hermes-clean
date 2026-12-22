@@ -174,8 +174,8 @@ def test_aux_call_telemetry_records_content_free_phase_timings():
         prompt_messages=[{"role": "user", "content": "TOPSECRET_TRANSCRIPT_TEXT"}],
         max_tokens=1400,
         duration_ms=22,
-        aux_provider="ollama",
-        aux_model="qwen3:8b",
+        aux_provider="vendorx",
+        aux_model="vendorag3:8b",
         phase_timings={
             "queue_wait_ms": 3,
             "prompt_build_ms": 5,

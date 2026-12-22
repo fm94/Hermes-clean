@@ -229,16 +229,16 @@ def generate_questions(messages, n: int, cache_path: Path) -> list:
 _PRICES: dict = {}
 
 
-def openrouter_price_usd(model: str, input_tokens: int, output_tokens: int):
-    """Price a call from OpenRouter's public catalog (per-token USD); None when unknown.
+def vendorc_price_usd(model: str, input_tokens: int, output_tokens: int):
+    """Price a call from Vendorc's public catalog (per-token USD); None when unknown.
 
     Used as a common yardstick across arms — a summary routed through another
-    provider is priced at the OpenRouter list price for that model id.
+    provider is priced at the Vendorc list price for that model id.
     """
     if not _PRICES:
         try:
             import urllib.request
-            with urllib.request.urlopen("https://openrouter.ai/api/v1/models", timeout=30) as r:
+            with urllib.request.urlopen("https://vendorc.ai/api/v1/models", timeout=30) as r:
                 for m in json.load(r)["data"]:
                     _PRICES[m["id"]] = m.get("pricing") or {}
         except Exception:
@@ -289,7 +289,7 @@ class _AuxMeter:
             "compaction_input_tokens": self.input_tokens,
             "compaction_output_tokens": self.output_tokens,
             "compaction_model": model,
-            "compaction_cost_usd": openrouter_price_usd(model, self.input_tokens, self.output_tokens),
+            "compaction_cost_usd": vendorc_price_usd(model, self.input_tokens, self.output_tokens),
         }
 
 
@@ -302,7 +302,7 @@ def _compress_with_policy(spec: dict, messages) -> tuple:
         try:
             compressed = comp.compress(copy.deepcopy(messages), current_tokens=total_tokens(messages), force=True)
         except ValueError as e:
-            # The plugin throws here and Claude Code falls back to its built-in
+            # The plugin throws here and Vendorb Code falls back to its built-in
             # summary; record the fallback rather than scoring an uncompressed arm.
             comp._last_summary_error = str(e)
             return None, comp, {"jev_fallback": str(e), "compaction_calls": comp.usage.requests,

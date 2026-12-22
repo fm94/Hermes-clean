@@ -187,7 +187,7 @@ def test_nous_inference_pool_outlives_a_reading_pause_other_hosts_keep_20s(no_pr
     paying a fresh TCP+TLS handshake (~50 ms). Every other host keeps the 20 s reap that stays below
     reverse proxies' idle timeouts, and the two never share a pool."""
     nous = build_keepalive_http_client("https://inference-api.nousresearch.com/v1")
-    other = build_keepalive_http_client("https://openrouter.ai/api/v1")
+    other = build_keepalive_http_client("https://vendorc.ai/api/v1")
     try:
         assert _pool_expiry(nous) == 120.0
         assert _pool_expiry(other) == 20.0

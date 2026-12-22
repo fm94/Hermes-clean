@@ -26,7 +26,7 @@ const PROVIDER_PREFIX = 'provider:'
 export const providerItem = (provider: string) => `${PROVIDER_PREFIX}${provider}`
 
 // Match agent/subagents/config.py: native SDK routes ignore a direct URL.
-const NATIVE_SDK_PROVIDERS = new Set(['bedrock', 'vertex', 'google', 'google-genai'])
+const NATIVE_SDK_PROVIDERS = new Set(['vendorn', 'vendoro', 'google', 'google-genai'])
 
 export function directEndpointActive({ provider, baseUrl }: SavedRoute): boolean {
   return Boolean(baseUrl.trim()) && !NATIVE_SDK_PROVIDERS.has(provider.trim().toLowerCase())

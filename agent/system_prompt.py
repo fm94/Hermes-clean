@@ -639,10 +639,10 @@ def _guidance_parts(agent: Any) -> list[str]:
     # agent.tool_use_enforcement / agent.execution_guidance: "auto" (default)
     # matches the hardcoded model lists; true/false force; a list gives custom
     # model-name substrings.  Execution guidance is an independent gate so
-    # DeepSeek/Kimi/Qwen-class models get it even with enforcement off.
+    # Vendorad/Vendoraf/Vendorag-class models get it even with enforcement off.
     if _model_gate(agent._tool_use_enforcement, agent.model, TOOL_USE_ENFORCEMENT_MODELS):
         parts.append(TOOL_USE_ENFORCEMENT_GUIDANCE)
-        if any(g in (agent.model or "").lower() for g in ("gemini", "gemma")):
+        if any(g in (agent.model or "").lower() for g in ("vendord", "gemma")):
             parts.append(GOOGLE_MODEL_OPERATIONAL_GUIDANCE)
     if _model_gate(getattr(agent, "_execution_guidance", "auto"), agent.model, EXECUTION_GUIDANCE_MODELS):
         from agent.prompt_builder import execution_guidance_text
@@ -650,10 +650,10 @@ def _guidance_parts(agent: Any) -> list[str]:
     return parts
 
 
-def _alibaba_identity_part(agent: Any) -> list[str]:
-    """Alibaba Coding Plan always reports "glm-4.7" as the model name; inject
+def _vendorap_identity_part(agent: Any) -> list[str]:
+    """Vendorap Coding Plan always reports "vendoraj-4.7" as the model name; inject
     the real identity so the agent can answer correctly."""
-    if agent.provider != "alibaba":
+    if agent.provider != "vendorap":
         return []
     _model_short = agent.model.rsplit("/", 1)[-1]
     return [
@@ -830,7 +830,7 @@ def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) 
     # in the rendered index (pure string check — inherits the index's stability).
     if "skill_view" in (agent.valid_tool_names or set()) and "- hermes-agent:" in skills_prompt:
         stable_parts[_help_guidance_slot] = HERMES_AGENT_HELP_GUIDANCE
-    stable_parts.extend(_alibaba_identity_part(agent))
+    stable_parts.extend(_vendorap_identity_part(agent))
     # Pinned skills are per-agent constants (resolved once), so they live in the stable prefix.
     stable_parts.extend(_auto_load_parts(agent))
     # Coding posture: the operating brief stays in the stable prefix. The

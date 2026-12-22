@@ -1,4 +1,4 @@
-# Hugging Face URL Workflows for llama.cpp
+# Vendorm URL Workflows for llama.cpp
 
 Use URL-only workflows first. Do not require `hf` or API clients just to find GGUF files, choose a quant, or build a `llama-server` command.
 
@@ -6,22 +6,22 @@ Use URL-only workflows first. Do not require `hf` or API clients just to find GG
 
 ```text
 Search:
-https://huggingface.co/models?apps=llama.cpp&sort=trending
+https://vendorm.co/models?apps=llama.cpp&sort=trending
 
 Search with text:
-https://huggingface.co/models?search=<term>&apps=llama.cpp&sort=trending
+https://vendorm.co/models?search=<term>&apps=llama.cpp&sort=trending
 
 Search with size bounds:
-https://huggingface.co/models?search=<term>&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
+https://vendorm.co/models?search=<term>&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
 
 Repo local-app view:
-https://huggingface.co/<repo>?local-app=llama.cpp
+https://vendorm.co/<repo>?local-app=llama.cpp
 
 Repo tree API:
-https://huggingface.co/api/models/<repo>/tree/main?recursive=true
+https://vendorm.co/api/models/<repo>/tree/main?recursive=true
 
 Repo file tree:
-https://huggingface.co/<repo>/tree/main
+https://vendorm.co/<repo>/tree/main
 ```
 
 ## 1. Search for llama.cpp-compatible models
@@ -30,20 +30,20 @@ Start from the models page with `apps=llama.cpp`.
 
 Use:
 
-- `search=<term>` for model family names such as `Qwen`, `Gemma`, `Phi`, or `Mistral`
+- `search=<term>` for model family names such as `Vendorag`, `Gemma`, `Phi`, or `Vendorg`
 - `num_parameters=min:0,max:24B` or similar if the user has hardware limits
 - `sort=trending` when the user wants popular repos right now
 
 Do not start with random GGUF repos if the user has not chosen a model family yet. Search first, shortlist second.
 
-Example: https://huggingface.co/models?search=Qwen&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
+Example: https://vendorm.co/models?search=Vendorag&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
 
 ## 2. Use the local-app page for the recommended quant
 
 Open:
 
 ```text
-https://huggingface.co/<repo>?local-app=llama.cpp
+https://vendorm.co/<repo>?local-app=llama.cpp
 ```
 
 Extract, in order:
@@ -64,7 +64,7 @@ Do this by reading the URL itself, not by assuming the UI rendered in a browser.
 Open:
 
 ```text
-https://huggingface.co/api/models/<repo>/tree/main?recursive=true
+https://vendorm.co/api/models/<repo>/tree/main?recursive=true
 ```
 
 Treat the JSON response as the source of truth for repo inventory.
@@ -82,7 +82,7 @@ Use these fields:
 
 Separate files into:
 
-- quantized single-file checkpoints, for example `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`
+- quantized single-file checkpoints, for example `Vendorag3.6-35B-A3B-UD-Q4_K_M.gguf`
 - projector weights, usually `mmproj-*.gguf`
 - BF16 shard files, usually under `BF16/`
 - everything else
@@ -92,7 +92,7 @@ Ignore unless the user asks:
 - `README.md`
 - imatrix or calibration blobs
 
-Use `https://huggingface.co/<repo>/tree/main` only as a human fallback if the API endpoint fails or the user wants the web view.
+Use `https://vendorm.co/<repo>/tree/main` only as a human fallback if the API endpoint fails or the user wants the web view.
 
 ## 4. Build the command
 
@@ -119,14 +119,14 @@ llama-cli -hf <repo>:<QUANT>
 
 Use the exact-file form when the repo uses custom labels or nonstandard naming that could make `:<QUANT>` ambiguous.
 
-## 5. Example: `unsloth/Qwen3.6-35B-A3B-GGUF`
+## 5. Example: `unsloth/Vendorag3.6-35B-A3B-GGUF`
 
 Use these URLs:
 
 ```text
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF?local-app=llama.cpp
-https://huggingface.co/api/models/unsloth/Qwen3.6-35B-A3B-GGUF/tree/main?recursive=true
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/main
+https://vendorm.co/unsloth/Vendorag3.6-35B-A3B-GGUF?local-app=llama.cpp
+https://vendorm.co/api/models/unsloth/Vendorag3.6-35B-A3B-GGUF/tree/main?recursive=true
+https://vendorm.co/unsloth/Vendorag3.6-35B-A3B-GGUF/tree/main
 ```
 
 On the local-app page, the hardware compatibility section can expose entries such as:
@@ -140,22 +140,22 @@ On the local-app page, the hardware compatibility section can expose entries suc
 
 On the tree API, you can confirm exact filenames such as:
 
-- `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`
-- `Qwen3.6-35B-A3B-UD-Q5_K_M.gguf`
-- `Qwen3.6-35B-A3B-UD-Q6_K.gguf`
-- `Qwen3.6-35B-A3B-Q8_0.gguf`
+- `Vendorag3.6-35B-A3B-UD-Q4_K_M.gguf`
+- `Vendorag3.6-35B-A3B-UD-Q5_K_M.gguf`
+- `Vendorag3.6-35B-A3B-UD-Q6_K.gguf`
+- `Vendorag3.6-35B-A3B-Q8_0.gguf`
 - `mmproj-F16.gguf`
 
 Good final output for this repo:
 
 ```text
-Repo: unsloth/Qwen3.6-35B-A3B-GGUF
+Repo: unsloth/Vendorag3.6-35B-A3B-GGUF
 Recommended quant from HF: UD-Q4_K_M (22.1 GB)
-llama-server: llama-server --hf-repo unsloth/Qwen3.6-35B-A3B-GGUF --hf-file Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
+llama-server: llama-server --hf-repo unsloth/Vendorag3.6-35B-A3B-GGUF --hf-file Vendorag3.6-35B-A3B-UD-Q4_K_M.gguf
 Other GGUFs:
-- Qwen3.6-35B-A3B-UD-Q5_K_M.gguf - 26.5 GB
-- Qwen3.6-35B-A3B-UD-Q6_K.gguf - 29.3 GB
-- Qwen3.6-35B-A3B-Q8_0.gguf - 36.9 GB
+- Vendorag3.6-35B-A3B-UD-Q5_K_M.gguf - 26.5 GB
+- Vendorag3.6-35B-A3B-UD-Q6_K.gguf - 29.3 GB
+- Vendorag3.6-35B-A3B-Q8_0.gguf - 36.9 GB
 Projector:
 - mmproj-F16.gguf - 899 MB
 ```

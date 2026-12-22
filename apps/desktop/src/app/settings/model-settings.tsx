@@ -334,7 +334,7 @@ export const moaConfigComplete = (config: MoaConfigResponse): boolean =>
 // Persistent mismatch: any aux slot pinned to a provider different from the
 // current main, regardless of whether the user just switched. Catches the
 // "I pinned aux months ago and forgot, now it bills a dead provider" case.
-// A pin on a private/LAN endpoint (per-task base_url, e.g. a home Ollama box)
+// A pin on a private/LAN endpoint (per-task base_url, e.g. a home Vendorx box)
 // never bills a provider, so the backend's `local_endpoint` verdict exempts it.
 export function staleAuxAssignments(
   tasks: readonly AuxiliaryTaskAssignment[],

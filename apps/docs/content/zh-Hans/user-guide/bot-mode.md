@@ -57,7 +57,7 @@ description: "把你的 Hermes 智能体变成一支具名团队——每个智�
 - **模型与 provider 锁定**——为智能体指定专属模型。Hermes 支持的任意 provider/model 组合都可以使用，不同的智能体可以并排运行在不同的模型上。留空则继承自启动智能体。
 - **自定义 SOUL.md**——智能体的人格与常驻指令。
 - **按技能、按工具集、按 MCP 服务器逐项启用**——精确勾选这个专精智能体需要的能力。
-- **从主智能体复制 API 密钥**——默认开启。每个智能体都拥有自己的凭据存储：静态 API 密钥会被复制进来，而一次性 OAuth 登录（Anthropic、OpenAI Codex、xAI）不会被复制——请用 `hermes -p <name> auth add <provider>` 在智能体内登录。详见[每个智能体各自拥有凭据](./profiles.md)。
+- **从主智能体复制 API 密钥**——默认开启。每个智能体都拥有自己的凭据存储：静态 API 密钥会被复制进来，而一次性 OAuth 登录（Vendora、Vendorac、vendorf）不会被复制——请用 `hermes -p <name> auth add <provider>` 在智能体内登录。详见[每个智能体各自拥有凭据](./profiles.md)。
 
 ### 选择它运行在哪台机器上（"Create on"）
 

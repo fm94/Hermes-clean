@@ -42,7 +42,7 @@ The scripts are stdlib-plus-Playwright: capture needs Playwright, derivation
 is pure stdlib, replay needs only `requests`/`httpx` (or `curl`).
 
 Covers **every Hermes browser pathway**: the default local Chromium that
-`browser_exec` drives, plus the cloud/remote backends (Browserbase, Browser-Use, Firecrawl)
+`browser_exec` drives, plus the cloud/remote backends (Browserbase, Browser-Use, Vendoraa)
 and any `/browser connect` CDP endpoint. There are two capture scripts — one
 for a browser you launch, one for a browser you attach to over CDP — because
 HAR recording works differently in each case (see How to Run).
@@ -53,7 +53,7 @@ HAR recording works differently in each case (see How to Run).
 - "This site has no public API but the page clearly fetches JSON."
 - You're about to loop `browser_exec` navigations for the same query repeatedly — stop and derive the endpoint once.
 - Reverse-engineering an autocomplete, search, feed, or checkout XHR.
-- You captured a session on a cloud backend (Browserbase / Browser-Use / Firecrawl) or via `/browser connect` and want the API without re-renting the browser.
+- You captured a session on a cloud backend (Browserbase / Browser-Use / Vendoraa) or via `/browser connect` and want the API without re-renting the browser.
 
 ## Prerequisites
 
@@ -74,7 +74,7 @@ Scripts under this skill's `scripts/`, invoked through the `terminal` tool.
 | Browser pathway | How Hermes reaches it | Capturer |
 |---|---|---|
 | Local Chromium (default `browser_exec` browser) | launched locally | `har_capture.py` |
-| Browserbase / Browser-Use / Firecrawl (cloud) | **CDP** (`cdpUrl`) | `har_capture_cdp.py` |
+| Browserbase / Browser-Use / Vendoraa (cloud) | **CDP** (`cdpUrl`) | `har_capture_cdp.py` |
 | `/browser connect <url>` / `BROWSER_CDP_URL` | **CDP** | `har_capture_cdp.py` |
 
 Rule of thumb: **if Hermes *launched* the browser, use `har_capture.py`; if it
@@ -117,7 +117,7 @@ har_capture.py <url> <out.har> [--wait S] [--headed] [--action SPEC ...]
 
 har_capture_cdp.py <cdp_url> <out.har> [--goto URL] [--wait S] [--action SPEC ...]
   same action SPEC; attaches to an existing CDP browser and does NOT close it
-  use for cloud backends (Browserbase/Browser-Use/Firecrawl) & /browser connect
+  use for cloud backends (Browserbase/Browser-Use/Vendoraa) & /browser connect
 
 har_to_client.py <in.har> [--host SUBSTR] [--include-static] [--max-body N]
   default: keeps only XHR/fetch/JSON; --host narrows to one domain

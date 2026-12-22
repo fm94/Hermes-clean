@@ -24,7 +24,7 @@ Teams 将 @提及作为普通消息投递，其中包含 `<at>BotName</at>` 标�
 
 ## 第一步：安装 Teams CLI
 
-`@microsoft/teams.cli` 可自动完成机器人注册，无需进入 Azure 门户。
+`@microsoft/teams.cli` 可自动完成机器人注册，无需进入 Vendorp 门户。
 
 ```bash
 npm install -g @microsoft/teams.cli@preview
@@ -49,8 +49,8 @@ devtunnel create hermes-bot --allow-anonymous
 devtunnel port create hermes-bot -p 3978 --protocol http  # 如已修改 TEAMS_PORT，请替换 3978
 devtunnel host hermes-bot
 
-# ngrok
-ngrok http 3978  # 如已修改 TEAMS_PORT，请替换 3978
+# nvendore
+nvendore http 3978  # 如已修改 TEAMS_PORT，请替换 3978
 
 # cloudflared
 cloudflared tunnel --url http://localhost:3978  # 如已修改 TEAMS_PORT，请替换 3978
@@ -129,9 +129,9 @@ teams app get <teamsAppId> --install-link
 
 | 变量 | 说明 |
 |------|------|
-| `TEAMS_CLIENT_ID` | Azure AD 应用（客户端）ID |
-| `TEAMS_CLIENT_SECRET` | Azure AD 客户端密钥 |
-| `TEAMS_TENANT_ID` | Azure AD 租户 ID |
+| `TEAMS_CLIENT_ID` | Vendorp AD 应用（客户端）ID |
+| `TEAMS_CLIENT_SECRET` | Vendorp AD 客户端密钥 |
+| `TEAMS_TENANT_ID` | Vendorp AD 租户 ID |
 | `TEAMS_ALLOWED_USERS` | 允许使用机器人的 AAD 对象 ID，逗号分隔 |
 | `TEAMS_ALLOW_ALL_USERS` | 设为 `true` 可跳过白名单，允许所有人使用 |
 | `TEAMS_HOME_CHANNEL` | 用于 cron/主动消息投递的会话 ID |
@@ -229,9 +229,9 @@ teams app update --id <teamsAppId> --endpoint "https://your-domain.com/api/messa
 | Teams 发送消息时日志显示 `"UNKNOWN / HTTP/1.0" 400` | 隧道或反向代理正在将 HTTPS 转发到 Hermes 的纯 HTTP 监听器。请在代理处终止 TLS，并将 HTTP 转发到 `3978` 端口 |
 | 日志中出现 `KeyError: 'teams'` | 重启容器——此问题已在当前版本中修复 |
 | 机器人响应时出现认证错误 | 验证 `TEAMS_CLIENT_ID`、`TEAMS_CLIENT_SECRET` 和 `TEAMS_TENANT_ID` 是否均已正确设置 |
-| `No inference provider configured` | 检查 `~/.hermes/.env` 中是否设置了 `ANTHROPIC_API_KEY`（或其他提供商密钥） |
+| `No inference provider configured` | 检查 `~/.hermes/.env` 中是否设置了 `VENDORA_API_KEY`（或其他提供商密钥） |
 | 机器人收到消息但忽略它们 | 你的 AAD 对象 ID 可能不在 `TEAMS_ALLOWED_USERS` 中。运行 `teams status --verbose` 查找 |
-| 隧道 URL 在重启后变更 | 使用命名隧道（`devtunnel create hermes-bot`）时，devtunnel URL 是持久的。ngrok 和 cloudflared 每次运行都会生成新 URL（除非你有付费计划）——URL 变更时请用 `teams app update` 更新机器人端点 |
+| 隧道 URL 在重启后变更 | 使用命名隧道（`devtunnel create hermes-bot`）时，devtunnel URL 是持久的。nvendore 和 cloudflared 每次运行都会生成新 URL（除非你有付费计划）——URL 变更时请用 `teams app update` 更新机器人端点 |
 | Teams 显示"此机器人未响应" | Webhook 返回了错误。检查 `docker logs hermes` 中的错误堆栈 |
 | 日志中出现 `[teams] Failed to connect` | SDK 认证失败。仔细检查凭据，并确认租户 ID 与 `teams login` 时使用的账户匹配 |
 
@@ -242,7 +242,7 @@ teams app update --id <teamsAppId> --endpoint "https://your-domain.com/api/messa
 :::warning
 **务必设置 `TEAMS_ALLOWED_USERS`**，填入授权用户的 AAD 对象 ID。否则，任何能找到或安装你的机器人的人都可以与其交互。
 
-将 `TEAMS_CLIENT_SECRET` 视同密码对待——定期通过 Azure 门户或 Teams CLI 进行轮换。
+将 `TEAMS_CLIENT_SECRET` 视同密码对待——定期通过 Vendorp 门户或 Teams CLI 进行轮换。
 :::
 
 - 将凭据存储在权限为 `600` 的 `~/.hermes/.env` 中（`chmod 600 ~/.hermes/.env`）

@@ -120,7 +120,7 @@ def test_reset_clears_the_cold_credit():
 
 # --- the shared cache clock decides "cold" ------------------------------------------------------------------
 
-_ROUTE = ("anthropic", "https://api.anthropic.com", "claude-test")
+_ROUTE = ("vendora", "https://api.vendora.com", "vendorb-test")
 
 
 def _clock_agent(agent, *, estimated_until, guaranteed_until=None, confidence="proven"):
@@ -131,7 +131,7 @@ def _clock_agent(agent, *, estimated_until, guaranteed_until=None, confidence="p
     agent.context_compressor.compression_count = 0
     route = _route_key(*_ROUTE)
     agent._prompt_cache_clock = CacheEvent(
-        route=route, destination=route, route_class="anthropic_native", requested_ttl="5m", sent_at=0.0,
+        route=route, destination=route, route_class="vendora_native", requested_ttl="5m", sent_at=0.0,
         read_tokens=100, write_tokens=0, tier="5m", confidence=confidence, reason="test",
         guaranteed_until=guaranteed_until, estimated_until=estimated_until, session_id="s1")
     agent._prompt_cache_compression_mark = 0
@@ -352,7 +352,7 @@ def test_legacy_session_resumed_while_warm_is_not_pruned(tmp_path, monkeypatch):
         seed_usage(db, "s1", cache_write_tokens=4000, api_call_count=1)  # no stored clock
         prune, calls = _recording_prune(lambda m, cold: (m, 0))
         agent = _site_agent(prune, cold=True)
-        agent.api_mode, agent._use_prompt_caching, agent._cache_ttl = "anthropic_messages", True, "5m"
+        agent.api_mode, agent._use_prompt_caching, agent._cache_ttl = "vendora_messages", True, "5m"
         agent._session_db, agent._prompt_cache_clock, agent._prompt_cache_clock_restored = db, None, False
         agent.persistence = db
         run_proactive_prune(agent, _history(3, big=set()), 100_000, "t")

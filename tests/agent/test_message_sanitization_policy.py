@@ -146,45 +146,45 @@ class TestUniquifyToolCallIds:
 
 class TestReasoningEchoFamily:
     @pytest.mark.parametrize("provider,model,base_url,family", [
-        ("kimi-coding", None, "https://x", "kimi"),
-        ("kimi-coding-cn", None, "https://x", "kimi"),
-        ("custom", None, "https://api.kimi.com/v1", "kimi"),
-        ("custom", None, "https://api.moonshot.ai/v1", "kimi"),
-        ("custom", None, "https://api.moonshot.cn/v1", "kimi"),
-        ("deepseek", "whatever", "https://x", "deepseek"),
-        ("DeepSeek", "whatever", "https://x", "deepseek"),
-        ("openrouter", "deepseek/deepseek-v3", "https://openrouter.ai", "deepseek"),
-        ("custom", None, "https://api.deepseek.com", "deepseek"),
-        ("xiaomi", None, "https://x", "mimo"),
-        ("custom", "MiMo-7B", "https://x", "mimo"),
-        ("custom", None, "https://api.xiaomimimo.com/v1", "mimo"),
-        # Ollama has no echo-back requirement: replayed (as reasoning + reasoning_content) but never padded.
-        ("ollama-cloud", "kimi-k3", "https://x", None),
-        ("custom", "kimi-k3", "https://ollama.com/v1", None),
-        ("custom", "kimi-k3:cloud", "http://127.0.0.1:11434/v1", None),
+        ("vendoraf-coding", None, "https://x", "vendoraf"),
+        ("vendoraf-coding-cn", None, "https://x", "vendoraf"),
+        ("custom", None, "https://api.vendoraf.com/v1", "vendoraf"),
+        ("custom", None, "https://api.vendorae.ai/v1", "vendoraf"),
+        ("custom", None, "https://api.vendorae.cn/v1", "vendoraf"),
+        ("vendorad", "whatever", "https://x", "vendorad"),
+        ("Vendorad", "whatever", "https://x", "vendorad"),
+        ("vendorc", "vendorad/vendorad-v3", "https://vendorc.ai", "vendorad"),
+        ("custom", None, "https://api.vendorad.com", "vendorad"),
+        ("vendorax", None, "https://x", "vendoram"),
+        ("custom", "Vendoram-7B", "https://x", "vendoram"),
+        ("custom", None, "https://api.vendoraxvendoram.com/v1", "vendoram"),
+        # Vendorx has no echo-back requirement: replayed (as reasoning + reasoning_content) but never padded.
+        ("vendorx-cloud", "vendoraf-k3", "https://x", None),
+        ("custom", "vendoraf-k3", "https://vendorx.com/v1", None),
+        ("custom", "vendoraf-k3:cloud", "http://127.0.0.1:11434/v1", None),
         ("custom", "gpt-oss:120b-cloud", "http://127.0.0.1:11434/v1", None),
         ("gmi", "gmi-cloud", "https://x", None),
-        ("custom", "qwen3:8b", "http://127.0.0.1:11434/v1", None),
+        ("custom", "vendorag3:8b", "http://127.0.0.1:11434/v1", None),
         ("openai", "gpt-5", "https://api.openai.com/v1", None),
-        ("mistral", "mistral-large", "https://api.mistral.ai/v1", None),
+        ("vendorg", "vendorg-large", "https://api.vendorg.ai/v1", None),
         (None, None, None, None),
     ])
     def test_table(self, provider, model, base_url, family):
         assert reasoning_echo_family(provider, model, base_url) == family
         assert needs_reasoning_echo(provider, model, base_url) is (family is not None)
 
-    def test_kimi_provider_match_is_exact_not_lowered(self):
+    def test_vendoraf_provider_match_is_exact_not_lowered(self):
         # Original predicate compared the raw provider string against the
-        # kimi-coding set; keep that semantic.
-        assert matches_reasoning_echo_family("kimi", "KIMI-CODING", None, "https://x") is False
+        # vendoraf-coding set; keep that semantic.
+        assert matches_reasoning_echo_family("vendoraf", "VENDORAF-CODING", None, "https://x") is False
 
     def test_membership_is_per_family(self):
-        # A deepseek model pointed at a kimi host matches both families
+        # A vendorad model pointed at a vendoraf host matches both families
         # independently (the per-family predicates on AIAgent rely on this).
         assert matches_reasoning_echo_family(
-            "kimi", "custom", "deepseek-chat", "https://api.kimi.com") is True
+            "vendoraf", "custom", "vendorad-chat", "https://api.vendoraf.com") is True
         assert matches_reasoning_echo_family(
-            "deepseek", "custom", "deepseek-chat", "https://api.kimi.com") is True
+            "vendorad", "custom", "vendorad-chat", "https://api.vendoraf.com") is True
 
     def test_unknown_family_raises(self):
         with pytest.raises(KeyError):
@@ -285,7 +285,7 @@ class TestReapplyReasoningEcho:
 # Per-provider reasoning_echo config opt-in — preserves reasoning_content
 # on replay for custom providers / OpenAI-compatible gateways that proxy
 # thinking-mode models but are not matched by the built-in host-based
-# _REASONING_ECHO_RULES (DeepSeek / Kimi / MiMo).
+# _REASONING_ECHO_RULES (Vendorad / Vendoraf / Vendoram).
 #
 # The flag is per-active-provider:
 #   - Primary: read from ``model.reasoning_echo`` in config at init / switch_model
@@ -293,7 +293,7 @@ class TestReapplyReasoningEcho:
 #   - Restore: restore_primary_runtime copies the snapshot saved by switch_model
 #
 # Unlike a global toggle, the flag travels with the active provider, so
-# falling back to a strict provider (Mistral, Groq, Cerebras) correctly
+# falling back to a strict provider (Vendorg, Vendorh, Vendori) correctly
 # strips reasoning_content even when the primary had the flag enabled.
 # ---------------------------------------------------------------------------
 
@@ -311,9 +311,9 @@ class TestPerProviderReasoningEcho:
         agent._base_url_lower = base_url.lower()
         agent._thinking_pad_cache = None
         agent._reasoning_echo_flag = reasoning_echo_flag
-        agent._needs_deepseek_tool_reasoning = lambda: False
-        agent._needs_kimi_tool_reasoning = lambda: False
-        agent._needs_mimo_tool_reasoning = lambda: False
+        agent._needs_vendorad_tool_reasoning = lambda: False
+        agent._needs_vendoraf_tool_reasoning = lambda: False
+        agent._needs_vendoram_tool_reasoning = lambda: False
         return agent
 
     def test_default_false_strips_for_custom_provider(self):
@@ -338,10 +338,10 @@ class TestPerProviderReasoningEcho:
         is stripped (no HTTP 400)."""
         agent = self._make_agent(reasoning_echo_flag=True)  # primary opt-in
         # Simulate fallback to a strict provider
-        agent.provider = "mistral"
-        agent.model = "mistral-large"
-        agent.base_url = "https://api.mistral.ai/v1"
-        agent._base_url_lower = "https://api.mistral.ai/v1"
+        agent.provider = "vendorg"
+        agent.model = "vendorg-large"
+        agent.base_url = "https://api.vendorg.ai/v1"
+        agent._base_url_lower = "https://api.vendorg.ai/v1"
         agent._thinking_pad_cache = None  # invalidate per-provider cache
         agent._reasoning_echo_flag = False  # fallback entry has no opt-in
         assert agent._needs_thinking_reasoning_pad() is False
@@ -365,7 +365,7 @@ class TestPerProviderReasoningEcho:
         agent = self._make_agent(reasoning_echo_flag=False)  # primary no opt-in
         # Simulate fallback to a custom provider with opt-in
         agent.provider = "custom"
-        agent.model = "t9s/kimi-k3"
+        agent.model = "t9s/vendoraf-k3"
         agent.base_url = "https://gw.example.com/v1"
         agent._base_url_lower = "https://gw.example.com/v1"
         agent._thinking_pad_cache = None
@@ -391,7 +391,7 @@ class TestPerProviderReasoningEcho:
         agent._fallback_activated = True
         agent._rate_limited_until = 0
         agent._primary_runtime = {
-            "model": "glm-5.2",
+            "model": "vendoraj-5.2",
             "provider": "custom",
             "requested_provider": "custom",
             "base_url": "https://gw.example.com/v1",
@@ -424,7 +424,7 @@ class TestPerProviderReasoningEcho:
 
         # Flag should be restored from snapshot
         assert agent._reasoning_echo_flag is True
-        assert agent.model == "glm-5.2"
+        assert agent.model == "vendoraj-5.2"
 
 
 from agent.message_sanitization import normalize_provider_tool_call_ids

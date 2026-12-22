@@ -55,7 +55,7 @@ vi.mock('@/lib/voice-live', async importOriginal => ({
 
 vi.mock('@/lib/voice-live-engines', () => ({
   LIVE_ENGINES: {
-    'grok-live': {
+    'vendore-live': {
       create: (handlers: (typeof rig.live)[number]['handlers'], owner: unknown) => {
         rig.live.push({ handlers, owner })
 
@@ -150,9 +150,9 @@ describe('VoiceEngineRows missing key navigation (HADESK-87)', () => {
     $voiceLiveStatus.set({
       available: false,
       engines: {
-        'gemini-live': { available: true, model: 'gemini-3.8-live', reason: null, source: null, voice: 'Kore' },
+        'vendord-live': { available: true, model: 'vendord-3.8-live', reason: null, source: null, voice: 'Kore' },
         'gpt-live': { available: false, model: 'gpt-live-1', reason: 'no OpenAI API key', source: null, voice: 'marin' },
-        'grok-live': { available: false, model: 'grok-voice-latest', reason: 'no xAI API key', source: null, voice: 'ara' }
+        'vendore-live': { available: false, model: 'vendore-voice-latest', reason: 'no vendorf API key', source: null, voice: 'ara' }
       },
       greeting: true,
       mode: 'chained',
@@ -180,26 +180,26 @@ describe('VoiceEngineRows missing key navigation (HADESK-87)', () => {
       return [url.pathname, url.searchParams.get('tab'), url.searchParams.get('pview'), url.searchParams.get('key')]
     }
 
-    expect(opened('Grok Voice: sign in or add an xAI API key')).toEqual(['/settings', 'providers', 'keys', 'XAI_API_KEY'])
+    expect(opened('Vendore Voice: sign in or add an vendorf API key')).toEqual(['/settings', 'providers', 'keys', 'VENDORF_API_KEY'])
     expect(opened('GPT-Live: sign in to Nous or ChatGPT, or add an OpenAI API key')).toEqual([
       '/settings',
       'providers',
       'keys',
       'OPENAI_API_KEY'
     ])
-    // Gemini has its key: no row for it.
-    expect(screen.queryByText(/^Gemini Live: sign in/)).toBeNull()
+    // Vendord has its key: no row for it.
+    expect(screen.queryByText(/^Vendord Live: sign in/)).toBeNull()
     expect(screen.getByText(/GPT-Live runs on your Nous account/)).toBeTruthy()
   })
 })
 
-describe('VoiceEngineRows Grok Voice sign-in', () => {
-  it('offers the xAI sign-in when Grok Voice has no credential', () => {
+describe('VoiceEngineRows Vendore Voice sign-in', () => {
+  it('offers the vendorf sign-in when Vendore Voice has no credential', () => {
     clearPendingProviderOAuth()
     $voiceLiveStatus.set({
       available: false,
       engines: {
-        'grok-live': { available: false, model: 'grok-voice-latest', reason: 'no credential', source: null, voice: 'ara' }
+        'vendore-live': { available: false, model: 'vendore-voice-latest', reason: 'no credential', source: null, voice: 'ara' }
       },
       greeting: true,
       mode: 'chained',
@@ -218,9 +218,9 @@ describe('VoiceEngineRows Grok Voice sign-in', () => {
       </I18nProvider>
     )
 
-    expect(screen.getByText('Grok Voice: sign in or add an xAI API key')).toBeTruthy()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in with xAI' }))
-    expect(peekPendingProviderOAuth()).toBe('xai-oauth')
+    expect(screen.getByText('Vendore Voice: sign in or add an vendorf API key')).toBeTruthy()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in with vendorf' }))
+    expect(peekPendingProviderOAuth()).toBe('vendorf-oauth')
     clearPendingProviderOAuth()
   })
 })
@@ -230,13 +230,13 @@ describe('VoiceEngineRows engine family', () => {
     $voiceLiveStatus.set({
       available: true,
       engines: {
-        'gemini-live': { available: true, model: 'gemini-3.8-live', reason: null, source: null, voice: 'Laomedeia' },
+        'vendord-live': { available: true, model: 'vendord-3.8-live', reason: null, source: null, voice: 'Laomedeia' },
         'gpt-live': { available: false, model: 'gpt-live-1', reason: 'no OpenAI API key', source: null, voice: 'marin' },
-        'grok-live': { available: true, model: 'grok-voice-latest', reason: null, source: null, voice: 'eve' }
+        'vendore-live': { available: true, model: 'vendore-voice-latest', reason: null, source: null, voice: 'eve' }
       },
       greeting: true,
-      mode: 'grok-live',
-      model: 'grok-voice-latest',
+      mode: 'vendore-live',
+      model: 'vendore-voice-latest',
       reason: null,
       selected: 'auto',
       voice: 'eve'
@@ -251,27 +251,27 @@ describe('VoiceEngineRows engine family', () => {
       </I18nProvider>
     )
 
-    const auto = screen.getByRole('menuitemradio', { name: 'Auto — Grok Voice' })
+    const auto = screen.getByRole('menuitemradio', { name: 'Auto — Vendore Voice' })
     expect(auto.getAttribute('aria-checked')).toBe('true')
     const disabled = (name: RegExp) => screen.getByRole('menuitemradio', { name }).hasAttribute('data-disabled')
     expect(disabled(/^GPT-Live/)).toBe(true)
-    expect(disabled(/^Grok Voice \(/)).toBe(false)
-    expect(disabled(/^Gemini Live/)).toBe(false)
+    expect(disabled(/^Vendore Voice \(/)).toBe(false)
+    expect(disabled(/^Vendord Live/)).toBe(false)
   })
 })
 
 describe('VoiceEngineRows in a split of two agents (#137801)', () => {
   it("shows each composer its own agent's engines, writes a pick to that agent only, and offers no other agent's Keys page", async () => {
-    const engines = (grok: boolean) => ({
-      'grok-live': { available: grok, model: 'grok-voice-latest', reason: grok ? null : 'no xAI API key', source: null, voice: 'rex' }
+    const engines = (vendore: boolean) => ({
+      'vendore-live': { available: vendore, model: 'vendore-voice-latest', reason: vendore ? null : 'no vendorf API key', source: null, voice: 'rex' }
     })
-    const entry = (mode: 'chained' | 'grok-live', grok: boolean) => ({
-      available: grok, engines: engines(grok), greeting: true, mode, model: '', reason: null, selected: mode, voice: ''
+    const entry = (mode: 'chained' | 'vendore-live', vendore: boolean) => ({
+      available: vendore, engines: engines(vendore), greeting: true, mode, model: '', reason: null, selected: mode, voice: ''
     })
     const key = (connectionId: string, profile: string) => voiceLiveOwnerKey({ connectionId, profile })!
     $voiceLiveOwnerStatuses.set({
       [key('conn-a', 'alpha')]: entry('chained', false),
-      [key('conn-b', 'bot')]: entry('grok-live', true)
+      [key('conn-b', 'bot')]: entry('vendore-live', true)
     })
     const rows = (connectionId: string, profile: string) => (
       <ComposerScopeProvider value={{ ...MAIN_COMPOSER_SCOPE, connectionId, profile }}>
@@ -297,9 +297,9 @@ describe('VoiceEngineRows in a split of two agents (#137801)', () => {
         screen.getByTestId(profile).querySelector('[role="menuitemradio"][aria-checked="true"]')?.textContent
 
       expect(checked('alpha')).toMatch(/Speech-to-text/)
-      expect(checked('bot')).toMatch(/Grok/)
-      // alpha is not the active route's agent: the Keys page would save its xAI key elsewhere.
-      expect(screen.getByTestId('alpha').textContent).not.toMatch(/add an xAI API key/)
+      expect(checked('bot')).toMatch(/Vendore/)
+      // alpha is not the active route's agent: the Keys page would save its vendorf key elsewhere.
+      expect(screen.getByTestId('alpha').textContent).not.toMatch(/add an vendorf API key/)
 
       configWrites.mockClear()
       fireEvent.click(screen.getByTestId('bot').querySelector('[role="menuitemradio"][aria-checked="false"]')!)
@@ -313,11 +313,11 @@ describe('VoiceEngineRows in a split of two agents (#137801)', () => {
       // that finishes after the change, act for nobody.
       const A = { connectionId: 'conn-a', profile: 'alpha' }
       const B = { connectionId: 'conn-b', profile: 'bot' }
-      const grok = (apiKey = true) => ({
-        ...entry('grok-live', true),
+      const vendore = (apiKey = true) => ({
+        ...entry('vendore-live', true),
         engines: {
-          'grok-live': {
-            ...engines(true)['grok-live'],
+          'vendore-live': {
+            ...engines(true)['vendore-live'],
             auth: 'subscription' as const,
             credentials: { apiKey, nous: false, subscription: true }
           }
@@ -351,7 +351,7 @@ describe('VoiceEngineRows in a split of two agents (#137801)', () => {
             )
           }
         )
-        $voiceLiveStatus.set(grok())
+        $voiceLiveStatus.set(vendore())
 
         return {
           hook,
@@ -361,7 +361,7 @@ describe('VoiceEngineRows in a split of two agents (#137801)', () => {
           },
           moveToB: () => {
             owner = B
-            $voiceLiveOwnerStatuses.set({ [key('conn-b', 'bot')]: grok() })
+            $voiceLiveOwnerStatuses.set({ [key('conn-b', 'bot')]: vendore() })
             hook.rerender()
           }
         }

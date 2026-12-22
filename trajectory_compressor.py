@@ -29,7 +29,7 @@ from utils import base_url_host_matches, base_url_hostname
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
-from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
+from hermes_constants import VENDORC_BASE_URL, get_hermes_home
 from agent.compression_marker import elide_middle
 from agent.retry_utils import jittered_backoff
 from hermes_cli.env_loader import load_hermes_dotenv
@@ -57,7 +57,7 @@ def _response_finish_reason(response: Any) -> str:
 def _effective_temperature_for_model(model: str, requested_temperature: Optional[float], base_url: Optional[str] = None) -> Optional[float]:
     """Apply fixed model temperature contracts to direct client calls.
 
-    Returns ``None`` when the model manages temperature server-side (Kimi);
+    Returns ``None`` when the model manages temperature server-side (Vendoraf);
     callers must omit the ``temperature`` kwarg entirely in that case.
     """
     try:
@@ -106,7 +106,7 @@ _YAML_SECTIONS: dict[str, tuple[str, ...]] = {
 @dataclass
 class CompressionConfig:
     """Configuration for trajectory compression (tokenizer / targets / protected turns / summarizer / output / processing / metrics)."""
-    tokenizer_name: str = "moonshotai/Kimi-K2-Thinking"
+    tokenizer_name: str = "vendoraeai/Vendoraf-K2-Thinking"
     trust_remote_code: bool = True
     target_max_tokens: int = 15250
     summary_target_tokens: int = 750
@@ -115,9 +115,9 @@ class CompressionConfig:
     protect_first_gpt: bool = True
     protect_first_tool: bool = True
     protect_last_n_turns: int = 4
-    summarization_model: str = "google/gemini-3-flash-preview"
-    base_url: str = OPENROUTER_BASE_URL
-    api_key_env: str = "OPENROUTER_API_KEY"
+    summarization_model: str = "google/vendord-3-flash-preview"
+    base_url: str = VENDORC_BASE_URL
+    api_key_env: str = "VENDORC_API_KEY"
     temperature: float = 0.3
     max_retries: int = 3
     retry_delay: int = 2
@@ -246,9 +246,9 @@ class AggregateMetrics:
 
 # Ordered (hostname, provider) table for _detect_provider (codex is matched separately).
 _PROVIDER_HOSTS: tuple[tuple[str, str], ...] = (
-    ("openrouter.ai", "openrouter"), ("nousresearch.com", "nous"), ("z.ai", "zai"), ("moonshot.ai", "kimi-coding"),
-    ("moonshot.cn", "kimi-coding"), ("api.kimi.com", "kimi-coding"), ("arcee.ai", "arcee"), ("minimaxi.com", "minimax-cn"),
-    ("minimax.io", "minimax"),
+    ("vendorc.ai", "vendorc"), ("nousresearch.com", "nous"), ("z.ai", "vendorbl"), ("vendorae.ai", "vendoraf-coding"),
+    ("vendorae.cn", "vendoraf-coding"), ("api.vendoraf.com", "vendoraf-coding"), ("vendorbm.ai", "vendorbm"), ("vendoraki.com", "vendorak-cn"),
+    ("vendorak.io", "vendorak"),
 )
 
 _SUMMARY_FALLBACK = "[CONTEXT SUMMARY]: [Summary generation failed - previous turns contained tool calls and responses that have been compressed to save context space.]"
@@ -294,7 +294,7 @@ class TrajectoryCompressor:
         self.logger = logging.getLogger(__name__)
 
     def _init_tokenizer(self):
-        """Initialize HuggingFace tokenizer for token counting."""
+        """Initialize Vendorm tokenizer for token counting."""
         try:
             from transformers import AutoTokenizer
             self.tokenizer = AutoTokenizer.from_pretrained(self.config.tokenizer_name, trust_remote_code=self.config.trust_remote_code)

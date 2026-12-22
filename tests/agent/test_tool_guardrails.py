@@ -314,7 +314,7 @@ def test_tool_search_reissued_between_other_searches_is_bounded():
 
 
 
-# ── Per-turn runaway-loop caps (Claude Code v2.1.212, Week 29) ──────────────
+# ── Per-turn runaway-loop caps (Vendorb Code v2.1.212, Week 29) ──────────────
 
 from agent.tool_guardrails import LoopCapConfig
 

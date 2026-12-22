@@ -12,7 +12,7 @@ describe('searchResultToSession', () => {
   it('uses the backend-provided title for the synthesized row', () => {
     const s = searchResultToSession({
       lineage_root: 'root-1',
-      model: 'deepseek-v4-flash',
+      model: 'vendorad-v4-flash',
       role: 'tool',
       session_id: '20260725_132',
       session_started: 1753450000,

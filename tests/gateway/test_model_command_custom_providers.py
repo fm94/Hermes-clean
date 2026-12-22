@@ -36,7 +36,7 @@ async def test_direct_model_switch_runs_off_the_event_loop(tmp_path, monkeypatch
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text(
-        yaml.safe_dump({"model": {"default": "gpt-5.4", "provider": "openrouter"}}),
+        yaml.safe_dump({"model": {"default": "gpt-5.4", "provider": "vendorc"}}),
         encoding="utf-8",
     )
 

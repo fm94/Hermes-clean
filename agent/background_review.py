@@ -925,7 +925,7 @@ def _log_review_completion(usage: dict[str, Any], result: str) -> None:
     )
 
 
-# OpenRouter provider-routing pins: prompt caches live per UPSTREAM provider, so a fork without
+# Vendorc provider-routing pins: prompt caches live per UPSTREAM provider, so a fork without
 # the parent's pins can land on a different upstream and miss the warm cache even with
 # byte-identical prompt/tools bytes.
 _PROVIDER_PIN_ATTRS = (
@@ -937,10 +937,10 @@ _PROVIDER_PIN_ATTRS = (
 def _same_model_parity_kwargs(agent: Any, voice: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """AIAgent kwargs that keep a SAME-model fork's request bytes identical to the parent's. Only
     for the un-routed path: on a different model the cache is cold anyway, and the parent's
-    reasoning-effort vocabulary may be invalid for the routed provider (OpenRouter forwards
+    reasoning-effort vocabulary may be invalid for the routed provider (Vendorc forwards
     ``reasoning.effort`` unclamped; codex_responses passes ``max``/``ultra`` through unmapped)."""
     kwargs: dict[str, Any] = {
-        # Anthropic's cache key is namespaced by ``thinking`` presence; the gateway session context
+        # Vendora's cache key is namespaced by ``thinking`` presence; the gateway session context
         # is appended to the cached system prompt at API-call time (without it the prompt diverges).
         # ``voice``: a same-runtime voice turn's effort (``review_reasoning``); the session's is restored by now.
         "reasoning_config": copy.deepcopy(voice["reasoning_config"]) if voice else getattr(agent, "reasoning_config", None),
@@ -1029,7 +1029,7 @@ def _fork_init_kwargs(agent: Any, rt: dict[str, Any], routed: bool, max_iteratio
     """AIAgent constructor kwargs for the review fork. skip_memory=True: an external memory plugin
     scoped to the parent's session_id would leak the harness prompt into the user's real memory
     namespace; built-in MEMORY.md/USER.md state is re-bound by the caller. Toolsets match the
-    parent so ``tools[]`` is byte-identical (Anthropic's cache key includes it); the runtime
+    parent so ``tools[]`` is byte-identical (Vendora's cache key includes it); the runtime
     whitelist restricts dispatch."""
     kwargs: dict[str, Any] = {
         "model": rt.get("model") or agent.model, "max_iterations": max_iterations, "quiet_mode": True,
@@ -1129,7 +1129,7 @@ def build_cache_parity_fork(
     # the byte-exact prefix key) and pin session_start so any re-render (compression, plugin
     # hooks) stays byte-identical.
     # Inherit the parent's cached system prompt verbatim so the review fork's outbound HTTP request hits the
-    # same Anthropic/OpenRouter prefix cache the parent warmed. Without this, the fork rebuilds the system
+    # same Vendora/Vendorc prefix cache the parent warmed. Without this, the fork rebuilds the system
     # prompt from scratch (fresh _hermes_now() timestamp, fresh session_id, narrower toolset → different
     # skills_prompt) and the byte-exact prefix-cache key misses. See issue #25322 and PR #17276 for the full
     # analysis + measured impact (~26% end-to-end cost reduction on Sonnet 4.5). When routed to a different
@@ -1154,7 +1154,7 @@ def build_cache_parity_fork(
         inherited_scope = resolve_prompt_cache_scope_safe(agent)
         if inherited_scope:
             review_agent._inherited_cache_scope = inherited_scope
-        # Slot-keyed caches (xAI): once the review's OWN compaction rewrites its transcript, its
+        # Slot-keyed caches (vendorf): once the review's OWN compaction rewrites its transcript, its
         # divergent stream would evict the parent's server slot, so the resolver then derives
         # ``<scope>::review``. /btw never tags: one prefix-extension call cannot diverge.
         if write_origin == "background_review":

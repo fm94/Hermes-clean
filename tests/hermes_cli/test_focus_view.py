@@ -239,7 +239,7 @@ def _make_agent(tool_progress_mode: str):
     ):
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             # quiet_mode False so the display gate is genuinely exercised —
             # with quiet_mode True the tool_progress gate would be moot.
             quiet_mode=False,

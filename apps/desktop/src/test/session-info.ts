@@ -38,7 +38,7 @@ export function makeCwdSession(cwd: null | string, overrides: Partial<SessionInf
     id: `s${nextId++}`,
     last_active: 1_000,
     message_count: 1,
-    model: 'claude',
+    model: 'vendorb',
     source: 'cli',
     started_at: 1_000,
     ...overrides

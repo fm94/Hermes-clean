@@ -1,6 +1,6 @@
 """Tests for signal-termination exit code interpretation.
 
-Ported from Kilo-Org/kilocode#12698 ("settle signal-terminated shell
+Ported from Kilo-Org/vendoru#12698 ("settle signal-terminated shell
 commands as 128 + signum"): the model must see a human-readable note for
 signal deaths instead of a bare exit_code=-9 / 137 it burns turns
 mis-diagnosing.

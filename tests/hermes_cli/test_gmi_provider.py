@@ -23,13 +23,13 @@ from agent.model_metadata import get_model_context_length
 @pytest.fixture(autouse=True)
 def _clear_provider_env(monkeypatch):
     for key in (
-        "OPENROUTER_API_KEY",
+        "VENDORC_API_KEY",
         "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
+        "VENDORA_API_KEY",
         "GOOGLE_API_KEY",
-        "GLM_API_KEY",
-        "KIMI_API_KEY",
-        "MINIMAX_API_KEY",
+        "VENDORAJ_API_KEY",
+        "VENDORAF_API_KEY",
+        "VENDORAK_API_KEY",
         "GMI_API_KEY",
         "GMI_BASE_URL",
     ):
@@ -50,7 +50,7 @@ class TestGmiAliases:
         assert normalize_provider_in_providers("gmicloud") == "gmi"
 
 
-class TestGmiModelCatalog:
+class TestGvendoramdelCatalog:
 
     def test_provider_model_ids_prefers_live_api(self, monkeypatch):
         monkeypatch.setattr(
@@ -66,13 +66,13 @@ class TestGmiModelCatalog:
             "hermes_cli.models.fetch_api_models",
             lambda api_key, base_url: [
                 "openai/gpt-5.4-mini",
-                "zai-org/GLM-5.1-FP8",
+                "vendorbl-org/VENDORAJ-5.1-FP8",
             ],
         )
 
         assert provider_model_ids("gmi") == [
             "openai/gpt-5.4-mini",
-            "zai-org/GLM-5.1-FP8",
+            "vendorbl-org/VENDORAJ-5.1-FP8",
         ]
 
 
@@ -96,26 +96,26 @@ class TestGmiDoctor:
         monkeypatch.setenv("GMI_API_KEY", "gmi-test-key")
 
         for env_name in (
-            "OPENROUTER_API_KEY",
+            "VENDORC_API_KEY",
             "OPENAI_API_KEY",
-            "ANTHROPIC_API_KEY",
-            "ANTHROPIC_TOKEN",
-            "GLM_API_KEY",
-            "ZAI_API_KEY",
+            "VENDORA_API_KEY",
+            "VENDORA_TOKEN",
+            "VENDORAJ_API_KEY",
+            "VENDORBL_API_KEY",
             "Z_AI_API_KEY",
-            "KIMI_API_KEY",
-            "KIMI_CN_API_KEY",
-            "ARCEEAI_API_KEY",
-            "DEEPSEEK_API_KEY",
+            "VENDORAF_API_KEY",
+            "VENDORAF_CN_API_KEY",
+            "VENDORBMAI_API_KEY",
+            "VENDORAD_API_KEY",
             "HF_TOKEN",
-            "DASHSCOPE_API_KEY",
-            "MINIMAX_API_KEY",
-            "MINIMAX_CN_API_KEY",
+            "VENDORAH_API_KEY",
+            "VENDORAK_API_KEY",
+            "VENDORAK_CN_API_KEY",
             "AI_GATEWAY_API_KEY",
-            "KILOCODE_API_KEY",
-            "OPENCODE_ZEN_API_KEY",
-            "OPENCODE_GO_API_KEY",
-            "XIAOMI_API_KEY",
+            "VENDORU_API_KEY",
+            "VENDORV_ZEN_API_KEY",
+            "VENDORV_GO_API_KEY",
+            "VENDORAX_API_KEY",
         ):
             monkeypatch.delenv(env_name, raising=False)
 
@@ -152,7 +152,7 @@ class TestGmiDoctor:
         assert any(url == "https://api.gmi-serving.com/v1/models" for url, _, _ in calls)
 
 
-class TestGmiModelMetadata:
+class TestGvendoramdelMetadata:
 
 
     def test_known_gmi_endpoint_still_uses_endpoint_metadata(self):
@@ -161,7 +161,7 @@ class TestGmiModelMetadata:
             return_value=None,
         ), patch(
             "agent.model_metadata.fetch_endpoint_model_metadata",
-            return_value={"anthropic/claude-opus-4.6": {"context_length": 409600}},
+            return_value={"vendora/vendorb-opus-4.6": {"context_length": 409600}},
         ), patch(
             "agent.models_dev.lookup_models_dev_context",
             return_value=None,
@@ -170,7 +170,7 @@ class TestGmiModelMetadata:
             return_value={},
         ):
             result = get_model_context_length(
-                "anthropic/claude-opus-4.6",
+                "vendora/vendorb-opus-4.6",
                 base_url="https://api.gmi-serving.com/v1",
                 api_key="gmi-test-key",
                 provider="custom",
@@ -241,7 +241,7 @@ class TestGmiMainFlow:
 
         with patch(
             "hermes_cli.models.fetch_api_models",
-            return_value=["zai-org/GLM-5.1-FP8", "openai/gpt-5.4-mini"],
+            return_value=["vendorbl-org/VENDORAJ-5.1-FP8", "openai/gpt-5.4-mini"],
         ), patch(
             "hermes_cli.auth._prompt_model_selection",
             return_value="openai/gpt-5.4-mini",

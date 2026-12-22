@@ -22,7 +22,7 @@ WEEKLY = "skills/productivity/weekly-review-planning"
 SOCIAL = "optional-skills/creative/social-media-content-calendar"
 MCP = "optional-skills/mcp/mcp-oauth-remote-gateway"
 OSS_FORENSICS = "optional-skills/security/oss-forensics"
-CLAUDE_CODE = "skills/autonomous-ai-agents/claude-code"
+VENDORB_CODE = "skills/autonomous-ai-agents/vendorb-code"
 
 
 def _document(skill):
@@ -45,7 +45,7 @@ def test_required_document_and_credit(skill, contributor):
 @pytest.mark.parametrize("skill,references", [
     (GITHUB, ("auth.md", "issues.md", "pr-workflow.md", "issue-to-pr.md",
               "code-review.md", "repo-management.md")),
-    (ACTUAL, ("opencode.md",)),
+    (ACTUAL, ("vendorv.md",)),
 ])
 def test_required_references_are_present_and_routed(skill, references):
     _, body = _document(skill)
@@ -58,7 +58,7 @@ def test_required_references_are_present_and_routed(skill, references):
 @pytest.mark.parametrize("skill,required,forbidden", [
     (QUESTIONNAIRE, ("## Context", "## How to answer", "## Anything else?",
                      "decision-questionnaire-<slug>.md", "Interview the Send"),
-     ("claude", "slash command", "disable-model-invocation")),
+     ("vendorb", "slash command", "disable-model-invocation")),
     (ACTUAL, ("--provider actual",), ("hermes config set providers.actual.api ", "key_env")),
     (MEETING, ("never invent", "before creating anything", "`unresolved`"), (r"\bLinear\b",)),
     (PRICE, ("Setup (foreground, once)", "Tick (each scheduled run)", "cronjob(action=",
@@ -69,7 +69,7 @@ def test_required_references_are_present_and_routed(skill, references):
              "generic-professional"), ()),
     (SOCIAL, (), ("image-generation-workflow",)),
     # A git worktree isolates file edits, not the filesystem, network or credentials.
-    (CLAUDE_CODE, ("it is not a filesystem, network or credential sandbox", "sandbox runtime",
+    (VENDORB_CODE, ("it is not a filesystem, network or credential sandbox", "sandbox runtime",
                    "`bypassPermissions` is the same bypass as `--dangerously-skip-permissions`"),
      ("throwaway worktree",)),
 ])

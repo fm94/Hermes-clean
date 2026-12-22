@@ -109,7 +109,7 @@ class _Run:
     #: and route the replay carries. A refresh is sent, and its reply folded into the clock, only
     #: while the session still matches it; a compaction or route switch meanwhile makes it stale.
     witness: tuple = ()
-    api_mode: str = "anthropic_messages"
+    api_mode: str = "vendora_messages"
     next_warm_at: float = 0.0
     refresh_deadline_at: float = 0.0
     timer: Optional[threading.Timer] = None
@@ -194,7 +194,7 @@ class PromptCacheWarmer:
         #: The current user message's budget: tool-round requests inside one turn continue it, only a new
         #: user message (``_user_turn_count``) restarts it.
         self._budget: Optional[_Budget] = None
-        #: Whether the armed request carries ``cache_control`` markers (Anthropic spec: a miss is a priced
+        #: Whether the armed request carries ``cache_control`` markers (Vendora spec: a miss is a priced
         #: write) or not (OpenAI spec: a miss re-reads the prefix at the input rate).
         self._marked = True
         #: The route ``(provider, base_url, model)`` whose keep-alive missed: the cache does not live as
@@ -364,17 +364,17 @@ class PromptCacheWarmer:
             return "the parent agent keeps this prefix warm"
         api_mode = getattr(agent, "api_mode", None)
         if api_mode not in WARMABLE_API_MODES:
-            return "only Anthropic Messages and Chat Completions requests are warmed"
-        # Marker caching is Anthropic-spec only; an OpenAI-spec route caches automatically and proves it
+            return "only Vendora Messages and Chat Completions requests are warmed"
+        # Marker caching is Vendora-spec only; an OpenAI-spec route caches automatically and proves it
         # with the reply's cached tokens (no read or write folded = no window).
         if getattr(agent, "_cache_disabled", False) or (
-                api_mode == "anthropic_messages" and not getattr(agent, "_use_prompt_caching", False)):
+                api_mode == "vendora_messages" and not getattr(agent, "_use_prompt_caching", False)):
             return "prompt caching disabled"
         if "_moa_prepared_request" in api_kwargs or getattr(agent, "provider", "") == "moa":
             return "MoA requests are not replayable"
         if getattr(agent, "_interrupt_requested", False):
             return "turn interrupted"
-        if api_mode == "anthropic_messages" and not has_cache_markers(api_kwargs):
+        if api_mode == "vendora_messages" and not has_cache_markers(api_kwargs):
             return "request carries no cache markers"
         if not is_replayable(api_kwargs):
             return "request cannot be replayed safely (budget thinking)"
@@ -390,7 +390,7 @@ class PromptCacheWarmer:
     def _agent_client(self) -> Any:
         """The agent's live client for its wire (rebuilt in place whenever its credential is renewed)."""
         agent = self.agent
-        return getattr(agent, "_anthropic_client" if agent.api_mode == "anthropic_messages" else "client", None)
+        return getattr(agent, "_vendora_client" if agent.api_mode == "vendora_messages" else "client", None)
 
     def _replay_client(self, api_kwargs: dict[str, Any]) -> tuple[Any, Optional[str]]:
         agent = self.agent
@@ -744,7 +744,7 @@ class PromptCacheWarmer:
 
     def _send(self, run: _Run) -> Any:
         """One keep-alive on the credential a request sent now would carry. Credentials rotate while the
-        chat idles (Nous agent keys hourly, Anthropic OAuth tokens about every 8 h, pool rows renewed by a
+        chat idles (Nous agent keys hourly, Vendora OAuth tokens about every 8 h, pool rows renewed by a
         sibling process), so the client is not the one armed with: first the turn loop's own pre-request
         step (``_refresh_request_credentials``), then the agent's live client. A 401 that judged the key
         gets the loop's renewal of the credential that sent it, then at most one resend, admitted again
@@ -782,7 +782,7 @@ class PromptCacheWarmer:
     def _credential_identity(self) -> tuple[Any, Any, Any]:
         """The credential a request sent now carries: the key, the Messages wire's key, the pool row."""
         agent = self.agent
-        return (getattr(agent, "api_key", None), getattr(agent, "_anthropic_api_key", None),
+        return (getattr(agent, "api_key", None), getattr(agent, "_vendora_api_key", None),
                 getattr(agent, "_credential_pool_entry_id", None))
 
     def _renewed_after_401(self, exc: Exception, issued: tuple[Any, Any, Any]) -> bool:
@@ -812,10 +812,10 @@ class PromptCacheWarmer:
         return renewed
 
     def _renew_pool_row(self) -> bool:
-        """A pool-bound Anthropic agent's 401: force-refresh the row that sent it, as the turn's pool
+        """A pool-bound Vendora agent's 401: force-refresh the row that sent it, as the turn's pool
         recovery does (a token revoked before its local expiry is otherwise never renewed), without
         rotating to or benching another row."""
-        renew = getattr(self.agent, "_refresh_rejected_bound_anthropic_row", None)
+        renew = getattr(self.agent, "_refresh_rejected_bound_vendora_row", None)
         return callable(renew) and renew()
 
     def _send_with(self, run: _Run, client: Any) -> Any:
@@ -827,16 +827,16 @@ class PromptCacheWarmer:
         kwargs.pop("timeout", None)  # the warm request keeps its own short timeout
         if run.api_mode == "chat_completions":
             kwargs = bounded_chat_replay(kwargs, run.model)
-            # A byte-identical replay inside OpenRouter's response-cache TTL would be answered
+            # A byte-identical replay inside Vendorc's response-cache TTL would be answered
             # from that cache and never reach (or refresh) the prompt cache upstream.
-            kwargs["extra_headers"] = {**(kwargs.get("extra_headers") or {}), "X-OpenRouter-Cache": "false"}
+            kwargs["extra_headers"] = {**(kwargs.get("extra_headers") or {}), "X-Vendorc-Cache": "false"}
             return self._with_aux_hooks(run, client, kwargs, lambda: client.chat.completions.create(**kwargs))
-        from agent.anthropic_adapter import create_anthropic_message
+        from agent.vendora_adapter import create_vendora_message
 
         kwargs["max_tokens"] = 1
         return self._with_aux_hooks(
             run, client, kwargs,
-            lambda: create_anthropic_message(client, kwargs, log_prefix=self._prefix(), prefer_stream=False),
+            lambda: create_vendora_message(client, kwargs, log_prefix=self._prefix(), prefer_stream=False),
         )
 
     def _with_aux_hooks(self, run: _Run, client: Any, kwargs: dict[str, Any], call: Callable[[], Any]) -> Any:
@@ -854,7 +854,7 @@ class PromptCacheWarmer:
     @staticmethod
     def _hook_view(run: _Run, message: Any) -> tuple[Any, Any, Optional[dict[str, Any]]]:
         """``(assistant_message, finish_reason, usage)`` on either wire, usage normalized on the
-        wire it came from (an Anthropic Message has no ``choices``)."""
+        wire it came from (an Vendora Message has no ``choices``)."""
         from agent.usage_pricing import normalize_usage
 
         choice = (getattr(message, "choices", None) or [None])[0]
@@ -1091,7 +1091,7 @@ def _stable_prefix_tokens(api_kwargs: dict[str, Any], api_mode: str) -> int:
     from agent.model_metadata import estimate_tokens_rough
 
     stable: list[Any] = [api_kwargs.get("tools") or []]
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         stable.append(api_kwargs.get("system") or [])
     else:
         messages = api_kwargs.get("messages") or []

@@ -21,7 +21,7 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 | 许可证 | MIT |
 | 依赖项 | `unsloth`, `torch`, `transformers`, `trl`, `datasets`, `peft` |
 | 平台 | linux, macos |
-| 标签 | `Fine-Tuning`, `Unsloth`, `Fast Training`, `LoRA`, `QLoRA`, `Memory-Efficient`, `Optimization`, `Llama`, `Mistral`, `Gemma`, `Qwen` |
+| 标签 | `Fine-Tuning`, `Unsloth`, `Fast Training`, `LoRA`, `QLoRA`, `Memory-Efficient`, `Optimization`, `Llama`, `Vendorg`, `Gemma`, `Vendorag` |
 
 ## 参考：完整 SKILL.md
 

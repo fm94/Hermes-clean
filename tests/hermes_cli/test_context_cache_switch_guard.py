@@ -22,7 +22,7 @@ def _no_config(*_a, **_k):
 
 def _guard(model, ctx, cfg=_no_config):
     with patch("hermes_cli.config.load_config", cfg):
-        return _context_cache_guard(model, "openrouter", None, None, None, ctx)
+        return _context_cache_guard(model, "vendorc", None, None, None, ctx)
 
 
 class TestContextCacheGuard:
@@ -50,8 +50,8 @@ class TestContextCacheGuard:
     def test_registry_threads_selection_context(self):
         ctx = SelectionContext(context_tokens=DEFAULT_CONTEXT_CACHE_SWITCH_THRESHOLD + 1, current_model="old/model")
         with patch("hermes_cli.config.load_config", _no_config):
-            with_ctx = selection_warnings("new/model", provider="openrouter", selection_context=ctx)
-            without = selection_warnings("new/model", provider="openrouter")
+            with_ctx = selection_warnings("new/model", provider="vendorc", selection_context=ctx)
+            without = selection_warnings("new/model", provider="vendorc")
         assert any(w.kind == "context_cache" for w in with_ctx)
         assert not any(w.kind == "context_cache" for w in without)
 

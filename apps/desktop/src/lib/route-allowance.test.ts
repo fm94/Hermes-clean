@@ -13,8 +13,8 @@ function catalog(provider: string, rows: Partial<ModelOptionProvider>[]): ModelO
 }
 
 const codex: Partial<ModelOptionProvider> = {
-  name: 'OpenAI Codex',
-  slug: 'openai-codex',
+  name: 'Vendorac',
+  slug: 'vendorac',
   usage: {
     windows: [
       { label: 'Session', resets_at: '2026-12-13T14:00:00Z', used_percent: 12 },
@@ -25,7 +25,7 @@ const codex: Partial<ModelOptionProvider> = {
 
 describe('routeAllowance', () => {
   it("reads the session route's own row, never another provider's allowance", () => {
-    const options = catalog('openai-codex', [
+    const options = catalog('vendorac', [
       {
         name: 'Nous',
         plan_usage: {
@@ -39,7 +39,7 @@ describe('routeAllowance', () => {
 
     // The weekly window's reset has passed, so it is no longer a current figure.
     expect(routeAllowance(options, NOW)).toEqual({
-      provider: 'OpenAI Codex',
+      provider: 'Vendorac',
       state: 'live',
       windows: [
         {
@@ -54,8 +54,8 @@ describe('routeAllowance', () => {
   it('does not guess a missing, conflicting or duplicate route from another current row', () => {
     const other = { ...codex, is_current: true }
 
-    expect(routeAllowance(catalog('openrouter', [other]), NOW)).toBeUndefined()
-    expect(routeAllowance(catalog('openai-codex', [codex, codex]), NOW)).toBeUndefined()
+    expect(routeAllowance(catalog('vendorc', [other]), NOW)).toBeUndefined()
+    expect(routeAllowance(catalog('vendorac', [codex, codex]), NOW)).toBeUndefined()
     expect(routeAllowance(catalog('', [other, other]), NOW)).toBeUndefined()
     expect(routeAllowance(catalog('', [other]), NOW)?.state).toBe('live')
   })
@@ -63,9 +63,9 @@ describe('routeAllowance', () => {
   it('shows no allowance for a route that has none', () => {
     const unmetered = [
       catalog('custom:local', [{ is_user_defined: true, name: 'Local', slug: 'custom:local' }, codex]),
-      catalog('openrouter', [{ name: 'OpenRouter', slug: 'openrouter' }]),
+      catalog('vendorc', [{ name: 'Vendorc', slug: 'vendorc' }]),
       // A pool: which login serves the next turn is not known here.
-      catalog('openai-codex', [
+      catalog('vendorac', [
         {
           ...codex,
           usage: {
@@ -82,7 +82,7 @@ describe('routeAllowance', () => {
         }
       ]),
       // An on-demand provider the picker has not read yet.
-      catalog('openai-codex', [{ ...codex, usage: { on_demand: true } }]),
+      catalog('vendorac', [{ ...codex, usage: { on_demand: true } }]),
       undefined
     ]
 
@@ -100,12 +100,12 @@ describe('routeAllowance', () => {
       windows: [{ label: 'Session', resets_at: '2026-12-13T14:00:00Z', used_percent: 20 }]
     }
 
-    const options = catalog('openai-codex', [{ ...codex, usage: { last_known: lastKnown, windows: [] } }])
+    const options = catalog('vendorac', [{ ...codex, usage: { last_known: lastKnown, windows: [] } }])
 
     expect(routeAllowance(options, NOW)).toEqual({
       asOfMs: Date.parse('2026-12-13T11:52:00Z'),
       expiresAtMs: Date.parse('2026-12-13T17:52:00Z'),
-      provider: 'OpenAI Codex',
+      provider: 'Vendorac',
       reason: 'throttled',
       retryAtMs: Date.parse('2026-12-13T12:08:00Z'),
       state: 'stale',
@@ -123,7 +123,7 @@ describe('routeAllowance', () => {
       windows: [{ label: 'Week', resets_at: '2026-12-18T00:00:00Z', used_percent: 40 }]
     }
 
-    const options = catalog('openai-codex', [{ ...codex, usage: { last_known: lastKnown, windows: [] } }])
+    const options = catalog('vendorac', [{ ...codex, usage: { last_known: lastKnown, windows: [] } }])
     const before = routeAllowance(options, Date.parse('2026-12-13T10:00:00Z'))
 
     expect(before?.state).toBe('stale')
@@ -133,8 +133,8 @@ describe('routeAllowance', () => {
   })
 
   it('says unavailable instead of drawing a gauge when the backend could not read usage', () => {
-    expect(routeAllowance(catalog('openai-codex', [{ ...codex, usage: { unavailable: true } }]), NOW)).toEqual({
-      provider: 'OpenAI Codex',
+    expect(routeAllowance(catalog('vendorac', [{ ...codex, usage: { unavailable: true } }]), NOW)).toEqual({
+      provider: 'Vendorac',
       state: 'unavailable'
     })
   })

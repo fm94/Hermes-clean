@@ -6,7 +6,7 @@ caller from the base URL it configured; anything else is a 404, so a request tha
 the right prefix but at the wrong path is visible, never silently answered):
 
 * ``chat``      — OpenAI Chat Completions (JSON or SSE)
-* ``anthropic`` — Anthropic Messages (JSON or SSE)
+* ``vendora`` — Vendora Messages (JSON or SSE)
 * ``responses`` — OpenAI Responses (SSE event stream)
 * ``listing``   — ``GET`` model listing (OpenAI ``data`` shape), or a scripted
   status / hang so picker fallbacks can be exercised
@@ -129,7 +129,7 @@ class CatalogFake:
 def _has_tool_result(dialect: str, body: dict[str, Any]) -> bool:
     if dialect == "chat":
         return any(m.get("role") == "tool" for m in body.get("messages") or [])
-    if dialect == "anthropic":
+    if dialect == "vendora":
         return any(
             isinstance(m.get("content"), list) and any(
                 isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"])
@@ -179,7 +179,7 @@ def _chat_payloads(fake: CatalogFake, text: str, call_id: str | None, stream: bo
     return out
 
 
-def _anthropic_events(fake: CatalogFake, text: str, call_id: str | None) -> list[tuple[str, dict[str, Any]]]:
+def _vendora_events(fake: CatalogFake, text: str, call_id: str | None) -> list[tuple[str, dict[str, Any]]]:
     msg = {"id": "msg_catalog", "type": "message", "role": "assistant", "model": "catalog-model-a",
            "content": [], "stop_reason": None, "stop_sequence": None,
            "usage": {"input_tokens": USAGE_IN, "output_tokens": 1}}
@@ -208,7 +208,7 @@ def _anthropic_events(fake: CatalogFake, text: str, call_id: str | None) -> list
     return ev
 
 
-def _anthropic_json(fake: CatalogFake, text: str, call_id: str | None) -> dict[str, Any]:
+def _vendora_json(fake: CatalogFake, text: str, call_id: str | None) -> dict[str, Any]:
     content: list[dict[str, Any]] = (
         [{"type": "tool_use", "id": call_id.replace("call_", "toolu_"), "name": fake.tool_name, "input": fake.tool_args}]
         if call_id else [{"type": "text", "text": text}])
@@ -314,7 +314,7 @@ def _handler_for(fake: CatalogFake) -> type[BaseHTTPRequestHandler]:
             rows = [{"id": m, "object": "model", "type": "model", "display_name": m, "created": 1,
                      "created_at": "2026-01-01T00:00:00Z", "owned_by": "catalog", "context_length": 131072}
                     for m in fake.models]
-            # ``models`` is LM Studio's native listing key; OpenAI-shaped readers ignore it.
+            # ``models`` is Vendory's native listing key; OpenAI-shaped readers ignore it.
             self._json(200, {"object": "list", "data": rows, "models": rows})
 
         def do_POST(self) -> None:
@@ -326,7 +326,7 @@ def _handler_for(fake: CatalogFake) -> type[BaseHTTPRequestHandler]:
             except json.JSONDecodeError:
                 body = {"_raw": raw.decode("utf-8", "replace")}
             dialect = fake.routes.get(bare_path(self.path), "unknown")
-            dialect = dialect if dialect in ("chat", "anthropic", "responses") else "unknown"
+            dialect = dialect if dialect in ("chat", "vendora", "responses") else "unknown"
             fake._record(Recorded("POST", self.path, self._headers(), body, dialect))
             if dialect == "unknown":
                 self._json(404, {"error": {"message": f"unsupported path {self.path}"}})
@@ -348,12 +348,12 @@ def _handler_for(fake: CatalogFake) -> type[BaseHTTPRequestHandler]:
                 self.wfile.write(b"data: [DONE]\n\n")
                 self.wfile.flush()
                 return
-            if dialect == "anthropic":
+            if dialect == "vendora":
                 if not stream:
-                    self._json(200, _anthropic_json(fake, text, call_id))
+                    self._json(200, _vendora_json(fake, text, call_id))
                     return
                 self._sse_open()
-                for name, data in _anthropic_events(fake, text, call_id):
+                for name, data in _vendora_events(fake, text, call_id):
                     self._sse(data, event=name)
                 return
             events = _responses_events(fake, text, call_id)

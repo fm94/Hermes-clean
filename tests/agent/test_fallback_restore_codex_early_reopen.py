@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 from run_agent import AIAgent
 
 CODEX_URL = "https://chatgpt.com/backend-api/codex"
-FALLBACK = {"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}
+FALLBACK = {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}
 
 
 def _write_exhausted_codex_pool(home, reset_in_seconds, *other_rows):
@@ -33,7 +33,7 @@ def _write_exhausted_codex_pool(home, reset_in_seconds, *other_rows):
         "last_error_message": "The usage limit has been reached",
         "last_error_reset_at": reset_at,
     }
-    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": [entry, *other_rows]}}))
+    (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"vendorac": [entry, *other_rows]}}))
 
 
 def _fallback_agent():
@@ -49,7 +49,7 @@ def _fallback_agent():
             quiet_mode=True, skip_context_files=True, skip_memory=True, fallback_model=FALLBACK,
         )
     agent.client = MagicMock()
-    agent._primary_runtime = {**agent._primary_runtime, "provider": "openai-codex", "base_url": CODEX_URL}
+    agent._primary_runtime = {**agent._primary_runtime, "provider": "vendorac", "base_url": CODEX_URL}
     agent._swap_credential = MagicMock()
     _pin_to_fallback(agent)
     return agent
@@ -57,7 +57,7 @@ def _fallback_agent():
 
 def _pin_to_fallback(agent):
     agent._fallback_index = 0
-    client = MagicMock(api_key="fallback-key-1234", base_url="https://openrouter.ai/api/v1")
+    client = MagicMock(api_key="fallback-key-1234", base_url="https://vendorc.ai/api/v1")
     with patch("agent.auxiliary_client.resolve_provider_client", return_value=(client, None)):
         assert agent._try_activate_fallback() is True
     # The weekly reset the provider declared, armed by _arm_rate_limit_cooldown.

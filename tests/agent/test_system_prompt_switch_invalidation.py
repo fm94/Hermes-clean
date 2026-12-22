@@ -34,13 +34,13 @@ def store(tmp_path, monkeypatch):
 
 _ROUTE_COMMITS = {
     "model": lambda store: store.sessions.update_model(
-        SESSION_ID, "anthropic/claude-opus-4.8", "anthropic", base_url="https://a/v1",
+        SESSION_ID, "vendora/vendorb-opus-4.8", "vendora", base_url="https://a/v1",
     ),
     "runtime_lock": lambda store: store.sessions.set_runtime_lock(
-        SESSION_ID, RuntimeLock(model="anthropic/claude-opus-4.8", provider="anthropic", confirmed=True),
+        SESSION_ID, RuntimeLock(model="vendora/vendorb-opus-4.8", provider="vendora", confirmed=True),
     ),
     "billing_route": lambda store: store.usage.set_billing_route(
-        SESSION_ID, provider="openrouter", base_url="https://o/v1",
+        SESSION_ID, provider="vendorc", base_url="https://o/v1",
     ),
 }
 
@@ -48,8 +48,8 @@ _ROUTE_COMMITS = {
 @pytest.mark.parametrize("commit", _ROUTE_COMMITS.values(), ids=_ROUTE_COMMITS.keys())
 def test_route_commits_keep_the_stored_prompt(store, commit):
     """Each switch-path writer leaves the stored prompt in place."""
-    prompt = _stored_prompt("x-ai/grok-4.5", "nous")
-    seed_session(store, SESSION_ID, "discord", model="x-ai/grok-4.5")
+    prompt = _stored_prompt("x-ai/vendore-4.5", "nous")
+    seed_session(store, SESSION_ID, "discord", model="x-ai/vendore-4.5")
     store.sessions.update_system_prompt(SESSION_ID, prompt)
 
     commit(store)
@@ -131,7 +131,7 @@ def _run_turn(store, model: str, provider: str, prose: str = "") -> MagicMock:
 
 @pytest.mark.parametrize(
     ("live_model", "live_provider"),
-    [("x-ai/grok-4.5", ""), ("", "nous")],
+    [("x-ai/vendore-4.5", ""), ("", "nous")],
     ids=["provider_empty", "model_empty"],
 )
 def test_emptied_live_identity_rebuilds_once_then_reuses(store, live_model, live_provider):
@@ -139,9 +139,9 @@ def test_emptied_live_identity_rebuilds_once_then_reuses(store, live_model, live
     commits keep the stored prompt, so this check is the only rebuild trigger. The rebuilt prompt
     omits the empty line, and memory/context prose carrying its own ``Provider:``/``Model:`` lines
     must not stand in for it, or every turn would rebuild (a prompt-cache miss per turn)."""
-    prose = "MEMORY\nProvider: openrouter\nModel: some/other-model\n\n"
-    stale = _stored_prompt("x-ai/grok-4.5", "nous")
-    seed_session(store, SESSION_ID, "discord", model="x-ai/grok-4.5")
+    prose = "MEMORY\nProvider: vendorc\nModel: some/other-model\n\n"
+    stale = _stored_prompt("x-ai/vendore-4.5", "nous")
+    seed_session(store, SESSION_ID, "discord", model="x-ai/vendore-4.5")
     store.sessions.update_system_prompt(SESSION_ID, stale)
 
     _run_turn(store, live_model, live_provider, prose)._build_system_prompt.assert_called_once()
@@ -156,10 +156,10 @@ def test_emptied_live_identity_rebuilds_once_then_reuses(store, live_model, live
 def test_prompt_without_identity_lines_keeps_reusing(store):
     """Pre-trailer prompts carry no identity lines; they must not rebuild on upgrade."""
     legacy = "You are Hermes Agent.\n\nConversation started: Thursday, September 24, 2026"
-    seed_session(store, SESSION_ID, "discord", model="x-ai/grok-4.5")
+    seed_session(store, SESSION_ID, "discord", model="x-ai/vendore-4.5")
     store.sessions.update_system_prompt(SESSION_ID, legacy)
 
-    agent = _run_turn(store, "x-ai/grok-4.5", "")
+    agent = _run_turn(store, "x-ai/vendore-4.5", "")
     agent._build_system_prompt.assert_not_called()
     assert agent._cached_system_prompt == legacy
 
@@ -172,21 +172,21 @@ def test_switch_billing_route_keeps_the_stored_prompt(store, writer):
 
     from agent.agent_runtime_helpers import _persist_switch_billing_route
 
-    prompt = _stored_prompt("x-ai/grok-4.5", "nous")
-    seed_session(store, SESSION_ID, "discord", model="x-ai/grok-4.5")
+    prompt = _stored_prompt("x-ai/vendore-4.5", "nous")
+    seed_session(store, SESSION_ID, "discord", model="x-ai/vendore-4.5")
     store.sessions.update_system_prompt(SESSION_ID, prompt)
     # The agent's store as a client of the file's owner (a managed worker's), whose route write the owner
     # applies through the usage verb.
     owner_client = SimpleNamespace(update_session_billing_route=MagicMock(side_effect=store.usage.set_billing_route))
     agent = SimpleNamespace(
         _session_db=owner_client, persistence=store if writer else None, session_id=SESSION_ID,
-        provider="openrouter", base_url="https://o/v1", api_mode="chat_completions",
+        provider="vendorc", base_url="https://o/v1", api_mode="chat_completions",
     )
     _persist_switch_billing_route(agent)
 
     row = session_row(store, SESSION_ID)
     assert (row["billing_provider"], row["billing_base_url"], row["billing_mode"]) == (
-        "openrouter", "https://o/v1", "chat_completions",
+        "vendorc", "https://o/v1", "chat_completions",
     )
     assert row["system_prompt"] == prompt
     if writer:

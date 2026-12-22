@@ -1536,7 +1536,7 @@ describe('createBackendSessionForSend profile routing', () => {
       // What the composer holds after Settings saved a new default while a
       // chat was open: the previous session's model, marked default-sourced.
       setCurrentModel('openai/gpt-5.6-sol')
-      setCurrentProvider('openai-codex')
+      setCurrentProvider('vendorac')
       setCurrentModelSource('default')
     })
 
@@ -1546,14 +1546,14 @@ describe('createBackendSessionForSend profile routing', () => {
 
   it('still sends an explicit manual pick as a per-session override', async () => {
     const params = await createWith(() => {
-      setCurrentModel('anthropic/claude-opus-5')
-      setCurrentProvider('anthropic')
+      setCurrentModel('vendora/vendorb-opus-5')
+      setCurrentProvider('vendora')
       setCurrentModelSource('manual')
     })
 
     expect(params).toMatchObject({
-      model: 'anthropic/claude-opus-5',
-      provider: 'anthropic'
+      model: 'vendora/vendorb-opus-5',
+      provider: 'vendora'
     })
   })
 
@@ -1562,7 +1562,7 @@ describe('createBackendSessionForSend profile routing', () => {
   it('omits the model when no selection source is recorded', async () => {
     const params = await createWith(() => {
       setCurrentModel('openai/gpt-5.6-sol')
-      setCurrentProvider('openai-codex')
+      setCurrentProvider('vendorac')
       setCurrentModelSource('')
     })
 
@@ -1574,7 +1574,7 @@ describe('createBackendSessionForSend profile routing', () => {
   it('keeps sending reasoning effort even when the model is omitted', async () => {
     const params = await createWith(() => {
       setCurrentModel('openai/gpt-5.6-sol')
-      setCurrentProvider('openai-codex')
+      setCurrentProvider('vendorac')
       setCurrentModelSource('default')
       setCurrentReasoningEffort('high')
     })
@@ -1636,8 +1636,8 @@ describe('createBackendSessionForSend profile routing', () => {
     const profileReady = deferred<void>()
     vi.mocked(ensureGatewayProfile).mockReturnValueOnce(profileReady.promise)
 
-    setCurrentModel('anthropic/claude-sonnet-4.6')
-    setCurrentProvider('anthropic')
+    setCurrentModel('vendora/vendorb-sonnet-4.6')
+    setCurrentProvider('vendora')
     // A real composer pick marks the selection manual; this test drives the
     // atoms directly, so set the source explicitly. Only a manual selection
     // rides along as a per-session override.
@@ -1672,7 +1672,7 @@ describe('createBackendSessionForSend profile routing', () => {
     // A background refresh or a second click can mutate the sticky atoms while
     // the profile is waking. This send must still use what was visible at Enter.
     setCurrentModel('openai/gpt-5.5')
-    setCurrentProvider('openai-codex')
+    setCurrentProvider('vendorac')
     setCurrentReasoningEffort('low')
     setCurrentFastMode(false)
     setCurrentServiceTier('ultrafast')
@@ -1684,8 +1684,8 @@ describe('createBackendSessionForSend profile routing', () => {
 
     expect(createParams).toMatchObject({
       fast: true,
-      model: 'anthropic/claude-sonnet-4.6',
-      provider: 'anthropic',
+      model: 'vendora/vendorb-sonnet-4.6',
+      provider: 'vendora',
       reasoning_effort: 'high'
     })
     expect(createParams).not.toHaveProperty('service_tier')
@@ -1897,7 +1897,7 @@ describe('resumeSession failure recovery', () => {
 
   it.each([
     ['Codex tool-only', ''],
-    ['DeepSeek text-plus-tool', 'I found two paths; choose one.']
+    ['Vendorad text-plus-tool', 'I found two paths; choose one.']
   ])('restores a pending clarify as a running inline card for a %s transcript', async (_shape, content) => {
     const stateMapRef: MutableRefObject<Map<string, ClientSessionState>> = { current: new Map() }
 
@@ -2447,7 +2447,7 @@ describe('resumeSession failure recovery', () => {
     const requestGateway = vi.fn(async (method: string, params?: Record<string, unknown>) => {
       if (method === 'session.resume') {
         return {
-          info: { lazy: true, model: 'qwen3.8-max' },
+          info: { lazy: true, model: 'vendorag3.8-max' },
           messages: [],
           resumed: params?.session_id,
           session_id: 'runtime-1'
@@ -2483,7 +2483,7 @@ describe('resumeSession failure recovery', () => {
     const requestGateway = vi.fn(async (method: string, params?: Record<string, unknown>) => {
       if (method === 'session.resume') {
         return {
-          info: { model: 'qwen3.8-max', reasoning_effort: '' },
+          info: { model: 'vendorag3.8-max', reasoning_effort: '' },
           messages: [],
           resumed: params?.session_id,
           session_id: 'runtime-1'

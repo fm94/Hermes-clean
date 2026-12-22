@@ -64,12 +64,12 @@ llm = LLM(
 
 **What it does**: Distributes MoE experts across GPUs.
 
-**Use case**: Mixture-of-Experts models (Mixtral, DeepSeek-V2)
+**Use case**: Mixture-of-Experts models (Mixtral, Vendorad-V2)
 
 **Example** (Mixtral-8x22B on 8× A100):
 ```python
 llm = LLM(
-    model="mistralai/Mixtral-8x22B",
+    model="vendorg/Mixtral-8x22B",
     tensor_parallel_size=4,
     expert_parallel_size=2,  # Distribute 8 experts across 2 groups
     dtype="fp8"
@@ -172,7 +172,7 @@ spec:
     spec:
       containers:
       - name: trtllm
-        image: nvidia/tensorrt_llm:latest
+        image: vendorq/tensorrt_llm:latest
         command:
           - trtllm-serve
           - meta-llama/Meta-Llama-3-70B
@@ -180,7 +180,7 @@ spec:
           - --max_batch_size=256
         resources:
           limits:
-            nvidia.com/gpu: 4  # Request 4 GPUs
+            vendorq.com/gpu: 4  # Request 4 GPUs
 ```
 
 ## Parallelism Decision Tree
@@ -220,13 +220,13 @@ Model size < 20GB?
 
 ```python
 # Monitor GPU utilization
-nvidia-smi dmon -s u
+vendorq-smi dmon -s u
 
 # Monitor memory
-nvidia-smi dmon -s m
+vendorq-smi dmon -s m
 
 # Monitor NVLink utilization
-nvidia-smi nvlink --status
+vendorq-smi nvlink --status
 
 # TensorRT-LLM built-in metrics
 curl http://localhost:8000/metrics
@@ -254,7 +254,7 @@ curl http://localhost:8000/metrics
 **Symptom**: NVLink bandwidth <100 GB/s with TP=4
 
 **Solutions**:
-- Verify NVLink topology: `nvidia-smi topo -m`
+- Verify NVLink topology: `vendorq-smi topo -m`
 - Check for PCIe fallback
 - Ensure GPUs are on same NVSwitch
 

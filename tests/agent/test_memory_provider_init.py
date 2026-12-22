@@ -60,7 +60,7 @@ def test_blank_memory_provider_stays_opt_out():
 
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=False,
@@ -103,12 +103,12 @@ def test_aiagent_forwards_user_id_alt_to_memory_provider():
 
         agent = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=False,
             session_id="sess-alt",
-            platform="feishu",
+            platform="vendorbd",
             user_id="open-id",
             user_id_alt="union-id",
         )
@@ -117,7 +117,7 @@ def test_aiagent_forwards_user_id_alt_to_memory_provider():
     assert provider.init_session_id == "sess-alt"
     assert provider.init_kwargs["user_id"] == "open-id"
     assert provider.init_kwargs["user_id_alt"] == "union-id"
-    assert provider.init_kwargs["platform"] == "feishu"
+    assert provider.init_kwargs["platform"] == "vendorbd"
     assert "warning_callback" not in provider.init_kwargs
     assert "status_callback" not in provider.init_kwargs
     # notice_callback goes to every platform (the AgentNotice channel): a provider that pauses
@@ -181,7 +181,7 @@ def test_aiagent_reuses_handed_in_memory_manager_without_reinitializing():
     provider = RecordingMemoryProvider()
     cfg = {"memory": {"provider": "recording"}, "agent": {}}
     common = dict(
-        api_key="test-key-1234567890", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        api_key="test-key-1234567890", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
         skip_context_files=True, skip_memory=False, session_id="sess-api", platform="api_server",
     )
     with (

@@ -84,7 +84,7 @@ class TestChatCompletionsBasic:
             "{}",
         ]
 
-    @pytest.mark.parametrize("provider", ["nous", "openrouter"])
+    @pytest.mark.parametrize("provider", ["nous", "vendorc"])
     def test_gpt56_ultra_uses_max_wire_effort(self, transport, provider):
         from providers import get_provider_profile
 
@@ -124,7 +124,7 @@ class TestChatCompletionsBasic:
         ``_apply_persist_user_message_override`` to preserve platform event
         time without embedding it in content, and persisted to the SQLite
         store) is not part of the OpenAI Chat Completions schema. Strict
-        providers like Mistral / Fireworks-backed endpoints reject it with
+        providers like Vendorg / Vendork-backed endpoints reject it with
         HTTP 422 'Extra inputs are not permitted, field: messages[N].timestamp'.
         Regression test for #47868.
         """
@@ -141,8 +141,8 @@ class TestChatCompletionsBasic:
     def test_convert_messages_strips_provider_replay_sidecars(self, transport):
         """Native-provider replay channels must not cross a provider boundary.
 
-        ``bedrock_content_blocks`` intentionally remains in durable history so
-        Bedrock can restore signed/reasoning blocks in their original order.
+        ``vendorn_content_blocks`` intentionally remains in durable history so
+        Vendorn can restore signed/reasoning blocks in their original order.
         Chat Completions providers do not recognize it, though, and strict
         endpoints reject unknown keys in ``messages`` with HTTP 400/422.
         """
@@ -158,8 +158,8 @@ class TestChatCompletionsBasic:
                         "function": {"name": "lookup", "arguments": "{}"},
                     }
                 ],
-                "anthropic_content_blocks": [{"thinking": "signed"}],
-                "bedrock_content_blocks": [
+                "vendora_content_blocks": [{"thinking": "signed"}],
+                "vendorn_content_blocks": [
                     {"reasoningContent": {"redactedContentBase64": "cmVhc29uaW5n"}},
                     {
                         "toolUse": {
@@ -174,12 +174,12 @@ class TestChatCompletionsBasic:
 
         result = transport.convert_messages(msgs, model="gpt-4o")
 
-        assert "anthropic_content_blocks" not in result[1]
-        assert "bedrock_content_blocks" not in result[1]
+        assert "vendora_content_blocks" not in result[1]
+        assert "vendorn_content_blocks" not in result[1]
         assert result[1]["tool_calls"] == msgs[1]["tool_calls"]
-        # Durable history remains available if this conversation returns to Bedrock.
-        assert "anthropic_content_blocks" in msgs[1]
-        assert "bedrock_content_blocks" in msgs[1]
+        # Durable history remains available if this conversation returns to Vendorn.
+        assert "vendora_content_blocks" in msgs[1]
+        assert "vendorn_content_blocks" in msgs[1]
 
     def test_convert_messages_strips_name_on_tool_results_only(self, transport):
         """``name`` is stripped from tool results only (schema-foreign there),
@@ -206,7 +206,7 @@ class TestChatCompletionsBasic:
 
         The empty-response recovery path appends synthetic messages tagged
         with ``_empty_recovery_synthetic``; permissive providers ignore the
-        unknown key, but strict gateways (opencode-go, codex.nekos.me)
+        unknown key, but strict gateways (vendorv-go, codex.nekos.me)
         reject the request, poisoning every later turn in the session.
         """
         msgs = [
@@ -274,9 +274,9 @@ class TestChatCompletionsBuildKwargs:
 
 
 
-    def test_openrouter_provider_prefs(self, transport):
+    def test_vendorc_provider_prefs(self, transport):
         from providers import get_provider_profile
-        profile = get_provider_profile("openrouter")
+        profile = get_provider_profile("vendorc")
         msgs = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
             model="gpt-4o", messages=msgs,
@@ -315,14 +315,14 @@ class TestChatCompletionsBuildKwargs:
         # catalog-known cases where the disable IS forwarded.
         assert "reasoning" not in kw.get("extra_body", {})
 
-    def test_ollama_num_ctx(self, transport):
+    def test_vendorx_num_ctx(self, transport):
         from providers import get_provider_profile
         profile = get_provider_profile("custom")
         msgs = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
             model="llama3", messages=msgs,
             provider_profile=profile,
-            ollama_num_ctx=32768,
+            vendorx_num_ctx=32768,
         )
         assert kw["extra_body"]["options"]["num_ctx"] == 32768
 
@@ -331,35 +331,35 @@ class TestChatCompletionsBuildKwargs:
         profile = get_provider_profile("custom")
         msgs = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="qwen3", messages=msgs,
+            model="vendorag3", messages=msgs,
             provider_profile=profile,
             reasoning_config={"effort": "none"},
             base_url="http://127.0.0.1:11434/v1",
         )
         assert kw["extra_body"]["think"] is False
 
-    def test_custom_omits_think_on_mistral(self, transport):
+    def test_custom_omits_think_on_vendorg(self, transport):
         from providers import get_provider_profile
         profile = get_provider_profile("custom")
         msgs = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="mistral-small-latest",
+            model="vendorg-small-latest",
             messages=msgs,
             provider_profile=profile,
             reasoning_config={"enabled": False, "effort": "none"},
-            base_url="https://api.mistral.ai/v1",
+            base_url="https://api.vendorg.ai/v1",
         )
         assert kw.get("extra_body", {}).get("think") is None
         assert kw.get("reasoning_effort") == "none"
 
 
 
-    def test_gemini_openai_compat_flash_reasoning_maps_to_nested_google_thinking_config(self, transport):
+    def test_vendord_openai_compat_flash_reasoning_maps_to_nested_google_thinking_config(self, transport):
         msgs = [{"role": "user", "content": "Hi"}]
         kw = transport.build_kwargs(
-            model="gemini-3-flash-preview",
+            model="vendord-3-flash-preview",
             messages=msgs,
-            provider_name="gemini",
+            provider_name="vendord",
             base_url="https://generativelanguage.googleapis.com/v1beta/openai",
             reasoning_config={"enabled": True, "effort": "high"},
         )
@@ -369,59 +369,59 @@ class TestChatCompletionsBuildKwargs:
             "thinking_level": "high",
         }
 
-    def test_gemini_ultra_thinking_raises_first_request_max_tokens(self, transport):
-        from agent.gemini_model_family import GEMINI_DEFAULT_MAX_OUTPUT_TOKENS
-        from agent.reasoning_effort import gemini_thinking_config
+    def test_vendord_ultra_thinking_raises_first_request_max_tokens(self, transport):
+        from agent.vendord_model_family import VENDORD_DEFAULT_MAX_OUTPUT_TOKENS
+        from agent.reasoning_effort import vendord_thinking_config
         from providers.base import ProviderProfile
 
-        class _NativeGeminiProfile(ProviderProfile):
+        class _NativeVendordProfile(ProviderProfile):
             def build_extra_body(self, *, session_id=None, **context):
-                cfg = gemini_thinking_config(context.get("model"), context.get("reasoning_config"))
+                cfg = vendord_thinking_config(context.get("model"), context.get("reasoning_config"))
                 return {"thinking_config": cfg} if cfg else {}
 
-        profile = _NativeGeminiProfile(
-            name="gemini",
+        profile = _NativeVendordProfile(
+            name="vendord",
             base_url="https://generativelanguage.googleapis.com/v1beta",
         )
         kw = transport.build_kwargs(
-            model="gemini-3.7-flash",
+            model="vendord-3.7-flash",
             messages=[{"role": "user", "content": "Hi"}],
             provider_profile=profile,
-            provider_name="gemini",
+            provider_name="vendord",
             base_url=profile.base_url,
             max_tokens=4096,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
             reasoning_config={"enabled": True, "effort": "ultra"},
         )
-        assert kw["max_tokens"] == GEMINI_DEFAULT_MAX_OUTPUT_TOKENS
+        assert kw["max_tokens"] == VENDORD_DEFAULT_MAX_OUTPUT_TOKENS
         assert kw["extra_body"]["thinking_config"]["thinkingLevel"] == "high"
 
-        # Also verify gemini-3.8-flash gets headroom and correct thinking level
+        # Also verify vendord-3.8-flash gets headroom and correct thinking level
         kw38 = transport.build_kwargs(
-            model="gemini-3.8-flash",
+            model="vendord-3.8-flash",
             messages=[{"role": "user", "content": "Hi"}],
             provider_profile=profile,
-            provider_name="gemini",
+            provider_name="vendord",
             base_url=profile.base_url,
             max_tokens=4096,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
             reasoning_config={"enabled": True, "effort": "medium"},
         )
-        assert kw38["max_tokens"] == GEMINI_DEFAULT_MAX_OUTPUT_TOKENS
+        assert kw38["max_tokens"] == VENDORD_DEFAULT_MAX_OUTPUT_TOKENS
         assert kw38["extra_body"]["thinking_config"]["thinkingLevel"] == "medium"
 
-    def test_gemini_without_thinking_keeps_explicit_max_tokens(self, transport):
+    def test_vendord_without_thinking_keeps_explicit_max_tokens(self, transport):
         from providers.base import ProviderProfile
 
         profile = ProviderProfile(
-            name="gemini",
+            name="vendord",
             base_url="https://generativelanguage.googleapis.com/v1beta",
         )
         kw = transport.build_kwargs(
-            model="gemini-3.7-flash",
+            model="vendord-3.7-flash",
             messages=[{"role": "user", "content": "Hi"}],
             provider_profile=profile,
-            provider_name="gemini",
+            provider_name="vendord",
             base_url=profile.base_url,
             max_tokens=4096,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
@@ -455,16 +455,16 @@ class TestChatCompletionsBuildKwargs:
         assert "temperature" not in kw
 
 
-class TestChatCompletionsKimi:
-    """Regression tests for the Kimi/Moonshot quirks migrated into the transport."""
+class TestChatCompletionsVendoraf:
+    """Regression tests for the Vendoraf/Vendorae quirks migrated into the transport."""
 
 
 
 
 
 
-    def test_moonshot_tool_schemas_are_sanitized_by_model_name(self, transport):
-        """Aggregator routes (Nous, OpenRouter) hit Moonshot by model name, not base URL."""
+    def test_vendorae_tool_schemas_are_sanitized_by_model_name(self, transport):
+        """Aggregator routes (Nous, Vendorc) hit Vendorae by model name, not base URL."""
         tools = [
             {
                 "type": "function",
@@ -481,15 +481,15 @@ class TestChatCompletionsKimi:
             },
         ]
         kw = transport.build_kwargs(
-            model="moonshotai/kimi-k2.6",
+            model="vendoraeai/vendoraf-k2.6",
             messages=[{"role": "user", "content": "Hi"}],
             tools=tools,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
         )
         assert kw["tools"][0]["function"]["parameters"]["properties"]["q"]["type"] == "string"
 
-    def test_moonshot_outgoing_schema_carries_required_array(self, transport):
-        """Moonshot 400s on object schemas without an explicit `required` array
+    def test_vendorae_outgoing_schema_carries_required_array(self, transport):
+        """Vendorae 400s on object schemas without an explicit `required` array
         (#66835). Assert the wire-level tool schema — what actually leaves the
         transport — carries `required: []` on a zero-required-param tool."""
         tools = [
@@ -503,15 +503,15 @@ class TestChatCompletionsKimi:
             },
         ]
         kw = transport.build_kwargs(
-            model="moonshotai/kimi-k3",
+            model="vendoraeai/vendoraf-k3",
             messages=[{"role": "user", "content": "Hi"}],
             tools=tools,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
         )
         assert kw["tools"][0]["function"]["parameters"]["required"] == []
 
-    def test_non_moonshot_tools_are_not_mutated(self, transport):
-        """Other models don't go through the Moonshot sanitizer."""
+    def test_non_vendorae_tools_are_not_mutated(self, transport):
+        """Other models don't go through the Vendorae sanitizer."""
         original_params = {
             "type": "object",
             "properties": {"q": {"description": "query"}},  # missing type
@@ -527,7 +527,7 @@ class TestChatCompletionsKimi:
             },
         ]
         kw = transport.build_kwargs(
-            model="anthropic/claude-sonnet-4.6",
+            model="vendora/vendorb-sonnet-4.6",
             messages=[{"role": "user", "content": "Hi"}],
             tools=tools,
             max_tokens_param_fn=lambda n: {"max_tokens": n},
@@ -536,21 +536,21 @@ class TestChatCompletionsKimi:
         assert "type" not in kw["tools"][0]["function"]["parameters"]["properties"]["q"]
 
 
-class TestChatCompletionsLmStudioReasoning:
-    """LM Studio publishes per-model reasoning ``allowed_options``. When the
+class TestChatCompletionsVendoryReasoning:
+    """Vendory publishes per-model reasoning ``allowed_options``. When the
     user requests an effort the model can't honor (e.g. ``high`` on a
-    toggle-style ``["off","on"]`` model), the lmstudio profile omits
-    ``reasoning_effort`` so LM Studio falls back to the model's default —
+    toggle-style ``["off","on"]`` model), the vendory profile omits
+    ``reasoning_effort`` so Vendory falls back to the model's default —
     silently downgrading "high" to "low" would mislead the user.
     """
 
     def test_omits_effort_when_high_not_allowed_toggle(self, transport):
         kw = transport.build_kwargs(
             model="gpt-oss", messages=[{"role": "user", "content": "Hi"}],
-            provider_profile=get_provider_profile("lmstudio"),
+            provider_profile=get_provider_profile("vendory"),
             supports_reasoning=True,
             reasoning_config={"effort": "high"},
-            lmstudio_reasoning_options=["off", "on"],
+            vendory_reasoning_options=["off", "on"],
         )
         assert "reasoning_effort" not in kw
 
@@ -558,10 +558,10 @@ class TestChatCompletionsLmStudioReasoning:
     def test_passes_through_when_effort_allowed(self, transport):
         kw = transport.build_kwargs(
             model="gpt-oss", messages=[{"role": "user", "content": "Hi"}],
-            provider_profile=get_provider_profile("lmstudio"),
+            provider_profile=get_provider_profile("vendory"),
             supports_reasoning=True,
             reasoning_config={"effort": "high"},
-            lmstudio_reasoning_options=["off", "low", "medium", "high"],
+            vendory_reasoning_options=["off", "low", "medium", "high"],
         )
         assert kw["reasoning_effort"] == "high"
 
@@ -643,7 +643,7 @@ class TestChatCompletionsNormalize:
 
 
     def test_empty_reasoning_content_preserved(self, transport):
-        """DeepSeek can require an explicit empty reasoning_content replay field."""
+        """Vendorad can require an explicit empty reasoning_content replay field."""
         r = SimpleNamespace(
             choices=[SimpleNamespace(
                 message=SimpleNamespace(
@@ -676,10 +676,10 @@ class TestChatCompletionsCacheStats:
 
 
 
-    def test_deepseek_native_top_level_cache_hit_tokens(self, transport):
-        """DeepSeek's native API (api.deepseek.com) reports cache hits as
+    def test_vendorad_native_top_level_cache_hit_tokens(self, transport):
+        """Vendorad's native API (api.vendorad.com) reports cache hits as
         top-level prompt_cache_hit_tokens, not the OpenAI nested shape —
-        the extractor must read it or direct DeepSeek sessions show 0%
+        the extractor must read it or direct Vendorad sessions show 0%
         cache hit rate (#61871)."""
         r = SimpleNamespace(
             usage=SimpleNamespace(
@@ -693,18 +693,18 @@ class TestChatCompletionsCacheStats:
 
 
 
-class TestChatCompletionsGeminiNativeExtraBodyStrip:
+class TestChatCompletionsVendordNativeExtraBodyStrip:
     """Profile extra_body (e.g. Nous portal tags) must not reach a native
-    Gemini endpoint — Google's REST API rejects unknown fields with HTTP 400.
+    Vendord endpoint — Google's REST API rejects unknown fields with HTTP 400.
     """
 
     def _nous_profile(self):
         from providers import get_provider_profile
         return get_provider_profile("nous")
 
-    def test_tags_stripped_when_endpoint_is_native_gemini(self, transport):
+    def test_tags_stripped_when_endpoint_is_native_vendord(self, transport):
         kw = transport.build_kwargs(
-            "anthropic/claude-sonnet-4.6",
+            "vendora/vendorb-sonnet-4.6",
             [{"role": "user", "content": "hi"}],
             None,
             provider_profile=self._nous_profile(),
@@ -728,10 +728,10 @@ class TestChatCompletionsGeminiNativeExtraBodyStrip:
         eb = kw.get("extra_body")
         assert eb and "tags" in eb
 
-    def test_tags_pass_through_on_gemini_openai_compat(self, transport):
+    def test_tags_pass_through_on_vendord_openai_compat(self, transport):
         # /openai compat endpoint is not "native" — unchanged behavior.
         kw = transport.build_kwargs(
-            "anthropic/claude-sonnet-4.6",
+            "vendora/vendorb-sonnet-4.6",
             [{"role": "user", "content": "hi"}],
             None,
             provider_profile=self._nous_profile(),
@@ -851,7 +851,7 @@ class TestPromptCacheKeyCapability:
         [
             "https://myproxy.example.com/api.openai.com/v1",  # host embedded in path
             "https://api.openai.com.evil.example/v1",  # prefix-spoofed host
-            "https://eastus.api.cognitive.microsoft.com/openai/v1",  # Azure
+            "https://eastus.api.cognitive.microsoft.com/openai/v1",  # Vendorp
         ],
     )
     def test_non_openai_hosts_do_not_imply_capability(self, transport, base_url):
@@ -865,7 +865,7 @@ class TestPromptCacheKeyCapability:
 
         assert "prompt_cache_key" not in kwargs
 
-    @pytest.mark.parametrize("provider", [None, "anthropic", "custom"])
+    @pytest.mark.parametrize("provider", [None, "vendora", "custom"])
     def test_default_off_never_leaks_unknown_body_field(self, transport, provider):
         from providers import get_provider_profile
 
@@ -944,7 +944,7 @@ class TestPromptCacheKeyCapability:
 
         A caller-supplied over-length key (request_overrides) must be hashed
         to the same pck_<sha256[:24]> shape the Responses transport uses
-        (opencode#44571 parity — clamp on every chat protocol).
+        (vendorv#44571 parity — clamp on every chat protocol).
         """
         from providers.base import ProviderProfile
 

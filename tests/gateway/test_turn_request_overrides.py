@@ -118,9 +118,9 @@ def test_session_override_clears_stale_request_overrides():
     runner._session_model_overrides = {
         "sess1": {
             "model": "plain",
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_key": "k",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_mode": "chat_completions",
             "request_overrides": None,
         }

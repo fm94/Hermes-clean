@@ -51,7 +51,7 @@ PROCESS_REAP_S = 15.0
 PLAIN_MODEL = "fake-model"
 # A slug with a reasoning stale-timeout floor: an explicit
 # providers.<id>.stale_timeout_seconds must still win over the floor (#115024).
-REASONING_MODEL = "deepseek-r1"
+REASONING_MODEL = "vendorad-r1"
 
 
 def new_tag() -> str:
@@ -115,7 +115,7 @@ def hermetic_env(home: Path, hermes_home: Path, tag: str) -> dict[str, str]:
         k: v for k, v in os.environ.items()
         if not (
             k.endswith(("_API_KEY", "_TOKEN", "_SECRET"))
-            or k.startswith(("HERMES_", "OPENROUTER", "ANTHROPIC", "OPENAI", "NOUS_"))
+            or k.startswith(("HERMES_", "VENDORC", "VENDORA", "OPENAI", "NOUS_"))
             or k in {"PYTEST_CURRENT_TEST"}
         )
     }

@@ -4,13 +4,13 @@
 
 ---
 
-## !pip install huggingface_hub hf_transfer
+## !pip install vendorm_hub hf_transfer
 
-**URL:** llms-txt#!pip-install-huggingface_hub-hf_transfer
+**URL:** llms-txt#!pip-install-vendorm_hub-hf_transfer
 
 import os
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
-from huggingface_hub import snapshot_download
+from vendorm_hub import snapshot_download
 snapshot_download(
     repo_id = "unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
     local_dir = "unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
@@ -61,44 +61,44 @@ pip uninstall xformers -y
 
 ---
 
-## Qwen3-Coder: How to Run Locally
+## Vendorag3-Coder: How to Run Locally
 
-**URL:** llms-txt#qwen3-coder:-how-to-run-locally
+**URL:** llms-txt#vendorag3-coder:-how-to-run-locally
 
 **Contents:**
-- 🖥️ **Running Qwen3-Coder**
+- 🖥️ **Running Vendorag3-Coder**
   - :gear: Recommended Settings
-  - Run Qwen3-Coder-30B-A3B-Instruct:
+  - Run Vendorag3-Coder-30B-A3B-Instruct:
 
-Run Qwen3-Coder-30B-A3B-Instruct and 480B-A35B locally with Unsloth Dynamic quants.
+Run Vendorag3-Coder-30B-A3B-Instruct and 480B-A35B locally with Unsloth Dynamic quants.
 
-Qwen3-Coder is Qwen’s new series of coding agent models, available in 30B (**Qwen3-Coder-Flash**) and 480B parameters. **Qwen3-480B-A35B-Instruct** achieves SOTA coding performance rivalling Claude Sonnet-4, GPT-4.1, and [Kimi K2](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/kimi-k2-how-to-run-locally), with 61.8% on Aider Polygot and support for 256K (extendable to 1M) token context.
+Vendorag3-Coder is Vendorag’s new series of coding agent models, available in 30B (**Vendorag3-Coder-Flash**) and 480B parameters. **Vendorag3-480B-A35B-Instruct** achieves SOTA coding performance rivalling Vendorb Sonnet-4, GPT-4.1, and [Vendoraf K2](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/vendoraf-k2-how-to-run-locally), with 61.8% on Aider Polygot and support for 256K (extendable to 1M) token context.
 
-We also uploaded Qwen3-Coder with native <mark style="background-color:purple;">**1M context length**</mark> extended by YaRN and full-precision 8bit and 16bit versions. [Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [RL](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Qwen3-Coder.
-
-{% hint style="success" %}
-[**UPDATE:** We fixed tool-calling for Qwen3-Coder! ](#tool-calling-fixes)You can now use tool-calling seamlessly in llama.cpp, Ollama, LMStudio, Open WebUI, Jan etc. This issue was universal and affected all uploads (not just Unsloth), and we've communicated with the Qwen team about our fixes! [Read more](#tool-calling-fixes)
-{% endhint %}
-
-<a href="#run-qwen3-coder-30b-a3b-instruct" class="button secondary">Run 30B-A3B</a><a href="#run-qwen3-coder-480b-a35b-instruct" class="button secondary">Run 480B-A35B</a>
+We also uploaded Vendorag3-Coder with native <mark style="background-color:purple;">**1M context length**</mark> extended by YaRN and full-precision 8bit and 16bit versions. [Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [RL](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Vendorag3-Coder.
 
 {% hint style="success" %}
-**Does** [**Unsloth Dynamic Quants**](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) **work?** Yes, and very well. In third-party testing on the Aider Polyglot benchmark, the **UD-Q4\_K\_XL (276GB)** dynamic quant nearly matched the **full bf16 (960GB)** Qwen3-coder model, scoring 60.9% vs 61.8%. [More details here.](https://huggingface.co/unsloth/Qwen3-Coder-480B-A35B-Instruct-GGUF/discussions/8)
+[**UPDATE:** We fixed tool-calling for Vendorag3-Coder! ](#tool-calling-fixes)You can now use tool-calling seamlessly in llama.cpp, Vendorx, Vendory, Open WebUI, Jan etc. This issue was universal and affected all uploads (not just Unsloth), and we've communicated with the Vendorag team about our fixes! [Read more](#tool-calling-fixes)
 {% endhint %}
 
-#### **Qwen3 Coder - Unsloth Dynamic 2.0 GGUFs**:
+<a href="#run-vendorag3-coder-30b-a3b-instruct" class="button secondary">Run 30B-A3B</a><a href="#run-vendorag3-coder-480b-a35b-instruct" class="button secondary">Run 480B-A35B</a>
+
+{% hint style="success" %}
+**Does** [**Unsloth Dynamic Quants**](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) **work?** Yes, and very well. In third-party testing on the Aider Polyglot benchmark, the **UD-Q4\_K\_XL (276GB)** dynamic quant nearly matched the **full bf16 (960GB)** Vendorag3-coder model, scoring 60.9% vs 61.8%. [More details here.](https://vendorm.co/unsloth/Vendorag3-Coder-480B-A35B-Instruct-GGUF/discussions/8)
+{% endhint %}
+
+#### **Vendorag3 Coder - Unsloth Dynamic 2.0 GGUFs**:
 
 | Dynamic 2.0 GGUF (to run)                                                                                                                                                                                                     | 1M Context Dynamic 2.0 GGUF                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <ul><li><a href="https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF">30B-A3B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-Coder-480B-A35B-Instruct-GGUF">480B-A35B-Instruct</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-1M-GGUF">30B-A3B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-Coder-480B-A35B-Instruct-1M-GGUF">480B-A35B-Instruct</a></li></ul> |
+| <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-Coder-30B-A3B-Instruct-GGUF">30B-A3B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-Coder-480B-A35B-Instruct-GGUF">480B-A35B-Instruct</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-Coder-30B-A3B-Instruct-1M-GGUF">30B-A3B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-Coder-480B-A35B-Instruct-1M-GGUF">480B-A35B-Instruct</a></li></ul> |
 
-## 🖥️ **Running Qwen3-Coder**
+## 🖥️ **Running Vendorag3-Coder**
 
-Below are guides for the [**30B-A3B**](#run-qwen3-coder-30b-a3b-instruct) and [**480B-A35B**](#run-qwen3-coder-480b-a35b-instruct) variants of the model.
+Below are guides for the [**30B-A3B**](#run-vendorag3-coder-30b-a3b-instruct) and [**480B-A35B**](#run-vendorag3-coder-480b-a35b-instruct) variants of the model.
 
 ### :gear: Recommended Settings
 
-Qwen recommends these inference settings for both models:
+Vendorag recommends these inference settings for both models:
 
 `temperature=0.7`, `top_p=0.8`, `top_k=20`, `repetition_penalty=1.05`
 
@@ -124,7 +124,7 @@ Qwen recommends these inference settings for both models:
 Reminder that this model supports only non-thinking mode and does not generate `<think></think>` blocks in its output. Meanwhile, specifying `enable_thinking=False` is no longer required.
 {% endhint %}
 
-### Run Qwen3-Coder-30B-A3B-Instruct:
+### Run Vendorag3-Coder-30B-A3B-Instruct:
 
 To achieve inference speeds of 6+ tokens per second for our Dynamic 4-bit quant, have at least **18GB of unified memory** (combined VRAM and RAM) or **18GB of system RAM** alone. As a rule of thumb, your available memory should match or exceed the size of the model you’re using. E.g. the UD\_Q8\_K\_XL quant (full precision), which is 32.5GB, will require at least **33GB of unified memory** (VRAM + RAM) or **33GB of RAM** for optimal performance.
 
@@ -136,19 +136,19 @@ Given that this is a non thinking model, there is no need to set `thinking=False
 Follow the [**best practices above**](#recommended-settings). They're the same as the 480B model.
 {% endhint %}
 
-#### 🦙 Ollama: Run Qwen3-Coder-30B-A3B-Instruct Tutorial
+#### 🦙 Vendorx: Run Vendorag3-Coder-30B-A3B-Instruct Tutorial
 
-1. Install `ollama` if you haven't already! You can only run models up to 32B in size.
+1. Install `vendorx` if you haven't already! You can only run models up to 32B in size.
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
-#### :sparkles: Llama.cpp: Run Qwen3-Coder-30B-A3B-Instruct Tutorial
+#### :sparkles: Llama.cpp: Run Vendorag3-Coder-30B-A3B-Instruct Tutorial
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. You can directly pull from HuggingFace via:
+2. You can directly pull from Vendorm via:
 
-3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose UD\_Q4\_K\_XL or other quantized versions.
+3. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose UD\_Q4\_K\_XL or other quantized versions.
 
 **Examples:**
 
@@ -185,7 +185,7 @@ Example 4 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 ---
@@ -286,201 +286,201 @@ We need to prepare inputs for the Trainer. For text-to-speech, one approach is t
 
 **Contents:**
   - New & recommended models:
-  - DeepSeek models:
+  - Vendorad models:
   - Llama models:
   - Gemma models:
-  - Qwen models:
-  - Mistral models:
+  - Vendorag models:
+  - Vendorg models:
   - Phi models:
-  - Other (GLM, Orpheus, Smol, Llava etc.) models:
+  - Other (VENDORAJ, Orpheus, Smol, Llava etc.) models:
   - New models:
-  - DeepSeek models
+  - Vendorad models
 
-Unsloth model catalog for all our [Dynamic](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) GGUF, 4-bit, 16-bit models on Hugging Face.
+Unsloth model catalog for all our [Dynamic](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) GGUF, 4-bit, 16-bit models on Vendorm.
 
 {% tabs %}
-{% tab title="• GGUF + 4-bit" %} <a href="#deepseek-models" class="button secondary">DeepSeek</a><a href="#llama-models" class="button secondary">Llama</a><a href="#gemma-models" class="button secondary">Gemma</a><a href="#qwen-models" class="button secondary">Qwen</a><a href="#mistral-models" class="button secondary">Mistral</a><a href="#phi-models" class="button secondary">Phi</a>
+{% tab title="• GGUF + 4-bit" %} <a href="#vendorad-models" class="button secondary">Vendorad</a><a href="#llama-models" class="button secondary">Llama</a><a href="#gemma-models" class="button secondary">Gemma</a><a href="#vendorag-models" class="button secondary">Vendorag</a><a href="#vendorg-models" class="button secondary">Vendorg</a><a href="#phi-models" class="button secondary">Phi</a>
 
-**GGUFs** let you run models in tools like Ollama, Open WebUI, and llama.cpp.\
+**GGUFs** let you run models in tools like Vendorx, Open WebUI, and llama.cpp.\
 **Instruct (4-bit)** safetensors can be used for inference or fine-tuning.
 
 ### New & recommended models:
 
 | Model                                                                                      | Variant                | GGUF                                                                            | Instruct (4-bit)                                                                            |
 | ------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [**gpt-oss** ](https://docs.unsloth.ai/models/gpt-oss-how-to-run-and-fine-tune)            | 120b                   | [link](https://huggingface.co/unsloth/gpt-oss-120b-GGUF)                        | [link](https://huggingface.co/unsloth/gpt-oss-120b-unsloth-bnb-4bit)                        |
-|                                                                                            | 20b                    | [link](https://huggingface.co/unsloth/gpt-oss-20b-GGUF)                         | [link](https://huggingface.co/unsloth/gpt-oss-20b-unsloth-bnb-4bit)                         |
-| [**DeepSeek-V3.1**](https://docs.unsloth.ai/models/deepseek-v3.1-how-to-run-locally)       | Terminus               | [link](https://huggingface.co/unsloth/DeepSeek-V3.1-Terminus-GGUF)              | —                                                                                           |
-|                                                                                            | V3.1                   | [link](https://huggingface.co/unsloth/DeepSeek-V3.1-GGUF)                       | —                                                                                           |
-| [**Qwen3-VL**](https://docs.unsloth.ai/models/qwen3-vl-how-to-run-and-fine-tune)           | 2B-Instruct            | [link](https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit)                |
-|                                                                                            | 2B-Thinking            | [link](https://huggingface.co/unsloth/Qwen3-VL-2B-Thinking-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-2B-Thinking-unsloth-bnb-4bit)                |
-|                                                                                            | 4B-Instruct            | [link](https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-unsloth-bnb-4bit)                |
-|                                                                                            | 4B-Thinking            | [link](https://huggingface.co/unsloth/Qwen3-VL-4B-Thinking-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-4B-Thinking-unsloth-bnb-4bit)                |
-|                                                                                            | 8B-Instruct            | [link](https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit)                |
-|                                                                                            | 8B-Thinking            | [link](https://huggingface.co/unsloth/Qwen3-VL-8B-Thinking-GGUF)                | [link](https://huggingface.co/unsloth/Qwen3-VL-8B-Thinking-unsloth-bnb-4bit)                |
-|                                                                                            | 30B-A3B-Instruct       | [link](https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF)           | —                                                                                           |
-|                                                                                            | 30B-A3B-Thinking       | [link](https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF)           | —                                                                                           |
-|                                                                                            | 32B-Instruct           | [link](https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct-GGUF)               | [link](https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct-unsloth-bnb-4bit)               |
-|                                                                                            | 32B-Thinking           | [link](https://huggingface.co/unsloth/Qwen3-VL-32B-Thinking-GGUF)               | [link](https://huggingface.co/unsloth/Qwen3-VL-32B-Thinking-unsloth-bnb-4bit)               |
-|                                                                                            | 235B-A22B-Instruct     | [link](https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Instruct-GGUF)         | —                                                                                           |
-|                                                                                            | 235B-A22B-Thinking     | [link](https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Thinking-GGUF)         | —                                                                                           |
-| [**Qwen3-2507**](https://docs.unsloth.ai/models/qwen3-how-to-run-and-fine-tune/qwen3-2507) | 30B-A3B-Instruct       | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF)         | —                                                                                           |
-|                                                                                            | 30B-A3B-Thinking       | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Thinking-2507-GGUF)         | —                                                                                           |
-|                                                                                            | 235B-A22B-Thinking     | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B-Thinking-2507-GGUF/)      | —                                                                                           |
-|                                                                                            | 235B-A22B-Instruct     | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF/)      | —                                                                                           |
-| **Qwen3-Coder**                                                                            | 30B-A3B                | [link](https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF)        | —                                                                                           |
-|                                                                                            | 480B-A35B              | [link](https://huggingface.co/unsloth/Qwen3-Coder-480B-A35B-Instruct-GGUF)      | —                                                                                           |
-| **Granite-4.0 (new)**                                                                      | H-Small                | [link](https://huggingface.co/unsloth/granite-4.0-h-small-GGUF)                 | [link](https://huggingface.co/unsloth/granite-4.0-h-small-unsloth-bnb-4bit)                 |
-| **GLM (new)**                                                                              | 4.6                    | [link](https://huggingface.co/unsloth/GLM-4.6-GGUF)                             | —                                                                                           |
-|                                                                                            | 4.5-Air                | [link](https://huggingface.co/unsloth/GLM-4.5-Air-GGUF)                         | —                                                                                           |
-| **Kimi-K2-0905**                                                                           | 1T                     | [link](https://huggingface.co/unsloth/Kimi-K2-Instruct-0905-GGUF)               | —                                                                                           |
-| **Gemma 3n**                                                                               | E2B                    | [link](https://huggingface.co/unsloth/gemma-3n-E2B-it-GGUF)                     | [link](https://huggingface.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit)                     |
-|                                                                                            | E4B                    | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it-GGUF)                     | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit)                     |
-| **DeepSeek-R1-0528**                                                                       | R1-0528-Qwen3-8B       | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF)           | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-unsloth-bnb-4bit)           |
-|                                                                                            | R1-0528                | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF)                    | —                                                                                           |
-| **Mistral**                                                                                | Magistral Small (2509) | [link](https://huggingface.co/unsloth/Magistral-Small-2509-GGUF)                | [link](https://huggingface.co/unsloth/Magistral-Small-2509-unsloth-bnb-4bit)                |
-|                                                                                            | Magistral Small (2507) | [link](https://huggingface.co/unsloth/Magistral-Small-2507-GGUF)                | [link](https://huggingface.co/unsloth/Magistral-Small-2507-unsloth-bnb-4bit)                |
-|                                                                                            | Small 3.2 24B (2506)   | [link](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF) | [link](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-unsloth-bnb-4bit) |
-| FLUX.1                                                                                     | Kontext-dev            | [link](https://huggingface.co/unsloth/FLUX.1-Kontext-dev-GGUF)                  | —                                                                                           |
-| **Qwen3**                                                                                  | 0.6 B                  | [link](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF)                          | [link](https://huggingface.co/unsloth/Qwen3-0.6B-unsloth-bnb-4bit)                          |
-|                                                                                            | 1.7 B                  | [link](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF)                          | [link](https://huggingface.co/unsloth/Qwen3-1.7B-unsloth-bnb-4bit)                          |
-|                                                                                            | 4 B                    | [link](https://huggingface.co/unsloth/Qwen3-4B-GGUF)                            | [link](https://huggingface.co/unsloth/Qwen3-4B-unsloth-bnb-4bit)                            |
-|                                                                                            | 8 B                    | [link](https://huggingface.co/unsloth/Qwen3-8B-GGUF)                            | [link](https://huggingface.co/unsloth/Qwen3-8B-unsloth-bnb-4bit)                            |
-|                                                                                            | 14 B                   | [link](https://huggingface.co/unsloth/Qwen3-14B-GGUF)                           | [link](https://huggingface.co/unsloth/Qwen3-14B-unsloth-bnb-4bit)                           |
-|                                                                                            | 30B-A3B                | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF)                       | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-bnb-4bit)                               |
-|                                                                                            | 32 B                   | [link](https://huggingface.co/unsloth/Qwen3-32B-GGUF)                           | [link](https://huggingface.co/unsloth/Qwen3-32B-unsloth-bnb-4bit)                           |
-|                                                                                            | 235B-A22B              | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B-GGUF)                     | —                                                                                           |
-| **Llama 4**                                                                                | Scout 17B 16E          | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF)      | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit)      |
-|                                                                                            | Maverick 17B 128E      | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF)  | —                                                                                           |
-| **Grok 2**                                                                                 | 270B                   | [link](https://huggingface.co/unsloth/grok-2-GGUF)                              | —                                                                                           |
-| **Qwen-2.5 Omni**                                                                          | 3 B                    | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-3B-GGUF)                     | —                                                                                           |
-|                                                                                            | 7 B                    | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-7B-GGUF)                     | —                                                                                           |
-| **Phi-4**                                                                                  | Reasoning-plus         | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus-GGUF)                | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit)                |
-|                                                                                            | Reasoning              | [link](https://huggingface.co/unsloth/Phi-4-reasoning-GGUF)                     | [link](https://huggingface.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit)                     |
+| [**gpt-oss** ](https://docs.unsloth.ai/models/gpt-oss-how-to-run-and-fine-tune)            | 120b                   | [link](https://vendorm.co/unsloth/gpt-oss-120b-GGUF)                        | [link](https://vendorm.co/unsloth/gpt-oss-120b-unsloth-bnb-4bit)                        |
+|                                                                                            | 20b                    | [link](https://vendorm.co/unsloth/gpt-oss-20b-GGUF)                         | [link](https://vendorm.co/unsloth/gpt-oss-20b-unsloth-bnb-4bit)                         |
+| [**Vendorad-V3.1**](https://docs.unsloth.ai/models/vendorad-v3.1-how-to-run-locally)       | Terminus               | [link](https://vendorm.co/unsloth/Vendorad-V3.1-Terminus-GGUF)              | —                                                                                           |
+|                                                                                            | V3.1                   | [link](https://vendorm.co/unsloth/Vendorad-V3.1-GGUF)                       | —                                                                                           |
+| [**Vendorag3-VL**](https://docs.unsloth.ai/models/vendorag3-vl-how-to-run-and-fine-tune)           | 2B-Instruct            | [link](https://vendorm.co/unsloth/Vendorag3-VL-2B-Instruct-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-2B-Instruct-unsloth-bnb-4bit)                |
+|                                                                                            | 2B-Thinking            | [link](https://vendorm.co/unsloth/Vendorag3-VL-2B-Thinking-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-2B-Thinking-unsloth-bnb-4bit)                |
+|                                                                                            | 4B-Instruct            | [link](https://vendorm.co/unsloth/Vendorag3-VL-4B-Instruct-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-4B-Instruct-unsloth-bnb-4bit)                |
+|                                                                                            | 4B-Thinking            | [link](https://vendorm.co/unsloth/Vendorag3-VL-4B-Thinking-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-4B-Thinking-unsloth-bnb-4bit)                |
+|                                                                                            | 8B-Instruct            | [link](https://vendorm.co/unsloth/Vendorag3-VL-8B-Instruct-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-8B-Instruct-unsloth-bnb-4bit)                |
+|                                                                                            | 8B-Thinking            | [link](https://vendorm.co/unsloth/Vendorag3-VL-8B-Thinking-GGUF)                | [link](https://vendorm.co/unsloth/Vendorag3-VL-8B-Thinking-unsloth-bnb-4bit)                |
+|                                                                                            | 30B-A3B-Instruct       | [link](https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Instruct-GGUF)           | —                                                                                           |
+|                                                                                            | 30B-A3B-Thinking       | [link](https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Thinking-GGUF)           | —                                                                                           |
+|                                                                                            | 32B-Instruct           | [link](https://vendorm.co/unsloth/Vendorag3-VL-32B-Instruct-GGUF)               | [link](https://vendorm.co/unsloth/Vendorag3-VL-32B-Instruct-unsloth-bnb-4bit)               |
+|                                                                                            | 32B-Thinking           | [link](https://vendorm.co/unsloth/Vendorag3-VL-32B-Thinking-GGUF)               | [link](https://vendorm.co/unsloth/Vendorag3-VL-32B-Thinking-unsloth-bnb-4bit)               |
+|                                                                                            | 235B-A22B-Instruct     | [link](https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Instruct-GGUF)         | —                                                                                           |
+|                                                                                            | 235B-A22B-Thinking     | [link](https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Thinking-GGUF)         | —                                                                                           |
+| [**Vendorag3-2507**](https://docs.unsloth.ai/models/vendorag3-how-to-run-and-fine-tune/vendorag3-2507) | 30B-A3B-Instruct       | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Instruct-2507-GGUF)         | —                                                                                           |
+|                                                                                            | 30B-A3B-Thinking       | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Thinking-2507-GGUF)         | —                                                                                           |
+|                                                                                            | 235B-A22B-Thinking     | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B-Thinking-2507-GGUF/)      | —                                                                                           |
+|                                                                                            | 235B-A22B-Instruct     | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B-Instruct-2507-GGUF/)      | —                                                                                           |
+| **Vendorag3-Coder**                                                                            | 30B-A3B                | [link](https://vendorm.co/unsloth/Vendorag3-Coder-30B-A3B-Instruct-GGUF)        | —                                                                                           |
+|                                                                                            | 480B-A35B              | [link](https://vendorm.co/unsloth/Vendorag3-Coder-480B-A35B-Instruct-GGUF)      | —                                                                                           |
+| **Granite-4.0 (new)**                                                                      | H-Small                | [link](https://vendorm.co/unsloth/granite-4.0-h-small-GGUF)                 | [link](https://vendorm.co/unsloth/granite-4.0-h-small-unsloth-bnb-4bit)                 |
+| **VENDORAJ (new)**                                                                              | 4.6                    | [link](https://vendorm.co/unsloth/VENDORAJ-4.6-GGUF)                             | —                                                                                           |
+|                                                                                            | 4.5-Air                | [link](https://vendorm.co/unsloth/VENDORAJ-4.5-Air-GGUF)                         | —                                                                                           |
+| **Vendoraf-K2-0905**                                                                           | 1T                     | [link](https://vendorm.co/unsloth/Vendoraf-K2-Instruct-0905-GGUF)               | —                                                                                           |
+| **Gemma 3n**                                                                               | E2B                    | [link](https://vendorm.co/unsloth/gemma-3n-E2B-it-GGUF)                     | [link](https://vendorm.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit)                     |
+|                                                                                            | E4B                    | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it-GGUF)                     | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit)                     |
+| **Vendorad-R1-0528**                                                                       | R1-0528-Vendorag3-8B       | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF)           | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-unsloth-bnb-4bit)           |
+|                                                                                            | R1-0528                | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF)                    | —                                                                                           |
+| **Vendorg**                                                                                | Magistral Small (2509) | [link](https://vendorm.co/unsloth/Magistral-Small-2509-GGUF)                | [link](https://vendorm.co/unsloth/Magistral-Small-2509-unsloth-bnb-4bit)                |
+|                                                                                            | Magistral Small (2507) | [link](https://vendorm.co/unsloth/Magistral-Small-2507-GGUF)                | [link](https://vendorm.co/unsloth/Magistral-Small-2507-unsloth-bnb-4bit)                |
+|                                                                                            | Small 3.2 24B (2506)   | [link](https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506-GGUF) | [link](https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506-unsloth-bnb-4bit) |
+| FLUX.1                                                                                     | Kontext-dev            | [link](https://vendorm.co/unsloth/FLUX.1-Kontext-dev-GGUF)                  | —                                                                                           |
+| **Vendorag3**                                                                                  | 0.6 B                  | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-GGUF)                          | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-unsloth-bnb-4bit)                          |
+|                                                                                            | 1.7 B                  | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-GGUF)                          | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-unsloth-bnb-4bit)                          |
+|                                                                                            | 4 B                    | [link](https://vendorm.co/unsloth/Vendorag3-4B-GGUF)                            | [link](https://vendorm.co/unsloth/Vendorag3-4B-unsloth-bnb-4bit)                            |
+|                                                                                            | 8 B                    | [link](https://vendorm.co/unsloth/Vendorag3-8B-GGUF)                            | [link](https://vendorm.co/unsloth/Vendorag3-8B-unsloth-bnb-4bit)                            |
+|                                                                                            | 14 B                   | [link](https://vendorm.co/unsloth/Vendorag3-14B-GGUF)                           | [link](https://vendorm.co/unsloth/Vendorag3-14B-unsloth-bnb-4bit)                           |
+|                                                                                            | 30B-A3B                | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-GGUF)                       | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-bnb-4bit)                               |
+|                                                                                            | 32 B                   | [link](https://vendorm.co/unsloth/Vendorag3-32B-GGUF)                           | [link](https://vendorm.co/unsloth/Vendorag3-32B-unsloth-bnb-4bit)                           |
+|                                                                                            | 235B-A22B              | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B-GGUF)                     | —                                                                                           |
+| **Llama 4**                                                                                | Scout 17B 16E          | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF)      | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit)      |
+|                                                                                            | Maverick 17B 128E      | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF)  | —                                                                                           |
+| **Vendore 2**                                                                                 | 270B                   | [link](https://vendorm.co/unsloth/vendore-2-GGUF)                              | —                                                                                           |
+| **Vendorag-2.5 Omni**                                                                          | 3 B                    | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-3B-GGUF)                     | —                                                                                           |
+|                                                                                            | 7 B                    | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-7B-GGUF)                     | —                                                                                           |
+| **Phi-4**                                                                                  | Reasoning-plus         | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus-GGUF)                | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit)                |
+|                                                                                            | Reasoning              | [link](https://vendorm.co/unsloth/Phi-4-reasoning-GGUF)                     | [link](https://vendorm.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit)                     |
 
 | Model             | Variant                | GGUF                                                                      | Instruct (4-bit)                                                                      |
 | ----------------- | ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **DeepSeek-V3.1** | Terminus               | [link](https://huggingface.co/unsloth/DeepSeek-V3.1-Terminus-GGUF)        |                                                                                       |
-|                   | V3.1                   | [link](https://huggingface.co/unsloth/DeepSeek-V3.1-GGUF)                 |                                                                                       |
-| **DeepSeek-V3**   | V3-0324                | [link](https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF)              | —                                                                                     |
-|                   | V3                     | [link](https://huggingface.co/unsloth/DeepSeek-V3-GGUF)                   | —                                                                                     |
-| **DeepSeek-R1**   | R1-0528                | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF)              | —                                                                                     |
-|                   | R1-0528-Qwen3-8B       | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF)     | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-unsloth-bnb-4bit)     |
-|                   | R1                     | [link](https://huggingface.co/unsloth/DeepSeek-R1-GGUF)                   | —                                                                                     |
-|                   | R1 Zero                | [link](https://huggingface.co/unsloth/DeepSeek-R1-Zero-GGUF)              | —                                                                                     |
-|                   | Distill Llama 3 8 B    | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF)  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-8B-unsloth-bnb-4bit)  |
-|                   | Distill Llama 3.3 70 B | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-70B-GGUF) | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-70B-bnb-4bit)         |
-|                   | Distill Qwen 2.5 1.5 B | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF) | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B-unsloth-bnb-4bit) |
-|                   | Distill Qwen 2.5 7 B   | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF)   | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-7B-unsloth-bnb-4bit)   |
-|                   | Distill Qwen 2.5 14 B  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF)  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-14B-unsloth-bnb-4bit)  |
-|                   | Distill Qwen 2.5 32 B  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF)  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-32B-bnb-4bit)          |
+| **Vendorad-V3.1** | Terminus               | [link](https://vendorm.co/unsloth/Vendorad-V3.1-Terminus-GGUF)        |                                                                                       |
+|                   | V3.1                   | [link](https://vendorm.co/unsloth/Vendorad-V3.1-GGUF)                 |                                                                                       |
+| **Vendorad-V3**   | V3-0324                | [link](https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF)              | —                                                                                     |
+|                   | V3                     | [link](https://vendorm.co/unsloth/Vendorad-V3-GGUF)                   | —                                                                                     |
+| **Vendorad-R1**   | R1-0528                | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF)              | —                                                                                     |
+|                   | R1-0528-Vendorag3-8B       | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF)     | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-unsloth-bnb-4bit)     |
+|                   | R1                     | [link](https://vendorm.co/unsloth/Vendorad-R1-GGUF)                   | —                                                                                     |
+|                   | R1 Zero                | [link](https://vendorm.co/unsloth/Vendorad-R1-Zero-GGUF)              | —                                                                                     |
+|                   | Distill Llama 3 8 B    | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-8B-GGUF)  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-8B-unsloth-bnb-4bit)  |
+|                   | Distill Llama 3.3 70 B | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-70B-GGUF) | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-70B-bnb-4bit)         |
+|                   | Distill Vendorag 2.5 1.5 B | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-1.5B-GGUF) | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-1.5B-unsloth-bnb-4bit) |
+|                   | Distill Vendorag 2.5 7 B   | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-7B-GGUF)   | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-7B-unsloth-bnb-4bit)   |
+|                   | Distill Vendorag 2.5 14 B  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-14B-GGUF)  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-14B-unsloth-bnb-4bit)  |
+|                   | Distill Vendorag 2.5 32 B  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-32B-GGUF)  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-32B-bnb-4bit)          |
 
 | Model         | Variant             | GGUF                                                                           | Instruct (4-bit)                                                                       |
 | ------------- | ------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Llama 4**   | Scout 17 B-16 E     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF)     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit) |
-|               | Maverick 17 B-128 E | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF) | —                                                                                      |
-| **Llama 3.3** | 70 B                | [link](https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF)             | [link](https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-bnb-4bit)                 |
-| **Llama 3.2** | 1 B                 | [link](https://huggingface.co/unsloth/Llama-3.2-1B-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/Llama-3.2-1B-Instruct-bnb-4bit)                  |
-|               | 3 B                 | [link](https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-bnb-4bit)                  |
-|               | 11 B Vision         | —                                                                              | [link](https://huggingface.co/unsloth/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit)  |
-|               | 90 B Vision         | —                                                                              | [link](https://huggingface.co/unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit)          |
-| **Llama 3.1** | 8 B                 | [link](https://huggingface.co/unsloth/Llama-3.1-8B-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit)             |
-|               | 70 B                | —                                                                              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-70B-Instruct-bnb-4bit)            |
-|               | 405 B               | —                                                                              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-405B-Instruct-bnb-4bit)           |
-| **Llama 3**   | 8 B                 | —                                                                              | [link](https://huggingface.co/unsloth/llama-3-8b-Instruct-bnb-4bit)                    |
-|               | 70 B                | —                                                                              | [link](https://huggingface.co/unsloth/llama-3-70b-bnb-4bit)                            |
-| **Llama 2**   | 7 B                 | —                                                                              | [link](https://huggingface.co/unsloth/llama-2-7b-chat-bnb-4bit)                        |
-|               | 13 B                | —                                                                              | [link](https://huggingface.co/unsloth/llama-2-13b-bnb-4bit)                            |
-| **CodeLlama** | 7 B                 | —                                                                              | [link](https://huggingface.co/unsloth/codellama-7b-bnb-4bit)                           |
-|               | 13 B                | —                                                                              | [link](https://huggingface.co/unsloth/codellama-13b-bnb-4bit)                          |
-|               | 34 B                | —                                                                              | [link](https://huggingface.co/unsloth/codellama-34b-bnb-4bit)                          |
+| **Llama 4**   | Scout 17 B-16 E     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF)     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit) |
+|               | Maverick 17 B-128 E | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF) | —                                                                                      |
+| **Llama 3.3** | 70 B                | [link](https://vendorm.co/unsloth/Llama-3.3-70B-Instruct-GGUF)             | [link](https://vendorm.co/unsloth/Llama-3.3-70B-Instruct-bnb-4bit)                 |
+| **Llama 3.2** | 1 B                 | [link](https://vendorm.co/unsloth/Llama-3.2-1B-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/Llama-3.2-1B-Instruct-bnb-4bit)                  |
+|               | 3 B                 | [link](https://vendorm.co/unsloth/Llama-3.2-3B-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/Llama-3.2-3B-Instruct-bnb-4bit)                  |
+|               | 11 B Vision         | —                                                                              | [link](https://vendorm.co/unsloth/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit)  |
+|               | 90 B Vision         | —                                                                              | [link](https://vendorm.co/unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit)          |
+| **Llama 3.1** | 8 B                 | [link](https://vendorm.co/unsloth/Llama-3.1-8B-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit)             |
+|               | 70 B                | —                                                                              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-70B-Instruct-bnb-4bit)            |
+|               | 405 B               | —                                                                              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-405B-Instruct-bnb-4bit)           |
+| **Llama 3**   | 8 B                 | —                                                                              | [link](https://vendorm.co/unsloth/llama-3-8b-Instruct-bnb-4bit)                    |
+|               | 70 B                | —                                                                              | [link](https://vendorm.co/unsloth/llama-3-70b-bnb-4bit)                            |
+| **Llama 2**   | 7 B                 | —                                                                              | [link](https://vendorm.co/unsloth/llama-2-7b-chat-bnb-4bit)                        |
+|               | 13 B                | —                                                                              | [link](https://vendorm.co/unsloth/llama-2-13b-bnb-4bit)                            |
+| **CodeLlama** | 7 B                 | —                                                                              | [link](https://vendorm.co/unsloth/codellama-7b-bnb-4bit)                           |
+|               | 13 B                | —                                                                              | [link](https://vendorm.co/unsloth/codellama-13b-bnb-4bit)                          |
+|               | 34 B                | —                                                                              | [link](https://vendorm.co/unsloth/codellama-34b-bnb-4bit)                          |
 
 | Model        | Variant       | GGUF                                                         | Instruct (4-bit)                                                             |
 | ------------ | ------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| **Gemma 3n** | E2B           | ​[link](https://huggingface.co/unsloth/gemma-3n-E2B-it-GGUF) | [link](https://huggingface.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit)      |
-|              | E4B           | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it-GGUF)  | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit)      |
-| **Gemma 3**  | 270M          | [link](https://huggingface.co/unsloth/gemma-3-270m-it-GGUF)  | [link](https://huggingface.co/unsloth/gemma-3-270m-it)                       |
-|              | 1 B           | [link](https://huggingface.co/unsloth/gemma-3-1b-it-GGUF)    | [link](https://huggingface.co/unsloth/gemma-3-1b-it-unsloth-bnb-4bit)        |
-|              | 4 B           | [link](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF)    | [link](https://huggingface.co/unsloth/gemma-3-4b-it-unsloth-bnb-4bit)        |
-|              | 12 B          | [link](https://huggingface.co/unsloth/gemma-3-12b-it-GGUF)   | [link](https://huggingface.co/unsloth/gemma-3-12b-it-unsloth-bnb-4bit)       |
-|              | 27 B          | [link](https://huggingface.co/unsloth/gemma-3-27b-it-GGUF)   | [link](https://huggingface.co/unsloth/gemma-3-27b-it-unsloth-bnb-4bit)       |
-| **MedGemma** | 4 B (vision)  | [link](https://huggingface.co/unsloth/medgemma-4b-it-GGUF)   | [link](https://huggingface.co/unsloth/medgemma-4b-it-unsloth-bnb-4bit)       |
-|              | 27 B (vision) | [link](https://huggingface.co/unsloth/medgemma-27b-it-GGUF)  | [link](https://huggingface.co/unsloth/medgemma-27b-text-it-unsloth-bnb-4bit) |
-| **Gemma 2**  | 2 B           | [link](https://huggingface.co/unsloth/gemma-2-it-GGUF)       | [link](https://huggingface.co/unsloth/gemma-2-2b-it-bnb-4bit)                |
-|              | 9 B           | —                                                            | [link](https://huggingface.co/unsloth/gemma-2-9b-it-bnb-4bit)                |
-|              | 27 B          | —                                                            | [link](https://huggingface.co/unsloth/gemma-2-27b-it-bnb-4bit)               |
+| **Gemma 3n** | E2B           | ​[link](https://vendorm.co/unsloth/gemma-3n-E2B-it-GGUF) | [link](https://vendorm.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit)      |
+|              | E4B           | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it-GGUF)  | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit)      |
+| **Gemma 3**  | 270M          | [link](https://vendorm.co/unsloth/gemma-3-270m-it-GGUF)  | [link](https://vendorm.co/unsloth/gemma-3-270m-it)                       |
+|              | 1 B           | [link](https://vendorm.co/unsloth/gemma-3-1b-it-GGUF)    | [link](https://vendorm.co/unsloth/gemma-3-1b-it-unsloth-bnb-4bit)        |
+|              | 4 B           | [link](https://vendorm.co/unsloth/gemma-3-4b-it-GGUF)    | [link](https://vendorm.co/unsloth/gemma-3-4b-it-unsloth-bnb-4bit)        |
+|              | 12 B          | [link](https://vendorm.co/unsloth/gemma-3-12b-it-GGUF)   | [link](https://vendorm.co/unsloth/gemma-3-12b-it-unsloth-bnb-4bit)       |
+|              | 27 B          | [link](https://vendorm.co/unsloth/gemma-3-27b-it-GGUF)   | [link](https://vendorm.co/unsloth/gemma-3-27b-it-unsloth-bnb-4bit)       |
+| **MedGemma** | 4 B (vision)  | [link](https://vendorm.co/unsloth/medgemma-4b-it-GGUF)   | [link](https://vendorm.co/unsloth/medgemma-4b-it-unsloth-bnb-4bit)       |
+|              | 27 B (vision) | [link](https://vendorm.co/unsloth/medgemma-27b-it-GGUF)  | [link](https://vendorm.co/unsloth/medgemma-27b-text-it-unsloth-bnb-4bit) |
+| **Gemma 2**  | 2 B           | [link](https://vendorm.co/unsloth/gemma-2-it-GGUF)       | [link](https://vendorm.co/unsloth/gemma-2-2b-it-bnb-4bit)                |
+|              | 9 B           | —                                                            | [link](https://vendorm.co/unsloth/gemma-2-9b-it-bnb-4bit)                |
+|              | 27 B          | —                                                            | [link](https://vendorm.co/unsloth/gemma-2-27b-it-bnb-4bit)               |
 
 | Model                      | Variant    | GGUF                                                                         | Instruct (4-bit)                                                                |
 | -------------------------- | ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **Qwen 3**                 | 0.6 B      | [link](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF)                       | [link](https://huggingface.co/unsloth/Qwen3-0.6B-unsloth-bnb-4bit)              |
-|                            | 1.7 B      | [link](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF)                       | [link](https://huggingface.co/unsloth/Qwen3-1.7B-unsloth-bnb-4bit)              |
-|                            | 4 B        | [link](https://huggingface.co/unsloth/Qwen3-4B-GGUF)                         | [link](https://huggingface.co/unsloth/Qwen3-4B-unsloth-bnb-4bit)                |
-|                            | 8 B        | [link](https://huggingface.co/unsloth/Qwen3-8B-GGUF)                         | [link](https://huggingface.co/unsloth/Qwen3-8B-unsloth-bnb-4bit)                |
-|                            | 14 B       | [link](https://huggingface.co/unsloth/Qwen3-14B-GGUF)                        | [link](https://huggingface.co/unsloth/Qwen3-14B-unsloth-bnb-4bit)               |
-|                            | 30 B-A3B   | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF)                    | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-bnb-4bit)                   |
-|                            | 32 B       | [link](https://huggingface.co/unsloth/Qwen3-32B-GGUF)                        | [link](https://huggingface.co/unsloth/Qwen3-32B-unsloth-bnb-4bit)               |
-|                            | 235 B-A22B | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B-GGUF)                  | —                                                                               |
-| **Qwen 2.5 Omni**          | 3 B        | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-3B-GGUF)                  | —                                                                               |
-|                            | 7 B        | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-7B-GGUF)                  | —                                                                               |
-| **Qwen 2.5 VL**            | 3 B        | [link](https://huggingface.co/unsloth/Qwen2.5-VL-3B-Instruct-GGUF)           | [link](https://huggingface.co/unsloth/Qwen2.5-VL-3B-Instruct-unsloth-bnb-4bit)  |
-|                            | 7 B        | [link](https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF)           | [link](https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-unsloth-bnb-4bit)  |
-|                            | 32 B       | [link](https://huggingface.co/unsloth/Qwen2.5-VL-32B-Instruct-GGUF)          | [link](https://huggingface.co/unsloth/Qwen2.5-VL-32B-Instruct-unsloth-bnb-4bit) |
-|                            | 72 B       | [link](https://huggingface.co/unsloth/Qwen2.5-VL-72B-Instruct-GGUF)          | [link](https://huggingface.co/unsloth/Qwen2.5-VL-72B-Instruct-unsloth-bnb-4bit) |
-| **Qwen 2.5**               | 0.5 B      | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-0.5B-Instruct-bnb-4bit)           |
-|                            | 1.5 B      | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit)           |
-|                            | 3 B        | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-3B-Instruct-bnb-4bit)             |
-|                            | 7 B        | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct-bnb-4bit)             |
-|                            | 14 B       | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-14B-Instruct-bnb-4bit)            |
-|                            | 32 B       | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-32B-Instruct-bnb-4bit)            |
-|                            | 72 B       | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2.5-72B-Instruct-bnb-4bit)            |
-| **Qwen 2.5 Coder (128 K)** | 0.5 B      | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-0.5B-Instruct-128K-GGUF) | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-0.5B-Instruct-bnb-4bit)     |
-|                            | 1.5 B      | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-1.5B-Instruct-128K-GGUF) | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-1.5B-Instruct-bnb-4bit)     |
-|                            | 3 B        | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-3B-Instruct-128K-GGUF)   | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-3B-Instruct-bnb-4bit)       |
-|                            | 7 B        | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-7B-Instruct-128K-GGUF)   | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit)       |
-|                            | 14 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-14B-Instruct-128K-GGUF)  | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-14B-Instruct-bnb-4bit)      |
-|                            | 32 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-32B-Instruct-128K-GGUF)  | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit)      |
-| **QwQ**                    | 32 B       | [link](https://huggingface.co/unsloth/QwQ-32B-GGUF)                          | [link](https://huggingface.co/unsloth/QwQ-32B-unsloth-bnb-4bit)                 |
-| **QVQ (preview)**          | 72 B       | —                                                                            | [link](https://huggingface.co/unsloth/QVQ-72B-Preview-bnb-4bit)                 |
-| **Qwen 2 (chat)**          | 1.5 B      | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-1.5B-Instruct-bnb-4bit)             |
-|                            | 7 B        | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-7B-Instruct-bnb-4bit)               |
-|                            | 72 B       | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-72B-Instruct-bnb-4bit)              |
-| **Qwen 2 VL**              | 2 B        | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-VL-2B-Instruct-unsloth-bnb-4bit)    |
-|                            | 7 B        | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-VL-7B-Instruct-unsloth-bnb-4bit)    |
-|                            | 72 B       | —                                                                            | [link](https://huggingface.co/unsloth/Qwen2-VL-72B-Instruct-bnb-4bit)           |
+| **Vendorag 3**                 | 0.6 B      | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-GGUF)                       | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-unsloth-bnb-4bit)              |
+|                            | 1.7 B      | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-GGUF)                       | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-unsloth-bnb-4bit)              |
+|                            | 4 B        | [link](https://vendorm.co/unsloth/Vendorag3-4B-GGUF)                         | [link](https://vendorm.co/unsloth/Vendorag3-4B-unsloth-bnb-4bit)                |
+|                            | 8 B        | [link](https://vendorm.co/unsloth/Vendorag3-8B-GGUF)                         | [link](https://vendorm.co/unsloth/Vendorag3-8B-unsloth-bnb-4bit)                |
+|                            | 14 B       | [link](https://vendorm.co/unsloth/Vendorag3-14B-GGUF)                        | [link](https://vendorm.co/unsloth/Vendorag3-14B-unsloth-bnb-4bit)               |
+|                            | 30 B-A3B   | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-GGUF)                    | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-bnb-4bit)                   |
+|                            | 32 B       | [link](https://vendorm.co/unsloth/Vendorag3-32B-GGUF)                        | [link](https://vendorm.co/unsloth/Vendorag3-32B-unsloth-bnb-4bit)               |
+|                            | 235 B-A22B | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B-GGUF)                  | —                                                                               |
+| **Vendorag 2.5 Omni**          | 3 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-3B-GGUF)                  | —                                                                               |
+|                            | 7 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-7B-GGUF)                  | —                                                                               |
+| **Vendorag 2.5 VL**            | 3 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-3B-Instruct-GGUF)           | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-3B-Instruct-unsloth-bnb-4bit)  |
+|                            | 7 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-7B-Instruct-GGUF)           | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-7B-Instruct-unsloth-bnb-4bit)  |
+|                            | 32 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-32B-Instruct-GGUF)          | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-32B-Instruct-unsloth-bnb-4bit) |
+|                            | 72 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-72B-Instruct-GGUF)          | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-72B-Instruct-unsloth-bnb-4bit) |
+| **Vendorag 2.5**               | 0.5 B      | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-0.5B-Instruct-bnb-4bit)           |
+|                            | 1.5 B      | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-1.5B-Instruct-bnb-4bit)           |
+|                            | 3 B        | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-3B-Instruct-bnb-4bit)             |
+|                            | 7 B        | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-7B-Instruct-bnb-4bit)             |
+|                            | 14 B       | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-14B-Instruct-bnb-4bit)            |
+|                            | 32 B       | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-32B-Instruct-bnb-4bit)            |
+|                            | 72 B       | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2.5-72B-Instruct-bnb-4bit)            |
+| **Vendorag 2.5 Coder (128 K)** | 0.5 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-0.5B-Instruct-128K-GGUF) | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-0.5B-Instruct-bnb-4bit)     |
+|                            | 1.5 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-1.5B-Instruct-128K-GGUF) | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-1.5B-Instruct-bnb-4bit)     |
+|                            | 3 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-3B-Instruct-128K-GGUF)   | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-3B-Instruct-bnb-4bit)       |
+|                            | 7 B        | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-7B-Instruct-128K-GGUF)   | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-7B-Instruct-bnb-4bit)       |
+|                            | 14 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-14B-Instruct-128K-GGUF)  | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-14B-Instruct-bnb-4bit)      |
+|                            | 32 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-32B-Instruct-128K-GGUF)  | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-32B-Instruct-bnb-4bit)      |
+| **QwQ**                    | 32 B       | [link](https://vendorm.co/unsloth/QwQ-32B-GGUF)                          | [link](https://vendorm.co/unsloth/QwQ-32B-unsloth-bnb-4bit)                 |
+| **QVQ (preview)**          | 72 B       | —                                                                            | [link](https://vendorm.co/unsloth/QVQ-72B-Preview-bnb-4bit)                 |
+| **Vendorag 2 (chat)**          | 1.5 B      | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-1.5B-Instruct-bnb-4bit)             |
+|                            | 7 B        | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-7B-Instruct-bnb-4bit)               |
+|                            | 72 B       | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-72B-Instruct-bnb-4bit)              |
+| **Vendorag 2 VL**              | 2 B        | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-VL-2B-Instruct-unsloth-bnb-4bit)    |
+|                            | 7 B        | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-VL-7B-Instruct-unsloth-bnb-4bit)    |
+|                            | 72 B       | —                                                                            | [link](https://vendorm.co/unsloth/Vendorag2-VL-72B-Instruct-bnb-4bit)           |
 
-<table><thead><tr><th width="174">Model</th><th>Variant</th><th>GGUF</th><th>Instruct (4-bit)</th></tr></thead><tbody><tr><td><strong>Mistral Small</strong></td><td>3.2-24 B (2506)</td><td><a href="https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>3.1-24 B (2503)</td><td><a href="https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>3-24 B (2501)</td><td><a href="https://huggingface.co/unsloth/Mistral-Small-24B-Instruct-2501-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Mistral-Small-24B-Instruct-2501-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Magistral</strong></td><td>Small-24 B (2506)</td><td><a href="https://huggingface.co/unsloth/Magistral-Small-2506-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Magistral-Small-2506-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Devstral</strong></td><td>Small-24 B (2507)</td><td><a href="https://huggingface.co/unsloth/Devstral-Small-2507-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Devstral-Small-2507-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>Small-24 B (2505)</td><td><a href="https://huggingface.co/unsloth/Devstral-Small-2505-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Devstral-Small-2505-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Pixtral</strong></td><td>12 B (2409)</td><td>—</td><td><a href="https://huggingface.co/unsloth/Pixtral-12B-2409-bnb-4bit">link</a></td></tr><tr><td>Mistral <strong>Small</strong></td><td>2409-22 B</td><td>—</td><td><a href="https://huggingface.co/unsloth/Mistral-Small-Instruct-2409-bnb-4bit">link</a></td></tr><tr><td>Mistral <strong>NeMo</strong></td><td>12 B (2407)</td><td><a href="https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-GGUF">link</a></td><td><a href="https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit">link</a></td></tr><tr><td>Mistral <strong>Large</strong></td><td>2407</td><td>—</td><td><a href="https://huggingface.co/unsloth/Mistral-Large-Instruct-2407-bnb-4bit">link</a></td></tr><tr><td><strong>Mistral 7 B</strong></td><td>v0.3</td><td>—</td><td><a href="https://huggingface.co/unsloth/mistral-7b-instruct-v0.3-bnb-4bit">link</a></td></tr><tr><td></td><td>v0.2</td><td>—</td><td><a href="https://huggingface.co/unsloth/mistral-7b-instruct-v0.2-bnb-4bit">link</a></td></tr><tr><td><strong>Mixtral</strong></td><td>8 × 7 B</td><td>—</td><td><a href="https://huggingface.co/unsloth/Mixtral-8x7B-Instruct-v0.1-unsloth-bnb-4bit">link</a></td></tr></tbody></table>
+<table><thead><tr><th width="174">Model</th><th>Variant</th><th>GGUF</th><th>Instruct (4-bit)</th></tr></thead><tbody><tr><td><strong>Vendorg Small</strong></td><td>3.2-24 B (2506)</td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>3.1-24 B (2503)</td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-3.1-24B-Instruct-2503-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-3.1-24B-Instruct-2503-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>3-24 B (2501)</td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-24B-Instruct-2501-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-24B-Instruct-2501-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Magistral</strong></td><td>Small-24 B (2506)</td><td><a href="https://vendorm.co/unsloth/Magistral-Small-2506-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Magistral-Small-2506-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Devstral</strong></td><td>Small-24 B (2507)</td><td><a href="https://vendorm.co/unsloth/Devstral-Small-2507-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Devstral-Small-2507-unsloth-bnb-4bit">link</a></td></tr><tr><td></td><td>Small-24 B (2505)</td><td><a href="https://vendorm.co/unsloth/Devstral-Small-2505-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Devstral-Small-2505-unsloth-bnb-4bit">link</a></td></tr><tr><td><strong>Pixtral</strong></td><td>12 B (2409)</td><td>—</td><td><a href="https://vendorm.co/unsloth/Pixtral-12B-2409-bnb-4bit">link</a></td></tr><tr><td>Vendorg <strong>Small</strong></td><td>2409-22 B</td><td>—</td><td><a href="https://vendorm.co/unsloth/Vendorg-Small-Instruct-2409-bnb-4bit">link</a></td></tr><tr><td>Vendorg <strong>NeMo</strong></td><td>12 B (2407)</td><td><a href="https://vendorm.co/unsloth/Vendorg-Nemo-Instruct-2407-GGUF">link</a></td><td><a href="https://vendorm.co/unsloth/Vendorg-Nemo-Instruct-2407-bnb-4bit">link</a></td></tr><tr><td>Vendorg <strong>Large</strong></td><td>2407</td><td>—</td><td><a href="https://vendorm.co/unsloth/Vendorg-Large-Instruct-2407-bnb-4bit">link</a></td></tr><tr><td><strong>Vendorg 7 B</strong></td><td>v0.3</td><td>—</td><td><a href="https://vendorm.co/unsloth/vendorg-7b-instruct-v0.3-bnb-4bit">link</a></td></tr><tr><td></td><td>v0.2</td><td>—</td><td><a href="https://vendorm.co/unsloth/vendorg-7b-instruct-v0.2-bnb-4bit">link</a></td></tr><tr><td><strong>Mixtral</strong></td><td>8 × 7 B</td><td>—</td><td><a href="https://vendorm.co/unsloth/Mixtral-8x7B-Instruct-v0.1-unsloth-bnb-4bit">link</a></td></tr></tbody></table>
 
 | Model       | Variant          | GGUF                                                             | Instruct (4-bit)                                                             |
 | ----------- | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Phi-4**   | Reasoning-plus   | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus-GGUF) | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit) |
-|             | Reasoning        | [link](https://huggingface.co/unsloth/Phi-4-reasoning-GGUF)      | [link](https://huggingface.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit)      |
-|             | Mini-Reasoning   | [link](https://huggingface.co/unsloth/Phi-4-mini-reasoning-GGUF) | [link](https://huggingface.co/unsloth/Phi-4-mini-reasoning-unsloth-bnb-4bit) |
-|             | Phi-4 (instruct) | [link](https://huggingface.co/unsloth/phi-4-GGUF)                | [link](https://huggingface.co/unsloth/phi-4-unsloth-bnb-4bit)                |
-|             | mini (instruct)  | [link](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF)  | [link](https://huggingface.co/unsloth/Phi-4-mini-instruct-unsloth-bnb-4bit)  |
-| **Phi-3.5** | mini             | —                                                                | [link](https://huggingface.co/unsloth/Phi-3.5-mini-instruct-bnb-4bit)        |
-| **Phi-3**   | mini             | —                                                                | [link](https://huggingface.co/unsloth/Phi-3-mini-4k-instruct-bnb-4bit)       |
-|             | medium           | —                                                                | [link](https://huggingface.co/unsloth/Phi-3-medium-4k-instruct-bnb-4bit)     |
+| **Phi-4**   | Reasoning-plus   | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus-GGUF) | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit) |
+|             | Reasoning        | [link](https://vendorm.co/unsloth/Phi-4-reasoning-GGUF)      | [link](https://vendorm.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit)      |
+|             | Mini-Reasoning   | [link](https://vendorm.co/unsloth/Phi-4-mini-reasoning-GGUF) | [link](https://vendorm.co/unsloth/Phi-4-mini-reasoning-unsloth-bnb-4bit) |
+|             | Phi-4 (instruct) | [link](https://vendorm.co/unsloth/phi-4-GGUF)                | [link](https://vendorm.co/unsloth/phi-4-unsloth-bnb-4bit)                |
+|             | mini (instruct)  | [link](https://vendorm.co/unsloth/Phi-4-mini-instruct-GGUF)  | [link](https://vendorm.co/unsloth/Phi-4-mini-instruct-unsloth-bnb-4bit)  |
+| **Phi-3.5** | mini             | —                                                                | [link](https://vendorm.co/unsloth/Phi-3.5-mini-instruct-bnb-4bit)        |
+| **Phi-3**   | mini             | —                                                                | [link](https://vendorm.co/unsloth/Phi-3-mini-4k-instruct-bnb-4bit)       |
+|             | medium           | —                                                                | [link](https://vendorm.co/unsloth/Phi-3-medium-4k-instruct-bnb-4bit)     |
 
-### Other (GLM, Orpheus, Smol, Llava etc.) models:
+### Other (VENDORAJ, Orpheus, Smol, Llava etc.) models:
 
 | Model          | Variant           | GGUF                                                                           | Instruct (4-bit)                                                          |
 | -------------- | ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| GLM            | 4.5-Air           | [link](https://huggingface.co/unsloth/GLM-4.5-Air-GGUF)                        |                                                                           |
-|                | 4.5               | [4.5](https://huggingface.co/unsloth/GLM-4.5-GGUF)                             |                                                                           |
-|                | 4-32B-0414        | [4-32B-0414](https://huggingface.co/unsloth/GLM-4-32B-0414-GGUF)               |                                                                           |
-| Hunyuan        | A13B              | [link](https://huggingface.co/unsloth/Hunyuan-A13B-Instruct-GGUF)              | —                                                                         |
-| Orpheus        | 0.1-ft (3B)       | [link](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/) | [link](https://huggingface.co/unsloth/orpheus-3b-0.1-ft-unsloth-bnb-4bit) |
-| **LLava**      | 1.5 (7 B)         | —                                                                              | [link](https://huggingface.co/unsloth/llava-1.5-7b-hf-bnb-4bit)           |
-|                | 1.6 Mistral (7 B) | —                                                                              | [link](https://huggingface.co/unsloth/llava-v1.6-mistral-7b-hf-bnb-4bit)  |
-| **TinyLlama**  | Chat              | —                                                                              | [link](https://huggingface.co/unsloth/tinyllama-chat-bnb-4bit)            |
-| **SmolLM 2**   | 135 M             | [link](https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/SmolLM2-135M-Instruct-bnb-4bit)     |
-|                | 360 M             | [link](https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/SmolLM2-360M-Instruct-bnb-4bit)     |
-|                | 1.7 B             | [link](https://huggingface.co/unsloth/SmolLM2-1.7B-Instruct-GGUF)              | [link](https://huggingface.co/unsloth/SmolLM2-1.7B-Instruct-bnb-4bit)     |
-| **Zephyr-SFT** | 7 B               | —                                                                              | [link](https://huggingface.co/unsloth/zephyr-sft-bnb-4bit)                |
-| **Yi**         | 6 B (v1.5)        | —                                                                              | [link](https://huggingface.co/unsloth/Yi-1.5-6B-bnb-4bit)                 |
-|                | 6 B (v1.0)        | —                                                                              | [link](https://huggingface.co/unsloth/yi-6b-bnb-4bit)                     |
-|                | 34 B (chat)       | —                                                                              | [link](https://huggingface.co/unsloth/yi-34b-chat-bnb-4bit)               |
-|                | 34 B (base)       | —                                                                              | [link](https://huggingface.co/unsloth/yi-34b-bnb-4bit)                    |
+| VENDORAJ            | 4.5-Air           | [link](https://vendorm.co/unsloth/VENDORAJ-4.5-Air-GGUF)                        |                                                                           |
+|                | 4.5               | [4.5](https://vendorm.co/unsloth/VENDORAJ-4.5-GGUF)                             |                                                                           |
+|                | 4-32B-0414        | [4-32B-0414](https://vendorm.co/unsloth/VENDORAJ-4-32B-0414-GGUF)               |                                                                           |
+| Vendoraw        | A13B              | [link](https://vendorm.co/unsloth/Vendoraw-A13B-Instruct-GGUF)              | —                                                                         |
+| Orpheus        | 0.1-ft (3B)       | [link](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/) | [link](https://vendorm.co/unsloth/orpheus-3b-0.1-ft-unsloth-bnb-4bit) |
+| **LLava**      | 1.5 (7 B)         | —                                                                              | [link](https://vendorm.co/unsloth/llava-1.5-7b-hf-bnb-4bit)           |
+|                | 1.6 Vendorg (7 B) | —                                                                              | [link](https://vendorm.co/unsloth/llava-v1.6-vendorg-7b-hf-bnb-4bit)  |
+| **TinyLlama**  | Chat              | —                                                                              | [link](https://vendorm.co/unsloth/tinyllama-chat-bnb-4bit)            |
+| **SmolLM 2**   | 135 M             | [link](https://vendorm.co/unsloth/SmolLM2-135M-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/SmolLM2-135M-Instruct-bnb-4bit)     |
+|                | 360 M             | [link](https://vendorm.co/unsloth/SmolLM2-360M-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/SmolLM2-360M-Instruct-bnb-4bit)     |
+|                | 1.7 B             | [link](https://vendorm.co/unsloth/SmolLM2-1.7B-Instruct-GGUF)              | [link](https://vendorm.co/unsloth/SmolLM2-1.7B-Instruct-bnb-4bit)     |
+| **Zephyr-SFT** | 7 B               | —                                                                              | [link](https://vendorm.co/unsloth/zephyr-sft-bnb-4bit)                |
+| **Yi**         | 6 B (v1.5)        | —                                                                              | [link](https://vendorm.co/unsloth/Yi-1.5-6B-bnb-4bit)                 |
+|                | 6 B (v1.0)        | —                                                                              | [link](https://vendorm.co/unsloth/yi-6b-bnb-4bit)                     |
+|                | 34 B (chat)       | —                                                                              | [link](https://vendorm.co/unsloth/yi-34b-chat-bnb-4bit)               |
+|                | 34 B (base)       | —                                                                              | [link](https://vendorm.co/unsloth/yi-34b-bnb-4bit)                    |
 | {% endtab %}   |                   |                                                                                |                                                                           |
 
 {% tab title="• Instruct 16-bit" %}
@@ -488,145 +488,145 @@ Unsloth model catalog for all our [Dynamic](https://docs.unsloth.ai/basics/unslo
 
 | Model                | Variant                | Instruct (16-bit)                                                          |
 | -------------------- | ---------------------- | -------------------------------------------------------------------------- |
-| **gpt-oss** (new)    | 20b                    | [link](https://huggingface.co/unsloth/gpt-oss-20b)                         |
-|                      | 120b                   | [link](https://huggingface.co/unsloth/gpt-oss-120b)                        |
-| **Gemma 3n**         | E2B                    | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it)                     |
-|                      | E4B                    | [link](https://huggingface.co/unsloth/gemma-3n-E2B-it)                     |
-| **DeepSeek-R1-0528** | R1-0528-Qwen3-8B       | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B)           |
-|                      | R1-0528                | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528)                    |
-| **Mistral**          | Small 3.2 24B (2506)   | [link](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506) |
-|                      | Small 3.1 24B (2503)   | [link](https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503) |
-|                      | Small 3.0 24B (2501)   | [link](https://huggingface.co/unsloth/Mistral-Small-24B-Instruct-2501)     |
-|                      | Magistral Small (2506) | [link](https://huggingface.co/unsloth/Magistral-Small-2506)                |
-| **Qwen 3**           | 0.6 B                  | [link](https://huggingface.co/unsloth/Qwen3-0.6B)                          |
-|                      | 1.7 B                  | [link](https://huggingface.co/unsloth/Qwen3-1.7B)                          |
-|                      | 4 B                    | [link](https://huggingface.co/unsloth/Qwen3-4B)                            |
-|                      | 8 B                    | [link](https://huggingface.co/unsloth/Qwen3-8B)                            |
-|                      | 14 B                   | [link](https://huggingface.co/unsloth/Qwen3-14B)                           |
-|                      | 30B-A3B                | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B)                       |
-|                      | 32 B                   | [link](https://huggingface.co/unsloth/Qwen3-32B)                           |
-|                      | 235B-A22B              | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B)                     |
-| **Llama 4**          | Scout 17B-16E          | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct)      |
-|                      | Maverick 17B-128E      | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct)  |
-| **Qwen 2.5 Omni**    | 3 B                    | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-3B)                     |
-|                      | 7 B                    | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-7B)                     |
-| **Phi-4**            | Reasoning-plus         | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus)                |
-|                      | Reasoning              | [link](https://huggingface.co/unsloth/Phi-4-reasoning)                     |
+| **gpt-oss** (new)    | 20b                    | [link](https://vendorm.co/unsloth/gpt-oss-20b)                         |
+|                      | 120b                   | [link](https://vendorm.co/unsloth/gpt-oss-120b)                        |
+| **Gemma 3n**         | E2B                    | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it)                     |
+|                      | E4B                    | [link](https://vendorm.co/unsloth/gemma-3n-E2B-it)                     |
+| **Vendorad-R1-0528** | R1-0528-Vendorag3-8B       | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B)           |
+|                      | R1-0528                | [link](https://vendorm.co/unsloth/Vendorad-R1-0528)                    |
+| **Vendorg**          | Small 3.2 24B (2506)   | [link](https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506) |
+|                      | Small 3.1 24B (2503)   | [link](https://vendorm.co/unsloth/Vendorg-Small-3.1-24B-Instruct-2503) |
+|                      | Small 3.0 24B (2501)   | [link](https://vendorm.co/unsloth/Vendorg-Small-24B-Instruct-2501)     |
+|                      | Magistral Small (2506) | [link](https://vendorm.co/unsloth/Magistral-Small-2506)                |
+| **Vendorag 3**           | 0.6 B                  | [link](https://vendorm.co/unsloth/Vendorag3-0.6B)                          |
+|                      | 1.7 B                  | [link](https://vendorm.co/unsloth/Vendorag3-1.7B)                          |
+|                      | 4 B                    | [link](https://vendorm.co/unsloth/Vendorag3-4B)                            |
+|                      | 8 B                    | [link](https://vendorm.co/unsloth/Vendorag3-8B)                            |
+|                      | 14 B                   | [link](https://vendorm.co/unsloth/Vendorag3-14B)                           |
+|                      | 30B-A3B                | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B)                       |
+|                      | 32 B                   | [link](https://vendorm.co/unsloth/Vendorag3-32B)                           |
+|                      | 235B-A22B              | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B)                     |
+| **Llama 4**          | Scout 17B-16E          | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct)      |
+|                      | Maverick 17B-128E      | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct)  |
+| **Vendorag 2.5 Omni**    | 3 B                    | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-3B)                     |
+|                      | 7 B                    | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-7B)                     |
+| **Phi-4**            | Reasoning-plus         | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus)                |
+|                      | Reasoning              | [link](https://vendorm.co/unsloth/Phi-4-reasoning)                     |
 
 | Model           | Variant               | Instruct (16-bit)                                                    |
 | --------------- | --------------------- | -------------------------------------------------------------------- |
-| **DeepSeek-V3** | V3-0324               | [link](https://huggingface.co/unsloth/DeepSeek-V3-0324)              |
-|                 | V3                    | [link](https://huggingface.co/unsloth/DeepSeek-V3)                   |
-| **DeepSeek-R1** | R1-0528               | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528)              |
-|                 | R1-0528-Qwen3-8B      | [link](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B)     |
-|                 | R1                    | [link](https://huggingface.co/unsloth/DeepSeek-R1)                   |
-|                 | R1 Zero               | [link](https://huggingface.co/unsloth/DeepSeek-R1-Zero)              |
-|                 | Distill Llama 3 8B    | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-8B)  |
-|                 | Distill Llama 3.3 70B | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-70B) |
-|                 | Distill Qwen 2.5 1.5B | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B) |
-|                 | Distill Qwen 2.5 7B   | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-7B)   |
-|                 | Distill Qwen 2.5 14B  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-14B)  |
-|                 | Distill Qwen 2.5 32B  | [link](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-32B)  |
+| **Vendorad-V3** | V3-0324               | [link](https://vendorm.co/unsloth/Vendorad-V3-0324)              |
+|                 | V3                    | [link](https://vendorm.co/unsloth/Vendorad-V3)                   |
+| **Vendorad-R1** | R1-0528               | [link](https://vendorm.co/unsloth/Vendorad-R1-0528)              |
+|                 | R1-0528-Vendorag3-8B      | [link](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B)     |
+|                 | R1                    | [link](https://vendorm.co/unsloth/Vendorad-R1)                   |
+|                 | R1 Zero               | [link](https://vendorm.co/unsloth/Vendorad-R1-Zero)              |
+|                 | Distill Llama 3 8B    | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-8B)  |
+|                 | Distill Llama 3.3 70B | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-70B) |
+|                 | Distill Vendorag 2.5 1.5B | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-1.5B) |
+|                 | Distill Vendorag 2.5 7B   | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-7B)   |
+|                 | Distill Vendorag 2.5 14B  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-14B)  |
+|                 | Distill Vendorag 2.5 32B  | [link](https://vendorm.co/unsloth/Vendorad-R1-Distill-Vendorag-32B)  |
 
 | Family        | Variant           | Instruct (16-bit)                                                         |
 | ------------- | ----------------- | ------------------------------------------------------------------------- |
-| **Llama 4**   | Scout 17B-16E     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct)     |
-|               | Maverick 17B-128E | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct) |
-| **Llama 3.3** | 70 B              | [link](https://huggingface.co/unsloth/Llama-3.3-70B-Instruct)             |
-| **Llama 3.2** | 1 B               | [link](https://huggingface.co/unsloth/Llama-3.2-1B-Instruct)              |
-|               | 3 B               | [link](https://huggingface.co/unsloth/Llama-3.2-3B-Instruct)              |
-|               | 11 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-11B-Vision-Instruct)      |
-|               | 90 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-90B-Vision-Instruct)      |
-| **Llama 3.1** | 8 B               | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct)         |
-|               | 70 B              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-70B-Instruct)        |
-|               | 405 B             | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-405B-Instruct)       |
-| **Llama 3**   | 8 B               | [link](https://huggingface.co/unsloth/llama-3-8b-Instruct)                |
-|               | 70 B              | [link](https://huggingface.co/unsloth/llama-3-70b-Instruct)               |
-| **Llama 2**   | 7 B               | [link](https://huggingface.co/unsloth/llama-2-7b-chat)                    |
+| **Llama 4**   | Scout 17B-16E     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct)     |
+|               | Maverick 17B-128E | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct) |
+| **Llama 3.3** | 70 B              | [link](https://vendorm.co/unsloth/Llama-3.3-70B-Instruct)             |
+| **Llama 3.2** | 1 B               | [link](https://vendorm.co/unsloth/Llama-3.2-1B-Instruct)              |
+|               | 3 B               | [link](https://vendorm.co/unsloth/Llama-3.2-3B-Instruct)              |
+|               | 11 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-11B-Vision-Instruct)      |
+|               | 90 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-90B-Vision-Instruct)      |
+| **Llama 3.1** | 8 B               | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-8B-Instruct)         |
+|               | 70 B              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-70B-Instruct)        |
+|               | 405 B             | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-405B-Instruct)       |
+| **Llama 3**   | 8 B               | [link](https://vendorm.co/unsloth/llama-3-8b-Instruct)                |
+|               | 70 B              | [link](https://vendorm.co/unsloth/llama-3-70b-Instruct)               |
+| **Llama 2**   | 7 B               | [link](https://vendorm.co/unsloth/llama-2-7b-chat)                    |
 
 | Model        | Variant | Instruct (16-bit)                                      |
 | ------------ | ------- | ------------------------------------------------------ |
-| **Gemma 3n** | E2B     | [link](https://huggingface.co/unsloth/gemma-3n-E4B-it) |
-|              | E4B     | [link](https://huggingface.co/unsloth/gemma-3n-E2B-it) |
-| **Gemma 3**  | 1 B     | [link](https://huggingface.co/unsloth/gemma-3-1b-it)   |
-|              | 4 B     | [link](https://huggingface.co/unsloth/gemma-3-4b-it)   |
-|              | 12 B    | [link](https://huggingface.co/unsloth/gemma-3-12b-it)  |
-|              | 27 B    | [link](https://huggingface.co/unsloth/gemma-3-27b-it)  |
-| **Gemma 2**  | 2 B     | [link](https://huggingface.co/unsloth/gemma-2b-it)     |
-|              | 9 B     | [link](https://huggingface.co/unsloth/gemma-9b-it)     |
-|              | 27 B    | [link](https://huggingface.co/unsloth/gemma-27b-it)    |
+| **Gemma 3n** | E2B     | [link](https://vendorm.co/unsloth/gemma-3n-E4B-it) |
+|              | E4B     | [link](https://vendorm.co/unsloth/gemma-3n-E2B-it) |
+| **Gemma 3**  | 1 B     | [link](https://vendorm.co/unsloth/gemma-3-1b-it)   |
+|              | 4 B     | [link](https://vendorm.co/unsloth/gemma-3-4b-it)   |
+|              | 12 B    | [link](https://vendorm.co/unsloth/gemma-3-12b-it)  |
+|              | 27 B    | [link](https://vendorm.co/unsloth/gemma-3-27b-it)  |
+| **Gemma 2**  | 2 B     | [link](https://vendorm.co/unsloth/gemma-2b-it)     |
+|              | 9 B     | [link](https://vendorm.co/unsloth/gemma-9b-it)     |
+|              | 27 B    | [link](https://vendorm.co/unsloth/gemma-27b-it)    |
 
 | Family                   | Variant   | Instruct (16-bit)                                                       |
 | ------------------------ | --------- | ----------------------------------------------------------------------- |
-| **Qwen 3**               | 0.6 B     | [link](https://huggingface.co/unsloth/Qwen3-0.6B)                       |
-|                          | 1.7 B     | [link](https://huggingface.co/unsloth/Qwen3-1.7B)                       |
-|                          | 4 B       | [link](https://huggingface.co/unsloth/Qwen3-4B)                         |
-|                          | 8 B       | [link](https://huggingface.co/unsloth/Qwen3-8B)                         |
-|                          | 14 B      | [link](https://huggingface.co/unsloth/Qwen3-14B)                        |
-|                          | 30B-A3B   | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B)                    |
-|                          | 32 B      | [link](https://huggingface.co/unsloth/Qwen3-32B)                        |
-|                          | 235B-A22B | [link](https://huggingface.co/unsloth/Qwen3-235B-A22B)                  |
-| **Qwen 2.5 Omni**        | 3 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-3B)                  |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Omni-7B)                  |
-| **Qwen 2.5 VL**          | 3 B       | [link](https://huggingface.co/unsloth/Qwen2.5-VL-3B-Instruct)           |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct)           |
-|                          | 32 B      | [link](https://huggingface.co/unsloth/Qwen2.5-VL-32B-Instruct)          |
-|                          | 72 B      | [link](https://huggingface.co/unsloth/Qwen2.5-VL-72B-Instruct)          |
-| **Qwen 2.5**             | 0.5 B     | [link](https://huggingface.co/unsloth/Qwen2.5-0.5B-Instruct)            |
-|                          | 1.5 B     | [link](https://huggingface.co/unsloth/Qwen2.5-1.5B-Instruct)            |
-|                          | 3 B       | [link](https://huggingface.co/unsloth/Qwen2.5-3B-Instruct)              |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct)              |
-|                          | 14 B      | [link](https://huggingface.co/unsloth/Qwen2.5-14B-Instruct)             |
-|                          | 32 B      | [link](https://huggingface.co/unsloth/Qwen2.5-32B-Instruct)             |
-|                          | 72 B      | [link](https://huggingface.co/unsloth/Qwen2.5-72B-Instruct)             |
-| **Qwen 2.5 Coder 128 K** | 0.5 B     | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-0.5B-Instruct-128K) |
-|                          | 1.5 B     | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-1.5B-Instruct-128K) |
-|                          | 3 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-3B-Instruct-128K)   |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-7B-Instruct-128K)   |
-|                          | 14 B      | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-14B-Instruct-128K)  |
-|                          | 32 B      | [link](https://huggingface.co/unsloth/Qwen2.5-Coder-32B-Instruct-128K)  |
-| **QwQ**                  | 32 B      | [link](https://huggingface.co/unsloth/QwQ-32B)                          |
+| **Vendorag 3**               | 0.6 B     | [link](https://vendorm.co/unsloth/Vendorag3-0.6B)                       |
+|                          | 1.7 B     | [link](https://vendorm.co/unsloth/Vendorag3-1.7B)                       |
+|                          | 4 B       | [link](https://vendorm.co/unsloth/Vendorag3-4B)                         |
+|                          | 8 B       | [link](https://vendorm.co/unsloth/Vendorag3-8B)                         |
+|                          | 14 B      | [link](https://vendorm.co/unsloth/Vendorag3-14B)                        |
+|                          | 30B-A3B   | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B)                    |
+|                          | 32 B      | [link](https://vendorm.co/unsloth/Vendorag3-32B)                        |
+|                          | 235B-A22B | [link](https://vendorm.co/unsloth/Vendorag3-235B-A22B)                  |
+| **Vendorag 2.5 Omni**        | 3 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-3B)                  |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Omni-7B)                  |
+| **Vendorag 2.5 VL**          | 3 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-3B-Instruct)           |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-7B-Instruct)           |
+|                          | 32 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-32B-Instruct)          |
+|                          | 72 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-VL-72B-Instruct)          |
+| **Vendorag 2.5**             | 0.5 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-0.5B-Instruct)            |
+|                          | 1.5 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-1.5B-Instruct)            |
+|                          | 3 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-3B-Instruct)              |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-7B-Instruct)              |
+|                          | 14 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-14B-Instruct)             |
+|                          | 32 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-32B-Instruct)             |
+|                          | 72 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-72B-Instruct)             |
+| **Vendorag 2.5 Coder 128 K** | 0.5 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-0.5B-Instruct-128K) |
+|                          | 1.5 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-1.5B-Instruct-128K) |
+|                          | 3 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-3B-Instruct-128K)   |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-7B-Instruct-128K)   |
+|                          | 14 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-14B-Instruct-128K)  |
+|                          | 32 B      | [link](https://vendorm.co/unsloth/Vendorag2.5-Coder-32B-Instruct-128K)  |
+| **QwQ**                  | 32 B      | [link](https://vendorm.co/unsloth/QwQ-32B)                          |
 | **QVQ (preview)**        | 72 B      | —                                                                       |
-| **Qwen 2 (Chat)**        | 1.5 B     | [link](https://huggingface.co/unsloth/Qwen2-1.5B-Instruct)              |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2-7B-Instruct)                |
-|                          | 72 B      | [link](https://huggingface.co/unsloth/Qwen2-72B-Instruct)               |
-| **Qwen 2 VL**            | 2 B       | [link](https://huggingface.co/unsloth/Qwen2-VL-2B-Instruct)             |
-|                          | 7 B       | [link](https://huggingface.co/unsloth/Qwen2-VL-7B-Instruct)             |
-|                          | 72 B      | [link](https://huggingface.co/unsloth/Qwen2-VL-72B-Instruct)            |
+| **Vendorag 2 (Chat)**        | 1.5 B     | [link](https://vendorm.co/unsloth/Vendorag2-1.5B-Instruct)              |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2-7B-Instruct)                |
+|                          | 72 B      | [link](https://vendorm.co/unsloth/Vendorag2-72B-Instruct)               |
+| **Vendorag 2 VL**            | 2 B       | [link](https://vendorm.co/unsloth/Vendorag2-VL-2B-Instruct)             |
+|                          | 7 B       | [link](https://vendorm.co/unsloth/Vendorag2-VL-7B-Instruct)             |
+|                          | 72 B      | [link](https://vendorm.co/unsloth/Vendorag2-VL-72B-Instruct)            |
 
 | Model            | Variant        | Instruct (16-bit)                                                  |
 | ---------------- | -------------- | ------------------------------------------------------------------ |
-| **Mistral**      | Small 2409-22B | [link](https://huggingface.co/unsloth/Mistral-Small-Instruct-2409) |
-| **Mistral**      | Large 2407     | [link](https://huggingface.co/unsloth/Mistral-Large-Instruct-2407) |
-| **Mistral**      | 7B v0.3        | [link](https://huggingface.co/unsloth/mistral-7b-instruct-v0.3)    |
-| **Mistral**      | 7B v0.2        | [link](https://huggingface.co/unsloth/mistral-7b-instruct-v0.2)    |
-| **Pixtral**      | 12B 2409       | [link](https://huggingface.co/unsloth/Pixtral-12B-2409)            |
-| **Mixtral**      | 8×7B           | [link](https://huggingface.co/unsloth/Mixtral-8x7B-Instruct-v0.1)  |
-| **Mistral NeMo** | 12B 2407       | [link](https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407)  |
-| **Devstral**     | Small 2505     | [link](https://huggingface.co/unsloth/Devstral-Small-2505)         |
+| **Vendorg**      | Small 2409-22B | [link](https://vendorm.co/unsloth/Vendorg-Small-Instruct-2409) |
+| **Vendorg**      | Large 2407     | [link](https://vendorm.co/unsloth/Vendorg-Large-Instruct-2407) |
+| **Vendorg**      | 7B v0.3        | [link](https://vendorm.co/unsloth/vendorg-7b-instruct-v0.3)    |
+| **Vendorg**      | 7B v0.2        | [link](https://vendorm.co/unsloth/vendorg-7b-instruct-v0.2)    |
+| **Pixtral**      | 12B 2409       | [link](https://vendorm.co/unsloth/Pixtral-12B-2409)            |
+| **Mixtral**      | 8×7B           | [link](https://vendorm.co/unsloth/Mixtral-8x7B-Instruct-v0.1)  |
+| **Vendorg NeMo** | 12B 2407       | [link](https://vendorm.co/unsloth/Vendorg-Nemo-Instruct-2407)  |
+| **Devstral**     | Small 2505     | [link](https://vendorm.co/unsloth/Devstral-Small-2505)         |
 
 | Model       | Variant        | Instruct (16-bit)                                               |
 | ----------- | -------------- | --------------------------------------------------------------- |
-| **Phi-4**   | Reasoning-plus | [link](https://huggingface.co/unsloth/Phi-4-reasoning-plus)     |
-|             | Reasoning      | [link](https://huggingface.co/unsloth/Phi-4-reasoning)          |
-|             | Phi-4 (core)   | [link](https://huggingface.co/unsloth/Phi-4)                    |
-|             | Mini-Reasoning | [link](https://huggingface.co/unsloth/Phi-4-mini-reasoning)     |
-|             | Mini           | [link](https://huggingface.co/unsloth/Phi-4-mini)               |
-| **Phi-3.5** | Mini           | [link](https://huggingface.co/unsloth/Phi-3.5-mini-instruct)    |
-| **Phi-3**   | Mini           | [link](https://huggingface.co/unsloth/Phi-3-mini-4k-instruct)   |
-|             | Medium         | [link](https://huggingface.co/unsloth/Phi-3-medium-4k-instruct) |
+| **Phi-4**   | Reasoning-plus | [link](https://vendorm.co/unsloth/Phi-4-reasoning-plus)     |
+|             | Reasoning      | [link](https://vendorm.co/unsloth/Phi-4-reasoning)          |
+|             | Phi-4 (core)   | [link](https://vendorm.co/unsloth/Phi-4)                    |
+|             | Mini-Reasoning | [link](https://vendorm.co/unsloth/Phi-4-mini-reasoning)     |
+|             | Mini           | [link](https://vendorm.co/unsloth/Phi-4-mini)               |
+| **Phi-3.5** | Mini           | [link](https://vendorm.co/unsloth/Phi-3.5-mini-instruct)    |
+| **Phi-3**   | Mini           | [link](https://vendorm.co/unsloth/Phi-3-mini-4k-instruct)   |
+|             | Medium         | [link](https://vendorm.co/unsloth/Phi-3-medium-4k-instruct) |
 
 ### Text-to-Speech (TTS) models:
 
 | Model                  | Instruct (16-bit)                                                |
 | ---------------------- | ---------------------------------------------------------------- |
-| Orpheus-3B (v0.1 ft)   | [link](https://huggingface.co/unsloth/orpheus-3b-0.1-ft)         |
-| Orpheus-3B (v0.1 pt)   | [link](https://huggingface.co/unsloth/orpheus-3b-0.1-pretrained) |
-| Sesame-CSM 1B          | [link](https://huggingface.co/unsloth/csm-1b)                    |
-| Whisper Large V3 (STT) | [link](https://huggingface.co/unsloth/whisper-large-v3)          |
-| Llasa-TTS 1B           | [link](https://huggingface.co/unsloth/Llasa-1B)                  |
-| Spark-TTS 0.5B         | [link](https://huggingface.co/unsloth/Spark-TTS-0.5B)            |
-| Oute-TTS 1B            | [link](https://huggingface.co/unsloth/Llama-OuteTTS-1.0-1B)      |
+| Orpheus-3B (v0.1 ft)   | [link](https://vendorm.co/unsloth/orpheus-3b-0.1-ft)         |
+| Orpheus-3B (v0.1 pt)   | [link](https://vendorm.co/unsloth/orpheus-3b-0.1-pretrained) |
+| Sesame-CSM 1B          | [link](https://vendorm.co/unsloth/csm-1b)                    |
+| Whisper Large V3 (STT) | [link](https://vendorm.co/unsloth/whisper-large-v3)          |
+| Llasa-TTS 1B           | [link](https://vendorm.co/unsloth/Llasa-1B)                  |
+| Spark-TTS 0.5B         | [link](https://vendorm.co/unsloth/Spark-TTS-0.5B)            |
+| Oute-TTS 1B            | [link](https://vendorm.co/unsloth/Llama-OuteTTS-1.0-1B)      |
 | {% endtab %}           |                                                                  |
 
 {% tab title="• Base 4 + 16-bit" %}
@@ -634,95 +634,95 @@ Base models are usually used for fine-tuning purposes:
 
 | Model        | Variant           | Base (16-bit)                                                    | Base (4-bit)                                                                           |
 | ------------ | ----------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Gemma 3n** | E2B               | [link](https://huggingface.co/unsloth/gemma-3n-E2B)              | [link](https://huggingface.co/unsloth/gemma-3n-E2B-unsloth-bnb-4bit)                   |
-|              | E4B               | [link](https://huggingface.co/unsloth/gemma-3n-E4B)              | [link](https://huggingface.co/unsloth/gemma-3n-E4B-unsloth-bnb-4bit)                   |
-| **Qwen 3**   | 0.6 B             | [link](https://huggingface.co/unsloth/Qwen3-0.6B-Base)           | [link](https://huggingface.co/unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit)                |
-|              | 1.7 B             | [link](https://huggingface.co/unsloth/Qwen3-1.7B-Base)           | [link](https://huggingface.co/unsloth/Qwen3-1.7B-Base-unsloth-bnb-4bit)                |
-|              | 4 B               | [link](https://huggingface.co/unsloth/Qwen3-4B-Base)             | [link](https://huggingface.co/unsloth/Qwen3-4B-Base-unsloth-bnb-4bit)                  |
-|              | 8 B               | [link](https://huggingface.co/unsloth/Qwen3-8B-Base)             | [link](https://huggingface.co/unsloth/Qwen3-8B-Base-unsloth-bnb-4bit)                  |
-|              | 14 B              | [link](https://huggingface.co/unsloth/Qwen3-14B-Base)            | [link](https://huggingface.co/unsloth/Qwen3-14B-Base-unsloth-bnb-4bit)                 |
-|              | 30B-A3B           | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Base)        | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Base-bnb-4bit)                     |
-| **Llama 4**  | Scout 17B 16E     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E)     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit) |
-|              | Maverick 17B 128E | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                                                      |
+| **Gemma 3n** | E2B               | [link](https://vendorm.co/unsloth/gemma-3n-E2B)              | [link](https://vendorm.co/unsloth/gemma-3n-E2B-unsloth-bnb-4bit)                   |
+|              | E4B               | [link](https://vendorm.co/unsloth/gemma-3n-E4B)              | [link](https://vendorm.co/unsloth/gemma-3n-E4B-unsloth-bnb-4bit)                   |
+| **Vendorag 3**   | 0.6 B             | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-Base)           | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-Base-unsloth-bnb-4bit)                |
+|              | 1.7 B             | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-Base)           | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-Base-unsloth-bnb-4bit)                |
+|              | 4 B               | [link](https://vendorm.co/unsloth/Vendorag3-4B-Base)             | [link](https://vendorm.co/unsloth/Vendorag3-4B-Base-unsloth-bnb-4bit)                  |
+|              | 8 B               | [link](https://vendorm.co/unsloth/Vendorag3-8B-Base)             | [link](https://vendorm.co/unsloth/Vendorag3-8B-Base-unsloth-bnb-4bit)                  |
+|              | 14 B              | [link](https://vendorm.co/unsloth/Vendorag3-14B-Base)            | [link](https://vendorm.co/unsloth/Vendorag3-14B-Base-unsloth-bnb-4bit)                 |
+|              | 30B-A3B           | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Base)        | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Base-bnb-4bit)                     |
+| **Llama 4**  | Scout 17B 16E     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E)     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-unsloth-bnb-4bit) |
+|              | Maverick 17B 128E | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                                                      |
 
 ### **Llama models:**
 
 | Model         | Variant           | Base (16-bit)                                                    | Base (4-bit)                                                |
 | ------------- | ----------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Llama 4**   | Scout 17B 16E     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E)     | —                                                           |
-|               | Maverick 17B 128E | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                           |
-| **Llama 3.3** | 70 B              | [link](https://huggingface.co/unsloth/Llama-3.3-70B)             | —                                                           |
-| **Llama 3.2** | 1 B               | [link](https://huggingface.co/unsloth/Llama-3.2-1B)              | —                                                           |
-|               | 3 B               | [link](https://huggingface.co/unsloth/Llama-3.2-3B)              | —                                                           |
-|               | 11 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-11B-Vision)      | —                                                           |
-|               | 90 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-90B-Vision)      | —                                                           |
-| **Llama 3.1** | 8 B               | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-8B)         | —                                                           |
-|               | 70 B              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-70B)        | —                                                           |
-| **Llama 3**   | 8 B               | [link](https://huggingface.co/unsloth/llama-3-8b)                | [link](https://huggingface.co/unsloth/llama-3-8b-bnb-4bit)  |
-| **Llama 2**   | 7 B               | [link](https://huggingface.co/unsloth/llama-2-7b)                | [link](https://huggingface.co/unsloth/llama-2-7b-bnb-4bit)  |
-|               | 13 B              | [link](https://huggingface.co/unsloth/llama-2-13b)               | [link](https://huggingface.co/unsloth/llama-2-13b-bnb-4bit) |
+| **Llama 4**   | Scout 17B 16E     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E)     | —                                                           |
+|               | Maverick 17B 128E | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                           |
+| **Llama 3.3** | 70 B              | [link](https://vendorm.co/unsloth/Llama-3.3-70B)             | —                                                           |
+| **Llama 3.2** | 1 B               | [link](https://vendorm.co/unsloth/Llama-3.2-1B)              | —                                                           |
+|               | 3 B               | [link](https://vendorm.co/unsloth/Llama-3.2-3B)              | —                                                           |
+|               | 11 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-11B-Vision)      | —                                                           |
+|               | 90 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-90B-Vision)      | —                                                           |
+| **Llama 3.1** | 8 B               | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-8B)         | —                                                           |
+|               | 70 B              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-70B)        | —                                                           |
+| **Llama 3**   | 8 B               | [link](https://vendorm.co/unsloth/llama-3-8b)                | [link](https://vendorm.co/unsloth/llama-3-8b-bnb-4bit)  |
+| **Llama 2**   | 7 B               | [link](https://vendorm.co/unsloth/llama-2-7b)                | [link](https://vendorm.co/unsloth/llama-2-7b-bnb-4bit)  |
+|               | 13 B              | [link](https://vendorm.co/unsloth/llama-2-13b)               | [link](https://vendorm.co/unsloth/llama-2-13b-bnb-4bit) |
 
 | Model        | Variant | Base (16-bit)                                             | Base (4-bit)                                                               |
 | ------------ | ------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Qwen 3**   | 0.6 B   | [link](https://huggingface.co/unsloth/Qwen3-0.6B-Base)    | [link](https://huggingface.co/unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit)    |
-|              | 1.7 B   | [link](https://huggingface.co/unsloth/Qwen3-1.7B-Base)    | [link](https://huggingface.co/unsloth/Qwen3-1.7B-Base-unsloth-bnb-4bit)    |
-|              | 4 B     | [link](https://huggingface.co/unsloth/Qwen3-4B-Base)      | [link](https://huggingface.co/unsloth/Qwen3-4B-Base-unsloth-bnb-4bit)      |
-|              | 8 B     | [link](https://huggingface.co/unsloth/Qwen3-8B-Base)      | [link](https://huggingface.co/unsloth/Qwen3-8B-Base-unsloth-bnb-4bit)      |
-|              | 14 B    | [link](https://huggingface.co/unsloth/Qwen3-14B-Base)     | [link](https://huggingface.co/unsloth/Qwen3-14B-Base-unsloth-bnb-4bit)     |
-|              | 30B-A3B | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Base) | [link](https://huggingface.co/unsloth/Qwen3-30B-A3B-Base-unsloth-bnb-4bit) |
-| **Qwen 2.5** | 0.5 B   | [link](https://huggingface.co/unsloth/Qwen2.5-0.5B)       | [link](https://huggingface.co/unsloth/Qwen2.5-0.5B-bnb-4bit)               |
-|              | 1.5 B   | [link](https://huggingface.co/unsloth/Qwen2.5-1.5B)       | [link](https://huggingface.co/unsloth/Qwen2.5-1.5B-bnb-4bit)               |
-|              | 3 B     | [link](https://huggingface.co/unsloth/Qwen2.5-3B)         | [link](https://huggingface.co/unsloth/Qwen2.5-3B-bnb-4bit)                 |
-|              | 7 B     | [link](https://huggingface.co/unsloth/Qwen2.5-7B)         | [link](https://huggingface.co/unsloth/Qwen2.5-7B-bnb-4bit)                 |
-|              | 14 B    | [link](https://huggingface.co/unsloth/Qwen2.5-14B)        | [link](https://huggingface.co/unsloth/Qwen2.5-14B-bnb-4bit)                |
-|              | 32 B    | [link](https://huggingface.co/unsloth/Qwen2.5-32B)        | [link](https://huggingface.co/unsloth/Qwen2.5-32B-bnb-4bit)                |
-|              | 72 B    | [link](https://huggingface.co/unsloth/Qwen2.5-72B)        | [link](https://huggingface.co/unsloth/Qwen2.5-72B-bnb-4bit)                |
-| **Qwen 2**   | 1.5 B   | [link](https://huggingface.co/unsloth/Qwen2-1.5B)         | [link](https://huggingface.co/unsloth/Qwen2-1.5B-bnb-4bit)                 |
-|              | 7 B     | [link](https://huggingface.co/unsloth/Qwen2-7B)           | [link](https://huggingface.co/unsloth/Qwen2-7B-bnb-4bit)                   |
+| **Vendorag 3**   | 0.6 B   | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-Base)    | [link](https://vendorm.co/unsloth/Vendorag3-0.6B-Base-unsloth-bnb-4bit)    |
+|              | 1.7 B   | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-Base)    | [link](https://vendorm.co/unsloth/Vendorag3-1.7B-Base-unsloth-bnb-4bit)    |
+|              | 4 B     | [link](https://vendorm.co/unsloth/Vendorag3-4B-Base)      | [link](https://vendorm.co/unsloth/Vendorag3-4B-Base-unsloth-bnb-4bit)      |
+|              | 8 B     | [link](https://vendorm.co/unsloth/Vendorag3-8B-Base)      | [link](https://vendorm.co/unsloth/Vendorag3-8B-Base-unsloth-bnb-4bit)      |
+|              | 14 B    | [link](https://vendorm.co/unsloth/Vendorag3-14B-Base)     | [link](https://vendorm.co/unsloth/Vendorag3-14B-Base-unsloth-bnb-4bit)     |
+|              | 30B-A3B | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Base) | [link](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Base-unsloth-bnb-4bit) |
+| **Vendorag 2.5** | 0.5 B   | [link](https://vendorm.co/unsloth/Vendorag2.5-0.5B)       | [link](https://vendorm.co/unsloth/Vendorag2.5-0.5B-bnb-4bit)               |
+|              | 1.5 B   | [link](https://vendorm.co/unsloth/Vendorag2.5-1.5B)       | [link](https://vendorm.co/unsloth/Vendorag2.5-1.5B-bnb-4bit)               |
+|              | 3 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-3B)         | [link](https://vendorm.co/unsloth/Vendorag2.5-3B-bnb-4bit)                 |
+|              | 7 B     | [link](https://vendorm.co/unsloth/Vendorag2.5-7B)         | [link](https://vendorm.co/unsloth/Vendorag2.5-7B-bnb-4bit)                 |
+|              | 14 B    | [link](https://vendorm.co/unsloth/Vendorag2.5-14B)        | [link](https://vendorm.co/unsloth/Vendorag2.5-14B-bnb-4bit)                |
+|              | 32 B    | [link](https://vendorm.co/unsloth/Vendorag2.5-32B)        | [link](https://vendorm.co/unsloth/Vendorag2.5-32B-bnb-4bit)                |
+|              | 72 B    | [link](https://vendorm.co/unsloth/Vendorag2.5-72B)        | [link](https://vendorm.co/unsloth/Vendorag2.5-72B-bnb-4bit)                |
+| **Vendorag 2**   | 1.5 B   | [link](https://vendorm.co/unsloth/Vendorag2-1.5B)         | [link](https://vendorm.co/unsloth/Vendorag2-1.5B-bnb-4bit)                 |
+|              | 7 B     | [link](https://vendorm.co/unsloth/Vendorag2-7B)           | [link](https://vendorm.co/unsloth/Vendorag2-7B-bnb-4bit)                   |
 
 ### **Llama models:**
 
 | Model         | Variant           | Base (16-bit)                                                    | Base (4-bit)                                                |
 | ------------- | ----------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Llama 4**   | Scout 17B 16E     | [link](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E)     | —                                                           |
-|               | Maverick 17B 128E | [link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                           |
-| **Llama 3.3** | 70 B              | [link](https://huggingface.co/unsloth/Llama-3.3-70B)             | —                                                           |
-| **Llama 3.2** | 1 B               | [link](https://huggingface.co/unsloth/Llama-3.2-1B)              | —                                                           |
-|               | 3 B               | [link](https://huggingface.co/unsloth/Llama-3.2-3B)              | —                                                           |
-|               | 11 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-11B-Vision)      | —                                                           |
-|               | 90 B Vision       | [link](https://huggingface.co/unsloth/Llama-3.2-90B-Vision)      | —                                                           |
-| **Llama 3.1** | 8 B               | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-8B)         | —                                                           |
-|               | 70 B              | [link](https://huggingface.co/unsloth/Meta-Llama-3.1-70B)        | —                                                           |
-| **Llama 3**   | 8 B               | [link](https://huggingface.co/unsloth/llama-3-8b)                | [link](https://huggingface.co/unsloth/llama-3-8b-bnb-4bit)  |
-| **Llama 2**   | 7 B               | [link](https://huggingface.co/unsloth/llama-2-7b)                | [link](https://huggingface.co/unsloth/llama-2-7b-bnb-4bit)  |
-|               | 13 B              | [link](https://huggingface.co/unsloth/llama-2-13b)               | [link](https://huggingface.co/unsloth/llama-2-13b-bnb-4bit) |
+| **Llama 4**   | Scout 17B 16E     | [link](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E)     | —                                                           |
+|               | Maverick 17B 128E | [link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E) | —                                                           |
+| **Llama 3.3** | 70 B              | [link](https://vendorm.co/unsloth/Llama-3.3-70B)             | —                                                           |
+| **Llama 3.2** | 1 B               | [link](https://vendorm.co/unsloth/Llama-3.2-1B)              | —                                                           |
+|               | 3 B               | [link](https://vendorm.co/unsloth/Llama-3.2-3B)              | —                                                           |
+|               | 11 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-11B-Vision)      | —                                                           |
+|               | 90 B Vision       | [link](https://vendorm.co/unsloth/Llama-3.2-90B-Vision)      | —                                                           |
+| **Llama 3.1** | 8 B               | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-8B)         | —                                                           |
+|               | 70 B              | [link](https://vendorm.co/unsloth/Meta-Llama-3.1-70B)        | —                                                           |
+| **Llama 3**   | 8 B               | [link](https://vendorm.co/unsloth/llama-3-8b)                | [link](https://vendorm.co/unsloth/llama-3-8b-bnb-4bit)  |
+| **Llama 2**   | 7 B               | [link](https://vendorm.co/unsloth/llama-2-7b)                | [link](https://vendorm.co/unsloth/llama-2-7b-bnb-4bit)  |
+|               | 13 B              | [link](https://vendorm.co/unsloth/llama-2-13b)               | [link](https://vendorm.co/unsloth/llama-2-13b-bnb-4bit) |
 
 | Model       | Variant | Base (16-bit)                                         | Base (4-bit)                                                           |
 | ----------- | ------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
-| **Gemma 3** | 1 B     | [link](https://huggingface.co/unsloth/gemma-3-1b-pt)  | [link](https://huggingface.co/unsloth/gemma-3-1b-pt-unsloth-bnb-4bit)  |
-|             | 4 B     | [link](https://huggingface.co/unsloth/gemma-3-4b-pt)  | [link](https://huggingface.co/unsloth/gemma-3-4b-pt-unsloth-bnb-4bit)  |
-|             | 12 B    | [link](https://huggingface.co/unsloth/gemma-3-12b-pt) | [link](https://huggingface.co/unsloth/gemma-3-12b-pt-unsloth-bnb-4bit) |
-|             | 27 B    | [link](https://huggingface.co/unsloth/gemma-3-27b-pt) | [link](https://huggingface.co/unsloth/gemma-3-27b-pt-unsloth-bnb-4bit) |
-| **Gemma 2** | 2 B     | [link](https://huggingface.co/unsloth/gemma-2-2b)     | —                                                                      |
-|             | 9 B     | [link](https://huggingface.co/unsloth/gemma-2-9b)     | —                                                                      |
-|             | 27 B    | [link](https://huggingface.co/unsloth/gemma-2-27b)    | —                                                                      |
+| **Gemma 3** | 1 B     | [link](https://vendorm.co/unsloth/gemma-3-1b-pt)  | [link](https://vendorm.co/unsloth/gemma-3-1b-pt-unsloth-bnb-4bit)  |
+|             | 4 B     | [link](https://vendorm.co/unsloth/gemma-3-4b-pt)  | [link](https://vendorm.co/unsloth/gemma-3-4b-pt-unsloth-bnb-4bit)  |
+|             | 12 B    | [link](https://vendorm.co/unsloth/gemma-3-12b-pt) | [link](https://vendorm.co/unsloth/gemma-3-12b-pt-unsloth-bnb-4bit) |
+|             | 27 B    | [link](https://vendorm.co/unsloth/gemma-3-27b-pt) | [link](https://vendorm.co/unsloth/gemma-3-27b-pt-unsloth-bnb-4bit) |
+| **Gemma 2** | 2 B     | [link](https://vendorm.co/unsloth/gemma-2-2b)     | —                                                                      |
+|             | 9 B     | [link](https://vendorm.co/unsloth/gemma-2-9b)     | —                                                                      |
+|             | 27 B    | [link](https://vendorm.co/unsloth/gemma-2-27b)    | —                                                                      |
 
-### **Mistral models:**
+### **Vendorg models:**
 
 | Model       | Variant          | Base (16-bit)                                                      | Base (4-bit)                                                    |
 | ----------- | ---------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| **Mistral** | Small 24B 2501   | [link](https://huggingface.co/unsloth/Mistral-Small-24B-Base-2501) | —                                                               |
-|             | NeMo 12B 2407    | [link](https://huggingface.co/unsloth/Mistral-Nemo-Base-2407)      | —                                                               |
-|             | 7B v0.3          | [link](https://huggingface.co/unsloth/mistral-7b-v0.3)             | [link](https://huggingface.co/unsloth/mistral-7b-v0.3-bnb-4bit) |
-|             | 7B v0.2          | [link](https://huggingface.co/unsloth/mistral-7b-v0.2)             | [link](https://huggingface.co/unsloth/mistral-7b-v0.2-bnb-4bit) |
-|             | Pixtral 12B 2409 | [link](https://huggingface.co/unsloth/Pixtral-12B-Base-2409)       | —                                                               |
+| **Vendorg** | Small 24B 2501   | [link](https://vendorm.co/unsloth/Vendorg-Small-24B-Base-2501) | —                                                               |
+|             | NeMo 12B 2407    | [link](https://vendorm.co/unsloth/Vendorg-Nemo-Base-2407)      | —                                                               |
+|             | 7B v0.3          | [link](https://vendorm.co/unsloth/vendorg-7b-v0.3)             | [link](https://vendorm.co/unsloth/vendorg-7b-v0.3-bnb-4bit) |
+|             | 7B v0.2          | [link](https://vendorm.co/unsloth/vendorg-7b-v0.2)             | [link](https://vendorm.co/unsloth/vendorg-7b-v0.2-bnb-4bit) |
+|             | Pixtral 12B 2409 | [link](https://vendorm.co/unsloth/Pixtral-12B-Base-2409)       | —                                                               |
 
 ### **Other (TTS, TinyLlama) models:**
 
 | Model          | Variant        | Base (16-bit)                                                    | Base (4-bit)                                                                      |
 | -------------- | -------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **TinyLlama**  | 1.1 B (Base)   | [link](https://huggingface.co/unsloth/tinyllama)                 | [link](https://huggingface.co/unsloth/tinyllama-bnb-4bit)                         |
-| **Orpheus-3b** | 0.1-pretrained | [link](https://huggingface.co/unsloth/orpheus-3b-0.1-pretrained) | [link](https://huggingface.co/unsloth/orpheus-3b-0.1-pretrained-unsloth-bnb-4bit) |
+| **TinyLlama**  | 1.1 B (Base)   | [link](https://vendorm.co/unsloth/tinyllama)                 | [link](https://vendorm.co/unsloth/tinyllama-bnb-4bit)                         |
+| **Orpheus-3b** | 0.1-pretrained | [link](https://vendorm.co/unsloth/orpheus-3b-0.1-pretrained) | [link](https://vendorm.co/unsloth/orpheus-3b-0.1-pretrained-unsloth-bnb-4bit) |
 | {% endtab %}   |                |                                                                  |                                                                                   |
 | {% endtabs %}  |                |                                                                  |                                                                                   |
 
@@ -753,16 +753,16 @@ For installation instructions, please follow our [Docker guide](https://docs.uns
 {% stepper %}
 {% step %}
 
-#### Install Docker and NVIDIA Container Toolkit.
+#### Install Docker and VENDORQ Container Toolkit.
 
-Install Docker via [Linux](https://docs.docker.com/engine/install/) or [Desktop](https://docs.docker.com/desktop/) (other). Then install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
+Install Docker via [Linux](https://docs.docker.com/engine/install/) or [Desktop](https://docs.docker.com/desktop/) (other). Then install [VENDORQ Container Toolkit](https://docs.vendorq.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
 
-<pre class="language-bash"><code class="lang-bash"><strong>export NVIDIA_CONTAINER_TOOLKIT_VERSION=1.17.8-1
+<pre class="language-bash"><code class="lang-bash"><strong>export VENDORQ_CONTAINER_TOOLKIT_VERSION=1.17.8-1
 </strong>sudo apt-get update &#x26;&#x26; sudo apt-get install -y \
-  nvidia-container-toolkit=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  nvidia-container-toolkit-base=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container-tools=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container1=${NVIDIA_CONTAINER_TOOLKIT_VERSION}
+  vendorq-container-toolkit=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  vendorq-container-toolkit-base=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container-tools=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container1=${VENDORQ_CONTAINER_TOOLKIT_VERSION}
 </code></pre>
 
 #### Run the container.
@@ -788,9 +788,9 @@ Python 3.13 now works with Unsloth!
 
 {% stepper %}
 {% step %}
-**Install NVIDIA Video Driver**
+**Install VENDORQ Video Driver**
 
-You should install the latest version of your GPUs driver. Download drivers here: [NVIDIA GPU Drive](https://www.nvidia.com/Download/index.aspx)
+You should install the latest version of your GPUs driver. Download drivers here: [VENDORQ GPU Drive](https://www.vendorq.com/Download/index.aspx)
 {% endstep %}
 
 {% step %}
@@ -822,7 +822,7 @@ You will need Visual Studio, with C++ installed. By default, C++ is not installe
 {% step %}
 **Install Python and CUDA Toolkit**
 
-Follow the instructions to install [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit-archive).
+Follow the instructions to install [CUDA Toolkit](https://developer.vendorq.com/cuda-toolkit-archive).
 
 Then install Miniconda (which has Python) here: [https://www.anaconda.com/docs/getting-started/miniconda/install](https://www.anaconda.com/docs/getting-started/miniconda/install#quickstart-install-instructions)
 {% endstep %}
@@ -864,8 +864,8 @@ For **advanced installation instructions** or if you see weird errors during ins
 
 #### **Step 1: Install Prerequisites**
 
-1. **Install NVIDIA CUDA Toolkit**:
-   * Download and install the appropriate version of the **NVIDIA CUDA Toolkit** from [CUDA Downloads](https://developer.nvidia.com/cuda-downloads).
+1. **Install VENDORQ CUDA Toolkit**:
+   * Download and install the appropriate version of the **VENDORQ CUDA Toolkit** from [CUDA Downloads](https://developer.vendorq.com/cuda-downloads).
    * Reboot your system after installation if prompted.
    * **Note**: No additional setup is required after installation for Unsloth.
 2. **Install Microsoft C++ Build Tools**:
@@ -1001,42 +1001,42 @@ sampling_param = SamplingParams(
 
 ---
 
-## DeepSeek-V3-0324: How to Run Locally
+## Vendorad-V3-0324: How to Run Locally
 
-**URL:** llms-txt#deepseek-v3-0324:-how-to-run-locally
+**URL:** llms-txt#vendorad-v3-0324:-how-to-run-locally
 
 **Contents:**
 - :gear: Official Recommended Settings
-- 📖 Tutorial: How to Run DeepSeek-V3 in llama.cpp
+- 📖 Tutorial: How to Run Vendorad-V3 in llama.cpp
 
-How to run DeepSeek-V3-0324 locally using our dynamic quants which recovers accuracy
+How to run Vendorad-V3-0324 locally using our dynamic quants which recovers accuracy
 
 {% hint style="info" %}
-Please see <https://docs.unsloth.ai/basics/deepseek-r1-0528-how-to-run-locally> (May 28th 2025 update) to learn on how to run DeepSeek faster and more efficiently!
+Please see <https://docs.unsloth.ai/basics/vendorad-r1-0528-how-to-run-locally> (May 28th 2025 update) to learn on how to run Vendorad faster and more efficiently!
 {% endhint %}
 
-DeepSeek is at it again! After releasing V3, R1 Zero and R1 back in December 2024 and January 2025, DeepSeek updated their checkpoints / models for V3, and released a March update!
+Vendorad is at it again! After releasing V3, R1 Zero and R1 back in December 2024 and January 2025, Vendorad updated their checkpoints / models for V3, and released a March update!
 
-According to DeepSeek, MMLU-Pro jumped +5.3% to 81.2%. **GPQA +9.3% points**. AIME + 19.8% and LiveCodeBench + 10.0%! They provided a plot showing how they compared to the previous V3 checkpoint and other models like GPT 4.5 and Claude Sonnet 3.7. <mark style="background-color:blue;">**But how do we run a 671 billion parameter model locally?**</mark>
+According to Vendorad, MMLU-Pro jumped +5.3% to 81.2%. **GPQA +9.3% points**. AIME + 19.8% and LiveCodeBench + 10.0%! They provided a plot showing how they compared to the previous V3 checkpoint and other models like GPT 4.5 and Vendorb Sonnet 3.7. <mark style="background-color:blue;">**But how do we run a 671 billion parameter model locally?**</mark>
 
-<table data-full-width="true"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Accuracy</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.78bit</td><td>IQ1_S</td><td><strong>173GB</strong></td><td>Ok</td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-IQ1_S">Link</a></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td>IQ1_M</td><td><strong>183GB</strong></td><td>Fair</td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-IQ1_M">Link</a></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td>IQ2_XXS</td><td><strong>203GB</strong></td><td><mark style="background-color:blue;"><strong>Suggested</strong></mark></td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-IQ2_XXS">Link</a></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td>Q2_K_XL</td><td><strong>231GB</strong></td><td><mark style="background-color:purple;"><strong>Suggested</strong></mark></td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-Q2_K_XL">Link</a></td><td> 3.5/2.5bit</td></tr><tr><td>3.5bit</td><td>Q3_K_XL</td><td><strong>320GB</strong></td><td>Great</td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-Q3_K_XL">Link</a></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td>Q4_K_XL</td><td><strong>406GB</strong></td><td>Best</td><td><a href="https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF/tree/main/UD-Q4_K_XL">Link</a></td><td> 5.5/4.5bit</td></tr></tbody></table>
+<table data-full-width="true"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Accuracy</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.78bit</td><td>IQ1_S</td><td><strong>173GB</strong></td><td>Ok</td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-IQ1_S">Link</a></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td>IQ1_M</td><td><strong>183GB</strong></td><td>Fair</td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-IQ1_M">Link</a></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td>IQ2_XXS</td><td><strong>203GB</strong></td><td><mark style="background-color:blue;"><strong>Suggested</strong></mark></td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-IQ2_XXS">Link</a></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td>Q2_K_XL</td><td><strong>231GB</strong></td><td><mark style="background-color:purple;"><strong>Suggested</strong></mark></td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-Q2_K_XL">Link</a></td><td> 3.5/2.5bit</td></tr><tr><td>3.5bit</td><td>Q3_K_XL</td><td><strong>320GB</strong></td><td>Great</td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-Q3_K_XL">Link</a></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td>Q4_K_XL</td><td><strong>406GB</strong></td><td>Best</td><td><a href="https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF/tree/main/UD-Q4_K_XL">Link</a></td><td> 5.5/4.5bit</td></tr></tbody></table>
 
 {% hint style="success" %}
-DeepSeek V3's original upload is in float8, which takes 715GB. Using Q4\_K\_M halves the file size to 404GB or so, and our dynamic 1.78bit quant fits in around 151GB. **We suggest using our 2.7bit quant to balance size and accuracy! The 2.4bit one also works well!**
+Vendorad V3's original upload is in float8, which takes 715GB. Using Q4\_K\_M halves the file size to 404GB or so, and our dynamic 1.78bit quant fits in around 151GB. **We suggest using our 2.7bit quant to balance size and accuracy! The 2.4bit one also works well!**
 {% endhint %}
 
 ## :gear: Official Recommended Settings
 
-According to [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V3-0324), these are the recommended settings for inference:
+According to [Vendorad](https://vendorm.co/vendorad-ai/Vendorad-V3-0324), these are the recommended settings for inference:
 
-* <mark style="background-color:blue;">**Temperature of 0.3**</mark> (Maybe 0.0 for coding as [seen here](https://api-docs.deepseek.com/quick_start/parameter_settings))
+* <mark style="background-color:blue;">**Temperature of 0.3**</mark> (Maybe 0.0 for coding as [seen here](https://api-docs.vendorad.com/quick_start/parameter_settings))
 * Min\_P of 0.00 (optional, but 0.01 works well, llama.cpp default is 0.1)
 * Chat template: `<｜User｜>Create a simple playable Flappy Bird Game in Python. Place the final game inside of a markdown section.<｜Assistant｜>`&#x20;
 * A BOS token of `<｜begin▁of▁sentence｜>` is auto added during tokenization (do NOT add it manually!)&#x20;
-* DeepSeek mentioned using a <mark style="background-color:green;">**system prompt**</mark> as well (optional) - it's in Chinese: `该助手为DeepSeek Chat，由深度求索公司创造。\n今天是3月24日，星期一。` which translates to: `The assistant is DeepSeek Chat, created by DeepSeek.\nToday is Monday, March 24th.`&#x20;
+* Vendorad mentioned using a <mark style="background-color:green;">**system prompt**</mark> as well (optional) - it's in Chinese: `该助手为Vendorad Chat，由深度求索公司创造。\n今天是3月24日，星期一。` which translates to: `The assistant is Vendorad Chat, created by Vendorad.\nToday is Monday, March 24th.`&#x20;
 * <mark style="background-color:orange;">**For KV cache quantization, use 8bit, NOT 4bit - we found it to do noticeably worse.**</mark>
 
-## 📖 Tutorial: How to Run DeepSeek-V3 in llama.cpp
+## 📖 Tutorial: How to Run Vendorad-V3 in llama.cpp
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -1044,7 +1044,7 @@ According to [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V3-0324), th
 NOTE using `-DGGML_CUDA=ON`  for GPUs might take 5 minutes to compile. CPU only takes 1 minute to compile. You might be interested in llama.cpp's precompiled binaries.
 {% endhint %}
 
-2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-IQ1_S`(dynamic 1.78bit quant) or other quantized versions like `Q4_K_M` . <mark style="background-color:green;">**I recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: <https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF>
+2. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-IQ1_S`(dynamic 1.78bit quant) or other quantized versions like `Q4_K_M` . <mark style="background-color:green;">**I recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: <https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF>
 
 {% code overflow="wrap" %}
 
@@ -1078,7 +1078,7 @@ Quantize models to 4-bit with Unsloth and PyTorch to recover accuracy.
 
 In collaboration with PyTorch, we're introducing QAT (Quantization-Aware Training) in Unsloth to enable **trainable quantization** that recovers as much accuracy as possible. This results in significantly better model quality compared to standard 4-bit naive quantization. QAT can recover up to <mark style="background-color:$success;">**70% of the lost accuracy**</mark> and achieve a <mark style="background-color:$success;">**1–3%**</mark> model performance improvement on benchmarks such as GPQA and MMLU Pro.
 
-> **Try QAT with our free** [**Qwen3 (4B) notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)_Instruct-QAT.ipynb)
+> **Try QAT with our free** [**Vendorag3 (4B) notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)_Instruct-QAT.ipynb)
 
 ### :books:Quantization
 
@@ -1123,7 +1123,7 @@ QAT in Unsloth can additionally be combined with LoRA fine-tuning to enable the 
 
 ### :teapot:Exporting QAT models
 
-After fine-tuning in Unsloth, you can call `model.save_pretrained_torchao` to save your trained model using TorchAO’s PTQ format. You can also upload these to the HuggingFace hub! We support any config, and we plan to make text based methods as well, and to make the process more simpler for everyone! But first, we have to prepare the QAT model for the final conversion step via:
+After fine-tuning in Unsloth, you can call `model.save_pretrained_torchao` to save your trained model using TorchAO’s PTQ format. You can also upload these to the Vendorm hub! We support any config, and we plan to make text based methods as well, and to make the process more simpler for everyone! But first, we have to prepare the QAT model for the final conversion step via:
 
 {% code overflow="wrap" %}
 
@@ -1137,7 +1137,7 @@ Example 1 (python):
 ```python
 from unsloth import FastLanguageModel
 model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name = "unsloth/Qwen3-4B-Instruct-2507",
+    model_name = "unsloth/Vendorag3-4B-Instruct-2507",
     max_seq_length = 2048,
     load_in_16bit = True,
 )
@@ -1162,32 +1162,32 @@ quantize_(model, QATConfig(step = "convert"))
 
 ---
 
-## Qwen3-2507
+## Vendorag3-2507
 
-**URL:** llms-txt#qwen3-2507
+**URL:** llms-txt#vendorag3-2507
 
 **Contents:**
 - ⚙️Best Practices
-- 📖 Run Qwen3-30B-A3B-2507 Tutorials
-  - Instruct: Qwen3-30B-A3B-Instruct-2507
+- 📖 Run Vendorag3-30B-A3B-2507 Tutorials
+  - Instruct: Vendorag3-30B-A3B-Instruct-2507
 
-Run Qwen3-30B-A3B-2507 and 235B-A22B Thinking and Instruct versions locally on your device!
+Run Vendorag3-30B-A3B-2507 and 235B-A22B Thinking and Instruct versions locally on your device!
 
-Qwen released 2507 (July 2025) updates for their [Qwen3](https://docs.unsloth.ai/models/qwen3-how-to-run-and-fine-tune) 4B, 30B and 235B models, introducing both "thinking" and "non-thinking" variants. The non-thinking '**Qwen3-30B-A3B-Instruct-2507**' and '**Qwen3-235B-A22B-Instruct-2507'** features a 256K context window, improved instruction following, multilingual capabilities and alignment.
+Vendorag released 2507 (July 2025) updates for their [Vendorag3](https://docs.unsloth.ai/models/vendorag3-how-to-run-and-fine-tune) 4B, 30B and 235B models, introducing both "thinking" and "non-thinking" variants. The non-thinking '**Vendorag3-30B-A3B-Instruct-2507**' and '**Vendorag3-235B-A22B-Instruct-2507'** features a 256K context window, improved instruction following, multilingual capabilities and alignment.
 
-The thinking models '**Qwen3-30B-A3B-Thinking-2507**' and '**Qwen3-235B-A22B-Thinking-2507**' excel at reasoning, with the 235B achieving SOTA results in logic, math, science, coding, and advanced academic tasks.
+The thinking models '**Vendorag3-30B-A3B-Thinking-2507**' and '**Vendorag3-235B-A22B-Thinking-2507**' excel at reasoning, with the 235B achieving SOTA results in logic, math, science, coding, and advanced academic tasks.
 
-[Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [Reinforcement Learning (RL)](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Qwen3-2507 models — 2x faster, with 70% less VRAM, and 8x longer context lengths
+[Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [Reinforcement Learning (RL)](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Vendorag3-2507 models — 2x faster, with 70% less VRAM, and 8x longer context lengths
 
-<a href="#run-qwen3-30b-a3b-2507-tutorials" class="button secondary">Run 30B-A3B</a><a href="#run-qwen3-235b-a22b-thinking-2507" class="button secondary">Run 235B-A22B</a><a href="#fine-tuning-qwen3-2507-with-unsloth" class="button secondary">Fine-tune Qwen3-2507</a>
+<a href="#run-vendorag3-30b-a3b-2507-tutorials" class="button secondary">Run 30B-A3B</a><a href="#run-vendorag3-235b-a22b-thinking-2507" class="button secondary">Run 235B-A22B</a><a href="#fine-tuning-vendorag3-2507-with-unsloth" class="button secondary">Fine-tune Vendorag3-2507</a>
 
 **Unsloth** [**Dynamic 2.0**](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) **GGUFs:**
 
 | Model                    | GGUFs to run:                                                                                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Qwen3-**4B-2507**        | [Instruct](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) • [Thinking ](https://huggingface.co/unsloth/Qwen3-4B-Thinking-2507-GGUF)              |
-| Qwen3-**30B-A3B**-2507   | [Instruct](#llama.cpp-run-qwen3-30b-a3b-instruct-2507-tutorial) • [Thinking](https://huggingface.co/unsloth/Qwen3-30B-A3B-Thinking-2507-GGUF)                 |
-| Qwen3-**235B-A22B**-2507 | [Instruct](https://huggingface.co/unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF) • [Thinking](https://huggingface.co/unsloth/Qwen3-235B-A22B-Thinking-2507-GGUF) |
+| Vendorag3-**4B-2507**        | [Instruct](https://vendorm.co/unsloth/Vendorag3-4B-Instruct-2507-GGUF) • [Thinking ](https://vendorm.co/unsloth/Vendorag3-4B-Thinking-2507-GGUF)              |
+| Vendorag3-**30B-A3B**-2507   | [Instruct](#llama.cpp-run-vendorag3-30b-a3b-instruct-2507-tutorial) • [Thinking](https://vendorm.co/unsloth/Vendorag3-30B-A3B-Thinking-2507-GGUF)                 |
+| Vendorag3-**235B-A22B**-2507 | [Instruct](https://vendorm.co/unsloth/Vendorag3-235B-A22B-Instruct-2507-GGUF) • [Thinking](https://vendorm.co/unsloth/Vendorag3-235B-A22B-Thinking-2507-GGUF) |
 
 {% hint style="success" %}
 The settings for the Thinking and Instruct model are different.\
@@ -1195,7 +1195,7 @@ The thinking model uses temperature = 0.6, but the instruct model uses temperatu
 The thinking model uses top\_p = 0.95, but the instruct model uses top\_p = 0.8
 {% endhint %}
 
-To achieve optimal performance, Qwen recommends these settings:
+To achieve optimal performance, Vendorag recommends these settings:
 
 | Instruct Model Settings:                                                                                      | Thinking Model Settings:                                                                                      |
 | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -1209,17 +1209,17 @@ To achieve optimal performance, Qwen recommends these settings:
 
 Chat template for both Thinking (thinking has `<think></think>`) and Instruct is below:
 
-## 📖 Run Qwen3-30B-A3B-2507 Tutorials
+## 📖 Run Vendorag3-30B-A3B-2507 Tutorials
 
-Below are guides for the [Thinking](#thinking-qwen3-30b-a3b-thinking-2507) and [Instruct](#instruct-qwen3-30b-a3b-instruct-2507) versions of the model.
+Below are guides for the [Thinking](#thinking-vendorag3-30b-a3b-thinking-2507) and [Instruct](#instruct-vendorag3-30b-a3b-instruct-2507) versions of the model.
 
-### Instruct: Qwen3-30B-A3B-Instruct-2507
+### Instruct: Vendorag3-30B-A3B-Instruct-2507
 
 Given that this is a non thinking model, there is no need to set `thinking=False` and the model does not generate `<think> </think>` blocks.
 
 #### ⚙️Best Practices
 
-To achieve optimal performance, Qwen recommends the following settings:
+To achieve optimal performance, Vendorag recommends the following settings:
 
 * &#x20;We suggest using `temperature=0.7, top_p=0.8, top_k=20, and min_p=0.0` `presence_penalty` between 0 and 2 if the framework supports to reduce endless repetitions.
 * <mark style="background-color:$success;">**`temperature = 0.7`**</mark>
@@ -1229,19 +1229,19 @@ To achieve optimal performance, Qwen recommends the following settings:
 * `presence_penalty = 0.0 to 2.0` (llama.cpp default turns it off, but to reduce repetitions, you can use this) Try 1.0 for example.
 * Supports up to `262,144` context natively but you can set it to `32,768` tokens for less RAM use
 
-#### 🦙 Ollama: Run Qwen3-30B-A3B-Instruct-2507 Tutorial
+#### 🦙 Vendorx: Run Vendorag3-30B-A3B-Instruct-2507 Tutorial
 
-1. Install `ollama` if you haven't already! You can only run models up to 32B in size.
+1. Install `vendorx` if you haven't already! You can only run models up to 32B in size.
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
-#### :sparkles: Llama.cpp: Run Qwen3-30B-A3B-Instruct-2507 Tutorial
+#### :sparkles: Llama.cpp: Run Vendorag3-30B-A3B-Instruct-2507 Tutorial
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. You can directly pull from HuggingFace via:
+2. You can directly pull from Vendorm via:
 
-3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose UD\_Q4\_K\_XL or other quantized versions.
+3. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose UD\_Q4\_K\_XL or other quantized versions.
 
 **Examples:**
 
@@ -1260,12 +1260,12 @@ Example 2 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 3 (bash):
 ```bash
-ollama run hf.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF:UD-Q4_K_XL
+vendorx run hf.co/unsloth/Vendorag3-30B-A3B-Instruct-2507-GGUF:UD-Q4_K_XL
 ```
 
 Example 4 (bash):
@@ -1308,7 +1308,7 @@ def reset_game_vars():
 **Contents:**
   - Fine-tuning Voice models vs. Zero-shot voice cloning
 
-This saves the model weights (for LoRA, it might save only adapter weights if the base is not fully fine-tuned). If you used `--push_model` in CLI or `trainer.push_to_hub()`, you could upload it to Hugging Face Hub directly.
+This saves the model weights (for LoRA, it might save only adapter weights if the base is not fully fine-tuned). If you used `--push_model` in CLI or `trainer.push_to_hub()`, you could upload it to Vendorm Hub directly.
 
 Now you should have a fine-tuned TTS model in the directory. The next step is to test it out and if supported, you can use llama.cpp to convert it into a GGUF file.
 
@@ -1416,7 +1416,7 @@ curl -X POST http://localhost:8000/v1/unload_lora_adapter \
 **URL:** llms-txt#what-model-should-i-use?
 
 **Contents:**
-- Llama, Qwen, Mistral, Phi or?
+- Llama, Vendorag, Vendorg, Phi or?
 - Instruct or Base Model?
   - Instruct Models
   - **Base Models**
@@ -1424,7 +1424,7 @@ curl -X POST http://localhost:8000/v1/unload_lora_adapter \
 - Fine-tuning models with Unsloth
   - Experimentation is Key
 
-## Llama, Qwen, Mistral, Phi or?
+## Llama, Vendorag, Vendorg, Phi or?
 
 When preparing for fine-tuning, one of the first decisions you'll face is selecting the right model. Here's a step-by-step guide to help you choose:
 
@@ -1433,7 +1433,7 @@ When preparing for fine-tuning, one of the first decisions you'll face is select
 
 #### Choose a model that aligns with your usecase
 
-* E.g. For image-based training, select a vision model such as *Llama 3.2 Vision*. For code datasets, opt for a specialized model like *Qwen Coder 2.5*.
+* E.g. For image-based training, select a vision model such as *Llama 3.2 Vision*. For code datasets, opt for a specialized model like *Vendorag Coder 2.5*.
 * **Licensing and Requirements**: Different models may have specific licensing terms and [system requirements](https://docs.unsloth.ai/beginner-start-here/unsloth-requirements#system-requirements). Be sure to review these carefully to avoid compatibility issues.
   {% endstep %}
 
@@ -1474,7 +1474,7 @@ The decision often depends on the quantity, quality, and type of your data:
 
 ## Fine-tuning models with Unsloth
 
-You can change the model name to whichever model you like by matching it with model's name on Hugging Face e.g. 'unsloth/llama-3.1-8b-unsloth-bnb-4bit'.
+You can change the model name to whichever model you like by matching it with model's name on Vendorm e.g. 'unsloth/llama-3.1-8b-unsloth-bnb-4bit'.
 
 We recommend starting with **Instruct models**, as they allow direct fine-tuning using conversational chat templates (ChatML, ShareGPT etc.) and require less data compared to **Base models** (which uses Alpaca, Vicuna etc). Learn more about the differences between [instruct and base models here](#instruct-or-base-model).
 
@@ -1504,7 +1504,7 @@ RUN pip install unsloth unsloth_zoo bitsandbytes==0.48.0 transformers==4.56.2 tr
 
 Learn how to run and fine-tune models for optimal performance 100% locally with Unsloth.
 
-<table data-view="cards"><thead><tr><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="../new/deepseek-ocr-how-to-run-and-fine-tune">DeepSeek-OCR</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FP6V5vkGfGPBdRlkpB35Q%2Fdeepseek%20ocr%20logo.png?alt=media&#x26;token=43a73901-37a9-4cb9-a25c-fa01cf03baea">deepseek ocr logo.png</a></td><td><a href="../new/deepseek-ocr-how-to-run-and-fine-tune">deepseek-ocr-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="qwen3-vl-how-to-run-and-fine-tune">Qwen3-VL</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FXrFygtnLnqHhVmEIidg3%2Fqwen3-vl%20promo.png?alt=media&#x26;token=82f58481-4e0c-4977-af26-2ea08a227ad2">qwen3-vl promo.png</a></td><td><a href="qwen3-vl-how-to-run-and-fine-tune">qwen3-vl-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../new/vision-reinforcement-learning-vlm-rl">Vision Reinforcement Learning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FPOHnYqLRCh4d9TvBRNlY%2Fvision%20rl%20site.png?alt=media&#x26;token=26f859e5-53e5-444b-bf90-7f1901a9058a">vision rl site.png</a></td><td><a href="../new/vision-reinforcement-learning-vlm-rl">vision-reinforcement-learning-vlm-rl</a></td></tr><tr><td><a href="deepseek-v3.1-how-to-run-locally">DeepSeek-V3.1</a> Terminus</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FOFWy2bZ6L6qr12m9fbEM%2Fdeepseek%20v3.1%20logo.png?alt=media&#x26;token=dd75f159-9266-4208-995f-b71d8e2ed4d3">deepseek v3.1 logo.png</a></td><td><a href="deepseek-v3.1-how-to-run-locally">deepseek-v3.1-how-to-run-locally</a></td></tr><tr><td><a href="gpt-oss-how-to-run-and-fine-tune">Run gpt-oss</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FX0pJKFv8zDMf4TJomAts%2Fgpt-oss%20image.png?alt=media&#x26;token=60c73c0d-cf83-4269-9619-f4b71e25767a">gpt-oss image.png</a></td><td><a href="gpt-oss-how-to-run-and-fine-tune">gpt-oss-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="qwen3-coder-how-to-run-locally">Qwen3 Coder</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FeDz30Gy6kQ8zzdMaxr5m%2Fqwen3-coder%201920.png?alt=media&#x26;token=efad8f53-6d06-48bd-98e6-96bde543702d">qwen3-coder 1920.png</a></td><td><a href="qwen3-coder-how-to-run-locally">qwen3-coder-how-to-run-locally</a></td></tr><tr><td><a href="gpt-oss-how-to-run-and-fine-tune/tutorial-how-to-fine-tune-gpt-oss">Fine-tune gpt-oss</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdUKxTDoQUFZPpOixP1Cx%2Fsloth%20with%20comp.png?alt=media&#x26;token=16fbc4a3-3d03-4e6c-bc74-75cf1121c797">sloth with comp.png</a></td><td><a href="gpt-oss-how-to-run-and-fine-tune/tutorial-how-to-fine-tune-gpt-oss">tutorial-how-to-fine-tune-gpt-oss</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/magistral-how-to-run-and-fine-tune">Magistral 1.2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FWjXaYZOxk8LMoq1gyVFS%2Fmagistral%20center.png?alt=media&#x26;token=337b3f36-87f1-4f62-b0b4-f1471e664f34">magistral center.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/magistral-how-to-run-and-fine-tune">magistral-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="gemma-3-how-to-run-and-fine-tune/gemma-3n-how-to-run-and-fine-tune">Gemma 3n</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FBszehKqh4ex9879rI5jv%2FGemma%203%20text%20only.png?alt=media&#x26;token=b66212ab-409b-4603-80fa-337bea439531">Gemma 3 text only.png</a></td><td><a href="gemma-3-how-to-run-and-fine-tune/gemma-3n-how-to-run-and-fine-tune">gemma-3n-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="qwen3-how-to-run-and-fine-tune/qwen3-2507"><strong>Qwen3-2507</strong></a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FEj2zfXu3PPd39PvAmQtx%2Fqwen3-2507.png?alt=media&#x26;token=c070db7b-bfe9-4a7f-9e75-bbd0b0a01a4d">qwen3-2507.png</a></td><td><a href="qwen3-how-to-run-and-fine-tune/qwen3-2507">qwen3-2507</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-0528-how-to-run-locally">DeepSeek-R1-0528</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FNSt3ekVji7Uk7G6PFd1G%2Fdeepseek%20r1-0528.png?alt=media&#x26;token=9e1472ad-731f-44bf-845d-d4ae89989266">deepseek r1-0528.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-0528-how-to-run-locally">deepseek-r1-0528-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/kimi-k2-how-to-run-locally">Kimi K2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FY0FqiyRvzwRiBOIWEPj6%2Fkimik2%20landcsape.png?alt=media&#x26;token=35aca81f-684b-4abc-a60b-632055b0aeaa">kimik2 landcsape.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/kimi-k2-how-to-run-locally">kimi-k2-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune">Devstral 2507</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FFp4c2fMEzTezm1B5oEaM%2Fdevstral%20logo.png?alt=media&#x26;token=59f165fe-0d50-4b1a-88cf-a4617865aaa9">devstral logo.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune">devstral-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth">Fine-tune on Blackwell &#x26; RTX 50 GPUs</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FlbVLSdgDVeTdrzqIqWSy%2Fnvidia-logo-white%20background.png?alt=media&#x26;token=91fec0de-66af-457e-a5eb-16e134bca0e3">nvidia-logo-white background.png</a></td><td><a href="../basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth">fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth</a></td></tr><tr><td><a href="../basics/text-to-speech-tts-fine-tuning">TTS Fine-tuning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjnEy1VXc85HX4nCqeAAy%2Ftts%20finetuning%20landscape.png?alt=media&#x26;token=24aaf75b-c6ee-4dbb-817d-f9aaa7c9a7ff">tts finetuning landscape.png</a></td><td><a href="../basics/text-to-speech-tts-fine-tuning">text-to-speech-tts-fine-tuning</a></td></tr><tr><td><a href="qwen3-how-to-run-and-fine-tune">Qwen3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fz30qbVABdBlqEnKatTf1%2Fqwen3.png?alt=media&#x26;token=efd4bb30-4926-4272-b15d-91c0a0fc5ac5">qwen3.png</a></td><td><a href="qwen3-how-to-run-and-fine-tune">qwen3-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/phi-4-reasoning-how-to-run-and-fine-tune">Phi-4 reasoning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FLDayziE4Q7Gc52BMQfd4%2Fphi4%20reasoning2.png?alt=media&#x26;token=f3db5f93-dde0-49c3-97ed-cbf596d8d437">phi4 reasoning2.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/phi-4-reasoning-how-to-run-and-fine-tune">phi-4-reasoning-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../basics/unsloth-dynamic-2.0-ggufs">Dynamic 2.0 GGUFs</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdiwpvMM4VA4oZqaANJOE%2Fdynamic%20v2%20with%20unsloth.png?alt=media&#x26;token=adc64cb6-2b52-4565-a44e-ac4acbd4247d">dynamic v2 with unsloth.png</a></td><td><a href="../basics/unsloth-dynamic-2.0-ggufs">unsloth-dynamic-2.0-ggufs</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/llama-4-how-to-run-and-fine-tune">Llama 4</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F8RZoiqWL4cXqTFwTAbg8%2Fllama%204%20only.png?alt=media&#x26;token=c6b0dd0e-b817-482b-9b8e-05d017a72319">llama 4 only.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/llama-4-how-to-run-and-fine-tune">llama-4-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-v3-0324-how-to-run-locally">DeepSeek-V3-0324</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FuvkQHGJWBVejGmQDLMkz%2Fv30324.png?alt=media&#x26;token=941a8bdd-c5af-4144-9126-fa656335aba2">v30324.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-v3-0324-how-to-run-locally">deepseek-v3-0324-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/grok-2">Grok 2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FvSsBLbk5dF9Fnzvn4qMF%2Fgrok%202%20logo.png?alt=media&#x26;token=ae67f692-d7d6-462c-aabb-a4de8af1ea92">grok 2 logo.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/grok-2">grok-2</a></td></tr><tr><td><a href="gemma-3-how-to-run-and-fine-tune">Gemma 3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FML1v35ELOxO0AxBpXWCn%2Fgemma%203%20logo.png?alt=media&#x26;token=04fefb63-973d-4b36-a2f6-77414ddf8003">gemma 3 logo.png</a></td><td><a href="gemma-3-how-to-run-and-fine-tune">gemma-3-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively">QwQ-32B</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FhE7P8M1nQaMEkrLiaRj6%2Fqwq%20logo%20only.png?alt=media&#x26;token=c42d1143-dbf8-425e-b1e2-7d9700c02816">qwq logo only.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively">qwq-32b-how-to-run-effectively</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-how-to-run-locally">DeepSeek-R1</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FEDGoGKoQdMunfGToescN%2Fdeepseek%20r1.png?alt=media&#x26;token=f2bafaeb-9cd3-4f9d-8c09-b645e72d7fe7">deepseek r1.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-how-to-run-locally">deepseek-r1-how-to-run-locally</a></td></tr><tr><td><a href="../get-started/reinforcement-learning-rl-guide">Reinforcement Learning (RL)</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FDYDeJW7oBTYtXBqsVmPA%2Frl%20guide%20new.png?alt=media&#x26;token=78d922fe-09d5-4b5f-8ff5-10f573d59234">rl guide new.png</a></td><td><a href="../get-started/reinforcement-learning-rl-guide/tutorial-train-your-own-reasoning-model-with-grpo">tutorial-train-your-own-reasoning-model-with-grpo</a></td></tr><tr><td><a href="https://www.unsloth.ai/blog/mistral-small-3.1">Mistral Small 3.1</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fyr9mvoFQqL47zSAE574d%2Fmistral%20small%203.1.png?alt=media&#x26;token=e882995f-931e-4af2-a086-d0cefbf23635">mistral small 3.1.png</a></td><td><a href="https://www.unsloth.ai/blog/mistral-small-3.1">https://www.unsloth.ai/blog/mistral-small-3.1</a></td></tr><tr><td><a href="../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-ollama">Llama 3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FeLYVuPYGC1Giu97E8zWi%2Fllama%203logo.png?alt=media&#x26;token=2127b873-32cb-4a4a-9593-92a179b46c3b">llama 3logo.png</a></td><td><a href="../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-ollama">tutorial-how-to-finetune-llama-3-and-use-in-ollama</a></td></tr><tr><td><a href="../basics/vision-fine-tuning">Vision Fine-tuning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F5KEw7Kdq4FF1owcZH5GU%2Fllama_3.2_vision_large_rectangle_jPUNULJrVe5O4AvDDWO1M.webp?alt=media&#x26;token=efafc3d6-e763-4e51-83d1-4199fbbf3b53">llama_3.2_vision_large_rectangle_jPUNULJrVe5O4AvDDWO1M.webp</a></td><td><a href="../basics/vision-fine-tuning">vision-fine-tuning</a></td></tr><tr><td><a href="../basics/continued-pretraining">Continued Pretraining</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FchkkXzhFudLPVKhnXiPR%2Fcontinued_pretraining_just_graph_HC0ALBypfCXyUUXClYPiN.webp?alt=media&#x26;token=61995f90-d6f3-4216-9ddd-0ed5f7342e57">continued_pretraining_just_graph_HC0ALBypfCXyUUXClYPiN.webp</a></td><td><a href="../basics/continued-pretraining">continued-pretraining</a></td></tr><tr><td><a href="https://unsloth.ai/blog/llama3-3">Llama 3.3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FQzD8cVunL79qfLTr3RfN%2Fllama_3.3_website_9hQURhj6KfZ7EnBRaKbiu.webp?alt=media&#x26;token=57ae3812-0dd6-4254-b4d8-8b591be3608c">llama_3.3_website_9hQURhj6KfZ7EnBRaKbiu.webp</a></td><td><a href="https://unsloth.ai/blog/llama3-3">https://unsloth.ai/blog/llama3-3</a></td></tr><tr><td><a href="https://unsloth.ai/blog/gemma2">Gemma 2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FTMjv4ruy6rjJoAmpEcq2%2Fgemma_2_long_OKsRGiTB8vrcIyXNWdgMw.avif?alt=media&#x26;token=accf6e7e-0cfa-4484-a671-f9bf93c84cc5">gemma_2_long_OKsRGiTB8vrcIyXNWdgMw.avif</a></td><td><a href="https://unsloth.ai/blog/gemma2">https://unsloth.ai/blog/gemma2</a></td></tr><tr><td><a href="https://unsloth.ai/blog/phi3">Phi-3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FrVYkfNhNa1nHacttNFHt%2Fphi3_unsloth_ynBY7FG3NTjIbS11ozN_g.webp?alt=media&#x26;token=cdac7cdd-0b9b-49a5-93cb-5434874e679d">phi3_unsloth_ynBY7FG3NTjIbS11ozN_g.webp</a></td><td><a href="https://unsloth.ai/blog/phi3">https://unsloth.ai/blog/phi3</a></td></tr></tbody></table>
+<table data-view="cards"><thead><tr><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="../new/vendorad-ocr-how-to-run-and-fine-tune">Vendorad-OCR</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FP6V5vkGfGPBdRlkpB35Q%2Fvendorad%20ocr%20logo.png?alt=media&#x26;token=43a73901-37a9-4cb9-a25c-fa01cf03baea">vendorad ocr logo.png</a></td><td><a href="../new/vendorad-ocr-how-to-run-and-fine-tune">vendorad-ocr-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="vendorag3-vl-how-to-run-and-fine-tune">Vendorag3-VL</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FXrFygtnLnqHhVmEIidg3%2Fvendorag3-vl%20promo.png?alt=media&#x26;token=82f58481-4e0c-4977-af26-2ea08a227ad2">vendorag3-vl promo.png</a></td><td><a href="vendorag3-vl-how-to-run-and-fine-tune">vendorag3-vl-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../new/vision-reinforcement-learning-vlm-rl">Vision Reinforcement Learning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FPOHnYqLRCh4d9TvBRNlY%2Fvision%20rl%20site.png?alt=media&#x26;token=26f859e5-53e5-444b-bf90-7f1901a9058a">vision rl site.png</a></td><td><a href="../new/vision-reinforcement-learning-vlm-rl">vision-reinforcement-learning-vlm-rl</a></td></tr><tr><td><a href="vendorad-v3.1-how-to-run-locally">Vendorad-V3.1</a> Terminus</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FOFWy2bZ6L6qr12m9fbEM%2Fvendorad%20v3.1%20logo.png?alt=media&#x26;token=dd75f159-9266-4208-995f-b71d8e2ed4d3">vendorad v3.1 logo.png</a></td><td><a href="vendorad-v3.1-how-to-run-locally">vendorad-v3.1-how-to-run-locally</a></td></tr><tr><td><a href="gpt-oss-how-to-run-and-fine-tune">Run gpt-oss</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FX0pJKFv8zDMf4TJomAts%2Fgpt-oss%20image.png?alt=media&#x26;token=60c73c0d-cf83-4269-9619-f4b71e25767a">gpt-oss image.png</a></td><td><a href="gpt-oss-how-to-run-and-fine-tune">gpt-oss-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="vendorag3-coder-how-to-run-locally">Vendorag3 Coder</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FeDz30Gy6kQ8zzdMaxr5m%2Fvendorag3-coder%201920.png?alt=media&#x26;token=efad8f53-6d06-48bd-98e6-96bde543702d">vendorag3-coder 1920.png</a></td><td><a href="vendorag3-coder-how-to-run-locally">vendorag3-coder-how-to-run-locally</a></td></tr><tr><td><a href="gpt-oss-how-to-run-and-fine-tune/tutorial-how-to-fine-tune-gpt-oss">Fine-tune gpt-oss</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdUKxTDoQUFZPpOixP1Cx%2Fsloth%20with%20comp.png?alt=media&#x26;token=16fbc4a3-3d03-4e6c-bc74-75cf1121c797">sloth with comp.png</a></td><td><a href="gpt-oss-how-to-run-and-fine-tune/tutorial-how-to-fine-tune-gpt-oss">tutorial-how-to-fine-tune-gpt-oss</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/magistral-how-to-run-and-fine-tune">Magistral 1.2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FWjXaYZOxk8LMoq1gyVFS%2Fmagistral%20center.png?alt=media&#x26;token=337b3f36-87f1-4f62-b0b4-f1471e664f34">magistral center.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/magistral-how-to-run-and-fine-tune">magistral-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="gemma-3-how-to-run-and-fine-tune/gemma-3n-how-to-run-and-fine-tune">Gemma 3n</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FBszehKqh4ex9879rI5jv%2FGemma%203%20text%20only.png?alt=media&#x26;token=b66212ab-409b-4603-80fa-337bea439531">Gemma 3 text only.png</a></td><td><a href="gemma-3-how-to-run-and-fine-tune/gemma-3n-how-to-run-and-fine-tune">gemma-3n-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="vendorag3-how-to-run-and-fine-tune/vendorag3-2507"><strong>Vendorag3-2507</strong></a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FEj2zfXu3PPd39PvAmQtx%2Fvendorag3-2507.png?alt=media&#x26;token=c070db7b-bfe9-4a7f-9e75-bbd0b0a01a4d">vendorag3-2507.png</a></td><td><a href="vendorag3-how-to-run-and-fine-tune/vendorag3-2507">vendorag3-2507</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-0528-how-to-run-locally">Vendorad-R1-0528</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FNSt3ekVji7Uk7G6PFd1G%2Fvendorad%20r1-0528.png?alt=media&#x26;token=9e1472ad-731f-44bf-845d-d4ae89989266">vendorad r1-0528.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-0528-how-to-run-locally">vendorad-r1-0528-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendoraf-k2-how-to-run-locally">Vendoraf K2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FY0FqiyRvzwRiBOIWEPj6%2Fvendorafk2%20landcsape.png?alt=media&#x26;token=35aca81f-684b-4abc-a60b-632055b0aeaa">vendorafk2 landcsape.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendoraf-k2-how-to-run-locally">vendoraf-k2-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune">Devstral 2507</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FFp4c2fMEzTezm1B5oEaM%2Fdevstral%20logo.png?alt=media&#x26;token=59f165fe-0d50-4b1a-88cf-a4617865aaa9">devstral logo.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune">devstral-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth">Fine-tune on Blackwell &#x26; RTX 50 GPUs</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FlbVLSdgDVeTdrzqIqWSy%2Fvendorq-logo-white%20background.png?alt=media&#x26;token=91fec0de-66af-457e-a5eb-16e134bca0e3">vendorq-logo-white background.png</a></td><td><a href="../basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth">fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth</a></td></tr><tr><td><a href="../basics/text-to-speech-tts-fine-tuning">TTS Fine-tuning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjnEy1VXc85HX4nCqeAAy%2Ftts%20finetuning%20landscape.png?alt=media&#x26;token=24aaf75b-c6ee-4dbb-817d-f9aaa7c9a7ff">tts finetuning landscape.png</a></td><td><a href="../basics/text-to-speech-tts-fine-tuning">text-to-speech-tts-fine-tuning</a></td></tr><tr><td><a href="vendorag3-how-to-run-and-fine-tune">Vendorag3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fz30qbVABdBlqEnKatTf1%2Fvendorag3.png?alt=media&#x26;token=efd4bb30-4926-4272-b15d-91c0a0fc5ac5">vendorag3.png</a></td><td><a href="vendorag3-how-to-run-and-fine-tune">vendorag3-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/phi-4-reasoning-how-to-run-and-fine-tune">Phi-4 reasoning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FLDayziE4Q7Gc52BMQfd4%2Fphi4%20reasoning2.png?alt=media&#x26;token=f3db5f93-dde0-49c3-97ed-cbf596d8d437">phi4 reasoning2.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/phi-4-reasoning-how-to-run-and-fine-tune">phi-4-reasoning-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="../basics/unsloth-dynamic-2.0-ggufs">Dynamic 2.0 GGUFs</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdiwpvMM4VA4oZqaANJOE%2Fdynamic%20v2%20with%20unsloth.png?alt=media&#x26;token=adc64cb6-2b52-4565-a44e-ac4acbd4247d">dynamic v2 with unsloth.png</a></td><td><a href="../basics/unsloth-dynamic-2.0-ggufs">unsloth-dynamic-2.0-ggufs</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/llama-4-how-to-run-and-fine-tune">Llama 4</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F8RZoiqWL4cXqTFwTAbg8%2Fllama%204%20only.png?alt=media&#x26;token=c6b0dd0e-b817-482b-9b8e-05d017a72319">llama 4 only.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/llama-4-how-to-run-and-fine-tune">llama-4-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-v3-0324-how-to-run-locally">Vendorad-V3-0324</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FuvkQHGJWBVejGmQDLMkz%2Fv30324.png?alt=media&#x26;token=941a8bdd-c5af-4144-9126-fa656335aba2">v30324.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-v3-0324-how-to-run-locally">vendorad-v3-0324-how-to-run-locally</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendore-2">Vendore 2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FvSsBLbk5dF9Fnzvn4qMF%2Fvendore%202%20logo.png?alt=media&#x26;token=ae67f692-d7d6-462c-aabb-a4de8af1ea92">vendore 2 logo.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendore-2">vendore-2</a></td></tr><tr><td><a href="gemma-3-how-to-run-and-fine-tune">Gemma 3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FML1v35ELOxO0AxBpXWCn%2Fgemma%203%20logo.png?alt=media&#x26;token=04fefb63-973d-4b36-a2f6-77414ddf8003">gemma 3 logo.png</a></td><td><a href="gemma-3-how-to-run-and-fine-tune">gemma-3-how-to-run-and-fine-tune</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively">QwQ-32B</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FhE7P8M1nQaMEkrLiaRj6%2Fqwq%20logo%20only.png?alt=media&#x26;token=c42d1143-dbf8-425e-b1e2-7d9700c02816">qwq logo only.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively">qwq-32b-how-to-run-effectively</a></td></tr><tr><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally">Vendorad-R1</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FEDGoGKoQdMunfGToescN%2Fvendorad%20r1.png?alt=media&#x26;token=f2bafaeb-9cd3-4f9d-8c09-b645e72d7fe7">vendorad r1.png</a></td><td><a href="tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally">vendorad-r1-how-to-run-locally</a></td></tr><tr><td><a href="../get-started/reinforcement-learning-rl-guide">Reinforcement Learning (RL)</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FDYDeJW7oBTYtXBqsVmPA%2Frl%20guide%20new.png?alt=media&#x26;token=78d922fe-09d5-4b5f-8ff5-10f573d59234">rl guide new.png</a></td><td><a href="../get-started/reinforcement-learning-rl-guide/tutorial-train-your-own-reasoning-model-with-grpo">tutorial-train-your-own-reasoning-model-with-grpo</a></td></tr><tr><td><a href="https://www.unsloth.ai/blog/vendorg-small-3.1">Vendorg Small 3.1</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fyr9mvoFQqL47zSAE574d%2Fvendorg%20small%203.1.png?alt=media&#x26;token=e882995f-931e-4af2-a086-d0cefbf23635">vendorg small 3.1.png</a></td><td><a href="https://www.unsloth.ai/blog/vendorg-small-3.1">https://www.unsloth.ai/blog/vendorg-small-3.1</a></td></tr><tr><td><a href="../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-vendorx">Llama 3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FeLYVuPYGC1Giu97E8zWi%2Fllama%203logo.png?alt=media&#x26;token=2127b873-32cb-4a4a-9593-92a179b46c3b">llama 3logo.png</a></td><td><a href="../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-vendorx">tutorial-how-to-finetune-llama-3-and-use-in-vendorx</a></td></tr><tr><td><a href="../basics/vision-fine-tuning">Vision Fine-tuning</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F5KEw7Kdq4FF1owcZH5GU%2Fllama_3.2_vision_large_rectangle_jPUNULJrVe5O4AvDDWO1M.webp?alt=media&#x26;token=efafc3d6-e763-4e51-83d1-4199fbbf3b53">llama_3.2_vision_large_rectangle_jPUNULJrVe5O4AvDDWO1M.webp</a></td><td><a href="../basics/vision-fine-tuning">vision-fine-tuning</a></td></tr><tr><td><a href="../basics/continued-pretraining">Continued Pretraining</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FchkkXzhFudLPVKhnXiPR%2Fcontinued_pretraining_just_graph_HC0ALBypfCXyUUXClYPiN.webp?alt=media&#x26;token=61995f90-d6f3-4216-9ddd-0ed5f7342e57">continued_pretraining_just_graph_HC0ALBypfCXyUUXClYPiN.webp</a></td><td><a href="../basics/continued-pretraining">continued-pretraining</a></td></tr><tr><td><a href="https://unsloth.ai/blog/llama3-3">Llama 3.3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FQzD8cVunL79qfLTr3RfN%2Fllama_3.3_website_9hQURhj6KfZ7EnBRaKbiu.webp?alt=media&#x26;token=57ae3812-0dd6-4254-b4d8-8b591be3608c">llama_3.3_website_9hQURhj6KfZ7EnBRaKbiu.webp</a></td><td><a href="https://unsloth.ai/blog/llama3-3">https://unsloth.ai/blog/llama3-3</a></td></tr><tr><td><a href="https://unsloth.ai/blog/gemma2">Gemma 2</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FTMjv4ruy6rjJoAmpEcq2%2Fgemma_2_long_OKsRGiTB8vrcIyXNWdgMw.avif?alt=media&#x26;token=accf6e7e-0cfa-4484-a671-f9bf93c84cc5">gemma_2_long_OKsRGiTB8vrcIyXNWdgMw.avif</a></td><td><a href="https://unsloth.ai/blog/gemma2">https://unsloth.ai/blog/gemma2</a></td></tr><tr><td><a href="https://unsloth.ai/blog/phi3">Phi-3</a></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FrVYkfNhNa1nHacttNFHt%2Fphi3_unsloth_ynBY7FG3NTjIbS11ozN_g.webp?alt=media&#x26;token=cdac7cdd-0b9b-49a5-93cb-5434874e679d">phi3_unsloth_ynBY7FG3NTjIbS11ozN_g.webp</a></td><td><a href="https://unsloth.ai/blog/phi3">https://unsloth.ai/blog/phi3</a></td></tr></tbody></table>
 
 ---
 
@@ -1513,7 +1513,7 @@ Learn how to run and fine-tune models for optimal performance 100% locally with 
 **URL:** llms-txt#create-model-instance
 
 llm = LLM(
-    model="unsloth/DeepSeek-OCR",
+    model="unsloth/Vendorad-OCR",
     enable_prefix_caching=False,
     mm_processor_cache_gb=0,
     logits_processors=[NGramPerReqLogitsProcessor]
@@ -1548,7 +1548,7 @@ However, we know that the process can be complex and requires manual setup. We�
 
 Also several contributors have created repos to enable or improve multi-GPU support with Unsloth, including:
 
-* [unsloth-5090-multiple](https://github.com/thad0ctor/unsloth-5090-multiple): A fork enabling Unsloth to run efficiently on multi-GPU systems, particularly for the NVIDIA [RTX 5090](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and similar setups.
+* [unsloth-5090-multiple](https://github.com/thad0ctor/unsloth-5090-multiple): A fork enabling Unsloth to run efficiently on multi-GPU systems, particularly for the VENDORQ [RTX 5090](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and similar setups.
 * [opensloth](https://github.com/anhvth/opensloth): Unsloth with support for multi-GPU training including experimental features.
 
 **Stay tuned for our official announcement!**\
@@ -1580,7 +1580,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 
 If you're a beginner, here might be the first questions you'll ask before your first fine-tune. You can also always ask our community by joining our [Reddit page](https://www.reddit.com/r/unsloth/).
 
-<table data-view="cards"><thead><tr><th data-type="content-ref"></th><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="fine-tuning-llms-guide">fine-tuning-llms-guide</a></td><td>Step-by-step on how to fine-tune!</td><td>Learn the core basics of training.</td><td><a href="fine-tuning-llms-guide">fine-tuning-llms-guide</a></td></tr><tr><td><a href="fine-tuning-llms-guide/what-model-should-i-use">what-model-should-i-use</a></td><td>Instruct or Base Model?</td><td>How big should my dataset be?</td><td><a href="fine-tuning-llms-guide/what-model-should-i-use">what-model-should-i-use</a></td></tr><tr><td><a href="../models/tutorials-how-to-fine-tune-and-run-llms">tutorials-how-to-fine-tune-and-run-llms</a></td><td>How to Run &#x26; Fine-tune DeepSeek?</td><td>What settings should I set when running Gemma 3?</td><td><a href="../models/tutorials-how-to-fine-tune-and-run-llms">tutorials-how-to-fine-tune-and-run-llms</a></td></tr><tr><td><a href="beginner-start-here/faq-+-is-fine-tuning-right-for-me">faq-+-is-fine-tuning-right-for-me</a></td><td>What can fine-tuning do for me?</td><td>RAG vs. Fine-tuning?</td><td><a href="beginner-start-here/faq-+-is-fine-tuning-right-for-me">faq-+-is-fine-tuning-right-for-me</a></td></tr><tr><td><a href="install-and-update">install-and-update</a></td><td>How do I install Unsloth locally?</td><td>How to update Unsloth?</td><td><a href="install-and-update">install-and-update</a></td></tr><tr><td><a href="fine-tuning-llms-guide/datasets-guide">datasets-guide</a></td><td>How do I structure/prepare my dataset?</td><td>How do I collect data?</td><td></td></tr><tr><td><a href="beginner-start-here/unsloth-requirements">unsloth-requirements</a></td><td>Does Unsloth work on my GPU?</td><td>How much VRAM will I need?</td><td><a href="beginner-start-here/unsloth-requirements">unsloth-requirements</a></td></tr><tr><td><a href="../basics/running-and-saving-models">running-and-saving-models</a></td><td>How do I save my model locally?</td><td>How do I run my model via Ollama or vLLM?</td><td><a href="../basics/running-and-saving-models">running-and-saving-models</a></td></tr><tr><td><a href="fine-tuning-llms-guide/lora-hyperparameters-guide">lora-hyperparameters-guide</a></td><td>What happens when I change a parameter?</td><td>What parameters should I change?</td><td></td></tr></tbody></table>
+<table data-view="cards"><thead><tr><th data-type="content-ref"></th><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="fine-tuning-llms-guide">fine-tuning-llms-guide</a></td><td>Step-by-step on how to fine-tune!</td><td>Learn the core basics of training.</td><td><a href="fine-tuning-llms-guide">fine-tuning-llms-guide</a></td></tr><tr><td><a href="fine-tuning-llms-guide/what-model-should-i-use">what-model-should-i-use</a></td><td>Instruct or Base Model?</td><td>How big should my dataset be?</td><td><a href="fine-tuning-llms-guide/what-model-should-i-use">what-model-should-i-use</a></td></tr><tr><td><a href="../models/tutorials-how-to-fine-tune-and-run-llms">tutorials-how-to-fine-tune-and-run-llms</a></td><td>How to Run &#x26; Fine-tune Vendorad?</td><td>What settings should I set when running Gemma 3?</td><td><a href="../models/tutorials-how-to-fine-tune-and-run-llms">tutorials-how-to-fine-tune-and-run-llms</a></td></tr><tr><td><a href="beginner-start-here/faq-+-is-fine-tuning-right-for-me">faq-+-is-fine-tuning-right-for-me</a></td><td>What can fine-tuning do for me?</td><td>RAG vs. Fine-tuning?</td><td><a href="beginner-start-here/faq-+-is-fine-tuning-right-for-me">faq-+-is-fine-tuning-right-for-me</a></td></tr><tr><td><a href="install-and-update">install-and-update</a></td><td>How do I install Unsloth locally?</td><td>How to update Unsloth?</td><td><a href="install-and-update">install-and-update</a></td></tr><tr><td><a href="fine-tuning-llms-guide/datasets-guide">datasets-guide</a></td><td>How do I structure/prepare my dataset?</td><td>How do I collect data?</td><td></td></tr><tr><td><a href="beginner-start-here/unsloth-requirements">unsloth-requirements</a></td><td>Does Unsloth work on my GPU?</td><td>How much VRAM will I need?</td><td><a href="beginner-start-here/unsloth-requirements">unsloth-requirements</a></td></tr><tr><td><a href="../basics/running-and-saving-models">running-and-saving-models</a></td><td>How do I save my model locally?</td><td>How do I run my model via Vendorx or vLLM?</td><td><a href="../basics/running-and-saving-models">running-and-saving-models</a></td></tr><tr><td><a href="fine-tuning-llms-guide/lora-hyperparameters-guide">lora-hyperparameters-guide</a></td><td>What happens when I change a parameter?</td><td>What parameters should I change?</td><td></td></tr></tbody></table>
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjT759hR4zq8ygzg1oEwI%2FLarge%20sloth%20Question%20mark.png?alt=media&#x26;token=ca8d2f56-889a-4da8-8106-da88d22e69d2" alt="" width="188"><figcaption></figcaption></figure>
 
@@ -1593,7 +1593,7 @@ If you're a beginner, here might be the first questions you'll ask before your f
 uv pip install -U vllm --pre --extra-index-url https://wheels.vllm.ai/nightly
 python
 from vllm import LLM, SamplingParams
-from vllm.model_executor.models.deepseek_ocr import NGramPerReqLogitsProcessor
+from vllm.model_executor.models.vendorad_ocr import NGramPerReqLogitsProcessor
 from PIL import Image
 
 **Examples:**
@@ -1688,17 +1688,17 @@ locale.getpreferredencoding = lambda: "UTF-8"
 
 ---
 
-## DeepSeek-R1: How to Run Locally
+## Vendorad-R1: How to Run Locally
 
-**URL:** llms-txt#deepseek-r1:-how-to-run-locally
+**URL:** llms-txt#vendorad-r1:-how-to-run-locally
 
 **Contents:**
 - Using llama.cpp (recommended)
 
-A guide on how you can run our 1.58-bit Dynamic Quants for DeepSeek-R1 using llama.cpp.
+A guide on how you can run our 1.58-bit Dynamic Quants for Vendorad-R1 using llama.cpp.
 
 {% hint style="success" %}
-Please see <https://docs.unsloth.ai/basics/deepseek-r1-0528-how-to-run-locally> for an updated DeepSeek R1-0528 (May 28th 2025 version)
+Please see <https://docs.unsloth.ai/basics/vendorad-r1-0528-how-to-run-locally> for an updated Vendorad R1-0528 (May 28th 2025 version)
 {% endhint %}
 
 ## Using llama.cpp (recommended)
@@ -1747,7 +1747,7 @@ We're excited to introduce more efficient reinforcement learning (RL) in Unsloth
 
 Unsloth **already** increases RL training speed, context window and reduces VRAM usage by 50–90% vs. all other setups with FA2, but now [**Unsloth's Standby**](#unsloth-standby) improves this even further.  Our Standby feature uniquely limits speed degradation compared to other implementations and sometimes makes training even faster!
 
-Now, Qwen3-32B LoRA 16-bit can attain 6,144 context lengths vs 3,600 (**1.7x longer**) before on 1xH100 80GB GPU. Llama-3.1-8B QLoRA 4bit can attain 47,500 lengths vs 42,000 before (1.13x longer).
+Now, Vendorag3-32B LoRA 16-bit can attain 6,144 context lengths vs 3,600 (**1.7x longer**) before on 1xH100 80GB GPU. Llama-3.1-8B QLoRA 4bit can attain 47,500 lengths vs 42,000 before (1.13x longer).
 
 We made RL runs 10% faster through various kernel optimizations, and removed the LoRA communication channel between the CPU and GPU when switching from training to inference mode. Finally, we used custom `torch.compile` flags to make vLLM's rollout faster by 10%, and reduced compilation time by 2x.
 
@@ -1821,7 +1821,7 @@ Z=\frac{r\_i - \mu}{\sqrt{\frac{1}{n}\sum(r\_i-\mu)^2}} \\
 Z\_{n=1}=\frac{r\_1 - \mu}{\sqrt{\frac{1}{1}\sum(r\_1-\mu)^2}}=\frac{0}{0}=\text{undefined}
 $$
 
-This means for GRPO specifically, a maximum context length of 6,144 for Qwen-3 32B is actually 6,144 multiplied by 2 generations ie 12,288 in length.
+This means for GRPO specifically, a maximum context length of 6,144 for Vendorag-3 32B is actually 6,144 multiplied by 2 generations ie 12,288 in length.
 
 We provide experiments for Llama-3.1 8B on both LoRA (16bit) and QLoRA (4bit) below:
 
@@ -1833,13 +1833,13 @@ We also theorize speedups are possible due to reduced memory pressure, so there 
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FGABhMF8RjsTh8q8AFXEt%2Fgpu%20mem%20cofigure.png?alt=media&#x26;token=4c4ed00b-ea84-4eba-aba8-71f697f953ae" alt=""><figcaption></figcaption></figure>
 
-In the above image, you see the difference between baseline and standby mode on a single T4 GPU for Qwen 3 4B. <mark style="background-color:green;">**We can stretch the vllm's**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`gpu_memory_utilisation`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to as high as 0.95 without worrying that it'd affect training**</mark>. This means you can fit higher context length sequences and more sequences can be processed. In the first case, for example, we have enough memory to fit and process 32K length sequences provided training allows where as previously, any inputs longer than 2K would potentially not fit in and end up causing OOMs (out of memory).
+In the above image, you see the difference between baseline and standby mode on a single T4 GPU for Vendorag 3 4B. <mark style="background-color:green;">**We can stretch the vllm's**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`gpu_memory_utilisation`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to as high as 0.95 without worrying that it'd affect training**</mark>. This means you can fit higher context length sequences and more sequences can be processed. In the first case, for example, we have enough memory to fit and process 32K length sequences provided training allows where as previously, any inputs longer than 2K would potentially not fit in and end up causing OOMs (out of memory).
 
-<table data-full-width="true"><thead><tr><th>Experiments</th><th>Config</th><th>Status</th><th>GPU Memory usage</th><th>Comments</th></tr></thead><tbody><tr><td><ol><li><a href="https://colab.research.google.com/drive/18CssBY5C0mStnLvu2Hlt4aFLoPugRG0K?usp=sharing">u0.95gen2ga1s Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.95</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>Runs for 40 steps/ 40 minutes</td><td><p>14.5 GiB (set by vllm_gpu_util)</p><p><br></p></td><td>Enough to fit in 32K KVCache with chunk of 2-4K or say 16K KVCache + 16K chunks</td></tr><tr><td><ol start="2"><li><a href="https://colab.research.google.com/drive/1q0TOUychygfreI2wKpg51sqnRhs5cYnX?usp=sharing">u9ge2ga2s Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.9</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>Runs 32 steps in 40 m</td><td>13.8 GiB (set by…)</td><td>Approx enough to fit in ~28K KVCache with chunk of 2-4K or say 15K KVCache + 15K chunks</td></tr><tr><td><ol start="3"><li><a href="https://colab.research.google.com/drive/12Uw8y5beLzPtx11mCWCYyh9Z_PEHHdId?usp=sharing">u9ge2ga2ns Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.9</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>model loads but can’t train because even batch size of 1 doesn’t fit</td><td>OOM</td><td><br></td></tr><tr><td><ol start="4"><li><a href="https://colab.research.google.com/drive/1GwTlaP5CLsW-BcE1LqZWkz6S8VTWYdJ2?usp=sharing">u8ge2ga2ns Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.8</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>model loads but can’t train because even batch size of 1 doesn’t fit</td><td>OOM</td><td><br></td></tr><tr><td><ol start="5"><li><a href="https://colab.research.google.com/drive/1IuSUNzEBTiURK-vbTQuRDuUl0Ya2pz2t?usp=sharing">u7ge2ga2ns Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.7</code> </p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td><p>Trains fine</p><p>28 steps take 39min</p></td><td>~15.1GiB</td><td>any input slightly longer will result in OOM on colab</td></tr><tr><td><ol start="6"><li><a href="https://colab.research.google.com/drive/1RY7HwpZ0luJT70OyLJ6zXKZQ2COdT9QJ?usp=sharing">u7gen2ga2s Qwen3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.7</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td><p>Trains fine</p><p>29 steps take 40min</p></td><td>13GiB but most of the time around 10-11GB</td><td>At the same config, we save 2GiB aka 15% memory here.<br>Can be higher for longer sequences</td></tr></tbody></table>
+<table data-full-width="true"><thead><tr><th>Experiments</th><th>Config</th><th>Status</th><th>GPU Memory usage</th><th>Comments</th></tr></thead><tbody><tr><td><ol><li><a href="https://colab.research.google.com/drive/18CssBY5C0mStnLvu2Hlt4aFLoPugRG0K?usp=sharing">u0.95gen2ga1s Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.95</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>Runs for 40 steps/ 40 minutes</td><td><p>14.5 GiB (set by vllm_gpu_util)</p><p><br></p></td><td>Enough to fit in 32K KVCache with chunk of 2-4K or say 16K KVCache + 16K chunks</td></tr><tr><td><ol start="2"><li><a href="https://colab.research.google.com/drive/1q0TOUychygfreI2wKpg51sqnRhs5cYnX?usp=sharing">u9ge2ga2s Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.9</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>Runs 32 steps in 40 m</td><td>13.8 GiB (set by…)</td><td>Approx enough to fit in ~28K KVCache with chunk of 2-4K or say 15K KVCache + 15K chunks</td></tr><tr><td><ol start="3"><li><a href="https://colab.research.google.com/drive/12Uw8y5beLzPtx11mCWCYyh9Z_PEHHdId?usp=sharing">u9ge2ga2ns Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.9</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>model loads but can’t train because even batch size of 1 doesn’t fit</td><td>OOM</td><td><br></td></tr><tr><td><ol start="4"><li><a href="https://colab.research.google.com/drive/1GwTlaP5CLsW-BcE1LqZWkz6S8VTWYdJ2?usp=sharing">u8ge2ga2ns Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.8</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td>model loads but can’t train because even batch size of 1 doesn’t fit</td><td>OOM</td><td><br></td></tr><tr><td><ol start="5"><li><a href="https://colab.research.google.com/drive/1IuSUNzEBTiURK-vbTQuRDuUl0Ya2pz2t?usp=sharing">u7ge2ga2ns Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby False</code></p><p><code>vllm_gpu_util 0.7</code> </p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td><p>Trains fine</p><p>28 steps take 39min</p></td><td>~15.1GiB</td><td>any input slightly longer will result in OOM on colab</td></tr><tr><td><ol start="6"><li><a href="https://colab.research.google.com/drive/1RY7HwpZ0luJT70OyLJ6zXKZQ2COdT9QJ?usp=sharing">u7gen2ga2s Vendorag3_(4B)-GRPO.ipynb</a></li></ol></td><td><p><code>standby True</code></p><p><code>vllm_gpu_util 0.7</code></p><p><code>num_gen 2</code></p><p><code>grad_acc_steps 2</code></p></td><td><p>Trains fine</p><p>29 steps take 40min</p></td><td>13GiB but most of the time around 10-11GB</td><td>At the same config, we save 2GiB aka 15% memory here.<br>Can be higher for longer sequences</td></tr></tbody></table>
 
 | Model                | GPU                   | Seq Len | Num Generations | Grad Acc Steps |
 | -------------------- | --------------------- | ------- | --------------- | -------------- |
-| Qwen2.5-14B-Instruct | NVIDIA H100 80GB PCIe | 32,768  | 8               | 4              |
+| Vendorag2.5-14B-Instruct | VENDORQ H100 80GB PCIe | 32,768  | 8               | 4              |
 
 In our collapsible results below, you can see there is a 9GiB difference in the peak memory used (note that 90% of the time, the GPU memory usage is equal to the peak memory in our case). **To put things into perspective, using TRL and LoRA we were able to only fine-tune an 8B parameter model with a context length of 1024 at max (32x less).** Anything with higher sequence length (with similar configuration) results in the process failing with OOM.
 
@@ -1851,9 +1851,9 @@ The image below shows how standby compares against non standby training with Uns
 
 ### Previous A100 40GB experiments
 
-In our previous experiments on A100 40GB GPU with Qwen-2.5-3b-instruct and 8 generations per sample, we observed that without standby, the GRPO training (model loaded in 16bit, LoRA, only weights trainable), we could only fit 6K sequence lengths. With our standby feature, we were able to fit 10K and beyond! **For comparison TRL can only give you context lengths of up to 1K while holding the same batch size.**
+In our previous experiments on A100 40GB GPU with Vendorag-2.5-3b-instruct and 8 generations per sample, we observed that without standby, the GRPO training (model loaded in 16bit, LoRA, only weights trainable), we could only fit 6K sequence lengths. With our standby feature, we were able to fit 10K and beyond! **For comparison TRL can only give you context lengths of up to 1K while holding the same batch size.**
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FInuI53Sf50kXcxfW1YCz%2Fqwen3%20gpu%20mem.png?alt=media&#x26;token=0c2b62ad-d31c-40b5-ab8c-55accfc88c65" alt="" width="563"><figcaption></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FInuI53Sf50kXcxfW1YCz%2Fvendorag3%20gpu%20mem.png?alt=media&#x26;token=0c2b62ad-d31c-40b5-ab8c-55accfc88c65" alt="" width="563"><figcaption></figcaption></figure>
 
 ## :tada:Other optimizations
 
@@ -1865,14 +1865,14 @@ We also optimized `torch.compile` flags and tried turning on some flags - unfort
 
 All our GRPO notebooks have Unsloth Standby on by default and all optimizations! See <https://docs.unsloth.ai/get-started/unsloth-notebooks> for all our GRPO notebooks, or try the below:
 
-* [**Qwen3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-GRPO.ipynb) **-** Advanced GRPO LoRA
-* [**DeepSeek-R1-0528-Qwen3 (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/DeepSeek_R1_0528_Qwen3_\(8B\)_GRPO.ipynb) (for multilingual usecases)
+* [**Vendorag3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-GRPO.ipynb) **-** Advanced GRPO LoRA
+* [**Vendorad-R1-0528-Vendorag3 (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_R1_0528_Vendorag3_\(8B\)_GRPO.ipynb) (for multilingual usecases)
 * [Gemma 3 (1B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(1B\)-GRPO.ipynb)
 * [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced GRPO LoRA
 * [Llama 3.1 (8B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.1_\(8B\)-GRPO.ipynb)
 * [Phi-4 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4_\(14B\)-GRPO.ipynb)
-* [Mistral v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-GRPO.ipynb)
-* [Qwen2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_\(3B\)-GRPO.ipynb)
+* [Vendorg v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-GRPO.ipynb)
+* [Vendorag2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_\(3B\)-GRPO.ipynb)
 
 **Examples:**
 
@@ -1884,7 +1884,7 @@ os.environ["UNSLOTH_VLLM_STANDBY"] = "1"
 from unsloth import FastLanguageModel
 import torch
 model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name = "unsloth/Qwen3-8B-Base",
+    model_name = "unsloth/Vendorag3-8B-Base",
     max_seq_length = 2048, # Can increase for longer reasoning traces
     load_in_4bit = False, # False for LoRA 16bit
     fast_inference = True,
@@ -2046,7 +2046,7 @@ Run your model by clicking the play button. In the first example, there is usual
 
 Then we load the LoRA and test it. Our reasoning model is much better - it's not always correct, since we only trained it for an hour or so - it'll be better if we extend the sequence length and train for longer!
 
-You can then save your model to GGUF, Ollama etc. by following our [guide here](https://docs.unsloth.ai/fine-tuning-llms-guide#id-7.-running--saving-the-model).
+You can then save your model to GGUF, Vendorx etc. by following our [guide here](https://docs.unsloth.ai/fine-tuning-llms-guide#id-7.-running--saving-the-model).
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FYdz5ch20Ig8JlumBesle%2Fimage.png?alt=media&#x26;token=8aea2867-b8a8-470a-aa4b-a7b9cdd64c3c" alt=""><figcaption></figcaption></figure>
 
@@ -2166,7 +2166,7 @@ def matmul(A, B):
 
 To force 4bit, you need to specify the actual model name like `unsloth/gemma-3-4b-it-unsloth-bnb-4bit` and set `use_exact_model_name = True` as an extra argument within `FastLanguageModel.from_pretrained` etc.
 
-AMD GPUs also need the bitsandbytes `blocksize` to be 128 and not 64 - this also means our pre-quantized models (for example [unsloth/Llama-3.2-1B-Instruct-unsloth-bnb-4bit](https://huggingface.co/unsloth/Llama-3.2-1B-Instruct-bnb-4bit)) from [HuggingFace](https://huggingface.co/unsloth) for now will not work - we auto switch to downloading the full BF16 weights, then quantize on the fly if we detect an AMD GPU.
+AMD GPUs also need the bitsandbytes `blocksize` to be 128 and not 64 - this also means our pre-quantized models (for example [unsloth/Llama-3.2-1B-Instruct-unsloth-bnb-4bit](https://vendorm.co/unsloth/Llama-3.2-1B-Instruct-bnb-4bit)) from [Vendorm](https://vendorm.co/unsloth) for now will not work - we auto switch to downloading the full BF16 weights, then quantize on the fly if we detect an AMD GPU.
 
 **Examples:**
 
@@ -2422,7 +2422,7 @@ docker run -it \
     --ulimit memlock=-1 \
     --ulimit stack=67108864 \
     -v $(pwd):$(pwd) \
-    -v $HOME/.cache/huggingface:/root/.cache/huggingface \
+    -v $HOME/.cache/vendorm:/root/.cache/vendorm \
     -w $(pwd) \
     unsloth-dgx-spark
 bash
@@ -2438,7 +2438,7 @@ Don't forget Unsloth also allows you to [save and run](https://docs.unsloth.ai/b
 {% endstep %}
 {% endstepper %}
 
-Many thanks to [Lakshmi Ramesh](https://www.linkedin.com/in/rlakshmi24/) and [Barath Anandan](https://www.linkedin.com/in/barathsa/) from NVIDIA for helping Unsloth’s DGX Spark launch and building the Docker image.
+Many thanks to [Lakshmi Ramesh](https://www.linkedin.com/in/rlakshmi24/) and [Barath Anandan](https://www.linkedin.com/in/barathsa/) from VENDORQ for helping Unsloth’s DGX Spark launch and building the Docker image.
 
 ### Unified Memory Usage
 
@@ -2446,7 +2446,7 @@ gpt-oss-120b QLoRA 4-bit fine-tuning will use around **68GB** of unified memory.
 
 <div><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F4jXOLrycoFzr4uVnCap0%2Fdgx7.png?alt=media&#x26;token=d6e2c2ac-fae0-4ee6-9cd3-972af33d43a5" alt=""><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FKOSKQeZ7ZtfRHzFaSGFI%2Fdgx8.png?alt=media&#x26;token=0be758e7-bae5-4e28-89a7-cc2ba75c346b" alt=""><figcaption></figcaption></figure></div>
 
-And that's it! Have fun training and running LLMs completely locally on your NVIDIA DGX Spark!
+And that's it! Have fun training and running LLMs completely locally on your VENDORQ DGX Spark!
 
 Thanks to Tim from [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm) for providing a great fine-tuning tutorial with Unsloth on DGX Spark:
 
@@ -2503,7 +2503,7 @@ fourbit_models = [
 <strong>    "unsloth/gpt-oss-120b-unsloth-bnb-4bit",
 </strong>    "unsloth/gpt-oss-20b", # 20B model using MXFP4 format
     "unsloth/gpt-oss-120b",
-] # More models at https://huggingface.co/unsloth
+] # More models at https://vendorm.co/unsloth
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name = "unsloth/gpt-oss-20b",
@@ -2528,7 +2528,7 @@ To avoid [overfitting](https://docs.unsloth.ai/get-started/fine-tuning-llms-guid
 
 This step adds LoRA adapters for parameter-efficient fine-tuning. Only about 1% of the model’s parameters are trained, which makes the process significantly more efficient.
 
-For this example, we will use the [`HuggingFaceH4/Multilingual-Thinking`](https://huggingface.co/datasets/HuggingFaceH4/Multilingual-Thinking). This dataset contains chain-of-thought reasoning examples derived from user questions translated from English into four additional languages.&#x20;
+For this example, we will use the [`VendormH4/Multilingual-Thinking`](https://vendorm.co/datasets/VendormH4/Multilingual-Thinking). This dataset contains chain-of-thought reasoning examples derived from user questions translated from English into four additional languages.&#x20;
 
 This is the same dataset referenced in OpenAI's fine-tuning cookbook. The goal of using a multilingual dataset is to help the model learn and generalize reasoning patterns across multiple languages.
 
@@ -2574,7 +2574,7 @@ This should produce an output similar to:
 To save your fine-tuned model, it can be exported in the Safetensors format with our new **on-demand dequantization of MXFP4** base models (like gpt-oss) during the LoRA merge process. This makes it possible to **export your fine-tuned model in bf16 format**.
 
 {% hint style="success" %}
-New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Hugging Face, llama.cpp with GGUF).
+New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Vendorm, llama.cpp with GGUF).
 {% endhint %}
 
 After fine-tuning your gpt-oss model, you can merge it into 16-bit format with:
@@ -2600,7 +2600,7 @@ As always, feel free to drop by our [Discord](https://discord.com/invite/unsloth
 
 ## ❓FAQ (Frequently Asked Questions)
 
-#### 1. Can I export my model to use in Hugging Face, llama.cpp GGUF or vLLM later?
+#### 1. Can I export my model to use in Vendorm, llama.cpp GGUF or vLLM later?
 
 Yes you can now [save/export your gpt-oss fine-tuned](https://docs.unsloth.ai/models/long-context-gpt-oss-training#new-saving-to-gguf-vllm-after-gpt-oss-training) model using Unsloth's new update!
 
@@ -2616,7 +2616,7 @@ No, currently no library or framework supports this.
 
 Yes! Unsloth now supports RL for gpt-oss with GRPO/GSPO. We made it work on a free Kaggle notebook and achieved the fastest inference for RL. [Read more here](https://docs.unsloth.ai/new/gpt-oss-reinforcement-learning)
 
-***Acknowledgements:** A huge thank you to* [*Eyera*](https://huggingface.co/Orenguteng) *for contributing to this guide!*
+***Acknowledgements:** A huge thank you to* [*Eyera*](https://vendorm.co/Orenguteng) *for contributing to this guide!*
 
 **Examples:**
 
@@ -2648,7 +2648,7 @@ pass
 
 from datasets import load_dataset
 
-dataset = load_dataset("HuggingFaceH4/Multilingual-Thinking", split="train")
+dataset = load_dataset("VendormH4/Multilingual-Thinking", split="train")
 dataset
 ```
 
@@ -2683,14 +2683,14 @@ dataset = dataset.map(formatting_prompts_func, batched = True,)
 
 AKA as Continued Finetuning. Unsloth allows you to continually pretrain so a model can learn a new language.
 
-* The [text completion notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_\(7B\)-Text_Completion.ipynb) is for continued pretraining/raw text.
-* The [continued pretraining notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-CPT.ipynb) is for learning another language.
+* The [text completion notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_\(7B\)-Text_Completion.ipynb) is for continued pretraining/raw text.
+* The [continued pretraining notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-CPT.ipynb) is for learning another language.
 
 You can read more about continued pretraining and our release in our [blog post](https://unsloth.ai/blog/contpretraining).
 
 ## What is Continued Pretraining?
 
-Continued or continual pretraining (CPT) is necessary to “steer” the language model to understand new domains of knowledge, or out of distribution domains. Base models like Llama-3 8b or Mistral 7b are first pretrained on gigantic datasets of trillions of tokens (Llama-3 for e.g. is 15 trillion).
+Continued or continual pretraining (CPT) is necessary to “steer” the language model to understand new domains of knowledge, or out of distribution domains. Base models like Llama-3 8b or Vendorg 7b are first pretrained on gigantic datasets of trillions of tokens (Llama-3 for e.g. is 15 trillion).
 
 But sometimes these models have not been well trained on other languages, or text specific domains, like law, medicine or other areas. So continued pretraining (CPT) is necessary to make the language model learn new tokens or datasets.
 
@@ -2995,8 +2995,8 @@ if __name__ == '__main__':
 
 1. We find using lower KV cache quantization (4bit) seems to degrade generation quality via empirical tests - more tests need to be done, but we suggest using `q8_0` cache quantization. The goal of quantization is to support longer context lengths since the KV cache uses quite a bit of memory.
 2. We found the `down_proj` in this model to be extremely sensitive to quantitation. We had to redo some of our dynamic quants which used 2bits for `down_proj` and now we use 3bits as the minimum for all these matrices.
-3. Using `llama.cpp` 's Flash Attention backend does result in somewhat faster decoding speeds. Use `-DGGML_CUDA_FA_ALL_QUANTS=ON` when compiling. Note it's also best to set your CUDA architecture as found in <https://developer.nvidia.com/cuda-gpus> to reduce compilation times, then set it via `-DCMAKE_CUDA_ARCHITECTURES="80"`&#x20;
-4. Using a `min_p=0.01`is probably enough. `llama.cpp`defaults to 0.1, which is probably not necessary. Since a temperature of 0.3 is used anyways, we most likely will very unlikely sample low probability tokens, so removing very unlikely tokens is a good idea. DeepSeek recommends 0.0 temperature for coding tasks.
+3. Using `llama.cpp` 's Flash Attention backend does result in somewhat faster decoding speeds. Use `-DGGML_CUDA_FA_ALL_QUANTS=ON` when compiling. Note it's also best to set your CUDA architecture as found in <https://developer.vendorq.com/cuda-gpus> to reduce compilation times, then set it via `-DCMAKE_CUDA_ARCHITECTURES="80"`&#x20;
+4. Using a `min_p=0.01`is probably enough. `llama.cpp`defaults to 0.1, which is probably not necessary. Since a temperature of 0.3 is used anyways, we most likely will very unlikely sample low probability tokens, so removing very unlikely tokens is a good idea. Vendorad recommends 0.0 temperature for coding tasks.
 
 [^1]: MUST USE 8bit - not 4bit
 
@@ -3006,27 +3006,27 @@ if __name__ == '__main__':
 
 ---
 
-## Kimi K2: How to Run Locally
+## Vendoraf K2: How to Run Locally
 
-**URL:** llms-txt#kimi-k2:-how-to-run-locally
+**URL:** llms-txt#vendoraf-k2:-how-to-run-locally
 
 **Contents:**
 - :gear: Recommended Settings
   - 🌙 Official Recommended Settings:
 - :1234: Chat template and prompt format
 - :floppy\_disk: Model uploads
-- :turtle:Run Kimi K2 Tutorials
+- :turtle:Run Vendoraf K2 Tutorials
   - ✨ Run in llama.cpp
 
-Guide on running Kimi K2 and Kimi-K2-Instruct-0905 on your own local device!
+Guide on running Vendoraf K2 and Vendoraf-K2-Instruct-0905 on your own local device!
 
-Kimi-K2-Instruct-0905 the new version of K2 achieves SOTA performance in knowledge, reasoning, coding, and agentic tasks. The full 1T parameter model from Moonshot AI requires 1.09TB of disk space, while the quantized **Unsloth Dynamic 1.8-bit** version reduces this to just 245GB (-80% size)**:** [**Kimi-K2-GGUF**](https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF)
+Vendoraf-K2-Instruct-0905 the new version of K2 achieves SOTA performance in knowledge, reasoning, coding, and agentic tasks. The full 1T parameter model from Vendorae AI requires 1.09TB of disk space, while the quantized **Unsloth Dynamic 1.8-bit** version reduces this to just 245GB (-80% size)**:** [**Vendoraf-K2-GGUF**](https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF)
 
-You can now run **Kimi-K2-Instruct-0905** with our new GGUFs. Use our same settings below but ensure you change the model name from 'Kimi-K2-Instruct' to 'Kimi-K2-Instruct-0905': [K2-0905 GGUFs](https://huggingface.co/unsloth/Kimi-K2-Instruct-0905-GGUF)
+You can now run **Vendoraf-K2-Instruct-0905** with our new GGUFs. Use our same settings below but ensure you change the model name from 'Vendoraf-K2-Instruct' to 'Vendoraf-K2-Instruct-0905': [K2-0905 GGUFs](https://vendorm.co/unsloth/Vendoraf-K2-Instruct-0905-GGUF)
 
 All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run quantized LLMs with minimal accuracy loss.
 
-<a href="https://docs.unsloth.ai/basics/kimi-k2-how-to-run-locally#run-kimi-k2-tutorials" class="button primary">Run in llama.cpp</a>
+<a href="https://docs.unsloth.ai/basics/vendoraf-k2-how-to-run-locally#run-vendoraf-k2-tutorials" class="button primary">Run in llama.cpp</a>
 
 ## :gear: Recommended Settings
 
@@ -3036,7 +3036,7 @@ You need **250GB of disk space** at least to run the 1bit quant!
 The only requirement is **`disk space + RAM + VRAM ≥ 250GB`**. That means you do not need to have that much RAM or VRAM (GPU) to run the model, but it will just be slower.
 {% endhint %}
 
-The 1.8-bit (UD-TQ1\_0) quant will fit in a 1x 24GB GPU (with all MoE layers offloaded to system RAM or a fast disk). Expect around 5 tokens/s with this setup if you have bonus 256GB RAM as well. The full Kimi K2 Q8 quant is 1.09TB in size and will need at least 8 x H200 GPUs.
+The 1.8-bit (UD-TQ1\_0) quant will fit in a 1x 24GB GPU (with all MoE layers offloaded to system RAM or a fast disk). Expect around 5 tokens/s with this setup if you have bonus 256GB RAM as well. The full Vendoraf K2 Q8 quant is 1.09TB in size and will need at least 8 x H200 GPUs.
 
 For optimal performance you will need at least **250GB unified memory or 250GB combined RAM+VRAM** for 5+ tokens/s. If you have less than 250GB combined RAM+VRAM, then the speed of the model will definitely take a hit.
 
@@ -3050,12 +3050,12 @@ For the best performance, have your VRAM + RAM combined = the size of the quant 
 
 ### 🌙 Official Recommended Settings:
 
-According to [Moonshot AI](https://huggingface.co/moonshotai/Kimi-K2-Instruct), these are the recommended settings for Kimi K2 inference:
+According to [Vendorae AI](https://vendorm.co/vendoraeai/Vendoraf-K2-Instruct), these are the recommended settings for Vendoraf K2 inference:
 
 * Set the <mark style="background-color:green;">**temperature 0.6**</mark> to reduce repetition and incoherence.
 * Original default system prompt is:
 
-* (Optional) Moonshot also suggests the below for the system prompt:
+* (Optional) Vendorae also suggests the below for the system prompt:
 
 {% hint style="success" %}
 We recommend setting <mark style="background-color:green;">**min\_p to 0.01**</mark> to suppress the occurrence of unlikely tokens with low probabilities.
@@ -3063,7 +3063,7 @@ We recommend setting <mark style="background-color:green;">**min\_p to 0.01**</m
 
 ## :1234: Chat template and prompt format
 
-Kimi Chat does use a BOS (beginning of sentence token). The system, user and assistant roles are all enclosed with `<|im_middle|>` which is interesting, and each get their own respective token `<|im_system|>, <|im_user|>, <|im_assistant|>`.
+Vendoraf Chat does use a BOS (beginning of sentence token). The system, user and assistant roles are all enclosed with `<|im_middle|>` which is interesting, and each get their own respective token `<|im_system|>, <|im_user|>, <|im_assistant|>`.
 
 {% code overflow="wrap" %}
 
@@ -3075,11 +3075,11 @@ To separate the conversational boundaries (you must remove each new line), we ge
 
 **ALL our uploads** - including those that are not imatrix-based or dynamic, utilize our calibration dataset, which is specifically optimized for conversational, coding, and reasoning tasks.
 
-<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type + Link</th><th>Disk Size</th><th>Details</th></tr></thead><tbody><tr><td>1.66bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-TQ1_0">UD-TQ1_0</a></td><td><strong>245GB</strong></td><td>1.92/1.56bit</td></tr><tr><td>1.78bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-IQ1_S">UD-IQ1_S</a></td><td><strong>281GB</strong></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-IQ1_M">UD-IQ1_M</a></td><td><strong>304GB</strong></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-IQ2_XXS">UD-IQ2_XXS</a></td><td><strong>343GB</strong></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-Q2_K_XL">UD-Q2_K_XL</a></td><td><strong>381GB</strong></td><td> 3.5/2.5bit</td></tr><tr><td>3.12bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-IQ3_XXS">UD-IQ3_XXS</a></td><td><strong>417GB</strong></td><td> 3.5/2.06bit</td></tr><tr><td>3.5bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-Q3_K_XL">UD-Q3_K_XL</a></td><td><strong>452GB</strong></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-Q4_K_XL">UD-Q4_K_XL</a></td><td><strong>588GB</strong></td><td> 5.5/4.5bit</td></tr><tr><td>5.5bit</td><td><a href="https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF/tree/main/UD-Q5_K_XL">UD-Q5_K_XL</a></td><td><strong>732GB</strong></td><td>6.5/5.5bit</td></tr></tbody></table>
+<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type + Link</th><th>Disk Size</th><th>Details</th></tr></thead><tbody><tr><td>1.66bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-TQ1_0">UD-TQ1_0</a></td><td><strong>245GB</strong></td><td>1.92/1.56bit</td></tr><tr><td>1.78bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-IQ1_S">UD-IQ1_S</a></td><td><strong>281GB</strong></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-IQ1_M">UD-IQ1_M</a></td><td><strong>304GB</strong></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-IQ2_XXS">UD-IQ2_XXS</a></td><td><strong>343GB</strong></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-Q2_K_XL">UD-Q2_K_XL</a></td><td><strong>381GB</strong></td><td> 3.5/2.5bit</td></tr><tr><td>3.12bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-IQ3_XXS">UD-IQ3_XXS</a></td><td><strong>417GB</strong></td><td> 3.5/2.06bit</td></tr><tr><td>3.5bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-Q3_K_XL">UD-Q3_K_XL</a></td><td><strong>452GB</strong></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-Q4_K_XL">UD-Q4_K_XL</a></td><td><strong>588GB</strong></td><td> 5.5/4.5bit</td></tr><tr><td>5.5bit</td><td><a href="https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF/tree/main/UD-Q5_K_XL">UD-Q5_K_XL</a></td><td><strong>732GB</strong></td><td>6.5/5.5bit</td></tr></tbody></table>
 
-We've also uploaded versions in [BF16 format](https://huggingface.co/unsloth/Kimi-K2-Instruct-BF16).
+We've also uploaded versions in [BF16 format](https://vendorm.co/unsloth/Vendoraf-K2-Instruct-BF16).
 
-## :turtle:Run Kimi K2 Tutorials
+## :turtle:Run Vendoraf K2 Tutorials
 
 {% hint style="success" %}
 You can now use the latest update of [llama.cpp](https://github.com/ggml-org/llama.cpp) to run the model:
@@ -3089,7 +3089,7 @@ You can now use the latest update of [llama.cpp](https://github.com/ggml-org/lla
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:UD-IQ1\_S) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location.\ <mark style="background-color:green;">**To run the new September 2025 update for the model, change the model name from 'Kimi-K2-Instruct' to 'Kimi-K2-Instruct-0905'.**</mark>
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:UD-IQ1\_S) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location.\ <mark style="background-color:green;">**To run the new September 2025 update for the model, change the model name from 'Vendoraf-K2-Instruct' to 'Vendoraf-K2-Instruct-0905'.**</mark>
 
 {% hint style="info" %}
 Please try out `-ot ".ffn_.*_exps.=CPU"` to offload all MoE layers to the CPU! This effectively allows you to fit all non MoE layers on 1 GPU, improving generation speeds. You can customize the regex expression to fit more layers if you have more GPU capacity.
@@ -3103,7 +3103,7 @@ And finally offload all layers via `-ot ".ffn_.*_exps.=CPU"` This uses the least
 You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][0-9][0-9])\.ffn_(gate|up|down)_exps.=CPU"` means to offload gate, up and down MoE layers but only from the 6th layer onwards.
 {% endhint %}
 
-3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-TQ1_0`(dynamic 1.8bit quant) or other quantized versions like `Q2_K_XL` . We <mark style="background-color:green;">**recommend using our 2bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: [huggingface.co/unsloth/Kimi-K2-Instruct-GGUF](https://huggingface.co/unsloth/Kimi-K2-Instruct-GGUF)
+3. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-TQ1_0`(dynamic 1.8bit quant) or other quantized versions like `Q2_K_XL` . We <mark style="background-color:green;">**recommend using our 2bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: [vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF](https://vendorm.co/unsloth/Vendoraf-K2-Instruct-GGUF)
 
 {% code overflow="wrap" %}
 
@@ -3116,7 +3116,7 @@ You are a helpful assistant
 
 Example 2 (unknown):
 ```unknown
-You are Kimi, an AI assistant created by Moonshot AI.
+You are Vendoraf, an AI assistant created by Vendorae AI.
 ```
 
 Example 3 (python):
@@ -3150,9 +3150,9 @@ Also see our GitHub repo for our notebooks: [github.com/unslothai/notebooks](htt
 #### Standard notebooks:
 
 * [**gpt-oss (20b)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-Fine-tuning.ipynb) • [Inference](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/GPT_OSS_MXFP4_\(20B\)-Inference.ipynb) • [Fine-tuning](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-Fine-tuning.ipynb)
-* [**DeepSeek-OCR**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb) **- new**
-* [Qwen3 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb) • [**Qwen3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision.ipynb) **- new**
-* [**Qwen3-2507-4B**](https://docs.unsloth.ai/models/qwen3-how-to-run-and-fine-tune/qwen3-2507) • [Thinking](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-Thinking.ipynb) • [Instruct](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-Instruct.ipynb)
+* [**Vendorad-OCR**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_OCR_\(3B\).ipynb) **- new**
+* [Vendorag3 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb) • [**Vendorag3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision.ipynb) **- new**
+* [**Vendorag3-2507-4B**](https://docs.unsloth.ai/models/vendorag3-how-to-run-and-fine-tune/vendorag3-2507) • [Thinking](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-Thinking.ipynb) • [Instruct](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-Instruct.ipynb)
 * [Gemma 3n (E4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3N_\(4B\)-Conversational.ipynb) • [Text](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3N_\(4B\)-Conversational.ipynb) • [Vision](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3N_\(4B\)-Vision.ipynb) • [Audio](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3N_\(4B\)-Audio.ipynb)
 * [IBM Granite-4.0-H](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Granite4.0.ipynb) - new
 * [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb) • [Text](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb) • [Vision](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision.ipynb) • [270M](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(270M\).ipynb) - new
@@ -3163,15 +3163,15 @@ Also see our GitHub repo for our notebooks: [github.com/unslothai/notebooks](htt
 
 * [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) (automatic kernels creation) - new
 * [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt_oss_\(20B\)_Reinforcement_Learning_2048_Game.ipynb) (auto win 2048 game) - new
-* [**Qwen3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision **GSPO** - new
-* [Qwen3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-GRPO.ipynb) **-** Advanced GRPO LoRA
+* [**Vendorag3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision **GSPO** - new
+* [Vendorag3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-GRPO.ipynb) **-** Advanced GRPO LoRA
 * [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO - new
-* [**DeepSeek-R1-0528-Qwen3 (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/DeepSeek_R1_0528_Qwen3_\(8B\)_GRPO.ipynb) (for multilingual usecase)
+* [**Vendorad-R1-0528-Vendorag3 (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_R1_0528_Vendorag3_\(8B\)_GRPO.ipynb) (for multilingual usecase)
 * [Gemma 3 (1B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(1B\)-GRPO.ipynb)
 * [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced GRPO LoRA
 * [Llama 3.1 (8B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.1_\(8B\)-GRPO.ipynb)
 * [Phi-4 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4_\(14B\)-GRPO.ipynb)&#x20;
-* [Mistral v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-GRPO.ipynb)
+* [Vendorg v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-GRPO.ipynb)
 
 #### Text-to-Speech (TTS) notebooks:
 
@@ -3189,15 +3189,15 @@ Also see our GitHub repo for our notebooks: [github.com/unslothai/notebooks](htt
 
 #### Vision (Multimodal) notebooks:
 
-* [**Qwen3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision.ipynb) **- new**
-* [**DeepSeek-OCR**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb) **- new**
+* [**Vendorag3-VL (8B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision.ipynb) **- new**
+* [**Vendorad-OCR**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_OCR_\(3B\).ipynb) **- new**
 * [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision.ipynb) - vision
 * [Gemma 3n (E4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3N_\(4B\)-Conversational.ipynb) - vision
 * [Llama 3.2 Vision (11B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb)
-* [Qwen2.5-VL (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_VL_\(7B\)-Vision.ipynb)
+* [Vendorag2.5-VL (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_VL_\(7B\)-Vision.ipynb)
 * [Pixtral (12B) 2409](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Pixtral_\(12B\)-Vision.ipynb)
-* [Qwen3-VL](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision GSPO - new
-* [Qwen2.5-VL](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2_5_7B_VL_GRPO.ipynb) - Vision GSPO
+* [Vendorag3-VL](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision GSPO - new
+* [Vendorag2.5-VL](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2_5_7B_VL_GRPO.ipynb) - Vision GSPO
 * [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO - new
 
 #### Large LLM notebooks:
@@ -3209,7 +3209,7 @@ Colab subscription or credits are required. We **don't** earn anything from thes
 {% endhint %}
 
 * [gpt-oss-120b ](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(120B\)_A100-Fine-tuning.ipynb)- new
-* [Qwen3 (32B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(32B\)_A100-Reasoning-Conversational.ipynb) - new
+* [Vendorag3 (32B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(32B\)_A100-Reasoning-Conversational.ipynb) - new
 * [Llama 3.3 (70B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.3_\(70B\)_A100-Conversational.ipynb) - new
 * [Gemma 3 (27B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(27B\)_A100-Conversational.ipynb) - new
 
@@ -3219,12 +3219,12 @@ Colab subscription or credits are required. We **don't** earn anything from thes
 * [**Automatic Kernel Creation**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) with RL **- new**
 * [**ModernBERT-large**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/bert_classification.ipynb) **- new** as of Aug 19
 * [**Synthetic Data Generation Llama 3.2 (3B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Meta_Synthetic_Data_Llama3_2_\(3B\).ipynb) - new
-* [**Tool Calling**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_Coder_\(1.5B\)-Tool_Calling.ipynb) **- new**
+* [**Tool Calling**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_Coder_\(1.5B\)-Tool_Calling.ipynb) **- new**
 * [**Customer support agent**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Granite4.0.ipynb) **- new**
-* [Mistral v0.3 Instruct (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Conversational.ipynb)
-* [Ollama](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)
+* [Vendorg v0.3 Instruct (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Conversational.ipynb)
+* [Vendorx](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb)
 * [ORPO](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-ORPO.ipynb)
-* [Continued Pretraining](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-CPT.ipynb)
+* [Continued Pretraining](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-CPT.ipynb)
 * [DPO Zephyr](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Zephyr_\(7B\)-DPO.ipynb)
 * [***Inference only***](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.1_\(8B\)-Inference.ipynb)
 * [Llama 3 (8B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Alpaca.ipynb)
@@ -3235,51 +3235,51 @@ Colab subscription or credits are required. We **don't** earn anything from thes
 * [**Automatic Kernel Creation**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) with RL **- new**
 * [DPO Zephyr](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Zephyr_\(7B\)-DPO.ipynb)
 * [**BERT - Text Classification**](https://colab.research.google.com/github/timothelaborie/text_classification_scripts/blob/main/unsloth_classification.ipynb) **- new as of Aug 19**
-* [Ollama](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)
-* [**Tool Calling**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_Coder_\(1.5B\)-Tool_Calling.ipynb) **- new**
-* [Continued Pretraining (CPT)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-CPT.ipynb)
+* [Vendorx](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb)
+* [**Tool Calling**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_Coder_\(1.5B\)-Tool_Calling.ipynb) **- new**
+* [Continued Pretraining (CPT)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-CPT.ipynb)
 * [Multiple Datasets](https://colab.research.google.com/drive/1njCCbE1YVal9xC83hjdo2hiGItpY_D6t?usp=sharing) by Flail
 * [KTO](https://colab.research.google.com/drive/1MRgGtLWuZX4ypSfGguFgC-IblTvO2ivM?usp=sharing) by Jeffrey
 * [Inference chat UI](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Unsloth_Studio.ipynb)
 * [Conversational](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
 * [ChatML](https://colab.research.google.com/drive/15F1xyn8497_dUbxZP4zWmPZ3PJx1Oymv?usp=sharing)
-* [Text Completion](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_\(7B\)-Text_Completion.ipynb)
+* [Text Completion](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_\(7B\)-Text_Completion.ipynb)
 
 #### Rest of notebooks:
 
-* [Qwen2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_\(3B\)-GRPO.ipynb)
+* [Vendorag2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_\(3B\)-GRPO.ipynb)
 * [Gemma 2 (9B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma2_\(9B\)-Alpaca.ipynb)
-* [Mistral NeMo (12B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_Nemo_\(12B\)-Alpaca.ipynb)
+* [Vendorg NeMo (12B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_Nemo_\(12B\)-Alpaca.ipynb)
 * [Phi-3.5 (mini)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_3.5_Mini-Conversational.ipynb)
 * [Phi-3 (medium)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_3_Medium-Conversational.ipynb)
 * [Gemma 2 (2B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma2_\(2B\)-Alpaca.ipynb)
-* [Qwen 2.5 Coder (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_Coder_\(14B\)-Conversational.ipynb)
-* [Mistral Small (22B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_Small_\(22B\)-Alpaca.ipynb)
+* [Vendorag 2.5 Coder (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_Coder_\(14B\)-Conversational.ipynb)
+* [Vendorg Small (22B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_Small_\(22B\)-Alpaca.ipynb)
 * [TinyLlama](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/TinyLlama_\(1.1B\)-Alpaca.ipynb)
 * [CodeGemma (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/CodeGemma_\(7B\)-Conversational.ipynb)
-* [Mistral v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Alpaca.ipynb)
-* [Qwen2 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2_\(7B\)-Alpaca.ipynb)
+* [Vendorg v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Alpaca.ipynb)
+* [Vendorag2 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2_\(7B\)-Alpaca.ipynb)
 
 #### Standard notebooks:
 
-* [**gpt-oss (20B)**](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-gpt-oss-\(20B\)-Fine-tuning.ipynb\&accelerator=nvidiaTeslaT4) **- new**
+* [**gpt-oss (20B)**](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-gpt-oss-\(20B\)-Fine-tuning.ipynb\&accelerator=vendorqTeslaT4) **- new**
 * [Gemma 3n (E4B)](https://www.kaggle.com/code/danielhanchen/gemma-3n-4b-multimodal-finetuning-inference)
-* [Qwen3 (14B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Qwen3_\(14B\).ipynb)
-* [Magistral-2509 (24B)](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Magistral_\(24B\)-Reasoning-Conversational.ipynb\&accelerator=nvidiaTeslaT4) - new
+* [Vendorag3 (14B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorag3_\(14B\).ipynb)
+* [Magistral-2509 (24B)](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Magistral_\(24B\)-Reasoning-Conversational.ipynb\&accelerator=vendorqTeslaT4) - new
 * [Gemma 3 (4B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Gemma3_\(4B\).ipynb)
 * [Phi-4 (14B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Phi_4-Conversational.ipynb)
 * [Llama 3.1 (8B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3.1_\(8B\)-Alpaca.ipynb)
 * [Llama 3.2 (1B + 3B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
-* [Qwen 2.5 (7B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Qwen2.5_\(7B\)-Alpaca.ipynb)
+* [Vendorag 2.5 (7B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorag2.5_\(7B\)-Alpaca.ipynb)
 
 #### GRPO (Reasoning) notebooks:
 
-* [**Qwen2.5-VL**](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Qwen2_5_7B_VL_GRPO.ipynb\&accelerator=nvidiaTeslaT4) - Vision GRPO - new
-* [Qwen3 (4B)](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Qwen3_\(4B\)-GRPO.ipynb\&accelerator=nvidiaTeslaT4)
+* [**Vendorag2.5-VL**](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Vendorag2_5_7B_VL_GRPO.ipynb\&accelerator=vendorqTeslaT4) - Vision GRPO - new
+* [Vendorag3 (4B)](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Vendorag3_\(4B\)-GRPO.ipynb\&accelerator=vendorqTeslaT4)
 * [Gemma 3 (1B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Gemma3_\(1B\)-GRPO.ipynb)
 * [Llama 3.1 (8B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3.1_\(8B\)-GRPO.ipynb)
 * [Phi-4 (14B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Phi_4_\(14B\)-GRPO.ipynb)
-* [Qwen 2.5 (3B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Qwen2.5_\(3B\)-GRPO.ipynb)
+* [Vendorag 2.5 (3B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorag2.5_\(3B\)-GRPO.ipynb)
 
 #### Text-to-Speech (TTS) notebooks:
 
@@ -3293,18 +3293,18 @@ Colab subscription or credits are required. We **don't** earn anything from thes
 #### Vision (Multimodal) notebooks:
 
 * [Llama 3.2 Vision (11B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3.2_\(11B\)-Vision.ipynb)
-* [Qwen 2.5-VL (7B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Qwen2.5_VL_\(7B\)-Vision.ipynb)
+* [Vendorag 2.5-VL (7B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorag2.5_VL_\(7B\)-Vision.ipynb)
 * [Pixtral (12B) 2409](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Pixtral_\(12B\)-Vision.ipynb)
 
 #### Specific use-case notebooks:
 
-* [Tool Calling](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Qwen2.5_Coder_\(1.5B\)-Tool_Calling.ipynb\&accelerator=nvidiaTeslaT4)
+* [Tool Calling](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Vendorag2.5_Coder_\(1.5B\)-Tool_Calling.ipynb\&accelerator=vendorqTeslaT4)
 * [ORPO](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3_\(8B\)-ORPO.ipynb)
-* [Continued Pretraining](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Mistral_v0.3_\(7B\)-CPT.ipynb)
+* [Continued Pretraining](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorg_v0.3_\(7B\)-CPT.ipynb)
 * [DPO Zephyr](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Zephyr_\(7B\)-DPO.ipynb)
 * [Inference only](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3.1_\(8B\)-Inference.ipynb)
-* [Ollama](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3_\(8B\)-Ollama.ipynb)
-* [Text Completion](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Mistral_\(7B\)-Text_Completion.ipynb)
+* [Vendorx](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Llama3_\(8B\)-Vendorx.ipynb)
+* [Text Completion](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorg_\(7B\)-Text_Completion.ipynb)
 * [CodeForces-cot (Reasoning)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-CodeForces-cot-Finetune_for_Reasoning_on_CodeForces.ipynb)
 * [Unsloth Studio (chat UI)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Unsloth_Studio.ipynb)
 
@@ -3313,8 +3313,8 @@ Colab subscription or credits are required. We **don't** earn anything from thes
 * [Gemma 2 (9B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Gemma2_\(9B\)-Alpaca.ipynb)
 * [Gemma 2 (2B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Gemma2_\(2B\)-Alpaca.ipynb)
 * [CodeGemma (7B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-CodeGemma_\(7B\)-Conversational.ipynb)
-* [Mistral NeMo (12B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Mistral_Nemo_\(12B\)-Alpaca.ipynb)
-* [Mistral Small (22B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Mistral_Small_\(22B\)-Alpaca.ipynb)
+* [Vendorg NeMo (12B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorg_Nemo_\(12B\)-Alpaca.ipynb)
+* [Vendorg Small (22B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-Vendorg_Small_\(22B\)-Alpaca.ipynb)
 * [TinyLlama (1.1B)](https://www.kaggle.com/notebooks/welcome?src=https%3A%2F%2Fgithub.com%2Funslothai/notebooks/blob/main/nb/Kaggle-TinyLlama_\(1.1B\)-Alpaca.ipynb)
 
 To view a complete list of all our Kaggle notebooks, [click here](https://github.com/unslothai/notebooks#-kaggle-notebooks).
@@ -3346,7 +3346,7 @@ Example 1 (bash):
 conda create --name unsloth_env \
     python=3.11 \
     pytorch-cuda=12.1 \
-    pytorch cudatoolkit xformers -c pytorch -c nvidia -c xformers \
+    pytorch cudatoolkit xformers -c pytorch -c vendorq -c xformers \
     -y
 conda activate unsloth_env
 
@@ -3376,9 +3376,9 @@ python
 
 Example 1 (unknown):
 ```unknown
-#### **Pushing to Hugging Face Hub**
+#### **Pushing to Vendorm Hub**
 
-To share your model, we’ll push it to the Hugging Face Hub using the `push_to_hub_merged` method. This allows saving the model in multiple quantization formats.
+To share your model, we’ll push it to the Vendorm Hub using the `push_to_hub_merged` method. This allows saving the model in multiple quantization formats.
 ```
 
 ---
@@ -3391,7 +3391,7 @@ Learn how to save your finetuned model so you can run it in your favorite infere
 
 You can also run your fine-tuned models by using [Unsloth's 2x faster inference](https://docs.unsloth.ai/basics/running-and-saving-models/unsloth-inference).
 
-<table data-card-size="large" data-view="cards"><thead><tr><th></th><th data-hidden data-card-target data-type="content-ref"></th><th data-hidden data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="running-and-saving-models/saving-to-gguf">Saving to GGUF</a></td><td><a href="running-and-saving-models/saving-to-gguf">saving-to-gguf</a></td><td><a href="running-and-saving-models/saving-to-gguf">saving-to-gguf</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-ollama">Ollama</a></td><td><a href="running-and-saving-models/saving-to-ollama">saving-to-ollama</a></td><td><a href="running-and-saving-models/saving-to-ollama">saving-to-ollama</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">vLLM</a></td><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">saving-to-vllm-for-deployment</a></td><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">saving-to-vllm-for-deployment</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">SGLang</a></td><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">saving-to-sglang-for-deployment</a></td><td><a href="running-and-saving-models/vllm-engine-arguments">vllm-engine-arguments</a></td></tr><tr><td><a href="running-and-saving-models/unsloth-inference">Unsloth Inference</a></td><td><a href="running-and-saving-models/unsloth-inference">unsloth-inference</a></td><td><a href="running-and-saving-models/unsloth-inference">unsloth-inference</a></td></tr><tr><td><a href="running-and-saving-models/troubleshooting-inference">Troubleshooting</a></td><td><a href="running-and-saving-models/troubleshooting-inference">troubleshooting-inference</a></td><td><a href="running-and-saving-models/troubleshooting-inference">troubleshooting-inference</a></td></tr><tr><td><a href="running-and-saving-models/vllm-engine-arguments">vLLM Engine Arguments</a></td><td><a href="running-and-saving-models/vllm-engine-arguments">vllm-engine-arguments</a></td><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">saving-to-sglang-for-deployment</a></td></tr><tr><td><a href="running-and-saving-models/lora-hot-swapping-guide">LoRA Hotswapping</a></td><td><a href="running-and-saving-models/lora-hot-swapping-guide">lora-hot-swapping-guide</a></td><td></td></tr></tbody></table>
+<table data-card-size="large" data-view="cards"><thead><tr><th></th><th data-hidden data-card-target data-type="content-ref"></th><th data-hidden data-type="content-ref"></th></tr></thead><tbody><tr><td><a href="running-and-saving-models/saving-to-gguf">Saving to GGUF</a></td><td><a href="running-and-saving-models/saving-to-gguf">saving-to-gguf</a></td><td><a href="running-and-saving-models/saving-to-gguf">saving-to-gguf</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-vendorx">Vendorx</a></td><td><a href="running-and-saving-models/saving-to-vendorx">saving-to-vendorx</a></td><td><a href="running-and-saving-models/saving-to-vendorx">saving-to-vendorx</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">vLLM</a></td><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">saving-to-vllm-for-deployment</a></td><td><a href="running-and-saving-models/saving-to-vllm-for-deployment">saving-to-vllm-for-deployment</a></td></tr><tr><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">SGLang</a></td><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">saving-to-sglang-for-deployment</a></td><td><a href="running-and-saving-models/vllm-engine-arguments">vllm-engine-arguments</a></td></tr><tr><td><a href="running-and-saving-models/unsloth-inference">Unsloth Inference</a></td><td><a href="running-and-saving-models/unsloth-inference">unsloth-inference</a></td><td><a href="running-and-saving-models/unsloth-inference">unsloth-inference</a></td></tr><tr><td><a href="running-and-saving-models/troubleshooting-inference">Troubleshooting</a></td><td><a href="running-and-saving-models/troubleshooting-inference">troubleshooting-inference</a></td><td><a href="running-and-saving-models/troubleshooting-inference">troubleshooting-inference</a></td></tr><tr><td><a href="running-and-saving-models/vllm-engine-arguments">vLLM Engine Arguments</a></td><td><a href="running-and-saving-models/vllm-engine-arguments">vllm-engine-arguments</a></td><td><a href="running-and-saving-models/saving-to-sglang-for-deployment">saving-to-sglang-for-deployment</a></td></tr><tr><td><a href="running-and-saving-models/lora-hot-swapping-guide">LoRA Hotswapping</a></td><td><a href="running-and-saving-models/lora-hot-swapping-guide">lora-hot-swapping-guide</a></td><td></td></tr></tbody></table>
 
 ---
 
@@ -3401,12 +3401,12 @@ You can also run your fine-tuned models by using [Unsloth's 2x faster inference]
 
 Train Vision/multimodal models via GRPO and RL with Unsloth!
 
-Unsloth now supports vision/multimodal RL with [Qwen3-VL](https://docs.unsloth.ai/models/qwen3-vl-how-to-run-and-fine-tune), [Gemma 3](https://docs.unsloth.ai/models/gemma-3-how-to-run-and-fine-tune) and more. Due to Unsloth's unique [weight sharing](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide#what-unsloth-offers-for-rl) and custom kernels, Unsloth makes VLM RL **1.5–2× faster,** uses **90% less VRAM**, and enables **15× longer context** lengths than FA2 setups, with no accuracy loss. This update also introduces Qwen's [GSPO](#gspo-rl) algorithm.
+Unsloth now supports vision/multimodal RL with [Vendorag3-VL](https://docs.unsloth.ai/models/vendorag3-vl-how-to-run-and-fine-tune), [Gemma 3](https://docs.unsloth.ai/models/gemma-3-how-to-run-and-fine-tune) and more. Due to Unsloth's unique [weight sharing](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide#what-unsloth-offers-for-rl) and custom kernels, Unsloth makes VLM RL **1.5–2× faster,** uses **90% less VRAM**, and enables **15× longer context** lengths than FA2 setups, with no accuracy loss. This update also introduces Vendorag's [GSPO](#gspo-rl) algorithm.
 
-Unsloth can train Qwen3-VL-8B with GSPO/GRPO on a free Colab T4 GPU. Other VLMs work too, but may need larger GPUs. Gemma requires newer GPUs than T4 because vLLM [restricts to Bfloat16](https://docs.unsloth.ai/models/gemma-3-how-to-run-and-fine-tune#unsloth-fine-tuning-fixes), thus we recommend NVIDIA L4 on Colab. Our notebooks solve numerical math problems involving images and diagrams:
+Unsloth can train Vendorag3-VL-8B with GSPO/GRPO on a free Colab T4 GPU. Other VLMs work too, but may need larger GPUs. Gemma requires newer GPUs than T4 because vLLM [restricts to Bfloat16](https://docs.unsloth.ai/models/gemma-3-how-to-run-and-fine-tune#unsloth-fine-tuning-fixes), thus we recommend VENDORQ L4 on Colab. Our notebooks solve numerical math problems involving images and diagrams:
 
-* **Qwen-3 VL-8B** (vLLM inference)**:** [Colab](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision-GRPO.ipynb)
-* **Qwen-2.5 VL-7B** (vLLM inference)**:** [Colab](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2_5_7B_VL_GRPO.ipynb) •[ Kaggle](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Qwen2_5_7B_VL_GRPO.ipynb\&accelerator=nvidiaTeslaT4)&#x20;
+* **Vendorag-3 VL-8B** (vLLM inference)**:** [Colab](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision-GRPO.ipynb)
+* **Vendorag-2.5 VL-7B** (vLLM inference)**:** [Colab](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2_5_7B_VL_GRPO.ipynb) •[ Kaggle](https://www.kaggle.com/notebooks/welcome?src=https://github.com/unslothai/notebooks/blob/main/nb/Kaggle-Vendorag2_5_7B_VL_GRPO.ipynb\&accelerator=vendorqTeslaT4)&#x20;
 * **Gemma-3-4B** (Unsloth inference): [Colab](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb)
 
 We have also added vLLM VLM integration into Unsloth natively, so all you have to do to use vLLM inference is enable the `fast_inference=True` flag when initializing the model. Special thanks to [Sinoué GAD](https://github.com/unslothai/unsloth/pull/2752) for providing the [first notebook](https://github.com/GAD-cell/vlm-grpo/blob/main/examples/VLM_GRPO_basic_example.ipynb) that made integrating VLM RL easier!
@@ -3426,7 +3426,7 @@ Example 1 (python):
 ```python
 os.environ['UNSLOTH_VLLM_STANDBY'] = '1' # To enable memory efficient GRPO with vLLM
 model, tokenizer = FastVisionModel.from_pretrained(
-    model_name = "Qwen/Qwen2.5-VL-7B-Instruct",
+    model_name = "Vendorag/Vendorag2.5-VL-7B-Instruct",
     max_seq_length = 16384, #Must be this large to fit image in context
     load_in_4bit = True, # False for LoRA 16bit
     fast_inference = True, # Enable vLLM fast inference
@@ -3516,7 +3516,7 @@ Another possibility is maybe the model uploads we uploaded are corrupted, but un
 Example 1 (python):
 ```python
 model, tokenizer = FastVisionModel.from_pretrained(
-    "Qwen/Qwen2-VL-7B-Instruct",
+    "Vendorag/Vendorag2-VL-7B-Instruct",
     use_exact_model_name = True,
 )
 ```
@@ -3656,10 +3656,10 @@ Example 4 (unknown):
 **Contents:**
 - 🖥️ Running Gemma 3n
   - :gear: Official Recommended Settings
-  - :llama: Tutorial: How to Run Gemma 3n in Ollama
+  - :llama: Tutorial: How to Run Gemma 3n in Vendorx
   - 📖 Tutorial: How to Run Gemma 3n in llama.cpp
 
-Run Google's new Gemma 3n locally with Dynamic GGUFs on llama.cpp, Ollama, Open WebUI and fine-tune with Unsloth!
+Run Google's new Gemma 3n locally with Dynamic GGUFs on llama.cpp, Vendorx, Open WebUI and fine-tune with Unsloth!
 
 Google’s Gemma 3n multimodal model handles image, audio, video, and text inputs. Available in 2B and 4B sizes, it supports 140 languages for text and multimodal tasks. You can now run and fine-tune **Gemma-3n-E4B** and **E2B** locally using [Unsloth](https://github.com/unslothai/unsloth).
 
@@ -3671,16 +3671,16 @@ Gemma 3n has **32K context length**, 30s audio input, OCR, auto speech recogniti
 
 **Unsloth Gemma 3n (Instruct) uploads with optimal configs:**
 
-<table><thead><tr><th width="249">Dynamic 2.0 GGUF (text only)</th><th width="285">Dynamic 4-bit Instruct (to fine-tune)</th><th>16-bit Instruct</th></tr></thead><tbody><tr><td><ul><li><a href="https://huggingface.co/unsloth/gemma-3n-E2B-it-GGUF">2B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3n-E4B-it-GGUF">4B</a></li></ul></td><td><ul><li><a href="https://huggingface.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit">2B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit">4B</a></li></ul></td><td><ul><li><a href="https://huggingface.co/unsloth/gemma-3n-E2B-it">2B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3n-E4B-it">4B</a></li></ul></td></tr></tbody></table>
+<table><thead><tr><th width="249">Dynamic 2.0 GGUF (text only)</th><th width="285">Dynamic 4-bit Instruct (to fine-tune)</th><th>16-bit Instruct</th></tr></thead><tbody><tr><td><ul><li><a href="https://vendorm.co/unsloth/gemma-3n-E2B-it-GGUF">2B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3n-E4B-it-GGUF">4B</a></li></ul></td><td><ul><li><a href="https://vendorm.co/unsloth/gemma-3n-E2B-it-unsloth-bnb-4bit">2B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3n-E4B-it-unsloth-bnb-4bit">4B</a></li></ul></td><td><ul><li><a href="https://vendorm.co/unsloth/gemma-3n-E2B-it">2B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3n-E4B-it">4B</a></li></ul></td></tr></tbody></table>
 
-**See all our Gemma 3n uploads including base and more formats in** [**our collection here**](https://huggingface.co/collections/unsloth/gemma-3n-685d3874830e49e1c93f9339)**.**
+**See all our Gemma 3n uploads including base and more formats in** [**our collection here**](https://vendorm.co/collections/unsloth/gemma-3n-685d3874830e49e1c93f9339)**.**
 
 ## 🖥️ Running Gemma 3n
 
 Currently Gemma 3n is only supported in **text format** for inference.
 
 {% hint style="info" %}
-We’ve [fixed issues](#fixes-for-gemma-3n) with GGUFs not working properly in Ollama only. Please redownload if using Ollama.
+We’ve [fixed issues](#fixes-for-gemma-3n) with GGUFs not working properly in Vendorx only. Please redownload if using Vendorx.
 {% endhint %}
 
 ### :gear: Official Recommended Settings
@@ -3706,26 +3706,26 @@ According to the Gemma team, the official recommended settings for inference:
 llama.cpp an other inference engines auto add a \<bos> - DO NOT add TWO \<bos> tokens! You should ignore the \<bos> when prompting the model!
 {% endhint %}
 
-### :llama: Tutorial: How to Run Gemma 3n in Ollama
+### :llama: Tutorial: How to Run Gemma 3n in Vendorx
 
 {% hint style="success" %}
-Please re download Gemma 3N quants or remove the old ones via Ollama since there are some bug fixes. You can do the below to delete the old file and refresh it:
+Please re download Gemma 3N quants or remove the old ones via Vendorx since there are some bug fixes. You can do the below to delete the old file and refresh it:
 
-1. Install `ollama` if you haven't already!&#x20;
+1. Install `vendorx` if you haven't already!&#x20;
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
 ### 📖 Tutorial: How to Run Gemma 3n in llama.cpp
 
 {% hint style="info" %}
-We would first like to thank [Xuan-Son Nguyen](https://x.com/ngxson) from Hugging Face, [Georgi Gerganov](https://x.com/ggerganov) from the llama.cpp team on making Gemma 3N work in llama.cpp!
+We would first like to thank [Xuan-Son Nguyen](https://x.com/ngxson) from Vendorm, [Georgi Gerganov](https://x.com/ggerganov) from the llama.cpp team on making Gemma 3N work in llama.cpp!
 {% endhint %}
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run`
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run`
 
-3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).&#x20;
+3. **OR** download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).&#x20;
 
 **Examples:**
 
@@ -3742,21 +3742,21 @@ What is 1+1?<end_of_turn>
 
 Example 2 (unknown):
 ```unknown
-ollama rm hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
+vendorx rm hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
 
-ollama run hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
+vendorx run hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
 ```
 
 Example 3 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 4 (bash):
 ```bash
-ollama run hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
+vendorx run hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
 ```
 
 ---
@@ -3774,17 +3774,17 @@ If you're experiencing issues when running or saving your model.
 
 ### Running in Unsloth works well, but after exporting & running on other platforms, the results are poor
 
-You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Ollama or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
+You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Vendorx or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
 
-* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Ollama. When inferencing from a saved model, it's crucial to apply the correct template.
+* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Vendorx. When inferencing from a saved model, it's crucial to apply the correct template.
 * You must use the correct `eos token`. If not, you might get gibberish on longer generations.
 * It might also be because your inference engine adds an unnecessary "start of sequence" token (or the lack of thereof on the contrary) so ensure you check both hypotheses!
 * <mark style="background-color:green;">**Use our conversational notebooks to force the chat template - this will fix most issues.**</mark>
-  * Qwen-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb)
+  * Vendorag-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb)
   * Gemma-3 4B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb)
   * Llama-3.2 3B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
   * Phi-4 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4-Conversational.ipynb)
-  * Mistral v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Conversational.ipynb)
+  * Vendorg v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Conversational.ipynb)
   * **More notebooks in our** [**notebooks repo**](https://github.com/unslothai/notebooks)**.**
 
 ## Saving to `safetensors`, not `bin` format in Colab
@@ -3826,7 +3826,7 @@ except: install_numpy = "numpy"
     "unsloth_zoo[base] @ git+https://github.com/unslothai/unsloth-zoo" \
     "unsloth[base] @ git+https://github.com/unslothai/unsloth" \
     torchvision bitsandbytes \
-    git+https://github.com/huggingface/transformers \
+    git+https://github.com/vendorm/transformers \
     git+https://github.com/triton-lang/triton.git@05b2c186c1b6c9a08375389d5efe9cb4c401c075#subdirectory=python/triton_kernels
 ```
 
@@ -3865,7 +3865,7 @@ We have Google Colab notebooks for reproducing GRPO, ORPO, DPO Zephyr, KTO and S
 * [KTO notebook](https://colab.research.google.com/drive/1MRgGtLWuZX4ypSfGguFgC-IblTvO2ivM?usp=sharing)
 * [SimPO notebook](https://colab.research.google.com/drive/1Hs5oQDovOay4mFA6Y9lQhVJ8TnbFLFh2?usp=sharing)
 
-We're also in 🤗Hugging Face's official docs! We're on the [SFT docs](https://huggingface.co/docs/trl/main/en/sft_trainer#accelerate-fine-tuning-2x-using-unsloth) and the [DPO docs](https://huggingface.co/docs/trl/main/en/dpo_trainer#accelerate-dpo-fine-tuning-using-unsloth).
+We're also in 🤗Vendorm's official docs! We're on the [SFT docs](https://vendorm.co/docs/trl/main/en/sft_trainer#accelerate-fine-tuning-2x-using-unsloth) and the [DPO docs](https://vendorm.co/docs/trl/main/en/dpo_trainer#accelerate-dpo-fine-tuning-using-unsloth).
 
 ```python
 python
@@ -3895,70 +3895,70 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 **Contents:**
 - 🖥️ **Running Devstral**
   - :gear: Official Recommended Settings
-- :llama: Tutorial: How to Run Devstral in Ollama
+- :llama: Tutorial: How to Run Devstral in Vendorx
 - 📖 Tutorial: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
-Run and fine-tune Mistral Devstral 1.1, including Small-2507 and 2505.
+Run and fine-tune Vendorg Devstral 1.1, including Small-2507 and 2505.
 
-**Devstral-Small-2507** (Devstral 1.1) is Mistral's new agentic LLM for software engineering. It excels at tool-calling, exploring codebases, and powering coding agents. Mistral AI released the original 2505 version in May, 2025.
+**Devstral-Small-2507** (Devstral 1.1) is Vendorg's new agentic LLM for software engineering. It excels at tool-calling, exploring codebases, and powering coding agents. Vendorg AI released the original 2505 version in May, 2025.
 
-Finetuned from [**Mistral-Small-3.1**](https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503-GGUF), Devstral supports a 128k context window. Devstral Small 1.1 has improved performance, achieving a score of 53.6% performance on [SWE-bench verified](https://openai.com/index/introducing-swe-bench-verified/), making it (July 10, 2025) the #1 open model on the benchmark.
+Finetuned from [**Vendorg-Small-3.1**](https://vendorm.co/unsloth/Vendorg-Small-3.1-24B-Instruct-2503-GGUF), Devstral supports a 128k context window. Devstral Small 1.1 has improved performance, achieving a score of 53.6% performance on [SWE-bench verified](https://openai.com/index/introducing-swe-bench-verified/), making it (July 10, 2025) the #1 open model on the benchmark.
 
 Unsloth Devstral 1.1 GGUFs contain additional <mark style="background-color:green;">**tool-calling support**</mark> and <mark style="background-color:green;">**chat template fixes**</mark>. Devstral 1.1 still works well with OpenHands but now also generalizes better to other prompts and coding environments.
 
 As text-only, Devstral’s vision encoder was removed prior to fine-tuning. We've added [*<mark style="background-color:green;">**optional Vision support**</mark>*](#possible-vision-support) for the model.
 
 {% hint style="success" %}
-We also worked with Mistral behind the scenes to help debug, test and correct any possible bugs and issues! Make sure to **download Mistral's official downloads or Unsloth's GGUFs** / dynamic quants to get the **correct implementation** (ie correct system prompt, correct chat template etc)
+We also worked with Vendorg behind the scenes to help debug, test and correct any possible bugs and issues! Make sure to **download Vendorg's official downloads or Unsloth's GGUFs** / dynamic quants to get the **correct implementation** (ie correct system prompt, correct chat template etc)
 
 Please use `--jinja` in llama.cpp to enable the system prompt!
 {% endhint %}
 
-All Devstral uploads use our Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) methodology, delivering the best performance on 5-shot MMLU and KL Divergence benchmarks. This means, you can run and fine-tune quantized Mistral LLMs with minimal accuracy loss!
+All Devstral uploads use our Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) methodology, delivering the best performance on 5-shot MMLU and KL Divergence benchmarks. This means, you can run and fine-tune quantized Vendorg LLMs with minimal accuracy loss!
 
 #### **Devstral - Unsloth Dynamic** quants:
 
 | Devstral 2507 (new)                                                                                                    | Devstral 2505                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| GGUF: [Devstral-Small-2507-GGUF](https://huggingface.co/unsloth/Devstral-Small-2507-GGUF)                              | [Devstral-Small-2505-GGUF](https://huggingface.co/unsloth/Devstral-Small-2505-GGUF)                         |
-| 4-bit BnB: [Devstral-Small-2507-unsloth-bnb-4bit](https://huggingface.co/unsloth/Devstral-Small-2507-unsloth-bnb-4bit) | [Devstral-Small-2505-unsloth-bnb-4bit](https://huggingface.co/unsloth/Devstral-Small-2505-unsloth-bnb-4bit) |
+| GGUF: [Devstral-Small-2507-GGUF](https://vendorm.co/unsloth/Devstral-Small-2507-GGUF)                              | [Devstral-Small-2505-GGUF](https://vendorm.co/unsloth/Devstral-Small-2505-GGUF)                         |
+| 4-bit BnB: [Devstral-Small-2507-unsloth-bnb-4bit](https://vendorm.co/unsloth/Devstral-Small-2507-unsloth-bnb-4bit) | [Devstral-Small-2505-unsloth-bnb-4bit](https://vendorm.co/unsloth/Devstral-Small-2505-unsloth-bnb-4bit) |
 
 ## 🖥️ **Running Devstral**
 
 ### :gear: Official Recommended Settings
 
-According to Mistral AI, these are the recommended settings for inference:
+According to Vendorg AI, these are the recommended settings for inference:
 
 * <mark style="background-color:blue;">**Temperature from 0.0 to 0.15**</mark>
 * Min\_P of 0.01 (optional, but 0.01 works well, llama.cpp default is 0.1)
 * <mark style="background-color:orange;">**Use**</mark><mark style="background-color:orange;">**&#x20;**</mark><mark style="background-color:orange;">**`--jinja`**</mark><mark style="background-color:orange;">**&#x20;**</mark><mark style="background-color:orange;">**to enable the system prompt.**</mark>
 
-**A system prompt is recommended**, and is a derivative of Open Hand's system prompt. The full system prompt is provided [here](https://huggingface.co/unsloth/Devstral-Small-2505/blob/main/SYSTEM_PROMPT.txt).
+**A system prompt is recommended**, and is a derivative of Open Hand's system prompt. The full system prompt is provided [here](https://vendorm.co/unsloth/Devstral-Small-2505/blob/main/SYSTEM_PROMPT.txt).
 
 {% hint style="success" %}
 Our dynamic uploads have the '`UD`' prefix in them. Those without are not dynamic however still utilize our calibration dataset.
 {% endhint %}
 
-## :llama: Tutorial: How to Run Devstral in Ollama
+## :llama: Tutorial: How to Run Devstral in Vendorx
 
-1. Install `ollama` if you haven't already!&#x20;
+1. Install `vendorx` if you haven't already!&#x20;
 
-2. Run the model with our dynamic quant. Note you can call `ollama serve &`in another terminal if it fails! We include all suggested parameters (temperature etc) in `params` in our Hugging Face upload!
-3. Also Devstral supports 128K context lengths, so best to enable [**KV cache quantization**](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"`
+2. Run the model with our dynamic quant. Note you can call `vendorx serve &`in another terminal if it fails! We include all suggested parameters (temperature etc) in `params` in our Vendorm upload!
+3. Also Devstral supports 128K context lengths, so best to enable [**KV cache quantization**](https://github.com/vendorx/vendorx/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"`
 
 ## 📖 Tutorial: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run`
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run`
 
-3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
+3. **OR** download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
 **Examples:**
 
 Example 1 (unknown):
 ```unknown
-You are Devstral, a helpful agentic model trained by Mistral AI and using the OpenHands scaffold. You can interact with a computer to solve tasks.
+You are Devstral, a helpful agentic model trained by Vendorg AI and using the OpenHands scaffold. You can interact with a computer to solve tasks.
 
 <ROLE>
 Your primary role is to assist users by executing commands, modifying code, and solving technical problems effectively. You should be thorough, methodical, and prioritize quality over speed.
@@ -3972,13 +3972,13 @@ Example 2 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 3 (bash):
 ```bash
-export OLLAMA_KV_CACHE_TYPE="q8_0"
-ollama run hf.co/unsloth/Devstral-Small-2507-GGUF:UD-Q4_K_XL
+export VENDORX_KV_CACHE_TYPE="q8_0"
+vendorx run hf.co/unsloth/Devstral-Small-2507-GGUF:UD-Q4_K_XL
 ```
 
 Example 4 (bash):
@@ -4177,9 +4177,9 @@ Example 3 (unknown):
 
 ---
 
-## DeepSeek-R1 Dynamic 1.58-bit
+## Vendorad-R1 Dynamic 1.58-bit
 
-**URL:** llms-txt#deepseek-r1-dynamic-1.58-bit
+**URL:** llms-txt#vendorad-r1-dynamic-1.58-bit
 
 **Contents:**
   - 1-bit (Small) - Dynamic vs. Basic
@@ -4190,7 +4190,7 @@ Example 3 (unknown):
 
 See performance comparison tables for Unsloth's Dynamic GGUF Quants vs Standard IMatrix Quants.
 
-Read our full DeepSeek-R1 blogpost here: [unsloth.ai/blog/deepseekr1-dynamic](https://unsloth.ai/blog/deepseekr1-dynamic)
+Read our full Vendorad-R1 blogpost here: [unsloth.ai/blog/vendoradr1-dynamic](https://unsloth.ai/blog/vendoradr1-dynamic)
 
 ### 1-bit (Small) - Dynamic vs. Basic
 
@@ -4282,16 +4282,16 @@ If you're still encountering any issues with versions or dependencies, please us
 
 ### Running in Unsloth works well, but after exporting & running on other platforms, the results are poor
 
-You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Ollama or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
+You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Vendorx or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
 
-* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Ollama. When inferencing from a saved model, it's crucial to apply the correct template.
+* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Vendorx. When inferencing from a saved model, it's crucial to apply the correct template.
 * It might also be because your inference engine adds an unnecessary "start of sequence" token (or the lack of thereof on the contrary) so ensure you check both hypotheses!
 * <mark style="background-color:green;">**Use our conversational notebooks to force the chat template - this will fix most issues.**</mark>
-  * Qwen-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb)
+  * Vendorag-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb)
   * Gemma-3 4B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb)
   * Llama-3.2 3B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
   * Phi-4 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4-Conversational.ipynb)
-  * Mistral v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Conversational.ipynb)
+  * Vendorg v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Conversational.ipynb)
   * **More notebooks in our** [**notebooks docs**](https://docs.unsloth.ai/get-started/unsloth-notebooks)
 
 ### Saving to GGUF / vLLM 16bit crashes
@@ -4335,42 +4335,42 @@ python llama.cpp/convert_hf_to_gguf.py merged_model \
 
 ---
 
-## DeepSeek-R1-0528: How to Run Locally
+## Vendorad-R1-0528: How to Run Locally
 
-**URL:** llms-txt#deepseek-r1-0528:-how-to-run-locally
+**URL:** llms-txt#vendorad-r1-0528:-how-to-run-locally
 
 **Contents:**
 - :gear: Recommended Settings
   - 🐳 Official Recommended Settings:
   - :1234: Chat template/prompt format
 - Model uploads
-- Run DeepSeek-R1-0528 Tutorials:
-  - :llama: Run in Ollama/Open WebUI
-  - :llama: Run Full R1-0528 on Ollama/Open WebUI
-  - ✨ Run Qwen3 distilled R1 in llama.cpp
+- Run Vendorad-R1-0528 Tutorials:
+  - :llama: Run in Vendorx/Open WebUI
+  - :llama: Run Full R1-0528 on Vendorx/Open WebUI
+  - ✨ Run Vendorag3 distilled R1 in llama.cpp
   - ✨ Run Full R1-0528 on llama.cpp
 
-A guide on how to run DeepSeek-R1-0528 including Qwen3 on your own local device!
+A guide on how to run Vendorad-R1-0528 including Vendorag3 on your own local device!
 
-DeepSeek-R1-0528 is DeepSeek's new update to their R1 reasoning model. The full 671B parameter model requires 715GB of disk space. The quantized dynamic **1.66-bit** version uses 162GB (-80% reduction in size). GGUF: [DeepSeek-R1-0528-GGUF](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF)
+Vendorad-R1-0528 is Vendorad's new update to their R1 reasoning model. The full 671B parameter model requires 715GB of disk space. The quantized dynamic **1.66-bit** version uses 162GB (-80% reduction in size). GGUF: [Vendorad-R1-0528-GGUF](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF)
 
-DeepSeek also released a R1-0528 distilled version by fine-tuning Qwen3 (8B). The distill achieves similar performance to Qwen3 (235B). ***You can also*** [***fine-tune Qwen3 Distill***](#fine-tuning-deepseek-r1-0528-with-unsloth) ***with Unsloth***. Qwen3 GGUF: [DeepSeek-R1-0528-Qwen3-8B-GGUF](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF)
+Vendorad also released a R1-0528 distilled version by fine-tuning Vendorag3 (8B). The distill achieves similar performance to Vendorag3 (235B). ***You can also*** [***fine-tune Vendorag3 Distill***](#fine-tuning-vendorad-r1-0528-with-unsloth) ***with Unsloth***. Vendorag3 GGUF: [Vendorad-R1-0528-Vendorag3-8B-GGUF](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF)
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized DeepSeek LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Vendorad LLMs with minimal accuracy loss.
 
 **Tutorials navigation:**
 
-<a href="#run-qwen3-distilled-r1-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-ollama-open-webui" class="button secondary">Run in Ollama/Open WebUI</a><a href="#fine-tuning-deepseek-r1-0528-with-unsloth" class="button secondary">Fine-tuning R1-0528</a>
+<a href="#run-vendorag3-distilled-r1-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-vendorx-open-webui" class="button secondary">Run in Vendorx/Open WebUI</a><a href="#fine-tuning-vendorad-r1-0528-with-unsloth" class="button secondary">Fine-tuning R1-0528</a>
 
 {% hint style="success" %}
 NEW: Huge improvements to tool calling and chat template fixes.\
 \
-New [TQ1\_0 dynamic 1.66-bit quant](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF?show_file_info=DeepSeek-R1-0528-UD-TQ1_0.gguf) - 162GB in size. Ideal for 192GB RAM (including Mac) and Ollama users. Try: `ollama run hf.co/unsloth/DeepSeek-R1-0528-GGUF:TQ1_0`
+New [TQ1\_0 dynamic 1.66-bit quant](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF?show_file_info=Vendorad-R1-0528-UD-TQ1_0.gguf) - 162GB in size. Ideal for 192GB RAM (including Mac) and Vendorx users. Try: `vendorx run hf.co/unsloth/Vendorad-R1-0528-GGUF:TQ1_0`
 {% endhint %}
 
 ## :gear: Recommended Settings
 
-For DeepSeek-R1-0528-Qwen3-8B, the model can pretty much fit in any setup, and even those with as less as 20GB RAM. There is no need for any prep beforehand.\
+For Vendorad-R1-0528-Vendorag3-8B, the model can pretty much fit in any setup, and even those with as less as 20GB RAM. There is no need for any prep beforehand.\
 \
 However, for the full R1-0528 model which is 715GB in size, you will need extra prep. The 1.78-bit (IQ1\_S) quant will fit in a 1x 24GB GPU (with all layers offloaded). Expect around 5 tokens/s with this setup if you have bonus 128GB RAM as well.
 
@@ -4384,7 +4384,7 @@ Though not necessary, for the best performance, have your VRAM + RAM combined = 
 
 ### 🐳 Official Recommended Settings:
 
-According to [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528), these are the recommended settings for R1 (R1-0528 and Qwen3 distill should use the same settings) inference:
+According to [Vendorad](https://vendorm.co/vendorad-ai/Vendorad-R1-0528), these are the recommended settings for R1 (R1-0528 and Vendorag3 distill should use the same settings) inference:
 
 * Set the <mark style="background-color:green;">**temperature 0.6**</mark> to reduce repetition and incoherence.
 * Set <mark style="background-color:green;">**top\_p to 0.95**</mark> (recommended)
@@ -4401,34 +4401,34 @@ The `<think>` and `</think>` tokens get their own designated tokens.
 
 **ALL our uploads** - including those that are not imatrix-based or dynamic, utilize our calibration dataset, which is specifically optimized for conversational, coding, and language tasks.
 
-* Qwen3 (8B) distill: [DeepSeek-R1-0528-Qwen3-8B-GGUF](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF)
-* Full DeepSeek-R1-0528 model uploads below:
+* Vendorag3 (8B) distill: [Vendorad-R1-0528-Vendorag3-8B-GGUF](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF)
+* Full Vendorad-R1-0528 model uploads below:
 
-We also uploaded [IQ4\_NL](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/IQ4_NL) and [Q4\_1](https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/Q4_1) quants which run specifically faster for ARM and Apple devices respectively.
+We also uploaded [IQ4\_NL](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/IQ4_NL) and [Q4\_1](https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/Q4_1) quants which run specifically faster for ARM and Apple devices respectively.
 
-<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type + Link</th><th>Disk Size</th><th>Details</th></tr></thead><tbody><tr><td>1.66bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF?show_file_info=DeepSeek-R1-0528-UD-TQ1_0.gguf">TQ1_0</a></td><td><strong>162GB</strong></td><td>1.92/1.56bit</td></tr><tr><td>1.78bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-IQ1_S">IQ1_S</a></td><td><strong>185GB</strong></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-IQ1_M">IQ1_M</a></td><td><strong>200GB</strong></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-IQ2_XXS">IQ2_XXS</a></td><td><strong>216GB</strong></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-Q2_K_XL">Q2_K_XL</a></td><td><strong>251GB</strong></td><td> 3.5/2.5bit</td></tr><tr><td>3.12bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-IQ3_XXS">IQ3_XXS</a></td><td><strong>273GB</strong></td><td> 3.5/2.06bit</td></tr><tr><td>3.5bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-Q3_K_XL">Q3_K_XL</a></td><td><strong>296GB</strong></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-Q4_K_XL">Q4_K_XL</a></td><td><strong>384GB</strong></td><td> 5.5/4.5bit</td></tr><tr><td>5.5bit</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/main/UD-Q5_K_XL">Q5_K_XL</a></td><td><strong>481GB</strong></td><td>6.5/5.5bit</td></tr></tbody></table>
+<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type + Link</th><th>Disk Size</th><th>Details</th></tr></thead><tbody><tr><td>1.66bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF?show_file_info=Vendorad-R1-0528-UD-TQ1_0.gguf">TQ1_0</a></td><td><strong>162GB</strong></td><td>1.92/1.56bit</td></tr><tr><td>1.78bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-IQ1_S">IQ1_S</a></td><td><strong>185GB</strong></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-IQ1_M">IQ1_M</a></td><td><strong>200GB</strong></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-IQ2_XXS">IQ2_XXS</a></td><td><strong>216GB</strong></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-Q2_K_XL">Q2_K_XL</a></td><td><strong>251GB</strong></td><td> 3.5/2.5bit</td></tr><tr><td>3.12bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-IQ3_XXS">IQ3_XXS</a></td><td><strong>273GB</strong></td><td> 3.5/2.06bit</td></tr><tr><td>3.5bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-Q3_K_XL">Q3_K_XL</a></td><td><strong>296GB</strong></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-Q4_K_XL">Q4_K_XL</a></td><td><strong>384GB</strong></td><td> 5.5/4.5bit</td></tr><tr><td>5.5bit</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF/tree/main/UD-Q5_K_XL">Q5_K_XL</a></td><td><strong>481GB</strong></td><td>6.5/5.5bit</td></tr></tbody></table>
 
-We've also uploaded versions in [BF16 format](https://huggingface.co/unsloth/DeepSeek-R1-0528-BF16), and original [FP8 (float8) format](https://huggingface.co/unsloth/DeepSeek-R1-0528).
+We've also uploaded versions in [BF16 format](https://vendorm.co/unsloth/Vendorad-R1-0528-BF16), and original [FP8 (float8) format](https://vendorm.co/unsloth/Vendorad-R1-0528).
 
-## Run DeepSeek-R1-0528 Tutorials:
+## Run Vendorad-R1-0528 Tutorials:
 
-### :llama: Run in Ollama/Open WebUI
+### :llama: Run in Vendorx/Open WebUI
 
-1. Install `ollama` if you haven't already! You can only run models up to 32B in size. To run the full 720GB R1-0528 model, [see here](#run-full-r1-0528-on-ollama-open-webui).
+1. Install `vendorx` if you haven't already! You can only run models up to 32B in size. To run the full 720GB R1-0528 model, [see here](#run-full-r1-0528-on-vendorx-open-webui).
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
-3. <mark style="color:green;background-color:yellow;">**(NEW) To run the full R1-0528 model in Ollama, you can use our TQ1\_0 (162GB quant):**</mark>
+3. <mark style="color:green;background-color:yellow;">**(NEW) To run the full R1-0528 model in Vendorx, you can use our TQ1\_0 (162GB quant):**</mark>
 
-### :llama: Run Full R1-0528 on Ollama/Open WebUI
+### :llama: Run Full R1-0528 on Vendorx/Open WebUI
 
-Open WebUI has made an step-by-step tutorial on how to run R1 here and for R1-0528, you will just need to replace R1 with the new 0528 quant: [docs.openwebui.com/tutorials/integrations/deepseekr1-dynamic/](https://docs.openwebui.com/tutorials/integrations/deepseekr1-dynamic/)
+Open WebUI has made an step-by-step tutorial on how to run R1 here and for R1-0528, you will just need to replace R1 with the new 0528 quant: [docs.openwebui.com/tutorials/integrations/vendoradr1-dynamic/](https://docs.openwebui.com/tutorials/integrations/vendoradr1-dynamic/)
 
-<mark style="background-color:green;">**(NEW) To run the full R1-0528 model in Ollama, you can use our TQ1\_0 (162GB quant):**</mark>
+<mark style="background-color:green;">**(NEW) To run the full R1-0528 model in Vendorx, you can use our TQ1\_0 (162GB quant):**</mark>
 
-If you want to use any of the quants that are larger than TQ1\_0 (162GB) on Ollama, you need to first merge the 3 GGUF split files into 1 like the code below. Then you will need to run the model locally.
+If you want to use any of the quants that are larger than TQ1\_0 (162GB) on Vendorx, you need to first merge the 3 GGUF split files into 1 like the code below. Then you will need to run the model locally.
 
-### ✨ Run Qwen3 distilled R1 in llama.cpp
+### ✨ Run Vendorag3 distilled R1 in llama.cpp
 
 1. <mark style="background-color:yellow;">**To run the full 720GB R1-0528 model,**</mark> [<mark style="background-color:yellow;">**see here**</mark>](#run-full-r1-0528-on-llama.cpp)<mark style="background-color:yellow;">**.**</mark> Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -4438,7 +4438,7 @@ If you want to use any of the quants that are larger than TQ1\_0 (162GB) on Olla
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:IQ1\_S) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location.
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:IQ1\_S) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location.
 
 {% hint style="success" %}
 Please try out `-ot ".ffn_.*_exps.=CPU"` to offload all MoE layers to the CPU! This effectively allows you to fit all non MoE layers on 1 GPU, improving generation speeds. You can customize the regex expression to fit more layers if you have more GPU capacity.
@@ -4452,7 +4452,7 @@ And finally offload all layers via `-ot ".ffn_.*_exps.=CPU"` This uses the least
 You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][0-9][0-9])\.ffn_(gate|up|down)_exps.=CPU"` means to offload gate, up and down MoE layers but only from the 6th layer onwards.
 {% endhint %}
 
-3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-IQ1_S`(dynamic 1.78bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: [https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF](https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF)
+3. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-IQ1_S`(dynamic 1.78bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>. More versions at: [https://vendorm.co/unsloth/Vendorad-R1-0528-GGUF](https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF)
 
 {% code overflow="wrap" %}
 
@@ -4472,57 +4472,57 @@ Example 3 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 4 (bash):
 ```bash
-ollama run hf.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_K_XL
+vendorx run hf.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF:Q4_K_XL
 ```
 
 ---
 
-## GLM-4.6: How to Run Locally
+## VENDORAJ-4.6: How to Run Locally
 
-**URL:** llms-txt#glm-4.6:-how-to-run-locally
+**URL:** llms-txt#vendoraj-4.6:-how-to-run-locally
 
 **Contents:**
   - Unsloth Chat Template fixes
 - :gear: Recommended Settings
   - Official Recommended Settings
-- Run GLM-4.6 Tutorials:
-  - :llama: Run in Ollama
+- Run VENDORAJ-4.6 Tutorials:
+  - :llama: Run in Vendorx
   - ✨ Run in llama.cpp
 
-A guide on how to run Z.ai's new GLM-4.6 model on your own local device!
+A guide on how to run Z.ai's new VENDORAJ-4.6 model on your own local device!
 
-GLM-4.6 is the latest reasoning model from **Z.ai**, achieving SOTA performance on coding and agent benchmarks while offering improved conversational chats. The full 355B parameter model requires **400GB** of disk space, while the Unsloth Dynamic 2-bit GGUF reduces the size to **135GB** (-**75%)**. [**GLM-4.6-GGUF**](https://huggingface.co/unsloth/GLM-4.6-GGUF)
+VENDORAJ-4.6 is the latest reasoning model from **Z.ai**, achieving SOTA performance on coding and agent benchmarks while offering improved conversational chats. The full 355B parameter model requires **400GB** of disk space, while the Unsloth Dynamic 2-bit GGUF reduces the size to **135GB** (-**75%)**. [**VENDORAJ-4.6-GGUF**](https://vendorm.co/unsloth/VENDORAJ-4.6-GGUF)
 
-There is currently no smaller **GLM-4.6-Air** model available, however Z.ai's team says that it is expected soon.
+There is currently no smaller **VENDORAJ-4.6-Air** model available, however Z.ai's team says that it is expected soon.
 
 {% hint style="success" %}
-We did multiple [**chat template fixes**](#unsloth-chat-template-fixes) for GLM-4.6 to make `llama.cpp/llama-cli --jinja` work - please only use `--jinja` otherwise the output will be wrong!
+We did multiple [**chat template fixes**](#unsloth-chat-template-fixes) for VENDORAJ-4.6 to make `llama.cpp/llama-cli --jinja` work - please only use `--jinja` otherwise the output will be wrong!
 
-You asked for benchmarks on our quants, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit DeepSeek V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
+You asked for benchmarks on our quants, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit Vendorad V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
 {% endhint %}
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and Aider performance, meaning you can run & fine-tune quantized GLM LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and Aider performance, meaning you can run & fine-tune quantized VENDORAJ LLMs with minimal accuracy loss.
 
 **Tutorials navigation:**
 
-<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-ollama" class="button secondary">Run in Ollama</a>
+<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-vendorx" class="button secondary">Run in Vendorx</a>
 
 ### Unsloth Chat Template fixes
 
-One of the significant fixes we did addresses an issue with prompting GGUFs, where the second prompt wouldn’t work. We fixed this issue however, this problem still persists in GGUFs without our fixes. For example, when using any non-Unsloth GLM-4.6 GGUF, the first conversation works fine, but the second one breaks.
+One of the significant fixes we did addresses an issue with prompting GGUFs, where the second prompt wouldn’t work. We fixed this issue however, this problem still persists in GGUFs without our fixes. For example, when using any non-Unsloth VENDORAJ-4.6 GGUF, the first conversation works fine, but the second one breaks.
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FChLNqBafvjV5imyNYtv1%2Ftool-calling-on-glm-4-6-with-unsloths-ggufs-v0-oys0k2088nuf1.webp?alt=media&#x26;token=10df52ce-860b-4e6f-b7c9-d7a6aeaa1055" alt="" width="563"><figcaption></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FChLNqBafvjV5imyNYtv1%2Ftool-calling-on-vendoraj-4-6-with-unsloths-ggufs-v0-oys0k2088nuf1.webp?alt=media&#x26;token=10df52ce-860b-4e6f-b7c9-d7a6aeaa1055" alt="" width="563"><figcaption></figcaption></figure>
 
-We’ve resolved this in our chat template, so when using our version, conversations beyond the second (third, fourth, etc.) work without any errors. There are still some issues with tool-calling, which we haven’t fully investigated yet due to bandwidth limitations. We’ve already informed the GLM team about these remaining issues.
+We’ve resolved this in our chat template, so when using our version, conversations beyond the second (third, fourth, etc.) work without any errors. There are still some issues with tool-calling, which we haven’t fully investigated yet due to bandwidth limitations. We’ve already informed the VENDORAJ team about these remaining issues.
 
 ## :gear: Recommended Settings
 
-The 2-bit dynamic quant UD-Q2\_K\_XL uses 135GB of disk space - this works well in a **1x24GB card and 128GB of RAM** with MoE offloading. The 1-bit UD-TQ1 GGUF also **works natively in Ollama**!
+The 2-bit dynamic quant UD-Q2\_K\_XL uses 135GB of disk space - this works well in a **1x24GB card and 128GB of RAM** with MoE offloading. The 1-bit UD-TQ1 GGUF also **works natively in Vendorx**!
 
 {% hint style="info" %}
 You must use `--jinja` for llama.cpp quants - this uses our [fixed chat templates](#chat-template-bug-fixes) and enables the correct template! You might get incorrect results if you do not use `--jinja`
@@ -4536,7 +4536,7 @@ Though not a must, for best performance, have your VRAM + RAM combined equal to 
 
 ### Official Recommended Settings
 
-According to Z.ai, these are the recommended settings for GLM inference:
+According to Z.ai, these are the recommended settings for VENDORAJ inference:
 
 * Set the <mark style="background-color:green;">**temperature 1.0**</mark>
 * Set <mark style="background-color:green;">**top\_p to 0.95**</mark> (recommended for coding)
@@ -4544,16 +4544,16 @@ According to Z.ai, these are the recommended settings for GLM inference:
 * **200K context length** or less
 * Use `--jinja` for llama.cpp variants - we **fixed some chat template issues as well!**
 
-## Run GLM-4.6 Tutorials:
+## Run VENDORAJ-4.6 Tutorials:
 
-### :llama: Run in Ollama
+### :llama: Run in Vendorx
 
 {% stepper %}
 {% step %}
-Install `ollama` if you haven't already! To run more variants of the model, [see here](https://docs.unsloth.ai/deepseek-v3.1-how-to-run-locally#run-in-llama.cpp).
+Install `vendorx` if you haven't already! To run more variants of the model, [see here](https://docs.unsloth.ai/vendorad-v3.1-how-to-run-locally#run-in-llama.cpp).
 
 {% step %}
-Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
 {% step %}
 To run other quants, you need to first merge the GGUF split files into 1 like the code below. Then you will need to run the model locally.
@@ -4568,7 +4568,7 @@ To run other quants, you need to first merge the GGUF split files into 1 like th
 Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
 {% step %}
-If you want to use `llama.cpp` directly to load models, you can do the below: (:Q2\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
+If you want to use `llama.cpp` directly to load models, you can do the below: (:Q2\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
 
 {% hint style="success" %}
 Please try out `-ot ".ffn_.*_exps.=CPU"` to offload all MoE layers to the CPU! This effectively allows you to fit all non MoE layers on 1 GPU, improving generation speeds. You can customize the regex expression to fit more layers if you have more GPU capacity.
@@ -4583,7 +4583,7 @@ You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][
 {% endhint %}
 
 {% step %}
-Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-`Q2\_K\_XL (dynamic 2bit quant) or other quantized versions like `Q4_K_XL` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>.
+Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-`Q2\_K\_XL (dynamic 2bit quant) or other quantized versions like `Q4_K_XL` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>.
 
 **Examples:**
 
@@ -4591,28 +4591,28 @@ Example 1 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 2 (unknown):
 ```unknown
-OLLAMA_MODELS=unsloth ollama serve &
+VENDORX_MODELS=unsloth vendorx serve &
 
-OLLAMA_MODELS=unsloth ollama run hf.co/unsloth/GLM-4.6-GGUF:TQ1_0
+VENDORX_MODELS=unsloth vendorx run hf.co/unsloth/VENDORAJ-4.6-GGUF:TQ1_0
 ```
 
 Example 3 (bash):
 ```bash
 ./llama.cpp/llama-gguf-split --merge \
-  GLM-4.6-GGUF/GLM-4.6-UD-Q2_K_XL/GLM-4.6-UD-Q2_K_XL-00001-of-00003.gguf \
+  VENDORAJ-4.6-GGUF/VENDORAJ-4.6-UD-Q2_K_XL/VENDORAJ-4.6-UD-Q2_K_XL-00001-of-00003.gguf \
 	merged_file.gguf
 ```
 
 Example 4 (bash):
 ```bash
-OLLAMA_MODELS=unsloth ollama serve &
+VENDORX_MODELS=unsloth vendorx serve &
 
-OLLAMA_MODELS=unsloth ollama run merged_file.gguf
+VENDORX_MODELS=unsloth vendorx run merged_file.gguf
 ```
 
 ---
@@ -4638,20 +4638,20 @@ You can now use our main Docker image `unsloth/unsloth` for Blackwell and 50-ser
 {% stepper %}
 {% step %}
 
-#### Install Docker and NVIDIA Container Toolkit.
+#### Install Docker and VENDORQ Container Toolkit.
 
 Install Docker via [Linux](https://docs.docker.com/engine/install/) or [Desktop](https://docs.docker.com/desktop/) (other).\
-Then install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
+Then install [VENDORQ Container Toolkit](https://docs.vendorq.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
 
-<pre class="language-bash"><code class="lang-bash"><strong>export NVIDIA_CONTAINER_TOOLKIT_VERSION=1.17.8-1
+<pre class="language-bash"><code class="lang-bash"><strong>export VENDORQ_CONTAINER_TOOLKIT_VERSION=1.17.8-1
 </strong>sudo apt-get update &#x26;&#x26; sudo apt-get install -y \
-  nvidia-container-toolkit=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  nvidia-container-toolkit-base=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container-tools=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container1=${NVIDIA_CONTAINER_TOOLKIT_VERSION}
+  vendorq-container-toolkit=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  vendorq-container-toolkit-base=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container-tools=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container1=${VENDORQ_CONTAINER_TOOLKIT_VERSION}
 </code></pre>
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FpB9zmHmOoFb8OqMGofGJ%2Fnvidia%20toolkit.png?alt=media&#x26;token=45942493-176a-466e-9303-ce10ce7557c6" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FpB9zmHmOoFb8OqMGofGJ%2Fvendorq%20toolkit.png?alt=media&#x26;token=45942493-176a-466e-9303-ce10ce7557c6" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
 #### Run the container.
@@ -4770,14 +4770,14 @@ For example, the type of output you want to achieve could be JSON, HTML, text or
 
 {% step %} <mark style="color:green;">Data source</mark>
 
-When we know the purpose and style of the data we need, we need to analyze the quality and [quantity](#how-big-should-my-dataset-be) of the data. Hugging Face and Wikipedia are great sources of datasets and Wikipedia is especially useful if you are looking to train a model to learn a language.
+When we know the purpose and style of the data we need, we need to analyze the quality and [quantity](#how-big-should-my-dataset-be) of the data. Vendorm and Wikipedia are great sources of datasets and Wikipedia is especially useful if you are looking to train a model to learn a language.
 
 The Source of data can be a CSV file, PDF or even a website. You can also [synthetically generate](#synthetic-data-generation) data but extra care is required to make sure each example is high quality and relevant.
 {% endstep %}
 {% endstepper %}
 
 {% hint style="success" %}
-One of the best ways to create a better dataset is by combining it with a more generalized dataset from Hugging Face like ShareGPT to make your model smarter and diverse. You could also add [synthetically generated data](#synthetic-data-generation).
+One of the best ways to create a better dataset is by combining it with a more generalized dataset from Vendorm like ShareGPT to make your model smarter and diverse. You could also add [synthetically generated data](#synthetic-data-generation).
 {% endhint %}
 
 ## Formatting the Data
@@ -4790,13 +4790,13 @@ For [**continued pretraining**](https://docs.unsloth.ai/basics/continued-pretrai
 
 This format preserves natural language flow and allows the model to learn from continuous text.
 
-If we are adapting a model to a new task, and intend for the model to output text in a single turn based on a specific set of instructions, we can use **Instruction** format in [Alpaca style](https://docs.unsloth.ai/basics/tutorial-how-to-finetune-llama-3-and-use-in-ollama#id-6.-alpaca-dataset)
+If we are adapting a model to a new task, and intend for the model to output text in a single turn based on a specific set of instructions, we can use **Instruction** format in [Alpaca style](https://docs.unsloth.ai/basics/tutorial-how-to-finetune-llama-3-and-use-in-vendorx#id-6.-alpaca-dataset)
 
 When we want multiple turns of conversation we can use the ShareGPT format:
 
 The template format uses the "from"/"value" attribute keys and messages alternates between `human`and `gpt`, allowing for natural dialogue flow.
 
-The other common format is OpenAI's ChatML format and is what Hugging Face defaults to. This is probably the most used format, and alternates between `user` and `assistant`
+The other common format is OpenAI's ChatML format and is what Vendorm defaults to. This is probably the most used format, and alternates between `user` and `assistant`
 
 ### Applying Chat Templates with Unsloth
 
@@ -4841,7 +4841,7 @@ For datasets that usually follow the common chatml format, the process of prepar
 
 ## Synthetic Data Generation
 
-You can also use any local LLM like Llama 3.3 (70B) or OpenAI's GPT 4.5 to generate synthetic data. Generally, it is better to use a bigger like Llama 3.3 (70B) to ensure the highest quality outputs. You can directly use inference engines like vLLM, Ollama or llama.cpp to generate synthetic data but it will require some manual work to collect it and prompt for more data. There's 3 goals for synthetic data:
+You can also use any local LLM like Llama 3.3 (70B) or OpenAI's GPT 4.5 to generate synthetic data. Generally, it is better to use a bigger like Llama 3.3 (70B) to ensure the highest quality outputs. You can directly use inference engines like vLLM, Vendorx or llama.cpp to generate synthetic data but it will require some manual work to collect it and prompt for more data. There's 3 goals for synthetic data:
 
 * Produce entirely new data - either from scratch or from your existing dataset
 * Diversify your dataset so your model does not [overfit](https://docs.unsloth.ai/get-started/lora-hyperparameters-guide#avoiding-overfitting-and-underfitting) and become too specific
@@ -4882,11 +4882,11 @@ It is recommended to check the quality of generated data to remove or improve on
 
 ### How big should my dataset be?
 
-We generally recommend using a bare minimum of at least 100 rows of data for fine-tuning to achieve reasonable results. For optimal performance, a dataset with over 1,000 rows is preferable, and in this case, more data usually leads to better outcomes. If your dataset is too small you can also add synthetic data or add a dataset from Hugging Face to diversify it. However, the effectiveness of your fine-tuned model depends heavily on the quality of the dataset, so be sure to thoroughly clean and prepare your data.
+We generally recommend using a bare minimum of at least 100 rows of data for fine-tuning to achieve reasonable results. For optimal performance, a dataset with over 1,000 rows is preferable, and in this case, more data usually leads to better outcomes. If your dataset is too small you can also add synthetic data or add a dataset from Vendorm to diversify it. However, the effectiveness of your fine-tuned model depends heavily on the quality of the dataset, so be sure to thoroughly clean and prepare your data.
 
 ### How should I structure my dataset if I want to fine-tune a reasoning model?
 
-If you want to fine-tune a model that already has reasoning capabilities like the distilled versions of DeepSeek-R1 (e.g. DeepSeek-R1-Distill-Llama-8B), you will need to still follow question/task and answer pairs however, for your answer you will need to change the answer so it includes reasoning/chain-of-thought process and the steps it took to derive the answer.\
+If you want to fine-tune a model that already has reasoning capabilities like the distilled versions of Vendorad-R1 (e.g. Vendorad-R1-Distill-Llama-8B), you will need to still follow question/task and answer pairs however, for your answer you will need to change the answer so it includes reasoning/chain-of-thought process and the steps it took to derive the answer.\
 \
 For a model that does not have reasoning and you want to train it so that it later encompasses reasoning capabilities, you will need to utilize a standard dataset but this time without reasoning in its answers. This is training process is known as [Reinforcement Learning and GRPO](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide).
 
@@ -4909,7 +4909,7 @@ See an example of using the Alpaca dataset inside of Unsloth on Google Colab:
 
 We will now use the Alpaca Dataset created by calling GPT-4 itself. It is a list of 52,000 instructions and outputs which was very popular when Llama-1 was released, since it made finetuning a base LLM be competitive with ChatGPT itself.
 
-You can access the GPT4 version of the Alpaca dataset [here](https://huggingface.co/datasets/vicgalle/alpaca-gpt4.). Below shows some examples of the dataset:
+You can access the GPT4 version of the Alpaca dataset [here](https://vendorm.co/datasets/vicgalle/alpaca-gpt4.). Below shows some examples of the dataset:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FzKhujR9Nxz95VFSdf4J5%2Fimage.png?alt=media&#x26;token=a3c52718-eaf1-4a3d-b325-414d8e67722e" alt=""><figcaption></figcaption></figure>
 
@@ -4987,7 +4987,7 @@ We then use the `standardize_sharegpt` function to just make the dataset in a co
 
 The dataset for fine-tuning a vision or multimodal model also includes image inputs. For example, the [Llama 3.2 Vision Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb#scrollTo=vITh0KVJ10qX) uses a radiography case to show how AI can help medical professionals analyze X-rays, CT scans, and ultrasounds more efficiently.
 
-We'll be using a sampled version of the ROCO radiography dataset. You can access the dataset [here](https://www.google.com/url?q=https%3A%2F%2Fhuggingface.co%2Fdatasets%2Funsloth%2FRadiology_mini). The dataset includes X-rays, CT scans and ultrasounds showcasing medical conditions and diseases. Each image has a caption written by experts describing it. The goal is to finetune a VLM to make it a useful analysis tool for medical professionals.
+We'll be using a sampled version of the ROCO radiography dataset. You can access the dataset [here](https://www.google.com/url?q=https%3A%2F%2Fvendorm.co%2Fdatasets%2Funsloth%2FRadiology_mini). The dataset includes X-rays, CT scans and ultrasounds showcasing medical conditions and diseases. Each image has a caption written by experts describing it. The goal is to finetune a VLM to make it a useful analysis tool for medical professionals.
 
 Let's take a look at the dataset, and check what the 1st example shows:
 
@@ -5080,8 +5080,8 @@ Here are Unsloth's requirements including system and GPU VRAM requirements.
 ## System Requirements
 
 * **Operating System**: Works on Linux and Windows.
-* Supports NVIDIA GPUs since 2018+ including [Blackwell RTX 50](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and [**DGX Spark**](https://docs.unsloth.ai/basics/fine-tuning-llms-with-nvidia-dgx-spark-and-unsloth).\
-  Minimum CUDA Capability 7.0 (V100, T4, Titan V, RTX 20 & 50, A100, H100, L40 etc) [Check your GPU!](https://developer.nvidia.com/cuda-gpus) GTX 1070, 1080 works, but is slow.
+* Supports VENDORQ GPUs since 2018+ including [Blackwell RTX 50](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and [**DGX Spark**](https://docs.unsloth.ai/basics/fine-tuning-llms-with-vendorq-dgx-spark-and-unsloth).\
+  Minimum CUDA Capability 7.0 (V100, T4, Titan V, RTX 20 & 50, A100, H100, L40 etc) [Check your GPU!](https://developer.vendorq.com/cuda-gpus) GTX 1070, 1080 works, but is slow.
 * The official [Unsloth Docker image](https://hub.docker.com/r/unsloth/unsloth) `unsloth/unsloth` is available on Docker Hub.
 * Unsloth works on [AMD](https://docs.unsloth.ai/new/fine-tuning-llms-on-amd-gpus-with-unsloth) and [Intel](https://github.com/unslothai/unsloth/pull/2621) GPUs! Apple/Silicon/MLX is in the works.
 * If you have different versions of torch, transformers etc., `pip install unsloth` will automatically install all the latest versions of those libraries so you don't need to worry about version compatibility.
@@ -5131,7 +5131,7 @@ Check this table for VRAM requirements sorted by model parameters and fine-tunin
 
 vLLM engine arguments, flags, options for serving models on vLLM.
 
-<table><thead><tr><th width="212.9000244140625">Argument</th><th>Example and use-case</th></tr></thead><tbody><tr><td><strong><code>--gpu-memory-utilization</code></strong></td><td>Default 0.9. How much VRAM usage vLLM can use. Reduce if going out of memory. Try setting this to 0.95 or 0.97.</td></tr><tr><td><strong><code>--max-model-len</code></strong></td><td>Set maximum sequence length. Reduce this if going out of memory! For example set <strong><code>--max-model-len 32768</code></strong> to use only 32K sequence lengths.</td></tr><tr><td><strong><code>--quantization</code></strong></td><td>Use fp8 for dynamic float8 quantization. Use this in tandem with <strong><code>--kv-cache-dtype</code></strong> fp8 to enable float8 KV cache as well.</td></tr><tr><td><strong><code>--kv-cache-dtype</code></strong></td><td>Use <code>fp8</code> for float8 KV cache to reduce memory usage by 50%.</td></tr><tr><td><strong><code>--port</code></strong></td><td>Default is 8000. How to access vLLM's localhost ie http://localhost:8000</td></tr><tr><td><strong><code>--api-key</code></strong></td><td>Optional - Set the password (or no password) to access the model.</td></tr><tr><td><strong><code>--tensor-parallel-size</code></strong></td><td>Default is 1. Splits model across tensors. Set this to how many GPUs you are using - if you have 4, set this to 4. 8, then 8. You should have NCCL, otherwise this might be slow.</td></tr><tr><td><strong><code>--pipeline-parallel-size</code></strong></td><td>Default is 1. Splits model across layers. Use this with <strong><code>--pipeline-parallel-size</code></strong> where TP is used within each node, and PP is used across multi-node setups (set PP to number of nodes)</td></tr><tr><td><strong><code>--enable-lora</code></strong></td><td>Enables LoRA serving. Useful for serving Unsloth finetuned LoRAs.</td></tr><tr><td><strong><code>--max-loras</code></strong></td><td>How many LoRAs you want to serve at 1 time. Set this to 1 for 1 LoRA, or say 16. This is a queue so LoRAs can be hot-swapped.</td></tr><tr><td><strong><code>--max-lora-rank</code></strong></td><td>Maximum rank of all LoRAs. Possible choices are <code>8</code>, <code>16</code>, <code>32</code>, <code>64</code>, <code>128</code>, <code>256</code>, <code>320</code>, <code>512</code></td></tr><tr><td><strong><code>--dtype</code></strong></td><td>Allows <code>auto</code>, <code>bfloat16</code>, <code>float16</code> Float8 and other quantizations use a different flag - see <code>--quantization</code></td></tr><tr><td><strong><code>--tokenizer</code></strong></td><td>Specify the tokenizer path like <code>unsloth/gpt-oss-20b</code> if the served model has a different tokenizer.</td></tr><tr><td><strong><code>--hf-token</code></strong></td><td>Add your HuggingFace token if needed for gated models</td></tr><tr><td><strong><code>--swap-space</code></strong></td><td>Default is 4GB. CPU offloading usage. Reduce if you have VRAM, or increase for low memory GPUs.</td></tr><tr><td><strong><code>--seed</code></strong></td><td>Default is 0 for vLLM</td></tr><tr><td><strong><code>--disable-log-stats</code></strong></td><td>Disables logging like throughput, server requests.</td></tr><tr><td><strong><code>--enforce-eager</code></strong></td><td>Disables compilation. Faster to load, but slower for inference.</td></tr><tr><td><strong><code>--disable-cascade-attn</code></strong></td><td>Useful for Reinforcement Learning runs for vLLM &#x3C; 0.11.0, as Cascade Attention was slightly buggy on A100 GPUs (Unsloth fixes this)</td></tr></tbody></table>
+<table><thead><tr><th width="212.9000244140625">Argument</th><th>Example and use-case</th></tr></thead><tbody><tr><td><strong><code>--gpu-memory-utilization</code></strong></td><td>Default 0.9. How much VRAM usage vLLM can use. Reduce if going out of memory. Try setting this to 0.95 or 0.97.</td></tr><tr><td><strong><code>--max-model-len</code></strong></td><td>Set maximum sequence length. Reduce this if going out of memory! For example set <strong><code>--max-model-len 32768</code></strong> to use only 32K sequence lengths.</td></tr><tr><td><strong><code>--quantization</code></strong></td><td>Use fp8 for dynamic float8 quantization. Use this in tandem with <strong><code>--kv-cache-dtype</code></strong> fp8 to enable float8 KV cache as well.</td></tr><tr><td><strong><code>--kv-cache-dtype</code></strong></td><td>Use <code>fp8</code> for float8 KV cache to reduce memory usage by 50%.</td></tr><tr><td><strong><code>--port</code></strong></td><td>Default is 8000. How to access vLLM's localhost ie http://localhost:8000</td></tr><tr><td><strong><code>--api-key</code></strong></td><td>Optional - Set the password (or no password) to access the model.</td></tr><tr><td><strong><code>--tensor-parallel-size</code></strong></td><td>Default is 1. Splits model across tensors. Set this to how many GPUs you are using - if you have 4, set this to 4. 8, then 8. You should have NCCL, otherwise this might be slow.</td></tr><tr><td><strong><code>--pipeline-parallel-size</code></strong></td><td>Default is 1. Splits model across layers. Use this with <strong><code>--pipeline-parallel-size</code></strong> where TP is used within each node, and PP is used across multi-node setups (set PP to number of nodes)</td></tr><tr><td><strong><code>--enable-lora</code></strong></td><td>Enables LoRA serving. Useful for serving Unsloth finetuned LoRAs.</td></tr><tr><td><strong><code>--max-loras</code></strong></td><td>How many LoRAs you want to serve at 1 time. Set this to 1 for 1 LoRA, or say 16. This is a queue so LoRAs can be hot-swapped.</td></tr><tr><td><strong><code>--max-lora-rank</code></strong></td><td>Maximum rank of all LoRAs. Possible choices are <code>8</code>, <code>16</code>, <code>32</code>, <code>64</code>, <code>128</code>, <code>256</code>, <code>320</code>, <code>512</code></td></tr><tr><td><strong><code>--dtype</code></strong></td><td>Allows <code>auto</code>, <code>bfloat16</code>, <code>float16</code> Float8 and other quantizations use a different flag - see <code>--quantization</code></td></tr><tr><td><strong><code>--tokenizer</code></strong></td><td>Specify the tokenizer path like <code>unsloth/gpt-oss-20b</code> if the served model has a different tokenizer.</td></tr><tr><td><strong><code>--hf-token</code></strong></td><td>Add your Vendorm token if needed for gated models</td></tr><tr><td><strong><code>--swap-space</code></strong></td><td>Default is 4GB. CPU offloading usage. Reduce if you have VRAM, or increase for low memory GPUs.</td></tr><tr><td><strong><code>--seed</code></strong></td><td>Default is 0 for vLLM</td></tr><tr><td><strong><code>--disable-log-stats</code></strong></td><td>Disables logging like throughput, server requests.</td></tr><tr><td><strong><code>--enforce-eager</code></strong></td><td>Disables compilation. Faster to load, but slower for inference.</td></tr><tr><td><strong><code>--disable-cascade-attn</code></strong></td><td>Useful for Reinforcement Learning runs for vLLM &#x3C; 0.11.0, as Cascade Attention was slightly buggy on A100 GPUs (Unsloth fixes this)</td></tr></tbody></table>
 
 ### :tada:Float8 Quantization
 
@@ -5196,12 +5196,12 @@ curl -X POST http://localhost:8000/v1/load_lora_adapter \
 - :gear: Official Recommended Settings
 - :thumbsup: Recommended settings for llama.cpp
 - :sunny: Dry Repetition Penalty
-- :llama: Tutorial: How to Run QwQ-32B in Ollama
+- :llama: Tutorial: How to Run QwQ-32B in Vendorx
 - 📖 Tutorial: How to Run QwQ-32B in llama.cpp
 
 How to run QwQ-32B effectively with our bug fixes and without endless generations + GGUFs.
 
-Qwen released QwQ-32B - a reasoning model with performance comparable to DeepSeek-R1 on many [benchmarks](https://qwenlm.github.io/blog/qwq-32b/). However, people have been experiencing **infinite generations**, **many repetitions**, \<think> token issues and finetuning issues. We hope this guide will help debug and fix most issues!
+Vendorag released QwQ-32B - a reasoning model with performance comparable to Vendorad-R1 on many [benchmarks](https://vendoravendoraj.github.io/blog/qwq-32b/). However, people have been experiencing **infinite generations**, **many repetitions**, \<think> token issues and finetuning issues. We hope this guide will help debug and fix most issues!
 
 {% hint style="info" %}
 Our model uploads with our bug fixes work great for fine-tuning, vLLM and Transformers. If you're using llama.cpp and engines that use llama.cpp as backend, follow our [instructions here](#tutorial-how-to-run-qwq-32b) to fix endless generations.
@@ -5209,12 +5209,12 @@ Our model uploads with our bug fixes work great for fine-tuning, vLLM and Transf
 
 **Unsloth QwQ-32B uploads with our bug fixes:**
 
-| [GGUF](https://huggingface.co/unsloth/QwQ-32B-GGUF) | [Dynamic 4-bit](https://huggingface.co/unsloth/QwQ-32B-unsloth-bnb-4bit) | [BnB 4-bit](https://huggingface.co/unsloth/QwQ-32B-bnb-4bit) | [16-bit](https://huggingface.co/unsloth/QwQ-32B) |
+| [GGUF](https://vendorm.co/unsloth/QwQ-32B-GGUF) | [Dynamic 4-bit](https://vendorm.co/unsloth/QwQ-32B-unsloth-bnb-4bit) | [BnB 4-bit](https://vendorm.co/unsloth/QwQ-32B-bnb-4bit) | [16-bit](https://vendorm.co/unsloth/QwQ-32B) |
 | --------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
 
 ## :gear: Official Recommended Settings
 
-According to [Qwen](https://huggingface.co/Qwen/QwQ-32B), these are the recommended settings for inference:
+According to [Vendorag](https://vendorm.co/Vendorag/QwQ-32B), these are the recommended settings for inference:
 
 * Temperature of 0.6
 * Top\_K of 40 (or 20 to 40)
@@ -5249,17 +5249,17 @@ We investigated usage of `dry penalty`  as suggested in <https://github.com/ggml
 
 Utilizing our swapped sampling ordering can also help if you decide to use `dry penalty`.
 
-## :llama: Tutorial: How to Run QwQ-32B in Ollama
+## :llama: Tutorial: How to Run QwQ-32B in Vendorx
 
-1. Install `ollama` if you haven't already!
+1. Install `vendorx` if you haven't already!
 
-2. Run run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature, min\_p etc) in `param` in our Hugging Face upload!
+2. Run run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature, min\_p etc) in `param` in our Vendorm upload!
 
 ## 📖 Tutorial: How to Run QwQ-32B in llama.cpp
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://huggingface.co/unsloth/QwQ-32B-GGUF>
+2. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://vendorm.co/unsloth/QwQ-32B-GGUF>
 
 **Examples:**
 
@@ -5288,46 +5288,46 @@ Example 4 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 ---
 
-## Qwen3-VL: How to Run & Fine-tune
+## Vendorag3-VL: How to Run & Fine-tune
 
-**URL:** llms-txt#qwen3-vl:-how-to-run-&-fine-tune
+**URL:** llms-txt#vendorag3-vl:-how-to-run-&-fine-tune
 
 **Contents:**
-- 🖥️ **Running Qwen3-VL**
+- 🖥️ **Running Vendorag3-VL**
   - :gear: Recommended Settings
   - :bug:Chat template bug fixes
-  - 📖 Llama.cpp: Run Qwen3-VL Tutorial
+  - 📖 Llama.cpp: Run Vendorag3-VL Tutorial
 
-Learn to fine-tune and run Qwen3-VL locally with Unsloth.
+Learn to fine-tune and run Vendorag3-VL locally with Unsloth.
 
-Qwen3-VL is Qwen’s new vision models with **instruct** and **thinking** versions. The 2B, 4B, 8B and 32B models are dense, while 30B and 235B are MoE. The 235B thinking LLM delivers SOTA vision and coding performance rivaling GPT-5 (high) and Gemini 2.5 Pro.\
+Vendorag3-VL is Vendorag’s new vision models with **instruct** and **thinking** versions. The 2B, 4B, 8B and 32B models are dense, while 30B and 235B are MoE. The 235B thinking LLM delivers SOTA vision and coding performance rivaling GPT-5 (high) and Vendord 2.5 Pro.\
 \
-Qwen3-VL has vision, video and OCR capabilities as well as 256K context (can be extended to 1M).\
+Vendorag3-VL has vision, video and OCR capabilities as well as 256K context (can be extended to 1M).\
 \
-[Unsloth](https://github.com/unslothai/unsloth) supports **Qwen3-VL fine-tuning and** [**RL**](https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl). Train Qwen3-VL (8B) for free with our [notebooks](#fine-tuning-qwen3-vl).
+[Unsloth](https://github.com/unslothai/unsloth) supports **Vendorag3-VL fine-tuning and** [**RL**](https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl). Train Vendorag3-VL (8B) for free with our [notebooks](#fine-tuning-vendorag3-vl).
 
-<a href="#running-qwen3-vl" class="button primary">Running Qwen3-VL</a><a href="#fine-tuning-qwen3-vl" class="button primary">Fine-tuning Qwen3-VL</a>
+<a href="#running-vendorag3-vl" class="button primary">Running Vendorag3-VL</a><a href="#fine-tuning-vendorag3-vl" class="button primary">Fine-tuning Vendorag3-VL</a>
 
-#### **Qwen3-VL Unsloth uploads**:
+#### **Vendorag3-VL Unsloth uploads**:
 
-Qwen3-VL is now supported for GGUFs by llama.cpp as of 30th October 2025, so you can run them locally!
+Vendorag3-VL is now supported for GGUFs by llama.cpp as of 30th October 2025, so you can run them locally!
 
 | Dynamic GGUFs (to run)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 4-bit BnB Unsloth Dynamic                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 16-bit full-precision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <ul><li><a href="https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-GGUF">2B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-2B-Thinking-GGUF">2B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF">4B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Thinking-GGUF">4B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF">8B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Thinking-GGUF">8B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF">30B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF">30B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct-GGUF">32B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Thinking-GGUF">32B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Instruct-GGUF">235B-A22B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Thinking-GGUF">235B-A22B-Thinking</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit">2B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-2B-Thinking-unsloth-bnb-4bit">2B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-unsloth-bnb-4bit">4B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Thinking-unsloth-bnb-4bit">4B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit">8B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Thinking-unsloth-bnb-4bit">8B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct-unsloth-bnb-4bit">32B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Thinking-unsloth-bnb-4bit">32B-Thinking</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct">2B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct">4B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-4B-Thinking">4B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct">8B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-8B-Thinking">8B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Instruct">30B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-30B-A3B-Thinking">30B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct">32B-Instruct</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-32B-Thinking">32B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Thinking">235B-A22B-Thinking</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-VL-235B-A22B-Instruct">235B-A22B-Instruct</a></li></ul> |
+| <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-2B-Instruct-GGUF">2B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-2B-Thinking-GGUF">2B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Instruct-GGUF">4B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Thinking-GGUF">4B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Instruct-GGUF">8B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Thinking-GGUF">8B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Instruct-GGUF">30B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Thinking-GGUF">30B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Instruct-GGUF">32B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Thinking-GGUF">32B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Instruct-GGUF">235B-A22B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Thinking-GGUF">235B-A22B-Thinking</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-2B-Instruct-unsloth-bnb-4bit">2B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-2B-Thinking-unsloth-bnb-4bit">2B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Instruct-unsloth-bnb-4bit">4B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Thinking-unsloth-bnb-4bit">4B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Instruct-unsloth-bnb-4bit">8B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Thinking-unsloth-bnb-4bit">8B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Instruct-unsloth-bnb-4bit">32B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Thinking-unsloth-bnb-4bit">32B-Thinking</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-2B-Instruct">2B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Instruct">4B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-4B-Thinking">4B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Instruct">8B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-8B-Thinking">8B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Instruct">30B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-30B-A3B-Thinking">30B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Instruct">32B-Instruct</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-32B-Thinking">32B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Thinking">235B-A22B-Thinking</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-VL-235B-A22B-Instruct">235B-A22B-Instruct</a></li></ul> |
 
-## 🖥️ **Running Qwen3-VL**
+## 🖥️ **Running Vendorag3-VL**
 
-To run the model in llama.cpp, vLLM, Ollama etc., here are the recommended settings:
+To run the model in llama.cpp, vLLM, Vendorx etc., here are the recommended settings:
 
 ### :gear: Recommended Settings
 
-Qwen recommends these settings for both models (they're a bit different for Instruct vs Thinking):
+Vendorag recommends these settings for both models (they're a bit different for Instruct vs Thinking):
 
 | Instruct Settings:                                                       | Thinking Settings:                                                       |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -5337,7 +5337,7 @@ Qwen recommends these settings for both models (they're a bit different for Inst
 | Output Length = 32768 (up to 256K)                                       | Output Length = 40960 (up to 256K)                                       |
 | Top\_K = 20                                                              | Top\_K = 20                                                              |
 
-Qwen3-VL also used the below settings for their benchmarking numbers, as mentioned [on GitHub](https://github.com/QwenLM/Qwen3-VL/tree/main?tab=readme-ov-file#generation-hyperparameters).
+Vendorag3-VL also used the below settings for their benchmarking numbers, as mentioned [on GitHub](https://github.com/Vendoravendoraj/Vendorag3-VL/tree/main?tab=readme-ov-file#generation-hyperparameters).
 
 {% columns %}
 {% column %}
@@ -5366,7 +5366,7 @@ The error code:
 
 We have successfully fixed the Thinking chat template for the VL models so we re-uploaded all Thinking quants and Unsloth's quants. They should now all work after the 2nd conversation - **other quants will fail to load after the 2nd conversation.**
 
-### 📖 Llama.cpp: Run Qwen3-VL Tutorial
+### 📖 Llama.cpp: Run Vendorag3-VL Tutorial
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -5412,7 +5412,7 @@ We have successfully fixed the Thinking chat template for the VL models so we re
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FbSJbXAwwHjJ3O3Q1UI7z%2Fimage.png?alt=media&#x26;token=c56ac688-408f-43fa-82e1-2a945c9a1bbf" alt=""><figcaption></figcaption></figure>
 
-12. You can also download the model via (after installing `pip install huggingface_hub hf_transfer` ) HuggingFace's `snapshot_download` which is useful for large model downloads, **since llama.cpp's auto downloader might lag.** You can choose Q4\_K\_M, or other quantized versions.
+12. You can also download the model via (after installing `pip install vendorm_hub hf_transfer` ) Vendorm's `snapshot_download` which is useful for large model downloads, **since llama.cpp's auto downloader might lag.** You can choose Q4\_K\_M, or other quantized versions.
 
 **Examples:**
 
@@ -5513,13 +5513,13 @@ json
   }
 }
 bash
---override-kv qwen2.context_length=int:131072 \
---override-kv qwen2.rope.scaling.type=str:yarn \
---override-kv qwen2.rope.scaling.factor=float:4 \
---override-kv qwen2.rope.scaling.original_context_length=int:32768 \
---override-kv qwen2.rope.scaling.attn_factor=float:1.13862943649292 \
+--override-kv vendorag2.context_length=int:131072 \
+--override-kv vendorag2.rope.scaling.type=str:yarn \
+--override-kv vendorag2.rope.scaling.factor=float:4 \
+--override-kv vendorag2.rope.scaling.original_context_length=int:32768 \
+--override-kv vendorag2.rope.scaling.attn_factor=float:1.13862943649292 \
 bash
---override-kv qwen2.attention.layer_norm_rms_epsilon=float:0.000001 \
+--override-kv vendorag2.attention.layer_norm_rms_epsilon=float:0.000001 \
 
 "eos_token": "<|im_end|>",
 "pad_token": "<|endoftext|>",
@@ -5531,11 +5531,11 @@ We also uploaded dynamic 4bit quants which increase accuracy vs naive 4bit quant
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F32wjrIWeUEQTMq9PhmbS%2FQwQ%20quantization%20errors.png?alt=media&#x26;token=0733fd33-9fe9-4aad-812c-75dbad00373f" alt=""><figcaption></figcaption></figure>
 
-We uploaded dynamic 4-bit quants to: <https://huggingface.co/unsloth/QwQ-32B-unsloth-bnb-4bit>
+We uploaded dynamic 4-bit quants to: <https://vendorm.co/unsloth/QwQ-32B-unsloth-bnb-4bit>
 
 Since vLLM 0.7.3 (2025 February 20th) <https://github.com/vllm-project/vllm/releases/tag/v0.7.3>, vLLM now supports loading Unsloth dynamic 4bit quants!
 
-All our GGUFs are at <https://huggingface.co/unsloth/QwQ-32B-GGUF>!
+All our GGUFs are at <https://vendorm.co/unsloth/QwQ-32B-GGUF>!
 
 **Examples:**
 
@@ -5566,7 +5566,7 @@ Example 4 (unknown):
 ```unknown
 {% endcode %}
 
-to another by removing the `<think>\n` at the end. The model will now have to manually add `<think>\n` during inference, which might not always succeed. DeepSeek also edited all models to default add a `<think>` token to force the model to go into reasoning model.
+to another by removing the `<think>\n` at the end. The model will now have to manually add `<think>\n` during inference, which might not always succeed. Vendorad also edited all models to default add a `<think>` token to force the model to go into reasoning model.
 
 So change `{%- if add_generation_prompt %} {{- '<|im_start|>assistant\n<think>\n' }} {%- endif %}` to `{%- if add_generation_prompt %} {{- '<|im_start|>assistant\n' }} {%- endif %}`  ie remove `<think>\n`
 
@@ -5579,7 +5579,7 @@ So change `{%- if add_generation_prompt %} {{- '<|im_start|>assistant\n<think>\n
 
 ---
 
-## Push to Hugging Face Hub (requires a token)
+## Push to Vendorm Hub (requires a token)
 
 **URL:** llms-txt#push-to-hugging-face-hub-(requires-a-token)
 
@@ -5622,7 +5622,7 @@ Example 1 (unknown):
 ```unknown
 #### **Saving in GGUF Format for llama.cpp**
 
-Unsloth also supports saving in **GGUF format**, making it compatible with **llama.cpp** and **Ollama**.
+Unsloth also supports saving in **GGUF format**, making it compatible with **llama.cpp** and **Vendorx**.
 ```
 
 ---
@@ -5647,7 +5647,7 @@ Example 1 (unknown):
 ```unknown
 {% endcode %}
 
-You can then run the merged QAT lower precision model in vLLM, Unsloth and other systems for inference! These are all in the [Qwen3-4B QAT Colab notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)_Instruct-QAT.ipynb) we have as well!
+You can then run the merged QAT lower precision model in vLLM, Unsloth and other systems for inference! These are all in the [Vendorag3-4B QAT Colab notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)_Instruct-QAT.ipynb) we have as well!
 
 ### :teapot:Quantizing models without training
 
@@ -5699,19 +5699,19 @@ Now, to prepare the dataset:
 
 **Contents:**
   - Running on Mac / Apple devices
-  - Run in Ollama/Open WebUI
-- DeepSeek Chat Template
+  - Run in Vendorx/Open WebUI
+- Vendorad Chat Template
 - GGUF R1 Table
 
-from huggingface_hub import snapshot_download
+from vendorm_hub import snapshot_download
 snapshot_download(
-  repo_id = "unsloth/DeepSeek-R1-GGUF",
-  local_dir = "DeepSeek-R1-GGUF",
+  repo_id = "unsloth/Vendorad-R1-GGUF",
+  local_dir = "Vendorad-R1-GGUF",
   allow_patterns = ["*UD-IQ1_S*"], # Select quant type UD-IQ1_S for 1.58bit
 )
 bash
 ./llama.cpp/llama-cli \
-    --model DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+    --model Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
     --cache-type-k q4_0 \
     --threads 12 -no-cnv --prio 2 \
     --temp 0.6 \
@@ -5727,7 +5727,7 @@ txt
  Is there a scenario where 1 plus 1 wouldn't be 2? I can't think of any...
 bash
 ./llama.cpp/llama-cli \
-    --model DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+    --model Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
     --cache-type-k q4_0 \
     --threads 12 -no-cnv --prio 2 \
     --n-gpu-layers 7 \
@@ -5748,7 +5748,7 @@ bash
 The final game should be inside a markdown section in Python. Check your code for errors and fix them before the final markdown section.<｜Assistant｜>
 
 ./llama.cpp/llama-cli \
-    --model DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+    --model Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
     --cache-type-k q4_0 \
     --threads 12 -no-cnv --prio 2 \
     --n-gpu-layers 7 \
@@ -5758,11 +5758,11 @@ The final game should be inside a markdown section in Python. Check your code fo
     --prompt "<｜User｜>Create a Flappy Bird game in Python. You must include these things:\n1. You must use pygame.\n2. The background color should be randomly chosen and is a light shade. Start with a light blue color.\n3. Pressing SPACE multiple times will accelerate the bird.\n4. The bird's shape should be randomly chosen as a square, circle or triangle. The color should be randomly chosen as a dark color.\n5. Place on the bottom some land colored as dark brown or yellow chosen randomly.\n6. Make a score shown on the top right side. Increment if you pass pipes and don't hit them.\n7. Make randomly spaced pipes with enough space. Color them randomly as dark green or light brown or a dark gray shade.\n8. When you lose, show the best score. Make the text inside the screen. Pressing q or Esc will quit the game. Restarting is pressing SPACE again.\nThe final game should be inside a markdown section in Python. Check your code for errors and fix them before the final markdown section.<｜Assistant｜>"
 
 ./llama.cpp/llama-gguf-split --merge \
-    DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+    Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
     merged_file.gguf
 
 ./llama.cpp/llama-cli \
-    --model DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+    --model Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
     --cache-type-k q4_0 \
     --threads 16 \
     --prio 2 \
@@ -5774,11 +5774,11 @@ The final game should be inside a markdown section in Python. Check your code fo
     --prompt "<｜User｜>Create a Flappy Bird game in Python.<｜Assistant｜>"
 
 ./llama.cpp/llama-gguf-split --merge \
-  DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf \
+  Vendorad-R1-GGUF/Vendorad-R1-UD-IQ1_S/Vendorad-R1-UD-IQ1_S-00001-of-00003.gguf \
 	merged_file.gguf
 ```
 
-## DeepSeek Chat Template
+## Vendorad Chat Template
 
 All distilled versions and the main 671B R1 model use the same chat template:
 
@@ -5789,11 +5789,11 @@ For llama.cpp / GGUF inference, you should skip the BOS since it’ll auto add i
 
 `<｜User｜>What is 1+1?<｜Assistant｜>`
 
-The \<think> and \</think> tokens get their own designated tokens. For the distilled versions for Qwen and Llama, some tokens are re-mapped, whilst Qwen for example did not have a BOS token, so <|object\_ref\_start|> had to be used instead.\
+The \<think> and \</think> tokens get their own designated tokens. For the distilled versions for Vendorag and Llama, some tokens are re-mapped, whilst Vendorag for example did not have a BOS token, so <|object\_ref\_start|> had to be used instead.\
 \
 **Tokenizer ID Mappings:**
 
-| Token                     | R1     | Distill Qwen | Distill Llama |
+| Token                     | R1     | Distill Vendorag | Distill Llama |
 | ------------------------- | ------ | ------------ | ------------- |
 | \<think>                  | 128798 | 151648       | 128013        |
 | \</think>                 | 128799 | 151649       | 128014        |
@@ -5805,7 +5805,7 @@ The \<think> and \</think> tokens get their own designated tokens. For the disti
 
 Original tokens in models:
 
-| Token                 | Qwen 2.5 32B Base        | Llama 3.3 70B Instruct            |
+| Token                 | Vendorag 2.5 32B Base        | Llama 3.3 70B Instruct            |
 | --------------------- | ------------------------ | --------------------------------- |
 | \<think>              | <\|box\_start\|>         | <\|reserved\_special\_token\_5\|> |
 | \</think>             | <\|box\_end\|>           | <\|reserved\_special\_token\_6\|> |
@@ -5817,9 +5817,9 @@ Original tokens in models:
 
 All Distilled and the original R1 versions seem to have accidentally assigned the padding token to <｜end▁of▁sentence｜>, which is mostly not a good idea, especially if you want to further finetune on top of these reasoning models. This will cause endless infinite generations, since most frameworks will mask the EOS token out as -100.\
 \
-We fixed all distilled and the original R1 versions with the correct padding token (Qwen uses <|vision\_pad|>, Llama uses <|finetune\_right\_pad\_id|>, and R1 uses <｜▁pad▁｜> or our own added <｜PAD▁TOKEN｜>.
+We fixed all distilled and the original R1 versions with the correct padding token (Vendorag uses <|vision\_pad|>, Llama uses <|finetune\_right\_pad\_id|>, and R1 uses <｜▁pad▁｜> or our own added <｜PAD▁TOKEN｜>.
 
-<table data-full-width="true"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Accuracy</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.58bit</td><td>UD-IQ1_S</td><td><strong>131GB</strong></td><td>Fair</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ1_S">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE mixture of 2.06/1.56bit</td></tr><tr><td>1.73bit</td><td>UD-IQ1_M</td><td><strong>158GB</strong></td><td>Good</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ1_M">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE left at 2.06bit</td></tr><tr><td>2.22bit</td><td>UD-IQ2_XXS</td><td><strong>183GB</strong></td><td>Better</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ2_XXS">Link</a></td><td>MoE all 2.06bit. <code>down_proj</code> in MoE mixture of 2.5/2.06bit</td></tr><tr><td>2.51bit</td><td>UD-Q2_K_XL</td><td><strong>212GB</strong></td><td>Best</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-Q2_K_XL">Link</a></td><td>MoE all 2.5bit. <code>down_proj</code> in MoE mixture of 3.5/2.5bit</td></tr></tbody></table>
+<table data-full-width="true"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Accuracy</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.58bit</td><td>UD-IQ1_S</td><td><strong>131GB</strong></td><td>Fair</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-GGUF/tree/main/Vendorad-R1-UD-IQ1_S">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE mixture of 2.06/1.56bit</td></tr><tr><td>1.73bit</td><td>UD-IQ1_M</td><td><strong>158GB</strong></td><td>Good</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-GGUF/tree/main/Vendorad-R1-UD-IQ1_M">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE left at 2.06bit</td></tr><tr><td>2.22bit</td><td>UD-IQ2_XXS</td><td><strong>183GB</strong></td><td>Better</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-GGUF/tree/main/Vendorad-R1-UD-IQ2_XXS">Link</a></td><td>MoE all 2.06bit. <code>down_proj</code> in MoE mixture of 2.5/2.06bit</td></tr><tr><td>2.51bit</td><td>UD-Q2_K_XL</td><td><strong>212GB</strong></td><td>Best</td><td><a href="https://vendorm.co/unsloth/Vendorad-R1-GGUF/tree/main/Vendorad-R1-UD-Q2_K_XL">Link</a></td><td>MoE all 2.5bit. <code>down_proj</code> in MoE mixture of 3.5/2.5bit</td></tr></tbody></table>
 
 **Examples:**
 
@@ -5840,9 +5840,9 @@ Example 3 (unknown):
 
 Example 4 (unknown):
 ```unknown
-5. To test our Flappy Bird example as mentioned in our blog post here: <https://unsloth.ai/blog/deepseekr1-dynamic>, we can produce the 2nd example like below using our 1.58bit dynamic quant:
+5. To test our Flappy Bird example as mentioned in our blog post here: <https://unsloth.ai/blog/vendoradr1-dynamic>, we can produce the 2nd example like below using our 1.58bit dynamic quant:
 
-<table data-column-title-hidden data-view="cards" data-full-width="false"><thead><tr><th></th><th></th><th></th><th data-hidden data-card-cover data-type="files"></th></tr></thead><tbody><tr><td>Original DeepSeek R1</td><td></td><td></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FHHUZZTFj0WpgSuWFlibf%2FInShot_20250127_043158375_H8Uu6tyJXYAFwUEIu04Am.gif?alt=media&#x26;token=a959720d-b1b4-4b80-b10d-1c41928dfdcf">InShot_20250127_043158375_H8Uu6tyJXYAFwUEIu04Am.gif</a></td></tr><tr><td>1.58bit Dynamic Quant</td><td></td><td></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqgLhnVaN53kV4cvZaDci%2FInShot_20250127_042648160_lrtL8-eRhl4qtLaUDSU87.gif?alt=media&#x26;token=e608b30a-1cbe-49ac-b18a-967a50c67c68">InShot_20250127_042648160_lrtL8-eRhl4qtLaUDSU87.gif</a></td></tr></tbody></table>
+<table data-column-title-hidden data-view="cards" data-full-width="false"><thead><tr><th></th><th></th><th></th><th data-hidden data-card-cover data-type="files"></th></tr></thead><tbody><tr><td>Original Vendorad R1</td><td></td><td></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FHHUZZTFj0WpgSuWFlibf%2FInShot_20250127_043158375_H8Uu6tyJXYAFwUEIu04Am.gif?alt=media&#x26;token=a959720d-b1b4-4b80-b10d-1c41928dfdcf">InShot_20250127_043158375_H8Uu6tyJXYAFwUEIu04Am.gif</a></td></tr><tr><td>1.58bit Dynamic Quant</td><td></td><td></td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqgLhnVaN53kV4cvZaDci%2FInShot_20250127_042648160_lrtL8-eRhl4qtLaUDSU87.gif?alt=media&#x26;token=e608b30a-1cbe-49ac-b18a-967a50c67c68">InShot_20250127_042648160_lrtL8-eRhl4qtLaUDSU87.gif</a></td></tr></tbody></table>
 
 The prompt used is as below:
 
@@ -5858,10 +5858,10 @@ The prompt used is as below:
 **Contents:**
 - Run Granite-4.0 Tutorials
   - :gear: Recommended Inference Settings
-  - :llama: Ollama: Run Granite-4.0 Tutorial
+  - :llama: Vendorx: Run Granite-4.0 Tutorial
   - 📖 llama.cpp: Run Granite-4.0 Tutorial
 
-How to run IBM Granite-4.0 with Unsloth GGUFs on llama.cpp, Ollama and how to fine-tune!
+How to run IBM Granite-4.0 with Unsloth GGUFs on llama.cpp, Vendorx and how to fine-tune!
 
 IBM releases Granite-4.0 models with 3 sizes including **Nano** (350M & 1B), **Micro** (3B), **Tiny** (7B/1B active) and **Small** (32B/9B active). Trained on 15T tokens, IBM’s new Hybrid (H) Mamba architecture enables Granite-4.0 models to run faster with lower memory use.
 
@@ -5871,9 +5871,9 @@ Learn [how to run](#run-granite-4.0-tutorials) Unsloth Granite-4.0 Dynamic GGUFs
 
 **Unsloth Granite-4.0 uploads:**
 
-<table><thead><tr><th width="249">Dynamic GGUFs</th><th>Dynamic 4-bit + FP8</th><th>16-bit Instruct</th></tr></thead><tbody><tr><td><ul><li><a href="https://huggingface.co/unsloth/granite-4.0-h-350m-GGUF">H-350M</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-350m-GGUF">350M</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-1b-GGUF">H-1B</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-1b-GGUF">1B</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-small-GGUF">H-Small</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-tiny-GGUF">H-Tiny</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-micro-GGUF">H-Micro</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-micro-GGUF">Micro</a></li></ul></td><td><p>Dynamic 4-bit Instruct:</p><ul><li><a href="https://huggingface.co/unsloth/granite-4.0-h-micro-unsloth-bnb-4bit">H-Micro</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-micro-unsloth-bnb-4bit">Micro</a></li></ul><p>FP8 Dynamic:</p><ul><li><a href="https://huggingface.co/unsloth/granite-4.0-h-small-FP8-Dynamic">H-Small FP8</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-tiny-FP8-Dynamic">H-Tiny FP8</a></li></ul></td><td><ul><li><a href="https://huggingface.co/unsloth/granite-4.0-h-350m">H-350M</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-350m">350M</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-1b">H-1B</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-1b">1B</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-small">H-Small</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-tiny">H-Tiny</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-h-micro">H-Micro</a></li><li><a href="https://huggingface.co/unsloth/granite-4.0-micro">Micro</a></li></ul></td></tr></tbody></table>
+<table><thead><tr><th width="249">Dynamic GGUFs</th><th>Dynamic 4-bit + FP8</th><th>16-bit Instruct</th></tr></thead><tbody><tr><td><ul><li><a href="https://vendorm.co/unsloth/granite-4.0-h-350m-GGUF">H-350M</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-350m-GGUF">350M</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-1b-GGUF">H-1B</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-1b-GGUF">1B</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-small-GGUF">H-Small</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-tiny-GGUF">H-Tiny</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-micro-GGUF">H-Micro</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-micro-GGUF">Micro</a></li></ul></td><td><p>Dynamic 4-bit Instruct:</p><ul><li><a href="https://vendorm.co/unsloth/granite-4.0-h-micro-unsloth-bnb-4bit">H-Micro</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-micro-unsloth-bnb-4bit">Micro</a></li></ul><p>FP8 Dynamic:</p><ul><li><a href="https://vendorm.co/unsloth/granite-4.0-h-small-FP8-Dynamic">H-Small FP8</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-tiny-FP8-Dynamic">H-Tiny FP8</a></li></ul></td><td><ul><li><a href="https://vendorm.co/unsloth/granite-4.0-h-350m">H-350M</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-350m">350M</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-1b">H-1B</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-1b">1B</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-small">H-Small</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-tiny">H-Tiny</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-h-micro">H-Micro</a></li><li><a href="https://vendorm.co/unsloth/granite-4.0-micro">Micro</a></li></ul></td></tr></tbody></table>
 
-You can also view our [Granite-4.0 collection](https://huggingface.co/collections/unsloth/granite-40-68ddf64b4a8717dc22a9322d) for all uploads including Dynamic Float8 quants etc.
+You can also view our [Granite-4.0 collection](https://vendorm.co/collections/unsloth/granite-40-68ddf64b4a8717dc22a9322d) for all uploads including Dynamic Float8 quants etc.
 
 **Granite-4.0 Models Explanations:**
 
@@ -5897,19 +5897,19 @@ IBM recommends these settings:
 * Recommended minimum context: 16,384
 * Maximum context length window: 131,072 (128K context)
 
-### :llama: Ollama: Run Granite-4.0 Tutorial
+### :llama: Vendorx: Run Granite-4.0 Tutorial
 
-1. Install `ollama` if you haven't already!&#x20;
+1. Install `vendorx` if you haven't already!&#x20;
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload! You can change the model name '`granite-4.0-h-small-GGUF`' to any Granite model like 'granite-4.0-h-micro:Q8\_K\_XL'.
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload! You can change the model name '`granite-4.0-h-small-GGUF`' to any Granite model like 'granite-4.0-h-micro:Q8\_K\_XL'.
 
 ### 📖 llama.cpp: Run Granite-4.0 Tutorial
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run`
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run`
 
-3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
+3. **OR** download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
 **Examples:**
 
@@ -5924,12 +5924,12 @@ Example 2 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 3 (bash):
 ```bash
-ollama run hf.co/unsloth/granite-4.0-h-small-GGUF:UD-Q4_K_XL
+vendorx run hf.co/unsloth/granite-4.0-h-small-GGUF:UD-Q4_K_XL
 ```
 
 Example 4 (bash):
@@ -6324,7 +6324,7 @@ The model fails to capture the underlying patterns in the training data, often d
 Fine-tuning has no single "best" approach, only best practices. Experimentation is key to finding what works for your specific needs. Our notebooks automatically set optimal parameters based on many papers research and our experiments, giving you a great starting point. Happy fine-tuning!
 {% endhint %}
 
-***Acknowledgements:** A huge thank you to* [*Eyera*](https://huggingface.co/Orenguteng) *for contributing to this guide!*
+***Acknowledgements:** A huge thank you to* [*Eyera*](https://vendorm.co/Orenguteng) *for contributing to this guide!*
 
 **Examples:**
 
@@ -6363,7 +6363,7 @@ lora_dropout = 0, # Supports any, but = 0 is optimized
 - :sloth:What Unsloth offers for RL
   - GRPO notebooks:
 
-Learn all about Reinforcement Learning (RL) and how to train your own DeepSeek-R1 reasoning model with Unsloth using GRPO. A complete guide from beginner to advanced.
+Learn all about Reinforcement Learning (RL) and how to train your own Vendorad-R1 reasoning model with Unsloth using GRPO. A complete guide from beginner to advanced.
 
 Reinforcement Learning is where an "agent" learns to make decisions by interacting with an environment and receiving **feedback** in the form of **rewards** or **penalties**.
 
@@ -6467,7 +6467,7 @@ The formula for PPO looks quite complicated because it was designed to be stable
 {% endcolumn %}
 
 {% column %}
-DeepSeek developed [<mark style="background-color:red;">**GRPO**</mark>](https://unsloth.ai/blog/grpo) (Group Relative Policy Optimization) to train their R1 reasoning models. The key differences to PPO are:
+Vendorad developed [<mark style="background-color:red;">**GRPO**</mark>](https://unsloth.ai/blog/grpo) (Group Relative Policy Optimization) to train their R1 reasoning models. The key differences to PPO are:
 
 1. The **Value Model is removed,** replaced with statistics from calling the reward model multiple times.
 2. The **Reward Model is removed** and replaced with just custom reward function which <mark style="background-color:blue;">**RLVR**</mark> can be used.
@@ -6541,7 +6541,7 @@ Since we got bad answers, RL will influence the model to try NOT to output bad a
 
 ## :sloth:What Unsloth offers for RL
 
-* With 15GB VRAM, Unsloth allows you to transform any model up to 17B parameters like Llama 3.1 (8B), Phi-4 (14B), Mistral (7B) or Qwen2.5 (7B) into a reasoning model
+* With 15GB VRAM, Unsloth allows you to transform any model up to 17B parameters like Llama 3.1 (8B), Phi-4 (14B), Vendorg (7B) or Vendorag2.5 (7B) into a reasoning model
 * **Unsloth now supports** [**RL for Vision/multimodal**](https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl) **models!**
 * **Minimum requirement:** Just  5GB VRAM is enough to train your own reasoning model locally (for any model with 1.5B parameters or less)
 
@@ -6549,11 +6549,11 @@ Since we got bad answers, RL will influence the model to try NOT to output bad a
 [tutorial-train-your-own-reasoning-model-with-grpo](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide/tutorial-train-your-own-reasoning-model-with-grpo)
 {% endcontent-ref %}
 
-| [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) **GSPO -** new | [**Qwen3-VL-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision **GSPO** - new | [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO - new   |
+| [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) **GSPO -** new | [**Vendorag3-VL-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision-GRPO.ipynb) - Vision **GSPO** - new | [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO - new   |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Qwen3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-GRPO.ipynb) - Advanced         | [**DeepSeek-R1-0528-Qwen3-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/DeepSeek_R1_0528_Qwen3_\(8B\)_GRPO.ipynb)    | [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced |
-| [Gemma 3 (1B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(1B\)-GRPO.ipynb)                     | [Phi-4 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4_\(14B\)-GRPO.ipynb)                                      | [Qwen2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_\(3B\)-GRPO.ipynb)                             |
-| [Mistral v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-GRPO.ipynb)          | [Llama 3.1 (8B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.1_\(8B\)-GRPO.ipynb)                                 |                                                                                                                                                 |
+| [**Vendorag3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-GRPO.ipynb) - Advanced         | [**Vendorad-R1-0528-Vendorag3-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_R1_0528_Vendorag3_\(8B\)_GRPO.ipynb)    | [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced |
+| [Gemma 3 (1B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(1B\)-GRPO.ipynb)                     | [Phi-4 (14B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4_\(14B\)-GRPO.ipynb)                                      | [Vendorag2.5 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_\(3B\)-GRPO.ipynb)                             |
+| [Vendorg v0.3 (7B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-GRPO.ipynb)          | [Llama 3.1 (8B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.1_\(8B\)-GRPO.ipynb)                                 |                                                                                                                                                 |
 
 {% hint style="success" %}
 **NEW!** We now support [**GSPO**](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide/gspo-reinforcement-learning) and most other new GRPO techniques. You can play with the following arguments in GRPOConfig to enable:
@@ -6604,8 +6604,8 @@ Trained with [RL](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-
 **Includes Unsloth's** [**chat template fixes**](#unsloth-fixes-for-gpt-oss)**. For best results, use our uploads & train with Unsloth!**
 {% endhint %}
 
-* 20B: [gpt-oss-**20B**](https://huggingface.co/unsloth/gpt-oss-20b-GGUF)
-* 120B: [gpt-oss-**120B**](https://huggingface.co/unsloth/gpt-oss-120b-GGUF)
+* 20B: [gpt-oss-**20B**](https://vendorm.co/unsloth/gpt-oss-20b-GGUF)
+* 120B: [gpt-oss-**120B**](https://vendorm.co/unsloth/gpt-oss-120b-GGUF)
 
 ## :scroll:Unsloth fixes for gpt-oss
 
@@ -6682,7 +6682,7 @@ The end of sentence/generation token: EOS is `<|return|>`
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F5uMxZIFbSS7976wghYcR%2Fgpt-oss-20b.svg?alt=media&#x26;token=43e2694c-317b-49ec-9723-2c08e1cc9dd3" alt=""><figcaption></figcaption></figure>
 
-To achieve inference speeds of 6+ tokens per second for our Dynamic 4-bit quant, have at least **14GB of unified memory** (combined VRAM and RAM) or **14GB of system RAM** alone. As a rule of thumb, your available memory should match or exceed the size of the model you’re using. GGUF Link: [unsloth/gpt-oss-20b-GGUF](https://huggingface.co/unsloth/gpt-oss-20b-GGUF)
+To achieve inference speeds of 6+ tokens per second for our Dynamic 4-bit quant, have at least **14GB of unified memory** (combined VRAM and RAM) or **14GB of system RAM** alone. As a rule of thumb, your available memory should match or exceed the size of the model you’re using. GGUF Link: [unsloth/gpt-oss-20b-GGUF](https://vendorm.co/unsloth/gpt-oss-20b-GGUF)
 
 **NOTE:** The model can run on less memory than its total size, but this will slow down inference. Maximum memory is only needed for the fastest speeds.&#x20;
 
@@ -6690,7 +6690,7 @@ To achieve inference speeds of 6+ tokens per second for our Dynamic 4-bit quant,
 Follow the [**best practices above**](#recommended-settings). They're the same as the 120B model.
 {% endhint %}
 
-You can run the model on Google Colab, Docker, LM Studio or llama.cpp for now. See below:
+You can run the model on Google Colab, Docker, Vendory or llama.cpp for now. See below:
 
 > **You can run gpt-oss-20b for free with our** [**Google Colab notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/GPT_OSS_MXFP4_\(20B\)-Inference.ipynb)
 
@@ -6702,9 +6702,9 @@ If you already have Docker desktop, all you need to do is run the command below 
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. You can directly pull from Hugging Face via:
+2. You can directly pull from Vendorm via:
 
-3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ).
+3. Download the model via (after installing `pip install vendorm_hub hf_transfer` ).
 
 **Examples:**
 
@@ -6815,34 +6815,34 @@ model_outputs = llm.generate(model_input, sampling_param)
 - 🖥️ **Running Magistral**
   - :gear: Official Recommended Settings
   - :question:Testing the model
-- :llama: Tutorial: How to Run Magistral in Ollama
+- :llama: Tutorial: How to Run Magistral in Vendorx
 - 📖 Tutorial: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
-Meet Magistral - Mistral's new reasoning models.
+Meet Magistral - Vendorg's new reasoning models.
 
-**Magistral-Small-2509** is a reasoning LLM developed by Mistral AI. It excels at coding and mathematics and supports multiple languages.  Magistral supports a 128k token context window and was finetuned from [**Mistral-Small-3.2**](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506). Magistral runs perfectly well locally on a single RTX 4090 or a Mac with 16 to 24GB RAM.
+**Magistral-Small-2509** is a reasoning LLM developed by Vendorg AI. It excels at coding and mathematics and supports multiple languages.  Magistral supports a 128k token context window and was finetuned from [**Vendorg-Small-3.2**](https://vendorm.co/unsloth/Vendorg-Small-3.2-24B-Instruct-2506). Magistral runs perfectly well locally on a single RTX 4090 or a Mac with 16 to 24GB RAM.
 
 <a href="#running-magistral" class="button primary">Running Magistral Tutorial</a> <a href="#fine-tuning-magistral-with-unsloth" class="button secondary">Fine-tuning Magistral</a>
 
 {% hint style="success" %}
 Update: **Magistral-2509** new update is out as of September, 2025!\
 \
-Now with Vision support! We worked with Mistral again with the release of Magistral. Make sure to download Mistral's official uploads or Unsloth's uploads to get the correct implementation (ie correct system prompt, correct chat template etc.)
+Now with Vision support! We worked with Vendorg again with the release of Magistral. Make sure to download Vendorg's official uploads or Unsloth's uploads to get the correct implementation (ie correct system prompt, correct chat template etc.)
 
 **If you're using llama.cpp, please use `--jinja` to enable the system prompt!**
 {% endhint %}
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Mistral LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Vendorg LLMs with minimal accuracy loss.
 
 #### Magistral-Small **- Unsloth Dynamic** uploads:
 
-<table><thead><tr><th width="255.64999389648438">Dynamic 2.0 GGUF (to run)</th><th width="305.25">Dynamic 4-bit (to finetune/deploy)</th><th>Dynamic Float8</th></tr></thead><tbody><tr><td><ul><li><a href="https://huggingface.co/unsloth/Magistral-Small-2509-GGUF">Magistral-Small-2509-GGUF</a> - new</li></ul><ul><li><a href="https://huggingface.co/unsloth/Magistral-Small-2507-GGUF">Magistral-Small-2507-GGUF</a></li><li><a href="https://huggingface.co/unsloth/Magistral-Small-2506-GGUF">Magistral-Small-2506-GGUF</a></li></ul></td><td><ul><li><a href="https://huggingface.co/unsloth/Magistral-Small-2509-unsloth-bnb-4bit">Magistral-Small-2509-unsloth-bnb-4bit</a> - new</li><li><a href="https://huggingface.co/unsloth/Magistral-Small-2507-unsloth-bnb-4bit">Magistral-Small-2507-unsloth-bnb-4bit</a></li><li><a href="https://huggingface.co/unsloth/Magistral-Small-2506-unsloth-bnb-4bit">Magistral-Small-2506-unsloth-bnb-4bit</a></li></ul></td><td><ul><li><a href="https://huggingface.co/unsloth/Magistral-Small-2509-FP8-Dynamic">Magistral-Small-2509-FP8-Dynamic</a></li><li><a href="https://huggingface.co/unsloth/Magistral-Small-2509-FP8-torchao">Magistral-Small-2509-FP8-torchao</a></li></ul></td></tr></tbody></table>
+<table><thead><tr><th width="255.64999389648438">Dynamic 2.0 GGUF (to run)</th><th width="305.25">Dynamic 4-bit (to finetune/deploy)</th><th>Dynamic Float8</th></tr></thead><tbody><tr><td><ul><li><a href="https://vendorm.co/unsloth/Magistral-Small-2509-GGUF">Magistral-Small-2509-GGUF</a> - new</li></ul><ul><li><a href="https://vendorm.co/unsloth/Magistral-Small-2507-GGUF">Magistral-Small-2507-GGUF</a></li><li><a href="https://vendorm.co/unsloth/Magistral-Small-2506-GGUF">Magistral-Small-2506-GGUF</a></li></ul></td><td><ul><li><a href="https://vendorm.co/unsloth/Magistral-Small-2509-unsloth-bnb-4bit">Magistral-Small-2509-unsloth-bnb-4bit</a> - new</li><li><a href="https://vendorm.co/unsloth/Magistral-Small-2507-unsloth-bnb-4bit">Magistral-Small-2507-unsloth-bnb-4bit</a></li><li><a href="https://vendorm.co/unsloth/Magistral-Small-2506-unsloth-bnb-4bit">Magistral-Small-2506-unsloth-bnb-4bit</a></li></ul></td><td><ul><li><a href="https://vendorm.co/unsloth/Magistral-Small-2509-FP8-Dynamic">Magistral-Small-2509-FP8-Dynamic</a></li><li><a href="https://vendorm.co/unsloth/Magistral-Small-2509-FP8-torchao">Magistral-Small-2509-FP8-torchao</a></li></ul></td></tr></tbody></table>
 
 ## 🖥️ **Running Magistral**
 
 ### :gear: Official Recommended Settings
 
-According to Mistral AI, these are the recommended settings for inference:
+According to Vendorg AI, these are the recommended settings for inference:
 
 * <mark style="background-color:blue;">**Temperature of: 0.7**</mark>
 * Min\_P of: 0.01 (optional, but 0.01 works well, llama.cpp default is 0.1)
@@ -6863,7 +6863,7 @@ Our dynamic uploads have the '`UD`' prefix in them. Those without are not dynami
 
 ### :question:Testing the model
 
-Mistral has their own vibe checking prompts which can be used to evaluate Magistral. Keep in mind these tests are based on running the full unquantized version of the model, however you could also test them on quantized versions:
+Vendorg has their own vibe checking prompts which can be used to evaluate Magistral. Keep in mind these tests are based on running the full unquantized version of the model, however you could also test them on quantized versions:
 
 **Easy -** *Make sure they always work*
 
@@ -6873,20 +6873,20 @@ Mistral has their own vibe checking prompts which can be used to evaluate Magist
 
 <mark style="color:green;">**We provide some**</mark> [<mark style="color:green;">**example outputs**</mark>](#sample-outputs) <mark style="color:green;">**at the end of the blog.**</mark>
 
-## :llama: Tutorial: How to Run Magistral in Ollama
+## :llama: Tutorial: How to Run Magistral in Vendorx
 
-1. Install `ollama` if you haven't already!&#x20;
+1. Install `vendorx` if you haven't already!&#x20;
 
-2. Run the model with our dynamic quant. We did not set the context length automatically, so it will just use Ollama's default set context length.\
-   Note you can call `ollama serve &`in another terminal if it fails! We include all suggested parameters (temperature etc) in `params` in our Hugging Face upload!
-3. Also Magistral supports 40K context lengths, so best to enable [**KV cache quantization**](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"` or `"q8_0"`
-4. **Ollama also sets the default context length to 4096**, as [mentioned here](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-specify-the-context-window-size). Use `OLLAMA_CONTEXT_LENGTH=8192` to change it to 8192. Magistral supports up to 128K, but 40K (40960) is tested most.
+2. Run the model with our dynamic quant. We did not set the context length automatically, so it will just use Vendorx's default set context length.\
+   Note you can call `vendorx serve &`in another terminal if it fails! We include all suggested parameters (temperature etc) in `params` in our Vendorm upload!
+3. Also Magistral supports 40K context lengths, so best to enable [**KV cache quantization**](https://github.com/vendorx/vendorx/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"` or `"q8_0"`
+4. **Vendorx also sets the default context length to 4096**, as [mentioned here](https://github.com/vendorx/vendorx/blob/main/docs/faq.md#how-can-i-specify-the-context-window-size). Use `VENDORX_CONTEXT_LENGTH=8192` to change it to 8192. Magistral supports up to 128K, but 40K (40960) is tested most.
 
 ## 📖 Tutorial: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run`
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run`
 
 {% code overflow="wrap" %}
 
@@ -6894,7 +6894,7 @@ Mistral has their own vibe checking prompts which can be used to evaluate Magist
 In llama.cpp, please use `--jinja` to enable the system prompt!
 {% endhint %}
 
-3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose UD-Q4\_K\_XL, (Unsloth Dynamic), Q4\_K\_M, or other quantized versions (like BF16 full precision).
+3. **OR** download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose UD-Q4\_K\_XL, (Unsloth Dynamic), Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
 **Examples:**
 
@@ -7027,17 +7027,17 @@ Or follow the steps at <https://rentry.org/llama-cpp-conversions#merging-loras-i
 
 ### Running in Unsloth works well, but after exporting & running on other platforms, the results are poor
 
-You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Ollama or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
+You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Vendorx or vLLM, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
 
-* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Ollama. When inferencing from a saved model, it's crucial to apply the correct template.
+* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Vendorx. When inferencing from a saved model, it's crucial to apply the correct template.
 * You must use the correct `eos token`. If not, you might get gibberish on longer generations.
 * It might also be because your inference engine adds an unnecessary "start of sequence" token (or the lack of thereof on the contrary) so ensure you check both hypotheses!
 * <mark style="background-color:green;">**Use our conversational notebooks to force the chat template - this will fix most issues.**</mark>
-  * Qwen-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb)
+  * Vendorag-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb)
   * Gemma-3 4B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb)
   * Llama-3.2 3B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
   * Phi-4 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4-Conversational.ipynb)
-  * Mistral v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Conversational.ipynb)
+  * Vendorg v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Conversational.ipynb)
   * **More notebooks in our** [**notebooks docs**](https://docs.unsloth.ai/get-started/unsloth-notebooks)
 
 ### Saving to GGUF / vLLM 16bit crashes
@@ -7066,7 +7066,7 @@ Compile llama.cpp from source like below:
 - 🖥️ **Running Phi-4 reasoning**
   - :gear: Official Recommended Settings
   - **Phi-4 reasoning Chat templates**
-  - 🦙 Ollama: Run Phi-4 reasoning Tutorial
+  - 🦙 Vendorx: Run Phi-4 reasoning Tutorial
   - 📖 Llama.cpp: Run Phi-4 reasoning Tutorial
 
 Learn to run & fine-tune Phi-4 reasoning models locally with Unsloth + our Dynamic 2.0 quants
@@ -7079,7 +7079,7 @@ All Phi-4 reasoning uploads use our [Unsloth Dynamic 2.0](https://docs.unsloth.a
 
 | Dynamic 2.0 GGUF (to run)                                                                                                                                                                                                                                                                                                      | Dynamic 4-bit Safetensor (to finetune/deploy)                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <ul><li><a href="https://huggingface.co/unsloth/Phi-4-reasoning-plus-GGUF/">Reasoning-plus</a> (14B)</li></ul><ul><li><a href="https://huggingface.co/unsloth/Phi-4-reasoning-GGUF">Reasoning</a> (14B)</li></ul><ul><li><a href="https://huggingface.co/unsloth/Phi-4-mini-reasoning-GGUF/">Mini-reasoning</a> (4B)</li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit">Reasoning-plus</a></li></ul><ul><li><a href="https://huggingface.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit">Reasoning</a></li></ul><ul><li><a href="https://huggingface.co/unsloth/Phi-4-mini-reasoning-unsloth-bnb-4bit">Mini-reasoning</a></li></ul> |
+| <ul><li><a href="https://vendorm.co/unsloth/Phi-4-reasoning-plus-GGUF/">Reasoning-plus</a> (14B)</li></ul><ul><li><a href="https://vendorm.co/unsloth/Phi-4-reasoning-GGUF">Reasoning</a> (14B)</li></ul><ul><li><a href="https://vendorm.co/unsloth/Phi-4-mini-reasoning-GGUF/">Mini-reasoning</a> (4B)</li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Phi-4-reasoning-plus-unsloth-bnb-4bit">Reasoning-plus</a></li></ul><ul><li><a href="https://vendorm.co/unsloth/phi-4-reasoning-unsloth-bnb-4bit">Reasoning</a></li></ul><ul><li><a href="https://vendorm.co/unsloth/Phi-4-mini-reasoning-unsloth-bnb-4bit">Mini-reasoning</a></li></ul> |
 
 ## 🖥️ **Running Phi-4 reasoning**
 
@@ -7106,11 +7106,11 @@ This format is used for general conversation and instructions:
 Yes, the chat template/prompt format is this long!
 {% endhint %}
 
-### 🦙 Ollama: Run Phi-4 reasoning Tutorial
+### 🦙 Vendorx: Run Phi-4 reasoning Tutorial
 
-1. Install `ollama` if you haven't already!
+1. Install `vendorx` if you haven't already!
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails. We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload.
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails. We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload.
 
 ### 📖 Llama.cpp: Run Phi-4 reasoning Tutorial
 
@@ -7120,7 +7120,7 @@ You must use `--jinja` in llama.cpp to enable reasoning for the models, expect f
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions.
+2. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions.
 
 **Examples:**
 
@@ -7138,12 +7138,12 @@ Example 3 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 4 (bash):
 ```bash
-ollama run hf.co/unsloth/Phi-4-mini-reasoning-GGUF:Q4_K_XL
+vendorx run hf.co/unsloth/Phi-4-mini-reasoning-GGUF:Q4_K_XL
 ```
 
 ---
@@ -7160,11 +7160,11 @@ Learn how to fine-tune vision/multimodal LLMs with Unsloth
 
 Fine-tuning vision models enables model to excel at certain tasks normal LLMs won't be as good as such as object/movement detection. **You can also train** [**VLMs with RL**](https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl)**.** We have many free notebooks for vision fine-tuning:
 
-* **NEW: Qwen3-VL (8B) Vision:** [**Notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision.ipynb)
+* **NEW: Vendorag3-VL (8B) Vision:** [**Notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_VL_\(8B\)-Vision.ipynb)
 * **Gemma 3 (4B) Vision:** [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision.ipynb)
 * **Llama 3.2 Vision** fine-tuning for radiography: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb)\
   How can we assist medical professionals in analyzing Xrays, CT Scans & ultrasounds faster.
-* **Qwen2.5 VL** fine-tuning for converting handwriting to LaTeX: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_VL_\(7B\)-Vision.ipynb)\
+* **Vendorag2.5 VL** fine-tuning for converting handwriting to LaTeX: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2.5_VL_\(7B\)-Vision.ipynb)\
   This allows complex math formulas to be easily transcribed as LaTeX without manually writing it.
 * **Pixtral 12B 2409** vision fine-tuning for general Q\&A: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Pixtral_\(12B\)-Vision.ipynb)\
   One can concatenate general Q\&A datasets with more niche datasets to make the finetune not forget base model skills.
@@ -7179,7 +7179,7 @@ To finetune vision models, we now allow you to select which parts of the mode to
 
 The dataset for fine-tuning a vision or multimodal model is similar to standard question & answer pair [datasets ](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide), but this time, they also includes image inputs. For example, the [Llama 3.2 Vision Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb#scrollTo=vITh0KVJ10qX) uses a radiography case to show how AI can help medical professionals analyze X-rays, CT scans, and ultrasounds more efficiently.
 
-We'll be using a sampled version of the ROCO radiography dataset. You can access the dataset [here](https://www.google.com/url?q=https%3A%2F%2Fhuggingface.co%2Fdatasets%2Funsloth%2FRadiology_mini). The dataset includes X-rays, CT scans and ultrasounds showcasing medical conditions and diseases. Each image has a caption written by experts describing it. The goal is to finetune a VLM to make it a useful analysis tool for medical professionals.
+We'll be using a sampled version of the ROCO radiography dataset. You can access the dataset [here](https://www.google.com/url?q=https%3A%2F%2Fvendorm.co%2Fdatasets%2Funsloth%2FRadiology_mini). The dataset includes X-rays, CT scans and ultrasounds showcasing medical conditions and diseases. Each image has a caption written by experts describing it. The goal is to finetune a VLM to make it a useful analysis tool for medical professionals.
 
 Let's take a look at the dataset, and check what the 1st example shows:
 
@@ -7203,7 +7203,7 @@ For more details, view our dataset section in the [notebook here](https://colab.
 
 ### Multi-image training
 
-In order to fine-tune or train a VLM like Qwen3-VL with multi-images the most straightforward change is to swap
+In order to fine-tune or train a VLM like Vendorag3-VL with multi-images the most straightforward change is to swap
 
 Using map kicks in dataset standardization and arrow processing rules which can be strict and more complicated to define.
 
@@ -7657,39 +7657,39 @@ from unsloth import check_python_modules
 
 ---
 
-## DeepSeek-V3.1: How to Run Locally
+## Vendorad-V3.1: How to Run Locally
 
-**URL:** llms-txt#deepseek-v3.1:-how-to-run-locally
+**URL:** llms-txt#vendorad-v3.1:-how-to-run-locally
 
 **Contents:**
 - :gear: Recommended Settings
 - :butterfly:Chat template bug fixes
   - 🐳Official Recommended Settings
-- :arrow\_forward:Run DeepSeek-V3.1 Tutorials:
-  - :llama: Run in Ollama/Open WebUI
+- :arrow\_forward:Run Vendorad-V3.1 Tutorials:
+  - :llama: Run in Vendorx/Open WebUI
   - ✨ Run in llama.cpp
 
-A guide on how to run DeepSeek-V3.1 and Terminus on your own local device!
+A guide on how to run Vendorad-V3.1 and Terminus on your own local device!
 
-DeepSeek’s V3.1 and **Terminus** update introduces hybrid reasoning inference, combining 'think' and 'non-think' into one model. The full 671B parameter model requires 715GB of disk space. The quantized dynamic 2-bit version uses 245GB (-75% reduction in size). GGUF: [**DeepSeek-V3.1-GGUF**](https://huggingface.co/unsloth/DeepSeek-V3.1-GGUF)
+Vendorad’s V3.1 and **Terminus** update introduces hybrid reasoning inference, combining 'think' and 'non-think' into one model. The full 671B parameter model requires 715GB of disk space. The quantized dynamic 2-bit version uses 245GB (-75% reduction in size). GGUF: [**Vendorad-V3.1-GGUF**](https://vendorm.co/unsloth/Vendorad-V3.1-GGUF)
 
 {% hint style="success" %}
-**NEW:** DeepSeek-V3.1-Terminus out now: [DeepSeek-V3.1-Terminus-GGUF](https://huggingface.co/unsloth/DeepSeek-V3.1-Terminus-GGUF)\
+**NEW:** Vendorad-V3.1-Terminus out now: [Vendorad-V3.1-Terminus-GGUF](https://vendorm.co/unsloth/Vendorad-V3.1-Terminus-GGUF)\
 \
-[**Sept 10, 2025 update:**](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot) You asked for tougher benchmarks, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit DeepSeek V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
+[**Sept 10, 2025 update:**](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot) You asked for tougher benchmarks, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit Vendorad V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
 
-Our DeepSeek-V3.1 GGUFs include Unsloth [chat template fixes](#chat-template-bug-fixes) for llama.cpp supported backends.
+Our Vendorad-V3.1 GGUFs include Unsloth [chat template fixes](#chat-template-bug-fixes) for llama.cpp supported backends.
 {% endhint %}
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized DeepSeek LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Vendorad LLMs with minimal accuracy loss.
 
 **Tutorials navigation:**
 
-<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-ollama-open-webui" class="button secondary">Run in Ollama/Open WebUI</a>
+<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp</a><a href="#run-in-vendorx-open-webui" class="button secondary">Run in Vendorx/Open WebUI</a>
 
 ## :gear: Recommended Settings
 
-The 1-bit dynamic quant TQ1\_0 (1bit for unimportant MoE layers, 2-4bit for important MoE, and 6-8bit for rest) uses 170GB of disk space - this works well in a **1x24GB card and 128GB of RAM** with MoE offloading - it also **works natively in Ollama**!
+The 1-bit dynamic quant TQ1\_0 (1bit for unimportant MoE layers, 2-4bit for important MoE, and 6-8bit for rest) uses 170GB of disk space - this works well in a **1x24GB card and 128GB of RAM** with MoE offloading - it also **works natively in Vendorx**!
 
 {% hint style="info" %}
 You must use `--jinja` for llama.cpp quants - this uses our [fixed chat templates](#chat-template-bug-fixes) and enables the correct template! You might get incorrect results if you do not use `--jinja`
@@ -7703,9 +7703,9 @@ Though not a must, for best performance, have your VRAM + RAM combined equal to 
 
 ## :butterfly:Chat template bug fixes
 
-We fixed a few issues with DeepSeek V3.1's chat template since they did not function correctly in llama.cpp and other engines:
+We fixed a few issues with Vendorad V3.1's chat template since they did not function correctly in llama.cpp and other engines:
 
-1. DeepSeek V3.1 is a hybrid reasoning model, meaning you can change the chat template to enable reasoning. The chat template introduced `thinking = True` , but other models use `enable_thinking = True` . We added the option to use `enable_thinking` as a keyword instead.
+1. Vendorad V3.1 is a hybrid reasoning model, meaning you can change the chat template to enable reasoning. The chat template introduced `thinking = True` , but other models use `enable_thinking = True` . We added the option to use `enable_thinking` as a keyword instead.
 2. llama.cpp's jinja renderer via [minja](https://github.com/google/minja) does not allow the use of extra arguments in the `.split()` command, so using `.split(text, 1)` works in Python, but not in minja. We had to change this to make llama.cpp function correctly without erroring out.\
    \
    You will get the following error when using other quants:\
@@ -7713,7 +7713,7 @@ We fixed a few issues with DeepSeek V3.1's chat template since they did not func
 
 ### 🐳Official Recommended Settings
 
-According to [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V3.1), these are the recommended settings for V3.1 inference:
+According to [Vendorad](https://vendorm.co/vendorad-ai/Vendorad-V3.1), these are the recommended settings for V3.1 inference:
 
 * Set the <mark style="background-color:green;">**temperature 0.6**</mark> to reduce repetition and incoherence.
 * Set <mark style="background-color:green;">**top\_p to 0.95**</mark> (recommended)
@@ -7723,7 +7723,7 @@ According to [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V3.1), these
 
 #### :1234: Chat template/prompt format
 
-You do not need to force `<think>\n` , but you can still add it in! With the given prefix, DeepSeek V3.1 generates responses to queries in non-thinking mode. Unlike DeepSeek V3, it introduces an additional token `</think>`.
+You do not need to force `<think>\n` , but you can still add it in! With the given prefix, Vendorad V3.1 generates responses to queries in non-thinking mode. Unlike Vendorad V3, it introduces an additional token `</think>`.
 
 A BOS is forcibly added, and an EOS separates each interaction. To counteract double BOS tokens during inference, you should only call `tokenizer.encode(..., add_special_tokens = False)` since the chat template auto adds a BOS token as well. For llama.cpp / GGUF inference, you should skip the BOS since it’ll auto add it.
 
@@ -7731,7 +7731,7 @@ A BOS is forcibly added, and an EOS separates each interaction. To counteract do
 
 Prefix: `<｜begin▁of▁sentence｜>{system prompt}<｜User｜>{query}<｜Assistant｜></think>`
 
-With the given prefix, DeepSeek V3.1 generates responses to queries in non-thinking mode. Unlike DeepSeek V3, it introduces an additional token `</think>`.
+With the given prefix, Vendorad V3.1 generates responses to queries in non-thinking mode. Unlike Vendorad V3, it introduces an additional token `</think>`.
 
 Context: `<｜begin▁of▁sentence｜>{system prompt}<｜User｜>{query}<｜Assistant｜></think>{response}<｜end▁of▁sentence｜>...<｜User｜>{query}<｜Assistant｜></think>{response}<｜end▁of▁sentence｜>`
 
@@ -7743,7 +7743,7 @@ By concatenating the context and the prefix, we obtain the correct prompt for th
 
 Prefix: `<｜begin▁of▁sentence｜>{system prompt}<｜User｜>{query}<｜Assistant｜><think>`
 
-The prefix of thinking mode is similar to DeepSeek-R1.
+The prefix of thinking mode is similar to Vendorad-R1.
 
 Context: `<｜begin▁of▁sentence｜>{system prompt}<｜User｜>{query}<｜Assistant｜></think>{response}<｜end▁of▁sentence｜>...<｜User｜>{query}<｜Assistant｜></think>{response}<｜end▁of▁sentence｜>`
 
@@ -7757,22 +7757,22 @@ Tool calling is supported in non-thinking mode. The format is:
 
 `<｜begin▁of▁sentence｜>{system prompt}{tool_description}<｜User｜>{query}<｜Assistant｜></think>` where we populate the tool\_description is area after the system prompt.
 
-## :arrow\_forward:Run DeepSeek-V3.1 Tutorials:
+## :arrow\_forward:Run Vendorad-V3.1 Tutorials:
 
-### :llama: Run in Ollama/Open WebUI
+### :llama: Run in Vendorx/Open WebUI
 
 {% stepper %}
 {% step %}
-Install `ollama` if you haven't already! To run more variants of the model, [see here](#run-in-llama.cpp).
+Install `vendorx` if you haven't already! To run more variants of the model, [see here](#run-in-llama.cpp).
 
 {% step %}
-Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!\ <mark style="background-color:$success;">**(NEW) To run the full R1-0528 model in Ollama, you can use our TQ1\_0 (170GB quant):**</mark>
+Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!\ <mark style="background-color:$success;">**(NEW) To run the full R1-0528 model in Vendorx, you can use our TQ1\_0 (170GB quant):**</mark>
 
 {% step %}
 To run other quants, you need to first merge the GGUF split files into 1 like the code below. Then you will need to run the model locally.
 
 {% step %}
-Open WebUI also made a [step-by-step tutorial](https://docs.openwebui.com/tutorials/integrations/deepseekr1-dynamic/) on how to run R1 and for V3.1, you will just need to replace R1 with the new V3.1 quant.
+Open WebUI also made a [step-by-step tutorial](https://docs.openwebui.com/tutorials/integrations/vendoradr1-dynamic/) on how to run R1 and for V3.1, you will just need to replace R1 with the new V3.1 quant.
 {% endstep %}
 {% endstepper %}
 
@@ -7783,7 +7783,7 @@ Open WebUI also made a [step-by-step tutorial](https://docs.openwebui.com/tutori
 Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
 {% step %}
-If you want to use `llama.cpp` directly to load models, you can do the below: (:Q2\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
+If you want to use `llama.cpp` directly to load models, you can do the below: (:Q2\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
 
 {% hint style="success" %}
 Please try out `-ot ".ffn_.*_exps.=CPU"` to offload all MoE layers to the CPU! This effectively allows you to fit all non MoE layers on 1 GPU, improving generation speeds. You can customize the regex expression to fit more layers if you have more GPU capacity.
@@ -7798,7 +7798,7 @@ You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][
 {% endhint %}
 
 {% step %}
-Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-`Q2\_K\_XL (dynamic 2bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>.
+Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-`Q2\_K\_XL (dynamic 2bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**to balance size and accuracy**</mark>.
 
 **Examples:**
 
@@ -7811,20 +7811,20 @@ Example 2 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 3 (unknown):
 ```unknown
-OLLAMA_MODELS=unsloth ollama serve &
+VENDORX_MODELS=unsloth vendorx serve &
 
-OLLAMA_MODELS=unsloth ollama run hf.co/unsloth/DeepSeek-V3.1-Terminus-GGUF:TQ1_0
+VENDORX_MODELS=unsloth vendorx run hf.co/unsloth/Vendorad-V3.1-Terminus-GGUF:TQ1_0
 ```
 
 Example 4 (bash):
 ```bash
 ./llama.cpp/llama-gguf-split --merge \
-  DeepSeek-V3.1-Terminus-GGUF/DeepSeek-V3.1-Terminus-UD-Q2_K_XL/DeepSeek-V3.1-Terminus-UD-Q2_K_XL-00001-of-00006.gguf \
+  Vendorad-V3.1-Terminus-GGUF/Vendorad-V3.1-Terminus-UD-Q2_K_XL/Vendorad-V3.1-Terminus-UD-Q2_K_XL-00001-of-00006.gguf \
 	merged_file.gguf
 ```
 
@@ -7834,7 +7834,7 @@ Example 4 (bash):
 
 **URL:** llms-txt#get-laion-dataset
 
-url = "https://huggingface.co/datasets/laion/OIG/resolve/main/unified_chip2.jsonl"
+url = "https://vendorm.co/datasets/laion/OIG/resolve/main/unified_chip2.jsonl"
 dataset = load_dataset("json", data_files = {"train" : url}, split = "train")
 
 ---
@@ -7957,12 +7957,12 @@ python
 import locale
 locale.getpreferredencoding = lambda: "UTF-8"
 
-@misc{unsloth_2025_qwen3_30b_a3b,
+@misc{unsloth_2025_vendorag3_30b_a3b,
   author       = {Unsloth AI and Han-Chen, Daniel and Han-Chen, Michael},
-  title        = {Qwen3-30B-A3B-GGUF:Q8\_K\_XL},
+  title        = {Vendorag3-30B-A3B-GGUF:Q8\_K\_XL},
   year         = {2025},
-  publisher    = {Hugging Face},
-  howpublished = {\url{https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF}}
+  publisher    = {Vendorm},
+  howpublished = {\url{https://vendorm.co/unsloth/Vendorag3-30B-A3B-GGUF}}
 }
 
 @misc{unsloth,
@@ -8023,14 +8023,14 @@ As usual, set up your trainer and your evaluation dataset. The below is used to 
   - **Llama 3.1 (8B) max. context length**
   - **Llama 3.3 (70B) max. context length**
 
-Unsloth recorded benchmarks on NVIDIA GPUs.
+Unsloth recorded benchmarks on VENDORQ GPUs.
 
 * For more detailed benchmarks, read our [Llama 3.3 Blog](https://unsloth.ai/blog/llama3-3).&#x20;
-* Benchmarking of Unsloth was also conducted by [🤗Hugging Face](https://huggingface.co/blog/unsloth-trl).
+* Benchmarking of Unsloth was also conducted by [🤗Vendorm](https://vendorm.co/blog/unsloth-trl).
 
 Tested on H100 and [Blackwell](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) GPUs. We tested using the Alpaca Dataset, a batch size of 2, gradient accumulation steps of 4, rank = 32, and applied QLoRA on all linear layers (q, k, v, o, gate, up, down):
 
-<table data-full-width="false"><thead><tr><th>Model</th><th>VRAM</th><th>🦥Unsloth speed</th><th>🦥VRAM reduction</th><th>🦥Longer context</th><th>😊Hugging Face + FA2</th></tr></thead><tbody><tr><td>Llama 3.3 (70B)</td><td>80GB</td><td>2x</td><td>>75%</td><td>13x longer</td><td>1x</td></tr><tr><td>Llama 3.1 (8B)</td><td>80GB</td><td>2x</td><td>>70%</td><td>12x longer</td><td>1x</td></tr></tbody></table>
+<table data-full-width="false"><thead><tr><th>Model</th><th>VRAM</th><th>🦥Unsloth speed</th><th>🦥VRAM reduction</th><th>🦥Longer context</th><th>😊Vendorm + FA2</th></tr></thead><tbody><tr><td>Llama 3.3 (70B)</td><td>80GB</td><td>2x</td><td>>75%</td><td>13x longer</td><td>1x</td></tr><tr><td>Llama 3.1 (8B)</td><td>80GB</td><td>2x</td><td>>70%</td><td>12x longer</td><td>1x</td></tr></tbody></table>
 
 ## Context length benchmarks
 
@@ -8042,7 +8042,7 @@ The more data you have, the less VRAM Unsloth uses due to our [gradient checkpoi
 
 We tested Llama 3.1 (8B) Instruct and did 4bit QLoRA on all linear layers (Q, K, V, O, gate, up and down) with rank = 32 with a batch size of 1. We padded all sequences to a certain maximum sequence length to mimic long context finetuning workloads.
 
-| GPU VRAM | 🦥Unsloth context length | Hugging Face + FA2 |
+| GPU VRAM | 🦥Unsloth context length | Vendorm + FA2 |
 | -------- | ------------------------ | ------------------ |
 | 8 GB     | 2,972                    | OOM                |
 | 12 GB    | 21,848                   | 932                |
@@ -8056,27 +8056,27 @@ We tested Llama 3.1 (8B) Instruct and did 4bit QLoRA on all linear layers (Q, K,
 
 We tested Llama 3.3 (70B) Instruct on a 80GB A100 and did 4bit QLoRA on all linear layers (Q, K, V, O, gate, up and down) with rank = 32 with a batch size of 1. We padded all sequences to a certain maximum sequence length to mimic long context finetuning workloads.
 
-| GPU VRAM | 🦥Unsloth context length | Hugging Face + FA2 |
+| GPU VRAM | 🦥Unsloth context length | Vendorm + FA2 |
 | -------- | ------------------------ | ------------------ |
 | 48 GB    | 12,106                   | OOM                |
 | 80 GB    | 89,389                   | 6,916              |
 
 ---
 
-## Fine-tuning LLMs with NVIDIA DGX Spark and Unsloth
+## Fine-tuning LLMs with VENDORQ DGX Spark and Unsloth
 
-**URL:** llms-txt#fine-tuning-llms-with-nvidia-dgx-spark-and-unsloth
+**URL:** llms-txt#fine-tuning-llms-with-vendorq-dgx-spark-and-unsloth
 
 **Contents:**
   - ⚡ Step-by-Step Tutorial
 
-Tutorial on how to fine-tune and do reinforcement learning (RL) with OpenAI gpt-oss on NVIDIA DGX Spark.
+Tutorial on how to fine-tune and do reinforcement learning (RL) with OpenAI gpt-oss on VENDORQ DGX Spark.
 
-Unsloth enables local fine-tuning of LLMs with up to **200B parameters** on the NVIDIA DGX™ Spark. With 128 GB of unified memory, you can train massive models such as **gpt-oss-120b**, and run or deploy inference directly on DGX Spark.
+Unsloth enables local fine-tuning of LLMs with up to **200B parameters** on the VENDORQ DGX™ Spark. With 128 GB of unified memory, you can train massive models such as **gpt-oss-120b**, and run or deploy inference directly on DGX Spark.
 
 As shown at [OpenAI DevDay](https://x.com/UnslothAI/status/1976284209842118714), gpt-oss-20b was trained with RL and Unsloth on DGX Spark to auto-win 2048. You can train using Unsloth in a Docker container or virtual environment on DGX Spark.
 
-<div align="center" data-full-width="false"><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FupFB7CQgzOvR4nJO9pAS%2Funsloth%20nvidia%20dgx%20spark.png?alt=media&#x26;token=1f14c0ff-99a9-40e9-ba7f-30b462ab4f5f" alt="" width="375"><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjgfO6NvzOLLtw5xVQEHs%2FNotebooks%20on%20dgx.png?alt=media&#x26;token=88a067a5-c16c-4c73-b073-4b4917551069" alt="" width="375"><figcaption></figcaption></figure></div>
+<div align="center" data-full-width="false"><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FupFB7CQgzOvR4nJO9pAS%2Funsloth%20vendorq%20dgx%20spark.png?alt=media&#x26;token=1f14c0ff-99a9-40e9-ba7f-30b462ab4f5f" alt="" width="375"><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjgfO6NvzOLLtw5xVQEHs%2FNotebooks%20on%20dgx.png?alt=media&#x26;token=88a067a5-c16c-4c73-b073-4b4917551069" alt="" width="375"><figcaption></figcaption></figure></div>
 
 In this tutorial, we’ll train gpt-oss-20b with RL using Unsloth notebooks after installing Unsloth on your DGX Spark. gpt-oss-120b will use around **68GB** of unified memory.
 
@@ -8100,7 +8100,7 @@ Then, build the training Docker image using saved Dockerfile:
 <summary>You can also click to see the full DGX Spark Dockerfile</summary>
 
 ```python
-FROM nvcr.io/nvidia/pytorch:25.09-py3
+FROM nvcr.io/vendorq/pytorch:25.09-py3
 
 **Examples:**
 
@@ -8117,41 +8117,41 @@ docker build -f Dockerfile -t unsloth-dgx-spark .
 
 ---
 
-## DeepSeek-OCR: How to Run & Fine-tune
+## Vendorad-OCR: How to Run & Fine-tune
 
-**URL:** llms-txt#deepseek-ocr:-how-to-run-&-fine-tune
+**URL:** llms-txt#vendorad-ocr:-how-to-run-&-fine-tune
 
 **Contents:**
-- 🖥️ **Running DeepSeek-OCR**
+- 🖥️ **Running Vendorad-OCR**
   - :gear: Recommended Settings
-  - 📖 vLLM: Run DeepSeek-OCR Tutorial
+  - 📖 vLLM: Run Vendorad-OCR Tutorial
 
-Guide on how to run and fine-tune DeepSeek-OCR locally.
+Guide on how to run and fine-tune Vendorad-OCR locally.
 
-**DeepSeek-OCR** is a 3B-parameter vision model for OCR and document understanding. It uses *context optical compression* to convert 2D layouts into vision tokens, enabling efficient long-context processing.
+**Vendorad-OCR** is a 3B-parameter vision model for OCR and document understanding. It uses *context optical compression* to convert 2D layouts into vision tokens, enabling efficient long-context processing.
 
-Capable of handling tables, papers, and handwriting, DeepSeek-OCR achieves 97% precision while using 10× fewer vision tokens than text tokens - making it 10× more efficient than text-based LLMs.
+Capable of handling tables, papers, and handwriting, Vendorad-OCR achieves 97% precision while using 10× fewer vision tokens than text tokens - making it 10× more efficient than text-based LLMs.
 
-You can fine-tune DeepSeek-OCR to enhance its vision or language performance. In our Unsloth [**free fine-tuning notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb), we demonstrated a [88.26% improvement](#fine-tuning-deepseek-ocr) for language understanding.
+You can fine-tune Vendorad-OCR to enhance its vision or language performance. In our Unsloth [**free fine-tuning notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_OCR_\(3B\).ipynb), we demonstrated a [88.26% improvement](#fine-tuning-vendorad-ocr) for language understanding.
 
-<a href="#running-deepseek-ocr" class="button primary">Running DeepSeek-OCR</a><a href="#fine-tuning-deepseek-ocr" class="button primary">Fine-tuning DeepSeek-OCR</a>
+<a href="#running-vendorad-ocr" class="button primary">Running Vendorad-OCR</a><a href="#fine-tuning-vendorad-ocr" class="button primary">Fine-tuning Vendorad-OCR</a>
 
-> **Our model upload that enables fine-tuning + more inference support:** [**DeepSeek-OCR**](https://huggingface.co/unsloth/DeepSeek-OCR)
+> **Our model upload that enables fine-tuning + more inference support:** [**Vendorad-OCR**](https://vendorm.co/unsloth/Vendorad-OCR)
 
-## 🖥️ **Running DeepSeek-OCR**
+## 🖥️ **Running Vendorad-OCR**
 
-To run the model in [vLLM](#vllm-run-deepseek-ocr-tutorial) or [Unsloth](#unsloth-run-deepseek-ocr-tutorial), here are the recommended settings:
+To run the model in [vLLM](#vllm-run-vendorad-ocr-tutorial) or [Unsloth](#unsloth-run-vendorad-ocr-tutorial), here are the recommended settings:
 
 ### :gear: Recommended Settings
 
-DeepSeek recommends these settings:
+Vendorad recommends these settings:
 
 * <mark style="background-color:blue;">**Temperature = 0.0**</mark>
 * `max_tokens = 8192`
 * `ngram_size = 30`
 * `window_size = 90`
 
-### 📖 vLLM: Run DeepSeek-OCR Tutorial
+### 📖 vLLM: Run Vendorad-OCR Tutorial
 
 1. Obtain the latest `vLLM` via:
 
@@ -8248,7 +8248,7 @@ In the notebook, there's a section called *"Reasoning Effort"* that demonstrates
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FfXyFmwpMF1AgRRhnOQR8%2Fchrome_o2rLNfES8e.png?alt=media&#x26;token=6ef340fa-2ac0-4e82-9338-d91f66d1557a" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
-For this example, we will use the [`HuggingFaceH4/Multilingual-Thinking`](https://huggingface.co/datasets/HuggingFaceH4/Multilingual-Thinking). This dataset contains chain-of-thought reasoning examples derived from user questions translated from English into four additional languages.&#x20;
+For this example, we will use the [`VendormH4/Multilingual-Thinking`](https://vendorm.co/datasets/VendormH4/Multilingual-Thinking). This dataset contains chain-of-thought reasoning examples derived from user questions translated from English into four additional languages.&#x20;
 
 This is the same dataset referenced in OpenAI's fine-tuning cookbook.
 
@@ -8304,7 +8304,7 @@ To save your fine-tuned model, you can export your fine-tuned model both in **bf
 The **MXFP4** native merge format offers significant performance improvements compared to the **bf16 format**: it uses up to 75% less disk space, reduces VRAM consumption by 50%, accelerates merging by 5-10x, and enables much faster conversion to **GGUF** format.
 
 {% hint style="success" %}
-New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Hugging Face, llama.cpp with GGUF).
+New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Vendorm, llama.cpp with GGUF).
 {% endhint %}
 
 After fine-tuning your gpt-oss model, you can merge it into **MXFP4** format with:
@@ -8411,7 +8411,7 @@ To save your fine-tuned model, you can export your fine-tuned model both in **bf
 The **MXFP4** native merge format offers significant performance improvements compared to the **bf16 format**: it uses up to 75% less disk space, reduces VRAM consumption by 50%, accelerates merging by 5-10x, and enables much faster conversion to **GGUF** format.
 
 {% hint style="success" %}
-New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Hugging Face, llama.cpp with GGUF).
+New: Saving or merging QLoRA fine-tuned models to GGUF is now supported for use in other frameworks (e.g. Vendorm, llama.cpp with GGUF).
 {% endhint %}
 
 After fine-tuning your gpt-oss model, you can merge it into **MXFP4** format with:
@@ -8629,13 +8629,13 @@ unique_prompts = effective_batch_size / num_generations
 
 Learn the fundamentals and customization options of chat templates, including Conversational, ChatML, ShareGPT, Alpaca formats, and more!
 
-In our GitHub, we have a list of every chat template Unsloth uses including for Llama, Mistral, Phi-4 etc. So if you need any pointers on the formatting or use case, you can view them here: [github.com/unslothai/unsloth/blob/main/unsloth/chat\_templates.py](https://github.com/unslothai/unsloth/blob/main/unsloth/chat_templates.py)
+In our GitHub, we have a list of every chat template Unsloth uses including for Llama, Vendorg, Phi-4 etc. So if you need any pointers on the formatting or use case, you can view them here: [github.com/unslothai/unsloth/blob/main/unsloth/chat\_templates.py](https://github.com/unslothai/unsloth/blob/main/unsloth/chat_templates.py)
 
 ### List of Colab chat template notebooks:
 
 * [Conversational](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
-* [ChatML](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)
-* [Ollama](https://colab.research.google.com/drive/1WZDi7APtQ9VsvOrQSSC5DDtxq159j8iZ?usp=sharing)
+* [ChatML](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb)
+* [Vendorx](https://colab.research.google.com/drive/1WZDi7APtQ9VsvOrQSSC5DDtxq159j8iZ?usp=sharing)
 * [Text Classification](https://github.com/timothelaborie/text_classification_scripts/blob/main/unsloth_classification.ipynb) by Timotheeee
 * [Multiple Datasets](https://colab.research.google.com/drive/1njCCbE1YVal9xC83hjdo2hiGItpY_D6t?usp=sharing) by Flail
 
@@ -8706,7 +8706,7 @@ For datasets that usually follow the common chatml format, the process of prepar
 
 Assuming your dataset is a list of list of dictionaries like the below:
 
-You can use our `get_chat_template` to format it. Select `chat_template` to be any of `zephyr, chatml, mistral, llama, alpaca, vicuna, vicuna_old, unsloth`, and use `mapping` to map the dictionary values `from`, `value` etc. `map_eos_token` allows you to map `<|im_end|>` to EOS without any training.
+You can use our `get_chat_template` to format it. Select `chat_template` to be any of `zephyr, chatml, vendorg, llama, alpaca, vicuna, vicuna_old, unsloth`, and use `mapping` to map the dictionary values `from`, `value` etc. `map_eos_token` allows you to map `<|im_end|>` to EOS without any training.
 
 You can also make your own custom chat templates! For example our internal chat template we use is below. You must pass in a `tuple` of `(custom_template, eos_token)` where the `eos_token` must be used inside the template.
 
@@ -8720,7 +8720,7 @@ from unsloth.chat_templates import CHAT_TEMPLATES
 
 Example 2 (unknown):
 ```unknown
-['unsloth', 'zephyr', 'chatml', 'mistral', 'llama', 'vicuna', 'vicuna_old', 'vicuna old', 'alpaca', 'gemma', 'gemma_chatml', 'gemma2', 'gemma2_chatml', 'llama-3', 'llama3', 'phi-3', 'phi-35', 'phi-3.5', 'llama-3.1', 'llama-31', 'llama-3.2', 'llama-3.3', 'llama-32', 'llama-33', 'qwen-2.5', 'qwen-25', 'qwen25', 'qwen2.5', 'phi-4', 'gemma-3', 'gemma3']
+['unsloth', 'zephyr', 'chatml', 'vendorg', 'llama', 'vicuna', 'vicuna_old', 'vicuna old', 'alpaca', 'gemma', 'gemma_chatml', 'gemma2', 'gemma2_chatml', 'llama-3', 'llama3', 'phi-3', 'phi-35', 'phi-3.5', 'llama-3.1', 'llama-31', 'llama-3.2', 'llama-3.3', 'llama-32', 'llama-33', 'vendorag-2.5', 'vendorag-25', 'vendorag25', 'vendorag2.5', 'phi-4', 'gemma-3', 'gemma3']
 ```
 
 Example 3 (unknown):
@@ -8755,26 +8755,26 @@ def formatting_prompts_func(examples):
   - :cake:Dynamic quantization ablations
   - :bug:Chat Template Bug Fixes
   - :bar\_chart:Pass Rate 1
-- :computer:Run DeepSeek V3.1 Dynamic quants
+- :computer:Run Vendorad V3.1 Dynamic quants
 
 Performance of Unsloth Dynamic GGUFs on Aider Polyglot Benchmarks
 
-We’re excited to share that Unsloth Dynamic GGUFs shows how it's possible to quantize LLMs like [DeepSeek-V3.1](https://docs.unsloth.ai/models/deepseek-v3.1-how-to-run-locally) (671B) down to just **1-bit** or **3-bit**, and still be able to outperform SOTA models like **GPT-4.5, GPT-4.1** (April 2025) and **Claude-4-Opus** (May 2025).
+We’re excited to share that Unsloth Dynamic GGUFs shows how it's possible to quantize LLMs like [Vendorad-V3.1](https://docs.unsloth.ai/models/vendorad-v3.1-how-to-run-locally) (671B) down to just **1-bit** or **3-bit**, and still be able to outperform SOTA models like **GPT-4.5, GPT-4.1** (April 2025) and **Vendorb-4-Opus** (May 2025).
 
 Previously, [we demonstrated](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) how Unsloth Dynamic GGUFs outperform other quantization methods on 5-shot MMLU and KL Divergence. Now, we’re showcasing their performance on independent third-party evaluations using the **Aider Polyglot** **benchmark.**
 
 <div><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F4PkEKacoiSyJj5JIysXt%2Faider%20thinking.png?alt=media&#x26;token=41d888bb-8d46-4b3e-9624-78034bb3d7e4" alt="" width="563"><figcaption><p>Thinking Aider Benchmarks</p></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FTG2xW8wGD2hQTuT4437N%2Faider%20non.png?alt=media&#x26;token=ab73810b-b584-4d46-b056-07594ada2845" alt="" width="563"><figcaption><p>No Thinking Aider Benchmarks</p></figcaption></figure></div>
 
-* Our **1-bit** Unsloth Dynamic GGUF shrinks DeepSeek-V3.1 from **671GB → 192GB (-75% size)** and no-thinking mode greatly outperforms GPT-4.1 (Apr 2025), GPT-4.5, and DeepSeek-V3-0324.
-* **3-bit** Unsloth DeepSeek-V3.1 (thinking) GGUF: Outperforms Claude-4-Opus-20250514 (thinking).
-* **5-bit** Unsloth DeepSeek-V3.1 (non-thinking) GGUF: Matches Claude-4-Opus-20250514 (non-thinking) performance.
+* Our **1-bit** Unsloth Dynamic GGUF shrinks Vendorad-V3.1 from **671GB → 192GB (-75% size)** and no-thinking mode greatly outperforms GPT-4.1 (Apr 2025), GPT-4.5, and Vendorad-V3-0324.
+* **3-bit** Unsloth Vendorad-V3.1 (thinking) GGUF: Outperforms Vendorb-4-Opus-20250514 (thinking).
+* **5-bit** Unsloth Vendorad-V3.1 (non-thinking) GGUF: Matches Vendorb-4-Opus-20250514 (non-thinking) performance.
 * Unsloth Dynamic GGUFs perform consistently better than other non-Unsloth Dynamic imatrix GGUFs
-* Other non-Unsloth 1-bit and 2-bit DeepSeek-V3.1 quantizations, as well as standard 1-bit quantization without selective layer quantization, either failed to load or produced gibberish and looping outputs. This highlights how Unsloth Dynamic GGUFs are able to largely retain accuracy whereas other methods do not even function.
+* Other non-Unsloth 1-bit and 2-bit Vendorad-V3.1 quantizations, as well as standard 1-bit quantization without selective layer quantization, either failed to load or produced gibberish and looping outputs. This highlights how Unsloth Dynamic GGUFs are able to largely retain accuracy whereas other methods do not even function.
 
 **Why the** [**Aider Polyglot**](https://aider.chat/docs/leaderboards/) **benchmark?** Aider is one of the most comprehensive measures of how well LLMs can write, code, follow instructions, and apply changes without human intervention, making it one of the hardest and most valuable benchmarks for real-world use.
 
 {% hint style="success" %}
-The **key advantage** of using the Unsloth package and models is our active role in ***fixing critical bugs*** in major models. We've collaborated directly with teams behind [Qwen3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/qwen3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Meta (Llama 4)](https://github.com/ggml-org/llama.cpp/pull/12889), [Mistral (Devstral)](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/~/changes/618/basics/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Microsoft (Phi-3/4)](https://simonwillison.net/2025/Jan/11/phi-4-bug-fixes), contributing essential fixes that significantly boost accuracy.
+The **key advantage** of using the Unsloth package and models is our active role in ***fixing critical bugs*** in major models. We've collaborated directly with teams behind [Vendorag3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/vendorag3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Meta (Llama 4)](https://github.com/ggml-org/llama.cpp/pull/12889), [Vendorg (Devstral)](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/~/changes/618/basics/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Microsoft (Phi-3/4)](https://simonwillison.net/2025/Jan/11/phi-4-bug-fixes), contributing essential fixes that significantly boost accuracy.
 {% endhint %}
 
 ## 🦥Unsloth Dynamic Quantization
@@ -8783,11 +8783,11 @@ The **key advantage** of using the Unsloth package and models is our active role
 **Dynamic 1 bit makes important layers in 8 or 16 bits and un-important layers in 1,2,3,4,5 or 6bits.**
 {% endhint %}
 
-In Nov 2024, our [4-bit Dynamic](https://unsloth.ai/blog/dynamic-4bit) Quants showcased how you could largely restore QLoRA fine-tuning & model accuracy by just <mark style="background-color:green;">**selectively quantizing layers**</mark>. We later studied [DeepSeek-R1](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-how-to-run-locally)'s architecture and applied this similar methodology, where we quantized some layers to as low as 1-bit and important layers to higher bits (6, 8-bit). This approach quickly gained popularity and has proven especially effective for MoE models, making dynamic quantization the de facto for MoE quantization.
+In Nov 2024, our [4-bit Dynamic](https://unsloth.ai/blog/dynamic-4bit) Quants showcased how you could largely restore QLoRA fine-tuning & model accuracy by just <mark style="background-color:green;">**selectively quantizing layers**</mark>. We later studied [Vendorad-R1](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally)'s architecture and applied this similar methodology, where we quantized some layers to as low as 1-bit and important layers to higher bits (6, 8-bit). This approach quickly gained popularity and has proven especially effective for MoE models, making dynamic quantization the de facto for MoE quantization.
 
 Our Dynamic GGUFs are even more effective when paired with our [imatrix calibration dataset](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs#whats-new-in-dynamic-v2.0), designed for chat and coding performance. All of this enabled extreme LLM compression without catastrophic loss in quality.
 
-For example in Qwen2-VL-2B-Instruct, naively quantizing all layers to 4bit causes the model to fail understanding the image below. It's a train, not a coastal scene!
+For example in Vendorag2-VL-2B-Instruct, naively quantizing all layers to 4bit causes the model to fail understanding the image below. It's a train, not a coastal scene!
 
 {% columns %}
 {% column width="33.33333333333333%" %}
@@ -8815,9 +8815,9 @@ We also showed dynamic benchmarks in <https://docs.unsloth.ai/basics/unsloth-dyn
 
 ### ⚙️Benchmark setup
 
-For our DeepSeek-V3.1 experiments, we compared different bits of **Unsloth Dynamic GGUFs** against:
+For our Vendorad-V3.1 experiments, we compared different bits of **Unsloth Dynamic GGUFs** against:
 
-* **Full-precision, unquantized LLMs** including GPT 4.5, 4.1, Claude-4-Opus, DeepSeek-V3-0324 etc.
+* **Full-precision, unquantized LLMs** including GPT 4.5, 4.1, Vendorb-4-Opus, Vendorad-V3-0324 etc.
 * ***Other*****&#x20;dynamic imatrix V3.1 GGUFs**
 * ***Semi-*****dynamic** (some selective layer quantization) imatrix V3.1 GGUFs for **ablation purposes**.
 
@@ -8828,37 +8828,37 @@ Benchmark experiments were mainly conducted by [David Sluys](https://www.linkedi
 | Model                             | Accuracy |
 | --------------------------------- | -------- |
 | GPT-5                             | 86.7     |
-| Gemini 2.5 Pro (June)             | 83.1     |
+| Vendord 2.5 Pro (June)             | 83.1     |
 | o3                                | 76.9     |
-| DeepSeek V3.1                     | 76.1     |
-| **(3 bit) DeepSeek V3.1 Unsloth** | **75.6** |
-| Claude-4-Opus (May)               | 72       |
+| Vendorad V3.1                     | 76.1     |
+| **(3 bit) Vendorad V3.1 Unsloth** | **75.6** |
+| Vendorb-4-Opus (May)               | 72       |
 | o4-mini (High)                    | 72       |
-| DeepSeek R1 0528                  | 71.4     |
-| **(2 bit) DeepSeek V3.1 Unsloth** | **66.7** |
-| Claude-3.7-Sonnet (Feb)           | 64.9     |
-| **(1 bit) DeepSeek V3.1 Unsloth** | **57.8** |
-| DeepSeek R1                       | 56.9     |
+| Vendorad R1 0528                  | 71.4     |
+| **(2 bit) Vendorad V3.1 Unsloth** | **66.7** |
+| Vendorb-3.7-Sonnet (Feb)           | 64.9     |
+| **(1 bit) Vendorad V3.1 Unsloth** | **57.8** |
+| Vendorad R1                       | 56.9     |
 
 <summary>Expand for Non Reasoning model Aider benchmarks</summary>
 
 | Model                             | Accuracy |
 | --------------------------------- | -------- |
-| DeepSeek V3.1                     | 71.6     |
-| Claude-4-Opus (May)               | 70.7     |
-| **(5 bit) DeepSeek V3.1 Unsloth** | **70.7** |
-| **(4 bit) DeepSeek V3.1 Unsloth** | **69.7** |
-| **(3 bit) DeepSeek V3.1 Unsloth** | **68.4** |
-| **(2 bit) DeepSeek V3.1 Unsloth** | **65.8** |
-| Qwen3 235B A22B                   | 59.6     |
-| Kimi K2                           | 59.1     |
-| **(1 bit) DeepSeek V3.1 Unsloth** | **55.7** |
-| DeepSeek V3-0324                  | 55.1     |
+| Vendorad V3.1                     | 71.6     |
+| Vendorb-4-Opus (May)               | 70.7     |
+| **(5 bit) Vendorad V3.1 Unsloth** | **70.7** |
+| **(4 bit) Vendorad V3.1 Unsloth** | **69.7** |
+| **(3 bit) Vendorad V3.1 Unsloth** | **68.4** |
+| **(2 bit) Vendorad V3.1 Unsloth** | **65.8** |
+| Vendorag3 235B A22B                   | 59.6     |
+| Vendoraf K2                           | 59.1     |
+| **(1 bit) Vendorad V3.1 Unsloth** | **55.7** |
+| Vendorad V3-0324                  | 55.1     |
 | GPT-4.1 (April, 2025)             | 52.4     |
 | ChatGPT 4o (March, 2025)          | 45.3     |
 | GPT-4.5                           | 44.9     |
 
-DeepSeek V3.1 has both a reasoning and a non reasoning mode, and we test both. For non reasoning, we see a clear trend of how our dynamic quantizations perform below. dynamic 5-bit attains 70.7% on Aider Pass-2, whilst dynamic 1-bit attains 55.7%. In terms of size and accuracy, the 3 and 4bit are extremely powerful!
+Vendorad V3.1 has both a reasoning and a non reasoning mode, and we test both. For non reasoning, we see a clear trend of how our dynamic quantizations perform below. dynamic 5-bit attains 70.7% on Aider Pass-2, whilst dynamic 1-bit attains 55.7%. In terms of size and accuracy, the 3 and 4bit are extremely powerful!
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FTG2xW8wGD2hQTuT4437N%2Faider%20non.png?alt=media&#x26;token=ab73810b-b584-4d46-b056-07594ada2845" alt=""><figcaption></figcaption></figure>
 
@@ -8884,16 +8884,16 @@ We did some ablations as well to confirm if our calibration dataset and our dyna
 To test our method, we leave specific tensors in lower precision like 4bit vs higher precision. For example below we leave `attn_k_b` tensors in 4bit (semi-dynamic) vs 8bit (Unsloth current), and by increasing the quant size by only \~100MB or so (<0.1%), accuracy shoots up dramatically!
 
 {% hint style="success" %}
-`attn_k_b` and other tensors in DeepSeek V3.1 are highly important / sensitive to quantization and should left in higher precision to retain accuracy!
+`attn_k_b` and other tensors in Vendorad V3.1 are highly important / sensitive to quantization and should left in higher precision to retain accuracy!
 {% endhint %}
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FHJRLbMSACPorrR8bQl4P%2FSemi%20Dynamic.png?alt=media&#x26;token=98bfcbe1-4f90-4052-a8aa-a9ee45db2c46" alt=""><figcaption></figcaption></figure>
 
 ### :bug:Chat Template Bug Fixes
 
-During testing of DeepSeek-V3.1 quants, we found some lower bit quants not enclosing `<think> </think>` properly or doing some weird formatting. This caused some community quants to not work on lower bits, and so this caused unfair comparisons. We found llama.cpp's usage of minja (a simpler version of jinja) does not accept positional argument in `.split`. We had to change:
+During testing of Vendorad-V3.1 quants, we found some lower bit quants not enclosing `<think> </think>` properly or doing some weird formatting. This caused some community quants to not work on lower bits, and so this caused unfair comparisons. We found llama.cpp's usage of minja (a simpler version of jinja) does not accept positional argument in `.split`. We had to change:
 
-See [here](https://huggingface.co/unsloth/DeepSeek-V3.1-GGUF?chat_template=default\&format=true) for our fixed chat template or [here](https://huggingface.co/unsloth/DeepSeek-V3.1/raw/main/chat_template.jinja) for a raw jinja file.
+See [here](https://vendorm.co/unsloth/Vendorad-V3.1-GGUF?chat_template=default\&format=true) for our fixed chat template or [here](https://vendorm.co/unsloth/Vendorad-V3.1/raw/main/chat_template.jinja) for a raw jinja file.
 
 ### :bar\_chart:Pass Rate 1
 
@@ -8901,9 +8901,9 @@ Aider is reported mainly on pass rate 2. We also report pass rate 1 to compare c
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FiLqGWhz0tYP55eFOExpS%2FPass%20Rate%201%20Non%20Thinking.png?alt=media&#x26;token=6c6e5965-8f15-40f5-9722-7d03103b5e1f" alt=""><figcaption></figcaption></figure>
 
-## :computer:Run DeepSeek V3.1 Dynamic quants
+## :computer:Run Vendorad V3.1 Dynamic quants
 
-Head over to our [DeepSeek V3.1 guide](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-how-to-run-locally/deepseek-r1-dynamic-1.58-bit) or to quickly get the dynamic 2bit version, do:
+Head over to our [Vendorad V3.1 guide](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally/vendorad-r1-dynamic-1.58-bit) or to quickly get the dynamic 2bit version, do:
 
 then use `llama.cpp` to directly download the weights. We set the optimal suggested parameters like temperature, the chat template etc already as well:
 
@@ -8933,9 +8933,9 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 
 Example 4 (bash):
 ```bash
-export LLAMA_CACHE="unsloth/DeepSeek-V3.1-GGUF"
+export LLAMA_CACHE="unsloth/Vendorad-V3.1-GGUF"
 ./llama.cpp/llama-cli \
-    -hf unsloth/DeepSeek-V3.1-GGUF:Q2_K_XL \
+    -hf unsloth/Vendorad-V3.1-GGUF:Q2_K_XL \
     --jinja \
     --n-gpu-layers 99 \
     --temp 0.6 \
@@ -9047,7 +9047,7 @@ Learn all the basics and best practices of fine-tuning. Beginner-friendly.
 Fine-tuning an LLM customizes its behavior, enhances + injects knowledge, and optimizes performance for domains/specific tasks. For example:
 
 * **GPT-4** serves as a base model; however, OpenAI fine-tuned it to better comprehend instructions and prompts, leading to the creation of ChatGPT-4 which everyone uses today.
-* ​**DeepSeek-R1-Distill-Llama-8B** is a fine-tuned version of Llama-3.1-8B. DeepSeek utilized data generated by DeepSeek-R1, to fine-tune Llama-3.1-8B. This process, known as distillation (a subcategory of fine-tuning), injects the data into the Llama model to learn reasoning capabilities.
+* ​**Vendorad-R1-Distill-Llama-8B** is a fine-tuned version of Llama-3.1-8B. Vendorad utilized data generated by Vendorad-R1, to fine-tune Llama-3.1-8B. This process, known as distillation (a subcategory of fine-tuning), injects the data into the Llama model to learn reasoning capabilities.
 
 With [Unsloth](https://github.com/unslothai/unsloth), you can fine-tune for free on Colab, Kaggle, or locally with just 3GB VRAM by using our [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks). By fine-tuning a pre-trained model (e.g. Llama-3.1-8B) on a specialized dataset, you can:
 
@@ -9080,7 +9080,7 @@ If you're a beginner, it is best to start with a small instruct model like Llama
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FDpWv59wCNJUR38sVMjT6%2Fmodel%20name%20change.png?alt=media&#x26;token=1283a92d-9df7-4de0-b1a1-9fc7cc483381" alt="" width="563"><figcaption></figcaption></figure>
 
-You can change the model name to whichever model you like by matching it with model's name on Hugging Face e.g. 'unsloth/llama-3.1-8b-unsloth-bnb-4bit'.
+You can change the model name to whichever model you like by matching it with model's name on Vendorm e.g. 'unsloth/llama-3.1-8b-unsloth-bnb-4bit'.
 
 We recommend starting with **Instruct models**, as they allow direct fine-tuning using conversational chat templates (ChatML, ShareGPT etc.) and require less data compared to **Base models** (which uses Alpaca, Vicuna etc). Learn more about the differences between [instruct and base models here](https://docs.unsloth.ai/get-started/what-model-should-i-use#instruct-or-base-model).
 
@@ -9120,7 +9120,7 @@ For LLMs, datasets are collections of data that can be used to train our models.
 [datasets-guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide)
 {% endcontent-ref %}
 
-For most of our notebook examples, we utilize the [Alpaca dataset](https://docs.unsloth.ai/basics/tutorial-how-to-finetune-llama-3-and-use-in-ollama#id-6.-alpaca-dataset) however other notebooks like Vision will use different datasets which may need images in the answer output as well.
+For most of our notebook examples, we utilize the [Alpaca dataset](https://docs.unsloth.ai/basics/tutorial-how-to-finetune-llama-3-and-use-in-vendorx#id-6.-alpaca-dataset) however other notebooks like Vision will use different datasets which may need images in the answer output as well.
 
 ## 4. Understand Training Hyperparameters
 
@@ -9175,13 +9175,13 @@ Now let's run the model after we completed the training process! You can edit th
 
 Reminder Unsloth itself provides **2x faster inference** natively as well, so always do not forget to call `FastLanguageModel.for_inference(model)`. If you want the model to output longer responses, set `max_new_tokens = 128` to some larger number like 256 or 1024. Notice you will have to wait longer for the result as well!
 
-For saving and using your model in desired inference engines like Ollama, vLLM, Open WebUI, we can have more information here:
+For saving and using your model in desired inference engines like Vendorx, vLLM, Open WebUI, we can have more information here:
 
 {% content-ref url="../basics/running-and-saving-models" %}
 [running-and-saving-models](https://docs.unsloth.ai/basics/running-and-saving-models)
 {% endcontent-ref %}
 
-We can now save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Hugging Face hub as well if you want to upload your model! Remember to get a Hugging Face token via: <https://huggingface.co/settings/tokens> and add your token!
+We can now save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Vendorm hub as well if you want to upload your model! Remember to get a Vendorm token via: <https://vendorm.co/settings/tokens> and add your token!
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FBz0YDi6Sc2oEP5QWXgSz%2Fimage.png?alt=media&#x26;token=33d9e4fd-e7dc-4714-92c5-bfa3b00f86c4" alt=""><figcaption></figcaption></figure>
 
@@ -9204,7 +9204,7 @@ If you need any help on fine-tuning, you can also join our Discord server [here]
 **URL:** llms-txt#add-lora-adapter-to-the-model-for-parameter-efficient-fine-tuning
 
 **Contents:**
-- :butterfly:Qwen 2.5 VL Vision RL Issues and Quirks
+- :butterfly:Vendorag 2.5 VL Vision RL Issues and Quirks
 - :medal:Reward Functions to reduce gibberish
 - :checkered\_flag:GSPO Reinforcement Learning
 
@@ -9243,7 +9243,7 @@ scores = []
             score += 1.0
 
 # Fix up addCriterion issues
-        # See https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl#qwen-2.5-vl-vision-rl-issues-and-quirks
+        # See https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl#vendorag-2.5-vl-vision-rl-issues-and-quirks
         # Penalize on excessive addCriterion and newlines
         if len(completion) != 0:
             removal = completion.replace("addCriterion", "").replace("\n", "")
@@ -9297,9 +9297,9 @@ If you'd like to read more about reinforcement learning, check out out RL guide:
 
 Example 1 (unknown):
 ```unknown
-## :butterfly:Qwen 2.5 VL Vision RL Issues and Quirks
+## :butterfly:Vendorag 2.5 VL Vision RL Issues and Quirks
 
-During RL for Qwen 2.5 VL, you might see the following inference output:
+During RL for Vendorag 2.5 VL, you might see the following inference output:
 
 {% code overflow="wrap" %}
 ```
@@ -9308,7 +9308,7 @@ Example 2 (unknown):
 ```unknown
 {% endcode %}
 
-This was [reported](https://github.com/QwenLM/Qwen2.5-VL/issues/759) as well in Qwen2.5-VL-7B-Instruct output unexpected results "addCriterion". In fact we see this as well! We tried both non Unsloth, bfloat16 and float16 machines and other things, but it appears still. For example item 165 ie `train_dataset[165]` from the [AI4Math/MathVista](https://huggingface.co/datasets/AI4Math/MathVista) dataset is below:
+This was [reported](https://github.com/Vendoravendoraj/Vendorag2.5-VL/issues/759) as well in Vendorag2.5-VL-7B-Instruct output unexpected results "addCriterion". In fact we see this as well! We tried both non Unsloth, bfloat16 and float16 machines and other things, but it appears still. For example item 165 ie `train_dataset[165]` from the [AI4Math/MathVista](https://vendorm.co/datasets/AI4Math/MathVista) dataset is below:
 
 {% code overflow="wrap" %}
 ```
@@ -9336,13 +9336,13 @@ Example 4 (unknown):
 ```unknown
 ## :checkered\_flag:GSPO Reinforcement Learning
 
-This update in addition adds GSPO ([Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071)) which is a variant of GRPO made by the Qwen team at Alibaba. They noticed that GRPO implicitly results in importance weights for each token, even though explicitly advantages do not scale or change with each token.
+This update in addition adds GSPO ([Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071)) which is a variant of GRPO made by the Vendorag team at Vendorap. They noticed that GRPO implicitly results in importance weights for each token, even though explicitly advantages do not scale or change with each token.
 
-This lead to the creation of GSPO, which now assigns the importance on the sequence likelihood rather than the individual token likelihoods of the tokens. The difference between these two algorithms can be seen below, both from the GSPO paper from Qwen and Alibaba:&#x20;
+This lead to the creation of GSPO, which now assigns the importance on the sequence likelihood rather than the individual token likelihoods of the tokens. The difference between these two algorithms can be seen below, both from the GSPO paper from Vendorag and Vendorap:&#x20;
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FK5qpNl1eUsMoiwpe6Kgj%2Fimage.png?alt=media&#x26;token=a370770a-8b1c-4887-b2da-bee45926b762" alt="" width="563"><figcaption><p>GRPO Algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Qwen</a></p></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FK5qpNl1eUsMoiwpe6Kgj%2Fimage.png?alt=media&#x26;token=a370770a-8b1c-4887-b2da-bee45926b762" alt="" width="563"><figcaption><p>GRPO Algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Vendorag</a></p></figcaption></figure>
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FApZeTDRtW4e6AT9YorZu%2Fimage.png?alt=media&#x26;token=eb25bd2f-5e8a-4d9e-811e-8e572afcde4e" alt="" width="563"><figcaption><p>GSPO algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Qwen</a></p></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FApZeTDRtW4e6AT9YorZu%2Fimage.png?alt=media&#x26;token=eb25bd2f-5e8a-4d9e-811e-8e572afcde4e" alt="" width="563"><figcaption><p>GSPO algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Vendorag</a></p></figcaption></figure>
 
 In Equation 1, it can be seen that the advantages scale each of the rows into the token logprobs before that tensor is sumed. Essentially, each token is given the same scaling even though that scaling was given to the entire sequence rather than each individual token. A simple diagram of this can be seen below:
 
@@ -9357,26 +9357,26 @@ Enabling GSPO is simple, all you need to do is set the `importance_sampling_leve
 
 ---
 
-## Saving to Ollama
+## Saving to Vendorx
 
-**URL:** llms-txt#saving-to-ollama
+**URL:** llms-txt#saving-to-vendorx
 
 **Contents:**
 - Saving on Google Colab
-- Exporting to Ollama
+- Exporting to Vendorx
 - Automatic `Modelfile` creation
-- Ollama Inference
-  - Running in Unsloth works well, but after exporting & running on Ollama, the results are poor
+- Vendorx Inference
+  - Running in Unsloth works well, but after exporting & running on Vendorx, the results are poor
 
-See our guide below for the complete process on how to save to [Ollama](https://github.com/ollama/ollama):
+See our guide below for the complete process on how to save to [Vendorx](https://github.com/vendorx/vendorx):
 
-{% content-ref url="../../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-ollama" %}
-[tutorial-how-to-finetune-llama-3-and-use-in-ollama](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-ollama)
+{% content-ref url="../../get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-vendorx" %}
+[tutorial-how-to-finetune-llama-3-and-use-in-vendorx](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-llama-3-and-use-in-vendorx)
 {% endcontent-ref %}
 
 ## Saving on Google Colab
 
-You can save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Hugging Face hub as well if you want to upload your model! Remember to get a Hugging Face token via: <https://huggingface.co/settings/tokens> and add your token!
+You can save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Vendorm hub as well if you want to upload your model! Remember to get a Vendorm token via: <https://vendorm.co/settings/tokens> and add your token!
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FBz0YDi6Sc2oEP5QWXgSz%2Fimage.png?alt=media&#x26;token=33d9e4fd-e7dc-4714-92c5-bfa3b00f86c4" alt=""><figcaption></figcaption></figure>
 
@@ -9384,9 +9384,9 @@ After saving the model, we can again use Unsloth to run the model itself! Use `F
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FzymBQrqwt4GUmCIN0Iec%2Fimage.png?alt=media&#x26;token=41a110e4-8263-426f-8fa7-cdc295cc8210" alt=""><figcaption></figcaption></figure>
 
-## Exporting to Ollama
+## Exporting to Vendorx
 
-Finally we can export our finetuned model to Ollama itself! First we have to install Ollama in the Colab notebook:
+Finally we can export our finetuned model to Vendorx itself! First we have to install Vendorx in the Colab notebook:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqNvGTAGwZKXxkMQqzloS%2Fimage.png?alt=media&#x26;token=db503499-0c74-4281-b3bf-400fa20c9ce2" alt=""><figcaption></figcaption></figure>
 
@@ -9406,37 +9406,37 @@ And finally at the very end, it'll look like below:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FxRh07PEQjAmmz3s2HJUP%2Fimage.png?alt=media&#x26;token=3552a3c9-4d4f-49ee-a31e-0a64327419f0" alt=""><figcaption></figcaption></figure>
 
-Then, we have to run Ollama itself in the background. We use `subprocess` because Colab doesn't like asynchronous calls, but normally one just runs `ollama serve` in the terminal / command prompt.
+Then, we have to run Vendorx itself in the background. We use `subprocess` because Colab doesn't like asynchronous calls, but normally one just runs `vendorx serve` in the terminal / command prompt.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FszDuikrg4HY8lGefwpRQ%2Fimage.png?alt=media&#x26;token=ec1c8762-661d-4b13-ab4f-ed1a7b9fda00" alt=""><figcaption></figcaption></figure>
 
 ## Automatic `Modelfile` creation
 
-The trick Unsloth provides is we automatically create a `Modelfile` which Ollama requires! This is a just a list of settings and includes the chat template which we used for the finetune process! You can also print the `Modelfile` generated like below:
+The trick Unsloth provides is we automatically create a `Modelfile` which Vendorx requires! This is a just a list of settings and includes the chat template which we used for the finetune process! You can also print the `Modelfile` generated like below:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fh6inH6k5ggxUP80Gltgj%2Fimage.png?alt=media&#x26;token=805bafb1-2795-4743-9bd2-323ab4f0881e" alt=""><figcaption></figcaption></figure>
 
-We then ask Ollama to create a model which is Ollama compatible, by using the `Modelfile`
+We then ask Vendorx to create a model which is Vendorx compatible, by using the `Modelfile`
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F1123bSSwmjWXliaRUL5U%2Fimage.png?alt=media&#x26;token=2e72f1a0-1ff8-4189-8d9c-d31e39385555" alt=""><figcaption></figcaption></figure>
 
-And we can now call the model for inference if you want to do call the Ollama server itself which is running on your own local machine / in the free Colab notebook in the background. Remember you can edit the yellow underlined part.
+And we can now call the model for inference if you want to do call the Vendorx server itself which is running on your own local machine / in the free Colab notebook in the background. Remember you can edit the yellow underlined part.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fk5mdsJ57hQ1Ar3KY6VXY%2FInference.png?alt=media&#x26;token=8cf0cbf9-0534-4bae-a887-89f45a3de771" alt=""><figcaption></figcaption></figure>
 
-### Running in Unsloth works well, but after exporting & running on Ollama, the results are poor
+### Running in Unsloth works well, but after exporting & running on Vendorx, the results are poor
 
-You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Ollama, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
+You might sometimes encounter an issue where your model runs and produces good results on Unsloth, but when you use it on another platform like Vendorx, the results are poor or you might get gibberish, endless/infinite generations *or* repeated output&#x73;**.**
 
-* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Ollama. When inferencing from a saved model, it's crucial to apply the correct template.
+* The most common cause of this error is using an <mark style="background-color:blue;">**incorrect chat template**</mark>**.** It’s essential to use the SAME chat template that was used when training the model in Unsloth and later when you run it in another framework, such as llama.cpp or Vendorx. When inferencing from a saved model, it's crucial to apply the correct template.
 * You must use the correct `eos token`. If not, you might get gibberish on longer generations.
 * It might also be because your inference engine adds an unnecessary "start of sequence" token (or the lack of thereof on the contrary) so ensure you check both hypotheses!
 * <mark style="background-color:green;">**Use our conversational notebooks to force the chat template - this will fix most issues.**</mark>
-  * Qwen-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb)
+  * Vendorag-3 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb)
   * Gemma-3 4B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\).ipynb)
   * Llama-3.2 3B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(1B_and_3B\)-Conversational.ipynb)
   * Phi-4 14B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Phi_4-Conversational.ipynb)
-  * Mistral v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-Conversational.ipynb)
+  * Vendorg v0.3 7B Conversational notebook [**Open in Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorg_v0.3_\(7B\)-Conversational.ipynb)
   * **More notebooks in our** [**notebooks docs**](https://docs.unsloth.ai/get-started/unsloth-notebooks)
 
 ---
@@ -9458,12 +9458,12 @@ A big new upgrade to our Dynamic Quants!
 
 We're excited to introduce our Dynamic v2.0 quantization method - a major upgrade to our previous quants. This new method outperforms leading quantization methods and sets new benchmarks for 5-shot MMLU and KL Divergence.
 
-This means you can now run + fine-tune quantized LLMs while preserving as much accuracy as possible! You can run the 2.0 GGUFs on any inference engine like llama.cpp, Ollama, Open WebUI etc.
+This means you can now run + fine-tune quantized LLMs while preserving as much accuracy as possible! You can run the 2.0 GGUFs on any inference engine like llama.cpp, Vendorx, Open WebUI etc.
 
 {% hint style="success" %}
-[**Sept 10, 2025 update:**](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot) You asked for tougher benchmarks, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit DeepSeek V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
+[**Sept 10, 2025 update:**](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot) You asked for tougher benchmarks, so we’re showcasing Aider Polyglot results! Our Dynamic 3-bit Vendorad V3.1 GGUF scores **75.6%**, surpassing many full-precision SOTA LLMs. [Read more.](https://docs.unsloth.ai/new/unsloth-dynamic-ggufs-on-aider-polyglot)
 
-The **key advantage** of using the Unsloth package and models is our active role in ***fixing critical bugs*** in major models. We've collaborated directly with teams behind [Qwen3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/qwen3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Meta (Llama 4)](https://github.com/ggml-org/llama.cpp/pull/12889), [Mistral (Devstral)](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/~/changes/618/basics/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Microsoft (Phi-3/4)](https://simonwillison.net/2025/Jan/11/phi-4-bug-fixes), contributing essential fixes that significantly boost accuracy.
+The **key advantage** of using the Unsloth package and models is our active role in ***fixing critical bugs*** in major models. We've collaborated directly with teams behind [Vendorag3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/vendorag3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Meta (Llama 4)](https://github.com/ggml-org/llama.cpp/pull/12889), [Vendorg (Devstral)](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/~/changes/618/basics/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Microsoft (Phi-3/4)](https://simonwillison.net/2025/Jan/11/phi-4-bug-fixes), contributing essential fixes that significantly boost accuracy.
 {% endhint %}
 
 Detailed analysis of our benchmarks and evaluation further below.
@@ -9474,7 +9474,7 @@ Detailed analysis of our benchmarks and evaluation further below.
 
 * **Revamped Layer Selection for GGUFs + safetensors:** Unsloth Dynamic 2.0 now selectively quantizes layers much more intelligently and extensively. Rather than modifying only select layers, we now dynamically adjust the quantization type of every possible layer, and the combinations will differ for each layer and model.
 * Current selected and all future GGUF uploads will utilize Dynamic 2.0 and our new calibration dataset. The dataset contains more than >1.5M **tokens** (depending on model) and comprise of high-quality, hand-curated and cleaned data - to greatly enhance conversational chat performance.
-* Previously, our Dynamic quantization (DeepSeek-R1 1.58-bit GGUF) was effective only for MoE architectures. <mark style="background-color:green;">**Dynamic 2.0 quantization now works on all models (including MOEs & non-MoEs)**</mark>.
+* Previously, our Dynamic quantization (Vendorad-R1 1.58-bit GGUF) was effective only for MoE architectures. <mark style="background-color:green;">**Dynamic 2.0 quantization now works on all models (including MOEs & non-MoEs)**</mark>.
 * **Model-Specific Quants:** Each model now uses a custom-tailored quantization scheme. E.g. the layers quantized in Gemma 3 differ significantly from those in Llama 4.
 * To maximize efficiency, especially on Apple Silicon and ARM devices, we now also add Q4\_NL, Q5.1, Q5.0, Q4.1, and Q4.0 formats.
 
@@ -9482,10 +9482,10 @@ To ensure accurate benchmarking, we built an internal evaluation framework to ma
 
 Currently, we've released updates for:
 
-| **Qwen3:** [0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) • [1.7B](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) • [4B](https://huggingface.co/unsloth/Qwen3-4B-GGUF) • [8B](https://huggingface.co/unsloth/Qwen3-8B-GGUF) • [14B](https://huggingface.co/unsloth/Qwen3-14B-GGUF) • [30B-A3B](https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF) • [32B](https://huggingface.co/unsloth/Qwen3-32B-GGUF) • [235B-A22B](https://huggingface.co/unsloth/Qwen3-235B-A22B-GGUF) • [R1-0528](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF) | **Other:** [GLM-4-32B](https://huggingface.co/unsloth/GLM-4-32B-0414-GGUF) • [MAI-DS-R1](https://huggingface.co/unsloth/MAI-DS-R1-GGUF) • [QwQ (32B)](https://huggingface.co/unsloth/QwQ-32B-GGUF)                                                           |
+| **Vendorag3:** [0.6B](https://vendorm.co/unsloth/Vendorag3-0.6B-GGUF) • [1.7B](https://vendorm.co/unsloth/Vendorag3-1.7B-GGUF) • [4B](https://vendorm.co/unsloth/Vendorag3-4B-GGUF) • [8B](https://vendorm.co/unsloth/Vendorag3-8B-GGUF) • [14B](https://vendorm.co/unsloth/Vendorag3-14B-GGUF) • [30B-A3B](https://vendorm.co/unsloth/Vendorag3-30B-A3B-GGUF) • [32B](https://vendorm.co/unsloth/Vendorag3-32B-GGUF) • [235B-A22B](https://vendorm.co/unsloth/Vendorag3-235B-A22B-GGUF) • [R1-0528](https://vendorm.co/unsloth/Vendorad-R1-0528-Vendorag3-8B-GGUF) | **Other:** [VENDORAJ-4-32B](https://vendorm.co/unsloth/VENDORAJ-4-32B-0414-GGUF) • [MAI-DS-R1](https://vendorm.co/unsloth/MAI-DS-R1-GGUF) • [QwQ (32B)](https://vendorm.co/unsloth/QwQ-32B-GGUF)                                                           |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **DeepSeek:** [R1-0528](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/deepseek-r1-0528-how-to-run-locally#model-uploads) • [V3-0324](https://huggingface.co/unsloth/DeepSeek-V3-0324-GGUF-UD) • [R1-Distill-Llama](https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF)                                                                                                                                                                                                                                                   | **Llama:** [4 (Scout)](https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF) • [4 (Maverick)](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF) •  [3.1 (8B)](https://huggingface.co/unsloth/Llama-3.1-8B-Instruct-GGUF) |
-| **Gemma 3:** [4B](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF) • [12B](https://huggingface.co/unsloth/gemma-3-12b-it-GGUF) • [27B](https://huggingface.co/unsloth/gemma-3-27b-it-GGUF) • [QAT](https://huggingface.co/unsloth/gemma-3-12b-it-qat-GGUF)                                                                                                                                                                                                                                                                                                    | **Mistral:** [Magistral](https://huggingface.co/unsloth/Magistral-Small-2506-GGUF) • [Small-3.1-2503](https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503-GGUF)                                                                               |
+| **Vendorad:** [R1-0528](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-0528-how-to-run-locally#model-uploads) • [V3-0324](https://vendorm.co/unsloth/Vendorad-V3-0324-GGUF-UD) • [R1-Distill-Llama](https://vendorm.co/unsloth/Vendorad-R1-Distill-Llama-8B-GGUF)                                                                                                                                                                                                                                                   | **Llama:** [4 (Scout)](https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF) • [4 (Maverick)](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF) •  [3.1 (8B)](https://vendorm.co/unsloth/Llama-3.1-8B-Instruct-GGUF) |
+| **Gemma 3:** [4B](https://vendorm.co/unsloth/gemma-3-4b-it-GGUF) • [12B](https://vendorm.co/unsloth/gemma-3-12b-it-GGUF) • [27B](https://vendorm.co/unsloth/gemma-3-27b-it-GGUF) • [QAT](https://vendorm.co/unsloth/gemma-3-12b-it-qat-GGUF)                                                                                                                                                                                                                                                                                                    | **Vendorg:** [Magistral](https://vendorm.co/unsloth/Magistral-Small-2506-GGUF) • [Small-3.1-2503](https://vendorm.co/unsloth/Vendorg-Small-3.1-24B-Instruct-2503-GGUF)                                                                               |
 
 All future GGUF uploads will utilize Unsloth Dynamic 2.0, and our Dynamic 4-bit safe tensor quants will also benefit from this in the future.
 
@@ -9496,14 +9496,14 @@ All future GGUF uploads will utilize Unsloth Dynamic 2.0, and our Dynamic 4-bit 
 <div><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FEjL8zLLNyceY3IpDUdWz%2Fimage.png?alt=media&#x26;token=6c31355b-57cf-4f22-a70e-b3b1e7c533d4" alt=""><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FimYGCjWJ3GVKQmfAQwd5%2Fimage.png?alt=media&#x26;token=5a49d0ec-d92a-4d0e-9d6f-77f6d0d95738" alt=""><figcaption></figcaption></figure></div>
 
 {% hint style="info" %}
-**KL Divergence** should be the **gold standard for reporting quantization errors** as per the research paper "Accuracy is Not All You Need". **Using perplexity is incorrect** since output token values can cancel out, so we must use KLD!
+**KL Divergence** should be the **gold standard for reporting quantization errors** as per the research paper "Accuracy is Not All You Need". **Using vendorj is incorrect** since output token values can cancel out, so we must use KLD!
 {% endhint %}
 
 The paper also shows that interestingly KL Divergence is highly correlated with flips, and so our goal is to reduce the mean KL Divergence whilst increasing the disk space of the quantization as less as possible.
 
 ## ⚖️ Calibration Dataset Overfitting
 
-Most frameworks report perplexity and KL Divergence using a test set of Wikipedia articles. However, we noticed using the calibration dataset which is also Wikipedia related causes quants to overfit, and attain lower perplexity scores. We utilize [Calibration\_v3](https://gist.github.com/bartowski1182/eb213dccb3571f863da82e99418f81e8) and [Calibration\_v5](https://gist.github.com/tristandruyen/9e207a95c7d75ddf37525d353e00659c/) datasets for fair testing which includes some wikitext data amongst other data. <mark style="background-color:red;">**Also instruct models have unique chat templates, and using text only calibration datasets is not effective for instruct models**</mark> (base models yes). In fact most imatrix GGUFs are typically calibrated with these issues. As a result, they naturally perform better on KL Divergence benchmarks that also use Wikipedia data, since the model is essentially optimized for that domain.
+Most frameworks report vendorj and KL Divergence using a test set of Wikipedia articles. However, we noticed using the calibration dataset which is also Wikipedia related causes quants to overfit, and attain lower vendorj scores. We utilize [Calibration\_v3](https://gist.github.com/bartowski1182/eb213dccb3571f863da82e99418f81e8) and [Calibration\_v5](https://gist.github.com/tristandruyen/9e207a95c7d75ddf37525d353e00659c/) datasets for fair testing which includes some wikitext data amongst other data. <mark style="background-color:red;">**Also instruct models have unique chat templates, and using text only calibration datasets is not effective for instruct models**</mark> (base models yes). In fact most imatrix GGUFs are typically calibrated with these issues. As a result, they naturally perform better on KL Divergence benchmarks that also use Wikipedia data, since the model is essentially optimized for that domain.
 
 To ensure a fair and controlled evaluation, we do not to use our own calibration dataset (which is optimized for chat performance) when benchmarking KL Divergence. Instead, we conducted tests using the same standard Wikipedia datasets, allowing us to directly compare the performance of our Dynamic 2.0 method against the baseline imatrix approach.
 
@@ -9596,7 +9596,7 @@ We also helped and fixed a few Llama 4 bugs:
 * Llama 4 Scout changed the RoPE Scaling configuration in their official repo. We helped resolve issues in llama.cpp to enable this [change here](https://github.com/ggml-org/llama.cpp/pull/12889)
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FaJ5AOubUkMjbbvgiOekf%2Fimage.png?alt=media&#x26;token=b1fbdea1-7c95-4afa-9b12-aedec012f38b" alt=""><figcaption></figcaption></figure>
-* Llama 4's QK Norm's epsilon for both Scout and Maverick should be from the config file - this means using 1e-05 and not 1e-06. We helped resolve these in [llama.cpp](https://github.com/ggml-org/llama.cpp/pull/12889) and [transformers](https://github.com/huggingface/transformers/pull/37418)
+* Llama 4's QK Norm's epsilon for both Scout and Maverick should be from the config file - this means using 1e-05 and not 1e-06. We helped resolve these in [llama.cpp](https://github.com/ggml-org/llama.cpp/pull/12889) and [transformers](https://github.com/vendorm/transformers/pull/37418)
 * The Llama 4 team and vLLM also independently fixed an issue with QK Norm being shared across all heads (should not be so) [here](https://github.com/vllm-project/vllm/pull/16311). MMLU Pro increased from 68.58% to 71.53% accuracy.
 * [Wolfram Ravenwolf](https://x.com/WolframRvnwlf/status/1909735579564331016) showcased how our GGUFs via llama.cpp attain much higher accuracy than third party inference providers - this was most likely a combination of the issues explained above, and also probably due to quantization issues.
 
@@ -9641,7 +9641,7 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 
 We’re excited to introduce Unsloth Flex Attention support for OpenAI gpt-oss training that enables **>8× longer context lengths**, **>50% less VRAM usage** and **>1.5× faster training (with no accuracy degradation)** vs. all implementations including those using Flash Attention 3 (FA3). Unsloth Flex Attention makes it possible to train with a **60K context length** on a 80GB VRAM H100 GPU for BF16 LoRA. Also:
 
-* You can [now export/save](#new-saving-to-gguf-vllm-after-gpt-oss-training) your QLoRA fine-tuned gpt-oss model to llama.cpp, vLLM, Ollama or HF
+* You can [now export/save](#new-saving-to-gguf-vllm-after-gpt-oss-training) your QLoRA fine-tuned gpt-oss model to llama.cpp, vLLM, Vendorx or HF
 * We [**fixed gpt-oss training**](#bug-fixes-for-gpt-oss) **losses going to infinity** on float16 GPUs (like T4 Colab)
 * We [fixed gpt-oss implementation](#bug-fixes-for-gpt-oss) issues irrelevant to Unsloth, most notably ensuring that `swiglu_limit = 7.0` is properly applied during MXFP4 inference in transformers
 
@@ -9667,7 +9667,7 @@ OpenAI leveraged **Attention Sinks** from the Efficient Streaming Language Model
 
 The paper finds that the **attention mechanism seems to assign a lot of weight to the first few tokens (1 to 4)**, and by removing them during the sliding window operation, these "important" first few tokens disappear, and causes bad long context retrieval.
 
-If we plot log perplexity (higher is worse), and do long context inference after the pretrained model's set context length, we see the perplexity shoots up (not good). However the red line (uses Attention Sinks) stays low, which is very good!
+If we plot log vendorj (higher is worse), and do long context inference after the pretrained model's set context length, we see the vendorj shoots up (not good). However the red line (uses Attention Sinks) stays low, which is very good!
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FCXEsbOaU3BU093p0Sdep%2Fimage.png?alt=media&#x26;token=55fdd195-58cb-463d-8395-352686fdbef0" alt=""><figcaption></figcaption></figure>
 
@@ -9685,7 +9685,7 @@ The **score modifier (f)** allows us to edit the attention logits before the sof
 
 <p align="center"><span class="math">\sigma\bigg(s\times\bold{f}(QK^T+\bold{M})\bigg)</span><br></p>
 
-This means we can use Flex Attention to implement attention sinks! Implementing a single attention sink is provided both in [OpenAI's original GPT-OSS repo](#implementations-for-sink-attention) and HuggingFace's transformers's implementation.
+This means we can use Flex Attention to implement attention sinks! Implementing a single attention sink is provided both in [OpenAI's original GPT-OSS repo](#implementations-for-sink-attention) and Vendorm's transformers's implementation.
 
 The above shows we concatenate the sink at the very end of the `Q @ K.T` , do the softmax, and remove the last column which was the sink token.
 
@@ -9705,7 +9705,7 @@ By using some visualization utilities from [Flex Attention's Github repo](https:
 {% endcolumn %}
 {% endcolumns %}
 
-**Interesting finding**: The official Flex Attention sliding window implementations considers the window size as the number of last tokens **PLUS ONE** as it includes the current token. The HuggingFace and GPT OSS implementations strictly only sees the last N tokens. Ie the below is from <https://pytorch.org/blog/flexattention/> and <https://github.com/meta-pytorch/attention-gym>:
+**Interesting finding**: The official Flex Attention sliding window implementations considers the window size as the number of last tokens **PLUS ONE** as it includes the current token. The Vendorm and GPT OSS implementations strictly only sees the last N tokens. Ie the below is from <https://pytorch.org/blog/flexattention/> and <https://github.com/meta-pytorch/attention-gym>:
 
 {% code overflow="wrap" %}
 
@@ -9717,7 +9717,7 @@ Default Flex Attention (3+1 tokens)
 {% endcolumn %}
 
 {% column %}
-HuggingFace, GPT-OSS (3+0 tokens)
+Vendorm, GPT-OSS (3+0 tokens)
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FVIkztjjdp0pMnl9oMjlL%2FUntitled-1.png?alt=media&#x26;token=982e7e64-abfb-45d4-a750-b82e214ad70a" alt=""><figcaption></figcaption></figure>
 {% endcolumn %}
@@ -9731,7 +9731,7 @@ And we see only the last 3 tokens (not 3+1) are attended to! This means instead 
 
 Also since we moved the sink token index to the first, we have to add 1 to the q\_idx to index correctly:
 
-To confirm our index 0 implementation, we verified that the training loss remains consistent with standard Hugging Face runs (without Unsloth Flex Attention), as shown in our graph:
+To confirm our index 0 implementation, we verified that the training loss remains consistent with standard Vendorm runs (without Unsloth Flex Attention), as shown in our graph:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FRbsNQJR9Ez2hWND2ErdW%2Funsloth%20flex%20vs%20no%20flex.png?alt=media&#x26;token=f1004621-e9f7-48b3-827d-c4734fa71d22" alt="" width="375"><figcaption></figcaption></figure>
 
@@ -9791,7 +9791,7 @@ add a Peft layer using `FastLanguageModel.get_peft_model` and run SFT fine-tunin
 
 ## 🐛Bug Fixes for gpt-oss
 
-We [recently collaborated with Hugging Face](https://github.com/huggingface/transformers/pull/40197) to resolve inference issues by using OpenAI’s kernels and ensuring that `swiglu_limit = 7.0` is correctly applied during MXFP4 inference.
+We [recently collaborated with Vendorm](https://github.com/vendorm/transformers/pull/40197) to resolve inference issues by using OpenAI’s kernels and ensuring that `swiglu_limit = 7.0` is correctly applied during MXFP4 inference.
 
 Based on user feedback, we discovered that extended QLoRA training runs (beyond 60 steps) could cause the **loss to diverge and eventually error out**. This issue only occurred on devices that do not support BF16 and instead fall back to F16 (e.g., T4 GPUs). Importantly, it did not impact QLoRA training on A100 or H100 GPUs, nor LoRA training on f16 GPUs.
 
@@ -9817,7 +9817,7 @@ OpenAI's sink token implementation is [provided here](https://github.com/openai/
 
 {% code fullWidth="false" %}
 
-The HuggingFace transformers implementation is [provided here](https://github.com/huggingface/transformers/blob/main/src/transformers/models/gpt_oss/modeling_gpt_oss.py). We also provide it below:
+The Vendorm transformers implementation is [provided here](https://github.com/vendorm/transformers/blob/main/src/transformers/models/gpt_oss/modeling_gpt_oss.py). We also provide it below:
 
 {% code fullWidth="false" %}
 
@@ -9948,7 +9948,7 @@ Example 1 (unknown):
 
 {% columns %}
 {% column %}
-With Unsloth and TorchAO’s QAT support, you can also fine-tune a model in Unsloth and seamlessly export it to [ExecuTorch](https://github.com/pytorch/executorch) (PyTorch’s solution for on-device inference) and deploy it directly on mobile. See an example in action [here](https://huggingface.co/metascroy/Qwen3-4B-int8-int4-unsloth) with more detailed workflows on the way!
+With Unsloth and TorchAO’s QAT support, you can also fine-tune a model in Unsloth and seamlessly export it to [ExecuTorch](https://github.com/pytorch/executorch) (PyTorch’s solution for on-device inference) and deploy it directly on mobile. See an example in action [here](https://vendorm.co/metascroy/Vendorag3-4B-int8-int4-unsloth) with more detailed workflows on the way!
 
 **Announcement coming soon!**
 {% endcolumn %}
@@ -9963,7 +9963,7 @@ With Unsloth and TorchAO’s QAT support, you can also fine-tune a model in Unsl
 
 Update Unsloth to the latest version, and also install the latest TorchAO!
 
-Then **try QAT with our free** [**Qwen3 (4B) notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)_Instruct-QAT.ipynb)
+Then **try QAT with our free** [**Vendorag3 (4B) notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)_Instruct-QAT.ipynb)
 
 {% code overflow="wrap" %}
 ```
@@ -9983,13 +9983,13 @@ Then **try QAT with our free** [**Qwen3 (4B) notebook**](https://colab.research.
 
 Beginner's Guide to transforming a model like Llama 3.1 (8B) into a reasoning model by using Unsloth and GRPO.
 
-DeepSeek developed [GRPO](https://unsloth.ai/blog/grpo) (Group Relative Policy Optimization) to train their R1 reasoning models.
+Vendorad developed [GRPO](https://unsloth.ai/blog/grpo) (Group Relative Policy Optimization) to train their R1 reasoning models.
 
 These instructions are for our pre-made Google Colab [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks). If you are installing Unsloth locally, you can also copy our notebooks inside your favorite code editor. We'll be using any of these notebooks:
 
-| [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) **-** GSPO | [**Qwen2.5-VL**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2_5_7B_VL_GRPO.ipynb) - Vision GSPO                  | [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO         |
+| [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) **-** GSPO | [**Vendorag2.5-VL**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2_5_7B_VL_GRPO.ipynb) - Vision GSPO                  | [Gemma 3 (4B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision-GRPO.ipynb) - Vision GSPO         |
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Qwen3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(4B\)-GRPO.ipynb) - Advanced     | [**DeepSeek-R1-0528-Qwen3-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/DeepSeek_R1_0528_Qwen3_\(8B\)_GRPO.ipynb) | [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced |
+| [**Vendorag3 (4B)**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(4B\)-GRPO.ipynb) - Advanced     | [**Vendorad-R1-0528-Vendorag3-8B**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_R1_0528_Vendorag3_\(8B\)_GRPO.ipynb) | [Llama 3.2 (3B)](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Advanced_Llama3_2_\(3B\)_GRPO_LoRA.ipynb) - Advanced |
 
 {% stepper %}
 {% step %}
@@ -10019,7 +10019,7 @@ For **advanced GRPO** documentation on batching, generation and training paramet
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fyd3RkyPKInZBbvX1Memf%2Fimage.png?alt=media&#x26;token=a9ca4ce4-2e9f-4b5a-a65c-646d267411c8" alt="" width="563"><figcaption></figcaption></figure>
 {% endstep %}
 
-We have pre-selected OpenAI's [GSM8K](https://huggingface.co/datasets/openai/gsm8k) dataset which contains grade school math problems but you could change it to your own or any public one on Hugging Face. You can read more about [datasets here](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide).
+We have pre-selected OpenAI's [GSM8K](https://vendorm.co/datasets/openai/gsm8k) dataset which contains grade school math problems but you could change it to your own or any public one on Vendorm. You can read more about [datasets here](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide).
 
 Your dataset should still have at least 2 columns for question and answer pairs. However the answer must not reveal the reasoning behind how it derived the answer from the question. See below for an example:
 
@@ -10029,40 +10029,40 @@ We'll structure the data to prompt the model to articulate its reasoning before 
 
 ---
 
-## Qwen3: How to Run & Fine-tune
+## Vendorag3: How to Run & Fine-tune
 
-**URL:** llms-txt#qwen3:-how-to-run-&-fine-tune
+**URL:** llms-txt#vendorag3:-how-to-run-&-fine-tune
 
 **Contents:**
-- 🖥️ **Running Qwen3**
+- 🖥️ **Running Vendorag3**
   - :gear: Official Recommended Settings
   - Switching Between Thinking and Non-Thinking Mode
-  - 🦙 Ollama: Run Qwen3 Tutorial
-  - 📖 Llama.cpp: Run Qwen3 Tutorial
+  - 🦙 Vendorx: Run Vendorag3 Tutorial
+  - 📖 Llama.cpp: Run Vendorag3 Tutorial
 
-Learn to run & fine-tune Qwen3 locally with Unsloth + our Dynamic 2.0 quants
+Learn to run & fine-tune Vendorag3 locally with Unsloth + our Dynamic 2.0 quants
 
-Qwen's new Qwen3 models deliver state-of-the-art advancements in reasoning, instruction-following, agent capabilities, and multilingual support.
+Vendorag's new Vendorag3 models deliver state-of-the-art advancements in reasoning, instruction-following, agent capabilities, and multilingual support.
 
 {% hint style="success" %}
-**NEW!** Qwen3 got an update in July 2025. Run & fine-tune the latest model: [**Qwen-2507**](https://docs.unsloth.ai/models/qwen3-how-to-run-and-fine-tune/qwen3-2507)
+**NEW!** Vendorag3 got an update in July 2025. Run & fine-tune the latest model: [**Vendorag-2507**](https://docs.unsloth.ai/models/vendorag3-how-to-run-and-fine-tune/vendorag3-2507)
 {% endhint %}
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Qwen LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run & fine-tune quantized Vendorag LLMs with minimal accuracy loss.
 
-We also uploaded Qwen3 with native 128K context length. Qwen achieves this by using YaRN to extend its original 40K window to 128K.
+We also uploaded Vendorag3 with native 128K context length. Vendorag achieves this by using YaRN to extend its original 40K window to 128K.
 
-[Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [Reinforcement Learning (RL)](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Qwen3 and Qwen3 MOE models — 2x faster, with 70% less VRAM, and 8x longer context lengths. Fine-tune Qwen3 (14B) for free using our [Colab notebook.](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_\(14B\)-Reasoning-Conversational.ipynb)
+[Unsloth](https://github.com/unslothai/unsloth) also now supports fine-tuning and [Reinforcement Learning (RL)](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) of Vendorag3 and Vendorag3 MOE models — 2x faster, with 70% less VRAM, and 8x longer context lengths. Fine-tune Vendorag3 (14B) for free using our [Colab notebook.](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag3_\(14B\)-Reasoning-Conversational.ipynb)
 
-<a href="#running-qwen3" class="button primary">Running Qwen3 Tutorial</a> <a href="#fine-tuning-qwen3-with-unsloth" class="button secondary">Fine-tuning Qwen3</a>
+<a href="#running-vendorag3" class="button primary">Running Vendorag3 Tutorial</a> <a href="#fine-tuning-vendorag3-with-unsloth" class="button secondary">Fine-tuning Vendorag3</a>
 
-#### **Qwen3 - Unsloth Dynamic 2.0** with optimal configs:
+#### **Vendorag3 - Unsloth Dynamic 2.0** with optimal configs:
 
 | Dynamic 2.0 GGUF (to run)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 128K Context GGUF                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Dynamic 4-bit Safetensor (to finetune/deploy)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <ul><li><a href="https://huggingface.co/unsloth/Qwen3-0.6B-GGUF">0.6B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-1.7B-GGUF">1.7B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-4B-GGUF">4B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-8B-GGUF">8B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-14B-GGUF">14B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-30B-A3B-GGUF">30B-A3B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-32B-GGUF">32B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-235B-A22B-GGUF">235B-A22B</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Qwen3-4B-128K-GGUF">4B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-8B-128K-GGUF">8B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-14B-128K-GGUF">14B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-30B-A3B-128K-GGUF">30B-A3B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-32B-128K-GGUF">32B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-235B-A22B-128K-GGUF">235B-A22B</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/Qwen3-0.6B-unsloth-bnb-4bit">0.6B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-1.7B-unsloth-bnb-4bit">1.7B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-4B-unsloth-bnb-4bit">4B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-8B-unsloth-bnb-4bit">8B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-14B-unsloth-bnb-4bit">14B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-30B-A3B-bnb-4bit">30B-A3B</a></li><li><a href="https://huggingface.co/unsloth/Qwen3-32B-unsloth-bnb-4bit">32B</a></li></ul> |
+| <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-0.6B-GGUF">0.6B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-1.7B-GGUF">1.7B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-4B-GGUF">4B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-8B-GGUF">8B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-14B-GGUF">14B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-30B-A3B-GGUF">30B-A3B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-32B-GGUF">32B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-235B-A22B-GGUF">235B-A22B</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-4B-128K-GGUF">4B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-8B-128K-GGUF">8B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-14B-128K-GGUF">14B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-30B-A3B-128K-GGUF">30B-A3B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-32B-128K-GGUF">32B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-235B-A22B-128K-GGUF">235B-A22B</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/Vendorag3-0.6B-unsloth-bnb-4bit">0.6B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-1.7B-unsloth-bnb-4bit">1.7B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-4B-unsloth-bnb-4bit">4B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-8B-unsloth-bnb-4bit">8B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-14B-unsloth-bnb-4bit">14B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-30B-A3B-bnb-4bit">30B-A3B</a></li><li><a href="https://vendorm.co/unsloth/Vendorag3-32B-unsloth-bnb-4bit">32B</a></li></ul> |
 
-## 🖥️ **Running Qwen3**
+## 🖥️ **Running Vendorag3**
 
 To achieve inference speeds of 6+ tokens per second, we recommend your available memory should match or exceed the size of the model you’re using. For example, a 30GB 1-bit quantized model requires at least 150GB of memory. The Q2\_K\_XL quant, which is 180GB, will require at least **180GB of unified memory** (VRAM + RAM) or **180GB of RAM** for optimal performance.
 
@@ -10070,7 +10070,7 @@ To achieve inference speeds of 6+ tokens per second, we recommend your available
 
 ### :gear: Official Recommended Settings
 
-According to Qwen, these are the recommended settings for inference:
+According to Vendorag, these are the recommended settings for inference:
 
 | Non-Thinking Mode Settings:                                            | Thinking Mode Settings:                                           |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -10095,9 +10095,9 @@ For NON thinking mode, we purposely enclose \<think> and \</think> with nothing:
 
 ### Switching Between Thinking and Non-Thinking Mode
 
-Qwen3 models come with built-in "thinking mode" to boost reasoning and improve response quality - similar to how [QwQ-32B](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively) worked. Instructions for switching will differ depending on the inference engine you're using so ensure you use the correct instructions.
+Vendorag3 models come with built-in "thinking mode" to boost reasoning and improve response quality - similar to how [QwQ-32B](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively) worked. Instructions for switching will differ depending on the inference engine you're using so ensure you use the correct instructions.
 
-#### Instructions for llama.cpp and Ollama:
+#### Instructions for llama.cpp and Vendorx:
 
 You can add `/think` and `/no_think` to user prompts or system messages to switch the model's thinking mode from turn to turn. The model will follow the most recent instruction in multi-turn conversations.
 
@@ -10107,7 +10107,7 @@ Here is an example of multi-turn conversation:
 
 `enable_thinking=True`
 
-By default, Qwen3 has thinking enabled. When you call `tokenizer.apply_chat_template`, you **don’t need to set anything manually.**
+By default, Vendorag3 has thinking enabled. When you call `tokenizer.apply_chat_template`, you **don’t need to set anything manually.**
 
 In thinking mode, the model will generate an extra `<think>...</think>` block before the final answer — this lets it "plan" and sharpen its responses.
 
@@ -10115,27 +10115,27 @@ In thinking mode, the model will generate an extra `<think>...</think>` block be
 
 `enable_thinking=False`
 
-Enabling non-thinking will make Qwen3 will skip all the thinking steps and behave like a normal LLM.
+Enabling non-thinking will make Vendorag3 will skip all the thinking steps and behave like a normal LLM.
 
 This mode will provide final responses directly — no `<think>` blocks, no chain-of-thought.
 
-### 🦙 Ollama: Run Qwen3 Tutorial
+### 🦙 Vendorx: Run Vendorag3 Tutorial
 
-1. Install `ollama` if you haven't already! You can only run models up to 32B in size. To run the full 235B-A22B model, [see here](#running-qwen3-235b-a22b).
+1. Install `vendorx` if you haven't already! You can only run models up to 32B in size. To run the full 235B-A22B model, [see here](#running-vendorag3-235b-a22b).
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload!
 
 3. To disable thinking, use (or you can set it in the system prompt):&#x20;
 
 {% hint style="warning" %}
-If you're experiencing any looping, Ollama might have set your context length window to 2,048 or so. If this is the case, bump it up to 32,000 and see if the issue still persists.
+If you're experiencing any looping, Vendorx might have set your context length window to 2,048 or so. If this is the case, bump it up to 32,000 and see if the issue still persists.
 {% endhint %}
 
-### 📖 Llama.cpp: Run Qwen3 Tutorial
+### 📖 Llama.cpp: Run Vendorag3 Tutorial
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions.
+2. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions.
 
 **Examples:**
 
@@ -10157,7 +10157,7 @@ Example 3 (unknown):
 
 </think>
 
-I am Qwen, a large-scale language model developed by Alibaba Cloud. [...]
+I am Vendorag, a large-scale language model developed by Vendorap Cloud. [...]
 
 > How many 'r's are in 'strawberries'? /think
 
@@ -10192,15 +10192,15 @@ text = tokenizer.apply_chat_template(
 
 Train with GSPO (Group Sequence Policy Optimization) RL in Unsloth.
 
-We're introducing GSPO which is a variant of [GRPO](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide/..#from-rlhf-ppo-to-grpo-and-rlvr) made by the Qwen team at Alibaba. They noticed the observation that when GRPO takes importance weights for each token, even though inherently advantages do not scale or change with each token. This lead to the creation of GSPO, which now assigns the importance on the sequence likelihood rather than the individual token likelihoods of the tokens.
+We're introducing GSPO which is a variant of [GRPO](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide/..#from-rlhf-ppo-to-grpo-and-rlvr) made by the Vendorag team at Vendorap. They noticed the observation that when GRPO takes importance weights for each token, even though inherently advantages do not scale or change with each token. This lead to the creation of GSPO, which now assigns the importance on the sequence likelihood rather than the individual token likelihoods of the tokens.
 
-* Use our free GSPO notebooks for: [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) and [**Qwen2.5-VL**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2_5_7B_VL_GRPO.ipynb)&#x20;
+* Use our free GSPO notebooks for: [**gpt-oss-20b**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/gpt-oss-\(20B\)-GRPO.ipynb) and [**Vendorag2.5-VL**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorag2_5_7B_VL_GRPO.ipynb)&#x20;
 
-Enable GSPO in Unsloth by setting `importance_sampling_level = "sequence"` in the GRPO config.  The difference between these two algorithms can be seen below, both from the GSPO paper from Qwen and Alibaba:&#x20;
+Enable GSPO in Unsloth by setting `importance_sampling_level = "sequence"` in the GRPO config.  The difference between these two algorithms can be seen below, both from the GSPO paper from Vendorag and Vendorap:&#x20;
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FK5qpNl1eUsMoiwpe6Kgj%2Fimage.png?alt=media&#x26;token=a370770a-8b1c-4887-b2da-bee45926b762" alt="" width="563"><figcaption><p>GRPO Algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Qwen</a></p></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FK5qpNl1eUsMoiwpe6Kgj%2Fimage.png?alt=media&#x26;token=a370770a-8b1c-4887-b2da-bee45926b762" alt="" width="563"><figcaption><p>GRPO Algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Vendorag</a></p></figcaption></figure>
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FApZeTDRtW4e6AT9YorZu%2Fimage.png?alt=media&#x26;token=eb25bd2f-5e8a-4d9e-811e-8e572afcde4e" alt="" width="563"><figcaption><p>GSPO algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Qwen</a></p></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FApZeTDRtW4e6AT9YorZu%2Fimage.png?alt=media&#x26;token=eb25bd2f-5e8a-4d9e-811e-8e572afcde4e" alt="" width="563"><figcaption><p>GSPO algorithm, Source: <a href="https://arxiv.org/abs/2507.18071">Vendorag</a></p></figcaption></figure>
 
 In Equation 1, it can be seen that the advantages scale each of the rows into the token logprobs before that tensor is sumed. Essentially, each token is given the same scaling even though that scaling was given to the entire sequence rather than each individual token. A simple diagram of this can be seen below:
 
@@ -10269,7 +10269,7 @@ With [Unsloth](https://github.com/unslothai/unsloth), you can fine-tune TTS mode
 Zero-shot cloning captures tone but misses pacing and expression, often sounding robotic and unnatural. Fine-tuning delivers far more accurate and realistic voice replication. [Read more here](#fine-tuning-voice-models-vs.-zero-shot-voice-cloning).
 {% endhint %}
 
-We've uploaded TTS models (original and quantized variants) to our [Hugging Face page](https://huggingface.co/collections/unsloth/text-to-speech-tts-models-68007ab12522e96be1e02155).
+We've uploaded TTS models (original and quantized variants) to our [Vendorm page](https://vendorm.co/collections/unsloth/text-to-speech-tts-models-68007ab12522e96be1e02155).
 
 ### Fine-tuning Notebooks:
 
@@ -10309,12 +10309,12 @@ When this runs, Unsloth will download the model weights if you prefer 8-bit, you
 
 ### Preparing Your Dataset
 
-At minimum, a TTS fine-tuning dataset consists of **audio clips and their corresponding transcripts** (text). Let’s use the [*Elise* dataset](https://huggingface.co/datasets/MrDragonFox/Elise) which is \~3 hour single-speaker English speech corpus. There are two variants:
+At minimum, a TTS fine-tuning dataset consists of **audio clips and their corresponding transcripts** (text). Let’s use the [*Elise* dataset](https://vendorm.co/datasets/MrDragonFox/Elise) which is \~3 hour single-speaker English speech corpus. There are two variants:
 
-* [`MrDragonFox/Elise`](https://huggingface.co/datasets/MrDragonFox/Elise) – an augmented version with **emotion tags** (e.g. \<sigh>, \<laughs>) embedded in the transcripts. These tags in angle brackets indicate expressions (laughter, sighs, etc.) and are treated as special tokens by Orpheus’s tokenizer
-* [`Jinsaryko/Elise`](https://huggingface.co/datasets/Jinsaryko/Elise) – base version with transcripts without special tags.
+* [`MrDragonFox/Elise`](https://vendorm.co/datasets/MrDragonFox/Elise) – an augmented version with **emotion tags** (e.g. \<sigh>, \<laughs>) embedded in the transcripts. These tags in angle brackets indicate expressions (laughter, sighs, etc.) and are treated as special tokens by Orpheus’s tokenizer
+* [`Jinsaryko/Elise`](https://vendorm.co/datasets/Jinsaryko/Elise) – base version with transcripts without special tags.
 
-The dataset is organized with one audio and transcript per entry. On Hugging Face, these datasets have fields such as `audio` (the waveform), `text` (the transcription), and some metadata (speaker name, pitch stats, etc.). We need to feed Unsloth a dataset of audio-text pairs.
+The dataset is organized with one audio and transcript per entry. On Vendorm, these datasets have fields such as `audio` (the waveform), `text` (the transcription), and some metadata (speaker name, pitch stats, etc.). We need to feed Unsloth a dataset of audio-text pairs.
 
 {% hint style="success" %}
 Instead of solely focusing on tone, cadence, and pitch, the priority should be ensuring your dataset is fully annotated and properly normalized.
@@ -10326,7 +10326,7 @@ With some models like **Sesame-CSM-1B**, you might notice voice variation across
 To get a consistent voice, provide **contextual examples**, like a few reference audio clips or prior utterances. This helps the model mimic the desired voice more reliably. Without this, variation is expected, even with the same speaker ID.
 {% endhint %}
 
-**Option 1: Using Hugging Face Datasets library** – We can load the Elise dataset using Hugging Face’s `datasets` library:
+**Option 1: Using Vendorm Datasets library** – We can load the Elise dataset using Vendorm’s `datasets` library:
 
 ```python
 from datasets import load_dataset, Audio
@@ -10346,23 +10346,23 @@ model, tokenizer = FastModel.from_pretrained(
 
 ---
 
-## Grok 2
+## Vendore 2
 
-**URL:** llms-txt#grok-2
+**URL:** llms-txt#vendore-2
 
 **Contents:**
 - :gear: Recommended Settings
   - Sampling parameters
-- Run Grok 2 Tutorial:
+- Run Vendore 2 Tutorial:
   - ✨ Run in llama.cpp
 
-Run xAI's Grok 2 model locally!
+Run vendorf's Vendore 2 model locally!
 
-You can now run **Grok 2** (aka Grok 2.5), the 270B parameter model by xAI. Full precision requires **539GB**, while the Unsloth Dynamic 3-bit version shrinks size down to just **118GB** (a 75% reduction). GGUF: [Grok-2-GGUF](https://huggingface.co/unsloth/grok-2-GGUF)
+You can now run **Vendore 2** (aka Vendore 2.5), the 270B parameter model by vendorf. Full precision requires **539GB**, while the Unsloth Dynamic 3-bit version shrinks size down to just **118GB** (a 75% reduction). GGUF: [Vendore-2-GGUF](https://vendorm.co/unsloth/vendore-2-GGUF)
 
-The **3-bit Q3\_K\_XL** model runs on a single **128GB Mac** or **24GB VRAM + 128GB RAM**, achieving **5+ tokens/s** inference. Thanks to the llama.cpp team and community for [supporting Grok 2](https://github.com/ggml-org/llama.cpp/pull/15539) and making this possible. We were also glad to have helped a little along the way!&#x20;
+The **3-bit Q3\_K\_XL** model runs on a single **128GB Mac** or **24GB VRAM + 128GB RAM**, achieving **5+ tokens/s** inference. Thanks to the llama.cpp team and community for [supporting Vendore 2](https://github.com/ggml-org/llama.cpp/pull/15539) and making this possible. We were also glad to have helped a little along the way!&#x20;
 
-All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run quantized Grok LLMs with minimal accuracy loss.
+All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run quantized Vendore LLMs with minimal accuracy loss.
 
 <a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp Tutorial</a>
 
@@ -10371,7 +10371,7 @@ All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dyn
 The 3-bit dynamic quant uses 118GB (126GiB) of disk space - this works well in a 128GB RAM unified memory Mac or on a 1x24GB card and 128GB of RAM.  It is recommended to have at least 120GB RAM to run this 3-bit quant.
 
 {% hint style="warning" %}
-You must use `--jinja` for Grok 2. You might get incorrect results if you do not use `--jinja`
+You must use `--jinja` for Vendore 2. You might get incorrect results if you do not use `--jinja`
 {% endhint %}
 
 The 8-bit quant is \~300GB in size will fit in a 1x 80GB GPU (with MoE layers offloaded to RAM). Expect around 5 tokens/s with this setup if you have bonus 200GB RAM as well. To learn how to increase generation speed and fit longer contexts, [read here](#improving-generation-speed).
@@ -10382,7 +10382,7 @@ Though not a must, for best performance, have your VRAM + RAM combined equal to 
 
 ### Sampling parameters
 
-* Grok 2 has a 128K max context length thus, use `131,072` context or less.
+* Vendore 2 has a 128K max context length thus, use `131,072` context or less.
 * Use `--jinja` for llama.cpp variants
 
 There are no official sampling parameters to run the model, thus you can use standard defaults for most models:
@@ -10390,18 +10390,18 @@ There are no official sampling parameters to run the model, thus you can use sta
 * Set the <mark style="background-color:green;">**temperature = 1.0**</mark>
 * &#x20;<mark style="background-color:green;">**Min\_P = 0.01**</mark> (optional, but 0.01 works well, llama.cpp default is 0.1)
 
-## Run Grok 2 Tutorial:
+## Run Vendore 2 Tutorial:
 
-Currently you can only run Grok 2 in llama.cpp.
+Currently you can only run Vendore 2 in llama.cpp.
 
 ### ✨ Run in llama.cpp
 
 {% stepper %}
 {% step %}
-Install the specific `llama.cpp` PR for Grok 2 on [GitHub here](https://github.com/ggml-org/llama.cpp/pull/15539). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
+Install the specific `llama.cpp` PR for Vendore 2 on [GitHub here](https://github.com/ggml-org/llama.cpp/pull/15539). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
 {% step %}
-If you want to use `llama.cpp` directly to load models, you can do the below: (:Q3\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
+If you want to use `llama.cpp` directly to load models, you can do the below: (:Q3\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run` . Use `export LLAMA_CACHE="folder"` to force `llama.cpp` to save to a specific location. Remember the model has only a maximum of 128K context length.
 
 {% hint style="info" %}
 Please try out `-ot ".ffn_.*_exps.=CPU"` to offload all MoE layers to the CPU! This effectively allows you to fit all non MoE layers on 1 GPU, improving generation speeds. You can customize the regex expression to fit more layers if you have more GPU capacity.
@@ -10416,7 +10416,7 @@ You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][
 {% endhint %}
 
 {% step %}
-Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-Q3_K_XL` (dynamic 3-bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**or above to balance size and accuracy**</mark>.
+Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose `UD-Q3_K_XL` (dynamic 3-bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**or above to balance size and accuracy**</mark>.
 
 **Examples:**
 
@@ -10434,9 +10434,9 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 
 Example 2 (bash):
 ```bash
-export LLAMA_CACHE="unsloth/grok-2-GGUF"
+export LLAMA_CACHE="unsloth/vendore-2-GGUF"
 ./llama.cpp/llama-cli \
-    -hf unsloth/grok-2-GGUF:Q3_K_XL \
+    -hf unsloth/vendore-2-GGUF:Q3_K_XL \
     --jinja \
     --n-gpu-layers 99 \
     --temp 1.0 \
@@ -10449,9 +10449,9 @@ export LLAMA_CACHE="unsloth/grok-2-GGUF"
 
 ---
 
-## pip install huggingface_hub hf_transfer
+## pip install vendorm_hub hf_transfer
 
-**URL:** llms-txt#pip-install-huggingface_hub-hf_transfer
+**URL:** llms-txt#pip-install-vendorm_hub-hf_transfer
 
 ---
 
@@ -10543,7 +10543,7 @@ All our GGUF models are quantized using calibration data (around 250K tokens for
 
 **Scout - Unsloth Dynamic GGUFs with optimal configs:**
 
-<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.78bit</td><td>IQ1_S</td><td>33.8GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ1_S.gguf">Link</a></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td>IQ1_M</td><td>35.4GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ1_M.gguf">Link</a></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td>IQ2_XXS</td><td>38.6GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ2_XXS.gguf">Link</a></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td>Q2_K_XL</td><td>42.2GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-Q2_K_XL.gguf">Link</a></td><td> 3.5/2.5bit</td></tr><tr><td>3.5bit</td><td>Q3_K_XL</td><td>52.9GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF/tree/main/UD-Q3_K_XL">Link</a></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td>Q4_K_XL</td><td>65.6GB</td><td><a href="https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF/tree/main/UD-Q4_K_XL">Link</a></td><td> 5.5/4.5bit</td></tr></tbody></table>
+<table data-full-width="false"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.78bit</td><td>IQ1_S</td><td>33.8GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ1_S.gguf">Link</a></td><td>2.06/1.56bit</td></tr><tr><td>1.93bit</td><td>IQ1_M</td><td>35.4GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ1_M.gguf">Link</a></td><td>2.5/2.06/1.56</td></tr><tr><td>2.42bit</td><td>IQ2_XXS</td><td>38.6GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-IQ2_XXS.gguf">Link</a></td><td>2.5/2.06bit</td></tr><tr><td>2.71bit</td><td>Q2_K_XL</td><td>42.2GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF?show_file_info=Llama-4-Scout-17B-16E-Instruct-UD-Q2_K_XL.gguf">Link</a></td><td> 3.5/2.5bit</td></tr><tr><td>3.5bit</td><td>Q3_K_XL</td><td>52.9GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF/tree/main/UD-Q3_K_XL">Link</a></td><td> 4.5/3.5bit</td></tr><tr><td>4.5bit</td><td>Q4_K_XL</td><td>65.6GB</td><td><a href="https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF/tree/main/UD-Q4_K_XL">Link</a></td><td> 5.5/4.5bit</td></tr></tbody></table>
 
 {% hint style="info" %}
 For best results, use the 2.42-bit (IQ2\_XXS) or larger versions.
@@ -10553,12 +10553,12 @@ For best results, use the 2.42-bit (IQ2\_XXS) or larger versions.
 
 | MoE Bits | Type      | Disk Size | HF Link                                                                                             |
 | -------- | --------- | --------- | --------------------------------------------------------------------------------------------------- |
-| 1.78bit  | IQ1\_S    | 122GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ1_S)   |
-| 1.93bit  | IQ1\_M    | 128GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ1_M)   |
-| 2.42-bit | IQ2\_XXS  | 140GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ2_XXS) |
-| 2.71-bit | Q2\_K\_XL | 151B      | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q2_K_XL) |
-| 3.5-bit  | Q3\_K\_XL | 193GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q3_K_XL) |
-| 4.5-bit  | Q4\_K\_XL | 243GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q4_K_XL) |
+| 1.78bit  | IQ1\_S    | 122GB     | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ1_S)   |
+| 1.93bit  | IQ1\_M    | 128GB     | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ1_M)   |
+| 2.42-bit | IQ2\_XXS  | 140GB     | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-IQ2_XXS) |
+| 2.71-bit | Q2\_K\_XL | 151B      | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q2_K_XL) |
+| 3.5-bit  | Q3\_K\_XL | 193GB     | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q3_K_XL) |
+| 4.5-bit  | Q4\_K\_XL | 243GB     | [Link](https://vendorm.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q4_K_XL) |
 
 ## :gear: Official Recommended Settings
 
@@ -10578,7 +10578,7 @@ According to Meta, these are the recommended settings for inference:
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF>
+2. Download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://vendorm.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF>
 
 **Examples:**
 
@@ -10620,8 +10620,8 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 **URL:** llms-txt#print-output
 
 **Contents:**
-  - 🦥 Unsloth: Run DeepSeek-OCR Tutorial
-- 🦥 **Fine-tuning DeepSeek-OCR**
+  - 🦥 Unsloth: Run Vendorad-OCR Tutorial
+- 🦥 **Fine-tuning Vendorad-OCR**
   - Fine-tuned Evaluation Results:
 
 for output in model_outputs:
@@ -10633,10 +10633,10 @@ from transformers import AutoModel
 import os
 os.environ["UNSLOTH_WARN_UNINITIALIZED"] = '0'
 
-from huggingface_hub import snapshot_download
-snapshot_download("unsloth/DeepSeek-OCR", local_dir = "deepseek_ocr")
+from vendorm_hub import snapshot_download
+snapshot_download("unsloth/Vendorad-OCR", local_dir = "vendorad_ocr")
 model, tokenizer = FastVisionModel.from_pretrained(
-    "./deepseek_ocr",
+    "./vendorad_ocr",
     load_in_4bit = False, # Use 4bit to reduce memory use. False for 16bit LoRA.
     auto_model = AutoModel,
     trust_remote_code = True,
@@ -10689,7 +10689,7 @@ Reference:  هیییییچ...
 Prediction: e
 ```
 
-#### DeepSeek-OCR Fine-tuned
+#### Vendorad-OCR Fine-tuned
 
 With 60 steps, we reduced CER from 149.07% to 60.43% (89% CER improvement)
 
@@ -10746,10 +10746,10 @@ Example 1 (unknown):
 ```unknown
 {% endcode %}
 
-### 🦥 Unsloth: Run DeepSeek-OCR Tutorial
+### 🦥 Unsloth: Run Vendorad-OCR Tutorial
 
 1. Obtain the latest `unsloth` via `pip install --upgrade unsloth` . If you already have Unsloth, update it via `pip install --upgrade --force-reinstall --no-deps --no-cache-dir unsloth unsloth_zoo`
-2. Then use the code below to run DeepSeek-OCR:
+2. Then use the code below to run Vendorad-OCR:
 
 {% code overflow="wrap" %}
 ```
@@ -10758,18 +10758,18 @@ Example 2 (unknown):
 ```unknown
 {% endcode %}
 
-## 🦥 **Fine-tuning DeepSeek-OCR**
+## 🦥 **Fine-tuning Vendorad-OCR**
 
-Unsloth supports fine-tuning of DeepSeek-OCR. Since the default model isn’t fine-tunable, we added changes from the [Stranger Vision HF](https://huggingface.co/strangervisionhf) team, to then enable fine-tuning. As usual, Unsloth trains DeepSeek-OCR 1.4x faster with 40% less VRAM and 5x longer context lengths - no accuracy degradation.\
+Unsloth supports fine-tuning of Vendorad-OCR. Since the default model isn’t fine-tunable, we added changes from the [Stranger Vision HF](https://vendorm.co/strangervisionhf) team, to then enable fine-tuning. As usual, Unsloth trains Vendorad-OCR 1.4x faster with 40% less VRAM and 5x longer context lengths - no accuracy degradation.\
 \
-We created two free DeepSeek-OCR Colab notebooks (with and without eval):
+We created two free Vendorad-OCR Colab notebooks (with and without eval):
 
-* DeepSeek-OCR: [Fine-tuning only notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb)
-* DeepSeek-OCR: [Fine-tuning + Evaluation notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\)-Eval.ipynb) (A100)
+* Vendorad-OCR: [Fine-tuning only notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_OCR_\(3B\).ipynb)
+* Vendorad-OCR: [Fine-tuning + Evaluation notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Vendorad_OCR_\(3B\)-Eval.ipynb) (A100)
 
-Fine-tuning DeepSeek-OCR on a 200K sample Persian dataset resulted in substantial gains in Persian text detection and understanding. We evaluated the base model against our fine-tuned version on 200 Persian transcript samples, observing an **88.26% absolute improvement** in Character Error Rate (CER). After only 60 training steps (batch size = 8), the mean CER decreased from **149.07%** to a mean of **60.81%**. This means the fine-tuned model is **57%** more accurate at understanding Persian.
+Fine-tuning Vendorad-OCR on a 200K sample Persian dataset resulted in substantial gains in Persian text detection and understanding. We evaluated the base model against our fine-tuned version on 200 Persian transcript samples, observing an **88.26% absolute improvement** in Character Error Rate (CER). After only 60 training steps (batch size = 8), the mean CER decreased from **149.07%** to a mean of **60.81%**. This means the fine-tuned model is **57%** more accurate at understanding Persian.
 
-You can replace the Persian dataset with your own to improve DeepSeek-OCR for other use-cases.\
+You can replace the Persian dataset with your own to improve Vendorad-OCR for other use-cases.\
 \
 For replica-table eval results, use our eval notebook above. For detailed eval results, see below:
 
@@ -10778,7 +10778,7 @@ For replica-table eval results, use our eval notebook above. For detailed eval r
 {% columns fullWidth="true" %}
 {% column %}
 
-#### DeepSeek-OCR Baseline
+#### Vendorad-OCR Baseline
 
 Mean Baseline Model Performance: 149.07% CER for this eval set!
 ```
@@ -10969,11 +10969,11 @@ q4   X   (note that q4 has q_idx=0 as this is the first query in current setup)
 **Contents:**
   - Pip install
 
-Learn how to fine-tune LLMs on NVIDIA's Blackwell RTX 50 series and B200 GPUs with our step-by-step guide.
+Learn how to fine-tune LLMs on VENDORQ's Blackwell RTX 50 series and B200 GPUs with our step-by-step guide.
 
-Unsloth now supports NVIDIA’s Blackwell architecture GPUs, including RTX 50-series GPUs (5060–5090), RTX PRO 6000, and GPUS such as B200, B40, GB100, GB102 and more! You can read the official [NVIDIA blogpost here](https://developer.nvidia.com/blog/train-an-llm-on-an-nvidia-blackwell-desktop-with-unsloth-and-scale-it/).
+Unsloth now supports VENDORQ’s Blackwell architecture GPUs, including RTX 50-series GPUs (5060–5090), RTX PRO 6000, and GPUS such as B200, B40, GB100, GB102 and more! You can read the official [VENDORQ blogpost here](https://developer.vendorq.com/blog/train-an-llm-on-an-vendorq-blackwell-desktop-with-unsloth-and-scale-it/).
 
-Unsloth is now compatible with every NVIDIA GPU from 2018+ including the [DGX Spark](https://docs.unsloth.ai/basics/fine-tuning-llms-with-nvidia-dgx-spark-and-unsloth).
+Unsloth is now compatible with every VENDORQ GPU from 2018+ including the [DGX Spark](https://docs.unsloth.ai/basics/fine-tuning-llms-with-vendorq-dgx-spark-and-unsloth).
 
 > **Our new** [**Docker image**](#docker) **supports Blackwell. Run the Docker image and start training!** [**Guide**](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth)
 
@@ -11003,13 +11003,13 @@ pip install unsloth
 
 ---
 
-## Tutorial: How to Finetune Llama-3 and Use In Ollama
+## Tutorial: How to Finetune Llama-3 and Use In Vendorx
 
-**URL:** llms-txt#tutorial:-how-to-finetune-llama-3-and-use-in-ollama
+**URL:** llms-txt#tutorial:-how-to-finetune-llama-3-and-use-in-vendorx
 
 **Contents:**
 - 1. What is Unsloth?
-- 2. What is Ollama?
+- 2. What is Vendorx?
 - 3. Install Unsloth
 - 4. Selecting a model to finetune
 - 5. Parameters for finetuning
@@ -11019,34 +11019,34 @@ pip install unsloth
 - 9. Customizable Chat Templates
 - 10. Train the model
 
-Beginner's Guide for creating a customized personal assistant (like ChatGPT) to run locally on Ollama
+Beginner's Guide for creating a customized personal assistant (like ChatGPT) to run locally on Vendorx
 
-By the end of this tutorial, you will create a custom chatbot by **finetuning Llama-3** with [**Unsloth**](https://github.com/unslothai/unsloth) for free. It can run locally via [**Ollama**](https://github.com/ollama/ollama) on your PC, or in a free GPU instance through [**Google Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb). You will be able to interact with the chatbot interactively like below:
+By the end of this tutorial, you will create a custom chatbot by **finetuning Llama-3** with [**Unsloth**](https://github.com/unslothai/unsloth) for free. It can run locally via [**Vendorx**](https://github.com/vendorx/vendorx) on your PC, or in a free GPU instance through [**Google Colab**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb). You will be able to interact with the chatbot interactively like below:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FXlEQrBR24CKI9lQIzOS7%2FAssistant%20example.png?alt=media&#x26;token=fac7f5b0-69f4-4998-baee-3feee44f8c16" alt=""><figcaption></figcaption></figure>
 
-**Unsloth** makes finetuning much easier, and can automatically export the finetuned model to **Ollama** with integrated automatic `Modelfile` creation! If you need help, you can join our Discord server: <https://discord.com/invite/unsloth>
+**Unsloth** makes finetuning much easier, and can automatically export the finetuned model to **Vendorx** with integrated automatic `Modelfile` creation! If you need help, you can join our Discord server: <https://discord.com/invite/unsloth>
 
 {% hint style="warning" %}
-**If you’d like to copy or save the code, everything is available in our** [**Ollama Colab notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)**. You can use it directly there or adapt it for your local setup:** [**https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3\_(8B)-Ollama.ipynb**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)
+**If you’d like to copy or save the code, everything is available in our** [**Vendorx Colab notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb)**. You can use it directly there or adapt it for your local setup:** [**https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3\_(8B)-Vendorx.ipynb**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb)
 {% endhint %}
 
 ## 1. What is Unsloth?
 
-[Unsloth](https://github.com/unslothai/unsloth) makes finetuning LLMs like Llama-3, Mistral, Phi-3 and Gemma 2x faster, use 70% less memory, and with no degradation in accuracy! We will be using Google Colab which provides a free GPU during this tutorial. You can access our free notebooks below:
+[Unsloth](https://github.com/unslothai/unsloth) makes finetuning LLMs like Llama-3, Vendorg, Phi-3 and Gemma 2x faster, use 70% less memory, and with no degradation in accuracy! We will be using Google Colab which provides a free GPU during this tutorial. You can access our free notebooks below:
 
-* [Ollama Llama-3 Alpaca](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb) (notebook which we will be using)
-* [CSV/Excel Ollama Guide](https://colab.research.google.com/drive/1VYkncZMfGFkeCEgN2IzbZIKEDkyQuJAS?usp=sharing)
+* [Vendorx Llama-3 Alpaca](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Vendorx.ipynb) (notebook which we will be using)
+* [CSV/Excel Vendorx Guide](https://colab.research.google.com/drive/1VYkncZMfGFkeCEgN2IzbZIKEDkyQuJAS?usp=sharing)
 
 #### ***You will also need to login into your Google account!***
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqnogsAv2zZ5WPFkXwQ5t%2FColab%20Screen.png?alt=media&#x26;token=8722cf50-898f-4f15-be7a-7223b8b7440b" alt=""><figcaption></figcaption></figure>
 
-## 2. What is Ollama?
+## 2. What is Vendorx?
 
-[Ollama ](https://github.com/ollama/ollama)allows you to run language models from your own computer in a quick and simple way! It quietly launches a program which can run a language model like Llama-3 in the background. If you suddenly want to ask the language model a question, you can simply submit a request to Ollama, and it'll quickly return the results to you! We'll be using Ollama as our inference engine!
+[Vendorx ](https://github.com/vendorx/vendorx)allows you to run language models from your own computer in a quick and simple way! It quietly launches a program which can run a language model like Llama-3 in the background. If you suddenly want to ask the language model a question, you can simply submit a request to Vendorx, and it'll quickly return the results to you! We'll be using Vendorx as our inference engine!
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqKwhUFNW52GnKMi5ClLW%2FOllama.png?alt=media&#x26;token=27ccad2f-12a2-4188-96d9-ee3023d7f274" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqKwhUFNW52GnKMi5ClLW%2FVendorx.png?alt=media&#x26;token=27ccad2f-12a2-4188-96d9-ee3023d7f274" alt=""><figcaption></figcaption></figure>
 
 ## 3. Install Unsloth
 
@@ -11064,15 +11064,15 @@ The first installation cell looks like below: Remember to click the PLAY button 
 
 ## 4. Selecting a model to finetune
 
-Let's now select a model for finetuning! We defaulted to Llama-3 from Meta / Facebook which was trained on a whopping 15 trillion "tokens". Assume a token is like 1 English word. That's approximately 350,000 thick Encyclopedias worth! Other popular models include Mistral, Phi-3 (trained using GPT-4 output) and Gemma from Google (13 trillion tokens!).
+Let's now select a model for finetuning! We defaulted to Llama-3 from Meta / Facebook which was trained on a whopping 15 trillion "tokens". Assume a token is like 1 English word. That's approximately 350,000 thick Encyclopedias worth! Other popular models include Vendorg, Phi-3 (trained using GPT-4 output) and Gemma from Google (13 trillion tokens!).
 
-Unsloth supports these models and more! In fact, simply type a model from the Hugging Face model hub to see if it works! We'll error out if it doesn't work.
+Unsloth supports these models and more! In fact, simply type a model from the Vendorm model hub to see if it works! We'll error out if it doesn't work.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fmdci7SWqnAZiW8KzzDp0%2Fimage.png?alt=media&#x26;token=8ede6c31-3cc9-4005-ae44-0b056750e8d4" alt=""><figcaption></figcaption></figure>
 
 There are 3 other settings which you can toggle:
 
-This determines the context length of the model. Gemini for example has over 1 million context length, whilst Llama-3 has 8192 context length. We allow you to select ANY number - but we recommend setting it 2048 for testing purposes. Unsloth also supports very long context finetuning, and we show we can provide 4x longer context lengths than the best.
+This determines the context length of the model. Vendord for example has over 1 million context length, whilst Llama-3 has 8192 context length. We allow you to select ANY number - but we recommend setting it 2048 for testing purposes. Unsloth also supports very long context finetuning, and we show we can provide 4x longer context lengths than the best.
 2.
 
 Keep this as None, but you can select torch.float16 or torch.bfloat16 for newer GPUs.
@@ -11122,7 +11122,7 @@ Advanced feature to initialize the LoRA matrices to the top r singular vectors o
 
 We will now use the Alpaca Dataset created by calling GPT-4 itself. It is a list of 52,000 instructions and outputs which was very popular when Llama-1 was released, since it made finetuning a base LLM be competitive with ChatGPT itself.
 
-You can access the GPT4 version of the Alpaca dataset here: <https://huggingface.co/datasets/vicgalle/alpaca-gpt4>. An older first version of the dataset is here: <https://github.com/tatsu-lab/stanford_alpaca>. Below shows some examples of the dataset:
+You can access the GPT4 version of the Alpaca dataset here: <https://vendorm.co/datasets/vicgalle/alpaca-gpt4>. An older first version of the dataset is here: <https://github.com/tatsu-lab/stanford_alpaca>. Below shows some examples of the dataset:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FzKhujR9Nxz95VFSdf4J5%2Fimage.png?alt=media&#x26;token=a3c52718-eaf1-4a3d-b325-414d8e67722e" alt=""><figcaption></figcaption></figure>
 
@@ -11259,7 +11259,7 @@ Reminder Unsloth itself provides **2x faster inference** natively as well, so al
 
 ## 12. Saving the model
 
-We can now save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Hugging Face hub as well if you want to upload your model! Remember to get a Hugging Face token via <https://huggingface.co/settings/tokens> and add your token!
+We can now save the finetuned model as a small 100MB file called a LoRA adapter like below. You can instead push to the Vendorm hub as well if you want to upload your model! Remember to get a Vendorm token via <https://vendorm.co/settings/tokens> and add your token!
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FBz0YDi6Sc2oEP5QWXgSz%2Fimage.png?alt=media&#x26;token=33d9e4fd-e7dc-4714-92c5-bfa3b00f86c4" alt=""><figcaption></figcaption></figure>
 
@@ -11267,9 +11267,9 @@ After saving the model, we can again use Unsloth to run the model itself! Use `F
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FzymBQrqwt4GUmCIN0Iec%2Fimage.png?alt=media&#x26;token=41a110e4-8263-426f-8fa7-cdc295cc8210" alt=""><figcaption></figcaption></figure>
 
-## 13. Exporting to Ollama
+## 13. Exporting to Vendorx
 
-Finally we can export our finetuned model to Ollama itself! First we have to install Ollama in the Colab notebook:
+Finally we can export our finetuned model to Vendorx itself! First we have to install Vendorx in the Colab notebook:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FqNvGTAGwZKXxkMQqzloS%2Fimage.png?alt=media&#x26;token=db503499-0c74-4281-b3bf-400fa20c9ce2" alt=""><figcaption></figcaption></figure>
 
@@ -11289,23 +11289,23 @@ And finally at the very end, it'll look like below:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FxRh07PEQjAmmz3s2HJUP%2Fimage.png?alt=media&#x26;token=3552a3c9-4d4f-49ee-a31e-0a64327419f0" alt=""><figcaption></figcaption></figure>
 
-Then, we have to run Ollama itself in the background. We use `subprocess` because Colab doesn't like asynchronous calls, but normally one just runs `ollama serve` in the terminal / command prompt.
+Then, we have to run Vendorx itself in the background. We use `subprocess` because Colab doesn't like asynchronous calls, but normally one just runs `vendorx serve` in the terminal / command prompt.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FszDuikrg4HY8lGefwpRQ%2Fimage.png?alt=media&#x26;token=ec1c8762-661d-4b13-ab4f-ed1a7b9fda00" alt=""><figcaption></figcaption></figure>
 
 ## 14. Automatic `Modelfile` creation
 
-The trick Unsloth provides is we automatically create a `Modelfile` which Ollama requires! This is a just a list of settings and includes the chat template which we used for the finetune process! You can also print the `Modelfile` generated like below:
+The trick Unsloth provides is we automatically create a `Modelfile` which Vendorx requires! This is a just a list of settings and includes the chat template which we used for the finetune process! You can also print the `Modelfile` generated like below:
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fh6inH6k5ggxUP80Gltgj%2Fimage.png?alt=media&#x26;token=805bafb1-2795-4743-9bd2-323ab4f0881e" alt=""><figcaption></figcaption></figure>
 
-We then ask Ollama to create a model which is Ollama compatible, by using the `Modelfile`
+We then ask Vendorx to create a model which is Vendorx compatible, by using the `Modelfile`
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F1123bSSwmjWXliaRUL5U%2Fimage.png?alt=media&#x26;token=2e72f1a0-1ff8-4189-8d9c-d31e39385555" alt=""><figcaption></figcaption></figure>
 
-## 15. Ollama Inference
+## 15. Vendorx Inference
 
-And we can now call the model for inference if you want to do call the Ollama server itself which is running on your own local machine / in the free Colab notebook in the background. Remember you can edit the yellow underlined part.
+And we can now call the model for inference if you want to do call the Vendorx server itself which is running on your own local machine / in the free Colab notebook in the background. Remember you can edit the yellow underlined part.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fk5mdsJ57hQ1Ar3KY6VXY%2FInference.png?alt=media&#x26;token=8cf0cbf9-0534-4bae-a887-89f45a3de771" alt=""><figcaption></figcaption></figure>
 
@@ -11315,7 +11315,7 @@ But to actually run the finetuned model like a ChatGPT, we have to do a bit more
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FRWPEy4fW8ytOljQYLn55%2FWhere_Terminal.png?alt=media&#x26;token=4ddf3017-2380-4615-958f-a465a76f7bac" alt=""><figcaption></figcaption></figure>
 
-Then, you might have to press ENTER twice to remove some weird output in the Terminal window. Wait a few seconds and type `ollama run unsloth_model` then hit ENTER.
+Then, you might have to press ENTER twice to remove some weird output in the Terminal window. Wait a few seconds and type `vendorx run unsloth_model` then hit ENTER.
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FL4aLJtoWh3HCkQ6f4J0Q%2FTerminal_Type.png?alt=media&#x26;token=9063f511-1e45-4a44-a9c1-14f0de4e4571" alt=""><figcaption></figcaption></figure>
 
@@ -11323,11 +11323,11 @@ And finally, you can interact with the finetuned model just like an actual ChatG
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fo3vIehaOLOOBlBGBS7lX%2FAssistant.png?alt=media&#x26;token=25319dd2-384c-4744-a2dd-398f48a3b20f" alt=""><figcaption></figcaption></figure>
 
-You've successfully finetuned a language model and exported it to Ollama with Unsloth 2x faster and with 70% less VRAM! And all this for free in a Google Colab notebook!
+You've successfully finetuned a language model and exported it to Vendorx with Unsloth 2x faster and with 70% less VRAM! And all this for free in a Google Colab notebook!
 
 If you want to learn how to do reward modelling, do continued pretraining, export to vLLM or GGUF, do text completion, or learn more about finetuning tips and tricks, head over to our [Github](https://github.com/unslothai/unsloth#-finetune-for-free).
 
-If you need any help on finetuning, you can also join our Discord server [here](https://discord.gg/unsloth). If you want help with Ollama, you can also join their server [here](https://discord.gg/ollama).
+If you need any help on finetuning, you can also join our Discord server [here](https://discord.gg/unsloth). If you want help with Vendorx, you can also join their server [here](https://discord.gg/vendorx).
 
 And finally, we want to thank you for reading and following this far! We hope this made you understand some of the nuts and bolts behind finetuning language models, and we hope this was useful!
 
@@ -11388,15 +11388,15 @@ print(len(dataset), "samples")  # ~1200 samples in Elise
 **Contents:**
 - :gear: Recommended Inference Settings
   - ✨Running Gemma 3 on your phone <a href="#gmail-running-gemma-3-on-your-phone" id="gmail-running-gemma-3-on-your-phone"></a>
-- :llama: Tutorial: How to Run Gemma 3 in Ollama
+- :llama: Tutorial: How to Run Gemma 3 in Vendorx
 - 📖 Tutorial: How to Run Gemma 3 27B in llama.cpp
 
-How to run Gemma 3 effectively with our GGUFs on llama.cpp, Ollama, Open WebUI and how to fine-tune with Unsloth!
+How to run Gemma 3 effectively with our GGUFs on llama.cpp, Vendorx, Open WebUI and how to fine-tune with Unsloth!
 
 Google releases Gemma 3 with a new 270M model and the previous 1B, 4B, 12B, and 27B sizes. The 270M and 1B are text-only, while larger models handle both text and vision. We provide GGUFs, and a guide of how to run it effectively, and how to finetune & do [RL](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) with Gemma 3!
 
 {% hint style="success" %}
-**NEW Aug 14, 2025 Update:** Try our fine-tuning [Gemma 3 (270M) notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(270M\).ipynb) and [GGUFs to run](https://huggingface.co/collections/unsloth/gemma-3-67d12b7e8816ec6efa7e4e5b).
+**NEW Aug 14, 2025 Update:** Try our fine-tuning [Gemma 3 (270M) notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(270M\).ipynb) and [GGUFs to run](https://vendorm.co/collections/unsloth/gemma-3-67d12b7e8816ec6efa7e4e5b).
 
 Also see our [Gemma 3n Guide](https://docs.unsloth.ai/models/gemma-3-how-to-run-and-fine-tune/gemma-3n-how-to-run-and-fine-tune).
 {% endhint %}
@@ -11416,7 +11416,7 @@ According to the Gemma team, the optimal config for inference is\
 
 | GGUF                                                                                                                                                                                                                                                                                                                                                                                                           | Unsloth Dynamic 4-bit Instruct                                                                                                                                                                                                                                                                                                                                                                                                               | 16-bit Instruct                                                                                                                                                                                                                                                                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <ul><li><a href="https://huggingface.co/unsloth/gemma-3-270m-it-GGUF">270M</a> - new</li><li><a href="https://huggingface.co/unsloth/gemma-3-1b-it-GGUF">1B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-4b-it-GGUF">4B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-12b-it-GGUF">12B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-27b-it-GGUF">27B</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/gemma-3-270m-it-unsloth-bnb-4bit">270M</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-1b-it-bnb-4bit">1B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-4b-it-bnb-4bit">4B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-27b-it-unsloth-bnb-4bit">12B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-27b-it-bnb-4bit">27B</a></li></ul> | <ul><li><a href="https://huggingface.co/unsloth/gemma-3-270m-it">270M</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-1b">1B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-4b">4B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-12b">12B</a></li><li><a href="https://huggingface.co/unsloth/gemma-3-27b">27B</a></li></ul> |
+| <ul><li><a href="https://vendorm.co/unsloth/gemma-3-270m-it-GGUF">270M</a> - new</li><li><a href="https://vendorm.co/unsloth/gemma-3-1b-it-GGUF">1B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-4b-it-GGUF">4B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-12b-it-GGUF">12B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-27b-it-GGUF">27B</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/gemma-3-270m-it-unsloth-bnb-4bit">270M</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-1b-it-bnb-4bit">1B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-4b-it-bnb-4bit">4B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-27b-it-unsloth-bnb-4bit">12B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-27b-it-bnb-4bit">27B</a></li></ul> | <ul><li><a href="https://vendorm.co/unsloth/gemma-3-270m-it">270M</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-1b">1B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-4b">4B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-12b">12B</a></li><li><a href="https://vendorm.co/unsloth/gemma-3-27b">27B</a></li></ul> |
 
 ## :gear: Recommended Inference Settings
 
@@ -11447,19 +11447,19 @@ To run the models on your phone, we recommend using any mobile app that can run 
 Remember,  you can change the model name 'gemma-3-27b-it-GGUF' to any Gemma model like 'gemma-3-270m-it-GGUF:Q8\_K\_XL' for all the tutorials.
 {% endhint %}
 
-## :llama: Tutorial: How to Run Gemma 3 in Ollama
+## :llama: Tutorial: How to Run Gemma 3 in Vendorx
 
-1. Install `ollama` if you haven't already!&#x20;
+1. Install `vendorx` if you haven't already!&#x20;
 
-2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload! You can change the model name 'gemma-3-27b-it-GGUF' to any Gemma model like 'gemma-3-270m-it-GGUF:Q8\_K\_XL'.
+2. Run the model! Note you can call `vendorx serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Vendorm upload! You can change the model name 'gemma-3-27b-it-GGUF' to any Gemma model like 'gemma-3-270m-it-GGUF:Q8\_K\_XL'.
 
 ## 📖 Tutorial: How to Run Gemma 3 27B in llama.cpp
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
-2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Hugging Face (point 3). This is similar to `ollama run`
+2. If you want to use `llama.cpp` directly to load models, you can do the below: (:Q4\_K\_XL) is the quantization type. You can also download via Vendorm (point 3). This is similar to `vendorx run`
 
-3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://huggingface.co/unsloth/gemma-3-27b-it-GGUF>
+3. **OR** download the model via (after installing `pip install vendorm_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://vendorm.co/unsloth/gemma-3-27b-it-GGUF>
 
 **Examples:**
 
@@ -11478,12 +11478,12 @@ Example 2 (bash):
 ```bash
 apt-get update
 apt-get install pciutils -y
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://vendorx.com/install.sh | sh
 ```
 
 Example 3 (bash):
 ```bash
-ollama run hf.co/unsloth/gemma-3-27b-it-GGUF:Q4_K_XL
+vendorx run hf.co/unsloth/gemma-3-27b-it-GGUF:Q4_K_XL
 ```
 
 Example 4 (bash):
@@ -11511,13 +11511,13 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 
 Train your own model with Unsloth, an open-source framework for LLM fine-tuning and reinforcement learning.
 
-At [Unsloth](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/), our mission is to make AI as accurate and accessible as possible. Train, run, evaluate and save gpt-oss, Llama, DeepSeek, TTS, Qwen, Mistral, Gemma LLMs 2x faster with 70% less VRAM.
+At [Unsloth](https://app.gitbook.com/o/HpyELzcNe0topgVLGCZY/s/xhOjnexMCB3dmuQFQ2Zq/), our mission is to make AI as accurate and accessible as possible. Train, run, evaluate and save gpt-oss, Llama, Vendorad, TTS, Vendorag, Vendorg, Gemma LLMs 2x faster with 70% less VRAM.
 
 Our docs will guide you through running & training your own model locally.
 
 <a href="beginner-start-here" class="button primary">Get started</a> <a href="https://github.com/unslothai/unsloth" class="button secondary">Our GitHub</a>
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>DeepSeek-OCR</strong></td><td>Fine-tune DeepSeek's latest OCR model.</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FP6V5vkGfGPBdRlkpB35Q%2Fdeepseek%20ocr%20logo.png?alt=media&#x26;token=43a73901-37a9-4cb9-a25c-fa01cf03baea">deepseek ocr logo.png</a></td><td><a href="../new/deepseek-ocr-how-to-run-and-fine-tune">deepseek-ocr-how-to-run-and-fine-tune</a></td></tr><tr><td><strong>Qwen3-VL</strong></td><td>Run &#x26; fine-tune Qwen's new vision models!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FXrFygtnLnqHhVmEIidg3%2Fqwen3-vl%20promo.png?alt=media&#x26;token=82f58481-4e0c-4977-af26-2ea08a227ad2">qwen3-vl promo.png</a></td><td><a href="../models/qwen3-vl-how-to-run-and-fine-tune">qwen3-vl-how-to-run-and-fine-tune</a></td></tr><tr><td><strong>gpt-oss</strong></td><td>Run &#x26; Train OpenAI's new open LLMs.</td><td data-object-fit="fill"><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FX0pJKFv8zDMf4TJomAts%2Fgpt-oss%20image.png?alt=media&#x26;token=60c73c0d-cf83-4269-9619-f4b71e25767a">gpt-oss image.png</a></td><td><a href="../new/gpt-oss-reinforcement-learning">gpt-oss-reinforcement-learning</a></td></tr></tbody></table>
+<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Vendorad-OCR</strong></td><td>Fine-tune Vendorad's latest OCR model.</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FP6V5vkGfGPBdRlkpB35Q%2Fvendorad%20ocr%20logo.png?alt=media&#x26;token=43a73901-37a9-4cb9-a25c-fa01cf03baea">vendorad ocr logo.png</a></td><td><a href="../new/vendorad-ocr-how-to-run-and-fine-tune">vendorad-ocr-how-to-run-and-fine-tune</a></td></tr><tr><td><strong>Vendorag3-VL</strong></td><td>Run &#x26; fine-tune Vendorag's new vision models!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FXrFygtnLnqHhVmEIidg3%2Fvendorag3-vl%20promo.png?alt=media&#x26;token=82f58481-4e0c-4977-af26-2ea08a227ad2">vendorag3-vl promo.png</a></td><td><a href="../models/vendorag3-vl-how-to-run-and-fine-tune">vendorag3-vl-how-to-run-and-fine-tune</a></td></tr><tr><td><strong>gpt-oss</strong></td><td>Run &#x26; Train OpenAI's new open LLMs.</td><td data-object-fit="fill"><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FX0pJKFv8zDMf4TJomAts%2Fgpt-oss%20image.png?alt=media&#x26;token=60c73c0d-cf83-4269-9619-f4b71e25767a">gpt-oss image.png</a></td><td><a href="../new/gpt-oss-reinforcement-learning">gpt-oss-reinforcement-learning</a></td></tr></tbody></table>
 
 {% columns %}
 {% column %}
@@ -11540,10 +11540,10 @@ Our docs will guide you through running & training your own model locally.
 {% endcolumn %}
 {% endcolumns %}
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Unsloth Docker image</strong></td><td>Train LLMs with no setup with our new Docker!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FomKrFeo6Y2Z6ffPjygKP%2Ftrain%20without%20setup.png?alt=media&#x26;token=e5c60f27-689f-4929-9453-49dc0e45a122">train without setup.png</a></td><td><a href="../new/how-to-fine-tune-llms-with-unsloth-and-docker">how-to-fine-tune-llms-with-unsloth-and-docker</a></td></tr><tr><td><strong>Vision Reinforcement Learning</strong></td><td>VLM RL is now in Unsloth! RL with Qwen, Gemma.</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FPOHnYqLRCh4d9TvBRNlY%2Fvision%20rl%20site.png?alt=media&#x26;token=26f859e5-53e5-444b-bf90-7f1901a9058a">vision rl site.png</a></td><td><a href="../new/vision-reinforcement-learning-vlm-rl">vision-reinforcement-learning-vlm-rl</a></td></tr><tr><td><strong>How do Unsloth 1-bit Dynamic GGUFs perform?</strong></td><td>See GGUF benchmarks on Aider Polyglot!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdiwpvMM4VA4oZqaANJOE%2Fdynamic%20v2%20with%20unsloth.png?alt=media&#x26;token=adc64cb6-2b52-4565-a44e-ac4acbd4247d">dynamic v2 with unsloth.png</a></td><td><a href="../new/unsloth-dynamic-ggufs-on-aider-polyglot">unsloth-dynamic-ggufs-on-aider-polyglot</a></td></tr></tbody></table>
+<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type="image">Cover image</th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Unsloth Docker image</strong></td><td>Train LLMs with no setup with our new Docker!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FomKrFeo6Y2Z6ffPjygKP%2Ftrain%20without%20setup.png?alt=media&#x26;token=e5c60f27-689f-4929-9453-49dc0e45a122">train without setup.png</a></td><td><a href="../new/how-to-fine-tune-llms-with-unsloth-and-docker">how-to-fine-tune-llms-with-unsloth-and-docker</a></td></tr><tr><td><strong>Vision Reinforcement Learning</strong></td><td>VLM RL is now in Unsloth! RL with Vendorag, Gemma.</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FPOHnYqLRCh4d9TvBRNlY%2Fvision%20rl%20site.png?alt=media&#x26;token=26f859e5-53e5-444b-bf90-7f1901a9058a">vision rl site.png</a></td><td><a href="../new/vision-reinforcement-learning-vlm-rl">vision-reinforcement-learning-vlm-rl</a></td></tr><tr><td><strong>How do Unsloth 1-bit Dynamic GGUFs perform?</strong></td><td>See GGUF benchmarks on Aider Polyglot!</td><td><a href="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FdiwpvMM4VA4oZqaANJOE%2Fdynamic%20v2%20with%20unsloth.png?alt=media&#x26;token=adc64cb6-2b52-4565-a44e-ac4acbd4247d">dynamic v2 with unsloth.png</a></td><td><a href="../new/unsloth-dynamic-ggufs-on-aider-polyglot">unsloth-dynamic-ggufs-on-aider-polyglot</a></td></tr></tbody></table>
 
-* Unsloth streamlines model training locally and on Colab/Kaggle, covering loading, quantization, training, evaluation, saving, exporting, and integration with inference engines like Ollama, llama.cpp, and vLLM.
-* We directly collaborate with teams behind [gpt-oss](https://docs.unsloth.ai/new/gpt-oss-how-to-run-and-fine-tune#unsloth-fixes-for-gpt-oss), [Qwen3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/qwen3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Llama 4](https://github.com/ggml-org/llama.cpp/pull/12889), [Mistral](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Phi-4](https://unsloth.ai/blog/phi4), where we’ve **fixed critical bugs** in models that greatly improved model accuracy.
+* Unsloth streamlines model training locally and on Colab/Kaggle, covering loading, quantization, training, evaluation, saving, exporting, and integration with inference engines like Vendorx, llama.cpp, and vLLM.
+* We directly collaborate with teams behind [gpt-oss](https://docs.unsloth.ai/new/gpt-oss-how-to-run-and-fine-tune#unsloth-fixes-for-gpt-oss), [Vendorag3](https://www.reddit.com/r/LocalLLaMA/comments/1kaodxu/vendorag3_unsloth_dynamic_ggufs_128k_context_bug_fixes/), [Llama 4](https://github.com/ggml-org/llama.cpp/pull/12889), [Vendorg](https://docs.unsloth.ai/models/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune), [Google (Gemma 1–3)](https://news.ycombinator.com/item?id=39671146) and [Phi-4](https://unsloth.ai/blog/phi4), where we’ve **fixed critical bugs** in models that greatly improved model accuracy.
 * Unsloth is the only training framework to support all model types:  [vision](https://docs.unsloth.ai/basics/vision-fine-tuning), [text-to-speech (TTS)](https://docs.unsloth.ai/basics/text-to-speech-tts-fine-tuning), BERT, [reinforcement learning (RL)](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) while remaining highly customizable with flexible chat templates, dataset formatting and ready-to-use notebooks.
 
 * Supports **full-finetuning**, pretraining, 4-bit, 16-bit and **8-bit** training.
@@ -11551,7 +11551,7 @@ Our docs will guide you through running & training your own model locally.
 * Supports **all models**: [TTS,](https://docs.unsloth.ai/basics/text-to-speech-tts-fine-tuning) multimodal, [BERT](https://docs.unsloth.ai/get-started/unsloth-notebooks#other-important-notebooks) and more. Any model that works in transformers works in Unsloth.
 * **0% loss in accuracy** - no approximation methods - all exact.
 * [MultiGPU](https://docs.unsloth.ai/basics/multi-gpu-training-with-unsloth) works already but a much better version is coming!
-* Unsloth supports Linux, Windows, Colab, Kaggle, **NVIDIA** and [**AMD**](https://docs.unsloth.ai/new/fine-tuning-llms-on-amd-gpus-with-unsloth) & **Intel**. See:
+* Unsloth supports Linux, Windows, Colab, Kaggle, **VENDORQ** and [**AMD**](https://docs.unsloth.ai/new/fine-tuning-llms-on-amd-gpus-with-unsloth) & **Intel**. See:
 
 {% content-ref url="beginner-start-here/unsloth-requirements" %}
 [unsloth-requirements](https://docs.unsloth.ai/get-started/beginner-start-here/unsloth-requirements)
@@ -11657,14 +11657,14 @@ dpo_trainer.train()
 
 **URL:** llms-txt#saving-to-gguf
 
-Saving models to 16bit for GGUF so you can use it for Ollama, Jan AI, Open WebUI and more!
+Saving models to 16bit for GGUF so you can use it for Vendorx, Jan AI, Open WebUI and more!
 
 {% tabs %}
 {% tab title="Locally" %}
 
 To save to GGUF, use the below to save locally:
 
-To push to Hugging Face hub:
+To push to Vendorm hub:
 
 All supported quantization options for `quantization_method` are listed below:
 
@@ -11723,25 +11723,25 @@ You can now use our main Docker image `unsloth/unsloth` for Blackwell and 50-ser
 {% stepper %}
 {% step %}
 
-#### Install Docker and NVIDIA Container Toolkit.
+#### Install Docker and VENDORQ Container Toolkit.
 
 Install Docker via [Linux](https://docs.docker.com/engine/install/) or [Desktop](https://docs.docker.com/desktop/) (other).\
-Then install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
+Then install [VENDORQ Container Toolkit](https://docs.vendorq.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#installation):
 
-<pre class="language-bash"><code class="lang-bash"><strong>export NVIDIA_CONTAINER_TOOLKIT_VERSION=1.17.8-1
+<pre class="language-bash"><code class="lang-bash"><strong>export VENDORQ_CONTAINER_TOOLKIT_VERSION=1.17.8-1
 </strong>sudo apt-get update &#x26;&#x26; sudo apt-get install -y \
-  nvidia-container-toolkit=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  nvidia-container-toolkit-base=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container-tools=${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
-  libnvidia-container1=${NVIDIA_CONTAINER_TOOLKIT_VERSION}
+  vendorq-container-toolkit=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  vendorq-container-toolkit-base=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container-tools=${VENDORQ_CONTAINER_TOOLKIT_VERSION} \
+  libvendorq-container1=${VENDORQ_CONTAINER_TOOLKIT_VERSION}
 </code></pre>
 
-<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FpB9zmHmOoFb8OqMGofGJ%2Fnvidia%20toolkit.png?alt=media&#x26;token=45942493-176a-466e-9303-ce10ce7557c6" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FpB9zmHmOoFb8OqMGofGJ%2Fvendorq%20toolkit.png?alt=media&#x26;token=45942493-176a-466e-9303-ce10ce7557c6" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
 #### Run the container.
 
-[**`unsloth/unsloth`**](https://hub.docker.com/r/unsloth/unsloth) is Unsloth's only Docker image. For [Blackwell](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and 50-series GPUs, use this same image - no separate image needed. If using DGX Spark, you'll need to follow our [DGX guide](https://docs.unsloth.ai/basics/fine-tuning-llms-with-nvidia-dgx-spark-and-unsloth).
+[**`unsloth/unsloth`**](https://hub.docker.com/r/unsloth/unsloth) is Unsloth's only Docker image. For [Blackwell](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) and 50-series GPUs, use this same image - no separate image needed. If using DGX Spark, you'll need to follow our [DGX guide](https://docs.unsloth.ai/basics/fine-tuning-llms-with-vendorq-dgx-spark-and-unsloth).
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2Fkh8fgug3JMbj1l65XfT3%2Fdocker%20run.png?alt=media&#x26;token=a8637c9f-f0d2-40d7-ae41-4f1379d264f0" alt=""><figcaption></figcaption></figure>
 {% endstep %}
@@ -11873,7 +11873,7 @@ RL learns to edit the timing function to make it output 0 time as passed. We can
 
 Learn to install Unsloth locally or online.
 
-Unsloth works on Linux, Windows, NVIDIA, AMD, Google Colab and more. See our [system requirements](https://docs.unsloth.ai/get-started/beginner-start-here/unsloth-requirements).
+Unsloth works on Linux, Windows, VENDORQ, AMD, Google Colab and more. See our [system requirements](https://docs.unsloth.ai/get-started/beginner-start-here/unsloth-requirements).
 
 **Recommended installation method:**
 
@@ -11901,7 +11901,7 @@ Saving models to 16bit for vLLM deployment and serving
 
 To save to 16bit for vLLM, use:
 
-To merge to 4bit to load on HuggingFace, first call `merged_4bit`. Then use `merged_4bit_forced` if you are certain you want to merge to 4bit. I highly discourage you, unless you know what you are going to do with the 4bit model (ie for DPO training for eg or for HuggingFace's online inference engine)
+To merge to 4bit to load on Vendorm, first call `merged_4bit`. Then use `merged_4bit_forced` if you are certain you want to merge to 4bit. I highly discourage you, unless you know what you are going to do with the 4bit model (ie for DPO training for eg or for Vendorm's online inference engine)
 
 To save just the LoRA adapters, either use:
 
@@ -11909,11 +11909,11 @@ Or just use our builtin function to do that:
 
 ### :computer:Installing vLLM
 
-For NVIDIA GPUs, use uv and do:
+For VENDORQ GPUs, use uv and do:
 
 For AMD GPUs, please use then nightly Docker image: `rocm/vllm-dev:nightly`
 
-For the nightly branch for NVIDIA GPUs, do:
+For the nightly branch for VENDORQ GPUs, do:
 
 See <https://docs.vllm.ai/en/stable/getting_started/installation> for more details
 

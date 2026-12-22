@@ -59,10 +59,10 @@ def test_list_providers_reuses_cached_snapshot_until_registration_changes():
 
 def test_list_providers_dedupes_aliases_in_cached_snapshot():
     _reset_registry()
-    profile = _profile("kimi", "moonshot", "kimi-k2")
+    profile = _profile("vendoraf", "vendorae", "vendoraf-k2")
     providers.register_provider(profile)
 
-    assert providers.get_provider_profile("moonshot") is profile
+    assert providers.get_provider_profile("vendorae") is profile
     assert providers.list_providers() == [profile]
 
 

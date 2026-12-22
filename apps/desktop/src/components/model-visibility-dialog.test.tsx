@@ -23,8 +23,8 @@ stubResizeObserver()
 
 const OPTIONS: ModelOptionsResult = {
   providers: [
-    { authenticated: true, models: ['gpt-5.5', 'gpt-6'], name: 'OpenAI Codex', slug: 'openai-codex' },
-    { authenticated: true, models: ['qwen3-coder'], name: 'Qwen', slug: 'qwen' }
+    { authenticated: true, models: ['gpt-5.5', 'gpt-6'], name: 'Vendorac', slug: 'vendorac' },
+    { authenticated: true, models: ['vendorag3-coder'], name: 'Vendorag', slug: 'vendorag' }
   ]
 }
 
@@ -64,7 +64,7 @@ describe('Edit Models reset', () => {
     // when the user kept gpt-5.5 and switched it off, so the snapshot counts it
     // as judged and the default rule never re-admits it — the dialog shows it
     // switched off with no per-model way back that survives a catalog change.
-    setVisibleModels(new Set([modelVisibilityKey('openai-codex', 'gpt-5.5')]), OPTIONS.providers!)
+    setVisibleModels(new Set([modelVisibilityKey('vendorac', 'gpt-5.5')]), OPTIONS.providers!)
 
     renderDialog()
 
@@ -80,7 +80,7 @@ describe('Edit Models reset', () => {
   })
 
   it('keeps the user’s choices when the reset is cancelled', async () => {
-    setVisibleModels(new Set([modelVisibilityKey('openai-codex', 'gpt-5.5')]), OPTIONS.providers!)
+    setVisibleModels(new Set([modelVisibilityKey('vendorac', 'gpt-5.5')]), OPTIONS.providers!)
 
     renderDialog()
     await isShown(/gpt-6/i)
@@ -100,14 +100,14 @@ describe('Edit Models reset', () => {
         {
           authenticated: true,
           featured_models: ['openai/gpt-6'],
-          models: ['openai/gpt-5', 'openai/gpt-6', 'anthropic/claude-x'],
-          name: 'OpenRouter',
-          slug: 'openrouter'
+          models: ['openai/gpt-5', 'openai/gpt-6', 'vendora/vendorb-x'],
+          name: 'Vendorc',
+          slug: 'vendorc'
         }
       ]
     })
-    $customModels.set([{ model: 'acme/model-x', provider: 'openrouter' }])
-    $visibleModels.set(new Set([modelVisibilityKey('openrouter', 'acme/model-x')]))
+    $customModels.set([{ model: 'acme/model-x', provider: 'vendorc' }])
+    $visibleModels.set(new Set([modelVisibilityKey('vendorc', 'acme/model-x')]))
 
     renderDialog()
 
@@ -122,7 +122,7 @@ describe('Edit Models reset', () => {
     const customRow = screen.getByText('Model X').closest('label')!
     expect(within(customRow).getByRole('switch').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('button', { name: /remove custom model/i })).toBeTruthy()
-    expect($customModels.get()).toEqual([{ model: 'acme/model-x', provider: 'openrouter' }])
+    expect($customModels.get()).toEqual([{ model: 'acme/model-x', provider: 'vendorc' }])
   })
 
   it('offers no reset while the list is still the default', async () => {
@@ -133,7 +133,7 @@ describe('Edit Models reset', () => {
   })
 
   it('does not offer reset before the provider catalog has loaded', () => {
-    $visibleModels.set(new Set([modelVisibilityKey('openai-codex', 'gpt-5.5')]))
+    $visibleModels.set(new Set([modelVisibilityKey('vendorac', 'gpt-5.5')]))
     vi.mocked(requestModelOptions).mockReturnValue(new Promise(() => {}))
 
     renderDialog()

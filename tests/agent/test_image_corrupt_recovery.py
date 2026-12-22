@@ -1,6 +1,6 @@
 """Tests for reactive recovery when a provider rejects an image as corrupt.
 
-Covers issue #69078: xAI returns a 400 with "...Invalid PNG image." when a
+Covers issue #69078: vendorf returns a 400 with "...Invalid PNG image." when a
 re-serialized image part in replayed history becomes undecodable. None of
 the existing image-error pattern lists matched that wording, so the turn
 aborted as non-retryable and the session was permanently bricked (no
@@ -9,7 +9,7 @@ further image-bearing turn could ever succeed).
 The fix is deliberately narrow (see review history below): only a
 recognized corruption wording routes to strip-and-retry.
 
-  1. agent/error_classifier.py: xAI's "Invalid PNG image." wording
+  1. agent/error_classifier.py: vendorf's "Invalid PNG image." wording
      classifies as FailoverReason.image_corrupt — a new reason distinct
      from image_too_large, because shrinking corrupt bytes can't fix them.
      It must NOT be routed to the shrink path, and it takes precedence
@@ -55,26 +55,26 @@ class _FakeApiError(Exception):
         self.body = body or {"error": {"message": message}}
         self.response = None
 
-# ─── Classifier: xAI corrupt-image wording ───────────────────────────────────
+# ─── Classifier: vendorf corrupt-image wording ───────────────────────────────────
 
 class TestImageCorruptClassification:
-    def test_xai_invalid_png_image_classifies_as_image_corrupt(self):
+    def test_vendorf_invalid_png_image_classifies_as_image_corrupt(self):
         err = _FakeApiError(
             status_code=400,
             message='{"code":"invalid-argument","error":"Request contains an '
                      'invalid argument: Invalid PNG image."}',
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
         assert result.retryable is True
 
-    def test_xai_invalid_jpeg_image_classifies_as_image_corrupt(self):
+    def test_vendorf_invalid_jpeg_image_classifies_as_image_corrupt(self):
         err = _FakeApiError(status_code=400, message="Invalid JPEG image.")
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
 
-    def test_xai_unaligned_truncation_wording_classifies_as_image_corrupt(self):
-        """xAI's second wire wording for the same corruption class — fires
+    def test_vendorf_unaligned_truncation_wording_classifies_as_image_corrupt(self):
+        """vendorf's second wire wording for the same corruption class — fires
         on unaligned base64 truncation instead of aligned (which returns
         "Invalid PNG image." instead). Same root cause, same recovery."""
         err = _FakeApiError(
@@ -82,12 +82,12 @@ class TestImageCorruptClassification:
             message='{"code":"invalid-argument","error":"The base64 string '
                      'of provided image cannot be decoded."}',
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
         assert result.retryable is True
 
-    def test_xai_downloaded_response_wording_classifies_as_image_corrupt(self):
-        """xAI's third wire wording for the same corruption class — fires on
+    def test_vendorf_downloaded_response_wording_classifies_as_image_corrupt(self):
+        """vendorf's third wire wording for the same corruption class — fires on
         the URL-image path, where the provider downloads the image itself
         and rejects the fetched bytes. Exercises the 400-status route
         (_classify_400)."""
@@ -98,7 +98,7 @@ class TestImageCorruptClassification:
                     'response does not contain a valid JPG, PNG, WebP, or '
                     'ICO image.\\""}',
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
         assert result.retryable is True
 
@@ -109,7 +109,7 @@ class TestImageCorruptClassification:
             "Downloaded response does not contain a valid JPG, PNG, WebP, "
             "or ICO image."
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
         assert result.retryable is True
 
@@ -125,7 +125,7 @@ class TestImageCorruptClassification:
             message="Downloaded response does not contain a valid "
                     "certificate chain.",
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason != FailoverReason.image_corrupt
         assert result.reason == FailoverReason.format_error
         assert result.retryable is False
@@ -135,12 +135,12 @@ class TestImageCorruptClassification:
         the retry loop only enters the shrink branch on an exact match, so
         this alone proves corrupt images skip the (useless) shrink attempt."""
         err = _FakeApiError(status_code=400, message="Invalid PNG image.")
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason != FailoverReason.image_too_large
 
     def test_no_status_code_message_only_path(self):
         err = Exception("Invalid PNG image.")
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
 
     def test_unrelated_400_still_falls_through_to_format_error(self):
@@ -149,7 +149,7 @@ class TestImageCorruptClassification:
         (reverted) generic fallback would have wrongly treated as
         image-related as long as the request happened to carry an image."""
         err = _FakeApiError(status_code=400, message="unsupported parameter: foo")
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.format_error
         assert result.retryable is False
 
@@ -163,7 +163,7 @@ class TestImageCorruptClassification:
             status_code=400,
             message="Invalid PNG image. Note: image exceeds 8000 pixels.",
         )
-        result = classify_api_error(err, provider="xai", model="grok-5")
+        result = classify_api_error(err, provider="vendorf", model="vendore-5")
         assert result.reason == FailoverReason.image_corrupt
         assert result.reason != FailoverReason.image_too_large
 
@@ -202,7 +202,7 @@ class TestStripHelperBehaviorBackingTheBranch:
 def _mock_response(content: str):
     msg = SimpleNamespace(content=content, tool_calls=None)
     choice = SimpleNamespace(message=msg, finish_reason="stop")
-    return SimpleNamespace(choices=[choice], model="grok-5", usage=None)
+    return SimpleNamespace(choices=[choice], model="vendore-5", usage=None)
 
 def _make_agent():
     """Build a minimal AIAgent, mirroring the idiom in
@@ -216,9 +216,9 @@ def _make_agent():
     ):
         agent = AIAgent(
             api_key="fx",  # unused — the OpenAI client is mocked below
-            base_url="https://openrouter.ai/api/v1",
-            provider="openrouter",
-            model="x-ai/grok-5",
+            base_url="https://vendorc.ai/api/v1",
+            provider="vendorc",
+            model="x-ai/vendore-5",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -229,7 +229,7 @@ def _make_agent():
 class TestRunConversationRecoversFromCorruptImage400:
     def test_strip_and_retry_succeeds_at_the_sequenced_provider_layer(self):
         """A prior turn's image part has gone corrupt on replay. The first
-        attempt gets xAI's "Invalid PNG image." 400; the loop must strip
+        attempt gets vendorf's "Invalid PNG image." 400; the loop must strip
         the image and retry once, succeeding on the second attempt with the
         image no longer in the outgoing request.
         """

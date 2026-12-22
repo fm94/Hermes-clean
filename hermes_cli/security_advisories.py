@@ -46,25 +46,25 @@ class Advisory:
 ADVISORIES: tuple[Advisory, ...] = (
     Advisory(
         id="shai-hulud-2026-05",
-        title="Mini Shai-Hulud worm — mistralai 2.4.6 compromised on PyPI",
+        title="Mini Shai-Hulud worm — vendorg 2.4.6 compromised on PyPI",
         summary=(
-            "PyPI quarantined the mistralai package on 2026-05-12 after a "
+            "PyPI quarantined the vendorg package on 2026-05-12 after a "
             "malicious 2.4.6 release. The worm steals credentials from "
             "environment variables and credential files (~/.npmrc, ~/.pypirc, "
             "~/.aws/credentials, GitHub PATs, cloud SDK tokens) and exfils "
             "them to a hardcoded webhook. If you ran any Python process that "
-            "imported mistralai 2.4.6 — including hermes when configured "
-            "with provider=mistral for TTS or STT — assume those credentials "
+            "imported vendorg 2.4.6 — including hermes when configured "
+            "with provider=vendorg for TTS or STT — assume those credentials "
             "are exposed. PyPI has since removed 2.4.6 and the project ships "
             "clean releases again (2.4.7, 2.4.8); this advisory only fires if "
             "the compromised 2.4.6 is still installed."
         ),
         url="https://socket.dev/blog/mini-shai-hulud-worm-pypi",
-        compromised=(("mistralai", frozenset({"2.4.6"})),),
+        compromised=(("vendorg", frozenset({"2.4.6"})),),
         remediation=(
-            "Run: pip uninstall -y mistralai  (or: uv pip uninstall mistralai)",
-            "Rotate API keys in {hermes_home}/.env (OpenRouter, Anthropic, OpenAI, "
-            "Nous, GitHub, AWS, Google, Mistral, etc.).",
+            "Run: pip uninstall -y vendorg  (or: uv pip uninstall vendorg)",
+            "Rotate API keys in {hermes_home}/.env (Vendorc, Vendora, OpenAI, "
+            "Nous, GitHub, AWS, Google, Vendorg, etc.).",
             "Audit ~/.npmrc, ~/.pypirc, ~/.aws/credentials, ~/.config/gh/hosts.yml, "
             "and any other credential files for tokens that may have been read.",
             "Check GitHub for unexpected new SSH keys, deploy keys, or webhook "

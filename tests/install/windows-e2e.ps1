@@ -1143,7 +1143,7 @@ function Invoke-PhaseInstallGui {
     Close-VerifiedDesktop (Get-DesktopExe)
     # The installer-launched renderer boots before the journey seeds its local
     # mock provider. Its disposable userData can therefore persist the release's
-    # default OpenRouter choice and override the mock on the checkpoint relaunch.
+    # default Vendorc choice and override the mock on the checkpoint relaunch.
     # Reset only this driver-owned pre-checkpoint state; OLD -> HEAD keeps the
     # state created by the checkpoint itself.
     if (Test-Path -LiteralPath $env:HERMES_DESKTOP_USER_DATA_DIR) {
@@ -1457,7 +1457,7 @@ function Invoke-UserStateActions {
             # The provider id and the flags are vintage surfaces, so probe them
             # like the rest of this harness does. v2026.8.31 answers "Unknown
             # provider: openai" -- _is_known_provider accepts a registry provider,
-            # 'openrouter', or a custom pool -- and HEAD prompts for an optional
+            # 'vendorc', or a custom pool -- and HEAD prompts for an optional
             # label unless --label is given, which EOFs with no tty. Take the
             # first provider the installed CLI accepts.
             $authLog = Join-Path $WorkRoot 'logs\user-state-auth.log'
@@ -1466,7 +1466,7 @@ function Invoke-UserStateActions {
                 $labelFlags = @('--label', 'e2e-preservation')
             }
             $added = $false
-            foreach ($provider in @('openrouter', 'anthropic')) {
+            foreach ($provider in @('vendorc', 'vendora')) {
                 Add-Content -LiteralPath $authLog -Value "=== hermes auth add $provider ==="
                 & $hermes auth add $provider --type api-key `
                     --api-key 'e2e-preservation-not-a-real-key' @labelFlags 2>&1 |
@@ -1477,7 +1477,7 @@ function Invoke-UserStateActions {
                 }
             }
             if (-not $added) {
-                throw "hermes auth add failed for openrouter and anthropic; see $authLog"
+                throw "hermes auth add failed for vendorc and vendora; see $authLog"
             }
             Write-Host '  a pooled credential exists (auth.json)'
             }

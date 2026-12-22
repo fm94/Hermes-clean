@@ -12,7 +12,7 @@
 
 **Basic Dockerfile**:
 ```dockerfile
-FROM nvidia/cuda:12.1.0-devel-ubuntu22.04
+FROM vendorq/cuda:12.1.0-devel-ubuntu22.04
 
 RUN apt-get update && apt-get install -y python3-pip
 RUN pip install vllm
@@ -48,7 +48,7 @@ services:
       resources:
         reservations:
           devices:
-            - driver: nvidia
+            - driver: vendorq
               count: all
               capabilities: [gpu]
 ```
@@ -80,7 +80,7 @@ spec:
           - "--enable-prefix-caching"
         resources:
           limits:
-            nvidia.com/gpu: 1
+            vendorq.com/gpu: 1
         ports:
         - containerPort: 8000
           name: http

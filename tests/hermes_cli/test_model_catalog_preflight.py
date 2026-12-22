@@ -1,4 +1,4 @@
-"""Exercise /model against a loopback catalog and OpenRouter endpoint."""
+"""Exercise /model against a loopback catalog and Vendorc endpoint."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def catalog(tmp_path, monkeypatch):
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path == "/openrouter/models":
+            if self.path == "/vendorc/models":
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(json.dumps({"data": [
@@ -38,7 +38,7 @@ def catalog(tmp_path, monkeypatch):
             self.end_headers()
             if status == 200:
                 rows = {"models": [{"id": mid} for mid in state["models"]]}
-                body = {"version": 1, "providers": {"nous": rows, "openrouter": rows}}
+                body = {"version": 1, "providers": {"nous": rows, "vendorc": rows}}
                 self.wfile.write(json.dumps(body).encode())
 
         def log_message(self, *_args):
@@ -49,7 +49,7 @@ def catalog(tmp_path, monkeypatch):
     url = f"http://127.0.0.1:{httpd.server_port}"
     (tmp_path / "config.yaml").write_text(f"model_catalog:\n  url: {url}/model-catalog.json\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setattr(models, "_OPENROUTER_CATALOG_URL", f"{url}/openrouter/models")
+    monkeypatch.setattr(models, "_VENDORC_CATALOG_URL", f"{url}/vendorc/models")
     model_catalog.reset_cache()
     yield state
     httpd.shutdown()
@@ -69,7 +69,7 @@ def clock(monkeypatch):
 
 def _join_background_refreshes() -> None:
     for thread in threading.enumerate():
-        if thread.name in ("model-catalog-swr", "model-cache-swr-openrouter"):
+        if thread.name in ("model-catalog-swr", "model-cache-swr-vendorc"):
             thread.join(10)
 
 
@@ -100,29 +100,29 @@ def test_stale_opens_keep_the_list_on_304_and_use_the_new_list_and_etag_after_20
     assert catalog["requests"][2:] == [('"v1"', 200), ('"v2"', 304)]
 
 
-def test_an_open_picker_rereading_after_a_manifest_change_gets_the_new_openrouter_models(catalog, clock, monkeypatch):
+def test_an_open_picker_rereading_after_a_manifest_change_gets_the_new_vendorc_models(catalog, clock, monkeypatch):
     from hermes_cli import model_catalog
     from hermes_cli.inventory import build_model_options_payload, build_models_payload, load_picker_context
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.setenv("VENDORC_API_KEY", "test")
     monkeypatch.setattr("agent.account_usage_cache.refresh_account_usage_async", lambda *a, **kw: None)
-    monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda *a, **kw: {"openrouter": {"env": ["OPENROUTER_API_KEY"]}})
-    ctx = load_picker_context().with_overrides(current_provider="openrouter")
+    monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda *a, **kw: {"vendorc": {"env": ["VENDORC_API_KEY"]}})
+    ctx = load_picker_context().with_overrides(current_provider="vendorc")
 
-    def openrouter_row() -> list[str]:
+    def vendorc_row() -> list[str]:
         rows = build_model_options_payload(ctx)["providers"]
         _join_background_refreshes()
-        return next(row["models"] for row in rows if row["slug"] == "openrouter")
+        return next(row["models"] for row in rows if row["slug"] == "vendorc")
 
-    openrouter_row()
-    assert openrouter_row() == ["vendor/a"]
+    vendorc_row()
+    assert vendorc_row() == ["vendor/a"]
     catalog.update(models=["vendor/a", "vendor/b"], etag='"v2"')
 
     clock(PAST_TTL)
     _open_picker()
-    openrouter_row()
+    vendorc_row()
 
-    assert openrouter_row() == ["vendor/a", "vendor/b"]
+    assert vendorc_row() == ["vendor/a", "vendor/b"]
 
     written = model_catalog.manifest_written_at()
     catalog["etag"] = '"redeployed"'
@@ -136,9 +136,9 @@ def test_an_open_picker_rereading_after_a_manifest_change_gets_the_new_openroute
     monkeypatch.setattr("hermes_cli.models.time", model_catalog.time)
     catalog["available"] = "b"
     rows = build_models_payload(ctx, for_picker=True)["providers"]
-    shown = next(row["models"] for row in rows if row["slug"] == "openrouter")
+    shown = next(row["models"] for row in rows if row["slug"] == "vendorc")
     _join_background_refreshes()
-    assert (shown, openrouter_row()) == (["vendor/a", "vendor/b"], ["vendor/b"])
+    assert (shown, vendorc_row()) == (["vendor/a", "vendor/b"], ["vendor/b"])
 
 
 def test_the_cli_preflight_shows_a_quick_answer_and_draws_within_its_wait_when_the_host_is_slow(catalog, clock):

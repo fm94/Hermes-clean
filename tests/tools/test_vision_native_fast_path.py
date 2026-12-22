@@ -79,11 +79,11 @@ def _track_validated_frame_loads(monkeypatch):
 
 
 class TestSupportsMediaInToolResults:
-    def test_anthropic_native_yes(self):
-        assert _supports_media_in_tool_results("anthropic", "claude-opus-4-6") is True
+    def test_vendora_native_yes(self):
+        assert _supports_media_in_tool_results("vendora", "vendorb-opus-4-6") is True
 
-    def test_openrouter_yes(self):
-        assert _supports_media_in_tool_results("openrouter", "anthropic/claude-opus-4.6") is True
+    def test_vendorc_yes(self):
+        assert _supports_media_in_tool_results("vendorc", "vendora/vendorb-opus-4.6") is True
 
 
     def test_empty_provider_no(self):
@@ -92,9 +92,9 @@ class TestSupportsMediaInToolResults:
 
     def test_profile_tool_message_veto_overrides_supports_vision(self):
         """supports_vision_tool_messages=False is a hard veto even when the
-        profile declares supports_vision=True (xiaomi/MiMo 400s on list-type
+        profile declares supports_vision=True (vendorax/Vendoram 400s on list-type
         tool-result content, #89981)."""
-        assert _supports_media_in_tool_results("xiaomi", "mimo-v2.5") is False
+        assert _supports_media_in_tool_results("vendorax", "vendoram-v2.5") is False
 
     def test_profile_veto_applies_even_when_vision_capable_lookup_agrees(self):
         """A capability source marking the model vision-capable must not
@@ -103,7 +103,7 @@ class TestSupportsMediaInToolResults:
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
         from agent import image_routing
 
-        set_runtime_main("xiaomi", "mimo-v2.5")
+        set_runtime_main("vendorax", "vendoram-v2.5")
         try:
             with patch.object(
                 image_routing, "decide_image_input_mode", return_value="native"
@@ -114,13 +114,13 @@ class TestSupportsMediaInToolResults:
         finally:
             clear_runtime_main()
 
-    def test_openrouter_xiaomi_route_vetoes_native_fast_path(self):
-        """A vision-capable catalog entry cannot override a routed Xiaomi veto."""
+    def test_vendorc_vendorax_route_vetoes_native_fast_path(self):
+        """A vision-capable catalog entry cannot override a routed Vendorax veto."""
         from tools.vision_tools import _should_use_native_vision_fast_path
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
         from agent import image_routing
 
-        set_runtime_main("openrouter", "xiaomi/mimo-v2.5")
+        set_runtime_main("vendorc", "vendorax/vendoram-v2.5")
         try:
             with patch.object(
                 image_routing, "decide_image_input_mode", return_value="native"
@@ -352,7 +352,7 @@ class TestVisionAnalyzeNative:
 
     def test_embed_caps_are_sized_for_history_reuse(self):
         """Native embeds ride every later turn, so caps must stay well below
-        the Anthropic 5 MB / 8000px reject limits (#92699)."""
+        the Vendora 5 MB / 8000px reject limits (#92699)."""
         from tools.vision_tools import _EMBED_MAX_DIMENSION
         from tools.vision_tools_history_budget import _DEFAULT_EMBED_TARGET_BYTES as _EMBED_TARGET_BYTES
 
@@ -371,9 +371,9 @@ class TestHandleVisionAnalyzeFastPath:
         img = tmp_path / "x.png"
         img.write_bytes(_TINY_PNG)
 
-        # Set runtime override so the handler thinks we're on opus@openrouter
+        # Set runtime override so the handler thinks we're on opus@vendorc
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
-        set_runtime_main("openrouter", "anthropic/claude-opus-4.6")
+        set_runtime_main("vendorc", "vendora/vendorb-opus-4.6")
         try:
             # Mock decide_image_input_mode to always return "native" so the
             # fast path fires regardless of model-catalog state in CI.
@@ -400,7 +400,7 @@ class TestHandleVisionAnalyzeFastPath:
             return '{"sentinel": "aux-path"}'
 
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
-        set_runtime_main("brand-new-provider", "anthropic/claude-opus-4.6")
+        set_runtime_main("brand-new-provider", "vendora/vendorb-opus-4.6")
         try:
             with patch("tools.vision_tools.vision_analyze_tool", side_effect=_aux_sentinel):
                 coro = _handle_vision_analyze({"image_url": str(img), "question": "?"})

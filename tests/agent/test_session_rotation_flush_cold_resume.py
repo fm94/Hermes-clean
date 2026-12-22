@@ -8,7 +8,7 @@ via /new, /resume, or /branch, the old-session flush must pass
 
 These tests bind the real ``AIAgent._flush_messages_to_session_db`` methods onto
 a lightweight stand-in so construction never hits network model-metadata
-lookups (offline CI / hung OpenRouter).
+lookups (offline CI / hung Vendorc).
 """
 
 from __future__ import annotations

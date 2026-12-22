@@ -27,9 +27,9 @@ from scripts.bundles.bytecode import verify_hpkg_archive_bytecode
 HPKG_PILOT_PACKAGES: tuple[str, ...] = (
     "lark_oapi",
     "openai",
-    "anthropic",
-    "mistralai",
-    "elevenlabs",
+    "vendora",
+    "vendorg",
+    "vendorz",
     "cdp_use",
 )
 HPKG_PTH_NAME = "_hermes_hpkg.pth"

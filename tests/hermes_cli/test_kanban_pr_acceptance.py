@@ -232,14 +232,14 @@ def test_gh_env_carries_only_gh_credentials_not_the_whole_profile_scope(tmp_path
     assignee_home = launch_home / "profiles" / "b"
     assignee_home.mkdir(parents=True)
     (assignee_home / ".env").write_text(
-        "GH_TOKEN=b-token\nWEIXIN_ADAPTER_SECRET=wx-secret-xyz\nPROVIDER_API_KEY=sk-zzz-999\n",
+        "GH_TOKEN=b-token\nVENDORAY_ADAPTER_SECRET=wx-secret-xyz\nPROVIDER_API_KEY=sk-zzz-999\n",
         encoding="utf-8")
     # Ambient residue that must not decide the login.
     monkeypatch.setenv("GH_TOKEN", "launch-token")
 
     env = _gh_env(str(assignee_home)) or {}
     assert env["GH_TOKEN"] == "b-token"  # assignee identity preserved over ambient
-    assert "WEIXIN_ADAPTER_SECRET" not in env  # non-gh profile secret stays out
+    assert "VENDORAY_ADAPTER_SECRET" not in env  # non-gh profile secret stays out
     assert "PROVIDER_API_KEY" not in env  # the assignee's provider key stays out too
     # Ambient GH_CONFIG_DIR is dropped and no fail-closed pin fires (a GH_TOKEN exists),
     # so gh's config dir is simply absent from the child env.

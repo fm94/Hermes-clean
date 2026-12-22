@@ -16,7 +16,7 @@ def _home(tmp_path, monkeypatch, config):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "OPENROUTER_BASE_URL"):
+    for var in ("OPENAI_API_KEY", "VENDORC_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "VENDORC_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
 
@@ -76,7 +76,7 @@ def test_bare_route_sends_only_its_own_entrys_extra_headers(tmp_path, monkeypatc
                     skip_memory=True)
     assert agent.api_key == MAIN_KEY
     assert (agent._client_kwargs.get("default_headers") or {}).get("X-Account") == header
-    from agent.anthropic_adapter import _custom_provider_extra_headers
+    from agent.vendora_adapter import _custom_provider_extra_headers
     from agent.auxiliary_client import resolve_provider_client
 
     assert _custom_provider_extra_headers(URL, rt["provider"], "custom").get("X-Account") == header
@@ -98,7 +98,7 @@ def test_bare_route_carrying_a_siblings_key_sends_that_siblings_headers(tmp_path
         "model": {"provider": "custom", "base_url": URL, "default": "m", "api_key": MAIN_KEY},
         "custom_providers": [{"name": "Second", "base_url": URL, "api_key": SECOND_KEY, "extra_headers": {"X-Account": "second"}},
                              {"name": "Own", "base_url": URL, "api_key": MAIN_KEY, "extra_headers": {"X-Account": "own"}}]})
-    from agent.anthropic_adapter import _custom_provider_extra_headers
+    from agent.vendora_adapter import _custom_provider_extra_headers
     from run_agent import AIAgent
 
     for key, header in ((SECOND_KEY, "second"), (MAIN_KEY, "own")):
@@ -123,22 +123,22 @@ def test_explicit_key_aux_client_on_a_shared_url_sends_that_keys_entrys_headers(
         assert client is not None and client.api_key == key
         assert dict(client.default_headers).get("X-Account") == header, key
 
-def test_bare_anthropic_wire_aux_client_sends_the_bare_owners_headers(tmp_path, monkeypatch):
-    """The aux Anthropic-wire wrap of a bare route sends the headers its OpenAI-wire client gets."""
+def test_bare_vendora_wire_aux_client_sends_the_bare_owners_headers(tmp_path, monkeypatch):
+    """The aux Vendora-wire wrap of a bare route sends the headers its OpenAI-wire client gets."""
     _home(tmp_path, monkeypatch, {
-        "model": {"provider": "custom", "base_url": URL, "default": "m", "api_key": MAIN_KEY, "api_mode": "anthropic_messages"},
+        "model": {"provider": "custom", "base_url": URL, "default": "m", "api_key": MAIN_KEY, "api_mode": "vendora_messages"},
         "custom_providers": [{"name": "Second", "base_url": URL, "api_key": SECOND_KEY, "extra_headers": {"X-Account": "second"}},
                              {"name": "Own", "base_url": URL, "api_key": MAIN_KEY, "extra_headers": {"X-Account": "own"}}]})
-    import agent.anthropic_adapter as adapter
+    import agent.vendora_adapter as adapter
     from agent.auxiliary_client import resolve_provider_client
 
     seen = []
-    real = adapter.build_anthropic_client
-    monkeypatch.setattr(adapter, "build_anthropic_client", lambda *a, **k: seen.append(real(*a, **k)) or seen[-1])
+    real = adapter.build_vendora_client
+    monkeypatch.setattr(adapter, "build_vendora_client", lambda *a, **k: seen.append(real(*a, **k)) or seen[-1])
     rt = {"provider": "custom", "requested_provider": "custom", "base_url": URL, "api_key": MAIN_KEY,
-          "api_mode": "anthropic_messages"}
+          "api_mode": "vendora_messages"}
     client, _ = resolve_provider_client("custom", "m", explicit_base_url=URL, explicit_api_key=MAIN_KEY,
-                                        main_runtime=rt, is_vision=True, api_mode="anthropic_messages")
+                                        main_runtime=rt, is_vision=True, api_mode="vendora_messages")
     assert client is not None and seen
     assert dict(seen[-1]._custom_headers).get("X-Account") == "own"
 

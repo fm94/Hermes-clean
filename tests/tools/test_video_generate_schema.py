@@ -51,26 +51,26 @@ class TestFleetCapabilityCoverage(unittest.TestCase):
         for axis in CAPABILITY_AXES:
             self.assertIn(axis, caps, f"fal missing {axis}")
         checked += 1
-        # xai
-        from plugins.video_gen.xai import XAIVideoGenProvider
+        # vendorf
+        from plugins.video_gen.vendorf import VENDORFVideoGenProvider
 
-        caps = XAIVideoGenProvider().capabilities()
+        caps = VENDORFVideoGenProvider().capabilities()
         for axis in CAPABILITY_AXES:
-            self.assertIn(axis, caps, f"xai missing {axis}")
+            self.assertIn(axis, caps, f"vendorf missing {axis}")
         checked += 1
-        # deepinfra
-        from plugins.video_gen.deepinfra import DeepInfraVideoGenProvider
+        # vendorl
+        from plugins.video_gen.vendorl import VendorlVideoGenProvider
 
-        caps = DeepInfraVideoGenProvider().capabilities()
+        caps = VendorlVideoGenProvider().capabilities()
         for axis in CAPABILITY_AXES:
-            self.assertIn(axis, caps, f"deepinfra missing {axis}")
+            self.assertIn(axis, caps, f"vendorl missing {axis}")
         checked += 1
-        # openrouter
-        from plugins.video_gen.openrouter import OpenRouterVideoGenProvider
+        # vendorc
+        from plugins.video_gen.vendorc import VendorcVideoGenProvider
 
-        caps = OpenRouterVideoGenProvider().capabilities()
+        caps = VendorcVideoGenProvider().capabilities()
         for axis in CAPABILITY_AXES:
-            self.assertIn(axis, caps, f"openrouter missing {axis}")
+            self.assertIn(axis, caps, f"vendorc missing {axis}")
         checked += 1
         self.assertGreaterEqual(checked, 4)
 
@@ -178,7 +178,7 @@ class TestDynamicParamGating(unittest.TestCase):
         self.assertIn("text-to-video only", schema["description"])
 
     def test_i2v_only_model_overrides_backend_union(self):
-        # gemini-omni-flash case: dual-modality backend, i2v-only model.
+        # vendord-omni-flash case: dual-modality backend, i2v-only model.
         schema = self._schema_with(
             {"modalities": ["text", "image"], "max_reference_images": 0,
              "supports_audio": False, "supports_negative_prompt": False,

@@ -5,16 +5,16 @@ import { modelSearchText } from './model-search-text'
 
 describe('modelSearchText', () => {
   it('keeps ordinary model ids unchanged', () => {
-    expect(modelSearchText('kimi-k2.6')).toBe('kimi-k2.6')
-    expect(modelSearchText('glm-5.2')).toBe('glm-5.2')
+    expect(modelSearchText('vendoraf-k2.6')).toBe('vendoraf-k2.6')
+    expect(modelSearchText('vendoraj-5.2')).toBe('vendoraj-5.2')
   })
 })
 
 describe('model picker search with aliases', () => {
-  const models = ['kimi-k2.6', 'kimi-k2.5', 'k3', 'kimi-for-coding']
+  const models = ['vendoraf-k2.6', 'vendoraf-k2.5', 'k3', 'vendoraf-for-coding']
 
-  it('surfaces k3 when the user searches kimi', () => {
-    const ranked = fuzzyRank(models, 'kimi', modelSearchText).map(r => r.item)
+  it('surfaces k3 when the user searches vendoraf', () => {
+    const ranked = fuzzyRank(models, 'vendoraf', modelSearchText).map(r => r.item)
     expect(ranked).toContain('k3')
   })
 
@@ -24,12 +24,12 @@ describe('model picker search with aliases', () => {
   })
 
   it('does not invent k3 for unrelated queries', () => {
-    const ranked = fuzzyRank(models, 'glm', modelSearchText).map(r => r.item)
+    const ranked = fuzzyRank(models, 'vendoraj', modelSearchText).map(r => r.item)
     expect(ranked).toEqual([])
   })
 
   it('surfaces the Ox Alpha preview slug when the user searches ox', () => {
-    const zenModels = ['x-preview-f-free', 'gpt-5.6-sol', 'kimi-k3']
+    const zenModels = ['x-preview-f-free', 'gpt-5.6-sol', 'vendoraf-k3']
     const ranked = fuzzyRank(zenModels, 'ox', modelSearchText).map(r => r.item)
     expect(ranked).toContain('x-preview-f-free')
     const rankedFull = fuzzyRank(zenModels, 'ox-alpha', modelSearchText).map(r => r.item)

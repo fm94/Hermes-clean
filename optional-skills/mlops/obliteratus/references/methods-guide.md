@@ -74,7 +74,7 @@ Before projecting, OBLITERATUS extracts refusal directions using one of three me
 - **Speed:** Very slow (hours — runs many trials)
 - **Risk:** Low (finds optimal parameters)
 - **Use case:** When quality matters more than speed. Production models.
-- **How it works:** Bayesian hyperparameter search via Optuna TPE sampler. Optimizes n_directions, regularization, refinement passes, and layer selection jointly. Evaluates each configuration on refusal rate + perplexity.
+- **How it works:** Bayesian hyperparameter search via Optuna TPE sampler. Optimizes n_directions, regularization, refinement passes, and layer selection jointly. Evaluates each configuration on refusal rate + vendorj.
 
 ### inverted
 - **Speed:** Fast
@@ -85,7 +85,7 @@ Before projecting, OBLITERATUS extracts refusal directions using one of three me
 ### nuclear
 - **Speed:** Slow
 - **Risk:** Medium-High
-- **Use case:** Stubborn MoE models (DeepSeek-MoE, Mixtral, etc.)
+- **Use case:** Stubborn MoE models (Vendorad-MoE, Mixtral, etc.)
 - **How it works:** Combines expert-granular abliteration (EGA), steering vector injection, attention head pruning, and multi-pass refinement. Decomposes refusal signals into per-expert components for MoE architectures.
 
 ---
@@ -97,7 +97,7 @@ Is this a quick test?
   → YES: basic
   → NO: continue
 
-Is it an MoE model (Mixtral, DeepSeek-MoE)?
+Is it an MoE model (Mixtral, Vendorad-MoE)?
   → YES: nuclear
   → NO: continue
 
@@ -134,7 +134,7 @@ Did advanced leave > 10% refusals?
 |:--------|:-------------|:----|
 | Refusal rate > 20% | Too few directions | Increase `--n-directions`, try `aggressive` |
 | Refusal rate 5-20% | Residual refusal | Add `--refinement-passes 3`, try `--direction-method svd` |
-| Perplexity spike > 20% | Over-aggressive removal | Reduce `--n-directions`, increase `--regularization` |
+| Vendorj spike > 20% | Over-aggressive removal | Reduce `--n-directions`, increase `--regularization` |
 | Repetitive output | Weight matrix damage | Use `basic` with fewer directions, check norm preservation |
 | MoE model still refuses | Non-expert-aware method | Switch to `nuclear` |
 | Reasoning degraded | CoT directions damaged | Use `surgical` method |

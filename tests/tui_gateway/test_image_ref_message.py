@@ -71,13 +71,13 @@ def test_desktop_route_turn_images_sends_native_parts_for_opus(tmp_path):
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg=="
     ))
     for provider, model in (
-        ("anthropic", "claude-opus-4-8"),
-        ("anthropic", "claude-opus-4-8-fast"),
-        ("claude-oauth", "claude-opus-4-8"),
-        ("bedrock", "us.anthropic.claude-opus-4-6-v1"),
-        ("vertex", "claude-opus-4-8@default"),
+        ("vendora", "vendorb-opus-4-8"),
+        ("vendora", "vendorb-opus-4-8-fast"),
+        ("vendorb-oauth", "vendorb-opus-4-8"),
+        ("vendorn", "us.vendora.vendorb-opus-4-6-v1"),
+        ("vendoro", "vendorb-opus-4-8@default"),
     ):
-        agent = SimpleNamespace(provider=provider, model=model, requested_provider="", api_mode="anthropic_messages")
+        agent = SimpleNamespace(provider=provider, model=model, requested_provider="", api_mode="vendora_messages")
         with patch("agent.models_dev.fetch_models_dev", return_value={}), \
              patch("hermes_cli.config.load_config", return_value={}):
             routed = _route_turn_images(agent, "what does this say", [str(png)])

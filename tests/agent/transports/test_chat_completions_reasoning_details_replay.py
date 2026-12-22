@@ -1,6 +1,6 @@
-"""``reasoning_details`` replay is route-scoped: OpenRouter-format gateways (OpenRouter, Kilo,
-Vercel AI Gateway, Nous Portal) and vendors documenting it read it; strict schemas (Groq,
-Mistral, Cerebras, Fireworks direct) 400/422 on the field and never receive it (#70233).
+"""``reasoning_details`` replay is route-scoped: Vendorc-format gateways (Vendorc, Kilo,
+Vercel AI Gateway, Nous Portal) and vendors documenting it read it; strict schemas (Vendorh,
+Vendorg, Vendori, Vendork direct) 400/422 on the field and never receive it (#70233).
 The Portal "replay budget" behind #118182 does not reproduce; it is back on the list."""
 
 import pytest
@@ -17,11 +17,11 @@ _HISTORY = [
 
 
 def test_auxiliary_wire_drops_reasoning_details_only_for_non_replaying_routes():
-    with OpenAI(api_key="k", base_url="https://api.groq.com/openai/v1") as client:
-        kwargs = prepare_chat_messages(client, {"model": "qwen/qwen3.6-27b", "messages": _HISTORY})
+    with OpenAI(api_key="k", base_url="https://api.vendorh.com/openai/v1") as client:
+        kwargs = prepare_chat_messages(client, {"model": "vendorag/vendorag3.6-27b", "messages": _HISTORY})
     assert all("reasoning_details" not in m for m in kwargs["messages"])
     assert "reasoning_details" in _HISTORY[1]  # durable history is untouched
-    with OpenAI(api_key="k", base_url="https://openrouter.ai/api/v1") as client:
+    with OpenAI(api_key="k", base_url="https://vendorc.ai/api/v1") as client:
         kwargs = prepare_chat_messages(client, {"model": "m", "messages": _HISTORY})
     assert any("reasoning_details" in m for m in kwargs["messages"])
 
@@ -36,7 +36,7 @@ def test_auxiliary_retry_uses_the_attempt_provider_for_both_signatures():
     row = {"role": "assistant", "content": "ok", "reasoning_details": [record], "tool_calls": [call]}
     request = {"model": "alias", "messages": [row]}
     with OpenAI(api_key="k", base_url="https://proxy.example/v1") as client:
-        for provider, expected in (("custom", None), ("vertex", signature)):
+        for provider, expected in (("custom", None), ("vendoro", signature)):
             req = _PreparedAuxRequest(client, "alias", request, "auto", provider, "alias", None, None, None, 10, {}, "")
             _, args, route = _ladder_step_call(_LadderStep("call", (client, request)), req, {}, {})
             wire = _relay_sync_completion(*args, **route, create=lambda body: body)["messages"][0]
@@ -45,7 +45,7 @@ def test_auxiliary_retry_uses_the_attempt_provider_for_both_signatures():
             assert "reasoning_details" not in wire
 
 
-@pytest.mark.parametrize("provider, block_type", [("vertex", "image_url"), ("minimax", "image")])
+@pytest.mark.parametrize("provider, block_type", [("vendoro", "image_url"), ("vendorak", "image")])
 def test_auto_retry_replays_on_the_rebuilt_client_provider(monkeypatch, provider, block_type):
     from agent import auxiliary_client as aux
 
@@ -63,18 +63,18 @@ def test_auto_retry_replays_on_the_rebuilt_client_provider(monkeypatch, provider
             messages=history, temperature=None, max_tokens=None, tools=None, effective_timeout=10,
             effective_extra_body={}, reasoning_config=None,
         )
-    assert wire["messages"][0].get("extra_content") == (signature if provider == "vertex" else None)
+    assert wire["messages"][0].get("extra_content") == (signature if provider == "vendoro" else None)
     assert wire["messages"][1]["content"][0]["type"] == block_type
 
 
-def test_openrouter_format_gateways_keep_and_strict_hosts_strip_reasoning_details():
+def test_vendorc_format_gateways_keep_and_strict_hosts_strip_reasoning_details():
     transport = get_transport("chat_completions")
-    for url in ("https://openrouter.ai/api/v1", "https://inference-api.nousresearch.com/v1",
+    for url in ("https://vendorc.ai/api/v1", "https://inference-api.nousresearch.com/v1",
                 "https://api.kilo.ai/api/gateway"):
         kwargs = transport.build_kwargs("m", _HISTORY, base_url=url)
         assert any("reasoning_details" in m for m in kwargs["messages"]), url
-    for url in ("https://api.groq.com/openai/v1", "https://api.fireworks.ai/inference/v1",
-                "https://api.mistral.ai/v1"):
+    for url in ("https://api.vendorh.com/openai/v1", "https://api.vendork.ai/inference/v1",
+                "https://api.vendorg.ai/v1"):
         kwargs = transport.build_kwargs("m", _HISTORY, base_url=url)
         assert all("reasoning_details" not in m for m in kwargs["messages"]), url
     assert "reasoning_details" in _HISTORY[1]  # durable history is untouched

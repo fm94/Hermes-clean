@@ -311,7 +311,7 @@ srun torchrun \
 srun --nodes=1 --ntasks=1 --gpus=8 --time=4:00:00 --pty bash
 
 # Now on compute node with 8 GPUs
-nvidia-smi
+vendorq-smi
 python train.py
 ```
 
@@ -331,7 +331,7 @@ scancel <JOB_ID>
 sinfo
 
 # View GPU usage across cluster
-srun --nodes=4 nvidia-smi --query-gpu=name,utilization.gpu --format=csv
+srun --nodes=4 vendorq-smi --query-gpu=name,utilization.gpu --format=csv
 ```
 
 ## Advanced Filesystem Usage
@@ -400,7 +400,7 @@ wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
 bash Miniconda3-latest-Linux-x86_64.sh -b -p ~/miniconda3
 
 # Create environment
-~/miniconda3/bin/conda create -n ml python=3.10 pytorch pytorch-cuda=12.1 -c pytorch -c nvidia -y
+~/miniconda3/bin/conda create -n ml python=3.10 pytorch pytorch-cuda=12.1 -c pytorch -c vendorq -y
 
 # Activate
 source ~/miniconda3/bin/activate ml
@@ -409,16 +409,16 @@ source ~/miniconda3/bin/activate ml
 ### Docker containers
 
 ```bash
-# Pull and run NVIDIA container
+# Pull and run VENDORQ container
 docker run --gpus all -it --rm \
     -v /lambda/nfs/storage:/data \
-    nvcr.io/nvidia/pytorch:24.01-py3
+    nvcr.io/vendorq/pytorch:24.01-py3
 
 # Run training in container
 docker run --gpus all -d \
     -v /lambda/nfs/storage:/data \
     -v $(pwd):/workspace \
-    nvcr.io/nvidia/pytorch:24.01-py3 \
+    nvcr.io/vendorq/pytorch:24.01-py3 \
     python /workspace/train.py
 ```
 
@@ -428,13 +428,13 @@ docker run --gpus all -d \
 
 ```bash
 # Real-time GPU stats
-watch -n 1 nvidia-smi
+watch -n 1 vendorq-smi
 
 # GPU utilization over time
-nvidia-smi dmon -s u -d 1
+vendorq-smi dmon -s u -d 1
 
 # Detailed GPU info
-nvidia-smi -q
+vendorq-smi -q
 ```
 
 ### System monitoring

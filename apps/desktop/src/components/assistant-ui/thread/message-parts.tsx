@@ -162,7 +162,7 @@ const ChainToolFallback: FC<TimelineToolCallProps> = props => {
 
   // An inter-agent delivery run through the terminal tool renders as the
   // compact "Messaged X" / "Message from X" notices, not a transcript row
-  // (Grok-bots parity; the receiving side already renders notices via
+  // (Vendore-bots parity; the receiving side already renders notices via
   // AGENT_MESSAGE_RE). Non-delivery terminal calls fall through unchanged.
   if (props.toolName === 'terminal' && !props.isError && !settledWithoutResult(props)) {
     const command = typeof props.args?.command === 'string' ? props.args.command : ''

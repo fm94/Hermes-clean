@@ -1,5 +1,5 @@
 // Paste-anything MCP import: turns whatever a README tells the user to copy —
-// an mcp.json snippet, a bare `npx`/`docker` command, a `claude mcp add` line,
+// an mcp.json snippet, a bare `npx`/`docker` command, a `vendorb mcp add` line,
 // a plain server URL, or a Cursor install deeplink — into named mcp.json
 // entries. Pure and side-effect free; the MCP tab merges the result into the
 // editor draft. Returns null when nothing recognizable is in the text.
@@ -182,10 +182,10 @@ function fromCommandLine(tokens: string[]): McpImportEntry | null {
   }
 }
 
-// `claude mcp add NAME [--transport http|sse] [-e K=V]... [--] CMD ARGS...`
-// and `claude mcp add NAME URL`. Everything after the first positional
+// `vendorb mcp add NAME [--transport http|sse] [-e K=V]... [--] CMD ARGS...`
+// and `vendorb mcp add NAME URL`. Everything after the first positional
 // following NAME (or after `--`) is the command verbatim.
-function fromClaudeAdd(tokens: string[]): McpImportEntry | null {
+function fromVendorbAdd(tokens: string[]): McpImportEntry | null {
   let name: null | string = null
   let transport: null | string = null
   let rest: null | string[] = null
@@ -487,8 +487,8 @@ function parseLine(line: string): McpImportEntry[] | null {
     return null
   }
 
-  if (tokens[0] === 'claude' && tokens[1] === 'mcp' && tokens[2] === 'add') {
-    const entry = fromClaudeAdd(tokens)
+  if (tokens[0] === 'vendorb' && tokens[1] === 'mcp' && tokens[2] === 'add') {
+    const entry = fromVendorbAdd(tokens)
 
     return entry ? [entry] : null
   }

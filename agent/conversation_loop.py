@@ -28,8 +28,8 @@ from agent.prompt_refresh import rebuild_for_refresh, requested_epoch, stamp_pro
 from agent.prompt_caching import (
     build_prompt_cache_plan,
     effective_cache_ttl,
-    strip_anthropic_cache_control,
-    strip_anthropic_tool_cache_control,
+    strip_vendora_cache_control,
+    strip_vendora_tool_cache_control,
 )
 from agent.repetition_guard import REPETITION_LOOP_INTERRUPTED, is_runaway_repetition
 from agent.runtime_cwd import resolve_agent_cwd
@@ -372,7 +372,7 @@ def _apply_active_turn_redirect(agent: Any, messages: list[dict[str, Any]], text
     # Stateful scrubber for <memory-context> spans split across stream deltas (#5719).  sanitize_context()
     # alone can't survive chunk boundaries because the block regex needs both tags in one string.
     # Stateful scrubber for reasoning/thinking tags in streamed deltas (#17924). Replaces the per-delta
-    # _strip_think_blocks regex that destroyed downstream state (e.g. MiniMax-M2.7 streaming '<think>' as
+    # _strip_think_blocks regex that destroyed downstream state (e.g. Vendorak-M2.7 streaming '<think>' as
     # delta1 and 'Let me check' as delta2 — the regex erased delta1, so downstream state machines never
     # learned a block was open and leaked delta2 as content).
     agent._current_streamed_assistant_text = ""
@@ -404,7 +404,7 @@ def _pressure_with_real_floor(compressor: Any, rough_tokens: int) -> int:
     On the rough path, non-ASCII text (Cyrillic, Greek, Polish, ...)
     under-counts by up to ~2x, so a session can sit at the provider's real
     context ceiling while the rough figure stays under the compaction
-    threshold -- on silent-clip providers (ollama /v1) that is a truncation
+    threshold -- on silent-clip providers (vendorx /v1) that is a truncation
     death spiral the reactive overflow handler never sees (observed live:
     real prompts 64,842->64,995 against a 55,705 threshold). The provider's
     last reported prompt_tokens is authoritative; never let the rough figure
@@ -420,9 +420,9 @@ def _pressure_with_real_floor(compressor: Any, rough_tokens: int) -> int:
     return rough_tokens
 
 
-def _ollama_context_limit_error(agent: Any, request_tokens: int) -> Optional[str]:
-    """Return a user-facing error when Ollama is loaded with too little context."""
-    runtime_ctx = getattr(agent, "_ollama_num_ctx", None)
+def _vendorx_context_limit_error(agent: Any, request_tokens: int) -> Optional[str]:
+    """Return a user-facing error when Vendorx is loaded with too little context."""
+    runtime_ctx = getattr(agent, "_vendorx_num_ctx", None)
     if (
         not getattr(agent, "tools", None)
         or not isinstance(runtime_ctx, int)
@@ -432,7 +432,7 @@ def _ollama_context_limit_error(agent: Any, request_tokens: int) -> Optional[str
 
     model = getattr(agent, "model", "") or "the selected model"
     logger.warning(
-        "Ollama runtime context too small for Hermes tool use: model=%s provider=%s base_url=%s "
+        "Vendorx runtime context too small for Hermes tool use: model=%s provider=%s base_url=%s "
         "runtime_context=%d minimum_context=%d estimated_request_tokens=%d tool_count=%d session=%s",
         model, getattr(agent, "provider", "") or "unknown",
         getattr(agent, "base_url", "") or "unknown base URL", runtime_ctx, MINIMUM_CONTEXT_LENGTH,
@@ -440,12 +440,12 @@ def _ollama_context_limit_error(agent: Any, request_tokens: int) -> Optional[str
         getattr(agent, "session_id", None) or "none",
     )
     return (
-        f"Ollama loaded `{model}` with only {runtime_ctx:,} tokens of runtime context, but Hermes "
+        f"Vendorx loaded `{model}` with only {runtime_ctx:,} tokens of runtime context, but Hermes "
         f"needs at least {MINIMUM_CONTEXT_LENGTH:,} tokens for reliable tool use.\n\n"
-        "Increase the Ollama context for this model and restart/reload the model before trying "
+        "Increase the Vendorx context for this model and restart/reload the model before trying "
         "again. A known-good starting point is 65,536 tokens. In Hermes config, set "
-        "`model.ollama_num_ctx: 65536` (and `model.context_length: 65536` if you also override the "
-        "displayed model context). If you manage the model through an Ollama Modelfile, set "
+        "`model.vendorx_num_ctx: 65536` (and `model.context_length: 65536` if you also override the "
+        "displayed model context). If you manage the model through an Vendorx Modelfile, set "
         "`PARAMETER num_ctx 65536` there instead."
     )
 
@@ -542,34 +542,34 @@ def _billing_or_entitlement_message(
     provider_label = (provider or "").strip() or "the selected provider"
     model_label = (model or "").strip() or "the selected model"
 
-    # Anthropic Pro/Max OAuth surfaces "extra usage" exhaustion as a hard 400 — "add credits"
+    # Vendora Pro/Max OAuth surfaces "extra usage" exhaustion as a hard 400 — "add credits"
     # does not apply. ``unverified`` (#82154): the same 400 is returned for a server-side
     # content-filter rejection, so hedge and name the other cause.
-    if (provider or "").strip().lower() == "anthropic":
+    if (provider or "").strip().lower() == "vendora":
         switch = (
-            "You can also switch to an Anthropic API key or another provider with "
+            "You can also switch to an Vendora API key or another provider with "
             "/model <model> --provider <provider>."
         )
         if unverified:
             return "\n".join([
-                f"{provider_label} reported that your Claude subscription usage may be exhausted for "
+                f"{provider_label} reported that your Vendorb subscription usage may be exhausted for "
                 f"{model_label} (included quota + extra-usage credits) — but this specific error is "
                 "not proof of a billing problem.",
-                "If https://claude.ai/settings/usage still shows quota remaining, this is probably NOT "
-                "a billing problem: on a Claude subscription (OAuth) token Anthropic returns this same "
+                "If https://vendorb.ai/settings/usage still shows quota remaining, this is probably NOT "
+                "a billing problem: on a Vendorb subscription (OAuth) token Vendora returns this same "
                 "message when its content filter rejects part of the request — typically a phrase in "
                 "the system prompt.",
                 "If usage really is exhausted: wait for the billing cycle to reset, or add extra usage "
-                "at https://claude.ai/settings/usage",
+                "at https://vendorb.ai/settings/usage",
                 switch,
                 # The exhaustion latch replays the stored error without a request.
-                "Retry with a fresh credential state: `hermes auth reset anthropic`. Until that "
+                "Retry with a fresh credential state: `hermes auth reset vendora`. Until that "
                 "cooldown clears, this error can be replayed from cache without contacting the API.",
             ])
         return "\n".join([
-            f"{provider_label} reported that your Claude subscription usage is exhausted for "
+            f"{provider_label} reported that your Vendorb subscription usage is exhausted for "
             f"{model_label} (included quota + extra-usage credits).",
-            "Options: wait for the billing cycle to reset, or add extra usage at https://claude.ai/settings/usage",
+            "Options: wait for the billing cycle to reset, or add extra usage at https://vendorb.ai/settings/usage",
             switch,
         ])
 
@@ -893,7 +893,7 @@ def _restore_or_build_system_prompt(agent, system_message, conversation_history)
             rebuild_for_refresh(agent, system_message, conversation_history, refresh_epoch)
             return
         # Continuing session — reuse the exact system prompt from the
-        # previous turn so the Anthropic cache prefix matches.
+        # previous turn so the Vendora cache prefix matches.
         agent._cached_system_prompt = stored_prompt
         # The reused bytes may describe the surface this conversation STARTED on; correct that
         # at the tail of the request instead of rebuilding the prompt in front of it (#104414).
@@ -1309,8 +1309,8 @@ def _redecorate_prompt_cache_for_provider(
     if guidance:
         messages = _peel_moa_guidance(messages, guidance)
 
-    strip_anthropic_cache_control(messages)
-    planned_tools = strip_anthropic_tool_cache_control(
+    strip_vendora_cache_control(messages)
+    planned_tools = strip_vendora_tool_cache_control(
         tools_for_api if tools_for_api is not None else getattr(agent, "tools", [])
     )
     if prepared is not None and getattr(agent, "provider", None) == "moa":
@@ -1331,15 +1331,15 @@ def _redecorate_prompt_cache_for_provider(
             messages,
             planned_tools,
             # Clamp per-destination: a configured 1h regresses to 5m on
-            # Qwen/Alibaba routes, whose context cache is 5m-only (#84733).
+            # Vendorag/Vendorap routes, whose context cache is 5m-only (#84733).
             cache_ttl=effective_cache_ttl(agent._cache_ttl, provider=agent.provider, model=agent.model,
                                           base_url=getattr(agent, "base_url", "") or "",
                                           auto=getattr(agent, "_cache_ttl_auto", False)),
-            native_anthropic=agent._use_native_cache_layout,
+            native_vendora=agent._use_native_cache_layout,
             static_system_prefix=static if isinstance(static, str) else None,
             session_system_prompt=agent._cached_system_prompt,
             direct_native_tool_cache=getattr(
-                agent, "_direct_native_anthropic_tool_cache_capability", lambda: False
+                agent, "_direct_native_vendora_tool_cache_capability", lambda: False
             )(),
             # LiteLLM-style envelope routes forward part-level markers into
             # tool_result.content[] → non-retryable 400 (#89886).

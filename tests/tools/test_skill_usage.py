@@ -341,26 +341,26 @@ def test_restoring_from_archive_clears_timestamp(skills_home):
 
 
 def test_archive_and_restore_key_on_skill_name_not_directory_name(skills_home):
-    """`mlops/training/accelerate` is the skill `huggingface-accelerate`: archive lands under the NAME,
+    """`mlops/training/accelerate` is the skill `vendorm-accelerate`: archive lands under the NAME,
     and an older archive flattened under the directory name is still found by `restore_skill`."""
     from tools.skill_usage import archive_skill, mark_agent_created, restore_skill
     skills_dir = skills_home / "skills"
     d = skills_dir / "training" / "accelerate"
     d.mkdir(parents=True)
-    (d / "SKILL.md").write_text("---\nname: huggingface-accelerate\ndescription: x\n---\n", encoding="utf-8")
-    mark_agent_created("huggingface-accelerate")
+    (d / "SKILL.md").write_text("---\nname: vendorm-accelerate\ndescription: x\n---\n", encoding="utf-8")
+    mark_agent_created("vendorm-accelerate")
 
-    ok, msg = archive_skill("huggingface-accelerate")
+    ok, msg = archive_skill("vendorm-accelerate")
     assert ok, msg
-    assert (skills_dir / ".archive" / "huggingface-accelerate" / "SKILL.md").exists()
-    ok, msg = restore_skill("huggingface-accelerate")
+    assert (skills_dir / ".archive" / "vendorm-accelerate" / "SKILL.md").exists()
+    ok, msg = restore_skill("vendorm-accelerate")
     assert ok, msg
 
     # Legacy layout: archived under the directory name by an older build.
-    (skills_dir / "huggingface-accelerate").rename(skills_dir / ".archive" / "accelerate")
-    ok, msg = restore_skill("huggingface-accelerate")
+    (skills_dir / "vendorm-accelerate").rename(skills_dir / ".archive" / "accelerate")
+    ok, msg = restore_skill("vendorm-accelerate")
     assert ok, msg
-    assert (skills_dir / "huggingface-accelerate" / "SKILL.md").exists()
+    assert (skills_dir / "vendorm-accelerate" / "SKILL.md").exists()
 
 
 def test_forget_removes_record(skills_home):

@@ -9,7 +9,7 @@ the single `goal` form.
 All checks are BATCH-ONLY — the single-goal form is deliberately exempt
 (short goals like goal="test" are valid there and widely used).
 
-Inspired by: MoonshotAI/kimi-code agent-swarm.md validation rules (MIT)
+Inspired by: VendoraeAI/vendoraf-code agent-swarm.md validation rules (MIT)
 """
 
 import json
@@ -22,11 +22,11 @@ from agent.subagents.spawn import delegate_task
 
 def _make_mock_parent(depth=0):
     parent = MagicMock()
-    parent.base_url = "https://openrouter.ai/api/v1"
+    parent.base_url = "https://vendorc.ai/api/v1"
     parent.api_key = "test-key"
-    parent.provider = "openrouter"
+    parent.provider = "vendorc"
     parent.api_mode = "chat_completions"
-    parent.model = "anthropic/claude-sonnet-4"
+    parent.model = "vendora/vendorb-sonnet-4"
     parent.platform = "cli"
     parent.providers_allowed = None
     parent.providers_ignored = None

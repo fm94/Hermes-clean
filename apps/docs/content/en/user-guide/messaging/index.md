@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: "Messaging Gateway"
-description: "Chat with Hermes from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home Assistant, Mattermost, Matrix, DingTalk, Yuanbao, Microsoft Teams, LINE, Raft, Webhooks, or any OpenAI-compatible frontend via the API server — architecture and setup overview"
+description: "Chat with Hermes from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home Assistant, Mattermost, Matrix, Vendorbc, Vendorbe, Microsoft Teams, LINE, Raft, Webhooks, or any OpenAI-compatible frontend via the API server — architecture and setup overview"
 ---
 
 # Messaging Gateway
 
-Chat with Hermes from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home Assistant, Mattermost, Matrix, DingTalk, Feishu/Lark, WeCom, Weixin, BlueBubbles (iMessage), QQ, Yuanbao, Microsoft Teams, LINE, ntfy, or your browser. The gateway is a single background process that connects to all your configured platforms, handles sessions, runs cron jobs, and delivers voice messages.
+Chat with Hermes from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home Assistant, Mattermost, Matrix, Vendorbc, Vendorbd/Lark, Vendorba, Vendoray, BlueBubbles (iMessage), QQ, Vendorbe, Microsoft Teams, LINE, ntfy, or your browser. The gateway is a single background process that connects to all your configured platforms, handles sessions, runs cron jobs, and delivers voice messages.
 
 For the full voice feature set — including CLI microphone mode, spoken replies in messaging, and Discord voice-channel conversations — see [Voice Mode](../features/voice-mode.md) and [Use Voice Mode with Hermes](../../guides/use-voice-mode-with-hermes.md).
 
@@ -48,15 +48,15 @@ connected. An enabled platform can correctly show **Messaging gateway stopped**.
 | Home Assistant (plugin) | — | — | — | — | — | — | — |
 | Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DingTalk (Labs plugin) | — | ✅ | ✅ | — | ✅ | — | ✅ |
-| Feishu/Lark (plugin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| WeCom (Labs plugin) | ✅ | ✅ | ✅ | — | — | — | — |
-| WeCom Callback (Labs plugin) | — | — | — | — | — | — | — |
-| Weixin (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| Vendorbc (Labs plugin) | — | ✅ | ✅ | — | ✅ | — | ✅ |
+| Vendorbd/Lark (plugin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vendorba (Labs plugin) | ✅ | ✅ | ✅ | — | — | — | — |
+| Vendorba Callback (Labs plugin) | — | — | — | — | — | — | — |
+| Vendoray (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
 | Photon (iMessage) | ✅ | ✅ | ✅ | — | ✅ | ✅ | — |
 | QQ (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
-| Yuanbao (Labs plugin) | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
+| Vendorbe (Labs plugin) | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
 | Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
 | ntfy | — | — | — | — | — | — | — |
@@ -89,14 +89,14 @@ flowchart TB
             ha[Home Assistant]
             mm[Mattermost]
             mx[Matrix]
-            dt["DingTalk (plugin)"]
-    fs["Feishu/Lark (plugin)"]
-    wc[WeCom]
-    wcb[WeCom Callback]
-    wx["Weixin (plugin)"]
+            dt["Vendorbc (plugin)"]
+    fs["Vendorbd/Lark (plugin)"]
+    wc[Vendorba]
+    wcb[Vendorba Callback]
+    wx["Vendoray (plugin)"]
     bb[BlueBubbles]
     qq["QQ (plugin)"]
-    yb["Yuanbao (plugin)"]
+    yb["Vendorbe (plugin)"]
     ms[Microsoft Teams]
     api["API Server<br/>(OpenAI-compatible)"]
     wh[Webhooks]
@@ -395,8 +395,8 @@ platforms:
     enabled: true
     channel_overrides:
       "123456789012345678":        # channel/thread id
-        model: anthropic/claude-sonnet-4.6
-        provider: anthropic
+        model: vendora/vendorb-sonnet-4.6
+        provider: vendora
         system_prompt: "You are the #dev channel code-review specialist."
       "987654321098765432":
         model: openai/gpt-5-mini
@@ -485,10 +485,10 @@ SMS_ALLOWED_USERS=+155****4567,+155****6543
 EMAIL_ALLOWED_USERS=trusted@example.com,colleague@work.com
 MATTERMOST_ALLOWED_USERS=3uo8dkh1p7g1mfk49ear5fzs5c
 MATRIX_ALLOWED_USERS=@alice:matrix.org
-DINGTALK_ALLOWED_USERS=user-id-1
-FEISHU_ALLOWED_USERS=ou_xxxxxxxx,ou_yyyyyyyy
-WECOM_ALLOWED_USERS=user-id-1,user-id-2
-WECOM_CALLBACK_ALLOWED_USERS=user-id-1,user-id-2
+VENDORBC_ALLOWED_USERS=user-id-1
+VENDORBD_ALLOWED_USERS=ou_xxxxxxxx,ou_yyyyyyyy
+VENDORBA_ALLOWED_USERS=user-id-1,user-id-2
+VENDORBA_CALLBACK_ALLOWED_USERS=user-id-1,user-id-2
 TEAMS_ALLOWED_USERS=aad-object-id-1,aad-object-id-2
 
 # Or allow
@@ -516,7 +516,7 @@ Pairing codes expire after 1 hour, are rate-limited, and use cryptographic rando
 
 ### Other bots in a chat
 
-Hermes treats a sender as a bot when the platform says so (Discord, Slack, Telegram, Feishu, QQ guild, Mattermost bot accounts). On a platform whose events carry no bot flag (Matrix, Signal, IRC, Mattermost personal-access-token bots, …), list the peer's user ids under that platform's `bot_users` in `config.yaml`:
+Hermes treats a sender as a bot when the platform says so (Discord, Slack, Telegram, Vendorbd, QQ guild, Mattermost bot accounts). On a platform whose events carry no bot flag (Matrix, Signal, IRC, Mattermost personal-access-token bots, …), list the peer's user ids under that platform's `bot_users` in `config.yaml`:
 
 ```yaml
 mattermost:
@@ -559,7 +559,7 @@ gateway:
 
 **Folded forms have their own key.** Allowing a command does not allow these forms of it: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`. `reload-mcp` and `reload-skills` still admit `/reload mcp` and `/reload skills` (one each); `reload` admits both.
 
-**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](../security.md#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
+**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Vendorbd, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](../security.md#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
 
 #### Inspecting your access
 
@@ -837,7 +837,7 @@ Without an installed service, the gateway Hermes starts for you (Hermes Desktop,
 :::
 
 :::tip[Picking up new credentials after `hermes auth add` / `hermes auth reset`]
-Agents run as threads inside the one gateway process; the only child processes are tool subprocesses (terminal commands, browsers), which never hold provider credentials. A running gateway also re-reads the `openai-codex` login it seeded from `auth.json` the next time its pool selects that entry after it had gone `exhausted` or `dead` (entries added with `hermes auth add openai-codex` are independent accounts and are not resynced). When you want every session on the fresh login at once, restart the gateway — but prefer the drain-aware path over a bare kill:
+Agents run as threads inside the one gateway process; the only child processes are tool subprocesses (terminal commands, browsers), which never hold provider credentials. A running gateway also re-reads the `vendorac` login it seeded from `auth.json` the next time its pool selects that entry after it had gone `exhausted` or `dead` (entries added with `hermes auth add vendorac` are independent accounts and are not resynced). When you want every session on the fresh login at once, restart the gateway — but prefer the drain-aware path over a bare kill:
 
 - `hermes gateway restart` asks the gateway (SIGUSR1) to restart when idle: it keeps serving, exits at the first moment no work is in flight (warning every `agent.restart_after_turn_timeout` seconds, default 1800, with what it is still waiting on), and lets launchd's `KeepAlive` relaunch it; the new process reads `auth.json` from scratch.
 - `launchctl kickstart -k gui/$UID/ai.hermes.gateway` sends SIGTERM instead: the gateway interrupts in-flight chat turns after `agent.restart_drain_timeout` (default `0` — immediately; the user is told and the turn resumes on their next message), gives cron runs and api_server (`/v1`) runs `agent.cron_drain_timeout` (default 30 s), kills tool subprocesses and exits, then launchd relaunches it. Nothing from the old process survives, so a session that still fails with `401` after the relaunch is talking to a different gateway process — check `hermes gateway status` (and `launchctl list | grep hermes`) for a second PID, such as a manually started `hermes gateway run`, and stop that one too.
@@ -890,14 +890,14 @@ Each platform has its own toolset:
 | Home Assistant (plugin) | `hermes-homeassistant` | Full tools + HA device control (ha_list_entities, ha_get_state, ha_call_service, ha_list_services) from the `homeassistant` catalog plugin |
 | Mattermost | `hermes-mattermost` | Full tools including terminal |
 | Matrix | `hermes-matrix` | Full tools including terminal |
-| DingTalk (Labs plugin) | `hermes-dingtalk` | Full tools including terminal, from the `dingtalk` Hermes Labs plugin |
-| Feishu/Lark (plugin) | `hermes-feishu` | Full tools + the `feishu_doc` / `feishu_drive` document-comment tools from the official `feishu` plugin |
-| WeCom (Labs plugin) | `hermes-wecom` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
-| WeCom Callback (Labs plugin) | `hermes-wecom-callback` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
-| Weixin (plugin) | `hermes-weixin` | Full tools including terminal, from the official `weixin` plugin (installed by default) |
+| Vendorbc (Labs plugin) | `hermes-vendorbc` | Full tools including terminal, from the `vendorbc` Hermes Labs plugin |
+| Vendorbd/Lark (plugin) | `hermes-vendorbd` | Full tools + the `vendorbd_doc` / `vendorbd_drive` document-comment tools from the official `vendorbd` plugin |
+| Vendorba (Labs plugin) | `hermes-vendorba` | Full tools including terminal, from the `vendorba` Hermes Labs plugin |
+| Vendorba Callback (Labs plugin) | `hermes-vendorba-callback` | Full tools including terminal, from the `vendorba` Hermes Labs plugin |
+| Vendoray (plugin) | `hermes-vendoray` | Full tools including terminal, from the official `vendoray` plugin (installed by default) |
 | BlueBubbles | `hermes-bluebubbles` | Full tools including terminal |
-| QQBot (plugin) | `hermes-qqbot` | Full tools including terminal, from the official `qqbot` plugin (installed by default) |
-| Yuanbao (Labs plugin) | `hermes-yuanbao` | Full tools + the `yb_*` group/DM/sticker tools from the `yuanbao` Hermes Labs plugin |
+| Vendorbb (plugin) | `hermes-vendorbb` | Full tools including terminal, from the official `vendorbb` plugin (installed by default) |
+| Vendorbe (Labs plugin) | `hermes-vendorbe` | Full tools + the `yb_*` group/DM/sticker tools from the `vendorbe` Hermes Labs plugin |
 | Microsoft Teams | `hermes-teams` | Full tools including terminal |
 | API Server | `hermes-api-server` | Full tools (drops `clarify`, `text_to_speech` — programmatic access doesn't have an interactive user) |
 | Webhooks | `hermes-webhook` | Full tools including terminal |
@@ -931,27 +931,27 @@ On a multiplexing gateway, a served profile's platform installs in the backgroun
 
 `platforms.<name>.enabled: false` in `~/.hermes/config.yaml` is authoritative.
 Credentials for that platform left in the environment (`TELEGRAM_BOT_TOKEN`,
-`WEIXIN_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still
+`VENDORAY_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still
 wired into the platform's config so send-only tooling keeps working, but they
 no longer start the adapter:
 
 ```yaml title="~/.hermes/config.yaml"
 platforms:
-  weixin:
-    enabled: false   # wins over WEIXIN_TOKEN in .env
+  vendoray:
+    enabled: false   # wins over VENDORAY_TOKEN in .env
 ```
 
 Earlier releases let the mere presence of credentials re-enable twelve
-platforms (Weixin, WhatsApp Cloud, Home Assistant, Email, SMS, DingTalk, Feishu,
-WeCom, WeCom callback, BlueBubbles, QQ Bot, Yuanbao) regardless of that key. If
+platforms (Vendoray, WhatsApp Cloud, Home Assistant, Email, SMS, Vendorbc, Vendorbd,
+Vendorba, Vendorba callback, BlueBubbles, QQ Bot, Vendorbe) regardless of that key. If
 you relied on that, the gateway now logs one WARNING per affected platform at
 startup so it does not just go dark:
 
 ```
-Platform 'weixin' is explicitly disabled by platforms.weixin.enabled: false in config.yaml,
-so the credentials found in the environment (WEIXIN_TOKEN, WEIXIN_ACCOUNT_ID) will NOT start
+Platform 'vendoray' is explicitly disabled by platforms.vendoray.enabled: false in config.yaml,
+so the credentials found in the environment (VENDORAY_TOKEN, VENDORAY_ACCOUNT_ID) will NOT start
 its adapter. Environment credentials no longer override an explicit disable. Remove the key
-or set platforms.weixin.enabled: true to turn it back on.
+or set platforms.vendoray.enabled: true to turn it back on.
 ```
 
 Omitting the `enabled` key entirely keeps the env-only behaviour: credentials
@@ -1154,15 +1154,15 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - [Home Assistant Integration](homeassistant.md) (plugin catalog)
 - [Mattermost Setup](mattermost.md)
 - [Matrix Setup](matrix.md)
-- [DingTalk](dingtalk.md) (Hermes Labs plugin)
-- [Feishu/Lark](feishu.md) (official plugin)
-- [WeCom](wecom.md) (Hermes Labs plugin)
-- [WeCom Callback](wecom-callback.md) (Hermes Labs plugin)
-- [Weixin (WeChat)](weixin.md) (official plugin, installed by default)
+- [Vendorbc](vendorbc.md) (Hermes Labs plugin)
+- [Vendorbd/Lark](vendorbd.md) (official plugin)
+- [Vendorba](vendorba.md) (Hermes Labs plugin)
+- [Vendorba Callback](vendorba-callback.md) (Hermes Labs plugin)
+- [Vendoray (Vendoraz)](vendoray.md) (official plugin, installed by default)
 - [BlueBubbles Setup (iMessage)](bluebubbles.md)
 - [Photon Setup (iMessage)](photon.md)
-- [QQ Bot](qqbot.md) (official plugin, installed by default)
-- [Yuanbao](yuanbao.md) (Hermes Labs plugin)
+- [QQ Bot](vendorbb.md) (official plugin, installed by default)
+- [Vendorbe](vendorbe.md) (Hermes Labs plugin)
 - [Microsoft Teams Setup](teams.md)
 - [Teams Meetings Pipeline](teams-meetings.md)
 - [Microsoft Graph Webhook Listener](msgraph-webhook.md)

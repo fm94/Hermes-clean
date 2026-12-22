@@ -723,7 +723,7 @@ def test_review_runtime_passes_auxiliary_curator_credentials(curator_env):
     """Per-slot api_key/base_url must ride into resolve_runtime_provider (not main-only creds)."""
     curator = curator_env["curator"]
     cfg = {
-        "model": {"provider": "openrouter", "default": "openai/gpt-5.5"},
+        "model": {"provider": "vendorc", "default": "openai/gpt-5.5"},
         "auxiliary": {
             "curator": {
                 "provider": "custom",
@@ -743,10 +743,10 @@ def test_review_runtime_passes_auxiliary_curator_credentials(curator_env):
 def test_review_runtime_strips_blank_aux_credentials(curator_env):
     curator = curator_env["curator"]
     cfg = {
-        "model": {"provider": "openrouter", "default": "openai/gpt-5.5"},
+        "model": {"provider": "vendorc", "default": "openai/gpt-5.5"},
         "auxiliary": {
             "curator": {
-                "provider": "openrouter",
+                "provider": "vendorc",
                 "model": "x/y",
                 "api_key": "   ",
                 "base_url": "",
@@ -764,7 +764,7 @@ def test_review_runtime_ignores_auxiliary_credentials_when_using_main(curator_en
     """Falling through to main model must not pick up stray auxiliary.curator secrets."""
     curator = curator_env["curator"]
     cfg = {
-        "model": {"provider": "openrouter", "default": "openai/gpt-5.5"},
+        "model": {"provider": "vendorc", "default": "openai/gpt-5.5"},
         "auxiliary": {
             "curator": {
                 "provider": "auto",
@@ -775,7 +775,7 @@ def test_review_runtime_ignores_auxiliary_credentials_when_using_main(curator_en
         },
     }
     binding = curator._resolve_review_runtime(cfg)
-    assert (binding.provider, binding.model) == ("openrouter", "openai/gpt-5.5")
+    assert (binding.provider, binding.model) == ("vendorc", "openai/gpt-5.5")
     assert binding.explicit_api_key is None
     assert binding.explicit_base_url is None
 
@@ -783,7 +783,7 @@ def test_review_runtime_ignores_auxiliary_credentials_when_using_main(curator_en
 def test_review_runtime_legacy_auxiliary_carry_credentials(curator_env):
     curator = curator_env["curator"]
     cfg = {
-        "model": {"provider": "openrouter", "default": "openai/gpt-5.5"},
+        "model": {"provider": "vendorc", "default": "openai/gpt-5.5"},
         "curator": {
             "auxiliary": {
                 "provider": "custom",
@@ -805,21 +805,21 @@ def test_review_model_auxiliary_curator_partial_override_falls_back(curator_env)
     resolve_runtime_provider.
     """
     curator = curator_env["curator"]
-    base_main = {"provider": "openrouter", "default": "openai/gpt-5.5"}
+    base_main = {"provider": "vendorc", "default": "openai/gpt-5.5"}
 
     cfg_provider_only = {
         "model": dict(base_main),
-        "auxiliary": {"curator": {"provider": "openrouter", "model": ""}},
+        "auxiliary": {"curator": {"provider": "vendorc", "model": ""}},
     }
     b = curator._resolve_review_runtime(cfg_provider_only)
-    assert (b.provider, b.model) == ("openrouter", "openai/gpt-5.5")
+    assert (b.provider, b.model) == ("vendorc", "openai/gpt-5.5")
 
     cfg_model_only = {
         "model": dict(base_main),
         "auxiliary": {"curator": {"provider": "auto", "model": "gpt-5.4-mini"}},
     }
     b = curator._resolve_review_runtime(cfg_model_only)
-    assert (b.provider, b.model) == ("openrouter", "openai/gpt-5.5")
+    assert (b.provider, b.model) == ("vendorc", "openai/gpt-5.5")
 
 
 
@@ -865,11 +865,11 @@ def test_review_fork_forwards_runtime_pool_and_overrides(curator_env, monkeypatc
 
     monkeypatch.setattr(
         "hermes_cli.config.load_config",
-        lambda: {"model": {"provider": "custom:hyper-charm", "default": "glm-5.2"}},
+        lambda: {"model": {"provider": "custom:hyper-charm", "default": "vendoraj-5.2"}},
     )
     monkeypatch.setattr(
         "hermes_cli.config.load_config_readonly",
-        lambda: {"model": {"provider": "custom:hyper-charm", "default": "glm-5.2"}},
+        lambda: {"model": {"provider": "custom:hyper-charm", "default": "vendoraj-5.2"}},
     )
     monkeypatch.setattr(
         "hermes_cli.runtime_provider.resolve_runtime_provider",

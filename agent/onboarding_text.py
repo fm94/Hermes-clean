@@ -92,10 +92,10 @@ PROFILE_DIMENSIONS = (
     ("machine role", "daily driver / dedicated AI box / remote server"),
 )
 
-_NVIDIA = {
-    "rtx_spark": "It is an NVIDIA RTX Spark (Windows on Arm), built to run local models.",
-    "dgx_spark": "It is an NVIDIA DGX Spark (Linux on Arm with a GB10), built to run local models.",
-    "discrete": "It has an NVIDIA GPU.",
+_VENDORQ = {
+    "rtx_spark": "It is an VENDORQ RTX Spark (Windows on Arm), built to run local models.",
+    "dgx_spark": "It is an VENDORQ DGX Spark (Linux on Arm with a GB10), built to run local models.",
+    "discrete": "It has an VENDORQ GPU.",
 }
 
 
@@ -104,8 +104,8 @@ def facts_block(facts: Facts) -> str:
              if facts.facts_source == "remote" else "this computer")
     lines = [f"What you know about {whose}: {facts.os} on {facts.arch or 'an unknown architecture'}, "
              f"a {facts.machine_kind}."]
-    if facts.nvidia_platform in _NVIDIA:
-        lines.append(_NVIDIA[facts.nvidia_platform])
+    if facts.vendorq_platform in _VENDORQ:
+        lines.append(_VENDORQ[facts.vendorq_platform])
     if facts.locale:
         lines.append(f"Locale: {facts.locale}.")
     lines.append("Never recite these. A fact that is missing is unknown. When the user says otherwise, "
@@ -256,7 +256,7 @@ def build_guidance(option: str, facts: Facts, resolve_skill: Callable[[str], str
     host = [_OS_LINES.get(facts.os, _OS_LINES["linux"])]
     if facts.os == "windows" and facts.arch == "arm64":
         host.append(_ARM_WINDOWS)
-    if facts.nvidia_platform in ("rtx_spark", "dgx_spark"):
+    if facts.vendorq_platform in ("rtx_spark", "dgx_spark"):
         host.append(_SPARK_LINE)
     if facts.facts_source == "remote":
         host.append(_REMOTE_LINE)

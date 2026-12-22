@@ -10,9 +10,9 @@ import type { ToolProviderStatus } from '@/types/hermes'
 /** Credential-bootstrap post_setup keys handled in-app via device-code OAuth
  *  instead of spawning an interactive CLI prompt with stdin=DEVNULL. */
 export const POST_SETUP_OAUTH_PROVIDERS: Readonly<Record<string, string>> = {
-  openai_codex: 'openai-codex',
-  xai_grok: 'xai-oauth',
-  xai_oauth: 'xai-oauth'
+  vendorac: 'vendorac',
+  vendorf_vendore: 'vendorf-oauth',
+  vendorf_oauth: 'vendorf-oauth'
 }
 
 export interface OAuthPendingState {
@@ -104,7 +104,7 @@ function notifyOAuthFailure(
 }
 
 /** Owns the device-code OAuth sign-in lifecycle for ToolsetConfigPanel (Nous Portal,
- *  xAI Grok OAuth, OpenAI Codex): start → open verification URL → poll, cancelling
+ *  vendorf Vendore OAuth, Vendorac): start → open verification URL → poll, cancelling
  *  any unfinished backend session on poll error, timeout, re-entry, unmount, or
  *  toolset/profile change. */
 export function useToolsetOAuth({

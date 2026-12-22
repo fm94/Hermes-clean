@@ -48,7 +48,7 @@ def catalog(monkeypatch):
 
 
 def agent(account="A", model="gpt-6-sol", daybreak=True, **overrides):
-    values = dict(provider="openai-codex", api_mode="codex_responses", base_url=BASE, api_key=token(account),
+    values = dict(provider="vendorac", api_mode="codex_responses", base_url=BASE, api_key=token(account),
                   model=model, daybreak=daybreak, request_overrides={})
     values.update(overrides)
     return SimpleNamespace(**values)
@@ -94,12 +94,12 @@ def test_unreachable_catalog_hides_and_never_sends(monkeypatch):
     monkeypatch.setattr(mm, "_codex_oauth_context_cache", {})
     monkeypatch.setattr(tiers, "_catalogs", {})
     monkeypatch.setattr(mm.model_metadata_http, "get", lambda url, **kw: SimpleNamespace(status_code=503, json=dict))
-    assert not tiers.daybreak_offered("gpt-6-sol", provider="openai-codex", base_url=BASE, access_token=token("A"))
+    assert not tiers.daybreak_offered("gpt-6-sol", provider="vendorac", base_url=BASE, access_token=token("A"))
     assert "access_programs" not in (wire(agent()).get("extra_body") or {})
 
 
 def test_offered_only_where_the_account_lists_it(catalog):
-    codex = {"provider": "openai-codex", "base_url": BASE}
+    codex = {"provider": "vendorac", "base_url": BASE}
     assert tiers.daybreak_offered("gpt-6-sol", **codex, access_token=token("A"))
     assert not tiers.daybreak_offered("gpt-6.1-sol", **codex, access_token=token("A"))
     assert not tiers.daybreak_offered("gpt-6-sol", **codex, access_token=token("B"))
@@ -200,8 +200,8 @@ def test_model_menu_capability_marks_only_listed_subscription_models(catalog, mo
     monkeypatch.setattr(auth_codex, "resolve_codex_runtime_credentials", lambda **kw: {"api_key": token("A")})
 
     def caps(metadata_config=None):
-        rows = [{"slug": "openai-codex", "models": ["gpt-6-sol", "gpt-6.1-sol", "gpt-6-luna"]},
-                {"slug": "openrouter", "models": ["openai/gpt-6-sol"]}]
+        rows = [{"slug": "vendorac", "models": ["gpt-6-sol", "gpt-6.1-sol", "gpt-6-luna"]},
+                {"slug": "vendorc", "models": ["openai/gpt-6-sol"]}]
         _apply_capabilities(rows, metadata_config=metadata_config)
         return {m: c.get("daybreak", False) for row in rows for m, c in row["capabilities"].items()}
 

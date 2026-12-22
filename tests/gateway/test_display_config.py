@@ -156,7 +156,7 @@ def assert_keeps_platform_display_defaults(cfg):
 
 class TestInstallerSeededConfigThroughGatewayResolver:
     """Regression for #121230: a fresh install copies cli-config.yaml.example to config.yaml, and the
-    gateway then rendered reasoning into QQBot/Telegram/... because the template pinned a global
+    gateway then rendered reasoning into Vendorbb/Telegram/... because the template pinned a global
     ``display.show_reasoning: true`` over every platform's ``False`` default.
     """
 

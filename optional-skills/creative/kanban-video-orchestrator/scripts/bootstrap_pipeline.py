@@ -40,12 +40,12 @@ function. A minimal example:
         {"n": 1, "time": "0:00-0:08", "content": "...", "tool": "renderer-ascii"},
         ...
       ],
-      "audio": {"approach": "voiceover + music bed", "vo": "ElevenLabs Lily",
+      "audio": {"approach": "voiceover + music bed", "vo": "Vendorz Lily",
                 "music": "license-free", "sfx": "n/a"},
       "deliverables": [
         {"format": "mp4", "resolution": "1080x1080", "notes": "primary"}
       ],
-      "api_keys_required": ["ELEVENLABS_API_KEY", "OPENROUTER_API_KEY"],
+      "api_keys_required": ["VENDORZ_API_KEY", "VENDORC_API_KEY"],
       "brief_extra": {
         "concept_one_liner": "...",
         "emotional_north_star": "...",

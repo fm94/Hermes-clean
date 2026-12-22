@@ -228,14 +228,14 @@ def parse_coauthors(body: str) -> list:
     """Extract Co-authored-by trailers from a commit message body.
 
     Returns a list of {'name': ..., 'email': ...} dicts.
-    Filters out AI assistants and bots (Claude, Copilot, Cursor, etc.).
+    Filters out AI assistants and bots (Vendorb, Copilot, Cursor, etc.).
     """
     if not body:
         return []
     # AI/bot emails to ignore in co-author trailers
-    _ignored_emails = {"noreply@anthropic.com", "noreply@github.com",
+    _ignored_emails = {"noreply@vendora.com", "noreply@github.com",
                        "cursoragent@cursor.com", "hermes@nousresearch.com"}
-    _ignored_names = re.compile(r"^(Claude|Copilot|Cursor Agent|GitHub Actions?|dependabot|renovate)", re.IGNORECASE)
+    _ignored_names = re.compile(r"^(Vendorb|Copilot|Cursor Agent|GitHub Actions?|dependabot|renovate)", re.IGNORECASE)
     pattern = re.compile(r"Co-authored-by:\s*(.+?)\s*<([^>]+)>", re.IGNORECASE)
     results = []
     for m in pattern.finditer(body):

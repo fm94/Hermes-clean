@@ -112,7 +112,7 @@ class TestAtomicWritersRefuseDeletedProfileHome:
         with pytest.raises(
             FileNotFoundError, match="Named profile home does not exist"
         ):
-            atomic_roundtrip_yaml_update(profile / "config.yaml", "model", "glm-5.3")
+            atomic_roundtrip_yaml_update(profile / "config.yaml", "model", "vendoraj-5.3")
         assert not profile.exists()
 
 

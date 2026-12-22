@@ -178,7 +178,7 @@ def responses_provider_config(base_url: str, *, name: str = "resp-relay", model:
 
 
 def custom_chat_config(base_url: str, *, model: str = "fake-model") -> dict:
-    """Plain ``provider: custom`` chat-completions endpoint (Ollama / vLLM / LiteLLM shape)."""
+    """Plain ``provider: custom`` chat-completions endpoint (Vendorx / vLLM / LiteLLM shape)."""
     return {"model": {"provider": "custom", "base_url": base_url, "default": model, "context_length": 128000}}
 
 

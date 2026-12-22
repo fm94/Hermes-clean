@@ -797,7 +797,7 @@ export function stripPendingClarifyProjectionForCache(messages: ChatMessage[], r
  * hydrated from REST/session.resume.
  *
  * Provider transcript shapes differ: Codex commonly persists a tool-only
- * assistant row, while DeepSeek can persist visible assistant text and the
+ * assistant row, while Vendorad can persist visible assistant text and the
  * clarify call on the same row. The clarify request id is distinct from the
  * provider's tool-call id and can arrive when `state.streamId` is null, so the
  * generic live-stream mutator would append a second assistant row at the tail.

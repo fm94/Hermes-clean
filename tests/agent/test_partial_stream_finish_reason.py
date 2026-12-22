@@ -197,7 +197,7 @@ class TestTerminalChunkFenceException:
 class TestCleanStreamEndMidToolCall:
     """The upstream closes the SSE stream cleanly after delivering a tool
     name + the opening '{' of its arguments — NO exception, NO finish_reason,
-    NO [DONE].  Observed live on NVIDIA Nemotron Ultra via the Nous dedicated
+    NO [DONE].  Observed live on VENDORQ Nemotron Ultra via the Nous dedicated
     endpoint: it stalls/drops during large tool-arg generation.
 
     The mock-builder must NOT stamp this as finish_reason='length' (which
@@ -410,7 +410,7 @@ def loop_agent():
     ):
         a = AIAgent(
             api_key="test-key-1234567890",
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://vendorc.ai/api/v1",
             quiet_mode=True,
             skip_context_files=True,
             skip_memory=True,
@@ -517,7 +517,7 @@ class TestConversationLoopPartialStreamContinuation:
 
 class TestContentFilterStallActivatesFallback:
     """Regression for #32421: a provider output-layer content safety filter
-    (e.g. MiniMax ``output new_sensitive (1027)``) terminates a streaming
+    (e.g. Vendorak ``output new_sensitive (1027)``) terminates a streaming
     response mid-delivery.  The raw error is swallowed into a
     finish_reason=length partial-stream stub, so before the fix the loop
     burned 3 continuation retries against the SAME primary (re-hitting the
@@ -542,7 +542,7 @@ class TestContentFilterStallActivatesFallback:
         """Layer 2: the real streaming path stamps _content_filter_terminated
         when the swallowed error matches a content-filter pattern."""
 
-        def _minimax_stall():
+        def _vendorak_stall():
             yield _make_stream_chunk(content="Writing the file: ")
             yield _make_stream_chunk(tool_calls=[
                 _make_tool_call_delta(index=0, tc_id="call_1", name="write_file"),
@@ -550,11 +550,11 @@ class TestContentFilterStallActivatesFallback:
             yield _make_stream_chunk(tool_calls=[
                 _make_tool_call_delta(index=0, arguments='{"path": "/tmp/x", '),
             ])
-            raise RuntimeError("output new_sensitive (1027) [MiniMax-M2.7]")
+            raise RuntimeError("output new_sensitive (1027) [Vendorak-M2.7]")
 
         mock_client = MagicMock()
         mock_client.chat.completions.create.side_effect = (
-            lambda *a, **kw: _minimax_stall()
+            lambda *a, **kw: _vendorak_stall()
         )
         mock_create.return_value = mock_client
 
@@ -567,7 +567,7 @@ class TestContentFilterStallActivatesFallback:
 
         assert response.id == PARTIAL_STREAM_STUB_ID
         assert getattr(response, "_content_filter_terminated", False) is True, (
-            "MiniMax new_sensitive stream stall must tag the stub so the loop "
+            "Vendorak new_sensitive stream stall must tag the stub so the loop "
             "can route to fallback (#32421)."
         )
 
@@ -581,7 +581,7 @@ class TestContentFilterStallActivatesFallback:
         def _filter_stub():
             return SimpleNamespace(
                 id=PARTIAL_STREAM_STUB_ID,
-                model="minimax/MiniMax-M2.7",
+                model="vendorak/Vendorak-M2.7",
                 choices=[SimpleNamespace(
                     index=0,
                     message=_mock_assistant_msg(content="Writing the file..."),
@@ -599,7 +599,7 @@ class TestContentFilterStallActivatesFallback:
             _filter_stub(), recovery,
         ]
         loop_agent._fallback_chain = [
-            {"provider": "openrouter", "model": "anthropic/claude-sonnet-4.7"},
+            {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.7"},
         ]
         loop_agent._fallback_index = 0
         fb_calls = {"n": 0}
@@ -627,13 +627,13 @@ class TestContentFilterStallActivatesFallback:
 
 
 class TestEmptyPartialStreamStubNotPersisted:
-    """Regression for the session-poisoning bug hit with moonshotai/kimi-k3
-    via OpenRouter (2026-07-20): a stream dropped mid-``write_file`` tool
+    """Regression for the session-poisoning bug hit with vendoraeai/vendoraf-k3
+    via Vendorc (2026-07-20): a stream dropped mid-``write_file`` tool
     call before ANY text was delivered.  The partial-stream-stub carries
     ``content=""`` and ``tool_calls=None``, so the loop's truncation path
     took the "no tool calls" branch and appended
     ``{"role": "assistant", "content": ""}`` to history before the
-    continuation user-message.  Moonshot rejects empty assistant content
+    continuation user-message.  Vendorae rejects empty assistant content
     ("the message at position N with role 'assistant' must not be empty")
     with HTTP 400 on the very next replay — and since the message is
     persisted, EVERY subsequent turn re-fails: session unrecoverable.
@@ -678,7 +678,7 @@ class TestEmptyPartialStreamStubNotPersisted:
 
         # Inspect the history replayed on the SECOND call: there must be NO
         # empty-content assistant message anywhere — that is the exact shape
-        # Moonshot 400s on.
+        # Vendorae 400s on.
         second_call_kwargs = loop_agent.client.chat.completions.create.call_args_list[1]
         msgs = second_call_kwargs.kwargs.get("messages") or second_call_kwargs.args[0].get("messages")
         empty_assistants = [
@@ -687,8 +687,8 @@ class TestEmptyPartialStreamStubNotPersisted:
         ]
         assert empty_assistants == [], (
             "Empty partial-stream stub must not be persisted as an "
-            "empty-content assistant message — strict providers (Moonshot/"
-            "Kimi) reject the replay with HTTP 400 and poison the session."
+            "empty-content assistant message — strict providers (Vendorae/"
+            "Vendoraf) reject the replay with HTTP 400 and poison the session."
         )
 
         # The continuation nudge is still appended as a user message, and
@@ -719,7 +719,7 @@ class TestBuildAssistantMessageEmptyContentPad:
         ):
             a = AIAgent(
                 api_key="test-key-1234567890",
-                base_url="https://openrouter.ai/api/v1",
+                base_url="https://vendorc.ai/api/v1",
                 quiet_mode=True,
                 skip_context_files=True,
                 skip_memory=True,
@@ -763,8 +763,8 @@ class TestSendTimeEmptyAssistantPad:
     ``sanitize_api_messages``, the pre-send chokepoint) must repair the
     empty textless assistant turn at the serialization boundary, so a
     RESUMED poisoned session replays cleanly against strict providers
-    (Moonshot/Kimi HTTP 400 "message ... with role 'assistant' must not
-    be empty" / Anthropic "all messages must have non-empty content")."""
+    (Vendorae/Vendoraf HTTP 400 "message ... with role 'assistant' must not
+    be empty" / Vendora "all messages must have non-empty content")."""
 
     def _run_one_turn_with_history(self, loop_agent, history):
         from tests.agent.test_run_agent import _mock_response
@@ -1043,7 +1043,7 @@ class TestStreamIncludeUsageFinalChunk:
 class TestMergedFinishChunkSurvivesSSEGuard:
     """vLLM >= 0.1.dev20051 merges finish_reason into the final CONTENT
     chunk instead of a separate marker-only chunk. When the SSE-echo guard
-    is engaged at that moment (GLM-family tokenizers emit standalone ':'
+    is engaged at that moment (VENDORAJ-family tokenizers emit standalone ':'
     tokens mid-prose), the guard's content-shape continue paths swallow the
     terminal chunk and finish_reason is never captured — a complete stream
     is misclassified as a mid-stream drop. Terminal fields must be
@@ -1108,7 +1108,7 @@ class TestRouterRewriteTruncationMessageIsHonest:
     was bypassed) must NOT blame the output-length limit when the model never
     reported one.
 
-    Scenario: after a transport timeout, OpenRouter's router delivers a retry
+    Scenario: after a transport timeout, Vendorc's router delivers a retry
     whose finish_reason is rewritten from 'length' to 'tool_calls', and whose
     tool-call arguments are cut off mid-JSON. The old code hardcoded
     'Response truncated due to output length limit', misleading operators into
@@ -1132,7 +1132,7 @@ class TestRouterRewriteTruncationMessageIsHonest:
         )
         return SimpleNamespace(
             id="gen-router-rewrite-xyz",
-            model="deepseek/deepseek-v4-flash",
+            model="vendorad/vendorad-v4-flash",
             choices=[SimpleNamespace(
                 index=0, message=msg, finish_reason="tool_calls",
             )],

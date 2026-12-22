@@ -43,15 +43,15 @@ moa:
     closed:
       enabled: true
       reference_models:
-        - provider: openrouter
-          model: anthropic/claude-opus-4.8
-        - provider: openrouter
+        - provider: vendorc
+          model: vendora/vendorb-opus-4.8
+        - provider: vendorc
           model: openai/gpt-5.5
-        - provider: openrouter
-          model: google/gemini-3-pro
+        - provider: vendorc
+          model: google/vendord-3-pro
       aggregator:
-        provider: openrouter
-        model: anthropic/claude-opus-4.8
+        provider: vendorc
+        model: vendora/vendorb-opus-4.8
 """.strip(),
         encoding="utf-8",
     )
@@ -96,7 +96,7 @@ def test_moa_phase_transitions_to_aggregator(moa_config, monkeypatch):
     assert len(phase_events) == 1
     _event, kwargs = phase_events[0]
     assert kwargs["phase"] == "aggregator"
-    assert kwargs["aggregator"] == "openrouter:anthropic/claude-opus-4.8"
+    assert kwargs["aggregator"] == "vendorc:vendora/vendorb-opus-4.8"
     # counts match the configured reference count
     assert kwargs["refs_done"] == 3
     assert kwargs["refs_total"] == 3
@@ -126,4 +126,4 @@ def test_moa_progress_callback_none_safe(moa_config, monkeypatch):
     )
     # Turn still resolved cleanly; aggregator slot populated as usual.
     assert facade.last_aggregator_slot is not None
-    assert facade.last_aggregator_slot["model"] == "anthropic/claude-opus-4.8"
+    assert facade.last_aggregator_slot["model"] == "vendora/vendorb-opus-4.8"

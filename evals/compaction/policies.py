@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 # Window we evaluate against (fable-5 class model).
-EVAL_MODEL = "anthropic/claude-fable-5"
+EVAL_MODEL = "vendora/vendorb-fable-5"
 EVAL_WINDOW = 1_000_000
 
 POLICIES: dict[str, dict[str, Any]] = {

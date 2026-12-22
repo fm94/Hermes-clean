@@ -44,7 +44,7 @@ def test_cached_desktop_agent_adopts_native_settings_without_rebuilding(tmp_path
     ctx = SimpleNamespace(session_key="desktop", session_id="chat", source=None, _interrupt_depth=0,
                           user_config=frozen, enabled_toolsets=[])
     turn = TurnRunner(runner, ctx)
-    runtime = {"api_mode": "codex_responses", "provider": "openai-codex", "base_url": "https://chatgpt.com/backend-api/codex"}
+    runtime = {"api_mode": "codex_responses", "provider": "vendorac", "base_url": "https://chatgpt.com/backend-api/codex"}
     route = {"model": "gpt-6.3-astra-900k", "runtime": runtime}
     agent = SimpleNamespace(model=route["model"], **runtime, codex_responses_native_compaction=False,
                             context_compressor=SimpleNamespace(threshold_tokens=436_000))
@@ -77,10 +77,10 @@ class TestAgentConfigSignature:
     def test_model_change_different_signature(self):
         from gateway.run import GatewayRunner
 
-        runtime = {"api_key": "sk-test12345678", "base_url": "https://openrouter.ai/api/v1",
-                    "provider": "openrouter"}
-        sig1 = GatewayRunner._agent_config_signature("claude-sonnet-4", runtime, ["hermes-telegram"], "")
-        sig2 = GatewayRunner._agent_config_signature("claude-opus-4.6", runtime, ["hermes-telegram"], "")
+        runtime = {"api_key": "sk-test12345678", "base_url": "https://vendorc.ai/api/v1",
+                    "provider": "vendorc"}
+        sig1 = GatewayRunner._agent_config_signature("vendorb-sonnet-4", runtime, ["hermes-telegram"], "")
+        sig2 = GatewayRunner._agent_config_signature("vendorb-opus-4.6", runtime, ["hermes-telegram"], "")
         assert sig1 != sig2
 
     def test_same_token_prefix_different_full_token_changes_signature(self):
@@ -90,13 +90,13 @@ class TestAgentConfigSignature:
         rt1 = {
             "api_key": "eyJhbGci.token-for-account-a",
             "base_url": "https://chatgpt.com/backend-api/codex",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_mode": "codex_responses",
         }
         rt2 = {
             "api_key": "eyJhbGci.token-for-account-b",
             "base_url": "https://chatgpt.com/backend-api/codex",
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_mode": "codex_responses",
         }
 
@@ -108,10 +108,10 @@ class TestAgentConfigSignature:
     def test_provider_change_different_signature(self):
         from gateway.run import GatewayRunner
 
-        rt1 = {"api_key": "sk-test12345678", "base_url": "https://openrouter.ai/api/v1", "provider": "openrouter"}
-        rt2 = {"api_key": "sk-test12345678", "base_url": "https://api.anthropic.com", "provider": "anthropic"}
-        sig1 = GatewayRunner._agent_config_signature("claude-sonnet-4", rt1, ["hermes-telegram"], "")
-        sig2 = GatewayRunner._agent_config_signature("claude-sonnet-4", rt2, ["hermes-telegram"], "")
+        rt1 = {"api_key": "sk-test12345678", "base_url": "https://vendorc.ai/api/v1", "provider": "vendorc"}
+        rt2 = {"api_key": "sk-test12345678", "base_url": "https://api.vendora.com", "provider": "vendora"}
+        sig1 = GatewayRunner._agent_config_signature("vendorb-sonnet-4", rt1, ["hermes-telegram"], "")
+        sig2 = GatewayRunner._agent_config_signature("vendorb-sonnet-4", rt2, ["hermes-telegram"], "")
         assert sig1 != sig2
 
     def test_capability_change_different_signature(self):
@@ -324,8 +324,8 @@ class TestAgentCacheLifecycle:
         session_key = "telegram:12345"
 
         agent = AIAgent(
-            model="anthropic/claude-sonnet-4", api_key="test",
-            base_url="https://openrouter.ai/api/v1", provider="openrouter",
+            model="vendora/vendorb-sonnet-4", api_key="test",
+            base_url="https://vendorc.ai/api/v1", provider="vendorc",
             max_iterations=5, quiet_mode=True, skip_context_files=True,
             skip_memory=True,
         )
@@ -491,8 +491,8 @@ class TestAgentCacheSpilloverLive:
         """A genuine AIAgent; no API calls are made during these tests."""
         from run_agent import AIAgent
         return AIAgent(
-            model="anthropic/claude-sonnet-4", api_key="test",
-            base_url="https://openrouter.ai/api/v1", provider="openrouter",
+            model="vendora/vendorb-sonnet-4", api_key="test",
+            base_url="https://vendorc.ai/api/v1", provider="vendorc",
             max_iterations=5, quiet_mode=True,
             skip_context_files=True, skip_memory=True,
             platform="telegram",
@@ -560,8 +560,8 @@ class TestAgentCacheIdleResume:
         from terminal_backends import lifecycle as _tt
 
         agent = AIAgent(
-            model="anthropic/claude-sonnet-4", api_key="test",
-            base_url="https://openrouter.ai/api/v1", provider="openrouter",
+            model="vendora/vendorb-sonnet-4", api_key="test",
+            base_url="https://vendorc.ai/api/v1", provider="vendorc",
             max_iterations=5, quiet_mode=True,
             skip_context_files=True, skip_memory=True,
             session_id="idle-resume-test-2",
@@ -605,15 +605,15 @@ class TestAgentCacheIdleResume:
         # Agent A: evicted from cache (soft) — terminal survives.
         # Agent B: session expired (hard) — terminal torn down.
         agent_a = AIAgent(
-            model="anthropic/claude-sonnet-4", api_key="test",
-            base_url="https://openrouter.ai/api/v1", provider="openrouter",
+            model="vendora/vendorb-sonnet-4", api_key="test",
+            base_url="https://vendorc.ai/api/v1", provider="vendorc",
             max_iterations=5, quiet_mode=True,
             skip_context_files=True, skip_memory=True,
             session_id="soft-session",
         )
         agent_b = AIAgent(
-            model="anthropic/claude-sonnet-4", api_key="test",
-            base_url="https://openrouter.ai/api/v1", provider="openrouter",
+            model="vendora/vendorb-sonnet-4", api_key="test",
+            base_url="https://vendorc.ai/api/v1", provider="vendorc",
             max_iterations=5, quiet_mode=True,
             skip_context_files=True, skip_memory=True,
             session_id="hard-session",

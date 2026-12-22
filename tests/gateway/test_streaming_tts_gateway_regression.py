@@ -106,9 +106,9 @@ def _setup_monkeypatches(monkeypatch, tmp_path):
         gateway_run,
         "_resolve_runtime_agent_kwargs",
         lambda: {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_mode": "chat_completions",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "***",
         },
     )

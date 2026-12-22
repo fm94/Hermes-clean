@@ -4,7 +4,7 @@ import { hermesApi } from '@/hermes'
 import type { LiveEngineMode, LiveHistoryMessage } from './voice-live'
 
 /**
- * Session grants for the WebSocket live engines (Grok Voice, Gemini Live, ElevenLabs):
+ * Session grants for the WebSocket live engines (Vendore Voice, Vendord Live, Vendorz):
  * the short-lived token + server-built setup that `POST
  * /api/audio/voice-live/session` mints. Minting is the one network round trip
  * a call start waits on besides the vendor handshake, and it bills nothing, so
@@ -24,11 +24,11 @@ interface CachedGrant {
 
 /** How long a minted grant may wait for its call (inside each vendor's own window). */
 export const GRANT_TTL_MS: Partial<Record<LiveEngineMode, number>> = {
-  // Gemini: newSessionExpireTime is 2 minutes after minting.
-  'gemini-live': 90_000,
-  // xAI and ElevenLabs: the client secret is minted for 300 s.
-  'elevenlabs-live': 240_000,
-  'grok-live': 240_000
+  // Vendord: newSessionExpireTime is 2 minutes after minting.
+  'vendord-live': 90_000,
+  // vendorf and Vendorz: the client secret is minted for 300 s.
+  'vendorz-live': 240_000,
+  'vendore-live': 240_000
 }
 
 const cache = new Map<string, CachedGrant>()

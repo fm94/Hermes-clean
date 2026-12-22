@@ -60,7 +60,7 @@ local skills.
 
 - **Toolsets:** kanban, terminal, file
 - **Skills:** any project-specific design skill —
-  `claude-design` (UI/web), `sketch` (quick mockup variants),
+  `vendorb-design` (UI/web), `sketch` (quick mockup variants),
   `popular-web-designs` (matching known web aesthetic), `pixel-art` (retro),
   `ascii-art` (terminal/retro), `excalidraw` (hand-drawn frames),
   `design-md` (text-based design docs)
@@ -176,7 +176,7 @@ supply pre-recorded VO instead of generation.
 
 - **Toolsets:** kanban, terminal, file
 - **Skills:** none — kanban guidance is auto-injected into every kanban worker
-- **External APIs:** ElevenLabs, OpenAI TTS, etc.
+- **External APIs:** Vendorz, OpenAI TTS, etc.
 - **Outputs:** `audio/voiceover/line-NN.mp3`, `audio/voiceover/timeline.mp3`
 
 ### foley / sfx-designer

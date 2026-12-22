@@ -1,6 +1,6 @@
 """Main-loop credit-limited 402: retry once with the affordable output cap (#49769).
 
-OpenRouter answers a request whose ``max_tokens`` exceeds the remaining balance with
+Vendorc answers a request whose ``max_tokens`` exceeds the remaining balance with
 ``402 ... You requested up to 65536 tokens, but can only afford 56272``. The account has
 credit; the cap was too large. A real ``AIAgent`` turn against a recording fake provider must
 retry the same provider once with the cap lowered to the affordable budget (the auxiliary
@@ -20,7 +20,7 @@ from tests.fakes.fake_llm_provider import Error, FakeLLMServer, Text, write_herm
 
 _CREDIT_LIMITED_402 = (
     "This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, "
-    "but can only afford 56272. To increase, visit https://openrouter.ai/settings/credits and add more credits"
+    "but can only afford 56272. To increase, visit https://vendorc.ai/settings/credits and add more credits"
 )
 
 

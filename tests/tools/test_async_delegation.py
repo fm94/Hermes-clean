@@ -928,7 +928,7 @@ def test_batch_truncation_banner_marks_only_truncated_task():
     assert banner_pos > clean_pos
 
 
-def _patch_delegation_cfg(monkeypatch, model="upstage/solar-pro-4", provider="openrouter"):
+def _patch_delegation_cfg(monkeypatch, model="vendort/solar-pro-4", provider="vendorc"):
     """Pin the delegation config the notice renderer reads (adapts the
     #97667 tests to the shipped implementation, which reads the configured
     model from config rather than the event's model field)."""
@@ -942,11 +942,11 @@ def _patch_delegation_cfg(monkeypatch, model="upstage/solar-pro-4", provider="op
 def test_batch_model_rejection_notice_prepended(monkeypatch):
     """A rejected delegation model must surface ONE config-level notice above
     the per-task blocks instead of staying buried in each summary (#97654)."""
-    rejection = "HTTP 400: upstage/solar-pro-4 is not a valid model ID"
+    rejection = "HTTP 400: vendort/solar-pro-4 is not a valid model ID"
     _patch_delegation_cfg(monkeypatch)
     evt = _make_async_evt(
         is_batch=True,
-        model="upstage/solar-pro-4",
+        model="vendort/solar-pro-4",
         goals=["task a", "task b"],
         results=[
             {
@@ -972,7 +972,7 @@ def test_batch_model_rejection_notice_prepended(monkeypatch):
     text = format_process_notification(evt)
     assert text is not None
     assert "SUBAGENT MODEL REJECTED" in text
-    assert "upstage/solar-pro-4" in text
+    assert "vendort/solar-pro-4" in text
     assert "delegation.model" in text
     # The notice precedes the per-task blocks, not just trails them.
     assert text.index("SUBAGENT MODEL REJECTED") < text.index("TASK 1/2")
@@ -980,10 +980,10 @@ def test_batch_model_rejection_notice_prepended(monkeypatch):
 
 def test_batch_model_rejection_notice_absent_when_clean(monkeypatch):
     """Ordinary summaries must not grow a model-rejection notice."""
-    _patch_delegation_cfg(monkeypatch, model="upstage/solar-pro4")
+    _patch_delegation_cfg(monkeypatch, model="vendort/solar-pro4")
     evt = _make_async_evt(
         is_batch=True,
-        model="upstage/solar-pro4",
+        model="vendort/solar-pro4",
         goals=["task a"],
         results=[
             {
@@ -1004,10 +1004,10 @@ def test_batch_model_rejection_notice_absent_when_clean(monkeypatch):
 def test_batch_model_rejection_notice_requires_configured_model_in_text(monkeypatch):
     """A model_not_found pattern naming a DIFFERENT model than the configured
     delegation model is task-level noise, not a config-level rejection."""
-    _patch_delegation_cfg(monkeypatch, model="upstage/solar-pro4")
+    _patch_delegation_cfg(monkeypatch, model="vendort/solar-pro4")
     evt = _make_async_evt(
         is_batch=True,
-        model="upstage/solar-pro4",
+        model="vendort/solar-pro4",
         goals=["task a"],
         results=[
             {

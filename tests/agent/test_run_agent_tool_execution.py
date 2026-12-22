@@ -947,7 +947,7 @@ class TestMcpParallelToolBatch:
 class TestHandleMaxIterations:
     @pytest.mark.parametrize("api_mode,platform", [
         ("chat_completions", "cli"), ("chat_completions", "cron"),
-        ("anthropic_messages", "cli"),
+        ("vendora_messages", "cli"),
     ])
     def test_summary_interrupt_aborts_only_its_request(self, agent, monkeypatch, api_mode, platform):
         agent.api_mode = api_mode
@@ -969,16 +969,16 @@ class TestHandleMaxIterations:
         agent.client.chat.completions.create.side_effect = blocked
         request_client.chat.completions.create.side_effect = blocked
         monkeypatch.setattr(agent, "_create_request_openai_client", lambda **kw: request_client)
-        monkeypatch.setattr(agent, "_create_request_anthropic_client", lambda **kw: request_client)
+        monkeypatch.setattr(agent, "_create_request_vendora_client", lambda **kw: request_client)
         monkeypatch.setattr(agent, "_abort_request_openai_client", abort)
-        monkeypatch.setattr(agent, "_abort_request_anthropic_client", abort)
+        monkeypatch.setattr(agent, "_abort_request_vendora_client", abort)
         monkeypatch.setattr(agent, "_close_request_openai_client", lambda *a, **kw: None)
-        monkeypatch.setattr(agent, "_close_request_anthropic_client", lambda *a, **kw: None)
-        if api_mode == "anthropic_messages":
-            agent._is_anthropic_oauth = False
+        monkeypatch.setattr(agent, "_close_request_vendora_client", lambda *a, **kw: None)
+        if api_mode == "vendora_messages":
+            agent._is_vendora_oauth = False
             transport = SimpleNamespace(build_kwargs=lambda **kw: {"model": "fixture", "messages": kw["messages"]})
             monkeypatch.setattr(agent, "_get_transport", lambda: transport)
-            monkeypatch.setattr(agent, "_anthropic_messages_create", blocked)
+            monkeypatch.setattr(agent, "_vendora_messages_create", blocked)
 
         raised = []
 
@@ -1145,9 +1145,9 @@ class TestHandleMaxIterations:
         complete_logical.assert_called_once()
         assert complete_logical.call_args.kwargs == {"outcome": "failed"}
 
-    def test_summary_skips_reasoning_for_unsupported_openrouter_model(self, agent):
-        agent.base_url = "https://openrouter.ai/api/v1"
-        agent.model = "minimax/minimax-m2.5"
+    def test_summary_skips_reasoning_for_unsupported_vendorc_model(self, agent):
+        agent.base_url = "https://vendorc.ai/api/v1"
+        agent.model = "vendorak/vendorak-m2.5"
         resp = _mock_response(content="Summary")
         agent.client.chat.completions.create.return_value = resp
         agent._cached_system_prompt = "You are helpful."
@@ -1248,8 +1248,8 @@ class TestHandleMaxIterations:
         """Regression: the max-iterations summary request must NOT carry
         Chat-Completions-schema-foreign keys — tool_name (SQLite FTS
         bookkeeping), codex_* reasoning carriers, or internal _-prefixed
-        scaffolding. Strict gateways (Fireworks-backed OpenCode Go, Mistral,
-        Kimi) reject these with 'Extra inputs are not permitted, field:
+        scaffolding. Strict gateways (Vendork-backed Vendorv Go, Vendorg,
+        Vendoraf) reject these with 'Extra inputs are not permitted, field:
         messages[N].tool_name'. The transport's convert_messages() strips
         them on the main loop; this hand-built summary path must mirror it."""
         agent.client.chat.completions.create.return_value = _mock_response(content="Summary")
@@ -1301,11 +1301,11 @@ class TestHandleMaxIterations:
         to cron's completion/error delivery lifecycle (#70943).
         """
         agent.api_mode = "codex_responses"
-        agent.provider = "xai-oauth"
+        agent.provider = "vendorf-oauth"
         agent.base_url = "https://api.x.ai/v1"
         agent._base_url_lower = agent.base_url.lower()
         agent._base_url_hostname = "api.x.ai"
-        agent.model = "grok-4.5"
+        agent.model = "vendore-4.5"
         agent.platform = "cron"
         agent._cached_system_prompt = "You are helpful."
         response = SimpleNamespace(
@@ -1336,11 +1336,11 @@ class TestHandleMaxIterations:
     def test_codex_summary_retry_uses_interruptible_request_path(self, agent):
         """The empty-summary retry must use the same bounded request seam."""
         agent.api_mode = "codex_responses"
-        agent.provider = "xai-oauth"
+        agent.provider = "vendorf-oauth"
         agent.base_url = "https://api.x.ai/v1"
         agent._base_url_lower = agent.base_url.lower()
         agent._base_url_hostname = "api.x.ai"
-        agent.model = "grok-4.5"
+        agent.model = "vendore-4.5"
         agent.platform = "cron"
         agent._cached_system_prompt = "You are helpful."
 
@@ -1374,7 +1374,7 @@ class TestHandleMaxIterations:
 
     def test_codex_summary_sanitizes_orphan_tool_results(self, agent):
         agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent._base_url_lower = agent.base_url.lower()
         agent._base_url_hostname = "chatgpt.com"
@@ -1422,7 +1422,7 @@ class TestHandleMaxIterations:
         Responses backends 400 on ``tool_choice`` without ``tools``.
         """
         agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent._base_url_lower = agent.base_url.lower()
         agent._base_url_hostname = "chatgpt.com"

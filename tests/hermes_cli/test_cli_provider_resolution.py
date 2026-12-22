@@ -115,8 +115,8 @@ def _import_cli():
         if name == "cli" or name == "run_agent" or name == "tools" or name.startswith("tools."):
             sys.modules.pop(name, None)
 
-    if "firecrawl" not in sys.modules:
-        sys.modules["firecrawl"] = types.SimpleNamespace(Firecrawl=object)
+    if "vendoraa" not in sys.modules:
+        sys.modules["vendoraa"] = types.SimpleNamespace(Vendoraa=object)
 
     try:
         importlib.import_module("prompt_toolkit")
@@ -131,10 +131,10 @@ def test_provider_flag_uses_named_custom_default_model(monkeypatch):
     monkeypatch.setitem(
         cli.CLI_CONFIG,
         "model",
-        {"default": "tencent/hy3:free", "provider": "nous"},
+        {"default": "vendoraq/hy3:free", "provider": "nous"},
     )
     config = {
-        "model": {"default": "tencent/hy3:free", "provider": "nous"},
+        "model": {"default": "vendoraq/hy3:free", "provider": "nous"},
         "providers": {
             "gmk-lan": {
                 "name": "GMK Local",
@@ -159,10 +159,10 @@ def test_explicit_model_wins_over_provider_default_model(monkeypatch):
     monkeypatch.setitem(
         cli.CLI_CONFIG,
         "model",
-        {"default": "tencent/hy3:free", "provider": "nous"},
+        {"default": "vendoraq/hy3:free", "provider": "nous"},
     )
     config = {
-        "model": {"default": "tencent/hy3:free", "provider": "nous"},
+        "model": {"default": "vendoraq/hy3:free", "provider": "nous"},
         "providers": {
             "gmk-lan": {
                 "name": "GMK Local",
@@ -205,8 +205,8 @@ def test_startup_alias_base_url_reaches_runtime_resolution(
         "model",
         {
             "default": "fallback-model",
-            "provider": "openrouter",
-            "base_url": "https://openrouter.ai/api/v1",
+            "provider": "vendorc",
+            "base_url": "https://vendorc.ai/api/v1",
         },
     )
     monkeypatch.setattr(
@@ -241,7 +241,7 @@ def test_provider_flag_logs_when_custom_default_model_cannot_resolve(monkeypatch
     monkeypatch.setitem(
         cli.CLI_CONFIG,
         "model",
-        {"default": "tencent/hy3:free", "provider": "nous"},
+        {"default": "vendoraq/hy3:free", "provider": "nous"},
     )
 
     def _boom(_name):
@@ -255,7 +255,7 @@ def test_provider_flag_logs_when_custom_default_model_cannot_resolve(monkeypatch
     with caplog.at_level("WARNING"):
         shell = cli.HermesCLI(provider="gmk-lan", compact=True, max_turns=1)
 
-    assert shell.model == "tencent/hy3:free"
+    assert shell.model == "vendoraq/hy3:free"
     assert any(
         "gmk-lan" in rec.getMessage() and "catalog unavailable" in rec.getMessage()
         for rec in caplog.records
@@ -273,9 +273,9 @@ def test_runtime_resolution_failure_is_not_sticky(monkeypatch):
         if calls["count"] == 1:
             raise RuntimeError("temporary auth failure")
         return {
-            "provider": "openrouter",
+            "provider": "vendorc",
             "api_mode": "chat_completions",
-            "base_url": "https://openrouter.ai/api/v1",
+            "base_url": "https://vendorc.ai/api/v1",
             "api_key": "test-key",
             "source": "env/config",
         }
@@ -298,7 +298,7 @@ def test_runtime_resolution_failure_is_not_sticky(monkeypatch):
 
 
 def test_ensure_runtime_credentials_passes_cli_model_as_target_model(monkeypatch):
-    """`hermes -m mimo-v2.5 --provider opencode-go` must resolve credentials for the model the
+    """`hermes -m vendoram-v2.5 --provider vendorv-go` must resolve credentials for the model the
     CLI will send: the Zen/Go rungs key off the effective model, and without target_model a
     `*-free` config default decides the api_mode/base_url for an explicit paid model (#112600)."""
     cli = _import_cli()
@@ -307,19 +307,19 @@ def test_ensure_runtime_credentials_passes_cli_model_as_target_model(monkeypatch
     def _runtime_resolve(**kwargs):
         seen.update(kwargs)
         return {
-            "provider": "opencode-go",
+            "provider": "vendorv-go",
             "api_mode": "chat_completions",
-            "base_url": "https://opencode.ai/zen/go/v1",
+            "base_url": "https://vendorv.ai/zen/go/v1",
             "api_key": "test-key",
             "source": "env",
         }
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _runtime_resolve)
-    shell = cli.HermesCLI(model="mimo-v2.5", provider="opencode-go", compact=True, max_turns=1)
+    shell = cli.HermesCLI(model="vendoram-v2.5", provider="vendorv-go", compact=True, max_turns=1)
 
     assert shell._ensure_runtime_credentials() is True
-    assert seen["requested"] == "opencode-go"
-    assert seen["target_model"] == "mimo-v2.5"
+    assert seen["requested"] == "vendorv-go"
+    assert seen["target_model"] == "vendoram-v2.5"
 
 
 
@@ -334,25 +334,25 @@ def test_fallback_runtime_resolves_the_fallback_entry_model(monkeypatch, tmp_pat
     home = tmp_path / "hermes"
     home.mkdir()
     (home / "config.yaml").write_text(
-        "model:\n  default: mimo-v2.5-free\n  provider: opencode\n  base_url: https://opencode.ai/zen/v1\n")
+        "model:\n  default: vendoram-v2.5-free\n  provider: vendorv\n  base_url: https://vendorv.ai/zen/v1\n")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("OPENCODE_GO_API_KEY", "sk-test-go")
+    monkeypatch.setenv("VENDORV_GO_API_KEY", "sk-test-go")
     monkeypatch.setattr("cli._cprint", lambda *a, **k: None, raising=False)
 
     shell = CLIAgentSetupMixin.__new__(CLIAgentSetupMixin)
-    shell._fallback_model = [{"provider": "opencode-go", "model": "mimo-v2.5"}]
-    runtime = shell._resolve_fallback_runtime(AuthError("no key", provider="opencode-zen", code="missing_api_key"))
+    shell._fallback_model = [{"provider": "vendorv-go", "model": "vendoram-v2.5"}]
+    runtime = shell._resolve_fallback_runtime(AuthError("no key", provider="vendorv-zen", code="missing_api_key"))
 
     assert runtime is not None
-    assert shell.model == "mimo-v2.5"
-    assert runtime["base_url"] == "https://opencode.ai/zen/go/v1"
+    assert shell.model == "vendoram-v2.5"
+    assert runtime["base_url"] == "https://vendorv.ai/zen/go/v1"
 
 
 def _quota_auth_error():
     from hermes_cli.auth import CODEX_RATE_LIMITED_CODE, AuthError
     return AuthError(
         "Codex provider quota exhausted (429); retry after 1839s. Credentials are still valid.",
-        provider="openai-codex",
+        provider="vendorac",
         code=CODEX_RATE_LIMITED_CODE,
         relogin_required=False,
     )
@@ -361,7 +361,7 @@ def _quota_auth_error():
 @pytest.mark.parametrize(("exc_factory", "expected", "absent"), [
     (_quota_auth_error, "quota exhausted", "auth failed"),
     (lambda: __import__("hermes_cli.auth", fromlist=["AuthError"]).AuthError(
-        "no key", provider="openai-codex", code="missing_api_key"), "Primary auth failed", "quota exhausted"),
+        "no key", provider="vendorac", code="missing_api_key"), "Primary auth failed", "quota exhausted"),
 ])
 def test_fallback_runtime_labels_quota_outage_and_bad_credentials_distinctly(monkeypatch, tmp_path, exc_factory, expected, absent):
     """A 429 at credential resolution is quota, not bad credentials (#117482); a real
@@ -406,7 +406,7 @@ def test_ensure_runtime_credentials_records_quota_vs_bad_key(monkeypatch, tmp_pa
 
     quota_shell = CLIAgentSetupMixin.__new__(CLIAgentSetupMixin)
     quota_shell.model = "gpt-x"
-    quota_shell.requested_provider = "openai-codex"
+    quota_shell.requested_provider = "vendorac"
     quota_shell._explicit_api_key = None
     quota_shell._explicit_base_url = None
     quota_shell._fallback_model = []
@@ -415,12 +415,12 @@ def test_ensure_runtime_credentials_records_quota_vs_bad_key(monkeypatch, tmp_pa
     assert quota_shell._credentials_rate_limited is True
 
     def _raise_missing(**kw):
-        raise AuthError("no key", provider="openai-codex", code="missing_api_key")
+        raise AuthError("no key", provider="vendorac", code="missing_api_key")
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _raise_missing)
     bad_shell = CLIAgentSetupMixin.__new__(CLIAgentSetupMixin)
     bad_shell.model = "gpt-x"
-    bad_shell.requested_provider = "openai-codex"
+    bad_shell.requested_provider = "vendorac"
     bad_shell._explicit_api_key = None
     bad_shell._explicit_base_url = None
     bad_shell._fallback_model = []
@@ -454,7 +454,7 @@ def test_model_flow_nous_does_not_restore_stale_custom_api_key(tmp_path, monkeyp
             {
                 "model": {
                     "provider": "custom",
-                    "default": "glm-5.2",
+                    "default": "vendoraj-5.2",
                     "base_url": "https://api.neuralwatt.com/v1",
                     "api_key": "${NEURALWATT_API_KEY}",
                     "api_mode": "chat_completions",
@@ -465,7 +465,7 @@ def test_model_flow_nous_does_not_restore_stale_custom_api_key(tmp_path, monkeyp
     )
 
     stale_config = yaml.safe_load(config_path.read_text()) or {}
-    selected_model = "deepseek/deepseek-v4-flash"
+    selected_model = "vendorad/vendorad-v4-flash"
 
     monkeypatch.setattr(
         "hermes_cli.auth.get_provider_auth_state",
@@ -500,7 +500,7 @@ def test_model_flow_nous_does_not_restore_stale_custom_api_key(tmp_path, monkeyp
         lambda config: None,
     )
 
-    hermes_main._model_flow_nous(stale_config, current_model="glm-5.2")
+    hermes_main._model_flow_nous(stale_config, current_model="vendoraj-5.2")
 
     config = yaml.safe_load(config_path.read_text()) or {}
     model = config.get("model")
@@ -523,11 +523,11 @@ def _seed_stale_custom_model(tmp_path, monkeypatch):
             {
                 "model": {
                     "provider": "custom",
-                    "default": "glm-5.2",
+                    "default": "vendoraj-5.2",
                     "base_url": "https://api.neuralwatt.com/v1",
                     "api_key": "${NEURALWATT_API_KEY}",
                     "api": "legacy-stale-key",
-                    "api_mode": "anthropic_messages",
+                    "api_mode": "vendora_messages",
                 }
             },
             sort_keys=False,
@@ -555,13 +555,13 @@ def test_codex_provider_uses_config_model(monkeypatch):
     # Set model via config
     monkeypatch.setitem(cli.CLI_CONFIG, "model", {
         "default": "gpt-5.2-codex",
-        "provider": "openai-codex",
+        "provider": "vendorac",
         "base_url": "https://chatgpt.com/backend-api/codex",
     })
 
     def _runtime_resolve(**kwargs):
         return {
-            "provider": "openai-codex",
+            "provider": "vendorac",
             "api_mode": "codex_responses",
             "base_url": "https://chatgpt.com/backend-api/codex",
             "api_key": "fake-codex-token",
@@ -579,7 +579,7 @@ def test_codex_provider_uses_config_model(monkeypatch):
     shell = cli.HermesCLI(compact=True, max_turns=1)
 
     assert shell._ensure_runtime_credentials() is True
-    assert shell.provider == "openai-codex"
+    assert shell.provider == "vendorac"
     # Model from config (may be normalized by codex provider logic)
     assert "codex" in shell.model.lower()
     # LLM_MODEL env var is NOT used
@@ -597,24 +597,24 @@ def test_startup_fallback_re_resolves_reasoning_for_the_fallback_model(monkeypat
     ``--reasoning`` is the user's intent for this run and survives the swap."""
     cli = _import_cli()
     monkeypatch.setattr(cli, "_cprint", lambda *a, **k: None)
-    monkeypatch.setitem(cli.CLI_CONFIG, "model", {"default": "primary-model", "provider": "openai-codex"})
-    monkeypatch.setitem(cli.CLI_CONFIG, "fallback_providers", [{"provider": "zai", "model": "glm-5.3-flash"}])
+    monkeypatch.setitem(cli.CLI_CONFIG, "model", {"default": "primary-model", "provider": "vendorac"})
+    monkeypatch.setitem(cli.CLI_CONFIG, "fallback_providers", [{"provider": "vendorbl", "model": "vendoraj-5.3-flash"}])
     monkeypatch.setitem(cli.CLI_CONFIG, "agent", {
         **cli.CLI_CONFIG.get("agent", {}), "reasoning_effort": "medium",
-        "reasoning_overrides": {"glm-5.3-flash": "high"}})
+        "reasoning_overrides": {"vendoraj-5.3-flash": "high"}})
 
     def _runtime_resolve(requested=None, **kwargs):
-        if requested == "openai-codex":
-            raise AuthError("quota exhausted", provider="openai-codex", code="auth_failed")
-        return {"provider": "zai", "api_mode": "chat_completions",
-                "base_url": "https://api.z.ai/api/coding/paas/v4", "api_key": "sk-zai", "source": "env"}
+        if requested == "vendorac":
+            raise AuthError("quota exhausted", provider="vendorac", code="auth_failed")
+        return {"provider": "vendorbl", "api_mode": "chat_completions",
+                "base_url": "https://api.z.ai/api/coding/paas/v4", "api_key": "sk-vendorbl", "source": "env"}
 
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _runtime_resolve)
     shell = cli.HermesCLI(compact=True, max_turns=1, reasoning=reasoning_flag)
     assert shell.reasoning_config["effort"] == ("medium" if reasoning_flag is None else reasoning_flag)
 
     assert shell._ensure_runtime_credentials() is True
-    assert (shell.model, shell.provider) == ("glm-5.3-flash", "zai")
+    assert (shell.model, shell.provider) == ("vendoraj-5.3-flash", "vendorbl")
     assert shell.reasoning_config["effort"] == expected_effort
 
 
@@ -828,10 +828,10 @@ def test_save_custom_provider_uses_provided_name(monkeypatch, tmp_path):
         saved.update(cfg)
     monkeypatch.setattr("hermes_cli.config.save_config", _save)
 
-    _save_custom_provider("http://localhost:11434/v1", name="Ollama")
+    _save_custom_provider("http://localhost:11434/v1", name="Vendorx")
     entries = saved.get("custom_providers", [])
     assert len(entries) == 1
-    assert entries[0]["name"] == "Ollama"
+    assert entries[0]["name"] == "Vendorx"
 
 
 def test_save_custom_provider_references_the_key_instead_of_inlining_it(monkeypatch, tmp_path):
@@ -850,7 +850,7 @@ def test_save_custom_provider_references_the_key_instead_of_inlining_it(monkeypa
     _save_custom_provider(
         "http://localhost:11434/v1",
         api_key="sk-secret",
-        name="Ollama",
+        name="Vendorx",
         key_env="HERMES_CUSTOM_LOCALHOST_11434_API_KEY",
     )
 

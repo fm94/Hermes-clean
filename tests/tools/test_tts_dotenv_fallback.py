@@ -20,13 +20,13 @@ def isolate_env(monkeypatch):
     ``os.environ`` already satisfies the lookup.
     """
     for key in (
-        "ELEVENLABS_API_KEY",
-        "XAI_API_KEY",
-        "XAI_BASE_URL",
-        "MINIMAX_API_KEY",
-        "MISTRAL_API_KEY",
-        "GEMINI_API_KEY",
-        "GEMINI_BASE_URL",
+        "VENDORZ_API_KEY",
+        "VENDORF_API_KEY",
+        "VENDORF_BASE_URL",
+        "VENDORAK_API_KEY",
+        "VENDORG_API_KEY",
+        "VENDORD_API_KEY",
+        "VENDORD_BASE_URL",
         "GOOGLE_API_KEY",
     ):
         monkeypatch.delenv(key, raising=False)
@@ -42,22 +42,22 @@ class TestDotenvFallbackPerProvider:
     ``ValueError("X_API_KEY not set")``.
     """
 
-    def test_elevenlabs_reads_dotenv_key(self, tmp_path):
+    def test_vendorz_reads_dotenv_key(self, tmp_path):
         from tools import tts_tool
 
         with patch("hermes_cli.config.get_env_value", return_value="el-dotenv-key"), \
-             patch.object(tts_tool, "_import_elevenlabs") as mock_import:
+             patch.object(tts_tool, "_import_vendorz") as mock_import:
             mock_client = MagicMock()
             mock_client.text_to_speech.convert.return_value = iter([b"audio"])
             mock_import.return_value = MagicMock(return_value=mock_client)
 
             output = str(tmp_path / "out.mp3")
-            tts_tool._generate_elevenlabs("hi", output, {})
+            tts_tool._generate_vendorz("hi", output, {})
 
             mock_import.return_value.assert_called_once_with(api_key="el-dotenv-key")
 
-    def test_xai_reads_dotenv_key(self, tmp_path):
-        """xAI TTS resolves credentials through ``hermes_cli.auth_xai``, which reads the
+    def test_vendorf_reads_dotenv_key(self, tmp_path):
+        """vendorf TTS resolves credentials through ``hermes_cli.auth_vendorf``, which reads the
         canonical ``hermes_cli.config.get_env_value`` — the dotenv contract from #17140.
         """
         from tools import tts_tool
@@ -72,14 +72,14 @@ class TestDotenvFallbackPerProvider:
             response.raise_for_status = MagicMock()
             return response
 
-        with patch("hermes_cli.config.get_env_value", return_value="xai-dotenv-key"), \
+        with patch("hermes_cli.config.get_env_value", return_value="vendorf-dotenv-key"), \
              patch("requests.post", side_effect=fake_post):
-            tts_tool._generate_xai_tts("hi", str(tmp_path / "out.mp3"), {})
+            tts_tool._generate_vendorf_tts("hi", str(tmp_path / "out.mp3"), {})
 
-        assert captured["headers"]["Authorization"] == "Bearer xai-dotenv-key"
+        assert captured["headers"]["Authorization"] == "Bearer vendorf-dotenv-key"
 
 
-    def test_gemini_reads_dotenv_key(self, tmp_path):
+    def test_vendord_reads_dotenv_key(self, tmp_path):
         from tools import tts_tool
 
         captured: dict = {}
@@ -108,23 +108,23 @@ class TestDotenvFallbackPerProvider:
             response.raise_for_status = MagicMock()
             return response
 
-        # GEMINI_API_KEY hits the first branch; GOOGLE_API_KEY would only be
+        # VENDORD_API_KEY hits the first branch; GOOGLE_API_KEY would only be
         # consulted if the first returned None. Use a side-effect-style mock
         # to verify the lookup order matches the production code.
         seen_lookups: list = []
 
         def fake_get_env_value(key):
             seen_lookups.append(key)
-            if key == "GEMINI_API_KEY":
-                return "gemini-dotenv-key"
+            if key == "VENDORD_API_KEY":
+                return "vendord-dotenv-key"
             return None
 
         with patch("hermes_cli.config.get_env_value", side_effect=fake_get_env_value), \
              patch("requests.post", side_effect=fake_post):
-            tts_tool._generate_gemini_tts("hi", str(tmp_path / "out.wav"), {})
+            tts_tool._generate_vendord_tts("hi", str(tmp_path / "out.wav"), {})
 
-        assert "GEMINI_API_KEY" in seen_lookups
-        assert captured["headers"]["x-goog-api-key"] == "gemini-dotenv-key"
+        assert "VENDORD_API_KEY" in seen_lookups
+        assert captured["headers"]["x-goog-api-key"] == "vendord-dotenv-key"
         assert "key" not in captured["params"]
 
 
@@ -136,25 +136,25 @@ class TestRegressionGuard:
     key while ``os.environ`` does not.
     """
 
-    def test_minimax_missing_when_only_in_dotenv_before_fix(self, tmp_path, monkeypatch):
+    def test_vendorak_missing_when_only_in_dotenv_before_fix(self, tmp_path, monkeypatch):
         from tools import tts_tool
 
-        monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORAK_API_KEY", raising=False)
 
         # Simulate ~/.hermes/.env carrying the key (load_env returns the dict
         # that get_env_value falls back to). The pre-fix ``os.getenv`` call
         # ignores this entirely and raises ValueError.
         with patch(
             "hermes_cli.config.load_env",
-            return_value={"MINIMAX_API_KEY": "dotenv-secret"},
+            return_value={"VENDORAK_API_KEY": "dotenv-secret"},
         ):
             # Sanity-check: get_env_value resolves through load_env when
             # os.environ is empty.
             from hermes_cli.config import get_env_value as live_get
-            assert live_get("MINIMAX_API_KEY") == "dotenv-secret"
+            assert live_get("VENDORAK_API_KEY") == "dotenv-secret"
 
             # And the production code path now consumes the resolved value
-            # instead of raising "MINIMAX_API_KEY not set".
+            # instead of raising "VENDORAK_API_KEY not set".
             captured: dict = {}
 
             def fake_post(url, **kwargs):
@@ -168,29 +168,29 @@ class TestRegressionGuard:
                 return response
 
             with patch("requests.post", side_effect=fake_post):
-                tts_tool._generate_minimax_tts(
+                tts_tool._generate_vendorak_tts(
                     "hi", str(tmp_path / "out.mp3"), {}
                 )
 
             assert captured["headers"]["Authorization"] == "Bearer dotenv-secret"
 
-    def test_check_tts_requirements_sees_dotenv_minimax(self, monkeypatch):
+    def test_check_tts_requirements_sees_dotenv_vendorak(self, monkeypatch):
         """``check_tts_requirements`` is the gate that decides whether
         ``/voice on`` is even offered. If it only checked ``os.environ`` it
-        would say "no provider available" for users who keep MINIMAX_API_KEY
+        would say "no provider available" for users who keep VENDORAK_API_KEY
         in ``~/.hermes/.env``, even though the dispatcher would later succeed.
         """
         from tools import tts_tool
 
-        monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORAK_API_KEY", raising=False)
 
         with patch(
             "hermes_cli.config.load_env",
-            return_value={"MINIMAX_API_KEY": "dotenv-secret"},
+            return_value={"VENDORAK_API_KEY": "dotenv-secret"},
         ), patch.object(
-            tts_tool, "_load_tts_config", return_value={"provider": "minimax"}
+            tts_tool, "_load_tts_config", return_value={"provider": "vendorak"}
         ), patch.object(tts_tool, "_import_edge_tts", side_effect=ImportError), \
-             patch.object(tts_tool, "_import_elevenlabs", side_effect=ImportError), \
+             patch.object(tts_tool, "_import_vendorz", side_effect=ImportError), \
              patch.object(tts_tool, "_import_openai_client", side_effect=ImportError), \
              patch.object(tts_tool, "_check_neutts_available", return_value=False), \
              patch.object(tts_tool, "_check_kittentts_available", return_value=False):

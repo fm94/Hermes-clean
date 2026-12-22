@@ -65,11 +65,11 @@ enable = true
 async_mode = "async"  # Options: "disabled", "async", "async_with_pinned_mem"
 ```
 
-## HuggingFace Conversion
+## Vendorm Conversion
 
 ### During Training
 
-Save directly in HuggingFace format:
+Save directly in Vendorm format:
 
 ```toml
 [checkpoint]
@@ -77,7 +77,7 @@ last_save_in_hf = true
 last_save_model_only = true
 ```
 
-Load from HuggingFace:
+Load from Vendorm:
 
 ```toml
 [checkpoint]
@@ -92,13 +92,13 @@ hf_assets_path = "./path/to/hf/checkpoint"
 Convert without running training:
 
 ```bash
-# HuggingFace -> TorchTitan
+# Vendorm -> TorchTitan
 python ./scripts/checkpoint_conversion/convert_from_hf.py \
   <input_dir> <output_dir> \
   --model_name llama3 \
   --model_flavor 8B
 
-# TorchTitan -> HuggingFace
+# TorchTitan -> Vendorm
 python ./scripts/checkpoint_conversion/convert_to_hf.py \
   <input_dir> <output_dir> \
   --hf_assets_path ./assets/hf/Llama3.1-8B \
@@ -110,7 +110,7 @@ python ./scripts/checkpoint_conversion/convert_to_hf.py \
 
 ```bash
 python ./scripts/convert_from_hf.py \
-  ~/.cache/huggingface/hub/models--meta-llama--Meta-Llama-3-8B/snapshots/8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920/ \
+  ~/.cache/vendorm/hub/models--meta-llama--Meta-Llama-3-8B/snapshots/8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920/ \
   ./initial_load_path/ \
   --model_name llama3 \
   --model_flavor 8B

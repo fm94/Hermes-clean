@@ -201,7 +201,7 @@ HOSTED_TOOL_ALLOWLIST = frozenset({
 
 # Agent features outside tool dispatch that read or write this host's profile state, or run here.
 HOST_FEATURES = frozenset({
-    "context_files",              # AGENTS.md / CLAUDE.md / .cursorrules / SOUL.md in the system prompt
+    "context_files",              # AGENTS.md / VENDORB.md / .cursorrules / SOUL.md in the system prompt
     "subdirectory_hints",         # AGENTS.md found beside the paths a tool call names
     "context_references",         # @file / @diff / @url expansion of the user's message
     "workspace_snapshot",         # git and project facts for the system prompt

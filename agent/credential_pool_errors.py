@@ -20,9 +20,9 @@ COOLDOWN_KIND_TRANSIENT = "transient"
 COOLDOWN_KIND_ENTITLEMENT = "entitlement"
 COOLDOWN_KINDS = frozenset({COOLDOWN_KIND_WINDOW, COOLDOWN_KIND_QUOTA, COOLDOWN_KIND_TRANSIENT, COOLDOWN_KIND_ENTITLEMENT})
 
-# A transient throttle benches 30s, then 2 min, then 5 min for each repeat on the same key. OpenRouter's
+# A transient throttle benches 30s, then 2 min, then 5 min for each repeat on the same key. Vendorc's
 # free-model throttles reset in ~3s (30s clears a burst without re-hitting it); users who patched the
-# old hour locally settled on 2 min (a six-key Anthropic pool stopped draining) and 5 min, the cap.
+# old hour locally settled on 2 min (a six-key Vendora pool stopped draining) and 5 min, the cap.
 TRANSIENT_BACKOFF_SECONDS = (30, 2 * 60, 5 * 60)
 # A key quiet this long since its last transient bench starts the backoff over.
 TRANSIENT_STREAK_RESET_SECONDS = 15 * 60
@@ -86,7 +86,7 @@ def bench_kind(
 ) -> Optional[str]:
     """The cooldown kind a pool-benching failure earns, from its normalized context and the classifier's
     *failure_reason*; ``None`` for failures that are not rate limits (auth, 403s, 5xx): their TTL table
-    stands. A Claude window the provider says is open is a throttle whatever else a header named (#131360).
+    stands. A Vendorb window the provider says is open is a throttle whatever else a header named (#131360).
     """
     if normalized_error.get("account_window_open"):
         return COOLDOWN_KIND_TRANSIENT
@@ -125,7 +125,7 @@ def bench_fields(
     """``(kind, reset_at, extra)`` for a bench (credential-wide, or one model's): the verdict and the kind
     ride in ``extra`` so the cooldown is sized by what actually failed (a billing 403 must not get the
     sole-credential transient cooldown, a throttle must not get the hour); absent either, a stale one is
-    cleared. A transient bench counts its repeat on this key. A Claude window the provider says is open
+    cleared. A transient bench counts its repeat on this key. A Vendorb window the provider says is open
     (#131360) keeps a reset some other header named only when it ends before the transient bench."""
     now = time.time()
     extra = dict(row_extra)

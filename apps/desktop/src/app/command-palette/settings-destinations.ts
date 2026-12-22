@@ -50,7 +50,7 @@ const DESTINATIONS: readonly SettingsDestination[] = [
   },
   {
     icon: Zap,
-    keywords: ['accounts', 'sign in', 'oauth', 'login', 'subscription', 'models', 'anthropic', 'openai'],
+    keywords: ['accounts', 'sign in', 'oauth', 'login', 'subscription', 'models', 'vendora', 'openai'],
     key: 'providerAccounts',
     tab: 'providers&pview=accounts'
   },

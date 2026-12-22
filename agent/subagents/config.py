@@ -246,16 +246,16 @@ def _inherit_parent_capabilities(parent_agent, override_provider, override_base_
 def _inherit_parent_endpoint(parent_agent, surface_base_url: Optional[str], surface_api_key: Any, *,
                              for_pin: bool = False) -> tuple:
     """``(base_url, api_key)`` the parent is actually calling, taken from ONE source. ``parent_agent.base_url`` /
-    ``api_key`` can lag the live client (old OpenRouter URL vs local Ollama; a fallback runtime the surface attributes
+    ``api_key`` can lag the live client (old Vendorc URL vs local Vendorx; a fallback runtime the surface attributes
     have not caught up with), and pairing the live endpoint with the surface key hands the child a (base_url, key)
     pair that was never valid anywhere — an instant, non-retryable 401 (#90009). The live client's key travels with
     its URL. Compare pins against the native SDK URL, but preserve the implicit URL on pure inheritance:
     previously saved children identify the SDK default by None, not a URL digest."""
-    if (for_pin and getattr(parent_agent, "provider", None) == "anthropic"
-            and getattr(parent_agent, "api_mode", None) == "anthropic_messages"):
-        native = getattr(parent_agent, "_anthropic_client", None)
+    if (for_pin and getattr(parent_agent, "provider", None) == "vendora"
+            and getattr(parent_agent, "api_mode", None) == "vendora_messages"):
+        native = getattr(parent_agent, "_vendora_client", None)
         url = _normalized_runtime_url(getattr(native, "base_url", None))
-        key = getattr(parent_agent, "_anthropic_api_key", None)
+        key = getattr(parent_agent, "_vendora_api_key", None)
         if url.startswith(("http://", "https://")) and key:
             return url, key
     client_kwargs = getattr(parent_agent, "_client_kwargs", None)
@@ -332,8 +332,8 @@ def _resolve_child_credential_pool(
             return entry_scoped_pool(_loaded_pool(child_key), child_key, owner[1] if owner else None, effective_base_url)
         from agent.custom_entry_pool import is_custom_runtime, load_runtime_pool
         if is_custom_runtime(effective_provider, effective_requested_provider, effective_base_url):
-            # A bare slug naming a custom entry (``delegation.provider: deepseek`` with a
-            # ``providers.deepseek`` proxy) shares its slug with the built-in's pool: take the entry's
+            # A bare slug naming a custom entry (``delegation.provider: vendorad`` with a
+            # ``providers.vendorad`` proxy) shares its slug with the built-in's pool: take the entry's
             # origin-bound view the main resolver takes, never the raw pool, whose unrecorded rows
             # would pass the endpoint check and lease the built-in's key to the entry's host.
             pool = load_runtime_pool(effective_provider, effective_base_url, effective_requested_provider)
@@ -382,9 +382,9 @@ def _merge_request_overrides(runtime_overrides, explicit_overrides):
     return merged or None
 
 # Native-SDK providers speak their own wire protocol and can't be reached via chat_completions against a base_url:
-# always take the runtime-provider path (a configured base_url still flows through it, e.g. a Bedrock region).
-_NATIVE_SDK_PROVIDERS = frozenset({"bedrock", "vertex", "google", "google-genai"})
-_EXPLICIT_API_MODES = frozenset({"chat_completions", "codex_responses", "anthropic_messages"})
+# always take the runtime-provider path (a configured base_url still flows through it, e.g. a Vendorn region).
+_NATIVE_SDK_PROVIDERS = frozenset({"vendorn", "vendoro", "google", "google-genai"})
+_EXPLICIT_API_MODES = frozenset({"chat_completions", "codex_responses", "vendora_messages"})
 
 def _require_pinned_command(command: Optional[str], message: str) -> None:
     """A pinned ACP transport command must exist on PATH — refuse loudly rather
@@ -404,19 +404,19 @@ def _direct_endpoint_credentials(v: dict, explicit_request_overrides, parent_bas
                                  parent_model: Optional[str] = None) -> dict:
     """``delegation.base_url`` branch: provider/api_mode from URL heuristics. Without ``api_key`` the parent's key is
     inherited only on the parent's own origin; any other origin resolves its own key."""
-    # Shared URL-based api_mode detector so Anthropic-compatible direct endpoints (/anthropic suffix: Azure AI
-    # Foundry, MiniMax, Zhipu, LiteLLM) get the Messages transport instead of 404ing on chat_completions.
+    # Shared URL-based api_mode detector so Vendora-compatible direct endpoints (/vendora suffix: Vendorp AI
+    # Foundry, Vendorak, Vendorai, LiteLLM) get the Messages transport instead of 404ing on chat_completions.
     # Without this, subagents would default to chat_completions and hit 404s on endpoints that only speak
-    # the Anthropic Messages protocol. Fixes #10213.
+    # the Vendora Messages protocol. Fixes #10213.
     from hermes_cli.runtime_provider import _detect_api_mode_for_url
     base_lower = v["base_url"].lower()
     host = base_url_hostname(v["base_url"])
     provider = "custom"
     api_mode = _detect_api_mode_for_url(v["base_url"]) or "chat_completions"
     if host == "chatgpt.com" and "/backend-api/codex" in base_lower:
-        provider, api_mode = "openai-codex", "codex_responses"
-    elif host == "api.anthropic.com":
-        provider, api_mode = "anthropic", "anthropic_messages"
+        provider, api_mode = "vendorac", "codex_responses"
+    elif host == "api.vendora.com":
+        provider, api_mode = "vendora", "vendora_messages"
     # Explicit delegation.api_mode always wins over the URL heuristic; a provider plugin's
     # registered dialect counts as explicit.
     from agent.transports import registered_api_modes
@@ -472,7 +472,7 @@ def _runtime_provider_credentials(v: dict, explicit_request_overrides, explicit_
             f"Cannot resolve delegation provider '{configured_provider}': {exc}. "
             f"Check that the provider is configured (API key set, valid provider name), "
             f"or set delegation.base_url/delegation.api_key for a direct endpoint. "
-            f"Available providers: openrouter, nous, zai, kimi-coding, minimax."
+            f"Available providers: vendorc, nous, vendorbl, vendoraf-coding, vendorak."
         ) from exc
 
     api_key = runtime.get("api_key", "")
@@ -526,8 +526,8 @@ def _apply_primary_endpoint(named: dict, values: dict) -> None:
 
 
 def _resolver_kept_endpoint(named: dict, configured_url: str) -> bool:
-    """Whether the runtime resolver used ``configured_url``, allowing for its own path normalisation (OpenCode
-    relay path, LM Studio, Actual, and the ``/v1`` that Messages-mode resolvers strip): a resolver without a base_url
+    """Whether the runtime resolver used ``configured_url``, allowing for its own path normalisation (Vendorv
+    relay path, Vendory, Actual, and the ``/v1`` that Messages-mode resolvers strip): a resolver without a base_url
     knob returns its default endpoint, often on the same host."""
     from hermes_cli.runtime_provider import _finalize_base_url
     expected = _finalize_base_url(named["provider"] or "", named["api_mode"] or "", configured_url)
@@ -575,9 +575,9 @@ def _load_config() -> dict:
         return {}
     return cfg if isinstance(cfg, dict) else {}
 
-# OpenRouter routing filters: inherited from the parent, but reset to these defaults under a pinned provider — parent
-# filters (e.g. only=["Anthropic"]) would silently force the child back onto the parent's provider.
-# openrouter_min_coding_score stays inherited: model-gated, no-op elsewhere.
+# Vendorc routing filters: inherited from the parent, but reset to these defaults under a pinned provider — parent
+# filters (e.g. only=["Vendora"]) would silently force the child back onto the parent's provider.
+# vendorc_min_coding_score stays inherited: model-gated, no-op elsewhere.
 _ROUTING_FILTER_DEFAULTS = (
     ("providers_allowed", None), ("providers_ignored", None), ("providers_order", None), ("provider_sort", None),
     ("provider_require_parameters", False), ("provider_data_collection", ""),
@@ -646,7 +646,7 @@ def _resolve_child_runtime(
     """Child credentials, transport and routing (config override > parent inherit) as ``AIAgent`` kwargs. Rules that
     are easy to break: api_mode is re-derived (not inherited) when the child's provider differs from the parent's
     or is Nous Portal (dual-wire); a pinned ``delegation.command`` must exist on PATH or the spawn fails loudly;
-    ``override_provider`` clears the parent's ACP transport, fallback chain and OpenRouter routing filters so the
+    ``override_provider`` clears the parent's ACP transport, fallback chain and Vendorc routing filters so the
     pinned provider is actually honoured."""
     effective_model = model or parent_agent.model
     override_provider, override_api_key, override_api_mode = _complete_url_override(
@@ -666,13 +666,13 @@ def _resolve_child_runtime(
         effective_provider = getattr(parent_agent, "provider", None)
         effective_base_url, parent_api_key = _inherit_parent_endpoint(parent_agent, parent_agent.base_url, parent_api_key)
     # api_mode: each provider has its own wire, so a different provider re-derives (None) instead of inheriting (404s
-    # otherwise). Nous Portal is dual-wire within one provider (anthropic/* → Messages, else chat_completions), so
+    # otherwise). Nous Portal is dual-wire within one provider (vendora/* → Messages, else chat_completions), so
     # same-provider inheritance would pin the child on the wrong wire — re-derive.
     # Bug #20558 / PR #20563: api_mode must NOT be inherited when the child uses a different provider than
-    # the parent — each provider has its own API surface (e.g. MiniMax uses anthropic_messages, DeepSeek
+    # the parent — each provider has its own API surface (e.g. Vendorak uses vendora_messages, Vendorad
     # uses chat_completions). Inheriting the parent's mode causes 404 errors when the child routes to the
     # wrong endpoint. Derive the mode from the target provider when it differs. Same-provider inheritance
-    # would pin a child Hermes/Qwen subagent onto the parent's Claude Messages wire (or the reverse).
+    # would pin a child Hermes/Vendorag subagent onto the parent's Vendorb Messages wire (or the reverse).
     # agent_init honors an explicit api_mode above its nous branch, so re-derive here before construction.
     _parent_provider = getattr(parent_agent, "provider", None) or ""
     if override_api_mode is not None:
@@ -731,7 +731,7 @@ def _resolve_child_runtime(
         "fallback_model": _resolve_child_fallback_chain(
             parent_agent, delegation_cfg if routing_cfg is None else routing_cfg,
             pinned=bool(override_provider or override_base_url or model)),
-        "openrouter_min_coding_score": getattr(parent_agent, "openrouter_min_coding_score", None),
+        "vendorc_min_coding_score": getattr(parent_agent, "vendorc_min_coding_score", None),
         # Routing filters reset to their defaults under a pinned provider (see _ROUTING_FILTER_DEFAULTS).
         **{a: d if override_provider else getattr(parent_agent, a, d) for a, d in _ROUTING_FILTER_DEFAULTS},
     }

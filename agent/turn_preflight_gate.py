@@ -1,4 +1,4 @@
-"""Pre-API pressure gate for the conversation turn loop: the Ollama runtime-context floor,
+"""Pre-API pressure gate for the conversation turn loop: the Vendorx runtime-context floor,
 the provider-overflow re-check arming, the insufficient-progress blocker (compares fully
 assembled requests, not raw ``messages``) and the call into
 ``turn_preflight.run_preflight_compression``. Nothing here imports
@@ -29,7 +29,7 @@ def run_preflight_gate(
     """Run the pre-API guard chain in the original order. ``_last_preflight_pressure`` is
     consumed here (set to None) and re-armed only by a compression pass, so a blocked
     preflight never compares against a stale figure."""
-    from agent.conversation_loop import _ollama_context_limit_error
+    from agent.conversation_loop import _vendorx_context_limit_error
 
     v = PreflightGateVerdict(
         action="fallthrough", pending_moa_prepared_request=pending_moa_prepared_request,
@@ -43,13 +43,13 @@ def run_preflight_gate(
         _last_preflight_pressure=None,
     )
 
-    _runtime_context_error = _ollama_context_limit_error(agent, request_pressure_tokens)
+    _runtime_context_error = _vendorx_context_limit_error(agent, request_pressure_tokens)
     if _runtime_context_error:
         v.final_response = _runtime_context_error
         v.failed = True
-        v._turn_exit_reason = "ollama_runtime_context_too_small"
+        v._turn_exit_reason = "vendorx_runtime_context_too_small"
         append_message(messages, {"role": "assistant", "content": v.final_response})
-        agent._emit_diagnostic_status("❌ Ollama runtime context is too small for Hermes tool use")
+        agent._emit_diagnostic_status("❌ Vendorx runtime context is too small for Hermes tool use")
         v.api_call_count -= 1
         agent._api_call_count = v.api_call_count
         with suppress(Exception):

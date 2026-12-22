@@ -18,8 +18,8 @@ from tests.fixtures.storage_read import session_row
 
 RELAY = 'http://127.0.0.1:8080/v1'
 SIBLINGS = {'providers': {
-    'glm': {'api': RELAY, 'key_env': 'RELAY_KEY', 'default_model': 'glm-5.3'},
-    'deepseek': {'api': RELAY, 'key_env': 'RELAY_KEY', 'default_model': 'deepseek-v4.1-flash'}}}
+    'vendoraj': {'api': RELAY, 'key_env': 'RELAY_KEY', 'default_model': 'vendoraj-5.3'},
+    'vendorad': {'api': RELAY, 'key_env': 'RELAY_KEY', 'default_model': 'vendorad-v4.1-flash'}}}
 
 
 @pytest.fixture
@@ -33,12 +33,12 @@ def home(monkeypatch):
 
 
 @pytest.mark.parametrize('pick, provider', [
-    ({}, 'custom:glm'),
-    ({'base_url': RELAY, 'model': 'deepseek-v4.1-flash'}, 'custom:deepseek'),
+    ({}, 'custom:vendoraj'),
+    ({'base_url': RELAY, 'model': 'vendorad-v4.1-flash'}, 'custom:vendorad'),
 ], ids=['profile-entry', 'sibling-on-shared-url'])
 def test_a_bare_custom_launch_pick_freezes_the_configured_entry(tmp_path, pick, provider):
     from gateway.session_policy import build_policy
-    config = {'model': {'default': 'glm-5.3', 'provider': 'custom:glm', 'base_url': RELAY,
+    config = {'model': {'default': 'vendoraj-5.3', 'provider': 'custom:vendoraj', 'base_url': RELAY,
                         'key_env': 'RELAY_KEY'}, **SIBLINGS}
     params = dict(cwd=str(tmp_path), provider='custom', **({'model': 'unlisted-model'} | pick))
     model = build_policy(params, config).config()['model']
@@ -48,22 +48,22 @@ def test_a_bare_custom_launch_pick_freezes_the_configured_entry(tmp_path, pick, 
 def test_a_disabled_entry_on_the_url_never_names_the_route(home):
     from hermes_cli.runtime_provider_custom import session_provider_identity
     (home / 'config.yaml').write_text(json.dumps({'providers': {
-        'glm': {**SIBLINGS['providers']['glm'], 'enabled': False}, 'deepseek': SIBLINGS['providers']['deepseek']}}))
-    assert session_provider_identity('custom', 'custom', RELAY, 'deepseek-v4.1-flash') == 'custom:deepseek'
+        'vendoraj': {**SIBLINGS['providers']['vendoraj'], 'enabled': False}, 'vendorad': SIBLINGS['providers']['vendorad']}}))
+    assert session_provider_identity('custom', 'custom', RELAY, 'vendorad-v4.1-flash') == 'custom:vendorad'
 
 
 @pytest.mark.asyncio
 async def test_the_model_picker_marks_the_entry_a_session_runs_on_current(home, monkeypatch):
     from gateway import session_config
     (home / 'config.yaml').write_text(json.dumps(SIBLINGS))
-    # deepseek runs glm's model: the first entry on the shared URL (and the one listing it) is not the route.
-    agent = SimpleNamespace(model='glm-5.3', provider='custom', requested_provider='custom:deepseek', base_url=RELAY)
+    # vendorad runs vendoraj's model: the first entry on the shared URL (and the one listing it) is not the route.
+    agent = SimpleNamespace(model='vendoraj-5.3', provider='custom', requested_provider='custom:vendorad', base_url=RELAY)
     connection = SimpleNamespace(authority=SimpleNamespace(profile_id=str(home), agent=lambda ref: agent))
     monkeypatch.setattr(session_config, '_authorize', lambda connection, ref, params: None)
     monkeypatch.setattr('hermes_cli.inventory.build_model_options_payload',
                         lambda ctx, **kwargs: {'provider': ctx.current_provider})
     result = await session_config.model_options(connection, SimpleNamespace(session_id='s'), {})
-    assert result == {'provider': 'custom:deepseek'}
+    assert result == {'provider': 'custom:vendorad'}
 
 
 @pytest.mark.asyncio

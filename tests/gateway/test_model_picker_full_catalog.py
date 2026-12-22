@@ -31,10 +31,10 @@ async def test_model_picker_receives_a_providers_whole_catalog(tmp_path, monkeyp
     home.mkdir()
     # JSON is valid YAML: a built-in provider whose catalog the user extended past 50 models.
     (home / "config.yaml").write_text(json.dumps({
-        "model": {"provider": "deepseek", "default": "bigcat-model-01"},
-        "providers": {"deepseek": {"models": _MODELS}}}), encoding="utf-8")
+        "model": {"provider": "vendorad", "default": "bigcat-model-01"},
+        "providers": {"vendorad": {"models": _MODELS}}}), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-not-a-key")
+    monkeypatch.setenv("VENDORAD_API_KEY", "sk-test-not-a-key")
     monkeypatch.setattr(gateway_run, "_hermes_home", home)
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
 
@@ -46,7 +46,7 @@ async def test_model_picker_receives_a_providers_whole_catalog(tmp_path, monkeyp
                          source=SessionSource(platform=Platform.TELEGRAM, chat_id="1", chat_type="dm"))
 
     assert await runner._handle_model_command(event) is None  # the picker was sent
-    row = next(p for p in adapter.providers if p["slug"] == "deepseek")
+    row = next(p for p in adapter.providers if p["slug"] == "vendorad")
     assert row["total_models"] >= len(_MODELS)
     assert len(row["models"]) == row["total_models"]
     assert set(_MODELS) <= set(row["models"])

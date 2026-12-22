@@ -523,7 +523,7 @@ export const zhRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'bot 主动发送消息的频道（例行任务输出、提醒等）。'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: '例行任务投递的默认频道或群组。'
       }
     }
@@ -731,9 +731,9 @@ export const zhRedesign: RedesignOverlay = {
     voiceEngine: '语音对话引擎',
     voiceEngineChained: '语音转文字 + 智能体语音',
     voiceEngineLive: 'GPT-Live（全双工，委托给智能体）',
-    voiceEngineGeminiLive: 'Gemini Live（全双工，委托给智能体）',
-    voiceEngineGrokLive: 'Grok Voice（全双工，委托给智能体）',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime（全双工，委托给智能体）',
+    voiceEngineVendordLive: 'Vendord Live（全双工，委托给智能体）',
+    voiceEngineVendoreLive: 'Vendore Voice（全双工，委托给智能体）',
+    voiceEngineVendorzLive: 'Vendorz Realtime（全双工，委托给智能体）',
     voiceEngineChangeFailed: '无法更改语音对话引擎',
     attachUrlDesc: '智能体将抓取该页面并作为本回合的上下文。',
     queueDroppedBody: '该后台队列条目因对话多次尝试后仍无法恢复而被丢弃。队列中的其他内容不受影响。',
@@ -1018,7 +1018,7 @@ export const zhRedesign: RedesignOverlay = {
     action: '导入对话',
     search: '搜索已加载的对话',
     scanError: '无法查找对话',
-    emptyHelp: '此后端上的 Claude Code 和 Codex 对话将显示在这里。',
+    emptyHelp: '此后端上的 Vendorb Code 和 Codex 对话将显示在这里。',
     searchHelp: '尝试其他标题或文件夹，或加载更多对话。',
     more: '加载更多对话',
     chooseHelp: '选择对话，在导入 Hermes 前查看历史记录。'

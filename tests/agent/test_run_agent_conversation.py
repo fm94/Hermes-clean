@@ -139,13 +139,13 @@ class TestRunConversation:
     def test_codex_content_filter_incomplete_routes_to_policy_fallback(self, agent):
         self._setup_agent(agent)
         agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
+        agent.provider = "vendorac"
         agent.base_url = "https://chatgpt.com/backend-api/codex"
         agent._base_url_lower = agent.base_url.lower()
         agent._base_url_hostname = "chatgpt.com"
         agent.model = "gpt-5.5"
         agent._fallback_chain = [
-            {"provider": "openrouter", "model": "anthropic/claude-sonnet-4.7"},
+            {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4.7"},
         ]
         agent._fallback_index = 0
 
@@ -206,12 +206,12 @@ class TestRunConversation:
             (hook_events[0]["api_request_id"], "success")
         ]
 
-    def test_ollama_small_runtime_context_fails_before_api_call(self, agent, caplog):
+    def test_vendorx_small_runtime_context_fails_before_api_call(self, agent, caplog):
         self._setup_agent(agent)
-        agent.model = "qwen3.5:9b"
+        agent.model = "vendorag3.5:9b"
         agent.provider = "custom"
         agent.base_url = "http://host.docker.internal:11434/v1"
-        agent._ollama_num_ctx = 4096
+        agent._vendorx_num_ctx = 4096
 
         with (
             patch.object(agent, "_persist_session"),
@@ -224,8 +224,8 @@ class TestRunConversation:
         assert result["failed"] is True
         assert result["completed"] is False
         assert result["api_calls"] == 0
-        assert result["turn_exit_reason"] == "ollama_runtime_context_too_small"
-        assert "ollama_num_ctx" in result["final_response"]
+        assert result["turn_exit_reason"] == "vendorx_runtime_context_too_small"
+        assert "vendorx_num_ctx" in result["final_response"]
         assert not agent.client.chat.completions.create.called
 
     def test_tool_calls_then_stop(self, agent):
@@ -564,8 +564,8 @@ class TestRunConversation:
         assert result["final_response"] == "Here is the actual answer."
         assert result["api_calls"] == 2  # 1 original + 1 nudge retry
 
-    def test_openrouter_empty_retry_bypasses_response_cache(self, agent, monkeypatch):
-        """An OpenRouter empty retry must not replay the cached empty response."""
+    def test_vendorc_empty_retry_bypasses_response_cache(self, agent, monkeypatch):
+        """An Vendorc empty retry must not replay the cached empty response."""
         self._setup_agent(agent)
         empty_resp = _mock_response(content=None, finish_reason="stop")
         content_resp = _mock_response(
@@ -601,18 +601,18 @@ class TestRunConversation:
             result = agent.run_conversation("answer me")
 
         assert result["final_response"] == "Fresh provider response."
-        assert "X-OpenRouter-Cache" not in request_kwargs[0].get(
+        assert "X-Vendorc-Cache" not in request_kwargs[0].get(
             "extra_headers", {}
         )
         assert request_kwargs[1]["extra_headers"]["X-Custom-Header"] == "preserved"
-        assert request_kwargs[1]["extra_headers"]["X-OpenRouter-Cache"] == "false"
+        assert request_kwargs[1]["extra_headers"]["X-Vendorc-Cache"] == "false"
 
     def test_empty_response_triggers_fallback_provider(self, agent):
         """After 3 empty retries, fallback provider is activated and produces content."""
         self._setup_agent(agent)
         agent.base_url = "http://127.0.0.1:1234/v1"
         # Configure a fallback chain
-        agent._fallback_chain = [{"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}]
+        agent._fallback_chain = [{"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}]
         agent._fallback_index = 0
         agent._fallback_activated = False
 
@@ -631,8 +631,8 @@ class TestRunConversation:
             # index and set the flag (the client is already mocked).
             agent._fallback_index = 1
             agent._fallback_activated = True
-            agent.model = "anthropic/claude-sonnet-4"
-            agent.provider = "openrouter"
+            agent.model = "vendora/vendorb-sonnet-4"
+            agent.provider = "vendorc"
             return True
 
         with (
@@ -650,7 +650,7 @@ class TestRunConversation:
         """If fallback also returns empty, final response is (empty)."""
         self._setup_agent(agent)
         agent.base_url = "http://127.0.0.1:1234/v1"
-        agent._fallback_chain = [{"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}]
+        agent._fallback_chain = [{"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}]
         agent._fallback_index = 0
         agent._fallback_activated = False
 
@@ -667,8 +667,8 @@ class TestRunConversation:
                 return False
             agent._fallback_index += 1
             agent._fallback_activated = True
-            agent.model = "anthropic/claude-sonnet-4"
-            agent.provider = "openrouter"
+            agent.model = "vendora/vendorb-sonnet-4"
+            agent.provider = "vendorc"
             return True
 
         with (
@@ -880,7 +880,7 @@ class TestRunConversation:
         assert "interrupted by a user correction" in correction
         assert correction.endswith("No, use Postgres instead.")
         # Displayed chain-of-thought must NOT be replayed: an assistant turn
-        # inlining its own reasoning trips Anthropic's output classifier and
+        # inlining its own reasoning trips Vendora's output classifier and
         # bricks the session with deterministic empty responses (July 2026).
         assert "I should implement this with SQLite." not in correction
         assert "Reasoning shown before the interruption" not in correction
@@ -973,7 +973,7 @@ class TestRunConversation:
             correction.get("api_content") or ""
         )
         # Displayed reasoning is display-only — replaying it as assistant
-        # content trips Anthropic's output classifier (July 2026 brickings).
+        # content trips Vendora's output classifier (July 2026 brickings).
         assert "Following the original approach." not in (
             correction.get("api_content") or ""
         )

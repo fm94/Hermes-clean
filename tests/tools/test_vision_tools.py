@@ -159,9 +159,9 @@ class TestHandleVisionAnalyze:
         assert await resolve(env_model="custom/model-v1") == "custom/model-v1"
         assert await resolve() is None
         assert await resolve(
-            config={"auxiliary": {"vision": {"model": "qwen3.7-plus"}}},
+            config={"auxiliary": {"vision": {"model": "vendorag3.7-plus"}}},
             env_model="env-model",
-        ) == "qwen3.7-plus"
+        ) == "vendorag3.7-plus"
         assert await resolve(
             config={"auxiliary": {"vision": {}}}, env_model="fallback-model",
         ) == "fallback-model"
@@ -513,14 +513,14 @@ class TestVisionRequirements:
     def test_check_requirements_accepts_codex_auth(self, monkeypatch, tmp_path):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         (tmp_path / "auth.json").write_text(
-            '{"active_provider":"openai-codex","providers":{"openai-codex":{"tokens":{"access_token":"codex-access-token","refresh_token":"codex-refresh-token"}}}}'
+            '{"active_provider":"vendorac","providers":{"vendorac":{"tokens":{"access_token":"codex-access-token","refresh_token":"codex-refresh-token"}}}}'
         )
         # config.yaml must reference the codex provider so vision auto-detect
         # falls back to the active provider via _read_main_provider().
         (tmp_path / "config.yaml").write_text(
-            'model:\n  default: gpt-4o\n  provider: openai-codex\n'
+            'model:\n  default: gpt-4o\n  provider: vendorac\n'
         )
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORC_API_KEY", raising=False)
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
@@ -857,7 +857,7 @@ class TestImageExceedsDimension:
     """The proactive embed path checks pixel dimensions, not just bytes.
 
     A tall full-page screenshot can be well under the byte budget yet far
-    over Anthropic's 8000px per-side cap (e.g. 1200x12000 at 0.06 MB). The
+    over Vendora's 8000px per-side cap (e.g. 1200x12000 at 0.06 MB). The
     byte-only embed guard let it slip into immutable history un-resized,
     bricking the session on a non-retryable 400. This helper flags it so the
     embed-time resize fires on dimensions too.

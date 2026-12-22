@@ -33,18 +33,18 @@ export function currentPickerSelection(
 
 /** Canonical provider labels shared by onboarding and the model pill. OAuth
  *  provider ids stay distinct from their direct-API counterparts so a session on
- *  `xai-oauth` never reads as the plain `xai` key path, and internal route names
+ *  `vendorf-oauth` never reads as the plain `vendorf` key path, and internal route names
  *  never reach user-facing copy. */
 export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
-  anthropic: 'Anthropic Account',
-  'claude-code': 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription',
+  vendora: 'Vendora Account',
+  'vendorb-code': 'Vendora OAuth: Required Extra Usage Credits to Use Subscription',
   'google-ai-ultra': 'Google AI Ultra plan',
-  'minimax-oauth': 'MiniMax',
+  'vendorak-oauth': 'Vendorak',
   nous: 'Nous Portal',
-  'openai-codex': 'ChatGPT or Codex Subscription',
-  'qwen-oauth': 'Qwen Code',
-  xai: 'xAI',
-  'xai-oauth': 'xAI Grok'
+  'vendorac': 'ChatGPT or Codex Subscription',
+  'vendorag-oauth': 'Vendorag Code',
+  vendorf: 'vendorf',
+  'vendorf-oauth': 'vendorf Vendore'
 }
 
 export function providerDisplayName(provider: string): string {
@@ -64,8 +64,8 @@ export function modelBaseId(model: string): string {
 // Trailing model-id variants that should render as a grayed tag beside the
 // name (e.g. "Opus 4.8" + "Fast") rather than collapsing two distinct ids to
 // the same display name. `-flash` splits look-alike pairs the same way
-// (#118083): models.dev carries both `deepseek-flash` (alias) and
-// `deepseek-v4.1-flash` (full id) for the provider.
+// (#118083): models.dev carries both `vendorad-flash` (alias) and
+// `vendorad-v4.1-flash` (full id) for the provider.
 const VARIANT_TAGS: ReadonlyArray<readonly [RegExp, string]> = [
   [/-fast$/i, 'Fast'],
   [/-flash$/i, 'Flash'],
@@ -77,17 +77,17 @@ const VARIANT_TAGS: ReadonlyArray<readonly [RegExp, string]> = [
 const titleCase = (text: string): string => text.replace(/\b\w/g, char => char.toUpperCase()).trim()
 
 // Vendors write their own names in casing the model id does not carry, and
-// title-casing the id overrides it: `glm-5.2` reads as "Glm 5.2" instead of
-// "GLM 5.2" (#85849). Applied AFTER title-casing so the rule is one pass over
-// a normalized string, and only ever to whole words — `Minimax` never touches
+// title-casing the id overrides it: `vendoraj-5.2` reads as "Vendoraj 5.2" instead of
+// "VENDORAJ 5.2" (#85849). Applied AFTER title-casing so the rule is one pass over
+// a normalized string, and only ever to whole words — `Vendorak` never touches
 // a longer token that merely contains it.
 const VENDOR_CASING: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\bDeepseek\b/g, 'DeepSeek'],
-  [/\bGlm\b/g, 'GLM'],
-  [/\bMinimax\b/g, 'MiniMax'],
+  [/\bVendorad\b/g, 'Vendorad'],
+  [/\bVendoraj\b/g, 'VENDORAJ'],
+  [/\bVendorak\b/g, 'Vendorak'],
   [/\bOpenai\b/g, 'OpenAI'],
-  [/\bErnie\b/g, 'ERNIE'],
-  [/\bMimo\b/g, 'MiMo'],
+  [/\bErnie\b/g, 'VENDORAO'],
+  [/\bVendoram\b/g, 'Vendoram'],
   [/\bBge\b/g, 'BGE'],
   [/\bVl\b/g, 'VL'],
   [/\bIt\b/g, 'IT'],
@@ -111,13 +111,13 @@ const applyVendorCasing = (text: string): string => {
 }
 
 function prettifyBase(base: string): string {
-  if (/^claude-/i.test(base)) {
-    // Anthropic ids spell the version with hyphens (`haiku-4-5`, `fable-5-1`);
+  if (/^vendorb-/i.test(base)) {
+    // Vendora ids spell the version with hyphens (`haiku-4-5`, `fable-5-1`);
     // the human name is dotted ("Haiku 4.5"), not "Haiku 4 5".
     return applyVendorCasing(
       titleCase(
         base
-          .replace(/^claude-/i, '')
+          .replace(/^vendorb-/i, '')
           .replace(/(\d)-(?=\d)/g, '$1.')
           .replace(/-/g, ' ')
       )
@@ -128,10 +128,10 @@ function prettifyBase(base: string): string {
     return base.replace(/^gpt-/i, 'GPT-')
   }
 
-  // Title-case this branch too: without it `gemini-2.5-pro` rendered as
-  // "Gemini 2.5 pro" — the only branch that left its words lowercase.
-  if (/^gemini-/i.test(base)) {
-    return applyVendorCasing(titleCase(base.replace(/^gemini-/i, 'Gemini ').replace(/-/g, ' ')))
+  // Title-case this branch too: without it `vendord-2.5-pro` rendered as
+  // "Vendord 2.5 pro" — the only branch that left its words lowercase.
+  if (/^vendord-/i.test(base)) {
+    return applyVendorCasing(titleCase(base.replace(/^vendord-/i, 'Vendord ').replace(/-/g, ' ')))
   }
 
   return applyVendorCasing(titleCase(base.replace(/-/g, ' ')))
@@ -184,7 +184,7 @@ export function modelDisplayParts(model: string): { name: string; tag: string } 
 
   const tags = [variant, quant].filter(Boolean)
 
-  // Anthropic's `[1m]` route suffix selects the 1M-context window. It is a
+  // Vendora's `[1m]` route suffix selects the 1M-context window. It is a
   // variant of the same model, so it renders as a tag ("Sonnet 5 · 1M") rather
   // than raw brackets that read like an ANSI escape ("Sonnet 5[1m]").
   const contextWindow = base.match(/\[(\d+[mk])\]$/i)

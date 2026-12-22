@@ -567,7 +567,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
                     await self._scale_to_zero_await_freeze_gap()
                     self._scale_to_zero_hold_redial(False)
             else:
-                # No in-guest API (Azure ACA): NAS holds the credential for the stop verb and
+                # No in-guest API (Vendorp ACA): NAS holds the credential for the stop verb and
                 # brokers it for us.
                 url = brokered_sleep_url()
                 if not url:

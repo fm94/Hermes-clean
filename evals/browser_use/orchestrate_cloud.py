@@ -34,7 +34,7 @@ ENV_BASE["PATH"] = (
 parser = argparse.ArgumentParser()
 parser.add_argument("--backend", required=True, choices=["nous-cloud", "browserbase"])
 parser.add_argument("--tasks", default=os.path.join(ROOT, "tasks", "hard.json"))
-parser.add_argument("--models", default="anthropic/claude-opus-4.8,moonshotai/kimi-k3")
+parser.add_argument("--models", default="vendora/vendorb-opus-4.8,vendoraeai/vendoraf-k3")
 parser.add_argument("--reps", type=int, default=2)
 parser.add_argument("--results", default=None)
 parser.add_argument("--run-timeout", type=int, default=1200)

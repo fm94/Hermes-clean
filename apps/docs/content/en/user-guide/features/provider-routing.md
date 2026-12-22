@@ -1,15 +1,15 @@
 ---
 title: Provider Routing
-description: Configure OpenRouter provider preferences to optimize for cost, speed, or quality.
+description: Configure Vendorc provider preferences to optimize for cost, speed, or quality.
 sidebar_label: Provider Routing
 sidebar_position: 7
 ---
 
 # Provider Routing
 
-When using [OpenRouter](https://openrouter.ai) as your LLM provider, Hermes Agent supports **provider routing** — fine-grained control over which underlying AI providers handle your requests and how they're prioritized.
+When using [Vendorc](https://vendorc.ai) as your LLM provider, Hermes Agent supports **provider routing** — fine-grained control over which underlying AI providers handle your requests and how they're prioritized.
 
-OpenRouter routes requests to many providers (e.g., Anthropic, Google, AWS Bedrock, Together AI). Provider routing lets you optimize for cost, speed, quality, or enforce specific provider requirements. Comparing the two gateways? [Nous Portal vs OpenRouter](https://portal.nousresearch.com/compare/openrouter) covers pricing, free models and plans.
+Vendorc routes requests to many providers (e.g., Vendora, Google, AWS Vendorn, Together AI). Provider routing lets you optimize for cost, speed, quality, or enforce specific provider requirements. Comparing the two gateways? [Nous Portal vs Vendorc](https://portal.nousresearch.com/compare/vendorc) covers pricing, free models and plans.
 
 :::note
 [Nous Portal](../../integrations/nous-portal.md) decides routing centrally per model and does not accept caller-supplied provider preferences; Hermes never sends the `provider` object to Portal, so `provider_routing` is simply ignored there.
@@ -30,14 +30,14 @@ provider_routing:
 ```
 
 :::info
-Provider routing only applies when using OpenRouter. It has no effect on Nous Portal or direct provider connections (e.g., connecting directly to the Anthropic API).
+Provider routing only applies when using Vendorc. It has no effect on Nous Portal or direct provider connections (e.g., connecting directly to the Vendora API).
 :::
 
 ## Options
 
 ### `sort`
 
-Controls how OpenRouter ranks available providers for your request.
+Controls how Vendorc ranks available providers for your request.
 
 | Value | Description |
 |-------|-------------|
@@ -52,12 +52,12 @@ provider_routing:
 
 ### `only`
 
-Whitelist of provider slugs. When set, **only** these providers will be used. All others are excluded. Use the lowercase slug shown by OpenRouter for each provider.
+Whitelist of provider slugs. When set, **only** these providers will be used. All others are excluded. Use the lowercase slug shown by Vendorc for each provider.
 
 ```yaml
 provider_routing:
   only:
-    - "anthropic"
+    - "vendora"
     - "google"
 ```
 
@@ -69,7 +69,7 @@ Blacklist of provider names. These providers will **never** be used, even if the
 provider_routing:
   ignore:
     - "together"
-    - "deepinfra"
+    - "vendorl"
 ```
 
 ### `order`
@@ -79,14 +79,14 @@ Explicit priority order. Providers listed first are preferred. Unlisted provider
 ```yaml
 provider_routing:
   order:
-    - "anthropic"
+    - "vendora"
     - "google"
-    - "amazon-bedrock"
+    - "amazon-vendorn"
 ```
 
 ### `require_parameters`
 
-When `true`, OpenRouter will only route to providers that support **all** parameters in your request (like `temperature`, `top_p`, `tools`, etc.). This avoids silent parameter drops.
+When `true`, Vendorc will only route to providers that support **all** parameters in your request (like `temperature`, `top_p`, `tools`, etc.). This avoids silent parameter drops.
 
 ```yaml
 provider_routing:
@@ -114,15 +114,15 @@ provider_routing:
   models:
     "openai/gpt-6-astra":
       only: ["openai"]               # never let a reseller serve this one
-    "anthropic/claude-fable-5.1":
-      only: ["anthropic"]
-    "moonshotai/kimi-k2.6":
-      order: ["moonshotai", "together"]
+    "vendora/vendorb-fable-5.1":
+      only: ["vendora"]
+    "vendoraeai/vendoraf-k2.6":
+      order: ["vendoraeai", "together"]
       sort: "throughput"
 ```
 
-Matching is spelling-tolerant like `agent.reasoning_overrides` (`claude-fable-5.1` / `claude-fable-5-1`,
-with or without the `openrouter/` prefix). The override follows the model the agent is *currently* on, so
+Matching is spelling-tolerant like `agent.reasoning_overrides` (`vendorb-fable-5.1` / `vendorb-fable-5-1`,
+with or without the `vendorc/` prefix). The override follows the model the agent is *currently* on, so
 `/model` switches, fallback activation, cron jobs, and delegated subagents on another model each get their
 own pins. Edit `config.yaml` directly for these keys: model ids contain dots, which `hermes config set`
 reads as path separators.
@@ -163,7 +163,7 @@ Ensure all requests go through a specific provider for consistency:
 ```yaml
 provider_routing:
   only:
-    - "anthropic"
+    - "vendora"
 ```
 
 ### Avoid Specific Providers
@@ -185,14 +185,14 @@ Try your preferred providers first, fall back to others if unavailable:
 ```yaml
 provider_routing:
   order:
-    - "anthropic"
+    - "vendora"
     - "google"
   require_parameters: true
 ```
 
 ## How It Works
 
-Provider routing preferences are passed to OpenRouter on agent chat requests and iteration-limit summaries via the `extra_body.provider` field. (`extra_body` is the OpenAI Python SDK argument; it becomes the top-level `provider` object in the JSON request.) Auxiliary tasks such as compression and title generation are configured independently under `auxiliary.<task>.extra_body`.
+Provider routing preferences are passed to Vendorc on agent chat requests and iteration-limit summaries via the `extra_body.provider` field. (`extra_body` is the OpenAI Python SDK argument; it becomes the top-level `provider` object in the JSON request.) Auxiliary tasks such as compression and title generation are configured independently under `auxiliary.<task>.extra_body`.
 
 - **CLI mode** — configured in `~/.hermes/config.yaml`, loaded at startup
 - **Gateway mode** — same config file. Messaging-platform turns use the copy loaded when the gateway starts. A local `hermes chat` / TUI session reads it from its own agent's home when the gateway creates the session: an edit applies to the next new session without a gateway restart, and open sessions keep the values they were created with
@@ -225,5 +225,5 @@ provider_routing:
 When no `provider_routing` section is configured (the default), the aggregator uses its own default routing logic, which generally balances cost and availability automatically.
 
 :::tip[Provider Routing vs. Fallback Models]
-Provider routing controls which **sub-providers behind OpenRouter** handle your requests. For automatic failover to an entirely different provider when your primary model fails, see [Fallback Providers](./fallback-providers.md).
+Provider routing controls which **sub-providers behind Vendorc** handle your requests. For automatic failover to an entirely different provider when your primary model fails, see [Fallback Providers](./fallback-providers.md).
 :::

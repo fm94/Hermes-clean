@@ -51,8 +51,8 @@ class TestSpoofRejection:
             "https://evilapi.openai.com.attacker.test/v1",
             "https://fooapi.openai.com/v1",
             # Unrelated hosts.
-            "https://openrouter.ai/api/v1",
-            "https://api.anthropic.com/v1",
+            "https://vendorc.ai/api/v1",
+            "https://api.vendora.com/v1",
             # IPv6 literal and empty input.
             "https://[::1]:8080/v1",
             "",

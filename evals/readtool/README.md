@@ -34,14 +34,14 @@ never sums.
 
 ```bash
 # Baseline (3 reps, both models)
-python3 evals/readtool/runner.py --model anthropic/claude-opus-4.8 \
-    --provider openrouter --reps 3 --label baseline
-python3 evals/readtool/runner.py --model qwen/qwen3.8-max \
-    --provider openrouter --reps 3 --label baseline
+python3 evals/readtool/runner.py --model vendora/vendorb-opus-4.8 \
+    --provider vendorc --reps 3 --label baseline
+python3 evals/readtool/runner.py --model vendorag/vendorag3.8-max \
+    --provider vendorc --reps 3 --label baseline
 
 # After a feature change, re-run with a new label:
-python3 evals/readtool/runner.py --model qwen/qwen3.8-max \
-    --provider openrouter --reps 3 --label feat-stat-guard
+python3 evals/readtool/runner.py --model vendorag/vendorag3.8-max \
+    --provider vendorc --reps 3 --label feat-stat-guard
 
 # Compare
 python3 evals/readtool/report.py --labels baseline feat-stat-guard
@@ -53,8 +53,8 @@ Rules of engagement (from hermesbench discipline):
 - Never edit `tools/` while a run is in flight — the runner imports the
   live tree.
 - Two models on purpose: a frontier model (opus) that can absorb sloppy
-  reads, and a strong open model (qwen-max) where harness quality shows.
-  A feature that only helps qwen still counts — that's the population the
+  reads, and a strong open model (vendorag-max) where harness quality shows.
+  A feature that only helps vendorag still counts — that's the population the
   hardening serves.
 - Errored task-runs score 0 and stay in the accuracy denominator but are
   excluded from efficiency means.

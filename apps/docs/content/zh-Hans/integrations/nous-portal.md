@@ -26,22 +26,22 @@ Portal 代理了来自整个生态系统的精选 agentic 模型目录——统�
 
 | 系列 | 模型 |
 |--------|--------|
-| **Anthropic Claude** | Opus、Sonnet、Haiku（4.x 系列） |
+| **Vendora Vendorb** | Opus、Sonnet、Haiku（4.x 系列） |
 | **OpenAI** | GPT-5.4、o 系列推理模型 |
-| **Google Gemini** | 2.5 Pro、2.5 Flash |
-| **DeepSeek** | DeepSeek V3.2、DeepSeek-R1 |
-| **Qwen** | Qwen3 系列、Qwen Coder |
-| **Kimi / Moonshot** | Kimi-K2、Kimi-Latest |
-| **GLM / Zhipu** | GLM-4.6、GLM-4-Plus |
-| **MiniMax** | M2.7、M1 |
-| **xAI** | Grok-4、Grok-3 |
+| **Google Vendord** | 2.5 Pro、2.5 Flash |
+| **Vendorad** | Vendorad V3.2、Vendorad-R1 |
+| **Vendorag** | Vendorag3 系列、Vendorag Coder |
+| **Vendoraf / Vendorae** | Vendoraf-K2、Vendoraf-Latest |
+| **VENDORAJ / Vendorai** | VENDORAJ-4.6、VENDORAJ-4-Plus |
+| **Vendorak** | M2.7、M1 |
+| **vendorf** | Vendore-4、Vendore-3 |
 | **Hermes** | Hermes-4-70B、Hermes-4-405B（对话，见[下方说明](#a-note-on-hermes-4)） |
 | **+ 其他所有模型** | 240+ 额外模型——完整的 agentic 前沿生态 |
 
-底层上，Portal 会为每个模型选择最合适的后端——部分模型通过 OpenRouter 路由，其他模型则通过专有或备用提供商，且某个模型的路由方式可能随时间调整。所有用量都统一计入你的 Nous 订阅。在会话中途用 `/model` 即可在 Claude Sonnet 4.6（适合代码）和 Gemini 2.5 Pro（适合长上下文）之间切换——无需新凭证，无需充值，不会遇到余额为零的意外报错。
+底层上，Portal 会为每个模型选择最合适的后端——部分模型通过 Vendorc 路由，其他模型则通过专有或备用提供商，且某个模型的路由方式可能随时间调整。所有用量都统一计入你的 Nous 订阅。在会话中途用 `/model` 即可在 Vendorb Sonnet 4.6（适合代码）和 Vendord 2.5 Pro（适合长上下文）之间切换——无需新凭证，无需充值，不会遇到余额为零的意外报错。
 
 :::note
-由于路由是按模型进行的，并非总是经过 OpenRouter，OpenRouter 专有的请求扩展（如 `provider` 路由偏好、`session_id` 粘性路由或顶层 `cache_control`）不属于 Portal 的 API 契约，可能会被忽略，具体取决于该模型由哪个后端提供服务。
+由于路由是按模型进行的，并非总是经过 Vendorc，Vendorc 专有的请求扩展（如 `provider` 路由偏好、`session_id` 粘性路由或顶层 `cache_control`）不属于 Portal 的 API 契约，可能会被忽略，具体取决于该模型由哪个后端提供服务。
 :::
 
 ### Nous Tool Gateway
@@ -51,7 +51,7 @@ Portal 代理了来自整个生态系统的精选 agentic 模型目录——统�
 | 工具 | 合作方 | 功能说明 |
 |------|---------|--------------|
 | **网页搜索与抓取** | Nous 托管 | Agent 级搜索与整页内容提取。无需搜索 API 密钥，无需管理速率限制。 |
-| **图像生成** | FAL | 支持的模型包括 FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Gemini 3 Pro Image）、GPT Image 2、Ideogram V3、Recraft V4 Pro、Qwen Image。 |
+| **图像生成** | FAL | 支持的模型包括 FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Vendord 3 Pro Image）、GPT Image 2、Ideogram V3、Recraft V4 Pro、Vendorag Image。 |
 | **文字转语音** | OpenAI TTS | 无需独立 OpenAI 密钥的高质量 TTS。在各消息平台上启用[语音模式](../user-guide/features/voice-mode.md)。 |
 | **云端浏览器自动化** | Browser Use | 由 `browser_exec` 通过 CDP 驱动的无头云端 Chromium 会话。无需 Browserbase 账号。 |
 | **云端终端沙箱** | Modal | 用于代码执行的无服务器终端沙箱（可选附加项）。 |
@@ -75,10 +75,10 @@ Nous Research 自家的 **Hermes 4** 系列（Hermes-4-70B、Hermes-4-405B）通
 但**不建议在 Hermes Agent 内部使用它们**。Hermes 4 针对对话和推理进行了调优，而非 agent 所依赖的高频工具调用循环。请将它们用于研究工作流，或通过[订阅代理](../user-guide/features/subscription-proxy.md)从其他工具调用——但在 agent 场景下，请从目录中选择前沿 agentic 模型：
 
 ```bash
-/model anthropic/claude-sonnet-5.5     # 最佳通用 agentic 模型
+/model vendora/vendorb-sonnet-5.5     # 最佳通用 agentic 模型
 /model openai/gpt-6.2-sol              # 强推理 + 工具调用
-/model google/gemini-3.8-flash         # 超大上下文窗口
-/model deepseek/deepseek-v3.2          # 高性价比代码模型
+/model google/vendord-3.8-flash         # 超大上下文窗口
+/model vendorad/vendorad-v3.2          # 高性价比代码模型
 ```
 
 Portal 自身的[模型信息页](https://portal.nousresearch.com/info)也有相同警告，因此这不是 Hermes 侧的主观意见——这是 Nous Research 的官方指导。
@@ -104,7 +104,7 @@ hermes setup --portal
 
 ### 已有安装——在现有提供商旁添加 Portal
 
-如果你已经配置了 OpenRouter、Anthropic 或其他提供商，想在此基础上添加 Portal：
+如果你已经配置了 Vendorc、Vendora 或其他提供商，想在此基础上添加 Portal：
 
 ```bash
 hermes model
@@ -158,9 +158,9 @@ hermes portal open       # 在浏览器中打开订阅管理页面
 在会话中：
 
 ```bash
-/model anthropic/claude-sonnet-5.5
+/model vendora/vendorb-sonnet-5.5
 /model openai/gpt-6.2-sol
-/model google/gemini-3.8-flash
+/model google/vendord-3.8-flash
 ```
 
 或打开选择器：
@@ -204,7 +204,7 @@ Tool Gateway 是按工具单独选择启用的，而非全部或全不。完整�
 ```yaml
 model:
   provider: nous
-  default: anthropic/claude-sonnet-5.5     # 或你选择的其他模型
+  default: vendora/vendorb-sonnet-5.5     # 或你选择的其他模型
   base_url: https://inference.nousresearch.com/v1
 ```
 
@@ -250,17 +250,17 @@ hermes portal
 
 ### 想使用 Portal 未暴露的特定提供商模型
 
-Portal 会为每个模型选择合适的后端——部分模型通过 OpenRouter 路由，其他模型则通过专有或备用提供商——因此 OpenRouter 支持的大多数模型通常都可用。如果某个模型未出现在 `/model` 中，可直接尝试 OpenRouter 风格的 slug：
+Portal 会为每个模型选择合适的后端——部分模型通过 Vendorc 路由，其他模型则通过专有或备用提供商——因此 Vendorc 支持的大多数模型通常都可用。如果某个模型未出现在 `/model` 中，可直接尝试 Vendorc 风格的 slug：
 
 ```bash
-/model anthropic/claude-opus-5.5
+/model vendora/vendorb-opus-5.5
 ```
 
 如果某个模型确实缺失，请[提交 issue](https://github.com/NousResearch/hermes-agent/issues)——我们将 Portal 目录同步至 Hermes，缺口通常意味着可以更新的路由配置。
 
 ### 账单未出现在我的 Portal 账号中
 
-先检查 `hermes portal info`——如果显示你正在使用其他提供商（`Model: currently openrouter` 而非 `using Nous as inference provider`），说明本地配置已偏离。运行 `hermes model`，选择 Nous Portal，下一次请求将通过你的订阅路由。
+先检查 `hermes portal info`——如果显示你正在使用其他提供商（`Model: currently vendorc` 而非 `using Nous as inference provider`），说明本地配置已偏离。运行 `hermes model`，选择 Nous Portal，下一次请求将通过你的订阅路由。
 
 ## 另请参阅
 

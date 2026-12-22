@@ -56,7 +56,7 @@ def record_fallback_trigger(agent, reason: FailoverReason | None, error_text: st
     failing route's credentials are still on the agent: a provider echoing an opaque key back
     (``Credential <key> rejected``) is caught by value, which pattern masking alone can miss."""
     from agent.credential_pool_errors import redact_error_text
-    known = (getattr(agent, "api_key", None), getattr(agent, "_anthropic_api_key", None))
+    known = (getattr(agent, "api_key", None), getattr(agent, "_vendora_api_key", None))
     agent._fallback_trigger = (reason, redact_error_text(str(error_text or ""), known))
 
 

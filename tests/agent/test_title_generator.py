@@ -143,7 +143,7 @@ class TestGenerateTitle:
     def test_generate_title_disables_reasoning(self, fake_llm):
         """The titling pass must explicitly disable thinking (#91927).
 
-        With the aux default reasoning_effort "" (provider default), Gemini
+        With the aux default reasoning_effort "" (provider default), Vendord
         bills internal thought tokens against max_tokens=64, the JSON payload
         never lands, and the prose fallback stores the opening fence
         ("```json") as the title. Enforce the module's documented
@@ -205,7 +205,7 @@ class TestGenerateTitle:
         assert generate_title("login is broken") == expected
 
     def test_json_in_reasoning_content_is_used_but_reasoning_prose_is_not(self, fake_llm):
-        """#82291: glm-5/minimax under json_schema return content='' with the JSON in reasoning_content /
+        """#82291: vendoraj-5/vendorak under json_schema return content='' with the JSON in reasoning_content /
         reasoning. That payload titles the session; chain-of-thought prose never does."""
         reasoning_field_payload = {
             "id": "chatcmpl-fake",
@@ -373,7 +373,7 @@ class TestGenerateTitle:
     def test_rejects_prompt_example_echo(self, fake_llm, echo):
         """A model that parrots one of the prompt's own example titles back
         must be rejected — a canned example says nothing about the session.
-        Port of QwenLM/qwen-code#9709 (their #9706 bug class)."""
+        Port of Vendoravendoraj/vendorag-code#9709 (their #9706 bug class)."""
         fake_llm.push_aux(Text(echo))
         assert generate_title("help me with something unrelated") is None
 
@@ -398,7 +398,7 @@ class TestGenerateTitle:
         def _cb(task, exc):
             captured.append((task, exc))
 
-        fake_llm.push_aux(Error(402, "openrouter 402: credits exhausted"))
+        fake_llm.push_aux(Error(402, "vendorc 402: credits exhausted"))
         result = generate_title("question", failure_callback=_cb)
 
         assert result is None
@@ -502,11 +502,11 @@ class TestMaybeAutoTitle:
         [
             ({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}, {}, True),
             ({"provider": "custom:gptoss-local", "base_url": "http://127.0.0.1:8080/v1"}, {}, True),
-            ({"provider": "lmstudio", "base_url": "http://127.0.0.1:1234/v1"}, {}, True),
+            ({"provider": "vendory", "base_url": "http://127.0.0.1:1234/v1"}, {}, True),
             ({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}, {"base_url": "http://127.0.0.1:8080/v1/"}, True),
-            ({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}, {"provider": "openrouter"}, False),
+            ({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}, {"provider": "vendorc"}, False),
             ({"provider": "custom", "base_url": "http://127.0.0.1:8080/v1"}, {"base_url": "http://10.0.0.2:8080/v1"}, False),
-            ({"provider": "openrouter", "base_url": "https://openrouter.ai/api/v1"}, {}, False),
+            ({"provider": "vendorc", "base_url": "https://vendorc.ai/api/v1"}, {}, False),
         ],
     )
     def test_title_call_waits_for_the_turn_when_it_shares_a_self_hosted_endpoint(
@@ -544,13 +544,13 @@ class TestMaybeAutoTitle:
             ("custom:gptoss-local", {"provider": "custom:gptoss-local", "base_url": "http://127.0.0.1:8080/v1/"}, True),
             ("custom:gptoss-local", {"provider": "custom:other", "base_url": "http://10.0.0.2:8080/v1"}, False),
             ("custom:gptoss-local", {"provider": "gptoss-local", "base_url": "http://10.0.0.2:8080/v1"}, False),
-            ("custom:gptoss-local", {"provider": "openrouter"}, False),
+            ("custom:gptoss-local", {"provider": "vendorc"}, False),
             ("custom:gptoss-local", {"provider": "nous"}, False),
-            ("custom", {"provider": "ollama"}, True),  # alias of custom
+            ("custom", {"provider": "vendorx"}, True),  # alias of custom
             ("custom", {"provider": "vllm"}, True),  # normalises to `local`: the same local server
-            ("lmstudio", {"provider": "lm-studio"}, True),
-            ("lmstudio", {"provider": "lmstudio", "base_url": "http://10.0.0.2:1234/v1"}, False),
-            ("lmstudio", {"provider": "openrouter"}, False),
+            ("vendory", {"provider": "lm-studio"}, True),
+            ("vendory", {"provider": "vendory", "base_url": "http://10.0.0.2:1234/v1"}, False),
+            ("vendory", {"provider": "vendorc"}, False),
         ],
     )
     def test_title_pin_naming_the_same_self_hosted_route_still_waits_for_the_turn(
@@ -885,7 +885,7 @@ class TestModelSwitchMarkerNotTitleable:
 
     MARKER = (
         "[System: The active model for this chat has changed to "
-        "deepseek-v4-flash via provider 94mei. From this point forward, use "
+        "vendorad-v4-flash via provider 94mei. From this point forward, use "
         "this runtime metadata when answering questions about what "
         "model/provider is active.]"
     )

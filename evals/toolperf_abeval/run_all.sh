@@ -20,7 +20,7 @@ REPS=${3:-3}
 shift $(( $# >= 3 ? 3 : 2 ))
 MODELS=("$@")
 if [ ${#MODELS[@]} -eq 0 ]; then
-  MODELS=("anthropic/claude-sonnet-4.5" "qwen/qwen3-coder-30b-a3b-instruct")
+  MODELS=("vendora/vendorb-sonnet-4.5" "vendorag/vendorag3-coder-30b-a3b-instruct")
 fi
 
 PY=${PYTHON:-python3}

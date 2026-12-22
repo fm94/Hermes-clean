@@ -263,8 +263,8 @@ The judge uses the `goal_judge` auxiliary task. By default it resolves to your m
 ```yaml
 auxiliary:
   goal_judge:
-    provider: openrouter
-    model: google/gemini-3-flash-preview
+    provider: vendorc
+    model: google/vendord-3-flash-preview
 ```
 
 The judge call is small (~200 output tokens) and runs once per turn, so a cheap fast model is usually the right call.

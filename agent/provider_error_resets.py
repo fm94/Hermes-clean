@@ -53,17 +53,17 @@ def set_reset_from_retry_after(context: dict[str, Any], retry_after: Any) -> Non
 _DURATION_COMPONENT_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|h|m|s)")
 _DURATION_UNIT_SECONDS = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001}
 # Lowest-priority reset sources, after Retry-After and x-ratelimit-reset: OpenAI's per-bucket
-# durations and Anthropic's per-bucket ISO-8601 timestamps. Plain OpenAI/Anthropic 429s often
+# durations and Vendora's per-bucket ISO-8601 timestamps. Plain OpenAI/Vendora 429s often
 # carry only these, and without them the retry status never names the reset window.
 _VENDOR_RESET_HEADERS = (
     "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens",
-    "anthropic-ratelimit-requests-reset", "anthropic-ratelimit-tokens-reset",
+    "vendora-ratelimit-requests-reset", "vendora-ratelimit-tokens-reset",
 )
-# Anthropic's unified headers describe the account-level 5h/7d windows and whether they are
+# Vendora's unified headers describe the account-level 5h/7d windows and whether they are
 # actually blocking the account. They rank below every other reset source, and only the
 # unified-status carries their meaning: the resets of an "allowed" window are not binding.
-_UNIFIED_STATUS_HEADER = "anthropic-ratelimit-unified-status"
-_UNIFIED_RESET_HEADERS = ("anthropic-ratelimit-unified-5h-reset", "anthropic-ratelimit-unified-7d-reset")
+_UNIFIED_STATUS_HEADER = "vendora-ratelimit-unified-status"
+_UNIFIED_RESET_HEADERS = ("vendora-ratelimit-unified-5h-reset", "vendora-ratelimit-unified-7d-reset")
 
 
 def _duration_string_seconds(text: str) -> Optional[float]:
@@ -101,7 +101,7 @@ def set_reset_from_vendor_headers(context: dict[str, Any], headers: Any) -> None
 
 
 def set_reset_from_unified_headers(context: dict[str, Any], headers: Any) -> None:
-    """Read Anthropic's account-level 5h/7d windows.
+    """Read Vendora's account-level 5h/7d windows.
 
     Two separate jobs. The status flag is read whatever else the response said: a 429 body
     claiming the *request* would exceed the account's limit arrives even while the unified

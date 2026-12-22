@@ -1,6 +1,6 @@
 """Regression test for /model context-length display on provider-capped models.
 
-Bug (April 2026): `/model gpt-5.5` on openai-codex (ChatGPT OAuth) showed
+Bug (April 2026): `/model gpt-5.5` on vendorac (ChatGPT OAuth) showed
 "Context: 1,050,000 tokens" because the display code used the raw models.dev
 ``ModelInfo.context_window`` (which reports the direct-OpenAI API value) instead
 of the provider-aware resolver. The agent was actually running at 272K — Codex
@@ -24,7 +24,7 @@ class _FakeModelInfo:
 
 class TestResolveDisplayContextLength:
     def test_codex_oauth_overrides_models_dev(self):
-        """gpt-5.5 on openai-codex must show Codex's 272K cap, not models.dev's 1.05M."""
+        """gpt-5.5 on vendorac must show Codex's 272K cap, not models.dev's 1.05M."""
         fake_mi = _FakeModelInfo(1_050_000)  # what models.dev reports
         with patch(
             "agent.model_metadata.get_model_context_length",
@@ -32,7 +32,7 @@ class TestResolveDisplayContextLength:
         ):
             ctx = resolve_display_context_length(
                 "gpt-5.5",
-                "openai-codex",
+                "vendorac",
                 base_url="https://chatgpt.com/backend-api/codex",
                 api_key="",
                 model_info=fake_mi,

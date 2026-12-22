@@ -276,11 +276,11 @@ def test_anydoc_availability_size_limits_pdf_gap_map_and_ocr_gating(tmp_path, mo
     with patch.object(read_extract, "_pdf_page_texts", return_value=["A" * 200, "B" * 200]):
         assert _pdf_coverage_note(str(pdf)) == ""
 
-    # Hosted OCR gating: ONLY direct FIRECRAWL_API_KEY unlocks; gateway key never routes OCR.
-    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
+    # Hosted OCR gating: ONLY direct VENDORAA_API_KEY unlocks; gateway key never routes OCR.
+    monkeypatch.delenv("VENDORAA_API_KEY", raising=False)
     monkeypatch.setenv("NOUS_API_KEY", "sk-nous-only")
     assert not _hosted_ocr_config()[0]
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-direct-test")
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-direct-test")
     enabled, key, url = _hosted_ocr_config()[:3]
     assert enabled and key == "fc-direct-test" and url is None
 
@@ -310,7 +310,7 @@ def test_scanned_pdf_retries_with_hosted_ocr_only_when_it_is_on(tmp_path, monkey
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-direct-test")
+    monkeypatch.setenv("VENDORAA_API_KEY", "fc-direct-test")
     scan = tmp_path / "scan.pdf"
     scan.write_bytes(b"%PDF-1.7\nscanned")
 

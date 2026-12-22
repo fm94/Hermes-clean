@@ -17,7 +17,7 @@ class TestSaveConfigValueAtomic:
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
-            "model": {"default": "test-model", "provider": "openrouter"},
+            "model": {"default": "test-model", "provider": "vendorc"},
             "display": {"skin": "default"},
         }))
         # save_config_value resolves the target live via get_hermes_home(), so
@@ -32,10 +32,10 @@ class TestSaveConfigValueAtomic:
     def test_creates_nested_keys(self, config_env):
         """Dot-separated paths create intermediate dicts as needed."""
         from cli import save_config_value
-        save_config_value("auxiliary.compression.model", "google/gemini-3-flash-preview")
+        save_config_value("auxiliary.compression.model", "google/vendord-3-flash-preview")
 
         result = yaml.safe_load(config_env.read_text())
-        assert result["auxiliary"]["compression"]["model"] == "google/gemini-3-flash-preview"
+        assert result["auxiliary"]["compression"]["model"] == "google/vendord-3-flash-preview"
 
     def test_file_not_truncated_on_error(self, config_env, monkeypatch):
         """If atomic_yaml_write raises, the original file is untouched."""

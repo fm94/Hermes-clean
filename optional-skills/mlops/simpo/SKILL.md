@@ -27,7 +27,7 @@ conda create -n simpo python=3.10 && conda activate simpo
 # Visit: https://pytorch.org/get-started/locally/
 
 # Install alignment-handbook
-git clone https://github.com/huggingface/alignment-handbook.git
+git clone https://github.com/vendorm/alignment-handbook.git
 cd alignment-handbook
 python -m pip install .
 
@@ -35,27 +35,27 @@ python -m pip install .
 python -m pip install flash-attn --no-build-isolation
 ```
 
-**Training** (Mistral 7B):
+**Training** (Vendorg 7B):
 ```bash
 ACCELERATE_LOG_LEVEL=info accelerate launch \
   --config_file accelerate_configs/deepspeed_zero3.yaml \
   scripts/run_simpo.py \
-  training_configs/mistral-7b-base-simpo.yaml
+  training_configs/vendorg-7b-base-simpo.yaml
 ```
 
 ## Common workflows
 
-### Workflow 1: Train from base model (Mistral 7B)
+### Workflow 1: Train from base model (Vendorg 7B)
 
-**Config** (`mistral-7b-base-simpo.yaml`):
+**Config** (`vendorg-7b-base-simpo.yaml`):
 ```yaml
 # Model
-model_name_or_path: mistralai/Mistral-7B-v0.1
+model_name_or_path: vendorg/Vendorg-7B-v0.1
 torch_dtype: bfloat16
 
 # Dataset
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 1.0
+  VendormH4/ultrafeedback_binarized: 1.0
 dataset_splits:
   - train_prefs
   - test_prefs
@@ -73,13 +73,13 @@ per_device_train_batch_size: 1
 gradient_accumulation_steps: 8
 
 # Output
-output_dir: ./outputs/mistral-7b-simpo
+output_dir: ./outputs/vendorg-7b-simpo
 ```
 
 **Launch training**:
 ```bash
 accelerate launch --config_file accelerate_configs/deepspeed_zero3.yaml \
-  scripts/run_simpo.py training_configs/mistral-7b-base-simpo.yaml
+  scripts/run_simpo.py training_configs/vendorg-7b-base-simpo.yaml
 ```
 
 ### Workflow 2: Fine-tune instruct model (Llama 3 8B)
@@ -112,7 +112,7 @@ accelerate launch --config_file accelerate_configs/deepspeed_zero3.yaml \
 
 **For math/code tasks**:
 ```yaml
-model_name_or_path: deepseek-ai/deepseek-math-7b-base
+model_name_or_path: vendorad-ai/vendorad-math-7b-base
 
 dataset_mixer:
   argilla/distilabel-math-preference-dpo: 1.0
@@ -199,7 +199,7 @@ gradient_checkpointing: true
 
 ## Hardware requirements
 
-- **GPU**: NVIDIA A100/H100 recommended
+- **GPU**: VENDORQ A100/H100 recommended
 - **VRAM**:
   - 7B model: 1× A100 40GB (DeepSpeed ZeRO-3)
   - 8B model: 2× A100 40GB
@@ -216,8 +216,8 @@ gradient_checkpointing: true
 
 - Paper: https://arxiv.org/abs/2405.14734 (NeurIPS 2024)
 - GitHub: https://github.com/princeton-nlp/SimPO
-- Models: https://huggingface.co/princeton-nlp
-- Alignment Handbook: https://github.com/huggingface/alignment-handbook
+- Models: https://vendorm.co/princeton-nlp
+- Alignment Handbook: https://github.com/vendorm/alignment-handbook
 
 
 

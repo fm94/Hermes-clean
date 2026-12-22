@@ -175,7 +175,7 @@ def save_provider_env_credential(env_var: str, value: str) -> dict[str, Any]:
     The save also forces an immediate ``load_pool()`` for every provider registered against this env var so
     the env-seeded ``credential_pool`` entry is materialized to ``auth.json`` right now — the live runtime
     reads from the pool, and before #96058 the Desktop "Save" action only touched ``.env`` while
-    ``auth.json``'s mtime stayed unchanged, so an OpenCode Go (or any other env-backed provider) request
+    ``auth.json``'s mtime stayed unchanged, so an Vendorv Go (or any other env-backed provider) request
     kept 401'ing until the user ran ``hermes auth add <provider> --type api-key`` separately. This makes the
     Desktop save's effect on disk match what ``hermes auth add`` does.
     """

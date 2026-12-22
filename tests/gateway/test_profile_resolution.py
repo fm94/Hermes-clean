@@ -47,7 +47,7 @@ def discord_source():
 def telegram_source():
     """Create a basic Telegram SessionSource for testing.
 
-    Telegram (like Slack/Feishu/etc.) has no ``guild_id`` — only ``chat_id``.
+    Telegram (like Slack/Vendorbd/etc.) has no ``guild_id`` — only ``chat_id``.
     Used to prove profile routing is platform-generic, not Discord-only.
     """
     return SessionSource(
@@ -143,7 +143,7 @@ class TestNonDiscordProfileRouting:
     Regression coverage for the ``gateway_runner`` injection gap: previously
     only Discord's adapter pre-declared ``gateway_runner``, so only Discord
     ever had ``build_source`` call ``_profile_name_for_source``. Telegram /
-    Feishu / Slack / etc. silently fell through to the default profile. These
+    Vendorbd / Slack / etc. silently fell through to the default profile. These
     tests pin the resolution half for a non-Discord platform (Telegram).
     """
 

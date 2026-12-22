@@ -19,8 +19,8 @@ function mountStream(activeSessionId: string | null) {
 
 describe('session.info does not clobber composer model selection', () => {
   beforeEach(() => {
-    setCurrentModel('deepseek-v4-flash')
-    setCurrentProvider('deepseek')
+    setCurrentModel('vendorad-v4-flash')
+    setCurrentProvider('vendorad')
     setCurrentModelSource('manual')
   })
 
@@ -37,12 +37,12 @@ describe('session.info does not clobber composer model selection', () => {
 
     act(() =>
       stream.handleEvent({
-        payload: { model: 'deepseek-chat', provider: 'deepseek' },
+        payload: { model: 'vendorad-chat', provider: 'vendorad' },
         type: 'session.info'
       })
     )
 
-    expect($currentModel.get()).toBe('deepseek-v4-flash')
-    expect($currentProvider.get()).toBe('deepseek')
+    expect($currentModel.get()).toBe('vendorad-v4-flash')
+    expect($currentProvider.get()).toBe('vendorad')
   })
 })

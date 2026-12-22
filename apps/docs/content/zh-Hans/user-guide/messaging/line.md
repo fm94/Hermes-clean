@@ -40,8 +40,8 @@ LINE 通过公网 HTTPS 推送 webhook。默认端口为 `8646` — 如需修改
 # Cloudflare Tunnel（推荐用于生产环境 — 固定主机名）
 cloudflared tunnel --url http://localhost:8646
 
-# ngrok（适合开发环境）
-ngrok http 8646
+# nvendore（适合开发环境）
+nvendore http 8646
 
 # devtunnel
 devtunnel create hermes-line --allow-anonymous

@@ -76,13 +76,13 @@ def test_chosen_local_whisper_installs_on_first_transcription(no_faster_whisper,
 def test_chosen_cloud_provider_without_a_key_names_that_key(no_faster_whisper, monkeypatch, clip):
     """An explicit pick that cannot run says why (its own key), not the all-provider shopping list."""
     tools, _attempts = no_faster_whisper
-    _explicit(monkeypatch, tools, "groq")
+    _explicit(monkeypatch, tools, "vendorh")
     monkeypatch.setattr(tools, "_resolve_provider_key", lambda _env, _provider: "")
 
     result = tools.transcribe_audio(clip)
 
     assert result["success"] is False
-    assert "GROQ_API_KEY" in result["error"]
+    assert "VENDORH_API_KEY" in result["error"]
     assert "No STT provider available" not in result["error"]
 
 
@@ -145,4 +145,4 @@ def test_autodetect_names_the_credential_it_bills_and_an_off_state(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-direct")
     assert transcription_tools.auto_stt_provider({"enabled": True}) == "nous"
     assert transcription_tools.auto_stt_provider({"enabled": False}) == "disabled"
-    assert transcription_tools.auto_stt_provider({"enabled": True, "provider": "groq"}) is None
+    assert transcription_tools.auto_stt_provider({"enabled": True, "provider": "vendorh"}) is None

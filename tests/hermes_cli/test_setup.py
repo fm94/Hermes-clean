@@ -23,7 +23,7 @@ def _maybe_keep_current_tts(question, choices):
 def _clear_provider_env(monkeypatch):
     for key in (
         "NOUS_API_KEY",
-        "OPENROUTER_API_KEY",
+        "VENDORC_API_KEY",
         "OPENAI_BASE_URL",
         "OPENAI_API_KEY",
         "LLM_MODEL",
@@ -76,7 +76,7 @@ def test_setup_delegates_to_select_provider_and_model(tmp_path, monkeypatch):
     config = load_config()
 
     def fake_select():
-        _write_model_config(tmp_path, "custom", "http://localhost:11434/v1", "qwen3.5:32b")
+        _write_model_config(tmp_path, "custom", "http://localhost:11434/v1", "vendorag3.5:32b")
 
     monkeypatch.setattr("hermes_cli.main.select_provider_and_model", fake_select)
 
@@ -87,7 +87,7 @@ def test_setup_delegates_to_select_provider_and_model(tmp_path, monkeypatch):
     assert isinstance(reloaded["model"], dict)
     assert reloaded["model"]["provider"] == "custom"
     assert reloaded["model"]["base_url"] == "http://localhost:11434/v1"
-    assert reloaded["model"]["default"] == "qwen3.5:32b"
+    assert reloaded["model"]["default"] == "vendorag3.5:32b"
 
 
 

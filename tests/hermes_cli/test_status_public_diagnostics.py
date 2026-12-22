@@ -18,7 +18,7 @@ from hermes_cli.dashboard_auth.routes import _reset_password_rate_limit
 LAN = "http://192.168.50.220:9130"
 SECRET = "hunter2-bot-token"
 EXIT_TEXT = f"TRACEBACK password={SECRET} endpoint=https://internal.example"
-STANDALONE = f"Profiles 'default' and 'coder' both hold WEIXIN_TOKEN={SECRET}"
+STANDALONE = f"Profiles 'default' and 'coder' both hold VENDORAY_TOKEN={SECRET}"
 RUNTIME = {
     "gateway_state": "startup_failed", "exit_reason": EXIT_TEXT,
     "updated_at": "2026-01-01T00:00:00+00:00",

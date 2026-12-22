@@ -27,7 +27,7 @@ def _build_banner_with_skills(skills_by_category, term_width=160):
         )
         banner.build_welcome_banner(
             console=console,
-            model="anthropic/test-model",
+            model="vendora/test-model",
             cwd="/tmp/project",
             tools=[],
         )

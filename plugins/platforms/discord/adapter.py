@@ -681,7 +681,7 @@ from plugins.platforms.discord.adapter_live_gates import DiscordLiveGatesMixin
 from plugins.platforms.discord.adapter_command_sync import DiscordCommandSyncMixin, app_command_scopes
 from plugins.platforms.discord.adapter_thread_titles import DiscordThreadTitlesMixin, SemanticThreadRenames
 from plugins.platforms.discord.adapter_voice_info import DiscordVoiceInfoMixin
-from plugins.platforms.discord.voice.grok_voice import DiscordVoiceCallTransport
+from plugins.platforms.discord.voice.vendore_voice import DiscordVoiceCallTransport
 from plugins.platforms.discord.adapter_reactions import DiscordReactionsMixin
 from plugins.platforms.discord.adapter_vault_code import DiscordVaultCodeMixin, build_vault_code_view
 
@@ -750,9 +750,9 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
         self._voice_mixers: dict[int, Any] = {}  # guild_id -> VoiceMixer
         self._ambient_pcm_cache: Optional[bytes] = None  # decoded ambient bed
         self._voice_fx_cfg: dict[str, Any] = self._load_voice_fx_config()
-        # Grok Voice in voice channels (voice.grok_live.discord): per-guild sessions. The gateway
+        # Vendore Voice in voice channels (voice.vendore_live.discord): per-guild sessions. The gateway
         # sets the hand-off callback, called from session threads: (guild_id, name, call_id, args_json).
-        # Grok Voice: the gateway injects the session owner (gateway/voice_realtime/calls.py)
+        # Vendore Voice: the gateway injects the session owner (gateway/voice_realtime/calls.py)
         # into _voice_live_calls and drives it through this transport.
         self.voice_call_transport = DiscordVoiceCallTransport(self)
         self._voice_live_calls: Any = None
@@ -3079,7 +3079,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
         return bool(mixers) and mixers.get(guild_id) is not None
 
     def voice_realtime_session(self, guild_id: int):
-        """The guild's live Grok Voice session, or None."""
+        """The guild's live Vendore Voice session, or None."""
         calls = getattr(self, "_voice_live_calls", None)
         return calls.session(guild_id) if calls is not None else None
 
@@ -3119,7 +3119,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
             self._voice_receivers[guild_id] = receiver
             self._voice_listen_tasks[guild_id] = asyncio.ensure_future(self._voice_listen_loop(guild_id))
 
-            # Grok Voice speaks through the mixer, so it forces a mixer install even with the
+            # Vendore Voice speaks through the mixer, so it forces a mixer install even with the
             # voice_fx extras off (the ambient bed stays fx-gated).
             calls = getattr(self, "_voice_live_calls", None)
             rt_cfg = await asyncio.to_thread(calls.load_config) if calls is not None else None
@@ -3135,7 +3135,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
                 if self._voice_mixers.get(guild_id) is None:
                     # Without the mixer the voice has no output path: it would connect but be
                     # inaudible. Keep the classic pipeline instead of a silently mute bot.
-                    logger.warning("Grok Voice needs the voice mixer, which is not installed (guild=%d); "
+                    logger.warning("Vendore Voice needs the voice mixer, which is not installed (guild=%d); "
                                    "using the classic voice pipeline instead", guild_id)
                 else:
                     calls.start(guild_id, rt_cfg)
@@ -3145,7 +3145,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
     async def leave_voice_channel(self, guild_id: int) -> None:
         """Disconnect from the voice channel in a guild."""
         async with self._voice_locks.setdefault(guild_id, asyncio.Lock()):
-            # Stop Grok Voice first (its mic bridge is fed by the receiver we are about to stop);
+            # Stop Vendore Voice first (its mic bridge is fed by the receiver we are about to stop);
             # stop() joins worker threads, so keep it off the event loop.
             calls = getattr(self, "_voice_live_calls", None)
             if calls is not None and calls.has_session(guild_id):
@@ -3339,7 +3339,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
                     # silence-detection + STT path.
                     await asyncio.to_thread(rt.stop, guild_id)
                     rt = None
-                # Grok Voice streams continuously into server-side VAD, so it polls fast; the
+                # Vendore Voice streams continuously into server-side VAD, so it polls fast; the
                 # classic path only needs silence granularity.
                 await asyncio.sleep(0.05 if rt is not None else 0.2)
                 now = time.monotonic()

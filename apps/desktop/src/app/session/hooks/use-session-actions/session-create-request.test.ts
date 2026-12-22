@@ -81,7 +81,7 @@ describe('createGatewaySession', () => {
   })
 
   it('keeps the new chat’s route but not a Persistent override refused by that route', async () => {
-    const pick = { ...params, model: 'claude-fable-5-2', provider: 'anthropic', request_id: 'new-tab' }
+    const pick = { ...params, model: 'vendorb-fable-5-2', provider: 'vendora', request_id: 'new-tab' }
     const sticky = { ...pick, reasoning_effort: 'persistent' }
     const refusal = (field: string) =>
       new JsonRpcGatewayError('invalid_params', { code: 4001, data: { reason: 'invalid_params', field } })

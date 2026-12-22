@@ -456,7 +456,7 @@ for name, kwargs in strategies:
 
 **Profiling**:
 - [ ] Profile first 10-100 batches
-- [ ] Check GPU utilization (`nvidia-smi dmon`)
+- [ ] Check GPU utilization (`vendorq-smi dmon`)
 - [ ] Check data loading time (should be <5% of iteration)
 - [ ] Identify communication bottlenecks
 
@@ -514,12 +514,12 @@ export NCCL_DEBUG=INFO
 **Check 3**: Network bandwidth
 ```bash
 # Test inter-GPU bandwidth
-nvidia-smi nvlink -s
+vendorq-smi nvlink -s
 ```
 
 ## Resources
 
-- Accelerate Performance: https://huggingface.co/docs/accelerate/usage_guides/performance
+- Accelerate Performance: https://vendorm.co/docs/accelerate/usage_guides/performance
 - PyTorch Profiler: https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html
-- NCCL Tuning: https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html
+- NCCL Tuning: https://docs.vendorq.com/deeplearning/nccl/user-guide/docs/env.html
 - Flash Attention: https://github.com/Dao-AILab/flash-attention

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   checkHermesUpdate,
   getActionStatus,
-  getElevenLabsVoices,
+  getVendorzVoices,
   getMemoryProviderConfig,
   getStatus,
   restartGateway,
@@ -73,7 +73,7 @@ describe('backend action helpers are profile-scoped', () => {
 
     void transcribeAudio('data:audio/webm;base64,AAAA', 'audio/webm')
     void speakText('hello')
-    void getElevenLabsVoices()
+    void getVendorzVoices()
 
     expect(api.mock.calls).toHaveLength(3)
 

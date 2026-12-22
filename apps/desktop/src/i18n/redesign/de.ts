@@ -526,7 +526,7 @@ export const deRedesign: RedesignOverlay = {
       DISCORD_HOME_CHANNEL: {
         help: 'Kanal, in den der Bot proaktive Nachrichten sendet (Ergebnisse von Routinen, Erinnerungen).'
       },
-      QQBOT_HOME_CHANNEL: {
+      VENDORBB_HOME_CHANNEL: {
         help: 'Standard-Kanal oder -Gruppe für Ergebnisse von Routinen.'
       }
     }
@@ -749,9 +749,9 @@ export const deRedesign: RedesignOverlay = {
     ],
     voiceEngineChained: 'Sprache-zu-Text + Agenten-Stimme',
     voiceEngineLive: 'GPT-Live (Vollduplex, delegiert an den Agenten)',
-    voiceEngineGeminiLive: 'Gemini Live (Vollduplex, delegiert an den Agenten)',
-    voiceEngineGrokLive: 'Grok Voice (Vollduplex, delegiert an den Agenten)',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (Vollduplex, delegiert an den Agenten)',
+    voiceEngineVendordLive: 'Vendord Live (Vollduplex, delegiert an den Agenten)',
+    voiceEngineVendoreLive: 'Vendore Voice (Vollduplex, delegiert an den Agenten)',
+    voiceEngineVendorzLive: 'Vendorz Realtime (Vollduplex, delegiert an den Agenten)',
     attachUrlDesc: 'Der Agent ruft die Seite ab und fügt sie als Kontext für diesen Turn hinzu.',
     queueDroppedBody:
       'Dieser Hintergrund-Eintrag wurde verworfen, da sein Chat nach wiederholten Versuchen nicht fortgesetzt werden konnte. Die übrige Warteschlange ist unverändert.',
@@ -1002,7 +1002,7 @@ export const deRedesign: RedesignOverlay = {
     action: 'Chat importieren',
     search: 'Geladene Chats durchsuchen',
     scanError: 'Chats konnten nicht gefunden werden',
-    emptyHelp: 'Claude Code- und Codex-Chats auf diesem Rechner werden hier angezeigt.',
+    emptyHelp: 'Vendorb Code- und Codex-Chats auf diesem Rechner werden hier angezeigt.',
     searchHelp: 'Versuchen Sie es mit einem anderen Titel oder Ordner, oder laden Sie weitere Chats.',
     more: 'Weitere Chats laden',
     chooseHelp: 'Wählen Sie einen Chat, um seinen Verlauf zu lesen, bevor Sie ihn in Hermes übernehmen.'

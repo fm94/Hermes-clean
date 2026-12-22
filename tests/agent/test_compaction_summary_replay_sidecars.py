@@ -1,8 +1,8 @@
 """Compaction summary must reach the wire when the merged tail row carried a replay sidecar.
 
-``_merge_summary_into_tail_row`` rewrites the carried tail row's ``content``. The Anthropic,
-Bedrock and Codex Responses converters replay a provider-native sidecar
-(``anthropic_content_blocks`` / ``bedrock_content_blocks`` / ``codex_message_items``) verbatim and
+``_merge_summary_into_tail_row`` rewrites the carried tail row's ``content``. The Vendora,
+Vendorn and Codex Responses converters replay a provider-native sidecar
+(``vendora_content_blocks`` / ``vendorn_content_blocks`` / ``codex_message_items``) verbatim and
 ignore ``content``, so a stale sidecar silently drops the summary from the request.
 """
 
@@ -12,8 +12,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from agent.anthropic_message_convert import convert_messages_to_anthropic
-from agent.bedrock_adapter import convert_messages_to_converse
+from agent.vendora_message_convert import convert_messages_to_vendora
+from agent.vendorn_adapter import convert_messages_to_converse
 from agent.codex_responses_adapter import _chat_messages_to_responses_input
 from agent.context_compressor import ContextCompressor
 
@@ -25,14 +25,14 @@ def _tool_call(i):
 
 
 def _sidecar(wire, i):
-    if wire == "anthropic":
-        return {"anthropic_content_blocks": [
+    if wire == "vendora":
+        return {"vendora_content_blocks": [
             {"type": "thinking", "thinking": f"thought {i}", "signature": f"sig{i:02d}"},
             {"type": "text", "text": f"Reading slice {i}"},
             {"type": "tool_use", "id": f"call_{i:02d}", "name": "read_file", "input": {"n": i}},
         ]}
-    if wire == "bedrock":
-        return {"bedrock_content_blocks": [
+    if wire == "vendorn":
+        return {"vendorn_content_blocks": [
             {"text": f"Reading slice {i}"},
             {"toolUse": {"toolUseId": f"call_{i:02d}", "name": "read_file", "input": {"n": i}}},
         ]}
@@ -59,9 +59,9 @@ def _history(wire, with_sidecar):
 
 def _wire_text(wire, messages):
     messages = copy.deepcopy(messages)
-    if wire == "anthropic":
-        return json.dumps(convert_messages_to_anthropic(messages, base_url="https://api.anthropic.com", model="claude-sonnet-5-5"))
-    if wire == "bedrock":
+    if wire == "vendora":
+        return json.dumps(convert_messages_to_vendora(messages, base_url="https://api.vendora.com", model="vendorb-sonnet-5-5"))
+    if wire == "vendorn":
         return json.dumps(convert_messages_to_converse(messages), default=str)
     return json.dumps(_chat_messages_to_responses_input(messages, current_issuer_kind="openai", current_issuer_model="gpt-5"))
 
@@ -76,7 +76,7 @@ def _compress(history):
         return compressor.compress(history)
 
 
-@pytest.mark.parametrize("wire", ["anthropic", "bedrock", "codex"])
+@pytest.mark.parametrize("wire", ["vendora", "vendorn", "codex"])
 @pytest.mark.parametrize("with_sidecar", [False, True], ids=["no-sidecar", "replay-sidecar"])
 def test_merged_summary_reaches_the_wire(wire, with_sidecar):
     compressed = _compress(_history(wire, with_sidecar))
@@ -85,7 +85,7 @@ def test_merged_summary_reaches_the_wire(wire, with_sidecar):
 
 
 def _interleaved_turn(i):
-    """One Anthropic response with signed thinking interleaved between two tool calls."""
+    """One Vendora response with signed thinking interleaved between two tool calls."""
     ids = [f"call_{i:02d}a", f"call_{i:02d}b"]
     blocks = [
         {"type": "thinking", "thinking": f"plan {i}", "signature": f"sigA{i:02d}"},
@@ -98,7 +98,7 @@ def _interleaved_turn(i):
              for cid, n in zip(ids, (i, -i))]
     return [
         {"role": "assistant", "content": f"Reading slice {i}", "tool_calls": calls,
-         "reasoning_details": [blocks[0], blocks[3]], "anthropic_content_blocks": blocks},
+         "reasoning_details": [blocks[0], blocks[3]], "vendora_content_blocks": blocks},
         *({"role": "tool", "tool_call_id": cid, "content": f"slice {cid} " + "x" * 200} for cid in ids),
     ]
 
@@ -111,8 +111,8 @@ def test_merged_summary_keeps_interleaved_signed_thinking_order():
         history += [{"role": "user", "content": f"task {i}"}, *_interleaved_turn(i),
                     {"role": "assistant", "content": f"done {i}"}]
     history += [{"role": "user", "content": "task four"}, *_interleaved_turn(4)]
-    wire = convert_messages_to_anthropic(copy.deepcopy(_compress(history)), base_url="https://api.anthropic.com",
-                                         model="claude-sonnet-5-5")[1]
+    wire = convert_messages_to_vendora(copy.deepcopy(_compress(history)), base_url="https://api.vendora.com",
+                                         model="vendorb-sonnet-5-5")[1]
     carrier = next(m for m in wire if _MARKER in json.dumps(m))
     assert carrier["role"] == "assistant"
     shape = [(b["type"], b.get("signature") or b.get("id")) for b in carrier["content"]]
@@ -123,9 +123,9 @@ def test_merged_summary_keeps_interleaved_signed_thinking_order():
 
 
 def _rich_sidecar(wire, i):
-    """A cited Anthropic text block; a Codex commentary item followed by the final answer."""
-    if wire == "anthropic":
-        return {"anthropic_content_blocks": [
+    """A cited Vendora text block; a Codex commentary item followed by the final answer."""
+    if wire == "vendora":
+        return {"vendora_content_blocks": [
             {"type": "thinking", "thinking": f"thought {i}", "signature": f"sig{i:02d}"},
             {"type": "text", "text": f"Reading slice {i}", "citations": [{
                 "type": "char_location", "cited_text": "slice", "document_index": 0,
@@ -140,7 +140,7 @@ def _rich_sidecar(wire, i):
     ]}
 
 
-@pytest.mark.parametrize("wire", ["anthropic", "codex"])
+@pytest.mark.parametrize("wire", ["vendora", "codex"])
 def test_merged_summary_keeps_the_carriers_native_blocks(wire):
     """Carrying the summary only adds its text: a cited block, the commentary item and both
     phases of the carrier still reach the wire unchanged."""
@@ -151,9 +151,9 @@ def test_merged_summary_keeps_the_carriers_native_blocks(wire):
     carrier = next(m for m in _compress(history) if _MARKER in json.dumps(m) and m.get("tool_calls"))
     n = int(carrier["tool_calls"][0]["id"][-2:])
     sent = json.loads(_wire_text(wire, [{"role": "user", "content": "q"}, carrier]))
-    if wire == "anthropic":
+    if wire == "vendora":
         blocks = sent[1][1]["content"]
-        assert _rich_sidecar(wire, n)["anthropic_content_blocks"][1] in blocks
+        assert _rich_sidecar(wire, n)["vendora_content_blocks"][1] in blocks
         assert _MARKER in json.dumps(blocks)
         return
     replies = [item for item in sent if item.get("role") == "assistant"]

@@ -14,8 +14,8 @@ def launch(tmp_path, monkeypatch):
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
-    (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-x\nTELEGRAM_BOT_TOKEN=1:x\n")
+    (home / "config.yaml").write_text("model:\n  default: m\n  provider: vendorc\n")
+    (home / ".env").write_text("VENDORC_API_KEY=sk-or-x\nTELEGRAM_BOT_TOKEN=1:x\n")
     (home / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {}}')
     monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": ["s"]})
     monkeypatch.setattr(profiles, "check_alias_collision", lambda name: None)
@@ -31,7 +31,7 @@ def test_default_is_the_bot_page_default_keys_copied_auth_shared(launch):
     assert result.skills_seeded == {"copied": ["s"]}
     assert result.alias_path == Path("/wrapper/work")
     env = (result.path / ".env").read_text()
-    assert "OPENROUTER_API_KEY=sk-or-x" in env
+    assert "VENDORC_API_KEY=sk-or-x" in env
     assert "TELEGRAM_BOT_TOKEN" not in env
     assert result.mirrored["env"] is True
     assert result.mirrored["auth"] == "shared"
@@ -51,7 +51,7 @@ def test_no_credentials_copies_nothing_from_the_launch_profile(launch):
     (launch / "config.yaml").write_text("model:\n  default: m\n  provider: lab\n"
                                         "providers:\n  lab:\n    base_url: http://lab\n    api_key: sk-inline\n")
     result = provision_profile(ProfileCreateRequest(name="work", mirror_credentials=False))
-    assert "OPENROUTER_API_KEY" not in (result.path / ".env").read_text()
+    assert "VENDORC_API_KEY" not in (result.path / ".env").read_text()
     config = result.path / "config.yaml"
     assert not config.exists() or "sk-inline" not in config.read_text()
     assert not (result.path / "auth.json").exists()
@@ -70,13 +70,13 @@ def test_a_named_launch_profile_copies_its_logins_instead_of_sharing_the_roots(l
     with the root's logins, so b's auth.json is copied."""
     b = launch / "profiles" / "b"
     b.mkdir(parents=True)
-    (b / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
-    (b / ".env").write_text("OPENROUTER_API_KEY=sk-or-b\n")
+    (b / "config.yaml").write_text("model:\n  default: m\n  provider: vendorc\n")
+    (b / ".env").write_text("VENDORC_API_KEY=sk-or-b\n")
     (b / "auth.json").write_text('{"version": 1, "providers": {"b-only": {}}, "credential_pool": {}}')
     monkeypatch.setenv("HERMES_HOME", str(b))
     result = provision_profile(ProfileCreateRequest(name="child"))
     assert result.path == launch / "profiles" / "child"
-    assert "OPENROUTER_API_KEY=sk-or-b" in (result.path / ".env").read_text()
+    assert "VENDORC_API_KEY=sk-or-b" in (result.path / ".env").read_text()
     assert result.mirrored["auth"] is True
     assert "b-only" in (result.path / "auth.json").read_text()
     assert result.warnings == []
@@ -85,25 +85,25 @@ def test_a_named_launch_profile_copies_its_logins_instead_of_sharing_the_roots(l
 def test_a_named_launch_profiles_subscription_login_is_not_copied_and_says_so(launch, monkeypatch):
     b = launch / "profiles" / "b"
     b.mkdir(parents=True)
-    (b / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"anthropic": '
+    (b / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"vendora": '
                                  '[{"id": "x", "auth_type": "oauth", "refresh_token": "rt", "access_token": "at"}]}}')
     monkeypatch.setenv("HERMES_HOME", str(b))
     result = provision_profile(ProfileCreateRequest(name="child"))
-    assert "anthropic" not in (result.path / "auth.json").read_text()
-    assert any("subscription logins not carried over (anthropic)" in w for w in result.warnings)
+    assert "vendora" not in (result.path / "auth.json").read_text()
+    assert any("subscription logins not carried over (vendora)" in w for w in result.warnings)
     from tui_gateway import server
     rpc = server._methods["profiles.create"](1, {"name": "child2", "no_alias": True})["result"]
-    assert any("anthropic" in w for w in rpc["warnings"])
+    assert any("vendora" in w for w in rpc["warnings"])
 
 
 def _named_source(launch, name="src"):
     src = launch / "profiles" / name
     src.mkdir(parents=True)
-    (src / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
-    (src / ".env").write_text("OPENROUTER_API_KEY=sk-or-src\n")
+    (src / "config.yaml").write_text("model:\n  default: m\n  provider: vendorc\n")
+    (src / ".env").write_text("VENDORC_API_KEY=sk-or-src\n")
     (src / "auth.json").write_text(
-        '{"version": 1, "providers": {}, "credential_pool": {"openrouter": [{"id": "src-key", "auth_type": '
-        '"api_key", "access_token": "sk-or-src"}], "anthropic": [{"id": "g", "auth_type": "oauth", '
+        '{"version": 1, "providers": {}, "credential_pool": {"vendorc": [{"id": "src-key", "auth_type": '
+        '"api_key", "access_token": "sk-or-src"}], "vendora": [{"id": "g", "auth_type": "oauth", '
         '"refresh_token": "rt-src", "access_token": "at-src"}]}}')
     return src
 
@@ -120,30 +120,30 @@ def test_a_clone_of_a_named_profile_copies_its_logins_not_the_roots(launch, monk
     auth = (result.path / "auth.json").read_text()
     assert "src-key" in auth and "rt-src" not in auth
     assert result.mirrored["auth"] is True
-    assert any("subscription logins not carried over (anthropic)" in w for w in result.warnings)
+    assert any("subscription logins not carried over (vendora)" in w for w in result.warnings)
     from hermes_cli.auth import read_credential_pool
     monkeypatch.setenv("HERMES_HOME", str(result.path))
-    assert [e["id"] for e in read_credential_pool("openrouter")] == ["src-key"]
+    assert [e["id"] for e in read_credential_pool("vendorc")] == ["src-key"]
 
 
 def test_a_clone_that_keeps_an_api_key_row_says_it_uses_that_key(launch, monkeypatch):
-    """src has an Anthropic login and an Anthropic API key: the login is not copied, the key is, and the
+    """src has an Vendora login and an Vendora API key: the login is not copied, the key is, and the
     clone reads its own key, not the default profile's login, so the warning says so."""
     src = _named_source(launch)
     (src / "auth.json").write_text(
-        '{"version": 1, "providers": {}, "credential_pool": {"anthropic": [{"id": "g", "auth_type": "oauth", '
+        '{"version": 1, "providers": {}, "credential_pool": {"vendora": [{"id": "g", "auth_type": "oauth", '
         '"refresh_token": "rt-src", "access_token": "at-src"}, {"id": "k", "auth_type": "api_key", '
-        '"access_token": "sk-ant-src"}], "xai-oauth": [{"id": "x", "auth_type": "oauth", "refresh_token": "rt-x", '
+        '"access_token": "sk-ant-src"}], "vendorf-oauth": [{"id": "x", "auth_type": "oauth", "refresh_token": "rt-x", '
         '"access_token": "at-x"}]}}')
-    (launch / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"anthropic": [{"id": '
+    (launch / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"vendora": [{"id": '
                                       '"root-login", "auth_type": "oauth", "refresh_token": "rt-root"}]}}')
     result = provision_profile(ProfileCreateRequest(name="c", clone_from="src", clone_config=True))
     from hermes_cli.auth import read_credential_pool
     monkeypatch.setenv("HERMES_HOME", str(result.path))
-    assert [e["id"] for e in read_credential_pool("anthropic")] == ["k"]
-    assert any("(anthropic): the profile uses the credential copied with it" in w for w in result.warnings)
-    assert any("(xai-oauth): the profile uses the default profile's login" in w for w in result.warnings)
-    assert not any("anthropic" in w and "default profile" in w for w in result.warnings)
+    assert [e["id"] for e in read_credential_pool("vendora")] == ["k"]
+    assert any("(vendora): the profile uses the credential copied with it" in w for w in result.warnings)
+    assert any("(vendorf-oauth): the profile uses the default profile's login" in w for w in result.warnings)
+    assert not any("vendora" in w and "default profile" in w for w in result.warnings)
 
 
 def test_a_clone_of_the_root_still_shares_its_logins(launch, monkeypatch):
@@ -160,7 +160,7 @@ def test_isolated_auth_from_a_profile_without_its_own_logins_copies_the_roots_it
         launch, monkeypatch, launch_from_source):
     """A profile with no auth.json signs in with the root's (the auth fallback): sharing keeps reading it,
     ``--isolated-auth`` copies it."""
-    (launch / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"openrouter": '
+    (launch / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"vendorc": '
                                       '[{"id": "root-key", "auth_type": "api_key", "access_token": "sk-or-x"}]}}')
     (_named_source(launch) / "auth.json").unlink()
     if launch_from_source:
@@ -180,7 +180,7 @@ def test_a_clone_source_gone_before_the_logins_step_copies_no_logins(launch, mon
     _named_source(launch)
     launch_profile = launch / "profiles" / "lp"
     launch_profile.mkdir(parents=True)
-    (launch_profile / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"openrouter": '
+    (launch_profile / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"vendorc": '
                                               '[{"id": "launch-key", "auth_type": "api_key", "access_token": "x"}]}}')
     monkeypatch.setenv("HERMES_HOME", str(launch_profile))
     created, resolve = profiles.create_profile, profiles._resolve_clone_source
@@ -364,8 +364,8 @@ def test_the_cli_names_the_launch_profile_for_keys_and_the_clone_source_for_logi
     (src / "config.yaml").write_text("{}\n")
     work = launch / "profiles" / "work"
     work.mkdir()
-    (work / "config.yaml").write_text("model:\n  default: wm\n  provider: openrouter\n")
-    (work / ".env").write_text("OPENROUTER_API_KEY=sk-or-work\n")
+    (work / "config.yaml").write_text("model:\n  default: wm\n  provider: vendorc\n")
+    (work / ".env").write_text("VENDORC_API_KEY=sk-or-work\n")
     monkeypatch.setenv("HERMES_HOME", str(work))
     profile_cmd._profile_create(_cli_args("c", "--no-alias", "--clone-from", "src"))
     out = capsys.readouterr().out

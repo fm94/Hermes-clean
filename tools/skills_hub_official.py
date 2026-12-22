@@ -324,7 +324,7 @@ class HermesIndexSource(SkillSource):
 
     def search(self, query: str, limit: int = 10, *, provider_filter: str = "") -> list[SkillMeta]:
         """Search the cached index (zero API calls). Matches name, description, tags, identifier and
-        ``extra.provider`` (so ``nvidia`` finds ``NVIDIA/skills/...`` entries stored as source
+        ``extra.provider`` (so ``vendorq`` finds ``VENDORQ/skills/...`` entries stored as source
         "github"). Ranked exact name > name prefix > provider > whole-word > name substring > other,
         index order as tiebreaker — a raw break-at-limit slice buried the most relevant skills.
         Provider filters narrow the catalog before ranking and limiting."""

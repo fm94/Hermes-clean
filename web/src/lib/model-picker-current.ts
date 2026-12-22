@@ -3,7 +3,7 @@
  *
  * `/api/model/options` always returns the *main* chat model. Auxiliary and
  * MoA pickers reuse that catalog, so they must pass the slot assignment or
- * the header/highlight will show GLM (or whatever the chat model is) while
+ * the header/highlight will show VENDORAJ (or whatever the chat model is) while
  * the task list shows the real Vision/MoA pin.
  */
 

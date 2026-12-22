@@ -34,7 +34,7 @@ class RetiredModelIssue:
 
 
 def _codex(model: str, retired_on: date, replacement: str) -> ModelRetirement:
-    return ModelRetirement("openai-codex", model, retired_on, replacement, _CODEX_SCOPE, CODEX_MODELS_DOC_URL)
+    return ModelRetirement("vendorac", model, retired_on, replacement, _CODEX_SCOPE, CODEX_MODELS_DOC_URL)
 
 
 # The ChatGPT Codex backend answers HTTP 400 "not supported when using Codex with a ChatGPT
@@ -85,17 +85,17 @@ def format_retirement_notice(issue: RetiredModelIssue) -> str:
 
 def warn_retired_models_at_startup(config: dict) -> None:
     """One-shot stderr notices for retired models in ``config``; never blocks startup."""
-    from hermes_cli.xai_retirement import (
+    from hermes_cli.vendorf_retirement import (
         MIGRATION_GUIDE_URL,
         RETIREMENT_DATE,
-        find_retired_xai_refs,
+        find_retired_vendorf_refs,
         format_issue,
     )
 
-    retired_xai_refs = find_retired_xai_refs(config)
-    if retired_xai_refs:
-        sys.stderr.write(f"\033[33m⚠ xAI retires {len(retired_xai_refs)} model(s) in your config on {RETIREMENT_DATE}:\033[0m\n")
-        for ref in retired_xai_refs:
+    retired_vendorf_refs = find_retired_vendorf_refs(config)
+    if retired_vendorf_refs:
+        sys.stderr.write(f"\033[33m⚠ vendorf retires {len(retired_vendorf_refs)} model(s) in your config on {RETIREMENT_DATE}:\033[0m\n")
+        for ref in retired_vendorf_refs:
             sys.stderr.write(f"  \033[33m⚠\033[0m {format_issue(ref)}\n")
         sys.stderr.write(f"  \033[2mMigration guide: {MIGRATION_GUIDE_URL}\033[0m\n")
         sys.stderr.write("  \033[2mRun 'hermes doctor' for details.\033[0m\n\n")

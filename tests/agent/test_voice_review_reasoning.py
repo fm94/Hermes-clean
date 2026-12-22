@@ -50,26 +50,26 @@ def test_review_reasoning_tracks_voice_without_changing_session(tmp_path, monkey
 
 
 @pytest.mark.parametrize("changed", [None, "model", "provider", "base_url", "api_mode"])
-def test_anthropic_review_parity_is_bound_to_the_voice_runtime(changed):
+def test_vendora_review_parity_is_bound_to_the_voice_runtime(changed):
     from types import SimpleNamespace
 
-    from agent.anthropic_adapter import build_anthropic_kwargs
+    from agent.vendora_adapter import build_vendora_kwargs
     from agent.background_review import _same_model_parity_kwargs
     from agent.voice_turn_route import end_voice_turn_route, review_reasoning
 
     parent = SimpleNamespace(
-        provider="anthropic", model="claude-sonnet-5-5", base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages", reasoning_config={"enabled": False},
+        provider="vendora", model="vendorb-sonnet-5-5", base_url="https://api.vendora.com",
+        api_mode="vendora_messages", reasoning_config={"enabled": False},
         _voice_route_state={"reasoning_config": {"enabled": True, "effort": "high"}},
         _turn_received_provider_response=True,
     )
-    voice = build_anthropic_kwargs(parent.model, [{"role": "user", "content": "voice"}], None,
+    voice = build_vendora_kwargs(parent.model, [{"role": "user", "content": "voice"}], None,
                                    4096, parent.reasoning_config)
     end_voice_turn_route(parent)
     if changed:
         setattr(parent, changed, getattr(parent, changed) + "-different")
     config = _same_model_parity_kwargs(parent, review_reasoning(parent))["reasoning_config"]
-    review = build_anthropic_kwargs("claude-sonnet-5-5", [{"role": "user", "content": "review"}],
+    review = build_vendora_kwargs("vendorb-sonnet-5-5", [{"role": "user", "content": "review"}],
                                     None, 4096, config)
     if changed:
         assert review["thinking"]["type"] == "adaptive"

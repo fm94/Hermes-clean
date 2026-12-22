@@ -65,8 +65,8 @@ def creds(monkeypatch):
 
     def codex(**_kw):
         if not state.signed_in:
-            raise AuthError("No Codex credentials stored", provider="openai-codex", code="codex_auth_missing")
-        return {"api_key": "chatgpt-token", "base_url": _CODEX_BASE, "provider": "openai-codex"}
+            raise AuthError("No Codex credentials stored", provider="vendorac", code="codex_auth_missing")
+        return {"api_key": "chatgpt-token", "base_url": _CODEX_BASE, "provider": "vendorac"}
 
     def account(**_kw):
         if state.nous is None:
@@ -158,7 +158,7 @@ _RESOLUTION = [
     (None, "subscription", True, "sk-env", "paid", "gpt-live", "ChatGPT subscription"),
     (None, "subscription", False, "", "paid", "chained", None),
     ("chained", None, False, "", "paid", "chained", "Nous subscription"),
-    ("gemini-live", None, False, "", "paid", "gemini-live", "Nous subscription"),
+    ("vendord-live", None, False, "", "paid", "vendord-live", "Nous subscription"),
 ]
 
 
@@ -166,7 +166,7 @@ _RESOLUTION = [
 def test_auto_runs_gpt_live_on_the_users_own_credential_first_and_on_nous_alone_too(
         creds, monkeypatch, mode, auth, signed_in, api_key, nous, expected_mode, source):
     creds.signed_in, creds.api_key, creds.nous = signed_in, api_key, nous
-    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "XAI_API_KEY"):
+    for name in ("VENDORD_API_KEY", "GOOGLE_API_KEY", "VENDORF_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     voice = {**({"voice_chat_mode": mode} if mode else {}), "gpt_live": {"auth": auth} if auth else {}}
 

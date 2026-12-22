@@ -121,7 +121,7 @@ def check_respawn_guard(
     #    escape left.  A plain crash is different: its
     #    persisted error includes the worker's last captured output, which is
     #    context rather than a diagnosis and may contain benign commands such
-    #    as ``claude auth status`` (#117097).
+    #    as ``vendorb auth status`` (#117097).
     err = _blocker_evidence(row["last_failure_error"], latest_run)
     latest_outcome = latest_run["outcome"] if latest_run is not None else None
     if err and latest_outcome != "crashed" and not infrastructure and _RESPAWN_BLOCKER_RE.search(err):

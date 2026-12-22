@@ -38,7 +38,7 @@ The following is the complete skill definition that Hermes loads when this skill
 > that repo (quarantined and scanned like any hub install) — this directory
 > holds only the catalog metadata, so the vendored copy can never go stale.
 
-`/brag-slim` is the lean `/brag`, written for Claude Opus 5.5: no Hyperframes,
+`/brag-slim` is the lean `/brag`, written for Vendorb Opus 5.5: no Hyperframes,
 no bundled assets. The model builds the whole launch video itself (story,
 visuals, music, sound effects, mix and render) with the tools already on the
 machine. It takes the current project directory or a website URL, reuses the

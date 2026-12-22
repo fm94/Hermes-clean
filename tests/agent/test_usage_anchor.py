@@ -402,7 +402,7 @@ class TestCodexAppServerAnchor:
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         url, model = "https://gateway.example/v1", "gpt-6-sol"
         monkeypatch.setattr(model_metadata, "fetch_endpoint_model_metadata", lambda *a, **k: {model: {"id": model}})
-        monkeypatch.setattr(model_metadata, "_query_ollama_api_show", lambda *a, **k: None, raising=False)
+        monkeypatch.setattr(model_metadata, "_query_vendorx_api_show", lambda *a, **k: None, raising=False)
         monkeypatch.setattr("agent.agent_init_session.agent_interface", lambda agent: None)
         monkeypatch.setattr("agent.codex_runtime._queue_token_counts", lambda *a, **k: None)
         compressor = ContextCompressor(model=model, base_url=url, provider="custom", quiet_mode=True)

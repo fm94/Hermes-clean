@@ -26,8 +26,8 @@ def _make_preset_config() -> dict:
                     "enabled": True,
                     "aggregator": {"provider": "openai", "model": "gpt-5"},
                     "reference_models": [
-                        {"provider": "deepseek", "model": "deepseek-v4"},
-                        {"provider": "minimax", "model": "minimax-m3"},
+                        {"provider": "vendorad", "model": "vendorad-v4"},
+                        {"provider": "vendorak", "model": "vendorak-m3"},
                     ],
                 }
             },

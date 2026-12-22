@@ -1,11 +1,11 @@
 """Regression tests for #86444 - large-context watchdog accommodations for codex_responses transports.
 
 Ensures:
-1. xAI Responses transport (api_mode="codex_responses", provider="xai-oauth") receives
+1. vendorf Responses transport (api_mode="codex_responses", provider="vendorf-oauth") receives
    the large-context stale timeout floor (e.g. 1200s at >100K tokens, 900s at >50K tokens)
    in interruptible_api_call. A baseline short timeout of 0.2s is elevated so a 0.5s call succeeds without stale_call_kill.
-2. Large requests scale TTFB timeout for xai-oauth (codex_responses) instead of killing at a short TTFB cutoff.
-3. The 1500s codex hard ceiling clamps hosted codex_responses (xAI) but does not tighten a local
+2. Large requests scale TTFB timeout for vendorf-oauth (codex_responses) instead of killing at a short TTFB cutoff.
+3. The 1500s codex hard ceiling clamps hosted codex_responses (vendorf) but does not tighten a local
    Responses endpoint's (e.g. 127.0.0.1) configured stale timeout.
 """
 
@@ -21,7 +21,7 @@ import pytest
 
 
 
-def _make_mock_agent(provider="xai-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1"):
+def _make_mock_agent(provider="vendorf-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1"):
     agent = MagicMock()
     agent.provider = provider
     agent.api_mode = api_mode
@@ -38,16 +38,16 @@ def _make_mock_agent(provider="xai-oauth", api_mode="codex_responses", base_url=
     return agent
 
 
-def test_xai_responses_receives_stale_timeout_floor_in_api_call(monkeypatch):
-    """interruptible_api_call elevates stale timeout to context floor (>=900s) for xai-oauth codex_responses.
+def test_vendorf_responses_receives_stale_timeout_floor_in_api_call(monkeypatch):
+    """interruptible_api_call elevates stale timeout to context floor (>=900s) for vendorf-oauth codex_responses.
 
     When baseline _compute_non_stream_stale_timeout is 0.2s and TTFB watchdog is disabled (0),
     a 0.5s execution would fail with stale_call_kill on base (stale timeout at 0.2s), but passes when the floor elevates it to >=900s.
     """
     from agent import chat_completion_helpers as h
 
-    agent = _make_mock_agent(provider="xai-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1")
-    assert h._is_openai_codex_backend(agent) is False
+    agent = _make_mock_agent(provider="vendorf-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1")
+    assert h._is_vendorac_backend(agent) is False
 
     monkeypatch.setenv("HERMES_CODEX_TTFB_TIMEOUT_SECONDS", "0")
     closes = []
@@ -83,12 +83,12 @@ def test_xai_responses_receives_stale_timeout_floor_in_api_call(monkeypatch):
         stop["flag"] = True
 
 
-def test_xai_responses_ttfb_scaled_for_large_requests(monkeypatch):
-    """Large requests scale TTFB timeout for xai-oauth (codex_responses) instead of killing at small TTFB cutoff."""
+def test_vendorf_responses_ttfb_scaled_for_large_requests(monkeypatch):
+    """Large requests scale TTFB timeout for vendorf-oauth (codex_responses) instead of killing at small TTFB cutoff."""
     from agent import chat_completion_helpers as h
 
-    agent = _make_mock_agent(provider="xai-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1")
-    assert h._is_openai_codex_backend(agent) is False
+    agent = _make_mock_agent(provider="vendorf-oauth", api_mode="codex_responses", base_url="https://api.x.ai/v1")
+    assert h._is_vendorac_backend(agent) is False
 
     monkeypatch.setenv("HERMES_CODEX_TTFB_TIMEOUT_SECONDS", "0.2")
 
@@ -135,7 +135,7 @@ def test_xai_responses_ttfb_scaled_for_large_requests(monkeypatch):
 
 
 def test_hard_ceiling_clamps_hosted_but_not_local_responses_endpoints(monkeypatch):
-    """The 1500s hard ceiling bounds hosted codex_responses (xAI) but must not tighten a
+    """The 1500s hard ceiling bounds hosted codex_responses (vendorf) but must not tighten a
     local Responses server's configured stale timeout."""
     from agent import chat_completion_helpers as h
 

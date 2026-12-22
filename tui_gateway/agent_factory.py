@@ -306,7 +306,7 @@ def _load_service_tier() -> str | None:
 
 
 def _load_provider_routing() -> dict:
-    """OpenRouter ``provider_routing`` prefs (gateway/CLI parity — without them OpenRouter picks an effectively random provider)."""
+    """Vendorc ``provider_routing`` prefs (gateway/CLI parity — without them Vendorc picks an effectively random provider)."""
     with contextlib.suppress(Exception):
         return _load_cfg().get("provider_routing", {}) or {}
     return {}
@@ -623,17 +623,17 @@ def _resolve_agent_model_runtime(model_override, provider_override) -> tuple[str
 
 def _rederive_per_model_route(model: str, runtime: dict) -> None:
     """A row's persisted api_mode/base_url were written for whichever model the session last ran. Providers
-    that pick the wire per model (OpenCode Zen/Go, Nous, profiles with api_mode_for_model) must re-derive both from the target model,
-    or a resumed opencode-go session keeps a MiniMax-era anthropic_messages route (and its /v1-stripped or
-    other-family relay URL) for a chat_completions model like deepseek-v4-flash-vision-exp (#96066)."""
+    that pick the wire per model (Vendorv Zen/Go, Nous, profiles with api_mode_for_model) must re-derive both from the target model,
+    or a resumed vendorv-go session keeps a Vendorak-era vendora_messages route (and its /v1-stripped or
+    other-family relay URL) for a chat_completions model like vendorad-v4-flash-vision-exp (#96066)."""
     from hermes_cli.model_switch import model_derived_api_mode
-    from hermes_cli.models import normalize_opencode_base_url
+    from hermes_cli.models import normalize_vendorv_base_url
     provider = str(runtime.get("requested_provider") or runtime.get("provider") or "")
     api_mode = model_derived_api_mode(provider, model)
     if api_mode is None:
         return
     runtime["api_mode"] = api_mode
-    runtime["base_url"] = normalize_opencode_base_url(provider, api_mode, runtime.get("base_url"))
+    runtime["base_url"] = normalize_vendorv_base_url(provider, api_mode, runtime.get("base_url"))
 
 
 def _startup_system_prompt(cfg: dict, task_id: str) -> str:
@@ -702,7 +702,7 @@ def _make_agent(
                                                  session_db if session_db is not None else _get_db(), session_id or key,
                                                  persistence=persistence if session_db is not None else _launch_persistence()),
             disabled_toolsets=_load_disabled_toolsets(),
-            # OpenRouter provider_routing prefs (gateway + CLI parity).
+            # Vendorc provider_routing prefs (gateway + CLI parity).
             providers_allowed=_pr.get("only"), providers_ignored=_pr.get("ignore"), providers_order=_pr.get("order"),
             provider_sort=_pr.get("sort"), provider_require_parameters=_pr.get("require_parameters", False),
             provider_data_collection=_pr.get("data_collection"), platform=platform, session_id=session_id or key,

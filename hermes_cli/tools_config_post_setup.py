@@ -131,79 +131,79 @@ def _post_setup_python(spec: dict) -> bool:
 
 
 
-def _post_setup_xai_grok() -> None:
-    """Shared xAI credential bootstrap for any picker row that talks to xAI (TTS, STT, Video Gen, x_search
-    …). Accepts a SuperGrok-tier OAuth token (preferred — billed to the existing subscription) or a raw
-    XAI_API_KEY; the rows declare empty env_vars so the auth UX lives here."""
+def _post_setup_vendorf_vendore() -> None:
+    """Shared vendorf credential bootstrap for any picker row that talks to vendorf (TTS, STT, Video Gen, x_search
+    …). Accepts a SuperVendore-tier OAuth token (preferred — billed to the existing subscription) or a raw
+    VENDORF_API_KEY; the rows declare empty env_vars so the auth UX lives here."""
     try:
-        from hermes_cli.auth import get_xai_oauth_auth_status
-        oauth_logged_in = bool(get_xai_oauth_auth_status().get("logged_in"))
+        from hermes_cli.auth import get_vendorf_oauth_auth_status
+        oauth_logged_in = bool(get_vendorf_oauth_auth_status().get("logged_in"))
     except Exception:
         oauth_logged_in = False
     if oauth_logged_in:
-        _print_success("    xAI will use your xAI Grok OAuth (SuperGrok / Premium+) credentials")
+        _print_success("    vendorf will use your vendorf Vendore OAuth (SuperVendore / Premium+) credentials")
         return
-    if get_env_value("XAI_API_KEY"):
-        _print_success("    xAI will use your existing XAI_API_KEY")
+    if get_env_value("VENDORF_API_KEY"):
+        _print_success("    vendorf will use your existing VENDORF_API_KEY")
         return
 
-    _print_info("    xAI needs credentials. Choose one:")
+    _print_info("    vendorf needs credentials. Choose one:")
     try:
         from hermes_cli.setup import is_noninteractive, prompt_choice, prompt as _setup_prompt
-        from hermes_cli.setup_tts import _run_xai_oauth_login_from_setup
+        from hermes_cli.setup_tts import _run_vendorf_oauth_login_from_setup
         from hermes_cli.config import save_env_value
     except Exception as exc:
         _print_warning(f"    Could not load setup helpers: {exc}")
-        _info_lines("Run later: hermes auth add xai-oauth   (or set XAI_API_KEY)")
+        _info_lines("Run later: hermes auth add vendorf-oauth   (or set VENDORF_API_KEY)")
         return
 
     if is_noninteractive():
         # Dashboard/Desktop spawn post-setup hooks with stdin=DEVNULL: nobody can answer an
-        # interactive prompt here, and Desktop drives xai-oauth via its in-app device-code flow.
-        _info_lines("No terminal to sign in from. Run: hermes auth add xai-oauth   (or set XAI_API_KEY)")
+        # interactive prompt here, and Desktop drives vendorf-oauth via its in-app device-code flow.
+        _info_lines("No terminal to sign in from. Run: hermes auth add vendorf-oauth   (or set VENDORF_API_KEY)")
         return
 
     idx = prompt_choice(
-        "    How do you want xAI to authenticate?", default=0,
-        choices=["Sign in with xAI Grok OAuth (SuperGrok / Premium+) — browser login",
-                 "Paste an xAI API key (console.x.ai)",
-                 "Skip — configure later via `hermes auth add xai-oauth`"])
+        "    How do you want vendorf to authenticate?", default=0,
+        choices=["Sign in with vendorf Vendore OAuth (SuperVendore / Premium+) — browser login",
+                 "Paste an vendorf API key (console.x.ai)",
+                 "Skip — configure later via `hermes auth add vendorf-oauth`"])
     if idx == 0:
-        if _run_xai_oauth_login_from_setup():
-            _print_success("    Logged in — xAI will use these OAuth credentials")
+        if _run_vendorf_oauth_login_from_setup():
+            _print_success("    Logged in — vendorf will use these OAuth credentials")
         else:
-            _print_warning("    xAI Grok OAuth login did not complete. Run later: hermes auth add xai-oauth")
+            _print_warning("    vendorf Vendore OAuth login did not complete. Run later: hermes auth add vendorf-oauth")
     elif idx == 1:
-        api_key = _setup_prompt("    xAI API key", password=True)
+        api_key = _setup_prompt("    vendorf API key", password=True)
         if api_key:
-            save_env_value("XAI_API_KEY", api_key)
-            _print_success("    XAI_API_KEY saved")
+            save_env_value("VENDORF_API_KEY", api_key)
+            _print_success("    VENDORF_API_KEY saved")
         else:
-            _print_warning("    No API key provided. Run later: hermes auth add xai-oauth")
+            _print_warning("    No API key provided. Run later: hermes auth add vendorf-oauth")
     else:
-        _print_info("    xAI will remain inactive until credentials are configured.")
+        _print_info("    vendorf will remain inactive until credentials are configured.")
 
 
-def _post_setup_xai_oauth() -> None:
-    """OAuth-only xAI bootstrap for rows dedicated to SuperGrok/Premium+ OAuth (x_search).
-    Never short-circuits on XAI_API_KEY — selecting the OAuth row means the user wants OAuth."""
-    if _xai_oauth_credentials_ready():
-        _print_success("    xAI Grok OAuth (SuperGrok / Premium+) is already connected")
+def _post_setup_vendorf_oauth() -> None:
+    """OAuth-only vendorf bootstrap for rows dedicated to SuperVendore/Premium+ OAuth (x_search).
+    Never short-circuits on VENDORF_API_KEY — selecting the OAuth row means the user wants OAuth."""
+    if _vendorf_oauth_credentials_ready():
+        _print_success("    vendorf Vendore OAuth (SuperVendore / Premium+) is already connected")
         return
     try:
         from hermes_cli.setup import is_noninteractive
-        from hermes_cli.setup_tts import _run_xai_oauth_login_from_setup
+        from hermes_cli.setup_tts import _run_vendorf_oauth_login_from_setup
     except Exception as exc:  # health: allow BLE001 -- optional interactive setup helper import boundary
         _print_warning(f"    Could not load setup helpers: {exc}")
-        _info_lines("Run later: hermes auth add xai-oauth")
+        _info_lines("Run later: hermes auth add vendorf-oauth")
         return
     if is_noninteractive():
-        _info_lines("No terminal to sign in from. Run: hermes auth add xai-oauth")
+        _info_lines("No terminal to sign in from. Run: hermes auth add vendorf-oauth")
         return
-    if _run_xai_oauth_login_from_setup():
-        _print_success("    Logged in — xAI Grok OAuth credentials saved")
+    if _run_vendorf_oauth_login_from_setup():
+        _print_success("    Logged in — vendorf Vendore OAuth credentials saved")
     else:
-        _print_warning("    xAI Grok OAuth login did not complete. Run later: hermes auth add xai-oauth")
+        _print_warning("    vendorf Vendore OAuth login did not complete. Run later: hermes auth add vendorf-oauth")
 
 def _codex_credentials_present() -> bool:
     """Cheap offline check for Codex/ChatGPT OAuth credentials (auth store + pool only)."""
@@ -214,7 +214,7 @@ def _codex_credentials_present() -> bool:
         return False
 
 
-def _post_setup_openai_codex() -> None:
+def _post_setup_vendorac() -> None:
     """Shared Codex/ChatGPT OAuth bootstrap for any picker row that talks to Codex without an API key
     (image gen today). The rows declare empty env_vars so the sign-in UX lives here. Saves tokens only —
     never rewrites ``model.provider``: the user picked an image backend, not a chat model (#102144)."""
@@ -222,7 +222,7 @@ def _post_setup_openai_codex() -> None:
         _print_success("    Image generation will use your existing Codex/ChatGPT OAuth credentials")
         return
 
-    relogin = "hermes auth add openai-codex"
+    relogin = "hermes auth add vendorac"
     _print_info("    OpenAI (Codex auth) needs credentials.")
     try:
         from hermes_cli.auth import _codex_device_code_login, _save_codex_tokens
@@ -253,25 +253,25 @@ def _post_setup_openai_codex() -> None:
     _print_success("    Logged in — image generation will use these Codex OAuth credentials")
 
 
-def _xai_credentials_ready() -> bool:
-    from tools.toolsets import _xai_credentials_present
-    return _xai_credentials_present()
+def _vendorf_credentials_ready() -> bool:
+    from tools.toolsets import _vendorf_credentials_present
+    return _vendorf_credentials_present()
 
 
-def _xai_oauth_credentials_ready() -> bool:
-    """Cheap offline check for xAI Grok OAuth credentials (excludes XAI_API_KEY)."""
+def _vendorf_oauth_credentials_ready() -> bool:
+    """Cheap offline check for vendorf Vendore OAuth credentials (excludes VENDORF_API_KEY)."""
     try:
-        from hermes_cli.auth import get_xai_oauth_auth_status
-        return bool(get_xai_oauth_auth_status().get("logged_in"))
+        from hermes_cli.auth import get_vendorf_oauth_auth_status
+        return bool(get_vendorf_oauth_auth_status().get("logged_in"))
     except (OSError, ValueError, KeyError, RuntimeError):
         return False
 
 # Credential-bootstrap post_setup keys -> "credentials present" predicate. These rows have no install
 # side-effect; ``provider_readiness_status`` reports them ready/needs_auth from the auth store.
 _POST_SETUP_AUTH_READY: dict = {
-    "xai_grok": _xai_credentials_ready,
-    "xai_oauth": _xai_oauth_credentials_ready,
-    "openai_codex": _codex_credentials_present,
+    "vendorf_vendore": _vendorf_credentials_ready,
+    "vendorf_oauth": _vendorf_oauth_credentials_ready,
+    "vendorac": _codex_credentials_present,
 }
 
 
@@ -282,9 +282,9 @@ _POST_SETUP_HOOKS: dict = {
     # Cloud browser rows (plugins.browser.*): the vendor hosts Chromium; browser_exec attaches over CDP.
     "browserbase": lambda: _ensure_browser_use_cli(),
     "cua_driver": lambda: install_cua_driver(upgrade=False),
-    "xai_grok": _post_setup_xai_grok,
-    "xai_oauth": _post_setup_xai_oauth,
-    "openai_codex": _post_setup_openai_codex,
+    "vendorf_vendore": _post_setup_vendorf_vendore,
+    "vendorf_oauth": _post_setup_vendorf_oauth,
+    "vendorac": _post_setup_vendorac,
     **{key: (lambda spec=spec: _post_setup_python(spec)) for key, spec in _PYTHON_POST_SETUP_HOOKS.items()},
 }
 
@@ -396,7 +396,7 @@ def _lightpanda_installed() -> bool:
 
 # post_setup_key -> predicate(): True when the install side-effect is satisfied. Used by
 # ``provider_readiness_status`` to mark a keyless post_setup row "ready" vs "needs_setup"; mirrors the
-# installed-checks the hooks perform. Credential bootstraps (``xai_grok``, ``openai_codex``) are absent —
+# installed-checks the hooks perform. Credential bootstraps (``vendorf_vendore``, ``vendorac``) are absent —
 # they live in ``_POST_SETUP_AUTH_READY`` as auth checks. Late-bound lambdas so tests can monkeypatch the underlying predicates.
 _POST_SETUP_READY: dict = {
     **{key: (lambda m=spec["module"]: _module_installed(m)) for key, spec in _PYTHON_POST_SETUP_HOOKS.items()},

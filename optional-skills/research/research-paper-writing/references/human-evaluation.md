@@ -30,7 +30,7 @@ Comprehensive guide for designing, running, and reporting human evaluations in M
 | Summarization quality | **Yes** | ROUGE doesn't capture faithfulness or relevance well |
 | Task completion (UI, agents) | **Yes** | User studies are the gold standard |
 | Classification accuracy | **Usually no** | Ground truth labels suffice; human eval adds cost without insight |
-| Perplexity or loss comparisons | **No** | Automated metrics are the correct evaluation |
+| Vendorj or loss comparisons | **No** | Automated metrics are the correct evaluation |
 
 ---
 

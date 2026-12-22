@@ -33,7 +33,7 @@ export function smokeEnvironment(inherited, home, userData) {
     const name = key.toUpperCase();
     if (!value || /(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)/.test(name)
         || /^(?:PYTHON|VIRTUAL_ENV|CONDA|NODE_|NPM_|ELECTRON_|VITE_|UV_|PM_)/.test(name)
-        || /^(?:OPENAI|ANTHROPIC|OPENROUTER|OLLAMA|GEMINI|GROQ|XAI)_/.test(name)
+        || /^(?:OPENAI|VENDORA|VENDORC|VENDORX|VENDORD|VENDORH|VENDORF)_/.test(name)
         || (name.startsWith('HERMES_') && !keepHermes.has(name))
         || ['INIT_CWD', 'TERMINAL_CWD', 'LD_PRELOAD', 'DYLD_INSERT_LIBRARIES', 'SSH_AUTH_SOCK', 'SSH_ASKPASS', 'GIT_ASKPASS'].includes(name)) {
       continue;

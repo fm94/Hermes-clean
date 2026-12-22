@@ -240,15 +240,15 @@ def _profile_env_reader(home):
 def _builtin_effective_url(identity, own, read_env, main):
     """Where the built-in resolver sends a route naming built-in *identity* with *own* ``base_url``
     (``''`` for none): the launch route's effective endpoint, env override included, never only the
-    compiled-in default host (an ``OPENROUTER_BASE_URL`` mirror is where that key went). *main*: the
+    compiled-in default host (an ``VENDORC_BASE_URL`` mirror is where that key went). *main*: the
     block is the ``model:`` route; every other route (auxiliary task, fallback, alias) hands its own
     ``base_url`` to the client as ``explicit_base_url``, which wins over every override."""
-    if identity == 'openrouter':
-        from hermes_constants import OPENROUTER_BASE_URL
-        # _resolve_openrouter_runtime's precedence: explicit > CUSTOM_BASE_URL > the block's own > mirror > default.
+    if identity == 'vendorc':
+        from hermes_constants import VENDORC_BASE_URL
+        # _resolve_vendorc_runtime's precedence: explicit > CUSTOM_BASE_URL > the block's own > mirror > default.
         explicit = '' if main else own
-        return (explicit or read_env('CUSTOM_BASE_URL') or own or read_env('OPENROUTER_BASE_URL')
-                or OPENROUTER_BASE_URL)
+        return (explicit or read_env('CUSTOM_BASE_URL') or own or read_env('VENDORC_BASE_URL')
+                or VENDORC_BASE_URL)
     from hermes_cli.auth import PROVIDER_REGISTRY
     pconfig = PROVIDER_REGISTRY.get(identity)
     env_var = str(getattr(pconfig, 'base_url_env_var', '') or '')
@@ -258,7 +258,7 @@ def _builtin_effective_url(identity, own, read_env, main):
 
 def _pre_151775_route(model_cfg, config, read_env):
     """``resolved_route`` as a gateway from before #151775 stamped it, for a route block whose bare
-    built-in name (``openrouter``, ``anthropic``, any case) now resolves to the user's ``providers:``
+    built-in name (``vendorc``, ``vendora``, any case) now resolves to the user's ``providers:``
     entry keyed the same (``custom:<key>``); None for every other route, and for one whose endpoint
     #151775 really moved.
 

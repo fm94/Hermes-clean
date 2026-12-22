@@ -69,7 +69,7 @@ media:        the director's shot spec for this scene's asset (→ the asset pla
                        | source.mjs hdri|model|texture|icon|image|video
               · frame prompt: the literal keyframe prompt = subject + camera + lighting + palette anchor (write it now)
               · motion prompt: (video/morph only) what moves — e.g. "image-to-video on frame A: slow push-in + steam, 6s". Controlled A→B state change = WebGL displacement morph (two frames), NOT a video model
-              · score:  (peak/ambient scenes only) mood/tempo for MiniMax music, or "none"
+              · score:  (peak/ambient scenes only) mood/tempo for Vendorak music, or "none"
 fallback:     what this scene is when WebGL/video/motion is unavailable (static frame + one line)
 ```
 

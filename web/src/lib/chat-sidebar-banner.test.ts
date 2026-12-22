@@ -13,15 +13,15 @@ import {
 
 describe('credentialWarning', () => {
   it('rewrites the gateway probe into a sentence that names the provider and the fix', () => {
-    const w = credentialWarning("No API key configured for provider 'openrouter'. First message will fail.")
-    expect(w?.provider).toBe('openrouter')
-    expect(w?.message).toContain('openrouter')
+    const w = credentialWarning("No API key configured for provider 'vendorc'. First message will fail.")
+    expect(w?.provider).toBe('vendorc')
+    expect(w?.message).toContain('vendorc')
     expect(w?.message).not.toContain('First message will fail')
   })
 
   it('passes unknown warnings through untouched and ignores empty input', () => {
-    expect(credentialWarning('OAuth token for anthropic expires in 2 minutes')?.message).toBe(
-      'OAuth token for anthropic expires in 2 minutes'
+    expect(credentialWarning('OAuth token for vendora expires in 2 minutes')?.message).toBe(
+      'OAuth token for vendora expires in 2 minutes'
     )
     expect(credentialWarning(undefined)).toBeNull()
     expect(credentialWarning('')).toBeNull()

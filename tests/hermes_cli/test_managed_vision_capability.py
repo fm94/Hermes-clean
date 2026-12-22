@@ -148,7 +148,7 @@ def test_webp_passes_through_for_cloud_providers(hermes_home, monkeypatch, tmp_p
     Image.new("RGB", (32, 32), (255, 0, 0)).save(webp_path, format="WEBP")
 
     monkeypatch.setattr("agent.auxiliary_client._runtime_main_value",
-                        lambda k: {"provider": "anthropic",
+                        lambda k: {"provider": "vendora",
                                    "base_url": ""}.get(k, ""))
 
     data_url = ir._file_to_data_url(webp_path)
@@ -178,7 +178,7 @@ def test_vision_analyze_normalization_narrows_for_managed(hermes_home, monkeypat
 
     # Cloud providers keep webp untouched.
     monkeypatch.setattr("agent.auxiliary_client._runtime_main_value",
-                        lambda k: {"provider": "anthropic",
+                        lambda k: {"provider": "vendora",
                                    "base_url": ""}.get(k, ""))
     _out_path, mime, err = vt._normalize_to_supported_image(webp_path, "image/webp")
     assert err is None

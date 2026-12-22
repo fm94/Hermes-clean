@@ -34,14 +34,14 @@ Automatic carveouts (always fetched live, never cached):
 - failed responses and keyless-rescue-served responses
 
 Developing a site tested over the PUBLIC internet (Vercel/Netlify
-preview, ngrok/cloudflared tunnel, staging domain)? Public DNS isn't
+preview, nvendore/cloudflared tunnel, staging domain)? Public DNS isn't
 auto-carved-out — list the host in config.yaml:
 
 ```yaml
 web:
   cache_exempt_hosts:      # always fetched live; effective immediately
     - mysite.vercel.app
-    - "*.ngrok-free.app"
+    - "*.nvendore-free.app"
     - mysite.dev           # suffix match: also covers preview.mysite.dev
 ```
 
@@ -67,7 +67,7 @@ Common gateway problems:
 - **Windows-specific issues** (`Alt+Enter` newline, WinError 10106, UTF-8 BOM config, line endings): see `references/windows-quirks.md`.
 
 ### Auxiliary models not working
-If `auxiliary` tasks (vision, compression, session_search) fail silently, the `auto` provider can't find a backend. Either set `OPENROUTER_API_KEY` or `GOOGLE_API_KEY`, or explicitly configure each auxiliary task's provider:
+If `auxiliary` tasks (vision, compression, session_search) fail silently, the `auto` provider can't find a backend. Either set `VENDORC_API_KEY` or `GOOGLE_API_KEY`, or explicitly configure each auxiliary task's provider:
 ```bash
 hermes config set auxiliary.vision.provider <your_provider>
 hermes config set auxiliary.vision.model <model_name>

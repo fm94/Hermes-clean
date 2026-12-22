@@ -1,8 +1,8 @@
-"""Regression tests for #100339: cloned / borrowed single-use Anthropic OAuth
+"""Regression tests for #100339: cloned / borrowed single-use Vendora OAuth
 grants must never fork across profiles.
 
 Real imports, real temp HERMES_HOME root + named profile, real auth.json I/O.
-The Anthropic token endpoint is replaced at the ``urllib.request.urlopen``
+The Vendora token endpoint is replaced at the ``urllib.request.urlopen``
 boundary with genuine single-use semantics (a refresh token redeems once;
 a second POST returns ``invalid_grant``).
 """
@@ -24,14 +24,14 @@ from hermes_cli.auth_oauth_grants import SINGLE_USE_REFRESH_POOL_PROVIDERS
 
 @pytest.fixture
 def fleet(tmp_path, monkeypatch):
-    """Root HERMES_HOME with an expired-but-refreshable Anthropic pool row."""
+    """Root HERMES_HOME with an expired-but-refreshable Vendora pool row."""
     root = tmp_path / "hermes-root"
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
-    # Keep host ~/.claude and host auth.json out of the picture.
+    # Keep host ~/.vendorb and host auth.json out of the picture.
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "fakehome"))
-    for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
+    monkeypatch.setenv("VENDORB_CONFIG_DIR", str(tmp_path / "fakehome"))
+    for var in ("VENDORA_TOKEN", "VENDORA_API_KEY", "VENDORB_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HERMES_HOME", str(root))
     # The pytest seat-belt in the root write-through compares the global path
@@ -44,11 +44,11 @@ def fleet(tmp_path, monkeypatch):
         "version": 1,
         "providers": {},
         "credential_pool": {
-            "anthropic": [{
+            "vendora": [{
                 "id": "abc123", "label": "team-grant", "auth_type": "oauth",
                 "priority": 0, "source": "manual:hermes_pkce",
                 "access_token": "sk-ant-oat01-AT0", "refresh_token": "sk-ant-ort-RT0",
-                "expires_at_ms": expired, "base_url": "https://api.anthropic.com",
+                "expires_at_ms": expired, "base_url": "https://api.vendora.com",
             }],
             "openai": [{
                 "id": "key001", "label": "static", "auth_type": "api_key",
@@ -111,7 +111,7 @@ def fleet(tmp_path, monkeypatch):
         p = home / "auth.json"
         if not p.exists():
             return None
-        return (json.loads(p.read_text()).get("credential_pool") or {}).get("anthropic")
+        return (json.loads(p.read_text()).get("credential_pool") or {}).get("vendora")
 
     return {"root": root, "server": server, "use": use, "rows": pool_rows}
 
@@ -125,14 +125,14 @@ def _profile(fleet, name, **kw):
 # ── A. cloning never copies single-use OAuth grants ──────────────────────
 
 def test_clone_all_strips_oauth_grant_but_keeps_api_keys(fleet):
-    (fleet["root"] / ".anthropic_oauth.json").write_text(
+    (fleet["root"] / ".vendora_oauth.json").write_text(
         json.dumps({"accessToken": "sk-ant-oat01-AT0", "refreshToken": "sk-ant-ort-RT0", "expiresAt": 1})
     )
     pdir = _profile(fleet, "forge", clone_all=True)
     store = json.loads((pdir / "auth.json").read_text())
-    assert "anthropic" not in store["credential_pool"], "OAuth grant was forked into the clone"
+    assert "vendora" not in store["credential_pool"], "OAuth grant was forked into the clone"
     assert store["credential_pool"]["openai"][0]["access_token"] == "sk-static-key"
-    assert not (pdir / ".anthropic_oauth.json").exists()
+    assert not (pdir / ".vendora_oauth.json").exists()
 
 
 def test_strip_helper_drops_device_code_blocks_and_reports(tmp_path):
@@ -141,10 +141,10 @@ def test_strip_helper_drops_device_code_blocks_and_reports(tmp_path):
     pdir.mkdir()
     (pdir / "auth.json").write_text(json.dumps({
         "version": 1,
-        "providers": {"openai-codex": {"access_token": "a", "refresh_token": "r"}, "nous": {"agent_key": "k"}},
+        "providers": {"vendorac": {"access_token": "a", "refresh_token": "r"}, "nous": {"agent_key": "k"}},
         "credential_pool": {
-            "xai-oauth": [{"id": "x", "auth_type": "oauth", "access_token": "t", "refresh_token": "r"}],
-            "anthropic": [
+            "vendorf-oauth": [{"id": "x", "auth_type": "oauth", "access_token": "t", "refresh_token": "r"}],
+            "vendora": [
                 {"id": "legacy", "access_token": "sk-ant-oat01-legacy"},  # no auth_type field
                 {"id": "key", "auth_type": "api_key", "access_token": "sk-ant-api03-x"},
             ],
@@ -152,11 +152,11 @@ def test_strip_helper_drops_device_code_blocks_and_reports(tmp_path):
     }))
     summary = strip_cloned_single_use_oauth_grants(pdir)
     store = json.loads((pdir / "auth.json").read_text())
-    assert sorted(summary["pool"]) == ["anthropic", "xai-oauth"]
-    assert summary["providers"] == ["openai-codex"]
-    assert "xai-oauth" not in store["credential_pool"]
-    assert [e["id"] for e in store["credential_pool"]["anthropic"]] == ["key"]
-    assert "openai-codex" not in store["providers"] and "nous" in store["providers"]
+    assert sorted(summary["pool"]) == ["vendora", "vendorf-oauth"]
+    assert summary["providers"] == ["vendorac"]
+    assert "vendorf-oauth" not in store["credential_pool"]
+    assert [e["id"] for e in store["credential_pool"]["vendora"]] == ["key"]
+    assert "vendorac" not in store["providers"] and "nous" in store["providers"]
 
 
 def test_strip_helper_drops_cloned_nous_refresh_grant(tmp_path, fleet):
@@ -286,7 +286,7 @@ def test_first_profile_rotation_does_not_strand_root_or_siblings(fleet):
     atlas = _profile(fleet, "atlas")
 
     fleet["use"](forge)
-    sel = load_pool("anthropic").select()
+    sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT1"
     # The rotated pair landed in ROOT; forge did not grow a local copy.
     assert fleet["rows"](forge) is None
@@ -294,22 +294,22 @@ def test_first_profile_rotation_does_not_strand_root_or_siblings(fleet):
 
     for home in (atlas, fleet["root"], forge):
         fleet["use"](home)
-        sel = load_pool("anthropic").select()
+        sel = load_pool("vendora").select()
         assert sel is not None and sel.access_token == "sk-ant-oat01-AT1", home
     assert [e[0] for e in fleet["server"]["log"]] == ["ROTATE"], fleet["server"]["log"]
     assert fleet["rows"](atlas) is None and fleet["rows"](forge) is None
 
 
 def test_agent_init_resolver_sees_sibling_rotation(fleet):
-    from agent.anthropic_credentials import resolve_anthropic_token
+    from agent.vendora_credentials import resolve_vendora_token
     from agent.credential_pool import load_pool
 
     forge = _profile(fleet, "forge")
     atlas = _profile(fleet, "atlas")
     fleet["use"](forge)
-    load_pool("anthropic").select()
+    load_pool("vendora").select()
     fleet["use"](atlas)
-    assert resolve_anthropic_token() == "sk-ant-oat01-AT1"
+    assert resolve_vendora_token() == "sk-ant-oat01-AT1"
 
 
 def test_borrowing_profile_load_pool_does_not_materialize_local_copy(fleet):
@@ -317,33 +317,33 @@ def test_borrowing_profile_load_pool_does_not_materialize_local_copy(fleet):
 
     fresh = _profile(fleet, "fresh")
     fleet["use"](fresh)
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     assert [e.id for e in pool.entries()] == ["abc123"]
     assert pool._borrowed_root_ids == {"abc123"}
     assert fleet["rows"](fresh) is None
 
 
 def test_borrower_prune_never_deletes_root_singleton_grant(fleet, tmp_path):
-    """Root's hermes_pkce row is seeded from ROOT's .anthropic_oauth.json; a
+    """Root's hermes_pkce row is seeded from ROOT's .vendora_oauth.json; a
     profile without that file must not prune (and write-through-delete) it."""
     from agent.credential_pool import load_pool
 
     root = fleet["root"]
-    (root / ".anthropic_oauth.json").write_text(json.dumps({
+    (root / ".vendora_oauth.json").write_text(json.dumps({
         "accessToken": "sk-ant-oat01-AT0", "refreshToken": "sk-ant-ort-RT0",
         "expiresAt": int((time.time() - 3600) * 1000),
     }))
     store = json.loads((root / "auth.json").read_text())
-    store["active_provider"] = "anthropic"
-    del store["credential_pool"]["anthropic"]
+    store["active_provider"] = "vendora"
+    del store["credential_pool"]["vendora"]
     (root / "auth.json").write_text(json.dumps(store))
     fleet["use"](root)
-    root_rows = [e for e in load_pool("anthropic").entries()]
+    root_rows = [e for e in load_pool("vendora").entries()]
     assert [e.source for e in root_rows] == ["hermes_pkce"]
 
     kid = _profile(fleet, "kid")
     fleet["use"](kid)
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     assert [e.source for e in pool.entries()] == ["hermes_pkce"], "borrowed root grant was pruned"
     assert fleet["rows"](root) and fleet["rows"](root)[0]["source"] == "hermes_pkce"
     assert fleet["rows"](kid) is None
@@ -351,8 +351,8 @@ def test_borrower_prune_never_deletes_root_singleton_grant(fleet, tmp_path):
     # Rotating from the profile commits BOTH the pool row and the singleton at ROOT.
     sel = pool.select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT1"
-    assert json.loads((root / ".anthropic_oauth.json").read_text())["refreshToken"] == "sk-ant-ort-RT1"
-    assert not (kid / ".anthropic_oauth.json").exists()
+    assert json.loads((root / ".vendora_oauth.json").read_text())["refreshToken"] == "sk-ant-ort-RT1"
+    assert not (kid / ".vendora_oauth.json").exists()
     assert fleet["rows"](root)[0]["refresh_token"] == "sk-ant-ort-RT1"
 
 
@@ -361,9 +361,9 @@ def test_profile_auth_add_owns_only_its_own_rows(fleet):
 
     kid = _profile(fleet, "kid")
     fleet["use"](kid)
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     pool.add_entry(PooledCredential(
-        provider="anthropic", id="own001", label="mine", auth_type=AUTH_TYPE_OAUTH,
+        provider="vendora", id="own001", label="mine", auth_type=AUTH_TYPE_OAUTH,
         priority=0, source="manual:hermes_pkce", access_token="sk-ant-oat01-MINE",
         refresh_token="rt-mine",
     ))
@@ -399,17 +399,17 @@ def test_profile_fresh_add_with_no_login_anywhere_lands_in_the_profile(fleet, pr
 @pytest.mark.parametrize("root_rows", [[], [{
     "id": "rootkey", "label": "root-key", "auth_type": "api_key", "priority": 0,
     "source": "manual", "access_token": "root-api-key"}]], ids=["root_pool_empty", "root_api_key_row"])
-def test_anthropic_auth_add_survives_the_next_load_beside_a_root_singleton(fleet: dict, root_rows: list) -> None:
-    """``auth add anthropic`` saves a ``manual:hermes_pkce`` row, which the pool owns. When root's
-    login lives only in its ``.anthropic_oauth.json``, the next load must not take that row for a
+def test_vendora_auth_add_survives_the_next_load_beside_a_root_singleton(fleet: dict, root_rows: list) -> None:
+    """``auth add vendora`` saves a ``manual:hermes_pkce`` row, which the pool owns. When root's
+    login lives only in its ``.vendora_oauth.json``, the next load must not take that row for a
     copy of root's file: it stays in the profile, and root's file is left as it was."""
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
 
     root = fleet["root"]
     store = json.loads((root / "auth.json").read_text(encoding="utf-8"))
-    store["credential_pool"]["anthropic"] = root_rows
+    store["credential_pool"]["vendora"] = root_rows
     (root / "auth.json").write_text(json.dumps(store), encoding="utf-8")
-    singleton = root / ".anthropic_oauth.json"
+    singleton = root / ".vendora_oauth.json"
     singleton.write_text(json.dumps({
         "accessToken": "at-root", "refreshToken": "rt-root", "expiresAt": int((time.time() - 3600) * 1000),
     }), encoding="utf-8")
@@ -417,24 +417,24 @@ def test_anthropic_auth_add_survives_the_next_load_beside_a_root_singleton(fleet
     kid = _profile(fleet, "kid")
 
     fleet["use"](kid)
-    load_pool("anthropic").add_entry(PooledCredential(
-        provider="anthropic", id="kid001", label="mine", auth_type=AUTH_TYPE_OAUTH, priority=0,
+    load_pool("vendora").add_entry(PooledCredential(
+        provider="vendora", id="kid001", label="mine", auth_type=AUTH_TYPE_OAUTH, priority=0,
         source="manual:hermes_pkce", access_token="at-kid", refresh_token="rt-kid",
         expires_at_ms=int((time.time() + 8 * 3600) * 1000),
     ))
     assert [r["id"] for r in fleet["rows"](kid)] == ["kid001"]
 
     fleet["use"](kid)  # a later process
-    assert "kid001" in [e.id for e in load_pool("anthropic").entries()]
+    assert "kid001" in [e.id for e in load_pool("vendora").entries()]
     assert [r["id"] for r in fleet["rows"](kid)] == ["kid001"]
     assert singleton.read_bytes() == singleton_before
 
 
 @pytest.mark.parametrize("provider,root_login", [
     ("nous", {"access_token": "at-root", "refresh_token": "rt-root", "agent_key": "ak-root"}),
-    ("openai-codex", {"tokens": {"access_token": "at-root", "refresh_token": "rt-root"}}),
-    ("xai-oauth", {"tokens": {"access_token": "at-root", "refresh_token": "rt-root"}}),
-], ids=["nous", "openai-codex", "xai-oauth"])
+    ("vendorac", {"tokens": {"access_token": "at-root", "refresh_token": "rt-root"}}),
+    ("vendorf-oauth", {"tokens": {"access_token": "at-root", "refresh_token": "rt-root"}}),
+], ids=["nous", "vendorac", "vendorf-oauth"])
 def test_profile_auth_add_never_copies_roots_provider_login(fleet: dict, provider: str, root_login: dict) -> None:
     """Root's login may live only in ``providers.<id>``, with no pool rows yet. A profile sees it
     through the root fallback; neither the profile's first ``auth add`` nor a later load may write
@@ -470,7 +470,7 @@ def test_auth_add_never_reports_added_for_a_row_the_store_did_not_keep(fleet, mo
     monkeypatch.setattr(pool, "write_credential_pool", lambda *a, **kw: [])
     with pytest.raises(SystemExit, match="not saved"):
         auth_add_command(Namespace(
-            provider="openrouter", auth_type="api-key", api_key="sk-or-v1-new", label="new", priority=None,
+            provider="vendorc", auth_type="api-key", api_key="sk-or-v1-new", label="new", priority=None,
         ))
     assert "Added" not in capsys.readouterr().out
 
@@ -479,7 +479,7 @@ def test_classic_mode_persist_is_unchanged(fleet):
     from agent.credential_pool import load_pool
 
     fleet["use"](fleet["root"])
-    sel = load_pool("anthropic").select()
+    sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT1"
     assert fleet["rows"](fleet["root"])[0]["refresh_token"] == "sk-ant-ort-RT1"
 
@@ -497,13 +497,13 @@ def test_refresh_never_spends_a_token_the_owning_store_cannot_save(fleet, monkey
         refused_dir = tmp_path / "singleton"
         refused_dir.mkdir()
         store = json.loads((fleet["root"] / "auth.json").read_text())
-        row = store["credential_pool"]["anthropic"][0]
+        row = store["credential_pool"]["vendora"][0]
         row["source"] = "hermes_pkce"
         (fleet["root"] / "auth.json").write_text(json.dumps(store))
-        (refused_dir / ".anthropic_oauth.json").write_text(json.dumps(
+        (refused_dir / ".vendora_oauth.json").write_text(json.dumps(
             {"accessToken": row["access_token"], "refreshToken": row["refresh_token"], "expiresAt": row["expires_at_ms"]}))
         for name in ("_root_hermes_oauth_file", "_get_hermes_oauth_file"):  # borrowed / own row's singleton
-            monkeypatch.setattr(f"agent.anthropic_credentials.{name}", lambda: refused_dir / ".anthropic_oauth.json")
+            monkeypatch.setattr(f"agent.vendora_credentials.{name}", lambda: refused_dir / ".vendora_oauth.json")
     before, mkstemp, fsync = fleet["rows"](fleet["root"]), tempfile.mkstemp, os.fsync
 
     def no_create(*a, **kw):
@@ -516,12 +516,12 @@ def test_refresh_never_spends_a_token_the_owning_store_cannot_save(fleet, monkey
 
     monkeypatch.setattr(*((os, "fsync", disk_full) if refused == "fsync" else (tempfile, "mkstemp", no_create)))
     fleet["use"](home)
-    assert load_pool("anthropic").select() is None
+    assert load_pool("vendora").select() is None
     assert fleet["server"]["log"] == [] and fleet["rows"](fleet["root"]) == before
     monkeypatch.setattr(tempfile, "mkstemp", mkstemp)
     monkeypatch.setattr(os, "fsync", fsync)
     fleet["use"](fleet["root"])
-    assert load_pool("anthropic").select() is not None  # the kept token still works
+    assert load_pool("vendora").select() is not None  # the kept token still works
     assert [e[0] for e in fleet["server"]["log"]] == ["ROTATE"]
     assert not list(fleet["root"].glob(".auth_*"))
 
@@ -543,7 +543,7 @@ def _fork(fleet, name, *, rotated_to=None):
     pdir.mkdir(parents=True, exist_ok=True)
     store = json.loads((fleet["root"] / "auth.json").read_text())
     if rotated_to is not None:
-        row = store["credential_pool"]["anthropic"][0]
+        row = store["credential_pool"]["vendora"][0]
         row["access_token"] = f"sk-ant-oat01-AT{rotated_to}"
         row["refresh_token"] = f"sk-ant-ort-RT{rotated_to}"
         row["expires_at_ms"] = int((time.time() - 60) * 1000)  # newer, still expired
@@ -568,18 +568,18 @@ def test_heal_consolidates_existing_forks_to_the_live_copy(fleet, caplog):
 
     with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
         fleet["use"](forge)
-        sel = load_pool("anthropic").select()
+        sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
     # forge's live pair was adopted by ROOT, then rotated there; forge holds nothing.
     assert fleet["rows"](forge) is None
     assert fleet["rows"](fleet["root"])[0]["refresh_token"] == "sk-ant-ort-RT2"
     assert fleet["rows"](fleet["root"])[0]["id"] == "abc123"
-    healed = [r.message for r in caplog.records if "consolidated forked anthropic OAuth grant" in r.message]
+    healed = [r.message for r in caplog.records if "consolidated forked vendora OAuth grant" in r.message]
     assert len(healed) == 1 and "profile forge" in healed[0] and "root updated" in healed[0]
 
     for home in (atlas, fleet["root"], forge):
         fleet["use"](home)
-        sel = load_pool("anthropic").select()
+        sel = load_pool("vendora").select()
         assert sel is not None and sel.access_token == "sk-ant-oat01-AT2", home
     assert fleet["rows"](atlas) is None and fleet["rows"](forge) is None
     # Exactly one rotation by us (RT1 -> RT2); the spent RT0 was never replayed.
@@ -598,14 +598,14 @@ def test_heal_is_idempotent_and_logs_once(fleet, caplog):
     kid = _fork(fleet, "kid")
     fleet["use"](kid)
     with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
-        load_pool("anthropic")
+        load_pool("vendora")
         assert fleet["rows"](kid) is None
         notices = consume_oauth_heal_notices()
         assert len(notices) == 1 and "profile kid" in notices[0]
         root_before = (fleet["root"] / "auth.json").read_text()
         # Second and third loads: nothing to do, nothing written, nothing logged.
-        assert heal_forked_single_use_oauth_grants("anthropic") is None
-        load_pool("anthropic")
+        assert heal_forked_single_use_oauth_grants("vendora") is None
+        load_pool("vendora")
     assert consume_oauth_heal_notices() == []
     assert (fleet["root"] / "auth.json").read_text() == root_before
     assert sum("consolidated forked" in r.message for r in caplog.records) == 1
@@ -618,14 +618,14 @@ def test_heal_never_deletes_the_only_surviving_copy(fleet):
 
     kid = _fork(fleet, "kid", rotated_to=1)
     store = json.loads((fleet["root"] / "auth.json").read_text())
-    del store["credential_pool"]["anthropic"]
+    del store["credential_pool"]["vendora"]
     (fleet["root"] / "auth.json").write_text(json.dumps(store))
 
     fleet["use"](kid)
-    sel = load_pool("anthropic").select()
+    sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
     assert fleet["rows"](kid) and fleet["rows"](kid)[0]["refresh_token"] == "sk-ant-ort-RT2"
-    assert "anthropic" not in (json.loads((fleet["root"] / "auth.json").read_text())["credential_pool"])
+    assert "vendora" not in (json.loads((fleet["root"] / "auth.json").read_text())["credential_pool"])
 
 
 @pytest.mark.parametrize("shape", ["pool", "provider"])
@@ -645,8 +645,8 @@ def test_heal_preserves_independent_grants_for_same_account(fleet, shape, claims
     def store(tag):
         tokens = pair(tag)
         if shape == "provider":
-            return {"version": 1, "providers": {"openai-codex": {"tokens": tokens}}}
-        return {"version": 1, "providers": {}, "credential_pool": {"openai-codex": [{
+            return {"version": 1, "providers": {"vendorac": {"tokens": tokens}}}
+        return {"version": 1, "providers": {}, "credential_pool": {"vendorac": [{
             "id": tag, "auth_type": "oauth", "source": "manual:device_code", **tokens,
         }]}}
 
@@ -658,12 +658,12 @@ def test_heal_preserves_independent_grants_for_same_account(fleet, shape, claims
     profile.write_text(json.dumps(store("profile-grant")))
     before = (root.read_bytes(), profile.read_bytes())
     fleet["use"](kid)
-    assert heal_forked_single_use_oauth_grants("openai-codex") is None
+    assert heal_forked_single_use_oauth_grants("vendorac") is None
     assert (root.read_bytes(), profile.read_bytes()) == before
     if claims:
         from agent.credential_pool import load_pool
         for _ in range(3):
-            selected = load_pool("openai-codex").select()
+            selected = load_pool("vendorac").select()
             assert selected is not None
             assert selected.refresh_token == "independent-profile-grant"
         assert root.read_bytes() == before[0]
@@ -682,8 +682,8 @@ def test_heal_rotated_fork_moves_provider_block_with_the_pool_row(fleet):
         tokens = {"access_token": "at-" + tag, "refresh_token": "rt-" + tag}
         issued = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + exp_off - 3600))
         return {"version": 1,
-                "providers": {"openai-codex": {"tokens": tokens, "last_refresh": issued}},
-                "credential_pool": {"openai-codex": [{
+                "providers": {"vendorac": {"tokens": tokens, "last_refresh": issued}},
+                "credential_pool": {"vendorac": [{
                     "id": "shared-id", "auth_type": "oauth", "source": "device_code", **tokens,
                     "expires_at_ms": int((time.time() + exp_off) * 1000)}]}}
 
@@ -693,14 +693,14 @@ def test_heal_rotated_fork_moves_provider_block_with_the_pool_row(fleet):
     root.write_text(json.dumps(store("old", 100)))
     (kid / "auth.json").write_text(json.dumps(store("new", 3600)))
     fleet["use"](kid)
-    assert heal_forked_single_use_oauth_grants("openai-codex")["adopted"] is True
+    assert heal_forked_single_use_oauth_grants("vendorac")["adopted"] is True
     r, p = json.loads(root.read_text()), json.loads((kid / "auth.json").read_text())
-    assert r["credential_pool"]["openai-codex"][0]["refresh_token"] == "rt-new"
-    assert r["providers"]["openai-codex"]["tokens"]["refresh_token"] == "rt-new"
-    assert "openai-codex" not in p["providers"]
-    assert "openai-codex" not in p.get("credential_pool", {})
+    assert r["credential_pool"]["vendorac"][0]["refresh_token"] == "rt-new"
+    assert r["providers"]["vendorac"]["tokens"]["refresh_token"] == "rt-new"
+    assert "vendorac" not in p["providers"]
+    assert "vendorac" not in p.get("credential_pool", {})
     fleet["use"](fleet["root"])
-    assert {e.refresh_token for e in load_pool("openai-codex").entries()} == {"rt-new"}
+    assert {e.refresh_token for e in load_pool("vendorac").entries()} == {"rt-new"}
 
 
 def test_heal_keeps_the_later_issued_fork_even_when_it_expires_sooner(fleet):
@@ -711,8 +711,8 @@ def test_heal_keeps_the_later_issued_fork_even_when_it_expires_sooner(fleet):
         tokens = {"access_token": "at-" + tag, "refresh_token": "rt-" + tag}
         issued = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + issued_off))
         return {"version": 1,
-                "providers": {"openai-codex": {"tokens": tokens, "last_refresh": issued}},
-                "credential_pool": {"openai-codex": [{
+                "providers": {"vendorac": {"tokens": tokens, "last_refresh": issued}},
+                "credential_pool": {"vendorac": [{
                     "id": "shared-id", "auth_type": "oauth", "source": "device_code", **tokens,
                     "last_refresh": issued,
                     "expires_at_ms": int((time.time() + issued_off + ttl) * 1000)}]}}
@@ -723,10 +723,10 @@ def test_heal_keeps_the_later_issued_fork_even_when_it_expires_sooner(fleet):
     root.write_text(json.dumps(store("old", -600, 3600)))      # spent: issued first, expires last
     (kid / "auth.json").write_text(json.dumps(store("new", -5, 900)))
     fleet["use"](kid)
-    assert heal_forked_single_use_oauth_grants("openai-codex")["adopted"] is True
+    assert heal_forked_single_use_oauth_grants("vendorac")["adopted"] is True
     r = json.loads(root.read_text())
-    assert r["credential_pool"]["openai-codex"][0]["refresh_token"] == "rt-new"
-    assert r["providers"]["openai-codex"]["tokens"]["refresh_token"] == "rt-new"
+    assert r["credential_pool"]["vendorac"][0]["refresh_token"] == "rt-new"
+    assert r["providers"]["vendorac"]["tokens"]["refresh_token"] == "rt-new"
 
 
 def test_heal_leaves_a_different_account_alone(fleet):
@@ -739,7 +739,7 @@ def test_heal_leaves_a_different_account_alone(fleet):
         return "h." + payload.decode() + ".s"
 
     root_store = json.loads((fleet["root"] / "auth.json").read_text())
-    root_store["credential_pool"]["xai-oauth"] = [{
+    root_store["credential_pool"]["vendorf-oauth"] = [{
         "id": "rootx", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
         "access_token": jwt("alice"), "refresh_token": "xr-alice",
     }]
@@ -748,47 +748,47 @@ def test_heal_leaves_a_different_account_alone(fleet):
     kid.mkdir(parents=True, exist_ok=True)
     (kid / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
-        "credential_pool": {"xai-oauth": [
+        "credential_pool": {"vendorf-oauth": [
             {"id": "kidx", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
              "access_token": jwt("bob"), "refresh_token": "xr-bob"},
             {"id": "kidk", "auth_type": "api_key", "priority": 1, "source": "manual",
-             "access_token": "xai-static"},
+             "access_token": "vendorf-static"},
         ]},
     }))
     fleet["use"](kid)
-    load_pool("xai-oauth")
-    rows = (json.loads((kid / "auth.json").read_text())["credential_pool"])["xai-oauth"]
+    load_pool("vendorf-oauth")
+    rows = (json.loads((kid / "auth.json").read_text())["credential_pool"])["vendorf-oauth"]
     assert [r["id"] for r in rows] == ["kidx", "kidk"]
-    assert json.loads((fleet["root"] / "auth.json").read_text())["credential_pool"]["xai-oauth"][0]["refresh_token"] == "xr-alice"
+    assert json.loads((fleet["root"] / "auth.json").read_text())["credential_pool"]["vendorf-oauth"][0]["refresh_token"] == "xr-alice"
 
 
 def test_heal_pkce_singleton_shape_commits_live_pair_to_root_singleton(fleet):
-    """`hermes auth` PKCE shape: root + profile each have .anthropic_oauth.json +
+    """`hermes auth` PKCE shape: root + profile each have .vendora_oauth.json +
     a hermes_pkce-seeded row; the profile's copy is the rotated (live) one."""
     from agent.credential_pool import load_pool
 
     root = fleet["root"]
     store = json.loads((root / "auth.json").read_text())
-    store["active_provider"] = "anthropic"
-    del store["credential_pool"]["anthropic"]
+    store["active_provider"] = "vendora"
+    del store["credential_pool"]["vendora"]
     (root / "auth.json").write_text(json.dumps(store))
-    (root / ".anthropic_oauth.json").write_text(json.dumps({
+    (root / ".vendora_oauth.json").write_text(json.dumps({
         "accessToken": "sk-ant-oat01-AT0", "refreshToken": "sk-ant-ort-RT0",
         "expiresAt": int((time.time() - 3600) * 1000),
     }))
     fleet["use"](root)
-    load_pool("anthropic")  # seeds root's hermes_pkce row from the singleton
+    load_pool("vendora")  # seeds root's hermes_pkce row from the singleton
 
     kid = _profile(fleet, "kid")
     kid.mkdir(parents=True, exist_ok=True)
     import shutil
     shutil.copy2(root / "auth.json", kid / "auth.json")
-    (kid / ".anthropic_oauth.json").write_text(json.dumps({
+    (kid / ".vendora_oauth.json").write_text(json.dumps({
         "accessToken": "sk-ant-oat01-AT1", "refreshToken": "sk-ant-ort-RT1",
         "expiresAt": int((time.time() - 60) * 1000),
     }))
     kstore = json.loads((kid / "auth.json").read_text())
-    kstore["credential_pool"]["anthropic"][0].update(
+    kstore["credential_pool"]["vendora"][0].update(
         access_token="sk-ant-oat01-AT1", refresh_token="sk-ant-ort-RT1",
         expires_at_ms=int((time.time() - 60) * 1000),
     )
@@ -797,13 +797,13 @@ def test_heal_pkce_singleton_shape_commits_live_pair_to_root_singleton(fleet):
     srv["spent"].add("sk-ant-ort-RT0"); srv["valid"] = {"sk-ant-ort-RT1"}; srv["n"] = 1
 
     fleet["use"](kid)
-    sel = load_pool("anthropic").select()
+    sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
-    assert not (kid / ".anthropic_oauth.json").exists()
+    assert not (kid / ".vendora_oauth.json").exists()
     assert fleet["rows"](kid) is None
-    assert json.loads((root / ".anthropic_oauth.json").read_text())["refreshToken"] == "sk-ant-ort-RT2"
+    assert json.loads((root / ".vendora_oauth.json").read_text())["refreshToken"] == "sk-ant-ort-RT2"
     fleet["use"](root)
-    sel = load_pool("anthropic").select()
+    sel = load_pool("vendora").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
     assert [e[0] for e in srv["log"]] == ["ROTATE"], srv["log"]
 
@@ -812,22 +812,22 @@ def test_heal_is_a_noop_in_classic_mode(fleet):
     from hermes_cli.auth import heal_forked_single_use_oauth_grants
     fleet["use"](fleet["root"])
     before = (fleet["root"] / "auth.json").read_text()
-    assert heal_forked_single_use_oauth_grants("anthropic") is None
+    assert heal_forked_single_use_oauth_grants("vendora") is None
     assert (fleet["root"] / "auth.json").read_text() == before
 
 
 # ── C. a SHARED root store is not a fork (#101356) ───────────────────────
 
 def _seed_codex_grant(root):
-    """Give the root store an openai-codex pool row AND a providers block."""
+    """Give the root store an vendorac pool row AND a providers block."""
     fresh = int((time.time() + 3600) * 1000)
     store = json.loads((root / "auth.json").read_text())
-    store["credential_pool"]["openai-codex"] = [{
+    store["credential_pool"]["vendorac"] = [{
         "id": "cdx001", "label": "codex", "auth_type": "oauth", "priority": 0,
         "source": "manual:device_code", "access_token": "cdx-AT0",
         "refresh_token": "cdx-RT0", "expires_at_ms": fresh,
     }]
-    store["providers"]["openai-codex"] = {
+    store["providers"]["vendorac"] = {
         "tokens": {"access_token": "cdx-AT0", "refresh_token": "cdx-RT0", "expires_at_ms": fresh},
         "last_refresh": fresh / 1000.0,
     }
@@ -872,13 +872,13 @@ def test_heal_skips_profile_auth_json_symlinked_to_the_root_store(fleet):
     shared = _shared_profile(fleet, "shared", link=lambda target, alias: alias.symlink_to(target))
     fleet["use"](shared)
 
-    assert heal_forked_single_use_oauth_grants("openai-codex") is None
+    assert heal_forked_single_use_oauth_grants("vendorac") is None
     assert (root / "auth.json").read_text() == before
     assert (shared / "auth.json").is_symlink()
     assert consume_oauth_heal_notices() == []
     store = json.loads((root / "auth.json").read_text())
-    assert [r["id"] for r in store["credential_pool"]["openai-codex"]] == ["cdx001"]
-    assert store["providers"]["openai-codex"]["tokens"]["refresh_token"] == "cdx-RT0"
+    assert [r["id"] for r in store["credential_pool"]["vendorac"]] == ["cdx001"]
+    assert store["providers"]["vendorac"]["tokens"]["refresh_token"] == "cdx-RT0"
 
 
 def test_heal_skips_profile_auth_json_hardlinked_to_the_root_store(fleet):
@@ -893,32 +893,32 @@ def test_heal_skips_profile_auth_json_hardlinked_to_the_root_store(fleet):
     shared = _shared_profile(fleet, "twin", link=lambda target, alias: os.link(target, alias))
     fleet["use"](shared)
 
-    assert heal_forked_single_use_oauth_grants("openai-codex") is None
+    assert heal_forked_single_use_oauth_grants("vendorac") is None
     assert (root / "auth.json").read_text() == before
     assert (shared / "auth.json").samefile(root / "auth.json")
 
 
-def test_heal_leaves_an_aliased_anthropic_singleton_alone(fleet):
-    """Separate auth.jsons but a profile `.anthropic_oauth.json` symlinked to
+def test_heal_leaves_an_aliased_vendora_singleton_alone(fleet):
+    """Separate auth.jsons but a profile `.vendora_oauth.json` symlinked to
     root's: one shared grant, not a fork. The heal must not self-compare it
     or unlink the alias (#101356 sibling site)."""
     from hermes_cli.auth import heal_forked_single_use_oauth_grants
 
     root = fleet["root"]
-    (root / ".anthropic_oauth.json").write_text(json.dumps({
+    (root / ".vendora_oauth.json").write_text(json.dumps({
         "accessToken": "AT-shared", "refreshToken": "RT-shared",
         "expiresAt": int((time.time() + 3600) * 1000),
     }))
     kid = _profile(fleet, "kid")
     kid.mkdir(parents=True, exist_ok=True)
     (kid / "auth.json").write_text(json.dumps({"providers": {}, "credential_pool": {}}))
-    (kid / ".anthropic_oauth.json").symlink_to(root / ".anthropic_oauth.json")
-    before = (root / ".anthropic_oauth.json").read_text()
+    (kid / ".vendora_oauth.json").symlink_to(root / ".vendora_oauth.json")
+    before = (root / ".vendora_oauth.json").read_text()
 
     fleet["use"](kid)
-    assert heal_forked_single_use_oauth_grants("anthropic") is None
-    assert (kid / ".anthropic_oauth.json").is_symlink()
-    assert (root / ".anthropic_oauth.json").read_text() == before
+    assert heal_forked_single_use_oauth_grants("vendora") is None
+    assert (kid / ".vendora_oauth.json").is_symlink()
+    assert (root / ".vendora_oauth.json").read_text() == before
 
 
 
@@ -966,7 +966,7 @@ def test_persisted_mark_still_re_heals_when_the_root_store_gains_a_grant(fleet):
 
     root = fleet["root"]
     store = json.loads((root / "auth.json").read_text())
-    store["credential_pool"].pop("anthropic")
+    store["credential_pool"].pop("vendora")
     (root / "auth.json").write_text(json.dumps(store))
 
     kid = _kid_with_api_key_only(fleet, "kid2")
@@ -975,21 +975,21 @@ def test_persisted_mark_still_re_heals_when_the_root_store_gains_a_grant(fleet):
         "priority": 0, "source": "manual:hermes_pkce",
         "access_token": "sk-ant-oat01-AT0", "refresh_token": "sk-ant-ort-RT0",
         "expires_at_ms": int((time.time() + 3600) * 1000),
-        "base_url": "https://api.anthropic.com",
+        "base_url": "https://api.vendora.com",
     }
     kid_store = json.loads((kid / "auth.json").read_text())
-    kid_store["credential_pool"]["anthropic"] = [dict(fork)]
+    kid_store["credential_pool"]["vendora"] = [dict(fork)]
     (kid / "auth.json").write_text(json.dumps(kid_store))
 
     fleet["use"](kid)
-    assert auth_mod.heal_forked_single_use_oauth_grants("anthropic") is None
+    assert auth_mod.heal_forked_single_use_oauth_grants("vendora") is None
     assert fleet["rows"](kid), "the only surviving copy must not be stripped"
     marked = grants._oauth_heal_clean_mark_path().read_text()
 
-    store["credential_pool"]["anthropic"] = [dict(fork)]
+    store["credential_pool"]["vendora"] = [dict(fork)]
     (root / "auth.json").write_text(json.dumps(store))
     _new_process(auth_mod)
-    assert auth_mod.heal_forked_single_use_oauth_grants("anthropic") is not None, (
+    assert auth_mod.heal_forked_single_use_oauth_grants("vendora") is not None, (
         "the persisted mark skipped a heal that had become necessary")
     assert not fleet["rows"](kid), "the fork survived in the profile store"
 
@@ -997,7 +997,7 @@ def test_persisted_mark_still_re_heals_when_the_root_store_gains_a_grant(fleet):
     # stale -- it describes the pre-heal files and can no longer match. The
     # next process re-checks, finds the store clean, and re-stamps.
     _new_process(auth_mod)
-    assert auth_mod.heal_forked_single_use_oauth_grants("anthropic") is None
+    assert auth_mod.heal_forked_single_use_oauth_grants("vendora") is None
     assert grants._oauth_heal_clean_mark_path().read_text() != marked
 
 
@@ -1009,8 +1009,8 @@ def test_stale_terminal_verdict_cannot_kill_peer_token_generation(fleet, borrowe
     from agent.credential_pool import STATUS_DEAD, STATUS_EXHAUSTED, load_pool
 
     fleet["use"](_profile(fleet, "stale-dead") if borrowed else fleet["root"])
-    stale, stale_billing, peer = load_pool("anthropic"), load_pool("anthropic"), load_pool("anthropic")
-    stale_adopter = load_pool("anthropic")
+    stale, stale_billing, peer = load_pool("vendora"), load_pool("vendora"), load_pool("vendora")
+    stale_adopter = load_pool("vendora")
     assert peer.try_refresh_matching(credential_id="abc123").refresh_token == "sk-ant-ort-RT1"
     # An ordinary flush whose pair already matches disk must not re-hydrate the live object.
     live = peer._entries[0]
@@ -1043,7 +1043,7 @@ def test_terminal_verdict_for_current_token_generation_still_persists(fleet):
     from agent.credential_pool import STATUS_DEAD, load_pool
 
     fleet["use"](fleet["root"])
-    pool = load_pool("anthropic")
+    pool = load_pool("vendora")
     pool.mark_exhausted_and_rotate(
         status_code=401, credential_id="abc123",
         error_context={"reason": "invalid_grant", "message": "refresh token already used"},

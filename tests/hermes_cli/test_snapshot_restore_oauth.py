@@ -5,7 +5,7 @@ import os
 
 
 def _oauth_row(provider, token, *, row_id="shared", priority=0):
-    access = f"sk-ant-oat01-{token}" if provider == "anthropic" else f"access-{token}"
+    access = f"sk-ant-oat01-{token}" if provider == "vendora" else f"access-{token}"
     return {
         "id": row_id,
         "label": row_id,
@@ -29,7 +29,7 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
     live = {
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {
                     "access_token": "access-rotated",
                     "refresh_token": "refresh-rotated",
@@ -37,8 +37,8 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
             }
         },
         "credential_pool": {
-            "openai-codex": [_oauth_row("openai-codex", "rotated")],
-            "openrouter": [
+            "vendorac": [_oauth_row("vendorac", "rotated")],
+            "vendorc": [
                 {"id": "static", "auth_type": "api_key", "priority": 0, "api_key": "live-static"}
             ],
         },
@@ -48,7 +48,7 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
     snapshot = {
         "version": 1,
         "providers": {
-            "openai-codex": {
+            "vendorac": {
                 "tokens": {
                     "access_token": "access-spent",
                     "refresh_token": "refresh-spent",
@@ -56,8 +56,8 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
             }
         },
         "credential_pool": {
-            "openai-codex": [_oauth_row("openai-codex", "spent")],
-            "openrouter": [
+            "vendorac": [_oauth_row("vendorac", "spent")],
+            "vendorc": [
                 {"id": "static", "auth_type": "api_key", "priority": 0, "api_key": "snapshot-static"}
             ],
         },
@@ -76,13 +76,13 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
     ) is True
 
     restored = json.loads((home / "auth.json").read_text(encoding="utf-8"))
-    codex = restored["credential_pool"]["openai-codex"][0]
+    codex = restored["credential_pool"]["vendorac"][0]
     assert codex["refresh_token"] == "refresh-rotated"
     assert (
-        restored["providers"]["openai-codex"]["tokens"]["refresh_token"]
+        restored["providers"]["vendorac"]["tokens"]["refresh_token"]
         == "refresh-rotated"
     )
-    assert restored["credential_pool"]["openrouter"][0]["api_key"] == "snapshot-static"
+    assert restored["credential_pool"]["vendorc"][0]["api_key"] == "snapshot-static"
     if os.name != "nt":
         assert (home / "auth.json").stat().st_mode & 0o777 == 0o600
 

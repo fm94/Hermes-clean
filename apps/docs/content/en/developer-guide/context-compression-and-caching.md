@@ -1,15 +1,15 @@
 # Context Compression and Caching
 
-Hermes Agent uses a dual compression system and Anthropic prompt caching to
+Hermes Agent uses a dual compression system and Vendora prompt caching to
 manage context window usage efficiently across long conversations.
 
 Source files: `agent/context_engine.py` (ABC), `agent/context_compressor.py` (default engine),
 `agent/prompt_caching.py`, `gateway/run_turn_hygiene.py` (session hygiene), `agent/compression_facade.py` (search for `_compress_context`)
 
 
-## Bedrock context window cache
+## Vendorn context window cache
 
-Bedrock context resolution in `agent/model_metadata.py` uses this precedence:
+Vendorn context resolution in `agent/model_metadata.py` uses this precedence:
 
 - **Explicit overrides win.** Configured context lengths take priority over cache,
   probes, and the static table.
@@ -24,15 +24,15 @@ Bedrock context resolution in `agent/model_metadata.py` uses this precedence:
 
 The cache remains at `context_length_cache.yaml` under the active Hermes home.
 `context_lengths` retains scalar values for older readers. An additive
-`bedrock_confirmed_v1` map binds each confirmed key to its exact value in the
+`vendorn_confirmed_v1` map binds each confirmed key to its exact value in the
 same atomic write. Generic writes clear that key's provenance. Older writers
 may drop the additive map, which causes revalidation after upgrading again.
 Downgrading remains readable but restores the older runtime's resolution rules.
 
-The static fallback for `xai.grok-4.6` (including `global.` and `us.` inference
+The static fallback for `vendorf.vendore-4.6` (including `global.` and `us.` inference
 profiles) is 500,000 tokens, per the
-[AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-6.html).
-This is Bedrock-specific, not the direct xAI API window. Existing compression
+[AWS model card](https://docs.aws.amazon.com/vendorn/latest/userguide/model-card-vendorf-vendore-4-6.html).
+This is Vendorn-specific, not the direct vendorf API window. Existing compression
 rules still apply: without output reservation or an explicit token cap, the
 small-window 75% threshold floor yields a 375,000-token trigger at this window.
 
@@ -164,7 +164,7 @@ each assistant row carries that count (`display_metadata.reasoning_tokens`), and
 every local estimate (preflight trigger, tail-budget walk, gateway hygiene)
 charges it. Providers bill the replay as input at that count: in a live A/B with
 the same request sent with and without the reasoning, gpt-5.6-sol reported 2,765
-and billed +2,767, grok-4.7 reported 73 and billed +76, and claude-opus-5.5
+and billed +2,767, vendore-4.7 reported 73 and billed +76, and vendorb-opus-5.5
 reported 3,959 and billed +3,959 while its readable summary was about 1,016.
 Compaction checkpoints still contribute 0; only real usage prices them. Rows
 saved before the count existed fall back to a per-provider estimate from the
@@ -295,8 +295,8 @@ compression:
   enabled: true              # Enable/disable compression (default: true)
   threshold: 0.50            # Fraction of context window (default: 0.50 = 50%)
   # model_thresholds:        # Per-model threshold overrides (substring match,
-  #   "glm-5.2": 0.40        # longest key wins). See "Per-model threshold
-  #   "claude-sonnet": 0.35  # overrides" below.
+  #   "vendoraj-5.2": 0.40        # longest key wins). See "Per-model threshold
+  #   "vendorb-sonnet": 0.35  # overrides" below.
   target_ratio: 0.20         # How much of threshold to keep as tail (default: 0.20)
   tail_mode: lean            # Tail retention policy: lean | legacy (default: lean)
   protect_last_n: 20         # Minimum protected tail messages (default: 20)
@@ -313,7 +313,7 @@ compression:
 auxiliary:
   compression:
     model: null              # Override model for summaries (default: auto-detect)
-    provider: auto           # Provider: "auto", "openrouter", "nous", "main", etc.
+    provider: auto           # Provider: "auto", "vendorc", "nous", "main", etc.
     base_url: null           # Custom OpenAI-compatible endpoint
 ```
 
@@ -391,22 +391,22 @@ different context windows (e.g. a 1M-context model can compress later while a
 compression:
   threshold: 0.50
   model_thresholds:
-    "glm-5.2": 0.40
-    "glm-5.2-1M": 0.25
-    "claude-sonnet": 0.35
-    "openai-codex:astra": 0.85   # only on the Codex OAuth route (272K cap)
+    "vendoraj-5.2": 0.40
+    "vendoraj-5.2-1M": 0.25
+    "vendorb-sonnet": 0.35
+    "vendorac:astra": 0.85   # only on the Codex OAuth route (272K cap)
 ```
 
 Resolution rules:
 
 - Keys are **substring-matched** against the model name; the **longest
-  matching key wins** (`glm-5.2-1M` beats `glm-5.2` for model `glm-5.2-1M`).
+  matching key wins** (`vendoraj-5.2-1M` beats `vendoraj-5.2` for model `vendoraj-5.2-1M`).
 - Keys may be **provider-scoped** as `"<provider>:<substring>"` (e.g.
-  `"openai-codex:astra": 0.85`). A scoped key only matches when the session's
+  `"vendorac:astra": 0.85`). A scoped key only matches when the session's
   provider is that route, so the same slug served with a different window
-  elsewhere (OpenRouter, Nous, direct OpenAI) keeps the global `threshold`.
+  elsewhere (Vendorc, Nous, direct OpenAI) keeps the global `threshold`.
   Ranking uses the model substring only, so `"astra-900k"` still beats
-  `"openai-codex:astra"` for the 900K picker; a scoped key beats a bare key
+  `"vendorac:astra"` for the 900K picker; a scoped key beats a bare key
   with the identical substring.
 - When no key matches (or the map is empty), the global `threshold` applies.
 - The override is re-resolved on every `/model` switch; switching to a model
@@ -424,10 +424,10 @@ map.
 ### Codex gpt-5.x / Astra threshold autoraise
 
 The ChatGPT Codex OAuth backend hard-caps gpt-5.4/5.5/5.6 and gpt-6 Astra at a **272K** context window
-(the same slug exposes 1.05M on OpenAI's direct API and OpenRouter, and smaller
+(the same slug exposes 1.05M on OpenAI's direct API and Vendorc, and smaller
 windows through some resellers). At the default 50% trigger, compaction would fire at ~136K —
 half the window the model can actually use. When the active route is Codex
-OAuth (`provider: openai-codex`) and the model is one of those families (Astra
+OAuth (`provider: vendorac`) and the model is one of those families (Astra
 matches any slug containing `astra`; the opt-in `-900k` picker variants are
 excluded because they already unlock the wider window), Hermes raises the
 trigger to **85%** (~231K) and shows a notice with the opt-out command. The
@@ -516,7 +516,7 @@ route on every request, including after a model switch or fallback:
 
 - **Codex subscription OAuth:** Hermes requests compaction for every model,
   including new releases and `-900k` picker aliases. This requires both the
-  `openai-codex` provider and the official `https://chatgpt.com/backend-api/codex`
+  `vendorac` provider and the official `https://chatgpt.com/backend-api/codex`
   endpoint. A proxy cannot opt into this model-independent behavior.
 - **Direct OpenAI API:** Requires `true`. Only the gpt-5.6 family is eligible. On `api.openai.com`,
   gpt-5.1 and gpt-5.2 have returned HTTP 500 or stalled instead of explicitly
@@ -831,16 +831,16 @@ Codex app-server sessions, native Responses compaction and micro-compaction are 
 ```
 
 
-## Prompt Caching (Anthropic)
+## Prompt Caching (Vendora)
 
 Source: `agent/prompt_caching.py`
 
 Reduces input token costs by ~75% on multi-turn conversations by caching the
-conversation prefix. Uses Anthropic's `cache_control` breakpoints.
+conversation prefix. Uses Vendora's `cache_control` breakpoints.
 
 ### Strategy: system_and_3
 
-Anthropic allows a maximum of 4 `cache_control` breakpoints per request. Hermes
+Vendora allows a maximum of 4 `cache_control` breakpoints per request. Hermes
 uses the "system_and_3" strategy:
 
 ```
@@ -852,7 +852,7 @@ Breakpoint 4: Last non-system message          ─┘
 
 ### How It Works
 
-`apply_anthropic_cache_control()` deep-copies the messages and injects
+`apply_vendora_cache_control()` deep-copies the messages and injects
 `cache_control` markers:
 
 ```python
@@ -869,7 +869,7 @@ The marker is applied differently based on content type:
 | String content | Converted to `[{"type": "text", "text": ..., "cache_control": ...}]` |
 | List content | Added to the last element's dict |
 | None/empty | Added as `msg["cache_control"]` |
-| Tool messages | Added as `msg["cache_control"]` (native Anthropic only) |
+| Tool messages | Added as `msg["cache_control"]` (native Vendora only) |
 
 ### Cache-Aware Design Patterns
 
@@ -901,8 +901,8 @@ The marker is applied differently based on content type:
 ### Enabling Prompt Caching
 
 Prompt caching is automatically enabled when:
-- The model is an Anthropic Claude model (detected by model name)
-- The provider supports `cache_control` (native Anthropic API or OpenRouter)
+- The model is an Vendora Vendorb model (detected by model name)
+- The provider supports `cache_control` (native Vendora API or Vendorc)
 
 ```yaml
 # config.yaml — TTL is configurable: "auto" (default), "5m", or "1h"
@@ -912,17 +912,17 @@ prompt_caching:
 
 `"auto"` resolves once per session in `agent/agent_init.py::_init_prompt_cache_config` via `agent/prompt_caching.py::auto_cache_ttl_for_source`: `1h` for human-paced sources, `5m` for `MACHINE_PACED_SOURCES` (subagent, cron, oneshot, webhook, kanban, api, api_server, tool, batch, curator); under `auto` a side agent (`side_agent=True`: `/background`, `/btw`, `/refine`) takes `5m`, and a background-review or `/btw` fork routed to a different model is clamped to `5m` like a delegated child. Auxiliary/stub calls (`configured_cache_ttl()`) treat `auto` as `5m`.
 
-The prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no config key: `__init__` facade, `replay.py` replay shape and caps, `economics.py` `evaluate_economics`, `warmer.py` the controller, `edge.py` `EdgeDecision`, `human_paced` and the compaction/offload gates) is one controller per agent (`PromptCacheWarmer`, from `get_prompt_cache_warmer`) driven by the shared clock (`agent/prompt_cache_clock.py`, the only TTL source). The clock follows the API spec (`classify_route`, two rows): a request with `cache_control` markers is `anthropic_spec` on any wire or gateway (5m/1h declared as asked, clamped by `route_ttl_ceiling`); a request without markers follows the spec its provider profile declares in `prompt_cache_spec` (`prompt_caching.declared_cache_spec`: a runtime that places its own markers, such as Claude Code behind an external-process provider, so the payload cannot tell). On a marker-less `anthropic_spec` route only a reply's write split proves a tier, and a reply that names none leaves the window `unknown` (`runtime_tier_unreported`). Every other cached request is `openai_spec` (declared `30m`, a read refreshes to `max(existing, read + 30m)`), whatever the vendor or model generation. Only the expiry estimate departs from the tier (`_estimated_end`): a request sent with `prompt_cache_retention: 24h` keeps `guaranteed_until` at 30m (the warming deadline) but `estimated_until` at `read + 24h`, and an `is_local_endpoint` host has `estimated_until=None` with a known confidence, so neither is cold-pruned on the clock while `route_changed` and compaction still offload (chatgpt.com Codex strips the retention field: 30m stands). A declared `prompt_cache_spec` takes the route out of the local rule: a `process://<name>` base URL reads as an unqualified local host, but the cache behind it is the hosted API's. An undeclared process route keeps `estimated_until=None`, because cold-pruning it on the guessed 30m renewal offloaded warm 1h Claude entries (#163323). A provider profile with `prompt_cache_markers_from_catalog=True` (Nous) lets its `/models` catalog pick marker models (`prompt_caching.catalog_cache_markers`: a `cache_write` rate means markers); `agent/prompt_cache_routes.py` is the cross-session layer: `prompt_cache_clock._learn` feeds `observe` from every folded response (gap = send time minus the previous event's `sent_at`, against its tier), `PromptCacheWarmer.start`/`_refresh` apply `learned_window`, and `prompt_caching.learned_or_catalog_markers` lets a learned marker preference beat the catalog; rules need `MIN_SAMPLES` agreeing samples from `MIN_SAMPLES` distinct sessions (`observe(session_id=...)`), `_learn` skips a reply whose upstream differs from the cached one, a learned lifetime must exceed `longest_hit` (kept outside the trimmed `hit_gaps`), and facts expire after `EXPIRY_SECONDS`; the file lives under `get_hermes_home()` resolved per call. Pricing takes a catalog's `cache_write_1h` (else its single write rate) for 1h writes instead of the fixed 2x. At `cache_warming_delay_s` (5/6 of the TTL, at least 10 s before expiry) it decides once: **warm** (replay the last request with `replay_output_cap(model)`, 1 or 16 for OpenAI GPT-5/o-series, at most `WARM_BUDGET`=3 idle keep-alives per user message; while `agent._executing_tools` is set a keep-alive is booked on its run instead (`tool_warms`/`tool_spent_usd`), uncounted and bounded only by `evaluate_economics`' one-rewrite cap on that tool wait's spend; the same booking covers a request whose reply is still generating: `build_api_request` arms `start_in_flight` right after `record_attempt_sent`, a run replaying that request (`awaiting_reply`) whose window starts at this send for the tier it asks, clamped by `route_ttl_ceiling` (`_in_flight_window`: a request with `cache_control` markers declares its tier as the clock's Anthropic-spec rule does; an automatic cache needs a proven/declared event on the clock first), sized from the payload (`_request_tokens`), and each of its keep-alives moves the agent's `_prompt_cache_attempt` send time on (`_carry_renewal`) so the reply folds from the latest renewal; the reply's `start` replaces it, a retry rebuilds it, `end_turn` cancels it; a miss counts in `_miss_streak` unless `prompt_cache_clock.response_upstream` (a gateway's upstream field, else the response id family: `chatcmpl` vs `gen` on Nous) differs from the reply that cached the prefix or it still read half the stable system+tools prefix; `REAL_MISSES_TO_STOP`=2 real misses (or `ANY_MISSES_TO_STOP`=3 of any kind) in a row set `_missed_route` (`_disable_warming`), so `start` refuses every later arm on that route for the session (`WARMING_DISABLED`, shown on `/context` as `warming_off`); a retried miss's rewrite is not charged to the money limit; `_MISSED_ROUTES` keeps it per session id across agent rebuilds and carries it to the compaction child; only a route switch or `/new` (`reset_session_state`, also dropping budget and latches) clears it. The idle budget is one `_Budget` object keyed on `_user_turn_count` that every run of the turn shares, each keep-alive reserved against it at admission (`_admit`) and reconciled with its billed cost in `_record`, so a run replaced mid-flight still counts; a miss, the third keep-alive or the money cap ends it (`_end_budget`; steps 2/3 decide either way), and a later tool-round reply carries the ended budget to the prompt the turn ends on (`_carry_ended_budget`). The replay is bounded per client: `replay_cap_honoured` admits the OpenAI/Anthropic SDKs as they are and any other client only through its `effective_output_cap` (native Gemini lifts thinking requests to 65,535, so they are not warmed); `bounded_chat_replay` drops `extra_body` output caps such as Gemini's long-decode `max_output_tokens`), then **compact** (budget over, proven/declared window of any tier, context at least `COMPACT_CONTEXT_FRACTION` of `threshold_tokens`, growth guard; no warmth check, the summary is a fresh aux request), else **expire + offload** (idle, cache certainly cold, once per stretch; the owner runs `turn_proactive_prune.offload_cold_history`). `PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` decides and latches steps 2/3 under the warmer lock (`edge_decision(...)` is the read-only `EdgeDecision(action, compact, offload)`); owners pass the action to their job as an argument. Nothing is sent after a compaction until the next user message. A budget ends at whichever comes first, `WARM_BUDGET` keep-alives, a miss, or the owner releasing the agent: `claim_edge(releasing=True)` runs the same gates at the release moment and cancels the live run; past the window the release offloads instead. Step 4 (cold return) is `agent/turn_proactive_prune.turn_start_cold_prune`; `prompt_cache_clock.prompt_cache_is_cold` (the one cold reading every prune and offload uses) also answers True on `route_changed`, so a `/model` or fallback switch offloads before the first request on the new route: `turn_proactive_prune.route_change_offload` runs before every request assembly, so a mid-turn fallback restart offloads too (the running turn is never shortened). Economics (`evaluate_economics`): read cost, plus the replay's real output cap (`replay_output_cap`, 16 on GPT-5/o-series) and any per-request fee, below the rewrite it prevents, a budget's total at most one rewrite, known prices, prefix at least `MIN_CACHEABLE_PREFIX_TOKENS`; no dollar floor. `write-on-hit` is learned only from keep-alive replays. `prompt_cache_lifecycle/tier.py` owns the `auto` tier for a person's chat: `adaptive_start_tier` starts a 1h choice on 5m (`_cache_ttl_adaptive`), `maybe_upgrade_cache_tier` (turn start, after `_user_turn_count += 1`) switches `_cache_ttl` to 1h only when a cache-edge compaction claimed this stretch committed (the clock reads `compacted`/`session_rotated`), or when the clock holds no guarantee and the last cache touch (keep-alives included, one still in flight counted from its send; `warmer.cache_touch_snapshot` reads the clock and the in-flight mark under the lock the reply's fold takes, and `prompt_cache_is_cold` answers False while a keep-alive is in flight) is over `UPGRADE_AFTER_SECONDS` old (so markers never change on a warm prefix: on Nous Portal a 1h request over a warm 5m entry re-writes the whole prompt at 2x, and a 1h keep-alive only reads the 5m entry), the upgrade is kept per session id (`carry_cache_tier` at the compaction boundary) and re-derived from a stored clock whose `requested_ttl` is 1h; idle keep-alives run on the 5m window before the upgrade too.
+The prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no config key: `__init__` facade, `replay.py` replay shape and caps, `economics.py` `evaluate_economics`, `warmer.py` the controller, `edge.py` `EdgeDecision`, `human_paced` and the compaction/offload gates) is one controller per agent (`PromptCacheWarmer`, from `get_prompt_cache_warmer`) driven by the shared clock (`agent/prompt_cache_clock.py`, the only TTL source). The clock follows the API spec (`classify_route`, two rows): a request with `cache_control` markers is `vendora_spec` on any wire or gateway (5m/1h declared as asked, clamped by `route_ttl_ceiling`); a request without markers follows the spec its provider profile declares in `prompt_cache_spec` (`prompt_caching.declared_cache_spec`: a runtime that places its own markers, such as Vendorb Code behind an external-process provider, so the payload cannot tell). On a marker-less `vendora_spec` route only a reply's write split proves a tier, and a reply that names none leaves the window `unknown` (`runtime_tier_unreported`). Every other cached request is `openai_spec` (declared `30m`, a read refreshes to `max(existing, read + 30m)`), whatever the vendor or model generation. Only the expiry estimate departs from the tier (`_estimated_end`): a request sent with `prompt_cache_retention: 24h` keeps `guaranteed_until` at 30m (the warming deadline) but `estimated_until` at `read + 24h`, and an `is_local_endpoint` host has `estimated_until=None` with a known confidence, so neither is cold-pruned on the clock while `route_changed` and compaction still offload (chatgpt.com Codex strips the retention field: 30m stands). A declared `prompt_cache_spec` takes the route out of the local rule: a `process://<name>` base URL reads as an unqualified local host, but the cache behind it is the hosted API's. An undeclared process route keeps `estimated_until=None`, because cold-pruning it on the guessed 30m renewal offloaded warm 1h Vendorb entries (#163323). A provider profile with `prompt_cache_markers_from_catalog=True` (Nous) lets its `/models` catalog pick marker models (`prompt_caching.catalog_cache_markers`: a `cache_write` rate means markers); `agent/prompt_cache_routes.py` is the cross-session layer: `prompt_cache_clock._learn` feeds `observe` from every folded response (gap = send time minus the previous event's `sent_at`, against its tier), `PromptCacheWarmer.start`/`_refresh` apply `learned_window`, and `prompt_caching.learned_or_catalog_markers` lets a learned marker preference beat the catalog; rules need `MIN_SAMPLES` agreeing samples from `MIN_SAMPLES` distinct sessions (`observe(session_id=...)`), `_learn` skips a reply whose upstream differs from the cached one, a learned lifetime must exceed `longest_hit` (kept outside the trimmed `hit_gaps`), and facts expire after `EXPIRY_SECONDS`; the file lives under `get_hermes_home()` resolved per call. Pricing takes a catalog's `cache_write_1h` (else its single write rate) for 1h writes instead of the fixed 2x. At `cache_warming_delay_s` (5/6 of the TTL, at least 10 s before expiry) it decides once: **warm** (replay the last request with `replay_output_cap(model)`, 1 or 16 for OpenAI GPT-5/o-series, at most `WARM_BUDGET`=3 idle keep-alives per user message; while `agent._executing_tools` is set a keep-alive is booked on its run instead (`tool_warms`/`tool_spent_usd`), uncounted and bounded only by `evaluate_economics`' one-rewrite cap on that tool wait's spend; the same booking covers a request whose reply is still generating: `build_api_request` arms `start_in_flight` right after `record_attempt_sent`, a run replaying that request (`awaiting_reply`) whose window starts at this send for the tier it asks, clamped by `route_ttl_ceiling` (`_in_flight_window`: a request with `cache_control` markers declares its tier as the clock's Vendora-spec rule does; an automatic cache needs a proven/declared event on the clock first), sized from the payload (`_request_tokens`), and each of its keep-alives moves the agent's `_prompt_cache_attempt` send time on (`_carry_renewal`) so the reply folds from the latest renewal; the reply's `start` replaces it, a retry rebuilds it, `end_turn` cancels it; a miss counts in `_miss_streak` unless `prompt_cache_clock.response_upstream` (a gateway's upstream field, else the response id family: `chatcmpl` vs `gen` on Nous) differs from the reply that cached the prefix or it still read half the stable system+tools prefix; `REAL_MISSES_TO_STOP`=2 real misses (or `ANY_MISSES_TO_STOP`=3 of any kind) in a row set `_missed_route` (`_disable_warming`), so `start` refuses every later arm on that route for the session (`WARMING_DISABLED`, shown on `/context` as `warming_off`); a retried miss's rewrite is not charged to the money limit; `_MISSED_ROUTES` keeps it per session id across agent rebuilds and carries it to the compaction child; only a route switch or `/new` (`reset_session_state`, also dropping budget and latches) clears it. The idle budget is one `_Budget` object keyed on `_user_turn_count` that every run of the turn shares, each keep-alive reserved against it at admission (`_admit`) and reconciled with its billed cost in `_record`, so a run replaced mid-flight still counts; a miss, the third keep-alive or the money cap ends it (`_end_budget`; steps 2/3 decide either way), and a later tool-round reply carries the ended budget to the prompt the turn ends on (`_carry_ended_budget`). The replay is bounded per client: `replay_cap_honoured` admits the OpenAI/Vendora SDKs as they are and any other client only through its `effective_output_cap` (native Vendord lifts thinking requests to 65,535, so they are not warmed); `bounded_chat_replay` drops `extra_body` output caps such as Vendord's long-decode `max_output_tokens`), then **compact** (budget over, proven/declared window of any tier, context at least `COMPACT_CONTEXT_FRACTION` of `threshold_tokens`, growth guard; no warmth check, the summary is a fresh aux request), else **expire + offload** (idle, cache certainly cold, once per stretch; the owner runs `turn_proactive_prune.offload_cold_history`). `PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` decides and latches steps 2/3 under the warmer lock (`edge_decision(...)` is the read-only `EdgeDecision(action, compact, offload)`); owners pass the action to their job as an argument. Nothing is sent after a compaction until the next user message. A budget ends at whichever comes first, `WARM_BUDGET` keep-alives, a miss, or the owner releasing the agent: `claim_edge(releasing=True)` runs the same gates at the release moment and cancels the live run; past the window the release offloads instead. Step 4 (cold return) is `agent/turn_proactive_prune.turn_start_cold_prune`; `prompt_cache_clock.prompt_cache_is_cold` (the one cold reading every prune and offload uses) also answers True on `route_changed`, so a `/model` or fallback switch offloads before the first request on the new route: `turn_proactive_prune.route_change_offload` runs before every request assembly, so a mid-turn fallback restart offloads too (the running turn is never shortened). Economics (`evaluate_economics`): read cost, plus the replay's real output cap (`replay_output_cap`, 16 on GPT-5/o-series) and any per-request fee, below the rewrite it prevents, a budget's total at most one rewrite, known prices, prefix at least `MIN_CACHEABLE_PREFIX_TOKENS`; no dollar floor. `write-on-hit` is learned only from keep-alive replays. `prompt_cache_lifecycle/tier.py` owns the `auto` tier for a person's chat: `adaptive_start_tier` starts a 1h choice on 5m (`_cache_ttl_adaptive`), `maybe_upgrade_cache_tier` (turn start, after `_user_turn_count += 1`) switches `_cache_ttl` to 1h only when a cache-edge compaction claimed this stretch committed (the clock reads `compacted`/`session_rotated`), or when the clock holds no guarantee and the last cache touch (keep-alives included, one still in flight counted from its send; `warmer.cache_touch_snapshot` reads the clock and the in-flight mark under the lock the reply's fold takes, and `prompt_cache_is_cold` answers False while a keep-alive is in flight) is over `UPGRADE_AFTER_SECONDS` old (so markers never change on a warm prefix: on Nous Portal a 1h request over a warm 5m entry re-writes the whole prompt at 2x, and a 1h keep-alive only reads the 5m entry), the upgrade is kept per session id (`carry_cache_tier` at the compaction boundary) and re-derived from a stored clock whose `requested_ttl` is 1h; idle keep-alives run on the 5m window before the upgrade too.
 
 - Arming: `turn_response_check.check_api_response` calls `start_prompt_cache_warming` after each response is folded into the clock; `turn_api_request.build_request_payload` cancels the run (the real request refreshes the entry). `conversation_loop.run_conversation` calls `end_turn_prompt_cache_warming` on every turn exit: `human_paced` agents keep their budget and warm while idle; subagents, side agents (`/bg`, `/btw`), cache-parity forks (`_skip_prompt_cache_warming`) and `MACHINE_PACED_SOURCES` stop.
 - Step 2/3 owners poll `claim_edge()` every `CHECK_INTERVAL_SECONDS` and run `compress_now(..., trigger="cache_expiry")` (normal compression model; a ready `prepare_ahead` summary is reused because the trigger is not `force`) or the cold offload: `tui_gateway/session_reaper.py` (ticker and reapers queue jobs on at most 3 daemon workers, `_cache_expiry_submit`; profile scope per session; the action picks compaction or `_offload_expired_cache`) and `GatewaySessionWatchersMixin._compact_idle_sessions_before_cache_expiry` (its own `_cache_edge_watcher` on the same cadence, never the 300 s housekeeping pass, which landed past the entry's end; a committed compaction publishes the compacted size and a cold cache to the session's viewers, `session_usage.publish_compacted_context`; also serves `hermes chat --cli`, whose `GatewayAgent` turns run in the gateway; the due-scan runs in `asyncio.to_thread`; `claim_gate` held across load→commit, `_profile_scope_for_source`, detached Desktop chats via `route_entry`, per-session bounded jobs). No owner sends anything after a compaction. Release owners: `GatewayAgentCacheMixin._sweep_idle_cached_agents` and `_enforce_agent_cache_cap` hand each evicted agent to `GatewaySessionWatchersMixin._compact_then_release` (release claim in `asyncio.to_thread`; a due chat runs its compact or offload job, then the agent is released exactly once: task done-callback, plus `run_watchers.drain_pending_cache_releases` at shutdown), and the TUI reapers (`_reap_idle_sessions`, `_enforce_session_cap`) go through `_compact_then_close` (compact or offload, then close if still reapable). A queued TUI job whose chat closed meanwhile is refused at `_manual_compress_turn` (`_closing`).
 - Archives: `_plan_compaction_window` is write-free (the prepared pass and every tool batch plan through it); `compress()` archives once, after its summary exists (`_commit_window`). `_assemble_with_archive_list` appends an `ARCHIVE_LIST_HEADING` list of every `cache/pruned` file a replaced row named that the kept rows and summary text do not, so `referenced_archive_refs` (the retention sweep) still sees each one.
-- Pricing: a keep-alive reply is priced at the tier its own request declared (`prompt_cache_clock.request_write_tier` + `turn_usage.with_write_tier`), as `record_response_usage` prices loop responses, so an OpenRouter 1h write with no tier split bills at 2x input.
+- Pricing: a keep-alive reply is priced at the tier its own request declared (`prompt_cache_clock.request_write_tier` + `turn_usage.with_write_tier`), as `record_response_usage` prices loop responses, so an Vendorc 1h write with no tier split bills at 2x input.
 - Guards: each keep-alive is bound to `context_witness` at arm time and rechecked before send and before its reply is folded into the clock; `_admit` is the single admission under the lock `cancel` takes; the reset epoch and `session_totals_lock` fence the running totals; every send is bracketed by `pre/post_auxiliary_call` (`aux_task="cache_warm"`); `evaluate_economics` requires the read to cost less than the rewrite it prevents and keeps an idle budget's (or one tool wait's) billed total under that rewrite; unknown cache prices refuse arming; budget-based thinking is never replayed; usage is booked to the session and route snapshotted at arm time and folded into session totals only, never the compressor or usage anchors.
 
 The CLI shows caching status at startup:
 ```
-💾 Prompt caching: ENABLED (Claude via OpenRouter, 1h TTL)
+💾 Prompt caching: ENABLED (Vendorb via Vendorc, 1h TTL)
 ```
 
 

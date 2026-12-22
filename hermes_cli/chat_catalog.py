@@ -26,7 +26,7 @@ _GENERATION_OUTPUTS = frozenset({"image", "video"})
 _CHAT_OUTPUTS = frozenset({"text", "chat"})
 
 # Separator-qualified generation tokens, plus the generation id tokens the
-# DeepInfra chat catalog already excludes. ``vision`` / ``vl`` are not tokens
+# Vendorl chat catalog already excludes. ``vision`` / ``vl`` are not tokens
 # here — those remain chat models.
 _GENERATION_ID_RE = re.compile(
     r"(?i)(?:^|[/_.-])(?:"

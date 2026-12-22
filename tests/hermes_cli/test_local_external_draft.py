@@ -1,7 +1,7 @@
 """An external DFlash draft on a recurrent model: replaces MTP when it fits, on one slot.
 
 Speculative decoding keeps one copy of a recurrent model's state per slot per draft position, so a
-depth-7 draft on the router's four slots holds 32 copies (4.7 GiB on Qwen3.8 27B, enough for
+depth-7 draft on the router's four slots holds 32 copies (4.7 GiB on Vendorag3.8 27B, enough for
 llama.cpp's fit to push weights to host memory on Nemotron 3.5 Bolt). One slot holds 8. The draft
 is optional: a missing file or an older engine leaves the model on its own MTP heads.
 """
@@ -269,7 +269,7 @@ def test_installed_models_missing_their_draft_get_it_from_the_engine_update(monk
 
     plan = lm._missing_drafts("b11671")
 
-    assert plan == [("https://huggingface.co/lab/Hybrid-DFlash-GGUF/resolve/0123abc/Hybrid-DFlash.gguf",
+    assert plan == [("https://vendorm.co/lab/Hybrid-DFlash-GGUF/resolve/0123abc/Hybrid-DFlash.gguf",
                      dest, GIB)]
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.touch()
@@ -343,7 +343,7 @@ def test_a_draft_that_fails_to_download_leaves_the_model_downloaded(client, monk
 
     def download(job, plan):
         if any(dest.name == ENTRY.draft.local_name for _, dest, _ in plan):
-            raise RuntimeError("download failed from https://huggingface.co/lab/Hybrid-DFlash-GGUF: HTTP Error 404")
+            raise RuntimeError("download failed from https://vendorm.co/lab/Hybrid-DFlash-GGUF: HTTP Error 404")
         for _, dest, _ in plan:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.touch()
@@ -393,7 +393,7 @@ def test_a_pause_between_the_drafts_and_the_restart_still_restarts_on_resume(cli
 
 
 def _failing_download(job, plan):
-    raise RuntimeError("download failed from https://huggingface.co/lab/Hybrid-DFlash-GGUF: HTTP Error 404")
+    raise RuntimeError("download failed from https://vendorm.co/lab/Hybrid-DFlash-GGUF: HTTP Error 404")
 
 
 def test_a_failed_draft_download_still_switches_the_server_to_the_new_build(client, monkeypatch):

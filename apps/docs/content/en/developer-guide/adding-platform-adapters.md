@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # Adding a Platform Adapter
 
-This guide covers adding a new messaging platform to the Hermes gateway. A platform adapter connects Hermes to an external messaging service (Telegram, Discord, WeCom, etc.) so users can interact with the agent through that service.
+This guide covers adding a new messaging platform to the Hermes gateway. A platform adapter connects Hermes to an external messaging service (Telegram, Discord, Vendorba, etc.) so users can interact with the agent through that service.
 
 :::tip
 There are two ways to add a platform:
@@ -426,7 +426,7 @@ For each setting, a nonempty in-memory session override (or, if absent, the pers
 provider defaults apply independently, including provider-only overrides. The display `base_url`
 falls back independently to the global configured endpoint even when the selected provider changes;
 it can belong to a different provider. Do not present that provider/endpoint pair as routing information.
-Missing model and endpoint are `""`; missing provider is `"openrouter"`, as in Inline's existing display.
+Missing model and endpoint are `""`; missing provider is `"vendorc"`, as in Inline's existing display.
 Both a flat `model: name` and the mapping form (`default`, or legacy `model`) are supported.
 The source's existing routing identity, or the adapter's canonical routing resolver on a
 copy of the source, selects the agent; the caller's source is not modified.
@@ -460,7 +460,7 @@ Custom endpoint live probes are disabled: those probes can save discovered model
 Configured and cached custom model lists still participate, including raw endpoint matching.
 Catalogs use the built-in `/model` picker's non-blocking path: remote catalogs come from the disk
 cache and stale ones refresh in the background under the owning agent. File reads and a short
-local LM Studio probe (1.5 s timeout) remain, so **run this method
+local Vendory probe (1.5 s timeout) remain, so **run this method
 off the event loop**. `max_models` is the catalog's per-provider hint, not a hard total cap;
 curated/aggregator providers may be uncapped. `include_moa` includes the synthetic MoA row.
 
@@ -992,7 +992,7 @@ Repeat for `.md` and `.ts` files. Investigate each gap — is it a platform enum
 
 ### Long-Poll Adapters
 
-If your adapter uses long-polling (like Telegram or Weixin), use a polling loop task:
+If your adapter uses long-polling (like Telegram or Vendoray), use a polling loop task:
 
 ```python
 async def connect(self, *, is_reconnect: bool = False) -> bool:
@@ -1009,7 +1009,7 @@ async def _poll_loop(self):
 
 ### Callback/Webhook Adapters
 
-If the platform pushes messages to your endpoint (like WeCom Callback), run an HTTP server:
+If the platform pushes messages to your endpoint (like Vendorba Callback), run an HTTP server:
 
 ```python
 async def connect(self, *, is_reconnect: bool = False) -> bool:
@@ -1025,7 +1025,7 @@ async def _handle_callback(self, request):
     return web.Response(text="success")  # Acknowledge immediately
 ```
 
-For platforms with tight response deadlines (e.g., WeCom's 5-second limit), always acknowledge immediately and deliver the agent's reply proactively via API later. Agent sessions run 3–30 minutes — inline replies within a callback response window are not feasible.
+For platforms with tight response deadlines (e.g., Vendorba's 5-second limit), always acknowledge immediately and deliver the agent's reply proactively via API later. Agent sessions run 3–30 minutes — inline replies within a callback response window are not feasible.
 
 ### Inbound Deduplication
 
@@ -1063,6 +1063,6 @@ async def disconnect(self) -> None:
 | Adapter | Pattern | Complexity | Good reference for |
 |---------|---------|------------|-------------------|
 | `plugins/platforms/bluebubbles/adapter.py` | REST + webhook | Medium | Simple REST API integration |
-| `weixin/adapter.py` in [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) | Long-poll + CDN | High | Media handling, encryption |
-| `wecom/callback_adapter.py` in [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom) | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
+| `vendoray/adapter.py` in [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/vendoray) | Long-poll + CDN | High | Media handling, encryption |
+| `vendorba/callback_adapter.py` in [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/vendorba) | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
 | `plugins/platforms/irc/adapter.py` | Long-poll + IRC protocol | High | Full-featured plugin adapter with scoped token lock |

@@ -118,7 +118,7 @@ def get_tool_definitions(enabled_toolsets: Optional[list[str]] = None, disabled_
     # Cache the freshly-computed list, but hand callers a shallow copy so downstream mutations (e.g.
     # run_agent appending memory/LCM tool schemas to self.tools) don't poison the cache. Without this, a
     # long-lived Gateway process accumulates duplicate tool names across agent inits and providers that
-    # enforce unique tool names (DeepSeek, Xiaomi MiMo, Moonshot Kimi) reject the request with HTTP 400.
+    # enforce unique tool names (Vendorad, Vendorax Vendoram, Vendorae Vendoraf) reject the request with HTTP 400.
     # Mirrors the cache-hit path above. (issue #17335) Bound the cache with LRU eviction so a long-lived
     # Gateway process doesn't accumulate entries unboundedly across the many distinct toolset/config
     # fingerprints it sees over its lifetime (#19251).
@@ -142,7 +142,7 @@ def get_tool_definitions(enabled_toolsets: Optional[list[str]] = None, disabled_
         global _last_resolved_tool_names
         _last_resolved_tool_names = [t["function"]["name"] for t in cached]
     # Always a shallow copy: run_agent appends memory/LCM schemas to its list; a
-    # shared list would accumulate duplicate names (HTTP 400 from DeepSeek/Kimi/MiMo).
+    # shared list would accumulate duplicate names (HTTP 400 from Vendorad/Vendoraf/Vendoram).
     return list(cached)
 
 

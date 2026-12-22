@@ -158,7 +158,7 @@ def test_only_unmapped_human_emails_fail_the_contributor_check(repo, step):
     commit(repo, {"contributors/emails/mapped@x.org": "alice\n",
                   "scripts/releases/authors_legacy.py": 'AUTHOR_MAP = {"legacy@y.org": "bob"}\n'})
     for email in ("mapped@x.org", "legacy@y.org", "12+c@users.noreply.github.com",
-                  "noreply@anthropic.com"):
+                  "noreply@vendora.com"):
         commit(repo, {email: "x"}, author=("Known", email))
     assert step.run(repo, "check_contributor_emails.py").returncode == 0
     assert step.artifact("contributor-check") == []

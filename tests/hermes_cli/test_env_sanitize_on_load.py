@@ -15,7 +15,7 @@ def test_load_env_preserves_concatenated_text_as_value_data():
 
     token = "0123456789:test"
     # Simulate concatenated line: TOKEN=xxx followed immediately by another key
-    corrupted = f"TELEGRAM_BOT_TOKEN={token}ANTHROPIC_API_KEY=sk-ant-test123\n"
+    corrupted = f"TELEGRAM_BOT_TOKEN={token}VENDORA_API_KEY=sk-ant-test123\n"
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".env", delete=False, encoding="utf-8"
@@ -27,9 +27,9 @@ def test_load_env_preserves_concatenated_text_as_value_data():
         with patch("hermes_cli.config.get_env_path", return_value=env_path):
             result = load_env()
         assert result.get("TELEGRAM_BOT_TOKEN") == (
-            f"{token}ANTHROPIC_API_KEY=sk-ant-test123"
+            f"{token}VENDORA_API_KEY=sk-ant-test123"
         )
-        assert "ANTHROPIC_API_KEY" not in result
+        assert "VENDORA_API_KEY" not in result
     finally:
         env_path.unlink(missing_ok=True)
 
@@ -41,7 +41,7 @@ def test_env_loader_does_not_split_concatenated_text():
     from hermes_cli.env_loader import _sanitize_env_file_if_needed
 
     token = "0123456789:test"
-    corrupted = f"TELEGRAM_BOT_TOKEN={token}ANTHROPIC_API_KEY=sk-ant-test\n"
+    corrupted = f"TELEGRAM_BOT_TOKEN={token}VENDORA_API_KEY=sk-ant-test\n"
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".env", delete=False, encoding="utf-8"
@@ -55,6 +55,6 @@ def test_env_loader_does_not_split_concatenated_text():
             lines = f.readlines()
         assert lines == [corrupted]
         parsed_token = lines[0].strip().split("=", 1)[1]
-        assert parsed_token == f"{token}ANTHROPIC_API_KEY=sk-ant-test"
+        assert parsed_token == f"{token}VENDORA_API_KEY=sk-ant-test"
     finally:
         env_path.unlink(missing_ok=True)

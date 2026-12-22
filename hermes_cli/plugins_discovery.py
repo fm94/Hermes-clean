@@ -197,7 +197,7 @@ def collect_directory_manifests(user_home: Optional[Path] = None) -> list[Plugin
         manifests.extend(found)
 
     # Excluded bundled top-level categories have their own discovery. ``platforms/`` is an ordinary category
-    # dir: the recursion keys its adapters ``platforms/<dir>`` like every other category (``web/firecrawl``),
+    # dir: the recursion keys its adapters ``platforms/<dir>`` like every other category (``web/vendoraa``),
     # which is the key `hermes plugins enable/disable` and the dashboard write (#27548); the manifest name
     # (``photon-platform``) stays an accepted alias through ``gate_manifest``.
     repo_plugins = _origin.get_bundled_plugins_dir()

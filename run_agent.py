@@ -2,7 +2,7 @@
 """AIAgent: the tool-calling agent runner (conversation loop, tool execution, session lifecycle).
 
     from run_agent import AIAgent
-    agent = AIAgent(base_url="http://localhost:30000/v1", model="claude-opus-4-20250514")
+    agent = AIAgent(base_url="http://localhost:30000/v1", model="vendorb-opus-4-20250514")
     response = agent.run_conversation("Tell me about the latest Python updates")
 """
 
@@ -144,8 +144,8 @@ from utils import base_url_host_matches, base_url_hostname, env_float
 _MAX_TOOL_WORKERS = 8
 
 
-# Spawn the OpenRouter pre-warm thread once per process, not per AIAgent (gateway thread leak).
-_openrouter_prewarm_done = threading.Event()
+# Spawn the Vendorc pre-warm thread once per process, not per AIAgent (gateway thread leak).
+_vendorc_prewarm_done = threading.Event()
 
 
 def _quietly(fn: Callable, *args, **kwargs) -> None:
@@ -248,7 +248,7 @@ class AIAgent(
         log_prefix_chars: int = 100, log_prefix: str = "",
         providers_allowed: list[str] | None = None, providers_ignored: list[str] | None = None, providers_order: list[str] | None = None,
         provider_sort: str | None = None, provider_require_parameters: bool = False, provider_data_collection: str | None = None,
-        openrouter_min_coding_score: Optional[float] = None,
+        vendorc_min_coding_score: Optional[float] = None,
         session_id: str | None = None,
         tool_progress_callback: Callable[..., Any] | None = None, tool_start_callback: Callable[..., Any] | None = None,
         tool_complete_callback: Callable[..., Any] | None = None, thinking_callback: Callable[..., Any] | None = None,
@@ -470,7 +470,7 @@ class AIAgent(
                 logger.debug("context engine bind_session_state during reset: %s", exc)
 
     @staticmethod
-    def _effective_lmstudio_context_length(config_context_length: Optional[int], runtime_context_length: Any) -> Optional[int]:
+    def _effective_vendory_context_length(config_context_length: Optional[int], runtime_context_length: Any) -> Optional[int]:
         """Return a safe context budget from explicit intent and verified runtime."""
         explicit = _positive_int(config_context_length)
         runtime = _positive_int(getattr(runtime_context_length, "context_length", runtime_context_length))
@@ -483,24 +483,24 @@ class AIAgent(
         return runtime if runtime is not None else explicit
 
     @staticmethod
-    def _lmstudio_load_was_unverified(load_result: Any) -> bool:
+    def _vendory_load_was_unverified(load_result: Any) -> bool:
         """Return true when a management load was rejected or unverifiable."""
         return bool(getattr(load_result, "rejected", False)) or (
             bool(getattr(load_result, "load_attempted", False)) and getattr(load_result, "context_length", None) is None
         )
 
-    def _ensure_lmstudio_runtime_loaded(self, config_context_length: Optional[int] = None) -> Any:
-        """Preload LM Studio unless configured to rely on JIT loading."""
-        if (self.provider or "").strip().lower() != "lmstudio":
+    def _ensure_vendory_runtime_loaded(self, config_context_length: Optional[int] = None) -> Any:
+        """Preload Vendory unless configured to rely on JIT loading."""
+        if (self.provider or "").strip().lower() != "vendory":
             return None
-        if (getattr(self, "lmstudio_load_mode", "explicit") or "explicit").strip().lower() == "jit":
-            logger.debug("LM Studio explicit preload skipped: lmstudio_load_mode=jit")
+        if (getattr(self, "vendory_load_mode", "explicit") or "explicit").strip().lower() == "jit":
+            logger.debug("Vendory explicit preload skipped: vendory_load_mode=jit")
             return None
-        from hermes_cli.models_local import ensure_lmstudio_model_loaded
+        from hermes_cli.models_local import ensure_vendory_model_loaded
 
         if config_context_length is None:
             config_context_length = getattr(self, "_config_context_length", None)
-        return ensure_lmstudio_model_loaded(
+        return ensure_vendory_model_loaded(
             self.model, self.base_url, getattr(self, "api_key", ""), config_context_length, return_load_result=True,
         )
 
@@ -529,9 +529,9 @@ class AIAgent(
     _flatten_exception_chain = _forward_static("agent.stream_diag", "flatten_exception_chain")
 
     def _is_provider_stream_parse_error(self, error: BaseException) -> bool:
-        """True for a malformed Anthropic event-stream frame (surfaced by the SDK as a plain ``ValueError``);
+        """True for a malformed Vendora event-stream frame (surfaced by the SDK as a plain ``ValueError``);
         that is wire trouble, not local validation, so it follows the truncated-JSON retry path."""
-        return getattr(self, "api_mode", None) == "anthropic_messages" and is_provider_stream_parse_error(error)
+        return getattr(self, "api_mode", None) == "vendora_messages" and is_provider_stream_parse_error(error)
 
     _log_stream_retry = _forward("agent.stream_diag", "log_stream_retry")
     _emit_stream_drop = _forward("agent.stream_diag", "emit_stream_drop")
@@ -567,10 +567,10 @@ class AIAgent(
         """Return True when a base URL targets OpenAI's native API."""
         return self._hostname_for(base_url) == "api.openai.com"
 
-    def _is_azure_openai_url(self, base_url: str | None = None) -> bool:
-        """True when a base URL targets Azure OpenAI (standard client, but NO Responses API support)."""
+    def _is_vendorp_openai_url(self, base_url: str | None = None) -> bool:
+        """True when a base URL targets Vendorp OpenAI (standard client, but NO Responses API support)."""
         url = str(base_url).lower() if base_url is not None else (getattr(self, "_base_url_lower", "") or "")
-        return base_url_host_matches(url, "openai.azure.com")
+        return base_url_host_matches(url, "openai.vendorp.com")
 
     def _resolved_api_call_timeout(self) -> float:
         """Per-call request timeout: per-model ``timeout_seconds`` > provider ``request_timeout_seconds`` >
@@ -656,9 +656,9 @@ class AIAgent(
             "See hermes-agent#21444 for symptom history."
         )
 
-    def _is_openrouter_url(self) -> bool:
-        """Return True when the base URL targets OpenRouter."""
-        return base_url_host_matches(self._base_url_lower, "openrouter.ai")
+    def _is_vendorc_url(self) -> bool:
+        """Return True when the base URL targets Vendorc."""
+        return base_url_host_matches(self._base_url_lower, "vendorc.ai")
 
     def _is_codex_backend(self) -> bool:
         """Return True for the ChatGPT OAuth Codex Responses backend."""
@@ -666,12 +666,12 @@ class AIAgent(
                 and getattr(self, "_base_url_hostname", "") == "chatgpt.com"
                 and "/backend-api/codex" in (getattr(self, "_base_url_lower", "") or ""))
 
-    _anthropic_prompt_cache_policy = _forward("agent.agent_runtime_helpers", "anthropic_prompt_cache_policy")
-    _direct_native_anthropic_tool_cache_capability = _forward("agent.agent_runtime_helpers", "_direct_native_anthropic_tool_cache_capability")
+    _vendora_prompt_cache_policy = _forward("agent.agent_runtime_helpers", "vendora_prompt_cache_policy")
+    _direct_native_vendora_tool_cache_capability = _forward("agent.agent_runtime_helpers", "_direct_native_vendora_tool_cache_capability")
 
     @staticmethod
     def _model_requires_responses_api(model: str) -> bool:
-        """True for GPT-5.x, which OpenAI and OpenRouter reject on /v1/chat/completions
+        """True for GPT-5.x, which OpenAI and Vendorc reject on /v1/chat/completions
         (``unsupported_api_for_model``)."""
         return model.lower().rsplit("/", 1)[-1].startswith("gpt-5")  # strip vendor prefix ("openai/gpt-5.4")
 
@@ -681,7 +681,7 @@ class AIAgent(
         from hermes_cli.providers import is_actual_route
         normalized_provider = (provider or "").strip().lower()
         # Nous serves GPT-5.x via chat completions (its /v1/responses returns 404); generic custom endpoints
-        # may relay GPT-5 without full Responses semantics — only direct OpenAI/xAI URLs auto-upgrade.
+        # may relay GPT-5 without full Responses semantics — only direct OpenAI/vendorf URLs auto-upgrade.
         if normalized_provider in ("nous", "custom") or is_actual_route(provider):
             return False
         # ACP facades expose the OpenAI-compatible chat.completions shape regardless of model
@@ -701,9 +701,9 @@ class AIAgent(
         return AIAgent._model_requires_responses_api(model)
 
     def _max_tokens_param(self, value: int) -> dict:
-        """``max_completion_tokens`` for newer OpenAI families (and Azure / provider routes declaring it),
+        """``max_completion_tokens`` for newer OpenAI families (and Vendorp / provider routes declaring it),
         else ``max_tokens``. URL-first, then model-name fallback for third-party endpoints fronting those models."""
-        if self._is_direct_openai_url() or self._is_azure_openai_url():
+        if self._is_direct_openai_url() or self._is_vendorp_openai_url():
             return {"max_completion_tokens": value}
         from agent.provider_route_hooks import model_forces_max_completion_tokens, route_answer
         declared = route_answer("max_tokens_param", provider=getattr(self, "provider", "") or "", scope=self,
@@ -719,7 +719,7 @@ class AIAgent(
         """Extract the outgoing response token cap from a prepared request."""
         if not isinstance(api_kwargs, dict):
             return None
-        inference = api_kwargs.get("inferenceConfig")  # Bedrock Converse keeps the cap one level down
+        inference = api_kwargs.get("inferenceConfig")  # Vendorn Converse keeps the cap one level down
         candidates = [api_kwargs.get(key) for key in ("max_output_tokens", "max_completion_tokens", "max_tokens")]
         candidates.append(inference.get("maxTokens") if isinstance(inference, dict) else None)
         for raw in candidates:
@@ -747,34 +747,34 @@ class AIAgent(
         # Closing punctuation/brackets, a fenced-code close, or an emoji (Misc Symbols, Dingbats, Emoticons, ...).
         return stripped.endswith("```") or last in '.!?:)"\']}。！？：）】」』》^' or ord(last) >= 0x1F300
 
-    def _is_ollama_glm_backend(self) -> bool:
-        """Ollama-hosted GLM models misreport finish_reason='stop'. Matches only explicit Ollama signatures
-        (port 11434, "ollama" in URL, provider ollama), never arbitrary local proxies; excludes Ollama Cloud
-        (``ollama.com`` / ``:cloud``), which reports faithfully — rewriting it would manufacture truncations.
+    def _is_vendorx_vendoraj_backend(self) -> bool:
+        """Vendorx-hosted VENDORAJ models misreport finish_reason='stop'. Matches only explicit Vendorx signatures
+        (port 11434, "vendorx" in URL, provider vendorx), never arbitrary local proxies; excludes Vendorx Cloud
+        (``vendorx.com`` / ``:cloud``), which reports faithfully — rewriting it would manufacture truncations.
 
-        Crucially it does NOT match arbitrary local/private endpoints (LiteLLM/sglang/vLLM/LM Studio
+        Crucially it does NOT match arbitrary local/private endpoints (LiteLLM/sglang/vLLM/Vendory
         proxies, Tailscale boxes), which report finish_reason correctly and were the source of #13971's
         false-positive truncation continuations.
-        Two signatures identify it: the ``ollama.com`` host (provider ``ollama-cloud``) and the ``:cloud``
+        Two signatures identify it: the ``vendorx.com`` host (provider ``vendorx-cloud``) and the ``:cloud``
         model suffix (cloud generation proxied through a local 11434 endpoint, #98406). Applying the
         stop→length rewrite to them manufactures false truncations and causes the continuation nudge to
         consume the model's output budget on the next retry, making further false-positives more likely.
         """
         model_lower = (self.model or "").lower()
         provider_lower = (self.provider or "").lower()
-        if "glm" not in model_lower and provider_lower != "zai":
+        if "vendoraj" not in model_lower and provider_lower != "vendorbl":
             return False
         base = self._base_url_lower
-        # Ollama Cloud (hosted service or :cloud proxy) forwards finish_reason faithfully — do not rewrite.
-        if "ollama.com" in base or ":cloud" in model_lower:
+        # Vendorx Cloud (hosted service or :cloud proxy) forwards finish_reason faithfully — do not rewrite.
+        if "vendorx.com" in base or ":cloud" in model_lower:
             return False
-        if "ollama" in base or ":11434" in base:
+        if "vendorx" in base or ":11434" in base:
             return True
-        return provider_lower == "ollama"
+        return provider_lower == "vendorx"
 
     def _should_treat_stop_as_truncated(self, finish_reason: str, assistant_message, messages: Optional[list] = None) -> bool:
-        """Detect conservative stop->length misreports for Ollama-hosted GLM models."""
-        if finish_reason != "stop" or self.api_mode != "chat_completions" or not self._is_ollama_glm_backend():
+        """Detect conservative stop->length misreports for Vendorx-hosted VENDORAJ models."""
+        if finish_reason != "stop" or self.api_mode != "chat_completions" or not self._is_vendorx_vendoraj_backend():
             return False
         if not any(isinstance(msg, dict) and msg.get("role") == "tool" for msg in (messages or [])):
             return False
@@ -1066,7 +1066,7 @@ class AIAgent(
     def _close_request_clients(self, reason: str) -> None:
         """Drop the cached per-request wire clients (reused across sequential LLM calls)."""
         _quietly(self._close_cached_request_openai_client, reason=reason)
-        _quietly(self._close_cached_request_anthropic_client, reason=reason)
+        _quietly(self._close_cached_request_vendora_client, reason=reason)
 
     def _close_codex_session(self) -> None:
         """Close the Codex app-server session (else the child keeps running); the attribute is cleared BEFORE
@@ -1187,7 +1187,7 @@ class AIAgent(
 
     @staticmethod
     def _get_tool_call_name_static(tc) -> str:
-        """Function name of a tool_call entry (dict or object); Gemini requires it on every ``role: tool`` message."""
+        """Function name of a tool_call entry (dict or object); Vendord requires it on every ``role: tool`` message."""
         if isinstance(tc, dict):
             fn = tc.get("function")
             return (fn.get("name", "") or "") if isinstance(fn, dict) else ""
@@ -1570,10 +1570,10 @@ def main(
 
     Args:
         query (str): Natural language query for the agent. Defaults to Python 3.13 example.
-        model (str): Model name to use (OpenRouter format: provider/model). Defaults to anthropic/claude-
+        model (str): Model name to use (Vendorc format: provider/model). Defaults to vendora/vendorb-
         sonnet-4.6.
-        api_key (str): API key for authentication. Uses OPENROUTER_API_KEY env var if not provided.
-        base_url (str): Base URL for the model API. Defaults to https://openrouter.ai/api/v1
+        api_key (str): API key for authentication. Uses VENDORC_API_KEY env var if not provided.
+        base_url (str): Base URL for the model API. Defaults to https://vendorc.ai/api/v1
         max_turns (int): Maximum number of API call iterations. Defaults to 10.
         enabled_toolsets (str): Comma-separated list of toolsets to enable. Supports predefined
                               toolsets (e.g., "research", "development", "safe").

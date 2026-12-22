@@ -71,15 +71,15 @@ def test_found_agent_is_offered_then_installed_from_the_catalog_and_imported(hom
 
 def test_several_found_are_offered_as_a_checklist_and_only_the_picks_import(homes):
     user_home, hermes_home, calls, answers = homes
-    for d in (".claude", ".cursor"):
+    for d in (".vendorb", ".cursor"):
         (user_home / d).mkdir()
     answers["unpick"] = {"Cursor"}
 
-    assert step.offer_agent_import(hermes_home) == "Claude Code"
+    assert step.offer_agent_import(hermes_home) == "Vendorb Code"
 
-    assert calls[1] == ("pick", ["Claude Code", "Cursor"], [0, 1])  # never an agent that is absent
+    assert calls[1] == ("pick", ["Vendorb Code", "Cursor"], [0, 1])  # never an agent that is absent
     assert calls[2:] == [("install", "agent-importers", True, True),
-                         ("import", ["--profile", "default", "import-agent", "claude-code", "--from-setup"],
+                         ("import", ["--profile", "default", "import-agent", "vendorb-code", "--from-setup"],
                           str(hermes_home))]
 
 
@@ -98,7 +98,7 @@ def test_declining_installs_nothing(homes):
 def test_headless_or_nothing_found_asks_nothing(headless, homes, monkeypatch):
     user_home, hermes_home, calls, _answers = homes
     if headless:  # dashboard/Desktop-spawned setup: no one can answer
-        (user_home / ".claude").mkdir()
+        (user_home / ".vendorb").mkdir()
         monkeypatch.setenv("HERMES_NONINTERACTIVE", "1")
 
     assert step.offer_agent_import(hermes_home) == ""
@@ -130,7 +130,7 @@ def test_setup_menu_shows_what_was_found_with_the_question(homes, monkeypatch):
     lines travel with the question: "any of them" must point at text the user can see."""
     from hermes_cli import setup
     user_home, hermes_home, calls, _answers = homes
-    for d in (".openclaw", ".claude", ".codex"):
+    for d in (".openclaw", ".vendorb", ".codex"):
         (user_home / d).mkdir()
     menus = []
 
@@ -145,25 +145,25 @@ def test_setup_menu_shows_what_was_found_with_the_question(homes, monkeypatch):
 
     [(title, items, description)] = menus
     assert (title, items) == ("Import your setup from any of them?", ["Yes", "No"])
-    assert ("Found on this computer: OpenClaw (~/.openclaw), Claude Code (~/.claude), Codex CLI (~/.codex)."
+    assert ("Found on this computer: OpenClaw (~/.openclaw), Vendorb Code (~/.vendorb), Codex CLI (~/.codex)."
             in " ".join(description.split()))
     assert calls == [] and not (hermes_home / "plugins").exists()
 
 
-def test_grok_bot_export_in_downloads_is_offered_like_the_other_agents(homes):
-    """Grok Bot keeps its setup in the cloud: an export the Bot wrote, saved to Downloads, is enough
+def test_vendore_bot_export_in_downloads_is_offered_like_the_other_agents(homes):
+    """Vendore Bot keeps its setup in the cloud: an export the Bot wrote, saved to Downloads, is enough
     for setup to offer the import."""
     user_home, hermes_home, calls, _answers = homes
     (user_home / "Downloads").mkdir()
-    (user_home / "Downloads" / "grok-bot-export.json").write_text("{}", encoding="utf-8")
+    (user_home / "Downloads" / "vendore-bot-export.json").write_text("{}", encoding="utf-8")
 
-    assert step.offer_agent_import(hermes_home) == "Grok Bot"
-    assert calls[-1] == ("import", ["--profile", "default", "import-agent", "grok-bot", "--from-setup"],
+    assert step.offer_agent_import(hermes_home) == "Vendore Bot"
+    assert calls[-1] == ("import", ["--profile", "default", "import-agent", "vendore-bot", "--from-setup"],
                          str(hermes_home))
 
 
 def test_hermes_migrate_names_an_agent_installs_the_plugin_and_forwards_its_flags(homes, monkeypatch):
-    """`hermes migrate grok-bot ...` through the real parser: the plugin is installed from the catalog
+    """`hermes migrate vendore-bot ...` through the real parser: the plugin is installed from the catalog
     when missing, and the import runs as its own command (no --from-setup) with the user's flags."""
     import argparse
 
@@ -171,13 +171,13 @@ def test_hermes_migrate_names_an_agent_installs_the_plugin_and_forwards_its_flag
     user_home, hermes_home, calls, _answers = homes
     parser = argparse.ArgumentParser()
     build_migrate_parser(parser.add_subparsers(dest="command"))
-    args = parser.parse_args(["migrate", "grok-bot", "--source", "~/export.json", "--activate-routines",
+    args = parser.parse_args(["migrate", "vendore-bot", "--source", "~/export.json", "--activate-routines",
                               "--bot", "Scout", "-y"])
 
     assert args.func(args) == 0
     assert calls == [
         ("install", "agent-importers", True, True),
-        ("import", ["--profile", "default", "import-agent", "grok-bot", "--yes", "--activate-routines",
+        ("import", ["--profile", "default", "import-agent", "vendore-bot", "--yes", "--activate-routines",
                     "--source", str(user_home / "export.json"), "--bot", "Scout"], str(hermes_home)),
     ]
     # Setup imports OpenClaw's secrets (its old step did); `hermes migrate openclaw` only on request.

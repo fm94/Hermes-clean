@@ -3,7 +3,7 @@
 ``/model <alias> --global`` and the dashboard's main-slot save write the alias's route to
 config.yaml. The live session authenticated the alias host with the alias's OWN key; the next
 launch must resolve the same key — not another ``providers:`` entry registered at the same URL,
-not no key at all for a local-label (ollama / vllm) alias, and not a case-variant alias's key.
+not no key at all for a local-label (vendorx / vllm) alias, and not a case-variant alias's key.
 
 Each case saves through the real surface (``POST /api/model/set`` / ``persist_model_selection``)
 and then relaunches: a fresh interpreter loads the profile's ``.env`` and resolves the runtime the
@@ -198,7 +198,7 @@ class TestGlobalPickThenRelaunch:
         ms.persist_model_selection(_live_alias_pick(monkeypatch, explicit_provider="custom"))
         assert _relaunch(home) == (ALIAS_HOST, ALIAS_SECRET)
 
-    @pytest.mark.parametrize("label", ["ollama", "vllm"])
+    @pytest.mark.parametrize("label", ["vendorx", "vllm"])
     @pytest.mark.parametrize("credential", ["key_env: THETA_API_KEY", "api_key: ${THETA_API_KEY}"])
     def test_local_label_alias_keeps_its_key_pointer(self, monkeypatch, label, credential):
         import hermes_cli.model_switch as ms

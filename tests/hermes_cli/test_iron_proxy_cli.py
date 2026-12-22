@@ -30,7 +30,7 @@ def hermes_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(home))
     for key in list(os.environ):
         if key.endswith("_API_KEY") or key in (
-            "BWS_ACCESS_TOKEN", "ANTHROPIC_API_KEY",
+            "BWS_ACCESS_TOKEN", "VENDORA_API_KEY",
             "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",
         ):
             monkeypatch.delenv(key, raising=False)
@@ -226,8 +226,8 @@ def test_cmd_setup_audit_log_failure_is_warning_not_abort(hermes_home, monkeypat
     monkeypatch.setattr(ip, "discover_provider_mappings", lambda **kw: [
         ip.TokenMapping(
             proxy_token="hermes-proxy-deadbeef",
-            real_env_name="OPENROUTER_API_KEY",
-            upstream_hosts=("openrouter.ai",),
+            real_env_name="VENDORC_API_KEY",
+            upstream_hosts=("vendorc.ai",),
         ),
     ])
     monkeypatch.setattr(ip, "discover_uncovered_providers", lambda **kw: [])

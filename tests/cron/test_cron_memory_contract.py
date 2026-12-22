@@ -74,7 +74,7 @@ def _run_job_patches(tmp_path):
             return_value={
                 "api_key": "test-key",
                 "base_url": "https://example.invalid/v1",
-                "provider": "openrouter",
+                "provider": "vendorc",
                 "api_mode": "chat_completions",
             },
         ),

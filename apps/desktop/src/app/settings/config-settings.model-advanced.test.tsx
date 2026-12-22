@@ -26,7 +26,7 @@ vi.mock('@/hermes', async () => ({
     }
   }),
   saveHermesConfig: async () => ({ ok: true }),
-  getElevenLabsVoices: async () => ({ available: false }),
+  getVendorzVoices: async () => ({ available: false }),
   setApiRequestProfile: () => {}
 }))
 

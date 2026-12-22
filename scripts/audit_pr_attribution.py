@@ -38,7 +38,7 @@ SKIP_SUBSTRINGS = (
     "noreply@github.com",
     "dependabot",
     "github-actions",
-    "anthropic.com",
+    "vendora.com",
     "cursor.com",
 )
 ID_NOREPLY_RE = re.compile(r"\d+\+.+@users\.noreply\.github\.com$")

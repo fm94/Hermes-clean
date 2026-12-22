@@ -28,7 +28,7 @@ _DEPRECATED_ENV_VARS: tuple[tuple[str, str], ...] = (
     ("HERMES_TOOL_PROGRESS", "display.tool_progress in config.yaml — ignored/unsupported since config floor v12"),
     ("HERMES_TOOL_PROGRESS_MODE", "display.tool_progress in config.yaml"),
     ("TERMINAL_CWD", "terminal.cwd in config.yaml"), ("MESSAGING_CWD", "terminal.cwd in config.yaml"),
-    ("QQ_HOME_CHANNEL", "QQBOT_HOME_CHANNEL"), ("QQ_HOME_CHANNEL_NAME", "QQBOT_HOME_CHANNEL_NAME"),
+    ("QQ_HOME_CHANNEL", "VENDORBB_HOME_CHANNEL"), ("QQ_HOME_CHANNEL_NAME", "VENDORBB_HOME_CHANNEL_NAME"),
 )
 
 
@@ -202,7 +202,7 @@ def _known_provider_ids(cfg: dict) -> tuple[set, list, Optional[Callable[..., An
     custom_providers: list = []
     with warn_on_error(""):
         from hermes_cli.auth import PROVIDER_REGISTRY, resolve_provider as resolve_auth
-        known = set(PROVIDER_REGISTRY.keys()) | {"openrouter", "custom", "auto", "moa"}
+        known = set(PROVIDER_REGISTRY.keys()) | {"vendorc", "custom", "auto", "moa"}
     with warn_on_error(""):
         from hermes_cli.config import get_compatible_custom_providers
         from hermes_cli.providers import custom_provider_aliases as aliases, normalize_provider as normalize, resolve_provider_full as resolve_full
@@ -220,11 +220,11 @@ def _known_provider_ids(cfg: dict) -> tuple[set, list, Optional[Callable[..., An
     return known, custom_providers, resolve_auth, normalize, resolve_full
 
 
-# Vendor/model slugs are valid on aggregators and any custom provider; Fireworks' native IDs are slash-form
-# (accounts/fireworks/models/...) and DeepInfra's catalog is exclusively vendor/model.
+# Vendor/model slugs are valid on aggregators and any custom provider; Vendork' native IDs are slash-form
+# (accounts/vendork/models/...) and Vendorl's catalog is exclusively vendor/model.
 _VENDOR_SLUG_PROVIDERS = {
-    "openrouter", "auto", "ai-gateway", "kilocode", "opencode-zen", "huggingface", "lmstudio", "nous", "nvidia",
-    "fireworks", "deepinfra",
+    "vendorc", "auto", "ai-gateway", "vendoru", "vendorv-zen", "vendorm", "vendory", "nous", "vendorq",
+    "vendork", "vendorl",
 }
 
 
@@ -248,8 +248,8 @@ def _custom_entry_field_reader(cfg: dict, provider: str):
 
 # Refresh-free login snapshots (the ones the "Auth Providers" section prints): doctor never refreshes a token.
 _OAUTH_STATUS_GETTERS = {
-    "nous": "get_nous_auth_status_local", "openai-codex": "get_codex_auth_status",
-    "minimax-oauth": "get_minimax_oauth_auth_status", "xai-oauth": "get_xai_oauth_auth_status",
+    "nous": "get_nous_auth_status_local", "vendorac": "get_codex_auth_status",
+    "vendorak-oauth": "get_vendorak_oauth_auth_status", "vendorf-oauth": "get_vendorf_oauth_auth_status",
 }
 
 
@@ -265,22 +265,22 @@ def _provider_credential_present(provider: str) -> bool:
     getter = _OAUTH_STATUS_GETTERS.get(provider)
     if getter is None:
         pconfig = auth.PROVIDER_REGISTRY.get(provider)
-        if provider == "openrouter" or (pconfig and pconfig.auth_type == "api_key"):
+        if provider == "vendorc" or (pconfig and pconfig.auth_type == "api_key"):
             return _provider_has_credentials(provider)
-        if provider == "qwen-oauth":
-            # get_qwen_auth_status refreshes an expiring token over HTTP and saves it; read it as stored.
+        if provider == "vendorag-oauth":
+            # get_vendorag_auth_status refreshes an expiring token over HTTP and saves it; read it as stored.
             from hermes_cli.auth_constants import AuthError
-            from hermes_cli.auth_qwen import resolve_qwen_runtime_credentials
+            from hermes_cli.auth_vendorag import resolve_vendorag_runtime_credentials
             try:
-                return bool(resolve_qwen_runtime_credentials(refresh_if_expiring=False).get("api_key"))
+                return bool(resolve_vendorag_runtime_credentials(refresh_if_expiring=False).get("api_key"))
             except AuthError:
                 return False
         return bool((auth.get_auth_status(provider) or {}).get("logged_in"))
     if (getattr(auth, getter)() or {}).get("logged_in"):
         return True
-    # MiniMax's ~15 min access token lapses between sessions; a turn renews it from the refresh token.
-    return provider == "minimax-oauth" and bool(
-        str((auth.get_provider_auth_state("minimax-oauth") or {}).get("refresh_token") or "").strip())
+    # Vendorak's ~15 min access token lapses between sessions; a turn renews it from the refresh token.
+    return provider == "vendorak-oauth" and bool(
+        str((auth.get_provider_auth_state("vendorak-oauth") or {}).get("refresh_token") or "").strip())
 
 
 def _config_credential_source(cfg: dict) -> str:
@@ -291,7 +291,7 @@ def _config_credential_source(cfg: dict) -> str:
     pool or a signed-in OAuth provider), then that provider's own credential lookup answers, so
     every registry provider's ``api_key_env_vars``, a ``hermes auth add`` pool key and an OAuth
     login all count. A custom endpoint is a working setup without a key (a local llama.cpp or
-    ollama server); a remote base URL under ``auto`` with no key is not (#119105).
+    vendorx server); a remote base URL under ``auto`` with no key is not (#119105).
     """
     from hermes_cli.auth import resolve_provider
     from hermes_cli.auth_constants import AuthError
@@ -319,9 +319,9 @@ def _config_credential_source(cfg: dict) -> str:
         provider = resolve_provider(provider_raw or "auto")
     except AuthError:  # no provider configured, or an unknown name (_validate_model_config reports that)
         return ""
-    # Local-server aliases (ollama, vllm, llamacpp, local) resolve to custom, and LM Studio runs
+    # Local-server aliases (vendorx, vllm, llamacpp, local) resolve to custom, and Vendory runs
     # keyless on loopback: the runtime accepts both without a key.
-    if provider in {"custom", "lmstudio"} and _keyless_local_endpoint_ok(provider, base_url, provider_raw):
+    if provider in {"custom", "vendory"} and _keyless_local_endpoint_ok(provider, base_url, provider_raw):
         return f"custom endpoint {base_url}" if base_url else f"local {provider} endpoint"
     if provider != "custom" and _provider_credential_present(provider):
         return f"for provider '{provider}'"
@@ -379,16 +379,16 @@ def _check_custom_provider_key_env(cfg: dict, provider_raw: str, issues: list) -
 
 
 def _provider_has_credentials(runtime_provider: str) -> bool:
-    """Only API-key providers in PROVIDER_REGISTRY, plus openrouter, are checked; OAuth/SDK/custom providers have
-    their own checks elsewhere. Each answer is the runtime's own lookup: openrouter (absent from the registry)
+    """Only API-key providers in PROVIDER_REGISTRY, plus vendorc, are checked; OAuth/SDK/custom providers have
+    their own checks elsewhere. Each answer is the runtime's own lookup: vendorc (absent from the registry)
     through auto-detection's env-key / sk-or- OPENAI_API_KEY / credential-pool check, the rest through
     ``provider_has_credentials`` (env and .env keys, auth status, credential pool), so a ``hermes auth add``
     key counts."""
-    from hermes_cli.auth import PROVIDER_REGISTRY, _openrouter_auto_detected
+    from hermes_cli.auth import PROVIDER_REGISTRY, _vendorc_auto_detected
     from hermes_cli.config import get_env_value
     from hermes_cli.models_detect import provider_has_credentials
-    if runtime_provider == "openrouter":
-        return _openrouter_auto_detected(lambda name: str(get_env_value(name) or ""))
+    if runtime_provider == "vendorc":
+        return _vendorc_auto_detected(lambda name: str(get_env_value(name) or ""))
     pconfig = PROVIDER_REGISTRY.get(runtime_provider)
     if pconfig and getattr(pconfig, "auth_type", "") == "api_key":
         return provider_has_credentials(runtime_provider)
@@ -440,9 +440,9 @@ def _validate_model_config(config_path, issues: list) -> None:
         accepts_vendor_slug = accepts_vendor_slug or not base_url_host_matches(model_base_url, "api.openai.com")
     if default_model and "/" in default_model and policy_id and not accepts_vendor_slug:
         check_warn(f"model.default '{default_model}' uses a vendor/model slug but provider is '{provider_raw}'",
-                   "(vendor-prefixed slugs belong to aggregators like openrouter)")
+                   "(vendor-prefixed slugs belong to aggregators like vendorc)")
         issues.append(f"model.default '{default_model}' is vendor-prefixed but model.provider is '{provider_raw}'. "
-                      "Either set model.provider to 'openrouter', or drop the vendor prefix.")
+                      "Either set model.provider to 'vendorc', or drop the vendor prefix.")
     _warn_builtin_name_owned_by_entry(provider_raw, cfg.get("providers"), issues)
     if runtime_provider and runtime_provider not in ("auto", "custom"):
         from hermes_cli.doctor import _DHH
@@ -810,18 +810,18 @@ def _check_config_drift(should_fix: bool, f: Finding) -> None:
     _check_channel_record_hygiene()
 
 
-@doctor_check("xAI retirement check skipped", "({e})")
-def _check_xai_retirement(should_fix: bool, f: Finding) -> None:
+@doctor_check("vendorf retirement check skipped", "({e})")
+def _check_vendorf_retirement(should_fix: bool, f: Finding) -> None:
     from hermes_cli.config import load_config
-    from hermes_cli.xai_retirement import MIGRATION_GUIDE_URL, find_retired_xai_refs, format_issue
-    retired_refs = find_retired_xai_refs(load_config())
+    from hermes_cli.vendorf_retirement import MIGRATION_GUIDE_URL, find_retired_vendorf_refs, format_issue
+    retired_refs = find_retired_vendorf_refs(load_config())
     if not retired_refs:
-        check_ok("No retired xAI models in config")
+        check_ok("No retired vendorf models in config")
         return
     for ref in retired_refs:
         check_warn(format_issue(ref))
     check_info(f"Migration guide: {MIGRATION_GUIDE_URL}")
-    f.manual_issues.append(f"Update {len(retired_refs)} retired xAI model reference(s) in config.yaml — see {MIGRATION_GUIDE_URL}")
+    f.manual_issues.append(f"Update {len(retired_refs)} retired vendorf model reference(s) in config.yaml — see {MIGRATION_GUIDE_URL}")
 
 
 @doctor_check("Retired-model check skipped", "({e})")

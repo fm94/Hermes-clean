@@ -7,7 +7,7 @@ from tests.gateway.test_api_server import _make_routing_adapter, _patch_create_a
 
 @pytest.mark.parametrize("route_extra, keeps", [
     ({"api_key": "sk-route"}, False),
-    ({"base_url": "https://openrouter.ai/api/v1/other"}, False),
+    ({"base_url": "https://vendorc.ai/api/v1/other"}, False),
     ({}, True),
 ], ids=["own-key", "own-url", "unchanged"])
 def test_a_model_route_that_changes_the_backups_account_drops_the_primary_login(monkeypatch, route_extra, keeps):
@@ -23,9 +23,9 @@ def test_a_model_route_that_changes_the_backups_account_drops_the_primary_login(
             agents.append(self)
 
     _patch_create_agent_runtime(monkeypatch, captured, FakeAgent)
-    failure = PrimaryAuthFailure(provider="nous", error="expired", relogin="hermes portal", backup="openrouter")
+    failure = PrimaryAuthFailure(provider="nous", error="expired", relogin="hermes portal", backup="vendorc")
     monkeypatch.setattr("gateway.run._resolve_runtime_agent_kwargs", lambda: {
-        "provider": "openrouter", "api_key": "sk-global", "base_url": "https://openrouter.ai/api/v1",
+        "provider": "vendorc", "api_key": "sk-global", "base_url": "https://vendorc.ai/api/v1",
         "api_mode": "chat_completions", RUNTIME_KEY: failure})
     adapter = _make_routing_adapter({"alias": {"model": "global/model", **route_extra}})  # same model: no re-resolve
     monkeypatch.setattr(adapter, "_ensure_store", lambda: None)

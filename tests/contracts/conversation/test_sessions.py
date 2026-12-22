@@ -276,12 +276,12 @@ def test_runtime_lock_merges_coalesces_model_and_keeps_the_prompt(backend, scope
     store_a.sessions.update_system_prompt(SessionId("sf-lk1"), "footer says m-before")
     store_a.sessions.update_tool_pin(SessionId("sf-lk1"), ["t1"])
     before = datetime.now(UTC).timestamp() - 1
-    store_a.sessions.set_runtime_lock(SessionId("sf-lk1"), RuntimeLock(provider="openrouter", confirmed=True))
+    store_a.sessions.set_runtime_lock(SessionId("sf-lk1"), RuntimeLock(provider="vendorc", confirmed=True))
     stored = store_a.sessions.get_model_config_value(SessionId("sf-lk1"), RUNTIME_LOCK_KEY)
     assert isinstance(stored, dict)
     first_stamp = stored.pop("updated_at")
     # CONTRACT: the source's empty defaults for unstated fields, a float epoch updated_at.
-    assert stored == {"provider": "openrouter", "model": "", "model_options": {}, "route_source": "", "confirmed": True}
+    assert stored == {"provider": "vendorc", "model": "", "model_options": {}, "route_source": "", "confirmed": True}
     assert isinstance(first_stamp, float) and first_stamp >= before
     row = store_a.sessions.get(SessionId("sf-lk1"))
     assert row is not None

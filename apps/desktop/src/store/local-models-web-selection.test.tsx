@@ -44,9 +44,9 @@ import { requestModelOptions } from '@/lib/model-options'
 stubResizeObserver()
 stubMenuDomApis()
 
-const LOCAL_MODEL = 'Qwen3.6-27B-UD-Q4_K_XL'
+const LOCAL_MODEL = 'Vendorag3.6-27B-UD-Q4_K_XL'
 // The menu prettifies ids; the same fixture row reads like this there.
-const LOCAL_MENU_ROW = /Qwen3\.6 27B/i
+const LOCAL_MENU_ROW = /Vendorag3\.6 27B/i
 
 const OPTIONS: ModelOptionsResult = {
   providers: [

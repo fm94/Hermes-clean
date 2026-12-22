@@ -27,7 +27,7 @@ Hermes recuerda tus preferencias, busca en conversaciones anteriores y convierte
 <details>
 <summary><strong>¿Qué puede hacer Hermes?</strong></summary>
 
-Usa cualquier modelo que quieras — [Nous Portal](https://portal.nousresearch.com), [OpenRouter](https://openrouter.ai) (más de 200 modelos), [NovitaAI](https://novita.ai), [NVIDIA NIM](https://build.nvidia.com) (Nemotron), [Xiaomi MiMo](https://platform.xiaomimimo.com), [z.ai/GLM](https://z.ai), [Kimi/Moonshot](https://platform.moonshot.ai), [MiniMax](https://www.minimax.io), [Hugging Face](https://huggingface.co), OpenAI, o tu propio endpoint. Cambia con `hermes model` — sin cambios de código, sin dependencias.
+Usa cualquier modelo que quieras — [Nous Portal](https://portal.nousresearch.com), [Vendorc](https://vendorc.ai) (más de 200 modelos), [VendorrAI](https://vendorr.ai), [VENDORQ NIM](https://build.vendorq.com) (Nemotron), [Vendorax Vendoram](https://platform.vendoraxvendoram.com), [z.ai/VENDORAJ](https://z.ai), [Vendoraf/Vendorae](https://platform.vendorae.ai), [Vendorak](https://www.vendorak.io), [Vendorm](https://vendorm.co), OpenAI, o tu propio endpoint. Cambia con `hermes model` — sin cambios de código, sin dependencias.
 
 <table>
 <tr><td><b>Una interfaz de terminal real</b></td><td>TUI completa con edición multilínea, autocompletado de comandos, historial de conversaciones, interrupción y redirección, y salida de herramientas en streaming.</td></tr>
@@ -189,7 +189,7 @@ Si vienes de OpenClaw, Hermes puede importar automáticamente tu configuración,
 **En cualquier momento después de instalar:**
 
 ```bash
-hermes plugins install agent-importers  # una vez: OpenClaw, Claude Code, Codex y Cursor
+hermes plugins install agent-importers  # una vez: OpenClaw, Vendorb Code, Codex y Cursor
 hermes claw migrate              # Migración interactiva (preset completo)
 hermes claw migrate --dry-run    # Vista previa de qué se migraría
 hermes claw migrate --preset user-data   # Migrar sin secretos
@@ -203,7 +203,7 @@ Qué se importa:
 - **Habilidades** — habilidades creadas por el usuario → `~/.hermes/skills/openclaw-imports/`
 - **Lista de comandos permitidos** — patrones de aprobación
 - **Configuración de mensajería** — configuración de plataformas, usuarios permitidos, directorio de trabajo
-- **Claves API** — secretos en lista de permitidos (Telegram, OpenRouter, OpenAI, Anthropic, ElevenLabs)
+- **Claves API** — secretos en lista de permitidos (Telegram, Vendorc, OpenAI, Vendora, Vendorz)
 - **Assets de TTS** — archivos de audio del espacio de trabajo
 - **Instrucciones del espacio de trabajo** — AGENTS.md (con `--workspace-target`)
 
@@ -226,7 +226,7 @@ de verificación están en [Development Setup](CONTRIBUTING.md#development-setup
 - 📚 [Skills Hub](https://agentskills.io)
 - 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
 - 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Servidor MCP de control de escritorio Linux para Hermes y otros hosts MCP, con árboles de accesibilidad AT-SPI, entrada Wayland/X11, capturas de pantalla y targeting de ventanas del compositor.
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Puente WeChat comunitario: Ejecuta Hermes Agent y OpenClaw en la misma cuenta de WeChat.
+- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Puente Vendoraz comunitario: Ejecuta Hermes Agent y OpenClaw en la misma cuenta de Vendoraz.
 
 ---
 

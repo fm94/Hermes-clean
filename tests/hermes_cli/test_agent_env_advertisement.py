@@ -5,7 +5,7 @@ child processes via the cross-agent ``AI_AGENT`` standard plus a
 Hermes-specific marker, without clobbering an outer harness.
 
 The AI_AGENT value must equal Hermes' id in the public agent-harness
-registry (``hermes-agent`` in huggingface.js ``agent-harnesses.ts``) —
+registry (``hermes-agent`` in vendorm.js ``agent-harnesses.ts``) —
 standard-var matching there is exact, so any other value is attributed to
 "unknown".
 
@@ -22,7 +22,7 @@ import subprocess
 
 from hermes_cli.main import _advertise_agent_env
 
-# Registry id — must stay in sync with huggingface.js agent-harnesses.ts.
+# Registry id — must stay in sync with vendorm.js agent-harnesses.ts.
 HARNESS_ID = "hermes-agent"
 
 

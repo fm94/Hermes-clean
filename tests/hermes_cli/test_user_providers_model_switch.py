@@ -35,21 +35,21 @@ def test_list_authenticated_providers_includes_full_models_list_from_user_provid
     monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {})
     
     user_providers = {
-        "local-ollama": {
-            "name": "Local Ollama",
+        "local-vendorx": {
+            "name": "Local Vendorx",
             "api": "http://localhost:11434/v1",
-            "default_model": "minimax-m2.7:cloud",
+            "default_model": "vendorak-m2.7:cloud",
             "models": [
-                "minimax-m2.7:cloud",
-                "kimi-k2.5:cloud",
-                "glm-5.1:cloud",
-                "qwen3.5:cloud",
+                "vendorak-m2.7:cloud",
+                "vendoraf-k2.5:cloud",
+                "vendoraj-5.1:cloud",
+                "vendorag3.5:cloud",
             ],
         }
     }
     
     providers = list_authenticated_providers(
-        current_provider="local-ollama",
+        current_provider="local-vendorx",
         user_providers=user_providers,
         custom_providers=[],
         max_models=50,
@@ -57,16 +57,16 @@ def test_list_authenticated_providers_includes_full_models_list_from_user_provid
     
     # Find our user provider
     user_prov = next(
-        (p for p in providers if p.get("is_user_defined") and p["slug"] == "local-ollama"),
+        (p for p in providers if p.get("is_user_defined") and p["slug"] == "local-vendorx"),
         None
     )
     
-    assert user_prov is not None, "User provider 'local-ollama' should be in results"
+    assert user_prov is not None, "User provider 'local-vendorx' should be in results"
     assert user_prov["total_models"] == 4, f"Expected 4 models, got {user_prov['total_models']}"
-    assert "minimax-m2.7:cloud" in user_prov["models"]
-    assert "kimi-k2.5:cloud" in user_prov["models"]
-    assert "glm-5.1:cloud" in user_prov["models"]
-    assert "qwen3.5:cloud" in user_prov["models"]
+    assert "vendorak-m2.7:cloud" in user_prov["models"]
+    assert "vendoraf-k2.5:cloud" in user_prov["models"]
+    assert "vendoraj-5.1:cloud" in user_prov["models"]
+    assert "vendorag3.5:cloud" in user_prov["models"]
 
 
 def test_list_authenticated_providers_enumerates_dict_format_models(monkeypatch):
@@ -81,36 +81,36 @@ def test_list_authenticated_providers_enumerates_dict_format_models(monkeypatch)
     monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {})
 
     user_providers = {
-        "local-ollama": {
-            "name": "Local Ollama",
+        "local-vendorx": {
+            "name": "Local Vendorx",
             "api": "http://localhost:11434/v1",
-            "default_model": "minimax-m2.7:cloud",
+            "default_model": "vendorak-m2.7:cloud",
             "models": {
-                "minimax-m2.7:cloud": {"context_length": 196608},
-                "kimi-k2.5:cloud": {"context_length": 200000},
-                "glm-5.1:cloud": {"context_length": 202752},
+                "vendorak-m2.7:cloud": {"context_length": 196608},
+                "vendoraf-k2.5:cloud": {"context_length": 200000},
+                "vendoraj-5.1:cloud": {"context_length": 202752},
             },
         }
     }
 
     providers = list_authenticated_providers(
-        current_provider="local-ollama",
+        current_provider="local-vendorx",
         user_providers=user_providers,
         custom_providers=[],
         max_models=50,
     )
 
     user_prov = next(
-        (p for p in providers if p.get("is_user_defined") and p["slug"] == "local-ollama"),
+        (p for p in providers if p.get("is_user_defined") and p["slug"] == "local-vendorx"),
         None,
     )
 
     assert user_prov is not None
     assert user_prov["total_models"] == 3
     assert user_prov["models"] == [
-        "minimax-m2.7:cloud",
-        "kimi-k2.5:cloud",
-        "glm-5.1:cloud",
+        "vendorak-m2.7:cloud",
+        "vendoraf-k2.5:cloud",
+        "vendoraj-5.1:cloud",
     ]
 
 
@@ -193,8 +193,8 @@ def test_list_authenticated_providers_accepts_base_url_and_singular_model(monkey
             "model": "gpt-5.4",
             "models": {
                 "gpt-5.4": {},
-                "grok-4.20-beta": {},
-                "minimax-m2.7": {},
+                "vendore-4.20-beta": {},
+                "vendorak-m2.7": {},
             },
         }
     }
@@ -209,14 +209,14 @@ def test_list_authenticated_providers_accepts_base_url_and_singular_model(monkey
     custom = next((p for p in providers if p["slug"] == "custom"), None)
     assert custom is not None
     assert custom["api_url"] == "http://example.com/v1"
-    assert custom["models"] == ["gpt-5.4", "grok-4.20-beta", "minimax-m2.7"]
+    assert custom["models"] == ["gpt-5.4", "vendore-4.20-beta", "vendorak-m2.7"]
     assert custom["total_models"] == 3
 
 
 def test_list_authenticated_providers_splits_comma_default_model_chain(monkeypatch):
     """Comma-separated ``default_model`` chains surface as individually selectable entries.
 
-    Regression (fixes #50557): a volcengine-agent-plan style fallback chain in
+    Regression (fixes #50557): a vendorat-agent-plan style fallback chain in
     ``providers:`` rendered as one dropdown entry in the Desktop picker, which
     feeds off this payload. The raw chain stays first as the default (fallback)
     pick; the split ids follow, deduped in order.
@@ -226,31 +226,31 @@ def test_list_authenticated_providers_splits_comma_default_model_chain(monkeypat
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", lambda *_a, **_kw: None)
 
     user_providers = {
-        "volcengine-agent-plan": {
-            "name": "VOLCENGINE-AGENT-PLAN",
+        "vendorat-agent-plan": {
+            "name": "VENDORAT-AGENT-PLAN",
             "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-            "default_model": "deepseek-v4-flash, deepseek-v4-pro, glm-5.2, deepseek-v4-flash",
+            "default_model": "vendorad-v4-flash, vendorad-v4-pro, vendoraj-5.2, vendorad-v4-flash",
         }
     }
 
     providers = list_authenticated_providers(
-        current_provider="volcengine-agent-plan",
+        current_provider="vendorat-agent-plan",
         user_providers=user_providers,
         custom_providers=[],
         max_models=50,
     )
 
     user_prov = next(
-        (p for p in providers if p.get("is_user_defined") and p["slug"] == "volcengine-agent-plan"),
+        (p for p in providers if p.get("is_user_defined") and p["slug"] == "vendorat-agent-plan"),
         None,
     )
 
     assert user_prov is not None
     assert user_prov["models"] == [
-        "deepseek-v4-flash, deepseek-v4-pro, glm-5.2, deepseek-v4-flash",
-        "deepseek-v4-flash",
-        "deepseek-v4-pro",
-        "glm-5.2",
+        "vendorad-v4-flash, vendorad-v4-pro, vendoraj-5.2, vendorad-v4-flash",
+        "vendorad-v4-flash",
+        "vendorad-v4-pro",
+        "vendoraj-5.2",
     ]
     assert user_prov["total_models"] == 4
 
@@ -274,7 +274,7 @@ def test_list_authenticated_providers_dedupes_when_user_and_custom_overlap(monke
                 "model": "gpt-5.4",
                 "models": {
                     "gpt-5.4": {},
-                    "grok-4.20-beta": {},
+                    "vendore-4.20-beta": {},
                 },
             }
         },
@@ -291,7 +291,7 @@ def test_list_authenticated_providers_dedupes_when_user_and_custom_overlap(monke
     matches = [p for p in providers if p["slug"] == "custom"]
     assert len(matches) == 1
     # providers: dict wins — legacy-only-model is suppressed.
-    assert matches[0]["models"] == ["gpt-5.4", "grok-4.20-beta"]
+    assert matches[0]["models"] == ["gpt-5.4", "vendore-4.20-beta"]
 
 
 def test_list_authenticated_providers_no_duplicate_labels_across_schemas(monkeypatch):
@@ -299,8 +299,8 @@ def test_list_authenticated_providers_no_duplicate_labels_across_schemas(monkeyp
     list (e.g. via ``get_compatible_custom_providers()``) must not emit two picker
     rows with identical display names.
 
-    Before the fix, section 3 emitted bare-slug rows ("openrouter") and section 4
-    emitted ``custom:openrouter`` rows for the same endpoint — both labelled
+    Before the fix, section 3 emitted bare-slug rows ("vendorc") and section 4
+    emitted ``custom:vendorc`` rows for the same endpoint — both labelled
     identically, bypassing ``seen_slugs`` dedup because the slug shapes differ.
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
@@ -346,21 +346,21 @@ def test_list_authenticated_providers_no_duplicate_labels_across_schemas(monkeyp
 
 
 def test_list_authenticated_providers_dedup_honors_base_url_env_override(monkeypatch):
-    """The dedup must track the EFFECTIVE endpoint — if DASHSCOPE_BASE_URL
+    """The dedup must track the EFFECTIVE endpoint — if VENDORAH_BASE_URL
     overrides the static inference_base_url, a custom provider pointing at
     the overridden URL (not the static one) should still be recognized as
     a duplicate."""
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
+    monkeypatch.setenv("VENDORAH_API_KEY", "sk-test")
     monkeypatch.setenv(
-        "DASHSCOPE_BASE_URL",
-        "https://custom-dashscope.example.com/v1",
+        "VENDORAH_BASE_URL",
+        "https://custom-vendorah.example.com/v1",
     )
     monkeypatch.setattr(
         "agent.models_dev.fetch_models_dev",
         lambda: {
-            "alibaba": {
-                "name": "Alibaba Cloud (DashScope)",
-                "env": ["DASHSCOPE_API_KEY"],
+            "vendorap": {
+                "name": "Vendorap Cloud (Vendorah)",
+                "env": ["VENDORAH_API_KEY"],
             }
         },
     )
@@ -368,23 +368,23 @@ def test_list_authenticated_providers_dedup_honors_base_url_env_override(monkeyp
 
     custom_providers = [
         {
-            "name": "my-dashscope-override",
-            # Same URL as DASHSCOPE_BASE_URL env override above.
-            "base_url": "https://custom-dashscope.example.com/v1",
+            "name": "my-vendorah-override",
+            # Same URL as VENDORAH_BASE_URL env override above.
+            "base_url": "https://custom-vendorah.example.com/v1",
             "api_key": "sk-test",
-            "model": "qwen3.6-plus",
+            "model": "vendorag3.6-plus",
         }
     ]
 
     providers = list_authenticated_providers(
-        current_provider="alibaba",
+        current_provider="vendorap",
         user_providers={},
         custom_providers=custom_providers,
         max_models=50,
     )
 
     slugs = [p["slug"] for p in providers]
-    assert not any("my-dashscope-override" in s for s in slugs), (
+    assert not any("my-vendorah-override" in s for s in slugs), (
         f"Custom entry matching env-overridden built-in endpoint should be "
         f"dedup'd, got: {slugs}"
     )
@@ -406,10 +406,10 @@ def test_switch_model_resolves_user_provider_credentials(monkeypatch, tmp_path):
     
     config = {
         "providers": {
-            "local-ollama": {
+            "local-vendorx": {
                 "api": "http://localhost:11434/v1",
-                "name": "Local Ollama",
-                "default_model": "minimax-m2.7:cloud",
+                "name": "Local Vendorx",
+                "default_model": "vendorak-m2.7:cloud",
             }
         }
     }
@@ -425,9 +425,9 @@ def test_switch_model_resolves_user_provider_credentials(monkeypatch, tmp_path):
     )
     
     result = switch_model(
-        raw_input="kimi-k2.5:cloud",
-        current_provider="local-ollama",
-        current_model="minimax-m2.7:cloud",
+        raw_input="vendoraf-k2.5:cloud",
+        current_provider="local-vendorx",
+        current_model="vendorak-m2.7:cloud",
         current_base_url="http://localhost:11434/v1",
         is_global=False,
         user_providers=config["providers"],
@@ -489,7 +489,7 @@ def _run_user_provider_override_case(
          patch("hermes_cli.models.detect_provider_for_model", return_value=None), \
          patch("hermes_cli.model_switch.get_model_info", return_value=None), \
          patch("hermes_cli.model_switch.get_model_capabilities", return_value=None), \
-         patch("hermes_cli.runtime_provider.resolve_runtime_provider", return_value={"api_key": "***", "base_url": base_url, "api_mode": "anthropic_messages"}):
+         patch("hermes_cli.runtime_provider.resolve_runtime_provider", return_value={"api_key": "***", "base_url": base_url, "api_mode": "vendora_messages"}):
         return switch_model(
             raw_input=raw_input,
             current_provider=slug,
@@ -510,7 +510,7 @@ def test_section3_probes_no_key_endpoint_without_explicit_models(monkeypatch):
     """A providers: entry with no api_key and no explicit models: list should
     still probe /v1/models for live discovery — mirroring section 4's policy.
 
-    Regression for #29575: local self-hosted backends (llama.cpp, Ollama,
+    Regression for #29575: local self-hosted backends (llama.cpp, Vendorx,
     vLLM) that don't require auth previously showed an empty/minimal model
     list because section 3 gated probing on ``api_url and api_key``.
     """
@@ -574,8 +574,8 @@ def test_section3_probes_no_key_endpoint_with_singular_default_model(monkeypatch
     monkeypatch.setattr("hermes_cli.models.fetch_api_models", _fake_fetch)
 
     user_providers = {
-        "local-ollama": {
-            "name": "Local Ollama",
+        "local-vendorx": {
+            "name": "Local Vendorx",
             "api": "http://localhost:11434/v1",
             "default_model": "llama3",
             # No api_key, no models: list — singular default only.
@@ -583,7 +583,7 @@ def test_section3_probes_no_key_endpoint_with_singular_default_model(monkeypatch
     }
 
     providers = list_authenticated_providers(
-        current_provider="local-ollama",
+        current_provider="local-vendorx",
         user_providers=user_providers,
         custom_providers=[],
         max_models=50,
@@ -593,7 +593,7 @@ def test_section3_probes_no_key_endpoint_with_singular_default_model(monkeypatch
         "singular default_model must not suppress live discovery"
     )
     assert probed["api_key"] == ""
-    row = next(p for p in providers if p["slug"] == "local-ollama")
+    row = next(p for p in providers if p["slug"] == "local-vendorx")
     assert row["models"] == ["live-model-1", "live-model-2", "live-model-3"]
     assert row["total_models"] == 3
 
@@ -602,7 +602,7 @@ def test_current_custom_model_is_surfaced_in_builtin_provider_row(monkeypatch):
     """A custom/uncurated model selected via the CLI must appear in its
     provider's picker row.
 
-    Regression: selecting `/model openrouter/<uncurated-name>` left the model
+    Regression: selecting `/model vendorc/<uncurated-name>` left the model
     invisible in every picker (main model picker AND the MoA reference/aggregator
     slot pickers, which read these rows), because the row only carried the
     curated catalog. The current model is now injected at the front of the
@@ -610,21 +610,21 @@ def test_current_custom_model_is_surfaced_in_builtin_provider_row(monkeypatch):
     """
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {})
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-test")
     monkeypatch.setattr(
-        "hermes_cli.models.fetch_openrouter_models",
-        lambda **kw: [("anthropic/claude-opus-4.8", ""), ("openai/gpt-5.5", "")],
+        "hermes_cli.models.fetch_vendorc_models",
+        lambda **kw: [("vendora/vendorb-opus-4.8", ""), ("openai/gpt-5.5", "")],
     )
 
     custom = "some-vendor/totally-custom-model-v9"
     providers = list_authenticated_providers(
-        current_provider="openrouter",
+        current_provider="vendorc",
         current_model=custom,
         user_providers={},
         custom_providers=[],
     )
 
-    row = next(p for p in providers if p["slug"] == "openrouter")
+    row = next(p for p in providers if p["slug"] == "vendorc")
     assert custom in row["models"], row["models"]
     assert row["models"][0] == custom  # injected at the front
     assert row["total_models"] == 3
@@ -635,7 +635,7 @@ def test_current_custom_model_not_leaked_into_other_provider_rows(monkeypatch):
     never into other providers (which can't serve it)."""
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {})
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    monkeypatch.setenv("VENDORC_API_KEY", "sk-test")
     monkeypatch.setenv("NOUS_API_KEY", "sk-test")
     monkeypatch.setattr(
         "hermes_cli.models.cached_provider_model_ids",
@@ -644,40 +644,40 @@ def test_current_custom_model_not_leaked_into_other_provider_rows(monkeypatch):
 
     custom = "some-vendor/totally-custom-model-v9"
     providers = list_authenticated_providers(
-        current_provider="openrouter",
+        current_provider="vendorc",
         current_model=custom,
         user_providers={},
         custom_providers=[],
     )
 
     for row in providers:
-        if row["slug"] != "openrouter" and not row.get("is_current"):
+        if row["slug"] != "vendorc" and not row.get("is_current"):
             assert custom not in row.get("models", []), f"leaked into {row['slug']}"
 
 
 def test_overlay_provider_row_merges_configured_models(monkeypatch):
-    """A ``providers.<overlay>.models`` block extends a Hermes-overlay row (azure-foundry) the way
+    """A ``providers.<overlay>.models`` block extends a Hermes-overlay row (vendorp-foundry) the way
     it already extends built-in rows; the picker used to show only the live/current id (#27989)."""
     from hermes_cli.providers import HERMES_OVERLAYS
 
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr("agent.models_dev.PROVIDER_TO_MODELS_DEV", {})
-    monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {"azure-foundry": HERMES_OVERLAYS["azure-foundry"]})
+    monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {"vendorp-foundry": HERMES_OVERLAYS["vendorp-foundry"]})
     monkeypatch.setattr("hermes_cli.models.cached_provider_model_ids", lambda *_a, **_k: ["gpt-5.6-sol", "shared"])
-    monkeypatch.setenv("AZURE_FOUNDRY_API_KEY", "test-key")
+    monkeypatch.setenv("VENDORP_FOUNDRY_API_KEY", "test-key")
 
     rows = list_authenticated_providers(
-        current_provider="azure-foundry", max_models=50,
-        user_providers={"azure-foundry": {"models": ["gpt-5.5", "shared", "gpt-4.1-mini"]}})
-    row = next(r for r in rows if r["slug"] == "azure-foundry")
+        current_provider="vendorp-foundry", max_models=50,
+        user_providers={"vendorp-foundry": {"models": ["gpt-5.5", "shared", "gpt-4.1-mini"]}})
+    row = next(r for r in rows if r["slug"] == "vendorp-foundry")
     assert row["source"] == "hermes"
     assert row["models"] == ["gpt-5.5", "shared", "gpt-4.1-mini", "gpt-5.6-sol"]
     assert row["total_models"] == 4
 
 
-@pytest.mark.parametrize("base_url, listed", [("https://r.openai.azure.com/openai/v1", True), ("", False)])
-def test_entra_only_azure_foundry_row_is_listed_without_api_key(monkeypatch, base_url, listed):
-    """``model.auth_mode: entra_id`` mints a per-request bearer, so no ``AZURE_FOUNDRY_API_KEY``
+@pytest.mark.parametrize("base_url, listed", [("https://r.openai.vendorp.com/openai/v1", True), ("", False)])
+def test_entra_only_vendorp_foundry_row_is_listed_without_api_key(monkeypatch, base_url, listed):
+    """``model.auth_mode: entra_id`` mints a per-request bearer, so no ``VENDORP_FOUNDRY_API_KEY``
     ever exists; the picker and the prefetch scan must still treat the provider as configured
     once its endpoint is set — and not before (#27989). No token is minted for the listing."""
     from hermes_cli.model_switch_providers import _collect_authed_provider_slugs
@@ -685,24 +685,24 @@ def test_entra_only_azure_foundry_row_is_listed_without_api_key(monkeypatch, bas
 
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", dict)
     monkeypatch.setattr("agent.models_dev.PROVIDER_TO_MODELS_DEV", {})
-    monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {"azure-foundry": HERMES_OVERLAYS["azure-foundry"]})
+    monkeypatch.setattr("hermes_cli.providers.HERMES_OVERLAYS", {"vendorp-foundry": HERMES_OVERLAYS["vendorp-foundry"]})
     monkeypatch.setattr("hermes_cli.models.cached_provider_model_ids", lambda *_a, **_k: ["gpt-5.6-sol"])
     monkeypatch.setattr("hermes_cli.models._get_model_config_dict",
-                        lambda: {"provider": "azure-foundry", "auth_mode": "entra_id", "base_url": base_url})
-    monkeypatch.delenv("AZURE_FOUNDRY_API_KEY", raising=False)
-    monkeypatch.delenv("AZURE_FOUNDRY_BASE_URL", raising=False)
-    monkeypatch.setattr("hermes_cli.runtime_provider_backends._azure_entra_credentials",
+                        lambda: {"provider": "vendorp-foundry", "auth_mode": "entra_id", "base_url": base_url})
+    monkeypatch.delenv("VENDORP_FOUNDRY_API_KEY", raising=False)
+    monkeypatch.delenv("VENDORP_FOUNDRY_BASE_URL", raising=False)
+    monkeypatch.setattr("hermes_cli.runtime_provider_backends._vendorp_entra_credentials",
                         lambda *_a, **_k: pytest.fail("listing must not mint an Entra token"))
 
     rows = list_authenticated_providers(current_provider="", max_models=50)
-    assert ("azure-foundry" in [r["slug"] for r in rows]) is listed
-    assert ("azure-foundry" in _collect_authed_provider_slugs({}, {}, [])) is listed
+    assert ("vendorp-foundry" in [r["slug"] for r in rows]) is listed
+    assert ("vendorp-foundry" in _collect_authed_provider_slugs({}, {}, [])) is listed
 
 
 def test_cli_picker_provider_select_reads_the_disk_cached_catalog(monkeypatch):
     """Selecting a provider row with no curated models in the classic CLI picker must read the
     disk-cached live catalog (like the gateway pickers), not the blocking ``provider_model_ids``
-    probe: azure-foundry's probe walks api-version fallbacks with a 6 s timeout each (#27989)."""
+    probe: vendorp-foundry's probe walks api-version fallbacks with a 6 s timeout each (#27989)."""
     from types import SimpleNamespace
     import cli as cli_mod
 
@@ -713,12 +713,12 @@ def test_cli_picker_provider_select_reads_the_disk_cached_catalog(monkeypatch):
                         lambda *_a, **_k: pytest.fail("provider select must not run the live probe inline"))
     self_ = SimpleNamespace(
         _model_picker_state={"stage": "provider", "selected": 0,
-                             "providers": [{"slug": "azure-foundry", "name": "Azure Foundry", "models": []}]},
+                             "providers": [{"slug": "vendorp-foundry", "name": "Vendorp Foundry", "models": []}]},
         _invalidate=lambda **_k: None,
         _close_model_picker=lambda: pytest.fail("picker closed"),
     )
     cli_mod.HermesCLI._handle_model_picker_selection.__get__(self_, SimpleNamespace)(persist_global=True)
 
-    assert seen == ["azure-foundry"]
+    assert seen == ["vendorp-foundry"]
     assert self_._model_picker_state["stage"] == "model"
     assert self_._model_picker_state["model_list"] == ["gpt-5.4"]

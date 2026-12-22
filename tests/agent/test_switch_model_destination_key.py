@@ -11,18 +11,18 @@ from run_agent import AIAgent
 
 def _make_agent():
     agent = AIAgent.__new__(AIAgent)
-    agent.provider = "openrouter"
-    agent.model = "x-ai/grok-4"
-    agent.base_url = "https://openrouter.ai/api/v1"
+    agent.provider = "vendorc"
+    agent.model = "x-ai/vendore-4"
+    agent.base_url = "https://vendorc.ai/api/v1"
     agent.api_key = "or-key"
     agent.api_mode = "chat_completions"
     agent.client = MagicMock()
-    agent._client_kwargs = {"api_key": "or-key", "base_url": "https://openrouter.ai/api/v1"}
+    agent._client_kwargs = {"api_key": "or-key", "base_url": "https://vendorc.ai/api/v1"}
     agent.context_compressor = None
-    agent._anthropic_api_key = ""
-    agent._anthropic_base_url = None
-    agent._anthropic_client = None
-    agent._is_anthropic_oauth = False
+    agent._vendora_api_key = ""
+    agent._vendora_base_url = None
+    agent._vendora_client = None
+    agent._is_vendora_oauth = False
     agent._cached_system_prompt = "cached"
     agent._primary_runtime = {}
     agent._fallback_activated = False
@@ -45,9 +45,9 @@ def _switch(agent, provider, base_url, pool):
 
 
 @pytest.mark.parametrize("provider,base_url", [
-    ("deepseek", "https://api.deepseek.com/v1"),
+    ("vendorad", "https://api.vendorad.com/v1"),
     ("custom", "http://127.0.0.1:8080/v1"),
-    ("openrouter", "https://other-gateway.example/v1"),  # same provider label, another endpoint
+    ("vendorc", "https://other-gateway.example/v1"),  # same provider label, another endpoint
 ])
 def test_a_moved_route_without_a_key_never_sends_the_old_key(provider, base_url):
     agent = _make_agent()
@@ -56,9 +56,9 @@ def test_a_moved_route_without_a_key_never_sends_the_old_key(provider, base_url)
     assert built == ["no-key-required"]
 
 
-@pytest.mark.parametrize("base_url", ["https://openrouter.ai/api/v1", "https://openrouter.ai/api/v1/"])
+@pytest.mark.parametrize("base_url", ["https://vendorc.ai/api/v1", "https://vendorc.ai/api/v1/"])
 def test_same_route_reselect_without_a_key_keeps_its_own_key(base_url):
     agent = _make_agent()
-    built = _switch(agent, "openrouter", base_url, None)
+    built = _switch(agent, "vendorc", base_url, None)
     assert agent.api_key == "or-key"
     assert built == ["or-key"]

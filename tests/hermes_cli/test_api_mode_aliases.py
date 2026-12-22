@@ -3,7 +3,7 @@
 Regression coverage for the silent api_mode vocabulary break: earlier
 releases accepted ``api_mode: openai`` on custom provider entries. The
 canonical set consumed by ``agent_init`` is now {chat_completions,
-codex_responses, anthropic_messages, bedrock_converse, codex_app_server},
+codex_responses, vendora_messages, vendorn_converse, codex_app_server},
 and an unrecognized value was silently ignored at BOTH consumption sites:
 
 * ``hermes_cli.config._normalize_custom_provider_entry`` passed the raw
@@ -45,9 +45,9 @@ class TestCanonicalApiMode:
             ("chat-completions", "chat_completions"),
             ("responses", "codex_responses"),
             ("openai_responses", "codex_responses"),
-            ("anthropic", "anthropic_messages"),
-            ("messages", "anthropic_messages"),
-            ("bedrock", "bedrock_converse"),
+            ("vendora", "vendora_messages"),
+            ("messages", "vendora_messages"),
+            ("vendorn", "vendorn_converse"),
         ],
     )
     def test_alias_maps_to_canonical(self, alias, canonical):
@@ -110,7 +110,7 @@ class TestRuntimeParseApiMode:
         assert _parse_api_mode("openai") == "chat_completions"
 
     def test_canonical_value_still_valid(self):
-        assert _parse_api_mode("anthropic_messages") == "anthropic_messages"
+        assert _parse_api_mode("vendora_messages") == "vendora_messages"
 
     def test_unknown_value_still_rejected(self):
         assert _parse_api_mode("bogus") is None

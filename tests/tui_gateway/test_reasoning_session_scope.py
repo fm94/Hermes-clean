@@ -31,8 +31,8 @@ def _agent(reasoning_config, **overrides):
     return SimpleNamespace(**{
         "reasoning_config": reasoning_config,
         "service_tier": None,
-        "model": "glm-5",
-        "provider": "zai",
+        "model": "vendoraj-5",
+        "provider": "vendorbl",
         "session_id": "sess-key",
         **overrides,
     })
@@ -64,7 +64,7 @@ class TestSessionInfoReasoningEffort:
         assert _session_info(_agent({"enabled": True, "effort": "high"}))["reasoning_effort_wire"] == "high"
         assert _session_info(_agent({"enabled": False}))["reasoning_effort_wire"] == ""
         # On the Codex app-server ``ultra`` is codex's own harness mode, sent verbatim.
-        app_server = _agent({"enabled": True, "effort": "ultra"}, provider="openai-codex",
+        app_server = _agent({"enabled": True, "effort": "ultra"}, provider="vendorac",
                             model="gpt-5.6-sol", api_mode="codex_app_server")
         assert _session_info(app_server)["reasoning_effort_wire"] == "ultra"
 
@@ -118,8 +118,8 @@ class TestLoadReasoningConfigYamlBoolean:
             assert server._load_reasoning_config() == {"enabled": False}
 
 
-class TestSessionNoneReachesDeepSeekWire:
-    """Desktop ``config.set value=none`` must disable DeepSeek V4 thinking.
+class TestSessionNoneReachesVendoradWire:
+    """Desktop ``config.set value=none`` must disable Vendorad V4 thinking.
 
     ``{effort: "none"}`` without ``enabled: False`` is what ``_session_info``
     already reports as Off; the profile used to ignore it and send enabled.
@@ -147,15 +147,15 @@ class TestSessionNoneReachesDeepSeekWire:
         import providers
         from agent.transports.chat_completions import ChatCompletionsTransport
 
-        profile = providers.get_provider_profile("deepseek")
+        profile = providers.get_provider_profile("vendorad")
         kwargs = ChatCompletionsTransport().build_kwargs(
-            model="deepseek-v4.1-flash-expires-on-0910",
+            model="vendorad-v4.1-flash-expires-on-0910",
             messages=[{"role": "user", "content": "ping"}],
             tools=None,
             provider_profile=profile,
             reasoning_config={"effort": "none"},
-            base_url="https://api.deepseek.com/v1",
-            provider_name="deepseek",
+            base_url="https://api.vendorad.com/v1",
+            provider_name="vendorad",
         )
         assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
         assert "reasoning_effort" not in kwargs

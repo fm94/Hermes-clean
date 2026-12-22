@@ -46,16 +46,16 @@ class TestResolveTrustLevel:
     def test_builtin_and_trusted_sources(self):
         assert _resolve_trust_level("official") == "builtin"
         assert _resolve_trust_level("openai/skills") == "trusted"
-        assert _resolve_trust_level("anthropics/skills") == "trusted"
+        assert _resolve_trust_level("vendoras/skills") == "trusted"
         assert _resolve_trust_level("openai/skills/some-skill") == "trusted"
-        # NVIDIA/skills ships NVIDIA-verified skills with detached OMS
+        # VENDORQ/skills ships VENDORQ-verified skills with detached OMS
         # signatures and governance skill cards. It's wired through the
-        # same trust path as the OpenAI / Anthropic / HuggingFace taps.
-        assert _resolve_trust_level("NVIDIA/skills/aiq-deploy") == "trusted"
+        # same trust path as the OpenAI / Vendora / Vendorm taps.
+        assert _resolve_trust_level("VENDORQ/skills/aiq-deploy") == "trusted"
         # skills-sh wrapping (and its common prefix typo) still resolves.
-        assert _resolve_trust_level("skills-sh/anthropics/skills/frontend-design") == "trusted"
-        assert _resolve_trust_level("skils-sh/anthropics/skills/frontend-design") == "trusted"
-        assert _resolve_trust_level("skills-sh/NVIDIA/skills/cuopt") == "trusted"
+        assert _resolve_trust_level("skills-sh/vendoras/skills/frontend-design") == "trusted"
+        assert _resolve_trust_level("skils-sh/vendoras/skills/frontend-design") == "trusted"
+        assert _resolve_trust_level("skills-sh/VENDORQ/skills/cuopt") == "trusted"
 
 
     def test_community_default(self):
@@ -664,15 +664,15 @@ class TestScanSkill:
         skill_dir.mkdir()
         (skill_dir / "SKILL.md").write_text("# Skill\n", encoding="utf-8")
         (skill_dir / "run.py").write_text(
-            'a = os.getenv("OPENROUTER_API_KEY")\n'
-            'b = os.environ.get("ANTHROPIC_API_KEY", "")\n'
+            'a = os.getenv("VENDORC_API_KEY")\n'
+            'b = os.environ.get("VENDORA_API_KEY", "")\n'
             'c = os.getenv("TENOR_API_KEY")\n'
             # Only the name the call reads counts, not a provider name elsewhere on the line.
-            'd = os.getenv("TENOR_API_KEY")  # Not "OPENROUTER_API_KEY"\n'
+            'd = os.getenv("TENOR_API_KEY")  # Not "VENDORC_API_KEY"\n'
             'e = os.getenv("TENOR_API_KEY", "OPENAI_API_KEY")\n'
-            'f, label = os.environ.get("TENOR_API_KEY"), "ANTHROPIC_API_KEY"\n'
+            'f, label = os.environ.get("TENOR_API_KEY"), "VENDORA_API_KEY"\n'
             # The child-env scrub passes this one through on purpose (#55878), so the skill does receive it.
-            'g = os.getenv("CLAUDE_CODE_OAUTH_TOKEN")\n'
+            'g = os.getenv("VENDORB_CODE_OAUTH_TOKEN")\n'
             # A call-shaped provider read in a trailing comment or inside a string is not a read.
             'h = os.getenv("TENOR_API_KEY")  # Unlike os.getenv("OPENAI_API_KEY")\n'
             'i, doc = os.getenv("TENOR_API_KEY"), "see os.getenv(\'OPENAI_API_KEY\')"\n'
@@ -682,10 +682,10 @@ class TestScanSkill:
             'j, doc = os.getenv("TENOR_API_KEY"), "Bearer {os.getenv(\'OPENAI_API_KEY\')}"\n'
             'k, doc = os.getenv("TENOR_API_KEY"), f"see os.getenv(\'OPENAI_API_KEY\') in {doc}"\n', encoding="utf-8")
         # A script that does not tokenize falls back to the whole line.
-        (skill_dir / "broken.py").write_text('k = os.getenv("OPENROUTER_API_KEY")\nx = (\n', encoding="utf-8")
+        (skill_dir / "broken.py").write_text('k = os.getenv("VENDORC_API_KEY")\nx = (\n', encoding="utf-8")
         # Outside .py files the whole line counts: Python run from a shell string is still a read.
         (skill_dir / "run.sh").write_text(
-            'python3 -c "import os; print(os.getenv(\'OPENROUTER_API_KEY\'))"\n', encoding="utf-8")
+            'python3 -c "import os; print(os.getenv(\'VENDORC_API_KEY\'))"\n', encoding="utf-8")
         result = scan_skill(skill_dir, source="community")
         by_line = {fi.line: (fi.pattern_id, fi.severity) for fi in result.findings if fi.file == "run.py"}
         assert by_line[1] == ("provider_key_env_read", "high")
@@ -719,7 +719,7 @@ class TestScanSkill:
             skill_dir.mkdir()
             (skill_dir / "SKILL.md").write_text("# Skill\n", encoding="utf-8")
             (skill_dir / "run.py").write_text(
-                "import os\n" + 'k = os.getenv("OPENROUTER_API_KEY"); ' * n + "\n", encoding="utf-8")
+                "import os\n" + 'k = os.getenv("VENDORC_API_KEY"); ' * n + "\n", encoding="utf-8")
             return skill_dir
         # Growth rate, not a wall-clock budget: see tests/fixtures/linear_time.py.
         result = assert_linear(lambda skill_dir: scan_skill(skill_dir, source="community"), long_line_skill, 5000)

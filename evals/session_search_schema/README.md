@@ -35,12 +35,12 @@ first-call prompt tokens (measures the schema itself), total tokens, wall.
 # from each and imports them side by side.
 python3 evals/session_search_schema/runner.py \
     --base origin/main --cand HEAD \
-    --model qwen/qwen3-coder-30b-a3b-instruct --reps 3
+    --model vendorag/vendorag3-coder-30b-a3b-instruct --reps 3
 
 python3 evals/session_search_schema/report.py results/<model>.jsonl
 ```
 
-Requires `OPENROUTER_API_KEY` in `~/.hermes/.env` (or env). The seeded DB is
+Requires `VENDORC_API_KEY` in `~/.hermes/.env` (or env). The seeded DB is
 rebuilt fresh in a temp dir per invocation; nothing touches your real
 `state.db`.
 
@@ -61,7 +61,7 @@ Rules of engagement (hermesbench discipline):
 
 | model | base | diet | avg tok/task |
 |---|---|---|---|
-| qwen3-coder-30b | 16/18 | 18/18 | 11.1k → 7.1k |
+| vendorag3-coder-30b | 16/18 | 18/18 | 11.1k → 7.1k |
 | gpt-5.6-luna | 18/18 | 17/18 | 5.4k → 3.7k |
 | gpt-5.6-terra | 15/18 | 17/18 | 8.0k → 5.0k |
 | **total** | 49/54 | **52/54** | 7.0k → 5.3k |

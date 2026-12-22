@@ -33,7 +33,7 @@ async def test_launch_env_rides_session_create(monkeypatch, tmp_path):
     for name in _ENV[:5]:
         monkeypatch.setenv(name, '1')
     monkeypatch.setenv('HERMES_MODEL', 'explicit-model')  # a bypass session needs a route (below)
-    monkeypatch.setenv('HERMES_INFERENCE_PROVIDER', 'openrouter')
+    monkeypatch.setenv('HERMES_INFERENCE_PROVIDER', 'vendorc')
     created = []
     await _agent(created).new_session(cwd=str(tmp_path))
     assert {k: created[0].get(k) for k in _FLAGS} == dict.fromkeys(_FLAGS, True)
@@ -51,13 +51,13 @@ async def test_safe_mode_acp_session_freezes_the_launch_model(monkeypatch, tmp_p
     from gateway.session_local import _bypass_policy
     from hermes_cli.main_agent_cmds import cmd_acp
     monkeypatch.setattr(acp_adapter.entry, 'main', lambda argv: None)
-    cmd_acp(SimpleNamespace(model='anthropic/claude-sonnet-4', provider='openrouter'))
+    cmd_acp(SimpleNamespace(model='vendora/vendorb-sonnet-4', provider='vendorc'))
     created = []
     await _agent(created).new_session(cwd=str(tmp_path))
     params = created[0]
-    assert (params['model'], params['provider'], params['safe_mode']) == ('anthropic/claude-sonnet-4', 'openrouter', True)
+    assert (params['model'], params['provider'], params['safe_mode']) == ('vendora/vendorb-sonnet-4', 'vendorc', True)
     frozen = _bypass_policy({k: v for k, v in params.items() if k != 'request_id'}, private_secrets={})
-    assert frozen.model == 'anthropic/claude-sonnet-4' and frozen.safe_mode
+    assert frozen.model == 'vendora/vendorb-sonnet-4' and frozen.safe_mode
 
 
 @pytest.mark.asyncio

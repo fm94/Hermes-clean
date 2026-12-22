@@ -158,7 +158,7 @@ detached (`_spawn_hermes_action`: `start_new_session` / `DETACHED_PROCESS`) so b
   the DEFAULT profile's values; a secondary profile's `.env` exists only in its secret scope,
   bound per profile *activity* by `_profile_runtime_scope` (turn, callback, eviction, tick — never
   only "per turn"). All profile-level env config — credentials
-  (`app_secret`, tokens) AND authorization (`FEISHU_ALLOWED_USERS`, `{PLATFORM}_ALLOW_ALL_USERS`,
+  (`app_secret`, tokens) AND authorization (`VENDORBD_ALLOWED_USERS`, `{PLATFORM}_ALLOW_ALL_USERS`,
   `GATEWAY_ALLOW_ALL_USERS`, `group_policy`, `allow_bots`) — is read scope-aware: adapters via
   `gateway.platforms._shared.get_scoped_secret` (the ONE implementation; adapters import it as
   `_get_scoped_secret`; `extra_or_secret` / `seed_extra_from_env` / `env_is_connected` build on it),

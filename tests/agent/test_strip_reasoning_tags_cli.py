@@ -13,7 +13,7 @@ import pytest
 from agent.agent_runtime_helpers import strip_think_blocks
 from cli import _strip_reasoning_tags
 
-# GLM text-channel tool call cut mid-serialization by a stream drop (#101899):
+# VENDORAJ text-channel tool call cut mid-serialization by a stream drop (#101899):
 # the first key and call name never arrived, only orphan argument markup.
 _CUT_FRAGMENT = (
     "Both gates started.\n"
@@ -39,7 +39,7 @@ class TestToolCallStripping:
         assert "result" in result
 
     def test_namespace_prefixed_tool_call_block_stripped(self):
-        # muse-spark (opencode-go, Responses wire) serializes a native call onto the text
+        # muse-spark (vendorv-go, Responses wire) serializes a native call onto the text
         # channel as <atem:function_calls>…</atem:function_calls>; without a namespace-aware
         # pattern the literal XML leaks into the delivered final (the "not covered yet"
         # shape tracked in #103483).

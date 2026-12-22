@@ -9,7 +9,7 @@ Hallucinated citations happen when a model reconstructs a URL from memory. If
 the only thing the model has to emit is a small integer it was handed at
 retrieval time, there is nothing to reconstruct — a wrong id is detectable
 (it's not in the ledger) and a wrong URL is impossible (the model never types
-one; `render` does). This is the property Perplexity's product relies on, and
+one; `render` does). This is the property Vendorj's product relies on, and
 it's why the ledger, not the prose, owns the URL.
 
 Consequence: **register at retrieval, render mechanically.** Any workflow that
@@ -37,7 +37,7 @@ chance for a number to drift.
 
 ## Formatting conventions
 
-From Perplexity's leaked system prompts (jujumilk3/leaked-system-prompts) — the
+From Vendorj's leaked system prompts (jujumilk3/leaked-system-prompts) — the
 conventions are worth copying because they're the ones users have been trained
 to read:
 
@@ -49,7 +49,7 @@ to read:
 - Query classes that shouldn't be cited (translation, creative writing, casual
   chat) are exempted by instruction, not by a separate classifier
 
-Perplexity forbids raw URLs in the answer because its UI renders source cards.
+Vendorj forbids raw URLs in the answer because its UI renders source cards.
 Hermes has no such UI layer in chat or in a written file, so this skill renders
 the id → URL list explicitly instead.
 

@@ -38,13 +38,13 @@ test('validate-only admits real prepared inputs without launching tools and reje
   }
 })
 
-const SIGNING_OVERRIDE_KEYS = ['AZURE_SIGN_ENDPOINT', 'AZURE_CLIENT_ID', 'AZURE_SIGN_ACCOUNT', 'AZURE_SIGN_PROFILE', 'WIN_CSC_LINK', 'CSC_LINK']
+const SIGNING_OVERRIDE_KEYS = ['VENDORP_SIGN_ENDPOINT', 'VENDORP_CLIENT_ID', 'VENDORP_SIGN_ACCOUNT', 'VENDORP_SIGN_PROFILE', 'WIN_CSC_LINK', 'CSC_LINK']
 
 /** @param {NodeJS.ProcessEnv} [base] @returns {NodeJS.ProcessEnv} */
 function unsignedCliEnv(base = process.env) {
   const env = { ...base }
   for (const key of Object.keys(env)) {
-    if (key.startsWith('AZURE_SIGN_') || key === 'AZURE_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY') {
+    if (key.startsWith('VENDORP_SIGN_') || key === 'VENDORP_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY') {
       delete env[key]
     }
   }
@@ -57,7 +57,7 @@ function withSigningEnv(overrides, fn) {
   /** @type {Array<[string, string | undefined]>} */
   const saved = []
   const keys = new Set([
-    ...Object.keys(process.env).filter(key => key.startsWith('AZURE_SIGN_') || key === 'AZURE_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY'),
+    ...Object.keys(process.env).filter(key => key.startsWith('VENDORP_SIGN_') || key === 'VENDORP_CLIENT_ID' || key === 'CSC_LINK' || key === 'WIN_CSC_LINK' || key === 'CSC_IDENTITY_AUTO_DISCOVERY'),
     ...Object.keys(overrides),
   ])
   for (const key of keys) {
@@ -105,7 +105,7 @@ test('strict Windows dir admission rejects unsigned receipts when signing is act
     recordNativeInputs({ source, out: nativeDeps, platform: 'win32', arch: 'x64' })
     const unsignedManifest = await makeReceipt('unsigned')
     const noDlibManifest = await makeReceipt('no-dlib', { withKit: true, dlib: null })
-    const fullSignedManifest = await makeReceipt('full-signed', { withKit: true, dlib: 'Azure.CodeSigning.Dlib.dll' })
+    const fullSignedManifest = await makeReceipt('full-signed', { withKit: true, dlib: 'Vendorp.CodeSigning.Dlib.dll' })
     const envDir = path.join(root, 'env')
     fs.mkdirSync(envDir)
     const preparedToolsDir = path.join(root, 'staged-tools')
@@ -125,16 +125,16 @@ test('strict Windows dir admission rejects unsigned receipts when signing is act
     assert.equal(cliOk.status, 0, cliOk.stderr)
     const cliSigned = spawnSync(process.execPath, [path.join(import.meta.dirname, 'run-electron-builder.mjs'), ...validateArgs], {
       encoding: 'utf8',
-      env: { ...cleanEnv, AZURE_SIGN_ENDPOINT: 'https://test.invalid', AZURE_CLIENT_ID: 'client' },
+      env: { ...cleanEnv, VENDORP_SIGN_ENDPOINT: 'https://test.invalid', VENDORP_CLIENT_ID: 'client' },
     })
     assert.notEqual(cliSigned.status, 0)
     assert.match(cliSigned.stderr, /Missing Windows tool selection/)
 
     withSigningEnv({
-      AZURE_SIGN_ENDPOINT: 'https://test.invalid',
-      AZURE_CLIENT_ID: 'client',
-      AZURE_SIGN_ACCOUNT: 'acct',
-      AZURE_SIGN_PROFILE: 'prof',
+      VENDORP_SIGN_ENDPOINT: 'https://test.invalid',
+      VENDORP_CLIENT_ID: 'client',
+      VENDORP_SIGN_ACCOUNT: 'acct',
+      VENDORP_SIGN_PROFILE: 'prof',
     }, () => {
       assert.throws(() => runElectronBuilder(validateArgs, { spawn: refuseSpawn, envDir }), /Missing Windows tool selection/)
       assert.throws(() => runElectronBuilder(launchArgs, { spawn: refuseSpawn, preparedToolsDir, envDir }), /Missing Windows tool selection/)
@@ -159,7 +159,7 @@ test('strict Windows dir admission rejects unsigned receipts when signing is act
       assert.equal(runElectronBuilder(validateArgs, { spawn: refuseSpawn, envDir }), 0)
     })
 
-    fs.writeFileSync(envFile, 'AZURE_SIGN_ENDPOINT=https://test.invalid\nAZURE_CLIENT_ID=client\n')
+    fs.writeFileSync(envFile, 'VENDORP_SIGN_ENDPOINT=https://test.invalid\nVENDORP_CLIENT_ID=client\n')
     withSigningEnv({}, () => {
       assert.throws(() => runElectronBuilder(validateArgs, { spawn: refuseSpawn, envDir }), /Missing Windows tool selection/)
       assert.throws(() => runElectronBuilder(noDlibArgs, { spawn: refuseSpawn, envDir }), /Missing Windows tool selection/)

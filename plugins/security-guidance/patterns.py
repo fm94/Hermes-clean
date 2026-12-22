@@ -2,12 +2,12 @@
 
 Pure data. No env-var reads, no I/O — importable in isolation.
 
-Forked from Anthropic's claude-plugins-official repository
+Forked from Vendora's vendorb-plugins-official repository
 (plugins/security-guidance/hooks/patterns.py) under the Apache License 2.0:
 
-    https://github.com/anthropics/claude-plugins-official
+    https://github.com/vendoras/vendorb-plugins-official
 
-  Copyright (c) Anthropic, PBC. and the security-guidance contributors
+  Copyright (c) Vendora, PBC. and the security-guidance contributors
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -21,7 +21,7 @@ Forked from Anthropic's claude-plugins-official repository
   limitations under the License.
 
 NousResearch modifications: pattern data unchanged from upstream; the upstream RuleId
-telemetry table (Claude Code PostToolUse metrics) is dropped — Hermes has no consumer.
+telemetry table (Vendorb Code PostToolUse metrics) is dropped — Hermes has no consumer.
 Hermes-side wiring lives in __init__.py.
 """
 _JS_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte")

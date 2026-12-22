@@ -492,7 +492,7 @@ function foldModelName(text: string): string {
  * composer's model as renderer state and ship it as the session override on
  * session.create, so a send before the configured model has loaded goes to the
  * app's default provider and the mock never sees the prompt (v2026.7.1 sent to
- * openrouter and got a 401). The name is searched in the page text rather than
+ * vendorc and got a 401). The name is searched in the page text rather than
  * a selector because the chip's markup differs between app versions. An app
  * that never renders the name proceeds after the timeout and the
  * mock-received assertion still decides; the note lands in the renderer log.

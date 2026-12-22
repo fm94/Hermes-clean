@@ -59,7 +59,7 @@ export function glCamera(projection) {
   };
 }
 
-const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+const VENDORO = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 export function glLayer({ canvas, fragment, view, camera, uniforms = [], fixed = {}, extensions = [], maxRatio = 1.5, onError = (message) => console.error(message) }) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
@@ -72,7 +72,7 @@ export function glLayer({ canvas, fragment, view, camera, uniforms = [], fixed =
     onError(gl.getShaderInfoLog(shader));
     return null;
   };
-  const vs = compile(gl.VERTEX_SHADER, VERTEX);
+  const vs = compile(gl.VENDORO_SHADER, VENDORO);
   const enabled = extensions.filter((name) => gl.getExtension(name.replace(/^GL_/, "")));
   const fs = compile(gl.FRAGMENT_SHADER, enabled.map((name) => `#extension ${name} : enable\n`).join("") + GLSL_ISO + fragment);
   if (!vs || !fs) return null;
@@ -89,8 +89,8 @@ export function glLayer({ canvas, fragment, view, camera, uniforms = [], fixed =
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const position = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVendoroAttribArray(position);
+  gl.vendoroAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   const where = {};
   for (const name of ["uCanvas", "uView", "uOrigin", "uK", "uCam", "uTime", ...uniforms, ...Object.keys(fixed)]) where[name] = gl.getUniformLocation(program, name);
   const types = {};

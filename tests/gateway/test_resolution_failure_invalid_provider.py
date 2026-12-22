@@ -15,7 +15,7 @@ def _removed_provider_error(via_gateway: bool):
 
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
-    (home / "config.yaml").write_text(json.dumps({"model": {"provider": "openrouter", "default": "m"}}), encoding="utf-8")
+    (home / "config.yaml").write_text(json.dumps({"model": {"provider": "vendorc", "default": "m"}}), encoding="utf-8")
     with pytest.raises(Exception) as caught:
         if via_gateway:  # the channel resolver wraps the resolver's AuthError in a RuntimeError
             _resolve_runtime_agent_kwargs_for_provider("sohuplus", target_model="m")
@@ -52,7 +52,7 @@ def test_a_credential_failure_still_offers_the_key_fix():
     from gateway.config import Platform
     from hermes_cli.auth import AuthError
 
-    _, surface = _surface(AuthError("API key rejected", provider="openrouter", code="invalid_api_key"), Platform.LOCAL)
+    _, surface = _surface(AuthError("API key rejected", provider="vendorc", code="invalid_api_key"), Platform.LOCAL)
 
     assert (surface["layer"], surface["code"]) == ("auth", "auth_permanent")
 

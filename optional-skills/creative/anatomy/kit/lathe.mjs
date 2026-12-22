@@ -297,7 +297,7 @@ function smoothRows(meridian, F, P, { rows = 6, slope = null, radius = null, ste
     faces.push([ds / length, -dr / length]);
   }
   const splines = slope ? null : curveRuns(meridian);
-  const vertexNormal = (k, own) => {
+  const vendoroNormal = (k, own) => {
     if (k <= 0 || k >= m - 1 || !meridian[k][2]) return own;
     const a = faces[k - 1];
     const b = faces[k];
@@ -316,8 +316,8 @@ function smoothRows(meridian, F, P, { rows = 6, slope = null, radius = null, ste
       const length = Math.hypot(1, g);
       return [sign / length, (-sign * g) / length];
     }
-    const a = vertexNormal(i, faces[i]);
-    const b = vertexNormal(i + 1, faces[i]);
+    const a = vendoroNormal(i, faces[i]);
+    const b = vendoroNormal(i + 1, faces[i]);
     const x = a[0] + (b[0] - a[0]) * u;
     const y = a[1] + (b[1] - a[1]) * u;
     const length = Math.hypot(x, y) || 1;

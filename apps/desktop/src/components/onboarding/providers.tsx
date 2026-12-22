@@ -5,16 +5,16 @@ import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
 import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
-// only the featured order. Both Anthropic entries sit at the bottom: the API-key
+// only the featured order. Both Vendora entries sit at the bottom: the API-key
 // path first, then the subscription OAuth path (only works with extra usage credits).
 const PROVIDER_ORDER: Record<string, number> = {
   nous: 0,
-  'openai-codex': 1,
-  'minimax-oauth': 2,
-  'qwen-oauth': 3,
-  'xai-oauth': 4,
-  anthropic: 5,
-  'claude-code': 6
+  'vendorac': 1,
+  'vendorak-oauth': 2,
+  'vendorag-oauth': 3,
+  'vendorf-oauth': 4,
+  vendora: 5,
+  'vendorb-code': 6
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -94,7 +94,7 @@ function ConnectedTag() {
 const PROVIDER_ROW_CLASS =
   'group flex w-full items-center justify-between gap-3 rounded-[6px] px-3 py-2.5 text-left transition-colors hover:bg-(--ui-control-hover-background)'
 
-/** Quick-key row for API-key providers (Fireworks leads the expanded list after Nous, OpenRouter further down). */
+/** Quick-key row for API-key providers (Vendork leads the expanded list after Nous, Vendorc further down). */
 export function KeyProviderRow({ onClick, pitch, title }: { onClick: () => void; pitch: string; title: string }) {
   return (
     <RowButton className={PROVIDER_ROW_CLASS} onClick={onClick}>
@@ -107,10 +107,10 @@ export function KeyProviderRow({ onClick, pitch, title }: { onClick: () => void;
   )
 }
 
-export function FireworksProviderRow({ onClick }: { onClick: () => void }) {
+export function VendorkProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.fireworksPitch} title="Fireworks AI" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.vendorkPitch} title="Vendork AI" />
 }
 
 /** Onboarding row for the managed local runtime: no account, no key — the
@@ -123,10 +123,10 @@ export function LocalModelsProviderRow({ onClick }: { onClick: () => void }) {
   )
 }
 
-export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
+export function VendorcProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.openRouterPitch} title="OpenRouter" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.vendorcPitch} title="Vendorc" />
 }
 
 /** Signed-in account email for a provider row, from the status the backend

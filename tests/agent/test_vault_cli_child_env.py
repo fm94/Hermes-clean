@@ -11,7 +11,7 @@ from agent.secret_sources import base, bitwarden as bw
 from hermes_cli import onepassword_secrets_cli as op_cli
 from hermes_cli import secrets_cli as bw_cli
 
-PROVIDER_KEYS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GH_TOKEN")
+PROVIDER_KEYS = ("OPENAI_API_KEY", "VENDORA_API_KEY", "GH_TOKEN")
 
 
 def _capture(monkeypatch, module, stdout="[]"):

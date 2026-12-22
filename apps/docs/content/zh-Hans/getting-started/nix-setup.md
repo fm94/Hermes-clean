@@ -36,7 +36,7 @@ uv2nix 环境、覆盖包、插件依赖和开发 shell 使用同一个解释器
 ## 前提条件
 
 - **已启用 flakes 的 Nix** — 推荐使用 [Determinate Nix](https://install.determinate.systems)（默认启用 flakes）
-- **API 密钥**，用于你想使用的服务（至少需要一个 OpenRouter 或 Anthropic 密钥）
+- **API 密钥**，用于你想使用的服务（至少需要一个 Vendorc 或 Vendora 密钥）
 
 ---
 
@@ -108,7 +108,7 @@ nix build
 { config, ... }: {
   services.hermes-agent = {
     enable = true;
-    settings.model.default = "anthropic/claude-sonnet-4";
+    settings.model.default = "vendora/vendorb-sonnet-4";
     environmentFiles = [ config.sops.secrets."hermes-env".path ];
     addToSystemPackages = true;
   };
@@ -118,10 +118,10 @@ nix build
 就这些。`nixos-rebuild switch` 会创建 `hermes` 用户、生成 `config.yaml`、连接密钥并启动 gateway——这是一个长期运行的服务，将 Agent 连接到消息平台（Telegram、Discord 等）并监听传入消息。
 
 :::warning[密钥是必需的]
-上面的 `environmentFiles` 行假设你已配置 [sops-nix](https://github.com/Mic92/sops-nix) 或 [agenix](https://github.com/ryantm/agenix)。该文件至少应包含一个 LLM 提供商密钥（例如 `OPENROUTER_API_KEY=sk-or-...`）。完整设置请参阅[密钥管理](#密钥管理)。如果你还没有密钥管理器，可以先使用普通文件——只需确保它不是全局可读的：
+上面的 `environmentFiles` 行假设你已配置 [sops-nix](https://github.com/Mic92/sops-nix) 或 [agenix](https://github.com/ryantm/agenix)。该文件至少应包含一个 LLM 提供商密钥（例如 `VENDORC_API_KEY=sk-or-...`）。完整设置请参阅[密钥管理](#密钥管理)。如果你还没有密钥管理器，可以先使用普通文件——只需确保它不是全局可读的：
 
 ```bash
-echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o hermes /dev/stdin /var/lib/hermes/env
+echo "VENDORC_API_KEY=sk-or-your-key" | sudo install -m 0600 -o hermes /dev/stdin /var/lib/hermes/env
 ```
 
 ```nix
@@ -225,7 +225,7 @@ hermes config       # 显示生成的配置
 ```nix
 # base.nix
 services.hermes-agent.settings = {
-  model.default = "anthropic/claude-sonnet-4";
+  model.default = "vendora/vendorb-sonnet-4";
   toolsets = [ "all" ];
   terminal = { backend = "local"; timeout = 180; };
 };
@@ -240,7 +240,7 @@ services.hermes-agent.settings = {
 两者在求值时深度合并。Nix 声明的键始终优先于磁盘上现有 `config.yaml` 中的键，但 **Nix 未涉及的用户添加键会被保留**。这意味着如果 Agent 或手动编辑添加了 `skills.disabled` 或 `streaming.enabled` 等键，它们在 `nixos-rebuild switch` 后仍会保留。
 
 :::note[模型命名]
-`settings.model.default` 使用你的提供商所期望的模型标识符。使用 [OpenRouter](https://openrouter.ai)（默认）时，格式如 `"anthropic/claude-sonnet-4"` 或 `"google/gemini-3-flash"`。如果直接使用提供商（Anthropic、OpenAI），请将 `settings.model.base_url` 指向其 API，并使用其原生模型 ID（例如 `"claude-sonnet-4-20250514"`）。未设置 `base_url` 时，Hermes 默认使用 OpenRouter。
+`settings.model.default` 使用你的提供商所期望的模型标识符。使用 [Vendorc](https://vendorc.ai)（默认）时，格式如 `"vendora/vendorb-sonnet-4"` 或 `"google/vendord-3-flash"`。如果直接使用提供商（Vendora、OpenAI），请将 `settings.model.base_url` 指向其 API，并使用其原生模型 ID（例如 `"vendorb-sonnet-4-20250514"`）。未设置 `base_url` 时，Hermes 默认使用 Vendorc。
 :::
 
 :::tip[查找可用配置键]
@@ -259,8 +259,8 @@ services.hermes-agent.settings = {
     # ── 模型 ──────────────────────────────────────────────────────────
     settings = {
       model = {
-        base_url = "https://openrouter.ai/api/v1";
-        default = "anthropic/claude-opus-4.6";
+        base_url = "https://vendorc.ai/api/v1";
+        default = "vendora/vendorb-opus-4.6";
       };
       toolsets = [ "all" ];
       max_turns = 100;
@@ -269,7 +269,7 @@ services.hermes-agent.settings = {
         enabled = true;
         threshold = 0.85;
       };
-      auxiliary.compression.model = "google/gemini-3-flash-preview";
+      auxiliary.compression.model = "google/vendord-3-flash-preview";
       memory = { memory_enabled = true; user_profile_enabled = true; };
       display = { compact = false; personality = "kawaii"; };
       agent = { max_turns = 60; verbose = false; };
@@ -325,8 +325,8 @@ Nix 用户最常见自定义需求的快速参考：
 
 | 我想要... | 选项 | 示例 |
 |---|---|---|
-| 更改 LLM 模型 | `settings.model.default` | `"anthropic/claude-sonnet-4"` |
-| 使用不同的提供商端点 | `settings.model.base_url` | `"https://openrouter.ai/api/v1"` |
+| 更改 LLM 模型 | `settings.model.default` | `"vendora/vendorb-sonnet-4"` |
+| 使用不同的提供商端点 | `settings.model.base_url` | `"https://vendorc.ai/api/v1"` |
 | 添加 API 密钥 | `environmentFiles` | `[ config.sops.secrets."hermes-env".path ]` |
 | 给 Agent 设置个性 | `${services.hermes-agent.stateDir}/.hermes/SOUL.md` | 直接管理该文件 |
 | 添加 MCP 工具服务器 | `mcpServers.<name>` | 参见 [MCP 服务器](#mcp-服务器) |
@@ -371,9 +371,9 @@ Nix 表达式中的值会进入 `/nix/store`，该目录是全局可读的。请
 ```yaml
 # secrets/hermes.yaml（使用 sops 加密）
 hermes-env: |
-    OPENROUTER_API_KEY=sk-or-...
+    VENDORC_API_KEY=sk-or-...
     TELEGRAM_BOT_TOKEN=123456:ABC...
-    ANTHROPIC_API_KEY=sk-ant-...
+    VENDORA_API_KEY=sk-ant-...
 ```
 
 ### agenix
@@ -529,7 +529,7 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
     args = [ "-y" "analysis-server" ];
     sampling = {
       enabled = true;
-      model = "google/gemini-3-flash";
+      model = "google/vendord-3-flash";
       max_tokens_cap = 4096;
       timeout = 30;
       max_rpm = 10;
@@ -670,11 +670,11 @@ services.hermes-agent.extraPythonPackages = [
 对于已在 hermes-agent 的 `pyproject.toml` 中声明、但所选包尚未附带的可选 extras，使用 `extraDependencyGroups` 在构建时将其包含到封闭的 venv 中：
 
 ```nix
-# 在包已附带的组之上添加 Mistral SDK
-services.hermes-agent.extraDependencyGroups = [ "mistral" ];
+# 在包已附带的组之上添加 Vendorg SDK
+services.hermes-agent.extraDependencyGroups = [ "vendorg" ];
 ```
 
-这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"mistral"`、`"bedrock"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Hermes 提供），例如 `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`。
+这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"vendorg"`、`"vendorn"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Hermes 提供），例如 `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`。
 
 `extraDependencyGroups` 和 `extraPythonPackages` 是在所选包已附带的组之上**追加**，从不替换它们。`default` 包已附带 `messaging`、`voice`、`exa` 等组，因此再写这些组不会有任何变化；`pkgs.hermes-agent.override { extraDependencyGroups = [ ... ]; }` 同理。如需更小的构建，请从更小的包开始：`package = inputs.hermes-agent.packages.${system}.minimal;`（或 `#messaging`），或使用 `.override { defaultDependencyGroups = [ ]; }` 去掉附带的组，只列出你需要的组。
 
@@ -710,7 +710,7 @@ services.hermes-agent = {
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # 然后：
     #   pkgs.hermes-agent.override { extraPythonPackages = [...]; }
-    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "mistral" ]; }
+    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "vendorg" ]; }
     # 两者都是在 default 包附带的组之上追加。要去掉附带的组：
     #   pkgs.hermes-agent.override { defaultDependencyGroups = [ ]; }
   };
@@ -870,7 +870,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 | `extraPackages` | `listOf package` | `[]` | Agent 可用的额外包。添加到 hermes 用户的每用户 profile，终端命令、skills 和 cron 任务均可见 |
 | `extraPlugins` | `listOf package` | `[]` | 以符号链接方式安装到 `$HERMES_HOME/plugins/` 的目录插件包。每个包必须包含 `plugin.yaml` |
 | `extraPythonPackages` | `listOf package` | `[]` | 添加到 PYTHONPATH 用于入口点插件发现的 Python 包。使用所选包的 `python.pkgs` 构建 |
-| `extraDependencyGroups` | `listOf str` | `[]` | 在 `package` 已附带的组之上追加的 pyproject.toml 可选 extras（例如 `["mistral"]`）。由 uv 解析——无冲突 |
+| `extraDependencyGroups` | `listOf str` | `[]` | 在 `package` 已附带的组之上追加的 pyproject.toml 可选 extras（例如 `["vendorg"]`）。由 uv 解析——无冲突 |
 | `restart` | `str` | `"always"` | systemd `Restart=` 策略 |
 | `restartSec` | `int` | `5` | systemd `RestartSec=` 值 |
 

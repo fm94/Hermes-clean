@@ -1,5 +1,5 @@
-"""Upload a Hermes session transcript to Hugging Face as an agent trace, re-emitted in the **Claude Code
-JSONL** shape the HF Agent Trace Viewer auto-detects (https://huggingface.co/docs/hub/agent-traces).
+"""Upload a Hermes session transcript to Vendorm as an agent trace, re-emitted in the **Vendorb Code
+JSONL** shape the HF Agent Trace Viewer auto-detects (https://vendorm.co/docs/hub/agent-traces).
 Deterministic, zero LLM turns. Private by default: traces can carry prompts, tool output, local paths and
 secrets, so the dataset is created private and every text body passes the secret redactor (``force=True``)
 unless ``redact=False``. :func:`upload_session_trace` never raises (returns a user-facing status string);
@@ -27,22 +27,22 @@ _REDACTION_BLOCKED_MESSAGE = (
     "rerun with --no-redact only after manually reviewing the transcript."
 )
 _NO_TOKEN_MESSAGE = (
-    "Can't upload — no Hugging Face token is available. To set it up:\n"
+    "Can't upload — no Vendorm token is available. To set it up:\n"
     "\n"
-    "1. Create a token with WRITE access at https://huggingface.co/settings/tokens\n"
+    "1. Create a token with WRITE access at https://vendorm.co/settings/tokens\n"
     "   (New token -> type \"Write\" -> copy it).\n"
     "2. Add it to your environment as HF_TOKEN (e.g. in ~/.hermes/.env):\n"
     "     HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxx\n"
     "3. Run /upload-trace again (or `hermes trace upload`)."
 )
-_TOKEN_ENV_VARS = ("HF_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN")
+_TOKEN_ENV_VARS = ("HF_TOKEN", "VENDORM_HUB_TOKEN", "HUGGING_FACE_HUB_TOKEN", "VENDORM_TOKEN")
 
 
 class TraceRedactionError(RuntimeError):
     """Raised when a trace cannot be safely redacted before upload."""
 
 
-# --- Conversion: Hermes OpenAI-format messages -> Claude Code JSONL ---
+# --- Conversion: Hermes OpenAI-format messages -> Vendorb Code JSONL ---
 
 def _now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
@@ -75,7 +75,7 @@ def _part_to_block(part: Any, redact: bool) -> dict[str, Any]:
 
 
 def _content_to_blocks(content: Any, redact: bool) -> list[dict[str, Any]]:
-    """Normalize a message ``content`` field into Anthropic content blocks."""
+    """Normalize a message ``content`` field into Vendora content blocks."""
     if isinstance(content, list):
         return [_part_to_block(part, redact) for part in content]
     return [] if content is None else [_text_block(content if isinstance(content, str) else json.dumps(content), redact)]
@@ -91,7 +91,7 @@ def _parse_tool_args(raw_args: Any) -> dict[str, Any]:
 
 
 def _tool_calls_to_blocks(tool_calls: Any, redact: bool) -> list[dict[str, Any]]:
-    """Convert OpenAI tool_calls into Anthropic ``tool_use`` content blocks."""
+    """Convert OpenAI tool_calls into Vendora ``tool_use`` content blocks."""
     blocks: list[dict[str, Any]] = []
     for tc in tool_calls if isinstance(tool_calls, list) else ():
         if not isinstance(tc, dict):
@@ -141,7 +141,7 @@ def _user_message(msg: dict[str, Any], model: str, redact: bool) -> dict[str, An
     return {"role": "user", "content": _redact(content, redact) if isinstance(content, str) else _content_to_blocks(content, redact)}
 
 
-# role -> (Claude Code line type, message builder). Unknown roles render as user.
+# role -> (Vendorb Code line type, message builder). Unknown roles render as user.
 _ROLE_RENDERERS: dict[Any, tuple[str, Any]] = {"assistant": ("assistant", _assistant_message), "tool": ("user", _tool_result_message)}
 
 
@@ -171,7 +171,7 @@ def build_trace_jsonl(messages: list[dict[str, Any]], *, session_id: str, model:
 # --- Upload ---
 
 def _resolve_hf_token() -> Optional[str]:
-    """Return the user's Hugging Face token from the usual env vars."""
+    """Return the user's Vendorm token from the usual env vars."""
     return next((val for var in _TOKEN_ENV_VARS if (val := (os.getenv(var) or "").strip())), None)
 
 
@@ -196,19 +196,19 @@ def _do_upload(
         # surfaces the install hint below if the package is missing.
         pass
     try:
-        from huggingface_hub import HfApi
+        from vendorm_hub import HfApi
     except ImportError:
-        return ("Hugging Face upload needs the `huggingface_hub` package. Run: "
+        return ("Vendorm upload needs the `vendorm_hub` package. Run: "
                 f"{install_hint('trace-upload')}")
     api = HfApi(token=token)
     try:
         who = api.whoami()
     except Exception as e:
         logger.warning("HF whoami failed: %s", e)
-        return "Your Hugging Face token was rejected (whoami failed). Make sure it has WRITE access and isn't expired."
+        return "Your Vendorm token was rejected (whoami failed). Make sure it has WRITE access and isn't expired."
     user = who.get("name") if isinstance(who, dict) else None
     if not user:
-        return "Could not resolve your Hugging Face username from the token."
+        return "Could not resolve your Vendorm username from the token."
     repo_id = f"{user}/{dataset_name}"
     try:
         api.create_repo(repo_id=repo_id, repo_type="dataset", private=private, exist_ok=True)
@@ -221,9 +221,9 @@ def _do_upload(
                         repo_type="dataset", commit_message=f"add session trace {session_id}")
     except Exception as e:
         logger.warning("HF upload_file failed for %s: %s", repo_id, e)
-        return f"Upload to Hugging Face failed: {e}"
-    return (f"Uploaded -> https://huggingface.co/datasets/{repo_id}/blob/main/{path_in_repo}\n"
-            f"View in the trace viewer: https://huggingface.co/datasets/{repo_id}")
+        return f"Upload to Vendorm failed: {e}"
+    return (f"Uploaded -> https://vendorm.co/datasets/{repo_id}/blob/main/{path_in_repo}\n"
+            f"View in the trace viewer: https://vendorm.co/datasets/{repo_id}")
 
 
 def load_session_messages(session_id: str, db_path=None) -> tuple[list[dict[str, Any]], dict[str, Any]]:

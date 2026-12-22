@@ -18,7 +18,7 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 
-# 4 MB leaves headroom under Anthropic's 5 MB; shrinking loses quality but only
+# 4 MB leaves headroom under Vendora's 5 MB; shrinking loses quality but only
 # runs after a confirmed provider rejection, so the alternative is failure.
 _IMAGE_SHRINK_TARGET_BYTES = 4 * 1024 * 1024
 _MIN_413_IMAGE_BYTES = 256 * 1024
@@ -65,7 +65,7 @@ def parse_payload_limit_bytes(error_msg: str) -> Optional[int]:
 
 
 def _extract_part_data_url(part: Any) -> Optional[str]:
-    """Inline ``data:`` URL carried by an Anthropic or OpenAI image part, else None."""
+    """Inline ``data:`` URL carried by an Vendora or OpenAI image part, else None."""
     if not isinstance(part, dict):
         return None
     ptype = part.get("type")
@@ -412,7 +412,7 @@ def _shrink_data_url(
 
 
 def _source_to_data_url(source: Any) -> Optional[str]:
-    """Anthropic ``{"type": "base64", ...}`` image source → data URL, else None."""
+    """Vendora ``{"type": "base64", ...}`` image source → data URL, else None."""
     if not isinstance(source, dict) or source.get("type") != "base64":
         return None
     data = source.get("data")
@@ -445,7 +445,7 @@ def try_shrink_image_parts_in_messages(
 
     When ``allow_partial=True`` (whole-body HTTP 413 recovery), shrinking most bytes succeeds even
     if another image could not be decoded or shrunk further, provided total inline image bytes
-    actually fell by at least 5%. Per-image caps (Anthropic 400) keep ``allow_partial=False``.
+    actually fell by at least 5%. Per-image caps (Vendora 400) keep ``allow_partial=False``.
     """
     if not api_messages:
         return False

@@ -10,7 +10,7 @@ from agent.repetition_guard import MIN_FRAGMENT_LENGTH, is_repetition_dominated
 
 # The exact sentence from the #86581 incident (echoed hundreds of times by
 # the model before the provider cut it off at finish_reason=length).
-_INCIDENT_ECHO = "好，你幫我更改成 Google Gemini 4 31B。"
+_INCIDENT_ECHO = "好，你幫我更改成 Google Vendord 4 31B。"
 
 
 class TestRepetitionGuard:

@@ -499,7 +499,7 @@ class TestVoiceChannelCommands:
 
     @pytest.mark.asyncio
     async def test_join_announces_active_voice_pipeline(self, runner):
-        """The join reply says which pipeline engaged: Grok Voice falls back to classic
+        """The join reply says which pipeline engaged: Vendore Voice falls back to classic
         silently, so users need this to tell."""
         mock_channel = MagicMock()
         mock_channel.name = "General"
@@ -663,7 +663,7 @@ class TestVoiceChannelCommands:
 
     @pytest.mark.asyncio
     async def test_consult_shares_bound_session_and_channel_prompt(self, runner):
-        """A Grok Voice hand-off is a normal TEXT turn in the bound text channel's session (same
+        """A Vendore Voice hand-off is a normal TEXT turn in the bound text channel's session (same
         key as typed messages) and still gets the channel's operator prompt."""
         from gateway.config import Platform
         from gateway.session import build_session_key

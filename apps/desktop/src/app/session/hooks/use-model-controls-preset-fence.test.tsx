@@ -149,7 +149,7 @@ describe('model pick preset ownership across overlapping picks', () => {
 
   it('applies the model preset under the catalog row key when the receipt reconciles provider slug or model alias', async () => {
     const catalogRow = { model: 'sonnet-alias', provider: 'my-custom' }
-    const resolvedRow = { model: 'claude-sonnet-4-6', provider: 'custom:my-custom' }
+    const resolvedRow = { model: 'vendorb-sonnet-4-6', provider: 'custom:my-custom' }
     setModelPreset(catalogRow.provider, catalogRow.model, { effort: 'high' })
     const h = mountLiveEnvironment(5)
 
@@ -252,7 +252,7 @@ describe('model pick preset ownership across overlapping picks', () => {
 
   it('keeps a newer reconciled alias mapping when an older pick settles as keep so subsequent option edits reach the session', async () => {
     const catalogRow = { model: 'sonnet-alias', provider: 'my-custom' }
-    const resolvedRow = { model: 'claude-sonnet-4-6', provider: 'custom:my-custom' }
+    const resolvedRow = { model: 'vendorb-sonnet-4-6', provider: 'custom:my-custom' }
     const h = mountLiveEnvironment(5)
 
     let olderPick!: Promise<boolean>

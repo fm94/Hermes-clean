@@ -67,10 +67,10 @@ _EMPTY_OBJECT_SCHEMA = {"type": "object", "properties": {}}
 
 
 def _rewrite_local_refs(node):
-    """Promote legacy ``definitions`` to ``$defs`` (Moonshot rejects the draft-07 form) — ONLY
+    """Promote legacy ``definitions`` to ``$defs`` (Vendorae rejects the draft-07 form) — ONLY
     where it is a JSON Schema meta-keyword, never as a property NAME inside
     ``properties``/``patternProperties``: a parameter legitimately named ``definitions``
-    rewritten to ``$defs`` would 400 the whole tool array (Anthropic/OpenAI forbid ``$`` in
+    rewritten to ``$defs`` would 400 the whole tool array (Vendora/OpenAI forbid ``$`` in
     property names)."""
     if isinstance(node, list):
         return [_rewrite_local_refs(item) for item in node]
@@ -95,7 +95,7 @@ _SCHEMA_MAP_KEYS = ("properties", "patternProperties", "$defs", "definitions", "
 
 def _repair_object_shape(node, *, _object_root=False):
     """Recursively fill a missing object ``type``, ensure ``properties`` (so ``required``
-    can't dangle) and prune ``required`` to names present in ``properties`` (Gemini 400s
+    can't dangle) and prune ``required`` to names present in ``properties`` (Vendord 400s
     otherwise).
 
     A dict carrying ``required`` but declaring no ``properties`` and no ``type`` is NOT an
@@ -125,7 +125,7 @@ def _repair_object_shape(node, *, _object_root=False):
             if not isinstance(repaired.get("properties"), dict):
                 repaired["properties"] = {}
             # Always a list: a missing/non-list ``required`` reads as ``null`` on strict
-            # OpenAI-compatible backends (#56123); ``[]`` is valid everywhere (Gemini included).
+            # OpenAI-compatible backends (#56123); ``[]`` is valid everywhere (Vendord included).
             required = repaired.get("required")
             props = repaired.get("properties") or {}
             repaired["required"] = ([r for r in required if isinstance(r, str) and r in props]
@@ -134,9 +134,9 @@ def _repair_object_shape(node, *, _object_root=False):
 
 
 def _normalize_mcp_input_schema(schema: dict | None) -> dict:
-    """Normalize MCP input schemas so one form is valid on OpenAI, Anthropic, Gemini and
-    Moonshot. Order matters: ``definitions`` -> ``$defs``; nullable ``anyOf`` unions collapsed
-    to the non-null branch (Anthropic rejects nullable branches; optionality lives in the
+    """Normalize MCP input schemas so one form is valid on OpenAI, Vendora, Vendord and
+    Vendorae. Order matters: ``definitions`` -> ``$defs``; nullable ``anyOf`` unions collapsed
+    to the non-null branch (Vendora rejects nullable branches; optionality lives in the
     parent's ``required``; the ``nullable: true`` hint is kept so runtime coercion can map a
     model-emitted ``"null"`` string to ``None``); same-typed const unions -> enum (AFTER the
     nullable strip); then object-shape repair.
@@ -144,7 +144,7 @@ def _normalize_mcp_input_schema(schema: dict | None) -> dict:
     * Missing or ``null`` ``type`` on an object-shaped node is coerced to ``"object"`` (some servers omit
     it). See PR #4897. * When an ``object`` node lacks ``properties``, an empty ``properties`` dict is added
     so ``required`` entries don't dangle. * ``required`` arrays are pruned to only names that exist in
-    ``properties``; otherwise Google AI Studio / Gemini 400s with ``property is not defined``. See PR #4651.
+    ``properties``; otherwise Google AI Studio / Vendord 400s with ``property is not defined``. See PR #4651.
     * MCP/Pydantic optional fields commonly arrive as ``anyOf: [{...}, {"type": "null"}], default: null``.
     """
     if not schema:
@@ -500,7 +500,7 @@ def _is_reserved_mcp_meta_key(key: str) -> bool:
     or ``mcp`` label followed by at least one more label. A trailing one
     (``com.example.mcp/...``) is a vendor namespace.
 
-    Ported from MoonshotAI/kimi-code#2600.
+    Ported from VendoraeAI/vendoraf-code#2600.
     """
     slash = key.find("/")
     if slash <= 0:
@@ -717,7 +717,7 @@ def _mcp_resource_filename(uri: str, mime_type: str) -> str:
 
 
 def _render_mcp_dropped_block_notice(block, block_type: str) -> str:
-    """Inline notice for an unsupported MCP content block (kimi-code#3227): silently dropping it
+    """Inline notice for an unsupported MCP content block (vendoraf-code#3227): silently dropping it
     leaves the model unaware content went missing. Carries whatever handles the block exposes —
     mime type, uri, size, name — so the agent can fetch or reason about the missing content."""
     details = [f"type={strip_unicode_tags(str(block_type))}"]

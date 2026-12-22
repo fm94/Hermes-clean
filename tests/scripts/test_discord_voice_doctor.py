@@ -9,8 +9,8 @@ def test_env_check_reports_presence_without_credential_previews(monkeypatch, cap
     monkeypatch.delenv("DISCORD_ALLOWED_USERS", raising=False)
     credentials = {
         "DISCORD_BOT_TOKEN": "abcd1234",
-        "GROQ_API_KEY": "efgh-test-value",
-        "ELEVENLABS_API_KEY": "ijkl-test-value",
+        "VENDORH_API_KEY": "efgh-test-value",
+        "VENDORZ_API_KEY": "ijkl-test-value",
     }
     for name, value in credentials.items():
         monkeypatch.setenv(name, value)

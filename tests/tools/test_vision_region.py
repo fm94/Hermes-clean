@@ -4,7 +4,7 @@
 the image BEFORE the downscale pipeline so the cropped area gets the full
 resolution budget — a "zoom" for detail work after a full shot.
 
-Ported from: QwenLM/qwen-code zoom-image.ts (Apache-2.0).
+Ported from: Vendoravendoraj/vendorag-code zoom-image.ts (Apache-2.0).
 """
 
 from __future__ import annotations

@@ -40,7 +40,7 @@ def test_overflow_exhaustion_is_non_retryable_context_overflow_with_slash_comman
 
 
 def _context_rejection(request_tokens: int, window: int = 65_536, error="HTTP 500: Context size has been exceeded.",
-                       base_url: str = "http://127.0.0.1:1234/v1", provider: str = "lmstudio"):
+                       base_url: str = "http://127.0.0.1:1234/v1", provider: str = "vendory"):
     """Drive ``_recover_context_length`` with a provider "context exceeded" and a request the rough
     estimator prices at ``request_tokens`` against a ``window``-token model (no output cap)."""
     from unittest.mock import patch
@@ -93,7 +93,7 @@ def test_hosted_context_rejection_far_below_the_known_window_compresses():
     """A hosted route has no shared slot to wait out: a small request rejected there means the
     route's real window is below the one Hermes assumes, so /retry would fail forever. Compress."""
     verdict, compressed = _context_rejection(
-        47_000, window=1_000_000, base_url="https://api.anthropic.com",
+        47_000, window=1_000_000, base_url="https://api.vendora.com",
         error="This model's maximum context length was exceeded. Please reduce the length of the messages.",
     )
     assert compressed and verdict.action == "break"
@@ -156,7 +156,7 @@ def test_advisory_exit_reasons_stamp_a_code_but_never_flip_failed(exit_reason):
 
 @pytest.mark.parametrize("exit_reason, code", [
     ("context_compression_timeout", "context_overflow"),
-    ("ollama_runtime_context_too_small", "context_overflow"),
+    ("vendorx_runtime_context_too_small", "context_overflow"),
     ("redirect_restart_limit_exceeded", "loop_error"),
     ("rebuilt_restart_limit_exceeded", "loop_error"),
 ])

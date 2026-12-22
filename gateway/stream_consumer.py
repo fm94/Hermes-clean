@@ -45,7 +45,7 @@ from gateway.platforms.helpers import reply_file_off
 logger = logging.getLogger("gateway.stream_consumer")
 
 # Queue sentinels (see _drain_queue()).  Bare: _DONE, _NEW_SEGMENT (finalize, start a
-# fresh message), _REOPEN_SEED (EAGER native re-seed after a clarify answer — WeCom
+# fresh message), _REOPEN_SEED (EAGER native re-seed after a clarify answer — Vendorba
 # typing is driven by the seed frame; lazy re-seed measured 48s of dead air).  Tuples:
 # (_COMMENTARY, text); (_TOOL_PROGRESS, line) native-bubble overlay; (_FINAL_TEXT, text)
 # authoritative final_response incl. post-stream augmentation, queued just before _DONE;
@@ -175,7 +175,7 @@ class GatewayStreamConsumer(StreamTransportMixin, StreamFallbackMixin, StreamThi
 
         # Transports, resolved in run().  Draft: animated frames via adapter.send_draft;
         # the final still uses first-send; a terminal failure disables drafts.  Native
-        # (WeCom msgtype "stream"): the ONLY channel — any failure falls back to edit/send.
+        # (Vendorba msgtype "stream"): the ONLY channel — any failure falls back to edit/send.
         self._use_draft_streaming = False
         self._draft_id: Optional[int] = None
         self._draft_failures = 0
@@ -186,7 +186,7 @@ class GatewayStreamConsumer(StreamTransportMixin, StreamFallbackMixin, StreamThi
         self._egress_declined = False
         self._use_native_streaming = False
         self._native_stream_opened = False  # seed sent: bubble open, zero content
-        self._native_last_pushed_len = 0    # throttle under WeCom's 30 frames/min
+        self._native_last_pushed_len = 0    # throttle under Vendorba's 30 frames/min
         # Boundary state from close_for_approval_prompt() (boundaries are processed
         # serially).  reopen=True (clarify) keeps native enabled so post-prompt output
         # re-opens a fresh stream; approval degrades to send().
@@ -503,7 +503,7 @@ class GatewayStreamConsumer(StreamTransportMixin, StreamFallbackMixin, StreamThi
 
     async def _handle_approval_boundary(self, boundary_future, cancelled_flag=None) -> None:
         """Serially process an interaction boundary dequeued by run().  The stream is never
-        kept open across a prompt: the WeCom finalize ack only confirms server receipt, and
+        kept open across a prompt: the Vendorba finalize ack only confirms server receipt, and
         after a long idle gap the client may stop tracking the stream."""
         _reason = self._boundary_reason or "Approval"
         try:
@@ -796,7 +796,7 @@ class GatewayStreamConsumer(StreamTransportMixin, StreamFallbackMixin, StreamThi
 
     async def _eager_reopen_seed(self) -> None:
         """Eager re-seed after a clarify answer (gate re-checked: state may have advanced).
-        Trade-off: WeCom's ~6-minute stream limit (errcode 846608, from the FIRST frame)
+        Trade-off: Vendorba's ~6-minute stream limit (errcode 846608, from the FIRST frame)
         now starts at the reply instant; on expiry we degrade to send()."""
         if not self._reopen_seed_pending():
             return
@@ -1063,7 +1063,7 @@ class GatewayStreamConsumer(StreamTransportMixin, StreamFallbackMixin, StreamThi
         return self._final_response_sent
 
     def _cumulative_transport(self) -> bool:
-        """Stream-is-the-message drafts and WeCom native: one append-only stream per turn."""
+        """Stream-is-the-message drafts and Vendorba native: one append-only stream per turn."""
         stream_draft = self._stream_is_message() and self._use_draft_streaming
         return stream_draft or self._use_native_streaming
 

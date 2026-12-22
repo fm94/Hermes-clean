@@ -10,7 +10,7 @@ from unittest.mock import patch, MagicMock
 import pytest
 
 
-def _mock_client(api_key="test-key", base_url="https://api.anthropic.com"):
+def _mock_client(api_key="test-key", base_url="https://api.vendora.com"):
     c = MagicMock()
     c.api_key = api_key
     c.base_url = base_url
@@ -21,8 +21,8 @@ def _mock_client(api_key="test-key", base_url="https://api.anthropic.com"):
 class TestCredentialPoolPreservedOnAutoDetect:
     """Issue #63425: credential pool should survive provider auto-detection."""
 
-    def test_anthropic_pool_preserved_with_url_auto_detect(self):
-        """When provider=None and base_url=api.anthropic.com, the passed
+    def test_vendora_pool_preserved_with_url_auto_detect(self):
+        """When provider=None and base_url=api.vendora.com, the passed
         credential_pool should remain attached after auto-detection."""
         from agent.agent_init import init_agent
 
@@ -33,14 +33,14 @@ class TestCredentialPoolPreservedOnAutoDetect:
         agent._base_url_lower = ""
         agent._base_url_hostname = ""
 
-        pool = SimpleNamespace(provider="anthropic")
+        pool = SimpleNamespace(provider="vendora")
 
         with patch("agent.auxiliary_client.resolve_provider_client", return_value=(None, None)), \
              patch("tools.schemas.get_tool_definitions", return_value=[]), \
-             patch('agent.anthropic_adapter.build_anthropic_client', return_value=MagicMock()), \
-             patch('agent.anthropic_credentials.resolve_anthropic_token', return_value=''), \
-             patch('agent.anthropic_credentials._is_oauth_token', return_value=False), \
-             patch('agent.azure_identity_adapter.is_token_provider', return_value=False), \
+             patch('agent.vendora_adapter.build_vendora_client', return_value=MagicMock()), \
+             patch('agent.vendora_credentials.resolve_vendora_token', return_value=''), \
+             patch('agent.vendora_credentials._is_oauth_token', return_value=False), \
+             patch('agent.vendorp_identity_adapter.is_token_provider', return_value=False), \
              patch('hermes_cli.model_normalize.normalize_model_for_provider', return_value='test-model'), \
              patch('agent.credential_pool.load_pool', return_value=MagicMock()), \
              patch('hermes_cli.config.load_config', return_value={}), \
@@ -50,7 +50,7 @@ class TestCredentialPoolPreservedOnAutoDetect:
 
             init_agent(
                 agent,
-                base_url="https://api.anthropic.com",
+                base_url="https://api.vendora.com",
                 api_key="test-key",
                 provider=None,
                 model="test-model",
@@ -64,11 +64,11 @@ class TestCredentialPoolPreservedOnAutoDetect:
         print(f"agent.api_mode = {agent.api_mode!r}")
         print(f"agent._credential_pool is pool = {agent._credential_pool is pool}")
 
-        assert agent.provider == "anthropic", (
-            f"Provider should be auto-detected as 'anthropic', got {agent.provider!r}"
+        assert agent.provider == "vendora", (
+            f"Provider should be auto-detected as 'vendora', got {agent.provider!r}"
         )
-        assert agent.api_mode == "anthropic_messages", (
-            f"api_mode should be 'anthropic_messages', got {agent.api_mode!r}"
+        assert agent.api_mode == "vendora_messages", (
+            f"api_mode should be 'vendora_messages', got {agent.api_mode!r}"
         )
         assert agent._credential_pool is pool, (
             "Credential pool was discarded! agent._credential_pool is NOT the "

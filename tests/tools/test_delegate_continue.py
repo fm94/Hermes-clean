@@ -65,7 +65,7 @@ class _ScriptedModel:
 
 def _parent(session_id="parent-sess", db=None):
     parent = MagicMock()
-    parent.base_url, parent.api_key, parent.provider = "https://openrouter.ai/api/v1", "parent-key", "openrouter"
+    parent.base_url, parent.api_key, parent.provider = "https://vendorc.ai/api/v1", "parent-key", "vendorc"
     parent.api_mode, parent.model, parent.platform = "chat_completions", "parent-model", "cli"
     parent.providers_allowed = parent.providers_ignored = parent.providers_order = parent.provider_sort = None
     parent.session_id, parent._delegate_depth, parent._interrupt_requested = session_id, 0, False
@@ -177,15 +177,15 @@ def test_an_inherited_route_refuses_once_the_parent_switched_provider():
         parent.provider, parent.base_url = "custom", "https://second.invalid/v1"
         out = json.loads(delegate_task(action="continue", subagent_id=sid, message="more", background=True,
                                        parent_agent=parent))
-        assert "openrouter" in out["error"] and "Spawn a new task" in out["error"], out
+        assert "vendorc" in out["error"] and "Spawn a new task" in out["error"], out
         assert len(model.builds) == 1 and "resume" in _recent_subagents[sid]  # nothing built, nothing consumed
 
-        parent.provider, parent.base_url = "openrouter", "https://openrouter.ai/api/v1"
+        parent.provider, parent.base_url = "vendorc", "https://vendorc.ai/api/v1"
         out = json.loads(delegate_task(action="continue", subagent_id=sid, message="more", background=True,
                                        parent_agent=parent))
         assert out.get("status") == "dispatched", out
         _completion(out["delegation_id"])
-    assert (model.builds[1]["provider"], model.builds[1]["base_url"]) == ("openrouter", "https://openrouter.ai/api/v1")
+    assert (model.builds[1]["provider"], model.builds[1]["base_url"]) == ("vendorc", "https://vendorc.ai/api/v1")
 
 
 def test_a_continue_refused_at_admission_can_be_continued_again():

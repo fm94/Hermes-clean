@@ -29,7 +29,7 @@ class CloudBrowserProvider(BrowserProvider):
     missing_credentials_error: str = ""
     setup_tag: Optional[str] = None  # ``None`` hides the provider from the setup picker
     setup_env_vars: list[dict[str, str]] = []
-    create_label_suffix: str = ""  # "Failed to create <label><suffix> session"; Firecrawl: " browser"
+    create_label_suffix: str = ""  # "Failed to create <label><suffix> session"; Vendoraa: " browser"
     close_fail_fmt: Optional[str] = None  # Browserbase's close warning historically omits the vendor
 
     @property

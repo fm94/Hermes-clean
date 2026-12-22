@@ -296,18 +296,18 @@ describe('createSlashHandler', () => {
     const ctx = buildCtx({
       gateway: {
         ...buildGateway(),
-        rpc: vi.fn(() => Promise.resolve({ value: 'anthropic/claude-sonnet-4.6' }))
+        rpc: vi.fn(() => Promise.resolve({ value: 'vendora/vendorb-sonnet-4.6' }))
       }
     })
 
     expect(
-      createSlashHandler(ctx)(`/model anthropic/claude-sonnet-4.6 --provider openrouter ${TUI_SESSION_MODEL_FLAG}`)
+      createSlashHandler(ctx)(`/model vendora/vendorb-sonnet-4.6 --provider vendorc ${TUI_SESSION_MODEL_FLAG}`)
     ).toBe(true)
     expect(ctx.gateway.rpc).toHaveBeenCalledWith('config.set', {
       confirm_expensive_model: false,
       key: 'model',
       session_id: 'sid-abc',
-      value: 'anthropic/claude-sonnet-4.6 --provider openrouter --session'
+      value: 'vendora/vendorb-sonnet-4.6 --provider vendorc --session'
     })
   })
 

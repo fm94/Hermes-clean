@@ -92,7 +92,7 @@ class _LateStream:
 
 def _run_interrupted_during_connect(monkeypatch, agent, reader, api_mode):
     agent.api_mode = api_mode
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         holder = {}
         _orig_wire = helpers._StreamingCall._call_wire
 
@@ -100,11 +100,11 @@ def _run_interrupted_during_connect(monkeypatch, agent, reader, api_mode):
             holder["call"] = self
             return _orig_wire(self, stream_attempt_id)
 
-        def _fake_anthropic_client(**_kw):
+        def _fake_vendora_client(**_kw):
             return SimpleNamespace(messages=SimpleNamespace(stream=lambda **_k: _LateStream(holder["call"], reader)),
                                    close=lambda: None)
         monkeypatch.setattr(helpers._StreamingCall, "_call_wire", _wire)
-        monkeypatch.setattr(agent, "_create_request_anthropic_client", _fake_anthropic_client)
+        monkeypatch.setattr(agent, "_create_request_vendora_client", _fake_vendora_client)
     else:
         monkeypatch.setattr(helpers._StreamingCall, "_open_chat_stream",
                             lambda self, stream_kwargs: _LateStream(self, reader))
@@ -113,7 +113,7 @@ def _run_interrupted_during_connect(monkeypatch, agent, reader, api_mode):
             agent, {"model": "m", "messages": [{"role": "user", "content": "hi"}]})
 
 
-@pytest.mark.parametrize("api_mode", ["chat_completions", "anthropic_messages"])
+@pytest.mark.parametrize("api_mode", ["chat_completions", "vendora_messages"])
 def test_interrupt_during_connect_window_shuts_down_the_late_socket(monkeypatch, api_mode):
     reader, writer = _socket.socketpair()
     try:

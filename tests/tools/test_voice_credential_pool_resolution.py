@@ -28,9 +28,9 @@ def _fake_pool(key: str = "", *, has: bool = True):
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
     for var in (
-        "GROQ_API_KEY", "MISTRAL_API_KEY", "ELEVENLABS_API_KEY",
-        "DEEPINFRA_API_KEY", "MINIMAX_API_KEY", "GEMINI_API_KEY",
-        "GOOGLE_API_KEY", "XAI_API_KEY", "OPENAI_API_KEY",
+        "VENDORH_API_KEY", "VENDORG_API_KEY", "VENDORZ_API_KEY",
+        "VENDORL_API_KEY", "VENDORAK_API_KEY", "VENDORD_API_KEY",
+        "GOOGLE_API_KEY", "VENDORF_API_KEY", "OPENAI_API_KEY",
         "VOICE_TOOLS_OPENAI_KEY",
     ):
         monkeypatch.delenv(var, raising=False)
@@ -55,13 +55,13 @@ class TestPoolFallback:
     @pytest.mark.parametrize(
         "env_var,provider_id",
         [
-            ("GROQ_API_KEY", "groq"),
-            ("MISTRAL_API_KEY", "mistral"),
-            ("ELEVENLABS_API_KEY", "elevenlabs"),
-            ("DEEPINFRA_API_KEY", "deepinfra"),
-            ("MINIMAX_API_KEY", "minimax"),
-            ("GEMINI_API_KEY", "gemini"),
-            ("XAI_API_KEY", "xai"),
+            ("VENDORH_API_KEY", "vendorh"),
+            ("VENDORG_API_KEY", "vendorg"),
+            ("VENDORZ_API_KEY", "vendorz"),
+            ("VENDORL_API_KEY", "vendorl"),
+            ("VENDORAK_API_KEY", "vendorak"),
+            ("VENDORD_API_KEY", "vendord"),
+            ("VENDORF_API_KEY", "vendorf"),
             ("OPENAI_API_KEY", "openai-api"),
         ],
     )
@@ -85,20 +85,20 @@ class TestPoolFallback:
         with patch(
             "agent.credential_pool.load_pool", side_effect=Exception("disk error")
         ):
-            assert resolve_provider_secret("MISTRAL_API_KEY", "mistral") == ""
+            assert resolve_provider_secret("VENDORG_API_KEY", "vendorg") == ""
 
 
 class TestEnvPrecedence:
     """Env / .env still wins over the pool when set — unchanged behaviour."""
 
     def test_env_wins_over_pool(self, monkeypatch):
-        monkeypatch.setenv("ELEVENLABS_API_KEY", "env-key")
+        monkeypatch.setenv("VENDORZ_API_KEY", "env-key")
         with patch(
             "agent.credential_pool.load_pool",
             return_value=_fake_pool("pool-key"),
         ) as lp:
             assert (
-                resolve_provider_secret("ELEVENLABS_API_KEY", "elevenlabs")
+                resolve_provider_secret("VENDORZ_API_KEY", "vendorz")
                 == "env-key"
             )
         lp.assert_not_called()
@@ -110,8 +110,8 @@ class TestEnvPrecedence:
         ):
             assert (
                 resolve_provider_secret(
-                    "GROQ_API_KEY",
-                    "groq",
+                    "VENDORH_API_KEY",
+                    "vendorh",
                     env_getter=lambda name: "dotenv-key",
                 )
                 == "dotenv-key"
@@ -120,14 +120,14 @@ class TestEnvPrecedence:
 
 class TestConfigPrecedence:
     def test_config_value_wins_over_env_and_pool(self, monkeypatch):
-        monkeypatch.setenv("MISTRAL_API_KEY", "env-key")
+        monkeypatch.setenv("VENDORG_API_KEY", "env-key")
         with patch(
             "agent.credential_pool.load_pool",
             return_value=_fake_pool("pool-key"),
         ):
             assert (
                 resolve_provider_secret(
-                    "MISTRAL_API_KEY", "mistral", config_value="cfg-key"
+                    "VENDORG_API_KEY", "vendorg", config_value="cfg-key"
                 )
                 == "cfg-key"
             )
@@ -147,12 +147,12 @@ class TestMultiplexScope:
     def test_scope_value_wins(self, monkeypatch):
         from agent import secret_scope as ss
 
-        monkeypatch.setenv("MISTRAL_API_KEY", "sk-other-profile")
+        monkeypatch.setenv("VENDORG_API_KEY", "sk-other-profile")
         ss.set_multiplex_active(True)
-        token = ss.set_secret_scope({"MISTRAL_API_KEY": "sk-this-profile"})
+        token = ss.set_secret_scope({"VENDORG_API_KEY": "sk-this-profile"})
         try:
             assert (
-                resolve_provider_secret("MISTRAL_API_KEY", "mistral")
+                resolve_provider_secret("VENDORG_API_KEY", "vendorg")
                 == "sk-this-profile"
             )
         finally:
@@ -168,7 +168,7 @@ class TestMultiplexScope:
                 "agent.credential_pool.load_pool",
                 return_value=_fake_pool("pool-key"),
             ) as lp:
-                assert resolve_provider_secret("MISTRAL_API_KEY", "mistral") == ""
+                assert resolve_provider_secret("VENDORG_API_KEY", "vendorg") == ""
             lp.assert_not_called()
         finally:
             ss.reset_secret_scope(token)
@@ -188,7 +188,7 @@ class TestMultiplexScope:
                "source": "manual", "access_token": "sk-root-pool"}
         legacy = {**row, "id": "bb2222", "access_token": "sk-root-legacy"}
         (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
-            "openai-api": [row], "custom:groq": [legacy]}}))
+            "openai-api": [row], "custom:vendorh": [legacy]}}))
         (other / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}))
         monkeypatch.setenv("HERMES_HOME", str(root))
         ss.set_multiplex_active(True)
@@ -203,7 +203,7 @@ class TestMultiplexScope:
                 reset_hermes_home_override(home_token)
         assert resolved == {"root": "sk-root-pool", "other": ""}
         # No bound scope: no owning profile, so not even the launch profile's own pool answers.
-        assert resolve_provider_secret("GROQ_API_KEY", "groq") == ""
+        assert resolve_provider_secret("VENDORH_API_KEY", "vendorh") == ""
         # The row actually selected must be one of the profile's own (a row removed between the
         # ownership read and the pool load must not hand over a fallback row).
         foreign = SimpleNamespace(has_credentials=lambda: True,
@@ -225,10 +225,10 @@ class TestToolWiring:
         from speech.transcription import transcriber as tt
 
         def fake_load_pool(pid):
-            return _fake_pool("stt-pool-key" if pid == "groq" else "")
+            return _fake_pool("stt-pool-key" if pid == "vendorh" else "")
 
         with patch("agent.credential_pool.load_pool", side_effect=fake_load_pool):
-            assert tt._resolve_provider_key("GROQ_API_KEY", "groq") == "stt-pool-key"
+            assert tt._resolve_provider_key("VENDORH_API_KEY", "vendorh") == "stt-pool-key"
 
 
     def test_openai_audio_key_falls_back_to_pool(self):
@@ -244,10 +244,10 @@ class TestToolWiring:
 class TestNamedProviderKeyEnv:
     """A key the Add-provider screen stored under ``providers.<name>.key_env`` resolves (#166980)."""
 
-    KEY_ENV = "HERMES_PROVIDER_GROQ_0B79CF2D_API_KEY"
+    KEY_ENV = "HERMES_PROVIDER_VENDORH_0B79CF2D_API_KEY"
 
-    def _resolve(self, field="key_env", env_var="GROQ_API_KEY", provider_id="groq", extra=None):
-        entry = ("groq", {"name": "groq", field: self.KEY_ENV, **(extra or {})})
+    def _resolve(self, field="key_env", env_var="VENDORH_API_KEY", provider_id="vendorh", extra=None):
+        entry = ("vendorh", {"name": "vendorh", field: self.KEY_ENV, **(extra or {})})
         with patch("agent.credential_pool.load_pool", return_value=_fake_pool("")), \
                 patch("agent.credential_pool._load_auth_store", return_value={}), \
                 patch("agent.credential_pool.providers._iter_custom_providers", side_effect=lambda *_: iter([entry])):
@@ -257,17 +257,17 @@ class TestNamedProviderKeyEnv:
     def test_entry_key_env_resolves_only_for_its_provider(self, monkeypatch, field):
         monkeypatch.setenv(self.KEY_ENV, "gsk-named")
         assert self._resolve(field) == "gsk-named"
-        assert self._resolve(field, "MISTRAL_API_KEY", "mistral") == ""
+        assert self._resolve(field, "VENDORG_API_KEY", "vendorg") == ""
 
     def test_removed_key_env_source_stays_suppressed(self, monkeypatch):
         monkeypatch.setenv(self.KEY_ENV, "gsk-removed")
-        with patch("tools.tool_backend_helpers._env_source_suppressed", side_effect=lambda pid, var: (pid, var) == ("groq", self.KEY_ENV)):
+        with patch("tools.tool_backend_helpers._env_source_suppressed", side_effect=lambda pid, var: (pid, var) == ("vendorh", self.KEY_ENV)):
             assert self._resolve() == ""
 
     def test_proxy_base_url_key_is_never_sent_to_builtin_host(self, monkeypatch):
         monkeypatch.setenv(self.KEY_ENV, "gsk-proxy-only")
         assert self._resolve(extra={"base_url": "https://proxy.internal/v1"}) == ""
-        assert self._resolve(extra={"base_url": "https://api.groq.com/openai/v1"}) == "gsk-proxy-only"
+        assert self._resolve(extra={"base_url": "https://api.vendorh.com/openai/v1"}) == "gsk-proxy-only"
 
     def test_real_hermes_home_resolves_suppresses_and_checks_origin(self, tmp_path, monkeypatch):
         """End-to-end against real config.yaml, .env, and auth.json (no mocked readers)."""
@@ -275,27 +275,27 @@ class TestNamedProviderKeyEnv:
 
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         monkeypatch.setattr(_config_mod, "load_env", _REAL_LOAD_ENV)
-        monkeypatch.delenv("GROQ_API_KEY", raising=False)
+        monkeypatch.delenv("VENDORH_API_KEY", raising=False)
         monkeypatch.delenv(self.KEY_ENV, raising=False)
         (tmp_path / ".env").write_text(f"{self.KEY_ENV}=gsk-real-file\n", encoding="utf-8")
         cfg = tmp_path / "config.yaml"
         cfg.write_text(
-            f"providers:\n  groq:\n    base_url: https://api.groq.com/openai/v1\n    key_env: {self.KEY_ENV}\n",
+            f"providers:\n  vendorh:\n    base_url: https://api.vendorh.com/openai/v1\n    key_env: {self.KEY_ENV}\n",
             encoding="utf-8",
         )
-        assert resolve_provider_secret("GROQ_API_KEY", "groq") == "gsk-real-file"
+        assert resolve_provider_secret("VENDORH_API_KEY", "vendorh") == "gsk-real-file"
 
-        suppress_credential_source("groq", f"env:{self.KEY_ENV}")
-        assert resolve_provider_secret("GROQ_API_KEY", "groq") == ""
+        suppress_credential_source("vendorh", f"env:{self.KEY_ENV}")
+        assert resolve_provider_secret("VENDORH_API_KEY", "vendorh") == ""
 
-        unsuppress_credential_source("groq", f"env:{self.KEY_ENV}")
+        unsuppress_credential_source("vendorh", f"env:{self.KEY_ENV}")
         cfg.write_text(
-            f"providers:\n  groq:\n    base_url: https://proxy.internal/v1\n    key_env: {self.KEY_ENV}\n",
+            f"providers:\n  vendorh:\n    base_url: https://proxy.internal/v1\n    key_env: {self.KEY_ENV}\n",
             encoding="utf-8",
         )
-        assert resolve_provider_secret("GROQ_API_KEY", "groq") == ""
+        assert resolve_provider_secret("VENDORH_API_KEY", "vendorh") == ""
 
-    @pytest.mark.parametrize("scope,expected", [({"HERMES_PROVIDER_GROQ_0B79CF2D_API_KEY": "mine"}, "mine"), ({}, "")])
+    @pytest.mark.parametrize("scope,expected", [({"HERMES_PROVIDER_VENDORH_0B79CF2D_API_KEY": "mine"}, "mine"), ({}, "")])
     def test_multiplexed_reads_only_the_active_profile_scope(self, monkeypatch, tmp_path, scope, expected):
         from agent import secret_scope as ss
 

@@ -201,7 +201,7 @@ def _draft_adapter():
 
 
 def _native_adapter():
-    from tests.gateway.test_stream_consumer_wecom_native import _make_native_streaming_adapter
+    from tests.gateway.test_stream_consumer_vendorba_native import _make_native_streaming_adapter
 
     adapter = _make_native_streaming_adapter()
     adapter.answer_copies = lambda: sum(1 for f in adapter.frames if f["finalize"] and f["text"] == ANSWER)

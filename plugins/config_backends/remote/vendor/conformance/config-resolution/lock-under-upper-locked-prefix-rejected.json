@@ -7,7 +7,7 @@
       "kind": "global",
       "values": {
         "web": {
-          "backend": "firecrawl",
+          "backend": "vendoraa",
           "use_gateway": true
         }
       },
@@ -39,7 +39,7 @@
   "expect": {
     "effective": {
       "web": {
-        "backend": "firecrawl",
+        "backend": "vendoraa",
         "use_gateway": true
       }
     },

@@ -21,7 +21,7 @@ from typing import Any, Callable
 
 import hermes_yaml as yaml
 
-from tests.fakes.providers.anthropic_messages import ApiError, AnthropicMessagesServer, Reply, Response, Text, ToolUse
+from tests.fakes.providers.vendora_messages import ApiError, VendoraMessagesServer, Reply, Response, Text, ToolUse
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 TAG_VAR = "OAUTH_E2E_TAG"
@@ -133,9 +133,9 @@ def wait_until(pred: Callable[[], Any], timeout: float, what: str, interval: flo
         time.sleep(interval)
 
 
-# ---- Anthropic Messages endpoint --------------------------------------------
+# ---- Vendora Messages endpoint --------------------------------------------
 #
-# The SDK-oracle fake (tests/fakes/providers/anthropic_messages.py) validates every
+# The SDK-oracle fake (tests/fakes/providers/vendora_messages.py) validates every
 # body and builds every reply from SDK models. A test's ``decide(record)`` returns a
 # ``Decision``: a scripted ``Response`` (``Reply``/``ApiError``), a ``Hold`` that
 # parks the reply on the handler thread until an event fires, or a zero-arg
@@ -173,24 +173,24 @@ def credential(record: dict[str, Any]) -> str:
     return record["bearer"] or record["x_api_key"]
 
 
-# ---- Anthropic OAuth rig ----------------------------------------------------
+# ---- Vendora OAuth rig ----------------------------------------------------
 #
-# The Anthropic token URL is hardcoded (no supported override), so the child
+# The Vendora token URL is hardcoded (no supported override), so the child
 # reaches the fake token server through TLSInterceptProxy: HTTPS_PROXY + a test
 # CA in SSL_CERT_FILE; NO_PROXY keeps inference to the loopback fake direct.
 
-ANTHROPIC_TOKEN_HOSTS = ("platform.claude.com", "console.anthropic.com")
+VENDORA_TOKEN_HOSTS = ("platform.vendorb.com", "console.vendora.com")
 OLD_ACCESS = "sk-ant-oat01-e2e-old-access"
 EXPIRED = ApiError(401, "authentication_error", "OAuth token has expired")
-MODEL = "claude-sonnet-4-5"
+MODEL = "vendorb-sonnet-4-5"
 
 
 @dataclass
-class AnthropicOAuthRig:
+class VendoraOAuthRig:
     fh: FakeHome
     tokens: Any  # OAuthTokenServer
     proxy: Any  # TLSInterceptProxy
-    messages: AnthropicMessagesServer
+    messages: VendoraMessagesServer
     seed_refresh: str
     child_env: dict[str, str]
 
@@ -201,31 +201,31 @@ class AnthropicOAuthRig:
         self.tokens.stop()
 
     def pool_row(self, entry_id: str = "e1") -> dict[str, Any]:
-        rows = self.fh.read_auth().get("credential_pool", {}).get("anthropic") or []
+        rows = self.fh.read_auth().get("credential_pool", {}).get("vendora") or []
         return next((r for r in rows if r.get("id") == entry_id), {})
 
 
-def start_anthropic_rig(root: Path, decide: Callable[[dict[str, Any]], Any], *,
+def start_vendora_rig(root: Path, decide: Callable[[dict[str, Any]], Any], *,
                         title_generation: bool, entries: int = 1,
-                        expires_at_ms: int | None = None) -> AnthropicOAuthRig:
+                        expires_at_ms: int | None = None) -> VendoraOAuthRig:
     """``expires_at_ms`` is the seeded row's clock expiry; default: an hour ahead, so only the
     vendor's 401 (early revocation/expiry) can trigger the refresh."""
-    from tests.e2e.core.providers._anthropic_helpers import become_subreaper
+    from tests.e2e.core.providers._vendora_helpers import become_subreaper
     from tests.fakes.providers.oauth_token_server import OAuthTokenServer, TLSInterceptProxy, make_test_ca
 
     # The child's first connect spawns the profile's gateway daemon (detached, reparented to init);
     # as subreaper it stays in this test's tree so ``kill_tagged`` passes the live-system guard.
     become_subreaper()
-    ca = make_test_ca(root / "ca", ANTHROPIC_TOKEN_HOSTS)
+    ca = make_test_ca(root / "ca", VENDORA_TOKEN_HOSTS)
     tokens = OAuthTokenServer().start()
-    proxy = TLSInterceptProxy(tokens, ca, ANTHROPIC_TOKEN_HOSTS).start()
+    proxy = TLSInterceptProxy(tokens, ca, VENDORA_TOKEN_HOSTS).start()
     def responder(record: dict[str, Any]) -> Response:
         return resolve(decide(record))
 
-    messages = AnthropicMessagesServer(responder, aux=responder, models=[MODEL]).start()
+    messages = VendoraMessagesServer(responder, aux=responder, models=[MODEL]).start()
     fh = make_home(root)
     fh.write_config({
-        "model": {"provider": "anthropic", "default": MODEL, "base_url": messages.base_url},
+        "model": {"provider": "vendora", "default": MODEL, "base_url": messages.base_url},
         "auxiliary": {"title_generation": {"enabled": title_generation}},
     })
     seed = tokens.seed_refresh_token()
@@ -236,8 +236,8 @@ def start_anthropic_rig(root: Path, decide: Callable[[dict[str, Any]], Any], *,
         rows.append({"id": f"e{i}", "label": f"acct-{i}", "auth_type": "oauth", "priority": i - 1,
                      "source": "manual", "access_token": f"sk-ant-oat01-e2e-spare-{i}",
                      "refresh_token": tokens.seed_refresh_token(), "expires_at_ms": int(time.time() * 1000) + 3_600_000})
-    fh.write_auth({"version": 1, "credential_pool": {"anthropic": rows}})
+    fh.write_auth({"version": 1, "credential_pool": {"vendora": rows}})
     loopback = "127.0.0.1,localhost"
     env = {"HTTPS_PROXY": proxy.url, "https_proxy": proxy.url, "NO_PROXY": loopback, "no_proxy": loopback,
            "SSL_CERT_FILE": str(ca.ca_pem)}
-    return AnthropicOAuthRig(fh=fh, tokens=tokens, proxy=proxy, messages=messages, seed_refresh=seed, child_env=env)
+    return VendoraOAuthRig(fh=fh, tokens=tokens, proxy=proxy, messages=messages, seed_refresh=seed, child_env=env)

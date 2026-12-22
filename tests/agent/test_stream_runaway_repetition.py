@@ -46,7 +46,7 @@ _LOOP_BUDGET = 100_000
 
 
 class _FakeEndpoint:
-    """Local endpoint streaming one reply per request, on the chat or the Anthropic wire."""
+    """Local endpoint streaming one reply per request, on the chat or the Vendora wire."""
 
     def __init__(self, channel: str, text: str, *, endless: bool, prefix: str = "") -> None:
         self.channel, self.text, self.endless, self.prefix = channel, text, endless, prefix
@@ -73,7 +73,7 @@ class _FakeEndpoint:
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Connection", "close")
                 self.end_headers()
-                frames = endpoint._anthropic_frames() if self.path.endswith("/messages") else endpoint._chat_frames()
+                frames = endpoint._vendora_frames() if self.path.endswith("/messages") else endpoint._chat_frames()
                 try:
                     for frame in frames:
                         self.wfile.write(frame.encode())
@@ -121,7 +121,7 @@ class _FakeEndpoint:
         yield chunk({}, "stop")
         yield "data: [DONE]\n\n"
 
-    def _anthropic_frames(self):
+    def _vendora_frames(self):
         thinking = self.channel == "reasoning"
 
         def event(kind, **payload):
@@ -194,11 +194,11 @@ def _run_turn(server: _FakeEndpoint, api_mode: str) -> dict:
     [
         ("chat_completions", "content", _CYCLE_125650, ""),
         ("chat_completions", _LOOP_BEHIND_DETAILS, _CYCLE_125650, ""),
-        ("anthropic_messages", "content", _STATUS_LINE_78551, ""),
-        ("anthropic_messages", "reasoning", _CYCLE_125650, ""),
+        ("vendora_messages", "content", _STATUS_LINE_78551, ""),
+        ("vendora_messages", "reasoning", _CYCLE_125650, ""),
         ("chat_completions", "content", _CYCLE_125650, _LONG_PREFIX),
     ],
-    ids=["chat-content", "chat-reasoning-behind-details", "anthropic-text", "anthropic-thinking",
+    ids=["chat-content", "chat-reasoning-behind-details", "vendora-text", "vendora-thinking",
          "chat-loop-after-long-prefix"],
 )
 def test_looping_stream_is_cut_without_a_stream_callback(endpoint, api_mode, channel, loop, prefix):

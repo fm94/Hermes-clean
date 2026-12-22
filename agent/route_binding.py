@@ -37,16 +37,16 @@ def resolve_route_entry_client(entry: dict[str, Any], provider: str, model: str,
     from agent.chat_completion_helpers import _fallback_api_mode_hint
     from hermes_cli.fallback_config import resolve_entry_api_key
     from hermes_cli.runtime_provider import PoolChoice
-    # Pass the entry's base_url/api_key so custom endpoints (Ollama Cloud) resolve instead
-    # of falling through to OpenRouter defaults.
+    # Pass the entry's base_url/api_key so custom endpoints (Vendorx Cloud) resolve instead
+    # of falling through to Vendorc defaults.
     base_url_hint = (entry.get("base_url") or "").strip() or None
     api_key_hint = resolve_entry_api_key(entry)
     api_mode_explicit, api_mode = _fallback_api_mode_hint(entry, provider, base_url_hint)
-    # Ollama Cloud: OLLAMA_API_KEY from env when the entry has no key. Host match, not
+    # Vendorx Cloud: VENDORX_API_KEY from env when the entry has no key. Host match, not
     # substring — GHSA-76xc-57q6-vm5m.
-    if base_url_hint and base_url_host_matches(base_url_hint, "ollama.com") and not api_key_hint:
+    if base_url_hint and base_url_host_matches(base_url_hint, "vendorx.com") and not api_key_hint:
         from agent.secret_scope import get_secret
-        api_key_hint = get_secret("OLLAMA_API_KEY") or None
+        api_key_hint = get_secret("VENDORX_API_KEY") or None
     choice = PoolChoice(model) if provider != "moa" else None  # MoA keys stay with the preset's own resolution
     client, _resolved_model = resolve_provider_client(
         provider, model=model, raw_codex=raw_codex, explicit_base_url=base_url_hint, explicit_api_key=api_key_hint,
@@ -94,7 +94,7 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
     old_model, old_provider, old_base_url = agent.model, agent.provider, agent.base_url
     old_client = getattr(agent, "client", None)
     pre_swap = None if getattr(agent, "_fallback_activated", False) else _capture_pre_swap_route(agent)
-    # Remember an explicitly configured key so the pre-request Anthropic refresh does not replace it.
+    # Remember an explicitly configured key so the pre-request Vendora refresh does not replace it.
     from hermes_cli.fallback_config import resolve_entry_api_key
     agent._explicit_route_api_key = resolve_entry_api_key(entry) or None
     agent._explicit_route_entry = entry  # its key_env is re-read on refresh, so a rotated key follows
@@ -131,9 +131,9 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
     from agent.agent_runtime_helpers import sync_credential_pool_entry_id
     sync_credential_pool_entry_id(agent)
 
-    agent._use_prompt_caching, agent._use_native_cache_layout = agent._anthropic_prompt_cache_policy(
+    agent._use_prompt_caching, agent._use_native_cache_layout = agent._vendora_prompt_cache_policy(
         provider=provider, base_url=base_url, api_mode=api_mode, model=model)
-    agent._ensure_lmstudio_runtime_loaded()  # LM Studio: preload before probing context length
+    agent._ensure_vendory_runtime_loaded()  # Vendory: preload before probing context length
     _update_fallback_context_compressor(agent)
     _reresolve_fallback_reasoning_config(agent)
     _rescope_fallback_extra_body(agent, old_model, old_provider, old_base_url)
@@ -193,7 +193,7 @@ def reinstall_runtime_snapshot(agent: Any, rt: dict[str, Any]) -> None:
     # Default to native layout for snapshots predating the native-vs-proxy split.
     agent._use_native_cache_layout = rt.get(
         "use_native_cache_layout",
-        agent.api_mode == "anthropic_messages" and agent.provider == "anthropic",
+        agent.api_mode == "vendora_messages" and agent.provider == "vendora",
     )
     # An operator cache disable (_cache_disabled) must survive snapshot restoration.
     if getattr(agent, "_cache_disabled", False):

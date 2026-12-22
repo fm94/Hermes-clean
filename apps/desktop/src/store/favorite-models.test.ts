@@ -27,36 +27,36 @@ afterEach(() => {
 describe('favorite models keep their starred order', () => {
   it('appends new favorites after existing ones', () => {
     toggleFavoriteModel('nous', 'opus-5')
-    toggleFavoriteModel('anthropic', 'claude-sonnet-5')
+    toggleFavoriteModel('vendora', 'vendorb-sonnet-5')
 
     expect($favoriteModels.get()).toEqual([
       favoriteModelKey('nous', 'opus-5'),
-      favoriteModelKey('anthropic', 'claude-sonnet-5')
+      favoriteModelKey('vendora', 'vendorb-sonnet-5')
     ])
   })
 
   it('unfavoriting leaves the remaining order intact', () => {
     toggleFavoriteModel('nous', 'opus-5')
-    toggleFavoriteModel('anthropic', 'claude-sonnet-5')
-    toggleFavoriteModel('google', 'gemini-3.1-pro')
+    toggleFavoriteModel('vendora', 'vendorb-sonnet-5')
+    toggleFavoriteModel('google', 'vendord-3.1-pro')
 
-    toggleFavoriteModel('anthropic', 'claude-sonnet-5')
+    toggleFavoriteModel('vendora', 'vendorb-sonnet-5')
 
     expect($favoriteModels.get()).toEqual([
       favoriteModelKey('nous', 'opus-5'),
-      favoriteModelKey('google', 'gemini-3.1-pro')
+      favoriteModelKey('google', 'vendord-3.1-pro')
     ])
   })
 
   it('re-starring an unfavorited model puts it at the end, not back in its old slot', () => {
     toggleFavoriteModel('nous', 'opus-5')
-    toggleFavoriteModel('google', 'gemini-3.1-pro')
+    toggleFavoriteModel('google', 'vendord-3.1-pro')
 
     toggleFavoriteModel('nous', 'opus-5')
     toggleFavoriteModel('nous', 'opus-5')
 
     expect($favoriteModels.get()).toEqual([
-      favoriteModelKey('google', 'gemini-3.1-pro'),
+      favoriteModelKey('google', 'vendord-3.1-pro'),
       favoriteModelKey('nous', 'opus-5')
     ])
   })
@@ -80,13 +80,13 @@ describe('favorites persist', () => {
 })
 
 // Models from different providers can share an id (an aggregator and the lab
-// both serve `claude-opus-5`); starring one must not star the other.
+// both serve `vendorb-opus-5`); starring one must not star the other.
 describe('favorites are provider-scoped', () => {
   it('does not report a same-named model on another provider as a favorite', () => {
-    toggleFavoriteModel('nous', 'claude-opus-5')
+    toggleFavoriteModel('nous', 'vendorb-opus-5')
 
-    expect(isModelFavorite('nous', 'claude-opus-5')).toBe(true)
-    expect(isModelFavorite('openrouter', 'claude-opus-5')).toBe(false)
+    expect(isModelFavorite('nous', 'vendorb-opus-5')).toBe(true)
+    expect(isModelFavorite('vendorc', 'vendorb-opus-5')).toBe(false)
   })
 })
 
@@ -94,7 +94,7 @@ describe('favorites are provider-scoped', () => {
 // it must not grow a duplicate entry for one model.
 describe('the favorites list dedupes on replace', () => {
   it('collapses duplicate keys', () => {
-    const key = favoriteModelKey('google', 'gemini-3.1-pro')
+    const key = favoriteModelKey('google', 'vendord-3.1-pro')
 
     setFavoriteModels([key, key])
 

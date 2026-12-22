@@ -65,10 +65,10 @@ def _create_legacy_ledger_without_adapter_profile(db):
             owner_pid INTEGER, owner_started_at INTEGER, last_error TEXT
         )
     """)
-    for oid, key in (("ob_gone", "agent:gone:feishu:dm:chatA"), ("ob_keep", "agent:keepme:feishu:dm:chatB")):
+    for oid, key in (("ob_gone", "agent:gone:vendorbd:dm:chatA"), ("ob_keep", "agent:keepme:vendorbd:dm:chatB")):
         db._write_sql(
             "INSERT INTO delivery_obligations (obligation_id, session_key, platform, chat_id, "
-            "content, state, created_at, updated_at) VALUES (?, ?, 'feishu', 'c', 'hi', 'pending', 1, 1)",
+            "content, state, created_at, updated_at) VALUES (?, ?, 'vendorbd', 'c', 'hi', 'pending', 1, 1)",
             (oid, key))
 
 
@@ -82,7 +82,7 @@ def _write_obligation(db, obligation_id, session_key, chat_id, profile, state="p
             "INSERT INTO delivery_obligations (obligation_id, session_key, platform, chat_id, "
             "content, state, created_at, updated_at, adapter_profile) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (obligation_id, session_key, "feishu", chat_id, "hi", state, now, now, profile),
+            (obligation_id, session_key, "vendorbd", chat_id, "hi", state, now, now, profile),
         )
     db._execute_write(write)
 
@@ -90,11 +90,11 @@ def _write_obligation(db, obligation_id, session_key, chat_id, profile, state="p
 class TestPurgeProfileState:
     def test_purges_routing_and_heartbeats_but_keeps_bystanders(self, db, store):
         store.routing.upsert_routing_entry(
-            "agent:gone:feishu:dm:chatA", json.dumps({"session_key": "agent:gone:feishu:dm:chatA"}),
+            "agent:gone:vendorbd:dm:chatA", json.dumps({"session_key": "agent:gone:vendorbd:dm:chatA"}),
             routing_scope="/root/sessions")
         store.routing.upsert_routing_entry(
-            "agent:keepme:feishu:dm:chatB",
-            json.dumps({"session_key": "agent:keepme:feishu:dm:chatB"}), routing_scope="/root/sessions")
+            "agent:keepme:vendorbd:dm:chatB",
+            json.dumps({"session_key": "agent:keepme:vendorbd:dm:chatB"}), routing_scope="/root/sessions")
         store.maintenance.register_backend_heartbeat(
             backend_id="be-gone", pid=1, started_at=time.time(), profile="gone", host="h")
         store.maintenance.register_backend_heartbeat(
@@ -105,8 +105,8 @@ class TestPurgeProfileState:
         assert counts["gateway_routing"] == 1
         assert counts["gateway_heartbeats"] == 1
         routing = store.routing.load_routing_entries(routing_scope="/root/sessions")
-        assert "agent:gone:feishu:dm:chatA" not in routing
-        assert "agent:keepme:feishu:dm:chatB" in routing
+        assert "agent:gone:vendorbd:dm:chatA" not in routing
+        assert "agent:keepme:vendorbd:dm:chatB" in routing
         assert db._read_one(
             "SELECT profile FROM gateway_heartbeats WHERE backend_id = ?",
             ("be-keep",))["profile"] == "keepme"
@@ -115,12 +115,12 @@ class TestPurgeProfileState:
 
     def test_abandons_pending_deliveries_instead_of_deleting_them(self, db, store):
         """A pending obligation is delivery state, not identity: terminalize it, never drop it."""
-        _write_obligation(db, "ob-gone", "agent:gone:feishu:dm:chatA", "chatA", "gone")
+        _write_obligation(db, "ob-gone", "agent:gone:vendorbd:dm:chatA", "chatA", "gone")
         _write_obligation(
-            db, "ob-gone-done", "agent:gone:feishu:dm:chatB", "chatB", "gone",
+            db, "ob-gone-done", "agent:gone:vendorbd:dm:chatB", "chatB", "gone",
             state="delivered")
         _write_obligation(
-            db, "ob-keep", "agent:keepme:feishu:dm:chatC", "chatC", "keepme")
+            db, "ob-keep", "agent:keepme:vendorbd:dm:chatC", "chatC", "keepme")
 
         counts = _purge(store, "gone")
 
@@ -145,7 +145,7 @@ class TestPurgeProfileState:
         history, and nothing here pins the row's stale ownership either.
         """
         create_session(
-            db, "sess_gone", "feishu", session_key="agent:gone:feishu:dm:chatA",
+            db, "sess_gone", "vendorbd", session_key="agent:gone:vendorbd:dm:chatA",
             profile_name="gone", chat_id="chatA", chat_type="dm",
         )
 
@@ -188,17 +188,17 @@ class TestPurgeProfileState:
 
     def test_underscore_in_profile_name_is_not_a_like_wildcard(self, db, store):
         store.routing.upsert_routing_entry(
-            "agent:foo_bar:feishu:dm:chatA",
-            json.dumps({"session_key": "agent:foo_bar:feishu:dm:chatA"}), routing_scope="/root/sessions")
+            "agent:foo_bar:vendorbd:dm:chatA",
+            json.dumps({"session_key": "agent:foo_bar:vendorbd:dm:chatA"}), routing_scope="/root/sessions")
         store.routing.upsert_routing_entry(
-            "agent:fooXbar:feishu:dm:chatB",
-            json.dumps({"session_key": "agent:fooXbar:feishu:dm:chatB"}), routing_scope="/root/sessions")
+            "agent:fooXbar:vendorbd:dm:chatB",
+            json.dumps({"session_key": "agent:fooXbar:vendorbd:dm:chatB"}), routing_scope="/root/sessions")
 
         _purge(store, "foo_bar")
 
         routing = store.routing.load_routing_entries(routing_scope="/root/sessions")
-        assert "agent:foo_bar:feishu:dm:chatA" not in routing
-        assert "agent:fooXbar:feishu:dm:chatB" in routing
+        assert "agent:foo_bar:vendorbd:dm:chatA" not in routing
+        assert "agent:fooXbar:vendorbd:dm:chatB" in routing
 
     def test_purges_legacy_v2_topic_binding_by_session_key(self, db, store):
         """Purge is safe on old tables and leaves unrelated namespace rows intact."""

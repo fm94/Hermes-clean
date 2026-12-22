@@ -73,15 +73,15 @@ def exercise_surfaces(agent, captures, url, home, config):
     assert results["internal-review-budget"][0]["body"]["max_tokens"] == 43
 
     import boto3
-    from agent.transports.bedrock import BedrockTransport
-    native = boto3.client("bedrock-runtime", region_name="us-east-1", endpoint_url=url,
+    from agent.transports.vendorn import VendornTransport
+    native = boto3.client("vendorn-runtime", region_name="us-east-1", endpoint_url=url,
                           aws_access_key_id="fixture", aws_secret_access_key="fixture")
-    kwargs = BedrockTransport().build_kwargs("amazon.nova-pro-v1:0", [{"role": "user", "content": "fixture"}])
-    kwargs.pop("__bedrock_converse__", None)
-    kwargs.pop("__bedrock_region__", None)
+    kwargs = VendornTransport().build_kwargs("amazon.nova-pro-v1:0", [{"role": "user", "content": "fixture"}])
+    kwargs.pop("__vendorn_converse__", None)
+    kwargs.pop("__vendorn_region__", None)
     start = len(captures)
     native.converse(**kwargs)
-    results["bedrock-sdk-local-not-aws"] = captures[start:]
+    results["vendorn-sdk-local-not-aws"] = captures[start:]
 
     master, slave = pty.openpty()
     env = {k: v for k, v in os.environ.items() if not any(s in k for s in ("API_KEY", "TOKEN", "SECRET"))}

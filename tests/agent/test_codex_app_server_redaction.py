@@ -53,7 +53,7 @@ def _run(tmp_path, turn) -> tuple[dict, list[tuple]]:
     db = SessionDB(db_path)
     try:
         db.create_session(session_id="s1", source="cli", model="codex")
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                         skip_context_files=True, skip_memory=True, session_db=db, session_id="s1")
         agent._session_db_created = True
         agent._codex_session = MagicMock()
@@ -108,7 +108,7 @@ def test_final_reply_with_a_secret_stays_the_visible_final_row(tmp_path, monkeyp
     db = SessionDB(db_path)
     try:
         db.create_session(session_id="s1", source="cli", model="codex")
-        agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
+        agent = AIAgent(api_key="test-key", base_url="https://vendorc.ai/api/v1", quiet_mode=True,
                         skip_context_files=True, skip_memory=True, session_db=db, session_id="s1")
         agent._session_db_created = True
         agent._codex_session = MagicMock()

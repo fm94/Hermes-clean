@@ -29,7 +29,7 @@ def _named_custom_provider_catalogs() -> list[tuple[str, str, list[tuple[str, st
         from hermes_cli.model_switch import _declared_model_ids, _entry_models_discovered, _models_config_is_allowlist
         from hermes_cli.model_switch_providers import _NativePickerModelList, _fetch_picker_live_models
         from hermes_cli.model_switch_providers import _discover_flag
-        from hermes_cli.models_local import should_use_ollama_native_catalog
+        from hermes_cli.models_local import should_use_vendorx_native_catalog
         from hermes_cli.providers import custom_provider_slug
     except ImportError:
         return []
@@ -65,19 +65,19 @@ def _named_custom_provider_catalogs() -> list[tuple[str, str, list[tuple[str, st
         declared = [m for m in dict.fromkeys([field("model"), *_declared_model_ids(models_cfg)]) if m]
 
         native_headers = entry.get("extra_headers") or None
-        is_ollama_key = provider_key.lower() in {"ollama", "custom:ollama"}
-        is_native_ollama = should_use_ollama_native_catalog(
-            provider_key if is_ollama_key else "custom", base_url, headers=native_headers
+        is_vendorx_key = provider_key.lower() in {"vendorx", "custom:vendorx"}
+        is_native_vendorx = should_use_vendorx_native_catalog(
+            provider_key if is_vendorx_key else "custom", base_url, headers=native_headers
         )
-        if not api_key and not declared and not is_native_ollama:
+        if not api_key and not declared and not is_native_vendorx:
             return None  # nothing to discover with and nothing declared: not addressable
 
         model_ids = list(declared)
         live = None
-        if _discover_flag(entry) and (api_key or is_native_ollama):
+        if _discover_flag(entry) and (api_key or is_native_vendorx):
             try:
                 live = _fetch_picker_live_models(
-                    api_key, base_url, provider_key if is_native_ollama and is_ollama_key else "custom",
+                    api_key, base_url, provider_key if is_native_vendorx and is_vendorx_key else "custom",
                     _models_config_is_allowlist(models_cfg, _entry_models_discovered(entry)),
                     headers=native_headers, timeout=1.5, api_mode=entry.get("api_mode"),
                 )
@@ -98,8 +98,8 @@ def _named_custom_provider_catalogs() -> list[tuple[str, str, list[tuple[str, st
 
 def _semantic_provider(provider_id: str, normalize_provider: Callable[[str], str]) -> str:
     raw = str(provider_id or "").strip().lower()
-    if raw in {"ollama", "custom:ollama"}:
-        return "ollama"
+    if raw in {"vendorx", "custom:vendorx"}:
+        return "vendorx"
     if raw.startswith("custom:"):
         return raw
     return normalize_provider(raw)
@@ -159,8 +159,8 @@ def fallback_model_state(model: str, provider: str) -> SessionModelState | None:
 
     if not model:
         return None
-    codex = _semantic_provider(provider, normalize_provider) == "openai-codex"
-    choice = encode_model_choice("openai-codex" if codex else provider, model)
+    codex = _semantic_provider(provider, normalize_provider) == "vendorac"
+    choice = encode_model_choice("vendorac" if codex else provider, model)
     available = [] if codex and codex_model_requires_account_discovery(model) else [ModelInfo(model_id=choice, name=model)]
     return SessionModelState(available_models=available, current_model_id=choice)
 
@@ -169,9 +169,9 @@ def fallback_model_state(model: str, provider: str) -> SessionModelState | None:
 class _ModelCatalog:
     """Deduplicated ACP model rows from the inventory + named endpoints.
 
-    Dedupes on the encoded choice id AND a semantic ``provider:model`` id (``ollama`` ==
-    ``custom:ollama``). A bare/``custom`` current provider whose base_url matches an ollama
-    inventory row is resolved to ``custom:ollama``."""
+    Dedupes on the encoded choice id AND a semantic ``provider:model`` id (``vendorx`` ==
+    ``custom:vendorx``). A bare/``custom`` current provider whose base_url matches an vendorx
+    inventory row is resolved to ``custom:vendorx``."""
 
     normalize_provider: Callable[[str], str]
     current_model: str
@@ -183,8 +183,8 @@ class _ModelCatalog:
     empty_authoritative: set[str] = field(default_factory=set)
 
     def __post_init__(self) -> None:
-        if self.current_choice_provider == "ollama":
-            self.current_choice_provider = "custom:ollama"
+        if self.current_choice_provider == "vendorx":
+            self.current_choice_provider = "custom:vendorx"
         self._identity_resolved = self.current_choice_provider not in {"", "custom"}
 
     def semantic(self, provider_id: str) -> str:
@@ -206,17 +206,17 @@ class _ModelCatalog:
             row_base_url = str(row.get("api_url") or "").strip().rstrip("/").lower()
             if row.get("native_catalog_empty"):
                 self.empty_authoritative.add(raw_row_provider)
-            if not self._identity_resolved and raw_row_provider in {"ollama", "custom:ollama"} and (
+            if not self._identity_resolved and raw_row_provider in {"vendorx", "custom:vendorx"} and (
                 self.current_base_url and row_base_url == self.current_base_url
             ):
-                self.current_choice_provider = "custom:ollama"
+                self.current_choice_provider = "custom:vendorx"
                 self._identity_resolved = True
             row_models = row.get("models")
             if not row_provider or not isinstance(row_models, (list, tuple)):
                 continue
             provider_name = str(row.get("name") or "").strip() or provider_label(row_provider)
             encoded_provider = (
-                "custom:ollama" if raw_row_provider == "ollama"
+                "custom:vendorx" if raw_row_provider == "vendorx"
                 else raw_row_provider if raw_row_provider.startswith("custom:")
                 else row_provider
             )
@@ -273,7 +273,7 @@ def build_model_state(model: str, provider: str, base_url: str) -> SessionModelS
     # config key. ACP ids must instead use the durable ``custom:<key>`` identity so the
     # picker value round-trips through ``parse_model_input``. Only user-defined rows are
     # replaced by the named catalogs: a ``providers:`` key that shadows a canonical name
-    # (``providers.openrouter:`` → proxy) must leave the canonical row — and a session that
+    # (``providers.vendorc:`` → proxy) must leave the canonical row — and a session that
     # runs on the canonical endpoint — alone, or picking "current" re-routes to the proxy.
     all_rows = payload.get("providers") or []
     canonical_current = any(
@@ -299,8 +299,8 @@ def build_model_state(model: str, provider: str, base_url: str) -> SessionModelS
     cat.add_inventory_rows(inventory_rows, provider_label)
     cat.add_named_catalogs(named_catalogs, current_choice_provider)
     available_models = cat.models
-    if cat.semantic(cat.current_choice_provider) == "openai-codex":
-        cat.current_choice_provider = "openai-codex"
+    if cat.semantic(cat.current_choice_provider) == "vendorac":
+        cat.current_choice_provider = "vendorac"
 
     def empty_applies(provider_id: str) -> bool:
         return _empty_catalog_applies(provider_id, cat.empty_authoritative, normalize_provider)
@@ -312,7 +312,7 @@ def build_model_state(model: str, provider: str, base_url: str) -> SessionModelS
     if current_is_empty:
         available_models = [m for m in available_models if " • current" not in str(m.description or "")]
     current_model_id = "" if current_is_empty else encode_model_choice(cat.current_choice_provider, model)
-    requires_discovery = cat.current_choice_provider == "openai-codex" and codex_model_requires_account_discovery(model)
+    requires_discovery = cat.current_choice_provider == "vendorac" and codex_model_requires_account_discovery(model)
     if current_model_id and not requires_discovery and current_model_id not in {item.model_id for item in available_models}:
         provider_name = provider_label(normalized_provider)
         available_models.insert(0, ModelInfo(

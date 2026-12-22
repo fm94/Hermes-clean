@@ -1,4 +1,4 @@
-"""A Grok Voice hand-off keeps its contract through the durable FIFO (native admission).
+"""A Vendore Voice hand-off keeps its contract through the durable FIFO (native admission).
 
 The FIFO runs a restored copy of the adapter's event: the hand-off flags must survive that
 snapshot, and the delivery choice the turn makes on the copy (the voice model spoke the answer)

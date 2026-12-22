@@ -57,7 +57,7 @@ class TestCronNextRunHoldsConfiguredWallClock:
 
 
 class TestFallBackStrictlyAfterContract:
-    """qwen-code#11723 class: a naive wall clock re-attached to the zone resolves the
+    """vendorag-code#11723 class: a naive wall clock re-attached to the zone resolves the
     repeated autumn hour to its earlier occurrence, so a base inside the second
     occurrence used to get a next_run in the PAST (immediate re-fire loop)."""
 

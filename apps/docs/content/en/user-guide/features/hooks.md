@@ -592,7 +592,7 @@ return {"action": "modify", "args": {"new_string": "fixed content"}}
 
 The returned `args` dictionary is shallow-merged over the original tool arguments before the tool executes. Multiple `modify` hooks accumulate — each hook's keys are merged into one accumulated dict built from the original args, so hook A changing `path` and hook B changing `content` both survive. If two hooks modify the same key, the later hook wins.
 
-Shell hooks also accept the Claude Code-compatible format:
+Shell hooks also accept the Vendorb Code-compatible format:
 
 ```json
 {"decision": "modify", "tool_input": {"new_string": "fixed content"}}
@@ -722,7 +722,7 @@ def my_callback(session_id: str, user_message: str, conversation_history: list,
 | `user_message` | `str \| list` | The user's original message for this turn (before any skill injection). A multimodal turn (image or other attachment) is the list of content parts, exactly as sent |
 | `conversation_history` | `list` | Copy of the full message list (OpenAI format: `[{"role": "user", "content": "..."}]`) |
 | `is_first_turn` | `bool` | `True` if this is the first turn of a new session, `False` on subsequent turns |
-| `model` | `str` | The model identifier (e.g. `"anthropic/claude-sonnet-4.6"`) |
+| `model` | `str` | The model identifier (e.g. `"vendora/vendorb-sonnet-4.6"`) |
 | `platform` | `str` | Where the session is running: `"cli"`, `"telegram"`, `"discord"`, etc. |
 
 **Fires:** In `agent/turn_context.py` (turn preparation for `run_conversation()` in `agent/conversation_loop.py`), after context compression but before the main `while` loop. Fires once per `run_conversation()` call (i.e. once per user turn), not once per API call within the tool loop.
@@ -914,7 +914,7 @@ Scope a hook to the coding context by checking `coding` and make it one-shot wit
 return {"action": "continue", "message": "Run the formatter on your changes, then finish."}
 ```
 
-The `message` is appended as a synthetic user turn and the loop runs again. The Claude-Code Stop shape (`{"decision": "block", "reason": "..."}`, where blocking the stop means *keep going*) is accepted too. A directive with no message — or any other return — lets the turn finish.
+The `message` is appended as a synthetic user turn and the loop runs again. The Vendorb-Code Stop shape (`{"decision": "block", "reason": "..."}`, where blocking the stop means *keep going*) is accepted too. A directive with no message — or any other return — lets the turn finish.
 
 **Bounded:** consecutive continue directives in one turn are capped by `agent.max_verify_nudges` (default 3), so a hook that always says continue can never trap the loop. The attempted answer is kept in history but not surfaced to the user while the agent is being nudged.
 
@@ -1836,7 +1836,7 @@ def my_callback(
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `file_path` | `str` | Absolute path to the audio file about to be transcribed. Read-only. |
-| `provider` | `str` | Resolved STT provider (`local`, `groq`, `openai`, `mistral`, `xai`, `elevenlabs`, `deepinfra`, `local_command`, a command provider name, or a plugin provider name). |
+| `provider` | `str` | Resolved STT provider (`local`, `vendorh`, `openai`, `vendorg`, `vendorf`, `vendorz`, `vendorl`, `local_command`, a command provider name, or a plugin provider name). |
 | `model` | `str \| None` | Model resolved so far, or `None` when the backend default applies. |
 | `language` | `str \| None` | Language from the provider's config section, or `None`. |
 | `prompt` | `str \| None` | The static [`stt.prompt`](../configuration.mdx#transcription-prompt-vocabulary-hints) value, or `None`. |
@@ -1858,7 +1858,7 @@ def register(ctx):
     ctx.register_hook("pre_transcription", add_vocab)
 ```
 
-Not every backend accepts a prompt. `local` maps it to faster-whisper's `initial_prompt`; `openai`, `groq`, `mistral`, and `deepinfra` send it as `prompt`; `xai`, `elevenlabs`, `local_command`, and `type: command` providers log at DEBUG and transcribe without it. See the [provider support table](../configuration.mdx#transcription-prompt-vocabulary-hints) for the full matrix and the privacy boundary. Hook-plumbing errors are fail-open: the dispatch continues with the unmodified request.
+Not every backend accepts a prompt. `local` maps it to faster-whisper's `initial_prompt`; `openai`, `vendorh`, `vendorg`, and `vendorl` send it as `prompt`; `vendorf`, `vendorz`, `local_command`, and `type: command` providers log at DEBUG and transcribe without it. See the [provider support table](../configuration.mdx#transcription-prompt-vocabulary-hints) for the full matrix and the privacy boundary. Hook-plumbing errors are fail-open: the dispatch continues with the unmodified request.
 
 ---
 
@@ -1960,7 +1960,7 @@ def my_callback(
 |-----------|------|-------------|
 | `response_text` | `str` | The assistant's final response text for this turn. |
 | `session_id` | `str` | Session ID for this conversation (may be empty for one-shot runs). |
-| `model` | `str` | Model name that produced the response (e.g. `anthropic/claude-sonnet-4.6`). |
+| `model` | `str` | Model name that produced the response (e.g. `vendora/vendorb-sonnet-4.6`). |
 | `platform` | `str` | Delivery platform (`cli`, `telegram`, `discord`, …; empty when unset). |
 
 **Return value:** Non-empty `str` to replace the response text, `None` or empty string to leave it unchanged. **First non-empty string wins** when multiple plugins register. Unlike the tool and terminal transforms, an empty string is not accepted as a replacement.
@@ -2033,11 +2033,11 @@ Fires for a failed provider attempt with status/retry timing, an `error` object,
 
 #### `llm_http_response`
 
-Fires when the headers of a model HTTP response arrive, before the SDK parses the body or starts streaming. It covers the primary OpenAI-compatible and Anthropic clients and the HTTPX-backed auxiliary clients, and fires once per HTTP response, so error statuses and each SDK retry are seen. `status_code` is the HTTP status. `get_header(name)` returns one header value, or `None` when the header is missing, repeated, or longer than 4096 characters; call it only during the callback. No body, URL, client, or header collection is supplied, and a received header does not establish that the body was delivered.
+Fires when the headers of a model HTTP response arrive, before the SDK parses the body or starts streaming. It covers the primary OpenAI-compatible and Vendora clients and the HTTPX-backed auxiliary clients, and fires once per HTTP response, so error statuses and each SDK retry are seen. `status_code` is the HTTP status. `get_header(name)` returns one header value, or `None` when the header is missing, repeated, or longer than 4096 characters; call it only during the callback. No body, URL, client, or header collection is supplied, and a received header does not establish that the body was delivered.
 
 The callback runs inline in the active model-call context, on the thread or event loop that made the request, and `plugins.hook_callback_timeout` does not bound it: keep it synchronous, short, and nonblocking. An `async def` callback is refused at registration. Results are ignored, and an exception does not change the HTTP result. A response that arrives while plugins are reloading is not observed.
 
-This hook is for in-process Python plugins. Shell hooks cannot register it, and a plugin that registers it does not load under `plugins.isolation: host`. Clients that do not use HTTPX (process-backed providers, the Bedrock Converse client) and requests made by tool subprocesses do not emit it.
+This hook is for in-process Python plugins. Shell hooks cannot register it, and a plugin that registers it does not load under `plugins.isolation: host`. Clients that do not use HTTPX (process-backed providers, the Vendorn Converse client) and requests made by tool subprocesses do not emit it.
 
 ### Auxiliary-call observer hooks
 
@@ -2117,10 +2117,10 @@ hooks:
       timeout: <seconds>         # Optional; default 60, capped at 300
                                  # (async_rewake: default 3600, capped at 86400)
       fail_closed: <bool>        # Optional; default false. pre_tool_call only.
-                                 # `failClosed` also accepted (Cursor/Claude Code compat)
+                                 # `failClosed` also accepted (Cursor/Vendorb Code compat)
       async_rewake: <bool>       # Optional; default false. Run in the background and
                                  # wake the session on exit 2 (see "Async rewake").
-                                 # `asyncRewake` also accepted (Claude Code compat)
+                                 # `asyncRewake` also accepted (Vendorb Code compat)
       max_consecutive_wakes: <n> # Optional; async_rewake only. Default 20, 0 = no limit.
 
 hooks_auto_accept: false         # See "Consent model" below
@@ -2164,15 +2164,15 @@ The same field is included by the shared outbound-webhook payload builder.
 
 ```jsonc
 // Block a pre_tool_call (both shapes accepted; normalised internally):
-{"decision": "block", "reason":  "Forbidden: rm -rf"}   // Claude-Code style
+{"decision": "block", "reason":  "Forbidden: rm -rf"}   // Vendorb-Code style
 {"action":   "block", "message": "Forbidden: rm -rf"}   // Hermes-canonical
 
 // Modify a pre_tool_call — rewrite tool args before dispatch:
 {"action": "modify", "args": {"new_string": "fixed content"}}         // Hermes-canonical
-{"decision": "modify", "tool_input": {"new_string": "fixed content"}} // Claude-Code style
+{"decision": "modify", "tool_input": {"new_string": "fixed content"}} // Vendorb-Code style
 
 // Escalate a pre_tool_call to the human-approval gate (Hermes-only; `message` and `rule_key`
-// are optional). Claude-Code's `{"decision": "approve"}` means auto-allow and is NOT mapped here:
+// are optional). Vendorb-Code's `{"decision": "approve"}` means auto-allow and is NOT mapped here:
 {"action": "approve", "message": "Why approval is required", "rule_key": "optional:scope"}
 
 // Inject context for pre_llm_call:
@@ -2191,7 +2191,7 @@ The same field is included by the shared outbound-webhook payload builder.
 
 Except for `pre_tool_call` exit code 2 described below, malformed JSON, ordinary non-zero exit codes, and timeouts fail open by default: they log a warning but do not abort the agent loop. A `fail_closed` hook changes the behavior as described below.
 
-### Exit code 2 = block (Claude Code / Cursor compatible)
+### Exit code 2 = block (Vendorb Code / Cursor compatible)
 
 A `pre_tool_call` hook that exits with code **2** blocks the tool call even when its stdout carries no block JSON. The block message is resolved in priority order:
 
@@ -2213,7 +2213,7 @@ For events whose block directive is not honored (everything except `pre_tool_cal
 
 By default shell hooks **fail open**: a spawn error, timeout, or unparseable stdout logs a warning and the action proceeds. That is the right default for observability hooks — but wrong for security gates. A crashed secret-scanner must not silently allow the tool call it was supposed to vet.
 
-Set `fail_closed: true` (or `failClosed: true`, the Cursor/Claude Code spelling) on a `pre_tool_call` entry to invert that:
+Set `fail_closed: true` (or `failClosed: true`, the Cursor/Vendorb Code spelling) on a `pre_tool_call` entry to invert that:
 
 ```yaml
 hooks:
@@ -2238,7 +2238,7 @@ With `fail_closed: true`, each of these now **blocks** the tool call with `hook 
 
 ### Async rewake: wake an idle session [#async-rewake]
 
-A hook with `async_rewake: true` runs in the background instead: the event that fired it goes on at once, the hook may wait for minutes or hours, and when it **exits 2** Hermes starts a new turn in the session that fired it, even when that session is idle. This is Hermes' counterpart of Claude Code's `asyncRewake`.
+A hook with `async_rewake: true` runs in the background instead: the event that fired it goes on at once, the hook may wait for minutes or hours, and when it **exits 2** Hermes starts a new turn in the session that fired it, even when that session is idle. This is Hermes' counterpart of Vendorb Code's `asyncRewake`.
 
 ```yaml
 hooks:
@@ -2353,7 +2353,7 @@ else
 fi
 ```
 
-#### 3. Inject `git status` into every turn (Claude-Code `UserPromptSubmit` equivalent)
+#### 3. Inject `git status` into every turn (Vendorb-Code `UserPromptSubmit` equivalent)
 
 ```yaml
 hooks:
@@ -2373,7 +2373,7 @@ else
 fi
 ```
 
-Claude Code's `UserPromptSubmit` event is intentionally not a separate Hermes event — `pre_llm_call` fires at the same place and already supports context injection. Use it here.
+Vendorb Code's `UserPromptSubmit` event is intentionally not a separate Hermes event — `pre_llm_call` fires at the same place and already supports context injection. Use it here.
 
 #### 4. Log every subagent completion
 

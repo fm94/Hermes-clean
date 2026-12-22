@@ -8,17 +8,17 @@ dependencies: [llama-cpp-python>=0.2.0]
 platforms: [linux, macos, windows]
 metadata:
   hermes:
-    tags: [llama.cpp, GGUF, Quantization, Hugging Face Hub, CPU Inference, Apple Silicon, Edge Deployment, AMD GPUs, Intel GPUs, NVIDIA, URL-first]
+    tags: [llama.cpp, GGUF, Quantization, Vendorm Hub, CPU Inference, Apple Silicon, Edge Deployment, AMD GPUs, Intel GPUs, VENDORQ, URL-first]
 ---
 
 # llama.cpp + GGUF
 
-Use this skill for local GGUF inference, quant selection, or Hugging Face repo discovery for llama.cpp.
+Use this skill for local GGUF inference, quant selection, or Vendorm repo discovery for llama.cpp.
 
 ## When to use
 
 - Run local models on CPU, Apple Silicon, CUDA, ROCm, or Intel GPUs
-- Find the right GGUF for a specific Hugging Face repo
+- Find the right GGUF for a specific Vendorm repo
 - Build a `llama-server` or `llama-cli` command from the Hub
 - Search the Hub for models that already support llama.cpp
 - Enumerate available `.gguf` files and sizes for a repo
@@ -29,11 +29,11 @@ Use this skill for local GGUF inference, quant selection, or Hugging Face repo d
 Prefer URL workflows before asking for `hf`, Python, or custom scripts.
 
 1. Search for candidate repos on the Hub:
-   - Base: `https://huggingface.co/models?apps=llama.cpp&sort=trending`
+   - Base: `https://vendorm.co/models?apps=llama.cpp&sort=trending`
    - Add `search=<term>` for a model family
    - Add `num_parameters=min:0,max:24B` or similar when the user has size constraints
 2. Open the repo with the llama.cpp local-app view:
-   - `https://huggingface.co/<repo>?local-app=llama.cpp`
+   - `https://vendorm.co/<repo>?local-app=llama.cpp`
 3. Treat the local-app snippet as the source of truth when it is visible:
    - copy the exact `llama-server` or `llama-cli` command
    - report the recommended quant exactly as HF shows it
@@ -42,11 +42,11 @@ Prefer URL workflows before asking for `hf`, Python, or custom scripts.
    - keep repo-specific labels such as `UD-Q4_K_M` or `IQ4_NL_XL`
    - if that section is not visible in the fetched page source, say so and fall back to the tree API plus generic quant guidance
 5. Query the tree API to confirm what actually exists:
-   - `https://huggingface.co/api/models/<repo>/tree/main?recursive=true`
+   - `https://vendorm.co/api/models/<repo>/tree/main?recursive=true`
    - keep entries where `type` is `file` and `path` ends with `.gguf`
    - use `path` and `size` as the source of truth for filenames and byte sizes
    - separate quantized checkpoints from `mmproj-*.gguf` projector files and `BF16/` shard files
-   - use `https://huggingface.co/<repo>/tree/main` only as a human fallback
+   - use `https://vendorm.co/<repo>/tree/main` only as a human fallback
 6. If the local-app snippet is not text-visible, reconstruct the command from the repo plus the chosen quant:
    - shorthand quant selection: `llama-server -hf <repo>:<QUANT>`
    - exact-file fallback: `llama-server --hf-repo <repo> --hf-file <filename.gguf>`
@@ -72,7 +72,7 @@ cmake -B build
 cmake --build build --config Release
 ```
 
-### Run directly from the Hugging Face Hub
+### Run directly from the Vendorm Hub
 
 ```bash
 llama-cli -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q8_0
@@ -132,7 +132,7 @@ llm = Llama(
     model_path="./model-q4_k_m.gguf",
     n_ctx=4096,
     n_gpu_layers=35,
-    chat_format="llama-3",   # or "chatml", "mistral", etc.
+    chat_format="llama-3",   # or "chatml", "vendorg", etc.
 )
 
 resp = llm.create_chat_completion(
@@ -195,21 +195,21 @@ Ignore unless requested:
 
 Use the tree API for this step:
 
-- `https://huggingface.co/api/models/<repo>/tree/main?recursive=true`
+- `https://vendorm.co/api/models/<repo>/tree/main?recursive=true`
 
-For a repo like `unsloth/Qwen3.6-35B-A3B-GGUF`, the local-app page can show quant chips such as `UD-Q4_K_M`, `UD-Q5_K_M`, `UD-Q6_K`, and `Q8_0`, while the tree API exposes exact file paths such as `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` and `Qwen3.6-35B-A3B-Q8_0.gguf` with byte sizes. Use the tree API to turn a quant label into an exact filename.
+For a repo like `unsloth/Vendorag3.6-35B-A3B-GGUF`, the local-app page can show quant chips such as `UD-Q4_K_M`, `UD-Q5_K_M`, `UD-Q6_K`, and `Q8_0`, while the tree API exposes exact file paths such as `Vendorag3.6-35B-A3B-UD-Q4_K_M.gguf` and `Vendorag3.6-35B-A3B-Q8_0.gguf` with byte sizes. Use the tree API to turn a quant label into an exact filename.
 
 ## Search patterns
 
 Use these URL shapes directly:
 
 ```text
-https://huggingface.co/models?apps=llama.cpp&sort=trending
-https://huggingface.co/models?search=<term>&apps=llama.cpp&sort=trending
-https://huggingface.co/models?search=<term>&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
-https://huggingface.co/<repo>?local-app=llama.cpp
-https://huggingface.co/api/models/<repo>/tree/main?recursive=true
-https://huggingface.co/<repo>/tree/main
+https://vendorm.co/models?apps=llama.cpp&sort=trending
+https://vendorm.co/models?search=<term>&apps=llama.cpp&sort=trending
+https://vendorm.co/models?search=<term>&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
+https://vendorm.co/<repo>?local-app=llama.cpp
+https://vendorm.co/api/models/<repo>/tree/main?recursive=true
+https://vendorm.co/<repo>/tree/main
 ```
 
 ## Output format
@@ -230,7 +230,7 @@ Source URLs:
 
 ## References
 
-- **[hub-discovery.md](references/hub-discovery.md)** - URL-only Hugging Face workflows, search patterns, GGUF extraction, and command reconstruction
+- **[hub-discovery.md](references/hub-discovery.md)** - URL-only Vendorm workflows, search patterns, GGUF extraction, and command reconstruction
 - **[advanced-usage.md](references/advanced-usage.md)** — speculative decoding, batched inference, grammar-constrained generation, LoRA, multi-GPU, custom builds, benchmark scripts
 - **[quantization.md](references/quantization.md)** — quant quality tradeoffs, when to use Q4/Q5/Q6/IQ, model size scaling, imatrix
 - **[server.md](references/server.md)** — direct-from-Hub server launch, OpenAI API endpoints, Docker deployment, NGINX load balancing, monitoring
@@ -240,10 +240,10 @@ Source URLs:
 ## Resources
 
 - **GitHub**: https://github.com/ggml-org/llama.cpp
-- **Hugging Face GGUF + llama.cpp docs**: https://huggingface.co/docs/hub/gguf-llamacpp
-- **Hugging Face Local Apps docs**: https://huggingface.co/docs/hub/main/local-apps
-- **Hugging Face Local Agents docs**: https://huggingface.co/docs/hub/agents-local
-- **Example local-app page**: https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF?local-app=llama.cpp
-- **Example tree API**: https://huggingface.co/api/models/unsloth/Qwen3.6-35B-A3B-GGUF/tree/main?recursive=true
-- **Example llama.cpp search**: https://huggingface.co/models?num_parameters=min:0,max:24B&apps=llama.cpp&sort=trending
+- **Vendorm GGUF + llama.cpp docs**: https://vendorm.co/docs/hub/gguf-llamacpp
+- **Vendorm Local Apps docs**: https://vendorm.co/docs/hub/main/local-apps
+- **Vendorm Local Agents docs**: https://vendorm.co/docs/hub/agents-local
+- **Example local-app page**: https://vendorm.co/unsloth/Vendorag3.6-35B-A3B-GGUF?local-app=llama.cpp
+- **Example tree API**: https://vendorm.co/api/models/unsloth/Vendorag3.6-35B-A3B-GGUF/tree/main?recursive=true
+- **Example llama.cpp search**: https://vendorm.co/models?num_parameters=min:0,max:24B&apps=llama.cpp&sort=trending
 - **License**: MIT

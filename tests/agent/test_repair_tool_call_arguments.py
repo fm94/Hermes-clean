@@ -60,7 +60,7 @@ class TestRepairToolCallArguments:
         assert json.loads(result) == {"items": [{"n": 1}, {"n": 2}]}
 
     # -- Balanced but misnested: the "]" of an array of objects dropped, a "}" closing in
-    # its place (#115061, deepseek-v4-flash via a portal). Counts balance, so nothing can be
+    # its place (#115061, vendorad-v4-flash via a portal). Counts balance, so nothing can be
     # appended; the missing closer has to be inserted BEFORE the misplaced one. --
 
     @pytest.mark.parametrize("raw, expected", [

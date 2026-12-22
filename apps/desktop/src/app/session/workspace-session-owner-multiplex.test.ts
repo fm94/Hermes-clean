@@ -207,14 +207,14 @@ describe('startWorkspaceSession multiplexed primary owner activation', () => {
     expect(getComposerSelectionScope()).toBe('')
 
     setCurrentModel('local-bare-manual')
-    setCurrentProvider('anthropic')
+    setCurrentProvider('vendora')
     markComposerSelectionManual()
 
     const sameParams = await desktopSessionCreateParams('/repos/default-proj', {
       connectionId: 'local',
       profile: 'default'
     })
-    expect(sameParams).toMatchObject({ model: 'local-bare-manual', provider: 'anthropic' })
+    expect(sameParams).toMatchObject({ model: 'local-bare-manual', provider: 'vendora' })
 
     setConnection(legacyLocal)
     const crossParams = await desktopSessionCreateParams('/repos/work-proj', {

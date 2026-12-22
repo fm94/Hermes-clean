@@ -20,10 +20,10 @@ describe('model presets', () => {
   })
 
   it('round-trips a preset and merges patches without dropping prior fields', () => {
-    setModelPreset('anthropic', 'claude-opus-4-8', { effort: 'high' })
-    setModelPreset('anthropic', 'claude-opus-4-8', { fast: true })
+    setModelPreset('vendora', 'vendorb-opus-4-8', { effort: 'high' })
+    setModelPreset('vendora', 'vendorb-opus-4-8', { fast: true })
 
-    expect(getModelPreset('anthropic', 'claude-opus-4-8')).toEqual({
+    expect(getModelPreset('vendora', 'vendorb-opus-4-8')).toEqual({
       effort: 'high',
       fast: true,
       serviceTier: 'priority'
@@ -43,8 +43,8 @@ describe('model presets', () => {
       return {} as T
     }
 
-    setModelPreset('openai-codex', 'gpt-6-astra', { serviceTier: 'ultrafast', effort: 'ultra' })
-    await applyModelPreset(getModelPreset('openai-codex', 'gpt-6-astra'), {
+    setModelPreset('vendorac', 'gpt-6-astra', { serviceTier: 'ultrafast', effort: 'ultra' })
+    await applyModelPreset(getModelPreset('vendorac', 'gpt-6-astra'), {
       failMessage: 'failed',
       request,
       sessionId: 'session-a'
@@ -54,8 +54,8 @@ describe('model presets', () => {
       method: 'config.set',
       params: { key: 'fast', session_id: 'session-a', value: 'ultrafast' }
     })
-    setModelPreset('openai-codex', 'gpt-6-astra', { fast: true })
-    expect(getModelPreset('openai-codex', 'gpt-6-astra')).toEqual({
+    setModelPreset('vendorac', 'gpt-6-astra', { fast: true })
+    expect(getModelPreset('vendorac', 'gpt-6-astra')).toEqual({
       effort: 'ultra',
       fast: true,
       serviceTier: 'priority'

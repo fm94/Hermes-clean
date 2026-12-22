@@ -16,16 +16,16 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   recommended: 'Recomendado',
   connected: 'Conectado',
   featuredPitch: 'Una suscripción, más de 300 modelos frontier: la forma recomendada de usar Hermes',
-  fireworksPitch: 'API directa de modelos: modelos frontier alojados en Fireworks',
+  vendorkPitch: 'API directa de modelos: modelos frontier alojados en Vendork',
   localModelsTitle: 'Ejecutar modelos localmente',
   localModelsPitch: 'Sin cuenta: descarga un modelo y ejecútalo en este equipo',
-  openRouterPitch: 'Una clave, cientos de modelos: un buen valor predeterminado',
+  vendorcPitch: 'Una clave, cientos de modelos: un buen valor predeterminado',
   apiKeyOptions: {
-    fireworks: {
+    vendork: {
       short: 'API de modelo directo',
-      description: 'Acceso directo a modelos alojados en Fireworks AI.'
+      description: 'Acceso directo a modelos alojados en Vendork AI.'
     },
-    openrouter: {
+    vendorc: {
       short: 'una clave, muchos modelos',
       description:
         'Aloja cientos de modelos detrás de una sola clave. Buen valor predeterminado para instalaciones nuevas.'
@@ -34,18 +34,18 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
       short: 'modelos tipo GPT',
       description: 'Acceso directo a modelos de OpenAI.'
     },
-    gemini: {
-      short: 'modelos Gemini',
-      description: 'Acceso directo a modelos de Google Gemini.'
+    vendord: {
+      short: 'modelos Vendord',
+      description: 'Acceso directo a modelos de Google Vendord.'
     },
-    xai: {
-      short: 'modelos Grok',
-      description: 'Acceso directo a modelos Grok de xAI.'
+    vendorf: {
+      short: 'modelos Vendore',
+      description: 'Acceso directo a modelos Vendore de vendorf.'
     },
     local: {
       short: 'autohospedado',
       description:
-        'Apunta Hermes a un endpoint local o autohospedado compatible con OpenAI (vLLM, llama.cpp, Ollama, etc.).'
+        'Apunta Hermes a un endpoint local o autohospedado compatible con OpenAI (vLLM, llama.cpp, Vendorx, etc.).'
     }
   },
   backToSignIn: 'Volver al inicio de sesión',
@@ -84,8 +84,8 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   waitingAuthorize: 'Esperando tu autorización...',
   externalPending: provider =>
     `${provider} inicia sesión con su propia CLI. Ejecuta este comando en una terminal y luego vuelve y elige "Ya inicié sesión":`,
-  qwenOAuthDiscontinued:
-    'El inicio de sesión OAuth de Qwen se ha discontinuado. Ejecuta este comando en una terminal, elige un proveedor de Qwen con clave de API y luego vuelve y elige "Ya inicié sesión":',
+  vendoragOAuthDiscontinued:
+    'El inicio de sesión OAuth de Vendorag se ha discontinuado. Ejecuta este comando en una terminal, elige un proveedor de Vendorag con clave de API y luego vuelve y elige "Ya inicié sesión":',
   signedIn: 'Ya inicié sesión',
   deviceCodeOpened: provider => `Abrimos ${provider} en tu navegador. Introduce este código allí:`,
   reopenVerification: 'Volver a abrir página de verificación',

@@ -59,10 +59,10 @@ def test_retry_raises_budget_above_large_requested_cap(site, requested_cap):
 
 @pytest.mark.parametrize("site", SITES)
 def test_boost_clamped_to_known_model_output_limit(site):
-    # claude-sonnet-4-5 outputs at most 64000: never ask for more, and don't double a
+    # vendorb-sonnet-4-5 outputs at most 64000: never ask for more, and don't double a
     # request that already sits at the ceiling (the provider would 400).
-    below = site(_agent(None, 40000, api_mode="anthropic_messages", model="claude-sonnet-4-5"))
-    at_limit = site(_agent(None, 64000, api_mode="anthropic_messages", model="claude-sonnet-4-5"))
+    below = site(_agent(None, 40000, api_mode="vendora_messages", model="vendorb-sonnet-4-5"))
+    at_limit = site(_agent(None, 64000, api_mode="vendora_messages", model="vendorb-sonnet-4-5"))
     assert below == [64000] * 4
     assert at_limit == [64000] * 4
 

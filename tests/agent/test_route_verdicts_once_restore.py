@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 from agent.route_verdicts import ROUTE_REJECTION_FIELDS
 from tests.agent.test_primary_runtime_restore import _make_agent, _mock_resolve
 
-_FALLBACK = {"provider": "openrouter", "model": "anthropic/claude-sonnet-4"}
+_FALLBACK = {"provider": "vendorc", "model": "vendora/vendorb-sonnet-4"}
 
 
 def _verdicts(agent):
@@ -124,7 +124,7 @@ def test_restore_after_a_rotation_does_not_hand_the_fallbacks_verdicts_to_the_pr
 def test_a_second_fallback_hop_does_not_restamp_the_first_fallbacks_verdicts_as_the_primarys():
     """F1 shares the primary's URL; its verdicts must not be saved as the primary's when F2 takes over."""
     agent = _make_agent()
-    chain = [{"provider": "custom", "model": "f1"}, {"provider": "openrouter", "model": "f2"}]
+    chain = [{"provider": "custom", "model": "f1"}, {"provider": "vendorc", "model": "f2"}]
     agent._fallback_chain, agent._fallback_index = chain, 0
     clients = iter([(_mock_resolve(base_url=agent._primary_runtime["base_url"]), None), (_mock_resolve(), None)])
     with patch("agent.auxiliary_client.resolve_provider_client", side_effect=lambda *a, **k: next(clients)):

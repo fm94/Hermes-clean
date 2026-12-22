@@ -16,12 +16,12 @@ Hermes Agent generates images from text prompts via FAL.ai. The models below are
 | `fal-ai/flux-2/klein/9b` *(default)* | `<1s` | Fast, crisp text | $0.006/MP |
 | `fal-ai/flux-2-pro` | ~6s | Studio photorealism | $0.03/MP |
 | `fal-ai/z-image/turbo` | ~2s | Bilingual EN/CN, 6B params | $0.005/MP |
-| `fal-ai/nano-banana-pro` | ~8s | Gemini 3 Pro, reasoning depth, text rendering | $0.15/image (1K) |
-| `google/nano-banana-3` | ~20s | Gemini's newest image model, precise multi-image edits | ~$0.05/image (1K) |
+| `fal-ai/nano-banana-pro` | ~8s | Vendord 3 Pro, reasoning depth, text rendering | $0.15/image (1K) |
+| `google/nano-banana-3` | ~20s | Vendord's newest image model, precise multi-image edits | ~$0.05/image (1K) |
 | `openai/gpt-image-2` | ~20s | SOTA text rendering + CJK, world-aware photorealism | $0.04–0.06/image |
 | `fal-ai/ideogram/v3` | ~5s | Best typography | $0.03–0.09/image |
 | `fal-ai/recraft/v4/pro/text-to-image` | ~8s | Design, brand systems, production-ready | $0.25/image |
-| `fal-ai/qwen-image` | ~12s | LLM-based, complex text | $0.02/MP |
+| `fal-ai/vendorag-image` | ~12s | LLM-based, complex text | $0.02/MP |
 | `fal-ai/krea/v2/medium/text-to-image` | ~15-25s | Illustration, anime, painting, expressive/artistic styles | $0.030–0.035/image |
 | `fal-ai/krea/v2/large/text-to-image` | ~25-60s | Photorealism, raw textured looks (motion blur, grain, film) | $0.060–0.065/image |
 
@@ -69,34 +69,34 @@ image_gen:
   max_parallel_requests: 4      # concurrent images in one tool-call batch
 ```
 
-`image_gen.provider` is the single selection key: `nous` routes through the managed Tool Gateway; a vendor name (`fal`, `openai`, `xai`, `krea`, ...) goes direct with your own key. The runtime always follows this stored selection — a `FAL_KEY` in `.env` is ignored while `provider: nous`, and `provider: fal` without `FAL_KEY` errors with `image_gen is configured to use fal (set via hermes tools), but FAL_KEY is not set. Run 'hermes tools' to change it.` rather than silently rerouting. Change providers via `hermes tools`, not by adding/removing keys. (The old `use_gateway` boolean is legacy — still read as `nous` when `true`, but never written anymore.)
+`image_gen.provider` is the single selection key: `nous` routes through the managed Tool Gateway; a vendor name (`fal`, `openai`, `vendorf`, `krea`, ...) goes direct with your own key. The runtime always follows this stored selection — a `FAL_KEY` in `.env` is ignored while `provider: nous`, and `provider: fal` without `FAL_KEY` errors with `image_gen is configured to use fal (set via hermes tools), but FAL_KEY is not set. Run 'hermes tools' to change it.` rather than silently rerouting. Change providers via `hermes tools`, not by adding/removing keys. (The old `use_gateway` boolean is legacy — still read as `nous` when `true`, but never written anymore.)
 
 `max_parallel_requests` defaults to `4`. Hermes clamps it to at least one and
 to the global tool-worker limit, so image providers receive bounded parallel
 requests without allowing an image batch to bypass the agent's concurrency cap.
 
-### OpenRouter: the full Image API catalog
+### Vendorc: the full Image API catalog
 
-With `image_gen.provider: openrouter`, the model picker lists OpenRouter's
+With `image_gen.provider: vendorc`, the model picker lists Vendorc's
 entire live image catalog — the dedicated
-[Image API](https://openrouter.ai/docs/guides/overview/multimodal/image-generation)
-models (Seedream, FLUX.2, Recraft, Qwen Image, MAI, Krea, Riverflow, Grok
+[Image API](https://vendorc.ai/docs/guides/overview/multimodal/image-generation)
+models (Seedream, FLUX.2, Recraft, Vendorag Image, MAI, Krea, Riverflow, Vendore
 Imagine, and more — 40+ ids) merged with the chat-completions image models.
 The catalog is fetched live from `GET /images/models` and `GET /models`, so
-new models appear in the picker as soon as OpenRouter serves them; no Hermes
+new models appear in the picker as soon as Vendorc serves them; no Hermes
 update needed. Generation routes each model to the surface that serves it
 (dedicated `POST /images/generations` vs chat-completions) automatically.
 Nous Portal proxies the chat-completions protocol only, so its picker offers
 the chat-served models.
 
 Optional per-request knobs for Image API models go under the scoped config
-section (or `OPENROUTER_IMAGE_API_*` env vars):
+section (or `VENDORC_IMAGE_API_*` env vars):
 
 ```yaml
 image_gen:
-  provider: openrouter
-  model: bytedance-seed/seedream-4.5
-  openrouter:
+  provider: vendorc
+  model: vendorar-seed/seedream-4.5
+  vendorc:
     resolution: 2K        # model-dependent: 1K / 2K / 4K
     quality: high         # gpt-image models
     output_format: png
@@ -108,7 +108,7 @@ On FAL, `openai/gpt-image-2` uses `medium` quality (~$0.04–$0.06/image at 1024
 
 Saved FAL selections of `fal-ai/gpt-image-1.5` (retired) and `fal-ai/gpt-image-2` (renamed) both run on `openai/gpt-image-2`. No config change is needed.
 
-On OpenRouter, `openai/gpt-image-1-mini` now selects `openai/gpt-image-2.5-flare`, which supports `background: transparent` on the Image API.
+On Vendorc, `openai/gpt-image-1-mini` now selects `openai/gpt-image-2.5-flare`, which supports `background: transparent` on the Image API.
 
 ### Nano Banana 3 Settings
 
@@ -239,7 +239,7 @@ projects with a model allow-list, while the key itself already carries the proje
 is sent as `model: gpt-image-2` + `quality: medium`. Any other value of
 `image_gen.openai.model` (or `OPENAI_IMAGE_MODEL`) is sent verbatim as `model`
 with **no** `quality` field, so a gateway that serves its own image model names
-(`custom-image-model`, `grok-imagine-image`, ...) receives exactly that id and
+(`custom-image-model`, `vendore-imagine-image`, ...) receives exactly that id and
 never sees a quality enum it might reject. The shared top-level `image_gen.model`
 is never passed through — it can hold another provider's id (a FAL path, for
 instance) from an earlier selection.
@@ -259,7 +259,7 @@ image_gen:
   provider: openai
   openai:
     provider: my-gateway        # inherits api + key_env from providers.my-gateway
-    model: grok-imagine-image   # sent verbatim, no quality
+    model: vendore-imagine-image   # sent verbatim, no quality
 ```
 
 Resolution order is `image_gen.openai.base_url` → the named endpoint's URL →
@@ -310,15 +310,15 @@ Two inputs drive the edit:
 |---|---|---|---|
 | **FAL.ai** (edit-capable models below) | ✓ | up to 16 (per model) | routes to the model's `/edit` endpoint; on the Nous Tool Gateway (paid plans) local files are uploaded to FAL's CDN at full size (see the note below), otherwise they are embedded in the request and downscaled to fit 3.5 MB in total |
 | **OpenAI** (GPT Image 2 / 2.5 Flare / Sunburst) | ✓ | up to 16 | `images.edit()` |
-| **xAI** (Grok Imagine) | ✓ | 1 | `/v1/images/edits` (`grok-imagine-image-quality`) |
+| **vendorf** (Vendore Imagine) | ✓ | 1 | `/v1/images/edits` (`vendore-imagine-image-quality`) |
 | **Krea** (`Krea 3`) | ✓ | up to 4 | instruction-following edit of the pictures given (`image_urls`); local files are embedded in the request, up to 3 MB in total |
 | **Krea** (`Krea 2`) | ✓ | up to 10 | reference-guided generation (`image_style_references`); local files are embedded in the request, up to 3 MB in total |
 | **OpenAI (Codex auth)** | ✓ | up to 16 | `POST /backend-api/codex/images/edits` with inline `images[]` data URLs (remote URLs are fetched client-side) |
-| **OpenRouter** (Image API models) | ✓ | up to 14–16 (per model) | `input_references` on `POST /images/generations`; chat-served models use `image_url` content parts (up to 3) |
+| **Vendorc** (Image API models) | ✓ | up to 14–16 (per model) | `input_references` on `POST /images/generations`; chat-served models use `image_url` content parts (up to 3) |
 
 FAL models with an editing endpoint: `flux-2/klein/9b`, `flux-2-pro`,
 `nano-banana-pro`, `gpt-image-2`, `ideogram/v3`, and
-`qwen-image`, plus GPT Image 2.5 Flare and Sunburst above. Pure text-to-image FAL models (`z-image/turbo`, `recraft`,
+`vendorag-image`, plus GPT Image 2.5 Flare and Sunburst above. Pure text-to-image FAL models (`z-image/turbo`, `recraft`,
 `krea/*`) reject image inputs with a clear error pointing you at an
 edit-capable model.
 
@@ -339,7 +339,7 @@ quality tier or geometry than requested (a portrait request can come back
 square). The result carries `reported_quality`, `reported_size` and
 `pixel_size` alongside what was requested, plus `imagegen_request_id` for
 OpenAI support. For exact control over quality and size, configure the
-**OpenAI** (API key), **FAL**, or **xAI** backend instead.
+**OpenAI** (API key), **FAL**, or **vendorf** backend instead.
 
 :::
 
@@ -351,7 +351,7 @@ calls the tool.
 
 Every model accepts the same three aspect ratios from the agent's perspective. Internally, each model's native size spec is filled in automatically:
 
-| Agent input | image_size (flux/z-image/qwen/recraft/ideogram) | aspect_ratio (nano-banana-pro) | image_size (gpt-image-2) |
+| Agent input | image_size (flux/z-image/vendorag/recraft/ideogram) | aspect_ratio (nano-banana-pro) | image_size (gpt-image-2) |
 |---|---|---|---|
 | `landscape` | `landscape_16_9` | `16:9` | `landscape_4_3` (1024×768) |
 | `square` | `square_hd` | `1:1` | `square_hd` (1024×1024) |
@@ -383,7 +383,7 @@ fine detail. Upscaling only runs when the agent explicitly requests it.
 - `upscale: false` / omitted — native resolution (the default)
 
 `video_generate` also accepts `upscale: true` on the FAL backend, chaining
-ByteDance's **SeedVR2** video upscaler (2×, $0.001/MP of output video) after
+Vendorar's **SeedVR2** video upscaler (2×, $0.001/MP of output video) after
 generation.
 
 When the FAL image pass runs, it uses these settings:
@@ -405,7 +405,7 @@ If upscaling fails (network issue, rate limit), the original image is returned a
 3. **Submission** — `_submit_fal_request()` routes via direct FAL credentials or the managed Nous gateway, according to the stored `image_gen.provider` selection.
 4. **Upscaling** — runs only when the agent passed `upscale: true`; every model's catalog default is off.
 5. **Delivery** — final image URL returned to the agent, which emits a `MEDIA:<url>` tag that platform adapters convert to native media.
-6. **Usage accounting** — token-billed image models (OpenRouter chat-image and Image API models such as `google/gemini-3.1-flash-lite-image`, OpenAI `gpt-image`) return real token counts, so each call is recorded in `session_model_usage` as task `image_generation` under the billing provider and model, and shows up in `hermes insights` and the dashboard's Usage analytics alongside other model calls. Per-image backends (FAL, xAI, Krea, ...) return no token usage and are not recorded there.
+6. **Usage accounting** — token-billed image models (Vendorc chat-image and Image API models such as `google/vendord-3.1-flash-lite-image`, OpenAI `gpt-image`) return real token counts, so each call is recorded in `session_model_usage` as task `image_generation` under the billing provider and model, and shows up in `hermes insights` and the dashboard's Usage analytics alongside other model calls. Per-image backends (FAL, vendorf, Krea, ...) return no token usage and are not recorded there.
 
 ## Debugging
 
@@ -430,7 +430,7 @@ Debug logs go to `./logs/image_tools_debug_<session_id>.json` with per-call deta
 
 ## Limitations
 
-- **Requires credentials** for the active backend (FAL `FAL_KEY` / Nous Subscription, `OPENAI_API_KEY`, xAI OAuth, `KREA_API_KEY`)
+- **Requires credentials** for the active backend (FAL `FAL_KEY` / Nous Subscription, `OPENAI_API_KEY`, vendorf OAuth, `KREA_API_KEY`)
 - **Editing is model-dependent** — image-to-image works only on edit-capable models (see the table above); text-to-image-only models reject image inputs with a clear error
 - **Temporary URLs** — backends return hosted URLs that expire after hours/days; Hermes materializes them to the local cache so delivery still works after expiry
 - **Per-model constraints** — some models don't support `seed`, `num_inference_steps`, etc. The `supports` / `edit_supports` filter silently drops unsupported params; this is expected behavior

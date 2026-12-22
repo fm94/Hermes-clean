@@ -87,7 +87,7 @@ user changed port/path in Editor Preferences, edit the `url` in
 `~/.hermes/config.yaml` under `mcp_servers.unreal-engine` to match.
 
 Do NOT use `ModelContextProtocol.GenerateClientConfig` for Hermes — that
-writes `.mcp.json`-style files for Claude Code/Cursor/etc. Hermes connects
+writes `.mcp.json`-style files for Vendorb Code/Cursor/etc. Hermes connects
 from `config.yaml` via that `mcp_servers.unreal-engine` entry.
 
 ### Every session

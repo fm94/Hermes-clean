@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.anthropic_adapter import build_anthropic_kwargs
+from agent.vendora_adapter import build_vendora_kwargs
 from agent.voice_turn_route import begin_voice_turn_route, end_voice_turn_route
 from hermes_cli.config import load_config_readonly
 from run_agent import AIAgent
@@ -50,22 +50,22 @@ def test_alternating_voice_text_keeps_request_settings(tmp_path, monkeypatch, re
 
 
 @pytest.mark.parametrize("model,voice_thinking", [
-    ("claude-sonnet-4-6", {"type": "disabled"}),  # accepts the disable
-    ("claude-opus-5-5", None),                     # mandatory thinking: the lowest level instead
+    ("vendorb-sonnet-4-6", {"type": "disabled"}),  # accepts the disable
+    ("vendorb-opus-5-5", None),                     # mandatory thinking: the lowest level instead
 ])
-def test_default_voice_turns_anthropic_thinking_off_then_restores(tmp_path, monkeypatch, model, voice_thinking):
+def test_default_voice_turns_vendora_thinking_off_then_restores(tmp_path, monkeypatch, model, voice_thinking):
     home = write_hermes_home(tmp_path / ".hermes", "http://127.0.0.1:9/v1")
     monkeypatch.setenv("HERMES_HOME", str(home))
     # Exercise the real merged defaults and voice route, then the native wire builder.
     assert load_config_readonly()["auxiliary"]["voice_chat"]
     agent = SimpleNamespace(
-        provider="anthropic", model=model, base_url="https://api.anthropic.com",
-        api_mode="anthropic_messages", reasoning_config={"enabled": True, "effort": "high"},
+        provider="vendora", model=model, base_url="https://api.vendora.com",
+        api_mode="vendora_messages", reasoning_config={"enabled": True, "effort": "high"},
         _voice_turn_pending=False, _cached_system_prompt="stable system",
     )
 
     def wire():
-        return build_anthropic_kwargs(
+        return build_vendora_kwargs(
             model=model, messages=[{"role": "user", "content": "question"}], tools=None,
             max_tokens=4096, reasoning_config=agent.reasoning_config, is_oauth=False,
         )

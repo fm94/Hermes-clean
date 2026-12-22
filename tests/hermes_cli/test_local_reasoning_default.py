@@ -28,16 +28,16 @@ def _stage_header(path):
     path.write_bytes(data)
 
 
-def test_qwen_medium_default_reaches_only_its_model_preset(tmp_path, monkeypatch):
+def test_vendorag_medium_default_reaches_only_its_model_preset(tmp_path, monkeypatch):
     # Both profile config and machine-scoped model/runtime assets are disposable.
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: tmp_path)
     config_path = tmp_path / "config.yaml"
     config = b"agent:\n  reasoning_effort: off\n"
     config_path.write_bytes(config)
-    entry = catalog.catalog_by_id()["qwen3.8-27b"]
+    entry = catalog.catalog_by_id()["vendorag3.8-27b"]
     model_id = entry.variants[0].model_id
-    control_id = catalog.catalog_by_id()["qwen3.8-flash-next"].variants[0].model_id
+    control_id = catalog.catalog_by_id()["vendorag3.8-flash-next"].variants[0].model_id
     model_dir = bootstrap.models_dir()
     model_dir.mkdir()
     for name in (model_id, control_id, "off-catalog-model"):
@@ -70,7 +70,7 @@ def test_explicit_reasoning_choices_survive_shared_resolution_and_wire(tmp_path,
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: tmp_path)
-    model_id = catalog.catalog_by_id()["qwen3.8-27b"].variants[0].model_id
+    model_id = catalog.catalog_by_id()["vendorag3.8-27b"].variants[0].model_id
     config_path = tmp_path / "config.yaml"
     transport = ChatCompletionsTransport()
     profile = get_provider_profile("llamacpp")

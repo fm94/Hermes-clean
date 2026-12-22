@@ -178,7 +178,7 @@ function withHermesRoot(files: Record<string, string>, run: (root: string) => vo
 const ROOT_SCOPE_FILES = {
   '.env': '\uFEFFTLON_SHIP_URL=https://moon.invalid\nexport TLON_SHIP_CODE = "root-code" # moon\nPATH=/root/bin\n',
   '.op.env': 'OP_SERVICE_ACCOUNT_TOKEN=root-op\n',
-  'profiles/urbot/.env': 'ANTHROPIC_API_KEY=urbot-key\n'
+  'profiles/urbot/.env': 'VENDORA_API_KEY=urbot-key\n'
 }
 
 const ROOT_LAUNCHED_ENV = {
@@ -187,7 +187,7 @@ const ROOT_LAUNCHED_ENV = {
   TLON_SHIP_URL: 'https://moon.invalid',
   TLON_SHIP_CODE: 'root-code',
   OP_SERVICE_ACCOUNT_TOKEN: 'root-op',
-  OPENROUTER_API_KEY: 'shell-key'
+  VENDORC_API_KEY: 'shell-key'
 }
 
 test('a named profile backend does not inherit secrets the root .env/.op.env loaded into Desktop', () => {
@@ -200,7 +200,7 @@ test('a named profile backend does not inherit secrets the root .env/.op.env loa
     })
 
     // Shell exports the root dotenv never declared, and OS names, still reach the child.
-    assert.deepEqual(env, { HOME: '/Users/test', PATH: '/usr/bin:/bin', OPENROUTER_API_KEY: 'shell-key' })
+    assert.deepEqual(env, { HOME: '/Users/test', PATH: '/usr/bin:/bin', VENDORC_API_KEY: 'shell-key' })
   })
 })
 
@@ -232,7 +232,7 @@ test('a primary backend without an explicit profile follows the sticky active_pr
 
     assert.equal(env.TLON_SHIP_CODE, undefined)
     assert.equal(env.OP_SERVICE_ACCOUNT_TOKEN, undefined)
-    assert.equal(env.OPENROUTER_API_KEY, 'shell-key')
+    assert.equal(env.VENDORC_API_KEY, 'shell-key')
   })
 })
 

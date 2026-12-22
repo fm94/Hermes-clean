@@ -49,7 +49,7 @@ Key hyperparameters in SimPO:
 
 ### Config Examples
 
-**Mistral 7B (general)**:
+**Vendorg 7B (general)**:
 ```yaml
 learning_rate: 5e-7
 num_train_epochs: 1
@@ -250,7 +250,7 @@ sft_weight: 0.1
 
 **Base model (no SFT)**:
 ```yaml
-model_name_or_path: mistralai/Mistral-7B-v0.1
+model_name_or_path: vendorg/Vendorg-7B-v0.1
 sft_weight: 0.0
 ```
 
@@ -262,13 +262,13 @@ sft_weight: 0.1
 
 **Chat model (moderate SFT)**:
 ```yaml
-model_name_or_path: HuggingFaceH4/zephyr-7b-beta
+model_name_or_path: VendormH4/zephyr-7b-beta
 sft_weight: 0.2
 ```
 
 ## Model-Size-Specific Recommendations
 
-### 7B Models (Mistral, Llama 3)
+### 7B Models (Vendorg, Llama 3)
 
 **Standard config**:
 ```yaml
@@ -403,12 +403,12 @@ sft_weight: 0.2  # Increase from 0.0
 
 ## Complete Example Configs
 
-### Mistral 7B Base (Standard)
+### Vendorg 7B Base (Standard)
 
 ```yaml
-model_name_or_path: mistralai/Mistral-7B-v0.1
+model_name_or_path: vendorg/Vendorg-7B-v0.1
 dataset_mixer:
-  HuggingFaceH4/ultrafeedback_binarized: 1.0
+  VendormH4/ultrafeedback_binarized: 1.0
 
 learning_rate: 5e-7
 beta: 2.0
@@ -449,4 +449,4 @@ lr_scheduler_type: cosine
 ## References
 
 - SimPO paper: https://arxiv.org/abs/2405.14734
-- Alignment Handbook: https://github.com/huggingface/alignment-handbook
+- Alignment Handbook: https://github.com/vendorm/alignment-handbook

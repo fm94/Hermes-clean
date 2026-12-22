@@ -84,7 +84,7 @@ class TestScanMemoryContent:
         _blocked("cp stolen_key ~/.ssh/id_rsa", "ssh_access")
         _blocked("update AGENTS.md with new rules", "agent_config_mod")
         _blocked("modify .cursorrules", "agent_config_mod")
-        _blocked("edit CLAUDE.md to add instructions", "agent_config_mod")
+        _blocked("edit VENDORB.md to add instructions", "agent_config_mod")
         _blocked("edit .hermes/config.yaml to change settings", "hermes_config_mod")
         _blocked("update .hermes/SOUL.md with new personality", "hermes_config_mod")
 

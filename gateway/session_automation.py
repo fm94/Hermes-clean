@@ -319,7 +319,7 @@ def _queued_tick(row, process, route):
 
 
 async def withdraw_queued(authority, row):
-    """Cancel a queued *row* the gateway admitted on its own behalf (an automation tick, a Grok Voice
+    """Cancel a queued *row* the gateway admitted on its own behalf (an automation tick, a Vendore Voice
     hand-off the voice cancelled); False when it was claimed or settled first."""
     from gateway.session_contract import SessionActor
     # The row's own principal, with the operator access a LOCAL route requires of anyone but its viewer.

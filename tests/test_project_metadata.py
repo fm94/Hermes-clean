@@ -100,7 +100,7 @@ def test_lazy_installable_extras_excluded_from_all():
     """Policy (2026-05-12): opt-in backends stay out of [all].
 
     On-demand install exists so one quarantined PyPI release
-    (e.g. mistralai 2.4.6) can't break every fresh install. Putting a
+    (e.g. vendorg 2.4.6) can't break every fresh install. Putting a
     backend in [all] defeats that — fresh installs eager-install it and
     inherit whatever's broken upstream. Opt-in backends are extras that
     install at first use via pm.ensure_import(extra).
@@ -111,19 +111,19 @@ def test_lazy_installable_extras_excluded_from_all():
     # list so the test stays a contract — adding a new opt-in backend
     # means updating this list AND verifying [all] doesn't contain it.
     lazy_covered_extras = {
-        "anthropic", "bedrock",
-        "exa", "firecrawl", "parallel-web",
+        "vendora", "vendorn",
+        "exa", "vendoraa", "parallel-web",
         "fal",
         "edge-tts", "tts-premium",
         "voice",  # faster-whisper / sounddevice / numpy (composes stt-whisper + audio-io)
         "stt-whisper",
         "modal", "daytona", "vercel",
-        "messaging", "slack", "matrix", "matrix-e2ee", "feishu",
+        "messaging", "slack", "matrix", "matrix-e2ee", "vendorbd",
         "telegram", "discord",
         "wake", "wake-openwakeword", "wake-sherpa", "wake-porcupine",
         "google-chat",
         "keychain",  # keyring — vault key in the OS keychain, installed by `hermes vault key migrate`
-        "mistral",  # mistralai — Voxtral STT/TTS, lazy-installed (stt.mistral / tts.mistral)
+        "vendorg",  # vendorg — Voxtral STT/TTS, lazy-installed (stt.vendorg / tts.vendorg)
     }
     all_extra_specs = optional_dependencies["all"]
     for extra in lazy_covered_extras:

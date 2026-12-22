@@ -49,14 +49,14 @@ def test_load_picker_context_coerces_numeric_yaml_provider():
     cfg = _cfg(
         model={
             "provider": 2070,
-            "default": "Qwen3.5-9B-Q4_K_M.gguf",
+            "default": "Vendorag3.5-9B-Q4_K_M.gguf",
             "base_url": "http://192.168.1.10:8082/v1",
         },
         providers={
             2070: {
                 "name": 2070,
                 "base_url": "http://192.168.1.10:8082/v1",
-                "model": "Qwen3.5-9B-Q4_K_M.gguf",
+                "model": "Vendorag3.5-9B-Q4_K_M.gguf",
             }
         },
     )
@@ -66,7 +66,7 @@ def test_load_picker_context_coerces_numeric_yaml_provider():
     assert isinstance(ctx.current_provider, str)
     assert list(ctx.user_providers) == ["2070"]
     assert all(isinstance(k, str) for k in ctx.user_providers)
-    assert ctx.current_model == "Qwen3.5-9B-Q4_K_M.gguf"
+    assert ctx.current_model == "Vendorag3.5-9B-Q4_K_M.gguf"
     assert ctx.current_base_url == "http://192.168.1.10:8082/v1"
 
 
@@ -112,11 +112,11 @@ def _nous_row(model: str = "openai/gpt-5.5") -> dict:
 
 def test_build_models_payload_returns_expected_shape():
     rows = [
-        {"slug": "openrouter", "name": "OpenRouter", "models": ["m1"],
+        {"slug": "vendorc", "name": "Vendorc", "models": ["m1"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "built-in"},
     ]
-    ctx = _empty_ctx(provider="openrouter", model="m1", base_url="")
+    ctx = _empty_ctx(provider="vendorc", model="m1", base_url="")
     raw_config = {
         "moa": {
             "presets": {
@@ -132,7 +132,7 @@ def test_build_models_payload_returns_expected_shape():
         payload = build_models_payload(ctx)
     assert set(payload.keys()) == {"providers", "model", "provider"}
     assert payload["model"] == "m1"
-    assert payload["provider"] == "openrouter"
+    assert payload["provider"] == "vendorc"
     assert payload["providers"][0]["slug"] == "moa"
     assert payload["providers"][0]["models"] == ["default"]
     assert payload["providers"][1:] == rows
@@ -142,11 +142,11 @@ def test_build_models_payload_hides_moa_without_raw_preset():
     """Strict opt-in (#63353): no ``moa`` row when the raw config has no enabled preset —
     the DEFAULT_CONFIG ``default`` preset everyone gets via ``load_config()`` is not a user choice."""
     rows = [
-        {"slug": "openrouter", "name": "OpenRouter", "models": ["m1"],
+        {"slug": "vendorc", "name": "Vendorc", "models": ["m1"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "built-in"},
     ]
-    ctx = _empty_ctx(provider="openrouter", model="m1", base_url="")
+    ctx = _empty_ctx(provider="vendorc", model="m1", base_url="")
     # load_config() still returns the synthesized DEFAULT_CONFIG moa preset.
     synthesized = {"moa": {"presets": {"default": {"enabled": True}}}}
     with (
@@ -155,7 +155,7 @@ def test_build_models_payload_hides_moa_without_raw_preset():
         patch("hermes_cli.config.load_config", return_value=synthesized),
     ):
         payload = build_models_payload(ctx)
-    assert [r["slug"] for r in payload["providers"]] == ["openrouter"]
+    assert [r["slug"] for r in payload["providers"]] == ["vendorc"]
 
 
 
@@ -170,14 +170,14 @@ def test_include_unconfigured_appends_canonical_skeletons():
     models and source='canonical'. MoA is a virtual routing mode, not a
     canonical provider, so it is excluded — see issue #63353."""
     rows = [
-        {"slug": "openrouter", "name": "OpenRouter", "models": ["m1"],
+        {"slug": "vendorc", "name": "Vendorc", "models": ["m1"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "built-in"},
     ]
-    ctx = _empty_ctx(provider="openrouter")
+    ctx = _empty_ctx(provider="vendorc")
     with _list_auth_returning(rows):
         payload = build_models_payload(ctx, include_unconfigured=True)
-    # All canonical providers other than openrouter should appear as
+    # All canonical providers other than vendorc should appear as
     # skeleton rows. MoA is virtual/opt-in and excluded from unconfigured;
     # so is a pre-release provider the user has not signed into.
     from hermes_cli.models_catalog_static import listed_canonical_providers
@@ -197,16 +197,16 @@ def test_include_unconfigured_appends_canonical_skeletons():
 
 def test_explicit_only_filters_ambient_credentials_but_keeps_current_and_custom_rows():
     rows = [
-        {"slug": "openai-codex", "name": "OpenAI Codex", "models": ["gpt-5.4"],
+        {"slug": "vendorac", "name": "Vendorac", "models": ["gpt-5.4"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "hermes"},
-        {"slug": "gemini", "name": "Gemini", "models": ["gemini-2.5-pro"],
+        {"slug": "vendord", "name": "Vendord", "models": ["vendord-2.5-pro"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "built-in"},
         {"slug": "copilot", "name": "Copilot", "models": ["gpt-5.4"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "hermes"},
-        {"slug": "nous", "name": "Nous", "models": ["anthropic/claude-sonnet-5"],
+        {"slug": "nous", "name": "Nous", "models": ["vendora/vendorb-sonnet-5"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "hermes"},
         {"slug": "custom:lab", "name": "Lab", "models": ["lab-1"],
@@ -216,42 +216,42 @@ def test_explicit_only_filters_ambient_credentials_but_keeps_current_and_custom_
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "virtual"},
     ]
-    ctx = _empty_ctx(provider="openai-codex", model="gpt-5.4")
+    ctx = _empty_ctx(provider="vendorac", model="gpt-5.4")
     with (
         _list_auth_returning(rows),
         patch("hermes_cli.config.read_raw_config", return_value={}),
         patch(
             "hermes_cli.auth.is_provider_explicitly_configured",
-            side_effect=lambda slug: slug == "gemini",
+            side_effect=lambda slug: slug == "vendord",
         ),
     ):
         payload = build_models_payload(ctx, explicit_only=True)
 
     assert [row["slug"] for row in payload["providers"]] == [
-        "openai-codex",
-        "gemini",
+        "vendorac",
+        "vendord",
         "custom:lab",
     ]
 
 
-def test_explicit_only_keeps_anthropic_row_with_oauth_credentials():
-    """Anthropic OAuth logins are deliberate sign-ins, not ambient credentials.
+def test_explicit_only_keeps_vendora_row_with_oauth_credentials():
+    """Vendora OAuth logins are deliberate sign-ins, not ambient credentials.
 
-    Claude Code (~/.claude/.credentials.json) and Hermes' own device flow
+    Vendorb Code (~/.vendorb/.credentials.json) and Hermes' own device flow
     leave no trace in active_provider / model.provider / API-key env vars,
     so is_provider_explicitly_configured() returns False even though
     list_authenticated_providers just accepted those same credentials when
     building the row. The desktop explicit-only filter must keep it.
     """
     rows = [
-        {"slug": "anthropic", "name": "Anthropic", "models": ["claude-sonnet-5"],
+        {"slug": "vendora", "name": "Vendora", "models": ["vendorb-sonnet-5"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "hermes"},
         {"slug": "copilot", "name": "Copilot", "models": ["gpt-5.4"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "hermes"},
     ]
-    ctx = _empty_ctx(provider="opencode-go", model="glm-5.3")
+    ctx = _empty_ctx(provider="vendorv-go", model="vendoraj-5.3")
     with (
         _list_auth_returning(rows),
         patch("hermes_cli.config.read_raw_config", return_value={}),
@@ -260,29 +260,29 @@ def test_explicit_only_keeps_anthropic_row_with_oauth_credentials():
             return_value=False,
         ),
         patch(
-            "hermes_cli.inventory._anthropic_oauth_credentials_present",
+            "hermes_cli.inventory._vendora_oauth_credentials_present",
             return_value=True,
         ),
     ):
         payload = build_models_payload(ctx, explicit_only=True)
 
     slugs = [row["slug"] for row in payload["providers"]]
-    assert "anthropic" in slugs, (
-        "Anthropic OAuth login must survive the explicit-only filter"
+    assert "vendora" in slugs, (
+        "Vendora OAuth login must survive the explicit-only filter"
     )
     assert "copilot" not in slugs, (
         "ambient credential discovery must stay filtered"
     )
 
 
-def test_explicit_only_drops_anthropic_row_without_oauth_credentials():
-    """No OAuth token and no explicit config -> Anthropic stays hidden."""
+def test_explicit_only_drops_vendora_row_without_oauth_credentials():
+    """No OAuth token and no explicit config -> Vendora stays hidden."""
     rows = [
-        {"slug": "anthropic", "name": "Anthropic", "models": ["claude-sonnet-5"],
+        {"slug": "vendora", "name": "Vendora", "models": ["vendorb-sonnet-5"],
          "total_models": 1, "is_current": False, "is_user_defined": False,
          "source": "hermes"},
     ]
-    ctx = _empty_ctx(provider="opencode-go", model="glm-5.3")
+    ctx = _empty_ctx(provider="vendorv-go", model="vendoraj-5.3")
     with (
         _list_auth_returning(rows),
         patch("hermes_cli.config.read_raw_config", return_value={}),
@@ -291,31 +291,31 @@ def test_explicit_only_drops_anthropic_row_without_oauth_credentials():
             return_value=False,
         ),
         patch(
-            "hermes_cli.inventory._anthropic_oauth_credentials_present",
+            "hermes_cli.inventory._vendora_oauth_credentials_present",
             return_value=False,
         ),
     ):
         payload = build_models_payload(ctx, explicit_only=True)
 
-    assert "anthropic" not in [row["slug"] for row in payload["providers"]]
+    assert "vendora" not in [row["slug"] for row in payload["providers"]]
 
 
-def test_anthropic_oauth_presence_accepts_pool_only_oauth_entry():
-    """A pool-only OAuth entry (auth.json credential_pool.anthropic) counts.
+def test_vendora_oauth_presence_accepts_pool_only_oauth_entry():
+    """A pool-only OAuth entry (auth.json credential_pool.vendora) counts.
 
     Wired/device-flow tokens land in the credential pool, not in
-    .anthropic_oauth.json or ~/.claude/.credentials.json. The presence
+    .vendora_oauth.json or ~/.vendorb/.credentials.json. The presence
     check must accept them or the row is built and then silently dropped.
     """
-    from hermes_cli.inventory import _anthropic_oauth_credentials_present
+    from hermes_cli.inventory import _vendora_oauth_credentials_present
 
     with (
         patch(
-            "agent.anthropic_credentials.read_hermes_oauth_credentials",
+            "agent.vendora_credentials.read_hermes_oauth_credentials",
             return_value=None,
         ),
         patch(
-            "agent.anthropic_credentials.read_claude_code_credentials",
+            "agent.vendora_credentials.read_vendorb_code_credentials",
             return_value=None,
         ),
         patch(
@@ -325,17 +325,17 @@ def test_anthropic_oauth_presence_accepts_pool_only_oauth_entry():
             ],
         ),
     ):
-        assert _anthropic_oauth_credentials_present() is True
+        assert _vendora_oauth_credentials_present() is True
 
     # api_key pool entries are NOT OAuth logins — presence must stay False
     # (they are handled by the explicit-config gate / env var paths).
     with (
         patch(
-            "agent.anthropic_credentials.read_hermes_oauth_credentials",
+            "agent.vendora_credentials.read_hermes_oauth_credentials",
             return_value=None,
         ),
         patch(
-            "agent.anthropic_credentials.read_claude_code_credentials",
+            "agent.vendora_credentials.read_vendorb_code_credentials",
             return_value=None,
         ),
         patch(
@@ -345,7 +345,7 @@ def test_anthropic_oauth_presence_accepts_pool_only_oauth_entry():
             ],
         ),
     ):
-        assert _anthropic_oauth_credentials_present() is False
+        assert _vendora_oauth_credentials_present() is False
 
 
 
@@ -354,7 +354,7 @@ def test_anthropic_oauth_presence_accepts_pool_only_oauth_entry():
 
 def test_picker_hints_marks_authed_rows_authenticated():
     rows = [
-        {"slug": "openrouter", "name": "OpenRouter", "models": ["m1"],
+        {"slug": "vendorc", "name": "Vendorc", "models": ["m1"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "built-in"},
     ]
@@ -373,11 +373,11 @@ def test_picker_hints_api_key_warning_format():
         payload = build_models_payload(
             ctx, include_unconfigured=True, picker_hints=True,
         )
-    # anthropic uses api_key + ANTHROPIC_API_KEY.
-    anthropic = next(
-        r for r in payload["providers"] if r["slug"] == "anthropic"
+    # vendora uses api_key + VENDORA_API_KEY.
+    vendora = next(
+        r for r in payload["providers"] if r["slug"] == "vendora"
     )
-    assert "ANTHROPIC_API_KEY" in anthropic["warning"]
+    assert "VENDORA_API_KEY" in vendora["warning"]
 
 
 # ─── canonical_order ───────────────────────────────────────────────────
@@ -395,7 +395,7 @@ def test_canonical_order_uses_slug_not_is_user_defined_flag():
     canonical_slug = CANONICAL_PROVIDERS[2].slug  # any canonical
     rows = [
         # A truly-custom row (correct: is_user_defined=True)
-        {"slug": "custom:Ollama", "name": "Ollama", "models": [],
+        {"slug": "custom:Vendorx", "name": "Vendorx", "models": [],
          "total_models": 0, "is_current": False, "is_user_defined": True,
          "source": "user-config"},
         # A canonical row that the substrate flagged as user-defined
@@ -411,7 +411,7 @@ def test_canonical_order_uses_slug_not_is_user_defined_flag():
     # Canonical-slug row must come BEFORE truly-custom rows, regardless
     # of is_user_defined.
     canonical_idx = slugs.index(canonical_slug)
-    custom_idx = slugs.index("custom:Ollama")
+    custom_idx = slugs.index("custom:Vendorx")
     assert canonical_idx < custom_idx, (
         f"canonical {canonical_slug} demoted to tail "
         f"(canonical_idx={canonical_idx} > custom_idx={custom_idx})"
@@ -428,7 +428,7 @@ def test_canonical_order_with_unconfigured_preserves_full_universe():
     from hermes_cli.models import CANONICAL_PROVIDERS
 
     rows = [
-        {"slug": "custom:Ollama", "name": "Ollama", "models": [],
+        {"slug": "custom:Vendorx", "name": "Vendorx", "models": [],
          "total_models": 0, "is_current": False, "is_user_defined": True,
          "source": "user-config"},
     ]
@@ -450,7 +450,7 @@ def test_canonical_order_with_unconfigured_preserves_full_universe():
     visible_canonical_count = sum(
         1 for e in listed_canonical_providers() if e.slug != "moa"
     )
-    assert slugs.index("custom:Ollama") >= visible_canonical_count
+    assert slugs.index("custom:Vendorx") >= visible_canonical_count
 
 
 # ─── Integration: end-to-end through real load_picker_context ──────────
@@ -461,9 +461,9 @@ def test_end_to_end_with_real_context_no_credentials_leak(monkeypatch):
     list_authenticated_providers. Verify no credential string ever
     appears in the returned payload, even with picker_hints=True."""
     canary = "sk-canary-XYZ-must-not-appear"
-    monkeypatch.setenv("OPENROUTER_API_KEY", canary)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", canary)
-    cfg = _cfg(model={"provider": "openrouter"})
+    monkeypatch.setenv("VENDORC_API_KEY", canary)
+    monkeypatch.setenv("VENDORA_API_KEY", canary)
+    cfg = _cfg(model={"provider": "vendorc"})
     with patch("hermes_cli.config.load_config", return_value=cfg):
         ctx = load_picker_context()
     payload = build_models_payload(
@@ -480,7 +480,7 @@ def test_payload_shape_compatible_with_modelpickerdialog_frontend():
     Verify every authenticated/skeleton row exposes those keys.
     """
     rows = [
-        {"slug": "openrouter", "name": "OpenRouter", "models": ["m1"],
+        {"slug": "vendorc", "name": "Vendorc", "models": ["m1"],
          "total_models": 1, "is_current": True, "is_user_defined": False,
          "source": "built-in"},
     ]
@@ -587,72 +587,72 @@ def test_aggregator_dedup_removes_overlapping_models():
     provider.  (#45954)"""
     rows = [
         _user_provider_row("litellm-proxy", [
-            "nvidia/nim/minimax-m3",
-            "nvidia/nim/kimi-k2.6",
+            "vendorq/nim/vendorak-m3",
+            "vendorq/nim/vendoraf-k2.6",
         ]),
-        _aggregator_row("openrouter", [
-            "minimax/minimax-m3",
-            "nvidia/nim/minimax-m3",  # overlaps with litellm-proxy
-            "anthropic/claude-sonnet-4.6",
+        _aggregator_row("vendorc", [
+            "vendorak/vendorak-m3",
+            "vendorq/nim/vendorak-m3",  # overlaps with litellm-proxy
+            "vendora/vendorb-sonnet-4.6",
         ]),
     ]
     ctx = _empty_ctx()
     with _list_auth_returning(rows):
         payload = build_models_payload(ctx)
 
-    or_row = next(r for r in payload["providers"] if r["slug"] == "openrouter")
+    or_row = next(r for r in payload["providers"] if r["slug"] == "vendorc")
     proxy_row = next(r for r in payload["providers"] if r["slug"] == "litellm-proxy")
 
     # User-defined provider keeps all its models
-    assert proxy_row["models"] == ["nvidia/nim/minimax-m3", "nvidia/nim/kimi-k2.6"]
+    assert proxy_row["models"] == ["vendorq/nim/vendorak-m3", "vendorq/nim/vendoraf-k2.6"]
 
     # Aggregator lost the overlapping model but kept the rest
-    assert "nvidia/nim/minimax-m3" not in or_row["models"]
-    assert "minimax/minimax-m3" in or_row["models"]
-    assert "anthropic/claude-sonnet-4.6" in or_row["models"]
+    assert "vendorq/nim/vendorak-m3" not in or_row["models"]
+    assert "vendorak/vendorak-m3" in or_row["models"]
+    assert "vendora/vendorb-sonnet-4.6" in or_row["models"]
     assert or_row["total_models"] == 2
 
 
 
 
 def test_flat_namespace_reseller_keeps_first_party_models_overlapping_user_proxy():
-    """opencode-go / opencode-zen are flagged ``is_aggregator=True`` (their
+    """vendorv-go / vendorv-zen are flagged ``is_aggregator=True`` (their
     flat ``/v1/models`` returns bare IDs the model-switch resolver searches),
     but they are NOT routing aggregators — every model they list is a
     first-party model under the user's subscription. When a user also runs a
     custom proxy that happens to serve a same-named model, the picker dedup
     must NOT strip the reseller's own catalog. Regression for #47077, where
-    opencode-go showed only 13 of 19 models because minimax-m3/m2.7/m2.5,
-    glm-5/5.1, and deepseek-v4-flash were deduped against an overlapping
+    vendorv-go showed only 13 of 19 models because vendorak-m3/m2.7/m2.5,
+    vendoraj-5/5.1, and vendorad-v4-flash were deduped against an overlapping
     custom provider.
     """
     rows = [
         _user_provider_row("custom:my-proxy", [
-            "minimax-m3", "minimax-m2.7", "glm-5", "deepseek-v4-flash",
+            "vendorak-m3", "vendorak-m2.7", "vendoraj-5", "vendorad-v4-flash",
         ]),
-        _aggregator_row("opencode-go", [
-            "kimi-k2.6", "minimax-m3", "minimax-m2.7", "glm-5",
-            "deepseek-v4-flash", "qwen3.7-max",
+        _aggregator_row("vendorv-go", [
+            "vendoraf-k2.6", "vendorak-m3", "vendorak-m2.7", "vendoraj-5",
+            "vendorad-v4-flash", "vendorag3.7-max",
         ]),
-        _aggregator_row("openrouter", ["minimax-m3", "anthropic/claude-sonnet-4.6"]),
+        _aggregator_row("vendorc", ["vendorak-m3", "vendora/vendorb-sonnet-4.6"]),
     ]
     ctx = _empty_ctx()
     with _list_auth_returning(rows):
         payload = build_models_payload(ctx)
 
-    go_row = next(r for r in payload["providers"] if r["slug"] == "opencode-go")
-    or_row = next(r for r in payload["providers"] if r["slug"] == "openrouter")
+    go_row = next(r for r in payload["providers"] if r["slug"] == "vendorv-go")
+    or_row = next(r for r in payload["providers"] if r["slug"] == "vendorc")
 
     # The reseller keeps ALL of its first-party models — nothing stripped.
     assert go_row["models"] == [
-        "kimi-k2.6", "minimax-m3", "minimax-m2.7", "glm-5",
-        "deepseek-v4-flash", "qwen3.7-max",
+        "vendoraf-k2.6", "vendorak-m3", "vendorak-m2.7", "vendoraj-5",
+        "vendorad-v4-flash", "vendorag3.7-max",
     ]
     assert go_row["total_models"] == 6
 
     # A TRUE routing aggregator is still deduped against the user's models.
-    assert "minimax-m3" not in or_row["models"]
-    assert "anthropic/claude-sonnet-4.6" in or_row["models"]
+    assert "vendorak-m3" not in or_row["models"]
+    assert "vendora/vendorb-sonnet-4.6" in or_row["models"]
 
 
 
@@ -665,7 +665,7 @@ def test_build_models_payload_no_max_models_returns_full_list():
     full_models = [f"model-{i}" for i in range(100)]
     rows = [
         {
-            "slug": "kilocode",
+            "slug": "vendoru",
             "name": "Kilo Code",
             "models": full_models,
             "total_models": len(full_models),
@@ -679,7 +679,7 @@ def test_build_models_payload_no_max_models_returns_full_list():
         # No max_models argument — should return all 100 models
         payload = build_models_payload(ctx)
 
-    kilo_row = next(r for r in payload["providers"] if r["slug"] == "kilocode")
+    kilo_row = next(r for r in payload["providers"] if r["slug"] == "vendoru")
     assert kilo_row["models"] == full_models
     assert kilo_row["total_models"] == 100
     assert len(kilo_row["models"]) == 100
@@ -718,7 +718,7 @@ def test_picker_metadata_uses_one_config_read_for_real_models_dev_lookups(tmp_pa
     (home / "config.yaml").write_text(
         "providers:\n"
         "  lab:\n"
-        "    catalog_provider: openrouter\n"
+        "    catalog_provider: vendorc\n"
         "model_overrides: {}\n",
         encoding="utf-8",
     )
@@ -727,12 +727,12 @@ def test_picker_metadata_uses_one_config_read_for_real_models_dev_lookups(tmp_pa
     config_module._RAW_CONFIG_CACHE.clear()
 
     models = [
-        "openai/model-a", "anthropic/model-b", "openai/model-c",
-        "anthropic/model-d", "openai/model-e", "anthropic/model-f",
-        "openai/model-g", "anthropic/model-h",
+        "openai/model-a", "vendora/model-b", "openai/model-c",
+        "vendora/model-d", "openai/model-e", "vendora/model-f",
+        "openai/model-g", "vendora/model-h",
     ]
     registry = {
-        "openrouter": {
+        "vendorc": {
             "models": {
                 model: {
                     "id": model,

@@ -136,10 +136,10 @@ async def test_compress_command_surfaces_aux_model_failure_even_when_recovered(t
     agent_instance.context_compressor._last_summary_error = None
     # But the configured aux model DID fail before the retry succeeded.
     agent_instance.context_compressor._last_aux_model_failure_model = (
-        "gemini-3-flash-preview"
+        "vendord-3-flash-preview"
     )
     agent_instance.context_compressor._last_aux_model_failure_error = (
-        "404 model not found: gemini-3-flash-preview"
+        "404 model not found: vendord-3-flash-preview"
     )
     agent_instance.session_id = "sess-1"
     agent_instance._compress_context.return_value = (compressed, "")
@@ -163,7 +163,7 @@ async def test_compress_command_surfaces_aux_model_failure_even_when_recovered(t
     # Compression succeeded
     assert "Compressed:" in result
     # The broken aux model is surfaced to the user
-    assert "gemini-3-flash-preview" in result
+    assert "vendord-3-flash-preview" in result
     assert "404" in result
     agent_instance.shutdown_memory_provider.assert_called_once()
     agent_instance.close.assert_called_once()
@@ -352,7 +352,7 @@ async def test_compress_command_multiplexed_runs_under_profile_secret_scope(tmp_
     ``set_secret_scope`` block. The agent turn is scoped by ``_run_agent``'s
     wrapper, but slash-command dispatch is not — manual /compress reached the
     compressor's provider resolution unscoped and died with
-    ``get_secret('OPENROUTER_BASE_URL') called with no profile secret scope
+    ``get_secret('VENDORC_BASE_URL') called with no profile secret scope
     active``. The credential read happens inside the executor hop, so this
     also pins that the handler uses the contextvar-preserving executor
     (``_run_in_executor_with_context``), not a bare ``run_in_executor``.
@@ -373,7 +373,7 @@ async def test_compress_command_multiplexed_runs_under_profile_secret_scope(tmp_
     profile_home = tmp_path / "profiles" / "milo"
     profile_home.mkdir(parents=True)
     (profile_home / ".env").write_text(
-        "OPENROUTER_BASE_URL=https://scoped.example/v1\n"
+        "VENDORC_BASE_URL=https://scoped.example/v1\n"
     )
     runner._resolve_profile_home_for_source = MagicMock(return_value=profile_home)
 
@@ -398,7 +398,7 @@ async def test_compress_command_multiplexed_runs_under_profile_secret_scope(tmp_
         # Runs in the executor thread — exactly where the aux client
         # resolves provider credentials. Fail-closed get_secret raises
         # here unless the profile scope survived the thread hop.
-        seen["base_url"] = ss.get_secret("OPENROUTER_BASE_URL")
+        seen["base_url"] = ss.get_secret("VENDORC_BASE_URL")
         return (compressed, "")
 
     agent_instance._compress_context.side_effect = _compress

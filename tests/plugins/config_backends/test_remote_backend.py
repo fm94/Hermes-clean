@@ -145,7 +145,7 @@ def test_secret_source_supplying_plane_credential_refuses_start(plane):
         _refuse_protected_env_from_sources(report)
     assert "GATEWAY_RELAY_IDP_CLIENT_SECRET" in str(exc.value.code)
     assert "HERMES_CONFIG_REMOTE_URL" in str(exc.value.code)
-    ok = SimpleNamespace(provenance={"OPENROUTER_API_KEY": object()}, sources=[])
+    ok = SimpleNamespace(provenance={"VENDORC_API_KEY": object()}, sources=[])
     _refuse_protected_env_from_sources(ok)  # unrelated names pass
 
 
@@ -295,8 +295,8 @@ def test_secret_literal_refused_client_side(plane, capsys):
     code, err = _config_cmd(capsys, "set", "delegation.api_key", "sk-live-abc")
     assert code == 1 and "secret-shaped" in err
     assert plane.patches() == []
-    write_config_key(plane.home / "config.yaml", "delegation.api_key", "${OPENROUTER_API_KEY}")
-    assert plane.patches()[-1]["body"]["set"] == {"delegation": {"api_key": "${OPENROUTER_API_KEY}"}}
+    write_config_key(plane.home / "config.yaml", "delegation.api_key", "${VENDORC_API_KEY}")
+    assert plane.patches()[-1]["body"]["set"] == {"delegation": {"api_key": "${VENDORC_API_KEY}"}}
 
 
 def test_unset_of_inherited_key_warns(plane, caplog):
@@ -555,15 +555,15 @@ def test_file_mode_ignores_a_source_that_selects_the_backend(monkeypatch, capsys
     monkeypatch.delenv("HERMES_CONFIG_BACKEND", raising=False)
     before = dict(os.environ)
     file_backend = gcb()
-    src = SimpleNamespace(applied=["HERMES_CONFIG_BACKEND", "OPENROUTER_API_KEY"], skipped_existing=[])
-    report = SimpleNamespace(provenance={"HERMES_CONFIG_BACKEND": object(), "OPENROUTER_API_KEY": object()},
+    src = SimpleNamespace(applied=["HERMES_CONFIG_BACKEND", "VENDORC_API_KEY"], skipped_existing=[])
+    report = SimpleNamespace(provenance={"HERMES_CONFIG_BACKEND": object(), "VENDORC_API_KEY": object()},
                              sources=[src])
     monkeypatch.setenv("HERMES_CONFIG_BACKEND", "remote")  # what the source wrote
 
     _refuse_protected_env_from_sources(report, file_backend, before)
 
     assert "HERMES_CONFIG_BACKEND" not in os.environ
-    assert set(report.provenance) == {"OPENROUTER_API_KEY"} and src.applied == ["OPENROUTER_API_KEY"]
+    assert set(report.provenance) == {"VENDORC_API_KEY"} and src.applied == ["VENDORC_API_KEY"]
     assert "ignored HERMES_CONFIG_BACKEND" in capsys.readouterr().err
 
 
@@ -1275,10 +1275,10 @@ def test_roster_model_follows_the_remote_layer_not_the_local_file(profile_plane)
         return {p.name: (p.model, p.provider) for p in list_profiles()}["roster"]
 
     assert roster() == ("model-A", "nous")
-    profile_plane.profile("roster").update(values={"model": {"default": "model-B", "provider": "openrouter"}}, version=2)
+    profile_plane.profile("roster").update(values={"model": {"default": "model-B", "provider": "vendorc"}}, version=2)
     backend = get_config_backend()
     assert backend.poll_one(backend._state(named))
-    assert roster() == ("model-B", "openrouter")
+    assert roster() == ("model-B", "vendorc")
 
 
 def _tui_server(monkeypatch, home):

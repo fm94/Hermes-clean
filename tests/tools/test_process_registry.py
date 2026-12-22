@@ -476,7 +476,7 @@ def test_pty_reader_loop_reassembles_multibyte_char_split_across_chunks(registry
 class TestOrphanedPipeReconciliation:
     """Regression tests for issue #17327.
 
-    `hermes update` in Feishu spawned a background subprocess that restarted
+    `hermes update` in Vendorbd spawned a background subprocess that restarted
     the gateway; the direct child exited quickly but a descendant daemon
     held the stdout pipe open. `_reader_loop.finally` never ran, so
     `session.exited` stayed False and the agent polled 74 times over 7
@@ -892,7 +892,7 @@ class TestSpawnEnvSanitization:
             "HOME": "/home/user",
             "USER": "tester",
             "TELEGRAM_BOT_TOKEN": "bot-secret",
-            "FIRECRAWL_API_KEY": "fc-secret",
+            "VENDORAA_API_KEY": "fc-secret",
         }, clear=True), \
             patch("terminal_backends.process_registry._find_shell", return_value="/bin/bash"), \
             patch("subprocess.Popen", side_effect=fake_popen), \
@@ -911,7 +911,7 @@ class TestSpawnEnvSanitization:
         env = captured["env"]
         assert env["MY_CUSTOM_VAR"] == "keep-me"
         assert env["TELEGRAM_BOT_TOKEN"] == "forced-bot-token"
-        assert "FIRECRAWL_API_KEY" not in env
+        assert "VENDORAA_API_KEY" not in env
         assert f"{_HERMES_PROVIDER_ENV_FORCE_PREFIX}TELEGRAM_BOT_TOKEN" not in env
         assert env["PYTHONUNBUFFERED"] == "1"
 
@@ -2876,12 +2876,12 @@ def _make_delegation_batch_evt(results):
         "goals": [r.get("goal") or "" for r in results],
         "session_key": "agent:main:cli:dm:local",
         "status": "completed",
-        "model": "upstage/solar-pro-4",
+        "model": "vendort/solar-pro-4",
     }
 
 
 def _patch_delegation_config(
-    monkeypatch, model="upstage/solar-pro-4", provider="openrouter", **over
+    monkeypatch, model="vendort/solar-pro-4", provider="vendorc", **over
 ):
     import agent.completion_notices.rendering as _prn
 
@@ -2905,16 +2905,16 @@ def test_model_not_found_notice_single_failure_once(monkeypatch):
             "status": "failed",
             "exit_reason": "error",
             "goal": "Create bridge module",
-            "error": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
-            "summary": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
+            "error": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
+            "summary": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
         }
     ])
     _patch_delegation_config(monkeypatch)
     text = _format_async(evt)
     assert text is not None
     assert text.count("SUBAGENT MODEL REJECTED") == 1
-    assert "upstage/solar-pro-4" in text
-    assert "openrouter" in text
+    assert "vendort/solar-pro-4" in text
+    assert "vendorc" in text
     assert "No fallback chain is configured" in text
 
 
@@ -2925,8 +2925,8 @@ def test_model_not_found_notice_mixed_batch_named_model(monkeypatch):
             "status": "failed",
             "exit_reason": "error",
             "goal": "A",
-            "error": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
-            "summary": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
+            "error": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
+            "summary": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
         },
         {
             "task_index": 1,
@@ -2939,7 +2939,7 @@ def test_model_not_found_notice_mixed_batch_named_model(monkeypatch):
     _patch_delegation_config(monkeypatch)
     text = _format_async(evt)
     assert text.count("SUBAGENT MODEL REJECTED") == 1
-    assert "upstage/solar-pro-4" in text
+    assert "vendort/solar-pro-4" in text
 
 
 def test_model_not_found_notice_absent_for_non_model_errors(monkeypatch):
@@ -2971,7 +2971,7 @@ def test_model_not_found_notice_absent_when_configured_model_not_named(monkeypat
             "error": "HTTP 400: gpt-99 is not a valid model ID",
         }
     ])
-    # Configured model is upstage/solar-pro-4; the rejection names gpt-99.
+    # Configured model is vendort/solar-pro-4; the rejection names gpt-99.
     _patch_delegation_config(monkeypatch)
     text = _format_async(evt)
     assert "SUBAGENT MODEL REJECTED" not in text
@@ -2983,15 +2983,15 @@ def test_model_not_found_notice_single_dispatch(monkeypatch):
         "delegation_id": "deleg_single",
         "session_key": "agent:main:cli:dm:local",
         "goal": "task A",
-        "model": "upstage/solar-pro-4",
+        "model": "vendort/solar-pro-4",
         "status": "failed",
-        "error": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
-        "summary": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
+        "error": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
+        "summary": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
     }
     _patch_delegation_config(monkeypatch)
     text = _format_async(evt)
     assert text.count("SUBAGENT MODEL REJECTED") == 1
-    assert "upstage/solar-pro-4" in text
+    assert "vendort/solar-pro-4" in text
 
 
 def test_model_not_found_notice_absent_when_fallback_chain_configured(monkeypatch):
@@ -3000,12 +3000,12 @@ def test_model_not_found_notice_absent_when_fallback_chain_configured(monkeypatc
             "task_index": 0,
             "status": "failed",
             "goal": "A",
-            "error": "HTTP 400: upstage/solar-pro-4 is not a valid model ID",
+            "error": "HTTP 400: vendort/solar-pro-4 is not a valid model ID",
         }
     ])
     _patch_delegation_config(
         monkeypatch,
-        fallback_providers=[{"provider": "openrouter", "model": "upstage/solar-pro4"}],
+        fallback_providers=[{"provider": "vendorc", "model": "vendort/solar-pro4"}],
     )
     text = _format_async(evt)
     assert text.count("SUBAGENT MODEL REJECTED") == 1

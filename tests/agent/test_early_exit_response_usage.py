@@ -167,7 +167,7 @@ def test_lazy_session_row_during_voice_turn_keeps_session_model(run, tmp_path, m
         return real_create(*args, **kwargs)
 
     monkeypatch.setattr(sessions_writer, "create", flaky_create)
-    agent._cached_system_prompt = "You are helpful.\nModel: test/model\nProvider: openrouter"
+    agent._cached_system_prompt = "You are helpful.\nModel: test/model\nProvider: vendorc"
     agent._voice_turn_pending = True
     go([step])
     assert pre_voice_failures >= 1
@@ -182,7 +182,7 @@ def test_lazy_session_row_during_voice_turn_keeps_session_model(run, tmp_path, m
         routes = conn.execute("select task, model, api_call_count from session_model_usage where session_id=?",
                               (agent.session_id,)).fetchall()
     assert (model, routes) == ("test/model", [("voice_chat", "voice-model", 1)])
-    assert stored_prompt == "You are helpful.\nModel: test/model\nProvider: openrouter"
+    assert stored_prompt == "You are helpful.\nModel: test/model\nProvider: vendorc"
 
 
 def test_refusal_fallback_books_each_attempt_with_cost_and_anchor_parity(run, tmp_path, monkeypatch):
@@ -241,10 +241,10 @@ def test_length_text_continuation_books_both_attempts_without_premature_anchor_o
     assert assistant_texts == ["Part 1.", "Done."]
 
 
-def test_non_chat_derive_finish_reason_maps_codex_tool_length_and_anthropic_refusal():
+def test_non_chat_derive_finish_reason_maps_codex_tool_length_and_vendora_refusal():
     from types import SimpleNamespace
 
-    from agent.transports.anthropic import AnthropicTransport
+    from agent.transports.vendora import VendoraTransport
     from agent.transports.codex import ResponsesApiTransport
     from agent.turn_response_check import _derive_finish_reason
 
@@ -265,9 +265,9 @@ def test_non_chat_derive_finish_reason_maps_codex_tool_length_and_anthropic_refu
     assert _derive_finish_reason(codex_agent, codex_tool_incomplete, []) == "length"
     assert _derive_finish_reason(codex_agent, codex_text_incomplete, []) == "incomplete"
 
-    anthropic_agent = SimpleNamespace(
-        api_mode="anthropic_messages",
-        _get_transport=lambda: AnthropicTransport(),
+    vendora_agent = SimpleNamespace(
+        api_mode="vendora_messages",
+        _get_transport=lambda: VendoraTransport(),
     )
-    anthropic_refusal = SimpleNamespace(stop_reason="refusal", content=[])
-    assert _derive_finish_reason(anthropic_agent, anthropic_refusal, []) == "content_filter"
+    vendora_refusal = SimpleNamespace(stop_reason="refusal", content=[])
+    assert _derive_finish_reason(vendora_agent, vendora_refusal, []) == "content_filter"

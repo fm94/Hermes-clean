@@ -16,7 +16,7 @@ Every workflow that spawns agents or reads significant content must follow these
 
 ## Read depth by context window
 
-Check the model's actual context window (not "it's Claude so 200K"). Some Sonnet deployments are 1M, some are 200K. If you don't know, assume the smaller one — err toward leanness.
+Check the model's actual context window (not "it's Vendorb so 200K"). Some Sonnet deployments are 1M, some are 200K. If you don't know, assume the smaller one — err toward leanness.
 
 | Context window | Subagent output reading | Summary files | Verification files | Plans for other phases |
 |----------------|-------------------------|---------------|--------------------|-----------------------|

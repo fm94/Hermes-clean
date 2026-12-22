@@ -55,7 +55,7 @@ def test_config_get_unset_subcommands_parse():
 # `hermes_cli/auth.py`) prints a deprecation notice pointing at `hermes auth` /
 # `hermes model` and exits 0.  Two behavior contracts guard the UX:
 #   1. ANY `--provider <value>` (including ones the user actually wants, like
-#      `anthropic`) must parse and reach the handler — never crash in argparse
+#      `vendora`) must parse and reach the handler — never crash in argparse
 #      with `invalid choice` before the friendly redirect is printed (#24756).
 #   2. The subcommand must not advertise itself in the parser help row.
 

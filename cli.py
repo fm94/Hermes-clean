@@ -1068,7 +1068,7 @@ class HermesCLI(CLIBacktrackMixin, CLIInitMixin, CLITuiRuntimeMixin, CLIProcessN
         if not get_config_backend().supports_file_tooling():  # no local file: name where config comes from
             config_path, config_status = get_config_backend().describe(_hermes_home), ""
 
-        # ``api_key`` may be a callable bearer provider (Entra ID, Vertex OAuth, key_cmd, ...):
+        # ``api_key`` may be a callable bearer provider (Entra ID, Vendoro OAuth, key_cmd, ...):
         # label it by its tagged source and never invoke it (that would mint a token just to mask
         # it). Prefer the LIVE agent's key: the constructor seeds self.api_key from env before
         # provider resolution, so on non-OpenAI providers it can be another vendor's key.
@@ -1769,8 +1769,8 @@ def main(
         image: Optional local image path to attach to a single query
         toolsets: Comma-separated list of toolsets to enable (e.g., "web,terminal")
         skills: Comma-separated or repeated list of skills to preload for the session
-        model: Model to use (default: anthropic/claude-opus-4-20250514)
-        provider: Inference provider ("auto", "openrouter", "nous", "openai-codex", "zai", "kimi-coding", "minimax", "minimax-cn")
+        model: Model to use (default: vendora/vendorb-opus-4-20250514)
+        provider: Inference provider ("auto", "vendorc", "nous", "vendorac", "vendorbl", "vendoraf-coding", "vendorak", "vendorak-cn")
         reasoning: Reasoning effort for this run (none|minimal|low|medium|high|xhigh|max|ultra). Overrides agent.reasoning_effort.
         api_key: API key for authentication
         base_url: Base URL for the API

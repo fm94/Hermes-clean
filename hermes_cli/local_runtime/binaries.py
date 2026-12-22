@@ -57,7 +57,7 @@ def select_backend(gpu_vendor: str | None, os_name: str | None = None) -> str:
     if os_name == "macos":
         return "metal"
     vendor = (gpu_vendor or "").lower()
-    if "nvidia" in vendor:
+    if "vendorq" in vendor:
         return "cuda"
     if any(name in vendor for name in ("amd", "intel", "radeon", "arc")):
         return "vulkan"
@@ -65,7 +65,7 @@ def select_backend(gpu_vendor: str | None, os_name: str | None = None) -> str:
 
 
 def _pinned_cuda_driver_reason() -> str | None:
-    """Why the pinned CUDA build cannot load on this machine's NVIDIA driver, or None when it can
+    """Why the pinned CUDA build cannot load on this machine's VENDORQ driver, or None when it can
     or the driver does not say."""
     from hermes_platform.host import cuda_driver
 

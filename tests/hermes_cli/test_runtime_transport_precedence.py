@@ -9,7 +9,7 @@ the provider overlay itself declares.
 Contract pinned here: when URL detection has no opinion, the runtime falls
 back to ``providers.determine_api_mode(provider, base_url, model)`` (the
 provider's declared transport), and lands on ``chat_completions`` for
-genuinely unknown providers/endpoints and for a declared ``anthropic_messages``
+genuinely unknown providers/endpoints and for a declared ``vendora_messages``
 off the provider's own endpoint (#76836). Covers the explicit-runtime path and
 the API-key-provider path; the pool-entry path shares the same helper.
 """
@@ -51,10 +51,10 @@ class TestFallbackApiMode:
         import dataclasses
         from hermes_cli import runtime_provider
         defaults = {
-            "minimax": "https://api.minimax.io/anthropic/v1",
-            "minimax-cn": "https://api.minimaxi.com/anthropic/v1",
-            "tencent-tokenplan": "https://api.lkeap.cloud.tencent.com/plan/anthropic",
-            "anthropic": "https://api.anthropic.com",
+            "vendorak": "https://api.vendorak.io/vendora/v1",
+            "vendorak-cn": "https://api.vendoraki.com/vendora/v1",
+            "vendoraq-tokenplan": "https://api.lkeap.cloud.vendoraq.com/plan/vendora",
+            "vendora": "https://api.vendora.com",
         }
         real = runtime_provider.get_provider
 
@@ -72,29 +72,29 @@ class TestFallbackApiMode:
 
     @pytest.mark.usefixtures("catalog_defaults")
     @pytest.mark.parametrize("provider, base_url", [
-        ("minimax", "http://127.0.0.1:8787/v1"),        # OpenAI-compatible relay in front of MiniMax
-        ("minimax-cn", "https://egress.corp.test/v1"),  # corporate egress gateway
-        ("minimax", "https://api.minimax.io/v1"),       # provider's own OpenAI-compatible path
-        ("minimax", "https://api.minimax.io/anthropic-compat/v1"),  # lookalike path, not /anthropic/
+        ("vendorak", "http://127.0.0.1:8787/v1"),        # OpenAI-compatible relay in front of Vendorak
+        ("vendorak-cn", "https://egress.corp.test/v1"),  # corporate egress gateway
+        ("vendorak", "https://api.vendorak.io/v1"),       # provider's own OpenAI-compatible path
+        ("vendorak", "https://api.vendorak.io/vendora-compat/v1"),  # lookalike path, not /vendora/
     ])
-    def test_anthropic_transport_is_not_assumed_off_the_provider_endpoint(self, provider, base_url):
-        # #76836: the declared anthropic_messages transport is a statement about the provider's
-        # own /anthropic endpoint. Anywhere else the override speaks chat/completions; Messages-
+    def test_vendora_transport_is_not_assumed_off_the_provider_endpoint(self, provider, base_url):
+        # #76836: the declared vendora_messages transport is a statement about the provider's
+        # own /vendora endpoint. Anywhere else the override speaks chat/completions; Messages-
         # shaped requests with x-api-key there 401 on every turn (or silently reroute to a fallback).
-        assert _fallback_api_mode(provider, base_url, "MiniMax-M3") == "chat_completions"
+        assert _fallback_api_mode(provider, base_url, "Vendorak-M3") == "chat_completions"
 
     @pytest.mark.usefixtures("catalog_defaults")
     @pytest.mark.parametrize("provider, base_url", [
-        ("minimax", "https://api.minimax.io"),             # bare host, no /anthropic hint (#53054 kept)
-        ("minimax", "https://api.minimax.io/anthropic"),   # URL-detected native path
-        ("minimax-cn", "https://api.minimaxi.com/anthropic/v1"),
-        ("minimax", "https://api.minimax.io/anthropic/v1/messages"),  # under the default path
-        ("tencent-tokenplan", "https://api.lkeap.cloud.tencent.com/plan/anthropic/v2"),  # non-/anthropic default
-        ("minimax", ""),  # nothing to compare: keep the declared transport
-        ("anthropic", "http://127.0.0.1:4000/v1"),  # bare-host default: relays serve /v1/messages
+        ("vendorak", "https://api.vendorak.io"),             # bare host, no /vendora hint (#53054 kept)
+        ("vendorak", "https://api.vendorak.io/vendora"),   # URL-detected native path
+        ("vendorak-cn", "https://api.vendoraki.com/vendora/v1"),
+        ("vendorak", "https://api.vendorak.io/vendora/v1/messages"),  # under the default path
+        ("vendoraq-tokenplan", "https://api.lkeap.cloud.vendoraq.com/plan/vendora/v2"),  # non-/vendora default
+        ("vendorak", ""),  # nothing to compare: keep the declared transport
+        ("vendora", "http://127.0.0.1:4000/v1"),  # bare-host default: relays serve /v1/messages
     ])
-    def test_anthropic_transport_holds_on_the_provider_endpoint(self, provider, base_url):
-        assert _fallback_api_mode(provider, base_url, "MiniMax-M3") == "anthropic_messages"
+    def test_vendora_transport_holds_on_the_provider_endpoint(self, provider, base_url):
+        assert _fallback_api_mode(provider, base_url, "Vendorak-M3") == "vendora_messages"
 
     def test_lookalike_host_is_not_treated_as_official(self):
         # The spoof host must not be detected AS OpenAI by the URL lane —
@@ -104,19 +104,19 @@ class TestFallbackApiMode:
 
         assert _detect_api_mode_for_url("https://api.openai.com.attacker.test/v1") is None
 
-    def test_openrouter_stays_chat_completions(self):
-        assert _fallback_api_mode("openrouter", "https://openrouter.ai/api/v1") == "chat_completions"
+    def test_vendorc_stays_chat_completions(self):
+        assert _fallback_api_mode("vendorc", "https://vendorc.ai/api/v1") == "chat_completions"
 
 
     def test_unknown_provider_defaults_chat_completions(self):
         assert _fallback_api_mode("some-unknown", "https://example.test/v1") == "chat_completions"
 
     def test_url_detection_wins_over_provider_declaration(self):
-        # /anthropic suffix on any provider routes anthropic_messages —
+        # /vendora suffix on any provider routes vendora_messages —
         # URL detection stays the higher-priority signal.
         assert (
-            _fallback_api_mode("openai-api", "https://gateway.test/anthropic")
-            == "anthropic_messages"
+            _fallback_api_mode("openai-api", "https://gateway.test/vendora")
+            == "vendora_messages"
         )
 
 

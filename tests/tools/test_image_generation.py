@@ -114,7 +114,7 @@ class TestFalCatalog:
 # ---------------------------------------------------------------------------
 
 class TestImageSizePresetFamily:
-    """Flux, z-image, qwen, recraft, ideogram all use preset enum sizes."""
+    """Flux, z-image, vendorag, recraft, ideogram all use preset enum sizes."""
 
     def test_klein_landscape_uses_preset(self, image_tool):
         p = image_tool._build_fal_payload("fal-ai/flux-2/klein/9b", "hello", "landscape")
@@ -639,7 +639,7 @@ class TestUpscaleOptIn:
         """Seedream Lite has upscale=False in the catalog (native 4K) —
         explicit True still wins."""
         self._run(image_tool, monkeypatch,
-                  model="bytedance/seedream/v5/lite/text-to-image",
+                  model="vendorar/seedream/v5/lite/text-to-image",
                   upscale=True, upscaler_called=True)
 
     def test_explicit_false_stays_off(self, image_tool, monkeypatch):
@@ -649,7 +649,7 @@ class TestUpscaleOptIn:
 
     def test_omitted_keeps_catalog_default_off(self, image_tool, monkeypatch):
         self._run(image_tool, monkeypatch,
-                  model="bytedance/seedream/v5/lite/text-to-image",
+                  model="vendorar/seedream/v5/lite/text-to-image",
                   upscale=None, upscaler_called=False)
 
 

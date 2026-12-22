@@ -28,7 +28,7 @@ ARTIFACT = "contributor-check"
 GIT_TIMEOUT = 120
 LEGACY_MAP = Path("scripts/releases/authors_legacy.py")
 SKIPPED = ("*teknium*", "*noreply@github.com*", "*dependabot*", "*github-actions*",
-           "*anthropic.com*", "*cursor.com*")
+           "*vendora.com*", "*cursor.com*")
 # GitHub id+login noreply emails auto-resolve.
 GITHUB_NOREPLY = re.compile(r"\+.*@users\.noreply\.github\.com")
 

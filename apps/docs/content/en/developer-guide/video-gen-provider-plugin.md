@@ -6,7 +6,7 @@ description: "How to build a video-generation backend plugin for Hermes Agent"
 
 # Building a Video Generation Provider Plugin
 
-Video-gen provider plugins register a backend that services every `video_generate` tool call. Built-in providers (xAI, FAL, OpenRouter, DeepInfra) ship as plugins. Add a new one, or override a bundled one, by dropping a directory into `plugins/video_gen/<name>/`.
+Video-gen provider plugins register a backend that services every `video_generate` tool call. Built-in providers (vendorf, FAL, Vendorc, Vendorl) ship as plugins. Add a new one, or override a bundled one, by dropping a directory into `plugins/video_gen/<name>/`.
 
 :::tip
 Video-gen mirrors [Image Generation Provider Plugins](./image-gen-provider-plugin.md) almost line-for-line — if you've built an image-gen backend, you already know the shape. The main differences: a `capabilities()` method advertising modalities/aspect-ratios/durations, and a routing convention (pass `image_url` to use image-to-video, omit it to use text-to-video — the provider picks the right endpoint internally).
@@ -206,10 +206,10 @@ Both direct FAL and Nous pass native reference fields to the selected endpoint. 
 | `wan-3.0`, `wan-3.0-prime` | 10 / 5 / 5 | |
 | `wan-2.6` | 0 / 3 / 0 | At least one video; 5 or 10 s |
 | `happy-wan`, `happy-wan-prime` | 50 / 10 / 10 | |
-| `minimax-h3`, `minimax-h3-max`, `minimax-h3-max-turbo` | 9 / 3 / 3 | 12 total |
-| `gemini-omni-flash` | 10 / 3 / 0 | |
+| `vendorak-h3`, `vendorak-h3-max`, `vendorak-h3-max-turbo` | 9 / 3 / 3 | 12 total |
+| `vendord-omni-flash` | 10 / 3 / 0 | |
 | `kling-o3` | 7 / 0 / 0 | For character elements see below |
-| `grok-imagine`, `grok-imagine-1.5` | 7 / 0 / 0 | At least one image; 480p or 720p |
+| `vendore-imagine`, `vendore-imagine-1.5` | 7 / 0 / 0 | At least one image; 480p or 720p |
 | `happy-horse` | 9 / 0 / 0 | At least one image |
 | `veo3.1` | 3 / 0 / 0 | 8 seconds only |
 | `wan-2.7` | 3 / 3 / 0 | 3 total; 2–10 seconds |
@@ -229,7 +229,7 @@ Use local files, data URLs or fetchable HTTPS URLs. Local files are staged toget
 }
 ```
 
-`editing` follows the source framing and duration. Use `extension` to continue a clip, `reference` for visual guidance, or `auto` for model selection of the task. Ordinary reference clips are MP4/MOV, 1.8–30.2 s each, up to 200 MB each and 30.2 s combined. A single extension source may run up to 120 s; only the last 30.2 s guide generation. Both input and output video count toward the charge. [Current limits and pricing](https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/api).
+`editing` follows the source framing and duration. Use `extension` to continue a clip, `reference` for visual guidance, or `auto` for model selection of the task. Ordinary reference clips are MP4/MOV, 1.8–30.2 s each, up to 200 MB each and 30.2 s combined. A single extension source may run up to 120 s; only the last 30.2 s guide generation. Both input and output video count toward the charge. [Current limits and pricing](https://fal.ai/models/vendorar/seedance-2.5/reference-to-video/api).
 
 For Seedance 2.5 `draft` omit resolution or specify 480p. Omit duration for editing and aspect ratio for both editing and extension. `codec`, `output_format` and `bitrate_mode` select the encoding. When available, the result includes `last_frame_url`, `draft_id` and `seed`.
 
@@ -259,13 +259,13 @@ For a five-second clip set `duration: 5`, `reference_image_urls: ["start.png", "
 
 ## Source video and driving audio
 
-For an existing clip, use `video_url` with `model_options: {"operation": "edit"}` or `{"operation": "extend"}`. A single available operation is implied. If both exist, choose explicitly; Grok Imagine 1.5 keeps its existing edit default.
+For an existing clip, use `video_url` with `model_options: {"operation": "edit"}` or `{"operation": "extend"}`. A single available operation is implied. If both exist, choose explicitly; Vendore Imagine 1.5 keeps its existing edit default.
 
 | Operation | Families |
 |---|---|
-| Both | Grok Imagine and 1.5, FLUX 3, Happy Wan and Prime, LTX 2.3 (22B) |
-| Edit | Kling O3, Wan 2.7, Gemini Omni Flash, Happy Horse, Luma Ray 3.2 |
-| Extend | MiniMax H3 Max and Max Turbo, PixVerse v6, Veo 3.1 (Veo clip only) |
+| Both | Vendore Imagine and 1.5, FLUX 3, Happy Wan and Prime, LTX 2.3 (22B) |
+| Edit | Kling O3, Wan 2.7, Vendord Omni Flash, Happy Horse, Luma Ray 3.2 |
+| Extend | Vendorak H3 Max and Max Turbo, PixVerse v6, Veo 3.1 (Veo clip only) |
 
 For Kling 3.0 Standard/Pro and 2.6 Pro motion transfer, provide the movement clip as `video_url`, one subject in `reference_image_urls`, and `model_options: {"operation": "motion", "character_orientation": "video"}`. Choose `image` orientation to follow the reference image (up to 10 seconds) or `video` to follow the clip (up to 30 seconds).
 
@@ -324,11 +324,11 @@ For FAL, when the tool has no `video_gen.model`, `default_model()` preserves the
 The FAL provider ranks the same sources the same way everywhere: an explicit `generate(model=...)`, then `video_gen.model`, then `FAL_VIDEO_MODEL`, then `video_gen.fal.model`. Dispatch, the tool schema and `capabilities()` therefore always describe the same family. A selection resolves only when it is one of these, tried in this order:
 
 1. a family ID (`seedance-2.0-mini`)
-2. a declared endpoint (`bytedance/seedance-2.0/mini/text-to-video`)
+2. a declared endpoint (`vendorar/seedance-2.0/mini/text-to-video`)
 3. `<vendor>/<family ID>` (`lightricks/ltx-2.5`, even though LTX 2.5 Pro shares that path)
-4. an endpoint stem without its modality leaf (`bytedance/seedance-2.0/mini`), only when exactly one family owns it; a stem shared by two tiers (`fal-ai/wan/v2.2-a14b`) is refused
+4. an endpoint stem without its modality leaf (`vendorar/seedance-2.0/mini`), only when exactly one family owns it; a stem shared by two tiers (`fal-ai/wan/v2.2-a14b`) is refused
 
-Trailing slashes are ignored. A misspelled path such as `bytedance/seedance-2.0/mni/text-to-video` is unknown: it is never matched by a family name inside it. An unknown nonblank selection returns `invalid_model`, naming the requested value and known families, without submitting a job. It never falls through to another family; only blank or absent selections use the next source or default.
+Trailing slashes are ignored. A misspelled path such as `vendorar/seedance-2.0/mni/text-to-video` is unknown: it is never matched by a family name inside it. An unknown nonblank selection returns `invalid_model`, naming the requested value and known families, without submitting a job. It never falls through to another family; only blank or absent selections use the next source or default.
 
 ## Response shape
 
@@ -344,4 +344,4 @@ If your backend returns base64, use `save_b64_video()` to write under `$HERMES_H
 
 ## Testing
 
-Drop a smoke test under `tests/plugins/video_gen/test_<name>_plugin.py`. The xAI and FAL tests show the pattern — register, verify catalog, exercise routing both with and without `image_url`, assert clean error responses on missing auth.
+Drop a smoke test under `tests/plugins/video_gen/test_<name>_plugin.py`. The vendorf and FAL tests show the pattern — register, verify catalog, exercise routing both with and without `image_url`, assert clean error responses on missing auth.

@@ -3,7 +3,7 @@
 Every later request resends that stamped result byte for byte: the next turn on the same agent, and a
 fresh agent restored from ``state.db``. So the provider prefix cache keeps hitting after the hook.
 Only a real compaction rewrites the prefix, and the cache clock names it ``compacted``. Checked on
-each wire that renders tool results (Chat Completions, Responses, Anthropic Messages) by digesting
+each wire that renders tool results (Chat Completions, Responses, Vendora Messages) by digesting
 the final request kwargs the provider would receive. Nothing leaves the process.
 """
 
@@ -31,10 +31,10 @@ _PLUGIN = (
 )
 # api_mode -> (provider, base_url, model, kind of the piece a rewritten tool result lands in)
 _WIRES = {
-    "chat_completions": ("openrouter", "https://openrouter.ai/api/v1", "test/model", "tool"),
-    "codex_responses": ("openai-codex", "https://chatgpt.com/backend-api/codex", "gpt-5-codex", "tool"),
-    # Anthropic carries tool_result blocks inside a user message.
-    "anthropic_messages": ("anthropic", "https://api.anthropic.com", "claude-sonnet-4-6", "user"),
+    "chat_completions": ("vendorc", "https://vendorc.ai/api/v1", "test/model", "tool"),
+    "codex_responses": ("vendorac", "https://chatgpt.com/backend-api/codex", "gpt-5-codex", "tool"),
+    # Vendora carries tool_result blocks inside a user message.
+    "vendora_messages": ("vendora", "https://api.vendora.com", "vendorb-sonnet-4-6", "user"),
 }
 
 
@@ -47,7 +47,7 @@ def _usage(api_mode: str):
     if api_mode == "codex_responses":
         return SimpleNamespace(input_tokens=100, output_tokens=1, total_tokens=101,
                                input_tokens_details=SimpleNamespace(cached_tokens=60))
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         return SimpleNamespace(input_tokens=40, output_tokens=1, cache_read_input_tokens=60,
                                cache_creation_input_tokens=0)
     return SimpleNamespace(prompt_tokens=100, completion_tokens=1, total_tokens=101,
@@ -62,9 +62,9 @@ def _tool_call_response(api_mode: str, path: str):
                                     arguments=json.dumps(args))],
             usage=_usage(api_mode),
             status="completed", model="gpt-5-codex")
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         return SimpleNamespace(
-            stop_reason="tool_use", model="claude-sonnet-4-6",
+            stop_reason="tool_use", model="vendorb-sonnet-4-6",
             content=[_block(type="tool_use", id="toolu_1", name="read_file", input=args)],
             usage=_usage(api_mode))
     call = SimpleNamespace(id="call_1", type="function",
@@ -82,9 +82,9 @@ def _text_response(api_mode: str, text: str):
                                     content=[SimpleNamespace(type="output_text", text=text)])],
             usage=_usage(api_mode),
             status="completed", model="gpt-5-codex")
-    if api_mode == "anthropic_messages":
+    if api_mode == "vendora_messages":
         return SimpleNamespace(
-            stop_reason="end_turn", model="claude-sonnet-4-6",
+            stop_reason="end_turn", model="vendorb-sonnet-4-6",
             content=[_block(type="text", text=text)],
             usage=_usage(api_mode))
     return SimpleNamespace(
@@ -160,7 +160,7 @@ def _tool_texts(request: dict) -> list[str]:
     for item in request.get("messages") or request.get("input") or []:
         if item.get("role") == "tool" or item.get("type") == "function_call_output":
             found.append(json.dumps(item.get("content", item.get("output"))))
-        if isinstance(item.get("content"), list):  # Anthropic tool_result blocks ride a user message
+        if isinstance(item.get("content"), list):  # Vendora tool_result blocks ride a user message
             found += [json.dumps(b.get("content")) for b in item["content"]
                       if isinstance(b, dict) and b.get("type") == "tool_result"]
     return found
